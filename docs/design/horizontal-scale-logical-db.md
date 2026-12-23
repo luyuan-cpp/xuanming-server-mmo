@@ -62,7 +62,7 @@
 **冻结映射**:
 
 - 连接层在闸门上看到 `writable=0` 或 epoch 变了就回 `ErrWriterFrozen`,并置上请求 ctx 的观察位(`ObserveWriterFrozen`)。主体、世代不符或写者已退休仍回 `ErrWriterDenied`。
-- `serverbase.UnaryInterceptor`(match 用 `WriterFrozenInterceptor`)看观察位:handler 报告失败时(返回错误或带内错误码非 0)回 `Unavailable`。handler 常把存储错误翻成带内错误码,哨兵到不了拦截器,所以不靠错误链。handler 吞掉冻结错误、照常回成功时不改。
+- `serverbase.UnaryInterceptor` 看观察位(match 原先单挂 `WriterFrozenInterceptor`,2026-12-18 改挂 `UnaryInterceptor` 后删除,见 [tip-code-axis.md](tip-code-axis.md) §2.12):handler 报告失败时(返回错误或带内错误码非 0)回 `Unavailable`。handler 常把存储错误翻成带内错误码,哨兵到不了拦截器,所以不靠错误链。handler 吞掉冻结错误、照常回成功时不改。
 - go/db 存盘冻结时回 `Unavailable`,不记未知结局。scene 的 `PlayerStoreClient` 对 `Unavailable` 本来就按原序号退避重试,不用改。
 - **读写都暂停**。窗口里写者池上的读也回 `ErrWriterFrozen`:窗口是秒级,回可重试错误最简单;放开读就要回答读到的是不是冻结点之后的数据(搬库切换之后还连着源库的读,读到的是已被目标库超过的旧数据)。不经闸门的只读连接池(`Reader` 权限)照常读,读到冻结时的数据。
 - **事务外的纯读只过读闸门**(2026-11-06,缺口清单第 21 条;`writerGate.admitRead`):写者池上不在事务里的读语句(`SELECT` / `SHOW` / `DESCRIBE`)先在同一条物理连接上读一次 `route_meta`:世代相符、`writable=1` 就直接读,不开事务、不锁不改 `writer_slot`、不读注册表;冻结回 `ErrWriterFrozen`(启动阶段照下面「启动路径扛冻结」放行),世代不符或写资格已关闭回 `ErrWriterDenied`。
@@ -218,7 +218,7 @@ message ApplyRoleFenceResponse    { bool retry = 1; }
 
 - 鉴权:`ServiceCallAuth`,协调者密钥 `MMORPG_ROLE_FENCE_SECRET_COORDINATOR`,caller 是 `coordinator`。方法名由 `rolefence.Methods()` 给出。trade、mail、friend、player_inbox 的方法清单都是客户端白名单,不加这两个方法:协调者的调用不带会话,按内部调用放行,带会话的调用被白名单挡住。proto 包名是 `rolefence`,方法路径 `/rolefence.RoleFenceParticipant/...`。
 - 这个 service 没有自己的节点类型(`ENodeType` 里没有对应值):六个参与者各自注册,协调者按 `RoleFence.Participants` 拨号。所以 protogen 不把它收进客户端路由表,也不收进 C++ 按节点类型的方法注册和 deadline 分发(`RPCServiceInfo.HasNodeType`)。客户端协议对不上节点类型时生成直接失败。
-- `shared/rolefence.NewParticipantServer(db, pending, purge, secret)` 提供实现,服务只注入 `pending func(ctx, tx, state) (blocker string, err error)`、删角收尾的 `purge func(ctx, tx, player) error`(2026-11-19 加,见 §3.5「删角收尾清数据」)和协调者密钥。friend 注入 `rolefence.NoPending`;本库没有要清的数据的注入 `rolefence.NoPurge`;两者没注入都算装配失败,不算没有挂起 / 没有要清的。
+- `shared/rolefence.NewParticipantServer(db, pending, purge, secret)` 提供实现,服务只注入 `pending func(ctx, tx, state) (blocker string, err error)`、删角收尾的 `purge func(ctx, tx, player) (more bool, err error)`(2026-11-19 加,见 §3.5「删角收尾清数据」;2026-12-22 多回一个「还有没有剩」)和协调者密钥。friend 注入 `rolefence.NoPending`;本库没有要清的数据的注入 `rolefence.NoPurge`;两者没注入都算装配失败,不算没有挂起 / 没有要清的。
 - `PrepareRoleFreeze` 在一个事务里:`Apply`;副本版本更大回 `stale=true`;再 `FOR UPDATE` 读本库的挂起全集。有挂起就**回滚**(本库不冻结)回 `clean=false`。没有就提交。这和今天 `verify` 的判据逐条相同,只是拆到各服务。
 - `dry_run=true` 不 `Apply`,不锁副本,只跑 `pending`,事务回滚。结论只用来挡住注定被拒的 Begin,提交点仍是真正的 Prepare。带最终令牌的状态不接受:最终令牌是全通过之后才写的。
 - `blocker` 是低基数枚举字符串,进指标 label,不含玩家信息。
@@ -278,6 +278,8 @@ chat 不是参与者:它不写资产,沿用 TTL 校验,校验改成调 `GetRoleF
 
 **删角收尾清数据**(2026-11-19,[账号注销](account-deletion.md) §6,未编译):墓碑之后的收尾(`settleRemovedRole`)在释放名字与删小表之间加一步:删这名玩家在落点存档库的全部 `player_store` 行,再并行调六个参与者的 `PurgeRemovedRole`(`shared/rolefence`:请求必须是墓碑;一个事务里按版本合并进副本、锁副本复核是墓碑,再调服务注入的 `PurgeFunc`)。墓碑之后各副本拒绝一切业务写入,入场登记也进不来,所以清数据不用两阶段;任何一步没清完小表留着,后台 `ResumeRemovals` 整组重来,每一步都可重复。`NewParticipantServer` 多一个 purge 参数,没有要清的数据的注入 `rolefence.NoPurge`(流水库的回收审计)。收尾预算由 1 秒放到 4 秒。
 
+2026-12-22 修订(未编译):`PurgeRemovedRole` 改成一批一个事务。原来一轮清理是一个事务,2 秒清不完就整个回滚,数据多的角色永远清不完。现在 `PurgeFunc` 每次只清有限的几行、回还有没有剩,框架提交之后接着下一批,清过的不重来。一批多大、哪些改动必须在同一个事务里、为什么不加长超时,见 [账号注销](account-deletion.md) §6.1。
+
 2026-11-20 补(未编译):`PurgeFunc` 要在提交之后做的非数据库副作用(缓存失效、摘榜、推送)用 `rolefence.OnCommit(ctx, fn)` 登记,`PurgeRemovedRole` 在清理事务提交成功之后按登记顺序跑(回滚不跑,ctx 与调用方取消脱钩,3 秒预算),失败只记日志;在别处调回错误。`PendingFunc` 能用 `rolefence.Probing(ctx)` 分清试探(dry_run)与真正的冻结,只给「要玩家自己先处理、执行时由收尾代为处理」的挂起用,目前只有 guild 的帮主([账号注销](account-deletion.md) §6.3)。参与者晚于节点注册才装配的服务用 `rolefence.ValidateCoordinatorSecret` 在注册前先核密钥。
 
 **装配**:协调者在 `go/data_service/internal/rolefencecoord`,配置 `RoleFence.Participants`(`{Name, Endpoints 或 Etcd}`),必须逐个对上 `rolefence.Participants` 这六个。缺配置或缺密钥时不装配,`Begin`、`Transfer`、`Remove` 回 `ErrRetryLater`,不能跳过参与者;`Cancel` 不拒绝,它只放开限制,推送丢了也会自愈。Prepare 一轮上限 1.5 秒,试探 0.8 秒。Push 异步发,不等结果,上限 2 秒。`home_zone` 取自 `account_role.role_proto`,建角时已核等于路由的 `home_zone`。
@@ -322,7 +324,7 @@ message GetRoleFenceStateResponse { bool found = 1; RoleFenceState state = 2; bo
 | 带内业务拒绝 | 确定 | tip 表、服务私有码表 |
 | 带内故障码、码表之外的码 | 未知,Hold | 同上 |
 | `NotFound`、`InvalidArgument`、`FailedPrecondition`、`AlreadyExists`、`PermissionDenied`、`Unauthenticated`、`OutOfRange` | 确定 | 服务端明确没有写入,下面逐个核过 |
-| `Aborted` | 确定 | 这次请求没有结局未知的写。目录的 `ErrNotCommitted`(§5.3)、`ErrRetryLater`(下面)、入口归属预检(`roleidentity.OwnershipInterceptor`,guild / match / trade 在用,只读)这一次判不了时回它。handler 回它之前要能证明这一点 |
+| `Aborted` | 确定 | 这次请求没有结局未知的写。目录的 `ErrNotCommitted`(§5.3)、`ErrRetryLater`(下面)、入口归属预检(`roleidentity.OwnershipInterceptor`,guild / match / trade 在用,只读)这一次判不了时回它。player_inbox 的好友赠礼入账(`EnqueueCosmeticGiftCredit`)在受赠方角色这一次核不过时也回它(2026-12-22)。handler 回它之前要能证明这一点 |
 | `ResourceExhausted` | 确定 | 全仓只有目录的「账号角色数已满」回它,建角和过户都在提交点之前拒绝。账号在注销中(冷静期或执行中)名额按 0 算,同样回它(2026-11-19,[账号注销](account-deletion.md) §4.3)。别的 handler 不要拿它表示过载 |
 | 闸门冻结(`errWriterFrozen`,内层拦截器确认这次请求没有结局未知的 SQL 才回它) | 确定 | 冻结的闸门上没有写入;之前提交成功的写结局已知 |
 | 自愈读不到目录(`errNoWriteRetry`,同样由内层拦截器确认) | 确定 | 事务已回滚,见 §3.3。映射成非故障 tip 的不改写 |
@@ -338,7 +340,7 @@ message GetRoleFenceStateResponse { bool found = 1; RoleFenceState state = 2; bo
 - **拦截器和入口校验**:会话、鉴权、身份(在线域共用的入口准入 `roleidentity.EntryInterceptor`,guild、match、trade 的入口归属预检 `roleidentity.OwnershipInterceptor`,`domainhost.Guard`,`RoleFenceParticipant.admit`,mail、rank 的 `caller`)都在 handler 写之前,一个字都没写。入口准入只回 `PermissionDenied` / `Unauthenticated`。归属预检(2026-11-12 起三个服务共用一份,[gate 在线身份](gate-online-identity.md) §9.3)只有角色确实不归这份原身份才回 `PermissionDenied`,闸门冻结、目录读不到、库故障回 `Aborted` 让客户端重试:serverbase 不改写 `Aborted`,回 `Unavailable` 又会被外层打成 Hold。预检只读本库的护栏副本;副本缺行、落后或冻结时读一次目录并把权威状态写回副本,这次写按版本合并、可重复,结局未知也不影响排空。friend 入口 2026-11-06 起不再预检([gate 在线身份](gate-online-identity.md) §9.3):角色变了、目录读不到由业务事务带内回 `ErrRoleNotVerified`,闸门冻结由业务链里的 serverbase 改写成确定没写的可重试状态。
 - **friend、chat、trade、mail、rank**:业务结论全部带内回,gRPC 错误只有上一条那些,加 trade `SeedListing` 在入口拒绝。
 - **guild**:`PermissionDenied` 都在写之前(`clientWrite`、`activityPrelude`、`economyCaller`)。`ListAppliedAssetOpsSince` 只读。转发的下游错误是包了一层的,算未知。调 match 的结果全部映射成带内结论。
-- **player_inbox**:`FailedPrecondition`(`ErrBattleSettlementOriginal`)出在 `validateBattleOriginal` 或玩家事务里,事务回滚;同局内容冲突时读到已有条目,没有写。
+- **player_inbox**:`FailedPrecondition`(`ErrBattleSettlementOriginal`)出在 `validateBattleOriginal` 或玩家事务里,事务回滚;同局内容冲突时读到已有条目,没有写。`Aborted` 只有好友赠礼入账在用(2026-12-22):受赠方冻结(`ErrOriginalRole`)出在事务之前或已回滚的事务里,目录读不到(`rolefence.ErrUnavailable`)时事务也已回滚。受赠方挂着寄售、在过户、在删角时平时就会走到,回 `Unavailable` 会让这个副本一直 Hold([资产接缝](fair-monetization-v2-asset-seams.md) §7.12)。
 - **match**:`CommitBattleOutcome` 的 `FailedPrecondition`(`ErrBattleOutcomeOriginal`)都在 `tx.Commit` 之前,提交失败回的是 `Unavailable`。`CancelActivityBattle` 的 `FailedPrecondition`(`ErrDirectConflict`)同样在提交之前。原样转发下游错误的只有 `RequestBattleTicket`(`authorizeBattleTicketOnce` 只读)和结算回执查询(`LookupBattleSettlement` 只读,本地的 `UPDATE` 排在它成功之后),转发时本地都没有写。观战和整队开局的下游错误都映射成带内结论。
 - **data_service**:`RegisterPlayerZone` 的 `AlreadyExists` 在事务里读到别的 home_zone,回滚。`GetPlayerHomeZone`、`LookupAccountRole` 的 `NotFound` 只读。`RegisterRoleAdmission`、`CloseRoleAdmissions`、`AckRoleTradeDrain`、`RepairAccountRole`、`CancelAccountRoleTrade`、`TransferAccountRole` 的 `ErrConflict`、`ErrMissing` 都在单个事务里,回滚。`Begin` 撤销之后回 `ErrConflict`:写过令牌又清了,结局已知。判死抬代次、记排空是只增的事实,不是这笔请求要的结局,`Confirm`、`Cancel` 判死之后才回拒绝时,收据没动,调用方看到的结论还是对的。
 
@@ -410,7 +412,7 @@ match 库新表 `match_role_occupancy(player_id PK, owner_kind, owner_id, accoun
 | 原判据 | 原来在哪 | 现在在哪 |
 |---|---|---|
 | 角色有未释放的票 | guild `requireTrialEntryFree` 跨库读 `match_authority_ticket` | match `AcquireTrialOccupancy`,语句原样。调用点仍是建房、同意、首次 Prepare |
-| 角色有未终结的整队开战 | guild `requireTrialEntryFree` 跨库读 `team_launch_role` | 同上 |
+| 角色有未终结的整队开战 | guild `requireTrialEntryFree` 跨库读 `team_launch_role` | 同上(2026-12-22:只看成员行自己的状态,见 §8.7「按人读历史表,只读没终结的」) |
 | 角色有未终结的历练 launch,或别的大厅占着 | guild `requireTrialEntryFree` | 不变,留在 guild 事务 |
 | 大厅之外的入场(排队、整队、切磋):历练 launch 未终结 | match `requireEntryOriginalsTx` 跨库读 `guild_trial_launch_role` | match 读未到期的占用行 |
 | 大厅之外的入场:大厅未结束 | match `requireTrialLobbyEntryTx` 跨库读 `guild_trial_lobby_slot` | 同上 |
@@ -742,7 +744,7 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
 | 一套集群太大,要分成两套 | 开新集群,按 §8.2 整库搬,一次一个库 | 代码在,[搬库手册](../ops/db-move-runbook.md)头部写着未编译、未测试、未演练 |
 | 64 个存档库或 64 个目录片里的某一个 | ID 打散后再取模,正常不会只有一个库热。真热了先用 KeyViz 查表内热点,再把它单独搬到一套集群 | 同上 |
 | 一个逻辑库的写者闸门(每笔写事务的主锁都在 `writer_slot`,原来只有 1 个 Region) | 加节点、搬集群都提不高,要改表的物理布局:按槽号哈希分 64 区并禁止合并,一个槽一个 Region(12-07 取 16 区,12-10 复核改成 64) | 12-07 已落码、12-10 改分区数,未编译([闸门设计](./db-write-fencing-mysql.md)「2026-12-07 闸门表按槽号哈希分区」) |
-| 预切过的表(`player_store`、目录、收件箱) | 预切的同时设 `merge_option=deny`,否则 PD 一小时后把空段合回去;BR 恢复、TiCDC 都不带表属性,搬库或恢复之后重放 | 12-07 补上 go/db 的 `player_store`;队列表(审计发件箱)故意不设,见 `go/db/cmd/migrate/presplit.go` 文件头;12-11 收件箱三张改由 `player_inbox -migrate` 自动做,其余带 `PRE_SPLIT_REGIONS=4` 的表逐张定了不补(§8.5);同日这批表连同 `role_fence` 全部改成聚簇主键,建表语句不再带这个选项(§8.6) |
+| 预切过的表(`player_store`、目录、收件箱) | 预切的同时设 `merge_option=deny`,否则 PD 一小时后把空段合回去;BR 恢复、TiCDC 都不带表属性,搬库或恢复之后重放 | 12-07 补上 go/db 的 `player_store`;队列表(审计发件箱)故意不设,见 `go/db/cmd/migrate/presplit.go` 文件头;12-11 收件箱三张改由 `player_inbox -migrate` 自动做,其余带 `PRE_SPLIT_REGIONS=4` 的表逐张定了不补(§8.5);同日这批表连同 `role_fence` 全部改成聚簇主键,建表语句不再带这个选项(§8.6);12-13 匹配库每场战斗都写的九张表改成哈希分区、另七张补了预切(§8.7) |
 | 单行热点(同一行被高频改,比如一个帮会的金库) | 改业务键设计(拆行、攒批);分库、加节点都解决不了 | 按功能各自设计 |
 | 单个业务库超过一整套专用集群 | 不做应用层分库(12-07 定):TiDB 上单个库加节点就能摊开,闸门已分区;这一档在 TiDB 上撞不到 | 不做(§1「以后按业务键拆」作废) |
 | 把一个库里的部分玩家搬到新库,或上线后加库只接新号 | 写权行加「已搬走」墓碑、改目录、在途存盘改道(§7) | 不做(10-31 定) |
@@ -766,6 +768,7 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
    - 键本身打散的用聚簇主键(`player_store`、`player_route`);
    - 单调键用 `AUTO_RANDOM`(`owner_transition_log`),或者 `NONCLUSTERED` 加 `SHARD_ROW_ID_BITS`;
    - 每笔事务都碰的小表用哈希分区并禁止合并(`writer_slot`);
+   - 「状态 + 时间」打头、给后台循环用的索引,写入永远落在末尾,预切治不了:整张表按后台分工用的那个 ID 哈希分区,分区号等于片号,表属性用 `merge_option=allow`(2026-12-13 补;匹配库九张热表,§8.7);
    - 预切过的常驻表设 `merge_option=deny`。代码里做了三张:`player_store`(go/db 的 `presplit.go`)、`writer_slot`(`DenyWriterSlotRegionMerge`)、`player_route`(`route_tool tidb-prepare`)。
      - **2026-12-10 复核更正**:原文写「一律」,和代码对不上。建表语句只带 `PRE_SPLIT_REGIONS=4` 的那批表(`account_role*`、`player_name`、`player_name_owner`、公会资产 7 张、`owner_record`、`role_fence`)代码里没有设,它们归[开服就绪](./tidb-phase1-and-launch-readiness.md) §5.2 第 2、3 条的预切脚本(P1-3,还没写)。
      - 写那个脚本要知道的两件事(12-10 核实,出处见[闸门设计](./db-write-fencing-mysql.md)「2026-12-10 复核」第二部分):
@@ -840,6 +843,7 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
 | `player_inbox_audit` | 不删,只有 `INSERT IGNORE`(`store.go:453`) | 主键以 `shard` 开头,没有别的索引 | 每次入箱、终结各插一行 | 已补:禁止合并,行 16 段,主键按片号切 16 段 |
 | `player_inbox_stream` | 删角时删(`role_fence_purge.go:32`),别处不删 | 主键、一条索引都以 `shard` 开头 | 每场结算每人改两次(`store_enqueue.go:189`、`store.go:497`),角色第一次入箱时插一行(`store.go:485`) | 已补:禁止合并,行 16 段,两条索引各按片号切 16 段 |
 | `player_inbox_gift_refund` | 先插后删的队列(`gift_refund.go:263`) | 以 `shard` 开头 | 赠礼退款才写 | 不补(会删、不热;建表也没带预切) |
+| `player_inbox_gift_ledger`(2026-12-21) | 不删(付费记录) | 主键、索引都以 `shard` 开头 | 付费赠礼到账才写一行,每名送礼方每周至多 5 行 | 不补(不热;写入量真上来再加进 `presplit.go` 的表清单) |
 
 - 切点为什么按片号:这几张表的键不以打散 ID 开头,i×2^59 用不上。片号是 `mix64(player_id) % 64`,64 个值均匀,每 4 片一段正好 16 段;切点只给片号,后几列补 0。
 - 流表按字面是「行会删」的表,这里仍然设了禁止合并,是按上面第 1 条的理由判的:它每个角色每个域一行,只在删角清除时删,删不空一个 Region;而它每场结算都要写,不设的话切点过一小时就没了。要改回不设,只动 `presplit.go` 里的表清单。
@@ -884,7 +888,7 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
 | 表 | 行会不会删 | 主键与索引的首列 | 开服当天的写入 | 结论 |
 |---|---|---|---|---|
 | `friend` | 会删(`friend_repo.go:1044`,删好友) | 主键、索引首列都是玩家 ID,打散 | 加好友才写 | 不补(会删) |
-| `friend_request` | 会删(`sweep_repo.go:364` 过期清理、`role_fence_purge.go:46`) | 主键 `(from_player_id, to_player_id)` 打散;索引首列有 `to_player_id`、状态、`request_id`(`friend_request`) | 发申请才写 | 不补(会删) |
+| `friend_request` | 会删(`sweep_repo.go:364` 过期清理、`role_fence_purge.go:46`) | 主键 `(from_player_id, to_player_id)` 打散;索引首列有 `to_player_id`、状态、`request_id`(`friend_request`)(2026-12-21:状态打头的那条前面加了片号列,§8.7) | 发申请才写 | 不补(会删) |
 | `friend_capacity` | 会删(`sweep_repo.go:68`、`:471`,`role_fence_purge.go:54`) | 主键 `player_id` 打散;索引首列是好友数 | 第一次用好友功能时一行 | 不补(会删) |
 | `friend_block` | 会删(`block_repo.go:306`,取消拉黑) | 主键、索引首列都是玩家 ID,打散 | 拉黑才写 | 不补(会删) |
 
@@ -896,31 +900,33 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
 |---|---|---|---|
 | `guild` | 解散时删(`guild_manage_repo.go:745`) | 主键 `guild_id` 打散(`guild`);唯一键是名字;索引首列是区号、帮主 | 不补(会删、不热) |
 | `guild_member` | 会删(`guild_manage_repo.go:779`) | 主键 `(guild_id, player_id)` 打散;唯一键 `player_id` | 不补(会删) |
-| `guild_application` | 会删(`guild_manage_repo.go:788`~`792`,删角清除) | 主键 `(guild_id, player_id)` 打散;索引首列有过期时间 | 不补(会删) |
+| `guild_application` | 会删(`guild_manage_repo.go:788`~`792`,删角清除) | 主键 `(guild_id, player_id)` 打散;索引首列有过期时间(2026-12-22:这条没有读者,已删) | 不补(会删) |
 | `guild_player_state` | 删角时删(`role_fence_purge.go:135`) | 主键 `player_id` 打散 | 不补(不热) |
 | `guild_player_op_seq`、`guild_daily_counter`、`guild_client_request` | 会删(删角清除 `role_fence_purge.go:306`;后两张还按保留期清,`asset_store.go:363`、`:383`) | 主键首列 `player_id` 打散;后两张的索引首列是周期、时间 | 不补(会删) |
-| `guild_asset_op` | 会删(`asset_store.go:355`,终态清理) | 主键 `op_id` 打散(`guild_asset_op`);索引首列有状态 | 不补(会删) |
-| `guild_activity_progress` | 会删(`activity_repo.go:206`) | 主键首列 `guild_id` 打散 | 不补(会删) |
+| `guild_asset_op` | 会删(`asset_store.go:355`,终态清理) | 主键 `op_id` 打散(`guild_asset_op`);索引首列有状态 | 不补(会删)。2026-12-19:主键改成 `(op_id, player_id)`,按玩家哈希分 64 区(§8.7「其余库同样形状的索引」),不走预切 |
+| `guild_activity_progress` | 会删(`activity_repo.go` 的 `sqlDeleteActivityProgress`:开新一期时清旧期,解散时全删) | 主键首列 `guild_id` 打散 | 不补(会删) |
 | `guild_trial_battle`、`guild_trial_reward_owed` | 会删(`activity_repo.go:909`、`:926`) | 主键首列是对局号、`player_id`;索引首列有状态、时间 | 不补(会删) |
-| `guild_trial_lobby`、`guild_trial_lobby_slot`、`guild_trial_launch`、`guild_trial_launch_role` | 没查到删除语句 | 主键首列是房间号、请求号、`player_id`;索引首列有状态 | 不补(不热:帮会试炼开房才写) |
+| `guild_trial_lobby`、`guild_trial_lobby_slot`、`guild_trial_launch`、`guild_trial_launch_role` | 没查到删除语句(2026-12-22 修订:现在结束 101 天后整组删,占位表一人一行不删,见 §8.7「只增不减的表要有保留期」) | 主键首列是房间号、请求号、`player_id`;索引首列有状态 | 不补(不热:帮会试炼开房才写) |
 | `guild_name_hold` | 会删(`guild_rename_repo.go:47`) | 主键 `hold_id`;唯一键是名字 | 不补(会删、不热) |
 | `guild_emblem_refund_owed`、`guild_war_credit_owed` | 会删(`emblem_refund_owed.go:48`、`war_credit_owed.go:50`,发完就删) | 主键首列 `player_id` 打散;索引首列是时间 | 不补(会删) |
 | `guild_war_garrison`、`guild_war_player_state` | 会删(`war_repo.go:276`、`:317`、`:382`;删角清除 `role_fence_purge.go:85`) | 主键首列 `guild_id`、`player_id` 打散 | 不补(会删) |
 | `guild_war_bounty` | 会删(`war_repo.go:945`) | 主键 `bounty_id`(帮战的号段发,`go/guild/internal/logic/war_logic.go:1541`) | 不补(会删) |
 | `guild_jianghu_grudge_record` | 会删(`jianghu_grudge_repo.go:206`,每帮只留最近 20 条) | 主键首列 `guild_id` 打散 | 不补(会删) |
 | `guild_war_leyline` | 没查到删除语句 | 主键 `(zone_id, leyline_id)`,首列是区号 | 不补(不热;首列是小整数) |
-| `guild_war_weekly_progress`、`guild_war_battle`、`guild_war_rivalry`、`guild_war_feud`、`guild_jianghu_rival_summary`、`guild_jianghu_grudge_applied` | 没查到删除语句 | 主键首列是帮会号、对局号、宿怨号 | 不补(不热:帮战、帮派恩怨打完才写) |
+| `guild_war_weekly_progress`、`guild_war_battle`、`guild_war_rivalry`、`guild_war_feud`、`guild_jianghu_rival_summary`、`guild_jianghu_grudge_applied` | 没查到删除语句(2026-12-22 修订:对局行和入账闸门 101 天后删,每周战功开新一周时删往周,宿敌一对帮会一行;另两张判过不清。见 §8.7「只增不减的表要有保留期」) | 主键首列是帮会号、对局号、宿怨号 | 不补(不热:帮战、帮派恩怨打完才写) |
 
 **邮件(`mmorpg_mail`,单库)——不补,两张都会删**
 
 | 表 | 行会不会删 | 主键与索引的首列 | 结论 |
 |---|---|---|---|
-| `mail_message` | 会删(`go/mail/internal/data/sweep.go:130` 过期清理、`role_fence_purge.go:14`) | 主键 `mail_id` 打散(`mail`);索引首列有收件人、类型、帮会号 | 不补(会删) |
-| `mail_asset_op` | 会删(`sweep.go:192`) | 主键 `op_id` 打散(`mail_asset_op`);索引首列有状态 | 不补(会删) |
+| `mail_message` | 会删(`go/mail/internal/data/sweep.go:130` 过期清理、`role_fence_purge.go:14`) | 主键 `mail_id` 打散(`mail`);索引首列有收件人、类型、帮会号(2026-12-22:改成收件人、片号两条,§8.7) | 不补(会删) |
+| `mail_asset_op` | 会删(`sweep.go:192`) | 主键 `op_id` 打散(`mail_asset_op`);索引首列有状态 | 不补(会删)。2026-12-19:主键改成 `(op_id, player_id)`,按玩家哈希分 64 区(§8.7「其余库同样形状的索引」),不走预切 |
 
 **匹配(`mmorpg_match`,单库)——不补**
 
 带这个选项的 8 张都是玩家主动发起的功能(战书、切磋、恩怨、试炼卡、残局),不是每场战斗都写的那几张。文件都在 `go/match/internal/authority/`。
+
+(2026-12-13 补)这 8 张的结论不变。每场战斗都写的那几张本来就不带这个选项,所以不在本节的清单里;它们的热点在「状态 + 时间」打头的索引上,预切治不了,已改成哈希分区,见 §8.7。
 
 | 表 | 行会不会删 | 主键与索引的首列 | 结论 |
 |---|---|---|---|
@@ -936,11 +942,11 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
 
 | 表 | 行会不会删 | 主键与索引的首列 | 结论 |
 |---|---|---|---|
-| `trade_listing`、`trade_commerce` | 没查到删除语句 | 主键是挂单号、成交号,`trade_listing` 号段(`go/trade/internal/svc/servicecontext.go:229`);索引首列有状态、时间、玩家 | 不补(不热) |
+| `trade_listing`、`trade_commerce` | 没查到删除语句 | 主键是挂单号、成交号,`trade_listing` 号段(`go/trade/internal/svc/servicecontext.go:229`);索引首列有状态、时间、玩家(2026-12-21:`trade_commerce` 状态打头的那条前面加了片号列,§8.7) | 不补(不热) |
 | `trade_favorite` | 会删(`go/trade/internal/data/listing_repo.go:316` 取消收藏、`internal/commerce/role_fence_purge.go:17`) | 主键首列 `player_id` 打散 | 不补(会删) |
-| `trade_asset_op` | 会删(`go/trade/internal/data/asset_op_repo.go:1238`) | 主键 `op_id` 打散(`trade_asset_op`) | 不补(会删) |
-| `trade_player_op_seq`、`trade_seller_credit` | 没查到删除语句 | 主键首列是玩家 ID,打散 | 不补(不热) |
-| `trade_seller_completed_order`、`trade_seller_review`、`trade_seller_violation` | 没查到删除语句 | 主键是记录号,`trade_listing` 号段(`go/trade/internal/commerce/seller_credit_sql.go:137`、`:207`、`:239`) | 不补(不热) |
+| `trade_asset_op` | 会删(`go/trade/internal/data/asset_op_repo.go:1238`) | 主键 `op_id` 打散(`trade_asset_op`) | 不补(会删)。2026-12-19:主键改成 `(op_id, player_id)`,按玩家哈希分 64 区(§8.7「其余库同样形状的索引」),不走预切 |
+| `trade_player_op_seq`、`trade_seller_credit` | 没查到删除语句(2026-12-22:`trade_seller_credit` 改成一名角色一行,删角时删,见[聚宝斋](./jubaozhai-market.md) §15.12) | 主键首列是玩家 ID,打散 | 不补(不热) |
+| `trade_seller_completed_order`、`trade_seller_review`、`trade_seller_violation` | 没查到删除语句 | 主键是记录号,`trade_listing` 号段(2026-12-22 修订:第一张表已删;评价主键改成订单号、违约主键改成合同号,事务里不再取号。评价随成交散开,违约由审核写入,量小) | 不补(不热) |
 
 **没做的两件事,记下备查**
 
@@ -988,7 +994,7 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
 | 库 | 表 | 主键首列 | 依据 |
 |---|---|---|---|
 | 各参与库 | `role_fence`(手写) | `player_id`,打散 | 发号器 `player` 号段 |
-| 收件箱 | `player_inbox_stream`、`player_inbox_item`、`player_inbox_gift_refund`、`player_inbox_audit` | `shard`,第二列 `player_id` | `shard = mix64(player_id) % 64`,64 个值均匀;和已经聚簇的 `player_route (route_shard, player_id)` 同形 |
+| 收件箱 | `player_inbox_stream`、`player_inbox_item`、`player_inbox_gift_refund`、`player_inbox_gift_ledger`、`player_inbox_audit` | `shard`,第二列 `player_id`(两张赠礼表是 `sender_player_id`) | `shard = mix64(player_id) % 64`,64 个值均匀;和已经聚簇的 `player_route (route_shard, player_id)` 同形 |
 | 目录片 | `account_role`、`account_role_removal`、`account_role_rename`、`player_name_owner` | `player_id`,打散 | 同上 |
 | 目录片 | `account_role_trade` | `listing_id`,打散 | `trade_listing` 号段 |
 | 目录片 | `account_role_transfer_receipt` | `tx_id` | 调用方传入的过户单号,没有追到发号处;角色过户才写,量小,即使单调也形不成热点 |
@@ -1031,6 +1037,8 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
   - 索引要逐条看:首列打散、条目常驻的,满足;时间在前,或者片内按时间往后移、旧条目会删的,旧位置会被删空,不满足。量小可以接受的要写明(§8.5 收件箱那两条就是这样判的)。
   - 所以 `transaction_log`、`player_snapshot` 仍然不能设:它们有按 `(shard, 时间)` 排的索引,配保留期清理,旧 Region 整个删空。
 - **预切哪些表不变**:`role_fence`、收件箱三张、`player_store`、`player_route`、`writer_slot`。预切和禁止合并随时可以在线补(不是上线后改不了的参数)。别的表等压测时看 KeyViz:某张表在开服流量下只有一个 Region 在发亮,就在它所属服务的预切清单里加一行、重跑 `-migrate`。谁看:Gemini 做压测复盘时;看到之后在 PROGRESS 记一条。
+  - (2026-12-13 修订,原文保留)匹配库不等压测了:按容量模型推得出量的那几张已经处理,九张哈希分区、七张预切,其余逐类写了不处理的理由(§8.7)。「等压测看 KeyViz」只剩给量推不出来的库用(好友、帮会、邮件、交易,§8.7「其余库同样形状的索引」)。
+  - (2026-12-19 再修订)帮会、邮件、交易、好友这几个库也按结构逐表定了,不等压测:六张表按玩家哈希分区,三条没有读者的索引删掉,其余写了不分的理由(§8.7「其余库同样形状的索引」)。
 - §8.5 留给负责人的两处判断,按上面的判据定了:
   1. 收件箱流表**保留**禁止合并:它只在删角时零散删行。
   2. `account_role` **不补**预切:64 个目录库已经把建角流量分摊了,每库每表一个 Region 接得住。
@@ -1046,7 +1054,8 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
    - (同日补)起初只给改过的 8 个 proto 各登记 0 次。那样新加一个 proto 表声明非聚簇不会红,第 1 条的漂移检查也不报(它拿 proto 声明比真实布局,两边都是非聚簇);而上线后这张表改不回聚簇。所以改成扫整棵,这是 proto 表这条路上唯一能在建表前拦住的地方。原文的「谁跑:pre-commit 和 CI」也不对:`.githooks/pre-commit` 只跑两个 C++ 检查,已改。
 4. **两条建表语句契约单测**反过来钉了:`TestGlobalTableDDLContract`(流水库)、`TestRegisteredTableSchemaContract`(存档库)原来要求建表语句带非聚簇选项,现在要求不带。谁跑:Gemini 跑 Go 单测时;协议没重新生成之前这两条会红,是预期的(描述符里还带着旧选项)。
 
-5. **data_service 自己的迁移也核**。目录库和流水库不走 `go/schemamigrate`,`data_service -migrate` 在建完表、和跳过一个表齐全的库时,各调一次 `authoritysql.RequireClusteredPrimaryKeys`(`go/data_service/internal/store/schema.go`):这个库的表有一张不是聚簇就失败,什么都不改。谁跑、红了怎么办同第 1 条。
+5. **data_service 自己的迁移也核**。目录库和流水库不走 `go/schemamigrate`,`data_service -migrate` 在建完表、和跳过一个表齐全的库时,各核一次(`go/data_service/internal/store/schema.go`):这个库的表有一张不是聚簇就失败,什么都不改。谁跑、红了怎么办同第 1 条。
+   - (12-18 修订)原来调 `authoritysql.RequireClusteredPrimaryKeys`,按 proto 表清单逐张核;没有 proto 的哨兵表、角色护栏副本不在清单里。现在调第 8 条的 `authoritysql.RequireEveryTableClustered`,整库核。
 
 6. **建表连接在会话上钉住聚簇**(同日补)。
    - 为什么要:proto 生成的建表语句不写关键字,原来靠集群的全局默认 `tidb_enable_clustered_index=ON`。聊天库的表、各库的闸门目录表(`writer_slot` 等)、迁移台账这些手写建表语句也没写。全局默认一旦被关,或者集群是从旧版本升上来的,这些表会悄悄建成非聚簇,上线后改不了。第 1、2、5 条只核得到其中一部分:聊天库、各参与库的闸门目录表、go/db 的存档库没人核。
@@ -1059,18 +1068,36 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
    - 怎么做:三张表的主键都显式写 `/*T![clustered_index] CLUSTERED */`;`VerifySchema` 在 TiDB 上再调 `authoritysql.RequireClusteredPrimaryKeys` 核这三张表,MySQL 上不核。
    - 谁跑:scene_manager 开了 owner 权威时每次启动都核。第 3 条的静态检查登记了三处显式聚簇和这次调用。
    - 红了:scene_manager 起不来,报错点名那张表。上线前清掉这三张表、重放 `DDLTiDB`。
+   - (12-18 补)库名不是纯标识符(字母、数字、下划线,最多 64 字节)时,共享函数回的是「写者资格不符」那条通用错误,MySQL 上也一样。`VerifySchema` 把它换成点名库名的报错,免得把排查引到写者闸门上。
+8. **整库核一遍:逻辑库里不许有非聚簇的表**(12-18 补;`authoritysql.RequireEveryTableClustered`)。
+   - 为什么要:第 6 条保证新建的表是对的,但已经建好的表改不了,前面几条各核各的,凑不齐。
+     - 存档库的 `player_store`、`player_audit_outbox` 只在预切之前核,不是聚簇也只报 `NEEDS-REVIEW`、退出码 4,部署脚本记一行告警接着发布。全服最要紧的一张表可以带着非聚簇上线。
+     - 聊天库的表、每个库的闸门表、迁移台账、网关与商城的业务表没人核。
+     - 第 5 条按 proto 表清单核,没有 proto 的哨兵表、角色护栏副本不在清单里。
+     - 每个库的验收靠人工查一次 `TIDB_PK_TYPE`。本项目没有人顺手看结果,不查就等于没有这道检查。
+   - 怎么做:TiDB 上读一次 `information_schema.tables`,这个库里只要有一张表的 `TIDB_PK_TYPE` 不是 `CLUSTERED` 就回错误,报出全部表名。视图不算;MySQL 上什么都不做。只读,不改任何东西。
+     - 不用表清单:以后新加的表不用登记,闸门表、迁移台账、手工建的表都管得到。
+     - 没有主键的表 TiDB 也报成 `NONCLUSTERED`,一并拦下:它的行按自增的 `_tidb_rowid` 排,写入集中在一处。本仓现在每张表都有主键(12-18 扫过 proto 的 77 处表声明和 78 条手写建表语句)。
+     - 调用点放在建完表之后:当次迁移建的表当次就核到。新集群第一次部署就是建表的那一次,等不到下一次。三处:
+       - 共享入口 `EnsureCatalogSchema` 的最后一步。8 个参与服务、聊天、go/db 的存档库都是先建业务表再调它;它之后只会再建 `role_fence`,那张表由第 2 条在同一次迁移里核。
+       - `data_service -migrate`(目录库、流水库不走共享入口):建完表之后、和跳过一个表齐全的库时各一次,即第 5 条。
+       - `writer_authority -command prepare-schema`(网关、登录口令、商城的库,`go/data_service/cmd/writer_authority/main.go`):它先调共享入口、后建业务表,所以建完再核一次。
+   - 谁跑:每个逻辑库每次迁移,也就是每次部署;库搬到别的集群之后重跑迁移,那边的布局也会核到。单测 `TestRequireEveryTableClustered`;第 3 条的静态检查登记了这三处共 4 次调用,哪一处被删就红。
+   - 红了:迁移以非 0 退出(存档库是退出码 1,Job 直接失败),部署在起服务之前停下,报错列出表名。上线前清掉这些表或整个库,重新迁移。
+   - 以后真有主键单调的例外表(规则第 1 条):在这个函数里按表名放行,同时走第 3 条的登记。现在没有例外表,不预留参数。
 
-没有守卫的只有一张:存档库里的 `player_centre_database`。go/db 的迁移不核它的布局;它没有代码写入、等着随旧表删除,按旧布局留在已有环境里不影响任何读写。(新建的由第 6 条保证是聚簇。同日更正:原来这句之外,owner 权威三张表也没人核布局,第 7 条已补。)
+没有守卫的只有一张:存档库里的 `player_centre_database`。go/db 的迁移不核它的布局;它没有代码写入、等着随旧表删除,按旧布局留在已有环境里不影响任何读写。(新建的由第 6 条保证是聚簇。同日更正:原来这句之外,owner 权威三张表也没人核布局,第 7 条已补。12-18 更正:第 8 条之后没有不受守卫的表了;已有环境里按旧布局留下的这张表会让存档库的迁移失败,和别的旧表一样清库重建。)
 
 #### 改动清单
 
 1. proto(协议重新生成交 Gemini):`proto/common/database/mysql_database_table.proto`(1 张)、`rollback_database_table.proto`(15)、`proto/friend/friend_table.proto`(4)、`proto/guild/guild_db.proto`(29)、`proto/mail/mail_table.proto`(2)、`proto/match/match_authority.proto`(8)、`proto/player_inbox/player_inbox_table.proto`(4)、`proto/trade/trade_table.proto`(9)。
 2. 手写建表:`go/data_service/internal/store/` 的 `schema.go`、`account_directory_store.go`、`account_role_ref.go`、`account_role_removal.go`、`account_role_rename.go`、`account_role_trade_store.go`;`go/shared/rolefence/rolefence.go`;`go/shared/ownerauthority/ownerauthority.go`。
-3. 预切:`go/shared/authoritysql/catalog.go`(`PresplitResidentTable` 多一个主键列数参数,按主键值切,先核聚簇);`go/player_inbox/internal/inbox/presplit.go`;`catalog.go` 另加 `RequireClusteredPrimaryKeys`,`go/data_service/internal/store/schema.go` 的迁移循环调它。
+3. 预切:`go/shared/authoritysql/catalog.go`(`PresplitResidentTable` 多一个主键列数参数,按主键值切,先核聚簇);`go/player_inbox/internal/inbox/presplit.go`;`catalog.go` 另加 `RequireClusteredPrimaryKeys`,`go/data_service/internal/store/schema.go` 的迁移循环调它(12-18 改调 `RequireEveryTableClustered`,见守卫第 8 条)。
 4. 守卫:`go/schemamigrate/plan.go`、`schemamigrate.go`;`tools/scripts/check_launch_irreversible_parameters.py`。
 5. 单测与夹具:`go/shared/authoritysql/presplit_test.go`、`catalog_verify_test.go`、`statement_inbox_audit_test.go`;`go/player_inbox/internal/inbox/presplit_test.go`;`go/schemamigrate/plan_test.go`、`runner_test.go`、`testtables_test.go`;`go/data_service/internal/store/schema_ddl_test.go`;`go/db/internal/logic/pkg/proto_sql/db_schema_contract_test.go`;`go/friend/internal/data/recommend_repo_tidb_test.go`、`request_generation_tidb_test.go`;`tools/scripts/tests/test_launch_irreversible_parameters.py`。
 6. 江湖切磋邀请号:`go/match/internal/logic/jianghu_duel_logic.go` 的 `nextID` 与 `jianghu_duel_logic_test.go`(见上「逐表判断」末尾)。
 7. 注释:上面「锁和死锁分析」列的五个文件;`go/data_service/internal/store/audit_shard.go` 与它的单测;proto 里解释非聚簇的注释。
+8. (12-18)整库核:`go/shared/authoritysql/catalog.go`(`RequireEveryTableClustered`,`EnsureCatalogSchema` 末尾调它)、`go/data_service/internal/store/schema.go`、`go/data_service/cmd/writer_authority/main.go`;单测 `go/shared/authoritysql/presplit_test.go` 与夹具 `catalog_verify_test.go`;`tools/scripts/check_launch_irreversible_parameters.py` 登记三处调用;`go/db/cmd/migrate/presplit.go` 只补注释。
 
 #### 没采用的做法
 
@@ -1078,6 +1105,10 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
 - **给 proto2mysql 加一个显式 `CLUSTERED` 选项**。要跨仓发版、所有模块抬依赖;迁移时核真实布局已经把「默认值被改」拦住了。手写建表语句直接写显式关键字。(同日更正:「已经拦住了」不准,第 1、2、5 条只核得到一部分表。现在靠守卫第 6 条在建表连接上钉住会话变量,建表不再看默认值;核真实布局退成第二道。)
 - **每条手写建表语句都写显式 `CLUSTERED`**。proto 生成的语句写不进去(要改 proto2mysql),只改手写的覆盖不全,以后新加的手写语句还得每次记着写;钉会话一处一行就全管到。
 - **迁移开始前核 `@@global.tidb_enable_clustered_index`**。十几个迁移入口要各加一处,而且只能拦下、不能让建出来的表是对的;钉会话是同一处一行,建出来就对。
+- **各迁移入口各报一份表清单去核布局**(守卫第 5 条原来的做法)。十几个入口各维护一份清单,新加的表、闸门表、迁移台账容易漏,第 5 条自己就漏了两张没有 proto 的表;整库读一次不用清单(守卫第 8 条)。只有第 7 条的 owner 权威表还按清单核:它不经迁移入口,只能在启动时核,启动时只管自己要用的三张表,不因为库里别的表拒启。
+- **只在共享入口里核一处**。`writer_authority -command prepare-schema` 的业务表建在共享入口之后,data_service 的两类库根本不走它;只核一处,这些表要等下一次部署才核得到,而新集群的第一次部署就是上线前的那一次。
+- **只把存档库预切前的核对从告警改成失败**。只管得到 `player_store` 和发件箱两张表,聊天库、闸门表、台账、网关与商城的表仍然没人核。
+- **放到常驻进程启动时核**。常驻进程不建表,表只从迁移来,迁移时核就够了;启动时的核对一旦失败还会烧掉这个 Pod 一次性的写资格。owner 权威表例外(第 7 条):它不经迁移入口,只能在启动时核。
 - **全部表一律预切**。标准做法是只切开服流量下确实热的表,其余看 KeyViz;每多切一张就多 16 个禁止合并的 Region。
 - **按索引分别设禁止合并**。TiDB 的表属性只到表和分区这一级。
 - **把迁移账号白名单里的非聚簇写法删掉**。规则留了「主键单调的表可以例外」这条路,白名单里的 `NONCLUSTERED`、`SHARD_ROW_ID_BITS=4` 留着给它用;没有表在发,留着不增加风险面。
@@ -1089,6 +1120,1060 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
 - 本仓发的 `SPLIT … BY` 语句没在真 TiDB 上发过;多列补 0 的写法,官方页和 TiDB 测试里各有例子。
 - 「`FORCE INDEX (PRIMARY)` 在聚簇表上仍然有效」「聚簇表按连接键读主键时 `EXPLAIN` 显示 `TableRangeScan`」是按对 TiDB 的了解写的,没有取证;好友的计划用例在真库上跑一遍就知道。
 - `account_role_transfer_receipt.tx_id`、`gm_recall_batch.request_id` 两个号没追到发号处(都是低频表)。
+
+### 8.7 匹配库热表按分工片号哈希分区,到期恢复按截止排期(2026-12-13 落码,12-18 补到期恢复并成文)
+
+**状态**:代码写完。
+
+- 12-13 的部分(九张表分区、七张表预切、后台扫描只读自己的分区、整队语句带队长、子池与车道只读自己的分区)已在 main,CI「Go 全模块门禁」在 `fe2e71d89` 上是绿的。那是各模块的 `go build` 和不连库的单测;连真 TiDB 的用例没给 `MATCH_IT_TIDB`,全部跳过。
+- 12-18 的部分(到期恢复的排期与两条巡检、七个服务的迁移入口)在工作区,没编译。
+- 12-19 的部分(邮件、帮会、交易库六张表按玩家分区,删三条没有读者的索引,见「其余库同样形状的索引」)在工作区,没编译;它改了 proto 的表选项,要先跑协议生成。
+- 12-21、12-22 的部分(片号列打头的索引、读量封顶、换季重做、先查再插的排队)也在工作区,没编译,状态写在各小节开头。
+- 整节没在真 TiDB 上跑过。交给 Gemini 的命令和真库核对项在 `docs/PROGRESS.md` 2026-12-18 的条目里。
+- 匹配库的表布局变了,旧库要删掉重建(游戏没上线,数据可清);迁移遇到旧布局会停在 `partition layout mismatch`,退出码 4。
+
+#### 问题:预切治不了「状态 + 时间」打头的索引
+
+§8.5 判了匹配库带 `PRE_SPLIT_REGIONS=4` 的 8 张表不补,结论不变。漏的是另一批:每场战斗都要写的表本来就是聚簇加打散主键,不带那个选项,没进 §8.5 的清单。
+
+这批表的行写入是均匀的,热点在索引上。它们各有给后台循环用的索引,首列是状态(只有几个取值)、后面跟时间,或者首列直接就是时间:
+
+| 表 | 这样的索引 | 谁在读 |
+|---|---|---|
+| `match_authority_ticket` | `(state, enqueued_ms, player_id)`,以及两条 `(state, mode, config_id, team_size, team_id, [pool_region,] enqueued_ms, player_id)` | 已建房票巡检(`ReadyAfter`)、撮合池取队头 |
+| `match_formation` | `(state, retry_at_ms)` | 成局恢复(`Pending`)、到期终局恢复 |
+| `match_battle_completion` | `(decision, result_published, next_retry_ms, battle_id)` | 终局发件箱:整局结果发 Kafka |
+| `match_battle_settlement_source` | `(dispatch_state, next_retry_ms, battle_id, player_id)`(2026-12-22:第二列加了 `inbox_state`,见「读量要有上界」第 2 处) | 终局发件箱:个人结算入收件箱 |
+| `match_join_intent` | `(created_ms, player_id, …)` | 请求收据清理 |
+| `match_direct_intent` | `(kind, created_ms, owner_id, …)` | 请求收据清理 |
+| `team_launch` | `(state, enqueued_ms, actor_id, …)`,以及两条 `(state, mode, config_id, target_size, [pool_region,] enqueued_ms, …)` | 整队维护(`TeamLaunchesAfter`)、撮合池取整队 |
+| `team_action_receipt` | `(created_ms, actor_id, …)` | 请求收据清理 |
+| `team_authority` | `(state, idle_expires_ms, team_id)` | 闲置队伍到期 |
+
+状态取值少、时间单调,所以每个状态值下面,新索引项永远写在那一段的末尾。一条这样的索引不管多大,同一时刻只有末尾那一个 Region 在收写入。
+
+- 预切没用:切点按键值等分,切得再细,末尾也只有一段。
+- 等它自己分裂也没用:按大小分裂之后,写入还是只落在最后一个;按负载分裂(Load Base Split)只看读,不看写([闸门设计](./db-write-fencing-mysql.md)「2026-12-10 复核」)。
+- 加 TiKV 节点也没用:热的是一个 Region,不是一台机器。
+- `mmorpg_match` 是全区全服一个库。目录和存档有 64 个库替它们分摊,匹配没有。
+
+量有多大(都是按[容量模型](./capacity-model-hok-scale.md)推的,没有实测)。λ 是每秒入队人数 = PCU × 0.5 / 600:S1 833,S2 4,167,S3 8,333,目标口径(DAU 1 亿、PCU 2000 万)16,667。下表是每秒有多少笔事务往这张表的索引末尾写;单个 Region 的写入预算按 1k~3k 笔/s 估:
+
+| 表 | 分区列 | 约合 λ 的倍数 | S1 / S2 / 目标(笔/s) |
+|---|---|---|---|
+| `match_formation` | `battle_id` | 3.85 | 3.2K / 16K / 64K |
+| `match_battle_settlement_source` | `player_id` | 3.5 | 3K / 15K / 59K |
+| `match_authority_ticket` | `player_id` | 3.1 | 2.6K / 13K / 52K |
+| `match_battle_completion` | `battle_id` | 1.65 | 1.4K / 6.9K / 27K |
+| `match_join_intent` | `player_id` | 1 | 0.8K / 4.2K / 17K |
+| `team_action_receipt` | `actor_id` | 0.54 | 0.45K / 2.25K / 9K |
+| `team_authority` | `team_id` | 0.54 | 0.45K / 2.25K / 9K |
+| `match_direct_intent` | `owner_id` | 0.46 | 0.4K / 1.9K / 7.7K |
+| `team_launch` | `actor_id` | 0.3 | 0.25K / 1.25K / 5K |
+
+最热的三张在 S1 就压在预算上沿,S2 起全部超出,而这些表每场战斗都必经。所以不等压测,按结构定。
+
+#### 做法
+
+1. **九张表建表时按 ID 哈希分 64 区**(`go/match/internal/authority/table_placement.go` 的 `hashPartitionColumns`,分区列见上表)。二级索引都是分区内的本地索引,每条「状态 + 时间」索引从 1 个末尾变成 64 个。目标口径下最热的 `match_formation` 每个分区约 1K 笔/s,S1 约 50 笔/s。
+   - 分区是建表语句带上的:`schemamigrate.Options.HashPartitions` 把 `/*T! PARTITION BY HASH(列) PARTITIONS 64 */` 接在 proto2mysql 生成的建表语句后面。写成 TiDB 的可执行注释,MySQL 当普通注释跳过,所以建表前不用先认库的种类;MySQL 上这些表不分区。
+   - 声明写错在碰库之前就报(`setHashPartitions`):表不在清单里、分区列不在主键里、有一条唯一键不含分区列、分区数小于 2。TiDB 要求每个唯一键(含主键)都包含分区列,这九张表都没有唯一键、主键都含分区列。(2026-12-19 修订:原来是「表带唯一键」就拒;放宽成「每条唯一键都含分区列」,邮件、帮会、交易的资产指令表带着唯一键才能分区,见「其余库同样形状的索引」。)
+   - 迁移账号的语句白名单(`go/shared/authoritysql/statement.go` 的 `schemaTiDBAnnotation`)只放行「按 `PLAYER_ID`、`BATTLE_ID`、`OWNER_ID`、`ACTOR_ID`、`TEAM_ID` 之一哈希分 64 区」这一种写法。加表、换列要同时改白名单。
+2. **分区列就是后台按片分工的那一列,分区数就是 `WorkShards`**(`work_owner.go`),所以分区号等于片号,每个副本的后台循环只读自己负责的分区。理由见下一小节。
+3. **表属性设 `merge_option=allow`**(`authoritysql.KeepPartitionRegionsApart`),不是 `deny`。理由见「表属性为什么是 allow」。
+4. **另外七张表照 §8.6 预切**(`presplitTables`):`match_network_profile`、`match_battle_report`、`match_player_battle_report`、`team_membership`、`team_invite_index`、`team_application_index`、`team_launch_role`。它们的主键和每条索引都以打散 ID 打头,写入本来就均匀,没有上面那种末尾;开服前按 i×2^59 切成 16 段、设 `merge_option=deny` 就够了(`authoritysql.PresplitResidentTable`)。
+   - (2026-12-21 补)群仙问道赛的两张热点拆分表也在这份清单里:分片计数 `match_tournament_tally`(主键以片号 0..63 打头)、闸 `match_tournament_gate`(主键以条号 0..255 打头;2026-12-22 修订:闸行必须真实存在,第一次用到时插上、之后不删,原来写的「表里不存行,只承载锁」在读已提交下锁不住,见「锁不存在的行等于没锁」)。它们的首列不是打散 ID,按 i×2^59 切会全落在第一段,所以按片号等分成 16 段(`shardCuts`,清单里带片数的表用它),同样 `merge_option=deny`。为什么拆出这两张表、片数怎么定,见 [smoke-only-defect-gates.md](smoke-only-defect-gates.md) 第 7 节 B「锦标赛按 DAU 1 亿复审」。
+   - (2026-12-22 补)排位换季的两张小表也在:待了结表 `match_ranked_unsettled`(主键是打散的对局号,按 i×2^59 切)、成局闸 `match_ranked_admission_gate`(主键是条号 0..255,按条号等分)。用处见[排位架构](./ranked-play-production-architecture.md) §2.5。
+5. **其余的表不处理**,逐类的理由在「不处理的表」。
+
+这几步都在 `match -migrate` 里(`schema.go` 的 `Migrate`):建表(带分区)→ 闸门表 → 护栏表 → `placeHotTables`(设属性、预切)。全部可重复执行。BR 恢复和 TiCDC 都不带表属性和切点,恢复或搬库之后重跑一次 `-migrate` 补回,和 §8.4 说的一样。
+
+**迁移时核真实布局**:`schemamigrate` 的漂移检查在 TiDB 上读 `information_schema.PARTITIONS`,分区方式、分区列、分区数和声明的对不上(该分没分、不该分却分了、列或数不同)记成 `FindingPartitionLayoutMismatch`,归入要人工处理的一类:迁移以退出码 4 结束,常驻进程启动时的 `Plan` 不干净也拒绝启动。`CREATE TABLE IF NOT EXISTS` 不会给已有的表补分区,所以按旧布局建的库只能删表重建(上线前);上线后要改只剩在线整表重拷(`ALTER TABLE … PARTITION BY`),见「否决的做法」第 5 条。
+
+#### 为什么分区号要等于片号
+
+匹配的后台工作本来就按 `ID % 64` 分片、每个副本只做自己负责的片([全局匹配分层池](./global-match-hierarchical-pools.md) §5.2)。TiDB 的哈希分区号是「列值对分区数取模」。两边用同一列、同一个 64,片号就是分区号:
+
+- 后台扫描的语句在 `FROM` 后面写 `PARTITION (p3,p17,…)`,只读自己负责的那几个分区(`Store.WorkShardScan`)。8 个副本时每个副本读 8 个分区,不是 64 个;加副本,每个副本读得更少。
+- 归属条件 `MOD(列,64) IN(…)` 照旧留在 `WHERE` 里。归属由条件决定,`PARTITION` 子句只为少读:没按分区建的库(MySQL、多数测试夹具)上来源就是整张表,结果一样。
+- 必须手写 `PARTITION` 子句,因为 TiDB 不会从 `MOD(列,64)` 这样的条件推出要读哪几个分区,它只认分区列的等值和 `IN`(`rule_partition_processor.go`)。不写,每个副本每一页都把 64 个分区各读一遍。
+
+两个数不相等(比如分 16 区,或者取一个和 64 互质的数)时,一个片的行散在多个分区里,上面的好处全没有。
+
+代价:`WorkShards = 64` 原来只管分工、随时能改,现在成了上线后改不了的参数——改它等于改分区数,九张表要整表重拷一遍。已登记进[上线后改不了的参数](./launch-irreversible-parameters.md)。
+
+#### 表属性为什么是 allow
+
+三种选择里只有 `allow` 对:
+
+- **不设属性**:表是冷着建出来的,64 个空分区都很小,PD 过了 `split-merge-interval`(默认 1 小时)就把相邻的合成一个,开服流量又全压在一个 Region 上。
+- **`merge_option=deny`**:分区之间不合并了,分区里面也不合并。「状态 + 时间」索引的旧端一直在被删空(状态一变,旧位置的索引项就删掉),`deny` 之下删空的 Region 再也合不掉。按目标口径粗估每天多出 10^5 量级的空 Region(推算),PD 的心跳和调度都按 Region 数算。这正是 §8.6 判据「行和每条索引都不会有一段键范围被成片删空」不许设 `deny` 的那种表。
+- **`merge_option=allow`**:TiDB 文档 `table-attributes`(release-8.5)写明,分区表在表级设了属性之后,即使值是 `allow`,也按分区拆开、不跨分区合并;PD v8.5.2 的 `merge_checker.go` 与 TiDB v8.5.5 的源码一致。分区里面照常合并,删空的旧端会被收掉。
+
+和 `writer_slot`(§8.4,哈希分区加 `deny`)不矛盾:那张表每个分区只有一行、行不删,没有会删空的键范围。
+
+#### 语句怎么写才只读一个分区
+
+分区之后,一条语句带不带分区列,决定它读 1 个分区还是 64 个。规则:
+
+1. **前台语句(玩家请求路径上的)必须用等值或 `IN` 带上分区列。** 按主键读写的语句本来就带。
+2. **后台按片扫描**用 `Store.WorkShardScan(工作种类, 表)` 拿三样东西:`FROM` 来源、归属条件、绑定参数。现有调用点:`Pending`、`ReadyAfter`、`TeamLaunchesAfter`、终局发件箱两页、终局原件保留期清空、请求收据清理、闲置队伍到期(`TeamIdleWorkScan`)、换季关旧季的排队票(`closeEndedSeasonTickets`)。
+3. **按余数取行的扫描**(撮合子池、到期恢复车道)用 `Store.moduloSource(表, 除数, 余数)`:除数整除 64 时,只读每隔「除数」个的那几个分区。
+4. **表名、列名写死在代码里,片号只走绑定参数。**
+
+这几条靠得住,依据是(TiDB 文档 release-8.5 与 v8.5.5 源码,读过,没在真库上取过计划):
+
+| 事实 | 出处 |
+|---|---|
+| 哈希分区只对分区列的等值和 `IN` 列表裁剪,`MOD(col,64)` 不裁剪 | `rule_partition_processor.go:165-280` |
+| 哈希分区的名字是 `p0…pN-1`,`FROM t PARTITION (p1,p2)` 可用 | `partitioned-table.md` |
+| 本地索引上的 `ORDER BY … LIMIT` 跨分区按索引顺序归并,不退化成 TopN | `find_best_task.go:2268-2290`,测试 `TestOrderByAndLimit` |
+| 动态裁剪模式默认开 | `logical_plan_builder.go:4468-4474` |
+| 索引连接的内表,连接键含分区列时在运行时按键裁剪 | `pkg/executor/builder.go:3899-3956`、`:4607-4735` |
+| 分区表不支持改列类型;分区数上限 8192 | `partitioned-table.md`、`tidb-limitations.md` |
+
+第二条和第三条合起来,就是后台扫描能照旧写 `ORDER BY 时间, id LIMIT n` 的原因:每个分区各读队头的一小段,TiDB 按序归并,读够就停。
+
+#### 整队语句带上队长(2026-12-13)
+
+`team_launch` 按发起者 `actor_id` 分区。整队这一侧有几条前台语句原来只按 `team_id` 查(这支队在不在排队、取消整队排队、整队维护读在途的单子),`team_id` 不是分区列,每次都要读 64 个分区。
+
+改法:这些语句同时带上 `actor_id = 队长`,只读一个分区。能这样写靠一条不变量:**没关的整队单(state 1/2/3),发起人一定是这支队现在的队长**。只有队长能开战;换队长、增减成员又都在队伍自己的事务里先把旧单关掉(`authority.CancelTeamQueuedTx`,现在要传变化之前的队长)。调用者不是队长时也查得到,因为查的是「队长名下的单子」,不是「调用者名下的」。
+
+- 改动:`authority/team_queue.go`(`CancelTeamQueuedTx(ctx, tx, leader, teamID)`)、`authority/team_maintenance.go`(`ActiveTeamLaunch`;`cancelTeamQueueForActorOnce` 改成两次都只读一个分区的读)、`team/sql_mutate.go`、`team/sql_launch.go`、`team/sql_recovery.go`(`endMatch` 用读到的那一行)。
+- 测试在 `team/sql_store_integration_test.go`,要连库,没运行。
+
+#### 子池和车道只读自己的分区(2026-12-13)
+
+撮合子池(`pool_scan.go`)和到期恢复车道(`ready_recovery.go`)都是「只要 `id % N == r` 的行」。N 整除 64 时,这些行只落在第 r、r+N、r+2N…… 个分区里。两处共用 `moduloSource`,把这些分区写进 `PARTITION` 子句:16 条车道各读 4 个分区,不是各读 64 个。N 不整除 64,或者不取模时,来源是整张表,行为和改之前一样。单测 `TestModuloSourceReadsOnlyMatchingPartitions`(不连库)。
+
+#### 到期终局恢复按截止排期(2026-12-18)
+
+**原来的问题。** 到期终局恢复沿 `match_formation` 的 `(state, retry_at_ms)` 找「排期已到」的局。房间建成、开打成功(`Store.finish(true)`)时原先不动 `retry_at_ms`,它留着最后一次工作租约的值(当时加 120 秒),两分钟后就算「到了」。而一局要打到截止才可能需要恢复(截止 = 建局时刻 + 工作租约 120 秒 + 模板的战斗时长,默认合计约 300 秒)。于是:
+
+- 每条车道的每一页、每圈的兜底整页、每分钟的两条巡检(`CountStrandedExpiredFormations`、`CountOverdueDeadlineAborts`),读到的都是**全部在打的局**,再逐行按截止筛掉。在打的局 S1 约 30 万、目标口径约 550 万(推算)。
+- `CountOverdueDeadlineAborts` 对 `retry_at_ms` 没有上界,连已经终局的历史局也读(成局行不删),读量跟着开服天数涨。
+
+分区把这份读量摊到了 64 个分区上,没有消掉它。
+
+**改法,四处。**
+
+1. **开打成功时把排期直接排到「截止 + 宽限」**(`store.go` 的 `finish`):`retry_at_ms = deadline_ms + terminalOutcomeGraceMs`(宽限 60 秒)。在那之前这一局没有终局可恢复,不该出现在任何「到期」的读里。租约到此为止不再有用:state 4 不再发租约(`AcquireWork` 拒绝 `state >= 4`),持租者之后的提交也被 `checkWork` 按 state 拒掉。
+2. **退休旧排期的那条语句只读到期的行**(`ready_recovery.go` 的 `retireTerminalOutcomeSchedules`):条件从「还没退休」(`retry_at_ms < 不再重试的哨兵值`)改成「排期已到」(`retry_at_ms <= 库的当前时刻`)。它要找的是已有终局行、排期却没退休的局(旧版本留下的成功局),这种行的排期早已到期,照样读得到;排期还没到的行,在那之前本来也不在任何「到期」读的范围里,晚一点退休没有代价。读的范围从全部在打的局缩到到期的那几行。
+3. **两条巡检和运维清单加上排期上界**:
+   - `expiredInFlightSQL`(`CountStrandedExpiredFormations`、`formationfix list` 背后的 `ListStrandedFormations` 共用)加 `f.retry_at_ms <= 现在`。
+   - `CountOverdueDeadlineAborts` 加同一个上界。已终局的局排在哨兵值上,从此不在范围里。
+4. **人工放弃的拒绝理由换了先后**(`manual_abort.go` 的 `assessManualAbort`):先判「截止没到」,再判「工作租约没到期」。开打中的局现在排期在截止之后,先判租约会对一局还没到截止的局答「租约未到期」,误导运维去等一个不存在的租约。
+
+**改完之后各处的含义变化**(运维手册已同步,[人工放弃手册](../ops/match-formation-manual-abort-runbook.md)):
+
+- 没建成的局(state 2/3)租约还有效时,滞留计数晚至多一个租约期(120 秒)才把它算进去。原来租约有效时也算,那其实是误报:有人正拿着租约在处理。
+- 一局处在「对方拿着、再等等」的两分钟耐心窗口里时,不算超时未作废,窗口结束才算。
+- 自动处理中的局在两次取证之间不出现在 `formationfix list` 里,到了下次取证时刻才列出。`formationfix show -battle <id>` 随时查得到,`abort_wait_*` 指标也照常计数。能人工放弃的局,到期之后一定会列出来。
+
+**核过的读者。** `retry_at_ms` 的每个读者都重看了一遍,下列各处不受影响:`AcquireWork`、`checkWork`、`CheckWork`、`Unknown`、`CreateIntentPersisted`、`Pending`、`judgeDeadlineAbort`(它把「排期晚于 截止 + 宽限 + 硬上限」当作耐心窗口已开始,截止 + 宽限在这之下)、`recoverExpiredOutcome`、`FormationOutcomeDecided`、观战(`spectator.go`)、终局提交(`completion.go`,COMPLETE 照旧把排期写成哨兵值)、终局原件清空、赛季切换、`RecordBattleAdopted`、帮会取消、`formationfix` 的输出。
+
+**一处行为变化,不在排期上。** 作废一局之前要先向原实例问房间在不在(`globalAbortPrepared`)。原实例答「在」时,这一局被记成开打(`Finish(true)`),随后拿着旧读数去做恢复的那一步会发现行变了:
+
+- 原来:`retry_at_ms` 没变,被判成「工作租约冲突」,这一拍按故障挂起(排空 HOLD)。
+- 现在:`retry_at_ms` 变了、这一局在打,判成「结局未知」,转去做一次只读的实例探测(`suspectBattleInstanceLoss`),实例答复后撤回。
+
+判断是安全的:那条探测本来就是为开打中的局设计的,只读,不改任何行。测试 `TestStartedFormationTiDBStaleObservationIsNotAFault` 钉住这一条。
+
+**测试**(都要连 TiDB,没运行):`TestStartedFormationTiDBIsScheduledAtDeadlineGrace`、`TestStartedFormationTiDBStaleObservationIsNotAFault`(`started_formation_exit_test.go`);`TestFormationExitTiDBStrandedExpiredFormationsAreCounted` 改成先验租约有效时计数为 0;`overdue_deadline_abort_test.go` 同样先验 0 再让租约过期;`manual_abort_test.go` 的表里加了「开打中的局截止没到时答截止未到」。
+
+#### 不处理的表
+
+| 表 | 为什么不处理 |
+|---|---|
+| `match_rating`、`match_rating_applied` | 主键打散,没有二级索引,写入均匀。只有计分局写(约 0.09λ:S1 75 笔/s,目标口径 1.5K 笔/s),数据多了按大小分裂,每裂一次负载减半 |
+| `match_rank_source`、`match_rank_outbox` | 投榜流水。主键 `(source_epoch, mode, shard, …)` 已经按来源片分开,每片一条尾巴;只有计分局写 |
+| `match_ranked_*`(赛季、战绩、宿敌、精选阵容) | 只有计分局写。主键以 `player_id`、`battle_id` 打头的写入均匀;以 `season_id` 打头的后面跟着打散的 `player_id`,一个赛季内均匀。(2026-12-22 补)赛季战绩新加的 `(season_id, standing_key, player_id)`:赛季进行中 `standing_key` 恒为 0,后面跟打散的玩家号,不是末尾热点;流派汇总改由后台成批合并,不再每局改 |
+| `match_role_occupancy` | 只有帮会历练建房、开局才写(§4)。索引 `(owner_kind, owner_id, player_id)` 第二列是打散 ID,不是时间 |
+| 观战(`match_spectator*`) | 玩家主动去看才写,不是每场战斗必经 |
+| 战书、江湖恩怨、试炼卡、残局、战斗脚本(§8.5 那 8 张及同类) | 玩家主动发起的功能,§8.5 已判 |
+| 群仙问道赛(`match_tournament_*`,上面预切的两张除外) | 赛季制的功能,不是每场战斗必经。主键以 `season_id` 加打散 ID 打头的,一个赛季内写入均匀;唯一一条时间型索引 `(delivery_state, updated_ms, reward_id)` 只在发奖时写。(2026-12-21 补)新加的竞猜者表 `match_tournament_predictor` 主键 `(season_id, player_id)`,同此理。战队表的名次序索引 `(season_id, state, standings_key, squad_id)` 在报名期是末尾型(新报名的队都是 0 分,键尾是报名时刻),但写入量就是报名速率,估算峰值每秒百笔级,远低于一个 Region 的写预算;预测表的 `(season_id, match_id, result_state)` 一场决赛的写入集中在一个前缀里,前缀内按玩家 ID 打散,靠按负载分裂摊开 |
+| `match_global_policy`、`match_manual_resolution`、`match_rank_removal`、`match_grudge_applied` | 运维、删角、恩怨结算才写,量小 |
+
+#### 代价和限制
+
+- **每个不带分区列的读要读 64 个分区。** 撮合池取队头就是这样:它按 `(state, mode, config_id, …, enqueued_ms)` 取,不按玩家。每个池段每秒读 2 次,所以每段每秒 128 次很小的索引读,和负载无关。池拆成子池、子池数整除 64 时,每个子池只读 64/子池数 个分区。
+- **留作后台、读 64 个分区的语句**(都不在玩家请求路径上):终局原件清空的补读、直入局收尾两条、入队恢复两条、运维清单、终局发件箱的积压计数、换季看旧季的票关完没有一条(取到一行就停;2026-12-22 之前换季有三条)、`DirectPayloadByBattle`。
+- **Region 数**:九张表至少 576 个(每分区一个),七张预切表每张 16 段再乘索引条数。
+- **分区表不能改列类型**,要改只能加新列。唯一键必须含分区列,所以这九张表以后也不能加不含分区列的唯一键(TiDB 的全局索引可以绕开,见「否决的做法」第 6 条为什么不用)。
+- **改分区数、换分区列都是在线整表重拷**,上线后基本不做。
+
+#### 否决的做法
+
+1. **分区表设 `merge_option=deny`**:索引旧端删空的 Region 永远合不掉,见上。
+2. **PD 的 `enable-cross-table-merge=false`**:也能让分区不合并,但它是整个集群的开关,所有库的小表都不再合并;而且是 PD 配置,不随 `-migrate` 重放,搬到新集群要另外记得设。表属性跟着库走。
+3. **学 data_service 加一列片号,索引改成 `(shard, state, 时间)`**:九张表各加一个要应用维护的列,每条索引、每条扫描都要改;一个副本负责多片时,`shard IN(…) ORDER BY 时间 LIMIT n` 没法跨片保序,TiDB 会把这些片里到期的行全读出来再取前 n 条,积压时最糟,只能改成每片发一条语句。分区不加列,本地索引的 `ORDER BY … LIMIT` 由 TiDB 跨分区归并。
+4. **分区数取别的值**(16,或者和 64 互质的数):片号对不上分区号,每个副本都要读全部分区,见上。
+5. **先不分区,等热了再 `ALTER TABLE … PARTITION BY`**:TiDB 支持,做法是在线把整张表拷一遍、重建全部索引。要动它的时候正是这张表最热的时候;现在数据可清,建表时带上没有成本。
+6. **给不带分区列的读建全局索引**(TiDB v8.3 引入,v8.5.4 起支持非唯一的):全局索引是跨分区的一整段,「状态 + 时间」打头的建成全局索引,末尾热点原样回来;`team_launch` 按 `team_id` 的那条不是末尾型,但每次写单子都要多维护一条跨分区的索引,而整队语句带上队长就够了(上面那一小节)。
+7. **给 `team_launch` 加一条发起者打头的索引**:带上发起者之后只读一个分区,分区里现有的索引和主键够用。
+8. **七张打散键的表也分区**:它们没有末尾型索引,预切加 `deny` 已经把写入摊开,不必背「每条语句都要带分区列」这条约束。
+9. **到期巡检把窗口放宽到「现在 + 2 分钟」**(为了把租约还有效、取证间隔中的局也数进去):等于把临近截止的健康局又读一遍,回到修之前的读量。
+10. **给 `match_formation` 加一条 `(state, deadline_ms)` 索引**(11-05 评审时提过的方向):排期本身已经是「下次该看它的时刻」,把它排对就不用第二条索引;多一条索引,每场战斗多写一个末尾。
+
+#### 其余库同样形状的索引:邮件、帮会、交易六张表按玩家分区(2026-12-19)
+
+**状态**:代码和不连库的单测写完,在工作区,**没编译、没运行**。
+
+- 改了三个 proto 的表选项(三张资产指令表的主键、三条删掉的索引),要先跑协议生成。生成之前会红的用例、交给 Gemini 的命令和真库核对项在 `docs/PROGRESS.md` 2026-12-19 的条目里。
+- 邮件、帮会、交易库的表布局变了,旧库删掉重建(游戏没上线,数据可清)。迁移遇到旧布局停在 `primary key mismatch`(三张资产指令表,两种后端都查)或 `partition layout mismatch`(TiDB),退出码 4。
+- 下一小节是 12-13 的原结论,留作沿革,已被本小节取代。
+
+**为什么不等了。** 12-13 的结论是「这次不动,另起一项,趁上线前做」。有两件事上线后是单向门:聚簇主键建表后改不了(§8.6);给有数据的表分区是在线整表重拷,而要动它的时候正是它最热的时候。负责人定:不等压测,按结构定;判断不用分的表,把理由写下来就算定了。
+
+**判据。** 一张表分不分,看四条:
+
+1. **形状**:有没有首列取值少、后面跟时间(或首列就是时间)、给后台循环用的索引。这种索引不管多大,每个首列取值只有一个写入末尾。
+2. **写入由什么驱动**:每次玩家操作都写、随在线人数涨;还是只在例外路径和运营操作上写,或者按实体个数有上界。
+3. **有没有合适的分区列**:它在主键里;前台语句都用等值带着它;后台扫描正好按它的片号分工。缺一样,分区要么建不出来,要么把前台的读变成 64 个分区各读一遍。
+4. **现在不做的代价**:要换主键的是单向门,现在做。主键已含分区列、没有唯一键挡着的,以后还能在线 `ALTER TABLE … PARTITION BY`。补救办法本来就不是分区的(另建一张表、换一条索引),上线后照样能加。
+
+排在分区前面的还有一问:**这条索引有没有读者**。没有就删掉,热点跟着它一起没了。
+
+**分区的六张表。** 都按 `player_id` 哈希分 64 区,分区号 = `player_id % 64` = 后台分工片号(`workshard.Shards`):
+
+| 库 | 表 | 主键 | 这种形状的索引、什么时候写 |
+|---|---|---|---|
+| 邮件 | `mail_asset_op` | `op_id` 改成 `(op_id, player_id)` | `(status, next_attempt_ms, op_id, player_id)`、`(mail_id, status)`。每次领附件一行 |
+| 邮件 | `mail_state` | `(player_id, mail_id)`,不变 | `(mail_id, claim_state)`:全服邮件时所有人的状态行挤在同一个 `mail_id` 上。和上一张一起分才有用 |
+| 帮会 | `guild_asset_op` | `op_id` 改成 `(op_id, player_id)` | `(status, next_attempt_ms, op_id, player_id)`。每条帮会资产指令一行 |
+| 帮会 | `guild_client_request` | `(player_id, client_request_id)`,不变 | `(created_ms)`。每次帮会写请求一行收据 |
+| 帮会 | `guild_daily_counter` | `(player_id, counter_kind, ref_id, period_key)`,不变 | `(period_key)`。每人每日计数第一次落行 |
+| 交易 | `trade_asset_op` | `op_id` 改成 `(op_id, player_id)` | `(status, next_attempt_ms, op_id, player_id)`。每条交易资产指令一行 |
+
+量:帮会库按[容量模型](./capacity-model-hok-scale.md) §2.8 是 S1/S2/S3 每秒 833 / 4,167 / 8,333 次写,S2 起 `guild_client_request` 和 `guild_asset_op` 的末尾超出单 Region 预算。邮件和交易没有可用的数;邮件的最坏形状不用参数也看得出:全服邮件、全体在线同时领附件,一次领取往四段热点各写一笔。分区后每段各除以 64。
+
+**删掉的三条索引(没有读者)。**
+
+| 表 | 删掉的索引 | 现有语句怎么读这张表 |
+|---|---|---|
+| `mail_state` | `(claim_state, updated_ms)` | 带 `claim_state` 的语句都走主键或 `(mail_id, claim_state)`。每次读信、领取、删信都改 `updated_ms`,等于每次白写一条索引项 |
+| `guild_trial_lobby` | `(state, updated_ms, lobby_id)` | 大厅巡检按 `(state, lobby_id)` 翻页,其余都按主键。大厅每次变动(进出、准备、同意)都把 `updated_ms` 写成当前时刻 |
+| `guild_trial_launch` | `(state, updated_ms)` | 到期巡检走 `(state, next_check_ms)`,按战斗找走 `(battle_id)`,其余按主键 |
+
+核法:邮件库、帮会库非测试代码里出现这三张表名的语句逐条看过;又搜了按 `updated_ms` 取范围或排序的语句、按名字引用这几条索引的地方(代码、测试、脚本、文档),都没有。同表其余索引的序号往前挪一位(索引名按位置编号),没有地方按名字用它们。以后真要这样读,加一条普通索引是在线操作。
+
+**不分区的表。**
+
+| 库 | 表与索引 | 为什么不分 |
+|---|---|---|
+| 好友 | `friend_request` 的 `(status, updated_ms)` | 没有合适的分区列,这张表有两头。清理按发起方 `from_player_id % 64` 分工;可每次发申请都要数对方的待处理数(`to_player_id = ? AND status = ?`),收到的申请列表、按 `request_id` 同意或拒绝也都不带发起方。按发起方分区,这三条前台语句每次读 64 个分区;按接收方分区,清理的片对不上,发起方那一头的计数读 64 个分区。好友推荐的两条查询按方言逐条调过执行计划(`recommend_sql.go`),分区之后要重调。主键 `(from_player_id, to_player_id)` 已含两个候选列、没有唯一键,以后仍可在线分区,不是单向门。(2026-12-21 修订:分不了区的结论不变,这条索引已经改成片号列打头,见「分不了区的表:片号列打头的索引」小节) |
+| 好友 | `friend_capacity` 的 `(friend_count, created_ms)` | 新行落在 `friend_count = 0` 那一段的末尾,但一个玩家只建一次(闲置回收之后再被申请才重建),按玩家数有界,不是每次操作都写。12-13 写的理由「后面跟的是建号时间,散在段内」只对改计数成立,这里改准 |
+| 好友 | `friend`、`friend_block` | 主键和索引都以打散的玩家号打头,没有这种形状。`friend_request` 的 `(request_id)` 也不是:申请号由号段发,打散过 |
+| 交易 | `trade_commerce` 的 `(status, updated_ms)`、`(kind, status, expires_ms)` | 没有合适的分区列。到期扫描按 `commerce_id % 64` 分工;可前台最热的读是挂单簿(按市场、物品、方向、价格取最优),还有按卖家、买家、父单、对手单的读和按 `request_key` 的幂等读,都不带 `commerce_id`,分区后每次读 64 个分区。唯一键 `request_key` 不含 `commerce_id`,分区之前还得先拆幂等键。主键不用换,不是单向门。(2026-12-21 修订:分不了区的结论不变;`(status, updated_ms)` 已经改成片号列打头,`(kind, status, expires_ms)` 换成了 `(kind, status, commerce_id)`,见同一小节) |
+| 交易 | `trade_listing`、`trade_favorite`、卖家信用几张 | 12-13 已判:`trade_listing` 取值少的列后面跟的是类目和价格,写入散在段内;其余以打散 ID 打头 |
+| 邮件 | `mail_message` 的 `(kind, expire_ms)` | 一封信一行,只在发信时写一次,领取不改它(领取写的是上面两张分区表),所以「全服邮件全体领取」这个最坏形状已经不碰它。收件箱按收件人、帮会、全服三种可见性读,分区后每次开信箱读 64 个分区;幂等唯一键 `(sender_kind, request_id)` 不含 `mail_id`。(2026-12-22 修订:分不了区的结论不变,这条索引已经改成片号列打头的 `(work_shard, expire_ms)`,见「其余几张照此办理」小节) |
+| 帮会 | 三张欠发表 `guild_trial_reward_owed`、`guild_war_credit_owed`、`guild_emblem_refund_owed` 的 `(created_ms)` | 只在例外路径写(正常发放没成才欠),转成正式指令后就删,常态近空。转换循环每个副本自己带游标全表轮转,不按片分工。主键已含 `player_id`、没有唯一键,不是单向门 |
+| 帮会 | `guild_trial_battle` 的 `(state, created_ms)`、`guild_trial_launch` 的 `(state, next_check_ms)` | 按局写,不按人:一场帮会历练一行。后台靠租约或逐行条件更新认领,没有按片分工,没有能对齐的分区列。主键是打散的局号、申请号,没有唯一键,以后可在线分区。(2026-12-22 修订:两条都改成片号列打头,见「其余几张照此办理」小节) |
+| 帮会 | `guild_trial_lobby`、`guild_trial_lobby_slot`、`guild_trial_launch_role` | 删掉上面那条之后,剩下的索引要么以打散 ID 打头,要么是 `(state, lobby_id)`(后面跟的是打散的大厅号,不是时间)。(2026-12-22 修订:后一条换成了片号列打头的 `(work_shard, state, due_ms)`,见「只增不减的表要有保留期」小节) |
+| 帮会 | `guild_application` 的 `(expire_ms)`;`guild_war_bounty` 的 `(status, expires_at_ms)`、`(zone_id, status, expires_at_ms)`;`guild_war_feud` 的 `(zone_id, status, ends_at_ms)` | 申请入帮、发悬赏(要托管资产)、宣战才写,是玩家或帮会主动发起的低频操作,不是每次帮会请求必经。`guild_application` 的主键 `(guild_id, player_id)` 含 `player_id`、没有唯一键,以后可在线分区。(2026-12-22 修订:`(expire_ms)` 没有读者,删了;`(status, expires_at_ms)` 改成片号列打头;`zone_id` 打头的两条每个区的人数有上界,不动。见「其余几张照此办理」小节。同日又改:`guild_war_feud` 的 `(zone_id, status, ends_at_ms)` 没有语句读它,删了) |
+| 流水 | `gm_recall_op` 的 `(status, next_attempt_ms, op_id, player_id)` | 由 GM 回档批次驱动,不随在线人数涨,没有回档时不写。它实现同一个 `assetop.Store` 接口,只跟着改了签名(`ListDue` 回带玩家号的键,`Claim` 只用其中的 `op_id`),表和语句没变 |
+| 支付 | `payment_intent` 的 `(state, next_check_ms)`、`payment_txn` 的两条 | 充值下单和渠道回调才写。支付链路正确性在前,不为推不出来的量改它的键。(2026-12-22 修订:片号列打头的索引不动主键和唯一键,这条理由不再成立,三条都改了,见「其余几张照此办理」小节) |
+| 榜单 | `rank_mail_reward` 的 `(status, next_attempt_ms)` | 榜单结算时在结算事务里成批插入,发奖循环靠租约逐行认领,节奏由榜单服务自己定。慢了只是奖励邮件晚到 |
+
+`friend_request` 和 `trade_commerce` 是形状对、写入也随玩家操作涨的两张,不分是因为分区这个办法不合用,不是因为量小。它们的量推不出来(容量模型写明未知),这里给一个不用假设的参照:这种索引一个末尾每秒 1,000 笔,相当于 S1(在线 100 万)每个在线玩家平均每 17 分钟写一次,比排一次匹配(每 20 分钟)还勤;目标口径(在线 2000 万)是每人每 5.6 小时一次。真压到上沿时的补救都是加东西、不是整表重拷:`friend_request` 可以在线按发起方分区,同时把接收方那三条读改掉;`trade_commerce` 把到期排期搬到一张按 `commerce_id` 分区的小表上。(2026-12-21 修订:负责人定查出的问题不留到以后,这两条索引当天改了,不等压到上沿;用的不是这里写的两种补救,见「分不了区的表:片号列打头的索引」小节。)
+
+**做法。**
+
+1. **建表前的核对放宽**(`go/schemamigrate/plan.go` 的 `setHashPartitions`):从「表带唯一键就拒」改成「每条唯一键都含分区列」。资产指令表的唯一键 `(player_id, stream, stream_epoch, seq)` 以分区列打头,过得去。单测 `TestHashPartitionAllowsUniqueKeyContainingTheColumn`。
+2. **分区声明各库一份**:`go/mail/internal/data/table_placement.go`、`go/guild/internal/data/table_placement.go`、`go/trade/internal/data/table_placement.go` 的 `hashPartitionedTables`、`HashPartitions`。`-migrate` 建表时带分区子句,建完设表属性 `merge_option=allow`(`KeepPartitionsApart`,理由同「表属性为什么是 allow」)。常驻进程启动时的 `Plan` 核真实布局,不符就拒绝启动。迁移账号白名单不用动:按 `PLAYER_ID` 分 64 区那一条 12-13 已经放行。
+3. **资产指令表的主键是 `(op_id, player_id)`**。按主键的语句都写 `op_id = ? AND player_id = ?`,只读一个分区。共享接口跟着带上玩家号(`go/shared/assetop/types.go` 的 `OpKey`):`ListDue`、`ListDueOwned`、自动放弃的候选读回 `[]OpKey`,`Claim` 收 `OpKey`。四个实现(邮件、帮会、交易、流水库的回收)和测试替身一起改。
+4. **后台扫描只读自己的分区**:`workshard.Filter.From(表, 分区列, partitioned)` 在表名后面接 `PARTITION (p3,p17,…)`,分区名和归属条件里的片号是同一组。(2026-12-19 复核时加了「分区列」这个参数:归属条件取模的那一列不是表的分区列时,片号对不上分区号,列分区会漏掉本副本该处理的行,而且只在 TiDB 上漏,MySQL 档不带子句,用例看不出来。这时 `From` 读整张表,结果不变,只是多读。分区列由各库 `table_placement.go` 的 `hashPartitionColumn` 给,和分区声明用的是同一个常量。匹配库的 `WorkShardScan` 本来就按表查分区列来拼条件,没有这个口子。)归属条件 `MOD(player_id,64) IN(…)` 照留在 `WHERE` 里,MySQL 档靠它分工。三个库的重投到期读和终态指令清理、帮会的请求收据清理与每日计数清理、交易的收据确认都这样读。邮件的过期清理不在其中:它的来源是没分区的 `mail_message`,去探两张分区表时,个人邮件带上收件人只读一个分区,广播邮件读全部分区(第 7 条登记了)。
+5. **`partitioned` 由装配方按后端给**:TiDB 为真,MySQL 为假(没分区的表带 `PARTITION` 子句会报错)。给错成假只是多读分区,给错成真在 MySQL 上第一条扫描就报错,不会悄悄读错。
+6. **只带 `op_id` 的入口先查这行是谁的**:人工终结、运维工具读行这两类入口手里只有 `op_id`。帮会库、交易库各有一个 `ownerOfOp`:`… WHERE op_id = ? LIMIT 2`,`op_id` 是主键前缀,每个分区各探一次;读到两行就报错停下。这是运维路径,64 次点查可以接受。
+7. **有意读多个分区的语句逐条登记**:每个库的 `table_placement_test.go` 里一张表,写明原因。共用的检查在 `go/shared/workshard/workshardtest/statements.go`:用 Go 的语法树求出包里每个字符串,凡是 `FROM`、`JOIN`、`UPDATE` 分区表的语句必须带 `player_id = ?` 或 `player_id IN (`,否则要登记;登记了却不再出现的条目、认出的语句数低于下限也算红。现在登记的:
+   - 邮件 5 条:最老未决行的指标;广播邮件的过期清理(候选读、复核、删状态行、删前确认)。广播邮件的状态行和领取指令本来就散在全部玩家的分区里。
+   - 帮会 8 条:`ownerOfOp`;运维列卡住的行;最老未决行的指标;日对账翻页和自动放弃候选(只在当选的那一个副本上跑);按帮查在途的徽记买断两条(单子绑的是帮会,下单的帮主可能已经交接退帮);回档对账按玩家列表查(`player_id IN (…)` 在拼接的下一段里,TiDB 按列表裁剪)。
+   - 交易 6 条:`ownerOfOp`;运维列卡住的行;最老未决行的指标;日对账翻页;自动放弃候选;按合同找它的指令行。
+
+**交易库的三处判断。**
+
+- **按合同找指令行保留为读全部分区。** 合同结案、取消时要按 `(ref_kind, ref_id)` 找出这张合同名下的全部指令。照腿上记的玩家号逐个去读更省,但合同转人工隔离时流程数据可能解不开,参与者也可能已被人工改绑,这时仍要能截止托管扣款。代价是每张合同结案、取消各一次 64 个分区的索引探查。
+- **收据确认改成按玩家分工。** 原来按 `op_id % 64` 分工,分区之后片号要等于分区号,改成 `player_id % 64`;翻页游标仍然是 `op_id`(`op_id > ? ORDER BY op_id LIMIT ?`)。它沿聚簇主键读,要 TiDB 在所列分区之间按序归并、读够就停;这一条是假设,列在「没验证的」里。
+- **读一条腿的结果直接传腿。** 腿上的 `(op_id, player_id)` 就是指令行的主键:`op_id` 只在引擎建指令的同一个事务里写上,`player_id` 只在还没建指令时才会被人工改绑。
+
+**帮会库的锁序重新论证了一遍**,写在 `go/guild/internal/data/asset_store.go` 的文件头:主键换成两列之后,点锁仍是完整主键等值,锁的还是同一行,各条路径取锁的先后没变。
+
+**`op_id` 全库唯一从此靠发号器。** 主键是 `(op_id, player_id)` 之后,库只保证这一对不重复,不再保证「一个 `op_id` 只有一行」。这一条靠发号器发的永久 ID 全局唯一(`AGENTS.md` §7 不变量 1)。幂等和序号不受影响,仍由唯一键 `(player_id, stream, stream_epoch, seq)` 保证。发号器真出了重号的话:同一个玩家名下撞号,主键照样拦住;两个玩家各有一行同号的指令,按主键的语句各读各的,不会串;只带 `op_id` 的入口读到两行,报错停下。
+
+**漏洞分析。**
+
+| 可能出的错 | 会怎样 | 靠什么挡 |
+|---|---|---|
+| 分区号不等于 `player_id % 64` | 只读自己分区的扫描漏读,指令到期没人重投 | 「没验证的」里那条假设;真库核对项专门核它。漏读不丢数据,行还在,改回读整张表就恢复 |
+| 新写的语句没带 `player_id` | TiDB 上读 64 个分区,结果不错,只是慢 | 各库的 `TestPartitionedTableStatementsReadOnePartition` |
+| 后台扫描分工用的列不是表的分区列(比如交易收据确认改回按 `op_id` 分工) | 不挡的话:TiDB 上只读到片号碰巧对上的行,其余的没有副本处理;MySQL 档不带 `PARTITION` 子句,用例全绿 | `workshard.Filter.From` 核对条件的列就是传进来的分区列,不是就读整张表(2026-12-19 复核时加);`TestFilterFromReadsOnlyOwnedPartitions` 钉住这一条,各库核语句文本的用例也会因为少了 `PARTITION` 子句变红 |
+| `partitioned` 给错 | 见做法第 5 条 | MySQL 上直接报错;TiDB 上只是多读 |
+| 成员表变化的几秒里两个副本读同一个分区 | 和分区之前一样:重复读,后到的一方领取落空 | 逐行的条件更新和租约,正确性一直在那里,分工只省重复劳动 |
+| 旧库没重建 | 迁移以退出码 4 停下,常驻进程拒绝启动 | 主键列与声明不符 `FindingPrimaryKeyMismatch`(两种后端都查);分区布局不符 `FindingPartitionLayoutMismatch`(TiDB) |
+| 协议没重新生成就编译、跑测试 | 表定义还是旧主键,建表前的核对报主键不含分区列 | 交接第一步写明先跑协议生成;会红的用例清单在 `docs/PROGRESS.md` |
+| 以后给这六张表加不含 `player_id` 的唯一键 | 建表前就报错 | `setHashPartitions`;三个 proto 的表注释里写了 |
+
+**代价。**
+
+- Region 数:六张表至少 384 个(每分区一个),再乘各表的索引条数。
+- 每条登记过的多分区读要读 64 个分区,都不在玩家请求路径上(上面第 7 条)。
+- 分区表不能改列类型,要改只能加新列。
+- `workshard.Shards = 64` 成了上线后改不了的参数,登记在[上线后改不了的参数](./launch-irreversible-parameters.md) 1.13。
+
+**否决的做法。**
+
+1. **资产指令表按 `op_id` 分区,唯一键和按玩家查的索引声明成全局索引。** 主键不用换。但重投扫描按玩家分工,片号对不上分区号,每拍读 64 个分区;按玩家查的普通索引要么也读 64 个分区,要么用 v8.5.4 才有的非唯一全局索引,还得先教 `schemamigrate` 和迁移账号白名单认全局索引。不把一个新机制放在资产链路上。
+2. **主键换了,只带 `op_id` 的语句不改。** `op_id` 是主键前缀,结果是对的,但每次领取、终结都读 64 个分区,前台路径上白白多出 63 次探查;点锁也不再是完整主键等值,锁序的论证得重做。
+3. **不分区,给到期索引前面加一列片号。** 不用换主键。但索引小的时候各片仍在同一个 Region 里,预切出来的段在表属性 `allow` 下会被合回去、`deny` 下终态那一段删空后合不掉(「表属性为什么是 allow」);一个副本负责多片时,`片号 IN(…) ORDER BY 时间 LIMIT n` 没法跨片保序。(2026-12-21 补:这条否决只对能分区的资产指令表成立。分不了区的 `friend_request`、`trade_commerce` 用的正是这个办法,两种做法各自适用什么表,见「分不了区的表:片号列打头的索引」小节。)
+4. **只分 `mail_state`,不动 `mail_asset_op`。** 领附件时两张表都写,只分一张,另一张的末尾还在。
+5. **给 `friend_request`、`trade_commerce` 也分区。** 没有合适的分区列,前台的读要读 64 个分区,见上表。
+6. **`gm_recall_op` 跟着换主键、分区。** 写入由运营控制,没有回档时不写;换主键要动 GM 工具和导出的一批语句,没有对应的好处。
+7. **没有读者的索引先留着。** 留着就是每次写多维护一条没人用的索引,形状还正好是末尾热点。
+
+**这次没动、单列出来的。**
+
+- `guild_trial_lobby` 的 `(guild_id, state, lobby_id)` 也没有读者,但它以打散的帮会号打头,不是末尾热点,不在这次的范围里,没有删。(2026-12-21:已删。)
+- 交易的收据确认是沿主键翻已完成的指令行、再滤出待确认的,读量跟着指令表的总行数走,和分区无关。(2026-12-21:已给待确认标记加了本地索引。两条都见「分不了区的表:片号列打头的索引」小节。)
+
+#### 其余库同样形状的索引:2026-12-13 的结论(已被上一小节取代,原文保留)
+
+> 2026-12-19 修订:下面是 12-13 的原文。结论「这次不动它们」已经改成上一小节的逐表结论;第 3 条说的换主键、改接口已经做了,第 4 条说的「之后做不会被锁死」对没有换主键的那几张仍然成立。
+
+「取值少的列 + 时间」打头、给后台循环用的索引,别的库也有:
+
+| 库 | 表与索引 | 什么时候写 |
+|---|---|---|
+| 帮会、交易、邮件、流水 | 四张资产指令表 `guild_asset_op`、`trade_asset_op`、`mail_asset_op`、`gm_recall_op` 的 `(status, next_attempt_ms, op_id, player_id)` | 每条资产指令:插入时写待投那一段的末尾,到终态时移到终态那一段的末尾 |
+| 邮件 | `mail_state` 的 `(claim_state, updated_ms)` 与 `(mail_id, claim_state)`;`mail_asset_op` 的 `(mail_id, status)`;`mail_message` 的 `(kind, expire_ms)` | 领附件、发信。全服邮件时,所有人的状态行和指令行带同一个 `mail_id`,落在同一小段里 |
+| 帮会 | `guild_client_request`、三张欠发表的 `(created_ms)`;`guild_daily_counter` 的 `(period_key)`;历练几张的 `(state, updated_ms)` | 每次帮会写请求、每日计数第一次落行、历练开房 |
+| 好友 | `friend_request` 的 `(status, updated_ms)` | 发申请、处理申请 |
+| 交易 | `trade_commerce` 的 `(status, updated_ms)`、`(kind, status, expires_ms)` | 下单、成交 |
+| 支付、榜单 | `payment_intent` 的 `(state, next_check_ms)`、`payment_txn` 的两条、`rank_mail_reward` 的 `(status, next_attempt_ms)` | 充值下单;榜单结算发奖(服务自己控制节奏) |
+
+`friend_capacity` 的 `(friend_count, created_ms)`、`rank_score`、`trade_listing` 的几条不算:取值少的列后面跟的是建号时间、分数、价格,写入散在段内,不落末尾。
+
+**结论:这次不动它们。** 理由和边界:
+
+1. **开服档(S1)没有超出单 Region 预算的。** 容量模型里这些库只有帮会有数:S1/S2/S3 每秒 833 / 4,167 / 8,333 次写([容量模型](./capacity-model-hok-scale.md) §2.8)。S1 整个帮会库加起来不到一个 Region 的预算。按同一个数,**S2 起 `guild_client_request` 和 `guild_asset_op` 的索引末尾会超**。
+2. **好友、邮件、交易、榜单没有可用的数。** 容量模型 2026-10-15 的目标修订写明这几类的峰值「不能仅由 PCU 推出……未知参数保持未知」,这里不拿编的数定布局。邮件有一个不用参数也看得出的最坏形状:全服邮件,全体在线同时领附件,每领一次往上表邮件那几段末尾各写一笔。S1 在线 100 万人、领取摊在 5 分钟时每段约 3.3K 笔/s,已经在预算上沿;摊得更短或在线更多就超。超了的表现是领取变慢、排队,不丢数据(领取是幂等的)。
+3. **资产指令表要分区,得先换主键,这是一项单独的改动。** 四张表的主键是 `op_id`,重投循环按 `player_id % 64` 分片([资产指令重投分片](./assetop-redelivery-sharding-20261110.md) §2.2)。照匹配的做法「分区号 = 片号」就要按 `player_id` 分区,主键得改成含 `player_id`;共享的 `assetop.Store` 接口(`Claim`、`Load`)现在只传 `op_id`,要改成带玩家号,四个服务的实现、约 40 条语句和 Java 版跟着改。这是资产链路上的改动,按 AGENTS §11 的优先级(正确性在前,有数据支撑的性能在后)不该夹在匹配这一批里盲改。邮件的两张表要一起做才有用:只分 `mail_state`,领取时 `mail_asset_op` 的末尾还在。
+4. **之后做不会被锁死。** 主键含打散 ID、没有唯一键的表(`mail_state`、`guild_client_request`、`guild_daily_counter`、三张欠发表)随时可以在线 `ALTER TABLE … PARTITION BY HASH(player_id) PARTITIONS 64`,语句本来就都带 `player_id`,代码不用动。资产指令表不换主键也有一条在线的路:按 `op_id` 分区,唯一键和按玩家查的索引在同一条语句里声明成全局索引(`UPDATE INDEXES (… GLOBAL)`),代价是重投扫描每拍读 64 个分区、`schemamigrate` 要先学会声明全局索引。趁数据可清时换主键更干净,所以另起一项去做,不留到上线后。
+
+所以 §8.6「别的表等压测时看 KeyViz」对匹配库不再适用(按结构定了),对这几个库仍然是现状:它们的量推不出来。
+
+#### 分不了区的表:片号列打头的索引(2026-12-21)
+
+**状态**:代码和不连库的单测写完,在工作区,**没编译、没运行**。
+
+- 改了三个 proto 的表选项(好友申请表、交易合同表各换索引、加列;交易指令表加一条索引;帮会历练大厅表删一条索引),要先跑协议生成。生成之前会红的用例、交给 Gemini 的命令和真库核对项在 `docs/PROGRESS.md` 2026-12-21 的条目里。
+- 好友库、交易库、帮会库的旧库删掉重建(游戏没上线,数据可清)。没重建的库,迁移现在会停在 `index columns mismatch`,退出码 4(见下面第 7 处)。
+
+**起因。** 12-19 那一小节把 `friend_request` 和 `trade_commerce` 判成「形状对、写入也随玩家操作涨,但分不了区」,只写了压到上沿时的补救;另有两条单列出来没动(一条没有读者的索引、交易收据确认的读法)。负责人 12-21 定:查出来的问题不留到以后,不等压测,按结构定。所以这四件当天做掉。回头把这两张表的全部语句再核一遍时,又查出三处(下表后三行)。
+
+**处理的七处。**
+
+| # | 对象 | 问题 | 做法 |
+|---|---|---|---|
+| 1 | `friend_request` 的 `(status, updated_ms)` | 每次发申请、同意、拒绝都写在三个状态各自那一段的末尾。读它的只有终态清理,待处理那一段没有任何读者。分片条件 `MOD(from_player_id, 64)` 只是索引项上的过滤,积压时每个副本都要读过别的片的索引项 | 加列 `work_shard`(发起方 `from_player_id % 64`,插入时写),索引改成 `(work_shard, status, updated_ms)`,清理的条件写成 `work_shard IN (…)` |
+| 2 | `trade_commerce` 的 `(status, updated_ms)` | `updated_ms` 兼作调度键,合同每推进一步都写成当前时刻 | 加列 `work_shard`(`commerce_id % 64`),索引改成 `(work_shard, status, updated_ms)`;到期扫描和转人工列表都带片号条件 |
+| 3 | `trade_commerce` 的 `(kind, status, expires_ms)` | 截止时刻随建单时刻往后排,同样挤在末尾。唯一的读者是寄售与拍卖的浏览,它按 `commerce_id` 翻页,走这条索引每一页都要把在售的全读完再排序 | 换成 `(kind, status, commerce_id)`,语句不用改。读变成顺着索引取一页;写入按打散的合同号散在段内 |
+| 4 | 参考价的读(`SQLReferencePriceReader`) | 没有按物品的索引。玩家每查一次参考价、每次当面交易估值,都要读遍 7 天窗口内全服所有结案合同,再滤出这一个物品 | 加列 `fill_settled_ms`(只有结案的撮合成交非 0)和索引 `(item_config_id, currency_type, fill_settled_ms, commerce_id)`,查询改走它,倒着取最近的成交 |
+| 5 | 交易收据确认(`AckDue`) | 没有待确认标记的索引。每一轮都从游标沿主键读到表尾再滤出待确认的,读量跟着整张指令表的行数走,而待确认的通常只有几行 | `trade_asset_op` 加本地索引 `(receipt_ack_pending, op_id, player_id)`,语句和循环不变 |
+| 6 | `guild_trial_lobby` 的 `(guild_id, state, lobby_id)` | 没有读者(大厅巡检按 `(state, lobby_id)` 翻页,其余都按主键) | 删 |
+| 7 | 迁移只按名字比对索引 | 索引名是按位置编的序号(`idx_<表名>_<序号>`)。在 proto 里把一条索引原位换掉、或者删掉排在前面的一条,没重建的库里同名的索引还是旧的那些列,迁移照常通过:读它的语句用不上索引,该删的热索引也还留着,没有任何报错 | 迁移多核一项:库里索引(和唯一键)的列与 proto 声明的不一样,记 `FindingIndexColumnsMismatch`,进需人工项,退出码 4,常驻进程拒绝启动 |
+
+第 1、2 处分不了区的理由在上一小节「不分区的表」里,结论没变:`friend_request` 有两头,前台的读一头带发起方、一头带接收方;`trade_commerce` 的盘口、按卖家、按买家、按幂等键的读都不带 `commerce_id`,唯一键 `request_key` 也不含它。
+
+**做法:把片号存成一列,放在索引最前面。**
+
+1. 表里加一列 `work_shard`,建行时写 `workshard.ShardOf(实体 id)`,之后不改。好友申请只有一处插入(发申请的那条 upsert;撞主键走更新分支时不动这一列,发起方没变,片号也不会变)。合同只有 `CommerceRepo.Insert` 一处。
+2. 索引从 `(status, 时间)` 改成 `(work_shard, status, 时间)`。
+3. 后台扫描的条件写成 `work_shard IN (本副本负责的片号…)`,由 `workshard.SQLShardColumnFilter` 生成。它是索引的边界,不是取模之后的过滤:别的副本的片根本不读。
+4. **全部片都归本副本时,也要把 64 个片号逐个列出来**,不能像分区表那样把条件省掉:省了的话索引首列没有等值,整条索引用不上。不按片分工、但要走这条索引的读同理,用 `workshard.AllShardsColumnFilter`:好友清理里「有没有漏写 `updated_ms` 的终态行」那道保险、交易的转人工列表。
+5. (2026-12-22 复核时补)`Filter.Args()` 交出去的实参切片不带多余容量。只负责一部分片时,片号切片的底层数组有空位(按 64 片预留)。调用方要是直接写 `append(owned.Args(), 截止时刻)`、紧接着又写 `append(owned.Args(), 条数)`,两次会写进同一个位置,先接上的实参被后一次盖掉:绑定的参数错了却不报错。全部片都归本副本和用例里的零值都没有空位,所以只在多副本时才出现,和上一小节漏洞分析里「后台扫描分工用的列不是表的分区列」那一行是同一类:单副本和用例都看不出来。当时全仓的调用都是另起一份切片再接,没有踩到;改成在 `Args()` 里统一裁掉容量(`slices.Clip`),直接 `append` 也会另起一份,不再靠每个调用方记得复制。没在两个构造函数里各裁一遍:以后加第三个构造函数又会漏。`TestFilterArgsCannotBeAppendedInPlace` 钉着。
+
+**为什么加了片号就不热了。** TiKV 按大小切 Region(256 MiB),不按写入量切。不加片号时,索引再大、切出再多 Region,写入也只落在每个状态那一段的末尾所在的那几个 Region 上。加了片号,数据量按片号均匀铺在整条索引上,按大小切出来的每个 Region 都带着差不多份额的写入末尾:
+
+- **Region 数少于片数时**(索引还小),每个 Region 盖住若干片,写入大致均分:每个 Region 的写入 ≈ 总写入 ÷ Region 数。Region 数 ≈ 索引大小 ÷ 256 MiB,索引大小 ≈ 写入率 × 条目留在索引里的时间 × 每条的大小,两边一约,**每个 Region 的写入 ≈ 256 MiB ÷(每条的大小 × 留存时间),和总写入率无关**。一条索引项按 50~100 字节估(含多版本,没实测),一个 Region 装 270 万~540 万条:留存 1 天是每秒 30~60 笔,留存 7 天是每秒 4~9 笔。
+- **Region 数超过片数之后**,一片占一个到几个 Region,这一片的写入末尾都在其中:每个 Region 至多是总写入的 1/64,正好跨着两片交界的那个到 1/32。单 Region 预算 1,000 笔/s 对应这条索引全服每秒 3.2 万笔以上。
+
+这个办法靠的是**索引里有留得久的大段**,Region 的切点才会落在各片之间:`friend_request` 的终态行留到保留期满(按天计),待处理的留到被处理;`trade_commerce` 的合同只增不删。
+
+**和分区比差在哪,为什么资产指令表不用它。** 上一小节「否决的做法」第 3 条否决的就是这个办法,那条只对能分区的表成立:
+
+| | 哈希分区 + 本地索引(上一小节的六张表) | 片号列打头的索引(这两张) |
+|---|---|---|
+| 前提 | 分区列在主键和每条唯一键里,前台语句都用等值带着它 | 没有。加一列、换一条索引,别的语句不受影响 |
+| 开服第一分钟 | 建表就是 64 个分区,至少 64 个 Region | 整条索引在一个 Region 里,和这张表的行、别的索引一样,靠按大小分裂摊开 |
+| 留存短、索引一直很小的表 | 照样分成 64 份 | 摊不开:Region 数由索引大小决定 |
+| 后台扫描 | 只读自己的分区;分区之间按索引顺序归并,`ORDER BY 时间 LIMIT n` 读够就停 | 只读自己的片;片与片之间不保序,要排序就得把各片到期的都读出来再取前 n |
+| 改片数 | 整表重拷 | 回填一列,是在线的 `UPDATE`;片数只能加不能减,见漏洞分析 |
+
+资产指令表三样都占:能分区(语句本来就都带玩家号);重投要按到期时刻取最早的 n 条;未决那一段又小又翻得快。所以用分区。这两张表分不了区,而它们的扫描本来就不要求跨片保序:
+
+- 好友清理的候选读是 `LIMIT`,不带排序,读够一批就停。
+- 合同到期扫描原来就要跨五个状态段取前 n(`status IN (…)` 加 `ORDER BY updated_ms`),读的本来就是「已到期的全部行」再排序。加片号之后读的是「本副本负责的片里已到期的行」,比原来少。
+
+**开服冷启动。** 表刚建时整张表(行和全部索引)只有一个 Region,这条索引的 64 个末尾都在里面。这是每张不分区的新表都有的,片号列不解决它,也不加重它。按上面的估法,开服后 t 秒时这条索引每个 Region 的写入上限约为(270 万~540 万)÷ t 再乘「每行在索引里改写几次」(好友约 2,合同约 3~6),并且不超过实际的总写入:一小时后是每秒一两千到几千笔,一天后降到每秒一两百笔以内。也就是说,只有开服头一小时全服这条索引的写入就超过单 Region 预算时才会超,超了的表现是这两张表写入变慢,不丢数据。这里不为它预切:预切出来的空 Region 在表属性 `allow` 下会被合回去,`deny` 下时间一路往前、删空的 Region 又合不掉(「表属性为什么是 allow」),迁移账号的白名单也不放 `SPLIT TABLE`。
+
+**参考价那一列:用「别的行恒为 0」的列顶替部分索引(第 4 处)。** 要的是「某个物品最近结案的成交」,自然的索引是 `(物品, 币种, 时间)`。但合同表里只有材料集市的单子带物品号,商城单、当面交易、寄售、拍卖的物品号都是 0:直接拿 `updated_ms` 建这条索引,这些合同就全挤在「物品 0」那一段按时间排的末尾,等于新造一个末尾热点。MySQL 和 TiDB 都没有部分索引(只给满足条件的行建索引),所以单开一列 `fill_settled_ms`:只有结案的撮合成交(kind=4、side=0、status=11)写结案时刻,其余行恒为 0。这样:
+
+- 不是成交的行在这条索引里是 `(物品, 币种, 0, 合同号)`,按打散的合同号散开;
+- 成交按物品分段,各段各有一个末尾。物品有几百上千种,最热的一种也只占全部成交的一部分,和材料盘口那条索引是同一个量级,不是「取值少」的形状。
+
+这一列是 `(kind, side, status, updated_ms)` 的投影。全仓写 `status` 的语句只有 `CommerceRepo` 的 `Insert`、`Save`、`SaveStatus` 三条,都在同一条语句里按同一个函数 `data.FillSettledMs` 写它:结案时进来,离开结案状态(比如被转人工)时清回 0。查询仍带着 `kind=4 AND side=0 AND status=11`,回表后再核一遍。窗口下界至少取 1,0 表示「不是结案的成交」。原设计「不缓存、直接读成交事实」没变,只是从每次读遍全服改成每次读这一个物品最近的至多 5,000 笔。(2026-12-22 修订:又套了一层每个副本 10 秒的短缓存,见「读量要有上界」第 6 处。)
+
+**收据确认(第 5 处)。** `receipt_ack_pending=1` 只在终结指令的同一个事务里写上(托管扣款成功、带回了快照),确认之后清 0,所以它蕴含 `status=2 AND durable=1`,这两个条件留在语句里只是回表后的复核。新索引首列是布尔,后面跟打散的 `op_id`,写入散在段内,不是末尾热点;表是分区的,所以它是本地索引,各副本只读自己的分区。翻页游标 `op_id > ? ORDER BY op_id LIMIT ?` 和循环都不用改。
+
+**迁移核索引的列(第 7 处)。** `go/schemamigrate` 原来只核「proto 声明的索引名库里有没有」。索引名是位置序号,所以下面两种改法在没重建的库上都发现不了:原位换列(这次的第 1、2、3 处)、删掉排在前面的一条(12-19 删的三条,后面的索引名整体前移)。现在建表语句里每条索引的列也解出来,和 `information_schema.STATISTICS` 按 `SEQ_IN_INDEX` 读到的逐列比(列名不分大小写,次序要一致),唯一键同样比。对不上进需人工项:退出码 4,常驻进程启动时的只读核对同样拒绝。它对所有用这个迁移的服务生效:哪个库以前改过索引清单又没重建,现在会停下来,这是查出了真问题,处置是按报告重建那条索引或者删库重建。
+
+**漏洞分析。**
+
+| 可能出的错 | 会怎样 | 靠什么挡 |
+|---|---|---|
+| 写路径漏写 `work_shard`(留成 0) | 行都算第 0 片:负责第 0 片的副本照常处理,不丢,只是不均 | 好友:真库用例 `TestSweep_ProductionWritePathStoresTheSweepShard` 走真实入口发申请后核这一列;交易:`TestCommerceWritesShardAndFillSettledMs` |
+| 读的语句漏了片号条件,或者全部片时把条件省了 | 结果仍然对,但索引用不上,退成读整张表 | `TestSQLShardColumnFilter`(全部片也逐个列出)、`TestShardFiltersFollowOwns`、`TestCommerceShardedReadsCarryTheShardColumn`;真库核执行计划 |
+| 以后把片数改小 | 存量行里超出范围的片号没有副本认领:终态申请永远清不掉,合同停在半路 | 片数就是分区数,已经是上线后改不了的参数([上线后改不了的参数](./launch-irreversible-parameters.md) 1.13,这两列补登在同一行);真要改,先回填这两列 |
+| 以后把片数改大 | 存量行的片号都小于旧片数,仍有副本认领,不丢;只是不均,回填后恢复 | 同上 |
+| 成员表变化的几秒里两个副本读同一片 | 和加片号之前一样:重复读,后到的一方落空 | 好友清理逐行按主键和条件删;合同推进靠行锁和版本条件。分工只省重复劳动,不承担正确性 |
+| 有写 `status` 的语句没带 `fill_settled_ms` | 结案的成交进不了参考价(样本偏少、报样本不足),或者离开结案状态的还留在里面 | 写 `status` 的语句只有那三条,都调同一个函数;`TestCommerceWritesShardAndFillSettledMs` 钉三条语句的实参,`TestFillSettledMsFollowsTheSettledStatus` 钉结案状态的数值两个包一致,真库用例 `TestRealDBReferencePriceReadsSettledFillsOfTheItem` 走一遍进、出 |
+| 旧库没重建 | 以前:同名索引还是旧的列,迁移照过,热索引还在。现在:迁移停在退出码 4 | `FindingIndexColumnsMismatch`,`TestDriftReportsIndexesWhoseColumnsDiffer` |
+| 协议没重新生成就跑真库用例 | 建出来的表没有新列,插入报未知列 | 交接第一步写明先跑协议生成;会红的用例清单在 `docs/PROGRESS.md` |
+
+**代价。**
+
+- 两张表各多一列 4 字节的片号;合同表多一列 8 字节、多一条索引;指令表多一条本地索引。
+- 一个副本负责全部片时,扫描要列 64 个片号乘状态个数那么多段范围(合同到期 320 段,好友清理 128 段)。每段是一次索引定位,个数固定,和行数无关。
+- 转人工列表读全部 64 片再排序取一页。转人工是要人逐张处理的例外状态,存量小。
+- 片与片之间不保序:合同到期扫描取的是本副本各片到期行排序后的前 n 条。它原来也只在本副本负责的片里取,语义没变。
+
+**否决的做法。**
+
+好友申请表:
+
+1. **按发起方分区。** 数对方的待处理数、收到的申请列表、按 `request_id` 同意或拒绝都不带发起方,每次读 64 个分区。
+2. **按接收方分区。** 发起方那一头的出站计数每次发申请都要读 64 个分区;除非在 `friend_capacity` 里另外维护出站计数,那是在锁序最敏感的模块里添一个新的不变量。清理的片也对不上分区。
+3. **分区,再给不带分区列的读建全局索引。** 非唯一全局索引要 v8.5.4 起才有,还得先教 `schemamigrate` 和迁移账号白名单认它。不为一条清理索引引入新机制。
+4. **另建一张按片分区的清理排期表。** 多一张表;发申请、同意、拒绝、拉黑时取消、过户清理五条写路径都要双写。
+5. **删掉这条索引,清理改成沿主键轮转全表。** 读量跟着总行数走,待处理的行也得一行行读过去。
+6. **按天分桶 `(日期, status, …)`。** 每天的新桶还是从一个末尾开始,只是把一个末尾换成每天一个。
+7. **只把清理的条件换成 `work_shard`,不动索引。** 索引没变,末尾热点还在。
+
+交易合同表:
+
+1. **分区。** 见上一小节:前台的读每次 64 个分区,唯一键还得先拆。
+2. **把到期排期搬到另一张按合同号分区的小表。** 能连冷启动一起解决,但合同状态和排期要两处双写,唤醒(`Wake`)要带上状态条件,是对合同引擎的大改;换来的只是开服头一小时那一段。
+3. **参考价直接建 `(item_config_id, currency_type, kind, side, status, updated_ms)`。** 不带物品号的合同全挤在「物品 0」那一段的末尾,新造一个热点。
+4. **参考价另建成交流水表,或者加缓存。** 流水表多一张表、多一次双写;缓存在没有索引时每次未命中仍是读遍全服,原设计也有意不缓存(不让旧行情冒充新行情)。(2026-12-22 修订:索引有了,未命中的代价固定,所以加了 10 秒短缓存;回源失败直接报错,不用旧值顶替。)
+5. **收据确认另建一张待确认小表。** 终结、确认、清理三处的条件都要跟着改,一条本地索引就够了。
+
+**这次用到、以后可以照搬的做法。**
+
+- **分不了区的表上「取值少的列 + 时间」的索引:前面加一列存下来的片号。** 条件写成片号列的 `IN`,全部片时也逐个列出。适用于索引里有留得久的大段、扫描不要求跨片保序的表。
+- **没有部分索引时,用「非目标行恒为 0」的列顶替。** 非目标行在索引里按打散的主键散开,只有目标行按时间排。列和它依赖的状态必须在同一条语句里写。
+- **索引的时间列没有读者在用时,换成打散的主键。** 读按主键翻页的,反而从排序变成顺着索引读。
+- **没有读者的索引直接删**,比任何改造都小。
+- **索引名是位置序号时,迁移必须连列一起比。** 否则改索引清单在旧库上是无声的。
+
+**观察项(和这次的热点无关,单列)。** `trade_commerce` 只增不删,全仓没有删它的语句。终态合同留多久、要不要归档是产品和合规上的决定(交易记录的保存期限),不在这次的范围里。对这次的做法它是有利条件(索引里的大段长期存在),但表会一直变大,盘口、按玩家的读都以打散 ID 或物品打头,不受影响。(2026-12-22 修订:最后一句对「按玩家的读」不成立。索引确实以玩家号打头,但给不出时间也给不出状态,每次都要读完这名玩家的全部历史合同,玩得越久越慢。已经改掉,见「读量要有上界」第 7 处。)
+
+#### 其余几张照此办理(2026-12-22)
+
+**状态**:代码和单测写完,在工作区,**没编译、没运行**。
+
+- 改了帮会、邮件、支付三个 proto 的表选项和字段,要先跑协议生成。会红的用例、交给 Gemini 的命令和真库核对项在 `docs/PROGRESS.md` 2026-12-22 的条目里。
+- 帮会库、邮件库、支付库的旧库删掉重建;没重建的库,迁移停在 `index columns mismatch`,退出码 4。
+
+**起因。** 12-19 那张「不分区的表」里,有几行的理由是「低频」「量推不出来」「不为推不出来的量改它的键」。这些理由对分区成立:分区要换主键,要前台语句都带分区列。对片号列打头的索引不成立:它不动主键和唯一键,别的语句不受影响。既然有了没有前提的做法,就按结构一次定完,不再靠猜量。
+
+**规则(以后新加索引也照这个判)。** 一条索引只要是「取值少的列(或者干脆没有)+ 时间」的形状:
+
+1. 先问有没有读者,没有就删。
+2. 有读者,写入又是由玩家或帮会的操作驱动的:能分区、扫描又要「按时间取最早 n 条」的,分区;其余在前面加片号列。
+3. 只有下面五种留着不动,每一种都说得出上界:
+
+| 为什么不用动 | 哪些索引 |
+|---|---|
+| 一个玩家一生只写一两次 | `friend_capacity` 的 `(friend_count, created_ms)` |
+| 只在例外路径写,平时近空 | 帮会三张欠发表的 `(created_ms)`;聊天的 `chat_platform_recheck`(平台超时没答复才写) |
+| 由运营或审核操作驱动,不随在线人数涨 | `gm_recall_batch`、`gm_recall_op`、`chat_world_retraction` |
+| 服务自己控制节奏的批量 | `rank_mail_reward`:一次封榜至多 1 万行(`RankExactLimit`),发奖由循环按批领取 |
+| 首列是区号,或者库本来就分片 | `guild_war_bounty` 以 `zone_id` 打头的那条、`guild_war_player_state` 的两条(每个区的人数有上界;`guild_war_feud` 的那条没有读者,同日删了);`account_directory`、`account_role_ref`、`account_role_rename`、`account_role_trade` 分在 64 个目录片库里,每个库各有各的末尾 |
+
+**规则由守卫守着,不靠人记得。** `tools/scripts/check_hot_tail_indexes.py` 扫 proto 的表选项和手写的建表语句,这种形状的键必须分区、加片号列,或者登记一条说得出上界的理由;没登记就红,登记了却已经不在的也红。CI 每次提交都跑,几秒;红了怎么办写在脚本头注释里。它上线当天就报出三条手工扫描漏掉的:`team_launch` 另外两条(表已经分区),和 12-21 新加的参考价索引(一种物品一个末尾,理由见上一小节第 4 处),都登记了。匹配库和组队的几条在前面「不处理的表」和 1.12 里判过,理由照抄进登记表。
+
+**处理的八处。**
+
+| # | 对象 | 问题 | 做法 |
+|---|---|---|---|
+| 1 | `guild_trial_battle` 的 `(state, created_ms)` | 每一局的登记、结算、判过期都写在各状态那一段的末尾 | 加列 `work_shard`(`battle_id % 64`),索引 `(work_shard, state, created_ms)` |
+| 2 | `guild_trial_launch` 的 `(state, next_check_ms)` | 开局、每次认领、终结各写一次 | 加列 `work_shard`(`request_id % 64`),索引 `(work_shard, state, next_check_ms)` |
+| 3 | `guild_war_bounty` 的 `(status, expires_at_ms)` | 发单、生效、结单各写一次。前台按目标、按区、按帮读,分不了区 | 加列 `work_shard`(`bounty_id % 64`),索引 `(work_shard, status, expires_at_ms)` |
+| 4 | `payment_intent` 的 `(state, next_check_ms)`;`payment_txn` 的 `(mall_due, next_attempt_ms)`、`(finalize_state, finalize_next_ms)` | 下单、领取查单、付清、推进商城、收尾都写在各状态的末尾。新品上架那种全服同时付款的时刻,全挤在一个 Region 上 | 两张表各加列 `work_shard`(主键低位那一列 % 64),三条索引都以它打头;到点扫描换一种取法,见下 |
+| 5 | 支付的「最老未完成」指标 | 每一拍先读指标再扫到点的付款,两条共用一个 2 秒期限;指标要把未完成的行全读一遍 | 挪到单独的循环,各用各的期限,读的行数封顶一万,见下 |
+| 6 | `mail_message` 的 `(kind, expire_ms)` | 个人邮件的到期时刻都是「现在 + 固定天数」,全服发信写在 `kind=1` 那一段的末尾。片条件 `MOD(mail_id, 64)` 是回表之后的过滤,候选读还要排序 | 加列 `work_shard`(`mail_id % 64`),索引 `(work_shard, expire_ms)`;去掉排序 |
+| 7 | 开信箱(`ListMails`)的读 | 每开一次信箱,都要读遍全服每个帮的邮件和从不清理的历次活动邮件 | 先按四段索引收集候选,再按原来的可见条件核,见下 |
+| 8 | 两条没有读者的索引 | `guild_application` 的 `(expire_ms)`:过期申请是按帮、按申请人顺手清的,没有语句单按到期时刻读,代码里反倒有两处在防优化器误选它、锁到别帮的行。`owner_transition_log` 的 `(created_at_ms)`:设计写着供保留期清理,清理没有实现 | 都删。后一张在 TiDB 上改用 TTL 保留 90 天(TTL 按主键分段扫,不需要时间索引) |
+
+**支付的到点扫描:从随机一片开始,按索引顺序取满就停(第 4 处)。** 片号列打头的索引片与片之间不保序(上一小节的对比表)。原来的扫描是 `状态 = ? AND 到点时刻 <= ? ORDER BY 到点时刻 LIMIT 50`,单一等值加排序,读够 50 行就停。直接在前面加上 `work_shard IN (64 个)`,就得把到点的行全读出来再取前 50 行:平时没几行,可商城或渠道一故障就积压,那正是最不该多读的时候。所以换了取法:
+
+- 每一次扫描随机挑一片开头,从它起转一圈,按索引的列序 `ORDER BY work_shard, 状态, 到点时刻` 取,取满 `LIMIT` 就停(`go/payment/internal/data/repo.go` 的 `dueRows`、`shardSpans`、`randomShard`)。读的行数恒为 `LIMIT`,不随积压涨。
+- **顺带让后台工作能靠加副本变快。** 原来每个副本每一拍扫到的都是同一批最早到点的行,靠条件更新抢,抢不到的白跑:积压时加副本并不加处理速度。现在各副本从不同的片扫起,天然错开。
+- 代价是全局先后没有了,只剩片内先后。支付不需要全局先后,要的是不饿死:起点随机,每一片都会轮到开头。固定从第 0 片起的话,积压时后面的片永远轮不到。
+
+**为什么支付不用分区。** 它的语句几乎都按主键走,形式上能分区。没有用,是因为分区列只能取主键里的某一半:订单号是 UUID,低 64 位的最高位恒为 1,全部大于 2^63;本仓现有的分区表都建立在「ID 小于 2^63」上(12-19 小节「没验证的」),TiDB 给更大的无符号数算分区号的规则没有核实过。片号由服务自己算、存成列,不依赖数据库怎么取模。不拿钱的链路去赌一条没核实的假设。
+
+**指标不许拖住业务(第 5 处)。** `pushMall` 每 2 秒跑一拍,先算「最老一笔等了多久」,再扫到点的付款,共用一个 2 秒期限。指标那条 `SELECT MIN(created_ms) … WHERE mall_due=1` 要逐行回表读全部未完成的付款。商城故障一久,积压到几十万行,光算指标就把 2 秒用完,后面的到点扫描必然超时返回:**一笔都推不动,积压再也消不下去**,商城恢复了也没用。渠道收尾那个循环同样。改法:
+
+- 指标单独一个循环(30 秒一次,每条自己 10 秒期限),读不到就保留上一次的值,不影响推进。
+- 至多读一万行。未完成的超过一万时,告警要的是「等了多久」的量级,不值得为精确值把整个积压读一遍。
+- 用例 `TestPushingDoesNotWaitForTheOldestPendingGauge`:指标读得再慢,推进和收尾照样扫。
+
+**开信箱:候选只管少读,可见规则仍只有一处(第 7 处)。** 细节在[邮件系统](./mail-system.md) 2026-12-22 一节,要点:
+
+- 设计 §3.1 的前提是「读时合并只在有效系统邮件有界时成立」,实现没守住:可见条件里的 `owner_player_id = 0` 把全服每个帮的邮件和历次活动邮件都读进来再过滤。
+- 改成先收集候选邮件号,四段各从一条索引的等值进:我的有效个人邮件;有效的系统邮件和本帮邮件;名单里有我的有效活动;我正在领取的。再按主键取邮件行,用原来那个可见条件核一遍。
+- 候选宁可多收不能漏,漏了玩家就看不见那封信。用例 `TestTiDBInboxCandidatesCoverEveryVisibleMail` 把各种邮件都造一份,拿「不带候选、扫整张表」的结果逐人逐帮对答案。
+
+**这几张摊得开吗。** 片号列的办法要索引里有留得久的大段(上一小节)。付清的意图、完结的付款、开局原件都只增不删;历练的对局除了解散帮会时删掉在途的几局,也只增;追杀令的终态留到保留期满;邮件留到到期再加 7 天。都满足。
+
+**两个历练循环为什么不按片分工。** 到期巡检由租约保证同一时刻只有一个副本在跑。开局恢复每个副本都跑、靠条件更新认领,它只管作废的局:正常结束的局由结算收尾,不经这里;查慢了,作废的局晚几分钟释放占用,不影响结果和奖励。
+
+**漏洞分析。**
+
+| 可能出的错 | 会怎样 | 靠什么挡 |
+|---|---|---|
+| 写路径漏写片号 | 行全落在第 0 片:照样扫得到、清得掉,只是写入又挤回一个末尾 | 不连库:`TestActivityStatementsShape`、`TestInsertsWriteTheWorkShard`;真库:`TestTiDBTrialLaunchClaimWaitsForLaunchWindowAndClaimsOnce`、`TestPostBountyEscrowFinalizeSettlesTheBounty`、`TestTiDBInboxCandidatesCoverEveryVisibleMail` 核落库的值 |
+| 扫描漏了片号条件,或者排序不跟索引的列序 | 结果对,但退成读整张表,或者积压时读全部到点的行 | `TestActivityStatementsShape`、`TestDueScansFollowTheIndexOrder`、`TestSweepQueriesPutShardFilterBeforeLimit` |
+| 从随机一片起扫,有片重了或漏了 | 漏的片里的付款没人推进 | `TestShardSpansCoverEveryShardOnce`(64 个起点逐个核);真库 `TestTiDBDueScansReadEveryWorkShard` |
+| 开信箱的候选漏了一类邮件 | 玩家看不见那封信 | `TestTiDBInboxCandidatesCoverEveryVisibleMail` |
+| 名单行上抄的到期时刻和活动行分叉 | 抄得偏早,有效的活动看不见;偏晚只是多收,外层再判 | 活动建好之后到期时刻不再改,全仓没有改它的语句;导入在活动行锁下抄 |
+| 过期但正在领取的邮件 | 只按有效期取会从信箱里消失 | 候选第四段专收它们;原有用例 `TestTiDBUnknownClaimStateNeverDeletesEvenAfterExpiry` |
+| 带 TTL 的表在搬库期间自己删行 | 两边对不上 | `dbmove` 冻结之前核 TTL 已关,对任何表都一样([搬库手册](../ops/db-move-runbook.md) §4 第 5 步) |
+| 旧库没重建 | 迁移停在退出码 4 | `FindingIndexColumnsMismatch` |
+
+**代价。**
+
+- 六张表各多一列 4 字节的片号。活动名单每行多两列、多一条索引(一份活动至多 100 万人)。
+- 历练、追杀令的扫描每次列 64 个片号乘状态个数那么多段,到期的先全读出来再排序。到期没收尾的对局、追杀令平时没几行。
+- 支付的扫描每一拍至多两条语句(从中间一片起转一圈时)。
+
+**否决的做法。**
+
+1. **继续按量判断,等压测再定。** 负责人定按结构定。而且写法已经有了,不动键,越早做越省。
+2. **支付表分区。** 见上。
+3. **支付按到点时刻全局排序。** 积压时每一拍读遍整个积压。
+4. **支付按副本固定分片(成员表)。** 能错开,但要给支付接一份成员表;随机起点一行代码就有同样的效果,副本增减时也没有「某一片暂时没人做」的窗口。
+5. **给「最老未完成」再建一条按 `created_ms` 的索引。** 每笔付款多写一条索引项,换一个精确到秒的指标,不值。
+6. **系统邮件在每个副本的内存里各存一份。** 能省掉每次开信箱对同一小段的读,但列表、计数、翻页都要挪到 Go 里合并。有效系统邮件封顶 100 封、平时个位数,读同一段受限的是那台 TiKV 的读能力,不像写入那样卡在一个 Region 的串行提交上;真要分担,打开从副本读即可,不用改代码。
+7. **发信时给每个收件人写一行(写时扇出)。** 设计 §3.1 已经否决:全服一封就是上亿行。
+
+**这次用到、以后可以照搬的做法。**
+
+- **不需要全局先后的后台扫描:从随机一片开始,按索引顺序取满就停。** 读的行数与积压无关,副本之间天然错开。
+- **指标和业务扫描不共用期限,指标读的行数要封顶。** 否则积压越大,指标越慢,业务越推不动。
+- **可见规则复杂的读:先用索引收集候选,再用同一个条件核。** 候选只管少读,规则不分叉;用「不带候选」的结果对答案。
+- **只增不减的审计表用 TTL,不要为清理建时间索引。**
+
+#### 读量要有上界(2026-12-22)
+
+**状态**:代码和单测写完,在工作区,**没编译、没运行**。
+
+- 改了匹配、交易两个 proto 的表选项和字段,要先跑协议生成。会红的用例、交给 Gemini 的命令和真库核对项在 `docs/PROGRESS.md` 2026-12-22「读量要有上界」的条目里。
+- 匹配库、交易库的旧库删掉重建;没重建的库,迁移停在 `index columns mismatch` 或者报主键、列不符,退出码 4。
+
+**起因。** 前面几小节治的是写:写入挤在一个 Region 上。上一小节支付那一处(第 5 处)顺带露出另一类问题,方向相反:**读的行数跟着积压、历史或者在线人数涨,而这个读又在玩家请求里,或者和正事共用一个循环、一个期限。** 平时几毫秒,单机测试和冒烟都看不出来。等积压起来,它先超时,把同一个循环里的正事一起拖停,积压从此消不下去。按这个形状把全仓的读过了一遍,查出来的当场修。
+
+**规则(以后新加读也照这个判)。**
+
+1. 周期性的读(指标、巡检、清理)行数要封顶。告警要的是「有没有积压、等了多久」的量级,只看最该先处理的前 N 行就够。
+2. 指标和正事不共用 goroutine,也不共用期限。
+3. 筛选条件要在索引里。取出索引项再回表过滤的,过滤掉的行越多越慢,`LIMIT` 管不到它们。
+4. 按玩家的读不能随他的历史增长。历史按时间翻页,在办的按状态取。
+5. 只想知道「有没有」的,找到一行就停,不要数。
+6. 所有玩家读到的都一样的热门读(盘口、参考价、热门流派),每个副本留一小会儿,同时到的请求共用一次回源。库上的读量只看副本数,不看人数。
+7. 全服共享的汇总行,不在每一局、每一单的事务里直接改。事务里只留下这一局的增量,由负责的那个副本成批合并。
+8. 状态机、扫尾的每一步都分批,断点和那一批的改动同事务落库,换副本接着做。这一轮的时间用完不是失败,回 nil 等下一轮;回错误会让进程一直排空不了(`HoldRelay`)。
+9. 收尾里不影响玩家继续玩的部分,放到「重新开放」之后在后台做。
+10. 告警用的读数和看板用的读数分两条语句读,后者再慢也拖不慢前者。
+11. `DISTINCT`、`GROUP BY` 回的行再少,也要先把范围里的索引项都读一遍:TiDB 稳定版的文档里没有「沿索引跳着读」这种做法。只想知道有哪几个值的,自己沿索引一个值一个值往后跳。
+12. 每个副本每一轮都要问的那一句,读量不能随排队、积压的量涨。总代价是副本数乘读的行数,不封顶的话,加副本反而更重。
+
+**处理的十处。**
+
+| # | 读的是什么 | 会怎样 | 做法 |
+|---|---|---|---|
+| 1 | 资产指令「最老未决」指标,邮件、帮会、交易、GM 回档四处 | 每 30 秒把全部未决行读一遍再回表。离线玩家的未决行停放到 180 天才放弃,只涨不落。它和重投在同一个 goroutine 里:读得慢,重投就停,积压更多,读得更慢 | 单独一个 goroutine,每条流自己 10 秒期限;只看最该先重投的一万行(`assetop.PendingAgeScanRows`)。该投没人投的行到期时刻最早,一定排在最前,告警要抓的正是它们 |
+| 2 | 匹配个人结算的首投页(`match_battle_settlement_source`) | 还没入箱的和已入箱、等玩家上线的混在一段索引里,靠回表看 `inbox_seq` 才分得开。默认参数(2 秒一轮、每轮 4 行、退避最长 5 分钟)下,一个副本只照看得过来约 600 行等待的;再多,到期没查的就一直占着队头,首投要逐行翻过它们。首投慢了,打完仗的玩家在 scene 里解不了冻 | 索引第二列加 `inbox_state`,两类各成一段。它和「`inbox_seq` 是否为 0」由同一条语句写,总是一致 |
+| 3 | 匹配的三类积压读数、滞留局和超期未作废两个计数 | 三类积压的聚合共用 3 秒期限。积压一多整组超时,读数停在旧值,告警在最该响的时候不响;另两个计数同样随积压变慢 | 三类积压各看最该先投的一万行(`outcomeOutboxBacklogRows`);两个计数每个状态只看最早到期的 1,000 局(`dueFormationAuditRows`) |
+| 4 | 排位换季 | 停招要在一个事务里关掉全服的票和整队单;收尾每一拍把整季读一遍、全季读进内存排名次、一个事务放掉全季的战报引用。参赛的人一多必然超时,换季永远卡在那一步,排位一直关着,还和投榜共用一个循环 | 整段重做:每一步分批、断点落库;排位只在「停招 → 在途的局打完 → 开新季」这一段里关着,排名次、发荣誉放到新赛季开了以后在后台做。见[排位架构](./ranked-play-production-architecture.md) §2.5 |
+| 5 | 名局流派汇总(`match_ranked_featured_build`) | 每局排位结算都锁住最热门的那几行流派,锁到事务提交。一行每秒只过得去 30~50 局,而对局结果的消费是所有模式共用的一条流:排位一热,别的模式的结算一起慢 | 结算事务只把本局的流派增量留在待了结行上,后台每 5 秒成批并进汇总。见同一份文档 §2.1 |
+| 6 | 材料盘口深度、参考价 | 看盘的人都去读同一段索引,热门物品的读全压在一个 Region 上;深度还要把整本盘口读完再汇总 | 每侧只读最优的 2,000 张挂单、给 50 个价位;每个副本各留 2 秒(深度)、10 秒(参考价)。见[聚宝斋](./jubaozhai-market.md) §15.11 |
+| 7 | 「我的交易」、我的求购单、挂单数上限、当天流出额、角色过户前的在途检查 | 都按玩家取,但读遍他的全部历史合同。合同只增不删,玩得越久越慢 | 合同表给两侧当事人各加一列历史时刻,换两条、加两条按玩家的索引:翻历史按时刻,查在途按状态。见同上 §15.11 |
+| 8 | 聚宝斋浏览页的总条数;撮合母单每收尾一笔子单时的「还有没有没收尾的」 | 前者每翻一页都数一遍全服在售;后者一张挂单最多 4,096 笔成交,每笔都把子单数一遍,一生的读量是成交笔数的平方 | 前者数到「页码上限 × 页长」为止,翻不到的部分客户端用不上;后者找到一张没收尾的就停 |
+| 9 | 收件箱巡检(`player_inbox`) | 离线玩家没领的条目没人消费、也不删,只涨不降。每轮全读,任何一片超时整轮作废,告警用的读数停在旧值 | 每片每条语句至多数 1,000 行(`gaugeRowsPerShard`)。告警用的「近期已投递」只看近 24 小时写过的行,看板用的「搁得最久」另一条语句读 |
+| 10 | 账号目录的两个积压计数(到期没删完的注销账号、没放掉的角色引用) | 积压时每次读完整个积压 | 每个账号片至多数一万行(`backlogCountRowsPerShard`) |
+
+**复核又补的两处(同日)。** 两处都是去重:回的行只有几条,看着便宜,读的却是整段索引。第一遍清点只看了 `COUNT` 这一类,漏了它们。
+
+| # | 读的是什么 | 会怎样 | 做法 |
+|---|---|---|---|
+| 11 | 撮合每轮先问的「哪些池有人排队」(`OccupiedPools`) | 每个副本每半秒问一次,原来把全服排队的票都读一遍。开服时排队的人估成同时在线的一成([容量模型](./capacity-model-hok-scale.md)的 Q,没有实测):在线 100 万就是 10 万行,再乘副本数 | 每张表至多看一万行。看满就当名单不全,不拿它筛,自己负责的段全读:排队的人到了这个数,各段多半都有人,不筛也没有白读多少。见[全服匹配](./global-match-hierarchical-pools.md) §5.3.1 |
+| 12 | 解散帮会、帮主删角时要的「有帮会的区有哪些」(`guildZones`) | `SELECT DISTINCT zone_id FROM guild` 把全服每个帮的索引项读一遍,而解散是玩家请求 | 沿索引 `(zone_id)` 每次跳到下一个区:`WHERE zone_id > ? ORDER BY zone_id LIMIT 1`,一个区读一行。区最多几百个,跳完约半秒(推的),所以先摘它自己那一组的榜、立好墓碑,再逐区读清单摘其余的:请求的时间不够时,断的是玩家看不见的那一段 |
+
+**看过、不用改的。** 每一处都说得出上界,或者不在要紧的路径上:
+
+| 哪里 | 为什么不改 |
+|---|---|
+| GM 查流水的总数(`transaction_log_store.go`) | 人工触发,读单独的审计库。要的就是真实总数,封顶会把截断的结果当成全部 |
+| 投榜读来源片(`rank_publisher.go` 的 `readRankShards`) | 一季一个模式固定 64 片 |
+| 玩家的赛季对手前几名、往季战绩(`ranked.go`) | 按主键前缀读一名玩家一季的行;一季 56 天,往季一季一行 |
+| 网关的角色上限检查(`CountZoneRoles`) | 只问设了上限、还开着创角的区,每区 10 秒一次;行数就是那道上限管着的角色数,只读索引 |
+| 有效全服邮件的条数 | 有效的至多 100 封,满了就拒发 |
+
+**漏洞分析。**
+
+| 可能出的错 | 会怎样 | 靠什么挡 |
+|---|---|---|
+| 封顶之后读数不准 | 到顶时条数停在上限,年龄是下界 | 告警问的是「有没有、等了多久」,门槛都远小于上限,照样响;指标说明和运维手册都写了到顶的含义 |
+| 封顶取错了一头 | 真正卡住的行看不见 | 都沿「该处理的先后」取。没人处理的行到期最早,一定在最前 |
+| 拿缓存里的旧行情成交 | 按过时的价成交 | 成交只认 SQL 事务里的盘口,缓存只给人看 |
+| 一个请求取消,拖着同一次回源的其他人一起失败 | 热门物品偶发报错 | 回源不跟着发起者取消,自己 3 秒期限;失败不缓存。`TestQuoteCacheSharesOneFetchAndOutlivesItsLeader`、`TestQuoteCacheDoesNotKeepFailures` |
+| 增量还没并进汇总就丢了,或者并了两遍 | 流派出场数不准 | 增量和评分入账同一个事务提交;并进汇总和删增量也同一个事务。`TestRankedTiDBFeaturedBuildsMergeAcrossBatches` |
+| 换季做到一半换了副本、重启 | 名次断档、荣誉多发 | 断点和那一批的改动同事务;发荣誉按主键只插一次。`TestRankedTiDBSeasonRollover` |
+| 停招和正在提交的成局交错 | 停招之后又冒出旧季的局,换季数到「没有了」却还有 | 排位成局闸,见下一小节。`TestRankedTiDBStopAdmissionWaitsForBattlesBeingFormed` |
+| 首投索引换了,语句还按 `inbox_seq` 筛 | 结果对,但又回到逐行翻 | 首投、等待两页都按 `inbox_state` 取;真库核执行计划 |
+| 撮合的名单看满了上限,却当成全的用 | 名单外的池没人撮合,那里的人一直等 | 看满就回「名单不全」,不筛。`TestPoolSliceTiDBJoinRecordsPreferredRegion` |
+| 解散帮会时请求的时间用完,区没扫完 | 别的区的旧榜上留一个查不到名字的条目,下次重建榜单才摘掉 | 自己那一组最先摘。`TestRemoveDisbandedGuild_OwnZoneDoesNotWaitForTheZoneList` |
+
+**代价。**
+
+- 合同表多两列 8 字节、多两条索引;建单多写两个索引项,状态每变一次多改两条索引。这些索引都以打散的玩家号打头,写入摊得开。
+- 排位多两张小表。待了结表只随在途对局数,成局闸固定 256 行。
+- 深度最多旧 2 秒,参考价最多旧 10 秒,各副本之间不同步。
+- 积压超过上限时,指标不再给精确总数。要精确的数,人工到库里查。
+
+**否决的做法。**
+
+1. **给每个指标各建一条它想要的索引**(比如资产指令的「流 + 状态 + 建行时刻」)。每次写多一个索引项,换一个精确到秒的读数,不值;时间打头的段还会新造一个写入末尾。
+2. **把指标的筛选条件塞进里层带 `LIMIT` 的查询。** 行少的那条流要翻过别的流的全部行才凑得满,又回到没有上界。
+3. **另存一行计数,增减时改它。** 全服一行,就是第 5 处那种热点行。
+4. **行情放共享的 Redis。** 多一份要对一致性负责的副本。每个副本各读一次已经够少:库上每秒的读 = 副本数 × 正在被看的物品数 ÷ 2。
+5. **热门流派那一行拆成多片计数。** 加是摊开了,但代表战报要跨片比高低,第一次出现、战报正文的引用数更难做对,读前五名还得先合并。
+6. **流派计数挪到事务外面做,或者攒在副本内存里定时刷。** 崩一次丢一批,重放又会重算。
+7. **换季超时就把期限调大。** 人数翻一倍又超时,而且调大的这段时间排位都关着。
+8. **在途合同加一列「是否在途」的布尔标记。** 状态本身就在表里,再存一份要多一条「两处一致」的约束;按 `(当事人, 状态)` 建索引就够。
+9. **帮会的区清单缓存起来。** 过期一次还是要读一遍全表;没过期时新开的区又不在里面。
+10. **用一条递归查询把区跳完。** 省掉几百次往返,但没有核实过它在 TiDB 上的执行计划。
+11. **只摘它自己那一组的榜。** 撤销合服以后,条目可能留在原先合进去的那个区的榜上,没有人再摘它。
+12. **等数据库自己会跳着读。** TiDB 主干 2026 年 11 月才合入一个开关(pingcap/tidb#73436),现用版本有没有没有核实,不指望它。
+
+**这次用到、以后可以照搬的做法。**
+
+- **全服共享的汇总行:事务里只留增量,后台成批合并。** 增量放在本来就要写的那一行上(这里是待了结行),不另加热点;合并由负责的那个副本做,先锁一行真实存在的行,防止归属换手时两个副本同时合并。
+- **所有人读到的都一样的热门读:每个副本一份短缓存,合并同时到的回源。** 回源不跟着发起者取消,失败不缓存,键数封顶(物品号来自客户端请求,不封顶会被刷爆内存)。
+- **停止进入,再等在途的了结:一组真实的闸行,加一张「还没了结」的小表。** 进入的一方锁自己那一条闸、登记一行;停止的一方改全部闸条,等得到所有还没提交的进入;之后只要看小表空不空,读量只随在途数,不随历史。
+- **人很多的排名:先成批算出一个能直接排序的键写进索引,再顺着索引发。** 不用把整季读进内存。赛季进行中这个键恒为 0,打一局不碰这条索引。
+- **长收尾挪到重新开放之后。** 先开新季,再给旧季排名次、发荣誉。玩家看到的停机只剩「等在途的局打完」。
+- **没有部分索引时,用「非目标行恒为 0」的列顶替**(前面参考价那一列)在这里又用了一次:挂单、寄售建单时没有买家,拿建单时刻直接建索引,全服的新单都写在「买家 0」那一段的末尾;历史时刻在没有当事人时写 0,它们就按打散的合同号散开。
+
+#### 锁不存在的行等于没锁(2026-12-22)
+
+**状态**:代码和单测写完,在工作区,**没编译、没运行**;锁的行为是按 TiDB 源码和官方文档写的,没有在真 TiDB 上测过,真库用例见下。
+
+**问题。** 本仓的权威库连接都是读已提交(`authoritysql` 建池时设定并核对,各服务的写事务也都显式写着;只有组队、邮箱列表、榜单读几处显式要可重复读)。TiDB 在读已提交下,`SELECT … FOR UPDATE` 按主键点查一行,**行不存在时不锁这个键**。源码在 `pkg/executor/point_get.go` 的 `getAndLock`,注释写的是 "Only Lock the existing keys in RC isolation.",批量点查(`batch_point_get.go`)一样;可重复读下才锁。TiDB 也没有 MySQL 那种间隙锁([官方文档](https://docs.pingcap.com/tidb/stable/pessimistic-transaction))。
+
+所以下面这种写法看着严密,其实两笔事务谁也没挡住谁:
+
+```
+BEGIN
+SELECT … WHERE 主键 = ? FOR UPDATE   -- 查不到,什么都没锁
+(按「没有」往下判断)
+INSERT …                             -- 两边都走到这里
+COMMIT
+```
+
+- 后面的插入带 `ON DUPLICATE KEY UPDATE`:后提交的把先提交的整行盖掉,两边都以为自己成功了。
+- 后面的插入不在同一个主键上(比如各自插一张新的战书):两张都进去了,「同时只能有一张」就破了。
+- 拿一行根本不存在的行当闸:谁都拿得到这把锁,闸等于没有。
+
+它编译能过,单机测试也能过,要两笔事务恰好同时到才写坏数据,而且写坏了没有报错。
+
+**三种可靠的写法。**
+
+1. **先让行真的在,再锁。** `lockRowTx`(`go/match/internal/authority/row_lock.go`):先 `FOR UPDATE` 查,查不到就 `INSERT … ON DUPLICATE KEY UPDATE 主键列=主键列` 插一行空的,再 `FOR UPDATE` 查一遍。适合拿一行当闸、当计数器。
+2. **先锁一行一定存在的、粒度正好的行。** 一个玩家的写入锁他的角色护栏行,一个帮的锁帮会行,一个信箱的锁邮箱行。能用现成的行就不要另建锁表。读已提交下每条语句取新的快照,拿到锁之后再普通读,看得到上一个持锁的人提交的内容。
+3. **只插不改,撞了主键整笔重来。** 缺行时只写普通 `INSERT`,后到的撞 1062,回滚后从头再走一遍,这次就查得到先到的那一行,按它来判。适合「第一次写入决定归属」这种不能覆盖的。
+
+**处理的十一处。**
+
+| # | 哪里 | 原来会出什么事 | 现在靠什么排队 |
+|---|---|---|---|
+| 1 | 玩家第一次定归属(`owner_record`,`BeginTransition`) | 两个副本同时给同一个玩家定归属,都成功,后写的盖掉先写的:同一个代次两个主人。先写的已经放行进场,后写的又当成第一次、不带屏障直接放行,就是两个节点同时写一份存档 | 写法 3。`TestStore_FirstTransitionRaceHasOneWinner` |
+| 2 | 场景实例第一次登记租约(`owner_instance_lease`) | 旧实例晚到的一次登记,把新实例的代次盖回去 | 写法 3。`TestStore_FirstLeaseRaceKeepsTheNewerInstance` |
+| 3 | 帮会宣战(`IssueFeud`) | 查「有没有在打的约战」只是普通读,同一个帮能同时挂两场 | 写法 2:先按帮会号升序锁两帮的帮会行。`TestIssueFeud_TwoChallengesAtOnceLeaveOne` |
+| 4 | 生死状:下战书、转交队长 | 同一个目标同时挂着两张待应答的战书;连点几下绕过冷却和每日次数 | 写法 1:双方队长的当日计数行(冷却表里对手号为 0 的那行)当锁行,按玩家号升序锁。`TestJianghuTiDBTargetCaptainHoldsOnePendingInvite` |
+| 5 | 江湖恩怨录的对手聚合行 | 同一对新宿敌的头两局同时结算,少记一场 | 写法 1 |
+| 6 | 锦标赛的配对闸、观赛闸 | 闸行原来有意不落库、「只承载锁」。切淘汰赛、结算开工和正在提交的配对、助威、预测之间没有互斥;同一个人同时来两次首次预测,场数多记一次 | 写法 1:闸行第一次用到时插上,之后不删。`TestTournamentTiDBGatesReallyExclude` |
+| 7 | 锦标赛应邀入队 | 同一个人同时应两队的邀请,查「我在不在队里」没锁住,两边各持一队、再互等对方手里那张邀请,死锁 | 写法 2:先锁本人的角色护栏行。`TestTournamentTiDBAcceptingTwoInvitesAtOnceJoinsOneSquad` |
+| 8 | 排位停招与正在提交的成局 | 停招先翻赛季状态,再数还有没有在打的局;正在提交的成局这时还看不见,停招之后又冒出旧季的局 | 新的排位成局闸:256 条真实的行,成局锁自己那一条,停招改全部。`TestRankedTiDBStopAdmissionWaitsForBattlesBeingFormed` |
+| 9 | 名局里第一次出现的流派 | 汇总行还不存在,两个副本都当成第一次,后写的盖掉先写的 | 写法 2:合并之前先锁最新的赛季行 |
+| 10 | 卖家信用 | 「普通读 → 内存里改 → 整行写回」,没有事务。同时来的成交、评价、违约互相覆盖,连查看信用都会写库 | 写法 2:一次改动一笔事务,先锁卖家(评价还锁买家)的角色护栏行。见[聚宝斋](./jubaozhai-market.md) §15.12。`TestTiDBSellerCreditConcurrentChangesAllCount` |
+| 11 | 登录写第三方登录标识,与账号删除收尾 | 账号行删完之后,慢一步的登录又把 open_id 写回来,再没有人清它 | 写法 2:要写时先锁账号行,行不在就不写。见[账号注销](./account-deletion.md) §6.2 |
+
+**清点。** 全仓「同一个函数里先读一张表、又往里插」的写法逐处看过。上面十一处以外的 56 处各有排队的依据(锁着哪一行、撞哪个键),逐条登记在 `tools/scripts/check_sql_read_bounds_and_row_locks.py` 的 `JUDGED_INSERTS`。脚本看不到的(读和插分在两个函数里)另外看过这些,都成立:撮合选单和角色过户在护栏行之下;灵脉行由 `EnsureZoneLeylines` 预先建好;榜单的片行还没有时先锁榜行再查一遍;收件箱的流、充值的消费人、建账号都是先插再锁;玩家存档没有写权行时直接回「不是主人」,不往下插。
+
+聊天的每秒条数、重复发言、私聊对象数三个计数有意不排队,是近似限流:至多多放过同时在途的几条,第一道闸是 gate 的限频。写在 `go/chat/internal/authority/actor_verify.go` 文件头。
+
+**文档里写错过的,已经就地改正**:[锦标赛复审](./smoke-only-defect-gates.md)的闸、[帮会存储](./guild-phase2/01-storage.md)的加锁规则、[收件箱](./player-inbox-service.md),都曾写「点查不存在的行也会锁住这个键」。那只在可重复读下成立。
+
+**否决的做法。**
+
+1. **把连接改成可重复读。** 行不存在时能锁住键了,但拿到锁之后的普通读看的还是事务开头那份快照,现有「先锁一行、再普通读」的代码全都要改成锁定读;而且只有按完整主键点查才锁得住,按条件查一批的照样没有。
+2. **给每条规则加唯一键。** 说得清的才加(同一单一条评价)。「同一个目标同时只有一张待应答的」需要只对部分行生效的唯一索引,TiDB 没有。
+3. **用 Redis 锁或者数据库的命名锁。** 锁和数据不在同一个事务里:连接断了锁就没了,或者锁过期时事务还没提交。
+4. **另建一张锁表。** 多一张表、多一份清理。角色护栏行、帮会行、计数行都是现成的,粒度也正好。
+5. **让一个副本串行处理。** 违背水平扩展,归属换手那几秒照样会有两个副本。
+
+**代价。** 每处多一次点锁,都落在按玩家、帮会或对局打散的行上。闸行、当日计数行第一次用到时多一次插入。
+
+**怎么守住。** 这几小节的规则都由 `tools/scripts/check_sql_read_bounds_and_row_locks.py` 查。它不编译、不连库,只读 `go/` 下非测试代码里的 SQL 文本,一共四条:
+
+1. 没有上界的聚合读,`SELECT DISTINCT` 也算(「读量要有上界」)。
+2. 同一个函数里先查再插(本小节)。
+3. 一条语句锁许多行:带 `LIMIT` 或按一串键改的 `UPDATE` / `DELETE`,一次写多行的 `INSERT … ON DUPLICATE KEY UPDATE`,带 `LIMIT` 或按一串键取的 `SELECT … FOR UPDATE`(「一条语句改一批行」)。
+4. 「在 A 列或在 B 列」写成一条 `OR`(「两个列的 OR 要拆开查」)。
+
+每一处要么改,要么登记一条说得出依据的理由;「量小」「不会同时」不算理由。登记了、代码里却已经没有的也红。CI 每次提交都跑(`.github/workflows/sql-read-bounds-and-row-locks.yml`),几秒;红了怎么办写在脚本头注释里。
+
+它查不到下面这些,靠规则和复核:按玩家等值、但这个玩家名下行数没有上界的读;要排序取前几条、却没有索引直接给出这个顺序的读;读和插分在两个函数里的;没写 `LIMIT` 也没有一串键、按二级索引改多行或锁多行的;SQL 由变量拼出来的。
+
+**这次用到、以后可以照搬的做法。**
+
+- **要排队,先问「锁的是哪一行,它这时一定存在吗」。** 答不上来就是没锁。
+- **锁行优先用业务里本来就有的。** 玩家的护栏行、帮会行、当日计数行,行数随业务走,不用另外清理。
+- **两边都要锁多行时,按同一个次序。** 玩家号、帮会号升序。
+- **「第一次写入」和「之后的更新」分开写。** 第一次只插不改,撞键重来;不要用 `ON DUPLICATE KEY UPDATE` 一条语句包打天下,它会把「别人已经先写了」悄悄变成覆盖。
+- **走备用路径要有动静。** 换季时向 rank 核对榜首的那一步从上线起就没成功过(后台调用不带玩家会话,一律被拒),代码把错误吞掉、退回本地排序,没人知道。现在榜首直接由本库排出的名次决定,不留这条备用路径。
+
+#### 一条语句改一批行(2026-12-22)
+
+**状态**:代码写完,在工作区,**没编译、没运行**。加锁的先后是读 TiDB v8.5.2 源码得到的,没在真库上看过执行计划。同日复核又补了三件:关票分给全部副本,锦标赛热身不再锁战队,匹配的事务遇到死锁整笔重做一次。
+
+**问题。** 排位换季,停招以后要把还在排队的票关掉,原来是一条 `UPDATE match_authority_ticket SET state=4 WHERE state=1 AND mode=? LIMIT 500`。停招挡不住撮合去试:它照样拿这些票组局,按玩家号升序把一局的票逐张锁住,锁完才读到赛季已经停招,整笔退掉。而那一条语句一次锁 500 张,票散在 64 个分区,锁请求按 Region 并行发出,先锁到哪一张不由我们定。两边各锁着一张等对方,数据库报死锁(1213),回滚一方:回滚的是关票,500 张白关;回滚的是成局,撮合下一轮又来撞。数据不会错,但排位要多关一阵。
+
+**改法。** 先普通读一批玩家号,不加锁;再一张票一笔事务,按主键改:`WHERE player_id=? AND state=1 AND mode=? AND enqueued_ms<?`(`closeEndedSeasonTickets`)。一笔事务只锁一行,等不成环;别人先关掉的那张影响 0 行,不算错。每关一张看一眼这一轮还剩多少时间,不够就停,下一轮接着关。
+
+**改成一行一笔以后,要回头算一遍一共多少行。** 一行约四次往返、5~7 毫秒(推算,没有实测),比一条语句改一批慢得多。2,000 万在线换季时约有 9 万张票,一个副本挨个关要 9 分钟左右。行数随在线人数涨的,就按片分给全部副本,加副本就更快;关票就是这样做的,数字、漏洞和否决的做法见[排位赛设计](./ranked-play-production-architecture.md) §2.5。
+
+**一般规则:别人也会锁的行,一条语句只改(只锁)一行。** 要处理一批,三选一:
+
+1. **普通读出一批主键,一行一笔事务地改。** 各行互不相干时用:关票、清理。行数随在线人数涨的,再按片分给全部副本。
+2. **一个事务里按主键升序,逐行点锁再改。** 几行必须一起成功时用:离帮时提前截止他未决的捐献。
+3. **只是要看一眼的,不加锁。** 自己不改这些行、手里锁着的别的行已经足够裁决时用:热身配对读两支战队(见下)。
+
+下面四种,一条语句处理一批没有问题,还省往返:
+
+- 没有别人逐行锁这批行:只插不改的流水、已经终结的单据。
+- 别人要动这批行,得先拿到自己已经握着的那一行:赛季行、帮会行、邮箱行、角色护栏行。
+- 这批行在同一笔事务里前面已经锁住了。
+- 撞得上但很少,输的一方由代码整笔重做。
+
+**按主键改一行,不用先点锁。** 仓库里的注释写错过这一点,这次查清楚了:
+
+- TiDB 的悲观事务里,单表 `UPDATE` / `DELETE` 分两次加锁:读到行时锁行键,语句末尾再锁这一行的唯一键(没改到的也锁,`tidb_lock_unchanged_keys` 默认打开)。源码:`buildUpdate` 和 `buildDelete` 都先加一个 `SelectLock`([`logical_plan_builder.go`](https://github.com/pingcap/tidb/blob/v8.5.2/pkg/planner/core/logical_plan_builder.go) 5500、5908 行),按完整主键等值查时它并进点查(`optimizer.go` 的 `eliminateUnionScanAndLock`);剩下的键在 `handlePessimisticDML` 最后锁([`adapter.go`](https://github.com/pingcap/tidb/blob/v8.5.2/pkg/executor/adapter.go) 1091~1109 行)。「先点锁再改」也是先行键、后唯一键。**两种写法同一个顺序,不会各持一半。**
+- 写连接池从 2026-10-27 起把事务外的单条写也包成悲观事务(`go/shared/authoritysql/driver.go` 的 `execLocked`),所以事务外的单条 `UPDATE` 同样如此。[死锁事故文档](../ops/incident-friend-lock-order-deadlock-2026-09-21.md) §9.7 实测到的那种「乐观的自动提交和点锁互等约 3 秒、数据库检测不到」,走这个连接池的服务里不会再有。
+- 所以资产指令的领取和归还租约、收件箱的提醒簿记、邮件与排行榜奖励与 GM 回收的领取,都保持一条语句。已经写成「先点锁再改」的也不改回去:顺序写在自己的语句里,不依赖 TiDB 怎么安排计划,还分得清「行没了」和「条件没对上」。
+
+**走过的弯路。** 复核时看到「没改到的唯一键也会锁」,一度以为带条件的单行 `UPDATE` 在语句末尾才把行键和唯一键一起锁,给五个库的 11 处领取定了「先点锁再改」的修法。动手之前回头核对事故文档里实测过的执行计划(`Update → SelectLock → …`)和源码,才发现行键在读的时候就锁了。那 11 处没有问题,代码没动,只改正了写错前提的注释(帮会、交易两个库)。**锁的先后要看执行计划和源码,不能只看最后锁了哪些键。**
+
+**锁定读一批也一样:锦标赛的热身(同日复核)。** `SELECT … FOR UPDATE` 带 `LIMIT` 或按一串键取的,锁同样是一次发出去的。第一遍清点只看了 `UPDATE` / `DELETE`,漏了它们;补查出一处:
+
+- 切淘汰赛、超时裁决和两个分批扫尾,都用一条语句锁一批战队,扫尾一批 500 支。
+- 热身的配对和热身的结果逐支锁两支战队,又没有先拿赛季行。两边各锁着一支等对方就是死锁,退回去的可能是那 500 支。
+- 别的要锁两支战队的事务都和成批的排开了:淘汰赛结果、局间开局先锁赛季行;海选配对先锁一条配对闸,切淘汰赛要拿到全部闸;海选结果两样都不锁,但它那一场还在打,阶段就切不走,而海选期间成批锁的只有草稿队。
+
+改法:热身不锁战队,只读(`tournamentMatchSquadsTx`)。热身从不改战队行;退队、解散会在同一个事务里关掉本队的热身等待单,所以锁住两张等待单、复核状态和版本就够裁决了。用例 `TestTournamentWarmupDoesNotWaitForSquadLocks`:两支战队的行一直被别的事务锁着,热身照样配得成、结得了。
+
+**漏网的死锁:整笔重做一次,而且看得见。** 加锁的先后靠约定,约定总会有漏。全仓的口径是:数据库明确说这一笔没写进去的,整笔再做一次([断线重连](./infra-reconnect-overview.md) §1.3)。匹配服务一直没有接上:撞一次死锁,玩家就收到一次失败;这个错误一路抛出去,副本还会当成「有一笔不知道写没写进去」,从此排空不了。现在:
+
+- 匹配的写事务都从 `Store.Fenced`(`go/match/internal/authority/role_identity.go`)走。死锁(1213)、等锁超时(1205)、写冲突(9007)、提交之前断线这四种,退避约 10 毫秒整笔再做,连第一次至多两次。提交结果不明的不重做。
+- 判定和循环都用共享的(`authoritysql.IsRetryableTxError`、`assetop.RetryTx`),不自己列错误号。
+- 能重做的前提是从头再做一遍结果一样:外层变量只赋值、不累加;提交成功之前不把结果交出去。90 处事务体逐个核过。
+- 重做会把死锁盖住,玩家和返回值都看不出来,所以按原因计数:`match_tx_rolled_back_total{cause}`。死锁正常是 0,一小时里有一次就报 `MatchTransactionDeadlock`。
+
+**报了 `MatchTransactionDeadlock` 怎么查。**
+
+1. 在 match 的日志里搜 `transaction was rolled back by a conflict`,`caller` 字段就是被回滚的那一笔在代码里的位置。
+2. 看它依次锁哪几行,对照写在文件头的锁序(锦标赛在 `tournament_launch.go`)。
+3. 找反着锁的另一笔。先看守卫登记表 `JUDGED_BATCH_LOCKS` 里动同一张表的几条:理由已经不成立的那一条,多半就是。
+4. 把两边改成同一个先后,或者让一边只读不锁。不要靠加重做次数扛着:次数越多,撞上的请求越慢。
+
+**否决的做法。**
+
+1. **一个事务里按玩家号升序锁满 500 张再改。** 不会死锁,但几百把锁要攥半秒到一秒;会话等锁的上限是 1 秒,玩家这时取消排队会失败。
+2. **保留一条语句,死锁了重试。** 撮合每一轮都在试同一批票,撞一次白做 500 张。
+3. **停招以后让撮合跳过排位票。** 每一轮撮合要多读一次赛季状态,而且只挡得住下一轮,挡不住正在做的。
+4. **关掉 `tidb_lock_unchanged_keys`。** 它不是原因,官方也不建议改。
+5. **分批扫尾改成按战队号升序逐支锁。** 500 支要攥住半秒以上,会话等锁的上限是 1 秒,玩家这时改阵容会失败。
+6. **每一批扫尾都先拿全部 256 条配对闸。** 每做一批,海选配对就要停一下。
+7. **热身也先锁赛季行。** 全服的热身都排到这一行上。
+
+**清点与守卫。** 一条语句锁许多行的写法,全仓逐处看过,真会和别人互等的只有关票、热身两处。其余各处的理由登记在 `tools/scripts/check_sql_read_bounds_and_row_locks.py` 的 `JUDGED_BATCH_LOCKS`,新写一处没登记就红。守卫认不出没写 `LIMIT`、也没有一串键的,这些另外看过,都排得上队:
+
+| 哪里 | 靠什么 |
+|---|---|
+| 未成年充值核对他占着额度的意图(`go/payment/internal/data/spend.go`) | 先锁他的额度行 |
+| 约战帖淘汰最旧的几张、残局数上限(匹配 `trial_challenge_card.go`、`tactical_puzzle.go`) | 先锁本人的护栏行 |
+| 队伍一变,关掉排队中的整单(匹配 `team_queue.go`);数被邀请人手里的组队邀请(组队 `sql_mutate.go`) | 先锁队伍行;先锁被邀请人的护栏行 |
+| 封榜前锁全部片行(`go/rank/internal/data/shards.go`) | 先锁榜行;别的事务一笔只锁一片 |
+| 角色过户取全部持有者;修复工具补初始存档 | 先锁角色行;先锁闸门行 |
+| 锦标赛锁全部闸条;应邀入队时关掉他手里别的邀请 | 先锁赛季行,别人一笔只锁一条;和草稿队扫尾撞得上,输的一方整笔重做 |
+| 帮会活动进度清理旧一期 | 先锁帮会行 |
+| 赠礼撤回锁送礼人的全部台账(`go/player_inbox/internal/inbox/gift_ledger.go`) | 撞上时整笔重做(`assetop.WithTxRetryConfig`) |
+
+#### 事务开着的时候不再要第二条连接(2026-12-22)
+
+**状态**:代码和单测写完,在工作区,**没编译、没运行**。
+
+**问题。** 应答、转交一张生死状的战书,要在事务里核对:队伍里还是不是下战书时那几个人。原来这一读走的是连接池,不是手里这笔事务:事务已经占着一条连接,又去要第二条。平时没事;一大批人同时应战时,池里的连接全被「开了事务、还在等第二条」的请求占着,谁都等不到,谁也不提交,一直挂到超时。这不是数据库里的死锁,数据库看不见,也不会挑一方回滚。
+
+同一处还有两个错:读失败当成「没有队伍」,于是库抖一下,战书就按「队伍变了」作废;队伍的载荷解不开也不报错。
+
+**规则。**
+
+1. 事务里要读的,从这笔事务读。把事务交给回调时,只给它走本事务的读函数。
+2. 要调别的服务、读别的库的,放在开事务之前;拿到锁以后,会变的部分再核一遍。
+3. 「读不到」和「没有」分开回。读不到就整笔回滚、回「服务忙」,什么都不改。
+
+**改法。** `MutateJianghuDuelInvite` 交给回调的是 `JianghuInviteTx`(`go/match/internal/authority/jianghu_duel.go`),里面只有两个读:目标手上有没有别的战书,一名队长现在的队伍。两个都走本事务;队伍一条语句读完,解不开就报错。
+
+**清点。** 全仓扫过「事务开着又直接用连接池」的写法,只有这一处。`go/data_service/internal/store/create_residual_sql.go` 的 `withGatesHeld` 是有意的:在一笔事务里锁住闸门行,再用别的连接写。它只在人工执行的修复工具里,一次修一个角色,每片的池也按至少两条连接配好了。
+
+绕了一层的写法也查过:事务里调一个函数,那个函数自己又去用连接池;或者把回调交给已经开了事务的函数。`go/` 下全部服务和共享包,按函数调用关系列出候选,再逐条读源码,没有新的。这一遍用的是一次性脚本,只认函数名,同名就误报,所以没有留作守卫。
+
+**怎么守住。** 没有做成静态检查:直接写出来的一处也没有;真出过事的写法是「把回调交给一个已经开了事务的函数」,只看文本认不出来。守着它的是真库用例 `TestJianghuTiDBTargetCaptainHoldsOnePendingInvite`:连接池只给两条,一条握着锁,一条跑被测的事务,再要第三条就一直等到用例超时。以后新写「事务里回调业务代码」的函数,照它加一条。读失败的两条用例是 `TestJianghuDuel_TeamReadFailureKeepsTheInvite`(不连库)和 `TestTeamTiDBDuelReadsTheWholeTeamOrFails`(真库)。
+
+**否决的做法。**
+
+1. **把连接池调大。** 同时来的请求再多一倍,照样占满。
+2. **开事务之前先把队伍读好,事务里不再读。** 拿到锁的时候队伍可能已经变了,这一步要查的正是它。
+3. **给第二次读一个短超时。** 高峰时大批请求白等一个超时再失败,问题还在。
+
+#### 按人读历史表,只读没终结的(2026-12-22)
+
+**状态**:代码和单测写完,在工作区,**没编译、没运行**。帮会、匹配、流水三个 proto 的索引和字段改了,要先跑协议生成;这三个库的旧库删掉重建。
+
+**起因。** 「读量要有上界」第 4 条说按玩家的读不能随他的历史涨。守卫查不到这一类:条件里有玩家号,只看文本就像有上界。所以又把匹配、帮会、交易、邮件、好友、流水库里「按一个人、一个帮、一支队取行」的读过了一遍。
+
+**规则。**
+
+1. 问「他现在有没有在办的事」,只读没终结的行。索引是(人, 状态),条件把终结的状态排除掉。
+2. 判终结只看投影行自己的状态,不再连着原件核一遍。前提是投影和原件每次都在同一个事务里改。
+3. 没见过的状态、空值一律当没终结。宁可多拦一次,也不放两件互斥的事同时进行。
+4. 要「最近几条」「最高几名」,索引要直接给出这个次序。排序用的数是算出来的,就存成一列,写行的时候一起算好。
+5. 只关心一段时间的(冷却、递减),条件里带上这段时间的起点。
+6. 按周累计、往周没有人看的计数,一个对象只留一行,换周时重置。
+
+**处理的几处。**
+
+| # | 读的是什么 | 原来 | 现在 |
+|---|---|---|---|
+| 1 | 「这名玩家还有没有没结束的整队开战、历练开局」,五处:匹配的入场护栏和历练占用,帮会的建房和同意邀请,两个服务删角前的在途检查 | 成员行连着整队行(历练是开局原件)一起核。索引只用得上玩家号,每次都把他保留期里打过的逐条读出来 | 只看成员行自己的状态:`openTeamLaunchRoleSQL`(5 才算关单)、`openTrialLaunchRoleSQL`(2 才算终结)。平时一行都读不到 |
+| 2 | 帮战战况总览,打开一次有六条读:宿敌帮、近期战报、没结束的战书、上一场约战、发战书冷却、连胜榜 | 前四条按「本帮在 A 列或 B 列」写成一条 `OR`,战报还要连同正文一起排序;宿敌一对帮会一周一行;冷却翻本帮历来发过的全部战书;连胜榜把本区有过帮战状态的人全读一遍再排 | `OR` 拆成两边各查一次(见下一小节);宿敌一对帮会一行,换周重置;冷却只看冷却窗里发出的;连胜榜加索引 `(zone_id, streak_count, updated_ms)` |
+| 3 | 论剑大厅的宿敌榜 | 按「胜 + 负」现算现排,把他这一季碰到过的对手全读一遍 | 存一列 `decided_battles`,索引 `(season_id, player_id, decided_battles, updated_ms)` 直接给出次序 |
+| 4 | 回档、客服查一名玩家最近几份存档快照(`player_snapshot`) | 索引只有 `player_id`:把他保留期里的快照全读出来再排,每行带一份整档。满养成的角色一次约 20 MiB(估的) | 索引改成 `(player_id, source, created_at)`,只读要的那几行 |
+
+**为什么成员行自己的状态就够。** 全仓写 `team_launch_role`、`guild_trial_launch_role` 状态的语句逐条看过,每一条都和整队行、开局原件在同一个事务里。所以不会有「成员行已经关了、整队还没关」的中间样子。原来连着核,是为了防「成员行在、整队行不在」;清理时两张表同一个事务删,留不下孤行。就算留下一行,它自己的状态还是没终结,照样拦住。
+
+**漏洞分析。**
+
+| 可能出的错 | 会怎样 | 靠什么挡 |
+|---|---|---|
+| 以后有人改了整队行、忘了改成员行 | 这名玩家一直被当成占用,进不了场。只会多拦,不会错放 | 用例 `TestEntryTiDBOnlyAClosedLaunchRoleOrAnEndedLeaseFreesThePlayer`、`TestPendingTiDBOnlyTheMembersOwnLaunchRoleBlocks` |
+| 跨周那一刻,上一周的结算提交得晚 | 把新一周的宿敌计数盖回去 | 更新语句先比周:更旧的一周整笔不算。`week_key` 最后赋值,前面几列按它的旧值判。`TestRivalry_OneRowPerPairStartsOverEachWeek` |
+| `decided_battles` 和胜、负对不上 | 宿敌榜次序错 | 三列由同一条语句写,数由同一处算。`TestRankedTiDBTopRivalsByDecidedBattles` |
+
+**看过、不用改的。** 每一处都说得出上界:
+
+| 哪里 | 为什么不改 |
+|---|---|
+| 交易:在售挂单数、在途合同数、在办求购单 | 按(人, 状态)取在办的,在办的有上限 |
+| 帮会:追杀榜(`ListActiveBounties`)、解散时删对局行 | 前者只读没到期的,后者只删还在打的 |
+| 匹配:在途结算判定 | 索引是 `(player_id, dispatch_state, battle_id)`,只读还没投出去的 |
+| 残局通关列表、战队邀请、组队邀请、收藏 | 各有条数上限(200、20、10、100) |
+| 好友关系判定、开信箱 | 点查;开信箱见「其余几张照此办理」 |
+| 聚宝斋后台挂单翻页 | 只有后台写得进去,页码有上限 |
+
+**否决的做法。**
+
+1. **删角检查保留连表核对,只有入场用成员行。** 两套口径,迟早不一致。
+2. **只加清理,靠保留期兜住上界。** 保留期里照样随他打的局数涨。
+3. **宿敌榜用表达式索引。** 建表语句由 proto 生成,表达不了;也多一种要维护的写法。
+4. **宿敌保留一周一行,再加索引和后台清理。** 往周没有人看,只是多一个循环。
+5. **把「取前 N 却没有索引」做成守卫规则。** 能不能用上索引,要看列的次序和等值条件,只看文本误报太多。靠规则和复核。
+
+#### 两个列的 OR 要拆开查(2026-12-22)
+
+**状态**:同上一小节。
+
+**规则。** 同一个对象可能在 A 列、也可能在 B 列(攻方或守方,发起方或接收方),两列各有各的索引。写成一条 `WHERE a = ? OR b = ?`,一条索引覆盖不了:数据库要么把两条索引各查一遍再合并,要么整段扫过去。选哪个由优化器定,表小的时候看不出来。所以不等它选,两边各查一次,自己合。
+
+| 要什么 | 怎么写 | 例子 |
+|---|---|---|
+| 列出来、取最近几条 | 两条 `SELECT` 各带排序和 `LIMIT`,用 `UNION ALL` 接起来,外面再排一次、再取前 n。每边最多读 n 行 | 近期战报 `ListRecentBattles`、上一场约战 `GetLastFinishedFeud`、生死状战书列表 |
+| 查到之后要锁住 | 逐边查,各自 `FOR UPDATE` | 问道赛按队找对局 `lockSquadTournamentMatchTx` |
+| 两个对象互为 A、B | 两边都写成完整的一对:`a=x AND b=y` 一条,`a=y AND b=x` 一条 | 约战是否进行中 `GetActiveFeudBetween`、两队交过几次手 `tournamentSquadsMayPairTx` |
+
+- **两边都要有索引。** 这次补的:问道赛对局 `(season_id, squad_a_id, squad_b_id)`、`(season_id, squad_b_id, squad_a_id)`,宿敌 `(guild_id_low, week_key)`、`(guild_id_high, week_key)`,战书 `(issuer_guild_id, status, created_at_ms)`、`(target_guild_id, status, created_at_ms)`。
+- **用 `UNION ALL`,不去重。** 一行不会两边都出现:自己不能和自己打,入口都拦了。
+- **问道赛最要紧。** 一季可能上百万支队,五处按队找对局的语句只要有一次没合上索引,就是把整季的对局扫一遍,还带着锁。
+
+**怎么守住。** 守卫 `tools/scripts/check_sql_read_bounds_and_row_locks.py` 的规则四。两列比的是同一种东西又写成一条 `OR` 的,没登记就红。现在登记着的理由看脚本里的 `JUDGED_EITHER_COLUMN`。
+
+用例:`TestListRecentBattles_NewestOfBothSides`、`TestFeudReadsCoverBothSides`、`TestJianghuTiDBListsActiveInvitesFromBothSides`、`TestTournamentSquadLookupsCoverBothSides`(都是真库)。
+
+**否决的做法。**
+
+1. **靠优化器合并两条索引。** TiDB 从 v5.4 起默认开着索引合并([官方文档](https://docs.pingcap.com/tidb/dev/explain-index-merge/)),但「前面一段相同的等值条件,后面接 `OR`」能不能用上复合索引,文档没写。没合上的代价太大,不赌。
+2. **在语句里写提示,强制合并。** MySQL 和 TiDB 的提示写法不一样。
+3. **一对关系存两行,A→B、B→A 各一行。** 写多一倍,还要保证两行一致。
+4. **在 `UNION` 的每一支里写 `FOR UPDATE`。** TiDB 上是不是每一支都真的锁住,没有查到说明。逐边查最多多一次往返。
+
+#### 一笔事务里的往返次数要有上界(2026-12-22)
+
+**状态**:代码和单测写完,在工作区,**没编译、没运行**。
+
+**规则。** 一笔事务里「每行一次往返」的循环,行数要有上界。没有上界的,拆成一批一笔事务,或者合成一条语句。一次往返一两毫秒,几百行就过了请求的时限。整笔回滚以后,下一次还是一样多,于是永远做不完。这种问题测试里看不见,只有用得久的玩家碰得到。
+
+| 哪里 | 原来 | 现在 |
+|---|---|---|
+| 聚宝斋角色过户:抹掉前任用这名角色写过的评价里的账号、地址、设备、评语 | 和结案在同一笔事务。评价条数跟着他买过多少东西走;多到一次推进的时间不够,每一轮都整笔回滚。合同结不了案,卖家拿不到钱 | 结案之前先抹,一批至多 500 行、一批一笔事务,抹完再结案。抹过的行账号是空的,下一轮自然跳过。新主人已经写的按账号认出来,不动。用例 `TestTiDBRmbRoleTransferForgetsTheFormerOwnersReviews` |
+| 邮件「一键清空已读」 | 逐封读、锁、改,一封三次往返。几百封就超过请求时限:读过的越多,越清不掉 | 两条语句:一次读出至多 1,000 封,一次按主键成批改。用例 `TestTiDBClearReadMailsKeepsUnclaimedAndUnread` |
+
+- 邮件为什么可以不逐封锁:改这个人邮件状态的都先锁他的信箱行,锁住以后普通读到的就是最新的。过期清扫不锁信箱,但它只碰过期满保留期的邮件,和这里改的不重叠,所以也不会互等。
+- 帮会解散时逐条删活动进度是同一种问题,同日由另一处改掉,见[账号注销](./account-deletion.md)里活动进度旧期清理那一段。
+- 其余循环都看过,按队伍人数、帮会人数、一局人数有界。
+
+**否决的做法。** 只把时限调大:再多一倍又超时,而且时限越长,锁拿得越久。
+
+#### 只增不减的表要有保留期(2026-12-22)
+
+**状态**:代码和单测写完,在工作区,**没编译、没运行**。帮会 proto 的索引和字段改了,要先跑协议生成;帮会库的旧库删掉重建。
+
+**起因。** §8.3 清点预切的时候,帮会库有十一张表记的是「没查到删除语句」。当时只用它判断要不要预切,没有往下问「那它一直涨怎么办」。历练最重:一次开局写一行大厅、一行开局原件、一行对局,每名成员一行名单,前两张一共七个整块存的载荷列。
+
+**规则。**
+
+1. 每张表都要答得上:一行什么时候删、谁来删。答「不删」的,写明一个对象最多几行、读会不会跟着涨。
+2. 去重行的保留期要长过同一条消息能重放的时间。入口先拒收更旧的,清理比入口再晚,两头用同一个常量。
+3. 一次活动留下的几张表当成一组清:一个事务,先锁总是最先锁的那一行。
+4. 到期要有结果的(收尾)按到期先后做;只是删掉的(清理)不排序,读满一批就停。
+5. 后台「一轮固定看几条、按主键轮着看」的扫尾,改成一列「下次该处理的时刻」,只读到期的。
+6. 新的一期由谁开,往期就由谁删,不用另起后台循环。按人攒的记录同理:写新行的那笔事务,顺手删本人过期的,一次有上限。
+
+**处理的几处。**
+
+| 表 | 原来 | 现在 |
+|---|---|---|
+| 历练 `guild_trial_lobby`、`guild_trial_launch`、`guild_trial_launch_role`、`guild_trial_battle` | 不删 | 结束 101 天后,以大厅为单位整组删(`PurgeEndedTrials`,每 10 秒一轮,一轮至多 50 次) |
+| 帮战对局 `guild_war_battle`、生死状入账闸门 `guild_jianghu_grudge_applied` | 不删 | 101 天后删(`PurgeSettledRows`,每分钟一轮,每张至多 200 行) |
+| 每周战功 `guild_war_weekly_progress` | 一帮一周一行,不删 | 写出新一周那一行的事务,顺手删本帮往周的。首胜史记(`week_key=0`)留着 |
+| 宿敌 `guild_war_rivalry` | 一对帮会一周一行,不删 | 一对帮会一行,换周重置 |
+| 排位单局结算摘要 `match_ranked_battle` | 每局每人一行,只有注销才删 | 评分入账写新行时,顺手删本人 30 天前的,一次至多 20 行(`trimRankedBattlesTx`)。客户端只查刚打完的那一局,理由和体量见[容量盘点](./player-data-capacity-and-slimming-audit.md) §9.2 |
+
+**101 天怎么来的。** 历练、帮战、生死状的结果都从 `match-results` 消费,每局一行去重。一条结果在主题里最多放 7 天,处理不了的进死信再放 90 天,这期间随时可能重放。所以 100 天以内的都还收;更旧的,消费的第一步就拒收并记一条错误日志(`ResultPastReplayWindow`,`go/guild/guild.go`)。去重行再多留一天,盖住各机器的时钟差和还没提交的事务。清理总比入口晚,就不会有一条结果过得了入口、却查不到自己的去重行。
+
+改死信主题的保留期时,`go/guild/internal/data/settled_retention.go` 的 `ResultReplayWindow` 要一起看。各表的总量封在「每天的局数 × 101 天」。
+
+**历练为什么整组清。** 大厅和开局原件总在同一个事务里终结,重放也先锁大厅。清理锁住大厅,再核一遍开局原件也终结了,才删名单、对局行、开局原件、大厅。大厅结束了而原件没终结,说明有人违反了这一条:报错留着给人看,不删。
+
+**超时大厅的收尾也一起改了。** 「等人确认」「开局中」超时的大厅占着每名成员的位置,收掉之前,别人邀请他都答「正忙」。原来按大厅号轮着看,每轮两种状态各四个,没过期的也要一个个看过去:开着的房间越多,过期的那间等得越久。现在大厅带一列 `due_ms`:
+
+- 等人确认时是确认截止,开局中是开局截止,结束后是结束时刻加 101 天。写下开局原件的那笔事务把它置 0:从此这个大厅只由开局原件的终局来关。
+- 后台只读到期的,先到期的先收,一轮至多 32 个。多个副本都在跑,靠认领分工:一条按主键的条件更新,`due_ms` 还是读到的那个值才往后推 30 秒,只有一个副本改得动。处理失败的也是 30 秒以后再试,不占着队头。
+- 收尾和清理共用一条索引 `(work_shard, state, due_ms)`。
+
+**漏洞分析。**
+
+| 可能出的错 | 会怎样 | 靠什么挡 |
+|---|---|---|
+| 去重行删了,更旧的结果又来一次 | 重复入账 | 入口先拒收。`TestSettlementRecordOutlivesTheReplayWindow` |
+| 结果拖过 100 天才轮到 | 这一局不入账、不发奖 | 正常消费到不了这么久,主题只留 7 天。人工重放更旧的死信会看到错误日志,按人工补发处理 |
+| 已经写了开局原件的大厅,被当成超时收掉 | 对局还在打,成员的位置先放了 | 写原件的事务把 `due_ms` 置 0;收之前还要在锁里核一遍没有原件 |
+| 两个副本收同一间 | 重复处理 | 认领是条件更新。`TestTiDBDueLobbyIsHandledByOneReplica` |
+| 清理的同时来了一次重放 | 重放读到一半,原件没了 | 两边都先锁大厅。清掉以后重放读不到原件,什么都不写。`TestTiDBEndedTrialIsPurgedAsAWholeAfterRetention` |
+| 清理和正事抢时间 | 收尾变慢 | 清理排在一轮的最后,自己 5 秒期限;失败只记日志,不挡停机排空 |
+
+**判过、不清的。**
+
+| 表 | 为什么 |
+|---|---|
+| `guild_war_feud` | 一帮一天至多发一封,一行几百字节。读只碰没结束的、上一场、冷却窗里的 |
+| `guild_jianghu_rival_summary` | 两帮历来的胜负,恩怨墙要显示。一对一行,打多少场都不加行 |
+| `guild_trial_lobby_slot`、`guild_war_player_state`、`guild_war_leyline` | 一人一行、一座灵脉一行 |
+| `guild_jianghu_grudge_record` | 每帮只留最近 20 场,写的时候就裁 |
+| `trade_commerce`、`trade_listing` | 成交记录,留多久是保存期限的决定(见前面的观察项) |
+| 匹配、邮件、支付、榜单、收件箱里没有删除语句的 | 逐张的理由在[容量盘点](./player-data-capacity-and-slimming-audit.md) §9.1、§9.2 |
+
+**否决的做法。**
+
+1. **历练只删对局行,大厅和开局原件留着。** 占地方的正是后两张。
+2. **历练单独用 30 天。** 迟到的结果找不到原件,会一直报错重试,堵住整个分区。
+3. **帮战对局在结算时按攻方帮会顺手删旧的。** 结算是热路径;一个帮不再打了,它的旧行就没有人删。
+4. **还按大厅号轮着看,只把每轮的个数调大。** 等多久仍然跟着房间数涨。
+5. **用 TiDB 的 TTL 自动删。** 历练要整组删、删之前要核原件;帮战和生死状记的是毫秒整数,TTL 要日期类型的列,MySQL 上也没有这个功能。
+
+**这几小节用到、以后可以照搬的做法。**
+
+- **投影行自己的终态就是证据。** 投影和原件每次同事务改,读的时候就不用连表。
+- **「下次该处理的时刻」一列,加片号打头的索引,加单行条件更新认领。** 到期收尾和到期清理用同一套;已经归别的原件管的行写 0,移出队列。加副本就能分担,不用选主。
+- **保留期从「消息最晚什么时候还会来」倒推。** 入口拒旧、清理更晚,一个常量管两头。
+- **谁开新一期,谁删往期。**
+- **不能删的队列(只追加的表)怎么找下一批。** 每个副本在内存里记着「没有结局的最早一条」,从那里往后翻页;归谁做仍由认领的主键裁决。见[世界频道的平台补审](./rename-and-content-safety.md) §7.3。
+
+#### 没验证的
+
+- 12-18 的改动没编译;整节没连过真 TiDB。分区建表、表属性、带 `PARTITION` 子句的各条扫描的执行计划(用到索引、`keep order:true`、Limit 下推、没有 TopN、只读自己的分区)都要在真库上看一遍,清单在 `docs/PROGRESS.md` 2026-12-18 的条目里。
+- 负载数字全部是按容量模型推的,没有实测;单 Region 1k~3k 笔/s 的预算也是估的。
+- 凭记忆、没查证的两条:TiKV 的 Region 按 256 MiB 分裂、PD 合并小于 54 MiB 的 Region(v8.4 起的默认值);TiDB 的哈希分区号对非负值等于 `MOD(列, 分区数)`(发号器的 ID 都小于 2^63)。后一条错了的话,只读自己分区的扫描会漏读,真库核对项里有一条专门核它。
+- `deny` 之下每天 10^5 量级空 Region 是粗估。
+- 12-19 的改动没编译、没运行,协议也没重新生成。另有三条读过文档和源码推出来、没在真库上看过的假设,真库核对项逐条核:
+  - 分区表上「完整聚簇主键等值 + `FOR UPDATE`」仍是点查(`Point_Get`),并且只落在一个分区上。资产指令的点锁、领取、终结都靠它。
+  - 交易收据确认的 `op_id > ? ORDER BY op_id LIMIT ?` 是沿聚簇主键读,不是沿二级索引;假设它在所列分区之间同样按序归并、读够就停。上表「本地索引上的 `ORDER BY … LIMIT` 跨分区按索引顺序归并」核的是二级索引。
+  - 交易库等待图用例(`asset_op_point_lock_tidb_test.go`)从 `information_schema.data_lock_waits` 读锁等待,假设分区之后等待的键仍然记在主键上。
+- 12-21 的改动没编译、没运行,协议也没重新生成。下面几条是推出来的,真库核对项逐条核:
+  - `work_shard IN (…64 个值) AND status IN (…) AND updated_ms < ?` 被规划成这条索引上的多段范围扫描,不是全索引扫描或全表扫描;合同到期扫描的排序是在这些段的结果上取前 n。
+  - 参考价的读走 `(item_config_id, currency_type, fill_settled_ms, commerce_id)`,倒序、读够就停。
+  - 寄售与拍卖的浏览走 `(kind, status, commerce_id)`,不再排序。
+  - 交易收据确认走新的本地索引,在所列分区之间按 `op_id` 归并、读够就停(12-19 那条假设的同一机制,换了一条索引)。
+  - 一条索引项 50~100 字节、Region 256 MiB 都是估的;「每个 Region 的写入与总写入率无关」是按这两个数推的,没有实测。
+  - 迁移新加的列比对只在不连库的假库上有单测;真 TiDB、真 MySQL 上 `information_schema.STATISTICS` 给出的列名与建表语句一致这一点没有实测(对不上的话是新建的库也报列不符,第一次 `-migrate` 就会看到)。
+- 12-22 的改动没编译、没运行,协议也没重新生成。真库核对项逐条核:
+  - 支付的到点扫描 `work_shard IN (…) AND 状态 = ? AND 到点时刻 <= ? ORDER BY work_shard, 状态, 到点时刻 LIMIT ?` 沿索引顺序读、读够就停,执行计划里没有排序(TopN)。
+  - 开信箱的四段候选各走自己的索引,取邮件行是按主键逐个取(`INL_JOIN(m)` 生效),没有扫整张 `mail_message` 或名单表。
+  - `INL_JOIN` 是 TiDB 的提示,MySQL 不认,只报一条警告后忽略;这一点是按文档说的,没在 MySQL 上跑过。
+  - `owner_transition_log` 的 TTL 属性写法照聊天表(列名没有反引号,`dbmove` 的真库用例里有同样的写法),没单独建过这张表。
+- 12-22「读量要有上界」「锁不存在的行等于没锁」两小节的改动没编译、没运行。匹配的协议已经生成过;交易的当天又改过([聚宝斋](./jubaozhai-market.md) §15.13),连同 `common/base` 下的 `message.proto`、`session.proto` 要再生成一次。真库核对项逐条核:
+  - 读已提交下 `FOR UPDATE` 点查不存在的行不锁这个键。这是按源码和文档写的;`TestTournamentTiDBGatesReallyExclude`、`TestJianghuTiDBTargetCaptainHoldsOnePendingInvite`、`TestIssueFeud_TwoChallengesAtOnceLeaveOne` 在真库上跑绿,只说明新写法挡得住,不单独证明旧写法挡不住。
+  - 封顶的聚合读,里层 `ORDER BY … LIMIT n` 沿索引顺序读、读够就停,执行计划里没有排序(TopN):资产指令的最老未决、匹配三类积压、盘口深度两侧。前两张是分区表,还要看各分区之间按序归并。
+  - 换季收尾按 `(season_id, standing_key, player_id)`、流派按主键两列翻页,条件里的 `OR` 不会让它退成从头扫。
+  - 「我的交易」两侧各走 `(当事人, 历史时刻, commerce_id)`,过户前的在途检查两侧各走 `(当事人, 状态)`。
+- 12-22「一条语句改一批行」的改动没编译、没运行。真库核对项:开悲观事务后 `EXPLAIN` 资产指令的领取语句(完整主键等值,另带状态和租约条件),计划应是 `Selection` 下面一个带 `lock` 的 `Point_Get`,只落在一个分区上。看到的不是这样,「按主键改一行,不用先点锁」这一条就要重判。
+- 12-22 同日复核又改的几处没编译、没运行。真库核对项:
+  - `OccupiedPools` 里层的 `LIMIT` 下推到每个分区、读够就停。票表是分区表,存储那一侧可能多读几个分区,但读的行数不能随排队人数涨:排 10 万张票,看 `EXPLAIN ANALYZE`。
+  - `guildZones` 的每一跳走 `idx_guild_0`,只读一行。
+  - 战队行被别的事务锁着时,热身的配对和结果不等它(`TestTournamentWarmupDoesNotWaitForSquadLocks`)。
+  - 两局相反的认领、锦标赛分批扫尾跑完,`match_tx_rolled_back_total{cause="1213"}` 一次都没涨(`role_identity_native_test.go`、`tournament_scale_test.go` 里断言了)。
+  - 连接池只有两条时,应答战书不挂住(`TestJianghuTiDBTargetCaptainHoldsOnePendingInvite`)。
+- 12-22 「按人读历史表」「两个列的 OR」「往返次数」「保留期」四小节的改动没编译、没运行。真库核对项:
+  - 下面每一条的执行计划里都没有全表扫描、全索引扫描:占用判定五处、战况总览六条、生死状战书列表、论剑宿敌榜、问道赛按队找对局、快照按人读。
+  - `UNION ALL` 的每一支沿自己的索引倒序读、读够 `LIMIT` 就停;只有外面那一层在至多 2n 行上排序。
+  - 历练超时大厅的扫描走 `(work_shard, state, due_ms)`,只读到期的行,排序也只在这些行上。历练清理、帮战对局行、生死状入账闸门的清理都不排序,读满一批就停。
+  - 聊天补审翻页走 `(accepted_ms, sender_player_id)`,后面两条按一串主键取的是批量点查。
+  - `ON DUPLICATE KEY UPDATE` 从左到右赋值,后面的表达式读到前面改过的值。宿敌换周靠它:`week_key` 写在最后。
+- 12-22 几小节里的吞吐数字(流派一行每秒 30~50 局、合并一批 200 局约 50 毫秒、收尾一批 500 人约 0.1~0.15 秒)都是按每次往返约 1~2 毫秒推的,没有实测。
 
 ## 9. 多地域
 

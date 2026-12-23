@@ -514,6 +514,10 @@ func (l *EnterSceneLogic) revokeUnqualifiedHolderOnLogin(in *scene_manager.Enter
 	ctx, cancel := context.WithTimeout(l.ctx, unqualifiedRevokeLoginStoreFenceTimeout)
 	defer cancel()
 	result, err := revokeUnqualifiedHolder(ctx, l.svcCtx, target)
+	if result.verdict == unqualifiedRevokeEligible {
+		// 判合格才发撤销 Lua,它会删 location、推进 owner_epoch;应答丢了也可能已生效。Lua 没发出去就失败的一并算写过,只会少声明一次。
+		l.placementOrRouteAttempted = true
+	}
 	logUnqualifiedRevoke(l.Logger, "enter", target, result, err)
 	if result.outcome == unqualifiedRevokeOutcomeRevoked {
 		metrics.ObserveEnterHolderRelease(unqualifiedRevokeMetricVerdict)

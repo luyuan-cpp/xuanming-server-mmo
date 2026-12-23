@@ -439,6 +439,13 @@ bool readGameConfig(const std::string &filename, GameConfig &gameConfig)
 		}
 	}
 
+	// 好友外观赠礼的区服发行开关(docs/design/fair-monetization-v2-asset-seams.md §6.11)。缺段、缺键 = 关(Clear 之后就是 false):
+	// 无版号的区漏配也开不出赠礼入口。K8s 的 node-config 由 tools/scripts/k8s_deploy.ps1 按区写明取值。
+	if (const YAML::Node giftNode = root["cosmetic_gift"]; giftNode && giftNode["send_enabled"])
+	{
+		gameConfig.mutable_cosmetic_gift()->set_send_enabled(giftNode["send_enabled"].as<bool>());
+	}
+
 	// 2026-11-12 起不再读 zoneredis 与 scene_control_redis(docs/design/redis-cluster-all-domains-20261110.md §4.2):gate、battle 不连 Redis,
 	// scene 只连下面的 control_redis 与 player_redis。旧段还在说明这份配置是按旧形状渲染的,scene 会连到 control_redis 的缺省地址,
 	// 所以打一条 WARN 指出来(gate、battle 不受影响)。

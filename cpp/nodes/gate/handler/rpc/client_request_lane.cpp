@@ -154,7 +154,7 @@ void Pump(SessionId sessionId, SessionInfo &session)
 		// 发出钩子(前):EnterGame 换角闸等按此刻的会话状态判 —— 排在它前面的 LeaveGame 已经发出并生效。
 		if (gBeforeSend != nullptr)
 		{
-			if (const uint32_t rejectTip = gBeforeSend(sessionId, session, *item->request); rejectTip != 0)
+			if (const uint32_t rejectTip = gBeforeSend(sessionId, session, *item->request); rejectTip != kSuccess)
 			{
 				++tlsCounters.rejectedBeforeSend;
 				SendEnvelope(session, item->clientRequestId, item->messageId, rejectTip);

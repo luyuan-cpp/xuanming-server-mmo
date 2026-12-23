@@ -57,7 +57,7 @@
   - scene_manager:`signRedirectToGate` → `selectGateTargets`(`go/scene_manager/internal/logic/gate_redirect.go:62/125`);
   - battle:`BattleRoomManager::BuildAssignment`(`battle_room_manager.cpp:1432`),补签 IssueBattleTicket 同路。
 - 去重:login 与 scene_manager 按有效客户端地址 `net.JoinHostPort(host, port)` 去重,同一地址只留 launch_time 最大的一条。login 的顺序是先按 zone 过滤、再去重、最后做排空过滤;如果先做排空过滤,同地址上没被标记的陈旧影子会顶上来。
-- 去重的理由:地址稳定时,gate 崩溃后旧记录会残留到 NodeTTL(180s)。客户端能连通 TCP,却会被新 gate 以 `token_gate_node_mismatch` 拒绝。
+- 去重的理由:地址稳定时,gate 崩溃后旧记录会残留到 NodeTTL(60s,2026-12-22 前 180s;同一个 Pod 里重启的新进程几秒内就撤掉它)。客户端能连通 TCP,却会被新 gate 以 `token_gate_node_mismatch` 拒绝。
 - 线程约束(battle):`ClientFacing(gNode->GetNodeInfo(), ...)` 只能在 loop 线程上调用。`GetNodeInfo()` 读的是 thread_local,在其它线程上会得到空 NodeInfo,结果是整批静默拒签。`ClientEndpointRequired()` 可以跨线程读。(2026-10-16:第 4 批起 gRPC handler 也在 loop 线程上执行,节点上已没有 gRPC 线程;这条约束对 lifecycle worker 等后台线程仍然成立。)
 - 指标:`mmorpg_client_endpoint_select_total{result="client|fallback|rejected|deduped"}`(`go/shared/clientendpoint/metrics.go`),不带 player_id。读法见运维手册「客户端地址排障」。
 
@@ -269,7 +269,7 @@
 | 段 | 最坏耗时 | 来源 |
 |---|---|---|
 | a. 构造期 `InitClientEndpoint` 的 Agones 取址 | 60s | `ClientEndpointSourceOptions.totalBudget`,单调时钟截止(D79) |
-| b. 读表、etcd 注册、端口 CAS 退避 | 20s(余量,**K8s 上未实测**) | Agones Pod 重建即换 PodIP,不会撞同 IP 旧注册的 180s 租约 |
+| b. 读表、etcd 注册、端口 CAS 退避 | 20s(余量,**K8s 上未实测**) | Agones Pod 重建即换 PodIP,不会撞同 IP 旧注册的租约 |
 | c. `SetAfterStart` 启动 lifecycle,先跑完 `RunInitialReady` | 约 53s | 30 次,退避 200ms 翻倍、封顶 2s |
 | d. 第一次 /health 再等一个 healthInterval | 2s | `LifecycleOptions.healthInterval` |
 | 合计 T | **135s** | |
@@ -338,7 +338,7 @@
   4. zone 里已有 Ingress gateway,本次部署 gateway 却没给 `-GatewayTrustedProxies`。这一类**不受** `-AllowDisruptiveSwitch` 豁免。
 - 1–3 给了 `-AllowDisruptiveSwitch` 就只打警告放行。删除旧形态时 `Remove-ClientEntryObsoleteResources` 还会再判一次(纵深防御),拒绝时报 `拒绝删除正在服务的工作负载(…),未删除任何资源`。
 - 任何 kubectl 失败(集群不可达、Forbidden)都 throw:查不到不等于不存在。部署账号需要对 sts / deploy / fleet / ingress 的 get 权限,以及 agones.dev 组的发现权限。
-- DryRun 跳过集群现状预检,输出一行 `[dry-run] 跳过集群现状预检…`。
+- DryRun 跳过集群现状预检,输出一行 `[dry-run] Skipping current cluster-state preflight …`。
 - `-AllowDisruptiveSwitch` 只在维护窗口里显式加,意味着接受整台 gate 踢人、在打的战斗作废。带它改了 gate 地址之后,现有 gate Pod 仍自报旧地址,必须用排空脚本带 `-DeletePod` 逐个重建。
 
 ### RequireClientEndpoint 三值
@@ -436,7 +436,7 @@ pwsh -File tools/scripts/k8s_gate_drain.ps1 -ZoneName <zone> -Ordinal <i> -Delet
 **先分清日志在哪**(2026-09-29 补充)。Linux 下 C++ 节点的 `LOG_*` 只写日志文件,只有 WIN32 构建才同时打到控制台(`Node::AsyncOutput`,`node.cpp:1300-1310`),所以下表的 C++ 日志大多**不在 `kubectl logs` 里**:
 
 - **`kubectl logs` 看得到的**:`fprintf` 到 stderr 的 `FATAL client endpoint: …` / `WARN client endpoint: …`(`node.cpp:355-362`、`:580-593`);gate 启动 shell 的 `gate: client endpoint …` / `gate: bad …`;全部 Go 服务日志(login、scene_manager、match 等,go-zero 默认输出到控制台)。
-- **只在 C++ 日志文件里的**:`Client endpoint resolved …`、`battle 客户端直连面已就绪 …`、`battle 票据签发被拒 …`、`CreateBattle 拒绝 …` / `CreateBattle 成功 …`、`[Agones] …`,以及 gate 的安全拒绝采样日志。文件在容器内的 `/app/bin/logs/cpp_nodes/*.log`,读法是 `kubectl exec <pod> -c <gate|battle> -- sh -c 'tail -n 200 /app/bin/logs/cpp_nodes/*.log'`(带上 `--context` / `-n`)。也可以查 Loki 的 `{job="cpp_nodes"}`(`k8s_deploy.ps1:1821`,见 docs/ops/grafana-loki-local-logs.md)。日志目录是 emptyDir,Pod 内的容器重启后文件还在;但 CrashLoop 中 exec 不进去,Agones 的 GameServer Pod 被删后文件也随之消失,这两种情况只能查 Loki。
+- **只在 C++ 日志文件里的**:`Client endpoint resolved …`、`battle client direct connection endpoint ready …`、`battle ticket issuance rejected …`、`CreateBattle rejected …` / `CreateBattle succeeded …`、`[Agones] …`,以及 gate 的安全拒绝采样日志。文件在容器内的 `/app/bin/logs/cpp_nodes/*.log`,读法是 `kubectl exec <pod> -c <gate|battle> -- sh -c 'tail -n 200 /app/bin/logs/cpp_nodes/*.log'`(带上 `--context` / `-n`)。也可以查 Loki 的 `{job="cpp_nodes"}`(`k8s_deploy.ps1:1821`,见 docs/ops/grafana-loki-local-logs.md)。日志目录是 emptyDir,Pod 内的容器重启后文件还在;但 CrashLoop 中 exec 不进去,Agones 的 GameServer Pod 被删后文件也随之消失,这两种情况只能查 Loki。
 
 | 现象 / 日志 | 含义 | 处理 |
 |---|---|---|
@@ -447,13 +447,13 @@ pwsh -File tools/scripts/k8s_gate_drain.ps1 -ZoneName <zone> -Ordinal <i> -Delet
 | stderr + WARN `WARN client endpoint: CLIENT_ENDPOINT_HOST/PORT set but CLIENT_ENDPOINT_SOURCE=none; ignored. …` | 给了地址却漏写 SOURCE=static:节点照常启动,但不自报地址,消费方回落 PodIP,集群外连不上 | 补 `CLIENT_ENDPOINT_SOURCE`;podip 形态下不该出现这一行 |
 | 启动日志 `Client endpoint resolved. source=… endpoint=… client_endpoint=… required=…`(C++ 日志文件,不在 `kubectl logs` 里) | 每个节点都会打,是地址自报的证据;podip 时为 `client_endpoint=(unset, clients use endpoint) required=0` | 验收 6a / 9a 用 |
 | gate stderr `gate: client endpoint <host>:<port> (ordinal <i>)`;`gate: bad ordinal …` / `gate: bad GATE_NODE_PORT_BASE=…` 后 exit 64 | 启动 shell 算出的地址;或 POD_NAME 序号 / 基址不是数字 | 核对 StatefulSet 名与生成器内部 env |
-| battle `battle 客户端直连面已就绪: endpoint=… client_endpoint=… client_facing=… client_endpoint_required=…` | battle 实际下发的地址是 `client_facing`;它为空时会另打 LOG_ERROR,此后每张票都签不出 | |
-| battle `battle 票据签发被拒: 本节点没有客户端可达地址 …` | external 下缺 `client_endpoint`,BuildAssignment 拒签,match 侧按 `kServiceUnavailable` 处理 | 查该节点的 FATAL / WARN 与 env |
-| battle `CreateBattle 拒绝: 本节点不接新房间 … admission=not_started`(或 `admission=closed`)/ `本实例不可分配 … draining=1` | 启动未完成、停机中、打了排空标签,或 allocate 未确认 | 正常准入拒绝,match 会换节点;持续出现时查 Agones 状态 |
-| battle `CreateBattle 拒绝: 投递期间停机已开始(loop 内复核)`(`battle_node.cpp:120`)(2026-09-29 补充) | 第三道准入:请求通过前两道后,投递进 loop 时停机已经开始 | 停机窗口内的正常拒绝,match 会换节点;不需要处理 |
+| battle `battle client direct connection endpoint ready: endpoint=… client_endpoint=… client_facing=… client_endpoint_required=…` | battle 实际下发的地址是 `client_facing`;它为空时会另打 LOG_ERROR,此后每张票都签不出 | |
+| battle `battle ticket issuance rejected: this node has no client-reachable address …` | external 下缺 `client_endpoint`,BuildAssignment 拒签,match 侧按 `kServiceUnavailable` 处理 | 查该节点的 FATAL / WARN 与 env |
+| battle `CreateBattle rejected: this node is not accepting new rooms … admission=not_started`(或 `admission=closed`)/ `CreateBattle rejected: this instance is not allocatable … draining=1` | 启动未完成、停机中、打了排空标签,或 allocate 未确认 | 正常准入拒绝,match 会换节点;持续出现时查 Agones 状态 |
+| battle `CreateBattle rejected: shutdown started during dispatch(rechecked in loop)`(`battle_node.cpp:120`)(2026-09-29 补充) | 第三道准入:请求通过前两道后,投递进 loop 时停机已经开始 | 停机窗口内的正常拒绝,match 会换节点;不需要处理 |
 | login `[GateSelect] gate skipped: no client-reachable address …`(30s 节流) | require=true 时 gate 没自报地址;或 require=false 时连 endpoint 都不可用(坏记录) | 查该 gate 的启动日志 |
 | login 启动 `[GateSelect] RequireClientEndpoint=…` | login 实际采用的 require 值 | |
-| scene_manager ERROR `selectGateTargets: N 台 gate 没有可下发给客户端的地址,已跳过(require_client_endpoint=…)`(`go/scene_manager/internal/logic/gate_redirect.go:152`)(2026-09-29 补充) | 跨 zone RedirectToGate 时,目标 zone 有 gate 没自报地址而被跳过(require=true),或连 endpoint 都不可用;全被跳过时 RedirectToGate 返回错误,跨区跳转失败 | 先查**发起方** scene_manager 所在 zone 的 `RequireClientEndpoint`,再查**目标 zone** 的 gate 是否已切 external、是否自报了地址。逐个 zone 切换的窗口里,已切的 zone 应取 false(见「RequireClientEndpoint 三值」) |
+| scene_manager ERROR `selectGateTargets: N gates lack client-advertisable addresses; skipped (require_client_endpoint=…)`(`go/scene_manager/internal/logic/gate_redirect.go:152`)(2026-09-29 补充) | 跨 zone RedirectToGate 时,目标 zone 有 gate 没自报地址而被跳过(require=true),或连 endpoint 都不可用;全被跳过时 RedirectToGate 返回错误,跨区跳转失败 | 先查**发起方** scene_manager 所在 zone 的 `RequireClientEndpoint`,再查**目标 zone** 的 gate 是否已切 external、是否自报了地址。逐个 zone 切换的窗口里,已切的 zone 应取 false(见「RequireClientEndpoint 三值」) |
 | `mmorpg_client_endpoint_select_total` | external 稳态下 `fallback` 应恒为 0;`rejected` > 0 说明有 gate 没自报地址;`deduped` 在 NodeTTL 窗口内短暂增长属预期,持续增长说明两台活 gate 报了同一地址(模板或 nodePort 基址配错) | 绝对值随登录 QPS × gate 数增长,看比例与是否非 0,不看速率 |
 | gate 日志 `token_gate_node_mismatch` | 客户端连到了与票据不符的 gate:经 gate-entry 随机落点(D90),或地址撞车 / 陈旧记录(D78) | 按上面几行排查。**注意(2026-09-29 补充)**:gate 侧这一行走采样日志 `LogClientSecurityRejectionSampled`(`client_message_processor.cpp:40-50`,调用处 `:996`)。它所有拒绝原因共用一个计数,只记第一次和此后每第 1024 次,记下的一条也只带当次的原因,所以日志里没有这一行不等于没发生过。要计数请看客户端侧:robot 的 WARN `gate token verify failed` 带 `gate token rejected: token not for this gate`,统计行里有 `gate_token_retry=N`(`robot/main.go:368`、`robot/metrics/stats.go:191`) |
 
@@ -500,7 +500,7 @@ $env:MMORPG_LOGIN_DEV_PASSWORD_SHARED_SECRET = '<开发口令,与专用 robot ya
 ```
 
 - fail-closed 约定:kubectl 一律带 `--context kind-mmorpg`;helm 一律带 `--kube-context kind-mmorpg --kubeconfig $kc`;k8s_deploy.ps1 与 k8s_gate_drain.ps1 一律带 `-KubeContext kind-mmorpg -KubeConfig $kc`。默认 kubeconfig 里没有 `kind-mmorpg`,环境变量丢了会直接报「context 不存在」,不会部署到别的集群。新开窗口必须重新设 `$env:KUBECONFIG`。
-- **取证口径**(2026-09-29 补充)。下文凡是写「日志有 …」的 C++ 行(`Client endpoint resolved`、`battle 客户端直连面已就绪`、`[Agones] …`、`CreateBattle 成功` 等),都在容器内的 C++ 日志文件里,**不在 `kubectl logs` 里**,没在 `kubectl logs` 里出现不代表失败。读法:
+- **取证口径**(2026-09-29 补充)。下文凡是写「日志有 …」的 C++ 行(`Client endpoint resolved`、`battle client direct connection endpoint ready`、`[Agones] …`、`CreateBattle succeeded` 等),都在容器内的 C++ 日志文件里,**不在 `kubectl logs` 里**,没在 `kubectl logs` 里出现不代表失败。读法:
   - `kubectl --context kind-mmorpg -n <ns> exec <pod> -c <gate 或 battle> -- sh -c 'tail -n 200 /app/bin/logs/cpp_nodes/*.log'`;
   - 或查 Loki 的 `{job="cpp_nodes"}`;
   - `kubectl logs` 只含 stderr(`FATAL` / `WARN client endpoint`、gate 启动 shell 的 `gate: client endpoint …`)与 Go 服务日志(login、match、scene_manager)。详见运维手册「客户端地址排障」开头。
@@ -568,7 +568,7 @@ pwsh tools/scripts/k8s_deploy.ps1 -Command zone-up -ZoneName e2e -ZoneId 101 `
 
 - a. **地址自报**。gate 的 `clientEndpoint` 分别是 127.0.0.1:30000 / 127.0.0.1:30001,battle 的是 127.0.0.1:20000;`endpoint` 仍是 PodIP。
   - 取证:etcd 的位置以 login ConfigMap 的 `Registry.Etcd.Hosts` 为准,例如 `kubectl --context kind-mmorpg -n mmorpg-infra exec svc/etcd -- etcdctl get --prefix GateNodeService.rpc/zone/101/`,battle 用前缀 `BattleNodeService.rpc/`。
-  - 日志:`kubectl logs` 里,gate 的 stderr 有 `gate: client endpoint 127.0.0.1:3000x (ordinal x)`。C++ 日志文件里(读法见前置条件「取证口径」),各节点有 `Client endpoint resolved. source=static … required=1`,battle 有 `battle 客户端直连面已就绪: … client_facing=127.0.0.1:20000 client_endpoint_required=1`。
+  - 日志:`kubectl logs` 里,gate 的 stderr 有 `gate: client endpoint 127.0.0.1:3000x (ordinal x)`。C++ 日志文件里(读法见前置条件「取证口径」),各节点有 `Client endpoint resolved. source=static … required=1`,battle 有 `battle client direct connection endpoint ready: … client_facing=127.0.0.1:20000 client_endpoint_required=1`。
 - b. **Ingress**。`curl.exe -s -o NUL -w "%{http_code}" -H "Host: gateway.mmorpg.test" http://127.0.0.1:18080/api/server-list` 返回 200;同样的 Host 头请求 `/admin/zones` 应返回 404,证明 Ingress 不路由管理面。
 - c. **登录分布**。robot 在宿主机上运行,用**专用 robot yaml**,不要用默认的 `robot/etc/robot.yaml`:它是 satoken 口径,sa-token 没起时请求会落到 ingress-nginx 拿到 404,看起来像网关坏了;集群内的 login 也不配 SaToken。
   - robot 的实际链路是用 `gateway_addr` 调 HTTP `/api/assign-gate`,不带 Host 头,拿到 gate 地址后直连 gate TCP;它不直连 login。原稿「login 经 port-forward svc/login」的写法不对。
@@ -590,7 +590,7 @@ pwsh tools/scripts/k8s_deploy.ps1 -Command zone-up -ZoneName e2e -ZoneId 101 `
     - 第 3 种:删掉 HOST 之后,重跑第 4 步时 `Get-BattleEntryDrift`(`k8s_deploy.ps1:1094`)读到的现有 HOST 是空的,与 `-ClientPublicHost 127.0.0.1` 不一致,会判为主机漂移。集群现状预检因此抛出「集群现状预检失败…」,不加 `-AllowDisruptiveSwitch` 就被拒。两种恢复办法任选其一:
       - 重跑第 4 步时加 `-AllowDisruptiveSwitch`,反正这一步本来就会作废 battle;
       - 先手工执行 `kubectl --context kind-mmorpg -n mmorpg-infra set env deployment/battle CLIENT_ENDPOINT_HOST=127.0.0.1`,再照原样重跑第 4 步。
-- g. **去重**。`kubectl --context kind-mmorpg -n mmorpg-zone-e2e delete pod gate-1 --force --grace-period=0` 之后 180s 内持续登录。robot 侧不能出现 `token not for this gate`,口径同 6c(不以 gate 的采样日志判定);`deduped` 计数可以短暂增长。PDB 只作用于驱逐 API,不挡直接删 Pod。
+- g. **去重**。`kubectl --context kind-mmorpg -n mmorpg-zone-e2e delete pod gate-1 --force --grace-period=0` 之后 60s 内(一个节点租约)持续登录。robot 侧不能出现 `token not for this gate`,口径同 6c(不以 gate 的采样日志判定);`deduped` 计数可以短暂增长。PDB 只作用于驱逐 API,不挡直接删 Pod。
 - h. **排空**。`pwsh tools/scripts/k8s_gate_drain.ps1 -ZoneName e2e -Ordinal 1 -DeletePod -KubeContext kind-mmorpg -KubeConfig $kc`,期望:
   - login 不再把新玩家分到 gate-1;出现 drained 标记;Pod 被重建;标记被清除;退出码 0。
   - drained 只在 gate-1 在线数降到 0,或标记满 25 分钟后才出现。验收前先让 robot 断开 gate-1,或预留 25 分钟。
@@ -622,7 +622,7 @@ helm install agones agones/agones -n agones-system --create-namespace --version 
 - a. `kubectl --context kind-mmorpg -n mmorpg-infra get gs` 状态为 Ready,端口在 7100–7109 之间;etcd 里 battle 的 `clientEndpoint` = 127.0.0.1:<该端口>;battle 的 C++ 日志文件里有 `[Agones] lifecycle starting … require_loop_heartbeat=true … drain_label=mmorpg.io/drain`。GameServer Pod 被删后文件随之消失,要查 Loki。
 - b. 战斗冒烟通过;打的过程中 gs 为 Allocated,结束后回 Ready。
 - c. 打的过程中改 Fleet 模板(例如加一个注解)触发滚动:旧 gs 被打上 `mmorpg.io/drain=true`;这一局打完,没有 ABORTED;新房间落到新 gs;旧 gs 随后被回收;`-WaitReady` 不会在新版本还没就绪时提前返回。
-- d. 边造房边把 Fleet 缩到 0:match 日志只出现 `battle_not_allocatable` 换节点重试,或 `match_gather_total{outcome="not_allocatable"}` 干净失败;battle 关闸之后,C++ 日志文件里不再有 `CreateBattle 成功`(Fleet 缩到 0 后 Pod 会被删,这一项查 Loki);没有孤儿房间。
+- d. 边造房边把 Fleet 缩到 0:match 日志只出现 `battle_not_allocatable` 换节点重试,或 `match_gather_total{outcome="not_allocatable"}` 干净失败;battle 关闸之后,C++ 日志文件里不再有 `CreateBattle succeeded`(Fleet 缩到 0 后 Pod 会被删,这一项查 Loki);没有孤儿房间。
 - e. 在 battle Pod 内请求 sidecar 的 `/gameserver`(HTTP 端口见 `AGONES_SDK_HTTP_PORT`;镜像里没有 curl 就用 ephemeral container),把实测的 JSON 形状附进报告。重点核对元数据键是 `object_meta` 还是 `objectMeta`、`status.ports` 的形状。如果是别的写法,排空会一直停在上一次的判定、每 5s 打 WARN,需要按实测补键名。
 
 **10. 清理**:`kind delete cluster --name mmorpg --kubeconfig $kc`。

@@ -485,11 +485,11 @@ constexpr MailRecord::ParseTableT_ MailRecord::InternalGenerateParseTable_(const
     {
       PROTOBUF_FIELD_OFFSET(MailRecord, _impl_._has_bits_),
       0, // no _extensions_
-      17, 248,  // max_field_number, fast_idx_mask
+      18, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294836224,  // skipmap
+      4294705152,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      17,  // num_field_entries
+      18,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -568,7 +568,10 @@ constexpr MailRecord::ParseTableT_ MailRecord::InternalGenerateParseTable_(const
       {::_pbi::TcParser::FastUS2,
        {394, 6, 0,
         PROTOBUF_FIELD_OFFSET(MailRecord, _impl_.approver_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 work_shard = 18;
+      {::_pbi::TcParser::FastV32S2,
+       {400, 17, 0,
+        PROTOBUF_FIELD_OFFSET(MailRecord, _impl_.work_shard_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -619,6 +622,8 @@ constexpr MailRecord::ParseTableT_ MailRecord::InternalGenerateParseTable_(const
       {PROTOBUF_FIELD_OFFSET(MailRecord, _impl_.proposer_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // string approver = 17;
       {PROTOBUF_FIELD_OFFSET(MailRecord, _impl_.approver_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // uint32 work_shard = 18;
+      {PROTOBUF_FIELD_OFFSET(MailRecord, _impl_.work_shard_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
@@ -669,7 +674,8 @@ inline constexpr MailRecord::Impl_::Impl_(
         sent_ms_{::uint64_t{0u}},
         expire_ms_{::uint64_t{0u}},
         campaign_id_{::uint64_t{0u}},
-        manifest_generation_{::uint64_t{0u}} {}
+        manifest_generation_{::uint64_t{0u}},
+        work_shard_{0u} {}
 
 template <typename>
 constexpr MailRecord::MailRecord(::_pbi::ConstantInitialized,
@@ -1456,11 +1462,11 @@ constexpr MailCampaignRecipientRecord::ParseTableT_ MailCampaignRecipientRecord:
     {
       PROTOBUF_FIELD_OFFSET(MailCampaignRecipientRecord, _impl_._has_bits_),
       0, // no _extensions_
-      5, 56,  // max_field_number, fast_idx_mask
+      7, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967264,  // skipmap
+      4294967168,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      5,  // num_field_entries
+      7,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -1491,8 +1497,14 @@ constexpr MailCampaignRecipientRecord::ParseTableT_ MailCampaignRecipientRecord:
       {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MailCampaignRecipientRecord, _impl_.shard_index_), 3>(),
        {40, 3, 0,
         PROTOBUF_FIELD_OFFSET(MailCampaignRecipientRecord, _impl_.shard_index_)}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint64 mail_id = 6;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(MailCampaignRecipientRecord, _impl_.mail_id_), 5>(),
+       {48, 5, 0,
+        PROTOBUF_FIELD_OFFSET(MailCampaignRecipientRecord, _impl_.mail_id_)}},
+      // uint64 expire_ms = 7;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(MailCampaignRecipientRecord, _impl_.expire_ms_), 6>(),
+       {56, 6, 0,
+        PROTOBUF_FIELD_OFFSET(MailCampaignRecipientRecord, _impl_.expire_ms_)}},
     }}, {{
       65535, 65535
     }}, {{
@@ -1506,6 +1518,10 @@ constexpr MailCampaignRecipientRecord::ParseTableT_ MailCampaignRecipientRecord:
       {PROTOBUF_FIELD_OFFSET(MailCampaignRecipientRecord, _impl_.player_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 shard_index = 5;
       {PROTOBUF_FIELD_OFFSET(MailCampaignRecipientRecord, _impl_.shard_index_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint64 mail_id = 6;
+      {PROTOBUF_FIELD_OFFSET(MailCampaignRecipientRecord, _impl_.mail_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 expire_ms = 7;
+      {PROTOBUF_FIELD_OFFSET(MailCampaignRecipientRecord, _impl_.expire_ms_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
@@ -1522,7 +1538,9 @@ inline constexpr MailCampaignRecipientRecord::Impl_::Impl_(
         manifest_generation_{::uint64_t{0u}},
         sender_kind_{0u},
         shard_index_{0u},
-        player_id_{::uint64_t{0u}} {}
+        player_id_{::uint64_t{0u}},
+        mail_id_{::uint64_t{0u}},
+        expire_ms_{::uint64_t{0u}} {}
 
 template <typename>
 constexpr MailCampaignRecipientRecord::MailCampaignRecipientRecord(::_pbi::ConstantInitialized,
@@ -2088,7 +2106,7 @@ const ::uint32_t
         protodesc_cold) = {
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::mailpb::MailRecord, _impl_._has_bits_),
-        20, // hasbit index offset
+        21, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::mailpb::MailRecord, _impl_.mail_id_),
         PROTOBUF_FIELD_OFFSET(::mailpb::MailRecord, _impl_.owner_player_id_),
         PROTOBUF_FIELD_OFFSET(::mailpb::MailRecord, _impl_.guild_id_),
@@ -2106,6 +2124,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::mailpb::MailRecord, _impl_.approval_id_),
         PROTOBUF_FIELD_OFFSET(::mailpb::MailRecord, _impl_.proposer_),
         PROTOBUF_FIELD_OFFSET(::mailpb::MailRecord, _impl_.approver_),
+        PROTOBUF_FIELD_OFFSET(::mailpb::MailRecord, _impl_.work_shard_),
         7,
         8,
         9,
@@ -2123,6 +2142,7 @@ const ::uint32_t
         4,
         5,
         6,
+        17,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::mailpb::MailRequestReceiptRecord, _impl_._has_bits_),
         12, // hasbit index offset
@@ -2208,17 +2228,21 @@ const ::uint32_t
         5,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::mailpb::MailCampaignRecipientRecord, _impl_._has_bits_),
-        8, // hasbit index offset
+        10, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::mailpb::MailCampaignRecipientRecord, _impl_.sender_kind_),
         PROTOBUF_FIELD_OFFSET(::mailpb::MailCampaignRecipientRecord, _impl_.campaign_id_),
         PROTOBUF_FIELD_OFFSET(::mailpb::MailCampaignRecipientRecord, _impl_.manifest_generation_),
         PROTOBUF_FIELD_OFFSET(::mailpb::MailCampaignRecipientRecord, _impl_.player_id_),
         PROTOBUF_FIELD_OFFSET(::mailpb::MailCampaignRecipientRecord, _impl_.shard_index_),
+        PROTOBUF_FIELD_OFFSET(::mailpb::MailCampaignRecipientRecord, _impl_.mail_id_),
+        PROTOBUF_FIELD_OFFSET(::mailpb::MailCampaignRecipientRecord, _impl_.expire_ms_),
         2,
         0,
         1,
         4,
         3,
+        5,
+        6,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::mailpb::MailBoxRecord, _impl_._has_bits_),
         5, // hasbit index offset
@@ -2314,14 +2338,14 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::mailpb::MailRecord)},
-        {37, sizeof(::mailpb::MailRequestReceiptRecord)},
-        {58, sizeof(::mailpb::MailCampaignRecord)},
-        {105, sizeof(::mailpb::MailCampaignShardRecord)},
-        {120, sizeof(::mailpb::MailCampaignRecipientRecord)},
-        {133, sizeof(::mailpb::MailBoxRecord)},
-        {140, sizeof(::mailpb::MailStateRecord)},
-        {161, sizeof(::mailpb::MailPlayerOpSeqRecord)},
-        {174, sizeof(::mailpb::MailAssetOpRecord)},
+        {39, sizeof(::mailpb::MailRequestReceiptRecord)},
+        {60, sizeof(::mailpb::MailCampaignRecord)},
+        {107, sizeof(::mailpb::MailCampaignShardRecord)},
+        {122, sizeof(::mailpb::MailCampaignRecipientRecord)},
+        {139, sizeof(::mailpb::MailBoxRecord)},
+        {146, sizeof(::mailpb::MailStateRecord)},
+        {167, sizeof(::mailpb::MailPlayerOpSeqRecord)},
+        {180, sizeof(::mailpb::MailAssetOpRecord)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -2338,7 +2362,7 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
 const char descriptor_table_protodef_proto_2fmail_2fmail_5ftable_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
     "\n\033proto/mail/mail_table.proto\022\006mailpb\032\033p"
-    "roto/db/proto_option.proto\"\314\003\n\nMailRecor"
+    "roto/db/proto_option.proto\"\340\003\n\nMailRecor"
     "d\022\017\n\007mail_id\030\001 \001(\004\022\027\n\017owner_player_id\030\002 "
     "\001(\004\022\020\n\010guild_id\030\003 \001(\004\022\014\n\004kind\030\004 \001(\r\022\023\n\013s"
     "ender_kind\030\005 \001(\r\022\022\n\nrequest_id\030\006 \001(\004\022\024\n\014"
@@ -2347,78 +2371,80 @@ const char descriptor_table_protodef_proto_2fmail_2fmail_5ftable_2eproto[] ABSL_
     "\013 \001(\004\022\021\n\texpire_ms\030\014 \001(\004\022\023\n\013campaign_id\030"
     "\r \001(\004\022\033\n\023manifest_generation\030\016 \001(\004\022\023\n\013ap"
     "proval_id\030\017 \001(\t\022\020\n\010proposer\030\020 \001(\t\022\020\n\010app"
-    "rover\030\021 \001(\t:t\212\222\364\001\014mail_message\222\222\364\001\007mail_"
-    "id\332\222\364\0017owner_player_id,mail_id;kind,expi"
-    "re_ms;guild_id,mail_id\342\222\364\001\026sender_kind,r"
-    "equest_id\"\373\001\n\030MailRequestReceiptRecord\022\023"
-    "\n\013sender_kind\030\001 \001(\r\022\022\n\nrequest_id\030\002 \001(\004\022"
-    "\017\n\007mail_id\030\003 \001(\004\022\024\n\014request_hash\030\004 \001(\t\022\014"
-    "\n\004kind\030\005 \001(\r\022\022\n\ncreated_ms\030\006 \001(\004\022\023\n\013appr"
-    "oval_id\030\007 \001(\t\022\020\n\010proposer\030\010 \001(\t\022\020\n\010appro"
-    "ver\030\t \001(\t:4\212\222\364\001\024mail_request_receipt\222\222\364\001"
-    "\026sender_kind,request_id\"\276\004\n\022MailCampaign"
-    "Record\022\023\n\013sender_kind\030\001 \001(\r\022\023\n\013campaign_"
-    "id\030\002 \001(\004\022\033\n\023manifest_generation\030\003 \001(\004\022\017\n"
-    "\007mail_id\030\004 \001(\004\022\022\n\nrequest_id\030\005 \001(\004\022\020\n\010pr"
-    "oducer\030\006 \001(\t\022\024\n\014request_hash\030\007 \001(\t\022\r\n\005ti"
-    "tle\030\010 \001(\t\022\014\n\004body\030\t \001(\t\022\023\n\013attachments\030\n"
-    " \001(\014\022\021\n\texpire_ms\030\013 \001(\004\022 \n\030expected_reci"
-    "pient_count\030\014 \001(\004\022\034\n\024expected_shard_coun"
-    "t\030\r \001(\r\022\025\n\rmanifest_hash\030\016 \001(\t\022\r\n\005state\030"
-    "\017 \001(\r\022\022\n\ncreated_ms\030\020 \001(\004\022\021\n\tsealed_ms\030\021"
-    " \001(\004\022\014\n\004kind\030\022 \001(\r\022\020\n\010guild_id\030\023 \001(\004\022\023\n\013"
-    "approval_id\030\024 \001(\t\022\020\n\010proposer\030\025 \001(\t\022\020\n\010a"
-    "pprover\030\026 \001(\t:i\212\222\364\001\rmail_campaign\222\222\364\001+se"
-    "nder_kind,campaign_id,manifest_generatio"
-    "n\332\222\364\001\007mail_id\342\222\364\001\026sender_kind,request_id"
-    "\"\370\001\n\027MailCampaignShardRecord\022\023\n\013sender_k"
-    "ind\030\001 \001(\r\022\023\n\013campaign_id\030\002 \001(\004\022\033\n\023manife"
-    "st_generation\030\003 \001(\004\022\023\n\013shard_index\030\004 \001(\r"
-    "\022\022\n\nshard_hash\030\005 \001(\t\022\027\n\017recipient_count\030"
-    "\006 \001(\r:T\212\222\364\001\023mail_campaign_shard\222\222\364\0017send"
-    "er_kind,campaign_id,manifest_generation,"
-    "shard_index\"\344\001\n\033MailCampaignRecipientRec"
-    "ord\022\023\n\013sender_kind\030\001 \001(\r\022\023\n\013campaign_id\030"
-    "\002 \001(\004\022\033\n\023manifest_generation\030\003 \001(\004\022\021\n\tpl"
-    "ayer_id\030\004 \001(\004\022\023\n\013shard_index\030\005 \001(\r:V\212\222\364\001"
-    "\027mail_campaign_recipient\222\222\364\0015sender_kind"
-    ",campaign_id,manifest_generation,player_"
-    "id\"S\n\rMailBoxRecord\022\021\n\tplayer_id\030\001 \001(\004\022\022"
+    "rover\030\021 \001(\t\022\022\n\nwork_shard\030\022 \001(\r:t\212\222\364\001\014ma"
+    "il_message\222\222\364\001\007mail_id\332\222\364\0017owner_player_"
+    "id,guild_id,expire_ms;work_shard,expire_"
+    "ms\342\222\364\001\026sender_kind,request_id\"\373\001\n\030MailRe"
+    "questReceiptRecord\022\023\n\013sender_kind\030\001 \001(\r\022"
+    "\022\n\nrequest_id\030\002 \001(\004\022\017\n\007mail_id\030\003 \001(\004\022\024\n\014"
+    "request_hash\030\004 \001(\t\022\014\n\004kind\030\005 \001(\r\022\022\n\ncrea"
+    "ted_ms\030\006 \001(\004\022\023\n\013approval_id\030\007 \001(\t\022\020\n\010pro"
+    "poser\030\010 \001(\t\022\020\n\010approver\030\t \001(\t:4\212\222\364\001\024mail"
+    "_request_receipt\222\222\364\001\026sender_kind,request"
+    "_id\"\276\004\n\022MailCampaignRecord\022\023\n\013sender_kin"
+    "d\030\001 \001(\r\022\023\n\013campaign_id\030\002 \001(\004\022\033\n\023manifest"
+    "_generation\030\003 \001(\004\022\017\n\007mail_id\030\004 \001(\004\022\022\n\nre"
+    "quest_id\030\005 \001(\004\022\020\n\010producer\030\006 \001(\t\022\024\n\014requ"
+    "est_hash\030\007 \001(\t\022\r\n\005title\030\010 \001(\t\022\014\n\004body\030\t "
+    "\001(\t\022\023\n\013attachments\030\n \001(\014\022\021\n\texpire_ms\030\013 "
+    "\001(\004\022 \n\030expected_recipient_count\030\014 \001(\004\022\034\n"
+    "\024expected_shard_count\030\r \001(\r\022\025\n\rmanifest_"
+    "hash\030\016 \001(\t\022\r\n\005state\030\017 \001(\r\022\022\n\ncreated_ms\030"
+    "\020 \001(\004\022\021\n\tsealed_ms\030\021 \001(\004\022\014\n\004kind\030\022 \001(\r\022\020"
+    "\n\010guild_id\030\023 \001(\004\022\023\n\013approval_id\030\024 \001(\t\022\020\n"
+    "\010proposer\030\025 \001(\t\022\020\n\010approver\030\026 \001(\t:i\212\222\364\001\r"
+    "mail_campaign\222\222\364\001+sender_kind,campaign_i"
+    "d,manifest_generation\332\222\364\001\007mail_id\342\222\364\001\026se"
+    "nder_kind,request_id\"\370\001\n\027MailCampaignSha"
+    "rdRecord\022\023\n\013sender_kind\030\001 \001(\r\022\023\n\013campaig"
+    "n_id\030\002 \001(\004\022\033\n\023manifest_generation\030\003 \001(\004\022"
+    "\023\n\013shard_index\030\004 \001(\r\022\022\n\nshard_hash\030\005 \001(\t"
+    "\022\027\n\017recipient_count\030\006 \001(\r:T\212\222\364\001\023mail_cam"
+    "paign_shard\222\222\364\0017sender_kind,campaign_id,"
+    "manifest_generation,shard_index\"\240\002\n\033Mail"
+    "CampaignRecipientRecord\022\023\n\013sender_kind\030\001"
+    " \001(\r\022\023\n\013campaign_id\030\002 \001(\004\022\033\n\023manifest_ge"
+    "neration\030\003 \001(\004\022\021\n\tplayer_id\030\004 \001(\004\022\023\n\013sha"
+    "rd_index\030\005 \001(\r\022\017\n\007mail_id\030\006 \001(\004\022\021\n\texpir"
+    "e_ms\030\007 \001(\004:n\212\222\364\001\027mail_campaign_recipient"
+    "\222\222\364\0015sender_kind,campaign_id,manifest_ge"
+    "neration,player_id\332\222\364\001\023player_id,expire_"
+    "ms\"S\n\rMailBoxRecord\022\021\n\tplayer_id\030\001 \001(\004\022\022"
     "\n\ncreated_ms\030\002 \001(\004:\033\212\222\364\001\010mail_box\222\222\364\001\tpl"
-    "ayer_id\"\236\002\n\017MailStateRecord\022\021\n\tplayer_id"
+    "ayer_id\"\207\002\n\017MailStateRecord\022\021\n\tplayer_id"
     "\030\001 \001(\004\022\017\n\007mail_id\030\002 \001(\004\022\017\n\007read_ms\030\003 \001(\004"
     "\022\022\n\ndeleted_ms\030\004 \001(\004\022\023\n\013claim_state\030\005 \001("
     "\r\022\025\n\rcurrent_op_id\030\006 \001(\004\022\025\n\rclaim_versio"
     "n\030\007 \001(\004\022\025\n\rreason_tip_id\030\010 \001(\r\022\022\n\nupdate"
-    "d_ms\030\t \001(\004:T\212\222\364\001\nmail_state\222\222\364\001\021player_i"
-    "d,mail_id\332\222\364\001*mail_id,claim_state;claim_"
-    "state,updated_ms\"\235\001\n\025MailPlayerOpSeqReco"
-    "rd\022\021\n\tplayer_id\030\001 \001(\004\022\016\n\006stream\030\002 \001(\r\022\020\n"
-    "\010next_seq\030\003 \001(\004\022\022\n\nupdated_ms\030\004 \001(\004\022\r\n\005e"
-    "poch\030\005 \001(\004:,\212\222\364\001\022mail_player_op_seq\222\222\364\001\020"
-    "player_id,stream\"\240\005\n\021MailAssetOpRecord\022\r"
-    "\n\005op_id\030\001 \001(\004\022\021\n\tplayer_id\030\002 \001(\004\022\016\n\006stre"
-    "am\030\003 \001(\r\022\013\n\003seq\030\004 \001(\004\022\024\n\014stream_epoch\030\005 "
-    "\001(\004\022\017\n\007mail_id\030\006 \001(\004\022\025\n\rclaim_version\030\007 "
-    "\001(\004\022\016\n\006status\030\010 \001(\r\022\017\n\007payload\030\t \001(\014\022\017\n\007"
-    "tx_type\030\n \001(\r\022\020\n\010attempts\030\013 \001(\r\022\027\n\017next_"
-    "attempt_ms\030\014 \001(\004\022\026\n\016lease_until_ms\030\r \001(\004"
-    "\022\023\n\013lease_token\030\016 \001(\004\022\024\n\014last_outcome\030\017 "
-    "\001(\r\022\023\n\013last_reason\030\020 \001(\r\022\017\n\007durable\030\021 \001("
-    "\r\022\025\n\rreason_tip_id\030\022 \001(\r\022\022\n\ncreated_ms\030\023"
-    " \001(\004\022\022\n\nupdated_ms\030\024 \001(\004\022\024\n\014last_send_ms"
-    "\030\025 \001(\004\022\023\n\013resolved_by\030\026 \001(\t\022\026\n\016resolve_r"
-    "eason\030\027 \001(\t:\305\001\212\222\364\001\rmail_asset_op\222\222\364\001\005op_"
-    "id\332\222\364\001~status,next_attempt_ms,op_id,play"
-    "er_id;player_id,stream,stream_epoch,stat"
-    "us,seq;player_id,mail_id,claim_version;m"
-    "ail_id,status\342\222\364\001!player_id,stream,strea"
-    "m_epoch,seq*\273\001\n\021MailAssetOpStatus\022\035\n\031MAI"
-    "L_ASSET_OP_UNSPECIFIED\020\000\022\031\n\025MAIL_ASSET_O"
-    "P_PENDING\020\001\022\031\n\025MAIL_ASSET_OP_APPLIED\020\002\022\032"
-    "\n\026MAIL_ASSET_OP_REJECTED\020\003\022\030\n\024MAIL_ASSET"
-    "_OP_MANUAL\020\004\022\033\n\027MAIL_ASSET_OP_ABANDONED\020"
-    "\005B\021Z\017mail/proto/mailb\006proto3"
+    "d_ms\030\t \001(\004:=\212\222\364\001\nmail_state\222\222\364\001\021player_i"
+    "d,mail_id\332\222\364\001\023mail_id,claim_state\"\235\001\n\025Ma"
+    "ilPlayerOpSeqRecord\022\021\n\tplayer_id\030\001 \001(\004\022\016"
+    "\n\006stream\030\002 \001(\r\022\020\n\010next_seq\030\003 \001(\004\022\022\n\nupda"
+    "ted_ms\030\004 \001(\004\022\r\n\005epoch\030\005 \001(\004:,\212\222\364\001\022mail_p"
+    "layer_op_seq\222\222\364\001\020player_id,stream\"\252\005\n\021Ma"
+    "ilAssetOpRecord\022\r\n\005op_id\030\001 \001(\004\022\021\n\tplayer"
+    "_id\030\002 \001(\004\022\016\n\006stream\030\003 \001(\r\022\013\n\003seq\030\004 \001(\004\022\024"
+    "\n\014stream_epoch\030\005 \001(\004\022\017\n\007mail_id\030\006 \001(\004\022\025\n"
+    "\rclaim_version\030\007 \001(\004\022\016\n\006status\030\010 \001(\r\022\017\n\007"
+    "payload\030\t \001(\014\022\017\n\007tx_type\030\n \001(\r\022\020\n\010attemp"
+    "ts\030\013 \001(\r\022\027\n\017next_attempt_ms\030\014 \001(\004\022\026\n\016lea"
+    "se_until_ms\030\r \001(\004\022\023\n\013lease_token\030\016 \001(\004\022\024"
+    "\n\014last_outcome\030\017 \001(\r\022\023\n\013last_reason\030\020 \001("
+    "\r\022\017\n\007durable\030\021 \001(\r\022\025\n\rreason_tip_id\030\022 \001("
+    "\r\022\022\n\ncreated_ms\030\023 \001(\004\022\022\n\nupdated_ms\030\024 \001("
+    "\004\022\024\n\014last_send_ms\030\025 \001(\004\022\023\n\013resolved_by\030\026"
+    " \001(\t\022\026\n\016resolve_reason\030\027 \001(\t:\317\001\212\222\364\001\rmail"
+    "_asset_op\222\222\364\001\017op_id,player_id\332\222\364\001~status"
+    ",next_attempt_ms,op_id,player_id;player_"
+    "id,stream,stream_epoch,status,seq;player"
+    "_id,mail_id,claim_version;mail_id,status"
+    "\342\222\364\001!player_id,stream,stream_epoch,seq*\273"
+    "\001\n\021MailAssetOpStatus\022\035\n\031MAIL_ASSET_OP_UN"
+    "SPECIFIED\020\000\022\031\n\025MAIL_ASSET_OP_PENDING\020\001\022\031"
+    "\n\025MAIL_ASSET_OP_APPLIED\020\002\022\032\n\026MAIL_ASSET_"
+    "OP_REJECTED\020\003\022\030\n\024MAIL_ASSET_OP_MANUAL\020\004\022"
+    "\033\n\027MAIL_ASSET_OP_ABANDONED\020\005B\021Z\017mail/pro"
+    "to/mailb\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fmail_2fmail_5ftable_2eproto_deps[1] = {
@@ -2428,7 +2454,7 @@ static ::absl::once_flag descriptor_table_proto_2fmail_2fmail_5ftable_2eproto_on
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fmail_2fmail_5ftable_2eproto = {
     false,
     false,
-    3268,
+    3335,
     descriptor_table_protodef_proto_2fmail_2fmail_5ftable_2eproto,
     "proto/mail/mail_table.proto",
     &descriptor_table_proto_2fmail_2fmail_5ftable_2eproto_once,
@@ -2492,9 +2518,9 @@ MailRecord::MailRecord(
                offsetof(Impl_, mail_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, mail_id_),
-           offsetof(Impl_, manifest_generation_) -
+           offsetof(Impl_, work_shard_) -
                offsetof(Impl_, mail_id_) +
-               sizeof(Impl_::manifest_generation_));
+               sizeof(Impl_::work_shard_));
 
   // @@protoc_insertion_point(copy_constructor:mailpb.MailRecord)
 }
@@ -2515,9 +2541,9 @@ inline void MailRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, mail_id_),
            0,
-           offsetof(Impl_, manifest_generation_) -
+           offsetof(Impl_, work_shard_) -
                offsetof(Impl_, mail_id_) +
-               sizeof(Impl_::manifest_generation_));
+               sizeof(Impl_::work_shard_));
 }
 MailRecord::~MailRecord() {
   // @@protoc_insertion_point(destructor:mailpb.MailRecord)
@@ -2603,7 +2629,11 @@ PROTOBUF_NOINLINE void MailRecord::Clear() {
         reinterpret_cast<char*>(&_impl_.campaign_id_) -
         reinterpret_cast<char*>(&_impl_.owner_player_id_)) + sizeof(_impl_.campaign_id_));
   }
-  _impl_.manifest_generation_ = ::uint64_t{0u};
+  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
+    ::memset(&_impl_.manifest_generation_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.work_shard_) -
+        reinterpret_cast<char*>(&_impl_.manifest_generation_)) + sizeof(_impl_.work_shard_));
+  }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -2785,6 +2815,15 @@ PROTOBUF_NOINLINE void MailRecord::Clear() {
     }
   }
 
+  // uint32 work_shard = 18;
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (this_._internal_work_shard() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          18, this_._internal_work_shard(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -2926,12 +2965,19 @@ PROTOBUF_NOINLINE void MailRecord::Clear() {
       }
     }
   }
-   {
+  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
     // uint64 manifest_generation = 14;
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_manifest_generation() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_manifest_generation());
+      }
+    }
+    // uint32 work_shard = 18;
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+      if (this_._internal_work_shard() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_work_shard());
       }
     }
   }
@@ -3064,9 +3110,16 @@ void MailRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
-    if (from._internal_manifest_generation() != 0) {
-      _this->_impl_.manifest_generation_ = from._impl_.manifest_generation_;
+  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+      if (from._internal_manifest_generation() != 0) {
+        _this->_impl_.manifest_generation_ = from._impl_.manifest_generation_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+      if (from._internal_work_shard() != 0) {
+        _this->_impl_.work_shard_ = from._impl_.work_shard_;
+      }
     }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
@@ -3096,8 +3149,8 @@ void MailRecord::InternalSwap(MailRecord* PROTOBUF_RESTRICT PROTOBUF_NONNULL oth
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.proposer_, &other->_impl_.proposer_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.approver_, &other->_impl_.approver_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(MailRecord, _impl_.manifest_generation_)
-      + sizeof(MailRecord::_impl_.manifest_generation_)
+      PROTOBUF_FIELD_OFFSET(MailRecord, _impl_.work_shard_)
+      + sizeof(MailRecord::_impl_.work_shard_)
       - PROTOBUF_FIELD_OFFSET(MailRecord, _impl_.mail_id_)>(
           reinterpret_cast<char*>(&_impl_.mail_id_),
           reinterpret_cast<char*>(&other->_impl_.mail_id_));
@@ -4725,9 +4778,9 @@ inline void MailCampaignRecipientRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLA
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, campaign_id_),
            0,
-           offsetof(Impl_, player_id_) -
+           offsetof(Impl_, expire_ms_) -
                offsetof(Impl_, campaign_id_) +
-               sizeof(Impl_::player_id_));
+               sizeof(Impl_::expire_ms_));
 }
 MailCampaignRecipientRecord::~MailCampaignRecipientRecord() {
   // @@protoc_insertion_point(destructor:mailpb.MailCampaignRecipientRecord)
@@ -4777,10 +4830,10 @@ PROTOBUF_NOINLINE void MailCampaignRecipientRecord::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     ::memset(&_impl_.campaign_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.player_id_) -
-        reinterpret_cast<char*>(&_impl_.campaign_id_)) + sizeof(_impl_.player_id_));
+        reinterpret_cast<char*>(&_impl_.expire_ms_) -
+        reinterpret_cast<char*>(&_impl_.campaign_id_)) + sizeof(_impl_.expire_ms_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -4850,6 +4903,24 @@ PROTOBUF_NOINLINE void MailCampaignRecipientRecord::Clear() {
     }
   }
 
+  // uint64 mail_id = 6;
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (this_._internal_mail_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          6, this_._internal_mail_id(), target);
+    }
+  }
+
+  // uint64 expire_ms = 7;
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (this_._internal_expire_ms() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          7, this_._internal_expire_ms(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -4875,7 +4946,7 @@ PROTOBUF_NOINLINE void MailCampaignRecipientRecord::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     // uint64 campaign_id = 2;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_campaign_id() != 0) {
@@ -4911,6 +4982,20 @@ PROTOBUF_NOINLINE void MailCampaignRecipientRecord::Clear() {
             this_._internal_player_id());
       }
     }
+    // uint64 mail_id = 6;
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (this_._internal_mail_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_mail_id());
+      }
+    }
+    // uint64 expire_ms = 7;
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (this_._internal_expire_ms() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_expire_ms());
+      }
+    }
   }
   return this_.MaybeComputeUnknownFieldsSize(total_size,
                                              &this_._impl_._cached_size_);
@@ -4929,7 +5014,7 @@ void MailCampaignRecipientRecord::MergeImpl(::google::protobuf::MessageLite& to_
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (from._internal_campaign_id() != 0) {
         _this->_impl_.campaign_id_ = from._impl_.campaign_id_;
@@ -4955,6 +5040,16 @@ void MailCampaignRecipientRecord::MergeImpl(::google::protobuf::MessageLite& to_
         _this->_impl_.player_id_ = from._impl_.player_id_;
       }
     }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (from._internal_mail_id() != 0) {
+        _this->_impl_.mail_id_ = from._impl_.mail_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (from._internal_expire_ms() != 0) {
+        _this->_impl_.expire_ms_ = from._impl_.expire_ms_;
+      }
+    }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
@@ -4974,8 +5069,8 @@ void MailCampaignRecipientRecord::InternalSwap(MailCampaignRecipientRecord* PROT
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(MailCampaignRecipientRecord, _impl_.player_id_)
-      + sizeof(MailCampaignRecipientRecord::_impl_.player_id_)
+      PROTOBUF_FIELD_OFFSET(MailCampaignRecipientRecord, _impl_.expire_ms_)
+      + sizeof(MailCampaignRecipientRecord::_impl_.expire_ms_)
       - PROTOBUF_FIELD_OFFSET(MailCampaignRecipientRecord, _impl_.campaign_id_)>(
           reinterpret_cast<char*>(&_impl_.campaign_id_),
           reinterpret_cast<char*>(&other->_impl_.campaign_id_));

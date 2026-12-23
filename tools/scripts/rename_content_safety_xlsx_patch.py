@@ -48,6 +48,7 @@ try:
     )
 except ImportError as exc:
     sys.exit(f"cannot load dependencies ({exc}): run  pip install pyyaml openpyxl  first")
+from xlsx_atomic_save import file_digest
 
 
 ROLE_NAME_RULE_SHEET = "RoleNameRule"
@@ -141,6 +142,7 @@ def append_scalar_columns_to_singleton_rule(
         if field_by_name[name].width != 1:
             fail(f"{sheet}.{name} must be scalar")
 
+    loaded_digest = file_digest(xlsx_path)
     wb = openpyxl.load_workbook(xlsx_path)
     ws = only_sheet(wb, xlsx_path, sheet)
     before = sheet_matrix(ws)
@@ -168,7 +170,7 @@ def append_scalar_columns_to_singleton_rule(
     if dry_run:
         print("[dry-run] No files written.")
         return
-    apply_patches_and_verify(xlsx_path, sheet, wb, ws, before, patches, bind_schema=True)
+    apply_patches_and_verify(xlsx_path, sheet, wb, ws, before, patches, bind_schema=True, loaded_digest=loaded_digest)
     print(f"[DONE] {rel(xlsx_path)} updated and schema binding passed.")
 
 
@@ -194,6 +196,7 @@ def cmd_rename_item_row(dry_run: bool) -> None:
             f"missing={sorted({f.name for f in layout} - set(row))}"
         )
 
+    loaded_digest = file_digest(ITEM_XLSX)
     wb = openpyxl.load_workbook(ITEM_XLSX)
     ws = only_sheet(wb, ITEM_XLSX, ITEM_SHEET)
     before = sheet_matrix(ws)
@@ -225,7 +228,7 @@ def cmd_rename_item_row(dry_run: bool) -> None:
     if dry_run:
         print("[dry-run] No files written.")
         return
-    apply_patches_and_verify(ITEM_XLSX, ITEM_SHEET, wb, ws, before, patches, bind_schema=True)
+    apply_patches_and_verify(ITEM_XLSX, ITEM_SHEET, wb, ws, before, patches, bind_schema=True, loaded_digest=loaded_digest)
     print(f"[DONE] {rel(ITEM_XLSX)} appended id={row['id']}; schema binding passed.")
 
 
@@ -236,6 +239,7 @@ def append_to_existing_tip_group(
     codes: list[tuple[str, str, bool]],
     dry_run: bool,
 ) -> None:
+    loaded_digest = file_digest(TIP_XLSX)
     wb = openpyxl.load_workbook(TIP_XLSX)
     ws = only_sheet(wb, TIP_XLSX)
     before = sheet_matrix(ws)
@@ -294,7 +298,7 @@ def append_to_existing_tip_group(
         ws.insert_rows(insert_at, amount=len(missing))
         blank = [None] * max(len(r) for r in before)
         shifted = before[:insert_at - 1] + [list(blank) for _ in missing] + before[insert_at - 1:]
-    apply_patches_and_verify(TIP_XLSX, None, wb, ws, shifted, patches, bind_schema=False)
+    apply_patches_and_verify(TIP_XLSX, None, wb, ws, shifted, patches, bind_schema=False, loaded_digest=loaded_digest)
 
     check_ws = only_sheet(openpyxl.load_workbook(TIP_XLSX), TIP_XLSX)
     groups_after, notes_after = tip_parse(sheet_matrix(check_ws), fault_col)
@@ -310,6 +314,7 @@ def append_to_existing_tip_group(
 
 def create_chat_tip_group(dry_run: bool) -> None:
     group_name, base, width, codes = NEW_CHAT_GROUP
+    loaded_digest = file_digest(TIP_XLSX)
     wb = openpyxl.load_workbook(TIP_XLSX)
     ws = only_sheet(wb, TIP_XLSX)
     before = sheet_matrix(ws)
@@ -350,7 +355,7 @@ def create_chat_tip_group(dry_run: bool) -> None:
         print("[dry-run] No files written.")
         return
 
-    apply_patches_and_verify(TIP_XLSX, None, wb, ws, before, patches, bind_schema=False)
+    apply_patches_and_verify(TIP_XLSX, None, wb, ws, before, patches, bind_schema=False, loaded_digest=loaded_digest)
     check_ws = only_sheet(openpyxl.load_workbook(TIP_XLSX), TIP_XLSX)
     groups_after, _notes_after = tip_parse(sheet_matrix(check_ws), fault_col)
     if [(g["name"], g["codes"]) for g in groups_after[:-1]] != [(g["name"], g["codes"]) for g in groups] \
@@ -384,7 +389,7 @@ COMMANDS = {
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=tuple(COMMANDS))
-    parser.add_argument("--dry-run", action="store_true", help="只打印计划,不写文件")
+    parser.add_argument("--dry-run", action="store_true", help="print the plan without writing files")
     args = parser.parse_args()
     COMMANDS[args.command](args.dry_run)
 

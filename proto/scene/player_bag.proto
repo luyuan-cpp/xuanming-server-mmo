@@ -434,6 +434,9 @@ message CommitEquipmentCraftRequest {
   bytes rules_fingerprint = 2;
   uint64 expected_forge_revision = 3;
   uint64 client_request_id = 4; // 必须非0。
+  // 买家同意付的每手代打费上限:填预览的 proxy_fee_gold(本人打造、同队免费都是 0)。
+  // 提交时宗师的收费比它高(调了价、已经不同队)就拒绝 kEquipProxyFeeChanged、不扣任何东西;比它低照实际收。
+  uint64 max_proxy_fee_gold = 5;
 }
 message CommitEquipmentCraftResponse {
   enum Outcome {

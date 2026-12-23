@@ -44,7 +44,7 @@ def test_duplicate_id_is_rejected(tmp_path: Path):
     schema, cfg = _table(tmp_path, [[1, 10], [1, 11], [2, 20]])
     report = validate_primary_keys([schema], cfg)
     assert not report.ok
-    assert "主键 id 重复" in report.errors[0]
+    assert "duplicate primary key ids" in report.errors[0]
     assert "(cfg_multi)" in report.errors[0]      # 报错要说清楚怎么修
 
 

@@ -3106,10 +3106,11 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarBountyRecord final : public
     kLastCounterAttackerIdFieldNumber = 13,
     kHunterPlayerIdFieldNumber = 14,
     kCreatedAtMsFieldNumber = 15,
+    kCounterKillsFieldNumber = 12,
+    kWorkShardFieldNumber = 19,
     kExpiresAtMsFieldNumber = 16,
     kResolvedAtMsFieldNumber = 17,
     kEscrowGuildFundsFieldNumber = 18,
-    kCounterKillsFieldNumber = 12,
   };
   // uint64 bounty_id = 1;
   void clear_bounty_id() ;
@@ -3251,6 +3252,26 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarBountyRecord final : public
   void _internal_set_created_at_ms(::uint64_t value);
 
   public:
+  // uint32 counter_kills = 12;
+  void clear_counter_kills() ;
+  [[nodiscard]] ::uint32_t counter_kills() const;
+  void set_counter_kills(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_counter_kills() const;
+  void _internal_set_counter_kills(::uint32_t value);
+
+  public:
+  // uint32 work_shard = 19;
+  void clear_work_shard() ;
+  [[nodiscard]] ::uint32_t work_shard() const;
+  void set_work_shard(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_work_shard() const;
+  void _internal_set_work_shard(::uint32_t value);
+
+  public:
   // uint64 expires_at_ms = 16;
   void clear_expires_at_ms() ;
   [[nodiscard]] ::uint64_t expires_at_ms() const;
@@ -3281,21 +3302,11 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarBountyRecord final : public
   void _internal_set_escrow_guild_funds(::uint64_t value);
 
   public:
-  // uint32 counter_kills = 12;
-  void clear_counter_kills() ;
-  [[nodiscard]] ::uint32_t counter_kills() const;
-  void set_counter_kills(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_counter_kills() const;
-  void _internal_set_counter_kills(::uint32_t value);
-
-  public:
   // @@protoc_insertion_point(class_scope:guildpb.GuildWarBountyRecord)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 18,
+      ::google::protobuf::internal::TcParseTable<5, 19,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -3338,10 +3349,11 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarBountyRecord final : public
     ::uint64_t last_counter_attacker_id_;
     ::uint64_t hunter_player_id_;
     ::uint64_t created_at_ms_;
+    ::uint32_t counter_kills_;
+    ::uint32_t work_shard_;
     ::uint64_t expires_at_ms_;
     ::uint64_t resolved_at_ms_;
     ::uint64_t escrow_guild_funds_;
-    ::uint32_t counter_kills_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -3524,6 +3536,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarBattleRecord final : public
     kDefenderMeritFieldNumber = 24,
     kFinishedAtMsFieldNumber = 26,
     kJackpotMeritFieldNumber = 27,
+    kWorkShardFieldNumber = 28,
   };
   // bytes summary_payload = 25;
   void clear_summary_payload() ;
@@ -3800,11 +3813,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarBattleRecord final : public
   void _internal_set_jackpot_merit(::uint64_t value);
 
   public:
+  // uint32 work_shard = 28;
+  void clear_work_shard() ;
+  [[nodiscard]] ::uint32_t work_shard() const;
+  void set_work_shard(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_work_shard() const;
+  void _internal_set_work_shard(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:guildpb.GuildWarBattleRecord)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 27,
+      ::google::protobuf::internal::TcParseTable<5, 28,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -3860,6 +3883,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarBattleRecord final : public
     ::uint64_t defender_merit_;
     ::uint64_t finished_at_ms_;
     ::uint64_t jackpot_merit_;
+    ::uint32_t work_shard_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -4773,6 +4797,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildTrialLobbyRecord final : publi
     kBattleIdFieldNumber = 11,
     kCreatedMsFieldNumber = 12,
     kUpdatedMsFieldNumber = 13,
+    kDueMsFieldNumber = 14,
+    kWorkShardFieldNumber = 15,
   };
   // bytes view_proto = 6;
   void clear_view_proto() ;
@@ -4919,11 +4945,31 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildTrialLobbyRecord final : publi
   void _internal_set_updated_ms(::uint64_t value);
 
   public:
+  // uint64 due_ms = 14;
+  void clear_due_ms() ;
+  [[nodiscard]] ::uint64_t due_ms() const;
+  void set_due_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_due_ms() const;
+  void _internal_set_due_ms(::uint64_t value);
+
+  public:
+  // uint32 work_shard = 15;
+  void clear_work_shard() ;
+  [[nodiscard]] ::uint32_t work_shard() const;
+  void set_work_shard(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_work_shard() const;
+  void _internal_set_work_shard(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:guildpb.GuildTrialLobbyRecord)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 13,
+      ::google::protobuf::internal::TcParseTable<4, 15,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -4965,6 +5011,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildTrialLobbyRecord final : publi
     ::uint64_t battle_id_;
     ::uint64_t created_ms_;
     ::uint64_t updated_ms_;
+    ::uint64_t due_ms_;
+    ::uint32_t work_shard_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -5385,6 +5433,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildTrialLaunchRecord final : publ
     kCheckAttemptsFieldNumber = 10,
     kUpdatedMsFieldNumber = 7,
     kNextCheckMsFieldNumber = 9,
+    kWorkShardFieldNumber = 12,
   };
   // bytes original_proto = 4;
   void clear_original_proto() ;
@@ -5516,11 +5565,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildTrialLaunchRecord final : publ
   void _internal_set_next_check_ms(::uint64_t value);
 
   public:
+  // uint32 work_shard = 12;
+  void clear_work_shard() ;
+  [[nodiscard]] ::uint32_t work_shard() const;
+  void set_work_shard(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_work_shard() const;
+  void _internal_set_work_shard(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:guildpb.GuildTrialLaunchRecord)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 11,
+      ::google::protobuf::internal::TcParseTable<4, 12,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -5560,6 +5619,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildTrialLaunchRecord final : publ
     ::uint32_t check_attempts_;
     ::uint64_t updated_ms_;
     ::uint64_t next_check_ms_;
+    ::uint32_t work_shard_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -5727,6 +5787,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildTrialBattleRecord final : publ
     kCreatedMsFieldNumber = 10,
     kSettledMsFieldNumber = 11,
     kLaunchRequestIdFieldNumber = 12,
+    kWorkShardFieldNumber = 13,
   };
   // uint64 battle_id = 1;
   void clear_battle_id() ;
@@ -5848,11 +5909,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildTrialBattleRecord final : publ
   void _internal_set_launch_request_id(::uint64_t value);
 
   public:
+  // uint32 work_shard = 13;
+  void clear_work_shard() ;
+  [[nodiscard]] ::uint32_t work_shard() const;
+  void set_work_shard(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_work_shard() const;
+  void _internal_set_work_shard(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:guildpb.GuildTrialBattleRecord)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 12,
+      ::google::protobuf::internal::TcParseTable<4, 13,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -5893,6 +5964,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildTrialBattleRecord final : publ
     ::uint64_t created_ms_;
     ::uint64_t settled_ms_;
     ::uint64_t launch_request_id_;
+    ::uint32_t work_shard_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -8025,6 +8097,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildJianghuGrudgeAppliedRecord fin
   enum : int {
     kBattleIdFieldNumber = 1,
     kAppliedMsFieldNumber = 2,
+    kWorkShardFieldNumber = 3,
   };
   // uint64 battle_id = 1;
   void clear_battle_id() ;
@@ -8046,11 +8119,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildJianghuGrudgeAppliedRecord fin
   void _internal_set_applied_ms(::uint64_t value);
 
   public:
+  // uint32 work_shard = 3;
+  void clear_work_shard() ;
+  [[nodiscard]] ::uint32_t work_shard() const;
+  void set_work_shard(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_work_shard() const;
+  void _internal_set_work_shard(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:guildpb.GuildJianghuGrudgeAppliedRecord)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<1, 2,
+      ::google::protobuf::internal::TcParseTable<2, 3,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -8081,6 +8164,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildJianghuGrudgeAppliedRecord fin
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::uint64_t battle_id_;
     ::uint64_t applied_ms_;
+    ::uint32_t work_shard_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -13312,6 +13396,30 @@ inline void GuildTrialBattleRecord::_internal_set_launch_request_id(::uint64_t v
   _impl_.launch_request_id_ = value;
 }
 
+// uint32 work_shard = 13;
+inline void GuildTrialBattleRecord::clear_work_shard() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.work_shard_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+}
+inline ::uint32_t GuildTrialBattleRecord::work_shard() const {
+  // @@protoc_insertion_point(field_get:guildpb.GuildTrialBattleRecord.work_shard)
+  return _internal_work_shard();
+}
+inline void GuildTrialBattleRecord::set_work_shard(::uint32_t value) {
+  _internal_set_work_shard(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  // @@protoc_insertion_point(field_set:guildpb.GuildTrialBattleRecord.work_shard)
+}
+inline ::uint32_t GuildTrialBattleRecord::_internal_work_shard() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.work_shard_;
+}
+inline void GuildTrialBattleRecord::_internal_set_work_shard(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.work_shard_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // GuildTrialRoleIdentity
@@ -14252,6 +14360,54 @@ inline void GuildTrialLobbyRecord::_internal_set_updated_ms(::uint64_t value) {
   _impl_.updated_ms_ = value;
 }
 
+// uint64 due_ms = 14;
+inline void GuildTrialLobbyRecord::clear_due_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.due_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+}
+inline ::uint64_t GuildTrialLobbyRecord::due_ms() const {
+  // @@protoc_insertion_point(field_get:guildpb.GuildTrialLobbyRecord.due_ms)
+  return _internal_due_ms();
+}
+inline void GuildTrialLobbyRecord::set_due_ms(::uint64_t value) {
+  _internal_set_due_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  // @@protoc_insertion_point(field_set:guildpb.GuildTrialLobbyRecord.due_ms)
+}
+inline ::uint64_t GuildTrialLobbyRecord::_internal_due_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.due_ms_;
+}
+inline void GuildTrialLobbyRecord::_internal_set_due_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.due_ms_ = value;
+}
+
+// uint32 work_shard = 15;
+inline void GuildTrialLobbyRecord::clear_work_shard() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.work_shard_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+}
+inline ::uint32_t GuildTrialLobbyRecord::work_shard() const {
+  // @@protoc_insertion_point(field_get:guildpb.GuildTrialLobbyRecord.work_shard)
+  return _internal_work_shard();
+}
+inline void GuildTrialLobbyRecord::set_work_shard(::uint32_t value) {
+  _internal_set_work_shard(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  // @@protoc_insertion_point(field_set:guildpb.GuildTrialLobbyRecord.work_shard)
+}
+inline ::uint32_t GuildTrialLobbyRecord::_internal_work_shard() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.work_shard_;
+}
+inline void GuildTrialLobbyRecord::_internal_set_work_shard(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.work_shard_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // GuildTrialLobbySlotRecord
@@ -15005,6 +15161,30 @@ inline void GuildTrialLaunchRecord::set_allocated_realtime_end_tip(::std::string
     _impl_.realtime_end_tip_.Set("", GetArena());
   }
   // @@protoc_insertion_point(field_set_allocated:guildpb.GuildTrialLaunchRecord.realtime_end_tip)
+}
+
+// uint32 work_shard = 12;
+inline void GuildTrialLaunchRecord::clear_work_shard() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.work_shard_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+}
+inline ::uint32_t GuildTrialLaunchRecord::work_shard() const {
+  // @@protoc_insertion_point(field_get:guildpb.GuildTrialLaunchRecord.work_shard)
+  return _internal_work_shard();
+}
+inline void GuildTrialLaunchRecord::set_work_shard(::uint32_t value) {
+  _internal_set_work_shard(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  // @@protoc_insertion_point(field_set:guildpb.GuildTrialLaunchRecord.work_shard)
+}
+inline ::uint32_t GuildTrialLaunchRecord::_internal_work_shard() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.work_shard_;
+}
+inline void GuildTrialLaunchRecord::_internal_set_work_shard(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.work_shard_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -17295,7 +17475,7 @@ inline void GuildWarBountyRecord::_internal_set_escrow_op_id(::uint64_t value) {
 inline void GuildWarBountyRecord::clear_counter_kills() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.counter_kills_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline ::uint32_t GuildWarBountyRecord::counter_kills() const {
   // @@protoc_insertion_point(field_get:guildpb.GuildWarBountyRecord.counter_kills)
@@ -17303,7 +17483,7 @@ inline ::uint32_t GuildWarBountyRecord::counter_kills() const {
 }
 inline void GuildWarBountyRecord::set_counter_kills(::uint32_t value) {
   _internal_set_counter_kills(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:guildpb.GuildWarBountyRecord.counter_kills)
 }
 inline ::uint32_t GuildWarBountyRecord::_internal_counter_kills() const {
@@ -17391,7 +17571,7 @@ inline void GuildWarBountyRecord::_internal_set_created_at_ms(::uint64_t value) 
 inline void GuildWarBountyRecord::clear_expires_at_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.expires_at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
 }
 inline ::uint64_t GuildWarBountyRecord::expires_at_ms() const {
   // @@protoc_insertion_point(field_get:guildpb.GuildWarBountyRecord.expires_at_ms)
@@ -17399,7 +17579,7 @@ inline ::uint64_t GuildWarBountyRecord::expires_at_ms() const {
 }
 inline void GuildWarBountyRecord::set_expires_at_ms(::uint64_t value) {
   _internal_set_expires_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
   // @@protoc_insertion_point(field_set:guildpb.GuildWarBountyRecord.expires_at_ms)
 }
 inline ::uint64_t GuildWarBountyRecord::_internal_expires_at_ms() const {
@@ -17415,7 +17595,7 @@ inline void GuildWarBountyRecord::_internal_set_expires_at_ms(::uint64_t value) 
 inline void GuildWarBountyRecord::clear_resolved_at_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.resolved_at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
 }
 inline ::uint64_t GuildWarBountyRecord::resolved_at_ms() const {
   // @@protoc_insertion_point(field_get:guildpb.GuildWarBountyRecord.resolved_at_ms)
@@ -17423,7 +17603,7 @@ inline ::uint64_t GuildWarBountyRecord::resolved_at_ms() const {
 }
 inline void GuildWarBountyRecord::set_resolved_at_ms(::uint64_t value) {
   _internal_set_resolved_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
   // @@protoc_insertion_point(field_set:guildpb.GuildWarBountyRecord.resolved_at_ms)
 }
 inline ::uint64_t GuildWarBountyRecord::_internal_resolved_at_ms() const {
@@ -17439,7 +17619,7 @@ inline void GuildWarBountyRecord::_internal_set_resolved_at_ms(::uint64_t value)
 inline void GuildWarBountyRecord::clear_escrow_guild_funds() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.escrow_guild_funds_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
 }
 inline ::uint64_t GuildWarBountyRecord::escrow_guild_funds() const {
   // @@protoc_insertion_point(field_get:guildpb.GuildWarBountyRecord.escrow_guild_funds)
@@ -17447,7 +17627,7 @@ inline ::uint64_t GuildWarBountyRecord::escrow_guild_funds() const {
 }
 inline void GuildWarBountyRecord::set_escrow_guild_funds(::uint64_t value) {
   _internal_set_escrow_guild_funds(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
   // @@protoc_insertion_point(field_set:guildpb.GuildWarBountyRecord.escrow_guild_funds)
 }
 inline ::uint64_t GuildWarBountyRecord::_internal_escrow_guild_funds() const {
@@ -17457,6 +17637,30 @@ inline ::uint64_t GuildWarBountyRecord::_internal_escrow_guild_funds() const {
 inline void GuildWarBountyRecord::_internal_set_escrow_guild_funds(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.escrow_guild_funds_ = value;
+}
+
+// uint32 work_shard = 19;
+inline void GuildWarBountyRecord::clear_work_shard() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.work_shard_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+}
+inline ::uint32_t GuildWarBountyRecord::work_shard() const {
+  // @@protoc_insertion_point(field_get:guildpb.GuildWarBountyRecord.work_shard)
+  return _internal_work_shard();
+}
+inline void GuildWarBountyRecord::set_work_shard(::uint32_t value) {
+  _internal_set_work_shard(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  // @@protoc_insertion_point(field_set:guildpb.GuildWarBountyRecord.work_shard)
+}
+inline ::uint32_t GuildWarBountyRecord::_internal_work_shard() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.work_shard_;
+}
+inline void GuildWarBountyRecord::_internal_set_work_shard(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.work_shard_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -18149,6 +18353,30 @@ inline ::uint64_t GuildWarBattleRecord::_internal_jackpot_merit() const {
 inline void GuildWarBattleRecord::_internal_set_jackpot_merit(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.jackpot_merit_ = value;
+}
+
+// uint32 work_shard = 28;
+inline void GuildWarBattleRecord::clear_work_shard() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.work_shard_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x08000000U);
+}
+inline ::uint32_t GuildWarBattleRecord::work_shard() const {
+  // @@protoc_insertion_point(field_get:guildpb.GuildWarBattleRecord.work_shard)
+  return _internal_work_shard();
+}
+inline void GuildWarBattleRecord::set_work_shard(::uint32_t value) {
+  _internal_set_work_shard(value);
+  SetHasBit(_impl_._has_bits_[0], 0x08000000U);
+  // @@protoc_insertion_point(field_set:guildpb.GuildWarBattleRecord.work_shard)
+}
+inline ::uint32_t GuildWarBattleRecord::_internal_work_shard() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.work_shard_;
+}
+inline void GuildWarBattleRecord::_internal_set_work_shard(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.work_shard_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -19441,6 +19669,30 @@ inline ::uint64_t GuildJianghuGrudgeAppliedRecord::_internal_applied_ms() const 
 inline void GuildJianghuGrudgeAppliedRecord::_internal_set_applied_ms(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.applied_ms_ = value;
+}
+
+// uint32 work_shard = 3;
+inline void GuildJianghuGrudgeAppliedRecord::clear_work_shard() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.work_shard_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline ::uint32_t GuildJianghuGrudgeAppliedRecord::work_shard() const {
+  // @@protoc_insertion_point(field_get:guildpb.GuildJianghuGrudgeAppliedRecord.work_shard)
+  return _internal_work_shard();
+}
+inline void GuildJianghuGrudgeAppliedRecord::set_work_shard(::uint32_t value) {
+  _internal_set_work_shard(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  // @@protoc_insertion_point(field_set:guildpb.GuildJianghuGrudgeAppliedRecord.work_shard)
+}
+inline ::uint32_t GuildJianghuGrudgeAppliedRecord::_internal_work_shard() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.work_shard_;
+}
+inline void GuildJianghuGrudgeAppliedRecord::_internal_set_work_shard(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.work_shard_ = value;
 }
 
 // -------------------------------------------------------------------

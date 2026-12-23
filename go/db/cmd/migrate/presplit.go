@@ -100,6 +100,7 @@ func presplitTiDBTables(ctx context.Context, db *sql.DB, database string, dryRun
 			logf("PLAN %s (database=%s)", table.stmt, database)
 			continue
 		}
+		// 第二道:非聚簇的表在 main.go 的 EnsureCatalogSchema 那一步(整库核)已经让迁移失败,到不了这条告警。
 		if err := requireClustered(ctx, db, table.name); err != nil {
 			warnings = append(warnings, fmt.Sprintf("pre-split of %s skipped on %s: %v", table.name, database, err))
 			continue

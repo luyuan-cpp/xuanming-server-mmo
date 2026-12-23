@@ -8,12 +8,13 @@
 
 1. **五档真人排位与单票约束**：`1V1`、`2V2`、`3V3`、`4V4`、`5V5` 统一走 `MATCH_MODE_PVP_TEAM`（每侧真人玩家数 `1..5`，每人操作 1 人物 + 1 竞技宝宝，两侧人数相等）。单人可任选五档；预组队整体报名并由系统补足真人；4 人队可打 4V4，打 5V5 明确拒绝。每人同时仅有一张排队票，取消须经服务端确认后方可改人数档。
 2. **统一 Elo、硬上限分差窗口与等待提示**：五档共用 `PVP_TEAM` 一条 Elo（初分 `1500.00`、K=32、下限 0、保留存量分）、一张赛季榜（`RANK_BOARD_TYPE_MATCH_PVP_TEAM = 3`）和一份个人赛季参与进度。沿用既有预组队限制（队内分差 ≤ 500、队伍分 = 均分 + 25×(人数-1)、网络放置）。排位匹配分差窗口为 `<30s: 100`、`30..<90s: 200`、`>=90s: 300`（硬上限 300，永不退化为 `+Inf`），撮合与提交点同曲线、同指纹。排队超过 120 秒客户端提示继续等或取消。
-3. **六套免费正式预设与身份/资产隔离**：人物（破阵 101 / 控场 102 / 守心 103）与宝宝（破甲 201 / 灵咒 202 / 护主 203）独立选择，默认破阵 + 护主，全员免费。人物保留真实名字与有效外观（含 10 元形象卡/试用）；已有合法出战宝宝沿用其名字与展示外观，零宠物/未出战直接按预设种类默认名字与外观入场。竞技快照必须从空竞技数据构建（参考职业 `Class.id=1`、30 级、150 点按权重分配、正式技能 1 重、宝宝物种自然成长 + 资质中点 + 20 点条目预算、满血蓝起手），不读实际装备/强化/法宝/资质/场外 Buff/消耗品，跳过背包预留；零宠物不造假永久宠物 ID、不耗号段，以 `pet_id = 0` + `competitive_temporary = true` 生成正常局内 `actor_id`（`kPetActorIdBase + idx`）；重连、结算、作废与补算均禁止写回场外血蓝、技能或宠物。
+3. **六套免费正式预设与身份/资产隔离**：人物（破阵 101 / 控场 102 / 守心 103）与宝宝（破甲 201 / 灵咒 202 / 护主 203）独立选择，默认破阵 + 护主，全员免费（2026-12-21 修订：守心与护主改为组队专属，只在每侧 3 人及以上的对局提供；默认宝宝预设改为破甲 201，见 [第三轮规则](balance-round3-rules-20261221.md) 2.5）。人物保留真实名字与有效外观（含 10 元形象卡/试用）；已有合法出战宝宝沿用其名字与展示外观，零宠物/未出战直接按预设种类默认名字与外观入场。竞技快照必须从空竞技数据构建（参考职业 `Class.id=1`、30 级、150 点按权重分配、正式技能 1 重、宝宝物种自然成长 + 资质中点 + 20 点条目预算、满血蓝起手），不读实际装备/强化/法宝/资质/场外 Buff/消耗品，跳过背包预留；零宠物不造假永久宠物 ID、不耗号段，以 `pet_id = 0` + `competitive_temporary = true` 生成正常局内 `actor_id`（`kPetActorIdBase + idx`）；重连、结算、作废与补算均禁止写回场外血蓝、技能或宠物。
 4. **组队预设确认**：单排复用 `JoinQueue`；预组队复用 `StartTeamMatch` 并新增成员预设确认入口 `ClientPlayerTeam.ConfirmRankedPreset`，队长可在视图看到每名成员的确认态；名单变动自动撤单并使旧确认失效；Match 在接票与成局提交点复核全员最新确认预设、名单与规则版本。
 5. **战斗引擎规则**：新增排位专用模板 `Dungeon.id = 5`（`time_limit = 720` 秒，对应 120 逻辑回合，`max_team_size = 5`，无怪物，`allow_pet_capture = 0`），`PlayMode` 将 `PVP_TEAM` 切换到 `battle_config_id = 5`（老 `battle_config_id = 1` 自动被目录拒绝）。排位同速出手序使用冻结 `seed + round_index + actor_id` 的 SplitMix64 确定性随机决胜（可重放、重连不重掷、不偏斜阵营或 ID 大小）。排位逻辑回合上限直接由引擎产出 `BATTLE_OUTCOME_DRAW`；健康到时提交 `COMPLETE + DRAW`，节点失联/停机走 `ABORT + VOID`。
 6. **五段位、亮段上榜、八周赛季与奖励**：初试 0 / 青锋 1400 / 云章 1550 / 天枢 1700 / 无双 1850（服务端原精度比较，前端向下取整）。个人本季首场有效参与结算后亮段上榜（首次上榜 `achieved_ms` 取本季首次亮段时刻）；未亮段不入新季榜；已亮段后逃离仍照常扣分并投榜。个人有效参与事实在终局前由 battle 房间冻结进 `BattleResultEvent` 与 `BattleSettlementData`（非逃离，且满足：服务端接受过手动指令，或进房后显式开自动，或进房后在首次可操作机会前即阵亡/被全控/结束）。跨规模累计 4 场头像纹样、8 场名片底纹、12 场永久青云玉符；封榜时按本季最高段位发天枢/无双徽章与称号；封榜第 1 且终分 ≥ 无双发榜首题名（否则空缺）。
 7. **装备材料日额度复用**：复用既有 `PlayerEquipmentMaterialRewardSystem`（有效 PVP +10 份，与 PVE 共用每日 20 份上限，UTC+8 05:00 重置，玩家走原领取流程后才入包）；排位不达标参与不给材料额度；日额度已满后有效排位仍累计赛季场次。在 `BattleEndS2C` 与 `PlayerBattleResult` 显式带出本局实增额度（+10 / +0），并补齐 Java `game-scene` 同等能力。
 8. **权威成局冻结与可恢复换季**：Match 在成局提交点冻结 `season_id`、`season_key`、`rank_generation`、`rule_version`、`team_size`、`config_fingerprint` 与全员预设；终局按 `battle_id` + 摘要幂等结算。换季按 `[start_ms, end_ms)` 状态机可恢复推进：停旧季新成局并清退未成局票 → 排空已接纳旧季对局至终局 → 排空计分与权益落账 → 停旧季 64 片投榜来源 → 确认发件箱全量投榜 → `FreezeRankGeneration` 封榜 → 写荣誉/榜首快照 → 开新季代次与排队（继承 Elo、清零赛季场次、新 `period/generation/source_epoch`）。换季中对外返回「上季结算中」态。
+   > **2026-12-22 修订**：次序改了，以 [排位架构](../design/ranked-play-production-architecture.md) §2.5 为准：在途的局打完就先开新季，名次、荣誉、榜首在新季开了以后后台分批发；名次由本库排出来，不再读 `rank` 的封榜结果。原来「荣誉发完才开新季」会让全服排位关好几个小时，而且是几个扫全季的大事务。
 
 ## 2. 设计分析
 
@@ -35,7 +36,7 @@
 - `proto/common/component/player_battle_result_comp.proto`：`PlayerBattleResult` 追加 `material_credit_units_added`、`season_id`。
 - `proto/team/team.proto` & `proto/team/team_authority.proto`：追加 `ConfirmRankedPreset` RPC、成员确认态字段、视图汇总字段、`TeamChangeReason.TEAM_CHANGE_REASON_RANKED_PRESET_CONFIRMED`、`StartTeamMatchRequest.ranked_rule_version` 及 `TeamLaunchOriginal` / `TeamLaunchMember` 冻结预设字段。
 - `proto/match/match_service.proto`：`JoinQueueRequest` 追加 `character_preset_id`、`pet_preset_id`、`ranked_rule_version`；`GetQueueStatusResponse` 追加 `wait_prompt_seconds`、`current_rating_spread`、`team_size`、`season_id`；`MatchService` 末尾追加 `GetRankedProfile`、`SaveRankedPreset`、`UpdateRankedCosmetic`、`GetRankedBattleResult` 四个客户端 RPC。
-- `proto/match/match_authority.proto`：在 `MatchAuthorityTicketRecord` 追加 `ranked_context`；在 `MatchFormationRecord` 追加 `ranked_context`、`ranked_season_id`（加索引）；新增 5 张权威表 `match_ranked_season`、`match_ranked_player_prefs`、`match_ranked_player_season`、`match_ranked_reward`、`match_ranked_battle`。
+- `proto/match/match_authority.proto`：在 `MatchAuthorityTicketRecord` 追加 `ranked_context`；在 `MatchFormationRecord` 追加 `ranked_context`、`ranked_season_id`（加索引）；新增 5 张权威表 `match_ranked_season`、`match_ranked_player_prefs`、`match_ranked_player_season`、`match_ranked_reward`、`match_ranked_battle`。（2026-12-22 换季重做又加两张小表：`match_ranked_unsettled` 记还没了结的局，`match_ranked_admission_gate` 是停招用的闸。）
 
 ### 2.3 五本权威账边界
 | 领域数据 | 唯一权威源 | 客户端读取/写入入口 |
@@ -50,7 +51,7 @@
 
 - **单一真相与防分叉**：规则参数全收口在 `RankedRule` / `RankedPreset` 表与纯规则函数；快照构建复用现有人物/宝宝属性公式，不抄第二套静态数值表；有效参与由 battle 房一次性冻结，Match 场次与 Scene 材料额度读同一布尔结论。
 - **失败封闭（Fail-Closed）**：配表缺行、指纹不符、规则版本过旧、成员未确认预设、或赛季处于结算态时，宁可拒绝入队/备战/建房，也不降级为普通养成快照或把旧季数据漏写进新季榜。
-- **可恢复状态机**：换季各阶段落库 `match_ranked_season.rollover_stage`，任意一步重启均可幂等续跑；`match_rank_source` 与 `match_rank_outbox` 天然按 `source_epoch` 分代，旧季停写后不污染新季。
+- **可恢复状态机**：换季各阶段落库 `match_ranked_season.rollover_stage`，任意一步重启均可幂等续跑（2026-12-22 起翻到哪一行也落库，一段分成许多个小事务）；`match_rank_source` 与 `match_rank_outbox` 天然按 `source_epoch` 分代，旧季停写后不污染新季。
 
 ## 4. 漏洞分析（重点风险与防线）
 
@@ -58,7 +59,7 @@
 2. **零宠物账号被引擎拒收或污染宠物列表**：引擎只在核验通过的 `ranked_context` 下允许 `competitive_temporary = true && pet_id == 0` 单位；结算不产出永久宠物回写条目；Scene 排位结算完全跳过血蓝/宠物/背包消耗/掉落/捕捉写回。
 3. **场外 0 血或残血被 `PrepareBattle` 拦截或影响数值**：排位 `PrepareBattle` 跳过场外 0 血拒绝与道具预留，从空数据按满血蓝构建快照。
 4. **逃离保分 / 零回合刷场次 / 纯挂机蹭场次**：`>=1` 回合 `COMPLETE` 局全员（含逃离）都结算 Elo 且已亮段者照常投榜；0 回合与 `VOID` 局不改 Elo 也不计场次；有效参与须非逃离且具备真实参与事实。
-5. **换季边界与迟到结果**：已接纳旧季对局在停招后继续打完并归属旧季；新请求一律被 `SETTLING` 拒绝；停源后若出现异常迟到未记账旧季结果，明确报错并计指标，绝不静默丢弃或误写入新季榜。
+5. **换季边界与迟到结果**：已接纳旧季对局在停招后继续打完并归属旧季；新请求一律被 `SETTLING` 拒绝；停源后若出现异常迟到未记账旧季结果，明确报错并计指标，绝不静默丢弃或误写入新季榜。（2026-12-22：成局时登记、了结时销掉的待了结表空了才停源，正常走不到这一步。）
 6. **Java 持久状态台账**：Java `game-scene` 新增材料额度与近期战绩持久化到 `player_state.proto` 时，必须按 `PersistentSchemaTool` 追加第 7 代台账 `0007.schema` 并补未知字段往返单测。
 7. **Unity WebGL2 / IL2CPP 约束**：新增客户端适配类纯 C# 实现，不引入线程、`Task.Run`/`Task.Delay`、`Socket`、`HttpClient` 或反射代码生成，并为全部新增 `.cs` 同步生成 `.meta`。
 

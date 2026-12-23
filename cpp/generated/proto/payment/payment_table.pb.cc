@@ -53,11 +53,11 @@ constexpr PaymentTxnRecord::ParseTableT_ PaymentTxnRecord::InternalGenerateParse
     {
       PROTOBUF_FIELD_OFFSET(PaymentTxnRecord, _impl_._has_bits_),
       0, // no _extensions_
-      36, 248,  // max_field_number, fast_idx_mask
+      37, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
       0,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      36,  // num_field_entries
+      37,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -194,7 +194,7 @@ constexpr PaymentTxnRecord::ParseTableT_ PaymentTxnRecord::InternalGenerateParse
         PROTOBUF_FIELD_OFFSET(PaymentTxnRecord, _impl_.channel_order_id_)}},
     }}, {{
       33, 0, 1,
-      65520, 32,
+      65504, 32,
       65535, 65535
     }}, {{
       // uint32 channel = 1;
@@ -269,6 +269,8 @@ constexpr PaymentTxnRecord::ParseTableT_ PaymentTxnRecord::InternalGenerateParse
       {PROTOBUF_FIELD_OFFSET(PaymentTxnRecord, _impl_.finalize_next_ms_), _Internal::kHasBitsOffset + 34, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // string product_id = 36;
       {PROTOBUF_FIELD_OFFSET(PaymentTxnRecord, _impl_.product_id_), _Internal::kHasBitsOffset + 32, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // uint32 work_shard = 37;
+      {PROTOBUF_FIELD_OFFSET(PaymentTxnRecord, _impl_.work_shard_), _Internal::kHasBitsOffset + 36, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
@@ -354,7 +356,8 @@ inline constexpr PaymentTxnRecord::Impl_::Impl_(
             ::_pbi::ConstantInitialized()),
         store_amount_minor_{::uint64_t{0u}},
         finalize_next_ms_{::uint64_t{0u}},
-        finalize_state_{0u} {}
+        finalize_state_{0u},
+        work_shard_{0u} {}
 
 template <typename>
 constexpr PaymentTxnRecord::PaymentTxnRecord(::_pbi::ConstantInitialized,
@@ -616,11 +619,11 @@ constexpr PaymentIntentRecord::ParseTableT_ PaymentIntentRecord::InternalGenerat
     {
       PROTOBUF_FIELD_OFFSET(PaymentIntentRecord, _impl_._has_bits_),
       0, // no _extensions_
-      22, 248,  // max_field_number, fast_idx_mask
+      23, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4290772992,  // skipmap
+      4286578688,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      22,  // num_field_entries
+      23,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -719,7 +722,10 @@ constexpr PaymentIntentRecord::ParseTableT_ PaymentIntentRecord::InternalGenerat
       {::_pbi::TcParser::FastV32S2,
        {432, 17, 0,
         PROTOBUF_FIELD_OFFSET(PaymentIntentRecord, _impl_.minor_age_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 work_shard = 23;
+      {::_pbi::TcParser::FastV32S2,
+       {440, 22, 0,
+        PROTOBUF_FIELD_OFFSET(PaymentIntentRecord, _impl_.work_shard_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -775,6 +781,8 @@ constexpr PaymentIntentRecord::ParseTableT_ PaymentIntentRecord::InternalGenerat
       {PROTOBUF_FIELD_OFFSET(PaymentIntentRecord, _impl_.paid_ms_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 minor_age = 22;
       {PROTOBUF_FIELD_OFFSET(PaymentIntentRecord, _impl_.minor_age_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 work_shard = 23;
+      {PROTOBUF_FIELD_OFFSET(PaymentIntentRecord, _impl_.work_shard_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
@@ -822,7 +830,8 @@ inline constexpr PaymentIntentRecord::Impl_::Impl_(
         sku_id_{::uint64_t{0u}},
         spender_hi_{::uint64_t{0u}},
         spender_lo_{::uint64_t{0u}},
-        paid_ms_{::uint64_t{0u}} {}
+        paid_ms_{::uint64_t{0u}},
+        work_shard_{0u} {}
 
 template <typename>
 constexpr PaymentIntentRecord::PaymentIntentRecord(::_pbi::ConstantInitialized,
@@ -1098,7 +1107,7 @@ const ::uint32_t
         protodesc_cold) = {
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::paymentpb::PaymentIntentRecord, _impl_._has_bits_),
-        25, // hasbit index offset
+        26, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::paymentpb::PaymentIntentRecord, _impl_.order_hi_),
         PROTOBUF_FIELD_OFFSET(::paymentpb::PaymentIntentRecord, _impl_.order_lo_),
         PROTOBUF_FIELD_OFFSET(::paymentpb::PaymentIntentRecord, _impl_.order_id_),
@@ -1121,6 +1130,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::paymentpb::PaymentIntentRecord, _impl_.spender_lo_),
         PROTOBUF_FIELD_OFFSET(::paymentpb::PaymentIntentRecord, _impl_.paid_ms_),
         PROTOBUF_FIELD_OFFSET(::paymentpb::PaymentIntentRecord, _impl_.minor_age_),
+        PROTOBUF_FIELD_OFFSET(::paymentpb::PaymentIntentRecord, _impl_.work_shard_),
         4,
         5,
         0,
@@ -1143,6 +1153,7 @@ const ::uint32_t
         20,
         21,
         17,
+        22,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::paymentpb::PaymentSpendRecord, _impl_._has_bits_),
         6, // hasbit index offset
@@ -1154,7 +1165,7 @@ const ::uint32_t
         2,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::paymentpb::PaymentTxnRecord, _impl_._has_bits_),
-        39, // hasbit index offset
+        40, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::paymentpb::PaymentTxnRecord, _impl_.channel_),
         PROTOBUF_FIELD_OFFSET(::paymentpb::PaymentTxnRecord, _impl_.txn_hi_),
         PROTOBUF_FIELD_OFFSET(::paymentpb::PaymentTxnRecord, _impl_.txn_lo_),
@@ -1191,6 +1202,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::paymentpb::PaymentTxnRecord, _impl_.finalize_state_),
         PROTOBUF_FIELD_OFFSET(::paymentpb::PaymentTxnRecord, _impl_.finalize_next_ms_),
         PROTOBUF_FIELD_OFFSET(::paymentpb::PaymentTxnRecord, _impl_.product_id_),
+        PROTOBUF_FIELD_OFFSET(::paymentpb::PaymentTxnRecord, _impl_.work_shard_),
         14,
         10,
         11,
@@ -1227,6 +1239,7 @@ const ::uint32_t
         35,
         34,
         32,
+        36,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::paymentpb::PaymentChannelCursorRecord, _impl_._has_bits_),
         8, // hasbit index offset
@@ -1245,9 +1258,9 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::paymentpb::PaymentIntentRecord)},
-        {47, sizeof(::paymentpb::PaymentSpendRecord)},
-        {56, sizeof(::paymentpb::PaymentTxnRecord)},
-        {131, sizeof(::paymentpb::PaymentChannelCursorRecord)},
+        {49, sizeof(::paymentpb::PaymentSpendRecord)},
+        {58, sizeof(::paymentpb::PaymentTxnRecord)},
+        {135, sizeof(::paymentpb::PaymentChannelCursorRecord)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -1259,7 +1272,7 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
 const char descriptor_table_protodef_proto_2fpayment_2fpayment_5ftable_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
     "\n!proto/payment/payment_table.proto\022\tpay"
-    "mentpb\032\033proto/db/proto_option.proto\"\243\004\n\023"
+    "mentpb\032\033proto/db/proto_option.proto\"\302\004\n\023"
     "PaymentIntentRecord\022\020\n\010order_hi\030\001 \001(\004\022\020\n"
     "\010order_lo\030\002 \001(\004\022\020\n\010order_id\030\003 \001(\t\022\021\n\tpla"
     "yer_id\030\004 \001(\004\022\017\n\007channel\030\005 \001(\r\022\024\n\014amount_"
@@ -1271,53 +1284,55 @@ const char descriptor_table_protodef_proto_2fpayment_2fpayment_5ftable_2eproto[]
     "ref_ms\030\020 \001(\004\022\016\n\006sku_id\030\021 \001(\004\022\020\n\010payer_id"
     "\030\022 \001(\t\022\022\n\nspender_hi\030\023 \001(\004\022\022\n\nspender_lo"
     "\030\024 \001(\004\022\017\n\007paid_ms\030\025 \001(\004\022\021\n\tminor_age\030\026 \001"
-    "(\r:e\212\222\364\001\016payment_intent\222\222\364\001\021order_hi,ord"
-    "er_lo\332\222\364\0017state,next_check_ms;spender_hi"
-    ",spender_lo,state,paid_ms\"~\n\022PaymentSpen"
-    "dRecord\022\022\n\nspender_hi\030\001 \001(\004\022\022\n\nspender_l"
-    "o\030\002 \001(\004\022\022\n\nupdated_ms\030\003 \001(\004:,\212\222\364\001\rpaymen"
-    "t_spend\222\222\364\001\025spender_hi,spender_lo\"\231\007\n\020Pa"
-    "ymentTxnRecord\022\017\n\007channel\030\001 \001(\r\022\016\n\006txn_h"
-    "i\030\002 \001(\004\022\016\n\006txn_lo\030\003 \001(\004\022\026\n\016transaction_i"
-    "d\030\004 \001(\t\022\020\n\010order_hi\030\005 \001(\004\022\020\n\010order_lo\030\006 "
-    "\001(\004\022\024\n\014out_trade_no\030\007 \001(\t\022\021\n\tplayer_id\030\010"
-    " \001(\004\022\031\n\021paid_amount_minor\030\t \001(\004\022\025\n\rpaid_"
-    "currency\030\n \001(\t\022\017\n\007paid_ms\030\013 \001(\004\022\022\n\nmall_"
-    "state\030\014 \001(\r\022\032\n\022mall_refund_reason\030\r \001(\t\022"
-    "\025\n\rmall_attempts\030\016 \001(\r\022\027\n\017next_attempt_m"
-    "s\030\017 \001(\004\022\027\n\017mall_last_error\030\020 \001(\t\022\024\n\014refu"
-    "nd_state\030\021 \001(\r\022\025\n\rout_refund_no\030\022 \001(\t\022\021\n"
-    "\trefund_id\030\023 \001(\t\022\021\n\trefund_ms\030\024 \001(\004\022\027\n\017r"
-    "efund_attempts\030\025 \001(\r\022\026\n\016refund_next_ms\030\026"
-    " \001(\004\022\031\n\021refund_last_error\030\027 \001(\t\022\022\n\ncreat"
-    "ed_ms\030\030 \001(\004\022\022\n\nupdated_ms\030\031 \001(\004\022\025\n\rfact_"
-    "revision\030\032 \001(\r\022\030\n\020fact_observed_ms\030\033 \001(\004"
-    "\022\025\n\rmall_revision\030\034 \001(\r\022\020\n\010mall_due\030\035 \001("
-    "\r\022\025\n\rchannel_token\030\036 \001(\t\022\030\n\020channel_orde"
-    "r_id\030\037 \001(\t\022\032\n\022store_amount_minor\030  \001(\004\022\026"
-    "\n\016store_currency\030! \001(\t\022\026\n\016finalize_state"
-    "\030\" \001(\r\022\030\n\020finalize_next_ms\030# \001(\004\022\022\n\nprod"
-    "uct_id\030$ \001(\t:g\212\222\364\001\013payment_txn\222\222\364\001\025chann"
-    "el,txn_hi,txn_lo\332\222\364\0018mall_due,next_attem"
-    "pt_ms;finalize_state,finalize_next_ms\"\252\001"
-    "\n\032PaymentChannelCursorRecord\022\017\n\007channel\030"
-    "\001 \001(\r\022\021\n\tcursor_ms\030\002 \001(\004\022\026\n\016lease_until_"
-    "ms\030\003 \001(\004\022\023\n\013lease_owner\030\004 \001(\004\022\022\n\nupdated"
-    "_ms\030\005 \001(\004:\'\212\222\364\001\026payment_channel_cursor\222\222"
-    "\364\001\007channel*\276\001\n\014PayMallState\022\036\n\032PAY_MALL_"
-    "STATE_UNSPECIFIED\020\000\022\032\n\026PAY_MALL_STATE_PE"
-    "NDING\020\001\022\030\n\024PAY_MALL_STATE_BOUND\020\002\022 \n\034PAY"
-    "_MALL_STATE_REFUND_QUEUED\020\003\022\033\n\027PAY_MALL_"
-    "STATE_REJECTED\020\004\022\031\n\025PAY_MALL_STATE_ORPHA"
-    "N\020\005*\247\001\n\016PayRefundState\022\031\n\025PAY_REFUND_STA"
-    "TE_NONE\020\000\022\036\n\032PAY_REFUND_STATE_REQUESTED\020"
-    "\001\022\036\n\032PAY_REFUND_STATE_SUCCEEDED\020\002\022\035\n\031PAY"
-    "_REFUND_STATE_REPORTED\020\003\022\033\n\027PAY_REFUND_S"
-    "TATE_FAILED\020\004*\213\001\n\020PayFinalizeState\022\033\n\027PA"
-    "Y_FINALIZE_STATE_NONE\020\000\022\036\n\032PAY_FINALIZE_"
-    "STATE_PENDING\020\001\022\033\n\027PAY_FINALIZE_STATE_DO"
-    "NE\020\002\022\035\n\031PAY_FINALIZE_STATE_FAILED\020\003B\027Z\025p"
-    "ayment/proto/paymentb\006proto3"
+    "(\r\022\022\n\nwork_shard\030\027 \001(\r:p\212\222\364\001\016payment_int"
+    "ent\222\222\364\001\021order_hi,order_lo\332\222\364\001Bwork_shard"
+    ",state,next_check_ms;spender_hi,spender_"
+    "lo,state,paid_ms\"~\n\022PaymentSpendRecord\022\022"
+    "\n\nspender_hi\030\001 \001(\004\022\022\n\nspender_lo\030\002 \001(\004\022\022"
+    "\n\nupdated_ms\030\003 \001(\004:,\212\222\364\001\rpayment_spend\222\222"
+    "\364\001\025spender_hi,spender_lo\"\303\007\n\020PaymentTxnR"
+    "ecord\022\017\n\007channel\030\001 \001(\r\022\016\n\006txn_hi\030\002 \001(\004\022\016"
+    "\n\006txn_lo\030\003 \001(\004\022\026\n\016transaction_id\030\004 \001(\t\022\020"
+    "\n\010order_hi\030\005 \001(\004\022\020\n\010order_lo\030\006 \001(\004\022\024\n\014ou"
+    "t_trade_no\030\007 \001(\t\022\021\n\tplayer_id\030\010 \001(\004\022\031\n\021p"
+    "aid_amount_minor\030\t \001(\004\022\025\n\rpaid_currency\030"
+    "\n \001(\t\022\017\n\007paid_ms\030\013 \001(\004\022\022\n\nmall_state\030\014 \001"
+    "(\r\022\032\n\022mall_refund_reason\030\r \001(\t\022\025\n\rmall_a"
+    "ttempts\030\016 \001(\r\022\027\n\017next_attempt_ms\030\017 \001(\004\022\027"
+    "\n\017mall_last_error\030\020 \001(\t\022\024\n\014refund_state\030"
+    "\021 \001(\r\022\025\n\rout_refund_no\030\022 \001(\t\022\021\n\trefund_i"
+    "d\030\023 \001(\t\022\021\n\trefund_ms\030\024 \001(\004\022\027\n\017refund_att"
+    "empts\030\025 \001(\r\022\026\n\016refund_next_ms\030\026 \001(\004\022\031\n\021r"
+    "efund_last_error\030\027 \001(\t\022\022\n\ncreated_ms\030\030 \001"
+    "(\004\022\022\n\nupdated_ms\030\031 \001(\004\022\025\n\rfact_revision\030"
+    "\032 \001(\r\022\030\n\020fact_observed_ms\030\033 \001(\004\022\025\n\rmall_"
+    "revision\030\034 \001(\r\022\020\n\010mall_due\030\035 \001(\r\022\025\n\rchan"
+    "nel_token\030\036 \001(\t\022\030\n\020channel_order_id\030\037 \001("
+    "\t\022\032\n\022store_amount_minor\030  \001(\004\022\026\n\016store_c"
+    "urrency\030! \001(\t\022\026\n\016finalize_state\030\" \001(\r\022\030\n"
+    "\020finalize_next_ms\030# \001(\004\022\022\n\nproduct_id\030$ "
+    "\001(\t\022\022\n\nwork_shard\030% \001(\r:}\212\222\364\001\013payment_tx"
+    "n\222\222\364\001\025channel,txn_hi,txn_lo\332\222\364\001Nwork_sha"
+    "rd,mall_due,next_attempt_ms;work_shard,f"
+    "inalize_state,finalize_next_ms\"\252\001\n\032Payme"
+    "ntChannelCursorRecord\022\017\n\007channel\030\001 \001(\r\022\021"
+    "\n\tcursor_ms\030\002 \001(\004\022\026\n\016lease_until_ms\030\003 \001("
+    "\004\022\023\n\013lease_owner\030\004 \001(\004\022\022\n\nupdated_ms\030\005 \001"
+    "(\004:\'\212\222\364\001\026payment_channel_cursor\222\222\364\001\007chan"
+    "nel*\276\001\n\014PayMallState\022\036\n\032PAY_MALL_STATE_U"
+    "NSPECIFIED\020\000\022\032\n\026PAY_MALL_STATE_PENDING\020\001"
+    "\022\030\n\024PAY_MALL_STATE_BOUND\020\002\022 \n\034PAY_MALL_S"
+    "TATE_REFUND_QUEUED\020\003\022\033\n\027PAY_MALL_STATE_R"
+    "EJECTED\020\004\022\031\n\025PAY_MALL_STATE_ORPHAN\020\005*\247\001\n"
+    "\016PayRefundState\022\031\n\025PAY_REFUND_STATE_NONE"
+    "\020\000\022\036\n\032PAY_REFUND_STATE_REQUESTED\020\001\022\036\n\032PA"
+    "Y_REFUND_STATE_SUCCEEDED\020\002\022\035\n\031PAY_REFUND"
+    "_STATE_REPORTED\020\003\022\033\n\027PAY_REFUND_STATE_FA"
+    "ILED\020\004*\213\001\n\020PayFinalizeState\022\033\n\027PAY_FINAL"
+    "IZE_STATE_NONE\020\000\022\036\n\032PAY_FINALIZE_STATE_P"
+    "ENDING\020\001\022\033\n\027PAY_FINALIZE_STATE_DONE\020\002\022\035\n"
+    "\031PAY_FINALIZE_STATE_FAILED\020\003B\027Z\025payment/"
+    "proto/paymentb\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fpayment_2fpayment_5ftable_2eproto_deps[1] = {
@@ -1327,7 +1342,7 @@ static ::absl::once_flag descriptor_table_proto_2fpayment_2fpayment_5ftable_2epr
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fpayment_2fpayment_5ftable_2eproto = {
     false,
     false,
-    2388,
+    2461,
     descriptor_table_protodef_proto_2fpayment_2fpayment_5ftable_2eproto,
     "proto/payment/payment_table.proto",
     &descriptor_table_proto_2fpayment_2fpayment_5ftable_2eproto_once,
@@ -1402,9 +1417,9 @@ PaymentIntentRecord::PaymentIntentRecord(
                offsetof(Impl_, order_hi_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, order_hi_),
-           offsetof(Impl_, paid_ms_) -
+           offsetof(Impl_, work_shard_) -
                offsetof(Impl_, order_hi_) +
-               sizeof(Impl_::paid_ms_));
+               sizeof(Impl_::work_shard_));
 
   // @@protoc_insertion_point(copy_constructor:paymentpb.PaymentIntentRecord)
 }
@@ -1422,9 +1437,9 @@ inline void PaymentIntentRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE aren
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, order_hi_),
            0,
-           offsetof(Impl_, paid_ms_) -
+           offsetof(Impl_, work_shard_) -
                offsetof(Impl_, order_hi_) +
-               sizeof(Impl_::paid_ms_));
+               sizeof(Impl_::work_shard_));
 }
 PaymentIntentRecord::~PaymentIntentRecord() {
   // @@protoc_insertion_point(destructor:paymentpb.PaymentIntentRecord)
@@ -1502,10 +1517,10 @@ PROTOBUF_NOINLINE void PaymentIntentRecord::Clear() {
         reinterpret_cast<char*>(&_impl_.channel_ref_ms_) -
         reinterpret_cast<char*>(&_impl_.channel_)) + sizeof(_impl_.channel_ref_ms_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x003f0000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
     ::memset(&_impl_.check_count_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.paid_ms_) -
-        reinterpret_cast<char*>(&_impl_.check_count_)) + sizeof(_impl_.paid_ms_));
+        reinterpret_cast<char*>(&_impl_.work_shard_) -
+        reinterpret_cast<char*>(&_impl_.check_count_)) + sizeof(_impl_.work_shard_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -1732,6 +1747,15 @@ PROTOBUF_NOINLINE void PaymentIntentRecord::Clear() {
     }
   }
 
+  // uint32 work_shard = 23;
+  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (this_._internal_work_shard() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          23, this_._internal_work_shard(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -1873,7 +1897,7 @@ PROTOBUF_NOINLINE void PaymentIntentRecord::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x003f0000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
     // uint32 check_count = 11;
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_check_count() != 0) {
@@ -1914,6 +1938,13 @@ PROTOBUF_NOINLINE void PaymentIntentRecord::Clear() {
       if (this_._internal_paid_ms() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_paid_ms());
+      }
+    }
+    // uint32 work_shard = 23;
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+      if (this_._internal_work_shard() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_work_shard());
       }
     }
   }
@@ -2034,7 +2065,7 @@ void PaymentIntentRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x003f0000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (from._internal_check_count() != 0) {
         _this->_impl_.check_count_ = from._impl_.check_count_;
@@ -2065,6 +2096,11 @@ void PaymentIntentRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.paid_ms_ = from._impl_.paid_ms_;
       }
     }
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+      if (from._internal_work_shard() != 0) {
+        _this->_impl_.work_shard_ = from._impl_.work_shard_;
+      }
+    }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
@@ -2090,8 +2126,8 @@ void PaymentIntentRecord::InternalSwap(PaymentIntentRecord* PROTOBUF_RESTRICT PR
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.channel_ref_, &other->_impl_.channel_ref_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.payer_id_, &other->_impl_.payer_id_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(PaymentIntentRecord, _impl_.paid_ms_)
-      + sizeof(PaymentIntentRecord::_impl_.paid_ms_)
+      PROTOBUF_FIELD_OFFSET(PaymentIntentRecord, _impl_.work_shard_)
+      + sizeof(PaymentIntentRecord::_impl_.work_shard_)
       - PROTOBUF_FIELD_OFFSET(PaymentIntentRecord, _impl_.order_hi_)>(
           reinterpret_cast<char*>(&_impl_.order_hi_),
           reinterpret_cast<char*>(&other->_impl_.order_hi_));
@@ -2404,9 +2440,9 @@ PaymentTxnRecord::PaymentTxnRecord(
                offsetof(Impl_, store_amount_minor_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, store_amount_minor_),
-           offsetof(Impl_, finalize_state_) -
+           offsetof(Impl_, work_shard_) -
                offsetof(Impl_, store_amount_minor_) +
-               sizeof(Impl_::finalize_state_));
+               sizeof(Impl_::work_shard_));
 
   // @@protoc_insertion_point(copy_constructor:paymentpb.PaymentTxnRecord)
 }
@@ -2438,9 +2474,9 @@ inline void PaymentTxnRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) 
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, store_amount_minor_),
            0,
-           offsetof(Impl_, finalize_state_) -
+           offsetof(Impl_, work_shard_) -
                offsetof(Impl_, store_amount_minor_) +
-               sizeof(Impl_::finalize_state_));
+               sizeof(Impl_::work_shard_));
 }
 PaymentTxnRecord::~PaymentTxnRecord() {
   // @@protoc_insertion_point(destructor:paymentpb.PaymentTxnRecord)
@@ -2558,10 +2594,10 @@ PROTOBUF_NOINLINE void PaymentTxnRecord::Clear() {
   if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     _impl_.product_id_.ClearNonDefaultToEmpty();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000eU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001eU)) {
     ::memset(&_impl_.store_amount_minor_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.finalize_state_) -
-        reinterpret_cast<char*>(&_impl_.store_amount_minor_)) + sizeof(_impl_.finalize_state_));
+        reinterpret_cast<char*>(&_impl_.work_shard_) -
+        reinterpret_cast<char*>(&_impl_.store_amount_minor_)) + sizeof(_impl_.work_shard_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -2925,6 +2961,15 @@ PROTOBUF_NOINLINE void PaymentTxnRecord::Clear() {
     }
   }
 
+  // uint32 work_shard = 37;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (this_._internal_work_shard() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          37, this_._internal_work_shard(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -3183,7 +3228,7 @@ PROTOBUF_NOINLINE void PaymentTxnRecord::Clear() {
     }
   }
   cached_has_bits = this_._impl_._has_bits_[1];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     // string product_id = 36;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_product_id().empty()) {
@@ -3210,6 +3255,13 @@ PROTOBUF_NOINLINE void PaymentTxnRecord::Clear() {
       if (this_._internal_finalize_state() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_finalize_state());
+      }
+    }
+    // uint32 work_shard = 37;
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (this_._internal_work_shard() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_work_shard());
       }
     }
   }
@@ -3443,7 +3495,7 @@ void PaymentTxnRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
     }
   }
   cached_has_bits = from._impl_._has_bits_[1];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!from._internal_product_id().empty()) {
         _this->_internal_set_product_id(from._internal_product_id());
@@ -3466,6 +3518,11 @@ void PaymentTxnRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_finalize_state() != 0) {
         _this->_impl_.finalize_state_ = from._impl_.finalize_state_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (from._internal_work_shard() != 0) {
+        _this->_impl_.work_shard_ = from._impl_.work_shard_;
       }
     }
   }
@@ -3508,8 +3565,8 @@ void PaymentTxnRecord::InternalSwap(PaymentTxnRecord* PROTOBUF_RESTRICT PROTOBUF
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.store_currency_, &other->_impl_.store_currency_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.product_id_, &other->_impl_.product_id_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(PaymentTxnRecord, _impl_.finalize_state_)
-      + sizeof(PaymentTxnRecord::_impl_.finalize_state_)
+      PROTOBUF_FIELD_OFFSET(PaymentTxnRecord, _impl_.work_shard_)
+      + sizeof(PaymentTxnRecord::_impl_.work_shard_)
       - PROTOBUF_FIELD_OFFSET(PaymentTxnRecord, _impl_.store_amount_minor_)>(
           reinterpret_cast<char*>(&_impl_.store_amount_minor_),
           reinterpret_cast<char*>(&other->_impl_.store_amount_minor_));

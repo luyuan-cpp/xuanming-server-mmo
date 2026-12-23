@@ -24,6 +24,7 @@ message RankedPresetTable {
 	repeated uint32 pet_entry_points = 13;
 	uint32 sort = 14;
 	string desc = 15;
+	uint32 min_pvp_team_size = 16;
 }
 
 message RankedPresetTableData {

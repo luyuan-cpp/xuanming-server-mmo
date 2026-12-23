@@ -26,6 +26,8 @@ Middlewares:
       - /player_inbox.PlayerInbox/AckItems
       - /player_inbox.PlayerInbox/EnqueueBattleSettlement
       - /player_inbox.PlayerInbox/LookupBattleSettlement
+      # 好友赠礼入账(scene 签名):正文是礼单与送礼方名字,签名不进日志;结局另有带礼单号的 scene 日志与收件箱指标。
+      - /player_inbox.PlayerInbox/EnqueueCosmeticGiftCredit
 
 # etcd:只给 shared/noderegistry 注册 PlayerInboxNodeService.rpc/...、scene 节点镜像(SceneNodeService.rpc/)
 # 与 shared/killswitch 用。Key 必须显式写空串(契约 D-13):填了会让 go-zero 额外注册 player_inbox.rpc。
@@ -130,7 +132,11 @@ PlayerInbox:
   # v1 **不开** PLAYER_INBOX_MSG_GM_ATTACH_CURRENCY_DEBT(用户拍板 2026-10-16,交接 §6 M2 / M3):scene 挂欠款会合并
   # 同币种旧欠款、并用后来那单覆盖到期时间,挂错之后也没有撤销路径。合并语义、撤销类型与单笔上限做完之前,
   # 把它列进来 config.Validate 拒启;GmSanctionPlayer 对它回 kPlayerInboxDisabled。
-  EnqueueTypes: [PLAYER_INBOX_MSG_BATTLE_SETTLEMENT]
+  # 好友赠礼(2026-12-21 接线,docs/design/fair-monetization-v2-asset-seams.md §2.5 第 1 条、§7)三种一起开:
+  # COSMETIC_GIFT_CREDIT 是 scene 投给受赠方的到账,COSMETIC_GIFT_REFUND 是本服务退款循环投回送礼方的退款,
+  # COSMETIC_GIFT_REVOKE 是送礼方付款被渠道撤销之后、运维发起、本服务撤回循环投给受赠方的撤回。
+  # 开了到账而缺退款或撤回,被拒收的赠礼退不回去、付款被撤销的赠礼收不回来,所以 config.ParseEnqueueTypes 拒启。
+  EnqueueTypes: [PLAYER_INBOX_MSG_BATTLE_SETTLEMENT, PLAYER_INBOX_MSG_COSMETIC_GIFT_CREDIT, PLAYER_INBOX_MSG_COSMETIC_GIFT_REFUND, PLAYER_INBOX_MSG_COSMETIC_GIFT_REVOKE]
   # 条目行全部永久保留(终态行是 request 的永久收据,设计 §9.1),不删。原来的 TerminalRetentionDays、
   # SweepIntervalSeconds 两项 2026-11-12 随空转的清理循环删除;旧配置里还留着也能启动(go-zero 忽略未知键)。
   # 终态行终结满 TerminalPayloadRetentionDays 天后只把载荷置空(收据、内容摘要、原归属照留),0 = 不置空。

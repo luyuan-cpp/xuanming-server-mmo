@@ -115,7 +115,7 @@ public class AssignGateRateLimiter {
         this.randomBelow = randomBelow;
         for (Outcome outcome : Outcome.values()) {
             decisions.put(outcome, Counter.builder("gateway.rate_limit.decisions")
-                    .description("前置限流每次判定的结果")
+                    .description("Front rate limit decisions, one per check, by outcome")
                     .tag("outcome", outcome.label)
                     .register(registry));
         }
@@ -267,7 +267,7 @@ public class AssignGateRateLimiter {
 
     private static Counter failOpenCounter(MeterRegistry registry, String reason) {
         return Counter.builder("gateway.rate_limit.fail_open")
-                .description("放过两个令牌桶的请求数(Redis 出错或熔断期间)")
+                .description("Requests let past both token buckets because Redis failed or the breaker was open, by reason")
                 .tag("reason", reason)
                 .register(registry);
     }

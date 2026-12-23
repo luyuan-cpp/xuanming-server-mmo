@@ -74,4 +74,10 @@ public interface DungeonTableOrBuilder extends
    * @return The roundLimit.
    */
   int getRoundLimit();
+
+  /**
+   * <code>uint32 scale_by_entry_level = 10;</code>
+   * @return The scaleByEntryLevel.
+   */
+  int getScaleByEntryLevel();
 }

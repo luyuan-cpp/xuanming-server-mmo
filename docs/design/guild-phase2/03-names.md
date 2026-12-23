@@ -480,7 +480,7 @@ func Rules() (playername.Rules, playername.GenerateSpec, int /*attempts*/, error
 | RoleNameTaken | 该角色名已被使用,请换一个 | `table.LoginError_kRoleNameTaken` |
 | RoleNameSensitive | 角色名包含不允许使用的词语,请修改 | `table.LoginError_kRoleNameSensitive` |
 
-login 回 `kRoleNameInvalid` 时 `TipInfoMessage.parameters = [min_chars, max_chars]`(十进制字符串),客户端据此显示具体字数。当前组末码 `kLoginTimeout = 2031`,新码由导表器顺延,代码不写数字。Tip.xlsx 有他人未提交改动,导表前 `git status` 核对。
+login 回 `kRoleNameInvalid` 时 `TipInfoMessage.parameters = [min_chars, max_chars]`(十进制字符串),客户端据此显示具体字数。当前组末码 `kLoginTimeout = 2031`(写这一节时的组末码;2031 已于 2026-12-11 退役,见 [tip-code-axis.md](../tip-code-axis.md) §2.11),新码由导表器顺延,代码不写数字。Tip.xlsx 有他人未提交改动,导表前 `git status` 核对。
 
 <!-- s3_names_part4.md -->
 
@@ -488,19 +488,21 @@ login 回 `kRoleNameInvalid` 时 `TipInfoMessage.parameters = [min_chars, max_ch
 
 ## 3.11 login:`createplayerlogic.go` 新顺序
 
+> **2026-12-11 修订**:下文建角各步的故障码原为 `kLoginDataSerializeFailed`(2020),该码已退役,现行一律回 `kLoginCreatePlayerBusy`(2060,fault);读账号目录失败回 `kLoginAccountDataLoadFailed`(2029)。见 [tip-code-axis.md](../tip-code-axis.md) §2.11。本节、后面的测试与客户端说明已按现行码名改写,带日期的历史注保留原文。
+
 顺序改为 **mint → reserve name → register home zone → 围栏写账号 blob**(原稿 register 在 reserve 前:撞名会留下永久 `player:zone:{id}` 幽灵映射,router.go:150 SET NX 无 TTL,回档孤儿报告与合服重映射都会扫到)。reserve 失败只烧掉一个号段 id,不留任何持久状态。
 
 | 步 | 动作 | 失败 |
 |---|---|---|
 | 1-4 | 会话、账号锁(TTL 见下)、读账号 blob(:44-98) | 原样 |
 | 6 / 6a | 角色数上限、职业 / 性别(:101-126) | 原样 |
-| **6a'** | `rules, spec, attempts, err := loadNameRules()`(包变量,默认 `playernamereg.Rules`,测试替换);err → ERROR + `kLoginDataSerializeFailed`。`display, _, v := playername.Normalize(in.Name, rules)`:Invalid → `kRoleNameInvalid`(parameters=[min,max]);Sensitive → `kRoleNameSensitive`;Empty → `requested=""`;OK → `requested=display`。无副作用 | 见左 |
+| **6a'** | `rules, spec, attempts, err := loadNameRules()`(包变量,默认 `playernamereg.Rules`,测试替换);err → ERROR + `kLoginCreatePlayerBusy`。`display, _, v := playername.Normalize(in.Name, rules)`:Invalid → `kRoleNameInvalid`(parameters=[min,max]);Sensitive → `kRoleNameSensitive`;Empty → `requested=""`;OK → `requested=display`。无副作用 | 见左 |
 | 6b | `mintPlayerID`(:131) | 原样 |
 | **6c** | `name, owner, tip := l.reservePlayerName(account, newPlayerId, requested, rules, spec, attempts)`(落码多一个 `rules`:data_service 复检回 `result=2` 时要回 `kRoleNameInvalid`,该 tip 必须带 `[min,max]`) | 见下 |
 | **6c'** | tip=`kRoleNameTaken` 且 owner≠0 且 owner 在 `userAccount.SimplePlayers` 中、其 ClassId/Gender 与本次 classId/gender 相同 → 视为"上次建角响应丢失后的重试":Info `[player-name] create retry matched existing player_id=%d (burned id=%d)`,**不建新角色**,按第 8 步返回当前全量列表、无 tip | — |
 | **6d** | `registerHomeZone`(:145);失败 → `l.releaseName(account, newPlayerId, name, false)` 后返回原 tip | 原样 |
 | 6e | `newPlayer` 增 `Name: name` | — |
-| **7** | Marshal 失败 → releaseName → `kLoginDataSerializeFailed`。写入改 `writeAccountBlobScript`(下)| 见下 |
+| **7** | Marshal 失败 → releaseName → `kLoginCreatePlayerBusy`。写入改 `writeAccountBlobScript`(下)| 见下 |
 | 7b / 8 | 反向映射、返回列表(:171-183,不变) | — |
 
 **6c' 的客户端效果**:CreatePlayerCo 在响应里 diff 不出新 id 时取最后一个角色(GameClient.cs:576-577,已核),直接进入那个已建好的角色。
@@ -510,10 +512,10 @@ login 回 `kRoleNameInvalid` 时 `TipInfoMessage.parameters = [min_chars, max_ch
 - 整体预算 `ctx, cancel := context.WithTimeout(l.ctx, 3*time.Second)`;每次 RPC 再套 `DefaultReserveTimeout`(1s)。(2026-11-11 订正,未编译:整体预算改由建角截止分摊给出,名字这一跳上限 1700ms = 两个单次预算 + 100ms 调度余量、下限 800ms;`DefaultReserveTimeout` 由 1s 改为 800ms。见 [client-request-ordering.md](../client-request-ordering.md) §6.1 的 login CreatePlayer 条与 `go/login/internal/logic/pkg/createbudget`。)
 - `requested != ""`:`Reserve(id, requested)`
   - `Code 0` → 返回;`Code 1` → `kRoleNameTaken` + owner(未插入,不释放);`Code 2` → ERROR(login 与 data_service 规则版本错配)+ `kRoleNameInvalid`。
-  - `ErrUnavailable`(一个 RPC 都没发)→ `kLoginDataSerializeFailed`,**不 Release、不计孤儿**。
-  - `codes.FailedPrecondition`(同 id 已有别名)→ ERROR,不 Release(会删掉另一角色的名字),`kLoginDataSerializeFailed`。
-  - 其它错误(超时 / Unavailable 等,结果未知)→ 名字这一跳剩余预算 ≥ `DefaultReserveTimeout`(800ms;2026-11-11 前为 ≥1s)则**同名重试一次**(同 id 同名幂等:在途 INSERT 若已提交,重试等锁后得 AlreadyOwned=0;若连接被杀、语句回滚,重试直接插入)。重试 0 → 返回;重试 1 → Taken(先前那次必未插入);仍是未知错误 → `l.releaseName(id, requested, true)`,`kLoginDataSerializeFailed`。
-- `requested == ""`:最多 `attempts` 次 `playername.Generate(rand.Reader, spec)`;`1` → 换名再试;`0` → 返回;`2` → ERROR + `kLoginDataSerializeFailed`;未知错误按上面"同名重试一次 → releaseName(uncertain=true)"处理并结束;用尽 → `kLoginDataSerializeFailed`。
+  - `ErrUnavailable`(一个 RPC 都没发)→ `kLoginCreatePlayerBusy`,**不 Release、不计孤儿**。
+  - `codes.FailedPrecondition`(同 id 已有别名)→ ERROR,不 Release(会删掉另一角色的名字),`kLoginCreatePlayerBusy`。
+  - 其它错误(超时 / Unavailable 等,结果未知)→ 名字这一跳剩余预算 ≥ `DefaultReserveTimeout`(800ms;2026-11-11 前为 ≥1s)则**同名重试一次**(同 id 同名幂等:在途 INSERT 若已提交,重试等锁后得 AlreadyOwned=0;若连接被杀、语句回滚,重试直接插入)。重试 0 → 返回;重试 1 → Taken(先前那次必未插入);仍是未知错误 → `l.releaseName(id, requested, true)`,`kLoginCreatePlayerBusy`。
+- `requested == ""`:最多 `attempts` 次 `playername.Generate(rand.Reader, spec)`;`1` → 换名再试;`0` → 返回;`2` → ERROR + `kLoginCreatePlayerBusy`;未知错误按上面"同名重试一次 → releaseName(uncertain=true)"处理并结束;用尽 → `kLoginCreatePlayerBusy`。
 
 ### releaseName(account, id, name, uncertain)(落码首参多 `account`:孤儿日志要带账号)
 
@@ -739,8 +741,8 @@ B3a 不新增客户端可达消息,**不改** MessageLimiter.xlsx、gate 路由�
   4. Taken 且 owner 在账号、class/gender 相同 → 无 tip、账号仍 1 个角色、Register 0;5. owner 在账号但 class 不同 → `kRoleNameTaken`;
   6. 空名:首次 Taken 再次 0 → 名字匹配 `^道友[a-z0-9]{6}$` 且写进账号 blob 与响应;
   7. Reserve 首次 DeadlineExceeded、重试 0 → 成功,Release 0;
-  8. 两次都超时 → Release 立即 1 + 延迟 1(同名),`kLoginDataSerializeFailed`,Register 0;
-  9. FailedPrecondition → Release 0;10. `PlayerNames` 为 nil → `kLoginDataSerializeFailed`、Release 0、orphan 计数不变;
+  8. 两次都超时 → Release 立即 1 + 延迟 1(同名),`kLoginCreatePlayerBusy`,Register 0;
+  9. FailedPrecondition → Release 0;10. `PlayerNames` 为 nil → `kLoginCreatePlayerBusy`、Release 0、orphan 计数不变;
   11. RegisterPlayerZone 失败 → Release 立即 1、延迟 0;
   12. fake Reserve 回调里删掉 `account_lock:create:<acct>` → `kLoginInProgress`、Release 1、账号 blob 未变。
 - `createplayer_homezone_test.go`:`fakeRegisterClient` 增 `ReservePlayerName`(回 0)与 `ReleasePlayerName`(计数);harness 的 `svc.ServiceContext` 加 `PlayerNames: playernamereg.New(fake)` 并设置 `loadNameRules`;`TestCreatePlayer_RegistersHomeZoneThenPersists` 追加断言落盘角色 `Name` 非空;登记失败用例追加断言 Release 调用 1 次。
@@ -875,14 +877,14 @@ public static class RoleNameRules
   4. 按码点遍历(代理对 `char.ConvertToUtf32`):非 `IsAllowedCodePoint` → `"角色名仅限汉字、字母与数字"`;码点数 > 32 → `"角色名过长"`。
   5. `display = s`,true。字数下限上限由服务端 `kRoleNameInvalid` 回显。
 - `TipText`:`KRoleNameInvalid` → parameters≥2 时 `$"角色名需为 {p[0]}–{p[1]} 个字,仅限汉字、字母与数字"`,否则"角色名长度或字符不符合要求,仅限汉字、字母与数字";`KRoleNameTaken` → "该角色名已被使用,请换一个";`KRoleNameSensitive` → "角色名包含不允许使用的词语,请修改"。
-- `RetryableCreateHint`:`KLoginDataSerializeFailed`、`KLoginInProgress`、`KLoginRedisSetFailed` → "服务繁忙,角色未创建,请稍后再试"。
+- `RetryableCreateHint`:`KLoginCreatePlayerBusy`、`KLoginAccountDataLoadFailed`(2026-12-11 加,读账号目录失败时服务端还没开始建)、`KLoginInProgress`、`KLoginRedisSetFailed` → "服务繁忙,角色未创建,请稍后再试"。
 - `RandomName`:`姓 + 名`,姓 80 个、名由两池组成,共 80×(60×60+60)=292,800 种,结果 2–4 字(已脚本核对:单姓 68、池 A 60、池 B 60 均无重复且都在 U+4E00–9FFF;名池不含 管理员客服官方系统运营 任一字;复姓"上官""东方"虽含"官""方",与名池拼接不会构成内置敏感词,由测试断言):
   - 姓(68 单 + 12 复):赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜谢邹喻柏水窦章云苏潘葛范彭郎鲁韦马苗凤花俞任袁柳鲍史唐薛雷贺倪汤殷罗毕郝;慕容、上官、欧阳、司马、诸葛、东方、南宫、独孤、令狐、皇甫、公孙、轩辕
   - 池 A(60):清玄若无青子长听明星逸紫行问凌云风月雪霜寒江秋春夜晨松竹梅兰书墨琴剑歌羽鸿鹤灵素静安宁远怀知思慕景修承天君如惊落流飞映望
   - 池 B(60):尘忌衫歌雪河烟舟道霄澜川岚溪泉峰岳林萧瑶璃珏琳瑜璇华辰曦阳光影声心意情仪然真虚空渊宸翎翊珩砚笙箫弦诗棠蘅芷蔚蕴菡萱茗荷萝
   - 算法:`s = 姓[rng.Next(80)]`;`rng.Next(5) == 0` → `s + B[rng.Next(60)]`,否则 `s + A[rng.Next(60)] + B[rng.Next(60)]`。
 
-> **2026-09-28 落码修正(B3b 客户端)**:`RetryableCreateHint` 覆盖的三个码不变(`KLoginDataSerializeFailed`、`KLoginInProgress`、`KLoginRedisSetFailed`),
+> **2026-09-28 落码修正(B3b 客户端)**:`RetryableCreateHint` 覆盖的三个码不变(2026-12-11 起 `KLoginDataSerializeFailed` 换成 `KLoginCreatePlayerBusy`、另加 `KLoginAccountDataLoadFailed`,见上)(`KLoginDataSerializeFailed`、`KLoginInProgress`、`KLoginRedisSetFailed`),
 > 文案改为 **"服务繁忙，请稍后再试创建角色"**(全角逗号,与界面其它文案一致),不再说"角色未创建"。
 > 原因:写账号 blob 的结果未知时,服务端自己也不确定角色建没建成(§3.11 第 7 步宁可保留登记)。
 > 玩家照原样再点创建是安全的:同名、同职业、同性别的重试会被服务端认作"上次响应丢失"(§3.11 第 6c' 步),直接返回已建好的角色。
@@ -970,7 +972,7 @@ while (true)
   - `"\uD840"`、`"云\uD840"`、`"\uDC00云"` 返回 false、error="角色名包含无效字符"、不抛异常。
   - 读 `Path.Combine(Application.dataPath, "Tests/EditMode/Role/RoleNameCharsetVectors.json")`,`JsonUtility.FromJson<Vectors>`(`[Serializable] class Vectors { public string source; public string[] allowed; public string[] rejected; }`),`IsAllowedCodePoint(Convert.ToInt32(hex, 16))` 与 allowed/rejected 一致。
   - `var rng = new System.Random(12345)` 连续生成 100,000 个 `RandomName`:全部 `TryNormalize` 通过、均不含 管理员/客服/官方/系统/运营、去重后 ≥ 20,000 个(用单一随机流;相邻种子的 `System.Random` 首个输出相关,不用"每种子一个")。
-  - `TipText(KRoleNameInvalid, ["2","12"])` 含 "2–12";无参数时非 null;Taken / Sensitive 非 null;`TipText(0, null)` 为 null;`RetryableCreateHint(KLoginDataSerializeFailed)` 非 null、`RetryableCreateHint(KRoleNameTaken)` 为 null。
+  - `TipText(KRoleNameInvalid, ["2","12"])` 含 "2–12";无参数时非 null;Taken / Sensitive 非 null;`TipText(0, null)` 为 null;`RetryableCreateHint(KLoginCreatePlayerBusy)` 非 null、`RetryableCreateHint(KRoleNameTaken)` 为 null。
   - `RoleFlowUi.DisplayName`:空名回落职业名、有名用名字。
 - `Assets/Tests/EditMode/Guild/GuildUiTests.cs` 加 `MemberDisplayNameFallsBackToIdWhenNameMissing`、`MemberDisplayNameUsesServerName`。
 

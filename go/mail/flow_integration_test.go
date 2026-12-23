@@ -106,7 +106,7 @@ func TestTiDBRealRPCAuthSendOfflineReadClaimAndDeleteProtection(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if report, e := schemamigrate.Up(ctx, install, schemamigrate.Options{Database: database, Tables: data.Tables()}); e != nil || len(report.Manual) > 0 {
+	if report, e := schemamigrate.Up(ctx, install, schemamigrate.Options{Database: database, Tables: data.Tables(), HashPartitions: data.HashPartitions()}); e != nil || len(report.Manual) > 0 {
 		t.Fatalf("schema: %v %+v", e, report)
 	}
 	if err = rolefence.EnsureSchema(ctx, install); err != nil {

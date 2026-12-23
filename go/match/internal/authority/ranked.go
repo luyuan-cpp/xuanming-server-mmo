@@ -31,22 +31,24 @@ import (
 
 const millisPerDay uint64 = 86_400_000
 
+// 换季做到哪一步(match_ranked_season.rollover_stage),名字是已经做完的事;每一步做什么见 ranked_rollover.go。
 const (
-	RolloverStageNone              uint32 = 0
-	RolloverStageAdmissionStopped  uint32 = 1
-	RolloverStageFormationsDrained uint32 = 2
-	RolloverStageRatingsDrained    uint32 = 3
-	RolloverStageRankStopped       uint32 = 4
-	RolloverStageRankDrained       uint32 = 5
-	RolloverStageBoardSealed       uint32 = 6
-	RolloverStageHonorsSnapshot    uint32 = 7
-	RolloverStageDone              uint32 = 8
+	RolloverStageNone             uint32 = 0
+	RolloverStageAdmissionStopped uint32 = 1
+	RolloverStageBattlesSettled   uint32 = 2
+	RolloverStageRankStopped      uint32 = 3
+	RolloverStageRankDrained      uint32 = 4
+	RolloverStageBoardSealed      uint32 = 5
+	RolloverStageNextSeasonOpened uint32 = 6 // 从这一步起新赛季已经开着
+	RolloverStageStandingsKeyed   uint32 = 7
+	RolloverStageHonorsGranted    uint32 = 8
+	RolloverStageDone             uint32 = 9
 )
 
 const (
 	seasonColumns        = "season_id,season_key,rank_generation,source_epoch,rule_version,state,rollover_stage,start_ms,end_ms,rank_board_id,expected_rank_cursor,champion_player_id,champion_name,champion_rating_centi,updated_ms"
-	playerSeasonColumns  = "season_id,player_id,qualified,qualified_at_ms,rating_centi,peak_rating_centi,peak_tier,valid_matches,wins,losses,draws,milestone_bits,honor_bits,final_rank,updated_ms,current_win_streak,best_win_streak"
-	rivalryColumns       = "season_id,player_id,opponent_id,opponent_name,wins,losses,draws,last_outcome,last_battle_id,updated_ms"
+	playerSeasonColumns  = "season_id,player_id,qualified,qualified_at_ms,rating_centi,peak_rating_centi,peak_tier,valid_matches,wins,losses,draws,milestone_bits,honor_bits,final_rank,updated_ms,current_win_streak,best_win_streak,rank_achieved_ms"
+	rivalryColumns       = "season_id,player_id,opponent_id,opponent_name,wins,losses,draws,last_outcome,last_battle_id,updated_ms,decided_battles"
 	featuredBuildColumns = "season_id,build_key_high,build_key_low,build_key,season_seal_id,starter_pet_table_id,core_skill_ids,appearances,wins,high_tier_wins,featured_battle_id,featured_player_id,featured_player_name,featured_rating_centi,featured_team_size,featured_total_rounds,updated_ms"
 )
 
@@ -184,7 +186,7 @@ func scanSeason(row scanner) (*pb.MatchRankedSeasonRecord, error) {
 
 func scanPlayerSeason(row scanner) (*pb.MatchRankedPlayerSeasonRecord, error) {
 	r := &pb.MatchRankedPlayerSeasonRecord{}
-	err := row.Scan(&r.SeasonId, &r.PlayerId, &r.Qualified, &r.QualifiedAtMs, &r.RatingCenti, &r.PeakRatingCenti, &r.PeakTier, &r.ValidMatches, &r.Wins, &r.Losses, &r.Draws, &r.MilestoneBits, &r.HonorBits, &r.FinalRank, &r.UpdatedMs, &r.CurrentWinStreak, &r.BestWinStreak)
+	err := row.Scan(&r.SeasonId, &r.PlayerId, &r.Qualified, &r.QualifiedAtMs, &r.RatingCenti, &r.PeakRatingCenti, &r.PeakTier, &r.ValidMatches, &r.Wins, &r.Losses, &r.Draws, &r.MilestoneBits, &r.HonorBits, &r.FinalRank, &r.UpdatedMs, &r.CurrentWinStreak, &r.BestWinStreak, &r.RankAchievedMs)
 	return r, err
 }
 
@@ -1039,7 +1041,7 @@ func evaluateRankedParticipation(fact *battlepb.BattleParticipationFact, settlem
 }
 
 // ApplyRankedRating 在单一 SQL 事务内完成论剑排位的 Elo 落账、有效参赛与首次亮段判定、4/8/12 展示权益解锁、
-// 本季定向投榜(仅已亮段玩家)与个人排位战果明细(match_ranked_battle)。重复结果严格幂等。
+// 本季定向投榜(仅已亮段玩家)与个人排位战果明细(match_ranked_battle,同时删掉他过期的旧明细)。重复结果严格幂等。
 func (s *Store) ApplyRankedRating(ctx context.Context, event *kafkapb.BattleResultEvent, teamA, teamB []uint64, scoreA float64) (bool, error) {
 	if event == nil || event.BattleId == 0 || len(teamA) == 0 || len(teamB) == 0 || event.GetRankedContext().GetSeasonId() == 0 {
 		return false, errors.New("ranked: missing battle, teams or ranked_context")
@@ -1240,9 +1242,9 @@ func (s *Store) ApplyRankedRating(ctx context.Context, event *kafkapb.BattleResu
 		}
 	}
 
-	// 论剑 V6：内存按 build_key 聚合本局全部有效自养流派贡献，玩家循环结束后统一按 build_key 升序加锁落库，
-	// 并按 battle_id 升序增减 match_battle_report.ref_count，从锁序上彻底杜绝多局并发 AB-BA 死锁与名局回放被 FIFO 误删。
-	var buildDeltas map[string]*featuredBuildMatchDelta
+	// 论剑 V6：按流派聚合本局全部有效自养配招。入账事务只把它留在这一局的待了结行上，由后台成批并进汇总表（mergeFeaturedBuilds）：
+	// 最热门的流派几乎每局都出现，每局都来改它那一行汇总，全服的入账就在这一行上排队。
+	builds := make(map[string]*pb.MatchRankedFeaturedBuildRecord)
 
 	for _, pid := range members {
 		ps := playerSeasons[pid]
@@ -1381,17 +1383,17 @@ func (s *Store) ApplyRankedRating(ctx context.Context, event *kafkapb.BattleResu
 					}
 				}
 			}
+			rankAchieved := achieved
+			if newlyQualified {
+				rankAchieved = qualifiedAt
+			}
 			if _, err = tx.ExecContext(ctx,
-				"INSERT INTO match_ranked_player_season("+playerSeasonColumns+") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) "+
-					"ON DUPLICATE KEY UPDATE qualified=VALUES(qualified),qualified_at_ms=VALUES(qualified_at_ms),rating_centi=VALUES(rating_centi),peak_rating_centi=VALUES(peak_rating_centi),peak_tier=VALUES(peak_tier),valid_matches=VALUES(valid_matches),wins=VALUES(wins),losses=VALUES(losses),draws=VALUES(draws),milestone_bits=VALUES(milestone_bits),updated_ms=VALUES(updated_ms),current_win_streak=VALUES(current_win_streak),best_win_streak=VALUES(best_win_streak)",
-				season.SeasonId, pid, qualifiedAfter, qualifiedAt, afterRating, peakRating, uint32(peakTier), validAfter, wins, losses, draws, bits, ps.HonorBits, ps.FinalRank, stamp, curStreak, bestStreak); err != nil {
+				"INSERT INTO match_ranked_player_season("+playerSeasonColumns+") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) "+
+					"ON DUPLICATE KEY UPDATE qualified=VALUES(qualified),qualified_at_ms=VALUES(qualified_at_ms),rating_centi=VALUES(rating_centi),peak_rating_centi=VALUES(peak_rating_centi),peak_tier=VALUES(peak_tier),valid_matches=VALUES(valid_matches),wins=VALUES(wins),losses=VALUES(losses),draws=VALUES(draws),milestone_bits=VALUES(milestone_bits),updated_ms=VALUES(updated_ms),current_win_streak=VALUES(current_win_streak),best_win_streak=VALUES(best_win_streak),rank_achieved_ms=VALUES(rank_achieved_ms)",
+				season.SeasonId, pid, qualifiedAfter, qualifiedAt, afterRating, peakRating, uint32(peakTier), validAfter, wins, losses, draws, bits, ps.HonorBits, ps.FinalRank, stamp, curStreak, bestStreak, rankAchieved); err != nil {
 				return false, err
 			}
 			if qualifiedAfter {
-				rankAchieved := achieved
-				if newlyQualified {
-					rankAchieved = qualifiedAt
-				}
 				batch.Entries = append(batch.Entries, &rankpb.RankScoreInput{
 					EntityId:     pid,
 					Score:        afterRating,
@@ -1442,10 +1444,7 @@ func (s *Store) ApplyRankedRating(ctx context.Context, event *kafkapb.BattleResu
 			}
 
 			if !rctx.GetUseFreePreset() && participated && st != nil {
-				if buildDeltas == nil {
-					buildDeltas = make(map[string]*featuredBuildMatchDelta, len(members))
-				}
-				collectFeaturedBuildDelta(buildDeltas, cat.Rule().GetTierQingfengCenti(), pid, st, afterRating, playerWon)
+				collectFeaturedBuild(builds, cat.Rule().GetTierQingfengCenti(), pid, st, afterRating, playerWon)
 			}
 		}
 
@@ -1480,12 +1479,13 @@ func (s *Store) ApplyRankedRating(ctx context.Context, event *kafkapb.BattleResu
 		if err = writeRankedBattleRowTx(ctx, tx, view, pid); err != nil {
 			return false, err
 		}
-	}
-
-	if len(buildDeltas) > 0 {
-		if err = applyFeaturedBuildDeltasTx(ctx, tx, season.SeasonId, event.BattleId, teamSize, event.GetTotalRounds(), stamp, buildDeltas); err != nil {
+		if err = trimRankedBattlesTx(ctx, tx, pid, stamp); err != nil {
 			return false, err
 		}
+	}
+
+	if err = settleRankedBattleTx(ctx, tx, event.BattleId, season.SeasonId, featuredBuildsOfBattle(builds, event.BattleId, teamSize, event.GetTotalRounds(), stamp)); err != nil {
+		return false, err
 	}
 
 	unpublishedAfterStop := false
@@ -1546,6 +1546,20 @@ func writeRankedBattleRowTx(ctx context.Context, tx *sql.Tx, view *pb.RankedBatt
 	_, err = tx.ExecContext(ctx,
 		"INSERT IGNORE INTO match_ranked_battle(battle_id,player_id,season_id,settled_at_ms,summary) VALUES(?,?,?,?,?)",
 		view.BattleId, playerID, view.SeasonId, view.SettledAtMs, raw)
+	return err
+}
+
+// 排位单局结算摘要只有刚打完的那一局有人读(结算页、重登补查),更早的没有读者。不删的话每局每人一行,随总局数一直涨。
+const (
+	rankedBattleRetention = 30 * 24 * time.Hour
+	rankedBattleTrimBatch = 20 // 一局只多一行,久别回来的打几局就删完
+)
+
+// trimRankedBattlesTx 删这名玩家过了保留期的结算摘要,至多一批。写新行时才删,所以他最近那一局的行一直在;
+// 调用方已锁着他的评分行,他的两局同时入账时不会互相等。
+func trimRankedBattlesTx(ctx context.Context, tx *sql.Tx, player, stamp uint64) error {
+	_, err := tx.ExecContext(ctx, "DELETE FROM match_ranked_battle WHERE player_id=? AND settled_at_ms<? LIMIT ?",
+		player, stamp-uint64(rankedBattleRetention.Milliseconds()), rankedBattleTrimBatch)
 	return err
 }
 
@@ -1611,7 +1625,7 @@ func (s *Store) writeVoidRankedBattlesTx(ctx context.Context, tx *sql.Tx, f *pb.
 
 func scanRivalryRecord(row scanner) (*pb.MatchRankedRivalryRecord, error) {
 	r := &pb.MatchRankedRivalryRecord{}
-	err := row.Scan(&r.SeasonId, &r.PlayerId, &r.OpponentId, &r.OpponentName, &r.Wins, &r.Losses, &r.Draws, &r.LastOutcome, &r.LastBattleId, &r.UpdatedMs)
+	err := row.Scan(&r.SeasonId, &r.PlayerId, &r.OpponentId, &r.OpponentName, &r.Wins, &r.Losses, &r.Draws, &r.LastOutcome, &r.LastBattleId, &r.UpdatedMs, &r.DecidedBattles)
 	return r, err
 }
 
@@ -1661,14 +1675,15 @@ func nextRivalryRecord(seasonID uint32, playerID, opponentID uint64, opponentNam
 		rec.Losses++
 		rec.LastOutcome = 2
 	}
+	rec.DecidedBattles = rec.Wins + rec.Losses
 	return rec
 }
 
 func upsertRivalryRecordTx(ctx context.Context, tx *sql.Tx, rec *pb.MatchRankedRivalryRecord) error {
 	_, err := tx.ExecContext(ctx,
-		"INSERT INTO match_ranked_rivalry("+rivalryColumns+") VALUES(?,?,?,?,?,?,?,?,?,?) "+
-			"ON DUPLICATE KEY UPDATE opponent_name=IF(VALUES(opponent_name)<>'',VALUES(opponent_name),opponent_name),wins=VALUES(wins),losses=VALUES(losses),draws=VALUES(draws),last_outcome=VALUES(last_outcome),last_battle_id=VALUES(last_battle_id),updated_ms=VALUES(updated_ms)",
-		rec.SeasonId, rec.PlayerId, rec.OpponentId, rec.OpponentName, rec.Wins, rec.Losses, rec.Draws, rec.LastOutcome, rec.LastBattleId, rec.UpdatedMs)
+		"INSERT INTO match_ranked_rivalry("+rivalryColumns+") VALUES(?,?,?,?,?,?,?,?,?,?,?) "+
+			"ON DUPLICATE KEY UPDATE opponent_name=IF(VALUES(opponent_name)<>'',VALUES(opponent_name),opponent_name),wins=VALUES(wins),losses=VALUES(losses),draws=VALUES(draws),last_outcome=VALUES(last_outcome),last_battle_id=VALUES(last_battle_id),updated_ms=VALUES(updated_ms),decided_battles=VALUES(decided_battles)",
+		rec.SeasonId, rec.PlayerId, rec.OpponentId, rec.OpponentName, rec.Wins, rec.Losses, rec.Draws, rec.LastOutcome, rec.LastBattleId, rec.UpdatedMs, rec.DecidedBattles)
 	return err
 }
 
@@ -1713,9 +1728,11 @@ func loadRivalryEncountersForFormationTx(ctx context.Context, tx *sql.Tx, season
 	return out, nil
 }
 
+// loadTopRivals 取这名玩家本季交手最多的几个对手。分出胜负的场数单独存一列、排进索引,只读上榜的几行:
+// 按 wins+losses 现算着排,每次打开大厅都要把他这一季遇到过的对手全读一遍。
 func loadTopRivals(ctx context.Context, q queryer, seasonID uint32, playerID uint64, limit int) ([]*pb.RankedRivalrySummary, error) {
 	rows, err := q.QueryContext(ctx,
-		"SELECT "+rivalryColumns+" FROM match_ranked_rivalry WHERE season_id=? AND player_id=? ORDER BY (wins+losses) DESC,updated_ms DESC LIMIT ?",
+		"SELECT "+rivalryColumns+" FROM match_ranked_rivalry WHERE season_id=? AND player_id=? ORDER BY decided_battles DESC,updated_ms DESC LIMIT ?",
 		seasonID, playerID, limit)
 	if err != nil {
 		return nil, err
@@ -1790,21 +1807,9 @@ func parseCoreSkillIDs(csv string) []uint32 {
 	return out
 }
 
-type featuredBuildMatchDelta struct {
-	buildKey           string
-	seasonSealID       uint32
-	starterPetTableID  uint32
-	coreSkillCSV       string
-	appearances        uint32
-	wins               uint32
-	highTierWins       uint32
-	hasWinner          bool
-	bestWinnerPlayerID uint64
-	bestWinnerName     string
-	bestWinnerRating   int64
-}
-
-func collectFeaturedBuildDelta(deltas map[string]*featuredBuildMatchDelta, tierQingfengCenti uint32, playerID uint64, st *battlepb.BattleSettlementData, afterRating int64, playerWon bool) {
+// collectFeaturedBuild 把一名玩家的配招计进本局的流派汇总:每个流派一条,字段口径与汇总表相同;代表玩家取胜者里分数最高的,
+// 同分取较小的玩家 ID。局级字段(代表战报、人数、回合数、时刻)由 featuredBuildsOfBattle 补。
+func collectFeaturedBuild(builds map[string]*pb.MatchRankedFeaturedBuildRecord, tierQingfengCenti uint32, playerID uint64, st *battlepb.BattleSettlementData, afterRating int64, playerWon bool) {
 	buildKey, csv, _ := canonicalBuildKey(st.GetFinalSeasonSealId(), st.GetStarterPetTableId(), st.GetCoreSkillIds())
 	if buildKey == "" {
 		return
@@ -1813,102 +1818,263 @@ func collectFeaturedBuildDelta(deltas map[string]*featuredBuildMatchDelta, tierQ
 	if highTierMin <= 0 {
 		highTierMin = 152000
 	}
-	d := deltas[buildKey]
-	if d == nil {
-		d = &featuredBuildMatchDelta{
-			buildKey:          buildKey,
-			seasonSealID:      st.GetFinalSeasonSealId(),
-			starterPetTableID: st.GetStarterPetTableId(),
-			coreSkillCSV:      csv,
+	b := builds[buildKey]
+	if b == nil {
+		keyHigh, keyLow := featuredBuildKeyHash(buildKey)
+		b = &pb.MatchRankedFeaturedBuildRecord{
+			BuildKeyHigh:      keyHigh,
+			BuildKeyLow:       keyLow,
+			BuildKey:          buildKey,
+			SeasonSealId:      st.GetFinalSeasonSealId(),
+			StarterPetTableId: st.GetStarterPetTableId(),
+			CoreSkillIds:      csv,
 		}
-		deltas[buildKey] = d
+		builds[buildKey] = b
 	}
-	d.appearances++
-	if playerWon {
-		d.wins++
-		if afterRating >= highTierMin {
-			d.highTierWins++
-		}
-		if !d.hasWinner ||
-			afterRating > d.bestWinnerRating ||
-			(afterRating == d.bestWinnerRating && playerID < d.bestWinnerPlayerID) {
-			d.hasWinner = true
-			d.bestWinnerPlayerID = playerID
-			d.bestWinnerName = st.GetPlayerDisplayName()
-			d.bestWinnerRating = afterRating
-		}
+	b.Appearances++
+	if !playerWon {
+		return
+	}
+	b.Wins++
+	if afterRating >= highTierMin {
+		b.HighTierWins++
+	}
+	if b.FeaturedPlayerId == 0 ||
+		afterRating > b.FeaturedRatingCenti ||
+		(afterRating == b.FeaturedRatingCenti && playerID < b.FeaturedPlayerId) {
+		b.FeaturedPlayerId = playerID
+		b.FeaturedPlayerName = st.GetPlayerDisplayName()
+		b.FeaturedRatingCenti = afterRating
 	}
 }
 
-// applyFeaturedBuildDeltasTx 按 build_key 升序原子落库本局聚合流派计数，仅在本局确有战报正文时更新代表战报，
-// 并在事务末尾按 battle_id 升序统一增减 match_battle_report.ref_count（新代表局 +1 护航、被替换旧局 -1 释放）。
-func applyFeaturedBuildDeltasTx(ctx context.Context, tx *sql.Tx, seasonID uint32, battleID uint64, teamSize, totalRounds uint32, stamp uint64, deltas map[string]*featuredBuildMatchDelta) error {
-	if len(deltas) == 0 {
+// featuredBuildsOfBattle 补上局级字段,按流派键排好序(同一局编出来的字节固定)。
+func featuredBuildsOfBattle(builds map[string]*pb.MatchRankedFeaturedBuildRecord, battleID uint64, teamSize, totalRounds uint32, stamp uint64) []*pb.MatchRankedFeaturedBuildRecord {
+	out := make([]*pb.MatchRankedFeaturedBuildRecord, 0, len(builds))
+	for _, b := range builds {
+		b.FeaturedBattleId = battleID
+		b.FeaturedTeamSize = teamSize
+		b.FeaturedTotalRounds = totalRounds
+		b.UpdatedMs = stamp
+		out = append(out, b)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].BuildKey < out[j].BuildKey })
+	return out
+}
+
+// featuredBuildMergeBattles 一批合并多少局;单测调小它来覆盖跨批。
+var featuredBuildMergeBattles = 200
+
+// mergeFeaturedBuilds 把评分入账时留在 match_ranked_unsettled 上的本局流派增量成批并进汇总表,并完才算这一局彻底了结。
+// 从头到尾走一遍,走完或预算用完就回;中途新来的下一轮再并。
+func (s *Store) mergeFeaturedBuilds(ctx context.Context) error {
+	var after uint64
+	for rankedSeasonBudgetLeft(ctx) {
+		last, err := s.mergeFeaturedBuildPage(ctx, after)
+		if err != nil || last == 0 {
+			return err
+		}
+		after = last
+	}
+	return nil
+}
+
+// mergeFeaturedBuildPage 并 after 之后的一批局,返回这一批的最后一局;没有要并的回 0。
+//
+// 锁序:最新赛季行 → 这批局的待了结行 → 汇总行 → 战报正文(battle_id 升序)。先锁赛季行是为了同一时刻只有一个副本在并:
+// 归属换手那一刻两个副本可能同时进来,各拿到一批;一个还没有汇总行的流派,两边都会当成第一次出现,后写的盖掉先写的。
+func (s *Store) mergeFeaturedBuildPage(ctx context.Context, after uint64) (uint64, error) {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+	var seasonID uint32
+	err = tx.QueryRowContext(ctx, "SELECT season_id FROM match_ranked_season ORDER BY season_id DESC LIMIT 1 FOR UPDATE").Scan(&seasonID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	battles, deltas, err := lockPendingFeaturedBuildsTx(ctx, tx, after)
+	if err != nil || len(battles) == 0 {
+		return 0, err
+	}
+	totals, err := lockFeaturedBuildsTx(ctx, tx, deltas)
+	if err != nil {
+		return 0, err
+	}
+	reports, err := queryUint64Set(ctx, tx, "SELECT battle_id FROM match_battle_report WHERE battle_id IN("+sqlPlaceholders(len(battles))+")", uint64Args(nil, battles)...)
+	if err != nil {
+		return 0, err
+	}
+	reportRefs := foldFeaturedBuilds(totals, deltas, reports)
+	if err = writeFeaturedBuildsTx(ctx, tx, totals); err != nil {
+		return 0, err
+	}
+	if _, err = tx.ExecContext(ctx, "DELETE FROM match_ranked_unsettled WHERE battle_id IN("+sqlPlaceholders(len(battles))+")", uint64Args(nil, battles)...); err != nil {
+		return 0, err
+	}
+	if err = adjustBattleReportRefCountsTx(ctx, tx, reportRefs); err != nil {
+		return 0, err
+	}
+	return battles[len(battles)-1], tx.Commit()
+}
+
+// featuredBuildID 是汇总表的主键。
+type featuredBuildID struct {
+	seasonID        uint32
+	keyHigh, keyLow uint64
+}
+
+func featuredBuildIDOf(b *pb.MatchRankedFeaturedBuildRecord) featuredBuildID {
+	return featuredBuildID{seasonID: b.SeasonId, keyHigh: b.BuildKeyHigh, keyLow: b.BuildKeyLow}
+}
+
+// foldFeaturedBuilds 把一批局的增量加进汇总(还没有汇总行的流派就地补一条),返回战报正文引用数的增减。
+// 本局确有战报正文、且代表玩家分数不低于现任时才换代表战报:新的加一份引用护住正文,被换下的减一份。
+func foldFeaturedBuilds(totals map[featuredBuildID]*pb.MatchRankedFeaturedBuildRecord, deltas []*pb.MatchRankedFeaturedBuildRecord, reports map[uint64]bool) map[uint64]int64 {
+	reportRefs := make(map[uint64]int64)
+	for _, d := range deltas {
+		id := featuredBuildIDOf(d)
+		total := totals[id]
+		if total == nil {
+			total = &pb.MatchRankedFeaturedBuildRecord{
+				SeasonId:          d.SeasonId,
+				BuildKeyHigh:      d.BuildKeyHigh,
+				BuildKeyLow:       d.BuildKeyLow,
+				BuildKey:          d.BuildKey,
+				SeasonSealId:      d.SeasonSealId,
+				StarterPetTableId: d.StarterPetTableId,
+				CoreSkillIds:      d.CoreSkillIds,
+			}
+			totals[id] = total
+		}
+		total.Appearances += d.Appearances
+		total.Wins += d.Wins
+		total.HighTierWins += d.HighTierWins
+		total.UpdatedMs = max(total.UpdatedMs, d.UpdatedMs)
+		if d.FeaturedPlayerId == 0 || !reports[d.FeaturedBattleId] ||
+			(total.FeaturedBattleId != 0 && d.FeaturedRatingCenti < total.FeaturedRatingCenti) {
+			continue
+		}
+		reportRefs[d.FeaturedBattleId]++
+		if total.FeaturedBattleId != 0 {
+			reportRefs[total.FeaturedBattleId]--
+		}
+		total.FeaturedBattleId = d.FeaturedBattleId
+		total.FeaturedPlayerId = d.FeaturedPlayerId
+		total.FeaturedPlayerName = d.FeaturedPlayerName
+		total.FeaturedRatingCenti = d.FeaturedRatingCenti
+		total.FeaturedTeamSize = d.FeaturedTeamSize
+		total.FeaturedTotalRounds = d.FeaturedTotalRounds
+	}
+	return reportRefs
+}
+
+// lockPendingFeaturedBuildsTx 锁住 after 之后一批有流派增量的局(battle_id 升序),返回这批局和其中的全部增量。
+func lockPendingFeaturedBuildsTx(ctx context.Context, tx *sql.Tx, after uint64) ([]uint64, []*pb.MatchRankedFeaturedBuildRecord, error) {
+	rows, err := tx.QueryContext(ctx,
+		"SELECT battle_id,season_id,featured_builds FROM match_ranked_unsettled WHERE battle_id>? AND LENGTH(featured_builds)>0 ORDER BY battle_id LIMIT ? FOR UPDATE",
+		after, featuredBuildMergeBattles)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer rows.Close()
+	var battles []uint64
+	var deltas []*pb.MatchRankedFeaturedBuildRecord
+	for rows.Next() {
+		var battleID uint64
+		var seasonID uint32
+		var raw []byte
+		if err = rows.Scan(&battleID, &seasonID, &raw); err != nil {
+			return nil, nil, err
+		}
+		list := &pb.MatchRankedFeaturedBuildList{}
+		if err = proto.Unmarshal(raw, list); err != nil {
+			return nil, nil, fmt.Errorf("corrupt featured builds of ranked battle %d: %w", battleID, err)
+		}
+		for _, d := range list.Builds {
+			d.SeasonId = seasonID
+		}
+		battles = append(battles, battleID)
+		deltas = append(deltas, list.Builds...)
+	}
+	return battles, deltas, rows.Err()
+}
+
+// lockFeaturedBuildsTx 锁住并读出这批增量涉及的汇总行;还没有汇总行的流派不在结果里。
+func lockFeaturedBuildsTx(ctx context.Context, tx *sql.Tx, deltas []*pb.MatchRankedFeaturedBuildRecord) (map[featuredBuildID]*pb.MatchRankedFeaturedBuildRecord, error) {
+	seen := make(map[featuredBuildID]bool, len(deltas))
+	var keys []string
+	var args []any
+	for _, d := range deltas {
+		id := featuredBuildIDOf(d)
+		if seen[id] {
+			continue
+		}
+		seen[id] = true
+		keys = append(keys, "(?,?,?)")
+		args = append(args, id.seasonID, id.keyHigh, id.keyLow)
+	}
+	totals := make(map[featuredBuildID]*pb.MatchRankedFeaturedBuildRecord, len(keys))
+	if len(keys) == 0 {
+		return totals, nil
+	}
+	rows, err := tx.QueryContext(ctx, "SELECT "+featuredBuildColumns+" FROM match_ranked_featured_build WHERE (season_id,build_key_high,build_key_low) IN("+strings.Join(keys, ",")+") FOR UPDATE", args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		total, err := scanFeaturedBuildRecord(rows)
+		if err != nil {
+			return nil, err
+		}
+		totals[featuredBuildIDOf(total)] = total
+	}
+	return totals, rows.Err()
+}
+
+func writeFeaturedBuildsTx(ctx context.Context, tx *sql.Tx, totals map[featuredBuildID]*pb.MatchRankedFeaturedBuildRecord) error {
+	if len(totals) == 0 {
 		return nil
 	}
-	var one int
-	battleHasReplay := false
-	if err := tx.QueryRowContext(ctx, "SELECT 1 FROM match_battle_report WHERE battle_id=?", battleID).Scan(&one); err == nil {
-		battleHasReplay = true
-	} else if !errors.Is(err, sql.ErrNoRows) {
-		return err
+	args := make([]any, 0, 17*len(totals))
+	for _, b := range totals {
+		args = append(args, b.SeasonId, b.BuildKeyHigh, b.BuildKeyLow, b.BuildKey, b.SeasonSealId, b.StarterPetTableId, b.CoreSkillIds,
+			b.Appearances, b.Wins, b.HighTierWins, b.FeaturedBattleId, b.FeaturedPlayerId,
+			b.FeaturedPlayerName, b.FeaturedRatingCenti, b.FeaturedTeamSize, b.FeaturedTotalRounds, b.UpdatedMs)
 	}
+	_, err := tx.ExecContext(ctx,
+		"INSERT INTO match_ranked_featured_build("+featuredBuildColumns+") VALUES"+sqlRows(len(totals), 17)+
+			" ON DUPLICATE KEY UPDATE appearances=VALUES(appearances),wins=VALUES(wins),high_tier_wins=VALUES(high_tier_wins),featured_battle_id=VALUES(featured_battle_id),featured_player_id=VALUES(featured_player_id),featured_player_name=VALUES(featured_player_name),featured_rating_centi=VALUES(featured_rating_centi),featured_team_size=VALUES(featured_team_size),featured_total_rounds=VALUES(featured_total_rounds),updated_ms=VALUES(updated_ms)",
+		args...)
+	return err
+}
 
-	keys := make([]string, 0, len(deltas))
-	for k := range deltas {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
+// sqlRows 是多行 INSERT 的 VALUES 部分:rows 组括号,每组 columns 个占位符。
+func sqlRows(rows, columns int) string {
+	return strings.TrimSuffix(strings.Repeat("("+sqlPlaceholders(columns)+"),", rows), ",")
+}
 
-	reportRefDelta := make(map[uint64]int64)
-	for _, key := range keys {
-		d := deltas[key]
-		keyHigh, keyLow := featuredBuildKeyHash(d.buildKey)
-		rec, err := scanFeaturedBuildRecord(tx.QueryRowContext(ctx,
-			"SELECT "+featuredBuildColumns+" FROM match_ranked_featured_build WHERE season_id=? AND build_key_high=? AND build_key_low=? AND build_key=? FOR UPDATE",
-			seasonID, keyHigh, keyLow, key))
-		if errors.Is(err, sql.ErrNoRows) {
-			rec = &pb.MatchRankedFeaturedBuildRecord{
-				SeasonId:          seasonID,
-				BuildKeyHigh:      keyHigh,
-				BuildKeyLow:       keyLow,
-				BuildKey:          d.buildKey,
-				SeasonSealId:      d.seasonSealID,
-				StarterPetTableId: d.starterPetTableID,
-				CoreSkillIds:      d.coreSkillCSV,
-			}
-		} else if err != nil {
-			return err
-		}
-		rec.Appearances += d.appearances
-		rec.Wins += d.wins
-		rec.HighTierWins += d.highTierWins
-		if battleHasReplay && d.hasWinner && (rec.FeaturedBattleId == 0 || d.bestWinnerRating >= rec.FeaturedRatingCenti) {
-			oldBattleID := rec.FeaturedBattleId
-			rec.FeaturedBattleId = battleID
-			rec.FeaturedPlayerId = d.bestWinnerPlayerID
-			rec.FeaturedPlayerName = d.bestWinnerName
-			rec.FeaturedRatingCenti = d.bestWinnerRating
-			rec.FeaturedTeamSize = teamSize
-			rec.FeaturedTotalRounds = totalRounds
-			if oldBattleID != battleID {
-				reportRefDelta[battleID]++
-				if oldBattleID != 0 {
-					reportRefDelta[oldBattleID]--
-				}
-			}
-		}
-		rec.UpdatedMs = stamp
-		if _, err = tx.ExecContext(ctx,
-			"INSERT INTO match_ranked_featured_build("+featuredBuildColumns+") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) "+
-				"ON DUPLICATE KEY UPDATE appearances=VALUES(appearances),wins=VALUES(wins),high_tier_wins=VALUES(high_tier_wins),featured_battle_id=VALUES(featured_battle_id),featured_player_id=VALUES(featured_player_id),featured_player_name=VALUES(featured_player_name),featured_rating_centi=VALUES(featured_rating_centi),featured_team_size=VALUES(featured_team_size),featured_total_rounds=VALUES(featured_total_rounds),updated_ms=VALUES(updated_ms)",
-			rec.SeasonId, rec.BuildKeyHigh, rec.BuildKeyLow, rec.BuildKey, rec.SeasonSealId, rec.StarterPetTableId, rec.CoreSkillIds,
-			rec.Appearances, rec.Wins, rec.HighTierWins, rec.FeaturedBattleId, rec.FeaturedPlayerId,
-			rec.FeaturedPlayerName, rec.FeaturedRatingCenti, rec.FeaturedTeamSize, rec.FeaturedTotalRounds, rec.UpdatedMs); err != nil {
-			return err
-		}
+// queryUint64Set 读一列 ID,收成集合。
+func queryUint64Set(ctx context.Context, q queryer, query string, args ...any) (map[uint64]bool, error) {
+	rows, err := q.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, err
 	}
-	return adjustBattleReportRefCountsTx(ctx, tx, reportRefDelta)
+	defer rows.Close()
+	ids := make(map[uint64]bool)
+	for rows.Next() {
+		var id uint64
+		if err = rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		ids[id] = true
+	}
+	return ids, rows.Err()
 }
 
 func (s *Store) loadTopFeaturedBuildsCached(ctx context.Context, seasonID uint32, limit int) ([]*pb.RankedFeaturedBuildView, error) {
@@ -1917,11 +2083,13 @@ func (s *Store) loadTopFeaturedBuildsCached(ctx context.Context, seasonID uint32
 	})
 }
 
+// loadTopFeaturedBuildsQuery 排序的列要与索引 (season_id,high_tier_wins,wins,featured_rating_centi) 一致,才能倒着读索引、够数就停;
+// 多排一列索引里没有的,就要把整季的流派都读出来排一遍。
 func loadTopFeaturedBuildsQuery(ctx context.Context, q interface {
 	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
 }, seasonID uint32, limit int) ([]*pb.RankedFeaturedBuildView, error) {
 	rows, err := q.QueryContext(ctx,
-		"SELECT "+featuredBuildColumns+" FROM match_ranked_featured_build WHERE season_id=? AND wins>0 ORDER BY high_tier_wins DESC,wins DESC,featured_rating_centi DESC,updated_ms DESC LIMIT ?",
+		"SELECT "+featuredBuildColumns+" FROM match_ranked_featured_build WHERE season_id=? AND wins>0 ORDER BY high_tier_wins DESC,wins DESC,featured_rating_centi DESC LIMIT ?",
 		seasonID, limit)
 	if err != nil {
 		return nil, err
@@ -2026,10 +2194,14 @@ func isEligibleRankedRematchFormation(f *pb.MatchFormationRecord, challengerID, 
 }
 
 // isFeaturedRankedReplayAllowed 允许全服玩家观摩「问道名局」高段热门流派代表战报（fail-closed：仅查 featured_battle_id 索引）。
-func (s *Store) isFeaturedRankedReplayAllowed(ctx context.Context, battleID uint64) bool {
+func (s *Store) isFeaturedRankedReplayAllowed(ctx context.Context, battleID uint64) (bool, error) {
 	if s == nil || s.DB == nil || battleID == 0 {
-		return false
+		return false, nil
 	}
 	var one int
-	return s.DB.QueryRowContext(ctx, "SELECT 1 FROM match_ranked_featured_build WHERE featured_battle_id=? LIMIT 1", battleID).Scan(&one) == nil
+	err := s.DB.QueryRowContext(ctx, "SELECT 1 FROM match_ranked_featured_build WHERE featured_battle_id=? LIMIT 1", battleID).Scan(&one)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	return err == nil, err
 }

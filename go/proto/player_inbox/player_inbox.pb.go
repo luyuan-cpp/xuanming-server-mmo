@@ -81,6 +81,10 @@ const (
 	// 收件箱自己产出的好友赠礼退款:到账被受赠方拒收、或受赠方删角时,由退款发件表(player_inbox_gift_refund)投给送礼方;
 	// request_id = 礼单号(docs/design/fair-monetization-v2-asset-seams.md §2.3 第 4 条)。
 	PlayerInboxProducerKind_PLAYER_INBOX_PRODUCER_INBOX_GIFT_REFUND PlayerInboxProducerKind = 4
+	// 收件箱自己产出的好友赠礼撤回:送礼方的付款被渠道撤销、运维经 RevokeCosmeticGifts 发起之后,由赠礼台账
+	// (player_inbox_gift_ledger)在到账条目 APPLIED 之后投给受赠方;request_id = 礼单号(同一文档 §7)。
+	// 与入账(受赠方, SCENE, 礼单号)分开生产方,同一受赠方同一礼单号不会撞成内容冲突。
+	PlayerInboxProducerKind_PLAYER_INBOX_PRODUCER_INBOX_GIFT_REVOKE PlayerInboxProducerKind = 5
 )
 
 // Enum value maps for PlayerInboxProducerKind.
@@ -91,6 +95,7 @@ var (
 		2: "PLAYER_INBOX_PRODUCER_MATCH",
 		3: "PLAYER_INBOX_PRODUCER_SCENE",
 		4: "PLAYER_INBOX_PRODUCER_INBOX_GIFT_REFUND",
+		5: "PLAYER_INBOX_PRODUCER_INBOX_GIFT_REVOKE",
 	}
 	PlayerInboxProducerKind_value = map[string]int32{
 		"PLAYER_INBOX_PRODUCER_UNSPECIFIED":       0,
@@ -98,6 +103,7 @@ var (
 		"PLAYER_INBOX_PRODUCER_MATCH":             2,
 		"PLAYER_INBOX_PRODUCER_SCENE":             3,
 		"PLAYER_INBOX_PRODUCER_INBOX_GIFT_REFUND": 4,
+		"PLAYER_INBOX_PRODUCER_INBOX_GIFT_REVOKE": 5,
 	}
 )
 
@@ -136,7 +142,8 @@ const (
 	// GM 处置:由玩家当前 owner scene 在接管完成后严格按 seq 执行(封锁与解封的先后不能颠倒,设计 §2.2)。
 	PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_GM_SANCTION       PlayerInboxDomain = 1
 	PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_BATTLE_SETTLEMENT PlayerInboxDomain = 2
-	// 好友纯外观/手记典藏赠礼到账与竞态退还域（绝不双人直接改存档，遵守 Actor 边界）。
+	// 好友纯外观/手记典藏赠礼的到账、竞态退还与渠道拒付撤回域（绝不双人直接改存档，遵守 Actor 边界）。
+	// 整个域不许运维作废（Store.Void）；删角不等它，由收尾作废。
 	PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_COSMETIC_GIFT PlayerInboxDomain = 3
 )
 
@@ -206,7 +213,9 @@ const (
 	PlayerInboxMessageType_PLAYER_INBOX_MSG_COSMETIC_GIFT_CREDIT PlayerInboxMessageType = 7
 	// 好友赠礼退款,只由收件箱的退款发件表产出(生产方 INBOX_GIFT_REFUND,按礼单号幂等防双退)。
 	PlayerInboxMessageType_PLAYER_INBOX_MSG_COSMETIC_GIFT_REFUND PlayerInboxMessageType = 8
-	// 渠道退款/黑卡撤单连坐精准回收受赠外观位图或回退未领手记典藏态（归属 GM_SANCTION 严格顺序执行）。
+	// 送礼方付款被渠道撤销(拒付、黑卡)之后收回受赠的外观拥有位或回退手记典藏,只由赠礼台账的撤回循环产出
+	// (生产方 INBOX_GIFT_REVOKE,按礼单号幂等)。在赠礼域:排在被撤的到账之后执行,也不挡受赠方删角
+	// (docs/design/fair-monetization-v2-asset-seams.md §7.6;2026-12-21 由 GM_SANCTION 挪来,此前没有生产者、库里没有这类条目)。
 	PlayerInboxMessageType_PLAYER_INBOX_MSG_COSMETIC_GIFT_REVOKE PlayerInboxMessageType = 9
 )
 
@@ -323,6 +332,63 @@ func (PlayerInboxItemState) EnumDescriptor() ([]byte, []int) {
 	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{4}
 }
 
+// 赠礼台账一行的撤回进度(player_inbox_gift_ledger.revoke_state 存 uint32;
+// docs/design/fair-monetization-v2-asset-seams.md §7.4)。
+type PlayerInboxGiftRevokeState int32
+
+const (
+	PlayerInboxGiftRevokeState_PLAYER_INBOX_GIFT_REVOKE_NONE       PlayerInboxGiftRevokeState = 0 // 没发起
+	PlayerInboxGiftRevokeState_PLAYER_INBOX_GIFT_REVOKE_REQUESTED  PlayerInboxGiftRevokeState = 1 // 已发起:等到账终局,或投撤回失败后在退避重试
+	PlayerInboxGiftRevokeState_PLAYER_INBOX_GIFT_REVOKE_ISSUED     PlayerInboxGiftRevokeState = 2 // 撤回已入受赠方收件箱(新建或 DUPLICATE);执行结局看那一条
+	PlayerInboxGiftRevokeState_PLAYER_INBOX_GIFT_REVOKE_NOT_NEEDED PlayerInboxGiftRevokeState = 3 // 不用撤:到账被拒收 / 作废(已退款给送礼方),或受赠方已注销
+	PlayerInboxGiftRevokeState_PLAYER_INBOX_GIFT_REVOKE_MANUAL     PlayerInboxGiftRevokeState = 4 // 转人工:到账结局未知、到账收据缺失或同号内容冲突(都告警)
+)
+
+// Enum value maps for PlayerInboxGiftRevokeState.
+var (
+	PlayerInboxGiftRevokeState_name = map[int32]string{
+		0: "PLAYER_INBOX_GIFT_REVOKE_NONE",
+		1: "PLAYER_INBOX_GIFT_REVOKE_REQUESTED",
+		2: "PLAYER_INBOX_GIFT_REVOKE_ISSUED",
+		3: "PLAYER_INBOX_GIFT_REVOKE_NOT_NEEDED",
+		4: "PLAYER_INBOX_GIFT_REVOKE_MANUAL",
+	}
+	PlayerInboxGiftRevokeState_value = map[string]int32{
+		"PLAYER_INBOX_GIFT_REVOKE_NONE":       0,
+		"PLAYER_INBOX_GIFT_REVOKE_REQUESTED":  1,
+		"PLAYER_INBOX_GIFT_REVOKE_ISSUED":     2,
+		"PLAYER_INBOX_GIFT_REVOKE_NOT_NEEDED": 3,
+		"PLAYER_INBOX_GIFT_REVOKE_MANUAL":     4,
+	}
+)
+
+func (x PlayerInboxGiftRevokeState) Enum() *PlayerInboxGiftRevokeState {
+	p := new(PlayerInboxGiftRevokeState)
+	*p = x
+	return p
+}
+
+func (x PlayerInboxGiftRevokeState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (PlayerInboxGiftRevokeState) Descriptor() protoreflect.EnumDescriptor {
+	return file_proto_player_inbox_player_inbox_proto_enumTypes[5].Descriptor()
+}
+
+func (PlayerInboxGiftRevokeState) Type() protoreflect.EnumType {
+	return &file_proto_player_inbox_player_inbox_proto_enumTypes[5]
+}
+
+func (x PlayerInboxGiftRevokeState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use PlayerInboxGiftRevokeState.Descriptor instead.
+func (PlayerInboxGiftRevokeState) EnumDescriptor() ([]byte, []int) {
+	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{5}
+}
+
 // 服务端挂在已投递条目上的指令。服务端不单方面终结已投递的条目,只挂指令由消费方裁决(IB-5)。
 type PlayerInboxDirective int32
 
@@ -354,11 +420,11 @@ func (x PlayerInboxDirective) String() string {
 }
 
 func (PlayerInboxDirective) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_player_inbox_player_inbox_proto_enumTypes[5].Descriptor()
+	return file_proto_player_inbox_player_inbox_proto_enumTypes[6].Descriptor()
 }
 
 func (PlayerInboxDirective) Type() protoreflect.EnumType {
-	return &file_proto_player_inbox_player_inbox_proto_enumTypes[5]
+	return &file_proto_player_inbox_player_inbox_proto_enumTypes[6]
 }
 
 func (x PlayerInboxDirective) Number() protoreflect.EnumNumber {
@@ -367,7 +433,7 @@ func (x PlayerInboxDirective) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PlayerInboxDirective.Descriptor instead.
 func (PlayerInboxDirective) EnumDescriptor() ([]byte, []int) {
-	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{5}
+	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{6}
 }
 
 type PlayerInboxVoidReason int32
@@ -403,11 +469,11 @@ func (x PlayerInboxVoidReason) String() string {
 }
 
 func (PlayerInboxVoidReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_player_inbox_player_inbox_proto_enumTypes[6].Descriptor()
+	return file_proto_player_inbox_player_inbox_proto_enumTypes[7].Descriptor()
 }
 
 func (PlayerInboxVoidReason) Type() protoreflect.EnumType {
-	return &file_proto_player_inbox_player_inbox_proto_enumTypes[6]
+	return &file_proto_player_inbox_player_inbox_proto_enumTypes[7]
 }
 
 func (x PlayerInboxVoidReason) Number() protoreflect.EnumNumber {
@@ -416,7 +482,7 @@ func (x PlayerInboxVoidReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PlayerInboxVoidReason.Descriptor instead.
 func (PlayerInboxVoidReason) EnumDescriptor() ([]byte, []int) {
-	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{6}
+	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{7}
 }
 
 type PlayerInboxFinalizer int32
@@ -457,11 +523,11 @@ func (x PlayerInboxFinalizer) String() string {
 }
 
 func (PlayerInboxFinalizer) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_player_inbox_player_inbox_proto_enumTypes[7].Descriptor()
+	return file_proto_player_inbox_player_inbox_proto_enumTypes[8].Descriptor()
 }
 
 func (PlayerInboxFinalizer) Type() protoreflect.EnumType {
-	return &file_proto_player_inbox_player_inbox_proto_enumTypes[7]
+	return &file_proto_player_inbox_player_inbox_proto_enumTypes[8]
 }
 
 func (x PlayerInboxFinalizer) Number() protoreflect.EnumNumber {
@@ -470,7 +536,7 @@ func (x PlayerInboxFinalizer) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PlayerInboxFinalizer.Descriptor instead.
 func (PlayerInboxFinalizer) EnumDescriptor() ([]byte, []int) {
-	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{7}
+	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{8}
 }
 
 // 消费方报告的结局。
@@ -513,11 +579,11 @@ func (x PlayerInboxOutcome) String() string {
 }
 
 func (PlayerInboxOutcome) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_player_inbox_player_inbox_proto_enumTypes[8].Descriptor()
+	return file_proto_player_inbox_player_inbox_proto_enumTypes[9].Descriptor()
 }
 
 func (PlayerInboxOutcome) Type() protoreflect.EnumType {
-	return &file_proto_player_inbox_player_inbox_proto_enumTypes[8]
+	return &file_proto_player_inbox_player_inbox_proto_enumTypes[9]
 }
 
 func (x PlayerInboxOutcome) Number() protoreflect.EnumNumber {
@@ -526,7 +592,7 @@ func (x PlayerInboxOutcome) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PlayerInboxOutcome.Descriptor instead.
 func (PlayerInboxOutcome) EnumDescriptor() ([]byte, []int) {
-	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{8}
+	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{9}
 }
 
 // owner_epoch 围栏判定(设计 §7.8)。
@@ -578,11 +644,11 @@ func (x PlayerInboxFenceVerdict) String() string {
 }
 
 func (PlayerInboxFenceVerdict) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_player_inbox_player_inbox_proto_enumTypes[9].Descriptor()
+	return file_proto_player_inbox_player_inbox_proto_enumTypes[10].Descriptor()
 }
 
 func (PlayerInboxFenceVerdict) Type() protoreflect.EnumType {
-	return &file_proto_player_inbox_player_inbox_proto_enumTypes[9]
+	return &file_proto_player_inbox_player_inbox_proto_enumTypes[10]
 }
 
 func (x PlayerInboxFenceVerdict) Number() protoreflect.EnumNumber {
@@ -591,7 +657,7 @@ func (x PlayerInboxFenceVerdict) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PlayerInboxFenceVerdict.Descriptor instead.
 func (PlayerInboxFenceVerdict) EnumDescriptor() ([]byte, []int) {
-	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{9}
+	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{10}
 }
 
 // Ack 的逐条结果(设计 §7.8 Ack 表)。
@@ -643,11 +709,11 @@ func (x PlayerInboxAckResult) String() string {
 }
 
 func (PlayerInboxAckResult) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_player_inbox_player_inbox_proto_enumTypes[10].Descriptor()
+	return file_proto_player_inbox_player_inbox_proto_enumTypes[11].Descriptor()
 }
 
 func (PlayerInboxAckResult) Type() protoreflect.EnumType {
-	return &file_proto_player_inbox_player_inbox_proto_enumTypes[10]
+	return &file_proto_player_inbox_player_inbox_proto_enumTypes[11]
 }
 
 func (x PlayerInboxAckResult) Number() protoreflect.EnumNumber {
@@ -656,7 +722,7 @@ func (x PlayerInboxAckResult) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PlayerInboxAckResult.Descriptor instead.
 func (PlayerInboxAckResult) EnumDescriptor() ([]byte, []int) {
-	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{10}
+	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{11}
 }
 
 // 域规格:挂在 PlayerInboxDomain 的枚举值上。
@@ -1049,9 +1115,10 @@ type CosmeticGiftRefundPayload struct {
 	GiftId            uint64                 `protobuf:"varint,1,opt,name=gift_id,json=giftId,proto3" json:"gift_id,omitempty"`
 	RecipientPlayerId uint64                 `protobuf:"varint,2,opt,name=recipient_player_id,json=recipientPlayerId,proto3" json:"recipient_player_id,omitempty"`
 	RefundDiamond     uint64                 `protobuf:"varint,3,opt,name=refund_diamond,json=refundDiamond,proto3" json:"refund_diamond,omitempty"`
-	Reason            string                 `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// recipient_already_owned / recipient_grant_rejected / recipient_removed(gift_refund.go);scene 只认第一个,据此在退款信里写明对方已经拥有。
+	Reason        string `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CosmeticGiftRefundPayload) Reset() {
@@ -1197,6 +1264,178 @@ func (x *CosmeticGiftRevokePayload) GetReason() string {
 	return ""
 }
 
+// 好友赠礼入账。正文由送礼方存档里的待投递记录逐字段重建:同一张礼单每次重投的字节相同,
+// 收件箱按(受赠方, SCENE, 礼单号)判重,重投得 DUPLICATE。重投只能重签 auth,不得改正文或签发时刻。
+type CosmeticGiftCreditInboxRequest struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	RecipientPlayerId uint64                 `protobuf:"varint,1,opt,name=recipient_player_id,json=recipientPlayerId,proto3" json:"recipient_player_id,omitempty"`
+	IssuedAtMs        uint64                 `protobuf:"varint,2,opt,name=issued_at_ms,json=issuedAtMs,proto3" json:"issued_at_ms,omitempty"`       // 待投递记录里的签发时刻(扣灵石那一刻),不是这次投递的时刻
+	CreditPayload     []byte                 `protobuf:"bytes,3,opt,name=credit_payload,json=creditPayload,proto3" json:"credit_payload,omitempty"` // 序列化后的 CosmeticGiftCreditPayload;收件箱存的就是这份字节
+	Auth              *base.ServiceCallAuth  `protobuf:"bytes,4,opt,name=auth,proto3" json:"auth,omitempty"`                                        // scene 签名,绑定整份请求
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *CosmeticGiftCreditInboxRequest) Reset() {
+	*x = CosmeticGiftCreditInboxRequest{}
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CosmeticGiftCreditInboxRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CosmeticGiftCreditInboxRequest) ProtoMessage() {}
+
+func (x *CosmeticGiftCreditInboxRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CosmeticGiftCreditInboxRequest.ProtoReflect.Descriptor instead.
+func (*CosmeticGiftCreditInboxRequest) Descriptor() ([]byte, []int) {
+	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *CosmeticGiftCreditInboxRequest) GetRecipientPlayerId() uint64 {
+	if x != nil {
+		return x.RecipientPlayerId
+	}
+	return 0
+}
+
+func (x *CosmeticGiftCreditInboxRequest) GetIssuedAtMs() uint64 {
+	if x != nil {
+		return x.IssuedAtMs
+	}
+	return 0
+}
+
+func (x *CosmeticGiftCreditInboxRequest) GetCreditPayload() []byte {
+	if x != nil {
+		return x.CreditPayload
+	}
+	return nil
+}
+
+func (x *CosmeticGiftCreditInboxRequest) GetAuth() *base.ServiceCallAuth {
+	if x != nil {
+		return x.Auth
+	}
+	return nil
+}
+
+// error_message 为空 = 收下(created=true 新建,false = 同一张礼单早已收下,DUPLICATE)。
+// 非空是业务结局(角色已删除、签发过期、满箱、同号冲突、校验不过);存储与传输故障走 gRPC 状态,不在这里。
+type CosmeticGiftCreditInboxResponse struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	ErrorMessage      *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	RecipientPlayerId uint64                 `protobuf:"varint,2,opt,name=recipient_player_id,json=recipientPlayerId,proto3" json:"recipient_player_id,omitempty"` // 原样回显
+	GiftId            uint64                 `protobuf:"varint,3,opt,name=gift_id,json=giftId,proto3" json:"gift_id,omitempty"`                                    // 原样回显(载荷里的礼单号)
+	Seq               uint64                 `protobuf:"varint,4,opt,name=seq,proto3" json:"seq,omitempty"`                                                        // 收下时的条目 seq
+	Created           bool                   `protobuf:"varint,5,opt,name=created,proto3" json:"created,omitempty"`
+	State             PlayerInboxItemState   `protobuf:"varint,6,opt,name=state,proto3,enum=player_inbox.PlayerInboxItemState" json:"state,omitempty"` // 收下时条目的当前状态
+	RequestDigest     string                 `protobuf:"bytes,7,opt,name=request_digest,json=requestDigest,proto3" json:"request_digest,omitempty"`    // 这份回执对应的请求摘要,scene 核对后才采信
+	Auth              *base.ServiceCallAuth  `protobuf:"bytes,8,opt,name=auth,proto3" json:"auth,omitempty"`                                           // 收件箱对回执的签名(方法名 + "/reply")
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *CosmeticGiftCreditInboxResponse) Reset() {
+	*x = CosmeticGiftCreditInboxResponse{}
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CosmeticGiftCreditInboxResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CosmeticGiftCreditInboxResponse) ProtoMessage() {}
+
+func (x *CosmeticGiftCreditInboxResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CosmeticGiftCreditInboxResponse.ProtoReflect.Descriptor instead.
+func (*CosmeticGiftCreditInboxResponse) Descriptor() ([]byte, []int) {
+	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *CosmeticGiftCreditInboxResponse) GetErrorMessage() *base.TipInfoMessage {
+	if x != nil {
+		return x.ErrorMessage
+	}
+	return nil
+}
+
+func (x *CosmeticGiftCreditInboxResponse) GetRecipientPlayerId() uint64 {
+	if x != nil {
+		return x.RecipientPlayerId
+	}
+	return 0
+}
+
+func (x *CosmeticGiftCreditInboxResponse) GetGiftId() uint64 {
+	if x != nil {
+		return x.GiftId
+	}
+	return 0
+}
+
+func (x *CosmeticGiftCreditInboxResponse) GetSeq() uint64 {
+	if x != nil {
+		return x.Seq
+	}
+	return 0
+}
+
+func (x *CosmeticGiftCreditInboxResponse) GetCreated() bool {
+	if x != nil {
+		return x.Created
+	}
+	return false
+}
+
+func (x *CosmeticGiftCreditInboxResponse) GetState() PlayerInboxItemState {
+	if x != nil {
+		return x.State
+	}
+	return PlayerInboxItemState_PLAYER_INBOX_ITEM_UNSPECIFIED
+}
+
+func (x *CosmeticGiftCreditInboxResponse) GetRequestDigest() string {
+	if x != nil {
+		return x.RequestDigest
+	}
+	return ""
+}
+
+func (x *CosmeticGiftCreditInboxResponse) GetAuth() *base.ServiceCallAuth {
+	if x != nil {
+		return x.Auth
+	}
+	return nil
+}
+
 // 固定原归属与签发时间；重投只能重签 auth，不得刷新正文或借当前目录补权。
 type BattleSettlementInboxRequest struct {
 	state                 protoimpl.MessageState `protogen:"open.v1"`
@@ -1213,7 +1452,7 @@ type BattleSettlementInboxRequest struct {
 
 func (x *BattleSettlementInboxRequest) Reset() {
 	*x = BattleSettlementInboxRequest{}
-	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[8]
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1225,7 +1464,7 @@ func (x *BattleSettlementInboxRequest) String() string {
 func (*BattleSettlementInboxRequest) ProtoMessage() {}
 
 func (x *BattleSettlementInboxRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[8]
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1238,7 +1477,7 @@ func (x *BattleSettlementInboxRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BattleSettlementInboxRequest.ProtoReflect.Descriptor instead.
 func (*BattleSettlementInboxRequest) Descriptor() ([]byte, []int) {
-	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{8}
+	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *BattleSettlementInboxRequest) GetPlayerId() uint64 {
@@ -1306,7 +1545,7 @@ type BattleSettlementInboxResponse struct {
 
 func (x *BattleSettlementInboxResponse) Reset() {
 	*x = BattleSettlementInboxResponse{}
-	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[9]
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1318,7 +1557,7 @@ func (x *BattleSettlementInboxResponse) String() string {
 func (*BattleSettlementInboxResponse) ProtoMessage() {}
 
 func (x *BattleSettlementInboxResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[9]
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1331,7 +1570,7 @@ func (x *BattleSettlementInboxResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BattleSettlementInboxResponse.ProtoReflect.Descriptor instead.
 func (*BattleSettlementInboxResponse) Descriptor() ([]byte, []int) {
-	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{9}
+	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *BattleSettlementInboxResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -1407,7 +1646,7 @@ type FetchPlayerInboxRequest struct {
 
 func (x *FetchPlayerInboxRequest) Reset() {
 	*x = FetchPlayerInboxRequest{}
-	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[10]
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1419,7 +1658,7 @@ func (x *FetchPlayerInboxRequest) String() string {
 func (*FetchPlayerInboxRequest) ProtoMessage() {}
 
 func (x *FetchPlayerInboxRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[10]
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1432,7 +1671,7 @@ func (x *FetchPlayerInboxRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchPlayerInboxRequest.ProtoReflect.Descriptor instead.
 func (*FetchPlayerInboxRequest) Descriptor() ([]byte, []int) {
-	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{10}
+	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *FetchPlayerInboxRequest) GetPlayerId() uint64 {
@@ -1514,7 +1753,7 @@ type PlayerInboxItem struct {
 
 func (x *PlayerInboxItem) Reset() {
 	*x = PlayerInboxItem{}
-	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[11]
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1526,7 +1765,7 @@ func (x *PlayerInboxItem) String() string {
 func (*PlayerInboxItem) ProtoMessage() {}
 
 func (x *PlayerInboxItem) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[11]
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1539,7 +1778,7 @@ func (x *PlayerInboxItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlayerInboxItem.ProtoReflect.Descriptor instead.
 func (*PlayerInboxItem) Descriptor() ([]byte, []int) {
-	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{11}
+	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *PlayerInboxItem) GetSeq() uint64 {
@@ -1613,7 +1852,7 @@ type FetchPlayerInboxResponse struct {
 
 func (x *FetchPlayerInboxResponse) Reset() {
 	*x = FetchPlayerInboxResponse{}
-	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[12]
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1625,7 +1864,7 @@ func (x *FetchPlayerInboxResponse) String() string {
 func (*FetchPlayerInboxResponse) ProtoMessage() {}
 
 func (x *FetchPlayerInboxResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[12]
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1638,7 +1877,7 @@ func (x *FetchPlayerInboxResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchPlayerInboxResponse.ProtoReflect.Descriptor instead.
 func (*FetchPlayerInboxResponse) Descriptor() ([]byte, []int) {
-	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{12}
+	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *FetchPlayerInboxResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -1702,7 +1941,7 @@ type PlayerInboxDecisionReport struct {
 
 func (x *PlayerInboxDecisionReport) Reset() {
 	*x = PlayerInboxDecisionReport{}
-	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[13]
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1714,7 +1953,7 @@ func (x *PlayerInboxDecisionReport) String() string {
 func (*PlayerInboxDecisionReport) ProtoMessage() {}
 
 func (x *PlayerInboxDecisionReport) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[13]
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1727,7 +1966,7 @@ func (x *PlayerInboxDecisionReport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlayerInboxDecisionReport.ProtoReflect.Descriptor instead.
 func (*PlayerInboxDecisionReport) Descriptor() ([]byte, []int) {
-	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{13}
+	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *PlayerInboxDecisionReport) GetSeq() uint64 {
@@ -1776,7 +2015,7 @@ type AckPlayerInboxRequest struct {
 
 func (x *AckPlayerInboxRequest) Reset() {
 	*x = AckPlayerInboxRequest{}
-	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[14]
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1788,7 +2027,7 @@ func (x *AckPlayerInboxRequest) String() string {
 func (*AckPlayerInboxRequest) ProtoMessage() {}
 
 func (x *AckPlayerInboxRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[14]
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1801,7 +2040,7 @@ func (x *AckPlayerInboxRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AckPlayerInboxRequest.ProtoReflect.Descriptor instead.
 func (*AckPlayerInboxRequest) Descriptor() ([]byte, []int) {
-	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{14}
+	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *AckPlayerInboxRequest) GetPlayerId() uint64 {
@@ -1871,7 +2110,7 @@ type PlayerInboxAckItem struct {
 
 func (x *PlayerInboxAckItem) Reset() {
 	*x = PlayerInboxAckItem{}
-	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[15]
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1883,7 +2122,7 @@ func (x *PlayerInboxAckItem) String() string {
 func (*PlayerInboxAckItem) ProtoMessage() {}
 
 func (x *PlayerInboxAckItem) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[15]
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1896,7 +2135,7 @@ func (x *PlayerInboxAckItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlayerInboxAckItem.ProtoReflect.Descriptor instead.
 func (*PlayerInboxAckItem) Descriptor() ([]byte, []int) {
-	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{15}
+	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *PlayerInboxAckItem) GetSeq() uint64 {
@@ -1934,7 +2173,7 @@ type AckPlayerInboxResponse struct {
 
 func (x *AckPlayerInboxResponse) Reset() {
 	*x = AckPlayerInboxResponse{}
-	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[16]
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1946,7 +2185,7 @@ func (x *AckPlayerInboxResponse) String() string {
 func (*AckPlayerInboxResponse) ProtoMessage() {}
 
 func (x *AckPlayerInboxResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[16]
+	mi := &file_proto_player_inbox_player_inbox_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1959,7 +2198,7 @@ func (x *AckPlayerInboxResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AckPlayerInboxResponse.ProtoReflect.Descriptor instead.
 func (*AckPlayerInboxResponse) Descriptor() ([]byte, []int) {
-	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{16}
+	return file_proto_player_inbox_player_inbox_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *AckPlayerInboxResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -2080,7 +2319,22 @@ const file_proto_player_inbox_player_inbox_proto_rawDesc = "" +
 	"targetKind\x12\"\n" +
 	"\rtarget_id_u32\x18\x04 \x01(\rR\vtargetIdU32\x12\"\n" +
 	"\rtarget_id_str\x18\x05 \x01(\tR\vtargetIdStr\x12\x16\n" +
-	"\x06reason\x18\x06 \x01(\tR\x06reason\"\xc9\x02\n" +
+	"\x06reason\x18\x06 \x01(\tR\x06reason\"\xcb\x01\n" +
+	"\x1eCosmeticGiftCreditInboxRequest\x12.\n" +
+	"\x13recipient_player_id\x18\x01 \x01(\x04R\x11recipientPlayerId\x12 \n" +
+	"\fissued_at_ms\x18\x02 \x01(\x04R\n" +
+	"issuedAtMs\x12%\n" +
+	"\x0ecredit_payload\x18\x03 \x01(\fR\rcreditPayload\x120\n" +
+	"\x04auth\x18\x04 \x01(\v2\x1c.common.base.ServiceCallAuthR\x04auth\"\xdf\x02\n" +
+	"\x1fCosmeticGiftCreditInboxResponse\x124\n" +
+	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12.\n" +
+	"\x13recipient_player_id\x18\x02 \x01(\x04R\x11recipientPlayerId\x12\x17\n" +
+	"\agift_id\x18\x03 \x01(\x04R\x06giftId\x12\x10\n" +
+	"\x03seq\x18\x04 \x01(\x04R\x03seq\x12\x18\n" +
+	"\acreated\x18\x05 \x01(\bR\acreated\x128\n" +
+	"\x05state\x18\x06 \x01(\x0e2\".player_inbox.PlayerInboxItemStateR\x05state\x12%\n" +
+	"\x0erequest_digest\x18\a \x01(\tR\rrequestDigest\x120\n" +
+	"\x04auth\x18\b \x01(\v2\x1c.common.base.ServiceCallAuthR\x04auth\"\xc9\x02\n" +
 	"\x1cBattleSettlementInboxRequest\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x1b\n" +
 	"\tbattle_id\x18\x02 \x01(\x04R\bbattleId\x124\n" +
@@ -2159,13 +2413,14 @@ const file_proto_player_inbox_player_inbox_proto_rawDesc = "" +
 	"\aresults\x18\x06 \x03(\v2 .player_inbox.PlayerInboxAckItemR\aresults*V\n" +
 	"\x10PlayerInboxClass\x12\"\n" +
 	"\x1ePLAYER_INBOX_CLASS_UNSPECIFIED\x10\x00\x12\x1e\n" +
-	"\x1aPLAYER_INBOX_CLASS_DURABLE\x10\x01*\xcd\x01\n" +
+	"\x1aPLAYER_INBOX_CLASS_DURABLE\x10\x01*\xfa\x01\n" +
 	"\x17PlayerInboxProducerKind\x12%\n" +
 	"!PLAYER_INBOX_PRODUCER_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18PLAYER_INBOX_PRODUCER_GM\x10\x01\x12\x1f\n" +
 	"\x1bPLAYER_INBOX_PRODUCER_MATCH\x10\x02\x12\x1f\n" +
 	"\x1bPLAYER_INBOX_PRODUCER_SCENE\x10\x03\x12+\n" +
-	"'PLAYER_INBOX_PRODUCER_INBOX_GIFT_REFUND\x10\x04*\xe0\x01\n" +
+	"'PLAYER_INBOX_PRODUCER_INBOX_GIFT_REFUND\x10\x04\x12+\n" +
+	"'PLAYER_INBOX_PRODUCER_INBOX_GIFT_REVOKE\x10\x05*\xe0\x01\n" +
 	"\x11PlayerInboxDomain\x12#\n" +
 	"\x1fPLAYER_INBOX_DOMAIN_UNSPECIFIED\x10\x00\x124\n" +
 	"%PLAYER_INBOX_DOMAIN_SCENE_GM_SANCTION\x10\x01\x1a\t\x8a\x8a\xcd\x01\x04\b@\x10\x01\x128\n" +
@@ -2181,14 +2436,20 @@ const file_proto_player_inbox_player_inbox_proto_rawDesc = "" +
 	"%PLAYER_INBOX_MSG_GM_UNBLOCK_ITEM_GAIN\x10\x06\x1a+\x92\x8a\xcd\x01&\b\x01\x10\x01\x1a\x1eplayer_inbox.GmItemGainPayload @\x12_\n" +
 	"%PLAYER_INBOX_MSG_COSMETIC_GIFT_CREDIT\x10\a\x1a4\x92\x8a\xcd\x01/\b\x03\x10\x01\x1a&player_inbox.CosmeticGiftCreditPayload \x80\x04\x12_\n" +
 	"%PLAYER_INBOX_MSG_COSMETIC_GIFT_REFUND\x10\b\x1a4\x92\x8a\xcd\x01/\b\x03\x10\x01\x1a&player_inbox.CosmeticGiftRefundPayload \x80\x04\x12_\n" +
-	"%PLAYER_INBOX_MSG_COSMETIC_GIFT_REVOKE\x10\t\x1a4\x92\x8a\xcd\x01/\b\x01\x10\x01\x1a&player_inbox.CosmeticGiftRevokePayload \x80\x04*\xdc\x01\n" +
+	"%PLAYER_INBOX_MSG_COSMETIC_GIFT_REVOKE\x10\t\x1a4\x92\x8a\xcd\x01/\b\x03\x10\x01\x1a&player_inbox.CosmeticGiftRevokePayload \x80\x04*\xdc\x01\n" +
 	"\x14PlayerInboxItemState\x12!\n" +
 	"\x1dPLAYER_INBOX_ITEM_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19PLAYER_INBOX_ITEM_PENDING\x10\x01\x12\x1d\n" +
 	"\x19PLAYER_INBOX_ITEM_APPLIED\x10\x02\x12\x1e\n" +
 	"\x1aPLAYER_INBOX_ITEM_REJECTED\x10\x03\x12\x1c\n" +
 	"\x18PLAYER_INBOX_ITEM_VOIDED\x10\x04\x12%\n" +
-	"!PLAYER_INBOX_ITEM_SETTLED_UNKNOWN\x10\x05*X\n" +
+	"!PLAYER_INBOX_ITEM_SETTLED_UNKNOWN\x10\x05*\xda\x01\n" +
+	"\x1aPlayerInboxGiftRevokeState\x12!\n" +
+	"\x1dPLAYER_INBOX_GIFT_REVOKE_NONE\x10\x00\x12&\n" +
+	"\"PLAYER_INBOX_GIFT_REVOKE_REQUESTED\x10\x01\x12#\n" +
+	"\x1fPLAYER_INBOX_GIFT_REVOKE_ISSUED\x10\x02\x12'\n" +
+	"#PLAYER_INBOX_GIFT_REVOKE_NOT_NEEDED\x10\x03\x12#\n" +
+	"\x1fPLAYER_INBOX_GIFT_REVOKE_MANUAL\x10\x04*X\n" +
 	"\x14PlayerInboxDirective\x12\x1f\n" +
 	"\x1bPLAYER_INBOX_DIRECTIVE_NONE\x10\x00\x12\x1f\n" +
 	"\x1bPLAYER_INBOX_DIRECTIVE_VOID\x10\x01*~\n" +
@@ -2224,13 +2485,14 @@ const file_proto_player_inbox_player_inbox_proto_rawDesc = "" +
 	"\x1cPLAYER_INBOX_ACK_UNKNOWN_SEQ\x10\x04\x12\"\n" +
 	"\x1ePLAYER_INBOX_ACK_NOT_DELIVERED\x10\x05\x12'\n" +
 	"#PLAYER_INBOX_ACK_SKIP_NOT_REQUESTED\x10\x06\x12\x1d\n" +
-	"\x19PLAYER_INBOX_ACK_MISMATCH\x10\a2\xac\x03\n" +
+	"\x19PLAYER_INBOX_ACK_MISMATCH\x10\a2\xa6\x04\n" +
 	"\vPlayerInbox\x12]\n" +
 	"\n" +
 	"FetchItems\x12%.player_inbox.FetchPlayerInboxRequest\x1a&.player_inbox.FetchPlayerInboxResponse\"\x00\x12W\n" +
 	"\bAckItems\x12#.player_inbox.AckPlayerInboxRequest\x1a$.player_inbox.AckPlayerInboxResponse\"\x00\x12r\n" +
 	"\x17EnqueueBattleSettlement\x12*.player_inbox.BattleSettlementInboxRequest\x1a+.player_inbox.BattleSettlementInboxResponse\x12q\n" +
-	"\x16LookupBattleSettlement\x12*.player_inbox.BattleSettlementInboxRequest\x1a+.player_inbox.BattleSettlementInboxResponse:\x82\x01\n" +
+	"\x16LookupBattleSettlement\x12*.player_inbox.BattleSettlementInboxRequest\x1a+.player_inbox.BattleSettlementInboxResponse\x12x\n" +
+	"\x19EnqueueCosmeticGiftCredit\x12,.player_inbox.CosmeticGiftCreditInboxRequest\x1a-.player_inbox.CosmeticGiftCreditInboxResponse:\x82\x01\n" +
 	"\x17OptionPlayerInboxDomain\x12!.google.protobuf.EnumValueOptions\x18\xa1\xd1\x19 \x01(\v2#.player_inbox.PlayerInboxDomainSpecR\x17OptionPlayerInboxDomain:|\n" +
 	"\x15OptionPlayerInboxType\x12!.google.protobuf.EnumValueOptions\x18\xa2\xd1\x19 \x01(\v2!.player_inbox.PlayerInboxTypeSpecR\x15OptionPlayerInboxTypeB\x17Z\x12proto/player_inbox\x80\x01\x00b\x06proto3"
 
@@ -2246,87 +2508,96 @@ func file_proto_player_inbox_player_inbox_proto_rawDescGZIP() []byte {
 	return file_proto_player_inbox_player_inbox_proto_rawDescData
 }
 
-var file_proto_player_inbox_player_inbox_proto_enumTypes = make([]protoimpl.EnumInfo, 11)
-var file_proto_player_inbox_player_inbox_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_proto_player_inbox_player_inbox_proto_enumTypes = make([]protoimpl.EnumInfo, 12)
+var file_proto_player_inbox_player_inbox_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_proto_player_inbox_player_inbox_proto_goTypes = []any{
-	(PlayerInboxClass)(0),                 // 0: player_inbox.PlayerInboxClass
-	(PlayerInboxProducerKind)(0),          // 1: player_inbox.PlayerInboxProducerKind
-	(PlayerInboxDomain)(0),                // 2: player_inbox.PlayerInboxDomain
-	(PlayerInboxMessageType)(0),           // 3: player_inbox.PlayerInboxMessageType
-	(PlayerInboxItemState)(0),             // 4: player_inbox.PlayerInboxItemState
-	(PlayerInboxDirective)(0),             // 5: player_inbox.PlayerInboxDirective
-	(PlayerInboxVoidReason)(0),            // 6: player_inbox.PlayerInboxVoidReason
-	(PlayerInboxFinalizer)(0),             // 7: player_inbox.PlayerInboxFinalizer
-	(PlayerInboxOutcome)(0),               // 8: player_inbox.PlayerInboxOutcome
-	(PlayerInboxFenceVerdict)(0),          // 9: player_inbox.PlayerInboxFenceVerdict
-	(PlayerInboxAckResult)(0),             // 10: player_inbox.PlayerInboxAckResult
-	(*PlayerInboxDomainSpec)(nil),         // 11: player_inbox.PlayerInboxDomainSpec
-	(*PlayerInboxTypeSpec)(nil),           // 12: player_inbox.PlayerInboxTypeSpec
-	(*GmCurrencyGainPayload)(nil),         // 13: player_inbox.GmCurrencyGainPayload
-	(*GmCurrencyDebtPayload)(nil),         // 14: player_inbox.GmCurrencyDebtPayload
-	(*GmItemGainPayload)(nil),             // 15: player_inbox.GmItemGainPayload
-	(*CosmeticGiftCreditPayload)(nil),     // 16: player_inbox.CosmeticGiftCreditPayload
-	(*CosmeticGiftRefundPayload)(nil),     // 17: player_inbox.CosmeticGiftRefundPayload
-	(*CosmeticGiftRevokePayload)(nil),     // 18: player_inbox.CosmeticGiftRevokePayload
-	(*BattleSettlementInboxRequest)(nil),  // 19: player_inbox.BattleSettlementInboxRequest
-	(*BattleSettlementInboxResponse)(nil), // 20: player_inbox.BattleSettlementInboxResponse
-	(*FetchPlayerInboxRequest)(nil),       // 21: player_inbox.FetchPlayerInboxRequest
-	(*PlayerInboxItem)(nil),               // 22: player_inbox.PlayerInboxItem
-	(*FetchPlayerInboxResponse)(nil),      // 23: player_inbox.FetchPlayerInboxResponse
-	(*PlayerInboxDecisionReport)(nil),     // 24: player_inbox.PlayerInboxDecisionReport
-	(*AckPlayerInboxRequest)(nil),         // 25: player_inbox.AckPlayerInboxRequest
-	(*PlayerInboxAckItem)(nil),            // 26: player_inbox.PlayerInboxAckItem
-	(*AckPlayerInboxResponse)(nil),        // 27: player_inbox.AckPlayerInboxResponse
-	(*base.ServiceCallAuth)(nil),          // 28: common.base.ServiceCallAuth
-	(*base.TipInfoMessage)(nil),           // 29: TipInfoMessage
-	(*base.RoleAdmissionIdentity)(nil),    // 30: common.base.RoleAdmissionIdentity
-	(*descriptorpb.EnumValueOptions)(nil), // 31: google.protobuf.EnumValueOptions
+	(PlayerInboxClass)(0),                   // 0: player_inbox.PlayerInboxClass
+	(PlayerInboxProducerKind)(0),            // 1: player_inbox.PlayerInboxProducerKind
+	(PlayerInboxDomain)(0),                  // 2: player_inbox.PlayerInboxDomain
+	(PlayerInboxMessageType)(0),             // 3: player_inbox.PlayerInboxMessageType
+	(PlayerInboxItemState)(0),               // 4: player_inbox.PlayerInboxItemState
+	(PlayerInboxGiftRevokeState)(0),         // 5: player_inbox.PlayerInboxGiftRevokeState
+	(PlayerInboxDirective)(0),               // 6: player_inbox.PlayerInboxDirective
+	(PlayerInboxVoidReason)(0),              // 7: player_inbox.PlayerInboxVoidReason
+	(PlayerInboxFinalizer)(0),               // 8: player_inbox.PlayerInboxFinalizer
+	(PlayerInboxOutcome)(0),                 // 9: player_inbox.PlayerInboxOutcome
+	(PlayerInboxFenceVerdict)(0),            // 10: player_inbox.PlayerInboxFenceVerdict
+	(PlayerInboxAckResult)(0),               // 11: player_inbox.PlayerInboxAckResult
+	(*PlayerInboxDomainSpec)(nil),           // 12: player_inbox.PlayerInboxDomainSpec
+	(*PlayerInboxTypeSpec)(nil),             // 13: player_inbox.PlayerInboxTypeSpec
+	(*GmCurrencyGainPayload)(nil),           // 14: player_inbox.GmCurrencyGainPayload
+	(*GmCurrencyDebtPayload)(nil),           // 15: player_inbox.GmCurrencyDebtPayload
+	(*GmItemGainPayload)(nil),               // 16: player_inbox.GmItemGainPayload
+	(*CosmeticGiftCreditPayload)(nil),       // 17: player_inbox.CosmeticGiftCreditPayload
+	(*CosmeticGiftRefundPayload)(nil),       // 18: player_inbox.CosmeticGiftRefundPayload
+	(*CosmeticGiftRevokePayload)(nil),       // 19: player_inbox.CosmeticGiftRevokePayload
+	(*CosmeticGiftCreditInboxRequest)(nil),  // 20: player_inbox.CosmeticGiftCreditInboxRequest
+	(*CosmeticGiftCreditInboxResponse)(nil), // 21: player_inbox.CosmeticGiftCreditInboxResponse
+	(*BattleSettlementInboxRequest)(nil),    // 22: player_inbox.BattleSettlementInboxRequest
+	(*BattleSettlementInboxResponse)(nil),   // 23: player_inbox.BattleSettlementInboxResponse
+	(*FetchPlayerInboxRequest)(nil),         // 24: player_inbox.FetchPlayerInboxRequest
+	(*PlayerInboxItem)(nil),                 // 25: player_inbox.PlayerInboxItem
+	(*FetchPlayerInboxResponse)(nil),        // 26: player_inbox.FetchPlayerInboxResponse
+	(*PlayerInboxDecisionReport)(nil),       // 27: player_inbox.PlayerInboxDecisionReport
+	(*AckPlayerInboxRequest)(nil),           // 28: player_inbox.AckPlayerInboxRequest
+	(*PlayerInboxAckItem)(nil),              // 29: player_inbox.PlayerInboxAckItem
+	(*AckPlayerInboxResponse)(nil),          // 30: player_inbox.AckPlayerInboxResponse
+	(*base.ServiceCallAuth)(nil),            // 31: common.base.ServiceCallAuth
+	(*base.TipInfoMessage)(nil),             // 32: TipInfoMessage
+	(*base.RoleAdmissionIdentity)(nil),      // 33: common.base.RoleAdmissionIdentity
+	(*descriptorpb.EnumValueOptions)(nil),   // 34: google.protobuf.EnumValueOptions
 }
 var file_proto_player_inbox_player_inbox_proto_depIdxs = []int32{
 	2,  // 0: player_inbox.PlayerInboxTypeSpec.domain:type_name -> player_inbox.PlayerInboxDomain
 	0,  // 1: player_inbox.PlayerInboxTypeSpec.klass:type_name -> player_inbox.PlayerInboxClass
-	28, // 2: player_inbox.BattleSettlementInboxRequest.auth:type_name -> common.base.ServiceCallAuth
-	29, // 3: player_inbox.BattleSettlementInboxResponse.error_message:type_name -> TipInfoMessage
-	4,  // 4: player_inbox.BattleSettlementInboxResponse.state:type_name -> player_inbox.PlayerInboxItemState
-	28, // 5: player_inbox.BattleSettlementInboxResponse.auth:type_name -> common.base.ServiceCallAuth
-	2,  // 6: player_inbox.FetchPlayerInboxRequest.domain:type_name -> player_inbox.PlayerInboxDomain
-	30, // 7: player_inbox.FetchPlayerInboxRequest.admission:type_name -> common.base.RoleAdmissionIdentity
-	28, // 8: player_inbox.FetchPlayerInboxRequest.auth:type_name -> common.base.ServiceCallAuth
-	3,  // 9: player_inbox.PlayerInboxItem.msg_type:type_name -> player_inbox.PlayerInboxMessageType
-	5,  // 10: player_inbox.PlayerInboxItem.directive:type_name -> player_inbox.PlayerInboxDirective
-	6,  // 11: player_inbox.PlayerInboxItem.void_reason:type_name -> player_inbox.PlayerInboxVoidReason
-	29, // 12: player_inbox.FetchPlayerInboxResponse.error_message:type_name -> TipInfoMessage
-	2,  // 13: player_inbox.FetchPlayerInboxResponse.domain:type_name -> player_inbox.PlayerInboxDomain
-	9,  // 14: player_inbox.FetchPlayerInboxResponse.fence:type_name -> player_inbox.PlayerInboxFenceVerdict
-	22, // 15: player_inbox.FetchPlayerInboxResponse.items:type_name -> player_inbox.PlayerInboxItem
-	8,  // 16: player_inbox.PlayerInboxDecisionReport.outcome:type_name -> player_inbox.PlayerInboxOutcome
-	2,  // 17: player_inbox.AckPlayerInboxRequest.domain:type_name -> player_inbox.PlayerInboxDomain
-	24, // 18: player_inbox.AckPlayerInboxRequest.decisions:type_name -> player_inbox.PlayerInboxDecisionReport
-	30, // 19: player_inbox.AckPlayerInboxRequest.admission:type_name -> common.base.RoleAdmissionIdentity
-	28, // 20: player_inbox.AckPlayerInboxRequest.auth:type_name -> common.base.ServiceCallAuth
-	10, // 21: player_inbox.PlayerInboxAckItem.result:type_name -> player_inbox.PlayerInboxAckResult
-	4,  // 22: player_inbox.PlayerInboxAckItem.state:type_name -> player_inbox.PlayerInboxItemState
-	29, // 23: player_inbox.AckPlayerInboxResponse.error_message:type_name -> TipInfoMessage
-	2,  // 24: player_inbox.AckPlayerInboxResponse.domain:type_name -> player_inbox.PlayerInboxDomain
-	9,  // 25: player_inbox.AckPlayerInboxResponse.fence:type_name -> player_inbox.PlayerInboxFenceVerdict
-	26, // 26: player_inbox.AckPlayerInboxResponse.results:type_name -> player_inbox.PlayerInboxAckItem
-	31, // 27: player_inbox.OptionPlayerInboxDomain:extendee -> google.protobuf.EnumValueOptions
-	31, // 28: player_inbox.OptionPlayerInboxType:extendee -> google.protobuf.EnumValueOptions
-	11, // 29: player_inbox.OptionPlayerInboxDomain:type_name -> player_inbox.PlayerInboxDomainSpec
-	12, // 30: player_inbox.OptionPlayerInboxType:type_name -> player_inbox.PlayerInboxTypeSpec
-	21, // 31: player_inbox.PlayerInbox.FetchItems:input_type -> player_inbox.FetchPlayerInboxRequest
-	25, // 32: player_inbox.PlayerInbox.AckItems:input_type -> player_inbox.AckPlayerInboxRequest
-	19, // 33: player_inbox.PlayerInbox.EnqueueBattleSettlement:input_type -> player_inbox.BattleSettlementInboxRequest
-	19, // 34: player_inbox.PlayerInbox.LookupBattleSettlement:input_type -> player_inbox.BattleSettlementInboxRequest
-	23, // 35: player_inbox.PlayerInbox.FetchItems:output_type -> player_inbox.FetchPlayerInboxResponse
-	27, // 36: player_inbox.PlayerInbox.AckItems:output_type -> player_inbox.AckPlayerInboxResponse
-	20, // 37: player_inbox.PlayerInbox.EnqueueBattleSettlement:output_type -> player_inbox.BattleSettlementInboxResponse
-	20, // 38: player_inbox.PlayerInbox.LookupBattleSettlement:output_type -> player_inbox.BattleSettlementInboxResponse
-	35, // [35:39] is the sub-list for method output_type
-	31, // [31:35] is the sub-list for method input_type
-	29, // [29:31] is the sub-list for extension type_name
-	27, // [27:29] is the sub-list for extension extendee
-	0,  // [0:27] is the sub-list for field type_name
+	31, // 2: player_inbox.CosmeticGiftCreditInboxRequest.auth:type_name -> common.base.ServiceCallAuth
+	32, // 3: player_inbox.CosmeticGiftCreditInboxResponse.error_message:type_name -> TipInfoMessage
+	4,  // 4: player_inbox.CosmeticGiftCreditInboxResponse.state:type_name -> player_inbox.PlayerInboxItemState
+	31, // 5: player_inbox.CosmeticGiftCreditInboxResponse.auth:type_name -> common.base.ServiceCallAuth
+	31, // 6: player_inbox.BattleSettlementInboxRequest.auth:type_name -> common.base.ServiceCallAuth
+	32, // 7: player_inbox.BattleSettlementInboxResponse.error_message:type_name -> TipInfoMessage
+	4,  // 8: player_inbox.BattleSettlementInboxResponse.state:type_name -> player_inbox.PlayerInboxItemState
+	31, // 9: player_inbox.BattleSettlementInboxResponse.auth:type_name -> common.base.ServiceCallAuth
+	2,  // 10: player_inbox.FetchPlayerInboxRequest.domain:type_name -> player_inbox.PlayerInboxDomain
+	33, // 11: player_inbox.FetchPlayerInboxRequest.admission:type_name -> common.base.RoleAdmissionIdentity
+	31, // 12: player_inbox.FetchPlayerInboxRequest.auth:type_name -> common.base.ServiceCallAuth
+	3,  // 13: player_inbox.PlayerInboxItem.msg_type:type_name -> player_inbox.PlayerInboxMessageType
+	6,  // 14: player_inbox.PlayerInboxItem.directive:type_name -> player_inbox.PlayerInboxDirective
+	7,  // 15: player_inbox.PlayerInboxItem.void_reason:type_name -> player_inbox.PlayerInboxVoidReason
+	32, // 16: player_inbox.FetchPlayerInboxResponse.error_message:type_name -> TipInfoMessage
+	2,  // 17: player_inbox.FetchPlayerInboxResponse.domain:type_name -> player_inbox.PlayerInboxDomain
+	10, // 18: player_inbox.FetchPlayerInboxResponse.fence:type_name -> player_inbox.PlayerInboxFenceVerdict
+	25, // 19: player_inbox.FetchPlayerInboxResponse.items:type_name -> player_inbox.PlayerInboxItem
+	9,  // 20: player_inbox.PlayerInboxDecisionReport.outcome:type_name -> player_inbox.PlayerInboxOutcome
+	2,  // 21: player_inbox.AckPlayerInboxRequest.domain:type_name -> player_inbox.PlayerInboxDomain
+	27, // 22: player_inbox.AckPlayerInboxRequest.decisions:type_name -> player_inbox.PlayerInboxDecisionReport
+	33, // 23: player_inbox.AckPlayerInboxRequest.admission:type_name -> common.base.RoleAdmissionIdentity
+	31, // 24: player_inbox.AckPlayerInboxRequest.auth:type_name -> common.base.ServiceCallAuth
+	11, // 25: player_inbox.PlayerInboxAckItem.result:type_name -> player_inbox.PlayerInboxAckResult
+	4,  // 26: player_inbox.PlayerInboxAckItem.state:type_name -> player_inbox.PlayerInboxItemState
+	32, // 27: player_inbox.AckPlayerInboxResponse.error_message:type_name -> TipInfoMessage
+	2,  // 28: player_inbox.AckPlayerInboxResponse.domain:type_name -> player_inbox.PlayerInboxDomain
+	10, // 29: player_inbox.AckPlayerInboxResponse.fence:type_name -> player_inbox.PlayerInboxFenceVerdict
+	29, // 30: player_inbox.AckPlayerInboxResponse.results:type_name -> player_inbox.PlayerInboxAckItem
+	34, // 31: player_inbox.OptionPlayerInboxDomain:extendee -> google.protobuf.EnumValueOptions
+	34, // 32: player_inbox.OptionPlayerInboxType:extendee -> google.protobuf.EnumValueOptions
+	12, // 33: player_inbox.OptionPlayerInboxDomain:type_name -> player_inbox.PlayerInboxDomainSpec
+	13, // 34: player_inbox.OptionPlayerInboxType:type_name -> player_inbox.PlayerInboxTypeSpec
+	24, // 35: player_inbox.PlayerInbox.FetchItems:input_type -> player_inbox.FetchPlayerInboxRequest
+	28, // 36: player_inbox.PlayerInbox.AckItems:input_type -> player_inbox.AckPlayerInboxRequest
+	22, // 37: player_inbox.PlayerInbox.EnqueueBattleSettlement:input_type -> player_inbox.BattleSettlementInboxRequest
+	22, // 38: player_inbox.PlayerInbox.LookupBattleSettlement:input_type -> player_inbox.BattleSettlementInboxRequest
+	20, // 39: player_inbox.PlayerInbox.EnqueueCosmeticGiftCredit:input_type -> player_inbox.CosmeticGiftCreditInboxRequest
+	26, // 40: player_inbox.PlayerInbox.FetchItems:output_type -> player_inbox.FetchPlayerInboxResponse
+	30, // 41: player_inbox.PlayerInbox.AckItems:output_type -> player_inbox.AckPlayerInboxResponse
+	23, // 42: player_inbox.PlayerInbox.EnqueueBattleSettlement:output_type -> player_inbox.BattleSettlementInboxResponse
+	23, // 43: player_inbox.PlayerInbox.LookupBattleSettlement:output_type -> player_inbox.BattleSettlementInboxResponse
+	21, // 44: player_inbox.PlayerInbox.EnqueueCosmeticGiftCredit:output_type -> player_inbox.CosmeticGiftCreditInboxResponse
+	40, // [40:45] is the sub-list for method output_type
+	35, // [35:40] is the sub-list for method input_type
+	33, // [33:35] is the sub-list for extension type_name
+	31, // [31:33] is the sub-list for extension extendee
+	0,  // [0:31] is the sub-list for field type_name
 }
 
 func init() { file_proto_player_inbox_player_inbox_proto_init() }
@@ -2339,8 +2610,8 @@ func file_proto_player_inbox_player_inbox_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_player_inbox_player_inbox_proto_rawDesc), len(file_proto_player_inbox_player_inbox_proto_rawDesc)),
-			NumEnums:      11,
-			NumMessages:   17,
+			NumEnums:      12,
+			NumMessages:   19,
 			NumExtensions: 2,
 			NumServices:   1,
 		},

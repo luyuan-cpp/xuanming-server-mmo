@@ -356,6 +356,31 @@ function Resolve-MavenCommand([string]$RepoRoot) {
     throw 'Maven (mvnw.cmd / mvn) not found.'
 }
 
+function Resolve-ProtocSpecUri([string]$RepoRoot) {
+    $candidates = [Collections.Generic.List[string]]::new()
+    if (-not [string]::IsNullOrWhiteSpace($env:PROTOC)) { [void]$candidates.Add($env:PROTOC) }
+    foreach ($rel in @(
+        'third_party/protobuf/install_vs2026_dbg/bin/protoc.exe',
+        'third_party/protobuf/install_vs2026_rel/bin/protoc.exe',
+        'third_party/protobuf/install/bin/protoc.exe'
+    )) {
+        [void]$candidates.Add((Join-Path $RepoRoot $rel))
+    }
+    foreach ($c in $candidates) {
+        if (Test-Path -LiteralPath $c -PathType Leaf) {
+            return ([System.Uri](Resolve-Path -LiteralPath $c).Path).AbsoluteUri
+        }
+    }
+    $protoDir = Join-Path $RepoRoot 'third_party/protobuf'
+    if (Test-Path -LiteralPath $protoDir -PathType Container) {
+        $found = Get-ChildItem -LiteralPath $protoDir -Recurse -Filter 'protoc.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($found) { return ([System.Uri]$found.FullName).AbsoluteUri }
+    }
+    $cmd = Get-Command protoc.exe, protoc -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($cmd) { return ([System.Uri]$cmd.Source).AbsoluteUri }
+    throw 'protoc.exe not found for Java gateway_node build (-Dprotoc.spec). Set PROTOC or build third_party/protobuf first.'
+}
+
 function Stop-GatewayIfRunning([string]$RepoRoot) {
     $stopped = $false
     $pidFile = Join-Path $RepoRoot 'run/pids/gateway_node.pid'
@@ -492,9 +517,10 @@ if ($javaPlan.NeedsBuild) {
     Write-Host "`n[Java] Rebuilding gateway_node ($($javaPlan.Reason))..." -ForegroundColor Cyan
     Stop-GatewayIfRunning -RepoRoot $serverRoot
     $mvnCmd = Resolve-MavenCommand -RepoRoot $serverRoot
+    $protocSpec = Resolve-ProtocSpecUri -RepoRoot $serverRoot
     $reactorPom = Join-Path $serverRoot 'java/pom.xml'
     $global:LASTEXITCODE = 0
-    & $mvnCmd -f $reactorPom -pl gateway_node -am -DskipTests package
+    & $mvnCmd -f $reactorPom -pl gateway_node -am -DskipTests "-Dprotoc.spec=$protocSpec" package
     if ($LASTEXITCODE -ne 0) {
         throw "Java gateway_node build failed (exit code $LASTEXITCODE)."
     }

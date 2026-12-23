@@ -65,7 +65,7 @@ import (
 	"shared/tablebundle"
 )
 
-var configFile = flag.String("f", "etc/guild.yaml", "config file path")
+var configFile = flag.String("f", "etc/guild.yaml", "the config file")
 
 // guildShutdownDrain 是计划停机时 main 末尾的 StopAndReport(关入口、等中继排空、结果消费者提交位点、号段收尾)
 // 最多再等多久。go-zero 缺省 5.5 秒就强杀,这段有序收尾常常做不完:位点没提交的结果消费者重启后重投一遍,
@@ -79,8 +79,8 @@ const guildShutdownDrain = 18 * time.Second
 // 写方法不带会话一律拒绝(docs/design/gate-online-identity.md §7.5)。
 var guildAnonymousReads = []string{pb.GuildService_GetPlayerGuild_FullMethodName}
 
-var showVersion = flag.Bool("version", false, "打印版本信息并退出")
-var validateTablesDir = flag.String("validate-tables", "", "仅校验配置表目录(manifest + 解析 + 帮会管理/经济/活动校验)后退出")
+var showVersion = flag.Bool("version", false, "print version and exit")
+var validateTablesDir = flag.String("validate-tables", "", "only validate the config table directory (manifest + parsing + guild management/economy/activity/war checks), then exit")
 
 func validateGuildTableSet(_ string, ts *table.TableSet) (func(), error) {
 	if err := logic.ValidateEconomyTablesIn(ts); err != nil {
@@ -116,10 +116,10 @@ const nodeType = uint32(base.ENodeType_GuildNodeService)
 // ProcessOne 内部自己按 OpBudget 切投递 / 落库,这里只限"本请求最多陪它等多久"。
 const economySyncBudget = 2500 * time.Millisecond
 
-var maintenancePlan = flag.String("maintenance-drain-plan", "", "正式 typed 排空 runtime 原件")
-var maintenanceDir = flag.String("maintenance-drain-dir", "", "私有排空原件目录")
-var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "runtime 原文件 SHA256")
-var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "同一 boot 接收排空请求的私有目录")
+var maintenancePlan = flag.String("maintenance-drain-plan", "", "path to the formal typed maintenance drain runtime manifest")
+var maintenanceDir = flag.String("maintenance-drain-dir", "", "private directory holding the drain originals")
+var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "SHA256 of the runtime manifest file")
+var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "private directory where this boot receives drain requests")
 
 func main() {
 	flag.Parse()
@@ -276,9 +276,9 @@ func main() {
 	n.KeepAlive()
 	logx.Infof("Guild node registered: id=%d uuid=%s", n.Info.NodeId, n.Info.NodeUuid)
 
-	// 这个客户端给 killswitch 与场景节点镜像做 watch;keepalive 让 watch 不会因为半开连接静默停住(etcdwatch 包注释)。
+	// 这个客户端给 killswitch 与场景节点镜像做 watch;WithFailover 让 watch 不会停在坏掉的 etcd 成员上(etcdwatch 包注释)。
 	// guild_id 与 op_id 只由发号器发(号段),guild 不申领 snowflake 槽位、不写水位,也没有失槽退出(2026-11-12 删)。
-	etcdCli, err := clientv3.New(etcdwatch.WithKeepAlive(clientv3.Config{
+	etcdCli, err := clientv3.New(etcdwatch.WithFailover(clientv3.Config{
 		Endpoints:   config.AppConfig.Registry.Etcd.Hosts,
 		DialTimeout: config.AppConfig.Registry.Etcd.DialTimeout,
 	}))
@@ -339,6 +339,8 @@ func main() {
 	if err != nil {
 		logx.Must(fmt.Errorf("guild asset store: %w", err))
 	}
+	// TiDB 档的三张热表按玩家哈希分区(data.HashPartitions),重投与清理的候选读只读本副本负责的分区;MySQL 档不分区。
+	assetStore.ConfigureHashPartitions(authoritysql.Backend(config.AppConfig.MySQL.Backend) != authoritysql.BackendMySQL)
 
 	// op_id 发号器。号段关着时 svcCtx.AssetOpIDSegment 是 nil *Client:必须让 assetOpIDs 保持
 	// **nil 接口**,不能把 nil 指针包进 Minter 或直接赋给接口 —— 那样 logic 里 `OpIDs == nil` 为 false,
@@ -556,6 +558,11 @@ func main() {
 		SyncBudget:   economySyncBudget,
 		Lease:        economy.Lease,
 		MatchBudget:  time.Duration(config.AppConfig.MatchRpc.Timeout) * time.Millisecond,
+	}
+	// 守旗阵登记向玩家所在的 scene 抓拍本人养成,复用资产通道的 scene 定位件(同一份 etcd 节点镜像)。
+	// 资产通道关着时没有定位件,Garrison 留成 nil 接口,登记回 kGuildWarServiceBusy;攻旗照常能打(读已登记的快照或打灵脉守卫)。
+	if assetPipe != nil {
+		warDeps.Garrison = svc.GarrisonSnapshots{Locator: assetPipe.SceneLocator()}
 	}
 	guildLogic := logic.NewGuildLogic(repo, guildIDs, onlineResolver, homeZones,
 		logic.WithApplicationQuota(applicationQuota),
@@ -905,6 +912,12 @@ func startTrialResultConsumerWithOwner(c config.Config, guildLogic *logic.GuildL
 	consumerConfig.RelayAdmission = relay
 	resultConf := c.Activity.TrialResult
 	consumer, err := guildkafka.NewTrialResultConsumer(consumerConfig, func(ctx context.Context, ev *kafkapb.BattleResultEvent) error {
+		// 太旧的结果不再入账:它的去重行可能已经按保留期清掉了,分不清是不是重复的一份(data/settled_retention.go)。
+		if data.ResultPastReplayWindow(ev.GetFinishedAtMs(), uint64(time.Now().UnixMilli())) {
+			logx.Errorf("[GuildTrial] result of battle %d dropped: it finished at %d ms, more than %v ago, and its settlement record may already be purged",
+				ev.GetBattleId(), ev.GetFinishedAtMs(), data.ResultReplayWindow)
+			return nil
+		}
 		if ev.GetMatchMode() == uint32(matchpb.MatchMode_MATCH_MODE_JIANGHU_DUEL) {
 			return guildLogic.RecordJianghuDuelResult(ctx, ev)
 		}
@@ -1053,9 +1066,10 @@ type schemaRunner func(ctx context.Context, db *sql.DB, opts schemamigrate.Optio
 // 表清单只来自 data.Tables();锁等待 / 语句超时取 schemamigrate 默认值。
 func schemaOptions() schemamigrate.Options {
 	return schemamigrate.Options{
-		Database: data.DatabaseName,
-		Tables:   data.Tables(),
-		Logf:     logx.Infof,
+		Database:       data.DatabaseName,
+		Tables:         data.Tables(),
+		HashPartitions: data.HashPartitions(),
+		Logf:           logx.Infof,
 	}
 }
 
@@ -1105,15 +1119,18 @@ func missingIndexError(r schemamigrate.Report) error {
 }
 
 // migrateUp 是 -migrate 的迁移动作:业务表之外,建本逻辑库自带的写者闸门表和角色护栏副本表(都跟着库走,见 docs/design/horizontal-scale-logical-db.md §2、§3)。
+// 业务表有需人工项时停在那一步(schemamigrate.UpThen):接着往下跑,后面的步骤在结构不对的库上报错,退出码 4 就被盖成 1。
 func migrateUp(ctx context.Context, db *sql.DB, opts schemamigrate.Options) (schemamigrate.Report, error) {
-	report, err := schemamigrate.Up(ctx, db, opts)
-	if err != nil {
-		return report, err
-	}
-	if err = authoritysql.EnsureCatalogSchema(ctx, db, opts.Database); err != nil {
-		return report, err
-	}
-	return report, rolefence.EnsureSchema(ctx, db)
+	return schemamigrate.UpThen(ctx, db, opts, func() error {
+		// 分区表的表属性(PD 不合并空分区)紧跟在建表之后设,可重复执行,MySQL 上什么都不做。
+		if err := data.KeepPartitionsApart(ctx, db); err != nil {
+			return err
+		}
+		if err := authoritysql.EnsureCatalogSchema(ctx, db, opts.Database); err != nil {
+			return err
+		}
+		return rolefence.EnsureSchema(ctx, db)
+	})
 }
 
 // runMigration 是 -migrate 的实现:只连 MySQL(配了 DbPlacement 时先读一次 etcd 里的映射),不起 gRPC、不连 data_service。

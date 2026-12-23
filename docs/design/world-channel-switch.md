@@ -122,8 +122,9 @@ message SceneInfoRequest {
 客户端 `SceneChannelClient.IsOutcomeUnknownTip` 两个码都认。
 
 scene_manager 的三个选线拒绝码(§4.4 的 22 / 23 / 24)只在一处翻成 tip:C++ 的
-`PlayerLifecycleSystem::SceneChangeRejectionTip`(纯函数,`cross_zone_test` 的同名用例钉住映射与号值)。其余拒绝玩家做不了什么,
-仍是笼统的 3023。新增一个码必须**同批**改三处:这个函数、客户端 `IsSwitchFailureTip` / `DescribeRejectionTip`、robot 的
+`PlayerLifecycleSystem::SceneChangeRejectionTip`(纯函数,`cross_zone_test` 的同名用例钉住映射与号值);Python 版对应
+`nodes/scene_travel.py` 的 `_CHANNEL_REJECTION_TIPS`(`tests/test_scene_team_travel.py` 钉住)。其余拒绝玩家做不了什么,
+仍是笼统的 3023。新增一个码必须**同批**改四处:这个函数、Python 版那张映射、客户端 `IsSwitchFailureTip` / `DescribeRejectionTip`、robot 的
 `channelSmokeTipHint` 与 C4 / C6 断言;漏了客户端,它会等满 75 秒才报超时。
 
 为什么不是原先设想的 22→3007、24→1008(2026-12-11 定):

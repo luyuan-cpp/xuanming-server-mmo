@@ -51,7 +51,7 @@ type manualContractStore interface {
 type engineManualStore struct{ engine *commerce.Engine }
 
 func (s engineManualStore) deps() commerce.ManualDeps {
-	return commerce.ManualDeps{Repo: s.engine.Repo, Roles: s.engine.Roles}
+	return commerce.ManualDeps{Repo: s.engine.Repo, Roles: s.engine.Roles, Credits: s.engine.Credits}
 }
 
 func (s engineManualStore) nowMs() uint64 { return uint64(s.engine.Now().UnixMilli()) }
@@ -137,11 +137,6 @@ func (o *ManualContractOps) verify(ctx context.Context, method string, in proto.
 		return status.Error(codes.PermissionDenied, "manual resolution caller proof is invalid")
 	}
 	return nil
-}
-
-// VerifyAdminCall 复用与人工处置相同的 serviceauth 验签与客户端会话拒止，供 TradeAdmin 其他生产内部接口共享。
-func (o *ManualContractOps) VerifyAdminCall(ctx context.Context, method string, in proto.Message) error {
-	return o.verify(ctx, method, in)
 }
 
 // ListManualContracts 只读列一页转人工的合同。读失败带内 retry = true:只读查询没有结局未知。
@@ -319,11 +314,11 @@ func (o *ManualContractOps) audit(ctx context.Context, in *tradepb.ResolveManual
 		!out.GetAlreadyExecuted()
 	out.AuditLine = fmt.Sprintf("[CommerceManual] operator=%q commerce_id=%d action=%q mode=%s verdict=%s refusal=%q version_before=%d "+
 		"quarantine_stage=%s quarantine_reason=%s stage=%s status=%d new_legs=%v superseded=%v retargeted=%v party=%s from=%d to=%d "+
-		"linked=%d linked_version_before=%d parts=%q target=%s replica=%s reason=%q approval_id=%q approver=%q already_executed=%t executed=%t",
+		"linked=%d linked_version_before=%d parts=%q credit_change=%q target=%s replica=%s reason=%q approval_id=%q approver=%q already_executed=%t executed=%t",
 		in.GetOperator(), in.GetCommerceId(), in.GetAction(), in.GetMode(), out.GetVerdict(), out.GetRefusal(), plan.GetVersionBefore(),
 		plan.GetQuarantine().GetStage(), plan.GetQuarantine().GetReason(), out.GetStage(), out.GetStatus(),
 		plan.GetNewLegs(), plan.GetSupersededLegs(), plan.GetRetargetedLegs(), plan.GetParty(), plan.GetFromPlayerId(), plan.GetToPlayerId(),
-		plan.GetLinkedCommerceId(), out.GetLinkedPlan().GetVersionBefore(), strings.Join(in.GetParts(), ";"),
+		plan.GetLinkedCommerceId(), out.GetLinkedPlan().GetVersionBefore(), strings.Join(in.GetParts(), ";"), plan.GetCreditChange(),
 		out.GetTarget(), o.replica, in.GetReason(), in.GetApproval().GetApprovalId(), in.GetApproval().GetApprover(), out.GetAlreadyExecuted(), executed)
 	if executed {
 		logx.WithContext(ctx).Error(out.AuditLine)

@@ -1,9 +1,11 @@
 #include <gtest/gtest.h>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <memory>
 #include <random>
 #include <vector>
+#include "constants/turn_battle_constants.h"
 #include "memory_battle_data_provider.h"
 #include "system/turn_battle_engine.h"
 #include "system/equipment_battle_rules.h"
@@ -147,7 +149,7 @@ TEST_F(EquipmentV1BattleTest, PanelIsNotAppliedAgainAndTypedCriticalResistanceAr
     auto* own = Player(kSelf).mutable_equipment_effects(); own->set_physical_attack_bps(3200); own->set_physical_crit_bps(800);
     Player(kEnemy).mutable_equipment_effects()->set_physical_resist_bps(600);
     auto engine = Start(); const auto result = Round(*engine, kSelf, Command(BATTLE_ACTION_SKILL, kEnemy, 900));
-    EXPECT_EQ(EventSum(result, BATTLE_EVENT_DAMAGE, kSelf, kEnemy), 1128u);
+    EXPECT_EQ(EventSum(result, BATTLE_EVENT_DAMAGE, kSelf, kEnemy), 940u);  // 2000 × 0.94 × 0.25 × 必杀 2
     bool critical = false;
     for (const auto& event : result.events()) if (event.event_type() == BATTLE_EVENT_DAMAGE && event.source_id() == kSelf) critical = event.is_critical();
     EXPECT_TRUE(critical);
@@ -201,7 +203,7 @@ TEST_F(EquipmentV1BattleTest, EachDamageTypeBreaksBothExistingLayersWithoutHealt
         Player(kEnemy).clear_buffs(); Shield(kEnemy, 9101, 610, 10); Shield(kEnemy, 9102, 500, 20);
         auto engine = Start(); const auto result = Round(*engine, kSelf, Command(BATTLE_ACTION_SKILL, kEnemy, 904));
         EXPECT_EQ(EventSum(result, BATTLE_EVENT_DAMAGE, kSelf, kEnemy), 0u);
-        EXPECT_EQ(Capacity(result.state(), kEnemy, 9101), 0u); EXPECT_EQ(Capacity(result.state(), kEnemy, 9102), 270u);
+        EXPECT_EQ(Capacity(result.state(), kEnemy, 9101), 0u); EXPECT_EQ(Capacity(result.state(), kEnemy, 9102), 410u);
         EXPECT_EQ(Uses(result.state(), kSelf, 11), 1u); EXPECT_EQ(Uses(result.state(), kSelf, 12), 1u);
         EXPECT_EQ(Unit(result.state(), kEnemy).attributes().health(), 10000u);
         EXPECT_EQ(std::count_if(result.events().begin(), result.events().end(), [](const auto& event) { return event.event_type() == BATTLE_EVENT_DAMAGE; }), 1);
@@ -214,26 +216,26 @@ TEST_F(EquipmentV1BattleTest, ShieldBreakUsesPostShareBudgetAndSkipsWrongTypeLay
     auto& share = data->AddBuff(9110); share.set_battle_op(static_cast<uint32_t>(BattleEffectOp::ShareDamage)); share.set_ratio(.5); share.set_effect_priority(40);
     Shield(kEnemy, 9101, 500, 10, 1); Shield(kEnemy, 9102, 500, 20, 2);
     auto engine = Start(); const auto result = Round(*engine, kSelf, Command(BATTLE_ACTION_SKILL, kEnemy, 904));
-    EXPECT_EQ(EventSum(result, BATTLE_EVENT_DAMAGE, kSelf, kOtherEnemy), 300u);
-    EXPECT_EQ(Capacity(result.state(), kEnemy, 9101), 80u); EXPECT_EQ(Capacity(result.state(), kEnemy, 9102), 500u);
+    EXPECT_EQ(EventSum(result, BATTLE_EVENT_DAMAGE, kSelf, kOtherEnemy), 250u);
+    EXPECT_EQ(Capacity(result.state(), kEnemy, 9101), 150u); EXPECT_EQ(Capacity(result.state(), kEnemy, 9102), 500u);
 }
 TEST_F(EquipmentV1BattleTest, TwoHeartArtifactsUseSameIncomingDamageAndCannotRefillNextRound) {
     auto& skill = Skill(904, BattleEffectOp::Damage); skill.set_damage_type(combatdamage::kPhysicalDamage); Learn(kSelf, 904);
     data->SetSkillDamage(904, 10000); Artifact(kEnemy, 6, 61); Artifact(kEnemy, 6, 62); Shield(kEnemy, 9101, 1000);
     auto engine = Start(); const auto first = Round(*engine, kSelf, Command(BATTLE_ACTION_SKILL, kEnemy, 904));
-    EXPECT_EQ(EventSum(first, BATTLE_EVENT_DAMAGE, kSelf, kEnemy), 1200u);
+    EXPECT_EQ(EventSum(first, BATTLE_EVENT_DAMAGE, kSelf, kEnemy), 900u);
     EXPECT_EQ(Uses(first.state(), kEnemy, 61), 1u); EXPECT_EQ(Uses(first.state(), kEnemy, 62), 1u);
     const auto second = Round(*engine, kSelf, Command(BATTLE_ACTION_SKILL, kEnemy, 904));
-    EXPECT_EQ(EventSum(second, BATTLE_EVENT_DAMAGE, kSelf, kEnemy), 3000u);
+    EXPECT_EQ(EventSum(second, BATTLE_EVENT_DAMAGE, kSelf, kEnemy), 2500u);
 }
 TEST_F(EquipmentV1BattleTest, HeartExpiresAfterRoundTwoAndFullAbsorptionDoesNotSpend) {
     auto& skill = Skill(904, BattleEffectOp::Damage); skill.set_damage_type(combatdamage::kPhysicalDamage); Learn(kSelf, 904);
-    data->SetSkillDamage(904, 2000); Artifact(kEnemy, 6, 61); Shield(kEnemy, 9101, 600);
+    data->SetSkillDamage(904, 2000); Artifact(kEnemy, 6, 61); Shield(kEnemy, 9101, 500);
     auto engine = Start(); const auto first = Round(*engine, kSelf, Command(BATTLE_ACTION_SKILL, kEnemy, 904));
     EXPECT_EQ(Uses(first.state(), kEnemy, 61), 0u);
     Round(*engine, kSelf, Command(BATTLE_ACTION_DEFEND));
     const auto third = Round(*engine, kSelf, Command(BATTLE_ACTION_SKILL, kEnemy, 904));
-    EXPECT_EQ(EventSum(third, BATTLE_EVENT_DAMAGE, kSelf, kEnemy), 600u); EXPECT_EQ(Uses(third.state(), kEnemy, 61), 0u);
+    EXPECT_EQ(EventSum(third, BATTLE_EVENT_DAMAGE, kSelf, kEnemy), 500u); EXPECT_EQ(Uses(third.state(), kEnemy, 61), 0u);
 }
 TEST_F(EquipmentV1BattleTest, TwoGourdsRecoverTogetherAndStopAtThreeUsesEach) {
     Player(kSelf).mutable_base_attributes()->set_mana(0); Artifact(kSelf, 7, 71); Artifact(kSelf, 7, 72);
@@ -336,7 +338,7 @@ TEST_F(EquipmentV1BattleTest, EquipmentStateIsDeterministicAndRemovedFromClientS
     EXPECT_EQ(Unit(first->BuildStateSnapshot(), kSelf).artifact_states_size(), 2);
 }
 TEST_F(EquipmentV1BattleTest, AllSevenAilmentsReadOnlyMatchingHitAndResistanceWithoutSecondRoll) {
-    request.set_seed(1); // 首个确定性概率值约0.134，处于10%与26%之间。
+    request.set_seed(1); // 首个确定性概率值约0.134：控制在对人战再乘 0.8，处于 8% 与 20.8% 之间；中毒不乘，处于 10% 与 26% 之间。
     for (uint32_t kind = 1; kind <= 7; ++kind) {
         for (const bool matchingResist : {false, true}) {
             SCOPED_TRACE(std::to_string(kind) + "/" + std::to_string(matchingResist));
@@ -374,7 +376,7 @@ TEST_F(EquipmentV1BattleTest, EveryManaCategorySelectsExactlyOneDiscount) {
 TEST_F(EquipmentV1BattleTest, NormalAttackRoutesThroughHeartProtectionWithoutAnyConfiguredBuff) {
     Player(kSelf).set_physical_attack(1990); Artifact(kEnemy, 6, 61); Artifact(kEnemy, 6, 62);
     auto engine = Start(); const auto result = Round(*engine, kSelf, Command(BATTLE_ACTION_ATTACK, kEnemy));
-    EXPECT_EQ(EventSum(result, BATTLE_EVENT_DAMAGE, kSelf, kEnemy), 360u);
+    EXPECT_EQ(EventSum(result, BATTLE_EVENT_DAMAGE, kSelf, kEnemy), 300u);
     EXPECT_EQ(Uses(result.state(), kEnemy, 61), 1u); EXPECT_EQ(Uses(result.state(), kEnemy, 62), 1u);
 }
 TEST_F(EquipmentV1BattleTest, NormalAttackCanBreakShieldsButCounterCannotTriggerAttackArtifacts) {
@@ -386,16 +388,16 @@ TEST_F(EquipmentV1BattleTest, NormalAttackCanBreakShieldsButCounterCannotTrigger
     // 普攻首段打空100容量盾，无剩余可破，不耗次数；反击只做正常盾吸收。
     EXPECT_EQ(Uses(result.state(), kSelf, 11), 0u); EXPECT_EQ(Uses(result.state(), kSelf, 12), 0u);
     EXPECT_EQ(Uses(result.state(), kEnemy, 21), 0u); EXPECT_EQ(Uses(result.state(), kEnemy, 22), 0u);
-    EXPECT_EQ(Capacity(result.state(), kSelf, 9101), 400u);
+    EXPECT_EQ(Capacity(result.state(), kSelf, 9101), 500u);
 }
 TEST_F(EquipmentV1BattleTest, LaterDamageSegmentDoesNotRepeatFirstSegmentShieldBreak) {
     auto& skill = Skill(904, BattleEffectOp::Damage); skill.set_damage_type(combatdamage::kPhysicalDamage); Learn(kSelf, 904);
     skill.add_effect(9041); data->AddBuff(9041).set_battle_op(static_cast<uint32_t>(BattleEffectOp::Damage));
     data->SetSkillDamage(904, 2000); Artifact(kSelf, 1, 11); Artifact(kSelf, 1, 12);
-    Shield(kEnemy, 9101, 600); Shield(kEnemy, 9102, 1000, 30);
-    // 第一段只剩第二层，按同一冻结序列削240；第二段不得再次多削。
+    Shield(kEnemy, 9101, 500); Shield(kEnemy, 9102, 1000, 30);
+    // 每段 2000 × 0.25 = 500:第一段吸空第一层后只剩第二层，按同一冻结序列削200；第二段不得再次多削。
     auto engine = Start(); const auto result = Round(*engine, kSelf, Command(BATTLE_ACTION_SKILL, kEnemy, 904));
-    EXPECT_EQ(Capacity(result.state(), kEnemy, 9102), 160u);
+    EXPECT_EQ(Capacity(result.state(), kEnemy, 9102), 300u);
     EXPECT_EQ(Uses(result.state(), kSelf, 11), 1u); EXPECT_EQ(Uses(result.state(), kSelf, 12), 1u);
 }
 TEST_F(EquipmentV1BattleTest, DeathAndRevivalDoNotRestoreEitherHeartBudget) {
@@ -493,7 +495,7 @@ TEST_F(EquipmentV1BattleTest, HitLimitedShieldDoesNotBecomeAnExtraCapacityBreakT
     data->SetSkillDamage(904, 2000); Artifact(kSelf, 1, 11); Artifact(kSelf, 1, 12); Shield(kEnemy, 9101, 1000);
     data->AddBuff(9101).set_hit_limit(2); Player(kEnemy).mutable_buffs(0)->set_remaining_hits(2);
     auto engine = Start(); const auto result = Round(*engine, kSelf, Command(BATTLE_ACTION_SKILL, kEnemy, 904));
-    EXPECT_EQ(Capacity(result.state(), kEnemy, 9101), 400u);
+    EXPECT_EQ(Capacity(result.state(), kEnemy, 9101), 500u);
     EXPECT_EQ(Uses(result.state(), kSelf, 11), 0u); EXPECT_EQ(Uses(result.state(), kSelf, 12), 0u);
 }
 TEST_F(EquipmentV1BattleTest, LostOriginalPrimaryDoesNotTransferShieldBreakToFallbackTarget) {
@@ -505,7 +507,7 @@ TEST_F(EquipmentV1BattleTest, LostOriginalPrimaryDoesNotTransferShieldBreakToFal
     engine->SubmitAction(kAlly, Command(BATTLE_ACTION_SKILL, kEnemy, 904));
     engine->SubmitAction(kEnemy, Command(BATTLE_ACTION_DEFEND)); engine->SubmitAction(kOtherEnemy, Command(BATTLE_ACTION_DEFEND));
     const auto result = engine->ResolveCurrentRound();
-    EXPECT_TRUE(Unit(result.state(), kEnemy).is_dead()); EXPECT_EQ(Capacity(result.state(), kOtherEnemy, 9101), 400u);
+    EXPECT_TRUE(Unit(result.state(), kEnemy).is_dead()); EXPECT_EQ(Capacity(result.state(), kOtherEnemy, 9101), 500u);
     EXPECT_EQ(Uses(result.state(), kSelf, 11), 0u); EXPECT_EQ(Uses(result.state(), kSelf, 12), 0u);
 }
 } // namespace
@@ -597,10 +599,10 @@ TEST_F(EquipmentV1BattleTest, SupportShieldPreviewMatchesAppliedCapacityAndActua
         if (event.event_type() == BATTLE_EVENT_BUFF_ADD && event.buff_table_id() == 9020) created = event.shield_after();
         if (event.event_type() == BATTLE_EVENT_DAMAGE && event.source_id() == kEnemy) absorbed += event.absorbed();
     }
-    // PvP基础伤害系数为0.3，目标本回合施盾而未防御。
-    EXPECT_EQ(created, support.previews(0).reference_value()); EXPECT_EQ(absorbed, 600u);
+    // PvP基础伤害系数为0.25（2000 × 0.25 = 500），目标本回合施盾而未防御。
+    EXPECT_EQ(created, support.previews(0).reference_value()); EXPECT_EQ(absorbed, 500u);
     EXPECT_EQ(Unit(result.state(), kSelf).attributes().health(), 10000u);
-    EXPECT_EQ(Capacity(result.state(), kSelf, 9020), 680u);
+    EXPECT_EQ(Capacity(result.state(), kSelf, 9020), 780u);
 }
 
 TEST_F(EquipmentV1BattleTest, TemporarySupportSourceExpiresAfterItsLastActualHealingRound) {
@@ -659,4 +661,60 @@ TEST_F(EquipmentV1BattleTest, SupportAndControlEnhancedCapsAcceptedAndSpeedCapUn
     eq->set_speed_bps(201);
     TurnBattleEngine tooMuchSpeed(data);
     EXPECT_FALSE(tooMuchSpeed.Initialize(request));
+}
+
+// 控制递减(kControlDiminishFactors / kControlDiminishResetRounds):只经公开行动与事件观察,种子固定。
+// 对人战单次命中率顶在 85%(AilmentChance)× kPvpActionControlChanceFactor,所以用多颗种子看落地率,
+// 并守住「窗口内 4 连中不可能」这条确定性质。
+namespace {
+constexpr double kTopPvpControlChance = .85 * turnbattle::kPvpActionControlChanceFactor; // 0.68
+bool ControlResisted(const TurnResultS2C& result, uint64_t target, uint32_t buff) {
+    return std::any_of(result.events().begin(), result.events().end(), [target, buff](const auto& event) {
+        return event.event_type() == BATTLE_EVENT_RESIST && event.target_id() == target && event.buff_table_id() == buff;
+    });
+}
+} // namespace
+TEST_F(EquipmentV1BattleTest, ControlDiminishHalvesRepeatsAndGrantsImmunityAfterThreeLandings) {
+    Skill(905, BattleEffectOp::Control); Learn(kSelf, 905);
+    auto& control = data->AddBuff(9050); control.set_state_kind(1); control.set_application_chance(1); control.set_duration_rounds(1);
+    uint32_t firstLanded = 0, secondAfterLanded = 0, firstMissed = 0, secondAfterMissed = 0, threeLanded = 0;
+    for (uint32_t seed = 1; seed <= 400; ++seed) {
+        request.set_seed(seed);
+        auto engine = Start();
+        std::array<bool, 4> landed{};
+        for (auto& entry : landed) {
+            entry = !ControlResisted(Round(*engine, kSelf, Command(BATTLE_ACTION_SKILL, kEnemy, 905)), kEnemy, 9050);
+        }
+        EXPECT_FALSE(landed[0] && landed[1] && landed[2] && landed[3]) << "seed " << seed; // 第 4 次必免疫
+        if (landed[0] && landed[1] && landed[2]) ++threeLanded;
+        if (landed[0]) { ++firstLanded; secondAfterLanded += landed[1] ? 1u : 0u; }
+        else { ++firstMissed; secondAfterMissed += landed[1] ? 1u : 0u; }
+    }
+    ASSERT_GT(firstLanded, 230u);
+    const double halved = static_cast<double>(secondAfterLanded) / firstLanded; // 约 0.68 × 0.5
+    EXPECT_NEAR(halved, kTopPvpControlChance * turnbattle::kControlDiminishFactors[1], .12);
+    ASSERT_GT(firstMissed, 80u);
+    EXPECT_GT(static_cast<double>(secondAfterMissed) / firstMissed, .5); // 上一次没中不折算,仍约 0.68
+    EXPECT_GT(threeLanded, 0u); // 约 3.9% 的种子走到免疫分支
+}
+TEST_F(EquipmentV1BattleTest, ControlDiminishWindowClearsAfterResetRoundsWithoutLanding) {
+    Skill(905, BattleEffectOp::Control); Learn(kSelf, 905);
+    auto& control = data->AddBuff(9050); control.set_state_kind(1); control.set_application_chance(1); control.set_duration_rounds(1);
+    // 间隔比清零回合少 1:仍在窗口内(×0.5);间隔等于清零回合:窗口已清零(×1)
+    for (const uint32_t gap : {turnbattle::kControlDiminishResetRounds - 1, turnbattle::kControlDiminishResetRounds}) {
+        SCOPED_TRACE(gap);
+        uint32_t firstLanded = 0, laterLanded = 0;
+        for (uint32_t seed = 1; seed <= 300; ++seed) {
+            request.set_seed(seed);
+            auto engine = Start();
+            const bool first = !ControlResisted(Round(*engine, kSelf, Command(BATTLE_ACTION_SKILL, kEnemy, 905)), kEnemy, 9050);
+            for (uint32_t quiet = 1; quiet < gap; ++quiet) Round(*engine, kSelf, Command(BATTLE_ACTION_DEFEND));
+            const bool later = !ControlResisted(Round(*engine, kSelf, Command(BATTLE_ACTION_SKILL, kEnemy, 905)), kEnemy, 9050);
+            if (first) { ++firstLanded; laterLanded += later ? 1u : 0u; }
+        }
+        ASSERT_GT(firstLanded, 160u);
+        const double rate = static_cast<double>(laterLanded) / firstLanded;
+        if (gap < turnbattle::kControlDiminishResetRounds) EXPECT_NEAR(rate, kTopPvpControlChance * turnbattle::kControlDiminishFactors[1], .14);
+        else EXPECT_GT(rate, .54); // 清零后回到约 0.68
+    }
 }

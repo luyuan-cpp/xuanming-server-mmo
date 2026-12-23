@@ -62,7 +62,7 @@ func TestTeamTiDBExpiredMemberTicketRecoversIntentAndAllowsRequeue(t *testing.T)
 	require.Equal(t, requestID, response.GetMatchIntent().GetRequestId())
 	second := start()
 	require.NotEqual(t, first.Payload, second.Payload)
-	tickets, err := f.owner.TeamLaunchTickets(context.Background(), second)
+	tickets, err := f.launchTickets(context.Background(), second)
 	require.NoError(t, err)
 	require.Len(t, tickets, 2)
 }

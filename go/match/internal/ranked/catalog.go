@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -99,12 +100,12 @@ func NewFromRows(rule *tablepb.RankedRuleTable, presets []*tablepb.RankedPresetT
 func DefaultFallback() *Catalog {
 	rule := &tablepb.RankedRuleTable{
 		Id:                       1,
-		RuleVersion:              2,
+		RuleVersion:              4,
 		BattleConfigId:           5,
 		ReferenceClassId:         1,
 		CompetitiveLevel:         30,
 		DefaultCharacterPresetId: 101,
-		DefaultPetPresetId:       203,
+		DefaultPetPresetId:       201,
 		SeasonDurationDays:       56,
 		WaitPromptSeconds:        120,
 		SpreadTier1Seconds:       30,
@@ -125,11 +126,11 @@ func DefaultFallback() *Catalog {
 	}
 	presets := []*tablepb.RankedPresetTable{
 		{Id: 101, RoleKind: RoleKindCharacter, Code: "pozhen", Name: "破阵", RoleTag: "爆发破疗", WeightCon: 1, WeightSpi: 0, WeightStr: 3, WeightAgi: 1, SkillIds: []uint32{10002, 10039, 10025, 10035}, Sort: 1},
-		{Id: 102, RoleKind: RoleKindCharacter, Code: "kongchang", Name: "控场", RoleTag: "全封映法", WeightCon: 1, WeightSpi: 2, WeightStr: 0, WeightAgi: 2, SkillIds: []uint32{10006, 10020, 10034, 10041}, Sort: 2},
-		{Id: 103, RoleKind: RoleKindCharacter, Code: "shouxin", Name: "守心", RoleTag: "奶盾复苏", WeightCon: 2, WeightSpi: 2, WeightStr: 0, WeightAgi: 1, SkillIds: []uint32{10010, 10033, 10040, 10026}, Sort: 3},
+		{Id: 102, RoleKind: RoleKindCharacter, Code: "kongchang", Name: "控场", RoleTag: "乱心灼烧", WeightCon: 2, WeightSpi: 1, WeightStr: 0, WeightAgi: 2, SkillIds: []uint32{10006, 10023, 10034, 10030}, Sort: 2},
+		{Id: 103, RoleKind: RoleKindCharacter, Code: "shouxin", Name: "守心", RoleTag: "奶盾驱散", WeightCon: 2, WeightSpi: 2, WeightStr: 0, WeightAgi: 1, SkillIds: []uint32{10010, 10033, 10040, 10034}, Sort: 3, MinPvpTeamSize: 3},
 		{Id: 201, RoleKind: RoleKindPet, Code: "pojia", Name: "破甲", RoleTag: "破甲提速", PetTableId: 18, WeightCon: 1, WeightSpi: 0, WeightStr: 3, WeightAgi: 1, SkillIds: []uint32{10002, 10018, 10016, 13005}, PetEntryIds: []uint32{501}, PetEntryPoints: []uint32{20}, Sort: 1},
 		{Id: 202, RoleKind: RoleKindPet, Code: "lingzhou", Name: "灵咒", RoleTag: "毒法回响", PetTableId: 6, WeightCon: 1, WeightSpi: 2, WeightStr: 0, WeightAgi: 2, SkillIds: []uint32{10006, 10019, 10034, 13006}, PetEntryIds: []uint32{502, 531}, PetEntryPoints: []uint32{10, 10}, Sort: 2},
-		{Id: 203, RoleKind: RoleKindPet, Code: "huzhu", Name: "护主", RoleTag: "双罩护主", PetTableId: 12, WeightCon: 2, WeightSpi: 2, WeightStr: 0, WeightAgi: 1, SkillIds: []uint32{10014, 10010, 11006, 11005}, PetEntryIds: []uint32{503, 504}, PetEntryPoints: []uint32{10, 10}, Sort: 3},
+		{Id: 203, RoleKind: RoleKindPet, Code: "huzhu", Name: "护主", RoleTag: "攻疗护主", PetTableId: 12, WeightCon: 1, WeightSpi: 2, WeightStr: 0, WeightAgi: 2, SkillIds: []uint32{10006, 13006, 10010, 11005}, PetEntryIds: []uint32{502}, PetEntryPoints: []uint32{20}, Sort: 3, MinPvpTeamSize: 3},
 	}
 	cat, err := NewFromRows(rule, presets)
 	if err != nil {
@@ -259,6 +260,10 @@ func buildCatalog(
 	if !okChar || defChar.GetRoleKind() != RoleKindCharacter || !okPet || defPet.GetRoleKind() != RoleKindPet {
 		return nil, errors.New("ranked: RankedRule default character/pet presets invalid")
 	}
+	// 默认预设是存档、预设偏好与各入口兜底的值,必须在每个人数档都能用(1V1 也提供)。
+	if defChar.GetMinPvpTeamSize() > 1 || defPet.GetMinPvpTeamSize() > 1 {
+		return nil, errors.New("ranked: RankedRule default presets must be offered in 1V1 (min_pvp_team_size <= 1)")
+	}
 	sort.Slice(sorted, func(i, j int) bool {
 		if sorted[i].GetRoleKind() != sorted[j].GetRoleKind() {
 			return sorted[i].GetRoleKind() < sorted[j].GetRoleKind()
@@ -322,7 +327,7 @@ func ComputeConfigFingerprint(rule *tablepb.RankedRuleTable, presets []*tablepb.
 			b.WriteByte(':')
 			b.WriteString(strconv.FormatUint(uint64(pts), 10))
 		}
-		b.WriteByte('\n')
+		fmt.Fprintf(&b, ",team=%d\n", p.GetMinPvpTeamSize())
 	}
 	sum := sha256.Sum256([]byte(b.String()))
 	return hex.EncodeToString(sum[:])
@@ -355,6 +360,19 @@ func (c *Catalog) IsValidPair(characterPresetID, petPresetID uint32) bool {
 	ch, okC := cat.presetsByID[characterPresetID]
 	pet, okP := cat.presetsByID[petPresetID]
 	return okC && okP && ch.GetRoleKind() == RoleKindCharacter && pet.GetRoleKind() == RoleKindPet
+}
+
+// IsAvailableForPvpTeamSize 判断预设能否用在每侧 pvpTeamSize 人的对人局(RankedPreset.min_pvp_team_size,
+// docs/planning/balance-round3-rules-20261221.md 第 5 项);pvpTeamSize = 0 表示打怪,不受限。
+func (c *Catalog) IsAvailableForPvpTeamSize(presetID, pvpTeamSize uint32) bool {
+	p, ok := c.effective().presetsByID[presetID]
+	return ok && (pvpTeamSize == 0 || p.GetMinPvpTeamSize() <= pvpTeamSize)
+}
+
+// PresetCarriesSkill 判断人物或宝宝预设是否带着某个技能;预设不存在时返回 false。
+func (c *Catalog) PresetCarriesSkill(presetID, skillID uint32) bool {
+	p, ok := c.effective().presetsByID[presetID]
+	return ok && slices.Contains(p.GetSkillIds(), skillID)
 }
 
 func (c *Catalog) PresetViews() []*matchpb.RankedPresetView {

@@ -20,6 +20,7 @@ import (
 	"github.com/zeromicro/go-zero/core/logx/logtest"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 )
 
@@ -187,11 +188,11 @@ func newTestProducerServer(t *testing.T, store ConsumerStore, budget time.Durati
 
 func newTestServer(t *testing.T, store ConsumerStore, budget time.Duration, producer MatchProducer) *PlayerInboxServer {
 	t.Helper()
-	verifier, err := serviceauth.New(map[string]string{"scene": consumerFixtureSecret})
+	scene, err := NewSceneCaller(consumerFixtureSecret)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return NewPlayerInboxServer(store, budget, verifier, producer)
+	return NewPlayerInboxServer(store, budget, scene, producer)
 }
 func callFetch(t *testing.T, server *PlayerInboxServer, request *inboxpb.FetchPlayerInboxRequest) (*inboxpb.FetchPlayerInboxResponse, error) {
 	t.Helper()
@@ -363,5 +364,149 @@ func TestConsumerServerFaultLogsUseSceneNodeIDKey(t *testing.T) {
 	}
 	if strings.Contains(out, "scene_node=") {
 		t.Fatalf("不应再出现 scene_node= 这个键:\n%s", out)
+	}
+}
+
+type fakeGiftCreditStore struct {
+	fakeConsumer
+	calls int
+}
+
+func (f *fakeGiftCreditStore) EnqueueCosmeticGiftCredit(ctx context.Context, r *inboxpb.CosmeticGiftCreditInboxRequest) (*inboxpb.CosmeticGiftCreditInboxResponse, error) {
+	f.calls++
+	_, f.sawDeadline = ctx.Deadline()
+	if f.err != nil {
+		return nil, f.err
+	}
+	return &inboxpb.CosmeticGiftCreditInboxResponse{RecipientPlayerId: r.GetRecipientPlayerId(), GiftId: 31, Seq: 42, Created: true, State: inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_PENDING}, nil
+}
+
+func giftCreditFixture() *inboxpb.CosmeticGiftCreditInboxRequest {
+	payload, err := proto.Marshal(&inboxpb.CosmeticGiftCreditPayload{GiftId: 31, SenderPlayerId: 5, TargetKind: 5, TargetIdU32: 1, PaidDiamond: 80})
+	if err != nil {
+		panic(err)
+	}
+	return &inboxpb.CosmeticGiftCreditInboxRequest{RecipientPlayerId: 11, IssuedAtMs: 7, CreditPayload: payload}
+}
+
+// 赠礼入账只认 scene 对这个方法的签名(设计 §2.5 第 1 条)。回执绑定请求摘要、由收件箱用 scene 密钥以 "inbox" 签名:
+// scene 凭回执决定退不退灵石,伪造的「角色已删除」会让送礼方白拿一次退款。
+func TestGiftCreditRequiresSceneProofAndSignsTheReceipt(t *testing.T) {
+	store := &fakeGiftCreditStore{}
+	s := newTestConsumer(t, store, time.Second)
+	method := inboxpb.PlayerInbox_EnqueueCosmeticGiftCredit_FullMethodName
+	now := uint64(time.Now().UnixMilli())
+	r := giftCreditFixture()
+	if _, err := s.EnqueueCosmeticGiftCredit(context.Background(), r); status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("缺签名应拒: %v", err)
+	}
+	if err := serviceauth.Sign(method, r, "match", "fixture-only-match-inbox-secret-000000000000", now); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.EnqueueCosmeticGiftCredit(context.Background(), r); status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("Match 的密钥签不了赠礼入账: %v", err)
+	}
+	if err := serviceauth.Sign("/player_inbox.PlayerInbox/FetchItems", r, "scene", consumerFixtureSecret, now); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.EnqueueCosmeticGiftCredit(context.Background(), r); status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("给别的方法的 scene 签名不能拿来入箱: %v", err)
+	}
+	if err := serviceauth.Sign(method, r, "scene", consumerFixtureSecret, now); err != nil {
+		t.Fatal(err)
+	}
+	changed := proto.Clone(r).(*inboxpb.CosmeticGiftCreditInboxRequest)
+	changed.IssuedAtMs++
+	if _, err := s.EnqueueCosmeticGiftCredit(context.Background(), changed); status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("改了正文应拒: %v", err)
+	}
+	withSession := metadata.NewIncomingContext(context.Background(), metadata.Pairs("x-session-detail-bin", "client"))
+	if _, err := s.EnqueueCosmeticGiftCredit(withSession, r); status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("带客户端会话的调用应拒: %v", err)
+	}
+	if store.calls != 0 {
+		t.Fatal("验签不过不得触存储")
+	}
+	resp, err := s.EnqueueCosmeticGiftCredit(context.Background(), r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !store.sawDeadline {
+		t.Fatal("入箱应带整请求预算截止时间")
+	}
+	v, err := serviceauth.New(map[string]string{"inbox": consumerFixtureSecret})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if caller, err := v.Verify(context.Background(), method+"/reply", resp); err != nil || caller != "inbox" {
+		t.Fatalf("回执签名无效: %s %v", caller, err)
+	}
+	digest, err := serviceauth.Digest(r)
+	if err != nil || resp.GetRequestDigest() != digest || resp.GetSeq() != 42 || !resp.GetCreated() {
+		t.Fatalf("回执未绑定原请求: %+v", resp)
+	}
+}
+
+// 做不出结论的失败都没有回执,scene 当结局未知重投,不会据此退款。状态码分两种:角色这一次核不过回 Aborted,
+// 事务没开或已回滚,排空证明不能 Hold(冻结是常态,Hold 不会自己清零);存储故障、超时回 Unavailable,结局可能未知,照旧 Hold。
+func TestGiftCreditFailuresCarryNoReceipt(t *testing.T) {
+	logtest.Discard(t)
+	for _, tc := range []struct {
+		name string
+		err  error
+		code codes.Code
+		hold bool
+	}{
+		{"受赠方冻结", inbox.ErrOriginalRole, codes.Aborted, false},
+		{"角色目录读不到", rolefence.ErrUnavailable, codes.Aborted, false},
+		{"库故障", errors.New("fixture DB error"), codes.Unavailable, true},
+		{"预算用尽", context.DeadlineExceeded, codes.Unavailable, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			store := &fakeGiftCreditStore{fakeConsumer: fakeConsumer{err: tc.err}}
+			s := newTestConsumer(t, store, time.Second)
+			r := giftCreditFixture()
+			if err := serviceauth.Sign(inboxpb.PlayerInbox_EnqueueCosmeticGiftCredit_FullMethodName, r, "scene", consumerFixtureSecret,
+				uint64(time.Now().UnixMilli())); err != nil {
+				t.Fatal(err)
+			}
+			gate := drainproof.New()
+			var resp *inboxpb.CosmeticGiftCreditInboxResponse
+			_, err := serverbase.RootAdmission(gate)(context.Background(), r,
+				&grpc.UnaryServerInfo{FullMethod: inboxpb.PlayerInbox_EnqueueCosmeticGiftCredit_FullMethodName},
+				func(ctx context.Context, req any) (any, error) {
+					var callErr error
+					resp, callErr = s.EnqueueCosmeticGiftCredit(ctx, req.(*inboxpb.CosmeticGiftCreditInboxRequest))
+					return resp, callErr
+				})
+			if status.Code(err) != tc.code || resp != nil {
+				t.Fatalf("应回 %v 且不带回执: resp=%+v err=%v", tc.code, resp, err)
+			}
+			gate.CloseAdmission()
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			if waitErr := gate.Wait(ctx); errors.Is(waitErr, drainproof.ErrHold) != tc.hold || (!tc.hold && waitErr != nil) {
+				t.Fatalf("排空结果 = %v, want hold=%t", waitErr, tc.hold)
+			}
+		})
+	}
+}
+
+// scene 密钥缺失或太短时构造失败;零值调用面让赠礼入账回 Unavailable,不触存储。
+func TestGiftCreditUnavailableWithoutSceneKey(t *testing.T) {
+	for _, raw := range []string{"", "   ", "short-scene-secret"} {
+		if _, err := NewSceneCaller(raw); err == nil {
+			t.Fatalf("密钥 %q 应构造失败", raw)
+		}
+	}
+	store := &fakeGiftCreditStore{}
+	s := NewPlayerInboxServer(store, time.Second, SceneCaller{}, MatchProducer{})
+	r := giftCreditFixture()
+	if err := serviceauth.Sign(inboxpb.PlayerInbox_EnqueueCosmeticGiftCredit_FullMethodName, r, "scene", consumerFixtureSecret,
+		uint64(time.Now().UnixMilli())); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.EnqueueCosmeticGiftCredit(context.Background(), r); status.Code(err) != codes.Unavailable || store.calls != 0 {
+		t.Fatalf("未装配应回 Unavailable 且不触存储: %v calls=%d", err, store.calls)
 	}
 }

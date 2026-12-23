@@ -294,12 +294,12 @@ def _self_check(text: str, old: TableSchema, sheet: str, scratch: Path,
 # ---------------------------------------------------------------------------
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="播种权威 schema proto(只新增文件)")
+    ap = argparse.ArgumentParser(description="Seed the authoritative schema protos (only adds new files).")
     ap.add_argument("config", nargs="?", default=None)
-    ap.add_argument("--only", action="append", default=None, help="只处理指定 sheet,可重复")
-    ap.add_argument("--out", default=None, help="输出目录,缺省 <data_dir>/schema")
+    ap.add_argument("--only", action="append", default=None, help="process only the given sheet; may be repeated")
+    ap.add_argument("--out", default=None, help="output directory; defaults to <data_dir>/schema")
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--force", action="store_true", help="允许覆盖已存在的权威 schema")
+    ap.add_argument("--force", action="store_true", help="allow overwriting an existing authoritative schema")
     args = ap.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")

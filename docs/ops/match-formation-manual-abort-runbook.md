@@ -16,6 +16,12 @@
 | `sum(increase(match_global_flow_total{stage="recover",outcome="expired_unrecoverable"}[10m])) > 0`，ERROR `global formations past deadline cannot reach expired-outcome recovery: count=…` | 形状不合格（能力证据缺失、预检实例与目标不符、battle 明确采用旧协议等），进不了到期恢复候选。这个巡检只数 state 2/3，state 4 的同类局只能用 `formationfix list` 看到 |
 | 玩家长期停在「已成局 / 战斗中」，帮会历练大厅不释放，guild 反复打 `[GuildTrial] launch original … recovery failed` | 可能是上面两类之一，用 `formationfix list` 确认 |
 
+2026-12-18 起，上面第二类的巡检和 `formationfix list` 都只看排期已到的局（`retry_at_ms` 不晚于当前时刻），不再每次把在打的局读一遍（原因见设计 [逻辑库水平扩展](../design/horizontal-scale-logical-db.md) §8.7「到期终局恢复按截止排期」）。对着读数要知道三点：
+
+- 没建成的局（state 2/3）工作租约还有效时不计入，最多晚 120 秒才数进去。原来租约有效时也数，那是误报：有副本正拿着租约在处理。
+- 自动处理中的局处在「原实例还拿着房间、再等等」的两分钟窗口里时，不算超时未作废，窗口结束才算。
+- 自动处理中的局（`class=auto`）在两次取证之间不出现在 `list` 里，到下次取证时刻才列出；`show -battle <id>` 随时查得到，`abort_wait_*` 指标照常计数。能人工处置的局，排期一到就会列出来。
+
 2026-11-05 起 `SaveSupportedIntent` 落库前在锁内跑同一判据，这类原件不再能新产生（`match_gather_total{outcome="original_unterminable"}` 计被拒的次数）。还会出现的只有数据损坏、手改，或修复前已落库的行。
 
 ## 2. 工具做什么、不做什么
@@ -25,8 +31,8 @@
 1. `match_battle_completion` 没有这一局的任何行；
 2. state 为 2/3/4，且有持久 Create 原件；
 3. 不归自动路径：原件过不了终局核对（`supportedOutcomeOriginal` 失败），或 operation_id 为空、到期恢复不选它（`operation_missing`，见 §3）；
-4. 工作租约已到期；
-5. TiDB 时刻已过「有效截止」加 60 秒终局宽限。有效截止取 max(成局截止, 原件截止, 原件准入期限)。
+4. TiDB 时刻已过「有效截止」加 60 秒终局宽限。有效截止取 max(成局截止, 原件截止, 原件准入期限)；
+5. 工作租约已到期。（2026-12-18 起先判第 4 条、再判这一条，两条在这里的先后也跟着换了：开打中的局排期在截止加宽限，先判租约会对一局截止还没到的局答「租约未到期」，让人去等一个不存在的租约。）
 
 放行条件全部在服务端、在锁内按 SQL 可核的事实判定。工具端的「另查」提示（输出里的 `Also check` 段，§5 第 3 步）不作放行条件。
 
@@ -67,7 +73,7 @@
 | refusal | 含义 | 怎么办 |
 |---|---|---|
 | `auto_recoverable` | 原件合格 | 等自动恢复；长时间不动查到期恢复循环 |
-| `deadline_not_due` | 还没过有效截止加 60 秒 | 等到 `effective_deadline_ms + 60000` 之后再来 |
+| `deadline_not_due` | 还没过有效截止加 60 秒。开打中的局截止没到时答的也是这一条（2026-12-18 起先判截止） | 等到 `effective_deadline_ms + 60000` 之后再来 |
 | `work_lease_active` | 工作租约未到期，持租副本可能还在推进 | 等 `retry_at_ms` 过去（最多 120 秒）。过了截止、有原件的局不会再续租，一直这样就升级研发 |
 | `deadline_missing` | 成局与原件都没有截止 | 升级研发 |
 | `has_terminal_row` | 已有终局行（只有归档，或身份冲突） | 升级研发，附 `show` 输出 |
@@ -96,7 +102,7 @@ export MMORPG_MATCH_FORMATION_FIX_SECRET=<与 match 同值>
 EP=<match Pod IP>:50500
 ```
 
-1. **列出**：`formationfix -endpoint $EP list`。每页最多 100 条，按 `(retry_at_ms, battle_id)` 翻页，末尾打印下一页命令。列表里含原件合格、等自动恢复的局（`class=auto`），`manual` 一栏是 `eligible` 才可处置。
+1. **列出**：`formationfix -endpoint $EP list`。每页最多 100 条，按 `(retry_at_ms, battle_id)` 翻页，末尾打印下一页命令。列表里含原件合格、等自动恢复的局（`class=auto`），`manual` 一栏是 `eligible` 才可处置。2026-12-18 起只列排期已到的局：自动处理中的局在两次取证之间暂时不在列表里，要看它用第 2 步的 `show`（§1 末尾的说明）。
 2. **核对**：`formationfix -endpoint $EP show -battle <id>`。确认 `target=` 就是工单上写明的环境，记下 `digest=`，看 `class`、`failed_check`、`effective_deadline_ms`、`terminal: none`，以及每名成员的票（`state` 2/3、`formation_id` 等于本局，`ticket:` 行数等于 `members`）。`show` 是锁外预检，不看票是否仍是原票，最终以第 4 步的锁内演练为准。
 3. **另查**（只作提示，不作放行条件）：
    - battle 日志里这个 `battle_id` 的 `ErrBattleOutcomeOriginal` / `battle_sql_outcome_unflushed_at_shutdown`：确认 battle 端也没能提交终局；

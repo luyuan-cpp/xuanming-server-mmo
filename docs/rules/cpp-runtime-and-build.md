@@ -83,6 +83,28 @@
 - **运行单个 C++ 测试**：`build\cpp\tests\bag_test.exe --gtest_filter=BagTest.AddNewGridItem`
 - **C++ 代码检查（Lint）**：配合 `cpp\.clang-tidy` 使用 `clang-tidy`（示例：`clang-tidy <file.cpp> --config-file=cpp\.clang-tidy`）
 
+### C++ gtest 的 Linux CI（`cpp/tests/linux_ci_tests.txt` 列出的工程）
+- **谁跑**：CI「C++ 构建门禁」（`.github/workflows/cpp-build-ci.yml`）的 compile-nodes，在 Linux（gcc 13）上编译并运行 `cpp/tests/linux_ci_tests.txt` 列出的每个工程的全部用例，读仓库里的真实配置表。`cpp/tests` 下的测试工程已全部在列，设计见 [cpp-linux-unit-test-ci.md](../design/cpp-linux-unit-test-ci.md) 第 9 节。CI 只测 Linux；改了 `muduo_windows` 或 `_WIN32` 分支，由 Gemini 在本机跑 Windows 版：`pwsh -File tools/scripts/run_cpp_tests.ps1 -Build -Filter <工程名>`。
+- **何时跑**：CI 在改到 `cpp/**`、`third_party/**`、`data/**`、`generated/tables/**`、`bin/etc/**`、构建脚本或这个工作流的每次推送 main 和 PR 上跑，另外每天北京时间 02:00 一次，也可以手动触发。只改表时 6–8 分钟出结果；只改 `cpp/tests/` 不重编节点，约 30 分钟；改了库或节点的 C++ 约 60–90 分钟（后两个数是按单个工程的实测推算的，首跑后按实际改）。main 上正在跑的不会被后一次推送取消，排队的只留最新一次；排队时被取代的那次没有结论，看它后面那次。本机：改了被测代码或它读的表，想早点知道结果，不必等 CI。
+- **要连外部服务的用例**（真 Redis、Go 互通等）：没设环境变量就 `GTEST_SKIP`，CI 里显示为跳过。由 Gemini 在本机起好服务、设好变量后用 `run_cpp_tests.ps1` 跑，改到被测的那部分代码时跑；有哪些、看哪个变量，见设计文档 9.5。
+- **本机复现 Linux 的结果**（仓库根目录，要 Docker）：
+  - `docker build -f deploy/k8s/Dockerfile.cpp --target tests -t mmorpg-cpp-tests .`
+  - `docker run --rm -v "${PWD}:/repo:ro" -w /repo mmorpg-cpp-tests /app/tests/<工程名>`，只跑一组就在后面加 `--gtest_filter=<用例组>.*`
+- **红了怎么办**：先看那次运行的摘要页，每个工程一节，写着结论和 gtest 的汇总行；错误注解里也写着工程名和原因。
+  - 红在「编译 C++ gtest」：gcc 编译或链接错误，日志末尾 `these test projects failed to build` 列出全部编不过的工程。最常见的是头文件没把自己用到的标准头包含全，MSVC 经别的头间接带进来，gcc 不会，在报错的头文件里补 `#include`。只有 Windows 版 muduo 才有的头文件（如 `muduo/base/CrossPlatformAdapterFunction.h`）不要在测试里包含。
+  - 红在「跑 C++ gtest（读真实配置表）」，原因是 `exit code 1` 并有 `[  FAILED  ]`：
+    - 改表引起的（条数或内容变了）：是有意的增删，就在同一次提交里改用例的基线，例如 `ModernSkillCatalogTest` 的目录清单和计数；不是有意的，改表，不改测试。
+    - 改被测代码引起的：先当回归查。规则本来就要变的，用例跟着改，提交说明里写明是哪条规则变了。
+  - `redis_lifecycle_test`、`timer_queue_lifecycle_test` 按 Debug 加 ASan/UBSan 编。日志里有 `ERROR: AddressSanitizer`（读写了已释放或越界的内存）、`ERROR: LeakSanitizer`（泄漏）或 `runtime error:`（未定义行为），都按真错误查，堆栈里第一个本仓函数就是出事的地方；不许关掉检查器或加忽略名单。
+  - `exit code 139` 或 `134`（段错误或 abort），或 `exited 0 but printed no gtest PASSED summary`：程序崩了或一条用例都没跑。用上面两条 Docker 命令在本机复现。
+  - `timed out after 600 seconds`：有用例卡住了，多半在等一个不会来的回调或连接。
+  - `named suite <用例组> did not run`：点名的那组用例从工程里掉了，查 `.vcxproj` 和重新生成的 `CMakeLists.txt`。`not in the image` 或 `is not listed in cpp/tests/linux_ci_tests.txt`：清单和构建对不上。
+  - 不许为了变绿排除、跳过或删除用例。`ModernSkillCatalogTest` 的计数断言在夹具 SetUp 里，一红整组都不执行，排除整组等于什么都没测。
+- **加用例**：新的 `.cpp` 要登记进 `.vcxproj`，再跑 `python tools/archived/vcxproj2cmake.py` 重新生成 `CMakeLists.txt`。写了用例却没有工程编的 `.cpp`，`test_cpp_generated_cmakelists_in_sync.py` 会判红，`cpp/nodes/*/tests/` 下的也查。range-for 不要直接遍历按值返回的对象的成员，指针或引用也不要指进按值返回的消息（`test_cpp_dangling_temporaries.py` 会查）。
+- **加测试工程**：在 `cpp/tests/linux_ci_tests.txt` 加一行（工程目录、点名的一组用例），再跑上面的生成器。没有 `.vcxproj`、手写 `CMakeLists.txt` 的写三列，格式见清单文件头。`cpp/tests` 下的测试工程不进清单，上面那个守卫会判红；确实接不了的，把原因写进守卫的 `NOT_IN_LINUX_CI`。要连外部服务的用例按环境变量跳过。
+- **手工编一个测试工程**：先跑过一次 `build_linux.sh --tests`。googletest 只编一份给全部工程共用，直接对某个 `CMakeLists.txt` 跑 cmake 会找不到 `-lgtest`。
+- 为什么这样设计、接入后红过什么，见 [cpp-linux-unit-test-ci.md](../design/cpp-linux-unit-test-ci.md)。
+
 ### Go（微服务）
 - **协议重生成**：在仓库根按 [proto-and-tables.md](proto-and-tables.md) 运行 `dev_tools.ps1 -Command proto-gen-run`；不写客户端仓时使用 `proto_gen.no-unity.yaml`。db / login 的 gRPC 转发层手写，没有单独的 Go 包装生成步骤（goctl 与 `go/build.bat` 2026-11-21 已退役）。
 - **运行 login 服务**：`cd go\login && go run login.go`

@@ -243,15 +243,20 @@ func (s *Store) Fetch(ctx context.Context, req *inboxpb.FetchPlayerInboxRequest)
 	return resp, nil
 }
 
-// deliveryWarnAdvice 是「投递多次仍未确认」ERROR 的处置提示。Battle 结算域不能作废(Void 对该域一律回
-// kPlayerInboxItemStateConflict,见 Store.Void),Ack 对该域也只认 APPLIED(见 Ack):提示 VoidItem 只会把值班
-// 引进死路,所以该域指向 runbook 的「Battle 域条目卡住」小节;其余域仍按毒消息建议隔离。
+// deliveryWarnAdvice 是「投递多次仍未确认」ERROR 的处置提示。Battle 结算域与好友赠礼域不能作废(Void 对这两个域一律回
+// kPlayerInboxItemStateConflict,见 Store.Void),提示 VoidItem 只会把值班引进死路,所以各指向 runbook 里自己的小节
+// (Battle 域的 Ack 还只认 APPLIED,见 Ack);其余域仍按毒消息建议隔离。
 func deliveryWarnAdvice(domain inboxpb.PlayerInboxDomain) string {
-	if domain == inboxpb.PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_BATTLE_SETTLEMENT {
+	switch domain {
+	case inboxpb.PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_BATTLE_SETTLEMENT:
 		return "battle settlement stuck; VoidItem is refused for this domain and only an APPLIED ack settles it; " +
 			"follow docs/ops/player-inbox-runbook.md section 6.1 (battle settlement stuck), never edit SQL by hand"
+	case inboxpb.PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_COSMETIC_GIFT:
+		return "friend gift item stuck; VoidItem is refused for this domain (credits, refunds and revokes must reach a real outcome); " +
+			"fix the scene side, see docs/ops/player-inbox-runbook.md sections 5.4 and 5.5 (friend gift refund / revoke), never edit SQL by hand"
+	default:
+		return "possible poison message; consider VoidItem(QUARANTINED)"
 	}
-	return "possible poison message; consider VoidItem(QUARANTINED)"
 }
 
 // deliveredItem 把一行折成 Fetch 回包条目。directive != NONE 时**不带载荷**:作废路径不解码载荷
@@ -333,6 +338,7 @@ func (s *Store) Ack(ctx context.Context, req *inboxpb.AckPlayerInboxRequest) (*i
 		verdict     inboxpb.PlayerInboxFenceVerdict
 		lockedFence uint64
 		results     []*inboxpb.PlayerInboxAckItem
+		rows        map[uint64]*inboxpb.PlayerInboxItemRow // 终结之前读到的行,提交之后报告还要用
 	)
 	err := s.withPlayerTx(ctx, playerID, func(tx *sql.Tx, original *dspb.AccountRoleOwnership) error {
 		verdict, lockedFence, results = inboxpb.PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_UNSPECIFIED, 0, nil
@@ -358,7 +364,7 @@ func (s *Store) Ack(ctx context.Context, req *inboxpb.AckPlayerInboxRequest) (*i
 		if !FenceAllows(verdict) {
 			return nil
 		}
-		rows, err := readItemsBySeq(ctx, tx, shard, playerID, domain, seqs)
+		rows, err = readItemsBySeq(ctx, tx, shard, playerID, domain, seqs)
 		if err != nil {
 			return err
 		}
@@ -432,7 +438,41 @@ func (s *Store) Ack(ctx context.Context, req *inboxpb.AckPlayerInboxRequest) (*i
 	}
 	resp.Results = results
 	s.reportAckResults(ctx, playerID, domain, req, results)
+	reportRejectedGiftItems(ctx, playerID, results, rows)
 	return resp, nil
+}
+
+// reportRejectedGiftItems 在提交之后报告刚被 scene 拒收的赠礼退款与撤回。拒收是终局,没有下一步会补上,只能人工处理:
+// 退款拒收 = 灵石没回到送礼方;撤回拒收 = 外观还在受赠方身上,而台账仍是「已投出」。
+func reportRejectedGiftItems(ctx context.Context, playerID uint64, results []*inboxpb.PlayerInboxAckItem,
+	rows map[uint64]*inboxpb.PlayerInboxItemRow) {
+	for _, res := range results {
+		row := rows[res.GetSeq()]
+		label := rejectedGiftItemLabel(res, row)
+		if label == "" {
+			continue
+		}
+		metrics.ObserveGiftItemRejectedByScene(label)
+		logx.WithContext(ctx).Errorf("[player_inbox] Gift item rejected by the scene type=%s player=%d seq=%d gift=%d; nothing retries it, "+
+			"settle it by hand (docs/ops/player-inbox-runbook.md sections 5.4 and 5.5)", label, playerID, res.GetSeq(), row.GetRequestId())
+	}
+}
+
+// rejectedGiftItemLabel:这次确认把一条赠礼退款或撤回终结成 REJECTED 时,回它在 gift_item_rejected_by_scene_total 里的 type,其余回空串。
+// 到账被拒收是正常业务(退款义务已在同一事务落库),不在此列。
+func rejectedGiftItemLabel(res *inboxpb.PlayerInboxAckItem, row *inboxpb.PlayerInboxItemRow) string {
+	if res.GetResult() != inboxpb.PlayerInboxAckResult_PLAYER_INBOX_ACK_FINALIZED ||
+		res.GetState() != inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_REJECTED {
+		return ""
+	}
+	switch inboxpb.PlayerInboxMessageType(row.GetMsgType()) {
+	case inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_COSMETIC_GIFT_REFUND:
+		return metrics.GiftItemRefund
+	case inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_COSMETIC_GIFT_REVOKE:
+		return metrics.GiftItemRevoke
+	default:
+		return ""
+	}
 }
 
 // reportAckResults 记 Ack 逐条结果的指标;协议异常与 SETTLED_UNKNOWN 都记 ERROR(logx 没有 WARN 级;

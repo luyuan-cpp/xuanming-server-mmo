@@ -240,19 +240,29 @@ func (e *Engine) marketBarrier(ctx context.Context, tx *sql.Tx, r *tradepb.Trade
 	// 转人工的子单(status=10)算没收尾:母单等它被人工处理完再结案,不跟着转人工(2026-11-11,jubaozhai-market.md §15.7.1 第 4 类)。
 	// 子单的资产在撮合时已从两边母单的托管里划出,由子单自己的腿交付;母单只对剩下的部分负责,剩余挂单量照常成交或撤单。
 	// 以前这里把母单也转人工,一张子单出事就冻住母单剩下的挂单量,玩家撤不了单。
-	var pending int
-	if err := tx.QueryRowContext(ctx, "SELECT COALESCE(SUM(status NOT IN (7,11)),0) FROM trade_commerce WHERE kind=4 AND side=0 AND (parent_id=? OR counterparty_id=?)", r.CommerceId, r.CommerceId).Scan(&pending); err != nil {
+	//
+	// 这里只问「还有没有没收尾的子单」,找到一张就停,不数全部:一张挂单最多 4096 笔成交,每笔收尾都唤醒一次母单,
+	// 每次都把子单读一遍的话,一张挂单一生的读量是成交笔数的平方。买单是子单的 parent_id、卖单是 counterparty_id
+	// (matchMarket 建子单时写),各走自己的 (母单, status) 索引。
+	parentColumn := "parent_id"
+	if r.Side == 2 {
+		parentColumn = "counterparty_id"
+	}
+	var openFill uint64
+	err := tx.QueryRowContext(ctx, "SELECT commerce_id FROM trade_commerce WHERE "+parentColumn+"=? AND status NOT IN (7,11) AND kind=4 AND side=0 LIMIT 1", r.CommerceId).Scan(&openFill)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return err
 	}
-	if w.Stage == "done" && pending > 0 {
+	pending := err == nil
+	if w.Stage == "done" && pending {
 		w.Stage = "market_wait"
 		r.Status = CancelPending
 	}
-	if w.Stage == "market_wait" && pending == 0 {
+	if w.Stage == "market_wait" && !pending {
 		w.Stage = "done"
 		r.Status = Cancelled
 	}
-	if w.Stage == "market_open" && r.Quantity == r.FilledQuantity && pending == 0 {
+	if w.Stage == "market_open" && r.Quantity == r.FilledQuantity && !pending {
 		w.Stage = "done"
 		r.Status = Settled
 	}

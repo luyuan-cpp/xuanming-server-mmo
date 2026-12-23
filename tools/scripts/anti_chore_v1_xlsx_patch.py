@@ -12,6 +12,7 @@ import argparse
 from pathlib import Path
 
 import openpyxl
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = REPO_ROOT / "data"
@@ -26,7 +27,7 @@ def col_map(ws) -> dict[str, int]:
     }
 
 
-def save_if_changed(wb, path: Path, changed: bool, dry_run: bool) -> None:
+def save_if_changed(wb, path: Path, loaded_digest: str, changed: bool, dry_run: bool) -> None:
     rel = path.relative_to(REPO_ROOT)
     if not changed:
         print(f"[OK/UNCHANGED] {rel}")
@@ -34,12 +35,13 @@ def save_if_changed(wb, path: Path, changed: bool, dry_run: bool) -> None:
     if dry_run:
         print(f"[DRY-RUN] would update {rel}")
         return
-    wb.save(path)
+    save_unless_changed(wb, path, loaded_digest)
     print(f"[UPDATED] {rel}")
 
 
 def patch_guild_donate(dry_run: bool) -> None:
     path = DATA_DIR / "GuildDonate.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     cols = col_map(ws)
@@ -66,11 +68,12 @@ def patch_guild_donate(dry_run: bool) -> None:
         if cell.value != v:
             cell.value = v
             changed = True
-    save_if_changed(wb, path, changed, dry_run)
+    save_if_changed(wb, path, loaded_digest, changed, dry_run)
 
 
 def patch_guild_activity(dry_run: bool) -> None:
     path = DATA_DIR / "GuildActivity.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     cols = col_map(ws)
@@ -82,11 +85,12 @@ def patch_guild_activity(dry_run: bool) -> None:
             if cell.value not in (False, 0, "false", "FALSE"):
                 cell.value = False
                 changed = True
-    save_if_changed(wb, path, changed, dry_run)
+    save_if_changed(wb, path, loaded_digest, changed, dry_run)
 
 
 def patch_guild_level(dry_run: bool) -> None:
     path = DATA_DIR / "GuildLevel.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     cols = col_map(ws)
@@ -110,11 +114,12 @@ def patch_guild_level(dry_run: bool) -> None:
             if cell.value != costs[rid]:
                 cell.value = costs[rid]
                 changed = True
-    save_if_changed(wb, path, changed, dry_run)
+    save_if_changed(wb, path, loaded_digest, changed, dry_run)
 
 
 def patch_guild_shop(dry_run: bool) -> None:
     path = DATA_DIR / "GuildShop.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     cols = col_map(ws)
@@ -151,11 +156,12 @@ def patch_guild_shop(dry_run: bool) -> None:
             if c_count.value != count:
                 c_count.value = count
                 changed = True
-    save_if_changed(wb, path, changed, dry_run)
+    save_if_changed(wb, path, loaded_digest, changed, dry_run)
 
 
 def patch_guild_war_milestone(dry_run: bool) -> None:
     path = DATA_DIR / "GuildWarMilestone.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     cols = col_map(ws)
@@ -168,11 +174,12 @@ def patch_guild_war_milestone(dry_run: bool) -> None:
             if cell.value != merits[rid]:
                 cell.value = merits[rid]
                 changed = True
-    save_if_changed(wb, path, changed, dry_run)
+    save_if_changed(wb, path, loaded_digest, changed, dry_run)
 
 
 def patch_guild_war_rule(dry_run: bool) -> None:
     path = DATA_DIR / "GuildWarRule.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     cols = col_map(ws)
@@ -183,11 +190,12 @@ def patch_guild_war_rule(dry_run: bool) -> None:
             if cell.value != 15:
                 cell.value = 15
                 changed = True
-    save_if_changed(wb, path, changed, dry_run)
+    save_if_changed(wb, path, loaded_digest, changed, dry_run)
 
 
 def patch_rewarded_ad_slot(dry_run: bool) -> None:
     path = DATA_DIR / "RewardedAdSlot.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     cols = col_map(ws)
@@ -201,11 +209,12 @@ def patch_rewarded_ad_slot(dry_run: bool) -> None:
             if cell.value != 14:
                 cell.value = 14
                 changed = True
-    save_if_changed(wb, path, changed, dry_run)
+    save_if_changed(wb, path, loaded_digest, changed, dry_run)
 
 
 def patch_tournament_rule(dry_run: bool) -> None:
     path = DATA_DIR / "TournamentRule.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     cols = col_map(ws)
@@ -216,11 +225,12 @@ def patch_tournament_rule(dry_run: bool) -> None:
             if cell.value != 14400:
                 cell.value = 14400
                 changed = True
-    save_if_changed(wb, path, changed, dry_run)
+    save_if_changed(wb, path, loaded_digest, changed, dry_run)
 
 
 def patch_tip_xlsx(dry_run: bool) -> None:
     path = DATA_DIR / "tip" / "Tip.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     updates = {
@@ -241,7 +251,7 @@ def patch_tip_xlsx(dry_run: bool) -> None:
     missing = set(updates.keys()) - found
     if missing:
         raise RuntimeError(f"Tip.xlsx missing expected keys: {missing}")
-    save_if_changed(wb, path, changed, dry_run)
+    save_if_changed(wb, path, loaded_digest, changed, dry_run)
 
 
 def main() -> None:

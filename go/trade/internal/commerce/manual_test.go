@@ -1043,8 +1043,8 @@ func TestSettleLegOutcomes(t *testing.T) {
 	newWorkflow := func() *tradepb.TradeCommerceWorkflow {
 		return &tradepb.TradeCommerceWorkflow{Legs: []*tradepb.TradeCommerceLeg{manualLeg("seller_debit", 1, 3, 11, 0, currencyBundle(1))}}
 	}
-	reader := func(out data.LegOutcome, err error) func(context.Context, uint64) (data.LegOutcome, error) {
-		return func(context.Context, uint64) (data.LegOutcome, error) { return out, err }
+	reader := func(out data.LegOutcome, err error) func(context.Context, *tradepb.TradeCommerceLeg) (data.LegOutcome, error) {
+		return func(context.Context, *tradepb.TradeCommerceLeg) (data.LegOutcome, error) { return out, err }
 	}
 	status := func(s tradepb.TradeAssetOpStatus) data.LegOutcome { return data.LegOutcome{Status: s} }
 
@@ -1052,7 +1052,7 @@ func TestSettleLegOutcomes(t *testing.T) {
 	require.NoError(t, settleLegOutcomes(context.Background(), w, reader(status(tradepb.TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_ABORTED), nil), legSettling{}))
 	require.Equal(t, uint32(tradepb.TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_ABORTED), w.Legs[0].Outcome)
 
-	refused := map[string]func(context.Context, uint64) (data.LegOutcome, error){
+	refused := map[string]func(context.Context, *tradepb.TradeCommerceLeg) (data.LegOutcome, error){
 		"在途":   reader(status(tradepb.TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_PENDING), nil),
 		"部分发放": reader(status(tradepb.TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_APPLIED_PARTIAL), nil),
 		"行不存在": reader(data.LegOutcome{}, sql.ErrNoRows),
@@ -1097,6 +1097,15 @@ func TestManualRequestValidate(t *testing.T) {
 	closeAsIs := valid
 	closeAsIs.Action = ManualCloseAsIs
 	require.NoError(t, closeAsIs.validate(), "close-as-is 不带任何动作参数")
+	violation := valid
+	violation.Action = ManualSellerViolation
+	require.NoError(t, violation.validate(), "seller-violation 不带任何动作参数,登记的是谁由合同定")
+	revoke := valid
+	revoke.Action = ManualSellerViolationRevoke
+	require.NoError(t, revoke.validate())
+	restore := valid
+	restore.Action, restore.LinkedVersion = ManualSellerCreditRestore, 1
+	require.NoError(t, restore.validate(), "seller-credit-restore 只带操作人看过的清 0 次数")
 
 	for name, change := range map[string]func(*ManualRequest){
 		"缺合同":          func(q *ManualRequest) { q.CommerceID = 0 },
@@ -1117,6 +1126,10 @@ func TestManualRequestValidate(t *testing.T) {
 		"void 缺出价版本":    func(q *ManualRequest) { q.Action, q.LinkedID = ManualVoidAuction, 3 },
 		"void 联动的是自己":   func(q *ManualRequest) { q.Action, q.LinkedID, q.LinkedVersion = ManualVoidAuction, 1, 4 },
 		"close 带改绑目标":   func(q *ManualRequest) { q.Action, q.Party, q.To = ManualCloseAsIs, partyBuyer, 9 },
+		"违约自己指定卖家":      func(q *ManualRequest) { q.Action, q.Party, q.To = ManualSellerViolation, partySeller, 9 },
+		"违约带清 0 次数":     func(q *ManualRequest) { q.Action, q.LinkedVersion = ManualSellerViolation, 1 },
+		"补回缺清 0 次数":     func(q *ManualRequest) { q.Action = ManualSellerCreditRestore },
+		"补回带出价号":        func(q *ManualRequest) { q.Action, q.LinkedID, q.LinkedVersion = ManualSellerCreditRestore, 3, 1 },
 	} {
 		t.Run(name, func(t *testing.T) {
 			q := valid

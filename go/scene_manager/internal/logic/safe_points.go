@@ -35,6 +35,9 @@ const (
 	// SafePointAgonesReconcile 是 Agones rooms 名额条目与 Redis 名额记录的周期对账(agones_reconcile.go)。
 	SafePointAgonesReconcile = "scene_manager.agones_reconcile"
 
+	// SafePointAgonesGoneRegistration 是撤销已不存在的 GameServer 的场景节点登记的周期循环(agones_gone_registration.go)。
+	SafePointAgonesGoneRegistration = "scene_manager.agones_gone_registration"
+
 	// SafePointSceneTeardownSweep 是拆除任务的周期扫描(scene_teardown_job.go)。
 	// 它停摆的表现是认领方没做完的副作用一直没人补:节点上留着没有映射的实体,Agones 名额不还。
 	SafePointSceneTeardownSweep = "scene_manager.scene_teardown_sweep"

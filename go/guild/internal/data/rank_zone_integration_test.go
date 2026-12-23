@@ -126,6 +126,7 @@ func TestRemoveGuildFromRank_UsesAuthoritativeZoneNotCallerHint(t *testing.T) {
 		targetZone uint32 = 20 // MySQL 里的权威 zone
 	)
 	seedGuild(t, db, guildID, "ghost-candidate", targetZone)
+	seedGuild(t, db, 5005, "source-neighbour", sourceZone) // 摘榜只走 guild 表里出现过的区
 
 	// 两个分区榜里都放上它:目标 zone 是真实条目,源 zone 模拟历史残留。
 	require.NoError(t, repo.UpdateGuildScore(ctx, guildID, targetZone, 999))
@@ -152,6 +153,7 @@ func TestDisbandPath_RemovesFromAuthoritativeZoneAfterRowIsGone(t *testing.T) {
 		actualZone uint32 = 21
 	)
 	seedGuild(t, db, guildID, "disband-me", actualZone)
+	seedGuild(t, db, 5007, "stale-zone-neighbour", staleZone) // 摘榜只走 guild 表里出现过的区
 	require.NoError(t, repo.UpdateGuildScore(ctx, guildID, actualZone, 500))
 	require.NoError(t, repo.rdb.ZAdd(ctx, zoneRankKey(staleZone),
 		redis.Z{Score: 500, Member: guildID}).Err())
@@ -172,6 +174,20 @@ func TestDisbandPath_RemovesFromAuthoritativeZoneAfterRowIsGone(t *testing.T) {
 	var n int
 	require.NoError(t, db.QueryRow("SELECT COUNT(*) FROM guild WHERE guild_id=?", guildID).Scan(&n))
 	assert.Zero(t, n)
+}
+
+// 一个区只回一次,不管区里有几个帮会;zone_id=0 的坏行不算区。
+func TestGuildZones_ListsEachZoneOnce(t *testing.T) {
+	repo, db, _ := newRepoOnThrowawayDB(t)
+	zones, err := repo.guildZones(context.Background())
+	require.NoError(t, err)
+	require.Empty(t, zones)
+	for i, zone := range []uint32{30, 10, 0, 30, 20, 10} {
+		seedGuild(t, db, uint64(5200+i*2), fmt.Sprintf("zone-list-%d", i), zone)
+	}
+	zones, err = repo.guildZones(context.Background())
+	require.NoError(t, err)
+	require.Equal(t, []uint32{10, 20, 30}, zones)
 }
 
 // TestRemoveGuildFromRank_OtherGuildsUntouched:全分区榜清扫只针对这一个 guild_id。

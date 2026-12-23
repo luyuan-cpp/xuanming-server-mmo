@@ -99,14 +99,19 @@ message TradePlayerOpSeqRecord {
 // 出来的旧行撞键,整个流从此写不进去。
 message TradeAssetOpRecord {
   option(OptionTableName) = "trade_asset_op";
-  option(OptionPrimaryKey) = "op_id";
+  // 主键是 (op_id, player_id) 而不是 op_id(2026-12-18):表在 TiDB 上按 player_id 哈希分 64 区(go/trade/internal/data/table_placement.go,
+  // docs/design/horizontal-scale-logical-db.md §8.7),分区列必须在主键和唯一键里。库只保证这一对不重复,
+  // 「一个 op_id 只有一行」靠发号器发的 id 全局唯一(AGENTS.md §7 不变量 1)。按主键的语句都写 op_id = ? AND player_id = ?,只读一个分区。
+  option(OptionPrimaryKey) = "op_id,player_id";
   option(OptionUniqueKey) = "player_id,stream,stream_epoch,seq";
   // idx_trade_asset_op_0 = 重投循环领取(ListDue),也是终态行清理的候选读;列是 (status, next_attempt_ms, op_id, player_id)
   //   (2026-11-11,缺口清单第 25 条):op_id 让 ORDER BY next_attempt_ms, op_id 直接走索引顺序(加这一列时 TiDB 上主键还是非聚簇,
   //   不带它就要整段读完再排序;2026-12-11 主键改成聚簇,这一列照留,不动索引定义),player_id 让按玩家分片的条件在索引上判,别的副本的行不回表;
   // idx_..._1 = 分配 seq 时数本纪元未决行(I5),也是落地唤醒按玩家列未决行(ListPendingByPlayer);
-  // idx_..._2 = 按商品 / 订单查它的资产指令(货架与客服排障)。
-  option(OptionIndex) = "status,next_attempt_ms,op_id,player_id;player_id,stream,stream_epoch,status,seq;ref_kind,ref_id";
+  // idx_..._2 = 按商品 / 订单查它的资产指令(货架与客服排障);
+  // idx_..._3 = 收据确认只读待确认的行(CommerceRepo.AckDue,2026-12-21)。没有它,每一轮都从游标沿主键读到表尾再滤出待确认的,
+  //   读量跟着整张表的行数走,而待确认的通常只有几行。首列是布尔,后面跟打散的 op_id,写入散在段内,不是末尾热点。
+  option(OptionIndex) = "status,next_attempt_ms,op_id,player_id;player_id,stream,stream_epoch,status,seq;ref_kind,ref_id;receipt_ack_pending,op_id,player_id";
 
   uint64 op_id = 1;          // 号段,biz_tag = trade_asset_op;**同时就是**请求的 correlation_id
   uint64 player_id = 2;      // 资产的主人:托管扣的是卖家,交付发的是买家
@@ -158,8 +163,21 @@ message TradeCommerceRecord {
   option(OptionTableName) = "trade_commerce";
   option(OptionPrimaryKey) = "commerce_id";
   option(OptionUniqueKey) = "request_key";
+  // 2026-12-21 改了第 1、5 条,加了第 8 条(docs/design/horizontal-scale-logical-db.md §8.7「片号列打头的索引」):
+  // 第 1 条 (work_shard, status, updated_ms) 是到期扫描(CommerceRepo.Due)和转人工列表(ListManual)。原来是 (status, updated_ms):
+  //   updated_ms 兼作调度键,合同每推进一步都写成当前时刻,全服的写入挤在每个状态那一段的末尾。前面加片号,末尾从每个状态一个变成 64 个。
+  //   这张表不能像资产指令表那样分区:盘口、按卖家、按买家、按幂等键的读都不带 commerce_id,分区之后每次读 64 个分区。
   // 第 4 条是材料盘口:撮合选对手单与深度都走它,on_book 排在 unit_price 之前,价格仍能走范围。
-  option(OptionIndex) = "status,updated_ms; seller_player_id,commerce_id;buyer_player_id,commerce_id;kind,market_id,item_config_id,side,status,on_book,unit_price,commerce_id;kind,status,expires_ms;parent_id,status;counterparty_id,status";
+  // 第 5 条 (kind, status, commerce_id) 是寄售与拍卖的浏览(BrowseCommerceOffers,按 commerce_id 翻页)。原来是 (kind, status, expires_ms):
+  //   截止时刻随建单时刻往后排,写入同样挤在末尾;那条读又按 commerce_id 排序,走它每一页都要读完全部在售再排序。
+  // 第 8 条 (item_config_id, currency_type, fill_settled_ms, commerce_id) 是参考价(commerce.SQLReferencePriceReader):按物品取最近结案的成交。
+  //   原来没有按物品的索引,每查一次都要读遍窗口内全服所有结案合同。fill_settled_ms 只有结案的撮合子单非 0,
+  //   其余行在这条索引里按 commerce_id 散开(MySQL 和 TiDB 都没有部分索引,用「别的行恒为 0」的列顶替)。
+  // 2026-12-22 改了第 2、3 条,加了第 9、10 条(同一份文档 §8.7「读量要有上界」),都给按玩家的读用。合同只增不删,
+  // 原来的 (seller_player_id, commerce_id)、(buyer_player_id, commerce_id) 给不出时间也给不出状态,每次都要读完这名玩家的全部历史。
+  // 第 2、3 条 (当事人, 历史时刻, commerce_id) 给按时间的读:交易历史翻页(CommerceRepo.List、ListMarketOrders)、当天流出额。
+  // 第 9、10 条 (当事人, status) 给只看没结案合同的读:挂单数上限、求购单数上限、我的求购单、角色过户前的挂起检查。
+  option(OptionIndex) = "work_shard,status,updated_ms; seller_player_id,seller_history_ms,commerce_id;buyer_player_id,buyer_history_ms,commerce_id;kind,market_id,item_config_id,side,status,on_book,unit_price,commerce_id;kind,status,commerce_id;parent_id,status;counterparty_id,status;item_config_id,currency_type,fill_settled_ms,commerce_id;seller_player_id,status;buyer_player_id,status";
   uint64 commerce_id = 1;
   string request_key = 2;
   bytes request_digest = 3;
@@ -186,6 +204,19 @@ message TradeCommerceRecord {
   // 托管阶段(stage=escrow)的订单 status 也是 3,不靠这一列就会被选成对手单、挡住整本盘口(jubaozhai-market.md §15.9)。
   // 剩余量、状态、撤单仍各看自己的列;撮合提交点在锁内复核 workflow,不以这一列为准。
   bool on_book = 22;
+  // 后台分工片号 = commerce_id % 64(workshard.Shards)。建行时由 CommerceRepo.Insert 写,之后不变;只给第 1 条索引打头,
+  // 不进任何对外视图,也不扫进本 message(Go 代码不读它)。
+  uint32 work_shard = 23;
+  // 撮合子单(kind=4, side=0)以结案状态(status=11)落库的时刻,其余行恒为 0。它是 (kind, side, status, updated_ms) 的投影,
+  // 只由 CommerceRepo.Insert / Save / SaveStatus 在写 status 的同一条语句里按 data.FillSettledMs 写出,业务代码不赋值;
+  // 同样不扫进本 message。只给第 8 条索引用。
+  uint64 fill_settled_ms = 24;
+  // 按玩家翻历史用的时刻,给第 2、3 条索引用:这一侧有当事人时等于 created_ms,没有(player_id = 0)时恒为 0。
+  // 不直接拿 created_ms 建索引:挂单、寄售、拍卖建单时还没有买家,全服的新单会一起写在「买家 0」那一段的末尾,
+  // 一个末尾只落在一个 Region 上;写成 0,它们在那一段里就按打散的 commerce_id 散开。
+  // 只由 CommerceRepo.Insert / Save 在写当事人的同一条语句里按 data.PartyHistoryMs 写出,业务代码不赋值,也不扫进本 message。
+  uint64 seller_history_ms = 25;
+  uint64 buyer_history_ms = 26;
 }
 
 // 仅供同一业务SQL事务内锁定市场/竞拍序列；不存在Redis裁决或跨库事务。
@@ -258,7 +289,9 @@ message TradeCommerceQuarantine {
 
 // 一次人工处理(go/trade/cmd/commercefix resolve)。
 message TradeCommerceManualAction {
-  string action = 1;                        // resume / reissue / refund / partial / redirect / void-auction / close-as-is
+  // resume / reissue / refund / partial / redirect / void-auction / close-as-is /
+  // seller-violation / seller-violation-revoke / seller-credit-restore
+  string action = 1;
   string operator = 2;
   string reason = 3;                        // 操作人写的依据,例如工单号和核对结论
   uint64 at_ms = 4;
@@ -268,6 +301,8 @@ message TradeCommerceManualAction {
   repeated string superseded_legs = 8;
   // redirect(jubaozhai-market.md §15.7.1 第 1 类):改绑的是哪一方(seller / buyer)、原角色、目标角色、改前改后的原身份、
   // 原地改投到目标角色的未发出腿。改后合同上只剩新身份,原身份只在这里。
+  // 三个改信用的动作(seller-violation、seller-violation-revoke、seller-credit-restore)用前两项说改的是谁
+  // (party 恒为 seller,from_player_id 是那名卖家);它们的这一条只在回包里,不写进合同。
   string party = 9;
   uint64 from_player_id = 10;
   uint64 to_player_id = 11;
@@ -282,6 +317,8 @@ message TradeCommerceManualAction {
   // 同一合同上 approval_id 不重复,重放同一个批准号回原结果。没经双人复核的处置(本机开发)两项为空。
   string approval_id = 17;
   string approver = 18;
+  // 三个改信用的动作:卖家信用改之前 -> 改之后,给发起人与批准人核对。同一个批准号的重放没有这一项。
+  string credit_change = 19;
 }
 
 // partial 动作里人工认定的一条腿的缺口(commerce.ResolveManual)。缺口只含实例、宝宝和整条货币:
@@ -369,13 +406,17 @@ enum TradeAssetOpRefKind {
 }
 
 // ---------------------------------------------------------------------------
-// 卖家店铺信用评分系统（docs/design/equipment-economy-charter.md §2.3.1）
-// 归属 mmorpg_trade 独占库；以 (seller_player_id, owner_revision) 物理隔离每任持有者信用。
+// 卖家店铺信用评分系统（docs/planning/equipment-economy-charter.md §2.3.1）
+// 归属 mmorpg_trade 独占库；评价与违约按 (卖家, owner_revision) 归档到那一任持有者。
+// 写法见 docs/design/jubaozhai-market.md §15.12:改信用的事务都先锁卖家的角色护栏行,成交数随合同结案同一笔提交,
+// 所以没有按订单去重的表。
 // ---------------------------------------------------------------------------
 
+// 一名角色一行,只存现任持有者的信用,owner_revision 是现任的归属修订号。角色过户时整行换成新主人的初始信用,
+// 前任的账号、IP、设备随之覆盖掉;角色删除时整行删(RolePurge)。
 message TradeSellerCreditRecord {
   option(OptionTableName) = "trade_seller_credit";
-  option(OptionPrimaryKey) = "seller_player_id,owner_revision";
+  option(OptionPrimaryKey) = "seller_player_id";
 
   uint64 seller_player_id = 1;
   uint64 owner_revision = 2;
@@ -391,36 +432,31 @@ message TradeSellerCreditRecord {
   bool env_credit_cleared = 12;
   uint64 env_reset_count = 13;
   uint64 last_env_changed_at_ms = 14;
-  string last_ip = 15;             // 仅服务端风控比对，禁止下发给其他玩家或进指标标签
-  string last_device_id = 16;      // 仅服务端风控比对，禁止下发给其他玩家或进指标标签
-  string known_devices_json = 17;  // 本持有周期内已登记常用设备指纹 JSON 数组（最多 8 台）
+  // 15、17、23、24 只在服务端用(docs/design/jubaozhai-market.md §15.13、§15.14),不下发给任何玩家,不进日志与指标标签。
+  string last_ip = 15;             // 最近一次来源地址(SessionDetails.client_ip),买卖双方同一地址互评不计分
+  reserved 16;
+  reserved "last_device_id";
+  string known_devices_json = 17;  // 常用设备摘要的 JSON 数组,最近用过的在最后,最多 8 台
   uint32 credit_score = 18;
   uint32 star_rating_tenths = 19;
   uint32 positive_rate_bps = 20;
   string risk_tier = 21;
   uint64 updated_ms = 22;
+  string known_networks_json = 23; // 常用网段(IPv4 前 24 位、IPv6 前 48 位)的 JSON 数组,最近用过的在最后,最多 32 个
+  // 这一任里清 0 时清掉的东西(成交、好评、中评的累计,原来的常用设备与网段)与最近一次补回的依据,JSON 对象
+  // (commerce.ClearedSellerCredit)。误清时由人工处置动作 seller-credit-restore 凭它补回。
+  string cleared_credit_json = 24;
 }
 
-message TradeSellerCompletedOrderRecord {
-  option(OptionTableName) = "trade_seller_completed_order";
-  option(OptionPrimaryKey) = "record_id";
-  option(OptionUniqueKey) = "order_id";
-  option(OptionIndex) = "seller_player_id,owner_revision";
-
-  uint64 record_id = 1;
-  string order_id = 2;
-  uint64 seller_player_id = 3;
-  uint64 owner_revision = 4;
-  uint64 created_ms = 5;
-}
-
+// 一单一条评价,订单号就是主键,写入前不用另外取号。第 1 条索引给「同一买家近期评过没有」用(只看最近的若干条);
+// 第 2 条给角色过户、删除时按买家抹掉账号、IP、设备与评语用(ForgetBuyer)。
 message TradeSellerReviewRecord {
   option(OptionTableName) = "trade_seller_review";
-  option(OptionPrimaryKey) = "review_id";
-  option(OptionUniqueKey) = "order_id";
-  option(OptionIndex) = "seller_player_id,seller_owner_revision,created_ms";
+  option(OptionPrimaryKey) = "order_id";
+  option(OptionIndex) = "seller_player_id,seller_owner_revision,created_ms;buyer_player_id";
 
-  uint64 review_id = 1;
+  reserved 1;
+  reserved "review_id";
   string order_id = 2;
   uint64 seller_player_id = 3;
   uint64 seller_owner_revision = 4;
@@ -434,18 +470,28 @@ message TradeSellerReviewRecord {
   uint64 created_ms = 12;
 }
 
+// 核实过的违约、欺诈、恶意拒付凭证,一张合同最多一条,合同号就是主键。由人工处置动作 seller-violation 登记(jubaozhai-market.md §15.13)、
+// seller-violation-revoke 撤销(§15.14):那两个动作不改合同行,所以操作人、批准人、批准号都记在这里,这一行就是那次处置的留痕。
+// 撤销不删行,也不能在同一张合同上再登记。
+// 是纠纷与防欺诈的证据,与合同一样在角色、账号注销后保留(account-deletion.md §6.2)。
 message TradeSellerViolationRecord {
   option(OptionTableName) = "trade_seller_violation";
-  option(OptionPrimaryKey) = "violation_id";
-  option(OptionUniqueKey) = "case_id";
-  option(OptionIndex) = "seller_player_id,seller_owner_revision";
+  option(OptionPrimaryKey) = "commerce_id";
 
-  uint64 violation_id = 1;
-  string case_id = 2;
-  string order_id = 3;
+  reserved 1, 2, 3;
+  reserved "violation_id", "case_id", "order_id";
   uint64 seller_player_id = 4;
   uint64 seller_owner_revision = 5;
   string seller_account = 6;
-  string reason = 7;
+  string reason = 7;                // 操作人写的依据:工单号与核对结论
   uint64 recorded_ms = 8;
+  uint64 commerce_id = 9;
+  string operator = 10;
+  string approver = 11;             // 双人复核的批准人;没经复核(本机开发)时与批准号同为空
+  string approval_id = 12;
+  uint64 revoked_ms = 13;           // 撤销时刻,0 = 没有撤销
+  string revoke_reason = 14;
+  string revoke_operator = 15;
+  string revoke_approver = 16;
+  string revoke_approval_id = 17;
 }

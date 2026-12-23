@@ -38,6 +38,8 @@ struct FCfgPetSnapshot
 	/// 每行在同一个值下**最多出现一次**:数组里重复填同一个值(配置表里很常见,
 	/// 定长数组补位就会)不该让这一行在结果里重复 N 遍。
 	TMap<int32, TArray<int32>> SkillValueIndex;
+	/// auto_plan_id -> 全部命中行的下标(二级索引)。
+	TMap<int32, TArray<int32>> AutoPlanIdIndex;
 };
 
 /**
@@ -137,6 +139,16 @@ public:
 	// (主键那一层是另一回事:可重复主键在五门里都叫 FindAllById,那个名字是对的。)
 
 	// ---- 二级索引(idx / 标量外键自动索引)----
+
+	/// auto_plan_id == Key 的全部行。
+	TArray<const FCfgPetRow*> GetByAutoPlanId(int32 Key) const;
+	/// 零分配版:下标数组,配 RowAt() 用。
+	const TArray<int32>& GetAutoPlanIdIndices(int32 Key) const;
+	int32 CountByAutoPlanIdIndex(int32 Key) const;
+	const TMap<int32, TArray<int32>>& GetAutoPlanIdIndex() const
+	{
+		return Snapshot->AutoPlanIdIndex;
+	}
 
 	// ---- repeated 标量的值索引 ----
 

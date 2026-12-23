@@ -182,10 +182,16 @@ func runFormationGather(svcCtx *svc.ServiceContext, f *matchpb.MatchFormationRec
 
 	var tournamentCaptains map[uint64]bool
 	if tournamentCtx != nil && svcCtx.Authority != nil {
+		var err error
 		capCtx, capCancel := context.WithTimeout(context.Background(), 2*time.Second)
-		tournamentCaptains = svcCtx.Authority.LoadTournamentSquadCaptains(
+		tournamentCaptains, err = svcCtx.Authority.LoadTournamentSquadCaptains(
 			capCtx, tournamentCtx.GetSquadAId(), tournamentCtx.GetSquadBId())
 		capCancel()
+		if err != nil {
+			// 不带队长标记照样开得了战,可是战前禁选同票时队长说了不算,而谁都看不出来。
+			logx.Errorf("[gather] Tournament captain lookup failed battle=%d: %v", battleId, err)
+			return fail("internal", 0)
+		}
 	}
 
 	// 天墉生死状把发起方队长放到最后冻结收快照：其余任意成员掉线/拒绝时绝不触发发起方扣银两或道具暂扣。
@@ -279,6 +285,7 @@ func runFormationGather(svcCtx *svc.ServiceContext, f *matchpb.MatchFormationRec
 		snapshots = append(snapshots, p.snapshot)
 	}
 	// 帮会守旗阵踢馆（GUILD_WAR_SIEGE）：从已提交的直接开局意图原件载入 AI 托管守擂快照，跳过 PrepareBattle。
+	var garrison []*battlepb.BattlePlayerSnapshot
 	if mode == matchpb.MatchMode_MATCH_MODE_GUILD_WAR_SIEGE && svcCtx.Authority != nil {
 		ctxAI, cancelAI := context.WithTimeout(context.Background(), 3*time.Second)
 		rawIntent, aiErr := svcCtx.Authority.DirectPayloadByBattle(ctxAI, 6, battleId)
@@ -293,23 +300,23 @@ func runFormationGather(svcCtx *svc.ServiceContext, f *matchpb.MatchFormationRec
 			logx.Errorf("[gather] Invalid guild war AI defender payload battle=%d: %v", battleId, err)
 			return fail("internal", 0)
 		}
-		for _, aiSnap := range gwReq.GetAiDefenderSnapshots() {
-			if aiSnap == nil || aiSnap.GetPlayerId() == 0 {
-				logx.Errorf("[gather] Empty guild war AI defender snapshot battle=%d", battleId)
-				return fail("internal", 0)
-			}
-			clone := proto.Clone(aiSnap).(*battlepb.BattlePlayerSnapshot)
-			clone.TeamIndex = 1
-			clone.AiControlled = true
-			clone.Routing = nil
-			clone.Items = nil
-			snapshots = append(snapshots, clone)
+		// 守方的环境(赛季号、周词缀)取进攻方这一刻的备战快照;攻旗局至少有一名进攻方(validateStartGuildWarBattle)。
+		var env *battlepb.BattlePlayerSnapshot
+		if len(prepared) > 0 {
+			env = prepared[0].snapshot
 		}
+		var garrisonErr error
+		garrison, garrisonErr = garrisonDefenderSnapshots(gwReq.GetAiDefenderSnapshots(), env)
+		if garrisonErr != nil {
+			logx.Errorf("[gather] Invalid guild war AI defender snapshot battle=%d: %v", battleId, garrisonErr)
+			return fail("internal", 0)
+		}
+		snapshots = append(snapshots, garrison...)
 	}
 	createdAtMs := createOriginalCreatedAtMs(nowMs(), f.CreatedMs)
 	var teamScripts []*battlepb.BattleTeamScript
 	if rankedCtx == nil || !rankedCtx.GetUseFreePreset() {
-		teamScripts = resolveTeamScripts(svcCtx, f, teams)
+		teamScripts = resolveTeamScripts(svcCtx, f, teams, garrison)
 	}
 	var trialCtx *battlepb.TrialBattleContext
 	if !f.IsWuxingTower {
@@ -361,7 +368,7 @@ func runFormationGather(svcCtx *svc.ServiceContext, f *matchpb.MatchFormationRec
 	if cerr != nil {
 		// 问不到这台节点,或在它的地址上应答的不是登记的那个实例(进程崩了、注册还没过期):原件同样还没落库,本局干净失败、
 		// 全员保留原入队时刻回队。也要让本副本别再选它:不然它在注册过期之前每一次成局都会被再选中(同负载取 NodeId 小者),
-		// 战斗服崩溃重启后的这段时间(本机注册 TTL 180 秒)一局都开不出来,作废的局放出来的人也排不进新局。
+		// 战斗服崩溃重启后的这段时间(注册 TTL 60 秒)一局都开不出来,作废的局放出来的人也排不进新局。
 		// 地址上已是另一个实例时,登记的实例不会再回来,本副本永不再选它;其余(连不上、超时、能力不符)熔断,
 		// 连续出事按次数递增(battleplace.MaxCooldown)。
 		if svcCtx.Placement != nil {
@@ -449,7 +456,10 @@ func runFormationGather(svcCtx *svc.ServiceContext, f *matchpb.MatchFormationRec
 		if tournamentCtx != nil && tournamentCtx.GetSeasonId() != 0 && svcCtx.Authority != nil {
 			// V3 真实外观自动回填:把场景权威快照中的角色名/门派/性别/appearance_id 最佳努力写回战队名册,供冠军殿堂与天墉城玉座永久展示获批立绘。
 			syncCtx, syncCancel := context.WithTimeout(context.Background(), 2*time.Second)
-			_ = svcCtx.Authority.SyncTournamentMemberProfiles(syncCtx, tournamentCtx.GetSeasonId(), snapshots)
+			if err := svcCtx.Authority.SyncTournamentMemberProfiles(syncCtx, tournamentCtx.GetSeasonId(), snapshots); err != nil {
+				// 开战不等它:名册里的名字与外观留着旧的,下一场建房再补。
+				logx.Errorf("[gather] tournament member profile sync failed battle=%d season=%d: %v", battleId, tournamentCtx.GetSeasonId(), err)
+			}
 			syncCancel()
 		}
 	}

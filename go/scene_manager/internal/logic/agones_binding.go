@@ -72,10 +72,10 @@ func agonesNamespace(svcCtx *svc.ServiceContext) string {
 	return "default"
 }
 
-// agonesZoneLabel 返回 Fleet 上 mmorpg.io/zone 标签应有的值。
+// agonesZoneLabel 返回 Fleet 上 mmorpg.io/zone-id(agones.ZoneIDLabelKey)标签应有的值。
 //
-// 部署生成器(k8s_deploy.ps1)写的是 zone **名字**,同时还写了
-// mmorpg.io/zone-id。SceneManager 手里只有 zone_id,所以这里按 zone-id 匹配。
+// 部署生成器(k8s_deploy.ps1)在 mmorpg.io/zone 写的是 zone **名字**,同时还写了
+// mmorpg.io/zone-id。SceneManager 手里只有 zone_id,所以选择器按 zone-id 匹配。
 func agonesZoneLabel(zoneID uint32) string {
 	return strconv.FormatUint(uint64(zoneID), 10)
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"math"
 	"sort"
 
@@ -96,6 +97,13 @@ func ComputeReferencePrice(samples []MarketFillSample, itemConfigID, currencyTyp
 
 // SQLReferencePriceReader 直接基于 mmorpg_trade.trade_commerce 中已结案的市场撮合子单（kind=4, side=0, status=11）
 // 计算真实中位成交价，复用单一成交事实源，不额外引入缓存假行情。
+//
+// 走 (item_config_id, currency_type, fill_settled_ms, commerce_id) 索引，倒着读这个物品最近结案的成交，至多 maxReferenceScanRows 行。
+// fill_settled_ms 只有结案的撮合子单非 0（data.FillSettledMs，与 status 同一条语句写），所以窗口下界至少取 1。
+// 2026-12-21 之前按 updated_ms 取窗口、没有按物品的索引：每查一次都要读遍窗口内全服所有结案合同再滤出这个物品，
+// 读量跟着全服成交量走，而这是玩家请求路径上的读（docs/design/horizontal-scale-logical-db.md §8.7）。
+//
+// 一次仍要读 maxReferenceScanRows 行、每行带着 workflow，生产上外面都套一层 CachedReferencePrices，不直接给请求用。
 type SQLReferencePriceReader struct {
 	DB         *sql.DB
 	WindowMs   uint64
@@ -115,10 +123,10 @@ func (r *SQLReferencePriceReader) ReferencePrice(ctx context.Context, itemConfig
 		floorMs = nowMs - windowMs
 	}
 	rows, err := r.DB.QueryContext(ctx,
-		"SELECT unit_price,quantity,updated_ms,workflow_proto FROM trade_commerce "+
-			"WHERE kind=4 AND side=0 AND status=? AND item_config_id=? AND currency_type=? AND updated_ms>=? AND updated_ms<=? "+
-			"ORDER BY updated_ms DESC,commerce_id DESC LIMIT ?",
-		Settled, itemConfigID, currencyType, floorMs, nowMs, maxReferenceScanRows)
+		"SELECT unit_price,quantity,fill_settled_ms,workflow_proto FROM trade_commerce "+
+			"WHERE item_config_id=? AND currency_type=? AND fill_settled_ms>=? AND fill_settled_ms<=? AND kind=4 AND side=0 AND status=? "+
+			"ORDER BY fill_settled_ms DESC,commerce_id DESC LIMIT ?",
+		itemConfigID, currencyType, max(floorMs, 1), nowMs, Settled, maxReferenceScanRows)
 	if err != nil {
 		return ReferencePrice{}, err
 	}
@@ -126,10 +134,10 @@ func (r *SQLReferencePriceReader) ReferencePrice(ctx context.Context, itemConfig
 
 	samples := make([]MarketFillSample, 0, 64)
 	for rows.Next() {
-		var unitPrice, updatedMs uint64
+		var unitPrice, settledMs uint64
 		var qty uint32
 		var rawWorkflow []byte
-		if err := rows.Scan(&unitPrice, &qty, &updatedMs, &rawWorkflow); err != nil {
+		if err := rows.Scan(&unitPrice, &qty, &settledMs, &rawWorkflow); err != nil {
 			return ReferencePrice{}, err
 		}
 		var sellerAcct, buyerAcct string
@@ -147,13 +155,30 @@ func (r *SQLReferencePriceReader) ReferencePrice(ctx context.Context, itemConfig
 			Quantity:      qty,
 			SellerAccount: sellerAcct,
 			BuyerAccount:  buyerAcct,
-			SettledAtMs:   updatedMs,
+			SettledAtMs:   settledMs,
 		})
 	}
 	if err := rows.Err(); err != nil {
 		return ReferencePrice{}, err
 	}
 	return ComputeReferencePrice(samples, itemConfigID, currencyType, nowMs, windowMs, r.MinSamples), nil
+}
+
+// CachedReferencePrices 给参考价的读套一层进程内短缓存（market_quotes.go）：每个副本对一个物品每 referencePriceTTL 只算一次。
+// 统计窗口是 7 天，中位数旧十秒不影响它的用途（给玩家参考、当面交易的偏离校验）。
+type CachedReferencePrices struct {
+	source ReferencePriceReader
+	cache  *quoteCache[ReferencePrice]
+}
+
+func NewCachedReferencePrices(source ReferencePriceReader) *CachedReferencePrices {
+	return &CachedReferencePrices{source: source, cache: newQuoteCache[ReferencePrice]("trade_reference_price", referencePriceTTL)}
+}
+
+func (c *CachedReferencePrices) ReferencePrice(ctx context.Context, itemConfigID, currencyType uint32, nowMs uint64) (ReferencePrice, error) {
+	return c.cache.load(ctx, fmt.Sprintf("%d:%d", itemConfigID, currencyType), func(ctx context.Context) (ReferencePrice, error) {
+		return c.source.ReferencePrice(ctx, itemConfigID, currencyType, nowMs)
+	})
 }
 
 // EstimateSelectionValue 按参考价 reader 估算一侧资产选择在指定币种下的公允参考总额。

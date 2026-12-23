@@ -191,7 +191,7 @@ struct AdmissionState
 	size_t currentConnections{0};  // 连接数 = 会话数 + 未验签连接数(SessionManager::ClientConnectionCount),都在 loop 线程上同步增删
 	uint32_t maxConnections{0};    // 生效上限(EffectiveMaxConnections)
 	uint64_t unauthenticated{0};   // 未验签连接数(未验签表的大小)
-	// 其中最老一条已建连多久。没有未验签连接、或此刻不允许淘汰(本端 loop 刚卡过)时为空。
+	// 其中可以让位的最老一条已建连多久。没有建连满可淘汰年龄的、或此刻不允许淘汰(本端 loop 刚卡过)时为空。
 	std::optional<SteadyTime::duration> oldestUnauthenticatedAge;
 	PreAuthBudget preAuthBudget{DefaultPreAuthBudget(EffectiveMaxConnections(0))};
 	bool sourceOverRate{false}; // 按来源限速生效中(开启且承压),而这条连接的来源前缀已超过它的桶

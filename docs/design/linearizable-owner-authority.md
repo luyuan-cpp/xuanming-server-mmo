@@ -34,7 +34,7 @@
    - `updated_at_ms BIGINT NOT NULL`
 2. **`owner_instance_lease`**（每活跃物理节点 1 行）：
    - `pod_name VARCHAR(128) PRIMARY KEY`, `instance_uid VARCHAR(128)`, `instance_epoch INT UNSIGNED`, `lease_deadline_ms BIGINT`, `updated_at_ms BIGINT`
-3. **`owner_transition_log`**（有界审计流水，`idx_created_at (created_at_ms)` 供保留期清理）。
+3. **`owner_transition_log`**（有界审计流水：TiDB 上由表的 TTL 保留 90 天，按库写的 `created_at` 列算）。2026-12-22 之前写的是「`idx_created_at (created_at_ms)` 供保留期清理」，清理一直没有实现：表只增不减，每次归属切换的写入还都落在这条纯时间索引的末尾。索引已删，TTL 按主键分段扫，不需要它。MySQL 没有 TTL，只用于本地开发，不清。
 
 ### 2.2 核心原语与固定锁序（无死锁）
 
@@ -43,8 +43,9 @@
   - 校验 `player_id`、UUIDv4 `operation_id`（空则权威铸造）、完整 `OwnerTarget`；
   - 同事务 `FOR UPDATE` 锁 `owner_record`：若 `operation_id` 或 `(owner_type, exact target)` 已匹配则幂等 no-op 返回既有记录；否则校验 `expect_epoch`（不匹配返回 `ErrEpochConflict` 附最新记录）与 `source_revision` 单调性（回退或 legacy 0 回落返回 `ErrSourceRevisionStale`）；
   - 同事务读旧实例 `owner_instance_lease` 计算屏障 `admit_not_before = max(now, old_lease_deadline + skew_margin)`（跨实例迁移必设屏障，确保 `旧节点最晚可玩 < 新节点最早准入`），推进 `owner_epoch+1` 与 `PENDING` 并写审计行。**这道屏障要成立有三个前提，现在一个都没有**：旧实例一直在续租（`RenewInstanceLease` 目前只有单测调用，表在生产上是空的，读不到租约就退回 `now`）；实例身份每次进程启动都不同（`scene_manager` 现在用 `node_id` 当 `InstanceUID`、纪元写死 1，同号节点重启算同一实例，`SameInstance` 为真就不设屏障）；旧实例在租约过期后自己停止可玩与存盘（否则 `old_lease_deadline` 不是「最晚可玩」）。所以 `enforce` 在补齐之前启动即拒，见 §7。
+  - **第一次定归属（2026-12-22 修）**：还没有 `owner_record` 行时，读已提交下 `FOR UPDATE` 什么都锁不住，两个副本会同时走到「第一次」。原来用 `INSERT … ON DUPLICATE KEY UPDATE`，后提交的盖掉先提交的，两边都回成功：同一代次两个主人；先写的已经放行，后写的又当成第一次、不带屏障直接放行，就是双写。现在缺行只插不改，撞主键（1062）整笔重来，按先到的那条判（`beginTransitionOnce`）。`TestStore_FirstTransitionRaceHasOneWinner`；
 - **`Admit`**：同事务校验 exact 五元组 + `owner_epoch` + `operation_id`；若 `now < admit_not_before_ms` 返回 `ErrBarrierNotOpen` 与 `retry_after_ms`；已 `ADMITTED` 幂等返回成功；否则推进到 `ADMITTED`。
-- **`RenewInstanceLease`**：按协议硬上限 `MaxLeaseSeconds=30s` 钳制防放大脑裂窗；同 `pod_name` 换新 `instance_uid` 时允许单调纪元接管，拒绝旧 `instance_epoch` 回写（`ErrLeaseRegressed`）。
+- **`RenewInstanceLease`**：按协议硬上限 `MaxLeaseSeconds=30s` 钳制防放大脑裂窗；同 `pod_name` 换新 `instance_uid` 时允许单调纪元接管，拒绝旧 `instance_epoch` 回写（`ErrLeaseRegressed`）。第一次登记同样只插不改、撞主键重来（2026-12-22 修，`renewInstanceLeaseOnce`）：原来旧实例晚到的一次登记能把新实例的代次盖回去。
 - **`Release`**：精确匹配 `(owner_epoch, operation_id)` 后释放为 `NONE`；迟到/失配调用幂等 no-op 返回当前权威记录，绝不伤新归属。
 - **`ResolveResume`（重连状态机）**：纯函数，依据权威查询错误、是否已选角、当前 `OwnerRecord`、`nowMs` 与 `skewMarginMs` 确定性收敛到 `EntryTarget`、`EntryRoleRequired` 或 `EntryWait`（含 `WaitReason` 与 `RetryAfterMs`），禁止任何本地猜路由。
 
@@ -64,7 +65,7 @@
 | 同名 Pod 重建后复用了 `pod_name` | 身份比较强制五元组 `pod_name + instance_uid + instance_epoch + assignment_id + release_track` |
 | 调用方配置过大租约秒数放大脑裂等待窗 | `RenewInstanceLease` 强制钳制到 `MaxLeaseSeconds = 30s` |
 | `owner_transition_log.detail` 超列宽在严格 `sql_mode` 下打挂合法迁移 | Go 侧按 `maxDetailLen = 512` 显式截断 |
-| 审计表无界增长 | `owner_transition_log` 带 `idx_created_at (created_at_ms)` 索引，纳入 `tools/dbcheck` 与保留期清理 |
+| 审计表无界增长 | `owner_transition_log` 在 TiDB 上带 90 天 TTL（2026-12-22；之前只有一条时间索引，清理没有实现） |
 
 ---
 

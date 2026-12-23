@@ -275,7 +275,7 @@ func TestLegacyContractWithBothLegsSentStillGoesManual(t *testing.T) {
 // 交付阶段转人工时卖家所得还压着、没发出:人工补记结局放过它,别的腿照常补记。寄售、拍品的 buyer_receive 排在它前面,
 // 刚在同一个循环里补记成到账也一样放过。原先它被当成「还没发出」拒绝,这种合同一个人工动作都做不了。
 func TestManualSettlingPassesOverHeldSellerProceeds(t *testing.T) {
-	readApplied := func(context.Context, uint64) (data.LegOutcome, error) {
+	readApplied := func(context.Context, *tradepb.TradeCommerceLeg) (data.LegOutcome, error) {
 		return data.LegOutcome{Status: tradepb.TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_APPLIED}, nil
 	}
 	w := &tradepb.TradeCommerceWorkflow{Stage: "manual", Legs: []*tradepb.TradeCommerceLeg{

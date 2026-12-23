@@ -7,6 +7,7 @@ package commerce
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"sync"
@@ -23,7 +24,9 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-func manualDeps(e *Engine) ManualDeps { return ManualDeps{Repo: e.Repo, Roles: e.Roles} }
+func manualDeps(e *Engine) ManualDeps {
+	return ManualDeps{Repo: e.Repo, Roles: e.Roles, Credits: e.Credits}
+}
 
 // setOpStatus 把一条在途的资产指令直接落成终局(夹具,同 settleLegs 的口径),并唤醒它所属的合同。
 func setOpStatus(t *testing.T, e *Engine, opID uint64, status tradepb.TradeAssetOpStatus) {
@@ -629,6 +632,171 @@ func TestRealDBManualReplayOfTheSameApprovalReturnsTheRecordedResult(t *testing.
 	half.Approver = ""
 	_, err = ResolveManual(ctx, manualDeps(e), half, e.now(), false)
 	require.ErrorIs(t, err, ErrManualNotAllowed)
+}
+
+// settledConsignment 把一笔寄售从挂单走到成交结案。
+func settledConsignment(t *testing.T, e *Engine, seller, buyer uint64, requestID string) *tradepb.TradeCommerceRecord {
+	t.Helper()
+	offer := consignment(t, e, seller, requestID)
+	tick(t, e)
+	settleLegs(t, e, 2)
+	tick(t, e)
+	_, err := e.Mutate(context.Background(), buyer, offer.CommerceId, "buy", requestID+"-buy")
+	require.NoError(t, err)
+	tick(t, e)
+	for range 3 { // 买家扣款、买家到账、卖家到账
+		settleLegs(t, e, 2)
+		tick(t, e)
+	}
+	r, _ := state(t, e, offer.CommerceId)
+	require.Equal(t, Settled, r.Status)
+	return r
+}
+
+// seller-violation 不要求合同转了人工:给已结案的寄售登记违约,扣卖家的分、凭证留底,合同行一个字段都不动
+// (updated_ms 是成交时刻,7 天评价窗口从它起算)。一张合同最多一条,同一个批准号重放回当初那一条。
+func TestRealDBSellerViolationIsRecordedOnceAndLeavesTheContractAlone(t *testing.T) {
+	e := realDBEngine(t)
+	e.Credits = &SellerCreditService{Store: &SQLSellerCreditStore{Engine: e}}
+	ctx := context.Background()
+	r := settledConsignment(t, e, 181, 182, "seller-violation-01")
+	profile := func() *SellerCreditProfile {
+		t.Helper()
+		p, err := e.Credits.Store.Profile(ctx, 181)
+		require.NoError(t, err)
+		require.NotNil(t, p)
+		return p
+	}
+	before := profile()
+
+	req := ManualRequest{CommerceID: r.CommerceId, ExpectVersion: r.Version, Action: ManualSellerViolation, Operator: "alice",
+		Reason: "ticket-9: chargeback confirmed", ApprovalID: "9007199254740993", Approver: "bob"}
+	plan, err := ResolveManual(ctx, manualDeps(e), req, e.now(), false)
+	require.NoError(t, err)
+	require.EqualValues(t, 181, plan.FromPlayer)
+	require.Equal(t, before, profile(), "试算不扣分")
+
+	first, err := ResolveManual(ctx, manualDeps(e), req, e.now(), true)
+	require.NoError(t, err)
+	require.False(t, first.AlreadyExecuted)
+	require.Equal(t, before.ViolationCount+1, profile().ViolationCount)
+	require.Equal(t, SellerRiskTierRestricted, profile().RiskTier)
+	after, _ := state(t, e, r.CommerceId)
+	require.True(t, proto.Equal(r, after), "合同行不动")
+
+	again, err := ResolveManual(ctx, manualDeps(e), req, e.now()+1_000, true)
+	require.NoError(t, err)
+	require.True(t, again.AlreadyExecuted)
+	require.Equal(t, first.Audit.AtMs, again.Audit.AtMs)
+	require.Equal(t, "bob", again.Audit.Approver)
+
+	other := req
+	other.ApprovalID = "9007199254740995"
+	_, err = ResolveManual(ctx, manualDeps(e), other, e.now(), true)
+	require.ErrorIs(t, err, ErrManualNotAllowed)
+	require.Equal(t, before.ViolationCount+1, profile().ViolationCount)
+}
+
+// 登记错了能撤销,误清了能补回:都从这名卖家的一张合同发起,合同行照样不动。补回要带操作人看过的清 0 次数。
+func TestRealDBSellerCreditMistakesCanBeCorrected(t *testing.T) {
+	e := realDBEngine(t)
+	e.Credits = &SellerCreditService{Store: &SQLSellerCreditStore{Engine: e}}
+	ctx := context.Background()
+	r := settledConsignment(t, e, 184, 185, "seller-credit-fix-01")
+	profile := func() *SellerCreditProfile {
+		t.Helper()
+		p, err := e.Credits.Store.Profile(ctx, 184)
+		require.NoError(t, err)
+		require.NotNil(t, p)
+		return p
+	}
+	resolve := func(action ManualAction, approvalID string, linkedVersion uint64) (ManualResult, error) {
+		return ResolveManual(ctx, manualDeps(e), ManualRequest{CommerceID: r.CommerceId, ExpectVersion: r.Version, Action: action, LinkedVersion: linkedVersion,
+			Operator: "alice", Reason: "ticket-11", ApprovalID: approvalID, Approver: "bob"}, e.now(), true)
+	}
+	verdict := func(action ManualAction) ManualVerdict {
+		t.Helper()
+		report, err := ShowManual(ctx, manualDeps(e), r.CommerceId, e.now())
+		require.NoError(t, err)
+		for _, v := range report.Verdicts {
+			if v.Action == action {
+				return v
+			}
+		}
+		t.Fatalf("show 没有列出 %s", action)
+		return ManualVerdict{}
+	}
+	before := profile()
+
+	_, err := resolve(ManualSellerViolationRevoke, "9007199254740993", 0)
+	require.ErrorIs(t, err, ErrManualNotAllowed, "没登记过")
+	_, err = resolve(ManualSellerViolation, "9007199254740995", 0)
+	require.NoError(t, err)
+	revoked, err := resolve(ManualSellerViolationRevoke, "9007199254740997", 0)
+	require.NoError(t, err)
+	require.Contains(t, revoked.Audit.CreditChange, "violations=1->0")
+	require.Equal(t, before, profile())
+
+	require.False(t, verdict(ManualSellerCreditRestore).Allowed, "没清过")
+	for _, from := range [][2]string{{"203.0.113.9", "old-phone"}, {"198.51.100.7", "new-phone"}} {
+		_, _, err = e.Credits.RecordSellerEnvironment(ctx, SellerEnvironmentEvent{SellerPlayerID: 184, OwnerAccount: "account-184", OwnerRevision: 1, IP: from[0], DeviceID: from[1], ObservedAtMs: e.now()})
+		require.NoError(t, err)
+	}
+	require.Zero(t, profile().CompletedOrders)
+	shown := verdict(ManualSellerCreditRestore)
+	require.True(t, shown.Allowed)
+	require.Contains(t, shown.Detail, "env_reset_count=1", "发起人照着它填清 0 次数")
+	require.Zero(t, profile().CompletedOrders, "show 只试算")
+	_, err = resolve(ManualSellerCreditRestore, "9007199254740999", 2)
+	require.ErrorIs(t, err, ErrManualVersionChanged)
+	restored, err := resolve(ManualSellerCreditRestore, "9007199254740999", 1)
+	require.NoError(t, err)
+	require.Contains(t, restored.Audit.CreditChange, "completed=0->1")
+	require.EqualValues(t, 1, profile().CompletedOrders)
+	again, err := resolve(ManualSellerCreditRestore, "9007199254740999", 1)
+	require.NoError(t, err)
+	require.True(t, again.AlreadyExecuted)
+	require.EqualValues(t, 1, profile().CompletedOrders)
+
+	after, _ := state(t, e, r.CommerceId)
+	require.True(t, proto.Equal(r, after), "合同行不动")
+}
+
+// removedRole 把 player 当成已删的角色(副本里账号已清空)。
+type removedRole struct {
+	fixtureRoles
+	player uint64
+}
+
+func (r removedRole) Ownership(ctx context.Context, tx *sql.Tx, player uint64) (*dspb.AccountRoleOwnership, error) {
+	if player == r.player {
+		return nil, roleConflict()
+	}
+	return r.fixtureRoles.Ownership(ctx, tx, player)
+}
+
+// 合同在操作人看过之后又变了、卖家的角色已删:不登记,也不留凭证。
+func TestRealDBSellerViolationRefusals(t *testing.T) {
+	e := realDBEngine(t)
+	e.Credits = &SellerCreditService{Store: &SQLSellerCreditStore{Engine: e}}
+	ctx := context.Background()
+	r := consignment(t, e, 183, "seller-violation-02")
+	req := ManualRequest{CommerceID: r.CommerceId, ExpectVersion: r.Version, Action: ManualSellerViolation, Operator: "alice", Reason: "ticket-10"}
+
+	stale := req
+	stale.ExpectVersion++
+	_, err := ResolveManual(ctx, manualDeps(e), stale, e.now(), true)
+	require.ErrorIs(t, err, ErrManualVersionChanged)
+
+	e.Roles = removedRole{player: 183}
+	_, err = ResolveManual(ctx, manualDeps(e), req, e.now(), true)
+	require.ErrorIs(t, err, ErrManualNotAllowed)
+
+	for _, table := range []string{"trade_seller_credit", "trade_seller_violation"} {
+		var rows int
+		require.NoError(t, e.Repo.DB.QueryRow("SELECT COUNT(*) FROM "+table).Scan(&rows))
+		require.Zero(t, rows, table)
+	}
 }
 
 // ── 官方订单:交付结局只由合同定(jubaozhai-market.md §15.7.2) ─────────────

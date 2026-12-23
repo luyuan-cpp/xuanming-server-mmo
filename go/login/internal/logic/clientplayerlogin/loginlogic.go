@@ -56,23 +56,24 @@ func (l *LoginLogic) Login(in *login_proto.LoginRequest) (*login_proto.LoginResp
 	warnLegacyLoginCaller(path, in.AuthType)
 
 	// ARCH §12 T+2:运维确认 legacy 计数低于约定阈值后,在 login.yaml 把 LegacyGateLoginEnabled 置 false。
-	// 此后 gate 上的凭据首认证一律回通用登录错误,剩下的老客户端按常规重试改走 /api/login。
+	// 此后 gate 上的凭据首认证一律回 kLoginLegacyGateLoginDisabled,剩下的老客户端按常规重试改走 /api/login。
 	// gate 上的 access_token 绑定不受影响:它是 login_session 与设备集的唯一写入点,拦了它
 	// CreatePlayer / EnterGame 全部读不到 login_session(kLoginSessionNotFound),所有客户端都进不了游戏。
 	//
 	// 拒绝发生在认证之前:被拒的请求不调用认证器(第三方 code 不被消费,客户端改走 /api/login 时还能用;
 	// 口令不被校验,也不占口令配额)、不抢账号锁、不建账号目录、不写 login_session / 设备集,开关翻回去无需清理。
-	// 代价是凭据真假都回同一个码(不再先回 kLoginAccountNotFound),对旧客户端都是「登录失败,请重试」。
+	// 代价是凭据真假都回同一个码(不再先回 kLoginAccountNotFound)。
 	// 此时账号还没解析,日志只记收敛后的 auth_type 与 session_id,不记客户端送来的未认证账号。
 	//
-	// 刻意沿用 kLoginUnknownError 不新开码:新码要改 Tip.xlsx、重新导表、三端重编,对一个客户端 SDK
-	// 已经用通用「登录失败,请重试」处理的 kill switch 路径不值得;弃用遥测显示尾巴不收敛时再随下一轮导表加专用码。
+	// 回专用码、不标 fault:按配置拒掉旧协议是预期内的拒绝,不是服务端出错(docs/design/tip-code-axis.md §2.9)。
+	// 2026-12-18 前回的是 kLoginUnknownError(fault=1),开关一关,老客户端每重试一次就记一次服务端故障、打一次告警。
+	// 还剩多少尾巴看 login_auth_path_total{path="legacy"},不靠故障计数。
 	if shouldRejectLegacyRequest(path, config.AppConfig.LegacyGateLoginEnabled) {
 		logx.Errorf("[DEPRECATION] legacy gate credential Login disabled by config; "+
 			"rejecting before authentication auth_type=%s session_id=%d. "+
 			"Client should migrate to POST /api/login on Java Gateway.",
 			authTypeMetricLabel(in.AuthType), sessionDetails.SessionId)
-		resp.ErrorMessage = &login_proto_common.TipInfoMessage{Id: uint32(table.LoginError_kLoginUnknownError)}
+		resp.ErrorMessage = &login_proto_common.TipInfoMessage{Id: uint32(table.LoginError_kLoginLegacyGateLoginDisabled)}
 		return resp, nil
 	}
 
@@ -110,11 +111,12 @@ func (l *LoginLogic) Login(in *login_proto.LoginRequest) (*login_proto.LoginResp
 	// 票据绑定的账号:这条连接用的 gate 票是 AssignGate 发给某个账号的(GateTokenPayload.account_digest,gate 原样带来),
 	// 认证出的账号与它不符就拒绝。排队按账号放人,已在游戏里的账号免排队;票能给别的账号用的话,一个在线账号就能不停地领票
 	// 给别人免排队(docs/design/login-queue-2026-05.md §5「票据绑定账号」)。同一条连接上每次 Login 都比对,换账号再登也拦得住。
-	// 在抢账号锁之前拒绝,什么都不写。沿用 kLoginUnknownError,理由同上面的 kill switch:只有改过的客户端会走到这里。
+	// 在抢账号锁之前拒绝,什么都不写。回 kLoginGateTicketAccountMismatch、不标 fault:只有改过的客户端会走到这里,
+	// 是客户端那一侧的事,不是服务端出错(2026-12-18 前回 fault=1 的 kLoginUnknownError);下面那行 ERROR 日志留着查盗用票据。
 	if path != loginPathHTTP && !loginqueue.TicketIssuedTo(sessionDetails.GetTicketAccountDigest(), account) {
 		logx.Errorf("Login rejected: the gate ticket of this connection was issued to another account; account=%s session_id=%d",
 			account, sessionDetails.GetSessionId())
-		resp.ErrorMessage = &login_proto_common.TipInfoMessage{Id: uint32(table.LoginError_kLoginUnknownError)}
+		resp.ErrorMessage = &login_proto_common.TipInfoMessage{Id: uint32(table.LoginError_kLoginGateTicketAccountMismatch)}
 		return resp, nil
 	}
 

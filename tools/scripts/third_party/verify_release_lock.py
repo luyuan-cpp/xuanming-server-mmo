@@ -48,7 +48,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply-patches", action="store_true")
     parser.add_argument("--check-index", action="store_true")
-    parser.add_argument("--path", action="append", help="仅校验所选构建目标实际初始化的子模块，可重复指定")
+    parser.add_argument("--path", action="append",
+                        help="verify only the submodules the selected build target actually initializes; may be repeated")
     args = parser.parse_args()
     manifest = json.loads((ROOT / "third_party/releases.lock.json").read_text(encoding="utf-8"))
     entries = manifest["dependencies"]

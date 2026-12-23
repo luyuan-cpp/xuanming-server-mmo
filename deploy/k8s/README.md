@@ -39,7 +39,7 @@ C++ 节点镜像有两条现役路径(2026-09-16 按代码核对;详表与风险
 | 路径 | 编译在哪 | 调用方 | 构建入口自带门禁 |
 |---|---|---|---|
 | `deploy/k8s/Dockerfile.runtime` | 镜像外:Linux 主机 `build_linux.sh` → `k8s-stage-runtime` 拷进 `deploy/k8s/runtime/linux/` | `k8s-build-image` / `k8s-push-image` / `k8s-release-zone` / `k8s-release-all`(`tools/scripts/k8s_image.ps1`,`-DockerfilePath` 默认值)、`publish_images.ps1` 的 cpp 族 | 仅 `release-zone` / `release-all` 构建前跑不可变 tag 校验 + `release_preflight.ps1`;`build-image` / `publish_images.ps1` 不跑 |
-| `deploy/k8s/Dockerfile.cpp` | 镜像内全量编译(独立 Protobuf / Abseil / BoringSSL) | `k8s-build-all`、`.github/workflows/cpp-build-ci.yml`(只到 `--target builder`) | 无(`k8s-build-all` 只构建) |
+| `deploy/k8s/Dockerfile.cpp` | 镜像内全量编译(独立 Protobuf / Abseil / BoringSSL) | `k8s-build-all`、`.github/workflows/cpp-build-ci.yml`(`--target builder` 编节点,`--target tests` 编并跑 C++ gtest,不出生产镜像) | 无(`k8s-build-all` 只构建) |
 
 - 部署侧门禁与镜像出自哪个 Dockerfile **无关**:`k8s_deploy.ps1 -ReleaseProfile staging|prod` 的 `zone-up` / `all-up` / `infra-up` 对任意 `-NodeImage` 都做不可变 tag 校验与 `release_preflight.ps1`。上表只说明构建入口自己多不多查一次。
 - 版本化发布(`publish_images.ps1` → `make_release.ps1`,见下方「发布打包」)走 `Dockerfile.runtime`。
@@ -546,6 +546,12 @@ pwsh -File tools/scripts/dev_tools.ps1 -Command k8s-all-down -ZonesConfigPath de
     各段 `[base, base + gate 副本数 − 1]` 不能重叠,建议收在 K8s 静态子段 `30000–30085`(超出只警告,越过 `32767` 拒绝)。
     YAML 里该键**单独占一行、行尾不写注释**(脚本的 YAML 回退解析读不到带行尾注释的行)。示例:`zones.sample.{json,yaml}`(30000 / 30010)、
     `zones.10zones.yaml`(30000–30072,步长 8)。podip 模式不读它。
+  - **zones 配置的 `cosmeticGiftSendEnabled`**(2026-12-22,未运行):本 zone 开不开放好友外观赠礼(扣真实灵石)。不写 = 关,没有版号的区不能开;
+    只认不带引号的 `true` / `false`,别的写法在任何写操作之前拒绝。没有命令行参数:`all-up` 与 `zone-up`(含 `k8s-release-zone`)都从
+    zones 配置取,`zone-up` 按 `name` + `zoneId` 认本 zone,所以例行发包不会把它改回去。认不出本 zone(文件不在,或没带对 `-ZonesConfigPath`)就按关渲染,
+    并打 `[CosmeticGift]ZoneNotListed:` 告警:这个区本来开着的话,带上列了它的那份重跑一次。渲染进 node-config 的 `game_config.yaml`
+    → `cosmetic_gift.send_enabled`,scene 启动时读,改了要滚动 scene;要立刻停,先用 RPC 热关停关 `SceneAppearanceClientPlayer/SendCosmeticGift`
+    (`docs/design/rpc-kill-switch.md` §6)。`bin/etc/game_config.yaml` 里的 `true` 只管本机。设计见 `docs/design/fair-monetization-v2-asset-seams.md` §6.11。
   - **gate 滚动与排空**:external 的 gate 是 `OnDelete`,滚动一律走 `tools/scripts/k8s_gate_drain.ps1`(标 draining → 等 drained → `-DeletePod`);
     kind 上带 `-KubeContext kind-mmorpg -KubeConfig "$env:TEMP\kind-mmorpg.kubeconfig"`(与下方 kind 小节同一口径;脚本两个参数都支持,`k8s_gate_drain.ps1:91-92`、`:159-160`)。PDB `maxUnavailable: 0` 会挡住 `kubectl drain` 与 cluster-autoscaler,维护节点前先按此排空。
 - **包装入口的透传口径**(2026-09-29,ingress 2b / 2c / 2d 批 WP12 与对齐包):
@@ -1024,7 +1030,7 @@ friend 与 trade 同形:全局池服务(`$GoSvcCatalogue.friend`,`Global = $true
   同样与 `$GoSvcMigrateJobMinWaitSeconds`(300)联动,改其一必须核对另一个。
 - **后端档位(2026-10-30)**:`-DatabaseBackend tidb|mysql`(缺省 tidb)一个参数切 db、data-service、friend、trade、player-inbox、guild、mail、rank、chat、match 的 ConfigMap。mysql 档时 `-GlobalAuthorityTiDBHost` 填 MySQL 主库地址(参数名沿用);服务逐连接核对不是 TiDB、不是只读实例,不符拒绝。直接跑的工具(writer_authority、admission_recover、maintenance_phase、password_admin、merge_zone)不读服务 yaml,要设环境变量 `MMORPG_SQL_BACKEND=mysql`。历练结果 topic 的 RF3 门禁不随档位放开,mysql 档生产仍要 3 个 Kafka broker。差异和回归清单见 `docs/design/player-data-tidb-scaling-plan.md` §9.3、§9.4。
 - **全服 TiDB 入口（2026-10-15）**:staging/prod 部署全局 friend 时必须显式传 `-FriendTiDBHost "<同一权威入口>:4000"`，全部副本连接同一逻辑库，服务启动核对真实引擎和档位(`-DatabaseBackend`,缺省 tidb,见方案 §9),tidb 档为每个物理连接固定 RC 与 pessimistic。脚本不创建 TiDB 集群/库/账号，须先准备 `mmorpg_friend` 与注入账号权限。部署 Go 服务时所有档位都要显式给入口;集群内单实例 MySQL 只在 dev 的 mysql 档、入口就是 `mysql.<infra>:3306` 时部署(2026-11-10,`Test-InfraMysqlInUse`);`zone-up` / `all-up -SkipInfra` 不部署 friend。不得把按 zone 独立库拼接当成全服强一致。
-- **存量申请升级**:先停旧 friend 写者，再用新二进制 `-migrate`。新增 `request_id` 列可自动补齐，旧表的普通索引不会自动新建；缺索引时迁移明确 exit 4，必须审阅当前 proto 生成的 `friend_request` 索引定义、补建后再迁移到 exit 0，禁止跳过门禁。当前生成名为 `idx_friend_request_2`、列为 `request_id`；新建库由 proto 一次生成。旧 pending 的零 ID 由新服务安全补号，保留原时间，客户端须带非零 request_id；旧业务写者与新协议不能混跑。实际 TiDB 8.5.2 的旧表升级/缺索引拒绝/补索引再迁移已验证，见 `docs/design/friend-port-20260918.md` §9.6。
+- **存量申请升级**:先停旧 friend 写者，再用新二进制 `-migrate`。新增 `request_id` 列可自动补齐，旧表的普通索引不会自动新建；缺索引时迁移明确 exit 4，必须审阅当前 proto 生成的 `friend_request` 索引定义、补建后再迁移到 exit 0，禁止跳过门禁。当前生成名为 `idx_friend_request_2`、列为 `request_id`；新建库由 proto 一次生成。旧 pending 的零 ID 由新服务安全补号，保留原时间，客户端须带非零 request_id；旧业务写者与新协议不能混跑。实际 TiDB 8.5.2 的旧表升级/缺索引拒绝/补索引再迁移已验证，见 `docs/design/friend-port-20260918.md` §9.6。2026-12-21 起 `idx_friend_request_1` 的列是 `(work_shard, status, updated_ms)`（原来是 `(status, updated_ms)`；`work_shard` 是新加的列，存发起方的后台分工片号），迁移也开始核索引的列：旧库上同名索引的列对不上，同样停在 exit 4（报 `index columns mismatch`）。friend 未上线，删库重建即可；确实要留数据的环境，等迁移把 `work_shard` 列加出来之后，按 `work_shard = from_player_id % 64` 回填、重建这条索引，再迁移到 exit 0。这一段没有在真库上验证过。
 - **⚠ 旧建表路径已退役**:`deploy/mysql-init/guild_friend_tables.sql` 过去在 initdb 里把 friend 三张表建进**共享库 `mmorpg`**(= `MYSQL_DATABASE`;该文件没有 `USE` 语句,initdb 按 `--database=$MYSQL_DATABASE` 落库,**不是 `zone_N_db`**),
   还带一段 `friend_capacity` 回填与 `friend_capacity_backfill_v1` 门禁。2026-09-18 两段一起删除(D-10 修订)。
   **不要把它们加回去**:两处都建表 → schemamigrate 把 initdb 建出来的旧结构判成类型漂移(退出码 4,需人工),friend 起不来。
@@ -1097,7 +1103,8 @@ player-inbox 与 trade / friend 同形:全局池服务(`$GoSvcCatalogue['player-
   dev 不带 `-WaitReady` 时脚本不等 Job,Deployment 照常滚动,新 Pod 表现为 CrashLoopBackOff(`Apply-GoSvcMigrateJob` 的 `$gateOnJob`)。
 - **建表**:`manifests/go-svc/player-inbox-migrate.yaml`,`args: ["-f", "/app/etc/player_inbox.yaml", "-migrate"]`,按 `proto/player_inbox/player_inbox_table.proto`
   建 `player_inbox_stream` / `player_inbox_item` / `player_inbox_audit`(入口 `go/player_inbox/player_inbox.go` 的 `-migrate`,照 go/trade)。
-  TiDB 上的索引预切不在 Job 里做,见 runbook「TiDB 索引预切」。
+  TiDB 上的索引预切 2026-12-11 起由这个 Job 的 `-migrate` 自动做(原先这里写的「不在 Job 里做」已不成立),见 runbook §12「TiDB 索引预切」。
+  缺 proto 声明的普通索引时 Job 以 4 退出、常驻拒启(2026-12-18 起,口径同 trade),报错列出缺的是哪张表的哪条索引。
 - **账本不在这个库**:消费端账本是玩家存档里的 `inbox_ledger`(`mysql_database_table.proto` 字段 20,分行 7 = `PLAYER_STORE_KIND_WALLET`),
   随存盘写进玩家落点库的 `player_store` 行,不需要为它加列。
 - **入箱开关**:`PlayerInbox.EnqueueTypes` 镜像服务 yaml(各档位一致,白名单进 git、可审),每项必须是 `PlayerInboxMessageType` 的枚举名,否则生成期 throw。
@@ -1639,12 +1646,18 @@ payment 与 rank 同形:全局池服务(`$GoSvcCatalogue.payment`,`Global = $tru
   `MatchBackgroundLoopStalled`(按副本、按点位判)。设计见 `docs/design/assetop-redelivery-sharding-20261110.md` §14.3、§14.10。
 - 活性只看「有没有跑完一轮」,成败都算。match 的两个保留期清理(剧本审核流水、观战意图)另有失败与逾期告警:`match-alerts.yaml` 的
   `match.retention` 组(`MatchRetentionPurgeFailing`、`MatchRetentionBehind`,2026-11-20),随该文件一起安装;设计见 `docs/design/battle-script.md` §6.4。
+  排位换季卡住也另有告警:同一文件的 `match.ranked-season` 组(`MatchRankedSeasonNotOpened` 到期 90 分钟没开出新赛季、`MatchRankedSeasonNotFinished`
+  旧赛季到期一天没收尾,2026-12-22);设计见 `docs/design/ranked-play-production-architecture.md` §2.5。
+  match 的事务死锁会整笔重做一次,玩家和返回值都看不出来,由同一文件 `match.transaction` 组的 `MatchTransactionDeadlock` 报(2026-12-22);
+  响了按告警正文找出反着加锁的两处,规则见 `docs/design/horizontal-scale-logical-db.md` §8.7。
 - 这些循环与 match 的撮合、投榜循环每一轮各自 recover:一轮 panic 不打死进程、循环不退出,那一轮按结局未知打 HOLD。兜住的 panic 计
   `safego_panic_total{point}`(全部 Go 服务共用)。**告警**:`deploy/k8s/go-background-alerts.yaml`(PrometheusRule,与 `owner-epoch-alerts.yaml` 同法安装):
   ```
   kubectl apply -n observability -f deploy/k8s/go-background-alerts.yaml
   ```
-  1 条:`GoBackgroundPanicRecovered`(warning,对全部点位报、不列名单;第一次 panic 就报,挂到这个 Pod 重启)。抓取前提与各服务自己的告警文件相同。
+  2 条:`GoBackgroundPanicRecovered`(warning,对全部点位报、不列名单;第一次 panic 就报,挂到这个 Pod 重启);
+  `ChatPlatformRecheckLagging`(warning,世界频道平台补审积压:最早一条没有结论的已等 3 分钟以上、持续 10 分钟,2026-12-22;
+  设计见 `docs/design/rename-and-content-safety.md` §7.3)。抓取前提与各服务自己的告警文件相同。
   指标名、式子形状与阈值由 `tools/scripts/tests/loop_liveness_alerts_contract.tests.ps1` 对照代码钉住。
 - 没有新开关、没有新部署参数。
 

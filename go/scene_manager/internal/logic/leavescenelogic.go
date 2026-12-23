@@ -14,6 +14,8 @@ import (
 	"shared/ownerepoch"
 
 	"github.com/zeromicro/go-zero/core/logx"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 // luaDeletePlayerLocationIfUnchanged:location 仍是调用方读到的那份原文时,删掉它(GO-4 残余);
@@ -212,19 +214,28 @@ func (l *LeaveSceneLogic) LeaveScene(in *scene_manager.LeaveSceneRequest) (*base
 		return &base.Empty{}, nil
 	}
 
-	currentRole, err := lookupCurrentRole(l.ctx, l.svcCtx, in.PlayerId)
-	if err != nil {
-		return nil, err
-	}
-	if err := observeCurrentRevision(l.svcCtx, in.PlayerId, currentRole.OwnerRevision); err != nil {
+	// 离场只要角色当前的归属修订,不看它能不能进场:挂牌出售的角色照样要清位置。目录里没有这名角色时没有修订可核,
+	// ownerRevision 留 0,删不删只看下面的持有者证据,和别的角色一样严。以前这两种情形都按「查不到」回错误,player_locator
+	// 每 30 秒重试一次,永远收不了尾(docs/design/location-release-binding.md §20)。
+	var ownerRevision uint64
+	role, err := lookupRole(l.ctx, l.svcCtx, in.PlayerId)
+	switch {
+	case err == nil:
+		ownerRevision = role.OwnerRevision
+		if err := observeCurrentRevision(l.svcCtx, in.PlayerId, ownerRevision); err != nil {
+			return nil, err
+		}
+	case status.Code(err) == codes.NotFound:
+		l.Logger.Infof("Player %d leave scene %d: the role is not in the directory, only the holder-release evidence decides", in.PlayerId, in.SceneId)
+	default:
 		return nil, err
 	}
 	tagRevision, err := taggedLocationRevision(tag, raw)
 	if err != nil {
 		return nil, err
 	}
-	if tagRevision != 0 && tagRevision != currentRole.OwnerRevision {
-		_, _, _, err := locationForRevision(l.svcCtx, in.PlayerId, currentRole.OwnerRevision)
+	if ownerRevision != 0 && tagRevision != 0 && tagRevision != ownerRevision {
+		_, _, _, err := locationForRevision(l.svcCtx, in.PlayerId, ownerRevision)
 		return &base.Empty{}, err
 	}
 	// 无原会话的旧清理不能删除已绑定新归属的投影；现代locator总带原session/generation。
@@ -278,7 +289,7 @@ func (l *LeaveSceneLogic) LeaveScene(in *scene_manager.LeaveSceneRequest) (*base
 		// 持有节点在当前代从未登记成功(拿不出资格,§3.3 残余 1)、过了宽限仍没有释放证据时,由本服务带围栏撤销
 		// (location-release-binding.md §17,unqualified_holder_revoke.go)。location 没了即清理完成,收尾没做完回错误让清理重试;
 		// 没撤销就照常保留、请释放、回拒。
-		if done, err := l.revokeUnqualifiedHolderOnLeave(in, currentLoc, raw, tag, currentRole.OwnerRevision, release); done {
+		if done, err := l.revokeUnqualifiedHolderOnLeave(in, currentLoc, raw, tag, ownerRevision, release); done {
 			if err != nil {
 				return nil, err
 			}
@@ -319,7 +330,7 @@ func (l *LeaveSceneLogic) LeaveScene(in *scene_manager.LeaveSceneRequest) (*base
 		mode = leaveDeleteModeReleased
 	}
 
-	outcome, err := deletePlayerLocationGuardedWithTag(l.svcCtx, in.PlayerId, raw, currentLoc.ZoneId, in.SceneId, mode, release.epoch, tag, currentRole.OwnerRevision)
+	outcome, err := deletePlayerLocationGuardedWithTag(l.svcCtx, in.PlayerId, raw, currentLoc.ZoneId, in.SceneId, mode, release.epoch, tag, ownerRevision)
 	if err != nil {
 		l.Logger.Errorf("Player %d leave scene %d: conditional delete failed, returning error for retry: %v",
 			in.PlayerId, in.SceneId, err)

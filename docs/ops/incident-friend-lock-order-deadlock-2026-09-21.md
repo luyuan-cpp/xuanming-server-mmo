@@ -362,6 +362,11 @@ PRIMARY supremum 上的 X 间隙锁,一直持有到整条语句结束 —— 于
 为默认的 false)上逐条复核;会话设置按各服务真实连接照搬(friend 的 `BuildDSN` / trade 的 `authoritysql.Open`:RC、
 `innodb_lock_wait_timeout=1`、`tidb_txn_mode=pessimistic`)。**friend 生产强制跑 TiDB**,所以 friend 的几条是生产路径。
 
+> **2026-12-22 订正**:本节的实测数据不变,前提变了两处,判据按 §9.7.3 末尾的订正用。
+> (1) 各服务的写连接池从 2026-10-27 起把事务外的单条写包成悲观事务(`go/shared/authoritysql/driver.go` 的 `execLocked`),§9.7.1 的
+> 「自动提交语句走乐观事务」在走这个连接池的服务里不再发生;
+> (2) 全部表从 2026-12-11 起是聚簇主键,主键索引键和行 key 是同一个键,「先 PRIMARY 再行 key」的反序不再存在。
+
 ### 9.7.1 机制:自动提交 × 点锁,各持一半、检测不到
 
 `pessimistic-auto-commit=false` 时,**自动提交语句走乐观事务**:执行期不加锁,提交时按 region **并行** prewrite 行 key 与
@@ -381,9 +386,9 @@ backoff / resolve,不进死锁检测器的等待图 —— **不报 1213,只能�
 | friend `Unblock`(block_repo.go) | **已不成立**:`e76f6f747` 已改为 RC 悲观事务里的单条完整主键 DELETE(悲观事务里它本身就是带锁 Point_Get,顺序与守卫一致);旧的自动提交形状实测约 3s 互等 7 次 | 改正注释:「事务不改变锁形状」只对 InnoDB 成立,TiDB 上正是事务消掉了互等,**不许**改回自动提交 |
 | friend 终态申请清理 `deleteTerminalRequestsBefore`(sweep_repo.go) | 成立,检测不到:550 轮 62 轮 3.0~3.9s | ✅ 改为逐行 RC 事务{`lockRequestRowSQL` 主键点锁 → 原带复核的主键 DELETE}(`deleteOneRowPointLocked`);修法实测 800 轮 0 次 |
 | friend 容量行回收 `deleteIdleCapacityRow`(sweep_repo.go) | 成立,检测不到:200 轮 12 次、250 轮 13 次 3.0~4.5s | ✅ 同上,点锁用 `lockCapacityRowSQL`;修法实测 0/200、0/250 |
-| trade `Reschedule` / `markPoison`(asset_op_repo.go) | 成立,检测不到:自然竞争 31/40 次约 3s,部分轮次撞 5s ReadTimeout | ✅ 改为 RC 事务{`sqlLockAssetOp` 主键点锁 → 原带令牌复核的点改},与 guild 及 `Finalize` 同形;修法 0/40。`Claim` / `ReleaseLease` 只改无索引列,保持自动提交 |
+| trade `Reschedule` / `markPoison`(asset_op_repo.go) | 成立,检测不到:自然竞争 31/40 次约 3s,部分轮次撞 5s ReadTimeout | ✅ 改为 RC 事务{`sqlLockAssetOp` 主键点锁 → 原带令牌复核的点改},与 guild 及 `Finalize` 同形;修法 0/40。`Claim` / `ReleaseLease` 只改无索引列,保持自动提交(2026-12-22 订正:保持一条语句是对的,理由改按 §9.7.3 末尾) |
 | trade commerce `engine.go` 取消 / 结案三处按 `ref` 的 UPDATE | 成立,**TiDB 能检测**:受控 5/5 报 1213,自然竞态 246 次 10 次 | ✅ 改为 `AssetOpRepo.ExpireCommerceEscrowDebitsTx` / `MarkCommerceOpsConsumedTx`:候选普通读 → 按 op_id 升序逐行主键点锁 → 主键点改;修法 0/5、0/246 |
-| player_inbox `ClearNotifyDue` / `DeferNotifyDue` | 成立,检测不到:6 轮 5 轮约 3s,并发的 Fetch 报 1205 | **未改**(文件在收件箱那条线的在途改动里):改为 RC 事务{完整主键 `FOR UPDATE` → 原 CAS UPDATE},修法已实测(E2 提交 10~30ms、无 1205) |
+| player_inbox `ClearNotifyDue` / `DeferNotifyDue` | 成立,检测不到:6 轮 5 轮约 3s,并发的 Fetch 报 1205 | 当时未改,**2026-12-22 判定不用改**:写连接池已经把这两条包成悲观事务,各改一行,先锁行 key,不会再和点锁互等。当时备好的修法(RC 事务{完整主键 `FOR UPDATE` → 原 CAS UPDATE},已实测:E2 提交 10~30ms、无 1205)不再需要 |
 
 可达性:trade / commerce 只在 `AssetOp.Enabled=true` 时装配,当前所有档位为 false,**开通道前**必须带上上述修复;
 friend 的两处清理只在 `Sweep.Mode=delete` 时执行;player_inbox 的形状在入箱 / 补发 / 放弃路径上都会走到。
@@ -392,3 +397,10 @@ friend 的两处清理只在 `Sweep.Mode=delete` 时执行;player_inbox 的形�
 
 **TiDB 上,凡是会被悲观事务点锁的行,对它的写一律在显式悲观事务里、先完整主键点锁再写;不许用自动提交单语句,
 也不许在悲观事务里按二级索引批量改。** 只改无索引列(变更集合只有行 key)的自动提交单行写不受影响。
+
+**2026-12-22 订正**(依据、源码位置和走过的弯路见 [横向扩展设计](../design/horizontal-scale-logical-db.md) §8.7「一条语句改一批行」):
+
+- **按完整主键改一行,不用先点锁**,改不改索引列、带不带复核条件都一样:悲观事务里的单表 `UPDATE` / `DELETE`,TiDB 读到行就锁行 key,
+  语句末尾才锁唯一键,与「先点锁再写」同一个顺序;事务外的单条写也由写连接池包成悲观事务。已经写成先点锁的不用改回去。
+- **仍然不许的是一条语句改别人会逐行锁的一批行**,按二级索引还是按 `LIMIT` 都一样:先普通读出主键,再一行一笔事务地改,
+  或者在一个事务里按主键升序逐行点锁再改。带 `LIMIT` 的由 `tools/scripts/check_sql_read_bounds_and_row_locks.py` 拦。

@@ -191,7 +191,6 @@ func TestTiDBPendingGuildBlocksFreezeAndRemoval(t *testing.T) {
 		{"guild-emblem-refund-owed", "guild_emblem_refund_owed", &pb.GuildEmblemRefundOwedRecord{PlayerId: 11, PurchaseOpId: 51, Payload: []byte{1}}},
 		{"guild-prepared-launch", "guild_trial_launch_role", &pb.GuildTrialLaunchRoleRecord{PlayerId: 11, RequestId: 51, Account: "seller", OwnerRevision: 1, State: 1}},
 		{"guild-unknown-launch", "guild_trial_launch_role", &pb.GuildTrialLaunchRoleRecord{PlayerId: 11, RequestId: 51, Account: "seller", OwnerRevision: 1, State: 99}},
-		{"guild-terminal-role-missing-original", "guild_trial_launch_role", &pb.GuildTrialLaunchRoleRecord{PlayerId: 11, RequestId: 51, State: 2}},
 		{"guild-private-lobby-missing-original", "guild_trial_lobby_slot", &pb.GuildTrialLobbySlotRecord{PlayerId: 11, LobbyId: 51}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -237,15 +236,11 @@ func TestTiDBPendingGuildSlotTombstoneDoesNotBlock(t *testing.T) {
 	requirePending(t, ctx, db, "")
 }
 
-func TestTiDBPendingGuildLaunchTerminalRequiresOriginalAndProjectionTogether(t *testing.T) {
+func TestTiDBPendingGuildOpenLaunchOrLobbyBlocks(t *testing.T) {
 	for _, test := range []struct {
 		name, blocker string
 		rows          map[string]proto.Message
 	}{
-		{"trial-original-active", "guild_trial_launch_role", map[string]proto.Message{
-			"guild_trial_launch":      &pb.GuildTrialLaunchRecord{RequestId: 51, State: 1},
-			"guild_trial_launch_role": &pb.GuildTrialLaunchRoleRecord{PlayerId: 11, RequestId: 51, State: 2},
-		}},
 		{"trial-projection-active", "guild_trial_launch_role", map[string]proto.Message{
 			"guild_trial_launch":      &pb.GuildTrialLaunchRecord{RequestId: 51, State: 3},
 			"guild_trial_launch_role": &pb.GuildTrialLaunchRoleRecord{PlayerId: 11, RequestId: 51, State: 1},

@@ -296,11 +296,13 @@ COMMANDS = ("verify", "register-cpp", "vendor-robot", "all")
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=COMMANDS)
-    parser.add_argument("--dry-run", action="store_true", help="只打印将要做什么,不写文件")
+    parser.add_argument("--dry-run", action="store_true", help="print what would be done without writing files")
     parser.add_argument("--allow-missing", action="store_true",
-                        help="register-cpp:期望的生成文件不存在时只登记已存在的(proto-gen 之前的阶段用)")
+                        help="register-cpp: if expected generated files are missing, register only the ones that exist"
+                             " (for the stage before proto-gen)")
     parser.add_argument("--allow-unknown", action="store_true",
-                        help="register-cpp:cpp/generated 下有本脚本不认识的 rank 产物时仍继续(确认它们不需要登记之后才用)")
+                        help="register-cpp: continue even if cpp/generated has rank outputs this script does not"
+                             " recognize (only after confirming they need no registration)")
     args = parser.parse_args()
     if args.command in ("verify", "all"):
         cmd_verify(args.dry_run)

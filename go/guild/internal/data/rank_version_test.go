@@ -5,7 +5,12 @@ package data
 
 import (
 	"context"
+	"database/sql"
+	"database/sql/driver"
+	"errors"
 	"fmt"
+	"io"
+	"strings"
 	"testing"
 	"time"
 
@@ -239,6 +244,42 @@ func TestRemoveDisbandedGuild_SweepsEveryZoneRank(t *testing.T) {
 	assert.False(t, ok)
 	_, _, ok = rankedScore(t, repo, 7, 701)
 	assert.True(t, ok)
+}
+
+// noZoneListDB 是只会答「帮会行已删」的库:别的查询一律失败,摆出「区清单读不到」的样子。
+type noZoneListDB struct{}
+
+func (noZoneListDB) Connect(context.Context) (driver.Conn, error) { return noZoneListDB{}, nil }
+func (noZoneListDB) Driver() driver.Driver                        { return nil }
+func (noZoneListDB) Prepare(string) (driver.Stmt, error)          { return nil, errors.New("not supported") }
+func (noZoneListDB) Begin() (driver.Tx, error)                    { return nil, errors.New("not supported") }
+func (noZoneListDB) Close() error                                 { return nil }
+func (noZoneListDB) QueryContext(_ context.Context, query string, _ []driver.NamedValue) (driver.Rows, error) {
+	if strings.Contains(query, "WHERE guild_id = ?") {
+		return noGuildRow{}, nil
+	}
+	return nil, errors.New("zone list is unavailable")
+}
+
+type noGuildRow struct{}
+
+func (noGuildRow) Columns() []string         { return []string{"zone_id"} }
+func (noGuildRow) Next([]driver.Value) error { return io.EOF }
+func (noGuildRow) Close() error              { return nil }
+
+// 自己那一组最先摘:区清单要一区一次查询,读到一半断了,玩家看得见的那张榜也已经干净,墓碑也立好了。
+func TestRemoveDisbandedGuild_OwnZoneDoesNotWaitForTheZoneList(t *testing.T) {
+	repo, _ := newRankRepo(t)
+	db := sql.OpenDB(noZoneListDB{})
+	t.Cleanup(func() { _ = db.Close() })
+	repo.db = db
+	publishVersioned(t, repo, 3, 301, 40, 1)
+
+	require.ErrorContains(t, repo.RemoveGuildFromRank(context.Background(), 301, 3), "zone list is unavailable")
+
+	_, _, ok := rankedScore(t, repo, 3, 301)
+	assert.False(t, ok)
+	assert.Equal(t, []string{"301"}, buried(t, repo, 3))
 }
 
 // 帮会还活着(降级 / 手工清榜)只摘不立墓碑:之后的推分照常让它回到榜上。

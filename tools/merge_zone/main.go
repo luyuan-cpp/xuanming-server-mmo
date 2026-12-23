@@ -197,7 +197,7 @@ func openCopiesFor(o options, shardZeroDB string) (mergedzonecopy.Copies, func()
 	if err != nil {
 		return nil, nil, err
 	}
-	// keepalive 与 data_service、dbplacement 的 etcd 客户端同一套(etcdwatch 包注释)。
+	// 只开 keepalive:工具由运维在集群外经 port-forward 连 etcd,不能同步成员列表(etcdwatch.WithKeepAlive)。
 	client, err := clientv3.New(etcdwatch.WithKeepAlive(clientv3.Config{Endpoints: hosts, DialTimeout: etcdDialTimeout}))
 	if err != nil {
 		return nil, nil, fmt.Errorf("connect etcd for the merged zone copy: %w", err)

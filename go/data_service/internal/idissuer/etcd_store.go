@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	clientv3 "go.etcd.io/etcd/client/v3"
+	"shared/etcdwatch"
 )
 
 // EtcdStore 把一份本地预留记录存在 etcd 的一个键里。
@@ -36,7 +37,7 @@ func NewEtcdStore(endpoints []string, key string) (*EtcdStore, error) {
 	if key == "" {
 		return nil, fmt.Errorf("id issuer: empty etcd key")
 	}
-	cli, err := clientv3.New(clientv3.Config{Endpoints: endpoints})
+	cli, err := clientv3.New(etcdwatch.WithFailover(clientv3.Config{Endpoints: endpoints}))
 	if err != nil {
 		return nil, fmt.Errorf("id issuer: connect etcd for %s: %w", key, err)
 	}
@@ -130,7 +131,9 @@ func newEtcdRegistryAt(endpoints []string, root string, tlsConfig *tls.Config) (
 	if len(endpoints) == 0 {
 		return nil, errors.New("id issuer: no etcd endpoints for the id registry")
 	}
-	cli, err := clientv3.New(clientv3.Config{Endpoints: endpoints, TLS: tlsConfig})
+	// 只开 keepalive,不经 etcdwatch.WithFailover:它会改用各成员自己的地址,而登记处的服务端证书只签了 Service 与私网入口
+	// (docs/ops/id-issuer-runbook.md §6),别的集群也解析不了成员的 Pod 域名。
+	cli, err := clientv3.New(etcdwatch.WithKeepAlive(clientv3.Config{Endpoints: endpoints, TLS: tlsConfig}))
 	if err != nil {
 		return nil, fmt.Errorf("id issuer: connect etcd for the id registry: %w", err)
 	}

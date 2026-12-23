@@ -66,12 +66,12 @@ import (
 
 var configFile = flag.String("f", "etc/match_service.yaml", "the config file")
 
-var showVersion = flag.Bool("version", false, "打印版本信息并退出")
-var validateTablesDir = flag.String("validate-tables", "", "仅校验配置表目录(manifest + 解析 + match 模板/剧本校验)后退出")
+var showVersion = flag.Bool("version", false, "print version and exit")
+var validateTablesDir = flag.String("validate-tables", "", "only validate the config table directory (manifest + parsing + match template/battle script checks), then exit")
 
 // 显式迁移先于服务装配，只由独立DDL账号运行；常驻形态始终只读核对schema。
-var migrateOnly = flag.Bool("migrate", false, "仅迁移匹配与组队SQL表后退出（0成功/1失败/3锁忙/4人工处理）")
-var allowModify = flag.Bool("allow-modify", false, "仅与-migrate同时使用：人工审阅后授权MODIFY COLUMN")
+var migrateOnly = flag.Bool("migrate", false, "only migrate the match and team SQL tables, then exit (0 ok / 1 error / 3 lock busy / 4 manual)")
+var allowModify = flag.Bool("allow-modify", false, "only with -migrate: allow MODIFY COLUMN after manual review; never for resident startup")
 
 const migrationUserEnv = "MATCH_MIGRATION_USER"
 const migrationPasswordEnv = "MATCH_MIGRATION_PASSWORD"
@@ -88,10 +88,10 @@ const (
 	shutdownDrainTimeout = 5 * time.Second
 )
 
-var maintenancePlan = flag.String("maintenance-drain-plan", "", "正式 typed 排空 runtime 原件")
-var maintenanceDir = flag.String("maintenance-drain-dir", "", "私有排空原件目录")
-var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "runtime 原文件 SHA256")
-var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "同一 boot 接收排空请求的私有目录")
+var maintenancePlan = flag.String("maintenance-drain-plan", "", "path to the formal typed maintenance drain runtime manifest")
+var maintenanceDir = flag.String("maintenance-drain-dir", "", "private directory holding the drain originals")
+var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "SHA256 of the runtime manifest file")
+var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "private directory where this boot receives drain requests")
 
 func main() {
 	flag.Parse()
@@ -329,7 +329,10 @@ func main() {
 		onlineEntry,
 		ownership,
 		grpcstats.New(grpcstats.Options{}).UnaryServerInterceptor(),
-		serverbase.WriterFrozenInterceptor(),
+		// in-band 故障定性,紧贴 handler:handler 一律 `return resp, nil`,这层读响应里的 tip 码按 Tip.xlsx 的 fault 列定性,
+		// 故障打 rpc_inband_fault 日志并计数、业务拒绝只计数;写者闸门冻结也在这层改回 Unavailable。
+		// JoinQueueResponse 的 error_code 填的也是 tip 码,所以 ErrorCodeClassifier 同样用 tip 轴(docs/design/tip-code-axis.md §2.12)。
+		serverbase.UnaryInterceptor(serverbase.Options{ErrorCodeClassifier: serverbase.TipVerdict}),
 	)
 
 	// **先起 gRPC,再注册**(§A.3 第 2 条,照 chat):Start 阻塞到服务退出,所以放后台 goroutine;

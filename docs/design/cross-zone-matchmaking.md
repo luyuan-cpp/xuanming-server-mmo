@@ -567,7 +567,7 @@ B 胜、PVE / 未结束 / 空队伍忽略不写标记不计局数、`applied` TT
 2. **`CommitBattleOutcome` 先复读既有终局，再判原件冲突。** 原来纯校验排在读终局之前，锁外读之后、进锁之前另一副本刚提交截止 ABORT（票已置 4）时，`terminalFormation` 回 `ErrOriginalPlayer`，被包成永久冲突；原件永久不合格（个人结算超 Inbox 16KiB、版本错位带未知字段）的局即使 match 已 ABORT，battle 也只收到 `FailedPrecondition`，房间占到 30 小时本地清理。现在：身份不全不碰 SQL 直接拒；其余纯校验的结果先放着，读到已有决定就按它回放（ABORT 只核身份，COMPLETE 照旧逐字节比对），没有决定才返回原件冲突；读库失败时永久不合格的原件仍按原件冲突分类。锁内提交点拆成 `commitBattleOutcomeLocked`：`terminalFormation` 出任何错都先复读终局，有决定就回放；锁内也先复读终局，再判 state 5 与原件。logic 层 `match_terminal_outcome_rejected` / `unconfirmed` 两行日志补上 `battle_id` 与原因（只进正文）。
 3. **COMPLETE 不再比较跨主机时钟。** `validateTerminalResult` 原来要求 `FinishedAtMs >= CreatedAtMs`：左边是 battle 主机时钟，右边是 match 侧时刻，battle 时钟稍慢时几秒就分出胜负的局（逃跑、秒杀）会被永久拒收、截止后整局作废。`FinishedAtMs` 只给 scene 的近期战绩、帮会补登记作展示时刻、帮会结算延迟作指标，不参与任何裁决；终局属于哪一局由 `placement_operation_id`、`target_instance_id` 与持久原件逐项核对。改为只要求非 0（与帮会 `trial_terminal_original.go` 同口径）。
 4. **到期 ABORT 的吞吐随副本数增长。** 原来每个副本每秒都从头扫同一页 8 局、在同一把行锁上排队，后到的副本只读到既有 ABORT，吞吐固定约 8 局/秒，与副本数无关；battle 整批崩溃、上万局待作废时要二十多分钟才放完票。现在候选按 `battle_id % 16` 分 16 条车道（`authority.ExpiredOutcomeLanes`，发号器打散的 battle_id 取模均匀），`RecoverExpiredOutcomeLane` 只扫一条车道的一页；logic 循环每拍扫一条，每 16 拍为一圈、每圈随机重排车道顺序。多个副本的排列相互独立，同一拍大多落在不同车道，吞吐约为 副本数 × 8 局/秒（16 副本以内近似线性；同拍撞车道的概率每对副本 1/16，撞上也只是重复读到既有 ABORT）；单个副本每圈把每条车道都访问一遍，任一车道的访问间隔不超过 31 拍。每圈第一拍再跑一次全量页 `RecoverExpiredOutcomes`：先退休旧版本 COMPLETE 留下的调度字段（`retireTerminalOutcomeSchedules`），再用不分车道的游标扫一页，所以积压稀少时任一到期的局在一圈（16 拍）内至少被一个副本访问一次。车道页不做退休扫描，与全量页互不依赖，车道页出错全量页照跑。分车道只决定谁先访问哪一局：裁决仍在原 P→formation 锁内，终局主键保证每局一份。不需要成员关系或副本编号，副本增减不影响正确性。
-   - **常态扫描成本（评审修正）**：候选 SQL 沿 `(state,retry_at_ms)` 索引走，而开打中的 state 4 行 `retry_at_ms` 是早已到期的工作租约（`Finish(true)` 不改它），所以每次查询都要扫过全部在途 state 4 行，再回表判截止与形状；退休扫描同样如此。车道条件 `battle_id%16` 只读主键，可在索引侧过滤，车道页的回表约为全量页的 1/16（由索引结构推算，未压测）。这一批最初把退休放在车道页里、车道页不满就补一页全量页，积压为空时每副本每拍要全量扫四遍，比分车道之前（每拍两遍）还贵一倍、且随副本数线性增长。修正后每副本每 16 拍的成本是 16 页车道页（约合 1 遍全量）加 1 遍退休、1 遍全量页，约 3 遍全量；分车道之前同样 16 拍是 32 遍。总成本仍随副本数线性增长（每个副本独立轮询，这是无主轮询的固有代价），在途局数很大时再考虑加 `(state,deadline_ms)` 索引，需要压测数据支撑。
+   - **常态扫描成本（评审修正）**：候选 SQL 沿 `(state,retry_at_ms)` 索引走，而开打中的 state 4 行 `retry_at_ms` 是早已到期的工作租约（`Finish(true)` 不改它），所以每次查询都要扫过全部在途 state 4 行，再回表判截止与形状；退休扫描同样如此。车道条件 `battle_id%16` 只读主键，可在索引侧过滤，车道页的回表约为全量页的 1/16（由索引结构推算，未压测）。这一批最初把退休放在车道页里、车道页不满就补一页全量页，积压为空时每副本每拍要全量扫四遍，比分车道之前（每拍两遍）还贵一倍、且随副本数线性增长。修正后每副本每 16 拍的成本是 16 页车道页（约合 1 遍全量）加 1 遍退休、1 遍全量页，约 3 遍全量；分车道之前同样 16 拍是 32 遍。总成本仍随副本数线性增长（每个副本独立轮询，这是无主轮询的固有代价），在途局数很大时再考虑加 `(state,deadline_ms)` 索引，需要压测数据支撑。（**2026-12-18 修订，原文保留**：不等压测，已从根上改掉。开打成功时把 `retry_at_ms` 排到「截止 + 宽限」，候选、退休和车道页都只读排期已到的行，成本只跟此刻到期未决的局数有关，不再随在途局数涨。`(state,deadline_ms)` 索引不加：排期本身就是「下次该看这一局的时刻」，把它排对就够了，多一条索引每场战斗多写一个索引末尾。上面「每次查询都要扫过全部在途 state 4 行」「约 3 遍全量」说的是改之前。原因、四处改动和各处含义的变化见 [逻辑库水平扩展](horizontal-scale-logical-db.md) §8.7「到期终局恢复按截止排期」。）
 5. **可观测性。** 每次 ABORT 提交成功后计 `match_global_flow_total{stage="terminal",outcome=...}` 并打一行 INFO（`global formation aborted: battle_id=… outcome=…`，battle_id 只进正文）：`abort_deadline`（到期恢复，截止加宽限）、`abort_cancel`（帮会取消入口按同一截止判据提交）、`abort_no_room`（下面第 7 条的提前裁决）；2026-11-06 起另有 `abort_deadline_cap`（越过硬上限、没有证据的截止作废，另打 ERROR）与 `abort_wait_battle_still_holds` / `abort_wait_undetermined`（到期恢复因证据不足改了排期，每局每个取证间隔至多一次），见下文「2026-11-06 修复：截止作废先取证」。回放既有 ABORT、提交结果未知都不计。值班查询（各副本各自计数，用 sum）：
    - 作废速率：`sum by (outcome) (increase(match_global_flow_total{stage="terminal",outcome=~"abort_.*"}[10m]))`；
    - 截止作废突增（battle 整批崩溃或 match / TiDB 不可用超过宽限）：`sum(increase(match_global_flow_total{stage="terminal",outcome="abort_deadline"}[5m])) > 50`，阈值按常态基线调；
@@ -586,7 +586,7 @@ B 胜、PVE / 未结束 / 空队伍忽略不写标记不计局数、`applied` TT
 - **残余**：
   - 已建成（state 4）后 battle 崩溃或停机作废的局仍等截止加宽限：新进程换了 UUID，旧实例的查询回 UNKNOWN，拿不到「不会再提交」的证明；要 battle 停机时签放弃证明（§13.6 残余同条），另批。
   - 每局「原件不可裁决」的 ERROR 仍按访问次数打、不按局限速；分车道后单副本对同一局约每 16 拍一次。
-  - 大批量到期恢复（上千局）的吞吐与副本数关系、车道页约 1/16 回表的估计都没有压测数据，来自调度与索引结构推算，不是实测。常态轮询成本仍随副本数线性增长（见第 4 条「常态扫描成本」）。
+  - 大批量到期恢复（上千局）的吞吐与副本数关系、车道页约 1/16 回表的估计都没有压测数据，来自调度与索引结构推算，不是实测。常态轮询成本仍随副本数线性增长（见第 4 条「常态扫描成本」）。（2026-12-18：每个副本每拍仍各读一页，但一页只读排期已到的行，见第 4 条的修订。）
   - 积压稀少、只有一个副本时，到期的局最长约一圈（16 拍）才被全量页访问，比最初「车道页不满就补位」慢；截止本身已有 60 秒宽限，这十几秒不影响正确性。
   - 提前 ABORT 依赖 battle 侧四条既有不变量（准入期限按本机时钟在入口与插房前各判一次、DestroyBattle 对无房间的原操作立墓碑且墓碑期间拒收、Query 对墓碑回 ABORTED 且实例不符回空包、房间只在签名决定或 30 小时清理后离开）。2026-11-06 已在 `cpp/nodes/battle/tests/battle_observer_contract_test.cpp` 补回归，用例清单见 §13.6「2026-10-23 修复」的测试段（C++ `rpc_controller_test`），battle 生产行为不变，只加了一个建房时钟接缝供单测注入。仍没有用例的是分配许可回调本身的接线（`handler/grpc/battle_node.cpp` 的 `CreateBattleWithPermit` → `Proceed`，不在 `rpc_controller_test` 的编译范围）；用例从 `HandleCreateBattle` 入口起钉住「等许可期间立的墓碑，许可回来后仍拒收」。
   - `commitBattleOutcomeLocked` 锁内复读排在 state 5 与原件判定之前这一点没有可达输入能单独区分（置 5 的提交都同事务关掉原票），只有「锁内复读存在」有回归。
@@ -635,7 +635,7 @@ B 胜、PVE / 未结束 / 空队伍忽略不写标记不计局数、`applied` TT
    - battle 侧补提交的跨度（`result_commit.h`）：冻结后 6 小时内每 5 秒、之后 24 小时内每 60 秒，共 30 小时才放弃并本地删房；match 的等待（约 13 分钟加两次访问延迟）远在其内，持有宽限 2 分钟长于慢速间隔 60 秒。battle 放弃之后查询回无房间，按证据作废，不会永远等。
    - 不变的：截止之后作废本身不破坏一致性（准入早已关闭，房间不会再建，ABORT 对全员对称），证据只决定作废的时机；锁序、终局主键、`commitAbortTx` 单一入口都不变。
 2. **「哪些局最终会有终局」只有一个判据 `autoTerminalOriginal`**（`ready_recovery.go`）：成局在途（state 2/3/4）且原件可裁决（`outcomeAdjudicable` = 到期恢复候选形状 `recoverableOutcomeShape` 加 `supportedOutcomeOriginal`）。截止 ABORT（`abortTerminalTx`，到期恢复与帮会取消共用）、取证排期与 scene 冻结到期查询（`TerminalOutcomeExpected`，terminal_read.go 改为调它）都只调它。修复前 `TerminalOutcomeExpected` 只核 `supportedOutcomeOriginal`：operation 为空（原件也为空）与缺终局的 state 5 两类回包说会有终局、恢复循环却永远不写，scene 白续冻到上限。`BattleTerminalState` 另把「只有归档、没有决定的终局行」判为不会落定（COMPLETE 与 ABORT 都插不进同一主键，人工也拒绝）。随之帮会取消不再给 operation 为空的局与缺终局的旧 state 5 补 ABORT（项目未上线，不兼容旧状态；前者只能人工处置）。人工处置工具的 AUTO 类与它同一口径。
-3. **已建房票巡检按片分工**（全服匹配会话请求，`global-match-hierarchical-pools.md` §5.2）：`ReadyAfter` 在 `ORDER BY enqueued_ms,player_id` 之前加 `WorkShardFilter(workReadyTicket, "player_id")`，片号 = player_id % 64，条件在 LIMIT 之前；每个副本只扫自己负责的片，加副本就分摊，扫一圈的时间随副本数缩短。归属只管分工，释放的互斥仍在 `ReleaseCompletedReady` 的原 P→票锁与条件更新。按 `work_owner.go` 的归属规则核对接手：归属每次读都按当前成员表现算（HRW，`svc.OwnsWork`）；优雅下线先放弃归属再注销，其余副本 watch 到注销即接手；崩溃时等 etcd 租约到期；成员表为空（etcd 起不来）时全部副本都扫；游标扫到末尾回零值，接手的片在一圈之内被扫到。没绑归属（单测）时条件是 `1=1`。
+3. **已建房票巡检按片分工**（全服匹配会话请求，`global-match-hierarchical-pools.md` §5.2）：`ReadyAfter` 在 `ORDER BY enqueued_ms,player_id` 之前加 `WorkShardFilter(workReadyTicket, "player_id")`（2026-12-13 起是 `WorkShardScan(workReadyTicket, "match_authority_ticket")`，同时给出只读本副本分区的 `FROM` 来源，见 [逻辑库水平扩展](horizontal-scale-logical-db.md) §8.7），片号 = player_id % 64，条件在 LIMIT 之前；每个副本只扫自己负责的片，加副本就分摊，扫一圈的时间随副本数缩短。归属只管分工，释放的互斥仍在 `ReleaseCompletedReady` 的原 P→票锁与条件更新。按 `work_owner.go` 的归属规则核对接手：归属每次读都按当前成员表现算（HRW，`svc.OwnsWork`）；优雅下线先放弃归属再注销，其余副本 watch 到注销即接手；崩溃时等 etcd 租约到期；成员表为空（etcd 起不来）时全部副本都扫；游标扫到末尾回零值，接手的片在一圈之内被扫到。没绑归属（单测）时条件是 `1=1`。
 4. **过截止的非 v1 成局不再空转**（上一批 B4 的残余）：`awaitsExpiredOutcome` 与 `expiredOutcomeSQL` 一起去掉 `outcome_protocol_version=1`，过截止、已持久 Create 的成局不分终局协议都不再发工作租约、不进 `Pending`。非 v1 成局任何自动路径都不裁决（`autoTerminalOriginal` 为假，scene 查询回不会落定、照常解冻），出口只有 `formationfix`；摘要不再随续租变化，工具可以处置，巡检计数数得到。现网 gather 只经 `SaveSupportedIntent` 落 v1 原件，这类只剩上线前的旧数据。
 5. **清理**：删掉无调用方的 `Store.ReleaseReady`；`CountStrandedExpiredFormations` 与 `formationfix list` 共用圈定范围 `expiredInFlightSQL`（state 2/3/4、截止加宽限已过、有原件、COMPLETE 未退休），数其中不满足候选形状的一类（即 list 的 shape_invalid），补上 state 4 与非 v1；巡检 ERROR 文案改为 `tickets stay occupied`。
 - **测试**（未运行）：
@@ -939,19 +939,21 @@ Scene退出时的异步SQL确认必须继续核原实体和原入场身份。原
 
 （[account-deletion.md](account-deletion.md) §6.2「已完赛、只等结算的一局」；Go，未生成、未编译、未运行；Java 待做，已登记 Java 仓 `PARITY.md`）
 
-- **问题**：COMPLETE 之后参与者的票停在 3，要等本人的 Battle 结算条目 APPLIED、发件箱确认（`dispatch_state=2`）后才由 `ReleaseCompletedReady` 释放成 4；整队开战停在 4，要全队的票都到 4 才由 `CloseCompletedTeamLaunch` 关成 5。注销冷静期与执行期这名玩家进不了游戏，结算永远执行不了：票（3）与整队（4）一直算删角挂起，发件箱对他那一行按 PENDING 退避重查到永远；整队关不了，队友的入队与历练也一直被挡。
+> **2026-12-13 修订**：本节里和整队有关的做法已经改掉——建房成功就把整队单关成 5，不再有「整队停在 4、等全员结算才关单」。下面「问题」、改动第 1、4 条、「时序」与「用例」已就地改成现在的做法，旧做法各留一句说明；删角放行票、收尾放票、发件箱销账与过户挡点都没变。原因与完整分析见文末「2026-12-13：建房成功就关整队单，上一局的票当场释放」。
+
+- **问题**：参与者的票在建房成功时就置 3（`store.go` 的 `finish`；COMPLETE 抢先到达时由它补 2 → 3），要等本人的 Battle 结算条目 APPLIED、发件箱确认（`dispatch_state=2`）后才由 `ReleaseCompletedReady` 释放成 4。注销冷静期与执行期这名玩家进不了游戏，结算永远执行不了：票（3）一直算删角挂起，发件箱对他那一行按 PENDING 退避重查到永远。（12-07 原文还有整队一半：当时整队开战停在 4，要全队的票都到 4 才由 `CloseCompletedTeamLaunch` 关成 5，所以同样挡删角，队友的入队与历练也一直被挡；12-13 起建房成功就关单，这一半不存在了。原文说「COMPLETE 之后票停在 3」也不准，票在建房时就是 3。）
 - **改动**（各自看墓碑收尾，不互相等）：
-  1. `RoleFencePending`（`role_fence_pending.go`）：删角令牌（含申请时的试探）下，票 `state=3` 且 `formation_id` 有 `match_battle_completion.decision=1`，或整队 launch 与他的成员行都是 4 且 launch 的 `battle_id` 有 COMPLETE，不算挂起（`removalPendingTicketSQL` / `removalPendingLaunchSQL`）。只有 COMPLETE 提交把票置 3、只有成局 COMPLETE 之后的收尾把 launch 置 4，所以放行的正好是「已完赛、只等结算」。其余状态、NULL 与未知照旧挡；过户令牌全部照旧挡。
+  1. `RoleFencePending`（`role_fence_pending.go`）：删角令牌（含申请时的试探）下，票 `state=3` 且 `formation_id` 有 `match_battle_completion.decision=1`，不算挂起（`removalPendingTicketSQL`）。两个条件缺一不可：票在建房成功时就是 3，只看状态分不出还在打还是已经打完，加上 COMPLETE 终局才正好是「已完赛、只等结算」。其余状态、NULL 与未知照旧挡；过户令牌全部照旧挡。（12-13 修订：原来还有一条整队例外 `removalPendingLaunchSQL`——launch 与成员行都是 4 且 launch 的 `battle_id` 有 COMPLETE 也放行——已随「建房成功就关单」删掉；没关的整队都还没建好房，删角照样等它落定。原文的理由「只有 COMPLETE 提交把票置 3、只有成局 COMPLETE 之后的收尾把 launch 置 4」写错了，判据本身一直带着 COMPLETE 条件，结论不受影响。）
   2. `RoleFencePurge`（`role_fence_purge.go`）：墓碑之后把他的票 3 → 4（行保留）。冻结之后没有入口能改他的票，走到这里的 state=3 只会是放行的那一种；同局别人的票、结算发件行与整局原件不动。
   3. 个人结算发件箱（`outcome_outbox.go` 的 `deliverSettlementSource`；判定在 `completion.go` 的 `deliverBattleOriginal` 与 `settlementVoidedWithRole`）：收件箱答 VOIDED（收据被删角收尾作废），或答 `kPlayerInboxRoleRemoved`（角色已删除、从没入箱：seq 0、状态 UNSPECIFIED），都销成 `dispatch_state=3`、`next_retry_ms=0`，不再投；计数 `match_outcome_outbox_delivery_total{outcome="role_removed"}`。「角色已删除」只在 `inbox_seq=0` 的行上合法：收件箱的收据永久保留，已入箱的一局不可能得到这种答复，得到了、或答复带着 seq / 状态，都按收据不符算 `failed`、留着重投。`dispatch_state` 现有取值：0 旧归档、1 待入箱 / 核原收据、2 已确认 APPLIED、3 角色已删除；读它的地方（ready 票释放只认 2，巡检、按需确认与积压读数只看 1）都不用改。
-  4. 整队关单（`team_maintenance.go` 的 `closeCompletedTeamLaunchOnce` → `team_identity.go` 的 `lockClosingTeamOriginals`）：锁全员原件时认删角成员的墓碑（`rolefence.Expect.AllowRemoved`，经 `lockFencesOf(..., true)`，只给这一处用；业务写入不能设它）。之后照旧核每人的票：他的票在 3 时等着，他的收尾释放之后关成 5。冻结（删角准备与提交之间）照旧拒绝，下一轮再来。
-- **时序**：申请时试探放行（什么都不改）→ 冷静期里副本不冻结，票仍是 3，关单等着，发件箱对已入箱的行按 PENDING 退避 → 执行：准备删角（冻结，放行）→ 提交墓碑 → 收件箱收尾作废条目、match 收尾释放票（先后不限）→ 发件箱查到 VOIDED 或「角色已删除」，销成 3 → 关单认墓碑、核到他的票是 4，关成 5。撤销注销时什么都没改过，他再上线照常执行结算、释放票。
-- **用例**：`role_removal_settlement_test.go`（删角放行与过户照挡共 10 种组合、NULL 票状态照挡、收尾释放票且不碰别人、关单认墓碑而冻结照拒、发件箱两种答复销成 3 之后不再投、已入箱的行答「角色已删除」算失败）；`shared/rolefence` 的 `TestCheck` 补三条 `AllowRemoved` 用例。
+  4. （12-13 已删）整队关单认删角成员的墓碑：当时的关单循环 `closeCompletedTeamLaunchOnce` 要等全员的票到 4，所以给它开了认墓碑的口子（`team_identity.go` 的 `lockClosingTeamOriginals`、`rolefence.Expect.AllowRemoved`、`lockFencesOf(..., true)`）。建房成功就关单之后，这个循环、这个口子和这几个名字都不在代码里了；护栏锁不再有「认墓碑」的选项，业务写入一律拒绝已删除的角色。
+- **时序**：申请时试探放行（什么都不改）→ 冷静期里副本不冻结，票仍是 3，发件箱对已入箱的行按 PENDING 退避 → 执行：准备删角（冻结，放行）→ 提交墓碑 → 收件箱收尾作废条目、match 收尾释放票（先后不限）→ 发件箱查到 VOIDED 或「角色已删除」，销成 3。撤销注销时什么都没改过，他再上线照常执行结算、释放票。（12-13 修订：原文中间有「关单等着」、末尾有「关单认墓碑、核到他的票是 4，关成 5」两步；整队单现在建房成功时就已经关了，不在这条时序里。）
+- **用例**：`role_removal_settlement_test.go`（删角放行与过户照挡：票 5 种、整队 4 种组合；NULL 票状态照挡；在途结算只挡过户、NULL 发件状态两边都挡；收尾释放票且不碰别人；发件箱两种答复销成 3 之后不再投；已入箱的行答「角色已删除」算失败）。（12-13 修订：原来的「关单认墓碑而冻结照拒」用例换成 `TestTeamCloseTiDBAtRoomCreationLeavesOnlyEachMembersOwnTicket`；整队的组合从「launch 4 且有 COMPLETE 才放行」改成「关单才放行」；`shared/rolefence` 的 `TestCheck` 当时补的三条 `AllowRemoved` 用例已删。）
 - **告警**：`MatchSettlementInboxLagging` / `Stalled` 只看首投积压的年龄，删角的行在首投时就销账，不进积压；`role_removed` 是投递计数的新取值，看板按取值列举时补上。
 - **复核时补上的过户挡点**（同日）：`RoleFencePending` 新增 blocker `match_battle_settlement_source`。过户（非删角令牌）时，他名下 `dispatch_state` 为 1（还没入箱，或已入箱、发件箱还没确认 APPLIED）的个人结算发件行算挂起；删角令牌下 1 放行，墓碑之后发件箱会把它销成 3。0 旧归档、2、3 都不挡，NULL 与未知状态两边都挡（`transferPendingSettlementSQL` / `removalPendingSettlementSQL`）。
   - 起因：COMPLETE 的票停在 3 等 APPLIED，本来就挡过户；ABORT 的作废结算却在 ABORT 里直接把票放回 4（`void_settlement.go`），票挡不住这一段。过户之后，原件带着的原主人在收件箱的 Enqueue / Lookup 里永远核不过（`ErrBattleSettlementOriginal`），这一行就永远重投、销不了账，作废也送不到场景服。
   - 作废条目已 APPLIED 而发件箱还没查到，最多差 5 分钟退避，期间过户也是同样结果。这一行的 `dispatch_state` 仍是 1，由同一个挡点挡住。
-  - 索引：`MatchBattleSettlementSourceRecord` 第二条索引 `player_id,dispatch_state,battle_id`，冻结事务里按玩家查，不全表扫；同时列入 `CheckCandidateIndexes` 的必需索引，缺了拒绝接流，先跑 `match -f <配置> -migrate`。
+  - 索引：`MatchBattleSettlementSourceRecord` 第二条索引 `player_id,dispatch_state,battle_id`，冻结事务里按玩家查，不全表扫；同时列入 `CheckCandidateIndexes` 的必需索引，缺了拒绝接流。（2026-12-19 更正：原写「先跑 `match -f <配置> -migrate`」不对。`schemamigrate` 对已存在的表不补建普通索引，在这条索引写进 proto 之前建的库，`-migrate` 以 4 退出并点名它。按报错手工 `ALTER TABLE match_battle_settlement_source ADD INDEX ...` 补上，或删库重建，未上线时按后者；全新的库由 `-migrate` 建表时一并建出。口径见 PROGRESS 12-18「缺索引即拒启」一条。）
   - 用例：`TestPendingTiDBInFlightSettlementBlocksTransferOnly`（在途挡过户、不挡删角；0/2/3 不挡；未知状态两边挡；同局别人的在途行不影响他）、`TestPendingTiDBNullSettlementDispatchBlocksBoth`。
 
 ### 2026-12-10：点名成局意图的类型号与「由谁发起」收到一处定义
@@ -993,3 +995,101 @@ Scene退出时的异步SQL确认必须继续核原实体和原入场身份。原
   - 由服务端业务持有原件的意图类型（kind 2、4、5、6、7）不在清理范围：那些业务的重放没有期限。要清它们，先给各自的发起方定期限。
   - 只删终态行；`created_ms` / `enqueued_ms` 为 0 的行不删。新加写入点必须填时间列，漏填只会让那一行永远留着。
   - 客户端里凡是在等服务端给某个旧请求下结论的状态（排队中、开局待确认），都要跟着本机原件一起过期：服务端清掉收据之后，不会再给出那个结论（2026-12-11 补：`BattleClient.JoinIntentExpired`、`TeamClient.ObserveStartIntent`）。
+
+### 2026-12-13：建房成功就关整队单，上一局的票当场释放
+
+（Go。12-13 落码，12-15 随 `7a42bd5f6` 入库；CI 的编译与不连库单测通过，真库用例与联机冒烟没有跑过的记录，待 Gemini。12-18 复核时把入口放票改成限时的抢先一步，入队、查排队状态、活动与帮战预检四处旧入口同日收成同一写法，过户遇到在途的个人结算也改成当场确认（见「改法 2」与「代价与边界」）；这部分在工作区，未编译。两处问题都是读代码查出来的，没有线上现象。Java 版第一条本来就是这样做的，第二条待做，已登记 Java 仓 `PARITY.md`。）
+
+- **问题 1：一名不再上线的队友挡住整支队伍。**
+  - 整队开战的原件 `team_launch` 建房成功后停在 4，要等全员的票都从 3 放成 4，才由后台循环关成 5。
+  - 没关之前，占用护栏把每名成员都算「还在整队开战里」（`requireEntryOriginalsTx`、`playerHasBattleEntryTx`、`RoleFencePending` 都看 `team_launch_role`；2026-12-22 起只看成员行自己的状态，不再连着整队行核）。
+  - 票要本人的结算在场景服执行了才放。一名队友打到一半退出游戏、之后不再上线，他的结算一直执行不了，整队单就永远关不了。
+  - 结果：已经结清的队友也排不了队、开不了新的整队、进不了帮会历练、看不了观战、过不了户。12-07 只给「队友注销」开了口子（关单认墓碑），不注销、只是不上线的队友照样挡。
+- **问题 2：票只在少数几处放。**
+  - 结算执行之后把票从 3 放成 4，要有人去收件箱核一次 APPLIED（`RefreshBattleSettlementReceipt` → `ReleaseCompletedReady`）。原来只有入队、查排队状态、活动开局与帮战的预检，以及后台巡检 `match.global.ready.scan` 会做。
+  - 其余要空票的入口见到 3 就按「战斗中」拒绝：整队开战预检、切磋应战、生死状、残局、赛事开局、单人试炼、整队直接开战、帮会历练占用、观战、过户。玩家只能等巡检。
+  - 巡检每个副本每 500 毫秒翻一页 8 张，一圈多长 = 本副本名下已建房的票数 ÷ 16 秒，随在打的局数涨；等待行另有 5 秒到 5 分钟的退避。
+  - 打完马上接下一局是最常见的操作，正好撞在这段空窗上。生死状还会出现「先认领、再因为票没放而作废」。
+- **改法 1：建房成功就关整队单。**
+  - `FinishTeamLaunchTx`（`team_maintenance.go`）：成局到 4（建房成功）与不再重排的 5，都把 `team_launch` 与全部 `team_launch_role` 直接关成 5。可重排的中止照旧整单回队列，或按 [team-backfill-matching.md](team-backfill-matching.md) §2 第 6 条撤单。
+  - 删掉：等终局的关单循环 `match.team.sql.completed`、`CloseCompletedTeamLaunch` / `closeCompletedTeamLaunchOnce`、`lockClosingTeamOriginals`、`rolefence.Expect.AllowRemoved`、`removalPendingLaunchSQL`。
+  - `team_launch.state` 的 4（已建房）不再写入，取值只剩 1、2、3、5；`team_launch_role.state` 只有 5 算关单。
+- **改法 1 为什么安全**（逐条对着代码核过）：
+  1. 建房成功的同一事务（`store.go` 的 `finish`）把成局置 4、把全员的票置 3；COMPLETE 抢在它前面到达时，由 COMPLETE 补 2 → 3（`commitBattleOutcomeLocked`）。关单要先锁着成局行核到它已经是 4 或 5（`LockTeamLaunchForCompletion`），所以关单那一刻每名成员的票都已经是 3。
+  2. 票离开 3 只有三条路：这一局确证 ABORT（`commitAbortTx`）、本人结算 APPLIED 之后的 `ReleaseCompletedReady`、本人删角收尾 `RoleFencePurge`。入队、整队入队、点名成局、观战对已占用的票只拒绝或原样返回，不改写。
+  3. 看整队单的每个入口同时也看本人的票：
+     - 入队与预占：`joinOnce`、`prepareJoinOnce`；
+     - 整队新开战：`RequireNewTeamLaunchTx` → `requireIdleMatchTicketsTx`；整队入队：`EnqueueTeamLaunchTx`；
+     - 点名成局的准入与预占：`prepareDirectAdmissionTx`、`reserveGroupTx`；
+     - 观战三处：`spectatorIntentOnce`、`requireLobbyReplayOnce`、`beginSpectatorOnce`；
+     - 帮会历练占用：`playerHasBattleEntryTx`（整队与票两条都查）；
+     - 过户与删角：`RoleFencePending`，第一项就是票。
+     所以关单之后，还在打或没结清的人照样被自己的票挡住；挡的范围从「整队」缩到「本人」。
+  4. 没有代码再读 4 这个值：恢复循环只扫 1、2、3。同一请求号重放时，原件是 5 且带 `battle_id` 的按成局状态回结论（`teamMatchIntent` 本来就按「5 也表示正常完成」处理），只有 5 且没有 `battle_id` 才回「已取消」。
+- **改法 2：谁要空票，谁当场放。**
+  - `logic/global_match.go` 里一组小函数，全部入口共用：按名单读票的入口用 `releaseFinishedTickets`，手里已经读到票的入口用 `releaseFinishedTicket`。票是 3 就向收件箱核一次本人的结算（APPLIED 就把发件行销成 2），再走 `ReleaseCompletedReady`。放不了的原样是 3，由调用方或提交点照旧按占用拒绝。
+  - 它是抢先做的一步，不是判定（12-18 复核时定成这样）：
+    - 一次入口调用里整份名单共用半秒（`finishedTicketReleaseBudget`）；调用方有截止时间时最多用掉剩下的一半，后面真正的占用判定总有时间跑。
+    - 有一张没放成（收件箱慢或没答上来、角色正冻结、超时）就记一行日志、不再试后面的人。
+    - 放不成不算入口失败：入口照旧按没放的票回「战斗中 / 成员未就绪 / 已占用」，结论和提示与没有这一步时完全相同。只有读票本身失败才回错误。
+    - 12-13 的第一版把放票失败当成入口失败。收件箱一慢，整队开战预检会把「某某成员未就绪」变成笼统的内部错误；帮会历练占用会超过 guild 给的 1 秒，被当成 match 不可用。
+  - 接入点：
+    - `buildGlobalDirect` 开头对整份名单调一次。切磋应战、生死状、残局、群仙问道赛（含 BO3 下一局）、单人试炼、活动、帮战、整队直接开战都走它。
+    - 整队开战预检 `TeamBattleStarter.TicketBlocked`（替掉只读的 `TeamMemberHasTicket`）。
+    - 帮会历练占用 `AcquireTrialOccupancy`，对整份名单。
+    - 观战 `globalWatch`。
+    - 过户冻结：match 注册的护栏参与者换成 `logic.RoleFreezeParticipant`。`PrepareRoleFreeze` 被票（`authority.TicketBlocker`）挡住时放一次票、再判一遍；被在途的个人结算（`authority.SettlementBlocker`）挡住时，按玩家向收件箱确认一次（`RefreshPlayerSettlementReceipts`），已执行的销账、再判一遍。挂起判定先看票、再看在途结算，所以最多重判两遍。
+  - 入队、查排队状态、活动与帮战的预检原来就会放；12-18 收成同一写法（`releaseFinishedTicket`），放票出错不再回给调用方。逐处核过，没有哪一处必须在放票出错时报错：
+    - 入队（`globalJoin`）的普通排队：没放掉的票由提交点 `prepareJoinOnce` 在本人护栏锁内重读，回「已有票」（`ErrAlreadyQueued`，带原票号）；这次请求不落意图，请求号不作废。这与结算还没执行时的回答相同，客户端本来就按它改去查状态。
+    - 入队里的单人试炼（五行幻境、试炼誓约）和残局开局走的是点名成局，没放掉的票在提交点 `prepareDirectAdmissionTx` 被拒。上一条「回已有票」只对普通排队成立，写的时候没有核这条分支：这两处当时回的是「内部错误」，还打一行错误日志，因为提交点只说「冲突」，入口分不出是票被占着。12-18 第四轮改对：
+      - 提交点的冲突带上占用原因（`directTicketConflict`）。它仍是 `ErrDirectConflict`，各入口既有的判断不变。
+      - `joinRejection` 据此回「战斗中」（票已建房）或「已在排队」（排队、成局中，或被整队、历练占着），不打错误日志。
+      - 普通排队被整队或历练占着时（`requireMatchEntryTx`）原来同样落到内部错误，同一处一并改对。
+      - 客户端在全球排队模式下对入队的拒绝不看提示，直接改去查状态，所以玩家看得到的变化主要在残局开局；服务端不再把业务拒绝记成错误。
+    - 查排队状态（`GetQueueStatus`）：照实回这张票的状态（READY），客户端按 `retry_after_ms` 再问。
+    - 活动、帮战的预检（`precheckMember`、`precheckGuildWarMember`）：照旧按在途票拒绝——成员未就绪，或成员在战斗中并带上那一局的号。
+    - 改之前，放票出错时入队和查排队状态回 gRPC 错误，两处预检回 INTERNAL。没有用例钉着这个行为：12-18 第一轮的记录说「各有用例钉着」，是只看了搜索结果没读用例，那些断言钉的是签名校验与会话读取。
+  - 后台巡检留着兜底：没有人再去碰的票（打完就下线的玩家）由它从 3 收成 4。它是后台循环，放票出错照旧记日志并退避（`HoldRelay`），不属于入口，没有动。
+  - 判据一个字没动，只是把「核一次、放票」提前到用到的时候：放票仍然只认本人原归属下签名的 APPLIED 收据加 COMPLETE 终局，仍然在本人护栏锁内对票做 CAS。还在打的、结算没执行的、收件箱答不上来的，都放不了。
+- **时序（两人整队，一人打到一半退出、不再上线）**：
+  1. 整队成局 → 建房成功：成局 4、两人的票 3（同一事务）。
+  2. 队伍收尾（`match.team.sql.forming`）：解名册锁，整队单与成员行关成 5。
+  3. 打完，COMPLETE：给每人写一行个人结算发件行，发件箱投进收件箱。
+  4. 在线的那位：场景服执行结算，收件箱 APPLIED。他点下一局，入口当场核到 APPLIED，票 3 → 4，放行。
+  5. 没上线的那位：结算没执行，票停在 3，只挡他自己。哪天他上线，结算执行，他走到任何一个入口时当场放票。
+- **没选的做法**：
+  - 关单循环留着，只是改成等终局（COMPLETE / ABORT）而不等票：仍然要一个循环翻遍在打的整队，关单拖到对局结束；而这段时间真正挡人的本来就是票，多留一道整队锁换不来任何东西。
+  - 个人结算发件箱确认 APPLIED 时顺手放票：发件箱现在只写自己的发件行，放票要另拿本人的护栏锁、另开事务，等于每行结算多一笔写；发件箱自己也有批量上限和退避，玩家还是可能等。入口当场放已经让在线玩家不依赖任何后台。
+  - 调大巡检的页和并发：成本随在打的局数涨，仍然是「等一圈」，只是圈短一点。
+  - 结算一执行就由场景服通知 match 放票：多一条跨服务通知要保证送达，丢了还得靠巡检。入口当场核是拉取，没有送达问题。
+- **代价与边界**：
+  - 这些入口对名单上每个人多一次按主键读票（`player_id` 是票表的分区列，只读一个分区）。票是 3 的人再多一次读发件行、一次带护栏锁的短事务。
+  - 只有结算已入箱、还没确认（发件行 `dispatch_state=1` 且 `inbox_seq>0`）时才向收件箱发一次查询。还在打的人没有发件行，不发查询。整份名单的放票合计不超过半秒，也不超过调用方剩余时间的一半。
+  - 收件箱慢或答不上来时，放票做不成，入口照旧按占用回答，与改动之前一模一样。
+  - 过户：被票挡住时多一次放票尝试，在冻结事务之外做，试探（dry-run）也会放——放掉的是巡检迟早要放的同一张票，不是替过户改状态。放票最多用掉协调者剩余时间的一半（准备 1.5 秒、试探 0.8 秒），收件箱慢的时候照旧在截止时间内回「有挂起」。
+  - 过户不再等后台（12-18 补）。原来还剩一种要等：ABORT 那一局的作废结算在途——票在 ABORT 里就放回 4，挡过户的是发件行 `match_battle_settlement_source`，要等发件箱查到 APPLIED 才销账。
+    - 12-18 第一轮的记录写「最长等 5 分钟、会自己解开，不加当场确认」，不对。发件箱的等待页按到期先后取，每个副本每 2 秒 4 行，也就是 5 分钟 600 行。不再上线的玩家留下的行每 5 分钟到期一次、永远销不了账；一个副本名下这类行超过约 600 行之后，等待页就一直排着队，新行排在它们后面。
+    - 要等的时间 ≈ 这类行数 ÷ 2 秒：1 万行约 83 分钟，10 万行约 14 小时，而且随运营时间只增不减。把批量和并发调到上限（256 行、32 并发）只是把拐点推到约 3.8 万行。
+    - 现在过户冻结当场按玩家确认：已入箱、还没销账的行（`dispatch_state=1` 且 `inbox_seq>0`）逐行向收件箱查，已执行的销账，一次最多 8 行，与放票共用同一段时间预算。判据与发件箱、与按票的当场确认是同一段代码：只认签名的 APPLIED 收据，按原归属、条目号、摘要做条件更新。
+    - 还没入箱的行（`inbox_seq=0`）不在这里投。首投页与等待页分开取，不受那份积压影响，几秒内就投出；这几秒里过户照旧回「有挂起」。
+  - 不再上线的玩家，票永远停在 3、发件行停在 1。巡检与发件箱的等待页会一直带着这些行，数量随时间涨。这份积压不用处理：没有任何玩家操作在等它（入口当场放票，过户当场确认），它只让巡检一圈、等待页一轮变长；后台每秒做的事有上限，不随积压涨。总量也有上限：票一人一张，占着就开不了新局，所以每名不再上线的玩家最多留下一局的发件行。
+  - 旧库：停在 4 的整队单不会再有人关。项目未上线，清 match 库重建；或一次性把 `team_launch` 与 `team_launch_role` 的 4 改成 5。
+- **水平扩展**：
+  - 少了一个每副本每 500 毫秒翻一遍的循环。
+  - 放票的次数跟着「玩家开下一局」走，不跟在打的局数走。
+  - 任何副本都能放，没有归属要求：互斥靠本人护栏副本的行锁和票行的 CAS，两个副本同时放同一张票只有一个改到行。过户的当场确认同样不挑副本：销账是发件行上的条件更新，与发件箱同时确认同一行也只有一方改到。
+  - 后台巡检和发件箱仍按片分工，只做兜底。
+- **用例**（真库，要 `MATCH_IT_TIDB`，CI 不跑）：
+  - `authority/role_removal_settlement_test.go` 的 `TestTeamCloseTiDBAtRoomCreationLeavesOnlyEachMembersOwnTicket`：建房成功关单后两名成员都被自己的票挡住；一人结清后马上能开新整队、能过户，另一人照旧被挡。
+  - 同文件 `TestPendingTiDBRemovalReleasesOnlyCompletedBattle` 的整队四行：已关单两边都放；没关单、成员行没跟上、整队原件缺失，两边都挡。
+  - `logic/release_finished_ticket_native_test.go` 的 `TestFinishedTicketTiDBIsReleasedAtEveryEntry`：整队开战预检、点名成局、帮会历练占用、观战、入队、查排队状态、活动开局预检、帮战开局预检、过户冻结九个入口，各核三段：结算没执行 → 照旧占用、票仍是 3；收件箱答不上来 → 同样按占用回答、不报错；结算已执行 → 放行、票变 4。
+  - `authority/role_removal_settlement_test.go` 的 `TestPendingTiDBTransferConfirmsAppliedSettlementsOnDemand`：按玩家确认只查已入箱的行；还没执行的不销账、照旧挡过户；已执行的销账；没入箱的和别人的行不碰。
+  - `logic/release_finished_ticket_native_test.go` 的 `TestRoleFreezeTiDBConfirmsInFlightSettlementOnDemand`：过户冻结被在途结算挡住时当场确认，没执行照旧挡，已执行放行。
+  - 不连库的（入库后 CI 会跑）：`logic/join_rejection_test.go` 的 `TestJoinRejectionAnswersHeldEntryAsBusyNotInternal`、`authority/direct_ticket_conflict_test.go` 的 `TestDirectTicketConflictKeepsConflictAndSaysWhy`。
+  - 不连库的：`shared/rolefence` 的 `TestCheck` 去掉三条 `AllowRemoved` 用例；`tools/scripts/tests/loop_liveness_alerts_contract.tests.ps1` 的循环点位从 17 个改成 16 个。
+- **交 Gemini**（协议不用再生成：`proto/team/team_authority.proto` 只改了 `state` 的两处注释，生成物 12-15 已带着新注释入库）：
+  1. 先编并跑不连库的单测：在 `go/match` 下 `go build ./... && go vet ./... && go test ./... -count=1`（12-18 改的 18 个 Go 文件只过了排版检查）。
+  2. 清掉本机旧的 match 库（或按上面「旧库」改数据）。
+  3. 带 `MATCH_IT_TIDB`、`MATCH_IT_REQUIRE_TIDB=1`，在 `go/match` 跑 `go test ./internal/authority/... ./internal/team/... ./internal/logic/... -run "TeamClose|FinishedTicket|RoleFreeze|Pending|Removal|Purge|Terminal|TeamTiDB|GlobalWatchTiDB|EntryTiDB" -count=1`，要求 0 SKIP。
+  4. 冒烟两条：两人整队开战，一人打到一半退出游戏，另一人打完后能立刻再排队、再开整队；整队打完后队长立刻再开一局，不被「成员在战斗中」拒绝。
+  5. 红了保留首错原文，交回 Claude Code。

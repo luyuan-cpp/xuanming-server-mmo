@@ -1,62 +1,118 @@
-"""Deterministic Monte Carlo turn-based combat simulator mirroring C++ TurnBattleEngine."""
+"""万局数值仿真的场景层:按表建人物、宝宝、怪物,给出仿真玩家的选招策略,批量跑对局。
+
+结算规则全部在 battle_engine.py(C++ TurnBattleEngine 的镜像)里,这里不写任何伤害、状态或回合公式。
+"""
 
 from __future__ import annotations
 
 from collections import defaultdict
-from dataclasses import dataclass, field
+from functools import partial
 import math
 import random
-import re
 from typing import Any
 
+from .battle_engine import (
+    BOSS_TRIAL_KINDS,
+    K_DEFAULT_MAX_ROUNDS,
+    K_POLARITY_MAX_ROUNDS,
+    K_RANKED_MAX_ROUNDS,
+    K_ROUND_SECONDS,
+    MAGIC,
+    PHYSICAL,
+    TEAM_ALLY,
+    TEAM_ENEMY,
+    TEAM_SELF,
+    Action,
+    Battle,
+    CombatActor,
+    Op,
+    StateKind,
+    entry_scale_bp,
+    is_active_skill,
+)
 from .xlsx_loader import TableBundle
 
-# Exact C++ constants from combat_damage_rules.h, turn_battle_constants.h, class_skill_rules.h, wuxing_expansion_rules.h
 K_MAX_LEVEL = 85
-K_BASIC_ATTACK_BASE_DAMAGE = 10.0
-K_MINIMUM_DAMAGE_RATIO = 0.40
-K_CRIT_MULT = 2.0
-K_PVP_DAMAGE_SCALE = 0.3
-K_PVP_PRIMARY_FOCUS_MULT = 1.20
-K_PVP_ESCALATION_TAIL_ROUNDS = 7
-K_PVP_ESCALATION_STEP = 0.10
-K_PVP_ESCALATION_MIN_SUPPORT = 0.20
-K_DEFAULT_PVP_MAX_ROUNDS = 20
-K_DEFAULT_PVE_MAX_ROUNDS = 30
-K_BOSS_MOMENTUM_STEP_PCT = 10
-K_BOSS_EXPOSED_FULL_PCT = 50
-K_BOSS_EXPOSED_PARTIAL_PCT = 20
 K_APTITUDE_BASE = 10000
-K_ROUND_SECONDS = 6  # kRoundDurationMs: class skill buffs store seconds
-# BattleStateKind values that stop an actor from acting
-K_SEAL_ACTIVE, K_SEAL_MAGIC, K_SEAL_PHYSICAL, K_CONFUSION, K_SLEEP, K_FREEZE = range(1, 7)
-
-# Five-Element Formations from wuxing_expansion_rules.h kFormations
-FORMATIONS = {
-    0: {"name": "无阵", "elem": 0, "counters": 0},
-    1: {"name": "天覆阵(金)", "elem": 1, "counters": 2, "dmg_pct": 5, "spd_pct": 2},
-    2: {"name": "地载阵(土)", "elem": 5, "counters": 3, "taken_reduce_pct": 6, "open_shield_pct": 4},
-    3: {"name": "风扬阵(木)", "elem": 2, "counters": 4, "spd_pct": 6, "heal_shield_pct": 4},
-    4: {"name": "云垂阵(水)", "elem": 3, "counters": 5, "ctrl_resist_pct": 8, "mana_regen_pct": 3},
-    5: {"name": "虎翼阵(火)", "elem": 4, "counters": 1, "crit_pct": 4, "pet_dmg_pct": 8},
-}
+K_MAX_SCALED_PVE_MONSTERS = 10  # kMaxScaledPveMonsterCount
+K_PET_POOL_ID = 4  # AttributePool 里 owner_type=1 的宝宝池
+K_PET_PLAN_PHYSICAL = 4  # AttributeAutoPlan 宝宝池物理方案(力量 3 : 体质 2 : 敏捷 1)
 
 
-def eval_damage_expr(expr: Any, level: int) -> float:
-    if expr is None:
-        return 0.0
-    if isinstance(expr, (int, float)):
-        return float(expr)
-    s = str(expr).strip()
-    if not s:
-        return 0.0
-    # Strictly evaluate safe arithmetic involving level (mirror table formulas like "4*level", "10", "5.5*level")
-    if not re.fullmatch(r"[0-9+\-*/().\slevel]+", s):
-        return 0.0
-    try:
-        return float(eval(s, {"__builtins__": {}}, {"level": float(level)}))
-    except Exception:
-        return 0.0
+K_TASK_BATTLES = 40  # 一个并行任务最多打几局
+
+_worker_bundle: TableBundle | None = None
+
+
+def init_worker(bundle: TableBundle) -> None:
+    """进程池的初始化函数:每个工作进程收一次表。"""
+    global _worker_bundle
+    _worker_bundle = bundle
+
+
+def _call_in_worker(fn: Any, args: tuple[Any, ...]) -> Any:
+    return fn(_worker_bundle, *args)
+
+
+def run_tasks(bundle: TableBundle, pool: Any, fn: Any, tasks: list[tuple[Any, ...]]) -> list[Any]:
+    """按任务顺序返回 fn(bundle, *task);pool 为 None 时在本进程里依次跑,否则交给用 init_worker 建的进程池。
+
+    每个任务自己用种子建随机数流,结果只由种子和表决定,与进程数、调度先后无关(第四轮)。
+    fn 与任务参数要能被 pickle:用模块顶层函数,不用闭包。
+    """
+    if pool is None:
+        return [fn(bundle, *task) for task in tasks]
+    return pool.starmap(_call_in_worker, [(fn, task) for task in tasks], chunksize=1)
+
+
+def _split_battles(total: int) -> list[int]:
+    """把 total 局拆成每份不超过 K_TASK_BATTLES 的若干份。"""
+    return [min(K_TASK_BATTLES, total - start) for start in range(0, total, K_TASK_BATTLES)]
+
+
+def scenario_rng(token: int, label: str) -> random.Random:
+    """每个场景一条独立的随机数流,种子是本次运行的令牌加场景名。
+
+    以前全部对局共用一个随机数发生器,前面任何一局变长,后面所有场景抽到的数都会错开,
+    前后对照分不清差别来自改动还是噪声(平衡报告「〇之三」第 10 项)。
+    """
+    return random.Random(f"{token}/{label}")
+
+
+def jitter_stats(actor: CombatActor, rng: random.Random) -> CombatActor:
+    """同职业、同养成的两个人并不完全一样(装备词条、宝石、加点各有出入):速度 ±3%,气血与攻防 ±2%。
+
+    不加这层离散时,镜像对局两边速度逐点相同,阵法的速度加成就成了每回合必定先手(「〇之三」第 2 项)。
+    """
+    actor.speed = max(1, round(actor.speed * rng.uniform(0.97, 1.03)))
+    for field in ("max_hp", "phys_atk", "mag_atk", "defense"):
+        value = getattr(actor, field)
+        if value > 0:
+            setattr(actor, field, max(1, round(value * rng.uniform(0.98, 1.02))))
+    actor.hp = actor.max_hp
+    return actor
+
+
+def pet_auto_plan_weights(bundle: TableBundle, pet_row: dict[str, Any]) -> tuple[int, int, int, int]:
+    """PetSystem::AutoAllocate 选方案:种类的 auto_plan_id 优先,0 或不是宝宝池的行退回 class_id=0 的宝宝池通用行。"""
+    return auto_plan_weights(bundle, int(pet_row.get("auto_plan_id", 0) or 0))
+
+
+def auto_plan_weights(bundle: TableBundle, plan_id: int) -> tuple[int, int, int, int]:
+    """AttributeAutoPlan 宝宝池方案的权重,返回 (体质 401, 灵力 402, 力量 403, 敏捷 404);查不到退回通用行。
+
+    仿真里学了物理技能的宝宝直接指定物理方案,代表玩家照技能手动加点(自动加点只给建议,确认前可改)。
+    """
+    plan = bundle.get("AttributeAutoPlan", plan_id)
+    if plan is None or int(plan.get("pool_id", 0) or 0) != K_PET_POOL_ID:
+        plan = next(r for r in bundle.rows("AttributeAutoPlan")
+                    if int(r.get("class_id", 0) or 0) == 0 and int(r.get("pool_id", 0) or 0) == K_PET_POOL_ID)
+    weights = {401: 0, 402: 0, 403: 0, 404: 0}
+    plan_weights = list(plan.get("weight") or [])
+    for i, dim in enumerate(plan.get("dimension") or []):
+        if int(dim) in weights:
+            weights[int(dim)] = int(plan_weights[i]) if i < len(plan_weights) else 1
+    return weights[401], weights[402], weights[403], weights[404]
 
 
 def class_skill_rank_limit(player_level: int, unlock_level: int, max_rank: int) -> int:
@@ -107,108 +163,6 @@ def pick_best_equip_tier(level: int) -> int:
         if level >= t:
             best = t
     return best
-
-
-def _total_modifier(entries: list[dict[str, Any]], stat: int) -> float:
-    """Strongest gain plus strongest loss: modifiers of one stat never add up in the same direction (ModifierSelection)."""
-    ratios = [e["ratio"] for e in entries if e["stat"] == stat]
-    return max([0.0, *ratios]) + min([0.0, *ratios])
-
-
-@dataclass
-class CombatActor:
-    actor_id: int
-    name: str
-    team: int  # 0 = party A, 1 = party B / monsters
-    actor_type: str  # "player", "pet", "monster"
-    level: int
-    class_id: int = 0
-    archetype: str = "balanced"
-    max_hp: int = 100
-    hp: int = 100
-    max_mp: int = 100
-    mp: int = 100
-    phys_atk: int = 50
-    mag_atk: int = 50
-    defense: int = 50
-    armor: int = 120
-    strength: int = 20
-    speed: int = 240
-    crit_chance: int = 10  # integer %
-    mag_crit_chance: int = 10
-    resist_pct: int = 5
-    phys_resist_bps: int = 0
-    mag_resist_bps: int = 0
-    combo_rate: int = 0
-    counter_rate: int = 0
-    reflect_rate: int = 0
-    skill_level_bonus: int = 0
-    skill_ids: list[int] = field(default_factory=list)
-    skill_ranks: dict[int, int] = field(default_factory=dict)
-    pet_entry_mods: dict[int, float] = field(default_factory=dict)  # channel -> value
-    formation_id: int = 0
-    is_boss: bool = False
-    monster_table_id: int = 0
-    owner_id: int = 0
-    artifacts: list[int] = field(default_factory=list)
-    spam_skill_id: int = 0
-
-    # Runtime in-battle state
-    defending: bool = False
-    cooldowns: dict[int, int] = field(default_factory=dict)
-    shields: list[dict[str, Any]] = field(default_factory=list)
-    buffs: list[dict[str, Any]] = field(default_factory=list)  # modifiers: key, stat, ratio, rounds (None = whole battle)
-    dots: list[dict[str, Any]] = field(default_factory=list)
-    controls: dict[int, int] = field(default_factory=dict)  # state_kind -> rem_rounds
-    class_buffs: list[dict[str, Any]] = field(default_factory=list)  # class skill modifiers, same shape as buffs
-    growing_stacks: dict[int, int] = field(default_factory=dict)
-    revive_mark: dict[str, Any] | None = None
-    vuln_stacks: int = 0
-    vuln_rounds: int = 0
-    ctrl_immunity_charges: int = 0
-    ctrl_immunity_rounds: int = 0
-    prepared_cast: dict[str, Any] | None = None
-    retreated: bool = False
-    artifact_used_battle: dict[int, int] = field(default_factory=lambda: defaultdict(int))
-    artifact_used_round: dict[int, int] = field(default_factory=lambda: defaultdict(int))
-    first_damage_taken_this_round: bool = False
-    boss_exposed_pct: int = 0
-    boss_exposed_until_round: int = 0
-    boss_stance_type: int = 0  # 0=none, 1=phys, 2=mag
-    boss_stance_until: int = 0
-
-    def alive(self) -> bool:
-        return self.hp > 0 and not self.retreated
-
-    def is_hard_controlled(self) -> bool:
-        return K_SLEEP in self.controls or K_FREEZE in self.controls
-
-    def mod(self, stat: int) -> float:
-        return _total_modifier(self.buffs, stat)
-
-    def physical_sealed(self) -> bool:
-        return K_SEAL_PHYSICAL in self.controls or self.mod(23) > 0
-
-    def seal_allows(self, srow: dict[str, Any]) -> bool:
-        """Configured skills are sealed by action tag, class skills by damage type and only when aimed at enemies."""
-        if K_SEAL_ACTIVE in self.controls:
-            return False
-        if int(srow.get("battle_model", 0) or 0) == 1:
-            tags = int(srow.get("action_tags", 0) or 0)
-        elif int(srow.get("target_team", 1) or 1) == 1:
-            tags = 1 if int(srow.get("damage_type", 0) or 0) == 1 else 2
-        else:
-            tags = 0
-        if tags & 1 and self.physical_sealed():
-            return False
-        return not (tags & 2 and (K_SEAL_MAGIC in self.controls or self.mod(24) > 0))
-
-
-def _is_active(srow: dict[str, Any]) -> bool:
-    """PlayerSkillSystem::IsPassiveSkill: configured skills say it in ability_kind, class skills by having a passive stat."""
-    if int(srow.get("battle_model", 0) or 0) == 1:
-        return int(srow.get("ability_kind", 0) or 0) == 1
-    return not srow.get("passive_stat")
 
 
 def build_player_actor(
@@ -364,7 +318,7 @@ def build_player_actor(
         if rk <= 0:
             continue
         skill_ranks[sid] = rk
-        if _is_active(srow):
+        if is_active_skill(srow):
             # Keep active skills either from configured override or class skills
             if skills is None or sid in extra_skills:
                 unlocked_actives.append(sid)
@@ -426,7 +380,6 @@ def build_player_actor(
         strength=base_strength,
         speed=final_stats["speed"],
         crit_chance=base_crit,
-        mag_crit_chance=base_crit,
         resist_pct=base_res,
         skill_ids=combat_skills,
         skill_ranks=skill_ranks,
@@ -443,7 +396,7 @@ def build_pet_actor(
     owner_id: int,
     pet_id: int,
     owner_level: int,
-    weights: tuple[int, int, int, int] = (2, 0, 3, 1),  # con(401), spi(402), str(403), agi(404)
+    weights: tuple[int, int, int, int] | None = None,  # con(401), spi(402), str(403), agi(404);None = 种类的自动加点方案
     skill_ids: list[int] | None = None,
     entry_ids: list[int] | None = None,
     entry_points: list[int] | None = None,
@@ -452,6 +405,8 @@ def build_pet_actor(
 ) -> CombatActor:
     """Exact mirror of petrules::ComputeDerived + PetTier + PetEntry."""
     prow = bundle.get("Pet", pet_id) or bundle.rows("Pet")[0]
+    if weights is None:
+        weights = pet_auto_plan_weights(bundle, prow)
     eff_lvl = min(max(1, owner_level), int(prow.get("level_cap", 120) or 120))
     dims = {int(r["id"]): r for r in bundle.rows("AttributeDimension") if int(r.get("pool_id", 0) or 0) == 4}
     dim_ids = [401, 402, 403, 404]
@@ -511,7 +466,6 @@ def build_pet_actor(
         strength=0,
         speed=int(math.floor(spd)),
         crit_chance=0,
-        mag_crit_chance=0,
         resist_pct=0,
         skill_ids=sids,
         skill_ranks=sranks,
@@ -563,13 +517,23 @@ def build_ranked_preset_actors(
 def build_dungeon_monsters(
     bundle: TableBundle, dungeon_id: int, party_size: int = 1, ref_level: int = 30
 ) -> tuple[list[CombatActor], dict[str, Any]]:
+    """InitMonsters / AppendMonsterActor:怪物只带表里的气血、力量、护甲、抗性、暴击、速度,物攻法攻为 0。"""
     drow = bundle.get("Dungeon", dungeon_id)
     assert drow is not None, f"Missing dungeon {dungeon_id}"
     bt_kind = int(drow.get("boss_trial_kind", 0) or 0)
     difficulty = int(drow.get("difficulty", 0) or 0)
-    round_limit = int(drow.get("round_limit", 0) or 0) or K_DEFAULT_PVE_MAX_ROUNDS
-    m_ids = list(drow.get("monster", []) or [])
-    if bt_kind > 0:
+    # 回合上限:round_limit 优先,其次 time_limit(秒)按每回合 6 秒换算,都没有取 300(TurnBattleEngine::Initialize)
+    time_limit = int(drow.get("time_limit", 0) or 0)
+    round_limit = int(drow.get("round_limit", 0) or 0) or (
+        max(1, math.ceil(time_limit / K_ROUND_SECONDS)) if time_limit > 0 else K_DEFAULT_MAX_ROUNDS)
+    m_ids = [int(m) for m in (drow.get("monster", []) or []) if m]
+    trial = bt_kind in BOSS_TRIAL_KINDS
+    if m_ids and not trial and bt_kind != 5:
+        # 普通副本每名玩家一组怪,循环补满,全场最多 10 只
+        count = min(party_size * min(len(m_ids), K_MAX_SCALED_PVE_MONSTERS), K_MAX_SCALED_PVE_MONSTERS)
+        m_ids = [m_ids[i % len(m_ids)] for i in range(count)]
+    if trial:
+        # 首领试炼精简精英阵:单卫战阵 2 人起加破军卫、4 人起加鼓噪卫;双卫同阵 3 人起加破军卫
         if bt_kind == 8:
             if party_size >= 3 and bundle.get("Monster", 109):
                 m_ids.append(109)
@@ -578,9 +542,10 @@ def build_dungeon_monsters(
                 m_ids.append(109)
             if party_size >= 4 and bundle.get("Monster", 110):
                 m_ids.append(110)
-
-    is_trial_or_rescue = bt_kind in (1, 2, 3, 4, 5, 8, 12, 13, 14)
-    hp_scale = max(1, party_size) if is_trial_or_rescue else 1
+    hp_scale = max(1, party_size) if trial or bt_kind == 5 else 1
+    # 副本开了 scale_by_entry_level 就按入场等级与难度缩放:首领试炼、护卫救援(护卫一起缩放)、野外(第四轮)
+    scaled = int(drow.get("scale_by_entry_level", 0) or 0) != 0
+    health_bp, strength_bp = entry_scale_bp(ref_level, difficulty >= 2) if scaled else (10000, 10000)
     monsters: list[CombatActor] = []
     for idx, mid in enumerate(m_ids):
         mrow = bundle.get("Monster", mid)
@@ -588,12 +553,14 @@ def build_dungeon_monsters(
             continue
         is_support = mid in (109, 110)
         is_boss = bool(int(mrow.get("is_boss", 0) or 0))
-        base_hp = int(mrow.get("health", 500) or 500)
+        base_hp = int(mrow.get("health", 0) or 0)
         if bt_kind == 8 and not is_boss and not is_support:
-            base_hp = max(1, (base_hp * 75) // 100)
-        u_scale = max(1, (party_size + 1) // 2) if is_support else hp_scale
-        final_hp = base_hp * u_scale
-        strength = int(mrow.get("strength", 30) or 30)
+            base_hp = max(1, base_hp * 75 // 100)
+        final_hp = base_hp * (max(1, (party_size + 1) // 2) if is_support else hp_scale)
+        strength = int(mrow.get("strength", 0) or 0)
+        if scaled:
+            final_hp = max(1, final_hp * health_bp // 10000)
+            strength = max(1, strength * strength_bp // 10000) if strength > 0 else 0
         monsters.append(
             CombatActor(
                 actor_id=10000 + idx,
@@ -603,16 +570,12 @@ def build_dungeon_monsters(
                 level=ref_level,
                 max_hp=final_hp,
                 hp=final_hp,
-                max_mp=9999,
-                mp=9999,
-                phys_atk=max(strength * 2, 10),
-                mag_atk=max(strength * 2, 10),
-                defense=0,
-                armor=int(mrow.get("armor", 36) or 36),
+                max_mp=0,
+                mp=0,
+                armor=int(mrow.get("armor", 0) or 0),
                 strength=strength,
-                speed=int(mrow.get("speed", 240) or 240),
+                speed=int(mrow.get("speed", 0) or 0) or 240,
                 crit_chance=int(mrow.get("critchance", 0) or 0),
-                mag_crit_chance=int(mrow.get("critchance", 0) or 0),
                 resist_pct=int(mrow.get("resistance", 0) or 0),
                 is_boss=is_boss,
                 monster_table_id=mid,
@@ -627,413 +590,135 @@ def build_dungeon_monsters(
     return monsters, meta
 
 
-def _apply_class_buff_mult(actor: CombatActor, stat: int) -> float:
-    return max(0.1, 1.0 + _total_modifier(actor.class_buffs, stat))
+def choose_action(battle: Battle, actor: CombatActor) -> Action | None:
+    """仿真玩家与宝宝的选招:救人、复活、解控、上盾、回蓝、控场,再挑预估收益最高的攻击。
 
-
-def _calc_damage(
-    attacker: CombatActor,
-    target: CombatActor,
-    base_dmg: float,
-    atk_mult: float,
-    dmg_type: int,
-    rng: random.Random,
-    is_pvp: bool = True,
-    rank: int = 1,
-    focused: bool = False,
-    escalation_stacks: int = 0,
-) -> tuple[int, bool]:
-    dodge = min(0.75, target.mod(7))
-    if dodge > 0 and rng.random() < dodge:
-        return 0, False
-    # Attack selection matching combat_damage_rules.h & configured_battle_effects.cpp
-    if dmg_type == 1:
-        raw_atk = attacker.phys_atk * _apply_class_buff_mult(attacker, 1) * max(0.1, 1.0 + attacker.mod(1))
-    else:
-        raw_atk = attacker.mag_atk * max(0.1, 1.0 + attacker.mod(2))
-    raw = base_dmg * (1.0 + attacker.strength * 0.1) + raw_atk * atk_mult
-
-    tgt_lvl = max(1, min(K_MAX_LEVEL, target.level))
-    lvl_factor = 360.0 + 120.0 * tgt_lvl
-    eff_def = target.defense * _apply_class_buff_mult(target, 3) * max(0.1, 1.0 + target.mod(3) + target.mod(20))
-    pen = min(0.5, max(0.0, attacker.mod(26)))
-    resist = max(0.0, min(1.0, target.resist_pct / 100.0))
-    denom = max(1.0, (target.armor + eff_def) * (1.0 - pen) + lvl_factor)
-    ratio = max(K_MINIMUM_DAMAGE_RATIO, (lvl_factor / denom) * (1.0 - resist))
-    dmg = raw * ratio
-
-    if is_pvp:
-        dmg *= K_PVP_DAMAGE_SCALE
-        if focused:
-            dmg *= K_PVP_PRIMARY_FOCUS_MULT
-
-    # Rank factor
-    dmg *= 1.0 + 0.02 * max(0, rank - 1)
-
-    # Configured modifiers add up within the attacker's group and within the target's; pet entries, the adaptive
-    # bonus, magic reduction, formations and Boss states each multiply on their own (ResolveConfiguredDamage)
-    typed, next_attack, pet_entry = (18, 21, 1) if dmg_type == 1 else (19, 22, 2)
-    dmg *= max(0.0, 1.0 + attacker.mod(5) + attacker.mod(25) + attacker.mod(typed) + attacker.mod(next_attack))
-    dmg *= 1.0 + attacker.pet_entry_mods.get(pet_entry, 0.0)
-    dmg *= max(0.0, 1.0 + target.mod(16) + (0.06 * target.vuln_stacks if target.vuln_rounds > 0 else 0.0))
-    if dmg_type == 0:
-        dmg *= max(0.0, 1.0 - target.mod(10))
-    if (attacker.phys_atk >= attacker.mag_atk) == (dmg_type == 1):
-        for buff in attacker.buffs:
-            if buff["stat"] == 15:
-                dmg *= 1.0 + buff["ratio"]
-
-    # Formation bonuses
-    f_atk = FORMATIONS.get(attacker.formation_id, {})
-    f_def = FORMATIONS.get(target.formation_id, {})
-    formation_pct = f_atk.get("dmg_pct", 0)
-    if f_atk.get("counters", 0) == target.formation_id and target.formation_id > 0:
-        formation_pct += 5
-    if attacker.actor_type == "pet":
-        formation_pct += f_atk.get("pet_dmg_pct", 0)
-    dmg *= (1.0 + formation_pct / 100.0) * (1.0 - f_def.get("taken_reduce_pct", 0) / 100.0)
-
-    if target.is_boss and target.boss_exposed_pct > 0:
-        dmg *= 1.0 + target.boss_exposed_pct / 100.0
-    if target.boss_stance_type == (1 if dmg_type == 1 else 2):
-        dmg *= 0.5
-
-    if escalation_stacks > 0:
-        dmg *= 1.0 + K_PVP_ESCALATION_STEP * escalation_stacks
-
-    crit_pct = (attacker.crit_chance if dmg_type == 1 else attacker.mag_crit_chance) + f_atk.get("crit_pct", 0)
-    is_crit = rng.random() < min(1.0, max(0.0, crit_pct / 100.0))
-    if is_crit:
-        dmg *= K_CRIT_MULT
-    if target.defending:
-        dmg *= 0.5
-
-    return max(1, int(math.floor(dmg))), is_crit
-
-
-def _apply_damage_and_shields(
-    attacker: CombatActor, target: CombatActor, amount: int, dmg_type: int, buffs_by_id: dict[int, dict[str, Any]],
-    periodic: bool = False,
-) -> int:
-    rem = amount
-    # Freeze blocks every kind of damage (engine: ResolveConfiguredDamage returns 0)
-    if rem <= 0 or not target.alive() or K_FREEZE in target.controls:
-        return 0
-    # Absorb via shields; periodic damage (Poison / Burn) goes straight through them
-    new_shields = []
-    for sh in target.shields:
-        flt = sh.get("filter", 0)
-        if periodic or flt != 0 and ((flt == 1 and dmg_type != 1) or (flt == 2 and dmg_type != 0)):
-            new_shields.append(sh)
-            continue
-        if rem > 0 and sh["cap"] > 0:
-            used = min(rem, sh["cap"])
-            sh["cap"] -= used
-            rem -= used
-            # Artifact 1 (破阵刃) / 2 (照影镜): +20% remaining shield burn
-            if (dmg_type == 1 and 1 in attacker.artifacts) or (dmg_type == 0 and 2 in attacker.artifacts):
-                burn = int(amount * 0.20)
-                sh["cap"] = max(0, sh["cap"] - burn)
-        if sh["cap"] > 0:
-            new_shields.append(sh)
-    target.shields = new_shields
-
-    # Artifact 6 (护心珠): first 2 rounds reduce first HP dmg by 20% capped at 6% maxHp
-    if rem > 0 and not periodic and 6 in target.artifacts and target.artifact_used_battle[6] == 0:
-        target.artifact_used_battle[6] += 1
-        red = min(int(rem * 0.20), int(target.max_hp * 0.06))
-        rem = max(0, rem - red)
-
-    dealt = min(target.hp, rem)
-    target.hp -= dealt
-    # Wake Sleep on damage
-    if dealt > 0:
-        target.controls.pop(K_SLEEP, None)
-    # Trigger Growing Aura on taking damage (G04 120230)
-    if dealt > 0 and not target.first_damage_taken_this_round and 12023 in target.skill_ids:
-        target.first_damage_taken_this_round = True
-        _grow(target, 12023, 25, 0.01, 300)
-    # Death revive check (生生不息)
-    if target.hp == 0 and target.revive_mark is not None:
-        rev_hp = max(1, int(target.max_hp * target.revive_mark["revive_ratio"]))
-        target.hp = rev_hp
-        target.revive_mark = None
-    return dealt
-
-
-def _add_state(states: list[dict[str, Any]], new: dict[str, Any], strength: str) -> None:
-    """One instance per stack key: a weaker one never replaces a stronger one, a refresh keeps a spent DoT extension."""
-    for old in states:
-        if old["key"] == new["key"]:
-            if abs(new[strength]) >= abs(old[strength]):
-                old.update(new)
-            return
-    states.append(new)
-
-
-def _stack_key(brow: dict[str, Any]) -> int:
-    return int(brow.get("stack_key", 0) or 0) or int(brow["id"])
-
-
-def _state_rounds(brow: dict[str, Any]) -> int | None:
-    """Round ends until the state is gone, None = whole battle. A state with tick_on_apply=0 skips the end of the
-    round it lands in, so a one-round control also covers the next full round (TickConfiguredBuffs)."""
-    rounds = int(brow.get("duration_rounds", 0) or 0)
-    if rounds == 0:
-        return None
-    return rounds if int(brow.get("tick_on_apply", 0) or 0) else rounds + 1
-
-
-def _expire(states: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Round end: count timed states down and keep the ones still running."""
-    for state in states:
-        if state["rounds"] is not None:
-            state["rounds"] -= 1
-    return [state for state in states if state["rounds"] is None or state["rounds"] > 0]
-
-
-def _add_modifier(target: CombatActor, brow: dict[str, Any]) -> None:
-    _add_state(target.buffs, {
-        "key": _stack_key(brow), "stat": int(brow.get("modifier_stat", 0) or 0),
-        "ratio": float(brow.get("ratio", 0.0) or 0.0), "rounds": _state_rounds(brow),
-    }, "ratio")
-
-
-def _add_shield(target: CombatActor, brow: dict[str, Any], cap: float) -> None:
-    _add_state(target.shields, {
-        "key": _stack_key(brow), "cap": max(1, int(cap)), "rounds": _state_rounds(brow),
-        "filter": int(brow.get("damage_filter", 0) or 0),
-    }, "cap")
-
-
-def _grow(actor: CombatActor, skill_id: int, stat: int, step: float, limit: int) -> None:
-    stacks = min(limit, actor.growing_stacks.get(skill_id, 0) + 1)
-    actor.growing_stacks[skill_id] = stacks
-    _add_state(actor.buffs, {"key": skill_id, "stat": stat, "ratio": step * stacks, "rounds": None}, "ratio")
-
-
-def _consume_next_attack(actor: CombatActor, dmg_type: int) -> None:
-    """Next-attack modifiers (21 physical / 22 magic) are spent by the action that lands a hit."""
-    spent = 21 if dmg_type == 1 else 22
-    actor.buffs = [b for b in actor.buffs if b["stat"] != spent]
-
-
-def _is_debuff(buff: dict[str, Any]) -> bool:
-    """Less mana cost (9) and less damage taken (16) are gains, every other loss is a debuff (IsDebuffEntry)."""
-    return buff["ratio"] > 0 if buff["stat"] in (9, 16) else buff["ratio"] < 0
-
-
-def _dispel_debuffs(target: CombatActor, count: int) -> None:
-    for _ in range(count):
-        debuff = next((b for b in target.buffs + target.class_buffs if b["rounds"] is not None and _is_debuff(b)), None)
-        if target.controls:
-            target.controls.pop(next(iter(target.controls)))
-        elif target.dots:
-            target.dots.pop(0)
-        elif debuff is not None:
-            target.buffs = [b for b in target.buffs if b is not debuff]
-            target.class_buffs = [b for b in target.class_buffs if b is not debuff]
-
-
-K_STATE_KIND_BY_TAG = {"Poison": 7, "Burn": 8}
-
-
-def _required_state_kinds(brow: dict[str, Any]) -> list[int]:
-    return [K_STATE_KIND_BY_TAG[tag] for tag in (brow.get("required_tag"), brow.get("second_required_tag")) if tag]
-
-
-def _tick_dot(
-    attacker: CombatActor, target: CombatActor, dot: dict[str, Any], escalation_stacks: int,
-    buffs_by_id: dict[int, dict[str, Any]],
-) -> None:
-    dmg = dot["dmg"] * (1.0 + K_PVP_ESCALATION_STEP * escalation_stacks) * (0.5 if target.defending else 1.0)
-    _apply_damage_and_shields(attacker, target, max(1, int(dmg)), 0, buffs_by_id, periodic=True)
-
-
-def _can_detonate(target: CombatActor, brow: dict[str, Any]) -> bool:
-    """ConsumePeriodic needs every state the row names: two tags mean Poison AND Burn."""
-    return {d["kind"] for d in target.dots}.issuperset(_required_state_kinds(brow))
-
-
-def _detonate_dots(
-    attacker: CombatActor, target: CombatActor, brow: dict[str, Any], escalation_stacks: int,
-    buffs_by_id: dict[int, dict[str, Any]],
-) -> None:
-    """Resolve effect_count ticks of each matching DoT early; those ticks are spent, the rest stay."""
-    if not _can_detonate(target, brow):
-        return
-    for dot in [d for d in target.dots if d["kind"] in _required_state_kinds(brow)]:
-        for _ in range(min(dot["rounds"], max(1, int(brow.get("effect_count", 1) or 1)))):
-            dot["rounds"] -= 1
-            _tick_dot(attacker, target, dot, escalation_stacks, buffs_by_id)
-    target.dots = [d for d in target.dots if d["rounds"] > 0]
-
-
-def _extend_dots(target: CombatActor, brow: dict[str, Any]) -> None:
-    """ExtendPeriodic: any matching state, once per DoT instance."""
-    for dot in target.dots:
-        if dot["kind"] in _required_state_kinds(brow) and not dot.get("extended"):
-            dot["rounds"] += max(1, int(brow.get("effect_count", 1) or 1))
-            dot["extended"] = True
-
-
-def _mana_cost(actor: CombatActor, srow: dict[str, Any]) -> int:
-    return int(math.floor(actor.max_mp * float(srow.get("mana_percent", 0.0) or 0.0) * max(0.1, 1.0 + actor.mod(9))))
-
-
-def _can_cast(actor: CombatActor, srow: dict[str, Any] | None) -> bool:
-    return (
-        srow is not None and _is_active(srow) and actor.cooldowns.get(int(srow["id"]), 0) <= 0
-        and actor.mp >= _mana_cost(actor, srow) and actor.seal_allows(srow)
-    )
-
-
-def _choose_action(
-    actor: CombatActor,
-    allies: list[CombatActor],
-    enemies: list[CombatActor],
-    skills_by_id: dict[int, dict[str, Any]],
-    buffs_by_id: dict[int, dict[str, Any]],
-    round_idx: int,
-    rng: random.Random,
-    boss_meta: dict[str, Any] | None = None,
-) -> tuple[str, int, int]:
-    """Select tactical action (action_type, skill_id, target_id) mirroring smart player/AI decisions.
-
-    Sleep, Freeze and Confusion are not looked at here: they act on whatever was submitted once the turn comes up.
+    怪物按引擎默认(FillDefaultActions)普攻随机目标;副本智能 AI 不在仿真范围。
     """
-    if not enemies or not actor.alive():
+    if actor.actor_type == "monster":
+        return ("attack", 0, 0)
+    enemies = battle.alive_enemies(actor)
+    allies = battle.alive_allies(actor)
+    if not enemies:
         return ("defend", 0, 0)
-    if actor.prepared_cast is not None:
-        return ("prepared", actor.prepared_cast["skill_id"], enemies[0].actor_id)
+    if actor.actor_type == "player":
+        for pet in battle.actors:
+            if pet.owner_id == actor.actor_id and battle.action_allowed(actor, ("recall", 0, pet.actor_id)):
+                return ("recall", 0, pet.actor_id)
 
-    # Spam mode for degenerate-strategy tests
+    def hp_ratio(unit: CombatActor) -> float:
+        return unit.hp / max(1, unit.max_hp)
+
+    lowest_ally = min(allies, key=hp_ratio)
+    focus_enemy = min(enemies, key=lambda e: (hp_ratio(e), 0 if e.actor_type == "player" else 1))
+    usable = [battle.skills[s] for s in actor.skill_ids
+              if s in battle.skills and not battle.skill_blocked(actor, battle.skills[s])]
+
+    def ops(skill: Any) -> set[int]:
+        return {battle.buffs[e].op for e in skill.effect if e in battle.buffs}
+
+    def first_cast(skills: list[Any], ally: CombatActor | None = None, enemy: CombatActor | None = None) -> Action | None:
+        # 想打的目标不合法(如劝退只能点宝宝)就换同阵营下一个合法目标
+        for skill in skills:
+            if skill.target_team == TEAM_SELF:
+                candidates = [actor]
+            elif skill.target_team == TEAM_ALLY:
+                candidates = [ally or lowest_ally] + allies
+            else:
+                candidates = [enemy or focus_enemy] + enemies
+            for target in candidates:
+                action = ("skill", skill.id, target.actor_id)
+                if battle.action_allowed(actor, action):
+                    return action
+        return None
+
     if actor.spam_skill_id:
-        srow = skills_by_id.get(actor.spam_skill_id)
-        if _can_cast(actor, srow):
-            tgt_team = int(srow.get("target_team", 1) or 1)
-            tgt = allies[0] if tgt_team in (2, 3) else enemies[0]
-            return ("skill", actor.spam_skill_id, tgt.actor_id)
-
-    # Usable active skills
-    usable = [skills_by_id[sid] for sid in actor.skill_ids if _can_cast(actor, skills_by_id.get(sid))]
-
-    # Low HP ally healing or control cleansing priority for healers/support
-    lowest_ally = min(allies, key=lambda a: a.hp / max(1, a.max_hp))
-    lowest_ally_pct = lowest_ally.hp / max(1, lowest_ally.max_hp)
-    lowest_enemy = min(enemies, key=lambda e: e.hp / max(1, e.max_hp))
-
-    # 1. Urgent heal if ally < 65% HP
-    if lowest_ally_pct < 0.65:
-        heals = [
-            s for s in usable
-            if (float(s.get("heal_multiplier", 0) or 0) > 0)
-            or any(buffs_by_id.get(bid, {}).get("battle_op") in (2, 8) for bid in (s.get("effect") or []))
-        ]
-        if heals:
-            heals.sort(key=lambda s: (int(s.get("max_targets", 1) or 1), float(s.get("heal_multiplier", 0) or 0)), reverse=True)
-            return ("skill", int(heals[0]["id"]), lowest_ally.actor_id)
-
-    # 2. Dispel if an ally is controlled or heavily debuffed
-    controlled_allies = [a for a in allies if a.controls or a.dots]
-    if controlled_allies:
-        cleanses = [
-            s for s in usable
-            if int(s.get("dispel_count", 0) or 0) > 0
-            or any(buffs_by_id.get(bid, {}).get("battle_op") == 4 for bid in (s.get("effect") or []))
-        ]
-        if cleanses:
-            return ("skill", int(cleanses[0]["id"]), controlled_allies[0].actor_id)
-
-    # 3. Shield if round 1..2 or ally < 80% HP and actor is support/balanced
-    if lowest_ally_pct < 0.85 or round_idx == 1:
-        shields = [
-            s for s in usable
-            if any(buffs_by_id.get(bid, {}).get("battle_op") in (9, 10) for bid in (s.get("effect") or []))
-        ]
-        if shields and (actor.archetype in ("healer", "pet_support", "tactician") or lowest_ally_pct < 0.70):
-            return ("skill", int(shields[0]["id"]), lowest_ally.actor_id)
-
-    # 4. Mana restore if < 20% MP
+        action = first_cast([s for s in usable if s.id == actor.spam_skill_id], ally=allies[0], enemy=enemies[0])
+        if action:
+            return action
+    fallen = [a for a in battle.actors if a.team == actor.team and a.dead and not a.fled]
+    if fallen:
+        action = first_cast([s for s in usable if s.allow_dead_target and Op.REVIVE_MARK in ops(s)], ally=fallen[0])
+        if action:
+            return action
+    if hp_ratio(lowest_ally) < 0.65:
+        heals = sorted((s for s in usable if s.heals or ops(s) & {Op.HEAL, Op.REVIVE_MARK}),
+                       key=lambda s: (s.max_targets, s.heal_multiplier), reverse=True)
+        action = first_cast(heals)
+        if action:
+            return action
+    # 被控制的队友谁有净化谁救;只是中毒、灼烧就留给治疗。输出和控制手为解毒花掉一次出手不划算,
+    # 不分开的话,人人都能挂灼烧的赛季里控制队整局都在解毒,胜率从五成掉到三成(第四轮)。
+    curable = {Op.CONTROL, Op.PERIODIC_DAMAGE} if actor.archetype in ("healer", "pet_support") else {Op.CONTROL}
+    troubled = [a for a in allies if any(st.spec.op in curable and battle.is_debuff(st) for st in a.states)]
+    if troubled:
+        action = first_cast([s for s in usable if s.dispel_count > 0 or Op.DISPEL_DEBUFF in ops(s)], ally=troubled[0])
+        if action:
+            return action
+    if hp_ratio(lowest_ally) < 0.85 or battle.round == 1:
+        shields = [s for s in usable if ops(s) & {Op.SHIELD, Op.MANA_SHIELD}]
+        if shields and (actor.archetype in ("healer", "pet_support", "tactician") or hp_ratio(lowest_ally) < 0.70):
+            action = first_cast(shields)
+            if action:
+                return action
     if actor.max_mp > 0 and actor.mp < actor.max_mp * 0.20:
-        regens = [
-            s for s in usable
-            if float(s.get("restore_mana_percent", 0) or 0) > 0
-            or any(buffs_by_id.get(bid, {}).get("battle_op") == 3 for bid in (s.get("effect") or []))
-        ]
-        if regens:
-            return ("skill", int(regens[0]["id"]), actor.actor_id)
-
-    # 5. Control skills on highest threat uncontrolled enemy
+        action = first_cast([s for s in usable if s.restore_mana_percent > 0 or Op.RESTORE_MANA in ops(s)], ally=actor)
+        if action:
+            return action
     if actor.archetype == "control" or len(usable) >= 2:
-        ctrls = [
-            s for s in usable
-            if any(buffs_by_id.get(bid, {}).get("battle_op") == 13 for bid in (s.get("effect") or []))
-        ]
-        uncontrolled = [e for e in enemies if not e.controls]
-        if ctrls and uncontrolled and (actor.archetype == "control" or rng.random() < 0.45):
-            # Prefer enemy player over pet
-            uncontrolled.sort(key=lambda e: (0 if e.actor_type == "player" else 1, -e.phys_atk - e.mag_atk))
-            return ("skill", int(ctrls[0]["id"]), uncontrolled[0].actor_id)
-
-    # 6. Offensive / DoT Detonate / Buff skills scored by estimated impact
-    scored: list[tuple[float, int, int]] = []
-    for s in usable:
-        sid = int(s["id"])
-        tgt_team = int(s.get("target_team", 1) or 1)
-        effs = s.get("effect") or []
-        dt = int(s.get("damage_type", 0) or 0)
-        atk_mult = float(s.get("attack_multiplier", 0.0) or 0.0)
-        m_tgts = min(len(enemies), int(s.get("pet_max_targets" if actor.actor_type == "pet" else "max_targets", 1) or 1))
+        controls = [s for s in usable if Op.CONTROL in ops(s)]
+        free = sorted((e for e in enemies if not any(st.spec.op == Op.CONTROL for st in e.states)),
+                      key=lambda e: (0 if e.actor_type == "player" else 1, -(e.phys_atk + e.mag_atk)))
+        if controls and free and (actor.archetype == "control" or battle.rng.random() < 0.45):
+            action = first_cast(controls, enemy=free[0])
+            if action:
+                return action
+    scored: list[tuple[float, Any]] = []
+    for skill in usable:
+        specs = [battle.buffs[e] for e in skill.effect if e in battle.buffs]
+        targets = min(len(enemies), max(1, battle.subject_max_targets(actor, skill)))
         score = 0.0
-        if tgt_team == 1:
-            if atk_mult > 0:
-                atk_stat = actor.phys_atk if dt == 1 else actor.mag_atk
-                score += atk_stat * atk_mult * (1.0 + 0.55 * max(0, m_tgts - 1))
-                # DoT detonate bonus
-                detonators = [buffs_by_id[bid] for bid in effs if buffs_by_id.get(bid, {}).get("battle_op") == 14]
-                if any(_can_detonate(e, brow) for brow in detonators for e in enemies):
+        if skill.target_team == TEAM_ENEMY:
+            if skill.attack_multiplier > 0:
+                attack = actor.phys_atk if skill.damage_type == PHYSICAL else actor.mag_atk
+                # 对人战按技能表的对人伤害百分比计分:玩家看得到技能在对人战的实际伤害,不会去放对人战被削弱的招(第四轮)
+                pvp = battle.pvp_skill_damage_factor(skill.id)
+                score += attack * skill.attack_multiplier * pvp * (1.0 + 0.55 * max(0, targets - 1))
+                # 直伤附带的持续伤害与纯持续伤害技能同口径计分;只算直伤时,焚心炎这类「直伤 + 灼烧」排在纯直伤后面,
+                # 毒火队的出手顺序会随倍率细微变化来回翻转(第四轮 4.3)。
+                score += sum(actor.mag_atk * 0.45 * targets * pvp for spec in specs if spec.op == Op.PERIODIC_DAMAGE)
+                detonators = [spec for spec in specs if spec.op == Op.CONSUME_PERIODIC]
+                if any(battle.has_tag(e, d.required_tag) and battle.has_tag(e, d.second_required_tag)
+                       for d in detonators for e in enemies):
                     score *= 1.45
-                # Charge bonus (slightly discounted for 1-turn delay)
-                if any(buffs_by_id.get(bid, {}).get("battle_op") == 27 for bid in effs):
-                    score *= 0.80
-                if int(s.get("initiative", 0) or 0) > 0:
+                if any(spec.op == Op.PREPARE_CAST for spec in specs):
+                    score *= 0.80  # 蓄力晚一回合出手
+                if skill.initiative > 0:
                     score += 120.0
             else:
-                for bid in effs:
-                    op = buffs_by_id.get(bid, {}).get("battle_op", 0)
-                    if op == 7:  # DoT
-                        score += actor.mag_atk * 0.45 * m_tgts
-                    elif op in (5, 6, 16, 17):
+                for spec in specs:
+                    if spec.op == Op.PERIODIC_DAMAGE:
+                        score += actor.mag_atk * 0.45 * targets * battle.pvp_skill_damage_factor(skill.id)
+                    elif spec.op in (Op.DISPEL_BUFF, Op.MODIFIER, Op.DRAIN_MANA, Op.RETREAT_PET, Op.COPY_TARGET_SKILL):
                         score += actor.level * 12.0 + 180.0
-            # Focus primary player/lowest enemy
-            enemies_sorted = sorted(enemies, key=lambda e: (e.hp / max(1, e.max_hp), 0 if e.actor_type == "player" else 1))
-            tgt_id = enemies_sorted[0].actor_id
-            scored.append((score, sid, tgt_id))
         else:
-            # Buffs / Heals when full
-            for bid in effs:
-                op = buffs_by_id.get(bid, {}).get("battle_op", 0)
-                if op == 6:  # Buff ally atk/spd
-                    score += 380.0 if round_idx <= 3 else 180.0
-                elif op in (11, 12, 19, 26):
+            for spec in specs:
+                if spec.op == Op.MODIFIER:
+                    score += 380.0 if battle.round <= 3 else 180.0
+                elif spec.op in (Op.SHARE_DAMAGE, Op.REFLECT_DAMAGE, Op.MIRROR_SKILL, Op.TEMPORARY_HEALTH):
                     score += 240.0
-                elif op == 8 and actor.archetype == "healer":
+                elif spec.op == Op.REVIVE_MARK and actor.archetype == "healer":
                     score += 320.0
-            tgt_id = lowest_ally.actor_id if tgt_team == 2 else actor.actor_id
-            if score > 0:
-                scored.append((score, sid, tgt_id))
-
-    if scored:
-        scored.sort(reverse=True)
-        if scored[0][0] > 80.0:
-            return ("skill", scored[0][1], scored[0][2])
-
-    # Fallback: basic physical attack if allowed, else heal/defend
-    if actor.physical_sealed():
+        if score > 80.0:
+            scored.append((score, skill))
+    scored.sort(key=lambda item: item[0], reverse=True)
+    action = first_cast([skill for _, skill in scored])
+    if action:
+        return action
+    if battle.has_state(actor, StateKind.SEAL_PHYSICAL) or battle.physical_forbidden(actor):
         return ("defend", 0, 0)
-    tgt = min(enemies, key=lambda e: (0 if e.actor_type == "player" else 1, e.hp))
-    return ("attack", 0, tgt.actor_id)
+    target = min(enemies, key=lambda e: (0 if e.actor_type == "player" else 1, e.hp))
+    return ("attack", 0, target.actor_id)
 
 
 def simulate_battle(
@@ -1044,456 +729,13 @@ def simulate_battle(
     is_pvp: bool = True,
     max_rounds: int | None = None,
     boss_meta: dict[str, Any] | None = None,
+    polarity: bool = False,
 ) -> dict[str, Any]:
-    """Simulate 1 full turn-based combat and return outcome, rounds, remaining HP/MP, and telemetry."""
-    skills_by_id = bundle.by_id("Skill")
-    buffs_by_id = bundle.by_id("Buff")
+    """跑一场:人战按正式会武(默认 20 回合,打满判平;polarity 为物法易势,16 回合),打怪默认 300 回合、打满算玩家方输。"""
     if max_rounds is None:
-        max_rounds = K_DEFAULT_PVP_MAX_ROUNDS if is_pvp else K_DEFAULT_PVE_MAX_ROUNDS
-
-    actors = team_a + team_b
-    actor_map = {a.actor_id: a for a in actors}
-
-    # Pre-battle / Formation opening shields & passives (opening skills like 14001/14002/14003/14101/14102/16011)
-    for a in actors:
-        f = FORMATIONS.get(a.formation_id, {})
-        if f.get("open_shield_pct", 0) > 0:
-            a.shields.append({"key": "formation", "cap": int(a.max_hp * f["open_shield_pct"] / 100.0), "rounds": 2, "filter": 0})
-        for sid in a.skill_ids:
-            srow = skills_by_id.get(sid)
-            if not srow:
-                continue
-            # Opening skills pick from one whole side, the caster (a pet's owner) first; the others affect the caster
-            receivers = [a]
-            if int(srow.get("ability_kind", 0) or 0) == 4:
-                own_side = int(srow.get("target_team", 1) or 1) != 1
-                receivers = sorted(
-                    [x for x in actors if (x.team == a.team) == own_side], key=lambda x: x.actor_id != (a.owner_id or a.actor_id)
-                )[:int(srow.get("pet_max_targets" if a.actor_type == "pet" else "max_targets", 1) or 1)]
-            for bid in (srow.get("init_effect") or []):
-                brow = buffs_by_id.get(bid)
-                if not brow:
-                    continue
-                op = int(brow.get("battle_op", 0) or 0)
-                for x in receivers:
-                    if op == 6:  # passive modifiers last all battle, 14002 only its two rounds
-                        _add_modifier(x, brow)
-                    elif op == 9:  # opening shield (14003/16011)
-                        _add_shield(x, brow, float(brow.get("per_level", 0) or 0) * a.level + float(brow.get("ratio", 0) or 0) * a.mag_atk)
-                    elif op == 28:  # 14101 连击破绽
-                        x.vuln_rounds = 4
-                    elif op == 29:  # 14102 净心护阵
-                        x.ctrl_immunity_charges = 1
-                        x.ctrl_immunity_rounds = 2
-
-    bt_kind = (boss_meta or {}).get("boss_trial_kind", 0)
-    difficulty = (boss_meta or {}).get("difficulty", 1)
-    boss_momentum = 0
-    boss_phase = 1
-    rounds_played = 0
-
-    for round_idx in range(1, max_rounds + 1):
-        rounds_played = round_idx
-        esc_stacks = max(0, round_idx - (max_rounds - K_PVP_ESCALATION_TAIL_ROUNDS)) if is_pvp else 0
-        sup_mult = max(K_PVP_ESCALATION_MIN_SUPPORT, 1.0 - K_PVP_ESCALATION_STEP * esc_stacks)
-
-        # Round start maintenance
-        for a in actors:
-            a.defending = False
-            a.first_damage_taken_this_round = False
-            a.artifact_used_round.clear()
-            if a.boss_exposed_until_round < round_idx:
-                a.boss_exposed_pct = 0
-            if a.boss_stance_until < round_idx:
-                a.boss_stance_type = 0
-            f = FORMATIONS.get(a.formation_id, {})
-            if f.get("mana_regen_pct", 0) > 0 and a.alive():
-                a.mp = min(a.max_mp, a.mp + int(a.max_hp * 0 + a.max_mp * f["mana_regen_pct"] / 100.0))
-            if a.is_boss and a.hp < a.max_hp * 0.50:
-                boss_phase = 2
-            # Growing aura RoundStart (G01/G02/G03/O01)
-            if a.alive():
-                for sid in a.skill_ids:
-                    if sid == 12020:
-                        _grow(a, sid, 18, 0.05, 5)
-                    elif sid == 12021:
-                        _grow(a, sid, 19, 0.05, 5)
-                    elif sid == 12022:
-                        _grow(a, sid, 20, 0.05, 5)
-                    elif sid == 14001 and round_idx >= 3:
-                        _grow(a, sid, 5, 0.05, 3)
-
-        # Action selection before sort (for initiative check)
-        actions: dict[int, tuple[str, int, int, int]] = {}  # actor_id -> (type, skill_id, tgt_id, initiative)
-        for a in actors:
-            if not a.alive():
-                continue
-            al = [x for x in actors if x.team == a.team and x.alive()]
-            en = [x for x in actors if x.team != a.team and x.alive()]
-            act_type, sid, tgt_id = _choose_action(a, al, en, skills_by_id, buffs_by_id, round_idx, rng, boss_meta)
-            init_val = 0
-            if act_type == "skill":
-                srow = skills_by_id.get(sid)
-                if srow:
-                    init_val = int(srow.get("initiative", 0) or 0)
-            actions[a.actor_id] = (act_type, sid, tgt_id, init_val)
-
-        # Turn order: initiative desc, effective speed desc, deterministic tiebreak
-        order = sorted(
-            [a for a in actors if a.alive() and a.actor_id in actions],
-            key=lambda a: (
-                actions[a.actor_id][3],
-                a.speed * _apply_class_buff_mult(a, 4) * max(0.1, 1.0 + a.mod(4)),
-                rng.random(),
-            ),
-            reverse=True,
-        )
-
-        # Execute each actor
-        for actor in order:
-            if not actor.alive():
-                continue
-            act_type, sid, tgt_id, _ = actions[actor.actor_id]
-            enemies = [x for x in actors if x.team != actor.team and x.alive()]
-            allies = [x for x in actors if x.team == actor.team and x.alive()]
-            if not enemies:
-                break
-
-            # BossTrial slow telegraphs / guard ticks (if boss/guard)
-            if bt_kind > 0 and actor.actor_type == "monster":
-                # Guard Rejuv heals boss every 3 rounds
-                if actor.monster_table_id in (102,) and round_idx % 3 == 0:
-                    boss = next((m for m in allies if m.is_boss), None)
-                    if boss and not actor.is_hard_controlled():
-                        heal_pct = 0.10 if difficulty >= 2 else 0.08
-                        ih = max(0.0, 1.0 + boss.mod(6))
-                        heal_amt = int(boss.max_hp * heal_pct * ih)
-                        boss.hp = min(boss.max_hp, boss.hp + heal_amt)
-                        continue
-                # Guard Stance / Barrier every 3 rounds (1, 4, 7...)
-                if actor.monster_table_id in (103, 105) and round_idx % 3 == 1 and not actor.is_hard_controlled():
-                    boss = next((m for m in allies if m.is_boss), None)
-                    if boss:
-                        boss.boss_stance_type = 1 if (round_idx % 2 == 1) else 2
-                        boss.boss_stance_until = round_idx + 2
-                        if bt_kind == 3:
-                            boss.shields.append({"key": "barrier", "cap": int(boss.max_hp * 0.25), "rounds": 2, "filter": 0})
-                        continue
-                # Boss heavy cleave on round 2, 5, 8... (or every 2 rounds in phase 2)
-                is_cleave = actor.is_boss and ((round_idx % 3 == 2) if boss_phase == 1 else (round_idx % 2 == 0))
-                if is_cleave and not actor.is_hard_controlled():
-                    scale = (2.1 if difficulty >= 2 else 1.8) * (1.0 + 0.1 * boss_momentum) * (1.10 if boss_phase >= 2 else 1.0)
-                    dtype = 0 if bt_kind in (3, 4, 12) else 1
-                    tgt = rng.choice(enemies)
-                    dmg, _ = _calc_damage(actor, tgt, K_BASIC_ATTACK_BASE_DAMAGE * scale, scale, dtype, rng, is_pvp=False)
-                    _apply_damage_and_shields(actor, tgt, dmg, dtype, buffs_by_id)
-                    if tgt.defending:
-                        actor.boss_exposed_pct = K_BOSS_EXPOSED_FULL_PCT
-                        actor.boss_exposed_until_round = round_idx + 1
-                    boss_momentum = 0
-                    continue
-
-            # A control can land after the action was chosen, so look again, in ExecuteAction's order:
-            # charged cast, then Sleep / Freeze, then Confusion, then the seals
-            if act_type == "prepared":
-                sid = actor.prepared_cast["skill_id"]
-                srow = skills_by_id[sid]
-                actor.prepared_cast = None  # released or interrupted, the charge is gone either way
-                if not actor.is_hard_controlled() and K_CONFUSION not in actor.controls and actor.seal_allows(srow):
-                    dt = int(srow.get("damage_type", 0) or 0)
-                    b_dmg = eval_damage_expr(srow.get("damage"), actor.level)
-                    mult = float(srow.get("attack_multiplier", 1.0) or 1.0)
-                    max_t = int(srow.get("max_targets", 5) or 5)
-                    tgts = enemies[:max_t]
-                    for idx_t, t in enumerate(tgts):
-                        dmg, _ = _calc_damage(
-                            actor, t, b_dmg, mult, dt, rng, is_pvp=is_pvp, rank=actor.skill_ranks.get(sid, 1),
-                            focused=(idx_t == 0 and len(tgts) < max_t and actor.actor_type == "player"), escalation_stacks=esc_stacks,
-                        )
-                        _apply_damage_and_shields(actor, t, dmg, dt, buffs_by_id)
-                    _consume_next_attack(actor, dt)
-                    continue
-                act_type = "attack"
-            if actor.is_hard_controlled():
-                continue
-            confused_at = None  # the one ally a confused actor turns on
-            if K_CONFUSION in actor.controls:
-                others = [x for x in allies if x is not actor]
-                if others:
-                    confused_at = rng.choice(others)
-                    sid = next((
-                        s for s in actor.skill_ids
-                        if _can_cast(actor, skills_by_id.get(s)) and int(skills_by_id[s].get("action_tags", 0) or 0) & 3
-                    ), 0)
-                    act_type = "skill" if sid else ("defend" if actor.physical_sealed() else "attack")
-                else:
-                    act_type = "defend"
-            elif act_type == "skill" and not actor.seal_allows(skills_by_id[sid]):
-                # Only a class skill aimed at enemies falls back to a basic attack, anything else is lost
-                if int(skills_by_id[sid].get("battle_model", 0) or 0) == 1 or int(skills_by_id[sid].get("target_team", 1) or 1) != 1:
-                    continue
-                act_type = "attack"
-            if act_type == "attack" and actor.physical_sealed():
-                continue
-
-            if act_type == "defend":
-                actor.defending = True
-                if 7 in actor.artifacts and actor.artifact_used_battle[7] < 3:
-                    actor.artifact_used_battle[7] += 1
-                    actor.mp = min(actor.max_mp, actor.mp + int(actor.max_mp * 0.05))
-                continue
-
-            if act_type == "attack":
-                tgt = confused_at or (actor_map[tgt_id] if (tgt_id in actor_map and actor_map[tgt_id].alive()) else rng.choice(enemies))
-                dmg, _ = _calc_damage(actor, tgt, K_BASIC_ATTACK_BASE_DAMAGE, 1.0, 1, rng, is_pvp=is_pvp, escalation_stacks=esc_stacks)
-                dealt = _apply_damage_and_shields(actor, tgt, dmg, 1, buffs_by_id)
-                if confused_at is not None:
-                    continue
-                _consume_next_attack(actor, 1)
-                if dealt > 0 and tgt.vuln_rounds > 0:
-                    tgt.vuln_stacks = min(5, tgt.vuln_stacks + 1)
-                # Pursuit trigger after basic (13001/16008)
-                if dealt > 0 and tgt.alive():
-                    for psid in actor.skill_ids:
-                        if psid == 13001 and rng.random() < 0.35:
-                            pdmg, _ = _calc_damage(actor, tgt, K_BASIC_ATTACK_BASE_DAMAGE, 0.5, 1, rng, is_pvp=is_pvp, escalation_stacks=esc_stacks)
-                            _apply_damage_and_shields(actor, tgt, pdmg, 1, buffs_by_id)
-                        elif psid == 16008:
-                            _add_modifier(tgt, buffs_by_id[160081])
-                continue
-
-            # Execute active skill
-            srow = skills_by_id.get(sid)
-            if not srow:
-                continue
-            rk = actor.skill_ranks.get(sid, 1)
-            # Class skills store one round more than the table says, configured skills the table value itself;
-            # the end of this round already takes one off either way
-            b_model = int(srow.get("battle_model", 0) or 0)
-            cd = int(srow.get("cooldown_rounds", 0) or 0)
-            if cd > 0:
-                actor.cooldowns[sid] = cd if b_model == 1 else cd + 1
-            actor.mp = max(0, actor.mp - _mana_cost(actor, srow))
-
-            tgt_team = int(srow.get("target_team", 1) or 1)
-            max_tgts = int(srow.get("pet_max_targets" if actor.actor_type == "pet" else "max_targets", 1) or 1)
-            if confused_at is not None:
-                targets = [confused_at]
-            elif tgt_team == 3:
-                targets = [actor]
-            elif tgt_team == 2:
-                pool = sorted(allies, key=lambda x: (0 if x.actor_id == tgt_id else 1, x.hp / max(1, x.max_hp)))
-                targets = pool[:max_tgts]
-            else:
-                pool = sorted(enemies, key=lambda x: (0 if x.actor_id == tgt_id else 1, x.hp / max(1, x.max_hp)))
-                targets = pool[:max_tgts]
-
-            eff_ids = list(srow.get("effect") or [])
-            # Check for PrepareCast (27)
-            if any(int(buffs_by_id.get(b, {}).get("battle_op", 0) or 0) == 27 for b in eff_ids):
-                actor.prepared_cast = {"skill_id": sid}
-                continue
-
-            # Class skill direct damage / heal / mana / dispel / buff (model == 0)
-            rank_fac = 1.0 + 0.02 * max(0, rk - 1)
-            dt = int(srow.get("damage_type", 0) or 0)
-            atk_mult = float(srow.get("attack_multiplier", 0.0) or 0.0)
-
-            if b_model == 0:
-                b_dmg = eval_damage_expr(srow.get("damage"), actor.level)
-                for t in targets:
-                    if not t.alive():
-                        continue
-                    if tgt_team == 1 and b_dmg > 0 and atk_mult > 0:
-                        dmg, _ = _calc_damage(
-                            actor, t, b_dmg, atk_mult, dt, rng, is_pvp=is_pvp, rank=rk, escalation_stacks=esc_stacks
-                        )
-                        _apply_damage_and_shields(actor, t, dmg, dt, buffs_by_id)
-                    if not t.alive():
-                        continue
-                    hm = float(srow.get("heal_multiplier", 0.0) or 0.0)
-                    hl = float(srow.get("heal_per_level", 0.0) or 0.0)
-                    if hm > 0 or hl > 0:
-                        # Compute OutgoingHeal passive
-                        out_h = actor.mod(8) + actor.pet_entry_mods.get(3, 0.0) + FORMATIONS.get(actor.formation_id, {}).get("heal_shield_pct", 0) / 100.0
-                        for psid in (1306,):
-                            if psid in actor.skill_ranks:
-                                out_h += 0.08 * (1.0 + 0.05 * (actor.skill_ranks[psid] - 1))
-                        raw_h = (actor.mag_atk * hm + actor.level * hl) * rank_fac * (1.0 + out_h)
-                        ex_th = float(srow.get("execute_heal_threshold", 0.0) or 0.0)
-                        if ex_th > 0 and (t.hp / max(1, t.max_hp)) < ex_th:
-                            raw_h *= 1.0 + float(srow.get("execute_heal_bonus", 0.0) or 0.0)
-                        in_h = max(0.0, 1.0 + t.mod(6))
-                        heal_amt = int(math.floor(raw_h * sup_mult * in_h))
-                        t.hp = min(t.max_hp, t.hp + heal_amt)
-                    rmp = float(srow.get("restore_mana_percent", 0.0) or 0.0)
-                    if rmp > 0:
-                        t.mp = min(t.max_mp, t.mp + int(t.max_mp * rmp * rank_fac))
-                    if t.team == actor.team:
-                        _dispel_debuffs(t, int(srow.get("dispel_count", 0) or 0))
-                    bpct = float(srow.get("buff_percent", 0.0) or 0.0)
-                    if bpct != 0.0:
-                        brow = buffs_by_id[eff_ids[0]]
-                        _add_state(t.class_buffs, {
-                            "key": eff_ids[0],
-                            # Buff.buff_type -> physical attack / defense / speed
-                            "stat": {10: 1, 11: 3, 13: 4}[int(brow["buff_type"])],
-                            "ratio": bpct * rank_fac,
-                            "rounds": max(1, math.ceil(float(brow["duration"]) / K_ROUND_SECONDS)),
-                        }, "ratio")
-            else:
-                # Configured Battle Model (battle_model == 1)
-                b_dmg = eval_damage_expr(srow.get("damage"), actor.level)
-                # A player's multi-target skill that finds fewer targets than it could hit strikes its main target harder
-                focused = actor.actor_type == "player" and confused_at is None and len(targets) < max_tgts
-                dealt_direct = 0
-                for idx_t, t in enumerate(targets):
-                    if not t.alive():
-                        continue
-                    for bid in eff_ids:
-                        brow = buffs_by_id.get(bid)
-                        if not brow:
-                            continue
-                        on_caster = int(brow.get("effect_target", 0) or 0) in (1, 3)
-                        if K_FREEZE in t.controls and t.team != actor.team and not on_caster:
-                            continue  # a frozen target takes no hostile effect at all
-                        op = int(brow.get("battle_op", 0) or 0)
-                        per_lvl = float(brow.get("per_level", 0.0) or 0.0)
-                        ratio = float(brow.get("ratio", 0.0) or 0.0)
-                        dur = int(brow.get("duration_rounds", 2) or 2)
-                        if op == 1:  # Damage
-                            dmg, _ = _calc_damage(
-                                actor, t, b_dmg, atk_mult, dt, rng, is_pvp=is_pvp, rank=rk,
-                                focused=(focused and idx_t == 0), escalation_stacks=esc_stacks
-                            )
-                            dealt = _apply_damage_and_shields(actor, t, dmg, dt, buffs_by_id)
-                            dealt_direct += dealt
-                            if dealt > 0 and t.vuln_rounds > 0:
-                                t.vuln_stacks = min(5, t.vuln_stacks + 1)
-                            sec_r = float(brow.get("secondary_ratio", 0.0) or 0.0)
-                            if sec_r > 0 and dealt > 0:
-                                actor.hp = min(actor.max_hp, actor.hp + int(dealt * sec_r))
-                        elif op == 2:  # Heal
-                            out_h = actor.mod(8) + actor.pet_entry_mods.get(3, 0.0) + FORMATIONS.get(actor.formation_id, {}).get("heal_shield_pct", 0) / 100.0
-                            base_v = (per_lvl * actor.level + ratio * t.max_hp) * rank_fac * (1.0 + out_h)
-                            ex_th = float(srow.get("execute_heal_threshold", 0.0) or 0.0)
-                            if ex_th > 0 and (t.hp / max(1, t.max_hp)) < ex_th:
-                                base_v *= 1.0 + float(srow.get("execute_heal_bonus", 0.0) or 0.0)
-                            in_h = max(0.0, 1.0 + t.mod(6))
-                            t.hp = min(t.max_hp, t.hp + int(base_v * sup_mult * in_h))
-                        elif op == 3:  # RestoreMana
-                            t.mp = min(t.max_mp, t.mp + int(t.max_mp * ratio * rank_fac))
-                        elif op == 4:  # DispelDebuff
-                            _dispel_debuffs(t, int(brow.get("effect_count", 1) or 1))
-                        elif op == 5:  # DispelBuff
-                            if t.shields:
-                                t.shields.pop(0)
-                            if t.is_boss:
-                                t.boss_stance_type = 0
-                        elif op == 6:  # Modifier
-                            ch = float(brow.get("application_chance", 1.0) or 1.0)
-                            if not (on_caster and idx_t > 0) and (ch >= 1.0 or rng.random() < ch):
-                                _add_modifier(actor if on_caster else t, brow)
-                        elif op == 7:  # PeriodicDamage (Poison / Burn)
-                            sk = int(brow.get("state_kind", 7) or 7)
-                            ch = float(brow.get("application_chance", 0.75) or 0.75)
-                            if rng.random() < ch:
-                                dot_dmg = int((per_lvl * actor.level + ratio * actor.mag_atk) * rank_fac * (1.0 + actor.pet_entry_mods.get(7, 0.0)) * (K_PVP_DAMAGE_SCALE if is_pvp else 1.0))
-                                _add_state(t.dots, {
-                                    "kind": sk, "key": _stack_key(brow), "dmg": max(1, dot_dmg),
-                                    "rounds": int(brow.get("tick_count", dur) or dur),
-                                }, "dmg")
-                        elif op == 8:  # ReviveMark
-                            regen = int(per_lvl * actor.level * rank_fac * sup_mult)
-                            t.revive_mark = {"regen": regen, "rounds": dur, "revive_ratio": float(brow.get("secondary_ratio", 0.2) or 0.2)}
-                        elif op == 9:  # Shield
-                            out_sh = actor.pet_entry_mods.get(4, 0.0) + FORMATIONS.get(actor.formation_id, {}).get("heal_shield_pct", 0) / 100.0
-                            basis_v = actor.mag_atk if int(brow.get("value_basis", 0) or 0) == 2 else 0.0
-                            _add_shield(t, brow, (per_lvl * actor.level + ratio * basis_v) * rank_fac * (1.0 + out_sh) * sup_mult)
-                        elif op == 13:  # Control
-                            sk = int(brow.get("state_kind", 1) or 1)
-                            ch = float(brow.get("application_chance", 0.65) or 0.65)
-                            # Passive resist (12) only covers Confusion and Sleep, 28 covers every control
-                            res = (t.mod(12) if sk in (K_CONFUSION, K_SLEEP) else 0.0) + t.mod(28)
-                            res += FORMATIONS.get(t.formation_id, {}).get("ctrl_resist_pct", 0) / 100.0
-                            if 8 in t.artifacts and t.artifact_used_battle[8] < 2:
-                                t.artifact_used_battle[8] += 1
-                                res += 0.08
-                            if t.ctrl_immunity_charges > 0 and t.ctrl_immunity_rounds > 0:
-                                t.ctrl_immunity_charges -= 1
-                            elif rng.random() < min(0.85, max(0.05, ch - res)):
-                                t.controls[sk] = max(t.controls.get(sk, 0), _state_rounds(brow))
-                        elif op == 14:  # ConsumePeriodic (毒火交攻 / 引火毒爆 / 炎刃引爆)
-                            _detonate_dots(actor, t, brow, esc_stacks, buffs_by_id)
-                        elif op == 15:  # ExtendPeriodic
-                            _extend_dots(t, brow)
-                        elif op == 26:  # CopyTargetSkill (玄镜映法) - simplified mirror cast of best enemy dmg skill at 85%
-                            cdmg, _ = _calc_damage(actor, t, 4.0 * actor.level, 0.9 * ratio, 0, rng, is_pvp=is_pvp, escalation_stacks=esc_stacks)
-                            _apply_damage_and_shields(actor, t, cdmg, 0, buffs_by_id)
-                if dealt_direct > 0 and confused_at is None:
-                    _consume_next_attack(actor, dt)
-
-        # Round End ticks (Dots, Revive regen, Cooldown decay, Duration decay)
-        for a in actors:
-            # Cooldown decay
-            for c_sid in list(a.cooldowns.keys()):
-                a.cooldowns[c_sid] -= 1
-                if a.cooldowns[c_sid] <= 0:
-                    a.cooldowns.pop(c_sid)
-            if not a.alive():
-                continue
-            # DoT ticks
-            new_dots = []
-            for d in a.dots:
-                _tick_dot(a, a, d, esc_stacks, buffs_by_id)
-                d["rounds"] -= 1
-                if d["rounds"] > 0 and a.alive():
-                    new_dots.append(d)
-            a.dots = new_dots
-            # Revive regen
-            if a.revive_mark and a.alive():
-                a.hp = min(a.max_hp, a.hp + a.revive_mark["regen"])
-                a.revive_mark["rounds"] -= 1
-                if a.revive_mark["rounds"] <= 0:
-                    a.revive_mark = None
-            # Buff & Shield & Control decay
-            a.buffs = _expire(a.buffs)
-            a.class_buffs = _expire(a.class_buffs)
-            a.shields = [s for s in _expire(a.shields) if s["cap"] > 0]
-            for sk in list(a.controls.keys()):
-                a.controls[sk] -= 1
-                if a.controls[sk] <= 0:
-                    a.controls.pop(sk)
-            if a.vuln_rounds > 0:
-                a.vuln_rounds -= 1
-            if a.ctrl_immunity_rounds > 0:
-                a.ctrl_immunity_rounds -= 1
-
-        if bt_kind > 0 and boss_momentum < 3:
-            boss_momentum += 1
-
-        a_alive = any(x.alive() for x in team_a)
-        b_alive = any(x.alive() for x in team_b)
-        if not a_alive or not b_alive:
-            break
-
-    a_hp_pct = sum(max(0, x.hp) for x in team_a) / max(1, sum(x.max_hp for x in team_a))
-    b_hp_pct = sum(max(0, x.hp) for x in team_b) / max(1, sum(x.max_hp for x in team_b))
-    a_alive_end = any(x.alive() for x in team_a)
-    b_alive_end = any(x.alive() for x in team_b)
-    if a_alive_end and not b_alive_end:
-        winner = "A"
-    elif b_alive_end and not a_alive_end:
-        winner = "B"
-    else:
-        winner = "A" if a_hp_pct > b_hp_pct + 1e-6 else ("B" if b_hp_pct > a_hp_pct + 1e-6 else "DRAW")
-
-    return {
-        "winner": winner,
-        "rounds": rounds_played,
-        "a_hp_pct": round(a_hp_pct, 4),
-        "b_hp_pct": round(b_hp_pct, 4),
-    }
+        max_rounds = K_DEFAULT_MAX_ROUNDS if not is_pvp else K_POLARITY_MAX_ROUNDS if polarity else K_RANKED_MAX_ROUNDS
+    return Battle(bundle, team_a, team_b, rng, choose_action, is_pvp=is_pvp, max_rounds=max_rounds,
+                  boss_meta=boss_meta, polarity=polarity).run()
 
 
 def _pct_stats(vals: list[float]) -> dict[str, float]:
@@ -1510,7 +752,191 @@ def _pct_stats(vals: list[float]) -> dict[str, float]:
     }
 
 
-def run_pve_monte_carlo(bundle: TableBundle, rng: random.Random, n_battles: int = 5000) -> dict[str, Any]:
+def _run_pve_scenario(bundle: TableBundle, token: int, sc: dict[str, Any], trials: int) -> dict[str, Any]:
+    sc_rng = scenario_rng(token, sc["label"])
+    wins = 0
+    turns: list[float] = []
+    win_turns: list[float] = []
+    rem_hps: list[float] = []
+    for i in range(trials):
+        cls_seq = [1, 2, 4, 3, 1]
+        party_actors: list[CombatActor] = []
+        for p_idx in range(sc["party"]):
+            cid = cls_seq[p_idx % len(cls_seq)] if sc["party"] > 1 else (1 + (i % 4))
+            # Use class 1/2/4 mainly for solo, full comp for 3/5 man
+            if sc["party"] == 1 and cid == 3:
+                cid = 1  # Healer solo fights slower; also test separately below!
+            p = build_player_actor(
+                bundle,
+                actor_id=1 + p_idx * 10,
+                team=0,
+                class_id=cid,
+                level=sc["level"],
+                enhance_level=sc["enhance"],
+                archetype="healer" if cid == 3 else "burst",
+            )
+            pet = build_pet_actor(bundle, actor_id=2 + p_idx * 10, team=0, owner_id=p.actor_id, pet_id=18 if cid != 2 else 6, owner_level=sc["level"])
+            party_actors.extend([p, pet])
+        monsters, meta = build_dungeon_monsters(bundle, sc["dungeon_id"], party_size=sc["party"], ref_level=sc["level"])
+        res = simulate_battle(bundle, party_actors, monsters, sc_rng, is_pvp=False, max_rounds=meta["round_limit"], boss_meta=meta)
+        turns.append(float(res["rounds"]))
+        rem_hps.append(float(res["a_hp_pct"]))
+        if res["winner"] == "A":
+            wins += 1
+            win_turns.append(float(res["rounds"]))
+
+    t_stats = _pct_stats(turns)
+    win_rate = round(wins / trials, 4)
+    mean_ttk = t_stats["mean"]
+    anomaly = None
+    if sc["kind"] == "trash":
+        if mean_ttk < 1.5:
+            anomaly = f"OVERKILL_ONE_ROUND (mean TTK {mean_ttk} < 1.5T target)"
+        elif mean_ttk > 3.0 or win_rate < 0.90:
+            anomaly = f"TRASH_TOO_SLOW_OR_LETHAL (TTK={mean_ttk}, win={win_rate})"
+    elif "boss" in sc["kind"]:
+        if mean_ttk < 2.0:
+            anomaly = f"BOSS_TRIVIAL_MELT (mean TTK {mean_ttk} < 2.0T)"
+        elif win_rate < 0.70 and sc["kind"] == "boss_normal":
+            anomaly = f"NORMAL_BOSS_TOO_HARD (win={win_rate})"
+        elif win_rate < 0.45 and sc["kind"] == "boss_hard":
+            anomaly = f"HARD_BOSS_WALL (win={win_rate})"
+
+    return {
+        "label": sc["label"],
+        "dungeon_id": sc["dungeon_id"],
+        "kind": sc["kind"],
+        "player_level": sc["level"],
+        "party_size": sc["party"],
+        "trials": trials,
+        "win_rate": win_rate,
+        "ttk": t_stats,
+        "mean_party_hp_pct": round(sum(rem_hps) / len(rem_hps), 3),
+        "anomaly": anomaly,
+    }
+
+
+def _run_festival_tier(bundle: TableBundle, token: int, fbrow: dict[str, Any]) -> dict[str, Any]:
+    """节日守护兽的一档,用该档等级段中点的玩家打 60 局。"""
+    activity = bundle.rows("FestivalBeastActivity")[0]
+    festival_meta = {"festival": {
+        "lead": int(activity["telegraph_lead_rounds"]), "first": int(activity["first_heavy_round"]),
+        "cycle": int(activity["cycle_rounds"]), "heavy_pct": int(activity["heavy_damage_percent"]),
+    }}
+    min_lv = int(fbrow["min_level"])
+    max_lv = int(fbrow["max_level"])
+    if min_lv > K_MAX_LEVEL:
+        # 档位按玩家等级选(FindTierForLevel),最低等级高于等级上限的档位现在进不去:不跑、不进结论(「〇之三」第 9 项)
+        return {
+            "tier_id": int(fbrow["id"]),
+            "level_range": f"{min_lv}-{max_lv}",
+            "reachable": False,
+            "trials": 0,
+            "note": f"min_level {min_lv} > level cap {K_MAX_LEVEL}",
+        }
+    test_lv = min(K_MAX_LEVEL, (min_lv + max_lv) // 2)
+    enh = min(10, max(0, (test_lv // 10) + 1))
+    fb_rng = scenario_rng(token, f"festival_T{fbrow['id']}")
+    wins = 0
+    fb_turns: list[float] = []
+    for i in range(60):
+        p = build_player_actor(bundle, actor_id=1, team=0, class_id=1 + (i % 3 == 1), level=test_lv, enhance_level=enh)
+        pet = build_pet_actor(bundle, actor_id=2, team=0, owner_id=1, pet_id=18, owner_level=test_lv)
+        boss = CombatActor(
+            actor_id=900,
+            name=f"FestivalBeast_T{fbrow['id']}",
+            team=1,
+            actor_type="monster",
+            level=test_lv,
+            max_hp=int(fbrow["boss_health"]),
+            hp=int(fbrow["boss_health"]),
+            max_mp=0,
+            mp=0,
+            phys_atk=int(fbrow["boss_physical_attack"]),
+            mag_atk=0,
+            defense=int(fbrow["boss_defense"]),
+            armor=0,
+            strength=0,
+            speed=int(fbrow["boss_speed"]),
+            crit_chance=0,
+            resist_pct=int(fbrow["boss_resistance"]),
+            is_boss=True,
+            monster_table_id=108,
+        )
+        res = simulate_battle(bundle, [p, pet], [boss], fb_rng, is_pvp=False,
+                              max_rounds=int(activity["round_limit"]), boss_meta=festival_meta)
+        fb_turns.append(float(res["rounds"]))
+        if res["winner"] == "A":
+            wins += 1
+    return {
+        "tier_id": int(fbrow["id"]),
+        "level_range": f"{min_lv}-{max_lv}",
+        "reachable": True,
+        "trials": 60,
+        "tested_player_level": test_lv,
+        "win_rate": round(wins / 60, 4),
+        "mean_ttk": round(sum(fb_turns) / len(fb_turns), 2),
+    }
+
+
+# 四个门派单人都要打得过、又不能一刀秒的副本:(副本, 等级, 强化)。每个副本量适用等级的两头,不能只量一个代表等级——
+# 第三轮只按 25～30 级给 2 号副本加血、只按 15 级给野外加血,结果 10 级过不了 2 号副本、1～2 级进野外必败(第四轮)。
+# 首领试炼 101 另量 7、9 级:玩家 10 级战力跳一档,怪物在 5～10 级若是一条直线往上长,这几级反而最难。
+CLASS_SOLO_CHECKS = [
+    (2, 10, 0), (2, 25, 5),
+    (202, 1, 0), (202, 15, 3), (202, 85, 10),
+    (215, 1, 0), (215, 40, 6), (215, 85, 10),
+    (101, 1, 0), (101, 7, 0), (101, 9, 0),
+]
+
+
+def run_class_solo(bundle: TableBundle, token: int, dungeon_id: int, level: int, enhance: int, cid: int,
+                   battles: int = 100) -> dict[str, Any]:
+    """一个门派带宝宝单人打一个副本。"""
+    rng = scenario_rng(token, f"class_solo_{dungeon_id}_{level}_{cid}")
+    wins = rounds = 0
+    for _ in range(battles):
+        p = build_player_actor(bundle, 1, 0, cid, level=level, enhance_level=enhance, archetype="healer" if cid == 3 else "burst")
+        pet = build_pet_actor(bundle, 2, 0, 1, pet_id=18 if cid != 2 else 6, owner_level=level)
+        ms, meta = build_dungeon_monsters(bundle, dungeon_id, party_size=1, ref_level=level)
+        res = simulate_battle(bundle, [p, pet], ms, rng, is_pvp=False, max_rounds=meta["round_limit"], boss_meta=meta)
+        rounds += res["rounds"]
+        wins += res["winner"] == "A"
+    return {"dungeon_id": dungeon_id, "level": level, "class_id": cid,
+            "win_rate": round(wins / battles, 4), "mean_ttk": round(rounds / battles, 2)}
+
+
+PRESET_PAIRS = [(char_preset, pet_preset) for char_preset in (101, 102, 103) for pet_preset in (201, 202, 203)]
+RESCUE_FAST_ROUNDS = 6  # 护卫救援「6 回合速援」印(TrialJournalSeal);设计承诺免费预设的任何组合都能拿到
+
+
+def run_guardian_rescue(bundle: TableBundle, token: int, pairs: list[tuple[int, int]], team_size: int,
+                        battles: int = 100) -> dict[str, Any]:
+    """一支队伍打护卫救援(副本 109),每人从 pairs 里随机抽一组免费预设;给一组就固定用它。
+
+    这个玩法单人、组队都强制用免费预设开局(match 的 ResolveFreePresetContext、freezeFreePresetFormationContextTx),
+    人物恒为 RankedRule.competitive_level 级,和玩家自己的等级、装备无关。第四轮先拿玩家自己的角色标定,
+    把首领气血加到九种组合里六种打不过。
+    """
+    rng = scenario_rng(token, f"guardian_rescue_{team_size}_{pairs}")
+    level = int(bundle.rows("RankedRule")[0]["competitive_level"])
+    wins = fast_wins = rounds = 0
+    for _ in range(battles):
+        party: list[CombatActor] = []
+        for slot in range(team_size):
+            party.extend(build_ranked_preset_actors(bundle, *rng.choice(pairs), 0, 1 + slot * 10, level))
+        monsters, meta = build_dungeon_monsters(bundle, 109, party_size=team_size, ref_level=level)
+        res = simulate_battle(bundle, party, monsters, rng, is_pvp=False, max_rounds=meta["round_limit"], boss_meta=meta)
+        won = res["winner"] == "A"
+        wins += won
+        fast_wins += won and res["rounds"] <= RESCUE_FAST_ROUNDS
+        rounds += res["rounds"]
+    return {"presets": "+".join(map(str, pairs[0])) if len(pairs) == 1 else "random", "team_size": team_size,
+            "trials": battles, "win_rate": round(wins / battles, 4), "win_rate_within_6_rounds": round(fast_wins / battles, 4),
+            "mean_ttk": round(rounds / battles, 2)}
+
+
+def run_pve_monte_carlo(bundle: TableBundle, rng: random.Random, n_battles: int = 5000, pool: Any = None) -> dict[str, Any]:
     """Run n_battles PvE Monte Carlo encounters across dungeons, player levels, and FestivalBeast."""
     scenarios = [
         # Classic / Wild trash dungeons
@@ -1534,334 +960,495 @@ def run_pve_monte_carlo(bundle: TableBundle, rng: random.Random, n_battles: int 
         {"label": "BT114_WildBell_Lv60_3Man", "dungeon_id": 114, "level": 60, "enhance": 8, "party": 3, "kind": "boss_normal"},
         {"label": "BT115_WildTide_Lv60_3Man", "dungeon_id": 115, "level": 60, "enhance": 8, "party": 3, "kind": "boss_normal"},
     ]
+    token = rng.getrandbits(64)
     per_sc = max(1, n_battles // len(scenarios))
-    results: list[dict[str, Any]] = []
-    total_run = 0
-
-    for sc in scenarios:
-        wins = 0
-        turns: list[float] = []
-        win_turns: list[float] = []
-        rem_hps: list[float] = []
-        for i in range(per_sc):
-            cls_seq = [1, 2, 4, 3, 1]
-            party_actors: list[CombatActor] = []
-            for p_idx in range(sc["party"]):
-                cid = cls_seq[p_idx % len(cls_seq)] if sc["party"] > 1 else (1 + (i % 4))
-                # Use class 1/2/4 mainly for solo, full comp for 3/5 man
-                if sc["party"] == 1 and cid == 3:
-                    cid = 1  # Healer solo fights slower; also test separately below!
-                p = build_player_actor(
-                    bundle,
-                    actor_id=1 + p_idx * 10,
-                    team=0,
-                    class_id=cid,
-                    level=sc["level"],
-                    enhance_level=sc["enhance"],
-                    archetype="healer" if cid == 3 else "burst",
-                )
-                pet = build_pet_actor(bundle, actor_id=2 + p_idx * 10, team=0, owner_id=p.actor_id, pet_id=18 if cid != 2 else 6, owner_level=sc["level"])
-                party_actors.extend([p, pet])
-            monsters, meta = build_dungeon_monsters(bundle, sc["dungeon_id"], party_size=sc["party"], ref_level=sc["level"])
-            res = simulate_battle(bundle, party_actors, monsters, rng, is_pvp=False, max_rounds=meta["round_limit"], boss_meta=meta)
-            total_run += 1
-            turns.append(float(res["rounds"]))
-            rem_hps.append(float(res["a_hp_pct"]))
-            if res["winner"] == "A":
-                wins += 1
-                win_turns.append(float(res["rounds"]))
-
-        t_stats = _pct_stats(turns)
-        win_rate = round(wins / per_sc, 4)
-        mean_ttk = t_stats["mean"]
-        anomaly = None
-        if sc["kind"] == "trash":
-            if mean_ttk < 1.5:
-                anomaly = f"OVERKILL_ONE_ROUND (mean TTK {mean_ttk} < 1.5T target)"
-            elif mean_ttk > 3.0 or win_rate < 0.90:
-                anomaly = f"TRASH_TOO_SLOW_OR_LETHAL (TTK={mean_ttk}, win={win_rate})"
-        elif "boss" in sc["kind"]:
-            if mean_ttk < 2.0:
-                anomaly = f"BOSS_TRIVIAL_MELT (mean TTK {mean_ttk} < 2.0T)"
-            elif win_rate < 0.70 and sc["kind"] == "boss_normal":
-                anomaly = f"NORMAL_BOSS_TOO_HARD (win={win_rate})"
-            elif win_rate < 0.45 and sc["kind"] == "boss_hard":
-                anomaly = f"HARD_BOSS_WALL (win={win_rate})"
-
-        results.append({
-            "label": sc["label"],
-            "dungeon_id": sc["dungeon_id"],
-            "kind": sc["kind"],
-            "player_level": sc["level"],
-            "party_size": sc["party"],
-            "trials": per_sc,
-            "win_rate": win_rate,
-            "ttk": t_stats,
-            "mean_party_hp_pct": round(sum(rem_hps) / len(rem_hps), 3),
-            "anomaly": anomaly,
-        })
-
-    # FestivalBeast Tiers 1..8 check (each tested at its tier midpoint level)
-    fb_results: list[dict[str, Any]] = []
-    for fbrow in bundle.rows("FestivalBeastTier"):
-        min_lv = int(fbrow["min_level"])
-        max_lv = int(fbrow["max_level"])
-        test_lv = min(85, (min_lv + max_lv) // 2)  # Capped at player max level 85!
-        enh = min(10, max(0, (test_lv // 10) + 1))
-        wins = 0
-        fb_turns: list[float] = []
-        for i in range(60):
-            p = build_player_actor(bundle, actor_id=1, team=0, class_id=1 + (i % 3 == 1), level=test_lv, enhance_level=enh)
-            pet = build_pet_actor(bundle, actor_id=2, team=0, owner_id=1, pet_id=18, owner_level=test_lv)
-            boss = CombatActor(
-                actor_id=900,
-                name=f"FestivalBeast_T{fbrow['id']}",
-                team=1,
-                actor_type="monster",
-                level=test_lv,
-                max_hp=int(fbrow["boss_health"]),
-                hp=int(fbrow["boss_health"]),
-                max_mp=9999,
-                mp=9999,
-                phys_atk=int(fbrow["boss_physical_attack"]),
-                mag_atk=0,
-                defense=int(fbrow["boss_defense"]),
-                armor=0,
-                strength=0,
-                speed=int(fbrow["boss_speed"]),
-                crit_chance=0,
-                mag_crit_chance=0,
-                resist_pct=int(fbrow["boss_resistance"]),
-                is_boss=True,
-                monster_table_id=108,
-            )
-            res = simulate_battle(bundle, [p, pet], [boss], rng, is_pvp=False, max_rounds=12)
-            total_run += 1
-            fb_turns.append(float(res["rounds"]))
-            if res["winner"] == "A":
-                wins += 1
-        fb_results.append({
-            "tier_id": int(fbrow["id"]),
-            "level_range": f"{min_lv}-{max_lv}",
-            "tested_player_level": test_lv,
-            "win_rate": round(wins / 60, 4),
-            "mean_ttk": round(sum(fb_turns) / len(fb_turns), 2),
-        })
-
-    # Also test Class 1..4 solo PvE speed on Lv 30 D2 (M6, M7)
-    class_pve: dict[int, dict[str, Any]] = {}
-    for cid in (1, 2, 3, 4):
-        c_wins = 0
-        c_turns: list[float] = []
-        for _ in range(100):
-            p = build_player_actor(bundle, 1, 0, cid, level=30, enhance_level=6, archetype="healer" if cid == 3 else "burst")
-            pet = build_pet_actor(bundle, 2, 0, 1, pet_id=18 if cid != 2 else 6, owner_level=30)
-            ms, meta = build_dungeon_monsters(bundle, 2, party_size=1, ref_level=30)
-            res = simulate_battle(bundle, [p, pet], ms, rng, is_pvp=False, max_rounds=20)
-            total_run += 1
-            c_turns.append(float(res["rounds"]))
-            if res["winner"] == "A":
-                c_wins += 1
-        class_pve[cid] = {"win_rate": round(c_wins / 100, 4), "mean_ttk": round(sum(c_turns) / len(c_turns), 2)}
-
+    results = run_tasks(bundle, pool, _run_pve_scenario, [(token, sc, per_sc) for sc in scenarios])
+    fb_results = run_tasks(bundle, pool, _run_festival_tier, [(token, fbrow) for fbrow in bundle.rows("FestivalBeastTier")])
+    class_solo = run_tasks(bundle, pool, run_class_solo, [(token, *check, cid) for check in CLASS_SOLO_CHECKS for cid in (1, 2, 3, 4)])
+    rescue = run_tasks(bundle, pool, run_guardian_rescue,
+                       [(token, [pair], 1) for pair in PRESET_PAIRS] + [(token, PRESET_PAIRS, size) for size in (2, 3, 4, 5)])
     return {
-        "total_pve_battles": total_run,
+        "total_pve_battles": (per_sc * len(scenarios) + sum(row["trials"] for row in fb_results + rescue)
+                              + 100 * len(class_solo)),
         "scenarios": results,
         "festival_beast_tiers": fb_results,
-        "class_solo_d2_lv30": class_pve,
+        "class_solo": class_solo,
+        "guardian_rescue": rescue,
     }
+
+
+def _team_win_share(res: dict[str, Any], team: int) -> float:
+    """本局记给 team 边(0 = A, 1 = B)的胜场:赢 1、平 0.5、输 0。"""
+    if res["winner"] == "DRAW":
+        return 0.5
+    return 1.0 if res["winner"] == ("A" if team == 0 else "B") else 0.0
+
+
+def _play_matchup_task(
+    bundle: TableBundle, builder: Any, i: int, j: int, loadout: int, battles: int, max_rounds: int, seed: str,
+) -> tuple[float, int, list[tuple[int, int, float]]]:
+    """有序对 (i, j) 的一段对局,i 在 A 边:返回 A 边胜场、回合数合计,以及每局的 (A 边阵法, B 边阵法, A 边得分)。"""
+    rng = random.Random(seed)
+    a_won = 0.0
+    rounds = 0
+    formations: list[tuple[int, int, float]] = []
+    for _ in range(battles):
+        ta = [jitter_stats(a, rng) for a in builder(bundle, i, 0, 100, rng, loadout)]
+        tb = [jitter_stats(a, rng) for a in builder(bundle, j, 1, 500, rng, loadout)]
+        res = simulate_battle(bundle, ta, tb, rng, is_pvp=True, max_rounds=max_rounds)
+        share = _team_win_share(res, 0)
+        a_won += share
+        rounds += res["rounds"]
+        formations.append((ta[0].formation_id, tb[0].formation_id, share))
+    return a_won, rounds, formations
 
 
 def _run_matrix_matchups(
     names: list[str],
-    builder_fn,
+    builder: Any,
     bundle: TableBundle,
-    rng: random.Random,
+    seed: str,
     battles_per_pair: int,
     max_rounds: int = 20,
+    school_groups: dict[str, list[list[str]]] | None = None,
+    formation_names: dict[int, str] | None = None,
+    loadouts: tuple[str, ...] = ("",),
+    pairs: list[tuple[int, int]] | None = None,
+    pool: Any = None,
 ) -> dict[str, Any]:
-    n = len(names)
-    wins = [[0] * n for _ in range(n)]
+    """每个有序对 (i, j) 打 battles_per_pair 局,i 在 A 边;两边单位都加 jitter_stats 的属性离散。
+
+    builder(bundle, 条目, 边, 起始实体号, 随机数, 配装档) 造一队,要能被 pickle(模块顶层函数或它的 partial)。
+    pairs 不给时所有条目两两互打;给了就只打这些有序对,两个方向都要列。
+
+    矩阵格子是 i 作 A 边打 j 的胜率。综合胜率按双向算:i 作 A 边的胜场加上 (j, i) 那组里 i 作 B 边的胜场,
+    除以两边总局数。以前只算 A 边,同样的局数只用了一半样本,还混进了 A、B 边的先后偏差(「〇之三」第 10 项)。
+
+    school_groups 按质量门禁四的原意判 8% 线:组名 → 每个条目所含的流派(门派、预设或流派队)。
+    一个流派的胜率 = 含它的全部条目的双向胜场之和 / 局数之和;同一条目里出现两次只算一次。
+    给了 school_groups 时,exceeds_8pct_gate 按各组流派极差的最大值判,组合层面的极差只作参考(第四轮)。
+
+    formation_names 给了时(造队函数每局给每队随机摆一种阵法),多一组「阵法」,和流派用同一条线:
+    一种阵法的胜率 = 摆它的一方的胜场 / 局数,双方摆同一种阵法的局不算。
+
+    loadouts 是双方共用的配装档(如「不带通用开场 / 三开场齐备」),每个有序对的局数平均分给各档;
+    多于一档时另给 by_loadout,列出每一档单独的流派胜率与极差。
+    """
+    pairs = pairs or [(i, j) for i in range(len(names)) for j in range(len(names)) if i != j]
+    assert battles_per_pair % len(loadouts) == 0, "battles_per_pair must split evenly across loadouts"
+    tasks = [(builder, i, j, v, battles, max_rounds, f"{seed}/{i}/{j}/{v}/{k}")
+             for i, j in pairs for v in range(len(loadouts))
+             for k, battles in enumerate(_split_battles(battles_per_pair // len(loadouts)))]
+    cells: dict[tuple[int, int, int], list[float]] = defaultdict(lambda: [0.0, 0])  # (配装档, i, j) → [A 边胜场, 局数]
+    formation_won: dict[int, float] = defaultdict(float)
+    formation_played: dict[int, int] = defaultdict(int)
     rounds_sum = 0
-    total = 0
-    for i in range(n):
-        for j in range(n):
-            if i == j:
+    for task, (a_won, rounds, formations) in zip(tasks, run_tasks(bundle, pool, _play_matchup_task, tasks), strict=True):
+        _, i, j, v, battles, *_ = task
+        cells[v, i, j][0] += a_won
+        cells[v, i, j][1] += battles
+        rounds_sum += rounds
+        for form_a, form_b, share in formations:
+            if form_a != form_b:
+                for form, won in ((form_a, share), (form_b, 1.0 - share)):
+                    formation_won[form] += won
+                    formation_played[form] += 1
+
+    def rates(schools: list[list[str]], loadout: int | None = None) -> tuple[dict[str, float], int]:
+        """每个流派的双向综合胜率,以及出场最少的流派的局数。"""
+        won: dict[str, float] = defaultdict(float)
+        played: dict[str, int] = defaultdict(int)
+        for (v, i, j), (a_won, battles) in cells.items():
+            if loadout is not None and v != loadout:
                 continue
-            for k in range(battles_per_pair):
-                # Alternate first-mover symmetry cleanly (speed breaks ties stochastically)
-                ta = builder_fn(i, team=0, base_id=100)
-                tb = builder_fn(j, team=1, base_id=500)
-                res = simulate_battle(bundle, ta, tb, rng, is_pvp=True, max_rounds=max_rounds)
-                total += 1
-                rounds_sum += res["rounds"]
-                if res["winner"] == "A":
-                    wins[i][j] += 1
-                elif res["winner"] == "DRAW":
-                    wins[i][j] += 0.5
-    matrix: dict[str, dict[str, float]] = {}
-    overall: dict[str, float] = {}
-    for i, ni in enumerate(names):
-        row = {}
-        tot_w = 0.0
-        tot_g = 0
-        for j, nj in enumerate(names):
-            if i == j:
-                row[nj] = 0.500
-            else:
-                wr = wins[i][j] / battles_per_pair
-                row[nj] = round(wr, 4)
-                tot_w += wins[i][j]
-                tot_g += battles_per_pair
-        matrix[ni] = row
-        overall[ni] = round(tot_w / max(1, tot_g), 4)
-    vals = list(overall.values())
-    spread = round(max(vals) - min(vals), 4) if vals else 0.0
-    return {
+            for entry, share in ((i, a_won), (j, battles - a_won)):
+                for school in set(schools[entry]):
+                    won[school] += share
+                    played[school] += battles
+        return {k: round(won[k] / played[k], 4) for k in sorted(played)}, min(played.values())
+
+    def spread(values: dict[str, float]) -> float:
+        return round(max(values.values()) - min(values.values()), 4)
+
+    def stderr(battles: int) -> float:
+        """单个综合胜率的抽样标准差上限(真实胜率 50% 时),判 8% 线前先看它够不够小。"""
+        return round(math.sqrt(0.25 / battles), 4)
+
+    overall, games_per_entry = rates([[name] for name in names])
+    matrix: dict[str, dict[str, float]] = {name: {name: 0.5} for name in names}
+    for i, j in pairs:
+        a_won, battles = (sum(cells[v, i, j][part] for v in range(len(loadouts))) for part in (0, 1))
+        matrix[names[i]][names[j]] = round(a_won / battles, 4)
+    total = len(pairs) * battles_per_pair
+    result: dict[str, Any] = {
         "battles": total,
-        "mean_rounds": round(rounds_sum / max(1, total), 2),
+        "mean_rounds": round(rounds_sum / total, 2),
         "matrix": matrix,
-        "overall_win_rate": overall,
-        "win_rate_spread": spread,
-        "exceeds_8pct_gate": spread > 0.08,
+        "overall_win_rate": {name: overall[name] for name in names},
+        "games_per_entry": games_per_entry,
+        "overall_stderr": stderr(games_per_entry),
+        "win_rate_spread": spread(overall),
+        "exceeds_8pct_gate": spread(overall) > 0.08,
+    }
+    if school_groups:
+        school_rates: dict[str, dict[str, float]] = {}
+        school_stderr: dict[str, float] = {}
+        for group, schools in school_groups.items():
+            assert len(schools) == len(names), group
+            school_rates[group], battles = rates(schools)
+            school_stderr[group] = stderr(battles)
+        if formation_names:
+            school_rates["阵法"] = {formation_names[f]: round(formation_won[f] / formation_played[f], 4)
+                                  for f in sorted(formation_played)}
+            school_stderr["阵法"] = stderr(min(formation_played.values()))
+        result["school_win_rate"] = school_rates
+        result["school_spread"] = {group: spread(values) for group, values in school_rates.items()}
+        result["school_stderr"] = school_stderr
+        result["exceeds_8pct_gate"] = max(result["school_spread"].values()) > 0.08
+        if len(loadouts) > 1:
+            result["by_loadout"] = {}
+            for v, loadout in enumerate(loadouts):
+                per_group = {group: rates(schools, v) for group, schools in school_groups.items()}
+                result["by_loadout"][loadout] = {
+                    "school_win_rate": {group: values for group, (values, _) in per_group.items()},
+                    "school_spread": {group: spread(values) for group, (values, _) in per_group.items()},
+                    "school_stderr": {group: stderr(battles) for group, (_, battles) in per_group.items()},
+                }
+    return result
+
+
+PresetPicks = list[tuple[int, int]]  # 一侧每名玩家选的 (人物预设, 宝宝预设)
+
+
+def _play_mixed_preset_task(
+    bundle: TableBundle, chars: tuple[int, ...], pets: tuple[int, ...], team_size: int, polarity: bool, pairs: int, seed: str,
+) -> list[tuple[PresetPicks, PresetPicks, float, int]]:
+    """抽 pairs 组双方选择,左右互换各打一局:返回每局的 (A 边选择, B 边选择, A 边得分, 回合数)。"""
+    rng = random.Random(seed)
+
+    def build(picks: PresetPicks, team: int, base_id: int) -> list[CombatActor]:
+        actors: list[CombatActor] = []
+        for slot, (char_preset, pet_preset) in enumerate(picks):
+            actors.extend(build_ranked_preset_actors(bundle, char_preset, pet_preset, team, base_id + slot * 2, 30))
+        return [jitter_stats(a, rng) for a in actors]
+
+    records: list[tuple[PresetPicks, PresetPicks, float, int]] = []
+    for _ in range(pairs):
+        sides = [[(rng.choice(chars), rng.choice(pets)) for _slot in range(team_size)] for _side in range(2)]
+        for left, right in ((sides[0], sides[1]), (sides[1], sides[0])):
+            res = simulate_battle(bundle, build(left, 0, 100), build(right, 1, 500), rng, is_pvp=True, polarity=polarity)
+            records.append((left, right, _team_win_share(res, 0), res["rounds"]))
+    return records
+
+
+def _run_mixed_preset_teams(
+    bundle: TableBundle,
+    seed: str,
+    preset_names: dict[int, str],
+    chars: tuple[int, ...],
+    pets: tuple[int, ...],
+    team_size: int,
+    polarity: bool,
+    pairs: int,
+    pool: Any = None,
+) -> dict[str, Any]:
+    """论剑多人局:每侧每名玩家独立均匀地抽人物预设和宝宝预设,同一抽样左右互换各打一局。
+
+    预设胜率 = 含它的那侧胜场按出场人次合计 / 出场人次(一侧两人选同一预设算两人次)。
+    标准差按「含该预设的侧数」估:同侧几人次的胜负完全相关,按人次算会偏乐观。
+    """
+    groups = ("人物预设", "宝宝预设")
+    won: dict[str, dict[str, float]] = {g: defaultdict(float) for g in groups}
+    played: dict[str, dict[str, int]] = {g: defaultdict(int) for g in groups}
+    sides_with: dict[str, dict[str, int]] = {g: defaultdict(int) for g in groups}
+    tasks = [(chars, pets, team_size, polarity, count, f"{seed}/{k}") for k, count in enumerate(_split_battles(pairs))]
+    records = [record for chunk in run_tasks(bundle, pool, _play_mixed_preset_task, tasks) for record in chunk]
+    for left, right, a_share, _rounds in records:
+        for picks, share in ((left, a_share), (right, 1.0 - a_share)):
+            for index, group in enumerate(groups):
+                for pick in picks:
+                    won[group][preset_names[pick[index]]] += share
+                    played[group][preset_names[pick[index]]] += 1
+                for name in {preset_names[pick[index]] for pick in picks}:
+                    sides_with[group][name] += 1
+    school_rates = {g: {k: round(won[g][k] / played[g][k], 4) for k in sorted(played[g])} for g in groups}
+    spreads = {g: round(max(v.values()) - min(v.values()), 4) for g, v in school_rates.items()}
+    return {
+        "battles": len(records),
+        "mean_rounds": round(sum(record[3] for record in records) / len(records), 2),
+        "sampling": f"each of {team_size} players per side draws presets independently; mirrored pairs",
+        "school_win_rate": school_rates,
+        "school_spread": spreads,
+        "school_stderr": {g: round(math.sqrt(0.25 / min(sides_with[g].values())), 4) for g in groups},
+        # 没有固定组合,组合层面的极差不存在;这里放各组流派极差的最大值,和门禁四同口径
+        "win_rate_spread": max(spreads.values()),
+        "exceeds_8pct_gate": max(spreads.values()) > 0.08,
     }
 
 
-def run_pvp_monte_carlo(bundle: TableBundle, rng: random.Random, n_battles: int = 5000) -> dict[str, Any]:
-    """Run >= 5,000 PvP battles across Ranked Presets, Class Skill Arena, Scroll Meta Builds, and +10 vs +15."""
-    total = 0
+def _play_series_task(bundle: TableBundle, battle_fn: Any, first_index: int, battles: int, seed: str) -> float:
+    rng = random.Random(seed)
+    return sum(battle_fn(bundle, first_index + k, rng) for k in range(battles))
 
-    # 1. Ranked Preset 1v1 + Pet (Lv 30 fair)
-    ranked_combos = [(101, 201), (102, 202), (103, 203)]
-    ranked_names = ["101破阵+201破甲", "102控场+202灵咒", "103守心+203护主"]
-    bpp_1 = max(120, (n_battles // 4) // 6)
-    ranked_1v1 = _run_matrix_matchups(
-        ranked_names,
-        lambda idx, team, base_id: build_ranked_preset_actors(bundle, ranked_combos[idx][0], ranked_combos[idx][1], team, base_id, 30),
-        bundle,
-        rng,
-        battles_per_pair=bpp_1,
-    )
-    total += ranked_1v1["battles"]
 
-    # 2. Class Arena 4x4 (Lv 60 standard +10 gear, Class skills + Pet)
-    class_names = ["破军(物理/金)", "玄霄(法群/火)", "丹心(治疗/木)", "逐风(高速/风)"]
-    bpp_2 = max(100, (n_battles // 3) // 12)
+def _series_win_rate(bundle: TableBundle, battle_fn: Any, trials: int, seed: str, pool: Any = None) -> float:
+    """同一种对局打 trials 局;battle_fn(bundle, 第几局, 随机数) 返回被考察一方的得分。"""
+    tasks = [(battle_fn, k * K_TASK_BATTLES, battles, f"{seed}/{k}") for k, battles in enumerate(_split_battles(trials))]
+    return round(sum(run_tasks(bundle, pool, _play_series_task, tasks)) / trials, 4)
 
-    def build_class_team(idx: int, team: int, base_id: int) -> list[CombatActor]:
-        cid = idx + 1
-        p = build_player_actor(
-            bundle, base_id, team, cid, level=60, enhance_level=10,
-            archetype="healer" if cid == 3 else "burst",
-        )
-        pet_id = 18 if cid in (1, 4) else (6 if cid == 2 else 12)
-        pet_skills = [10002, 13005] if cid in (1, 4) else ([10006, 13006] if cid == 2 else [10010, 11006])
-        pet = build_pet_actor(bundle, base_id + 1, team, base_id, pet_id, 60, skill_ids=pet_skills)
-        return [p, pet]
 
-    class_1v1_lv60 = _run_matrix_matchups(class_names, build_class_team, bundle, rng, battles_per_pair=bpp_2)
-    total += class_1v1_lv60["battles"]
+# ---------------------------------------------------------------- 论剑预设(30 级)
+PRESET_NAMES = {101: "101破阵", 102: "102控场", 103: "103守心", 201: "201破甲", 202: "202灵咒", 203: "203护主"}
 
-    # 2b. Also run 3v3 Class Squads at Lv 60 (to properly evaluate healer Class 3 丹心 in party format!)
-    squad_defs = [
-        ("双破军+丹心", [1, 1, 3]),
-        ("破军+玄霄+丹心", [1, 2, 3]),
-        ("双玄霄+丹心", [2, 2, 3]),
-        ("逐风+破军+丹心", [4, 1, 3]),
-        ("纯攻速三核(破+玄+风)", [1, 2, 4]),
+
+def _build_ranked_pair(pairs: list[tuple[int, int]], bundle: TableBundle, idx: int, team: int, base_id: int,
+                       rng: random.Random, loadout: int) -> list[CombatActor]:
+    return build_ranked_preset_actors(bundle, pairs[idx][0], pairs[idx][1], team, base_id, 30)
+
+
+def run_ranked_preset_1v1(bundle: TableBundle, token: int, n_battles: int, pool: Any = None) -> dict[str, Any]:
+    """论剑免费预设(30 级,人宠两两配对)。
+
+    RankedPreset.min_pvp_team_size 大于 1 的预设(103 守心、203 护主)只在每侧 3 人及以上的对人局开放:
+    1V1 矩阵只放其余组合,支援组合在 3V3 的预设队伍里出场。人物预设与宝宝预设在论剑里各选各的,
+    所以把可选的两类预设交叉配对,按人物预设、宝宝预设各自合计(门禁四)。
+    """
+    presets = bundle.by_id("RankedPreset")
+    solo = [p for p in PRESET_NAMES if int(presets[p].get("min_pvp_team_size", 0) or 0) <= 1]
+    pairs = [(c, p) for c in solo if c < 200 for p in solo if p > 200]
+    return _run_matrix_matchups(
+        [f"{PRESET_NAMES[c]}+{PRESET_NAMES[p]}" for c, p in pairs], partial(_build_ranked_pair, pairs), bundle,
+        f"{token}/ranked_preset_1v1_lv30", max(60, (n_battles // 4) // (len(pairs) * (len(pairs) - 1))),
+        school_groups={"人物预设": [[PRESET_NAMES[c]] for c, _ in pairs], "宝宝预设": [[PRESET_NAMES[p]] for _, p in pairs]},
+        pool=pool)
+
+
+def run_ranked_preset_teams(bundle: TableBundle, token: int, key: str, team_size: int, polarity: bool, pairs: int,
+                            pool: Any = None) -> dict[str, Any]:
+    """免费预设的多人局(30 级):每侧每名玩家和真实对局一样各选各的,人物预设、宝宝预设各自独立均匀地抽(第四轮)。
+
+    以前全队同一套宝宝预设,三只护主宝宝打三只输出宝宝是极端组合,不代表选护主的玩家平时的队伍。
+    """
+    return _run_mixed_preset_teams(bundle, f"{token}/{key}", PRESET_NAMES, chars=(101, 102, 103), pets=(201, 202, 203),
+                                   team_size=team_size, polarity=polarity, pairs=pairs, pool=pool)
+
+
+# ---------------------------------------------------------------- 门派(60 级 +10)
+DUEL_CLASSES = [(1, "破军(物理/金)"), (2, "玄霄(法群/火)"), (4, "逐风(高速/风)")]
+# 三个输出门派的出场结构要相同:各有一支双人队、两支搭配队和一支不带治疗的三人队。以前五支队里逐风只进两支,
+# 其中一支还是不带治疗的强攻队,门派胜率里混进了阵容优势(第四轮)。
+CLASS_SQUADS = [
+    ("双破军+丹心", [1, 1, 3]),
+    ("双玄霄+丹心", [2, 2, 3]),
+    ("双逐风+丹心", [4, 4, 3]),
+    ("破军+玄霄+丹心", [1, 2, 3]),
+    ("破军+逐风+丹心", [1, 4, 3]),
+    ("玄霄+逐风+丹心", [2, 4, 3]),
+    ("破军+玄霄+逐风", [1, 2, 4]),
+]
+CLASS_NAMES = {1: "破军", 2: "玄霄", 3: "丹心", 4: "逐风"}
+
+
+def _build_class_duelist(bundle: TableBundle, idx: int, team: int, base_id: int, rng: random.Random, loadout: int) -> list[CombatActor]:
+    cid = DUEL_CLASSES[idx][0]
+    player = build_player_actor(bundle, base_id, team, cid, level=60, enhance_level=10, archetype="burst")
+    # 学了物理技能的宝宝按物理方案加点(玩家照技能手动加);法系宝宝用种类的自动加点方案
+    if cid == 2:
+        pet = build_pet_actor(bundle, base_id + 1, team, base_id, 6, 60, skill_ids=[10006, 13006])
+    else:
+        pet = build_pet_actor(bundle, base_id + 1, team, base_id, 18, 60, skill_ids=[10002, 13005],
+                              weights=auto_plan_weights(bundle, K_PET_PLAN_PHYSICAL))
+    return [player, pet]
+
+
+def run_class_arena_1v1(bundle: TableBundle, token: int, n_battles: int, pool: Any = None) -> dict[str, Any]:
+    """门派 1v1(门派技 + 宝宝)。只比三个伤害门派:丹心是治疗门派,单挑结构性弱,
+    作为已接受的取舍记在设计文档里,不进 1v1 极差(「〇之三」第 6 项)。
+    只有三个门派,对局数少;单局又快,局数取 8 倍,把标准差压到 1 个百分点以内再判 8% 线。
+    """
+    return _run_matrix_matchups([name for _, name in DUEL_CLASSES], _build_class_duelist, bundle,
+                                f"{token}/class_arena_1v1_lv60", 8 * max(100, (n_battles // 3) // 12),
+                                school_groups={"门派": [[name] for _, name in DUEL_CLASSES]}, pool=pool)
+
+
+def _build_class_squad(bundle: TableBundle, idx: int, team: int, base_id: int, rng: random.Random, loadout: int) -> list[CombatActor]:
+    # 站位每局随机:大家满血时仿真玩家先打一号位,固定站位等于让某个门派专门挨第一轮集火(第四轮)
+    actors: list[CombatActor] = []
+    for slot, cid in enumerate(rng.sample(CLASS_SQUADS[idx][1], 3)):
+        uid = base_id + slot * 2
+        actors.append(build_player_actor(bundle, uid, team, cid, level=60, enhance_level=10,
+                                         archetype="healer" if cid == 3 else "burst"))
+        actors.append(build_pet_actor(bundle, uid + 1, team, uid, {1: 18, 2: 6, 3: 12, 4: 18}[cid], 60))
+    return actors
+
+
+def run_class_squad_3v3(bundle: TableBundle, token: int, n_battles: int, pool: Any = None) -> dict[str, Any]:
+    """门派 3v3:治疗门派在组队里评。局数是原来的 4 倍,配合双向综合胜率判 8% 线(「〇之三」第 10 项)。"""
+    return _run_matrix_matchups([name for name, _ in CLASS_SQUADS], _build_class_squad, bundle,
+                                f"{token}/class_squad_3v3_lv60", 4 * max(30, max(100, (n_battles // 3) // 12) // 2),
+                                school_groups={"门派": [[CLASS_NAMES[c] for c in cids] for _name, cids in CLASS_SQUADS]}, pool=pool)
+
+
+# ---------------------------------------------------------------- 自由战法 3v3(85 级 +10)
+# 组队口径(第四轮),让差距只来自流派打法本身:
+# - 每队都是一名物理输出、一名法系输出、一名治疗,领队占掉自己那一格,其余两格由同样的队友补齐,三只宝宝也相同;
+# - 领队技能栏 = 招牌技能 + 两本战法,伤害流派再带一个无冷却群攻,守服务端上限(被动 3、追击 1、开场 1);
+# - 阵法是全员免费、随时可换的,每队每局随机摆一种,不再按流派固定;
+# - 开场绝学对全队生效、一人只能带一招,所以分两档各打一半:只带招牌技,和三人各带一招通用开场(领队自带开场的不换)。
+ScrollLead = tuple[str, int, list[int], str]  # (名字, 门派, 技能栏, 打法)
+SCROLL_ARCHETYPES: list[ScrollLead] = [
+    ("物理爆发核(天崩+断盾+愈战)", 1, [10002, 10039, 16001, 12020, 12102], "burst"),
+    ("法术群爆核(归墟+紫霄+深谋)", 2, [10006, 10008, 10034, 12021, 12101], "burst"),
+    ("极致蓄力核(蓄锋+寻隙+断盾)", 1, [10115, 10111, 16001, 10002, 12024, 12102], "burst"),
+    ("全封控场队(混乱+封灵+冰封)", 4, [10002, 10023, 10020, 10038, 10033, 12102, 12026], "control"),
+    ("毒火引爆队(蚀骨+焚心+毒火)", 2, [10006, 10019, 10030, 10031, 12025, 12101], "burst"),
+    ("守心净阵队(净心+青莲+生生+映法)", 3, [14102, 10010, 10026, 10041, 12005, 12022], "healer"),
+]
+_PHYSICAL_MATE = (1, [10002, 10034, 10025, 12020], "burst")
+_MAGIC_MATE = (2, [10006, 10019, 10031, 12021], "burst")
+_HEALER_MATE = (3, [10010, 10033, 10040, 10026], "healer")
+SCROLL_MATES = {1: (_MAGIC_MATE, _HEALER_MATE), 4: (_MAGIC_MATE, _HEALER_MATE),
+                2: (_PHYSICAL_MATE, _HEALER_MATE), 3: (_PHYSICAL_MATE, _MAGIC_MATE)}  # 领队门派 → 两名队友
+FORMATION_NAMES = {1: "天覆阵", 2: "地载阵", 3: "风扬阵", 4: "云垂阵", 5: "虎翼阵"}
+OPENING_LOADOUTS = ("只带招牌技", "三开场齐备")
+TEAM_OPENINGS = (14002, 16011, 14101)  # 固阵待敌、合纵星阵、连击破绽:领队、两名队友依次带
+K_ABILITY_OPENING = 4  # Skill.ability_kind:开场绝学
+
+
+def season_attack_skills(bundle: TableBundle, season_id: int) -> dict[int, int]:
+    """某一季的免费直伤技:伤害类型 → 技能 id(每季物理、法术各一招)。"""
+    return {int(row.get("damage_type") or 0): int(row["id"]) for row in bundle.rows("Skill")
+            if int(row.get("season_id") or 0) == season_id and float(row.get("attack_multiplier") or 0)}
+
+
+def _build_scroll_team(season_id: int, bundle: TableBundle, idx: int, team: int, base_id: int,
+                       rng: random.Random, loadout: int) -> list[CombatActor]:
+    """season_id:开着哪一季,全队每人都自动会该季的同系免费直伤技;0 = 没有赛季。
+
+    免费技必须全员都带:只给一队的局面真实对局里不存在(第四轮曾这样标定,把法术免费技抬得过高)。
+    护盾、治疗类免费技不带:仿真玩家不会挑时机放,量出来的是它的失误,不是技能。
+    """
+    _, lead_class, lead_skills, lead_style = SCROLL_ARCHETYPES[idx]
+    season_attacks = season_attack_skills(bundle, season_id) if season_id else {}
+    formation_id = rng.choice(list(FORMATION_NAMES))
+    seats = [base_id + seat * 2 for seat in rng.sample(range(3), 3)]  # 站位每局随机,理由同 _build_class_squad
+    players: list[CombatActor] = []
+    for slot, (cid, skills, style) in enumerate(((lead_class, lead_skills, lead_style), *SCROLL_MATES[lead_class])):
+        kit = list(skills)
+        if season_attacks:
+            kit.append(season_attacks[PHYSICAL if cid in (1, 4) else MAGIC])
+        if loadout == 1 and all(int(bundle.by_id("Skill")[s].get("ability_kind") or 0) != K_ABILITY_OPENING for s in kit):
+            kit.append(TEAM_OPENINGS[slot])
+        players.append(build_player_actor(bundle, seats[slot], team, cid, 85, enhance_level=10, skills=kit,
+                                          formation_id=formation_id, archetype=style))
+    pets = [
+        build_pet_actor(bundle, seats[0] + 1, team, seats[0], 18, 85, skill_ids=[10002, 13005],
+                        weights=auto_plan_weights(bundle, K_PET_PLAN_PHYSICAL)),
+        build_pet_actor(bundle, seats[1] + 1, team, seats[1], 6, 85, skill_ids=[10006, 13006]),
+        build_pet_actor(bundle, seats[2] + 1, team, seats[2], 12, 85, skill_ids=[10010, 11006]),
     ]
-    squad_names = [s[0] for s in squad_defs]
+    return sorted(players + pets, key=lambda actor: actor.actor_id)
 
-    def build_class_squad(idx: int, team: int, base_id: int) -> list[CombatActor]:
-        team_list: list[CombatActor] = []
-        for s_i, cid in enumerate(squad_defs[idx][1]):
-            uid = base_id + s_i * 2
-            p = build_player_actor(
-                bundle, uid, team, cid, level=60, enhance_level=10,
-                archetype="healer" if cid == 3 else "burst",
-            )
-            pet_id = 18 if cid in (1, 4) else (6 if cid == 2 else 12)
-            pet = build_pet_actor(bundle, uid + 1, team, uid, pet_id, 60)
-            team_list.extend([p, pet])
-        return team_list
 
-    class_3v3_lv60 = _run_matrix_matchups(squad_names, build_class_squad, bundle, rng, battles_per_pair=max(30, bpp_2 // 2))
-    total += class_3v3_lv60["battles"]
+def run_scroll_meta_3v3(bundle: TableBundle, token: int, n_battles: int, pool: Any = None) -> dict[str, Any]:
+    """六个固定流派两两互打,没有赛季的环境。"""
+    names = [lead[0] for lead in SCROLL_ARCHETYPES]
+    return _run_matrix_matchups(names, partial(_build_scroll_team, 0), bundle, f"{token}/scroll_meta_3v3_lv85",
+                                8 * max(30, (n_battles // 3) // (len(names) * (len(names) - 1))),
+                                school_groups={"流派": [[name] for name in names]}, formation_names=FORMATION_NAMES,
+                                loadouts=OPENING_LOADOUTS, pool=pool)
 
-    # 3. Scroll Meta 3v3 Archetypes at Lv 85 +10
-    scroll_archetypes = [
-        ("物理爆发核(天崩+断盾+愈战)", 1, [10002, 10039, 16001, 12020, 12102], "burst", 1),
-        ("法术群爆核(归墟+紫霄+深谋)", 2, [10006, 10008, 10034, 12021, 12101], "burst", 5),
-        ("极致蓄力核(蓄锋+寻隙+断盾)", 1, [10115, 10111, 16001, 12024], "burst", 1),
-        ("全封控场队(封灵+混乱+冰封)", 4, [10020, 10023, 10038, 10033], "control", 3),
-        ("毒火引爆队(蚀骨+焚心+毒火)", 2, [10019, 10030, 10031, 12025], "burst", 5),
-        ("守心净阵队(净心+青莲+生生+映法)", 3, [14102, 10010, 10026, 10041], "healer", 2),
-        ("季节免费印(合纵+玄脉4技)", 1, [15101, 15103, 10033, 16011], "tactician", 4),
-    ]
-    scroll_names = [s[0] for s in scroll_archetypes]
-    bpp_3 = max(40, (n_battles // 3) // (len(scroll_names) * (len(scroll_names) - 1)))
 
-    def build_scroll_3v3(idx: int, team: int, base_id: int) -> list[CombatActor]:
-        _, lead_cls, sids, arch, form_id = scroll_archetypes[idx]
-        # Build 3v3 composition: 1 lead archetype + 1 off-DPS + 1 support/healer (with their pets)
-        p1 = build_player_actor(bundle, base_id, team, lead_cls, 85, enhance_level=10, skills=sids, formation_id=form_id, archetype=arch)
-        p2 = build_player_actor(bundle, base_id + 2, team, 1 if lead_cls != 1 else 2, 85, enhance_level=10, skills=[10002, 10034, 10025, 12020] if lead_cls != 1 else [10006, 10019, 10031, 12021], formation_id=form_id, archetype="burst")
-        p3 = build_player_actor(bundle, base_id + 4, team, 3, 85, enhance_level=10, skills=[10010, 10033, 10040, 10026], formation_id=form_id, archetype="healer")
-        pet1 = build_pet_actor(bundle, base_id + 1, team, base_id, 18, 85, skill_ids=[10002, 13005])
-        pet2 = build_pet_actor(bundle, base_id + 3, team, base_id + 2, 6, 85, skill_ids=[10006, 13006])
-        pet3 = build_pet_actor(bundle, base_id + 5, team, base_id + 4, 12, 85, skill_ids=[10010, 11006])
-        return [p1, pet1, p2, pet2, p3, pet3]
-
-    scroll_3v3_lv85 = _run_matrix_matchups(scroll_names, build_scroll_3v3, bundle, rng, battles_per_pair=bpp_3)
-    total += scroll_3v3_lv85["battles"]
-
-    # 4. +10 F2P vs +15 Heavy Investor Fairness Check & Brainless Spam Check
-    enh_trials = max(400, n_battles - total)
-    half = enh_trials // 2
-    p15_wins = 0.0
-    for i in range(half):
-        cid = 1 + (i % 4)
-        a = [
-            build_player_actor(bundle, 100, 0, cid, 85, enhance_level=15, archetype="healer" if cid == 3 else "burst"),
-            build_pet_actor(bundle, 101, 0, 100, 18, 85),
-        ]
-        b = [
-            build_player_actor(bundle, 200, 1, cid, 85, enhance_level=10, archetype="healer" if cid == 3 else "burst"),
-            build_pet_actor(bundle, 201, 1, 200, 18, 85),
-        ]
-        res = simulate_battle(bundle, a, b, rng, is_pvp=True)
-        total += 1
-        p15_wins += 1.0 if res["winner"] == "A" else (0.5 if res["winner"] == "DRAW" else 0.0)
-
-    # Degenerate brainless spam check: Skill 10039 天崩裂岳 spam vs Balanced Purify+Break tactic
-    spam_wins = 0.0
-    spam_trials = max(100, enh_trials - half)
-    for _ in range(spam_trials):
-        spammer = [
-            build_player_actor(bundle, 100, 0, 1, 85, enhance_level=10, skills=[10039, 10002, 12001, 12102], spam_skill_id=10039),
-            build_pet_actor(bundle, 101, 0, 100, 18, 85),
-        ]
-        tactician = [
-            build_player_actor(bundle, 200, 1, 1, 85, enhance_level=10, skills=[10002, 10034, 16005, 16007, 12023], archetype="tactician"),
-            build_pet_actor(bundle, 201, 1, 200, 12, 85, skill_ids=[10014, 11006]),
-        ]
-        res = simulate_battle(bundle, spammer, tactician, rng, is_pvp=True)
-        total += 1
-        spam_wins += 1.0 if res["winner"] == "A" else (0.5 if res["winner"] == "DRAW" else 0.0)
-
+def run_season_environment_3v3(bundle: TableBundle, token: int, n_battles: int, pool: Any = None) -> dict[str, Any]:
+    """逐季开放后的六个固定流派:人人都多一招本季免费直伤技,流派之间仍要打得平。没开放的赛季也量,换季时不用再调。"""
+    names = [lead[0] for lead in SCROLL_ARCHETYPES]
+    battles_per_pair = 2 * max(40, n_battles // 90)  # 两档开场各一半
+    by_season = {}
+    for season_id in (int(row["id"]) for row in bundle.rows("SeasonRule")):
+        played = _run_matrix_matchups(names, partial(_build_scroll_team, season_id), bundle, f"{token}/season_{season_id}_3v3_lv85",
+                                      battles_per_pair, school_groups={"流派": [[name] for name in names]},
+                                      loadouts=OPENING_LOADOUTS, pool=pool)
+        by_season[f"第{season_id}季"] = {
+            "battles": played["battles"], "mean_rounds": played["mean_rounds"], "school_win_rate": played["school_win_rate"]["流派"],
+            "spread": played["school_spread"]["流派"], "stderr": played["school_stderr"]["流派"]}
     return {
-        "total_pvp_battles": total,
-        "ranked_preset_1v1_lv30": ranked_1v1,
-        "class_arena_1v1_lv60": class_1v1_lv60,
-        "class_squad_3v3_lv60": class_3v3_lv60,
-        "scroll_meta_3v3_lv85": scroll_3v3_lv85,
+        "battles": sum(season["battles"] for season in by_season.values()),
+        "by_season": by_season,
+        "school_spread": {"各季流派": max(season["spread"] for season in by_season.values())},
+    }
+
+
+# ---------------------------------------------------------------- 养成公平与打法克制(85 级)
+def _fairness_battle(bundle: TableBundle, index: int, rng: random.Random) -> float:
+    """同门派镜像,+15 一方(A 边)的得分。"""
+    cid = 1 + (index % 4)
+    sides = [[jitter_stats(build_player_actor(bundle, base, team, cid, 85, enhance_level=enhance,
+                                              archetype="healer" if cid == 3 else "burst"), rng),
+              jitter_stats(build_pet_actor(bundle, base + 1, team, base, 18, 85), rng)]
+             for team, base, enhance in ((0, 100, 15), (1, 200, 10))]
+    return _team_win_share(simulate_battle(bundle, *sides, rng, is_pvp=True), 0)
+
+
+_SPAM_KIT = [10039, 10002, 12001, 12102]
+
+
+def _same_build_spam_battle(bundle: TableBundle, index: int, rng: random.Random) -> float:
+    """无脑连按 10039:双方同一套构建,一边能按就按,一边按局势选技,A、B 边轮换;返回连按方的得分。
+
+    原来的「伤害养成连按方对防御养成策略方」比的是两套养成,改记为养成克制,不再当连按判据(「〇之三」第 4 项)。
+    """
+    spam_team = index % 2
+    sides = [[jitter_stats(build_player_actor(bundle, base, team, 1, 85, enhance_level=10, skills=_SPAM_KIT,
+                                              spam_skill_id=10039 if team == spam_team else 0,
+                                              archetype="burst" if team == spam_team else "tactician"), rng),
+              jitter_stats(build_pet_actor(bundle, base + 1, team, base, 18, 85), rng)]
+             for team, base in ((0, 100), (1, 200))]
+    return _team_win_share(simulate_battle(bundle, *sides, rng, is_pvp=True), spam_team)
+
+
+def _build_counter_battle(bundle: TableBundle, index: int, rng: random.Random) -> float:
+    """养成克制:纯伤害构建连按 10039 打纯支援构建,返回伤害构建(A 边)的得分。"""
+    spammer = [
+        jitter_stats(build_player_actor(bundle, 100, 0, 1, 85, enhance_level=10, skills=_SPAM_KIT, spam_skill_id=10039), rng),
+        jitter_stats(build_pet_actor(bundle, 101, 0, 100, 18, 85), rng),
+    ]
+    tactician = [
+        jitter_stats(build_player_actor(bundle, 200, 1, 1, 85, enhance_level=10, skills=[10002, 10034, 16005, 16007, 12023],
+                                        archetype="tactician"), rng),
+        jitter_stats(build_pet_actor(bundle, 201, 1, 200, 12, 85, skill_ids=[10014, 11006]), rng),
+    ]
+    return _team_win_share(simulate_battle(bundle, spammer, tactician, rng, is_pvp=True), 0)
+
+
+def run_pvp_monte_carlo(bundle: TableBundle, rng: random.Random, n_battles: int = 5000, pool: Any = None) -> dict[str, Any]:
+    """Run the PvP suite: ranked presets, class arena, scroll meta builds, season free kits, and +10 vs +15 fairness."""
+    token = rng.getrandbits(64)
+    result: dict[str, Any] = {
+        "ranked_preset_1v1_lv30": run_ranked_preset_1v1(bundle, token, n_battles, pool),
+        "ranked_preset_3v3_lv30": run_ranked_preset_teams(bundle, token, "ranked_preset_3v3_lv30", 3, False,
+                                                          max(500, n_battles // 4), pool),
+        # 免费预设真正的主场:轮换玩法「物法易势」,5V5、物势与法势每两回合轮换、16 回合
+        "polarity_preset_5v5_lv30": run_ranked_preset_teams(bundle, token, "polarity_preset_5v5_lv30", 5, True,
+                                                            max(500, n_battles // 8), pool),
+        "class_arena_1v1_lv60": run_class_arena_1v1(bundle, token, n_battles, pool),
+        "class_squad_3v3_lv60": run_class_squad_3v3(bundle, token, n_battles, pool),
+        "scroll_meta_3v3_lv85": run_scroll_meta_3v3(bundle, token, n_battles, pool),
+        "season_environment_3v3_lv85": run_season_environment_3v3(bundle, token, n_battles, pool),
+    }
+    total = sum(block["battles"] for block in result.values())
+    # +15 对 +10 公平线:8 个百分点的红线要求置信区间明显窄于 ±8pp,2000 局约 ±2.2pp
+    fair_trials, spam_trials, counter_trials = 2000, 1000, 400
+    plus15 = _series_win_rate(bundle, _fairness_battle, fair_trials, f"{token}/fairness_plus15_vs_plus10_lv85", pool)
+    spam = _series_win_rate(bundle, _same_build_spam_battle, spam_trials, f"{token}/degenerate_spam_same_build", pool)
+    counter = _series_win_rate(bundle, _build_counter_battle, counter_trials, f"{token}/build_counter_spam_vs_tactician", pool)
+    return {
+        "total_pvp_battles": total + fair_trials + spam_trials + counter_trials,
+        **result,
         "fairness_plus15_vs_plus10_lv85": {
-            "trials": half,
-            "plus15_win_rate": round(p15_wins / max(1, half), 4),
-            "win_advantage_over_50pct": round(abs(p15_wins / max(1, half) - 0.5), 4),
+            "trials": fair_trials,
+            "plus15_win_rate": plus15,
+            "win_advantage_over_50pct": round(abs(plus15 - 0.5), 4),
         },
-        "degenerate_spam_10039_vs_tactician": {
-            "trials": spam_trials,
-            "spammer_win_rate": round(spam_wins / max(1, spam_trials), 4),
-        },
+        "degenerate_spam_10039_vs_tactician": {"method": "same_build", "trials": spam_trials, "spammer_win_rate": spam},
+        "build_counter_spam_vs_tactician": {"trials": counter_trials, "damage_build_win_rate": counter},
     }

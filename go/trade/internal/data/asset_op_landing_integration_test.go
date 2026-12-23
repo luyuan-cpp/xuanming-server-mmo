@@ -137,10 +137,19 @@ func landingSetLastSendMs(t *testing.T, f landingFixture, opID, v uint64) {
 	require.LessOrEqual(t, n, int64(1))
 }
 
+// landingKey 用 op_id 查出完整主键 (op_id, player_id)(产品路径 ownerOfOp,只带 op_id 的入口都走它);夹具里的 op_id 各不相同。
+func landingKey(t *testing.T, f landingFixture, opID uint64) assetop.OpKey {
+	t.Helper()
+	key, found, err := f.repo.ownerOfOp(f.ctx, opID)
+	require.NoError(t, err, "查 op %d 属于哪个玩家", opID)
+	require.True(t, found, "op %d 不存在", opID)
+	return key
+}
+
 // landingRecord 按主键读回整行(产品路径 getOp)。
 func landingRecord(t *testing.T, f landingFixture, opID uint64) *tradepb.TradeAssetOpRecord {
 	t.Helper()
-	rec, err := f.repo.getOp(f.ctx, opID)
+	rec, err := f.repo.getOp(f.ctx, landingKey(t, f, opID))
 	require.NoError(t, err, "读 op %d", opID)
 	return rec
 }
@@ -148,7 +157,7 @@ func landingRecord(t *testing.T, f landingFixture, opID uint64) *tradepb.TradeAs
 // landingClaim 以 nowMs 领一行(租约 landingLeaseMs),要求领到。
 func landingClaim(t *testing.T, f landingFixture, opID, nowMs, token uint64) assetop.Op {
 	t.Helper()
-	op, claimed, err := f.repo.Claim(f.ctx, opID, nowMs, nowMs+landingLeaseMs, nowMs+landingPoisonMs, token)
+	op, claimed, err := f.repo.Claim(f.ctx, landingKey(t, f, opID), nowMs, nowMs+landingLeaseMs, nowMs+landingPoisonMs, token)
 	require.NoError(t, err, "claim op %d", opID)
 	require.True(t, claimed, "claim op %d", opID)
 	return op
@@ -275,7 +284,7 @@ func TestClaim_LastSendMsLazyInitAndFoldsUnfinishedLease(t *testing.T) {
 	}
 
 	// 租约未到期:别的副本领不到,last_send_ms 也不能被动。
-	_, claimed, err := f.repo.Claim(f.ctx, 803, itNow+1, itNow+1+landingLeaseMs, itNow+1+landingPoisonMs, 0xd02)
+	_, claimed, err := f.repo.Claim(f.ctx, landingKey(t, f, 803), itNow+1, itNow+1+landingLeaseMs, itNow+1+landingPoisonMs, 0xd02)
 	require.NoError(t, err)
 	assert.False(t, claimed, "租约未到期不得被领走")
 	assert.Equal(t, itNow-4000, landingRecord(t, f, 803).GetLastSendMs(), "领取落空时一个字都不写")
@@ -346,7 +355,7 @@ func TestReleaseLease_AndPoisonKeepLastSendMs(t *testing.T) {
 		r.LastOutcome = uint32(assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_RETRY)
 	}))
 	landingSetLastSendMs(t, f, 821, keep)
-	f.repo.markPoison(f.ctx, 821, poisonToken, itNow, itNow+landingPoisonMs)
+	f.repo.markPoison(f.ctx, assetop.OpKey{OpID: 821, PlayerID: player}, poisonToken, itNow, itNow+landingPoisonMs)
 	stored := landingRecord(t, f, 821)
 	assert.Equal(t, keep, stored.GetLastSendMs(), "毒行推迟不动 last_send_ms")
 	assert.Zero(t, stored.GetLeaseUntilMs(), "毒行推迟放掉租约")
@@ -360,7 +369,7 @@ func TestReleaseLease_AndPoisonKeepLastSendMs(t *testing.T) {
 		r.CreatedMs = itNow - 5000
 	}))
 	landingSetLastSendMs(t, f, 825, keep)
-	_, claimed, err := f.repo.Claim(f.ctx, 825, itNow, itNow+landingLeaseMs, itNow+landingPoisonMs, 0xf6)
+	_, claimed, err := f.repo.Claim(f.ctx, assetop.OpKey{OpID: 825, PlayerID: player}, itNow, itNow+landingLeaseMs, itNow+landingPoisonMs, 0xf6)
 	require.ErrorIs(t, err, assetop.ErrPoisonRow)
 	assert.False(t, claimed)
 	stored = landingRecord(t, f, 825)
@@ -400,7 +409,7 @@ func TestReleaseLease_AndPoisonKeepLastSendMs(t *testing.T) {
 	landingInsert(t, f, landingRow(t, 823, player, landingDebit, 3, func(r *tradepb.TradeAssetOpRecord) {
 		r.Status, r.LeaseToken = tradepb.TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_APPLIED, 0xf5
 	}))
-	assert.ErrorIs(t, f.repo.ReleaseLease(f.ctx, assetop.Op{OpID: 823, LeaseToken: 0xf5}, itNow+7), assetop.ErrLeaseLost,
+	assert.ErrorIs(t, f.repo.ReleaseLease(f.ctx, assetop.Op{OpID: 823, PlayerID: player, LeaseToken: 0xf5}, itNow+7), assetop.ErrLeaseLost,
 		"已终结的行:没有可还的")
 	assert.Equal(t, tradepb.TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_APPLIED, landingRecord(t, f, 823).GetStatus())
 }
@@ -427,19 +436,28 @@ func TestListAbandonCandidates_PagesByOpIDDebitOnly(t *testing.T) {
 	add(1106, 6, cutoff, landingDebit, pending)
 	add(1107, 1, cutoff-30*landingDayMs, landingCredit, pending)
 
+	// 候选回完整主键 (op_id, player_id);这条用例的行都属于同一个玩家。
+	keysOf := func(opIDs ...uint64) []assetop.OpKey {
+		keys := make([]assetop.OpKey, 0, len(opIDs))
+		for _, opID := range opIDs {
+			keys = append(keys, assetop.OpKey{OpID: opID, PlayerID: player})
+		}
+		return keys
+	}
+
 	ids, err := f.repo.ListAbandonCandidates(f.ctx, cutoff, 0, 200)
 	require.NoError(t, err)
-	assert.Equal(t, []uint64{1101, 1104, 1105}, ids, "太新的、已终结的、恰好等于截止的、CREDIT 流的都不是候选")
+	assert.Equal(t, keysOf(1101, 1104, 1105), ids, "太新的、已终结的、恰好等于截止的、CREDIT 流的都不是候选")
 
 	ids, err = f.repo.ListAbandonCandidates(f.ctx, cutoff, 0, 1)
 	require.NoError(t, err)
-	assert.Equal(t, []uint64{1101}, ids)
+	assert.Equal(t, keysOf(1101), ids)
 	ids, err = f.repo.ListAbandonCandidates(f.ctx, cutoff, 1101, 1)
 	require.NoError(t, err)
-	assert.Equal(t, []uint64{1104}, ids)
+	assert.Equal(t, keysOf(1104), ids)
 	ids, err = f.repo.ListAbandonCandidates(f.ctx, cutoff, 1104, 5)
 	require.NoError(t, err)
-	assert.Equal(t, []uint64{1105}, ids)
+	assert.Equal(t, keysOf(1105), ids)
 	ids, err = f.repo.ListAbandonCandidates(f.ctx, cutoff, 1105, 5)
 	require.NoError(t, err)
 	assert.Empty(t, ids, "翻到底(1107 是 CREDIT,op_id 更大也不出现)")
@@ -584,6 +602,34 @@ func TestWakePlayer_EndToEndWithTradeStore(t *testing.T) {
 	require.Len(t, reqs, 2)
 	for _, req := range reqs {
 		assert.Equal(t, player, req.GetPlayerId())
+	}
+}
+
+// TestOldestPendingCreatedMs_LooksOnlyAtThePendingRowsOfTheStream:「最老未决行」只看这条流的 PENDING 行,
+// 别的流更老的、已终结的都不算;没有这条流的行时回 false。
+func TestOldestPendingCreatedMs_LooksOnlyAtThePendingRowsOfTheStream(t *testing.T) {
+	f := openLandingFixture(t)
+	const player uint64 = 9791
+	createdAt := func(createdMs uint64) func(*tradepb.TradeAssetOpRecord) {
+		return func(r *tradepb.TradeAssetOpRecord) { r.CreatedMs = createdMs }
+	}
+	landingInsert(t, f,
+		landingRow(t, 1401, player, landingDebit, 1, createdAt(itNow-3000)),
+		landingRow(t, 1402, player, landingDebit, 2, createdAt(itNow-5000)),
+		landingRow(t, 1403, player, landingDebit, 3, func(r *tradepb.TradeAssetOpRecord) {
+			r.Status, r.CreatedMs = tradepb.TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_APPLIED, itNow-90_000
+		}),
+	)
+	_, found, err := f.repo.OldestPendingCreatedMs(f.ctx, landingCredit)
+	require.NoError(t, err)
+	assert.False(t, found, "这条流一行都没有")
+
+	landingInsert(t, f, landingRow(t, 1404, player, landingCredit, 1, createdAt(itNow-80_000)))
+	for stream, want := range map[assetpb.AssetOpStream]uint64{landingDebit: itNow - 5000, landingCredit: itNow - 80_000} {
+		got, found, err := f.repo.OldestPendingCreatedMs(f.ctx, stream)
+		require.NoError(t, err)
+		assert.True(t, found)
+		assert.Equal(t, want, got, "流 %s", stream)
 	}
 }
 

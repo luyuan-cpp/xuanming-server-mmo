@@ -498,11 +498,11 @@ constexpr SkillTable::ParseTableT_ SkillTable::InternalGenerateParseTable_(const
     {
       PROTOBUF_FIELD_OFFSET(SkillTable, _impl_._has_bits_),
       0, // no _extensions_
-      64, 248,  // max_field_number, fast_idx_mask
+      66, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
       536870912,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      63,  // num_field_entries
+      65,  // num_field_entries
       3,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -638,9 +638,10 @@ constexpr SkillTable::ParseTableT_ SkillTable::InternalGenerateParseTable_(const
        {504, 29, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.unlock_level_)}},
     }}, {{
-      33, 0, 2,
+      33, 0, 3,
       0, 31,
       0, 47,
+      65532, 63,
       65535, 65535
     }}, {{
       // uint32 id = 1;
@@ -769,6 +770,10 @@ constexpr SkillTable::ParseTableT_ SkillTable::InternalGenerateParseTable_(const
       {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.ban_pool_category_), _Internal::kHasBitsOffset + 61, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 clone_pool_mask = 64;
       {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.clone_pool_mask_), _Internal::kHasBitsOffset + 62, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 pvp_damage_pct = 65;
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.pvp_damage_pct_), _Internal::kHasBitsOffset + 63, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 pet_pvp_value_pct = 66;
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.pet_pvp_value_pct_), _Internal::kHasBitsOffset + 64, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -788,7 +793,7 @@ constexpr SkillTable::ParseTableT_ SkillTable::InternalGenerateParseTable_(const
         #endif
     }},
     {{
-      "\12\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\6\0\0\0\0\0\0\4\13\10\0\0\0\0\0\0\0\0\0\0\0\0\0\14\0\0\0\0\0\0\0\16\0\0\0\0\0\0\0\0\0\0\0\0"
+      "\12\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\6\0\0\0\0\0\0\4\13\10\0\0\0\0\0\0\0\0\0\0\0\0\0\14\0\0\0\0\0\0\0\16\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
       "SkillTable"
       "damage"
       "name"
@@ -911,7 +916,9 @@ inline constexpr SkillTable::Impl_::Impl_(
         secondary_target_policy_{0u},
         exclusive_group_{0u},
         ban_pool_category_{0u},
-        clone_pool_mask_{0u} {}
+        clone_pool_mask_{0u},
+        pvp_damage_pct_{0u},
+        pet_pvp_value_pct_{0u} {}
 
 template <typename>
 constexpr SkillTable::SkillTable(::_pbi::ConstantInitialized,
@@ -1186,7 +1193,7 @@ const ::uint32_t
         1,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_._has_bits_),
-        66, // hasbit index offset
+        68, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.id_),
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.skill_type_),
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.targeting_mode_),
@@ -1247,6 +1254,8 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.exclusive_group_),
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.ban_pool_category_),
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.clone_pool_mask_),
+        PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.pvp_damage_pct_),
+        PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.pet_pvp_value_pct_),
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.required_item_),
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.required_resource_),
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.cost_resource_),
@@ -1310,6 +1319,8 @@ const ::uint32_t
         60,
         61,
         62,
+        63,
+        64,
         3,
         4,
         5,
@@ -1326,7 +1337,7 @@ static const ::_pbi::MigrationSchema
         {7, sizeof(::Skillrequired_resource)},
         {14, sizeof(::Skillcost_resource)},
         {21, sizeof(::SkillTable)},
-        {150, sizeof(::SkillTableData)},
+        {154, sizeof(::SkillTableData)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -1344,7 +1355,7 @@ const char descriptor_table_protodef_skill_5ftable_2eproto[] ABSL_ATTRIBUTE_SECT
     "urce\022\036\n\026required_resource_type\030\001 \001(\r\022\037\n\027"
     "required_resource_value\030\002 \001(\r\"J\n\022Skillco"
     "st_resource\022\030\n\020cost_resource_id\030\001 \001(\r\022\032\n"
-    "\022cost_resource_cost\030\002 \001(\r\"\314\013\n\nSkillTable"
+    "\022cost_resource_cost\030\002 \001(\r\"\377\013\n\nSkillTable"
     "\022\n\n\002id\030\001 \001(\r\022\022\n\nskill_type\030\002 \003(\r\022\026\n\016targ"
     "eting_mode\030\003 \003(\r\022\026\n\016require_target\030\004 \001(\r"
     "\022\025\n\rtarget_status\030\005 \001(\r\022\022\n\ncast_point\030\006 "
@@ -1378,19 +1389,20 @@ const char descriptor_table_protodef_skill_5ftable_2eproto[] ABSL_ATTRIBUTE_SECT
     "\r\022\023\n\013rarity_tier\030< \001(\r\022\037\n\027secondary_targ"
     "et_policy\030= \001(\r\022\027\n\017exclusive_group\030> \001(\r"
     "\022\031\n\021ban_pool_category\030\? \001(\r\022\027\n\017clone_poo"
-    "l_mask\030@ \001(\r\022*\n\rrequired_item\030\025 \003(\0132\023.Sk"
-    "illrequired_item\0222\n\021required_resource\030\026 "
-    "\003(\0132\027.Skillrequired_resource\022*\n\rcost_res"
-    "ource\030\027 \003(\0132\023.Skillcost_resource\"+\n\016Skil"
-    "lTableData\022\031\n\004data\030\001 \003(\0132\013.SkillTableB<\n"
-    "\016com.game.tableB\024SkillTableOuterClassP\001Z"
-    "\022generated/pb/tableb\006proto3"
+    "l_mask\030@ \001(\r\022\026\n\016pvp_damage_pct\030A \001(\r\022\031\n\021"
+    "pet_pvp_value_pct\030B \001(\r\022*\n\rrequired_item"
+    "\030\025 \003(\0132\023.Skillrequired_item\0222\n\021required_"
+    "resource\030\026 \003(\0132\027.Skillrequired_resource\022"
+    "*\n\rcost_resource\030\027 \003(\0132\023.Skillcost_resou"
+    "rce\"+\n\016SkillTableData\022\031\n\004data\030\001 \003(\0132\013.Sk"
+    "illTableB<\n\016com.game.tableB\024SkillTableOu"
+    "terClassP\001Z\022generated/pb/tableb\006proto3"
 };
 static ::absl::once_flag descriptor_table_skill_5ftable_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_skill_5ftable_2eproto = {
     false,
     false,
-    1867,
+    1918,
     descriptor_table_protodef_skill_5ftable_2eproto,
     "skill_table.proto",
     &descriptor_table_skill_5ftable_2eproto_once,
@@ -2189,9 +2201,9 @@ SkillTable::SkillTable(
                offsetof(Impl_, max_rank_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, max_rank_),
-           offsetof(Impl_, clone_pool_mask_) -
+           offsetof(Impl_, pet_pvp_value_pct_) -
                offsetof(Impl_, max_rank_) +
-               sizeof(Impl_::clone_pool_mask_));
+               sizeof(Impl_::pet_pvp_value_pct_));
 
   // @@protoc_insertion_point(copy_constructor:SkillTable)
 }
@@ -2256,9 +2268,9 @@ inline void SkillTable::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, max_rank_),
            0,
-           offsetof(Impl_, clone_pool_mask_) -
+           offsetof(Impl_, pet_pvp_value_pct_) -
                offsetof(Impl_, max_rank_) +
-               sizeof(Impl_::clone_pool_mask_));
+               sizeof(Impl_::pet_pvp_value_pct_));
 }
 SkillTable::~SkillTable() {
   // @@protoc_insertion_point(destructor:SkillTable)
@@ -2390,11 +2402,12 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
         reinterpret_cast<char*>(&_impl_.forbid_copy_) -
         reinterpret_cast<char*>(&_impl_.caster_mask_)) + sizeof(_impl_.forbid_copy_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x7f000000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
     ::memset(&_impl_.season_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.clone_pool_mask_) -
-        reinterpret_cast<char*>(&_impl_.season_id_)) + sizeof(_impl_.clone_pool_mask_));
+        reinterpret_cast<char*>(&_impl_.pvp_damage_pct_) -
+        reinterpret_cast<char*>(&_impl_.season_id_)) + sizeof(_impl_.pvp_damage_pct_));
   }
+  _impl_.pet_pvp_value_pct_ = 0u;
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -3016,6 +3029,25 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
     }
   }
 
+  // uint32 pvp_damage_pct = 65;
+  if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+    if (this_._internal_pvp_damage_pct() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          65, this_._internal_pvp_damage_pct(), target);
+    }
+  }
+
+  cached_has_bits = this_._impl_._has_bits_[2];
+  // uint32 pet_pvp_value_pct = 66;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (this_._internal_pet_pvp_value_pct() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          66, this_._internal_pet_pvp_value_pct(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -3434,7 +3466,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x7f000000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
     // uint32 season_id = 58;
     if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (this_._internal_season_id() != 0) {
@@ -3482,6 +3514,23 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
       if (this_._internal_clone_pool_mask() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_clone_pool_mask());
+      }
+    }
+    // uint32 pvp_damage_pct = 65;
+    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+      if (this_._internal_pvp_damage_pct() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_pvp_damage_pct());
+      }
+    }
+  }
+   {
+    // uint32 pet_pvp_value_pct = 66;
+    cached_has_bits = this_._impl_._has_bits_[2];
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (this_._internal_pet_pvp_value_pct() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_pet_pvp_value_pct());
       }
     }
   }
@@ -3814,7 +3863,7 @@ void SkillTable::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x7f000000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
     if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (from._internal_season_id() != 0) {
         _this->_impl_.season_id_ = from._impl_.season_id_;
@@ -3850,6 +3899,17 @@ void SkillTable::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.clone_pool_mask_ = from._impl_.clone_pool_mask_;
       }
     }
+    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+      if (from._internal_pvp_damage_pct() != 0) {
+        _this->_impl_.pvp_damage_pct_ = from._impl_.pvp_damage_pct_;
+      }
+    }
+  }
+  cached_has_bits = from._impl_._has_bits_[2];
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (from._internal_pet_pvp_value_pct() != 0) {
+      _this->_impl_.pet_pvp_value_pct_ = from._impl_.pet_pvp_value_pct_;
+    }
   }
   _this->_impl_._has_bits_.Or(from._impl_._has_bits_);
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
@@ -3871,6 +3931,7 @@ void SkillTable::InternalSwap(SkillTable* PROTOBUF_RESTRICT PROTOBUF_NONNULL oth
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   swap(_impl_._has_bits_[1], other->_impl_._has_bits_[1]);
+  swap(_impl_._has_bits_[2], other->_impl_._has_bits_[2]);
   _impl_.skill_type_.InternalSwap(&other->_impl_.skill_type_);
   _impl_.targeting_mode_.InternalSwap(&other->_impl_.targeting_mode_);
   _impl_.effect_.InternalSwap(&other->_impl_.effect_);
@@ -3891,8 +3952,8 @@ void SkillTable::InternalSwap(SkillTable* PROTOBUF_RESTRICT PROTOBUF_NONNULL oth
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.passive_stat_, &other->_impl_.passive_stat_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.prototype_code_, &other->_impl_.prototype_code_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.clone_pool_mask_)
-      + sizeof(SkillTable::_impl_.clone_pool_mask_)
+      PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.pet_pvp_value_pct_)
+      + sizeof(SkillTable::_impl_.pet_pvp_value_pct_)
       - PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.max_rank_)>(
           reinterpret_cast<char*>(&_impl_.max_rank_),
           reinterpret_cast<char*>(&other->_impl_.max_rank_));

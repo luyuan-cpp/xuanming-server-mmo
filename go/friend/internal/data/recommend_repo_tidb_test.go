@@ -158,9 +158,10 @@ func resetFriendTiDBSchema(t *testing.T, ctx context.Context, db *sql.DB) {
             status INT UNSIGNED NOT NULL DEFAULT 0,
             updated_ms BIGINT UNSIGNED NOT NULL DEFAULT 0,
             request_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            work_shard INT UNSIGNED NOT NULL DEFAULT 0,
             PRIMARY KEY (from_player_id, to_player_id) /*T![clustered_index] CLUSTERED */,
             KEY idx_to_player (to_player_id, status),
-            KEY idx_status_updated (status, updated_ms),
+            KEY idx_shard_status_updated (work_shard, status, updated_ms),
             KEY idx_request_id (request_id)
         )`,
 		`CREATE TABLE friend_capacity (

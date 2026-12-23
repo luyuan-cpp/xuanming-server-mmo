@@ -4,9 +4,14 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
+	"math/rand/v2"
+	"slices"
+	"strings"
 
 	"github.com/go-sql-driver/mysql"
 	paymentpb "proto/payment"
+	"shared/workshard"
 )
 
 // ErrNotFound:要找的行不存在。
@@ -50,15 +55,24 @@ func New(db *sql.DB) *Repo { return &Repo{db: db} }
 
 type scanner interface{ Scan(...any) error }
 
+// workShardColumn 是两张表上存后台扫描片号的列:片号 = 主键低位那一列 % 64(workshard.ShardOf),建行时写,之后不变,只写不读
+// (所以不在 intentColumns / txnColumns 里)。三条扫描索引都以它打头((work_shard, 状态, 时间)):原来的 (状态, 时间)
+// 每个状态只有一个写入末尾,全服同时付款的时刻,下单、领取、结案都挤在同一个末尾上
+// (docs/design/horizontal-scale-logical-db.md §8.7「片号列打头的索引」)。
+const workShardColumn = "work_shard"
+
+// everyWorkShard 是按片号列读全部片的条件;少了它,索引首列没有等值,整条索引用不上。
+var everyWorkShard = workshard.AllShardsColumnFilter(workShardColumn)
+
 const intentColumns = "order_hi,order_lo,order_id,player_id,channel,amount_minor,currency,state,expire_ms,next_check_ms,check_count,checked_ms," +
 	"created_ms,updated_ms,channel_ref,channel_ref_ms,sku_id,payer_id,spender_hi,spender_lo,paid_ms,minor_age"
 
-const insertIntentSQL = "INSERT INTO payment_intent (" + intentColumns + ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+const insertIntentSQL = "INSERT INTO payment_intent (" + intentColumns + "," + workShardColumn + ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
 
 func intentArgs(rec *paymentpb.PaymentIntentRecord) []any {
 	return []any{rec.OrderHi, rec.OrderLo, rec.OrderId, rec.PlayerId, rec.Channel, rec.AmountMinor, rec.Currency, rec.State,
 		rec.ExpireMs, rec.NextCheckMs, rec.CheckCount, rec.CheckedMs, rec.CreatedMs, rec.UpdatedMs, rec.ChannelRef, rec.ChannelRefMs, rec.SkuId, rec.PayerId,
-		rec.SpenderHi, rec.SpenderLo, rec.PaidMs, rec.MinorAge}
+		rec.SpenderHi, rec.SpenderLo, rec.PaidMs, rec.MinorAge, workshard.ShardOf(rec.OrderLo)}
 }
 
 func scanIntent(row scanner) (*paymentpb.PaymentIntentRecord, error) {
@@ -80,6 +94,74 @@ const txnColumns = "channel,txn_hi,txn_lo,transaction_id,order_hi,order_lo,out_t
 	"refund_state,out_refund_no,refund_id,refund_ms,refund_attempts,refund_next_ms,refund_last_error,created_ms,updated_ms," +
 	"fact_revision,fact_observed_ms,mall_revision,mall_due,channel_token,channel_order_id,store_amount_minor,store_currency," +
 	"finalize_state,finalize_next_ms,product_id"
+
+const insertTxnSQL = "INSERT INTO payment_txn (" + txnColumns + "," + workShardColumn + ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+
+func txnArgs(rec *paymentpb.PaymentTxnRecord) []any {
+	return []any{rec.Channel, rec.TxnHi, rec.TxnLo, rec.TransactionId, rec.OrderHi, rec.OrderLo, rec.OutTradeNo, rec.PlayerId,
+		rec.PaidAmountMinor, rec.PaidCurrency, rec.PaidMs,
+		rec.MallState, rec.MallRefundReason, rec.MallAttempts, rec.NextAttemptMs, rec.MallLastError,
+		rec.RefundState, rec.OutRefundNo, rec.RefundId, rec.RefundMs, rec.RefundAttempts, rec.RefundNextMs, rec.RefundLastError, rec.CreatedMs, rec.UpdatedMs,
+		rec.FactRevision, rec.FactObservedMs, rec.MallRevision, rec.MallDue, rec.ChannelToken, rec.ChannelOrderId, rec.StoreAmountMinor, rec.StoreCurrency,
+		rec.FinalizeState, rec.FinalizeNextMs, rec.ProductId, workshard.ShardOf(rec.TxnLo)}
+}
+
+// 到点扫描的语句,各走一条片号打头的索引,由 dueRows 执行(%s 处填片号的占位符)。排序逐列就是索引的列序,读够 limit 行就停。
+const (
+	dueIntentsSQL  = "SELECT " + intentColumns + " FROM payment_intent WHERE work_shard IN (%s) AND state=? AND next_check_ms<=? ORDER BY work_shard,state,next_check_ms LIMIT ?"
+	dueMallTxnsSQL = "SELECT " + txnColumns + " FROM payment_txn WHERE work_shard IN (%s) AND mall_due=1 AND next_attempt_ms<=? ORDER BY work_shard,mall_due,next_attempt_ms LIMIT ?"
+	dueFinalizeSQL = "SELECT " + txnColumns + " FROM payment_txn WHERE work_shard IN (%s) AND finalize_state=? AND finalize_next_ms<=? ORDER BY work_shard,finalize_state,finalize_next_ms LIMIT ?"
+)
+
+// oldestPendingSample 是「最老未完成」指标至多读的行数。未完成的行超过它时,看的是片号靠前的这么多行:那时积压已经一万笔以上,
+// 告警要的是「等了多久」的量级,不值得为精确值把整个积压读一遍。
+const oldestPendingSample = 10000
+
+var (
+	oldestMallPendingSQL     = "SELECT COALESCE(MIN(created_ms), 0) FROM (SELECT created_ms FROM payment_txn WHERE " + everyWorkShard.SQL() + " AND mall_due=1 LIMIT ?) AS pending"
+	oldestFinalizePendingSQL = "SELECT COALESCE(MIN(created_ms), 0) FROM (SELECT created_ms FROM payment_txn WHERE " + everyWorkShard.SQL() + " AND finalize_state=? LIMIT ?) AS pending"
+)
+
+// shardSpans 把全部片号排成从 first 起的一圈,切成片号各自升序的两段(first 为 0 时只有一段)。
+func shardSpans(first int) [][]any {
+	var spans [][]any
+	for _, span := range [][2]int{{first, workshard.Shards}, {0, first}} {
+		if span[0] == span[1] {
+			continue
+		}
+		shards := make([]any, 0, span[1]-span[0])
+		for shard := span[0]; shard < span[1]; shard++ {
+			shards = append(shards, shard)
+		}
+		spans = append(spans, shards)
+	}
+	return spans
+}
+
+// dueRows 取到点该处理的行,至多 limit 行:从 first 那一片起按索引顺序取,取满就停。args 是 query 里片号之后、limit 之前的实参。
+//
+// 不按到点时刻给全部片排先后:片与片之间不保序,要排就得把到点的行全读出来再取前 limit 行,而商城或渠道一故障就积压,
+// 那正是最不该多读的时候。片内仍按到点先后。
+func dueRows[T any](ctx context.Context, db *sql.DB, query string, scan func(scanner) (T, error), first, limit int, args ...any) ([]T, error) {
+	var due []T
+	for _, shards := range shardSpans(first) {
+		if len(due) >= limit {
+			break
+		}
+		placeholders := strings.TrimSuffix(strings.Repeat("?,", len(shards)), ",")
+		rows, err := db.QueryContext(ctx, fmt.Sprintf(query, placeholders), slices.Concat(shards, args, []any{limit - len(due)})...)
+		page, err := scanAll(rows, err, scan)
+		if err != nil {
+			return nil, err
+		}
+		due = append(due, page...)
+	}
+	return due, nil
+}
+
+// randomShard 给每一次到点扫描随机挑一片开头。各副本同一拍从不同的片扫起,不会都去抢同一批行,加副本就加处理的速度;
+// 固定从第 0 片起的话,积压时排在后面的片永远轮不到。
+func randomShard() int { return rand.IntN(workshard.Shards) }
 
 func scanTxn(row scanner) (*paymentpb.PaymentTxnRecord, error) {
 	r := &paymentpb.PaymentTxnRecord{}
@@ -171,11 +253,9 @@ func (r *Repo) ClaimActiveQuery(ctx context.Context, rec *paymentpb.PaymentInten
 		now, now, rec.OrderHi, rec.OrderLo, IntentCreated, rec.CheckedMs))
 }
 
-// DueIntents 列出到点该主动查单的意图,按到点先后。走 (state, next_check_ms) 索引。
+// DueIntents 列出到点该主动查单的意图:从随机一片起,片内按到点先后(dueRows)。走 (work_shard, state, next_check_ms) 索引。
 func (r *Repo) DueIntents(ctx context.Context, now uint64, limit int) ([]*paymentpb.PaymentIntentRecord, error) {
-	rows, err := r.db.QueryContext(ctx, "SELECT "+intentColumns+" FROM payment_intent WHERE state=? AND next_check_ms<=? ORDER BY next_check_ms LIMIT ?",
-		IntentCreated, now, limit)
-	return scanAll(rows, err, scanIntent)
+	return dueRows(ctx, r.db, dueIntentsSQL, scanIntent, randomShard(), limit, IntentCreated, now)
 }
 
 // ClaimCheck 领一次后台查单:把 next_check_ms 从读到的值推到租约到期时刻。进程在查单途中崩溃,租约过后别的副本重新看得见它。
@@ -223,13 +303,7 @@ func (r *Repo) Txn(ctx context.Context, channel uint32, hi, lo uint64) (*payment
 
 // InsertTxn 记一笔渠道付款事实。同一笔已记过时不改它,返回已有的那一行与 false,由调用方比对内容。
 func (r *Repo) InsertTxn(ctx context.Context, rec *paymentpb.PaymentTxnRecord) (*paymentpb.PaymentTxnRecord, bool, error) {
-	_, err := r.db.ExecContext(ctx, "INSERT INTO payment_txn ("+txnColumns+") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-		rec.Channel, rec.TxnHi, rec.TxnLo, rec.TransactionId, rec.OrderHi, rec.OrderLo, rec.OutTradeNo, rec.PlayerId,
-		rec.PaidAmountMinor, rec.PaidCurrency, rec.PaidMs,
-		rec.MallState, rec.MallRefundReason, rec.MallAttempts, rec.NextAttemptMs, rec.MallLastError,
-		rec.RefundState, rec.OutRefundNo, rec.RefundId, rec.RefundMs, rec.RefundAttempts, rec.RefundNextMs, rec.RefundLastError, rec.CreatedMs, rec.UpdatedMs,
-		rec.FactRevision, rec.FactObservedMs, rec.MallRevision, rec.MallDue, rec.ChannelToken, rec.ChannelOrderId, rec.StoreAmountMinor, rec.StoreCurrency,
-		rec.FinalizeState, rec.FinalizeNextMs, rec.ProductId)
+	_, err := r.db.ExecContext(ctx, insertTxnSQL, txnArgs(rec)...)
 	if err == nil {
 		return rec, true, nil
 	}
@@ -263,24 +337,23 @@ func (r *Repo) TouchFactObserved(ctx context.Context, rec *paymentpb.PaymentTxnR
 	return err
 }
 
-// OldestMallPendingMs 返回库里所有待同步商城(含首次记账与修订同步,含退避中的行)的付款里最早的 created_ms;没有返回 0。
+// OldestMallPendingMs 返回待同步商城(含首次记账与修订同步,含退避中的行)的付款里最早的 created_ms,至多看 oldestPendingSample 行;没有返回 0。
 func (r *Repo) OldestMallPendingMs(ctx context.Context) (uint64, error) {
 	var oldest uint64
-	err := r.db.QueryRowContext(ctx, "SELECT COALESCE(MIN(created_ms), 0) FROM payment_txn WHERE mall_due=1").Scan(&oldest)
+	err := r.db.QueryRowContext(ctx, oldestMallPendingSQL, slices.Concat(everyWorkShard.Args(), []any{oldestPendingSample})...).Scan(&oldest)
 	return oldest, err
 }
 
-// OldestFinalizePendingMs 返回库里所有待做渠道收尾(如 Google consume)的付款里最早的 created_ms;没有返回 0。
+// OldestFinalizePendingMs 返回待做渠道收尾(如 Google consume)的付款里最早的 created_ms,至多看 oldestPendingSample 行;没有返回 0。
 func (r *Repo) OldestFinalizePendingMs(ctx context.Context) (uint64, error) {
 	var oldest uint64
-	err := r.db.QueryRowContext(ctx, "SELECT COALESCE(MIN(created_ms), 0) FROM payment_txn WHERE finalize_state=?", FinalizePending).Scan(&oldest)
+	err := r.db.QueryRowContext(ctx, oldestFinalizePendingSQL, slices.Concat(everyWorkShard.Args(), []any{FinalizePending, oldestPendingSample})...).Scan(&oldest)
 	return oldest, err
 }
 
-// DueMallTxns 列出到点该推进商城的付款,按到点先后。走 (mall_due, next_attempt_ms) 索引。
+// DueMallTxns 列出到点该推进商城的付款:从随机一片起,片内按到点先后(dueRows)。走 (work_shard, mall_due, next_attempt_ms) 索引。
 func (r *Repo) DueMallTxns(ctx context.Context, now uint64, limit int) ([]*paymentpb.PaymentTxnRecord, error) {
-	rows, err := r.db.QueryContext(ctx, "SELECT "+txnColumns+" FROM payment_txn WHERE mall_due=1 AND next_attempt_ms<=? ORDER BY next_attempt_ms LIMIT ?", now, limit)
-	return scanAll(rows, err, scanTxn)
+	return dueRows(ctx, r.db, dueMallTxnsSQL, scanTxn, randomShard(), limit, now)
 }
 
 // ClaimMall 领一次推进商城:next_attempt_ms 仍是读到的值才推到租约到期时刻。
@@ -349,11 +422,9 @@ func (r *Repo) SaveRefund(ctx context.Context, rec *paymentpb.PaymentTxnRecord, 
 	return err
 }
 
-// DueFinalize 列出到点该做渠道收尾的付款。走 (finalize_state, finalize_next_ms) 索引。
+// DueFinalize 列出到点该做渠道收尾的付款:从随机一片起,片内按到点先后(dueRows)。走 (work_shard, finalize_state, finalize_next_ms) 索引。
 func (r *Repo) DueFinalize(ctx context.Context, now uint64, limit int) ([]*paymentpb.PaymentTxnRecord, error) {
-	rows, err := r.db.QueryContext(ctx, "SELECT "+txnColumns+" FROM payment_txn WHERE finalize_state=? AND finalize_next_ms<=? ORDER BY finalize_next_ms LIMIT ?",
-		FinalizePending, now, limit)
-	return scanAll(rows, err, scanTxn)
+	return dueRows(ctx, r.db, dueFinalizeSQL, scanTxn, randomShard(), limit, FinalizePending, now)
 }
 
 // ClaimFinalize 领一次渠道收尾。

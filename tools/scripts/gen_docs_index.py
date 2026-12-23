@@ -143,7 +143,7 @@ DESIGN_RULES = [
         "kafka-*", "infra-reconnect-overview.md", "go-zero-rpc-timeout-fix.md",
         "grpc-muduo-transport.md", "muduo-timer-cancellation-hazards.md",
         "muduo-rpc-*", "player-handler-deferred-reply.md", "rpc-kill-switch.md",
-        "hashed-timing-wheel.md", "double-buffer-queue-optimizations.md",
+        "hashed-timing-wheel.md",
         "distributed-tracing.md", "error-reporting.md", "traffic-statistics-design.md",
         "thread-count-monitoring*", "no-single-node-*", "shared-redis-*",
         "connection-fanout-subsetting-*",

@@ -361,6 +361,18 @@ func WithTxRetry(ctx context.Context, db *sql.DB, attempts int, isRetryable func
 	return WithTxRetryConfig(ctx, db, cfg, fn)
 }
 
+// RetryTx 给自己开事务、自己提交的调用方用(match 的 authority.Store.Fenced):run 跑一次完整事务,isRetryable 认的错误整笔重跑。
+// 退避与取消同 WithTxRetry;事务能交给本包开的,用 WithTxRetry。
+func RetryTx(ctx context.Context, attempts int, isRetryable func(error) bool, run func() error) error {
+	cfg := DefaultTxRetryConfig()
+	cfg.Attempts = attempts
+	cfg.IsRetryable = isRetryable
+	if err := cfg.validate(); err != nil {
+		return err
+	}
+	return retryWithBackoff(ctx, cfg, "transaction", run)
+}
+
 // WithTxRetryConfig 是带重试的业务事务的完整入口:隔离级、次数、退避区间都由调用方定。
 //
 // 两次尝试之间**必须**退避:死锁里被回滚的那一方如果立刻按同样的锁序重跑,对手多半还握着
@@ -381,7 +393,7 @@ func WithTxRetryConfig(ctx context.Context, db *sql.DB, cfg TxRetryConfig, fn fu
 	return retryWithBackoff(ctx, cfg, "transaction", func() error { return runTx(ctx, db, opts, fn) })
 }
 
-// retryWithBackoff 是 WithTxRetryConfig 与 EnsureSeqRowRetry 共用的有界重试骨架:
+// retryWithBackoff 是 WithTxRetryConfig、RetryTx 与 EnsureSeqRowRetry 共用的有界重试骨架:
 // 每次尝试前先看 ctx;只有 cfg.IsRetryable 认可的错误才重跑;两次尝试之间按 txBackoff 可取消地退避。
 // op 必须可整体重跑(自己不留半截副作用)。what 只进最终错误文案("<what> still failed after N attempts")。
 // cfg 由调用方先 validate —— 这里不重复校验,免得两处校验口径漂移。

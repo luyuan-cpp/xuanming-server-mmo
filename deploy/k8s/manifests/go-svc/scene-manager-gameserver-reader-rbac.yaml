@@ -1,0 +1,38 @@
+# SceneManager 在 Agones 部署里只读 GameServer 列表所需的最小权限。
+#
+# 用在 `-SceneOrchestrator agones` 而 scene_manager 不接管容量时(没有 -AgonesHighDensity;
+# k8s_deploy.ps1 Test-SceneManagerReadsGameServers 为真、Test-SceneManagerAgonesEnabled 为假)。
+# 这时 scene_manager 只做一件事要调 Agones API:本 zone 的领导者每 10 秒列一次本 zone 的 GameServer,
+# 作为「这台 GameServer 已经不在了」的证据,提前撤销它在 etcd 的场景节点登记
+# (Agones.RevokeGoneGameServerRegistrations;docs/design/cross-zone-scene-travel.md §11.10)。
+# 只需要 gameservers 的 list:不 get、不写,也不看 Pod。
+#
+# 对象名与接管容量时用的 scene-manager-agones-rbac.yaml 相同(同一个 ServiceAccount、同名 Role 与
+# RoleBinding):两种模式之间切换时 apply 整份覆盖规则,不留多出来的权限;离开 Agones 模式时
+# k8s_deploy.ps1 删掉这三个对象。全部是 namespace 级(Role 而不是 ClusterRole),只看本 zone 命名空间。
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: scene-manager
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: scene-manager-agones
+rules:
+  - apiGroups: ["agones.dev"]
+    resources: ["gameservers"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: scene-manager-agones
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: scene-manager-agones
+subjects:
+  - kind: ServiceAccount
+    name: scene-manager

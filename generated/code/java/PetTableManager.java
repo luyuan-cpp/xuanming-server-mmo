@@ -37,22 +37,27 @@ public class PetTableManager {
         final Map<Integer, List<PetTable>> idxSkill;
 
 
+        final Map<Integer, List<PetTable>> idxAutoPlanId;
+
 
         Snapshot(PetTableData data,
                  Map<Integer, PetTable> kvData,
                  Map<Integer, List<PetTable>> idxAptitudeMin,
                  Map<Integer, List<PetTable>> idxAptitudeMax,
-                 Map<Integer, List<PetTable>> idxSkill) {
+                 Map<Integer, List<PetTable>> idxSkill,
+                 Map<Integer, List<PetTable>> idxAutoPlanId) {
             this.data = data;
             this.kvData = kvData;
             this.idxAptitudeMin = idxAptitudeMin;
             this.idxAptitudeMax = idxAptitudeMax;
             this.idxSkill = idxSkill;
+            this.idxAutoPlanId = idxAutoPlanId;
         }
     }
 
     private Snapshot snapshot = new Snapshot(
             PetTableData.getDefaultInstance(),
+            Collections.emptyMap(),
             Collections.emptyMap(),
             Collections.emptyMap(),
             Collections.emptyMap(),
@@ -78,6 +83,7 @@ public class PetTableManager {
         Map<Integer, List<PetTable>> idxAptitudeMin = new HashMap<>();
         Map<Integer, List<PetTable>> idxAptitudeMax = new HashMap<>();
         Map<Integer, List<PetTable>> idxSkill = new HashMap<>();
+        Map<Integer, List<PetTable>> idxAutoPlanId = new HashMap<>();
 
         for (PetTable row : data.getDataList()) {
             kvData.put(row.getId(), row);
@@ -90,9 +96,10 @@ public class PetTableManager {
             for (Integer elem : row.getSkillList()) {
                 idxSkill.computeIfAbsent(elem, k -> new ArrayList<>()).add(row);
             }
+            idxAutoPlanId.computeIfAbsent(row.getAutoPlanId(), k -> new ArrayList<>()).add(row);
         }
 
-        this.snapshot = new Snapshot(data, kvData, idxAptitudeMin, idxAptitudeMax, idxSkill);
+        this.snapshot = new Snapshot(data, kvData, idxAptitudeMin, idxAptitudeMax, idxSkill, idxAutoPlanId);
     }
 
     public PetTableData findAll() {
@@ -126,7 +133,13 @@ public class PetTableManager {
 
 
 
+    public List<PetTable> getByAutoPlanId(int key) {
+        return snapshot.idxAutoPlanId.getOrDefault(key, Collections.emptyList());
+    }
 
+
+
+    // FK: auto_plan_id → AttributeAutoPlan.id
 
 
     // ---- Exists ----
@@ -157,6 +170,10 @@ public class PetTableManager {
         return snapshot.idxSkill.getOrDefault(key, Collections.emptyList()).size();
     }
 
+
+    public int countByAutoPlanIdIndex(int key) {
+        return snapshot.idxAutoPlanId.getOrDefault(key, Collections.emptyList()).size();
+    }
 
 
     // ---- FindByIds (IN) ----

@@ -128,7 +128,7 @@ type Options struct {
 }
 
 // HashPartition 是一张表在 TiDB 上的哈希分区:Column 的值对 Count 取余就是分区号,分区名 p0…p(Count-1)。MySQL 上不分区。
-// Column 必须是主键里的一列,而且表不能有唯一键(TiDB 要求每个唯一键都含分区列)。
+// Column 必须是主键里的一列;表有唯一键的话,唯一键也得含这一列(TiDB 要求主键和每条唯一键都含分区列)。
 type HashPartition struct {
 	Column string
 	Count  int
@@ -161,7 +161,7 @@ type Report struct {
 	Statements []string
 	// Warnings 只报告不阻断(如多余列,本包永不删列)。每项是给人看的英文文案。
 	Warnings []string
-	// Manual 需人工处理,非空时 ExitCode=4:列类型漂移、缺主键或主键列不符、缺唯一键、TiDB 上主键的聚簇属性或哈希分区不符,
+	// Manual 需人工处理,非空时 ExitCode=4:列类型漂移、缺主键或主键列不符、缺唯一键、索引或唯一键的列不符、TiDB 上主键的聚簇属性或哈希分区不符,
 	// 以及表清单异常 —— 台账记着某条漂移(建表 / 加列)已完成,库里却又缺了(表或列被人工删除 / 回退)。
 	// 表清单本身写错(缺表名、重名、非整数主键等)不在这里,是 Plan / Up 直接返回错误(ExitCode=1)。
 	// 本包写入的项是给人看的英文文案;调用方可以再追加自己的需人工项(如 match 迁移后的候选索引核对)。
@@ -216,7 +216,7 @@ type Finding struct {
 	Table string
 	// Column 只有 FindingExtraColumn / FindingColumnTypeDrift 填。
 	Column string
-	// Index 只有 FindingMissingIndex / FindingMissingUniqueKey 填。
+	// Index 只有 FindingMissingIndex / FindingMissingUniqueKey / FindingIndexColumnsMismatch 填。
 	Index string
 	// Message 与 Warnings / Manual 里对应的那一行逐字相同,只供展示与日志。
 	Message string
@@ -248,6 +248,10 @@ const (
 	// FindingPartitionLayoutMismatch TiDB 上的分区与 Options.HashPartitions 声明的不符(该分没分、不该分却分了、列或分区数不同)。进 Manual:
 	// 改分区要把整张表拷一遍,不自动做。MySQL 上不会出现。
 	FindingPartitionLayoutMismatch
+	// FindingIndexColumnsMismatch 普通索引或唯一键在库里的列与 proto 声明的不符(同名不同列)。进 Manual:
+	// 索引名只是序号,proto 里改了索引清单而库没重建就会这样 —— 读它的语句用不上索引,该删的索引也还留着;
+	// 唯一键对不上则是去重约束不在代码以为的那几列上。本包不自动重建索引。
+	FindingIndexColumnsMismatch
 )
 
 // needsManual 报告这一类项进 Manual(ExitCode=4)还是 Warnings。只点名不阻断的三类,

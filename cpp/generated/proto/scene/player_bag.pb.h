@@ -9995,6 +9995,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CommitEquipmentCraftRequest final :
     kChoiceFieldNumber = 1,
     kExpectedForgeRevisionFieldNumber = 3,
     kClientRequestIdFieldNumber = 4,
+    kMaxProxyFeeGoldFieldNumber = 5,
   };
   // bytes rules_fingerprint = 2;
   void clear_rules_fingerprint() ;
@@ -10047,11 +10048,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CommitEquipmentCraftRequest final :
   void _internal_set_client_request_id(::uint64_t value);
 
   public:
+  // uint64 max_proxy_fee_gold = 5;
+  void clear_max_proxy_fee_gold() ;
+  [[nodiscard]] ::uint64_t max_proxy_fee_gold() const;
+  void set_max_proxy_fee_gold(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_max_proxy_fee_gold() const;
+  void _internal_set_max_proxy_fee_gold(::uint64_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:CommitEquipmentCraftRequest)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<2, 4,
+      ::google::protobuf::internal::TcParseTable<3, 5,
                           1, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -10084,6 +10095,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CommitEquipmentCraftRequest final :
     ::EquipmentCraftChoice* PROTOBUF_NULLABLE choice_;
     ::uint64_t expected_forge_revision_;
     ::uint64_t client_request_id_;
+    ::uint64_t max_proxy_fee_gold_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -28014,6 +28026,30 @@ inline ::uint64_t CommitEquipmentCraftRequest::_internal_client_request_id() con
 inline void CommitEquipmentCraftRequest::_internal_set_client_request_id(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.client_request_id_ = value;
+}
+
+// uint64 max_proxy_fee_gold = 5;
+inline void CommitEquipmentCraftRequest::clear_max_proxy_fee_gold() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.max_proxy_fee_gold_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline ::uint64_t CommitEquipmentCraftRequest::max_proxy_fee_gold() const {
+  // @@protoc_insertion_point(field_get:CommitEquipmentCraftRequest.max_proxy_fee_gold)
+  return _internal_max_proxy_fee_gold();
+}
+inline void CommitEquipmentCraftRequest::set_max_proxy_fee_gold(::uint64_t value) {
+  _internal_set_max_proxy_fee_gold(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  // @@protoc_insertion_point(field_set:CommitEquipmentCraftRequest.max_proxy_fee_gold)
+}
+inline ::uint64_t CommitEquipmentCraftRequest::_internal_max_proxy_fee_gold() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.max_proxy_fee_gold_;
+}
+inline void CommitEquipmentCraftRequest::_internal_set_max_proxy_fee_gold(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.max_proxy_fee_gold_ = value;
 }
 
 // -------------------------------------------------------------------

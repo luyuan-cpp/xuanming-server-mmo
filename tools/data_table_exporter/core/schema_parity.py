@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from core.schema import TableSchema
 
-_COL_FIELD_NAMES = ("列下标", "名字", "类型", "owner", "struct", "options", "注释")
+_COL_FIELD_NAMES = ("column index", "name", "type", "owner", "struct", "options", "comment")
 
 
 def _col_tuple(c) -> tuple:
@@ -57,16 +57,16 @@ def diff(old: TableSchema, new: TableSchema) -> list[str]:
     out: list[str] = []
 
     if old.name != new.name:
-        out.append("表名: %r != %r" % (old.name, new.name))
+        out.append("table name: %r != %r" % (old.name, new.name))
 
     a = [_col_tuple(c) for c in old.columns]
     b = [_col_tuple(c) for c in new.columns]
     if len(a) != len(b):
-        out.append("物理列数: 旧 %d != 新 %d" % (len(a), len(b)))
+        out.append("physical column count: old %d != new %d" % (len(a), len(b)))
     for i, (x, y) in enumerate(zip(a, b)):
         for k, (xv, yv) in enumerate(zip(x, y)):
             if xv != yv:
-                out.append("第 %d 个物理列 %s: 旧 %r != 新 %r"
+                out.append("physical column %d, %s: old %r != new %r"
                            % (i, _COL_FIELD_NAMES[k], xv, yv))
 
     for label, ov, nv in (
@@ -81,10 +81,10 @@ def diff(old: TableSchema, new: TableSchema) -> list[str]:
         ("constants_name_index", old.constants_name_index, new.constants_name_index),
     ):
         if ov != nv:
-            out.append("%s: 旧 %r != 新 %r" % (label, ov, nv))
+            out.append("%s: old %r != new %r" % (label, ov, nv))
 
     do, dn = derived(old), derived(new)
     for k in do:
         if do[k] != dn[k]:
-            out.append("派生属性 %s: 旧 %r != 新 %r" % (k, do[k], dn[k]))
+            out.append("derived property %s: old %r != new %r" % (k, do[k], dn[k]))
     return out

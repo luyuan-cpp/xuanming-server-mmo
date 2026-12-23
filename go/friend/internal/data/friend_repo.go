@@ -23,6 +23,7 @@ import (
 	"friend/internal/sqldialect"
 	"shared/rolefence"
 	"shared/roleidentity"
+	"shared/workshard"
 )
 
 // ── 哨兵错误与它们在 logic 层的映射(改这里必须同步 logic 的 switch)──────────────
@@ -503,8 +504,10 @@ func (r *FriendRepo) CreateRequest(ctx context.Context, fromPlayerID, toPlayerID
 		// ⑧ upsert 申请行。历史终态行(rejected / accepted)复用同一行改回 pending,
 		//    靠主键天然幂等;request_time_ms 刷新成本次发起时刻(这是**新一次**申请,
 		//    列表按它排序,沿用首次时间会把重新申请排到陈旧位置)。
-		//    updated_ms 必须一起写(F2-14):sweep 用 (status,updated_ms) 判保留期,
+		//    updated_ms 必须一起写(F2-14):sweep 用 (work_shard,status,updated_ms) 判保留期,
 		//    漏写会让这一行永远停在 0、在 delete 模式下被当成"早就过期"。
+		//    work_shard 只在插入时写(发起方的片号,sweep 的索引打头列,见 sweep_repo.go);撞主键走 UPDATE 时
+		//    发起方没变,片号也就不用改。
 		//    ⚠ 用 VALUES() 取待插入值而不是 MySQL 8.0.20+ 新增的行别名(`... AS new`):
 		//    VALUES() 虽被标记 deprecated,但四张表都带着 TiDB 打散选项(friend_table.proto),
 		//    数据层迁 TiDB 是既定方向,而行别名语法的 TiDB 支持面不确定 —— 这里选可移植的那个。
@@ -513,10 +516,10 @@ func (r *FriendRepo) CreateRequest(ctx context.Context, fromPlayerID, toPlayerID
 		}
 		now := time.Now().UnixMilli()
 		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO friend_request (from_player_id, to_player_id, request_time_ms, status, updated_ms, request_id)
-		 VALUES (?, ?, ?, ?, ?, ?)
+			`INSERT INTO friend_request (from_player_id, to_player_id, request_time_ms, status, updated_ms, request_id, work_shard)
+		 VALUES (?, ?, ?, ?, ?, ?, ?)
 		 ON DUPLICATE KEY UPDATE status=VALUES(status), request_time_ms=VALUES(request_time_ms), updated_ms=VALUES(updated_ms), request_id=VALUES(request_id)`,
-			fromPlayerID, toPlayerID, now, requestStatusPending, now, candidateID); err != nil {
+			fromPlayerID, toPlayerID, now, requestStatusPending, now, candidateID, workshard.ShardOf(fromPlayerID)); err != nil {
 			return fmt.Errorf("upsert friend request %d->%d: %w", fromPlayerID, toPlayerID, err)
 		}
 		change.RequestID, change.Changed = candidateID, true

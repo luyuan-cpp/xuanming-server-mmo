@@ -168,4 +168,10 @@ public interface PetTableOrBuilder extends
    * @return The fixedInitialAptitude.
    */
   boolean getFixedInitialAptitude();
+
+  /**
+   * <code>uint32 auto_plan_id = 20;</code>
+   * @return The autoPlanId.
+   */
+  int getAutoPlanId();
 }

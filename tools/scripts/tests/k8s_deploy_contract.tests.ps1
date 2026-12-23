@@ -1267,6 +1267,8 @@ $deadlineBudgetFixtureFiles = @(
     # 第八、九个目标(邮件、内容安全):门禁同样读 mail / content_guard 的服务 yaml。
     'go/mail/etc/mail.yaml'
     'go/content_guard/etc/content_guard.yaml'
+    # 第十个目标(好友,scene 送好友外观赠礼前查好友与拉黑):门禁同样读 friend 的服务 yaml。
+    'go/friend/etc/friend.yaml'
 )
 
 Test-Case "负向:DataService deadline 退回修复前的 2500 时部署门禁必须 throw 并只点名该项(夹具是临时目录里的配置副本,不碰仓库)" {
@@ -1436,7 +1438,20 @@ Test-Case "node ConfigMap 的 NodeTTLSeconds 必须与 bin/etc 权威值一致" 
     $flat = ConvertTo-FlatManifest -Block (Select-ManifestByName -Output $devOut -Name "node-config")
     $v = Get-FlatValue -Flat $flat -KeyPath 'data.base_deploy_config.yaml.Etcd.NodeTTLSeconds'
     $authoritative = Get-EtcValue -RelativePath 'bin/etc/base_deploy_config.yaml' -KeyPath 'Etcd.NodeTTLSeconds'
-    Assert-Equal -Expected $authoritative -Actual $v -Because "生成器写死 60 会退回 2026-05-24 压测前的值,45k 浪涌下 keepalive 抖一帧就误判租约过期 FATAL"
+    Assert-Equal -Expected $authoritative -Actual $v -Because "生成器写死一个数,改 bin/etc 时 K8s 上的节点就悄悄用着旧值"
+}
+
+Test-Case "NodeTTLSeconds 的一半里必须容得下两次换 etcd 连接" {
+    # 续约满 kUnansweredLimit 没有应答才换连接,而且只在每 KeepaliveInterval 一次的续约里检查。
+    # 按两次算:第一次换到的,可能还是没来得及被 Service 摘掉的那个坏成员。
+    $header = Get-Content -LiteralPath (Join-Path (Get-RepoRoot) 'cpp/libs/engine/core/node/system/etcd/muduo_etcd_transport.h') -Raw -Encoding utf8
+    $match = [regex]::Match($header, '(?m)^\s*static constexpr std::chrono::milliseconds kUnansweredLimit\{(?<ms>\d+)\};')
+    Assert-True -Condition $match.Success -Because 'muduo_etcd_transport.h 里要有常量 kUnansweredLimit;换了写法就同步改这里'
+    $limitSeconds = [int]$match.Groups['ms'].Value / 1000
+    $ttlSeconds = [int](Get-EtcValue -RelativePath 'bin/etc/base_deploy_config.yaml' -KeyPath 'Etcd.NodeTTLSeconds')
+    $intervalSeconds = [int](Get-EtcValue -RelativePath 'bin/etc/base_deploy_config.yaml' -KeyPath 'Etcd.KeepaliveInterval')
+    $recoverySeconds = $intervalSeconds + 2 * ($limitSeconds + $intervalSeconds)
+    Assert-True -Condition ($ttlSeconds / 2 -gt $recoverySeconds) -Because "半个租约(${ttlSeconds}s / 2)没有续约应答,C++ 节点就进入「身份不确认」;一个 etcd 成员坏掉,换两次连接最久要 ${recoverySeconds}s,不该走到那一步"
 }
 
 Test-Case "node ConfigMap 必须带 GateMaxConnections(缺了等于 gate 无连接数上限)" {
@@ -2862,7 +2877,7 @@ Test-Case 'battle 部署保留 POD_IP 和独立 TCP/gRPC 端口，exec 传递退
     Assert-Match -Text $block -Pattern 'name: NODE_PORT\s+value: "20000"' -Because '两种端口环境别名必须一致'
     Assert-Match -Text $block -Pattern 'containerPort: 50000\s+name: grpc' -Because 'gRPC=TCP+30000'
     Assert-Match -Text $block -Pattern 'startupProbe:\s+tcpSocket:\s+port: 20000' -Because '先等待客户端直连面监听'
-    Assert-Match -Text $block -Pattern 'startupProbe:\s+tcpSocket:\s+port: 20000\s+periodSeconds: 2\s+failureThreshold: 150' -Because 'startup 预算 300s 必须越过 180s etcd 租约,否则同 Pod 重启撞旧注册时会被多杀几轮'
+    Assert-Match -Text $block -Pattern 'startupProbe:\s+tcpSocket:\s+port: 20000\s+periodSeconds: 2\s+failureThreshold: 150' -Because 'startup 预算 300s 必须越过 etcd 租约(NodeTTLSeconds)加正常启动,否则同 Pod 重启撞旧注册时会被多杀几轮'
     Assert-Match -Text $block -Pattern 'readinessProbe:\s+tcpSocket:\s+port: 50000' -Because 'C++ 尚无 grpc.health.v1，必须使用可实现的 TCP 探针'
     Assert-NotMatch -Text $block -Pattern 'GATE_CLIENT_RPC_ROUTER|BATTLE_RUN_MODE' -Because '不能误注 gate 模式或关闭 battle 默认 prod 启动门禁'
 }
@@ -2967,6 +2982,62 @@ Test-Case '待寄邮件:node-config 与 bin/etc 都含 MailNodeService.rpc,deadl
     $scene = Select-ManifestByName -Output $devOut -Name 'scene'
     Assert-Match -Text $scene -Pattern 'name: MAIL_PRODUCER_SECRET_BATTLE\s+valueFrom:\s+secretKeyRef: \{name: domain-service-secrets, key: mail-producer-battle, optional: false\}' -Because 'scene 签名用的 battle 发件密钥只经 Secret 注入,缺键时 Pod 起不来,而不是带着空密钥让欠玩家的物品寄不出去'
     Assert-NotMatch -Text (Select-ManifestByName -Output $devOut -Name 'gate') -Pattern 'MAIL_PRODUCER_SECRET_BATTLE' -Because '只有 scene 寄信,gate 不该拿到这把密钥(最小权限)'
+}
+
+Test-Case '好友:node-config 与 bin/etc 都含 FriendNodeService.rpc,deadline 门禁核对了 FriendNodeService' {
+    # scene 按这个前缀发现 friend,送好友外观赠礼之前查 7 天互为好友与拉黑(docs/design/fair-monetization-v2-asset-seams.md §2.5)。
+    # 前缀漏写不报错:scene 发现不到它,送礼一直回「服务不可用」(一分不扣)。
+    Assert-Match -Text (Select-ManifestByName -Output $devOut -Name 'node-config') -Pattern '- "FriendNodeService\.rpc"' -Because 'K8s 的 node ConfigMap 遮蔽镜像里的 bin/etc,前缀必须在生成器里也写出来'
+    $authoritativeDeploy = Get-Content -LiteralPath (Join-Path (Get-RepoRoot) 'bin/etc/base_deploy_config.yaml') -Raw
+    Assert-Match -Text $authoritativeDeploy -Pattern '(?m)^\s*-\s*"FriendNodeService\.rpc"' -Because '本地栈读 bin/etc/base_deploy_config.yaml 的前缀表'
+    $okLine = [string]($devOut -split "`r?`n" | Where-Object { $_ -match 'GrpcClient deadline budget OK' } | Select-Object -First 1)
+    Assert-Match -Text $okLine -Pattern 'FriendNodeService' -Because 'Assert-GrpcClientDeadlineBudget 的目标表必须含 FriendNodeService(scene → friend 的 deadline ≥ zrpc Timeout + 2000)'
+    $deadline = [int](Get-EtcValue -RelativePath 'bin/etc/base_deploy_config.yaml' -KeyPath 'GrpcClient.CallDeadlineMs.FriendNodeService')
+    $timeout = [int](Get-EtcValue -RelativePath 'go/friend/etc/friend.yaml' -KeyPath 'Timeout')
+    Assert-True -Condition ($deadline -ge $timeout + 2000) -Because "scene 的 deadline($deadline)要不小于好友服务的 zrpc Timeout($timeout)+ 2000:下游先超时,scene 才收得到带真实错误码的应答"
+}
+
+Test-Case '好友外观赠礼按区开放:只有 zones 配置写了 cosmeticGiftSendEnabled: true 的区才开,没写、不在配置里、区号对不上都是关' {
+    # 区服发行开关(docs/design/fair-monetization-v2-asset-seams.md §6.11)。无版号的区漏配也不能开出赠礼入口,
+    # 所以缺省必须是关,并且不能把 bin/etc/game_config.yaml 里给本机开发用的 true 带上集群。
+    $readSwitches = {
+        param([string]$Output)
+        @([regex]::Matches($Output, '(?m)^\s+cosmetic_gift:\s*\n\s+send_enabled: (\S+)\s*$') | ForEach-Object { $_.Groups[1].Value }) -join ','
+    }
+    Assert-Equal -Expected 'true' -Actual (Get-EtcValue -RelativePath 'bin/etc/game_config.yaml' -KeyPath 'cosmetic_gift.send_enabled') -Because '本机冒烟要能走送礼;它也是下面「不照抄」的对照'
+    foreach ($output in @($devOut, $prodRun.Output)) {
+        Assert-Equal -Expected 'false' -Actual (& $readSwitches $output) -Because '基线的区不在 zones 配置里:node-config 必须写明关,不能照抄 bin/etc 的 true'
+    }
+
+    $fixtureRoot = Join-Path ([IO.Path]::GetTempPath()) ('mmorpg-gift-zones-' + [Guid]::NewGuid().ToString('N'))
+    $null = [IO.Directory]::CreateDirectory($fixtureRoot)
+    try {
+        $zonesPath = Join-Path $fixtureRoot 'zones.yaml'
+        [IO.File]::WriteAllText($zonesPath, "zones:`n  - name: overseas`n    zoneId: 201`n    cosmeticGiftSendEnabled: true`n  - name: unlicensed`n    zoneId: 202`n", [Text.UTF8Encoding]::new($false))
+        $allUp = Invoke-DeployDryRun -Arguments @('-Command', 'all-up', '-DryRun', '-SkipInfra', '-SkipGoSvc', '-SkipJavaSvc', '-ZonesConfigPath', $zonesPath)
+        Assert-Equal -Expected 0 -Actual $allUp.ExitCode -Because "all-up 必须成功。输出: $($allUp.Output)"
+        Assert-Equal -Expected 'true,false' -Actual (& $readSwitches $allUp.Output) -Because '两个区各取各的:写了 true 的开,没写的关'
+
+        # zone-up(例行发 C++ 包也走它)读同一份配置,不用再传参数;区号对不上就不是同一个区,按关。
+        foreach ($case in @(@{ ZoneId = '201'; Expected = 'true' }, @{ ZoneId = '999'; Expected = 'false' })) {
+            $zoneUp = Invoke-DeployDryRun -Arguments @('-Command', 'zone-up', '-DryRun', '-ZoneName', 'overseas', '-ZoneId', $case.ZoneId, '-SkipGoSvc', '-SkipJavaSvc', '-ZonesConfigPath', $zonesPath)
+            Assert-Equal -Expected 0 -Actual $zoneUp.ExitCode -Because "zone-up 必须成功。输出: $($zoneUp.Output)"
+            Assert-Equal -Expected $case.Expected -Actual (& $readSwitches $zoneUp.Output) -Because "zone-up overseas/$($case.ZoneId)"
+            # 清单里找不到本区(多半是忘带或带错 -ZonesConfigPath)要告警,否则开着的区会被悄悄关掉;找得到就不打扰。
+            Assert-Equal -Expected ($case.Expected -eq 'false') -Actual ($zoneUp.Output -match '\[CosmeticGift\]ZoneNotListed:') -Because "zone-up overseas/$($case.ZoneId) 的告警"
+        }
+
+        # 带引号的 "false" 是字符串,转成布尔会变成「开」:必须在任何写操作之前拒绝。
+        $quotedPath = Join-Path $fixtureRoot 'zones-quoted.json'
+        [IO.File]::WriteAllText($quotedPath, '{"zones":[{"name":"overseas","zoneId":201,"cosmeticGiftSendEnabled":"false"}]}', [Text.UTF8Encoding]::new($false))
+        $quoted = Invoke-DeployDryRun -Arguments @('-Command', 'all-up', '-DryRun', '-SkipInfra', '-SkipGoSvc', '-SkipJavaSvc', '-ZonesConfigPath', $quotedPath)
+        Assert-True -Condition ($quoted.ExitCode -ne 0) -Because '不是布尔值必须拒绝部署'
+        Assert-Match -Text $quoted.Output -Pattern 'cosmeticGiftSendEnabled' -Because '错误要点名写错的键'
+        Assert-NotMatch -Text $quoted.Output -Pattern '\[dry-run\] kubectl [^\r\n]*\b(apply|create|delete|patch|replace)\b' -Because '校验必须先于任何资源变更'
+    }
+    finally {
+        Remove-Item -LiteralPath $fixtureRoot -Recurse -Force
+    }
 }
 
 Test-Case '内容安全:node-config 与 bin/etc 都含 ContentGuardNodeService.rpc,deadline 门禁核对了 ContentGuardNodeService' {
@@ -3081,8 +3152,8 @@ Test-Case '玩家收件箱写前门禁:消费端关 + 入箱白名单非空时�
             try { $printed = [string](Assert-PlayerInboxConsumerGate -AllowConsumerOff $case.Allow 6>&1 3>&1 | Out-String -Width 4096) } catch { $message = $_.Exception.Message }
             if ($case.Rejects) {
                 Assert-Match -Text $message -Pattern '^拒绝部署' -Because "$($case.Why):必须拒绝部署,不能只打警告"
-                Assert-Match -Text $message -Pattern 'bin/etc/game_config\.yaml 的 player_inbox\.consumer_enabled=false' -Because '错误必须点名消费开关所在的文件与值'
-                Assert-Match -Text $message -Pattern 'go/player_inbox/etc/player_inbox\.yaml 的 PlayerInbox\.EnqueueTypes 非空\(PLAYER_INBOX_MSG_GM_BLOCK_CURRENCY_GAIN, PLAYER_INBOX_MSG_GM_UNBLOCK_CURRENCY_GAIN\)' -Because '错误必须点名白名单所在的文件与内容'
+                Assert-Match -Text $message -Pattern 'bin/etc/game_config\.yaml has player_inbox\.consumer_enabled=false' -Because '错误必须点名消费开关所在的文件与值'
+                Assert-Match -Text $message -Pattern 'PlayerInbox\.EnqueueTypes in go/player_inbox/etc/player_inbox\.yaml is not empty \(PLAYER_INBOX_MSG_GM_BLOCK_CURRENCY_GAIN, PLAYER_INBOX_MSG_GM_UNBLOCK_CURRENCY_GAIN\)' -Because '错误必须点名白名单所在的文件与内容'
                 Assert-Match -Text $message -Pattern '-AllowPlayerInboxConsumerOff' -Because '错误必须写明豁免开关'
                 continue
             }
@@ -3143,13 +3214,13 @@ Test-Case '玩家收件箱写前门禁:线上交叉核对 —— 本次渲染 fa
     try {
         $RepoRoot = $root
         $live = [pscustomobject]@{
-            Note = 'infra_enqueue_types=1'; InfraSource = 'namespace contract-infra 的 ConfigMap go-svc-player-inbox-config'
+            Note = 'infra_enqueue_types=1'; InfraSource = 'configmap/go-svc-player-inbox-config (namespace=contract-infra)'
             InfraEnqueueTypes = [string[]]@('PLAYER_INBOX_MSG_GM_BLOCK_CURRENCY_GAIN'); ZoneConsumers = $null
         }
         $message = ''
         try { Assert-PlayerInboxConsumerGate -LiveFacts $live 6>&1 3>&1 | Out-Null } catch { $message = $_.Exception.Message }
-        Assert-Match -Text $message -Pattern '^拒绝部署:本次把 consumer_enabled=false 渲染进 node-config,而线上 namespace contract-infra 的 ConfigMap go-svc-player-inbox-config 的 PlayerInbox\.EnqueueTypes 非空\(PLAYER_INBOX_MSG_GM_BLOCK_CURRENCY_GAIN\)' -Because '两份 yaml 不矛盾也要拒绝:另一侧线上已经开了入箱'
-        Assert-Match -Text $message -Pattern '用当前 HEAD 的脚本配旧 -NodeImage,或 kubectl rollout undo' -Because '拒绝时写明开消费之后该怎么回滚 zone'
+        Assert-Match -Text $message -Pattern '^拒绝部署:this run renders consumer_enabled=false into node-config while PlayerInbox\.EnqueueTypes in the live configmap/go-svc-player-inbox-config \(namespace=contract-infra\) is not empty \(PLAYER_INBOX_MSG_GM_BLOCK_CURRENCY_GAIN\)' -Because '两份 yaml 不矛盾也要拒绝:另一侧线上已经开了入箱'
+        Assert-Match -Text $message -Pattern 'run the script at the current HEAD with an older -NodeImage, or kubectl rollout undo' -Because '拒绝时写明开消费之后该怎么回滚 zone'
         Assert-Match -Text $message -Pattern 'k8s_image\.ps1\)没有这个开关' -Because '包装入口没有豁免开关,拒绝文案必须写明'
         Assert-Match -Text $message -Pattern 'EnqueueTypes 改回 \[\] 并提交、重跑 infra-up\(正常关消费的顺序\),门禁随之放行' -Because '给出包装入口可执行的恢复路径'
 
@@ -3179,8 +3250,8 @@ Test-Case '玩家收件箱写前门禁:线上交叉核对 —— 本次渲染 fa
         }
         $message = ''
         try { Assert-PlayerInboxConsumerGate -LiveFacts $live 6>&1 3>&1 | Out-Null } catch { $message = $_.Exception.Message }
-        Assert-Match -Text $message -Pattern '^拒绝部署:本次把非空的 PlayerInbox\.EnqueueTypes\(PLAYER_INBOX_MSG_GM_BLOCK_CURRENCY_GAIN, PLAYER_INBOX_MSG_GM_UNBLOCK_CURRENCY_GAIN\)渲染进 player-inbox 的 ConfigMap' -Because '有 zone 线上没开消费时,不能先部署白名单'
-        Assert-Match -Text $message -Pattern ':mmorpg-zone-b=false, mmorpg-zone-c=absent。' -Because '点名每个没开消费的 zone,缺键记 absent(C++ 缺键取 false)'
+        Assert-Match -Text $message -Pattern '^拒绝部署:this run renders a non-empty PlayerInbox\.EnqueueTypes \(PLAYER_INBOX_MSG_GM_BLOCK_CURRENCY_GAIN, PLAYER_INBOX_MSG_GM_UNBLOCK_CURRENCY_GAIN\) into the player-inbox ConfigMap' -Because '有 zone 线上没开消费时,不能先部署白名单'
+        Assert-Match -Text $message -Pattern ': mmorpg-zone-b=false, mmorpg-zone-c=absent\. ' -Because '点名每个没开消费的 zone,缺键记 absent(C++ 缺键取 false)'
         Assert-NotMatch -Text $message -Pattern 'mmorpg-zone-a=' -Because '已开消费的 zone 不点名'
         Assert-Match -Text $message -Pattern 'all-up -SkipInfra' -Because 'all-up 先部署白名单、后部署 zone,拒绝文案写明不能一步完成'
 
@@ -3221,17 +3292,17 @@ Test-Case '玩家收件箱写前门禁:两份 yaml 带未提交改动时,staging
         $dirty = [pscustomobject]@{ Ok = $true; Head = '0123456789ab'; DirtyFiles = [string[]]@('bin/etc/game_config.yaml'); Reason = '' }
         $message = ''
         try { Assert-PlayerInboxConsumerGate -SourceState $dirty -RequireCommittedSources $true -AllowConsumerOff $true 6>&1 3>&1 | Out-Null } catch { $message = $_.Exception.Message }
-        Assert-Match -Text $message -Pattern '^拒绝部署:bin/etc/game_config\.yaml 相对 HEAD 0123456789ab 有未提交改动' -Because '本机联调改了 consumer_enabled 却没提交,staging / prod 的真部署必须拒绝,豁免开关也不放行'
+        Assert-Match -Text $message -Pattern '^拒绝部署:uncommitted changes against HEAD 0123456789ab in bin/etc/game_config\.yaml' -Because '本机联调改了 consumer_enabled 却没提交,staging / prod 的真部署必须拒绝,豁免开关也不放行'
         Assert-Match -Text $message -Pattern '先提交或还原这两份文件再部署' -Because '拒绝文案给出出路'
 
         $printed = [string](Assert-PlayerInboxConsumerGate -SourceState $dirty 6>&1 3>&1 | Out-String -Width 4096)
         Assert-Match -Text $printed -Pattern 'rendering with working-tree values this time' -Because 'dev 档与 DryRun 只告警'
         Assert-Match -Text $printed -Pattern 'head=0123456789ab worktree=dirty live=not-read OK' -Because '门禁行写明 HEAD 与工作区状态'
 
-        $unknown = [pscustomobject]@{ Ok = $false; Head = ''; DirtyFiles = [string[]]@(); Reason = 'git 不在 PATH 里' }
+        $unknown = [pscustomobject]@{ Ok = $false; Head = ''; DirtyFiles = [string[]]@(); Reason = 'git is not on PATH' }
         $message = ''
         try { Assert-PlayerInboxConsumerGate -SourceState $unknown -RequireCommittedSources $true 6>&1 3>&1 | Out-Null } catch { $message = $_.Exception.Message }
-        Assert-Match -Text $message -Pattern '^拒绝部署:判不出 bin/etc/game_config\.yaml / go/player_inbox/etc/player_inbox\.yaml 是否已提交\(git 不在 PATH 里\)' -Because '判不出来源时 staging / prod fail-closed'
+        Assert-Match -Text $message -Pattern '^拒绝部署:cannot tell whether bin/etc/game_config\.yaml / go/player_inbox/etc/player_inbox\.yaml are committed \(git is not on PATH\)' -Because '判不出来源时 staging / prod fail-closed'
 
         $clean = [pscustomobject]@{ Ok = $true; Head = '0123456789ab'; DirtyFiles = [string[]]@(); Reason = '' }
         $printed = [string](Assert-PlayerInboxConsumerGate -SourceState $clean -RequireCommittedSources $true 6>&1 3>&1 | Out-String -Width 4096)
@@ -3335,7 +3406,7 @@ Test-Case '玩家收件箱写前门禁:Read-PlayerInboxGateLiveFacts 按本次�
         Assert-True -Condition ($null -ne $r.Facts.InfraEnqueueTypes -and @($r.Facts.InfraEnqueueTypes).Count -eq 0) -Because 'ConfigMap 不存在(收件箱没部署)按空白名单算,但要记成「读过」'
 
         $r = Invoke-PlayerInboxLiveFactsCase -Root $offRoot -Command 'zone-up' -Rules @(@{ Pattern = $infraPattern; ExitCode = 1; Stdout = ''; Stderr = 'connection refused' })
-        Assert-Match -Text $r.Error -Pattern '读取线上 namespace contract-infra 的 ConfigMap go-svc-player-inbox-config 失败\(kubectl 退出码 1\)' -Because '读不到不等于入箱关着:fail-closed'
+        Assert-Match -Text $r.Error -Pattern '读取线上 configmap/go-svc-player-inbox-config \(namespace=contract-infra\) 失败\(kubectl 退出码 1\)' -Because '读不到不等于入箱关着:fail-closed'
 
         $r = Invoke-PlayerInboxLiveFactsCase -Root $offRoot -Command 'all-up'
         Assert-Equal -Expected 0 -Actual $r.Calls.Count -Because 'all-up 先部署全局 Go 服务时不读 infra:Apply-Infra 先写 yaml 的白名单,zone 才滚动'
@@ -4182,7 +4253,7 @@ Test-Case 'infra-up(zones.10zones.yaml):总账只数 zones 配置,zones=10 不�
 
 Test-Case 'zones 配置缺席(zone-up DryRun):总账按 zones=1 算、行尾标 zones_config=missing' {
     # Write-MysqlConnectionLedger 的缺席分支(spec_G2b §5):Z 取 1(只有 -ZoneId),行尾带 zones_config=missing。
-    # -ZonesConfigPath 给临时目录下一个不存在的绝对路径(只造路径、不建文件);zone-up 不在别处读 zones 配置。
+    # -ZonesConfigPath 给临时目录下一个不存在的绝对路径(只造路径、不建文件);zone-up 另外只在取赠礼开关时读它,缺席按关。
     $missingZonesPath = Join-Path ([System.IO.Path]::GetTempPath()) ('zones-config-missing-' + [guid]::NewGuid().ToString('N') + '.json')
     Assert-True -Condition (-not (Test-Path -LiteralPath $missingZonesPath)) -Because '夹具前提:zones 配置路径必须不存在'
     $run = Invoke-DeployDryRun -Arguments ($BaseArgs + @('-SkipGoSvc', '-SkipJavaSvc', '-ZonesConfigPath', $missingZonesPath))
@@ -6141,7 +6212,7 @@ Test-Case 'match-alerts.yaml:PrometheusRule 形状;规则引用的 match_* 指�
         Assert-Match -Text $poolGo -Pattern ('(?m)^\s*PoolClaim\w+\s*=\s*"{0}"' -f [regex]::Escape($outcome)) -Because "outcome=$outcome 必须是 pool.go 的成局结果常量"
     }
     $ruleCount = [regex]::Matches($alerts, '(?m)^\s+- alert: ').Count
-    Assert-Equal -Expected 7 -Actual $ruleCount -Because '规则名单:MatchPoolsUnowned / MatchPoolRoundSlow / MatchPoolNoBattleNode / MatchPoolGatherSlotsFull / MatchBackgroundLoopStalled / MatchRetentionPurgeFailing / MatchRetentionBehind(后台循环活性、保留期清理的形状与阈值在 loop_liveness_alerts_contract.tests.ps1)'
+    Assert-Equal -Expected 10 -Actual $ruleCount -Because '规则名单:MatchPoolsUnowned / MatchPoolRoundSlow / MatchPoolNoBattleNode / MatchPoolGatherSlotsFull / MatchBackgroundLoopStalled / MatchRankedSeasonNotOpened / MatchRankedSeasonNotFinished / MatchTransactionDeadlock / MatchRetentionPurgeFailing / MatchRetentionBehind(后台循环活性、排位换季、保留期清理的形状与阈值在 loop_liveness_alerts_contract.tests.ps1)'
     foreach ($field in @('for:', 'severity:', 'summary:', 'description:')) {
         Assert-Equal -Expected $ruleCount -Actual ([regex]::Matches($alerts, ('(?m)^\s+{0}' -f [regex]::Escape($field))).Count) -Because "每条规则都要有 $field"
     }
@@ -6667,8 +6738,9 @@ Test-Case 'infra-up -AssetOps on:guild / trade 各自只拿自己那把密钥、
         # 其余收玩家会话身份的全局服务(docs/design/gate-online-identity.md §10.2)。friend / trade / mail 是角色护栏参与者,协调者 data-service 要进得来;
         # rank 给 mail 发榜单奖励,match 给 mail 投群仙问道赛领奖邮件,scene 在战斗掉落放不下时改投邮件;match 结算后向 rank 上报评分。
         # match 拨 friend(下战书前查拉黑与好友)、chat(全服系统播报)、guild(纯帮会对阵的帮派归属):江湖生死状一期,2026-11-26 补。
+        # scene 拨 friend:送好友外观赠礼之前查 7 天互为好友与拉黑(fair-monetization-v2-asset-seams.md §2.5;2026-12-21 补)。
         @{ Name = 'chat-grpc-allowlist'; Svc = 'chat'; Allowed = 'client-rpc-router,match,client-rpc-router-canary,match-canary'; Port = 50700 }
-        @{ Name = 'friend-grpc-allowlist'; Svc = 'friend'; Allowed = 'client-rpc-router,data-service,match,client-rpc-router-canary,match-canary'; Port = 50400 }
+        @{ Name = 'friend-grpc-allowlist'; Svc = 'friend'; Allowed = 'client-rpc-router,data-service,match,scene,scene-world,scene-instance,client-rpc-router-canary,match-canary'; Port = 50400 }
         @{ Name = 'trade-grpc-allowlist'; Svc = 'trade'; Allowed = 'client-rpc-router,data-service,gm-admin,client-rpc-router-canary'; Port = 50800 }
         @{ Name = 'mail-grpc-allowlist'; Svc = 'mail'; Allowed = 'client-rpc-router,data-service,rank,match,scene,scene-world,scene-instance,gm-admin,client-rpc-router-canary,rank-canary,match-canary'; Port = 50900 }
         @{ Name = 'rank-grpc-allowlist'; Svc = 'rank'; Allowed = 'client-rpc-router,match,gm-admin,client-rpc-router-canary,match-canary'; Port = 51100 }
@@ -10646,6 +10718,8 @@ Test-Case 'scene_manager 接管 Agones:ConfigMap 写 Agones 段,Pod 用 scene-ma
     Assert-Equal -Expected 'true' -Actual (Get-FlatValue -Flat $flat -KeyPath 'data.scene_manager_service.yaml.Agones.Enabled') -Because 'scene_manager 要经 GameServerAllocation 选节点'
     Assert-Equal -Expected 'true' -Actual (Get-FlatValue -Flat $flat -KeyPath 'data.scene_manager_service.yaml.Agones.HighDensityEnabled') -Because 'rooms 计数要由 scene_manager 原子加减'
     Assert-Equal -Expected '6' -Actual (Get-FlatValue -Flat $flat -KeyPath 'data.scene_manager_service.yaml.Agones.RoomCapacity') -Because '参考值与 Fleet 的 rooms capacity 同源(-AgonesRoomCapacity)'
+    Assert-Equal -Expected 'true' -Actual (Get-FlatValue -Flat $flat -KeyPath 'data.scene_manager_service.yaml.Agones.RevokeGoneGameServerRegistrations') `
+        -Because '领导者拿 GameServer 列表作证据,提前撤销已不存在的 GameServer 上的场景节点登记(docs/design/cross-zone-scene-travel.md §11.10)'
 
     $deployment = @(Get-ManifestBlocks -Output $out | Where-Object {
         $_ -cmatch '(?m)^kind: Deployment\s*$' -and $_ -cmatch '(?m)^  name: scene-manager\s*$'
@@ -10657,6 +10731,8 @@ Test-Case 'scene_manager 接管 Agones:ConfigMap 写 Agones 段,Pod 用 scene-ma
     $role = Select-ManifestByName -Output $out -Name 'scene-manager-agones'
     Assert-True -Condition ($null -ne $role) -Because 'Role / RoleBinding 要随部署 apply,不再靠手工'
     Assert-Match -Text $role -Pattern '(?m)^kind: Role\s*$' -Because '权限只限本 zone namespace(Role,不是 ClusterRole)'
+    Assert-Match -Text $role -Pattern 'resources: \["gameservers"\]\s*\n\s*verbs: \["get", "list", "update"\]' `
+        -Because 'rooms 增删是对 GameServer 本身的 update(CRD 没有 status 子资源,k8s_allocator.go);少了这个动词,真实集群里 rooms 写入是 403'
     $roleIndex = $out.IndexOf('name: scene-manager-agones')
     $deployIndex = $out.IndexOf('name: scene-manager-pdb')
     Assert-True -Condition ($roleIndex -ge 0 -and $deployIndex -gt $roleIndex) -Because 'RBAC 必须先于 Deployment apply,否则新 Pod 第一次调 Agones API 就是 403'
@@ -10664,12 +10740,59 @@ Test-Case 'scene_manager 接管 Agones:ConfigMap 写 Agones 段,Pod 用 scene-ma
 
 Test-Case 'scene_manager 不接管 Agones(默认编排):不写 Agones 段,不挂 scene-manager 身份' {
     $flat = ConvertTo-FlatManifest -Block (Select-ManifestByName -Output $devOut -Name 'go-svc-scene-manager-config')
-    Assert-True -Condition (@(Get-FlatSubtreeKeys -Flat $flat -Path 'data.scene_manager_service.yaml.Agones').Count -eq 0) -Because '没有高密度 Fleet 时 Agones 段必须缺席,Go 侧默认关闭'
+    Assert-True -Condition (@(Get-FlatSubtreeKeys -Flat $flat -Path 'data.scene_manager_service.yaml.Agones').Count -eq 0) -Because '不是 Agones 编排时 Agones 段必须缺席(撤销开关也不写),Go 侧默认关闭'
     $deployment = @(Get-ManifestBlocks -Output $devOut | Where-Object {
         $_ -cmatch '(?m)^kind: Deployment\s*$' -and $_ -cmatch '(?m)^  name: scene-manager\s*$'
     }) | Select-Object -First 1
     Assert-True -Condition ($null -ne $deployment) -Because 'DryRun 输出里应当有 scene-manager 的 Deployment'
-    Assert-NotMatch -Text $deployment -Pattern 'serviceAccountName' -Because '不接管时不挂有 Agones 权限的身份'
+    Assert-NotMatch -Text $deployment -Pattern 'serviceAccountName' -Because '不是 Agones 编排时不挂有 Agones 权限的身份'
+}
+
+# 只开 agones 编排、不接管容量(没有 -AgonesHighDensity):scene_manager 仍要列本 zone 的 GameServer,作为「这台已经不在了」的证据,
+# 提前撤销它在 etcd 的场景节点登记(docs/design/cross-zone-scene-travel.md §11.10)。2026-12-19 前这种部署不写 Agones 段、不挂身份,
+# scene 崩溃后它上面的玩家要等租约过期(当时 180 秒,约 200 秒进不去)。
+$sceneManagerAgonesReaderRun = Invoke-DeployDryRun -Arguments ($BaseArgs + @('-SceneOrchestrator', 'agones', '-SkipJavaSvc'))
+
+Test-Case 'Agones 不接管容量:ConfigMap 只写撤销开关,Pod 用 scene-manager 身份,只能列 GameServer 的 RBAC 先于 Deployment apply' {
+    if ($sceneManagerAgonesReaderRun.ExitCode -ne 0) { Write-Host $sceneManagerAgonesReaderRun.Output }
+    Assert-Equal -Expected 0 -Actual $sceneManagerAgonesReaderRun.ExitCode -Because '不接管容量的 Agones DryRun 要能渲染'
+    $out = $sceneManagerAgonesReaderRun.Output
+    $flat = ConvertTo-FlatManifest -Block (Select-ManifestByName -Output $out -Name 'go-svc-scene-manager-config')
+    Assert-Equal -Expected 'true' -Actual (Get-FlatValue -Flat $flat -KeyPath 'data.scene_manager_service.yaml.Agones.RevokeGoneGameServerRegistrations') `
+        -Because '高密度与否都要提前撤销已不存在的 GameServer 上的登记'
+    foreach ($key in @('Enabled', 'HighDensityEnabled', 'RoomCapacity')) {
+        Assert-True -Condition (-not $flat.Scalars.Contains("data.scene_manager_service.yaml.Agones.$key")) `
+            -Because "不接管容量时不写 Agones.$key,Go 侧按默认 false 走 Redis 负载分"
+    }
+
+    $deployment = @(Get-ManifestBlocks -Output $out | Where-Object {
+        $_ -cmatch '(?m)^kind: Deployment\s*$' -and $_ -cmatch '(?m)^  name: scene-manager\s*$'
+    }) | Select-Object -First 1
+    Assert-True -Condition ($null -ne $deployment) -Because 'DryRun 输出里应当有 scene-manager 的 Deployment'
+    Assert-Match -Text $deployment -Pattern '(?m)^      serviceAccountName: scene-manager\s*$' -Because '列 GameServer 要用有权限的身份,不能用 default'
+
+    $role = Select-ManifestByName -Output $out -Name 'scene-manager-agones'
+    Assert-True -Condition ($null -ne $role) -Because '只读 RBAC 要随部署 apply'
+    Assert-Match -Text $role -Pattern '(?m)^kind: Role\s*$' -Because '权限只限本 zone namespace(Role,不是 ClusterRole)'
+    Assert-Match -Text $role -Pattern 'resources: \["gameservers"\]\s*\n\s*verbs: \["list"\]' -Because '只需要列 GameServer'
+    Assert-NotMatch -Text $role -Pattern 'gameserverallocations|resources: \["pods"\]|verbs: \[[^\]]*"(?:update|patch|create|delete)"' `
+        -Because '不接管容量时不分配、不写 GameServer、不看 Pod'
+    $roleIndex = $out.IndexOf('name: scene-manager-agones')
+    $deployIndex = $out.IndexOf('name: scene-manager-pdb')
+    Assert-True -Condition ($roleIndex -ge 0 -and $deployIndex -gt $roleIndex) -Because 'RBAC 必须先于 Deployment apply,否则新 Pod 第一次列 GameServer 就是 403'
+}
+
+Test-Case 'Agones:scene 的 GameServer 模板带 mmorpg.io/zone-id=<zone id>,与 scene_manager 选 GameServer 用的标签键一致' {
+    $fleet = @(Get-ManifestBlocks -Output $agonesOut | Where-Object {
+        $_ -cmatch '(?m)^kind: Fleet\s*$' -and $_ -cmatch '(?m)^  name: scene\s*$'
+    }) | Select-Object -First 1
+    Assert-True -Condition ($null -ne $fleet) -Because 'Agones DryRun 输出里应当有 scene 的 Fleet'
+    Assert-Match -Text $fleet -Pattern '(?m)^  template:\s*\n    metadata:\s*\n      labels:\s*\n(?:        [^\n]*\n)*?        mmorpg\.io/zone-id: "101"[ \t]*$' `
+        -Because 'GameServer 模板的 zone-id 标签值是 -ZoneId:scene_manager 按它列本 zone 的 GameServer、分配与对账'
+    Assert-Match -Text $fleet -Pattern '(?m)^        mmorpg\.io/zone: contract-test[ \t]*$' -Because '夹具前提:mmorpg.io/zone 写的是 zone 名字,不能拿 zone id 去选'
+    $allocator = [System.IO.File]::ReadAllText((Join-Path (Get-RepoRoot) 'go/scene_manager/internal/agones/k8s_allocator.go'))
+    Assert-Match -Text $allocator -Pattern '(?m)^const ZoneIDLabelKey = "mmorpg\.io/zone-id"\s*$' `
+        -Because 'Go 侧选择器的标签键要与部署模板一致(2026-12-19 前 Go 侧用的是 mmorpg.io/zone=<zone id>,真实部署里一台都选不中)'
 }
 
 # ─── 发号器地域码绑定的部署侧(docs/handoff/global-id-issuer-registry-20261105.md §8.4)───────────────────────────────

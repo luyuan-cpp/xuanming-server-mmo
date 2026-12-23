@@ -157,7 +157,6 @@
     <ClInclude Include="node\system\node\thread_observability.h" />
     <ClInclude Include="network\traffic_statistics.h" />
     <ClInclude Include="utils\bit_index\bit_index_util.h" />
-    <ClInclude Include="utils\data_structures\double_buffer_queue.h" />
     <ClInclude Include="utils\data_structures\inflight_index.h" />
     <ClInclude Include="type_define\player_guid_comp.h" />
     <ClInclude Include="type_define\player_login_identity_comp.h" />

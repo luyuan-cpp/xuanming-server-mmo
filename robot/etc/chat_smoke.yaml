@@ -11,6 +11,7 @@
 #   2. client-rpc-router 与 chat 服务已起(chat 全局一份即可,两个 zone 的路由服都能发现它)。
 #   3. zone_config 里有 zone 2 的行(assign-gate 才能把 B 分到 zone 2 的 gate)。
 #   4. 从 robot/ 目录运行(table_dir 是相对路径 ../generated/tables)。
+#   5. world_sender_level 非 0 时,scene 以开发模式运行(允许 GM 客户端消息):A 靠 GmSetPlayerLevel 升到发言等级。
 #
 # 用法(robot/ 目录下):
 #   .\robot.exe -c etc/chat_smoke.yaml
@@ -38,6 +39,9 @@ chat_smoke:
   cross_zone: true # false = 同 zone 弱验收(两人都登 zone_id,不断言 gate 不同)
   zone_a: 1 # 机器人 A(发送方)登录的 zone
   zone_b: 2 # 机器人 B(拉历史方)登录的 zone;cross_zone=true 时必须与 zone_a 不同
+  # A 发世界频道之前先用 GM 升到这个等级(0 = 不升)。不能小于 go/chat/etc/chat.yaml 的 WorldMinLevel:
+  # 新号 1 级,等级不够 chat 回 kChatLevelTooLow。两处由 tools/scripts/tests/smoke_gate.tests.ps1「聊天等级」核对。
+  world_sender_level: 5
 
 # 认证:password 模式(robot_ 前缀账号走 DevPasswordAuth)
 auth_type: "password"

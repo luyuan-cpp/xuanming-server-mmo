@@ -43,7 +43,7 @@ mode: "login-test"       # Runs test suite then exits
 
 | Scenario | Description | Output |
 |----------|-------------|--------|
-| SkillCast | Login then explicitly release a real skill against a visible/self entity | PASS/FAIL + behavior trace |
+| SkillCast | Login then explicitly release a real skill against a visible/self entity, then wait (up to 20s) for the push that the combat state ended | PASS/FAIL + behavior trace |
 | SceneSwitch | Request a same-scene/channel switch and verify a fresh enter-scene notification | PASS/FAIL + behavior trace |
 | MultiRobotBehavior | Start multiple robots with mixed AI actions for behavior-pressure testing | CSV/JSONL trace set |
 

@@ -4,7 +4,7 @@ package data
 
 // activity_repo_integration_test.go —— 帮会活动 repo 的真库测试:B6a 的元宵灯会 / 中秋团圆,B6b 的同道历练。
 //
-// 覆盖 06-activities.md §6.41 的 I1–I23,外加并发(同玩家多路、同帮多人越过阈值、点灯 ‖ 解散、点灯 ‖ 兑换预留;
+// 覆盖 06-activities.md §6.41 的 I1–I26,外加并发(同玩家多路、同帮多人越过阈值、点灯 ‖ 解散、点灯 ‖ 兑换预留;
 // 历练:同一局多路结算、结算 ‖ 点灯 ‖ 兑换预留、结算 ‖ 解散、待入队转换 ‖ 兑换预留)。
 // 历练部分(I13–I23)与设计正文不同的地方记在文件后半"同道历练"一节的开头。
 // 死锁是用户硬要求(92-handoff §12.0):并发用例一律用 econWatchDeadlocks 比对 InnoDB 的 LATEST DETECTED DEADLOCK ——
@@ -54,6 +54,7 @@ import (
 
 	"shared/assetop"
 	tablepb "shared/generated/pb/table"
+	"shared/workshard"
 
 	"guild/internal/activity"
 	"guild/internal/constants"
@@ -817,6 +818,96 @@ func TestActivityIT_BusinessRejections(t *testing.T) {
 	require.NoError(t, err, "恰好满 1 小时算满")
 }
 
+// ── 旧期清理(I24、I25,06 §6.14;历练的 I26 在后半) ─────────────
+
+// actSeedProgress 直接插一行进度,updatedMs 是它最后一次被写的时刻。
+func actSeedProgress(t *testing.T, f actFixture, guildID uint64, activityID, periodKey uint32, updatedMs uint64) {
+	t.Helper()
+	mustExec(t, f.ctx, f.db, "INSERT INTO guild_activity_progress"+
+		" (guild_id, activity_id, period_key, progress_count, threshold_reached_ms, funds_granted, updated_ms) VALUES (?, ?, ?, 1, 0, 0, ?)",
+		guildID, activityID, periodKey, updatedMs)
+}
+
+// actProgressPeriods 列出某帮某活动现有的期键,升序。
+func actProgressPeriods(t *testing.T, f actFixture, guildID uint64, activityID uint32) []uint32 {
+	t.Helper()
+	rows, err := f.db.QueryContext(f.ctx,
+		"SELECT period_key FROM guild_activity_progress WHERE guild_id=? AND activity_id=? ORDER BY period_key", guildID, activityID)
+	require.NoError(t, err)
+	defer rows.Close()
+	var periods []uint32
+	for rows.Next() {
+		var period uint32
+		require.NoError(t, rows.Scan(&period))
+		periods = append(periods, period)
+	}
+	require.NoError(t, rows.Err())
+	return periods
+}
+
+// TestActivityIT_NewPeriodClearsOldPeriods(I24):写出新一期时清同一活动里满 8 天没人写过的旧期,一次最多
+// activityProgressCleanupRows 行、先清最早的,剩下的下一期接着清;命中已有行时不清。没满 8 天的、别的活动的、别帮的都不动。
+func TestActivityIT_NewPeriodClearsOldPeriods(t *testing.T) {
+	f := openActivityFixture(t)
+	const (
+		guildID uint64 = 7741
+		leader  uint64 = 8751
+		member  uint64 = 8752
+		otherID uint64 = 7742
+		expired        = activityProgressCleanupRows + 2
+	)
+	seedManagedGuild(t, f.ctx, f.db, guildID, 2, 1, 50, leader, map[uint64]uint32{member: constants.RoleMember})
+	lantern, reunion := actLanternRow(), actReunionRow()
+	day1, day2 := testNowMs, testNowMs+actDayMs
+	edge := day1 - uint64(minCounterCleanupAge.Milliseconds()) // 恰好满 8 天的还留着,再早 1 毫秒才清
+	for period := range uint32(expired) {
+		actSeedProgress(t, f, guildID, lantern.GetId(), period+1, edge-1)
+	}
+	actSeedProgress(t, f, guildID, lantern.GetId(), 100, edge)
+	actSeedProgress(t, f, guildID, reunion.GetId(), 1, edge-1)
+	actSeedProgress(t, f, otherID, lantern.GetId(), 1, edge-1)
+
+	light := func(player, nowMs uint64) {
+		t.Helper()
+		_, err := f.act.LightLanternTx(f.ctx, actInput(lantern, guildID, player, nowMs))
+		require.NoError(t, err)
+	}
+	light(leader, day1)
+	left := []uint32{expired - 1, expired, 100, actDayKey(day1)}
+	assert.Equal(t, left, actProgressPeriods(t, f, guildID, lantern.GetId()), "先清最早的一批,没满 8 天的留着")
+	light(member, day1)
+	assert.Equal(t, left, actProgressPeriods(t, f, guildID, lantern.GetId()), "同一期的第二笔不再清")
+	light(leader, day2)
+	assert.Equal(t, []uint32{actDayKey(day1), actDayKey(day2)}, actProgressPeriods(t, f, guildID, lantern.GetId()), "下一期接着清完")
+
+	assert.Equal(t, []uint32{1}, actProgressPeriods(t, f, guildID, reunion.GetId()), "别的活动不动")
+	assert.Equal(t, []uint32{1}, actProgressPeriods(t, f, otherID, lantern.GetId()), "别帮不动")
+}
+
+// TestActivityIT_LongEventKeepsItsProgress(I25):有档期的活动整个档期都用开始那天的键,键再老也是当期。
+// 隔了十天没人点灯、期间别的活动开了新的一期,它的进度还在,接着往上加。
+func TestActivityIT_LongEventKeepsItsProgress(t *testing.T) {
+	f := openActivityFixture(t)
+	const (
+		guildID uint64 = 7743
+		leader  uint64 = 8753
+	)
+	seedManagedGuild(t, f.ctx, f.db, guildID, 2, 1, 50, leader, nil)
+	lantern := actScheduled(actLanternRow())
+	later := testNowMs + 10*actDayMs
+
+	_, err := f.act.LightLanternTx(f.ctx, actInput(lantern, guildID, leader, testNowMs))
+	require.NoError(t, err)
+	_, err = f.act.ClaimReunionTx(f.ctx, actInput(actReunionRow(), guildID, leader, later), true)
+	require.NoError(t, err)
+	_, err = f.act.LightLanternTx(f.ctx, actInput(lantern, guildID, leader, later))
+	require.NoError(t, err)
+
+	progress, found := actProgress(t, f, guildID, actKey(lantern, later))
+	require.True(t, found)
+	assert.Equal(t, uint32(2), progress.Count, "十天前那一盏还算数")
+}
+
 // ── 解散(I12,X-14) ─────────────────────────────────────────
 
 // TestActivityIT_DisbandDeletesProgressKeepsCountersAndOps(I12):解散删本帮全部进度行(多个活动、多个期),
@@ -1283,6 +1374,46 @@ func TestActivityIT_TrialDailyFundsCap(t *testing.T) {
 	assert.Equal(t, 2, actProgressRowCount(t, f, guildID), "历练进度行按游戏日一期一行")
 }
 
+// TestActivityIT_TrialLateResultKeepsItsDayCap(I26):历练资金按开战那天计上限。那天计满之后,到这一天的局还能结算的最后一毫秒,
+// 先有一局新的开了新一期(触发清旧期),再来一局那天的迟到结果:那天的计数必须还在,迟到的一局只发帮贡、不再发资金。
+func TestActivityIT_TrialLateResultKeepsItsDayCap(t *testing.T) {
+	f := openActivityFixture(t)
+	const (
+		guildID uint64 = 7961
+		leader  uint64 = 8963
+		first   uint64 = 8964
+		second  uint64 = 8965
+		lateID  uint64 = 6_961_101
+	)
+	actSeedTrialGuild(t, f, guildID, leader, first, second)
+	row := actTrialRow()
+	row.DailyLimit = 10 // 个人次数放宽,只看帮会资金上限
+	actSeedProgress(t, f, guildID, row.GetId(), 1, 1)
+
+	for i := range uint64(3) {
+		_, err := f.act.SettleTrialBattleTx(f.ctx, actTrialWin(row, 6_961_001+i, guildID, testNowMs+i*60_000, first, second))
+		require.NoError(t, err, "第 %d 场", i+1)
+	}
+	require.Equal(t, uint64(3*300), econFunds(t, f.econFixture, guildID), "前提:那天的资金已计满")
+	assert.Equal(t, []uint32{actDayKey(testNowMs)}, actProgressPeriods(t, f, guildID, row.GetId()), "历练开新一期同样清旧期")
+
+	dayStart := activity.NextResetMs(time.UnixMilli(int64(testNowMs))) - actDayMs
+	last := dayStart + uint64((minCounterCleanupAge - trialCounterCleanupMargin).Milliseconds()) - 1
+	require.True(t, trialCounterPeriodWritable(actDayKey(testNowMs), last))
+	require.False(t, trialCounterPeriodWritable(actDayKey(testNowMs), last+1), "前提:last 是还能结算的最后一毫秒")
+
+	_, err := f.act.SettleTrialBattleTx(f.ctx, actTrialWin(row, 6_961_100, guildID, last, first, second))
+	require.NoError(t, err)
+	late := actTrialWin(row, lateID, guildID, last, first, second)
+	late.Battle = actTrialKey(row, lateID, guildID, first, testNowMs)
+	res, err := f.act.SettleTrialBattleTx(f.ctx, late)
+	require.NoError(t, err)
+	assert.Equal(t, []uint64{first, second}, res.Rewarded, "帮贡照发")
+	assert.False(t, res.FundsGranted, "那天的资金早已计满")
+	assert.Equal(t, uint32(3), res.CountedWins)
+	assert.Equal(t, uint64(4*300), econFunds(t, f.econFixture, guildID), "那天 3 场,加新一期 1 场")
+}
+
 // TestActivityIT_TrialLossOnlySettlesTheRow(I16):失败 / 平局只把对局行写成 SETTLED / LOSS,别的什么都不碰 ——
 // 没有帮贡、计数、资金、进度行、指令行,连 seq 行都不建。这一局没登记过,所以对局行是补插的,登记时刻取对局结束时刻。
 func TestActivityIT_TrialLossOnlySettlesTheRow(t *testing.T) {
@@ -1586,7 +1717,7 @@ func TestActivityIT_TrialOwedRewardIsDeferredNotSkipped(t *testing.T) {
 	assert.Empty(t, actAllOwed(t, f), "转换与删待入队行在同一事务里")
 	due, err := f.store.ListDue(f.ctx, later, 100)
 	require.NoError(t, err)
-	assert.Contains(t, due, convert2, "转出来的指令行在到期列表里")
+	assert.Contains(t, due, assetop.OpKey{OpID: convert2, PlayerID: blocked}, "转出来的指令行在到期列表里")
 
 	// 别的实例拿着同一行再转:行已不在,刚插的指令行随事务回滚。
 	status, err = f.act.ConvertOwedReward(f.ctx, owed[0], convert3, later+1)
@@ -1908,6 +2039,13 @@ func TestActivityIT_TrialSweeperAndRosterReads(t *testing.T) {
 	none, err := f.act.ListOverdueTrialBattles(f.ctx, testNowMs+5_000, 0)
 	require.NoError(t, err)
 	assert.Empty(t, none)
+	// 巡检索引以片号列打头(2026-12-22):登记写下的 work_shard 必须是 battle_id % 64。漏写的行全落在第 0 片,
+	// 上面的结果照样对(巡检列全部片号),只是写入又挤回一个末尾,所以单独核这一列。101~104 落在四个不同的片。
+	for _, battleID := range []uint64{101, 102, 103, 104} {
+		var shard int
+		require.NoError(t, f.db.QueryRowContext(f.ctx, "SELECT work_shard FROM "+guildTrialBattleTable+" WHERE battle_id = ?", battleID).Scan(&shard))
+		assert.Equal(t, workshard.ShardOf(battleID), shard, "battle %d", battleID)
+	}
 
 	// seedMemberRow 的 join_time_ms = testNowMs。
 	members, err := f.act.TrialRosterMembers(f.ctx, guildID, []uint64{second, first, otherMb, 9_999_999})
@@ -2236,7 +2374,7 @@ func TestActivityIT_TrialConcurrentOwedConvert(t *testing.T) {
 
 // TestActivityIT_TrialTablesShape 钉住历练两表经 schemamigrate 建出来的键与索引(与 asset_tables_shape_test.go 同一做法)。
 // 为什么对着真库断言:索引名是 proto2mysql 按声明顺序发的 idx_<表>_<n>(从 0 起);解散的候选读靠 (guild_id, state)、
-// 巡检靠 (state, created_ms)、待入队翻页靠 (created_ms),列序错了它们会退回去扫全表;而已存在的表 schemamigrate
+// 巡检靠 (work_shard, state, created_ms)、待入队翻页靠 (created_ms),列序错了它们会退回去扫全表;而已存在的表 schemamigrate
 // 不会补建普通索引(只告警),所以这两张表第一次建就必须是对的。枚举列必须是整数列:业务 SQL 把生成常量当整数绑定。
 func TestActivityIT_TrialTablesShape(t *testing.T) {
 	f := openActivityFixture(t)
@@ -2248,7 +2386,7 @@ func TestActivityIT_TrialTablesShape(t *testing.T) {
 		guildTrialBattleTable: {
 			"PRIMARY":                  {[]string{"battle_id"}, true},
 			"idx_guild_trial_battle_0": {[]string{"guild_id", "state"}, false},
-			"idx_guild_trial_battle_1": {[]string{"state", "created_ms"}, false},
+			"idx_guild_trial_battle_1": {[]string{"work_shard", "state", "created_ms"}, false},
 		},
 		guildTrialRewardOwedTable: {
 			"PRIMARY":                       {[]string{"player_id", "battle_id"}, true},

@@ -1,0 +1,38 @@
+name: 改表脚本写回守卫
+
+# data/AGENTS.md「脚本改表」：改表脚本写回 xlsx 只走 tools/scripts/xlsx_atomic_save.py 的 save_unless_changed
+# （先写同目录临时文件并落盘，确认原表没被别人改过，再一步替换）。2026-12-12 有张表被直接写回，只剩 22 字节的空壳；
+# 2026-12-18 盘点时 tools/ 下还有 38 个脚本直接写原表，当天新写的脚本也照抄了旧写法，只有规定拦不住，所以加这道检查。
+# 覆盖范围和例外登记只写在 tools/scripts/tests/test_xlsx_atomic_save.py 的头注释里，这里不重复。
+# 另跑 test_xlsx_patch_and_verify.py：十几个改表脚本共用的打补丁写回函数（2026-12-19 查出插行的调用方永远写不进去）。
+# 它要导表器的依赖（openpyxl、PyYAML），所以先装 tools/data_table_exporter/requirements.txt。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  xlsx-atomic-save:
+    name: 改表脚本只经原子写回
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/data_table_exporter/requirements.txt
+
+      - name: 安装导表器依赖
+        run: python -m pip install -r tools/data_table_exporter/requirements.txt
+
+      - name: 扫描 tools/ 并测写回函数
+        run: python -m unittest discover -s tools/scripts/tests -p 'test_xlsx_*.py' -v

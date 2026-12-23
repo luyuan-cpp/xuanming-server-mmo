@@ -26,7 +26,7 @@ namespace
 	// 汇总行的历史顺序(runbook §2.3 的字段清单);新 key 只能追加在末尾。
 	const std::vector<std::string_view> kTravelHandoffKeys = {
 		"started", "started_cross_zone", "granted", "granted_without_reply", "resolved_in_place", "aborted", "exit_wins",
-		"save_watchdog_fired", "reply_watchdog_fired", "verify_rearmed", "frozen_ms_total", "frozen_ms_max",
+		"save_watchdog_fired", "reply_watchdog_fired", "verify_deferred", "frozen_ms_total", "frozen_ms_max",
 		"withdraw_deferred", "withdraw_expired", "granted_client_reset", "reply_uncorrelated", "reply_unmatched",
 		"freeze_cap_reached", "dispatch_window_closed", "mark_sent_destroyed", "mark_sent_client_reset",
 		"destroy_deferred_unsettled_save", "freeze_unstamped", "watchdog_early_fire", "handoff_fastpath_forced",

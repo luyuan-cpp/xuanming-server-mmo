@@ -1,0 +1,20 @@
+# craft-proxy-smoke:两个新号在同一个区做「宗师开摊 → 找他代制技能书」(robot/craft_proxy_smoke_scenario.go 文件头有逐步说明)。
+# 通过打印 CRAFT_PROXY_SMOKE_OK,任一步不符打印 CRAFT_PROXY_SMOKE_FAIL 与步骤名、退出码 1。
+# 单独跑(robot/ 下):.\robot.exe -c etc/craft_proxy_smoke.yaml;平时由一键冒烟门禁 tools/scripts/smoke_gate.ps1 带着跑。
+# 仅本地开发服。每次新建 robot_98<UnixMillis>1(宗师)与 robot_98<UnixMillis>2(买家),不碰任何已有角色。
+# 若 Docker 开发口令不同,用环境变量 LOGIN_DEV_PASSWORD_SHARED_SECRET 覆盖 password,不记录密钥。
+# 前置:scene 为 dev 运行模式、放行 GM 客户端消息(cpp/nodes/gate/SECURITY.md §3):GM 只发残页和银两,制书、开摊、下单都走普通 RPC;
+#       match 在线(代制请求在 scene 入口先现读组队权威;读不到也照常派发,只是每条多等一个读超时)。
+# 耗时:宗师号要亲自制到宗师档(现行数值 60 本,300 毫秒一本),整场约半分钟。
+# 中途失败时场景会尽量替宗师号收摊;收不掉的条目留在本区的摊位目录里,清 Redis 时一并消失。
+gateway_addr: "http://127.0.0.1:8081"
+zone_id: 1
+robot_count: 1
+account_fmt: "robot_%04d"
+password: "123456"
+skill_ids: []
+table_dir: "../generated/tables"
+action_interval: 3
+report_interval: 5
+mode: "craft-proxy-smoke"
+auth_type: "password"

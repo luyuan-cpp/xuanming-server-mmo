@@ -98,7 +98,7 @@ zone,之后每次重新部署都要照传同一组参数,部署机上也要再�
 - 换了 AppId;
 - 线上段认不出,或读不到集群。
 
-报错里给出照传现状的参数串,例如 `要保持现状请照传 -LoginWeChatAppId wx0123456789abcdef -LoginQQAppId 101234567`。线上没开、本次新开,不需要确认。
+报错里给出照传现状的参数串,例如 `To keep it as it is pass -LoginWeChatAppId wx0123456789abcdef -LoginQQAppId 101234567`。线上没开、本次新开,不需要确认。
 
 确要关闭或改动时加 `-ConfirmLoginAuthProviderChange`。它是许可,不是指令:线上和本次一致时给了也不改任何东西。`-DryRun` 不读集群,
 所以不做这道核对。`zone-down` 会连 namespace 一起删掉 ConfigMap 和 Secret,之后的 `zone-up` 没有现状可比,这道核对不会触发。
@@ -111,11 +111,11 @@ pwsh -File tools/scripts/dev_tools.ps1 -Command k8s-zone-up -ZoneName test1 -Zon
     -LoginWeChatAppId wx0123456789abcdef -LoginWeChatEndpoint https://wechat-mock.example.com -LoginQQAppId 101234567
 ```
 
-本地测试(在 `go/login` 下;配置文件参数是 `-loginService`,不是 `-f`):
+本地测试(在 `go/login` 下):
 
 ```powershell
 $env:LOGIN_WECHAT_APP_SECRET = '<从密钥管理取,不要写进文件>'
-go run . -loginService etc/login.yaml
+go run . -f etc/login.yaml
 ```
 
 启动后日志应有:
@@ -754,7 +754,7 @@ mock 像真系统一样只收发生时刻在 180 秒以内的上下线,超时的
 本次随「第三方登录上线前缺口」修复订正(代码见 `go/login/internal/config/auth_providers.go`、`go/login/internal/logic/pkg/auth/providers.go`):
 
 - §B 原写「go-zero 1.10 默认展开 `${VAR}`」与「`./login.exe -f login.yaml`」都不对:本仓 go-zero 只有 `conf.UseEnv()` 才展开,
-  login 没带;配置参数是 `-loginService`。改为 `AppSecretEnv` 写法,`${...}` 字面量启动期拒绝。
+  login 没带;配置参数当时是 `-loginService`(2026-12-19 起改为与其它服务一致的 `-f`)。改为 `AppSecretEnv` 写法,`${...}` 字面量启动期拒绝。
 - §C.3 账号目录键前缀是 `account:`,不是 `account_data:`;账号目录只在 Redis,没有 MySQL `UserAccounts` 表可查。
 - §C.2 / §G.3 的失败返回按网关实际行为改为 `upstream_err=<tip 码>`;渠道故障与签发失败有了独立故障码 2035 / 2036。
 - §D.4 / §G.3:拿不到 unionid 缺省拒绝,不再回落 openid。

@@ -73,6 +73,8 @@ public:
 
 	// 好友赠礼内部入口：检查/授予指定期次游历手记典藏权（已解锁返回 alreadyOwned=true）。
 	static bool HasPremiumUnlocked(entt::entity player, uint32_t passId);
+	// 把这一期的典藏送给好友的价。0 = 现在不能送:赠礼只收真实灵石,自己现在买不到的(停用、不在售卖期)也不能送。
+	static uint64_t PremiumGiftPriceDiamond(uint32_t passId, uint64_t nowMs);
 	static uint32_t GrantPremiumFromGift(entt::entity player, uint32_t passId, uint64_t nowMs, bool *alreadyOwned = nullptr);
 	// 渠道退款连坐回收：撤销由赠礼授予的手记典藏态（幂等）。
 	static bool RevokePremiumFromChargeback(entt::entity player, uint32_t passId);

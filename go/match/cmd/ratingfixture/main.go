@@ -58,7 +58,7 @@ const upsertSQL = "INSERT INTO match_rating(player_id,mode,rating_centi,games,up
 	"ON DUPLICATE KEY UPDATE rating_centi=VALUES(rating_centi),updated_ms=VALUES(updated_ms),score_changed_ms=VALUES(score_changed_ms)"
 
 func main() {
-	configPath := flag.String("f", "etc/match_service.yaml", "match config file")
+	configPath := flag.String("f", "etc/match_service.yaml", "match service config file (the same one the service process uses)")
 	input := flag.String("in", "", "rating fixture written by the robot pvp-team-smoke prepare phase")
 	timeout := flag.Duration("timeout", 10*time.Second, "database timeout for the whole write")
 	flag.Parse()

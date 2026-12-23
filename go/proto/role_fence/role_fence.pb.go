@@ -76,7 +76,7 @@ func (x *PurgeRemovedRoleRequest) GetAuth() *base.ServiceCallAuth {
 
 type PurgeRemovedRoleResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Retry         bool                   `protobuf:"varint,1,opt,name=retry,proto3" json:"retry,omitempty"` // 这一次没清完(SQL、超时、副本还不是墓碑),协调者下一轮再调
+	Retry         bool                   `protobuf:"varint,1,opt,name=retry,proto3" json:"retry,omitempty"` // 这一次没清完(SQL、超时、副本还不是墓碑),已提交的批次留着,协调者下一轮再调
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }

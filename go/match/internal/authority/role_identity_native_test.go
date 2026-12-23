@@ -15,6 +15,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
+	"match/internal/metrics"
 	base "proto/common/base"
 	dspb "proto/data_service"
 	pb "proto/match"
@@ -254,6 +255,7 @@ func TestAuthorityTiDBOriginalPlayerLocksRemainUnsignedOrderedUnderOppositeClaim
 	s := nativeRoleStore(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
+	deadlocks := metrics.TxRollbackValue("1213")
 	for round := uint64(0); round < 4; round++ {
 		_, a, _ := nativeRoleJoin(t, s, ctx, 11+round)
 		_, b, _ := nativeRoleJoin(t, s, ctx, ^uint64(0)-round)
@@ -290,4 +292,5 @@ func TestAuthorityTiDBOriginalPlayerLocksRemainUnsignedOrderedUnderOppositeClaim
 		require.NoError(t, s.DB.QueryRowContext(ctx, "SELECT COUNT(DISTINCT formation_id) FROM match_authority_ticket WHERE player_id IN (?,?) AND state=2", a.PlayerId, b.PlayerId).Scan(&count))
 		require.Equal(t, 1, count)
 	}
+	require.Equal(t, deadlocks, metrics.TxRollbackValue("1213"), "Fenced 会重做死锁的事务,返回值里看不到,要看计数")
 }

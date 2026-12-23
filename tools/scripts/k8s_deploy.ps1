@@ -988,7 +988,9 @@ $script:AssetOpSecrets = @{}
 #          gateway(Java 网关的 LoginRpcClient:LoginPreGate 分配 gate / 查排队,以及运维接口)。
 #   chat:client-rpc-router、match(ChatRpc,江湖生死状的全服系统播报 PublishSystemWorldNotice;2026-11-26 补)。世界频道的广播走 Kafka,不经这个口。
 #          chat 的两个服务端方法:系统播报 PublishSystemWorldNotice 靠这张名单只让 match 拨进来;运维撤回 RetractWorldChat 另要运维口令。
-#   friend:client-rpc-router、data-service(RoleFence 参与者接口)、match(FriendRpc,下战书前查拉黑与好友关系;2026-11-26 补)。
+#   friend:client-rpc-router、data-service(RoleFence 参与者接口)、match(FriendRpc,下战书前查拉黑与好友关系;2026-11-26 补)、
+#          Scene(好友外观赠礼扣款之前查 7 天互为好友与拉黑,ClientPlayerFriend.BatchCheckSocialRelations;2026-12-21 补,
+#          docs/design/fair-monetization-v2-asset-seams.md §2.5)。
 #   trade:client-rpc-router、data-service(RoleFence 参与者接口)。trade → scene 的资产通道是 trade 往外拨,不经这个口。
 #   mail:client-rpc-router、data-service(RoleFence 参与者接口)、rank(MailRpc,榜单奖励)、match(MailRpc,群仙问道赛领奖邮件;2026-11-26 补)、
 #          Scene(战斗掉落放不下时改投邮件,MailAdmin.SendPersonalMail)。
@@ -1010,7 +1012,7 @@ $script:GrpcAllowLists = [ordered]@{
 	match  = [pscustomobject]@{ PolicyName = 'match-grpc-allowlist'; TargetApps = @('match'); AllowedApps = @('client-rpc-router', 'guild', 'gate', 'data-service', 'scene', 'scene-world', 'scene-instance', 'battle', 'gm-admin') }
 	login  = [pscustomobject]@{ PolicyName = 'login-grpc-allowlist'; TargetApps = @('login'); AllowedApps = @('gate', 'client-rpc-router', 'gateway', 'gm-admin') }
 	chat   = [pscustomobject]@{ PolicyName = 'chat-grpc-allowlist'; TargetApps = @('chat'); AllowedApps = @('client-rpc-router', 'match') }
-	friend = [pscustomobject]@{ PolicyName = 'friend-grpc-allowlist'; TargetApps = @('friend'); AllowedApps = @('client-rpc-router', 'data-service', 'match') }
+	friend = [pscustomobject]@{ PolicyName = 'friend-grpc-allowlist'; TargetApps = @('friend'); AllowedApps = @('client-rpc-router', 'data-service', 'match', 'scene', 'scene-world', 'scene-instance') }
 	trade  = [pscustomobject]@{ PolicyName = 'trade-grpc-allowlist'; TargetApps = @('trade'); AllowedApps = @('client-rpc-router', 'data-service', 'gm-admin') }
 	mail   = [pscustomobject]@{ PolicyName = 'mail-grpc-allowlist'; TargetApps = @('mail'); AllowedApps = @('client-rpc-router', 'data-service', 'rank', 'match', 'scene', 'scene-world', 'scene-instance', 'gm-admin') }
 	rank   = [pscustomobject]@{ PolicyName = 'rank-grpc-allowlist'; TargetApps = @('rank'); AllowedApps = @('client-rpc-router', 'match', 'gm-admin') }
@@ -2862,7 +2864,8 @@ function Get-GrpcClientDeadlineBudgetViolations {
 	  PlayerStoreNodeService     ← go/db/etc/db.yaml(scene 调 LoadAndClaim / SavePlayer;这两个方法的 MethodTimeouts 高于全局 Timeout,逐条核对)
 	  MailNodeService            ← go/mail/etc/mail.yaml(scene 以 battle 身份调 MailAdmin.SendPersonalMail)
 	  ContentGuardNodeService    ← go/content_guard/etc/content_guard.yaml(scene 调 ContentGuard.CheckText 送检名字)
-	Battle / Etcd 没有 Go 服务端超时,不在表里;chat / friend / guild / team / trade / mail / rank 不在 C++ 节点白名单里,只经路由服到达
+	  FriendNodeService          ← go/friend/etc/friend.yaml(scene 调 ClientPlayerFriend.BatchCheckSocialRelations,好友外观赠礼扣款前查好友与拉黑)
+	Battle / Etcd 没有 Go 服务端超时,不在表里;chat / guild / team / trade / mail / rank 不在 C++ 节点白名单里,只经路由服到达
 	(mail 的 MailAdmin 是运维直连,同样没有 C++ 调用方)。
 	比对的是服务 yaml:scene-manager / match / 路由服 / login 的 go-svc ConfigMap 都从它镜像 Timeout
 	(New-GoSvcConfigMapYaml);data-service 的 ConfigMap 不写 Timeout(= go-zero 默认 2000)—— 生成物同样满足
@@ -2887,6 +2890,8 @@ function Assert-GrpcClientDeadlineBudget {
 		MailNodeService            = 'go/mail/etc/mail.yaml'
 		# 内容安全(docs/design/rename-and-content-safety.md §6.6):scene 把玩家填写的名字送它判定;content-guard 的 ConfigMap 从服务 yaml 镜像 Timeout。
 		ContentGuardNodeService    = 'go/content_guard/etc/content_guard.yaml'
+		# 好友(docs/design/fair-monetization-v2-asset-seams.md §2.5):scene 送好友外观赠礼之前查 7 天互为好友与拉黑;friend 的 ConfigMap 从服务 yaml 镜像 Timeout。
+		FriendNodeService          = 'go/friend/etc/friend.yaml'
 	}
 	$notCalledFromCpp = Get-GrpcClientMethodsNotCalledFromCpp
 
@@ -5794,7 +5799,7 @@ $GoSvcCatalogue = @{
 	rank = @{ ConfigMap = "go-svc-rank-config"; Manifest = "rank.yaml"; Port = 51100; ConfigFlag = "-f"; ConfigFile = "rank.yaml"; ImageName = "mmorpg-rank"; Global = $true; MigrateJob = "rank-migrate.yaml" }
 	db              = @{ ConfigMap = "go-svc-db-config";              Manifest = "db.yaml";              Port = 6000;  ConfigFlag = "-f";              ConfigFile = "db.yaml";                    ImageName = "mmorpg-db"; MigrateJob = "db-migrate.yaml"; MigrateImageName = "mmorpg-db-migrate" }
 	"data-service"  = @{ ConfigMap = "go-svc-data-service-config";    Manifest = "data-service.yaml";    Port = 9000;  ConfigFlag = "-f";              ConfigFile = "data_service.yaml";             ImageName = "mmorpg-data-service"; MigrateJob = "data-service-migrate.yaml" }
-	login           = @{ ConfigMap = "go-svc-login-config";           Manifest = "login.yaml";           Port = 50000; ConfigFlag = "-loginService";   ConfigFile = "login.yaml";                  ImageName = "mmorpg-login" }
+	login           = @{ ConfigMap = "go-svc-login-config";           Manifest = "login.yaml";           Port = 50000; ConfigFlag = "-f";              ConfigFile = "login.yaml";                  ImageName = "mmorpg-login" }
 	"player-locator"= @{ ConfigMap = "go-svc-player-locator-config";  Manifest = "player-locator.yaml";  Port = 50100; ConfigFlag = "-f";              ConfigFile = "player_locator.yaml";           ImageName = "mmorpg-player-locator" }
 	"scene-manager" = @{ ConfigMap = "go-svc-scene-manager-config";   Manifest = "scene-manager.yaml";   Port = 60000; ConfigFlag = "-f";              ConfigFile = "scene_manager_service.yaml";    ImageName = "mmorpg-scene-manager" }
 	# 回合制战斗匹配:全局池、不分 zone(docs/design/cross-zone-matchmaking.md D1/D10),
@@ -7184,11 +7189,11 @@ function Assert-PlayerInboxConsumerGate {
 		$sourceProblem = ''
 		if (-not $SourceState.Ok) {
 			$worktree = 'unknown'
-			$sourceProblem = "判不出 $consumerFile / $enqueueFile 是否已提交($($SourceState.Reason))"
+			$sourceProblem = "cannot tell whether $consumerFile / $enqueueFile are committed ($($SourceState.Reason))"
 		}
 		elseif ($dirtyFiles.Count -gt 0) {
 			$worktree = 'dirty'
-			$sourceProblem = "$($dirtyFiles -join ', ') 相对 HEAD $head 有未提交改动"
+			$sourceProblem = "uncommitted changes against HEAD $head in $($dirtyFiles -join ', ')"
 		}
 		else {
 			$worktree = 'clean'
@@ -7208,7 +7213,7 @@ function Assert-PlayerInboxConsumerGate {
 	$refusals = New-Object System.Collections.Generic.List[string]
 	# 第 1 层:同一个检出里的两份 yaml。
 	if ($consumerEnabled -ceq 'false' -and $enqueueTypes.Count -gt 0) {
-		$refusals.Add("$consumerFile 的 player_inbox.consumer_enabled=false,而 $enqueueFile 的 PlayerInbox.EnqueueTypes 非空($($enqueueTypes -join ', '))")
+		$refusals.Add("$consumerFile has player_inbox.consumer_enabled=false while PlayerInbox.EnqueueTypes in $enqueueFile is not empty ($($enqueueTypes -join ', '))")
 	}
 	# 第 2 层:另一侧线上已部署的值。
 	$liveSummary = 'not-read'
@@ -7217,8 +7222,8 @@ function Assert-PlayerInboxConsumerGate {
 		if ($null -ne $LiveFacts.InfraEnqueueTypes) {
 			$liveEnqueue = @($LiveFacts.InfraEnqueueTypes | Where-Object { -not [string]::IsNullOrEmpty($_) })
 			if ($consumerEnabled -ceq 'false' -and $liveEnqueue.Count -gt 0) {
-				$refusals.Add(("本次把 consumer_enabled=false 渲染进 node-config,而线上 $($LiveFacts.InfraSource) 的 PlayerInbox.EnqueueTypes 非空($($liveEnqueue -join ', '))。" +
-					"常见原因是检出开消费之前的旧 commit 重跑了 zone-up:开消费之后回滚 zone,用当前 HEAD 的脚本配旧 -NodeImage,或 kubectl rollout undo"))
+				$refusals.Add(("this run renders consumer_enabled=false into node-config while PlayerInbox.EnqueueTypes in the live $($LiveFacts.InfraSource) is not empty ($($liveEnqueue -join ', ')). " +
+					"The usual cause is zone-up from a commit older than the one that turned consumption on: to roll a zone back after that, run the script at the current HEAD with an older -NodeImage, or kubectl rollout undo"))
 			}
 		}
 		if ($null -ne $LiveFacts.ZoneConsumers -and $enqueueTypes.Count -gt 0) {
@@ -7228,9 +7233,9 @@ function Assert-PlayerInboxConsumerGate {
 						$shown = if ([string]::IsNullOrEmpty([string]$_.Value)) { 'absent' } else { [string]$_.Value }
 						"$($_.Namespace)=$shown"
 					}) -join ', '
-				$refusals.Add(("本次把非空的 PlayerInbox.EnqueueTypes($($enqueueTypes -join ', '))渲染进 player-inbox 的 ConfigMap,而线上这些 zone 的 node-config 里 " +
-					"player_inbox.consumer_enabled 不是 true(absent = 缺键,C++ 取 false):$offText。" +
-					"先逐 zone zone-up 打开消费并滚动 scene,再部署白名单;all-up 先部署白名单、后部署 zone,不能一步完成,先跑 all-up -SkipInfra 或逐 zone zone-up"))
+				$refusals.Add(("this run renders a non-empty PlayerInbox.EnqueueTypes ($($enqueueTypes -join ', ')) into the player-inbox ConfigMap while player_inbox.consumer_enabled " +
+					"is not true in the node-config of these live zones (absent = the key is missing, which C++ reads as false): $offText. " +
+					"Turn consumption on zone by zone with zone-up and roll scene first, then deploy the whitelist; all-up deploys the whitelist before the zones, so it cannot do both in one step: run all-up -SkipInfra or zone-up for each zone first"))
 			}
 		}
 	}
@@ -7245,7 +7250,7 @@ function Assert-PlayerInboxConsumerGate {
 				"包装入口(dev_tools.ps1 / k8s_image.ps1)没有这个开关:从包装入口部署被拒时," +
 				"先把 $enqueueFile 的 EnqueueTypes 改回 [] 并提交、重跑 infra-up(正常关消费的顺序),门禁随之放行。")
 		}
-		Write-Warning ($summary + ': -AllowPlayerInboxConsumerOff let "consumer off, enqueue on" through (' + ($refusals -join ';') + '). Newly enqueued sanctions will not run until consumer_enabled is set back to true and scene is rolled.')
+		Write-Warning ($summary + ': -AllowPlayerInboxConsumerOff let "consumer off, enqueue on" through (' + ($refusals -join '; ') + '). Newly enqueued sanctions will not run until consumer_enabled is set back to true and scene is rolled.')
 		return
 	}
 	Write-Host "$summary OK"
@@ -7268,12 +7273,12 @@ function Get-PlayerInboxGateSourceState {
 	$files = @('bin/etc/game_config.yaml', 'go/player_inbox/etc/player_inbox.yaml')
 	$state = [pscustomobject]@{ Ok = $false; Head = ''; DirtyFiles = [string[]]@(); Reason = '' }
 	if ($null -eq (Get-Command git -ErrorAction SilentlyContinue)) {
-		$state.Reason = 'git 不在 PATH 里'
+		$state.Reason = 'git is not on PATH'
 		return $state
 	}
 	$headOutput = [string](& git -C $RepoRoot rev-parse --short=12 HEAD 2>$null)
 	if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($headOutput)) {
-		$state.Reason = "git rev-parse HEAD 失败(不是 git 仓库?):$RepoRoot"
+		$state.Reason = "git rev-parse HEAD failed (not a git repository?): $RepoRoot"
 		return $state
 	}
 	$state.Head = $headOutput.Trim()
@@ -7281,7 +7286,7 @@ function Get-PlayerInboxGateSourceState {
 	foreach ($file in $files) {
 		& git -C $RepoRoot ls-files --error-unmatch -- $file 2>$null | Out-Null
 		if ($LASTEXITCODE -ne 0) {
-			$state.Reason = "$file 不在 git 跟踪里"
+			$state.Reason = "$file is not tracked by git"
 			return $state
 		}
 		& git -C $RepoRoot diff --quiet HEAD -- $file 2>$null
@@ -7290,7 +7295,7 @@ function Get-PlayerInboxGateSourceState {
 			$dirty.Add($file)
 		}
 		elseif ($diffExit -ne 0) {
-			$state.Reason = "git diff HEAD -- $file 失败(退出码 $diffExit)"
+			$state.Reason = "git diff HEAD -- $file failed (exit code $diffExit)"
 			return $state
 		}
 	}
@@ -7339,7 +7344,7 @@ function Read-PlayerInboxGateLiveFacts {
 	$notes = New-Object System.Collections.Generic.List[string]
 	if ($needInfra) {
 		$info = $GoSvcCatalogue['player-inbox']
-		$facts.InfraSource = "namespace $InfraNamespace 的 ConfigMap $($info.ConfigMap)"
+		$facts.InfraSource = "configmap/$($info.ConfigMap) (namespace=$InfraNamespace)"
 		$result = Invoke-ClientEntryKubectl -KubectlArgs @('get', 'configmap', $info.ConfigMap, '-n', $InfraNamespace, '--ignore-not-found', '-o', 'json') `
 			-KubeContext $KubeContext -KubeConfig $KubeConfig -CaptureOutput -AllowFailure
 		if ($result.ExitCode -ne 0) {
@@ -7735,14 +7740,14 @@ function Get-BattleEntryDrift {
 	$source = [string](Get-PodSpecEnvValue -PodSpec $podSpec -ContainerName "battle" -EnvName $contract.ClientEndpointSourceEnv)
 	$liveMode = if ($source -cin @($contract.ClientEndpointSourceAgones, $contract.ClientEndpointSourceStatic)) { "external" } else { "podip" }
 	if ($liveMode -ne $ClientEntryMode) {
-		return ,@("battle(namespace=$InfraNamespace):当前 $shape 以 -ClientEntryMode $liveMode 运行($($contract.ClientEndpointSourceEnv)='$source'),本次参数会改成 $ClientEntryMode —— Fleet 滚动后新开的房间改按新形态下发地址(external → podip 时集群外客户端全部连不上新房间),Deployment 滚动重建、在打的局全部作废。要保持现状请显式传 -ClientEntryMode $liveMode;确认要切换请加 -AllowDisruptiveSwitch。")
+		return ,@("battle (namespace=$InfraNamespace): the live $shape runs with -ClientEntryMode $liveMode ($($contract.ClientEndpointSourceEnv)='$source') and these parameters change it to ${ClientEntryMode}: rooms opened after the Fleet rolls hand out addresses in the new form (external -> podip: clients outside the cluster cannot reach any new room), and a Deployment is recreated, which voids every battle in progress. To keep it as it is pass -ClientEntryMode $liveMode; to go ahead add -AllowDisruptiveSwitch.")
 	}
 	if ($liveMode -eq "external") {
 		$liveHost = [string](Get-PodSpecEnvValue -PodSpec $podSpec -ContainerName "battle" -EnvName $contract.ClientEndpointHostEnv)
 		if ($liveHost -ceq $contract.BattleHostPortDefaultClientHost) { $liveHost = "" }
 		if ($liveHost -ne $ClientPublicHost) {
-			$keep = if ($liveHost) { "显式传 -ClientPublicHost $liveHost" } else { "不传 -ClientPublicHost" }
-			return ,@("battle(namespace=$InfraNamespace):当前 $shape 的客户端主机覆盖是 '$liveHost'(空 = 取节点 / Agones 地址),本次 -ClientPublicHost 为 '$ClientPublicHost' —— 滚动后新开的房间改报新主机。要保持现状请$keep;确认要改请加 -AllowDisruptiveSwitch。")
+			$keep = if ($liveHost) { "pass -ClientPublicHost $liveHost" } else { "leave out -ClientPublicHost" }
+			return ,@("battle (namespace=$InfraNamespace): the live $shape overrides the client host with '$liveHost' (empty = the node / Agones address) and -ClientPublicHost is now '$ClientPublicHost': rooms opened after the rollout report the new host. To keep it as it is $keep; to go ahead add -AllowDisruptiveSwitch.")
 		}
 	}
 	# 小游戏的 WebSocket 基地址(-WsEdgeHost → CLIENT_WS_BASE_URL),口径同 Get-GateAddressDrift:线上已经在自报、本次漏传或换了域名才拦。
@@ -7750,7 +7755,7 @@ function Get-BattleEntryDrift {
 	$planWsBaseUrl = Get-ClientWsBaseUrl
 	if ($liveWsBaseUrl -and $liveWsBaseUrl -cne $planWsBaseUrl) {
 		$liveWsHost = ($liveWsBaseUrl -replace '^wss?://', '') -replace '/.*$', ''
-		return ,@("battle(namespace=$InfraNamespace):当前 $shape 自报的小游戏 WebSocket 基地址是 '$liveWsBaseUrl',本次为 '$planWsBaseUrl'(空 = 不再自报) —— 滚动后新开的房间不再给小游戏客户端下发原来的入口。要保持现状请显式传 -WsEdgeHost $liveWsHost;确认要改请加 -AllowDisruptiveSwitch。")
+		return ,@("battle (namespace=$InfraNamespace): the live $shape reports the mini-game WebSocket base URL '$liveWsBaseUrl' and this run sets it to '$planWsBaseUrl' (empty = no longer reported): rooms opened after the rollout no longer hand the current entry to mini-game clients. To keep it as it is pass -WsEdgeHost $liveWsHost; to go ahead add -AllowDisruptiveSwitch.")
 	}
 	return ,@()
 }
@@ -7774,29 +7779,29 @@ function Get-GateAddressSource {
 
 	$contract = Get-ClientEntryContract
 	if ($PortMode -ceq $contract.GateClientPortModeNodePort) {
-		$port = "nodePort $NodePortBase+序号(NodePort)"
-		$portHint = if ($FromZonesConfig) { "-GateServiceType NodePort,并在 zones 配置里给 zone $ZoneName 写 gateNodePortBase: $NodePortBase" } else { "-GateServiceType NodePort -GateNodePortBase $NodePortBase" }
+		$port = "nodePort $NodePortBase+ordinal (NodePort)"
+		$portHint = if ($FromZonesConfig) { "-GateServiceType NodePort and set gateNodePortBase: $NodePortBase for zone $ZoneName in the zones config" } else { "-GateServiceType NodePort -GateNodePortBase $NodePortBase" }
 	}
 	elseif ($PortMode -ceq $contract.GateClientPortModeService) {
-		$port = "Service 端口 $ClientPort(LoadBalancer)"
+		$port = "Service port $ClientPort (LoadBalancer)"
 		$portHint = "-GateServiceType LoadBalancer"
 	}
 	else {
-		$port = "未知形态($($contract.GateClientPortModeEnv)='$PortMode')"
-		$portHint = "与现有 StatefulSet gate 的 env 一致的参数(先人工核对 kubectl get sts gate -o yaml)"
+		$port = "an unknown form ($($contract.GateClientPortModeEnv)='$PortMode')"
+		$portHint = "parameters that match the env of the live StatefulSet gate (check kubectl get sts gate -o yaml by hand first)"
 	}
 
 	if ($HostTemplate) {
-		$hostDesc = "主机模板 '$HostTemplate'"
-		$hostHint = "-GateClientHostTemplate(本 zone 渲染 {zone} 后须为 '$HostTemplate')"
+		$hostDesc = "host template '$HostTemplate'"
+		$hostHint = "-GateClientHostTemplate (it must come out as '$HostTemplate' for this zone once {zone} is filled in)"
 	}
 	elseif ($PublicHost) {
-		$hostDesc = "主机 '$PublicHost'"
-		$hostHint = "-ClientPublicHost $PublicHost 且不传 -GateClientHostTemplate"
+		$hostDesc = "host '$PublicHost'"
+		$hostHint = "-ClientPublicHost $PublicHost without -GateClientHostTemplate"
 	}
 	else {
-		$hostDesc = "节点地址 status.hostIP"
-		$hostHint = "既不传 -GateClientHostTemplate 也不传 -ClientPublicHost"
+		$hostDesc = "the node address status.hostIP"
+		$hostHint = "neither -GateClientHostTemplate nor -ClientPublicHost"
 	}
 	return [pscustomobject]@{ Port = $port; PortHint = $portHint; Host = $hostDesc; HostHint = $hostHint }
 }
@@ -7842,13 +7847,13 @@ function Get-GateAddressDrift {
 		-ClientPort ([string]$plan.ClientPort) -HostTemplate $plan.HostTemplate -PublicHost $plan.PublicHost `
 		-ZoneName $Zone.Name -FromZonesConfig $fromZonesConfig
 
-	$where = "zone $($Zone.Name)(namespace=$Namespace)"
+	$where = "zone $($Zone.Name) (namespace=$Namespace)"
 	$drifts = @()
 	if ($liveSource.Port -cne $planSource.Port) {
-		$drifts += "${where}:gate 自报端口将从 $($liveSource.Port) 改为 $($planSource.Port)。StatefulSet 是 OnDelete,现有 gate Pod 仍自报旧端口,每序号 Service 却会在本次 apply 时立刻改写 —— 该 zone 全部登录失败,直到逐个排空重建。要保持现状请显式传 $($liveSource.PortHint);确认要改请加 -AllowDisruptiveSwitch,并随即用 k8s_gate_drain.ps1 逐个排空重建全部 gate。"
+		$drifts += "${where}: the port that gate reports changes from $($liveSource.Port) to $($planSource.Port). The StatefulSet is OnDelete, so the running gate Pods keep reporting the old port while this apply rewrites the per-ordinal Services at once: every login to this zone fails until the Pods have been drained and recreated one by one. To keep it as it is pass $($liveSource.PortHint); to go ahead add -AllowDisruptiveSwitch, then drain and recreate every gate one by one with k8s_gate_drain.ps1 right away."
 	}
 	if ($liveSource.Host -ne $planSource.Host) {
-		$drifts += "${where}:gate 自报主机将从 $($liveSource.Host) 改为 $($planSource.Host)。现有 Pod 仍报旧主机,之后任何重建(排空、崩溃、节点故障)的 Pod 改报新主机,同一 zone 混用两套地址。要保持现状请显式传 $($liveSource.HostHint);确认要改请加 -AllowDisruptiveSwitch,并随即用 k8s_gate_drain.ps1 逐个排空重建全部 gate。"
+		$drifts += "${where}: the host that gate reports changes from $($liveSource.Host) to $($planSource.Host). The running Pods keep reporting the old host and every Pod recreated later (drain, crash, node failure) reports the new one, so one zone mixes two sets of addresses. To keep it as it is pass $($liveSource.HostHint); to go ahead add -AllowDisruptiveSwitch, then drain and recreate every gate one by one with k8s_gate_drain.ps1 right away."
 	}
 	# 小游戏的 WebSocket 基地址(-WsEdgeHost → CLIENT_WS_BASE_URL)同样不粘滞:线上已经在自报、本次漏传或换了域名,之后重建的 gate
 	# 就不再自报(或改报另一个入口),落到它上面的小游戏玩家拿不到入口,且不报任何错。线上为空、本次新开不拦:只是多下发一个地址。
@@ -7856,7 +7861,7 @@ function Get-GateAddressDrift {
 	$planWsBaseUrl = Get-ClientWsBaseUrl
 	if ($liveWsBaseUrl -and $liveWsBaseUrl -cne $planWsBaseUrl) {
 		$liveWsHost = ($liveWsBaseUrl -replace '^wss?://', '') -replace '/.*$', ''
-		$drifts += "${where}:gate 自报的小游戏 WebSocket 基地址将从 '$liveWsBaseUrl' 改为 '$planWsBaseUrl'(空 = 不再自报)。之后重建的 gate 按新值自报,落到它上面的小游戏玩家拿不到原来的入口。要保持现状请显式传 -WsEdgeHost $liveWsHost;确认要改请加 -AllowDisruptiveSwitch。"
+		$drifts += "${where}: the mini-game WebSocket base URL that gate reports changes from '$liveWsBaseUrl' to '$planWsBaseUrl' (empty = no longer reported). Every gate recreated later reports the new value, so mini-game players who land on it do not get the current entry. To keep it as it is pass -WsEdgeHost $liveWsHost; to go ahead add -AllowDisruptiveSwitch."
 	}
 	return ,$drifts
 }
@@ -8479,6 +8484,8 @@ function New-NodeConfigMapYaml {
 		[Parameter(Mandatory = $true)][int]$CurrentZoneId,
 		[Parameter(Mandatory = $true)][int]$CurrentClusterId,
 		[Parameter(Mandatory = $true)][string]$ConfigName,
+		# 本区的好友外观赠礼开关,取自 zones 配置(见 Get-ZonesFromJson);battle-node-config 不传 = 关,battle 不读它。
+		[bool]$CosmeticGiftSendEnabled = $false,
 		[switch]$IncludeBattleSettings
 	)
 
@@ -8486,11 +8493,8 @@ function New-NodeConfigMapYaml {
 	# 挂到 /app/bin/etc 的(见 New-NodeDeploymentYaml),会**完全遮蔽**镜像里那份
 	# bin/etc/base_deploy_config.yaml。也就是说凡是这里没写的键,cpp 节点就当没配。
 	#
-	# NodeTTLSeconds 走权威取值而不是常数:仓库里那份是 180,注释记着
-	# 2026-05-24 压测的结论 —— 60s 在 45k 开服浪涌下,keepalive 抖一帧就会误判
-	# 租约过期并触发 kLeaseExpiredByEtcd FATAL 自杀(postmortem §A)。生成器写死
-	# 60 等于把那次事故的修复悄悄退回去,而且再入屏障的推导也是按 180 写的
-	# (docs/design/scene-owner-reentry-barrier.md §1)。
+	# NodeTTLSeconds 走权威取值而不是常数:写死一个数,改 bin/etc 时这里就悄悄落后。取值的理由写在
+	# bin/etc/base_deploy_config.yaml 那一行下面。
 	$nodeTtlSeconds = Get-AuthoritativeScalar -RelativePath 'bin/etc/base_deploy_config.yaml' -KeyPath 'Etcd.NodeTTLSeconds'
 	$keepaliveInterval = Get-AuthoritativeScalar -RelativePath 'bin/etc/base_deploy_config.yaml' -KeyPath 'Etcd.KeepaliveInterval'
 	# gate 并发连接上限。0 = 不限,字段注释写明「生产必须配」。
@@ -8645,6 +8649,10 @@ service_discovery_prefixes:
   # (docs/design/rename-and-content-safety.md §6.6)。content_guard 经 go/shared/noderegistry 注册 NodeInfo;弱依赖,不进 DependencyGate。
   # 与 bin/etc/base_deploy_config.yaml 对齐。
   - "ContentGuardNodeService.rpc"
+  # 好友(Go-Zero gRPC,infra namespace 全服一份):scene 送好友外观赠礼之前调 ClientPlayerFriend.BatchCheckSocialRelations
+  # 查 7 天互为好友与拉黑(docs/design/fair-monetization-v2-asset-seams.md §2.5)。friend 经 go/shared/noderegistry 注册 NodeInfo;
+  # 弱依赖,不进 DependencyGate,缺这一条送礼一直回「服务不可用」(一分不扣)。与 bin/etc/base_deploy_config.yaml 对齐。
+  - "FriendNodeService.rpc"
 # 这里不写 AuditTopicGeneration(2026-11-12 起):C++ 不直接发审计 topic,世代号在 db 的 ConfigMap 里(AuditOutbox.TopicGeneration)。
 Kafka:
   Brokers:
@@ -8697,6 +8705,8 @@ Tracing:
 	$playerInboxBlock = Get-AuthoritativeYamlBlock -RelativePath 'bin/etc/game_config.yaml' -Key 'player_inbox'
 	# 进退场审计快照的开关与抽样(config.cpp::readGameConfig 的 audit_snapshot)同样只认那份 yaml,整段复制。
 	$auditSnapshotBlock = Get-AuthoritativeYamlBlock -RelativePath 'bin/etc/game_config.yaml' -Key 'audit_snapshot'
+	# cosmetic_gift 反过来:每个区都写明取值,不从那份 yaml 复制 —— 那里的 true 只管本机开发,照抄会让没写配置的区也开出赠礼入口
+	# (docs/design/fair-monetization-v2-asset-seams.md §6.11)。
 	# etc 是整目录 ConfigMap 挂载；奖励文件必须从同一份权威源带入，不能依赖镜像内文件。
 	$battleRewards = Get-Content -LiteralPath (Join-Path $RepoRoot 'bin/etc/battle_rewards.json') -Raw -Encoding utf8 -ErrorAction Stop
 	$null = $battleRewards | ConvertFrom-Json -ErrorAction Stop
@@ -8707,6 +8717,8 @@ SceneNodeType: 0
 ZoneId: ${CurrentZoneId}${redisSections}
 ${playerInboxBlock}
 ${auditSnapshotBlock}
+cosmetic_gift:
+  send_enabled: $($CosmeticGiftSendEnabled.ToString().ToLowerInvariant())
 "@
 
 	return @"
@@ -9136,9 +9148,11 @@ function New-NodeDeploymentYaml {
 	#  - 探 gRPC 口(scene / battle):新服务端(muduo_grpc,grpc-muduo-transport.md §15.5.1)对不发 HTTP/2 preface 的连接
 	#    静默处理 —— 一个字节都不写、断开只打 DEBUG、计入 closed_before_preface,探针不会刷日志。
 	#    停机排空期间监听已关,探 gRPC 口的 readiness 失败属预期(此时 Pod 已在终止,本来就是 NotReady)。
-	#  - startupProbe 会杀容器,预算必须越过 etcd 租约:同 Pod 重启时 POD_IP 不变,旧进程的注册要等
-	#    NodeTTLSeconds(180s,bin/etc/base_deploy_config.yaml)到期才消失,在此之前新进程命中
-	#    node_allocator.cpp「Preset RPC port ... already registered」一直退避重试、不开监听。
+	#  - startupProbe 会杀容器,预算必须越过 etcd 租约:同 Pod 重启时 POD_IP 不变,旧进程的注册在
+	#    NodeTTLSeconds(60s,bin/etc/base_deploy_config.yaml)到期之前一直占着端口,新进程命中
+	#    node_allocator.cpp「Preset RPC port ... already registered」退避重试、不开监听。新进程看到旧进程停止续约、
+	#    端口也没人监听时会撤销它的注册(ReclaimDeadRegistrationsOnThisHost,docs/design/cross-zone-scene-travel.md §11.9),
+	#    通常几秒就过去;撤不了的情形(etcd 读写失败)仍要等满租约,所以预算不变。
 	#  - readiness 失败不杀容器,只影响滚动更新节奏与 -WaitReady:login 从 etcd 取 POD_IP:18000 原样下发给
 	#    客户端,不经过任何 Service,所以 gate NotReady 不会把玩家挡在门外。
 	# 现状(加之前)是容器一启动就 Ready:滚动更新时新 Pod 还没注册进 etcd,旧 Pod 就可能开始收 SIGTERM。
@@ -9147,7 +9161,7 @@ function New-NodeDeploymentYaml {
 		# gate 只有一个监听口 $RpcPort:玩家连接与节点 RPC 共用 Node 自带的那个 TcpServer
 		# (gate/main.cpp 在 SetAfterStart 里换掉它的连接 / 消息回调)。gate 不注册任何 gRPC 服务,
 		# **RpcPort+30000 上没有监听** —— 照抄 battle / scene 去探那个口,探针会恒失败。
-		# 不加 startupProbe:要加的话预算不少于 300s(180s 租约 + 正常启动),给不准就会在同 Pod 重启时多杀几轮。
+		# 不加 startupProbe:要加的话预算不少于 180s(60s 租约 + 正常启动),给不准就会在同 Pod 重启时多杀几轮。
 		# 探测开销:每次探测在 gate 上建一个未验证会话、断开即删、不通知 login,muduo 多打两行 INFO,可忽略。
 		$nodePortsAndProbes = @"
 		  readinessProbe:
@@ -9169,7 +9183,7 @@ function New-NodeDeploymentYaml {
 		# readiness 探 gRPC 口:它依赖 main.cpp 的 RegisterGrpcService,多确认一次 gRPC server 起来了
 		# (与 battle 同形)。gRPC 口此前没有 containerPort 声明,这里一并补上。
 		# 停机时 before-shutdown hook 跑完才关 gRPC,而 Pod 进入终止状态时 K8s 本来就把它摘成 NotReady,没有副作用。
-		# 不加 startupProbe:要加的话预算不少于 600s —— 同 Pod 重启要等 180s 租约,listen 前还要同步加载配表与
+		# 不加 startupProbe:要加的话预算不少于 600s —— 同 Pod 重启最多等 60s 租约,listen 前还要同步加载配表与
 		# 导航数据,这段耗时在 K8s 里没有测过。
 		$nodePortsAndProbes = @"
 			- containerPort: $sceneGrpcPort
@@ -9188,8 +9202,8 @@ function New-NodeDeploymentYaml {
 		}
 		$battleGrpcPort = $RpcPort + 30000
 		# C++ 尚未注册 grpc.health.v1；用实际监听端口，不能套 Go 的 gRPC health 探针。
-		# startup 预算 2s × 150 = 300s:原来的 2s × 90 = 180s 恰好等于 etcd 租约,同 Pod 重启撞上旧注册时
-		# 正处在临界点,会被多杀几轮进 CrashLoopBackOff(见上方共同约束)。
+		# startup 预算 2s × 150 = 300s,要大过 etcd 租约(NodeTTLSeconds,60s)加正常启动:同 Pod 重启撞上旧注册时
+		# 预算不够会被多杀几轮进 CrashLoopBackOff(见上方共同约束)。
 		$nodePortsAndProbes = @"
 			- containerPort: $battleGrpcPort
 			  name: grpc
@@ -10305,7 +10319,7 @@ GameServerAllocation 与按条目的增删记账,所以 scene_manager 必须同�
 
 只开 -SceneOrchestrator agones、不开高密度时不接管:Go 侧 Enabled=true、HighDensityEnabled=false 是「一个 GameServer 一次只接
 一个房间」的分配模式,不适合世界频道与副本共用进程的 scene;这时 scene 进程照旧由 C++ 侧按自身单元数自报 Allocated,
-scene_manager 按 Redis 负载分选节点。
+scene_manager 按 Redis 负载分选节点。不接管时 scene_manager 仍要读 GameServer 列表,见 Test-SceneManagerReadsGameServers。
 #>
 function Test-SceneManagerAgonesEnabled {
 	return ($SceneOrchestrator -eq 'agones' -and $AgonesHighDensity)
@@ -10313,23 +10327,41 @@ function Test-SceneManagerAgonesEnabled {
 
 <#
 .SYNOPSIS
-scene_manager ConfigMap 的 Agones 段,只在 Test-SceneManagerAgonesEnabled 时写。
+scene_manager 是否要读本 zone 的 GameServer 列表:-SceneOrchestrator agones,高密度与否都是。
 
 .DESCRIPTION
+Agones 下 scene 进程是 GameServer(restartPolicy: Never),崩溃后换新 Pod、新 IP,同一 IP 上不会有新进程来撤销旧登记
+(C++ 侧的同机撤销,docs/design/cross-zone-scene-travel.md §11.9)。scene_manager 的领导者拿 GameServer 列表作证据,提前撤销
+已不存在的 GameServer 上的场景节点登记(Go 侧 Agones.RevokeGoneGameServerRegistrations,同文档 §11.10);不撤的话每次 scene
+崩溃,它上面的玩家都要等租约过期,约 80～90 秒进不去。所以 Agones 模式下一律写这个开关、给 Pod 挂 scene-manager 身份。
+权限:接管容量时(Test-SceneManagerAgonesEnabled)用完整的 manifests/go-svc/scene-manager-agones-rbac.yaml;不接管时只给
+gameservers 的 list(manifests/go-svc/scene-manager-gameserver-reader-rbac.yaml)。两份的对象同名,切换模式时整份覆盖。
+#>
+function Test-SceneManagerReadsGameServers {
+	return ($SceneOrchestrator -eq 'agones')
+}
+
+<#
+.SYNOPSIS
+scene_manager ConfigMap 的 Agones 段,只在 Test-SceneManagerReadsGameServers 时写。
+
+.DESCRIPTION
+RevokeGoneGameServerRegistrations 一律写 true(见 Test-SceneManagerReadsGameServers)。Enabled / HighDensityEnabled / RoomCapacity
+只在接管容量时写(Test-SceneManagerAgonesEnabled);不写时 Go 侧按默认 false,选节点走 Redis 负载分。
 Namespace 不写:Go 侧读 POD_NAMESPACE,scene-manager.yaml 经 downward API 注入,与 Fleet 同一个 zone namespace。
 RoomCapacity 只是参考值,运行时以 GameServer 上的 rooms capacity 为准(go/scene_manager/internal/config/config.go AgonesConfig)。
 其余键(对账周期、回滚重试、请求超时)用 Go 默认值。
 #>
 function New-SceneManagerAgonesYaml {
-	if ($AgonesRoomCapacity -le 0) {
+	$lines = @('Agones:')
+	if ((Test-SceneManagerAgonesEnabled) -and $AgonesRoomCapacity -le 0) {
 		throw "-AgonesHighDensity requires -AgonesRoomCapacity <N>. 不要拍一个数字:每进程房间容量必须来自压测(帧耗时/AOI/玩家数/内存),见 docs/design/agones-scene-node-high-density.md §8。"
 	}
-	return @"
-Agones:
-  Enabled: true
-  HighDensityEnabled: true
-  RoomCapacity: $AgonesRoomCapacity
-"@
+	if (Test-SceneManagerAgonesEnabled) {
+		$lines += @('  Enabled: true', '  HighDensityEnabled: true', "  RoomCapacity: $AgonesRoomCapacity")
+	}
+	$lines += '  RevokeGoneGameServerRegistrations: true'
+	return ($lines -join "`n")
 }
 
 <#
@@ -11626,8 +11658,8 @@ function Assert-LoginAuthProviderClusterState {
 			-PassportIssuer ([string]$LoginPassportIssuer) -PassportClientId ([string]$LoginPassportClientId) `
 			-PassportEndpoint ([string]$LoginPassportEndpoint) -PassportAdminClientId ([string]$LoginPassportAdminClientId)
 		if ($drift.Drifts.Count -eq 0) { continue }
-		$keep = if ($drift.KeepArgs) { "要保持现状请照传 $($drift.KeepArgs)" } else { '线上没有可照传的 provider' }
-		$text = "zone $($zone.Name)(namespace=$namespace):" + ($drift.Drifts -join ';') + "。$keep;确认要关闭或改动请加 -ConfirmLoginAuthProviderChange。"
+		$keep = if ($drift.KeepArgs) { "To keep it as it is pass $($drift.KeepArgs)" } else { 'The live ConfigMap has no provider that can be passed again' }
+		$text = "zone $($zone.Name) (namespace=$namespace): " + ($drift.Drifts -join '; ') + ". $keep; to switch it off or change it on purpose add -ConfirmLoginAuthProviderChange."
 		if ($ConfirmLoginAuthProviderChange) {
 			Write-Warning "[login-auth] -ConfirmLoginAuthProviderChange supplied; allowed: $text"
 		}
@@ -12604,12 +12636,14 @@ function New-GoSvcConfigMapYaml {
 		$sceneManagerWaitAOFNumReplicas = if ((Get-PlayerRedisTopology).Enabled) { '1' } else { '0' }
 		$sceneManagerWaitAOFTimeoutMs   = Get-AuthoritativeScalar -RelativePath $sceneManagerYaml -KeyPath 'OwnerEpochMint.WaitAOFTimeoutMs'
 	}
-	# Agones 段(Test-SceneManagerAgonesEnabled):Fleet 的 rooms 容量和 FleetAutoscaler 的 List 策略都按 rooms 条目数算,
+	# Agones 段(Test-SceneManagerReadsGameServers):Agones 模式下一律写 RevokeGoneGameServerRegistrations(领导者拿 GameServer 列表
+	# 作证据提前撤销已不存在的 GameServer 上的登记,cross-zone-scene-travel.md §11.10)。接管容量时(Test-SceneManagerAgonesEnabled)
+	# 再写 Enabled / HighDensityEnabled / RoomCapacity:Fleet 的 rooms 容量和 FleetAutoscaler 的 List 策略都按 rooms 条目数算,
 	# 而 rooms 只有 scene_manager 经 GameServerAllocation 与按条目的增删记账。以前这份 ConfigMap 不写这一段,Go 侧 Agones.Enabled
 	# 落回 false:选节点走 Redis 负载分,rooms 恒为空,自动扩容对人数增长无感。Namespace 不写,Go 侧读 POD_NAMESPACE(manifest 经
 	# downward API 注入)。RoomCapacity 只是参考值,容量以 GameServer 上的 rooms capacity 为准。访问 Agones API 的身份见 Apply-OneGoSvc。
 	$sceneManagerAgonesBlock = ''
-	if ($SvcName -eq 'scene-manager' -and (Test-SceneManagerAgonesEnabled)) {
+	if ($SvcName -eq 'scene-manager' -and (Test-SceneManagerReadsGameServers)) {
 		$sceneManagerAgonesBlock = "`n" + (New-SceneManagerAgonesYaml)
 	}
 	# login 调 scene_manager 的客户端超时同样从 login.yaml 取,不在这里写死:它必须 ≥ 上面的 Timeout + 2000,
@@ -15613,7 +15647,7 @@ function Add-SqlWriterBootManifest {
             $match=[regex]::Match($runtime,'(?m)^          args: (\[[^\r\n]+\])\s*$')
             if(-not $match.Success){throw 'Go runtime参数形状不符，不能遗漏grant SHA导入'}
             $originalArgs=@($match.Groups[1].Value | ConvertFrom-Json)
-            if($originalArgs.Count -lt 2 -or $originalArgs[0] -cnotin @('-f','-loginService') -or $originalArgs[1] -cnotmatch '^/app/etc/(?<file>[A-Za-z0-9_.-]+\.yaml)$'){throw 'Go配置必须显式固定/app/etc下单文件'}
+            if($originalArgs.Count -lt 2 -or $originalArgs[0] -cne '-f' -or $originalArgs[1] -cnotmatch '^/app/etc/(?<file>[A-Za-z0-9_.-]+\.yaml)$'){throw 'Go配置必须显式固定/app/etc下单文件'}
             $configName=$Matches.file
             # 写者的控制目录都在 emptyDir 挂载根下的 private 子目录,说明见 data-service.yaml。消费目录由主容器自己建,只在子 shell 里改 umask。
             $command='(umask 077; mkdir -p /run/sql-writer/consume/private); if ls /run/sql-writer/consume/private/*.consumed >/dev/null 2>&1; then echo sql writer grant already consumed, the reaper replaces this pod >&2; exit 78; fi; MMORPG_SQL_WRITER_GRANT_SHA256="$(cat /run/sql-writer/grant/private/boot-grant.json.sha256)"; export MMORPG_SQL_WRITER_GRANT_SHA256; exec /app/service "$@"'
@@ -15978,17 +16012,20 @@ function Apply-OneGoSvc {
 			-GrpcPort ([int]$info.Port) -OpenTcpPorts @($declaredPorts | Where-Object { $_ -ne [int]$info.Port }) -AllowedApps (Get-ReleaseTrackAppLabels -Apps $grpcAllowList.AllowedApps)
 	}
 
-	# scene-manager 接管 Agones 容量时(Test-SceneManagerAgonesEnabled)要调 Agones API:Pod 用 ServiceAccount scene-manager,权限是
-	# manifests/go-svc/scene-manager-agones-rbac.yaml 里只限本 zone namespace 的 Role。先在本地改好 Pod 模板(形状不对在任何写操作之前
-	# throw),RBAC 在 Deployment 之前 apply;没接管时不挂身份,Deployment 之后删掉以前留下的权限(不粘滞)。
+	# Agones 模式下(Test-SceneManagerReadsGameServers)scene-manager 要调 Agones API:Pod 用 ServiceAccount scene-manager,权限是只限本 zone
+	# namespace 的 Role。接管容量时(Test-SceneManagerAgonesEnabled)用 manifests/go-svc/scene-manager-agones-rbac.yaml;不接管时用
+	# scene-manager-gameserver-reader-rbac.yaml,只能列 GameServer(撤销已不存在的 GameServer 上的登记要用,cross-zone-scene-travel.md §11.10)。
+	# 两份的对象同名,切换模式时整份覆盖。先在本地改好 Pod 模板(形状不对在任何写操作之前 throw),RBAC 在 Deployment 之前 apply;
+	# 不是 Agones 模式时不挂身份,Deployment 之后删掉以前留下的权限(不粘滞)。
 	$sceneManagerAgonesRbac = $null
-	if ($SvcName -eq 'scene-manager' -and (Test-SceneManagerAgonesEnabled)) {
+	if ($SvcName -eq 'scene-manager' -and (Test-SceneManagerReadsGameServers)) {
 		$podSpecPattern = '(?m)^    spec:[ \t]*\r?\n      containers:'
 		if ([regex]::Matches($manifestContent, $podSpecPattern).Count -ne 1) {
 			throw "服务 $SvcName 的 manifest 应当恰好有一处 Pod 模板 spec: 紧跟 containers:(serviceAccountName 注入在这里):模板改了要同步这里。"
 		}
 		$manifestContent = [regex]::Replace($manifestContent, $podSpecPattern, "    spec:`n      serviceAccountName: scene-manager`n      containers:")
-		$sceneManagerAgonesRbac = Get-Content -LiteralPath (Join-Path $GoSvcManifestsDir 'scene-manager-agones-rbac.yaml') -Raw
+		$sceneManagerAgonesRbacFile = if (Test-SceneManagerAgonesEnabled) { 'scene-manager-agones-rbac.yaml' } else { 'scene-manager-gameserver-reader-rbac.yaml' }
+		$sceneManagerAgonesRbac = Get-Content -LiteralPath (Join-Path $GoSvcManifestsDir $sceneManagerAgonesRbacFile) -Raw
 	}
 	# 配置表热更分发 sidecar(table-sync,docs/design/config-table-hot-reload.md §7):
 	# 排在 serviceAccountName 注入之后,只对读表服务(guild/login/mail/match/rank/scene-manager)且显式启用表包模式时注入。
@@ -16084,7 +16121,7 @@ function Apply-OneGoSvc {
 	}
 
 	if ($SvcName -eq 'scene-manager' -and $null -eq $sceneManagerAgonesRbac) {
-		# 没接管 Agones:新 Deployment 不再用这个 ServiceAccount,删掉以前接管时留下的身份与权限(放在 Deployment apply 之后)。
+		# 不是 Agones 模式:新 Deployment 不再用这个 ServiceAccount,删掉以前留下的身份与权限(放在 Deployment apply 之后)。
 		Invoke-Kubectl -Args @("delete", "rolebinding,role", "scene-manager-agones", "-n", $Namespace, "--ignore-not-found")
 		Invoke-Kubectl -Args @("delete", "serviceaccount", "scene-manager", "-n", $Namespace, "--ignore-not-found")
 	}
@@ -17979,6 +18016,7 @@ function Get-ZonesFromJson {
 				name = $null
 				zoneId = $null
 				gateNodePortBase = $null
+				cosmeticGiftSendEnabled = $null
 				replicas = [ordered]@{
 					centre = $null
 					gate = $null
@@ -18029,6 +18067,12 @@ function Get-ZonesFromJson {
 
 			if ($trimmed -match "^gateNodePortBase\s*:\s*(\d+)$") {
 				$currentZone.gateNodePortBase = [int]$matches[1]
+				continue
+			}
+
+			# 只认小写、不带引号的 true / false,其余写法落到下面按不认识的行拒绝。
+			if ($trimmed -cmatch "^cosmeticGiftSendEnabled\s*:\s*(true|false)$") {
+				$currentZone.cosmeticGiftSendEnabled = ($matches[1] -ceq 'true')
 				continue
 			}
 
@@ -18115,6 +18159,16 @@ function Get-ZonesFromJson {
 			$zoneGateNodePortBaseExplicit = $true
 		}
 
+		# 好友外观赠礼的区服发行开关(策划 M-8;docs/design/fair-monetization-v2-asset-seams.md §6.11):没写 = 关。
+		# 只收真正的布尔值,不做转换:PowerShell 里 [bool]"false" 是 $true,转换会把写错的「关」变成「开」。
+		$zoneCosmeticGiftSendEnabled = $false
+		if ($null -ne $zone.cosmeticGiftSendEnabled) {
+			if ($zone.cosmeticGiftSendEnabled -isnot [bool]) {
+				throw "cosmeticGiftSendEnabled must be an unquoted true or false for zone '$($zone.name)' in: $Path"
+			}
+			$zoneCosmeticGiftSendEnabled = $zone.cosmeticGiftSendEnabled
+		}
+
 		$result += [pscustomobject]@{
 			name = [string]$zone.name
 			zoneId = [int]$zone.zoneId
@@ -18126,10 +18180,26 @@ function Get-ZonesFromJson {
 			scene_legacy_explicit = $sceneLegacyExplicit
 			gateNodePortBase = $zoneGateNodePortBase
 			gate_node_port_base_explicit = $zoneGateNodePortBaseExplicit
+			cosmeticGiftSendEnabled = $zoneCosmeticGiftSendEnabled
 		}
 	}
 
 	return ,$result
+}
+
+# zone-up 的好友外观赠礼开关:和 all-up 读同一份 zones 配置,按区名加区号认本区。
+# 不做成命令行参数:参数不粘滞,例行发 C++ 包(k8s-release-zone 也走 zone-up)漏传一次,就把已经开着的区悄悄关掉。
+# 配置文件不在、里面没有本区、本区没写这个键,都按关。前两种多半是忘了带 -ZonesConfigPath 或带错了文件,要告警:
+# 不说的话,已经开着的区就这么关了,谁也看不出来。
+function Get-ZoneUpCosmeticGiftSendEnabled {
+	$zonesPath = Resolve-ZonesConfigPath
+	if (Test-Path -LiteralPath $zonesPath) {
+		foreach ($zone in (Get-ZonesFromJson -Path $zonesPath)) {
+			if ($zone.name -ceq $ZoneName -and $zone.zoneId -eq $ZoneId) { return $zone.cosmeticGiftSendEnabled }
+		}
+	}
+	Write-Warning "[CosmeticGift]ZoneNotListed: zone $ZoneName (id $ZoneId) is not in the zones config $zonesPath, so cosmetic gift sending is rendered as closed. If this zone already allows gifts, rerun with the -ZonesConfigPath that lists it."
+	return $false
 }
 
 # eSceneNodeType(proto common/base/config.proto,详见 docs/design/scene-creation-architecture.md
@@ -18232,7 +18302,9 @@ function Apply-Zone {
 		[int]$CurrentSceneInstanceReplicas = -1,
 		[bool]$CurrentSceneLegacyExplicit = $false,
 		# external + NodePort 时 gate-<i> 的 nodePort 起点(D88):zone-up 取 -GateNodePortBase,all-up 取 zones 配置。
-		[Parameter(Mandatory = $true)][int]$CurrentGateNodePortBase
+		[Parameter(Mandatory = $true)][int]$CurrentGateNodePortBase,
+		# 本区开不开放好友外观赠礼(zones 配置的 cosmeticGiftSendEnabled)。
+		[Parameter(Mandatory = $true)][bool]$CurrentCosmeticGiftSendEnabled
 	)
 
 	$namespace = Get-ZoneNamespace -Name $CurrentZoneName
@@ -18271,6 +18343,7 @@ function Apply-Zone {
 	Write-Host "Scene pools resolved: $sceneSummary"
 	$gateKind = if ($ClientEntryMode -eq "external") { "apps/v1 StatefulSet + per-ordinal Service" } else { "apps/v1 Deployment" }
 	Write-Host "Client entry mode: $ClientEntryMode -> gate $gateKind"
+	Write-Host "Cosmetic gift sending: zone=$CurrentZoneName enabled=$CurrentCosmeticGiftSendEnabled (cosmeticGiftSendEnabled in the zones config; scene reads it at startup, restart scene after a change)"
 
 	Ensure-Namespace -Namespace $namespace
 
@@ -18319,7 +18392,8 @@ function Apply-Zone {
 		Invoke-KubectlWithInputFile -Args @("apply", "-n", $namespace) -InputContent $rbacYaml
 	}
 
-	$configMapYaml = New-NodeConfigMapYaml -CurrentZoneId $CurrentZoneId -CurrentClusterId $CurrentClusterId -ConfigName $configMapName
+	$configMapYaml = New-NodeConfigMapYaml -CurrentZoneId $CurrentZoneId -CurrentClusterId $CurrentClusterId -ConfigName $configMapName `
+		-CosmeticGiftSendEnabled $CurrentCosmeticGiftSendEnabled
 	Invoke-KubectlWithInputFile -Args @("apply", "-n", $namespace) -InputContent $configMapYaml
 
 	# 日志 sidecar 的配置必须先于 gate / scene 落地,否则 Pod 因引用不存在的 ConfigMap 卡在 ContainerCreating。
@@ -19435,7 +19509,8 @@ switch ($Command) {
 		Invoke-RedisWipe
 	}
 	"zone-up" {
-		Apply-Zone -CurrentZoneName $ZoneName -CurrentZoneId $ZoneId -CurrentClusterId $ClusterId -CurrentCentreReplicas $CentreReplicas -CurrentGateReplicas $GateReplicas -CurrentSceneReplicas $SceneReplicas -CurrentSceneWorldReplicas $SceneWorldReplicas -CurrentSceneInstanceReplicas $SceneInstanceReplicas -CurrentGateNodePortBase $GateNodePortBase
+		Apply-Zone -CurrentZoneName $ZoneName -CurrentZoneId $ZoneId -CurrentClusterId $ClusterId -CurrentCentreReplicas $CentreReplicas -CurrentGateReplicas $GateReplicas -CurrentSceneReplicas $SceneReplicas -CurrentSceneWorldReplicas $SceneWorldReplicas -CurrentSceneInstanceReplicas $SceneInstanceReplicas -CurrentGateNodePortBase $GateNodePortBase `
+			-CurrentCosmeticGiftSendEnabled (Get-ZoneUpCosmeticGiftSendEnabled)
 		if (-not $SqlSchemaOnly) { Write-GlobalGoSvcPendingReminder }
 	}
 	"zone-down" {
@@ -19453,7 +19528,8 @@ switch ($Command) {
 		$firstZone = $true
 		foreach ($zone in $zones) {
 			# zones 配置里没有 cluster:它是集群常量,所有 zone 与 infra 阶段共用命令行 -ClusterId。
-			Apply-Zone -CurrentZoneName $zone.name -CurrentZoneId $zone.zoneId -CurrentClusterId $ClusterId -CurrentCentreReplicas $zone.centre -CurrentGateReplicas $zone.gate -CurrentSceneReplicas $zone.scene -CurrentSceneWorldReplicas $zone.scene_world -CurrentSceneInstanceReplicas $zone.scene_instance -CurrentSceneLegacyExplicit $zone.scene_legacy_explicit -CurrentGateNodePortBase $zone.gateNodePortBase
+			Apply-Zone -CurrentZoneName $zone.name -CurrentZoneId $zone.zoneId -CurrentClusterId $ClusterId -CurrentCentreReplicas $zone.centre -CurrentGateReplicas $zone.gate -CurrentSceneReplicas $zone.scene -CurrentSceneWorldReplicas $zone.scene_world -CurrentSceneInstanceReplicas $zone.scene_instance -CurrentSceneLegacyExplicit $zone.scene_legacy_explicit -CurrentGateNodePortBase $zone.gateNodePortBase `
+				-CurrentCosmeticGiftSendEnabled $zone.cosmeticGiftSendEnabled
 			# 第一个 zone 的 data-service 之后起全局服务的进程,其余 zone 不用等它们(zone 的就绪不依赖这些进程)。
 			if ($firstZone) {
 				$firstZone = $false

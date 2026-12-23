@@ -431,6 +431,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PaymentTxnRecord final : public ::g
     kStoreAmountMinorFieldNumber = 32,
     kFinalizeNextMsFieldNumber = 35,
     kFinalizeStateFieldNumber = 34,
+    kWorkShardFieldNumber = 37,
   };
   // string transaction_id = 4;
   void clear_transaction_id() ;
@@ -852,11 +853,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PaymentTxnRecord final : public ::g
   void _internal_set_finalize_state(::uint32_t value);
 
   public:
+  // uint32 work_shard = 37;
+  void clear_work_shard() ;
+  [[nodiscard]] ::uint32_t work_shard() const;
+  void set_work_shard(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_work_shard() const;
+  void _internal_set_work_shard(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:paymentpb.PaymentTxnRecord)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 36,
+      ::google::protobuf::internal::TcParseTable<5, 37,
                           0, 231,
                           7>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -921,6 +932,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PaymentTxnRecord final : public ::g
     ::uint64_t store_amount_minor_;
     ::uint64_t finalize_next_ms_;
     ::uint32_t finalize_state_;
+    ::uint32_t work_shard_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -1323,6 +1335,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PaymentIntentRecord final : public 
     kSpenderHiFieldNumber = 19,
     kSpenderLoFieldNumber = 20,
     kPaidMsFieldNumber = 21,
+    kWorkShardFieldNumber = 23,
   };
   // string order_id = 3;
   void clear_order_id() ;
@@ -1564,11 +1577,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PaymentIntentRecord final : public 
   void _internal_set_paid_ms(::uint64_t value);
 
   public:
+  // uint32 work_shard = 23;
+  void clear_work_shard() ;
+  [[nodiscard]] ::uint32_t work_shard() const;
+  void set_work_shard(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_work_shard() const;
+  void _internal_set_work_shard(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:paymentpb.PaymentIntentRecord)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 22,
+      ::google::protobuf::internal::TcParseTable<5, 23,
                           0, 89,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -1619,6 +1642,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PaymentIntentRecord final : public 
     ::uint64_t spender_hi_;
     ::uint64_t spender_lo_;
     ::uint64_t paid_ms_;
+    ::uint32_t work_shard_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -2576,6 +2600,30 @@ inline ::uint32_t PaymentIntentRecord::_internal_minor_age() const {
 inline void PaymentIntentRecord::_internal_set_minor_age(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.minor_age_ = value;
+}
+
+// uint32 work_shard = 23;
+inline void PaymentIntentRecord::clear_work_shard() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.work_shard_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
+}
+inline ::uint32_t PaymentIntentRecord::work_shard() const {
+  // @@protoc_insertion_point(field_get:paymentpb.PaymentIntentRecord.work_shard)
+  return _internal_work_shard();
+}
+inline void PaymentIntentRecord::set_work_shard(::uint32_t value) {
+  _internal_set_work_shard(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
+  // @@protoc_insertion_point(field_set:paymentpb.PaymentIntentRecord.work_shard)
+}
+inline ::uint32_t PaymentIntentRecord::_internal_work_shard() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.work_shard_;
+}
+inline void PaymentIntentRecord::_internal_set_work_shard(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.work_shard_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -4000,6 +4048,30 @@ inline void PaymentTxnRecord::set_allocated_product_id(::std::string* PROTOBUF_N
     _impl_.product_id_.Set("", GetArena());
   }
   // @@protoc_insertion_point(field_set_allocated:paymentpb.PaymentTxnRecord.product_id)
+}
+
+// uint32 work_shard = 37;
+inline void PaymentTxnRecord::clear_work_shard() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.work_shard_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x00000010U);
+}
+inline ::uint32_t PaymentTxnRecord::work_shard() const {
+  // @@protoc_insertion_point(field_get:paymentpb.PaymentTxnRecord.work_shard)
+  return _internal_work_shard();
+}
+inline void PaymentTxnRecord::set_work_shard(::uint32_t value) {
+  _internal_set_work_shard(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00000010U);
+  // @@protoc_insertion_point(field_set:paymentpb.PaymentTxnRecord.work_shard)
+}
+inline ::uint32_t PaymentTxnRecord::_internal_work_shard() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.work_shard_;
+}
+inline void PaymentTxnRecord::_internal_set_work_shard(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.work_shard_ = value;
 }
 
 // -------------------------------------------------------------------

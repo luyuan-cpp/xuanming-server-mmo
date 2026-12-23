@@ -319,7 +319,7 @@ func dueDeletions(ctx context.Context, db *sql.DB, limit int) ([]string, error) 
 }
 
 // FinishDeletion 收尾:先清能证明陈旧的 ref(删角墓碑之后没来得及删的),再在账号行锁里要求状态是 2、一条 ref 都不剩,
-// 写回执、删账号行。还有 ref(角色没删完、在途建角 / 过户的 PENDING、标了保留待人工)回 Done=false。行已不在回 Done(幂等)。
+// 写回执、删可交易额度与第三方渠道身份、删账号行。还有 ref(角色没删完、在途建角 / 过户的 PENDING、标了保留待人工)回 Done=false。行已不在回 Done(幂等)。
 func (s *AccountDirectoryStore) FinishDeletion(ctx context.Context, account string) (*dspb.FinishAccountDeletionResponse, error) {
 	if !accountdirectory.ValidAccount(account) {
 		return nil, accountdirectory.ErrInvalid
@@ -373,6 +373,9 @@ func (s *AccountDirectoryStore) FinishDeletion(ctx context.Context, account stri
 		if _, err := tx.ExecContext(ctx, "DELETE FROM "+AccountRoleTradableQuotaTableName+" WHERE account=?", []byte(account)); err != nil {
 			return err
 		}
+		if _, err := tx.ExecContext(ctx, "DELETE FROM "+AccountChannelIdentityTableName+" WHERE account=?", []byte(account)); err != nil {
+			return err
+		}
 		if _, err := tx.ExecContext(ctx, "DELETE FROM account_directory WHERE account=?", []byte(account)); err != nil {
 			return err
 		}
@@ -402,13 +405,18 @@ func (s *AccountDirectoryStore) AccountDeletionState(ctx context.Context, accoun
 	return dspb.AccountDeletionState(state), nil
 }
 
-// AccountDeletionsOverdue 数冷静期满超过 olderThan 还没删完的账号,各片合计。读失败回错误,调用方这一轮不写 gauge。
+// backlogCountRowsPerShard 是两个积压计数(AccountDeletionsOverdue、countHeldRefs)在每个账号片最多数的行数。
+// 告警只看大于 0;到顶说明不止这么多。不封顶的话积压越多数得越久,数不成就没有读数。
+const backlogCountRowsPerShard = 10_000
+
+// AccountDeletionsOverdue 数冷静期满超过 olderThan 还没删完的账号,各片合计,每片至多 backlogCountRowsPerShard。
+// 读失败回错误,调用方这一轮不写 gauge。
 func (s *AccountDirectoryStore) AccountDeletionsOverdue(ctx context.Context, olderThan time.Duration) (int, error) {
 	total := 0
 	for _, db := range s.shards.pools {
 		var n int
-		if err := db.QueryRowContext(ctx, "SELECT COUNT(*) FROM account_directory WHERE deletion_state IN (1,2) AND deletion_execute_after_ms<="+dbNowMsSQL+"-?",
-			olderThan.Milliseconds()).Scan(&n); err != nil {
+		if err := db.QueryRowContext(ctx, "SELECT COUNT(*) FROM (SELECT 1 FROM account_directory WHERE deletion_state IN (1,2) AND deletion_execute_after_ms<="+dbNowMsSQL+"-? LIMIT ?) AS overdue",
+			olderThan.Milliseconds(), backlogCountRowsPerShard).Scan(&n); err != nil {
 			return 0, err
 		}
 		total += n

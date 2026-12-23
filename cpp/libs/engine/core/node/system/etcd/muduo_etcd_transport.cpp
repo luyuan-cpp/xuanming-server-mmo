@@ -14,6 +14,7 @@
 
 #include <chrono>
 #include <cstdlib>
+#include <optional>
 #include <random>
 #include <thread>
 #include <unordered_map>
@@ -39,6 +40,7 @@ constexpr char kDeleteRangeMethod[] = "/etcdserverpb.KV/DeleteRange";
 constexpr char kTxnMethod[] = "/etcdserverpb.KV/Txn";
 constexpr char kLeaseGrantMethod[] = "/etcdserverpb.Lease/LeaseGrant";
 constexpr char kLeaseRevokeMethod[] = "/etcdserverpb.Lease/LeaseRevoke";
+constexpr char kLeaseTimeToLiveMethod[] = "/etcdserverpb.Lease/LeaseTimeToLive";
 constexpr char kWatchMethod[] = "/etcdserverpb.Watch/Watch";
 constexpr char kLeaseKeepAliveMethod[] = "/etcdserverpb.Lease/LeaseKeepAlive";
 
@@ -133,8 +135,8 @@ public:
 		kKeepAlive,
 	};
 
-	Core(muduo::net::EventLoop &loop, EtcdResponseSink &sink)
-		: loop(loop), sink(sink), rng(std::random_device{}())
+	Core(muduo::net::EventLoop &loop, EtcdResponseSink &sink, std::chrono::milliseconds unansweredLimit)
+		: loop(loop), sink(sink), unansweredLimit(unansweredLimit), rng(std::random_device{}())
 	{
 		watch.name = "Watch";
 		watch.method = kWatchMethod;
@@ -152,9 +154,10 @@ public:
 		{
 			LOG_FATAL << "Invalid etcd endpoint '" << endpoint << "': " << error;
 		}
-		const std::string ip = ResolveIpv4OrDie(parsed.host);
+		ip = ResolveIpv4OrDie(parsed.host);
+		port = parsed.port;
 
-		muduo_grpc::ChannelOptions options;
+		muduo_grpc::ChannelOptions &options = channelOptions;
 		// 本 owner 仅承载 etcd 注册/发现控制面：Watch 只读，KeepAlive、Lease、KV 只更新 etcd。
 		// 不把长控制流或 best-effort LeaseRevoke 的 UNKNOWN 当成业务 SQL/Kafka/Redis 发布；
 		// 未知仍留在独立账本，Shutdown 的 shutdown_ 门禁、原 channel 析构与全部回调退出必须参加 P3 join。
@@ -167,19 +170,11 @@ public:
 		options.maxReceiveMessageBytes = kMaxReceiveMessageBytes;
 		// 注册与发现、热关停两条 etcd 通道都记在 etcd 这一类依赖上(断线重连 R17)。
 		options.linkObserver = ObserveGrpcLink(dependency_link_metrics::Dependency::kEtcd);
-		channel = muduo_grpc::Channel::Create(loop, ip, parsed.port, options);
-		if (!channel)
-		{
-			LOG_FATAL << "Cannot create the etcd channel to " << ip << ":" << parsed.port;
-		}
 		callDeadline = grpc_call_deadline::Get(static_cast<uint32_t>(common::base::EtcdNodeService));
-		LOG_INFO << "etcd muduo_h2 transport: endpoint=" << endpoint << " target=" << ip << ":" << parsed.port
+		LOG_INFO << "etcd muduo_h2 transport: endpoint=" << endpoint << " target=" << ip << ":" << port
 				 << " call_deadline_ms=" << callDeadline.count() << " keepalive_ms=" << kKeepaliveTime.count() << "/"
-				 << kKeepaliveTimeout.count();
-
-		channel->GetState(true);
-		OpenStream(StreamKind::kWatch);
-		OpenStream(StreamKind::kKeepAlive);
+				 << kKeepaliveTimeout.count() << " unanswered_limit_ms=" << unansweredLimit.count();
+		Dial();
 	}
 
 	// 发现请求只处理可解析的成功应答。注册请求另有每次调用自己的失败完成。
@@ -216,9 +211,11 @@ public:
 			if (!result.status.ok())
 			{
 				self->LogCallFailure(methodName, result.status);
+				self->RedialIfOverdue(self->callsFailingSince, "calls");
 				if (onFailure) onFailure();
 				return;
 			}
+			self->callsFailingSince.reset();
 			Response response;
 			if (!response.ParseFromString(result.response))
 			{
@@ -228,6 +225,12 @@ public:
 				return;
 			}
 			onReply(*self, response); });
+	}
+
+	void WriteRenewal(const etcdserverpb::LeaseKeepAliveRequest &request)
+	{
+		RedialIfOverdue(renewalsUnansweredSince, "lease renewals");
+		WriteStream(StreamKind::kKeepAlive, request);
 	}
 
 	void WriteStream(StreamKind kind, const google::protobuf::Message &request)
@@ -264,14 +267,9 @@ public:
 		shutdown = true;
 		// 正常路径(EtcdService::Shutdown)在 loop 线程上、loop 仍在运行;漏了清理时只能放弃取消定时器
 		// (闭包只绑 weak_ptr,本对象没了它们自动失效)。
-		const bool inLoop = muduo::net::EventLoop::getEventLoopOfCurrentThread() == &loop;
-		for (StreamSlot *slot : {&watch, &keepAlive})
+		if (muduo::net::EventLoop::getEventLoopOfCurrentThread() == &loop)
 		{
-			if (slot->rebuildArmed && inLoop)
-			{
-				loop.cancel(slot->rebuildTimer);
-			}
-			slot->rebuildArmed = false;
+			CancelRebuildTimers();
 		}
 		// 先释放通道再释放流句柄:~Channel 把在途调用(含刚发出的 LeaseRevoke)以失败投递 —— 那些回调只绑
 		// weak_ptr<Core> 且看到 shutdown_,不再回调 sink;句柄随后析构只是给流记录置取消标记。
@@ -303,6 +301,59 @@ private:
 	};
 
 	StreamSlot &Slot(StreamKind kind) { return kind == StreamKind::kWatch ? watch : keepAlive; }
+
+	void CancelRebuildTimers()
+	{
+		for (StreamSlot *slot : {&watch, &keepAlive})
+		{
+			if (slot->rebuildArmed)
+			{
+				loop.cancel(slot->rebuildTimer);
+			}
+			slot->rebuildArmed = false;
+		}
+	}
+
+	// 建一条连接并在上面开两条流。第一次建连与换连接共用。
+	void Dial()
+	{
+		channel = muduo_grpc::Channel::Create(loop, ip, port, channelOptions);
+		if (!channel)
+		{
+			LOG_FATAL << "Cannot create the etcd channel to " << ip << ":" << port;
+		}
+		channel->GetState(true);
+		OpenStream(StreamKind::kWatch);
+		OpenStream(StreamKind::kKeepAlive);
+	}
+
+	// since:这一类请求从什么时候起再没有成功过;空 = 从现在起算。满 unansweredLimit 就换一条连接(理由见头文件)。
+	void RedialIfOverdue(std::optional<std::chrono::steady_clock::time_point> &since, const char *what)
+	{
+		if (shutdown)
+		{
+			return;
+		}
+		const auto now = std::chrono::steady_clock::now();
+		if (!since)
+		{
+			since = now;
+		}
+		const auto waited = now - *since;
+		if (waited < unansweredLimit)
+		{
+			return;
+		}
+		LOG_WARN << "etcd " << what << " have had no successful reply for "
+				 << std::chrono::duration_cast<std::chrono::milliseconds>(waited).count()
+				 << "ms; dialing a new connection to " << ip << ":" << port;
+		renewalsUnansweredSince.reset();
+		callsFailingSince.reset();
+		CancelRebuildTimers();
+		// 旧连接上的在途调用以「结果未知」收尾;旧流迟到的回调代数对不上,不再处理。
+		channel.reset();
+		Dial();
+	}
 
 	void OpenStream(StreamKind kind)
 	{
@@ -370,6 +421,7 @@ private:
 			AbandonStream(kind, generation, "failed to parse a LeaseKeepAliveResponse");
 			return;
 		}
+		renewalsUnansweredSince.reset();
 		sink.OnKeepAlive(response);
 	}
 
@@ -435,18 +487,27 @@ private:
 
 	muduo::net::EventLoop &loop;
 	EtcdResponseSink &sink;
+	const std::chrono::milliseconds unansweredLimit;
+	std::string ip;
+	uint16_t port{0};
+	muduo_grpc::ChannelOptions channelOptions;
 	std::shared_ptr<muduo_grpc::Channel> channel;
 	std::chrono::milliseconds callDeadline{0};
 	StreamSlot watch;
 	StreamSlot keepAlive;
+	// 最早一次还没有应答的续约是什么时候写的;收到任何一条续约应答就清空。流重建不清:etcd 成员没有 leader 时
+	// 约 7s 就让流失败一次,清了就永远等不满。
+	std::optional<std::chrono::steady_clock::time_point> renewalsUnansweredSince;
+	// unary 从哪次失败起再没有成功过。热关停的连接不续约,只有这一项能发现它连着坏掉的成员。
+	std::optional<std::chrono::steady_clock::time_point> callsFailingSince;
 	bool shutdown{false};
 	std::mt19937 rng;
 	std::unordered_map<std::string, FailureLog> failureLogs;
 };
 
 MuduoEtcdTransport::MuduoEtcdTransport(muduo::net::EventLoop &loop, const std::string &endpoint,
-									   EtcdResponseSink &sink)
-	: core(std::make_shared<Core>(loop, sink))
+									   EtcdResponseSink &sink, std::chrono::milliseconds unansweredLimit)
+	: core(std::make_shared<Core>(loop, sink, unansweredLimit))
 {
 	core->Start(endpoint);
 }
@@ -501,6 +562,14 @@ void MuduoEtcdTransport::LeaseRevoke(const etcdserverpb::LeaseRevokeRequest &req
 													[](Core &, const etcdserverpb::LeaseRevokeResponse &) {});
 }
 
+void MuduoEtcdTransport::LeaseTimeToLive(const etcdserverpb::LeaseTimeToLiveRequest &request,
+										EtcdRegistrationCompletion<etcdserverpb::LeaseTimeToLiveResponse> done)
+{
+	core->Unary<etcdserverpb::LeaseTimeToLiveResponse>(kLeaseTimeToLiveMethod, request,
+		[done](Core &, etcdserverpb::LeaseTimeToLiveResponse &reply) { done(std::move(reply)); },
+		[done] { done(std::nullopt); });
+}
+
 void MuduoEtcdTransport::WatchWrite(const etcdserverpb::WatchRequest &request)
 {
 	core->WriteStream(Core::StreamKind::kWatch, request);
@@ -508,7 +577,7 @@ void MuduoEtcdTransport::WatchWrite(const etcdserverpb::WatchRequest &request)
 
 void MuduoEtcdTransport::KeepAliveWrite(const etcdserverpb::LeaseKeepAliveRequest &request)
 {
-	core->WriteStream(Core::StreamKind::kKeepAlive, request);
+	core->WriteRenewal(request);
 }
 
 void MuduoEtcdTransport::Shutdown()

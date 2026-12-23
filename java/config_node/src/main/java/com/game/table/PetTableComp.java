@@ -113,6 +113,12 @@ public final class PetTableComp {
         }
     }
 
+    public record Auto_plan_id(int value) {
+        public static Auto_plan_id from(PetTable row) {
+            return new Auto_plan_id(row.getAutoPlanId());
+        }
+    }
+
     public record Aptitude_min(List<Integer> values) {
         public static Aptitude_min from(PetTable row) {
             return new Aptitude_min(row.getAptitudeMinList());

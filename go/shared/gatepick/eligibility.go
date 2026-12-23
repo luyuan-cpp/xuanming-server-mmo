@@ -17,7 +17,7 @@ const ReportPeriod = 10 * time.Second
 
 // StaleAfter:一条 gate 注册记录超过这么久没被重写(ModRevision 没变),就判这台 gate 停写。
 // 取三个周期:连续漏两次还不算,第三次也没来才算,网络抖动、GC 停顿不至于把一台好 gate 判成停写。
-// 停写多半是 gate 的事件循环卡住了:上报定时器不走了,etcd 租约却可能还在续,记录要等租约到期(NodeTTL,默认 180s)
+// 停写多半是 gate 的事件循环卡住了:上报定时器不走了,etcd 租约却可能还在续,记录要等租约到期(NodeTTLSeconds)
 // 才消失,这期间不剔除就会一直往它身上分人(容量模型 A0-7 的「黑洞」)。
 // 每种读法都要保证健康 gate 的停写时长小于它:login 镜像的上界见 node_cache.go 的 nodeDataStaleAfter,直读见 RevisionTracker。
 const StaleAfter = 3 * ReportPeriod

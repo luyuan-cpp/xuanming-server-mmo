@@ -92,6 +92,8 @@ V1 与 V1.1 已经闭环了「装备 5 档品相打磨（只升不降+8 次硬�
 1. **同队情义零费原子代打（复用 `scene` 既有 `TeamId` 组件，零跨服竞态）**：
    - `PlayerCraftComp` 新增 `bool team_free_proxy = 18;`（宗师可在西市名匠设置中开关）。
    - 当买家与宗师同属一个非空队伍（`buyerTeam.team_id() != 0 && buyerTeam.team_id() == masterTeam.team_id()`）且宗师开启 `team_free_proxy` 时，装备代打/打磨与典籍代制的手工费自动降为 **`0` 银两（0 税、无跨账号资金流动）**，同时完整保留宗师 10% 极品/返页率、宗师雅号署名与口碑单数累计。
+   - *（2026-12-18 修订，取代上面「复用 `TeamId` 组件」与括号里的判法）* 同不同队改为每次向组队权威现读买家的队伍名单、看名单里有没有宗师，不再比两个人缓存的 `TeamId`：缓存会过时，而且比 `TeamId` 要求两人在同一个场景节点上，多节点部署时同队也会被照常收费。读不到组队权威时不免费、按标价收。玩法规则不变：同队且宗师开了免费就是 0 费，宗师在不在线、在哪个节点都一样。
+   - *（2026-12-18 新增）* 下单时客户端带上玩家看到的手工费作为愿付上限（`max_proxy_fee_gold`）：提交那一刻宗师的收费比它高（调了价、已经不同队）就不成交、什么都不扣，提示「代打手工费已变化」并刷新报价；比它低照实际收。设计见 [组队系统 §F.2 末](../design/team-system.md)。
 2. **西市「封卷悬赏求书板」（trade 托管银两与封卷道籍、零骗局供需撮合）**：
    - 2026-11-27 起由 go/trade 的求购单合同（`COMMERCE_ORDER_KIND_SKILL_BOOK_WANTED = 7`）承载：旧做法在 scene 同一帧改发榜人与卖家两份存档、各自存盘，只落一边就多出一份银两或一本书（数据覆写审计 r2-craft#1）。悬赏单只存 trade 库，`PlayerCraftComp` 的 `wanted_orders = 16` / `next_wanted_order_seq = 17` 已 `reserved`。设计与落地记录见 [悬赏求书迁 trade 托管](../design/skill-book-wanted-order-trade-escrow.md)。
    - 规则硬约束：

@@ -218,22 +218,22 @@ var (
 	tickRowFailuresTotal = promauto.With(prometheus.DefaultRegisterer).NewCounterVec(prometheus.CounterOpts{
 		Subsystem: "trade",
 		Name:      "commerce_tick_row_failures_total",
-		Help:      "交易合同推进单行失败次数(按 class:retry / too_many_pending / corrupt / role_conflict / conflict);失败行被推迟、隔离或下一轮立即重试,不再挡住同轮其余合同。",
+		Help:      "Per-row failures while advancing trade contracts by class (retry|too_many_pending|corrupt|role_conflict|conflict). A failed row is deferred, quarantined or retried right away on the next tick, and no longer blocks the other contracts of the same tick.",
 	}, []string{"class"})
 	quarantinedTotal = promauto.With(prometheus.DefaultRegisterer).NewCounter(prometheus.CounterOpts{
 		Subsystem: "trade",
 		Name:      "commerce_quarantined_total",
-		Help:      "因确定性坏数据被隔离为 Manual 的交易合同数(含被移出盘口的坏对手单);>0 需要人工处理(托管资产仍在合同里)。",
+		Help:      "Trade contracts quarantined as Manual because of deterministic bad data (including bad resting orders removed from the order book). Above 0 needs manual handling (the escrowed assets are still in the contract).",
 	})
 	marketMatchFailuresTotal = promauto.With(prometheus.DefaultRegisterer).NewCounterVec(prometheus.CounterOpts{
 		Subsystem: "trade",
 		Name:      "commerce_market_match_failures_total",
-		Help:      "市场订单推进成功后撮合失败的次数(按 class);taker 已排到队尾,下一轮照常重撮,不推迟也不隔离。",
+		Help:      "Matching failures after a market order advanced successfully, by class (retry|too_many_pending|corrupt|role_conflict|conflict). The taker has been moved to the back of the queue and is matched again on the next tick as usual; it is neither deferred nor quarantined.",
 	}, []string{"class"})
 	tickTruncatedTotal = promauto.With(prometheus.DefaultRegisterer).NewCounter(prometheus.CounterOpts{
 		Subsystem: "trade",
 		Name:      "commerce_tick_truncated_total",
-		Help:      "本轮预算用完时 Due 里还有合同没开始推进的轮数;持续增长说明合同推进吞吐跟不上,或有行反复卡满子预算。",
+		Help:      "Ticks whose budget ran out while contracts in Due had not started advancing yet. Steady growth means contract advancement cannot keep up, or some row keeps using up its whole sub-budget.",
 	})
 )
 
@@ -576,7 +576,7 @@ func (e *Engine) ackReceipts(ctx context.Context) error {
 		if err != nil {
 			failures = errors.Join(failures, fmt.Errorf("trade receipt ack dependency failed op_id=%d: %w", op.OpID, err))
 		} else if ok {
-			if err := e.Repo.Acked(ctx, op.OpID); err != nil {
+			if err := e.Repo.Acked(ctx, op.Key()); err != nil {
 				failures = errors.Join(failures, fmt.Errorf("trade receipt pending ack cleanup failed op_id=%d: %w", op.OpID, err))
 			}
 		}

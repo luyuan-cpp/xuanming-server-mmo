@@ -28,10 +28,10 @@ import (
 const opsCallerSecretEnv = "MMORPG_MATCH_OPS_CALLER_SECRET"
 
 func main() {
-	endpoint := flag.String("endpoint", "", "match 的 gRPC 地址(host:port)")
+	endpoint := flag.String("endpoint", "", "match gRPC address (host:port)")
 	battle := flag.Uint64("battle", 0, "battle_id")
-	featured := flag.Bool("featured", true, "true = 标成赛事局,false = 取消标记")
-	timeout := flag.Duration("timeout", 5*time.Second, "调用超时")
+	featured := flag.Bool("featured", true, "true = mark as a featured battle, false = clear the mark")
+	timeout := flag.Duration("timeout", 5*time.Second, "call timeout")
 	flag.Parse()
 	if *endpoint == "" || *battle == 0 {
 		fmt.Fprintln(os.Stderr, "-endpoint and -battle are required")

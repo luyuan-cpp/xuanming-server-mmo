@@ -33,7 +33,7 @@ var worldWindowLoadTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 
 // MetricCollectors 返回本包的指标,由 svc.StartMetrics 统一注册进默认 registry。
 func MetricCollectors() []prometheus.Collector {
-	return []prometheus.Collector{worldWindowLoadTotal}
+	return []prometheus.Collector{worldWindowLoadTotal, platformRecheckLagSeconds}
 }
 
 // worldSnapshot 是一次 SQL 读取的结果:世界频道最新的若干行(新到旧),以及读取时的数据库时间。

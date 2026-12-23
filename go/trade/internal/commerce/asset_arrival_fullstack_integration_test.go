@@ -509,7 +509,7 @@ func newTradeFullstackRig(t *testing.T) *tradeFullstackRig {
 		t.Fatal(err)
 	}
 	schemaTables := data.Tables()
-	report, err := schemamigrate.Up(ctx, install, schemamigrate.Options{Database: name, Tables: schemaTables})
+	report, err := schemamigrate.Up(ctx, install, schemamigrate.Options{Database: name, Tables: schemaTables, HashPartitions: data.HashPartitions()})
 	if err != nil || len(report.Manual) != 0 {
 		t.Fatalf("正式业务schema迁移未完成: %v", err)
 	}

@@ -59,6 +59,10 @@ type RankedPresetDescComp struct {
 	Value string
 }
 
+type RankedPresetMin_pvp_team_sizeComp struct {
+	Value uint32
+}
+
 type RankedPresetSkill_idsComp struct {
 	Values []uint32
 }
@@ -121,6 +125,10 @@ func MakeRankedPresetSortComp(row *pb.RankedPresetTable) RankedPresetSortComp {
 
 func MakeRankedPresetDescComp(row *pb.RankedPresetTable) RankedPresetDescComp {
 	return RankedPresetDescComp{Value: row.Desc}
+}
+
+func MakeRankedPresetMin_pvp_team_sizeComp(row *pb.RankedPresetTable) RankedPresetMin_pvp_team_sizeComp {
+	return RankedPresetMin_pvp_team_sizeComp{Value: row.MinPvpTeamSize}
 }
 
 func MakeRankedPresetSkill_idsComp(row *pb.RankedPresetTable) RankedPresetSkill_idsComp {

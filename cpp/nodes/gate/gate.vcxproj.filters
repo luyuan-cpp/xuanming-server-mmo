@@ -95,6 +95,9 @@
     <ClInclude Include="handler\event\scene_route_helper.h">
       <Filter>handler\event</Filter>
     </ClInclude>
+    <ClInclude Include="handler\event\scene_node_loss.h">
+      <Filter>handler\event</Filter>
+    </ClInclude>
     <ClInclude Include="handler\event\scene_entry_dispatch.h">
       <Filter>Header Files</Filter>
     </ClInclude>

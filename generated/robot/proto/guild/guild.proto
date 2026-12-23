@@ -243,7 +243,7 @@ enum GuildChangeKind {
   GUILD_CHANGE_KIND_RENAMED              = 14;  // 帮会改名
   GUILD_CHANGE_KIND_WAR_UPDATED          = 15;  // 帮会全天帮战 V2 状态变动
   GUILD_CHANGE_KIND_EMBLEM_CHANGED       = 16;  // 帮会定制徽记变更
-  // 以下三种是下单人自己那一笔扣款的结局:只发给下单人本人(target = 本人),而且只在他手上没有回包时发
+  // 17 / 18 / 19 与 21 是下单人自己那一笔扣款的结局:只发给下单人本人(target = 本人),而且只在他手上没有回包时发
   // (后台重投循环终结的那一笔;当场终结的,结局就在回包里)。17 / 19 的结局在拉取结果里看不出来
   // (没扣成的买断不改帮会,作废的追杀令不上追杀榜);18 重拉追杀榜看得到,单独成类是为了让客户端同时重拉背包
   // (托管银两已扣走)并给出"已发布"的提示,不必从 WAR_UPDATED 的收件人去猜是哪一种变化。
@@ -255,6 +255,8 @@ enum GuildChangeKind {
   // (结算由 Kafka 消费触发,没有人拿着回包)。到账照旧发 DELIVERY_DONE。帮战没有经济页那样的"最近结果"可拉,
   // 只发 DELIVERY_DONE 的话客户端重拉背包什么也没多,玩家不知道这笔没到。
   GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DELIVERED  = 20;  // 帮战奖励 / 追杀令赏金或退款没有全部到账(被拒 / 中止 / 放弃 / 只到一部分)
+  // 21 与 17 相反:灵石确实扣走了,徽记却没能解锁(扣款途中帮会解散了),正在原额退回。退款到账另发 DELIVERY_DONE。
+  GUILD_CHANGE_KIND_EMBLEM_UNLOCK_REFUNDING   = 21;  // 帮徽买断扣了款但没能解锁,灵石原额退回中
 }
 
 message GuildChangedS2C {
@@ -962,8 +964,11 @@ message SetGuildWarStanceResponse {
 }
 
 message RegisterGuildWarGarrisonRequest {
-  uint32 action = 1;               // 1=登记/刷新本人守旗阵 / 2=下阵 / 3=帮主或长老置顶/移槽
-  uint64 target_player_id = 2;     // action=2/3 管理他人槽位时填
+  // 1 = 登记 / 刷新本人:由 scene 抓拍本人当前养成,本人 60 秒冷却(与此刻有没有槽位无关);target_player_id 须为 0 或本人。
+  // 2 = 下阵:target_player_id 为 0 或本人是自己下阵,填他人须是帮主 / 长老。
+  // 3 = 置顶:帮主 / 长老把 target_player_id 的槽位移到最前,其余槽按原顺序后移。其它取值一律拒绝。
+  uint32 action = 1;
+  uint64 target_player_id = 2;
 }
 message RegisterGuildWarGarrisonResponse {
   TipInfoMessage error_message = 1;
@@ -1164,8 +1169,8 @@ message GuildJianghuGrudgeRecordView {
   uint32 writ_tier = 5;         // 1=普通战书, 2=金帖生死状
   uint32 team_size = 6;
   uint32 total_rounds = 7;
-  string our_captain_name = 8;
-  string rival_captain_name = 9;
+  string our_captain_name = 8;    // 空串 = 昵称未知(本记录没有队长 ID),客户端显示本地化占位「无名道友」
+  string rival_captain_name = 9;  // 同上
   uint64 finished_ms = 10;
 }
 
@@ -1190,6 +1195,8 @@ message UnlockGuildEmblemResponse {
   bool replayed = 2;
   uint64 op_id = 3;
   GuildAssetOrderStatus status = 4;
+  // PENDING:最近一次暂时原因(0 = 刚提交);REJECTED:拒绝原因。
+  // APPLIED 时 0 = 已解锁并佩戴;非 0 = 灵石已扣但徽记没能解锁(值是原因,如帮会已解散),正在原额退回,不能提示"已解锁"。
   uint32 reason_tip_id = 5;
   uint32 emblem_id = 6;
   uint64 cost_diamond = 7;

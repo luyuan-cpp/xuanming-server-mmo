@@ -84,7 +84,7 @@ var (
 		Namespace: "guild",
 		Subsystem: "activity",
 		Name:      "action_total",
-		Help:      "帮会活动 RPC 的结果。type: lantern / reunion / trial / all;action: view / light / claim / invite / respond / launch;result 为固定集合(见 activity_metrics.go)。",
+		Help:      "Guild activity RPC results by type (lantern|reunion|trial|all), action (view|light|claim|invite|respond|launch) and result (a fixed set, see activity_metrics.go).",
 		Labels:    []string{"type", "action", "result"},
 	})
 
@@ -92,7 +92,7 @@ var (
 		Namespace: "guild",
 		Subsystem: "activity",
 		Name:      "reward_total",
-		Help:      "成功参与后的物品奖励去向。result: enqueued(插了资产指令)/ no_items(本活动无物品)/ owed(历练结算时未决指令已满,转存待入队表)。",
+		Help:      "Where item rewards go after a successful participation, by type and result (enqueued = an asset op was inserted, no_items = the activity has no items, owed = pending ops were full at trial settlement, so the items were parked in the owed table).",
 		Labels:    []string{"type", "result"},
 	})
 
@@ -100,7 +100,7 @@ var (
 		Namespace: "guild",
 		Subsystem: "activity",
 		Name:      "funds_granted_total",
-		Help:      "活动给帮会发放资金的次数。灯会 / 团圆每帮每档期至多一次(同一档期同一帮出现第二次即为 bug);历练每个计资金的胜场一次,每帮每游戏日不超过配表上限。",
+		Help:      "Times an activity granted funds to a guild, by type. Lantern and reunion grant at most once per guild per schedule window (a second grant to the same guild in the same window is a bug); trial grants once per funded win, up to the table cap per guild per game day.",
 		Labels:    []string{"type"},
 	})
 
@@ -108,7 +108,7 @@ var (
 		Namespace: "guild",
 		Subsystem: "activity",
 		Name:      "online_lookup_failed_total",
-		Help:      "团圆数在线人数时会话 Redis 读不到(超时 / 出错 / 会话值解不开)的次数。path: view(降级显示 0)/ claim(整次领奖回故障)。",
+		Help:      "Times reunion could not read the session Redis while counting online members (timeout, error or an undecodable session value), by path (view = degrades to showing 0, claim = the whole claim returns a fault).",
 		Labels:    []string{"path"},
 	})
 )
@@ -160,9 +160,9 @@ var (
 		Namespace: "guild",
 		Subsystem: "trial",
 		Name:      "result_total",
-		Help: "同道历练对局结果的处理去向。settled_win / settled_loss / config_missing(已结算);duplicate(重复事件);" +
-			"guild_gone(帮会已解散);bad_context(上下文残缺);context_mismatch(登记行属于别帮);poison(确定性失败,需人工补发);" +
-			"decode_error / handler_retry(消费者);sweeper_recovered / sweeper_expired(巡检器)。",
+		Help: "Guild trial battle result handling by result: settled_win|settled_loss|config_missing (settled); duplicate (repeated event); " +
+			"guild_gone (guild disbanded); bad_context (incomplete context); context_mismatch (the registered row belongs to another guild); poison (deterministic failure, needs a manual grant); " +
+			"decode_error|handler_retry (consumer); sweeper_recovered|sweeper_expired (sweeper).",
 		Labels: []string{"result"},
 	})
 
@@ -170,7 +170,7 @@ var (
 		Namespace: "guild",
 		Subsystem: "trial",
 		Name:      "result_lag_seconds",
-		Help:      "历练结算完成时刻距对局结束时刻(结果事件的 finished_at_ms)的秒数。只在本次真正结算时观测。",
+		Help:      "Seconds from battle end (finished_at_ms of the result event) to the completion of trial settlement. Observed only when this call actually settles.",
 		Buckets:   []float64{0.1, 0.5, 1, 5, 30, 120, 600},
 	})
 
@@ -178,15 +178,15 @@ var (
 		Namespace: "guild",
 		Subsystem: "trial",
 		Name:      "result_overdue",
-		Help: "巡检器本轮看到的、结果超时且尚无结果记录的在途对局数。只有持有巡检租约的副本上报真实值,其余副本报 0," +
-			"告警取各副本的最大值:持续大于 0 说明有对局既没有结果事件也没有 SQL 终局。",
+		Help: "In-flight battles the sweeper saw this round whose result is overdue and that have no result record yet. Only the replica holding the sweep lease reports the real value; the others report 0, " +
+			"and alerts take the max across replicas: staying above 0 means some battle has neither a result event nor an SQL terminal outcome.",
 	})
 
 	guildTrialOwedTotal = metric.NewCounterVec(&metric.CounterVecOpts{
 		Namespace: "guild",
 		Subsystem: "trial",
 		Name:      "owed_total",
-		Help:      "待入队物品循环逐行的去向。converted / still_full(未决指令仍满)/ gone(别的副本已转走)/ error / skipped(资产通道关闭或发号器不可用)。",
+		Help:      "Per-row results of the owed item enqueue loop by result: converted, still_full (pending ops still full), gone (another replica already converted it), error, skipped (asset channel closed or allocator unavailable).",
 		Labels:    []string{"result"},
 	})
 
@@ -194,7 +194,7 @@ var (
 		Namespace: "guild",
 		Subsystem: "trial",
 		Name:      "owed_rows",
-		Help:      "待入队物品表的积压行数(数到 10000 为止)。长期不降说明有玩家的背包一直满着,或资产通道关着。",
+		Help:      "Backlog rows in the owed item table (counted up to 10000). Not going down for a long time means some player's bag stays full, or the asset channel is closed.",
 	})
 
 	// 帮战待入账积压(r2-gw#5 / #6)与历练待入队同一写法,跟着同一个循环刷新;告警 GuildWarCreditOwedBacklog。
@@ -202,23 +202,23 @@ var (
 		Namespace: "guild",
 		Subsystem: "war",
 		Name:      "credit_owed_rows",
-		Help:      "帮战待入账表的积压行数(数到 10000 为止)。长期不降说明有领赏人的未决指令一直满着,或角色长期冻结(寄售)。",
+		Help:      "Backlog rows in the guild war owed credit table (counted up to 10000). Not going down for a long time means some reward claimant's pending ops stay full, or the role stays frozen for a long time (consignment).",
 	})
 
 	guildTrialRegisterFailTotal = metric.NewCounterVec(&metric.CounterVecOpts{
 		Namespace: "guild",
 		Subsystem: "trial",
 		Name:      "register_fail_total",
-		Help:      "开战成功后登记对局行失败的次数。不影响发奖(结算会补登记),但这一局在结果到达之前巡检器看不见它。",
+		Help:      "Times registering the battle row failed after the battle started. Rewards are not affected (settlement registers it later), but the sweeper cannot see this battle until its result arrives.",
 	})
 
 	guildTrialLaunchRecoveryTotal = metric.NewCounterVec(&metric.CounterVecOpts{
 		Namespace: "guild",
 		Subsystem: "trial",
 		Name:      "launch_recovery_total",
-		Help: "历练 launch 恢复器逐条原件一次检查的去向。released(权威终态,已释放占用)/ waiting(尚无终态,按退避再查)/" +
-			"error(RPC 或写库失败,按退避重试)/ undecodable(原件行解不开,已跳过,需人工处理);" +
-			"另有 claim_error:一次到期扫描或认领失败,没发出任何取消,本轮结束。",
+		Help: "Results of each original check by the trial launch recoverer: released (authoritative terminal outcome, occupancy released), waiting (no terminal outcome yet, checked again with backoff), " +
+			"error (RPC or database write failed, retried with backoff), undecodable (the original row cannot be decoded, skipped, needs manual handling); " +
+			"plus claim_error: a due scan or claim failed, no cancel was sent, and the round ended.",
 		Labels: []string{"result"},
 	})
 )

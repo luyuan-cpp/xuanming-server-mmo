@@ -59,8 +59,6 @@ PROTOBUF_CONSTINIT ::google::protobuf::internal::ReflectionData
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2ftrade_2ftrade_5ftable_2eproto, /* tracker*/ nullptr,},
         // ::trade::TradeSellerCreditRecord
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2ftrade_2ftrade_5ftable_2eproto, /* tracker*/ nullptr,},
-        // ::trade::TradeSellerCompletedOrderRecord
-        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2ftrade_2ftrade_5ftable_2eproto, /* tracker*/ nullptr,},
         // ::trade::TradeSellerReviewRecord
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2ftrade_2ftrade_5ftable_2eproto, /* tracker*/ nullptr,},
         // ::trade::TradeSellerViolationRecord
@@ -264,11 +262,11 @@ constexpr TradeSellerViolationRecord::ParseTableT_ TradeSellerViolationRecord::I
     {
       PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_._has_bits_),
       0, // no _extensions_
-      8, 56,  // max_field_number, fast_idx_mask
+      17, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967040,  // skipmap
+      4294836231,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      8,  // num_field_entries
+      14,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -278,66 +276,109 @@ constexpr TradeSellerViolationRecord::ParseTableT_ TradeSellerViolationRecord::I
       ::_pbi::TcParser::GetTable<::trade::TradeSellerViolationRecord>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      // uint64 recorded_ms = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerViolationRecord, _impl_.recorded_ms_), 7>(),
-       {64, 7, 0,
-        PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.recorded_ms_)}},
-      // uint64 violation_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerViolationRecord, _impl_.violation_id_), 4>(),
-       {8, 4, 0,
-        PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.violation_id_)}},
-      // string case_id = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.case_id_)}},
-      // string order_id = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 1, 0,
-        PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.order_id_)}},
+      // string revoke_approver = 16;
+      {::_pbi::TcParser::FastUS2,
+       {386, 7, 0,
+        PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.revoke_approver_)}},
+      // string revoke_approval_id = 17;
+      {::_pbi::TcParser::FastUS2,
+       {394, 8, 0,
+        PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.revoke_approval_id_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint64 seller_player_id = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerViolationRecord, _impl_.seller_player_id_), 5>(),
-       {32, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerViolationRecord, _impl_.seller_player_id_), 9>(),
+       {32, 9, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.seller_player_id_)}},
       // uint64 seller_owner_revision = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerViolationRecord, _impl_.seller_owner_revision_), 6>(),
-       {40, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerViolationRecord, _impl_.seller_owner_revision_), 10>(),
+       {40, 10, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.seller_owner_revision_)}},
       // string seller_account = 6;
       {::_pbi::TcParser::FastUS1,
-       {50, 2, 0,
+       {50, 0, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.seller_account_)}},
       // string reason = 7;
       {::_pbi::TcParser::FastUS1,
-       {58, 3, 0,
+       {58, 1, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.reason_)}},
+      // uint64 recorded_ms = 8;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerViolationRecord, _impl_.recorded_ms_), 11>(),
+       {64, 11, 0,
+        PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.recorded_ms_)}},
+      // uint64 commerce_id = 9;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerViolationRecord, _impl_.commerce_id_), 12>(),
+       {72, 12, 0,
+        PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.commerce_id_)}},
+      // string operator = 10;
+      {::_pbi::TcParser::FastUS1,
+       {82, 2, 0,
+        PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.operator__)}},
+      // string approver = 11;
+      {::_pbi::TcParser::FastUS1,
+       {90, 3, 0,
+        PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.approver_)}},
+      // string approval_id = 12;
+      {::_pbi::TcParser::FastUS1,
+       {98, 4, 0,
+        PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.approval_id_)}},
+      // uint64 revoked_ms = 13;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerViolationRecord, _impl_.revoked_ms_), 13>(),
+       {104, 13, 0,
+        PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.revoked_ms_)}},
+      // string revoke_reason = 14;
+      {::_pbi::TcParser::FastUS1,
+       {114, 5, 0,
+        PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.revoke_reason_)}},
+      // string revoke_operator = 15;
+      {::_pbi::TcParser::FastUS1,
+       {122, 6, 0,
+        PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.revoke_operator_)}},
     }}, {{
       65535, 65535
     }}, {{
-      // uint64 violation_id = 1;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.violation_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
-      // string case_id = 2;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.case_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string order_id = 3;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.order_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 seller_player_id = 4;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.seller_player_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.seller_player_id_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 seller_owner_revision = 5;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.seller_owner_revision_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.seller_owner_revision_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // string seller_account = 6;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.seller_account_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.seller_account_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // string reason = 7;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.reason_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.reason_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 recorded_ms = 8;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.recorded_ms_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.recorded_ms_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 commerce_id = 9;
+      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.commerce_id_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // string operator = 10;
+      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.operator__), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // string approver = 11;
+      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.approver_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // string approval_id = 12;
+      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.approval_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // uint64 revoked_ms = 13;
+      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.revoked_ms_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // string revoke_reason = 14;
+      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.revoke_reason_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // string revoke_operator = 15;
+      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.revoke_operator_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // string revoke_approver = 16;
+      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.revoke_approver_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // string revoke_approval_id = 17;
+      {PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.revoke_approval_id_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
     }},
     // no aux_entries
     {{
-      "\40\0\7\10\0\0\16\6\0\0\0\0\0\0\0\0"
+      "\40\0\0\16\6\0\0\10\10\13\0\15\17\17\22\0"
       "trade.TradeSellerViolationRecord"
-      "case_id"
-      "order_id"
       "seller_account"
       "reason"
+      "operator"
+      "approver"
+      "approval_id"
+      "revoke_reason"
+      "revoke_operator"
+      "revoke_approver"
+      "revoke_approval_id"
     }},
   };
 }
@@ -347,22 +388,38 @@ inline constexpr TradeSellerViolationRecord::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        case_id_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        order_id_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         seller_account_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         reason_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
-        violation_id_{::uint64_t{0u}},
+        operator__(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        approver_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        approval_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        revoke_reason_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        revoke_operator_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        revoke_approver_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        revoke_approval_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
         seller_player_id_{::uint64_t{0u}},
         seller_owner_revision_{::uint64_t{0u}},
-        recorded_ms_{::uint64_t{0u}} {}
+        recorded_ms_{::uint64_t{0u}},
+        commerce_id_{::uint64_t{0u}},
+        revoked_ms_{::uint64_t{0u}} {}
 
 template <typename>
 constexpr TradeSellerViolationRecord::TradeSellerViolationRecord(::_pbi::ConstantInitialized,
@@ -405,7 +462,7 @@ constexpr auto TradeSellerViolationRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[17],
+      &file_reflection_data[16],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2ftrade_2ftrade_5ftable_2eproto,
@@ -470,9 +527,9 @@ constexpr TradeSellerReviewRecord::ParseTableT_ TradeSellerReviewRecord::Interna
       0, // no _extensions_
       12, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294963200,  // skipmap
+      4294963201,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      12,  // num_field_entries
+      11,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -483,25 +540,22 @@ constexpr TradeSellerReviewRecord::ParseTableT_ TradeSellerReviewRecord::Interna
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
-      // uint64 review_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerReviewRecord, _impl_.review_id_), 5>(),
-       {8, 5, 0,
-        PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.review_id_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string order_id = 2;
       {::_pbi::TcParser::FastUS1,
        {18, 0, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.order_id_)}},
       // uint64 seller_player_id = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerReviewRecord, _impl_.seller_player_id_), 6>(),
-       {24, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerReviewRecord, _impl_.seller_player_id_), 5>(),
+       {24, 5, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.seller_player_id_)}},
       // uint64 seller_owner_revision = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerReviewRecord, _impl_.seller_owner_revision_), 7>(),
-       {32, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerReviewRecord, _impl_.seller_owner_revision_), 6>(),
+       {32, 6, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.seller_owner_revision_)}},
       // uint64 buyer_player_id = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerReviewRecord, _impl_.buyer_player_id_), 8>(),
-       {40, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerReviewRecord, _impl_.buyer_player_id_), 7>(),
+       {40, 7, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.buyer_player_id_)}},
       // string buyer_account = 6;
       {::_pbi::TcParser::FastUS1,
@@ -516,20 +570,20 @@ constexpr TradeSellerReviewRecord::ParseTableT_ TradeSellerReviewRecord::Interna
        {66, 3, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.buyer_device_id_)}},
       // uint32 rating = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TradeSellerReviewRecord, _impl_.rating_), 9>(),
-       {72, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TradeSellerReviewRecord, _impl_.rating_), 8>(),
+       {72, 8, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.rating_)}},
       // bool counted_for_score = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TradeSellerReviewRecord, _impl_.counted_for_score_), 10>(),
-       {80, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TradeSellerReviewRecord, _impl_.counted_for_score_), 9>(),
+       {80, 9, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.counted_for_score_)}},
       // string comment = 11;
       {::_pbi::TcParser::FastUS1,
        {90, 4, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.comment_)}},
       // uint64 created_ms = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerReviewRecord, _impl_.created_ms_), 11>(),
-       {96, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerReviewRecord, _impl_.created_ms_), 10>(),
+       {96, 10, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.created_ms_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -537,16 +591,14 @@ constexpr TradeSellerReviewRecord::ParseTableT_ TradeSellerReviewRecord::Interna
     }}, {{
       65535, 65535
     }}, {{
-      // uint64 review_id = 1;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.review_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // string order_id = 2;
       {PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.order_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 seller_player_id = 3;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.seller_player_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.seller_player_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 seller_owner_revision = 4;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.seller_owner_revision_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.seller_owner_revision_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 buyer_player_id = 5;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.buyer_player_id_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.buyer_player_id_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // string buyer_account = 6;
       {PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.buyer_account_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // string buyer_ip = 7;
@@ -554,17 +606,17 @@ constexpr TradeSellerReviewRecord::ParseTableT_ TradeSellerReviewRecord::Interna
       // string buyer_device_id = 8;
       {PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.buyer_device_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 rating = 9;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.rating_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.rating_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool counted_for_score = 10;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.counted_for_score_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.counted_for_score_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // string comment = 11;
       {PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.comment_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 created_ms = 12;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.created_ms_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.created_ms_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
-      "\35\0\10\0\0\0\15\10\17\0\0\7\0\0\0\0"
+      "\35\10\0\0\0\15\10\17\0\0\7\0\0\0\0\0"
       "trade.TradeSellerReviewRecord"
       "order_id"
       "buyer_account"
@@ -595,7 +647,6 @@ inline constexpr TradeSellerReviewRecord::Impl_::Impl_(
         comment_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
-        review_id_{::uint64_t{0u}},
         seller_player_id_{::uint64_t{0u}},
         seller_owner_revision_{::uint64_t{0u}},
         buyer_player_id_{::uint64_t{0u}},
@@ -644,7 +695,7 @@ constexpr auto TradeSellerReviewRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[16],
+      &file_reflection_data[15],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2ftrade_2ftrade_5ftable_2eproto,
@@ -707,11 +758,11 @@ constexpr TradeSellerCreditRecord::ParseTableT_ TradeSellerCreditRecord::Interna
     {
       PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_._has_bits_),
       0, // no _extensions_
-      22, 248,  // max_field_number, fast_idx_mask
+      24, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4290772992,  // skipmap
+      4278222848,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      22,  // num_field_entries
+      23,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -723,95 +774,98 @@ constexpr TradeSellerCreditRecord::ParseTableT_ TradeSellerCreditRecord::Interna
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint64 seller_player_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.seller_player_id_), 5>(),
-       {8, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.seller_player_id_), 6>(),
+       {8, 6, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.seller_player_id_)}},
       // uint64 owner_revision = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.owner_revision_), 6>(),
-       {16, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.owner_revision_), 7>(),
+       {16, 7, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.owner_revision_)}},
       // string owner_account = 3;
       {::_pbi::TcParser::FastUS1,
        {26, 0, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.owner_account_)}},
       // bool ownership_changed = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TradeSellerCreditRecord, _impl_.ownership_changed_), 14>(),
-       {32, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TradeSellerCreditRecord, _impl_.ownership_changed_), 15>(),
+       {32, 15, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.ownership_changed_)}},
       // uint64 ownership_changed_at_ms = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.ownership_changed_at_ms_), 7>(),
-       {40, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.ownership_changed_at_ms_), 8>(),
+       {40, 8, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.ownership_changed_at_ms_)}},
       // uint64 epoch_started_at_ms = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.epoch_started_at_ms_), 8>(),
-       {48, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.epoch_started_at_ms_), 9>(),
+       {48, 9, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.epoch_started_at_ms_)}},
       // uint64 completed_orders = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.completed_orders_), 9>(),
-       {56, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.completed_orders_), 10>(),
+       {56, 10, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.completed_orders_)}},
       // uint64 positive_reviews = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.positive_reviews_), 10>(),
-       {64, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.positive_reviews_), 11>(),
+       {64, 11, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.positive_reviews_)}},
       // uint64 neutral_reviews = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.neutral_reviews_), 11>(),
-       {72, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.neutral_reviews_), 12>(),
+       {72, 12, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.neutral_reviews_)}},
       // uint64 negative_reviews = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.negative_reviews_), 12>(),
-       {80, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.negative_reviews_), 13>(),
+       {80, 13, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.negative_reviews_)}},
       // uint64 violation_count = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.violation_count_), 13>(),
-       {88, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.violation_count_), 14>(),
+       {88, 14, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.violation_count_)}},
       // bool env_credit_cleared = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TradeSellerCreditRecord, _impl_.env_credit_cleared_), 15>(),
-       {96, 15, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TradeSellerCreditRecord, _impl_.env_credit_cleared_), 16>(),
+       {96, 16, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.env_credit_cleared_)}},
       // uint64 env_reset_count = 13;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.env_reset_count_), 17>(),
-       {104, 17, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.env_reset_count_), 18>(),
+       {104, 18, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.env_reset_count_)}},
       // uint64 last_env_changed_at_ms = 14;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.last_env_changed_at_ms_), 18>(),
-       {112, 18, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCreditRecord, _impl_.last_env_changed_at_ms_), 19>(),
+       {112, 19, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.last_env_changed_at_ms_)}},
       // string last_ip = 15;
       {::_pbi::TcParser::FastUS1,
        {122, 1, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.last_ip_)}},
-      // string last_device_id = 16;
-      {::_pbi::TcParser::FastUS2,
-       {386, 2, 0,
-        PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.last_device_id_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string known_devices_json = 17;
       {::_pbi::TcParser::FastUS2,
-       {394, 3, 0,
+       {394, 2, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.known_devices_json_)}},
       // uint32 credit_score = 18;
       {::_pbi::TcParser::FastV32S2,
-       {400, 16, 0,
+       {400, 17, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.credit_score_)}},
       // uint32 star_rating_tenths = 19;
       {::_pbi::TcParser::FastV32S2,
-       {408, 19, 0,
+       {408, 20, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.star_rating_tenths_)}},
       // uint32 positive_rate_bps = 20;
       {::_pbi::TcParser::FastV32S2,
-       {416, 20, 0,
+       {416, 21, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.positive_rate_bps_)}},
       // string risk_tier = 21;
       {::_pbi::TcParser::FastUS2,
-       {426, 4, 0,
+       {426, 3, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.risk_tier_)}},
       // uint64 updated_ms = 22;
       {::_pbi::TcParser::FastV64S2,
-       {432, 21, 0,
+       {432, 22, 0,
         PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.updated_ms_)}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // string known_networks_json = 23;
+      {::_pbi::TcParser::FastUS2,
+       {442, 4, 0,
+        PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.known_networks_json_)}},
+      // string cleared_credit_json = 24;
+      {::_pbi::TcParser::FastUS2,
+       {450, 5, 0,
+        PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.cleared_credit_json_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -823,59 +877,62 @@ constexpr TradeSellerCreditRecord::ParseTableT_ TradeSellerCreditRecord::Interna
       65535, 65535
     }}, {{
       // uint64 seller_player_id = 1;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.seller_player_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.seller_player_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 owner_revision = 2;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.owner_revision_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.owner_revision_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // string owner_account = 3;
       {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.owner_account_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // bool ownership_changed = 4;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.ownership_changed_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.ownership_changed_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint64 ownership_changed_at_ms = 5;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.ownership_changed_at_ms_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.ownership_changed_at_ms_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 epoch_started_at_ms = 6;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.epoch_started_at_ms_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.epoch_started_at_ms_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 completed_orders = 7;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.completed_orders_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.completed_orders_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 positive_reviews = 8;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.positive_reviews_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.positive_reviews_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 neutral_reviews = 9;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.neutral_reviews_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.neutral_reviews_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 negative_reviews = 10;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.negative_reviews_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.negative_reviews_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 violation_count = 11;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.violation_count_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.violation_count_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // bool env_credit_cleared = 12;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.env_credit_cleared_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.env_credit_cleared_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint64 env_reset_count = 13;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.env_reset_count_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.env_reset_count_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 last_env_changed_at_ms = 14;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.last_env_changed_at_ms_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.last_env_changed_at_ms_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // string last_ip = 15;
       {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.last_ip_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string last_device_id = 16;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.last_device_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // string known_devices_json = 17;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.known_devices_json_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.known_devices_json_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 credit_score = 18;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.credit_score_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.credit_score_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 star_rating_tenths = 19;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.star_rating_tenths_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.star_rating_tenths_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 positive_rate_bps = 20;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.positive_rate_bps_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.positive_rate_bps_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string risk_tier = 21;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.risk_tier_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.risk_tier_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 updated_ms = 22;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.updated_ms_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.updated_ms_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // string known_networks_json = 23;
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.known_networks_json_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // string cleared_credit_json = 24;
+      {PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.cleared_credit_json_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
     }},
     // no aux_entries
     {{
-      "\35\0\0\15\0\0\0\0\0\0\0\0\0\0\0\7\16\22\0\0\0\11\0\0"
+      "\35\0\0\15\0\0\0\0\0\0\0\0\0\0\0\7\22\0\0\0\11\0\23\23"
       "trade.TradeSellerCreditRecord"
       "owner_account"
       "last_ip"
-      "last_device_id"
       "known_devices_json"
       "risk_tier"
+      "known_networks_json"
+      "cleared_credit_json"
     }},
   };
 }
@@ -891,13 +948,16 @@ inline constexpr TradeSellerCreditRecord::Impl_::Impl_(
         last_ip_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
-        last_device_id_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         known_devices_json_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         risk_tier_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        known_networks_json_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        cleared_credit_json_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         seller_player_id_{::uint64_t{0u}},
@@ -1006,183 +1066,6 @@ const ::_pbi::ClassData* TradeSellerCreditRecord_get_class_data() {
   return TradeSellerCreditRecord_globals_.GetClassData();
 #else
   return TradeSellerCreditRecord_class_data_.base();
-#endif  // PROTOBUF_MESSAGE_GLOBALS
-}
-}  // namespace
-#endif  // PROTOBUF_CUSTOM_VTABLE
-class TradeSellerCompletedOrderRecord::_Internal {
- public:
-  using HasBits = decltype(::std::declval<TradeSellerCompletedOrderRecord>()._impl_._has_bits_);
-  static constexpr ::int32_t kHasBitsOffset =
-      8 * PROTOBUF_FIELD_OFFSET(TradeSellerCompletedOrderRecord, _impl_._has_bits_);
-};
-
-constexpr TradeSellerCompletedOrderRecord::ParseTableT_ TradeSellerCompletedOrderRecord::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
-  return ParseTableT_{
-    {
-      PROTOBUF_FIELD_OFFSET(TradeSellerCompletedOrderRecord, _impl_._has_bits_),
-      0, // no _extensions_
-      5, 56,  // max_field_number, fast_idx_mask
-      offsetof(ParseTableT_, field_lookup_table),
-      4294967264,  // skipmap
-      offsetof(ParseTableT_, field_entries),
-      5,  // num_field_entries
-      0,  // num_aux_entries
-      offsetof(ParseTableT_, field_names),  // no aux_entries
-      class_data,
-      nullptr,  // post_loop_handler
-      ::_pbi::TcParser::GenericFallback,  // fallback
-      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
-      ::_pbi::TcParser::GetTable<::trade::TradeSellerCompletedOrderRecord>(),  // to_prefetch
-      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
-    }, {{
-      {::_pbi::TcParser::MiniParse, {}},
-      // uint64 record_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCompletedOrderRecord, _impl_.record_id_), 1>(),
-       {8, 1, 0,
-        PROTOBUF_FIELD_OFFSET(TradeSellerCompletedOrderRecord, _impl_.record_id_)}},
-      // string order_id = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(TradeSellerCompletedOrderRecord, _impl_.order_id_)}},
-      // uint64 seller_player_id = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCompletedOrderRecord, _impl_.seller_player_id_), 2>(),
-       {24, 2, 0,
-        PROTOBUF_FIELD_OFFSET(TradeSellerCompletedOrderRecord, _impl_.seller_player_id_)}},
-      // uint64 owner_revision = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCompletedOrderRecord, _impl_.owner_revision_), 3>(),
-       {32, 3, 0,
-        PROTOBUF_FIELD_OFFSET(TradeSellerCompletedOrderRecord, _impl_.owner_revision_)}},
-      // uint64 created_ms = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeSellerCompletedOrderRecord, _impl_.created_ms_), 4>(),
-       {40, 4, 0,
-        PROTOBUF_FIELD_OFFSET(TradeSellerCompletedOrderRecord, _impl_.created_ms_)}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-    }}, {{
-      65535, 65535
-    }}, {{
-      // uint64 record_id = 1;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCompletedOrderRecord, _impl_.record_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
-      // string order_id = 2;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCompletedOrderRecord, _impl_.order_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // uint64 seller_player_id = 3;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCompletedOrderRecord, _impl_.seller_player_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
-      // uint64 owner_revision = 4;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCompletedOrderRecord, _impl_.owner_revision_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
-      // uint64 created_ms = 5;
-      {PROTOBUF_FIELD_OFFSET(TradeSellerCompletedOrderRecord, _impl_.created_ms_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
-    }},
-    // no aux_entries
-    {{
-      "\45\0\10\0\0\0\0\0"
-      "trade.TradeSellerCompletedOrderRecord"
-      "order_id"
-    }},
-  };
-}
-
-
-inline constexpr TradeSellerCompletedOrderRecord::Impl_::Impl_(
-    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
-    ::_pbi::ConstantInitialized) noexcept
-      : _cached_size_{0},
-        order_id_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        record_id_{::uint64_t{0u}},
-        seller_player_id_{::uint64_t{0u}},
-        owner_revision_{::uint64_t{0u}},
-        created_ms_{::uint64_t{0u}} {}
-
-template <typename>
-constexpr TradeSellerCompletedOrderRecord::TradeSellerCompletedOrderRecord(::_pbi::ConstantInitialized,
-                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
-    : ::google::protobuf::Message(
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-          class_data
-#endif  // PROTOBUF_CUSTOM_VTABLE
-          ),
-      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
-}
-inline void* PROTOBUF_NONNULL TradeSellerCompletedOrderRecord::PlacementNew_(
-    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
-    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
-  return ::new (mem) TradeSellerCompletedOrderRecord(arena);
-}
-constexpr auto TradeSellerCompletedOrderRecord::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(TradeSellerCompletedOrderRecord), alignof(TradeSellerCompletedOrderRecord));
-}
-constexpr auto TradeSellerCompletedOrderRecord::InternalGenerateClassData_(
-    const MessageLite& prototype,
-    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
-  return ::google::protobuf::internal::ClassDataFull{
-      ::google::protobuf::internal::ClassData{
-          &prototype,
-#ifndef PROTOBUF_MESSAGE_GLOBALS
-          &_table_.header,
-#else
-          tc_table,
-#endif
-          nullptr,  // IsInitialized
-          &TradeSellerCompletedOrderRecord::MergeImpl,
-          ::google::protobuf::Message::GetNewImpl<TradeSellerCompletedOrderRecord>(),
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-          &TradeSellerCompletedOrderRecord::SharedDtor,
-          ::google::protobuf::Message::GetClearImpl<TradeSellerCompletedOrderRecord>(), &TradeSellerCompletedOrderRecord::ByteSizeLong,
-              &TradeSellerCompletedOrderRecord::_InternalSerialize,
-#endif  // PROTOBUF_CUSTOM_VTABLE
-          PROTOBUF_FIELD_OFFSET(TradeSellerCompletedOrderRecord, _impl_._cached_size_),
-          false,
-      },
-#ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[15],
-#else   // !PROTOBUF_MESSAGE_GLOBALS
-      &::_pbi::kDescriptorMethods,
-      &descriptor_table_proto_2ftrade_2ftrade_5ftable_2eproto,
-      nullptr,  // tracker
-#endif  // PROTOBUF_MESSAGE_GLOBALS
-  };
-}
-struct TradeSellerCompletedOrderRecordGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
-  constexpr TradeSellerCompletedOrderRecordGlobalsTypeInternal()
-      :
-#ifndef PROTOBUF_MESSAGE_GLOBALS
-        _default(::_pbi::ConstantInitialized{},
-                 TradeSellerCompletedOrderRecord_class_data_.base())
-#else   // !PROTOBUF_MESSAGE_GLOBALS
-        MessageGlobalsBase(TradeSellerCompletedOrderRecord::InternalGenerateClassData_(
-            _default, &TradeSellerCompletedOrderRecord_globals_._table.header)),
-        _default(::_pbi::ConstantInitialized{}, GetClassData()),
-        _table(::_pbi::PrivateAccess::GenerateParseTable<TradeSellerCompletedOrderRecord>(
-            GetClassData()))
-#endif  // PROTOBUF_MESSAGE_GLOBALS
-  {
-  }
-  ~TradeSellerCompletedOrderRecordGlobalsTypeInternal() {}
-  union {
-    alignas(::_pbi::kMaxMessageAlignment) TradeSellerCompletedOrderRecord _default;
-  };
-#ifdef PROTOBUF_MESSAGE_GLOBALS
-  decltype(::_pbi::PrivateAccess::GenerateParseTable<TradeSellerCompletedOrderRecord>(
-      ::std::declval<const ::_pbi::ClassData*>())) _table;
-#endif
-};
-#ifdef PROTOBUF_MESSAGE_GLOBALS
-static_assert(PROTOBUF_FIELD_OFFSET(TradeSellerCompletedOrderRecordGlobalsTypeInternal, _default) ==
-              ::_pbi::MessageGlobalsBase::OffsetToDefault());
-#endif  // PROTOBUF_MESSAGE_GLOBALS
-
-PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
-    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST TradeSellerCompletedOrderRecordGlobalsTypeInternal TradeSellerCompletedOrderRecord_globals_
-        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-namespace {
-const ::_pbi::ClassData* TradeSellerCompletedOrderRecord_get_class_data() {
-#ifdef PROTOBUF_MESSAGE_GLOBALS
-  return TradeSellerCompletedOrderRecord_globals_.GetClassData();
-#else
-  return TradeSellerCompletedOrderRecord_class_data_.base();
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 }
 }  // namespace
@@ -1977,11 +1860,11 @@ constexpr TradeCommerceRecord::ParseTableT_ TradeCommerceRecord::InternalGenerat
     {
       PROTOBUF_FIELD_OFFSET(TradeCommerceRecord, _impl_._has_bits_),
       0, // no _extensions_
-      22, 248,  // max_field_number, fast_idx_mask
+      26, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4290772992,  // skipmap
+      4227858432,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      22,  // num_field_entries
+      26,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -2080,10 +1963,22 @@ constexpr TradeCommerceRecord::ParseTableT_ TradeCommerceRecord::InternalGenerat
       {::_pbi::TcParser::FastV8S2,
        {432, 21, 0,
         PROTOBUF_FIELD_OFFSET(TradeCommerceRecord, _impl_.on_book_)}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 work_shard = 23;
+      {::_pbi::TcParser::FastV32S2,
+       {440, 22, 0,
+        PROTOBUF_FIELD_OFFSET(TradeCommerceRecord, _impl_.work_shard_)}},
+      // uint64 fill_settled_ms = 24;
+      {::_pbi::TcParser::FastV64S2,
+       {448, 23, 0,
+        PROTOBUF_FIELD_OFFSET(TradeCommerceRecord, _impl_.fill_settled_ms_)}},
+      // uint64 seller_history_ms = 25;
+      {::_pbi::TcParser::FastV64S2,
+       {456, 24, 0,
+        PROTOBUF_FIELD_OFFSET(TradeCommerceRecord, _impl_.seller_history_ms_)}},
+      // uint64 buyer_history_ms = 26;
+      {::_pbi::TcParser::FastV64S2,
+       {464, 25, 0,
+        PROTOBUF_FIELD_OFFSET(TradeCommerceRecord, _impl_.buyer_history_ms_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -2136,10 +2031,18 @@ constexpr TradeCommerceRecord::ParseTableT_ TradeCommerceRecord::InternalGenerat
       {PROTOBUF_FIELD_OFFSET(TradeCommerceRecord, _impl_.counterparty_id_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // bool on_book = 22;
       {PROTOBUF_FIELD_OFFSET(TradeCommerceRecord, _impl_.on_book_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      // uint32 work_shard = 23;
+      {PROTOBUF_FIELD_OFFSET(TradeCommerceRecord, _impl_.work_shard_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint64 fill_settled_ms = 24;
+      {PROTOBUF_FIELD_OFFSET(TradeCommerceRecord, _impl_.fill_settled_ms_), _Internal::kHasBitsOffset + 23, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 seller_history_ms = 25;
+      {PROTOBUF_FIELD_OFFSET(TradeCommerceRecord, _impl_.seller_history_ms_), _Internal::kHasBitsOffset + 24, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 buyer_history_ms = 26;
+      {PROTOBUF_FIELD_OFFSET(TradeCommerceRecord, _impl_.buyer_history_ms_), _Internal::kHasBitsOffset + 25, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
-      "\31\0\13\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+      "\31\0\13\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
       "trade.TradeCommerceRecord"
       "request_key"
     }},
@@ -2178,7 +2081,11 @@ inline constexpr TradeCommerceRecord::Impl_::Impl_(
         version_{::uint64_t{0u}},
         parent_id_{::uint64_t{0u}},
         counterparty_id_{::uint64_t{0u}},
-        on_book_{false} {}
+        on_book_{false},
+        work_shard_{0u},
+        fill_settled_ms_{::uint64_t{0u}},
+        seller_history_ms_{::uint64_t{0u}},
+        buyer_history_ms_{::uint64_t{0u}} {}
 
 template <typename>
 constexpr TradeCommerceRecord::TradeCommerceRecord(::_pbi::ConstantInitialized,
@@ -3643,11 +3550,11 @@ constexpr TradeCommerceManualAction::ParseTableT_ TradeCommerceManualAction::Int
     {
       PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_._has_bits_),
       0, // no _extensions_
-      18, 248,  // max_field_number, fast_idx_mask
+      19, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294705152,  // skipmap
+      4294443008,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      18,  // num_field_entries
+      19,  // num_field_entries
       4,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -3671,16 +3578,16 @@ constexpr TradeCommerceManualAction::ParseTableT_ TradeCommerceManualAction::Int
        {26, 6, 0,
         PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.reason_)}},
       // uint64 at_ms = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeCommerceManualAction, _impl_.at_ms_), 13>(),
-       {32, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeCommerceManualAction, _impl_.at_ms_), 14>(),
+       {32, 14, 0,
         PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.at_ms_)}},
       // uint64 version_before = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeCommerceManualAction, _impl_.version_before_), 14>(),
-       {40, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeCommerceManualAction, _impl_.version_before_), 15>(),
+       {40, 15, 0,
         PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.version_before_)}},
       // .trade.TradeCommerceQuarantine quarantine = 6;
       {::_pbi::TcParser::FastMtS1,
-       {50, 10, 0,
+       {50, 11, 0,
         PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.quarantine_)}},
       // repeated string new_legs = 7;
       {::_pbi::TcParser::FastUR1,
@@ -3695,28 +3602,28 @@ constexpr TradeCommerceManualAction::ParseTableT_ TradeCommerceManualAction::Int
        {74, 7, 0,
         PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.party_)}},
       // uint64 from_player_id = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeCommerceManualAction, _impl_.from_player_id_), 15>(),
-       {80, 15, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeCommerceManualAction, _impl_.from_player_id_), 16>(),
+       {80, 16, 0,
         PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.from_player_id_)}},
       // uint64 to_player_id = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeCommerceManualAction, _impl_.to_player_id_), 16>(),
-       {88, 16, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeCommerceManualAction, _impl_.to_player_id_), 17>(),
+       {88, 17, 0,
         PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.to_player_id_)}},
       // .trade.TradeRoleIdentity identity_before = 12;
       {::_pbi::TcParser::FastMtS1,
-       {98, 11, 1,
+       {98, 12, 1,
         PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.identity_before_)}},
       // .trade.TradeRoleIdentity identity_after = 13;
       {::_pbi::TcParser::FastMtS1,
-       {106, 12, 2,
+       {106, 13, 2,
         PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.identity_after_)}},
       // repeated string retargeted_legs = 14;
       {::_pbi::TcParser::FastUR1,
        {114, 2, 0,
         PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.retargeted_legs_)}},
       // uint64 linked_commerce_id = 15;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeCommerceManualAction, _impl_.linked_commerce_id_), 17>(),
-       {120, 17, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TradeCommerceManualAction, _impl_.linked_commerce_id_), 18>(),
+       {120, 18, 0,
         PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.linked_commerce_id_)}},
       // repeated .trade.TradeCommercePartialPart partial_parts = 16;
       {::_pbi::TcParser::FastMtR2,
@@ -3730,7 +3637,10 @@ constexpr TradeCommerceManualAction::ParseTableT_ TradeCommerceManualAction::Int
       {::_pbi::TcParser::FastUS2,
        {402, 9, 0,
         PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.approver_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // string credit_change = 19;
+      {::_pbi::TcParser::FastUS2,
+       {410, 10, 0,
+        PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.credit_change_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -3753,11 +3663,11 @@ constexpr TradeCommerceManualAction::ParseTableT_ TradeCommerceManualAction::Int
       // string reason = 3;
       {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.reason_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 at_ms = 4;
-      {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.at_ms_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.at_ms_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 version_before = 5;
-      {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.version_before_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.version_before_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // .trade.TradeCommerceQuarantine quarantine = 6;
-      {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.quarantine_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.quarantine_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
       // repeated string new_legs = 7;
       {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.new_legs_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kUtf8String | ::_fl::kRepSString)},
       // repeated string superseded_legs = 8;
@@ -3765,23 +3675,25 @@ constexpr TradeCommerceManualAction::ParseTableT_ TradeCommerceManualAction::Int
       // string party = 9;
       {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.party_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 from_player_id = 10;
-      {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.from_player_id_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.from_player_id_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 to_player_id = 11;
-      {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.to_player_id_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.to_player_id_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // .trade.TradeRoleIdentity identity_before = 12;
-      {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.identity_before_), _Internal::kHasBitsOffset + 11, 1, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.identity_before_), _Internal::kHasBitsOffset + 12, 1, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
       // .trade.TradeRoleIdentity identity_after = 13;
-      {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.identity_after_), _Internal::kHasBitsOffset + 12, 2, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.identity_after_), _Internal::kHasBitsOffset + 13, 2, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
       // repeated string retargeted_legs = 14;
       {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.retargeted_legs_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcRepeated | ::_fl::kUtf8String | ::_fl::kRepSString)},
       // uint64 linked_commerce_id = 15;
-      {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.linked_commerce_id_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.linked_commerce_id_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // repeated .trade.TradeCommercePartialPart partial_parts = 16;
       {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.partial_parts_), _Internal::kHasBitsOffset + 3, 3, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // string approval_id = 17;
       {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.approval_id_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // string approver = 18;
       {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.approver_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // string credit_change = 19;
+      {PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.credit_change_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -3806,7 +3718,7 @@ constexpr TradeCommerceManualAction::ParseTableT_ TradeCommerceManualAction::Int
         #endif
     }},
     {{
-      "\37\6\10\6\0\0\0\10\17\5\0\0\0\0\17\0\0\13\10\0\0\0\0\0"
+      "\37\6\10\6\0\0\0\10\17\5\0\0\0\0\17\0\0\13\10\15\0\0\0\0"
       "trade.TradeCommerceManualAction"
       "action"
       "operator"
@@ -3817,6 +3729,7 @@ constexpr TradeCommerceManualAction::ParseTableT_ TradeCommerceManualAction::Int
       "retargeted_legs"
       "approval_id"
       "approver"
+      "credit_change"
     }},
   };
 }
@@ -3862,6 +3775,9 @@ inline constexpr TradeCommerceManualAction::Impl_::Impl_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         approver_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        credit_change_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         quarantine_{nullptr},
@@ -4499,7 +4415,7 @@ const ::uint32_t
         26,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::trade::TradeCommerceRecord, _impl_._has_bits_),
-        25, // hasbit index offset
+        29, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::trade::TradeCommerceRecord, _impl_.commerce_id_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeCommerceRecord, _impl_.request_key_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeCommerceRecord, _impl_.request_digest_),
@@ -4522,6 +4438,10 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::trade::TradeCommerceRecord, _impl_.parent_id_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeCommerceRecord, _impl_.counterparty_id_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeCommerceRecord, _impl_.on_book_),
+        PROTOBUF_FIELD_OFFSET(::trade::TradeCommerceRecord, _impl_.work_shard_),
+        PROTOBUF_FIELD_OFFSET(::trade::TradeCommerceRecord, _impl_.fill_settled_ms_),
+        PROTOBUF_FIELD_OFFSET(::trade::TradeCommerceRecord, _impl_.seller_history_ms_),
+        PROTOBUF_FIELD_OFFSET(::trade::TradeCommerceRecord, _impl_.buyer_history_ms_),
         3,
         0,
         1,
@@ -4544,6 +4464,10 @@ const ::uint32_t
         19,
         20,
         21,
+        22,
+        23,
+        24,
+        25,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::trade::TradeCommerceGuardRecord, _impl_._has_bits_),
         4, // hasbit index offset
@@ -4638,7 +4562,7 @@ const ::uint32_t
         3,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::trade::TradeCommerceManualAction, _impl_._has_bits_),
-        21, // hasbit index offset
+        22, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::trade::TradeCommerceManualAction, _impl_.action_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeCommerceManualAction, _impl_.operator__),
         PROTOBUF_FIELD_OFFSET(::trade::TradeCommerceManualAction, _impl_.reason_),
@@ -4657,24 +4581,26 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::trade::TradeCommerceManualAction, _impl_.partial_parts_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeCommerceManualAction, _impl_.approval_id_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeCommerceManualAction, _impl_.approver_),
+        PROTOBUF_FIELD_OFFSET(::trade::TradeCommerceManualAction, _impl_.credit_change_),
         4,
         5,
         6,
-        13,
         14,
-        10,
+        15,
+        11,
         0,
         1,
         7,
-        15,
         16,
-        11,
-        12,
-        2,
         17,
+        12,
+        13,
+        2,
+        18,
         3,
         8,
         9,
+        10,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::trade::TradeCommercePartialPart, _impl_._has_bits_),
         5, // hasbit index offset
@@ -4751,7 +4677,7 @@ const ::uint32_t
         8,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCreditRecord, _impl_._has_bits_),
-        25, // hasbit index offset
+        26, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCreditRecord, _impl_.seller_player_id_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCreditRecord, _impl_.owner_revision_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCreditRecord, _impl_.owner_account_),
@@ -4767,52 +4693,40 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCreditRecord, _impl_.env_reset_count_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCreditRecord, _impl_.last_env_changed_at_ms_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCreditRecord, _impl_.last_ip_),
-        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCreditRecord, _impl_.last_device_id_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCreditRecord, _impl_.known_devices_json_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCreditRecord, _impl_.credit_score_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCreditRecord, _impl_.star_rating_tenths_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCreditRecord, _impl_.positive_rate_bps_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCreditRecord, _impl_.risk_tier_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCreditRecord, _impl_.updated_ms_),
-        5,
+        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCreditRecord, _impl_.known_networks_json_),
+        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCreditRecord, _impl_.cleared_credit_json_),
         6,
-        0,
-        14,
         7,
+        0,
+        15,
         8,
         9,
         10,
         11,
         12,
         13,
-        15,
-        17,
-        18,
-        1,
-        2,
-        3,
+        14,
         16,
+        18,
         19,
-        20,
-        4,
-        21,
-        0x081, // bitmap
-        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCompletedOrderRecord, _impl_._has_bits_),
-        8, // hasbit index offset
-        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCompletedOrderRecord, _impl_.record_id_),
-        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCompletedOrderRecord, _impl_.order_id_),
-        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCompletedOrderRecord, _impl_.seller_player_id_),
-        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCompletedOrderRecord, _impl_.owner_revision_),
-        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerCompletedOrderRecord, _impl_.created_ms_),
         1,
-        0,
         2,
+        17,
+        20,
+        21,
         3,
+        22,
         4,
+        5,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerReviewRecord, _impl_._has_bits_),
-        15, // hasbit index offset
-        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerReviewRecord, _impl_.review_id_),
+        14, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerReviewRecord, _impl_.order_id_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerReviewRecord, _impl_.seller_player_id_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerReviewRecord, _impl_.seller_owner_revision_),
@@ -4824,37 +4738,48 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerReviewRecord, _impl_.counted_for_score_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerReviewRecord, _impl_.comment_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerReviewRecord, _impl_.created_ms_),
-        5,
         0,
+        5,
         6,
         7,
-        8,
         1,
         2,
         3,
+        8,
         9,
-        10,
         4,
-        11,
+        10,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerViolationRecord, _impl_._has_bits_),
-        11, // hasbit index offset
-        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerViolationRecord, _impl_.violation_id_),
-        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerViolationRecord, _impl_.case_id_),
-        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerViolationRecord, _impl_.order_id_),
+        17, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerViolationRecord, _impl_.seller_player_id_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerViolationRecord, _impl_.seller_owner_revision_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerViolationRecord, _impl_.seller_account_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerViolationRecord, _impl_.reason_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeSellerViolationRecord, _impl_.recorded_ms_),
-        4,
+        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerViolationRecord, _impl_.commerce_id_),
+        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerViolationRecord, _impl_.operator__),
+        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerViolationRecord, _impl_.approver_),
+        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerViolationRecord, _impl_.approval_id_),
+        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerViolationRecord, _impl_.revoked_ms_),
+        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerViolationRecord, _impl_.revoke_reason_),
+        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerViolationRecord, _impl_.revoke_operator_),
+        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerViolationRecord, _impl_.revoke_approver_),
+        PROTOBUF_FIELD_OFFSET(::trade::TradeSellerViolationRecord, _impl_.revoke_approval_id_),
+        9,
+        10,
         0,
         1,
-        5,
-        6,
+        11,
+        12,
         2,
         3,
+        4,
+        13,
+        5,
+        6,
         7,
+        8,
 };
 
 static const ::_pbi::MigrationSchema
@@ -4864,19 +4789,18 @@ static const ::_pbi::MigrationSchema
         {50, sizeof(::trade::TradePlayerOpSeqRecord)},
         {63, sizeof(::trade::TradeAssetOpRecord)},
         {120, sizeof(::trade::TradeCommerceRecord)},
-        {167, sizeof(::trade::TradeCommerceGuardRecord)},
-        {172, sizeof(::trade::TradeCommerceWorkflow)},
-        {231, sizeof(::trade::TradeWantedSkillBookTerms)},
-        {246, sizeof(::trade::TradeCommerceQuarantine)},
-        {259, sizeof(::trade::TradeCommerceManualAction)},
-        {298, sizeof(::trade::TradeCommercePartialPart)},
-        {305, sizeof(::trade::TradeRoleIdentity)},
-        {312, sizeof(::trade::TradeRmbConsignmentWorkflow)},
-        {351, sizeof(::trade::TradeCommerceLeg)},
-        {372, sizeof(::trade::TradeSellerCreditRecord)},
-        {419, sizeof(::trade::TradeSellerCompletedOrderRecord)},
-        {432, sizeof(::trade::TradeSellerReviewRecord)},
-        {459, sizeof(::trade::TradeSellerViolationRecord)},
+        {175, sizeof(::trade::TradeCommerceGuardRecord)},
+        {180, sizeof(::trade::TradeCommerceWorkflow)},
+        {239, sizeof(::trade::TradeWantedSkillBookTerms)},
+        {254, sizeof(::trade::TradeCommerceQuarantine)},
+        {267, sizeof(::trade::TradeCommerceManualAction)},
+        {308, sizeof(::trade::TradeCommercePartialPart)},
+        {315, sizeof(::trade::TradeRoleIdentity)},
+        {322, sizeof(::trade::TradeRmbConsignmentWorkflow)},
+        {361, sizeof(::trade::TradeCommerceLeg)},
+        {382, sizeof(::trade::TradeSellerCreditRecord)},
+        {431, sizeof(::trade::TradeSellerReviewRecord)},
+        {456, sizeof(::trade::TradeSellerViolationRecord)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -4895,7 +4819,6 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
         &::trade::TradeRmbConsignmentWorkflow_globals_,
         &::trade::TradeCommerceLeg_globals_,
         &::trade::TradeSellerCreditRecord_globals_,
-        &::trade::TradeSellerCompletedOrderRecord_globals_,
         &::trade::TradeSellerReviewRecord_globals_,
         &::trade::TradeSellerViolationRecord_globals_,
 };
@@ -4927,7 +4850,7 @@ const char descriptor_table_protodef_proto_2ftrade_2ftrade_5ftable_2eproto[] ABS
     "dePlayerOpSeqRecord\022\021\n\tplayer_id\030\001 \001(\004\022\016"
     "\n\006stream\030\002 \001(\r\022\020\n\010next_seq\030\003 \001(\004\022\r\n\005epoc"
     "h\030\004 \001(\004\022\022\n\nupdated_ms\030\005 \001(\004:-\212\222\364\001\023trade_"
-    "player_op_seq\222\222\364\001\020player_id,stream\"\252\006\n\022T"
+    "player_op_seq\222\222\364\001\020player_id,stream\"\331\006\n\022T"
     "radeAssetOpRecord\022\r\n\005op_id\030\001 \001(\004\022\021\n\tplay"
     "er_id\030\002 \001(\004\022\016\n\006stream\030\003 \001(\r\022\024\n\014stream_ep"
     "och\030\004 \001(\004\022\013\n\003seq\030\005 \001(\004\022%\n\004kind\030\006 \001(\0162\027.t"
@@ -4943,160 +4866,166 @@ const char descriptor_table_protodef_proto_2ftrade_2ftrade_5ftable_2eproto[] ABS
     "_ms\030\025 \001(\004\022\023\n\013resolved_by\030\026 \001(\t\022\026\n\016resolv"
     "e_reason\030\027 \001(\t\022\024\n\014last_send_ms\030\030 \001(\004\022\027\n\017"
     "escrow_snapshot\030\031 \001(\014\022\033\n\023receipt_ack_pen"
-    "ding\030\032 \001(\010\022\031\n\021business_consumed\030\033 \001(\010:\247\001"
-    "\212\222\364\001\016trade_asset_op\222\222\364\001\005op_id\332\222\364\001_status"
-    ",next_attempt_ms,op_id,player_id;player_"
-    "id,stream,stream_epoch,status,seq;ref_ki"
-    "nd,ref_id\342\222\364\001!player_id,stream,stream_ep"
-    "och,seq\"\350\005\n\023TradeCommerceRecord\022\023\n\013comme"
-    "rce_id\030\001 \001(\004\022\023\n\013request_key\030\002 \001(\t\022\026\n\016req"
-    "uest_digest\030\003 \001(\014\022\014\n\004kind\030\004 \001(\r\022\016\n\006statu"
-    "s\030\005 \001(\r\022\030\n\020seller_player_id\030\006 \001(\004\022\027\n\017buy"
-    "er_player_id\030\007 \001(\004\022\021\n\tmarket_id\030\010 \001(\r\022\026\n"
-    "\016item_config_id\030\t \001(\r\022\014\n\004side\030\n \001(\r\022\022\n\nu"
-    "nit_price\030\013 \001(\004\022\020\n\010quantity\030\014 \001(\r\022\027\n\017fil"
-    "led_quantity\030\r \001(\r\022\025\n\rcurrency_type\030\016 \001("
-    "\r\022\022\n\nexpires_ms\030\017 \001(\004\022\022\n\ncreated_ms\030\020 \001("
-    "\004\022\022\n\nupdated_ms\030\021 \001(\004\022\017\n\007version\030\022 \001(\004\022\026"
-    "\n\016workflow_proto\030\023 \001(\014\022\021\n\tparent_id\030\024 \001("
-    "\004\022\027\n\017counterparty_id\030\025 \001(\004\022\017\n\007on_book\030\026 "
-    "\001(\010:\214\002\212\222\364\001\016trade_commerce\222\222\364\001\013commerce_i"
-    "d\332\222\364\001\323\001status,updated_ms; seller_player_"
-    "id,commerce_id;buyer_player_id,commerce_"
-    "id;kind,market_id,item_config_id,side,st"
-    "atus,on_book,unit_price,commerce_id;kind"
-    ",status,expires_ms;parent_id,status;coun"
-    "terparty_id,status\342\222\364\001\013request_key\"T\n\030Tr"
-    "adeCommerceGuardRecord\022\020\n\010guard_id\030\001 \001(\004"
-    ":&\212\222\364\001\024trade_commerce_guard\222\222\364\001\010guard_id"
-    "\"\301\007\n\025TradeCommerceWorkflow\0221\n\rseller_ass"
-    "ets\030\001 \001(\0132\032.trade.TradeAssetSelection\0220\n"
-    "\014buyer_assets\030\002 \001(\0132\032.trade.TradeAssetSe"
-    "lection\022\030\n\020seller_confirmed\030\003 \001(\010\022\027\n\017buy"
-    "er_confirmed\030\004 \001(\010\022\030\n\020cancel_requested\030\005"
-    " \001(\010\022%\n\004legs\030\006 \003(\0132\027.trade.TradeCommerce"
-    "Leg\022\r\n\005stage\030\007 \001(\t\022\031\n\021minimum_increment\030"
-    "\010 \001(\004\022\023\n\013highest_bid\030\t \001(\004\022\026\n\016highest_bi"
-    "dder\030\n \001(\004\022\026\n\016winning_bid_id\030\013 \001(\004\022\021\n\tpa"
-    "rent_id\030\014 \001(\004\022\031\n\021quantity_reserved\030\r \001(\004"
-    "\022\031\n\021external_order_sn\030\016 \001(\t\022\016\n\006sku_id\030\017 "
-    "\001(\004\022\024\n\014sku_quantity\030\020 \001(\r\022%\n\017official_bu"
-    "ndle\030\021 \001(\0132\014.AssetBundle\022\031\n\021external_cur"
-    "rency\030\022 \001(\t\022\027\n\017external_amount\030\023 \001(\004\022/\n\003"
-    "rmb\030\024 \001(\0132\".trade.TradeRmbConsignmentWor"
-    "kflow\0221\n\017seller_identity\030\025 \001(\0132\030.trade.T"
-    "radeRoleIdentity\0220\n\016buyer_identity\030\026 \001(\013"
-    "2\030.trade.TradeRoleIdentity\0222\n\nquarantine"
-    "\030\027 \001(\0132\036.trade.TradeCommerceQuarantine\0228"
-    "\n\016manual_actions\030\030 \003(\0132 .trade.TradeComm"
-    "erceManualAction\022\030\n\020payment_revision\030\031 \001"
-    "(\r\022\027\n\017payment_revoked\030\032 \001(\010\022\"\n\032designate"
-    "d_buyer_player_id\030\033 \001(\004\022;\n\021wanted_skill_"
-    "book\030\034 \001(\0132 .trade.TradeWantedSkillBookT"
-    "erms\"\253\001\n\031TradeWantedSkillBookTerms\022\026\n\016sk"
-    "ill_table_id\030\001 \001(\r\022\021\n\tscroll_id\030\002 \001(\r\022 \n"
-    "\030require_master_signature\030\003 \001(\010\022\023\n\013rewar"
-    "d_gold\030\004 \001(\004\022\027\n\017seller_net_gold\030\005 \001(\004\022\023\n"
-    "\013poster_name\030\006 \001(\t\"g\n\027TradeCommerceQuara"
-    "ntine\022\r\n\005stage\030\001 \001(\t\022\016\n\006status\030\002 \001(\r\022\016\n\006"
-    "reason\030\003 \001(\t\022\016\n\006detail\030\004 \001(\t\022\r\n\005at_ms\030\005 "
-    "\001(\004\"\211\004\n\031TradeCommerceManualAction\022\016\n\006act"
-    "ion\030\001 \001(\t\022\020\n\010operator\030\002 \001(\t\022\016\n\006reason\030\003 "
-    "\001(\t\022\r\n\005at_ms\030\004 \001(\004\022\026\n\016version_before\030\005 \001"
-    "(\004\0222\n\nquarantine\030\006 \001(\0132\036.trade.TradeComm"
-    "erceQuarantine\022\020\n\010new_legs\030\007 \003(\t\022\027\n\017supe"
-    "rseded_legs\030\010 \003(\t\022\r\n\005party\030\t \001(\t\022\026\n\016from"
-    "_player_id\030\n \001(\004\022\024\n\014to_player_id\030\013 \001(\004\0221"
-    "\n\017identity_before\030\014 \001(\0132\030.trade.TradeRol"
-    "eIdentity\0220\n\016identity_after\030\r \001(\0132\030.trad"
-    "e.TradeRoleIdentity\022\027\n\017retargeted_legs\030\016"
-    " \003(\t\022\032\n\022linked_commerce_id\030\017 \001(\004\0226\n\rpart"
-    "ial_parts\030\020 \003(\0132\037.trade.TradeCommercePar"
-    "tialPart\022\023\n\013approval_id\030\021 \001(\t\022\020\n\010approve"
-    "r\030\022 \001(\t\"F\n\030TradeCommercePartialPart\022\013\n\003l"
-    "eg\030\001 \001(\t\022\035\n\007missing\030\002 \001(\0132\014.AssetBundle\""
-    "<\n\021TradeRoleIdentity\022\017\n\007account\030\001 \001(\t\022\026\n"
-    "\016owner_revision\030\002 \001(\004\"\365\003\n\033TradeRmbConsig"
-    "nmentWorkflow\022\026\n\016seller_account\030\001 \001(\t\022\035\n"
-    "\025seller_owner_revision\030\002 \001(\004\022\033\n\023characte"
-    "r_player_id\030\003 \001(\004\022\r\n\005title\030\004 \001(\t\022\022\n\nasse"
-    "t_kind\030\005 \001(\t\022\030\n\020escrow_reference\030\006 \001(\t\022\024"
-    "\n\014escrow_proof\030\007 \001(\t\022\025\n\rbuyer_account\030\010 "
-    "\001(\t\022\025\n\rmall_order_id\030\t \001(\t\022\026\n\016transfer_t"
-    "x_id\030\n \001(\004\022\026\n\016freeze_receipt\030\013 \001(\014\022\023\n\013ma"
-    "rket_zone\030\014 \001(\r\022\021\n\tprice_fen\030\r \001(\004\022\031\n\021cl"
-    "ient_request_id\030\016 \001(\t\0225\n\022registered_list"
-    "ing\030\017 \001(\0132\031.trade.RmbConsignmentView\022\027\n\017"
-    "delivery_digest\030\020 \001(\014\022\034\n\024buyer_owner_rev"
-    "ision\030\021 \001(\004\022 \n\030designated_buyer_account\030"
-    "\022 \001(\t\"\323\001\n\020TradeCommerceLeg\022\014\n\004role\030\001 \001(\t"
-    "\022\021\n\tplayer_id\030\002 \001(\004\022\016\n\006stream\030\003 \001(\r\022\034\n\006b"
-    "undle\030\004 \001(\0132\014.AssetBundle\022\r\n\005op_id\030\005 \001(\004"
-    "\022 \n\010snapshot\030\006 \001(\0132\016.AssetSnapshot\022\017\n\007ou"
-    "tcome\030\007 \001(\r\022\025\n\rsuperseded_by\030\010 \001(\t\022\027\n\017es"
-    "crow_owner_id\030\t \001(\004\"\207\005\n\027TradeSellerCredi"
-    "tRecord\022\030\n\020seller_player_id\030\001 \001(\004\022\026\n\016own"
-    "er_revision\030\002 \001(\004\022\025\n\rowner_account\030\003 \001(\t"
-    "\022\031\n\021ownership_changed\030\004 \001(\010\022\037\n\027ownership"
-    "_changed_at_ms\030\005 \001(\004\022\033\n\023epoch_started_at"
-    "_ms\030\006 \001(\004\022\030\n\020completed_orders\030\007 \001(\004\022\030\n\020p"
-    "ositive_reviews\030\010 \001(\004\022\027\n\017neutral_reviews"
-    "\030\t \001(\004\022\030\n\020negative_reviews\030\n \001(\004\022\027\n\017viol"
-    "ation_count\030\013 \001(\004\022\032\n\022env_credit_cleared\030"
-    "\014 \001(\010\022\027\n\017env_reset_count\030\r \001(\004\022\036\n\026last_e"
-    "nv_changed_at_ms\030\016 \001(\004\022\017\n\007last_ip\030\017 \001(\t\022"
-    "\026\n\016last_device_id\030\020 \001(\t\022\032\n\022known_devices"
-    "_json\030\021 \001(\t\022\024\n\014credit_score\030\022 \001(\r\022\032\n\022sta"
-    "r_rating_tenths\030\023 \001(\r\022\031\n\021positive_rate_b"
-    "ps\030\024 \001(\r\022\021\n\trisk_tier\030\025 \001(\t\022\022\n\nupdated_m"
-    "s\030\026 \001(\004:<\212\222\364\001\023trade_seller_credit\222\222\364\001\037se"
-    "ller_player_id,owner_revision\"\356\001\n\037TradeS"
-    "ellerCompletedOrderRecord\022\021\n\trecord_id\030\001"
-    " \001(\004\022\020\n\010order_id\030\002 \001(\t\022\030\n\020seller_player_"
-    "id\030\003 \001(\004\022\026\n\016owner_revision\030\004 \001(\004\022\022\n\ncrea"
-    "ted_ms\030\005 \001(\004:`\212\222\364\001\034trade_seller_complete"
-    "d_order\222\222\364\001\trecord_id\332\222\364\001\037seller_player_"
-    "id,owner_revision\342\222\364\001\010order_id\"\215\003\n\027Trade"
-    "SellerReviewRecord\022\021\n\treview_id\030\001 \001(\004\022\020\n"
-    "\010order_id\030\002 \001(\t\022\030\n\020seller_player_id\030\003 \001("
-    "\004\022\035\n\025seller_owner_revision\030\004 \001(\004\022\027\n\017buye"
-    "r_player_id\030\005 \001(\004\022\025\n\rbuyer_account\030\006 \001(\t"
-    "\022\020\n\010buyer_ip\030\007 \001(\t\022\027\n\017buyer_device_id\030\010 "
-    "\001(\t\022\016\n\006rating\030\t \001(\r\022\031\n\021counted_for_score"
-    "\030\n \001(\010\022\017\n\007comment\030\013 \001(\t\022\022\n\ncreated_ms\030\014 "
-    "\001(\004:i\212\222\364\001\023trade_seller_review\222\222\364\001\treview"
-    "_id\332\222\364\0011seller_player_id,seller_owner_re"
-    "vision,created_ms\342\222\364\001\010order_id\"\260\002\n\032Trade"
-    "SellerViolationRecord\022\024\n\014violation_id\030\001 "
-    "\001(\004\022\017\n\007case_id\030\002 \001(\t\022\020\n\010order_id\030\003 \001(\t\022\030"
-    "\n\020seller_player_id\030\004 \001(\004\022\035\n\025seller_owner"
-    "_revision\030\005 \001(\004\022\026\n\016seller_account\030\006 \001(\t\022"
-    "\016\n\006reason\030\007 \001(\t\022\023\n\013recorded_ms\030\010 \001(\004:c\212\222"
-    "\364\001\026trade_seller_violation\222\222\364\001\014violation_"
-    "id\332\222\364\001&seller_player_id,seller_owner_rev"
-    "ision\342\222\364\001\007case_id*\373\001\n\rListingStatus\022\036\n\032L"
-    "ISTING_STATUS_UNSPECIFIED\020\000\022\034\n\030LISTING_S"
-    "TATUS_ESCROWING\020\001\022\031\n\025LISTING_STATUS_LIST"
-    "ED\020\002\022\031\n\025LISTING_STATUS_LOCKED\020\003\022\027\n\023LISTI"
-    "NG_STATUS_SOLD\020\004\022\034\n\030LISTING_STATUS_RETUR"
-    "NING\020\005\022\033\n\027LISTING_STATUS_RETURNED\020\006\022\"\n\036L"
-    "ISTING_STATUS_ESCROW_REJECTED\020\007*\254\001\n\020Trad"
-    "eAssetOpKind\022#\n\037TRADE_ASSET_OP_KIND_UNSP"
-    "ECIFIED\020\000\022$\n TRADE_ASSET_OP_KIND_ESCROW_"
-    "DEBIT\020\001\022&\n\"TRADE_ASSET_OP_KIND_DELIVER_C"
-    "REDIT\020\002\022%\n!TRADE_ASSET_OP_KIND_RETURN_CR"
-    "EDIT\020\003*\230\002\n\022TradeAssetOpStatus\022%\n!TRADE_A"
-    "SSET_OP_STATUS_UNSPECIFIED\020\000\022!\n\035TRADE_AS"
-    "SET_OP_STATUS_PENDING\020\001\022!\n\035TRADE_ASSET_O"
-    "P_STATUS_APPLIED\020\002\022\"\n\036TRADE_ASSET_OP_STA"
-    "TUS_REJECTED\020\003\022!\n\035TRADE_ASSET_OP_STATUS_"
-    "ABORTED\020\004\022)\n%TRADE_ASSET_OP_STATUS_APPLI"
-    "ED_PARTIAL\020\005\022#\n\037TRADE_ASSET_OP_STATUS_AB"
-    "ANDONED\020\006*\206\001\n\023TradeAssetOpRefKind\022\'\n#TRA"
-    "DE_ASSET_OP_REF_KIND_UNSPECIFIED\020\000\022#\n\037TR"
-    "ADE_ASSET_OP_REF_KIND_LISTING\020\001\022!\n\035TRADE"
-    "_ASSET_OP_REF_KIND_ORDER\020\002B\007Z\005tradeb\006pro"
-    "to3"
+    "ding\030\032 \001(\010\022\031\n\021business_consumed\030\033 \001(\010:\326\001"
+    "\212\222\364\001\016trade_asset_op\222\222\364\001\017op_id,player_id\332"
+    "\222\364\001\203\001status,next_attempt_ms,op_id,player"
+    "_id;player_id,stream,stream_epoch,status"
+    ",seq;ref_kind,ref_id;receipt_ack_pending"
+    ",op_id,player_id\342\222\364\001!player_id,stream,st"
+    "ream_epoch,seq\"\341\007\n\023TradeCommerceRecord\022\023"
+    "\n\013commerce_id\030\001 \001(\004\022\023\n\013request_key\030\002 \001(\t"
+    "\022\026\n\016request_digest\030\003 \001(\014\022\014\n\004kind\030\004 \001(\r\022\016"
+    "\n\006status\030\005 \001(\r\022\030\n\020seller_player_id\030\006 \001(\004"
+    "\022\027\n\017buyer_player_id\030\007 \001(\004\022\021\n\tmarket_id\030\010"
+    " \001(\r\022\026\n\016item_config_id\030\t \001(\r\022\014\n\004side\030\n \001"
+    "(\r\022\022\n\nunit_price\030\013 \001(\004\022\020\n\010quantity\030\014 \001(\r"
+    "\022\027\n\017filled_quantity\030\r \001(\r\022\025\n\rcurrency_ty"
+    "pe\030\016 \001(\r\022\022\n\nexpires_ms\030\017 \001(\004\022\022\n\ncreated_"
+    "ms\030\020 \001(\004\022\022\n\nupdated_ms\030\021 \001(\004\022\017\n\007version\030"
+    "\022 \001(\004\022\026\n\016workflow_proto\030\023 \001(\014\022\021\n\tparent_"
+    "id\030\024 \001(\004\022\027\n\017counterparty_id\030\025 \001(\004\022\017\n\007on_"
+    "book\030\026 \001(\010\022\022\n\nwork_shard\030\027 \001(\r\022\027\n\017fill_s"
+    "ettled_ms\030\030 \001(\004\022\031\n\021seller_history_ms\030\031 \001"
+    "(\004\022\030\n\020buyer_history_ms\030\032 \001(\004:\243\003\212\222\364\001\016trad"
+    "e_commerce\222\222\364\001\013commerce_id\332\222\364\001\352\002work_sha"
+    "rd,status,updated_ms; seller_player_id,s"
+    "eller_history_ms,commerce_id;buyer_playe"
+    "r_id,buyer_history_ms,commerce_id;kind,m"
+    "arket_id,item_config_id,side,status,on_b"
+    "ook,unit_price,commerce_id;kind,status,c"
+    "ommerce_id;parent_id,status;counterparty"
+    "_id,status;item_config_id,currency_type,"
+    "fill_settled_ms,commerce_id;seller_playe"
+    "r_id,status;buyer_player_id,status\342\222\364\001\013r"
+    "equest_key\"T\n\030TradeCommerceGuardRecord\022\020"
+    "\n\010guard_id\030\001 \001(\004:&\212\222\364\001\024trade_commerce_gu"
+    "ard\222\222\364\001\010guard_id\"\301\007\n\025TradeCommerceWorkfl"
+    "ow\0221\n\rseller_assets\030\001 \001(\0132\032.trade.TradeA"
+    "ssetSelection\0220\n\014buyer_assets\030\002 \001(\0132\032.tr"
+    "ade.TradeAssetSelection\022\030\n\020seller_confir"
+    "med\030\003 \001(\010\022\027\n\017buyer_confirmed\030\004 \001(\010\022\030\n\020ca"
+    "ncel_requested\030\005 \001(\010\022%\n\004legs\030\006 \003(\0132\027.tra"
+    "de.TradeCommerceLeg\022\r\n\005stage\030\007 \001(\t\022\031\n\021mi"
+    "nimum_increment\030\010 \001(\004\022\023\n\013highest_bid\030\t \001"
+    "(\004\022\026\n\016highest_bidder\030\n \001(\004\022\026\n\016winning_bi"
+    "d_id\030\013 \001(\004\022\021\n\tparent_id\030\014 \001(\004\022\031\n\021quantit"
+    "y_reserved\030\r \001(\004\022\031\n\021external_order_sn\030\016 "
+    "\001(\t\022\016\n\006sku_id\030\017 \001(\004\022\024\n\014sku_quantity\030\020 \001("
+    "\r\022%\n\017official_bundle\030\021 \001(\0132\014.AssetBundle"
+    "\022\031\n\021external_currency\030\022 \001(\t\022\027\n\017external_"
+    "amount\030\023 \001(\004\022/\n\003rmb\030\024 \001(\0132\".trade.TradeR"
+    "mbConsignmentWorkflow\0221\n\017seller_identity"
+    "\030\025 \001(\0132\030.trade.TradeRoleIdentity\0220\n\016buye"
+    "r_identity\030\026 \001(\0132\030.trade.TradeRoleIdenti"
+    "ty\0222\n\nquarantine\030\027 \001(\0132\036.trade.TradeComm"
+    "erceQuarantine\0228\n\016manual_actions\030\030 \003(\0132 "
+    ".trade.TradeCommerceManualAction\022\030\n\020paym"
+    "ent_revision\030\031 \001(\r\022\027\n\017payment_revoked\030\032 "
+    "\001(\010\022\"\n\032designated_buyer_player_id\030\033 \001(\004\022"
+    ";\n\021wanted_skill_book\030\034 \001(\0132 .trade.Trade"
+    "WantedSkillBookTerms\"\253\001\n\031TradeWantedSkil"
+    "lBookTerms\022\026\n\016skill_table_id\030\001 \001(\r\022\021\n\tsc"
+    "roll_id\030\002 \001(\r\022 \n\030require_master_signatur"
+    "e\030\003 \001(\010\022\023\n\013reward_gold\030\004 \001(\004\022\027\n\017seller_n"
+    "et_gold\030\005 \001(\004\022\023\n\013poster_name\030\006 \001(\t\"g\n\027Tr"
+    "adeCommerceQuarantine\022\r\n\005stage\030\001 \001(\t\022\016\n\006"
+    "status\030\002 \001(\r\022\016\n\006reason\030\003 \001(\t\022\016\n\006detail\030\004"
+    " \001(\t\022\r\n\005at_ms\030\005 \001(\004\"\240\004\n\031TradeCommerceMan"
+    "ualAction\022\016\n\006action\030\001 \001(\t\022\020\n\010operator\030\002 "
+    "\001(\t\022\016\n\006reason\030\003 \001(\t\022\r\n\005at_ms\030\004 \001(\004\022\026\n\016ve"
+    "rsion_before\030\005 \001(\004\0222\n\nquarantine\030\006 \001(\0132\036"
+    ".trade.TradeCommerceQuarantine\022\020\n\010new_le"
+    "gs\030\007 \003(\t\022\027\n\017superseded_legs\030\010 \003(\t\022\r\n\005par"
+    "ty\030\t \001(\t\022\026\n\016from_player_id\030\n \001(\004\022\024\n\014to_p"
+    "layer_id\030\013 \001(\004\0221\n\017identity_before\030\014 \001(\0132"
+    "\030.trade.TradeRoleIdentity\0220\n\016identity_af"
+    "ter\030\r \001(\0132\030.trade.TradeRoleIdentity\022\027\n\017r"
+    "etargeted_legs\030\016 \003(\t\022\032\n\022linked_commerce_"
+    "id\030\017 \001(\004\0226\n\rpartial_parts\030\020 \003(\0132\037.trade."
+    "TradeCommercePartialPart\022\023\n\013approval_id\030"
+    "\021 \001(\t\022\020\n\010approver\030\022 \001(\t\022\025\n\rcredit_change"
+    "\030\023 \001(\t\"F\n\030TradeCommercePartialPart\022\013\n\003le"
+    "g\030\001 \001(\t\022\035\n\007missing\030\002 \001(\0132\014.AssetBundle\"<"
+    "\n\021TradeRoleIdentity\022\017\n\007account\030\001 \001(\t\022\026\n\016"
+    "owner_revision\030\002 \001(\004\"\365\003\n\033TradeRmbConsign"
+    "mentWorkflow\022\026\n\016seller_account\030\001 \001(\t\022\035\n\025"
+    "seller_owner_revision\030\002 \001(\004\022\033\n\023character"
+    "_player_id\030\003 \001(\004\022\r\n\005title\030\004 \001(\t\022\022\n\nasset"
+    "_kind\030\005 \001(\t\022\030\n\020escrow_reference\030\006 \001(\t\022\024\n"
+    "\014escrow_proof\030\007 \001(\t\022\025\n\rbuyer_account\030\010 \001"
+    "(\t\022\025\n\rmall_order_id\030\t \001(\t\022\026\n\016transfer_tx"
+    "_id\030\n \001(\004\022\026\n\016freeze_receipt\030\013 \001(\014\022\023\n\013mar"
+    "ket_zone\030\014 \001(\r\022\021\n\tprice_fen\030\r \001(\004\022\031\n\021cli"
+    "ent_request_id\030\016 \001(\t\0225\n\022registered_listi"
+    "ng\030\017 \001(\0132\031.trade.RmbConsignmentView\022\027\n\017d"
+    "elivery_digest\030\020 \001(\014\022\034\n\024buyer_owner_revi"
+    "sion\030\021 \001(\004\022 \n\030designated_buyer_account\030\022"
+    " \001(\t\"\323\001\n\020TradeCommerceLeg\022\014\n\004role\030\001 \001(\t\022"
+    "\021\n\tplayer_id\030\002 \001(\004\022\016\n\006stream\030\003 \001(\r\022\034\n\006bu"
+    "ndle\030\004 \001(\0132\014.AssetBundle\022\r\n\005op_id\030\005 \001(\004\022"
+    " \n\010snapshot\030\006 \001(\0132\016.AssetSnapshot\022\017\n\007out"
+    "come\030\007 \001(\r\022\025\n\rsuperseded_by\030\010 \001(\t\022\027\n\017esc"
+    "row_owner_id\030\t \001(\004\"\260\005\n\027TradeSellerCredit"
+    "Record\022\030\n\020seller_player_id\030\001 \001(\004\022\026\n\016owne"
+    "r_revision\030\002 \001(\004\022\025\n\rowner_account\030\003 \001(\t\022"
+    "\031\n\021ownership_changed\030\004 \001(\010\022\037\n\027ownership_"
+    "changed_at_ms\030\005 \001(\004\022\033\n\023epoch_started_at_"
+    "ms\030\006 \001(\004\022\030\n\020completed_orders\030\007 \001(\004\022\030\n\020po"
+    "sitive_reviews\030\010 \001(\004\022\027\n\017neutral_reviews\030"
+    "\t \001(\004\022\030\n\020negative_reviews\030\n \001(\004\022\027\n\017viola"
+    "tion_count\030\013 \001(\004\022\032\n\022env_credit_cleared\030\014"
+    " \001(\010\022\027\n\017env_reset_count\030\r \001(\004\022\036\n\026last_en"
+    "v_changed_at_ms\030\016 \001(\004\022\017\n\007last_ip\030\017 \001(\t\022\032"
+    "\n\022known_devices_json\030\021 \001(\t\022\024\n\014credit_sco"
+    "re\030\022 \001(\r\022\032\n\022star_rating_tenths\030\023 \001(\r\022\031\n\021"
+    "positive_rate_bps\030\024 \001(\r\022\021\n\trisk_tier\030\025 \001"
+    "(\t\022\022\n\nupdated_ms\030\026 \001(\004\022\033\n\023known_networks"
+    "_json\030\027 \001(\t\022\033\n\023cleared_credit_json\030\030 \001(\t"
+    ":-\212\222\364\001\023trade_seller_credit\222\222\364\001\020seller_pl"
+    "ayer_idJ\004\010\020\020\021R\016last_device_id\"\215\003\n\027TradeS"
+    "ellerReviewRecord\022\020\n\010order_id\030\002 \001(\t\022\030\n\020s"
+    "eller_player_id\030\003 \001(\004\022\035\n\025seller_owner_re"
+    "vision\030\004 \001(\004\022\027\n\017buyer_player_id\030\005 \001(\004\022\025\n"
+    "\rbuyer_account\030\006 \001(\t\022\020\n\010buyer_ip\030\007 \001(\t\022\027"
+    "\n\017buyer_device_id\030\010 \001(\t\022\016\n\006rating\030\t \001(\r\022"
+    "\031\n\021counted_for_score\030\n \001(\010\022\017\n\007comment\030\013 "
+    "\001(\t\022\022\n\ncreated_ms\030\014 \001(\004:k\212\222\364\001\023trade_sell"
+    "er_review\222\222\364\001\010order_id\332\222\364\001Aseller_player"
+    "_id,seller_owner_revision,created_ms;buy"
+    "er_player_idJ\004\010\001\020\002R\treview_id\"\271\003\n\032TradeS"
+    "ellerViolationRecord\022\030\n\020seller_player_id"
+    "\030\004 \001(\004\022\035\n\025seller_owner_revision\030\005 \001(\004\022\026\n"
+    "\016seller_account\030\006 \001(\t\022\016\n\006reason\030\007 \001(\t\022\023\n"
+    "\013recorded_ms\030\010 \001(\004\022\023\n\013commerce_id\030\t \001(\004\022"
+    "\020\n\010operator\030\n \001(\t\022\020\n\010approver\030\013 \001(\t\022\023\n\013a"
+    "pproval_id\030\014 \001(\t\022\022\n\nrevoked_ms\030\r \001(\004\022\025\n\r"
+    "revoke_reason\030\016 \001(\t\022\027\n\017revoke_operator\030\017"
+    " \001(\t\022\027\n\017revoke_approver\030\020 \001(\t\022\032\n\022revoke_"
+    "approval_id\030\021 \001(\t:+\212\222\364\001\026trade_seller_vio"
+    "lation\222\222\364\001\013commerce_idJ\004\010\001\020\002J\004\010\002\020\003J\004\010\003\020\004"
+    "R\014violation_idR\007case_idR\010order_id*\373\001\n\rLi"
+    "stingStatus\022\036\n\032LISTING_STATUS_UNSPECIFIE"
+    "D\020\000\022\034\n\030LISTING_STATUS_ESCROWING\020\001\022\031\n\025LIS"
+    "TING_STATUS_LISTED\020\002\022\031\n\025LISTING_STATUS_L"
+    "OCKED\020\003\022\027\n\023LISTING_STATUS_SOLD\020\004\022\034\n\030LIST"
+    "ING_STATUS_RETURNING\020\005\022\033\n\027LISTING_STATUS"
+    "_RETURNED\020\006\022\"\n\036LISTING_STATUS_ESCROW_REJ"
+    "ECTED\020\007*\254\001\n\020TradeAssetOpKind\022#\n\037TRADE_AS"
+    "SET_OP_KIND_UNSPECIFIED\020\000\022$\n TRADE_ASSET"
+    "_OP_KIND_ESCROW_DEBIT\020\001\022&\n\"TRADE_ASSET_O"
+    "P_KIND_DELIVER_CREDIT\020\002\022%\n!TRADE_ASSET_O"
+    "P_KIND_RETURN_CREDIT\020\003*\230\002\n\022TradeAssetOpS"
+    "tatus\022%\n!TRADE_ASSET_OP_STATUS_UNSPECIFI"
+    "ED\020\000\022!\n\035TRADE_ASSET_OP_STATUS_PENDING\020\001\022"
+    "!\n\035TRADE_ASSET_OP_STATUS_APPLIED\020\002\022\"\n\036TR"
+    "ADE_ASSET_OP_STATUS_REJECTED\020\003\022!\n\035TRADE_"
+    "ASSET_OP_STATUS_ABORTED\020\004\022)\n%TRADE_ASSET"
+    "_OP_STATUS_APPLIED_PARTIAL\020\005\022#\n\037TRADE_AS"
+    "SET_OP_STATUS_ABANDONED\020\006*\206\001\n\023TradeAsset"
+    "OpRefKind\022\'\n#TRADE_ASSET_OP_REF_KIND_UNS"
+    "PECIFIED\020\000\022#\n\037TRADE_ASSET_OP_REF_KIND_LI"
+    "STING\020\001\022!\n\035TRADE_ASSET_OP_REF_KIND_ORDER"
+    "\020\002B\007Z\005tradeb\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2ftrade_2ftrade_5ftable_2eproto_deps[4] = {
@@ -5109,13 +5038,13 @@ static ::absl::once_flag descriptor_table_proto_2ftrade_2ftrade_5ftable_2eproto_
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2ftrade_2ftrade_5ftable_2eproto = {
     false,
     false,
-    7803,
+    8059,
     descriptor_table_protodef_proto_2ftrade_2ftrade_5ftable_2eproto,
     "proto/trade/trade_table.proto",
     &descriptor_table_proto_2ftrade_2ftrade_5ftable_2eproto_once,
     descriptor_table_proto_2ftrade_2ftrade_5ftable_2eproto_deps,
     4,
-    18,
+    17,
     schemas,
     file_message_globals,
     TableStruct_proto_2ftrade_2ftrade_5ftable_2eproto::offsets,
@@ -7262,9 +7191,9 @@ TradeCommerceRecord::TradeCommerceRecord(
                offsetof(Impl_, commerce_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, commerce_id_),
-           offsetof(Impl_, on_book_) -
+           offsetof(Impl_, buyer_history_ms_) -
                offsetof(Impl_, commerce_id_) +
-               sizeof(Impl_::on_book_));
+               sizeof(Impl_::buyer_history_ms_));
 
   // @@protoc_insertion_point(copy_constructor:trade.TradeCommerceRecord)
 }
@@ -7281,9 +7210,9 @@ inline void TradeCommerceRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE aren
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, commerce_id_),
            0,
-           offsetof(Impl_, on_book_) -
+           offsetof(Impl_, buyer_history_ms_) -
                offsetof(Impl_, commerce_id_) +
-               sizeof(Impl_::on_book_));
+               sizeof(Impl_::buyer_history_ms_));
 }
 TradeCommerceRecord::~TradeCommerceRecord() {
   // @@protoc_insertion_point(destructor:trade.TradeCommerceRecord)
@@ -7357,10 +7286,15 @@ PROTOBUF_NOINLINE void TradeCommerceRecord::Clear() {
         reinterpret_cast<char*>(&_impl_.expires_ms_) -
         reinterpret_cast<char*>(&_impl_.market_id_)) + sizeof(_impl_.expires_ms_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x003f0000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     ::memset(&_impl_.created_ms_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.on_book_) -
-        reinterpret_cast<char*>(&_impl_.created_ms_)) + sizeof(_impl_.on_book_));
+        reinterpret_cast<char*>(&_impl_.fill_settled_ms_) -
+        reinterpret_cast<char*>(&_impl_.created_ms_)) + sizeof(_impl_.fill_settled_ms_));
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x03000000U)) {
+    ::memset(&_impl_.seller_history_ms_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.buyer_history_ms_) -
+        reinterpret_cast<char*>(&_impl_.seller_history_ms_)) + sizeof(_impl_.buyer_history_ms_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -7582,6 +7516,42 @@ PROTOBUF_NOINLINE void TradeCommerceRecord::Clear() {
     }
   }
 
+  // uint32 work_shard = 23;
+  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (this_._internal_work_shard() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          23, this_._internal_work_shard(), target);
+    }
+  }
+
+  // uint64 fill_settled_ms = 24;
+  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+    if (this_._internal_fill_settled_ms() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          24, this_._internal_fill_settled_ms(), target);
+    }
+  }
+
+  // uint64 seller_history_ms = 25;
+  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+    if (this_._internal_seller_history_ms() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          25, this_._internal_seller_history_ms(), target);
+    }
+  }
+
+  // uint64 buyer_history_ms = 26;
+  if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+    if (this_._internal_buyer_history_ms() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          26, this_._internal_buyer_history_ms(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -7723,7 +7693,7 @@ PROTOBUF_NOINLINE void TradeCommerceRecord::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x003f0000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     // uint64 created_ms = 16;
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_created_ms() != 0) {
@@ -7763,6 +7733,36 @@ PROTOBUF_NOINLINE void TradeCommerceRecord::Clear() {
     if (CheckHasBit(cached_has_bits, 0x00200000U)) {
       if (this_._internal_on_book() != 0) {
         total_size += 3;
+      }
+    }
+    // uint32 work_shard = 23;
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+      if (this_._internal_work_shard() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_work_shard());
+      }
+    }
+    // uint64 fill_settled_ms = 24;
+    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+      if (this_._internal_fill_settled_ms() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
+                                        this_._internal_fill_settled_ms());
+      }
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x03000000U)) {
+    // uint64 seller_history_ms = 25;
+    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+      if (this_._internal_seller_history_ms() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
+                                        this_._internal_seller_history_ms());
+      }
+    }
+    // uint64 buyer_history_ms = 26;
+    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+      if (this_._internal_buyer_history_ms() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
+                                        this_._internal_buyer_history_ms());
       }
     }
   }
@@ -7879,7 +7879,7 @@ void TradeCommerceRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x003f0000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (from._internal_created_ms() != 0) {
         _this->_impl_.created_ms_ = from._impl_.created_ms_;
@@ -7910,6 +7910,28 @@ void TradeCommerceRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.on_book_ = from._impl_.on_book_;
       }
     }
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+      if (from._internal_work_shard() != 0) {
+        _this->_impl_.work_shard_ = from._impl_.work_shard_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+      if (from._internal_fill_settled_ms() != 0) {
+        _this->_impl_.fill_settled_ms_ = from._impl_.fill_settled_ms_;
+      }
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x03000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+      if (from._internal_seller_history_ms() != 0) {
+        _this->_impl_.seller_history_ms_ = from._impl_.seller_history_ms_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+      if (from._internal_buyer_history_ms() != 0) {
+        _this->_impl_.buyer_history_ms_ = from._impl_.buyer_history_ms_;
+      }
+    }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
@@ -7934,8 +7956,8 @@ void TradeCommerceRecord::InternalSwap(TradeCommerceRecord* PROTOBUF_RESTRICT PR
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.request_digest_, &other->_impl_.request_digest_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.workflow_proto_, &other->_impl_.workflow_proto_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(TradeCommerceRecord, _impl_.on_book_)
-      + sizeof(TradeCommerceRecord::_impl_.on_book_)
+      PROTOBUF_FIELD_OFFSET(TradeCommerceRecord, _impl_.buyer_history_ms_)
+      + sizeof(TradeCommerceRecord::_impl_.buyer_history_ms_)
       - PROTOBUF_FIELD_OFFSET(TradeCommerceRecord, _impl_.commerce_id_)>(
           reinterpret_cast<char*>(&_impl_.commerce_id_),
           reinterpret_cast<char*>(&other->_impl_.commerce_id_));
@@ -9846,7 +9868,8 @@ PROTOBUF_NDEBUG_INLINE TradeCommerceManualAction::Impl_::Impl_(
         reason_(arena, from.reason_),
         party_(arena, from.party_),
         approval_id_(arena, from.approval_id_),
-        approver_(arena, from.approver_) {}
+        approver_(arena, from.approver_),
+        credit_change_(arena, from.credit_change_) {}
 
 TradeCommerceManualAction::TradeCommerceManualAction(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -9863,13 +9886,13 @@ TradeCommerceManualAction::TradeCommerceManualAction(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
   ::uint32_t cached_has_bits = _impl_._has_bits_[0];
-  _impl_.quarantine_ = (CheckHasBit(cached_has_bits, 0x00000400U))
+  _impl_.quarantine_ = (CheckHasBit(cached_has_bits, 0x00000800U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.quarantine_)
                 : nullptr;
-  _impl_.identity_before_ = (CheckHasBit(cached_has_bits, 0x00000800U))
+  _impl_.identity_before_ = (CheckHasBit(cached_has_bits, 0x00001000U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.identity_before_)
                 : nullptr;
-  _impl_.identity_after_ = (CheckHasBit(cached_has_bits, 0x00001000U))
+  _impl_.identity_after_ = (CheckHasBit(cached_has_bits, 0x00002000U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.identity_after_)
                 : nullptr;
   ::memcpy(reinterpret_cast<char*>(&_impl_) +
@@ -9911,7 +9934,8 @@ PROTOBUF_NDEBUG_INLINE TradeCommerceManualAction::Impl_::Impl_(
         reason_(arena),
         party_(arena),
         approval_id_(arena),
-        approver_(arena) {}
+        approver_(arena),
+        credit_change_(arena) {}
 
 inline void TradeCommerceManualAction::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -9939,6 +9963,7 @@ inline void TradeCommerceManualAction::SharedDtor(MessageLite& self) {
   this_._impl_.party_.Destroy();
   this_._impl_.approval_id_.Destroy();
   this_._impl_.approver_.Destroy();
+  this_._impl_.credit_change_.Destroy();
   delete this_._impl_.quarantine_;
   delete this_._impl_.identity_before_;
   delete this_._impl_.identity_after_;
@@ -10005,7 +10030,7 @@ PROTOBUF_NOINLINE void TradeCommerceManualAction::Clear() {
       _impl_.party_.ClearNonDefaultToEmpty();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00001f00U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       _impl_.approval_id_.ClearNonDefaultToEmpty();
     }
@@ -10013,27 +10038,30 @@ PROTOBUF_NOINLINE void TradeCommerceManualAction::Clear() {
       _impl_.approver_.ClearNonDefaultToEmpty();
     }
     if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+      _impl_.credit_change_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       ABSL_DCHECK(_impl_.quarantine_ != nullptr);
       _impl_.quarantine_->Clear();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       ABSL_DCHECK(_impl_.identity_before_ != nullptr);
       _impl_.identity_before_->Clear();
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       ABSL_DCHECK(_impl_.identity_after_ != nullptr);
       _impl_.identity_after_->Clear();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000e000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000c000U)) {
     ::memset(&_impl_.at_ms_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.from_player_id_) -
-        reinterpret_cast<char*>(&_impl_.at_ms_)) + sizeof(_impl_.from_player_id_));
+        reinterpret_cast<char*>(&_impl_.version_before_) -
+        reinterpret_cast<char*>(&_impl_.at_ms_)) + sizeof(_impl_.version_before_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
-    ::memset(&_impl_.to_player_id_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
+    ::memset(&_impl_.from_player_id_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.linked_commerce_id_) -
-        reinterpret_cast<char*>(&_impl_.to_player_id_)) + sizeof(_impl_.linked_commerce_id_));
+        reinterpret_cast<char*>(&_impl_.from_player_id_)) + sizeof(_impl_.linked_commerce_id_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -10089,7 +10117,7 @@ PROTOBUF_NOINLINE void TradeCommerceManualAction::Clear() {
   }
 
   // uint64 at_ms = 4;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
     if (this_._internal_at_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -10098,7 +10126,7 @@ PROTOBUF_NOINLINE void TradeCommerceManualAction::Clear() {
   }
 
   // uint64 version_before = 5;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
     if (this_._internal_version_before() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -10107,7 +10135,7 @@ PROTOBUF_NOINLINE void TradeCommerceManualAction::Clear() {
   }
 
   // .trade.TradeCommerceQuarantine quarantine = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         6, *this_._impl_.quarantine_, this_._impl_.quarantine_->GetCachedSize(), target,
         stream);
@@ -10144,7 +10172,7 @@ PROTOBUF_NOINLINE void TradeCommerceManualAction::Clear() {
   }
 
   // uint64 from_player_id = 10;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
     if (this_._internal_from_player_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -10153,7 +10181,7 @@ PROTOBUF_NOINLINE void TradeCommerceManualAction::Clear() {
   }
 
   // uint64 to_player_id = 11;
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
     if (this_._internal_to_player_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -10162,14 +10190,14 @@ PROTOBUF_NOINLINE void TradeCommerceManualAction::Clear() {
   }
 
   // .trade.TradeRoleIdentity identity_before = 12;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         12, *this_._impl_.identity_before_, this_._impl_.identity_before_->GetCachedSize(), target,
         stream);
   }
 
   // .trade.TradeRoleIdentity identity_after = 13;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         13, *this_._impl_.identity_after_, this_._impl_.identity_after_->GetCachedSize(), target,
         stream);
@@ -10186,7 +10214,7 @@ PROTOBUF_NOINLINE void TradeCommerceManualAction::Clear() {
   }
 
   // uint64 linked_commerce_id = 15;
-  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
     if (this_._internal_linked_commerce_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -10224,6 +10252,16 @@ PROTOBUF_NOINLINE void TradeCommerceManualAction::Clear() {
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
           _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.TradeCommerceManualAction.approver");
       target = stream->WriteStringMaybeAliased(18, _s, target);
+    }
+  }
+
+  // string credit_change = 19;
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (!this_._internal_credit_change().empty()) {
+      const ::std::string& _s = this_._internal_credit_change();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.TradeCommerceManualAction.credit_change");
+      target = stream->WriteStringMaybeAliased(19, _s, target);
     }
   }
 
@@ -10331,53 +10369,60 @@ PROTOBUF_NOINLINE void TradeCommerceManualAction::Clear() {
                                         this_._internal_approver());
       }
     }
-    // .trade.TradeCommerceQuarantine quarantine = 6;
+    // string credit_change = 19;
     if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+      if (!this_._internal_credit_change().empty()) {
+        total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_credit_change());
+      }
+    }
+    // .trade.TradeCommerceQuarantine quarantine = 6;
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       total_size += 1 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.quarantine_);
     }
     // .trade.TradeRoleIdentity identity_before = 12;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       total_size += 1 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.identity_before_);
     }
     // .trade.TradeRoleIdentity identity_after = 13;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       total_size += 1 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.identity_after_);
     }
     // uint64 at_ms = 4;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (this_._internal_at_ms() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_at_ms());
       }
     }
     // uint64 version_before = 5;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (this_._internal_version_before() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_version_before());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
     // uint64 from_player_id = 10;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_from_player_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_from_player_id());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
     // uint64 to_player_id = 11;
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (this_._internal_to_player_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_to_player_id());
       }
     }
     // uint64 linked_commerce_id = 15;
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (this_._internal_linked_commerce_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_linked_commerce_id());
@@ -10480,6 +10525,15 @@ void TradeCommerceManualAction::MergeImpl(::google::protobuf::MessageLite& to_ms
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+      if (!from._internal_credit_change().empty()) {
+        _this->_internal_set_credit_change(from._internal_credit_change());
+      } else {
+        if (_this->_impl_.credit_change_.IsDefault()) {
+          _this->_internal_set_credit_change("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       ABSL_DCHECK(from._impl_.quarantine_ != nullptr);
       if (_this->_impl_.quarantine_ == nullptr) {
         _this->_impl_.quarantine_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.quarantine_);
@@ -10487,7 +10541,7 @@ void TradeCommerceManualAction::MergeImpl(::google::protobuf::MessageLite& to_ms
         _this->_impl_.quarantine_->MergeFrom(*from._impl_.quarantine_);
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       ABSL_DCHECK(from._impl_.identity_before_ != nullptr);
       if (_this->_impl_.identity_before_ == nullptr) {
         _this->_impl_.identity_before_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.identity_before_);
@@ -10495,7 +10549,7 @@ void TradeCommerceManualAction::MergeImpl(::google::protobuf::MessageLite& to_ms
         _this->_impl_.identity_before_->MergeFrom(*from._impl_.identity_before_);
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       ABSL_DCHECK(from._impl_.identity_after_ != nullptr);
       if (_this->_impl_.identity_after_ == nullptr) {
         _this->_impl_.identity_after_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.identity_after_);
@@ -10503,29 +10557,29 @@ void TradeCommerceManualAction::MergeImpl(::google::protobuf::MessageLite& to_ms
         _this->_impl_.identity_after_->MergeFrom(*from._impl_.identity_after_);
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (from._internal_at_ms() != 0) {
         _this->_impl_.at_ms_ = from._impl_.at_ms_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (from._internal_version_before() != 0) {
         _this->_impl_.version_before_ = from._impl_.version_before_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (from._internal_from_player_id() != 0) {
         _this->_impl_.from_player_id_ = from._impl_.from_player_id_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (from._internal_to_player_id() != 0) {
         _this->_impl_.to_player_id_ = from._impl_.to_player_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (from._internal_linked_commerce_id() != 0) {
         _this->_impl_.linked_commerce_id_ = from._impl_.linked_commerce_id_;
       }
@@ -10560,6 +10614,7 @@ void TradeCommerceManualAction::InternalSwap(TradeCommerceManualAction* PROTOBUF
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.party_, &other->_impl_.party_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.approval_id_, &other->_impl_.approval_id_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.approver_, &other->_impl_.approver_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.credit_change_, &other->_impl_.credit_change_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(TradeCommerceManualAction, _impl_.linked_commerce_id_)
       + sizeof(TradeCommerceManualAction::_impl_.linked_commerce_id_)
@@ -12285,9 +12340,10 @@ PROTOBUF_NDEBUG_INLINE TradeSellerCreditRecord::Impl_::Impl_(
         _cached_size_{0},
         owner_account_(arena, from.owner_account_),
         last_ip_(arena, from.last_ip_),
-        last_device_id_(arena, from.last_device_id_),
         known_devices_json_(arena, from.known_devices_json_),
-        risk_tier_(arena, from.risk_tier_) {}
+        risk_tier_(arena, from.risk_tier_),
+        known_networks_json_(arena, from.known_networks_json_),
+        cleared_credit_json_(arena, from.cleared_credit_json_) {}
 
 TradeSellerCreditRecord::TradeSellerCreditRecord(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -12319,9 +12375,10 @@ PROTOBUF_NDEBUG_INLINE TradeSellerCreditRecord::Impl_::Impl_(
       : _cached_size_{0},
         owner_account_(arena),
         last_ip_(arena),
-        last_device_id_(arena),
         known_devices_json_(arena),
-        risk_tier_(arena) {}
+        risk_tier_(arena),
+        known_networks_json_(arena),
+        cleared_credit_json_(arena) {}
 
 inline void TradeSellerCreditRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -12345,9 +12402,10 @@ inline void TradeSellerCreditRecord::SharedDtor(MessageLite& self) {
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.owner_account_.Destroy();
   this_._impl_.last_ip_.Destroy();
-  this_._impl_.last_device_id_.Destroy();
   this_._impl_.known_devices_json_.Destroy();
   this_._impl_.risk_tier_.Destroy();
+  this_._impl_.known_networks_json_.Destroy();
+  this_._impl_.cleared_credit_json_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -12385,7 +12443,7 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _impl_.owner_account_.ClearNonDefaultToEmpty();
     }
@@ -12393,29 +12451,32 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
       _impl_.last_ip_.ClearNonDefaultToEmpty();
     }
     if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      _impl_.last_device_id_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       _impl_.known_devices_json_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       _impl_.risk_tier_.ClearNonDefaultToEmpty();
     }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      _impl_.known_networks_json_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      _impl_.cleared_credit_json_.ClearNonDefaultToEmpty();
+    }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000e0U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000c0U)) {
     ::memset(&_impl_.seller_player_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.ownership_changed_at_ms_) -
-        reinterpret_cast<char*>(&_impl_.seller_player_id_)) + sizeof(_impl_.ownership_changed_at_ms_));
+        reinterpret_cast<char*>(&_impl_.owner_revision_) -
+        reinterpret_cast<char*>(&_impl_.seller_player_id_)) + sizeof(_impl_.owner_revision_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    ::memset(&_impl_.epoch_started_at_ms_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.env_credit_cleared_) -
-        reinterpret_cast<char*>(&_impl_.epoch_started_at_ms_)) + sizeof(_impl_.env_credit_cleared_));
+    ::memset(&_impl_.ownership_changed_at_ms_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.ownership_changed_) -
+        reinterpret_cast<char*>(&_impl_.ownership_changed_at_ms_)) + sizeof(_impl_.ownership_changed_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x003f0000U)) {
-    ::memset(&_impl_.credit_score_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
+    ::memset(&_impl_.env_credit_cleared_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.updated_ms_) -
-        reinterpret_cast<char*>(&_impl_.credit_score_)) + sizeof(_impl_.updated_ms_));
+        reinterpret_cast<char*>(&_impl_.env_credit_cleared_)) + sizeof(_impl_.updated_ms_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -12441,7 +12502,7 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint64 seller_player_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_seller_player_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -12450,7 +12511,7 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
   }
 
   // uint64 owner_revision = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_owner_revision() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -12469,7 +12530,7 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
   }
 
   // bool ownership_changed = 4;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
     if (this_._internal_ownership_changed() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -12478,7 +12539,7 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
   }
 
   // uint64 ownership_changed_at_ms = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_ownership_changed_at_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -12487,7 +12548,7 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
   }
 
   // uint64 epoch_started_at_ms = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_epoch_started_at_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -12496,7 +12557,7 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
   }
 
   // uint64 completed_orders = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_completed_orders() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -12505,7 +12566,7 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
   }
 
   // uint64 positive_reviews = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_positive_reviews() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -12514,7 +12575,7 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
   }
 
   // uint64 neutral_reviews = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (this_._internal_neutral_reviews() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -12523,7 +12584,7 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
   }
 
   // uint64 negative_reviews = 10;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
     if (this_._internal_negative_reviews() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -12532,7 +12593,7 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
   }
 
   // uint64 violation_count = 11;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
     if (this_._internal_violation_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -12541,7 +12602,7 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
   }
 
   // bool env_credit_cleared = 12;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
     if (this_._internal_env_credit_cleared() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -12550,7 +12611,7 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
   }
 
   // uint64 env_reset_count = 13;
-  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
     if (this_._internal_env_reset_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -12559,7 +12620,7 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
   }
 
   // uint64 last_env_changed_at_ms = 14;
-  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
     if (this_._internal_last_env_changed_at_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -12577,18 +12638,8 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
     }
   }
 
-  // string last_device_id = 16;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-    if (!this_._internal_last_device_id().empty()) {
-      const ::std::string& _s = this_._internal_last_device_id();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.TradeSellerCreditRecord.last_device_id");
-      target = stream->WriteStringMaybeAliased(16, _s, target);
-    }
-  }
-
   // string known_devices_json = 17;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (!this_._internal_known_devices_json().empty()) {
       const ::std::string& _s = this_._internal_known_devices_json();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -12598,7 +12649,7 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
   }
 
   // uint32 credit_score = 18;
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
     if (this_._internal_credit_score() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12607,7 +12658,7 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
   }
 
   // uint32 star_rating_tenths = 19;
-  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
     if (this_._internal_star_rating_tenths() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12616,7 +12667,7 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
   }
 
   // uint32 positive_rate_bps = 20;
-  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
     if (this_._internal_positive_rate_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12625,7 +12676,7 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
   }
 
   // string risk_tier = 21;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (!this_._internal_risk_tier().empty()) {
       const ::std::string& _s = this_._internal_risk_tier();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -12635,11 +12686,31 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
   }
 
   // uint64 updated_ms = 22;
-  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
     if (this_._internal_updated_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
           22, this_._internal_updated_ms(), target);
+    }
+  }
+
+  // string known_networks_json = 23;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (!this_._internal_known_networks_json().empty()) {
+      const ::std::string& _s = this_._internal_known_networks_json();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.TradeSellerCreditRecord.known_networks_json");
+      target = stream->WriteStringMaybeAliased(23, _s, target);
+    }
+  }
+
+  // string cleared_credit_json = 24;
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (!this_._internal_cleared_credit_json().empty()) {
+      const ::std::string& _s = this_._internal_cleared_credit_json();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.TradeSellerCreditRecord.cleared_credit_json");
+      target = stream->WriteStringMaybeAliased(24, _s, target);
     }
   }
 
@@ -12683,143 +12754,150 @@ PROTOBUF_NOINLINE void TradeSellerCreditRecord::Clear() {
                                         this_._internal_last_ip());
       }
     }
-    // string last_device_id = 16;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (!this_._internal_last_device_id().empty()) {
-        total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_last_device_id());
-      }
-    }
     // string known_devices_json = 17;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!this_._internal_known_devices_json().empty()) {
         total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_known_devices_json());
       }
     }
     // string risk_tier = 21;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (!this_._internal_risk_tier().empty()) {
         total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_risk_tier());
       }
     }
-    // uint64 seller_player_id = 1;
+    // string known_networks_json = 23;
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (!this_._internal_known_networks_json().empty()) {
+        total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_known_networks_json());
+      }
+    }
+    // string cleared_credit_json = 24;
     if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (!this_._internal_cleared_credit_json().empty()) {
+        total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_cleared_credit_json());
+      }
+    }
+    // uint64 seller_player_id = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_seller_player_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_seller_player_id());
       }
     }
     // uint64 owner_revision = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_owner_revision() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_owner_revision());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint64 ownership_changed_at_ms = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_ownership_changed_at_ms() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_ownership_changed_at_ms());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint64 epoch_started_at_ms = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_epoch_started_at_ms() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_epoch_started_at_ms());
       }
     }
     // uint64 completed_orders = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_completed_orders() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_completed_orders());
       }
     }
     // uint64 positive_reviews = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_positive_reviews() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_positive_reviews());
       }
     }
     // uint64 neutral_reviews = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (this_._internal_neutral_reviews() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_neutral_reviews());
       }
     }
     // uint64 negative_reviews = 10;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_negative_reviews() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_negative_reviews());
       }
     }
     // uint64 violation_count = 11;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (this_._internal_violation_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_violation_count());
       }
     }
     // bool ownership_changed = 4;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (this_._internal_ownership_changed() != 0) {
         total_size += 2;
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
     // bool env_credit_cleared = 12;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_env_credit_cleared() != 0) {
         total_size += 2;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x003f0000U)) {
     // uint32 credit_score = 18;
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (this_._internal_credit_score() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_credit_score());
       }
     }
     // uint64 env_reset_count = 13;
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (this_._internal_env_reset_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_env_reset_count());
       }
     }
     // uint64 last_env_changed_at_ms = 14;
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (this_._internal_last_env_changed_at_ms() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_last_env_changed_at_ms());
       }
     }
     // uint32 star_rating_tenths = 19;
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (this_._internal_star_rating_tenths() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_star_rating_tenths());
       }
     }
     // uint32 positive_rate_bps = 20;
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
       if (this_._internal_positive_rate_bps() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_positive_rate_bps());
       }
     }
     // uint64 updated_ms = 22;
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
       if (this_._internal_updated_ms() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_updated_ms());
@@ -12863,15 +12941,6 @@ void TradeSellerCreditRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (!from._internal_last_device_id().empty()) {
-        _this->_internal_set_last_device_id(from._internal_last_device_id());
-      } else {
-        if (_this->_impl_.last_device_id_.IsDefault()) {
-          _this->_internal_set_last_device_id("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (!from._internal_known_devices_json().empty()) {
         _this->_internal_set_known_devices_json(from._internal_known_devices_json());
       } else {
@@ -12880,7 +12949,7 @@ void TradeSellerCreditRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (!from._internal_risk_tier().empty()) {
         _this->_internal_set_risk_tier(from._internal_risk_tier());
       } else {
@@ -12889,91 +12958,109 @@ void TradeSellerCreditRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (!from._internal_known_networks_json().empty()) {
+        _this->_internal_set_known_networks_json(from._internal_known_networks_json());
+      } else {
+        if (_this->_impl_.known_networks_json_.IsDefault()) {
+          _this->_internal_set_known_networks_json("");
+        }
+      }
+    }
     if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (!from._internal_cleared_credit_json().empty()) {
+        _this->_internal_set_cleared_credit_json(from._internal_cleared_credit_json());
+      } else {
+        if (_this->_impl_.cleared_credit_json_.IsDefault()) {
+          _this->_internal_set_cleared_credit_json("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_seller_player_id() != 0) {
         _this->_impl_.seller_player_id_ = from._impl_.seller_player_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_owner_revision() != 0) {
         _this->_impl_.owner_revision_ = from._impl_.owner_revision_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
-      if (from._internal_ownership_changed_at_ms() != 0) {
-        _this->_impl_.ownership_changed_at_ms_ = from._impl_.ownership_changed_at_ms_;
       }
     }
   }
   if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (from._internal_ownership_changed_at_ms() != 0) {
+        _this->_impl_.ownership_changed_at_ms_ = from._impl_.ownership_changed_at_ms_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_epoch_started_at_ms() != 0) {
         _this->_impl_.epoch_started_at_ms_ = from._impl_.epoch_started_at_ms_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_completed_orders() != 0) {
         _this->_impl_.completed_orders_ = from._impl_.completed_orders_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_positive_reviews() != 0) {
         _this->_impl_.positive_reviews_ = from._impl_.positive_reviews_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (from._internal_neutral_reviews() != 0) {
         _this->_impl_.neutral_reviews_ = from._impl_.neutral_reviews_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (from._internal_negative_reviews() != 0) {
         _this->_impl_.negative_reviews_ = from._impl_.negative_reviews_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (from._internal_violation_count() != 0) {
         _this->_impl_.violation_count_ = from._impl_.violation_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (from._internal_ownership_changed() != 0) {
         _this->_impl_.ownership_changed_ = from._impl_.ownership_changed_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (from._internal_env_credit_cleared() != 0) {
         _this->_impl_.env_credit_cleared_ = from._impl_.env_credit_cleared_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x003f0000U)) {
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (from._internal_credit_score() != 0) {
         _this->_impl_.credit_score_ = from._impl_.credit_score_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (from._internal_env_reset_count() != 0) {
         _this->_impl_.env_reset_count_ = from._impl_.env_reset_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (from._internal_last_env_changed_at_ms() != 0) {
         _this->_impl_.last_env_changed_at_ms_ = from._impl_.last_env_changed_at_ms_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (from._internal_star_rating_tenths() != 0) {
         _this->_impl_.star_rating_tenths_ = from._impl_.star_rating_tenths_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
       if (from._internal_positive_rate_bps() != 0) {
         _this->_impl_.positive_rate_bps_ = from._impl_.positive_rate_bps_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
       if (from._internal_updated_ms() != 0) {
         _this->_impl_.updated_ms_ = from._impl_.updated_ms_;
       }
@@ -13000,9 +13087,10 @@ void TradeSellerCreditRecord::InternalSwap(TradeSellerCreditRecord* PROTOBUF_RES
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.owner_account_, &other->_impl_.owner_account_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.last_ip_, &other->_impl_.last_ip_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.last_device_id_, &other->_impl_.last_device_id_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.known_devices_json_, &other->_impl_.known_devices_json_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.risk_tier_, &other->_impl_.risk_tier_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.known_networks_json_, &other->_impl_.known_networks_json_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.cleared_credit_json_, &other->_impl_.cleared_credit_json_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(TradeSellerCreditRecord, _impl_.updated_ms_)
       + sizeof(TradeSellerCreditRecord::_impl_.updated_ms_)
@@ -13012,331 +13100,6 @@ void TradeSellerCreditRecord::InternalSwap(TradeSellerCreditRecord* PROTOBUF_RES
 }
 
 ::google::protobuf::Metadata TradeSellerCreditRecord::GetMetadata() const {
-  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
-}
-// ===================================================================
-
-TradeSellerCompletedOrderRecord::TradeSellerCompletedOrderRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(arena, TradeSellerCompletedOrderRecord_get_class_data()) {
-#else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(arena) {
-#endif  // PROTOBUF_CUSTOM_VTABLE
-  SharedCtor(arena);
-  // @@protoc_insertion_point(arena_constructor:trade.TradeSellerCompletedOrderRecord)
-}
-PROTOBUF_NDEBUG_INLINE TradeSellerCompletedOrderRecord::Impl_::Impl_(
-    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
-    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-    [[maybe_unused]] const ::trade::TradeSellerCompletedOrderRecord& from_msg)
-      : _has_bits_{from._has_bits_},
-        _cached_size_{0},
-        order_id_(arena, from.order_id_) {}
-
-TradeSellerCompletedOrderRecord::TradeSellerCompletedOrderRecord(
-    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
-    const TradeSellerCompletedOrderRecord& from)
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(arena, TradeSellerCompletedOrderRecord_get_class_data()) {
-
-#else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(arena) {
-#endif  // PROTOBUF_CUSTOM_VTABLE
-  TradeSellerCompletedOrderRecord* const _this = this;
-  (void)_this;
-  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
-      from._internal_metadata_);
-  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
-  ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, record_id_),
-           reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, record_id_),
-           offsetof(Impl_, created_ms_) -
-               offsetof(Impl_, record_id_) +
-               sizeof(Impl_::created_ms_));
-
-  // @@protoc_insertion_point(copy_constructor:trade.TradeSellerCompletedOrderRecord)
-}
-PROTOBUF_NDEBUG_INLINE TradeSellerCompletedOrderRecord::Impl_::Impl_(
-    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
-    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0},
-        order_id_(arena) {}
-
-inline void TradeSellerCompletedOrderRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
-  new (&_impl_) Impl_(internal_visibility(), arena);
-  ::memset(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, record_id_),
-           0,
-           offsetof(Impl_, created_ms_) -
-               offsetof(Impl_, record_id_) +
-               sizeof(Impl_::created_ms_));
-}
-TradeSellerCompletedOrderRecord::~TradeSellerCompletedOrderRecord() {
-  // @@protoc_insertion_point(destructor:trade.TradeSellerCompletedOrderRecord)
-  SharedDtor(*this);
-}
-inline void TradeSellerCompletedOrderRecord::SharedDtor(MessageLite& self) {
-  TradeSellerCompletedOrderRecord& this_ = static_cast<TradeSellerCompletedOrderRecord&>(self);
-  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
-    this_.CheckHasBitConsistency();
-  }
-  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
-  ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.order_id_.Destroy();
-  this_._impl_.~Impl_();
-}
-
-#ifndef PROTOBUF_MESSAGE_GLOBALS
-PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
-    ::google::protobuf::internal::ClassDataFull TradeSellerCompletedOrderRecord_class_data_ =
-        TradeSellerCompletedOrderRecord::InternalGenerateClassData_(TradeSellerCompletedOrderRecord_globals_._default);
-
-PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
-TradeSellerCompletedOrderRecord::GetClassData() const {
-  ::google::protobuf::internal::PrefetchToLocalCache(&TradeSellerCompletedOrderRecord_class_data_);
-  ::google::protobuf::internal::PrefetchToLocalCache(TradeSellerCompletedOrderRecord_class_data_.tc_table);
-  return TradeSellerCompletedOrderRecord_class_data_.base();
-}
-#else
-PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
-TradeSellerCompletedOrderRecord::GetClassData() const {
-  ::google::protobuf::internal::PrefetchToLocalCache(&TradeSellerCompletedOrderRecord_globals_);
-  ::google::protobuf::internal::PrefetchToLocalCache(
-      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&TradeSellerCompletedOrderRecord_globals_));
-  return TradeSellerCompletedOrderRecord_globals_.GetClassData();
-}
-#endif  // !PROTOBUF_MESSAGE_GLOBALS
-#ifndef PROTOBUF_MESSAGE_GLOBALS
-PROTOBUF_CONSTINIT
-PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const TradeSellerCompletedOrderRecord::ParseTableT_
-    TradeSellerCompletedOrderRecord::_table_ =
-        TradeSellerCompletedOrderRecord::InternalGenerateParseTable_(TradeSellerCompletedOrderRecord_class_data_.base());
-#endif  // !PROTOBUF_MESSAGE_GLOBALS
-PROTOBUF_NOINLINE void TradeSellerCompletedOrderRecord::Clear() {
-// @@protoc_insertion_point(message_clear_start:trade.TradeSellerCompletedOrderRecord)
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  ::uint32_t cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  cached_has_bits = _impl_._has_bits_[0];
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    _impl_.order_id_.ClearNonDefaultToEmpty();
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001eU)) {
-    ::memset(&_impl_.record_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.created_ms_) -
-        reinterpret_cast<char*>(&_impl_.record_id_)) + sizeof(_impl_.created_ms_));
-  }
-  _impl_._has_bits_.Clear();
-  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
-}
-
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-::uint8_t* PROTOBUF_NONNULL TradeSellerCompletedOrderRecord::_InternalSerialize(
-    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
-    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
-  const TradeSellerCompletedOrderRecord& this_ = static_cast<const TradeSellerCompletedOrderRecord&>(base);
-#else   // PROTOBUF_CUSTOM_VTABLE
-::uint8_t* PROTOBUF_NONNULL TradeSellerCompletedOrderRecord::_InternalSerialize(
-    ::uint8_t* PROTOBUF_NONNULL target,
-    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
-  const TradeSellerCompletedOrderRecord& this_ = *this;
-#endif  // PROTOBUF_CUSTOM_VTABLE
-  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
-    this_.CheckHasBitConsistency();
-  }
-  // @@protoc_insertion_point(serialize_to_array_start:trade.TradeSellerCompletedOrderRecord)
-  ::uint32_t cached_has_bits = 0;
-  (void)cached_has_bits;
-
-  cached_has_bits = this_._impl_._has_bits_[0];
-  // uint64 record_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (this_._internal_record_id() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
-          1, this_._internal_record_id(), target);
-    }
-  }
-
-  // string order_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_order_id().empty()) {
-      const ::std::string& _s = this_._internal_order_id();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.TradeSellerCompletedOrderRecord.order_id");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
-  // uint64 seller_player_id = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-    if (this_._internal_seller_player_id() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
-          3, this_._internal_seller_player_id(), target);
-    }
-  }
-
-  // uint64 owner_revision = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-    if (this_._internal_owner_revision() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
-          4, this_._internal_owner_revision(), target);
-    }
-  }
-
-  // uint64 created_ms = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-    if (this_._internal_created_ms() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
-          5, this_._internal_created_ms(), target);
-    }
-  }
-
-  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
-    target =
-        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
-            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
-  }
-  // @@protoc_insertion_point(serialize_to_array_end:trade.TradeSellerCompletedOrderRecord)
-  return target;
-}
-
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-::size_t TradeSellerCompletedOrderRecord::ByteSizeLong(const MessageLite& base) {
-  const TradeSellerCompletedOrderRecord& this_ = static_cast<const TradeSellerCompletedOrderRecord&>(base);
-#else   // PROTOBUF_CUSTOM_VTABLE
-::size_t TradeSellerCompletedOrderRecord::ByteSizeLong() const {
-  const TradeSellerCompletedOrderRecord& this_ = *this;
-#endif  // PROTOBUF_CUSTOM_VTABLE
-  // @@protoc_insertion_point(message_byte_size_start:trade.TradeSellerCompletedOrderRecord)
-  ::size_t total_size = 0;
-
-  ::uint32_t cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void)cached_has_bits;
-
-  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
-  cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
-    // string order_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_order_id().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_order_id());
-      }
-    }
-    // uint64 record_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (this_._internal_record_id() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
-            this_._internal_record_id());
-      }
-    }
-    // uint64 seller_player_id = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (this_._internal_seller_player_id() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
-            this_._internal_seller_player_id());
-      }
-    }
-    // uint64 owner_revision = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (this_._internal_owner_revision() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
-            this_._internal_owner_revision());
-      }
-    }
-    // uint64 created_ms = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (this_._internal_created_ms() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
-            this_._internal_created_ms());
-      }
-    }
-  }
-  return this_.MaybeComputeUnknownFieldsSize(total_size,
-                                             &this_._impl_._cached_size_);
-}
-
-void TradeSellerCompletedOrderRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
-                      const ::google::protobuf::MessageLite& from_msg) {
-   auto* const _this = static_cast<TradeSellerCompletedOrderRecord*>(&to_msg);
-  auto& from = static_cast<const TradeSellerCompletedOrderRecord&>(from_msg);
-  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
-    from.CheckHasBitConsistency();
-  }
-  // @@protoc_insertion_point(class_specific_merge_from_start:trade.TradeSellerCompletedOrderRecord)
-  ABSL_DCHECK_NE(&from, _this);
-  ::uint32_t cached_has_bits = 0;
-  (void)cached_has_bits;
-
-  cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_order_id().empty()) {
-        _this->_internal_set_order_id(from._internal_order_id());
-      } else {
-        if (_this->_impl_.order_id_.IsDefault()) {
-          _this->_internal_set_order_id("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (from._internal_record_id() != 0) {
-        _this->_impl_.record_id_ = from._impl_.record_id_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (from._internal_seller_player_id() != 0) {
-        _this->_impl_.seller_player_id_ = from._impl_.seller_player_id_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (from._internal_owner_revision() != 0) {
-        _this->_impl_.owner_revision_ = from._impl_.owner_revision_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (from._internal_created_ms() != 0) {
-        _this->_impl_.created_ms_ = from._impl_.created_ms_;
-      }
-    }
-  }
-  _this->_impl_._has_bits_[0] |= cached_has_bits;
-  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
-      from._internal_metadata_);
-}
-
-void TradeSellerCompletedOrderRecord::CopyFrom(const TradeSellerCompletedOrderRecord& from) {
-  // @@protoc_insertion_point(class_specific_copy_from_start:trade.TradeSellerCompletedOrderRecord)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-
-void TradeSellerCompletedOrderRecord::InternalSwap(TradeSellerCompletedOrderRecord* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
-  using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
-  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
-  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.order_id_, &other->_impl_.order_id_, arena);
-  ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(TradeSellerCompletedOrderRecord, _impl_.created_ms_)
-      + sizeof(TradeSellerCompletedOrderRecord::_impl_.created_ms_)
-      - PROTOBUF_FIELD_OFFSET(TradeSellerCompletedOrderRecord, _impl_.record_id_)>(
-          reinterpret_cast<char*>(&_impl_.record_id_),
-          reinterpret_cast<char*>(&other->_impl_.record_id_));
-}
-
-::google::protobuf::Metadata TradeSellerCompletedOrderRecord::GetMetadata() const {
   return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
 }
 // ===================================================================
@@ -13377,11 +13140,11 @@ TradeSellerReviewRecord::TradeSellerReviewRecord(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
   ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, review_id_),
+               offsetof(Impl_, seller_player_id_),
            reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, review_id_),
+               offsetof(Impl_, seller_player_id_),
            offsetof(Impl_, created_ms_) -
-               offsetof(Impl_, review_id_) +
+               offsetof(Impl_, seller_player_id_) +
                sizeof(Impl_::created_ms_));
 
   // @@protoc_insertion_point(copy_constructor:trade.TradeSellerReviewRecord)
@@ -13399,10 +13162,10 @@ PROTOBUF_NDEBUG_INLINE TradeSellerReviewRecord::Impl_::Impl_(
 inline void TradeSellerReviewRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
   ::memset(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, review_id_),
+               offsetof(Impl_, seller_player_id_),
            0,
            offsetof(Impl_, created_ms_) -
-               offsetof(Impl_, review_id_) +
+               offsetof(Impl_, seller_player_id_) +
                sizeof(Impl_::created_ms_));
 }
 TradeSellerReviewRecord::~TradeSellerReviewRecord() {
@@ -13476,14 +13239,14 @@ PROTOBUF_NOINLINE void TradeSellerReviewRecord::Clear() {
     }
   }
   if (BatchCheckHasBit(cached_has_bits, 0x000000e0U)) {
-    ::memset(&_impl_.review_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.seller_owner_revision_) -
-        reinterpret_cast<char*>(&_impl_.review_id_)) + sizeof(_impl_.seller_owner_revision_));
+    ::memset(&_impl_.seller_player_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.buyer_player_id_) -
+        reinterpret_cast<char*>(&_impl_.seller_player_id_)) + sizeof(_impl_.buyer_player_id_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
-    ::memset(&_impl_.buyer_player_id_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
+    ::memset(&_impl_.rating_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.created_ms_) -
-        reinterpret_cast<char*>(&_impl_.buyer_player_id_)) + sizeof(_impl_.created_ms_));
+        reinterpret_cast<char*>(&_impl_.rating_)) + sizeof(_impl_.created_ms_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -13508,15 +13271,6 @@ PROTOBUF_NOINLINE void TradeSellerReviewRecord::Clear() {
   (void)cached_has_bits;
 
   cached_has_bits = this_._impl_._has_bits_[0];
-  // uint64 review_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-    if (this_._internal_review_id() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
-          1, this_._internal_review_id(), target);
-    }
-  }
-
   // string order_id = 2;
   if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_order_id().empty()) {
@@ -13528,7 +13282,7 @@ PROTOBUF_NOINLINE void TradeSellerReviewRecord::Clear() {
   }
 
   // uint64 seller_player_id = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_seller_player_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -13537,7 +13291,7 @@ PROTOBUF_NOINLINE void TradeSellerReviewRecord::Clear() {
   }
 
   // uint64 seller_owner_revision = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_seller_owner_revision() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -13546,7 +13300,7 @@ PROTOBUF_NOINLINE void TradeSellerReviewRecord::Clear() {
   }
 
   // uint64 buyer_player_id = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_buyer_player_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -13585,7 +13339,7 @@ PROTOBUF_NOINLINE void TradeSellerReviewRecord::Clear() {
   }
 
   // uint32 rating = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_rating() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -13594,7 +13348,7 @@ PROTOBUF_NOINLINE void TradeSellerReviewRecord::Clear() {
   }
 
   // bool counted_for_score = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_counted_for_score() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -13613,7 +13367,7 @@ PROTOBUF_NOINLINE void TradeSellerReviewRecord::Clear() {
   }
 
   // uint64 created_ms = 12;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_created_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -13682,51 +13436,44 @@ PROTOBUF_NOINLINE void TradeSellerReviewRecord::Clear() {
                                         this_._internal_comment());
       }
     }
-    // uint64 review_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (this_._internal_review_id() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
-            this_._internal_review_id());
-      }
-    }
     // uint64 seller_player_id = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_seller_player_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_seller_player_id());
       }
     }
     // uint64 seller_owner_revision = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_seller_owner_revision() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_seller_owner_revision());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
     // uint64 buyer_player_id = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_buyer_player_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_buyer_player_id());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
     // uint32 rating = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_rating() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_rating());
       }
     }
     // bool counted_for_score = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_counted_for_score() != 0) {
         total_size += 2;
       }
     }
     // uint64 created_ms = 12;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_created_ms() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_created_ms());
@@ -13797,38 +13544,33 @@ void TradeSellerReviewRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (from._internal_review_id() != 0) {
-        _this->_impl_.review_id_ = from._impl_.review_id_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_seller_player_id() != 0) {
         _this->_impl_.seller_player_id_ = from._impl_.seller_player_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_seller_owner_revision() != 0) {
         _this->_impl_.seller_owner_revision_ = from._impl_.seller_owner_revision_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_buyer_player_id() != 0) {
         _this->_impl_.buyer_player_id_ = from._impl_.buyer_player_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_rating() != 0) {
         _this->_impl_.rating_ = from._impl_.rating_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_counted_for_score() != 0) {
         _this->_impl_.counted_for_score_ = from._impl_.counted_for_score_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_created_ms() != 0) {
         _this->_impl_.created_ms_ = from._impl_.created_ms_;
       }
@@ -13861,9 +13603,9 @@ void TradeSellerReviewRecord::InternalSwap(TradeSellerReviewRecord* PROTOBUF_RES
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.created_ms_)
       + sizeof(TradeSellerReviewRecord::_impl_.created_ms_)
-      - PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.review_id_)>(
-          reinterpret_cast<char*>(&_impl_.review_id_),
-          reinterpret_cast<char*>(&other->_impl_.review_id_));
+      - PROTOBUF_FIELD_OFFSET(TradeSellerReviewRecord, _impl_.seller_player_id_)>(
+          reinterpret_cast<char*>(&_impl_.seller_player_id_),
+          reinterpret_cast<char*>(&other->_impl_.seller_player_id_));
 }
 
 ::google::protobuf::Metadata TradeSellerReviewRecord::GetMetadata() const {
@@ -13886,10 +13628,15 @@ PROTOBUF_NDEBUG_INLINE TradeSellerViolationRecord::Impl_::Impl_(
     [[maybe_unused]] const ::trade::TradeSellerViolationRecord& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        case_id_(arena, from.case_id_),
-        order_id_(arena, from.order_id_),
         seller_account_(arena, from.seller_account_),
-        reason_(arena, from.reason_) {}
+        reason_(arena, from.reason_),
+        operator__(arena, from.operator__),
+        approver_(arena, from.approver_),
+        approval_id_(arena, from.approval_id_),
+        revoke_reason_(arena, from.revoke_reason_),
+        revoke_operator_(arena, from.revoke_operator_),
+        revoke_approver_(arena, from.revoke_approver_),
+        revoke_approval_id_(arena, from.revoke_approval_id_) {}
 
 TradeSellerViolationRecord::TradeSellerViolationRecord(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -13906,12 +13653,12 @@ TradeSellerViolationRecord::TradeSellerViolationRecord(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
   ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, violation_id_),
+               offsetof(Impl_, seller_player_id_),
            reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, violation_id_),
-           offsetof(Impl_, recorded_ms_) -
-               offsetof(Impl_, violation_id_) +
-               sizeof(Impl_::recorded_ms_));
+               offsetof(Impl_, seller_player_id_),
+           offsetof(Impl_, revoked_ms_) -
+               offsetof(Impl_, seller_player_id_) +
+               sizeof(Impl_::revoked_ms_));
 
   // @@protoc_insertion_point(copy_constructor:trade.TradeSellerViolationRecord)
 }
@@ -13919,19 +13666,24 @@ PROTOBUF_NDEBUG_INLINE TradeSellerViolationRecord::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        case_id_(arena),
-        order_id_(arena),
         seller_account_(arena),
-        reason_(arena) {}
+        reason_(arena),
+        operator__(arena),
+        approver_(arena),
+        approval_id_(arena),
+        revoke_reason_(arena),
+        revoke_operator_(arena),
+        revoke_approver_(arena),
+        revoke_approval_id_(arena) {}
 
 inline void TradeSellerViolationRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
   ::memset(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, violation_id_),
+               offsetof(Impl_, seller_player_id_),
            0,
-           offsetof(Impl_, recorded_ms_) -
-               offsetof(Impl_, violation_id_) +
-               sizeof(Impl_::recorded_ms_));
+           offsetof(Impl_, revoked_ms_) -
+               offsetof(Impl_, seller_player_id_) +
+               sizeof(Impl_::revoked_ms_));
 }
 TradeSellerViolationRecord::~TradeSellerViolationRecord() {
   // @@protoc_insertion_point(destructor:trade.TradeSellerViolationRecord)
@@ -13944,10 +13696,15 @@ inline void TradeSellerViolationRecord::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.case_id_.Destroy();
-  this_._impl_.order_id_.Destroy();
   this_._impl_.seller_account_.Destroy();
   this_._impl_.reason_.Destroy();
+  this_._impl_.operator__.Destroy();
+  this_._impl_.approver_.Destroy();
+  this_._impl_.approval_id_.Destroy();
+  this_._impl_.revoke_reason_.Destroy();
+  this_._impl_.revoke_operator_.Destroy();
+  this_._impl_.revoke_approver_.Destroy();
+  this_._impl_.revoke_approval_id_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -13985,24 +13742,39 @@ PROTOBUF_NOINLINE void TradeSellerViolationRecord::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.case_id_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.order_id_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       _impl_.seller_account_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       _impl_.reason_.ClearNonDefaultToEmpty();
     }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      _impl_.operator__.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      _impl_.approver_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      _impl_.approval_id_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      _impl_.revoke_reason_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      _impl_.revoke_operator_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      _impl_.revoke_approver_.ClearNonDefaultToEmpty();
+    }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000f0U)) {
-    ::memset(&_impl_.violation_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.recorded_ms_) -
-        reinterpret_cast<char*>(&_impl_.violation_id_)) + sizeof(_impl_.recorded_ms_));
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    _impl_.revoke_approval_id_.ClearNonDefaultToEmpty();
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00003e00U)) {
+    ::memset(&_impl_.seller_player_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.revoked_ms_) -
+        reinterpret_cast<char*>(&_impl_.seller_player_id_)) + sizeof(_impl_.revoked_ms_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -14027,37 +13799,8 @@ PROTOBUF_NOINLINE void TradeSellerViolationRecord::Clear() {
   (void)cached_has_bits;
 
   cached_has_bits = this_._impl_._has_bits_[0];
-  // uint64 violation_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-    if (this_._internal_violation_id() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
-          1, this_._internal_violation_id(), target);
-    }
-  }
-
-  // string case_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_case_id().empty()) {
-      const ::std::string& _s = this_._internal_case_id();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.TradeSellerViolationRecord.case_id");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
-  // string order_id = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_order_id().empty()) {
-      const ::std::string& _s = this_._internal_order_id();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.TradeSellerViolationRecord.order_id");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
   // uint64 seller_player_id = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_seller_player_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -14066,7 +13809,7 @@ PROTOBUF_NOINLINE void TradeSellerViolationRecord::Clear() {
   }
 
   // uint64 seller_owner_revision = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_seller_owner_revision() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -14075,7 +13818,7 @@ PROTOBUF_NOINLINE void TradeSellerViolationRecord::Clear() {
   }
 
   // string seller_account = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_seller_account().empty()) {
       const ::std::string& _s = this_._internal_seller_account();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -14085,7 +13828,7 @@ PROTOBUF_NOINLINE void TradeSellerViolationRecord::Clear() {
   }
 
   // string reason = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (!this_._internal_reason().empty()) {
       const ::std::string& _s = this_._internal_reason();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -14095,11 +13838,99 @@ PROTOBUF_NOINLINE void TradeSellerViolationRecord::Clear() {
   }
 
   // uint64 recorded_ms = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_recorded_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
           8, this_._internal_recorded_ms(), target);
+    }
+  }
+
+  // uint64 commerce_id = 9;
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (this_._internal_commerce_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          9, this_._internal_commerce_id(), target);
+    }
+  }
+
+  // string operator = 10;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (!this_._internal_operator_().empty()) {
+      const ::std::string& _s = this_._internal_operator_();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.TradeSellerViolationRecord.operator");
+      target = stream->WriteStringMaybeAliased(10, _s, target);
+    }
+  }
+
+  // string approver = 11;
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (!this_._internal_approver().empty()) {
+      const ::std::string& _s = this_._internal_approver();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.TradeSellerViolationRecord.approver");
+      target = stream->WriteStringMaybeAliased(11, _s, target);
+    }
+  }
+
+  // string approval_id = 12;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (!this_._internal_approval_id().empty()) {
+      const ::std::string& _s = this_._internal_approval_id();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.TradeSellerViolationRecord.approval_id");
+      target = stream->WriteStringMaybeAliased(12, _s, target);
+    }
+  }
+
+  // uint64 revoked_ms = 13;
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (this_._internal_revoked_ms() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          13, this_._internal_revoked_ms(), target);
+    }
+  }
+
+  // string revoke_reason = 14;
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (!this_._internal_revoke_reason().empty()) {
+      const ::std::string& _s = this_._internal_revoke_reason();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.TradeSellerViolationRecord.revoke_reason");
+      target = stream->WriteStringMaybeAliased(14, _s, target);
+    }
+  }
+
+  // string revoke_operator = 15;
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (!this_._internal_revoke_operator().empty()) {
+      const ::std::string& _s = this_._internal_revoke_operator();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.TradeSellerViolationRecord.revoke_operator");
+      target = stream->WriteStringMaybeAliased(15, _s, target);
+    }
+  }
+
+  // string revoke_approver = 16;
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (!this_._internal_revoke_approver().empty()) {
+      const ::std::string& _s = this_._internal_revoke_approver();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.TradeSellerViolationRecord.revoke_approver");
+      target = stream->WriteStringMaybeAliased(16, _s, target);
+    }
+  }
+
+  // string revoke_approval_id = 17;
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (!this_._internal_revoke_approval_id().empty()) {
+      const ::std::string& _s = this_._internal_revoke_approval_id();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.TradeSellerViolationRecord.revoke_approval_id");
+      target = stream->WriteStringMaybeAliased(17, _s, target);
     }
   }
 
@@ -14129,60 +13960,104 @@ PROTOBUF_NOINLINE void TradeSellerViolationRecord::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string case_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_case_id().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_case_id());
-      }
-    }
-    // string order_id = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_order_id().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_order_id());
-      }
-    }
     // string seller_account = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_seller_account().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_seller_account());
       }
     }
     // string reason = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!this_._internal_reason().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_reason());
       }
     }
-    // uint64 violation_id = 1;
+    // string operator = 10;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (!this_._internal_operator_().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_operator_());
+      }
+    }
+    // string approver = 11;
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (!this_._internal_approver().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_approver());
+      }
+    }
+    // string approval_id = 12;
     if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (this_._internal_violation_id() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
-            this_._internal_violation_id());
+      if (!this_._internal_approval_id().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_approval_id());
+      }
+    }
+    // string revoke_reason = 14;
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (!this_._internal_revoke_reason().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_revoke_reason());
+      }
+    }
+    // string revoke_operator = 15;
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (!this_._internal_revoke_operator().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_revoke_operator());
+      }
+    }
+    // string revoke_approver = 16;
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (!this_._internal_revoke_approver().empty()) {
+        total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_revoke_approver());
+      }
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
+    // string revoke_approval_id = 17;
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (!this_._internal_revoke_approval_id().empty()) {
+        total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_revoke_approval_id());
       }
     }
     // uint64 seller_player_id = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_seller_player_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_seller_player_id());
       }
     }
     // uint64 seller_owner_revision = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_seller_owner_revision() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_seller_owner_revision());
       }
     }
     // uint64 recorded_ms = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_recorded_ms() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_recorded_ms());
+      }
+    }
+    // uint64 commerce_id = 9;
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+      if (this_._internal_commerce_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_commerce_id());
+      }
+    }
+    // uint64 revoked_ms = 13;
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+      if (this_._internal_revoked_ms() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_revoked_ms());
       }
     }
   }
@@ -14205,24 +14080,6 @@ void TradeSellerViolationRecord::MergeImpl(::google::protobuf::MessageLite& to_m
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_case_id().empty()) {
-        _this->_internal_set_case_id(from._internal_case_id());
-      } else {
-        if (_this->_impl_.case_id_.IsDefault()) {
-          _this->_internal_set_case_id("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_order_id().empty()) {
-        _this->_internal_set_order_id(from._internal_order_id());
-      } else {
-        if (_this->_impl_.order_id_.IsDefault()) {
-          _this->_internal_set_order_id("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!from._internal_seller_account().empty()) {
         _this->_internal_set_seller_account(from._internal_seller_account());
       } else {
@@ -14231,7 +14088,7 @@ void TradeSellerViolationRecord::MergeImpl(::google::protobuf::MessageLite& to_m
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!from._internal_reason().empty()) {
         _this->_internal_set_reason(from._internal_reason());
       } else {
@@ -14240,24 +14097,94 @@ void TradeSellerViolationRecord::MergeImpl(::google::protobuf::MessageLite& to_m
         }
       }
     }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (!from._internal_operator_().empty()) {
+        _this->_internal_set_operator_(from._internal_operator_());
+      } else {
+        if (_this->_impl_.operator__.IsDefault()) {
+          _this->_internal_set_operator_("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (!from._internal_approver().empty()) {
+        _this->_internal_set_approver(from._internal_approver());
+      } else {
+        if (_this->_impl_.approver_.IsDefault()) {
+          _this->_internal_set_approver("");
+        }
+      }
+    }
     if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (from._internal_violation_id() != 0) {
-        _this->_impl_.violation_id_ = from._impl_.violation_id_;
+      if (!from._internal_approval_id().empty()) {
+        _this->_internal_set_approval_id(from._internal_approval_id());
+      } else {
+        if (_this->_impl_.approval_id_.IsDefault()) {
+          _this->_internal_set_approval_id("");
+        }
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (!from._internal_revoke_reason().empty()) {
+        _this->_internal_set_revoke_reason(from._internal_revoke_reason());
+      } else {
+        if (_this->_impl_.revoke_reason_.IsDefault()) {
+          _this->_internal_set_revoke_reason("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (!from._internal_revoke_operator().empty()) {
+        _this->_internal_set_revoke_operator(from._internal_revoke_operator());
+      } else {
+        if (_this->_impl_.revoke_operator_.IsDefault()) {
+          _this->_internal_set_revoke_operator("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (!from._internal_revoke_approver().empty()) {
+        _this->_internal_set_revoke_approver(from._internal_revoke_approver());
+      } else {
+        if (_this->_impl_.revoke_approver_.IsDefault()) {
+          _this->_internal_set_revoke_approver("");
+        }
+      }
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (!from._internal_revoke_approval_id().empty()) {
+        _this->_internal_set_revoke_approval_id(from._internal_revoke_approval_id());
+      } else {
+        if (_this->_impl_.revoke_approval_id_.IsDefault()) {
+          _this->_internal_set_revoke_approval_id("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_seller_player_id() != 0) {
         _this->_impl_.seller_player_id_ = from._impl_.seller_player_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_seller_owner_revision() != 0) {
         _this->_impl_.seller_owner_revision_ = from._impl_.seller_owner_revision_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_recorded_ms() != 0) {
         _this->_impl_.recorded_ms_ = from._impl_.recorded_ms_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+      if (from._internal_commerce_id() != 0) {
+        _this->_impl_.commerce_id_ = from._impl_.commerce_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+      if (from._internal_revoked_ms() != 0) {
+        _this->_impl_.revoked_ms_ = from._impl_.revoked_ms_;
       }
     }
   }
@@ -14280,16 +14207,21 @@ void TradeSellerViolationRecord::InternalSwap(TradeSellerViolationRecord* PROTOB
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.case_id_, &other->_impl_.case_id_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.order_id_, &other->_impl_.order_id_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.seller_account_, &other->_impl_.seller_account_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.reason_, &other->_impl_.reason_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.operator__, &other->_impl_.operator__, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.approver_, &other->_impl_.approver_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.approval_id_, &other->_impl_.approval_id_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.revoke_reason_, &other->_impl_.revoke_reason_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.revoke_operator_, &other->_impl_.revoke_operator_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.revoke_approver_, &other->_impl_.revoke_approver_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.revoke_approval_id_, &other->_impl_.revoke_approval_id_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.recorded_ms_)
-      + sizeof(TradeSellerViolationRecord::_impl_.recorded_ms_)
-      - PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.violation_id_)>(
-          reinterpret_cast<char*>(&_impl_.violation_id_),
-          reinterpret_cast<char*>(&other->_impl_.violation_id_));
+      PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.revoked_ms_)
+      + sizeof(TradeSellerViolationRecord::_impl_.revoked_ms_)
+      - PROTOBUF_FIELD_OFFSET(TradeSellerViolationRecord, _impl_.seller_player_id_)>(
+          reinterpret_cast<char*>(&_impl_.seller_player_id_),
+          reinterpret_cast<char*>(&other->_impl_.seller_player_id_));
 }
 
 ::google::protobuf::Metadata TradeSellerViolationRecord::GetMetadata() const {

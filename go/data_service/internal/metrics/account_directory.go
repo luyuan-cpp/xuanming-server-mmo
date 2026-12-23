@@ -54,7 +54,8 @@ var (
 		Subsystem: subsystem,
 		Name:      "account_role_ref_held",
 		Help: "Stale create refs kept for review across all account shards (role row missing, committed evidence present or unreadable). " +
-			"They are skipped by the background sweep and rechecked in a small separate lane; every replica reports the same total, alert on max.",
+			"They are skipped by the background sweep and rechecked in a small separate lane; every replica reports the same total, alert on max. " +
+			"At most 10000 per account shard are counted.",
 	})
 
 	// 冷静期满超过 24 小时还没删完的注销账号数(各账号片合计,store.AccountDeletionsOverdue;docs/design/account-deletion.md §4.5)。
@@ -63,7 +64,8 @@ var (
 		Subsystem: subsystem,
 		Name:      "account_deletion_overdue",
 		Help: "Account deletions that became due more than 24h ago and are still unfinished, across all account shards " +
-			"(a role keeps being blocked, a ref is held for review, the executor is down). Every replica reports the same total; alert on max.",
+			"(a role keeps being blocked, a ref is held for review, the executor is down). Every replica reports the same total; alert on max. " +
+			"At most 10000 per account shard are counted.",
 	})
 
 	// 上面两个积压 gauge 最近一次数成的时刻(Unix 秒),count 取 BacklogCount* 常量。告警 DataServiceAccountDirectoryBacklogCountStale

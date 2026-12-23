@@ -8,7 +8,12 @@ message MailRecord {
   option (OptionTableName) = "mail_message";
   option (OptionPrimaryKey) = "mail_id";
   option (OptionUniqueKey) = "sender_kind,request_id";
-  option (OptionIndex) = "owner_player_id,mail_id;kind,expire_ms;guild_id,mail_id";
+  // 2026-12-22 从三条 (owner_player_id, mail_id)、(kind, expire_ms)、(guild_id, mail_id) 换成两条(docs/design/mail-system.md 同日一节):
+  // - idx_mail_message_0 (owner_player_id, guild_id, expire_ms):开信箱、发件封顶、删角收尾都从它进。个人邮件是 (收件人, 0, 到期),
+  //   系统邮件是 (0, 0, 到期),帮会邮件是 (0, 帮会, 到期):每一类只读有效的那几行,读不到别人的、别的帮的、过期的。
+  // - idx_mail_message_1 (work_shard, expire_ms):过期清理。原来以 kind 打头,到期时刻又都是「现在 + 固定天数」,全服的个人邮件都写在
+  //   同一段的末尾;换成片号打头,末尾变成 64 个,各副本也只读自己负责的片(docs/design/horizontal-scale-logical-db.md §8.7「片号列打头的索引」)。
+  option (OptionIndex) = "owner_player_id,guild_id,expire_ms;work_shard,expire_ms";
   uint64 mail_id = 1;
   uint64 owner_player_id = 2;
   uint64 guild_id = 3;
@@ -29,6 +34,9 @@ message MailRecord {
   string approval_id = 15;
   string proposer = 16;      // 发起人:身份提供方的主体(不是调用方服务名)
   string approver = 17;      // 批准人:与 proposer 不同
+  // 过期清理的片号:mail_id % 64(workshard.ShardOf),建信时写,之后不变。只写不读,不进扫描的列清单。
+  // 片数只能加不能减(docs/design/launch-irreversible-parameters.md 1.13)。
+  uint32 work_shard = 18;
 }
 // 发件判重收据(docs/design/mail-system.md §2.4):非活动邮件(定向、无附件的系统 / 帮会邮件)首次建信时与邮件行同事务写入,
 // 过期清理不删它。邮件行被清理之后同一 (sender_kind, request_id) 再来,仍按收据回原 mail_id、不再建第二封,
@@ -92,11 +100,17 @@ message MailCampaignShardRecord {
 message MailCampaignRecipientRecord {
   option (OptionTableName) = "mail_campaign_recipient";
   option (OptionPrimaryKey) = "sender_kind,campaign_id,manifest_generation,player_id";
+  // 开信箱按玩家找「名单里有我、还没过期」的活动(go/mail/internal/data/inbox.go inboxCandidates,2026-12-22)。
+  // 没有它就只能把历次活动全读一遍、逐个去查名单:活动行从不清理,读量跟着活动历史涨。
+  option (OptionIndex) = "player_id,expire_ms";
   uint32 sender_kind = 1;
   uint64 campaign_id = 2;
   uint64 manifest_generation = 3;
   uint64 player_id = 4;
   uint32 shard_index = 5;
+  // 活动行上同名两列的副本,导入时一起写。活动建好之后那两列不再变,所以不会分叉。
+  uint64 mail_id = 6;
+  uint64 expire_ms = 7;
 }
 message MailBoxRecord {
   option (OptionTableName) = "mail_box";
@@ -105,10 +119,14 @@ message MailBoxRecord {
   uint64 created_ms = 2;
 }
 // 个人行发件时创建；广播行仅在有交互时物化。pending/manual永不由到期清理删除。
+// TiDB 上按 player_id 哈希分 64 区(go/mail/internal/data/table_placement.go,docs/design/horizontal-scale-logical-db.md §8.7),
+// 所以 player_id 必须留在主键里;以后加唯一键也得含它。
 message MailStateRecord {
   option (OptionTableName) = "mail_state";
   option (OptionPrimaryKey) = "player_id,mail_id";
-  option (OptionIndex) = "mail_id,claim_state;claim_state,updated_ms";
+  // 2026-12-19 删掉 (claim_state, updated_ms):全仓没有语句读它,而每次读信、领取、删信都改 updated_ms,等于每次多写一条没人用的索引项
+  // (docs/design/horizontal-scale-logical-db.md §8.7「删掉没有读者的索引」)。
+  option (OptionIndex) = "mail_id,claim_state";
   uint64 player_id = 1;
   uint64 mail_id = 2;
   uint64 read_ms = 3;
@@ -136,9 +154,13 @@ enum MailAssetOpStatus {
   MAIL_ASSET_OP_MANUAL = 4;
   MAIL_ASSET_OP_ABANDONED = 5;
 }
+// TiDB 上按 player_id 哈希分 64 区(go/mail/internal/data/table_placement.go,docs/design/horizontal-scale-logical-db.md §8.7)。
+// 分区列必须在主键和唯一键里,所以主键是 (op_id, player_id) 而不是 op_id(2026-12-18):库只保证这一对不重复,
+// 「一个 op_id 只有一行」靠发号器发的 id 全局唯一(AGENTS.md §7 不变量 1)。按主键的语句都写 op_id = ? AND player_id = ?,只读一个分区。
+// 幂等与序号仍由唯一键 (player_id, stream, stream_epoch, seq) 保证,它以分区列打头,不受影响。
 message MailAssetOpRecord {
   option (OptionTableName) = "mail_asset_op";
-  option (OptionPrimaryKey) = "op_id";
+  option (OptionPrimaryKey) = "op_id,player_id";
   option (OptionUniqueKey) = "player_id,stream,stream_epoch,seq";
   // idx_mail_asset_op_0 = 重投到期扫描 (status, next_attempt_ms, op_id, player_id)(2026-11-11,缺口清单第 25 条):
   // op_id 让 ORDER BY next_attempt_ms, op_id 直接走索引顺序(加这一列时 TiDB 上主键还是非聚簇,不带它就要整段读完再排序;

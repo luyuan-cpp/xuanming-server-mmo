@@ -85,9 +85,17 @@ func (s *Service) decorateQueueState(ctx context.Context, viewer uint64, view *t
 		}
 		return
 	}
+	if tripped {
+		// 读成功但慢:这一份照常装饰,之后 queueStateBreakerWindow 内别人的视图一律按没在排下发。留一行日志,
+		// 否则那段时间里「队员收到的视图说没在排」无从查起(2026-12-18 组队凑人冒烟红在等 MATCH_QUEUED 推送,日志里没有任何线索)。
+		logx.WithContext(ctx).Errorf("[team] Party queue state read was slow; skipping queue decoration for %s player=%d team=%d elapsed=%s threshold=%s",
+			queueStateBreakerWindow, viewer, view.GetTeamId(), elapsed, queueStateSlowThreshold)
+	}
 	if state == constants.PartyQueueQueued || state == constants.PartyQueueMatched {
 		mode, err := s.starter.PartyQueueMode(ctx, viewer, view.GetTeamId())
 		if err != nil {
+			logx.WithContext(ctx).Errorf("[team] Failed to read party queue mode for view; view sent without queue decoration player=%d team=%d: %v",
+				viewer, view.GetTeamId(), err)
 			return
 		}
 		view.MatchMode = matchpb.MatchMode(mode)

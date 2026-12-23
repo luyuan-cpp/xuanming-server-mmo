@@ -35,7 +35,7 @@ static constexpr ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const* PROTOBUF_NU
     file_message_globals = nullptr;
 const char descriptor_table_protodef_equip_5ferror_5ftip_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
-    "\n\025equip_error_tip.proto*\251\t\n\013equip_error\022"
+    "\n\025equip_error_tip.proto*\306\t\n\013equip_error\022"
     "\022\n\016kEquip_errorOK\020\000\022\030\n\022kEquipItemNotFoun"
     "d\020\340\332\001\022\030\n\022kEquipNotEquipment\020\341\332\001\022\032\n\024kEqui"
     "pLevelNotEnough\020\342\332\001\022\031\n\023kEquipClassMismat"
@@ -65,14 +65,15 @@ const char descriptor_table_protodef_equip_5ferror_5ftip_2eproto[] ABSL_ATTRIBUT
     "\n\030kEquipLoadoutNameInvalid\020\203\333\001\022 \n\032kEquip"
     "LoadoutDuplicateItem\020\204\333\001\022\"\n\034kEquipLoadou"
     "tSlotUnavailable\020\205\333\001\022%\n\037kEquipLoadoutUnl"
-    "ockCountChanged\020\206\333\001B$\n\016com.game.tableZ\022g"
-    "enerated/pb/tableb\006proto3"
+    "ockCountChanged\020\206\333\001\022\033\n\025kEquipProxyFeeCha"
+    "nged\020\207\333\001B$\n\016com.game.tableZ\022generated/pb"
+    "/tableb\006proto3"
 };
 static ::absl::once_flag descriptor_table_equip_5ferror_5ftip_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_equip_5ferror_5ftip_2eproto = {
     false,
     false,
-    1265,
+    1294,
     descriptor_table_protodef_equip_5ferror_5ftip_2eproto,
     "equip_error_tip.proto",
     &descriptor_table_equip_5ferror_5ftip_2eproto_once,
@@ -91,7 +92,7 @@ equip_error_descriptor() {
   return file_level_enum_descriptors_equip_5ferror_5ftip_2eproto[0];
 }
 PROTOBUF_CONSTINIT const uint32_t equip_error_internal_data_[] = {
-    65536u, 2555904u, 28023u, 28015u, 28031u, 28007u, 28019u, 28027u, 28035u, 28003u, 28011u, 28017u, 28021u, 28025u, 28029u, 28033u, 28037u, 28001u, 28005u, 28009u, 28013u, 28016u, 28018u, 28020u, 28022u, 28024u, 28026u, 28028u, 28030u, 28032u, 28034u, 28036u, 28038u, 28000u, 28002u, 28004u, 28006u, 28008u, 28010u, 28012u, 28014u, };
+    65536u, 2621440u, 28024u, 28015u, 28032u, 28007u, 28020u, 28028u, 28036u, 28003u, 28011u, 28018u, 28022u, 28026u, 28030u, 28034u, 28038u, 28001u, 28005u, 28009u, 28013u, 28017u, 28019u, 28021u, 28023u, 28025u, 28027u, 28029u, 28031u, 28033u, 28035u, 28037u, 28039u, 28000u, 28002u, 28004u, 28006u, 28008u, 28010u, 28012u, 28014u, 28016u, };
 // @@protoc_insertion_point(namespace_scope)
 namespace google {
 namespace protobuf {

@@ -204,6 +204,8 @@ func newAssetChannel(c config.Config, db *sql.DB, ds dspb.DataServiceClient, rol
 		_ = rdb.Close()
 		return nil, err
 	}
+	// TiDB 档的 trade_asset_op 按玩家哈希分区(data.HashPartitions),重投与收据 ACK 的候选读只读本副本负责的分区;MySQL 档不分区。
+	ops.ConfigureHashPartitions(authoritysql.Backend(c.MySQL.Backend) != authoritysql.BackendMySQL)
 
 	opIDs, err := NewAssetOpIDSegment(c.IdSegment, ds, roles...)
 	if err != nil {
@@ -379,7 +381,8 @@ func maintenanceLeaderID() string {
 //
 // owns 是按片分工的归属判定(data.CleanupConf.Owns,缺口清单第 25 条第二批):生产传 ServiceContext.AssetOpCleanupOwner(),
 // 即重投循环与合同推进那份成员表;nil = 不分工,本副本清全部行(通道关着时就是这样)。
-func StartAssetOpCleanup(db *sql.DB, c config.AssetOpConf, owns func(key string) bool, roots ...*drainproof.Session) (stop func(), err error) {
+// hashPartitioned 表示这台库上的 trade_asset_op 是按玩家哈希分区建的(TiDB 档是,MySQL 档不是):为真时按片分工的候选读只读本副本负责的分区。
+func StartAssetOpCleanup(db *sql.DB, c config.AssetOpConf, hashPartitioned bool, owns func(key string) bool, roots ...*drainproof.Session) (stop func(), err error) {
 	if db == nil {
 		return nil, errors.New("trade: terminal asset op cleanup is missing the MySQL pool")
 	}
@@ -387,6 +390,7 @@ func StartAssetOpCleanup(db *sql.DB, c config.AssetOpConf, owns func(key string)
 	if err != nil {
 		return nil, fmt.Errorf("trade: terminal asset op cleanup setup failed: %w", err)
 	}
+	repo.ConfigureHashPartitions(hashPartitioned)
 	conf := cleanupConfFrom(c)
 	conf.Owns = owns
 	if len(roots) > 1 || (len(roots) == 1 && roots[0] == nil) {

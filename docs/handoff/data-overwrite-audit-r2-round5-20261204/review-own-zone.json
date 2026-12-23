@@ -94,6 +94,7 @@
     "没有改代码，也没有改设计文档（三条都由 r5-partition 改）。只新增并在 12-07 更新本结果文件 docs/handoff/data-overwrite-audit-r2-round5-20261204/review-own-zone.json，并在 C:\\Users\\luyua\\AppData\\Roaming\\Claude\\side-session-notes\\local_d31c9002-70c1-474c-ae5c-e7e953446882\\ 留了一份相同的副本。"
   ],
   "for_gemini": [
+    "2026-12-18 复核窗口核对：下面各条的改动已随 17b25fe83（12-10）提交进 main。已跑过的：CI「Go 全模块门禁」（逐模块 go build ./... 与 go test -count=1 ./...，main 上 fe2e71d89 为绿）覆盖 scene_manager、shared/leader 及其五个使用方、login 的全部单测，这些用例都不挂 integration 标签；告警契约测试 scene_manager_leader_candidacy_alerts_contract.tests.ps1 由「部署配置契约测试」在 7a42bd5f6 跑绿。还没人跑的只剩 go test -race 那一条（CI 不开 -race）和 promtool check rules。",
     "go/scene_manager 下：go build ./... ；go vet ./internal/logic/ ./internal/metrics/",
     "go/scene_manager 下：go test ./internal/logic/ -run \"OwnZone|PlayerLocationOwnerDead|PlayerLocationOwnerGone|DeadOwnerNotTakenOver|OwnerRegisteredInEtcd|WorldChannelOwnerGone|ChannelOwnerGoneRound|LazyReassign|ResolveScene_DeadOwner|Rebalance_|InitWorldScenes_NodeGone|DrainDeadOwner|RegistryRecheck|FullSync_Unreachable|LeaderCandidacy\" -v",
     "go/scene_manager 下再跑全包：go test ./internal/logic/ 与 go test ./internal/metrics/。knownNodes 是包级全局量，设计文档 §11.7 提醒：若有「死属主的频道没被搬走 / 没被收尾」的既有用例变红，先看死属主是否还留在镜像里，需要 etcdWithoutNodeForTest。",

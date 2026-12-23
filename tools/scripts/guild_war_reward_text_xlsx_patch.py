@@ -24,6 +24,7 @@ try:
     import openpyxl
 except ImportError as exc:  # pragma: no cover
     sys.exit(f"openpyxl is required: {exc}")
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 UI_XLSX = Path(__file__).resolve().parents[2] / "data" / "localization" / "UiText_Ui.xlsx"
 
@@ -74,6 +75,7 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
+    loaded_digest = file_digest(UI_XLSX)
     wb = openpyxl.load_workbook(UI_XLSX)
     ws = wb.worksheets[0]
     cols = header_index(ws)
@@ -107,7 +109,7 @@ def main() -> None:
     if args.dry_run:
         print(f"UiText_Ui.xlsx: would update {changed}")
         return
-    wb.save(UI_XLSX)
+    save_unless_changed(wb, UI_XLSX, loaded_digest)
 
     check = openpyxl.load_workbook(UI_XLSX, read_only=True).worksheets[0]
     got = {}

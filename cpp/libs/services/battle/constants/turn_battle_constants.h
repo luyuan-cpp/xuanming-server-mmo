@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 #include <cstddef>
 #include <cstdint>
 
@@ -195,6 +196,56 @@ inline constexpr uint64_t kBossHealBacklashPct = 6;          // 断疗反噬扣�
 inline constexpr uint64_t kBossDrummerDeathShockPct = 4;     // 鼓噪卫阵亡震荡扣除首领 4% 最大气血
 inline constexpr uint64_t kBossDualGuardHpKeepPct = 75;      // 双卫同阵两位核心护卫气血压缩至 75%
 
+// 怪物按入场等级缩放(首领试炼 2026-12-21 定,docs/planning/balance-round3-rules-20261221.md 第 7 项;
+// 营救与野外第四轮接入,docs/planning/balance-round4-rules-20261221.md):
+// Dungeon.scale_by_entry_level=1 的副本里,全部怪物的气血与力量按入场等级(队伍最高等级)在下表锚点间线性插值放大,
+// 困难档再乘 kBossTrialHard*Pct;Monster 表的数值是 15 级普通档的基准。85 级以上按 85 级算。
+// 锚点由仿真标定:每个等级的普通档首领,单人与三人都打 6 回合上下、剩余气血比例与 15 级相同(过程见设计文档)。
+// 1 级、9 级两个锚点是第四轮补的:以前 5 级以下按 5 级算,1～2 级进首领试炼必败;玩家 10 级才穿上带词条的装备、学到第二招
+// (物攻一次涨六成),而 5～10 级之间怪物一条直线往上长,6～9 级反而最难。护卫救援不看玩家等级:恒用免费预设,人物等级固定。
+struct EntryLevelScale {
+    uint32_t level = 0;
+    uint32_t healthPct = 0;
+    uint32_t strengthPct = 0;
+};
+inline constexpr std::array<EntryLevelScale, 10> kEntryLevelScales{{
+    {1, 5, 8}, {5, 30, 30}, {9, 50, 54}, {10, 70, 70}, {15, 100, 100},
+    {20, 143, 130}, {30, 221, 190}, {45, 343, 275}, {60, 473, 370}, {85, 680, 520},
+}};
+inline constexpr uint32_t kBossTrialHardHealthPct = 135;   // 困难档气血再 ×1.35(单人约 8 回合)
+inline constexpr uint32_t kBossTrialHardStrengthPct = 120; // 困难档力量再 ×1.2
+
+// 按入场等级取缩放百分比(health 为 true 取气血,否则取力量)。整数插值,与仿真器 entry_level_scale_pct 逐位一致。
+constexpr uint32_t EntryLevelScalePct(uint32_t level, bool health) {
+    const auto pct = [health](const EntryLevelScale& anchor) { return health ? anchor.healthPct : anchor.strengthPct; };
+    if (level <= kEntryLevelScales.front().level) {
+        return pct(kEntryLevelScales.front());
+    }
+    for (std::size_t i = 1; i < kEntryLevelScales.size(); ++i) {
+        const auto& lo = kEntryLevelScales[i - 1];
+        const auto& hi = kEntryLevelScales[i];
+        if (level <= hi.level) {
+            return pct(lo) + (pct(hi) - pct(lo)) * (level - lo.level) / (hi.level - lo.level);
+        }
+    }
+    return pct(kEntryLevelScales.back());
+}
+
+static_assert(
+    [] {
+        for (std::size_t i = 1; i < kEntryLevelScales.size(); ++i) {
+            const auto& lo = kEntryLevelScales[i - 1];
+            const auto& hi = kEntryLevelScales[i];
+            if (hi.level <= lo.level || hi.healthPct < lo.healthPct || hi.strengthPct < lo.strengthPct) {
+                return false;
+            }
+        }
+        return true;
+    }(),
+    "kEntryLevelScales: levels must ascend and percentages must not decrease");
+static_assert(EntryLevelScalePct(15, true) == 100 && EntryLevelScalePct(15, false) == 100,
+              "Monster table values are the level-15 normal baseline");
+
 // BATTLE_EVENT_BOSS_MECHANIC 机制子事件（对应 BattleEventItem.mechanic_kind）
 inline constexpr uint32_t kBossMechanicCleaveParryExpose = 1; // 化劲破绽（value=35 或 20）
 inline constexpr uint32_t kBossMechanicHealBacklash = 2;      // 断疗反噬（value=反噬扣血）
@@ -225,6 +276,11 @@ inline constexpr uint32_t kTelegraphStatusExecuting = 2;
 inline constexpr uint32_t kTelegraphStatusExecuted = 3;
 inline constexpr uint32_t kTelegraphStatusCancelledByControl = 4;
 inline constexpr uint32_t kTelegraphStatusCancelledTargetInvalid = 5;
+
+// 物法易势当前强势的一系（对应 BattleStateS2C.active_polarity：0=无，1=物势，2=法势；取值与护势联防阵相同，
+// 同样不可直接存 combatdamage::kMagicDamage=0，否则法势回合等于没有易势）。
+inline constexpr uint32_t kPolarityPhysical = kBossStancePhysical;
+inline constexpr uint32_t kPolarityMagic = kBossStanceMagic;
 
 // 物法易势默认回合上限与同系直接主伤害放大比例（+15%，整数向下取整一次）
 inline constexpr uint32_t kPolarityDefaultMaxRounds = 16;
@@ -344,10 +400,39 @@ inline constexpr double kBasicAttackBaseDamage = 10.0;
 // 2026-09-14 删相性 / 仙魔后重新标定 0.2 → 0.3:0.2 是按含相性土相的伤害标的,删掉后同级通用 1v1 在
 // 7 / 10 / 30 / 60 / 85 级要 15 / 13 / 9 / 8 / 7 下;0.3 为 10 / 8 / 6 / 5 / 5 下(全暴击 5 / 5 / 3 / 3 / 3),
 // 贴近原定"30 级以上约 5 下、全暴击 3~4 下"(推算见 player-attribute-allocation.md §8)。
+// 2026-12-21 第四轮 0.3 → 0.25:按现行加点与 +10 装备重算,0.3 时破军同级普攻在 30 / 60 / 85 级只要 4 / 4 / 4 下
+// (全暴击 2 下),已快于原定"约 5 下";0.25 回到 5 / 5 / 5 下(全暴击 3 下)。对局变长也压低了先手与爆发相对续航的
+// 优势,论剑与门派对战的流派胜率差因此进线(仿真证据见 docs/planning/balance-round4-rules-20261221.md)。
 // 持续伤害分两种(2026-12-11 定):按攻击等属性折算的(Buff.value_basis 非 0,如蚀骨毒 = 2×等级 + 25% 法攻)
 // 与直接伤害同量级,挂上时一并乘进快照;表里写死的固定值不乘。不分开的话,满配法系一次蚀骨毒三跳就是
-// 对方气血上限的 66%~125%,而且护盾挡不住(推算见 docs/planning/skill-planning/first-test-parameters.md §2)。
-inline constexpr double kPvpDamageScale = 0.3;
+// 对方气血上限的 70%~142%,而且护盾挡不住;乘了之后三跳约等于一次 1.6 倍群攻
+// (推算见 docs/planning/skill-planning/first-test-parameters.md §7.1)。
+inline constexpr double kPvpDamageScale = 0.25;
+
+// 对人战行动控制(状态 1~6)的目标上限与共用冷却(2026-12-21 第四轮,docs/planning/balance-round4-rules-20261221.md):
+// 技能表里的群体控制按打怪配的 5~7 个目标,对人战里一放就封掉对面大半,控场队在秘籍 3v3 胜率 99%。
+// 对人战只作用于所选目标;每侧都有 kPvpTeamActionControlMinPlayersPerSide 名及以上玩家时最多
+// kPvpTeamActionControlTargetCap 个目标(3v3 里单体封印只占对面六分之一,论剑控场预设胜率 39%)。
+// 同一单位放了一个带行动控制的技能,自己其余带行动控制的技能一起进入同样的冷却,带几个控制都是隔几回合封一次。
+// 打怪不受这两条影响。
+inline constexpr uint32_t kPvpActionControlTargetCap = 1;
+inline constexpr uint32_t kPvpTeamActionControlTargetCap = 2;
+inline constexpr uint32_t kPvpTeamActionControlMinPlayersPerSide = 3;
+
+// 对人战行动控制(状态 1~6)的命中系数(2026-12-22 第四轮,同一份文档):与控制递减同一处,乘在最终命中率上
+// (装备命中与抗性折算、5%~85% 夹取之后),所以对人战单次命中率最高 68%。打怪不变。
+// 秘籍 3v3 各流派都按「一物理、一法系、一治疗」组队后,控场队仍有 65% 胜率;0.8 时回到 53%。
+// 0.7 会把它压到 47% 并拉大论剑单挑的差距,0.85 / 0.9 压不下来。
+inline constexpr double kPvpActionControlChanceFactor = 0.8;
+
+// 控制递减(2026-12-21 定,docs/planning/balance-round3-rules-20261221.md 第 1 项):
+// 敌方行动控制(状态 1..6:封技、封法、封物、混乱、昏睡、冰封,六种算一类)落地后,同一目标再中这类控制时,
+// 最终命中率(装备命中与抗性折算、5%~85% 夹取之后)依次乘下表:第 2 次 ×0.5、第 3 次 ×0.25,第 4 次起免疫;
+// 距上次中控满 kControlDiminishResetRounds 回合清零。只护玩家和宝宝(所有玩法同一口径,含打怪时怪物控玩家);
+// 怪物不吃递减:首领预告靠控制打断是设计好的解法(瑞兽每 3 回合一次重击),3 回合窗口也正好不跨这个节奏。
+// 中毒(状态 7)是持续伤害,不算。按命中率递减而不按持续回合:这里的控制多为 1~2 回合,折半砍不出半回合。
+inline constexpr std::array<double, 4> kControlDiminishFactors{1.0, 0.5, 0.25, 0.0};
+inline constexpr uint32_t kControlDiminishResetRounds = 3;
 
 // 逃跑成功率:base + 速度差 * 系数,夹在 [min, max](PVE 可逃,PVP 一期不可逃)
 // 速度单位 2026-09-14 起 ×12(让敏捷每分配 1 点面板至少 +1 速度),系数同除 12:

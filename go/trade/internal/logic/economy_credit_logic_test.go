@@ -2,6 +2,7 @@ package logic
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -9,8 +10,10 @@ import (
 	dspb "proto/data_service"
 	tradepb "proto/trade"
 	"shared/currencytype"
+	"shared/roleidentity"
 	"trade/internal/commerce"
 	"trade/internal/config"
+	"trade/internal/constants"
 	"trade/internal/session"
 
 	"github.com/stretchr/testify/require"
@@ -61,11 +64,8 @@ func TestEconomyCreditLogicGetSellerCreditMarketP50AndQuota(t *testing.T) {
 		IP: "203.0.113.1", DeviceID: "dev-home", ObservedAtMs: uint64(fixedNow.UnixMilli()) - 5000,
 	})
 	require.NoError(t, err)
-	_, err = creditSvc.RecordViolation(context.Background(), commerce.SellerViolationRecord{
-		CaseID: "CASE-LOGIC-1", OrderID: "ord-1", SellerPlayerID: 7001,
-		SellerAccount: "acct-7001", SellerOwnerRevision: 2, Reason: "fraud",
-		RecordedAtMs: uint64(fixedNow.UnixMilli()) - 3000,
-	})
+	_, err = creditSvc.RecordViolation(context.Background(), 9001, commerce.ContractSeller{PlayerID: 7001, Account: "acct-7001", OwnerRevision: 2},
+		commerce.SellerCreditRuling{AtMs: uint64(fixedNow.UnixMilli()) - 3000, Operator: "alice", Reason: "fraud"}, true)
 	require.NoError(t, err)
 	_, cleared, err := creditSvc.RecordSellerEnvironment(context.Background(), commerce.SellerEnvironmentEvent{
 		SellerPlayerID: 7001, OwnerAccount: "acct-7001", OwnerRevision: 2,
@@ -113,6 +113,10 @@ func TestEconomyCreditLogicGetSellerCreditMarketP50AndQuota(t *testing.T) {
 	require.EqualValues(t, 10, creditResp.Profile.StarRatingTenths)
 	require.EqualValues(t, 1, creditResp.Profile.ViolationCount)
 	require.Equal(t, string(commerce.SellerRiskTierRestricted), creditResp.Profile.RiskTier)
+	require.Zero(t, creditResp.Profile.ListingLimit, "别人能挂几单不给看")
+	own, err := NewJubaozhaiLogic(clientSessionCtx(7001), deps).GetSellerCredit(&tradepb.GetSellerCreditRequest{})
+	require.NoError(t, err)
+	require.EqualValues(t, commerce.GuardedSellerListingLimit, own.Profile.ListingLimit, "自己看得到降到了几单")
 
 	// 2) GetMarketReferencePrice：返回真实近 7 日 p50 与有效样本量
 	p50Resp, err := logic.GetMarketReferencePrice(&tradepb.GetMarketReferencePriceRequest{
@@ -137,63 +141,100 @@ func TestEconomyCreditLogicGetSellerCreditMarketP50AndQuota(t *testing.T) {
 	require.Equal(t, []uint32{501, 502}, quotaResp.ConsumableItemIds)
 }
 
-func TestAdminLogicRecordSellerEnvironmentAndViolation(t *testing.T) {
-	fixedNow := time.UnixMilli(1_760_000_000_000)
-	creditSvc := &commerce.SellerCreditService{
-		Store: commerce.NewMemorySellerCreditStore(),
-		Ownership: stubLogicOwnership{owners: map[uint64]*dspb.AccountRoleOwnership{
-			7010: {Account: "acct-7010", OwnerRevision: 1},
+// 进游戏时查自己的信用,顺带按会话登记来源(jubaozhai-market.md §15.13):从没卖过东西的不建行;在家开新电脑没事,
+// 陌生设备出现在陌生网段就清 0。查别人的信用不登记。
+func TestViewingOwnSellerCreditRecordsTheSessionOrigin(t *testing.T) {
+	const seller = uint64(7020)
+	owned := &dspb.AccountRoleOwnership{Account: "acct-7020", OwnerRevision: 1, Role: &base.AccountSimplePlayer{PlayerId: seller}}
+	other := &dspb.AccountRoleOwnership{Account: "acct-7021", OwnerRevision: 1, Role: &base.AccountSimplePlayer{PlayerId: 7021}}
+	store := commerce.NewMemorySellerCreditStore()
+	credits := &commerce.SellerCreditService{Store: store, Ownership: stubLogicOwnership{owners: map[uint64]*dspb.AccountRoleOwnership{seller: owned}}}
+	deps := Deps{Config: config.Config{Timeout: 4000}, Now: func() time.Time { return time.UnixMilli(1_760_000_000_000) }, Credits: credits}
+	view := func(viewer *dspb.AccountRoleOwnership, ip, device string) *tradepb.SellerCreditView {
+		t.Helper()
+		ctx := session.WithDetails(context.Background(), &base.SessionDetails{PlayerId: viewer.Role.PlayerId, ClientIp: ip, ClientDeviceDigest: device})
+		ctx, err := roleidentity.Capture(ctx, viewer)
+		require.NoError(t, err)
+		out, err := NewJubaozhaiLogic(ctx, deps).GetSellerCredit(&tradepb.GetSellerCreditRequest{SellerPlayerId: seller})
+		require.NoError(t, err)
+		require.Nil(t, out.ErrorMessage)
+		return out.Profile
+	}
+
+	view(owned, "203.0.113.5", "phone")
+	stored, err := store.Profile(context.Background(), seller)
+	require.NoError(t, err)
+	require.Nil(t, stored, "没有档案的人不留下地址和设备")
+
+	_, _, err = credits.RecordSellerEnvironment(context.Background(), commerce.SellerEnvironmentEvent{ // 挂货时建的档案
+		SellerPlayerID: seller, OwnerAccount: owned.Account, OwnerRevision: 1, IP: "203.0.113.5", DeviceID: "phone", ObservedAtMs: 1,
+	})
+	require.NoError(t, err)
+	require.False(t, view(other, "192.0.2.9", "someone-else").EnvCreditCleared, "别人来看不算卖家的来源")
+	require.False(t, view(owned, "203.0.113.6", "laptop").EnvCreditCleared)
+	require.False(t, view(owned, "", "").EnvCreditCleared, "看不到来源的会话不登记")
+	require.True(t, view(owned, "192.0.2.9", "stranger").EnvCreditCleared)
+}
+
+// brokenCreditStore 一读就失败,并数有没有人来登记。
+type brokenCreditStore struct {
+	commerce.SellerCreditStore
+	reads *int
+}
+
+func (s brokenCreditStore) Profile(context.Context, uint64) (*commerce.SellerCreditProfile, error) {
+	*s.reads++
+	return nil, errors.New("credit store is down")
+}
+
+// 挂货前先登记来源,登记不上就不建单;当面交易、买单不算卖家挂货,不登记。
+func TestSellingEntriesRecordTheSessionOriginFirst(t *testing.T) {
+	buy, sell := tradepb.MarketOrderSide_MARKET_ORDER_SIDE_BUY, tradepb.MarketOrderSide_MARKET_ORDER_SIDE_SELL
+	for name, c := range map[string]struct {
+		call    func(l *JubaozhaiLogic) (*base.TipInfoMessage, error)
+		records bool
+	}{
+		"寄售": {records: true, call: func(l *JubaozhaiLogic) (*base.TipInfoMessage, error) {
+			out, err := l.CreateConsignment(&tradepb.CreateConsignmentRequest{})
+			return out.GetErrorMessage(), err
 		}},
+		"拍卖": {records: true, call: func(l *JubaozhaiLogic) (*base.TipInfoMessage, error) {
+			out, err := l.CreateAuctionLot(&tradepb.CreateAuctionLotRequest{})
+			return out.GetErrorMessage(), err
+		}},
+		"集市卖单": {records: true, call: func(l *JubaozhaiLogic) (*base.TipInfoMessage, error) {
+			out, err := l.PlaceMarketOrder(&tradepb.PlaceMarketOrderRequest{Side: sell})
+			return out.GetErrorMessage(), err
+		}},
+		"人民币寄售": {records: true, call: func(l *JubaozhaiLogic) (*base.TipInfoMessage, error) {
+			out, err := l.CreateRmbConsignment(&tradepb.CreateRmbConsignmentRequest{Title: "青锋剑"})
+			return out.GetErrorMessage(), err
+		}},
+		"集市买单": {call: func(l *JubaozhaiLogic) (*base.TipInfoMessage, error) {
+			out, err := l.PlaceMarketOrder(&tradepb.PlaceMarketOrderRequest{Side: buy})
+			return out.GetErrorMessage(), err
+		}},
+		"当面交易": {call: func(l *JubaozhaiLogic) (*base.TipInfoMessage, error) {
+			out, err := l.CreatePlayerTrade(&tradepb.CreatePlayerTradeRequest{})
+			return out.GetErrorMessage(), err
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			reads := 0
+			contracts := &missingContractStore{}
+			l := newMissingContractLogic(t, contracts)
+			l.deps.Credits = &commerce.SellerCreditService{Store: brokenCreditStore{reads: &reads}}
+			l.ctx = session.WithDetails(context.Background(), &base.SessionDetails{PlayerId: playerA, ClientIp: "203.0.113.5", ClientDeviceDigest: "phone"})
+			tip, err := c.call(l)
+			require.NoError(t, err)
+			require.NotNil(t, tip, "空请求一定被拒")
+			if !c.records {
+				require.Zero(t, reads)
+				return
+			}
+			require.Equal(t, 1, reads)
+			require.Equal(t, constants.ErrServiceUnavailable, tip.Id)
+			require.Empty(t, contracts.recorded(), "登记不上就不碰合同")
+		})
 	}
-	deps := Deps{
-		Config:  config.Config{Mode: "dev", Timeout: 4000},
-		Now:     func() time.Time { return fixedNow },
-		Credits: creditSvc,
-	}
-	admin := NewAdminLogic(context.Background(), deps)
-
-	// 1) 记录常用设备与 IP
-	r1, err := admin.RecordSellerEnvironment(&tradepb.RecordSellerEnvironmentRequest{
-		SellerPlayerId: 7010, OwnerAccount: "acct-7010", OwnerRevision: 1,
-		ClientIp: "203.0.113.5", DeviceId: "phone-a",
-	})
-	require.NoError(t, err)
-	require.Nil(t, r1.ErrorMessage)
-	require.False(t, r1.EnvCreditCleared)
-
-	// 2) 坐高铁仅换 IP（同设备）不扣分、不清零
-	r2, err := admin.RecordSellerEnvironment(&tradepb.RecordSellerEnvironmentRequest{
-		SellerPlayerId: 7010, OwnerAccount: "acct-7010", OwnerRevision: 1,
-		ClientIp: "198.51.100.88", DeviceId: "phone-a",
-	})
-	require.NoError(t, err)
-	require.False(t, r2.EnvCreditCleared)
-
-	// 3) 写入核实违约黑历史（按 case_id 幂等）
-	v1, err := admin.RecordSellerViolation(&tradepb.RecordSellerViolationRequest{
-		CaseId: "DISPUTE-9001", OrderId: "commerce:9001", SellerPlayerId: 7010,
-		SellerAccount: "acct-7010", SellerOwnerRevision: 1, Reason: "verified_chargeback",
-	})
-	require.NoError(t, err)
-	require.Nil(t, v1.ErrorMessage)
-	require.EqualValues(t, 1, v1.Profile.ViolationCount)
-
-	// 4) 异地新 IP + 陌生新设备同时变化 -> 直接清 0，但保留 1 次违约黑历史
-	r3, err := admin.RecordSellerEnvironment(&tradepb.RecordSellerEnvironmentRequest{
-		SellerPlayerId: 7010, OwnerAccount: "acct-7010", OwnerRevision: 1,
-		ClientIp: "192.0.2.99", DeviceId: "stranger-pc",
-	})
-	require.NoError(t, err)
-	require.True(t, r3.EnvCreditCleared)
-	require.Zero(t, r3.Profile.CreditScore)
-	require.EqualValues(t, 1, r3.Profile.ViolationCount)
-
-	// 5) 生产模式无签名校验必须拒绝（PermissionDenied）
-	prodDeps := deps
-	prodDeps.Config.Mode = "prod"
-	_, prodErr := NewAdminLogic(context.Background(), prodDeps).RecordSellerEnvironment(&tradepb.RecordSellerEnvironmentRequest{
-		SellerPlayerId: 7010, OwnerAccount: "acct-7010", OwnerRevision: 1,
-		ClientIp: "203.0.113.5", DeviceId: "phone-a",
-	})
-	require.Error(t, prodErr)
 }

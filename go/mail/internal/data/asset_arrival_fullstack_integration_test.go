@@ -315,7 +315,7 @@ func newMailFullstackRig(t *testing.T) *mailFullstackRig {
 		t.Fatal(err)
 	}
 	schemaTables := Tables()
-	report, err := schemamigrate.Up(ctx, install, schemamigrate.Options{Database: name, Tables: schemaTables})
+	report, err := schemamigrate.Up(ctx, install, schemamigrate.Options{Database: name, Tables: schemaTables, HashPartitions: HashPartitions()})
 	if err != nil || len(report.Manual) != 0 {
 		t.Fatalf("正式业务schema迁移未完成: %v", err)
 	}

@@ -16,6 +16,7 @@ import argparse
 from pathlib import Path
 
 import openpyxl
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 TIP_XLSX = Path(__file__).resolve().parents[2] / "data" / "tip" / "Tip.xlsx"
 GROUP = "//jianghu_error"
@@ -58,6 +59,7 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
+    loaded_digest = file_digest(TIP_XLSX)
     wb = openpyxl.load_workbook(TIP_XLSX)
     ws = wb.active
     existing = names_by_row(ws)
@@ -78,7 +80,7 @@ def main() -> None:
     for offset, (name, text) in enumerate(TIPS):
         ws.cell(insert_at + offset, 1, name)
         ws.cell(insert_at + offset, 2, text)
-    wb.save(TIP_XLSX)
+    save_unless_changed(wb, TIP_XLSX, loaded_digest)
 
     check = openpyxl.load_workbook(TIP_XLSX).active
     after = names_by_row(check)

@@ -1089,7 +1089,7 @@ Test-Case '库:删除另一种形态 —— 会踢人的条目存在且未确认
     Assert-Match -Text $err -Pattern '要保持现状请显式传 -ClientEntryMode podip;确认要切换请加 -AllowDisruptiveSwitch' -Because '报错要告诉操作者怎么继续'
     # 报错原文整句钉住(Find-ClientEntryObsoleteResources 的拒绝文本 + Remove 的抬头),改措辞必须同步改这里与运维文档。
     $refusalLine = '当前集群是 deployment gate(deployment.apps/gate,namespace=ns1),本次参数会删除它:' +
-        'gate 从 Deployment 切到 StatefulSet(-ClientEntryMode external):旧 Deployment 上的玩家全部断线,需要重新登录。' +
+        'gate switches from a Deployment to a StatefulSet (-ClientEntryMode external): every player on the old Deployment is disconnected and has to log in again.' +
         ' 要保持现状请显式传 -ClientEntryMode podip;确认要切换请加 -AllowDisruptiveSwitch。'
     $expectedRefusal = "拒绝删除正在服务的工作负载(模式参数不粘滞,漏传会落回默认值 podip / deployment),未删除任何资源:`n  - $refusalLine"
     Assert-Equal -Expected $expectedRefusal -Actual $err -Because 'KicksPlayers 未确认时的报错原文(一条会踢人的条目)'
@@ -1890,11 +1890,11 @@ $IngressPatterns = @('集群现状预检失败\(1 项\)', '已有 Ingress gatewa
 $ClusterStateDriftCases = @(
     @{ Label = 'gate 首次部署无现状'; GateJson = ''; Mode = 'external'; Host = '127.0.0.1'; Port = 30000; Patterns = @() },
     @{ Label = 'gate 现状与计划一致'; GateJson = $LiveGateStsJson; Mode = 'external'; Host = '127.0.0.1'; Port = 30000; Patterns = @() },
-    @{ Label = 'gate 仅端口漂移'; GateJson = $LiveGateStsJson; Mode = 'external'; Host = '127.0.0.1'; Port = 30010; Patterns = @('gate 自报端口将从') },
-    @{ Label = 'gate 端口与主机两项漂移'; GateJson = $LiveGateStsJson; Mode = 'external'; Host = '10.1.2.3'; Port = 30010; Patterns = @('gate 自报端口将从', 'gate 自报主机将从') },
+    @{ Label = 'gate 仅端口漂移'; GateJson = $LiveGateStsJson; Mode = 'external'; Host = '127.0.0.1'; Port = 30010; Patterns = @('the port that gate reports changes from') },
+    @{ Label = 'gate 端口与主机两项漂移'; GateJson = $LiveGateStsJson; Mode = 'external'; Host = '10.1.2.3'; Port = 30010; Patterns = @('the port that gate reports changes from', 'the host that gate reports changes from') },
     @{ Label = 'battle 首次部署无现状'; BattleJson = ''; Mode = 'podip'; Host = ''; Patterns = @() },
     @{ Label = 'battle 现状与计划一致'; BattleJson = $LiveBattleStaticJson; Mode = 'external'; Host = ''; Patterns = @() },
-    @{ Label = 'battle 仅入口模式漂移'; BattleJson = $LiveBattleStaticJson; Mode = 'podip'; Host = ''; Patterns = @('当前 deployment battle 以 -ClientEntryMode external 运行') }
+    @{ Label = 'battle 仅入口模式漂移'; BattleJson = $LiveBattleStaticJson; Mode = 'podip'; Host = ''; Patterns = @('the live deployment battle runs with -ClientEntryMode external') }
 )
 foreach ($driftCase in $ClusterStateDriftCases) {
     Test-Case "集群现状接缝:$($driftCase.Label)，逐项聚合且只有只读查询" {
@@ -1951,7 +1951,7 @@ $ClusterStateCases = @(
     @{ Label = 'battle 同 kind 换入口:现有 Deployment 以 external 运行,本次漏传 -ClientEntryMode'
         DeployArgs = $InfraUpFake; Env = $BattleTestEnv
         Rules = @(@{ Pattern = '^get --raw /apis/agones\.dev/v1$'; ExitCode = 0; Stdout = $AgonesAbsentJson }, @{ Pattern = '^get deployment battle .*-o json$'; ExitCode = 0; Stdout = $LiveBattleStaticJson })
-        Patterns = @('集群现状预检失败\(1 项\)', "当前 deployment battle 以 -ClientEntryMode external 运行\(CLIENT_ENDPOINT_SOURCE='static'\),本次参数会改成 podip", '要保持现状请显式传 -ClientEntryMode external;') },
+        Patterns = @('集群现状预检失败\(1 项\)', "the live deployment battle runs with -ClientEntryMode external \(CLIENT_ENDPOINT_SOURCE='static'\) and these parameters change it to podip", 'To keep it as it is pass -ClientEntryMode external;') },
     @{ Label = 'gate 换 kind:集群里是 Deployment,本次 external 却没确认'
         DeployArgs = $ExternalZoneFake
         Rules = @(@{ Pattern = '^get deployment gate .*-o name$'; ExitCode = 0; Stdout = 'deployment.apps/gate' })
@@ -1963,9 +1963,9 @@ $ClusterStateCases = @(
     @{ Label = 'external gate 地址来源漂移:换了 nodePort 起点与主机(StatefulSet 是 OnDelete,现有 Pod 仍报旧地址)'
         DeployArgs = (New-FakeDeployArgs -Base $ExternalZoneFake -Extra @{ ClientPublicHost = '10.1.2.3'; GateNodePortBase = 30010 })
         Rules = @(@{ Pattern = '^get statefulset gate .*-o json$'; ExitCode = 0; Stdout = $LiveGateStsJson })
-        Patterns = @('集群现状预检失败\(2 项\)', 'gate 自报端口将从 nodePort 30000\+序号\(NodePort\) 改为 nodePort 30010\+序号\(NodePort\)',
-            '要保持现状请显式传 -GateServiceType NodePort -GateNodePortBase 30000;', "gate 自报主机将从 主机 '127\.0\.0\.1' 改为 主机 '10\.1\.2\.3'",
-            '要保持现状请显式传 -ClientPublicHost 127\.0\.0\.1 且不传 -GateClientHostTemplate;') },
+        Patterns = @('集群现状预检失败\(2 项\)', 'the port that gate reports changes from nodePort 30000\+ordinal \(NodePort\) to nodePort 30010\+ordinal \(NodePort\)',
+            'To keep it as it is pass -GateServiceType NodePort -GateNodePortBase 30000;', "the host that gate reports changes from host '127\.0\.0\.1' to host '10\.1\.2\.3'",
+            'To keep it as it is pass -ClientPublicHost 127\.0\.0\.1 without -GateClientHostTemplate;') },
     @{ Label = '地址来源与集群一致,但 nodePort 已被别处占用:服务端预演拒绝,停在删除旧形态之前'
         DeployArgs = (New-FakeDeployArgs -Base $ExternalZoneFake -Extra @{ GateNodePortBase = 30000 })
         Rules = @(@{ Pattern = '^get statefulset gate .*-o json$'; ExitCode = 0; Stdout = $LiveGateStsJson },

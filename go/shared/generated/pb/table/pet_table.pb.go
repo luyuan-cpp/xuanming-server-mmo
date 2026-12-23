@@ -42,6 +42,7 @@ type PetTable struct {
 	TransferPolicy       uint32                 `protobuf:"varint,17,opt,name=transfer_policy,json=transferPolicy,proto3" json:"transfer_policy,omitempty"`
 	ExclusiveGiftSlots   uint32                 `protobuf:"varint,18,opt,name=exclusive_gift_slots,json=exclusiveGiftSlots,proto3" json:"exclusive_gift_slots,omitempty"`
 	FixedInitialAptitude bool                   `protobuf:"varint,19,opt,name=fixed_initial_aptitude,json=fixedInitialAptitude,proto3" json:"fixed_initial_aptitude,omitempty"`
+	AutoPlanId           uint32                 `protobuf:"varint,20,opt,name=auto_plan_id,json=autoPlanId,proto3" json:"auto_plan_id,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -209,6 +210,13 @@ func (x *PetTable) GetFixedInitialAptitude() bool {
 	return false
 }
 
+func (x *PetTable) GetAutoPlanId() uint32 {
+	if x != nil {
+		return x.AutoPlanId
+	}
+	return 0
+}
+
 type PetTableData struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Data          []*PetTable            `protobuf:"bytes,1,rep,name=data,proto3" json:"data,omitempty"`
@@ -257,7 +265,7 @@ var File_pet_table_proto protoreflect.FileDescriptor
 
 const file_pet_table_proto_rawDesc = "" +
 	"\n" +
-	"\x0fpet_table.proto\"\xff\x04\n" +
+	"\x0fpet_table.proto\"\xa1\x05\n" +
 	"\bPetTable\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -280,7 +288,9 @@ const file_pet_table_proto_rawDesc = "" +
 	"\x10cultivation_tier\x18\x10 \x01(\rR\x0fcultivationTier\x12'\n" +
 	"\x0ftransfer_policy\x18\x11 \x01(\rR\x0etransferPolicy\x120\n" +
 	"\x14exclusive_gift_slots\x18\x12 \x01(\rR\x12exclusiveGiftSlots\x124\n" +
-	"\x16fixed_initial_aptitude\x18\x13 \x01(\bR\x14fixedInitialAptitude\"-\n" +
+	"\x16fixed_initial_aptitude\x18\x13 \x01(\bR\x14fixedInitialAptitude\x12 \n" +
+	"\fauto_plan_id\x18\x14 \x01(\rR\n" +
+	"autoPlanId\"-\n" +
 	"\fPetTableData\x12\x1d\n" +
 	"\x04data\x18\x01 \x03(\v2\t.PetTableR\x04dataB:\n" +
 	"\x0ecom.game.tableB\x12PetTableOuterClassP\x01Z\x12generated/pb/tableb\x06proto3"

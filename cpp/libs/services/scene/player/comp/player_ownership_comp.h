@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -38,7 +39,7 @@
 //                                        所凭原标记原样还在时,把它转写成 "{N+2}:{同一 saved_at_ms}",后缀逐字节不变)、
 //                                        改派踢线前的兜底补写(疏散 / 排空的改派核实出没生效、要踢线时,按核实读到的
 //                                        owner_epoch 条件写;已有同代标记时不写,见 relocate_confirm::DecideCredential)。
-//                                    删:WithdrawHandoffMark(按原文条件删)、ResolveTravelOutcome(原子取证脚本按
+//                                    删:WithdrawHandoffMark(撤销本次资格时按 saved_at_ms 删)、ResolveTravelOutcome(原子取证脚本按
 //                                        saved_at_ms 只删本次交接这一族:"E:t" 与转写出来的 "E+2:t")、
 //                                        入场登记(RoleAdmissionSystem 发 handoff_sql_barrier::kRegisterFenceLua:owner_epoch
 //                                        等于路由的 E 且资格原件 CAS 成功才登记,同一原子步骤删掉代际 ≤ E 的继承标记;
@@ -245,28 +246,28 @@ struct PlayerOwnerEpochComp
 //               请求(加入已有镜像 / 副本时非 0)。
 // sceneConfigId 目标地图配置 id,填进 EnterSceneRequest.scene_conf_id;0 = 让 scene_manager
 //               按世界频道表挑大世界(与紧急疏散同款)。
-// requestedAtMs 0 = 交接尚未发起(等本次存盘落地);非 0 = handoff 标记的 SET 已发出(已进缓冲 / 已执行 /
+// requestedAtMs 0 = 交接尚未发起(等本次存盘落地);非 0 = handoff 标记的 SET 可能已发出(已进缓冲 / 已执行 /
 //               结果未知);EnterScene 发没发看 enterSceneCorrelationId。它在 SET 的 command() 之前就写了,命令发不
-//               出去(同一次调用里)或 SET 收到 ERROR 应答(同一个回调里)时都会当场 AbortTravelHandoff 摘掉组件,
-//               所以只要观察到非 0,SET 就一定已经发出。冻结上限与晚发闸按它切"标记已发出"
-//               (travel_freeze_cap::IsHandoffMarkSent):已发出一侧它们只销毁、不解冻。
+//               出去或 SET 收到 ERROR 应答时转 AbortTravelHandoff:先撤销资格,Redis 回 1 才摘组件,在那之前它仍非 0
+//               (fail-closed,同 travel_freeze_cap::IsHandoffMarkSent)。冻结上限与晚发闸按它切"标记已发出":
+//               已发出一侧它们只销毁、不解冻。
 //               发起之后本节点**不得再写**该玩家(SavePlayer 直接跳过):标记一旦落地,
 //               scene_manager 随时可能放行并 INCR epoch,再写只会被 CAS 拒、徒增
 //               stale_owner_write_rejected 噪声。也是 EnterScene 应答超时看门狗的代际:
 //               看门狗到期时 requestedAtMs 若已变化,说明是另一次交接,不动。
 // markEpoch     BeginTravelHandoff 写 handoff 标记时用的 owner_epoch;0 = 写标记的 SET 没发出去过,或已确定盘上没有
 //               这份标记(SET 收到 ERROR 应答;ResolveTravelOutcome 的取证脚本已原子删掉本族标记,判定表 B4 / B5)。
-//               与 requestedAtMs 一起还原标记原文 "{markEpoch}:{requestedAtMs}",交接作废时按原文
-//               条件撤回(PlayerLifecycleSystem::WithdrawHandoffMark)。不能到撤回时再去读
+//               与 requestedAtMs 一起还原标记原文 "{markEpoch}:{requestedAtMs}":取证拿它逐字节认回滚回执(判定表
+//               B5),退出优先的撤回拿它标识条目(PlayerLifecycleSystem::WithdrawHandoffMark)。不能到那时再去读
 //               PlayerOwnerEpochComp:重连 / 顶号路径会把它取 max 更新,读到的未必是写标记那一刻的值。
 // hasRecordedEvidence / recordedEvidence
 //               本次交接已拿到的、比"看门狗到期"更具体的裁决证据(travel_outcome::Evidence 的底层值,
 //               见 player_lifecycle.h;这里存底层值是为了不让组件头依赖系统头)。由
-//               PlayerLifecycleSystem::ResolveTravelOutcome 在入口记下:应答 / 路由落点带来的证据若因 Redis
-//               不可用没能当场裁决,首次挂的 kNoReply 看门狗(不取消)会先到期,裁决时必须用这里的证据,
+//               PlayerLifecycleSystem::ResolveTravelOutcome 在入口记下:应答 / 路由落点带来的证据若没能当场裁决,
+//               之后再进来的(1s 冻结扫描的重做、不取消的应答看门狗)带的都是 kNoReply,裁决时必须用这里的证据,
 //               否则同 zone 成功会补假失败 tip、跨 zone 协议异常会被当成"没收到应答"踢线。纯内存,随组件销毁。
 // enterSceneCorrelationId
-//               本代交接那条 EnterScene 的关联号(EnterSceneRequest.correlation_id),由 RequestTravelEnterScene
+//               本代交接那条 EnterScene 的关联号(EnterSceneRequest.correlation_id),由 PublishAndEnterTravel
 //               在发送时取号写入;0 = 交接的 EnterScene 还没发(SET 在途或还没开始)。只有回显号与它相等的
 //               应答才算本代交接的应答(PlayerLifecycleSystem::DispatchEnterSceneReply)——requestedAtMs 在
 //               SET 发出前就已置位,拿它当"已发"判据会把 SET 在途期间到达的外来应答错吃成交接证据。
@@ -308,7 +309,12 @@ struct PlayerTravelHandoffComp
 	std::string resumeFence; // 发出前固定，已提交丢回包只重放同一候选
 	std::string resumeLocation;
 	uint64_t resumeOwnerEpoch{0};
+	// 核实归属(ResolveTravelOutcome)或随后的恢复没有结果(Redis 未连接 / 命令没发出 / 空应答或 ERROR),还欠一次核实:有值时由
+	// 1s 冻结扫描(EnforceTravelFreezeCaps)按已固定的同一候选重做,值是上一次核实的原因(进日志)。每次核实开始时清空。
+	std::optional<std::string> verifyRetryReason;
+	// 撤销后继(新 H)。一经固定就是定局:这次交接不会再发布标记(BeginTravelHandoff),只等撤销确认后解冻。
 	std::string cancelFence;
+	// 撤销(cancelFence)或恢复(resumeFence)的命令在途;同一玩家同一时刻只有一条。
 	bool cancellationPending{false};
 	// 撤销脚本明确回 0(原资格已被别人轮换 / owner_epoch 已推进):1s 扫描不再重放 cancelFence,冻结到新 ctx 或硬上限。
 	bool cancellationRefused{false};

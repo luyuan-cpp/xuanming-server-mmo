@@ -211,7 +211,7 @@ func TestEntryTiDBNullRoleOrParentNeverDisappearsThroughSQLThreeValuedLogic(t *t
 	}
 }
 
-func TestEntryTiDBRoleTerminalNeedsActualParentTerminalAndOccupancyOnlyEndsWithItsLease(t *testing.T) {
+func TestEntryTiDBOnlyAClosedLaunchRoleOrAnEndedLeaseFreesThePlayer(t *testing.T) {
 	for _, domain := range []string{"team", "occupancy"} {
 		t.Run(domain, func(t *testing.T) {
 			s := nativeEntryStore(t)
@@ -227,14 +227,14 @@ func TestEntryTiDBRoleTerminalNeedsActualParentTerminalAndOccupancyOnlyEndsWithI
 				require.NoError(t, s.lockOriginalPlayers(ctx, tx, []*pb.MatchAuthorityTicketRecord{first, second}))
 				require.NoError(t, insertNativeEntryTeam(ctx, tx, launch, []*pb.MatchAuthorityTicketRecord{first, second}))
 				require.NoError(t, tx.Commit())
-				_, err = s.DB.ExecContext(ctx, "UPDATE team_launch_role SET state=5")
-				require.NoError(t, err)
-				_, _, _, err = s.PrepareJoin(ctx, first, request, "entry-bound")
-				require.ErrorIs(t, err, ErrMatchEntryOccupied)
 				_, err = s.DB.ExecContext(ctx, "DELETE FROM team_launch")
 				require.NoError(t, err)
 				_, _, _, err = s.PrepareJoin(ctx, first, request, "entry-bound")
-				require.ErrorIs(t, err, ErrMatchEntryOccupied)
+				require.ErrorIs(t, err, ErrMatchEntryOccupied, "整队行不在,不等于这名成员的那一单关了")
+				_, err = s.DB.ExecContext(ctx, "UPDATE team_launch_role SET state=5")
+				require.NoError(t, err)
+				_, _, _, err = s.PrepareJoin(ctx, first, request, "entry-bound")
+				require.NoError(t, err, "成员行的 5 与整队行在同一事务里写,它就是关单的证据")
 			case "occupancy":
 				_, err := s.AcquireTrialOccupancy(ctx, 71, []*pb.TrialOccupancyRole{{PlayerId: 11}, {PlayerId: 22}}, 60000)
 				require.NoError(t, err)

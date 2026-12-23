@@ -1434,11 +1434,9 @@ void BattleRoomManager::HandleSetAutoBattle(const ::SessionDetails &sessionDetai
     // 置位前先采样就绪态,供下方判断本次置位是否触发"未就绪 -> 全员就绪"的翻转
     const bool wasAllReady = room->engine.AllPlayersReady();
 
-    // 未死/未逃等状态校验在引擎内。注意引擎契约是"0 = 成功、非 0 = tip 错误码"
-    // (turn_battle_engine.h SetActorAuto 注释),与 tip 枚举的 kSuccess 不是一回事,
-    // 不能拿 kSuccess 比较。
+    // 未死/未逃等状态校验在引擎内;成功返回 kSuccess,其余为 tip 错误码。
     const uint32_t result = room->engine.SetActorAuto(playerId, request.enabled());
-    if (result != 0)
+    if (result != kSuccess)
     {
         response.mutable_error_message()->set_id(result);
         return;
@@ -1494,7 +1492,7 @@ void BattleRoomManager::HandleSurrenderBattle(const ::SessionDetails &sessionDet
 
     ::BattleSurrenderVoteState voteState;
     const uint32_t err = room->engine.SubmitSurrenderVote(playerId, request.agree(), &voteState);
-    if (err != 0)
+    if (err != kSuccess)
     {
         response.mutable_error_message()->set_id(err);
         return;
@@ -1578,7 +1576,7 @@ void BattleRoomManager::HandleUpdateBattlePrep(const ::SessionDetails &sessionDe
         request.update_banned_skills(), bannedSkillIds,
         request.update_protected_skill(), request.protected_skill_id(),
         request.update_cloned_skills(), clonedSkillIds);
-    if (err != 0)
+    if (err != kSuccess)
     {
         response.mutable_error_message()->set_id(err);
         return;
@@ -1656,7 +1654,7 @@ void BattleRoomManager::HandleSendBattlePing(const ::SessionDetails &sessionDeta
     ::BattleTacticalPing ping;
     const uint32_t err = room->engine.SubmitBattlePing(
         playerId, request.target_actor_id(), request.kind(), &ping);
-    if (err != 0)
+    if (err != kSuccess)
     {
         response.mutable_error_message()->set_id(err);
         return;

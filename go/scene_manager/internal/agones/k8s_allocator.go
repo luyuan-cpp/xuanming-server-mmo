@@ -40,6 +40,11 @@ var (
 // FleetAutoscaler 的 list.key 也是它。改一个就要改另一个。
 const RoomListName = "rooms"
 
+// ZoneIDLabelKey 是 Fleet、GameServer、Pod 模板上记 zone id 的标签(tools/scripts/k8s_deploy.ps1 New-SceneFleetYaml)。
+// 同一份模板上的 mmorpg.io/zone 写的是 zone **名字**;SceneManager 手里只有 zone id,按 zone 选 GameServer 一律用这个键。
+// 2026-12-19 前选择器用的是 mmorpg.io/zone=<zone id>,与部署写的名字对不上:分配与对账在真实部署里一台都选不中。
+const ZoneIDLabelKey = "mmorpg.io/zone-id"
+
 // K8sAllocatorOptions 控制分配器行为。
 type K8sAllocatorOptions struct {
 	// HighDensity 决定是否使用 Counters and Lists 的 rooms 列表记名额。
@@ -100,7 +105,7 @@ func NewK8sAllocator(dyn dynamic.Interface, opts K8sAllocatorOptions) *K8sAlloca
 // 两条都带上 zone/role(/build)标签,避免把 world 的房间塞进 instance 进程。
 func (a *K8sAllocator) buildSelectors(req AllocationRequest) []any {
 	matchLabels := map[string]any{
-		"mmorpg.io/zone": req.ZoneLabel,
+		ZoneIDLabelKey:   req.ZoneLabel,
 		"mmorpg.io/role": req.RoleLabel,
 	}
 	if req.BuildLabel != "" {
@@ -441,11 +446,18 @@ func (a *K8sAllocator) ListGameServerRooms(ctx context.Context, namespace, zoneL
 	callCtx, cancel := context.WithTimeout(ctx, a.opts.RequestTimeout)
 	defer cancel()
 
+	// 不带 ResourceVersion:API Server 按一致读作答。撤销登记拿这份列表当证据(agones_gone_registration.go),不能为了省负担
+	// 改成 ResourceVersion "0":那读的是可能落后的监视缓存,几台 API Server 落后得不一样,上一份里列出过的 GameServer 可能在下一份里「不见」。
 	list, err := a.dyn.Resource(gsGVR).Namespace(namespace).List(callCtx, metav1.ListOptions{
-		LabelSelector: fmt.Sprintf("mmorpg.io/zone=%s", zoneLabel),
+		LabelSelector: fmt.Sprintf("%s=%s", ZoneIDLabelKey, zoneLabel),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("agones: list gameservers: %w", err)
+	}
+	// 没设 Limit,API 本应一次给全。带着续页令牌回来就是只给了一部分:对账会把没列出的当成不存在,
+	// 撤销已不存在的 GameServer 的登记(agones_gone_registration.go)更会误判,整份按失败处理。
+	if list.GetContinue() != "" {
+		return nil, fmt.Errorf("agones: list gameservers in %s returned a partial page", namespace)
 	}
 
 	out := make([]GameServerRooms, 0, len(list.Items))

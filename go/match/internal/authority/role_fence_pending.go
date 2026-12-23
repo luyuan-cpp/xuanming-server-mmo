@@ -12,8 +12,12 @@ import (
 
 const fenceNowMsSQL = "CAST(UNIX_TIMESTAMP(NOW(3)) * 1000 AS UNSIGNED)"
 
-// TicketBlocker 是「还有没了结的匹配票」这一项挂起的名字。logic.RoleFreezeParticipant 见到它会当场核结算、放掉已结清的票再判一遍。
-const TicketBlocker = "match_authority_ticket"
+// TicketBlocker、SettlementBlocker 是「还有没了结的匹配票」「还有在途的个人结算」两项挂起的名字。
+// logic.RoleFreezeParticipant 见到它们会当场向收件箱核一次:结清的票放掉、已执行的结算销账,再判一遍,过户不等后台。
+const (
+	TicketBlocker     = "match_authority_ticket"
+	SettlementBlocker = "match_battle_settlement_source"
+)
 
 // 删角(删角令牌,含申请注销时的试探)放行已完赛、只等结算执行的票(docs/design/account-deletion.md §6.2):票 state=3 且这一局
 // 有 COMPLETE 终局。票在建房成功时就置 3(store.go finish),只看 state 分不出还在打还是打完了,所以两个条件都要。
@@ -36,7 +40,7 @@ const (
 )
 
 // RoleFencePending 是 match 的挂起全集,在 PrepareRoleFreeze 的事务里跑(docs/design/horizontal-scale-logical-db.md §3.4)。
-// 语句和判据从目录原来的跨库守卫原样搬来:未知状态、NULL 一律阻塞,查询失败回错误,都不算通过。
+// 判据从目录原来的跨库守卫搬来:未知状态、NULL 一律阻塞,查询失败回错误,都不算通过。每一条都按这名角色走索引,只读还没了结的行。
 // 此时已持有这名角色的副本行锁,新的匹配参与者排在后面。
 //
 // 票 state=1/2/3 即使墙钟过期也阻塞,只有 Match 自己提交 state=4 才释放,本域不按 TTL 猜终局。删角的例外见 removalPendingTicketSQL。
@@ -47,8 +51,9 @@ const (
 func RoleFencePending(ctx context.Context, tx *sql.Tx, state *rfpb.RoleFenceState) (string, error) {
 	player := state.PlayerId
 	ticketQuery := "SELECT player_id FROM match_authority_ticket WHERE player_id=? AND " + matchentry.TicketOccupiedSQL
-	launchQuery := "SELECT r.player_id FROM team_launch_role r LEFT JOIN team_launch l ON l.actor_id=r.actor_id AND l.request_high=r.request_high AND l.request_low=r.request_low WHERE r.player_id=? AND (r.state IS NULL OR r.state<>5 OR l.actor_id IS NULL OR l.state IS NULL OR l.state<>5)"
 	settlementQuery := transferPendingSettlementSQL
+	// 切磋邀请的双方各有一条 (角色, state, expires_ms) 索引,所以按发起方、被邀方各查一次;写成一条 OR 只用得上其中一条。
+	const challengeQuery = " AND (state IS NULL OR state NOT IN (1,2,3,5) OR (state=1 AND (expires_ms IS NULL OR expires_ms>" + fenceNowMsSQL + "))) LIMIT 1 FOR UPDATE"
 	if rolefence.IsRemovalToken(state.FreezeToken) {
 		ticketQuery += " AND " + removalPendingTicketSQL
 		settlementQuery = removalPendingSettlementSQL
@@ -59,13 +64,14 @@ func RoleFencePending(ctx context.Context, tx *sql.Tx, state *rfpb.RoleFenceStat
 		args    []any
 	}{
 		{TicketBlocker, ticketQuery + " LIMIT 1 FOR UPDATE", []any{player}},
-		{"match_battle_settlement_source", settlementQuery + " LIMIT 1 FOR UPDATE", []any{player}},
+		{SettlementBlocker, settlementQuery + " LIMIT 1 FOR UPDATE", []any{player}},
 		{"team_membership", "SELECT player_id FROM team_membership WHERE player_id=? AND (team_id IS NULL OR team_id<>0) LIMIT 1 FOR UPDATE", []any{player}},
 		{"team_invite_index", "SELECT team_id FROM team_invite_index WHERE invitee_id=? AND (expires_ms IS NULL OR expires_ms>" + fenceNowMsSQL + ") LIMIT 1 FOR UPDATE", []any{player}},
 		{"team_application_index", "SELECT team_id FROM team_application_index WHERE applicant_id=? AND (expires_ms IS NULL OR expires_ms>" + fenceNowMsSQL + ") LIMIT 1 FOR UPDATE", []any{player}},
-		{"team_launch_role", launchQuery + " LIMIT 1 FOR UPDATE", []any{player}},
+		{"team_launch_role", "SELECT player_id FROM team_launch_role WHERE player_id=? AND " + openTeamLaunchRoleSQL + " LIMIT 1 FOR UPDATE", []any{player}},
 		{"match_spectator", "SELECT player_id FROM match_spectator WHERE player_id=? AND (state IS NULL OR state<>5) LIMIT 1 FOR UPDATE", []any{player}},
-		{"match_challenge_invitation", "SELECT challenge_id FROM match_challenge_invitation WHERE (challenger_player_id=? OR target_player_id=?) AND (state IS NULL OR state NOT IN (1,2,3,5) OR (state=1 AND (expires_ms IS NULL OR expires_ms>" + fenceNowMsSQL + "))) LIMIT 1 FOR UPDATE", []any{player, player}},
+		{"match_challenge_invitation", "SELECT challenge_id FROM match_challenge_invitation WHERE challenger_player_id=?" + challengeQuery, []any{player}},
+		{"match_challenge_invitation", "SELECT challenge_id FROM match_challenge_invitation WHERE target_player_id=?" + challengeQuery, []any{player}},
 		{"match_role_occupancy", "SELECT player_id FROM match_role_occupancy WHERE player_id=? AND (expires_ms IS NULL OR expires_ms>" + fenceNowMsSQL + ") LIMIT 1 FOR UPDATE", []any{player}},
 	} {
 		var found uint64

@@ -102,7 +102,8 @@ func TestFanOutEmblemChanged_BuyerLeftBeforeLanding(t *testing.T) {
 	assert.Equal(t, uint64(42), pushes[0].change.GetTargetPlayerId())
 }
 
-// TestFanOutEmblemChanged_GuildGone:扣到账时帮会已经解散(那一笔记 orphan、走人工补偿) —— 没有人可以告知。
+// TestFanOutEmblemChanged_GuildGone:徽记置上之后、重读之前帮会解散了 —— 没有人可以告知。
+// (扣到账时帮会已经不在的那一笔不走到这里,见 TestOnAssetFinalizedEmblemUnlock_ChargedButNotPlacedTellsOnlyTheBuyer。)
 func TestFanOutEmblemChanged_GuildGone(t *testing.T) {
 	n, rec := &recordingNotifier{}, &recordingSyncBumper{}
 	l := NewGuildLogic(nil, nil, nil, nil, WithNotifier(n), WithSyncBumper(rec))
@@ -171,4 +172,39 @@ func TestOnAssetFinalizedEmblemUnlock_AppliedWithoutRepoDoesNotPanic(t *testing.
 	require.Equal(t, 1, rec.count())
 	assert.Equal(t, []uint64{42}, rec.calls[0].players)
 	assert.Zero(t, n.total())
+}
+
+// TestOnAssetFinalizedEmblemUnlock_ChargedButNotPlacedTellsOnlyTheBuyer:灵石扣到了账、徽记却没置上(数据层已记待退款行,
+// EmblemRefundOwed)—— 帮会没有变,不扇出、不推「帮徽已更换」;也不推「没扣成」(灵石此刻确实扣走了)。
+// 后台终结时只给下单人推「没解锁、正在退款」,同步投递不推(回包带着原因);只 bump 下单人自己的 GUILD。
+// 帮会特意留在缓存里(编号无效的那一种,帮会还在):2026-12-19 之前这一笔会读到成员、给全帮推一条「帮徽已更换」。
+// 同一份缓存下真正置上的那一笔照常扇出,证明前面的"不推"不是因为读不到帮会。
+func TestOnAssetFinalizedEmblemUnlock_ChargedButNotPlacedTellsOnlyTheBuyer(t *testing.T) {
+	repo, mr := newCacheOnlyRepo(t)
+	seedGuild(t, mr, activityGuild(1, 42, 43, 44), 0)
+	n, rec := &recordingNotifier{}, &recordingSyncBumper{}
+	l := NewGuildLogic(repo, nil, nil, nil, WithNotifier(n), WithSyncBumper(rec))
+	notPlaced := emblemFinalized(assetop.StatusApplied)
+	notPlaced.EmblemRefundOwed = true
+
+	l.OnAssetFinalized(withSyncDelivery(context.Background()), notPlaced)
+
+	assert.Zero(t, n.total(), "当场终结的,结局在回包里")
+
+	l.OnAssetFinalized(context.Background(), notPlaced)
+
+	require.Equal(t, 2, rec.count())
+	assert.Equal(t, []uint64{42}, rec.calls[0].players, "只 bump 下单人,不 bump 全帮")
+	assert.Equal(t, []uint64{42}, rec.calls[1].players, "只 bump 下单人,不 bump 全帮")
+	refunding := n.pushesOf(pb.GuildChangeKind_GUILD_CHANGE_KIND_EMBLEM_UNLOCK_REFUNDING)
+	require.Len(t, refunding, 1)
+	assert.Equal(t, 1, n.total(), "帮会没有变:不推「帮徽已更换」,也不推「没扣成」")
+	assert.Equal(t, []uint64{42}, refunding[0].recipients)
+	assert.Equal(t, uint64(42), refunding[0].change.GetTargetPlayerId())
+
+	l.OnAssetFinalized(context.Background(), emblemFinalized(assetop.StatusApplied))
+
+	pushes := n.pushesOf(pb.GuildChangeKind_GUILD_CHANGE_KIND_EMBLEM_CHANGED)
+	require.Len(t, pushes, 1, "真正置上的那一笔照常告诉全帮")
+	assert.Equal(t, []uint64{42, 43, 44}, pushes[0].recipients)
 }

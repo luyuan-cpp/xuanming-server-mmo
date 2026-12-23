@@ -588,7 +588,7 @@ $env:GATE_CLIENT_RPC_ROUTER = '1'
 
 **核对**:
 
-- 两个 zone 的 gate 启动日志(`bin/log/` 下)都含 `gate 客户端消息出口模式=router`。
+- 两个 zone 的 gate 启动日志(`bin/log/` 下)都含 `gate client message outbound mode=router`。
 - `& .\tools\scripts\go_services.ps1 -Command status`:client_rpc_router / z2_client_rpc_router / chat / z2_chat 均为 RUNNING;chat 日志(`run/logs/go_services/chat*.log`)含 `CHAT SERVICE STARTED SUCCESSFULLY`,node_id 非 0。
 - `docker exec etcd etcdctl get --prefix ChatNodeService.rpc/ --keys-only`:能看到 `ChatNodeService.rpc/zone/1/node_type/9/node_id/<n>` 和 `.../zone/2/...` 两把服务键,以及对应的 `ChatNodeService.rpc/allocated/node_type/9/node_id/<n>`。
 - `docker exec etcd etcdctl get --prefix chat.rpc --keys-only`:**输出为空**(D-13)。

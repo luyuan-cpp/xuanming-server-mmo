@@ -169,7 +169,11 @@ func main() {
 	// 配置说要用 Agones 说明运维期望容量由 Agones 权威管理,静默绕过
 	// 会让房间被塞进 Agones 认为已经满了的进程,而且没有任何人会发现。
 	// 宁可这个 Pod 起不来(K8s 会 CrashLoopBackOff 并告警)。
-	if c.Agones.Enabled {
+	//
+	// Agones.RevokeGoneGameServerRegistrations 也要这个 K8s 客户端(只用它列 GameServer),与 Enabled 无关:
+	// 只开 agones 编排、不接管容量时也开(docs/design/cross-zone-scene-travel.md §11.10)。配置开了却构造不出来同样 panic:
+	// 静默不撤的后果是 Agones 部署里每次 scene 崩溃都锁约 200 秒,而且没人知道这条路没在工作。
+	if c.Agones.Enabled || c.Agones.RevokeGoneGameServerRegistrations {
 		allocator, err := agones.NewK8sAllocatorInCluster(agones.K8sAllocatorOptions{
 			HighDensity:     c.Agones.HighDensityEnabled,
 			ConflictRetries: c.Agones.CounterRollbackRetries,
@@ -177,14 +181,19 @@ func main() {
 			RequestTimeout:  time.Duration(c.Agones.RequestTimeoutMs) * time.Millisecond,
 		})
 		if err != nil {
-			panic(fmt.Sprintf("Agones.Enabled=true but allocator init failed: %v", err))
+			panic(fmt.Sprintf("Agones.Enabled=%v Agones.RevokeGoneGameServerRegistrations=%v but the Agones client init failed: %v",
+				c.Agones.Enabled, c.Agones.RevokeGoneGameServerRegistrations, err))
 		}
-		logic.SetAgonesAllocator(allocator)
-		logx.Infof("[Agones] allocator enabled (high_density=%v namespace=%q)",
-			c.Agones.HighDensityEnabled, c.Agones.Namespace)
+		if c.Agones.Enabled {
+			logic.SetAgonesAllocator(allocator)
+			logx.Infof("[Agones] allocator enabled (high_density=%v namespace=%q)",
+				c.Agones.HighDensityEnabled, c.Agones.Namespace)
 
-		// 周期性比对 Agones / Redis 计数,发现漂移只告警不自动改写。
-		logic.StartAgonesReconcile(ctx, svcCtx)
+			// 周期性比对 Agones / Redis 计数,发现漂移只告警不自动改写。
+			logic.StartAgonesReconcile(ctx, svcCtx)
+		}
+		// 本 zone 的领导者拿 GameServer 列表作证据,提前撤销已不存在的 GameServer 上的场景节点登记;开关关着时直接返回。
+		logic.StartAgonesGoneRegistrationRevoker(ctx, svcCtx, allocator)
 	}
 
 	// 后台常驻链路一律走 safego.Go:裸 `go` 里 panic 会当场打死进程,日志里

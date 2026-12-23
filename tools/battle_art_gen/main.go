@@ -75,35 +75,35 @@ type Manifest struct {
 
 func main() {
 	mode := flag.String("mode", "battle",
-		"battle = 生成 Fx/UI/数字字集/buff 图标;characters = 22 张 qdao_v3 立绘 → 战斗精灵动作帧条;"+
-			"monsters = 纯程序化怪物帧条 + 战斗地台")
-	out := flag.String("out", `E:/work/mmorpg-client/Assets/Resources/Battle`, "输出根目录(客户端 Resources/Battle)")
-	buffTable := flag.String("buff-table", `../../generated/tables/Buff.json`, "Buff 导表 json 路径")
-	fontPath := flag.String("font", "", "字体路径;留空自动探测 simhei.ttf / msyhbd.ttc")
-	seed := flag.Uint64("seed", 20260903, "随机种子(同一 seed 产出完全一致)")
-	buffCount := flag.Int("buff-count", 24, "生成的 buff 图标个数")
+		"battle = generate Fx/UI/damage digit sets/buff icons; characters = 22 qdao_v3 portraits → battle sprite action strips; "+
+			"monsters = purely procedural monster strips + battle platforms")
+	out := flag.String("out", `E:/work/mmorpg-client/Assets/Resources/Battle`, "output root directory (the client's Resources/Battle)")
+	buffTable := flag.String("buff-table", `../../generated/tables/Buff.json`, "path to the exported Buff table JSON")
+	fontPath := flag.String("font", "", "font path; empty = try simhei.ttf, msyhbd.ttc, msyh.ttc and simsun.ttc in that order")
+	seed := flag.Uint64("seed", 20260903, "random seed (the same seed produces identical output)")
+	buffCount := flag.Int("buff-count", 24, "number of buff icons to generate")
 
 	// ── -mode characters 专用参数(全部写进 CHARACTER_MANIFEST.json 的 params,便于复现)──
 	charSrc := flag.String("char-src", `E:/work/mmorpg-client/Assets/Resources/UI/qdao_v3/characters`,
-		"立绘源目录(*.png)")
-	charOut := flag.String("char-out", "", "角色帧条输出目录;留空 = <out>/Characters")
+		"portrait source directory (*.png)")
+	charOut := flag.String("char-out", "", "output directory of the character strips; empty = <out>/Characters")
 	charActions := flag.String("char-actions", "idle,attack,cast,hit",
-		"生成的动作,逗号分隔;可选 idle,attack,cast,hit,die,win")
-	charMaxHeight := flag.Int("char-max-height", 232, "角色**身高**上限像素(等比缩放,不拉伸;≤ 256-20 的可用高度)。"+
-		"实际统一身高由工具求解(全体取同一个值),见 CHARACTER_MANIFEST.json params.fitted_height")
+		"actions to generate, comma-separated; choose from idle,attack,cast,hit,die,win")
+	charMaxHeight := flag.Int("char-max-height", 232, "maximum character **height** in pixels (uniform scaling, no stretching; at most the usable height 256-20). "+
+		"The tool solves the actual uniform height (one value for all characters); see CHARACTER_MANIFEST.json params.fitted_height")
 	charDirs := flag.String("char-dirs", "E",
-		"输出朝向,逗号分隔;默认只出 E,W 由客户端 BattleArtCatalog.LoadDirectionalStrip 运行时镜像。"+
-			"W 只是 E 的逐格镜像副本(体积翻倍、画面零差异),只在需要非对称专有 W 向素材时才显式加上 W")
-	charAlpha := flag.Int("char-alpha", 16, "包围盒判定的 alpha 阈值(0..255)")
-	charChroma := flag.Float64("char-chroma", 0.18, "无 alpha 立绘的 chroma 抠图容差(RGB 欧氏距离,0..1.73)")
-	charMinComp := flag.Float64("char-min-comp", 0.01, "连通域保留下限(相对最大域面积的比例,小于此值当噪点丢弃)")
-	charSS := flag.Int("char-ss", 2, "每轴超采样数(2 = 4×,变换后边缘更干净)")
+		"output facings, comma-separated; only E by default, the client's BattleArtCatalog.LoadDirectionalStrip mirrors W at runtime. "+
+			"W is only a frame-by-frame mirror copy of E (double the size, no visual difference); add W explicitly only when an asymmetric W-specific asset is needed")
+	charAlpha := flag.Int("char-alpha", 16, "alpha threshold of the bounding box test (0..255)")
+	charChroma := flag.Float64("char-chroma", 0.18, "chroma key tolerance for portraits without alpha (RGB Euclidean distance, 0..1.73)")
+	charMinComp := flag.Float64("char-min-comp", 0.01, "smallest connected component to keep (as a fraction of the largest component's area; smaller ones are dropped as noise)")
+	charSS := flag.Int("char-ss", 2, "supersampling per axis (2 = 4×, cleaner edges after transforms)")
 
 	// ── -mode monsters 专用参数 ──
 	monCount := flag.Int("monster-count", 6,
-		"生成花名册前 N 只怪(默认 6 = battle-art-prompts.md §2.2 首批;最多 16)")
+		"generate the first N monsters of the roster (default 6 = the first batch in battle-art-prompts.md §2.2; at most 16)")
 	monDirs := flag.String("monster-dirs", "E",
-		"怪物帧条输出朝向,逗号分隔;默认只出 E(W 由客户端运行时镜像,同 -char-dirs)")
+		"output facings of the monster strips, comma-separated; only E by default (the client mirrors W at runtime, as with -char-dirs)")
 	flag.Parse()
 
 	var err error

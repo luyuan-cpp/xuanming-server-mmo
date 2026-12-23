@@ -5,6 +5,7 @@
 > 复用 `go/shared/workshard`(先例:trade 合同推进,[聚宝斋设计](jubaozhai-market.md) §15.8)与 match 的 `svc.OwnsWork`([全服匹配设计](global-match-hierarchical-pools.md) §5.2、§12.7)。
 > 第一、二批不改表、不改协议、不改 proto,不需要重新生成。第三批(2026-11-11,本会话):四张表的到期索引 `idx_0` 加 `op_id`、`player_id`(§2.4),**改了 proto 的索引选项,要先重新生成协议、删库重建**;未生成、未编译、未运行,待 Gemini 按 §8 末尾「第三批」验证。
 > 第四批(2026-11-11~12,「缺口第 25 条残余与第 35 条:回收分工、活性指标、截断告警」会话):GM 回收派发与 mail 过期清理按片分工、三个周期循环的活性指标与按副本判的停摆告警(§14)。第五批(同一会话):其余三个按片分工循环(guild / trade 终态清理、match 终局发件箱)的活性;六个循环的活性口径收进共享包 `go/shared/looplive`,每一轮各自 recover(mail 清理与 match 发件箱原来一轮 panic 会打死进程,trade 清理原来会让循环退出),并加对全部 Go 服务后台点位的「panic 过」告警(§14.3、§14.8);match 的撮合与投榜循环有同一类缺陷,一并修了(§14.10)。第六批(同一会话):match 经 `StartSourceLoop` / `StartRelayLoop` 起的循环与投榜循环的活性,一族 gauge 按点位区分(§14.10)。三批都**已落码,未编译、未运行**,待 Gemini 按 §14.7 验证。不改表、不改协议、不改 proto。
+> 第六批(2026-12-19):`mail_asset_op`、`guild_asset_op`、`trade_asset_op` 在 TiDB 上按 `player_id` 哈希分 64 区,分区号就是 §2.2 的片号;主键改成 `(op_id, player_id)`,共享接口的到期列表与领取带上玩家号(§15)。**改了 proto 的表选项,要先重新生成协议、删库重建**;未生成、未编译、未运行。
 
 ## 1. 问题
 
@@ -31,7 +32,7 @@ K 个副本每轮共发 K × 100 次领取,真正领到的仍是那 100 行,其�
 
 - 第 n 片的归属键是 `<kind>:<n>`(`workshard.ShardKey`)。guild 的 kind 是 `guild-assetop`,trade 是 `trade-assetop`。trade 的成员表还给合同推进(`trade-commerce`)和收据 ACK(`trade-receipt-ack`)用,三类键各不相同,各自独立分工。
 - 为什么按玩家分:同一玩家同一条流的指令按 seq 递增,按玩家分之后同一玩家的未决行只归一个副本,不会两个副本各推进一部分;落地唤醒也是按玩家处理的。`guild_asset_op`、`trade_asset_op` 都有 `player_id` 列。player_id 是发号器发的打散值(AGENTS §7 不变量 1),取模足够均匀。
-- 片数只决定分工,不进主键或持久数据,改它不用迁移。
+- 片数只决定分工,不进主键或持久数据,改它不用迁移。**(2026-12-19 修订,原文保留)这句对 `gm_recall_op` 仍然成立,对另外三张表不再成立**:它们按 `player_id` 哈希分了 64 区,片数同时是分区数,写在建表语句里,上线后改它要逐张表在线整表重拷(§15,[上线后改不了的参数](./launch-irreversible-parameters.md) 1.13)。
 
 ### 2.3 成员表
 
@@ -64,9 +65,9 @@ K 个副本每轮共发 K × 100 次领取,真正领到的仍是那 100 行,其�
 
 - `authority/work_owner.go` 新增两个类别键。归属照旧由 `svc.OwnsWork` 判,即 etcd 注册的 stable match 实例上的最高随机权重哈希(watch 镜像;成员表为空时全部副本都做):
   - `outcome-result`:整局结果 outbox `match_battle_completion`,片号 = `battle_id % 64`。这张表一局一行,**没有 player_id 列**,所以按 battle_id 分。Kafka 发布的 key 本来也是 battle_id,同一局只由一个副本发;一局只有一行,也不存在「同一实体的多行被两个副本各推一部分」的问题,效果与按玩家分相同。
-  - `outcome-settlement`:个人结算 outbox `match_battle_settlement_source`,片号 = `player_id % 64`。首投(`inbox_seq=0`)与等待 APPLIED(`inbox_seq>0`)两页共用一个键:同一玩家的首投和之后的 Lookup 归同一个副本。
-- 条件都在 `ORDER BY … LIMIT` 之前;个人那一类一轮只算一次,两页共用。两张表的扫描索引分别是 `(decision, result_published, next_retry_ms, battle_id)` 与 `(dispatch_state, next_retry_ms, battle_id, player_id)`,分片列都在索引里,条件可以在索引上判,不多回表。
-- 不变的部分:认领仍是 `next_retry_ms` CAS 改成本轮租约,回写以同一租约为条件;积压读数 `ReadOutcomeOutboxBacklog` 仍读全表(只给 gauge,各副本各读一份,看板取 max);`SettlementLookupDue` 与按需刷新 `RefreshBattleSettlementReceipt` 按单张票查,不扫队头;发件箱只在 stable 副本上跑(`globalBackground`),`MatchNodes` 是 `StableOnly()`,canary 不进成员表。
+  - `outcome-settlement`:个人结算 outbox `match_battle_settlement_source`,片号 = `player_id % 64`。首投(还没入箱,`inbox_state=0`)与等待 APPLIED(已入箱,`inbox_state=PENDING`)两页共用一个键(2026-12-22 之前按 `inbox_seq` 是否为 0 分,两者总是一致):同一玩家的首投和之后的 Lookup 归同一个副本。
+- 条件都在 `ORDER BY … LIMIT` 之前;个人那一类一轮只算一次,两页共用。两张表的扫描索引分别是 `(decision, result_published, next_retry_ms, battle_id)` 与 `(dispatch_state, inbox_state, next_retry_ms, battle_id, player_id)`,分片列都在索引里,条件可以在索引上判,不多回表。(2026-12-22:后一条在第二列加了 `inbox_state`。原来首投与等待的行混在一段,`inbox_seq` 又不在索引里,离线玩家攒下的等待行一多,首投页要逐行回表翻过它们。)
+- 不变的部分:认领仍是 `next_retry_ms` CAS 改成本轮租约,回写以同一租约为条件;积压读数 `ReadOutcomeOutboxBacklog` 不分片(只给 gauge,各副本各读一份,看板取 max;2026-12-22 起每一类只看最该先投的一万行,不再读全表,见[水平扩展](./horizontal-scale-logical-db.md) §8.7「读量要有上界」);`SettlementLookupDue` 与按需刷新 `RefreshBattleSettlementReceipt` 按单张票查,不扫队头;发件箱只在 stable 副本上跑(`globalBackground`),`MatchNodes` 是 `StableOnly()`,canary 不进成员表。
 
 ## 3. 失败与一致性推演
 
@@ -330,7 +331,7 @@ K 个副本每轮共发 K × 100 次领取,真正领到的仍是那 100 行,其�
   - 清理的单位是一封邮件(点锁它、删它的 state 行、再删它),与收件人无关;
   - 系统邮件、帮会邮件和活动邮件的 `owner_player_id` 都是 0,按收件人分会全挤进第 0 片,而一封系统邮件挂着所有交互过它的玩家的 state 行,恰是清理里最重的部分;
   - `mail_id` 由发号器发,是打散值(AGENTS §7 不变量 1),取模均匀。
-- 索引不改。候选读走 `(kind, expire_ms)`,它本来就要回表:`campaign_id` 不在索引里;TiDB 上 `mail_message` 的主键非聚簇,二级索引条目里也不带 `mail_id`(2026-12-11 起主键改成聚簇,条目里带 `mail_id` 了,`campaign_id` 仍要回表取,结论不变)。片条件跟 `campaign_id = 0` 一起在回表之后判,每检查一行的代价不变;变的是积压时本副本要跳过别的副本的行才凑满一批。清理每 5 分钟一轮,稳态下候选只有刚过保留期的那几封,不为它改索引。
+- 索引不改。候选读走 `(kind, expire_ms)`,它本来就要回表:`campaign_id` 不在索引里;TiDB 上 `mail_message` 的主键非聚簇,二级索引条目里也不带 `mail_id`(2026-12-11 起主键改成聚簇,条目里带 `mail_id` 了,`campaign_id` 仍要回表取,结论不变)。片条件跟 `campaign_id = 0` 一起在回表之后判,每检查一行的代价不变;变的是积压时本副本要跳过别的副本的行才凑满一批。清理每 5 分钟一轮,稳态下候选只有刚过保留期的那几封,不为它改索引。(2026-12-22 修订:索引改了,换成 `(work_shard, expire_ms)`,片条件从 `MOD(mail_id,64) IN(…)` 变成 `work_shard IN(…)`,是索引的边界;候选读不再排序,无效行从抽样改成走索引数。当时的判断只看了清理的读,没看发信的写:到期时刻都是「现在 + 固定天数」,全服的个人邮件写在 `kind=1` 那一段的末尾。见[邮件系统](mail-system.md) 同日一节。)
 - `data.Repo.Sweep` 多一个参数 `owned workshard.Filter`,候选读(`sweepCandidateQuery`)和无效行抽样(`sweepInvalidSampleQuery`)都接上,条件在 `ORDER BY … LIMIT` 之前。抽样从「全表按 `mail_id` 取前 `BatchLimit` 行」变成「本副本的片里按 `mail_id` 取前 `BatchLimit` 行」:各副本的样本不再重叠,合起来覆盖得更多,计数跨副本求和也不再重复。点锁复核与删除不变,按 `mail_id` 点查,只碰本轮候选。
 - 片条件每轮开头算一次,候选读与抽样共用同一份。
 - `maintenance.Run` 依赖的存储收成接口 `maintenance.Sweeper`(`*data.Repo` 满足它),同样只为单测。
@@ -354,7 +355,7 @@ K 个副本每轮共发 K × 100 次领取,真正领到的仍是那 100 行,其�
 | guild 终态清理 | `guild_asset_cleanup_last_run_unixtime` | `guild.go` 的 `startAssetOpCleanup`、`GuildAssetStore.RunCleanup` | `guild.asset_op_cleanup` | `AssetOpCleanupLoopStalled` |
 | trade 终态清理 | `trade_assetop_cleanup_last_run_unixtime` | `svc.runSourcedCleanup`、`AssetOpRepo.RunCleanup` | `trade.asset_op_cleanup` | 同上 |
 | match 终局发件箱 | `match_outcome_outbox_last_run_unixtime` | `svc.runOutcomeOutboxLoop` | `match.outcome_outbox` | `MatchOutcomeOutboxLoopStalled` |
-| match 后台循环(撮合、成局推进、到期终局恢复、整队维护、观战维护、投榜,14 个点位) | `match_loop_last_run_unixtime{point}`(一族,`point` 是循环的点位名) | `ServiceContext.StartSourceLoop` / `StartRelayLoop`、`authority.RunRankPublisher` | 各循环自己的点位(§14.10) | `MatchBackgroundLoopStalled` |
+| match 后台循环(撮合、成局推进、到期终局恢复、整队维护、观战维护、投榜、排位赛季后台等,2026-12-22 起 17 个点位) | `match_loop_last_run_unixtime{point}`(一族,`point` 是循环的点位名) | `ServiceContext.StartSourceLoop` / `StartRelayLoop`、`authority.RunRankPublisher` | 各循环自己的点位(§14.10) | `MatchBackgroundLoopStalled` |
 
 **口径只有一份**,在共享包 `go/shared/looplive`(`looplive.Gauge`:`Mark`、`Round`、`Stop`、`Value`;一族循环用 `NewFamily` / `For` 取各自那一条),上表的循环都用它:
 
@@ -534,12 +535,28 @@ K 个副本每轮共发 K × 100 次领取,真正领到的仍是那 100 行,其�
 
 第五批之后,这些循环「卡在某一轮里不返回」「goroutine 意外退出」仍然看不出来:撮合与投榜按片分给各副本,停住的副本名下的撮合段排队不成局、投榜片排名不更新,别的副本照常推进,`match_pool_owned` 之和、成局计数这些合计指标都正常。
 
-- 一共 17 个点位,都经三个入口起:`ServiceContext.StartSourceLoop`(`match.global`、`match.global.pool`)、`ServiceContext.StartRelayLoop`(`match.global.ready.scan`、`match.global.outcome.recover`、`match.global.expired.audit`、`match.global.spectate.cleanup`、`match.global.spectator_intent.purge`、`match.battle_script_review.purge`(剧本审核流水保留期清理,2026-11-20 加,`docs/design/battle-script.md` §6.4)、`match.completion_payload.purge`(已发布终局原件保留期清空,2026-12-09 加,`docs/design/player-data-capacity-and-slimming-audit.md` §7.6)、`match.request_receipt.purge`(玩家请求收据保留期清理,2026-12-10 加,同一文档 §9.1)、`match.battle_instance_loss`、`match.team.sql.prepared` / `queued` / `forming` / `completed` / `idle`)、`authority.RunRankPublisher`(`match.rank_publish`)。
+- 一共 17 个点位(2026-12-13 删掉 `match.team.sql.completed`:建房成功就关整队单,不再有等终局的关单循环;2026-12-22 加了排位赛季后台 `match.ranked_season`),都经三个入口起:`ServiceContext.StartSourceLoop`(`match.global`、`match.global.pool`)、`ServiceContext.StartRelayLoop`(`match.global.ready.scan`、`match.global.outcome.recover`、`match.global.expired.audit`、`match.global.spectate.cleanup`、`match.global.spectator_intent.purge`、`match.battle_script_review.purge`(剧本审核流水保留期清理,2026-11-20 加,`docs/design/battle-script.md` §6.4)、`match.completion_payload.purge`(已发布终局原件保留期清空,2026-12-09 加,`docs/design/player-data-capacity-and-slimming-audit.md` §7.6)、`match.request_receipt.purge`(玩家请求收据保留期清理,2026-12-10 加,同一文档 §9.1)、`match.battle_instance_loss`、`match.team.sql.prepared` / `queued` / `forming` / `idle`、`match.ranked_season`(排位的流派增量合并、换季、旧季收尾,2026-12-22 加,每 5 秒一轮、一轮至多 30 秒,`docs/design/ranked-play-production-architecture.md` §2.5))、`authority.RunRankPublisher`(`match.rank_publish`)。
 - 所以活性接在这三个入口里,不改十几个调用点:一族 gauge `match_loop_last_run_unixtime{point}`(`metrics.LoopLive`,`looplive.NewFamily`),每个循环 `LoopLive.For(point)` 取自己那一条,口径与 §14.3 相同(起来 `Mark`、每轮经 `Round`、ctx 结束 `Stop`)。以后经这两个包装函数起的循环自动有活性。
 - `point` 是 label,但值只是代码里写死的点位名(与 `safego_panic_total{point}` 同一组值),不放实体 id。
 - 两处入口特有的写法:
   - `StartSourceLoop` 的排空入口已关(停机排空中)时这一拍不开新一轮,但循环还活着,照写时刻;入口报出别的错误时循环 `return`、序列留着(意料之外的退出,告警报出来)。
   - `RunRankPublisher` 一进来就 `Mark`:它后面有几处意料之外的 `return`(参数不对、建不了 gRPC 连接),原来只打一行日志、投榜从此不跑;现在序列停在那一刻,告警报出来。只有 ctx 结束的两处 `return` 之前 `Stop`。投榜每一轮改由 `live.Round` 兜住,不再另包 `safego.Run`。
 - 告警 `MatchBackgroundLoopStalled`(`deploy/k8s/match-alerts.yaml` 的 `match.loop-liveness` 组):`time() - match_loop_last_run_unixtime > 300`,for 5m,warning,按副本、按点位逐条判。一条规则一个阈值,取法见 §14.3 的阈值一节:现有最长间隔 1 分钟、最长一轮预算 30 秒,300 ≥ 3 × 90。契约测试从调用点读出每个循环的间隔写法,写法要登记、来源逐项核对,点位名单钉死,新加循环时会先在这里判红。
-- canary 只起提前作废取证循环(`match.battle_instance_loss`),撮合、恢复、巡检、观战维护、剧本审核流水清理、整队维护与投榜都只在 stable 起(发布轨道设计 §2.5),canary 上的序列只有那一条。
+- canary 只起提前作废取证循环(`match.battle_instance_loss`),撮合、恢复、巡检、观战维护、剧本审核流水清理、整队维护、排位赛季后台与投榜都只在 stable 起(发布轨道设计 §2.5),canary 上的序列只有那一条。
 - 终局发件箱仍用自己的 `match_outcome_outbox_last_run_unixtime` 与告警(第五批),不并进这一族:它不经这两个包装函数,阈值也按它自己的 40 秒预算定。
+
+## 15. 第六批(2026-12-19):三张资产指令表按玩家哈希分区
+
+`mail_asset_op`、`guild_asset_op`、`trade_asset_op` 在 TiDB 上按 `player_id` 哈希分成 64 个区,分区号 = §2.2 的片号。`gm_recall_op` 不分区。为什么分、逐表结论、否决的做法在[逻辑库水平扩展](./horizontal-scale-logical-db.md) §8.7「其余库同样形状的索引」;这里只记它对本文的影响。
+
+- **主键**:三张表从 `op_id` 改成 `(op_id, player_id)`(分区列必须在主键里)。按主键的语句都写 `op_id = ? AND player_id = ?`。「一个 `op_id` 只有一行」从此靠发号器的 id 全局唯一(`AGENTS.md` §7 不变量 1),幂等与序号仍由唯一键 `(player_id, stream, stream_epoch, seq)` 保证。
+- **共享接口**(`go/shared/assetop/types.go`):新类型 `OpKey{OpID, PlayerID}`。`Store.ListDue`、`OwnedDueLister.ListDueOwned`、`Abandoner.ListAbandonCandidates` 回 `[]OpKey`,`Store.Claim` 收 `OpKey`。§2.1 说的「只回主键」仍然成立,主键现在是两列。`gm_recall_op` 的实现跟着改签名,`Claim` 只用其中的 `OpID`,表和语句没变。
+- **到期读和终态清理的来源**:`owned.From(表, 分区列, partitioned)` 在表名后面接 `PARTITION (p3,p17,…)`,各副本只读自己负责的分区(分工用的列不是分区列时读整张表,理由见 `docs/design/horizontal-scale-logical-db.md` §8.7「其余库同样形状的索引」的漏洞分析);§2.1 的片条件 `MOD(player_id,64) IN(…)` 照留,归属仍由它决定,MySQL 档靠它分工。`partitioned` 由装配方按后端给(TiDB 为真)。
+- **到期索引不变**:`idx_0 (status, next_attempt_ms, op_id, player_id)`(§2.4)成了分区内的本地索引,每个分区各有自己的末尾。
+- **交易收据 ACK 的分工列**从 `op_id % 64` 改成 `player_id % 64`,类别键 `trade-receipt-ack` 不变:片号要等于分区号。
+  - 2026-12-21 补:`trade_asset_op` 加了本地索引 `(receipt_ack_pending, op_id, player_id)`,收据 ACK 的候选读(`CommerceRepo.AckDue`)只读待确认的行。原来没有这条索引,每一轮都从游标沿主键读到表尾再滤出待确认的,读量跟着整张表的行数走。语句和循环没改;新索引排在最后,前三条索引的名字不变。理由见[逻辑库水平扩展](./horizontal-scale-logical-db.md) §8.7「分不了区的表:片号列打头的索引」第 5 处。
+- **片数成了上线后改不了的参数**(§2.2 的修订)。资产唤醒频道的片数仍要和它一起改。
+- **日对账、自动放弃**(`RunMaintenance`,只在当选的副本上跑)和最老未决年龄的指标照旧读全部分区,各库登记在 `table_placement_test.go` 的 `multiPartitionStatements` 里。
+- **测试**(不连库,没运行):三个库各自的 `TestHashPartitionsMatchTableProtos`、`TestPartitionedTableStatementsReadOnePartition`;交易的 `TestOwnedScansReadOnlyOwnedPartitions`;共享包的 `TestFilterFromReadsOnlyOwnedPartitions`。既有的分片用例(`TestListDueQueryPutsShardFilterBeforeLimit` 等)跟着新签名改了断言。
+- **给 Gemini 的验证命令**在 `docs/PROGRESS.md` 2026-12-19 的条目里,第一步是协议生成。
+- **Java 版**:只登记待做,见 Java 仓 `PARITY.md` 2026-12-19 的条目。

@@ -20,9 +20,9 @@ import (
 // (那是 data.GuildAssetStore 的真库用例)。
 type stubAssetStore struct{}
 
-func (stubAssetStore) ListDue(context.Context, uint64, int) ([]uint64, error) { return nil, nil }
+func (stubAssetStore) ListDue(context.Context, uint64, int) ([]assetop.OpKey, error) { return nil, nil }
 
-func (stubAssetStore) Claim(context.Context, uint64, uint64, uint64, uint64, uint64) (assetop.Op, bool, error) {
+func (stubAssetStore) Claim(context.Context, assetop.OpKey, uint64, uint64, uint64, uint64) (assetop.Op, bool, error) {
 	return assetop.Op{}, false, nil
 }
 
@@ -448,7 +448,7 @@ func TestAttachMaintenanceLeaderBranches(t *testing.T) {
 // stubOwnedDueStore 在 stubAssetStore 之上实现 assetop.OwnedDueLister,让重投循环绑得上按片分工。
 type stubOwnedDueStore struct{ stubAssetStore }
 
-func (stubOwnedDueStore) ListDueOwned(context.Context, uint64, int, workshard.Filter) ([]uint64, error) {
+func (stubOwnedDueStore) ListDueOwned(context.Context, uint64, int, workshard.Filter) ([]assetop.OpKey, error) {
 	return nil, nil
 }
 

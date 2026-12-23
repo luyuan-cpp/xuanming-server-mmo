@@ -15,10 +15,10 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 from pathlib import Path
 
 import openpyxl
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 UI_TEXT_XLSX = REPO_ROOT / "data" / "localization" / "UiText_Ui.xlsx"
@@ -47,16 +47,12 @@ TEXTS: list[tuple[int, str, tuple[str, str], tuple[str, str]]] = [
 ]
 
 
-def digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description="Rewrite the tournament knockout entry texts in UiText_Ui.xlsx")
     parser.add_argument("--dry-run", action="store_true", help="report what would change without writing")
     args = parser.parse_args()
 
-    loaded = digest(UI_TEXT_XLSX)
+    loaded = file_digest(UI_TEXT_XLSX)
     wb = openpyxl.load_workbook(UI_TEXT_XLSX)
     ws = wb.worksheets[0]
     cols = {str(ws.cell(1, c).value).strip(): c for c in range(1, ws.max_column + 1) if ws.cell(1, c).value}
@@ -88,10 +84,7 @@ def main() -> None:
     for row, _, (zh, en) in todo:
         ws.cell(row, cols["zh_cn"], zh)
         ws.cell(row, cols["en"], en)
-    # 整表写回会抹掉别人在这期间的改动,所以载入后文件变过就什么都不写。
-    if digest(UI_TEXT_XLSX) != loaded:
-        raise SystemExit(f"{UI_TEXT_XLSX.name} was changed by another process after this script loaded it; nothing was written, rerun this script")
-    wb.save(UI_TEXT_XLSX)
+    save_unless_changed(wb, UI_TEXT_XLSX, loaded)
 
     check = openpyxl.load_workbook(UI_TEXT_XLSX).worksheets[0]
     for row, name, new in todo:

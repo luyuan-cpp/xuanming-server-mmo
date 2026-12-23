@@ -6,13 +6,43 @@ package authority
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 
+	"match/internal/metrics"
+	"shared/authoritysql"
 	"shared/rolefence"
 	"shared/rolefence/fencetest"
 
+	"github.com/go-sql-driver/mysql"
 	"github.com/stretchr/testify/require"
 )
+
+// 死锁把事务整笔回滚:再做一次就成,并且计数。提交结局未知、业务拒绝都只做一次。
+func TestFencedRerunsTheWholeTransactionOnlyWhenNothingWasWritten(t *testing.T) {
+	s, _, _ := ownerPrecheckStore(t)
+	deadlock := fmt.Errorf("insert ticket: %w", &mysql.MySQLError{Number: 1213})
+	counted := metrics.TxRollbackValue("1213")
+	attempts := 0
+	require.NoError(t, s.Fenced(context.Background(), func() error {
+		if attempts++; attempts == 1 {
+			return deadlock
+		}
+		return nil
+	}))
+	require.Equal(t, 2, attempts)
+	require.Equal(t, counted+1, metrics.TxRollbackValue("1213"))
+
+	attempts = 0
+	require.ErrorIs(t, s.Fenced(context.Background(), func() error { attempts++; return deadlock }), deadlock)
+	require.Equal(t, fencedTxAttempts, attempts, "一直死锁就把错误交回去")
+
+	for _, final := range []error{authoritysql.ErrOutcomeUnknown, ErrDirectConflict} {
+		attempts = 0
+		require.ErrorIs(t, s.Fenced(context.Background(), func() error { attempts++; return final }), final)
+		require.Equal(t, 1, attempts)
+	}
+}
 
 func ownerPrecheckStore(t *testing.T) (*Store, *fencetest.MemoryReplica, *fencetest.Directory) {
 	t.Helper()

@@ -24,6 +24,45 @@ type CommerceRepo struct {
 
 const CommerceColumns = "commerce_id,request_key,request_digest,kind,status,seller_player_id,buyer_player_id,market_id,item_config_id,side,unit_price,quantity,filled_quantity,currency_type,expires_ms,created_ms,updated_ms,version,workflow_proto,parent_id,counterparty_id,on_book"
 
+// 只写不读的四列,不在 CommerceColumns 里(不扫进记录):work_shard 由 Insert 写一次;
+// fill_settled_ms 由 Insert / Save / SaveStatus 在写 status 的同一条语句里写;
+// seller_history_ms、buyer_history_ms 由 Insert / Save 在写当事人的同一条语句里写(PartyHistoryMs)。
+//
+// CommerceWorkShardColumn 存后台分工片号(= commerce_id % 64)。到期扫描的索引是 (work_shard, status, updated_ms):
+// updated_ms 兼作调度键,合同每推进一步都写成当前时刻,只按 (status, updated_ms) 建索引的话全服的写入挤在每个状态
+// 那一段的末尾,一个末尾只落在一个 Region 上(2026-12-21,docs/design/horizontal-scale-logical-db.md §8.7「片号列打头的索引」)。
+// 读这条索引的语句(Due、ListManual)必须给出这一列的等值,条件用 workshard.SQLShardColumnFilter 生成。
+const CommerceWorkShardColumn = "work_shard"
+
+// settledFillStatus 是撮合子单的结案状态,等于 commerce.Settled(data 包不能反过来 import commerce;
+// commerce 包的 TestFillSettledMsFollowsTheSettledStatus 钉着两边一致)。
+const settledFillStatus = 11
+
+// FillSettledMs 是 trade_commerce.fill_settled_ms 要写的值:撮合子单(kind=4、side=0)以结案状态落库时是 atMs,其余一律 0。
+//
+// 参考价按 (item_config_id, currency_type, fill_settled_ms, commerce_id) 取某个物品最近结案的成交(commerce.SQLReferencePriceReader)。
+// 不直接拿 updated_ms 建这条索引:那样每一行合同都按时间排在里面,不带物品号的合同(商城单、当面交易、寄售、拍卖)
+// 又全挤在「物品号 0」那一段的末尾。MySQL 和 TiDB 都没有部分索引,所以单开一列,只有结案的成交非 0,
+// 其余行在索引里按 commerce_id 散开。status 取要写进库的那个值(Save 传 v.Status,SaveStatus 传新状态)。
+func FillSettledMs(r *tradepb.TradeCommerceRecord, status uint32, atMs uint64) uint64 {
+	if r.GetKind() == 4 && r.GetSide() == 0 && status == settledFillStatus {
+		return atMs
+	}
+	return 0
+}
+
+// PartyHistoryMs 是 trade_commerce.seller_history_ms / buyer_history_ms 要写的值:这一侧有当事人时是建单时刻,没有时是 0。
+//
+// 按玩家翻历史、数当天流出额要「当事人 + 时间」的索引。不直接拿 created_ms 建:挂单、寄售、拍卖建单时还没有买家,
+// 全服的新单会一起写在「买家 0」那一段的末尾;写成 0,它们在那一段里就按 commerce_id 散开(与 FillSettledMs 同一个办法)。
+// 按某个玩家读到的行当事人必然非 0,所以这一列对读的人就是建单时刻,和 CommerceCursor 里的 CreatedMs 同值。
+func PartyHistoryMs(playerID, createdMs uint64) uint64 {
+	if playerID == 0 {
+		return 0
+	}
+	return createdMs
+}
+
 type commerceScanner interface{ Scan(...any) error }
 
 func ScanCommerce(row commerceScanner) (*tradepb.TradeCommerceRecord, error) {
@@ -55,10 +94,12 @@ func (r *CommerceRepo) Lock(ctx context.Context, tx *sql.Tx, id uint64) (*tradep
 
 // Insert 写一条新合同。on_book 不取 v 上的值,按 v.WorkflowProto 现算(OnBook):解不开的 workflow 不进盘口,
 // 插入照常进行,坏 workflow 由合同推进按 corrupt 隔离。
+// 同一条语句写 work_shard(片号,之后不变)与 fill_settled_ms(见 FillSettledMs)。
 func (r *CommerceRepo) Insert(ctx context.Context, tx *sql.Tx, v *tradepb.TradeCommerceRecord) error {
 	w, decodeErr := Workflow(v)
 	onBook := decodeErr == nil && OnBook(v, w)
-	_, err := tx.ExecContext(ctx, "INSERT INTO trade_commerce ("+CommerceColumns+") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", v.CommerceId, v.RequestKey, v.RequestDigest, v.Kind, v.Status, v.SellerPlayerId, v.BuyerPlayerId, v.MarketId, v.ItemConfigId, v.Side, v.UnitPrice, v.Quantity, v.FilledQuantity, v.CurrencyType, v.ExpiresMs, v.CreatedMs, v.UpdatedMs, v.Version, v.WorkflowProto, v.ParentId, v.CounterpartyId, onBook)
+	_, err := tx.ExecContext(ctx, "INSERT INTO trade_commerce ("+CommerceColumns+","+CommerceWorkShardColumn+",fill_settled_ms,seller_history_ms,buyer_history_ms) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", v.CommerceId, v.RequestKey, v.RequestDigest, v.Kind, v.Status, v.SellerPlayerId, v.BuyerPlayerId, v.MarketId, v.ItemConfigId, v.Side, v.UnitPrice, v.Quantity, v.FilledQuantity, v.CurrencyType, v.ExpiresMs, v.CreatedMs, v.UpdatedMs, v.Version, v.WorkflowProto, v.ParentId, v.CounterpartyId, onBook, workshard.ShardOf(v.CommerceId), FillSettledMs(v, v.Status, v.UpdatedMs),
+		PartyHistoryMs(v.SellerPlayerId, v.CreatedMs), PartyHistoryMs(v.BuyerPlayerId, v.CreatedMs))
 	if err != nil {
 		return err
 	}
@@ -67,6 +108,8 @@ func (r *CommerceRepo) Insert(ctx context.Context, tx *sql.Tx, v *tradepb.TradeC
 }
 
 // Save 按版本条件重存合同与 workflow。on_book 不取 v 上的值,按要写的 w 现算(OnBook),与 workflow_proto 同一条语句落库。
+// fill_settled_ms 同理,按要写的状态现算(FillSettledMs);seller_history_ms、buyer_history_ms 按要写的当事人现算(PartyHistoryMs):
+// 寄售被买下时买家才出现,求购单一次揭榜没成时卖家又清回 0,这两列跟着变。
 // seller_player_id 只有人工改绑(commerce.ResolveManual 的 redirect)会改,其余写者原样带回读到的值。
 func (r *CommerceRepo) Save(ctx context.Context, tx *sql.Tx, v *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow, now uint64) error {
 	raw, err := proto.MarshalOptions{Deterministic: true}.Marshal(w)
@@ -74,7 +117,8 @@ func (r *CommerceRepo) Save(ctx context.Context, tx *sql.Tx, v *tradepb.TradeCom
 		return err
 	}
 	onBook := OnBook(v, w)
-	result, err := tx.ExecContext(ctx, "UPDATE trade_commerce SET status=?,seller_player_id=?,buyer_player_id=?,filled_quantity=?,expires_ms=?,updated_ms=?,version=version+1,workflow_proto=?,on_book=? WHERE commerce_id=? AND version=?", v.Status, v.SellerPlayerId, v.BuyerPlayerId, v.FilledQuantity, v.ExpiresMs, now, raw, onBook, v.CommerceId, v.Version)
+	result, err := tx.ExecContext(ctx, "UPDATE trade_commerce SET status=?,seller_player_id=?,buyer_player_id=?,filled_quantity=?,expires_ms=?,updated_ms=?,version=version+1,workflow_proto=?,on_book=?,fill_settled_ms=?,seller_history_ms=?,buyer_history_ms=? WHERE commerce_id=? AND version=?", v.Status, v.SellerPlayerId, v.BuyerPlayerId, v.FilledQuantity, v.ExpiresMs, now, raw, onBook, FillSettledMs(v, v.Status, now),
+		PartyHistoryMs(v.SellerPlayerId, v.CreatedMs), PartyHistoryMs(v.BuyerPlayerId, v.CreatedMs), v.CommerceId, v.Version)
 	if err != nil {
 		return err
 	}
@@ -95,7 +139,7 @@ func (r *CommerceRepo) Save(ctx context.Context, tx *sql.Tx, v *tradepb.TradeCom
 // SaveStatus 只改状态列(版本 +1),workflow_proto 原样保留。只给"合同解不开、走不了 Save"的隔离用:
 // 坏字节留作人工取证的原件(2026-10-20,第一轮审计 §2.5 go-asset-services#0)。
 func (r *CommerceRepo) SaveStatus(ctx context.Context, tx *sql.Tx, v *tradepb.TradeCommerceRecord, status uint32, now uint64) error {
-	result, err := tx.ExecContext(ctx, "UPDATE trade_commerce SET status=?,updated_ms=?,version=version+1 WHERE commerce_id=? AND version=?", status, now, v.CommerceId, v.Version)
+	result, err := tx.ExecContext(ctx, "UPDATE trade_commerce SET status=?,updated_ms=?,version=version+1,fill_settled_ms=? WHERE commerce_id=? AND version=?", status, now, FillSettledMs(v, status, now), v.CommerceId, v.Version)
 	if err != nil {
 		return err
 	}
@@ -210,8 +254,19 @@ func CommerceCursorOf(r *tradepb.TradeCommerceRecord) CommerceCursor {
 	return CommerceCursor{CreatedMs: r.GetCreatedMs(), CommerceId: r.GetCommerceId()}
 }
 
+// List 按 (建单时刻, commerce_id) 升序翻一名玩家参与的合同,官方商城单(kind=1)除外。
+//
+// 买卖两侧各沿自己的 (当事人, 历史时刻, commerce_id) 索引从游标起取满一页,再归并出这一页。写成 (seller=? OR buyer=?)
+// 一条的话,两条索引都给不出合并后的顺序,每翻一页都要读完这名玩家的全部历史再排序。
+// 一张合同的买卖双方不会是同一名角色(建单、撮合都拒绝自己和自己交易),两侧不会重复。
 func (r *CommerceRepo) List(ctx context.Context, player uint64, after CommerceCursor, limit int) ([]*tradepb.TradeCommerceRecord, error) {
-	return r.Query(ctx, "SELECT "+CommerceColumns+" FROM trade_commerce WHERE (created_ms>? OR (created_ms=? AND commerce_id>?)) AND kind<>1 AND (seller_player_id=? OR buyer_player_id=?) ORDER BY created_ms,commerce_id LIMIT ?", after.CreatedMs, after.CreatedMs, after.CommerceId, player, player, limit)
+	const page = " AND kind<>1 AND (%[1]s_history_ms>? OR (%[1]s_history_ms=? AND commerce_id>?)) ORDER BY %[1]s_history_ms,commerce_id LIMIT ?)"
+	query := "(SELECT " + CommerceColumns + " FROM trade_commerce WHERE seller_player_id=?" + fmt.Sprintf(page, "seller") +
+		" UNION ALL (SELECT " + CommerceColumns + " FROM trade_commerce WHERE buyer_player_id=?" + fmt.Sprintf(page, "buyer") +
+		" ORDER BY created_ms,commerce_id LIMIT ?"
+	return r.Query(ctx, query,
+		player, after.CreatedMs, after.CreatedMs, after.CommerceId, limit,
+		player, after.CreatedMs, after.CreatedMs, after.CommerceId, limit, limit)
 }
 
 // Due 取到期待推进的合同。updated_ms 兼作调度键:Save 写成当前时刻(立即到期),Defer 写成将来时刻(推迟),
@@ -220,8 +275,11 @@ func (r *CommerceRepo) List(ctx context.Context, player uint64, after CommerceCu
 // updated_ms 不进客户端视图(logic.orderView / marketView / lotView 都不映射它),改它不动任何对外契约。
 // 各副本按本机时钟算 nowMs,时钟偏差 δ 只会让行晚到期至多 δ,不会漏行。
 //
-// owned 把行限定在本副本负责的片里(commerce_id % 64,缺口清单第 16 条,docs/design/jubaozhai-market.md §15.8),
-// 放在 LIMIT 之前:各副本只取自己的片,不再读同一个队头在行锁上互撞。零值不过滤。
+// owned 把行限定在本副本负责的片里(片号 = commerce_id % 64,存在 work_shard 列里;缺口清单第 16 条,
+// docs/design/jubaozhai-market.md §15.8),放在 LIMIT 之前:各副本只取自己的片,不再读同一个队头在行锁上互撞。
+// owned 必须是 workshard.SQLShardColumnFilter 对 CommerceWorkShardColumn 的结果:走的索引是 (work_shard, status, updated_ms),
+// 少了首列的等值这条索引用不上(零值 Filter 结果仍然对,只是读整张表)。各 (片, 状态) 段都只读到 nowMs 为止,
+// 跨段的先后由 ORDER BY 排(TopN),读量是本副本负责的片里已到期的行数。
 func (r *CommerceRepo) Due(ctx context.Context, nowMs uint64, limit int, owned workshard.Filter) ([]*tradepb.TradeCommerceRecord, error) {
 	args := append([]any{nowMs}, owned.Args()...)
 	return r.Query(ctx, "SELECT "+CommerceColumns+" FROM trade_commerce WHERE status IN ("+dueStatuses+") AND updated_ms<=? AND "+owned.SQL()+" ORDER BY updated_ms,commerce_id LIMIT ?", append(args, limit)...)
@@ -233,10 +291,13 @@ func (r *CommerceRepo) Due(ctx context.Context, nowMs uint64, limit int, owned w
 const dueStatuses = "1,3,4,6,8"
 
 // ListManual 列转人工的合同(status=10),最早转人工的在前,给人工处置入口用。按 (updated_ms, commerce_id) 翻页,
-// 从 (afterUpdatedMs, afterID) 之后取;两个都是 0 从头取。走 (status, updated_ms) 索引:转人工之后 updated_ms 不再变,
-// 直到人工处理。
+// 从 (afterUpdatedMs, afterID) 之后取;两个都是 0 从头取。转人工之后 updated_ms 不再变,直到人工处理。
+// 走 (work_shard, status, updated_ms) 索引:列出全部 64 个片号,每片读游标之后的转人工行,跨片的先后由 ORDER BY 排。
+// 读量是游标之后转人工合同的总数;转人工是要人逐张处理的例外状态,这个数很小。
 func (r *CommerceRepo) ListManual(ctx context.Context, afterUpdatedMs, afterID uint64, limit int) ([]*tradepb.TradeCommerceRecord, error) {
-	return r.Query(ctx, "SELECT "+CommerceColumns+" FROM trade_commerce WHERE status=10 AND (updated_ms>? OR (updated_ms=? AND commerce_id>?)) ORDER BY updated_ms,commerce_id LIMIT ?", afterUpdatedMs, afterUpdatedMs, afterID, limit)
+	everyShard := workshard.AllShardsColumnFilter(CommerceWorkShardColumn)
+	args := append(everyShard.Args(), afterUpdatedMs, afterUpdatedMs, afterID, limit)
+	return r.Query(ctx, "SELECT "+CommerceColumns+" FROM trade_commerce WHERE "+everyShard.SQL()+" AND status=10 AND (updated_ms>? OR (updated_ms=? AND commerce_id>?)) ORDER BY updated_ms,commerce_id LIMIT ?", args...)
 }
 func (r *CommerceRepo) Query(ctx context.Context, query string, args ...any) ([]*tradepb.TradeCommerceRecord, error) {
 	rows, err := r.DB.QueryContext(ctx, query, args...)
@@ -308,12 +369,15 @@ func (o LegOutcome) Source() string {
 // 读到 PENDING 就等下一轮。Finalize / ResolveManually / Abandon 只点锁 op 行、从不碰合同行,
 // 与"合同行 → op 行"的引擎锁序不成环。行不存在时回 sql.ErrNoRows,由调用方按坏数据处理。
 // 人工恢复工具只读查看时传 *sql.DB。
-func (r *CommerceRepo) LegResult(ctx context.Context, q rowQuerier, id uint64) (LegOutcome, error) {
+//
+// 按腿上的 (op_id, player_id) 读:这就是指令行的完整主键,只读一个分区。指令行由 advance 照着腿在同一个事务里插入
+// (engine.go 的 InsertOp),腿发出之后 player_id 不再改 —— 人工改绑只改还没发出的腿(op_id == 0),已发出的另建新腿。
+func (r *CommerceRepo) LegResult(ctx context.Context, q rowQuerier, leg *tradepb.TradeCommerceLeg) (LegOutcome, error) {
 	var status int32
 	var resolvedBy sql.NullString // MEDIUMTEXT 列:按可空扫,不赌建表口径
 	var out LegOutcome
 	var nextAttemptMs uint64
-	err := q.QueryRowContext(ctx, "SELECT status,escrow_snapshot,resolved_by,next_attempt_ms FROM trade_asset_op WHERE op_id=?", id).Scan(&status, &out.Snapshot, &resolvedBy, &nextAttemptMs)
+	err := q.QueryRowContext(ctx, "SELECT status,escrow_snapshot,resolved_by,next_attempt_ms FROM trade_asset_op WHERE op_id=? AND player_id=?", leg.GetOpId(), leg.GetPlayerId()).Scan(&status, &out.Snapshot, &resolvedBy, &nextAttemptMs)
 	out.Status = tradepb.TradeAssetOpStatus(status)
 	out.ResolvedBy = resolvedBy.String
 	if out.Final() {
@@ -333,10 +397,15 @@ func Workflow(v *tradepb.TradeCommerceRecord) (*tradepb.TradeCommerceWorkflow, e
 // 按 op_id 翻页(op_id > afterOpID):离线卖家的 ACK 一直 done=false,只从表头取会让它们永远占住名额(2026-10-20)。
 // payload 解不开的行照样按序返回、Bundle 为 nil,由调用方跳过并告警:以前整页报错返回,翻页游标停在它前面,
 // 一行坏数据让全服收据 ACK 停摆(2026-10-20,第一轮审计 §2.5 go-asset-services#0)。解得开的行 Bundle 一律非 nil。
-// owned 把行限定在本副本负责的片里(op_id % 64,缺口清单第 16 条),放在 LIMIT 之前;零值不过滤。
+// owned 把行限定在本副本负责的片里(player_id % 64,缺口清单第 16 条),放在 LIMIT 之前;零值不过滤。
+// 2026-12-18 之前按 op_id 分工;表按 player_id 哈希分区之后改按玩家,片号才等于分区号,来源只列本副本负责的分区
+// (理由见 AssetOpRepo.ListDueOwned)。翻页游标仍只用 op_id(全局唯一)。
+// 走 (receipt_ack_pending, op_id, player_id) 索引(2026-12-21 加):只读待确认的行,各分区按索引顺序读、归并。
+// 以前没有这条索引,每一轮都从游标沿主键读到表尾再滤出待确认的,读量跟着整张表的行数走。
+// receipt_ack_pending=1 只由 Finalize 在置 status=2、durable=1 的同一个事务里写上,所以后两个条件只是回表后的复核。
 func (r *CommerceRepo) AckDue(ctx context.Context, afterOpID uint64, limit int, owned workshard.Filter) ([]assetop.Op, error) {
 	args := append([]any{afterOpID}, owned.Args()...)
-	rows, err := r.DB.QueryContext(ctx, "SELECT op_id,player_id,stream,stream_epoch,seq,tx_type,payload FROM trade_asset_op WHERE receipt_ack_pending=1 AND status=2 AND durable=1 AND op_id>? AND "+owned.SQL()+" ORDER BY op_id LIMIT ?", append(args, limit)...)
+	rows, err := r.DB.QueryContext(ctx, "SELECT op_id,player_id,stream,stream_epoch,seq,tx_type,payload FROM "+owned.From(AssetOpTableName, hashPartitionColumn, r.Ops != nil && r.Ops.partitioned)+" WHERE receipt_ack_pending=1 AND status=2 AND durable=1 AND op_id>? AND "+owned.SQL()+" ORDER BY op_id LIMIT ?", append(args, limit)...)
 	if err != nil {
 		return nil, err
 	}
@@ -357,7 +426,7 @@ func (r *CommerceRepo) AckDue(ctx context.Context, afterOpID uint64, limit int, 
 	}
 	return out, rows.Err()
 }
-func (r *CommerceRepo) Acked(ctx context.Context, id uint64) error {
-	_, err := r.DB.ExecContext(ctx, "UPDATE trade_asset_op SET receipt_ack_pending=0 WHERE op_id=? AND status=2 AND durable=1", id)
+func (r *CommerceRepo) Acked(ctx context.Context, key assetop.OpKey) error {
+	_, err := r.DB.ExecContext(ctx, "UPDATE trade_asset_op SET receipt_ack_pending=0 WHERE op_id=? AND player_id=? AND status=2 AND durable=1", key.OpID, key.PlayerID)
 	return err
 }

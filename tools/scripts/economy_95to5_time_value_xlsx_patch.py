@@ -22,6 +22,7 @@ try:
     import openpyxl
 except ImportError as exc:  # pragma: no cover
     sys.exit(f"openpyxl is required: {exc}")
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = REPO_ROOT / "data"
@@ -424,6 +425,7 @@ def find_row_by_id(ws, target_id: int) -> int | None:
 
 def patch_item_xlsx() -> None:
     path = DATA_DIR / "Item.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     cols = header_index(ws)
@@ -434,12 +436,13 @@ def patch_item_xlsx() -> None:
         "仅自用绑定高阶强化配套符箓：用于 V1 基础装备 +11 至 +15 精进（与百炼石 95:5 配套），"
         "免费二阶段蓄水池每周可同步自选领取，也可于灵石百宝阁直接补齐提速，时间保值不突破免费同战力上限。"
     )
-    wb.save(path)
+    save_unless_changed(wb, path, loaded_digest)
     print(f"Patched {path.name}: updated description of item {REFINE_TALISMAN_ID}")
 
 
 def patch_equip_enhance_xlsx() -> None:
     path = DATA_DIR / "EquipEnhance.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     cols = header_index(ws)
@@ -454,12 +457,13 @@ def patch_equip_enhance_xlsx() -> None:
             r = ws.max_row + 1
         for k, v in zip(col_order, entry):
             ws.cell(r, cols[k]).value = v
-    wb.save(path)
+    save_unless_changed(wb, path, loaded_digest)
     print(f"Patched {path.name}: updated +11..+15 (ids 1011..1015) to 95:5 dual-track materials")
 
 
 def patch_spirit_shop_xlsx() -> None:
     path = DATA_DIR / "SpiritShopGoods.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     cols = header_index(ws)
@@ -471,12 +475,13 @@ def patch_spirit_shop_xlsx() -> None:
             if k not in cols:
                 sys.exit(f"SpiritShopGoods.xlsx missing expected column: {k}")
             ws.cell(r, cols[k]).value = v
-    wb.save(path)
+    save_unless_changed(wb, path, loaded_digest)
     print(f"Patched {path.name}: updated 205/206 and upserted 207 (60x3002 bound)")
 
 
 def patch_table_text_xlsx() -> None:
     path = LOC_DIR / "TableText.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     cols = header_index(ws)
@@ -498,12 +503,13 @@ def patch_table_text_xlsx() -> None:
             existing[key] = r
         ws.cell(r, cols["zh_cn"]).value = zh
         ws.cell(r, cols["en"]).value = en
-    wb.save(path)
+    save_unless_changed(wb, path, loaded_digest)
     print(f"Patched {path.name}: upserted {len(TABLE_TEXT_UPSERTS)} bilingual rows")
 
 
 def patch_const_text_xlsx(filename: str, updates: dict[str, tuple[str, str]]) -> None:
     path = LOC_DIR / filename
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     cols = header_index(ws)
@@ -521,7 +527,7 @@ def patch_const_text_xlsx(filename: str, updates: dict[str, tuple[str, str]]) ->
     missing = set(updates.keys()) - seen
     if missing:
         sys.exit(f"{filename} missing expected const_name keys: {sorted(missing)}")
-    wb.save(path)
+    save_unless_changed(wb, path, loaded_digest)
     print(f"Patched {path.name}: updated {len(seen)} bilingual rows")
 
 

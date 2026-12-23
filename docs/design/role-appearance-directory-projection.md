@@ -151,7 +151,7 @@ data_service 收到任何一次触发
 
 - **只走冷路径。** 只有副本落在删除名单里才对账，正常登录、正常进游戏一次调用都不多。
 - **触发复用 `UpdateRoleAppearance`，协议不改。** data_service 的这个 RPC 原来只认 scene 的调用证明，现在也认 login 的（用 login 自己那把账号目录密钥验，两种调用方各验各的）。放开调用方不等于放开写权限：写进目录的值取自存档，谁来调都只能把副本刷成已提交的那个外观。这是 §3.1 带来的好处 —— 触发既然不带状态，就可以交给任何需要它的内部调用方。
-- **失败怎么回。** `EnterGame` 对不上账（投影或重读失败）按目录故障拒绝这一次（`kLoginDataSerializeFailed`），玩家重试即可：确认不了就不放行（副本可能是对的），也不把「没对上账」说成「没有这名角色」。角色列表是展示路径，对账失败不拦登录：那名角色这一次照旧不列出，下次登录再对；预算 1 秒（`removedAppearanceRecheckBudget`）。超时不留后患：投影的截止时间跟着这份预算走，到点 data_service 那边也停手（2026-12-07 订正：原来写的「已经发出去的投影会在 data_service 做完」不对，gRPC 会把调用方的截止时间带到服务端）；投影幂等，没做完的那一次不用收拾，副本还落在删除名单里的话下次登录再对一次。
+- **失败怎么回。** `EnterGame` 对不上账（投影或重读失败）按目录故障拒绝这一次（`kLoginAccountDataLoadFailed`。2026-12-18 修订：原文写的是当时的 `kLoginDataSerializeFailed`；12-12 的 `3ede93711` 把 login 读账号目录的故障码换成了 `kLoginAccountDataLoadFailed`，登录、建角、进游戏共用，本节的单测跟着改了），玩家重试即可：确认不了就不放行（副本可能是对的），也不把「没对上账」说成「没有这名角色」。角色列表是展示路径，对账失败不拦登录：那名角色这一次照旧不列出，下次登录再对；预算 1 秒（`removedAppearanceRecheckBudget`）。超时不留后患：投影的截止时间跟着这份预算走，到点 data_service 那边也停手（2026-12-07 订正：原来写的「已经发出去的投影会在 data_service 做完」不对，gRPC 会把调用方的截止时间带到服务端）；投影幂等，没做完的那一次不用收拾，副本还落在删除名单里的话下次登录再对一次。
 - **进游戏这一次的预算（2026-12-07）。** 不单设：一次投影（目录客户端每次调用封顶 2.5 秒）加一次归属强读，都在这次请求的 ctx 之内（受服务端请求超时约束），与前面的防沉迷账本读、归属读共用。只在副本落在删除名单里才走；调小请求超时，或在它之前再加步骤时，要把这两次调用算进总和（`entergamelogic.go` 调用处有同样的注释，与 `loginlogic.go` 对角色列表那一步的说明对应）。
 - **前提：data_service 读得到这名角色的存档库（2026-12-07）。** 投影只读存档库白名单里的库：`AccountDirectory.RoleTradeSQLProof.AllowedStorageIDs`，与 go/db 的 `DB_ALLOWED_DATABASES` 同源。落点不在白名单里就回 Unavailable，这时 login 的对账每次都失败，这名角色一直不列出、进不去，scene 的变更提交条目也一直退避重试。所以白名单要覆盖本地域全部存档库。它与 go/db 同源，部署一致时自然成立；不一致是部署错误，data_service 每次都会打 ERROR（`SQL dependency failed`），这条链路自己修不了。
 - **`EnterGame` 投影成功后一定重读**，不看 RPC 回的「是否改写」：同账号另一条连接的 Login 可能刚好抢先把副本改正了，那时这一次回「没改写」，而手里的归属还是旧的。
@@ -303,6 +303,27 @@ data_service 收到任何一次触发
   - 行号改成了该提交上的位置。提交不会再变，这些行号就不会再漂移；
   - 第 11 条的迟到变种 12-05 已被存盘直连窗口关掉（同一玩家的空行释放至多一笔在途），那半句已改写。
 
+2026-12-18 核对（本链没有新改代码）：
+- 12-10 的改动已随 `81189e208`（12-11）提交。拿 12-10 改完时的备份逐个比过：
+  - `player_lifecycle.cpp/.h`、运行手册、结果 JSON，提交进去的就是那时的样子；
+  - `cross-zone-scene-travel.md` 和本文另有别的窗口的改动，本链改的那几处都还在。
+- 12-11 00:44 F: 掉过一次线，掉线时丢写的路径里有 `cross-zone-scene-travel.md`。它里面本链 12-10 改的那几处都还在，和备份不同的地方逐段看过，都是别的窗口后来的改动。本链文件连同 12-10 改过的文件，共 29 个，都扫过：没有缺失，没有 0 字节、NUL 或 CR。
+- 之后别的窗口在本链文件上的改动逐个看过，本链的结论都不变：
+  - scene 挑 data_service 节点改走 `SendableGrpcNodes`（`3ede93711`）：有 READY 只挑 READY，没有 READY 再挑 IDLE / CONNECTING。
+    - 为什么改：Go 服务端按连接寿命换连接（15 分钟左右），通道随即回 IDLE，没有排队的调用就不重连。只认 READY 的话，换连接之后的第一次同步发不出去。
+    - 对本链的影响：调用先排在通道上，连上即发。连不上的以 UNAVAILABLE 结束；等到截止时间的以 DEADLINE_EXCEEDED 结束，生成的客户端没指定截止时间就用默认值。
+    - 回调恰好一次，也不会在发起调用时同步执行。这两种失败都不在 `IsDirectorySyncRejected` 里，照旧退避重试，条目不会卡在「在途」。§6.2「自查过的两点」第一条仍成立。
+    - 日志里的原因改名为 `no_sendable_data_service_node`，§6.3 第 3 条已由那个窗口 12-11 订正。
+  - 同一文件里 `FillInfo` 去掉了文字字段，`SendCosmeticGift`、`RevokePremiumFromChargeback` 也有改动。这些属于客户端文字瘦身与签名调整，不经过目录同步。
+  - login 换了回码（`3ede93711`）：
+    - 读账号目录失败改成 `kLoginAccountDataLoadFailed`，§3.5「失败怎么回」已改准；
+    - 建角时拒退役外观改成 `CommonError_kInvalidParameter`（客户端传的参数不合法，不算服务端故障）；
+    - §3.5 的对账代码 `removed_appearance_recheck.go` 没动，`EnterGame` 仍是先投影、强读归属，再做后面的检查。
+  - `EnterGame` 新加了两处等待：等上一条会话清理完，以及 scene_manager 回可重试的拒绝时重发。两处都在对账之后，不影响对账。
+  - data_service 的 `servicecontext.go` 去掉了启动迁移的时限，不碰投影。
+  - 工作区里还有别的窗口没提交的改动：`player_lifecycle.cpp`、`player_store_client.*`。内容是换客户端复用时，压着等认领的那一笔存盘随实体一起作废。没有碰本链的挂钩，本链没动它们。
+- 12-10 写的「仍是整份 CRLF」不对，这几个文件一直是 LF。已在 §6.2 就地更正，结果 JSON 和状态说明里的同一句一并更正。
+
 ### 6.2 已做的检查
 
 只读预检两项通过：`tools/scripts/tests/test_cpp_no_raw_pointer_member.py`、`tools/scripts/tests/test_cpp_async_callback_capture.py`（各 13 项）。Go 文件 `gofmt -l` 无输出，`git diff --check` 无输出。
@@ -330,8 +351,20 @@ data_service 收到任何一次触发
 - 全部文件已提交，没有 0 字节，也没有 NUL。
 - `check_log_text_english.py` 主会话 12-09 全仓复跑通过（exit 0）；复核窗口 12-09 19:40 也复核过本链，结论一致。
 - 交接冻结那 10 处改的是注释和文档，同时有别的窗口在改 `player_lifecycle.cpp/.h` 的认领部分。改前改后都核过，两边的改动并存，没有互相覆盖。
-- 两项 C++ 只读预检各 13 项通过；改过的 4 个文件 `git diff --check` 无输出，仍是整份 CRLF，没有 NUL。
+- 两项 C++ 只读预检各 13 项通过；改过的 4 个文件 `git diff --check` 无输出，~~仍是整份 CRLF~~，没有 NUL。（2026-12-18 更正：这 4 个文件一直是整份 LF，`git ls-files --eol` 为 `i/lf w/lf`，CR 字节数是 0，换行符没被改动。当时在 Git Bash 里用 `grep -c $'\r'` 数 CR，这个数法在本机会把 LF 文件的每一行也算进去，结论就写反了。以后按字节数数。）
 - 没有编译，没有跑测试。
+
+2026-12-18 核对：
+- 本链文件自 `2209dc302` 起的改动逐个看过，结论见 §6.1「2026-12-18 核对」。
+- 生成的 data_service 客户端没指定截止时间就用默认值（`data_service_grpc_client.cpp` 的 `DefaultCallDeadline()`）。排队、截止与「回调恰好一次」的约定见 [grpc-muduo-transport.md](grpc-muduo-transport.md)。
+- 换行符按字节数重核：本链 12-10 改过的 6 个文件，CR 字节数都是 0，`git ls-files --eol` 都是 `i/lf w/lf`。
+- CI 在 main 的 `fe2e71d89`（12-17）上替本链跑过下面这些，都通过：
+  - 「Go 全模块门禁」对 `go/data_service`、`go/login`、`go/shared` 各跑 `go build ./...` 与 `go test -count=1 ./...`。本链的 `internal/store`、`internal/server`、`internal/kafka`、`clientplayerlogin`、`accountdirectory` 都在里面。
+  - `TestDeletedCharacterAppearancesHaveNoTableRow` 读仓库里提交的导表产物，读不到直接判失败，所以它也真跑过。
+  - 同一次的「protobuf 生成物与源一致」：拿 proto 源比对 Go 与 C++ 生成物内嵌的描述符。12-07 改成 reserved 的字段已经重新生成并提交。
+  - 「C++ 构建门禁」在 Linux 真编译了 gate、scene、battle 三个节点。它只跑战斗引擎的 gtest，不跑 `bag_test`、`cross_zone_test`。
+- CI 没跑到的：真库 TiDB 用例（没配 `ACCOUNT_DIRECTORY_TEST_DSN` 时跳过）、本链的 C++ 用例、冒烟。仍交给 Gemini，见 §6.3 第 7 条。
+- 本窗口没有编译，没有跑测试。
 
 自查过的两点（12-05）：
 - 不随实体销毁而删的条目会不会永久卡在「在途」：不会。生成的 gRPC 客户端每次调用都带截止时间（没指定就用默认值），本地失败（序列化失败、通道不在）也会排队回调，回调一定会来。
@@ -352,6 +385,10 @@ data_service 收到任何一次触发
    - 编译 scene 与 `bag_test`，跑 `PlayerAppearanceSystemTest.*`。新增用例：`DirectorySyncRejectedByDataServiceIsAbandoned`、`LoadReconcileAbortedByDataServiceIsRetriedUntilAcked`、`RejectedInFlightSyncStillSendsTheNewerTarget`。`DirectorySyncDone` 的签名改了，别处若直接调它编不过，照 `CompleteDirectorySync` 的写法改。
    - `go/login` 下 `go build ./...`；新增单测 `go test ./internal/logic/clientplayerlogin/ -run TestDeletedCharacterAppearancesHaveNoTableRow`（读导表产物 `generated/tables/characterappearance.json`，要先导过表）。
    - 冒烟：把 scene 的 `MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE` 配成和 data_service 不一致，改一次外观，确认只打一行 `directory_appearance_sync_abandoned` 的 ERROR，之后不再重试。
+7. 2026-12-18：上面不连库的 Go 构建与单测、scene 的编译，12-17 的 CI 都已跑过并通过；协议生成物也已核过与源一致；第 5 条的文档索引已有人更新过。还要跑的只剩三项：
+   - 真库 TiDB 用例：第 2 条和第 6 条里的 `TestTiDBUpdateRoleAppearance*`，要配 `ACCOUNT_DIRECTORY_TEST_DSN` 和 `ACCOUNT_DIRECTORY_REQUIRE_TIDB=1`。
+   - C++ 用例：编译 `bag_test`，跑 `PlayerAppearanceSystemTest.*`。第 1 条和第 6 条的新增用例都在里面。
+   - 冒烟：第 4 条和第 6 条。
 
 ### 6.4 待办
 

@@ -437,6 +437,8 @@ type Config struct {
 // Counters and Lists 在 Agones 里是 **beta** 能力,需要集群侧显式打开
 // FeatureGate。所以 HighDensityEnabled 默认 false,由运维在确认 Agones
 // 版本与 FeatureGate 之后再开。
+//
+// RevokeGoneGameServerRegistrations 与上面两个开关无关,见字段注释。
 type AgonesConfig struct {
 	Enabled            bool `json:",default=false"`
 	HighDensityEnabled bool `json:",default=false"`
@@ -470,6 +472,13 @@ type AgonesConfig struct {
 	// (docs/design/agones-scene-node-high-density.md §13.5)。对账会删孤儿条目、补缺失条目、把改派时
 	// 没转过来的名额转过来;崩溃留下的名额靠它收回,高密度模式下不要关。0 = 关闭。
 	ReconcileIntervalSeconds int64 `json:",default=60"`
+
+	// RevokeGoneGameServerRegistrations: 本 zone 的领导者拿 GameServer 列表作证据,提前撤销已经不存在的 GameServer 上的
+	// 场景节点在 etcd 的登记(internal/logic/agones_gone_registration.go,docs/design/cross-zone-scene-travel.md §11.10)。
+	// 与 Enabled 无关:只开 agones 编排、不接管容量时 scene 进程同样是 GameServer,崩溃后同样换新 Pod、新 IP。
+	// 要 in-cluster 身份与本命名空间 gameservers 的 list 权限:k8s_deploy.ps1 在 -SceneOrchestrator agones 时写 true 并挂权限;
+	// Deployment 部署与本机开发不开(那里靠 C++ 侧同机撤销,§11.9)。
+	RevokeGoneGameServerRegistrations bool `json:",default=false"`
 }
 
 // WorldAutoscaleConfig 控制大世界频道按人数自动扩缩容。

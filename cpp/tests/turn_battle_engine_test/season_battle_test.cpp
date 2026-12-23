@@ -4,7 +4,10 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <map>
 #include <memory>
+#include <utility>
+#include <vector>
 
 #include "memory_battle_data_provider.h"
 #include "system/combat_damage_rules.h"
@@ -12,6 +15,7 @@
 #include "system/trial_journal_rules.h"
 #include "system/turn_battle_engine.h"
 #include "system/battle_replay_recorder.h"
+#include "table/proto/tip/common_error_tip.pb.h"
 
 namespace {
 
@@ -1107,7 +1111,7 @@ TEST_F(SeasonBattleTest, BossTrialV2BarrierShatterAndVenomParryTriggerExposed) {
 // ---- 五行阵法 × 人宠相生合击 × 五行幻境周常爬塔 × 道友切磋坊 × 战报配装摘要 ----
 
 TEST_F(SeasonBattleTest, WuxingFormationCounterAndHumanPetSynergy) {
-    // 1. 天覆阵(1, 速度+2% / 直伤+5%, 克地载阵+5%) vs 地载阵(2, 开局4%盾 / 减伤-6%)
+    // 1. 天覆阵(1, 人物速度+1% / 直伤+5%, 克地载阵+5%) vs 地载阵(2, 开局4%盾 / 减伤-7%)
     Player(kHero).set_formation_id(1);
     Player(kHero).set_class_id(1); // 金
     auto* pet = Player(kHero).add_pets();
@@ -1156,6 +1160,369 @@ TEST_F(SeasonBattleTest, WuxingFormationCounterAndHumanPetSynergy) {
         }
     }
     EXPECT_TRUE(sawSynergyEvent);
+}
+
+namespace {
+
+void AddTestPet(BattlePlayerSnapshot& owner, uint64_t petId, uint64_t speed) {
+    auto* pet = owner.add_pets();
+    pet->set_pet_id(petId);
+    pet->set_owner_player_id(owner.player_id());
+    pet->set_level(30);
+    pet->set_max_health(5000);
+    pet->mutable_base_attributes()->set_health(5000);
+    pet->mutable_base_attributes()->set_speed(speed);
+}
+
+uint64_t PetActorOf(const BattleStateS2C& state, uint64_t ownerId) {
+    for (const auto& actor : state.actors()) {
+        if (actor.actor_type() == BATTLE_ACTOR_TYPE_PET && actor.owner_player_id() == ownerId) return actor.actor_id();
+    }
+    return 0;
+}
+
+// 群体行动控制:最多 5 个目标、状态 6(冰冻),只用来数本回合被判定过的目标。
+void AddGroupFreezeSkill(MemoryBattleDataProvider& data, uint32_t skillId, uint32_t buffId) {
+    auto& skill = data.AddSkill(skillId);
+    skill.Clear();
+    skill.set_id(skillId);
+    skill.set_battle_model(1);
+    skill.set_caster_mask(1);
+    skill.set_ability_kind(1);
+    skill.set_unlock_level(1);
+    skill.set_max_rank(10);
+    skill.set_target_team(1);
+    skill.set_max_targets(5);
+    skill.set_pet_max_targets(1);
+    skill.add_skill_type(turnbattle::kSkillTypeBitGeneral);
+    skill.set_mana_percent(0.01);
+    skill.add_effect(buffId);
+    auto& freeze = data.AddBuff(buffId);
+    freeze.Clear();
+    freeze.set_id(buffId);
+    freeze.set_battle_op(static_cast<uint32_t>(BattleEffectOp::Control));
+    freeze.set_state_kind(6);
+    freeze.set_application_chance(0.5);
+    freeze.set_duration_rounds(1);
+}
+
+// 单体物理伤害技:固定伤害 2000,pvpDamagePct 写进技能表 pvp_damage_pct。
+void AddPlainDamageSkill(MemoryBattleDataProvider& data, uint32_t skillId, uint32_t pvpDamagePct) {
+    auto& skill = data.AddSkill(skillId);
+    skill.Clear();
+    skill.set_id(skillId);
+    skill.set_battle_model(1);
+    skill.set_caster_mask(1);
+    skill.set_ability_kind(1);
+    skill.set_unlock_level(1);
+    skill.set_max_rank(10);
+    skill.set_target_team(1);
+    skill.set_max_targets(1);
+    skill.set_pet_max_targets(1);
+    skill.add_skill_type(turnbattle::kSkillTypeBitGeneral);
+    skill.set_damage_type(combatdamage::kPhysicalDamage);
+    skill.set_mana_percent(0.01);
+    skill.set_pvp_damage_pct(pvpDamagePct);
+    skill.add_effect(skillId * 10);
+    auto& damage = data.AddBuff(skillId * 10);
+    damage.Clear();
+    damage.set_id(skillId * 10);
+    damage.set_battle_op(static_cast<uint32_t>(BattleEffectOp::Damage));
+    data.SetSkillDamage(skillId, 2000);
+}
+
+// 单体治疗技:每级 20 点治疗,人宠都能放,petPvpValuePct 写进技能表 pet_pvp_value_pct。
+void AddPlainHealSkill(MemoryBattleDataProvider& data, uint32_t skillId, uint32_t petPvpValuePct) {
+    auto& heal = data.AddSkill(skillId);
+    heal.Clear();
+    heal.set_id(skillId);
+    heal.set_battle_model(1);
+    heal.set_caster_mask(3);
+    heal.set_ability_kind(1);
+    heal.set_unlock_level(1);
+    heal.set_max_rank(10);
+    heal.set_target_team(2);
+    heal.set_max_targets(1);
+    heal.set_pet_max_targets(1);
+    heal.add_skill_type(turnbattle::kSkillTypeBitGeneral);
+    heal.set_mana_percent(0.01);
+    heal.set_pet_pvp_value_pct(petPvpValuePct);
+    heal.add_effect(skillId * 10);
+    auto& healBuff = data.AddBuff(skillId * 10);
+    healBuff.Clear();
+    healBuff.set_id(skillId * 10);
+    healBuff.set_battle_op(static_cast<uint32_t>(BattleEffectOp::Heal));
+    healBuff.set_per_level(20);
+}
+
+// 宠物会放 skillId:给足法力并学会该技能。
+void TeachPetSkill(BattlePetSnapshot& pet, uint32_t skillId) {
+    pet.set_max_mana(1000);
+    pet.mutable_base_attributes()->set_mana(1000);
+    pet.add_skill_table_ids(skillId);
+    (*pet.mutable_skill_ranks())[skillId] = 1;
+}
+
+uint64_t HealDealt(const TurnResultS2C& turn, uint64_t casterId, uint64_t targetId) {
+    uint64_t total = 0;
+    for (const auto& ev : turn.events()) {
+        if (ev.event_type() == BATTLE_EVENT_HEAL && ev.source_id() == casterId && ev.target_id() == targetId) total += ev.value();
+    }
+    return total;
+}
+
+uint64_t SkillDamageDealt(const TurnResultS2C& turn, uint64_t casterId, uint32_t skillId) {
+    uint64_t total = 0;
+    for (const auto& ev : turn.events()) {
+        if (ev.event_type() == BATTLE_EVENT_DAMAGE && ev.source_id() == casterId && ev.skill_table_id() == skillId)
+            total += ev.value();
+    }
+    return total;
+}
+
+// 落地出 BUFF_ADD,没落地出 RESIST:两者都算这个目标被判定过一次。
+std::vector<uint64_t> ControlRolledTargets(const TurnResultS2C& turn, uint64_t casterId, uint32_t buffId) {
+    std::vector<uint64_t> rolled;
+    for (const auto& ev : turn.events()) {
+        if ((ev.event_type() == BATTLE_EVENT_BUFF_ADD || ev.event_type() == BATTLE_EVENT_RESIST) &&
+            ev.source_id() == casterId && ev.buff_table_id() == buffId &&
+            std::find(rolled.begin(), rolled.end(), ev.target_id()) == rolled.end()) {
+            rolled.push_back(ev.target_id());
+        }
+    }
+    return rolled;
+}
+
+} // namespace
+
+// 第四轮:阵法速度只加人物。风扬阵(+2%)让英雄 1000 → 1020 抢在敌方 1015 之前;
+// 英雄的宝宝仍按自身 1000 出手,排在敌方宝宝 1010 之后(宝宝也吃阵法的话会变成 1020 抢先)。
+TEST_F(SeasonBattleTest, FormationSpeedAppliesToPlayersOnly) {
+    Player(kHero).set_formation_id(3);
+    Player(kHero).mutable_base_attributes()->set_speed(1000);
+    Player(kEnemy).mutable_base_attributes()->set_speed(1015);
+    AddTestPet(Player(kHero), 77101, 1000);
+    AddTestPet(Player(kEnemy), 77102, 1010);
+
+    TurnBattleEngine engine(data);
+    ASSERT_TRUE(engine.Initialize(request));
+    const auto state = engine.BuildStateSnapshot();
+    const uint64_t heroPet = PetActorOf(state, kHero);
+    const uint64_t enemyPet = PetActorOf(state, kEnemy);
+    ASSERT_NE(heroPet, 0u);
+    ASSERT_NE(enemyPet, 0u);
+
+    engine.SubmitAction(kHero, Command(BATTLE_ACTION_DEFEND));
+    engine.SubmitAction(kEnemy, Command(BATTLE_ACTION_DEFEND));
+    engine.ResolveCurrentRound();
+    const std::vector<uint64_t> expected{kHero, kEnemy, enemyPet, heroPet};
+    EXPECT_EQ(engine.LastActionOrder(), expected);
+}
+
+// 第四轮:对人战里带行动控制的技能只作用于所选目标;打怪仍按表里的目标数。
+TEST_F(SeasonBattleTest, PvpActionControlHitsOnlySelectedTargetWhilePveKeepsGroup) {
+    AddGroupFreezeSkill(*data, 8951, 89510);
+    Player(kHero).add_skill_table_ids(8951);
+    (*Player(kHero).mutable_skill_ranks())[8951] = 1;
+    AddTestPet(Player(kEnemy), 77202, 10);
+
+    TurnBattleEngine pvp(data);
+    ASSERT_TRUE(pvp.Initialize(request));
+    ASSERT_NE(PetActorOf(pvp.BuildStateSnapshot(), kEnemy), 0u);
+    pvp.SubmitAction(kHero, Command(BATTLE_ACTION_SKILL, kEnemy, 8951));
+    pvp.SubmitAction(kEnemy, Command(BATTLE_ACTION_DEFEND));
+    const auto pvpTurn = pvp.ResolveCurrentRound();
+    EXPECT_EQ(ControlRolledTargets(pvpTurn, kHero, 89510), std::vector<uint64_t>{kEnemy});
+
+    auto mem = std::make_shared<MemoryBattleDataProvider>();
+    SetupBossTrialData(*mem, 101, turnbattle::kBossTrialKindBreakRejuv, /*difficulty=*/1, /*roundLimit=*/15);
+    AddGroupFreezeSkill(*mem, 8951, 89510);
+    auto req = MakeBossTrialRequest(5201, 101, /*playerCount=*/1);
+    req.mutable_players(0)->add_skill_table_ids(8951);
+    (*req.mutable_players(0)->mutable_skill_ranks())[8951] = 1;
+    TurnBattleEngine pve(mem);
+    ASSERT_TRUE(pve.Initialize(req));
+    uint64_t bossId = 0;
+    const auto pveSnapshot = pve.BuildStateSnapshot();
+    for (const auto& actor : pveSnapshot.actors()) {
+        if (actor.actor_type() == BATTLE_ACTOR_TYPE_MONSTER && actor.is_boss()) bossId = actor.actor_id();
+    }
+    ASSERT_NE(bossId, 0u);
+    pve.SubmitAction(30001, Command(BATTLE_ACTION_SKILL, bossId, 8951));
+    const auto pveTurn = pve.ResolveCurrentRound();
+    EXPECT_EQ(ControlRolledTargets(pveTurn, 30001, 89510).size(), 2u) << "首领与护卫都被判定";
+}
+
+// 第四轮:每侧 3 名及以上玩家时行动控制最多作用于 2 个目标;放了一个控制,自己其余控制技能一起进入同样的冷却。
+TEST_F(SeasonBattleTest, PvpTeamActionControlHitsTwoTargetsAndSharesCooldown) {
+    request.set_match_mode(7);  // MATCH_MODE_PVP_TEAM
+    for (const uint64_t id : {uint64_t{102}, uint64_t{103}, uint64_t{202}, uint64_t{203}}) {
+        auto* p = request.add_players();
+        *p = Player(id < 200 ? kHero : kEnemy);
+        p->set_player_id(id);
+    }
+    AddGroupFreezeSkill(*data, 8951, 89510);
+    AddGroupFreezeSkill(*data, 8952, 89520);
+    for (const uint32_t skillId : {8951u, 8952u}) {
+        data->AddSkill(skillId).set_cooldown_rounds(3);
+        Player(kHero).add_skill_table_ids(skillId);
+        (*Player(kHero).mutable_skill_ranks())[skillId] = 1;
+    }
+
+    TurnBattleEngine engine(data);
+    ASSERT_TRUE(engine.Initialize(request));
+    engine.SubmitAction(kHero, Command(BATTLE_ACTION_SKILL, kEnemy, 8951));
+    for (const uint64_t id : {uint64_t{102}, uint64_t{103}, kEnemy, uint64_t{202}, uint64_t{203}}) {
+        engine.SubmitAction(id, Command(BATTLE_ACTION_DEFEND));
+    }
+    const auto turn = engine.ResolveCurrentRound();
+    const auto rolled = ControlRolledTargets(turn, kHero, 89510);
+    ASSERT_EQ(rolled.size(), 2u);
+    EXPECT_EQ(rolled.front(), kEnemy);
+
+    const auto state = engine.BuildStateSnapshot();
+    const auto& cooldowns = ActorOf(state, kHero).skill_cooldown_rounds();
+    const auto cast = cooldowns.find(8951);
+    const auto shared = cooldowns.find(8952);
+    ASSERT_NE(cast, cooldowns.end());
+    ASSERT_NE(shared, cooldowns.end()) << "没放的控制技能也进入冷却";
+    EXPECT_EQ(shared->second, cast->second);
+}
+
+// 第四轮:对人战行动控制的最终命中率再乘 kPvpActionControlChanceFactor,打怪不乘。
+// 表里命中率取 0.8、双方没有装备命中与抗性,碰不到 5%~85% 的夹取:对人战应落在 64% 上下,打怪仍是 80%。
+TEST_F(SeasonBattleTest, PvpActionControlChanceFactorLowersLandingRateInPvpOnly) {
+    constexpr double kTableChance = 0.8;
+    constexpr uint32_t kSeeds = 400;
+    const auto landedOn = [](const TurnResultS2C& turn, uint64_t casterId, uint64_t targetId) {
+        for (const auto& ev : turn.events()) {
+            if (ev.event_type() == BATTLE_EVENT_BUFF_ADD && ev.source_id() == casterId &&
+                ev.target_id() == targetId && ev.buff_table_id() == 89510) return true;
+        }
+        return false;
+    };
+
+    AddGroupFreezeSkill(*data, 8951, 89510);
+    data->AddBuff(89510).set_application_chance(kTableChance);
+    Player(kHero).add_skill_table_ids(8951);
+    (*Player(kHero).mutable_skill_ranks())[8951] = 1;
+    uint32_t pvpLanded = 0;
+    for (uint32_t seed = 1; seed <= kSeeds; ++seed) {
+        request.set_seed(seed);
+        TurnBattleEngine engine(data);
+        ASSERT_TRUE(engine.Initialize(request));
+        engine.SubmitAction(kHero, Command(BATTLE_ACTION_SKILL, kEnemy, 8951));
+        engine.SubmitAction(kEnemy, Command(BATTLE_ACTION_DEFEND));
+        if (landedOn(engine.ResolveCurrentRound(), kHero, kEnemy)) ++pvpLanded;
+    }
+    EXPECT_NEAR(static_cast<double>(pvpLanded) / kSeeds, kTableChance * turnbattle::kPvpActionControlChanceFactor, 0.08);
+
+    auto mem = std::make_shared<MemoryBattleDataProvider>();
+    SetupBossTrialData(*mem, 101, turnbattle::kBossTrialKindBreakRejuv, /*difficulty=*/1, /*roundLimit=*/15);
+    AddGroupFreezeSkill(*mem, 8951, 89510);
+    mem->AddBuff(89510).set_application_chance(kTableChance);
+    auto req = MakeBossTrialRequest(5203, 101, /*playerCount=*/1);
+    req.mutable_players(0)->add_skill_table_ids(8951);
+    (*req.mutable_players(0)->mutable_skill_ranks())[8951] = 1;
+    uint32_t pveLanded = 0;
+    for (uint32_t seed = 1; seed <= kSeeds; ++seed) {
+        req.set_seed(seed);
+        TurnBattleEngine engine(mem);
+        ASSERT_TRUE(engine.Initialize(req));
+        uint64_t bossId = 0;
+        const auto initialSnapshot = engine.BuildStateSnapshot();
+        for (const auto& actor : initialSnapshot.actors()) {
+            if (actor.actor_type() == BATTLE_ACTOR_TYPE_MONSTER && actor.is_boss()) bossId = actor.actor_id();
+        }
+        ASSERT_NE(bossId, 0u);
+        engine.SubmitAction(30001, Command(BATTLE_ACTION_SKILL, bossId, 8951));
+        if (landedOn(engine.ResolveCurrentRound(), 30001, bossId)) ++pveLanded;
+    }
+    EXPECT_NEAR(static_cast<double>(pveLanded) / kSeeds, kTableChance, 0.08);
+}
+
+// 第四轮:技能表 pvp_damage_pct 只在对人战乘到本技能的伤害上(0 = 不调整);打首领时同一技能伤害不变。
+TEST_F(SeasonBattleTest, PvpSkillDamagePctScalesPvpDamageOnly) {
+    Player(kHero).add_skill_table_ids(8961);
+    (*Player(kHero).mutable_skill_ranks())[8961] = 1;
+    const auto pvpDamage = [&](uint32_t pct) {
+        AddPlainDamageSkill(*data, 8961, pct);
+        TurnBattleEngine engine(data);
+        EXPECT_TRUE(engine.Initialize(request));
+        engine.SubmitAction(kHero, Command(BATTLE_ACTION_SKILL, kEnemy, 8961));
+        engine.SubmitAction(kEnemy, Command(BATTLE_ACTION_DEFEND));
+        return SkillDamageDealt(engine.ResolveCurrentRound(), kHero, 8961);
+    };
+    const uint64_t unchanged = pvpDamage(0);
+    ASSERT_GT(unchanged, 10u);
+    EXPECT_EQ(pvpDamage(100), unchanged);
+    EXPECT_NEAR(static_cast<double>(pvpDamage(200)), 2.0 * static_cast<double>(unchanged), 2.0);
+
+    const auto pveDamage = [](uint32_t pct) {
+        auto mem = std::make_shared<MemoryBattleDataProvider>();
+        SetupBossTrialData(*mem, 101, turnbattle::kBossTrialKindBreakRejuv, /*difficulty=*/1, /*roundLimit=*/15);
+        AddPlainDamageSkill(*mem, 8961, pct);
+        auto req = MakeBossTrialRequest(5301, 101, /*playerCount=*/1);
+        req.mutable_players(0)->add_skill_table_ids(8961);
+        (*req.mutable_players(0)->mutable_skill_ranks())[8961] = 1;
+        TurnBattleEngine engine(mem);
+        EXPECT_TRUE(engine.Initialize(req));
+        uint64_t bossId = 0;
+        const auto initialSnapshot = engine.BuildStateSnapshot();
+        for (const auto& actor : initialSnapshot.actors()) {
+            if (actor.actor_type() == BATTLE_ACTOR_TYPE_MONSTER && actor.is_boss()) bossId = actor.actor_id();
+        }
+        EXPECT_NE(bossId, 0u);
+        engine.SubmitAction(30001, Command(BATTLE_ACTION_SKILL, bossId, 8961));
+        return SkillDamageDealt(engine.ResolveCurrentRound(), 30001, 8961);
+    };
+    const uint64_t pveUnchanged = pveDamage(0);
+    EXPECT_GT(pveUnchanged, 0u);
+    EXPECT_EQ(pveDamage(200), pveUnchanged);
+}
+
+// 第四轮:技能表 pet_pvp_value_pct 只在对人战、宝宝施放时乘到按配置结算的效果数值上(人宠同原型参数可以不同);
+// 人物施放不变,打首领时宝宝施放也不变。
+TEST_F(SeasonBattleTest, PetPvpValuePctScalesPetCastInPvpOnly) {
+    AddPlainHealSkill(*data, 8962, 300);
+    Player(kHero).mutable_base_attributes()->set_health(5000);
+    Player(kHero).add_skill_table_ids(8962);
+    (*Player(kHero).mutable_skill_ranks())[8962] = 1;
+    AddTestPet(Player(kHero), 77103, 100);
+    TeachPetSkill(*Player(kHero).mutable_pets(0), 8962);
+
+    TurnBattleEngine engine(data);
+    ASSERT_TRUE(engine.Initialize(request));
+    const uint64_t heroPet = PetActorOf(engine.BuildStateSnapshot(), kHero);
+    ASSERT_NE(heroPet, 0u);
+    ASSERT_TRUE(engine.SubmitAction(kHero, Command(BATTLE_ACTION_SKILL, kHero, 8962)));
+    ASSERT_TRUE(engine.SubmitActorAction(kHero, heroPet, Command(BATTLE_ACTION_SKILL, kHero, 8962)));
+    engine.SubmitAction(kEnemy, Command(BATTLE_ACTION_DEFEND));
+    const auto turn = engine.ResolveCurrentRound();
+    const uint64_t heroHeal = HealDealt(turn, kHero, kHero);
+    ASSERT_GT(heroHeal, 0u);
+    EXPECT_NEAR(static_cast<double>(HealDealt(turn, heroPet, kHero)), 3.0 * static_cast<double>(heroHeal), 3.0);
+
+    const auto pvePetHeal = [](uint32_t pct) {
+        auto mem = std::make_shared<MemoryBattleDataProvider>();
+        SetupBossTrialData(*mem, 101, turnbattle::kBossTrialKindBreakRejuv, /*difficulty=*/1, /*roundLimit=*/15);
+        AddPlainHealSkill(*mem, 8962, pct);
+        auto req = MakeBossTrialRequest(5302, 101, /*playerCount=*/1);
+        auto& hero = *req.mutable_players(0);
+        hero.mutable_base_attributes()->set_health(10000);
+        AddTestPet(hero, 77104, 100);
+        TeachPetSkill(*hero.mutable_pets(0), 8962);
+        TurnBattleEngine engine(mem);
+        EXPECT_TRUE(engine.Initialize(req));
+        const uint64_t trialPet = PetActorOf(engine.BuildStateSnapshot(), 30001);
+        EXPECT_NE(trialPet, 0u);
+        engine.SubmitAction(30001, Command(BATTLE_ACTION_DEFEND));
+        EXPECT_TRUE(engine.SubmitActorAction(30001, trialPet, Command(BATTLE_ACTION_SKILL, 30001, 8962)));
+        return HealDealt(engine.ResolveCurrentRound(), trialPet, 30001);
+    };
+    const uint64_t pveUnchanged = pvePetHeal(0);
+    EXPECT_GT(pveUnchanged, 0u);
+    EXPECT_EQ(pvePetHeal(300), pveUnchanged);
 }
 
 TEST_F(SeasonBattleTest, WuxingTowerFloorScalingSigilsAndSettlementEcho) {
@@ -1235,7 +1602,7 @@ TEST_F(SeasonBattleTest, CustomDuelRulesPolarityBanControlAndRoundLimitDraw) {
     EXPECT_NE(initState.active_polarity(), 0u);
     EXPECT_TRUE(initState.custom_duel_rules().ban_control_skills());
     // 禁控模式下，提交控制技能必须被校验拒绝
-    EXPECT_NE(engine.ValidateAction(kHero, Command(BATTLE_ACTION_SKILL, kEnemy, 8901)), 0u);
+    EXPECT_NE(engine.ValidateAction(kHero, Command(BATTLE_ACTION_SKILL, kEnemy, 8901)), kSuccess);
 
     // 双方防御打满 8 回合必判平局
     for (int r = 0; r < 8 && engine.Outcome() == BATTLE_OUTCOME_ONGOING; ++r) {
@@ -1244,6 +1611,46 @@ TEST_F(SeasonBattleTest, CustomDuelRulesPolarityBanControlAndRoundLimitDraw) {
         engine.ResolveCurrentRound();
     }
     EXPECT_EQ(engine.Outcome(), BATTLE_OUTCOME_DRAW);
+}
+
+// 物法易势每 2 回合换一次势,强势那一系的直接伤害 ×1.15。快照 1=物势、2=法势:
+// 法势曾按伤害类型存成 0,等于没有易势,一半回合既不加成也不出横幅。
+TEST_F(SeasonBattleTest, PolarityRotationBoostsEachDamageTypeInItsOwnPhase) {
+    constexpr uint32_t kPhysicalSkill = 8911;
+    constexpr uint32_t kMagicSkill = 8912;
+    AddModernSkill(kPhysicalSkill, 0, combatdamage::kPhysicalDamage, 500.0);
+    AddModernSkill(kMagicSkill, 0, combatdamage::kMagicDamage, 500.0);
+    for (const uint32_t skillId : {kPhysicalSkill, kMagicSkill}) {
+        Player(kHero).add_skill_table_ids(skillId);
+        (*Player(kHero).mutable_skill_ranks())[skillId] = 1;
+    }
+    request.mutable_custom_duel_rules()->set_enable_polarity_rotation(true);
+    TurnBattleEngine engine(data);
+    ASSERT_TRUE(engine.Initialize(request));
+
+    std::map<std::pair<uint32_t, uint32_t>, uint64_t> damageBySkillAndPolarity;
+    for (uint32_t round = 1; round <= 4; ++round) {
+        const auto state = engine.BuildStateSnapshot();
+        EXPECT_EQ(state.next_polarity_switch_round(), round <= 2 ? 3u : 5u);
+        const uint32_t skillId = round % 2 == 1 ? kPhysicalSkill : kMagicSkill;
+        engine.SubmitAction(kHero, Command(BATTLE_ACTION_SKILL, kEnemy, skillId));
+        engine.SubmitAction(kEnemy, Command(BATTLE_ACTION_ATTACK, kHero));
+        const auto turn = engine.ResolveCurrentRound();
+        for (const auto& ev : turn.events()) {
+            if (ev.event_type() == BATTLE_EVENT_DAMAGE && ev.skill_table_id() == skillId) {
+                damageBySkillAndPolarity[{skillId, state.active_polarity()}] = ev.value();
+            }
+        }
+    }
+    using turnbattle::kPolarityMagic;
+    using turnbattle::kPolarityPhysical;
+    ASSERT_EQ(damageBySkillAndPolarity.size(), 4u) << "两招都该各遇到一次物势和一次法势";
+    const uint64_t plainPhysical = damageBySkillAndPolarity[{kPhysicalSkill, kPolarityMagic}];
+    const uint64_t plainMagic = damageBySkillAndPolarity[{kMagicSkill, kPolarityPhysical}];
+    ASSERT_GT(plainPhysical, 0u);
+    ASSERT_GT(plainMagic, 0u);
+    EXPECT_EQ((damageBySkillAndPolarity[{kPhysicalSkill, kPolarityPhysical}]), plainPhysical * 115u / 100u);
+    EXPECT_EQ((damageBySkillAndPolarity[{kMagicSkill, kPolarityMagic}]), plainMagic * 115u / 100u);
 }
 
 TEST_F(SeasonBattleTest, BattleReplayHeaderCarriesSanitizedActorBuilds) {
@@ -2336,4 +2743,811 @@ TEST_F(SeasonBattleTest, WuxingRealmV2BoonsResonanceRecursionGuardAndSettlementE
     badReq.mutable_players(0)->mutable_tower_context()->set_node_kind(turnbattle::wuxing::kRealmNodeEvent);
     TurnBattleEngine badEngine(mem);
     EXPECT_FALSE(badEngine.Initialize(badReq));
+}
+
+// ---- 配置化技能与旧技能同一套规则(2026-12-22 补):奇策 622 / 612、誓约禁控、有效贡献 ----
+
+namespace {
+
+constexpr uint64_t kTrialHero = 30001;  // MakeBossTrialRequest 的第一个玩家
+
+void LearnSkills(BattlePlayerSnapshot& player, const std::vector<uint32_t>& skillIds) {
+    for (const uint32_t skillId : skillIds) {
+        player.add_skill_table_ids(skillId);
+        (*player.mutable_skill_ranks())[skillId] = 1;
+    }
+}
+
+// 单体控制技:封灵(不像冰冻那样挡伤害),持续 2 回合,带 Control 标签供免疫判定。
+void AddSingleSealSkill(MemoryBattleDataProvider& data, uint32_t skillId, double chance) {
+    AddGroupFreezeSkill(data, skillId, skillId * 10);
+    data.AddSkill(skillId).set_max_targets(1);
+    auto& seal = data.AddBuff(skillId * 10);
+    seal.set_state_kind(1);
+    seal.set_application_chance(chance);
+    seal.set_duration_rounds(2);
+    (*seal.mutable_tag())["Control"] = true;
+}
+
+// 单体技能,唯一效果是一条持续 5 回合的配置化 buff;返回这条 buff 供用例补字段。
+BuffTable& AddLastingEffectSkill(MemoryBattleDataProvider& data, uint32_t skillId, BattleEffectOp op, uint32_t targetTeam) {
+    AddPlainDamageSkill(data, skillId, 0);
+    data.AddSkill(skillId).set_target_team(targetTeam);
+    auto& buff = data.AddBuff(skillId * 10);
+    buff.Clear();
+    buff.set_id(skillId * 10);
+    buff.set_battle_op(static_cast<uint32_t>(op));
+    buff.set_duration_rounds(5);
+    buff.set_effect_priority(20);
+    return buff;
+}
+
+// 五行幻境 V2 单人局,只带 boonId 一枚奇策(0 = 不带)。
+CreateBattleRequest MakeRealmRequest(uint32_t boonId, const std::vector<uint32_t>& skillIds) {
+    auto req = MakeBossTrialRequest(6811, 101, /*playerCount=*/1, /*playerSpeed=*/2000);
+    LearnSkills(*req.mutable_players(0), skillIds);
+    auto* tower = req.mutable_players(0)->mutable_tower_context();
+    tower->set_week_key(202648);
+    tower->set_run_id(19);
+    tower->set_floor(5);
+    tower->set_realm_version(turnbattle::wuxing::kRealmV2Version);
+    tower->set_node_kind(turnbattle::wuxing::kRealmNodeElite);
+    if (boonId != 0u) tower->add_active_sigil_ids(boonId);
+    return req;
+}
+
+uint64_t BossActorOf(const BattleStateS2C& state) {
+    for (const auto& actor : state.actors()) {
+        if (actor.team_index() == 1 && actor.is_boss()) return actor.actor_id();
+    }
+    ADD_FAILURE() << "Missing boss";
+    return 0;
+}
+
+uint64_t SkillDamageOn(const TurnResultS2C& turn, uint64_t targetId, uint32_t skillId) {
+    for (const auto& ev : turn.events()) {
+        if (ev.event_type() == BATTLE_EVENT_DAMAGE && ev.target_id() == targetId && ev.skill_table_id() == skillId) return ev.value();
+    }
+    return 0;
+}
+
+double DamageRatio(uint64_t boosted, uint64_t plain) {
+    return static_cast<double>(boosted) / static_cast<double>(plain);
+}
+
+bool BuffLanded(const TurnResultS2C& turn, uint32_t buffId) {
+    return std::any_of(turn.events().begin(), turn.events().end(), [buffId](const auto& ev) {
+        return ev.event_type() == BATTLE_EVENT_BUFF_ADD && ev.buff_table_id() == buffId;
+    });
+}
+
+// 幻境里的普通一关:一个首领加一个护卫,只会普攻,没有蓄力、破绽这些会改伤害的首领机制。
+std::shared_ptr<MemoryBattleDataProvider> MakePlainRealmData() {
+    auto data = std::make_shared<MemoryBattleDataProvider>();
+    SetupBossTrialData(*data, 101, turnbattle::kBossTrialKindNone, /*difficulty=*/0, /*roundLimit=*/12,
+                       /*bossHp=*/500000, /*guardHp=*/500000);
+    return data;
+}
+
+uint64_t GuardActorOf(const BattleStateS2C& state) {
+    for (const auto& actor : state.actors()) {
+        if (actor.team_index() == 1 && !actor.is_boss()) return actor.actor_id();
+    }
+    ADD_FAILURE() << "Missing guard";
+    return 0;
+}
+
+// 主角打到 targetId 身上、但不属于任何技能的伤害。主角整局不普攻时,这些就是奇策派生的真伤。
+std::vector<uint64_t> HeroProcDamageOn(const TurnResultS2C& turn, uint64_t targetId) {
+    std::vector<uint64_t> values;
+    for (const auto& ev : turn.events()) {
+        if (ev.event_type() == BATTLE_EVENT_DAMAGE && ev.source_id() == kTrialHero && ev.target_id() == targetId &&
+            ev.skill_table_id() == 0u) {
+            values.push_back(ev.value());
+        }
+    }
+    return values;
+}
+
+// 旧式单体物理技(battle_model = 0),基础伤害 500;classId 非 0 时是职业技能。
+void AddPlainStrikeSkill(MemoryBattleDataProvider& data, uint32_t skillId, uint32_t classId) {
+    auto& skill = data.AddSkill(skillId);
+    skill.Clear();
+    skill.set_id(skillId);
+    skill.add_skill_type(turnbattle::kSkillTypeBitGeneral);
+    skill.set_damage_type(combatdamage::kPhysicalDamage);
+    skill.set_attack_multiplier(1.0);
+    if (classId == 0u) {
+        skill.add_targeting_mode(1);
+    } else {
+        skill.set_class_id(classId);
+        skill.set_target_team(1);
+        skill.set_max_targets(1);
+        skill.set_unlock_level(1);
+        skill.set_max_rank(10);
+    }
+    data.SetSkillDamage(skillId, 500);
+}
+
+constexpr uint32_t kPlainStrike = 8981;
+constexpr uint32_t kClassStrike = 8982;
+constexpr uint32_t kClassStrikeClassId = 2;
+
+// 双方都没有配置化状态、装备和宝宝培养的锦标赛单挑:kHero 会一个旧式技能、一个职业技能。
+void SetupPlainTournamentDuel(MemoryBattleDataProvider& data, CreateBattleRequest& request) {
+    AddPlainStrikeSkill(data, kPlainStrike, 0);
+    AddPlainStrikeSkill(data, kClassStrike, kClassStrikeClassId);
+    data.AddDungeon(5).set_round_limit(20);
+    request.set_battle_config_id(5);
+    request.set_match_mode(turnbattle::kMatchModeSeasonTournament);
+    request.mutable_tournament_context()->set_match_id(88001);
+    request.mutable_players(0)->set_class_id(kClassStrikeClassId);
+    LearnSkills(*request.mutable_players(0), {kPlainStrike, kClassStrike});
+}
+
+// skillId = 0 表示普攻。
+BattleAction Strike(uint64_t targetId, uint32_t skillId) {
+    return Command(skillId == 0u ? BATTLE_ACTION_ATTACK : BATTLE_ACTION_SKILL, targetId, skillId);
+}
+
+} // namespace
+
+// 622 寒渊延控:控制命中多持续 1 回合;被抵抗或目标免疫时改挂易伤,下一回合打它伤害 +18%。
+TEST_F(SeasonBattleTest, RealmBoonExtendControlCoversConfiguredControlSkills) {
+    constexpr uint32_t kSeal = 8953;
+    constexpr uint32_t kWard = 8954;
+    constexpr uint32_t kDamage = 8961;
+    constexpr uint32_t kBoon = turnbattle::wuxing::kBoonWaterExtendControl;
+    auto mem = std::make_shared<MemoryBattleDataProvider>();
+    SetupBossTrialData(*mem, 101, turnbattle::kBossTrialKindBreakRejuv, /*difficulty=*/1, /*roundLimit=*/12, /*bossHp=*/500000);
+    AddSingleSealSkill(*mem, kSeal, /*chance=*/0.5);
+    AddPlainDamageSkill(*mem, kDamage, 0);
+    auto& ward = AddLastingEffectSkill(*mem, kWard, BattleEffectOp::Modifier, /*targetTeam=*/1);
+
+    struct Probe {
+        uint32_t sealRemainRounds = 0;  // 施放控制那回合结束时的剩余回合,0 = 没挂上
+        uint64_t nextRoundDamage = 0;
+    };
+    const auto run = [&](uint32_t boonId, uint64_t seed) {
+        auto req = MakeRealmRequest(boonId, {kWard, kSeal, kDamage});
+        req.set_seed(seed);
+        TurnBattleEngine engine(mem);
+        EXPECT_TRUE(engine.Initialize(req));
+        const uint64_t bossId = BossActorOf(engine.BuildStateSnapshot());
+        Probe probe;
+        for (const uint32_t skillId : {kWard, kSeal, kDamage}) {
+            engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_SKILL, bossId, skillId));
+            const auto turn = engine.ResolveCurrentRound();
+            if (skillId == kSeal) {
+                for (const auto& buff : ActorOf(turn.state(), bossId).buffs()) {
+                    if (buff.buff_table_id() == kSeal * 10) probe.sealRemainRounds = buff.remain_rounds();
+                }
+            }
+            if (skillId == kDamage) probe.nextRoundDamage = SkillDamageOn(turn, bossId, kDamage);
+        }
+        return probe;
+    };
+
+    bool sawLanded = false;
+    bool sawResisted = false;
+    for (uint64_t seed = 1; seed <= 20; ++seed) {
+        const auto plain = run(0, seed);
+        const auto boosted = run(kBoon, seed);
+        ASSERT_GT(plain.nextRoundDamage, 0u);
+        if (plain.sealRemainRounds > 0u) {
+            sawLanded = true;
+            EXPECT_EQ(boosted.sealRemainRounds, plain.sealRemainRounds + 1u) << "seed " << seed;
+        } else {
+            sawResisted = true;
+            EXPECT_EQ(boosted.sealRemainRounds, 0u) << "seed " << seed;
+            EXPECT_NEAR(DamageRatio(boosted.nextRoundDamage, plain.nextRoundDamage), 1.18, 0.01) << "seed " << seed;
+        }
+    }
+    EXPECT_TRUE(sawLanded);
+    EXPECT_TRUE(sawResisted);
+
+    // 目标带免疫 Control 的 buff:不掷骰,控制挂不上,同样改挂易伤。
+    (*ward.mutable_immune_tag())["Control"] = true;
+    const auto plainImmune = run(0, 1);
+    const auto boostedImmune = run(kBoon, 1);
+    EXPECT_EQ(plainImmune.sealRemainRounds, 0u);
+    EXPECT_EQ(boostedImmune.sealRemainRounds, 0u);
+    ASSERT_GT(plainImmune.nextRoundDamage, 0u);
+    EXPECT_NEAR(DamageRatio(boostedImmune.nextRoundDamage, plainImmune.nextRoundDamage), 1.18, 0.01);
+}
+
+// 612 生机反哺:技能给的护盾也算「获得护盾」,下 1 次攻击直伤 +20%,只生效一次。
+TEST_F(SeasonBattleTest, RealmBoonHealEmpowerCoversConfiguredShieldSkills) {
+    constexpr uint32_t kShield = 8955;
+    constexpr uint32_t kDamage = 8961;
+    auto mem = std::make_shared<MemoryBattleDataProvider>();
+    SetupBossTrialData(*mem, 101, turnbattle::kBossTrialKindBreakRejuv, /*difficulty=*/1, /*roundLimit=*/12, /*bossHp=*/500000);
+    AddPlainDamageSkill(*mem, kDamage, 0);
+    AddLastingEffectSkill(*mem, kShield, BattleEffectOp::Shield, /*targetTeam=*/2).set_flat_value(100000.0);
+
+    const auto run = [&](uint32_t boonId) {
+        TurnBattleEngine engine(mem);
+        EXPECT_TRUE(engine.Initialize(MakeRealmRequest(boonId, {kShield, kDamage})));
+        const uint64_t bossId = BossActorOf(engine.BuildStateSnapshot());
+        engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_SKILL, kTrialHero, kShield));
+        const auto shielded = engine.ResolveCurrentRound();
+        EXPECT_GT(ShieldCapacity(shielded.state(), kTrialHero, kShield * 10), 0u);
+        std::vector<uint64_t> damage;
+        for (int attack = 0; attack < 2; ++attack) {
+            engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_SKILL, bossId, kDamage));
+            damage.push_back(SkillDamageOn(engine.ResolveCurrentRound(), bossId, kDamage));
+        }
+        return damage;
+    };
+    const auto plain = run(0);
+    const auto boosted = run(turnbattle::wuxing::kBoonWoodHealEmpower);
+    ASSERT_GT(plain[0], 0u);
+    EXPECT_NEAR(DamageRatio(boosted[0], plain[0]), 1.20, 0.01);
+    EXPECT_EQ(boosted[1], plain[1]) << "the bonus is spent on the first attack after the shield";
+}
+
+// 誓约「禁控硬破」禁用己方一切控制:由子效果或被动带出的控制不经过选技能,施加时也要拦下。
+TEST_F(SeasonBattleTest, BanControlVowBlocksControlCarriedByChildEffect) {
+    constexpr uint32_t kSeal = 8953;
+    constexpr uint32_t kCarrier = 8956;
+    auto mem = std::make_shared<MemoryBattleDataProvider>();
+    SetupBossTrialData(*mem, 101, turnbattle::kBossTrialKindBreakRejuv, /*difficulty=*/1, /*roundLimit=*/12, /*bossHp=*/500000);
+    AddSingleSealSkill(*mem, kSeal, /*chance=*/0.8);
+    AddLastingEffectSkill(*mem, kCarrier, BattleEffectOp::Modifier, /*targetTeam=*/1).add_sub_buff(kSeal * 10);
+
+    const auto landedCount = [&](uint32_t vowMask) {
+        uint32_t landed = 0;
+        for (uint64_t seed = 1; seed <= 10; ++seed) {
+            auto req = MakeBossTrialRequest(6813, 101, /*playerCount=*/1, /*playerSpeed=*/2000);
+            req.set_seed(seed);
+            req.mutable_trial_context()->set_journal_entry_id(401);
+            req.mutable_trial_context()->set_trial_rule_version(1);
+            req.mutable_trial_context()->set_challenge_vow_mask(vowMask);
+            LearnSkills(*req.mutable_players(0), {kCarrier});
+            TurnBattleEngine engine(mem);
+            EXPECT_TRUE(engine.Initialize(req));
+            engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_SKILL, BossActorOf(engine.BuildStateSnapshot()), kCarrier));
+            const auto turn = engine.ResolveCurrentRound();
+            EXPECT_TRUE(BuffLanded(turn, kCarrier * 10)) << "the carrier effect itself is not a control";
+            if (BuffLanded(turn, kSeal * 10)) ++landed;
+        }
+        return landed;
+    };
+    EXPECT_GT(landedCount(trialjournal::kVowNone), 0u);
+    EXPECT_EQ(landedCount(trialjournal::kVowBanControl), 0u);
+}
+
+// 有效贡献 = 有效伤害、治疗、护盾吸收、控制、驱散任一项(core-gameplay-loop.md);PVP 负平局的保底奖励按它判。
+TEST_F(SeasonBattleTest, LandedControlAndAbsorbedShieldCountAsEffectiveContribution) {
+    constexpr uint32_t kSeal = 8953;
+    constexpr uint32_t kShield = 8955;
+    AddSingleSealSkill(*data, kSeal, /*chance=*/0.6);
+    AddLastingEffectSkill(*data, kShield, BattleEffectOp::Shield, /*targetTeam=*/2).set_flat_value(100000.0);
+    LearnSkills(Player(kHero), {kSeal, kShield});
+
+    // 整局只放控制:挂上才算,被抵抗不算。
+    bool sawLanded = false;
+    bool sawResisted = false;
+    for (uint64_t seed = 1; seed <= 20; ++seed) {
+        request.set_seed(seed);
+        TurnBattleEngine engine(data);
+        ASSERT_TRUE(engine.Initialize(request));
+        engine.SubmitAction(kHero, Command(BATTLE_ACTION_SKILL, kEnemy, kSeal));
+        engine.SubmitAction(kEnemy, Command(BATTLE_ACTION_DEFEND));
+        const bool landed = BuffLanded(engine.ResolveCurrentRound(), kSeal * 10);
+        (landed ? sawLanded : sawResisted) = true;
+        EXPECT_EQ(engine.BuildSettlement(kHero).effective_combat_contribution(), landed) << "seed " << seed;
+    }
+    EXPECT_TRUE(sawLanded);
+    EXPECT_TRUE(sawResisted);
+
+    // 整局只给护盾:真正挡下伤害才算,光挂着不算。
+    TurnBattleEngine engine(data);
+    ASSERT_TRUE(engine.Initialize(request));
+    engine.SubmitAction(kHero, Command(BATTLE_ACTION_SKILL, kHero, kShield));
+    engine.SubmitAction(kEnemy, Command(BATTLE_ACTION_DEFEND));
+    engine.ResolveCurrentRound();
+    EXPECT_FALSE(engine.BuildSettlement(kHero).effective_combat_contribution());
+    engine.SubmitAction(kHero, Command(BATTLE_ACTION_DEFEND));
+    engine.SubmitAction(kEnemy, Command(BATTLE_ACTION_ATTACK, kHero));
+    engine.ResolveCurrentRound();
+    EXPECT_TRUE(engine.BuildSettlement(kHero).effective_combat_contribution());
+}
+
+// 旧技能同一口径:只挂上增益减益不算;控住敌人、持续伤害和持续恢复真跳出数值才算。
+TEST_F(SeasonBattleTest, LegacyBuffsCountAsContributionOnlyWhenTheyTakeEffect) {
+    constexpr uint32_t kSlow = 8971;
+    constexpr uint32_t kStun = 8972;
+    constexpr uint32_t kBurn = 8973;
+    constexpr uint32_t kRegen = 8974;
+    // 旧式技能:没有伤害,唯一效果是一条同号的旧式 buff,持续 2 回合、每回合跳一次。
+    const auto addLegacySkill = [&](uint32_t id, uint32_t buffType) -> BuffTable& {
+        auto& skill = data->AddSkill(id);
+        skill.Clear();
+        skill.set_id(id);
+        skill.add_skill_type(turnbattle::kSkillTypeBitGeneral);
+        skill.add_targeting_mode(1);
+        skill.add_effect(id);
+        Player(kHero).add_skill_table_ids(id);
+        auto& buff = data->AddBuff(id);
+        buff.Clear();
+        buff.set_id(id);
+        buff.set_buff_type(buffType);
+        buff.set_duration(12.0);
+        buff.set_interval(6.0);
+        return buff;
+    };
+    addLegacySkill(kSlow, turnbattle::kBuffTypeMovementSpeedBoost);
+    addLegacySkill(kStun, turnbattle::kBuffTypeStun);
+    auto& burn = addLegacySkill(kBurn, turnbattle::kBuffTypeBurn);
+    addLegacySkill(kRegen, turnbattle::kBuffTypeHealthRegeneration);
+    Player(kHero).mutable_base_attributes()->set_health(5000);
+
+    const auto contributed = [&](uint32_t skillId, uint64_t targetId) {
+        TurnBattleEngine engine(data);
+        EXPECT_TRUE(engine.Initialize(request));
+        engine.SubmitAction(kHero, Command(BATTLE_ACTION_SKILL, targetId, skillId));
+        engine.SubmitAction(kEnemy, Command(BATTLE_ACTION_DEFEND));
+        EXPECT_TRUE(BuffLanded(engine.ResolveCurrentRound(), skillId)) << "skill " << skillId;
+        return engine.BuildSettlement(kHero).effective_combat_contribution();
+    };
+    EXPECT_FALSE(contributed(kSlow, kEnemy));
+    EXPECT_TRUE(contributed(kStun, kEnemy));
+
+    EXPECT_FALSE(contributed(kBurn, kEnemy)) << "no periodic damage configured yet";
+    burn.add_interval_effect(10.0);
+    EXPECT_TRUE(contributed(kBurn, kEnemy));
+
+    EXPECT_FALSE(contributed(kRegen, kHero)) << "no regeneration configured yet";
+    data->SetBuffRegen(kRegen, 25.0);
+    EXPECT_TRUE(contributed(kRegen, kHero));
+
+    // 跳出来的伤害全被开局护盾接住,也算。
+    request.set_match_mode(turnbattle::kMatchModeSeasonTournament);
+    request.mutable_tournament_context()->set_match_id(88001);
+    request.mutable_tournament_context()->set_leyline_element(TOURNAMENT_LEYLINE_EARTH);
+    EXPECT_TRUE(contributed(kBurn, kEnemy));
+}
+
+// 普攻、旧式技能、职业技能与配置化技能走同一套落血:先过护盾再扣气血,打在护盾上也算有效贡献。
+TEST_F(SeasonBattleTest, PlainStrikesSpendOpeningShieldBeforeHealth) {
+    SetupPlainTournamentDuel(*data, request);
+    struct Hit {
+        uint64_t value = 0;
+        uint64_t absorbed = 0;
+        bool killed = false;
+        bool contributed = false;
+    };
+    for (const uint32_t skillId : {0u, kPlainStrike, kClassStrike}) {
+        SCOPED_TRACE(skillId);
+        const auto strike = [&](TournamentLeylineElement leyline, uint64_t enemyHealth) {
+            request.mutable_tournament_context()->set_leyline_element(leyline);
+            Player(kEnemy).set_max_health(enemyHealth);
+            Player(kEnemy).mutable_base_attributes()->set_health(enemyHealth);
+            TurnBattleEngine engine(data);
+            EXPECT_TRUE(engine.Initialize(request));
+            engine.SubmitAction(kHero, Strike(kEnemy, skillId));
+            engine.SubmitAction(kEnemy, Command(BATTLE_ACTION_DEFEND));
+            const auto turn = engine.ResolveCurrentRound();
+            Hit hit;
+            for (const auto& ev : turn.events()) {
+                if (ev.event_type() != BATTLE_EVENT_DAMAGE || ev.target_id() != kEnemy) continue;
+                EXPECT_EQ(ev.skill_table_id(), skillId);
+                hit.value += ev.value();
+                hit.absorbed += ev.absorbed();
+            }
+            hit.killed = engine.Outcome() == BATTLE_OUTCOME_SIDE_A_WIN;
+            hit.contributed = engine.BuildSettlement(kHero).effective_combat_contribution();
+            return hit;
+        };
+        const auto plain = strike(TOURNAMENT_LEYLINE_UNSPECIFIED, 10000);
+        ASSERT_GT(plain.value, 54u);
+        ASSERT_LT(plain.value, 800u);
+        EXPECT_EQ(plain.absorbed, 0u);
+
+        // 土厚灵脉给 8% 最大气血的开局护盾(800),整下接住;灵脉本身还让伤害 -5%。
+        const auto shielded = strike(TOURNAMENT_LEYLINE_EARTH, 10000);
+        EXPECT_EQ(shielded.value, 0u);
+        EXPECT_NEAR(DamageRatio(shielded.absorbed, plain.value), 0.95, 0.01);
+        EXPECT_TRUE(shielded.contributed);
+
+        // 50 点气血加 4 点护盾挡不住这一下。先把伤害截到 50 再吸盾的话,会剩 4 点气血活下来。
+        EXPECT_TRUE(strike(TOURNAMENT_LEYLINE_EARTH, 50).killed);
+    }
+}
+
+// 战意渐盛:起算回合起所有直接伤害每层 +10%,普攻、旧式技能、职业技能不例外(ranked-play-v2-overhaul.md 2.2)。
+TEST_F(SeasonBattleTest, EscalationBoostsPlainStrikes) {
+    SetupPlainTournamentDuel(*data, request);
+    constexpr uint32_t kFirstStackRound = 13;  // 20 回合上限 - 7
+    for (const uint32_t skillId : {0u, kPlainStrike, kClassStrike}) {
+        SCOPED_TRACE(skillId);
+        const auto damageInRound = [&](uint32_t strikeRound) {
+            TurnBattleEngine engine(data);
+            EXPECT_TRUE(engine.Initialize(request));
+            EXPECT_EQ(engine.EscalationStartRound(), kFirstStackRound);
+            for (uint32_t round = 1; round < strikeRound; ++round) {
+                engine.SubmitAction(kHero, Command(BATTLE_ACTION_DEFEND));
+                engine.SubmitAction(kEnemy, Command(BATTLE_ACTION_DEFEND));
+                engine.ResolveCurrentRound();
+            }
+            engine.SubmitAction(kHero, Strike(kEnemy, skillId));
+            engine.SubmitAction(kEnemy, Command(BATTLE_ACTION_DEFEND));
+            return SkillDamageOn(engine.ResolveCurrentRound(), kEnemy, skillId);
+        };
+        const uint64_t before = damageInRound(kFirstStackRound - 1);
+        ASSERT_GT(before, 0u);
+        EXPECT_NEAR(DamageRatio(damageInRound(kFirstStackRound), before), 1.10, 0.01);
+    }
+}
+
+// 641 镇岳倍反:装备反震率弹回去的那一下也翻倍,不只是符印自带的反震。
+TEST_F(SeasonBattleTest, RealmBoonDoubleReflectCoversEquipmentReflect) {
+    const auto mem = MakePlainRealmData();
+    for (const uint32_t boonId : {0u, turnbattle::wuxing::kBoonEarthDoubleReflect}) {
+        SCOPED_TRACE(boonId);
+        auto req = MakeRealmRequest(boonId, {});
+        req.mutable_players(0)->mutable_combat()->set_reflect_rate(100);
+        TurnBattleEngine engine(mem);
+        ASSERT_TRUE(engine.Initialize(req));
+        uint32_t reflected = 0;
+        for (int round = 0; round < 3; ++round) {
+            engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_DEFEND));
+            const auto turn = engine.ResolveCurrentRound();
+            uint64_t hit = 0;
+            for (const auto& ev : turn.events()) {
+                if (ev.event_type() != BATTLE_EVENT_DAMAGE) continue;
+                if (ev.target_id() == kTrialHero) hit = ev.value();
+                if (ev.source_id() != kTrialHero ||
+                    ev.damage_origin() != static_cast<uint32_t>(turnbattle::BattleDamageOrigin::Reflect)) {
+                    continue;
+                }
+                ++reflected;
+                EXPECT_EQ(ev.value(), (hit + 1) / 2 * (boonId == 0u ? 1u : 2u));  // 反震 = 实扣的 50%,向上取整
+            }
+        }
+        EXPECT_GT(reflected, 0u);
+    }
+}
+
+// 601 破盾返元 / 631 焚盾爆炎:打碎任意一面护盾就算破盾,爆炎按这面护盾的上限算;法力护盾不是护盾。
+TEST_F(SeasonBattleTest, RealmBoonShieldBreakJudgesEachShieldByItsCapacity) {
+    constexpr uint32_t kDamage = 8961;
+    constexpr uint32_t kFirstShield = 8955;
+    constexpr uint32_t kSecondShield = 8957;
+    constexpr uint32_t kWard = 8954;
+    const auto mem = MakePlainRealmData();
+    AddPlainDamageSkill(*mem, kDamage, 0);
+    auto& firstShield = AddLastingEffectSkill(*mem, kFirstShield, BattleEffectOp::Shield, /*targetTeam=*/1);
+    AddLastingEffectSkill(*mem, kSecondShield, BattleEffectOp::Shield, /*targetTeam=*/1).set_flat_value(100000.0);
+
+    const auto cast = [&](uint32_t boonId, const std::vector<uint32_t>& skillIds) {
+        TurnBattleEngine engine(mem);
+        EXPECT_TRUE(engine.Initialize(MakeRealmRequest(boonId, {kFirstShield, kSecondShield, kDamage})));
+        const uint64_t bossId = BossActorOf(engine.BuildStateSnapshot());
+        std::vector<TurnResultS2C> turns;
+        for (const uint32_t skillId : skillIds) {
+            engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_SKILL, bossId, skillId));
+            turns.push_back(engine.ResolveCurrentRound());
+        }
+        return turns;
+    };
+    const auto bare = cast(0, {kDamage});
+    const uint64_t bossId = BossActorOf(bare[0].state());
+    const uint64_t guardId = GuardActorOf(bare[0].state());
+    const uint64_t hit = SkillDamageOn(bare[0], bossId, kDamage);
+    ASSERT_GT(hit, 100u);
+
+    // 首领身上两面护盾:第一面要打两下才碎,第二面打不完。
+    firstShield.set_flat_value(static_cast<double>(hit + hit / 2));
+    const std::vector<uint32_t> sequence = {kFirstShield, kSecondShield, kDamage, kDamage, kDamage};
+    constexpr size_t kBreakTurn = 3;
+    const auto blastTurns = cast(turnbattle::wuxing::kBoonFireShieldBlast, sequence);
+    const uint64_t capacity = ShieldCapacity(blastTurns[0].state(), bossId, kFirstShield * 10);
+    ASSERT_GT(capacity, hit);
+    ASSERT_LT(capacity, hit * 2);
+    for (size_t turn = 2; turn < sequence.size(); ++turn) {
+        SCOPED_TRACE(turn);
+        const std::vector<uint64_t> expected = turn == kBreakTurn
+            ? std::vector<uint64_t>{std::min(turnbattle::wuxing::kBoonShieldShatterDamageCap, capacity * 30 / 100)}
+            : std::vector<uint64_t>{};
+        EXPECT_EQ(HeroProcDamageOn(blastTurns[turn], bossId), expected);
+        EXPECT_EQ(HeroProcDamageOn(blastTurns[turn], guardId), expected);
+    }
+    EXPECT_GT(ShieldCapacity(blastTurns[kBreakTurn].state(), bossId, kSecondShield * 10), 0u);
+
+    const auto refundTurns = cast(turnbattle::wuxing::kBoonMetalBreakRefund, sequence);
+    for (size_t turn = 2; turn < sequence.size(); ++turn) {
+        SCOPED_TRACE(turn);
+        EXPECT_EQ(HeroProcDamageOn(refundTurns[turn], bossId).size(), turn == kBreakTurn ? 1u : 0u);
+        EXPECT_TRUE(HeroProcDamageOn(refundTurns[turn], guardId).empty());
+    }
+    // 每次施法耗 1% 法力(50);破盾那次先付 50,再返 50% 最大法力,补满。
+    EXPECT_EQ(ActorOf(refundTurns[kBreakTurn - 1].state(), kTrialHero).attributes().mana(), 4850u);
+    EXPECT_EQ(ActorOf(refundTurns[kBreakTurn].state(), kTrialHero).attributes().mana(), 5000u);
+
+    // 己方的护盾被怪物打碎同样引爆;法力护盾挡下伤害不算破盾。
+    const auto blastsWhileGuardedBy = [&](BattleEffectOp op) {
+        auto& ward = AddLastingEffectSkill(*mem, kWard, op, /*targetTeam=*/2);
+        if (op == BattleEffectOp::Shield) {
+            ward.set_flat_value(10.0);
+        } else {
+            ward.set_ratio(0.5);
+        }
+        TurnBattleEngine engine(mem);
+        EXPECT_TRUE(engine.Initialize(MakeRealmRequest(turnbattle::wuxing::kBoonFireShieldBlast, {kWard})));
+        engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_SKILL, kTrialHero, kWard));
+        std::vector<uint64_t> blasts;
+        uint64_t absorbed = 0;
+        for (int round = 0; round < 3; ++round) {
+            const auto turn = engine.ResolveCurrentRound();
+            for (const auto value : HeroProcDamageOn(turn, guardId)) blasts.push_back(value);
+            for (const auto& ev : turn.events()) {
+                if (ev.event_type() == BATTLE_EVENT_DAMAGE && ev.target_id() == kTrialHero) absorbed += ev.absorbed();
+            }
+            engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_DEFEND));
+        }
+        EXPECT_GT(absorbed, 0u);
+        return blasts;
+    };
+    EXPECT_EQ(blastsWhileGuardedBy(BattleEffectOp::Shield), std::vector<uint64_t>{3});
+    EXPECT_TRUE(blastsWhileGuardedBy(BattleEffectOp::ManaShield).empty());
+}
+
+// 灵障首领的灵障也是护盾:打碎它同样触发 601。
+TEST_F(SeasonBattleTest, RealmBoonShieldBreakCoversBossBarrier) {
+    auto mem = std::make_shared<MemoryBattleDataProvider>();
+    SetupBossTrialData(*mem, 105, turnbattle::kBossTrialKindBarrier, /*difficulty=*/1, /*roundLimit=*/12, 5000, 4000);
+    const auto manaAfterShatter = [&](uint32_t boonId) {
+        auto req = MakeRealmRequest(boonId, {});
+        req.set_battle_config_id(105);
+        auto* hero = req.mutable_players(0);
+        hero->set_physical_attack(5000);
+        hero->mutable_base_attributes()->set_mana(1000);
+        TurnBattleEngine engine(mem);
+        EXPECT_TRUE(engine.Initialize(req));
+        const uint64_t bossId = BossActorOf(engine.BuildStateSnapshot());
+        // 第 1 回合护卫给首领套上灵障,第 2 回合一下打碎。
+        engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_DEFEND));
+        engine.ResolveCurrentRound();
+        engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_ATTACK, bossId));
+        const auto turn = engine.ResolveCurrentRound();
+        EXPECT_TRUE(std::any_of(turn.events().begin(), turn.events().end(), [](const auto& ev) {
+            return ev.event_type() == BATTLE_EVENT_BOSS_MECHANIC &&
+                ev.mechanic_kind() == turnbattle::kBossMechanicStanceBreak;
+        }));
+        return ActorOf(turn.state(), kTrialHero).attributes().mana();
+    };
+    EXPECT_EQ(manaAfterShatter(turnbattle::wuxing::kBoonMetalBreakRefund), manaAfterShatter(0) + 2500u);
+}
+
+// 623 镜花水月按出手次数数:一次群攻打中几个目标都只算一次,第 3 次出手的每下命中都连发 55%。
+TEST_F(SeasonBattleTest, RealmBoonSkillEchoCountsCastsInsteadOfHits) {
+    constexpr uint32_t kVolley = 8961;
+    const auto mem = MakePlainRealmData();
+    AddPlainDamageSkill(*mem, kVolley, 0);
+    mem->AddSkill(kVolley).set_max_targets(2);
+    TurnBattleEngine engine(mem);
+    ASSERT_TRUE(engine.Initialize(MakeRealmRequest(turnbattle::wuxing::kBoonWaterSkillEcho, {kVolley})));
+    const auto initial = engine.BuildStateSnapshot();
+    const uint64_t bossId = BossActorOf(initial);
+    const uint64_t guardId = GuardActorOf(initial);
+    for (int cast = 1; cast <= 3; ++cast) {
+        SCOPED_TRACE(cast);
+        engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_SKILL, bossId, kVolley));
+        const auto turn = engine.ResolveCurrentRound();
+        for (const uint64_t targetId : {bossId, guardId}) {
+            const uint64_t hit = SkillDamageOn(turn, targetId, kVolley);
+            ASSERT_GT(hit, 0u);
+            EXPECT_EQ(HeroProcDamageOn(turn, targetId),
+                      cast == 3 ? std::vector<uint64_t>{hit * 55 / 100} : std::vector<uint64_t>{});
+        }
+    }
+}
+
+// 3 水共鸣:主动技能冷却少 1 回合(最低 1 回合),不是每回合掉 2;技能给的法力也多 30%。
+TEST_F(SeasonBattleTest, RealmWaterResonanceShortensCooldownByOneRoundAndBoostsManaRestore) {
+    constexpr uint32_t kSkill = 8961;
+    constexpr uint32_t kRestore = 8958;
+    const auto mem = MakePlainRealmData();
+    AddPlainDamageSkill(*mem, kSkill, 0);
+    AddPlainStrikeSkill(*mem, kClassStrike, kClassStrikeClassId);
+    AddLastingEffectSkill(*mem, kRestore, BattleEffectOp::RestoreMana, /*targetTeam=*/2).set_flat_value(1000.0);
+
+    const auto makeRequest = [&](bool resonance) {
+        auto req = MakeRealmRequest(0, {kSkill, kClassStrike, kRestore});
+        auto* hero = req.mutable_players(0);
+        hero->set_class_id(kClassStrikeClassId);
+        hero->mutable_base_attributes()->set_mana(1000);
+        if (resonance) {
+            for (const uint32_t boonId : {621u, 622u, 623u}) hero->mutable_tower_context()->add_active_sigil_ids(boonId);
+        }
+        return req;
+    };
+    // 施放之后还有几个回合放不了。
+    const auto lockedRounds = [&](bool resonance, uint32_t skillId) {
+        TurnBattleEngine engine(mem);
+        EXPECT_TRUE(engine.Initialize(makeRequest(resonance)));
+        engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_SKILL, BossActorOf(engine.BuildStateSnapshot()), skillId));
+        auto turn = engine.ResolveCurrentRound();
+        uint32_t rounds = 0;
+        for (; rounds < 8u; ++rounds) {
+            const auto& cooldowns = ActorOf(turn.state(), kTrialHero).skill_cooldown_rounds();
+            const auto it = cooldowns.find(skillId);
+            if (it == cooldowns.end() || it->second == 0u) break;
+            engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_DEFEND));
+            turn = engine.ResolveCurrentRound();
+        }
+        return rounds;
+    };
+    for (const uint32_t cooldown : {1u, 2u, 3u, 4u}) {
+        SCOPED_TRACE(cooldown);
+        mem->AddSkill(kSkill).set_cooldown_rounds(cooldown);
+        mem->AddSkill(kClassStrike).set_cooldown_rounds(cooldown);
+        const uint32_t shortened = std::max(cooldown - 1u, 1u);
+        // 配置化技能的冷却把施放那回合也算进去,职业技能从下一回合数起。
+        EXPECT_EQ(lockedRounds(false, kSkill), cooldown - 1u);
+        EXPECT_EQ(lockedRounds(true, kSkill), shortened - 1u);
+        EXPECT_EQ(lockedRounds(false, kClassStrike), cooldown);
+        EXPECT_EQ(lockedRounds(true, kClassStrike), shortened);
+    }
+
+    const auto restored = [&](bool resonance) -> uint64_t {
+        TurnBattleEngine engine(mem);
+        EXPECT_TRUE(engine.Initialize(makeRequest(resonance)));
+        engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_SKILL, kTrialHero, kRestore));
+        const auto turn = engine.ResolveCurrentRound();
+        for (const auto& ev : turn.events()) {
+            if (ev.event_type() == BATTLE_EVENT_MANA && ev.mana_delta() > 0) return ev.value();
+        }
+        return 0;
+    };
+    const uint64_t plain = restored(false);
+    ASSERT_GT(plain, 0u);
+    EXPECT_EQ(restored(true), plain * 130 / 100);
+}
+
+// 642 绝境磐石:首次跌破 35% 就给护盾,不管掉血来自持续伤害还是自己付出的气血。
+TEST_F(SeasonBattleTest, RealmBoonClutchShieldTriggersOnAnyHealthLoss) {
+    constexpr uint32_t kVenom = 8959;
+    constexpr uint32_t kSacrifice = 8961;
+    const auto mem = MakePlainRealmData();
+    auto& venom = AddLastingEffectSkill(*mem, kVenom, BattleEffectOp::PeriodicDamage, /*targetTeam=*/2);
+    venom.set_state_kind(7);
+    venom.set_flat_value(14000.0);  // 20000 气血跳一次就只剩三成
+    venom.set_tick_count(1);
+    AddPlainDamageSkill(*mem, kSacrifice, 0);
+    mem->AddSkill(kSacrifice).set_health_cost_mode(1);  // 付出全部气血,只留 1 点
+
+    const auto shieldAfterVenomTick = [&](uint32_t boonId) -> uint64_t {
+        TurnBattleEngine engine(mem);
+        EXPECT_TRUE(engine.Initialize(MakeRealmRequest(boonId, {kVenom})));
+        const uint64_t bossId = BossActorOf(engine.BuildStateSnapshot());
+        engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_SKILL, kTrialHero, kVenom));
+        for (int round = 0; round < 3; ++round) {
+            const auto turn = engine.ResolveCurrentRound();
+            for (const auto& ev : turn.events()) {
+                if (ev.event_type() == BATTLE_EVENT_DAMAGE && ev.target_id() == kTrialHero &&
+                    ev.damage_origin() == static_cast<uint32_t>(turnbattle::BattleDamageOrigin::Periodic)) {
+                    return engine.TournamentEarthShieldOf(kTrialHero);
+                }
+            }
+            engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_ATTACK, bossId));  // 防御会让毒伤减半
+        }
+        ADD_FAILURE() << "the poison never ticked";
+        return 0;
+    };
+    EXPECT_EQ(shieldAfterVenomTick(0), 0u);
+    EXPECT_EQ(shieldAfterVenomTick(turnbattle::wuxing::kBoonEarthClutchShield), 5000u);  // 25% 最大气血
+
+    TurnBattleEngine engine(mem);
+    ASSERT_TRUE(engine.Initialize(MakeRealmRequest(turnbattle::wuxing::kBoonEarthClutchShield, {kSacrifice})));
+    engine.SubmitAction(kTrialHero,
+                        Command(BATTLE_ACTION_SKILL, BossActorOf(engine.BuildStateSnapshot()), kSacrifice));
+    const auto turn = engine.ResolveCurrentRound();
+    EXPECT_FALSE(ActorOf(turn.state(), kTrialHero).is_dead());
+    EXPECT_GT(engine.TournamentEarthShieldOf(kTrialHero), 0u);
+}
+
+// ---- 怪物按入场等级缩放(balance-round3-rules-20261221.md 第 7 项、第四轮接入营救与野外):Monster 表数值是 15 级普通档基准 ----
+
+namespace {
+
+struct SpawnedTrialMonsters {
+    uint64_t bossHp = 0;
+    uint64_t bossStrength = 0;
+    uint64_t guardHp = 0;
+    uint64_t guardStrength = 0;
+};
+
+SpawnedTrialMonsters SpawnTrialMonsters(uint32_t dungeonId, uint32_t trialKind, uint32_t difficulty,
+                                        uint32_t scaleByEntryLevel, uint32_t playerLevel) {
+    auto mem = std::make_shared<MemoryBattleDataProvider>();
+    SetupBossTrialData(*mem, dungeonId, trialKind, difficulty, /*roundLimit=*/12, 6000, 3000);  // 首领 6000/300,护卫 3000/120
+    mem->AddDungeon(dungeonId).set_scale_by_entry_level(scaleByEntryLevel);
+    auto req = MakeBossTrialRequest(5101, dungeonId, /*playerCount=*/1);
+    req.mutable_players(0)->set_level(playerLevel);
+    TurnBattleEngine eng(mem);
+    EXPECT_TRUE(eng.Initialize(req));
+    SpawnedTrialMonsters spawned;
+    const auto snapshot = eng.BuildStateSnapshot();
+    for (const auto& a : snapshot.actors()) {
+        if (a.actor_type() != BATTLE_ACTOR_TYPE_MONSTER) {
+            continue;
+        }
+        (a.is_boss() ? spawned.bossHp : spawned.guardHp) = a.max_health();
+        (a.is_boss() ? spawned.bossStrength : spawned.guardStrength) = a.attributes().strength();
+    }
+    return spawned;
+}
+
+} // namespace
+
+TEST_F(SeasonBattleTest, BossTrialScalesBossAndGuardsByEntryLevelAndDifficultyOnlyWhenDungeonOptsIn) {
+    using turnbattle::EntryLevelScalePct;
+    // 15 级普通档 = Monster 表原值。
+    const auto base = SpawnTrialMonsters(101, turnbattle::kBossTrialKindBreakRejuv, 1, 1, 15);
+    EXPECT_EQ(base.bossHp, 6000u);
+    EXPECT_EQ(base.bossStrength, 300u);
+    EXPECT_EQ(base.guardHp, 3000u);
+    EXPECT_EQ(base.guardStrength, 120u);
+
+    // 60 级普通档:首领与护卫按同一条曲线放大气血和力量。
+    const auto lv60 = SpawnTrialMonsters(101, turnbattle::kBossTrialKindBreakRejuv, 1, 1, 60);
+    EXPECT_EQ(lv60.bossHp, 6000u * EntryLevelScalePct(60, true) / 100u);
+    EXPECT_EQ(lv60.bossStrength, 300u * EntryLevelScalePct(60, false) / 100u);
+    EXPECT_EQ(lv60.guardHp, 3000u * EntryLevelScalePct(60, true) / 100u);
+    EXPECT_EQ(lv60.guardStrength, 120u * EntryLevelScalePct(60, false) / 100u);
+    EXPECT_GT(lv60.bossHp, base.bossHp * 4u);
+
+    // 困难档在等级倍数上再乘一道。
+    const auto hard60 = SpawnTrialMonsters(102, turnbattle::kBossTrialKindBreakRejuv, 2, 1, 60);
+    EXPECT_EQ(hard60.bossHp, 6000u * EntryLevelScalePct(60, true) * turnbattle::kBossTrialHardHealthPct / 10000u);
+    EXPECT_EQ(hard60.bossStrength,
+              300u * EntryLevelScalePct(60, false) * turnbattle::kBossTrialHardStrengthPct / 10000u);
+    EXPECT_GT(hard60.bossHp, lv60.bossHp);
+
+    // 锚点之间线性插值,两端夹住:最低 1 级,85 级以上按 85 级。
+    EXPECT_EQ(EntryLevelScalePct(25, true), 143u + (221u - 143u) * 5u / 10u);
+    EXPECT_EQ(EntryLevelScalePct(1, true), 5u);
+    EXPECT_EQ(EntryLevelScalePct(1, false), 8u);
+    EXPECT_EQ(EntryLevelScalePct(3, true), 5u + (30u - 5u) * 2u / 4u);
+    EXPECT_EQ(EntryLevelScalePct(7, true), 30u + (50u - 30u) * 2u / 4u) << "5 to 9 climbs slower than 9 to 10";
+    EXPECT_EQ(EntryLevelScalePct(100, false), EntryLevelScalePct(85, false));
+
+    // 副本没开 scale_by_entry_level:60 级也用 Monster 表原值。
+    const auto off = SpawnTrialMonsters(101, turnbattle::kBossTrialKindBreakRejuv, 1, 0, 60);
+    EXPECT_EQ(off.bossHp, 6000u);
+    EXPECT_EQ(off.bossStrength, 300u);
+
+    // 护卫救援开了也按同一条曲线缩放(balance-round4 第 3 项):首领与挪到玩家侧的受保护护卫一起放大。
+    // 真实入场恒用免费预设,人物等级固定为 RankedRule.competitive_level(30 级);这里用 60 级只为核对公式。
+    const auto rescue = SpawnTrialMonsters(109, turnbattle::kBossTrialKindGuardianRescue, 1, 1, 60);
+    EXPECT_EQ(rescue.bossHp, 6000u * EntryLevelScalePct(60, true) / 100u);
+    EXPECT_EQ(rescue.bossStrength, 300u * EntryLevelScalePct(60, false) / 100u);
+    EXPECT_EQ(rescue.guardHp, 3000u * EntryLevelScalePct(60, true) / 100u);
+    // 没开开关的护卫救援仍用 Monster 表原值。
+    const auto rescueOff = SpawnTrialMonsters(109, turnbattle::kBossTrialKindGuardianRescue, 1, 0, 60);
+    EXPECT_EQ(rescueOff.bossHp, 6000u);
+    EXPECT_EQ(rescueOff.guardHp, 3000u);
+}
+
+// 野外任何等级都能进:血量写死时,照顾 15 级新人就打不过,照顾新人高等级就一刀秒、没法抓宠(balance-round4)。
+TEST_F(SeasonBattleTest, OrdinaryDungeonScalesMonstersByEntryLevelOnlyWhenItOptsIn) {
+    using turnbattle::EntryLevelScalePct;
+    const auto lv1 = SpawnTrialMonsters(202, turnbattle::kBossTrialKindNone, 0, 1, 1);
+    EXPECT_EQ(lv1.bossHp, 6000u * 5u / 100u);
+    EXPECT_EQ(lv1.guardHp, 3000u * 5u / 100u);
+    EXPECT_EQ(lv1.guardStrength, 120u * 8u / 100u);
+    const auto lv15 = SpawnTrialMonsters(202, turnbattle::kBossTrialKindNone, 0, 1, 15);
+    EXPECT_EQ(lv15.guardHp, 3000u);
+    EXPECT_EQ(lv15.guardStrength, 120u);
+    const auto lv60 = SpawnTrialMonsters(202, turnbattle::kBossTrialKindNone, 0, 1, 60);
+    EXPECT_EQ(lv60.guardHp, 3000u * EntryLevelScalePct(60, true) / 100u);
+    EXPECT_EQ(lv60.guardStrength, 120u * EntryLevelScalePct(60, false) / 100u);
+
+    // 没开开关的普通副本是固定关卡值,不随等级变。
+    const auto fixedDungeon = SpawnTrialMonsters(2, turnbattle::kBossTrialKindNone, 0, 0, 60);
+    EXPECT_EQ(fixedDungeon.guardHp, 3000u);
+    EXPECT_EQ(fixedDungeon.guardStrength, 120u);
 }

@@ -35,6 +35,10 @@ type fakeMaintenance struct {
 	refundNow      []uint64
 	refundDue      map[uint32][]*inboxpb.PlayerInboxGiftRefundRow
 	relayed        []*inboxpb.PlayerInboxGiftRefundRow
+	revokeScans    []uint32 // shard
+	revokeNow      []uint64
+	revokeDue      map[uint32][]*inboxpb.PlayerInboxGiftLedgerRow
+	revoked        []*inboxpb.PlayerInboxGiftLedgerRow
 	oldestTerminal map[uint32]uint64 // 分片 → 最早终态行的 updated_ms;缺席 = 这片没有终态行
 	clears         []payloadClear
 	clearResult    func(payloadClear) (int64, error) // nil = 每条都没改满(回 0)
@@ -88,6 +92,26 @@ func (f *fakeMaintenance) RelayGiftRefund(_ context.Context, row *inboxpb.Player
 	defer f.mu.Unlock()
 	f.relayed = append(f.relayed, row)
 	return giftRefundDelivered
+}
+
+func (f *fakeMaintenance) DueGiftRevokes(_ context.Context, shard uint32, nowMs uint64, limit int) ([]*inboxpb.PlayerInboxGiftLedgerRow, error) {
+	f.calls.Add(1)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if limit != giftRevokePerShardLimit {
+		return nil, fmt.Errorf("limit = %d", limit)
+	}
+	f.revokeScans = append(f.revokeScans, shard)
+	f.revokeNow = append(f.revokeNow, nowMs)
+	return f.revokeDue[shard], nil
+}
+
+func (f *fakeMaintenance) RelayGiftRevoke(_ context.Context, row *inboxpb.PlayerInboxGiftLedgerRow) string {
+	f.calls.Add(1)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.revoked = append(f.revoked, row)
+	return giftRevokeDelivered
 }
 
 func (f *fakeMaintenance) DueNotifications(_ context.Context, shard uint32, dueBeforeMs uint64, _ int) ([]NotifyDue, error) {
@@ -272,6 +296,30 @@ func TestGiftRefundRoundScansAllShards(t *testing.T) {
 	}
 	if len(store.relayed) != 3 || store.relayed[0].GetGiftId() != 1 || store.relayed[2].GetGiftId() != 3 {
 		t.Fatalf("补投 %+v,want 礼单 1、2、3", store.relayed)
+	}
+}
+
+// TestGiftRevokeRoundScansAllShards:撤回一轮按 64 个分片轮转,只取 revoke_due_ms ≤ now 的行(按 now 扫),逐行交给 RelayGiftRevoke。
+func TestGiftRevokeRoundScansAllShards(t *testing.T) {
+	store := &fakeMaintenance{revokeDue: map[uint32][]*inboxpb.PlayerInboxGiftLedgerRow{
+		3:  {{Shard: 3, SenderPlayerId: 3, GiftId: 7}},
+		63: {{Shard: 63, SenderPlayerId: 127, GiftId: 8}},
+	}}
+	l, err := NewLoops(store, nopLedgers{}, testLoopConfig(), func(context.Context, func(context.Context)) {}, fixedNow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	l.giftRevokeRound(context.Background())
+	if len(store.revokeScans) != ShardCount {
+		t.Fatalf("扫了 %d 个分片,want %d", len(store.revokeScans), ShardCount)
+	}
+	for _, now := range store.revokeNow {
+		if now != testNowMs {
+			t.Fatalf("到期截止 = %d, want now = %d", now, testNowMs)
+		}
+	}
+	if len(store.revoked) != 2 || store.revoked[0].GetGiftId() != 7 || store.revoked[1].GetGiftId() != 8 {
+		t.Fatalf("撤回 %+v,want 礼单 7、8", store.revoked)
 	}
 }
 

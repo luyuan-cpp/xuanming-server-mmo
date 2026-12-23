@@ -451,6 +451,18 @@ public interface SkillTableOrBuilder extends
   int getClonePoolMask();
 
   /**
+   * <code>uint32 pvp_damage_pct = 65;</code>
+   * @return The pvpDamagePct.
+   */
+  int getPvpDamagePct();
+
+  /**
+   * <code>uint32 pet_pvp_value_pct = 66;</code>
+   * @return The petPvpValuePct.
+   */
+  int getPetPvpValuePct();
+
+  /**
    * <code>repeated .Skillrequired_item required_item = 21;</code>
    */
   java.util.List<com.game.table.Skillrequired_item> 

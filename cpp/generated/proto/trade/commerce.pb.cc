@@ -1049,11 +1049,11 @@ constexpr SellerCreditView::ParseTableT_ SellerCreditView::InternalGenerateParse
     {
       PROTOBUF_FIELD_OFFSET(SellerCreditView, _impl_._has_bits_),
       0, // no _extensions_
-      17, 248,  // max_field_number, fast_idx_mask
+      18, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294836224,  // skipmap
+      4294705152,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      17,  // num_field_entries
+      18,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -1132,7 +1132,10 @@ constexpr SellerCreditView::ParseTableT_ SellerCreditView::InternalGenerateParse
       {::_pbi::TcParser::FastUS2,
        {394, 0, 0,
         PROTOBUF_FIELD_OFFSET(SellerCreditView, _impl_.risk_tier_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 listing_limit = 18;
+      {::_pbi::TcParser::FastV32S2,
+       {400, 17, 0,
+        PROTOBUF_FIELD_OFFSET(SellerCreditView, _impl_.listing_limit_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -1183,6 +1186,8 @@ constexpr SellerCreditView::ParseTableT_ SellerCreditView::InternalGenerateParse
       {PROTOBUF_FIELD_OFFSET(SellerCreditView, _impl_.positive_rate_bps_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string risk_tier = 17;
       {PROTOBUF_FIELD_OFFSET(SellerCreditView, _impl_.risk_tier_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // uint32 listing_limit = 18;
+      {PROTOBUF_FIELD_OFFSET(SellerCreditView, _impl_.listing_limit_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
@@ -1216,7 +1221,8 @@ inline constexpr SellerCreditView::Impl_::Impl_(
         env_reset_count_{::uint64_t{0u}},
         last_env_changed_at_ms_{::uint64_t{0u}},
         star_rating_tenths_{0u},
-        positive_rate_bps_{0u} {}
+        positive_rate_bps_{0u},
+        listing_limit_{0u} {}
 
 template <typename>
 constexpr SellerCreditView::SellerCreditView(::_pbi::ConstantInitialized,
@@ -12810,7 +12816,7 @@ const ::uint32_t
         3,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::trade::SellerCreditView, _impl_._has_bits_),
-        20, // hasbit index offset
+        21, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::trade::SellerCreditView, _impl_.seller_player_id_),
         PROTOBUF_FIELD_OFFSET(::trade::SellerCreditView, _impl_.owner_revision_),
         PROTOBUF_FIELD_OFFSET(::trade::SellerCreditView, _impl_.ownership_changed_),
@@ -12828,6 +12834,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::trade::SellerCreditView, _impl_.star_rating_tenths_),
         PROTOBUF_FIELD_OFFSET(::trade::SellerCreditView, _impl_.positive_rate_bps_),
         PROTOBUF_FIELD_OFFSET(::trade::SellerCreditView, _impl_.risk_tier_),
+        PROTOBUF_FIELD_OFFSET(::trade::SellerCreditView, _impl_.listing_limit_),
         1,
         2,
         9,
@@ -12845,6 +12852,7 @@ const ::uint32_t
         15,
         16,
         0,
+        17,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::trade::GetSellerCreditRequest, _impl_._has_bits_),
         4, // hasbit index offset
@@ -13002,14 +13010,14 @@ static const ::_pbi::MigrationSchema
         {634, sizeof(::trade::ListWantedSkillBookOrdersRequest)},
         {645, sizeof(::trade::ListWantedSkillBookOrdersResponse)},
         {656, sizeof(::trade::SellerCreditView)},
-        {693, sizeof(::trade::GetSellerCreditRequest)},
-        {698, sizeof(::trade::SellerCreditResponse)},
-        {707, sizeof(::trade::SubmitSellerReviewRequest)},
-        {716, sizeof(::trade::SubmitSellerReviewResponse)},
-        {729, sizeof(::trade::GetMarketReferencePriceRequest)},
-        {736, sizeof(::trade::GetMarketReferencePriceResponse)},
-        {755, sizeof(::trade::GetPlayerTradeQuotaRequest)},
-        {760, sizeof(::trade::GetPlayerTradeQuotaResponse)},
+        {695, sizeof(::trade::GetSellerCreditRequest)},
+        {700, sizeof(::trade::SellerCreditResponse)},
+        {709, sizeof(::trade::SubmitSellerReviewRequest)},
+        {718, sizeof(::trade::SubmitSellerReviewResponse)},
+        {731, sizeof(::trade::GetMarketReferencePriceRequest)},
+        {738, sizeof(::trade::GetMarketReferencePriceResponse)},
+        {757, sizeof(::trade::GetPlayerTradeQuotaRequest)},
+        {762, sizeof(::trade::GetPlayerTradeQuotaResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -13286,7 +13294,7 @@ const char descriptor_table_protodef_proto_2ftrade_2fcommerce_2eproto[] ABSL_ATT
     "onse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMes"
     "sage\022/\n\006orders\030\002 \003(\0132\037.trade.WantedSkill"
     "BookOrderView\022\023\n\013next_cursor\030\003 \001(\t\022\025\n\rse"
-    "rver_now_ms\030\004 \001(\004\"\322\003\n\020SellerCreditView\022\030"
+    "rver_now_ms\030\004 \001(\004\"\351\003\n\020SellerCreditView\022\030"
     "\n\020seller_player_id\030\001 \001(\004\022\026\n\016owner_revisi"
     "on\030\002 \001(\004\022\031\n\021ownership_changed\030\003 \001(\010\022\037\n\027o"
     "wnership_changed_at_ms\030\004 \001(\004\022\033\n\023epoch_st"
@@ -13298,77 +13306,77 @@ const char descriptor_table_protodef_proto_2ftrade_2fcommerce_2eproto[] ABSL_ATT
     "\n\026last_env_changed_at_ms\030\r \001(\004\022\024\n\014credit"
     "_score\030\016 \001(\r\022\032\n\022star_rating_tenths\030\017 \001(\r"
     "\022\031\n\021positive_rate_bps\030\020 \001(\r\022\021\n\trisk_tier"
-    "\030\021 \001(\t\"2\n\026GetSellerCreditRequest\022\030\n\020sell"
-    "er_player_id\030\001 \001(\004\"\177\n\024SellerCreditRespon"
-    "se\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessa"
-    "ge\022(\n\007profile\030\002 \001(\0132\027.trade.SellerCredit"
-    "View\022\025\n\rserver_now_ms\030\003 \001(\004\"i\n\031SubmitSel"
-    "lerReviewRequest\022\020\n\010order_id\030\001 \001(\t\022)\n\006ra"
-    "ting\030\002 \001(\0162\031.trade.SellerReviewRating\022\017\n"
-    "\007comment\030\003 \001(\t\"\262\001\n\032SubmitSellerReviewRes"
-    "ponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMe"
-    "ssage\022\031\n\021counted_for_score\030\002 \001(\010\022\020\n\010repl"
-    "ayed\030\003 \001(\010\022(\n\007profile\030\004 \001(\0132\027.trade.Sell"
-    "erCreditView\022\025\n\rserver_now_ms\030\005 \001(\004\"O\n\036G"
-    "etMarketReferencePriceRequest\022\026\n\016item_co"
-    "nfig_id\030\001 \001(\r\022\025\n\rcurrency_type\030\002 \001(\r\"\362\001\n"
-    "\037GetMarketReferencePriceResponse\022&\n\rerro"
-    "r_message\030\001 \001(\0132\017.TipInfoMessage\022\026\n\016item"
-    "_config_id\030\002 \001(\r\022\025\n\rcurrency_type\030\003 \001(\r\022"
-    "\031\n\021median_unit_price\030\004 \001(\004\022\024\n\014sample_cou"
-    "nt\030\005 \001(\r\022\033\n\023insufficient_sample\030\006 \001(\010\022\023\n"
-    "\013window_days\030\007 \001(\r\022\025\n\rserver_now_ms\030\010 \001("
-    "\004\"3\n\032GetPlayerTradeQuotaRequest\022\025\n\rcurre"
-    "ncy_type\030\001 \001(\r\"\342\002\n\033GetPlayerTradeQuotaRe"
-    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
-    "essage\022\014\n\004mode\030\002 \001(\t\022\025\n\rcurrency_type\030\003 "
-    "\001(\r\022\034\n\024daily_currency_limit\030\004 \001(\004\022\033\n\023dai"
-    "ly_currency_used\030\005 \001(\004\022 \n\030daily_currency"
-    "_remaining\030\006 \001(\004\022\033\n\023consumable_item_ids\030"
-    "\007 \003(\r\022\036\n\026min_friend_duration_ms\030\010 \001(\004\022#\n"
-    "\033max_reference_deviation_pct\030\t \001(\r\022 \n\030co"
-    "oling_lock_duration_ms\030\n \001(\004\022\025\n\rserver_n"
-    "ow_ms\030\013 \001(\004*\304\002\n\021CommerceOrderKind\022#\n\037COM"
-    "MERCE_ORDER_KIND_UNSPECIFIED\020\000\022 \n\034COMMER"
-    "CE_ORDER_KIND_OFFICIAL\020\001\022$\n COMMERCE_ORD"
-    "ER_KIND_PLAYER_TRADE\020\002\022#\n\037COMMERCE_ORDER"
-    "_KIND_CONSIGNMENT\020\003\022$\n COMMERCE_ORDER_KI"
-    "ND_MARKET_MATCH\020\004\022#\n\037COMMERCE_ORDER_KIND"
-    "_AUCTION_LOT\020\005\022\'\n#COMMERCE_ORDER_KIND_RM"
-    "B_CONSIGNMENT\020\006\022)\n%COMMERCE_ORDER_KIND_S"
-    "KILL_BOOK_WANTED\020\007*\244\004\n\022CommerceOrderStat"
-    "e\022$\n COMMERCE_ORDER_STATE_UNSPECIFIED\020\000\022"
-    "-\n)COMMERCE_ORDER_STATE_WAITING_CONFIRMA"
-    "TION\020\001\022)\n%COMMERCE_ORDER_STATE_AWAITING_"
-    "PAYMENT\020\002\022\"\n\036COMMERCE_ORDER_STATE_ESCROW"
-    "ING\020\003\022#\n\037COMMERCE_ORDER_STATE_DELIVERING"
-    "\020\004\022\"\n\036COMMERCE_ORDER_STATE_DELIVERED\020\005\022\'"
-    "\n#COMMERCE_ORDER_STATE_CANCEL_PENDING\020\006\022"
-    "\"\n\036COMMERCE_ORDER_STATE_CANCELLED\020\007\022\'\n#C"
-    "OMMERCE_ORDER_STATE_REFUND_PENDING\020\010\022!\n\035"
-    "COMMERCE_ORDER_STATE_REFUNDED\020\t\022\037\n\033COMME"
-    "RCE_ORDER_STATE_MANUAL\020\n\022 \n\034COMMERCE_ORD"
-    "ER_STATE_SETTLED\020\013\022\"\n\036COMMERCE_ORDER_STA"
-    "TE_REVERSING\020\014\022!\n\035COMMERCE_ORDER_STATE_R"
-    "EVERSED\020\r*k\n\017MarketOrderSide\022!\n\035MARKET_O"
-    "RDER_SIDE_UNSPECIFIED\020\000\022\031\n\025MARKET_ORDER_"
-    "SIDE_BUY\020\001\022\032\n\026MARKET_ORDER_SIDE_SELL\020\002*\253"
-    "\003\n\031WantedSkillBookOrderPhase\022-\n)WANTED_S"
-    "KILL_BOOK_ORDER_PHASE_UNSPECIFIED\020\000\022+\n\'W"
-    "ANTED_SKILL_BOOK_ORDER_PHASE_ESCROWING\020\001"
-    "\022&\n\"WANTED_SKILL_BOOK_ORDER_PHASE_OPEN\020\002"
-    "\022,\n(WANTED_SKILL_BOOK_ORDER_PHASE_FULFIL"
-    "LING\020\003\022,\n(WANTED_SKILL_BOOK_ORDER_PHASE_"
-    "DELIVERING\020\004\022)\n%WANTED_SKILL_BOOK_ORDER_"
-    "PHASE_SETTLED\020\005\022,\n(WANTED_SKILL_BOOK_ORD"
-    "ER_PHASE_CANCELLING\020\006\022+\n\'WANTED_SKILL_BO"
-    "OK_ORDER_PHASE_CANCELLED\020\007\022(\n$WANTED_SKI"
-    "LL_BOOK_ORDER_PHASE_MANUAL\020\010*\242\001\n\022SellerR"
-    "eviewRating\022$\n SELLER_REVIEW_RATING_UNSP"
-    "ECIFIED\020\000\022!\n\035SELLER_REVIEW_RATING_POSITI"
-    "VE\020\001\022 \n\034SELLER_REVIEW_RATING_NEUTRAL\020\002\022!"
-    "\n\035SELLER_REVIEW_RATING_NEGATIVE\020\003B\007Z\005tra"
-    "deb\006proto3"
+    "\030\021 \001(\t\022\025\n\rlisting_limit\030\022 \001(\r\"2\n\026GetSell"
+    "erCreditRequest\022\030\n\020seller_player_id\030\001 \001("
+    "\004\"\177\n\024SellerCreditResponse\022&\n\rerror_messa"
+    "ge\030\001 \001(\0132\017.TipInfoMessage\022(\n\007profile\030\002 \001"
+    "(\0132\027.trade.SellerCreditView\022\025\n\rserver_no"
+    "w_ms\030\003 \001(\004\"i\n\031SubmitSellerReviewRequest\022"
+    "\020\n\010order_id\030\001 \001(\t\022)\n\006rating\030\002 \001(\0162\031.trad"
+    "e.SellerReviewRating\022\017\n\007comment\030\003 \001(\t\"\262\001"
+    "\n\032SubmitSellerReviewResponse\022&\n\rerror_me"
+    "ssage\030\001 \001(\0132\017.TipInfoMessage\022\031\n\021counted_"
+    "for_score\030\002 \001(\010\022\020\n\010replayed\030\003 \001(\010\022(\n\007pro"
+    "file\030\004 \001(\0132\027.trade.SellerCreditView\022\025\n\rs"
+    "erver_now_ms\030\005 \001(\004\"O\n\036GetMarketReference"
+    "PriceRequest\022\026\n\016item_config_id\030\001 \001(\r\022\025\n\r"
+    "currency_type\030\002 \001(\r\"\362\001\n\037GetMarketReferen"
+    "cePriceResponse\022&\n\rerror_message\030\001 \001(\0132\017"
+    ".TipInfoMessage\022\026\n\016item_config_id\030\002 \001(\r\022"
+    "\025\n\rcurrency_type\030\003 \001(\r\022\031\n\021median_unit_pr"
+    "ice\030\004 \001(\004\022\024\n\014sample_count\030\005 \001(\r\022\033\n\023insuf"
+    "ficient_sample\030\006 \001(\010\022\023\n\013window_days\030\007 \001("
+    "\r\022\025\n\rserver_now_ms\030\010 \001(\004\"3\n\032GetPlayerTra"
+    "deQuotaRequest\022\025\n\rcurrency_type\030\001 \001(\r\"\342\002"
+    "\n\033GetPlayerTradeQuotaResponse\022&\n\rerror_m"
+    "essage\030\001 \001(\0132\017.TipInfoMessage\022\014\n\004mode\030\002 "
+    "\001(\t\022\025\n\rcurrency_type\030\003 \001(\r\022\034\n\024daily_curr"
+    "ency_limit\030\004 \001(\004\022\033\n\023daily_currency_used\030"
+    "\005 \001(\004\022 \n\030daily_currency_remaining\030\006 \001(\004\022"
+    "\033\n\023consumable_item_ids\030\007 \003(\r\022\036\n\026min_frie"
+    "nd_duration_ms\030\010 \001(\004\022#\n\033max_reference_de"
+    "viation_pct\030\t \001(\r\022 \n\030cooling_lock_durati"
+    "on_ms\030\n \001(\004\022\025\n\rserver_now_ms\030\013 \001(\004*\304\002\n\021C"
+    "ommerceOrderKind\022#\n\037COMMERCE_ORDER_KIND_"
+    "UNSPECIFIED\020\000\022 \n\034COMMERCE_ORDER_KIND_OFF"
+    "ICIAL\020\001\022$\n COMMERCE_ORDER_KIND_PLAYER_TR"
+    "ADE\020\002\022#\n\037COMMERCE_ORDER_KIND_CONSIGNMENT"
+    "\020\003\022$\n COMMERCE_ORDER_KIND_MARKET_MATCH\020\004"
+    "\022#\n\037COMMERCE_ORDER_KIND_AUCTION_LOT\020\005\022\'\n"
+    "#COMMERCE_ORDER_KIND_RMB_CONSIGNMENT\020\006\022)"
+    "\n%COMMERCE_ORDER_KIND_SKILL_BOOK_WANTED\020"
+    "\007*\244\004\n\022CommerceOrderState\022$\n COMMERCE_ORD"
+    "ER_STATE_UNSPECIFIED\020\000\022-\n)COMMERCE_ORDER"
+    "_STATE_WAITING_CONFIRMATION\020\001\022)\n%COMMERC"
+    "E_ORDER_STATE_AWAITING_PAYMENT\020\002\022\"\n\036COMM"
+    "ERCE_ORDER_STATE_ESCROWING\020\003\022#\n\037COMMERCE"
+    "_ORDER_STATE_DELIVERING\020\004\022\"\n\036COMMERCE_OR"
+    "DER_STATE_DELIVERED\020\005\022\'\n#COMMERCE_ORDER_"
+    "STATE_CANCEL_PENDING\020\006\022\"\n\036COMMERCE_ORDER"
+    "_STATE_CANCELLED\020\007\022\'\n#COMMERCE_ORDER_STA"
+    "TE_REFUND_PENDING\020\010\022!\n\035COMMERCE_ORDER_ST"
+    "ATE_REFUNDED\020\t\022\037\n\033COMMERCE_ORDER_STATE_M"
+    "ANUAL\020\n\022 \n\034COMMERCE_ORDER_STATE_SETTLED\020"
+    "\013\022\"\n\036COMMERCE_ORDER_STATE_REVERSING\020\014\022!\n"
+    "\035COMMERCE_ORDER_STATE_REVERSED\020\r*k\n\017Mark"
+    "etOrderSide\022!\n\035MARKET_ORDER_SIDE_UNSPECI"
+    "FIED\020\000\022\031\n\025MARKET_ORDER_SIDE_BUY\020\001\022\032\n\026MAR"
+    "KET_ORDER_SIDE_SELL\020\002*\253\003\n\031WantedSkillBoo"
+    "kOrderPhase\022-\n)WANTED_SKILL_BOOK_ORDER_P"
+    "HASE_UNSPECIFIED\020\000\022+\n\'WANTED_SKILL_BOOK_"
+    "ORDER_PHASE_ESCROWING\020\001\022&\n\"WANTED_SKILL_"
+    "BOOK_ORDER_PHASE_OPEN\020\002\022,\n(WANTED_SKILL_"
+    "BOOK_ORDER_PHASE_FULFILLING\020\003\022,\n(WANTED_"
+    "SKILL_BOOK_ORDER_PHASE_DELIVERING\020\004\022)\n%W"
+    "ANTED_SKILL_BOOK_ORDER_PHASE_SETTLED\020\005\022,"
+    "\n(WANTED_SKILL_BOOK_ORDER_PHASE_CANCELLI"
+    "NG\020\006\022+\n\'WANTED_SKILL_BOOK_ORDER_PHASE_CA"
+    "NCELLED\020\007\022(\n$WANTED_SKILL_BOOK_ORDER_PHA"
+    "SE_MANUAL\020\010*\242\001\n\022SellerReviewRating\022$\n SE"
+    "LLER_REVIEW_RATING_UNSPECIFIED\020\000\022!\n\035SELL"
+    "ER_REVIEW_RATING_POSITIVE\020\001\022 \n\034SELLER_RE"
+    "VIEW_RATING_NEUTRAL\020\002\022!\n\035SELLER_REVIEW_R"
+    "ATING_NEGATIVE\020\003B\007Z\005tradeb\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2ftrade_2fcommerce_2eproto_deps[1] = {
@@ -13378,7 +13386,7 @@ static ::absl::once_flag descriptor_table_proto_2ftrade_2fcommerce_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2ftrade_2fcommerce_2eproto = {
     false,
     false,
-    11330,
+    11353,
     descriptor_table_protodef_proto_2ftrade_2fcommerce_2eproto,
     "proto/trade/commerce.proto",
     &descriptor_table_proto_2ftrade_2fcommerce_2eproto_once,
@@ -31269,9 +31277,9 @@ SellerCreditView::SellerCreditView(
                offsetof(Impl_, seller_player_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, seller_player_id_),
-           offsetof(Impl_, positive_rate_bps_) -
+           offsetof(Impl_, listing_limit_) -
                offsetof(Impl_, seller_player_id_) +
-               sizeof(Impl_::positive_rate_bps_));
+               sizeof(Impl_::listing_limit_));
 
   // @@protoc_insertion_point(copy_constructor:trade.SellerCreditView)
 }
@@ -31286,9 +31294,9 @@ inline void SellerCreditView::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) 
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, seller_player_id_),
            0,
-           offsetof(Impl_, positive_rate_bps_) -
+           offsetof(Impl_, listing_limit_) -
                offsetof(Impl_, seller_player_id_) +
-               sizeof(Impl_::positive_rate_bps_));
+               sizeof(Impl_::listing_limit_));
 }
 SellerCreditView::~SellerCreditView() {
   // @@protoc_insertion_point(destructor:trade.SellerCreditView)
@@ -31352,7 +31360,11 @@ PROTOBUF_NOINLINE void SellerCreditView::Clear() {
         reinterpret_cast<char*>(&_impl_.star_rating_tenths_) -
         reinterpret_cast<char*>(&_impl_.negative_reviews_)) + sizeof(_impl_.star_rating_tenths_));
   }
-  _impl_.positive_rate_bps_ = 0u;
+  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
+    ::memset(&_impl_.positive_rate_bps_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.listing_limit_) -
+        reinterpret_cast<char*>(&_impl_.positive_rate_bps_)) + sizeof(_impl_.listing_limit_));
+  }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -31530,6 +31542,15 @@ PROTOBUF_NOINLINE void SellerCreditView::Clear() {
     }
   }
 
+  // uint32 listing_limit = 18;
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (this_._internal_listing_limit() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          18, this_._internal_listing_limit(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -31669,12 +31690,19 @@ PROTOBUF_NOINLINE void SellerCreditView::Clear() {
       }
     }
   }
-   {
+  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
     // uint32 positive_rate_bps = 16;
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_positive_rate_bps() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_positive_rate_bps());
+      }
+    }
+    // uint32 listing_limit = 18;
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+      if (this_._internal_listing_limit() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_listing_limit());
       }
     }
   }
@@ -31783,9 +31811,16 @@ void SellerCreditView::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
-    if (from._internal_positive_rate_bps() != 0) {
-      _this->_impl_.positive_rate_bps_ = from._impl_.positive_rate_bps_;
+  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+      if (from._internal_positive_rate_bps() != 0) {
+        _this->_impl_.positive_rate_bps_ = from._impl_.positive_rate_bps_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+      if (from._internal_listing_limit() != 0) {
+        _this->_impl_.listing_limit_ = from._impl_.listing_limit_;
+      }
     }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
@@ -31809,8 +31844,8 @@ void SellerCreditView::InternalSwap(SellerCreditView* PROTOBUF_RESTRICT PROTOBUF
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.risk_tier_, &other->_impl_.risk_tier_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(SellerCreditView, _impl_.positive_rate_bps_)
-      + sizeof(SellerCreditView::_impl_.positive_rate_bps_)
+      PROTOBUF_FIELD_OFFSET(SellerCreditView, _impl_.listing_limit_)
+      + sizeof(SellerCreditView::_impl_.listing_limit_)
       - PROTOBUF_FIELD_OFFSET(SellerCreditView, _impl_.seller_player_id_)>(
           reinterpret_cast<char*>(&_impl_.seller_player_id_),
           reinterpret_cast<char*>(&other->_impl_.seller_player_id_));

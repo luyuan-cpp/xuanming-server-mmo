@@ -501,6 +501,14 @@ namespace
 		return kTravelPassUnavailable;
 	}
 
+	// 规则见 PlayerTravelPassSystem::PremiumGiftPriceDiamond。
+	uint64_t PremiumGiftPrice(const ResolvedSeason &season, uint64_t nowMs)
+	{
+		const bool giftable = season.enabled != 0 && season.premiumCurrencyType == kCurrencyDiamond &&
+							  travel_pass_rules::IsWindowOpen(season.startsAtMs, season.endsAtMs, nowMs);
+		return giftable ? season.premiumPrice : 0;
+	}
+
 	void FillSnapshot(entt::entity player, uint64_t nowMs, const PlayerTravelPassComp &comp,
 					  const ResolvedSeason &season, const std::vector<ResolvedTier> &tiers,
 					  ::TravelPassSnapshot &out)
@@ -521,6 +529,7 @@ namespace
 		out.set_pvp_qualified_other_points(season.pvpQualifiedOtherPoints);
 		out.set_premium_currency_type(season.premiumCurrencyType);
 		out.set_premium_price(season.premiumPrice);
+		out.set_premium_gift_price_diamond(PremiumGiftPrice(season, nowMs));
 		out.set_diamond_balance(CurrencySystem::GetBalance(player, kCurrencyDiamond));
 		out.set_bind_diamond_balance(CurrencySystem::GetBalance(player, kCurrencyBindDiamond));
 
@@ -1490,6 +1499,13 @@ bool PlayerTravelPassSystem::HasPremiumUnlocked(entt::entity player, uint32_t pa
 	}
 	const auto *existing = travel_pass_rules::FindSeason(*comp, passId);
 	return existing != nullptr && existing->premium_unlocked();
+}
+
+uint64_t PlayerTravelPassSystem::PremiumGiftPriceDiamond(uint32_t passId, uint64_t nowMs)
+{
+	ResolvedSeason season;
+	std::vector<ResolvedTier> tiers;
+	return FindSeasonById(passId, season, tiers) ? PremiumGiftPrice(season, nowMs) : 0;
 }
 
 uint32_t PlayerTravelPassSystem::GrantPremiumFromGift(entt::entity player, uint32_t passId, uint64_t nowMs,

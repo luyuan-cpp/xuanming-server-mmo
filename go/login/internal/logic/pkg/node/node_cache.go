@@ -36,7 +36,7 @@ const cacheStaleAfter = gateReportPeriod + 5*time.Second
 // gate 每个上报周期无条件重写一次自己的记录,值不变也是一次新的 Put,ModRevision 照样前进,健康时间隔就是 gateReportPeriod。
 // 阈值是挑 gate 规则的一部分,权威定义在 shared/gatepick.StaleAfter(三个上报周期,为什么取三个见那里;
 // scene_manager 跨 zone 重定向判停写用同一个值),这里只负责按镜像的读法判。
-// 停写多半是 gate 的事件循环卡住了:上报定时器不走了,etcd 租约却可能还在续,记录要等租约到期(NodeTTL,默认 180s)
+// 停写多半是 gate 的事件循环卡住了:上报定时器不走了,etcd 租约却可能还在续,记录要等租约到期(NodeTTLSeconds)
 // 才消失,这期间不剔除就会一直往它身上分人(gate-load-balancing-design.md「满载与停写的 gate」)。
 //
 // 它与 cacheStaleAfter 问的不是一件事,不能共用一个时间戳:

@@ -30,6 +30,9 @@ on:
       - "data/tip/**"
       # 任意表都可能通过 *_tip 列或 tip_ref option 消费提示码
       - "data/**/*.xlsx"
+      # 权威 schema 与索引所在的 data/AGENTS.md 也是本 job 的输入（2026-12-19 补：之前只改 schema 不触发）
+      - "data/schema/**"
+      - "data/AGENTS.md"
       - "generated/code/proto/tip/**"
       - "generated/code/go/generated/tip/**"
       - "generated/code/java/**"
@@ -41,6 +44,8 @@ on:
       - "java/gateway_node/src/main/java/com/game/table/tip/**"
       - "java/config_node/pom.xml"
       - "cpp/generated/table/proto/tip/**"
+      - "generated/code/cpp/tip/**"
+      - "cpp/generated/table/code/tip/**"
       - "cpp/generated/table/CMakeLists.txt"
       - "cpp/generated/table/table.vcxproj"
       - ".github/workflows/exporter-tests.yml"
@@ -53,6 +58,9 @@ on:
       - "data/tip/**"
       # 任意表都可能通过 *_tip 列或 tip_ref option 消费提示码
       - "data/**/*.xlsx"
+      # 权威 schema 与索引所在的 data/AGENTS.md 也是本 job 的输入（2026-12-19 补：之前只改 schema 不触发）
+      - "data/schema/**"
+      - "data/AGENTS.md"
       - "generated/code/proto/tip/**"
       - "generated/code/go/generated/tip/**"
       - "generated/code/java/**"
@@ -64,6 +72,8 @@ on:
       - "java/gateway_node/src/main/java/com/game/table/tip/**"
       - "java/config_node/pom.xml"
       - "cpp/generated/table/proto/tip/**"
+      - "generated/code/cpp/tip/**"
+      - "cpp/generated/table/code/tip/**"
       - "cpp/generated/table/CMakeLists.txt"
       - "cpp/generated/table/table.vcxproj"
       - ".github/workflows/exporter-tests.yml"
@@ -210,6 +220,7 @@ jobs:
             state/mapping/tip_enum_ids/tip_enum_ids.json \
             ../../generated/code/proto/tip \
             ../../generated/code/java/tip \
+            ../../generated/code/cpp/tip \
             ../../generated/tables/tip_text.json \
             ../../generated/tables/tip_axis.json)"
           if [ -n "$dirty" ]; then
@@ -231,6 +242,11 @@ jobs:
             ../../java/gateway_node/src/main/java/com/game/table/tip/TipFaults.java
           cmp ../../generated/code/java/tip/TipFaults.java \
             ../../java/config_node/src/main/java/com/game/table/tip/TipFaults.java
+
+          # C++ 故障表(同一份 rows)部署到 cpp/generated/table/code/tip;副本旧了,
+          # scene 节点编译进去的是旧分类,新标的故障码回给玩家时不打 rpc_inband_fault。
+          cmp ../../generated/code/cpp/tip/tip_faults.h \
+            ../../cpp/generated/table/code/tip/tip_faults.h
 
       # 这里不需要 protoc：提交的 *_table_pb2.py 足以从真实 xlsx 重建 JSON/PB。
       # 只校验 manifest 自己的 hash 不够，因为“源表和旧产物一起自洽”仍可能

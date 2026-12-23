@@ -1,0 +1,30 @@
+name: 注销删除清单守卫
+
+# 新加一张带账号、IP、设备号或名字的表,编译和用例都不会问「注销时要不要清它」,漏一张就是个人信息没删。
+# 本 workflow 每次提交都跑 tools/scripts/check_account_deletion_inventory.py:带玩家身份列的表都要写进
+# docs/design/account-deletion.md §6.2,说明删、去标识还是保留。判定和红了怎么办都只写在该脚本的头注释里,这里不重复。
+# 只读仓库文件,不编译、不联网,秒级完成。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  account-deletion-inventory:
+    name: 带玩家身份的表都要归类
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 守卫自身的单元测试
+        run: python3 -m unittest discover -s tools/scripts/tests -p 'test_account_deletion_inventory*' -v
+
+      - name: 核对删除清单
+        run: python3 tools/scripts/check_account_deletion_inventory.py

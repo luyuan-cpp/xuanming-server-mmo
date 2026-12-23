@@ -18,13 +18,18 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// TestDeliveryWarnAdviceNeverSuggestsVoidForBattle:Battle 结算域的 Void 一律被拒、Ack 只认 APPLIED,
-// 「投递多次未确认」的 ERROR 不能再建议 VoidItem,要指向 runbook 的 Battle 卡住小节;GM 域仍建议隔离。
-func TestDeliveryWarnAdviceNeverSuggestsVoidForBattle(t *testing.T) {
+// TestDeliveryWarnAdviceNeverSuggestsRefusedVoid:Battle 结算域与好友赠礼域的 Void 一律被拒(Battle 的 Ack 还只认 APPLIED),
+// 「投递多次未确认」的 ERROR 不能再建议 VoidItem,要指向 runbook 里各自的小节;GM 域仍建议隔离。
+func TestDeliveryWarnAdviceNeverSuggestsRefusedVoid(t *testing.T) {
 	battle := deliveryWarnAdvice(inboxpb.PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_BATTLE_SETTLEMENT)
 	if strings.Contains(battle, "consider VoidItem") || !strings.Contains(battle, "section 6.1") ||
 		!strings.Contains(battle, "never edit SQL") {
 		t.Fatalf("Battle 域提示不对: %q", battle)
+	}
+	gift := deliveryWarnAdvice(inboxpb.PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_COSMETIC_GIFT)
+	if strings.Contains(gift, "consider VoidItem") || !strings.Contains(gift, "sections 5.4 and 5.5") ||
+		!strings.Contains(gift, "never edit SQL") {
+		t.Fatalf("赠礼域提示不对: %q", gift)
 	}
 	gm := deliveryWarnAdvice(inboxpb.PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_GM_SANCTION)
 	if !strings.Contains(gm, "VoidItem(QUARANTINED)") {

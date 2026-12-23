@@ -101,8 +101,8 @@ TEST(GateSynthesizedOnly, ClientInitiatedLoginMethodsAreNotAffected)
 TEST(EnterGameRoleSwitch, UnboundSessionIsForwardedWithoutParsing)
 {
 	const SessionInfo session = LoggedInSession();
-	EXPECT_EQ(gate_login_admission::EnterGameRoleSwitchRejectTip(session, EnterGameBody(kOtherRole)), 0u);
-	EXPECT_EQ(gate_login_admission::EnterGameRoleSwitchRejectTip(session, std::string("\x0a\x05\x01", 3)), 0u);
+	EXPECT_EQ(gate_login_admission::EnterGameRoleSwitchRejectTip(session, EnterGameBody(kOtherRole)), static_cast<uint32_t>(kSuccess));
+	EXPECT_EQ(gate_login_admission::EnterGameRoleSwitchRejectTip(session, std::string("\x0a\x05\x01", 3)), static_cast<uint32_t>(kSuccess));
 }
 
 // 已绑定角色、没 LeaveGame 就要进另一个角色:拒绝,回 login 拒绝换角时的同一个码。
@@ -120,7 +120,7 @@ TEST(EnterGameRoleSwitch, BoundSessionRejectsAnotherRole)
 TEST(EnterGameRoleSwitch, BoundSessionForwardsTheSameRole)
 {
 	const SessionInfo session = BoundSession();
-	EXPECT_EQ(gate_login_admission::EnterGameRoleSwitchRejectTip(session, EnterGameBody(kBoundRole)), 0u);
+	EXPECT_EQ(gate_login_admission::EnterGameRoleSwitchRejectTip(session, EnterGameBody(kBoundRole)), static_cast<uint32_t>(kSuccess));
 }
 
 // 已绑定角色时读不出请求的角色:证明不了是同一个,fail-closed。
@@ -146,8 +146,8 @@ TEST(EnterGameRoleSwitch, LeaveGameReleasesTheRole)
 	SessionInfo session = BoundSession();
 	gate_scene_route::ResetSceneRoute(session);
 	ASSERT_EQ(session.playerId, kBoundRole) << "前提:LeaveGame 之后 gate 保留旧角色";
-	EXPECT_EQ(gate_login_admission::EnterGameRoleSwitchRejectTip(session, EnterGameBody(kOtherRole)), 0u);
-	EXPECT_EQ(gate_login_admission::EnterGameRoleSwitchRejectTip(session, EnterGameBody(kBoundRole)), 0u);
+	EXPECT_EQ(gate_login_admission::EnterGameRoleSwitchRejectTip(session, EnterGameBody(kOtherRole)), static_cast<uint32_t>(kSuccess));
+	EXPECT_EQ(gate_login_admission::EnterGameRoleSwitchRejectTip(session, EnterGameBody(kBoundRole)), static_cast<uint32_t>(kSuccess));
 }
 
 // 换角之后新角色的 BindSession 到达:新角色成了绑定的角色,再换第三个角色又要先 LeaveGame。
@@ -158,7 +158,7 @@ TEST(EnterGameRoleSwitch, RoleBoundAfterLeaveBecomesTheGuardedRole)
 	gate_scene_route::NoteEnterGameRequested(session);
 	ApplyBind(session, kOtherRole, /*loginGeneration=*/7);
 
-	EXPECT_EQ(gate_login_admission::EnterGameRoleSwitchRejectTip(session, EnterGameBody(kOtherRole)), 0u);
+	EXPECT_EQ(gate_login_admission::EnterGameRoleSwitchRejectTip(session, EnterGameBody(kOtherRole)), static_cast<uint32_t>(kSuccess));
 	EXPECT_EQ(gate_login_admission::EnterGameRoleSwitchRejectTip(session, EnterGameBody(kThirdRole)),
 			  static_cast<uint32_t>(kLoginInProgress));
 	EXPECT_EQ(gate_login_admission::EnterGameRoleSwitchRejectTip(session, EnterGameBody(kBoundRole)),

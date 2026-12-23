@@ -187,7 +187,7 @@ Claude 未运行任何构建 / 测试 / regen(AGENTS §10.1)。按顺序执行,�
 |---|---|---|
 | 客户端 RPC | `proto/scene/player_scene.proto`:`SceneSceneClientPlayer.TravelToZone(TravelToZoneRequest{target_zone_id, scene_config_id}) → TravelToZoneResponse{error_message}` | 应答无错 = **已受理**(已冻结、已开始存盘),不代表到达;到达 = 之后收到 msg 124;受理后未成 = 之后收到 `SendTipToClient`,scene 已解冻。*2026-09-21 扩展(§12.5.6):受理后未成且无法在原地恢复(epoch 已被推进、玩家已不在本节点)时,`SendTipToClient` 之后紧跟踢线 34,实体销毁而不是解冻* |
 | tip 码 | `data/tip/Tip.xlsx` scene_error 段尾 4 行:`ZoneTravelTargetZoneNotFound / ZoneTravelInBattle / ZoneTravelInTeam / ZoneTravelTargetBusy` | 代码只按枚举名 `kZoneTravel*` 引用,不写数字;fault 列留空 |
-| scene 入口 | `player_scene_handler.cpp` 的 `TravelToZone` 方法桩(守护段内,只委托)→ `PlayerLifecycleSystem::RequestZoneTravel` → 唯一入口 `StartTravelHandoff` | CZ-6 校验先于任何状态修改:目标 0 / 本 zone → NotFound;战斗或备战 → InBattle;`TeamId.team_id != 0` → InTeam;已冻结 / 已有交接 / 普通换图应答未回 → 既有的 `kSceneTransferInProgress` / `kEnterSceneChangingScene` |
+| scene 入口 | `player_scene_handler.cpp` 的 `TravelToZone` 方法桩(守护段内,只委托)→ `PlayerLifecycleSystem::RequestZoneTravel` → 唯一入口 `StartTravelHandoff` | CZ-6 校验先于任何状态修改:目标 0 / 本 zone → NotFound;战斗或备战 → InBattle;已冻结 / 已有交接 / 普通换图应答未回 → 既有的 `kSceneTransferInProgress` / `kEnterSceneChangingScene`;在队伍里 → InTeam,读不到组队权威 → TargetBusy *(2026-12-18 修订:原为「`TeamId.team_id != 0` → InTeam」,排在战斗之后。现在只认入口为这条请求现读的队伍名单,不看缓存的 `TeamId`,并挪到几道本地检查之后,见 [team-system.md](team-system.md) §F.2 末「按成员关系放行或定价」;未编译)* |
 | 既有缺陷顺带修 | `EnterScene` handler 里 7 处 `response->mutable_error_message()->set_id(...)` 改为写 TLS tip | 原写法会被 `TRANSFER_ERROR_MESSAGE` 宏整体覆盖成空,客户端一直把拒绝当成功 |
 | 访客识别(CZ-8) | gate `DispatchTokenVerify` 把票据的 `player_id / target_zone_id` 存进 `SessionInfo` → `SessionDetails.ticket_player_id=5 / ticket_target_zone_id=6` → login `EnterGame` | 规则 1:持票者 ≠ 进游戏的玩家 → 拒(在写任何会话状态之前);规则 2:`target_zone_id == 本 zone` → 不按 home_zone 弹回、`sceneID` 清零。0 = 普通票据,一律放行。直连与路由两种模式统一走 `BuildSessionDetails`(原先直连模式是内联手写的另一份)。gate 另加一道:重定向票据的 `target_zone_id` ≠ 本 zone 直接拒(gate_node_id 只在 zone 内唯一) |
 | 目标地图到第二条腿 | `PlayerLocation.pending_scene_conf_id = 6` | 第一条腿放行时随「等待落点」写入,第二条腿(目标 zone 的 login 发来的 EnterScene 不带地图)由 scene_manager 自己读;不经票据 / login / 客户端转手 |
@@ -226,7 +226,7 @@ Claude 未运行任何构建 / 测试 / regen(AGENTS §10.1)。按顺序执行,�
 
 - 阶段 1 的 6 处 proto 字段、CZ-8 的 `SessionDetails` 票据字段:**已有 Go / C++ 生成物**(2026-09-18 03:52 回合制战斗会话跑 regen 时一并生成)。
 - 本节新增的三样——`PlayerLocation.pending_scene_conf_id`、`TravelToZone`(消息、消息号、handler 分发)、4 个 `kZoneTravel*` tip——**已生成**(2026-09-18 09:06–09:11,提交 `7a33d5d0f`;多会话串行协调,同轮带上了聚宝斋「通用资产通道」的源)。实际发号:tip 3024–3027;`SceneSceneClientPlayerTravelToZone = 226`(224 / 225 / 227 归聚宝斋的三个 Asset RPC);`kMaxRpcMethodCount = 228`。护栏逐条结果见 `docs/PROGRESS.md` 同日条目(2026-10-07 目录整理前该文件在仓库根):message_id 只增不减、Agones 正向断言命中、`player_scene_handler.{h,cpp}` 重生成后零 diff(手写桩与生成器逐字一致)。robot/vendor 已同步;客户端仓的 `MessageIds.TravelToZone` 与 C# proto 已生成(分支 `codex/guild-team-roster-v12`,提交 `fffd0da`)。
-- 已知残余风险(均不致双主,去留始终由 owner_epoch 比对裁决):~~应答只回显 player_id,5s 之后才到的迟到应答可能记到下一条请求头上~~ *(2026-09-28 已消除:应答按 `correlation_id` 对号,号对不上的一律丢弃;旧版 scene_manager 不回显号时仍存在,见 §13.1。在途 TTL 也已改为 SceneManager deadline + 1s,见 §13.0 约定 2;均未编译)*;`TeamId` 是 scene 对组队权威的缓存,刚入队未刷新时拦不住 *(2026-12-11:组队事件丢了由定期对账补上,最多约 6 分钟;按缓存误拒时当场对账,见 [team-system.md](team-system.md) §F.2 末;未编译)*;副本节点上也允许发起跨 zone 传送(未做节点类型校验);交接在途时另一设备顶号落回同一节点的约 1 秒窗口。
+- 已知残余风险(均不致双主,去留始终由 owner_epoch 比对裁决):~~应答只回显 player_id,5s 之后才到的迟到应答可能记到下一条请求头上~~ *(2026-09-28 已消除:应答按 `correlation_id` 对号,号对不上的一律丢弃;旧版 scene_manager 不回显号时仍存在,见 §13.1。在途 TTL 也已改为 SceneManager deadline + 1s,见 §13.0 约定 2;均未编译)*;~~`TeamId` 是 scene 对组队权威的缓存,刚入队未刷新时拦不住~~ *(2026-12-18 已消除:每次传送先读组队权威再判,读不到就拒绝,不再看缓存;剩下的只有权威读库到 scene 收到回复那几毫秒,见 [team-system.md](team-system.md) §F.2 末「按成员关系放行或定价」;未编译。12-11 的「定期对账、按缓存误拒时当场对账」已被它取代)*;副本节点上也允许发起跨 zone 传送(未做节点类型校验);交接在途时另一设备顶号落回同一节点的约 1 秒窗口。
 - 验证清单在 §9 基础上追加:同 zone 起 2 个 scene 节点 + `AllowUnsafeCrossNodeHandoff=false` 跑换图,核对 §11.2 的日志序列;双 zone 跑 `robot -c etc/travel_smoke.yaml` 期望 `TRAVEL_SMOKE_OK`;`robot login-test` 在「EnterSceneC2S 拒绝码真的回到客户端」之后仍应 23/23。
 
 ### 11.5 单节点硬崩后的玩家接管(2026-09-19)
@@ -244,7 +244,7 @@ Claude 未运行任何构建 / 测试 / regen(AGENTS §10.1)。按顺序执行,�
 | Redis 的 `death_at` 屏障已过(读失败 / 值非法 → 不放行) | 盖过 C++ 老进程 15s 的紧急疏散存盘窗口 |
 | 以上都放行之后,向 etcd 线性一致读复核它此刻确实不在册(2026-12-04,§11.6;读不到 → 不放行) | 上面几条看的是本副本的镜像与 Redis 里的记录。镜像停住期间重新注册的节点,在镜像里仍是「已消失」 |
 
-任何一步拿不准都 fail-closed(沿用 18 的可重试拒绝)。进程已死但 etcd 租约未到期的那段时间里请求照旧被 18 暂拒,租约到期 + 屏障走完即放行,总锁定时长约「租约 TTL + 20s」。「其实没死的僵尸」由 owner_epoch CAS 兜底:接管铸了新 epoch,它之后的存盘被 C++ Lua 拒绝并自毁,DBTask 被 db 的 applied-epoch 守卫拒绝。崩溃固有的代价不变:没来得及落盘的那段进度丢失。
+任何一步拿不准都 fail-closed(沿用 18 的可重试拒绝)。进程已死但 etcd 租约未到期的那段时间里请求照旧被 18 暂拒,租约到期 + 屏障走完即放行,总锁定时长约「租约 TTL + 20s」(2026-12-22 修订:同一台机器上的 C++ 节点,不论是重新拉起的还是一直活着的,都会撤销死进程留下的登记,默认部署与本机开发降到 30 秒以内,见 §11.9)。「其实没死的僵尸」由 owner_epoch CAS 兜底:接管铸了新 epoch,它之后的存盘被 C++ Lua 拒绝并自毁,DBTask 被 db 的 applied-epoch 守卫拒绝。崩溃固有的代价不变:没来得及落盘的那段进度丢失。
 
 配套:
 
@@ -545,6 +545,283 @@ login 的 `pkg/locker` 有同样的问题(玩家锁、账号锁、建角锁和�
 
 **Java 版**(AGENTS §12):待办。Java 版 scene_manager 的选主存储与注册表存储是不是同样分在两处、有没有「够不着注册表仍在任」的同类情形,本次没有核对 Java 仓。已在 Java 仓 `PARITY.md` 同一节第 8 条登记待做(2026-12-05),留给 Java 批次确认后改成已对齐或标注不适用。
 
+
+### 11.9 单节点崩溃后的锁定时间:同一台机器上的 C++ 节点撤销死进程留下的登记(2026-12-18,12-22 重做)
+
+状态:C++ 代码与单测已写,**未编译、未运行,待 Gemini 验证**,命令见[事故报告](../ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md) §6.3。Java 版待做。做法换过两次,前两版都没编译、没提交:12-18 的第一版按发现快照找同类节点,管不到战斗服;12-22 上午的第二版在端口占位里写「发布过」的标记,管不到「还没发布就崩」和「崩了没人重启」。换掉的理由见「没有采用的做法」。
+
+**问题。** 进程死了,它在 etcd 的登记要等租约过期才消失。`NodeTTLSeconds` 写这一节时是 180 秒(`bin/etc/base_deploy_config.yaml`;2026-05 压测时从 60 调上来)。12-22 晚些时候又改回 60 秒,依据见本节末「租约改回 60 秒」;下面「改之前」的数字都按 180 秒算。这段时间里有两件事坏着:
+
+1. **这台节点上的玩家进不去。** 重登被 18 暂拒,或被解析回死节点、gate 补发约 20 秒后放弃(缺口 G7),都收 3023。§11.5 的锁定时长因此是「租约 TTL + 20s」,login 替玩家等的 25 秒盖不住([location-release-binding.md](location-release-binding.md) §19.9)。
+2. **重新拉起的进程起不来。** 端口要先在 etcd 占到 `/service/<IP>/port/<端口>` 才能监听,这把键还挂在死进程的租约上。预设端口的节点(K8s 里全部 C++ 节点;本机的战斗服,多区时还有 gate 与 scene)只能每秒重试一次,等到租约过期。
+   - 本机日志里是常事(`bin/logs/cpp_nodes/`,`CAS rejected for /service/127.0.0.1/port/…`,时间是 UTC+8):12-10 战斗服等了 87 秒(23:16:03～23:17:30)和 54 秒;12-06 scene 等了 37 秒、gate 等了 82 秒;12-03 gate 等了 220 秒、scene 等了 177 秒,都没等到就被停掉了。
+   - 战斗服在等的时候,这台上开不出新局,匹配服还会反复选中死实例;「原地址上应答的是另一个实例」这条证据([battle-instance-loss-early-abort.md](battle-instance-loss-early-abort.md) §4.2 的 E1)也要等新进程监听上才拿得到。
+
+**证据:停止续约,而且端口没有人监听。** 两条同时成立,才说明登记它的进程已经不在了。
+
+1. **停止续约**(`NodeAllocator::RenewalsStopped`)。活着的 C++ 节点每秒续约一次(`KeepaliveInterval`)。etcd 的 `LeaseTimeToLive` 给出一份租约续满是几秒、还剩几秒,两者之差就是上次续约到现在多久,超过 3 拍算停。剩余时间由 etcd 自己算,不用比较两台机器的时钟。
+2. **端口没有人监听**(`NodeAllocator::IsLocalPortAvailable`)。节点抢到端口之后,隔一次 etcd 往返就开始监听,一直监听到进程结束。看的是占位记的 TCP 端口,不是 gRPC 端口:后者停机排空一开始就停听,那时进程还在存盘、补提交。
+
+单看哪一条都会冤枉活着的进程,两条一起看就不会:
+
+| 活着的进程处在什么情形 | 停止续约 | 端口没人监听 |
+|---|---|---|
+| 主循环卡住几秒、停在调试器里、到 etcd 的网络断了 | 是 | 否:监听由操作系统保持 |
+| 刚抢到端口,还没开始监听 | 否 | 是 |
+| 维护预备态:端口绑着,等提交了才监听 | 否 | Linux 上是(只绑不听,试绑看不出来) |
+| 正常停机 | 不适用:先撤销自己的租约、后关监听(`CloseTransportOwnersInLoop` → `ReleaseLocalOwnersInLoop`),关的时候清单里已经没有它 | |
+
+活着的进程要两条都占,只能是主循环恰好在「抢到端口」与「开始监听」之间卡住 3 秒以上。这一段只有一次 etcd 往返和建监听对象(`EtcdService::RegisterAsync` → `Node::StartRpcServer`),没有同步的重活。
+
+**端口有没有人监听,靠试绑。** 给一个临时套接字绑通配地址,绑得上就是没人监听,试完就关。
+
+- Linux 用 `SO_REUSEADDR`:只放过 TIME_WAIT,有套接字在监听照样失败。
+- Windows 用 `SO_EXCLUSIVEADDRUSE`。12-22 在负责人的机器(Windows 11)上用真实套接字试过四种情形:
+
+  | 端口的状态 | 不带选项 | `SO_REUSEADDR` | `SO_EXCLUSIVEADDRUSE` |
+  |---|---|---|---|
+  | 有进程监听通配地址 | 失败 | **绑得上** | 失败 |
+  | 有进程只监听 127.0.0.1 | **绑得上** | **绑得上** | 失败 |
+  | 进程被强杀,对端还没关连接 | 绑得上 | 绑得上 | 绑得上 |
+  | 没人监听,只剩 TIME_WAIT 的旧连接 | 绑得上 | 绑得上 | 绑得上 |
+
+  加粗的三格是误判成「没人监听」。只有独占绑定四种都判对。
+
+**做法**(`node_allocator.cpp` `ReclaimDeadRegistrationsOnThisHost`):
+
+1. 登记的 IP 不是本机的 IPv4 地址就什么都不做(`IsLocalAddress`:先核对是 IPv4 字面量,再在那个 IP 上试绑端口 0)。容器登记宿主机 IP、靠端口映射对外时就不是:在自己的网络命名空间里看端口,说明不了共用这个 IP 的别的容器。现有部署都不是这种(K8s 是 Pod IP,compose 每个容器一个 IP,本机是回环或局域网地址)。核对字面量是因为 muduo 的 `InetAddress` 遇到主机名会落成 0.0.0.0,不核对就总是绑得上。
+2. 线性一致地读一次前缀 `/service/<IP>/port/`(`EtcdHelper::ReadPrefix`),拿到这台机器上全部 C++ 节点的端口占位,不分类型、不分 zone,跳过自己那条。
+3. 逐条查租约(`EtcdHelper::QueryLease`)。还在续约的到此为止,**不去碰它的端口**:试绑会占住端口一瞬间,它要是正好要监听,在 Windows 上就会绑定失败、直接退出。
+4. 停止续约的才试端口。没人监听就撤销那份租约(`RevokeLeaseAndCleanup`),打一行 WARN,写明租约号、上次续约是几秒前、端口、租约上挂着哪些键。发布键、节点号占位、端口占位挂在同一个租约上,一起删除,与租约到期完全相同。下游都是现成的:scene_manager 写 `death_at`、过 20 秒再入屏障、接管;player_locator 的 gate 清扫看到 gate 实例不在册;匹配服看到战斗服不在册。
+5. 全程异步,不等结果。
+
+**什么时候做。**
+
+- **每次选端口之前**(`AcquireNodePort`),包括抢不到时每秒一次的重试。重新拉起的进程靠它拿回原来的端口。
+- **节点起来之后每 5 秒一次**(`Node::StartNodeRegistrationHealthMonitor` 的 `deadRegistrationSweepTimer`)。崩溃之后没有人重新拉起时,由这台机器上别的 C++ 节点清掉。
+
+**效果。**
+
+| 情形 | 改之前 | 改之后 |
+|---|---|---|
+| 场景服崩溃,同一个 Pod 里容器原地重启,或本机重新拉起 | 玩家约 200 秒进不去 | 停止续约满 3 拍(约 4 秒)之后,新进程一选端口就撤,再加 20 秒屏障 |
+| 场景服崩溃,没有人重新拉起,这台机器上还有别的 C++ 节点 | 玩家约 200 秒进不去 | 崩溃后 3～9 秒撤掉,再加 20 秒屏障 |
+| 重新拉起的进程(scene、gate、battle,预设端口) | 最多等 180 秒才监听 | 约 1～2 秒;崩溃后马上就拉起的,约 4～5 秒 |
+| 进程抢到端口之后、发布之前就崩了 | 预设端口空等 180 秒 | 同上一行 |
+| 战斗服崩溃后重新拉起,那一局作废 | E1 要等新进程监听上,最多再晚 180 秒 | 监听上之后 30 秒复核就作废 |
+| 整机重启后整服重启 | etcd 恢复后旧租约重新计时,各节点各等各的 | 第一个起来的 C++ 节点把这台机器上的旧登记一次清完 |
+| 整台机器没了,又没有重启 | 玩家约 200 秒进不去 | 同机撤销帮不上,等租约过期:60 秒(同日改回,见本节末)+ 20 秒屏障,约 80～90 秒 |
+
+再入屏障不变:它防的是「旧进程万一还在写」,与登记怎么消失无关。
+
+**水平扩展。** 每个节点只看自己这台机器(一个 IP)的占位,与集群规模无关。没有集中的巡检者,不用选主,也没有本地状态,加机器不加别人的负担。
+
+- K8s 的一个 Pod 里只有自己一条:每 5 秒一次小读,没有租约查询。读用只读 txn,不写 Raft 日志。
+- 一台机器上放 N 个 C++ 节点时,租约查询是每 5 秒 N×(N−1) 次,本机开发 3 个节点就是 6 次。现有部署没有把几十个节点放在一台机器上的。真要那样放,改成每个节点只查清单里排在自己后面的那一个就是线性的(etcd 按键排序,各节点看到的次序相同),代价是连着崩几个时要好几轮才清完。
+
+**安全论证。**
+
+- 撤销只是让登记提前消失,效果与租约到期相同;判死、再入屏障、owner_epoch 与存档写权行一样都不少。
+- 节点号复用得更快。崩溃节点的号原来至少隔 180 秒才会再发出去,现在几秒就可能被新进程拿到(正常停机一直是这样,它本来就先撤租约)。12-22 逐处核对过,没有一处拿这段间隔当保证,都按进程实例(UUID)区分新旧:
+  - 存档:同一个 owner_epoch 换了进程,认领和存盘都回 `NOT_HOLDER`([player-save-direct-commit.md](player-save-direct-commit.md) §4);
+  - 交接资格:同一代次、不同实例一律拒登(`kRegisterFenceLua`),scene_manager 凭它认出「持有者换了进程」,照样过完屏障再接管(`owner_replaced.go`);
+  - 会话号由网关节点号拼成,同号网关重启后会再发出旧号:login 的登录态、scene 的入场栅栏、推送与踢线都带网关实例和登录代次([scene-enter-chain-residuals.md](scene-enter-chain-residuals.md) §14);
+  - Kafka 定向命令必带 `target_instance_id`;战斗票据和提前作废的取证按战斗服实例;
+  - 发号:C++ 节点 2026-09-08 起不用雪花 ID;scene_manager 的 `scene_id` 用自己的槽位租约(`go/shared/snowflakealloc`),与节点号无关。
+
+  唯一拿「至少隔 180 秒」当过论据的是[存盘围栏的旧设计](db-write-fencing-mysql.md) §7.4,那套 2026-10-30 起已停用。
+- 查完租约、撤销之前情况变了:租约号每次注册都是新的,撤的只会是查到「停止续约」的那一份,碰不到后来者。它已经过期或已被别人撤掉时,etcd 回「租约不在」,日志多一行 `LeaseRevoke failed`,没有别的影响;几个节点同时发现同一个死进程就是这样。
+- etcd 换领导者时会把全部租约续满,「停止续约」晚几秒才看得出来,只会撤得晚,不会撤错。
+- 这台机器到 etcd 的网络断过又恢复:各节点的租约都显得停了,但活着的都在监听,不撤。
+- 真撤错了一个活进程(想不到路径,留作兜底分析):它下一次续约(1 秒一次)发现租约没了,保留原身份 1~2 秒内重注册,远短于 20 秒屏障,不会被接管;期间它的写被 owner_epoch 与存档写权行挡住,只丢不盖。
+
+**顺带修的。** `IsLocalPortAvailable` 在 Windows 上原来用 `SO_REUSEADDR` 试绑,按上表,端口明明有别的程序在监听也判成可用,节点会和它同时监听一个端口,连接落到谁手里不一定。换成独占绑定后,选端口与认死进程用的是同一次试绑。Linux 上行为不变。
+
+**没有采用的做法。**
+
+| 做法 | 原因 |
+|---|---|
+| 按本节点的发现快照找同类、同 IP 的登记(12-18 第一版) | 战斗服不看同类(`kBattleDiscovery` 只有 Match),快照里永远没有别的战斗服,这条对它不起作用;快照可能还没加载完;只清得到同类 |
+| 发布登记的 txn 顺带把端口占位的值改成发布键,「值非空、端口却空着」就是死进程(12-22 上午第二版) | 每个 C++ 节点注册都要走的那个 txn 要跟着改,写坏了谁都起不来;进程抢到端口、还没发布就崩时值是空的,认不出来;还要求每一条启动路径都「先监听、后发布」,维护预备态得对调顺序 |
+| 开始监听时另写一次标记 | 每次启动多一次写,抢到端口与写标记之间仍有空档 |
+| 占位里写进程号与启动时刻,按操作系统查进程在不在 | 容器里进程号总是 1,换了 PID 命名空间就对不上;Windows 与 Linux 要两套查法 |
+| 只凭停止续约就撤,不看端口 | 等于把租约缩短到 3 秒:主循环卡一下就被撤登记 |
+| 先试端口、空着的才查租约 | 能省掉大部分租约查询,但会去试正在启动的进程的端口,Windows 上可能让它绑定失败 |
+| 端口没人监听、占位又超过 30 秒没发布就算死 | 维护预备态可以停很久才提交,Linux 上只绑不听看不出来,会被冤枉 |
+| 先占住端口、再去 etcd 登记,这样「端口空着」一条就够 | Linux 上只绑不听的套接字与 TIME_WAIT 残留分不开;还要改每个节点的启动路径 |
+| 启动时先用短租约,就绪后换长的 | 启动慢一点就丢租约,还要多管一份租约 |
+| 随 1 秒一次的健康检查一起做 | 每个节点给 etcd 的请求翻一倍,最多早 4 秒 |
+| 只在端口占位 CAS 冲突时撤销 | 只覆盖预设端口。本机单区是扫描端口,新进程换一个端口就起来了,旧登记照样挂到过期 |
+| ~~把 `NodeTTLSeconds` 调短~~(同日晚些时候改判,已从 180 改回 60) | 原来写的理由是「2026-05 压测时开服洪峰里 keepalive 被挤掉、60 秒误判自杀才调到 180」。去翻当时的复盘,不是这么回事,见本节末「租约改回 60 秒」。它代替不了同机撤销:同机撤销管「机器还在」,几秒;租约管「整机没了」,一分钟 |
+| scene_manager 从远处探测节点端口,连接被拒就判死 | 被拒说明不了进程不在:Windows 监听队列满、防火墙按 REJECT 配置时活进程也回 RST([battle-instance-loss-early-abort.md](battle-instance-loss-early-abort.md) §4.2 同一理由);还要另起巡检 |
+| 容器入口脚本在子进程退出后替它撤销租约 | 镜像里要装 etcd 客户端、要知道租约号;OOM 时整个容器一起被杀,兜不住 |
+
+**没有覆盖的。**
+
+- Agones 部署(`-SceneOrchestrator agones`,可选):GameServer 是 `restartPolicy: Never`,崩溃后换新 Pod、新 IP,旧 IP 上不会再有进程。由 scene_manager 的领导者拿 GameServer 列表作证据撤销,见 §11.10。
+- 整台机器没了(断电、宿主机失联),又没有重启:等租约过期(60 秒,见下面「租约改回 60 秒」)。这时没有更早的可靠证据,从外面分不清是机器没了还是网络断了,机器上的进程可能还在写。K8s 自己也要 40 秒以上才判宿主机失联,默认再过 5 分钟才删上面的 Pod,比租约过期还晚。
+
+**租约改回 60 秒(2026-12-22 晚些时候补)。**
+
+状态:配置、注释、守卫测试、脚本里的等待时长都已改,**未运行,待 Gemini 验证**(命令见[事故报告](../ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md) §6.3)。
+
+- **为什么改**。同机撤销只在「这台机器还在」时有用。整台机器没了,没有人替它撤,只能等租约过期:180 秒加 20 秒屏障,上面的玩家 200 秒进不去,没有别的办法能更快。
+- **当初调到 180 的理由站不住**。2026-05-24 写下的理由是「开服洪峰里续约应答晚到,60 秒误判自杀」。去翻[当时的复盘](../stress/stress-3zone-2026-05-23-postmortem.md) §B:从起服到被判失租 43 分钟,一条续约应答都没有,中途还重建过 etcd 容器。这不是应答晚到,是续约流断了再没重建。[grpc-muduo-transport.md](grpc-muduo-transport.md) §10.2 后来(2026-10-15)查实:旧传输的 watch 与续约流断一次就永久失效。这种情形租约多长都救不了,180 秒只是让它晚两分钟自杀。
+- **那两样都早已改掉**。断流会重建(同文 §13.5);丢了租约改为保留身份重新注册,进程不退(2026-09-08)。
+  - 本机日志里的证据:`bin/logs` 503 份 C++ 节点日志、477 次发租约,没有一次 `TTL=0`,也没有一次 `Lease deadline exceeded`。2026-12-17 etcd 停顿那次,三台节点的续约流各断两次、各重建两次,登记没丢。其中 210 份看得出启动过程,拿到租约之后主循环没有停过 30 秒以上。
+  - 证据的局限:都是开发机、Debug 包、几名玩家,说明不了压测洪峰。
+- **为什么是 60**:
+  - 下限看半个租约:超过半个租约没有续约应答,场景服就进入「身份不确认」。一个 etcd 成员坏掉时,要在这之前换到好的成员上。容得下换两次连接要 23 秒(10 秒没有应答才换一次,[grpc-muduo-transport.md](grpc-muduo-transport.md) §13.10),半个租约取 30 秒。`tools/scripts/tests/k8s_deploy_contract.tests.ps1` 按代码里的常量与配置核对这条不等式,改哪一边超了界都会红。
+  - 上限看玩家等多久:越短,整机没了之后回来得越快。
+  - 60 秒也是 Go 服务的登记租约;Java 版节点是 15 秒。
+- **没有别的数是从 180 推出来的**,逐个查过:再入屏障 20 秒、持有者租约 15 秒、交接冻结 70 秒都与它无关。发号槽位的隔离期(`go/shared/snowflakealloc`)按「租约最长 180 秒」推下界,租约变短只会更宽裕,那行注释不改。
+- **效果**:整机没了,玩家约 80～90 秒后自动回来(原来约 200 秒,还要自己退出重进)。单个进程崩溃仍由同机撤销在几秒内处理,不受影响。
+- **代价**:只和 etcd 断开 60～180 秒、其余网络都通的场景服,原来玩家察觉不到,现在会被断开、等它连回来。一个 etcd 成员坏掉已经不会造成这种情形(§13.10),剩下的是「这台机器到全部 etcd 成员都不通,到 gate、Redis、TiDB 却都通」,很少见;真发生时进度不丢([scene-node-loss-player-recovery.md](scene-node-loss-player-recovery.md) §5.2)。
+- **没有采用的做法**:
+  - 保持 180 秒:整机没了的 200 秒就一直留着。
+  - 降到 15 秒,和 Java 版一样:半个租约 7.5 秒。etcd 正常换一次 leader,成员自己最多等 7 秒才答复续约,全部场景服会一起进入「身份不确认」。
+  - 续约挪到独立线程,主循环卡住也能续:新线程要先经负责人确认(AGENTS §9);而且主循环卡死的进程本来就不该被当成活的。
+  - 由 scene_manager 问 K8s 宿主机还在不在:K8s 自己要 40 秒以上才判失联,比 60 秒快不了多少,还要多一份权限。
+- **以后要改它**:先看压测日志里有没有 `Lease keepalive returned TTL=0` 与 `Lease deadline exceeded`。有,先查续约为什么没有应答,不要直接把租约调长:这次就是凭一句没核对过的理由多背了 7 个月。
+
+**玩家怎么回来。** 本节只让登记消失得早。登记消失之后,gate 关掉没有去处的连接、客户端自动重连、login 替玩家等屏障,见 [scene-node-loss-player-recovery.md](scene-node-loss-player-recovery.md)(2026-12-22)。
+
+**测试**(`cpp/tests/cross_zone_test/discovery_set_test.cpp`):
+
+- `RenewalsStoppedOnlyAfterMoreThanThreeMissedBeats`:少 3 秒不算停,少 4 秒算;续约间隔配得大,门槛跟着大;租约被续长、马上到期、已经不在都不算。
+- `LocalPortIsUnavailableWhileSomethingListensOnIt`:真实套接字,只监听回环地址时也判成有人监听,关掉后可用。
+- `OnlyAddressesOfThisHostAreLocal`:回环地址是本机的;文档专用地址、主机名不是。
+- 从读清单到撤销的整条链要真 etcd 与两个进程,只能冒烟(事故报告 §6.3 冒烟四)。
+
+### 11.10 Agones 部署下单节点崩溃后的锁定时间:领导者拿 GameServer 列表作证据撤销旧登记(2026-12-19)
+
+状态:Go 代码、单测、部署脚本、告警与契约测试已写(告警及其契约 2026-12-21 补),**未编译、未运行,待 Gemini 验证**,命令见[事故报告](../ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md) §6.3。Java 版待做(Java 仓 `PARITY.md` 末尾已登记)。
+
+**问题。** §11.9 靠同一 IP 上的 C++ 进程撤销旧登记。Agones 部署(`-SceneOrchestrator agones`,可选开启)碰不到这种情形:scene 进程是 GameServer,`restartPolicy: Never`,崩溃后 Agones 把它判 Unhealthy、删掉,Fleet 另起一台,新 Pod、新 IP,旧 IP 上不会再有进程。旧登记挂到租约过期(`NodeTTLSeconds`,写这一节时 180 秒)才消失,再加 20 秒再入屏障,它上面的玩家约 200 秒进不去(2026-12-22 租约改回 60 秒之后约 80～90 秒,见「时间」),login 替玩家等的 25 秒盖不住,收 3023(§11.9「问题」)。
+
+**现有的对账循环覆盖不了,也不该挂在它上面。**
+
+- `StartAgonesReconcile`(`agones_reconcile.go`)只在 `Agones.Enabled` 时起(`AgonesEnabled`),部署脚本只在 `-AgonesHighDensity` 时写 `Enabled`(`Test-SceneManagerAgonesEnabled`)。只开 agones 编排、不接管容量的部署,scene_manager 的 ConfigMap 里原本没有 Agones 段,Pod 也没有能调 Agones API 的身份。
+- 对账比的是 rooms 条目与 Redis 名额记录,与登记无关;关掉对账(`ReconcileIntervalSeconds<=0`)时撤销不该跟着停。
+
+所以另起一个循环、另设开关 `Agones.RevokeGoneGameServerRegistrations`(默认 false),与 `Enabled` 无关:
+
+- 部署脚本在 `-SceneOrchestrator agones` 时一律写 true,高密度与否都是(`Test-SceneManagerReadsGameServers`),并给 Pod 注入 `serviceAccountName: scene-manager`。接管容量时权限用原来的 `scene-manager-agones-rbac.yaml`;不接管时用 `scene-manager-gameserver-reader-rbac.yaml`,只能 list GameServer。两份的对象同名,切换模式时整份覆盖;离开 Agones 模式时照旧删掉。
+- main 在 `Enabled || RevokeGoneGameServerRegistrations` 时构造 K8s 客户端,构造失败 panic:开关开着却静默不撤,每次 scene 崩溃都退回等租约过期,而且没人知道这条路没在工作。
+- Deployment 部署与本机开发不开,靠 §11.9。
+
+**证据:本 zone 的 GameServer 列表里已没有任何一台的 PodIP 等于登记的 IP。**
+
+- K8s 里场景节点登记的 IP 就是 Pod IP(RPC 与 gRPC 端点都填 `POD_IP`)。GameServer `status.addresses` 里 `type: PodIP` 那一条是它的 Pod IP(`k8s_allocator.go` 的 `podIPFromAddresses`)。
+- GameServer 带 Agones 的 finalizer:删 GameServer 时 Agones 先删它的 Pod,Pod 对象没了才放掉 finalizer,GameServer 才从列表里消失。Pod 对象是优雅删除的:kubelet 确认容器都已停止才删掉它。所以一份完整的列表里没有这台,就说明它的进程已经停了。这是编排器给出的事实,不是按超时推测。
+- 例外只有强制删除:`kubectl delete pod --force --grace-period=0` 和删 Node 对象,Pod 对象先没了、进程可能还在跑。运维禁止对 scene 这样删(`deploy/k8s/AGENTS.md`),与 battle 的 E3 同一约定([battle-instance-loss-early-abort.md](battle-instance-loss-early-abort.md) §4.2、§4.7)。真发生了,后果也只是下面「安全论证」里的误撤。
+
+一份列表只有在 API 明确答全了时才当证据(`gameServerPodIPs`),否则这一轮判不了,什么都不改,已有的观察也不清零:
+
+| 列表的样子 | 结论(`scene_manager_agones_gameserver_evidence_total` 的 `result`) | 为什么 |
+|---|---|---|
+| 请求失败(含 403、超时) | `list_failed` | 没有答复 |
+| 带续页令牌回来 | `list_failed`(`ListGameServerRooms` 按失败回) | 只给了一部分,没列出的会被当成不在 |
+| 列表为空 | `empty` | 整个 Fleet 被删、命名空间或标签配错都长这样,不能当成「所有节点都不在」 |
+| 任何一台缺 PodIP | `missing_pod_ip` | 那一台的进程可能正是某条登记,看不到它的 IP 就说不出那条登记不在 |
+| 以上都不是 | `complete` | 只有这一种拿来判 |
+
+按 zone 选 GameServer 用标签 `mmorpg.io/zone-id=<zone id>`(`agones.ZoneIDLabelKey`)。LIST 不带 `resourceVersion`,API Server 按一致读作答,与 etcd 此刻的状态一致(为什么不读缓存见「没有采用的做法」)。
+
+**做法**(`go/scene_manager/internal/logic/agones_gone_registration.go`,本 zone 的领导者每 10 秒一轮):
+
+1. 列本 zone 的 GameServer,判这份列表能不能当证据(上表)。判不了就结束这一轮。
+2. 取镜像(`knownNodes`)里本 zone 的登记。一条登记的身份是 etcd 键、创建修订号、实例号(`nodeUuid`)、IP 四样都相同:键删了再建(重新注册)换创建修订号,就是另一条。IP 拿不准(RPC 与 gRPC 端点都填了却不相同,或都没填)的跳过。
+3. 登记的 IP 在列表里:记为「还在」,之前的「已不在」观察清零。
+4. 登记的 IP 不在列表里:
+   - 从没在完整列表里见过它:不碰。它不归 Agones 管(本机进程、别的命名空间),或者刚注册还没赶上一轮列表。
+   - 上一份完整列表里它还在:记下第一次「已不在」的时刻(拿到答复之后的时刻)。
+   - 已经记过:这一轮发出请求的时刻距第一次「已不在」不满 30 秒就等;满了就读回 etcd 再撤(下一步)。两个时刻夹住 API 作答的时刻,所以两次答复之间的真实间隔一定不短于 30 秒。
+5. 撤销之前向 etcd 线性一致地读回这条登记(`revokeIfStillRegistered`):键还在、还是观察到的那一条(创建修订号、zone、实例号、IP 都对得上)、挂着租约,才按读到的租约号 `Revoke`。键不在、对不上、没有租约就不撤,也不再跟踪;etcd 调用失败则保留观察,下一轮重试。撤销回「租约不在」(别人已撤或已过期)按已经没了算,不重试。
+6. 之后的事都是现成的,与租约到期完全相同:租约上的发布键、端口占位、节点号占位一起删除 → watch DELETE → `death_at` → 20 秒再入屏障 → 接管。
+
+**水平扩展与领导权(2026-12-22 补写)。**
+
+- scene_manager 一个进程只编排一个 zone(`orchestratedZones`)。同一个 zone 起几个副本,也只有这个 zone 的领导者跑这条路,跟随者不列、不撤。加副本不增加这条路的负担;加 zone 就是多一套 scene_manager,各列各的命名空间,互不相干。
+- 对 K8s API 的负担:每个 zone 每 10 秒一次 LIST,限在本命名空间、带标签选择器,答复里只有本 zone 的 GameServer(几十台的量级),与玩家数无关。高密度 zone 另有对账每 60 秒一次 LIST(`ReconcileIntervalSeconds`),两者不合用(见「没有采用的做法」)。对 etcd 的负担:只在复核满了时一次读回、一次撤销,也就是每次 scene 崩溃一两次调用。
+- 观察只放在领导者的内存里,不写 Redis 或 etcd,也不在副本之间同步。丢了观察只会撤得慢(退回等租约过期),不会撤错,所以不值得持久化。代价:换领导者之前已经崩溃的那几台,新领导者从没在列表里见过,不碰,等租约过期(「边界」第 1 条);换任之后的崩溃照常。
+- 哪一拍发现自己不在任就清掉全部观察,接任后从头观察:隔了一段不在任的时间,宁可等租约过期,也不接着用那之前的观察。两拍之间丢了又拿回领导权(不到 10 秒,没赶上哪一拍不在任)的,观察不清:观察本来就只在每一拍取,两拍之间谁在任都不改变下一拍的列表答复,与一直在任时一样可靠;撤销之前还要线性一致地读回。(2026-12-19 的写法是「不拿自己上一任期里的旧观察撤销」,比代码保证的多,2026-12-22 改成现在的说法,代码注释同步。)
+
+**时间。** 崩溃后 GameServer 消失(Agones 判 Unhealthy、删 Pod,通常几秒;Pod 里其余容器退出慢时更久)→ 下一轮列表看到不在(0~10 秒)→ 复核约 40 秒(节拍 10 秒,两次答复的间隔要严格不短于 30 秒,第 30 秒那一轮还差一次请求的耗时,落到第 40 秒)→ 撤销 → 20 秒屏障。锁定约 65~75 秒。
+
+- 写这一节时租约是 180 秒,不走这条路要锁约 200 秒,缩到三分之一左右。**2026-12-22 租约改回 60 秒(§11.9),不走这条路约 80～90 秒,它只再快 5～20 秒。**
+- 仍然保留:代码、权限和告警都已就位,平时的开销是每个 zone 每 10 秒一次小 LIST;以后压测数据要是逼着把租约调长,这条路不受影响。
+- 没有顺手把 30 秒的复核也缩短:误撤一个活着的进程,它要 1~2 秒后才重新注册,这中间它的节点号可能被一个正在启动的进程拿走,它就得疏散退出。为快十几秒不值得。
+- 玩家不用自己重登(2026-12-22 起):登记一撤,gate 3 秒后关掉连接、客户端自动重连,之后的 20 秒屏障 login 的 25 秒盖得住([scene-node-loss-player-recovery.md](scene-node-loss-player-recovery.md))。
+
+**安全论证。**
+
+- 撤销只是让登记提前消失,效果与租约到期相同;判死、再入屏障、owner_epoch 与存档写权行一样都不少。
+- 证据的强度:GameServer 不在 ⇒ Pod 对象已删 ⇒ 容器已停,只有强制删除例外。两次相隔不少于 30 秒的观察再挡一层一次性的异常(Agones 控制器异常、有人临时改了标签让它掉出选择器)。
+- 误撤一个活进程(强制删除、标签被改成别的 zone、Agones 异常):它下一次续约(1 秒一次)拿到 TTL<=0,保留原身份重新注册(`RequestReRegistration`,节点号不变),1~2 秒回来,远短于 20 秒屏障,不会被接管;只是 scene_manager 看到一次删除又出现。屏障期间它的写被 owner_epoch 与存档写权行挡住,只丢不盖。
+- 同一个原因至多误撤一次:重新注册之后是另一条登记(创建修订号变了),要先在一份完整列表里出现过才可能再被撤。它的 GameServer 如果确实已不在列表里,它永远不会「出现过」,这条路不再碰它,回到等租约过期。
+- 读回之后才撤,撤的是读回时那条登记挂的租约。读回与撤销之间进程失租后重新注册了,新登记挂的是新租约,撤销旧租约号只会回「租约不在」,伤不到它。
+- 只在本 zone 的领导者上做。`isLeader` 可能稍旧(两个副本短暂都以为自己在任),但每次撤销都按对象条件(读回的修订号与租约号)、幂等:两边各撤一次,后到的回「租约不在」。
+- IP 被复用:旧 IP 分给了新的 scene Pod,这条旧登记在列表里又「还在」,这里不撤;新 Pod 上的进程启动时按 §11.9 撤掉同 IP 的旧登记。旧 IP 分给了别的工作负载(不是 GameServer),旧登记照常被这里撤掉,这正是要的结果。
+
+**边界(没有覆盖的,都退回原来的等租约过期,不比改之前差)。**
+
+- GameServer 在领导者第一次列出它之前就没了:scene_manager 刚接任或刚重启时正好有 scene 崩溃,那条登记从没被见过,不碰。
+- 列表判不了的整段时间(上表):RBAC 缺权限、Fleet 整个被删、扩容时有 GameServer 调度不上一直没有 PodIP、老版本 Agones 不报 `status.addresses`。缺 PodIP 这一条按整个 zone 判不了,是有意的偏保守。
+- 节点失联(kubelet 联系不上):Pod 卡在 Terminating 或 Unknown,GameServer 不消失,判不了。
+- 登记没挂租约:不撤,打 Error(正常不会出现,C++ 侧总是带租约注册)。
+- 崩溃发生在发布登记之前:不在镜像里,等租约过期。那时它上面没有玩家,新 Pod 换了 IP,也不抢它占的端口。
+
+**没有采用的做法。**
+
+| 做法 | 原因 |
+|---|---|
+| scene_manager 探测节点端口,连接被拒就判死 | 被拒说明不了进程不在:Windows 监听队列满、防火墙按 REJECT 配置时活进程也回 RST(§11.9 同一理由,[battle-instance-loss-early-abort.md](battle-instance-loss-early-abort.md) §4.2);Agones 下 Pod 删了以后连的是一个不存在的 IP,只会超时,更说明不了什么 |
+| ~~把 `NodeTTLSeconds` 调短~~(2026-12-22 改判,已改回 60,§11.9) | 与本节不冲突:两条路谁先到谁生效 |
+| 按 IP 列 Pod(battle 的 E3 那样),不列 GameServer | 要多给 pods 的 list 权限、每条可疑登记一次请求,还要自己判 Pod 阶段(Terminating、Unknown 算存活)。GameServer 列表是编排器自己的账本,一次 LIST 覆盖全 zone,不接管容量时也只要 list 一种资源;GameServer 不在由 finalizer 保证 Pod 已删。代价是老版本 Agones 不报 PodIP 时这条路不生效,Pod 列表没有这个问题;本仓在用的 Agones 1.58 报 |
+| 只看一次「已不在」就撤 | 任务要求与 battle 的复核一致;一次性的异常不应该就撤 |
+| 用 watch 或 informer 代替每 10 秒一次 LIST | 要处理断线、重列与缓存同步,换来的只是早几秒;一次 LIST 的结论自带完整性检查(没有续页、每台都有 PodIP),判不了就不改 |
+| 不要求「先见过」,IP 不在任何 GameServer 上就撤 | 会撤到不归 Agones 管的登记:本机开发、别的命名空间、Deployment 与 Agones 混跑、刚注册还没赶上一轮列表的 |
+| 按 GameServer 名字或 UID 对登记 | 登记内容(NodeInfo)里没有 Pod 或 GameServer 名字,要改 C++ 注册内容;Pod IP 在 Pod 存活期间唯一,够用 |
+| 只删发布键(带条件的 Txn),不撤租约 | 端口占位、节点号占位挂在同一个租约上,只删发布键会留下它们直到过期;撤租约与到期效果完全一致,下游不用区分 |
+| 间隔与复核时长做成配置 | 先按标准值定,演练出依据再开配置;配得比屏障还长就失去意义 |
+| ~~新增告警~~(2026-12-21 改判,已补,见「观测」) | 原理由:判不了时退回原来的等租约,不比改之前差,看计数与 Error 日志就够。改判的原因见「观测」 |
+| 撤销结果另配告警(`agones_gone_registration_revokes_total{result="error"}`) | 那是 etcd 读不到或撤不掉,etcd 自己的告警(`deploy/k8s/etcd-alerts.yaml`)先响;每次失败下一轮重试,一直失败也只是退回等租约。证据不可用不同:多半是配置错了(权限、标签、命名空间),不会自己好,所以只有它单独告警 |
+| 告警按「`complete` 长期为 0」判(`absent()` 或 `== 0`) | 撤销开关没开的部署根本没有这个序列,`absent()` 会误报;按 zone 判还得先知道有哪些 zone。按「判不了的轮次在涨、同一时段一次能用的都没有」判,只在真跑着这条路的 zone 上响 |
+| LIST 带 `resourceVersion="0"` 读 API Server 的缓存,省负担(2026-12-22 补记) | 缓存可以任意落后,几台 API Server 落后得不一样,上一份里列出过的 GameServer 可能在下一份里不见,活节点会被当成已不在。一致读的代价是每 10 秒一次、几十台对象,不用省。`ListGameServerRooms` 里有同样的注释 |
+| 观察写进 Redis 或 etcd,换领导者时新领导者接着用(2026-12-22 补记) | 只为「换任与 scene 崩溃撞在同一分钟」那一次少等两分钟左右,要多维护一份持久状态,新领导者还得信前任的观察(前任可能是已经失去领导权、自己还没察觉的旧进程)。丢了观察只会撤得慢,不会撤错 |
+| 按选主任期(锁里的令牌)清观察,两拍之间换过任也清(2026-12-22 补记) | 观察只在每一拍取,两拍之间谁在任都不改变下一拍的答复,清了不会更可靠,只会多等一轮复核 |
+| 与高密度的对账共用一份列表(2026-12-22 补记) | 两个循环的开关、节拍、判定各自独立(关掉对账时撤销照跑,见本节开头);合用要把两套「这份列表能不能用」的判定揉在一起。省下的只是每 10 秒一次、几十台对象的 LIST |
+
+**顺带修的(同一条证据链上查出来的)。**
+
+1. 按 zone 选 GameServer 的标签键:Fleet 与 GameServer 模板上 `mmorpg.io/zone` 写的是 zone **名字**,zone id 在 `mmorpg.io/zone-id`(`k8s_deploy.ps1` 的 `New-SceneFleetYaml`);Go 侧分配与对账却用 `mmorpg.io/zone=<zone id>` 选,真实部署里一台都选不中。改成按 `agones.ZoneIDLabelKey`(`mmorpg.io/zone-id`)选。
+2. `ListGameServerRooms` 带着续页令牌回来时整份按失败回(以前当成全量,对账会把没列出的当成不存在)。
+3. 高密度的 RBAC 少了 `gameservers` 的 `update`:rooms 条目的增删是对 GameServer 本身的 update(CRD 没有 status 子资源,`k8s_allocator.go` 里 Update 的注释),Role 却只给了 get、list 和一条用不上的 `gameservers/status`,真实集群里 rooms 写入会 403。补上 `update`,删掉 `gameservers/status` 那条。
+
+**观测。**
+
+- 指标:`scene_manager_agones_gameserver_evidence_total{zone_id,result}`(每轮一次,`result` 见上表);`scene_manager_agones_gone_registration_revokes_total{zone_id,result}`(复核满了之后的每次尝试:`revoked` 已撤销、`gone` 读回时已不在或租约已不在、`changed` 读回的不是观察到的那一条、`no_lease` 没挂租约、`error` etcd 调用失败,下一轮重试)。
+- 日志 `[AgonesGoneRegistration]`:列表结论变化时一条(能用 Info,不能用 Error,带 `result` 与错误);每次撤销一条 Info(zone、节点号、实例号、IP、键、租约号);读回对不上一条 Info;etcd 失败与没有租约各一条 Error。
+- 告警 `SceneManagerAgonesGameServerEvidenceUnusable`(warning,`deploy/k8s/scene-manager-alerts.yaml` 的 `scene-manager.node-role-split` 组,2026-12-21 补):某个 zone 在 5 分钟窗口里有判不了的轮次、却一次 `complete` 都没有,持续 10 分钟就响(也就是约 15 分钟一份能用的列表都没有),按 `result` 分开报;description 按 `result` 写了排查步骤(`list_failed` 查身份与 Role,`empty` 查标签与命名空间,`missing_pod_ip` 查调度不上的 GameServer)。偶尔一轮判不了不响。序列不预建:判不了时每 10 秒涨一次,第一次跳变之后的增量看得到;撤销开关没开的部署没有这个序列,不会响。
+  - 为什么补(2026-12-21 改判):起初把它列在「没有采用的做法」里,理由是判不了时不比改之前差。但这条路在真实集群里会**静默失效**:本节「顺带修的」第 1、3 条(选择器标签键、RBAC 动词)正是这一类,改之前真实部署里一直判不了,也没有任何信号。日志没有人盯着翻,不告警就只能等哪天有人追查「崩溃后为什么还是锁 200 秒」才发现。
+  - severity 用 warning:判不了只会撤得慢,不会撤错,不值得半夜叫人。
+
+**测试。**
+
+- Go 单测(**未运行**):`go/scene_manager/internal/logic/agones_gone_registration_test.go`。GameServer 列表走真的 `agones.K8sAllocator`,底下是 client-go 的 dynamic fake;etcd 用替身,撤销租约时与真 etcd 一样把挂在它上面的键一起删。
+  - 两次相隔 30 秒的「已不在」才撤,29 秒不撤;只撤那一条,别的登记不动;撤完不再读回。
+  - 判不了的列表(请求失败、带续页、空列表、有一台没有 PodIP)一条都不撤;判不了的轮次既不清零也不计数。
+  - 从没在列表里见过的登记不碰;中途又出现的从头算;复核按两次答复之间的间隔算(请求慢 5 秒时晚 5 秒撤)。
+  - 读回时已删除、已重新注册(修订号变了)、实例号或 IP 变了、没有租约:都不撤,也不再读。
+  - etcd 读回或撤销失败下一轮重试;撤销回「租约不在」不重试;跟随者清掉观察。
+  - `registrationPodIP` 的取值表。
+- `go/scene_manager/internal/agones/k8s_allocator_test.go`(**未运行**):按 zone-id 只列本 zone 的 GameServer;带续页令牌的答复判失败;分配请求的选择器用 zone-id、不再用 `mmorpg.io/zone`。
+- 部署契约测试 `tools/scripts/tests/k8s_deploy_contract.tests.ps1`(**未运行**):高密度时 ConfigMap 写撤销开关、Role 给 `gameservers` 的 update;不接管容量时 ConfigMap 只写撤销开关(不写 Enabled 等三项)、Pod 用 `scene-manager` 身份、Role 只能 list GameServer 且先于 Deployment apply;scene 的 GameServer 模板带 `mmorpg.io/zone-id: "<ZoneId>"`,与 Go 常量同名;默认编排不写 Agones 段、不挂身份。
+- 告警契约测试 `tools/scripts/tests/scene_manager_agones_gone_registration_contract.tests.ps1`(**未运行**,2026-12-21):告警在 `scene-manager.node-role-split` 组里且 severity、summary、description、runbook_url、for 齐全;引用的指标由 metrics 包定义并登记在 `register()` 里,标签名与 `result` 取值与 Go 常量逐字一致,description 的处置覆盖每一种判不了的取值;部署脚本写的配置键与 `AgonesConfig` 的字段同名、缺省关;main 在开关开着时构造客户端并起撤销循环,不只在接管容量时起(这条接线没有 Go 单测盯着);告警名在 `deploy/k8s` 的告警文件里不重名。CI(`.github/workflows/deploy-config-tests.yml`)的触发路径补了契约测试直接读的三份 Go 源码(`scene_manager_service.go`、`internal/config/config.go`、`internal/agones/k8s_allocator.go`):以前只改这几份不触发契约测试,删掉接线、改了配置键或标签键要等下一次碰到 `tools/scripts/**` 的推送才红。
+- 冒烟(要 Agones 集群,**未做**):杀掉一台在服务的 scene 进程,看领导者约 50 秒内撤销、玩家约 70 秒后能重进;平时证据计数只涨 `complete`。高密度 zone 另看 rooms 写入不再 403。
+
+单测、契约测试与冒烟的命令只写在[事故报告](../ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md) §6.3(与 §11.9 同一处)。
 
 ## 12. 交接收尾(2026-09-20):终审存活项的落码与已知限制
 
@@ -1067,9 +1344,9 @@ Go 两包:scene_manager 的用例 `ZeroZoneOverLocationInGateZoneBehavesLikeExpl
     - `Shutdown drain progress: … exit_release_marks=<n>` 归零之后,才出现 `Shutdown persistence barrier complete`。
     - 每名玩家一条 handoff 标记;`[ExitRelease] failed` 为 0。
 11b. **M3 身份探针**(2026-09-21 追加)
-    - 本地 `base_deploy_config.yaml` 是 keepalive 1s / TTL 180s,TTL/2 = 90s。
-    - `docker pause etcd` 约 100s(> TTL/2、< TTL,不会触发租约过期与重注册),期间让一名 robot 干净断线;期望退出照常销毁,`[ExitRelease]` 汇总 `skip_identity_conflict` +1,无 handoff 键。`docker unpause etcd` 后数秒内再断线一名,期望 `written` +1。
-    - 能造就做:pause 超过 180s 让租约过期,unpause 后节点走重注册(日志 `Lease keepalive returned TTL=0` → `Node re-registration successful`);两行之间断线的玩家同样 `skip_identity_conflict`。造不出记 SKIP。
+    - `base_deploy_config.yaml` 是 keepalive 1s / TTL 60s,TTL/2 = 30s(2026-12-22 前是 180s / 90s,下面两处时长随之改短)。
+    - `docker pause etcd` 约 40s(> TTL/2、< TTL,不会触发租约过期与重注册),期间让一名 robot 干净断线;期望退出照常销毁,`[ExitRelease]` 汇总 `skip_identity_conflict` +1,无 handoff 键。`docker unpause etcd` 后数秒内再断线一名,期望 `written` +1。
+    - 能造就做:pause 超过 60s 让租约过期,unpause 后节点走重注册(日志 `Lease keepalive returned TTL=0` 或 `Lease deadline exceeded` → `Node re-registration successful`);两行之间断线的玩家同样 `skip_identity_conflict`。造不出记 SKIP。
     - 失败时保留 scene 日志里 `[ExitRelease]`、`Registration mode`、`Lease` 相关行。
 12. **回滚演练(M14)**:`SCENE_EXIT_RELEASE_MARK=0` 滚动重启 → 等 ≥300s → 换回旧二进制。
 13. **回归与联调**:`robot login-test` 23/23;双 zone `travel_smoke` 出现 `TRAVEL_SMOKE_OK`;再跑 runbook v2.4 的场景 Z(Z1 复现与修复验证)与场景 R(GO-5 重连落点)。
@@ -1441,7 +1718,7 @@ C-5(客户端收到 34 是否一定断线)已由 §12.5.4 解除。
    - I0 的三处机制都没动:`IsSceneChangeBusy`、`ResolveTravelOutcome` 在同一连接上先 DEL 后 MGET、落点 Lua 复核标记原文。本项也不往待撤回表加任何条目。*2026-09-29 批注:这句对本项落码时(`ccd4ba7f8`)成立。GO-2 落码后(`a812187e8`,未编译),第二处已改为一条原子 EVAL `travel_outcome::kLuaJudgeTravelOutcome`,由脚本本身保证"拿到有效应答 ⇒ 本族标记已删",不再依赖同一连接上的执行顺序,见 §13.7。*
    - 原有两处"SET 已 OK 却解冻"的违例改走销毁,I2 / I3 的违例面只减不增,`IsCrossZoneFrozen` 没改。
    - 与 GO-2 判定表的分工:ConcludeHandoffAfterMarkSent 在上限到期时**不读回执**。GO-2 定稿的判定表 B3 行也写的是"上限到期不读、判不清、销毁 + 34",不变量清单里"除非有匹配回执"那一句以 §13.7 的表为准。
-   - 如果以后有设计要在受理(kTravelAccepted)与冻结之间插入异步等待,只能二选一:在受理之前等;或先 emplace 交接组件、在受理时刻就写 `frozenAtSteady`。否则客户端 75s 的前提会失效。
+   - 如果以后有设计要在受理(`StartTravelHandoff` 回 `kSuccess`)与冻结之间插入异步等待,只能二选一:在受理之前等;或先 emplace 交接组件、在受理时刻就写 `frozenAtSteady`。否则客户端 75s 的前提会失效。
 
 **落在哪**
 - 新文件 `travel_freeze_cap.h`,已登记进 `scene.vcxproj` 与 `.filters`。
@@ -1512,6 +1789,8 @@ C-5(客户端收到 34 是否一定断线)已由 §12.5.4 解除。
 - 同 uuid 重新注册时,node_connector 直接 destroy 旧实体,不发 `OnNodeRemoveEvent`,会话指向就停在一个已销毁的实体号上。
 - BindSession 晚到时,登录类型可能永远挂在会话上。
 - 结果是玩家在线,却没有实体,也收不到任何提示。登录链路上同样存在,不是传送特有。
+
+**2026-12-22 补**:本节管的是「有新路由、但转发不出去」。节点整个没了、又没有新路由来的会话,由同一个 250ms 扫描另走一条判定:3 秒后推 1003、关连接,见 [scene-node-loss-player-recovery.md](scene-node-loss-player-recovery.md)。
 
 **现行机制**:转发前通过通信层判断链路是否可交付,交不出去就在会话上记欠账,按有上限的节奏补发,超限就收口。保留现有 NodeHandshake wire 与客户端契约;业务不依赖握手步骤或连接成功事件。
 1. **不变量**
@@ -1595,7 +1874,7 @@ C-5(客户端收到 34 是否一定断线)已由 §12.5.4 解除。
 3. **联调**,按本地开机 runbook 起全栈:
    - **基线**:每个 scene 节点各出现一条 `[SceneEntry] scene link ready`;`robot login-test` 23/23;gate 日志里没有 `[SceneEntry] giving up`,也没有 `failure=handshake_pending`。
    - **场景 SE**:
-     - 操作:zone 1 只起一个 scene,测试号已在游戏内,用 `taskkill /F` 硬杀这个 scene,30s 内让客户端回选服重登。本地 `NodeTTLSeconds` 为 180,location 仍会指向这个节点。
+     - 操作:zone 1 只起一个 scene,测试号已在游戏内,用 `taskkill /F` 硬杀这个 scene,30s 内让客户端回选服重登。登记还在的 60 秒里(`NodeTTLSeconds`,2026-12-22 前 180)location 仍会指向这个节点,整个过程要在这之内做完;还要占住它的端口,否则几秒后登记就被同机节点撤掉(runbook 的 HOLD-PORT)。
      - 期望依次出现:`forward deferred … failure=not_connected` → 约 20s 后 `giving up … attempts=`(12–16)`last_failure=not_connected elapsed_ms=`(20000–20300)→ `Client disconnected`。客户端显示"进入场景失败,请稍后再试。请重新登录。"并回到选服。
      - login 直接推 3023、gate 没有任何 `[SceneEntry]` 行时,记为未命中。
      - 按启动器重新拉起 scene 后,应出现 `scene link ready`,再登录能正常进场。
@@ -1931,7 +2210,7 @@ C++(`cpp/libs/services/scene/player/` 下,另有两个 handler 文件):
 - 源 scene,B5(WARN):`[ZoneTravel][RollbackAdopt] player <P> handoff was rolled back to this node (receipt=<E>:<ms>, <原因>, evidence=<e>): owner_epoch <E> -> <E+2>; adopting and unfreezing (metric=rolled_back_adopted)`。
 - 源 scene,B6(ERROR):`[ZoneTravel][RollbackAdopt] player <P> rollback receipt matches this handoff (<回执>) but the cross-check failed: cached_epoch=… mark_epoch=… redis_epoch=… location_epoch=… location_on_self=… (…); not adopting (metric=rollback_receipt_anomaly)`,随后是 `[ZoneTravel][MarkSentDestroy] … site=travel_receipt_anomaly …`。
 - 源 scene,B7(WARN):`[ZoneTravel] player <P> location points back to this node but owner_epoch moved <E> -> <E'> without this handoff's rollback receipt (…); treating it as granted, not unfreezing (metric=returned_after_grant)`。
-- 源 scene,B2(ERROR):`[ZoneTravel] travel outcome judge script failed or returned a malformed reply for player <P> (…); keeping the player frozen and re-arming the watchdog`。
+- 源 scene,B2(ERROR):`[ZoneTravel] travel outcome judge script failed or returned a malformed reply for player <P> (…); keeping the player frozen, the freeze sweep retries`(*2026-12-22 起;此前结尾是 `and re-arming the watchdog`*)。
 - 源 scene,疏散条件写没写(INFO):`[EmergencyRelocate] handoff mark not written for player <P> mark=<E>:<ms>: owner_epoch moved on (…); keeping the existing mark, requesting re-home anyway (scene_manager decides)`。
 - 源 scene,SET 被拒(ERROR,同一代):`[ZoneTravel] SET handoff mark failed for player <P> requested_at_ms=<ms> err=<…>`;代际不符时是 WARN,结尾为 `…; ignoring the late reply`。
 
@@ -1987,13 +2266,13 @@ C++(`cpp/libs/services/scene/player/` 下,另有两个 handler 文件):
 
 **判定表**(2026-10-01 逐格对照代码核过,以代码为准;2026-10-08 合并远端之后复核:表里引用的函数、site 名与计数名都还在,判定所在的 C++ 文件自 `26bdcf385` 起只有本小节开头"2026-10-08 复核"里列的无关改动,表不变)
 
-第一刀:`travel_freeze_cap::IsHandoffMarkSent(requestedAtMs)`,即 `requestedAtMs != 0`。`BeginTravelHandoff` 在发 SET 之前先写 `requestedAtMs`;派发失败时在同一调用里 Abort,SET 回 ERROR 时在回调里对同一代交接 Abort。所以在任何定时器或回调里看到非 0,都意味着 SET 已进入缓冲、已执行,或结果未知。不用 `markEpoch` 作判据:它在 `command()` 返回之后才写。
+第一刀:`travel_freeze_cap::IsHandoffMarkSent(requestedAtMs)`,即 `requestedAtMs != 0`。`BeginTravelHandoff` 在发 SET 之前先写 `requestedAtMs`;派发失败时在同一调用里 Abort,SET 回 ERROR 时在回调里对同一代交接 Abort。所以在任何定时器或回调里看到非 0,都意味着 SET 已进入缓冲、已执行,或结果未知。*2026-12-22 更正:Abort 现在先撤销资格、Redis 回 1 才摘组件,在那之前非 0 也可能是「SET 确定没执行」;仍按已发出处理(只销毁、不解冻),偏安全的一侧。*不用 `markEpoch` 作判据:它在 `command()` 返回之后才写。
 
 | 行 | 触发 | 证据 | 结论 | 动作 | 踢线 34 |
 |---|---|---|---|---|---|
 | A1 | SET 未发出,或确定没写:存盘看门狗到期;`StartTravelHandoff` 快路径补写发不出存盘(不可达);`BeginTravelHandoff` 的 set_mark 晚发闸、epoch 为 0、Redis 未连接、命令派发失败;同一代 SET 收到 ERROR 应答(`HandleTravelMarkWriteRejected`);~~冻结上限到期且标记未发出(`ExpireTravelFreeze`)~~ | 不读 Redis | 未放行(I0) | `AbortTravelHandoff`:解冻并回失败 tip。*2026-12-10 更正(落码是 2026-12-05,表没跟上):`AbortTravelHandoff` 先撤销交接资格(`kRevokeFenceLua`),Redis 回 1 才解冻并回 tip;结果未知时保持冻结,由 1s 冻结扫描按同一候选重放;回 0 不再重放。冻结上限到期且标记未发出的一支已不在本行:撤销一直没确认,不能解冻,改为等存盘落定之后 tip + 踢线 34 + 不存盘销毁(§13.2「交接冻结硬上限」的 12-05 更正)* | 否 |
-| B1 | SET 已 OK,EnterScene 没发出(`RequestTravelEnterScene`):enter_scene 晚发闸、没有 gate 会话、没有 SceneManager | 不读 | 判不清 | `ConcludeHandoffAfterMarkSent`,site 分别是 `travel_dispatch_window` / `travel_no_gate_session` / `travel_no_scene_manager`:不存盘销毁 | 会话活着且实体不在退出中才踢(先 tip 再 34) |
-| B2 | 任一裁决入口进了 `ResolveTravelOutcome`(应答、应答看门狗、EnterScene 3.2 的路由、SET 空应答) | Redis 未连接;命令发不出;取证脚本回 ERROR(只读副本、MISCONF、OOM、ACL 拒 EVAL);空应答;应答形状不对 | 判不清 | 保持冻结,`verify_rearmed` +1,带原证据重挂应答看门狗;终局交给 B3 | 否(本次) |
+| B1 | SET 已 OK,EnterScene 没发出(`PublishAndEnterTravel`):enter_scene 晚发闸、没有 gate 会话、没有 SceneManager | 不读 | 判不清 | `ConcludeHandoffAfterMarkSent`,site 分别是 `travel_dispatch_window` / `travel_no_gate_session` / `travel_no_scene_manager`:不存盘销毁 | 会话活着且实体不在退出中才踢(先 tip 再 34) |
+| B2 | 任一裁决入口进了 `ResolveTravelOutcome`(应答、应答看门狗、EnterScene 3.2 的路由、SET 空应答) | Redis 未连接;命令发不出;取证脚本回 ERROR(只读副本、MISCONF、OOM、ACL 拒 EVAL);空应答;应答形状不对 | 判不清 | 保持冻结,`verify_deferred` +1,记下还欠一次核实,由 1s 冻结扫描按同一候选重做(证据取组件上记下的);终局交给 B3。*2026-12-22 之前是 `verify_rearmed` +1、重挂 30s 应答看门狗,见「2026-12-22 核实没有结果改由冻结扫描重做」* | 否(本次) |
 | B3 | 冻结满 70s(`kFreezeCap`)且标记已发出 | 不读 | 判不清,已到终局 | `ConcludeHandoffAfterMarkSent`,site = `travel_freeze_cap` | 同 B1 |
 | B4 | 取证成功,`kUnchanged` | owner_epoch 等于缓存值(最先判,不看 location 与回执) | 未放行,此后也放不出去 | `markEpoch` 清 0(本族标记已被脚本删掉,不再登记撤回)→ `AbortTravelHandoff`;证据是 `kSucceeded` 时静默解冻,其余回失败 tip | 否 |
 | B5 | 取证成功,`kRolledBackToSelf` | location 能解析;回执非空且等于 `HandoffRedisValue(markEpoch, requestedAtMs)`(正式回执);`markEpoch` 非 0 且等于缓存值;owner_epoch ≥ `markEpoch` + 2(墙钟地板之后铸造不再恰好 +1)且等于 location 里记的 owner_epoch;location 指回本节点本 zone | 被回滚到本节点,回滚已确认落盘(正式回执只在 scene_manager 确认回滚落盘之后才写,`zone-redis-regression-guard-20261022.md` §4.3.4) | WARN `[ZoneTravel][RollbackAdopt]` → `PlayerOwnerEpochComp.epoch` 取 max(原值, 读到的值) → `markEpoch` 清 0 → `rolled_back_adopted` +1 → `AbortTravelHandoff` 解冻(证据是 `kSucceeded` 时静默,其余回失败 tip)→ `SavePlayerImpl(entity, false)` 强制存盘一次。拿不到 `PlayerOwnerEpochComp`(按构造不可能)时改按 B6 收口 | 否 |
@@ -2091,7 +2370,7 @@ C++(`cpp/libs/services/scene/player/` 下,另有两个 handler 文件):
      - 回滚先执行:目标节点 `[ExitRelease]` 行 `inherit_epoch_mismatch` +1(A2′ 返回 -1,拒建实体);客户端卡住,重登后回到源节点,epoch 为 E+2;*2026-12-07 更正:现在是目标节点的入场登记回 -1、重试到 15s 截止后拒绝,没有 `inherit_*` 计数与 InheritClear 行;其余不变。*
      - 目标先载入:scene_manager 打出 `[RouteRollback] outcome=marker_gone`,源端按 B8 销毁,玩家在目标节点正常游戏;
      - 源端先退出:`marker_gone`,第二条腿正常。
-   - **取证被拒**(= runbook 场景 H1c):`ACL SETUSER default -eval -evalsha`(或把源节点连到只读副本)后触发一次交接取证。期望 `verify_rearmed` 持续增长、玩家保持冻结,到 70s 打出 `[ZoneTravel][MarkSentDestroy] … site=travel_freeze_cap` 并踢线 34;全程没有解冻。注意 `-eval` 会同时拒掉 scene_manager 的落点 Lua 和 scene 的存盘 Lua,窗口尽量短。
+   - **取证被拒**(= runbook 场景 H1c):`ACL SETUSER default -eval -evalsha`(或把源节点连到只读副本)后触发一次交接取证。期望 `verify_deferred` 每秒 +1(2026-12-22 起)、玩家保持冻结,到 70s 打出 `[ZoneTravel][MarkSentDestroy] … site=travel_freeze_cap` 并踢线 34;全程没有解冻。注意 `-eval` 会同时拒掉 scene_manager 的落点 Lua 和 scene 的存盘 Lua,窗口尽量短。
    - **疏散**(= runbook「GO-2 专属验收点」第 6 条,可选、尽力而为;CPP-3(§13.8)落地后这条路径多了确认与收口,完整期望以 runbook「GO-2 专属验收点」第 6 条与场景 V 为准):在回滚完成之后、源端取证之前对源节点执行排空。期望打出 `[EmergencyRelocate] handoff mark not written for player <P> … owner_epoch moved on`,改派的 EnterScene 凭转写标记过门(不回 18),epoch 变为 E+3。时序很窄,造不出记 SKIP。
 9. **验收口径**:第 1–6 步全部通过,第 7 步的 B1 与 §5 不变量通过,第 8 步至少"同 zone 回滚后采纳"和"跨 zone 第一条腿回滚后采纳"通过(即 runbook B3a 的同 zone 变体与 B3a 本身,两种都要过,不能拿一种顶替另一种)、"迟到投递"(runbook B3c)至少命中一种结局且没有双持有者。第 7 步的 B3b、B3d 与第 8 步的"取证被拒"(H1c)、"疏散"做了就如实记结果,做不出来记 SKIP / 未命中,不计入这条口径。缺哪一条,就在结果里如实写"未验证"。全部满足之后,帮会 08 §8.3 第 3 条才能改为"已验证";那一条另外要求本次部署里 scene_manager 以单副本或 Recreate 方式完成升级(定稿设计第 9 条)。
 
@@ -2377,7 +2656,7 @@ scene_manager 没放行(没发出去 / 可重试的拒绝 / 已过 settle 的结
 
 **Java 版**:GO-3 与 34 来源栅栏已在 Java 仓 `PARITY.md` 登记为「Java 待做」,待核对 Java 的节点号复用与 gate 踢线来源。资格围栏一族按文末节的结论不适用。其余各项是本仓内部实现,客户端契约不变。
 
-### 13.11 2026-12-09 GO-3 再入屏障起点改取同号现任实例的连续在册起点(12-09 的部分已提交、实机生效;12-10 晚的订正未编译、未测试)
+### 13.11 2026-12-09 GO-3 再入屏障起点改取同号现任实例的连续在册起点(12-09 的部分已提交、实机生效;12-10 晚的订正已进 main、CI 通过,未冒烟)
 
 **起因**。负责人反映:启动服务器后,进场景要试几次才进得去。查 2026-12-09 的本机日志,下面的时间按本机时区(UTC-5)写。C++ 日志行的时间戳是 UTC+8(减 13 小时),C++ 日志文件名里的时间是 UTC。
 - 10:56:44,旧 scene 进程(实例 `7a700b89…`,`bin/logs/cpp_nodes/scene.20261209-141304.*.log`)写下最后一行日志。随后整机蓝屏重启(System 日志 Kernel-Power 41,BugcheckCode `0xEF`,10:58:15 开机),进程没走关机流程,玩家 `…4235` 还在线。它在交接资格里盖的章(状态 H)留在 Redis。
@@ -2471,15 +2750,15 @@ scene_manager 没放行(没发出去 / 可重试的拒绝 / 已过 settle 的结
 
 **效果**:按本次的时间线,scene 在 11:12:25 注册,scene_manager 11:12:32 起来,第一次 fullSync 就记下 R 的起点;玩家 11:13:55 进场景时,起点已过去 80 多秒,第一次就接管。整服重启后,只有在 scene_manager 起来不满 20s 时就进场景的玩家还会被挡,最多挡到它起来满 20s。
 
-**客户端表现(不改)**:
+**客户端表现(不改)**:(2026-12-11 修订:客户端仍不改,但 login 现在替玩家等 15、17、18、19 这四个可重试码,同一个请求原样重发,25 秒预算内等到就进,见[事故报告](../ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md) §7.4 与 [location-release-binding.md](location-release-binding.md) §19.9。下面两条是 12-09 当时的说法。)
 - login 对 scene_manager 的任何拒绝都推 3023。客户端 2026-11-12 起,在有选角界面且连接还在时回到选角(`GameClient.cs` `onReselect`),所以 17 的「可重试」语义没有传到客户端,玩家看到的是「进不去,要再点一次」。
 - 给 17 单独做「稍后自动重试」要改客户端契约,两版同批改,本次不做。本次修的是根因(白挡的屏障),修好后正常重启路径不再出现。
 
 **残余**(都是修不了或不该在这里修的):
-1. 别的 zone 的位置没有证据 b,照旧从第一次复核起算。本副本没有那个 zone 的镜像,走注册表直读,直读只拿得到此刻的注册,拿不到「从什么时候起连续在册」。要有 b,得让注册带上启动时刻,属于 C++ 注册契约变更。而跨 zone 的被顶替持有者只在跨 zone 交接中途崩溃时出现,不值得为此改契约。
-2. scene_manager 起来不满一个屏障时进场景的玩家,仍会被挡到它起来满一个屏障。b 的起点不早于本副本第一次看到注册,这是安全性要求的下限。
+1. 别的 zone 的位置没有证据 b,照旧从第一次复核起算。本副本没有那个 zone 的镜像,走注册表直读,直读只拿得到此刻的注册,拿不到「从什么时候起连续在册」。要有 b,得让注册带上启动时刻,属于 C++ 注册契约变更。而跨 zone 的被顶替持有者只在跨 zone 交接中途崩溃时出现,不值得为此改契约。(2026-12-11 起这段等待由 login 替玩家等过去,玩家只觉得进场慢一些。)
+2. scene_manager 起来不满一个屏障时进场景的玩家,仍会被挡到它起来满一个屏障。b 的起点不早于本副本第一次看到注册,这是安全性要求的下限。(2026-12-11 起同样由 login 替玩家等过去。)
 
-**验证状态与交 Gemini**(2026-12-11 更新;完整记录见事故复盘 §6):
+**验证状态与交 Gemini**(2026-12-11 更新;完整记录见事故复盘 §6):(2026-12-18 更新:12-10 晚的订正已随 `81189e208` 进 main,CI 上 `go/scene_manager` 编译与全部单测通过;本包单测此后每次推送都跑,`fe2e71d89` 上全绿。没有冒烟。下面「没有运行证据」一条是 12-11 时的状态;命令以[事故报告](../ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md) §6.3 为准。)
 - **已有运行证据**:12-09 的部分(提交 `17b25fe83`)。2026-12-10 三次整服重启后,scene_manager 三次都在第一次 EnterScene 就按 b 放行(INFO 各 1 条),`code=17` 0 次;事故那一轮(旧二进制)同一份日志里是 `starts now` 1 条、`code=17` 8 次。
 - **没有运行证据**:12-10 晚的订正;本包全部单测(12-10 20:31 那次在别处的调用上编译失败,之后没有重跑记录)。
 - **交 Gemini**(只跑,红了保留首错原文交回;与 12-10 事故报告 §8.10 第 4 条同一组命令):
@@ -3037,6 +3316,8 @@ r2 第五轮审计（partition-core 尾段「C++ 交接与释放粘合」，Opus
 
 ### 2026-12-07 B4/B5 恢复结果未知重发
 
+> *2026-12-22 修订*：本节「结果未知要重发同一候选」的结论不变，**重发由谁驱动改了**：不再重挂 30s 应答看门狗，改由 1s 冻结扫描重做；`verify_rearmed` 改名 `verify_deferred`。原因见「2026-12-22 核实没有结果改由冻结扫描重做」。
+
 同一轮审计核实，已改代码与单测，未编译、未运行。
 
 **问题**：判定表 B4（epoch 未变）/ B5（采纳回滚回执）都先经 `ResumeTravelAfterRevocation` 用 `kResumeFenceLua` 把取证脚本换成的 R 换回新 H，回 1 才解冻。这一步在 Redis 未连接、命令没发出、空应答或 ERROR 时直接返回，不重挂看门狗；而取证（`ResolveTravelOutcome` / `JudgeTravelOutcomeReply`）在同样情形下都重挂。`PlayerTravelHandoffComp::resumeFence` 的注释写着"已提交丢回包只重放同一候选"，`ResolveTravelOutcome` 也会在 `resumeFence` 非空时直接改走恢复 —— 重放的机制在，却没有触发者：首次看门狗（发出 EnterScene 时挂的那个）若已到期过，一次丢包就让本可原地解冻的玩家冻满 70s 上限，按「标记已发出」不存盘销毁并踢线（kick 34）。冻结那一刻的状态已落盘，不丢数据，只伤活性。
@@ -3114,7 +3395,7 @@ partition-core 合并复核（Opus 5.5 Max，偏离 AGENTS §10.3 同上），�
 1. **名字跟实际脚本走**：调用点直接写脚本本名（如 `handoff_sql_barrier::kConfirmFenceLua`、`kReleaseMarkLua`），不留别名；脚本语义变了就连名字一起改。旧名别名会让人按旧契约读代码——M7 补写就是按"A2′ 会删标记"的旧契约设计出来的。
 2. **白名单分类，契约之外一律"未确认"**：只把脚本真会回的码映射成"已确认"或"明确拒绝"；ERROR、非整数、空应答、契约之外的整数都归"结果未知"，不放行。不写 `>= 0`、`!= -1` 这类区间判断，分类函数的默认分支必须是"未知"。
 3. **单测钉住返回码集合**：单测扫脚本正文的 `return` 码（如 `ExitReleaseFenceConfirm.ConfirmLuaReturnsOnlyZeroOrMinusOne`），脚本加新返回码时先红，逼着同一次改动把分类一起改了。
-4. **结果未知 = 状态不动，由已有的驱动重放同一候选**：要写入的候选（新 H、R 等）在第一次发出前就固定在组件上，重放时逐字节相同、不重新生成（入场登记的 `fencePrior` 只在首次读到时抓一次，也是这个道理）；脚本对"已落地的同一候选"必须幂等回成功（CAS 允许原件就是本候选）。重放挂在现成的驱动上（看门狗、1s 冻结扫描、每 Tick 的登记撤销重试），不另起定时器，也不在 Redis 重连回调里补发；终局由现成的硬上限封顶（70s 冻结上限、15s 登记截止）。只把 in-flight 标志清掉、却没有任何触发者，就是 B4/B5 与撤销两处缺口的原样。
+4. **结果未知 = 状态不动，由已有的驱动重放同一候选**：要写入的候选（新 H、R 等）在第一次发出前就固定在组件上，重放时逐字节相同、不重新生成（入场登记的 `fencePrior` 只在首次读到时抓一次，也是这个道理）；脚本对"已落地的同一候选"必须幂等回成功（CAS 允许原件就是本候选）。重放挂在现成的驱动上（1s 冻结扫描、每 Tick 的登记撤销重试；*2026-12-22 起不再用重挂看门狗：间隔 30s，冻结 70s 内最多赶上一次*），不另起定时器，也不在 Redis 重连回调里补发；终局由现成的硬上限封顶（70s 冻结上限、15s 登记截止）。只把 in-flight 标志清掉、却没有任何触发者，就是 B4/B5 与撤销两处缺口的原样。
 5. **明确拒绝 = 停**：脚本回的拒绝码（确认的 -1、恢复 / 撤销的 0）说明前提已被别人改掉，重放只会得到同一结果：记下拒绝（如 `cancellationRefused`），不再重放，终局交给既有上限。
 
 这样做的效果：丢包、ERROR、Redis 闪断只伤一次往返的时延，不会把本可原地解冻的玩家冻满上限再踢线；脚本或接线出错时闸门关着（不建实体、不解冻），并且在 `*_reply_error` / WARN 上看得见。
@@ -3150,3 +3431,73 @@ partition-core 合并复核（Opus 5.5 Max，偏离 AGENTS §10.3 同上），�
 - **C++ 按错误串 `HANDOFF outcome superseded` 特判**：按错误文本分流是脆弱的接口；正常结局本就不该走 ERROR（上节第 2 条）。
 - **被取代支照样删本族标记**：转写出来的标记是玩家重登要出示的凭证。删了它，重登只能回 18，等源端冻结上限和会话结束凭证，反而更慢。
 - **给共享前导加回 `#!lua`**：所有交接脚本都会变成只读副本 / OOM 时整体被拒，Go 副本还得去掉首行（miniredis 不认）。换来的只是被取代支在分裂脑旧主上不读旧 location，而这一支的结论本来就不取决于 location 新旧。
+
+### 2026-12-22 核实没有结果改由冻结扫描重做
+
+partition-core 逐行复读（Opus 5.6 Max）核实，已改代码与单测，未编译、未运行。
+
+**问题**：核实归属（取证）与随后的恢复没有结果时（Redis 未连接 / 命令没发出 / 空应答或 ERROR），12-07 的做法是重挂 30s 应答看门狗再来一次。间隔太长，冻结 70s 内赶不上：
+
+1. 首次核实由应答看门狗触发时，落在冻结后 30～65s（晚发窗口 35s + 应答预算 30s）。晚于 40s 的，重挂的那个到期已经过了 70s 上限，等于没有重试；早于 40s 的也只多一次。于是存盘慢一点、应答丢一次、取证再丢一个包，本可原地解冻的玩家就冻满上限，被不存盘销毁并踢线。
+2. 恢复撞上还在途的撤销时直接返回，没人再来。时序：写标记的命令还没回来，路由把玩家放回了本节点（先取证）；随后写标记被 Redis 拒绝，转中止（再撤销）。两条命令同槽排队，取证先把原件换成 R，后到的撤销因此回 0、按约定不再重放；取证的结论回来时撤销还在途，恢复直接返回。EnterScene 没发出过，应答看门狗也没挂，玩家只能等到上限。
+
+冻结那一刻的状态已经落盘，不丢数据、不回档，伤的是在线玩家的活性。
+
+**分析**：
+
+1. **重做安全**。三条命令要写的候选（R、恢复用的新 H、撤销用的新 H）在第一次发出前就固定在组件上，重做逐字节相同。取证脚本认 H / F / R 三种原件，已是 R 就重写同值；恢复脚本认「原件就是本候选」，回 1。应答证据在首次进来时已记到组件上，重做带进来的 `kNoReply` 不会盖掉它（`travel_outcome::EffectiveEvidence`），该静默解冻的不会变成失败 tip。
+2. **不会抢在 scene_manager 前面**。应答预算 30s 要远大于 scene_manager 从铸造到推完路由的约 5s，否则取证会在它回滚之前删掉所凭标记。重做只发生在一次「本来就允许」的核实之后，只会更晚，不缩短这段预算。
+3. **不并发**。取证没有单独的在途标记，但扫描只认「上一次已经没有结果」的记录：每次核实开始就清空，没有结果才再记上。恢复与撤销共用 `cancellationPending`；扫描先重放撤销，发出去了这一拍就不核实。同一玩家的键同槽，路由层一条应答回来才发下一条，也不自动重发。
+4. **何时停**。解冻或销毁时组件摘掉，欠的那次随之消失；恢复回 0 是明确拒绝，不记欠账（撞上在途命令时已经记下的那一次除外，最多多发一轮）；70s 上限封顶。
+5. **代价**。每个卡住的玩家每秒至多一条短 EVAL，平时一个节点上同时冻结的是 0 到几个玩家。Redis 断着时扫描不发命令、不计数、不打日志，连上之后最迟 1s 补上。
+
+**思路**：重试由谁驱动，看「离截止还剩多久」，不看「当初用哪个定时器」。30s 看门狗的职责是判定「应答不会来了」，拿它兼做重试，重试间隔就被绑成 30s。把「欠一次核实」记成组件上的状态，由本来就每秒看一遍冻结玩家的扫描去还，重试间隔、总时长、与撤销的先后都在一处决定。这也是撤销重放（12-07）已经在用的做法，现在三条命令归同一个驱动。
+
+**水平扩展**：欠账只在属主 scene 节点自己的玩家组件上，扫描只看本节点的实体，节点之间不需要协调，加 scene 节点就是分摊。谁说了算仍由 Redis 里该玩家同一个槽上的 CAS 决定；节点重启或崩溃，组件随进程消失，交接走原有的断线释放与判死接管，没有要恢复的重试状态。
+
+**改法**：
+
+- `player_ownership_comp.h`：`PlayerTravelHandoffComp` 加 `verifyRetryReason`（有值 = 还欠一次核实，值是上次的原因，进日志）。
+- `player_lifecycle.cpp`：
+  - 取证三处、恢复三处没有结果的分支统一走 `DeferTravelVerify`：保持冻结、计 `verify_deferred`、记下欠账。
+  - `ResumeTravelAfterRevocation` 撞上在途的撤销 / 恢复时也记下欠账（不计数：不是没有结果，是还没轮到）。
+  - `EnforceTravelFreezeCaps` 在重放撤销之后，对没到上限、欠着账、又没有命令在途的玩家再走一次 `ResolveTravelOutcome`。
+  - `ArmTravelReplyWatchdog` 只在发出 EnterScene 时挂一次，去掉证据与原因两个参数。
+- `travel_freeze_cap.h`：加 `static_assert(kVerifyMargin >= 2 * kSweepInterval)`：首次核实最晚落在上限前 5s，剩下的时间至少够扫描重做一次。以后改这几个常量，编译期就会拦下。
+
+**观测口径变化**（没有告警、看板或脚本用旧名，已全仓查过）：
+
+| 旧 | 新 |
+|---|---|
+| `[TravelHandoff]` 行的 `verify_rearmed`、指标 `scene_travel_handoff_events_total{event="verify_rearmed"}` | `verify_deferred`，行内位置不变 |
+| 每 30s 最多 +1 | Redis 在报错时每个玩家每秒 +1；Redis 断着时只在首次核实 +1 |
+| `reply_watchdog_fired` 随重挂增加 | 每次交接至多 +1 |
+| ERROR 结尾 `keeping the player frozen and re-arming the watchdog` | `keeping the player frozen, the freeze sweep retries` |
+
+**不采用**：
+
+- **把重挂的间隔改短，或夹到上限之前**：定时器不取消，每丢一个包多挂一个；和撤销重放各有一套节拍，先后关系要另外推一遍。扫描已经在了。
+- **Redis 重连成功时补发**：「重连成功不做业务逻辑」（[infra-reconnect-overview.md](infra-reconnect-overview.md) R14），重连瞬间集中补发正是那一条要避免的。
+- **在应答回调里当场重发**：只读副本 / 正在加载时 ERROR 立刻回来，会变成紧循环。
+- **按次退避**：冻结总共 70s，每个玩家每秒一次已经足够稀；退避只会让 Redis 恢复之后多等几秒。
+
+**测试**（`cross_zone_test`，都接可编排应答的假 Redis，走真实的扫描入口）：
+
+- `LifecycleCoroutineTest.TravelVerifyAndResumeAreRetriedByTheFreezeSweep`：取证回 ERROR → 回调不重发 → 扫描发出逐字节相同的取证 → 归属未变 → 恢复回 ERROR → 扫描发出逐字节相同的恢复 → 回 1 解冻。
+- `LifecycleCoroutineTest.TravelVerifyIsRetriedAfterAConcurrentRevocationIsRefused`：上面「问题」第 2 条的时序，最后静默解冻，证明首次记下的证据没丢。
+- `TravelOwnershipEcs.UnchangedOwnershipWithResumeOutcomeUnknownKeepsFrozenUntilTheSweepRetries`（原 `…KeepsFrozenAndRearms`）：Redis 断着时扫描不重做、不重复计数，欠账保留。
+
+### 2026-12-22 已在中止的交接不再发布标记
+
+同一轮核实，已改代码与单测，未编译、未运行。
+
+**问题**：存盘看门狗到期（或存盘被拒）后，`AbortTravelHandoff` 固定撤销候选并发出撤销。撤销已在 Redis 上执行、回包丢了，这时迟到的存盘落地，`BeginTravelHandoff` 只看 `requestedAtMs == 0` 就照常发布标记。原件此刻已是撤销写进去的新 H，发布的 CAS 对不上，回 -2（归属已被取代）。本节点把自己的撤销当成别人的接管，按被废黜不存盘销毁玩家，而且不发 tip、不踢线，客户端挂在一个没有实体的节点上。数据不丢（那次存盘刚落地），伤活性。
+
+**改法**：`BeginTravelHandoff` 见 `cancelFence` 已固定就直接返回。撤销候选一经固定，这次交接的结局就定了：只等撤销确认、原地解冻，标记不再发布。由此「还没占代次、却有撤销在途」的发布不会再出现，2026-11-11 为它写的用例 `TravelPublishRecordsMarkEpochWhileCancellationIsPending` 换成 `TravelLateSaveDoesNotPublishOnceTheHandoffIsAborting`（撤销在途、撤销结果未知两种时刻落地的存盘都不发布，扫描重放撤销后解冻）。
+
+**不采用**：
+
+- **让 -2 认出「原件其实是我自己的撤销候选」**：要改发布脚本和它的 Go 金样，去回答一个本节点内存里已经有答案的问题。
+- **让迟到的发布作废这次中止**：存盘既然落了地，继续交接看起来更「省」，但中止与发布会各自决定同一次交接的去留，先后只取决于网络。看门狗已经判过超时，玩家重试一次即可。
+
+**同一轮改正的名实不符**（只改名与注释）：`handoff_mark_withdraw::kLuaDelIfEqual` 是撤销脚本 `handoff_sql_barrier::kRevokeFenceLua` 的旧别名，名字还停在「按原文相等才删」，删掉、调用点直接写脚本本名（「可推广的做法」第 1 条，12-07、12-08 删另外两个别名时漏了它）；注释里早已不存在的函数名 `RequestTravelEnterScene` 改为 `PublishAndEnterTravel`；`requestedAtMs` 非 0「就一定已经发出」、回滚「恰好前进两格」、1s 扫描「不发 Redis 命令」三处旧说法按现行代码改写。

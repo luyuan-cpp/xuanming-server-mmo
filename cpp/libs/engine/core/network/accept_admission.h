@@ -315,8 +315,8 @@ enum class PreAuthVerdict : uint8_t
 // 返回 [0, bound) 里均匀的一个整数(bound ≥ 1)。按概率早拒用:装配层用线程局部的伪随机数,单测注入定值。
 using UniformBelow = uint32_t (*)(uint32_t bound);
 
-// 未验签预算这一道。unauthenticated 是池里的连接数;oldestAge 是其中最老一条已建连多久,没有未验签连接、
-// 或调用方此刻不允许淘汰(本端 loop 刚卡过)时为空。只在早拒带里、超过起点时取一次随机数。
+// 未验签预算这一道。unauthenticated 是池里的连接数;oldestAge 是调用方选出来让位的那条已建连多久(已经在关的不选),
+// 没有可选的、或此刻不允许淘汰(本端 loop 刚卡过)时为空。只在早拒带里、超过起点时取一次随机数。
 inline PreAuthVerdict DecidePreAuth(const PreAuthBudget &budget, uint64_t unauthenticated,
 									std::optional<SteadyTime::duration> oldestAge, UniformBelow uniformBelow)
 {

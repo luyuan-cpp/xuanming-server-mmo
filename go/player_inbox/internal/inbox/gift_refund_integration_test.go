@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"google.golang.org/protobuf/proto"
+	"player_inbox/internal/constants"
 	inboxpb "proto/player_inbox"
 	rfpb "proto/role_fence"
 	"shared/generated/pb/table"
@@ -28,14 +29,20 @@ func (e *itEnv) allowGiftTypes() {
 	e.store.allowed[giftRefund] = struct{}{}
 }
 
-// enqueueGiftCredit 以 scene 生产方给受赠方入一条到账,请求号 = 礼单号。
-func (e *itEnv) enqueueGiftCredit(t *testing.T, recipient, sender, giftID, paid uint64) EnqueueResult {
+// giftCreditParams 是 scene 生产方给受赠方的一条到账,请求号 = 礼单号;同样的参数每次给出同一份字节(重投用)。
+func (e *itEnv) giftCreditParams(t *testing.T, recipient, sender, giftID, paid, issuedAt uint64) EnqueueParams {
 	t.Helper()
 	payload := marshal(t, &inboxpb.CosmeticGiftCreditPayload{GiftId: giftID, SenderPlayerId: sender, SenderName: "sender",
 		TargetKind: 3, TargetIdU32: 7, PaidDiamond: paid})
-	res, err := e.store.Enqueue(itCtx(t), EnqueueParams{PlayerID: recipient, Type: giftCredit,
+	return EnqueueParams{PlayerID: recipient, Type: giftCredit,
 		Producer: inboxpb.PlayerInboxProducerKind_PLAYER_INBOX_PRODUCER_SCENE, RequestID: giftID,
-		IssuedAtMs: uint64(e.clock.ms.Load()), Payload: payload, Operator: "scene"}, nil)
+		IssuedAtMs: issuedAt, Payload: payload, Operator: "scene"}
+}
+
+// enqueueGiftCredit 以 scene 生产方给受赠方入一条到账,请求号 = 礼单号。
+func (e *itEnv) enqueueGiftCredit(t *testing.T, recipient, sender, giftID, paid uint64) EnqueueResult {
+	t.Helper()
+	res, err := e.store.Enqueue(itCtx(t), e.giftCreditParams(t, recipient, sender, giftID, paid, uint64(e.clock.ms.Load())), nil)
 	if err != nil || res.Code != 0 || !res.Created {
 		t.Fatalf("gift credit recipient=%d gift=%d: %+v %v", recipient, giftID, res, err)
 	}
@@ -231,10 +238,10 @@ func TestIntegrationGiftRefundRelayDropsRetriesAndReissues(t *testing.T) {
 }
 
 // 删角收尾(墓碑之后):赠礼域还没终结的条目改 VOIDED / ROLE_REMOVAL;付了灵石的到账同事务记退款退回送礼方,
-// 没付的不记;欠他本人的退款随账号作废、不再记。收尾重跑幂等,发件表仍只有一行。
+// 没付的不记;欠他本人的退款随账号作废、不再记;还没执行的拒付撤回也只作废。收尾重跑幂等,发件表仍只有一行。
 func TestIntegrationRemovalPurgeSettlesOpenGiftItems(t *testing.T) {
 	e := openIntegration(t)
-	e.allowGiftTypes()
+	e.allowGiftRevoke()
 	const removed, sender, other = uint64(8421), uint64(8422), uint64(8423)
 	e.directory.ensure(sender)
 	paid := e.enqueueGiftCredit(t, removed, sender, 9201, 300)
@@ -245,6 +252,13 @@ func TestIntegrationRemovalPurgeSettlesOpenGiftItems(t *testing.T) {
 		t.Fatalf("准备欠他的退款: %s", got)
 	}
 	refund := e.refundReceipt(t, removed, 9203)
+	revoke, err := e.store.Enqueue(itCtx(t), EnqueueParams{PlayerID: removed, Type: giftRevoke,
+		Producer: inboxpb.PlayerInboxProducerKind_PLAYER_INBOX_PRODUCER_INBOX_GIFT_REVOKE, RequestID: 9204, IssuedAtMs: testNowMs,
+		Payload: marshal(t, &inboxpb.CosmeticGiftRevokePayload{GiftId: 9204, SenderPlayerId: sender, TargetKind: 3, TargetIdU32: 7,
+			Reason: giftRevokeReasonPaymentReversed}), Operator: "ops_alice"}, nil)
+	if err != nil || !revoke.Created {
+		t.Fatalf("准备还没执行的撤回: %+v %v", revoke, err)
+	}
 
 	server, err := rolefence.NewParticipantServer(e.db, RolePending, RolePurge, inboxFenceCoordinatorSecret)
 	if err != nil {
@@ -260,7 +274,7 @@ func TestIntegrationRemovalPurgeSettlesOpenGiftItems(t *testing.T) {
 		if out, err := server.PurgeRemovedRole(itCtx(t), in); err != nil || out.GetRetry() {
 			t.Fatalf("第 %d 次收尾: %+v %v", round, out, err)
 		}
-		for _, seq := range []uint64{paid.Seq, free.Seq, refund.GetSeq()} {
+		for _, seq := range []uint64{paid.Seq, free.Seq, refund.GetSeq(), revoke.Seq} {
 			it := e.giftItem(t, removed, seq)
 			if it.GetState() != uint32(inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_VOIDED) ||
 				it.GetFinalizedBy() != uint32(inboxpb.PlayerInboxFinalizer_PLAYER_INBOX_FINALIZER_ROLE_REMOVAL) || len(it.GetPayload()) != 0 {
@@ -280,6 +294,49 @@ func TestIntegrationRemovalPurgeSettlesOpenGiftItems(t *testing.T) {
 	e.clock.set(uint64(time.Now().UnixMilli()))
 	if got, _ := e.relayOwed(t, sender); got != giftRefundDelivered {
 		t.Fatalf("退回送礼方 = %s", got)
+	}
+}
+
+// 受赠方收下并执行完礼单之后角色过户,送礼方这时才重投同一张礼单(第一次的回包丢了):按收据回 DUPLICATE,不回 ErrOriginalRole,
+// 也不给新主人再建一条;同号换了正文回冲突。过户之后才第一次到的礼单照常入箱、记新主人。
+// GM 域的旧请求过户之后照旧拒绝(TestIntegrationInboxPermanentRequestCannotRebindAfterTransfer)。
+func TestIntegrationGiftRedeliveryAfterRecipientTransferAnswersFromReceipt(t *testing.T) {
+	e := openIntegration(t)
+	e.allowGiftTypes()
+	const sender, recipient = uint64(8431), uint64(8432)
+	issuedAt := uint64(e.clock.ms.Load())
+	first := e.enqueueGiftCredit(t, recipient, sender, 9401, 120)
+	e.epochs.set(recipient, 1)
+	ctx := itCtx(t)
+	if fetched, err := e.store.Fetch(ctx, &inboxpb.FetchPlayerInboxRequest{PlayerId: recipient, Domain: giftDomain, OwnerEpoch: 1, MaxItems: 16,
+		Admission: e.admission(t, recipient, 1)}); err != nil || len(fetched.GetItems()) != 1 {
+		t.Fatalf("Fetch: %+v %v", fetched, err)
+	}
+	if _, err := e.store.Ack(ctx, &inboxpb.AckPlayerInboxRequest{PlayerId: recipient, Domain: giftDomain, OwnerEpoch: 1, Admission: e.admission(t, recipient, 1),
+		Decisions: []*inboxpb.PlayerInboxDecisionReport{dec(first.Seq, inboxpb.PlayerInboxOutcome_PLAYER_INBOX_OUTCOME_APPLIED, 0, 9401)}}); err != nil {
+		t.Fatalf("Ack: %v", err)
+	}
+	e.push(t, recipient, "gift-buyer-8432", 2, 0)
+
+	again, err := e.store.Enqueue(ctx, e.giftCreditParams(t, recipient, sender, 9401, 120, issuedAt), nil)
+	if err != nil || again.Code != 0 || again.Created || again.Seq != first.Seq ||
+		again.State != inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_APPLIED {
+		t.Fatalf("过户之后重投已收下的礼单应回 DUPLICATE: %+v %v", again, err)
+	}
+	changed, err := e.store.Enqueue(ctx, e.giftCreditParams(t, recipient, sender, 9401, 999, issuedAt), nil)
+	if err != nil || changed.Code != constants.ErrIdempotencyConflict {
+		t.Fatalf("同号换了正文应回冲突: %+v %v", changed, err)
+	}
+	if n := e.countGiftItems(t, recipient); n != 1 {
+		t.Fatalf("重投不该给新主人建条目: items=%d", n)
+	}
+	if it := e.giftItem(t, recipient, first.Seq); it.GetOwnerRevision() != 1 || it.GetOwnerAccount() == "gift-buyer-8432" {
+		t.Fatalf("收据的原归属不该被改成新主人: %+v", it)
+	}
+
+	fresh := e.enqueueGiftCredit(t, recipient, sender, 9402, 80)
+	if it := e.giftItem(t, recipient, fresh.Seq); it.GetOwnerRevision() != 2 || it.GetOwnerAccount() != "gift-buyer-8432" {
+		t.Fatalf("过户之后才到的礼单记新主人: %+v", it)
 	}
 }
 

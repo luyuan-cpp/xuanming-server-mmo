@@ -375,6 +375,17 @@ private static final long serialVersionUID = 0L;
     return fixedInitialAptitude_;
   }
 
+  public static final int AUTO_PLAN_ID_FIELD_NUMBER = 20;
+  private int autoPlanId_ = 0;
+  /**
+   * <code>uint32 auto_plan_id = 20;</code>
+   * @return The autoPlanId.
+   */
+  @java.lang.Override
+  public int getAutoPlanId() {
+    return autoPlanId_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -458,6 +469,9 @@ private static final long serialVersionUID = 0L;
     }
     if (fixedInitialAptitude_ != false) {
       output.writeBool(19, fixedInitialAptitude_);
+    }
+    if (autoPlanId_ != 0) {
+      output.writeUInt32(20, autoPlanId_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -567,6 +581,10 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(19, fixedInitialAptitude_);
     }
+    if (autoPlanId_ != 0) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeUInt32Size(20, autoPlanId_);
+    }
     return size;
   }
   @java.lang.Override
@@ -629,6 +647,8 @@ private static final long serialVersionUID = 0L;
         != other.getExclusiveGiftSlots()) return false;
     if (getFixedInitialAptitude()
         != other.getFixedInitialAptitude()) return false;
+    if (getAutoPlanId()
+        != other.getAutoPlanId()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -689,6 +709,8 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + FIXED_INITIAL_APTITUDE_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getFixedInitialAptitude());
+    hash = (37 * hash) + AUTO_PLAN_ID_FIELD_NUMBER;
+    hash = (53 * hash) + getAutoPlanId();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -839,6 +861,7 @@ private static final long serialVersionUID = 0L;
       transferPolicy_ = 0;
       exclusiveGiftSlots_ = 0;
       fixedInitialAptitude_ = false;
+      autoPlanId_ = 0;
       return this;
     }
 
@@ -931,6 +954,9 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x00040000) != 0)) {
         result.fixedInitialAptitude_ = fixedInitialAptitude_;
+      }
+      if (((from_bitField0_ & 0x00080000) != 0)) {
+        result.autoPlanId_ = autoPlanId_;
       }
     }
 
@@ -1030,6 +1056,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getFixedInitialAptitude() != false) {
         setFixedInitialAptitude(other.getFixedInitialAptitude());
+      }
+      if (other.getAutoPlanId() != 0) {
+        setAutoPlanId(other.getAutoPlanId());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1185,6 +1214,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00040000;
               break;
             } // case 152
+            case 160: {
+              autoPlanId_ = input.readUInt32();
+              bitField0_ |= 0x00080000;
+              break;
+            } // case 160
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2042,6 +2076,38 @@ private static final long serialVersionUID = 0L;
     public Builder clearFixedInitialAptitude() {
       bitField0_ = (bitField0_ & ~0x00040000);
       fixedInitialAptitude_ = false;
+      onChanged();
+      return this;
+    }
+
+    private int autoPlanId_ ;
+    /**
+     * <code>uint32 auto_plan_id = 20;</code>
+     * @return The autoPlanId.
+     */
+    @java.lang.Override
+    public int getAutoPlanId() {
+      return autoPlanId_;
+    }
+    /**
+     * <code>uint32 auto_plan_id = 20;</code>
+     * @param value The autoPlanId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setAutoPlanId(int value) {
+
+      autoPlanId_ = value;
+      bitField0_ |= 0x00080000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>uint32 auto_plan_id = 20;</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearAutoPlanId() {
+      bitField0_ = (bitField0_ & ~0x00080000);
+      autoPlanId_ = 0;
       onChanged();
       return this;
     }

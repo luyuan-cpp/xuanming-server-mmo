@@ -248,6 +248,14 @@ I6  kGateToSceneClientCallTimeout(12000) + kMaxSceneLaneWait(2000) + 1000 ≤ �
 
 I5（[client-request-ordering.md](./client-request-ordering.md) §5.2）不变：`kGateToSceneClientCallTimeout` 没有动。
 
+```
+I7  kRosterReadForRequestDeadline(1500) + kProxyStallReadForRequestDeadline(300) < kMaxSceneLaneWait(2000)
+```
+
+2026-12-18 起，scene 会把少数请求扣住、先读一次组队权威再派发（[team-system.md](./team-system.md) §F.2 末「按成员关系放行或定价」）。扣着的那条在 gate 这边是在途，同一会话后面的请求-响应消息排在它后面；读得比 2000 ms 还久，排着的请求就会被连带判成超时回 1003。所以读的时限必须小于 `kMaxSceneLaneWait`。两个常量分在 scene 库与 gate 节点里，没法用 `static_assert` 连起来，各自的注释互相指着，改一个要看另一个。扣住的时间算在 12000 ms 的 RPC0 超时里，I6 不受影响。
+
+2026-12-21 起，找宗师代工的请求在读完组队权威之后还要现读一次摊位目录（[craft-proxy-offline-and-support-enhance.md](./craft-proxy-offline-and-support-enhance.md) §8），时限 300 ms（`player_craft.h` 的 `kProxyStallReadForRequestDeadline`）。两次读一前一后，所以不变量的左边是两段之和 1800 ms。现在是三个常量、三个文件（`player_team.h`、`player_craft.h`、`client_scene_lane.h`），三处注释互相指着。以后入口再加一种「先读再派发」，把它的时限加进左边，和仍然要小于 2000。
+
 2000 ms 定案为预算链允许的上限（S5）。同 zone 跨节点交接由一次存盘、一次 scene_manager 调用、一次路由事件和一次读档组成【推】，正常在 2 秒以内；超过 2 秒的回 1003，与改造前相同。要加长等待只能缩短 `kGateToSceneClientCallTimeout` 或加长客户端超时，两者都牵动 I5，不做。
 
 ---

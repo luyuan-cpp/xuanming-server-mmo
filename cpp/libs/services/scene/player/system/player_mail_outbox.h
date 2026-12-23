@@ -77,6 +77,25 @@ public:
 		std::string body;
 	};
 
+	// 一封备好的通知信(只有标题正文,还没写进存档)。
+	struct PreparedNotice
+	{
+		uint64_t requestId{0};
+		mail_outbox_rules::MailOutboxSource source{mail_outbox_rules::MailOutboxSource::kUnspecified};
+		uint64_t sourceId{0};
+		std::string title;
+		std::string body;
+	};
+	// 备通知信的结论。底层类型按枚举项个数选;kCount 恒为最后一项。
+	enum class NoticePrepare : uint8_t
+	{
+		kReady, // 备好了:信里说的那笔改动生效后 CommitPreparedNotice
+		kSkip,  // 寄不了(没配发件密钥、缺持久组件、待寄太多),已打日志:改动照做,这一封不寄
+		kDefer, // 请求号暂取不到:整笔改动暂缓到下一拍(号段很快补上),什么都没改
+
+		kCount
+	};
+
 	// 本进程发不发得出邮件:配了 battle 发件密钥(至少 32 字节)。只读环境,不发请求。
 	static bool IsSenderConfigured();
 
@@ -98,6 +117,13 @@ public:
 										  PreparedProxyFeeMail& out);
 	// 与买家扣款/扣料/防重账本同帧落入买家 WALLET 持久组的 PlayerMailOutboxComp。
 	static void CommitPreparedProxyFee(entt::entity buyer, const PreparedProxyFeeMail& prepared, uint64_t nowMs);
+
+	// 备一封写给这名玩家自己的通知信,必须排在信里说的那笔改动之前:只取请求号、核余量,不改存档。结论见 NoticePrepare。
+	// source 只能是通知类来源(mail_outbox_rules::IsNoticeSource);title、body 是多语言令牌(localization::Encode)。
+	static NoticePrepare PrepareNotice(entt::entity recipient, mail_outbox_rules::MailOutboxSource source,
+									   uint64_t sourceId, std::string title, std::string body, PreparedNotice& out);
+	// 与那笔改动同一帧写进他的待寄队列,随同一次存档提交。prepared.requestId 为 0(没备)时什么都不做。
+	static void CommitPreparedNotice(entt::entity recipient, const PreparedNotice& prepared, uint64_t nowMs);
 
 	// 定时器入口(kTickIntervalSec):对每名有可寄条目的玩家至多发一封。
 	static void Tick();

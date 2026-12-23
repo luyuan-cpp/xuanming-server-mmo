@@ -954,6 +954,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillTable final : public ::google:
     kExclusiveGroupFieldNumber = 62,
     kBanPoolCategoryFieldNumber = 63,
     kClonePoolMaskFieldNumber = 64,
+    kPvpDamagePctFieldNumber = 65,
+    kPetPvpValuePctFieldNumber = 66,
   };
   // repeated uint32 skill_type = 2;
   [[nodiscard]] int skill_type_size()
@@ -1688,13 +1690,33 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillTable final : public ::google:
   void _internal_set_clone_pool_mask(::uint32_t value);
 
   public:
+  // uint32 pvp_damage_pct = 65;
+  void clear_pvp_damage_pct() ;
+  [[nodiscard]] ::uint32_t pvp_damage_pct() const;
+  void set_pvp_damage_pct(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_pvp_damage_pct() const;
+  void _internal_set_pvp_damage_pct(::uint32_t value);
+
+  public:
+  // uint32 pet_pvp_value_pct = 66;
+  void clear_pet_pvp_value_pct() ;
+  [[nodiscard]] ::uint32_t pet_pvp_value_pct() const;
+  void set_pet_pvp_value_pct(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_pet_pvp_value_pct() const;
+  void _internal_set_pet_pvp_value_pct(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:SkillTable)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 63,
-                          3, 130,
-                          9>;
+      ::google::protobuf::internal::TcParseTable<5, 65,
+                          3, 138,
+                          11>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
   friend class ::google::protobuf::internal::TcParser;
@@ -1719,7 +1741,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillTable final : public ::google:
         ::google::protobuf::internal::InternalVisibility visibility,
         ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
         const SkillTable& from_msg);
-    ::google::protobuf::internal::HasBits<2> _has_bits_;
+    ::google::protobuf::internal::HasBits<3> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::RepeatedField<::uint32_t> skill_type_;
     ::google::protobuf::internal::CachedSize _skill_type_cached_byte_size_;
@@ -1788,6 +1810,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillTable final : public ::google:
     ::uint32_t exclusive_group_;
     ::uint32_t ban_pool_category_;
     ::uint32_t clone_pool_mask_;
+    ::uint32_t pvp_damage_pct_;
+    ::uint32_t pet_pvp_value_pct_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -3964,6 +3988,54 @@ inline ::uint32_t SkillTable::_internal_clone_pool_mask() const {
 inline void SkillTable::_internal_set_clone_pool_mask(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.clone_pool_mask_ = value;
+}
+
+// uint32 pvp_damage_pct = 65;
+inline void SkillTable::clear_pvp_damage_pct() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.pvp_damage_pct_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x80000000U);
+}
+inline ::uint32_t SkillTable::pvp_damage_pct() const {
+  // @@protoc_insertion_point(field_get:SkillTable.pvp_damage_pct)
+  return _internal_pvp_damage_pct();
+}
+inline void SkillTable::set_pvp_damage_pct(::uint32_t value) {
+  _internal_set_pvp_damage_pct(value);
+  SetHasBit(_impl_._has_bits_[1], 0x80000000U);
+  // @@protoc_insertion_point(field_set:SkillTable.pvp_damage_pct)
+}
+inline ::uint32_t SkillTable::_internal_pvp_damage_pct() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.pvp_damage_pct_;
+}
+inline void SkillTable::_internal_set_pvp_damage_pct(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.pvp_damage_pct_ = value;
+}
+
+// uint32 pet_pvp_value_pct = 66;
+inline void SkillTable::clear_pet_pvp_value_pct() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.pet_pvp_value_pct_ = 0u;
+  ClearHasBit(_impl_._has_bits_[2], 0x00000001U);
+}
+inline ::uint32_t SkillTable::pet_pvp_value_pct() const {
+  // @@protoc_insertion_point(field_get:SkillTable.pet_pvp_value_pct)
+  return _internal_pet_pvp_value_pct();
+}
+inline void SkillTable::set_pet_pvp_value_pct(::uint32_t value) {
+  _internal_set_pet_pvp_value_pct(value);
+  SetHasBit(_impl_._has_bits_[2], 0x00000001U);
+  // @@protoc_insertion_point(field_set:SkillTable.pet_pvp_value_pct)
+}
+inline ::uint32_t SkillTable::_internal_pet_pvp_value_pct() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.pet_pvp_value_pct_;
+}
+inline void SkillTable::_internal_set_pet_pvp_value_pct(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.pet_pvp_value_pct_ = value;
 }
 
 // repeated .Skillrequired_item required_item = 21;

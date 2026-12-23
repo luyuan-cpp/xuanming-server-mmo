@@ -1,10 +1,11 @@
 # SceneManager 访问 Agones 所需的最小权限。
 #
-# 只在 scene_manager 接管 Agones 容量时需要:`-SceneOrchestrator agones -AgonesHighDensity`
+# 用在 scene_manager 接管 Agones 容量时:`-SceneOrchestrator agones -AgonesHighDensity`
 # (k8s_deploy.ps1 Test-SceneManagerAgonesEnabled)。这时 k8s_deploy.ps1 在 scene-manager 的
 # Deployment 之前把本文件 apply 进 zone 命名空间,并给 Pod 模板写上
-# serviceAccountName: scene-manager;不接管时不挂这个身份,并删掉以前留下的这三个对象。
-# 默认部署用不到。
+# serviceAccountName: scene-manager。只开 agones 编排、不接管容量时用同名对象的
+# scene-manager-gameserver-reader-rbac.yaml(只能列 GameServer);不是 Agones 模式时不挂这个身份,
+# 并删掉以前留下的这三个对象。默认部署用不到。
 #
 # 刻意**不**给 cluster-admin,也刻意全部是 namespace 级(Role 而不是
 # ClusterRole):Fleet 和 GameServer 都在 zone 命名空间里,SceneManager
@@ -29,15 +30,15 @@ rules:
     resources: ["gameserverallocations"]
     verbs: ["create"]
 
-  # rooms Counter 的回滚 / 共置预占走 GameServer 的 status 子资源,
-  # 用 read-modify-write + resourceVersion 乐观并发。
-  # reconcile 需要 list。
+  # rooms 条目的增删(共置预占、改派、归还、对账修正)是对 GameServer 本身的
+  # read-modify-write:get 回来改 status.lists.rooms,带 resourceVersion 整体 update,
+  # 冲突拿 409 有界重试(go/scene_manager/internal/agones/k8s_allocator.go)。GameServer 的 CRD
+  # 没有 status 子资源,所以写的是 gameservers 的 update,不是 gameservers/status;
+  # 2026-12-19 前这里只给了 get、list,外加一条用不上的 gameservers/status,rooms 写入在真实集群里会 403。
+  # 对账与撤销已不存在的 GameServer 上的登记(docs/design/cross-zone-scene-travel.md §11.10)要 list。
   - apiGroups: ["agones.dev"]
     resources: ["gameservers"]
-    verbs: ["get", "list"]
-  - apiGroups: ["agones.dev"]
-    resources: ["gameservers/status"]
-    verbs: ["get", "update", "patch"]
+    verbs: ["get", "list", "update"]
 
   # Pod IP 反查:Agones 老版本的 GameServer status 里没有 Pod 地址,
   # 需要按 GameServer 名字 GET 同名 Pod 读 status.podIP。

@@ -195,25 +195,25 @@ Test-Case '没有 AuthProviders:Present 为假;不给参数零差异;线上没�
 
 $DriftCases = @(
     @{ Label = '全部漏传:两个 provider 都关闭,微信还删 Secret'; Live = $LiveFull; Secret = $true; P = @{}
-        Patterns = @('^线上已开 AuthProviders\.WeChat,本次没给 -LoginWeChatAppId:部署后 WeChat 登录随新 Pod 关闭,并删除 Secret login-oauth$',
-            '^线上已开 AuthProviders\.QQ,本次没给 -LoginQQAppId:部署后 QQ 登录随新 Pod 关闭$') },
+        Patterns = @('^AuthProviders\.WeChat is on in the live login ConfigMap and -LoginWeChatAppId was not given: WeChat login is turned off as new Pods come up, and Secret login-oauth is deleted$',
+            '^AuthProviders\.QQ is on in the live login ConfigMap and -LoginQQAppId was not given: QQ login is turned off as new Pods come up$') },
     @{ Label = '只漏传 QQ'; Live = $LiveFull; Secret = $true; P = (Get-Params -Base $FullParams -Remove 'QQAppId')
-        Patterns = @('^线上已开 AuthProviders\.QQ,本次没给 -LoginQQAppId') },
+        Patterns = @('^AuthProviders\.QQ is on in the live login ConfigMap and -LoginQQAppId was not given') },
     @{ Label = '漏传 Endpoint:沙箱改连生产'; Live = $LiveFull; Secret = $true; P = (Get-Params -Base $FullParams -Remove 'WeChatEndpoint')
-        Patterns = @('^AuthProviders\.WeChat\.Endpoint:线上指向自定义 Endpoint\(沙箱\),本次没给 -LoginWeChatEndpoint 会改连生产地址$') },
+        Patterns = @('^AuthProviders\.WeChat\.Endpoint: the live one is a custom Endpoint \(sandbox\) and -LoginWeChatEndpoint was not given, so login switches to the production address$') },
     @{ Label = '新给 Endpoint:生产改连自定义地址'; Live = $LiveQQOnly; P = @{ QQAppId = '100000001'; QQEndpoint = 'https://qq-mock.contract.test' }
-        Patterns = @('^AuthProviders\.QQ\.Endpoint:线上走生产地址,本次 -LoginQQEndpoint 会改连自定义 Endpoint$') },
+        Patterns = @('^AuthProviders\.QQ\.Endpoint: the live one is the production address and -LoginQQEndpoint switches login to a custom Endpoint$') },
     @{ Label = '换了 Endpoint'; Live = $LiveFull; Secret = $true; P = (Get-Params -Base $FullParams -Set @{ WeChatEndpoint = 'https://other-mock.contract.test' })
-        Patterns = @('^AuthProviders\.WeChat\.Endpoint:本次 -LoginWeChatEndpoint 与线上的自定义 Endpoint 不同$') },
+        Patterns = @('^AuthProviders\.WeChat\.Endpoint: -LoginWeChatEndpoint differs from the live custom Endpoint$') },
     @{ Label = '漏传 AllowOpenId:RequireUnionId 翻回 true'; Live = $LiveFull; Secret = $true; P = (Get-Params -Base $FullParams -Remove 'WeChatAllowOpenId')
-        Patterns = @('^AuthProviders\.WeChat\.RequireUnionId:线上 RequireUnionId: false\(按 openid 建账号\),本次没给 -LoginWeChatAllowOpenId 会翻回 true') },
+        Patterns = @('^AuthProviders\.WeChat\.RequireUnionId: the live value is false \(accounts are created by openid\) and -LoginWeChatAllowOpenId was not given, so it goes back to true') },
     @{ Label = '新加 AllowOpenId:RequireUnionId 改成 false'; Live = $LiveFull; Secret = $true; P = (Get-Params -Base $FullParams -Set @{ QQAllowOpenId = $true })
-        Patterns = @('^AuthProviders\.QQ\.RequireUnionId:线上 RequireUnionId 为 true,本次 -LoginQQAllowOpenId 会改成 false') },
+        Patterns = @('^AuthProviders\.QQ\.RequireUnionId: the live value is true and -LoginQQAllowOpenId changes it to false') },
     @{ Label = '换了 AppId'; Live = $LiveFull; Secret = $true; P = (Get-Params -Base $FullParams -Set @{ WeChatAppId = 'wx9999999999999999' })
-        Patterns = @('^AuthProviders\.WeChat\.AppId 与线上不同\(本次 -LoginWeChatAppId 换了应用号\)$') },
+        Patterns = @('^AuthProviders\.WeChat\.AppId differs from the live one \(-LoginWeChatAppId changed the app ID\)$') },
     @{ Label = '线上只开 QQ、本次加开微信'; Live = $LiveQQOnly; P = $FullParams; Patterns = @() },
     @{ Label = 'Secret 残留(ConfigMap 没有微信)、本次不开微信'; Live = $LiveNone; Secret = $true; P = @{}
-        Patterns = @('^namespace 里有 Secret login-oauth\(微信 AppSecret\),login ConfigMap 却没有 AuthProviders\.WeChat[^\r\n]*本次没给 -LoginWeChatAppId 会删掉它$') },
+        Patterns = @('^the namespace has Secret login-oauth \(WeChat AppSecret\) but the login ConfigMap has no AuthProviders\.WeChat[^\r\n]*-LoginWeChatAppId was not given, so it is deleted$') },
     @{ Label = 'Secret 残留、本次开微信'; Live = $LiveNone; Secret = $true; P = @{ WeChatAppId = 'wx0123456789abcdef' }; Patterns = @() },
     @{ Label = '照传全部'; Live = $LiveFull; Secret = $true; P = $FullParams; Patterns = @() }
 )
@@ -234,18 +234,18 @@ $MiniKeepText = '-LoginWeChatMiniGameAppId wxfedcba9876543210 -LoginWeChatMiniGa
 $LiveMini = ConvertFrom-LoginAuthProvidersYaml -LoginYaml (New-LoginYamlWith -AuthYaml (New-AuthYaml -P $MiniParams))
 $MiniDriftCases = @(
     @{ Label = '全部漏传:两个小游戏都关闭,各删自己的 AppSecret Secret'; Live = $LiveMini; P = @{}
-        Patterns = @('^线上已开 AuthProviders\.WeChatMiniGame,本次没给 -LoginWeChatMiniGameAppId:部署后 WeChatMiniGame 登录随新 Pod 关闭,并删除它的 AppSecret Secret$',
-            '^线上已开 AuthProviders\.DouyinMiniGame,本次没给 -LoginDouyinMiniGameAppId:部署后 DouyinMiniGame 登录随新 Pod 关闭,并删除它的 AppSecret Secret$') },
+        Patterns = @('^AuthProviders\.WeChatMiniGame is on in the live login ConfigMap and -LoginWeChatMiniGameAppId was not given: WeChatMiniGame login is turned off as new Pods come up, and its AppSecret Secret is deleted$',
+            '^AuthProviders\.DouyinMiniGame is on in the live login ConfigMap and -LoginDouyinMiniGameAppId was not given: DouyinMiniGame login is turned off as new Pods come up, and its AppSecret Secret is deleted$') },
     @{ Label = '漏传微信小游戏的 Endpoint:沙箱改连生产'; Live = $LiveMini; P = (Get-Params -Base $MiniParams -Remove 'WeChatMiniGameEndpoint')
-        Patterns = @('^AuthProviders\.WeChatMiniGame\.Endpoint:线上指向自定义 Endpoint\(沙箱\),本次没给 -LoginWeChatMiniGameEndpoint 会改连生产地址$') },
+        Patterns = @('^AuthProviders\.WeChatMiniGame\.Endpoint: the live one is a custom Endpoint \(sandbox\) and -LoginWeChatMiniGameEndpoint was not given, so login switches to the production address$') },
     @{ Label = '漏传抖音小游戏的 AllowOpenId:RequireUnionId 翻回 true'; Live = $LiveMini; P = (Get-Params -Base $MiniParams -Remove 'DouyinMiniGameAllowOpenId')
-        Patterns = @('^AuthProviders\.DouyinMiniGame\.RequireUnionId:线上 RequireUnionId: false\(按 openid 建账号\),本次没给 -LoginDouyinMiniGameAllowOpenId 会翻回 true') },
+        Patterns = @('^AuthProviders\.DouyinMiniGame\.RequireUnionId: the live value is false \(accounts are created by openid\) and -LoginDouyinMiniGameAllowOpenId was not given, so it goes back to true') },
     @{ Label = '换了微信小游戏的 AppId'; Live = $LiveMini; P = (Get-Params -Base $MiniParams -Set @{ WeChatMiniGameAppId = 'wx1111111111111111' })
-        Patterns = @('^AuthProviders\.WeChatMiniGame\.AppId 与线上不同\(本次 -LoginWeChatMiniGameAppId 换了应用号\)$') },
+        Patterns = @('^AuthProviders\.WeChatMiniGame\.AppId differs from the live one \(-LoginWeChatMiniGameAppId changed the app ID\)$') },
     @{ Label = '线上只开微信 App 与 QQ、本次加开两个小游戏'; Live = $LiveFull; Secret = $true; P = ($FullParams + $MiniParams); Patterns = @() },
     @{ Label = '线上开着小游戏、本次照传小游戏却漏传微信 App 与 QQ(只报那两段)'; Live = (ConvertFrom-LoginAuthProvidersYaml -LoginYaml (New-LoginYamlWith -AuthYaml (New-AuthYaml -P ($FullParams + $MiniParams))))
         Secret = $true; P = $MiniParams
-        Patterns = @('^线上已开 AuthProviders\.WeChat,本次没给 -LoginWeChatAppId', '^线上已开 AuthProviders\.QQ,本次没给 -LoginQQAppId') },
+        Patterns = @('^AuthProviders\.WeChat is on in the live login ConfigMap and -LoginWeChatAppId was not given', '^AuthProviders\.QQ is on in the live login ConfigMap and -LoginQQAppId was not given') },
     @{ Label = '照传全部小游戏'; Live = $LiveMini; P = $MiniParams; Patterns = @() }
 )
 foreach ($driftCase in $MiniDriftCases) {
@@ -255,7 +255,7 @@ foreach ($driftCase in $MiniDriftCases) {
         foreach ($pattern in $driftCase.Patterns) {
             Assert-True -Condition (@($drift.Drifts | Where-Object { $_ -match $pattern }).Count -eq 1) -Because "恰有一项匹配 /$pattern/(实际: $($drift.Drifts -join ' | '))"
         }
-        Assert-True -Condition (@($drift.Drifts | Where-Object { $_ -match '生成器不生成的 AuthProviders\.(WeChatMiniGame|DouyinMiniGame)' }).Count -eq 0) -Because '两个小游戏段是生成器生成的,不能被当成「本次会丢掉」的未知 provider'
+        Assert-True -Condition (@($drift.Drifts | Where-Object { $_ -match 'AuthProviders\.(WeChatMiniGame|DouyinMiniGame), which the generator does not produce' }).Count -eq 0) -Because '两个小游戏段是生成器生成的,不能被当成「本次会丢掉」的未知 provider'
     }
 }
 
@@ -274,16 +274,16 @@ $LiveIdTokenHandEdited = ConvertFrom-LoginAuthProvidersYaml -LoginYaml (New-Logi
             '  Google:', '    ClientId: "1-abc.apps.googleusercontent.com"', '    RequireUnionId: true') -join "`n"))
 $IdTokenDriftCases = @(
     @{ Label = '全部漏传:两段都关闭,没有 Secret 要删'; Live = $LiveIdToken; P = @{}
-        Patterns = @('^线上已开 AuthProviders\.Apple,本次没给 -LoginAppleClientId:部署后 Apple 登录随新 Pod 关闭$',
-            '^线上已开 AuthProviders\.Google,本次没给 -LoginGoogleClientId:部署后 Google 登录随新 Pod 关闭$') },
+        Patterns = @('^AuthProviders\.Apple is on in the live login ConfigMap and -LoginAppleClientId was not given: Apple login is turned off as new Pods come up$',
+            '^AuthProviders\.Google is on in the live login ConfigMap and -LoginGoogleClientId was not given: Google login is turned off as new Pods come up$') },
     @{ Label = '漏传 Apple 的 Endpoint:沙箱改连生产'; Live = $LiveIdToken; P = (Get-Params -Base $IdTokenParams -Remove 'AppleEndpoint')
-        Patterns = @('^AuthProviders\.Apple\.Endpoint:线上指向自定义 Endpoint\(沙箱\),本次没给 -LoginAppleEndpoint 会改连生产地址$') },
+        Patterns = @('^AuthProviders\.Apple\.Endpoint: the live one is a custom Endpoint \(sandbox\) and -LoginAppleEndpoint was not given, so login switches to the production address$') },
     @{ Label = '换了 Google 的 ClientId'; Live = $LiveIdToken; P = (Get-Params -Base $IdTokenParams -Set @{ GoogleClientId = '2-xyz.apps.googleusercontent.com' })
-        Patterns = @('^AuthProviders\.Google\.ClientId 与线上不同\(本次 -LoginGoogleClientId 换了客户端 ID') },
+        Patterns = @('^AuthProviders\.Google\.ClientId differs from the live one \(-LoginGoogleClientId changed the client ID') },
     @{ Label = '线上 Apple 段写的是 AppId、Google 段带 RequireUnionId:都算生成器不写的键,Apple 的 ClientId 也算不同'; Live = $LiveIdTokenHandEdited
         P = @{ AppleClientId = 'com.example.mmorpg'; GoogleClientId = '1-abc.apps.googleusercontent.com' }
-        Patterns = @('^AuthProviders\.Apple\.ClientId 与线上不同', '^线上 AuthProviders\.Apple 有生成器不写的键\(AppId\),本次部署会丢掉$',
-            '^线上 AuthProviders\.Google 有生成器不写的键\(RequireUnionId\),本次部署会丢掉$') },
+        Patterns = @('^AuthProviders\.Apple\.ClientId differs from the live one', '^AuthProviders\.Apple in the live login ConfigMap has keys the generator does not write \(AppId\); this deployment drops them$',
+            '^AuthProviders\.Google in the live login ConfigMap has keys the generator does not write \(RequireUnionId\); this deployment drops them$') },
     @{ Label = '线上只开微信 App 与 QQ、本次加开 Apple / Google'; Live = $LiveFull; Secret = $true; P = ($FullParams + $IdTokenParams); Patterns = @() },
     @{ Label = '照传全部'; Live = $LiveIdToken; P = $IdTokenParams; Patterns = @() }
 )
@@ -294,7 +294,7 @@ foreach ($driftCase in $IdTokenDriftCases) {
         foreach ($pattern in $driftCase.Patterns) {
             Assert-True -Condition (@($drift.Drifts | Where-Object { $_ -match $pattern }).Count -eq 1) -Because "恰有一项匹配 /$pattern/(实际: $($drift.Drifts -join ' | '))"
         }
-        Assert-True -Condition (@($drift.Drifts | Where-Object { $_ -match '生成器不生成的 AuthProviders\.(Apple|Google)|RequireUnionId:' }).Count -eq 0) -Because 'Apple / Google 是生成器生成的段,也没有 unionid 策略可比'
+        Assert-True -Condition (@($drift.Drifts | Where-Object { $_ -match 'AuthProviders\.(Apple|Google), which the generator does not produce|RequireUnionId:' }).Count -eq 0) -Because 'Apple / Google 是生成器生成的段,也没有 unionid 策略可比'
         # 只查 Apple / Google 的:线上开着微信时,照传串里的 -LoginWeChatAllowOpenId 是该有的(「加开 Apple / Google」那条用例)。
         Assert-NotMatch -Text $drift.KeepArgs -Pattern 'Login(Apple|Google)AllowOpenId' -Because 'Apple / Google 没有 AllowOpenId 参数,照传串里不能出现'
     }
@@ -319,17 +319,17 @@ $LiveRevokeOnGoogle = ConvertFrom-LoginAuthProvidersYaml -LoginYaml (New-LoginYa
             '    PrivateKeyEnv: "MMORPG_LOGIN_APPLE_SIGNIN_PRIVATE_KEY"') -join "`n"))
 $RevokeDriftCases = @(
     @{ Label = '漏传两项:关掉撤销,并删私钥 Secret'; Live = $LiveRevoke; P = @{ AppleClientId = 'com.example.mmorpg' }
-        Patterns = @('^线上 AuthProviders\.Apple 开着注销时的令牌撤销,本次没给 -LoginAppleTeamId / -LoginAppleKeyId:部署后注销的 Apple 账号不再撤销令牌\(只提示手动撤销\),并删除它的私钥 Secret$') },
+        Patterns = @('^AuthProviders\.Apple revokes tokens on account deletion in the live login ConfigMap and -LoginAppleTeamId / -LoginAppleKeyId were not given: deleting an Apple account no longer revokes its token \(the player is only told to revoke it by hand\), and its private key Secret is deleted$') },
     @{ Label = '换了 KeyId(换私钥)'; Live = $LiveRevoke; P = (Get-Params -Base $RevokeParams -Set @{ AppleKeyId = 'KEY9999999' })
-        Patterns = @('^AuthProviders\.Apple\.KeyId 与线上不同\(本次 -LoginAppleKeyId 换了值') },
+        Patterns = @('^AuthProviders\.Apple\.KeyId differs from the live one \(-LoginAppleKeyId changed') },
     @{ Label = '换了 TeamId'; Live = $LiveRevoke; P = (Get-Params -Base $RevokeParams -Set @{ AppleTeamId = 'ZZZZZ99999' })
-        Patterns = @('^AuthProviders\.Apple\.TeamId 与线上不同\(本次 -LoginAppleTeamId 换了值') },
+        Patterns = @('^AuthProviders\.Apple\.TeamId differs from the live one \(-LoginAppleTeamId changed') },
     @{ Label = '整段漏传:Apple 登录随新 Pod 关闭,顺带删私钥 Secret(只报这一项)'; Live = $LiveRevoke; P = @{}
-        Patterns = @('^线上已开 AuthProviders\.Apple,本次没给 -LoginAppleClientId:部署后 Apple 登录随新 Pod 关闭,并删除它的私钥 Secret$') },
+        Patterns = @('^AuthProviders\.Apple is on in the live login ConfigMap and -LoginAppleClientId was not given: Apple login is turned off as new Pods come up, and its private key Secret is deleted$') },
     @{ Label = '线上只开 Apple 登录、本次加开撤销'; Live = $LiveAppleOnly; P = $RevokeParams; Patterns = @() },
     @{ Label = 'Google 段手改带了 TeamId / KeyId:算生成器不写的键(PrivateKeyEnv 是生成器常量,不另报)'; Live = $LiveRevokeOnGoogle
         P = @{ GoogleClientId = '1-abc.apps.googleusercontent.com' }
-        Patterns = @('^线上 AuthProviders\.Google 有生成器不写的键\(TeamId, KeyId\),本次部署会丢掉$') },
+        Patterns = @('^AuthProviders\.Google in the live login ConfigMap has keys the generator does not write \(TeamId, KeyId\); this deployment drops them$') },
     @{ Label = '照传全部'; Live = $LiveRevoke; P = $RevokeParams; Patterns = @() }
 )
 foreach ($driftCase in $RevokeDriftCases) {
@@ -344,12 +344,12 @@ foreach ($driftCase in $RevokeDriftCases) {
     }
 }
 
-Test-Case '照传串(Apple 撤销令牌):线上开着撤销、本次全部漏传时还原 ClientId / TeamId / KeyId;形状不对的值写 <见 ConfigMap>;经 JSON 往返后判定不变' {
+Test-Case '照传串(Apple 撤销令牌):线上开着撤销、本次全部漏传时还原 ClientId / TeamId / KeyId;形状不对的值写 <see ConfigMap>;经 JSON 往返后判定不变' {
     Assert-Equal -Expected $RevokeKeepText -Actual (Get-Drift -Live $LiveRevoke).KeepArgs -Because '照传串 = 线上现状对应的参数,撤销两项紧跟 Apple 的标识'
     $handEdited = ConvertFrom-LoginAuthProvidersYaml -LoginYaml (New-LoginYamlWith -AuthYaml (@('AuthProviders:', '  Apple:',
                 '    ClientId: "com.example.mmorpg"', '    TeamId: "abc;rm -rf"', '    KeyId: "KEY0123456"') -join "`n"))
     $drift = Get-Drift -Live $handEdited
-    Assert-Equal -Expected '-LoginAppleClientId com.example.mmorpg -LoginAppleTeamId <见 ConfigMap> -LoginAppleKeyId KEY0123456' -Actual $drift.KeepArgs -Because '不是 10 位 [A-Z0-9] 的值不回显,也不让人照抄'
+    Assert-Equal -Expected '-LoginAppleClientId com.example.mmorpg -LoginAppleTeamId <see ConfigMap> -LoginAppleKeyId KEY0123456' -Actual $drift.KeepArgs -Because '不是 10 位 [A-Z0-9] 的值不回显,也不让人照抄'
     Assert-NotMatch -Text (($drift.Drifts -join "`n") + "`n" + $drift.KeepArgs) -Pattern ';rm' -Because '报错与照传串都不回显手改进去的文本'
     $restored = [pscustomobject]@{ Live = $LiveRevoke } | ConvertTo-Json -Depth 6 | ConvertFrom-Json
     $p = @{ AppleClientId = 'com.example.mmorpg' }
@@ -371,21 +371,21 @@ $LivePassportNoAdmin = ConvertFrom-LoginAuthProvidersYaml -LoginYaml (New-LoginY
             '  Passport:', '    Issuer: "https://passport.contract.test"', '    ClientId: "contract-game-client"') -join "`n"))
 $PassportDriftCases = @(
     @{ Label = '整段漏传:通行证登录随新 Pod 关闭,并删管理凭据 Secret(只报这一项)'; Live = $LivePassport; P = @{}
-        Patterns = @('^线上已开 AuthProviders\.Passport,本次没给 -LoginPassportClientId:部署后 Passport 登录随新 Pod 关闭,并删除它的管理凭据 Secret$') },
+        Patterns = @('^AuthProviders\.Passport is on in the live login ConfigMap and -LoginPassportClientId was not given: Passport login is turned off as new Pods come up, and its admin credential Secret is deleted$') },
     @{ Label = '换了 Issuer(换签发方)'; Live = $LivePassport; P = (Get-Params -Base $PassportParams -Set @{ PassportIssuer = 'https://passport-other.contract.test' })
-        Patterns = @('^AuthProviders\.Passport\.Issuer 与线上不同\(本次 -LoginPassportIssuer 换了签发方') },
+        Patterns = @('^AuthProviders\.Passport\.Issuer differs from the live one \(-LoginPassportIssuer changed the issuer') },
     @{ Label = '换了 ClientId'; Live = $LivePassport; P = (Get-Params -Base $PassportParams -Set @{ PassportClientId = 'contract-other-client' })
-        Patterns = @('^AuthProviders\.Passport\.ClientId 与线上不同\(本次 -LoginPassportClientId 换了客户端 ID') },
+        Patterns = @('^AuthProviders\.Passport\.ClientId differs from the live one \(-LoginPassportClientId changed the client ID') },
     @{ Label = '换了 AdminClientId(换管理应用)'; Live = $LivePassport; P = (Get-Params -Base $PassportParams -Set @{ PassportAdminClientId = 'contract-other-server' })
-        Patterns = @('^AuthProviders\.Passport\.AdminClientId 与线上不同\(本次 -LoginPassportAdminClientId 换了管理应用') },
+        Patterns = @('^AuthProviders\.Passport\.AdminClientId differs from the live one \(-LoginPassportAdminClientId changed the admin application') },
     @{ Label = '漏传 Endpoint:内网基址被丢掉'; Live = $LivePassport; P = (Get-Params -Base $PassportParams -Remove 'PassportEndpoint')
-        Patterns = @('^AuthProviders\.Passport\.Endpoint:线上指向自定义 Endpoint\(沙箱\),本次没给 -LoginPassportEndpoint 会改连生产地址$') },
+        Patterns = @('^AuthProviders\.Passport\.Endpoint: the live one is a custom Endpoint \(sandbox\) and -LoginPassportEndpoint was not given, so login switches to the production address$') },
     @{ Label = '线上只开微信 App 与 QQ、本次加开官方通行证'; Live = $LiveFull; Secret = $true; P = ($FullParams + $PassportParams); Patterns = @() },
     @{ Label = '线上的 Passport 段没写 AdminClientId(手改)、本次补上:不算差异'; Live = $LivePassportNoAdmin
         P = (Get-Params -Base $PassportParams -Remove 'PassportEndpoint'); Patterns = @() },
     @{ Label = 'Google 段手改带了 Issuer / AdminClientId:算生成器不写的键(AdminClientSecretEnv 是生成器常量,不另报)'; Live = $LivePassportOnGoogle
         P = @{ GoogleClientId = '1-abc.apps.googleusercontent.com' }
-        Patterns = @('^线上 AuthProviders\.Google 有生成器不写的键\(Issuer, AdminClientId\),本次部署会丢掉$') },
+        Patterns = @('^AuthProviders\.Google in the live login ConfigMap has keys the generator does not write \(Issuer, AdminClientId\); this deployment drops them$') },
     @{ Label = '照传全部'; Live = $LivePassport; P = $PassportParams; Patterns = @() }
 )
 foreach ($driftCase in $PassportDriftCases) {
@@ -396,17 +396,17 @@ foreach ($driftCase in $PassportDriftCases) {
         foreach ($pattern in $driftCase.Patterns) {
             Assert-True -Condition (@($drift.Drifts | Where-Object { $_ -match $pattern }).Count -eq 1) -Because "恰有一项匹配 /$pattern/(实际: $($drift.Drifts -join ' | '))"
         }
-        Assert-True -Condition (@($drift.Drifts | Where-Object { $_ -match '生成器不生成的 AuthProviders\.Passport|RequireUnionId:' }).Count -eq 0) -Because 'Passport 是生成器生成的段,也没有 unionid 策略可比'
+        Assert-True -Condition (@($drift.Drifts | Where-Object { $_ -match 'AuthProviders\.Passport, which the generator does not produce|RequireUnionId:' }).Count -eq 0) -Because 'Passport 是生成器生成的段,也没有 unionid 策略可比'
         Assert-NotMatch -Text ($drift.Drifts -join "`n") -Pattern 'contract\.test|contract-game|contract-other' -Because '差异文本只点键名与参数名,不回显值'
     }
 }
 
-Test-Case '照传串(官方通行证):线上开着、本次全部漏传时还原 ClientId / Endpoint / Issuer / AdminClientId;形状不对的值写 <见 ConfigMap>;经 JSON 往返后判定不变' {
+Test-Case '照传串(官方通行证):线上开着、本次全部漏传时还原 ClientId / Endpoint / Issuer / AdminClientId;形状不对的值写 <see ConfigMap>;经 JSON 往返后判定不变' {
     Assert-Equal -Expected $PassportKeepText -Actual (Get-Drift -Live $LivePassport).KeepArgs -Because '照传串 = 线上现状对应的参数,Issuer 与 AdminClientId 跟在通行证的标识与 Endpoint 之后'
     $handEdited = ConvertFrom-LoginAuthProvidersYaml -LoginYaml (New-LoginYamlWith -AuthYaml (@('AuthProviders:', '  Passport:',
                 '    Issuer: "https://ops:hunter2pw@passport.contract.test/"', '    ClientId: "contract-game-client"', '    AdminClientId: "srv;rm -rf"') -join "`n"))
     $drift = Get-Drift -Live $handEdited
-    Assert-Equal -Expected '-LoginPassportClientId contract-game-client -LoginPassportIssuer <见 ConfigMap> -LoginPassportAdminClientId <见 ConfigMap>' -Actual $drift.KeepArgs -Because '带用户信息或末尾 / 的 Issuer、带 shell 元字符的 AdminClientId 不回显,也不让人照抄'
+    Assert-Equal -Expected '-LoginPassportClientId contract-game-client -LoginPassportIssuer <see ConfigMap> -LoginPassportAdminClientId <see ConfigMap>' -Actual $drift.KeepArgs -Because '带用户信息或末尾 / 的 Issuer、带 shell 元字符的 AdminClientId 不回显,也不让人照抄'
     Assert-NotMatch -Text (($drift.Drifts -join "`n") + "`n" + $drift.KeepArgs) -Pattern 'hunter2pw|;rm' -Because '报错与照传串都不回显手改进去的文本'
     $restored = [pscustomobject]@{ Live = $LivePassport } | ConvertTo-Json -Depth 6 | ConvertFrom-Json
     $p = Get-Params -Base $PassportParams -Set @{ PassportIssuer = 'https://passport-other.contract.test' }
@@ -425,19 +425,19 @@ Test-Case '照传串只按线上现状拼,与本次参数无关(全部漏传时�
 # ─────────────────────────────────────────────────────────────────
 
 $ParseErrorCases = @(
-    @{ Label = 'flow 写法'; Yaml = 'AuthProviders: { WeChat: { AppId: "wx1" } }'; Error = '第 \d+ 行:AuthProviders 不是块映射' },
-    @{ Label = '顶格 AuthProviders 出现两次'; Yaml = "AuthProviders:`n  QQ:`n    AppId: `"1`"`nAuthProviders:`n  QQ:`n    AppId: `"2`""; Error = '顶格 AuthProviders 出现 2 次' },
-    @{ Label = '制表符缩进'; Yaml = "AuthProviders:`n`tQQ:`n`t`tAppId: `"1`""; Error = '第 \d+ 行:制表符缩进' },
-    @{ Label = 'RequireUnionId 带引号(是字符串,login 解析 bool 时拒启)'; Yaml = "AuthProviders:`n  QQ:`n    AppId: `"1`"`n    RequireUnionId: `"false`""; Error = 'AuthProviders\.QQ\.RequireUnionId 不是裸 true / false' },
-    @{ Label = '带转义的引号串'; Yaml = "AuthProviders:`n  WeChat:`n    AppId: `"wx\`"1`""; Error = 'AuthProviders\.WeChat\.AppId 的值认不出' },
-    @{ Label = '同一 provider 下重复的键'; Yaml = "AuthProviders:`n  QQ:`n    AppId: `"1`"`n    AppId: `"2`""; Error = 'AuthProviders\.QQ\.AppId 出现多次' },
-    @{ Label = '同一 provider 出现两次'; Yaml = "AuthProviders:`n  QQ:`n    AppId: `"1`"`n  QQ:`n    AppId: `"2`""; Error = 'AuthProviders\.QQ 出现多次' },
-    @{ Label = '三格缩进'; Yaml = "AuthProviders:`n   QQ:`n    AppId: `"1`""; Error = '形状认不出' },
+    @{ Label = 'flow 写法'; Yaml = 'AuthProviders: { WeChat: { AppId: "wx1" } }'; Error = 'line \d+: AuthProviders is not a block mapping' },
+    @{ Label = '顶格 AuthProviders 出现两次'; Yaml = "AuthProviders:`n  QQ:`n    AppId: `"1`"`nAuthProviders:`n  QQ:`n    AppId: `"2`""; Error = 'top-level AuthProviders appears 2 times' },
+    @{ Label = '制表符缩进'; Yaml = "AuthProviders:`n`tQQ:`n`t`tAppId: `"1`""; Error = 'line \d+: tab indentation' },
+    @{ Label = 'RequireUnionId 带引号(是字符串,login 解析 bool 时拒启)'; Yaml = "AuthProviders:`n  QQ:`n    AppId: `"1`"`n    RequireUnionId: `"false`""; Error = 'AuthProviders\.QQ\.RequireUnionId is not a bare true / false' },
+    @{ Label = '带转义的引号串'; Yaml = "AuthProviders:`n  WeChat:`n    AppId: `"wx\`"1`""; Error = 'the value of AuthProviders\.WeChat\.AppId cannot be read' },
+    @{ Label = '同一 provider 下重复的键'; Yaml = "AuthProviders:`n  QQ:`n    AppId: `"1`"`n    AppId: `"2`""; Error = 'AuthProviders\.QQ\.AppId appears more than once' },
+    @{ Label = '同一 provider 出现两次'; Yaml = "AuthProviders:`n  QQ:`n    AppId: `"1`"`n  QQ:`n    AppId: `"2`""; Error = 'AuthProviders\.QQ appears more than once' },
+    @{ Label = '三格缩进'; Yaml = "AuthProviders:`n   QQ:`n    AppId: `"1`""; Error = 'unrecognised shape inside AuthProviders' },
     # login(go-zero conf)读配置不区分大小写:下面两种写法在 login 里照样开着 QQ,解析器只认生成器写法,必须判不出,不能当成没开。
-    @{ Label = '顶格键小写(login 照样生效)'; Yaml = "authProviders:`n  QQ:`n    AppId: `"1`""; Error = '第 \d+ 行:顶格键 AuthProviders 的大小写或引号不是生成器的写法' },
-    @{ Label = '顶格键带引号(login 照样生效)'; Yaml = "`"AuthProviders`":`n  QQ:`n    AppId: `"1`""; Error = '第 \d+ 行:顶格键 AuthProviders 的大小写或引号不是生成器的写法' },
+    @{ Label = '顶格键小写(login 照样生效)'; Yaml = "authProviders:`n  QQ:`n    AppId: `"1`""; Error = 'line \d+: the top-level key AuthProviders is not spelled the way the generator writes it' },
+    @{ Label = '顶格键带引号(login 照样生效)'; Yaml = "`"AuthProviders`":`n  QQ:`n    AppId: `"1`""; Error = 'line \d+: the top-level key AuthProviders is not spelled the way the generator writes it' },
     # 两种标识键同时出现:login 按 provider 只认其中一种,另一种静默忽略,判不出操作者想要哪一个。
-    @{ Label = '同一 provider 同时写 AppId 与 ClientId'; Yaml = "AuthProviders:`n  Apple:`n    ClientId: `"com.example.game`"`n    AppId: `"com.example.other`""; Error = '第 \d+ 行:AuthProviders\.Apple 同时写了 AppId 与 ClientId' }
+    @{ Label = '同一 provider 同时写 AppId 与 ClientId'; Yaml = "AuthProviders:`n  Apple:`n    ClientId: `"com.example.game`"`n    AppId: `"com.example.other`""; Error = 'line \d+: AuthProviders\.Apple has both AppId and ClientId' }
 )
 foreach ($parseCase in $ParseErrorCases) {
     Test-Case "认不出的形状:$($parseCase.Label) → Errors 非空,差异里整体算一项「判不出」(fail-closed)" {
@@ -445,7 +445,7 @@ foreach ($parseCase in $ParseErrorCases) {
         Assert-True -Condition $live.Present -Because '有 AuthProviders 键'
         Assert-True -Condition (@($live.Errors | Where-Object { $_ -match $parseCase.Error }).Count -ge 1) -Because "Errors 要点名 /$($parseCase.Error)/(实际: $(@($live.Errors) -join ' | '))"
         $drift = Get-Drift -Live $live -P @{ QQAppId = '1'; WeChatAppId = 'wx1' }
-        Assert-True -Condition (@($drift.Drifts | Where-Object { $_ -match '^线上 login ConfigMap 的 AuthProviders 段认不出\(' }).Count -eq 1) -Because "判不出要算一项差异,不能当成没开第三方登录(实际: $($drift.Drifts -join ' | '))"
+        Assert-True -Condition (@($drift.Drifts | Where-Object { $_ -match '^the AuthProviders section of the live login ConfigMap cannot be read \(' }).Count -eq 1) -Because "判不出要算一项差异,不能当成没开第三方登录(实际: $($drift.Drifts -join ' | '))"
     }
 }
 
@@ -456,22 +456,22 @@ Test-Case '生成器不写的键(含内联 AppSecret)与 provider:各算一项�
     Assert-Equal -Expected 0 -Actual @($live.Errors).Count -Because "形状本身认得出(错误: $(@($live.Errors) -join ' | '))"
     $drift = Get-Drift -Live $live -Secret $true -P @{ WeChatAppId = 'wx0123456789abcdef' }
     Assert-Equal -Expected 2 -Actual $drift.Drifts.Count -Because "逐项计数(实际: $($drift.Drifts -join ' | '))"
-    Assert-True -Condition (@($drift.Drifts | Where-Object { $_ -ceq '线上 AuthProviders.WeChat 有生成器不写的键(AppSecret),本次部署会丢掉' }).Count -eq 1) -Because '未知键按名字列出'
-    Assert-True -Condition (@($drift.Drifts | Where-Object { $_ -ceq '线上有生成器不生成的 AuthProviders.Steam,本次部署会丢掉' }).Count -eq 1) -Because '未知 provider 按名字列出'
+    Assert-True -Condition (@($drift.Drifts | Where-Object { $_ -ceq 'AuthProviders.WeChat in the live login ConfigMap has keys the generator does not write (AppSecret); this deployment drops them' }).Count -eq 1) -Because '未知键按名字列出'
+    Assert-True -Condition (@($drift.Drifts | Where-Object { $_ -ceq 'the live login ConfigMap has AuthProviders.Steam, which the generator does not produce; this deployment drops it' }).Count -eq 1) -Because '未知 provider 按名字列出'
     Assert-NotMatch -Text (($drift.Drifts -join "`n") + "`n" + $drift.KeepArgs + "`n" + (@($live.Errors) -join "`n")) -Pattern 'inline-secret-must-not-echo|contract-guard-secret-never-echoed' -Because '报错、照传串、解析错误都不回显值'
 }
 
-Test-Case '照传串只在值落进安全字符集时回显:带空白 / 分号的 AppId、带用户信息或 shell 元字符的 Endpoint 一律写 <见 ConfigMap>' {
+Test-Case '照传串只在值落进安全字符集时回显:带空白 / 分号的 AppId、带用户信息或 shell 元字符的 Endpoint 一律写 <see ConfigMap>' {
     $yaml = @('AuthProviders:', '  WeChat:', '    AppId: "wx 01;rm"', '    Endpoint: "https://user:pw@wechat-mock.contract.test"') -join "`n"
     $live = ConvertFrom-LoginAuthProvidersYaml -LoginYaml (New-LoginYamlWith -AuthYaml $yaml)
     $drift = Get-Drift -Live $live
-    Assert-Equal -Expected '-LoginWeChatAppId <见 ConfigMap> -LoginWeChatEndpoint <见 ConfigMap>' -Actual $drift.KeepArgs -Because '手改进去的任意文本不打进日志'
+    Assert-Equal -Expected '-LoginWeChatAppId <see ConfigMap> -LoginWeChatEndpoint <see ConfigMap>' -Actual $drift.KeepArgs -Because '手改进去的任意文本不打进日志'
     Assert-NotMatch -Text (($drift.Drifts -join "`n") + "`n" + $drift.KeepArgs) -Pattern 'user:pw|;rm' -Because '报错同样不回显'
     # 照传串是让人照抄的:Endpoint 只按 k8s_deploy.ps1 参数门禁的同一形状回显,shell 元字符、查询串一律不回显。
     foreach ($endpoint in @('https://a.contract.test/;rm', 'https://a.contract.test/$(x)', 'https://a.contract.test/p|q', 'https://a.contract.test/?q=1')) {
         $metaLive = ConvertFrom-LoginAuthProvidersYaml -LoginYaml (New-LoginYamlWith -AuthYaml (@('AuthProviders:', '  QQ:', '    AppId: "100000001"', "    Endpoint: `"$endpoint`"") -join "`n"))
         $metaDrift = Get-Drift -Live $metaLive
-        Assert-Equal -Expected '-LoginQQAppId 100000001 -LoginQQEndpoint <见 ConfigMap>' -Actual $metaDrift.KeepArgs -Because "Endpoint '$endpoint' 不在参数门禁的形状里,不回显"
+        Assert-Equal -Expected '-LoginQQAppId 100000001 -LoginQQEndpoint <see ConfigMap>' -Actual $metaDrift.KeepArgs -Because "Endpoint '$endpoint' 不在参数门禁的形状里,不回显"
     }
 }
 
@@ -500,9 +500,9 @@ $LiveStateCases = @(
             Assert-Equal -Expected 0 -Actual (Get-Drift -Live $s.Live -Secret $s.OAuthSecretPresent -P $FullParams).Drifts.Count -Because '读回的现状与渲染它的参数一致'
         } },
     @{ Label = 'ConfigMap 返回不是 JSON'; ConfigMap = @{ Stdout = 'not-json{' }; Secret = @{ Stdout = '' }
-        Expect = { param($s) Assert-True -Condition ($s.ConfigMapPresent -and @($s.Live.Errors | Where-Object { $_ -match '返回不是 JSON' }).Count -eq 1) -Because '判不出,交给调用方 fail-closed' } },
+        Expect = { param($s) Assert-True -Condition ($s.ConfigMapPresent -and @($s.Live.Errors | Where-Object { $_ -match 'did not come back as JSON' }).Count -eq 1) -Because '判不出,交给调用方 fail-closed' } },
     @{ Label = 'ConfigMap 没有 login.yaml 键'; ConfigMap = @{ Stdout = (New-LoginConfigMapJson -LoginYaml '' -WithoutConfigKey) }; Secret = @{ Stdout = '' }
-        Expect = { param($s) Assert-True -Condition ($s.ConfigMapPresent -and @($s.Live.Errors | Where-Object { $_ -match '没有 data\.login\.yaml' }).Count -eq 1) -Because '判不出,交给调用方 fail-closed' } }
+        Expect = { param($s) Assert-True -Condition ($s.ConfigMapPresent -and @($s.Live.Errors | Where-Object { $_ -match 'has no data\.login\.yaml' }).Count -eq 1) -Because '判不出,交给调用方 fail-closed' } }
 )
 foreach ($liveCase in $LiveStateCases) {
     Test-Case "Get-LoginAuthProviderLiveState:$($liveCase.Label)" {
@@ -575,8 +575,8 @@ Test-Case 'k8s_deploy 防误关闸:全部 zone 判完再一次拒绝(只列有�
     try { Assert-LoginAuthProviderClusterState -Zones $zones } catch { $errorText = $_.Exception.Message }
     Assert-Match -Text $errorText -Pattern 'login 第三方登录现状预检失败\(2 个 zone\),未做任何写操作' -Because '有差异的 zone 逐个计数,一次拒绝'
     Assert-Equal -Expected 2 -Actual @([regex]::Matches($errorText, '(?m)^  - zone ')).Count -Because '每个有差异的 zone 一行'
-    Assert-Match -Text $errorText -Pattern ('zone z1\(namespace=mmorpg-zone-z1\):线上已开 AuthProviders\.WeChat[^\r\n]*要保持现状请照传 ' + [regex]::Escape($FullKeepText) + ';确认要关闭或改动请加 -ConfirmLoginAuthProviderChange') -Because 'z1 漏传两个 provider,给出照传串与确认开关'
-    Assert-Match -Text $errorText -Pattern 'zone z3\(namespace=mmorpg-zone-z3\):线上已开 AuthProviders\.QQ[^\r\n]*要保持现状请照传 -LoginQQAppId 100000001;' -Because 'z3 只开了 QQ'
+    Assert-Match -Text $errorText -Pattern ('zone z1 \(namespace=mmorpg-zone-z1\): AuthProviders\.WeChat is on[^\r\n]*To keep it as it is pass ' + [regex]::Escape($FullKeepText) + '; to switch it off or change it on purpose add -ConfirmLoginAuthProviderChange') -Because 'z1 漏传两个 provider,给出照传串与确认开关'
+    Assert-Match -Text $errorText -Pattern 'zone z3 \(namespace=mmorpg-zone-z3\): AuthProviders\.QQ is on[^\r\n]*To keep it as it is pass -LoginQQAppId 100000001;' -Because 'z3 只开了 QQ'
     Assert-NotMatch -Text $errorText -Pattern 'zone z2' -Because 'z2 没开第三方登录,不列'
     Assert-Equal -Expected 6 -Actual $calls.Count -Because '三个 zone 都判完再拒绝(all-up 逐 zone 部署,不能留下前几个 zone 已关掉、后面才被拒的半截部署)'
 
@@ -585,7 +585,7 @@ Test-Case 'k8s_deploy 防误关闸:全部 zone 判完再一次拒绝(只列有�
     $records = @(Assert-LoginAuthProviderClusterState -Zones $zones 3>&1)
     $warnings = @($records | Where-Object { $_ -is [System.Management.Automation.WarningRecord] } | ForEach-Object { $_.Message })
     Assert-Equal -Expected 2 -Actual $warnings.Count -Because '确认后不拒绝,每个有差异的 zone 告警一次'
-    Assert-True -Condition (@($warnings | Where-Object { $_ -match '^\[login-auth\] -ConfirmLoginAuthProviderChange supplied; allowed: zone z1\(' }).Count -eq 1) -Because '告警写明放行的是什么'
+    Assert-True -Condition (@($warnings | Where-Object { $_ -match '^\[login-auth\] -ConfirmLoginAuthProviderChange supplied; allowed: zone z1 \(' }).Count -eq 1) -Because '告警写明放行的是什么'
 
     $ConfirmLoginAuthProviderChange = [switch]$false
     $LoginWeChatAppId = $FullParams.WeChatAppId; $LoginWeChatEndpoint = $FullParams.WeChatEndpoint; $LoginWeChatAllowOpenId = [switch]$true
@@ -621,7 +621,7 @@ Test-Case 'k8s_deploy 防误关闸(小游戏):线上开着小游戏、本次漏�
     $errorText = ''
     try { Assert-LoginAuthProviderClusterState -Zones $zones } catch { $errorText = $_.Exception.Message }
     Assert-Match -Text $errorText -Pattern 'login 第三方登录现状预检失败\(1 个 zone\),未做任何写操作' -Because '漏传两个小游戏的参数要拒绝'
-    Assert-Match -Text $errorText -Pattern ('线上已开 AuthProviders\.WeChatMiniGame[^\r\n]*要保持现状请照传 ' + [regex]::Escape($MiniKeepText) + ';确认要关闭或改动请加 -ConfirmLoginAuthProviderChange') -Because '报错给出小游戏的照传串与确认开关'
+    Assert-Match -Text $errorText -Pattern ('AuthProviders\.WeChatMiniGame is on[^\r\n]*To keep it as it is pass ' + [regex]::Escape($MiniKeepText) + '; to switch it off or change it on purpose add -ConfirmLoginAuthProviderChange') -Because '报错给出小游戏的照传串与确认开关'
 
     $LoginWeChatMiniGameAppId = $MiniParams.WeChatMiniGameAppId; $LoginWeChatMiniGameEndpoint = $MiniParams.WeChatMiniGameEndpoint
     $LoginDouyinMiniGameAppId = $MiniParams.DouyinMiniGameAppId; $LoginDouyinMiniGameAllowOpenId = [switch]$true
@@ -631,7 +631,7 @@ Test-Case 'k8s_deploy 防误关闸(小游戏):线上开着小游戏、本次漏�
     $LoginDouyinMiniGameAllowOpenId = [switch]$false
     $errorText = ''
     try { Assert-LoginAuthProviderClusterState -Zones $zones } catch { $errorText = $_.Exception.Message }
-    Assert-Match -Text $errorText -Pattern 'AuthProviders\.DouyinMiniGame\.RequireUnionId:线上 RequireUnionId: false' -Because '漏传 -LoginDouyinMiniGameAllowOpenId 同样拒绝(开关的值确实传进了判据)'
+    Assert-Match -Text $errorText -Pattern 'AuthProviders\.DouyinMiniGame\.RequireUnionId: the live value is false' -Because '漏传 -LoginDouyinMiniGameAllowOpenId 同样拒绝(开关的值确实传进了判据)'
     Assert-NotMatch -Text $errorText -Pattern 'AuthProviders\.WeChatMiniGame' -Because '微信小游戏照传了,不报'
 }
 
@@ -658,7 +658,7 @@ Test-Case 'k8s_deploy 防误关闸(Apple / Google):线上开着这两段、本�
     $errorText = ''
     try { Assert-LoginAuthProviderClusterState -Zones $zones } catch { $errorText = $_.Exception.Message }
     Assert-Match -Text $errorText -Pattern 'login 第三方登录现状预检失败\(1 个 zone\),未做任何写操作' -Because '漏传 Apple / Google 的参数要拒绝'
-    Assert-Match -Text $errorText -Pattern ('线上已开 AuthProviders\.Apple[^\r\n]*要保持现状请照传 ' + [regex]::Escape($IdTokenKeepText) + ';确认要关闭或改动请加 -ConfirmLoginAuthProviderChange') -Because '报错给出 Apple / Google 的照传串与确认开关'
+    Assert-Match -Text $errorText -Pattern ('AuthProviders\.Apple is on[^\r\n]*To keep it as it is pass ' + [regex]::Escape($IdTokenKeepText) + '; to switch it off or change it on purpose add -ConfirmLoginAuthProviderChange') -Because '报错给出 Apple / Google 的照传串与确认开关'
 
     $LoginAppleClientId = $IdTokenParams.AppleClientId; $LoginAppleEndpoint = $IdTokenParams.AppleEndpoint
     $LoginGoogleClientId = $IdTokenParams.GoogleClientId
@@ -668,7 +668,7 @@ Test-Case 'k8s_deploy 防误关闸(Apple / Google):线上开着这两段、本�
     $LoginGoogleClientId = '2-xyz.apps.googleusercontent.com'
     $errorText = ''
     try { Assert-LoginAuthProviderClusterState -Zones $zones } catch { $errorText = $_.Exception.Message }
-    Assert-Match -Text $errorText -Pattern 'AuthProviders\.Google\.ClientId 与线上不同' -Because '换了 -LoginGoogleClientId 同样拒绝(参数确实传进了判据)'
+    Assert-Match -Text $errorText -Pattern 'AuthProviders\.Google\.ClientId differs from the live one' -Because '换了 -LoginGoogleClientId 同样拒绝(参数确实传进了判据)'
     Assert-NotMatch -Text $errorText -Pattern 'AuthProviders\.Apple' -Because 'Apple 照传了,不报'
 }
 
@@ -696,7 +696,7 @@ Test-Case 'k8s_deploy 防误关闸(Apple 撤销令牌):线上开着撤销、本�
     $errorText = ''
     try { Assert-LoginAuthProviderClusterState -Zones $zones } catch { $errorText = $_.Exception.Message }
     Assert-Match -Text $errorText -Pattern 'login 第三方登录现状预检失败\(1 个 zone\),未做任何写操作' -Because '漏传撤销两项要拒绝(会关掉撤销、删掉私钥 Secret)'
-    Assert-Match -Text $errorText -Pattern ('线上 AuthProviders\.Apple 开着注销时的令牌撤销[^\r\n]*要保持现状请照传 ' + [regex]::Escape($RevokeKeepText) + ';确认要关闭或改动请加 -ConfirmLoginAuthProviderChange') -Because '报错给出含撤销两项的照传串与确认开关'
+    Assert-Match -Text $errorText -Pattern ('AuthProviders\.Apple revokes tokens on account deletion[^\r\n]*To keep it as it is pass ' + [regex]::Escape($RevokeKeepText) + '; to switch it off or change it on purpose add -ConfirmLoginAuthProviderChange') -Because '报错给出含撤销两项的照传串与确认开关'
 
     $LoginAppleTeamId = $RevokeParams.AppleTeamId; $LoginAppleKeyId = $RevokeParams.AppleKeyId
     $kept = @(Assert-LoginAuthProviderClusterState -Zones $zones 3>&1)
@@ -705,7 +705,7 @@ Test-Case 'k8s_deploy 防误关闸(Apple 撤销令牌):线上开着撤销、本�
     $LoginAppleKeyId = 'KEY9999999'
     $errorText = ''
     try { Assert-LoginAuthProviderClusterState -Zones $zones } catch { $errorText = $_.Exception.Message }
-    Assert-Match -Text $errorText -Pattern 'AuthProviders\.Apple\.KeyId 与线上不同' -Because '换了 -LoginAppleKeyId 同样拒绝(参数确实传进了判据)'
+    Assert-Match -Text $errorText -Pattern 'AuthProviders\.Apple\.KeyId differs from the live one' -Because '换了 -LoginAppleKeyId 同样拒绝(参数确实传进了判据)'
     Assert-NotMatch -Text $errorText -Pattern 'AuthProviders\.Apple\.TeamId' -Because 'TeamId 照传了,不报'
 }
 
@@ -734,7 +734,7 @@ Test-Case 'k8s_deploy 防误关闸(官方通行证):线上开着、本次漏传�
     $errorText = ''
     try { Assert-LoginAuthProviderClusterState -Zones $zones } catch { $errorText = $_.Exception.Message }
     Assert-Match -Text $errorText -Pattern 'login 第三方登录现状预检失败\(1 个 zone\),未做任何写操作' -Because '漏传官方通行证的参数要拒绝(会关掉通行证登录、删掉管理凭据 Secret)'
-    Assert-Match -Text $errorText -Pattern ('线上已开 AuthProviders\.Passport[^\r\n]*要保持现状请照传 ' + [regex]::Escape($PassportKeepText) + ';确认要关闭或改动请加 -ConfirmLoginAuthProviderChange') -Because '报错给出官方通行证的照传串与确认开关'
+    Assert-Match -Text $errorText -Pattern ('AuthProviders\.Passport is on[^\r\n]*To keep it as it is pass ' + [regex]::Escape($PassportKeepText) + '; to switch it off or change it on purpose add -ConfirmLoginAuthProviderChange') -Because '报错给出官方通行证的照传串与确认开关'
 
     $LoginPassportIssuer = $PassportParams.PassportIssuer; $LoginPassportClientId = $PassportParams.PassportClientId
     $LoginPassportEndpoint = $PassportParams.PassportEndpoint; $LoginPassportAdminClientId = $PassportParams.PassportAdminClientId
@@ -743,10 +743,10 @@ Test-Case 'k8s_deploy 防误关闸(官方通行证):线上开着、本次漏传�
 
     # 四个参数逐个改掉一个:每次只报被改的那一项,证明它们各自传进了判据。
     $changes = @(
-        @{ Name = 'LoginPassportIssuer'; Value = 'https://passport-other.contract.test'; Pattern = 'AuthProviders\.Passport\.Issuer 与线上不同' }
-        @{ Name = 'LoginPassportClientId'; Value = 'contract-other-client'; Pattern = 'AuthProviders\.Passport\.ClientId 与线上不同' }
-        @{ Name = 'LoginPassportEndpoint'; Value = ''; Pattern = 'AuthProviders\.Passport\.Endpoint:线上指向自定义 Endpoint' }
-        @{ Name = 'LoginPassportAdminClientId'; Value = 'contract-other-server'; Pattern = 'AuthProviders\.Passport\.AdminClientId 与线上不同' }
+        @{ Name = 'LoginPassportIssuer'; Value = 'https://passport-other.contract.test'; Pattern = 'AuthProviders\.Passport\.Issuer differs from the live one' }
+        @{ Name = 'LoginPassportClientId'; Value = 'contract-other-client'; Pattern = 'AuthProviders\.Passport\.ClientId differs from the live one' }
+        @{ Name = 'LoginPassportEndpoint'; Value = ''; Pattern = 'AuthProviders\.Passport\.Endpoint: the live one is a custom Endpoint' }
+        @{ Name = 'LoginPassportAdminClientId'; Value = 'contract-other-server'; Pattern = 'AuthProviders\.Passport\.AdminClientId differs from the live one' }
     )
     foreach ($change in $changes) {
         $original = Get-Variable -Name $change.Name -ValueOnly

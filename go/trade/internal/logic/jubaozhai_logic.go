@@ -54,6 +54,7 @@ type Deps struct {
 	Commerce        *commerce.Engine
 	Credits         *commerce.SellerCreditService
 	ReferencePrices commerce.ReferencePriceReader
+	MarketDepth     *commerce.MarketDepthReader
 	Mall            *commerce.Mall
 	Rmb             *commerce.RmbConsignments
 	RmbIdentity     RmbIdentityResolver
@@ -84,7 +85,8 @@ func NewDeps(svcCtx *svc.ServiceContext) Deps {
 		Now:             time.Now,
 		Commerce:        svcCtx.Commerce,
 		Credits:         svcCtx.Credits,
-		ReferencePrices: &commerce.SQLReferencePriceReader{DB: svcCtx.DB},
+		ReferencePrices: svcCtx.ReferencePrices,
+		MarketDepth:     commerce.NewMarketDepthReader(svcCtx.DB),
 		Mall:            svcCtx.Mall,
 		Rmb:             svcCtx.Rmb,
 		RmbIdentity:     svcCtx.RmbIdentity,
@@ -186,7 +188,7 @@ func (l *JubaozhaiLogic) BrowseListings(in *tradepb.BrowseListingsRequest) (*tra
 		q.FavoritesOf = caller
 	}
 
-	total, err := l.deps.Store.CountListings(l.ctx, q)
+	total, err := l.deps.Store.CountListings(l.ctx, q, uint64(market.MaxPage)*uint64(pageSize))
 	if err != nil {
 		return reject(l.storeFault(method, "CountListings", caller, err))
 	}

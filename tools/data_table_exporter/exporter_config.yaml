@@ -27,6 +27,8 @@ output:
   proto_dir: ../../generated/code/proto
   proto_python_output_dir: ../../generated/code/proto/python # *_pb2.py for binary gen
   state_dir: ./state
+  # 导表收尾重写这份文件里的配置表索引块;沙盒导表重建 output 时不带这一项,所以不会写仓库。
+  schema_index_file: ../../data/AGENTS.md
 
 # --- Protoc compiler ---
 protoc:
@@ -50,6 +52,10 @@ languages:
         dst: ../../cpp/generated/table/code/bit_index
       - src: ../../generated/code/cpp/constants
         dst: ../../cpp/generated/table/code/constants
+      # tip 故障码表(tip/tip_faults.h,只有头文件,与 Go 的 faults.go 同一份 rows):scene 节点按 Tip.xlsx 的
+      # fault 列给回给玩家的 tip 码定性(docs/design/tip-code-axis.md §2.13)。
+      - src: ../../generated/code/cpp/tip
+        dst: ../../cpp/generated/table/code/tip
       - src: ../../generated/code/proto/cpp
         dst: ../../cpp/generated/table/proto
       - src: ../../generated/code/proto/cpp/operator

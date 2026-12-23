@@ -252,6 +252,24 @@ public:
         return false;
     }
 
+    // 装载配置表的一行规则。互斥行的 tip 就是拒绝码,有两种取值不能原样装进去(与 Java、Python 版同口径):
+    // - 填 successTip = 放行。原样装载的话,TryPerform 会拦住动作却返回成功;
+    // - 没填(0)= 坏表。仍然拦住,拒绝码换成 invalidTableTip;原样返回 0 会被客户端当成功。
+    // 返回 false = 这一行填错了,由调用方记日志。
+    bool SetTableRule(StateRule rule, uint32_t successTip, uint32_t invalidTableTip)
+    {
+        const bool missingRefusalTip = rule.mode == StateMode::kBlock && rule.tip == 0;
+        if (missingRefusalTip)
+        {
+            rule.tip = invalidTableTip;
+        }
+        else if (rule.mode == StateMode::kBlock && rule.tip == successTip)
+        {
+            rule.mode = StateMode::kAllow;
+        }
+        return SetRule(rule.action, rule.state, rule.mode, rule.tip) && !missingRefusalTip;
+    }
+
     // 批量装载规范化规则列表;返回非法规则条数(0 表示全部合法)。
     std::size_t LoadRules(std::span<const StateRule> rules)
     {

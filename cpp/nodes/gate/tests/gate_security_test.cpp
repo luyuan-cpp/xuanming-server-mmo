@@ -1,21 +1,8 @@
 // gate 安全闸门单测(工作包 a/b 的回归测试)。
 //
-// 这个测试**不进 gate.vcxproj 的 ClCompile 列表**,因此既不会被 MSBuild 编进
-// gate 可执行文件,也不会被 vcxproj2cmake.py 生成进 CMakeLists.txt 的
-// SOURCE_FILES —— 它是独立跑的。gate_security.h / gate_version.h 刻意不依赖
-// muduo / protobuf / 引擎,就是为了让这份测试能在没有整套 C++ 引擎的机器上
-// 直接编出来。
-//
-// 跑法(仓库根目录,Linux 或带 g++ 的容器;gtest 用仓库里已经 vendored 的那份):
-//
-//   GT=third_party/googletest/googletest
-//   g++ -std=c++23 -I cpp/nodes/gate -I cpp/libs/engine/core -I "$GT/include" -I "$GT"
-//       cpp/nodes/gate/tests/gate_security_test.cpp
-//       "$GT/src/gtest-all.cc" "$GT/src/gtest_main.cc"
-//       -lssl -lcrypto -lpthread -o /tmp/gate_security_test
-//   /tmp/gate_security_test
-//
-// (上面四行是同一条命令,换行只为可读;实际执行时接成一行。)
+// 由 cpp/tests/routing_identity_test 编译运行(Windows 的 run_cpp_tests.ps1 与 Linux CI 都跑它),不进 gate.vcxproj。
+// gate_security.h / gate_version.h / gate_router_mode.h 刻意不依赖 muduo / protobuf / 引擎;要单独编这一份,
+// 用 g++ -std=c++23 加 -I cpp/nodes/gate -I cpp/libs/engine/core 与 gtest,链接 ssl、crypto 即可。
 
 #include <gtest/gtest.h>
 

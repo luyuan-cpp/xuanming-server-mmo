@@ -93,6 +93,7 @@ try:
     from core.schema_proto import SchemaProtoError, build_table_schema, parse_schema_proto
 except ImportError as exc:  # pragma: no cover - 环境问题
     sys.exit(f"cannot load the table exporter's schema parser ({exc}): run  pip install pyyaml openpyxl  first")
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 # 主表版式(data/AGENTS.md):第 1 行列名 / 第 2-4 行留空 / 第 5 行中文说明(schema 注释首行的投影)/ 第 6 行起数据。
 HEADER_ROW = 1
@@ -379,7 +380,7 @@ def first_difference(actual: list[list], expected: list[list]) -> str | None:
     if a == e:
         return None
     r, c = min(k for k in set(a) | set(e) if a.get(k) != e.get(k))
-    return f"{get_column_letter(c)}{r}:读回 {a.get((r, c))!r},预期 {e.get((r, c))!r}"
+    return f"{get_column_letter(c)}{r}: read back {a.get((r, c))!r}, expected {e.get((r, c))!r}"
 
 
 def header_cells(ws) -> dict[str, int]:
@@ -400,11 +401,15 @@ Patch = tuple[int, int, object]     # (行, 列, 值),行列都从 1 起
 
 
 def apply_patches_and_verify(xlsx_path: Path, sheet: str | None, wb, ws, before: list[list],
-                             patches: list[Patch], bind_schema: bool) -> None:
+                             patches: list[Patch], bind_schema: bool, *, loaded_digest: str) -> None:
     """只往空格子里写 → save → 读回逐格核对 →(主表)用导表器的绑定器再核一遍。
 
     「目标格必须为空」是本脚本对既有表的全部写入纪律:它保证别人的格子一格都不会被改,
     也保证重复执行不会把同一批数据叠写两遍。
+
+    before 是打补丁之前表格应有的样子，读回核对以它为底；调用方先在内存里插了行时，传插行后的预期。
+    loaded_digest 是读表之前 file_digest(xlsx_path) 的结果：表在这之后被别的窗口改过就什么都不写、退出，
+    否则经 xlsx_atomic_save 原子写回(data/AGENTS.md「脚本改表」)。
     """
     for row, col, value in patches:
         if value is None:
@@ -414,7 +419,7 @@ def apply_patches_and_verify(xlsx_path: Path, sheet: str | None, wb, ws, before:
                  f"{ws.cell(row=row, column=col).value!r}; this script only writes empty cells and never overwrites -- find out who wrote it first.")
     for row, col, value in patches:
         ws.cell(row=row, column=col, value=value)
-    wb.save(xlsx_path)
+    save_unless_changed(wb, xlsx_path, loaded_digest)
 
     width = max([len(r) for r in before] + [c for _r, c, _v in patches])
     height = max([len(before)] + [r for r, _c, _v in patches])
@@ -667,6 +672,7 @@ def create_scalar_tables(tables: dict[str, list[dict]], dry_run: bool) -> None:
         for offset, row in enumerate(rows):
             wanted[DATA_BEGIN_ROW - 1 + offset] = [row[name] for name in names]
 
+        loaded_digest = file_digest(xlsx_path)
         if xlsx_path.exists():
             ws = only_sheet(openpyxl.load_workbook(xlsx_path), xlsx_path)
             if ws.title == sheet and first_difference(sheet_matrix(ws), wanted) is None:
@@ -687,7 +693,7 @@ def create_scalar_tables(tables: dict[str, list[dict]], dry_run: bool) -> None:
             for c, value in enumerate(values, start=1):
                 if value is not None:
                     ws.cell(row=r, column=c, value=value)
-        wb.save(xlsx_path)
+        save_unless_changed(wb, xlsx_path, loaded_digest)
 
         check_ws = only_sheet(openpyxl.load_workbook(xlsx_path), xlsx_path, sheet)
         diff = first_difference(sheet_matrix(check_ws), wanted)
@@ -719,6 +725,7 @@ def cmd_item_columns(dry_run: bool) -> None:
     if layout[ITEM_NEW_COLUMNS[-1]].width != 1:
         fail(f"the last entry of ITEM_NEW_COLUMNS {ITEM_NEW_COLUMNS[-1]!r} is not a scalar: the rightmost column must be a scalar (see the note above the constant tables)")
 
+    loaded_digest = file_digest(ITEM_XLSX)
     wb = openpyxl.load_workbook(ITEM_XLSX)
     ws = only_sheet(wb, ITEM_XLSX, ITEM_SHEET)
     before = sheet_matrix(ws)
@@ -749,7 +756,7 @@ def cmd_item_columns(dry_run: bool) -> None:
             patches.append((COMMENT_ROW, col, field.comment))
         last = col + field.width - 1
         span = get_column_letter(col) if field.width == 1 else f"{get_column_letter(col)}..{get_column_letter(last)}"
-        plan.append(f"  {span:<6} {name}" + (f"(每条 {len(field.sub_names)} 列:{'/'.join(field.sub_names)})"
+        plan.append(f"  {span:<6} {name}" + (f" ({len(field.sub_names)} columns per entry: {'/'.join(field.sub_names)})"
                                              if field.sub_names else ""))
         col += field.width
 
@@ -759,7 +766,7 @@ def cmd_item_columns(dry_run: bool) -> None:
     if dry_run:
         print("[dry-run] No files written.")
         return
-    apply_patches_and_verify(ITEM_XLSX, ITEM_SHEET, wb, ws, before, patches, bind_schema=True)
+    apply_patches_and_verify(ITEM_XLSX, ITEM_SHEET, wb, ws, before, patches, bind_schema=True, loaded_digest=loaded_digest)
     print(f"[DONE] {rel(ITEM_XLSX)} has {col - 1} columns; schema binding passed.")
 
 
@@ -823,6 +830,7 @@ def cmd_item_rows(dry_run: bool) -> None:
             fail(f"the sample equipment keys differ from the fields of {schema_path(ITEM_SHEET).name} -- the schema columns changed; update this script first: "
                  f"extra {sorted(set(row) - {f.name for f in layout})}, missing {sorted({f.name for f in layout} - set(row))}")
 
+    loaded_digest = file_digest(ITEM_XLSX)
     wb = openpyxl.load_workbook(ITEM_XLSX)
     ws = only_sheet(wb, ITEM_XLSX, ITEM_SHEET)
     before = sheet_matrix(ws)
@@ -873,7 +881,7 @@ def cmd_item_rows(dry_run: bool) -> None:
     if dry_run:
         print("[dry-run] No files written.")
         return
-    apply_patches_and_verify(ITEM_XLSX, ITEM_SHEET, wb, ws, before, patches, bind_schema=True)
+    apply_patches_and_verify(ITEM_XLSX, ITEM_SHEET, wb, ws, before, patches, bind_schema=True, loaded_digest=loaded_digest)
     print(f"[DONE] {rel(ITEM_XLSX)} data rows {len(existing)} -> {len(existing) + len(rows)}; existing cells unchanged.")
 
 
@@ -892,6 +900,7 @@ def cmd_equip_slots(dry_run: bool) -> None:
         fail(f"{schema_path(SLOT_SHEET).name}: fields should be {list(SLOT_COLUMNS)}, got {[f.name for f in layout]} -- update this script first")
     name_comment = layout[2].comment
 
+    loaded_digest = file_digest(SLOT_XLSX)
     wb = openpyxl.load_workbook(SLOT_XLSX)
     ws = only_sheet(wb, SLOT_XLSX, SLOT_SHEET)
     before = sheet_matrix(ws)
@@ -910,7 +919,7 @@ def cmd_equip_slots(dry_run: bool) -> None:
         patches.append((HEADER_ROW, name_col, "name"))
         if name_comment:
             patches.append((COMMENT_ROW, name_col, name_comment))
-        plan.append(f"  在第 {get_column_letter(name_col)} 列追加表头 name(既有行的 name 留空)")
+        plan.append(f"  Column {get_column_letter(name_col)}: append header name (name stays empty in existing rows)")
 
     existing: dict[int, int] = {}
     last_data_row = DATA_BEGIN_ROW - 1
@@ -942,7 +951,7 @@ def cmd_equip_slots(dry_run: bool) -> None:
         for offset, (slot, kind, name) in enumerate(EQUIP_SLOTS, start=1):
             row_idx = last_data_row + offset
             patches += [(row_idx, header["id"], slot), (row_idx, header["equip_kind"], kind), (row_idx, name_col, name)]
-            plan.append(f"  第 {row_idx} 行: 槽 {slot} -> 部位 {kind}({name})")
+            plan.append(f"  Row {row_idx}: slot {slot} -> equip_kind {kind} ({name})")
 
     if not patches:
         bind(SLOT_SHEET, SLOT_XLSX)
@@ -953,7 +962,7 @@ def cmd_equip_slots(dry_run: bool) -> None:
     if dry_run:
         print("[dry-run] No files written.")
         return
-    apply_patches_and_verify(SLOT_XLSX, SLOT_SHEET, wb, ws, before, patches, bind_schema=True)
+    apply_patches_and_verify(SLOT_XLSX, SLOT_SHEET, wb, ws, before, patches, bind_schema=True, loaded_digest=loaded_digest)
     print(f"[DONE] {rel(SLOT_XLSX)} slots {len(existing)} -> {len(existing) + (0 if taken else len(EQUIP_SLOTS))}; existing cells unchanged.")
 
 
@@ -1009,6 +1018,7 @@ def tip_parse(matrix: list[list], fault_col: int):
 
 
 def cmd_tip_codes(dry_run: bool) -> None:
+    loaded_digest = file_digest(TIP_XLSX)
     wb = openpyxl.load_workbook(TIP_XLSX)
     ws = only_sheet(wb, TIP_XLSX)
     before = sheet_matrix(ws)
@@ -1067,7 +1077,7 @@ def cmd_tip_codes(dry_run: bool) -> None:
     if dry_run:
         print("[dry-run] No files written.")
         return
-    apply_patches_and_verify(TIP_XLSX, None, wb, ws, before, patches, bind_schema=False)
+    apply_patches_and_verify(TIP_XLSX, None, wb, ws, before, patches, bind_schema=False, loaded_digest=loaded_digest)
 
     check_ws = only_sheet(openpyxl.load_workbook(TIP_XLSX), TIP_XLSX)
     groups_after, _notes = tip_parse(sheet_matrix(check_ws), fault_col)
@@ -1113,6 +1123,7 @@ def resolve_message_ids() -> dict[str, int]:
 def cmd_message_limiter(dry_run: bool) -> None:
     message_ids = resolve_message_ids()
 
+    loaded_digest = file_digest(LIMITER_XLSX)
     wb = openpyxl.load_workbook(LIMITER_XLSX)
     ws = only_sheet(wb, LIMITER_XLSX, LIMITER_SHEET)
     before = sheet_matrix(ws)
@@ -1163,7 +1174,7 @@ def cmd_message_limiter(dry_run: bool) -> None:
     if dry_run:
         print("[dry-run] No files written.")
         return
-    apply_patches_and_verify(LIMITER_XLSX, LIMITER_SHEET, wb, ws, before, patches, bind_schema=True)
+    apply_patches_and_verify(LIMITER_XLSX, LIMITER_SHEET, wb, ws, before, patches, bind_schema=True, loaded_digest=loaded_digest)
     print(f"[DONE] Data rows {len(existing)} -> {len(existing) + len(to_append)}; existing cells unchanged. Rerun the table exporter;"
           f" acceptance: the IDs above appear in generated/tables/messagelimiter.json. Reload gate MessageLimiter during deployment.")
 
@@ -1237,6 +1248,7 @@ def cmd_forge_item_rows(dry_run: bool) -> None:
     if not_scalar:
         fail(f"{schema_path(ITEM_SHEET).name}: {not_scalar} are not scalar fields (or do not exist) -- the schema columns changed; update this script first")
 
+    loaded_digest = file_digest(ITEM_XLSX)
     wb = openpyxl.load_workbook(ITEM_XLSX)
     ws = only_sheet(wb, ITEM_XLSX, ITEM_SHEET)
     before = sheet_matrix(ws)
@@ -1286,7 +1298,7 @@ def cmd_forge_item_rows(dry_run: bool) -> None:
     if dry_run:
         print("[dry-run] No files written.")
         return
-    apply_patches_and_verify(ITEM_XLSX, ITEM_SHEET, wb, ws, before, patches, bind_schema=True)
+    apply_patches_and_verify(ITEM_XLSX, ITEM_SHEET, wb, ws, before, patches, bind_schema=True, loaded_digest=loaded_digest)
     print(f"[DONE] {rel(ITEM_XLSX)} data rows {len(existing)} -> {len(existing) + len(rows)}; existing rows are identical cell by cell. "
           f"The Item table is part of the battle config fingerprint: after exporting, restart scene and battle with the same batch of outputs.")
 
@@ -1312,6 +1324,7 @@ def predict_tip_ids(names: list[str], base: int, known: dict[str, int]) -> list[
 
 
 def cmd_forge_tip_codes(dry_run: bool) -> None:
+    loaded_digest = file_digest(TIP_XLSX)
     wb = openpyxl.load_workbook(TIP_XLSX)
     ws = only_sheet(wb, TIP_XLSX)
     before = sheet_matrix(ws)
@@ -1340,7 +1353,7 @@ def cmd_forge_tip_codes(dry_run: bool) -> None:
 
     # 以下三项都是「先核对再动手」:码名全表唯一、一期的码后面没有别人的码、发号 state 不会让新码错位。
     owner = {code: g["name"] for g in groups for code, _t, _f in g["codes"]}
-    clash = [f"{n}(在 {owner[n]})" for n in new_names if n in owner]
+    clash = [f"{n} (in {owner[n]})" for n in new_names if n in owner]
     if clash:
         fail(f"these code names are already in the table, but not in the state 'directly after the {len(phase1)} phase-one codes and identical': {clash} -- "
              f"code names are globally unique; maybe only part was written, or the text was changed; find out first.")
@@ -1386,7 +1399,7 @@ def cmd_forge_tip_codes(dry_run: bool) -> None:
         # 「插入点之后的每一格都原样下移」,而不是拿 openpyxl 的结果去核 openpyxl。
         blank = [None] * max(len(r) for r in before)
         shifted = before[:insert_at - 1] + [list(blank) for _ in wanted] + before[insert_at - 1:]
-    apply_patches_and_verify(TIP_XLSX, None, wb, ws, shifted, patches, bind_schema=False)
+    apply_patches_and_verify(TIP_XLSX, None, wb, ws, shifted, patches, bind_schema=False, loaded_digest=loaded_digest)
 
     # 再按导表器的口径(组 / 码 / fault)核一遍:fault 标记若与码名错了行,落到相邻的码上就是静默改了故障分类。
     check_ws = only_sheet(openpyxl.load_workbook(TIP_XLSX), TIP_XLSX)
@@ -1416,7 +1429,7 @@ COMMANDS = {
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=tuple(COMMANDS))
-    parser.add_argument("--dry-run", action="store_true", help="只打印将要做什么,不写文件")
+    parser.add_argument("--dry-run", action="store_true", help="print what would be done without writing files")
     args = parser.parse_args()
     self_check()
     COMMANDS[args.command](args.dry_run)

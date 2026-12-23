@@ -170,3 +170,11 @@ void SceneAppearanceClientPlayerHandler::SendCosmeticGift(entt::entity player,co
 ///<<< END WRITING YOUR CODE
 
 }
+
+void SceneAppearanceClientPlayerHandler::NotifyCosmeticGiftSendResult(entt::entity player,const ::CosmeticGiftSendResultNotify* request,
+	::Empty* response)
+{
+///<<< BEGIN WRITING YOUR CODE
+///<<< END WRITING YOUR CODE
+
+}

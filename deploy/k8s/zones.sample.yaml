@@ -5,6 +5,8 @@ zones:
     # 用 nodePort = gateNodePortBase + i,占用 [base, base + gate 副本数 - 1]。多 zone 时每个 zone 必须显式写,
     # 各段不能重叠,建议收在 K8s 静态子段 30000-30085 内;podip 模式不读它。键单独占一行、行尾不写注释。
     gateNodePortBase: 30000
+    # 好友外观赠礼(扣真实灵石)按区开放:要开就在本 zone 写一行 cosmeticGiftSendEnabled: true,不写 = 关,没有版号的区不能开。
+    # 只认不带引号的 true / false;zone-up 也从这份文件取(按 name + zoneId 认区)。scene 启动时读,改了要滚动 scene。
     replicas:
       centre: 1
       gate: 3

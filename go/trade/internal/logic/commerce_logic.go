@@ -157,6 +157,18 @@ func (l *JubaozhaiLogic) commerceCall(fn func(context.Context, uint64, *commerce
 	out.ServerNowMs = nowMillis(l.deps.Now)
 	return out, nil
 }
+
+// sellerCall 是卖家挂货的入口:先登记这次会话的来源网络与设备,再建单。登记不上就不建单,不然换了人的店铺能带着旧信用继续挂货。
+// 当面交易与揭榜不走这里:它们不计店铺信用。
+func (l *JubaozhaiLogic) sellerCall(fn func(context.Context, uint64, *commerce.Engine) (*tradepb.TradeCommerceRecord, error)) (*tradepb.CommerceOrderResponse, error) {
+	return l.commerceCall(func(ctx context.Context, me uint64, e *commerce.Engine) (*tradepb.TradeCommerceRecord, error) {
+		seller, _ := roleidentity.Original(ctx) // commerceCall 刚按目录核过
+		if err := l.recordSellerEnvironment(ctx, seller, false); err != nil {
+			return nil, err
+		}
+		return fn(ctx, me, e)
+	})
+}
 func (l *JubaozhaiLogic) CreatePlayerTrade(in *tradepb.CreatePlayerTradeRequest) (*tradepb.CommerceOrderResponse, error) {
 	return l.commerceCall(func(ctx context.Context, me uint64, e *commerce.Engine) (*tradepb.TradeCommerceRecord, error) {
 		zone, err := l.deps.HomeZones.HomeZone(ctx, in.GetBuyerPlayerId())
@@ -179,7 +191,7 @@ func (l *JubaozhaiLogic) ConfirmPlayerTrade(in *tradepb.ConfirmPlayerTradeReques
 	})
 }
 func (l *JubaozhaiLogic) CreateConsignment(in *tradepb.CreateConsignmentRequest) (*tradepb.CommerceOrderResponse, error) {
-	return l.commerceCall(func(ctx context.Context, me uint64, e *commerce.Engine) (*tradepb.TradeCommerceRecord, error) {
+	return l.sellerCall(func(ctx context.Context, me uint64, e *commerce.Engine) (*tradepb.TradeCommerceRecord, error) {
 		if targetID := in.GetDesignatedBuyerPlayerId(); targetID != 0 {
 			zone, err := l.deps.HomeZones.HomeZone(ctx, targetID)
 			if err != nil {
@@ -340,7 +352,11 @@ func (l *JubaozhaiLogic) ListCommerceOrders(in *tradepb.ListCommerceOrdersReques
 	return out, nil
 }
 func (l *JubaozhaiLogic) PlaceMarketOrder(in *tradepb.PlaceMarketOrderRequest) (*tradepb.MarketOrderResponse, error) {
-	answer, err := l.commerceCall(func(ctx context.Context, me uint64, e *commerce.Engine) (*tradepb.TradeCommerceRecord, error) {
+	call := l.commerceCall
+	if in.GetSide() == tradepb.MarketOrderSide_MARKET_ORDER_SIDE_SELL {
+		call = l.sellerCall
+	}
+	answer, err := call(func(ctx context.Context, me uint64, e *commerce.Engine) (*tradepb.TradeCommerceRecord, error) {
 		expected := uint32(1)
 		if in.GetMarketId() != expected {
 			return nil, commerce.ErrInvalid
@@ -383,7 +399,7 @@ func (l *JubaozhaiLogic) ListMarketOrders(in *tradepb.ListMarketOrdersRequest) (
 	}
 	after := data.ParseCommerceCursor(in.GetCursor())
 	limit := min(max(int(in.GetLimit()), 1), 100)
-	rows, err := l.deps.Commerce.Repo.Query(l.ctx, "SELECT "+data.CommerceColumns+" FROM trade_commerce WHERE kind=4 AND side<>0 AND seller_player_id=? AND (created_ms>? OR (created_ms=? AND commerce_id>?)) ORDER BY created_ms,commerce_id LIMIT ?", me, after.CreatedMs, after.CreatedMs, after.CommerceId, limit)
+	rows, err := l.deps.Commerce.Repo.Query(l.ctx, "SELECT "+data.CommerceColumns+" FROM trade_commerce WHERE kind=4 AND side<>0 AND seller_player_id=? AND (seller_history_ms>? OR (seller_history_ms=? AND commerce_id>?)) ORDER BY seller_history_ms,commerce_id LIMIT ?", me, after.CreatedMs, after.CreatedMs, after.CommerceId, limit)
 	out := &tradepb.ListMarketOrdersResponse{ErrorMessage: tipOf(commerceCode(err))}
 	for _, r := range rows {
 		out.NextCursor = data.CommerceCursorOf(r).String()
@@ -400,7 +416,7 @@ func (l *JubaozhaiLogic) GetMarketDepth(in *tradepb.GetMarketDepthRequest) (*tra
 	l, cancel := l.withRequestBudget()
 	defer cancel()
 	me, ok := session.ClientPlayerID(l.ctx)
-	if !ok || l.deps.Commerce == nil {
+	if !ok || l.deps.Commerce == nil || l.deps.MarketDepth == nil {
 		return &tradepb.GetMarketDepthResponse{ErrorMessage: tipOf(constants.ErrFeatureDisabled)}, nil
 	}
 	_ = me
@@ -409,38 +425,15 @@ func (l *JubaozhaiLogic) GetMarketDepth(in *tradepb.GetMarketDepthRequest) (*tra
 		return &tradepb.GetMarketDepthResponse{ErrorMessage: tipOf(constants.ErrInvalidParameter)}, nil
 	}
 	out := &tradepb.GetMarketDepthResponse{ServerNowMs: nowMillis(l.deps.Now)}
-	limit := min(max(int(in.GetLimit()), 1), 50)
-	for _, side := range []uint32{1, 2} {
-		order := "ASC"
-		if side == 1 {
-			order = "DESC"
-		}
-		// 深度与撮合选单同一本盘口(on_book=1):托管还没完成的订单撮合不到,不能显示成可成交的挂单量。
-		rows, err := l.deps.Commerce.Repo.DB.QueryContext(l.ctx, "SELECT unit_price,SUM(quantity-filled_quantity) FROM trade_commerce WHERE kind=4 AND side=? AND market_id=? AND item_config_id=? AND currency_type=? AND status=3 AND on_book=1 AND filled_quantity<quantity GROUP BY unit_price ORDER BY unit_price "+order+" LIMIT ?", side, expected, in.GetItemConfigId(), l.deps.Commerce.Policy.Currencies[0], limit)
-		if err != nil {
-			out.ErrorMessage = tipOf(constants.ErrServiceUnavailable)
-			return out, nil
-		}
-		for rows.Next() {
-			v := &tradepb.MarketDepthLevel{}
-			if err := rows.Scan(&v.UnitPrice, &v.Quantity); err != nil {
-				rows.Close()
-				out.ErrorMessage = tipOf(constants.ErrServiceUnavailable)
-				return out, nil
-			}
-			if side == 1 {
-				out.Bids = append(out.Bids, v)
-			} else {
-				out.Asks = append(out.Asks, v)
-			}
-		}
-		err = rows.Err()
-		rows.Close()
-		if err != nil {
-			out.ErrorMessage = tipOf(constants.ErrServiceUnavailable)
-			return out, nil
-		}
+	depth, err := l.deps.MarketDepth.Depth(l.ctx, expected, in.GetItemConfigId(), l.deps.Commerce.Policy.Currencies[0])
+	if err != nil {
+		l.Errorf("[trade] GetMarketDepth item=%d failed: %v", in.GetItemConfigId(), err)
+		out.ErrorMessage = tipOf(constants.ErrServiceUnavailable)
+		return out, nil
 	}
+	limit := min(max(int(in.GetLimit()), 1), commerce.MarketDepthMaxLevels)
+	out.Asks = depth.Asks[:min(limit, len(depth.Asks))]
+	out.Bids = depth.Bids[:min(limit, len(depth.Bids))]
 	return out, nil
 }
 
@@ -464,7 +457,7 @@ func (l *JubaozhaiLogic) ListTradeMarkets(_ *tradepb.ListTradeMarketsRequest) (*
 	return out, nil
 }
 func (l *JubaozhaiLogic) CreateAuctionLot(in *tradepb.CreateAuctionLotRequest) (*tradepb.AuctionLotResponse, error) {
-	a, err := l.commerceCall(func(ctx context.Context, me uint64, e *commerce.Engine) (*tradepb.TradeCommerceRecord, error) {
+	a, err := l.sellerCall(func(ctx context.Context, me uint64, e *commerce.Engine) (*tradepb.TradeCommerceRecord, error) {
 		return e.CreateLot(ctx, me, in)
 	})
 	out := &tradepb.AuctionLotResponse{ErrorMessage: a.ErrorMessage, ServerNowMs: a.ServerNowMs}

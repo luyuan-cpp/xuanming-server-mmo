@@ -56,12 +56,12 @@ import (
 
 func main() {
 	var (
-		configFile     = flag.String("f", "etc/db.yaml", "db 配置文件")
+		configFile     = flag.String("f", "etc/db.yaml", "db service config file (the same one the service process uses)")
 		command        = flag.String("command", "status", "status | plan | up")
-		createDatabase = flag.Bool("create-database", false, "库不存在时先 CREATE DATABASE(仍需过白名单)")
-		allowModify    = flag.Bool("allow-modify", false, "允许把列类型漂移变成 MODIFY COLUMN(大表上是重建表级操作,默认只报告)")
-		timeout        = flag.Duration("timeout", 30*time.Minute, "整个迁移过程的总超时")
-		storageID      = flag.Uint64("storage-id", 0, "必填:地域存档库编号(>= 1000000),迁 player_store_{id}_db")
+		createDatabase = flag.Bool("create-database", false, "CREATE DATABASE first when the database does not exist (it still has to pass the allowlist)")
+		allowModify    = flag.Bool("allow-modify", false, "allow turning column type drift into MODIFY COLUMN (a table rebuild on large tables; by default drift is only reported)")
+		timeout        = flag.Duration("timeout", 30*time.Minute, "total timeout of the whole migration")
+		storageID      = flag.Uint64("storage-id", 0, "required: storage ID of the regional player store (>= 1000000); migrates player_store_{id}_db")
 	)
 	flag.Parse()
 

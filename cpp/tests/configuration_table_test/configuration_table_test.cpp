@@ -1011,6 +1011,28 @@ TEST(GameConfigAuditSnapshot, SectionOverridesAndRejectsOutOfRange)
     EXPECT_FALSE(badLoaded) << "超过 1000 的抽样比必须拒绝加载";
 }
 
+// GameConfig.cosmetic_gift(docs/design/fair-monetization-v2-asset-seams.md §6.11):区服发行开关,缺了就是关。
+TEST(GameConfigCosmeticGift, ShippedYamlOpensGiftingForLocalDevelopmentOnly)
+{
+    GameConfig cfg;
+    ASSERT_TRUE(readGameConfig("etc/game_config.yaml", cfg));
+    EXPECT_TRUE(cfg.cosmetic_gift().send_enabled()) << "本机冒烟要能走送礼;K8s 不从这份文件复制,按区渲染";
+}
+
+TEST(GameConfigCosmeticGift, MissingSectionOrKeyStaysClosed)
+{
+    for (const char *extra : {"", "cosmetic_gift:\n", "cosmetic_gift:\n  send_enabled: false\n"})
+    {
+        const auto path = WriteTempGameConfig("game_config_cosmetic_gift_closed.yaml", extra);
+        GameConfig cfg;
+        cfg.mutable_cosmetic_gift()->set_send_enabled(true); // 重新加载同一个对象时旧值不能留下来
+        const bool loaded = readGameConfig(path.string(), cfg);
+        RemoveTempGameConfig(path);
+        ASSERT_TRUE(loaded);
+        EXPECT_FALSE(cfg.cosmetic_gift().send_enabled()) << "没有版号的区漏配也不能开出赠礼入口。extra=" << extra;
+    }
+}
+
 TEST(AuditSnapshotPolicy, TriggerSwitchesAndStableSampling)
 {
     GameConfig::AuditSnapshotConfig cfg;

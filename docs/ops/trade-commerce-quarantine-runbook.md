@@ -1,6 +1,6 @@
 # 交易合同隔离与角色冲突处置手册
 
-> **状态**：v0.2。v0.1 是 2026-10-22 随 [聚宝斋设计](../design/jubaozhai-market.md) §15.3「2026-10-22 修复」一起写的；2026-11-11~12 按设计 §15.7.1 改了 §1、§2、§3.3、§4.2~§4.4、§6（换主当场转人工、四类残余的处置动作、处置工具改走管理 RPC）。**代码未编译、未测试，本手册未在任何环境演练**，待 Gemini 验证。以代码为准：代码行为变了，回来同步这里。
+> **状态**：v0.2。v0.1 是 2026-10-22 随 [聚宝斋设计](../design/jubaozhai-market.md) §15.3「2026-10-22 修复」一起写的；2026-11-11~12 按设计 §15.7.1 改了 §1、§2、§3.3、§4.2~§4.4、§6（换主当场转人工、四类残余的处置动作、处置工具改走管理 RPC）；2026-12-22 补了 §3.4（卖家信用大批清 0）和 §4.2 改卖家信用的三个动作：`seller-violation`（登记违约）、`seller-violation-revoke`（撤销违约）、`seller-credit-restore`（补回误清）。**代码未编译、未测试，本手册未在任何环境演练**，待 Gemini 验证。以代码为准：代码行为变了，回来同步这里。
 > **依据**：`go/trade/internal/commerce/tick_isolation.go`（分类、推迟、隔离）、`engine.go`（`Tick` / `advance`）、`market.go`（坏对手单移出盘口）；资产指令人工终结口径见 [资产通道](../design/guild-phase2/04-asset-channel.md) 第 10 部分 4.38。
 > **告警**：`deploy/k8s/asset-channel-alerts.yaml` 的 `trade-commerce.contracts` 组。
 
@@ -15,6 +15,9 @@
 | `TradeCommerceMarketMatchFailing` | 撮合持续失败，盘口可能被挡住 | §4.4 |
 | `TradeCommerceRetryFailuresPersistent` / `TradeCommerceTickTruncated` | 推进持续暂时失败，或每轮预算都用完 | §5 |
 | `AssetOpAppliedPartial`（service=trade） | 某条合同腿部分发放，合同随之转 Manual | §2、§4.2 |
+| `TradeSellerCreditClearedSurge` | 一小时内有大批卖家的店铺信用因异地换机被清 0，可能是误清 | §3.4 |
+| 客服核实了一笔欺诈、恶意拒付，要扣卖家信用 | 不是告警，是工单 | §4.2「登记卖家违约」 |
+| 违约登错了；或者卖家申诉信用被误清 | 不是告警，是工单 | §4.2「撤销登记错的违约」「补回误清的信用」 |
 
 ## 2. 合同为什么会是 Manual
 
@@ -96,6 +99,26 @@ WHERE player_id IN (?, ?);
 - 两列都是 0，合同 `kind=6` 且卖的就是这个角色：目录拒绝了这次冻结，多半是角色在某个参与者库还有挂起（判定见 [`horizontal-scale-logical-db.md`](../design/horizontal-scale-logical-db.md) §3.5）。合同每约 5 分钟复查一次，到 `expires_ms` 自动走取消，见 §4.3。
 - 两列都是 0，其余情况：原主已换（`owner_revision` 只增不减，合同里存的原归属身份永远对不上），或者目录行本身不合格。2026-11-11 起换主、删角当场转人工（原因 `owner_changed`，§2），不会再停在角色冲突里；处置见 §4.3。
 
+### 3.4 卖家信用大批清 0
+
+规则：没见过的设备出现在没去过的网段，卖家的成交、好评、中评和信用分当场清 0（设计 [§15.13](../design/jubaozhai-market.md)）。零星发生是正常的，规则就是拦私下卖号和盗号；一小时几十个不正常，先查是不是误清。
+
+1. 取日志 `[trade] Seller credit cleared, unfamiliar device on an unfamiliar network: seller_id=…`，看涉及多少名卖家、从什么时候开始。
+2. 对照这几件事的时间：客户端发版或引擎升级（设备标识的取法可能变了）、gate 入口或负载均衡改动（来源地址可能变了）、运营商公告改地址段。
+3. 从里面抽几名卖家看他现在的档案：
+
+   ```sql
+   SELECT seller_player_id, owner_revision, completed_orders, positive_reviews, env_reset_count,
+          last_env_changed_at_ms, last_ip, known_networks_json
+   FROM trade_seller_credit WHERE seller_player_id = ?;
+   ```
+
+   `last_ip`、`known_networks_json` 是玩家的个人信息，只在排查时看，不贴进工单和聊天。
+4. 判断：
+   - 时间点对得上某次改动，涉及的人又互不相干，就是误清。先回退那次改动，止住继续清。
+   - 涉及的角色最近都换过登录地、平时也没有往来记录，多半是有人批量卖号，不用补。
+5. 误清的逐个补回，用 §4.2 的 `seller-credit-restore`，不要手改计数。清掉的数目、常用设备和网段都留着底，补回之后他用回旧设备也不会再被清一次。
+
 ## 4. 处置
 
 ### 4.1 不要做的事
@@ -130,7 +153,7 @@ cd go/trade && go run ./cmd/assetopfix -f etc/trade.yaml resolve -op <op_id> -as
 
 终结用条件写：读证据时的 `lease_until_ms`、`last_send_ms`、`attempts` 必须都没变，读完之后重投循环领过、排过这一行，本次作废（退出码 3），重跑重新取证。按 `aborted` 终结 `never_applied` 的行时，工具会先在本机等一个观察窗口（两倍重投租约，至少 1 分钟；trade 就是 1 分钟，等之前打一行提示），再读一次行与账本，期间被领过、发过或账本变了就拒绝（退出码 3），重跑即可（只有 `attempts` 变了不算：那是玩家离线时只领没发的本地重排，终结的条件写改用第二次读到的值）；`applied`、`rejected` 不等。等待中途中断不改任何数据（退出码 1）。玩家离线的行默认约 30 分钟本地重排一次，窗口碰上的机会很小；停放档关掉（`AssetOp.OfflineAfterAttempts: 0`）时离线行约每分钟重排一次，几乎次次碰上，先打开停放档再终结（设计 [data-consistency-guarantee-map-20261020.md](../design/data-consistency-guarantee-map-20261020.md) §6.2 第 2 条补记）。读不到账本（data_service 不可达）就不终结，稍后重跑。写库要带写者身份（`authoritysql.LoadWriterConfig` 读的环境变量），和服务进程同一套；维护排空期间不要运行。终结之后合同下一轮推进按结局继续：`aborted` 走与 scene 判拒相同的补偿，实例扣款判 `applied` 时没有托管原件，合同隔离为 Manual。
 
-转人工的合同用 `go/trade/cmd/commercefix` 处理（2026-11-05 写，2026-11-12 改走管理 RPC；未编译，未演练）。七种动作的语义和拒绝条件见设计 [§15.7、§15.7.1、§15.7.3](../design/jubaozhai-market.md)：
+转人工的合同用 `go/trade/cmd/commercefix` 处理（2026-11-05 写，2026-11-12 改走管理 RPC；未编译，未演练）。十种动作的语义和拒绝条件见设计 [§15.7、§15.7.1、§15.7.3、§15.13、§15.14](../design/jubaozhai-market.md)：
 
 | 动作 | 什么时候用 | 参数 |
 |---|---|---|
@@ -141,6 +164,9 @@ cd go/trade && go run ./cmd/assetopfix -f etc/trade.yaml resolve -op <op_id> -as
 | `redirect` | 参与方的角色已换主或已删（原因 `owner_changed`） | `-party seller\|buyer -to <原账号名下的目标角色>` |
 | `void-auction` | 有出价的拍品确定成交不了，拍品与它引用的出价一起退回 | `-linked <出价号> -linked-version <show 里出价的版本>` |
 | `close-as-is` | 只用于官方商城订单（kind 1，2026-12-05 加）：扣回和补发都做不了、或做了也没用时，不再发任何腿，按腿已有的结局结案（见下文「官方商城订单」） | — |
+| `seller-violation` | 客服核实了卖家欺诈、违约或恶意拒付（2026-12-22 加）。不改合同，也不要求合同转了人工（见下文「登记卖家违约」） | — |
+| `seller-violation-revoke` | 上面那次违约登错了（2026-12-22 加）。同样不改合同（见下文「撤销登记错的违约」） | — |
+| `seller-credit-restore` | 卖家的店铺信用被误清成 0（2026-12-22 加）。同样不改合同（见下文「补回误清的信用」） | `-linked-version <show 里的 env_reset_count>` |
 
 **开启入口**（缺省关闭，与 match 的 `formationfix` 同一做法）：
 
@@ -235,6 +261,38 @@ commercefix -endpoint <trade Pod IP>:<端口> resolve -commerce <commerce_id> -a
 - 有过「不符退书」的单不能 `refund` 整单退回:`refundCommon` 见到已到账的退书腿就拒绝,这是有意的 fail-closed(防止把书退两遍)。改用 `reissue` / `resume`。
 - 发榜人收书被拒(获取封禁等终局拒绝)不用人工:引擎自动整单退回,书回揭榜人、悬赏全额回发榜人。
 
+**登记卖家违约 `seller-violation`（2026-12-22 补，未编译，未演练；设计 [§15.13](../design/jubaozhai-market.md)）**：给合同的卖家记一次违约，信用分扣 25，风控档变成受限。合同、资产、订单都不动，要退款、要补偿走各自的流程。
+
+- 能登记的合同：寄售、拍卖、集市卖单与成交子单、人民币寄售、已有人揭榜的求购单，任何阶段都行。官方商城订单、当面交易、出价、买单会被拒绝：这些合同上认不出谁是卖家。
+- 一张合同最多登记一次。先把证据写进工单，再发起。登错了可以撤销，但撤销之后这张合同不能再登记。
+- 登记之后，这名卖家同时在售的单最多 5 单（设计 [§15.14](../design/jubaozhai-market.md)），违约不撤销就一直这样，信用分涨回来也不解除；角色过户后新主人从头算。已经挂出去的不受影响。
+- 步骤：
+  1. 从工单拿到合同号。它多半已经结案，不在人工列表里：后台「交易人工处置」页用「按合同号查看」打开，命令行用 `show -commerce <合同号>`，记下版本。
+  2. 发起人选「登记卖家违约」，原因写工单号和核对结论，填环境名。后台先试算，通过才存成申请。
+  3. 另一名管理员核对卖家编号与原因，批准并执行。
+- 会遇到的拒绝（回包是英文原文）：
+  - `a violation is already recorded for contract …`：已经登记过，后面带着上次的时间、操作人和批准号，不用再做。
+  - `contract version changed, review it again before deciding …`：合同在这期间又推进了一步，重新打开、重新发起。
+  - `seller role … is deleted or its ownership cannot be determined`：角色已删，档案已经清掉，没有可扣的分，把结论留在工单里；角色还在的话，是归属没读到，稍后重试。
+  - `the violation of contract … was recorded and then revoked …`：登记过又撤销了，这张合同不能再登记。
+  - `this contract has no seller whose credit can be changed …`：上面第一条说的那几种合同，认不出谁是卖家。
+- 卖出这一单之后角色过户了：凭证照样留下，记在前任名下，不扣现任的分。
+
+**撤销登记错的违约 `seller-violation-revoke`（2026-12-22 补，未编译，未演练；设计 [§15.14](../design/jubaozhai-market.md)）**：把上面那次登记收回来，违约数减一，信用分重新算。凭证那一行留着，标上撤销的依据。
+
+- 从登记违约的那张合同发起，步骤和登记一样，发起人选「撤销卖家违约」。原因写清楚当初错在哪里。
+- 试算结果里能看到信用分、风控档改之前和改之后的样子。写着 `none, this violation does not count against the current owner of the role` 的，说明角色已经过户，只标撤销，不动现任的分。
+- 会遇到的拒绝：`no violation is recorded for contract …`（合同号错了）、`the violation of contract … is already revoked …`（已经撤销过，后面带着上次的时间和批准号）。
+
+**补回误清的信用 `seller-credit-restore`（2026-12-22 补，未编译，未演练；设计 [§15.14](../design/jubaozhai-market.md)）**：把异地换机清 0 时清掉的成交、好评、中评补回去，冷静期结束。差评和违约从没清过，不动。
+
+- 先核实：这一任从头到尾是同一个人。看工单里的说明能不能对上（换手机又搬了家、出差时买了新机、被盗后找回），平时登录的地方和时间连不连得上。核实不了就不补。
+- 从这名卖家**现任**卖出的任意一张合同发起。先「按合同号查看」，记下信用被清 0 的次数（`env_reset_count`），发起时原样填进去。
+- 会遇到的拒绝：
+  - `the credit of seller … is not cleared`：现在没有被清 0，不用补。
+  - `… has been cleared N times, the operator reviewed M`：你看过之后又被清了一次，来的可能已经是别人。重新核实、重新发起。
+  - `role … has changed hands since this contract …`：这张合同是前任卖的。换一张现任卖出的。
+
 ### 4.3 角色冲突
 
 - 暂时冻结、还在投票：不用处理，等结局。
@@ -260,6 +318,7 @@ commercefix -endpoint <trade Pod IP>:<端口> resolve -commerce <commerce_id> -a
 | `trade_commerce_tick_row_failures_total{class}` | 单行推进失败。`retry` 推迟 10s±20%；`too_many_pending` 推迟 60s±20%，日志只记 INFO；`role_conflict` 推迟 5min±20%；`corrupt` 隔离；`conflict` 不推迟，下一轮立即重试，日志只记 INFO |
 | `trade_commerce_market_match_failures_total{class}` | taker 推进成功之后撮合失败。不推迟，下一轮重撮 |
 | `trade_commerce_tick_truncated_total` | 预算用完时 Due 里还有合同没开始推进的轮数 |
+| `trade_seller_credit_cleared_total` | 因异地换机被清 0 的卖家信用份数（§3.4） |
 
 每轮合同推进的预算是 3s（`svc.AssetChannel.Start`）。单行子预算从这 3s 的截止时刻推出来：先留 0.5s 给收据 ACK、0.3s 给失败后的推迟或隔离，剩下的一行最多用一半。卡住的行（锁等待、依赖 RPC 不回包）会撞上自己的子预算并被推迟，不会再吃满整轮。有一种例外：别的事务一直持有某条合同行的行锁时，推迟也拿不到这把锁。这时那一行每轮仍排在队头，但每轮只花它自己的子预算和推迟预算，同一轮里其余合同照常推进。
 

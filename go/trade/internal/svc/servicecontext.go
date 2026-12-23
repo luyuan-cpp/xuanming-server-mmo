@@ -99,12 +99,14 @@ type ServiceContext struct {
 	// 的方法都带空接收者守卫,reconcile 同理,业务侧拿到的是 reconcile.ErrSignerMissing。
 	Assets *AssetChannel
 	// Roles 读本库的角色护栏副本,无条件装配:入口归属预检每个客户端请求都用它,Commerce 的合同事务用的也是这一个。
-	Roles       *commerce.RoleAuthority
-	Commerce    *commerce.Engine
-	Credits     *commerce.SellerCreditService
-	Mall        *commerce.Mall
-	Rmb         *commerce.RmbConsignments
-	RmbIdentity *RmbIdentity
+	Roles    *commerce.RoleAuthority
+	Commerce *commerce.Engine
+	Credits  *commerce.SellerCreditService
+	// ReferencePrices 是带短缓存的参考价读,逻辑层与 Commerce 的当面交易校验共用这一份。
+	ReferencePrices commerce.ReferencePriceReader
+	Mall            *commerce.Mall
+	Rmb             *commerce.RmbConsignments
+	RmbIdentity     *RmbIdentity
 	// Tables 是悬赏求书求购单要读的配表(Skill / SkillScrollCraft)的加载器;Commerce.WantedSkillBook.Enabled=false 时为 nil,trade 不读表。
 	Tables *tablebundle.Manager
 
@@ -138,8 +140,8 @@ func NewServiceContextWithAdmission(c config.Config, writer authoritysql.WriterC
 	if len(writer.InstanceID()) != 16 || len(writer.WriterKey()) != 16 || root == nil || relay == nil || root == relay {
 		panic("trade SQL boot or SOURCE/RELAY wiring missing, or roles reused")
 	}
-	// keepalive:场景节点镜像的 watch 不会因为半开连接静默停住(etcdwatch 包注释)。
-	etcdCli, err := clientv3.New(etcdwatch.WithKeepAlive(clientv3.Config{
+	// WithFailover:连着的 etcd 成员坏了会换一个,场景节点镜像的 watch 不会静默停住(etcdwatch 包注释)。
+	etcdCli, err := clientv3.New(etcdwatch.WithFailover(clientv3.Config{
 		Endpoints:   c.Etcd.Hosts,
 		DialTimeout: etcdDialTimeout,
 	}))
@@ -214,6 +216,9 @@ func NewServiceContextWithAdmission(c config.Config, writer authoritysql.WriterC
 		panic(fmt.Errorf("trade role fence wiring failed: %w", roleErr))
 	}
 
+	// 参考价的读只建一份:客户端查价和当面交易的偏离校验共用同一份短缓存。
+	referencePrices := commerce.NewCachedReferencePrices(&commerce.SQLReferencePriceReader{DB: db})
+
 	var commerceEngine *commerce.Engine
 	var mall *commerce.Mall
 	var tables *tablebundle.Manager
@@ -248,7 +253,7 @@ func NewServiceContextWithAdmission(c config.Config, writer authoritysql.WriterC
 					CoolingLockDurationMs:        c.Commerce.PlayerTrade.CoolingLockDurationMs,
 					AllowAcquaintanceCoolingLock: c.Commerce.PlayerTrade.AllowAcquaintanceCoolingLock,
 				},
-				Prices:   &commerce.SQLReferencePriceReader{DB: db},
+				Prices:   referencePrices,
 				DailyOut: &commerce.SQLDailyPlayerTradeTracker{DB: db},
 			}
 		}
@@ -304,6 +309,7 @@ func NewServiceContextWithAdmission(c config.Config, writer authoritysql.WriterC
 		Assets:            assets,
 		Roles:             roles,
 		Commerce:          commerceEngine,
+		ReferencePrices:   referencePrices,
 		Mall:              mall,
 		Tables:            tables,
 	}

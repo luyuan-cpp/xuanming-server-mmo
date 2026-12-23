@@ -62,11 +62,11 @@ func isEnabledEnv(key string) bool {
 
 func main() {
 	defer logger.Sync()
-	grpcHandler := flag.String("grpc-handler", "", "仅从指定源 proto 重生成内部 C++ gRPC handler，不执行全量或客户端生成")
+	grpcHandler := flag.String("grpc-handler", "", "only regenerate the internal C++ gRPC handler from the given source proto, without the full or client generation")
 	persistSchemaSeal := flag.Bool("persist-schema-seal", false,
-		"只把持久 schema 台账封存到当前最大世代(发布前运行),不执行生成;见 docs/ops/release-checklist.md §2.1 ①")
+		"only seal the persist schema ledger at the current maximum generation (run before a release), without generating; see docs/ops/release-checklist.md §2.1 ①")
 	persistSchemaVerify := flag.Bool("persist-schema-verify", false,
-		"只核对持久 schema 台账:全部封存成立且已封存到最大世代,不写任何文件;发布预检调用")
+		"only verify the persist schema ledger: every seal holds and it is sealed at the maximum generation; writes no files; called by the release preflight")
 	flag.Parse()
 	exclusiveModes := 0
 	for _, on := range []bool{*persistSchemaSeal, *persistSchemaVerify, strings.TrimSpace(*grpcHandler) != ""} {

@@ -63,6 +63,8 @@ struct TableStruct_proto_2fscene_2fplayer_5fappearance_2eproto {
 extern "C" {
 extern const ::google::protobuf::internal::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5fappearance_2eproto;
 }  // extern "C"
+enum CosmeticGiftClientChannel : int;
+extern const uint32_t CosmeticGiftClientChannel_internal_data_[];
 enum CosmeticGiftTargetKind : int;
 extern const uint32_t CosmeticGiftTargetKind_internal_data_[];
 class ActorAppearanceChangedS2C;
@@ -176,6 +178,14 @@ extern ClaimCityCelebrationGiftResponseGlobalsTypeInternal ClaimCityCelebrationG
 extern const ::google::protobuf::internal::ClassDataFull ClaimCityCelebrationGiftResponse_class_data_;
 #else
 extern const ClaimCityCelebrationGiftResponseGlobalsTypeInternal ClaimCityCelebrationGiftResponse_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+class CosmeticGiftSendResultNotify;
+struct CosmeticGiftSendResultNotifyGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern CosmeticGiftSendResultNotifyGlobalsTypeInternal CosmeticGiftSendResultNotify_globals_;
+extern const ::google::protobuf::internal::ClassDataFull CosmeticGiftSendResultNotify_class_data_;
+#else
+extern const CosmeticGiftSendResultNotifyGlobalsTypeInternal CosmeticGiftSendResultNotify_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 class EquipPetCosmeticRequest;
 struct EquipPetCosmeticRequestGlobalsTypeInternal;
@@ -348,6 +358,9 @@ extern const SwitchAppearanceResponseGlobalsTypeInternal SwitchAppearanceRespons
 namespace google {
 namespace protobuf {
 template <>
+internal::EnumTraitsT<::CosmeticGiftClientChannel_internal_data_>
+    internal::EnumTraitsImpl::value<::CosmeticGiftClientChannel>;
+template <>
 internal::EnumTraitsT<::CosmeticGiftTargetKind_internal_data_>
     internal::EnumTraitsImpl::value<::CosmeticGiftTargetKind>;
 }  // namespace protobuf
@@ -395,6 +408,50 @@ template <>
 [[nodiscard]] inline bool CosmeticGiftTargetKind_Parse(
     ::absl::string_view name, CosmeticGiftTargetKind* PROTOBUF_NONNULL value) {
   return ::google::protobuf::internal::ParseNamedEnum<CosmeticGiftTargetKind>(CosmeticGiftTargetKind_descriptor(), name,
+                                           value);
+}
+enum CosmeticGiftClientChannel : int {
+  COSMETIC_GIFT_CLIENT_CHANNEL_UNSPECIFIED = 0,
+  COSMETIC_GIFT_CLIENT_CHANNEL_WECHAT_MINIGAME_UNLICENSED = 1,
+  COSMETIC_GIFT_CLIENT_CHANNEL_DOUYIN_MINIGAME_UNLICENSED = 2,
+  COSMETIC_GIFT_CLIENT_CHANNEL_GLOBAL_IOS = 3,
+  COSMETIC_GIFT_CLIENT_CHANNEL_GLOBAL_ANDROID = 4,
+  COSMETIC_GIFT_CLIENT_CHANNEL_STEAM_PC = 5,
+  CosmeticGiftClientChannel_INT_MIN_SENTINEL_DO_NOT_USE_ =
+      ::std::numeric_limits<::int32_t>::min(),
+  CosmeticGiftClientChannel_INT_MAX_SENTINEL_DO_NOT_USE_ =
+      ::std::numeric_limits<::int32_t>::max(),
+};
+
+extern const uint32_t CosmeticGiftClientChannel_internal_data_[];
+inline constexpr CosmeticGiftClientChannel CosmeticGiftClientChannel_MIN =
+    static_cast<CosmeticGiftClientChannel>(0);
+inline constexpr CosmeticGiftClientChannel CosmeticGiftClientChannel_MAX =
+    static_cast<CosmeticGiftClientChannel>(5);
+[[nodiscard]] inline bool CosmeticGiftClientChannel_IsValid(int value) {
+  return 0 <= value && value <= 5;
+}
+inline constexpr int CosmeticGiftClientChannel_ARRAYSIZE = 5 + 1;
+[[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
+CosmeticGiftClientChannel_descriptor();
+[[nodiscard]] inline auto ProtobufInternalGetEnumDescriptor(CosmeticGiftClientChannel) {
+  return CosmeticGiftClientChannel_descriptor();
+}
+template <typename T>
+[[nodiscard]] const ::std::string& CosmeticGiftClientChannel_Name(T value) {
+  static_assert(::std::is_same<T, CosmeticGiftClientChannel>::value ||
+                    ::std::is_integral<T>::value,
+                "Incorrect type passed to CosmeticGiftClientChannel_Name().");
+  return CosmeticGiftClientChannel_Name(static_cast<CosmeticGiftClientChannel>(value));
+}
+template <>
+[[nodiscard]] inline const ::std::string& CosmeticGiftClientChannel_Name(CosmeticGiftClientChannel value) {
+  return ::google::protobuf::internal::NameOfDenseEnum<CosmeticGiftClientChannel_descriptor, 0, 5>(
+      static_cast<int>(value));
+}
+[[nodiscard]] inline bool CosmeticGiftClientChannel_Parse(
+    ::absl::string_view name, CosmeticGiftClientChannel* PROTOBUF_NONNULL value) {
+  return ::google::protobuf::internal::ParseNamedEnum<CosmeticGiftClientChannel>(CosmeticGiftClientChannel_descriptor(), name,
                                            value);
 }
 using ::google::protobuf::internal::generated_enum::AbslParseFlag;
@@ -1015,6 +1072,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillVfxCosmeticEntry final : publi
     kCardItemCountFieldNumber = 15,
     kOwnedCardCountFieldNumber = 16,
     kSpiritShopGoodsIdFieldNumber = 17,
+    kGiftPriceDiamondFieldNumber = 18,
   };
   // string vfx_key = 2;
   void clear_vfx_key() ;
@@ -1181,11 +1239,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillVfxCosmeticEntry final : publi
   void _internal_set_spirit_shop_goods_id(::uint32_t value);
 
   public:
+  // uint64 gift_price_diamond = 18;
+  void clear_gift_price_diamond() ;
+  [[nodiscard]] ::uint64_t gift_price_diamond() const;
+  void set_gift_price_diamond(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_gift_price_diamond() const;
+  void _internal_set_gift_price_diamond(::uint64_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:SkillVfxCosmeticEntry)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 14,
+      ::google::protobuf::internal::TcParseTable<4, 15,
                           0, 89,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -1228,6 +1296,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillVfxCosmeticEntry final : publi
     ::uint32_t card_item_count_;
     ::uint32_t owned_card_count_;
     ::uint32_t spirit_shop_goods_id_;
+    ::uint64_t gift_price_diamond_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -1394,6 +1463,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ShowcaseCosmeticEntry final : publi
     kCardItemCountFieldNumber = 10,
     kOwnedCardCountFieldNumber = 11,
     kSpiritShopGoodsIdFieldNumber = 12,
+    kGiftPriceDiamondFieldNumber = 15,
   };
   // string cosmetic_key = 2;
   void clear_cosmetic_key() ;
@@ -1520,11 +1590,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ShowcaseCosmeticEntry final : publi
   void _internal_set_spirit_shop_goods_id(::uint32_t value);
 
   public:
+  // uint64 gift_price_diamond = 15;
+  void clear_gift_price_diamond() ;
+  [[nodiscard]] ::uint64_t gift_price_diamond() const;
+  void set_gift_price_diamond(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_gift_price_diamond() const;
+  void _internal_set_gift_price_diamond(::uint64_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:ShowcaseCosmeticEntry)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 11,
+      ::google::protobuf::internal::TcParseTable<4, 12,
                           0, 78,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -1564,6 +1644,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ShowcaseCosmeticEntry final : publi
     ::uint32_t card_item_count_;
     ::uint32_t owned_card_count_;
     ::uint32_t spirit_shop_goods_id_;
+    ::uint64_t gift_price_diamond_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -1725,6 +1806,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SendCosmeticGiftRequest final : pub
     kTargetKindFieldNumber = 3,
     kTargetIdU32FieldNumber = 4,
     kExpectedPriceDiamondFieldNumber = 6,
+    kClientChannelFieldNumber = 7,
   };
   // string target_id_str = 5;
   void clear_target_id_str() ;
@@ -1791,11 +1873,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SendCosmeticGiftRequest final : pub
   void _internal_set_expected_price_diamond(::uint64_t value);
 
   public:
+  // .CosmeticGiftClientChannel client_channel = 7;
+  void clear_client_channel() ;
+  [[nodiscard]] ::CosmeticGiftClientChannel client_channel() const;
+  void set_client_channel(::CosmeticGiftClientChannel value);
+
+  private:
+  ::CosmeticGiftClientChannel _internal_client_channel() const;
+  void _internal_set_client_channel(::CosmeticGiftClientChannel value);
+
+  public:
   // @@protoc_insertion_point(class_scope:SendCosmeticGiftRequest)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 6,
+      ::google::protobuf::internal::TcParseTable<3, 7,
                           0, 45,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -1830,6 +1922,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SendCosmeticGiftRequest final : pub
     int target_kind_;
     ::uint32_t target_id_u32_;
     ::uint64_t expected_price_diamond_;
+    int client_channel_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -2307,6 +2400,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetCosmeticEntry final : public ::g
     kCardItemIdFieldNumber = 12,
     kCardItemCountFieldNumber = 13,
     kOwnedCardCountFieldNumber = 14,
+    kGiftPriceDiamondFieldNumber = 16,
     kSpiritShopGoodsIdFieldNumber = 15,
   };
   // string cosmetic_key = 2;
@@ -2429,6 +2523,16 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetCosmeticEntry final : public ::g
   void _internal_set_owned_card_count(::uint32_t value);
 
   public:
+  // uint64 gift_price_diamond = 16;
+  void clear_gift_price_diamond() ;
+  [[nodiscard]] ::uint64_t gift_price_diamond() const;
+  void set_gift_price_diamond(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_gift_price_diamond() const;
+  void _internal_set_gift_price_diamond(::uint64_t value);
+
+  public:
   // uint32 spirit_shop_goods_id = 15;
   void clear_spirit_shop_goods_id() ;
   [[nodiscard]] ::uint32_t spirit_shop_goods_id() const;
@@ -2443,7 +2547,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetCosmeticEntry final : public ::g
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 12,
+      ::google::protobuf::internal::TcParseTable<4, 13,
                           0, 59,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -2483,6 +2587,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetCosmeticEntry final : public ::g
     ::uint32_t card_item_id_;
     ::uint32_t card_item_count_;
     ::uint32_t owned_card_count_;
+    ::uint64_t gift_price_diamond_;
     ::uint32_t spirit_shop_goods_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -5579,6 +5684,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SendCosmeticGiftResponse final : pu
     kSentThisWeekFieldNumber = 5,
     kWeeklyLimitFieldNumber = 6,
     kReplayedFieldNumber = 7,
+    kPendingFieldNumber = 8,
   };
   // .TipInfoMessage error_message = 1;
   [[nodiscard]] bool has_error_message()
@@ -5656,11 +5762,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SendCosmeticGiftResponse final : pu
   void _internal_set_replayed(bool value);
 
   public:
+  // bool pending = 8;
+  void clear_pending() ;
+  [[nodiscard]] bool pending() const;
+  void set_pending(bool value);
+
+  private:
+  bool _internal_pending() const;
+  void _internal_set_pending(bool value);
+
+  public:
   // @@protoc_insertion_point(class_scope:SendCosmeticGiftResponse)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 7,
+      ::google::protobuf::internal::TcParseTable<3, 8,
                           1, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -5696,6 +5812,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SendCosmeticGiftResponse final : pu
     ::uint32_t sent_this_week_;
     ::uint32_t weekly_limit_;
     bool replayed_;
+    bool pending_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -5879,13 +5996,15 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerAppearanceInfo final : public
     kBindDiamondBalanceFieldNumber = 25,
     kCelebrationBindGoldClaimedFieldNumber = 29,
     kCelebrationBindGoldWeeklyCapFieldNumber = 30,
-    kCelebrationFortunePointsFieldNumber = 33,
-    kCosmeticGiftWeeklyLimitFieldNumber = 32,
-    kCelebrationCheerReceivedFieldNumber = 34,
+    kCharacterGiftPriceDiamondFieldNumber = 37,
     kCosmeticGiftSentThisWeekFieldNumber = 31,
     kEquippedSkillVfxFieldNumber = 21,
     kEquippedShowcaseCosmeticsFieldNumber = 28,
     kActiveCityCelebrationsFieldNumber = 35,
+    kCelebrationFortunePointsFieldNumber = 33,
+    kCosmeticGiftWeeklyLimitFieldNumber = 32,
+    kCelebrationCheerReceivedFieldNumber = 34,
+    kCosmeticGiftSendEnabledFieldNumber = 36,
   };
   // repeated .CharacterAppearanceEntry appearances = 13;
   [[nodiscard]] int appearances_size()
@@ -6273,34 +6392,14 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerAppearanceInfo final : public
   void _internal_set_celebration_bind_gold_weekly_cap(::uint32_t value);
 
   public:
-  // uint64 celebration_fortune_points = 33;
-  void clear_celebration_fortune_points() ;
-  [[nodiscard]] ::uint64_t celebration_fortune_points() const;
-  void set_celebration_fortune_points(::uint64_t value);
+  // uint64 character_gift_price_diamond = 37;
+  void clear_character_gift_price_diamond() ;
+  [[nodiscard]] ::uint64_t character_gift_price_diamond() const;
+  void set_character_gift_price_diamond(::uint64_t value);
 
   private:
-  ::uint64_t _internal_celebration_fortune_points() const;
-  void _internal_set_celebration_fortune_points(::uint64_t value);
-
-  public:
-  // uint32 cosmetic_gift_weekly_limit = 32;
-  void clear_cosmetic_gift_weekly_limit() ;
-  [[nodiscard]] ::uint32_t cosmetic_gift_weekly_limit() const;
-  void set_cosmetic_gift_weekly_limit(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_cosmetic_gift_weekly_limit() const;
-  void _internal_set_cosmetic_gift_weekly_limit(::uint32_t value);
-
-  public:
-  // uint32 celebration_cheer_received = 34;
-  void clear_celebration_cheer_received() ;
-  [[nodiscard]] ::uint32_t celebration_cheer_received() const;
-  void set_celebration_cheer_received(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_celebration_cheer_received() const;
-  void _internal_set_celebration_cheer_received(::uint32_t value);
+  ::uint64_t _internal_character_gift_price_diamond() const;
+  void _internal_set_character_gift_price_diamond(::uint64_t value);
 
   public:
   // uint32 cosmetic_gift_sent_this_week = 31;
@@ -6366,11 +6465,51 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerAppearanceInfo final : public
   ::google::protobuf::RepeatedPtrField<::CityCelebrationView>* PROTOBUF_NONNULL _internal_mutable_active_city_celebrations();
 
   public:
+  // uint64 celebration_fortune_points = 33;
+  void clear_celebration_fortune_points() ;
+  [[nodiscard]] ::uint64_t celebration_fortune_points() const;
+  void set_celebration_fortune_points(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_celebration_fortune_points() const;
+  void _internal_set_celebration_fortune_points(::uint64_t value);
+
+  public:
+  // uint32 cosmetic_gift_weekly_limit = 32;
+  void clear_cosmetic_gift_weekly_limit() ;
+  [[nodiscard]] ::uint32_t cosmetic_gift_weekly_limit() const;
+  void set_cosmetic_gift_weekly_limit(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_cosmetic_gift_weekly_limit() const;
+  void _internal_set_cosmetic_gift_weekly_limit(::uint32_t value);
+
+  public:
+  // uint32 celebration_cheer_received = 34;
+  void clear_celebration_cheer_received() ;
+  [[nodiscard]] ::uint32_t celebration_cheer_received() const;
+  void set_celebration_cheer_received(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_celebration_cheer_received() const;
+  void _internal_set_celebration_cheer_received(::uint32_t value);
+
+  public:
+  // bool cosmetic_gift_send_enabled = 36;
+  void clear_cosmetic_gift_send_enabled() ;
+  [[nodiscard]] bool cosmetic_gift_send_enabled() const;
+  void set_cosmetic_gift_send_enabled(bool value);
+
+  private:
+  bool _internal_cosmetic_gift_send_enabled() const;
+  void _internal_set_cosmetic_gift_send_enabled(bool value);
+
+  public:
   // @@protoc_insertion_point(class_scope:PlayerAppearanceInfo)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 35,
+      ::google::protobuf::internal::TcParseTable<5, 37,
                           9, 123,
                           7>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -6427,13 +6566,294 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerAppearanceInfo final : public
     ::uint64_t bind_diamond_balance_;
     ::uint32_t celebration_bind_gold_claimed_;
     ::uint32_t celebration_bind_gold_weekly_cap_;
-    ::uint64_t celebration_fortune_points_;
-    ::uint32_t cosmetic_gift_weekly_limit_;
-    ::uint32_t celebration_cheer_received_;
+    ::uint64_t character_gift_price_diamond_;
     ::uint32_t cosmetic_gift_sent_this_week_;
     ::google::protobuf::internal::MapField<PlayerAppearanceInfo_EquippedSkillVfxEntry_DoNotUse, ::uint32_t, ::uint32_t> equipped_skill_vfx_;
     ::google::protobuf::internal::MapField<PlayerAppearanceInfo_EquippedShowcaseCosmeticsEntry_DoNotUse, ::uint32_t, ::uint32_t> equipped_showcase_cosmetics_;
     ::google::protobuf::RepeatedPtrField< ::CityCelebrationView > active_city_celebrations_;
+    ::uint64_t celebration_fortune_points_;
+    ::uint32_t cosmetic_gift_weekly_limit_;
+    ::uint32_t celebration_cheer_received_;
+    bool cosmetic_gift_send_enabled_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fscene_2fplayer_5fappearance_2eproto;
+};
+// -------------------------------------------------------------------
+
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CosmeticGiftSendResultNotify final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:CosmeticGiftSendResultNotify) */ {
+ public:
+  inline CosmeticGiftSendResultNotify() : CosmeticGiftSendResultNotify(nullptr) {}
+  ~CosmeticGiftSendResultNotify() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(CosmeticGiftSendResultNotify* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(CosmeticGiftSendResultNotify));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr CosmeticGiftSendResultNotify(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline CosmeticGiftSendResultNotify(const CosmeticGiftSendResultNotify& from) : CosmeticGiftSendResultNotify(nullptr, from) {}
+  inline CosmeticGiftSendResultNotify(CosmeticGiftSendResultNotify&& from) noexcept : CosmeticGiftSendResultNotify(nullptr, ::std::move(from)) {}
+  inline CosmeticGiftSendResultNotify& operator=(const CosmeticGiftSendResultNotify& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline CosmeticGiftSendResultNotify& operator=(CosmeticGiftSendResultNotify&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const CosmeticGiftSendResultNotify& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<CosmeticGiftSendResultNotify>(&CosmeticGiftSendResultNotify_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 35;
+  friend void swap(CosmeticGiftSendResultNotify& a, CosmeticGiftSendResultNotify& b) { a.Swap(&b); }
+  inline void Swap(CosmeticGiftSendResultNotify* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(CosmeticGiftSendResultNotify* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] CosmeticGiftSendResultNotify* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<CosmeticGiftSendResultNotify>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const CosmeticGiftSendResultNotify& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const CosmeticGiftSendResultNotify& from) { CosmeticGiftSendResultNotify::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(CosmeticGiftSendResultNotify* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "CosmeticGiftSendResultNotify"; }
+
+  explicit CosmeticGiftSendResultNotify(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  CosmeticGiftSendResultNotify(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const CosmeticGiftSendResultNotify& from);
+  CosmeticGiftSendResultNotify(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, CosmeticGiftSendResultNotify&& from) noexcept
+      : CosmeticGiftSendResultNotify(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kErrorMessageFieldNumber = 2,
+    kClientRequestIdFieldNumber = 1,
+    kGiftOrderIdFieldNumber = 3,
+    kSpentDiamondFieldNumber = 4,
+    kDiamondBalanceFieldNumber = 5,
+    kSentThisWeekFieldNumber = 6,
+    kWeeklyLimitFieldNumber = 7,
+  };
+  // .TipInfoMessage error_message = 2;
+  [[nodiscard]] bool has_error_message()
+      const;
+  void clear_error_message() ;
+  [[nodiscard]] const ::TipInfoMessage& error_message() const;
+  [[nodiscard]] ::TipInfoMessage* PROTOBUF_NULLABLE release_error_message();
+  ::TipInfoMessage* PROTOBUF_NONNULL mutable_error_message();
+  void set_allocated_error_message(::TipInfoMessage* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_error_message(::TipInfoMessage* PROTOBUF_NULLABLE value);
+  ::TipInfoMessage* PROTOBUF_NULLABLE unsafe_arena_release_error_message();
+
+  private:
+  const ::TipInfoMessage& _internal_error_message() const;
+  ::TipInfoMessage* PROTOBUF_NONNULL _internal_mutable_error_message();
+
+  public:
+  // uint64 client_request_id = 1;
+  void clear_client_request_id() ;
+  [[nodiscard]] ::uint64_t client_request_id() const;
+  void set_client_request_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_client_request_id() const;
+  void _internal_set_client_request_id(::uint64_t value);
+
+  public:
+  // uint64 gift_order_id = 3;
+  void clear_gift_order_id() ;
+  [[nodiscard]] ::uint64_t gift_order_id() const;
+  void set_gift_order_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_gift_order_id() const;
+  void _internal_set_gift_order_id(::uint64_t value);
+
+  public:
+  // uint64 spent_diamond = 4;
+  void clear_spent_diamond() ;
+  [[nodiscard]] ::uint64_t spent_diamond() const;
+  void set_spent_diamond(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_spent_diamond() const;
+  void _internal_set_spent_diamond(::uint64_t value);
+
+  public:
+  // uint64 diamond_balance = 5;
+  void clear_diamond_balance() ;
+  [[nodiscard]] ::uint64_t diamond_balance() const;
+  void set_diamond_balance(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_diamond_balance() const;
+  void _internal_set_diamond_balance(::uint64_t value);
+
+  public:
+  // uint32 sent_this_week = 6;
+  void clear_sent_this_week() ;
+  [[nodiscard]] ::uint32_t sent_this_week() const;
+  void set_sent_this_week(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_sent_this_week() const;
+  void _internal_set_sent_this_week(::uint32_t value);
+
+  public:
+  // uint32 weekly_limit = 7;
+  void clear_weekly_limit() ;
+  [[nodiscard]] ::uint32_t weekly_limit() const;
+  void set_weekly_limit(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_weekly_limit() const;
+  void _internal_set_weekly_limit(::uint32_t value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:CosmeticGiftSendResultNotify)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<3, 7,
+                          1, 0,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const CosmeticGiftSendResultNotify& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::TipInfoMessage* PROTOBUF_NULLABLE error_message_;
+    ::uint64_t client_request_id_;
+    ::uint64_t gift_order_id_;
+    ::uint64_t spent_diamond_;
+    ::uint64_t diamond_balance_;
+    ::uint32_t sent_this_week_;
+    ::uint32_t weekly_limit_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -9513,6 +9933,10 @@ class SceneAppearanceClientPlayer : public ::google::protobuf::Service {
                         const ::SendCosmeticGiftRequest* PROTOBUF_NONNULL request,
                         ::SendCosmeticGiftResponse* PROTOBUF_NONNULL response,
                         ::google::protobuf::Closure* PROTOBUF_NULLABLE done);
+  virtual void NotifyCosmeticGiftSendResult(::google::protobuf::RpcController* PROTOBUF_NULLABLE controller,
+                        const ::CosmeticGiftSendResultNotify* PROTOBUF_NONNULL request,
+                        ::Empty* PROTOBUF_NONNULL response,
+                        ::google::protobuf::Closure* PROTOBUF_NULLABLE done);
 
   // implements Service ----------------------------------------------
   const ::google::protobuf::ServiceDescriptor* PROTOBUF_NONNULL GetDescriptor() override;
@@ -9600,6 +10024,10 @@ class SceneAppearanceClientPlayer_Stub final : public SceneAppearanceClientPlaye
   void SendCosmeticGift(::google::protobuf::RpcController* PROTOBUF_NULLABLE controller,
                         const ::SendCosmeticGiftRequest* PROTOBUF_NONNULL request,
                         ::SendCosmeticGiftResponse* PROTOBUF_NONNULL response,
+                        ::google::protobuf::Closure* PROTOBUF_NULLABLE done) override;
+  void NotifyCosmeticGiftSendResult(::google::protobuf::RpcController* PROTOBUF_NULLABLE controller,
+                        const ::CosmeticGiftSendResultNotify* PROTOBUF_NONNULL request,
+                        ::Empty* PROTOBUF_NONNULL response,
                         ::google::protobuf::Closure* PROTOBUF_NULLABLE done) override;
 
  private:
@@ -11190,7 +11618,7 @@ inline int PlayerAppearanceInfo::equipped_skill_vfx_size() const {
 inline void PlayerAppearanceInfo::clear_equipped_skill_vfx() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.equipped_skill_vfx_.Clear();
-  ClearHasBit(_impl_._has_bits_[1], 0x00000001U);
+  ClearHasBit(_impl_._has_bits_[0], 0x40000000U);
 }
 inline const ::google::protobuf::Map<::uint32_t, ::uint32_t>& PlayerAppearanceInfo::_internal_equipped_skill_vfx() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
@@ -11206,7 +11634,7 @@ inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL PlayerA
 }
 inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL PlayerAppearanceInfo::mutable_equipped_skill_vfx()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[1], 0x00000001U);
+  SetHasBit(_impl_._has_bits_[0], 0x40000000U);
   // @@protoc_insertion_point(field_mutable_map:PlayerAppearanceInfo.equipped_skill_vfx)
   return _internal_mutable_equipped_skill_vfx();
 }
@@ -11436,7 +11864,7 @@ inline int PlayerAppearanceInfo::equipped_showcase_cosmetics_size() const {
 inline void PlayerAppearanceInfo::clear_equipped_showcase_cosmetics() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.equipped_showcase_cosmetics_.Clear();
-  ClearHasBit(_impl_._has_bits_[1], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x80000000U);
 }
 inline const ::google::protobuf::Map<::uint32_t, ::uint32_t>& PlayerAppearanceInfo::_internal_equipped_showcase_cosmetics() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
@@ -11452,7 +11880,7 @@ inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL PlayerA
 }
 inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL PlayerAppearanceInfo::mutable_equipped_showcase_cosmetics()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[1], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x80000000U);
   // @@protoc_insertion_point(field_mutable_map:PlayerAppearanceInfo.equipped_showcase_cosmetics)
   return _internal_mutable_equipped_showcase_cosmetics();
 }
@@ -11509,7 +11937,7 @@ inline void PlayerAppearanceInfo::_internal_set_celebration_bind_gold_weekly_cap
 inline void PlayerAppearanceInfo::clear_cosmetic_gift_sent_this_week() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cosmetic_gift_sent_this_week_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x80000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x20000000U);
 }
 inline ::uint32_t PlayerAppearanceInfo::cosmetic_gift_sent_this_week() const {
   // @@protoc_insertion_point(field_get:PlayerAppearanceInfo.cosmetic_gift_sent_this_week)
@@ -11517,7 +11945,7 @@ inline ::uint32_t PlayerAppearanceInfo::cosmetic_gift_sent_this_week() const {
 }
 inline void PlayerAppearanceInfo::set_cosmetic_gift_sent_this_week(::uint32_t value) {
   _internal_set_cosmetic_gift_sent_this_week(value);
-  SetHasBit(_impl_._has_bits_[0], 0x80000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x20000000U);
   // @@protoc_insertion_point(field_set:PlayerAppearanceInfo.cosmetic_gift_sent_this_week)
 }
 inline ::uint32_t PlayerAppearanceInfo::_internal_cosmetic_gift_sent_this_week() const {
@@ -11533,7 +11961,7 @@ inline void PlayerAppearanceInfo::_internal_set_cosmetic_gift_sent_this_week(::u
 inline void PlayerAppearanceInfo::clear_cosmetic_gift_weekly_limit() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cosmetic_gift_weekly_limit_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x20000000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000004U);
 }
 inline ::uint32_t PlayerAppearanceInfo::cosmetic_gift_weekly_limit() const {
   // @@protoc_insertion_point(field_get:PlayerAppearanceInfo.cosmetic_gift_weekly_limit)
@@ -11541,7 +11969,7 @@ inline ::uint32_t PlayerAppearanceInfo::cosmetic_gift_weekly_limit() const {
 }
 inline void PlayerAppearanceInfo::set_cosmetic_gift_weekly_limit(::uint32_t value) {
   _internal_set_cosmetic_gift_weekly_limit(value);
-  SetHasBit(_impl_._has_bits_[0], 0x20000000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000004U);
   // @@protoc_insertion_point(field_set:PlayerAppearanceInfo.cosmetic_gift_weekly_limit)
 }
 inline ::uint32_t PlayerAppearanceInfo::_internal_cosmetic_gift_weekly_limit() const {
@@ -11557,7 +11985,7 @@ inline void PlayerAppearanceInfo::_internal_set_cosmetic_gift_weekly_limit(::uin
 inline void PlayerAppearanceInfo::clear_celebration_fortune_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.celebration_fortune_points_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x10000000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000002U);
 }
 inline ::uint64_t PlayerAppearanceInfo::celebration_fortune_points() const {
   // @@protoc_insertion_point(field_get:PlayerAppearanceInfo.celebration_fortune_points)
@@ -11565,7 +11993,7 @@ inline ::uint64_t PlayerAppearanceInfo::celebration_fortune_points() const {
 }
 inline void PlayerAppearanceInfo::set_celebration_fortune_points(::uint64_t value) {
   _internal_set_celebration_fortune_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x10000000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000002U);
   // @@protoc_insertion_point(field_set:PlayerAppearanceInfo.celebration_fortune_points)
 }
 inline ::uint64_t PlayerAppearanceInfo::_internal_celebration_fortune_points() const {
@@ -11581,7 +12009,7 @@ inline void PlayerAppearanceInfo::_internal_set_celebration_fortune_points(::uin
 inline void PlayerAppearanceInfo::clear_celebration_cheer_received() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.celebration_cheer_received_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x40000000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000008U);
 }
 inline ::uint32_t PlayerAppearanceInfo::celebration_cheer_received() const {
   // @@protoc_insertion_point(field_get:PlayerAppearanceInfo.celebration_cheer_received)
@@ -11589,7 +12017,7 @@ inline ::uint32_t PlayerAppearanceInfo::celebration_cheer_received() const {
 }
 inline void PlayerAppearanceInfo::set_celebration_cheer_received(::uint32_t value) {
   _internal_set_celebration_cheer_received(value);
-  SetHasBit(_impl_._has_bits_[0], 0x40000000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000008U);
   // @@protoc_insertion_point(field_set:PlayerAppearanceInfo.celebration_cheer_received)
 }
 inline ::uint32_t PlayerAppearanceInfo::_internal_celebration_cheer_received() const {
@@ -11611,7 +12039,7 @@ inline int PlayerAppearanceInfo::active_city_celebrations_size() const {
 inline void PlayerAppearanceInfo::clear_active_city_celebrations() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.active_city_celebrations_.Clear();
-  ClearHasBit(_impl_._has_bits_[1], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000001U);
 }
 inline const ::CityCelebrationView& PlayerAppearanceInfo::active_city_celebrations(int index) const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -11629,7 +12057,7 @@ inline ::CityCelebrationView* PROTOBUF_NONNULL PlayerAppearanceInfo::add_active_
   ::CityCelebrationView* _add =
       _internal_mutable_active_city_celebrations()->InternalAddWithArena(
           ::google::protobuf::MessageLite::internal_visibility(), GetArena());
-  SetHasBit(_impl_._has_bits_[1], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000001U);
   // @@protoc_insertion_point(field_add:PlayerAppearanceInfo.active_city_celebrations)
   return _add;
 }
@@ -11640,7 +12068,7 @@ inline const ::google::protobuf::RepeatedPtrField<::CityCelebrationView>& Player
 }
 inline ::google::protobuf::RepeatedPtrField<::CityCelebrationView>* PROTOBUF_NONNULL
 PlayerAppearanceInfo::mutable_active_city_celebrations() ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[1], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000001U);
   // @@protoc_insertion_point(field_mutable_list:PlayerAppearanceInfo.active_city_celebrations)
   ::google::protobuf::internal::TSanWrite(&_impl_);
   return _internal_mutable_active_city_celebrations();
@@ -11654,6 +12082,54 @@ inline ::google::protobuf::RepeatedPtrField<::CityCelebrationView>* PROTOBUF_NON
 PlayerAppearanceInfo::_internal_mutable_active_city_celebrations() {
   ::google::protobuf::internal::TSanRead(&_impl_);
   return &_impl_.active_city_celebrations_;
+}
+
+// bool cosmetic_gift_send_enabled = 36;
+inline void PlayerAppearanceInfo::clear_cosmetic_gift_send_enabled() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.cosmetic_gift_send_enabled_ = false;
+  ClearHasBit(_impl_._has_bits_[1], 0x00000010U);
+}
+inline bool PlayerAppearanceInfo::cosmetic_gift_send_enabled() const {
+  // @@protoc_insertion_point(field_get:PlayerAppearanceInfo.cosmetic_gift_send_enabled)
+  return _internal_cosmetic_gift_send_enabled();
+}
+inline void PlayerAppearanceInfo::set_cosmetic_gift_send_enabled(bool value) {
+  _internal_set_cosmetic_gift_send_enabled(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00000010U);
+  // @@protoc_insertion_point(field_set:PlayerAppearanceInfo.cosmetic_gift_send_enabled)
+}
+inline bool PlayerAppearanceInfo::_internal_cosmetic_gift_send_enabled() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.cosmetic_gift_send_enabled_;
+}
+inline void PlayerAppearanceInfo::_internal_set_cosmetic_gift_send_enabled(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.cosmetic_gift_send_enabled_ = value;
+}
+
+// uint64 character_gift_price_diamond = 37;
+inline void PlayerAppearanceInfo::clear_character_gift_price_diamond() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.character_gift_price_diamond_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x10000000U);
+}
+inline ::uint64_t PlayerAppearanceInfo::character_gift_price_diamond() const {
+  // @@protoc_insertion_point(field_get:PlayerAppearanceInfo.character_gift_price_diamond)
+  return _internal_character_gift_price_diamond();
+}
+inline void PlayerAppearanceInfo::set_character_gift_price_diamond(::uint64_t value) {
+  _internal_set_character_gift_price_diamond(value);
+  SetHasBit(_impl_._has_bits_[0], 0x10000000U);
+  // @@protoc_insertion_point(field_set:PlayerAppearanceInfo.character_gift_price_diamond)
+}
+inline ::uint64_t PlayerAppearanceInfo::_internal_character_gift_price_diamond() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.character_gift_price_diamond_;
+}
+inline void PlayerAppearanceInfo::_internal_set_character_gift_price_diamond(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.character_gift_price_diamond_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -12044,6 +12520,30 @@ inline void ShowcaseCosmeticEntry::_internal_set_spirit_shop_goods_id(::uint32_t
   _impl_.spirit_shop_goods_id_ = value;
 }
 
+// uint64 gift_price_diamond = 15;
+inline void ShowcaseCosmeticEntry::clear_gift_price_diamond() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gift_price_diamond_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+}
+inline ::uint64_t ShowcaseCosmeticEntry::gift_price_diamond() const {
+  // @@protoc_insertion_point(field_get:ShowcaseCosmeticEntry.gift_price_diamond)
+  return _internal_gift_price_diamond();
+}
+inline void ShowcaseCosmeticEntry::set_gift_price_diamond(::uint64_t value) {
+  _internal_set_gift_price_diamond(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  // @@protoc_insertion_point(field_set:ShowcaseCosmeticEntry.gift_price_diamond)
+}
+inline ::uint64_t ShowcaseCosmeticEntry::_internal_gift_price_diamond() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.gift_price_diamond_;
+}
+inline void ShowcaseCosmeticEntry::_internal_set_gift_price_diamond(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gift_price_diamond_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // PetCosmeticEntry
@@ -12396,7 +12896,7 @@ inline void PetCosmeticEntry::_internal_set_owned_card_count(::uint32_t value) {
 inline void PetCosmeticEntry::clear_spirit_shop_goods_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.spirit_shop_goods_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint32_t PetCosmeticEntry::spirit_shop_goods_id() const {
   // @@protoc_insertion_point(field_get:PetCosmeticEntry.spirit_shop_goods_id)
@@ -12404,7 +12904,7 @@ inline ::uint32_t PetCosmeticEntry::spirit_shop_goods_id() const {
 }
 inline void PetCosmeticEntry::set_spirit_shop_goods_id(::uint32_t value) {
   _internal_set_spirit_shop_goods_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:PetCosmeticEntry.spirit_shop_goods_id)
 }
 inline ::uint32_t PetCosmeticEntry::_internal_spirit_shop_goods_id() const {
@@ -12414,6 +12914,30 @@ inline ::uint32_t PetCosmeticEntry::_internal_spirit_shop_goods_id() const {
 inline void PetCosmeticEntry::_internal_set_spirit_shop_goods_id(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.spirit_shop_goods_id_ = value;
+}
+
+// uint64 gift_price_diamond = 16;
+inline void PetCosmeticEntry::clear_gift_price_diamond() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gift_price_diamond_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+}
+inline ::uint64_t PetCosmeticEntry::gift_price_diamond() const {
+  // @@protoc_insertion_point(field_get:PetCosmeticEntry.gift_price_diamond)
+  return _internal_gift_price_diamond();
+}
+inline void PetCosmeticEntry::set_gift_price_diamond(::uint64_t value) {
+  _internal_set_gift_price_diamond(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  // @@protoc_insertion_point(field_set:PetCosmeticEntry.gift_price_diamond)
+}
+inline ::uint64_t PetCosmeticEntry::_internal_gift_price_diamond() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.gift_price_diamond_;
+}
+inline void PetCosmeticEntry::_internal_set_gift_price_diamond(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gift_price_diamond_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -13006,6 +13530,30 @@ inline ::uint32_t SkillVfxCosmeticEntry::_internal_spirit_shop_goods_id() const 
 inline void SkillVfxCosmeticEntry::_internal_set_spirit_shop_goods_id(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.spirit_shop_goods_id_ = value;
+}
+
+// uint64 gift_price_diamond = 18;
+inline void SkillVfxCosmeticEntry::clear_gift_price_diamond() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gift_price_diamond_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+}
+inline ::uint64_t SkillVfxCosmeticEntry::gift_price_diamond() const {
+  // @@protoc_insertion_point(field_get:SkillVfxCosmeticEntry.gift_price_diamond)
+  return _internal_gift_price_diamond();
+}
+inline void SkillVfxCosmeticEntry::set_gift_price_diamond(::uint64_t value) {
+  _internal_set_gift_price_diamond(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  // @@protoc_insertion_point(field_set:SkillVfxCosmeticEntry.gift_price_diamond)
+}
+inline ::uint64_t SkillVfxCosmeticEntry::_internal_gift_price_diamond() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.gift_price_diamond_;
+}
+inline void SkillVfxCosmeticEntry::_internal_set_gift_price_diamond(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gift_price_diamond_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -17303,6 +17851,30 @@ inline void SendCosmeticGiftRequest::_internal_set_expected_price_diamond(::uint
   _impl_.expected_price_diamond_ = value;
 }
 
+// .CosmeticGiftClientChannel client_channel = 7;
+inline void SendCosmeticGiftRequest::clear_client_channel() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.client_channel_ = 0;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+}
+inline ::CosmeticGiftClientChannel SendCosmeticGiftRequest::client_channel() const {
+  // @@protoc_insertion_point(field_get:SendCosmeticGiftRequest.client_channel)
+  return _internal_client_channel();
+}
+inline void SendCosmeticGiftRequest::set_client_channel(::CosmeticGiftClientChannel value) {
+  _internal_set_client_channel(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  // @@protoc_insertion_point(field_set:SendCosmeticGiftRequest.client_channel)
+}
+inline ::CosmeticGiftClientChannel SendCosmeticGiftRequest::_internal_client_channel() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::CosmeticGiftClientChannel>(_impl_.client_channel_);
+}
+inline void SendCosmeticGiftRequest::_internal_set_client_channel(::CosmeticGiftClientChannel value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.client_channel_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // SendCosmeticGiftResponse
@@ -17544,6 +18116,271 @@ inline void SendCosmeticGiftResponse::_internal_set_replayed(bool value) {
   _impl_.replayed_ = value;
 }
 
+// bool pending = 8;
+inline void SendCosmeticGiftResponse::clear_pending() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.pending_ = false;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+}
+inline bool SendCosmeticGiftResponse::pending() const {
+  // @@protoc_insertion_point(field_get:SendCosmeticGiftResponse.pending)
+  return _internal_pending();
+}
+inline void SendCosmeticGiftResponse::set_pending(bool value) {
+  _internal_set_pending(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  // @@protoc_insertion_point(field_set:SendCosmeticGiftResponse.pending)
+}
+inline bool SendCosmeticGiftResponse::_internal_pending() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.pending_;
+}
+inline void SendCosmeticGiftResponse::_internal_set_pending(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.pending_ = value;
+}
+
+// -------------------------------------------------------------------
+
+// CosmeticGiftSendResultNotify
+
+// uint64 client_request_id = 1;
+inline void CosmeticGiftSendResultNotify::clear_client_request_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.client_request_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline ::uint64_t CosmeticGiftSendResultNotify::client_request_id() const {
+  // @@protoc_insertion_point(field_get:CosmeticGiftSendResultNotify.client_request_id)
+  return _internal_client_request_id();
+}
+inline void CosmeticGiftSendResultNotify::set_client_request_id(::uint64_t value) {
+  _internal_set_client_request_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_set:CosmeticGiftSendResultNotify.client_request_id)
+}
+inline ::uint64_t CosmeticGiftSendResultNotify::_internal_client_request_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.client_request_id_;
+}
+inline void CosmeticGiftSendResultNotify::_internal_set_client_request_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.client_request_id_ = value;
+}
+
+// .TipInfoMessage error_message = 2;
+inline bool CosmeticGiftSendResultNotify::has_error_message() const {
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000001U);
+  PROTOBUF_ASSUME(!value || _impl_.error_message_ != nullptr);
+  return value;
+}
+inline const ::TipInfoMessage& CosmeticGiftSendResultNotify::_internal_error_message() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::TipInfoMessage* p = _impl_.error_message_;
+  return p != nullptr ? *p : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::TipInfoMessage>(&::TipInfoMessage_globals_);
+}
+inline const ::TipInfoMessage& CosmeticGiftSendResultNotify::error_message() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:CosmeticGiftSendResultNotify.error_message)
+  return _internal_error_message();
+}
+inline void CosmeticGiftSendResultNotify::unsafe_arena_set_allocated_error_message(
+    ::TipInfoMessage* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.error_message_);
+  }
+  _impl_.error_message_ = reinterpret_cast<::TipInfoMessage*>(value);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:CosmeticGiftSendResultNotify.error_message)
+}
+inline ::TipInfoMessage* PROTOBUF_NULLABLE CosmeticGiftSendResultNotify::release_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::TipInfoMessage* released = _impl_.error_message_;
+  _impl_.error_message_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::TipInfoMessage* PROTOBUF_NULLABLE CosmeticGiftSendResultNotify::unsafe_arena_release_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:CosmeticGiftSendResultNotify.error_message)
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::TipInfoMessage* temp = _impl_.error_message_;
+  _impl_.error_message_ = nullptr;
+  return temp;
+}
+inline ::TipInfoMessage* PROTOBUF_NONNULL CosmeticGiftSendResultNotify::_internal_mutable_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.error_message_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::TipInfoMessage>(GetArena());
+    _impl_.error_message_ = reinterpret_cast<::TipInfoMessage*>(p);
+  }
+  return _impl_.error_message_;
+}
+inline ::TipInfoMessage* PROTOBUF_NONNULL CosmeticGiftSendResultNotify::mutable_error_message()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::TipInfoMessage* _msg = _internal_mutable_error_message();
+  // @@protoc_insertion_point(field_mutable:CosmeticGiftSendResultNotify.error_message)
+  return _msg;
+}
+inline void CosmeticGiftSendResultNotify::set_allocated_error_message(::TipInfoMessage* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.error_message_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = reinterpret_cast<::google::protobuf::Message*>(value)->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  }
+
+  _impl_.error_message_ = reinterpret_cast<::TipInfoMessage*>(value);
+  // @@protoc_insertion_point(field_set_allocated:CosmeticGiftSendResultNotify.error_message)
+}
+
+// uint64 gift_order_id = 3;
+inline void CosmeticGiftSendResultNotify::clear_gift_order_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gift_order_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline ::uint64_t CosmeticGiftSendResultNotify::gift_order_id() const {
+  // @@protoc_insertion_point(field_get:CosmeticGiftSendResultNotify.gift_order_id)
+  return _internal_gift_order_id();
+}
+inline void CosmeticGiftSendResultNotify::set_gift_order_id(::uint64_t value) {
+  _internal_set_gift_order_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  // @@protoc_insertion_point(field_set:CosmeticGiftSendResultNotify.gift_order_id)
+}
+inline ::uint64_t CosmeticGiftSendResultNotify::_internal_gift_order_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.gift_order_id_;
+}
+inline void CosmeticGiftSendResultNotify::_internal_set_gift_order_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gift_order_id_ = value;
+}
+
+// uint64 spent_diamond = 4;
+inline void CosmeticGiftSendResultNotify::clear_spent_diamond() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.spent_diamond_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline ::uint64_t CosmeticGiftSendResultNotify::spent_diamond() const {
+  // @@protoc_insertion_point(field_get:CosmeticGiftSendResultNotify.spent_diamond)
+  return _internal_spent_diamond();
+}
+inline void CosmeticGiftSendResultNotify::set_spent_diamond(::uint64_t value) {
+  _internal_set_spent_diamond(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  // @@protoc_insertion_point(field_set:CosmeticGiftSendResultNotify.spent_diamond)
+}
+inline ::uint64_t CosmeticGiftSendResultNotify::_internal_spent_diamond() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.spent_diamond_;
+}
+inline void CosmeticGiftSendResultNotify::_internal_set_spent_diamond(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.spent_diamond_ = value;
+}
+
+// uint64 diamond_balance = 5;
+inline void CosmeticGiftSendResultNotify::clear_diamond_balance() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.diamond_balance_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline ::uint64_t CosmeticGiftSendResultNotify::diamond_balance() const {
+  // @@protoc_insertion_point(field_get:CosmeticGiftSendResultNotify.diamond_balance)
+  return _internal_diamond_balance();
+}
+inline void CosmeticGiftSendResultNotify::set_diamond_balance(::uint64_t value) {
+  _internal_set_diamond_balance(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  // @@protoc_insertion_point(field_set:CosmeticGiftSendResultNotify.diamond_balance)
+}
+inline ::uint64_t CosmeticGiftSendResultNotify::_internal_diamond_balance() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.diamond_balance_;
+}
+inline void CosmeticGiftSendResultNotify::_internal_set_diamond_balance(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.diamond_balance_ = value;
+}
+
+// uint32 sent_this_week = 6;
+inline void CosmeticGiftSendResultNotify::clear_sent_this_week() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.sent_this_week_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+}
+inline ::uint32_t CosmeticGiftSendResultNotify::sent_this_week() const {
+  // @@protoc_insertion_point(field_get:CosmeticGiftSendResultNotify.sent_this_week)
+  return _internal_sent_this_week();
+}
+inline void CosmeticGiftSendResultNotify::set_sent_this_week(::uint32_t value) {
+  _internal_set_sent_this_week(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  // @@protoc_insertion_point(field_set:CosmeticGiftSendResultNotify.sent_this_week)
+}
+inline ::uint32_t CosmeticGiftSendResultNotify::_internal_sent_this_week() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.sent_this_week_;
+}
+inline void CosmeticGiftSendResultNotify::_internal_set_sent_this_week(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.sent_this_week_ = value;
+}
+
+// uint32 weekly_limit = 7;
+inline void CosmeticGiftSendResultNotify::clear_weekly_limit() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.weekly_limit_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+}
+inline ::uint32_t CosmeticGiftSendResultNotify::weekly_limit() const {
+  // @@protoc_insertion_point(field_get:CosmeticGiftSendResultNotify.weekly_limit)
+  return _internal_weekly_limit();
+}
+inline void CosmeticGiftSendResultNotify::set_weekly_limit(::uint32_t value) {
+  _internal_set_weekly_limit(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  // @@protoc_insertion_point(field_set:CosmeticGiftSendResultNotify.weekly_limit)
+}
+inline ::uint32_t CosmeticGiftSendResultNotify::_internal_weekly_limit() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.weekly_limit_;
+}
+inline void CosmeticGiftSendResultNotify::_internal_set_weekly_limit(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.weekly_limit_ = value;
+}
+
 #ifdef __GNUC__
 #pragma GCC diagnostic pop
 #endif  // __GNUC__
@@ -17559,6 +18396,12 @@ struct is_proto_enum<::CosmeticGiftTargetKind> : std::true_type {};
 template <>
 inline const EnumDescriptor* PROTOBUF_NONNULL GetEnumDescriptor<::CosmeticGiftTargetKind>() {
   return ::CosmeticGiftTargetKind_descriptor();
+}
+template <>
+struct is_proto_enum<::CosmeticGiftClientChannel> : std::true_type {};
+template <>
+inline const EnumDescriptor* PROTOBUF_NONNULL GetEnumDescriptor<::CosmeticGiftClientChannel>() {
+  return ::CosmeticGiftClientChannel_descriptor();
 }
 
 }  // namespace protobuf

@@ -137,6 +137,7 @@ set(SOURCE_FILES
     player/system/player_jianghu.cpp
     player/system/player_tip.cpp
     player/system/content_guard_client.cpp
+    player/system/cosmetic_gift_remote.cpp
     player/system/stress_test_probe.cpp
     player/system/bag_marshal.cpp
     spatial/system/actor_move_broadcast.cpp

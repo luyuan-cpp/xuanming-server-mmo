@@ -47,6 +47,9 @@ inline constexpr std::size_t kMaxSceneLaneDepth = 64;
 // 单向消息丢弃。取预算链允许的上限(定案,不等压测):
 // 不变式 I6:gate→scene 调用超时(12000)+ 本值 + 1000 ≤ 客户端请求超时 15000(client-scene-request-handoff-hold.md §5);
 // client_session_handler.cpp 有 static_assert 守着。
+// scene 扣着一条请求去读权威的时限必须小于本值:扣着的那条在途时,同一会话后面的请求在这里排队,读得比本值还久它们就会被
+// 连带判成超时。最长的是代工请求:先读组队权威(services/scene/player/system/player_team.h kRosterReadForRequestDeadline,1500)
+// 再读摊位目录(player_craft.h kProxyStallReadForRequestDeadline,300),合计 1800。改本值时一起看。
 inline constexpr std::chrono::milliseconds kMaxSceneLaneWait{2000};
 // 重投间隔。重投由 Tick 驱动(与路由 lane 的过期扫描同一个 0.25 s 定时器),实际间隔是「不小于本值的下一拍」。
 inline constexpr std::chrono::milliseconds kRetryInterval{200};

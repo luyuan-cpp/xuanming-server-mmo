@@ -1076,6 +1076,7 @@ TEST_F(TrialJournalBattleTest, TacticalPuzzleWorkshopSetupScalingBuffsAndRoundLi
     p->mutable_base_attributes()->set_mana(1000);
     p->mutable_base_attributes()->set_speed(200);
     p->set_physical_attack(100);
+    (*p->mutable_skill_ranks())[10039u] = 1;  // scene 按预设填的技能，禁招只能从里面选
 
     auto* ctx = req.mutable_tactical_puzzle_context();
     ctx->set_puzzle_id(88001);
@@ -1195,10 +1196,16 @@ TEST_F(TrialJournalBattleTest, TacticalPuzzleWorkshopSetupScalingBuffsAndRoundLi
     TurnBattleEngine badEngine3(data);
     EXPECT_FALSE(badEngine3.Initialize(noPreset));
 
+    // 禁招以快照里带着的技能为准：没带的拒绝，灵宠带着的（含追击被动）可以禁。
     CreateBattleRequest badBan = req;
     badBan.mutable_tactical_puzzle_context()->mutable_spec()->set_banned_skill_id(10020u);
     TurnBattleEngine badEngine4(data);
     EXPECT_FALSE(badEngine4.Initialize(badBan));
+    BattlePlayerSnapshot solver = req.players(0);
+    (*solver.add_pets()->mutable_skill_ranks())[13006u] = 1;
+    EXPECT_TRUE(turnbattle::SolverCarriesSkill(solver, 10039u));
+    EXPECT_TRUE(turnbattle::SolverCarriesSkill(solver, 13006u));
+    EXPECT_FALSE(turnbattle::SolverCarriesSkill(solver, 10020u));
 
     CreateBattleRequest badLeyline = req;
     badLeyline.mutable_tactical_puzzle_context()->mutable_spec()->set_leyline_element(

@@ -346,7 +346,7 @@ kind 现在已经用了 1–5 和 100(`BidKind`)。6、7 在 Go 引擎里没人�
 | `stall_escrow` 托管中 | 3 | 在 | 托管腿的截止时间 = 数据库当前时间 + `StallRule.escrow_timeout_ms`(默认 60 秒),**不用营业到期时间** |
 | `stall_escrow_expired` 托管超时 | 6 | 在 | 截止时间一过,在同一个事务里删 `trade_stall_spot`、清 owner 的 `current_stall_id`(不写冷却),然后只等托管腿的最终结论:结论是"已扣",就建退货腿转 `stall_return`;结论是"没扣",直接到终态 |
 | `stall_check` 托管后复核 | 3 | 在 | 托管成功后,按快照逐件复核:装备的配置号在白名单里,单价符合 `StallGoodsRule`。通过就进营业;不通过就转 `stall_return`,并做和"进入收摊"一样的释放(见下面的副作用) |
-| `stall_open` 营业中 | 12(新增 `STALL_OPEN`) | **不在** | 营业中的摊不进推进循环。到期另外用 (kind, status, expires_ms) 索引单独扫描(快照的 `trade_table.proto:170` 已经有这个索引)。`expires_ms` 在进入营业的那个事务里,按数据库时间计算 |
+| `stall_open` 营业中 | 12(新增 `STALL_OPEN`) | **不在** | 营业中的摊不进推进循环。到期另外用 (kind, status, expires_ms) 索引单独扫描(快照的 `trade_table.proto:170` 已经有这个索引)。(2026-12-21 修订:这条索引已经换成 `(kind, status, commerce_id)`,不能再假设它存在。它是「取值少的列 + 时间」的形状,全服的写入挤在末尾,不要原样加回来。落码时营业到期的扫描按 [逻辑库水平扩展](./horizontal-scale-logical-db.md) §8.7 的判据另定:要么把到期时刻排进 `updated_ms`、走现成的 `(work_shard, status, updated_ms)`,要么另建一条片号列打头的索引。)`expires_ms` 在进入营业的那个事务里,按数据库时间计算 |
 | `stall_return` 退货中 | 6 | 在 | 一条卖家退货腿(`TRADE_CREDIT`),退的是 `托管量 − 已卖出 − 付款还没结论的预留量`。**不等**任何子单 |
 | 终态 `done` | 7 / 11 / 10 | 不在 | 7 = 一件没卖就结束;11 = 有成交;10 = 人工核查 |
 
@@ -745,7 +745,7 @@ gate 也要重编(客户端消息白名单 `IsClientMessageId` 是生成出来�
 **结论**:上一轮的 4 条 P0 和大部分 P1 已经改进正文,不只是在 §13 里说改了。复核逐项确认没问题的有:
 - guard_id 用摊位单号不会和竞拍、撮合撞号;
 - 状态 12 不影响 Browse、Get、List;
-- (kind, status, expires_ms) 索引现成就有;
+- (kind, status, expires_ms) 索引现成就有;(2026-12-21 修订:已经不在了,见 §4 摊位单表格里同日的修订)
 - 在专用分支里可以"收货成功以后才建卖家收款腿"。
 
 复核又提出 5 条 P1、十几条 P2,处理如下:

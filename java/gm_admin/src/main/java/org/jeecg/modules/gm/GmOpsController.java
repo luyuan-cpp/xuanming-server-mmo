@@ -95,6 +95,11 @@ public class GmOpsController {
             // VoidItem 的 reason 是作废原因枚举(发起人选),申请原因写进 note(强制模式必填,进审计)。
             new Command("inbox", "VoidItem", "player_inbox.PlayerInboxAdmin/VoidItem", Set.of("playerId", "domain", "seq", "reason", "mode"),
                     Map.of("operator", OPERATOR, "note", REASON), null, false, null),
+            // 渠道拒付撤回好友赠礼:按送礼方与签发时间窗(可再限定礼单号)选礼单,先演练拿到 planDigest 再发起;
+            // 批准号就是请求号,同号重放计划不变、一行不改,可以重试(docs/design/fair-monetization-v2-asset-seams.md §7.3)。
+            new Command("inbox", "RevokeCosmeticGifts", "player_inbox.PlayerInboxAdmin/RevokeCosmeticGifts",
+                    Set.of("senderPlayerId", "issuedSinceMs", "issuedUntilMs", "giftIds", "expectedPlanDigest"),
+                    Map.of("operator", OPERATOR, "reason", REASON, "dryRun", false), "requestId", true, Map.of("dryRun", true)),
             // 榜单(rank RankAdmin,调用方 admin):按 (榜, 代, 请求号) 判重。请求里没有操作人与原因字段,两人记在批准记录里。
             // 后台能删任意榜上的单个条目;整代隐藏只许开榜方(榜都是 match 开的),所以目录里不放 DeleteRankGeneration。
             new Command("rank", "RemoveRankEntry", "rankpb.RankAdmin/RemoveRankEntry", Set.of("boardId", "generation", "entityId"),

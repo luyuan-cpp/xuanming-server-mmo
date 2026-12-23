@@ -65,6 +65,12 @@ public final class DungeonTableComp {
         }
     }
 
+    public record Scale_by_entry_level(int value) {
+        public static Scale_by_entry_level from(DungeonTable row) {
+            return new Scale_by_entry_level(row.getScaleByEntryLevel());
+        }
+    }
+
     public record Monster(List<Integer> values) {
         public static Monster from(DungeonTable row) {
             return new Monster(row.getMonsterList());

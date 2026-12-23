@@ -161,7 +161,7 @@ class StagedModeTest(unittest.TestCase):
 
     def test_unstaged_package_passes_the_worktree_mode_but_fails_the_staged_mode(self):
         self.git("add", "--", ".", ":!go/chat/generated")
-        self.assertEqual({"A": [], "B": [], "C": [], "D": []}, self.findings(staged=False))
+        self.assertEqual({"A": [], "B": [], "C": [], "D": [], "E": []}, self.findings(staged=False))
         self.assertEqual(
             ['go/chat/chat.go: imports "chat/generated/pb/game" but go/chat/generated/pb/game/ has no committed non-test .go file'],
             self.findings(staged=True)["A"])
@@ -183,6 +183,17 @@ class StagedModeTest(unittest.TestCase):
         self.assertEqual([], self.findings(staged=False)["D"])
         self.assertEqual(["data/Item.xlsx: no xl/workbook.xml inside"], self.findings(staged=True)["D"],
                          "磁盘上已恢复但没重新 add:这次提交带的仍是空壳")
+
+    def test_hook_without_the_executable_bit_is_reported(self):
+        hook = self.repo / ".githooks/pre-commit"
+        hook.parent.mkdir()
+        hook.write_bytes(b"#!/bin/sh\nexit 0\n")
+        self.git("add", "-A")
+        self.git("update-index", "--chmod=-x", ".githooks/pre-commit")
+        self.assertEqual([".githooks/pre-commit: mode 100644; git skips a hook that is not executable"],
+                         self.findings(staged=True)["E"])
+        self.git("update-index", "--chmod=+x", ".githooks/pre-commit")
+        self.assertEqual([], self.findings(staged=True)["E"])
 
 
 if __name__ == "__main__":

@@ -740,27 +740,66 @@ func (s *Store) RefreshBattleSettlementReceipt(ctx context.Context, ticket *pb.M
 	if ticket == nil || ticket.State != 3 || ticket.FormationId == 0 || ticket.OwnerAccount == "" || ticket.OwnerRevision == 0 {
 		return nil
 	}
-	r := &pb.MatchBattleSettlementSourceRecord{}
-	err := s.DB.QueryRowContext(ctx, "SELECT battle_id,player_id,settlement_proto,payload_digest,owner_account,owner_revision,issued_at_ms,inbox_seq FROM match_battle_settlement_source WHERE battle_id=? AND player_id=? AND owner_account=? AND owner_revision=? AND dispatch_state=1 AND inbox_seq>0", ticket.FormationId, ticket.PlayerId, ticket.OwnerAccount, ticket.OwnerRevision).Scan(&r.BattleId, &r.PlayerId, &r.SettlementProto, &r.PayloadDigest, &r.OwnerAccount, &r.OwnerRevision, &r.IssuedAtMs, &r.InboxSeq)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	digest := sha256.Sum256(r.SettlementProto)
-	if !bytes.Equal(digest[:], r.PayloadDigest) {
-		return errors.New("personal outbox original digest corrupted")
-	}
-	call, cancel := context.WithTimeout(ctx, 2*time.Second)
-	defer cancel()
-	seq, state, err := deliverBattleOriginal(call, r, resolve, secret)
-	if err != nil || state != inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_APPLIED {
-		return err
-	}
-	// 销账同一条语句清空个人原件,只留摘要作收据:读原件的路径都限 dispatch_state=1(见 outcome_outbox.go 投递结局处)。
-	_, err = s.DB.ExecContext(ctx, "UPDATE match_battle_settlement_source SET settlement_proto='',inbox_state=2,dispatch_state=2,next_retry_ms=0 WHERE battle_id=? AND player_id=? AND owner_account=? AND owner_revision=? AND inbox_seq=? AND payload_digest=? AND dispatch_state=1", r.BattleId, r.PlayerId, r.OwnerAccount, r.OwnerRevision, seq, r.PayloadDigest)
+	_, err := s.refreshSettlementReceipts(ctx, resolve, secret, "battle_id=? AND player_id=? AND owner_account=? AND owner_revision=?", ticket.FormationId, ticket.PlayerId, ticket.OwnerAccount, ticket.OwnerRevision)
 	return err
+}
+
+// RefreshPlayerSettlementReceipts 是过户冻结的按需确认(docs/design/cross-zone-matchmaking.md 文末 2026-12-13 一节):
+// 这名玩家已入箱、还没销账的个人结算逐行向 Inbox Lookup,已 APPLIED 的销账,回销账的行数。同样在任何 SQL/P 锁之外调用。
+//
+// 与按票的 RefreshBattleSettlementReceipt 同一段查询与销账。要按玩家找,是因为 ABORT 的作废结算在 ABORT 里就把票放回 4
+// (void_settlement.go),按票找不到它;过户又要等它销账(RoleFencePending 的 SettlementBlocker)。
+// 不能让过户等发件箱的等待页:那一页按到期先后取(每副本每轮 WaitingBatch 行),不再上线的玩家留下的行每 5 分钟到期一次、
+// 永远销不了账,积得多了新行就排在它们后面。还没入箱的行(inbox_seq=0)不在这里投:首投页在索引里自成一段,不受那份积压影响,几秒内就投出。
+func (s *Store) RefreshPlayerSettlementReceipts(ctx context.Context, player uint64, resolve func(context.Context) (inboxpb.PlayerInboxClient, error), secret string) (int, error) {
+	return s.refreshSettlementReceipts(ctx, resolve, secret, "player_id=?", player)
+}
+
+// settlementRefreshPage 是一次按需确认最多查的行数。一名玩家同时在途的个人结算很少:完赛的一局占着票,结清之前开不了新局,
+// 其余只会是接连作废的几局。多出来的留给下一次调用或发件箱。
+const settlementRefreshPage = 8
+
+// refreshSettlementReceipts 读 where 圈出的、已入箱还没销账的个人结算,逐行 Lookup,已 APPLIED 的销账。回销账的行数;
+// 出错就停,已经销掉的不回退。where 必须带 player_id(这张表按它分区,也走 (player_id,dispatch_state,battle_id) 索引)。
+func (s *Store) refreshSettlementReceipts(ctx context.Context, resolve func(context.Context) (inboxpb.PlayerInboxClient, error), secret, where string, args ...any) (int, error) {
+	rows, err := s.DB.QueryContext(ctx, "SELECT battle_id,player_id,settlement_proto,payload_digest,owner_account,owner_revision,issued_at_ms,inbox_seq FROM match_battle_settlement_source WHERE "+where+" AND dispatch_state=1 AND inbox_seq>0 ORDER BY battle_id LIMIT ?", append(args, settlementRefreshPage)...)
+	if err != nil {
+		return 0, err
+	}
+	var waiting []*pb.MatchBattleSettlementSourceRecord
+	for rows.Next() {
+		r := &pb.MatchBattleSettlementSourceRecord{}
+		if err = rows.Scan(&r.BattleId, &r.PlayerId, &r.SettlementProto, &r.PayloadDigest, &r.OwnerAccount, &r.OwnerRevision, &r.IssuedAtMs, &r.InboxSeq); err != nil {
+			rows.Close()
+			return 0, err
+		}
+		waiting = append(waiting, r)
+	}
+	if err = errors.Join(rows.Err(), rows.Close()); err != nil {
+		return 0, err
+	}
+	confirmed := 0
+	for _, r := range waiting {
+		digest := sha256.Sum256(r.SettlementProto)
+		if !bytes.Equal(digest[:], r.PayloadDigest) {
+			return confirmed, errors.New("personal outbox original digest corrupted")
+		}
+		call, cancel := context.WithTimeout(ctx, 2*time.Second)
+		seq, state, err := deliverBattleOriginal(call, r, resolve, secret)
+		cancel()
+		if err != nil {
+			return confirmed, err
+		}
+		if state != inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_APPLIED {
+			continue
+		}
+		// 销账同一条语句清空个人原件,只留摘要作收据:读原件的路径都限 dispatch_state=1(见 outcome_outbox.go 投递结局处)。
+		if _, err = s.DB.ExecContext(ctx, "UPDATE match_battle_settlement_source SET settlement_proto='',inbox_state=2,dispatch_state=2,next_retry_ms=0 WHERE battle_id=? AND player_id=? AND owner_account=? AND owner_revision=? AND inbox_seq=? AND payload_digest=? AND dispatch_state=1", r.BattleId, r.PlayerId, r.OwnerAccount, r.OwnerRevision, seq, r.PayloadDigest); err != nil {
+			return confirmed, err
+		}
+		confirmed++
+	}
+	return confirmed, nil
 }
 
 // settlementVoidedWithRole 报告 Inbox 的已验签结局是否表示这一局他本人的结算已随角色删除作废(docs/design/account-deletion.md §6.2):

@@ -72,10 +72,10 @@ def validate_foreign_keys(tables: list[TableSchema], cfg: ExporterConfig) -> For
             label = f"[{table.name}.{col_name}] {kind.upper()} -> {target_table}.{target_column}"
 
             if target_table not in table_map:
-                report.errors.append(f"{label}:目标表 '{target_table}' 不存在")
+                report.errors.append(f"{label}: target table '{target_table}' does not exist")
                 continue
             if target_column not in col_map[target_table]:
-                report.errors.append(f"{label}:目标列 '{target_column}' 不存在")
+                report.errors.append(f"{label}: target column '{target_column}' does not exist")
                 continue
 
             # 外键必须解析到**唯一一行**。目标表主键可重复时,「XX.id = 5」指的是哪一行
@@ -88,30 +88,30 @@ def validate_foreign_keys(tables: list[TableSchema], cfg: ExporterConfig) -> For
             tgt_col = tgt_cols.get(target_column)
             if src_col is not None and tgt_col is not None and src_col.data_type != tgt_col.data_type:
                 report.errors.append(
-                    f"{label}:类型不一致 —— 本列是 {src_col.data_type},"
-                    f"{target_table}.{target_column} 是 {tgt_col.data_type}。"
-                    f"外键两端类型必须相同(C# 会因此编译不过,其余语言只是静默通过)。")
+                    f"{label}: type mismatch: this column is {src_col.data_type}, "
+                    f"{target_table}.{target_column} is {tgt_col.data_type}. "
+                    f"Both ends of a foreign key must have the same type (C# fails to compile otherwise; the other languages accept it silently).")
                 continue
 
             if target_column == "id" and table_map[target_table].multi_primary_key:
                 report.errors.append(
-                    f"{label}:目标表 {target_table} 的主键声明了 (cfg_multi)(id 可重复),"
-                    f"不能被外键引用 —— 外键要求唯一解析。"
-                    f"要么去掉那边的 (cfg_multi),要么把这个引用指向该表的某个唯一键列。")
+                    f"{label}: the primary key of target table {target_table} is declared (cfg_multi) (ids may repeat), "
+                    f"so a foreign key cannot reference it: a foreign key must resolve to exactly one row. "
+                    f"Either remove (cfg_multi) there, or point this reference at a unique key column of that table.")
                 continue
 
             keys = _target_keys(table_map[target_table], target_column, cfg, rows_cache, key_cache)
             if not keys:
-                report.warnings.append(f"{label}:目标表没有可校验的取值(空表?),跳过数据层校验")
+                report.warnings.append(f"{label}: the target table has no values to check against (empty table?); skipping the data-level check")
                 continue
 
             values = _column_values(table, col_name, cfg, rows_cache)
             missing = _missing_values(values, keys)
             if missing:
                 shown = missing[:_MAX_REPORTED_VALUES]
-                suffix = f" 等 {len(missing)} 个" if len(missing) > len(shown) else ""
+                suffix = f" and {len(missing) - len(shown)} more" if len(missing) > len(shown) else ""
                 report.errors.append(
-                    f"{label}:{len(missing)} 个取值在目标表中不存在:"
+                    f"{label}: {len(missing)} values do not exist in the target table: "
                     f"{', '.join(str(v) for v in shown)}{suffix}"
                 )
 

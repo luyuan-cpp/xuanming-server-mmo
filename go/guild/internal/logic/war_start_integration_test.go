@@ -49,7 +49,7 @@ const (
 	warStartThird     uint64 = 8103
 )
 
-// 灵脉号与所在地图取自 war.AllLeylines:1 沧澜港(图 6)、2 瀑布镇(图 34)。
+// 灵脉号与所在地图取自 war.AllLeylines:1 观海长堤(图 9000)、2 瀑布镇(图 34)。
 const (
 	warStartLeylineBaxian    uint32 = 1
 	warStartLeylineQinglan   uint32 = 2
@@ -174,7 +174,7 @@ func (e *warStartEnv) activeBountyOnDefender(bountyID uint64, zoneID uint32, pub
 }
 
 // placePlayer 写玩家位置(scene_manager 的 location 键)。sceneConfigID 非 0 时把这条线登记进该图的分线目录;
-// 为 0 时不登记 —— resolvePlayerScene 只对照 1/2/3/5 四张图的目录,查不到就是「在线、地图未知」,即非灵脉、非安全区的野外。
+// 为 0 时不登记 —— resolvePlayerScene 只对照 warSceneConfigIDs(安全区主城与三座灵脉图)的目录,查不到就是「在线、地图未知」,即非灵脉、非安全区的野外。
 // 目录键的拼法照抄 war_logic.go 的 resolvePlayerScene(那边改了这里要跟)。
 func (e *warStartEnv) placePlayer(t *testing.T, playerID uint64, sceneConfigID uint32, sceneID uint64) {
 	t.Helper()

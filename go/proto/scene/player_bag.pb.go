@@ -3653,8 +3653,11 @@ type CommitEquipmentCraftRequest struct {
 	RulesFingerprint      []byte                 `protobuf:"bytes,2,opt,name=rules_fingerprint,json=rulesFingerprint,proto3" json:"rules_fingerprint,omitempty"`
 	ExpectedForgeRevision uint64                 `protobuf:"varint,3,opt,name=expected_forge_revision,json=expectedForgeRevision,proto3" json:"expected_forge_revision,omitempty"`
 	ClientRequestId       uint64                 `protobuf:"varint,4,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"` // 必须非0。
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// 买家同意付的每手代打费上限:填预览的 proxy_fee_gold(本人打造、同队免费都是 0)。
+	// 提交时宗师的收费比它高(调了价、已经不同队)就拒绝 kEquipProxyFeeChanged、不扣任何东西;比它低照实际收。
+	MaxProxyFeeGold uint64 `protobuf:"varint,5,opt,name=max_proxy_fee_gold,json=maxProxyFeeGold,proto3" json:"max_proxy_fee_gold,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *CommitEquipmentCraftRequest) Reset() {
@@ -3711,6 +3714,13 @@ func (x *CommitEquipmentCraftRequest) GetExpectedForgeRevision() uint64 {
 func (x *CommitEquipmentCraftRequest) GetClientRequestId() uint64 {
 	if x != nil {
 		return x.ClientRequestId
+	}
+	return 0
+}
+
+func (x *CommitEquipmentCraftRequest) GetMaxProxyFeeGold() uint64 {
+	if x != nil {
+		return x.MaxProxyFeeGold
 	}
 	return 0
 }
@@ -6037,12 +6047,13 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"\x06choice\x18\x01 \x01(\v2\x15.EquipmentCraftChoiceR\x06choice\"\x87\x01\n" +
 	"\x1dPreviewEquipmentCraftResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x120\n" +
-	"\apreview\x18\x02 \x01(\v2\x16.EquipmentCraftPreviewR\apreview\"\xdd\x01\n" +
+	"\apreview\x18\x02 \x01(\v2\x16.EquipmentCraftPreviewR\apreview\"\x8a\x02\n" +
 	"\x1bCommitEquipmentCraftRequest\x12-\n" +
 	"\x06choice\x18\x01 \x01(\v2\x15.EquipmentCraftChoiceR\x06choice\x12+\n" +
 	"\x11rules_fingerprint\x18\x02 \x01(\fR\x10rulesFingerprint\x126\n" +
 	"\x17expected_forge_revision\x18\x03 \x01(\x04R\x15expectedForgeRevision\x12*\n" +
-	"\x11client_request_id\x18\x04 \x01(\x04R\x0fclientRequestId\"\xd3\x06\n" +
+	"\x11client_request_id\x18\x04 \x01(\x04R\x0fclientRequestId\x12+\n" +
+	"\x12max_proxy_fee_gold\x18\x05 \x01(\x04R\x0fmaxProxyFeeGold\"\xd3\x06\n" +
 	"\x1cCommitEquipmentCraftResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12*\n" +
 	"\x11client_request_id\x18\x02 \x01(\x04R\x0fclientRequestId\x12?\n" +

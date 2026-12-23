@@ -56,7 +56,7 @@ import (
 
 var configFile = flag.String("f", "etc/content_guard.yaml", "the config file")
 
-var showVersion = flag.Bool("version", false, "打印版本信息并退出")
+var showVersion = flag.Bool("version", false, "print version and exit")
 
 const (
 	nodeType = base.ENodeType_ContentGuardNodeService
@@ -87,7 +87,7 @@ func main() {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	etcdCli, err := clientv3.New(etcdwatch.WithKeepAlive(clientv3.Config{
+	etcdCli, err := clientv3.New(etcdwatch.WithFailover(clientv3.Config{
 		Endpoints:   c.Etcd.Hosts,
 		DialTimeout: 5 * time.Second,
 	}))

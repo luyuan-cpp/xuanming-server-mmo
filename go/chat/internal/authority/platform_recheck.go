@@ -8,6 +8,7 @@ import (
 
 	chatpb "proto/chat"
 
+	"github.com/prometheus/client_golang/prometheus"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -22,10 +23,18 @@ import (
 //   - chat_platform_recheck_done:结局,有了就不再扫到它。
 //
 // 同一条消息只有拿到认领的副本会送平台,平台的调用量不随副本数翻倍。
+//
+// 做完的待办删不掉,所以每个副本在内存里记着还没有结局的最早一条在哪儿(Store.recheckScanFromMs),下一轮从那里找起:
+// 读多少行只看手上还有多少没做完、刚做完了多少,不随历史长度涨。一条待办不管等多久都会有结局,积压看 chat_world_platform_recheck_lag_seconds。
 const (
-	// platformRecheckWindowMs 是扫描待补审的回看窗口。要远大于「尝试次数 × 租期」(3 × 20 秒),
-	// 留出整个聊天服务不在的时间:全部副本停了超过这么久,更早的待办不再补审(消息照常可见,打不到平台这一层)。
-	platformRecheckWindowMs = 15 * 60 * 1000
+	// platformRecheckLookbackMs:副本刚起来时不知道做到哪儿了,从这么久以前找起。
+	// 全部聊天副本停了超过这么久,更早的待办不再补审(消息照常可见,打不到平台这一层)。
+	platformRecheckLookbackMs = 24 * 3600 * 1000
+	// platformRecheckLateCommitMs:待办的时刻是发送事务里取的,提交要晚一点。最近这么久的每轮都重看,晚提交的才不会漏;远大于一次发送的时限。
+	platformRecheckLateCommitMs = 60 * 1000
+	// platformRecheckPageRows 是一页读多少条。platformRecheckMaxPages 是一轮最多翻多少页:刚起来的副本要翻过一天里做完的,分几轮翻。
+	platformRecheckPageRows = 256
+	platformRecheckMaxPages = 40
 	// platformRecheckLeaseMs 是一次认领的租期:要盖住一次平台调用(最长 4 秒)加一次撤回落库(最长 3 秒)。
 	// 平台不可用时下一次尝试也要等到租期过了才开始,它同时是重试的间隔。
 	platformRecheckLeaseMs = 20 * 1000
@@ -41,6 +50,13 @@ const (
 	RecheckRetracted RecheckOutcome = 2 // 平台判违规并已撤回,或在补审之前已被撤回
 	RecheckGaveUp    RecheckOutcome = 3 // 尝试次数用完平台仍不可用,或原件已不在
 )
+
+// platformRecheckLagSeconds:还没有结局的最早一条待办已经等了多久。平台不可用时一条最多等三次尝试(一分钟多),更久说明做不过来。
+var platformRecheckLagSeconds = prometheus.NewGauge(prometheus.GaugeOpts{
+	Subsystem: "chat",
+	Name:      "world_platform_recheck_lag_seconds",
+	Help:      "Age in seconds of the oldest world chat message still waiting for its platform recheck outcome; 0 when none is waiting.",
+})
 
 // PlatformRecheckTask 是认领到的一条待补审。
 type PlatformRecheckTask struct {
@@ -65,8 +81,11 @@ func enqueuePlatformRecheck(ctx context.Context, tx *sql.Tx, sender, acceptedMs 
 	return err
 }
 
-// ClaimPlatformRechecks 认领至多 limit 条该做的待补审:回看窗口里还没有结局、上一次认领已过租期(或从没被认领过)的。
+// ClaimPlatformRechecks 认领至多 limit 条该做的待补审,先发的先做:还没有结局、上一次认领已过租期(或从没被认领过)的。
 // 别的副本先认领了的跳过。尝试次数已用完的也返回(Exhausted),由调用方记「放弃」。
+//
+// 从还没有结局的最早一条往后一页一页读,认领够了就停。在租期里的跳过去、接着往后读:平台不可用时前面压着一大片等重试的,
+// 不能让它们占掉名额,把后面的新消息挡在外面。
 func (s *Store) ClaimPlatformRechecks(ctx context.Context, limit int) ([]PlatformRecheckTask, error) {
 	if limit <= 0 {
 		return nil, ErrInvalid
@@ -75,48 +94,97 @@ func (s *Store) ClaimPlatformRechecks(ctx context.Context, limit int) ([]Platfor
 	if err != nil {
 		return nil, err
 	}
-	since := uint64(0)
-	if now > platformRecheckWindowMs {
-		since = now - platformRecheckWindowMs
-	}
-	// 多取一些候选:在租期里的、被别的副本抢先认领的都会跳过。
-	rows, err := s.db.QueryContext(ctx,
-		"SELECT r.sender_player_id,r.accepted_ms FROM chat_platform_recheck r WHERE r.accepted_ms>=? AND NOT EXISTS "+
-			"(SELECT 1 FROM chat_platform_recheck_done d WHERE d.sender_player_id=r.sender_player_id AND d.accepted_ms=r.accepted_ms) "+
-			"ORDER BY r.accepted_ms LIMIT ?", since, limit*4)
-	if err != nil {
-		return nil, err
-	}
-	type candidate struct{ sender, acceptedMs uint64 }
-	var candidates []candidate
-	for rows.Next() {
-		var c candidate
-		if err = rows.Scan(&c.sender, &c.acceptedMs); err != nil {
-			rows.Close()
-			return nil, err
-		}
-		candidates = append(candidates, c)
-	}
-	if err = rows.Close(); err != nil {
-		return nil, err
-	}
-	if err = rows.Err(); err != nil {
-		return nil, err
+	after := recheckKey{acceptedMs: s.recheckScanFromMs.Load()}
+	if after.acceptedMs == 0 {
+		after.acceptedMs = now - min(now, platformRecheckLookbackMs)
 	}
 	var tasks []PlatformRecheckTask
-	for _, c := range candidates {
-		if len(tasks) == limit {
-			break
+	var oldestUnfinishedMs uint64 // 0 = 读过的都有结局
+	readToEnd := false
+	for page := 0; page < platformRecheckMaxPages && len(tasks) < limit && !readToEnd; page++ {
+		keys, finished, leased, err := s.recheckPage(ctx, after, now)
+		if err != nil {
+			return tasks, err
 		}
-		task, claimed, claimErr := s.claimPlatformRecheck(ctx, c.sender, c.acceptedMs)
-		if claimErr != nil {
-			return tasks, claimErr
+		for _, key := range keys {
+			if finished[key] {
+				continue
+			}
+			if oldestUnfinishedMs == 0 {
+				oldestUnfinishedMs = key.acceptedMs
+			}
+			if leased[key] {
+				continue
+			}
+			task, claimed, err := s.claimPlatformRecheck(ctx, key.sender, key.acceptedMs)
+			if err != nil {
+				return tasks, err
+			}
+			if claimed {
+				tasks = append(tasks, task)
+			}
+			if len(tasks) == limit {
+				break
+			}
 		}
-		if claimed {
-			tasks = append(tasks, task)
+		if readToEnd = len(keys) < platformRecheckPageRows; !readToEnd {
+			after = keys[len(keys)-1]
 		}
 	}
+	scanFromMs, lagMs := now, uint64(0)
+	switch {
+	case oldestUnfinishedMs != 0:
+		scanFromMs, lagMs = oldestUnfinishedMs, now-min(now, oldestUnfinishedMs)
+	case !readToEnd:
+		scanFromMs = after.acceptedMs // 页数用完了还没翻到头,翻过的都有结局:下一轮接着翻
+	}
+	s.recheckScanFromMs.Store(min(scanFromMs, now-min(now, platformRecheckLateCommitMs)))
+	platformRecheckLagSeconds.Set(float64(lagMs) / 1000)
 	return tasks, nil
+}
+
+// recheckKey 认一条待办:发送者和发送时刻,三张表用同一个键。
+type recheckKey struct{ sender, acceptedMs uint64 }
+
+// recheckPage 读 after 之后的一页待办,以及其中哪些已有结局、哪些还在租期里。
+// 拆成三条语句,每条都按索引定位、读的行数不超过一页;写成一条带 NOT EXISTS 的查询,会不会通读另外两张表就要看优化器怎么选。
+func (s *Store) recheckPage(ctx context.Context, after recheckKey, now uint64) (keys []recheckKey, finished, leased map[recheckKey]bool, err error) {
+	err = s.eachRecheckKey(ctx, func(key recheckKey) { keys = append(keys, key) },
+		"SELECT sender_player_id,accepted_ms FROM chat_platform_recheck WHERE accepted_ms>=? AND (accepted_ms>? OR sender_player_id>?) ORDER BY accepted_ms,sender_player_id LIMIT ?",
+		after.acceptedMs, after.acceptedMs, after.sender, platformRecheckPageRows)
+	if err != nil || len(keys) == 0 {
+		return nil, nil, nil, err
+	}
+	args := make([]any, 0, 2*len(keys)+1)
+	for _, key := range keys {
+		args = append(args, key.sender, key.acceptedMs)
+	}
+	inPage := "(sender_player_id,accepted_ms) IN (" + strings.TrimSuffix(strings.Repeat("(?,?),", len(keys)), ",") + ")"
+	finished, leased = make(map[recheckKey]bool, len(keys)), map[recheckKey]bool{}
+	if err = s.eachRecheckKey(ctx, func(key recheckKey) { finished[key] = true },
+		"SELECT sender_player_id,accepted_ms FROM chat_platform_recheck_done WHERE "+inPage, args...); err != nil {
+		return nil, nil, nil, err
+	}
+	err = s.eachRecheckKey(ctx, func(key recheckKey) { leased[key] = true },
+		"SELECT sender_player_id,accepted_ms FROM chat_platform_recheck_claim WHERE "+inPage+" AND claimed_ms>?", append(args, now-min(now, platformRecheckLeaseMs))...)
+	return keys, finished, leased, err
+}
+
+// eachRecheckKey 跑一条只返回待办键的查询,逐行交给 visit。
+func (s *Store) eachRecheckKey(ctx context.Context, visit func(recheckKey), query string, args ...any) error {
+	rows, err := s.db.QueryContext(ctx, query, args...)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var key recheckKey
+		if err := rows.Scan(&key.sender, &key.acceptedMs); err != nil {
+			return err
+		}
+		visit(key)
+	}
+	return rows.Err()
 }
 
 // claimPlatformRecheck 认领一条待补审的下一次尝试。返回 false = 这一次不归本副本(在租期里,或别的副本先认领了)。
@@ -209,7 +277,7 @@ func (s *Store) FinishPlatformRecheck(ctx context.Context, sender uint64, accept
 	return tx.Commit()
 }
 
-// readClock 在一个短事务里取库的时间:各副本按同一个钟判回看窗口与租期。不设 ReadOnly,与本包其余事务同一写法。
+// readClock 在一个短事务里取库的时间:各副本按同一个钟判租期与积压。不设 ReadOnly,与本包其余事务同一写法。
 func (s *Store) readClock(ctx context.Context) (uint64, error) {
 	tx, err := s.db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelReadCommitted})
 	if err != nil {

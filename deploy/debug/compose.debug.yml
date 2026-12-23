@@ -31,7 +31,7 @@ services:
 
   # 写者的入口脚本先取本 boot 的授权再 exec，调试器放在 command 里接到它后面。
   login:
-    command: [/usr/local/bin/dlv, exec, /app/service, --headless=true, --listen=0.0.0.0:40000, --api-version=2, --accept-multiclient, --continue, --, -loginService, /run/sql-writer/runtime/login.yaml]
+    command: [/usr/local/bin/dlv, exec, /app/service, --headless=true, --listen=0.0.0.0:40000, --api-version=2, --accept-multiclient, --continue, --, -f, /run/sql-writer/runtime/login.yaml]
     cap_add: [SYS_PTRACE]
     ports: ["127.0.0.1:2345:40000"]
 

@@ -19,13 +19,14 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	PlayerInboxAdmin_GmSanctionPlayer_FullMethodName  = "/player_inbox.PlayerInboxAdmin/GmSanctionPlayer"
-	PlayerInboxAdmin_GetSummary_FullMethodName        = "/player_inbox.PlayerInboxAdmin/GetSummary"
-	PlayerInboxAdmin_ListItems_FullMethodName         = "/player_inbox.PlayerInboxAdmin/ListItems"
-	PlayerInboxAdmin_LookupByRequest_FullMethodName   = "/player_inbox.PlayerInboxAdmin/LookupByRequest"
-	PlayerInboxAdmin_VoidItem_FullMethodName          = "/player_inbox.PlayerInboxAdmin/VoidItem"
-	PlayerInboxAdmin_ReconcilePlayer_FullMethodName   = "/player_inbox.PlayerInboxAdmin/ReconcilePlayer"
-	PlayerInboxAdmin_GetItemGainBlocks_FullMethodName = "/player_inbox.PlayerInboxAdmin/GetItemGainBlocks"
+	PlayerInboxAdmin_GmSanctionPlayer_FullMethodName    = "/player_inbox.PlayerInboxAdmin/GmSanctionPlayer"
+	PlayerInboxAdmin_GetSummary_FullMethodName          = "/player_inbox.PlayerInboxAdmin/GetSummary"
+	PlayerInboxAdmin_ListItems_FullMethodName           = "/player_inbox.PlayerInboxAdmin/ListItems"
+	PlayerInboxAdmin_LookupByRequest_FullMethodName     = "/player_inbox.PlayerInboxAdmin/LookupByRequest"
+	PlayerInboxAdmin_VoidItem_FullMethodName            = "/player_inbox.PlayerInboxAdmin/VoidItem"
+	PlayerInboxAdmin_ReconcilePlayer_FullMethodName     = "/player_inbox.PlayerInboxAdmin/ReconcilePlayer"
+	PlayerInboxAdmin_GetItemGainBlocks_FullMethodName   = "/player_inbox.PlayerInboxAdmin/GetItemGainBlocks"
+	PlayerInboxAdmin_RevokeCosmeticGifts_FullMethodName = "/player_inbox.PlayerInboxAdmin/RevokeCosmeticGifts"
 )
 
 // PlayerInboxAdminClient is the client API for PlayerInboxAdmin service.
@@ -47,6 +48,9 @@ type PlayerInboxAdminClient interface {
 	ReconcilePlayer(ctx context.Context, in *ReconcilePlayerInboxRequest, opts ...grpc.CallOption) (*ReconcilePlayerInboxResponse, error)
 	// 单玩家物品获取封禁的查询(设计 §2.2):已落盘的本人封禁表,加上还没生效的物品封禁 / 解封单。只读,不写审计。
 	GetItemGainBlocks(ctx context.Context, in *GetPlayerItemGainBlocksRequest, opts ...grpc.CallOption) (*GetPlayerItemGainBlocksResponse, error)
+	// 送礼方付款被渠道撤销之后,按赠礼台账撤回他送出的礼(docs/design/fair-monetization-v2-asset-seams.md §7.3)。
+	// dry_run 只读、列出礼单并给计划摘要;发起要双人复核批准记录(请求号 = 批准号)和这份摘要。
+	RevokeCosmeticGifts(ctx context.Context, in *RevokeCosmeticGiftsRequest, opts ...grpc.CallOption) (*RevokeCosmeticGiftsResponse, error)
 }
 
 type playerInboxAdminClient struct {
@@ -127,6 +131,16 @@ func (c *playerInboxAdminClient) GetItemGainBlocks(ctx context.Context, in *GetP
 	return out, nil
 }
 
+func (c *playerInboxAdminClient) RevokeCosmeticGifts(ctx context.Context, in *RevokeCosmeticGiftsRequest, opts ...grpc.CallOption) (*RevokeCosmeticGiftsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RevokeCosmeticGiftsResponse)
+	err := c.cc.Invoke(ctx, PlayerInboxAdmin_RevokeCosmeticGifts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PlayerInboxAdminServer is the server API for PlayerInboxAdmin service.
 // All implementations must embed UnimplementedPlayerInboxAdminServer
 // for forward compatibility.
@@ -146,6 +160,9 @@ type PlayerInboxAdminServer interface {
 	ReconcilePlayer(context.Context, *ReconcilePlayerInboxRequest) (*ReconcilePlayerInboxResponse, error)
 	// 单玩家物品获取封禁的查询(设计 §2.2):已落盘的本人封禁表,加上还没生效的物品封禁 / 解封单。只读,不写审计。
 	GetItemGainBlocks(context.Context, *GetPlayerItemGainBlocksRequest) (*GetPlayerItemGainBlocksResponse, error)
+	// 送礼方付款被渠道撤销之后,按赠礼台账撤回他送出的礼(docs/design/fair-monetization-v2-asset-seams.md §7.3)。
+	// dry_run 只读、列出礼单并给计划摘要;发起要双人复核批准记录(请求号 = 批准号)和这份摘要。
+	RevokeCosmeticGifts(context.Context, *RevokeCosmeticGiftsRequest) (*RevokeCosmeticGiftsResponse, error)
 	mustEmbedUnimplementedPlayerInboxAdminServer()
 }
 
@@ -176,6 +193,9 @@ func (UnimplementedPlayerInboxAdminServer) ReconcilePlayer(context.Context, *Rec
 }
 func (UnimplementedPlayerInboxAdminServer) GetItemGainBlocks(context.Context, *GetPlayerItemGainBlocksRequest) (*GetPlayerItemGainBlocksResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetItemGainBlocks not implemented")
+}
+func (UnimplementedPlayerInboxAdminServer) RevokeCosmeticGifts(context.Context, *RevokeCosmeticGiftsRequest) (*RevokeCosmeticGiftsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RevokeCosmeticGifts not implemented")
 }
 func (UnimplementedPlayerInboxAdminServer) mustEmbedUnimplementedPlayerInboxAdminServer() {}
 func (UnimplementedPlayerInboxAdminServer) testEmbeddedByValue()                          {}
@@ -324,6 +344,24 @@ func _PlayerInboxAdmin_GetItemGainBlocks_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PlayerInboxAdmin_RevokeCosmeticGifts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RevokeCosmeticGiftsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PlayerInboxAdminServer).RevokeCosmeticGifts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PlayerInboxAdmin_RevokeCosmeticGifts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PlayerInboxAdminServer).RevokeCosmeticGifts(ctx, req.(*RevokeCosmeticGiftsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PlayerInboxAdmin_ServiceDesc is the grpc.ServiceDesc for PlayerInboxAdmin service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -358,6 +396,10 @@ var PlayerInboxAdmin_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetItemGainBlocks",
 			Handler:    _PlayerInboxAdmin_GetItemGainBlocks_Handler,
+		},
+		{
+			MethodName: "RevokeCosmeticGifts",
+			Handler:    _PlayerInboxAdmin_RevokeCosmeticGifts_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

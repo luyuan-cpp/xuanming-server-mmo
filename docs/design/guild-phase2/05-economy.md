@@ -49,7 +49,7 @@
 > | §5.6 `DONATE_REFUND = 4`、§5.7 全节、§5.8 末句"退款指令同样从这个号段取 id" | 退款分支 | D2:不做。`GuildAssetOpKind` 的 4 号未占用;`transaction_log.proto` 与 scene 白名单不动(白名单实际在 `asset_op_system.cpp` 的 `kAssetOpStreamRules`,§5.41 写的 `player_asset_op.cpp` 不存在) |
 > | §5.5.1 `GuildAssetOrderStatus` | 只到 `ABORTED = 4` | 另有 `APPLIED_PARTIAL = 5`(X-15,已落) |
 > | §5.8 的四个行号 | `config.go:94-99` 等 | 行号已漂移,按符号名 `DefaultIdSegmentBootstrapTags` / `BootstrapTags` 找;四处已加 `guild_asset_op` |
-> | §5.9 引言 | "第 5 行由导表器按 schema 注释回填""只改 `GuildLevel.xlsx` 的 `upgrade_cost_funds`" | 导表器不回写 xlsx;第 5 行是 schema 注释首行的投影,由 `strip_header_rows.py --decorate` 或 `tools/scripts/guild_b5a_xlsx_patch.py new-tables` 写。B5a **不改** `GuildLevel.xlsx`(X-04 / D1) |
+> | §5.9 引言 | "第 5 行由导表器按 schema 注释回填""只改 `GuildLevel.xlsx` 的 `upgrade_cost_funds`" | 导表器不回写 xlsx;第 5 行是 schema 注释首行的投影,由 `strip_header_rows.py`(默认投影,加 `--no-decorate` 才不写;2026-12-19 更正:脚本没有 `--decorate` 参数)或 `tools/scripts/guild_b5a_xlsx_patch.py new-tables` 写。B5a **不改** `GuildLevel.xlsx`(X-04 / D1) |
 > | §5.10 GuildRule 行、GuildLevel 5 级改列表与"630,000"估算 | B2 旧稿 | 以 `02-management.md` §3.1 与现行 `data/GuildRule.xlsx` / `GuildLevel.xlsx`(10 级,累计 4,050,000)为准,B5 不改这两张表 |
 > | §5.10 GuildShop 204 | `required_guild_level` 5,"从 6 改为 5" | **6**(X-04;GuildLevel 有 10 级) |
 > | §5.12 文案 | 半角标点 | 随 `Tip.xlsx` 既有行用全角;10 个码与顺序以 90 清单 Y-05 的 B5a 一行为准 |
@@ -128,7 +128,7 @@
  运维工具 assetopfix:PENDING → APPLIED(2) 或 ABORTED(4),走同一个 Finalize
 ```
 
-终态只能由 `UPDATE … WHERE op_id=? AND status=?pending` 一次性写入;再终结一次时 RowsAffected=0,不会重复记账。**SQL 里不写状态字面量**,一律绑定 `uint32(assetop.StatusPending)` 等常量,下文用 `?P`、`?A`、`?R`、`?X` 分别表示 PENDING、APPLIED、REJECTED、ABORTED 的绑定参数。
+终态只能由 `UPDATE … WHERE op_id=? AND status=?pending` 一次性写入(2026-12-19 起主键是 `(op_id, player_id)`,这类语句都再带上 `player_id = ?`,下文各条同理;见[逻辑库水平扩展](../horizontal-scale-logical-db.md) §8.7「其余库同样形状的索引」);再终结一次时 RowsAffected=0,不会重复记账。**SQL 里不写状态字面量**,一律绑定 `uint32(assetop.StatusPending)` 等常量,下文用 `?P`、`?A`、`?R`、`?X` 分别表示 PENDING、APPLIED、REJECTED、ABORTED 的绑定参数。
 
 **幂等**:同一个 op 永远用同一个 `(player_id, stream, seq)` 调 scene,scene 账本保证只应用一次(S4 I2);guild 侧用"status=?P 的 CAS"保证对侧账只记一次(S4 C4)。
 
@@ -995,7 +995,7 @@ func (l *GuildLogic) OnAssetFinalized(ctx context.Context, op data.FinalizedOp) 
 | ACTIVITY_REWARD | `DELIVERY_DONE`,本人(结局在活动页) | 不推 | ACTIVITY |
 | WAR_REWARD、BOUNTY_PAYOUT | 全部到账 `DELIVERY_DONE`;被拒 / 中止 / 放弃 / 只到一部分 `WAR_CREDIT_NOT_DELIVERED`(20);都只给收款人 | 不推(领取回包按 `warOrderStatusOf` 报真实状态) | ACTIVITY |
 | BOUNTY_ESCROW | 扣到账 `WAR_BOUNTY_ACTIVATED`(18);其余(含只扣到一部分)`WAR_BOUNTY_ESCROW_FAILED`(19);只给发布人 | 不推(发单回包回读追杀令) | 无 |
-| EMBLEM_UNLOCK | 到账推全帮 `EMBLEM_CHANGED`;没扣成只给下单人推 `EMBLEM_UNLOCK_NOT_CHARGED`(17) | 到账推全帮 `EMBLEM_CHANGED`,下单人除外(他有回包);没扣成不推 | GUILD(到账时另给全帮;详见 fair-monetization-v2-asset-seams.md §1.6) |
+| EMBLEM_UNLOCK | 到账推全帮 `EMBLEM_CHANGED`;没扣成只给下单人推 `EMBLEM_UNLOCK_NOT_CHARGED`(17);扣了却没能解锁(帮会已解散)只给下单人推 `EMBLEM_UNLOCK_REFUNDING`(21,2026-12-22 补) | 到账推全帮 `EMBLEM_CHANGED`,下单人除外(他有回包);没扣成、扣了却没能解锁都不推(回包) | GUILD(到账时另给全帮;详见 fair-monetization-v2-asset-seams.md §1.6) |
 | 未知 | 不推,打 ERROR | — | 三个域 |
 
 - **帮战入账为什么推 `DELIVERY_DONE`,不推 `WAR_UPDATED`,也不另开一类**:`DELIVERY_DONE` 在客户端的含义正是「我的一笔入账结算了」:重拉背包,商店页 / 活动页拉过的才顺带重拉 —— 帮战入账不出现在这两页(按 kind 过滤),多拉一次无害,不会拉错页面。`WAR_UPDATED` 发给全帮、意思是「帮战局面变了」,客户端只在窗口开着时重拉总览、不重拉背包。另开一类「帮战到账」对客户端要做的事和 `DELIVERY_DONE` 完全一样,只多一份协议。
@@ -1300,26 +1300,27 @@ private void MaybeAutoRequest()
 
 **改动**:新文件 `robot/guild_economy_smoke.go`;`robot/config/config.go` 的 `GuildSmokeConfig` 加 `Economy bool yaml:"economy"`、`EconomyLeader string yaml:"economy_leader"`(默认 `robot_9214`)、`EconomyMember string yaml:"economy_member"`(默认 `robot_9215`);`robot/etc/guild_smoke.yaml` 加 `economy: true`;`guild_smoke_scenario.go` 的 `guildSmokeIsGuildMessage` 加 5 个新消息号,`RunGuildSmoke` 末尾加 `if sc.Economy { runGuildEconomySmoke(cfg, stats) }`。GM 助手 `econGmAdd`/`econGmDeduct(bot, currencyType uint32, amount int64)` 照 `gmAddGold`(`currency_crash_window_scenario.go:77-97`)分别发 `GmAddCurrencyRequest`/`GmDeductCurrencyRequest`;查背包照 `features_smoke_scenario.go:451`。原因码比较用 `table.AssetError_kAssetCurrencyInsufficient`,不写 27000。
 
+**2026-12-21 修订**:下面的步骤按 2026-11-26 重做后的配表重写(捐献只剩一档:10,000 银两 → 20 帮贡、2,000 资金、每天 3 次;1 级升 2 级 5,000 资金;商店 17 件)。原先的步骤建在已经删掉的捐献档位 2(银两大捐)、3(灵石捐)上,改表(提交 `a1285cb8a`)之后冒烟必定红在第 2 步,12-18 的门禁红在这里(`Donation options=1 … expected 3 options`),12-21 才改。原先第 13 步「连兑 5 次花灯、第 6 次被限购拒绝」去掉了:花灯现在不限购,而一个游戏日最多挣 60 帮贡,2 级帮会能买的限购商品最便宜的要 120(105 重铸砂),走不到上限;那条路由 `go/guild/internal/data/economy_repo_test.go` 的 `TestReserveShopOrder_DebitsContributionAndOccupiesLimit` 守着。冒烟里的期望值仍然写死,由契约测试 `tools/scripts/tests/smoke_gate.tests.ps1` 的「帮会经济」一条逐个对配表,改表不改冒烟在 CI 就红。
+
 **共同步骤**(任一步不符,就打印步骤号与实际值,然后 `os.Exit(1)`):
-1. A、B 登录进场,各自 `leaveAnyGuild`。A `CreateGuild`(名为 `经济测` + nonce)→ Level 1、Funds 0、MaxMembers 50。B `ApplyJoinGuild`,A `ReviewGuildApplication(approve)` → B 入帮。
-2. A 调 `GetGuildDonateOptions`(3 个选项、pending 为空)与 `GetGuildShop`(11 件)。**模式判定**:A 的 `used_today[2]==0 && used_today[3]==0 && used_count[101]==0 && used_count[301]==0` → `full`,否则 → `degraded`。打印 `economy mode=…`。
-3. 查 B 背包:灵石 > 0 时 `econGmDeduct(B, 1, 余额)` 清零。
+1. A、B 登录进场,各自 `leaveAnyGuild`。A `CreateGuild`(名为 `经济测` + nonce)→ Level 1、Funds 0、MaxMembers 30。B `ApplyJoinGuild`,A `ReviewGuildApplication(approve)` → B 入帮。
+2. A 调 `GetGuildDonateOptions`(1 个选项、pending 为空)与 `GetGuildShop`(17 件)。**模式判定**:A 的 `used_today[1]==0` → `full`,否则 → `degraded`。打印 `economy mode=…`。
+3. 查 B 背包:银两 ≥ 10,000 时 `econGmDeduct(B, 0, 余额)` 清零(第 8 步要 B 捐不起)。
 
 **full 模式**:
-4. A 记下背包初值;GM 加银两 300,000、灵石 100。
-5. A `DonateToGuild(2)`:若为 PENDING,每 500ms 调一次 `GetGuildDonateOptions`,直到 pending 为空且 `recent_results[0].status == APPLIED`(上限 10s)。然后 `GetPlayerGuild` → Funds 12000,本人 total/balance 均为 120。
-6. A 再捐 `(2)` → Funds 24000;第三次 → `GuildDonateLimit`,Funds 不变。
-7. A `DonateToGuild(3)` → Funds 44000、balance 440;背包银两 = 初值 + 300000 − 200000,灵石 = 初值 + 100 − 100。
-8. B `DonateToGuild(3)` → `GuildCurrencyInsufficient`、donation.status 为 REJECTED;B 的 `GetGuildDonateOptions` 中 id 3 的 used_today=0,且 `recent_results[0]` 为 REJECTED、原因为货币不足。
-9. B `UpgradeGuild(expected 1)` → `GuildRankTooLow`,回包 guild 非空。A `UpgradeGuild(expected 1)` → Level 2、Funds 24000、MaxMembers 60;A 再调一次 `UpgradeGuild(expected 1)` → 无 error,Level 仍为 2,Funds 仍为 24000。
-10. A `GetGuildShop` → 103 已解锁、104 未解锁;balance 440;goods 202 的 `max_buy_count == 1`。
-11. A `BuyGuildShopGoods(101, 1)` → order APPLIED(若 PENDING,就轮询 `GetGuildShop` 至 pending 为空);balance 410;背包中物品 15 数量 +5。
-12. A `BuyGuildShopGoods(104, 1)` → `GuildShopLevelTooLow`;B `BuyGuildShopGoods(101, 1)` → `GuildContributionInsufficient`;A `BuyGuildShopGoods(202, 2)` → `GuildShopLimit`。
-13. A 连续 5 次 `BuyGuildShopGoods(301, 1)` 成功(balance 160),第 6 次 → `GuildShopLimit`。
-14. 打印 `GUILD_ECONOMY_SMOKE_OK mode=full guild_id=… funds=24000 level=2 balance=160`;A `DisbandGuild` 清理。
+4. A 记下背包初值;GM 加银两 50,000(捐满三次用 30,000,多出的 20,000 保证第四次被拒只能是因为次数)。
+5. A 连续三次 `DonateToGuild(1)`,同一消息号之间退火 1.1 秒:若为 PENDING,每 500ms 调一次 `GetGuildDonateOptions`,直到这笔不在 pending 里且出现在 `recent_results`、状态 APPLIED(上限 10s)。每次之后 `GetPlayerGuild` → Funds 依次 2000 / 4000 / 6000,本人 total/balance 依次 20 / 40 / 60。
+6. 第四次 → `GuildDonateLimit`,Funds 仍为 6000。
+7. 背包银两 = 初值 + 50000 − 30000。
+8. B `DonateToGuild(1)` → `GuildCurrencyInsufficient`、donation.status 为 REJECTED(或先 PENDING、落定后 REJECTED);B 的 `GetGuildDonateOptions` 中 id 1 的 used_today=0,且 `recent_results[0]` 为 REJECTED、原因为货币不足。
+9. B `UpgradeGuild(expected 1)` → `GuildRankTooLow`,回包 guild 非空。A `UpgradeGuild(expected 1)` → Level 2、Funds 1000、MaxMembers 35;A 再调一次 `UpgradeGuild(expected 1)` → 无 error,Level 仍为 2,Funds 仍为 1000。
+10. A `GetGuildShop` → 103 已解锁、104 未解锁;balance 60;goods 202 的 `max_buy_count == 1`。
+11. A `BuyGuildShopGoods(101, 1)` → order APPLIED(若 PENDING,就轮询 `GetGuildShop` 至 pending 为空);balance 30;背包中物品 15 数量 +5。
+12. A `BuyGuildShopGoods(104, 1)` → `GuildShopLevelTooLow`;B `BuyGuildShopGoods(101, 1)` → `GuildContributionInsufficient`;A `BuyGuildShopGoods(202, 2)` → `GuildShopLimit`(单次份数先于等级判,所以 202 虽要 4 级帮会,回的仍是份数超限)。
+13. 打印 `GUILD_ECONOMY_SMOKE_OK mode=full guild_id=… funds=1000 level=2 balance=30`;A `DisbandGuild` 清理。
 
-**degraded 模式**(同一游戏日重跑,或 full 中途失败后重跑;计数器按玩家记,解散清不掉):
-4'. A 的 `used_today[2] == 2` → A `DonateToGuild(2)` → `GuildDonateLimit`;否则打印 `SKIP step4' used_today=…`。
+**degraded 模式**(同一游戏日重跑,或 full 中途失败后重跑;捐献次数按玩家记,解散清不掉):
+4'. A 的 `used_today[1] == 3` → A `DonateToGuild(1)` → `GuildDonateLimit`;否则打印 `SKIP step4' used_today=…`。
 5'. 执行 full 模式第 8 步(可重复)。
 6'. B `UpgradeGuild(1)` → `GuildRankTooLow`;A `UpgradeGuild(1)` → `GuildFundsInsufficient`,回包 guild.Funds == 0。
 7'. A `GetGuildShop` → balance 0;执行 full 模式第 12 步的三个断言。

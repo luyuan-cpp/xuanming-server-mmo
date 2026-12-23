@@ -59,12 +59,6 @@ var (
 	ErrOrderLimit = Rejection(table.TradeError_kTradeOrderLimit)
 )
 
-const (
-	// 集市同时在售挂单上限：普通玩家 10 单，仙途轻享卡生效期扩容至 20 单（纯便利零战力）。
-	BaseMarketListingLimit      = 10
-	LightCardMarketListingLimit = 20
-)
-
 type IDs interface {
 	Next(context.Context) (uint64, error)
 }
@@ -250,7 +244,7 @@ func (e *Engine) Create(ctx context.Context, player uint64, id string, input pro
 }
 
 // createLocked 是 Create 的实现。inRoleLock 不为 nil 时,在建单事务里拿到参与者的角色锁之后、插入之前调用它,
-// 给必须和插入在同一把锁下核对的建单条件用(求购单的每人生效单数上限);它回错误就整笔不插入。
+// 给必须和插入在同一把锁下核对的建单条件用(挂单上限 createListing、求购单的每人生效单数上限);它回错误就整笔不插入。
 func (e *Engine) createLocked(ctx context.Context, player uint64, id string, input proto.Message, r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow, inRoleLock func(context.Context, *sql.Tx) error) (*tradepb.TradeCommerceRecord, error) {
 	if old, err := e.priorRequest(ctx, player, id, input); err != nil || old != nil {
 		return old, err
@@ -349,28 +343,6 @@ func (e *Engine) CreatePlayerTrade(ctx context.Context, me uint64, in *tradepb.C
 func validPrice(p uint64, c uint32, policy Policy) bool {
 	return p > 0 && p <= math.MaxInt64 && !currencytype.IsBound(c) && contains(policy.Currencies, c)
 }
-func (e *Engine) MarketListingLimit(ctx context.Context, playerID uint64) int {
-	if e != nil && e.AfkPassActive != nil && e.AfkPassActive(ctx, playerID) {
-		return LightCardMarketListingLimit
-	}
-	return BaseMarketListingLimit
-}
-
-func countActiveSellerListings(ctx context.Context, tx *sql.Tx, seller uint64, limit int) (int, error) {
-	rows, err := tx.QueryContext(ctx,
-		"SELECT commerce_id FROM trade_commerce WHERE seller_player_id=? AND kind IN (3,4) AND parent_id=0 AND status NOT IN (?,?) ORDER BY commerce_id LIMIT ? FOR UPDATE",
-		seller, Cancelled, Settled, limit)
-	if err != nil {
-		return 0, err
-	}
-	defer rows.Close()
-	n := 0
-	for rows.Next() {
-		n++
-	}
-	return n, rows.Err()
-}
-
 func (e *Engine) CreateConsignment(ctx context.Context, me uint64, in *tradepb.CreateConsignmentRequest) (*tradepb.TradeCommerceRecord, error) {
 	if err := e.Policy.Selection(in.GetAssets()); err != nil {
 		return nil, err
@@ -381,17 +353,7 @@ func (e *Engine) CreateConsignment(ctx context.Context, me uint64, in *tradepb.C
 	if in.GetDesignatedBuyerPlayerId() == me {
 		return nil, ErrSelf
 	}
-	maxListings := e.MarketListingLimit(ctx, me)
-	return e.createLocked(ctx, me, in.ClientRequestId, in, &tradepb.TradeCommerceRecord{Kind: 3, Status: Escrowing, SellerPlayerId: me, UnitPrice: in.Price, CurrencyType: in.CurrencyType, ExpiresMs: e.now() + in.DurationMs}, &tradepb.TradeCommerceWorkflow{SellerAssets: in.Assets, Stage: "escrow", DesignatedBuyerPlayerId: in.GetDesignatedBuyerPlayerId()}, func(ctx context.Context, tx *sql.Tx) error {
-		active, err := countActiveSellerListings(ctx, tx, me, maxListings)
-		if err != nil {
-			return err
-		}
-		if active >= maxListings {
-			return ErrOrderLimit
-		}
-		return nil
-	})
+	return e.createListing(ctx, me, in.ClientRequestId, in, &tradepb.TradeCommerceRecord{Kind: 3, Status: Escrowing, SellerPlayerId: me, UnitPrice: in.Price, CurrencyType: in.CurrencyType, ExpiresMs: e.now() + in.DurationMs}, &tradepb.TradeCommerceWorkflow{SellerAssets: in.Assets, Stage: "escrow", DesignatedBuyerPlayerId: in.GetDesignatedBuyerPlayerId()})
 }
 func (e *Engine) CreateLot(ctx context.Context, me uint64, in *tradepb.CreateAuctionLotRequest) (*tradepb.TradeCommerceRecord, error) {
 	if err := e.Policy.Selection(in.GetAssets()); err != nil {
@@ -400,7 +362,7 @@ func (e *Engine) CreateLot(ctx context.Context, me uint64, in *tradepb.CreateAuc
 	if !validPrice(in.OpeningPrice, in.CurrencyType, e.Policy) || in.MinimumIncrement == 0 || in.MinimumIncrement > math.MaxInt64 || in.DurationMs < 60000 || in.DurationMs > 7*24*3600000 {
 		return nil, ErrInvalid
 	}
-	return e.Create(ctx, me, in.ClientRequestId, in, &tradepb.TradeCommerceRecord{Kind: 5, Status: Escrowing, SellerPlayerId: me, UnitPrice: in.OpeningPrice, CurrencyType: in.CurrencyType, ExpiresMs: e.now() + in.DurationMs}, &tradepb.TradeCommerceWorkflow{SellerAssets: in.Assets, Stage: "escrow", MinimumIncrement: in.MinimumIncrement})
+	return e.createListing(ctx, me, in.ClientRequestId, in, &tradepb.TradeCommerceRecord{Kind: 5, Status: Escrowing, SellerPlayerId: me, UnitPrice: in.OpeningPrice, CurrencyType: in.CurrencyType, ExpiresMs: e.now() + in.DurationMs}, &tradepb.TradeCommerceWorkflow{SellerAssets: in.Assets, Stage: "escrow", MinimumIncrement: in.MinimumIncrement})
 }
 func (e *Engine) PlaceMarket(ctx context.Context, me uint64, in *tradepb.PlaceMarketOrderRequest) (*tradepb.TradeCommerceRecord, error) {
 	if in.Quantity == 0 || in.Quantity > 4096 || in.MarketId != 1 || len(e.Policy.Currencies) == 0 || in.CurrencyType != e.Policy.Currencies[0] || !contains(e.Policy.Items, in.ItemConfigId) || !validPrice(in.UnitPrice, in.CurrencyType, e.Policy) || in.UnitPrice > math.MaxInt64/uint64(in.Quantity) || (in.Side != 1 && in.Side != 2) {
@@ -413,17 +375,7 @@ func (e *Engine) PlaceMarket(ctx context.Context, me uint64, in *tradepb.PlaceMa
 	} else {
 		sel.Items = map[uint32]uint32{in.ItemConfigId: in.Quantity}
 	}
-	maxListings := e.MarketListingLimit(ctx, me)
-	return e.createLocked(ctx, me, in.ClientRequestId, in, &tradepb.TradeCommerceRecord{Kind: 4, Status: Escrowing, SellerPlayerId: me, MarketId: in.MarketId, ItemConfigId: in.ItemConfigId, Side: uint32(in.Side), UnitPrice: in.UnitPrice, Quantity: in.Quantity, CurrencyType: in.CurrencyType}, &tradepb.TradeCommerceWorkflow{SellerAssets: sel, Stage: "escrow"}, func(ctx context.Context, tx *sql.Tx) error {
-		active, err := countActiveSellerListings(ctx, tx, me, maxListings)
-		if err != nil {
-			return err
-		}
-		if active >= maxListings {
-			return ErrOrderLimit
-		}
-		return nil
-	})
+	return e.createListing(ctx, me, in.ClientRequestId, in, &tradepb.TradeCommerceRecord{Kind: 4, Status: Escrowing, SellerPlayerId: me, MarketId: in.MarketId, ItemConfigId: in.ItemConfigId, Side: uint32(in.Side), UnitPrice: in.UnitPrice, Quantity: in.Quantity, CurrencyType: in.CurrencyType}, &tradepb.TradeCommerceWorkflow{SellerAssets: sel, Stage: "escrow"})
 }
 func (e *Engine) Mutate(ctx context.Context, me, id uint64, action string, requestID ...string) (*tradepb.TradeCommerceRecord, error) {
 	return e.mutate(ctx, me, id, action, 0, requestID...)
@@ -986,9 +938,8 @@ func (e *Engine) advance(ctx context.Context, old *tradepb.TradeCommerceRecord) 
 	// bidToWake 是这一步让拍品结案了时它引用的出价(finishedLotBid)。事务体可能被重跑,每次进入先清空。
 	var parentsToWake []uint64
 	var bidToWake uint64
-	var settledCreditFact *CompletedTradeFact
 	err = e.roleTx(ctx, func(tx *sql.Tx) error {
-		parentsToWake, bidToWake, settledCreditFact = nil, 0, nil
+		parentsToWake, bidToWake = nil, 0
 		if err := e.lockRoles(ctx, tx, 0, old.SellerPlayerId, old.BuyerPlayerId, w.HighestBidder); err != nil {
 			return err
 		}
@@ -1014,7 +965,7 @@ func (e *Engine) advance(ctx context.Context, old *tradepb.TradeCommerceRecord) 
 			if l.OpId == 0 || l.Outcome != 0 {
 				continue
 			}
-			out, err := e.Repo.LegResult(ctx, tx, l.OpId)
+			out, err := e.Repo.LegResult(ctx, tx, l)
 			if errors.Is(err, sql.ErrNoRows) {
 				// 腿已发出却查不到 outbox 行:结局证据丢了,不能凭空判定。清理只删已业务消费(合同结案)的行,走到这里是数据事故。
 				return corrupt(fmt.Errorf("leg %s op_id=%d: asset op row does not exist", l.Role, l.OpId))
@@ -1124,9 +1075,12 @@ func (e *Engine) advance(ctx context.Context, old *tradepb.TradeCommerceRecord) 
 		}
 		parentsToWake = filledParentsToWake(lockedRecord, r)
 		bidToWake = finishedLotBid(lockedRecord, r, w)
-		if lockedRecord.Status != Settled && r.Status == Settled {
+		if e.Credits != nil && lockedRecord.Status != Settled && r.Status == Settled {
 			if fact, ok := SettledTradeFact(r, w, e.now()); ok {
-				settledCreditFact = &fact
+				// 卖家的成交数与结案同一笔提交。他的护栏行在本事务开头已锁,改同一份信用的人都在那里排队。
+				if err := e.Credits.RecordCompletedTradeTx(ctx, tx, fact); err != nil {
+					return err
+				}
 			}
 		}
 		return e.Repo.Save(ctx, tx, r, w, e.now())
@@ -1145,15 +1099,22 @@ func (e *Engine) advance(ctx context.Context, old *tradepb.TradeCommerceRecord) 
 				logx.Errorf("[Commerce] Could not wake held bid %d after its lot finished, it rechecks on its own schedule: %v", bidToWake, wakeErr)
 			}
 		}
-		// 官方托管真实成交首次结案后，按 OrderID 幂等记入卖家店铺信用（尽力而为，不阻塞主账本）。
-		if e.Credits != nil && settledCreditFact != nil {
-			if _, creditErr := e.Credits.RecordCompletedTrade(ctx, *settledCreditFact); creditErr != nil {
-				logx.Errorf("[Commerce] Record completed trade into seller credit failed order_id=%s seller_id=%d: %v",
-					settledCreditFact.OrderID, settledCreditFact.SellerPlayerID, creditErr)
-			}
-		}
 	}
 	return err
+}
+
+// sellerIdentityOf 是合同的卖家建单时的账号与归属修订号;人民币寄售缺统一身份时取条款里冻结的那份。
+func sellerIdentityOf(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow) (account string, revision uint64) {
+	account, revision = w.GetSellerIdentity().GetAccount(), w.GetSellerIdentity().GetOwnerRevision()
+	if r.Kind == 6 {
+		if account == "" {
+			account = w.GetRmb().GetSellerAccount()
+		}
+		if revision == 0 {
+			revision = w.GetRmb().GetSellerOwnerRevision()
+		}
+	}
+	return account, revision
 }
 
 // SettledTradeFact 从已结案（Settled）的官方托管合同抽取卖家信用成交事实。
@@ -1183,7 +1144,7 @@ func SettledTradeFact(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWo
 	case 5: // 拍卖成交
 		buyerID = w.HighestBidder
 		amount = w.HighestBid
-	case 6: // 人民币寄售（仅非角色寄售计入当任卖家成交；角色过户走 OnCharacterTransferred 清空）
+	case 6: // 人民币寄售（仅非角色寄售计入当任卖家成交；角色过户走 OnCharacterTransferredTx 换成新主人的初始档案）
 		if w.Rmb == nil || w.Rmb.CharacterPlayerId != 0 {
 			return CompletedTradeFact{}, false
 		}
@@ -1198,19 +1159,10 @@ func SettledTradeFact(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWo
 	if buyerID == 0 || buyerID == r.SellerPlayerId {
 		return CompletedTradeFact{}, false
 	}
-	sellerAcct := w.GetSellerIdentity().GetAccount()
-	sellerRev := w.GetSellerIdentity().GetOwnerRevision()
+	sellerAcct, sellerRev := sellerIdentityOf(r, w)
 	buyerAcct := w.GetBuyerIdentity().GetAccount()
-	if r.Kind == 6 && w.Rmb != nil {
-		if sellerAcct == "" {
-			sellerAcct = w.Rmb.SellerAccount
-		}
-		if sellerRev == 0 {
-			sellerRev = w.Rmb.SellerOwnerRevision
-		}
-		if buyerAcct == "" {
-			buyerAcct = w.Rmb.BuyerAccount
-		}
+	if r.Kind == 6 && buyerAcct == "" {
+		buyerAcct = w.GetRmb().GetBuyerAccount()
 	}
 	if sellerAcct == "" || sellerRev == 0 || (buyerAcct != "" && sellerAcct == buyerAcct) {
 		return CompletedTradeFact{}, false

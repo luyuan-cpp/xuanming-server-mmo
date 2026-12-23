@@ -33,7 +33,8 @@ const (
 	dryRunTimeout = 800 * time.Millisecond
 	// pushTimeout 是一次推送的上限。丢了由副本下一次访问自愈。
 	pushTimeout = 2 * time.Second
-	// purgeTimeout 是一轮清数据的上限。清理跑在删角收尾里(前台删角或后台 ResumeRemovals),超时算没清完,下一轮整组再调。
+	// purgeTimeout 是一轮清数据的上限。清理跑在删角收尾里(前台删角或后台 ResumeRemovals),超时算没清完,下一轮整组再调;
+	// 参与者一批一批提交,数据多的角色分几轮清完(docs/design/account-deletion.md §6.1),不用为它加长。
 	purgeTimeout = 2 * time.Second
 )
 

@@ -232,10 +232,36 @@ TEST(WebSocketHandshake, UpgradeRequestIsAcceptedAndOnlyTheHeadIsConsumed)
 	const std::string request = UpgradeRequest();
 	std::size_t consumed = 0;
 	std::string response;
+	std::string forwardedFor;
 	// 请求头后面紧跟的字节是第一个帧,不能被握手吃掉。
-	EXPECT_EQ(websocket::ParseHandshake(request + "\x82\x80", consumed, response), websocket::Handshake::kAccepted);
+	EXPECT_EQ(websocket::ParseHandshake(request + "\x82\x80", consumed, response, forwardedFor),
+			  websocket::Handshake::kAccepted);
 	EXPECT_EQ(consumed, request.size());
 	EXPECT_EQ(response, SwitchingProtocols());
+}
+
+// 代理写下的来源地址只取最后一段:前面几段可能是客户端自己带来的。没有这个头、最后一段比任何地址都长时为空。
+TEST(WebSocketHandshake, KeepsOnlyTheLastForwardedHop)
+{
+	const std::string header = "X-Forwarded-For: 203.0.113.9\r\n";
+	const std::vector<std::pair<std::string, std::string>> cases = {
+		{header, "203.0.113.9"},
+		{"x-forwarded-for: 198.51.100.7, 203.0.113.9 \r\n", "203.0.113.9"},
+		{"X-Forwarded-For: 2001:db8::1\r\n", "2001:db8::1"},
+		{"X-Forwarded-For: " + std::string(200, '1') + "\r\n", ""},
+		{"", ""},
+	};
+	for (const auto &[line, expected] : cases)
+	{
+		std::string request = UpgradeRequest();
+		request.replace(request.find(header), header.size(), line);
+		std::size_t consumed = 0;
+		std::string response;
+		std::string forwardedFor = "left over from an earlier call";
+		EXPECT_EQ(websocket::ParseHandshake(request, consumed, response, forwardedFor), websocket::Handshake::kAccepted)
+			<< line;
+		EXPECT_EQ(forwardedFor, expected) << line;
+	}
 }
 
 TEST(WebSocketHandshake, WaitsUntilTheBlankLineArrives)
@@ -243,9 +269,11 @@ TEST(WebSocketHandshake, WaitsUntilTheBlankLineArrives)
 	const std::string request = UpgradeRequest();
 	std::size_t consumed = 0;
 	std::string response;
+	std::string forwardedFor;
 	for (const std::size_t length : {std::size_t{1}, std::size_t{3}, std::size_t{40}, request.size() - 1})
 	{
-		EXPECT_EQ(websocket::ParseHandshake(request.substr(0, length), consumed, response), websocket::Handshake::kIncomplete)
+		EXPECT_EQ(websocket::ParseHandshake(request.substr(0, length), consumed, response, forwardedFor),
+				  websocket::Handshake::kIncomplete)
 			<< length;
 		EXPECT_TRUE(response.empty()) << length;
 	}
@@ -270,7 +298,9 @@ TEST(WebSocketHandshake, RequestsThatAreNotValidUpgradesAreRejected)
 	{
 		std::size_t consumed = 99;
 		std::string response;
-		EXPECT_EQ(websocket::ParseHandshake(request, consumed, response), websocket::Handshake::kRejected) << name;
+		std::string forwardedFor;
+		EXPECT_EQ(websocket::ParseHandshake(request, consumed, response, forwardedFor), websocket::Handshake::kRejected)
+			<< name;
 		EXPECT_EQ(response, kBadRequest) << name;
 		EXPECT_EQ(consumed, 0u) << name;
 	}
@@ -278,7 +308,9 @@ TEST(WebSocketHandshake, RequestsThatAreNotValidUpgradesAreRejected)
 	// 版本不是 13:按 RFC 6455 §4.4 回 426,并告诉对端本端支持的版本。
 	std::size_t consumed = 0;
 	std::string response;
-	EXPECT_EQ(websocket::ParseHandshake(UpgradeRequest("8"), consumed, response), websocket::Handshake::kRejected);
+	std::string forwardedFor;
+	EXPECT_EQ(websocket::ParseHandshake(UpgradeRequest("8"), consumed, response, forwardedFor),
+			  websocket::Handshake::kRejected);
 	EXPECT_EQ(response.rfind("HTTP/1.1 426 ", 0), 0u) << response;
 	EXPECT_NE(response.find("Sec-WebSocket-Version: 13\r\n"), std::string::npos) << response;
 }
@@ -323,6 +355,7 @@ TEST_F(WebSocketEntry, UpgradedConnectionCarriesClientFramesBothWays)
 {
 	Read(UpgradeRequest());
 	ASSERT_TRUE(websocket::IsUpgraded(Conn()));
+	EXPECT_EQ(websocket::ForwardedFor(Conn()), "203.0.113.9");
 	EXPECT_EQ(UnreadInput(), 0u);
 
 	Read(ClientFrame(kBinary, Bytes(Request(7))));
@@ -430,6 +463,7 @@ TEST_F(WebSocketEntry, RawTcpClientsAreUntouched)
 	Read(Bytes(Request(5)) + Bytes(Request(6)));
 
 	EXPECT_FALSE(websocket::IsUpgraded(Conn()));
+	EXPECT_TRUE(websocket::ForwardedFor(Conn()).empty());
 	EXPECT_EQ(ReceivedIds(), (std::vector<uint64_t>{5, 6}));
 	const ClientRequest reply = Request(7);
 	ProtobufCodec::send(Conn(), reply);

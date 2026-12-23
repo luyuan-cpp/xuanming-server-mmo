@@ -1088,7 +1088,7 @@ TEST(SkillTriggerTest, ActionLockedRoundsDoNotCountAsIdleForSurrenderVotes) {
         engine.ResolveCurrentRound();
     }
     BattleSurrenderVoteState vote;
-    ASSERT_EQ(engine.SubmitSurrenderVote(kAlly, true, &vote), 0u);
+    ASSERT_EQ(engine.SubmitSurrenderVote(kAlly, true, &vote), kSuccess);
     EXPECT_TRUE(vote.active());
     EXPECT_EQ(vote.required_agrees(), 2u);
 }

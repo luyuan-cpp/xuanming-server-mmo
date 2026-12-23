@@ -22,6 +22,7 @@ function Get-SmokeGateScenarioConfigs {
         'pet_acquisition_smoke.yaml'
         'equip_smoke.yaml'
         'equip_forge_smoke.yaml'
+        'craft_proxy_smoke.yaml'
         'channel_smoke.yaml'
         'heartbeat_idle_smoke.yaml'
         'ordering_smoke.yaml'
@@ -95,24 +96,46 @@ function Get-SmokeGateUnclassifiedScenarioConfigs {
 function New-SmokeGateGuildSmokeConfigText {
     <#
     .SYNOPSIS
-        从 robot/etc/guild_smoke.yaml 派生一份只换了 activity_accounts 的配置文本。
+        从 robot/etc/guild_smoke.yaml 派生一份只换了经济段、活动段账号的配置文本。
     .DESCRIPTION
-        帮会活动的个人次数按玩家、按游戏日记,解散帮会清不掉(robot/guild_activity_smoke.go 头注释):
-        固定账号同一游戏日第二次跑会在 S1 以 same-game-day-rerun 失败。门禁一天要能跑多次,
-        所以每次换四个新账号(与 pet-acquisition-smoke 每次用新账号同一做法)。其余字段原样保留。
-        找不到恰好一行 activity_accounts 就抛错:悄悄用回固定账号会让门禁变成"每天只有第一次是绿的"。
+        帮会的捐献次数和活动的个人次数按玩家、按游戏日记,解散帮会清不掉。固定账号同一游戏日第二次跑:
+        活动段在 S1 以 same-game-day-rerun 失败(robot/guild_activity_smoke.go 头注释);经济段悄悄降成 mode=degraded、
+        照样退出 0,捐献、升级、兑换一样都没验(robot/guild_economy_smoke.go 头注释)。门禁一天要能跑多次,
+        所以每次都换新账号(与 pet-acquisition-smoke 同一做法)。其余字段原样保留。
+        三项里有一项找不到恰好一行就抛错:悄悄用回固定账号会让门禁变成"每天只有第一次是绿的"。
     #>
     param(
         [Parameter(Mandatory = $true)][string]$BaseText,
         [Parameter(Mandatory = $true)][string]$RunTag
     )
-    $pattern = [regex]::new('(?m)^(?<lead>[ \t]*activity_accounts:[ \t]*)\[[^\]\r\n]*\]')
-    if ($pattern.Matches($BaseText).Count -ne 1) {
-        throw 'guild_smoke.yaml must contain exactly one "activity_accounts: [...]" line; the smoke gate replaces it with fresh accounts.'
+    # 前缀必须是 robot_(login 的开发用密码认证只认这个前缀);92 是帮会冒烟的账号段。末位 0-3 归活动段,4、5 归经济段。
+    $text = $BaseText
+    foreach ($setting in @(
+            @{ Key = 'activity_accounts'; OldValue = '\[[^\]\r\n]*\]'; NewValue = "[$((0..3 | ForEach-Object { "robot_92$RunTag$_" }) -join ', ')]" }
+            @{ Key = 'economy_leader'; OldValue = 'robot_\w+'; NewValue = "robot_92${RunTag}4" }
+            @{ Key = 'economy_member'; OldValue = 'robot_\w+'; NewValue = "robot_92${RunTag}5" })) {
+        $pattern = [regex]::new("(?m)^(?<lead>[ \t]*$($setting.Key):[ \t]*)$($setting.OldValue)")
+        if ($pattern.Matches($text).Count -ne 1) {
+            throw "guild_smoke.yaml must contain exactly one ""$($setting.Key): ..."" line; the smoke gate replaces its value with fresh accounts."
+        }
+        $text = $pattern.Replace($text, "`${lead}$($setting.NewValue)")
     }
-    # 前缀必须是 robot_(login 的开发用密码认证只认这个前缀);92 是帮会冒烟的账号段。
-    $accounts = (0..3 | ForEach-Object { "robot_92$RunTag$_" }) -join ', '
-    return $pattern.Replace($BaseText, { param($m) "$($m.Groups['lead'].Value)[$accounts]" })
+    return $text
+}
+
+function Get-SmokeGateUnverifiedStepLine {
+    <#
+    .SYNOPSIS
+        robot 输出里第一条"这一步没验"的行;没有则返回空串。
+    .DESCRIPTION
+        场景跳过一步或降级之后照样以 *_OK 收尾、退出码 0,只看退出码会把"没验"当成"验过了"。认这几种写法:
+        *_SMOKE_SKIP、[xxx-smoke] SKIP step=…、PASS step=… skipped: …、*_OK … mode=degraded、*_OK … 某项=skipped…。
+    #>
+    param([AllowEmptyString()][AllowNull()][string]$Output)
+    foreach ($line in ("$Output" -split "\r?\n")) {
+        if ($line -cmatch '_SMOKE_SKIP\b|\] SKIP step|PASS step=\S+ skipped:|_OK\b.*(?:\bmode=degraded\b|=skipped)') { return $line.Trim() }
+    }
+    return ''
 }
 
 function Get-SmokeGateScenarioOutcome {
@@ -120,8 +143,8 @@ function Get-SmokeGateScenarioOutcome {
     .SYNOPSIS
         一次 robot 运行的结论:PASS / FAIL / TIMEOUT / SKIP。只有 PASS 算过。
     .DESCRIPTION
-        SKIP(退出码 0 但打印了 *_SMOKE_SKIP)在门禁里按没过算:运行清单里的场景,前置条件都该由默认起服满足,
-        跳过说明这个场景这次什么都没验。
+        SKIP(退出码 0,但整个场景或其中一步没验,见 Get-SmokeGateUnverifiedStepLine)在门禁里按没过算:
+        运行清单里的场景,前置条件都该由默认起服和门禁自己满足。
     #>
     param(
         [Parameter(Mandatory = $true)][bool]$TimedOut,
@@ -130,21 +153,22 @@ function Get-SmokeGateScenarioOutcome {
     )
     if ($TimedOut) { return 'TIMEOUT' }
     if ($ExitCode -ne 0) { return 'FAIL' }
-    if ($Output -cmatch '_SMOKE_SKIP\b') { return 'SKIP' }
+    if (Get-SmokeGateUnverifiedStepLine -Output $Output) { return 'SKIP' }
     return 'PASS'
 }
 
 function Get-SmokeGateScenarioFailureLine {
     <#
     .SYNOPSIS
-        robot 输出里第一条 *_FAIL / *_SKIP 标记行(各场景约定打印 step= 与 reason=),供汇总直接给出首错;没有则返回空串。
+        robot 输出里第一条 *_FAIL / *_SKIP 标记行(各场景约定打印 step= 与 reason=),供汇总直接给出首错;
+        没有就给出没验的那一步,再没有返回空串。
     #>
     param([AllowEmptyString()][AllowNull()][string]$Output)
     if ([string]::IsNullOrEmpty($Output)) { return '' }
     foreach ($line in ($Output -split "\r?\n")) {
         if ($line -cmatch '[A-Z][A-Z_]*_(?:FAIL|SKIP)\b') { return $line.Trim() }
     }
-    return ''
+    return Get-SmokeGateUnverifiedStepLine -Output $Output
 }
 
 # ---- 子进程 -----------------------------------------------------------------
@@ -203,6 +227,28 @@ function Invoke-SmokeGateProcess {
     } finally {
         $process.Dispose()
     }
+}
+
+# ---- 起服之前 ---------------------------------------------------------------
+
+function Get-SmokeGateStaleBinaries {
+    <#
+    .SYNOPSIS
+        比源码旧、或者缺着的服务端程序,每类一句说明;都是新的返回空。
+    .DESCRIPTION
+        为什么:门禁只起服、不编译。改了代码忘了重编,跑出来的是上一版的结论,绿了也不说明新代码没问题。
+        判据就是 build_and_start_game.ps1 决定要不要重编的那三个函数,这里不另写一套。
+    #>
+    param([Parameter(Mandatory = $true)][string]$RepoRoot)
+    $ErrorActionPreference = 'Stop'
+    # 点加载只取函数定义(该脚本被点加载时不执行主流程);它的参数和变量留在本函数的作用域里。
+    . (Join-Path $PSScriptRoot '../build_and_start_game.ps1')
+    $cppPlan = Get-CppBuildPlan -RepoRoot $RepoRoot
+    $goPlan = Get-GoBuildPlan -RepoRoot $RepoRoot
+    $javaPlan = Get-JavaGatewayBuildPlan -RepoRoot $RepoRoot
+    if ($cppPlan.NeedsBuild) { "C++ nodes: $($cppPlan.Reason)" }
+    if ($goPlan.Mode -ne 'Skip') { "Go services: $($goPlan.Reason)" }
+    if ($javaPlan.NeedsBuild) { "Java gateway: $($javaPlan.Reason)" }
 }
 
 # ---- 起服结果 ---------------------------------------------------------------
@@ -313,11 +359,10 @@ function Get-SmokeGateLogRedRules {
     .SYNOPSIS
         日志判红规则。每条只对一类日志生效(cpp = gate / scene / battle,go = Go 服务),正则区分大小写,逐行匹配。
     .DESCRIPTION
-        没有"出现 error 级别就判红"这一条:2026-12-10 一次健康的本机启动里,Go 服务有七类 error 级别的行
-        (写成 error 的告警、Kafka 消费组等待下一代的 EOF 重试等),C++ 的 Connector::handleError 不带对端地址、
-        分不清连的是谁。那样的规则只能配一份很宽的忽略表,等于没有规则(设计文档第 7 节 B「否决的方案」)。
-        同理 C++ 侧没有"拒连"规则:C++ 日志里的 OTLP 导出失败是 WARN 级别的
-        "[Tracing] OTLP span export to http://127.0.0.1:4318/... failed",不命中下面任何一条,不需要白名单。
+        前面每条认一种已知的故障,最后两条(UnclaimedOnly)兜底:前面都没认领的错误级别的行一律判红。
+        为什么要兜底:2026-12-18 那次真跑里,下线清理死循环、匹配轮次超时、写库慢引出的开战失败、登录服指标端口没开起来,
+        日志里都有错误级别的行,可是没有一条规则认识它们,门禁报的是"0 行判红"(设计文档「第六轮」)。
+        兜底判红之后二选一:修掉原因;确实无害的,在下面的白名单里加一条,写准那一行、写清为什么无害。
     #>
     return @(
         [pscustomobject]@{ Id = 'cpp-check-failed'; LogKind = 'cpp'; Pattern = 'Check failed'
@@ -351,6 +396,12 @@ function Get-SmokeGateLogRedRules {
         # 连续第 8 次起记 error 并写 STILL NOT IN THE GROUP(go/shared/kafkautil/group_lag.go 的 logBoundJoinFailure,设计文档第 7 节 B)。
         [pscustomobject]@{ Id = 'go-kafka-group-not-joined'; LogKind = 'go'; Pattern = '\[kafka-bound\] group=\S+: waiting for the next generation failed \(\d+ in a row\); STILL NOT IN THE GROUP'
             Reason = 'a Kafka consumer group failed to join 8 times in a row (about a minute or longer), so it consumes nothing (2026-12-11: kafka-go v0.4.47 sent JoinGroup v1 to a Kafka 4.0.0 broker and three groups never joined for 8 days)' }
+        [pscustomobject]@{ Id = 'go-mysql-other-error'; LogKind = 'go'; Pattern = '\bError (?!1792\b|1364\b|1213\b)\d{4}(?: \([0-9A-Z]{5}\))?: '
+            Reason = 'MySQL / TiDB rejected a statement with an error code the service did not turn into a normal answer' }
+        [pscustomobject]@{ Id = 'cpp-error-level'; LogKind = 'cpp'; UnclaimedOnly = $true; Pattern = '\d{8} \d{2}:\d{2}:\d{2}\.\d+\s+\d+\s+ERROR\s'
+            Reason = 'an ERROR line that no other rule claims: fix its cause, or whitelist exactly that line with the reason it is harmless' }
+        [pscustomobject]@{ Id = 'go-error-level'; LogKind = 'go'; UnclaimedOnly = $true; Pattern = '"level":"(?:error|severe|fatal|alert)"'
+            Reason = 'an error-level line that no other rule claims: fix its cause, or whitelist exactly that line with the reason it is harmless' }
     )
 }
 
@@ -358,7 +409,8 @@ function Get-SmokeGateLogWhitelist {
     <#
     .SYNOPSIS
         已知无害噪音的白名单。每条绑定一条规则(RuleId),只能放行那条规则命中的行,
-        放行不了 panic、MySQL 错误、Check failed 这些。加条目必须写清楚为什么无害。
+        放行不了 panic、MySQL 错误、Check failed 这些。加条目必须写准那一行(写到能和同一处代码的真故障分开),
+        并写清楚为什么无害。样例都取自真实日志,契约测试里每条都有一行放行、一行相近但必须判红的。
     #>
     return @(
         [pscustomobject]@{
@@ -368,18 +420,101 @@ function Get-SmokeGateLogWhitelist {
             Pattern = '\[otel\] error: .*dial tcp 127\.0\.0\.1:4317: '
             Reason  = 'this machine runs no OTLP Collector on 127.0.0.1:4317, so the OpenTelemetry trace exporter of every Go service retries and logs a refused connection every few seconds; traces are dropped, nothing else is affected'
         }
+        [pscustomobject]@{
+            Id      = 'otlp-export-timeout'
+            RuleId  = 'go-error-level'
+            Pattern = '"content":"\[otel\] error: traces export: '
+            Reason  = 'same missing collector, but the export deadline ran out before the refused connection was reported; traces are dropped, nothing else is affected'
+        }
+        [pscustomobject]@{
+            Id      = 'legacy-gate-login'
+            RuleId  = 'go-error-level'
+            Pattern = '"content":"\[DEPRECATION\] ClientPlayerLogin\.Login called via legacy cpp gate credential path '
+            Reason  = 'the robots log in through the gate, the path kept for old clients, and login says so on purpose'
+        }
+        [pscustomobject]@{
+            Id      = 'content-guard-not-started'
+            RuleId  = 'go-error-level'
+            # 只放行「一个实例都没登记」:内容审查起着却报错、超时,照样判红。
+            Pattern = '"content":"(?:\[contentguard\] \S+ runs with ContentGuard\.Optional: true: |\[contentguard\] check failed \(scene=\w+\), passing the text UNCHECKED because ContentGuard\.Optional is true: rpc error: code = Unavailable desc = last resolver error: produced zero addresses"|fail - \S+/content_guard\.ContentGuard/CheckText - .*rpc error: code = Unavailable desc = last resolver error: produced zero addresses")'
+            Reason  = 'start_game.ps1 does not start the content guard and the local configs allow that (ContentGuard.Optional: true)'
+        }
+        [pscustomobject]@{
+            Id      = 'rpc-target-not-registered-yet'
+            RuleId  = 'go-error-level'
+            Pattern = '"caller":"internal/discovbuilder\.go:\d+","content":"bad resolver state"'
+            Reason  = 'go-zero built an RPC client before the target service registered in etcd; it picks the target up once registered, and calls to a target that never registers fail with their own error lines'
+        }
+        [pscustomobject]@{
+            Id      = 'scene-node-not-registered-yet'
+            RuleId  = 'go-error-level'
+            Pattern = '"content":"\[(?:World\] Failed to call CreateScene for conf \d+ scene \d+: |LeaveRelease\] session-ended ReleasePlayer failed \(next LeaveScene retry will resend\): [^"]* err=)dial scene node \d+: scene node \d+ not found in etcd"'
+            Reason  = 'after a restart Redis still holds the channels and player locations of the previous run while the scene nodes are not in etcd yet; both callers retry, and a scene node that never registers fails start_game.ps1'
+        }
+        [pscustomobject]@{
+            Id      = 'local-development-secrets'
+            RuleId  = 'go-error-level'
+            Pattern = '"content":"SECURITY WARNING: (?:secret (?:GateToken|QueueToken): the primary key is a placeholder value; |development password auth ENABLED for account prefixes \[robot_ dev_\]; )'
+            Reason  = 'the local configs use placeholder keys and password login for robot_ / dev_ accounts on purpose; the warning is there for production'
+        }
+        [pscustomobject]@{
+            Id      = 'previous-session-releasing'
+            RuleId  = 'go-error-level'
+            # 重试间隔是 2、4、8、16 秒,每次都带已等的时长:等到两位数的秒数就不再放行。
+            Pattern = '"content":"fail - \S+/(?:playerlocator\.PlayerLocator/SetSession - .*code = FailedPrecondition desc = previous session cleanup is still pending|scene_manager\.SceneManager/LeaveScene - .*code = FailedPrecondition desc = holder_release_pending: [^"]* verdict=pending waited=\ds)"'
+            Reason  = 'a player left or logged in again while the scene was still saving and releasing the previous session; the caller retries, and a scene that never releases shows waited=16s or more and stays red'
+        }
+        [pscustomobject]@{
+            Id      = 'leaving-role-no-longer-exists'
+            RuleId  = 'go-error-level'
+            Pattern = '"content":"fail - \S+/data_service\.DataService/LookupAccountRole - [^"]*caller:\\"scene_manager\\".* code = NotFound desc = the account or role is not in the directory"'
+            Reason  = 'the location of a role that was removed (or whose database was reset while Redis was kept) is being cleaned up; scene_manager handles this answer, and a cleanup that fails logs "LeaseMonitor: cleanup side effects" and stays red'
+        }
+        [pscustomobject]@{
+            Id      = 'cpp-connect-failed'
+            RuleId  = 'cpp-error-level'
+            Pattern = ' ERROR Connector::handleError state=1 - '
+            Reason  = 'muduo logs every failed TCP connect without naming the peer: here the missing OTLP Collector on 127.0.0.1:4318 (once per export) and, while starting, nodes that are not listening yet; a peer that stays down fails the process check or the scenarios'
+        }
+        [pscustomobject]@{
+            Id      = 'cpp-rpc-port-of-previous-run'
+            RuleId  = 'cpp-error-level'
+            Pattern = ' ERROR (?:Preset RPC port \d+ is already registered in etcd for ip=\S+ nothing published to etcd, caller must retry|RPC port allocation failed; nothing published to etcd, retrying in 1s) - '
+            Reason  = 'etcd still holds the port record of the previous run; the node retries every second until that lease expires, and a node that never gets its port never registers, which fails start_game.ps1'
+        }
+        [pscustomobject]@{
+            Id      = 'cpp-send-to-closed-client'
+            RuleId  = 'cpp-error-level'
+            Pattern = ' ERROR connection reset \(errno=108\) TcpConnection::sendInLoop - '
+            Reason  = 'a robot closed its connection while the gate was still sending to it'
+        }
+        [pscustomobject]@{
+            Id      = 'cpp-channel-switch-cooldown'
+            RuleId  = 'cpp-error-level'
+            Pattern = ' ERROR SceneManager\.EnterScene error: player=\d+ corr=\d+ code=24 msg=channel switch is on cooldown '
+            Reason  = 'channel_smoke switches back within the 10 second cooldown on purpose and expects this rejection'
+        }
+        [pscustomobject]@{
+            Id      = 'cpp-first-id-segment-request'
+            RuleId  = 'cpp-error-level'
+            # 只放行第 1 次失败;一直取不到会按次数再打(consecutive_failures 更大),照样判红。
+            Pattern = ' ERROR \[idsegment\] kind=\w+ biz_tag=\w+ allocate failed: send unavailable \(no ready DataService node, or the shared channel is busy\) \(consecutive_failures=1 '
+            Reason  = 'the scene asks for ids before it is connected to data_service and retries after 0.5 seconds'
+        }
     )
 }
 
 function Find-SmokeGateLogRedLines {
     <#
     .SYNOPSIS
-        扫一份日志,返回判红的行与被白名单放行的行数。
+        扫一份日志,返回判红的行、被白名单放行的行数、各接口的慢请求次数。
     .DESCRIPTION
         一行命中多条规则时逐条判定:某条规则的白名单只免掉那一条,别的规则照样判红。
+        例外是两条兜底规则(UnclaimedOnly):前面有规则认领了这一行(判了红或按白名单放行),就不再看它。
         用共享读方式打开:服务还在跑,日志文件正被它写。
     .OUTPUTS
-        @{ RedLines = [{RuleId, Reason, LineNumber, Text}...]; WhitelistedCounts = @{ <白名单 Id> = 行数 } }
+        @{ RedLines = [{RuleId, Kind, Reason, LineNumber, Text}...]; WhitelistedCounts = @{ <白名单 Id> = 行数 }; SlowRpcCounts = @{ <接口> = 次数 } }
+        Kind 只有兜底规则有:正文开头去掉编号。一条兜底规则能命中好几种不相干的错误,汇总里每种各占一行。
     #>
     param(
         [Parameter(Mandatory = $true)][string]$Path,
@@ -401,6 +536,7 @@ function Find-SmokeGateLogRedLines {
 
     $redLines = [System.Collections.Generic.List[object]]::new()
     $whitelistedCounts = @{}
+    $slowRpcCounts = @{}
     $reader = $null
     try {
         $stream = [IO.FileStream]::new($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
@@ -408,16 +544,28 @@ function Find-SmokeGateLogRedLines {
         $lineNumber = 0
         while ($null -ne ($line = $reader.ReadLine())) {
             $lineNumber++
+            # go/shared/serverbase/interceptor.go 给每个达到 500 毫秒的请求记一行 rpc_slow。
+            if ($line.Contains('"content":"rpc_slow"') -and $line -match '"method":"(?<method>[^"]+)"') {
+                $slowRpcCounts[$Matches.method] = 1 + [int]$slowRpcCounts[$Matches.method]
+            }
             if (-not $anyRule.IsMatch($line)) { continue }
+            $claimed = $false
             foreach ($item in $rules) {
+                if ($claimed -and $item.Rule.UnclaimedOnly) { continue }
                 if (-not $item.Regex.IsMatch($line)) { continue }
+                $claimed = $true
                 $noise = $item.Whitelist | Where-Object { $_.Regex.IsMatch($line) } | Select-Object -First 1
                 if ($noise) {
                     $whitelistedCounts[$noise.Id] = 1 + [int]$whitelistedCounts[$noise.Id]
                     continue
                 }
+                $kind = ''
+                if ($item.Rule.UnclaimedOnly) {
+                    $kind = ($line -replace '^.*?(?:"content":"|\sERROR\s+)', '') -replace '[0-9a-f]*\d[0-9a-f]*', '#'
+                    $kind = $kind.Substring(0, [Math]::Min(110, $kind.Length))
+                }
                 $redLines.Add([pscustomobject]@{
-                    RuleId = $item.Rule.Id; Reason = $item.Rule.Reason; LineNumber = $lineNumber
+                    RuleId = $item.Rule.Id; Kind = $kind; Reason = $item.Rule.Reason; LineNumber = $lineNumber
                     Text = if ($line.Length -gt 300) { $line.Substring(0, 300) + '...' } else { $line }
                 })
             }
@@ -429,5 +577,23 @@ function Find-SmokeGateLogRedLines {
     } finally {
         if ($reader) { $reader.Dispose() }
     }
-    return @{ RedLines = $redLines.ToArray(); WhitelistedCounts = $whitelistedCounts }
+    return @{ RedLines = $redLines.ToArray(); WhitelistedCounts = $whitelistedCounts; SlowRpcCounts = $slowRpcCounts }
+}
+
+function Get-SmokeGateRepeatedlySlowRpcs {
+    <#
+    .SYNOPSIS
+        反复变慢的接口:一次门禁里同一个接口有 5 次以上达到 500 毫秒。返回 [{Method, Count}...],次数多的在前。
+    .DESCRIPTION
+        为什么:2026-12-18 那次真跑里,帮会、好友、邮件、收件箱的写接口一次要 0.6~2 秒,场景的等待预算都够,没有一处判红。
+        原因是数据库连接没开 InterpolateParams,每条语句多等约 40 毫秒(设计文档「第六轮」)。
+        一两次慢(冷启动、磁盘抖动)不算。门禁只有几个到几十个机器人,同一个接口慢上 5 次就是它自己慢。
+        EnterScene 不判:签发新的归属纪元后要等 Redis 刷盘,平均约半秒,是为不丢存档定下的代价
+        (docs/design/zone-redis-regression-guard-20261022.md §4.3.2 G3b)。
+    #>
+    param([Parameter(Mandatory = $true)][hashtable]$Counts)
+    return @($Counts.GetEnumerator() |
+        Where-Object { $_.Value -ge 5 -and $_.Key -ne '/scene_manager.SceneManager/EnterScene' } |
+        Sort-Object -Property @{ Expression = 'Value'; Descending = $true }, Key |
+        ForEach-Object { [pscustomobject]@{ Method = $_.Key; Count = $_.Value } })
 }

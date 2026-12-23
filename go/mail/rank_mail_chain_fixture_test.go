@@ -76,7 +76,7 @@ func TestRankMailChainFixture(t *testing.T) {
 		}
 	})
 	tables := data.Tables()
-	if report, err := schemamigrate.Up(ctx, install, schemamigrate.Options{Database: database, Tables: tables}); err != nil || len(report.Manual) != 0 {
+	if report, err := schemamigrate.Up(ctx, install, schemamigrate.Options{Database: database, Tables: tables, HashPartitions: data.HashPartitions()}); err != nil || len(report.Manual) != 0 {
 		t.Fatalf("整链schema: %v %+v", err, report)
 	}
 	for _, model := range tables {

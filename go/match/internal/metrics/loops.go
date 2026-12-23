@@ -16,8 +16,8 @@ import (
 // 按副本、按点位判。终局发件箱另有 OutcomeOutboxLive(outcome.go),不在这一族里。
 var LoopLive = looplive.NewFamily(prometheus.GaugeOpts{
 	Subsystem: subsystem, Name: "loop_last_run_unixtime",
-	Help: "match 后台循环最近一次跑完一轮的时刻(Unix 秒,这一轮成败都算,panic 的那一轮不算;循环起来时也写一次)," +
-		"point 是循环的点位名。只在循环运行时有序列;值长期不前进 = 循环停住了。",
+	Help: "Unix time at which a match background loop last finished a pass (success or failure both count, a pass that panicked does not; " +
+		"also written once when the loop starts), by point (the loop's point name). The series exists only while the loop runs; a value that stops advancing means the loop is stuck.",
 }, "point")
 
 func loopCollectors() []prometheus.Collector {

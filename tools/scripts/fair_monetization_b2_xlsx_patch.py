@@ -35,6 +35,7 @@ try:
     )
 except ImportError as exc:  # pragma: no cover
     sys.exit(f"cannot load dependencies ({exc}): run  pip install pyyaml openpyxl  first")
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 
 COSMETIC_SHOWCASE_SHEET = "CosmeticShowcase"
@@ -275,6 +276,7 @@ def _write_table(sheet: str, rows: list[dict], dry_run: bool) -> None:
     for r in rows:
         wanted.append([None if r[name] == "" else r[name] for name in col_names])
 
+    loaded_digest = file_digest(xlsx_path)
     if xlsx_path.exists():
         wb = openpyxl.load_workbook(xlsx_path)
         ws = only_sheet(wb, xlsx_path, sheet)
@@ -297,7 +299,7 @@ def _write_table(sheet: str, rows: list[dict], dry_run: bool) -> None:
         for c_idx, val in enumerate(row, start=1):
             if val is not None:
                 ws.cell(row=r_idx, column=c_idx, value=val)
-    wb.save(xlsx_path)
+    save_unless_changed(wb, xlsx_path, loaded_digest)
 
     check_ws = only_sheet(openpyxl.load_workbook(xlsx_path), xlsx_path, sheet)
     diff = first_difference(sheet_matrix(check_ws), wanted)
@@ -308,6 +310,7 @@ def _write_table(sheet: str, rows: list[dict], dry_run: bool) -> None:
 
 
 def _append_rows_by_header(xlsx_path: Path, sheet: str, rows_to_ensure: list[dict], dry_run: bool) -> None:
+    loaded_digest = file_digest(xlsx_path)
     wb = openpyxl.load_workbook(xlsx_path)
     ws = only_sheet(wb, xlsx_path, sheet)
     before = sheet_matrix(ws)
@@ -344,7 +347,7 @@ def _append_rows_by_header(xlsx_path: Path, sheet: str, rows_to_ensure: list[dic
     if dry_run:
         print(f"[dry-run] Would patch {len(patches)} cells in {rel(xlsx_path)}")
         return
-    apply_patches_and_verify(xlsx_path, sheet, wb, ws, before, patches, bind_schema=True)
+    apply_patches_and_verify(xlsx_path, sheet, wb, ws, before, patches, bind_schema=True, loaded_digest=loaded_digest)
     print(f"[DONE] Updated {rel(xlsx_path)} ({len(patches)} cells)")
 
 
@@ -382,6 +385,7 @@ def _tip_group_insert_row(ws, group_prefix: str) -> int:
 
 
 def cmd_tip_codes(dry_run: bool) -> None:
+    loaded_digest = file_digest(TIP_XLSX)
     wb = openpyxl.load_workbook(TIP_XLSX)
     ws = wb.active
     header = [str(ws.cell(1, c).value or "").strip() for c in range(1, ws.max_column + 1)]
@@ -418,7 +422,7 @@ def cmd_tip_codes(dry_run: bool) -> None:
             ws.cell(r, 2, text)
             if is_fault:
                 ws.cell(r, fault_col, 1)
-    wb.save(TIP_XLSX)
+    save_unless_changed(wb, TIP_XLSX, loaded_digest)
 
     check = openpyxl.load_workbook(TIP_XLSX).active
     after = _tip_names_by_row(check)
@@ -456,6 +460,7 @@ def cmd_message_limiter(dry_run: bool) -> None:
             fail(f"{name} not found in {rel(MESSAGE_ID_TXT)}; run dev.bat gen first")
         targets.append((msg_ids[name], max_req, window, tip))
 
+    loaded_digest = file_digest(MESSAGE_LIMITER_XLSX)
     wb = openpyxl.load_workbook(MESSAGE_LIMITER_XLSX)
     ws = only_sheet(wb, MESSAGE_LIMITER_XLSX)
     before = sheet_matrix(ws)
@@ -489,7 +494,8 @@ def cmd_message_limiter(dry_run: bool) -> None:
     if dry_run:
         print("[dry-run] No files written.")
         return
-    apply_patches_and_verify(MESSAGE_LIMITER_XLSX, "MessageLimiter", wb, ws, before, patches, bind_schema=True)
+    apply_patches_and_verify(MESSAGE_LIMITER_XLSX, "MessageLimiter", wb, ws, before, patches, bind_schema=True,
+                             loaded_digest=loaded_digest)
     print(f"[DONE] Updated {rel(MESSAGE_LIMITER_XLSX)}")
 
 

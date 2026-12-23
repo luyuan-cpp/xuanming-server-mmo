@@ -64,6 +64,7 @@ const (
 	EquipError_kEquipLoadoutDuplicateItem      EquipError = 28036
 	EquipError_kEquipLoadoutSlotUnavailable    EquipError = 28037
 	EquipError_kEquipLoadoutUnlockCountChanged EquipError = 28038
+	EquipError_kEquipProxyFeeChanged           EquipError = 28039
 )
 
 // Enum value maps for EquipError.
@@ -109,6 +110,7 @@ var (
 		28036: "kEquipLoadoutDuplicateItem",
 		28037: "kEquipLoadoutSlotUnavailable",
 		28038: "kEquipLoadoutUnlockCountChanged",
+		28039: "kEquipProxyFeeChanged",
 	}
 	EquipError_value = map[string]int32{
 		"kEquip_errorOK":                  0,
@@ -151,6 +153,7 @@ var (
 		"kEquipLoadoutDuplicateItem":      28036,
 		"kEquipLoadoutSlotUnavailable":    28037,
 		"kEquipLoadoutUnlockCountChanged": 28038,
+		"kEquipProxyFeeChanged":           28039,
 	}
 )
 
@@ -185,7 +188,7 @@ var File_equip_error_tip_proto protoreflect.FileDescriptor
 
 const file_equip_error_tip_proto_rawDesc = "" +
 	"\n" +
-	"\x15equip_error_tip.proto*\xa9\t\n" +
+	"\x15equip_error_tip.proto*\xc6\t\n" +
 	"\vequip_error\x12\x12\n" +
 	"\x0ekEquip_errorOK\x10\x00\x12\x18\n" +
 	"\x12kEquipItemNotFound\x10\xe0\xda\x01\x12\x18\n" +
@@ -226,7 +229,8 @@ const file_equip_error_tip_proto_rawDesc = "" +
 	"\x18kEquipLoadoutNameInvalid\x10\x83\xdb\x01\x12 \n" +
 	"\x1akEquipLoadoutDuplicateItem\x10\x84\xdb\x01\x12\"\n" +
 	"\x1ckEquipLoadoutSlotUnavailable\x10\x85\xdb\x01\x12%\n" +
-	"\x1fkEquipLoadoutUnlockCountChanged\x10\x86\xdb\x01B$\n" +
+	"\x1fkEquipLoadoutUnlockCountChanged\x10\x86\xdb\x01\x12\x1b\n" +
+	"\x15kEquipProxyFeeChanged\x10\x87\xdb\x01B$\n" +
 	"\x0ecom.game.tableZ\x12generated/pb/tableb\x06proto3"
 
 var (

@@ -260,7 +260,7 @@
 
 32. **(11-05「Scene manager zone selection and etcd threshold」会话做第 9 条时发现;11-05 同一会话已落码;7 条回归用例在 11-06 Codex 的 scene_manager 全量里全过,见 `docs/PROGRESS.md` 2026-11-10「核对存活集闸门(B1-1)与缺口第 9、32、33 条的验证证据」;原验证命令见 2026-11-05「死节点收尾认出失租后回来的同一进程」)节点失租后同一进程重新注册,死节点收尾仍会销毁它名下的实例。**
    - **已改**:收尾任务记下判死那一代的 `node_uuid`(`node:zone:{z}:{n}:reconcile_instance`,watch DELETE 带着它,fullSync 清扫从旧镜像补);drain 在判屏障之前看镜像,同一代回来就撤任务,场景与计数不动(`outcome="instance_back"`);换代、或不知道是哪一代时照旧收尾。结束脚本加了守卫:任务已不在表里就不删计数。改的是 `reentry_barrier.go` 的任务脚本与 drain、`load_reporter.go` 的清扫,PUT 分支没动。
-   - **残余**:只覆盖「在屏障放行、drain 动手之前回来」。租约 180s、屏障 20s,失联约 200 秒以上才回来的节点见第 33 条。注册键被误删、租约被撤销、租约集中到期这几种,节点 1~2 秒内就按同一个 node_uuid 重新注册(keepalive 每秒一次,健康检查发现本节点不在发现快照里也会重注册),都在本条覆盖范围内。
+   - **残余**:只覆盖「在屏障放行、drain 动手之前回来」。租约 180s、屏障 20s,失联约 200 秒以上才回来的节点见第 33 条(2026-12-22 租约改回 60s,约 80 秒以上)。注册键被误删、租约被撤销、租约集中到期这几种,节点 1~2 秒内就按同一个 node_uuid 重新注册(keepalive 每秒一次,健康检查发现本节点不在发现快照里也会重注册),都在本条覆盖范围内。
    - C++ 节点 keepalive 回 TTL=0 或本地租约超时后只重新拿租约、按原 node_id 重新注册(`etcd_service.cpp` `OnKeepAliveResponse`、`node.cpp` 约 2367 行),进程和实例都还在;只有分配键 CAS 失败才走 15 秒疏散后退出。
    - scene_manager 在 watch DELETE 时已经写 death_at、摘负载集,并把判死时刻的场景快照写进收尾任务。重新注册的 PUT 只清 death_at(`clearNodeDeath`)、取消推迟摘除,不撤收尾任务;清掉 death_at 之后 `CanReclaimDeadNode` 立即放行,下一拍 `drainPendingDeadNodeReconciles` 按快照强制销毁那些实例,节点此时已回到负载集,`destroyInstanceInternal` 还会向它发 DestroyScene。
    - 后果:单个节点失租超过 TTL(etcd 抖动、网络闪断)就能把它上面的副本全部拆掉,里面的玩家被踢出;etcd 回档造成的大面积失租会放大成大面积拆实例。存活集闸门(第 9 条)只拦 fullSync,拦不住这条。

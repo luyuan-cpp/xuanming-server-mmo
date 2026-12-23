@@ -434,6 +434,8 @@ EtcdHelper(唯一出口,EtcdManager 的 keepalive 也收进来)
 
 `LeaseGrant` 和 `Txn` 每次请求都有独立的完成函数，回复在本 loop 交付。传输或解析失败表示结局未知，沿用 10 秒预算和已有冲突退避。预算耗尽后，初次引导只复核同一个键是否缺失或仍挂在本次租约上。确认失败的初始分配 CAS 继续按原规则换候选节点号。监听打开后，发布重试保持已绑定的节点号。超时旧回包不会被后续请求认领。节点身份冲突或关机时取消本地注册等待，再拆传输，已发命令仍可能由 etcd 处理。
 
+`LeaseTimeToLive`（2026-12-22 加，只读）同样有独立的完成函数。节点用它问同机某个登记的租约多久没续了，据此撤销死进程留下的登记（[cross-zone-scene-travel.md](cross-zone-scene-travel.md) §11.9）。没问到就跳过那一份，5 秒后的下一轮再问，不影响注册。
+
 ### 13.5 流重建与对账(落实 §10.2)
 
 - 流结束(任何原因)→ 按退避重建:0.2s 起、×2、封顶 5s、±20% 抖动、流稳定 10s 后清零、**不设次数上限**(偏离理由见 §10.2)。
@@ -511,6 +513,7 @@ EtcdHelper(唯一出口,EtcdManager 的 keepalive 也收进来)
 - **新传输的通道**:周期 keepalive 30s / 10s;连接级重连退避封顶 5s(默认 120s,etcd 恢复后要几秒内连回);unary 截止时间
   取 `grpc_call_deadline::Get(EtcdNodeService)`,与官方客户端同一配置;同一方法的失败日志 10s 限频。不发 `hasleader`
   元数据(与旧实现一致;成员失去 leader 的探测与多 endpoint 切换同属后续)。
+  (2026-12-22:已做,不靠 `hasleader`、也不配多个地址,由传输自己判断并换一条连接,见 §13.10。)
 - **`ClientStream` 弱持有流记录**:`Cancel()` 先就地置取消标记,通道已析构、`onClose` 已在队列里时也能压住(重建流时防止旧流的
   结束事件再触发一次重建)。
 - **工程**:core 加 3 个 .cpp / 6 个头;scene / battle 的 Debug|x64 与 Linux CMake 链 `muduo_grpc` + `nghttp2`,`game.sln`
@@ -520,6 +523,79 @@ EtcdHelper(唯一出口,EtcdManager 的 keepalive 也收进来)
 - **用例**:`muduo_grpc_test` 的 channel_test 末尾 6 条(双向流顺序 / 恰好一次、Cancel、通道析构、目标不可达、超限、
   周期 keepalive);新增 `etcd_transport_helpers_test.cpp`(索引、地址拆分、退避,共 14 条)。EtcdService 上的整合行为依赖
   Node 全局状态,按 PROGRESS 条目里的 etcd 故障注入步骤验证。
+
+### 13.10 连着的 etcd 成员坏了,就换一条连接(2026-12-22)
+
+状态:代码与单测已写,**未编译、未运行,待 Gemini 验证**(本节末)。Go 服务的同类缺口同日一起补,见 [infra-reconnect-overview.md](infra-reconnect-overview.md) §1.6。
+
+**需求。** 一个 etcd 成员坏掉,连着它的 C++ 节点要自己换到健康的成员上,不丢登记、不进入「身份不确认」。节点租约从 180 秒改回 60 秒([cross-zone-scene-travel.md](cross-zone-scene-travel.md) §11.9)之后,留给它的时间只有半个租约,30 秒。
+
+**原来为什么换不掉。** 配置里只有一个地址。K8s 上它是 3 个成员前面的 Service:建连时落到其中一个,之后一直是它。成员坏了,就绪探针约 10～18 秒把它摘出 Service,但摘的只是新连接,已有的连接还在。流断了也是在原来的连接上重建(§13.5),落点不变。
+
+「断了会重建」这一步本身有本机运行证据:2026-12-17 18:19 etcd 停顿几秒,gate、scene、battle 三台的续约流各断两次、
+各重建两次,之后又跑了 3 小时,没有丢过租约(`bin/logs/cpp_nodes/` 里 `20261217-0840*` 那三份)。缺的只是「换一台」。
+
+| 成员的情形 | 续约 | 读 | HTTP/2 PING | 原来多久离开它 |
+|---|---|---|---|---|
+| 和另外两个断开,没有 leader | 等满 7 秒后流出错 | 超时 | 正常 | 不离开,直到它恢复 |
+| 跟随者的磁盘卡住 | 正常,转给 leader 处理 | 超时:线性一致读要等本地追上;watch 也不再来事件 | 正常 | 不离开,直到它恢复 |
+| 进程停住 | 没有应答 | 超时 | 没有应答 | 约 45 秒(PING 30 秒 + 等 10 秒 + 重连退避 5 秒) |
+| 宿主机没了、链路静默断开 | 没有应答 | 超时 | 没有应答 | 同上 |
+
+前两行 PING 照样有回应,只看连接是看不出来的,必须看请求有没有被办成。
+
+**做法**(`muduo_etcd_transport.{h,cpp}` 的 `RedialIfOverdue`)。两类请求各记各的,任何一类超过 `kUnansweredLimit`(10 秒)就扔掉整条连接、重建一条,两条流跟着在新连接上打开:
+
+- **续约**:每次续约之前检查「从第一条没有应答的续约算起过了多久」。只有收到续约应答才清零,流重建不清零。
+- **普通请求**(Range、Txn、LeaseGrant 等):每次失败时检查「从第一次失败算起过了多久」。期间成功过一次就清零。
+
+重建之后走的都是现成的路:续约流的重建回调立刻补一拍,watch 流的重建回调触发全量对账(§13.5)。在 K8s 上,新连接由 Service 重新挑一个就绪的成员。每次换连接打一行 WARN:`etcd lease renewals have had no successful reply for <n>ms; dialing a new connection to <ip>:<port>`(普通请求那一类是 `etcd calls`)。
+
+**取值为什么是 10 秒。**
+
+- 下限:etcd 正常换 leader 时,成员自己最多等 7 秒(5 秒请求上限加两个选举超时)才答复续约。短于它,正常换主也会误换连接。
+- 上限:半个租约里要容得下换两次。换第一次时坏成员可能还没被 Service 摘掉,三分之一的机会又落到它上面;第二次在它坏掉约 24 秒时,已经摘掉了。最后一次应答之后:1 秒内发下一次续约 → 最晚 12 秒换第一次 → 最晚 24 秒换第二次,小于 30 秒。
+- 这条不等式由 `tools/scripts/tests/k8s_deploy_contract.tests.ps1` 按代码里的常量与配置核对,改任何一边超了界就红。
+
+**效果。**
+
+| 情形 | 现在 |
+|---|---|
+| 没有 leader、进程停住、链路断开 | 12 秒内换一次,最晚 24 秒换第二次;不丢登记,不进入「身份不确认」 |
+| 跟随者的磁盘卡住 | 续约本来就正常,靠读失败发现:热关停那条连接约 20 秒读一次,1 分钟内换掉;注册与发现那条的兜底读约 60 秒一次,1～2.5 分钟换掉 |
+| etcd 整个不可用 | 每 10 秒左右换一次连接,没有别的影响;恢复后几秒内连回 |
+| 主循环自己卡住 10 秒以上 | 恢复后可能多换一次连接,多一次全量对账 |
+
+**安全。** 换连接不碰租约:租约在 etcd 集群里,从哪个成员续都一样。旧连接上在途的写按「结果未知」收尾,与超时同一条处理路径。代数对不上的旧流回调直接丢弃。通道在自己的完成回调里被销毁是允许的:回调已经出队,不再引用通道。关机时先关这两条传输、再关维护面,次序不变。
+
+**水平扩展。** 每个节点只判断自己的连接,不需要集中的健康检查。一个成员坏掉时,连着它的那三分之一节点各自换走;每个节点有自己的续约时刻,不会同一瞬间一起重连。
+
+**没有采用的做法。**
+
+| 做法 | 原因 |
+|---|---|
+| 给流加 `hasleader` 元数据(clientv3 的 `RequireLeader`) | 只让没有 leader 的成员更早断流,流还是在原来的连接上重建,换不掉。clientv3 有用,是因为它知道多个成员、重建时会轮到别人 |
+| 配置里写三个成员地址,由客户端轮换 | 要自己做健康判断、选谁、什么时候换回来,还要跟着成员变更改每个节点的配置。Service 已经在做这件事,缺的只是「该重新挑的时候重新挑」 |
+| 缩短 PING 间隔 | 前两种情形 PING 正常,缩到多短都看不出来 |
+| 数连续失败的次数,不看时间 | 两类请求的频率差得远:续约每秒一次,热关停的读约 20 秒一次;流每重建一次还会多补一拍续约。同一个次数对应的时间没有意义 |
+| 两类请求共用一个计时 | 会互相掩盖:跟随者磁盘卡住时续约一直成功,读一直失败 |
+| 普通请求在发出时检查 | 一次偶然失败之后几分钟没有请求,下一次发出时就会被误判成失败了几分钟 |
+| 由注册、发现、热关停各自判断 | 三处各写一遍,漏一处就换不掉。连接归传输所有,判断也放在它这里 |
+| 换连接计入 `cpp_node_dependency_lost_total` | 那个指标数的是对端断开。这里是本端主动换,记进去会混淆原因;WARN 日志已经写明 |
+
+**单测**(`cpp/tests/cross_zone_test/etcd_transport_redial_test.cpp`,一个假的 etcd Service,第 n 条连接落到第 n 个成员):
+
+- `AnsweredRenewalsKeepTheConnection`:两次续约隔得再久,只要有应答就不换。
+- `UnansweredRenewalsRedialUntilAMemberAnswers`:连着落到两个坏成员,一直换到有应答为止,两条流各重建两次。
+- `FailingCallsRedial`:只读不续约的连接,读一直失败也会换。
+- `DestroyedAfterRedialNeverCallsTheSink`:换连接之后立刻析构,新旧连接上迟到的回调都不再进来。
+
+**交 Gemini。**
+
+1. 编译 `cross_zone_test`,跑 `EtcdTransportRedial*`;跑 `pwsh tools/scripts/tests/k8s_deploy_contract.tests.ps1`。
+2. 正常运行:起一套本机栈跑 5 分钟以上,节点日志里不应出现 `have had no successful reply`。出现就是误判,把前后各一分钟的日志留下。
+3. 进程停住:`docker pause etcd`,40 秒后 `docker unpause etcd`。期望每 11 秒左右一行上面的 WARN;恢复后 5 秒内续约恢复,没有 `Lease keepalive returned TTL=0`,也没有 `Lease deadline exceeded`,没有重新注册(40 秒小于 60 秒租约)。
+4. K8s 三成员环境:把一个 etcd 成员与另外两个断开 60 秒。连着它的节点应在 24 秒内换走,登记一直在。
 
 ## 14. 第 3 批:生成客户端全部改走 muduo_grpc、删 CQ(设计,2026-10-15)
 
@@ -636,7 +712,7 @@ EtcdHelper(唯一出口,EtcdManager 的 keepalive 也收进来)
     (connectTimeout 20s、断言 5s 内失败;Windows 协议栈对回环拒连还会重试 SYN,经验值 1~2s)与 `event_loop_wakeup_test.cpp` 三条。
 - **构建**:23 个测试工程与 rpc_controller_test、cross_zone_test 的 Debug|x64 加 `muduo_grpc.lib;nghttp2.lib` 与 nghttp2 库目录;
   `game.sln` 给链 core / grpc_client 的测试加对 muduo_grpc 的依赖。rpc_controller_test、aoi_delivery_test、
-  consistent_hash_node_test 不在 sln 里,要先编 sln 再单编(consistent_hash_node_test 本来就是死工程,`run_cpp_tests.ps1` 已排除)。
+  consistent_hash_node_test 不在 sln 里,要先编 sln 再单编(consistent_hash_node_test 本来就是死工程,`run_cpp_tests.ps1` 已排除,2026-12-22 已删)。
   Release / Win32 配置未动(gate 的 Release 链接项第 1 批起就缺 muduo_grpc / nghttp2)。
 - **行为变化补充**(在 §14.2 基础上):
   - 路由模式 gate 关机最多多等 15s,换来断线通知能发出、login 侧会话转离线。

@@ -166,34 +166,36 @@ func TestEconomyLockingStatementsArePrimaryKeyPointLookups(t *testing.T) {
 
 		// guild_asset_op(锁序位置 6):领取 / 重排 / 毒行 / 终结 / 人工终结 / 自动放弃 / 放弃后归还租约全是主键 CAS。
 		// 领取的 last_send_ms 一项不带参数(LastSendMs 契约,见 sqlClaimAssetOp),参数个数不变;
-		// 重排末尾多两个参数 (mayHaveSentFlag, nowMs)。
+		// 重排末尾多两个参数 (mayHaveSentFlag, nowMs)。主键是 (op_id, player_id)(2026-12-18),夹具行都在 member 名下。
 		{"sqlClaimAssetOp", sqlClaimAssetOp,
-			[]any{testNowMs + econLeaseMs, token + 1, testNowMs, opID, pending, testNowMs}, guildAssetOpTable, pointWrite},
+			[]any{testNowMs + econLeaseMs, token + 1, testNowMs, opID, member, pending, testNowMs}, guildAssetOpTable, pointWrite},
 		{"sqlRescheduleAssetOp", sqlRescheduleAssetOp,
-			[]any{testNowMs + 5000, uint32(0), outcomeRetry, uint32(0), testNowMs, uint32(1), testNowMs, opID, pending, token},
+			[]any{testNowMs + 5000, uint32(0), outcomeRetry, uint32(0), testNowMs, uint32(1), testNowMs, opID, member, pending, token},
 			guildAssetOpTable, pointWrite},
 		// 自动放弃(落地恢复 §6.3)与放弃判定后的归还租约:以 (op_id, PENDING, lease_token) 为条件,夹具行的令牌就是 token。
 		{"sqlAbandonAssetOp", sqlAbandonAssetOp,
-			[]any{abandoned, testNowMs, testNowMs, opID, pending, token}, guildAssetOpTable, pointWrite},
+			[]any{abandoned, testNowMs, testNowMs, opID, member, pending, token}, guildAssetOpTable, pointWrite},
 		{"sqlReleaseLeaseAssetOp", sqlReleaseLeaseAssetOp,
-			[]any{testNowMs, opID, pending, token}, guildAssetOpTable, pointWrite},
+			[]any{testNowMs, opID, member, pending, token}, guildAssetOpTable, pointWrite},
 		{"sqlPoisonAssetOp", sqlPoisonAssetOp,
-			[]any{outcomeUnknown, testNowMs + 3_600_000, testNowMs, opID, token, pending}, guildAssetOpTable, pointWrite},
+			[]any{outcomeUnknown, testNowMs + 3_600_000, testNowMs, opID, member, token, pending}, guildAssetOpTable, pointWrite},
 		{"sqlFinalizeAssetOp", sqlFinalizeAssetOp,
-			[]any{applied, outcomeApplied, uint32(0), uint32(0), testNowMs, testNowMs, opID, pending}, guildAssetOpTable, pointWrite},
+			[]any{applied, outcomeApplied, uint32(0), uint32(0), testNowMs, testNowMs, opID, member, pending}, guildAssetOpTable, pointWrite},
+		{"sqlSetEmblemNotPlacedReason", sqlSetEmblemNotPlacedReason,
+			[]any{constants.ErrGuildNotFound, opID, member}, guildAssetOpTable, pointWrite},
 		{"sqlResolveAssetOp", sqlResolveAssetOp,
-			[]any{applied, "ops", "lock-plan", testNowMs, testNowMs, opID, pending}, guildAssetOpTable, pointWrite},
-		{"sqlSelectAssetOpImmutable", sqlSelectAssetOpImmutable, []any{opID}, guildAssetOpTable, nil},
+			[]any{applied, "ops", "lock-plan", testNowMs, testNowMs, opID, member, pending}, guildAssetOpTable, pointWrite},
+		{"sqlSelectAssetOpImmutable", sqlSelectAssetOpImmutable, []any{opID, member}, guildAssetOpTable, nil},
 		// 离帮 / 被踢 / 解散的提前截止:候选普通读之后逐行的主键点改(friend 审计 #5 / #10)。
 		{"sqlAccelerateOpDeadline", sqlAccelerateOpDeadline,
-			[]any{testNowMs, testNowMs, testNowMs, opID, pending, testNowMs}, guildAssetOpTable, pointWrite},
+			[]any{testNowMs, testNowMs, testNowMs, opID, member, pending, testNowMs}, guildAssetOpTable, pointWrite},
 		// op 行写前的主键点锁(V1):提前截止 / 终结 / 人工终结 / 重排 / 毒行在各自的点改之前、同一事务里先跑它。
 		// 同一条常量也用于清理(下一条,C5);两条夹具行各点一次,证明未决行与终态行上计划相同。
-		{"sqlLockAssetOp(未决行)", sqlLockAssetOp, []any{opID}, guildAssetOpTable, lockRead},
+		{"sqlLockAssetOp(未决行)", sqlLockAssetOp, []any{opID, member}, guildAssetOpTable, lockRead},
 		// 清理:终态行的逐行短事务 —— 先点锁(C5)、再点删(单表 DELETE 不接受索引提示,只能靠这里钉住它确实走主键)。
-		{"sqlLockAssetOp(终态行)", sqlLockAssetOp, []any{oldOpID}, guildAssetOpTable, lockRead},
+		{"sqlLockAssetOp(终态行)", sqlLockAssetOp, []any{oldOpID, member}, guildAssetOpTable, lockRead},
 		{"sqlCleanupTerminalOp", sqlCleanupTerminalOp,
-			[]any{oldOpID, applied, rejected, aborted, abandoned, testNowMs}, guildAssetOpTable, pointWrite},
+			[]any{oldOpID, member, applied, rejected, aborted, abandoned, testNowMs}, guildAssetOpTable, pointWrite},
 
 		// guild_player_op_seq(锁序位置 5):终结退款分支的计数行守卫(C6)。
 		{"sqlLockSeqGuard", sqlLockSeqGuard, []any{member, creditStream}, guildPlayerOpSeqTable, lockRead},

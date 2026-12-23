@@ -33,8 +33,8 @@ type RoleFenceParticipantClient interface {
 	PrepareRoleFreeze(ctx context.Context, in *PrepareRoleFreezeRequest, opts ...grpc.CallOption) (*PrepareRoleFreezeResponse, error)
 	// 版本更大才覆盖。尽力推送,丢了由下一次访问自愈。
 	ApplyRoleFence(ctx context.Context, in *ApplyRoleFenceRequest, opts ...grpc.CallOption) (*ApplyRoleFenceResponse, error)
-	// 删角收尾清数据(docs/design/account-deletion.md §6.1):state 必须是墓碑(account 为空)。先按版本合并进副本,
-	// 再在一个事务里锁副本、复核是墓碑、删本库里这名玩家的个人数据。墓碑之后没有写者,所以可重试、可重复,没有回滚。
+	// 删角收尾清数据(docs/design/account-deletion.md §6.1):state 必须是墓碑(account 为空)。一批一个事务:按版本合并进副本、
+	// 锁副本、复核是墓碑、清一批这名玩家在本库的个人数据,有剩就接着下一批。墓碑之后没有写者,所以可重试、可重复,没有回滚。
 	PurgeRemovedRole(ctx context.Context, in *PurgeRemovedRoleRequest, opts ...grpc.CallOption) (*PurgeRemovedRoleResponse, error)
 }
 
@@ -85,8 +85,8 @@ type RoleFenceParticipantServer interface {
 	PrepareRoleFreeze(context.Context, *PrepareRoleFreezeRequest) (*PrepareRoleFreezeResponse, error)
 	// 版本更大才覆盖。尽力推送,丢了由下一次访问自愈。
 	ApplyRoleFence(context.Context, *ApplyRoleFenceRequest) (*ApplyRoleFenceResponse, error)
-	// 删角收尾清数据(docs/design/account-deletion.md §6.1):state 必须是墓碑(account 为空)。先按版本合并进副本,
-	// 再在一个事务里锁副本、复核是墓碑、删本库里这名玩家的个人数据。墓碑之后没有写者,所以可重试、可重复,没有回滚。
+	// 删角收尾清数据(docs/design/account-deletion.md §6.1):state 必须是墓碑(account 为空)。一批一个事务:按版本合并进副本、
+	// 锁副本、复核是墓碑、清一批这名玩家在本库的个人数据,有剩就接着下一批。墓碑之后没有写者,所以可重试、可重复,没有回滚。
 	PurgeRemovedRole(context.Context, *PurgeRemovedRoleRequest) (*PurgeRemovedRoleResponse, error)
 	mustEmbedUnimplementedRoleFenceParticipantServer()
 }

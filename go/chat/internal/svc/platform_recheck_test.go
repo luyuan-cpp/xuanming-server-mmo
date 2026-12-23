@@ -3,6 +3,7 @@ package svc
 import (
 	"context"
 	"sync"
+	"sync/atomic"
 	"testing"
 
 	"chat/internal/authority"
@@ -11,6 +12,7 @@ import (
 	"shared/contentguard"
 	"shared/drainproof"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -71,11 +73,14 @@ func TestPlatformRecheckDecidesEachClaimedTask(t *testing.T) {
 		{SenderPlayerID: 6, AcceptedMs: 600, AlreadyRetracted: true},
 	}}
 	pusher := &retractRecorder{}
+	var checkedMu sync.Mutex
 	var checked []string
 	sc := &ServiceContext{Authority: store, RootAdmission: drainproof.New(), WorldPush: pusher,
 		PlatformCheck: func(_ context.Context, scene cgpb.TextScene, _ uint64, text string) contentguard.Result {
-			require.Equal(t, cgpb.TextScene_TEXT_SCENE_CHAT_WORLD, scene)
+			assert.Equal(t, cgpb.TextScene_TEXT_SCENE_CHAT_WORLD, scene)
+			checkedMu.Lock()
 			checked = append(checked, text)
+			checkedMu.Unlock()
 			switch text {
 			case "违规":
 				return contentguard.Result{Verdict: contentguard.Reject}
@@ -86,7 +91,7 @@ func TestPlatformRecheckDecidesEachClaimedTask(t *testing.T) {
 		}}
 
 	require.True(t, sc.runPlatformRecheckOnce(context.Background()))
-	require.Equal(t, []string{"违规", "正常", "平台没答"}, checked, "只送真正要判的三条;放弃、原件不在、已撤回的不送平台")
+	require.ElementsMatch(t, []string{"违规", "正常", "平台没答"}, checked, "只送真正要判的三条;放弃、原件不在、已撤回的不送平台")
 	require.Equal(t, map[int64]authority.RecheckOutcome{
 		100: authority.RecheckRetracted,
 		200: authority.RecheckPassed,
@@ -100,6 +105,31 @@ func TestPlatformRecheckDecidesEachClaimedTask(t *testing.T) {
 	require.EqualValues(t, 100, pusher.retracted[0].GetSendTimeMs())
 	require.Equal(t, PlatformRejectReason, pusher.retracted[0].GetReason())
 	require.Zero(t, sc.RootAdmission.Pending(), "每一次写做完都出了准入")
+}
+
+// 一批同时送检:租期从认领那一刻算,排着队做的话,平台慢时后面的还没轮到租期就过了。
+func TestPlatformRecheckBatchIsCheckedTogether(t *testing.T) {
+	const batch = 8
+	store := &recheckStore{finished: map[int64]authority.RecheckOutcome{}}
+	for i := range int64(batch) {
+		store.tasks = append(store.tasks, authority.PlatformRecheckTask{SenderPlayerID: 1, AcceptedMs: 100 + i, Content: "正常"})
+	}
+	var arrived atomic.Int32
+	allArrived := make(chan struct{})
+	sc := &ServiceContext{Authority: store, RootAdmission: drainproof.New(),
+		PlatformCheck: func(ctx context.Context, _ cgpb.TextScene, _ uint64, _ string) contentguard.Result {
+			if arrived.Add(1) == batch {
+				close(allArrived)
+			}
+			select {
+			case <-allArrived:
+				return contentguard.Result{Verdict: contentguard.Pass}
+			case <-ctx.Done(): // 一条一条做的话,第一条等不到后面的,等满送检时限走到这里
+				return contentguard.Result{Verdict: contentguard.Unavailable}
+			}
+		}}
+	require.True(t, sc.runPlatformRecheckOnce(context.Background()))
+	require.Len(t, store.finished, batch)
 }
 
 // 停机准入关门之后不再碰聊天库:不认领、不撤回,循环退出;待办留在库里给下一代副本。

@@ -3708,8 +3708,10 @@ type BattleSettlementData struct {
 	RematchOpponentName string `protobuf:"bytes,56,opt,name=rematch_opponent_name,json=rematchOpponentName,proto3" json:"rematch_opponent_name,omitempty"`
 	// 万象残局坊冻结上下文回传（用于战后结算面板快速重开 / 看作者标准解 / 点赞 / 分享，非残局坊留空）。
 	TacticalPuzzleContext *TacticalPuzzleBattleContext `protobuf:"bytes,57,opt,name=tactical_puzzle_context,json=tacticalPuzzleContext,proto3" json:"tactical_puzzle_context,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// 战后气血上限:群仙问道赛淘汰赛判平按剩余气血百分比决胜,用它当分母;scene 不回写。
+	MaxHealth     uint64 `protobuf:"varint,58,opt,name=max_health,json=maxHealth,proto3" json:"max_health,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *BattleSettlementData) Reset() {
@@ -4141,6 +4143,13 @@ func (x *BattleSettlementData) GetTacticalPuzzleContext() *TacticalPuzzleBattleC
 	return nil
 }
 
+func (x *BattleSettlementData) GetMaxHealth() uint64 {
+	if x != nil {
+		return x.MaxHealth
+	}
+	return 0
+}
+
 // ---- 出战宝宝的结算数据(随主人的 BattleSettlementData 一起回 scene)----
 type BattlePetSettlementData struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -4148,6 +4157,7 @@ type BattlePetSettlementData struct {
 	Health        uint64                 `protobuf:"varint,2,opt,name=health,proto3" json:"health,omitempty"` // 战后终值
 	Mana          uint64                 `protobuf:"varint,3,opt,name=mana,proto3" json:"mana,omitempty"`
 	IsDead        bool                   `protobuf:"varint,4,opt,name=is_dead,json=isDead,proto3" json:"is_dead,omitempty"`
+	MaxHealth     uint64                 `protobuf:"varint,5,opt,name=max_health,json=maxHealth,proto3" json:"max_health,omitempty"` // 战后气血上限,用途同 BattleSettlementData.max_health
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4210,13 +4220,20 @@ func (x *BattlePetSettlementData) GetIsDead() bool {
 	return false
 }
 
+func (x *BattlePetSettlementData) GetMaxHealth() uint64 {
+	if x != nil {
+		return x.MaxHealth
+	}
+	return 0
+}
+
 // 帮会全天帮战 V2 开局冻结紧凑上下文(docs/design/guild-play-v2.md):只携带紧凑 ID 与标识,严禁塞入快照字节以守住 Kafka 960 KiB 红线。
 type GuildWarBattleContext struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	ZoneId            uint32                 `protobuf:"varint,1,opt,name=zone_id,json=zoneId,proto3" json:"zone_id,omitempty"`                                           // 归属区
 	AttackerGuildId   uint64                 `protobuf:"varint,2,opt,name=attacker_guild_id,json=attackerGuildId,proto3" json:"attacker_guild_id,omitempty"`              // 攻方帮会 ID
 	DefenderGuildId   uint64                 `protobuf:"varint,3,opt,name=defender_guild_id,json=defenderGuildId,proto3" json:"defender_guild_id,omitempty"`              // 守方帮会 ID(无主灵脉守卫为 0)
-	LeylineId         uint32                 `protobuf:"varint,4,opt,name=leyline_id,json=leylineId,proto3" json:"leyline_id,omitempty"`                                  // 关联灵脉 ID(1八仙岛/2碧渊水宫/3月汐湾;纯野外路遇无关联为 0)
+	LeylineId         uint32                 `protobuf:"varint,4,opt,name=leyline_id,json=leylineId,proto3" json:"leyline_id,omitempty"`                                  // 关联灵脉 ID(1..3,所在地图见 guild war.AllLeylines;纯野外路遇无关联为 0)
 	WarBattleKind     uint32                 `protobuf:"varint,5,opt,name=war_battle_kind,json=warBattleKind,proto3" json:"war_battle_kind,omitempty"`                    // 1界面真人/2守旗踢馆/3野外路遇/4灵脉现场/5追杀结单
 	BountyId          uint64                 `protobuf:"varint,6,opt,name=bounty_id,json=bountyId,proto3" json:"bounty_id,omitempty"`                                     // 关联追杀令 ID(非追杀局为 0)
 	WeekKey           uint32                 `protobuf:"varint,7,opt,name=week_key,json=weekKey,proto3" json:"week_key,omitempty"`                                        // 开战时 ISO 周键(gameday.WeekKey)
@@ -5738,7 +5755,7 @@ type CustomDuelRules struct {
 	BanControlSkills            bool                   `protobuf:"varint,4,opt,name=ban_control_skills,json=banControlSkills,proto3" json:"ban_control_skills,omitempty"`                                    // true=禁控纯拼直伤与续航
 	AllowPublicSpectate         bool                   `protobuf:"varint,5,opt,name=allow_public_spectate,json=allowPublicSpectate,proto3" json:"allow_public_spectate,omitempty"`                           // true=允许全服公开观战
 	ChallengerCharacterPresetId uint32                 `protobuf:"varint,6,opt,name=challenger_character_preset_id,json=challengerCharacterPresetId,proto3" json:"challenger_character_preset_id,omitempty"` // 公平模板切磋时发起者所选人物预设（0=默认 101）
-	ChallengerPetPresetId       uint32                 `protobuf:"varint,7,opt,name=challenger_pet_preset_id,json=challengerPetPresetId,proto3" json:"challenger_pet_preset_id,omitempty"`                   // 公平模板切磋时发起者所选灵宠预设（0=默认 203）
+	ChallengerPetPresetId       uint32                 `protobuf:"varint,7,opt,name=challenger_pet_preset_id,json=challengerPetPresetId,proto3" json:"challenger_pet_preset_id,omitempty"`                   // 公平模板切磋时发起者所选灵宠预设（0=默认 201；切磋坊 1V1 不提供支援预设 203）
 	SkillBanSlotsPerTeam        uint32                 `protobuf:"varint,8,opt,name=skill_ban_slots_per_team,json=skillBanSlotsPerTeam,proto3" json:"skill_ban_slots_per_team,omitempty"`                    // 战前纯禁招每队槽数（白名单 0 或 3；禁止与 use_free_preset=true 同开）
 	RematchSourceBattleId       uint64                 `protobuf:"varint,9,opt,name=rematch_source_battle_id,json=rematchSourceBattleId,proto3" json:"rematch_source_battle_id,omitempty"`                   // 论剑 V7 战后不服再战来源局 ID（0=普通自定义切磋；非 0 时服务端缩短应答 TTL 至 15s）
 	SkillCloneRule              SkillCloneRuleKind     `protobuf:"varint,10,opt,name=skill_clone_rule,json=skillCloneRule,proto3,enum=SkillCloneRuleKind" json:"skill_clone_rule,omitempty"`                 // 道友切磋坊技能克隆规则（非 0 时须 use_free_preset=true 且 skill_ban_slots_per_team=0）
@@ -6783,7 +6800,7 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"item_draws\x18\x05 \x01(\rR\titemDraws\x12:\n" +
 	"\frandom_items\x18\x06 \x03(\v2\x17.BattleRandomItemRewardR\vrandomItems\"F\n" +
 	"\x12BattleRewardConfig\x120\n" +
-	"\bprofiles\x18\x01 \x03(\v2\x14.BattleRewardProfileR\bprofiles\"\x8a\x15\n" +
+	"\bprofiles\x18\x01 \x03(\v2\x14.BattleRewardProfileR\bprofiles\"\xa9\x15\n" +
 	"\x14BattleSettlementData\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12)\n" +
@@ -6844,12 +6861,16 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\x1bseason_seal_resonance_count\x186 \x01(\rR\x18seasonSealResonanceCount\x12.\n" +
 	"\x13rematch_opponent_id\x187 \x01(\x04R\x11rematchOpponentId\x122\n" +
 	"\x15rematch_opponent_name\x188 \x01(\tR\x13rematchOpponentName\x12T\n" +
-	"\x17tactical_puzzle_context\x189 \x01(\v2\x1c.TacticalPuzzleBattleContextR\x15tacticalPuzzleContext\"u\n" +
+	"\x17tactical_puzzle_context\x189 \x01(\v2\x1c.TacticalPuzzleBattleContextR\x15tacticalPuzzleContext\x12\x1d\n" +
+	"\n" +
+	"max_health\x18: \x01(\x04R\tmaxHealth\"\x94\x01\n" +
 	"\x17BattlePetSettlementData\x12\x15\n" +
 	"\x06pet_id\x18\x01 \x01(\x04R\x05petId\x12\x16\n" +
 	"\x06health\x18\x02 \x01(\x04R\x06health\x12\x12\n" +
 	"\x04mana\x18\x03 \x01(\x04R\x04mana\x12\x17\n" +
-	"\ais_dead\x18\x04 \x01(\bR\x06isDead\"\xde\x03\n" +
+	"\ais_dead\x18\x04 \x01(\bR\x06isDead\x12\x1d\n" +
+	"\n" +
+	"max_health\x18\x05 \x01(\x04R\tmaxHealth\"\xde\x03\n" +
 	"\x15GuildWarBattleContext\x12\x17\n" +
 	"\azone_id\x18\x01 \x01(\rR\x06zoneId\x12*\n" +
 	"\x11attacker_guild_id\x18\x02 \x01(\x04R\x0fattackerGuildId\x12*\n" +

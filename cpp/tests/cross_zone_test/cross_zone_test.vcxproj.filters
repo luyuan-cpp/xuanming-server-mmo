@@ -4,7 +4,13 @@
     <ClCompile Include="..\muduo_grpc_test\muduo_test_loop.cpp">
       <Filter>source</Filter>
     </ClCompile>
+    <ClCompile Include="..\muduo_grpc_test\test_h2_peer.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
     <ClCompile Include="cross_zone_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="etcd_transport_redial_test.cpp">
       <Filter>source</Filter>
     </ClCompile>
     <ClCompile Include="player_team_follow_test.cpp">
@@ -29,6 +35,9 @@
       <Filter>source</Filter>
     </ClCompile>
     <ClCompile Include="discovery_set_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="player_tip_fault_test.cpp">
       <Filter>source</Filter>
     </ClCompile>
   </ItemGroup>

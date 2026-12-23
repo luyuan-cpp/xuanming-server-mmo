@@ -123,7 +123,8 @@ func (s *Store) enqueue(ctx context.Context, p EnqueueParams, inTx func(*sql.Tx,
 		if err != nil {
 			return err
 		}
-		if err = requireItemOriginal(existing, original); err != nil {
+		// 赠礼域的收据换主之后照旧按收据答(giftReceiptOfEarlierOwner);别的域核不过原主就拒。
+		if err = requireItemOriginal(existing, original); err != nil && !giftReceiptOfEarlierOwner(existing, original) {
 			if p.battleOriginal != nil {
 				return fmt.Errorf("%w: the original ownership on the permanent receipt does not match", ErrBattleSettlementOriginal)
 			}
@@ -157,7 +158,7 @@ func (s *Store) enqueue(ctx context.Context, p EnqueueParams, inTx func(*sql.Tx,
 		if err != nil {
 			return err
 		}
-		if err = requireItemOriginal(existing, original); err != nil {
+		if err = requireItemOriginal(existing, original); err != nil && !giftReceiptOfEarlierOwner(existing, original) {
 			return err
 		}
 		if decided, proceed := decideEnqueueLocked(existing, digest, st.GetOpenCount(), domainSpec.GetMaxPending()); !proceed {
@@ -277,6 +278,35 @@ func (s *Store) LookupBattleSettlement(ctx context.Context, req *inboxpb.BattleS
 		return s.lookupBattleForRemovedRole(ctx, req, digest)
 	}
 	return resp, err
+}
+
+// EnqueueCosmeticGiftCredit 把一张好友赠礼入账入受赠方的收件箱(docs/design/fair-monetization-v2-asset-seams.md §2.5 第 1 条):
+// 生产方 SCENE,请求号 = 载荷里的礼单号,签发时刻 = 送礼方待投递记录里的签发时刻。载荷照收到的字节入箱:
+// 内容摘要是「类型 ‖ 签发时刻 ‖ 载荷」,scene 每次重投的字节相同,重投得 DUPLICATE。
+// 业务结局(含载荷解不开)放在回执的 error_message;基础设施故障与角色这一次核不过返回 error。
+func (s *Store) EnqueueCosmeticGiftCredit(ctx context.Context, req *inboxpb.CosmeticGiftCreditInboxRequest) (*inboxpb.CosmeticGiftCreditInboxResponse, error) {
+	resp := &inboxpb.CosmeticGiftCreditInboxResponse{RecipientPlayerId: req.GetRecipientPlayerId()}
+	// 礼单号只取自载荷(唯一的来源,不另设字段免得两处对不上);解不开就没有请求号,在入箱之前答载荷无效。
+	// 未知字段、各字段取值由 Enqueue 里的 ValidatePayload 照类型规格再核一遍。
+	credit := &inboxpb.CosmeticGiftCreditPayload{}
+	if err := proto.Unmarshal(req.GetCreditPayload(), credit); err != nil || credit.GetGiftId() == 0 {
+		resp.ErrorMessage = tipOf(constants.ErrPayloadInvalid)
+		return resp, nil
+	}
+	resp.GiftId = credit.GetGiftId()
+	p := EnqueueParams{PlayerID: req.GetRecipientPlayerId(), Type: inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_COSMETIC_GIFT_CREDIT,
+		Producer: inboxpb.PlayerInboxProducerKind_PLAYER_INBOX_PRODUCER_SCENE, RequestID: credit.GetGiftId(),
+		IssuedAtMs: req.GetIssuedAtMs(), Payload: req.GetCreditPayload(), Operator: "scene"}
+	// 赠礼台账与到账条目同一事务提交(fair-monetization-v2-asset-seams.md §7.2):钩子只在新建条目时调用,
+	// 载荷此时已过类型规格校验。
+	r, err := s.Enqueue(ctx, p, func(tx *sql.Tx, _ uint64) error {
+		return giftLedgerRecordTx(ctx, tx, req.GetRecipientPlayerId(), credit, req.GetIssuedAtMs(), s.nowMs())
+	})
+	if err != nil {
+		return nil, err
+	}
+	resp.Seq, resp.Created, resp.State, resp.ErrorMessage = r.Seq, r.Created, r.State, tipOf(r.Code)
+	return resp, nil
 }
 
 // lookupBattleForRemovedRole 答已删除角色的 Battle 收据查询,判据与 resultForRemovedRole 相同:有收据按收据答(删角收尾之前是 PENDING,

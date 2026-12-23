@@ -25,8 +25,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
-import os
 import sys
 from pathlib import Path
 from typing import NamedTuple
@@ -35,6 +33,7 @@ try:
     import openpyxl
 except ImportError as exc:  # pragma: no cover
     sys.exit(f"openpyxl is required: {exc}")
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TABLE_TEXT_XLSX = REPO_ROOT / "data" / "localization" / "TableText.xlsx"
@@ -154,41 +153,41 @@ REWRITES: list[DescriptionRewrite] = [
     DescriptionRewrite(
         10020,
         '逐目标判定，限制所有主动技能；仍可普攻、防御、道具为草案；首测参数，待平衡。',
-        '尝试封印多名敌人（逐个判定），被封印者无法施放主动技能。',
+        '尝试封印多名敌人（逐个判定），被封印者无法施放主动技能。对人战命中率降低，最多选 1 名目标，每侧 3 人及以上时最多 2 名。',
         'Checks per target to restrict all active skills; Basic Attack, Defend, and Items remain usable in draft (CBT params, TBD).',
-        'Attempts to seal multiple enemies (rolled per target); sealed enemies cannot use active skills.',
+        'Attempts to seal multiple enemies (rolled per target); sealed enemies cannot use active skills. In PvP the hit chance is lower and it affects at most 1 target, or 2 when each side has 3 or more players.',
     ),
     # A21 闭灵锁魄
     DescriptionRewrite(
         10021,
         '逐目标条目判定，封锁法术攻击；首测参数，待平衡。',
-        '尝试封锁多名敌人的法术攻击（逐个判定），被封锁者无法施放法术攻击技能。',
+        '尝试封锁多名敌人的法术攻击（逐个判定），被封锁者无法施放法术攻击技能。对人战命中率降低，最多选 1 名目标，每侧 3 人及以上时最多 2 名。',
         'Checks per target entry to seal magic attacks (CBT params, TBD).',
-        'Attempts to seal the magic attacks of multiple enemies (rolled per target); sealed enemies cannot use magic attack skills.',
+        'Attempts to seal the magic attacks of multiple enemies (rolled per target); sealed enemies cannot use magic attack skills. In PvP the hit chance is lower and it affects at most 1 target, or 2 when each side has 3 or more players.',
     ),
     # A22 禁武缚刃
     DescriptionRewrite(
         10022,
         '逐目标条目判定，封锁物理攻击；首测参数，待平衡。',
-        '尝试封锁多名敌人的物理攻击（逐个判定），被封锁者无法普通攻击或施放物理攻击技能。',
+        '尝试封锁多名敌人的物理攻击（逐个判定），被封锁者无法普通攻击或施放物理攻击技能。对人战命中率降低，最多选 1 名目标，每侧 3 人及以上时最多 2 名。',
         'Checks per target entry to seal physical attacks (CBT params, TBD).',
-        'Attempts to seal the physical attacks of multiple enemies (rolled per target); sealed enemies cannot use Basic Attacks or physical attack skills.',
+        'Attempts to seal the physical attacks of multiple enemies (rolled per target); sealed enemies cannot use Basic Attacks or physical attack skills. In PvP the hit chance is lower and it affects at most 1 target, or 2 when each side has 3 or more players.',
     ),
     # A23 乱心惑神
     DescriptionRewrite(
         10023,
         '中混乱者行动时，仅以物理或法术攻击自己随机一名存活队友，按所用攻击正常耗蓝；首测参数，待平衡。',
-        '尝试使多名敌人混乱（逐个判定），混乱者行动时会改为攻击自己的一名随机队友。',
+        '尝试使多名敌人混乱（逐个判定），混乱者行动时会改为攻击自己的一名随机队友。对人战命中率降低，最多选 1 名目标，每侧 3 人及以上时最多 2 名。',
         'Confused targets attack 1 random living ally with a physical or magic attack when acting, paying normal MP cost (CBT params, TBD).',
-        'Attempts to Confuse multiple enemies (rolled per target); confused enemies attack a random teammate of their own when acting.',
+        'Attempts to Confuse multiple enemies (rolled per target); confused enemies attack a random teammate of their own when acting. In PvP the hit chance is lower and it affects at most 1 target, or 2 when each side has 3 or more players.',
     ),
     # A24 七魄入梦
     DescriptionRewrite(
         10024,
         '昏睡，无法正常行动；受到伤害会醒；首测参数，待平衡。',
-        '尝试使多名敌人昏睡（逐个判定），昏睡者无法行动，受到伤害后醒来。',
+        '尝试使多名敌人昏睡（逐个判定），昏睡者无法行动，受到伤害后醒来。对人战命中率降低，最多选 1 名目标，每侧 3 人及以上时最多 2 名。',
         'Puts target to Sleep, preventing normal actions until damaged (CBT values, pending balance).',
-        'Attempts to put multiple enemies to Sleep (rolled per target); sleeping enemies cannot act and wake up when they take damage.',
+        'Attempts to put multiple enemies to Sleep (rolled per target); sleeping enemies cannot act and wake up when they take damage. In PvP the hit chance is lower and it affects at most 1 target, or 2 when each side has 3 or more players.',
     ),
     # A25 战意昂扬
     DescriptionRewrite(
@@ -274,9 +273,9 @@ REWRITES: list[DescriptionRewrite] = [
     DescriptionRewrite(
         10038,
         '冰冻期间不能行动、不能受到伤害、不能新增其他障碍；首测参数，待平衡。',
-        '尝试冰冻多名敌人（逐个判定），冰冻者无法行动，但也不会受到伤害或其他敌对效果。',
+        '尝试冰冻多名敌人（逐个判定），冰冻者无法行动，但也不会受到伤害或其他敌对效果。对人战命中率降低，最多选 1 名目标，每侧 3 人及以上时最多 2 名。',
         'Frozen targets cannot act, take damage, or receive other control effects (CBT values, pending balance).',
-        'Attempts to Freeze multiple enemies (rolled per target); frozen enemies cannot act, but are also immune to damage and other hostile effects.',
+        'Attempts to Freeze multiple enemies (rolled per target); frozen enemies cannot act, but are also immune to damage and other hostile effects. In PvP the hit chance is lower and it affects at most 1 target, or 2 when each side has 3 or more players.',
     ),
     # A39 天崩裂岳
     DescriptionRewrite(
@@ -755,9 +754,9 @@ REWRITES: list[DescriptionRewrite] = [
     DescriptionRewrite(
         16011,
         '开场绝学（稀世）：开场为友方至多 5 名目标展开持续 3 回合的星阵护盾并降低 8% 所受伤害，稳固全队前期阵脚。',
-        '开场绝学（稀世）：开场时为至多 5 名友方施加护盾，并使其受到的直接伤害降低 8%，持续 3 回合。',
+        '开场绝学（稀世）：开场时为至多 5 名友方施加护盾，并使其受到的直接伤害降低 3%，持续 3 回合。',
         'Opening Ultimate (Rare): Deploys a 3-turn Star Array Shield on up to 5 allies at battle start and reduces damage taken by 8%.',
-        'Opening Ultimate (Rare): At battle start, grants up to 5 allies a shield and reduces the direct DMG they take by 8% for 3 turns.',
+        'Opening Ultimate (Rare): At battle start, grants up to 5 allies a shield and reduces the direct DMG they take by 3% for 3 turns.',
     ),
     # 五行本源卷
     DescriptionRewrite(
@@ -973,18 +972,6 @@ TARGETS = (
 )
 
 
-def file_digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def save_by_replacing(workbook, path: Path) -> None:
-    """先写临时文件再整体替换：git diff、TGitCache 这类进程正映射着原文件时，Windows 不让直接覆盖写（EINVAL）；
-    中途断电也只会留下临时文件，不会留下写了一半的表。"""
-    temp_path = path.with_name(path.name + ".tmp")  # 后缀不是 .xlsx，导表器不会当成源表读
-    workbook.save(temp_path)
-    os.replace(temp_path, path)
-
-
 def check_rewrites() -> None:
     keys = [(item.table, item.row_id) for item in REWRITES]
     assert len(set(keys)) == len(keys) == 66 + 21 + 9, "REWRITES must list 66 + 21 skills and 9 scrolls, each once"
@@ -1021,14 +1008,14 @@ def main() -> None:
         if writes and file_digest(path) != digest:
             sys.exit(f"{path.name} changed on disk while patching; nothing saved, rerun the script")
 
-    for path, sheet_name, planner, _, workbook, writes in loaded:
+    for path, sheet_name, planner, digest, workbook, writes in loaded:
         if not writes:
             print(f"{path.name}: already up to date")
             continue
         sheet = workbook[sheet_name]
         for write in writes:
             sheet.cell(write.row, write.column).value = write.text
-        save_by_replacing(workbook, path)
+        save_unless_changed(workbook, path, digest)
         verify_conflicts: list[str] = []
         pending = planner(openpyxl.load_workbook(path)[sheet_name], verify_conflicts)
         if pending or verify_conflicts:

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cstdint>
 #include <limits>
 #include <map>
@@ -37,11 +38,12 @@
 #include "player/system/player_mail_outbox.h"
 #include "player/system/player_pet.h"
 #include "player/system/player_skill.h"
+#include "player/system/proxy_stall_for_request.h"
+#include "player/system/team_roster_for_request.h"
 #include "proto/common/component/currency_comp.pb.h"
 #include "proto/common/component/player_comp.pb.h"
 #include "proto/common/component/player_craft_comp.pb.h"
 #include "proto/common/component/player_skill_comp.pb.h"
-#include "proto/common/component/team_comp.pb.h"
 #include "proto/common/rollback/transaction_log.pb.h"
 #include "proto/scene/player_skill.pb.h"
 #include "table/code/item_table.h"
@@ -73,10 +75,33 @@ struct HotProxyCounters {
     uint32_t supreme24h{0};
 };
 
-bool gCraftUnlockGateEnabled = false;
+// 正式默认开启制书解锁门槛：带 scroll_id 的常驻技能须先研习对应技能书解锁，再花银两修习升重。
+bool gCraftUnlockGateEnabled = true;
 PlayerCraftSystem::CraftRollFn gCraftRollFn = nullptr;
 PlayerCraftSystem::PersistFn gCraftPersistFn = &PlayerLifecycleSystem::SavePlayerForAssetCommit;
 thread_local std::map<uint64_t, CraftProxyStallInfo> tlsProxyStallDirectory;
+
+// 摊位目录的写入要确认(docs/design/craft-proxy-offline-and-support-enhance.md §7)。
+// 宗师改手工费、开关「同队免费」、收摊,别的节点只能从目录知道。写目录是异步的:命令没发出去、发出去之后断连、结果未知,
+// Redis 客户端都不替业务重发(redis_cluster_client.h 的命令契约)。丢一次不补,别的节点就一直按旧条款成交。
+// 所以每次发布都先记在这里,Redis 确认写下才摘掉;没确认的由定时器每一拍重发,宗师已经离开本节点也照发。
+struct UnconfirmedStallPublish {
+    uint64_t token{0};                     // 发布序号(本线程单调递增):确认只认最新那次,旧发布迟到的确认不摘掉后来的
+    std::optional<std::string> stallBytes; // 序列化好的摊位;为空 = 要从目录里删掉这名宗师
+};
+thread_local std::map<uint64_t, UnconfirmedStallPublish> tlsUnconfirmedStallPublishes;
+thread_local uint64_t tlsStallPublishToken = 0;
+// 连续几拍开头都还有没确认的发布。只用来给日志限频(见 ResendUnconfirmedStallPublishes)。
+thread_local uint32_t tlsUnconfirmedStallPublishRounds = 0;
+
+// 下单现读目录(docs/design/craft-proxy-offline-and-support-enhance.md §8):入口为一条代工请求发出、还没作答的读。
+// 目录的应答和期限定时器谁先到谁作答并摘掉记录,后到的那个找不到记录,什么都不做。
+struct PendingStallRead {
+    uint64_t masterId{0}; // 只用于日志
+    PlayerCraftSystem::ProxyStallReadDone done;
+};
+thread_local std::map<uint64_t, PendingStallRead> tlsPendingStallReads;
+thread_local uint64_t tlsStallReadToken = 0;
 thread_local std::map<uint64_t, PendingProxyReputation> tlsPendingProxyReputation;
 thread_local std::map<uint64_t, HotProxyCounters> tlsHotProxyCounters;
 // 本节点正在从台账取走待回账的宗师:同一名宗师至多一次在途,入账(含存盘排程)期间不重入。
@@ -99,13 +124,6 @@ uint64_t SaturatingAddU64(uint64_t a, uint64_t b) {
 std::string PlayerNameOf(entt::entity player) {
     const auto* profile = tlsEcs.actorRegistry.try_get<PlayerProfileComp>(player);
     return profile != nullptr ? profile->name() : std::string();
-}
-
-bool ShareActiveTeam(entt::entity a, entt::entity b) {
-    if (!tlsEcs.actorRegistry.valid(a) || !tlsEcs.actorRegistry.valid(b)) return false;
-    const auto* ta = tlsEcs.actorRegistry.try_get<TeamId>(a);
-    const auto* tb = tlsEcs.actorRegistry.try_get<TeamId>(b);
-    return ta != nullptr && tb != nullptr && ta->team_id() != 0 && ta->team_id() == tb->team_id();
 }
 
 uint32_t ActiveCraftTitleId(const PlayerCraftComp& craft) {
@@ -214,31 +232,163 @@ bool BuildLocalStallSnapshot(entt::entity entity, uint64_t pid, CraftProxyStallI
     return true;
 }
 
-void PublishStallToRedis(uint64_t masterId, const CraftProxyStallInfo& stall) {
-    if (!tlsControlRedis.connected() || masterId == 0) return;
+// 目录的生产写出口:HSET 写下一名宗师的摊位,stallBytes 为空则 HDEL 删掉。契约见 PlayerCraftSystem::ProxyStallDirectoryWriter。
+bool RedisWriteProxyStall(uint64_t masterId, const std::optional<std::string>& stallBytes,
+                          PlayerCraftSystem::ProxyStallWriteDone written) {
+    if (!tlsControlRedis.connected()) return false;
     const std::string key = PlayerCraftSystem::ProxyStallDirectoryKey(GetZoneId());
     const std::string field = std::to_string(masterId);
-    const std::string bytes = stall.SerializeAsString();
-    const int ret = tlsControlRedis.command(
-        [](hiredis::Hiredis*, redisReply*) {},
-        "HSET %s %s %b", key.c_str(), field.c_str(), bytes.data(), bytes.size());
-    if (ret != REDIS_OK) {
-        LOG_WARN << "[CraftProxyDir] Failed to publish proxy stall to control Redis: master_id=" << masterId
-                 << " ret=" << ret;
+    // 空应答(断连、重试预算耗尽)= 结果未知;错误应答 = Redis 没照办。两种都不算写下。
+    const auto onReply = [written = std::move(written)](hiredis::Hiredis*, redisReply* reply) {
+        written(reply != nullptr && reply->type != REDIS_REPLY_ERROR);
+    };
+    const int ret = stallBytes.has_value()
+        ? tlsControlRedis.command(onReply, "HSET %s %s %b", key.c_str(), field.c_str(), stallBytes->data(), stallBytes->size())
+        : tlsControlRedis.command(onReply, "HDEL %s %s", key.c_str(), field.c_str());
+    return ret == REDIS_OK;
+}
+
+// 当前生效的目录写出口。只在 scene loop 线程读写;函数内静态,理由同下面的 Ledger()。
+PlayerCraftSystem::ProxyStallDirectoryWriter& StallDirectoryWriter() {
+    static PlayerCraftSystem::ProxyStallDirectoryWriter writer = &RedisWriteProxyStall;
+    return writer;
+}
+
+// 目录的生产读出口:HGET 一名宗师的条目。契约见 PlayerCraftSystem::ProxyStallDirectoryReader。
+bool RedisReadProxyStall(uint64_t masterId, PlayerCraftSystem::ProxyStallReadDone answered) {
+    if (!tlsControlRedis.connected()) return false;
+    const std::string key = PlayerCraftSystem::ProxyStallDirectoryKey(GetZoneId());
+    const std::string field = std::to_string(masterId);
+    const auto onReply = [masterId, answered = std::move(answered)](hiredis::Hiredis*, redisReply* reply) {
+        // 空应答(断连、重试预算耗尽)= 结果未知;错误应答 = Redis 没照办。两种都没有结论。
+        if (reply == nullptr || reply->type == REDIS_REPLY_ERROR) {
+            answered(false, std::nullopt);
+            return;
+        }
+        CraftProxyStallInfo stall;
+        // 没有这个字段 = 目录里没有这名宗师。条目在但不能用(解析不了、不合法、挂在别人名下)同样按没有摊位作答:
+        // 目录确实答了,只是答的不是一份能成交的摊位。
+        if (reply->type != REDIS_REPLY_STRING || reply->str == nullptr ||
+            reply->len > static_cast<std::size_t>(std::numeric_limits<int>::max()) ||
+            !stall.ParseFromArray(reply->str, static_cast<int>(reply->len)) || !ValidSharedStall(stall) ||
+            stall.master_player_id() != masterId) {
+            answered(true, std::nullopt);
+            return;
+        }
+        stall.set_viewer_gets_free_proxy(false);
+        answered(true, std::move(stall));
+    };
+    return tlsControlRedis.command(onReply, "HGET %s %s", key.c_str(), field.c_str()) == REDIS_OK;
+}
+
+// 当前生效的目录读出口。只在 scene loop 线程读写;函数内静态,理由同下面的 Ledger()。
+PlayerCraftSystem::ProxyStallDirectoryReader& StallDirectoryReader() {
+    static PlayerCraftSystem::ProxyStallDirectoryReader reader = &RedisReadProxyStall;
+    return reader;
+}
+
+// 给序号为 token 的那次现读作答。已经答过(记录不在了)就什么都不做。
+// noAnswerReason 只在 answered=false 时用:写进日志,说明这一单为什么会被拒。
+void AnswerStallRead(uint64_t token, bool answered, std::optional<CraftProxyStallInfo> stall, const char* noAnswerReason) {
+    const auto pending = tlsPendingStallReads.find(token);
+    if (pending == tlsPendingStallReads.end()) return;
+    // 先摘下来再回调:回调里会接着派发这条请求,派发过程中可能再发起一次读。
+    const PendingStallRead read = std::move(pending->second);
+    tlsPendingStallReads.erase(pending);
+    if (!answered) {
+        LOG_WARN << "[CraftProxyDir] metric=craft_proxy_stall_read_unanswered reason=" << noAnswerReason
+                 << " master_id=" << read.masterId << "; the order is refused as stall unavailable";
     }
+    read.done(answered, std::move(stall));
+}
+
+// 把 masterId 眼下没确认的那次发布发出去。没发出去就留着,等定时器下一拍。
+void SendUnconfirmedStallPublish(uint64_t masterId) {
+    const auto unconfirmed = tlsUnconfirmedStallPublishes.find(masterId);
+    if (unconfirmed == tlsUnconfirmedStallPublishes.end()) return;
+    // 先抄出来再交给写出口:写出口可能当场确认(单测的内存实现),确认会摘掉这条记录。
+    const uint64_t token = unconfirmed->second.token;
+    const std::optional<std::string> stallBytes = unconfirmed->second.stallBytes;
+    (void)StallDirectoryWriter()(masterId, stallBytes, [masterId, token](bool written) {
+        if (!written) return;
+        // 按宗师号和发布序号对号:这期间又有新的发布,这次确认的就是旧内容,不算数。
+        const auto confirmed = tlsUnconfirmedStallPublishes.find(masterId);
+        if (confirmed != tlsUnconfirmedStallPublishes.end() && confirmed->second.token == token) {
+            tlsUnconfirmedStallPublishes.erase(confirmed);
+        }
+    });
+}
+
+// 记下「目录里这名宗师该是什么」并发出去;stallBytes 为空 = 该删掉。同一名宗师只留最新的一次。
+void PublishStallUntilConfirmed(uint64_t masterId, std::optional<std::string> stallBytes) {
+    if (masterId == 0) return;
+    tlsUnconfirmedStallPublishes[masterId] = UnconfirmedStallPublish{++tlsStallPublishToken, std::move(stallBytes)};
+    SendUnconfirmedStallPublish(masterId);
+}
+
+void PublishStallToRedis(uint64_t masterId, const CraftProxyStallInfo& stall) {
+    PublishStallUntilConfirmed(masterId, stall.SerializeAsString());
 }
 
 void RemoveStallFromRedis(uint64_t masterId) {
-    if (!tlsControlRedis.connected() || masterId == 0) return;
-    const std::string key = PlayerCraftSystem::ProxyStallDirectoryKey(GetZoneId());
-    const std::string field = std::to_string(masterId);
-    const int ret = tlsControlRedis.command(
-        [](hiredis::Hiredis*, redisReply*) {},
-        "HDEL %s %s", key.c_str(), field.c_str());
-    if (ret != REDIS_OK) {
-        LOG_WARN << "[CraftProxyDir] Failed to remove proxy stall from control Redis: master_id=" << masterId
-                 << " ret=" << ret;
+    PublishStallUntilConfirmed(masterId, std::nullopt);
+}
+
+// 定时器每一拍开头:把还没确认的发布重发一遍。重发的是每名宗师最新的那次,不会把目录倒回旧内容。
+// 排在这一拍的整表读之前发:同一个键的命令按调用顺序执行,读回来的目录已经含这些写入。
+void ResendUnconfirmedStallPublishes() {
+    if (tlsUnconfirmedStallPublishes.empty()) {
+        tlsUnconfirmedStallPublishRounds = 0;
+        return;
     }
+    // 连续第二拍还没确认才记(刚发出、确认还在路上的不算),之后每 12 拍(一分钟)一行。
+    if ((++tlsUnconfirmedStallPublishRounds % 12) == 2) {
+        LOG_WARN << "[CraftProxyDir] metric=craft_proxy_stall_publish_unconfirmed count="
+                 << tlsUnconfirmedStallPublishes.size() << "; resending (other nodes keep the old stall terms until it lands)";
+    }
+    // 先抄下宗师号:写出口当场确认会摘掉记录,不边遍历边改。
+    std::vector<uint64_t> masterIds;
+    masterIds.reserve(tlsUnconfirmedStallPublishes.size());
+    for (const auto& [masterId, _] : tlsUnconfirmedStallPublishes) masterIds.push_back(masterId);
+    for (const uint64_t masterId : masterIds) SendUnconfirmedStallPublish(masterId);
+}
+
+// 目录整表读回之后:本节点在线、可写的宗师以实体为准,目录里他的条目和实体此刻的摊位对不上,就照实体再发布一次。
+// 确认过的写入也会对不上:宗师换节点前后两边的写入到达顺序反了、Redis 主从切换丢了已确认的写入、
+// 离开本节点的宗师那次迟到的重发盖掉了他在新节点的发布。实体变了却没有发布的字段(改名、自己打出极品)也在这里补上。
+// 冻结、交接、退出中的实体不算数:归属可能已经到了别的节点,由那边的实体对账,这边再发就是拿旧内容去盖。
+void ReconcileLocalStallsWithDirectory(std::map<uint64_t, CraftProxyStallInfo>& directory) {
+    uint32_t republished = 0;
+    uint32_t removed = 0;
+    for (const auto& [pid, entity] : tlsEcs.playerList) {
+        if (pid == 0 || !tlsEcs.actorRegistry.valid(entity)) continue;
+        const auto published = directory.find(pid);
+        const auto* craft = tlsEcs.actorRegistry.try_get<PlayerCraftComp>(entity);
+        // 绝大多数玩家:没开摊,目录里也没有他。
+        if (published == directory.end() && (craft == nullptr || !craft->proxy_stall_open())) continue;
+        if (!PlayerLifecycleSystem::IsPlayerMutable(entity)) continue;
+        CraftProxyStallInfo live;
+        if (BuildLocalStallSnapshot(entity, pid, live)) {
+            if (published != directory.end() && published->second.SerializeAsString() == live.SerializeAsString()) continue;
+            PublishStallToRedis(pid, live);
+            directory[pid] = std::move(live);
+            ++republished;
+        } else if (published != directory.end()) {
+            RemoveStallFromRedis(pid);
+            directory.erase(published);
+            ++removed;
+        }
+    }
+    if (republished != 0 || removed != 0) {
+        LOG_INFO << "[CraftProxyDir] metric=craft_proxy_stall_reconciled republished=" << republished
+                 << " removed=" << removed;
+    }
+}
+
+// 一次整表读回的落地:本节点在线宗师先按实体对账,再整表换掉本节点的目录缓存。
+void ApplyProxyDirectoryRead(std::map<uint64_t, CraftProxyStallInfo> directory) {
+    ReconcileLocalStallsWithDirectory(directory);
+    tlsProxyStallDirectory = std::move(directory);
 }
 
 void OnProxyDirectoryReply(redisReply* reply) {
@@ -267,7 +417,7 @@ void OnProxyDirectoryReply(redisReply* reply) {
         parsed.set_viewer_gets_free_proxy(false);
         refreshed[parsed.master_player_id()] = std::move(parsed);
     }
-    tlsProxyStallDirectory = std::move(refreshed);
+    ApplyProxyDirectoryRead(std::move(refreshed));
 }
 
 void RedisHIncrByReputation(uint64_t masterId, const char* suffix, int64_t delta) {
@@ -636,6 +786,7 @@ void OnProxyReputationReply(redisReply* reply) {
 }
 
 void RequestProxyDirectoryRefresh() {
+    ResendUnconfirmedStallPublishes();
     if (!tlsControlRedis.connected()) return;
     const std::string key = PlayerCraftSystem::ProxyStallDirectoryKey(GetZoneId());
     const int ret = tlsControlRedis.command(
@@ -1003,9 +1154,14 @@ void PlayerCraftSystem::CraftSkillBook(entt::entity player, const CraftSkillBook
             fail(kEquipProxyMasterUnavailable);
             return;
         }
-        const entt::entity localMaster = tlsEcs.GetPlayer(proxyMasterId);
-        const bool teamFree = stall.team_free_proxy() && ShareActiveTeam(player, localMaster);
+        // 同队免费只认为这条请求现读的名单(team_roster_for_request.h),宗师不必在本节点;读不到组队权威就按不同队收费。
+        const bool teamFree = stall.team_free_proxy() && TeamRosterForRequest::IsTeammate(player, proxyMasterId);
         proxyFeeGold = teamFree ? 0u : stall.proxy_scroll_fee_gold();
+        // 买家只同意付到 max_proxy_fee_gold(下单时看到的报价):此刻更贵(宗师调了价、已经不同队)就不成交,更便宜照实际收。
+        if (proxyFeeGold > request.max_proxy_fee_gold()) {
+            fail(kEquipProxyFeeChanged);
+            return;
+        }
         proxyNetGold = equipcraft::ProxyNetGold(proxyFeeGold);
         if (proxyNetGold > 0 &&
             GainBlockService::IsGloballyBlocked(GainBlockService::GainType::kCurrency,
@@ -1093,8 +1249,8 @@ void PlayerCraftSystem::CraftSkillBook(entt::entity player, const CraftSkillBook
                 if (!PlayerCraftSystem::ResolveSharedProxyStall(buyerId, proxyMasterId, false, true, liveStall)) {
                     return kEquipProxyMasterUnavailable;
                 }
-                const entt::entity localMaster = tlsEcs.GetPlayer(proxyMasterId);
-                const bool liveTeamFree = liveStall.team_free_proxy() && ShareActiveTeam(player, localMaster);
+                const bool liveTeamFree = liveStall.team_free_proxy() &&
+                    TeamRosterForRequest::IsTeammate(player, proxyMasterId);
                 const uint64_t liveFee = liveTeamFree ? 0u : liveStall.proxy_scroll_fee_gold();
                 if (liveFee != proxyFeeGold) {
                     return kEquipProxyMasterUnavailable;
@@ -1814,8 +1970,8 @@ void PlayerCraftSystem::ListProxyStalls(entt::entity player, ListCraftProxyStall
             stall.set_recent_24h_supreme(0u);
         }
         stall.set_hot_rank(0u);
-        const entt::entity localMaster = tlsEcs.GetPlayer(pid);
-        stall.set_viewer_gets_free_proxy(stall.team_free_proxy() && ShareActiveTeam(player, localMaster));
+        // 「你可以免费」同样只认为这条请求现读的名单;读不到组队权威时一律不标,与下单时的定价一致。
+        stall.set_viewer_gets_free_proxy(stall.team_free_proxy() && TeamRosterForRequest::IsTeammate(player, pid));
         rows.push_back(std::move(stall));
     }
 
@@ -2041,9 +2197,20 @@ bool PlayerCraftSystem::ResolveSharedProxyStall(uint64_t buyerPlayerId, uint64_t
         }
         tlsProxyStallDirectory[masterPlayerId] = out;
     } else {
-        const auto it = tlsProxyStallDirectory.find(masterPlayerId);
-        if (it == tlsProxyStallDirectory.end() || !ValidSharedStall(it->second)) return false;
-        out = it->second;
+        // 宗师不在本节点:只认入口为这条请求现读的目录条目(proxy_stall_for_request.h),不认 5 秒一刷的缓存。
+        // 缓存里的条款可能是宗师几秒前已经改掉的;按它成交,就是替他按旧价、旧的免费开关、已经收掉的摊位接单。
+        // 读到的结果顺带写回缓存:买家被拒之后刷新列表,看到的就是刚读到的那一份。
+        switch (ProxyStallForRequest::Lookup(masterPlayerId, out)) {
+        case ProxyStallForRequest::Reading::kStall:
+            if (!ValidSharedStall(out)) return false; // 生产的读出口已经校验过;这里守住「不合法的摊位不成交」
+            tlsProxyStallDirectory[masterPlayerId] = out;
+            break;
+        case ProxyStallForRequest::Reading::kNoStall:
+            tlsProxyStallDirectory.erase(masterPlayerId);
+            return false;
+        case ProxyStallForRequest::Reading::kNotRead:
+            return false;
+        }
     }
     if (requireForge && (out.forge_mastery_tier() < equipcraft::kMasteryMaster ||
                          !equipcraft::ValidProxyFee(out.proxy_forge_fee_gold()))) {
@@ -2077,8 +2244,52 @@ void PlayerCraftSystem::RemoveProxyStallForTest(uint64_t masterPlayerId) {
     tlsProxyReputationTakesInFlight.erase(masterPlayerId);
 }
 
+void PlayerCraftSystem::ReadProxyStallForRequest(uint64_t masterPlayerId, ProxyStallReadDone done) {
+    const uint64_t token = ++tlsStallReadToken;
+    tlsPendingStallReads.emplace(token, PendingStallRead{masterPlayerId, std::move(done)});
+    const bool sent = StallDirectoryReader()(
+        masterPlayerId, [token](bool answered, std::optional<CraftProxyStallInfo> stall) {
+            AnswerStallRead(token, answered, std::move(stall), "no_answer");
+        });
+    if (!sent) {
+        AnswerStallRead(token, false, std::nullopt, "not_sent");
+        return;
+    }
+    // 读出口可能当场作答(单测的内存实现):记录已经摘掉,不用挂期限。
+    if (tlsPendingStallReads.find(token) == tlsPendingStallReads.end()) return;
+    // 没有 loop 的线程(不起事件循环的单测)挂不了期限:读出口的应答就是全部。scene loop 线程一定有。
+    auto* loop = muduo::net::EventLoop::getEventLoopOfCurrentThread();
+    if (loop == nullptr) return;
+    loop->runAfter(std::chrono::duration<double>(kProxyStallReadForRequestDeadline).count(), [token] {
+        AnswerStallRead(token, false, std::nullopt, "deadline");
+    });
+}
+
+void PlayerCraftSystem::SetProxyStallDirectoryReaderForTest(ProxyStallDirectoryReader reader) {
+    StallDirectoryReader() = reader ? std::move(reader) : ProxyStallDirectoryReader(&RedisReadProxyStall);
+    tlsPendingStallReads.clear();
+}
+
+void PlayerCraftSystem::SetProxyStallDirectoryWriterForTest(ProxyStallDirectoryWriter writer) {
+    StallDirectoryWriter() = writer ? std::move(writer) : ProxyStallDirectoryWriter(&RedisWriteProxyStall);
+    tlsUnconfirmedStallPublishes.clear();
+    tlsUnconfirmedStallPublishRounds = 0;
+}
+
+void PlayerCraftSystem::ApplyProxyStallDirectoryReadForTest(const std::vector<CraftProxyStallInfo>& stalls) {
+    std::map<uint64_t, CraftProxyStallInfo> directory;
+    for (const auto& stall : stalls) directory[stall.master_player_id()] = stall;
+    ApplyProxyDirectoryRead(std::move(directory));
+}
+
+void PlayerCraftSystem::ResendUnconfirmedProxyStallPublishesForTest() {
+    ResendUnconfirmedStallPublishes();
+}
+
 void PlayerCraftSystem::ClearProxyStallDirectoryForTest() {
     tlsProxyStallDirectory.clear();
+    tlsUnconfirmedStallPublishes.clear();
+    tlsUnconfirmedStallPublishRounds = 0;
     tlsPendingProxyReputation.clear();
     tlsHotProxyCounters.clear();
     tlsProxyReputationTakesInFlight.clear();

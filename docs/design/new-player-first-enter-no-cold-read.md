@@ -58,7 +58,7 @@
 | 7 | 以建角锁为围栏写账号 blob;结果不确定时回读 | :287-301、:54-73、:621-656 |
 | 7b | 写反查索引 `player_id → account` | :303-308 |
 
-> **2026-10-15 更正注**(负责人按「最标准」定 §10 P2 / P7 之后):上表是 G3 落码前的现状。现行链路在 6b 与 6c 之间多一步 **6b'**:对新铸 id 只读探测 `PlayerAllData:{id}` 父键与 `player:{id}:owner_epoch`(两条 `EXISTS` 走一个 pipeline,一次往返),命中或探测出错都拒绝建角(`kLoginDataSerializeFailed`,与 6c / 6d 故障同码),此时名字、`player:zone` 都还没登记,只烧掉这一个 id;不看种子开关,每次建角都探。开着种子时,6d' 种子脚本报 `parent_exists` / `owner_epoch_exists`(探测与种子之间的窗口)也改为拒绝:先释放 6c 的名字,6d 已登记的 `player:zone` 撤不掉、留下一条,与第 7 步失败同类。详见 §10 P2 / P7 的结论注与 §13.2。
+> **2026-10-15 更正注**(负责人按「最标准」定 §10 P2 / P7 之后):上表是 G3 落码前的现状。现行链路在 6b 与 6c 之间多一步 **6b'**:对新铸 id 只读探测 `PlayerAllData:{id}` 父键与 `player:{id}:owner_epoch`(两条 `EXISTS` 走一个 pipeline,一次往返),命中或探测出错都拒绝建角(`kLoginCreatePlayerBusy`,与 6c / 6d 故障同码),此时名字、`player:zone` 都还没登记,只烧掉这一个 id;不看种子开关,每次建角都探。开着种子时,6d' 种子脚本报 `parent_exists` / `owner_epoch_exists`(探测与种子之间的窗口)也改为拒绝:先释放 6c 的名字,6d 已登记的 `player:zone` 撤不掉、留下一条,与第 7 步失败同类。详见 §10 P2 / P7 的结论注与 §13.2。
 
 - 没有任何一步写 `PlayerAllData:{id}`。
 - `player_class_backfill.go:18-20` 的注释原话就是:「PlayerAllData 在建角时还不存在,首次 EnterGame 才由预加载建出」。
@@ -360,7 +360,7 @@
 | # | 事项 | 本稿默认 |
 |---|---|---|
 | P1 | 采用方案 A(种子只带 player_id,不带身份) | 采用 |
-| P2 | id 复用信号是否升级为拒绝建角 | **只告警**(仍待拍板;依据在 2026-10-13 评审后更正)。种子报 `parent_exists` / `owner_epoch_exists` 时,这个 id 上已有既有状态。旧持有者若经现行建角流程创建,它的 `player:zone` 映射已存在:同 zone 时 6d 是幂等空操作,拒绝不新增映射;不同 zone 在 6d 已被拒,到不了这里。只有旧持有者没有映射时才会留下一条,与第 7 步失败同类。只告警的代价:已确知 id 上有既有状态,仍把它交给新账号,首次入场读到那份缓存(与关着种子时相同,但此刻本可拦下)。若改为拒绝,要像 6d 失败分支一样先释放 6c 登记的名字,`TestCreatePlayer_SeedNeverOverwritesExistingParent` 与 `TestCreatePlayer_SeedRefusedAfterOwnerEpochMinted` 的期望同步改。可选做法见 P7。**负责人 2026-10-15 按『最标准』定为:采用 P7 且 P2 升级为拒绝**(上面「只告警(仍待拍板)」不再适用)。种子脚本报 `parent_exists` / `owner_epoch_exists` 时拒绝建角,tip 复用 6c / 6d 故障时的 `kLoginDataSerializeFailed`(不新增 tip 码);先按「确定已登记」释放 6c 的名字;6d 已登记的 `player:zone` 映射撤不掉 —— login 没有删除入口,data_service 的 `DeletePlayerData` 会连同这个 id 的玩家数据一起删,而 id 复用时删的正是旧持有者的数据,不能用 —— 留下一条并记 ERROR,与第 7 步失败口径一致。走到这一步的只剩探测与种子写之间窗口里冒出的状态,建角前就在的由 P7 的探测拦下。两条用例改为在这个窗口里注入状态、期望改为拒绝 + 名字释放(§13.2) |
+| P2 | id 复用信号是否升级为拒绝建角 | **只告警**(仍待拍板;依据在 2026-10-13 评审后更正)。种子报 `parent_exists` / `owner_epoch_exists` 时,这个 id 上已有既有状态。旧持有者若经现行建角流程创建,它的 `player:zone` 映射已存在:同 zone 时 6d 是幂等空操作,拒绝不新增映射;不同 zone 在 6d 已被拒,到不了这里。只有旧持有者没有映射时才会留下一条,与第 7 步失败同类。只告警的代价:已确知 id 上有既有状态,仍把它交给新账号,首次入场读到那份缓存(与关着种子时相同,但此刻本可拦下)。若改为拒绝,要像 6d 失败分支一样先释放 6c 登记的名字,`TestCreatePlayer_SeedNeverOverwritesExistingParent` 与 `TestCreatePlayer_SeedRefusedAfterOwnerEpochMinted` 的期望同步改。可选做法见 P7。**负责人 2026-10-15 按『最标准』定为:采用 P7 且 P2 升级为拒绝**(上面「只告警(仍待拍板)」不再适用)。种子脚本报 `parent_exists` / `owner_epoch_exists` 时拒绝建角,tip 复用 6c / 6d 故障时的 `kLoginCreatePlayerBusy`(不新增 tip 码);先按「确定已登记」释放 6c 的名字;6d 已登记的 `player:zone` 映射撤不掉 —— login 没有删除入口,data_service 的 `DeletePlayerData` 会连同这个 id 的玩家数据一起删,而 id 复用时删的正是旧持有者的数据,不能用 —— 留下一条并记 ERROR,与第 7 步失败口径一致。走到这一步的只剩探测与种子写之间窗口里冒出的状态,建角前就在的由 P7 的探测拦下。两条用例改为在这个窗口里注入状态、期望改为拒绝 + 名字释放(§13.2) |
 | P3 | 何时在 K8s / 开服档打开 | L-14 对比表出来、告警就位之后;另起一批改 `k8s_deploy.ps1`,同批补齐 login 在 K8s 上的 `Prometheus` 与 `EnterChainPool`(§7 第 5 步) |
 | P4 | TTL 边界加固:快路径命中、且父键剩余 TTL 低于阈值时续期 | **不做**。窗口极小,且能自愈 |
 | P5 | `missing_required` 与 `db_placement_store_open_total{result=~"error|rejected"}` 两类告警是否作为硬门禁 | 是 |
@@ -489,15 +489,15 @@ pwsh -NoProfile -File tools/scripts/test_stress_summarize.ps1
 
 | 步 | 情形 | 结果 |
 |---|---|---|
-| 6b'(新增) | 请求 ctx 已截止 | 不发探测,直接拒绝(`kLoginDataSerializeFailed`),不计探测指标(没有发生探测,也不是 Redis 故障;截止语义见 client-request-ordering.md §6.1) |
+| 6b'(新增) | 请求 ctx 已截止 | 不发探测,直接拒绝(`kLoginCreatePlayerBusy`),不计探测指标(没有发生探测,也不是 Redis 故障;截止语义见 client-request-ordering.md §6.1) |
 | 6b' | 父键或 `player:{id}:owner_epoch` 已在 | 拒绝,ERROR `[minted-id-probe] freshly minted player_id=… already has …`,`id_probe_total{parent_exists 或 owner_epoch_exists}` +1;名字、`player:zone`、种子一个都不写 |
 | 6b' | 探测出错 | 拒绝(fail-closed),ERROR `[minted-id-probe] probe failed …`,`id_probe_total{error}` +1 |
-| 6b'(2026-10-16 补) | 请求 ctx 在探测途中结束(go-redis 取连接 / 拨号时返回的就是请求 ctx 的错误) | 拒绝(`kLoginDataSerializeFailed`),INFO `[minted-id-probe] request ctx done while probing …`,不计探测指标,口径同第一行。Redis 本身的错误即使恰好在截止之后才返回,仍按上一行计 `error`。边界:前一次尝试读超时、go-redis 重发前的退避等待被截止打断时,返回的也是 ctx 错误,按本行处理;这种慢 Redis 只体现在 `stage_seconds{stage="id_probe"}` 的耗时里(INFO 日志带的只是 ctx 错误,前一次的读超时已被 go-redis 丢掉) |
+| 6b'(2026-10-16 补) | 请求 ctx 在探测途中结束(go-redis 取连接 / 拨号时返回的就是请求 ctx 的错误) | 拒绝(`kLoginCreatePlayerBusy`),INFO `[minted-id-probe] request ctx done while probing …`,不计探测指标,口径同第一行。Redis 本身的错误即使恰好在截止之后才返回,仍按上一行计 `error`。边界:前一次尝试读超时、go-redis 重发前的退避等待被截止打断时,返回的也是 ctx 错误,按本行处理;这种慢 Redis 只体现在 `stage_seconds{stage="id_probe"}` 的耗时里(INFO 日志带的只是 ctx 错误,前一次的读超时已被 go-redis 丢掉) |
 | 6b' | 两把键都不在 | `id_probe_total{clear}` +1,继续 |
-| 6d'(开种子) | 种子脚本报 `parent_exists` / `owner_epoch_exists` | 拒绝(`kLoginDataSerializeFailed`);名字按「确定已登记」释放一次;`player:zone` 留下一条(撤不掉,理由见 §10 P2 结论注),ERROR 日志带 `player_id` |
+| 6d'(开种子) | 种子脚本报 `parent_exists` / `owner_epoch_exists` | 拒绝(`kLoginCreatePlayerBusy`);名字按「确定已登记」释放一次;`player:zone` 留下一条(撤不掉,理由见 §10 P2 结论注),ERROR 日志带 `player_id` |
 | 6d' | `written` / `idempotent` / `error` | 不变,尽力而为 |
 
-探测的键名与种子脚本共用 `dataloader.newPlayerStateKeys`;两把都在时归 `owner_epoch_exists`,与种子脚本先判 owner_epoch 的顺序一致。tip 一律复用 6c / 6d 故障时的 `kLoginDataSerializeFailed`,不新增 tip 码。
+探测的键名与种子脚本共用 `dataloader.newPlayerStateKeys`;两把都在时归 `owner_epoch_exists`,与种子脚本先判 owner_epoch 的顺序一致。tip 一律复用 6c / 6d 故障时的 `kLoginCreatePlayerBusy`,不新增 tip 码。(2026-12-11 修订:原为 `kLoginDataSerializeFailed`,该码已退役,建角各步的故障统一改回 `kLoginCreatePlayerBusy`,见 [tip-code-axis.md](./tip-code-axis.md) §2.11;本文其余处同改。)
 
 **改动文件**
 
@@ -522,8 +522,8 @@ pwsh -NoProfile -File tools/scripts/test_stress_summarize.ps1
 | `TestProbeMintedPlayerState_SeesTheSeedsParentKey`(新) | 种子写下之后探测报 parent_exists(两边判同一组键) | 同上 |
 | `TestProbeMintedPlayerState_ErrorsAreNotClear`(新) | 零 id、nil 客户端、Redis 不可用都报 error 且带 err,不写键 | 同上 |
 | `TestCreatePlayer_IDProbeUsesTheRequestDeadline`(新,2026-10-16 补) | 请求 ctx 带 1h 截止;pipeline 钩子记下交给 go-redis 的探测 ctx 截止,必须等于请求截止;建角成功,`id_probe_total{clear}` +1 | 修复前探测套 1s 子预算,截止约为发探测时刻 + 1s,在 probe ctx deadline 断言处即红 |
-| `TestCreatePlayer_IDProbeRequestDoneMidProbeIsNotProbeError`(新,2026-10-16 补) | pipeline 钩子在交给 go-redis 之前取消请求 ctx(探测已越过前置检查):tip `kLoginDataSerializeFailed`;`id_probe_total{error}`、`{clear}` 都不变;data_service 零调用;不记孤儿;账号 blob 无角色;反查映射、种子不写;建角锁已释放 | 修复前一律计 `error`,在 `id_probe_total{error} delta` 断言处即红 |
-| `TestCreatePlayer_IDProbeClearThenDeadlineSendsNoReserve`(新,2026-10-16 补) | pipeline 钩子在探测返回 clear 之后取消请求 ctx:`id_probe_total{clear}` +1;tip `kLoginDataSerializeFailed`;data_service 零调用;无释放、无延迟释放;账号 blob 不变;建角锁已释放 | 守护用例(预检早已存在):去掉 `tryReserveName` 开头的 ctx 预检,调用序列变成 `reserve,release`,即红 |
+| `TestCreatePlayer_IDProbeRequestDoneMidProbeIsNotProbeError`(新,2026-10-16 补) | pipeline 钩子在交给 go-redis 之前取消请求 ctx(探测已越过前置检查):tip `kLoginCreatePlayerBusy`;`id_probe_total{error}`、`{clear}` 都不变;data_service 零调用;不记孤儿;账号 blob 无角色;反查映射、种子不写;建角锁已释放 | 修复前一律计 `error`,在 `id_probe_total{error} delta` 断言处即红 |
+| `TestCreatePlayer_IDProbeClearThenDeadlineSendsNoReserve`(新,2026-10-16 补) | pipeline 钩子在探测返回 clear 之后取消请求 ctx:`id_probe_total{clear}` +1;tip `kLoginCreatePlayerBusy`;data_service 零调用;无释放、无延迟释放;账号 blob 不变;建角锁已释放 | 守护用例(预检早已存在):去掉 `tryReserveName` 开头的 ctx 预检,调用序列变成 `reserve,release`,即红 |
 
 > **2026-10-16 补注**(上表两条「改写」用例):`TestCreatePlayer_SeedNeverOverwritesExistingParent` / `TestCreatePlayer_SeedRefusedAfterOwnerEpochMinted` 原先用 `newCreatePlayerHarnessWithNames`,包变量 `afterFunc` 仍是真定时器,`requireRefusedAtSeedAndCompensated` 只比对同步那一刻的调用序列,看不到排到 10s 之后的延迟释放,「释放恰好一次」实际只钉住了同步那一半。现改用 `newNameHarness`(发号源换成同 id 的 `countingSegment`,其余期望不变),共同断言补上 `n.scheduled` 为空。反证:把种子拒绝分支的 `releaseName(..., false)` 改成 `true`,两条用例即红(`newNameHarness` 同步执行延迟释放,调用序列多出一次 `release`,先在 `data_service call order` 处失败;`n.scheduled` 同样不再为空)。
 

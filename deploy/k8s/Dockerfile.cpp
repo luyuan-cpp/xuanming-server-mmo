@@ -12,7 +12,7 @@
 #
 # 编译并运行 C++ 单元测试(CI「C++ 构建门禁」每次都跑;见 docs/rules/cpp-runtime-and-build.md §5):
 #   docker build -f deploy/k8s/Dockerfile.cpp --target=tests -t mmorpg-cpp-tests .
-#   docker run --rm -v "<仓库根>:/repo:ro" -w /repo mmorpg-cpp-tests /app/tests/turn_battle_engine_test
+#   docker run --rm -v "<仓库根>:/repo:ro" -w /repo mmorpg-cpp-tests /app/tests/<工程名,如 turn_battle_engine_test>
 #
 # 首次构建需从独立源码编译 Protobuf、Abseil 和 BoringSSL。
 # Docker layer caching speeds up subsequent builds significantly —
@@ -143,10 +143,13 @@ COPY tools/scripts/build_linux.sh    tools/scripts/build_linux.sh
 # 默认值固定,不传时这层缓存照常命中;一旦传入新 commit,这层必然重编 —— 这是把 commit 编进
 # 二进制的代价,所以刻意不复用运行阶段每次都变的 BUILD_COMMIT。builder 阶段没有 .git,
 # 开关打开时 MMORPG_BUILD_COMMIT 必须给,否则 build_linux.sh 以 exit 2 失败。
+# 编完就在同一层里删掉各工程的 .build(目标文件、CMake 中间产物):后面的阶段只用 lib/ 和 bin/,
+# 这一层是 CI 缓存里最大的一项,留着它们会挤掉别的缓存。
 ARG MMORPG_STAMP_BUILD=0
 ARG MMORPG_BUILD_COMMIT=
 RUN MMORPG_STAMP_BUILD="$MMORPG_STAMP_BUILD" MMORPG_BUILD_COMMIT="$MMORPG_BUILD_COMMIT" \
-    bash tools/scripts/build_linux.sh --skip-deps --relwithdebinfo --split-debug --jobs "$BUILD_JOBS"
+    bash tools/scripts/build_linux.sh --skip-deps --relwithdebinfo --split-debug --jobs "$BUILD_JOBS" \
+    && find cpp third_party -type d -name .build -prune -exec rm -rf {} +
 
 # ── Stage 2.5: Debug symbols archive (extract with --target=symbols) ────
 FROM scratch AS symbols
@@ -182,14 +185,18 @@ RUN ldconfig
 # 配置表不打进镜像,运行时挂载:只改表时这里的层全部命中缓存,几秒就能开跑。
 FROM builder AS tests-builder
 COPY third_party/googletest/ third_party/googletest/
-COPY cpp/tests/test_config_helper.h cpp/tests/test_config_helper.h
-COPY cpp/tests/turn_battle_engine_test/ cpp/tests/turn_battle_engine_test/
+# 整个目录拷进来:测试工程之间互相引用源文件(cross_zone_test 编 muduo_grpc_test 的 muduo_test_loop.cpp),
+# 逐个 COPY 容易漏;一共不到 10 MB。只编 cpp/tests/linux_ci_tests.txt 列出的工程。
+COPY cpp/tests/ cpp/tests/
 # --relwithdebinfo 必须与 builder 一致:测试和库要用同一套编译选项。
 RUN bash tools/scripts/build_linux.sh --skip-deps --relwithdebinfo --tests --jobs "$BUILD_JOBS" \
     && strip --strip-debug build/cpp/tests/* \
     && rm -rf cpp/tests/*/.build
 
 FROM runtime-base AS tests
+# redis_lifecycle_test 带 ASan/UBSan,运行库在 gcc 自己的目录里,runtime-base 没有。
+COPY --from=tests-builder /usr/local/lib64/libasan.so.8* /usr/local/lib64/libubsan.so.1* /usr/local/lib/
+RUN ldconfig
 COPY --from=tests-builder /src/build/cpp/tests/ /app/tests/
 
 # ── Stage 5: 生产镜像(默认 target,必须是最后一个阶段) ─────────────────────

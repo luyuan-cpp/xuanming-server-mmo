@@ -105,6 +105,38 @@ message player_inbox_gift_refund_row {
   uint64 created_ms = 10;
 }
 
+// 好友赠礼台账(docs/design/fair-monetization-v2-asset-seams.md §7.2):一行 = 一张已入受赠方收件箱的付费赠礼。
+// 由到账入箱(EnqueueCosmeticGiftCredit)在新建到账条目的同一事务里 INSERT IGNORE,按送礼方分片,供渠道拒付之后
+// 按送礼方找礼单、发起撤回(RevokeCosmeticGifts)。付费记录,长期保留,删角收尾也不动;只存编号、金额与标的,不存名字。
+// 撤回列(11–21)由运维发起时写入,之后只由维护领导者上的撤回循环改(§7.4)。
+message player_inbox_gift_ledger_row {
+  option(OptionTableName) = "player_inbox_gift_ledger";
+  option(OptionPrimaryKey) = "shard,sender_player_id,gift_id";
+  option(OptionIndex) = "shard,revoke_due_ms";        // 撤回循环按分片扫到期行;0 = 不在撤回中,扫描范围从 1 起
+
+  uint32 shard = 1;                   // RowShard(sender_player_id)
+  uint64 sender_player_id = 2;        // 到账载荷的 sender_player_id
+  uint64 gift_id = 3;                 // 礼单号(发号器永久 ID),也是到账、退款、撤回三条的请求号
+  uint64 recipient_player_id = 4;     // 到账条目的玩家
+  uint32 target_kind = 5;             // 到账载荷的 target_kind(1..5)
+  uint32 target_id_u32 = 6;
+  string target_id_str = 7;
+  uint64 paid_diamond = 8;            // 到账载荷的 paid_diamond
+  uint64 credit_issued_at_ms = 9;     // 到账条目的签发时刻 = 送礼方扣款时刻;发起撤回按它选时间窗
+  uint64 credited_ms = 10;            // 到账条目入箱时刻
+  uint32 revoke_state = 11;           // PlayerInboxGiftRevokeState
+  uint64 revoke_request_id = 12;      // 发起撤回的后台流水号(= 批准号);0 = 没发起
+  string revoke_reason = 13;          // 发起原因,≤ 256B;也写进撤回条目的 note
+  string revoke_operator = 14;        // 发起人,≤ 64B;也写进撤回条目的 operator_name
+  string revoke_approver = 15;        // 批准人;空 = 不带批准记录受理(只在 AdminAllowUnapproved 打开时)
+  string revoke_peer_addr = 16;       // 发起请求的 gRPC 对端地址
+  uint64 revoke_requested_ms = 17;
+  uint64 revoke_issued_at_ms = 18;    // 撤回条目的签发时刻;签发过期而没有收据时先改这一列、再按新值投
+  uint64 revoke_due_ms = 19;          // 撤回循环下一次处理的时刻;只在 REQUESTED 时非 0
+  uint32 revoke_attempts = 20;        // 没落定的次数,只用来算退避
+  uint64 revoke_settled_ms = 21;      // 离开 REQUESTED 的时刻;0 = 还没落定
+}
+
 // 运维审计,与入箱 / 作废同库同事务(设计 §6.1)。每条目每种动作一行;重复调用 INSERT IGNORE。
 // 审计与条目的原唯一收据均永久保留；审计的「做了什么」(10–14)仍须自足，便于独立核对(评审 L9)。
 // 10–14 一律由 inbox.InsertAudit 从**同一事务里的条目行**原样复制,调用方传入的同名字段被忽略(条目内容入箱后不再改)。

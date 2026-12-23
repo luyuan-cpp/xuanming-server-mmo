@@ -41,8 +41,16 @@ type unknownError struct {
 	deadline bool
 }
 
+// Error 带上是超时还是取消:日志里只有「结局未知」的话,分不清是调用方的时间用完了,还是连接断了。
 func (e *unknownError) Error() string {
-	return "authority SQL outcome unknown (" + e.phase + "), replay forbidden"
+	reason := ""
+	switch {
+	case e.deadline:
+		reason = ", deadline exceeded"
+	case e.canceled:
+		reason = ", canceled"
+	}
+	return "authority SQL outcome unknown (" + e.phase + reason + "), replay forbidden"
 }
 func (e *unknownError) Is(target error) bool {
 	// 取消/超时仅留诊断flags；不能让泛context重试分支把UNKNOWN降类。

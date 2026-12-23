@@ -76,12 +76,12 @@ var (
 	// 退出码按 schemamigrate.ExitCode:0 成功 / 1 错误 / 3 锁被占(K8s Job 按 backoff 重试)/ 4 需人工。
 	migrateOnly = flag.Bool("migrate", false, "run schemamigrate.Up on mmorpg_trade and exit (0 ok / 1 error / 3 lock busy / 4 manual)")
 	// 改列授权只属于显式迁移:常驻启动不发任何 DDL(Schema.AutoMigrate=true 直接拒启),不带 -migrate 单用它也拒启。
-	allowModify = flag.Bool("allow-modify", false, "仅与 -migrate 一起使用:人工确认影响后允许 MODIFY COLUMN;常驻启动禁止使用")
+	allowModify = flag.Bool("allow-modify", false, "only with -migrate: allow MODIFY COLUMN after manual review; never for resident startup")
 
-	showVersion = flag.Bool("version", false, "打印版本信息并退出")
+	showVersion = flag.Bool("version", false, "print version and exit")
 
 	// validateTablesDir:表包 sidecar 校验候选表包用(docs/design/config-table-hot-reload.md;悬赏求书求购单要 Skill / SkillScrollCraft)。
-	validateTablesDir = flag.String("validate-tables", "", "仅校验配置表目录(manifest + 解析)后退出")
+	validateTablesDir = flag.String("validate-tables", "", "only validate the config table directory (manifest + parsing + the Skill/SkillScrollCraft check for wanted orders), then exit")
 )
 
 // nodeType 本服务的节点类型。TradeNodeService=12 早已在 node.proto 里,proto 不改(P1-1)。
@@ -103,10 +103,10 @@ const (
 // migrateRemedyCommand 是 Schema.AutoMigrate=false 且库与 proto 不一致时打印给运维的补救命令。
 const migrateRemedyCommand = "trade -f etc/trade.yaml -migrate"
 
-var maintenancePlan = flag.String("maintenance-drain-plan", "", "正式 typed 排空 runtime 原件")
-var maintenanceDir = flag.String("maintenance-drain-dir", "", "私有排空原件目录")
-var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "runtime 原文件 SHA256")
-var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "同一 boot 接收排空请求的私有目录")
+var maintenancePlan = flag.String("maintenance-drain-plan", "", "path to the formal typed maintenance drain runtime manifest")
+var maintenanceDir = flag.String("maintenance-drain-dir", "", "private directory holding the drain originals")
+var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "SHA256 of the runtime manifest file")
+var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "private directory where this boot receives drain requests")
 
 func main() {
 	flag.Parse()
@@ -143,15 +143,18 @@ func main() {
 }
 
 // migrateUp 是 -migrate 的迁移动作:业务表之外,建本逻辑库自带的写者闸门表和角色护栏副本表(都跟着库走,见 docs/design/horizontal-scale-logical-db.md §2、§3)。
+// 业务表有需人工项时停在那一步(schemamigrate.UpThen):接着往下跑,后面的步骤在结构不对的库上报错,退出码 4 就被盖成 1。
 func migrateUp(ctx context.Context, db *sql.DB, opts schemamigrate.Options) (schemamigrate.Report, error) {
-	report, err := schemamigrate.Up(ctx, db, opts)
-	if err != nil {
-		return report, err
-	}
-	if err = authoritysql.EnsureCatalogSchema(ctx, db, opts.Database); err != nil {
-		return report, err
-	}
-	return report, rolefence.EnsureSchema(ctx, db)
+	return schemamigrate.UpThen(ctx, db, opts, func() error {
+		// 分区表的表属性(PD 不合并空分区)紧跟在建表之后设,可重复执行,MySQL 上什么都不做。
+		if err := data.KeepPartitionsApart(ctx, db); err != nil {
+			return err
+		}
+		if err := authoritysql.EnsureCatalogSchema(ctx, db, opts.Database); err != nil {
+			return err
+		}
+		return rolefence.EnsureSchema(ctx, db)
+	})
 }
 
 // validateMigrationFlags 在读配置、连接数据库之前拒绝意外的常驻改列授权。
@@ -293,7 +296,8 @@ func runTrade(c config.Config) (runErr error) {
 	// 表会无界增长且没有任何报错。canary 副本不清(发布轨道设计 §2.5),由 stable 副本清。
 	// 通道开着时按玩家分片,与重投、合同推进共用一份成员表(缺口清单第 25 条第二批);通道关着时没有成员表,清全部行。
 	if c.AssetOp.CleanupEnabled && releaseTrack.RunsGlobalBackgroundWork() {
-		stop, err := svc.StartAssetOpCleanup(svcCtx.DB, c.AssetOp, svcCtx.AssetOpCleanupOwner(), root)
+		hashPartitioned := authoritysql.Backend(c.MySQL.Backend) != authoritysql.BackendMySQL
+		stop, err := svc.StartAssetOpCleanup(svcCtx.DB, c.AssetOp, hashPartitioned, svcCtx.AssetOpCleanupOwner(), root)
 		if err != nil {
 			return err
 		}
@@ -526,12 +530,13 @@ func buildUnaryInterceptors(ks *killswitch.Switch, onlineEntry, ownership grpc.U
 type schemaRunner func(ctx context.Context, db *sql.DB, opts schemamigrate.Options) (schemamigrate.Report, error)
 
 // schemaOptions 是启动路径与 -migrate 共用的迁移选项:库名断言用代码常量(Validate 已保证配置与之相等),
-// 表清单只来自 data.Tables();锁等待 / 语句超时取 schemamigrate 默认值。
+// 表清单只来自 data.Tables(),热表在 TiDB 上的哈希分区只来自 data.HashPartitions();锁等待 / 语句超时取 schemamigrate 默认值。
 func schemaOptions() schemamigrate.Options {
 	return schemamigrate.Options{
-		Database: data.DatabaseName,
-		Tables:   data.Tables(),
-		Logf:     logx.Infof,
+		Database:       data.DatabaseName,
+		Tables:         data.Tables(),
+		HashPartitions: data.HashPartitions(),
+		Logf:           logx.Infof,
 	}
 }
 

@@ -3,6 +3,7 @@ package authority
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -50,12 +51,12 @@ func TestOccupancyTiDBTeamLaunchWinsThenAcquireRejects(t *testing.T) {
 	require.NoError(t, tx.Commit())
 	_, err = s.AcquireTrialOccupancy(actor, 71, []*pb.TrialOccupancyRole{{PlayerId: 22}}, 60000)
 	require.ErrorIs(t, err, ErrMatchEntryOccupied)
-	// 父行和投影都要终结:role5 而父 4、缺父行都不算。
-	_, err = s.DB.Exec("UPDATE team_launch_role SET state=5")
+	// 只有 5 算关单,没见过的取值照样挡。
+	_, err = s.DB.Exec("UPDATE team_launch_role SET state=4")
 	require.NoError(t, err)
 	_, err = s.AcquireTrialOccupancy(actor, 71, []*pb.TrialOccupancyRole{{PlayerId: 22}}, 60000)
 	require.ErrorIs(t, err, ErrMatchEntryOccupied)
-	_, err = s.DB.Exec("UPDATE team_launch SET state=5")
+	_, err = s.DB.Exec("UPDATE team_launch_role SET state=5")
 	require.NoError(t, err)
 	_, err = s.AcquireTrialOccupancy(actor, 71, []*pb.TrialOccupancyRole{{PlayerId: 22}}, 60000)
 	require.NoError(t, err)
@@ -431,25 +432,13 @@ func TestPendingTiDBExactEmptyMatchPlaceholderDoesNotTrapFreeze(t *testing.T) {
 	}
 }
 
-func TestPendingTiDBTeamLaunchTerminalRequiresOriginalAndProjectionTogether(t *testing.T) {
-	for _, test := range []struct {
-		name string
-		rows map[string]proto.Message
-	}{
-		{"team-original-active", map[string]proto.Message{
-			"team_launch":      &teampb.TeamLaunchRecord{ActorId: 11, RequestHigh: 51, State: 1},
-			"team_launch_role": &teampb.TeamLaunchRoleRecord{PlayerId: 11, ActorId: 11, RequestHigh: 51, State: 5},
-		}},
-		{"team-projection-active", map[string]proto.Message{
-			"team_launch":      &teampb.TeamLaunchRecord{ActorId: 11, RequestHigh: 51, State: 5},
-			"team_launch_role": &teampb.TeamLaunchRoleRecord{PlayerId: 11, ActorId: 11, RequestHigh: 51, State: 1},
-		}},
-	} {
-		t.Run(test.name, func(t *testing.T) {
+// 成员行自己的状态说了算:没关单、没见过的取值都挡;整队行关没关、在不在都不看(它和成员行在同一个事务里改)。
+func TestPendingTiDBOnlyTheMembersOwnLaunchRoleBlocks(t *testing.T) {
+	for _, state := range []uint32{1, 2, 3, 4, 6} {
+		t.Run(fmt.Sprintf("state-%d", state), func(t *testing.T) {
 			ctx, s := pendingStore(t)
-			for table, row := range test.rows {
-				insertPendingFixture(t, s, table, row)
-			}
+			insertPendingFixture(t, s, "team_launch", &teampb.TeamLaunchRecord{ActorId: 11, RequestHigh: 51, State: 5})
+			insertPendingFixture(t, s, "team_launch_role", &teampb.TeamLaunchRoleRecord{PlayerId: 11, ActorId: 11, RequestHigh: 51, State: state})
 			require.Equal(t, "team_launch_role", pendingBlocker(t, ctx, s, 11))
 		})
 	}

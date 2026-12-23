@@ -194,9 +194,15 @@ inline std::string ComputeConfigFingerprint() {
             if (i > 0) oss << '|';
             oss << p->pet_entry_ids(i) << ':' << p->pet_entry_points(i);
         }
-        oss << "\n";
+        oss << ",team=" << p->min_pvp_team_size() << "\n";
     }
     return Sha256::HashToHex(oss.str());
+}
+
+// 预设能否用在每侧 pvpTeamSize 人的对人局(RankedPreset.min_pvp_team_size,守心、护主只在 3 人及以上提供);
+// pvpTeamSize = 0 表示打怪,不受限。docs/planning/balance-round3-rules-20261221.md 第 5 项。
+inline bool IsAvailableForPvpTeamSize(const RankedPresetTable& preset, uint32_t pvpTeamSize) {
+    return pvpTeamSize == 0 || preset.min_pvp_team_size() <= pvpTeamSize;
 }
 
 inline bool ValidateTables() {
@@ -263,12 +269,12 @@ inline bool ValidateTables() {
         if (preset.role_kind() == kRoleKindCharacter) {
             ++charCount;
             if (preset.id() == rule->default_character_preset_id()) {
-                hasDefaultChar = true;
+                hasDefaultChar = IsAvailableForPvpTeamSize(preset, 1);
             }
         } else {
             ++petCount;
             if (preset.id() == rule->default_pet_preset_id()) {
-                hasDefaultPet = true;
+                hasDefaultPet = IsAvailableForPvpTeamSize(preset, 1);
             }
             if (PetTableManager::Instance().FindByIdSilent(preset.pet_table_id()).first == nullptr) {
                 LOG_ERROR << "[RankedPreset] table validation failed: pet species missing preset_id=" << preset.id()
@@ -300,7 +306,7 @@ inline bool ValidateTables() {
         }
     }
     if (charCount == 0 || petCount == 0 || !hasDefaultChar || !hasDefaultPet) {
-        LOG_ERROR << "[RankedPreset] table validation failed: missing character/pet presets or defaults";
+        LOG_ERROR << "[RankedPreset] table validation failed: missing character/pet presets, or defaults missing or not offered in 1V1";
         return false;
     }
     return true;

@@ -350,7 +350,7 @@
 **方案**：去重键挪到不裁剪的一局一行表里，各在自己的库。
 - match：新表 `match_grudge_applied`（主键 `battle_id`，`applied_ms` 记库时钟），`ApplyJianghuDuelBattleResult` 的第一步就插它，撞主键 = 这局入过账，整笔不做、不播报。它是事务的第一把锁，同一局并发的两笔在这一行上排队，后到的等前一笔提交后撞 1062；与按 `player_id` 升序取的后续锁不成环。战报行仍照旧插入与裁剪，只当展示用。
 - guild：新表 `guild_jianghu_grudge_applied`（同形），锁序位置 23（单调追加在全序末尾）。事务开头对它普通读预检（不取锁、不占全序位置，重复事件不必先锁两帮的行），写完位置 20（汇总）、21（战绩与裁剪）之后最后插它，撞 1062 整笔回滚。预检之后同一局另一笔先提交、或这局战绩行早被裁掉的情形都在这一步拦下。
-- 两张表都不裁剪，删角、解散帮会也不删（[账号注销](../design/account-deletion.md) §6.2 的保留列已登记）：删了重放会给对手再算一次，与 `match_rating_applied` 同一口径。
+- 两张表都不裁剪，删角、解散帮会也不删（[账号注销](../design/account-deletion.md) §6.2 的保留列已登记）：删了重放会给对手再算一次，与 `match_rating_applied` 同一口径。（2026-12-22 修订：guild 的这张改成只留 101 天。更旧的结果在消费入口就拒收，不会走到查去重行这一步，所以删了也不会再算一次。match 的那张照旧不清。）
 - 单测（要真库，缺环境变量时跳过）：`go/match/internal/authority/jianghu_grudge_test.go` 的 `TestGrudgeLedger_RedeliveryAfterTrimOrTransferStaysDuplicate`（`MATCH_IT_TIDB`），`go/guild/internal/data/jianghu_grudge_repo_test.go` 的 `TestRecordJianghuDuelResultStaysIdempotentAfterRecordTrimmed`（`GUILD_TEST_MYSQL_DSN`）。
 
 **为什么这样选**：「这一局只入账一次」是按对局的事实，就该按对局记一行，和展示用的有界列表分开——裁记录前先看它是不是去重键，是就不能裁。本仓评分入账的 `match_rating_applied` 早就是这个形状，Java 版两处也都是独立的已入账集合（`game-match` 的 `appliedBattleIds`、`game-guild` 的 `seenBattles`），这里与它们对齐，不另造机制。键只用 `battle_id`，不带玩家、不带 `owner_revision`，所以过户、档案查询失败、宿敌被挤出 50 人名单都绕不过去。
@@ -358,7 +358,7 @@
 **被否决的做法**：
 - 在汇总行上记已入账的最大完成时刻、拒收更早的事件：不同对局的结果可能乱序到达（不在同一分区），会把迟到的合法结果丢掉；`battle_id` 是打散的永久 ID，不能拿大小判先后（AGENTS §7），完成时刻相同时没法排；
 - 只把裁剪改成「保留期内的行不裁」：依赖事件里的完成时刻与 topic 保留期对齐，迟到很久才处理的结果照样会被裁；也解决不了个人恩怨录主键带 `owner_revision` 的问题；
-- 去重表按保留期（长于 topic 的 7 天）定期清理：要新加 match 与 guild 两个后台循环（连带循环活性登记、告警与指标），而一行只有十几字节、每局一行，增长与对局数同阶，`match_rating_applied` 也是不清理的，现在不值得。
+- 去重表按保留期（长于 topic 的 7 天）定期清理：要新加 match 与 guild 两个后台循环（连带循环活性登记、告警与指标），而一行只有十几字节、每局一行，增长与对局数同阶，`match_rating_applied` 也是不清理的，现在不值得。（2026-12-22 修订：guild 这一张的理由变了。同一条消费链上的帮战对局行带着整份战报，非清不可；这张表和它共用一条循环、一个保留期、一次入口拒收，多清一张只是多一条语句。见[横向扩展设计](../design/horizontal-scale-logical-db.md) §8.7「只增不减的表要有保留期」。）
 
 **代价与边界**：
 - 每局多写一行、多一次主键插入；表随对局数增长、不回收。真到需要回收时按保留期清理，保留期要长于 `match-results` 的保留期与任何重放窗口（从头重读、位点回拨）。
@@ -369,3 +369,35 @@
   - 没选「查询失败回错误让消费重试」：重试读到的仍是画像行，过户之后永远是错的值；归属是成局时刻的事实，应当和成局一起落盘，不该在结果到达时再去问。
   - 测试（都没有运行记录）：`go/match/internal/logic/jianghu_duel_logic_test.go` 的 `TestFreezeJianghuCaptainOwners`（冻结值取自成局名单、缺一方即拒、不改传入的意图载荷）与 `TestJianghuDuel_GrudgeBookFollowsFrozenBattleTimeOwner`（入账跟冻结值走，读与勾销跟会话归属走，遗留结果不入账）；2026-12-07 复核补 `jianghu_duel_freeze_wiring_test.go`，静态钉住 `buildGlobalDirect` 先冻结、再把冻结后的副本写进成局原件——这一步要连 Authority 与战斗节点快照才跑得起来，行为单测管不到。
 - 项目未上线，没有存量数据，不需要回填闸门表；旧库若已有战报行而闸门表为空，旧行被裁之前重投仍由战报行主键拦下（`ApplyJianghuDuelBattleResult` 的第 1 步、恩怨墙 Pass 2 都保留了撞 1062 按已入账处理）。
+
+## 10. 下战书与恩怨录：先查后写，要有一行真的来排队（2026-12-22，未编译、未运行）
+
+**问题**：生死状有三条规矩都是「先查有没有，没有就写」：对方队长同时只挂一张战书、对同一目标 5 分钟冷却、每人每天 20 张未成局战书。原来靠对查到的行加 `FOR UPDATE`。**查不到行时，这把锁什么都没锁住**（本库读已提交，TiDB 只锁存在的行，依据见[逻辑库水平扩展](../design/horizontal-scale-logical-db.md) §8.7「锁不存在的行等于没锁」）。于是：
+- 对方手上一张都没有时，两个人同时给他下战书，两张都挂上；把「等发起方队员确认」的战书转给他时也一样。
+- 当天第一次下战书时，同时发的两张只记一次数，每日上限能多出来。
+- 个人恩怨录第一次交手也是这样：同两个人的两局同时入账，都当成第一次、都按自己算出的数整行写回，后写的盖掉先写的，胜负少一局。帮派恩怨墙不受影响：它的汇总按增量写（`wins = wins + 1`），写的那一刻就锁住行，不拿读到的数整行写回。
+
+**方案**：给每名队长定一行固定的锁行。
+- 用现有的冷却表 `match_jianghu_duel_cooldown` 里 `(队长, target_player_id = 0)` 那一行，就是他的当日计数行。没有就先插上，再锁（`lockJianghuCaptainTx`）。不另建锁表。
+- 下战书先锁双方队长（按玩家号升序，甲约乙、乙约甲同时到也不会互等），再查冷却、次数和有没有挂着的。
+- 把战书转给对方之前，先锁对方队长。这条路径的次序是「战书 → 对方队长」；下战书只锁队长、不锁已有的战书，两边不会成环。
+- 恩怨录的汇总行先插一行空的，再锁、再读、再写（`lockRowTx`）。
+
+**否决**：给「对方队长 + 待应答」加唯一键。待应答是两个状态，过期也算结束，唯一键表达不了，过期的行还得有人先去清。
+
+**用例**（真库，都没运行）：`jianghu_duel_test.go` 的 `TestJianghuTiDBTargetCaptainHoldsOnePendingInvite`（别的事务锁着他时，下战书和转战书都得等；第二张被拒；每日次数与次日重置），`jianghu_grudge_test.go` 新加的同两人两局同时入账。
+
+## 11. 应战时核对名单，要在同一个事务里读（2026-12-22，未编译、未运行）
+
+**问题**：队员确认、对方队长应战时，服务端锁住战书以后，还要核一遍双方队伍的名单有没有变。原来核名单用的是连接池里的另一条连接，有三处不对：
+- 事务已经占着一条连接，又去要第二条。同时应战的人多起来，每个请求都拿着一条、等下一条，谁也等不到，直到超时；这个副本上别的请求也跟着拿不到连接。
+- 读名单出错，被当成「这个人没有队伍」：战书按「队伍变了」作废，玩家要重新下。其实只是库一时没答上来。
+- 名单的载荷解不开，也没有报错，照旧往下走。
+
+**方案**：`MutateJianghuDuelInvite` 把同一个事务里的两种读交给回调（`JianghuInviteTx`：对方队长手上有没有挂着的战书、这名队长现在的队伍），回调里读库只能用它们。读出错就整笔回滚、按错误回，战书原样留着，再点一次就行；载荷解不开也按错误回。
+
+**否决**：
+- 把连接池调大：同时来的人再多一点，照样互相等。
+- 先读名单、再开事务：读完到锁住战书之间名单还会变，要的正是锁住以后再核一遍。
+
+**用例**：`TestJianghuDuel_TeamReadFailureKeepsTheInvite`（不连库）；`TestTeamTiDBDuelReadsTheWholeTeamOrFails`、`TestJianghuTiDBTargetCaptainHoldsOnePendingInvite`（真库。后一条把连接池限成两条，谁再多占一条就会卡住）。规则见[逻辑库水平扩展](../design/horizontal-scale-logical-db.md) §8.7「事务开着的时候不再要第二条连接」。

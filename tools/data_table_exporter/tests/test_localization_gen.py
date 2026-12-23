@@ -336,6 +336,51 @@ class LocalizationGenTests(unittest.TestCase):
             with self.assertRaisesRegex(LocalizationError, "Tip.xlsx SkillNotReady: player text contains the design note"):
                 validate_localization(cfg)
 
+    def test_rejects_text_format_slips(self) -> None:
+        for zh, en, reported in (
+            ("第一行\\n第二行", "Line 1\nLine 2", r"\[zh_cn\]: text contains a literal '\\n'"),
+            ("确定", "OK（confirm）", "CJK character '（'"),
+            ("确定", "确定", "CJK character '确'"),
+            (" 笔捐献结算中", "contribution(s) settling", "starts with a space for joining"),
+            ("你 ", "You", "ends with a space for joining"),
+        ):
+            with self.subTest(zh=zh, en=en), tempfile.TemporaryDirectory() as td:
+                cfg = _make_cfg(Path(td))
+                _write_ui_xlsx(
+                    cfg.localization.source_dir / "UiText.xlsx",
+                    [[100001, "JOINED_TEXT", "Common", zh, en, ""]],
+                )
+                with self.assertRaisesRegex(LocalizationError, reported):
+                    validate_localization(cfg)
+
+    def test_text_format_allows_english_spacing_typography_and_attached_punctuation(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            cfg = _make_cfg(Path(td))
+            _write_ui_xlsx(
+                cfg.localization.source_dir / "UiText.xlsx",
+                [
+                    [100001, "REJECTED_PREFIX", "Common", "已驳回：", "Rejected: ", ""],
+                    [100002, "RECOVERY_DAYS", "Common", " 天安全恢复期", "-day safe recovery window", ""],
+                    [100003, "SYNCING", "Common", "同步中……", "Syncing—please wait…", ""],
+                    [100004, "TWO_LINES", "Common", "第一行\n第二行", "Line 1\nLine 2", ""],
+                ],
+            )
+            self.assertIsNotNone(validate_localization(cfg))
+
+    def test_tip_overlay_translation_is_format_checked_too(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            cfg = _make_cfg(Path(td), with_tip=True)
+            _write_ui_xlsx(
+                cfg.localization.source_dir / "UiText.xlsx",
+                [[100001, "COMMON_OK", "Common", "确定", "OK", ""]],
+            )
+            _write_tip_overlay_xlsx(
+                cfg.localization.tip_overlay_file,
+                [["RateLimitExceeded", "Too fast，slow down", ""]],
+            )
+            with self.assertRaisesRegex(LocalizationError, r"RateLimitExceeded\[en\]: translation contains the CJK character '，'"):
+                validate_localization(cfg)
+
     def test_rejects_unknown_tip_name_in_overlay(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             cfg = _make_cfg(Path(td), with_tip=True)

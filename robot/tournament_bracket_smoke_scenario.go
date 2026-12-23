@@ -298,6 +298,10 @@ func RunTournamentBracketSmoke(cfg *config.Config) {
 		bySeed[0], bySeed[4], quarterFinal.GetMatchId(), bySeed[1], secondSemiFinal.GetMatchId())
 
 	// ---- B9:5 号种子的队长在八进四就绪(5 号是 B 方),4 号不就绪 ----
+	// 就绪要本队阵容此刻能开战:海选打完已过去几分钟,地域探测可能过期,先续一次。
+	if err := teamSmokeEnsureNetworkProbes(membersOf[bySeed[4]]...); err != nil {
+		fail("B9-ready", "network probe: %v", err)
+	}
 	readied := &match.StartTournamentMatchResponse{}
 	run.expectSuccess("B9-ready", membersOf[bySeed[4]][0], "StartTournamentMatch", game.MatchServiceStartTournamentMatchMessageId,
 		&match.StartTournamentMatchRequest{MatchId: quarterFinal.GetMatchId()}, readied)

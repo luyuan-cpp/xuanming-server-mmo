@@ -1,6 +1,7 @@
 """Batch B4: Patch data/RewardedAdSlot.xlsx with reward_kind (1..4) and slots 2..4 (ALL default enabled=0)."""
 from pathlib import Path
 import openpyxl
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 REPO = Path(__file__).resolve().parents[2]
 XLSX = REPO / "data" / "RewardedAdSlot.xlsx"
@@ -15,6 +16,7 @@ ROWS = [
 
 
 def main() -> None:
+    loaded_digest = file_digest(XLSX)
     wb = openpyxl.load_workbook(XLSX)
     ws = wb["RewardedAdSlot"]
     headers = [ws.cell(1, c).value for c in range(1, ws.max_column + 1)]
@@ -27,7 +29,7 @@ def main() -> None:
         ws.delete_rows(6, ws.max_row - 5)
     for row_vals in ROWS:
         ws.append(list(row_vals))
-    wb.save(XLSX)
+    save_unless_changed(wb, XLSX, loaded_digest)
     print(f"Patched {XLSX}: {len(ROWS)} slots (all enabled=0)")
 
 

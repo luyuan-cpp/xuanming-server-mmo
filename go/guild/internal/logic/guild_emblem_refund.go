@@ -29,7 +29,7 @@ var guildAssetEmblemRefundOwedRows = metric.NewGaugeVec(&metric.GaugeVecOpts{
 	Namespace: "guild",
 	Subsystem: "asset",
 	Name:      "emblem_refund_owed_rows",
-	Help:      "帮徽买断待退款表的积压行数(数到 10000 为止)。长期不降说明下单人的未决指令一直满着、角色长期冻结(寄售),或发号器不可用。",
+	Help:      "Backlog rows in the emblem buyout pending refund table (counted up to 10000). Not going down for a long time means the buyer's pending ops stay full, the role stays frozen for a long time (consignment), or the allocator is unavailable.",
 })
 
 // emblemRefundOwedStats 是一轮帮徽买断待退款转换的小结(日志与单测用)。failed 不含「写闸门冻结」(确定没写,下一轮再来)。

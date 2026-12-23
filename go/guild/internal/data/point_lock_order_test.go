@@ -10,6 +10,9 @@ package data
 // 修法是在同一事务里、写之前先跑一条"完整主键等值 + FOR UPDATE、不带复核条件"的点锁,让所有写者先在 PRIMARY key 上排队
 // (asset_store.go 文件头 TiDB 附加规则、guild_manage_repo.go 文件头 (e))。MySQL 下点锁与随后的写锁同一条聚簇记录,锁集不变。
 //
+// 【2026-12-22 订正】上面「执行期间只读不锁」不对:悲观事务里的单表 UPDATE / DELETE,TiDB 读到行就先锁行 key,语句末尾才锁唯一 key
+// (asset_store.go 文件头同日期一段)。纪律和本用例照旧:锁的顺序写在自己的语句里,不依赖 TiDB 怎么安排计划。
+//
 // 这条纪律 EXPLAIN 看不出来(它只看单条语句的计划,不看语句先后),MySQL 上的并发用例也撞不出来(MySQL 本来就不成环),
 // TiDB 上的并发用例只能按概率撞 —— 所以在这里对生产源码做确定性的结构检查:在指定函数体内,按源码顺序,
 // 点锁常量的第一次出现必须早于写语句常量的第一次出现。函数体是直线代码或"循环内先锁后写",源码顺序就是执行顺序。
@@ -41,10 +44,13 @@ func TestPointLockPrecedesConditionalWrites(t *testing.T) {
 		{"economy_repo.go", "accelerateDonationDeadlines", []string{"selectAccelerateCandidates", "accelerateOpDeadlines"}},
 		// 解散:两类候选都读完、合并排序之后才开始点改(P2:一趟升序,不分两趟)。
 		{"economy_repo.go", "accelerateDeadlinesOnDisband", []string{
-			"selectAccelerateCandidates", "selectEmblemUnlockAccelerateCandidates", "Sort", "Compact", "accelerateOpDeadlines",
+			"selectAccelerateCandidates", "selectEmblemUnlockAccelerateCandidates", "SortFunc", "Compact", "accelerateOpDeadlines",
 		}},
 		// 终结 / 人工终结共用 terminate:对侧账的行(锁序靠前的表)→ op 行点锁 → CAS(casQuery 是 Finalize / ResolveManually 传入的 CAS 语句)。
-		{"asset_store.go", "terminate", []string{"lockCounterparty", "sqlLockAssetOp", "casQuery"}},
+		// 徽记买断没置上时补写原因,是同一行的第二次写,排在 CAS 之后、插待退款行(锁序末尾)之前。
+		{"asset_store.go", "terminate", []string{
+			"lockCounterparty", "sqlLockAssetOp", "casQuery", "sqlSetEmblemNotPlacedReason", "insertEmblemRefundOwedTx",
+		}},
 		{"asset_store.go", "Reschedule", []string{"sqlLockAssetOp", "sqlRescheduleAssetOp"}},
 		{"asset_store.go", "markPoison", []string{"sqlLockAssetOp", "sqlPoisonAssetOp"}},
 		// 清理短事务(C5):点锁语句由调用方以 lockQuery 传入,点删以 query 传入。

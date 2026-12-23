@@ -81,6 +81,14 @@ extern const ::google::protobuf::internal::ClassDataFull GameConfig_AuditSnapsho
 #else
 extern const GameConfig_AuditSnapshotConfigGlobalsTypeInternal GameConfig_AuditSnapshotConfig_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
+class GameConfig_CosmeticGiftConfig;
+struct GameConfig_CosmeticGiftConfigGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern GameConfig_CosmeticGiftConfigGlobalsTypeInternal GameConfig_CosmeticGiftConfig_globals_;
+extern const ::google::protobuf::internal::ClassDataFull GameConfig_CosmeticGiftConfig_class_data_;
+#else
+extern const GameConfig_CosmeticGiftConfigGlobalsTypeInternal GameConfig_CosmeticGiftConfig_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
 class GameConfig_PlayerInboxConfig;
 struct GameConfig_PlayerInboxConfigGlobalsTypeInternal;
 #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -1678,6 +1686,207 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GameConfig_PlayerInboxConfig final 
 };
 // -------------------------------------------------------------------
 
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GameConfig_CosmeticGiftConfig final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:GameConfig.CosmeticGiftConfig) */ {
+ public:
+  inline GameConfig_CosmeticGiftConfig() : GameConfig_CosmeticGiftConfig(nullptr) {}
+  ~GameConfig_CosmeticGiftConfig() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(GameConfig_CosmeticGiftConfig* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(GameConfig_CosmeticGiftConfig));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr GameConfig_CosmeticGiftConfig(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline GameConfig_CosmeticGiftConfig(const GameConfig_CosmeticGiftConfig& from) : GameConfig_CosmeticGiftConfig(nullptr, from) {}
+  inline GameConfig_CosmeticGiftConfig(GameConfig_CosmeticGiftConfig&& from) noexcept : GameConfig_CosmeticGiftConfig(nullptr, ::std::move(from)) {}
+  inline GameConfig_CosmeticGiftConfig& operator=(const GameConfig_CosmeticGiftConfig& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline GameConfig_CosmeticGiftConfig& operator=(GameConfig_CosmeticGiftConfig&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const GameConfig_CosmeticGiftConfig& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<GameConfig_CosmeticGiftConfig>(&GameConfig_CosmeticGiftConfig_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 11;
+  friend void swap(GameConfig_CosmeticGiftConfig& a, GameConfig_CosmeticGiftConfig& b) { a.Swap(&b); }
+  inline void Swap(GameConfig_CosmeticGiftConfig* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(GameConfig_CosmeticGiftConfig* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] GameConfig_CosmeticGiftConfig* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<GameConfig_CosmeticGiftConfig>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const GameConfig_CosmeticGiftConfig& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const GameConfig_CosmeticGiftConfig& from) { GameConfig_CosmeticGiftConfig::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(GameConfig_CosmeticGiftConfig* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "GameConfig.CosmeticGiftConfig"; }
+
+  explicit GameConfig_CosmeticGiftConfig(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  GameConfig_CosmeticGiftConfig(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const GameConfig_CosmeticGiftConfig& from);
+  GameConfig_CosmeticGiftConfig(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, GameConfig_CosmeticGiftConfig&& from) noexcept
+      : GameConfig_CosmeticGiftConfig(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kSendEnabledFieldNumber = 1,
+  };
+  // bool send_enabled = 1;
+  void clear_send_enabled() ;
+  [[nodiscard]] bool send_enabled() const;
+  void set_send_enabled(bool value);
+
+  private:
+  bool _internal_send_enabled() const;
+  void _internal_set_send_enabled(bool value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:GameConfig.CosmeticGiftConfig)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<0, 1,
+                          0, 0,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const GameConfig_CosmeticGiftConfig& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    bool send_enabled_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fcommon_2fbase_2fconfig_2eproto;
+};
+// -------------------------------------------------------------------
+
 class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GameConfig_AuditSnapshotConfig final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:GameConfig.AuditSnapshotConfig) */ {
  public:
@@ -2378,7 +2587,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GameConfig final : public ::google:
   [[nodiscard]] static const GameConfig& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<GameConfig>(&GameConfig_globals_);
   }
-  static constexpr int kIndexInFileMessages = 11;
+  static constexpr int kIndexInFileMessages = 12;
   friend void swap(GameConfig& a, GameConfig& b) { a.Swap(&b); }
   inline void Swap(GameConfig* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -2470,6 +2679,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GameConfig final : public ::google:
   using RedisClusterConfig = GameConfig_RedisClusterConfig;
   using PlayerInboxConfig = GameConfig_PlayerInboxConfig;
   using AuditSnapshotConfig = GameConfig_AuditSnapshotConfig;
+  using CosmeticGiftConfig = GameConfig_CosmeticGiftConfig;
 
   // accessors -------------------------------------------------------
   enum : int {
@@ -2477,6 +2687,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GameConfig final : public ::google:
     kPlayerRedisFieldNumber = 9,
     kAuditSnapshotFieldNumber = 10,
     kControlRedisFieldNumber = 12,
+    kCosmeticGiftFieldNumber = 13,
     kSceneNodeTypeFieldNumber = 1,
     kZoneIdFieldNumber = 2,
   };
@@ -2544,6 +2755,22 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GameConfig final : public ::google:
   ::GameConfig_RedisClusterConfig* PROTOBUF_NONNULL _internal_mutable_control_redis();
 
   public:
+  // .GameConfig.CosmeticGiftConfig cosmetic_gift = 13;
+  [[nodiscard]] bool has_cosmetic_gift()
+      const;
+  void clear_cosmetic_gift() ;
+  [[nodiscard]] const ::GameConfig_CosmeticGiftConfig& cosmetic_gift() const;
+  [[nodiscard]] ::GameConfig_CosmeticGiftConfig* PROTOBUF_NULLABLE release_cosmetic_gift();
+  ::GameConfig_CosmeticGiftConfig* PROTOBUF_NONNULL mutable_cosmetic_gift();
+  void set_allocated_cosmetic_gift(::GameConfig_CosmeticGiftConfig* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_cosmetic_gift(::GameConfig_CosmeticGiftConfig* PROTOBUF_NULLABLE value);
+  ::GameConfig_CosmeticGiftConfig* PROTOBUF_NULLABLE unsafe_arena_release_cosmetic_gift();
+
+  private:
+  const ::GameConfig_CosmeticGiftConfig& _internal_cosmetic_gift() const;
+  ::GameConfig_CosmeticGiftConfig* PROTOBUF_NONNULL _internal_mutable_cosmetic_gift();
+
+  public:
   // uint32 scene_node_type = 1;
   void clear_scene_node_type() ;
   [[nodiscard]] ::uint32_t scene_node_type() const;
@@ -2568,8 +2795,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GameConfig final : public ::google:
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 6,
-                          4, 0,
+      ::google::protobuf::internal::TcParseTable<3, 7,
+                          5, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -2601,6 +2828,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GameConfig final : public ::google:
     ::GameConfig_RedisClusterConfig* PROTOBUF_NULLABLE player_redis_;
     ::GameConfig_AuditSnapshotConfig* PROTOBUF_NULLABLE audit_snapshot_;
     ::GameConfig_RedisClusterConfig* PROTOBUF_NULLABLE control_redis_;
+    ::GameConfig_CosmeticGiftConfig* PROTOBUF_NULLABLE cosmetic_gift_;
     ::uint32_t scene_node_type_;
     ::uint32_t zone_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
@@ -5591,13 +5819,41 @@ inline void GameConfig_AuditSnapshotConfig::_internal_set_sample_per_mille(::uin
 
 // -------------------------------------------------------------------
 
+// GameConfig_CosmeticGiftConfig
+
+// bool send_enabled = 1;
+inline void GameConfig_CosmeticGiftConfig::clear_send_enabled() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.send_enabled_ = false;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline bool GameConfig_CosmeticGiftConfig::send_enabled() const {
+  // @@protoc_insertion_point(field_get:GameConfig.CosmeticGiftConfig.send_enabled)
+  return _internal_send_enabled();
+}
+inline void GameConfig_CosmeticGiftConfig::set_send_enabled(bool value) {
+  _internal_set_send_enabled(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  // @@protoc_insertion_point(field_set:GameConfig.CosmeticGiftConfig.send_enabled)
+}
+inline bool GameConfig_CosmeticGiftConfig::_internal_send_enabled() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.send_enabled_;
+}
+inline void GameConfig_CosmeticGiftConfig::_internal_set_send_enabled(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.send_enabled_ = value;
+}
+
+// -------------------------------------------------------------------
+
 // GameConfig
 
 // uint32 scene_node_type = 1;
 inline void GameConfig::clear_scene_node_type() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.scene_node_type_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t GameConfig::scene_node_type() const {
   // @@protoc_insertion_point(field_get:GameConfig.scene_node_type)
@@ -5605,7 +5861,7 @@ inline ::uint32_t GameConfig::scene_node_type() const {
 }
 inline void GameConfig::set_scene_node_type(::uint32_t value) {
   _internal_set_scene_node_type(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:GameConfig.scene_node_type)
 }
 inline ::uint32_t GameConfig::_internal_scene_node_type() const {
@@ -5621,7 +5877,7 @@ inline void GameConfig::_internal_set_scene_node_type(::uint32_t value) {
 inline void GameConfig::clear_zone_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.zone_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t GameConfig::zone_id() const {
   // @@protoc_insertion_point(field_get:GameConfig.zone_id)
@@ -5629,7 +5885,7 @@ inline ::uint32_t GameConfig::zone_id() const {
 }
 inline void GameConfig::set_zone_id(::uint32_t value) {
   _internal_set_zone_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:GameConfig.zone_id)
 }
 inline ::uint32_t GameConfig::_internal_zone_id() const {
@@ -6031,6 +6287,104 @@ inline void GameConfig::set_allocated_control_redis(::GameConfig_RedisClusterCon
 
   _impl_.control_redis_ = reinterpret_cast<::GameConfig_RedisClusterConfig*>(value);
   // @@protoc_insertion_point(field_set_allocated:GameConfig.control_redis)
+}
+
+// .GameConfig.CosmeticGiftConfig cosmetic_gift = 13;
+inline bool GameConfig::has_cosmetic_gift() const {
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000010U);
+  PROTOBUF_ASSUME(!value || _impl_.cosmetic_gift_ != nullptr);
+  return value;
+}
+inline void GameConfig::clear_cosmetic_gift() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.cosmetic_gift_ != nullptr) _impl_.cosmetic_gift_->Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline const ::GameConfig_CosmeticGiftConfig& GameConfig::_internal_cosmetic_gift() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::GameConfig_CosmeticGiftConfig* p = _impl_.cosmetic_gift_;
+  return p != nullptr ? *p : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::GameConfig_CosmeticGiftConfig>(&::GameConfig_CosmeticGiftConfig_globals_);
+}
+inline const ::GameConfig_CosmeticGiftConfig& GameConfig::cosmetic_gift() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:GameConfig.cosmetic_gift)
+  return _internal_cosmetic_gift();
+}
+inline void GameConfig::unsafe_arena_set_allocated_cosmetic_gift(
+    ::GameConfig_CosmeticGiftConfig* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.cosmetic_gift_);
+  }
+  _impl_.cosmetic_gift_ = reinterpret_cast<::GameConfig_CosmeticGiftConfig*>(value);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:GameConfig.cosmetic_gift)
+}
+inline ::GameConfig_CosmeticGiftConfig* PROTOBUF_NULLABLE GameConfig::release_cosmetic_gift() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ::GameConfig_CosmeticGiftConfig* released = _impl_.cosmetic_gift_;
+  _impl_.cosmetic_gift_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::GameConfig_CosmeticGiftConfig* PROTOBUF_NULLABLE GameConfig::unsafe_arena_release_cosmetic_gift() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:GameConfig.cosmetic_gift)
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ::GameConfig_CosmeticGiftConfig* temp = _impl_.cosmetic_gift_;
+  _impl_.cosmetic_gift_ = nullptr;
+  return temp;
+}
+inline ::GameConfig_CosmeticGiftConfig* PROTOBUF_NONNULL GameConfig::_internal_mutable_cosmetic_gift() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.cosmetic_gift_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::GameConfig_CosmeticGiftConfig>(GetArena());
+    _impl_.cosmetic_gift_ = reinterpret_cast<::GameConfig_CosmeticGiftConfig*>(p);
+  }
+  return _impl_.cosmetic_gift_;
+}
+inline ::GameConfig_CosmeticGiftConfig* PROTOBUF_NONNULL GameConfig::mutable_cosmetic_gift()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ::GameConfig_CosmeticGiftConfig* _msg = _internal_mutable_cosmetic_gift();
+  // @@protoc_insertion_point(field_mutable:GameConfig.cosmetic_gift)
+  return _msg;
+}
+inline void GameConfig::set_allocated_cosmetic_gift(::GameConfig_CosmeticGiftConfig* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.cosmetic_gift_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = value->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  }
+
+  _impl_.cosmetic_gift_ = reinterpret_cast<::GameConfig_CosmeticGiftConfig*>(value);
+  // @@protoc_insertion_point(field_set_allocated:GameConfig.cosmetic_gift)
 }
 
 #ifdef __GNUC__

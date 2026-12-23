@@ -670,7 +670,8 @@ g 同灯会。提交后同 6.11.3;指标 `type="reunion",action="claim"`。
 - `guild_repo.go` 的 `deleteGuildFromMySQL`(`:529` 起)在删成员行之后、提交之前追加 `DELETE FROM guild_activity_progress WHERE guild_id=?`(B6a);B6b 再追加 `DELETE FROM guild_trial_battle WHERE guild_id=?`(走 idx_0)。顺序符合锁序。
 - `guild_daily_counter` **不删**(按玩家计,删了可"解散重建再领")。
 - ACTIVITY_REWARD 的 op 行、`guild_trial_reward_owed` 行**不动**:物品属于玩家,解散后照常投递。
-- 旧进度与历练行 v1 不清理(每帮每天 ≤3 行进度、≤ 胜场数行历练);v1.1 按 `period_key` 清 90 天前的行。op 行清理归 B5 §5.22。
+- 旧进度行由写出新一期的那笔事务顺手清(2026-12-22):同一活动、期键更小、8 天没人写过,一次最多 10 行。理由与锁见 92-handoff §12.2 末尾。
+- 历练行 v1 不清理(≤ 胜场数行);v1.1 按 `period_key` 清 90 天前的行。op 行清理归 B5 §5.22。(2026-12-22 修订:现在清了。结束满 101 天后,以大厅为单位,把大厅、开局原件、名单、对局行整组删掉,不按 `period_key`;为什么是 101 天、为什么整组删,见[横向扩展设计](../horizontal-scale-logical-db.md) §8.7「只增不减的表要有保留期」。)
 - merge_zone 不需要新步骤:这些表不带 zone 列,zone 跟 `guild` 行走。
 
 ## 6.15 指标(`go/guild/internal/logic/activity_metrics.go`,promauto,**不带 player_id / guild_id 标签**)
@@ -983,7 +984,7 @@ scene 不需要任何改动:活动奖励不走 scene 结算,scene 照常发 PVE 
 
 **2026-11-05 修复(r2-guild#1 评审:launch 恢复器的调度、坏行、解散与作废出口)**。修复前恢复器有四个问题:每个副本每 10s 从头扫全部 state 1/2 的原件,刚 Prepare、Start 还在路上的原件也立刻重放取消 —— match 先写下取消墓碑(或关掉直连待办),随后到达的合法 Start 被拒成「服务繁忙」,副本越多越常见;页里一行解不开就整页报错、游标不前进,它后面的原件永远轮不到;帮会已解散而战斗还在进行时,登记对局回 `ErrGuildGone`,每轮报错并 Hold 排空证明,拖住所有帮会;作废释放写 LOSS 的语句绕开对局行闸门,大厅写成 ENDED 却没有结束原因、也不推送。现在的做法(`data/trial_launch_repo.go`「恢复器的到期认领」、`logic/trial_launch.go`):
 
-- **检查时刻 + 单行认领**。`guild_trial_launch` 加两列 `next_check_ms`(SQL 时钟毫秒)、`check_attempts`,索引 `(state, next_check_ms)`。Prepare 写首次检查时刻 = max(大厅 `launch_deadline_ms`, Prepare 提交时刻) + `data.TrialRecoveryGrace`(30s,与占用租约余量 `trialOccupancyMargin` 同值)。许可只在开局窗口里用:末人同意的那次请求在同一份请求预算(Timeout−500ms)里 Prepare、发 Start,单次 Start ≤ 2s,窗口 5s;再过 30s,实时路径一定已经放弃这次 Start,取消不会与它竞争。宽限只为「Start 结局未知」而留:实时路径拿到 match 的确定答复而没开成时立即把检查提前到现在(见下方「复审修复」第 1 条)。恢复器只取 `state IN(1,2) AND next_check_ms <= SQL 现在` 的行,逐行用读到的检查时刻做自动提交的 CAS,改成「SQL 现在 + 退避间隔」并 `check_attempts+1`;CAS 成功的副本才重放这一条的取消。时间一律取 SQL 时钟,不用各副本墙钟。
+- **检查时刻 + 单行认领**。`guild_trial_launch` 加两列 `next_check_ms`(SQL 时钟毫秒)、`check_attempts`,索引 `(state, next_check_ms)`(2026-12-22 起前面加了片号列 `work_shard`,`guild_trial_battle` 的巡检索引同样;理由见[逻辑库水平扩展](../horizontal-scale-logical-db.md) §8.7「其余几张照此办理」)。Prepare 写首次检查时刻 = max(大厅 `launch_deadline_ms`, Prepare 提交时刻) + `data.TrialRecoveryGrace`(30s,与占用租约余量 `trialOccupancyMargin` 同值)。许可只在开局窗口里用:末人同意的那次请求在同一份请求预算(Timeout−500ms)里 Prepare、发 Start,单次 Start ≤ 2s,窗口 5s;再过 30s,实时路径一定已经放弃这次 Start,取消不会与它竞争。宽限只为「Start 结局未知」而留:实时路径拿到 match 的确定答复而没开成时立即把检查提前到现在(见下方「复审修复」第 1 条)。恢复器只取 `state IN(1,2) AND next_check_ms <= SQL 现在` 的行,逐行用读到的检查时刻做自动提交的 CAS,改成「SQL 现在 + 退避间隔」并 `check_attempts+1`;CAS 成功的副本才重放这一条的取消。时间一律取 SQL 时钟,不用各副本墙钟。
 - **吞吐随副本数增长、截止前少空转**。多副本认领不同的行,同一条同一时刻只有一个副本在查;一轮 5s 预算内一页页认领,不再每轮封顶 20 条。每页只认领剩余预算查得完的条数(按单条上限 2s 算,封顶 20 条),每条开查之前再核一次剩余预算(见「复审修复」第 2 条)。间隔第 n 次认领为 10s×2ⁿ、封顶 2 分钟,加至多 1/5 抖动:成局中途失败、发房前中止的局头几次检查就拿到终态;开局成功的局在 match 截止(备战租约 + 模板战斗时长)之前不可能 ABORT,检查从「每副本每 10s 一次」降到「全体副本合计至多每 2 分钟一次」。代价:ABORT 提交之后最多再晚约 2.4 分钟释放。认领只决定谁、何时去查,不参与正确性:释放仍只凭权威回执,重放幂等,两个副本万一同时查同一条也只释放一次。state=2 与 state=1 同一调度,登记对局不改检查时刻。
 - **坏行跳过**。解不开的行(摘要不符、名单越界、状态与 battle_id 矛盾)同样被认领、推到 2 分钟后,request_id 单独报出,打 ERROR、计 `guild_trial_launch_recovery_total{result="undecodable"}`,不算失败、不 Hold;行原样保留等人工处理(核对与人工终结见 §6.35a 场景五),它后面的原件照常轮到。
 - **帮会已解散**。非终态回执下登记对局或推进大厅回 `ErrGuildGone` 时按「没有可登记的东西」处理(与实时路径 `recordTrialLaunched` 同一口径),返回成功、不 Hold;占用只等权威终态(结算 / 标毒的帮会已解散分支,或截止后的 SQL ABORT)。
@@ -1610,7 +1611,7 @@ COMMIT;
 - 这期间 battle 日志里每一局的 `battle_activity_result_resend` 都会重发到 30 次,属于预期;消费恢复后这些副本各回一次 `duplicate`。
 - 卡住的那一局自己若有登记行,巡检器在它登记满 420s 之后每轮也会从结果记录再试一次(多半同样失败);失败或 panic 只影响这一局,不挡同一轮里别的对局(§6.33 落码修正第 8 点)。
 
-**第一步,看原因**。guild 日志搜 `历练结果处理失败`,每次重调一条 ERROR,带 `battle=`、`guild=`、`partition=`、`offset=` 与错误原文:
+**第一步,看原因**。guild 日志搜 `Trial result processing failed`(2026-12-18 订正:日志已改英文,原写中文原文),每次重调一条 ERROR,带 `battle=`、`guild=`、`partition=`、`offset=` 与错误原文:
 
 | 错误原文里有 | 原因 | 处理 |
 |---|---|---|
@@ -1641,7 +1642,7 @@ COMMIT;
   VALUES (<battle_id>, <guild_id>, <activity_id>, <period_key>, <guild_period_key>, <initiator_player_id>, 2, 5, 0, <毫秒>, <毫秒>);
   COMMIT;
   ```
-  提交之后等下一次重调(退避封顶 30s),日志出现 `历练结果在第 N 次处理成功`、`handler_retry` 不再上涨即恢复。这一局随后按"场景二"的毒消息处理(没有发任何奖励,需人工补发)。
+  提交之后等下一次重调(退避封顶 30s),日志出现 `Trial result processed successfully on attempt N`、`handler_retry` 不再上涨即恢复。这一局随后按"场景二"的毒消息处理(没有发任何奖励,需人工补发)。
 - **做法 B(要把全部 guild 副本重启两次;只在做法 A 用不上时才考虑)**:把消费组的位点移过这一局。做法 A 用不上的只有上面那两种情况,而它们都该先修装配 / 修库,所以**正常情况下用不到做法 B**;它是给"预读之前的代码出了缺陷、修复版本一时上不了线"留的。
   **同一局的结果在分区里不止一条**(2026-10-08 评审修复,订正:原文写"前移一条、对任何原因都有效",不成立):battle 在结果记录被销账之前每 10s 按原字节重发一次、至多 30 次,key = battle_id,全部落在同一分区、夹在别的对局的结果之间。卡了 5 分钟以上时这一局共有 **31 条**(原始 1 条 + 重发 30 条);只把位点前移一条(`--shift-by 1`),消费者会在下一份副本上以同样的原因再卡住。要一次越过全部副本:
   1. 所有 guild 副本把 `Activity.TrialResult.Enabled` 改成 `false` 并重启(历练随之关闭,帮会其余功能照常);等十几秒,用 `--describe --group guild-trial` 确认该组已没有活跃成员(Kafka 只允许对没有活跃成员的消费组改位点);
@@ -1767,7 +1768,7 @@ UPDATE guild_trial_launch_role SET state = 2 WHERE request_id = <request_id> AND
 COMMIT;
 ```
 
-- **不要动 `guild_trial_lobby` 那一行**:`state` 列与 `view_proto` 里的状态必须一致,只改一边整行就读不出来(`lobbyView` 拒绝)。占位清掉之后这一行谁也找不到,停在 LAUNCHING / LAUNCHED 不影响任何人。
+- **不要动 `guild_trial_lobby` 那一行**:`state` 列与 `view_proto` 里的状态必须一致,只改一边整行就读不出来(`lobbyView` 拒绝)。占位清掉之后这一行谁也找不到,停在 LAUNCHING / LAUNCHED 不影响任何人。写过开局原件的大厅 `due_ms = 0`,后台的到期清理也不会碰它(2026-12-22),留作排查证据。
 - **不要删坏行**:state 3 之后恢复器不再认领它(只认领 state 1/2),`undecodable` 计数随之停涨;原字节留作排查证据。
 - 对局行(第 4 条)若还是进行中,不用手改:巡检器到时判 EXPIRED。
 - 事后核对:第 2 条全是 state 2;名单上的人能再建房;两分钟内 `undecodable` 不再增长。
@@ -1799,7 +1800,7 @@ COMMIT;
 
 - **顺序:battle → match → 路由服与 gate → guild**。battle 必须先会"回显活动上下文 + 先落结果记录再发事件":match 新、battle 旧时,对局照常打完,但结果里没有上下文,guild 无从结算,玩家白打。match 先于 guild:guild 调不到 `StartActivityBattle` 时只是回"服务繁忙",无害。guild 最后:它一上线历练就对玩家开放。
 - **Redis 同源**:guild 的 `PlayerLocatorRedis` 必须与 battle / scene 的 zone Redis 是同一实例同一 DB(K8s 的 SharedRedis)。指错不会报错,表现见场景三第二行。
-- **topic 分区数**:guild 的 `Activity.TrialResult.Partitions` 必须等于 match 的 `ResultTopicPartitions`(默认都是 3)。不相等时消费者起不来,每 30s 一条 ERROR `确保历练结果 topic … 失败`,历练仍能开战、结果积在 topic 里。
+- **topic 分区数**:guild 的 `Activity.TrialResult.Partitions` 必须等于 match 的 `ResultTopicPartitions`(默认都是 3)。不相等时消费者起不来,每 30s 一条 ERROR `[GuildTrial] Failed to ensure trial result topic …`,历练仍能开战、结果积在 topic 里。
 - **消费组**:`guild-trial`,本地 `go_services.ps1 -Zone N` 也**不带** `_zN` 后缀(yaml 里这个值刻意不加引号)。多个 guild 副本同组分摊分区。
 - **K8s**:guild 目前没有 manifest(D-14 遗留);补的时候 ConfigMap 要带 `MatchRpc` 与 `Activity` 两段,`Activity.TrialResult.Enabled: true` 必须显式写。
 - **建议告警**(BK8s 落规则):
@@ -2134,6 +2135,9 @@ match 根包 `match_service_internal_guard_test.go`:带 `x-session-detail-bin` �
 | I21(B6b) | 预置候选人 B 16 条 PENDING,胜利结算 | B 无 op 行、owed 表 1 行、帮贡照发;把 B 的 16 行改 APPLIED 后跑一轮 OwedRewardLoop → B 出现第 17 个 seq 的 op、owed 行删除 |
 | I22(B6b) | 行为 EXPIRED,迟到结果到达 | 正常结算为 SETTLED/WIN |
 | I23(B6b) | markPoison 于 STARTED 行、于 SETTLED 行 | 前者 SETTLED/POISON;后者不变 |
+| I24(2026-12-22) | 预置 12 行满 8 天没人写过的旧期、1 行恰好 8 天的;点灯开新一期,同期再点,次日再点 | 第一次清掉最早 10 行;同期第二笔不清;次日清完;别的活动、别帮不动 |
+| I25(2026-12-22) | 档期行隔 10 天再点,期间团圆开了新一期 | 进度累加为 2 |
+| I26(B6b,2026-12-22) | 开战那天已计满 3 场;到还能结算的最后一毫秒,先结算一局新的,再来那天迟到的一局 | 迟到的一局帮贡照发、资金不加 |
 
 > **2026-10-08 落码修正(B6b-srv2;I13–I23 的实际用例名都以 `TestActivityIT_Trial` 开头,全部未运行)**:
 >
@@ -2400,12 +2404,12 @@ TEST(BattleResultActivity, ClassifyRetryOrder)             // (false,99,30)→kD
 > - **部署顺序:battle → match → 路由服与 gate → guild**(理由见 §6.35a"部署与告警")。
 > - 核对 guild 的 `PlayerLocatorRedis` 与 battle 的 zone Redis 是同一实例同一 DB。
 > - guild 启动日志应出现下面五行(Kafka、match 都已起;前四行按此顺序,第 5 行在连上 Kafka 之后):
->   1. `MatchInternal 客户端已建立(非阻塞拨号)`
->   2. `帮会活动已装配(元宵灯会 / 中秋团圆 / 同道历练): … 历练开放=true(MatchRpc 已配置=true 结果消费=true)`
->   3. `[GuildTrial] 后台循环已启动: goroutine guild.trial_owed_loop … guild.trial_sweeper …`
->   4. `历练结果消费已安排: goroutine guild.kafka.trial_results topic=match-results group=guild-trial`
+>   1. `MatchInternal client created (nonblocking dial)`
+>   2. `Guild activities wired (Lantern Festival / Mid-Autumn Reunion / Guild Trial): … trial_enabled=true (MatchRpc_configured=true result_consumer=true)`
+>   3. `[GuildTrial] Background loops started: goroutine guild.trial_owed_loop … guild.trial_sweeper …`
+>   4. `Trial result consumption scheduled: goroutine guild.kafka.trial_results topic=match-results group=guild-trial`
 >   5. `Trial result consumer started topic=match-results group=guild-trial`(本地 `-Zone N` 也**不带** `_zN` 后缀)
-> - 不应出现:`同道历练关闭`、`确保历练结果 topic … 失败`、`goroutine_panic`。
+> - 不应出现:`guild trial closed`(`Guild trial closed`)、`Failed to ensure trial result topic`、`goroutine_panic`。
 > - `kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group guild-trial` 能看到该组,追完存量后 LAG = 0。
 > - 停服:Linux / 容器里发 SIGTERM,日志应有 `[GuildTrial] Trial result consumer stopped`,进程在数秒内退出。Windows 本地 Ctrl+C 是直接杀进程,看不到这一行,不作判据。
 >
@@ -2472,7 +2476,7 @@ TEST(BattleResultActivity, ClassifyRetryOrder)             // (false,99,30)→kD
 > | 28 | 不属于历练的结果回 Skipped 且不销账(正文归入 BadContext) | §6.29 |
 > | 29 | 结算的取锁顺序重排:幂等判定提前到事务开头、先锁完全部 Q 再插 O;没有采用预登记的"新插 O 行"例外 | §6.30 |
 > | 30 | 帮会已解散时结算、标毒、判过期都不落行;`GUILD_TRIAL_SETTLE_RESULT_GUILD_GONE = 3` 保留不写 | §6.30、§6.31 |
-> | 31 | 解散只删本帮 STARTED 的对局行,历史行保留(v1 不清理 `guild_trial_battle`) | §6.41、`tables.go` |
+> | 31 | 解散只删本帮 STARTED 的对局行,历史行保留(v1 不清理 `guild_trial_battle`;2026-12-22 起满 101 天随整组清) | §6.41、`tables.go` |
 > | 32 | 新增"结果过旧"判定:开战日 ≤ `DayKey(now − 8 天 + 1 小时)` 的结果判毒 | §6.30 |
 > | 33 | 结算传合服闸门;合服期间到达的结果让**那个 guild 副本的整个结果消费**(它分到的全部分区,单副本时是全服)停在该消息上重试,其余对局靠巡检器兜底(2026-10-08 评审修复订正,原写"所在分区") | §6.28、§6.29、§6.35a |
 > | 34 | 巡检每轮 200 条、租约 = 间隔 − 5s;待入队循环带游标轮转、单轮 500 行、通道关闭时跳过 | §6.32、§6.33 |
@@ -2528,7 +2532,7 @@ TEST(BattleResultActivity, ClassifyRetryOrder)             // (false,99,30)→kD
 
 本节覆盖正文与附录中“Redis易失大厅、TTL自然解套、LAUNCHING过五秒视为结束”的旧规则。生产装配只调用 `NewSQLTrialLobbyRepo`，沿现有 `TrialLobbyRepo` 接口隐藏事务。旧 `NewTrialLobbyRepo` 只保留隔离Redis仓储夹具，不能与生产永久launch混搭；`trialAvailable` 显式拒绝这种组合。项目尚未上线，不把旧Redis快照、当前owner或空SQL表默认为可迁入的授权事实。
 
-`guild_trial_lobby` 永久保存正规PB `GuildTrialLobbyOriginal`、`GuildTrialLobbyConsents` 和公开 `GuildTrialLobbyView`。Original以独立 `initiator_player_id` 授权发起人，`roster` 是无符号升序的原player/account/revision集合；公开视图可适配发起人在首位，显示下标没有授权含义。Consents是正规wrapper，只有本人携原会话、同全P核当前仍等于固定邀请原owner时才能追加。重试不能替换或补抓当前owner，账号ABA也拒绝。账号只存在私有列，不发送到公开TrialLobby视图。
+`guild_trial_lobby` 保存(2026-12-22 起,结束满 101 天整组清;此前是永久)正规PB `GuildTrialLobbyOriginal`、`GuildTrialLobbyConsents` 和公开 `GuildTrialLobbyView`。Original以独立 `initiator_player_id` 授权发起人，`roster` 是无符号升序的原player/account/revision集合；公开视图可适配发起人在首位，显示下标没有授权含义。Consents是正规wrapper，只有本人携原会话、同全P核当前仍等于固定邀请原owner时才能追加。重试不能替换或补抓当前owner，账号ABA也拒绝。账号只存在私有列，不发送到公开TrialLobby视图。
 
 建房使用既有全局guild号源发唯一lobby ID，不再使用Redis INCR。创建、同意、拒绝、到期与准备开战均在完整角色P无符号升序前缀后取G、真实lobby与slot；同一P保护所有涉及该角色的跨域写，逐表复核不以远端预检替代提交。`guild_trial_lobby_slot(player_id)` 指向真实大厅；`lobby_id=0` 是永久已结清墓碑，cooldown只限制业务发起频率。只有实际大厅4=ENDED可重用，孤儿/未知状态和缺表均拒绝；Redis丢失不影响邀请、同意、启动、占位。
 
@@ -2540,7 +2544,7 @@ P之前使用 `shared/placement.LockRoleRoutes` 唯一路由前缀：SQL meta→
 
 解散后正常结束不能误把Match F4当结束证明：F4仍是READY，正常结果不必把它改成5。既有受信Kafka/结果记录消费者在任何Poison或销账之前，先核非0完成时间、真实终局outcome、原dungeon、完整activity上下文、team0严格等于永久原roster，逃跑/死亡集合只能为其子集。坏结果不销账、不清占位，等待完整原件或显式人工恢复；此校验不替代部署的Kafka/结果存储认证。G已不存在时，只消费这份绑定原件的真实终局，同完整P关闭launch/role/lobby/slot，不补造G/T、不发任何奖励；旧终局重复只能命中旧墓碑，不能清玩家此后新大厅的slot。
 
-两个尚未许可远端Start的窗口另有明确终局：PENDING到期；全员同意state2后进程崩在Prepare之前。后台每轮按 `(state,lobby_id)` 索引各取四项、共八项keyset，单轮大厅预算两秒、失败也推进。只有同完整P/G/lobby锁内期限已到且永久 `guild_trial_launch` 确实无行，才能写lobby4/slot0永久取消墓碑；迟到Prepare同锁见4拒绝，因此无任何Start许可可越过墓碑。已有任何launch（包括未知状态）绝不走此路，不以缺Match票推断结束。
+两个尚未许可远端Start的窗口另有明确终局：PENDING到期；全员同意state2后进程崩在Prepare之前。后台每轮按 `(state,lobby_id)` 索引各取四项、共八项keyset，单轮大厅预算两秒、失败也推进。(2026-12-22 修订:这样轮着看,没过期的也要一个个看过去,开着的房间越多,过期的那间等得越久,成员一直显示「正忙」。现在大厅带一列 `due_ms`,后台只读到期的,先到期的先收,一轮至多 32 个、预算五秒;写下开局原件的事务把它置 0,从此只由原件的终局来关。见[横向扩展设计](../horizontal-scale-logical-db.md) §8.7「只增不减的表要有保留期」。)只有同完整P/G/lobby锁内期限已到且永久 `guild_trial_launch` 确实无行，才能写lobby4/slot0永久取消墓碑；迟到Prepare同锁见4拒绝，因此无任何Start许可可越过墓碑。已有任何launch（包括未知状态）绝不走此路，不以缺Match票推断结束。
 
 这种仅撤销未许可动作的方向使用当前完整P/route锁保护，但不要求当前owner仍等于旧邀请owner，否则历史owner变化可令过期待清理永远停住。它只按原lobbyID和固定原件证明无launch并CAS仍指向旧ID的slot，绝不覆盖新slot、不补抓新owner为旧consent授权。新同意、Prepare、LAUNCHED确认仍严格核固定旧owner，真实launch的终局仍须正证明。
 

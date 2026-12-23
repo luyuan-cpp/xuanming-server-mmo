@@ -13,10 +13,15 @@ docs/design/tip-code-axis.md §2.11：
      2020 LoginDataSerializeFailed → LoginCreatePlayerBusy / LoginAccountDeletionBusy / 2029
      3022 CheckEnterSceneCreator   → 3007(只有 Python 版单机模式发过)
      6006 BagItemNotStacked        → 6014 BagInsufficientBagSpace
-3. NEW：4 个新码接在各自组的末尾，号由导表器发(脚本不写号)。
+3. NEW：新码接在各自组的末尾，号由导表器发(脚本不写号)。
+
+2026-12-18 追加两个 NEW：login 的 Login 有两处拒绝原先回 2015 LoginUnknownError(fault=1)，每来一次都记成服务端故障、
+打告警，可这两处都是客户端那一侧的事，按 §2.9 的判定原则不算故障。改发两个不标 fault 的专用码：
+     LegacyGateLoginEnabled 关掉以后，gate 上的口令 / 第三方凭据首认证 → LoginLegacyGateLoginDisabled
+     这条连接的 gate 票据是发给别的账号的                         → LoginGateTicketAccountMismatch
 
 写之前逐个对 state 核对号，对不上就中止(表被别人改过，按名字写可能写错行)；B 列已有别的文案也中止，不覆盖。
-保存前核对文件在载入后没被别的窗口改过(同 tournament_level_tip_xlsx_patch.py)，写完读回逐格比对。
+先写同目录的临时文件并落盘，核对原表在载入后没被别的窗口改过，再原子替换(data/AGENTS.md)；写完读回逐格比对。
 幂等：已是目标内容就只报告、不改文件。
 
 用法(仓库根目录)：python tools/scripts/tip_missing_text_xlsx_patch.py [--dry-run]
@@ -27,11 +32,11 @@ docs/design/tip-code-axis.md §2.11：
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 
 import openpyxl
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TIP_XLSX = REPO_ROOT / "data" / "tip" / "Tip.xlsx"
@@ -96,6 +101,11 @@ NEW: list[tuple[str, str, str, int | None, str]] = [
      "This channel is currently unavailable. Please select another channel."),
     ("scene_error", "SceneChannelSwitchCooldown", "切线冷却中，请稍后再试", None,
      "Channel switch on cooldown. Please try again later."),
+    # 2026-12-18
+    ("login_error", "LoginLegacyGateLoginDisabled", "当前客户端的登录方式已停用，请更新客户端", None,
+     "This client's login method is no longer supported. Please update the client."),
+    ("login_error", "LoginGateTicketAccountMismatch", "连接凭证与当前账号不符，请重新登录", None,
+     "This connection's ticket does not match the account. Please log in again."),
 ]
 
 # (号, 码名)：删掉这一行，号在 state 里留作墓碑。
@@ -178,16 +188,9 @@ def state_ids() -> dict[str, int]:
     return {name: int(code) for g in groups.values() for name, code in g["ids"].items()}
 
 
-def digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def save_and_verify(wb, ws, path: Path, loaded: str) -> None:
     expected = snapshot(ws)
-    # 整表写回会抹掉别人在这期间的改动，所以载入后文件变过就什么都不写。
-    if digest(path) != loaded:
-        raise SystemExit(f"{path.name} was changed by another process after this script loaded it; nothing was written, rerun this script")
-    wb.save(path)
+    save_unless_changed(wb, path, loaded)
     if snapshot(openpyxl.load_workbook(path).worksheets[0]) != expected:
         raise SystemExit(f"{path.name}: read-back differs from the intended edit; restore the file from git and investigate")
 
@@ -198,7 +201,7 @@ def patch_tip(dry_run: bool) -> None:
         if ids.get(name) != code:
             raise SystemExit(f"tip state maps {name} to {ids.get(name)}, expected {code}; the table moved on, recheck before patching")
 
-    loaded = digest(TIP_XLSX)
+    loaded = file_digest(TIP_XLSX)
     wb = openpyxl.load_workbook(TIP_XLSX)
     ws = wb.worksheets[0]
     rows = code_rows(ws, TIP_BEGIN_ROW)
@@ -247,7 +250,7 @@ def patch_tip(dry_run: bool) -> None:
 
 
 def patch_tip_text(dry_run: bool) -> None:
-    loaded = digest(TIP_TEXT_XLSX)
+    loaded = file_digest(TIP_TEXT_XLSX)
     wb = openpyxl.load_workbook(TIP_TEXT_XLSX)
     ws = wb.worksheets[0]
     if [text_of(ws.cell(1, c).value) for c in (1, 2, 3)] != ["tip_name", "en", "comment"]:

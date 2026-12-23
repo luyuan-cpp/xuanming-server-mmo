@@ -101,6 +101,7 @@ on:
       - "cpp/libs/engine/muduo_windows/src/muduo/net/TcpServer.*"
       - "tools/archived/muduo_linux_overlay/muduo/net/TcpServer.*"
       - "third_party/muduo/muduo/net/TcpServer.*"
+      - "cpp/libs/engine/core/node/system/etcd/muduo_etcd_transport.h"
       - "cpp/libs/engine/core/node/system/node/process_fd_metrics.h"
       - "cpp/nodes/gate/handler/rpc/connection_admission.*"
       - "cpp/nodes/gate/handler/rpc/client_session_handler.cpp"
@@ -127,6 +128,12 @@ on:
       - "go/content_guard/internal/lexstore/watcher.go"
       - "go/content_guard/etc/content_guard.yaml"
       - "robot/etc/*_smoke*.yaml"
+      - "generated/tables/world.json"
+      - "robot/guild_economy_smoke.go"
+      - "generated/tables/guilddonate.json"
+      - "generated/tables/guildlevel.json"
+      - "generated/tables/guildshop.json"
+      - "generated/tables/item.json"
       - "go/login/internal/logic/clientplayerlogin/entergamelogic.go"
       - "go/login/internal/logic/clientplayerlogin/enter_scene_retry.go"
       - "go/scene_manager/internal/logic/enterscenelogic.go"
@@ -141,6 +148,15 @@ on:
       # 冒烟门禁的契约用例(smoke_gate.tests.ps1「日志原文」)核对 go-kafka-group-not-joined 认的那句仍是 group_lag.go 里
       # 入组持续失败时打的 error 文案:只改了措辞,消费组一直入不了组也不判红,要在这次推送上就红
       - "go/shared/kafkautil/group_lag.go"
+      # 同一份用例「反复变慢」核对慢请求的事件名和字段名:改了名,门禁就再也数不出反复变慢的接口
+      - "go/shared/serverbase/interceptor.go"
+      # scene_manager 的契约用例直接读这几份 Go 源码:scene_manager_leader_candidacy_alerts_contract 与
+      # scene_manager_agones_gone_registration_contract 读 main 的接线,后者还读 AgonesConfig 的字段名;
+      # k8s_deploy_contract.tests.ps1「Agones」读 GameServer 选择器的标签键(要与 Fleet 模板上的一致)。
+      # 只改了这几份(删掉接线、改了配置键或标签键)也要在这次推送上就红
+      - "go/scene_manager/scene_manager_service.go"
+      - "go/scene_manager/internal/config/config.go"
+      - "go/scene_manager/internal/agones/k8s_allocator.go"
   pull_request:
     branches: [main]
     paths:
@@ -245,6 +261,7 @@ on:
       - "tools/archived/muduo_linux_overlay/muduo/net/TcpServer.*"
       - "third_party/muduo/muduo/net/TcpServer.*"
       # C++ 节点 fd 与 accept 降级指标的名字:告警规则按名字引用,由 cpp_node_resource_alerts_contract.tests.ps1 对照
+      - "cpp/libs/engine/core/node/system/etcd/muduo_etcd_transport.h"
       - "cpp/libs/engine/core/node/system/node/process_fd_metrics.h"
       # gate 连接准入的指标名、拒绝原因与装配(准入回调、指标登记、关源):告警规则按名字引用,
       # 少接一行就整个不生效,由 gate_connection_alerts_contract.tests.ps1 对照源码
@@ -287,6 +304,16 @@ on:
       # 一键冒烟门禁的契约用例(smoke_gate.tests.ps1「场景清单」)直接读 robot/etc 下的冒烟配置:
       # 新增一个 *_smoke*.yaml 却没归进门禁的运行清单或排除清单,要在这次推送上就红
       - "robot/etc/*_smoke*.yaml"
+      # 同一组契约用例的「场景配置」核对冒烟配置点名的地图都还在世界表里:删地图的提交只动世界表、不动 robot/etc,
+      # 所以世界表变了也要跑(2026-12-16 删 2、3 号图之后 team_smoke 的换图候选没跟着改,门禁红了才发现)
+      - "generated/tables/world.json"
+      # 「帮会经济」核对经济冒烟里写死的期望值和帮会三张表、物品表一致:改表的提交只动 generated/tables,
+      # 所以这几张表变了也要跑(2026-11-26 重做帮会数值之后经济冒烟没跟着改,12-18 跑门禁才红出来)
+      - "robot/guild_economy_smoke.go"
+      - "generated/tables/guilddonate.json"
+      - "generated/tables/guildlevel.json"
+      - "generated/tables/guildshop.json"
+      - "generated/tables/item.json"
       # 故障演练的契约用例(fault_drill_judgement.tests.ps1「日志原文」)逐字核对判定认的日志、战斗服故障点的原文与机器人阶段文件名
       # 仍在这几份源码里(故障点还读 cpp/nodes/battle/main.cpp,上面已列):只改了措辞,演练会一直判「没走到」或超时,要在这次推送上就红
       - "go/login/internal/logic/clientplayerlogin/entergamelogic.go"
@@ -303,6 +330,15 @@ on:
       # 冒烟门禁的契约用例(smoke_gate.tests.ps1「日志原文」)核对 go-kafka-group-not-joined 认的那句仍是 group_lag.go 里
       # 入组持续失败时打的 error 文案:只改了措辞,消费组一直入不了组也不判红,要在这次推送上就红
       - "go/shared/kafkautil/group_lag.go"
+      # 同一份用例「反复变慢」核对慢请求的事件名和字段名:改了名,门禁就再也数不出反复变慢的接口
+      - "go/shared/serverbase/interceptor.go"
+      # scene_manager 的契约用例直接读这几份 Go 源码:scene_manager_leader_candidacy_alerts_contract 与
+      # scene_manager_agones_gone_registration_contract 读 main 的接线,后者还读 AgonesConfig 的字段名;
+      # k8s_deploy_contract.tests.ps1「Agones」读 GameServer 选择器的标签键(要与 Fleet 模板上的一致)。
+      # 只改了这几份(删掉接线、改了配置键或标签键)也要在这次推送上就红
+      - "go/scene_manager/scene_manager_service.go"
+      - "go/scene_manager/internal/config/config.go"
+      - "go/scene_manager/internal/agones/k8s_allocator.go"
   workflow_dispatch:
 
 permissions:

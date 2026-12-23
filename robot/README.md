@@ -68,6 +68,7 @@ transport:
 | `attribute-smoke`、`pet-smoke` | 属性加点、宠物 |
 | `pet-acquisition-smoke` | 本地开发服普通宠物获取：每次独立新测试账号，商店22种报价、购买扣款/重试幂等、野外config4直连捕捉、持久结算及重登回执验证（`etc/pet_acquisition_smoke.yaml`）；GM仅准备测试等级与银两 |
 | `equip-smoke`、`equip-forge-smoke` | 装备随机属性与穿脱;装备强化、宝石镶嵌与取下(两条冒烟各用各的账号,强化不可逆) |
+| `craft-proxy-smoke` | 找宗师代制技能书:每次两个新账号,一个用 GM 发的残页和银两亲自制书到宗师档并开摊,另一个下单;核没开摊 / 不存在的宗师被拒、愿付上限低于报价被拒、宗师下线后按摊位目录里的条款成交(署名与扣款)、原样重发按重放作答、收摊后被拒(`etc/craft_proxy_smoke.yaml`;GM 只用来备料,scene 要是 dev 运行模式) |
 | `chat-smoke`、`friend-smoke`、`guild-smoke`、`team-smoke`、`trade-smoke` | 聊天、好友、帮会、组队、交易 |
 | `mail-smoke` | 邮件:直连 MailAdmin 发系统 / 定向 / 带附件三封,两区读信、删信、领取未开放与 S2C 方法不可调(`etc/mail_smoke.yaml`;mail 与 robot 要拿到同一个 `MMORPG_MAIL_ADMIN_TOKEN`,取法见该文件头) |
 | `rank-smoke` | 排行榜:两区各一人跨区打一局 1V1,轮询到写榜后核分数方向、名次、跨区名字补全与未上榜的 self;可选核 gate 限流(`etc/rank_smoke.yaml`;前提是本机 match 打开评分快照发布,见该文件头) |

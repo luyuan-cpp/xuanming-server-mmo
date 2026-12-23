@@ -129,6 +129,42 @@ func TestRequireClusteredPrimaryKeys(t *testing.T) {
 	}
 }
 
+// RequireEveryTableClustered(各逻辑库迁移的最后一步):MySQL 上只读一次版本;TiDB 上整库读一次布局,
+// 视图不算,非聚簇的表(TiDB 把没有主键的表也报成 NONCLUSTERED)全部按名字报出来,一条语句都不执行。
+func TestRequireEveryTableClustered(t *testing.T) {
+	tidb := []driver.Value{"8.0.11-TiDB-v8.5.2", "TiDB Server"}
+	run := func(conn *catalogFakeConn) error {
+		db := sql.OpenDB(&catalogFakeConnector{conn: conn})
+		defer db.Close()
+		return RequireEveryTableClustered(context.Background(), db, "game_1")
+	}
+	legacyRows := [][]driver.Value{
+		{"player_store", "BASE TABLE", "CLUSTERED"},
+		{"legacy_b", "BASE TABLE", "NONCLUSTERED"},
+		{"some_view", "VIEW", "NONCLUSTERED"},
+		{"legacy_a", "BASE TABLE", "NONCLUSTERED"},
+	}
+
+	onMySQL := &catalogFakeConn{tableLayouts: legacyRows}
+	if err := run(onMySQL); err != nil || len(onMySQL.queries) != 1 {
+		t.Fatalf("MySQL must only be asked for its version: err=%v queries=%q", err, onMySQL.queries)
+	}
+
+	clustered := &catalogFakeConn{version: tidb, tableLayouts: [][]driver.Value{
+		{"player_store", "BASE TABLE", "CLUSTERED"}, {"some_view", "VIEW", "NONCLUSTERED"},
+	}}
+	if err := run(clustered); err != nil || len(clustered.queries) != 2 || clustered.argLens[1] != 1 || len(clustered.execs) != 0 {
+		t.Fatalf("a database whose tables are all clustered must pass with one read of the whole database: err=%v queries=%q execs=%q", err, clustered.queries, clustered.execs)
+	}
+
+	legacy := &catalogFakeConn{version: tidb, tableLayouts: legacyRows}
+	err := run(legacy)
+	if err == nil || !strings.Contains(err.Error(), "legacy_a, legacy_b") || strings.Contains(err.Error(), "player_store") ||
+		strings.Contains(err.Error(), "some_view") || len(legacy.execs) != 0 {
+		t.Fatalf("every non-clustered table must be reported by name, clustered tables and views must not: err=%v execs=%q", err, legacy.execs)
+	}
+}
+
 // requireSchemaOnlyStatements 核这些 SPLIT 过迁移账号的语句白名单,而写者账号发不了。
 func requireSchemaOnlyStatements(t *testing.T, statements []string) {
 	t.Helper()

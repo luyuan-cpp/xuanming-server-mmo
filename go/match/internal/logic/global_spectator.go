@@ -138,7 +138,7 @@ func globalWatchBattle(l *WatchBattleLogic, in *pb.WatchBattleRequest, player ui
 // globalWatch 先占定请求头，再按意图状态续做：已关闭回持久化原因；已绑定原件沿原件续推；
 // 尚未发出 Add 的先选场、核会话并落原件。最后按当前占用给结论。
 func (l *WatchBattleLogic) globalWatch(in *pb.WatchBattleRequest, player uint64) globalWatchResult {
-	if _, err := releaseFinishedTicket(l.ctx, l.svcCtx, player); err != nil {
+	if _, err := releaseFinishedTickets(l.ctx, l.svcCtx, player); err != nil {
 		return globalWatchFailure(err)
 	}
 	// 在读取current、清退旧op或选择随机战场之前，占定不可回退的原请求头。

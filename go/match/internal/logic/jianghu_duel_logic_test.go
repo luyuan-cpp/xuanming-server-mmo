@@ -2,6 +2,7 @@ package logic
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 	"testing"
@@ -42,6 +43,7 @@ type fakeJianghuStore struct {
 	grudges       map[[3]uint64]*matchpb.JianghuGrudgeEntry
 	dismissed     map[[3]uint64]bool
 	appliedBattle map[uint64]bool
+	teamErr       error // 非空时读队伍一律失败
 }
 
 func newFakeJianghuStore() *fakeJianghuStore {
@@ -134,7 +136,7 @@ func (f *fakeJianghuStore) UpdateJianghuDuelInvite(_ context.Context, rec *match
 	return true, nil
 }
 
-func (f *fakeJianghuStore) MutateJianghuDuelInvite(_ context.Context, duelInviteID uint64, mutate func(*matchpb.MatchJianghuDuelInvitationRecord, func(uint64, uint64) (bool, error)) (bool, error)) (*matchpb.MatchJianghuDuelInvitationRecord, error) {
+func (f *fakeJianghuStore) MutateJianghuDuelInvite(ctx context.Context, duelInviteID uint64, mutate func(*matchpb.MatchJianghuDuelInvitationRecord, authority.JianghuInviteTx) (bool, error)) (*matchpb.MatchJianghuDuelInvitationRecord, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	cur, ok := f.invites[duelInviteID]
@@ -153,7 +155,9 @@ func (f *fakeJianghuStore) MutateJianghuDuelInvite(_ context.Context, duelInvite
 		}
 		return false, nil
 	}
-	commit, err := mutate(cp, checkBusy)
+	commit, err := mutate(cp, authority.JianghuInviteTx{TargetBusy: checkBusy, TeamMembers: func(captainID uint64) (uint64, uint64, []uint64, error) {
+		return f.LoadTeamMemberIDs(ctx, captainID)
+	}})
 	if err != nil {
 		return proto.Clone(cp).(*matchpb.MatchJianghuDuelInvitationRecord), err
 	}
@@ -302,6 +306,9 @@ func (f *fakeJianghuStore) DismissJianghuGrudge(_ context.Context, playerID, own
 func (f *fakeJianghuStore) LoadTeamMemberIDs(_ context.Context, captainID uint64) (uint64, uint64, []uint64, error) {
 	f.teamMu.Lock()
 	defer f.teamMu.Unlock()
+	if f.teamErr != nil {
+		return 0, 0, nil, f.teamErr
+	}
 	if t, ok := f.teams[captainID]; ok {
 		return t.teamID, t.leaderID, append([]uint64(nil), t.members...), nil
 	}
@@ -518,6 +525,41 @@ func TestJianghuDuel_3v3TwoStageTeamConfirmAndDeclineAbort(t *testing.T) {
 }
 
 // 昵称没查到时服务端不拼兜底名:战书里留空,占位由客户端显示;全服公告一份正文发给所有人、补不了占位,缺名字就不播。
+// 确认时读队伍失败:战书原样留着,回「服务繁忙」,再点一次照常确认。原来当成「队伍变了」,一次读失败就把战书作废。
+func TestJianghuDuel_TeamReadFailureKeepsTheInvite(t *testing.T) {
+	origNow, origAvail, origPush := jianghuNowMsFn, checkJianghuPlayersAvailableFn, pushJianghuToPlayerFn
+	defer func() {
+		jianghuNowMsFn, checkJianghuPlayersAvailableFn, pushJianghuToPlayerFn = origNow, origAvail, origPush
+	}()
+	jianghuNowMsFn = func() uint64 { return 1_730_000_000_000 }
+	checkJianghuPlayersAvailableFn = func(*svc.ServiceContext, []uint64, []uint64) uint32 { return 0 }
+	pushJianghuToPlayerFn = func(context.Context, *svc.ServiceContext, uint64, uint32, proto.Message) error { return nil }
+	store := newFakeJianghuStore()
+	store.setTeam(10, 1001, 1002, 1003)
+	store.setTeam(20, 2001, 2002, 2003)
+	svcCtx := &svc.ServiceContext{JianghuStore: store, FriendClient: &fakeFriendClient{}, BattleIDGen: &seqIDGen{next: 100}}
+	created, _ := NewJianghuLogic(withPlayerSession(1001), svcCtx).CreateJianghuDuelInvite(&matchpb.CreateJianghuDuelInviteRequest{
+		TargetPlayerId: 2001, WritTier: matchpb.JianghuWritTier_JIANGHU_WRIT_TIER_SILVER,
+	})
+	if created.GetErrorMessage().GetId() != 0 {
+		t.Fatalf("create: %v", created.GetErrorMessage())
+	}
+	confirm := func() uint32 {
+		resp, _ := NewJianghuLogic(withPlayerSession(1002), svcCtx).ConfirmJianghuDuelMember(&matchpb.ConfirmJianghuDuelMemberRequest{
+			DuelInviteId: created.GetInvite().GetDuelInviteId(), Agree: true,
+		})
+		return resp.GetErrorMessage().GetId()
+	}
+	store.teamErr = errors.New("team table unreachable")
+	if got := confirm(); got != constants.ErrJianghuServiceBusy {
+		t.Fatalf("team read failure: got tip %d, want service busy", got)
+	}
+	store.teamErr = nil
+	if got := confirm(); got != 0 {
+		t.Fatalf("the invite must survive a failed read, got tip %d", got)
+	}
+}
+
 func TestJianghuDuel_MissingNamesStayEmptyAndSkipWorldNotice(t *testing.T) {
 	if name := NewJianghuLogic(context.Background(), &svc.ServiceContext{}).resolveDisplayNames([]uint64{1001})[1001]; name != "" {
 		t.Fatalf("server must not invent a display name, got %q", name)

@@ -8,8 +8,8 @@
 //
 // 证据只认已提交账本(判据在 go/shared/assetop/manual_evidence.go,trade 与 guild 共用一份):判 applied / aborted 之前,
 // 工具先经 data_service.GetPlayerAssetOpLedger 读这名玩家已提交的资产账本(player_store,写权行和账本出自同一次读),
-// 账本说不清的一律不终结。scene 流水只是线索:2026-11-05 之前它在内存改动时就发出、早于存盘提交,之后改成提交后才发,
-// 但发送失败只打日志 —— 有流水最多说明已提交,没流水证明不了没应用。
+// 账本说不清的一律不终结。scene 流水只是线索:2026-11-11 起它与存档在同一个事务里写进发件箱(docs/design/player-audit-outbox.md),
+// 有流水最多说明已提交;但转发会积压,scene 一侧也会丢个别记录(同文 §5.6)—— 没流水证明不了没应用。
 //   - applied:账本记这个 seq 已应用(全额),收据与这一行的请求逐字节一致;
 //   - aborted:账本记已拒绝(含中止占位)且收据一致;或者写权行已释放、账本没见过这个 seq,且这一行「安静」——
 //     现在没人持租约、距最后一次可能的发送超过安全间隔。「安静」是拿本机的钟判的,本工具不核钟(可能在集群外跑),
@@ -87,34 +87,38 @@ const (
 	logServiceName = "trade-assetopfix"
 )
 
-const usageText = `assetopfix:交易资产指令(trade_asset_op)卡死行的人工终结工具
+const usageText = `usage: assetopfix -f etc/trade.yaml list [-min-age-min 60] [-limit 50]
+       assetopfix -f etc/trade.yaml resolve -op <op_id> -as applied|aborted -operator <name> -reason <basis> \
+           -confirm <op_id> -txlog-checked [-force]
 
-用法:
-  assetopfix -f etc/trade.yaml list [-min-age-min 60] [-limit 50]
-  assetopfix -f etc/trade.yaml resolve -op <op_id> -as applied|aborted -operator <名字> -reason <依据> \
-      -confirm <op_id> -txlog-checked [-force]
+assetopfix finalizes stuck trade asset op (trade_asset_op) rows by hand.
 
-证据只认玩家已提交的资产账本(经 data_service.GetPlayerAssetOpLedger 读 player_store),不认交易流水:
-有流水最多说明已提交,没流水证明不了没应用(提交之后发送可能失败)。
-  -as applied:账本记这个 seq 已应用(全额),收据与这一行的请求一致;
-  -as aborted:账本记已拒绝且收据一致;或写权行已释放、账本没见过这个 seq,且现在没人持租约、
-              距最后一次可能的发送超过 30 分钟(终结时若有人领过这一行,本次作废)。
-              按后一条终结之前,工具先在本机等一个观察窗口(两倍重投租约,至少 1 分钟)再读一次行与账本,
-              期间被领过、排过就不终结(退出码 3),重跑即可。
-  账本说不清的行(滑出窗口、纪元对不上、收据不是这一条请求、玩家还在某个 scene 上、部分发放)本工具一律不终结,
-  留在 PENDING 由卡死行告警进入逐件核对。
+The only evidence is the player's committed asset ledger (player_store, read through data_service.GetPlayerAssetOpLedger), not the
+transaction log: a log record is written to the audit outbox in the same transaction as the save, so it at most shows that the op was
+committed; its absence does not prove that the op was never applied (the relay can lag, and scene can drop individual records).
+  -as applied: the ledger records this seq as applied (in full) and the receipt matches this row's request;
+  -as aborted: the ledger records it as rejected and the receipt matches; or the owner row is released, the ledger has never seen this
+               seq, nobody holds the lease now and the last possible send was more than 30 minutes ago (if someone claims the row
+               before finalizing, this run is void).
+               Before finalizing on the latter ground, the tool waits one observation window on the local clock (twice the
+               redelivery lease, at least 1 minute) and reads the row and the ledger again; if the row was claimed or rescheduled
+               meanwhile it does not finalize (exit code 3), just rerun.
+  Rows the ledger cannot settle (slid out of the window, epoch mismatch, receipt of another request, player still on a scene, partial
+  grant) are never finalized; they stay PENDING and the stuck-row alert sends them to case-by-case review.
 
-resolve 的前置条件(任一不满足即拒绝,不改任何数据):
-  行存在且为 PENDING;创建早于 30 分钟前;
-  last_outcome = UNKNOWN(0) 且 attempts >= 10(-force 只跳过这一条,证据照查);
-  已提交账本支持所选结局;
-  -confirm 与 -op 相同(二次确认);
-  带 -txlog-checked(不带则打印核对清单后退出)。
+resolve preconditions (any one unmet refuses and changes nothing):
+  the row exists and is PENDING; it was created more than 30 minutes ago;
+  last_outcome = UNKNOWN(0) and attempts >= 10 (-force skips only this one; evidence is still checked);
+  the committed ledger supports the chosen outcome;
+  -confirm equals -op (second confirmation);
+  -txlog-checked is given (without it the tool prints the checklist and exits).
 
-隔离之后仍 PENDING 的托管扣款不要终结:资产通道会用同一个 seq 改发 Abort,等它定论(手册 §4.1)。
-维护排空期间不要运行。
+Do not finalize an escrow debit that is still PENDING after quarantine: the asset channel resends the same seq as an Abort; wait for
+it to settle (trade-commerce-quarantine-runbook.md §4.1).
+Do not run during a maintenance drain.
 
-退出码:0 成功;1 执行出错(含读不到已提交账本);2 参数 / 前置条件 / 证据不满足;3 行已不在 PENDING 或读证据之后被人领过,未做改动。
+Exit codes: 0 success; 1 execution error (including failing to read the committed ledger); 2 arguments, preconditions or evidence not
+met; 3 the row is no longer PENDING or someone claimed it after the evidence was read, nothing changed.
 `
 
 // opStore 是工具对 AssetOpRepo 的依赖面,测试用假实现替换。人工终结只走带见证的 CAS。
@@ -143,7 +147,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	global := flag.NewFlagSet("assetopfix", flag.ContinueOnError)
 	global.SetOutput(stderr)
 	global.Usage = func() { fmt.Fprint(stderr, usageText) }
-	configFile := global.String("f", "etc/trade.yaml", "trade 服务的配置文件(与服务进程同一份)")
+	configFile := global.String("f", "etc/trade.yaml", "trade service config file (the same one the service process uses)")
 	if err := global.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return exitOK
@@ -292,8 +296,8 @@ type listOptions struct {
 func parseList(args []string, stderr io.Writer) (listOptions, bool) {
 	fs := flag.NewFlagSet("list", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	minAge := fs.Int("min-age-min", listDefaultMinAgeMin, "只列创建早于这么多分钟之前的 PENDING 行")
-	limit := fs.Int("limit", listDefaultLimit, fmt.Sprintf("最多列多少行(1..%d)", listMaxLimit))
+	minAge := fs.Int("min-age-min", listDefaultMinAgeMin, "only list PENDING rows created more than this many minutes ago")
+	limit := fs.Int("limit", listDefaultLimit, fmt.Sprintf("maximum rows to list (1..%d)", listMaxLimit))
 	if err := fs.Parse(args); err != nil {
 		return listOptions{}, false
 	}
@@ -397,13 +401,13 @@ type resolveOptions struct {
 func parseResolve(args []string, stderr io.Writer) (resolveOptions, bool) {
 	fs := flag.NewFlagSet("resolve", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	opID := fs.Uint64("op", 0, "要终结的 op_id")
-	as := fs.String("as", "", "人工判定的结局:applied(已提交账本证实已应用)或 aborted(已提交账本证实已拒绝或从未应用)")
-	operator := fs.String("operator", "", "操作人(写进 resolved_by,≤64 字)")
-	reason := fs.String("reason", "", "判定依据(写进 resolve_reason,≤191 字),例如工单号 + 账本证据结论")
-	confirm := fs.Uint64("confirm", 0, "二次确认:必须与 -op 相同")
-	txlogChecked := fs.Bool("txlog-checked", false, "已按核对清单核对过(结论以工具读到的已提交账本为准,流水只作线索)")
-	force := fs.Bool("force", false, "跳过\"last_outcome=UNKNOWN 且 attempts>=10\"这一条前置(其余前置与证据照查)")
+	opID := fs.Uint64("op", 0, "op_id to finalize")
+	as := fs.String("as", "", "outcome judged by hand: applied (the committed ledger proves it applied) or aborted (the committed ledger proves it was rejected or never applied)")
+	operator := fs.String("operator", "", "operator name (written to resolved_by, at most 64 characters)")
+	reason := fs.String("reason", "", "basis of the judgment (written to resolve_reason, at most 191 characters), e.g. the ticket number and the ledger evidence conclusion")
+	confirm := fs.Uint64("confirm", 0, "second confirmation: must equal -op")
+	txlogChecked := fs.Bool("txlog-checked", false, "the checklist has been worked through (the conclusion rests on the committed ledger the tool reads; the transaction log is only a lead)")
+	force := fs.Bool("force", false, "skip the \"last_outcome=UNKNOWN and attempts>=10\" precondition (the other preconditions and the evidence are still checked)")
 	if err := fs.Parse(args); err != nil {
 		return resolveOptions{}, false
 	}

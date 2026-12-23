@@ -238,6 +238,14 @@ struct SkillClone_pool_maskComp {
     uint32_t value;
 };
 
+struct SkillPvp_damage_pctComp {
+    uint32_t value;
+};
+
+struct SkillPet_pvp_value_pctComp {
+    uint32_t value;
+};
+
 struct SkillSkill_typeComp {
     std::span<const uint32_t> values;
 };
@@ -426,6 +434,12 @@ inline SkillBan_pool_categoryComp MakeSkillBan_pool_categoryComp(const SkillTabl
 }
 inline SkillClone_pool_maskComp MakeSkillClone_pool_maskComp(const SkillTable& row) {
     return { row.clone_pool_mask() };
+}
+inline SkillPvp_damage_pctComp MakeSkillPvp_damage_pctComp(const SkillTable& row) {
+    return { row.pvp_damage_pct() };
+}
+inline SkillPet_pvp_value_pctComp MakeSkillPet_pvp_value_pctComp(const SkillTable& row) {
+    return { row.pet_pvp_value_pct() };
 }
 inline SkillSkill_typeComp MakeSkillSkill_typeComp(const SkillTable& row) {
     const auto& rf = row.skill_type();

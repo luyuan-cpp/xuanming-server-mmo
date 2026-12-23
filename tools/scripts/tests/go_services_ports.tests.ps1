@@ -190,6 +190,29 @@ try {
             [IO.File]::WriteAllText($sourcePath, $original)
         }
     }
+    Test-Case '监控端口落进保留区间或已被占用时往后挪并写进派生配置,不拦起服' {
+        # 2026-12-18 第二区 login 的监控端口 10101 落在保留区间里:进程照常起来,只在日志里打一行 bind 失败,整轮没有指标。
+        Reset-TestState
+        $script:ExcludedPortRanges = @(,@(10065, 10164))
+        $script:Listeners = @([pscustomobject]@{ LocalPort = 10230; OwningProcess = 4242 })
+        $savedZone = $Zone
+        $savedOffset = $ZonePortOffset
+        $sourcePath = Join-Path $GoRoot 'trade/etc/trade.yaml'
+        $original = [IO.File]::ReadAllText($sourcePath)
+        try {
+            [IO.File]::WriteAllText($sourcePath, "ListenOn: 127.0.0.1:50800`nZoneId: 1`nMetricsListenAddr: `":9230`"`nPrometheus:`n  Host: 127.0.0.1`n  Port: 9101`n  Path: /metrics`n")
+            $Zone = 990018; $ZonePortOffset = 1000
+            $reserved = @{ 10165 = 'z990018_match' }
+            $config = Resolve-InstanceConfig -Name trade -Info $ServiceCatalogue.trade -Index 1 -Total 1 -ReservedPorts $reserved
+            Assert-Equal '10166' (Get-YamlScalar -Path $config.FullPath -KeyPath 'Prometheus.Port').Value '10101 在保留区间里:跳过整个区间,再避开别的实例计划用的 10165'
+            Assert-Equal ':10231' (Get-YamlScalar -Path $config.FullPath -KeyPath 'MetricsListenAddr').Value '10230 已被别的进程监听:往后挪一个'
+            Assert-Equal 51800 $config.Port '服务自己的监听端口不受影响'
+            Assert-Equal $true ($reserved.ContainsKey(10166) -and $reserved.ContainsKey(10231)) '挪到的端口记进本批计划,后面的实例不会再选它'
+        } finally {
+            $Zone = $savedZone; $ZonePortOffset = $savedOffset
+            [IO.File]::WriteAllText($sourcePath, $original)
+        }
+    }
     Test-Case '常驻子进程不继承Match迁移凭据且父环境原样恢复' {
         Reset-TestState
         $savedUser = [Environment]::GetEnvironmentVariable('MATCH_MIGRATION_USER', 'Process')

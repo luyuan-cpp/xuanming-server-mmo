@@ -1,0 +1,30 @@
+name: 末尾热点索引守卫
+
+# 形状是「取值少的列 + 时间」的索引,全服写入永远落在末尾的一个 Region,加节点分不开;量小的时候测不出来。
+# 本 workflow 每次提交都跑 tools/scripts/check_hot_tail_indexes.py:proto 表选项和手写建表语句里每一条这种形状的键,
+# 都要分区、加片号列,或者登记一条说得出上界的理由。判定和红了怎么办都只写在该脚本的头注释里,这里不重复。
+# 只读仓库文件,不编译、不联网,秒级完成。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hot-tail-indexes:
+    name: 新索引的写入不能全挤在一个末尾
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 守卫自身的单元测试
+        run: python3 -m unittest discover -s tools/scripts/tests -p 'test_hot_tail_indexes*' -v
+
+      - name: 核对 proto 表选项与手写建表语句
+        run: python3 tools/scripts/check_hot_tail_indexes.py

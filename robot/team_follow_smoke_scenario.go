@@ -11,7 +11,7 @@ package main
 //	F3 可见性重建:B 收到 guid == A 的 ActorCreate,A 收到 guid == B 的 ActorCreate;
 //	F4 移动广播:A MoveStart(带速度)→ B 收到 entity == A、move_state=1、速度非零的 ActorMoveS2C;
 //	   A MoveStop → B 收到 move_state=0。反过来 B 动一次,A 同样收到;
-//	F6 请求归队(GetMyTeam{regroup},V.9):B 在 A 身边请求 → 2s 内不应瞬移;B 自己分步走开 >= 60(每步 16)→ 不请求就没有瞬移;
+//	F6 请求归队(GetMyTeam{regroup},V.9):B 在 A 身边请求 → 2s 内不应瞬移;B 沿 A 在 F1 走过的路倒着走开 >= 60 → 不请求就没有瞬移;
 //	   B 请求归队 → 15s 内收到 TeleportS2C(reason=5)、落点在 A 的位置 1 以内,在落点上报不被拉走;
 //	F5 A 解散。
 //
@@ -238,7 +238,7 @@ func RunTeamFollowSmoke(cfg *config.Config) {
 		gameobject.PlayerList.Delete(b.gc.PlayerId)
 		b.gc.Close()
 		bots = []*teamFollowSmokeBot{a}
-		posA, err = teamFollowSmokeWalkAway(a, posA, posB)
+		posA, _, err = teamFollowSmokeWalkAway(a, posA, posB)
 		if err != nil {
 			fail("C2-walk-away", "%v", err)
 		}
@@ -264,7 +264,8 @@ func RunTeamFollowSmoke(cfg *config.Config) {
 	}
 
 	// ---- F1:A 走开,直到与 B 水平相距 >= teamFollowSmokeSeparation ----
-	posA, err = teamFollowSmokeWalkAway(a, posA, posB)
+	var trailA []*component.Location
+	posA, trailA, err = teamFollowSmokeWalkAway(a, posA, posB)
 	if err != nil {
 		fail("F1-walk-away", "%v", err)
 	}
@@ -338,8 +339,10 @@ func RunTeamFollowSmoke(cfg *config.Config) {
 		func() *scene.TeleportS2C { return &scene.TeleportS2C{} }, nil); err == nil {
 		fail("F6-regroup-near", "B is right next to A (%.2f) yet was teleported after requesting regroup", teamFollowSmokeDistance(posB, posA))
 	}
-	// 走远:B 自己分步走开 60 以上(每步 16);不请求归队就没人拉他(这正是要补的缺口)。
-	posB, err = teamFollowSmokeWalkAway(b, posB, posA)
+	// 走远:B 自己分步走开 60 以上;不请求归队就没人拉他(这正是要补的缺口)。
+	// 沿 A 在 F1 走过的路倒着走:那条路的每一段服务器都接受过,另一头离 A 现在的位置至少 60。
+	// 2026-12-18 之前这里从 A 身边重新按八个方向找路,主城地图重建后 A 停的地方三面走不通,先试的方向把 B 带进死角,门禁红在这一步。
+	posB, err = teamFollowSmokeWalkBack(b, posB, posA, trailA)
 	if err != nil {
 		fail("F6-walk-away", "%v", err)
 	}
@@ -389,32 +392,58 @@ func RunTeamFollowSmoke(cfg *config.Config) {
 
 // teamFollowSmokeWalkAway 让 walker 离开 anchor 至少 teamFollowSmokeSeparation(anchor 那个人全程不动):
 // 八个方向依次试,沿一个方向从当前位置每步上报 teamFollowSmokeStride 远的点,以服务器裁决后的位置为准;
-// 走够了就返回,一步推进不到 teamFollowSmokeMinStepProgress(撞墙)或走满步数就换下一个方向。返回 walker 的新位置。
-func teamFollowSmokeWalkAway(walker *teamFollowSmokeBot, from, anchor *component.Location) (*component.Location, error) {
+// 走够了就返回,一步推进不到 teamFollowSmokeMinStepProgress(撞墙)或走满步数就换下一个方向。
+// 返回 walker 的新位置,以及从 from 起一路上服务器裁决过的位置(按走过的先后,第一个是 from):
+// 另一个人要离开这个落点时沿它倒着走(teamFollowSmokeWalkBack),不必在落点重新找路。
+func teamFollowSmokeWalkAway(walker *teamFollowSmokeBot, from, anchor *component.Location) (*component.Location, []*component.Location, error) {
 	directions := [][2]float64{{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {0.7071, 0.7071}, {-0.7071, 0.7071}, {0.7071, -0.7071}, {-0.7071, -0.7071}}
 	pos := from
+	trail := []*component.Location{from}
 	for _, dir := range directions {
 		for step := 0; step < teamFollowSmokeMaxStepsPerDirection; step++ {
 			if teamFollowSmokeDistance(pos, anchor) >= teamFollowSmokeSeparation {
-				return pos, nil
+				return pos, trail, nil
 			}
 			target := &component.Location{X: pos.GetX() + dir[0]*teamFollowSmokeStride, Y: pos.GetY() + dir[1]*teamFollowSmokeStride, Z: pos.GetZ()}
 			accepted, err := walker.reportPosition(target)
 			if err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 			progress := teamFollowSmokeDistance(accepted, pos)
 			pos = accepted
+			trail = append(trail, pos)
 			if progress < teamFollowSmokeMinStepProgress {
 				break
 			}
 		}
 		if teamFollowSmokeDistance(pos, anchor) >= teamFollowSmokeSeparation {
-			return pos, nil
+			return pos, trail, nil
 		}
 	}
-	return nil, fmt.Errorf("none of the 8 directions took %s away from %s by more than %.0f (stopped at %s): blocked by navigation all around?",
+	return nil, nil, fmt.Errorf("none of the 8 directions took %s away from %s by more than %.0f (stopped at %s): blocked by navigation all around?",
 		walker.name, teamFollowSmokeFormat(anchor), teamFollowSmokeSeparation, teamFollowSmokeFormat(pos))
+}
+
+// teamFollowSmokeWalkBack 让站在 anchor 旁边的 walker 沿 trail 倒着走,直到离开 anchor 至少 teamFollowSmokeSeparation。
+// trail 是另一个人走到 anchor 的那条路(teamFollowSmokeWalkAway 的返回):每一段服务器都接受过,另一头离 anchor 不少于
+// teamFollowSmokeSeparation,所以不依赖 anchor 周围哪个方向走得通。返回 walker 的新位置。
+func teamFollowSmokeWalkBack(walker *teamFollowSmokeBot, from, anchor *component.Location, trail []*component.Location) (*component.Location, error) {
+	pos := from
+	for i := len(trail) - 1; i >= 0; i-- {
+		if teamFollowSmokeDistance(pos, anchor) >= teamFollowSmokeSeparation {
+			return pos, nil
+		}
+		accepted, err := walker.reportPosition(trail[i])
+		if err != nil {
+			return nil, err
+		}
+		pos = accepted
+	}
+	if teamFollowSmokeDistance(pos, anchor) >= teamFollowSmokeSeparation {
+		return pos, nil
+	}
+	return nil, fmt.Errorf("walking the leader's %d-point trail backwards took %s only %.2f away from %s (stopped at %s), want >= %.0f: a segment the server accepted one way was refused the other way",
+		len(trail), walker.name, teamFollowSmokeDistance(pos, anchor), teamFollowSmokeFormat(anchor), teamFollowSmokeFormat(pos), teamFollowSmokeSeparation)
 }
 
 // teamFollowSmokeFormTeam:leader 建队 → member 申请 → leader 同意,返回 team_id。
@@ -926,6 +955,8 @@ func teamFollowSmokeWait[T proto.Message](bot *teamFollowSmokeBot, since int, me
 	newMsg func() T, pred func(T) bool) (T, error) {
 	var zero T
 	next := since
+	unmatched := 0
+	var lastUnmatched T
 	deadline := time.Now().Add(timeout)
 	for {
 		batch := bot.recordsSince(next)
@@ -941,9 +972,11 @@ func teamFollowSmokeWait[T proto.Message](bot *teamFollowSmokeBot, since int, me
 			if pred == nil || pred(msg) {
 				return msg, nil
 			}
+			unmatched, lastUnmatched = unmatched+1, msg
 		}
 		if !time.Now().Before(deadline) {
-			return zero, fmt.Errorf("message_id=%d account=%s %w(%s)", messageId, bot.account, errTeamSmokeTimeout, timeout)
+			return zero, fmt.Errorf("message_id=%d account=%s %w(%s); %s", messageId, bot.account, errTeamSmokeTimeout, timeout,
+				teamSmokeUnmatchedPushes(unmatched, lastUnmatched))
 		}
 		time.Sleep(teamSmokePollInterval)
 	}

@@ -94,6 +94,13 @@ _DESIGN_NOTE_PHRASES: tuple[str, ...] = (
 # Skill.prototype_code 的写法:A34、SP01、SS302。S 加两位数不算,那是「S10 赛季」这类赛季标签。
 _RE_INTERNAL_SKILL_CODE = re.compile(r"(?<![A-Za-z0-9])(?:[ABEGHOPT]\d{2}|SP\d{2}|SS\d{3,4})(?![A-Za-z0-9])")
 
+# 译文格式(2026-12-18,清理客户端写死文案时加),占位符校验看不到这三类手误:单元格里打了字面的 \n(应在格内换行);
+# 基准语种首尾的空格是留给代码拼数字或名字的,译文漏掉会拼成「3contribution」;非中日韩语种的译文里混进汉字或全角标点。
+_CJK_SCRIPT_LANGUAGE_PREFIXES: tuple[str, ...] = ("zh", "ja", "ko")
+_RE_CJK_CHARACTER = re.compile(r"[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uff00-\uffef]")
+# 译文以这些标点开头时本就紧贴前文(「7-day」「's」「.」),不必跟基准语种开头的空格。
+_ATTACHED_LEADING_PUNCTUATION = frozenset(".,;:!?)]}…'\"%-")
+
 
 class LocalizationError(RuntimeError):
     """多语言表校验或导出失败；一律 fail-closed，产出一个字节都不落盘。"""
@@ -223,11 +230,9 @@ def validate_localization(cfg: ExporterConfig) -> LocalizationData | None:
             )
             base_placeholders = set()
 
-        _check_compliance_text(
-            base_text,
-            location=f"{entry.source_file}:{entry.source_row} {entry.const_name}[{default_lang}]",
-            errors=errors,
-        )
+        base_location = f"{entry.source_file}:{entry.source_row} {entry.const_name}[{default_lang}]"
+        _check_compliance_text(base_text, location=base_location, errors=errors)
+        _check_text_format(base_text, base_text=None, code=default_lang, location=base_location, errors=errors)
 
         for code in lang_codes:
             if code == default_lang:
@@ -235,11 +240,9 @@ def validate_localization(cfg: ExporterConfig) -> LocalizationData | None:
             trans = entry.translations.get(code, "")
             if not trans:
                 continue
-            _check_compliance_text(
-                trans,
-                location=f"{entry.source_file}:{entry.source_row} {entry.const_name}[{code}]",
-                errors=errors,
-            )
+            trans_location = f"{entry.source_file}:{entry.source_row} {entry.const_name}[{code}]"
+            _check_compliance_text(trans, location=trans_location, errors=errors)
+            _check_text_format(trans, base_text=base_text, code=code, location=trans_location, errors=errors)
             try:
                 trans_placeholders = parse_csharp_placeholders(trans)
             except ValueError as exc:
@@ -265,7 +268,9 @@ def validate_localization(cfg: ExporterConfig) -> LocalizationData | None:
                 known_tip_names.add(enum_name)
                 if zh_text:
                     tip_zh_by_name[enum_name] = zh_text
-                    _check_compliance_text(zh_text, location=f"{cfg.tip_file.name} {enum_name}", errors=errors)
+                    tip_location = f"{cfg.tip_file.name} {enum_name}"
+                    _check_compliance_text(zh_text, location=tip_location, errors=errors)
+                    _check_text_format(zh_text, base_text=None, code=default_lang, location=tip_location, errors=errors)
         tip_extra_cols = _read_tip_xlsx_extra_languages(
             cfg.tip_file,
             lang_codes=[c for c in lang_codes if c != default_lang],
@@ -508,6 +513,22 @@ def _check_compliance_text(text: str, *, location: str, errors: list[str]) -> No
         errors.append(f"{location}: player text contains the internal skill code '{skill_code.group()}'; use the skill name")
 
 
+def _check_text_format(text: str, *, base_text: str | None, code: str, location: str, errors: list[str]) -> None:
+    """译文格式校验;base_text 为 None 表示 text 本身就是基准语种文案。"""
+    if "\\n" in text:
+        errors.append(f"{location}: text contains a literal '\\n'; put the line break inside the cell instead")
+    if base_text is None:
+        return
+    if not code.startswith(_CJK_SCRIPT_LANGUAGE_PREFIXES):
+        cjk = _RE_CJK_CHARACTER.search(text)
+        if cjk:
+            errors.append(f"{location}: translation contains the CJK character '{cjk.group()}'; translate it and use ASCII punctuation")
+    if base_text[:1].isspace() and not text[:1].isspace() and text[:1] not in _ATTACHED_LEADING_PUNCTUATION:
+        errors.append(f"{location}: base text starts with a space for joining, but the translation does not")
+    if base_text[-1:].isspace() and not text[-1:].isspace():
+        errors.append(f"{location}: base text ends with a space for joining, but the translation does not")
+
+
 # ---------------------------------------------------------------------------
 # Workbook readers
 # ---------------------------------------------------------------------------
@@ -725,9 +746,13 @@ def _read_tip_overlay_workbook(
                 val = _cell_str(row[ci])
                 if not val.strip():
                     continue
-                _check_compliance_text(
+                val_location = f"{file_path.name}:{row_num} {tip_name}[{code}]"
+                _check_compliance_text(val, location=val_location, errors=errors)
+                _check_text_format(
                     val,
-                    location=f"{file_path.name}:{row_num} {tip_name}[{code}]",
+                    base_text=None if code == default_lang else base_text,
+                    code=code,
+                    location=val_location,
                     errors=errors,
                 )
                 try:
@@ -833,22 +858,17 @@ def _read_table_overlay_workbook(
                 )
                 continue
 
-            _check_compliance_text(
-                base_text,
-                location=f"{file_path.name}:{row_num} {table_name}[{row_id}].{field_name}[{default_lang}]",
-                errors=errors,
-            )
+            cell = f"{file_path.name}:{row_num} {table_name}[{row_id}].{field_name}"
+            _check_compliance_text(base_text, location=f"{cell}[{default_lang}]", errors=errors)
+            _check_text_format(base_text, base_text=None, code=default_lang, location=f"{cell}[{default_lang}]", errors=errors)
             for code in lang_codes:
                 if code == default_lang:
                     continue
                 trans = translations.get(code, "")
                 if not trans:
                     continue
-                _check_compliance_text(
-                    trans,
-                    location=f"{file_path.name}:{row_num} {table_name}[{row_id}].{field_name}[{code}]",
-                    errors=errors,
-                )
+                _check_compliance_text(trans, location=f"{cell}[{code}]", errors=errors)
+                _check_text_format(trans, base_text=base_text, code=code, location=f"{cell}[{code}]", errors=errors)
 
             result.append(
                 TableTextRowEntry(

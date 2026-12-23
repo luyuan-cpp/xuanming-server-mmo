@@ -92,7 +92,9 @@
         "LoginEnterGameBusy": 2058,
         "LoginPassportCredentialChanged": 2059,
         "LoginCreatePlayerBusy": 2060,
-        "LoginAccountDeletionBusy": 2061
+        "LoginAccountDeletionBusy": 2061,
+        "LoginLegacyGateLoginDisabled": 2062,
+        "LoginGateTicketAccountMismatch": 2063
       }
     },
     "scene_error": {
@@ -625,7 +627,8 @@
         "EquipLoadoutNameInvalid": 28035,
         "EquipLoadoutDuplicateItem": 28036,
         "EquipLoadoutSlotUnavailable": 28037,
-        "EquipLoadoutUnlockCountChanged": 28038
+        "EquipLoadoutUnlockCountChanged": 28038,
+        "EquipProxyFeeChanged": 28039
       }
     },
     "player_inbox_error": {

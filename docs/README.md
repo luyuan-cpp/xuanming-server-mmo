@@ -142,6 +142,8 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 #### 未分类
 
 - [anti-chore-remediation-v1.md](planning/anti-chore-remediation-v1.md) — 《五行奇谈》全面反「上班打卡」体验整治与经济平滑化落地设计（V1）
+- [balance-round3-rules-20261221.md](planning/balance-round3-rules-20261221.md) — 第三轮战斗规则与配表：平衡报告 0.10 十项落地（2026-12-21）
+- [balance-round4-rules-20261221.md](planning/balance-round4-rules-20261221.md) — 第四轮战斗平衡：各流派胜率差都收进 8%（2026-12-22）
 - [balance-simulation-90pt-report-20261210.md](planning/balance-simulation-90pt-report-20261210.md) — 《五行奇谈》90 分成品标杆 · 策划文档与 84 张配表万局数值仿真与合规审计报告（2026-12-10）
 - [economy-95to5-time-value-v1.md](planning/economy-95to5-time-value-v1.md) — 《五行奇谈》「官方 95% : 玩家互通 5%」与「时间保值」战略升级策划与工程方案（V1）
 - [growing-passive-skills-v2.md](planning/growing-passive-skills-v2.md) — 率土式叠加成长战法 V2 扩展设计（《兵法叠势卷》6 项永久成长被动）
@@ -269,6 +271,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [scene-enter-session-fence.md](design/scene-enter-session-fence.md) — 入场会话栅栏:登录代次(login_generation)
 - [scene-external-data-views.md](design/scene-external-data-views.md) — 跨服务数据副本：按需缓存、版本视图与 C++ 协程边界
 - [scene-navmesh-pipeline.md](design/scene-navmesh-pipeline.md) — 场景导航网格管线(Recast 烘焙 + 服务器寻路阻挡校验)
+- [scene-node-loss-player-recovery.md](design/scene-node-loss-player-recovery.md) — 场景进程没了，上面的玩家怎么自动回来
 - [scene-node-ownership-reconcile.md](design/scene-node-ownership-reconcile.md) — scene 节点的场景归属对账(缺口清单第 33 条)
 - [scene-node-planned-drain.md](design/scene-node-planned-drain.md) — scene 节点计划排空：重启、缩容、滚动升级时把玩家搬到别的节点（2026-11-11）
 - [scene-node-threading-model.md](design/scene-node-threading-model.md) — Scene Node 线程归属、帧循环与停机
@@ -282,6 +285,8 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 
 #### 战斗与匹配技术架构
 
+- [battle-balance-round3-engine.md](design/battle-balance-round3-engine.md) — 第三轮战斗规则的工程实现（2026-12-21）
+- [battle-balance-round4-engine.md](design/battle-balance-round4-engine.md) — 第四轮战斗平衡的工程实现（2026-12-22）
 - [battle-instance-loss-early-abort.md](design/battle-instance-loss-early-abort.md) — 战斗进程失效的提前作废与作废通知
 - [battle-item-reservation.md](design/battle-item-reservation.md) — 战斗道具预留(两阶段:先预留,再扣减或作废)
 - [battle-overflow-mail.md](design/battle-overflow-mail.md) — 战斗掉落两包都放不下时改投邮件
@@ -426,7 +431,6 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 
 - [connection-fanout-subsetting-20261106.md](design/connection-fanout-subsetting-20261106.md) — 连接与发现扇出:路由服确定性子集、每类节点只发现自己用到的(2026-11-06)
 - [distributed-tracing.md](design/distributed-tracing.md) — 分布式日志关联与链路追踪（todo.md #152）
-- [double-buffer-queue-optimizations.md](design/double-buffer-queue-optimizations.md) — DoubleBufferQueue Optimizations (2026-04-16)
 - [error-reporting.md](design/error-reporting.md) — Error Aggregation & Reporting — Design (todo.md #250)
 - [go-zero-rpc-timeout-fix.md](design/go-zero-rpc-timeout-fix.md) — go-zero RPC Client Timeout Fix
 - [grpc-muduo-transport.md](design/grpc-muduo-transport.md) — C++ gRPC 传输改由 muduo 驱动(nghttp2 + 自有 gRPC 调用语义)
@@ -485,6 +489,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [batch-maps-11-14-19000-nav-20261129.md](design/batch-maps-11-14-19000-nav-20261129.md) — 2026-11-29 五张双节高清地图（11 轩辕坟二层 / 12 荷风水榭 / 13 玄潮泽 / 14 听竹里 / 19000）客户端 144 切片扩容、Alpha 保留与四仓严格导航设计
 - [batch-six-maps-integration-20261202.md](design/batch-six-maps-integration-20261202.md) — 六张新交付节庆地图全仓接入设计（11000 / 五龙窟 28 / 01000 / 50001 / 凤凰山 29 / 40140）
 - [classics-pure-q-roles-and-pets-integration.md](design/classics-pure-q-roles-and-pets-integration.md) — 名著纯 Q 版可玩角色（Unity 2D 骨骼 30fps）与 10 只灵宠全链路双端接入设计
+- [cpp-linux-unit-test-ci.md](design/cpp-linux-unit-test-ci.md) — C++ gtest 接进 Linux CI
 - [cpp-node-fd-exhaustion-handling.md](design/cpp-node-fd-exhaustion-handling.md) — C++ 节点文件描述符耗尽的处置：启动门槛、用量告警、accept 降级与崩溃原因可见 (2026-11-26)
 - [craft-proxy-offline-and-support-enhance.md](design/craft-proxy-offline-and-support-enhance.md) — 跨节点/离线名匠代打与控辅强化公平受益设计
 - [craft-proxy-reputation-digest-and-hot-ranking.md](design/craft-proxy-reputation-digest-and-hot-ranking.md) — 离线名匠口碑雅号异步回账、营业战报与西市极品热榜设计方案

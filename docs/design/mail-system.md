@@ -649,10 +649,10 @@ service MailAdmin {
 |---|---|---|
 | `ListMails` | 5 次/秒 | 写后再拉 + 翻页 |
 | `ReadMail` | 10 次/秒 | 客户端"选中即读",连续点选 |
-| `DeleteMails` / `DeleteReadMails` / `ClaimMailAttachments` | 3 次/秒 | 写操作(= 默认档,仍显式配) |
+| `DeleteMails` / `ClearReadMails` / `ClaimMailAttachments` | 3 次/秒 | 写操作(= 默认档,仍显式配) |
 | `NotifyMailEvent` | 不进表 | S2C,按惯例 |
 
-`tip_message` 列照现有行填 `1000`(= `kRateLimitExceeded`,已核实:`tools/scripts/friend_xlsx_patch.py` 的 `LIMITER_TIP_MESSAGE` 注释)。行由 `tools/scripts/mail_xlsx_patch.py message-limiter` 按 `proto/message_id.txt` 里 `ClientPlayerMail` + 方法名**查号**追加,不在文档或脚本里写死号(§9 M1a)。在配档位之前全部走 gate 默认 3 次/秒,robot 冒烟相邻请求间隔 ≥1.1s。客户端被限频后**不得**自动重试(每次拒绝都计非法包,默认 50 次断开)。`MailAdmin` 不经 gate,不受此表约束。
+`tip_message` 列照现有行填 `1000`(= `kRateLimitExceeded`,已核实:`tools/scripts/friend_xlsx_patch.py` 的 `LIMITER_TIP_MESSAGE` 注释)。行由 `tools/scripts/mail_xlsx_patch.py message-limiter` 按 `proto/message_id.txt` 里 `ClientPlayerMail` + 方法名**查号**追加,不在文档或脚本里写死号(§9 M1a)。**2026-12-22 更正**:10 月的一次合并重排了消息号,表里这五行没有跟着改,读邮件(`ReadMail`)实际落在默认档 3 次/秒,连着点几封就被拒;五行已改到现号。以后每行还记消息名(`message_name` 列,只给人看、不导出),`tools/scripts/tests/test_xlsx_message_limiter_ids.py` 逐行核对名字与号,对不上 CI 就红(分析见 [smoke-only-defect-gates.md](smoke-only-defect-gates.md)「第六轮」第 7 条)。在配档位之前全部走 gate 默认 3 次/秒,robot 冒烟相邻请求间隔 ≥1.1s。客户端被限频后**不得**自动重试(每次拒绝都计非法包,默认 50 次断开)。`MailAdmin` 不经 gate,不受此表约束。
 
 ### 5.6 Tip 段 17000:码清单草案
 
@@ -693,7 +693,7 @@ Tip.xlsx 把预留注释行换成组头 `//mail_error base=17000 width=1000`(**`
 
 7. `proto/mail/mail_table.proto` **追加**两张表(照 trade `TradePlayerOpSeqRecord` / `TradeAssetOpRecord`):seq 表 `(player_id, stream, next_seq, epoch, updated_ms)` 主键 `(player_id, stream)`;outbox 表 `op_id` 主键、唯一键 `(player_id, stream, stream_epoch, seq)`、租约 / attempts / last_reason / payload / resolved_by 列,`ref_kind` + `ref_id = mail_id` 挂业务外键。⚠ outbox 表的唯一键已被 seq 占用,"每封邮件至多一条 op"要靠**邮件行的状态机**保证(下一条),不靠第二个唯一键(D-14 每表 ≤1)。
 8. 领取事务:同一事务里 ① 把邮件行(或系统邮件的 state 行)`claim_state` 从 `UNCLAIMED` CAS 到 `CLAIMING`(`RowsAffected == 1` 才继续)② `assetop.AllocateSeq` ③ 插 outbox 行;`correlation_id = op_id`(trade 惯例)。系统邮件的幂等粒度是 `(player_id, sys_mail_id)` —— state 行的主键正好是它。
-9. 实现 `assetop.Store`(`ListDue` 两段读 / `Claim` / `Finalize` / `Reschedule`)、`ManualResolver`、`PendingAgeReader`、`Signer("mail", env MMORPG_ASSET_OP_SECRET_MAIL)`;`Finalize` 必须 `WHERE op_id=? AND status=<pending>` 且 `RowsAffected==1` 才把邮件翻 `CLAIMED`。
+9. 实现 `assetop.Store`(`ListDue` 两段读 / `Claim` / `Finalize` / `Reschedule`)、`ManualResolver`、`PendingAgeReader`、`Signer("mail", env MMORPG_ASSET_OP_SECRET_MAIL)`;`Finalize` 必须 `WHERE op_id=? AND status=<pending>` 且 `RowsAffected==1` 才把邮件翻 `CLAIMED`。(2026-12-19 修订:`mail_asset_op` 的主键改成 `(op_id, player_id)`,这条语句再带上 `player_id=?`;`mail_asset_op`、`mail_state` 按玩家哈希分区,见[逻辑库水平扩展](./horizontal-scale-logical-db.md) §8.7「其余库同样形状的索引」。)
 10. 结局映射:`APPLIED` durable → `CLAIMED`;`REJECTED` / 终局 abort → 回 `UNCLAIMED` 并记原因;`APPLIED partial` → `NEEDS_MANUAL`(**不自动回滚、不标已领**,assetop §4.33);`RETRY + kAssetBagFull` → 保持 `CLAIMING`,同 seq 重投;`NOT_HERE`(玩家离线)→ 只退避。
 11. 背包满长期挂起的策略(`DeadlineMs` 后 abort 退回 `UNCLAIMED`,还是无限期挂)—— M2 设计时拍(§11 第 12 条)。
 12. 一键领取**逐封一条 op**,不合包(合包会突破 4/16 上限并破坏逐封幂等);受 `DefaultLimits{MaxPending:16, MaxSpan:128}` 约束,超限 fail-closed 回"稍后再试"。这是与 scene 1024 位账本窗口配套的**正确性证明,不是可调参数**。
@@ -1065,7 +1065,7 @@ try { Step { ./mvnw.cmd -q -DskipTests package } } finally { Pop-Location }
 10. **指标名 `mail_sweep_invalid_rows` 改为 `mail_sweep_invalid_rows_total`**:它是 counter,按 Prometheus 命名约定带 `_total`。§4.6 / §4.7 的表与告警 `MailSweepInvalidRows`(M1d 的 `mail-alerts.yaml`)按新名字写。
 11. **新增 `internal/mailtest`**:data 与 logic 两个包都有真库用例,测试文件之间不能互相 import,公共门控只能放成普通包。表名取自 proto 的 `OptionTableName`(与 schemamigrate 同源,不手抄清单);连上之后拒绝 TiDB / MariaDB(判红,不是跳过);不要求版本号以 8.4 开头(本机 compose 的 `mysql:latest` 已是新版本号),只要求是 MySQL。
 12. **`svc.NewServiceContext` 返回 error 而不是 panic**(friend 是 panic):已建的资源在返回前关闭,启动失败走同一条收尾。令牌 metadata 键常量放在 `internal/config`,服务端与 CLI 共用(CLI 不必 import server 包,那会把 MySQL / Kafka 依赖一起拖进运维工具)。
-13. **Kafka writer 显式 `BatchTimeout: 10ms`、`MaxAttempts: 1`**(照 guild / match / player_inbox;friend 漏了这两项):零值 1s 的批超时会让每封在线收件人的信在回包前白等一秒、并挤爆 1.5s 的推送预算。
+13. **Kafka writer 显式 `BatchTimeout: 10ms`、`MaxAttempts: 1`**(照 guild / match / player_inbox;friend 漏了这两项。2026-12-13:friend 的 `BatchTimeout` 已补,同一个坑还在 player_locator、chat、match 的结果中继里,一并补上,并加了守卫 `go/shared/kafkautil/kafka_go_writer_test.go`;friend 的 `MaxAttempts` 仍是缺省,推送有 1.5 秒的调用方上限,见 [location-release-binding.md](location-release-binding.md) §19.9):零值 1s 的批超时会让每封在线收件人的信在回包前白等一秒、并挤爆 1.5s 的推送预算。
 14. **sweep 首轮在抖动后立即跑,启动时先写一次 `mail_sweep_last_run_unixtime`**:`safego.Loop` 要先等满一个节拍,而 gauge 注册时是 0 —— 不这样做,每次全量重启后 `MailSweepStalled` 都会误报一阵。
 15. **发件成功的日志带调用方**(对端地址 / user-agent / `x-operator`):系统邮件不可撤回,事后要查得到是谁发的。CLI 的退出码把 in-band 的 `kServiceUnavailable` 归为"结果未知、原样重试"(退出 1),而不是"被拒绝"(退出 3)—— 否则运维会换新的 `request_id` 重发,多发一封。
 
@@ -1375,7 +1375,7 @@ Java `DomainClientDispatch.withSession` 将完整不可变 `SessionContext` 送�
   - `guild_id=0` 是系统邮件,数 `owner_player_id=0 AND guild_id=0 AND kind IN (0,2)` 的有效行,上限 `MaxActiveSystemMails`;
   - 非 0 是帮会邮件,数这个帮的有效共享行,上限新配置 `Mail.MaxActiveGuildMailsPerGuild`(缺省 20,允许 1~100,`go/mail/etc/mail.yaml` 与 ConfigMap 同源)。
   - 两类不会混:`Send` 与 `CreateCampaign` 都校验系统邮件 `guild_id=0`、帮会邮件非 0。活动的幂等占位行(kind=0)和它的消息行算在各自那一类,与改动前的口径相同。
-- 仍是软上限,理由同前:并发发件可能略超,读侧 `ListMails` 另有 `LIMIT` 硬上限。帮会计数走 `(guild_id, mail_id)` 索引,只扫这个帮的行。
+- 仍是软上限,理由同前:并发发件可能略超,读侧 `ListMails` 另有 `LIMIT` 硬上限。帮会计数走 `(guild_id, mail_id)` 索引,只扫这个帮的行。(2026-12-22 修订:索引换成 `(owner_player_id, guild_id, expire_ms)`,只扫这个帮有效的行,见文末同日一节。)
 - 帮会邮件目前还没有调用方,这一条先把数据口径改对,接入帮会公告时不用再动封顶。
 - 顺带发现、没改:`metrics.ObserveListTruncated` 已经没有调用方(读侧封顶在 2026-10-30 改成分页 `LIMIT` 时去掉了),告警 `MailSystemListTruncated`(`deploy/k8s/mail-alerts.yaml`)因此永远不会触发。要删要改另记,不在本条。(2026-11-11 已删,见文末同日一节。)
 - 回归:`go/mail/internal/data/repo_integration_test.go` 的 `TestTiDBGuildMailCapIsPerGuildAndSeparateFromSystemCap`(门控同文件其他 TiDB 用例)、`TestMailLimitsGuildCapDefaultsAndRange`(纯单测);部署契约 `k8s_deploy_contract.tests.ps1` 的邮件配置镜像清单加了新键。
@@ -1431,3 +1431,58 @@ Java `DomainClientDispatch.withSession` 将完整不可变 `SessionContext` 送�
 - **部署顺序**:`validateContent` 拒绝未知字段,mail 要先于后台升级。
 - **长期留痕**:个人邮件行到期会被清理、注销清角色时也会删,所以三列也写在发件判重收据 `mail_request_receipt`(`MailRequestReceiptRecord` 7~9)上,与收据同一事务;收据不清理,管理发件的「谁提、谁批」在 mail 侧长期可查(11-27 补)。
 - **部署守卫**:`etc/mail.yaml` 整份进 ConfigMap,有人把 `AdminAllowUnapproved: true` 提交进去就会上集群;`k8s_deploy.ps1` 的 `Assert-DualControlEmergencySwitchesOff` 在 staging / prod 的任何写操作之前拒绝(批 7)。
+
+### 2026-12-22 开信箱只读自己该看的邮件;过期清理的索引改成片号打头(未生成协议、未编译、未运行)
+
+**问题一:开信箱读遍全服的共享邮件。** §3.1 写着读时合并的前提是「有效系统邮件数有界,否则每次列表都要扫一遍」。实现没有守住这个前提。可见条件(`inbox.go` 的 `visiblePredicate`)写成「收件人是我,或者收件人为 0 并且……」,而收件人为 0 的那一段里有:
+
+- 全服每一个帮的帮会邮件(每个帮至多 20 封有效的,帮越多越多);
+- 历次活动邮件。活动行从不清理(名单要留作资格和幂等审计),只会越积越多,而且每一行还要去名单里查一次有没有我;
+- 过期还没清掉的。
+
+索引是 `(owner_player_id, mail_id)`,所以每开一次信箱,这一段都要整段读进来再过滤,列表和未读数各读一遍。「清理已读」也是。帮会邮件现在还没有调用方,所以还没显出来;接上帮会公告那天就会显出来。
+
+**做法:先收集候选,再用原来的条件核。** `inboxCandidates` 四段,各从一条索引的等值进,只取邮件号:
+
+| 段 | 找的是 | 走的索引 |
+|---|---|---|
+| 1 | 我的有效个人邮件 | `mail_message (owner_player_id, guild_id, expire_ms)`,取 (我, 0, 未到期) |
+| 2 | 有效的系统邮件和本帮邮件 | 同一条,取 (0, 0 或我的帮, 未到期) |
+| 3 | 名单里有我的有效活动 | `mail_campaign_recipient (player_id, expire_ms)` |
+| 4 | 过期了仍要显示的:领取在途、转人工 | `mail_state` 主键 (我, …) |
+
+- **候选只管少读,能不能看见仍由 `visiblePredicate` 判。** 可见规则只有那一处,读单封、领取用的也是它。候选宁可多收,不能漏。
+- 第 3 段按玩家查名单,不看他现在在哪个帮:名单冻结之后退了帮,资格还在(原有用例 `TestTiDBGuildTextFollowsCurrentGuildAndFrozenRewardsSurviveLeave`)。
+- 取邮件行用 `INL_JOIN(m)` 提示钉成按主键逐个取,不许优化器改成扫整张 `mail_message` 去配。
+- 「清理已读」改成从我自己的状态行进(已读的一定有状态行),再按主键取邮件行。
+
+**表的改动**:
+
+- `mail_message` 三条索引换成两条:`(owner_player_id, guild_id, expire_ms)`、`(work_shard, expire_ms)`。第一条一条顶三用:个人邮件的帮会号恒为 0,系统邮件两列都是 0,帮会邮件收件人是 0。发件封顶(2026-11-10 一节写的 `(guild_id, mail_id)`)、删角收尾也从它进。
+- `mail_campaign_recipient` 加 `mail_id`、`expire_ms` 两列和索引 `(player_id, expire_ms)`。两列抄自活动行,导入时在活动行锁下写;活动建好之后它们不再变,不会分叉。
+- `mail_message` 加 `work_shard`(`mail_id % 64`),两处发件都写。
+
+**问题二:过期清理的索引。** 原来是 `(kind, expire_ms)`。个人邮件的到期时刻都是「现在 + 固定天数」,全服发信写在 `kind=1` 那一段的末尾,TiDB 上是一个 Region 扛着。换成片号打头,末尾变成 64 个;片号同时是清理按片分工的边界,各副本不再读过别的副本的行([资产指令重投分片](assetop-redelivery-sharding-20261110.md) §14.2 当时判「不为它改索引」,那是只看清理的读,没看发信的写)。为什么加了片号就不热、和分区怎么选,见[逻辑库水平扩展](horizontal-scale-logical-db.md) §8.7。
+
+顺带改了两处读法:
+
+- 清理的候选读去掉 `ORDER BY 到期时刻`。清哪封先、哪封后没有区别,带着排序就得把到期的全读出来再取前 1000 封。
+- `expire_ms = 0` 的非法行原来是「按邮件号取前 1000 行当样本再数」,表一大几乎看不见;现在直接走索引数,看得见全部(至多数到 1000)。
+
+**问题三:「一键清空已读」信越多越清不掉。** 原来逐封读、锁、改,每封三次往返。读过的有几百封就超过请求时限,整笔回滚;下一次点还是一样多,于是永远清不掉。现在(`inbox.go` 的 `clearReadMails`)只用两条语句:
+
+- 先一次读出信箱里现在显示、已经读过的,至多 1,000 封。附件没领完的挑出来留下,告诉客户端是哪几封。
+- 其余的按主键成批标成已删。还有剩的再点一次。
+
+不用逐封锁:改这个人邮件状态的都先锁他的信箱行,锁住以后普通读到的就是最新的。也不会和过期清扫互等:清扫不锁信箱,但它只碰过期满保留期的邮件,这里改的都没过期。同一类问题的规则见[逻辑库水平扩展](horizontal-scale-logical-db.md) §8.7「一笔事务里的往返次数要有上界」。
+
+**没有做的**:有效系统邮件没有在每个副本的内存里各存一份。它封顶 100 封、平时个位数,每次开信箱多读这几行;读同一小段受限的是那台 TiKV 的读能力,不像写入那样卡在一个 Region 的串行提交上,真要分担打开从副本读即可。放进内存的话,列表、计数、翻页都要挪到 Go 里合并,换来的不值。
+
+**回归测试**(都没有运行):
+
+- 不连库:`TestInboxCandidatesEnterEachIndexByEquality`(四段各从索引首列等值进、占位符与实参一致、外层仍带可见条件)、`TestSweepQueriesPutShardFilterBeforeLimit`、`TestSweepRoundPassesOwnedShardsByMailID`。
+- 真 TiDB(门控同 `repo_integration_test.go`):`TestTiDBInboxCandidatesCoverEveryVisibleMail`。各种邮件都造一份,三个人、三种帮会归属逐个对答案:走候选的列表,必须和「不带候选、按可见条件扫整张表」逐封相同;再拿写死的期望核一次,免得两边一起错。`TestTiDBClearReadMailsKeepsUnclaimedAndUnread`:附件没领的、没读过的留下,别的一次清完。
+
+**已有库**:邮件库删库重建(项目未上线)。不重建的话迁移停在 `index columns mismatch`,退出码 4。
+
+**Java 版**:待做,记在 `PARITY.md` 2026-12-22 的条目。

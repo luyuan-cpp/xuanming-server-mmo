@@ -2,6 +2,10 @@ package etcdwatch
 
 import (
 	"context"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -69,13 +73,88 @@ func TestResyncFiresAfterInterval(t *testing.T) {
 	}
 }
 
-func TestWithKeepAliveKeepsExplicitValues(t *testing.T) {
-	got := WithKeepAlive(clientv3.Config{})
-	if got.DialKeepAliveTime != KeepAliveTime || got.DialKeepAliveTimeout != KeepAliveTimeout {
-		t.Fatalf("没配时补默认 keepalive: %v / %v", got.DialKeepAliveTime, got.DialKeepAliveTimeout)
+func TestWithFailoverKeepsExplicitValues(t *testing.T) {
+	got := WithFailover(clientv3.Config{})
+	if got.DialKeepAliveTime != KeepAliveTime || got.DialKeepAliveTimeout != KeepAliveTimeout || got.AutoSyncInterval != MemberSyncInterval {
+		t.Fatalf("没配时补默认值: %v / %v / %v", got.DialKeepAliveTime, got.DialKeepAliveTimeout, got.AutoSyncInterval)
 	}
-	explicit := WithKeepAlive(clientv3.Config{DialKeepAliveTime: 30 * time.Second, DialKeepAliveTimeout: 7 * time.Second})
-	if explicit.DialKeepAliveTime != 30*time.Second || explicit.DialKeepAliveTimeout != 7*time.Second {
-		t.Fatalf("显式配置不能被覆盖: %v / %v", explicit.DialKeepAliveTime, explicit.DialKeepAliveTimeout)
+	explicit := WithFailover(clientv3.Config{DialKeepAliveTime: 30 * time.Second, DialKeepAliveTimeout: 7 * time.Second, AutoSyncInterval: time.Minute})
+	if explicit.DialKeepAliveTime != 30*time.Second || explicit.DialKeepAliveTimeout != 7*time.Second || explicit.AutoSyncInterval != time.Minute {
+		t.Fatalf("显式配置不能被覆盖: %v / %v / %v", explicit.DialKeepAliveTime, explicit.DialKeepAliveTimeout, explicit.AutoSyncInterval)
+	}
+}
+
+func TestWithKeepAliveNeverSyncsMembers(t *testing.T) {
+	got := WithKeepAlive(clientv3.Config{})
+	if got.DialKeepAliveTime != KeepAliveTime || got.DialKeepAliveTimeout != KeepAliveTimeout || got.AutoSyncInterval != 0 {
+		t.Fatalf("集群外的工具只开 keepalive,同步成员会换成它解析不了的地址: %v / %v / %v",
+			got.DialKeepAliveTime, got.DialKeepAliveTimeout, got.AutoSyncInterval)
+	}
+}
+
+// 常驻进程建 etcd 客户端漏了 WithFailover 不报错,要等某个 etcd 成员坏掉、连着它的进程一直不恢复才看得出来;
+// 集群外跑的工具用了它也不报错,要等一次操作超过 30 秒才断。所以扫 go/ 与 tools/ 下的非测试源码,例外连同理由登记在这里。
+func TestEtcdClientsUseWithFailover(t *testing.T) {
+	exempt := map[string]string{
+		"go/login/internal/logic/pkg/etcd/client.go":      "同样的三个值直接写在配置里",
+		"go/content_guard/cmd/lexicon/main.go":            "命令行工具,做完一件事就退出",
+		"go/data_service/internal/idissuer/etcd_store.go": "登记处不能同步成员地址,见 newEtcdRegistryAt",
+		"go/shared/dbplacement/placement.go":              "Dial 给集群外跑的 tools/dbmove 与一次性读用,常驻的 Watcher 自己建",
+		"tools/merge_zone/main.go":                        "运维在集群外经 port-forward 跑",
+	}
+	repo := filepath.Join("..", "..", "..")
+	found, clients := map[string]bool{}, 0
+	for _, dir := range []string{"go", "tools"} {
+		err := filepath.WalkDir(filepath.Join(repo, dir), func(path string, entry fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if entry.IsDir() {
+				switch entry.Name() {
+				case "vendor", "generated", "proto", "node_modules":
+					return filepath.SkipDir
+				}
+				return nil
+			}
+			if !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
+				return nil
+			}
+			source, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			rel, err := filepath.Rel(repo, path)
+			if err != nil {
+				return err
+			}
+			for _, line := range strings.Split(string(source), "\n") {
+				if !strings.Contains(line, "clientv3.New(") || strings.HasPrefix(strings.TrimSpace(line), "//") {
+					continue
+				}
+				clients++
+				if !strings.Contains(line, "clientv3.New(etcdwatch.WithFailover(") {
+					found[filepath.ToSlash(rel)] = true
+				} else if dir == "tools" {
+					t.Errorf("%s 在集群外跑,不能同步成员列表:改用 etcdwatch.WithKeepAlive,并在 exempt 里登记", rel)
+				}
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if clients < 20 {
+		t.Fatalf("只扫到 %d 处 clientv3.New,目录结构变了就同步改这里", clients)
+	}
+	for file := range found {
+		if exempt[file] == "" {
+			t.Errorf("%s 建 etcd 客户端没有经 etcdwatch.WithFailover:连着的成员坏了,它不会换到别的成员", file)
+		}
+	}
+	for file := range exempt {
+		if !found[file] {
+			t.Errorf("%s 已经没有不经 WithFailover 的客户端:登记的理由(%s)还成立就改回去,不成立才删掉登记", file, exempt[file])
+		}
 	}
 }

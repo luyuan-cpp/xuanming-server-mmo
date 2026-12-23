@@ -1,10 +1,20 @@
-"""CLI entry point orchestrating 10,000+ Monte Carlo battles, 1-85(100) progression, 30d economy & 84-table audit."""
+"""CLI entry point orchestrating 10,000+ Monte Carlo battles, 1-85(100) progression, 30d economy & 84-table audit.
+
+正式跑法(20 个进程约 7 分钟,结果与 --jobs 取多少无关):
+    python -X utf8 tools/balance_sim/run_all.py --seed 20261210 --pve-battles 5200 --pvp-battles 20800 \\
+        --econ-days 30 --econ-trials 400 --jobs 20
+看输出里 gate 4 那一行:每一项(各流派胜率极差)都不超过 0.08 才算过。过线怎么查、怎么调,
+见 docs/planning/balance-round4-rules-20261221.md 第五节。
+"""
 
 from __future__ import annotations
 
 import argparse
+from contextlib import nullcontext
 from copy import deepcopy
 import json
+from multiprocessing import Pool
+import os
 from pathlib import Path
 import random
 import sys
@@ -12,13 +22,13 @@ from typing import Any
 
 if __package__ is None or __package__ == "":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from tools.balance_sim.combat_sim import run_pve_monte_carlo, run_pvp_monte_carlo
+    from tools.balance_sim.combat_sim import init_worker, run_pve_monte_carlo, run_pvp_monte_carlo
     from tools.balance_sim.compliance_audit import audit_all_84_tables
     from tools.balance_sim.economy_sim import run_economy_simulation
     from tools.balance_sim.progression_audit import analyze_progression
     from tools.balance_sim.xlsx_loader import TableBundle, load_all_tables
 else:
-    from .combat_sim import run_pve_monte_carlo, run_pvp_monte_carlo
+    from .combat_sim import init_worker, run_pve_monte_carlo, run_pvp_monte_carlo
     from .compliance_audit import audit_all_84_tables
     from .economy_sim import run_economy_simulation
     from .progression_audit import analyze_progression
@@ -133,6 +143,8 @@ def main() -> None:
     parser.add_argument("--econ-days", type=int, default=30, help="Economy simulation horizon (days)")
     parser.add_argument("--econ-trials", type=int, default=400, help="Economy simulation Monte Carlo trials per persona")
     parser.add_argument("--counterfactual", action="store_true", help="Also run in-memory counterfactual tuning check")
+    parser.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2),
+                        help="Worker processes for battles; results do not depend on this number")
     parser.add_argument(
         "--out-dir",
         type=str,
@@ -142,12 +154,16 @@ def main() -> None:
     args = parser.parse_args()
 
     bundle = load_all_tables()
-    rng = random.Random(args.seed)
 
-    pve = run_pve_monte_carlo(bundle, rng, n_battles=args.pve_battles)
-    pvp = run_pvp_monte_carlo(bundle, rng, n_battles=args.pvp_battles)
-    prog = analyze_progression(bundle, rng)
-    econ = run_economy_simulation(bundle, rng, days=args.econ_days, trials=args.econ_trials)
+    # 每块一条独立随机数流:改动一块的对局不再让后面几块抽到的数错开(平衡报告「〇之三」第 10 项)
+    def block_rng(seed: int, block: str) -> random.Random:
+        return random.Random(f"{seed}/{block}")
+
+    with Pool(args.jobs, initializer=init_worker, initargs=(bundle,)) if args.jobs > 1 else nullcontext() as pool:
+        pve = run_pve_monte_carlo(bundle, block_rng(args.seed, "pve"), n_battles=args.pve_battles, pool=pool)
+        pvp = run_pvp_monte_carlo(bundle, block_rng(args.seed, "pvp"), n_battles=args.pvp_battles, pool=pool)
+    prog = analyze_progression(bundle, block_rng(args.seed, "progression"))
+    econ = run_economy_simulation(bundle, block_rng(args.seed, "economy"), days=args.econ_days, trials=args.econ_trials)
     comp = audit_all_84_tables(bundle)
 
     result: dict[str, Any] = {
@@ -162,11 +178,11 @@ def main() -> None:
 
     if args.counterfactual:
         cf_bundle, cf_patches = build_counterfactual_bundle(bundle)
-        cf_rng = random.Random(args.seed + 1)
-        cf_pve = run_pve_monte_carlo(cf_bundle, cf_rng, n_battles=1800)
-        cf_pvp = run_pvp_monte_carlo(cf_bundle, cf_rng, n_battles=2500)
-        cf_prog = analyze_progression(cf_bundle, cf_rng)
-        cf_econ = run_economy_simulation(cf_bundle, cf_rng, days=args.econ_days, trials=args.econ_trials)
+        cf_seed = args.seed + 1
+        cf_pve = run_pve_monte_carlo(cf_bundle, block_rng(cf_seed, "pve"), n_battles=1800)
+        cf_pvp = run_pvp_monte_carlo(cf_bundle, block_rng(cf_seed, "pvp"), n_battles=2500)
+        cf_prog = analyze_progression(cf_bundle, block_rng(cf_seed, "progression"))
+        cf_econ = run_economy_simulation(cf_bundle, block_rng(cf_seed, "economy"), days=args.econ_days, trials=args.econ_trials)
         cf_comp = audit_all_84_tables(cf_bundle)
         result["counterfactual"] = {
             "patches": cf_patches,
@@ -201,7 +217,13 @@ def main() -> None:
 
     print(f"=== Simulation Complete (seed={args.seed}) ===")
     print(f"Total battles: {result['total_simulated_battles']} (PvE={pve['total_pve_battles']}, PvP={pvp['total_pvp_battles']})")
-    print(f"PvP spreads: ranked={pvp['ranked_preset_1v1_lv30']['win_rate_spread']}, class_lv60={pvp['class_arena_1v1_lv60']['win_rate_spread']}, scroll_3v3={pvp['scroll_meta_3v3_lv85']['win_rate_spread']}")
+    print(f"PvP spreads by whole build or squad (reference only): ranked={pvp['ranked_preset_1v1_lv30']['win_rate_spread']}, ranked_3v3={pvp['ranked_preset_3v3_lv30']['win_rate_spread']}, class_lv60={pvp['class_arena_1v1_lv60']['win_rate_spread']}, class_3v3={pvp['class_squad_3v3_lv60']['win_rate_spread']}, scroll_3v3={pvp['scroll_meta_3v3_lv85']['win_rate_spread']}")
+    # 门禁四按流派判线:各场景每组流派(门派、人物预设、宝宝预设、流派队)的极差
+    school_lines = [f"{key}/{group}={value}" for key in ("ranked_preset_1v1_lv30", "ranked_preset_3v3_lv30", "polarity_preset_5v5_lv30", "class_arena_1v1_lv60",
+                                                          "class_squad_3v3_lv60", "scroll_meta_3v3_lv85", "season_environment_3v3_lv85")
+                    for group, value in pvp[key].get("school_spread", {}).items()]
+    print(f"PvP school spreads (gate 4, <= 0.08): {', '.join(school_lines)}")
+    print(f"Same-build spam win rate: {pvp['degenerate_spam_10039_vs_tactician']['spammer_win_rate']}")
     print(f"+15 vs +10 PvP win rate: {pvp['fairness_plus15_vs_plus10_lv85']['plus15_win_rate']} (gap={pvp['fairness_plus15_vs_plus10_lv85']['win_advantage_over_50pct']})")
     print(f"Level cap in table: {prog['max_table_level']} ({prog['level_86_to_100_status']})")
     print(f"+11~+15 4-pc mean materials: {prog['equip_enhance_monte_carlo']['plus11_to_15_set4_mc']['total_materials_mean']} ({prog['equip_enhance_monte_carlo']['plus11_to_15_set4_mc']['f2p_weeks_at_150_per_week']} F2P wks)")

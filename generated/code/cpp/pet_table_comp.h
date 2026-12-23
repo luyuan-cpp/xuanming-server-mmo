@@ -78,6 +78,10 @@ struct PetFixed_initial_aptitudeComp {
     bool value;
 };
 
+struct PetAuto_plan_idComp {
+    uint32_t value;
+};
+
 struct PetAptitude_minComp {
     std::span<const uint32_t> values;
 };
@@ -142,6 +146,9 @@ inline PetExclusive_gift_slotsComp MakePetExclusive_gift_slotsComp(const PetTabl
 }
 inline PetFixed_initial_aptitudeComp MakePetFixed_initial_aptitudeComp(const PetTable& row) {
     return { row.fixed_initial_aptitude() };
+}
+inline PetAuto_plan_idComp MakePetAuto_plan_idComp(const PetTable& row) {
+    return { row.auto_plan_id() };
 }
 inline PetAptitude_minComp MakePetAptitude_minComp(const PetTable& row) {
     const auto& rf = row.aptitude_min();

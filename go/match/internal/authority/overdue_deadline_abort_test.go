@@ -1,7 +1,7 @@
 package authority
 
 // 「超期未作废」的巡检计数(CountOverdueDeadlineAborts,2026-11-11)。真 TiDB,沿用 terminalResultFixture
-// (MATCH_IT_TIDB / MATCH_IT_REQUIRE_TIDB)。计数只看 SQL 列(候选形状、截止、终局行),所以直接改 deadline_ms 模拟超期,
+// (MATCH_IT_TIDB / MATCH_IT_REQUIRE_TIDB)。计数只看 SQL 列(候选形状、截止、排期、终局行),所以直接改 deadline_ms 模拟超期,
 // 不经持久 Create 原件。
 
 import (
@@ -13,7 +13,7 @@ import (
 )
 
 // 刚过截止加宽限、还在等证据的局不算;截止之后超过最晚落定时刻(deadlineAbortOverdueMs)才算,并报最早一局超期多久;
-// 已有同一原件的终局行就不再算。
+// 排期没到的不算(2026-12-18:计数只读排期已到的行,不然每分钟要把全部历史对局读一遍);已有同一原件的终局行就不再算。
 func TestOverdueDeadlineAbortsTiDBCountOnlyPastTheLatestSettleTime(t *testing.T) {
 	s := testStore(t)
 	ctx := context.Background()
@@ -28,6 +28,10 @@ func TestOverdueDeadlineAbortsTiDBCountOnlyPastTheLatestSettleTime(t *testing.T)
 	require.NoError(t, err)
 	_, err = s.DB.ExecContext(ctx, "UPDATE match_formation SET deadline_ms=? WHERE battle_id=?", stamp-deadlineAbortOverdueMs-overdueBy, f.BattleId)
 	require.NoError(t, err)
+	count, _, err = s.CountOverdueDeadlineAborts(ctx)
+	require.NoError(t, err)
+	require.Zero(t, count, "排期没到(夹具里是还没到期的工作租约):不在计数读的范围里")
+	expireWorkLease(t, s, f.BattleId)
 	count, oldest, err = s.CountOverdueDeadlineAborts(ctx)
 	require.NoError(t, err)
 	require.EqualValues(t, 1, count)
@@ -42,6 +46,7 @@ func TestOverdueDeadlineAbortsTiDBCountOnlyPastTheLatestSettleTime(t *testing.T)
 	require.Equal(t, pb.BattleOutcomeDecision_BATTLE_OUTCOME_DECISION_COMPLETE, decision)
 	_, err = s.DB.ExecContext(ctx, "UPDATE match_formation SET deadline_ms=? WHERE battle_id=?", stamp-deadlineAbortOverdueMs-overdueBy, f.BattleId)
 	require.NoError(t, err)
+	expireWorkLease(t, s, f.BattleId) // COMPLETE 把排期退休了;改回已到,下面这个 0 才是终局行挡下的
 	count, _, err = s.CountOverdueDeadlineAborts(ctx)
 	require.NoError(t, err)
 	require.Zero(t, count, "已有终局行")

@@ -122,8 +122,8 @@ void Admission::CollectMetrics(prometheus_text::Writer &writer, const size_t cur
 
     writer.BeginFamily("battle_rejected_total",
                        "Direct connections refused since process start. capacity / accept_rate / shutting_down / "
-                       "preauth_budget / preauth_early_drop are refused right after accept() with a TCP reset, before any "
-                       "per-connection state is built; no_token_secret is a startup misconfiguration backstop.",
+                       "preauth_budget / preauth_early_drop / source_rate are refused right after accept() with a TCP reset, "
+                       "before any per-connection state is built; no_token_secret is a startup misconfiguration backstop.",
                        MetricType::kCounter);
     for (size_t reason = 0; reason < kRejectReasonCount; ++reason)
     {

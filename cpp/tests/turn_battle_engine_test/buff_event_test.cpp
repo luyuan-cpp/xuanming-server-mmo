@@ -187,7 +187,7 @@ TEST(BuffEventTest, SelfSkillArmsNextAttackWithoutRunningItsChildren) {
     EXPECT_EQ(armed->remain_rounds(), 1u);
     const auto attackHits = DamageFrom(Round(engine, Attack(kVictim)), kHolder);
     ASSERT_EQ(attackHits.size(), 1u);
-    EXPECT_EQ(attackHits.front().value(), 50u);
+    EXPECT_EQ(attackHits.front().value(), 45u);
 }
 
 TEST(BuffEventTest, FirstNormalHitAddsBonusAndChildrenWithOriginalCasterExactlyOnce) {
@@ -203,7 +203,7 @@ TEST(BuffEventTest, FirstNormalHitAddsBonusAndChildrenWithOriginalCasterExactlyO
     const auto first = Round(engine, Attack(kVictim));
     const auto hits = DamageFrom(first, kHolder);
     ASSERT_EQ(hits.size(), 1u);
-    EXPECT_EQ(hits.front().value(), 50u); // (10 + 100) * 0.3 + 17。
+    EXPECT_EQ(hits.front().value(), 45u); // (10 + 100) * 0.25 + 17 = 44.5 → 45。
     const auto state = engine.BuildStateSnapshot();
     EXPECT_EQ(BuffOn(state, kHolder, kNextAttack), nullptr);
     const auto* self = BuffOn(state, kHolder, kSelfChild);
@@ -236,7 +236,7 @@ TEST(BuffEventTest, FirstNormalHitAddsBonusAndChildrenWithOriginalCasterExactlyO
     const auto second = Round(engine, Attack(kVictim));
     const auto nextHits = DamageFrom(second, kHolder);
     ASSERT_EQ(nextHits.size(), 1u);
-    EXPECT_EQ(nextHits.front().value(), 33u);
+    EXPECT_EQ(nextHits.front().value(), 28u);
     EXPECT_EQ(BuffEventCount(second, BATTLE_EVENT_BUFF_ADD, kSelfChild), 0);
     EXPECT_EQ(BuffEventCount(second, BATTLE_EVENT_BUFF_REMOVE, kNextAttack), 0);
 }
@@ -268,7 +268,7 @@ TEST(BuffEventTest, ThirdPartyCasterOwnsChildResistanceAndZeroSourceStaysUnknown
         const auto hits = DamageFrom(result, kHolder);
         ASSERT_EQ(hits.size(), 1u);
         EXPECT_EQ(hits.front().target_id(), kVictim);
-        EXPECT_EQ(hits.front().value(), 50u);
+        EXPECT_EQ(hits.front().value(), 45u);
         EXPECT_TRUE(DamageFrom(result, originalCaster).empty());
         const auto state = engine.BuildStateSnapshot();
         const auto* poison = BuffOn(state, kVictim, kTargetChild);
@@ -302,12 +302,12 @@ TEST(BuffEventTest, OrdinarySkillDoesNotConsumeNextAttack) {
     const auto skill = Round(engine, SkillAction(kStrike, kVictim));
     const auto skillHits = DamageFrom(skill, kHolder);
     ASSERT_EQ(skillHits.size(), 1u);
-    EXPECT_EQ(skillHits.front().value(), 33u);
+    EXPECT_EQ(skillHits.front().value(), 28u);
     EXPECT_NE(BuffOn(engine.BuildStateSnapshot(), kHolder, kNextAttack), nullptr);
     EXPECT_EQ(BuffEventCount(skill, BATTLE_EVENT_BUFF_REMOVE, kNextAttack), 0);
     const auto attackHits = DamageFrom(Round(engine, Attack(kVictim)), kHolder);
     ASSERT_EQ(attackHits.size(), 1u);
-    EXPECT_EQ(attackHits.front().value(), 50u);
+    EXPECT_EQ(attackHits.front().value(), 45u);
 }
 
 TEST(BuffEventTest, CounterDoesNotConsumeButLaterOrdinaryActionDoes) {
@@ -322,7 +322,7 @@ TEST(BuffEventTest, CounterDoesNotConsumeButLaterOrdinaryActionDoes) {
     const auto counterHits = DamageFrom(first, kVictim);
     ASSERT_EQ(counterHits.size(), 1u);
     EXPECT_EQ(counterHits.front().hit_kind(), BATTLE_HIT_COUNTER);
-    EXPECT_EQ(counterHits.front().value(), 33u);
+    EXPECT_EQ(counterHits.front().value(), 28u);
     EXPECT_NE(BuffOn(engine.BuildStateSnapshot(), kVictim, kNextAttack), nullptr);
     EXPECT_EQ(BuffEventCount(first, BATTLE_EVENT_BUFF_REMOVE, kNextAttack), 0);
 
@@ -330,7 +330,7 @@ TEST(BuffEventTest, CounterDoesNotConsumeButLaterOrdinaryActionDoes) {
         Round(engine, SkillAction(kWait, kHolder), Attack(kHolder)), kVictim);
     ASSERT_EQ(normalHits.size(), 1u);
     EXPECT_EQ(normalHits.front().hit_kind(), BATTLE_HIT_NORMAL);
-    EXPECT_EQ(normalHits.front().value(), 50u);
+    EXPECT_EQ(normalHits.front().value(), 45u);
     EXPECT_EQ(BuffOn(engine.BuildStateSnapshot(), kVictim, kNextAttack), nullptr);
 }
 
@@ -349,10 +349,10 @@ TEST(BuffEventTest, TriggerCreatedNextAttackWaitsThroughComboUntilNextOrdinaryAc
     const auto first = Round(engine, Attack(kVictim));
     const auto hits = DamageFrom(first, kHolder);
     ASSERT_EQ(hits.size(), 1u + turnbattle::kMaxComboExtraHits);
-    EXPECT_EQ(hits.front().value(), 50u);
+    EXPECT_EQ(hits.front().value(), 45u);
     for (size_t index = 1; index < hits.size(); ++index) {
         EXPECT_EQ(hits[index].hit_kind(), BATTLE_HIT_COMBO);
-        EXPECT_EQ(hits[index].value(), 17u); // ceil(33 * 50%)，不吃新产生的 23 点附伤。
+        EXPECT_EQ(hits[index].value(), 14u); // ceil(27.5 * 50%)，不吃新产生的 23 点附伤。
     }
     EXPECT_EQ(BuffOn(engine.BuildStateSnapshot(), kHolder, kNextAttack), nullptr);
     EXPECT_NE(BuffOn(engine.BuildStateSnapshot(), kHolder, followup), nullptr);
@@ -361,7 +361,7 @@ TEST(BuffEventTest, TriggerCreatedNextAttackWaitsThroughComboUntilNextOrdinaryAc
     const auto second = Round(engine, Attack(kVictim));
     const auto nextHits = DamageFrom(second, kHolder);
     ASSERT_FALSE(nextHits.empty());
-    EXPECT_EQ(nextHits.front().value(), 56u);
+    EXPECT_EQ(nextHits.front().value(), 51u);
     EXPECT_EQ(BuffEventCount(second, BATTLE_EVENT_BUFF_REMOVE, followup), 1);
 }
 
@@ -392,7 +392,7 @@ TEST(BuffEventTest, TriggerFinishesAfterSelfDispelAndSkipsOtherRemovedPendingBuf
     const auto result = Round(engine, Attack(kVictim));
     const auto hits = DamageFrom(result, kHolder);
     ASSERT_EQ(hits.size(), 1u);
-    EXPECT_EQ(hits.front().value(), 50u);
+    EXPECT_EQ(hits.front().value(), 45u);
     const auto state = engine.BuildStateSnapshot();
     EXPECT_NE(BuffOn(state, kHolder, kSelfChild), nullptr);
     EXPECT_NE(BuffOn(state, kVictim, kTargetChild), nullptr);
@@ -456,7 +456,7 @@ TEST(BuffEventTest, TriggerChildrenUseNormalImmunityAndDispelRules) {
     EXPECT_EQ(BuffEventCount(result, BATTLE_EVENT_BUFF_ADD, kTargetChild), 0);
     const auto hits = DamageFrom(result, kHolder);
     ASSERT_EQ(hits.size(), 1u);
-    EXPECT_EQ(hits.front().value(), 50u);
+    EXPECT_EQ(hits.front().value(), 45u);
 }
 
 TEST(BuffEventTest, SameCasterRefreshKeepsOneInstanceAndDoesNotMultiplyBonusByLayers) {
@@ -484,7 +484,7 @@ TEST(BuffEventTest, SameCasterRefreshKeepsOneInstanceAndDoesNotMultiplyBonusByLa
     const auto result = Round(engine, Attack(kVictim));
     const auto hits = DamageFrom(result, kHolder);
     ASSERT_EQ(hits.size(), 1u);
-    EXPECT_EQ(hits.front().value(), 50u);
+    EXPECT_EQ(hits.front().value(), 45u);
     EXPECT_EQ(BuffEventCount(result, BATTLE_EVENT_BUFF_ADD, kNextAttack), 1);
     EXPECT_EQ(BuffEventCount(result, BATTLE_EVENT_BUFF_REMOVE, kNextAttack), 1);
     EXPECT_EQ(BuffOn(engine.BuildStateSnapshot(), kHolder, kNextAttack), nullptr);
@@ -504,7 +504,7 @@ TEST(BuffEventTest, ShortTriggerExpiresAfterOneCompleteUnspentRound) {
     EXPECT_EQ(BuffOn(engine.BuildStateSnapshot(), kHolder, kNextAttack), nullptr);
     const auto hits = DamageFrom(Round(engine, Attack(kVictim)), kHolder);
     ASSERT_EQ(hits.size(), 1u);
-    EXPECT_EQ(hits.front().value(), 33u);
+    EXPECT_EQ(hits.front().value(), 28u);
 }
 
 TEST(BuffEventTest, ChildDispelAndRecreateCycleLeavesNewInstanceForNextAction) {
@@ -524,7 +524,7 @@ TEST(BuffEventTest, ChildDispelAndRecreateCycleLeavesNewInstanceForNextAction) {
     const auto first = Round(engine, Attack(kVictim));
     const auto firstHits = DamageFrom(first, kHolder);
     ASSERT_EQ(firstHits.size(), 1u);
-    EXPECT_EQ(firstHits.front().value(), 50u);
+    EXPECT_EQ(firstHits.front().value(), 45u);
     EXPECT_EQ(BuffEventCount(first, BATTLE_EVENT_BUFF_REMOVE, kNextAttack), 1);
     EXPECT_EQ(BuffEventCount(first, BATTLE_EVENT_BUFF_ADD, kNextAttack), 1);
     const auto state = engine.BuildStateSnapshot();
@@ -537,7 +537,7 @@ TEST(BuffEventTest, ChildDispelAndRecreateCycleLeavesNewInstanceForNextAction) {
     const auto second = Round(engine, Attack(kVictim));
     const auto secondHits = DamageFrom(second, kHolder);
     ASSERT_EQ(secondHits.size(), 1u);
-    EXPECT_EQ(secondHits.front().value(), 50u);
+    EXPECT_EQ(secondHits.front().value(), 45u);
     EXPECT_EQ(BuffEventCount(second, BATTLE_EVENT_BUFF_REMOVE, kNextAttack), 1);
     EXPECT_EQ(BuffEventCount(second, BATTLE_EVENT_BUFF_ADD, kNextAttack), 0);
     EXPECT_EQ(BuffOn(engine.BuildStateSnapshot(), kHolder, kNextAttack), nullptr);
@@ -576,7 +576,7 @@ TEST(BuffEventTest, InvalidBonusValuesPreserveBaseDamageAndStillConsumeTrigger) 
         const auto result = Round(engine, Attack(kVictim));
         const auto hits = DamageFrom(result, kHolder);
         ASSERT_EQ(hits.size(), 1u);
-        EXPECT_EQ(hits.front().value(), 33u);
+        EXPECT_EQ(hits.front().value(), 28u);
         EXPECT_EQ(BuffEventCount(result, BATTLE_EVENT_BUFF_REMOVE, kNextAttack), 1);
         EXPECT_EQ(BuffOn(engine.BuildStateSnapshot(), kHolder, kNextAttack), nullptr);
     }
@@ -637,7 +637,7 @@ TEST(BuffEventTest, BonusIsAddedAfterCriticalAndBeforeDefendReduction) {
     const auto hits = DamageFrom(result, kHolder);
     ASSERT_EQ(hits.size(), 1u);
     EXPECT_TRUE(hits.front().is_critical());
-    EXPECT_EQ(hits.front().value(), 42u); // ceil((33 * 2 + 17) / 2)。
+    EXPECT_EQ(hits.front().value(), 36u); // ceil((27.5 * 2 + 17) / 2)。
 }
 
 } // namespace

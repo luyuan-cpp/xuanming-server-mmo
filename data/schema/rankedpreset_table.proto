@@ -44,4 +44,7 @@ message RankedPresetTable {
   uint32 sort = 14;
   // 说明
   string desc = 15;
+  // 对人局每侧最少人数:0 或 1 = 所有人数档都可选;3 = 只在每侧 3 人及以上的对人局(3V3、5V5)提供,1V1 不提供;打怪不受限。
+  // 支援预设 103 守心、203 护主填 3(docs/planning/balance-round3-rules-20261221.md)。默认预设必须是 1V1 可选的。
+  uint32 min_pvp_team_size = 16;
 }

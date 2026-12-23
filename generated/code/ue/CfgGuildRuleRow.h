@@ -67,7 +67,7 @@ struct FCfgGuildRuleRow : public FTableRowBase
 	UPROPERTY(BlueprintReadOnly, Category = "Config|GuildRule")
 	int32 max_pending_applications_per_player = 0;
 
-	/** 每个帮会同时待审的申请上限,1-500 防止外人灌满审批列表:超过即拒新申请,已入帮成员不受影响 */
+	/** 每个帮会同时待审的申请上限,1-200 防止外人灌满审批列表:超过即拒新申请,已入帮成员不受影响;再多,解散帮会时一次删不完 */
 	UPROPERTY(BlueprintReadOnly, Category = "Config|GuildRule")
 	int32 max_pending_applications_per_guild = 0;
 

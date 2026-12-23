@@ -1,6 +1,6 @@
 # 上线后改不了的参数总表
 
-> 状态:2026-12-11 第三版(Claude 整理;1.11 行由主键聚簇定案那一轮加)。静态守卫和它的单测已在本机跑过;三条 Go 金样单测**未编译、未运行,待 Gemini**。谁跑、什么时候跑、红了怎么办见 §9。
+> 状态:2026-12-11 第三版(Claude 整理;1.11 行由主键聚簇定案那一轮加)。2026-12-13 加 1.12 行(匹配库热表分区数,第四版,见 §8)。2026-12-19 加 1.13 行(邮件、帮会、交易库按玩家哈希分区的六张表,第五版,见 §8;代码未编译,待 Gemini)。2026-12-21 在 1.13 行补登两处存成列的片号(第六版,见 §8;代码未编译,待 Gemini)。2026-12-22 再补七处、同日又补三处(第七、八版,见 §8;代码未编译,待 Gemini)。静态守卫和它的单测已在本机跑过;三条 Go 金样单测**未编译、未运行,待 Gemini**。谁跑、什么时候跑、红了怎么办见 §9。
 > 读法:需求分析 §0,漏洞分析 §7,执行步骤 §9;设计分析、思想分析、步骤分析与没有采纳的做法在 §11~§14。
 > 项目尚未上线:表里的值现在都还能改,改完清库即可;从上线那一刻起按本表执行。
 > 来源:[玩家数据总体方案](./player-data-tidb-scaling-plan.md) §7.2 节末「同日复核出的问题与后续想法」第 5 条。
@@ -59,7 +59,9 @@
 | **1.8 写者闸门槽** | 每个库 64 个槽(`CHECK(slot<64)`),TiDB 上按槽号哈希分 64 个分区,一个槽一个分区(2026-12-10 由 16 改成 64)。<br>`go/shared/authoritysql/writer.go` 的 `WriterSlotCount`、`WriterSlotPartitions`<br>建表语句:`go/shared/authoritysql/catalog.go` 的 `catalogWriterSlotBootstrapDDL`,以及 `deploy/mysql-init/gateway_tables.sql` 里的同一张表 | CHECK 和分区子句在建表 DDL 里,`CREATE TABLE IF NOT EXISTS` 改不了已经建好的表。槽号轮转着取,不按玩家算,不牵涉玩家数据。 | 建池探针 `verifyWriterSlotPartitions`(同在 `catalog.go`,旧 DDL 建的表拒绝启动)。<br>`TestVerifyCatalogSchemaRequiresWriterSlotPartitionsOnTiDB`、`TestWriterSlotPartitionClause`(分区子句与常量同数)。 | **重建**:停写,重建这张几千行的表。分区数已经取到上限 64:总体方案 §7.2 第 2 条的「把 `WriterSlotPartitions` 调到 64」上线后就得走这个操作,所以 2026-12-10 在上线前做掉了,以后不用再调。 |
 | **1.9 match 投榜来源片** | 64 片,`shard = battle_id % 64`。<br>`go/match/internal/authority/rating.go` 的 `rankSourceShards`、`rankSourceShard`<br>榜侧上限 1024:`go/rank/internal/data/shards.go` 的 `maxSourceShards` | 片号在 `match_rank_source`、`match_rank_outbox` 的主键里,榜侧 `rank_board_shard` 按(榜、代、片)记连续游标,封榜时比对各片游标之和。两个方向都会让封榜对不上账:<br>减片:停写(`StopRankSource`)只走 `0..片数-1`,高片号的来源行漏标、漏计。<br>加片:封榜期间(来源已停写)新出现的片号由 `ApplyRating` 建成没停写的来源行,停写之后的对局照样进榜。 | `TestRankSourceShardGolden`(`go/match/internal/authority/rank_source_shard_golden_test.go`,2026-12-10 补)。<br>之前无:`rating_test.go` 全用 `rankSourceShards`、`rankSourceShard` 这两个符号凑期望值。 | **永不**。(2026-12-11 更正:原文写「按代码读,加片不丢数据」,漏了封榜期间的情形;`rating.go` 的注释同步改准。) |
 | **1.10 聊天世界频道段** | 8 段,流键 `world-v3:<player_id % 8>`。<br>`go/chat/internal/constants/constants.go` 的 `WorldStreamShards`<br>`go/chat/internal/authority/store.go` 的 `worldStreamKeys`、`worldStreamKey` | 流键写在每条世界消息行里,读最新一窗时按全部流键各取 N 行再合并。减段或换键之后,旧键下的历史读不到。 | `TestWorldStreamKeyShardsBySender`(字面键 `world-v3:3`)。<br>配置校验(同在 `store.go`)。 | **重建**:只在清聊天库时改(代码注释的口径)。丢的是世界频道历史。 |
-| **1.11 主键聚簇属性** | 所有表的主键在 TiDB 上都是聚簇的(2026-12-11 定,原来 72 张是非聚簇加 `SHARD_ROW_ID_BITS`)。<br>proto 声明的表不写关键字,靠建表连接在会话上钉住的 `tidb_enable_clustered_index=ON`,不看集群的全局默认(12-11 同日补:共享连接池 `go/shared/authoritysql/pool.go` 的 `tidbSettings`;go/db 的迁移连接不经它,在 `go/db/cmd/migrate/main.go` 的 `migrationMysqlConfig` 自己带上),`proto/` 下哪个文件都不许声明 `OptionTiDBNonclusteredPK`(12-11 去掉它的是 `proto/common/database/mysql_database_table.proto`、`proto/common/database/rollback_database_table.proto`、`proto/friend/friend_table.proto`、`proto/guild/guild_db.proto`、`proto/mail/mail_table.proto`、`proto/match/match_authority.proto`、`proto/player_inbox/player_inbox_table.proto`、`proto/trade/trade_table.proto`)<br>手写建表语句显式写 `/*T![clustered_index] CLUSTERED */`:`go/shared/rolefence/rolefence.go`、`go/shared/ownerauthority/ownerauthority.go`、`go/data_service/internal/store/schema.go`、`go/data_service/internal/store/account_directory_store.go`、`go/data_service/internal/store/account_role_ref.go`、`go/data_service/internal/store/account_role_removal.go`、`go/data_service/internal/store/account_role_rename.go`、`go/data_service/internal/store/account_role_trade_store.go` | TiDB 不支持聚簇与非聚簇互转(官方页 `clustered-indexes.md`:「Nor does it support the mutual conversion between clustered indexes and non-clustered indexes」),`CREATE TABLE IF NOT EXISTS` 也不会动已经建好的表。MySQL 档不受影响(InnoDB 本来就按主键聚簇,这些都是 TiDB 注释)。 | 静态守卫:扫整棵 `proto/`,非聚簇选项一次都不许出现,新加的表也管得到(12-11 同日补;原来只钉上面 8 个 proto,新表声明非聚簇不会红);上面 8 个手写建表文件里 `NONCLUSTERED` 登记为 0 次;两处会话设置各登记 1 次,被删就红;owner 权威三张表的建表语句由运维重放、不经这两处连接,`go/shared/ownerauthority/ownerauthority.go` 里三处显式聚簇和 `VerifySchema` 的布局核对也各有登记(scene_manager 启动时核)。<br>迁移时:`go/schemamigrate/plan.go` 的漂移检查读 `TIDB_PK_TYPE`,和 proto 声明的不符就阻断(`FindingPrimaryKeyLayoutMismatch`);`go/shared/authoritysql/catalog.go` 的 `PresplitResidentTable` 对不是聚簇的表拒绝预切。<br>`TestDriftReportsPrimaryKeyLayoutMismatchOnTiDB`、`TestStaleNonclusteredTableIsManualOnTiDB`、`TestPresplitByScatteredIDActsOnTiDBOnly`、`TestGlobalTableDDLContract`、`TestRegisteredTableSchemaContract`;建表会话钉聚簇:`TestTiDBPinKeepsSettingsAndSkipsMySQLProbe`、`TestMigrationConfigSkipsClusteredIndexPinOnMySQL`。 | **重建**:建新表、搬数据、切换,等于一次停写迁移。上线前清库重建即可。主键第一列确实单调递增的新表可以例外(非聚簇加 `SHARD_ROW_ID_BITS`),要在[逻辑库水平扩展](./horizontal-scale-logical-db.md) §8.6 写明原因,并把它加进静态守卫的登记次数。 |
+| **1.11 主键聚簇属性** | 所有表的主键在 TiDB 上都是聚簇的(2026-12-11 定,原来 72 张是非聚簇加 `SHARD_ROW_ID_BITS`)。<br>proto 声明的表不写关键字,靠建表连接在会话上钉住的 `tidb_enable_clustered_index=ON`,不看集群的全局默认(12-11 同日补:共享连接池 `go/shared/authoritysql/pool.go` 的 `tidbSettings`;go/db 的迁移连接不经它,在 `go/db/cmd/migrate/main.go` 的 `migrationMysqlConfig` 自己带上),`proto/` 下哪个文件都不许声明 `OptionTiDBNonclusteredPK`(12-11 去掉它的是 `proto/common/database/mysql_database_table.proto`、`proto/common/database/rollback_database_table.proto`、`proto/friend/friend_table.proto`、`proto/guild/guild_db.proto`、`proto/mail/mail_table.proto`、`proto/match/match_authority.proto`、`proto/player_inbox/player_inbox_table.proto`、`proto/trade/trade_table.proto`)<br>手写建表语句显式写 `/*T![clustered_index] CLUSTERED */`:`go/shared/rolefence/rolefence.go`、`go/shared/ownerauthority/ownerauthority.go`、`go/data_service/internal/store/schema.go`、`go/data_service/internal/store/account_directory_store.go`、`go/data_service/internal/store/account_role_ref.go`、`go/data_service/internal/store/account_role_removal.go`、`go/data_service/internal/store/account_role_rename.go`、`go/data_service/internal/store/account_role_trade_store.go` | TiDB 不支持聚簇与非聚簇互转(官方页 `clustered-indexes.md`:「Nor does it support the mutual conversion between clustered indexes and non-clustered indexes」),`CREATE TABLE IF NOT EXISTS` 也不会动已经建好的表。MySQL 档不受影响(InnoDB 本来就按主键聚簇,这些都是 TiDB 注释)。 | 静态守卫:扫整棵 `proto/`,非聚簇选项一次都不许出现,新加的表也管得到(12-11 同日补;原来只钉上面 8 个 proto,新表声明非聚簇不会红);上面 8 个手写建表文件里 `NONCLUSTERED` 登记为 0 次;两处会话设置各登记 1 次,被删就红;owner 权威三张表的建表语句由运维重放、不经这两处连接,`go/shared/ownerauthority/ownerauthority.go` 里三处显式聚簇和 `VerifySchema` 的布局核对也各有登记(scene_manager 启动时核)。<br>迁移时:`go/schemamigrate/plan.go` 的漂移检查读 `TIDB_PK_TYPE`,和 proto 声明的不符就阻断(`FindingPrimaryKeyLayoutMismatch`);`go/shared/authoritysql/catalog.go` 的 `PresplitResidentTable` 对不是聚簇的表拒绝预切。<br>迁移建完表之后整库核一遍(12-18 补,同文件的 `RequireEveryTableClustered`):这个逻辑库里有一张表不是聚簇,迁移就失败。三处调用:共享入口 `EnsureCatalogSchema` 的最后一步(8 个参与服务、聊天、go/db 的存档库);`go/data_service/internal/store/schema.go` 的 `MigrateSchema`(目录库、流水库不走共享入口);`go/data_service/cmd/writer_authority/main.go` 的 `prepare-schema`(业务表建在共享入口之后,建完再核一次)。<br>`TestDriftReportsPrimaryKeyLayoutMismatchOnTiDB`、`TestStaleNonclusteredTableIsManualOnTiDB`、`TestPresplitByScatteredIDActsOnTiDBOnly`、`TestRequireEveryTableClustered`、`TestGlobalTableDDLContract`、`TestRegisteredTableSchemaContract`;建表会话钉聚簇:`TestTiDBPinKeepsSettingsAndSkipsMySQLProbe`、`TestMigrationConfigSkipsClusteredIndexPinOnMySQL`。 | **重建**:建新表、搬数据、切换,等于一次停写迁移。上线前清库重建即可。主键第一列确实单调递增的新表可以例外(非聚簇加 `SHARD_ROW_ID_BITS`),要在[逻辑库水平扩展](./horizontal-scale-logical-db.md) §8.6 写明原因,并把它加进静态守卫的登记次数。 |
+| **1.12 match 热表分区数** | 64,等于后台分工片数。九张表(票、成局、终局、结算源、入队意图、直入意图、整队单、整队收据、队伍)在 TiDB 上各按一列 ID 哈希分 64 区,MySQL 上不分区。<br>`go/match/internal/authority/work_owner.go` 的 `WorkShards`<br>`go/match/internal/authority/table_placement.go` 的 `hashPartitionColumns`、`hashPartitions`<br>建表子句:`go/schemamigrate/plan.go` 的 `setHashPartitions`<br>迁移账号白名单:`go/shared/authoritysql/statement.go` 的 `schemaTiDBAnnotation` | 分区子句在建表 DDL 里,`CREATE TABLE IF NOT EXISTS` 改不了已经建好的表。分区号还要等于分工片号,各副本的后台扫描才只读自己的分区;所以 `WorkShards` 不再是随时能改的分工参数(原先列在 §6)。分区列同样定死:它必须在主键里。 | 迁移漂移检查 `FindingPartitionLayoutMismatch`(同在 `plan.go`):分区方式、列、数与声明不符,迁移以退出码 4 停下,常驻进程拒绝启动。<br>`TestHashPartitionsAreCreatedAndCheckedOnTiDB`、`TestHashPartitionsAreValidatedBeforeTouchingTheDatabase`、`TestSchemaAcceptsMatchHashPartitions`、`TestHotTablePlacementMatchesTableProtos`(分区列在主键里;2026-12-19 起不再要求表没有唯一键,有的话唯一键也要含分区列,这九张表仍然都没有)、`TestWorkShardScanReadsOnlyOwnedShards`。 | **重建**:上线前清库重建。上线后只能对九张表逐张 `ALTER TABLE … PARTITION BY` 在线整表重拷,并在同一次发布里改分工片数;不牵涉玩家存档,出错时丢的是在途的匹配、组队和没发完的终局。理由与否决的做法见[逻辑库水平扩展](./horizontal-scale-logical-db.md) §8.7。 |
+| **1.13 邮件、帮会、交易库按玩家分区的表** | 64,等于共享的后台分工片数。六张表在 TiDB 上按 `player_id` 哈希分 64 区,MySQL 上不分区:邮件 `mail_asset_op`、`mail_state`;帮会 `guild_asset_op`、`guild_client_request`、`guild_daily_counter`;交易 `trade_asset_op`。<br>`go/shared/workshard/workshard.go` 的 `Shards`<br>分区声明:`go/mail/internal/data/table_placement.go`、`go/guild/internal/data/table_placement.go`、`go/trade/internal/data/table_placement.go` 的 `hashPartitionedTables`、`hashPartitionColumn`、`HashPartitions`<br>三张资产指令表的主键 `(op_id, player_id)`:`proto/mail/mail_table.proto`、`proto/guild/guild_db.proto`、`proto/trade/trade_table.proto`<br>迁移账号白名单:`go/shared/authoritysql/statement.go` 的 `schemaTiDBAnnotation`(与 1.12 共用按 `PLAYER_ID` 的那一条)<br>存成列的片号(2026-12-21):`friend_request.work_shard` 由 `go/friend/internal/data/friend_repo.go` 发申请的 upsert 写,`trade_commerce.work_shard` 由 `go/trade/internal/data/commerce_repo.go` 的 `Insert` 写,都是 `workshard.ShardOf(实体 id)`<br>2026-12-22 再补:`guild_trial_battle`(`go/guild/internal/data/activity_repo.go`)、`guild_trial_launch`(`go/guild/internal/data/trial_launch_repo.go`)、`guild_war_bounty`(`go/guild/internal/data/war_repo.go`)、`mail_message`(`go/mail/internal/data/repo.go`、`go/mail/internal/data/campaign.go` 两处发件)、`payment_intent` 与 `payment_txn`(`go/payment/internal/data/repo.go`)的 `work_shard`,取主键 % 64(支付两张取主键低位那一列)<br>2026-12-22 同日又补:`guild_trial_lobby`(`go/guild/internal/data/trial_lobby_sql.go`)、`guild_war_battle`(`go/guild/internal/data/war_repo.go`)、`guild_jianghu_grudge_applied`(`go/guild/internal/data/jianghu_grudge_repo.go`),给到期清理用 | 与 1.12 同理:分区子句在建表 DDL 里;分区号要等于分工片号,各副本的重投、清理扫描才只读自己的分区。所以 `workshard.Shards` 不再是随时能改的分工参数(原先列在 §6)。分区列必须在主键和每条唯一键里,三张资产指令表的主键因此从 `op_id` 改成 `(op_id, player_id)`;聚簇主键建表后改不了(1.11)。库从此只保证 `(op_id, player_id)` 这一对不重复,「一个 `op_id` 只有一行」靠发号器发的 id 全局唯一(`AGENTS.md` §7 不变量 1)。<br>2026-12-21、12-22:好友申请、交易合同、帮会历练三张、追杀令、帮战对局行、生死状入账闸门、邮件、支付两张分不了区,把片号存成一列放在后台索引最前面,后台只读 `work_shard IN (自己负责的片号)`(不按片分工的循环列出全部片号)。片数改小,存量行里超出范围的片号没有副本认领(终态申请清不掉、合同停在半路);改大不丢,但回填之前不均。 | 迁移漂移检查 `FindingPartitionLayoutMismatch`(与 1.12 同一处):布局与声明不符,迁移以退出码 4 停下,常驻进程拒绝启动。建表前 `setHashPartitions` 核分区列在主键和每条唯一键里。<br>三个库各自的 `TestHashPartitionsMatchTableProtos`(分区声明对着 proto:分区列在主键与唯一键里,分区数等于 `workshard.Shards`)、`TestPartitionedTableStatementsReadOnePartition`(每条语句只读一个分区,读多个的逐条登记);`TestHashPartitionAllowsUniqueKeyContainingTheColumn`、`TestSQLFilter`(片数的字面值)、`TestFilterFromReadsOnlyOwnedPartitions`、`TestOwnedScansReadOnlyOwnedPartitions`。存成列的片号:`TestSQLShardColumnFilter`、`TestCommerceWritesShardAndFillSettledMs`、`TestSweep_ProductionWritePathStoresTheSweepShard`(真库);12-22 补的:`TestActivityStatementsShape`、`TestInsertsWriteTheWorkShard`、`TestShardSpansCoverEveryShardOnce`、`TestSweepQueriesPutShardFilterBeforeLimit`,真库的 `TestTiDBInboxCandidatesCoverEveryVisibleMail`、`TestPostBountyEscrowFinalizeSettlesTheBounty`、`TestTiDBTrialLaunchClaimWaitsForLaunchWindowAndClaimsOnce`;同日又补的三张也是真库:`TestAssetTablesShape`(索引首列)、`TestTiDBDueLobbyIsHandledByOneReplica`、`TestPurgeSettledRows_DeletesOnlyRowsPastRetention`。 | **重建**:上线前清库重建。上线后改分区数:六张表逐张 `ALTER TABLE … PARTITION BY` 在线整表重拷,同一次发布里改 `workshard.Shards`,资产唤醒频道的片数(§6)和 scene 侧跟着一起换;榜单等不分区的库只是跟着换分工片数。存着片号的十一张表(好友申请、交易合同、帮会历练三张、追杀令、帮战对局行、生死状入账闸门、邮件、支付两张)要先把 `work_shard` 回填成新片数下的值(在线的 `UPDATE`,不是整表重拷),而且片数只能加不能减。资产指令表的主键改不回 `op_id`,要改等于重建。理由、逐表结论与否决的做法见[逻辑库水平扩展](./horizontal-scale-logical-db.md) §8.7。 |
 
 读这张表要记住的三件事:
 
@@ -114,7 +116,7 @@
 
 | 项 | 位置 | 为什么不算 |
 |---|---|---|
-| 分工片数 `workshard.Shards = 64`、match 的 `WorkShards = 64` | `go/shared/workshard/workshard.go`<br>`go/match/internal/authority/work_owner.go` | 只决定副本之间谁干哪一片,不进主键,不进持久数据。 |
+| ~~分工片数 `workshard.Shards = 64`~~ | `go/shared/workshard/workshard.go` | **2026-12-19 起不在这一节,移到 1.13**:它现在同时是邮件、帮会、交易库六张表的哈希分区数,是单向门。原判断(2026-12-11)是「只决定副本之间谁干哪一片,不进主键,不进持久数据」,分区之前成立。(2026-12-13 更正:match 的 `WorkShards = 64` 原来也列在这一行,它先一步成了匹配库九张热表的分区数,移到 1.12。) |
 | 资产唤醒频道 `assetop:wake:<player_id % 64>` | `go/shared/assetopwake/wake.go`<br>C++ `cpp/libs/services/scene/player/system/player_landing.h` | Redis 发布订阅,不落盘;唤醒只是提示,丢了行照常按退避重投,只慢不错。改它要 scene 和订阅方在同一次发布里一起换,片数还要和 `workshard.Shards` 一起改(`TestChannelMatchesCpp` 守两端一致)。(2026-12-11 更正:`wake.go` 的注释原来写「上线后不能改」,已改准。) |
 | Kafka 分区数 | `cpp/libs/engine/core/node/system/node/node_command_topic.h` | 分区数是寻址的一部分(`partition = node_id % P`),不能原地改,但有换代机制(新建 `_g<N>` topic),见[控制面 topic 分区](./control-plane-topic-partitioning-20260908.md)。 |
 | Redis 短暂态分桶:防沉迷账本 16、观战索引 16 | `go/shared/redisslot/login_keys.go`<br>`go/match/internal/logic/spectate_index.go` | 不进持久数据,但改桶数要挑时候:防沉迷账本按连接身份落片,要在登录会话全部排空时改(停服维护),否则跨越改动的会话续期、下线落到别的片上;观战索引的旧成员 ZREM 找不到,要等按分数的定期清理摘掉,期间 L2 配额少算(代码注释写的是停写迁移)。 |
@@ -143,7 +145,9 @@
 | 存档库 `id % 64` | 写者闸门槽 | 槽号轮转着取,不按 id。 |
 | 目录库 `id % 64` | 路由行分片 `id % 64` | 故意对齐:K = 64 时一个库正好一个行分片,行按打散过的 `player_id` 排,没有追加热点。 |
 | 目录库 `id % 64` | 库内其余表 | 都是聚簇主键(2026-12-11 起,1.11),行按主键的值排。同一个目录片里的 id 只是低 6 位取模相同,值仍然均匀散在 [0, 2^63) 上,和取模用的低位不相关。 |
-| 任意按 id 分的库 | TiDB 哈希分区 | 全仓只有 `writer_slot` 按槽号一处 `PARTITION BY HASH`。没有按 `player_id` 哈希分区的表(TiDB 对整数列的哈希分区就是取模,那样会和落库相关)。 |
+| 任意按 id 分的库 | TiDB 哈希分区 | 全仓只有 `writer_slot` 按槽号一处 `PARTITION BY HASH`。没有按 `player_id` 哈希分区的表(TiDB 对整数列的哈希分区就是取模,那样会和落库相关)。(2026-12-13 更正:匹配库九张热表按 ID 哈希分了 64 区,1.12。`mmorpg_match` 是单库,不按 id 分库,这些表上面没有第一级,不属于这一行说的情形。2026-12-19 再更正:邮件、帮会、交易库有六张表按 `player_id` 哈希分了 64 区,1.13;这三个库同样是全区全服的单库,不按 id 分库,见下面新加的一行。按 id 分库的目录库、存档库里仍然没有按 `player_id` 哈希分区的表,原来的顾虑只对它们成立。) |
+| match 热表分区 `id % 64`(2026-12-13) | 后台分工片 `id % 64`、到期恢复车道 `battle_id % 16`、撮合子池 `player_id % K` | 故意对齐:片号就是分区号;车道、子池的模数整除 64 时,一条车道、一个子池正好落在 64/N 个分区里,只读它们。这几项是「选哪几个分区来读」,不是在一个分区里面再分片,不用打散。分区里面只有 TiKV 按主键值的 Region 分裂,看的是整个值,和低 6 位不相关。 |
+| 邮件、帮会、交易库六张表的分区 `player_id % 64`(2026-12-19,1.13) | 这些表的后台扫描按 `player_id % 64` 分工(资产指令的重投与终态清理、帮会请求收据与每日计数清理、交易收据确认) | 故意对齐,和上一行同理:片号就是分区号,是「选哪几个分区来读」,不是在一个分区里面再分片,不用打散。三个库都是单库,分区上面没有第一级。 |
 
 不嵌套、判为无害的相关:
 
@@ -194,6 +198,40 @@
 4. **§6 两行改准。** Redis 短暂态分桶改桶数要挑时候;预切与禁止合并的表名清单补全。
 5. **补全设计文档要求的分析章节**(`AGENTS.md` §10.4):§11 设计分析、§12 思想分析、§13 步骤分析、§14 没有采纳的做法。§9 的档 1 清单补上 1.11 点名的单测。
 
+**第四版(2026-12-13 落码,12-18 成文)。** 匹配库每场战斗都写的九张表在 TiDB 上改成按 ID 哈希分 64 区,分区数等于后台分工片数。
+
+1. **加了 1.12 行**,守卫登记六条(分工片数、分区声明、九张表的分区列、建表子句、漂移检查、迁移账号白名单)。
+2. **§6 的「分工片数」一行去掉 match 的 `WorkShards`**:它原来只管分工,现在进了建表语句。共享包的 `workshard.Shards` 不变。
+3. **§7 更正一行、加一行**:原文说全仓没有按 ID 哈希分区的表;分区与分工片、车道、子池的模数是故意对齐的。
+4. **§9 的档 1 清单补上 1.12 点名的单测。**
+
+**第五版(2026-12-19)。** 邮件、帮会、交易库同样形状的热表照 1.12 的做法按 `player_id` 哈希分 64 区,分区数用共享的 `workshard.Shards`。
+
+1. **加了 1.13 行**,守卫登记十一条(分工片数、三份分区清单、三处分区声明、三张资产指令表的主键、迁移账号白名单)。
+2. **§6 的「分工片数」一行划掉,移到 1.13**:`workshard.Shards` 进了建表语句,不再是随时能改的分工参数。
+3. **1.12 行的一处说明改准**:建表前的核对从「表不能有唯一键」放宽成「每条唯一键都含分区列」(`setHashPartitions`),资产指令表带着唯一键 `(player_id, stream, stream_epoch, seq)` 才能分区。
+4. **§7 更正一行、加一行**:这三个库是单库,分区与分工片故意对齐。
+5. **§9 的档 1 清单补上 1.13 点名的单测。**
+6. **同日复核后守卫登记从十一条变成十四条**:三个库的分区列各提成常量 `hashPartitionColumn`,分区声明和 `workshard.Filter.From` 都用它(分工用的列不是分区列时不列分区,见 `docs/design/horizontal-scale-logical-db.md` §8.7 的漏洞分析),守卫各钉一条。
+
+**第六版(2026-12-21)。** 好友申请表、交易合同表分不了区,改成把片号存成一列(`work_shard`)放在后台索引最前面(`docs/design/horizontal-scale-logical-db.md` §8.7「分不了区的表:片号列打头的索引」)。没有新增一行:存下来的片号用的还是 `workshard.Shards`,只是这个常量多了两处落进持久数据的地方。
+
+1. **1.13 行补登这两处**,守卫登记从十四条变成十六条(两处写片号的语句各钉一条)。
+2. **1.13 行的改法栏改准**:好友库原来写的是「只是跟着换分工片数」,现在好友申请表存着片号,改片数要先回填;片数只能加不能减。
+3. **§9 的档 1 清单补上这两处点名的单测。**
+
+**第七版(2026-12-22)。** 同一个做法用到帮会历练两张、追杀令、邮件、支付两张(`docs/design/horizontal-scale-logical-db.md` §8.7「其余几张照此办理(2026-12-22)」)。还是同一个常量,只是落进持久数据的地方更多。
+
+1. **1.13 行补登六张表的七处写入**,守卫登记从十六条变成二十二条(支付两张在同一个文件里,合成一条、要求恰好两处)。
+2. **1.13 行的改法栏改准**:要先回填的表从两张变成八张。
+3. **§9 的档 1 清单补上点名的单测。**
+
+**第八版(2026-12-22 同日)。** 历练大厅、帮战对局行、生死状入账闸门原来只增不减,现在到期清理(`docs/design/horizontal-scale-logical-db.md` §8.7「只增不减的表要有保留期」)。清理按时刻找行,索引要有片号打头,所以这三张表也存一列片号。
+
+1. **1.13 行补登三处写入**,守卫登记从二十二条变成二十五条。
+2. **1.13 行的改法栏改准**:要先回填的表从八张变成十一张。
+3. **§9 的档 1 清单补上点名的单测。**
+
 ## 9. 执行步骤:谁跑、什么时候跑、红了怎么办
 
 分档按[自动门禁定案](./smoke-only-defect-gates.md) §5。
@@ -207,17 +245,21 @@
 
 档 1 的清单:
 
-- `go/shared`:`go test ./placement/ ./dirshard/ ./idsegment/ ./playername/ -count=1`;`go test ./authoritysql/ -run 'WriterSlot|TestPresplitByScatteredIDActsOnTiDBOnly' -count=1`
+- `go/shared`:`go test ./placement/ ./dirshard/ ./idsegment/ ./playername/ -count=1`;`go test ./authoritysql/ -run 'WriterSlot|TestPresplitByScatteredIDActsOnTiDBOnly|TestSchemaAcceptsMatchHashPartitions|TestKeepPartitionRegionsApartSetsMergeAllow' -count=1`
 - `go/data_service`:`go test ./internal/idissuer/ -run 'TestCounterLayoutGolden|TestClock_FloorAppliesHoweverFarAhead' -count=1`;`go test ./internal/store/ -run 'TestAuditShard|TestRouteBootstrapDDLContract|TestRouteShardModulusProbeDiscriminates|TestOpenShardPoolsVerifiesDirectoryShard|TestGlobalTableDDLContract' -count=1`
 - `go/db`:`go test ./internal/playerstore/ -run 'TestAuditShardOf' -count=1`;`go test ./internal/logic/pkg/proto_sql/ -run 'TestRegisteredTableSchemaContract' -count=1`
-- `go/schemamigrate`:`go test ./ -run 'TestDriftReportsPrimaryKeyLayoutMismatchOnTiDB|TestStaleNonclusteredTableIsManualOnTiDB' -count=1`
-- `go/match`:`go test ./internal/authority/ -run 'TestRankSourceShardGolden' -count=1`
+- `go/schemamigrate`:`go test ./ -run 'TestDriftReportsPrimaryKeyLayoutMismatchOnTiDB|TestStaleNonclusteredTableIsManualOnTiDB|TestHashPartition|TestUpThenStopsAtManualItems' -count=1`(2026-12-19 把其中一段从 TestHashPartitions 缩成前缀 TestHashPartition,连 1.13 的 `TestHashPartitionAllowsUniqueKeyContainingTheColumn` 一起跑)
+- `go/match`:`go test ./internal/authority/ -run 'TestRankSourceShardGolden|TestHotTablePlacementMatchesTableProtos|TestWorkShardScanReadsOnlyOwnedShards|TestModuloSourceReadsOnlyMatchingPartitions' -count=1`
 - `go/player_inbox`:`go test ./internal/inbox/ -run 'TestRowShard|TestMix64MatchesSplitMix64|TestCheckRowShard' -count=1`
 - `go/chat`:`go test ./internal/authority/ -run 'TestWorldStreamKeyShardsBySender' -count=1`
 - `go/guild`:`go test ./internal/data/ -run 'TestGuildNameNorm' -count=1`
 - `go/login`:`go test ./internal/logic/pkg/auth/ -count=1`(含 `TestAuthTypeNamesGolden`)
 - C++:`bag_test.exe --gtest_filter=GuidSegmentClientTest.MixGuidMatchesGoGolden`
 - 部署闸:`pwsh -NoProfile -File tools/scripts/tests/logical_db_deploy_contract.tests.ps1`
+- 1.13(2026-12-19 加;要先跑协议生成,生成之前 `TestHashPartitionsMatchTableProtos` 会红,见 `docs/PROGRESS.md` 同日条目):`go/shared` 下 `go test ./workshard/... -count=1`;`go/mail`、`go/guild`、`go/trade` 各自目录下 `go test ./internal/data/ -run 'TestHashPartitionsMatchTableProtos|TestPartitionedTableStatementsReadOnePartition|TestOwnedScansReadOnlyOwnedPartitions' -count=1`
+- 1.13 存成列的片号(2026-12-21 加;同样要先跑协议生成):`go/shared` 下 `go test ./workshard/ -run 'TestSQLShardColumnFilter' -count=1`;`go/trade` 下 `go test ./internal/data/ -run 'TestCommerceWritesShardAndFillSettledMs|TestCommerceShardedReadsCarryTheShardColumn' -count=1`;好友那一条要真库,`go/friend` 下带一次性 MySQL 的 `go test ./internal/data/ -run 'TestSweep_' -count=1`(门控变量见该包测试文件头)
+- 1.13 存成列的片号(2026-12-22 补):`go/guild` 下 `go test ./internal/data/ -run 'TestActivityStatementsShape' -count=1`;`go/mail` 下 `go test ./internal/data/ -run 'TestSweepQueriesPutShardFilterBeforeLimit|TestInboxCandidatesEnterEachIndexByEquality' -count=1`;`go/payment` 下 `go test ./internal/data/ -run 'TestInsertsWriteTheWorkShard|TestDueScansFollowTheIndexOrder|TestShardSpansCoverEveryShardOnce' -count=1`。这几条不连库、不依赖重新生成协议
+- 1.13 存成列的片号(2026-12-22 同日又补;要真库,而且要先跑协议生成):`go/guild` 下 `go test ./internal/data/ -run 'TestAssetTablesShape|TestPurgeSettledRows_DeletesOnlyRowsPastRetention|TestTiDBDueLobbyIsHandledByOneReplica|TestTiDBEndedTrialIsPurgedAsAWholeAfterRetention' -count=1`(门控变量 `GUILD_TEST_MYSQL_DSN`)
 
 **以后新增一个分片常量或哈希函数时**,只要它的结果写进主键、索引或对外的 id:
 

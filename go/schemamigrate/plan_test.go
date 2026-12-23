@@ -315,6 +315,50 @@ func TestDriftReportsMissingIndexesAndUniqueKey(t *testing.T) {
 	}
 }
 
+// 索引名只是序号:proto 里把一条索引原位换掉、或删掉排在前面的一条,没重建的库里同名索引还是旧的列。
+// 只比名字发现不了,所以列也要比;对不上进 Manual(读它的语句用不上索引,该删的索引也还留着)。唯一键同理。
+func TestDriftReportsIndexesWhoseColumnsDiffer(t *testing.T) {
+	sch := mustSchema(t, listingTable().build(t), receiptTable().build(t))
+	live := liveMatching(sch)
+	if d := sch.drift(live, driftOptions{CreateMissingTables: true}); len(d.findings) != 0 {
+		t.Fatalf("列一致时不该有任何报告: %+v", d.findings)
+	}
+	// 列名大小写不同不算不符。
+	live["trade_listing"].indexes["idx_trade_listing_1"] = []string{"SELLER_PLAYER_ID", "listing_id"}
+	if d := sch.drift(live, driftOptions{CreateMissingTables: true}); len(d.findings) != 0 {
+		t.Fatalf("列名只差大小写不该报: %+v", d.findings)
+	}
+
+	// 同名、列不同;唯一键换了列;列一样但次序反了。
+	live["trade_listing"].indexes["idx_trade_listing_1"] = []string{"seller_player_id", "status"}
+	live["trade_listing"].indexes["idx_trade_listing_0"] = []string{"status", "market_zone", "category"}
+	live["trade_receipt"].indexes["uk_trade_receipt"] = []string{"amount_fen"}
+	d := sch.drift(live, driftOptions{CreateMissingTables: true})
+	r := reportOf(d.findings)
+	mismatched := map[string]string{}
+	for _, f := range findingsOf(d.findings, FindingIndexColumnsMismatch) {
+		mismatched[f.Table+"."+f.Index] = f.Message
+	}
+	if len(mismatched) != 3 || len(d.findings) != 3 || len(r.Manual) != 3 || len(r.Warnings) != 0 {
+		t.Fatalf("三条列不符都该进 Manual,got findings=%+v", d.findings)
+	}
+	if msg := mismatched["trade_listing.idx_trade_listing_1"]; !containsAll(msg, "(seller_player_id,status)", "(seller_player_id,listing_id)") {
+		t.Fatalf("报告要写出库里的列和 proto 声明的列: %q", msg)
+	}
+	if msg := mismatched["trade_listing.idx_trade_listing_0"]; !containsAll(msg, "(status,market_zone,category)", "(market_zone,status,category)") {
+		t.Fatalf("列的次序不同也算不符: %q", msg)
+	}
+	if msg := mismatched["trade_receipt.uk_trade_receipt"]; !containsAll(msg, "(amount_fen)", "(order_no)") {
+		t.Fatalf("唯一键的列不符要报: %q", msg)
+	}
+	if len(r.MissingIndexes()) != 0 {
+		t.Fatalf("列不符不是缺索引: %+v", r.MissingIndexes())
+	}
+	if !d.migration.Empty() {
+		t.Fatalf("索引问题不自动修: %v", d.migration.Statements)
+	}
+}
+
 // 缺陷回归(D-14 第 3 条):基线跑过之后再往表清单加表,漂移必须把新表建出来,而不是只打 WARN。
 func TestDriftCreatesTablesMissingFromLiveSchema(t *testing.T) {
 	sch := mustSchema(t, listingTable().build(t), favoriteTable().build(t))
@@ -339,6 +383,8 @@ func TestDriftTreatsExtraTablesAsWarnings(t *testing.T) {
 	sch := mustSchema(t, listingTable().build(t))
 	live := liveMatching(mustSchema(t, listingTable().build(t), favoriteTable().build(t)))
 	live.addColumn(SchemaMigrationsTable, "version", "bigint unsigned")
+	live.addColumn("writer_slot", "slot", "smallint unsigned")
+	live.addColumn("role_fence", "player_id", "bigint unsigned")
 
 	d := sch.drift(live, driftOptions{CreateMissingTables: true})
 	r := reportOf(d.findings)
@@ -347,7 +393,7 @@ func TestDriftTreatsExtraTablesAsWarnings(t *testing.T) {
 	}
 	if len(r.Warnings) != 1 || !strings.Contains(r.Warnings[0], "trade_favorite") ||
 		d.findings[0].Kind != FindingExtraTable || d.findings[0].Table != "trade_favorite" {
-		t.Fatalf("多余表必须进 Warnings,台账表本身不算,got %+v", d.findings)
+		t.Fatalf("多余表必须进 Warnings,台账表和 shared 建的表不算,got %+v", d.findings)
 	}
 }
 

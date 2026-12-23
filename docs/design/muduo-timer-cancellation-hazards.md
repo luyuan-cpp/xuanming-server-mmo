@@ -115,6 +115,7 @@ Windows `nextTimeoutMs` 与 Linux timerfd 的相对上弦都使用同一钟源�
   单独编译未覆盖的 `third_party/muduo-linux` 或链接旧 SDK 归档，不能证明修复生效。
 - Windows 回归源为 `cpp/tests/timer_queue_unit_test/timer_queue_unit_test.cpp`；Linux 的独立 Debug/ASan/UBSan 入口为
   `cpp/tests/redis_lifecycle_test/CMakeLists.txt` 中的 `timer_queue_lifecycle_test`，直接编译相同测试和当前 overlay。
+  2026-12-22 起 CI「C++ 构建门禁」每次都编译并运行它（代码已写，未提交），见 [cpp-runtime-and-build.md](../rules/cpp-runtime-and-build.md) §5。
 - 同批取消、宿主销毁、重复/重入取消、清理闭包导致取消分别使用外置计数器观察，不靠解引用已释放对象判定。
   时钟换算、过去时刻、负单调值、`runAt/runAfter` 同域排序由 `TimerClockTest.*` 覆盖；不修改系统时间。
 

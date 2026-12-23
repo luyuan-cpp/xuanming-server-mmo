@@ -71,7 +71,7 @@ const playerNameBatchLimit = 500
 var guildPlayerNameLookupFailedTotal = metric.NewCounterVec(&metric.CounterVecOpts{
 	Namespace: "guild",
 	Name:      "player_name_lookup_failed_total",
-	Help:      "向 data_service 批量取展示名失败的次数(按批计;失败时名字留空,不影响 RPC 结果)。",
+	Help:      "Failed batch display name lookups from data_service (counted per batch; on failure the names are left empty and the RPC result is not affected).",
 })
 
 // DataServicePlayerNames 用 data_service.BatchGetPlayerName 实现 PlayerNameResolver。

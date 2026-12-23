@@ -45,7 +45,7 @@ static void EquipEnhanceTableAuditJsonKeys(const TSharedPtr<FJsonObject>& RowObj
 		if (RowStruct->FindPropertyByName(FName(*Pair.Key)) == nullptr)
 		{
 			UE_LOG(LogConfigTable, Warning,
-				TEXT("[EquipEnhance] equipenhance.json 里的键 '%s' 在 FCfgEquipEnhanceRow 中没有对应 UPROPERTY,这一列被静默丢弃。导表器与 UE 产物不同代?"),
+				TEXT("[EquipEnhance] equipenhance.json key '%s' has no matching UPROPERTY in FCfgEquipEnhanceRow; the column is silently dropped. Are the exported table and the UE code from different generations?"),
 				*Pair.Key);
 		}
 	}
@@ -76,8 +76,8 @@ static void EquipEnhanceTableCheckNarrowedValue(const TSharedPtr<FJsonValue>& Va
 	if (Number < 0.0 || Number > MaxValue)
 	{
 		UE_LOG(LogConfigTable, Error,
-			TEXT("[EquipEnhance] equipenhance.json data[%d] 的列 '%s'(proto %s)值 %.0f 超出 UE 侧承接类型的范围 [0, %.0f];")
-			TEXT("UE 这门把无符号整数收窄成有符号(见 CfgEquipEnhanceRow.h),这个值会读成负数或被截断。改用 int64 列或把值调小。"),
+			TEXT("[EquipEnhance] equipenhance.json data[%d] column '%s' (proto %s) value %.0f is outside the range [0, %.0f] of the UE type that holds it; ")
+			TEXT("UE narrows unsigned integers to signed ones (see CfgEquipEnhanceRow.h), so the value reads back negative or truncated. Use an int64 column or a smaller value."),
 			RowIndex, ColumnName, SourceType, Number, MaxValue);
 	}
 }
@@ -127,7 +127,7 @@ bool UEquipEnhanceTable::LoadFromJson(const FString& JsonText, FString& OutError
 	const TSharedRef<TJsonReader<TCHAR>> Reader = TJsonReaderFactory<TCHAR>::Create(JsonText);
 	if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid())
 	{
-		OutError = FString::Printf(TEXT("[EquipEnhance] %s 不是合法 JSON: %s"), TEXT("equipenhance.json"), *Reader->GetErrorMessage());
+		OutError = FString::Printf(TEXT("[EquipEnhance] %s is not valid JSON: %s"), TEXT("equipenhance.json"), *Reader->GetErrorMessage());
 		return false;
 	}
 
@@ -135,7 +135,7 @@ bool UEquipEnhanceTable::LoadFromJson(const FString& JsonText, FString& OutError
 	const TSharedPtr<FJsonValue>* DataField = Root->Values.Find(TEXT("data"));
 	if (DataField == nullptr || !DataField->IsValid() || (*DataField)->Type != EJson::Array)
 	{
-		OutError = TEXT("[EquipEnhance] equipenhance.json 顶层缺少数组字段 \"data\"");
+		OutError = TEXT("[EquipEnhance] equipenhance.json has no top-level array field \"data\"");
 		return false;
 	}
 	const TArray<TSharedPtr<FJsonValue>>& DataArray = (*DataField)->AsArray();
@@ -150,7 +150,7 @@ bool UEquipEnhanceTable::LoadFromJson(const FString& JsonText, FString& OutError
 		const TSharedPtr<FJsonValue>& Element = DataArray[RowIndex];
 		if (!Element.IsValid() || Element->Type != EJson::Object)
 		{
-			OutError = FString::Printf(TEXT("[EquipEnhance] data[%d] 不是对象"), RowIndex);
+			OutError = FString::Printf(TEXT("[EquipEnhance] data[%d] is not an object"), RowIndex);
 			return false;
 		}
 		const TSharedPtr<FJsonObject>& RowObject = Element->AsObject();
@@ -168,7 +168,7 @@ bool UEquipEnhanceTable::LoadFromJson(const FString& JsonText, FString& OutError
 		// FCfgEquipEnhanceRow 的字段名是 snake_case —— 见 CfgEquipEnhanceRow.h 的文件头。
 		if (!FJsonObjectConverter::JsonObjectToUStruct<FCfgEquipEnhanceRow>(RowObject.ToSharedRef(), &Row, 0, 0))
 		{
-			OutError = FString::Printf(TEXT("[EquipEnhance] data[%d] 转 FCfgEquipEnhanceRow 失败"), RowIndex);
+			OutError = FString::Printf(TEXT("[EquipEnhance] failed to convert data[%d] to FCfgEquipEnhanceRow"), RowIndex);
 			return false;
 		}
 		NewSnapshot->Rows.Add(MoveTemp(Row));
@@ -178,7 +178,7 @@ bool UEquipEnhanceTable::LoadFromJson(const FString& JsonText, FString& OutError
 
 	// 原子换代:旧快照在最后一个 PinSnapshot() 持有者放手时析构。
 	Snapshot = NewSnapshot;
-	UE_LOG(LogConfigTable, Log, TEXT("[EquipEnhance] 装载 %d 行"), NewSnapshot->Rows.Num());
+	UE_LOG(LogConfigTable, Log, TEXT("[EquipEnhance] loaded %d rows"), NewSnapshot->Rows.Num());
 	return true;
 }
 
@@ -188,7 +188,7 @@ bool UEquipEnhanceTable::LoadFromDir(const FString& ConfigDir, FString& OutError
 	FString JsonText;
 	if (!FFileHelper::LoadFileToString(JsonText, *Path))
 	{
-		OutError = FString::Printf(TEXT("[EquipEnhance] 读不到配置文件: %s"), *Path);
+		OutError = FString::Printf(TEXT("[EquipEnhance] failed to read config file: %s"), *Path);
 		return false;
 	}
 	return LoadFromJson(JsonText, OutError);
@@ -205,7 +205,7 @@ void UEquipEnhanceTable::BuildIndices(FSnapshot& Snap)
 		if (int32* Existing = Snap.IdIndex.Find(Row.id))
 		{
 			UE_LOG(LogConfigTable, Error,
-				TEXT("[EquipEnhance] id=%s 重复(行 %d 与行 %d);这张表没有标 (cfg_multi),后一行会覆盖前一行"),
+				TEXT("[EquipEnhance] duplicate id=%s (rows %d and %d); the table is not marked (cfg_multi), so the later row overwrites the earlier one"),
 				*LexToString(Row.id), *Existing, RowIndex);
 		}
 		Snap.IdIndex.Add(Row.id, RowIndex);
@@ -220,7 +220,7 @@ const FCfgEquipEnhanceRow* UEquipEnhanceTable::FindById(int32 Id) const
 	const FCfgEquipEnhanceRow* Row = FindByIdSilent(Id);
 	if (Row == nullptr)
 	{
-		UE_LOG(LogConfigTable, Warning, TEXT("[EquipEnhance] 查不到 id=%s"), *LexToString(Id));
+		UE_LOG(LogConfigTable, Warning, TEXT("[EquipEnhance] id=%s not found"), *LexToString(Id));
 	}
 	return Row;
 }

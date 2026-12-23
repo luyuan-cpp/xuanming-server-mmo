@@ -252,6 +252,7 @@ func workflowCurrencyOutflow(rawWorkflow []byte, currencyType uint32, asSeller b
 
 // SQLDailyPlayerTradeTracker 直接复读 mmorpg_trade.trade_commerce 中当日在途与已结案的游戏内当面交易（kind=2），
 // 按买卖双侧走各自索引累加流出总额，堵死拆分小单绕过 MaxDailyCurrencyAmount 的漏洞。
+// 两侧各走 (当事人, 历史时刻, commerce_id) 索引，只读当天建的合同；历史时刻对有当事人的行就是建单时刻（data.PartyHistoryMs）。
 type SQLDailyPlayerTradeTracker struct {
 	DB *sql.DB
 }
@@ -264,13 +265,13 @@ func (t *SQLDailyPlayerTradeTracker) DailyCurrencyOutflow(ctx context.Context, p
 		return 0, ErrInvalid
 	}
 	sellerSum, err := t.sumSide(ctx,
-		"SELECT workflow_proto FROM trade_commerce WHERE seller_player_id=? AND kind=2 AND status IN (1,3,4,5,10,11) AND created_ms>=? ORDER BY commerce_id DESC LIMIT ?",
+		"SELECT workflow_proto FROM trade_commerce WHERE seller_player_id=? AND seller_history_ms>=? AND kind=2 AND status IN (1,3,4,5,10,11) ORDER BY commerce_id DESC LIMIT ?",
 		playerID, currencyType, dayStartMs, true)
 	if err != nil {
 		return 0, err
 	}
 	buyerSum, err := t.sumSide(ctx,
-		"SELECT workflow_proto FROM trade_commerce WHERE buyer_player_id=? AND kind=2 AND status IN (1,3,4,5,10,11) AND created_ms>=? ORDER BY commerce_id DESC LIMIT ?",
+		"SELECT workflow_proto FROM trade_commerce WHERE buyer_player_id=? AND buyer_history_ms>=? AND kind=2 AND status IN (1,3,4,5,10,11) ORDER BY commerce_id DESC LIMIT ?",
 		playerID, currencyType, dayStartMs, false)
 	if err != nil {
 		return 0, err

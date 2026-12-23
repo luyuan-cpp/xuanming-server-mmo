@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 import openpyxl
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = REPO_ROOT / "data"
@@ -29,6 +30,7 @@ SKILL_LOADOUT_TIPS: list[tuple[str, str]] = [
 
 def patch_tip_xlsx() -> None:
     path = DATA_DIR / "tip" / "Tip.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
 
@@ -61,7 +63,7 @@ def patch_tip_xlsx() -> None:
     for offset, (key, msg) in enumerate(missing):
         ws.cell(insert_at + offset, 1, key)
         ws.cell(insert_at + offset, 2, msg)
-    wb.save(path)
+    save_unless_changed(wb, path, loaded_digest)
     print(f"[DONE] Tip.xlsx: inserted {len(missing)} skill loadout tips at row {insert_at}")
 
 
@@ -69,6 +71,7 @@ def patch_message_limiter(message_id: int) -> None:
     if message_id <= 0:
         return
     path = DATA_DIR / "MessageLimiter.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     for row_idx in range(6, ws.max_row + 1):
@@ -81,7 +84,7 @@ def patch_message_limiter(message_id: int) -> None:
     ws.cell(new_row, 2, 5)
     ws.cell(new_row, 3, 1)
     ws.cell(new_row, 4, 1000)
-    wb.save(path)
+    save_unless_changed(wb, path, loaded_digest)
     print(f"[DONE] MessageLimiter.xlsx: appended id={message_id} at row {new_row}")
 
 

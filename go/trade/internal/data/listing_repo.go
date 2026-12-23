@@ -51,7 +51,8 @@ type ListingQuery struct {
 //     GetListing 的 ErrListingNotFound;
 //   - 分页参数由调用方钳制,本包不再二次钳制。
 type ListingStore interface {
-	CountListings(ctx context.Context, q ListingQuery) (uint64, error)
+	// CountListings 统计命中条数,最多数到 maxRows。
+	CountListings(ctx context.Context, q ListingQuery, maxRows uint64) (uint64, error)
 	QueryListings(ctx context.Context, q ListingQuery, offset, limit uint64) ([]*tradepb.TradeListingRecord, error)
 	CountSellerListings(ctx context.Context, sellerPlayerID uint64) (uint64, error)
 	// QuerySellerListings 按上架时间倒序返回卖家任意状态的商品(货架)。
@@ -96,8 +97,10 @@ func (r *ListingRepo) bounded(ctx context.Context) (context.Context, context.Can
 	return context.WithTimeout(ctx, r.opTimeout)
 }
 
-// CountListings 统计浏览条件命中的总数(分页的 total_count / page_count)。
-func (r *ListingRepo) CountListings(ctx context.Context, q ListingQuery) (uint64, error) {
+// CountListings 统计浏览条件命中的条数(分页的 total_count / page_count),最多数到 maxRows:调用方给「页码上限 × 页长」,
+// 也就是翻得到的条数。每翻一页都要数一次,不封顶的话读量跟着全服在售商品数走,而翻不到的那部分客户端用不上
+// (2026-12-22,docs/design/horizontal-scale-logical-db.md §8.7「读量要有上界」)。
+func (r *ListingRepo) CountListings(ctx context.Context, q ListingQuery, maxRows uint64) (uint64, error) {
 	where, args, err := buildListingFilter(q)
 	if err != nil {
 		return 0, err
@@ -105,7 +108,8 @@ func (r *ListingRepo) CountListings(ctx context.Context, q ListingQuery) (uint64
 	ctx, cancel := r.bounded(ctx)
 	defer cancel()
 	var total uint64
-	if err := r.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM trade_listing"+where, args...).Scan(&total); err != nil {
+	query := "SELECT COUNT(*) FROM (SELECT 1 FROM trade_listing" + where + " LIMIT ?) AS reachable"
+	if err := r.db.QueryRowContext(ctx, query, append(slices.Clone(args), maxRows)...).Scan(&total); err != nil {
 		return 0, fmt.Errorf("count trade_listing: %w", err)
 	}
 	return total, nil

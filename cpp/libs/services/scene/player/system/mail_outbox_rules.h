@@ -30,11 +30,17 @@ namespace mail_outbox_rules
 		kUnspecified,    // 0:只会出现在坏数据里
 		kBattleOverflow, // 1:战斗结算两包都放不下,source_id = battle_id
 		kCraftProxyFee,  // 2:跨节点/离线名匠代打净分成,source_id = buyer_client_request_id
+		// 以下三种是好友赠礼的通知信(fair-monetization-v2-asset-seams.md §7.13):只有标题正文,source_id = gift_id
+		kCosmeticGiftRevoked,  // 3:送礼方付款被渠道撤销,受赠方的礼物被收回
+		kCosmeticGiftReceived, // 4:受赠方收到礼物
+		kCosmeticGiftRefunded, // 5:礼物没送成,灵石退回送礼方
 
 		kCount
 	};
 
-	inline constexpr const char* kMailOutboxSourceNames[] = {"unspecified", "battle_overflow", "craft_proxy_fee"};
+	inline constexpr const char* kMailOutboxSourceNames[] = {"unspecified", "battle_overflow", "craft_proxy_fee",
+															 "cosmetic_gift_revoked", "cosmetic_gift_received",
+															 "cosmetic_gift_refunded"};
 	static_assert(std::size(kMailOutboxSourceNames) == static_cast<std::size_t>(MailOutboxSource::kCount),
 				  "kMailOutboxSourceNames 与 MailOutboxSource 逐项对应");
 
@@ -44,9 +50,19 @@ namespace mail_outbox_rules
 		return storedSource < std::size(kMailOutboxSourceNames) ? kMailOutboxSourceNames[storedSource] : "unknown";
 	}
 
+	// 通知信:只有标题正文,带了附件反而不合法。
+	constexpr bool IsNoticeSource(const uint32_t storedSource)
+	{
+		return storedSource == static_cast<uint32_t>(MailOutboxSource::kCosmeticGiftRevoked) ||
+			   storedSource == static_cast<uint32_t>(MailOutboxSource::kCosmeticGiftReceived) ||
+			   storedSource == static_cast<uint32_t>(MailOutboxSource::kCosmeticGiftRefunded);
+	}
+
 	// 一名玩家同时至多几条待寄。正常 0 条;邮件服务长期寄不出去(不可达、邮箱满)才会攒起来。
 	// 攒满之后新的改投整笔不收,战斗结算回到「两包都放不下就整笔延后」,条目留在收件箱,不丢。
 	inline constexpr std::size_t kMaxEntries = 32;
+	// 通知信只在待寄不到这么多条时才收:它没有附件,少寄一封只少一句话,不能占满队列、挡住带物品和带钱的信。
+	inline constexpr std::size_t kMaxEntriesForNotice = kMaxEntries / 2;
 	// 一封邮件的附件上限,与 go/shared/mailgrant.Bundle 同值:超了邮件服务按附件无效拒收,这一封就永远寄不出去。
 	inline constexpr std::size_t kMaxItemLinesPerMail = 16;
 	inline constexpr uint64_t kMaxItemCountPerMail = 4096;
@@ -164,7 +180,8 @@ namespace mail_outbox_rules
 	}
 
 	// 一条记录是不是一封邮件服务肯收的信:
-	//   - 物品与货币不能同时为空;物品至多 16 种、按 config_id 严格升序、数量非 0、合计不超过 4096 件;
+	//   - 物品与货币不能同时为空,只有通知信(IsNoticeSource)反过来必须都为空;
+	//     物品至多 16 种、按 config_id 严格升序、数量非 0、合计不超过 4096 件;
 	//   - 货币至多 4 种、币种合法、按 currency_type 严格升序、数量在 1..INT64_MAX 内;
 	//   - 标题非空。空串 = 合法;否则是第一处问题的原因(只进日志)。
 	inline std::string ValidateEntry(const MailOutboxEntry& entry)
@@ -181,8 +198,12 @@ namespace mail_outbox_rules
 		{
 			return "empty_title";
 		}
-		if (static_cast<std::size_t>(entry.items_size()) > kMaxItemLinesPerMail ||
-			(entry.items_size() == 0 && entry.currencies_size() == 0))
+		const bool hasAttachment = entry.items_size() != 0 || entry.currencies_size() != 0;
+		if (IsNoticeSource(entry.source()))
+		{
+			return hasAttachment ? "notice_with_attachment" : std::string{};
+		}
+		if (static_cast<std::size_t>(entry.items_size()) > kMaxItemLinesPerMail || !hasAttachment)
 		{
 			return "bad_item_line_count";
 		}

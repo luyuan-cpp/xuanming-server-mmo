@@ -197,7 +197,7 @@ namespace MmorpgClient.Localization
         /// <summary>剑修·力</summary>
         public const uint BATTLE_CHALLENGE_CHAR_PRESET_101 = 103007u;
 
-        /// <summary>法宗·灵</summary>
+        /// <summary>法宗·控</summary>
         public const uint BATTLE_CHALLENGE_CHAR_PRESET_102 = 103008u;
 
         /// <summary>道医·体</summary>
@@ -209,7 +209,7 @@ namespace MmorpgClient.Localization
         /// <summary>法爆灵宠</summary>
         public const uint BATTLE_CHALLENGE_PET_PRESET_202 = 103011u;
 
-        /// <summary>护主血宠</summary>
+        /// <summary>护主灵宠</summary>
         public const uint BATTLE_CHALLENGE_PET_PRESET_203 = 103012u;
 
         /// <summary>应战</summary>
@@ -286,6 +286,27 @@ namespace MmorpgClient.Localization
 
         /// <summary>奖励来信</summary>
         public const uint SERVER_MAIL_SENDER_REWARD = 201009u;
+
+        /// <summary>赠礼收回通知</summary>
+        public const uint SERVER_MAIL_COSMETIC_GIFT_REVOKED_TITLE = 201010u;
+
+        /// <summary>好友赠送给您的礼物「{0}」，因赠礼方的付款被支付渠道撤销，已按规则收回。礼单号：{1}。如有疑问请联系客服。</summary>
+        public const uint SERVER_MAIL_COSMETIC_GIFT_REVOKED_BODY_FMT = 201011u;
+
+        /// <summary>收到好友赠礼</summary>
+        public const uint SERVER_MAIL_COSMETIC_GIFT_RECEIVED_TITLE = 201012u;
+
+        /// <summary>好友 {0} 送给您一份礼物「{1}」，已经到账。外观可在衣柜查看，手记典藏可在游历手记查看。礼单号：{2}。</summary>
+        public const uint SERVER_MAIL_COSMETIC_GIFT_RECEIVED_BODY_FMT = 201013u;
+
+        /// <summary>赠礼退款通知</summary>
+        public const uint SERVER_MAIL_COSMETIC_GIFT_REFUNDED_TITLE = 201014u;
+
+        /// <summary>您送给好友的礼物，对方已经拥有，{0} 灵石已原数退回。礼单号：{1}。</summary>
+        public const uint SERVER_MAIL_COSMETIC_GIFT_REFUNDED_OWNED_BODY_FMT = 201015u;
+
+        /// <summary>您送给好友的礼物没能送达，{0} 灵石已原数退回。礼单号：{1}。</summary>
+        public const uint SERVER_MAIL_COSMETIC_GIFT_REFUNDED_UNDELIVERED_BODY_FMT = 201016u;
 
         /// <summary>状态 #{0}</summary>
         public const uint SERVER_BATTLE_STATUS_FALLBACK_NAME_FMT = 202001u;
@@ -4424,31 +4445,31 @@ namespace MmorpgClient.Localization
         /// <summary>天覆阵</summary>
         public const uint GAME_CORELOOP_0309 = 300883u;
 
-        /// <summary>直伤 +5% · 速度 +2%（克地载阵）</summary>
+        /// <summary>直伤 +5% · 人物速度 +1%（克地载阵）</summary>
         public const uint GAME_CORELOOP_0310 = 300884u;
 
         /// <summary>地载阵</summary>
         public const uint GAME_CORELOOP_0311 = 300885u;
 
-        /// <summary>受击减伤 +6% · 开局 4% 护盾（克风扬阵）</summary>
+        /// <summary>受击减伤 +7% · 开局 4% 护盾（克风扬阵）</summary>
         public const uint GAME_CORELOOP_0312 = 300886u;
 
         /// <summary>风扬阵</summary>
         public const uint GAME_CORELOOP_0313 = 300887u;
 
-        /// <summary>速度 +6% · 治疗与护盾 +4%（克云垂阵）</summary>
+        /// <summary>人物速度 +2% · 治疗与护盾 +4%（克云垂阵）</summary>
         public const uint GAME_CORELOOP_0314 = 300888u;
 
         /// <summary>云垂阵</summary>
         public const uint GAME_CORELOOP_0315 = 300889u;
 
-        /// <summary>控制抗性 +8% · 回合初 +3% 法力（克虎翼阵）</summary>
+        /// <summary>受击减伤 +7% · 控制抗性 +8% · 回合初 +3% 法力（克虎翼阵）</summary>
         public const uint GAME_CORELOOP_0316 = 300890u;
 
         /// <summary>虎翼阵</summary>
         public const uint GAME_CORELOOP_0317 = 300891u;
 
-        /// <summary>暴击率 +4% · 出战灵宠伤害 +8%（克天覆阵）</summary>
+        /// <summary>暴击率 +4% · 出战灵宠伤害 +12%（克天覆阵）</summary>
         public const uint GAME_CORELOOP_0318 = 300892u;
 
         /// <summary>金·破锋</summary>
@@ -6433,6 +6454,9 @@ namespace MmorpgClient.Localization
 
         /// <summary>已开启{0}！</summary>
         public const uint GAME_GUILD_0340 = 304014u;
+
+        /// <summary>帮会徽记未能解锁，扣除的灵石正在原额退回。</summary>
+        public const uint GAME_GUILD_0341 = 304065u;
 
 
         // ── Game_Jianghu ──
@@ -8518,6 +8542,9 @@ namespace MmorpgClient.Localization
 
         /// <summary>取回失败，请重试</summary>
         public const uint GAME_PLAYERFEATURES_0185 = 302178u;
+
+        /// <summary>代打手工费已变化，请刷新后再试</summary>
+        public const uint GAME_PLAYERFEATURES_0186 = 304064u;
 
 
         // ── Game_Ranked ──
@@ -10897,6 +10924,12 @@ namespace MmorpgClient.Localization
 
         /// <summary>常规残局</summary>
         public const uint GAME_TACTICALPUZZLE_0124 = 304015u;
+
+        /// <summary>妙手破局</summary>
+        public const uint GAME_TACTICALPUZZLE_0125 = 304062u;
+
+        /// <summary>初试棋局</summary>
+        public const uint GAME_TACTICALPUZZLE_0126 = 304063u;
 
 
         // ── Game_Team ──
@@ -20201,6 +20234,27 @@ namespace MmorpgClient.Localization
         /// <summary>选择{0}</summary>
         public const uint UI_GAMEPLAY_1252 = 405448u;
 
+        /// <summary>连通邻城 · 点击切换预览</summary>
+        public const uint UI_GAMEPLAY_1253 = 405454u;
+
+        /// <summary>距归元城 {0} 跳</summary>
+        public const uint UI_GAMEPLAY_1254 = 405455u;
+
+        /// <summary>中州主城枢纽</summary>
+        public const uint UI_GAMEPLAY_1255 = 405456u;
+
+        /// <summary>北</summary>
+        public const uint UI_GAMEPLAY_1256 = 405457u;
+
+        /// <summary>南</summary>
+        public const uint UI_GAMEPLAY_1257 = 405458u;
+
+        /// <summary>东</summary>
+        public const uint UI_GAMEPLAY_1258 = 405459u;
+
+        /// <summary>西</summary>
+        public const uint UI_GAMEPLAY_1259 = 405460u;
+
 
         // ── Ui_Guild ──
 
@@ -22699,6 +22753,12 @@ namespace MmorpgClient.Localization
 
         /// <summary>{0}（{1}）· {2}</summary>
         public const uint UI_JUBAOZHAI_0340 = 405452u;
+
+        /// <summary>    同时在售上限：{0} 单</summary>
+        public const uint UI_JUBAOZHAI_0341 = 405462u;
+
+        /// <summary> 如果一直是你本人在用这个角色，请联系支持，核实后可以补回。</summary>
+        public const uint UI_JUBAOZHAI_0342 = 405463u;
 
 
         // ── Ui_Mail ──
@@ -25205,7 +25265,7 @@ namespace MmorpgClient.Localization
         /// <summary>法系清场兼顾血线</summary>
         public const uint UI_SKILLS_0008 = 403698u;
 
-        /// <summary>3敏1体1力</summary>
+        /// <summary>2敏2体1力</summary>
         public const uint UI_SKILLS_0009 = 403699u;
 
         /// <summary>高速先手控场补刀</summary>
@@ -28738,6 +28798,9 @@ namespace MmorpgClient.Localization
 
         /// <summary>徽章 [{0}]</summary>
         public const uint UI_TOURNAMENT_0316 = 404870u;
+
+        /// <summary>本季助威已截止，可在榜单查看各战队的助威人气。</summary>
+        public const uint UI_TOURNAMENT_0317 = 405461u;
 
 
         // ── Ui_TravelPass ──

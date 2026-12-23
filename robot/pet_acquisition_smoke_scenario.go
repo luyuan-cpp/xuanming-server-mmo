@@ -94,8 +94,10 @@ func runPetAcquisitionSmoke(cfg *config.Config) error {
 	if err := petAcquisitionCall(caller, game.ScenePetClientPlayerGetPetShopMessageId, &scene.GetPetShopRequest{}, shop); err != nil {
 		return fmt.Errorf("get-shop: %w", err)
 	}
-	if len(shop.GetOffers()) != 10 || shop.GetNextPurchaseSequence() != 1 {
-		return fmt.Errorf("shop: offers=%d sequence=%d, expected 10 offers on a fresh account", len(shop.GetOffers()), shop.GetNextPurchaseSequence())
+	// 商店列出宠物表里所有能直接买的普通宠物(PetSystem::BuildShop),数量跟着配置表走,这里不写死:
+	// 原来写死 10,宠物表扩到 30 只可买之后 2026-12-18 的门禁红在这一步。下面逐条核对报价,并要求 6 号在售。
+	if len(shop.GetOffers()) == 0 || shop.GetNextPurchaseSequence() != 1 {
+		return fmt.Errorf("shop: offers=%d sequence=%d, expected at least one offer and sequence 1 on a fresh account", len(shop.GetOffers()), shop.GetNextPurchaseSequence())
 	}
 	var offer *scene.PetShopOffer
 	seen := make(map[uint32]bool)

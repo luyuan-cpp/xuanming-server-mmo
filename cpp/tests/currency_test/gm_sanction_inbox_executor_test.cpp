@@ -428,7 +428,7 @@ TEST(PlayerInboxRegistry, EveryMessageTypeHasExecutorInItsOwnDomainOnly)
 		EXPECT_EQ(name, player_inbox_registry::TypeName(msgType));
 		++checked;
 	}
-	EXPECT_EQ(6, checked) << "逐枚举核验五种GM处置(货币三种、物品获取两种)和Battle结算，新增类型不得漏执行器";
+	EXPECT_EQ(9, checked) << "逐枚举核验五种GM处置(货币三种、物品获取两种)、Battle结算和好友赠礼三种(到账、退款、撤回)，新增类型不得漏执行器";
 }
 
 TEST(PlayerInboxRegistry, UnknownTypeOrDomainHasNoExecutor)
@@ -456,7 +456,9 @@ TEST(PlayerInboxRegistry, GmSanctionDomainSpecIsReadFromDescriptor)
 
 TEST(PlayerInboxRegistry, ConsumerDomainsAreTheDomainsWithExecutors)
 {
-	const std::vector<uint32_t> expected{kGmDomain, player_inbox::PLAYER_INBOX_DOMAIN_SCENE_BATTLE_SETTLEMENT};
+	// 好友赠礼的到账、退款、撤回都在赠礼域(撤回 2026-12-21 从 GM 处置域移来,fair-monetization-v2-asset-seams.md §7.6)。
+	const std::vector<uint32_t> expected{kGmDomain, player_inbox::PLAYER_INBOX_DOMAIN_SCENE_BATTLE_SETTLEMENT,
+		player_inbox::PLAYER_INBOX_DOMAIN_SCENE_COSMETIC_GIFT};
 	EXPECT_EQ(expected, player_inbox_registry::ConsumerDomains());
 }
 

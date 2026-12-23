@@ -39,6 +39,10 @@ enum PlayerInboxProducerKind {
   // 收件箱自己产出的好友赠礼退款:到账被受赠方拒收、或受赠方删角时,由退款发件表(player_inbox_gift_refund)投给送礼方;
   // request_id = 礼单号(docs/design/fair-monetization-v2-asset-seams.md §2.3 第 4 条)。
   PLAYER_INBOX_PRODUCER_INBOX_GIFT_REFUND = 4;
+  // 收件箱自己产出的好友赠礼撤回:送礼方的付款被渠道撤销、运维经 RevokeCosmeticGifts 发起之后,由赠礼台账
+  // (player_inbox_gift_ledger)在到账条目 APPLIED 之后投给受赠方;request_id = 礼单号(同一文档 §7)。
+  // 与入账(受赠方, SCENE, 礼单号)分开生产方,同一受赠方同一礼单号不会撞成内容冲突。
+  PLAYER_INBOX_PRODUCER_INBOX_GIFT_REVOKE = 5;
 }
 
 // 域规格:挂在 PlayerInboxDomain 的枚举值上。
@@ -73,7 +77,8 @@ enum PlayerInboxDomain {
     max_pending: 1
     requires_out_of_battle: false
   }];
-  // 好友纯外观/手记典藏赠礼到账与竞态退还域（绝不双人直接改存档，遵守 Actor 边界）。
+  // 好友纯外观/手记典藏赠礼的到账、竞态退还与渠道拒付撤回域（绝不双人直接改存档，遵守 Actor 边界）。
+  // 整个域不许运维作废（Store.Void）；删角不等它，由收尾作废。
   PLAYER_INBOX_DOMAIN_SCENE_COSMETIC_GIFT = 3 [(OptionPlayerInboxDomain) = {
     max_pending: 64
     requires_out_of_battle: true
@@ -141,9 +146,11 @@ enum PlayerInboxMessageType {
     payload_message: "player_inbox.CosmeticGiftRefundPayload"
     max_payload_bytes: 512
   }];
-  // 渠道退款/黑卡撤单连坐精准回收受赠外观位图或回退未领手记典藏态（归属 GM_SANCTION 严格顺序执行）。
+  // 送礼方付款被渠道撤销(拒付、黑卡)之后收回受赠的外观拥有位或回退手记典藏,只由赠礼台账的撤回循环产出
+  // (生产方 INBOX_GIFT_REVOKE,按礼单号幂等)。在赠礼域:排在被撤的到账之后执行,也不挡受赠方删角
+  // (docs/design/fair-monetization-v2-asset-seams.md §7.6;2026-12-21 由 GM_SANCTION 挪来,此前没有生产者、库里没有这类条目)。
   PLAYER_INBOX_MSG_COSMETIC_GIFT_REVOKE = 9 [(OptionPlayerInboxType) = {
-    domain: PLAYER_INBOX_DOMAIN_SCENE_GM_SANCTION
+    domain: PLAYER_INBOX_DOMAIN_SCENE_COSMETIC_GIFT
     klass: PLAYER_INBOX_CLASS_DURABLE
     payload_message: "player_inbox.CosmeticGiftRevokePayload"
     max_payload_bytes: 512
@@ -159,6 +166,16 @@ enum PlayerInboxItemState {
   PLAYER_INBOX_ITEM_REJECTED = 3;
   PLAYER_INBOX_ITEM_VOIDED = 4;
   PLAYER_INBOX_ITEM_SETTLED_UNKNOWN = 5;  // 消费方水位已过但原结局已不在环里;同时告警
+}
+
+// 赠礼台账一行的撤回进度(player_inbox_gift_ledger.revoke_state 存 uint32;
+// docs/design/fair-monetization-v2-asset-seams.md §7.4)。
+enum PlayerInboxGiftRevokeState {
+  PLAYER_INBOX_GIFT_REVOKE_NONE = 0;        // 没发起
+  PLAYER_INBOX_GIFT_REVOKE_REQUESTED = 1;   // 已发起:等到账终局,或投撤回失败后在退避重试
+  PLAYER_INBOX_GIFT_REVOKE_ISSUED = 2;      // 撤回已入受赠方收件箱(新建或 DUPLICATE);执行结局看那一条
+  PLAYER_INBOX_GIFT_REVOKE_NOT_NEEDED = 3;  // 不用撤:到账被拒收 / 作废(已退款给送礼方),或受赠方已注销
+  PLAYER_INBOX_GIFT_REVOKE_MANUAL = 4;      // 转人工:到账结局未知、到账收据缺失或同号内容冲突(都告警)
 }
 
 // 服务端挂在已投递条目上的指令。服务端不单方面终结已投递的条目,只挂指令由消费方裁决(IB-5)。
@@ -254,6 +271,7 @@ message CosmeticGiftRefundPayload {
   uint64 gift_id = 1;
   uint64 recipient_player_id = 2;
   uint64 refund_diamond = 3;
+  // recipient_already_owned / recipient_grant_rejected / recipient_removed(gift_refund.go);scene 只认第一个,据此在退款信里写明对方已经拥有。
   string reason = 4;
 }
 
@@ -276,6 +294,32 @@ service PlayerInbox {
   rpc AckItems(AckPlayerInboxRequest) returns (AckPlayerInboxResponse) {}
   rpc EnqueueBattleSettlement(BattleSettlementInboxRequest) returns (BattleSettlementInboxResponse);
   rpc LookupBattleSettlement(BattleSettlementInboxRequest) returns (BattleSettlementInboxResponse);
+  // 送礼方所在的 scene 把一张已落盘的好友赠礼入账投给受赠方(docs/design/fair-monetization-v2-asset-seams.md §2.5 第 1 条)。
+  // 生产方 SCENE、请求号 = 载荷里的礼单号;用 scene 签名(与 FetchItems / AckItems 同一把密钥),回执由收件箱签名。
+  // 做不出结论时不带回执:受赠方这一次核不过(冻结、目录读不到)回 Aborted,库故障、超时回 Unavailable,scene 都按结局未知重投。
+  rpc EnqueueCosmeticGiftCredit(CosmeticGiftCreditInboxRequest) returns (CosmeticGiftCreditInboxResponse);
+}
+
+// 好友赠礼入账。正文由送礼方存档里的待投递记录逐字段重建:同一张礼单每次重投的字节相同,
+// 收件箱按(受赠方, SCENE, 礼单号)判重,重投得 DUPLICATE。重投只能重签 auth,不得改正文或签发时刻。
+message CosmeticGiftCreditInboxRequest {
+  uint64 recipient_player_id = 1;
+  uint64 issued_at_ms = 2;              // 待投递记录里的签发时刻(扣灵石那一刻),不是这次投递的时刻
+  bytes credit_payload = 3;             // 序列化后的 CosmeticGiftCreditPayload;收件箱存的就是这份字节
+  common.base.ServiceCallAuth auth = 4; // scene 签名,绑定整份请求
+}
+
+// error_message 为空 = 收下(created=true 新建,false = 同一张礼单早已收下,DUPLICATE)。
+// 非空是业务结局(角色已删除、签发过期、满箱、同号冲突、校验不过);存储与传输故障走 gRPC 状态,不在这里。
+message CosmeticGiftCreditInboxResponse {
+  TipInfoMessage error_message = 1;
+  uint64 recipient_player_id = 2;       // 原样回显
+  uint64 gift_id = 3;                   // 原样回显(载荷里的礼单号)
+  uint64 seq = 4;                       // 收下时的条目 seq
+  bool created = 5;
+  PlayerInboxItemState state = 6;       // 收下时条目的当前状态
+  string request_digest = 7;            // 这份回执对应的请求摘要,scene 核对后才采信
+  common.base.ServiceCallAuth auth = 8; // 收件箱对回执的签名(方法名 + "/reply")
 }
 
 // 固定原归属与签发时间；重投只能重签 auth，不得刷新正文或借当前目录补权。

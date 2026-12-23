@@ -65,20 +65,22 @@ func held(t *testing.T, root *drainproof.Session) bool {
 	return err != nil
 }
 
-// 片条件按 mail_id 取模(不是收件人:共享邮件的 owner_player_id 都是 0),片号升序只走绑定参数;不分工时不加条件,
-// 一片都不归本副本时条件恒假;类别键与附件重投的不同名。
+// 片条件落在片号列上(建信时写 mail_id % 64,不是收件人:共享邮件的 owner_player_id 都是 0),片号升序只走绑定参数;
+// 不分工时也逐个列出全部片号(清理索引以片号列打头,省掉条件就用不上);一片都不归本副本时条件恒假;类别键与附件重投的不同名。
 func TestSweepRoundPassesOwnedShardsByMailID(t *testing.T) {
 	metrics.Register()
 	cfg := Config{}.Defaults()
 	mine := map[string]bool{workshard.ShardKey(data.SweepWorkKind, 40): true, workshard.ShardKey(data.SweepWorkKind, 7): true}
+	everyShard := workshard.AllShardsColumnFilter(data.SweepShardColumn)
+	require.Len(t, everyShard.Args(), workshard.Shards)
 	for _, tc := range []struct {
 		name     string
 		owns     func(string) bool
 		wantSQL  string
 		wantArgs string
 	}{
-		{"不分工", nil, "1=1", "[]"},
-		{"负责两片", func(key string) bool { return mine[key] }, "MOD(m.mail_id,64) IN(?,?)", "[7 40]"},
+		{"不分工", nil, everyShard.SQL(), fmt.Sprint(everyShard.Args())},
+		{"负责两片", func(key string) bool { return mine[key] }, "m.work_shard IN(?,?)", "[7 40]"},
 		{"一片都不归本副本", func(string) bool { return false }, "1=0", "[]"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

@@ -326,7 +326,7 @@
 - **口径订正:**
   - 11 次是"Kafka 来源且 owner_epoch>0 的写":main-redis 9 次 + placement-redis 2 次(dev 与 K8s 下两者是同一个 client、同一台 Redis)[C]。重试来源是 13 次;一次玩家存盘发两条 DBTask,实际是 22 次。
   - 11 次里有 7 次是 R19 之后加的(排序锁、applied_epoch、选库与复核两次 MGET),从没压测过。
-  - "1 次 MySQL"没有核实:Save 可能是 REPLACE、ODKU,也可能是 UPDATE→INSERT→1062 这条链(1~4 条语句);连接没开 InterpolateParams,带占位符的语句可能还多一次 prepare 往返。
+  - "1 次 MySQL"没有核实:Save 可能是 REPLACE、ODKU,也可能是 UPDATE→INSERT→1062 这条链(1~4 条语句);连接没开 InterpolateParams,带占位符的语句可能还多一次 prepare 往返。(2026-12-22 修订:已开,一条语句就是一次往返,见 [smoke-only-defect-gates.md](smoke-only-defect-gates.md)「第六轮」第 2 条。)
 
 ### 6.2 往返清单(Kafka 来源写)
 

@@ -3,7 +3,9 @@ package spectatechat
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -39,12 +41,29 @@ type SendResult struct {
 	RoomClosed      bool
 }
 
-// PullResult 是增量拉取的结果快照。
-type PullResult struct {
-	Messages        []*matchpb.BattleSpectateChatMessage
-	LatestSeq       uint64
-	CooldownUntilMs uint64
-	RoomClosed      bool
+// Room 是一场交流室此刻的近期消息(seq 升序)与封房标记。多个请求共用同一份,只读。
+type Room struct {
+	Messages []*matchpb.BattleSpectateChatMessage
+	Closed   bool
+}
+
+// LatestSeq 是最新一条的 seq;还没人说过话是 0。
+func (r *Room) LatestSeq() uint64 {
+	if len(r.Messages) == 0 {
+		return 0
+	}
+	return r.Messages[len(r.Messages)-1].Seq
+}
+
+// After 取 seq > afterSeq 的消息里最近的 limit 条;limit 不填时首次拉取给 DefaultPullLimit 条、增量拉取给全部。
+func (r *Room) After(afterSeq uint64, limit int) []*matchpb.BattleSpectateChatMessage {
+	if limit <= 0 && afterSeq == 0 {
+		limit = DefaultPullLimit
+	} else if limit <= 0 || limit > RingLimit {
+		limit = RingLimit
+	}
+	first := sort.Search(len(r.Messages), func(i int) bool { return r.Messages[i].Seq > afterSeq })
+	return r.Messages[max(first, len(r.Messages)-limit):]
 }
 
 // sendLua 在 match 私有 Redis 集群的单槽上原子完成：
@@ -283,86 +302,59 @@ func (h *Hub) sendMemory(
 	}
 }
 
-// Pull 只读查询指定战斗的观战交流增量消息（seq > afterSeq）。
-func (h *Hub) Pull(ctx context.Context, battleID, playerID, afterSeq uint64, limit int, nowMs uint64) (PullResult, error) {
-	if limit <= 0 {
-		if afterSeq == 0 {
-			limit = DefaultPullLimit
-		} else {
-			limit = RingLimit
+// Room 读一场交流室此刻的近期消息与封房标记。
+func (h *Hub) Room(ctx context.Context, battleID uint64) (*Room, error) {
+	if h.redis == nil {
+		return h.memoryRoom(battleID), nil
+	}
+	pipe := h.redis.Pipeline()
+	entries := pipe.LRange(ctx, keyMsgs(battleID), 0, -1)
+	closed := pipe.Exists(ctx, keyClosed(battleID))
+	if _, err := pipe.Exec(ctx); err != nil {
+		return nil, err
+	}
+	room := &Room{Closed: closed.Val() > 0}
+	for _, entry := range entries.Val() {
+		if msg, ok := decodeEntry([]byte(entry)); ok {
+			room.Messages = append(room.Messages, msg)
 		}
 	}
-	if limit > RingLimit {
-		limit = RingLimit
-	}
-	if h.redis != nil {
-		return h.pullRedis(ctx, battleID, playerID, afterSeq, limit, nowMs)
-	}
-	return h.pullMemory(battleID, playerID, afterSeq, limit, nowMs), nil
+	return room, nil
 }
 
-func (h *Hub) pullRedis(ctx context.Context, battleID, playerID, afterSeq uint64, limit int, nowMs uint64) (PullResult, error) {
-	var out PullResult
-	rawList, err := h.redis.LRange(ctx, keyMsgs(battleID), 0, -1).Result()
-	if err != nil && err != redv9.Nil {
-		return out, err
-	}
-	closedCount, err := h.redis.Exists(ctx, keyClosed(battleID)).Result()
-	if err != nil && err != redv9.Nil {
-		return out, err
-	}
-	out.RoomClosed = closedCount > 0
-	if playerID != 0 {
-		if cdStr, cdErr := h.redis.HGet(ctx, keyCD(battleID), strconv.FormatUint(playerID, 10)).Result(); cdErr == nil {
-			if until, parseErr := strconv.ParseUint(cdStr, 10, 64); parseErr == nil && until > nowMs {
-				out.CooldownUntilMs = until
-			}
-		}
-	}
-	var filtered []*matchpb.BattleSpectateChatMessage
-	for _, entry := range rawList {
-		msg, ok := decodeEntry([]byte(entry))
-		if !ok {
-			continue
-		}
-		if msg.Seq > out.LatestSeq {
-			out.LatestSeq = msg.Seq
-		}
-		if msg.Seq > afterSeq {
-			filtered = append(filtered, msg)
-		}
-	}
-	if len(filtered) > limit {
-		filtered = filtered[len(filtered)-limit:]
-	}
-	out.Messages = filtered
-	return out, nil
-}
-
-func (h *Hub) pullMemory(battleID, playerID, afterSeq uint64, limit int, nowMs uint64) PullResult {
+func (h *Hub) memoryRoom(battleID uint64) *Room {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	var out PullResult
-	room, ok := h.rooms[battleID]
-	if !ok {
-		return out
-	}
-	out.RoomClosed = room.closed
-	out.LatestSeq = room.nextSeq
-	if until := room.cooldowns[playerID]; until > nowMs {
-		out.CooldownUntilMs = until
-	}
-	var filtered []*matchpb.BattleSpectateChatMessage
-	for _, m := range room.messages {
-		if m.Seq > afterSeq {
-			filtered = append(filtered, cloneMessage(m))
+	out := &Room{}
+	if room, ok := h.rooms[battleID]; ok {
+		out.Closed = room.closed
+		for _, m := range room.messages {
+			out.Messages = append(out.Messages, cloneMessage(m))
 		}
 	}
-	if len(filtered) > limit {
-		filtered = filtered[len(filtered)-limit:]
-	}
-	out.Messages = filtered
 	return out
+}
+
+// Cooldown 本人在这一场的发言冷却到几时(毫秒);没在冷却回 0。
+func (h *Hub) Cooldown(ctx context.Context, battleID, playerID, nowMs uint64) (uint64, error) {
+	var until uint64
+	if h.redis == nil {
+		h.mu.Lock()
+		if room, ok := h.rooms[battleID]; ok {
+			until = room.cooldowns[playerID]
+		}
+		h.mu.Unlock()
+	} else {
+		raw, err := h.redis.HGet(ctx, keyCD(battleID), strconv.FormatUint(playerID, 10)).Uint64()
+		if err != nil && !errors.Is(err, redv9.Nil) {
+			return 0, err
+		}
+		until = raw
+	}
+	if until <= nowMs {
+		return 0, nil
+	}
+	return until, nil
 }
 
 // MarkEnded 在战斗终局或回收时关闭该场观战交流室（拒收新发言，并缩短残留键 TTL）。

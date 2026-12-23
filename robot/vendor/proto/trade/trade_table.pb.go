@@ -888,9 +888,22 @@ type TradeCommerceRecord struct {
 	// 它是 workflow 的投影,只由 CommerceRepo.Insert / Save 按 data.OnBook 与 workflow_proto 同一条语句写出,业务代码不赋值。
 	// 托管阶段(stage=escrow)的订单 status 也是 3,不靠这一列就会被选成对手单、挡住整本盘口(jubaozhai-market.md §15.9)。
 	// 剩余量、状态、撤单仍各看自己的列;撮合提交点在锁内复核 workflow,不以这一列为准。
-	OnBook        bool `protobuf:"varint,22,opt,name=on_book,json=onBook,proto3" json:"on_book,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	OnBook bool `protobuf:"varint,22,opt,name=on_book,json=onBook,proto3" json:"on_book,omitempty"`
+	// 后台分工片号 = commerce_id % 64(workshard.Shards)。建行时由 CommerceRepo.Insert 写,之后不变;只给第 1 条索引打头,
+	// 不进任何对外视图,也不扫进本 message(Go 代码不读它)。
+	WorkShard uint32 `protobuf:"varint,23,opt,name=work_shard,json=workShard,proto3" json:"work_shard,omitempty"`
+	// 撮合子单(kind=4, side=0)以结案状态(status=11)落库的时刻,其余行恒为 0。它是 (kind, side, status, updated_ms) 的投影,
+	// 只由 CommerceRepo.Insert / Save / SaveStatus 在写 status 的同一条语句里按 data.FillSettledMs 写出,业务代码不赋值;
+	// 同样不扫进本 message。只给第 8 条索引用。
+	FillSettledMs uint64 `protobuf:"varint,24,opt,name=fill_settled_ms,json=fillSettledMs,proto3" json:"fill_settled_ms,omitempty"`
+	// 按玩家翻历史用的时刻,给第 2、3 条索引用:这一侧有当事人时等于 created_ms,没有(player_id = 0)时恒为 0。
+	// 不直接拿 created_ms 建索引:挂单、寄售、拍卖建单时还没有买家,全服的新单会一起写在「买家 0」那一段的末尾,
+	// 一个末尾只落在一个 Region 上;写成 0,它们在那一段里就按打散的 commerce_id 散开。
+	// 只由 CommerceRepo.Insert / Save 在写当事人的同一条语句里按 data.PartyHistoryMs 写出,业务代码不赋值,也不扫进本 message。
+	SellerHistoryMs uint64 `protobuf:"varint,25,opt,name=seller_history_ms,json=sellerHistoryMs,proto3" json:"seller_history_ms,omitempty"`
+	BuyerHistoryMs  uint64 `protobuf:"varint,26,opt,name=buyer_history_ms,json=buyerHistoryMs,proto3" json:"buyer_history_ms,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *TradeCommerceRecord) Reset() {
@@ -1075,6 +1088,34 @@ func (x *TradeCommerceRecord) GetOnBook() bool {
 		return x.OnBook
 	}
 	return false
+}
+
+func (x *TradeCommerceRecord) GetWorkShard() uint32 {
+	if x != nil {
+		return x.WorkShard
+	}
+	return 0
+}
+
+func (x *TradeCommerceRecord) GetFillSettledMs() uint64 {
+	if x != nil {
+		return x.FillSettledMs
+	}
+	return 0
+}
+
+func (x *TradeCommerceRecord) GetSellerHistoryMs() uint64 {
+	if x != nil {
+		return x.SellerHistoryMs
+	}
+	return 0
+}
+
+func (x *TradeCommerceRecord) GetBuyerHistoryMs() uint64 {
+	if x != nil {
+		return x.BuyerHistoryMs
+	}
+	return 0
 }
 
 // 仅供同一业务SQL事务内锁定市场/竞拍序列；不存在Redis裁决或跨库事务。
@@ -1557,8 +1598,10 @@ func (x *TradeCommerceQuarantine) GetAtMs() uint64 {
 
 // 一次人工处理(go/trade/cmd/commercefix resolve)。
 type TradeCommerceManualAction struct {
-	state          protoimpl.MessageState   `protogen:"open.v1"`
-	Action         string                   `protobuf:"bytes,1,opt,name=action,proto3" json:"action,omitempty"` // resume / reissue / refund / partial / redirect / void-auction / close-as-is
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// resume / reissue / refund / partial / redirect / void-auction / close-as-is /
+	// seller-violation / seller-violation-revoke / seller-credit-restore
+	Action         string                   `protobuf:"bytes,1,opt,name=action,proto3" json:"action,omitempty"`
 	Operator       string                   `protobuf:"bytes,2,opt,name=operator,proto3" json:"operator,omitempty"`
 	Reason         string                   `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"` // 操作人写的依据,例如工单号和核对结论
 	AtMs           uint64                   `protobuf:"varint,4,opt,name=at_ms,json=atMs,proto3" json:"at_ms,omitempty"`
@@ -1568,6 +1611,8 @@ type TradeCommerceManualAction struct {
 	SupersededLegs []string                 `protobuf:"bytes,8,rep,name=superseded_legs,json=supersededLegs,proto3" json:"superseded_legs,omitempty"`
 	// redirect(jubaozhai-market.md §15.7.1 第 1 类):改绑的是哪一方(seller / buyer)、原角色、目标角色、改前改后的原身份、
 	// 原地改投到目标角色的未发出腿。改后合同上只剩新身份,原身份只在这里。
+	// 三个改信用的动作(seller-violation、seller-violation-revoke、seller-credit-restore)用前两项说改的是谁
+	// (party 恒为 seller,from_player_id 是那名卖家);它们的这一条只在回包里,不写进合同。
 	Party          string             `protobuf:"bytes,9,opt,name=party,proto3" json:"party,omitempty"`
 	FromPlayerId   uint64             `protobuf:"varint,10,opt,name=from_player_id,json=fromPlayerId,proto3" json:"from_player_id,omitempty"`
 	ToPlayerId     uint64             `protobuf:"varint,11,opt,name=to_player_id,json=toPlayerId,proto3" json:"to_player_id,omitempty"`
@@ -1580,8 +1625,10 @@ type TradeCommerceManualAction struct {
 	PartialParts []*TradeCommercePartialPart `protobuf:"bytes,16,rep,name=partial_parts,json=partialParts,proto3" json:"partial_parts,omitempty"`
 	// 双人复核(docs/design/admin-identity-and-dual-control.md §5.6):后台流水号与批准人;发起人就是上面的 operator。
 	// 同一合同上 approval_id 不重复,重放同一个批准号回原结果。没经双人复核的处置(本机开发)两项为空。
-	ApprovalId    string `protobuf:"bytes,17,opt,name=approval_id,json=approvalId,proto3" json:"approval_id,omitempty"`
-	Approver      string `protobuf:"bytes,18,opt,name=approver,proto3" json:"approver,omitempty"`
+	ApprovalId string `protobuf:"bytes,17,opt,name=approval_id,json=approvalId,proto3" json:"approval_id,omitempty"`
+	Approver   string `protobuf:"bytes,18,opt,name=approver,proto3" json:"approver,omitempty"`
+	// 三个改信用的动作:卖家信用改之前 -> 改之后,给发起人与批准人核对。同一个批准号的重放没有这一项。
+	CreditChange  string `protobuf:"bytes,19,opt,name=credit_change,json=creditChange,proto3" json:"credit_change,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1738,6 +1785,13 @@ func (x *TradeCommerceManualAction) GetApprovalId() string {
 func (x *TradeCommerceManualAction) GetApprover() string {
 	if x != nil {
 		return x.Approver
+	}
+	return ""
+}
+
+func (x *TradeCommerceManualAction) GetCreditChange() string {
+	if x != nil {
+		return x.CreditChange
 	}
 	return ""
 }
@@ -2144,6 +2198,8 @@ func (x *TradeCommerceLeg) GetEscrowOwnerId() uint64 {
 	return 0
 }
 
+// 一名角色一行,只存现任持有者的信用,owner_revision 是现任的归属修订号。角色过户时整行换成新主人的初始信用,
+// 前任的账号、IP、设备随之覆盖掉;角色删除时整行删(RolePurge)。
 type TradeSellerCreditRecord struct {
 	state                protoimpl.MessageState `protogen:"open.v1"`
 	SellerPlayerId       uint64                 `protobuf:"varint,1,opt,name=seller_player_id,json=sellerPlayerId,proto3" json:"seller_player_id,omitempty"`
@@ -2160,16 +2216,20 @@ type TradeSellerCreditRecord struct {
 	EnvCreditCleared     bool                   `protobuf:"varint,12,opt,name=env_credit_cleared,json=envCreditCleared,proto3" json:"env_credit_cleared,omitempty"`
 	EnvResetCount        uint64                 `protobuf:"varint,13,opt,name=env_reset_count,json=envResetCount,proto3" json:"env_reset_count,omitempty"`
 	LastEnvChangedAtMs   uint64                 `protobuf:"varint,14,opt,name=last_env_changed_at_ms,json=lastEnvChangedAtMs,proto3" json:"last_env_changed_at_ms,omitempty"`
-	LastIp               string                 `protobuf:"bytes,15,opt,name=last_ip,json=lastIp,proto3" json:"last_ip,omitempty"`                                 // 仅服务端风控比对，禁止下发给其他玩家或进指标标签
-	LastDeviceId         string                 `protobuf:"bytes,16,opt,name=last_device_id,json=lastDeviceId,proto3" json:"last_device_id,omitempty"`             // 仅服务端风控比对，禁止下发给其他玩家或进指标标签
-	KnownDevicesJson     string                 `protobuf:"bytes,17,opt,name=known_devices_json,json=knownDevicesJson,proto3" json:"known_devices_json,omitempty"` // 本持有周期内已登记常用设备指纹 JSON 数组（最多 8 台）
-	CreditScore          uint32                 `protobuf:"varint,18,opt,name=credit_score,json=creditScore,proto3" json:"credit_score,omitempty"`
-	StarRatingTenths     uint32                 `protobuf:"varint,19,opt,name=star_rating_tenths,json=starRatingTenths,proto3" json:"star_rating_tenths,omitempty"`
-	PositiveRateBps      uint32                 `protobuf:"varint,20,opt,name=positive_rate_bps,json=positiveRateBps,proto3" json:"positive_rate_bps,omitempty"`
-	RiskTier             string                 `protobuf:"bytes,21,opt,name=risk_tier,json=riskTier,proto3" json:"risk_tier,omitempty"`
-	UpdatedMs            uint64                 `protobuf:"varint,22,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// 15、17、23、24 只在服务端用(docs/design/jubaozhai-market.md §15.13、§15.14),不下发给任何玩家,不进日志与指标标签。
+	LastIp            string `protobuf:"bytes,15,opt,name=last_ip,json=lastIp,proto3" json:"last_ip,omitempty"`                                 // 最近一次来源地址(SessionDetails.client_ip),买卖双方同一地址互评不计分
+	KnownDevicesJson  string `protobuf:"bytes,17,opt,name=known_devices_json,json=knownDevicesJson,proto3" json:"known_devices_json,omitempty"` // 常用设备摘要的 JSON 数组,最近用过的在最后,最多 8 台
+	CreditScore       uint32 `protobuf:"varint,18,opt,name=credit_score,json=creditScore,proto3" json:"credit_score,omitempty"`
+	StarRatingTenths  uint32 `protobuf:"varint,19,opt,name=star_rating_tenths,json=starRatingTenths,proto3" json:"star_rating_tenths,omitempty"`
+	PositiveRateBps   uint32 `protobuf:"varint,20,opt,name=positive_rate_bps,json=positiveRateBps,proto3" json:"positive_rate_bps,omitempty"`
+	RiskTier          string `protobuf:"bytes,21,opt,name=risk_tier,json=riskTier,proto3" json:"risk_tier,omitempty"`
+	UpdatedMs         uint64 `protobuf:"varint,22,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
+	KnownNetworksJson string `protobuf:"bytes,23,opt,name=known_networks_json,json=knownNetworksJson,proto3" json:"known_networks_json,omitempty"` // 常用网段(IPv4 前 24 位、IPv6 前 48 位)的 JSON 数组,最近用过的在最后,最多 32 个
+	// 这一任里清 0 时清掉的东西(成交、好评、中评的累计,原来的常用设备与网段)与最近一次补回的依据,JSON 对象
+	// (commerce.ClearedSellerCredit)。误清时由人工处置动作 seller-credit-restore 凭它补回。
+	ClearedCreditJson string `protobuf:"bytes,24,opt,name=cleared_credit_json,json=clearedCreditJson,proto3" json:"cleared_credit_json,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *TradeSellerCreditRecord) Reset() {
@@ -2307,13 +2367,6 @@ func (x *TradeSellerCreditRecord) GetLastIp() string {
 	return ""
 }
 
-func (x *TradeSellerCreditRecord) GetLastDeviceId() string {
-	if x != nil {
-		return x.LastDeviceId
-	}
-	return ""
-}
-
 func (x *TradeSellerCreditRecord) GetKnownDevicesJson() string {
 	if x != nil {
 		return x.KnownDevicesJson
@@ -2356,85 +2409,24 @@ func (x *TradeSellerCreditRecord) GetUpdatedMs() uint64 {
 	return 0
 }
 
-type TradeSellerCompletedOrderRecord struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	RecordId       uint64                 `protobuf:"varint,1,opt,name=record_id,json=recordId,proto3" json:"record_id,omitempty"`
-	OrderId        string                 `protobuf:"bytes,2,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
-	SellerPlayerId uint64                 `protobuf:"varint,3,opt,name=seller_player_id,json=sellerPlayerId,proto3" json:"seller_player_id,omitempty"`
-	OwnerRevision  uint64                 `protobuf:"varint,4,opt,name=owner_revision,json=ownerRevision,proto3" json:"owner_revision,omitempty"`
-	CreatedMs      uint64                 `protobuf:"varint,5,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
-}
-
-func (x *TradeSellerCompletedOrderRecord) Reset() {
-	*x = TradeSellerCompletedOrderRecord{}
-	mi := &file_proto_trade_trade_table_proto_msgTypes[15]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *TradeSellerCompletedOrderRecord) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*TradeSellerCompletedOrderRecord) ProtoMessage() {}
-
-func (x *TradeSellerCompletedOrderRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_trade_trade_table_proto_msgTypes[15]
+func (x *TradeSellerCreditRecord) GetKnownNetworksJson() string {
 	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use TradeSellerCompletedOrderRecord.ProtoReflect.Descriptor instead.
-func (*TradeSellerCompletedOrderRecord) Descriptor() ([]byte, []int) {
-	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{15}
-}
-
-func (x *TradeSellerCompletedOrderRecord) GetRecordId() uint64 {
-	if x != nil {
-		return x.RecordId
-	}
-	return 0
-}
-
-func (x *TradeSellerCompletedOrderRecord) GetOrderId() string {
-	if x != nil {
-		return x.OrderId
+		return x.KnownNetworksJson
 	}
 	return ""
 }
 
-func (x *TradeSellerCompletedOrderRecord) GetSellerPlayerId() uint64 {
+func (x *TradeSellerCreditRecord) GetClearedCreditJson() string {
 	if x != nil {
-		return x.SellerPlayerId
+		return x.ClearedCreditJson
 	}
-	return 0
+	return ""
 }
 
-func (x *TradeSellerCompletedOrderRecord) GetOwnerRevision() uint64 {
-	if x != nil {
-		return x.OwnerRevision
-	}
-	return 0
-}
-
-func (x *TradeSellerCompletedOrderRecord) GetCreatedMs() uint64 {
-	if x != nil {
-		return x.CreatedMs
-	}
-	return 0
-}
-
+// 一单一条评价,订单号就是主键,写入前不用另外取号。第 1 条索引给「同一买家近期评过没有」用(只看最近的若干条);
+// 第 2 条给角色过户、删除时按买家抹掉账号、IP、设备与评语用(ForgetBuyer)。
 type TradeSellerReviewRecord struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
-	ReviewId            uint64                 `protobuf:"varint,1,opt,name=review_id,json=reviewId,proto3" json:"review_id,omitempty"`
 	OrderId             string                 `protobuf:"bytes,2,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
 	SellerPlayerId      uint64                 `protobuf:"varint,3,opt,name=seller_player_id,json=sellerPlayerId,proto3" json:"seller_player_id,omitempty"`
 	SellerOwnerRevision uint64                 `protobuf:"varint,4,opt,name=seller_owner_revision,json=sellerOwnerRevision,proto3" json:"seller_owner_revision,omitempty"`
@@ -2452,7 +2444,7 @@ type TradeSellerReviewRecord struct {
 
 func (x *TradeSellerReviewRecord) Reset() {
 	*x = TradeSellerReviewRecord{}
-	mi := &file_proto_trade_trade_table_proto_msgTypes[16]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2464,7 +2456,7 @@ func (x *TradeSellerReviewRecord) String() string {
 func (*TradeSellerReviewRecord) ProtoMessage() {}
 
 func (x *TradeSellerReviewRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_trade_trade_table_proto_msgTypes[16]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2477,14 +2469,7 @@ func (x *TradeSellerReviewRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TradeSellerReviewRecord.ProtoReflect.Descriptor instead.
 func (*TradeSellerReviewRecord) Descriptor() ([]byte, []int) {
-	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{16}
-}
-
-func (x *TradeSellerReviewRecord) GetReviewId() uint64 {
-	if x != nil {
-		return x.ReviewId
-	}
-	return 0
+	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *TradeSellerReviewRecord) GetOrderId() string {
@@ -2564,23 +2549,33 @@ func (x *TradeSellerReviewRecord) GetCreatedMs() uint64 {
 	return 0
 }
 
+// 核实过的违约、欺诈、恶意拒付凭证,一张合同最多一条,合同号就是主键。由人工处置动作 seller-violation 登记(jubaozhai-market.md §15.13)、
+// seller-violation-revoke 撤销(§15.14):那两个动作不改合同行,所以操作人、批准人、批准号都记在这里,这一行就是那次处置的留痕。
+// 撤销不删行,也不能在同一张合同上再登记。
+// 是纠纷与防欺诈的证据,与合同一样在角色、账号注销后保留(account-deletion.md §6.2)。
 type TradeSellerViolationRecord struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
-	ViolationId         uint64                 `protobuf:"varint,1,opt,name=violation_id,json=violationId,proto3" json:"violation_id,omitempty"`
-	CaseId              string                 `protobuf:"bytes,2,opt,name=case_id,json=caseId,proto3" json:"case_id,omitempty"`
-	OrderId             string                 `protobuf:"bytes,3,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
 	SellerPlayerId      uint64                 `protobuf:"varint,4,opt,name=seller_player_id,json=sellerPlayerId,proto3" json:"seller_player_id,omitempty"`
 	SellerOwnerRevision uint64                 `protobuf:"varint,5,opt,name=seller_owner_revision,json=sellerOwnerRevision,proto3" json:"seller_owner_revision,omitempty"`
 	SellerAccount       string                 `protobuf:"bytes,6,opt,name=seller_account,json=sellerAccount,proto3" json:"seller_account,omitempty"`
-	Reason              string                 `protobuf:"bytes,7,opt,name=reason,proto3" json:"reason,omitempty"`
+	Reason              string                 `protobuf:"bytes,7,opt,name=reason,proto3" json:"reason,omitempty"` // 操作人写的依据:工单号与核对结论
 	RecordedMs          uint64                 `protobuf:"varint,8,opt,name=recorded_ms,json=recordedMs,proto3" json:"recorded_ms,omitempty"`
+	CommerceId          uint64                 `protobuf:"varint,9,opt,name=commerce_id,json=commerceId,proto3" json:"commerce_id,omitempty"`
+	Operator            string                 `protobuf:"bytes,10,opt,name=operator,proto3" json:"operator,omitempty"`
+	Approver            string                 `protobuf:"bytes,11,opt,name=approver,proto3" json:"approver,omitempty"` // 双人复核的批准人;没经复核(本机开发)时与批准号同为空
+	ApprovalId          string                 `protobuf:"bytes,12,opt,name=approval_id,json=approvalId,proto3" json:"approval_id,omitempty"`
+	RevokedMs           uint64                 `protobuf:"varint,13,opt,name=revoked_ms,json=revokedMs,proto3" json:"revoked_ms,omitempty"` // 撤销时刻,0 = 没有撤销
+	RevokeReason        string                 `protobuf:"bytes,14,opt,name=revoke_reason,json=revokeReason,proto3" json:"revoke_reason,omitempty"`
+	RevokeOperator      string                 `protobuf:"bytes,15,opt,name=revoke_operator,json=revokeOperator,proto3" json:"revoke_operator,omitempty"`
+	RevokeApprover      string                 `protobuf:"bytes,16,opt,name=revoke_approver,json=revokeApprover,proto3" json:"revoke_approver,omitempty"`
+	RevokeApprovalId    string                 `protobuf:"bytes,17,opt,name=revoke_approval_id,json=revokeApprovalId,proto3" json:"revoke_approval_id,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
 
 func (x *TradeSellerViolationRecord) Reset() {
 	*x = TradeSellerViolationRecord{}
-	mi := &file_proto_trade_trade_table_proto_msgTypes[17]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2592,7 +2587,7 @@ func (x *TradeSellerViolationRecord) String() string {
 func (*TradeSellerViolationRecord) ProtoMessage() {}
 
 func (x *TradeSellerViolationRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_trade_trade_table_proto_msgTypes[17]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2605,28 +2600,7 @@ func (x *TradeSellerViolationRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TradeSellerViolationRecord.ProtoReflect.Descriptor instead.
 func (*TradeSellerViolationRecord) Descriptor() ([]byte, []int) {
-	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{17}
-}
-
-func (x *TradeSellerViolationRecord) GetViolationId() uint64 {
-	if x != nil {
-		return x.ViolationId
-	}
-	return 0
-}
-
-func (x *TradeSellerViolationRecord) GetCaseId() string {
-	if x != nil {
-		return x.CaseId
-	}
-	return ""
-}
-
-func (x *TradeSellerViolationRecord) GetOrderId() string {
-	if x != nil {
-		return x.OrderId
-	}
-	return ""
+	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *TradeSellerViolationRecord) GetSellerPlayerId() uint64 {
@@ -2662,6 +2636,69 @@ func (x *TradeSellerViolationRecord) GetRecordedMs() uint64 {
 		return x.RecordedMs
 	}
 	return 0
+}
+
+func (x *TradeSellerViolationRecord) GetCommerceId() uint64 {
+	if x != nil {
+		return x.CommerceId
+	}
+	return 0
+}
+
+func (x *TradeSellerViolationRecord) GetOperator() string {
+	if x != nil {
+		return x.Operator
+	}
+	return ""
+}
+
+func (x *TradeSellerViolationRecord) GetApprover() string {
+	if x != nil {
+		return x.Approver
+	}
+	return ""
+}
+
+func (x *TradeSellerViolationRecord) GetApprovalId() string {
+	if x != nil {
+		return x.ApprovalId
+	}
+	return ""
+}
+
+func (x *TradeSellerViolationRecord) GetRevokedMs() uint64 {
+	if x != nil {
+		return x.RevokedMs
+	}
+	return 0
+}
+
+func (x *TradeSellerViolationRecord) GetRevokeReason() string {
+	if x != nil {
+		return x.RevokeReason
+	}
+	return ""
+}
+
+func (x *TradeSellerViolationRecord) GetRevokeOperator() string {
+	if x != nil {
+		return x.RevokeOperator
+	}
+	return ""
+}
+
+func (x *TradeSellerViolationRecord) GetRevokeApprover() string {
+	if x != nil {
+		return x.RevokeApprover
+	}
+	return ""
+}
+
+func (x *TradeSellerViolationRecord) GetRevokeApprovalId() string {
+	if x != nil {
+		return x.RevokeApprovalId
+	}
+	return ""
 }
 
 var File_proto_trade_trade_table_proto protoreflect.FileDescriptor
@@ -2708,7 +2745,7 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"\bnext_seq\x18\x03 \x01(\x04R\anextSeq\x12\x14\n" +
 	"\x05epoch\x18\x04 \x01(\x04R\x05epoch\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x05 \x01(\x04R\tupdatedMs:-\x8a\x92\xf4\x01\x13trade_player_op_seq\x92\x92\xf4\x01\x10player_id,stream\"\xd6\b\n" +
+	"updated_ms\x18\x05 \x01(\x04R\tupdatedMs:-\x8a\x92\xf4\x01\x13trade_player_op_seq\x92\x92\xf4\x01\x10player_id,stream\"\x85\t\n" +
 	"\x12TradeAssetOpRecord\x12\x13\n" +
 	"\x05op_id\x18\x01 \x01(\x04R\x04opId\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x16\n" +
@@ -2744,7 +2781,8 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"lastSendMs\x12'\n" +
 	"\x0fescrow_snapshot\x18\x19 \x01(\fR\x0eescrowSnapshot\x12.\n" +
 	"\x13receipt_ack_pending\x18\x1a \x01(\bR\x11receiptAckPending\x12+\n" +
-	"\x11business_consumed\x18\x1b \x01(\bR\x10businessConsumed:\xa7\x01\x8a\x92\xf4\x01\x0etrade_asset_op\x92\x92\xf4\x01\x05op_idڒ\xf4\x01_status,next_attempt_ms,op_id,player_id;player_id,stream,stream_epoch,status,seq;ref_kind,ref_id\xe2\x92\xf4\x01!player_id,stream,stream_epoch,seq\"\xe8\a\n" +
+	"\x11business_consumed\x18\x1b \x01(\bR\x10businessConsumed:\xd6\x01\x8a\x92\xf4\x01\x0etrade_asset_op\x92\x92\xf4\x01\x0fop_id,player_idڒ\xf4\x01\x83\x01status,next_attempt_ms,op_id,player_id;player_id,stream,stream_epoch,status,seq;ref_kind,ref_id;receipt_ack_pending,op_id,player_id\xe2\x92\xf4\x01!player_id,stream,stream_epoch,seq\"\x9c\n" +
+	"\n" +
 	"\x13TradeCommerceRecord\x12\x1f\n" +
 	"\vcommerce_id\x18\x01 \x01(\x04R\n" +
 	"commerceId\x12\x1f\n" +
@@ -2774,7 +2812,12 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"\x0eworkflow_proto\x18\x13 \x01(\fR\rworkflowProto\x12\x1b\n" +
 	"\tparent_id\x18\x14 \x01(\x04R\bparentId\x12'\n" +
 	"\x0fcounterparty_id\x18\x15 \x01(\x04R\x0ecounterpartyId\x12\x17\n" +
-	"\aon_book\x18\x16 \x01(\bR\x06onBook:\x8c\x02\x8a\x92\xf4\x01\x0etrade_commerce\x92\x92\xf4\x01\vcommerce_idڒ\xf4\x01\xd3\x01status,updated_ms; seller_player_id,commerce_id;buyer_player_id,commerce_id;kind,market_id,item_config_id,side,status,on_book,unit_price,commerce_id;kind,status,expires_ms;parent_id,status;counterparty_id,status\xe2\x92\xf4\x01\vrequest_key\"]\n" +
+	"\aon_book\x18\x16 \x01(\bR\x06onBook\x12\x1d\n" +
+	"\n" +
+	"work_shard\x18\x17 \x01(\rR\tworkShard\x12&\n" +
+	"\x0ffill_settled_ms\x18\x18 \x01(\x04R\rfillSettledMs\x12*\n" +
+	"\x11seller_history_ms\x18\x19 \x01(\x04R\x0fsellerHistoryMs\x12(\n" +
+	"\x10buyer_history_ms\x18\x1a \x01(\x04R\x0ebuyerHistoryMs:\xa3\x03\x8a\x92\xf4\x01\x0etrade_commerce\x92\x92\xf4\x01\vcommerce_idڒ\xf4\x01\xea\x02work_shard,status,updated_ms; seller_player_id,seller_history_ms,commerce_id;buyer_player_id,buyer_history_ms,commerce_id;kind,market_id,item_config_id,side,status,on_book,unit_price,commerce_id;kind,status,commerce_id;parent_id,status;counterparty_id,status;item_config_id,currency_type,fill_settled_ms,commerce_id;seller_player_id,status;buyer_player_id,status\xe2\x92\xf4\x01\vrequest_key\"]\n" +
 	"\x18TradeCommerceGuardRecord\x12\x19\n" +
 	"\bguard_id\x18\x01 \x01(\x04R\aguardId:&\x8a\x92\xf4\x01\x14trade_commerce_guard\x92\x92\xf4\x01\bguard_id\"\xd3\n" +
 	"\n" +
@@ -2825,7 +2868,7 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"\x06status\x18\x02 \x01(\rR\x06status\x12\x16\n" +
 	"\x06reason\x18\x03 \x01(\tR\x06reason\x12\x16\n" +
 	"\x06detail\x18\x04 \x01(\tR\x06detail\x12\x13\n" +
-	"\x05at_ms\x18\x05 \x01(\x04R\x04atMs\"\xe3\x05\n" +
+	"\x05at_ms\x18\x05 \x01(\x04R\x04atMs\"\x88\x06\n" +
 	"\x19TradeCommerceManualAction\x12\x16\n" +
 	"\x06action\x18\x01 \x01(\tR\x06action\x12\x1a\n" +
 	"\boperator\x18\x02 \x01(\tR\boperator\x12\x16\n" +
@@ -2849,7 +2892,8 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"\rpartial_parts\x18\x10 \x03(\v2\x1f.trade.TradeCommercePartialPartR\fpartialParts\x12\x1f\n" +
 	"\vapproval_id\x18\x11 \x01(\tR\n" +
 	"approvalId\x12\x1a\n" +
-	"\bapprover\x18\x12 \x01(\tR\bapprover\"T\n" +
+	"\bapprover\x18\x12 \x01(\tR\bapprover\x12#\n" +
+	"\rcredit_change\x18\x13 \x01(\tR\fcreditChange\"T\n" +
 	"\x18TradeCommercePartialPart\x12\x10\n" +
 	"\x03leg\x18\x01 \x01(\tR\x03leg\x12&\n" +
 	"\amissing\x18\x02 \x01(\v2\f.AssetBundleR\amissing\"T\n" +
@@ -2887,7 +2931,7 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"\bsnapshot\x18\x06 \x01(\v2\x0e.AssetSnapshotR\bsnapshot\x12\x18\n" +
 	"\aoutcome\x18\a \x01(\rR\aoutcome\x12#\n" +
 	"\rsuperseded_by\x18\b \x01(\tR\fsupersededBy\x12&\n" +
-	"\x0fescrow_owner_id\x18\t \x01(\x04R\rescrowOwnerId\"\xe3\a\n" +
+	"\x0fescrow_owner_id\x18\t \x01(\x04R\rescrowOwnerId\"\xa4\b\n" +
 	"\x17TradeSellerCreditRecord\x12(\n" +
 	"\x10seller_player_id\x18\x01 \x01(\x04R\x0esellerPlayerId\x12%\n" +
 	"\x0eowner_revision\x18\x02 \x01(\x04R\rownerRevision\x12#\n" +
@@ -2904,24 +2948,17 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"\x12env_credit_cleared\x18\f \x01(\bR\x10envCreditCleared\x12&\n" +
 	"\x0fenv_reset_count\x18\r \x01(\x04R\renvResetCount\x122\n" +
 	"\x16last_env_changed_at_ms\x18\x0e \x01(\x04R\x12lastEnvChangedAtMs\x12\x17\n" +
-	"\alast_ip\x18\x0f \x01(\tR\x06lastIp\x12$\n" +
-	"\x0elast_device_id\x18\x10 \x01(\tR\flastDeviceId\x12,\n" +
+	"\alast_ip\x18\x0f \x01(\tR\x06lastIp\x12,\n" +
 	"\x12known_devices_json\x18\x11 \x01(\tR\x10knownDevicesJson\x12!\n" +
 	"\fcredit_score\x18\x12 \x01(\rR\vcreditScore\x12,\n" +
 	"\x12star_rating_tenths\x18\x13 \x01(\rR\x10starRatingTenths\x12*\n" +
 	"\x11positive_rate_bps\x18\x14 \x01(\rR\x0fpositiveRateBps\x12\x1b\n" +
 	"\trisk_tier\x18\x15 \x01(\tR\briskTier\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x16 \x01(\x04R\tupdatedMs:<\x8a\x92\xf4\x01\x13trade_seller_credit\x92\x92\xf4\x01\x1fseller_player_id,owner_revision\"\xab\x02\n" +
-	"\x1fTradeSellerCompletedOrderRecord\x12\x1b\n" +
-	"\trecord_id\x18\x01 \x01(\x04R\brecordId\x12\x19\n" +
-	"\border_id\x18\x02 \x01(\tR\aorderId\x12(\n" +
-	"\x10seller_player_id\x18\x03 \x01(\x04R\x0esellerPlayerId\x12%\n" +
-	"\x0eowner_revision\x18\x04 \x01(\x04R\rownerRevision\x12\x1d\n" +
-	"\n" +
-	"created_ms\x18\x05 \x01(\x04R\tcreatedMs:`\x8a\x92\xf4\x01\x1ctrade_seller_completed_order\x92\x92\xf4\x01\trecord_idڒ\xf4\x01\x1fseller_player_id,owner_revision\xe2\x92\xf4\x01\border_id\"\xa7\x04\n" +
-	"\x17TradeSellerReviewRecord\x12\x1b\n" +
-	"\treview_id\x18\x01 \x01(\x04R\breviewId\x12\x19\n" +
+	"updated_ms\x18\x16 \x01(\x04R\tupdatedMs\x12.\n" +
+	"\x13known_networks_json\x18\x17 \x01(\tR\x11knownNetworksJson\x12.\n" +
+	"\x13cleared_credit_json\x18\x18 \x01(\tR\x11clearedCreditJson:-\x8a\x92\xf4\x01\x13trade_seller_credit\x92\x92\xf4\x01\x10seller_player_idJ\x04\b\x10\x10\x11R\x0elast_device_id\"\x9d\x04\n" +
+	"\x17TradeSellerReviewRecord\x12\x19\n" +
 	"\border_id\x18\x02 \x01(\tR\aorderId\x12(\n" +
 	"\x10seller_player_id\x18\x03 \x01(\x04R\x0esellerPlayerId\x122\n" +
 	"\x15seller_owner_revision\x18\x04 \x01(\x04R\x13sellerOwnerRevision\x12&\n" +
@@ -2934,17 +2971,27 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	" \x01(\bR\x0fcountedForScore\x12\x18\n" +
 	"\acomment\x18\v \x01(\tR\acomment\x12\x1d\n" +
 	"\n" +
-	"created_ms\x18\f \x01(\x04R\tcreatedMs:i\x8a\x92\xf4\x01\x13trade_seller_review\x92\x92\xf4\x01\treview_idڒ\xf4\x011seller_player_id,seller_owner_revision,created_ms\xe2\x92\xf4\x01\border_id\"\x96\x03\n" +
-	"\x1aTradeSellerViolationRecord\x12!\n" +
-	"\fviolation_id\x18\x01 \x01(\x04R\vviolationId\x12\x17\n" +
-	"\acase_id\x18\x02 \x01(\tR\x06caseId\x12\x19\n" +
-	"\border_id\x18\x03 \x01(\tR\aorderId\x12(\n" +
+	"created_ms\x18\f \x01(\x04R\tcreatedMs:k\x8a\x92\xf4\x01\x13trade_seller_review\x92\x92\xf4\x01\border_idڒ\xf4\x01Aseller_player_id,seller_owner_revision,created_ms;buyer_player_idJ\x04\b\x01\x10\x02R\treview_id\"\xf8\x04\n" +
+	"\x1aTradeSellerViolationRecord\x12(\n" +
 	"\x10seller_player_id\x18\x04 \x01(\x04R\x0esellerPlayerId\x122\n" +
 	"\x15seller_owner_revision\x18\x05 \x01(\x04R\x13sellerOwnerRevision\x12%\n" +
 	"\x0eseller_account\x18\x06 \x01(\tR\rsellerAccount\x12\x16\n" +
 	"\x06reason\x18\a \x01(\tR\x06reason\x12\x1f\n" +
 	"\vrecorded_ms\x18\b \x01(\x04R\n" +
-	"recordedMs:c\x8a\x92\xf4\x01\x16trade_seller_violation\x92\x92\xf4\x01\fviolation_idڒ\xf4\x01&seller_player_id,seller_owner_revision\xe2\x92\xf4\x01\acase_id*\xfb\x01\n" +
+	"recordedMs\x12\x1f\n" +
+	"\vcommerce_id\x18\t \x01(\x04R\n" +
+	"commerceId\x12\x1a\n" +
+	"\boperator\x18\n" +
+	" \x01(\tR\boperator\x12\x1a\n" +
+	"\bapprover\x18\v \x01(\tR\bapprover\x12\x1f\n" +
+	"\vapproval_id\x18\f \x01(\tR\n" +
+	"approvalId\x12\x1d\n" +
+	"\n" +
+	"revoked_ms\x18\r \x01(\x04R\trevokedMs\x12#\n" +
+	"\rrevoke_reason\x18\x0e \x01(\tR\frevokeReason\x12'\n" +
+	"\x0frevoke_operator\x18\x0f \x01(\tR\x0erevokeOperator\x12'\n" +
+	"\x0frevoke_approver\x18\x10 \x01(\tR\x0erevokeApprover\x12,\n" +
+	"\x12revoke_approval_id\x18\x11 \x01(\tR\x10revokeApprovalId:+\x8a\x92\xf4\x01\x16trade_seller_violation\x92\x92\xf4\x01\vcommerce_idJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\fviolation_idR\acase_idR\border_id*\xfb\x01\n" +
 	"\rListingStatus\x12\x1e\n" +
 	"\x1aLISTING_STATUS_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18LISTING_STATUS_ESCROWING\x10\x01\x12\x19\n" +
@@ -2985,46 +3032,45 @@ func file_proto_trade_trade_table_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_trade_trade_table_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_proto_trade_trade_table_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_proto_trade_trade_table_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_proto_trade_trade_table_proto_goTypes = []any{
-	(ListingStatus)(0),                      // 0: trade.ListingStatus
-	(TradeAssetOpKind)(0),                   // 1: trade.TradeAssetOpKind
-	(TradeAssetOpStatus)(0),                 // 2: trade.TradeAssetOpStatus
-	(TradeAssetOpRefKind)(0),                // 3: trade.TradeAssetOpRefKind
-	(*TradeListingRecord)(nil),              // 4: trade.TradeListingRecord
-	(*TradeFavoriteRecord)(nil),             // 5: trade.TradeFavoriteRecord
-	(*TradePlayerOpSeqRecord)(nil),          // 6: trade.TradePlayerOpSeqRecord
-	(*TradeAssetOpRecord)(nil),              // 7: trade.TradeAssetOpRecord
-	(*TradeCommerceRecord)(nil),             // 8: trade.TradeCommerceRecord
-	(*TradeCommerceGuardRecord)(nil),        // 9: trade.TradeCommerceGuardRecord
-	(*TradeCommerceWorkflow)(nil),           // 10: trade.TradeCommerceWorkflow
-	(*TradeWantedSkillBookTerms)(nil),       // 11: trade.TradeWantedSkillBookTerms
-	(*TradeCommerceQuarantine)(nil),         // 12: trade.TradeCommerceQuarantine
-	(*TradeCommerceManualAction)(nil),       // 13: trade.TradeCommerceManualAction
-	(*TradeCommercePartialPart)(nil),        // 14: trade.TradeCommercePartialPart
-	(*TradeRoleIdentity)(nil),               // 15: trade.TradeRoleIdentity
-	(*TradeRmbConsignmentWorkflow)(nil),     // 16: trade.TradeRmbConsignmentWorkflow
-	(*TradeCommerceLeg)(nil),                // 17: trade.TradeCommerceLeg
-	(*TradeSellerCreditRecord)(nil),         // 18: trade.TradeSellerCreditRecord
-	(*TradeSellerCompletedOrderRecord)(nil), // 19: trade.TradeSellerCompletedOrderRecord
-	(*TradeSellerReviewRecord)(nil),         // 20: trade.TradeSellerReviewRecord
-	(*TradeSellerViolationRecord)(nil),      // 21: trade.TradeSellerViolationRecord
-	(ListingCategory)(0),                    // 22: trade.ListingCategory
-	(*TradeAssetSelection)(nil),             // 23: trade.TradeAssetSelection
-	(*asset.AssetBundle)(nil),               // 24: AssetBundle
-	(*RmbConsignmentView)(nil),              // 25: trade.RmbConsignmentView
-	(*asset.AssetSnapshot)(nil),             // 26: AssetSnapshot
+	(ListingStatus)(0),                  // 0: trade.ListingStatus
+	(TradeAssetOpKind)(0),               // 1: trade.TradeAssetOpKind
+	(TradeAssetOpStatus)(0),             // 2: trade.TradeAssetOpStatus
+	(TradeAssetOpRefKind)(0),            // 3: trade.TradeAssetOpRefKind
+	(*TradeListingRecord)(nil),          // 4: trade.TradeListingRecord
+	(*TradeFavoriteRecord)(nil),         // 5: trade.TradeFavoriteRecord
+	(*TradePlayerOpSeqRecord)(nil),      // 6: trade.TradePlayerOpSeqRecord
+	(*TradeAssetOpRecord)(nil),          // 7: trade.TradeAssetOpRecord
+	(*TradeCommerceRecord)(nil),         // 8: trade.TradeCommerceRecord
+	(*TradeCommerceGuardRecord)(nil),    // 9: trade.TradeCommerceGuardRecord
+	(*TradeCommerceWorkflow)(nil),       // 10: trade.TradeCommerceWorkflow
+	(*TradeWantedSkillBookTerms)(nil),   // 11: trade.TradeWantedSkillBookTerms
+	(*TradeCommerceQuarantine)(nil),     // 12: trade.TradeCommerceQuarantine
+	(*TradeCommerceManualAction)(nil),   // 13: trade.TradeCommerceManualAction
+	(*TradeCommercePartialPart)(nil),    // 14: trade.TradeCommercePartialPart
+	(*TradeRoleIdentity)(nil),           // 15: trade.TradeRoleIdentity
+	(*TradeRmbConsignmentWorkflow)(nil), // 16: trade.TradeRmbConsignmentWorkflow
+	(*TradeCommerceLeg)(nil),            // 17: trade.TradeCommerceLeg
+	(*TradeSellerCreditRecord)(nil),     // 18: trade.TradeSellerCreditRecord
+	(*TradeSellerReviewRecord)(nil),     // 19: trade.TradeSellerReviewRecord
+	(*TradeSellerViolationRecord)(nil),  // 20: trade.TradeSellerViolationRecord
+	(ListingCategory)(0),                // 21: trade.ListingCategory
+	(*TradeAssetSelection)(nil),         // 22: trade.TradeAssetSelection
+	(*asset.AssetBundle)(nil),           // 23: AssetBundle
+	(*RmbConsignmentView)(nil),          // 24: trade.RmbConsignmentView
+	(*asset.AssetSnapshot)(nil),         // 25: AssetSnapshot
 }
 var file_proto_trade_trade_table_proto_depIdxs = []int32{
-	22, // 0: trade.TradeListingRecord.category:type_name -> trade.ListingCategory
+	21, // 0: trade.TradeListingRecord.category:type_name -> trade.ListingCategory
 	0,  // 1: trade.TradeListingRecord.status:type_name -> trade.ListingStatus
 	1,  // 2: trade.TradeAssetOpRecord.kind:type_name -> trade.TradeAssetOpKind
 	2,  // 3: trade.TradeAssetOpRecord.status:type_name -> trade.TradeAssetOpStatus
 	3,  // 4: trade.TradeAssetOpRecord.ref_kind:type_name -> trade.TradeAssetOpRefKind
-	23, // 5: trade.TradeCommerceWorkflow.seller_assets:type_name -> trade.TradeAssetSelection
-	23, // 6: trade.TradeCommerceWorkflow.buyer_assets:type_name -> trade.TradeAssetSelection
+	22, // 5: trade.TradeCommerceWorkflow.seller_assets:type_name -> trade.TradeAssetSelection
+	22, // 6: trade.TradeCommerceWorkflow.buyer_assets:type_name -> trade.TradeAssetSelection
 	17, // 7: trade.TradeCommerceWorkflow.legs:type_name -> trade.TradeCommerceLeg
-	24, // 8: trade.TradeCommerceWorkflow.official_bundle:type_name -> AssetBundle
+	23, // 8: trade.TradeCommerceWorkflow.official_bundle:type_name -> AssetBundle
 	16, // 9: trade.TradeCommerceWorkflow.rmb:type_name -> trade.TradeRmbConsignmentWorkflow
 	15, // 10: trade.TradeCommerceWorkflow.seller_identity:type_name -> trade.TradeRoleIdentity
 	15, // 11: trade.TradeCommerceWorkflow.buyer_identity:type_name -> trade.TradeRoleIdentity
@@ -3035,10 +3081,10 @@ var file_proto_trade_trade_table_proto_depIdxs = []int32{
 	15, // 16: trade.TradeCommerceManualAction.identity_before:type_name -> trade.TradeRoleIdentity
 	15, // 17: trade.TradeCommerceManualAction.identity_after:type_name -> trade.TradeRoleIdentity
 	14, // 18: trade.TradeCommerceManualAction.partial_parts:type_name -> trade.TradeCommercePartialPart
-	24, // 19: trade.TradeCommercePartialPart.missing:type_name -> AssetBundle
-	25, // 20: trade.TradeRmbConsignmentWorkflow.registered_listing:type_name -> trade.RmbConsignmentView
-	24, // 21: trade.TradeCommerceLeg.bundle:type_name -> AssetBundle
-	26, // 22: trade.TradeCommerceLeg.snapshot:type_name -> AssetSnapshot
+	23, // 19: trade.TradeCommercePartialPart.missing:type_name -> AssetBundle
+	24, // 20: trade.TradeRmbConsignmentWorkflow.registered_listing:type_name -> trade.RmbConsignmentView
+	23, // 21: trade.TradeCommerceLeg.bundle:type_name -> AssetBundle
+	25, // 22: trade.TradeCommerceLeg.snapshot:type_name -> AssetSnapshot
 	23, // [23:23] is the sub-list for method output_type
 	23, // [23:23] is the sub-list for method input_type
 	23, // [23:23] is the sub-list for extension type_name
@@ -3059,7 +3105,7 @@ func file_proto_trade_trade_table_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_trade_trade_table_proto_rawDesc), len(file_proto_trade_trade_table_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   18,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

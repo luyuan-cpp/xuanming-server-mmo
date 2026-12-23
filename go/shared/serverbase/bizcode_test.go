@@ -40,7 +40,7 @@ func (r *respTip) GetErrorMessage() *fakeTip {
 	return r.tip
 }
 
-// respBoth 复刻 match.JoinQueueResponse:error_code 与 error_message 都有。
+// respBoth 复刻 match.JoinQueueResponse:error_code 与 error_message 都有(真实响应里两个字段填同一个 tip 码)。
 type respBoth struct {
 	code uint32
 	tip  *fakeTip
@@ -115,8 +115,14 @@ func TestExtractBizCode(t *testing.T) {
 			want: BizCode{Code: 0, Source: SourceTipInfo},
 		},
 		{
-			name: "两个字段都有:error_code 非 0 优先",
+			// tip 的码表由类型钉死,error_code 的码表要看服务;2026-12-18 前反过来,match 入队的故障码被当成私有码表的业务拒绝。
+			name: "两个字段都非 0:以 tip 为准",
 			resp: &respBoth{code: 3, tip: &fakeTip{id: 106}},
+			want: BizCode{Code: 106, Source: SourceTipInfo},
+		},
+		{
+			name: "两个字段都有:tip 没填则用 error_code",
+			resp: &respBoth{code: 3, tip: nil},
 			want: BizCode{Code: 3, Source: SourceErrorCode},
 		},
 		{

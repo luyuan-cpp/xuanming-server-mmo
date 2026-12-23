@@ -36,7 +36,8 @@ type EnterSceneLogic struct {
 	assignGateForZone func(context.Context, *svc.ServiceContext, uint32, uint64) (*scene_manager.RedirectToGateInfo, error)
 	// placementOrRouteAttempted:本次执行已经发出过(或可能已生效)一次落点写或一次路由 / 重定向推送。只用来填拒绝应答的
 	// rejected_before_placement_or_route(EnterScene 的第一个 defer;口径见 proto 注释)。置位点就是写与推本身:
-	// setLocationIdentityIfUnchanged 的调用点、placeLocation、routePlayerToGate、routeHostedPlayerToScene、sendRedirectToGate。
+	// setLocationIdentityIfUnchanged 的调用点、placeLocation、routePlayerToGate、routeHostedPlayerToScene、sendRedirectToGate,
+	// 以及会删 location 的 revokeUnqualifiedHolderOnLogin。
 	// 以后新增落点写或推送,也要在发出之前置位;漏了,scene 在读不到 Redis 时可能盲踢一条已合法改绑到别处的会话
 	// (docs/design/scene-enter-chain-residuals.md §15)。每次请求新建一个 EnterSceneLogic,不跨请求复用。
 	placementOrRouteAttempted bool
@@ -155,7 +156,7 @@ func (l *EnterSceneLogic) EnterScene(in *scene_manager.EnterSceneRequest) (respo
 	if in == nil || in.OwnerRevision == 0 {
 		return nil, status.Error(codes.InvalidArgument, "the owner_revision of the original account role is missing")
 	}
-	currentRole, roleErr := lookupCurrentRole(l.ctx, l.svcCtx, in.PlayerId)
+	currentRole, roleErr := lookupPlaceableRole(l.ctx, l.svcCtx, in.PlayerId)
 	if roleErr != nil {
 		return nil, roleErr
 	}

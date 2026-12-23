@@ -1,14 +1,17 @@
-// Command commercefix 是转人工的交易合同(trade_commerce.status=10)的人工处置工具
+// Command commercefix 是转人工的交易合同(trade_commerce.status=10)的人工处置工具,也用来改合同卖家的店铺信用
 // (设计 docs/design/jubaozhai-market.md §15.7、§15.7.1,手册 docs/ops/trade-commerce-quarantine-runbook.md §4.2)。
 //
-// 七种动作,语义见 commerce.ManualAction:
+// 十种动作,语义见 commerce.ManualAction:
 //   - resume:回到转人工之前的阶段,由引擎重新判定(原因已经消除时用);
 //   - reissue:给没到账的最终发放腿各补发一条,原样的资产、原样的收件人;
 //   - refund:把已扣进托管的资产原样退回给扣出它的人(已部分成交的市场单只退剩余部分),合同按取消结案;
 //   - partial:按人从证据里认定的缺口处理部分发放 / 部分扣出的腿(-part <腿名>=<缺口>,可重复);
 //   - redirect:把已换主或已删的一方改绑到原账号名下的另一名角色(-party seller|buyer -to <player_id>);
 //   - void-auction:作废有出价、成交不了的拍卖,拍品与它引用的出价一起退回(-linked <出价号> -linked-version <版本>);
-//   - close-as-is:只用于官方订单(kind 1),不再发任何腿,按腿的结局就地结案(买家角色已换主、已删,或撤销后扣不回时用)。
+//   - close-as-is:只用于官方订单(kind 1),不再发任何腿,按腿的结局就地结案(买家角色已换主、已删,或撤销后扣不回时用);
+//   - seller-violation:给合同的卖家登记一次核实过的违约,扣店铺信用。这一个与下面两个都不改合同,也不要求合同转了人工(§15.13、§15.14);
+//   - seller-violation-revoke:撤销登记错的那一次违约;
+//   - seller-credit-restore:把异地换机误清的信用补回去(-linked-version <show 打印的 env_reset_count>)。
 //
 // 工具不连数据库:全部读写经 trade 的 TradeAdmin.ListManualContracts / ResolveManualContract 由运行中的副本执行,
 // 锁内复核、版本条件与留痕都在服务端同一事务里完成(commerce.ResolveManual)。合同只改合同行,新腿由引擎发号投递。
@@ -79,11 +82,17 @@ Usage:
   commercefix -endpoint <trade grpc> resolve -commerce <id> -action <action> -expect-version <version> -expect-target <env> \
       -operator <name> -reason <evidence> -confirm <id> [action parameters] [-execute]
 
-Actions: resume, reissue, refund, partial, redirect, void-auction, close-as-is.
-  partial       -part <leg>=<missing>  (repeatable; missing is instance:<guid>, pet, currency:<type>, comma separated)
+Actions: resume, reissue, refund, partial, redirect, void-auction, close-as-is, seller-violation, seller-violation-revoke,
+seller-credit-restore.
+  partial       -part <leg>=<missing>  (may be repeated; missing is instance:<guid>, pet, currency:<type>, comma separated)
   redirect      -party seller|buyer -to <player_id of a role owned by the original account>
   void-auction  -linked <bid commerce_id> -linked-version <bid version from show>
   close-as-is   official orders (kind 1) only: sends no further leg and closes the contract on the outcomes its legs already have
+The last three change the shop credit of the contract's seller. They work on a contract in any state and leave it unchanged:
+  seller-violation         records one confirmed violation and lowers the seller's credit; one contract takes at most one
+  seller-violation-revoke  takes back a violation recorded by mistake; the contract cannot take another one afterwards
+  seller-credit-restore    -linked-version <env_reset_count from show>
+                           gives back credit that was cleared by mistake when the same person moved to a new device and place
 
 resolve only plans under the same locks by default (nothing written); add -execute to apply.
 In production -execute is refused with dual_control_approval_required: changes go through the GM console's
@@ -415,18 +424,18 @@ func parseResolveOptions(args []string, stderr io.Writer) (resolveOptions, bool)
 	fs := flag.NewFlagSet("resolve", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	id := fs.Uint64("commerce", 0, "contract commerce_id")
-	action := fs.String("action", "", "resume, reissue, refund, partial, redirect, void-auction or close-as-is")
+	action := fs.String("action", "", "one of "+actionNames())
 	version := fs.Uint64("expect-version", 0, "contract version printed by show")
 	target := fs.String("expect-target", "", "environment name written on the ticket (trade Commerce.ManualResolutionEnvironment, not copied from show)")
 	operator := fs.String("operator", "", "operator name (<=64 bytes)")
 	reason := fs.String("reason", "", "evidence (<=191 bytes): ticket number and conclusion")
 	confirm := fs.Uint64("confirm", 0, "confirmation: must equal -commerce")
 	var parts partFlags
-	fs.Var(&parts, "part", "partial: <leg>=<missing>, repeatable; missing is instance:<guid>, pet, currency:<type>")
+	fs.Var(&parts, "part", "partial: <leg>=<missing>, may be repeated; missing is instance:<guid>, pet, currency:<type>")
 	party := fs.String("party", "", "redirect: seller or buyer")
 	to := fs.Uint64("to", 0, "redirect: player_id of a role owned by the party's original account")
 	linked := fs.Uint64("linked", 0, "void-auction: commerce_id of the bid the lot references")
-	linkedVersion := fs.Uint64("linked-version", 0, "void-auction: bid version printed by show")
+	linkedVersion := fs.Uint64("linked-version", 0, "void-auction: bid version printed by show; seller-credit-restore: env_reset_count printed by show")
 	execute := fs.Bool("execute", false, "write; without it only plan under the same locks")
 	if err := fs.Parse(args); err != nil {
 		return resolveOptions{}, false
@@ -440,7 +449,7 @@ func parseResolveOptions(args []string, stderr io.Writer) (resolveOptions, bool)
 	case *id == 0:
 		fmt.Fprintln(stderr, "Missing -commerce")
 	case !ok:
-		fmt.Fprintf(stderr, "-action must be one of resume, reissue, refund, partial, redirect, void-auction, close-as-is (got %q)\n", *action)
+		fmt.Fprintf(stderr, "-action must be one of %s (got %q)\n", actionNames(), *action)
 	case *version == 0:
 		fmt.Fprintln(stderr, "Missing -expect-version: run show first")
 	case strings.TrimSpace(*target) == "":
@@ -457,10 +466,10 @@ func parseResolveOptions(args []string, stderr io.Writer) (resolveOptions, bool)
 		fmt.Fprintln(stderr, "-party and -to are required for redirect and only accepted by redirect")
 	case parsed == commerce.ManualRedirect && (*party != "seller" && *party != "buyer" || *to == 0):
 		fmt.Fprintln(stderr, "redirect needs -party seller|buyer and -to <player_id>")
-	case (parsed == commerce.ManualVoidAuction) != (*linked != 0 || *linkedVersion != 0):
-		fmt.Fprintln(stderr, "-linked and -linked-version are required for void-auction and only accepted by void-auction")
-	case parsed == commerce.ManualVoidAuction && (*linked == 0 || *linkedVersion == 0):
-		fmt.Fprintln(stderr, "void-auction needs -linked <bid commerce_id> and -linked-version <bid version>")
+	case (parsed == commerce.ManualVoidAuction) != (*linked != 0):
+		fmt.Fprintln(stderr, "-linked is required for void-auction and only accepted by void-auction")
+	case (parsed == commerce.ManualVoidAuction || parsed == commerce.ManualSellerCreditRestore) != (*linkedVersion != 0):
+		fmt.Fprintln(stderr, "-linked-version is required for void-auction and seller-credit-restore and only accepted by them")
 	default:
 		for _, raw := range parts {
 			if _, err := commerce.ParsePartialPart(raw); err != nil {
@@ -484,6 +493,15 @@ func parseResolveOptions(args []string, stderr io.Writer) (resolveOptions, bool)
 	return resolveOptions{}, false
 }
 
+// actionNames 是全部动作名,用在参数说明与报错里。
+func actionNames() string {
+	names := make([]string, 0, len(commerce.ManualActions))
+	for _, action := range commerce.ManualActions {
+		names = append(names, string(action))
+	}
+	return strings.Join(names, ", ")
+}
+
 func runResolve(ctx context.Context, client adminClient, o resolveOptions, stdout, stderr io.Writer) int {
 	resp, err := client.ResolveManualContract(ctx, o.request)
 	if err != nil {
@@ -500,7 +518,11 @@ func runResolve(ctx context.Context, client adminClient, o resolveOptions, stdou
 			fmt.Fprintln(stdout, "Plan only, nothing written (checked under the same locks and rules as the real run). Rerun with -execute to apply.")
 			return exitOK
 		}
-		fmt.Fprintf(stdout, "commerce_id=%d updated; the engine issues the new legs in its next round. Attach the [CommerceManual] line to the ticket.\n", id)
+		outcome := "updated; the engine issues the new legs in its next round"
+		if resp.GetPlan().GetCreditChange() != "" {
+			outcome = "unchanged; the credit change of its seller is saved"
+		}
+		fmt.Fprintf(stdout, "commerce_id=%d %s. Attach the [CommerceManual] line to the ticket.\n", id, outcome)
 		return exitOK
 	case tradepb.ManualContractVerdict_MANUAL_CONTRACT_VERDICT_REFUSED:
 		fmt.Fprintf(stderr, "Refused, no change: %s\n", resp.GetRefusal())
@@ -520,12 +542,15 @@ func runResolve(ctx context.Context, client adminClient, o resolveOptions, stdou
 	}
 }
 
-// printPlan 打印计划(或已执行的结果):新腿、被取代的腿、改投的腿、改绑与联动的合同、缺口。
+// printPlan 打印计划(或已执行的结果):新腿、被取代的腿、改投的腿、改绑与联动的合同、缺口,改信用的动作打印信用的前后值。
 func printPlan(stdout io.Writer, resp *tradepb.ResolveManualContractResponse) {
 	plan := resp.GetPlan()
 	fmt.Fprintf(stdout, "plan: stage=%s status=%d version_before=%d new_legs=%v superseded=%v retargeted=%v\n",
 		resp.GetStage(), resp.GetStatus(), plan.GetVersionBefore(), plan.GetNewLegs(), plan.GetSupersededLegs(), plan.GetRetargetedLegs())
-	if plan.GetParty() != "" {
+	if plan.GetCreditChange() != "" {
+		fmt.Fprintf(stdout, "credit: seller=%d change: %s\n", plan.GetFromPlayerId(), plan.GetCreditChange())
+	}
+	if plan.GetAction() == string(commerce.ManualRedirect) {
 		fmt.Fprintf(stdout, "redirect: party=%s from=%d to=%d owner_revision %d -> %d\n", plan.GetParty(), plan.GetFromPlayerId(), plan.GetToPlayerId(),
 			plan.GetIdentityBefore().GetOwnerRevision(), plan.GetIdentityAfter().GetOwnerRevision())
 	}

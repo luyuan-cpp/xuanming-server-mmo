@@ -33,6 +33,11 @@ func newTravelToZoneRequest(targetZoneId, sceneConfigId uint32) proto.Message {
 	return &scene.TravelToZoneRequest{TargetZoneId: targetZoneId, SceneConfigId: sceneConfigId}
 }
 
+// newTravelToZoneResponse 给只断言同步拒绝码的调用方一个空回包(team-smoke 的 S5b:在队伍里点传送被拒)。
+func newTravelToZoneResponse() *scene.TravelToZoneResponse {
+	return &scene.TravelToZoneResponse{}
+}
+
 // travelToZoneRejectTip 解 TravelToZone 回包体,返回同步拒绝码(0 = 已受理)。
 //
 // 契约只保证 id 非零即拒绝；C++ 成功时不创建 error_message，

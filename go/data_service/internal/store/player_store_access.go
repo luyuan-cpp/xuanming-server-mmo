@@ -209,6 +209,7 @@ func (s *AccountDirectoryStore) readOwnerAndRow(ctx context.Context, playerID ui
 
 // ReadPlayerDisplays 批量读展示资料,来自 kCharacter(等级)和 kProfile(职业、名字、外观、性别)两行。按玩家分片读路由,按落点分组读存档库。
 // 缺席的 id 不出现在结果里。一行坏了或者一个落点读不了只跳过那些玩家:这是展示数据,不能让一个人或一个库拖垮整页。
+// 所以结果里没有某个玩家不等于他是 0 级;要按等级判门槛的走强读(readChatProfile),或者把缺席当成没读到。
 func (s *AccountDirectoryStore) ReadPlayerDisplays(ctx context.Context, ids []uint64) (map[uint64]*dspb.PlayerDisplay, error) {
 	if s == nil || len(ids) > PlayerDisplayBatchLimit {
 		return nil, accountdirectory.ErrInvalid
@@ -363,45 +364,63 @@ func readPlayerDisplaysIn(ctx context.Context, db *sql.DB, players []uint64) (ma
 	return out, nil
 }
 
-// ReadPlayerChatShowcaseSkins 从玩家持久 PROFILE 组只读提取已穿戴且非空拥有位图的聊天气泡(slot=3)与分享卡底纹(slot=4)。
-// 展示外观属 fail-open 装饰，读不到返回 (0, 0, nil) 不阻断聊天发送。
-func (s *AccountDirectoryStore) ReadPlayerChatShowcaseSkins(ctx context.Context, playerID uint64) (uint32, uint32, error) {
-	if s == nil || playerID == 0 {
-		return 0, 0, nil
-	}
-	routes, err := s.readDisplayRoutes(ctx, []uint64{playerID})
+// chatProfile 是聊天要的几项存档资料。
+type chatProfile struct {
+	level           uint32 // 还没存过盘的新角色是 0
+	bubbleSkinID    uint32 // 聊天气泡;没穿戴是 0
+	shareCardSkinID uint32 // 分享卡底纹;没穿戴是 0
+}
+
+// readChatProfile 强读一名玩家的角色行(等级)和资料行(外观),两行出自同一条语句。
+// 读不到、解不开、两行都没有,一律回错误:聊天拿等级判世界频道门槛,不能用 0 级顶替。
+// 资料行建角时就写了,所以两行都没有只说明没读对地方;只有资料行 = 新角色还没存过盘,等级是 0。
+func (s *AccountDirectoryStore) readChatProfile(ctx context.Context, playerID uint64) (chatProfile, error) {
+	storage, err := s.readPlayerStorage(ctx, playerID)
 	if err != nil {
-		return 0, 0, err
+		return chatProfile{}, err
 	}
-	route, ok := routes[playerID]
-	if !ok || !route.HasPlacement() || !s.steps.storageAllowed(route.StorageID) {
-		return 0, 0, nil
-	}
-	db, release, err := s.stores.ReadDB(ctx, route.StorageID)
+	db, release, err := s.stores.ReadDB(ctx, storage)
 	if err != nil {
-		return 0, 0, err
+		return chatProfile{}, err
 	}
 	defer release()
-	var payload []byte
-	err = db.QueryRowContext(ctx,
-		"SELECT payload FROM player_store WHERE player_id=? AND kind=?",
-		playerID, playerStoreProfileKind).Scan(&payload)
-	if errors.Is(err, sql.ErrNoRows) {
-		return 0, 0, nil
-	}
+	rows, err := db.QueryContext(ctx, "SELECT kind,payload FROM player_store WHERE player_id=? AND kind IN (?,?)",
+		playerID, playerStoreCharacterKind, playerStoreProfileKind)
 	if err != nil {
-		return 0, 0, err
+		return chatProfile{}, fmt.Errorf("read player_store chat profile: %w", err)
 	}
-	var row dbpb.PlayerDatabase
-	if err := proto.Unmarshal(payload, &row); err != nil {
-		return 0, 0, nil
+	defer rows.Close()
+	var out chatProfile
+	found := false
+	for rows.Next() {
+		var kind int32
+		var payload []byte
+		if err := rows.Scan(&kind, &payload); err != nil {
+			return chatProfile{}, fmt.Errorf("read player_store chat profile: %w", err)
+		}
+		var row dbpb.PlayerDatabase
+		if err := proto.Unmarshal(payload, &row); err != nil {
+			return chatProfile{}, fmt.Errorf("decode player_store row player_id=%d kind=%d: %w", playerID, kind, err)
+		}
+		found = true
+		switch kind {
+		case playerStoreCharacterKind:
+			out.level = row.GetLevelComponent().GetLevel()
+		case playerStoreProfileKind:
+			// 一件都没拥有时不认穿戴记录。槽位 3 是聊天气泡,4 是分享卡底纹。
+			if profile := row.GetProfileComponent(); len(profile.GetShowcaseCosmeticOwnedBits()) != 0 {
+				equipped := profile.GetEquippedShowcaseCosmetics()
+				out.bubbleSkinID, out.shareCardSkinID = equipped[3], equipped[4]
+			}
+		}
 	}
-	prof := row.GetProfileComponent()
-	if prof == nil || len(prof.GetShowcaseCosmeticOwnedBits()) == 0 {
-		return 0, 0, nil
+	if err := rows.Err(); err != nil {
+		return chatProfile{}, fmt.Errorf("read player_store chat profile: %w", err)
 	}
-	equipped := prof.GetEquippedShowcaseCosmetics()
-	return equipped[3], equipped[4], nil
+	if !found {
+		return chatProfile{}, fmt.Errorf("read player_store chat profile: %w", accountdirectory.ErrMissing)
+	}
+	return out, nil
 }
 
 // ReleaseDeadPlayerStoreHolder 只按代次释放写权:存档库的一个事务里抬代次、清持有者、置 released=1。

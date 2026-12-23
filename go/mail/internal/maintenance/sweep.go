@@ -125,7 +125,7 @@ func sweepTick(ctx context.Context, repo Sweeper, c Config, owns func(key string
 // 打 HOLD,闸门冻结除外(确定没写,下一轮接着清);panic 先打 HOLD 再抛给调用方。已经进了入口的一轮不随 ctx 取消:
 // 它用自己的 30 秒预算跑完,停机不会把一笔删除截在半路、留下结局未知。
 func sweepRound(ctx context.Context, repo Sweeper, c Config, owns func(key string) bool, root *drainproof.Session) {
-	owned := workshard.SQLFilter(owns, data.SweepWorkKind, data.SweepShardColumn)
+	owned := workshard.SQLShardColumnFilter(owns, data.SweepWorkKind, data.SweepShardColumn)
 	ownedOps := workshard.SQLFilter(owns, data.SweepWorkKind, data.AssetOpSweepShardColumn)
 	if root == nil {
 		_ = sweepOwned(ctx, repo, c, owned, ownedOps)

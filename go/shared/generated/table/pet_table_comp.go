@@ -75,6 +75,10 @@ type PetFixed_initial_aptitudeComp struct {
 	Value bool
 }
 
+type PetAuto_plan_idComp struct {
+	Value uint32
+}
+
 type PetAptitude_minComp struct {
 	Values []uint32
 }
@@ -153,6 +157,10 @@ func MakePetExclusive_gift_slotsComp(row *pb.PetTable) PetExclusive_gift_slotsCo
 
 func MakePetFixed_initial_aptitudeComp(row *pb.PetTable) PetFixed_initial_aptitudeComp {
 	return PetFixed_initial_aptitudeComp{Value: row.FixedInitialAptitude}
+}
+
+func MakePetAuto_plan_idComp(row *pb.PetTable) PetAuto_plan_idComp {
+	return PetAuto_plan_idComp{Value: row.AutoPlanId}
 }
 
 func MakePetAptitude_minComp(row *pb.PetTable) PetAptitude_minComp {

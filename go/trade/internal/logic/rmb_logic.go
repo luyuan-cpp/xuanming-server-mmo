@@ -73,6 +73,10 @@ func (l *JubaozhaiLogic) CreateRmbConsignment(in *tradepb.CreateRmbConsignmentRe
 		out.ErrorMessage = tipOf(constants.ErrServiceUnavailable)
 		return out, nil
 	}
+	if err := l.recordSellerEnvironment(l.ctx, owned, false); err != nil {
+		out.ErrorMessage = tipOf(commerceCode(err)) // 登记不上就不建单,同 sellerCall
+		return out, nil
+	}
 	r, err := l.deps.Rmb.Create(l.ctx, owned.Account, owned.Role.PlayerId, owned.OwnerRevision, zone, in)
 	out.ErrorMessage = tipOf(commerceCode(err))
 	if err != nil {

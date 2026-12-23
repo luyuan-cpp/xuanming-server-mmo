@@ -76,6 +76,8 @@ const (
 	LoginError_kLoginPassportCredentialChanged           LoginError = 2059
 	LoginError_kLoginCreatePlayerBusy                    LoginError = 2060
 	LoginError_kLoginAccountDeletionBusy                 LoginError = 2061
+	LoginError_kLoginLegacyGateLoginDisabled             LoginError = 2062
+	LoginError_kLoginGateTicketAccountMismatch           LoginError = 2063
 )
 
 // Enum value maps for LoginError.
@@ -133,6 +135,8 @@ var (
 		2059: "kLoginPassportCredentialChanged",
 		2060: "kLoginCreatePlayerBusy",
 		2061: "kLoginAccountDeletionBusy",
+		2062: "kLoginLegacyGateLoginDisabled",
+		2063: "kLoginGateTicketAccountMismatch",
 	}
 	LoginError_value = map[string]int32{
 		"kLogin_errorOK":                            0,
@@ -187,6 +191,8 @@ var (
 		"kLoginPassportCredentialChanged":           2059,
 		"kLoginCreatePlayerBusy":                    2060,
 		"kLoginAccountDeletionBusy":                 2061,
+		"kLoginLegacyGateLoginDisabled":             2062,
+		"kLoginGateTicketAccountMismatch":           2063,
 	}
 )
 
@@ -221,7 +227,7 @@ var File_login_error_tip_proto protoreflect.FileDescriptor
 
 const file_login_error_tip_proto_rawDesc = "" +
 	"\n" +
-	"\x15login_error_tip.proto*\x81\f\n" +
+	"\x15login_error_tip.proto*\xcb\f\n" +
 	"\vlogin_error\x12\x12\n" +
 	"\x0ekLogin_errorOK\x10\x00\x12\x1a\n" +
 	"\x15kLoginAccountNotFound\x10\xd0\x0f\x12\x1c\n" +
@@ -274,7 +280,9 @@ const file_login_error_tip_proto_rawDesc = "" +
 	"\x13kLoginEnterGameBusy\x10\x8a\x10\x12$\n" +
 	"\x1fkLoginPassportCredentialChanged\x10\x8b\x10\x12\x1b\n" +
 	"\x16kLoginCreatePlayerBusy\x10\x8c\x10\x12\x1e\n" +
-	"\x19kLoginAccountDeletionBusy\x10\x8d\x10B$\n" +
+	"\x19kLoginAccountDeletionBusy\x10\x8d\x10\x12\"\n" +
+	"\x1dkLoginLegacyGateLoginDisabled\x10\x8e\x10\x12$\n" +
+	"\x1fkLoginGateTicketAccountMismatch\x10\x8f\x10B$\n" +
 	"\x0ecom.game.tableZ\x12generated/pb/tableb\x06proto3"
 
 var (

@@ -251,7 +251,7 @@ func TestAdvisoryLockNameIsPerDatabase(t *testing.T) {
 // Baseline 建出来的表必须带主键。
 //
 // 这条不是形式检查:proto2mysql v0.0.18 的 GetCreateTableSQL 对 player_store
-// 不输出 PRIMARY KEY,而 go/db/model/mysql_database_table.sql 里它是
+// 不输出 PRIMARY KEY,而历史手工导出的建表文件(go/db/model/mysql_database_table.sql,2026-12-18 已删)里它是
 // PRIMARY KEY (player_id)。若原样拿生成的 DDL 建表,玩家数据表会没有主键,
 // 而存盘(Save:按主键 UPDATE,0 行再 INSERT)没有唯一键就永远不会撞 1062,
 // 内容未变或并发首写都会追加一行新记录,表无限膨胀且读回来的是任意一行。

@@ -50,8 +50,16 @@ type SessionDetails struct {
 	// 票据绑定的账号摘要:gate 验签通过后从 GateTokenPayload.account_digest 原样拷入,会话存续期内不变,gate 只透传。
 	// 主判定在 login 的 Login:认证出的账号与它不符即拒(loginqueue.TicketIssuedTo)。空 = 票没绑账号 / 免验签的开发环境 / 旧版 gate。
 	TicketAccountDigest []byte `protobuf:"bytes,11,opt,name=ticket_account_digest,json=ticketAccountDigest,proto3" json:"ticket_account_digest,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// 这条连接的来源环境,gate 验签通过时各算一次,会话存续期内不变,gate 自己不据此判断。只给服务端做风控比对(现在是 trade 的卖家信用,
+	// docs/design/jubaozhai-market.md §15.13:比是不是同一个地址、同一个网段、同一台设备),不下发给其他玩家,不进指标标签。
+	// client_ip:公网来源地址。IPv4 是完整地址;IPv6 只留前 64 位、后 64 位清零(同一个家里每台设备的 IPv6 都不同,逐字比永远不等)。
+	// 经小游戏边缘进来的取边缘看到的地址。看不到公网地址(代理、本机联调)时为空:那不是玩家的网络,后面可能有成千上万的人。
+	ClientIp string `protobuf:"bytes,12,opt,name=client_ip,json=clientIp,proto3" json:"client_ip,omitempty"`
+	// client_device_digest:客户端验签时自报的设备标识的摘要(SHA-256 前 16 字节的十六进制)。空 = 没报。
+	// 改过的客户端能伪造它,只作风控信号,不作身份依据。
+	ClientDeviceDigest string `protobuf:"bytes,13,opt,name=client_device_digest,json=clientDeviceDigest,proto3" json:"client_device_digest,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *SessionDetails) Reset() {
@@ -161,11 +169,25 @@ func (x *SessionDetails) GetTicketAccountDigest() []byte {
 	return nil
 }
 
+func (x *SessionDetails) GetClientIp() string {
+	if x != nil {
+		return x.ClientIp
+	}
+	return ""
+}
+
+func (x *SessionDetails) GetClientDeviceDigest() string {
+	if x != nil {
+		return x.ClientDeviceDigest
+	}
+	return ""
+}
+
 var File_proto_common_base_session_proto protoreflect.FileDescriptor
 
 const file_proto_common_base_session_proto_rawDesc = "" +
 	"\n" +
-	"\x1fproto/common/base/session.proto\"\xda\x03\n" +
+	"\x1fproto/common/base/session.proto\"\xa9\x04\n" +
 	"\x0eSessionDetails\x12\x1d\n" +
 	"\n" +
 	"session_id\x18\x01 \x01(\rR\tsessionId\x12\x1b\n" +
@@ -180,7 +202,9 @@ const file_proto_common_base_session_proto_rawDesc = "" +
 	"\x0eowner_revision\x18\t \x01(\x04R\rownerRevision\x123\n" +
 	"\x15authenticated_account\x18\n" +
 	" \x01(\tR\x14authenticatedAccount\x122\n" +
-	"\x15ticket_account_digest\x18\v \x01(\fR\x13ticketAccountDigestB\x13Z\x11proto/common/baseb\x06proto3"
+	"\x15ticket_account_digest\x18\v \x01(\fR\x13ticketAccountDigest\x12\x1b\n" +
+	"\tclient_ip\x18\f \x01(\tR\bclientIp\x120\n" +
+	"\x14client_device_digest\x18\r \x01(\tR\x12clientDeviceDigestB\x13Z\x11proto/common/baseb\x06proto3"
 
 var (
 	file_proto_common_base_session_proto_rawDescOnce sync.Once

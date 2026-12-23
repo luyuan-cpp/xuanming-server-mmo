@@ -2,9 +2,11 @@ package commerce
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	tradepb "proto/trade"
+	"shared/workshard"
 )
 
 // 缺口清单第 16 条:推进一步没有变化时的下次到期(docs/design/jubaozhai-market.md §15.8)。
@@ -90,14 +92,18 @@ func TestFilledParentsToWake(t *testing.T) {
 
 func TestShardFiltersFollowOwns(t *testing.T) {
 	e := &Engine{}
-	if e.commerceShards().SQL() != "1=1" || e.receiptShards().SQL() != "1=1" {
-		t.Fatal("没装配分工时不过滤")
+	// 合同的到期索引以 work_shard 打头,条件不能省:没装配分工时逐个列出全部片号。收据读的是分区,不过滤。
+	if all := e.commerceShards(); !strings.HasPrefix(all.SQL(), "work_shard IN(?,") || len(all.Args()) != workshard.Shards {
+		t.Fatalf("没装配分工时合同应列出全部片号: %q %v", all.SQL(), all.Args())
+	}
+	if e.receiptShards().SQL() != "1=1" {
+		t.Fatal("没装配分工时收据不过滤")
 	}
 	e.Owns = func(key string) bool { return key == workCommerce+":3" || key == workReceiptAck+":9" }
-	if got := e.commerceShards().SQL(); got != "MOD(commerce_id,64) IN(?)" {
+	if got := e.commerceShards().SQL(); got != "work_shard IN(?)" {
 		t.Fatalf("合同片条件不对: %q", got)
 	}
-	if got := e.receiptShards().SQL(); got != "MOD(op_id,64) IN(?)" {
+	if got := e.receiptShards().SQL(); got != "MOD(player_id,64) IN(?)" {
 		t.Fatalf("收据片条件不对: %q", got)
 	}
 	if e.commerceShards().Args()[0] != 3 || e.receiptShards().Args()[0] != 9 {

@@ -70,7 +70,7 @@ func NewMetrics(reg prometheus.Registerer, service string) *Metrics {
 }
 
 // primeAbandonSkipped 把放弃跳过计数的每个原因(集合封闭,abandonSkipNames)在起服时置 0:
-// 告警按 increase() 判(sql_evidence_behind、redis_unverified),序列不先存在时第一次跳过看不出增量。
+// 序列不先存在时,按 increase() 看不出第一次跳过。
 func (m *Metrics) primeAbandonSkipped() {
 	for r := abandonSkipLocated; r < abandonSkipCount; r++ {
 		m.abandonSkippedTotal.WithLabelValues(r.String()).Add(0)
@@ -83,82 +83,82 @@ func newMetrics(reg prometheus.Registerer, service string) *Metrics {
 	return &Metrics{
 		rpcTotal: f.NewCounterVec(prometheus.CounterOpts{
 			Name:        "assetop_rpc_total",
-			Help:        "资产 RPC 次数,按结局分。error=传输层失败,no_location=没发出去",
+			Help:        "Asset RPCs by outcome. error means a transport failure; no_location means the RPC was never sent.",
 			ConstLabels: labels,
 		}, []string{"stream", "rpc", "outcome"}),
 		rpcSeconds: f.NewHistogramVec(prometheus.HistogramOpts{
 			Name:        "assetop_rpc_seconds",
-			Help:        "单次资产 RPC 耗时(含 scene loop 线程排队)",
+			Help:        "Duration of a single asset RPC (including queueing on the scene loop thread).",
 			Buckets:     []float64{.005, .01, .025, .05, .1, .25, .5, 1, 2.5},
 			ConstLabels: labels,
 		}, []string{"rpc"}),
 		requeryTotal: f.NewCounterVec(prometheus.CounterOpts{
 			Name:        "assetop_requery_total",
-			Help:        "durable 重查结果:durable=等到了落盘,timeout=预算用完仍未落盘,error=重查出错",
+			Help:        "Durability requeries by result (durable|timeout|error). durable means the requery saw it persisted; timeout means it was still not persisted when the budget ran out; error means the requery failed.",
 			ConstLabels: labels,
 		}, []string{"rpc", "result"}),
 		finalizeTotal: f.NewCounterVec(prometheus.CounterOpts{
 			Name:        "assetop_finalize_total",
-			Help:        "终结的 outbox 行数,按最终状态分",
+			Help:        "Outbox rows finalized, by final status.",
 			ConstLabels: labels,
 		}, []string{"stream", "status"}),
 		rescheduleTotal: f.NewCounterVec(prometheus.CounterOpts{
 			Name:        "assetop_reschedule_total",
-			Help:        "重排次数:await_durable / retry / offline(离线停放档)/ alert",
+			Help:        "Reschedules by reason (await_durable|retry|offline|alert). offline means the row was moved to the offline parking tier.",
 			ConstLabels: labels,
 		}, []string{"stream", "reason"}),
 		// 与 reschedule_total 分开而不是给它加一个 reason:那边数的是「排好了下一次」,
 		// 这边数的是「这次白跑了」,混在一起会让积压排查把两件事当成同一件。
 		rescheduleLostTotal: f.NewCounterVec(prometheus.CounterOpts{
 			Name:        "assetop_reschedule_lost_total",
-			Help:        "重排落空次数:租约已被别的副本接管,本次投递算出的结果被丢弃",
+			Help:        "Reschedules that did not land: the lease had been taken over by another replica, so the result computed by this delivery was discarded.",
 			ConstLabels: labels,
 		}, []string{"stream"}),
 		unknownTotal: f.NewCounterVec(prometheus.CounterOpts{
 			Name:        "assetop_unknown_total",
-			Help:        "scene 回 UNKNOWN 的次数(配置不一致 / 纪元过期 / 跳号 / 验签失败),必须告警",
+			Help:        "Times scene answered UNKNOWN (config mismatch / stale epoch / sequence gap / signature verification failure); must alert.",
 			ConstLabels: labels,
 		}, []string{"stream"}),
 		outcomeFlipTotal: f.NewCounterVec(prometheus.CounterOpts{
 			Name:        "assetop_outcome_flip_total",
-			Help:        "同一 seq 两次查询给出不同终结结局的次数,违反不变量 I2,必须告警",
+			Help:        "Times two queries of the same seq returned different final outcomes; this violates invariant I2 and must alert.",
 			ConstLabels: labels,
 		}, []string{"stream"}),
 		partialTotal: f.NewCounterVec(prometheus.CounterOpts{
 			Name:        "assetop_partial_total",
-			Help:        "部分发放次数;对侧账不做,须人工补偿",
+			Help:        "Partial grants; the counterpart ledger is not updated, so manual compensation is required.",
 			ConstLabels: labels,
 		}, []string{"stream"}),
 		claimTotal: f.NewCounterVec(prometheus.CounterOpts{
 			Name:        "assetop_claim_total",
-			Help:        "领取单行的结果:claimed / lost(被别的副本领走或已终结)/ poison(payload 解不开)",
+			Help:        "Single-row claims by result (claimed|lost|poison). lost means another replica claimed the row or it was already finalized; poison means its payload cannot be decoded.",
 			ConstLabels: labels,
 		}, []string{"result"}),
 		ledgerReadTotal: f.NewCounterVec(prometheus.CounterOpts{
 			Name: "assetop_ledger_read_total",
-			Help: "读已落盘账本的结果:finalized / unseen / absent / error / unwired" +
-				"(没挂账本读取器,CheckWiring 本应拒启)",
+			Help: "Reads of the persisted ledger by result (finalized|unseen|absent|error|unwired)." +
+				" unwired means no ledger reader is attached, which CheckWiring should have refused at startup.",
 			ConstLabels: labels,
 		}, []string{"result"}),
 		manualResolveTotal: f.NewCounterVec(prometheus.CounterOpts{
 			Name:        "assetop_manual_resolve_total",
-			Help:        "人工终结次数,按最终状态分",
+			Help:        "Manual finalizations, by final status.",
 			ConstLabels: labels,
 		}, []string{"status"}),
 		storeErrorsTotal: f.NewCounterVec(prometheus.CounterOpts{
 			Name: "assetop_store_errors_total",
-			Help: "业务存储出错次数:list / claim / decode / finalize / reschedule / ledger_read / pending_age / manual_resolve" +
-				" / wake_list / audit / abandon_list / abandon / abandon_release",
+			Help: "Business store errors by op (list|claim|decode|finalize|reschedule|ledger_read|pending_age|manual_resolve" +
+				"|wake_list|audit|abandon_list|abandon|abandon_release).",
 			ConstLabels: labels,
 		}, []string{"op"}),
 		pendingOldestAge: f.NewGaugeVec(prometheus.GaugeOpts{
 			Name:        "assetop_pending_oldest_age_seconds",
-			Help:        "最老未决行的年龄;超过业务截止时间很久就是卡死行",
+			Help:        "Age of the oldest pending row among the 10000 most overdue for redelivery (exact below 10000 pending rows, a lower bound above); long past the business deadline means the row is stuck.",
 			ConstLabels: labels,
 		}, []string{"stream"}),
 		wakeTotal: f.NewCounterVec(prometheus.CounterOpts{
 			Name:        "assetop_wake_total",
-			Help:        "落地唤醒的结果:received / deduped / dropped / woke / none / error(唤醒只是提示,丢了退回原退避)",
+			Help:        "Landing wakeups by result (received|deduped|dropped|woke|none|error). A wakeup is only a hint; a lost one falls back to the normal backoff.",
 			ConstLabels: labels,
 		}, []string{"result"}),
 		// 下面两个按类拆分的 gauge 刻意**不**与 assetop_pending_oldest_age_seconds 同名:同一注册表里
@@ -166,42 +166,41 @@ func newMetrics(reg prometheus.Registerer, service string) *Metrics {
 		// 由日对账(AuditOnce)刷新,只有执行对账的那个副本报这组值。
 		pendingRows: f.NewGaugeVec(prometheus.GaugeOpts{
 			Name:        "assetop_pending_rows",
-			Help:        "日对账时各类未决行的行数:online_retry / offline / alert / abandon_candidate",
+			Help:        "Pending rows at the daily audit by class (online_retry|offline|alert|abandon_candidate).",
 			ConstLabels: labels,
 		}, []string{"stream", "class"}),
 		pendingClassOldestAge: f.NewGaugeVec(prometheus.GaugeOpts{
 			Name:        "assetop_pending_class_oldest_age_seconds",
-			Help:        "日对账时各类未决行中最老一行的年龄;卡死告警只看 class=online_retry",
+			Help:        "Age of the oldest pending row per class at the daily audit; the stuck-row alert only looks at class=online_retry.",
 			ConstLabels: labels,
 		}, []string{"stream", "class"}),
 		abandonedTotal: f.NewCounterVec(prometheus.CounterOpts{
 			Name:        "assetop_abandoned_total",
-			Help:        "自动放弃(ABANDONED)的行数。每一行都是人工补偿的依据,增长即应审计",
+			Help:        "Rows abandoned automatically (ABANDONED). Every such row is the basis for manual compensation; any increase should be audited.",
 			ConstLabels: labels,
 		}, []string{"stream"}),
 		abandonSkippedTotal: f.NewCounterVec(prometheus.CounterOpts{
 			Name: "assetop_abandon_skipped_total",
-			Help: "放弃候选被跳过的次数:located / locate_error / recent / ledger_seen / ledger_error / ledger_unknown" +
-				" / lease_lost / store_error / not_candidate / sql_evidence_behind(SQL 提交证据落后于父键,须告警)" +
-				" / redis_unverified(Redis 副本未通过实例身份核验,等玩家下次登录)",
+			Help: "Abandon candidates skipped by reason (located|recent|ledger_seen|ledger_error|ledger_unknown|lease_lost|store_error|not_candidate)." +
+				" located means the owner row has not been released (the player still has a holder).",
 			ConstLabels: labels,
 		}, []string{"reason"}),
 		ownedShards: f.NewGaugeVec(prometheus.GaugeOpts{
 			Name: "assetop_owned_shards",
-			Help: "本副本此刻负责的到期扫描分片数(0..64,按 player_id 分片);各 stable 副本加起来应为 64," +
-				"成员表变化的几秒里会多或少几片。只有绑了按片分工的重投循环才报",
+			Help: "Due-scan shards this replica currently owns (0..64, sharded by player_id); the stable replicas should add up to 64, " +
+				"give or take a few shards for a few seconds while the membership table changes. Reported only by a redelivery loop bound to shard assignment.",
 			ConstLabels: labels,
 		}, nil),
 		wakeSubscribedShards: f.NewGaugeVec(prometheus.GaugeOpts{
 			Name: "assetop_wake_subscribed_shards",
-			Help: "本副本此刻已确认订上的落地唤醒分片数(0..64,按 player_id 分片);各 stable 副本加起来应为 64," +
-				"成员表变化或重订的几秒里会多或少几片。只有起了落地唤醒订阅的副本才报",
+			Help: "Landing wakeup shards this replica has confirmed subscriptions to (0..64, sharded by player_id); the stable replicas should add up to 64, " +
+				"give or take a few shards for a few seconds while the membership table changes or subscriptions are renewed. Reported only by replicas running the landing wakeup subscription.",
 			ConstLabels: labels,
 		}, nil),
 		loopLive: looplive.NewRegistered(reg, prometheus.GaugeOpts{
 			Name: "assetop_loop_last_run_unixtime",
-			Help: "重投循环最近一次跑完一轮的时刻(Unix 秒,这一轮成败都算,panic 的那一轮不算;循环起来时也写一次)。" +
-				"只在循环运行时有序列;值长期不前进 = 循环停住了",
+			Help: "Unix time at which the redelivery loop last finished a pass (success or failure both count, a pass that panicked does not; also written once when the loop starts). " +
+				"The series exists only while the loop runs; a value that stops advancing means the loop is stuck.",
 			ConstLabels: labels,
 		}),
 	}

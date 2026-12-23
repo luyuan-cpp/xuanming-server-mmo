@@ -208,7 +208,7 @@ while lane.inFlightSeq == 0 && !lane.queued.empty():     // 循环 ≤ 32 次
     ③ 身份复核:入队快照与会话此刻的认证绑定失配(MatchesAuthenticatedBinding:离场 / 换角 / 换连接之后)
          → 回 kLoginSessionNotFound,计 rejected_stale_identity,1/1024 采样 WARN(不带 player_id);continue
     ④ BeforeSend 钩子(只读会话;现在只有 EnterGame 换角闸 EnterGameRoleSwitchRejectTip)
-         → 非 0 回该码,计 rejected_before_send;continue
+         → 不是 kSuccess 就回该码,计 rejected_before_send;continue(2026-12-21 起放行回 kSuccess,此前按「非 0」判)
     ⑤ 发送:result = SendRawViaRouter(item.request, item.snapshot)     // 挑路由服 + 构造 Forward
          kNoRouter     → 回 1003,计 no_router;continue              // 本地没有挂着通道的路由服
          kCallNotBuilt → 回 1003,计 call_not_built;continue          // 签名失败 / 号越界 / 无 gRPC 方法名,通道没被碰过

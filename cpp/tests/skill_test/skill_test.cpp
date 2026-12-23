@@ -39,6 +39,7 @@
 #include "combat_state/system/combat_state.h"
 #include "combat/buff/constants/buff.h"
 #include "combat/buff/system/buff.h"
+#include "combat/engagement/system/combat_engagement.h"
 #include "proto/common/component/actor_combat_state_comp.pb.h"
 #include "muduo/base/CurrentThread.h"
 #include "macros/return_define.h"
@@ -181,6 +182,14 @@ protected:
         SkillPermissionTableManager::Instance().Load();
     }
 
+    // 只含一条互斥规则的表;行为表与战斗状态表的列相同。
+    bool WriteSingleBlockRule(const char* name, uint32_t actionId, uint32_t stateId, uint32_t tip) {
+        return WriteTable(name, "{\"data\":[{\"id\":" + std::to_string(actionId) +
+            ",\"state_id\":" + std::to_string(stateId) +
+            ",\"state_mode\":" + std::to_string(kActionStateMutualExclusion) +
+            ",\"state_tip\":" + std::to_string(tip) + "}]}");
+    }
+
     void SetActionPolicy(uint32_t followingTip) {
         const auto row = [](uint32_t actionId, uint32_t stateId, uint32_t mode, uint32_t tip) {
             return "{\"id\":" + std::to_string(actionId) +
@@ -243,19 +252,21 @@ protected:
         config.set_table_data_format(previousFormat);
         SkillPermissionTableManager::Instance().Load();
         ActorActionStateTableManager::Instance().Load();
+        ActorActionCombatStateTableManager::Instance().Load();
+        CombatStateSystem::RefreshCompiledTable();
         BuffTableManager::Instance().Load();
         std::error_code error;
         std::filesystem::remove_all(tableDir, error);
     }
 
-    void ExpectRejectionPreservesOldCast() {
+    void ExpectRejectionPreservesOldCast(uint32_t expectedTip = kSkillCannotBeCastInCurrentState) {
         EXPECT_FALSE(tlsEcs.actorRegistry.any_of<CooldownTimeListComp>(caster));
         const auto statesBefore = tlsEcs.actorRegistry.get<ActorStateComp>(caster).SerializeAsString();
         const auto* immediate = SkillTableManager::Instance().FindById(1).first;
         ASSERT_NE(nullptr, immediate);
         ASSERT_TRUE(immediate->immediate());
         auto request = TargetedRequest(target);
-        EXPECT_EQ(kSkillCannotBeCastInCurrentState, SkillSystem::ReleaseSkill(caster, &request));
+        EXPECT_EQ(expectedTip, SkillSystem::ReleaseSkill(caster, &request));
 
         const auto* phase = tlsEcs.actorRegistry.try_get<CastingTimerComp>(caster);
         ASSERT_NE(nullptr, phase);
@@ -293,6 +304,56 @@ TEST_F(SkillPrecheckPolicyTest, ActionConflictRefusalPreservesPriorPhaseAndConte
     SetActionPolicy(kSkillCannotBeCastInCurrentState);
     ASSERT_EQ(kSuccess, ActorActionStateSystem::TryPerformAction(caster, kActorActionJoinFollow, kActorStateTeamFollow));
     ExpectRejectionPreservesOldCast();
+}
+
+// 表格子没填(0)不是任何 tip 码:原样返回会被客户端当成功,技能却没放出来。
+// 施法要查的三张表(技能权限、行为互斥、战斗状态互斥)都按坏表拒绝。
+TEST_F(SkillPrecheckPolicyTest, EmptySkillPermissionCellIsRejectedAsBadTable) {
+    SetSkillPermission(0);
+    ASSERT_EQ(kSuccess, std::get<0>(BuffSystem::AddOrUpdateBuff(caster, 9001)));
+    ExpectRejectionPreservesOldCast(kInvalidTableData);
+}
+
+TEST_F(SkillPrecheckPolicyTest, ActionBlockRuleWithoutTipIsRejectedAsBadTable) {
+    SetActionPolicy(0);
+    EXPECT_EQ(1u, ActorActionStateSystem::RefreshCompiledTable());
+    ASSERT_EQ(kSuccess, ActorActionStateSystem::TryPerformAction(caster, kActorActionJoinFollow, kActorStateTeamFollow));
+    ExpectRejectionPreservesOldCast(kInvalidTableData);
+}
+
+TEST_F(SkillPrecheckPolicyTest, CombatBlockRuleWithoutTipIsRejectedAsBadTable) {
+    ASSERT_TRUE(WriteSingleBlockRule("actoractioncombatstate.json", kActorActionUseSkill, kActorCombatStateSilence, 0));
+    ActorActionCombatStateTableManager::Instance().Load();
+    EXPECT_EQ(1u, CombatStateSystem::RefreshCompiledTable());
+    ASSERT_EQ(kSuccess, std::get<0>(BuffSystem::AddOrUpdateBuff(caster, 9001)));
+    ExpectRejectionPreservesOldCast(kInvalidTableData);
+}
+
+// 互斥行填 kSuccess = 放行:动作要真的执行,不能拦住了还回成功。
+TEST_F(SkillPrecheckPolicyTest, BlockRuleWithSuccessTipPerformsTheAction) {
+    ASSERT_TRUE(WriteSingleBlockRule("actoractionstate.json", kActorActionJoinFollow, kActorStateCombat, kSuccess));
+    ActorActionStateTableManager::Instance().Load();
+    EXPECT_EQ(0u, ActorActionStateSystem::RefreshCompiledTable());
+    ASSERT_TRUE(ActorActionStateSystem::HasState(caster, kActorStateCombat));
+    EXPECT_EQ(kSuccess, ActorActionStateSystem::TryPerformAction(caster, kActorActionJoinFollow, kActorStateTeamFollow));
+    EXPECT_TRUE(ActorActionStateSystem::HasState(caster, kActorStateTeamFollow));
+}
+
+// 「战斗」状态要能离开:施法在途或还在交手就留着,两样都结束的下一步离开。
+// 以前只进不出,放过一次实时技能,这次在线期间就再也不能跟随。
+TEST_F(SkillPrecheckPolicyTest, CombatStateEndsOnlyAfterCastAndEngagementEnd) {
+    ASSERT_TRUE(ActorActionStateSystem::HasState(caster, kActorStateCombat));
+    SkillSystem::LeaveFinishedCombat();
+    EXPECT_TRUE(ActorActionStateSystem::HasState(caster, kActorStateCombat)) << "the cast is still in flight";
+
+    CombatEngagementSystem::RecordDamage(caster, target);
+    SkillSystem::InterruptActiveCast(caster);
+    SkillSystem::LeaveFinishedCombat();
+    EXPECT_TRUE(ActorActionStateSystem::HasState(caster, kActorStateCombat)) << "still engaged";
+
+    CombatEngagementSystem::Update(kCombatDisengageSeconds);
+    SkillSystem::LeaveFinishedCombat();
+    EXPECT_FALSE(ActorActionStateSystem::HasState(caster, kActorStateCombat));
 }
 
 TEST_F(SkillPrecheckPolicyTest, CombatStateExitHookInterruptsActiveCastCleanly) {

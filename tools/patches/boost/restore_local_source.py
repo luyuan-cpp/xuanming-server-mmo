@@ -9,7 +9,7 @@ import zipfile
 
 sys.stdout.reconfigure(encoding='utf-8')
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--output', required=True, help='尚不存在的独立恢复目录')
+parser.add_argument('--output', required=True, help='separate recovery directory that does not exist yet')
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[3]
 manifest = json.loads((root / 'tools/patches/local-worktree-20260929.json').read_text(encoding='utf-8'))

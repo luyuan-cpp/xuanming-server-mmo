@@ -451,7 +451,7 @@ static void SetRandomSourceForTest(std::function<uint64_t(uint64_t)> rand);
 | 3 | 实例的 `gems`(原始记录)里找 `socket`,取第一条 `gem_config_id != 0` 的;没有(含未初始化的实例) | `kEquipGemSocketEmpty` |
 | 3a | 宝石的 Item 行不存在,或被配成了装备(打 ERROR;前者发放必败,后者退回去会铸出一件掷了属性的装备实例) | `kEquipInternalError`(宝石仍在装备上) |
 | 4 | 静默预检:`inventory.IsSpaceInsufficient(1)` 且没有哪一堆同种宝石还塞得下(同 config、不带 `equip` 段、`size < max_stack_size`,判据同容器层的并堆) | `kEquipGemBagFull` |
-| 5 | `BagService::AddItems(player, inventory, {{gemConfig, 1}}, TX_EQUIP_GEM_REMOVE, itemId, extra)`(2026-10-15 起没有 `blockList` 参数,封禁由 `AddItems` 内部的 `GainBlockService::IsItemGainBlocked` 判)。**先发物,成功后才抹宝石**(照 `PlayerMissionSystem::ClaimReward`) | `kBagItemNotStacked` / `kBagAddItemBagFull` → `kEquipGemBagFull`;`kAssetBlocked`(全服封禁或本人被 GM 封禁该宝石,打 WARN)→ 原样返回 27005,宝石仍在装备上,解封后照常取下;其余 → 打 ERROR,`kEquipInternalError`(宝石仍在装备上) |
+| 5 | `BagService::AddItems(player, inventory, {{gemConfig, 1}}, TX_EQUIP_GEM_REMOVE, itemId, extra)`(2026-10-15 起没有 `blockList` 参数,封禁由 `AddItems` 内部的 `GainBlockService::IsItemGainBlocked` 判)。**先发物,成功后才抹宝石**(照 `PlayerMissionSystem::ClaimReward`) | `kBagInsufficientBagSpace`(2026-12-11 前叫 `kBagItemNotStacked`) / `kBagAddItemBagFull` → `kEquipGemBagFull`;`kAssetBlocked`(全服封禁或本人被 GM 封禁该宝石,打 WARN)→ 原样返回 27005,宝石仍在装备上,解封后照常取下;其余 → 打 ERROR,`kEquipInternalError`(宝石仍在装备上) |
 | 6 | **重新**取实例指针(第 5 步是一次 Insert),从 `gems` 里删掉该 `socket` 的**全部**条目;除退回的那一条之外每删一条打一条 ERROR(socket + gem_config_id:那是脏数据里的重复 / 空壳记录,被无偿清掉了) | 取不到:打 `[PlayerEquip][INSTANCE_LOST]` ERROR,`kEquipInternalError` |
 | 7 | 装备穿着 → `OnEquipmentChanged`;取下的那颗当时不计入加成的话补一条 `LOG_WARN`(提交成功之后才打);`LOG_INFO`;`return kSuccess` | — |
 

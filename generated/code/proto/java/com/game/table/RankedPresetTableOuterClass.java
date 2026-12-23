@@ -45,7 +45,7 @@ public final class RankedPresetTableOuterClass extends com.google.protobuf.Gener
       descriptor;
   static {
     java.lang.String[] descriptorData = {
-      "\n\030rankedpreset_table.proto\"\246\002\n\021RankedPre" +
+      "\n\030rankedpreset_table.proto\"\301\002\n\021RankedPre" +
       "setTable\022\n\n\002id\030\001 \001(\r\022\021\n\trole_kind\030\002 \001(\r\022" +
       "\014\n\004code\030\003 \001(\t\022\014\n\004name\030\004 \001(\t\022\020\n\010role_tag\030" +
       "\005 \001(\t\022\024\n\014pet_table_id\030\006 \001(\r\022\022\n\nweight_co" +
@@ -53,10 +53,11 @@ public final class RankedPresetTableOuterClass extends com.google.protobuf.Gener
       "r\030\t \001(\r\022\022\n\nweight_agi\030\n \001(\r\022\021\n\tskill_ids" +
       "\030\013 \003(\r\022\025\n\rpet_entry_ids\030\014 \003(\r\022\030\n\020pet_ent" +
       "ry_points\030\r \003(\r\022\014\n\004sort\030\016 \001(\r\022\014\n\004desc\030\017 " +
-      "\001(\t\"9\n\025RankedPresetTableData\022 \n\004data\030\001 \003" +
-      "(\0132\022.RankedPresetTableBC\n\016com.game.table" +
-      "B\033RankedPresetTableOuterClassP\001Z\022generat" +
-      "ed/pb/tableb\006proto3"
+      "\001(\t\022\031\n\021min_pvp_team_size\030\020 \001(\r\"9\n\025Ranked" +
+      "PresetTableData\022 \n\004data\030\001 \003(\0132\022.RankedPr" +
+      "esetTableBC\n\016com.game.tableB\033RankedPrese" +
+      "tTableOuterClassP\001Z\022generated/pb/tableb\006" +
+      "proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -67,7 +68,7 @@ public final class RankedPresetTableOuterClass extends com.google.protobuf.Gener
     internal_static_RankedPresetTable_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_RankedPresetTable_descriptor,
-        new java.lang.String[] { "Id", "RoleKind", "Code", "Name", "RoleTag", "PetTableId", "WeightCon", "WeightSpi", "WeightStr", "WeightAgi", "SkillIds", "PetEntryIds", "PetEntryPoints", "Sort", "Desc", });
+        new java.lang.String[] { "Id", "RoleKind", "Code", "Name", "RoleTag", "PetTableId", "WeightCon", "WeightSpi", "WeightStr", "WeightAgi", "SkillIds", "PetEntryIds", "PetEntryPoints", "Sort", "Desc", "MinPvpTeamSize", });
     internal_static_RankedPresetTableData_descriptor =
       getDescriptor().getMessageType(1);
     internal_static_RankedPresetTableData_fieldAccessorTable = new

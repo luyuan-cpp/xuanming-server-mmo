@@ -93,6 +93,15 @@ func tournamentErrorTip(err error) uint32 {
 		return constants.ErrTournamentPredictionTargetInvalid
 	case errors.Is(err, authority.ErrTournamentWarmupUnavailable):
 		return constants.ErrTournamentWarmupUnavailable
+	case errors.Is(err, authority.ErrTournamentFighterNotReady):
+		// 复用组队的「有队员暂时无法开战」:阵容里有人区域探测过期,或正占着别的排队或对局。
+		return uint32(table.TeamError_kTeamMemberNotReady)
+	case errors.Is(err, authority.ErrTournamentInviteeNotFound):
+		return uint32(table.TeamError_kTeamPlayerNotFound) // 复用组队的「没有这名玩家」
+	case errors.Is(err, authority.ErrTournamentInviteLimit):
+		return uint32(table.TeamError_kTeamInviteLimit) // 复用组队的「对方待处理的邀请过多」
+	case errors.Is(err, authority.ErrTournamentGamesInFlight):
+		return constants.ErrTournamentMatchNotReady
 	default:
 		return constants.ErrInternal
 	}
@@ -102,7 +111,8 @@ func tournamentErrorTip(err error) uint32 {
 // 只在玩家进入战队的两处调用:建队、接受邀请(docs/planning/season-team-tournament-v1.md 第八节)。
 //   - 门槛 ≤ 1 不查:还没存过盘的新角色读到的等级是 0。
 //   - 读不到(data_service 不可达、超时)回 ErrInternal、不放行:没核实过等级的人不进战队,与内容安全不可达时不建队同一口径。
-//   - 角色不存在按等级 0 处理。
+//   - 回包里没有他也算读不到:建角时就写了资料行,在线的玩家一定查得到;data_service 遇到读不了的存档库只跳过那些玩家、不报错。
+//     当成等级 0 的话,他的存档库一时读不了,满级玩家也会被告知等级不足。
 //
 // 等级取自 data_service 的展示资料,也就是最近一次落盘的等级。升级当场就会存盘(战斗升级随结算同一次存盘,
 // GM 改等级立即请求存盘),正常几秒内可见。查等级在 SQL 事务外:等级只升不降,查完再写不会把不够格的人放进去。
@@ -120,7 +130,12 @@ func tournamentLevelTip(ctx context.Context, client dspb.DataServiceClient, minL
 		logx.WithContext(ctx).Errorf("[tournament] level lookup failed player=%d: %v", playerID, err)
 		return constants.ErrInternal
 	}
-	if resp.GetPlayers()[playerID].GetLevel() < minLevel {
+	display := resp.GetPlayers()[playerID]
+	if display == nil {
+		logx.WithContext(ctx).Errorf("[tournament] level lookup returned nothing for player=%d; its player_store cannot be read right now", playerID)
+		return constants.ErrInternal
+	}
+	if display.GetLevel() < minLevel {
 		return constants.ErrTournamentLevelTooLow
 	}
 	return 0
@@ -324,27 +339,54 @@ func (l *TournamentLogic) StartTournamentMatch(in *matchpb.StartTournamentMatchR
 		return &matchpb.StartTournamentMatchResponse{ErrorMessage: tournamentTip(code)}, nil
 	}
 	if launch == nil {
+		launch = pairTournamentEntryNow(l.ctx, l.svcCtx, matchView)
+	}
+	if launch == nil {
 		return &matchpb.StartTournamentMatchResponse{ErrorMessage: tournamentTip(0), Match: matchView}, nil
 	}
-
 	battleID, launchErr := launchTournamentSpec(l.ctx, l.svcCtx, launch)
 	if launchErr != nil {
 		l.Errorf("[tournament] launchTournamentSpec failed match=%d game=%d: %v", launch.MatchID, launch.GameIndex, launchErr)
 		return &matchpb.StartTournamentMatchResponse{ErrorMessage: tournamentTip(constants.ErrTournamentMatchNotReady), Match: matchView}, nil
 	}
-	matchView.BattleId = battleID
-	matchView.State = matchpb.TournamentMatchState_TOURNAMENT_MATCH_STATE_IN_BATTLE
-	matchView.FeaturedSpectate = launch.Featured
-	matchView.IntermissionDeadlineMs = 0
 	return &matchpb.StartTournamentMatchResponse{
 		ErrorMessage: tournamentTip(0),
-		Match:        matchView,
+		Match:        launchedTournamentView(launch, battleID),
 		BattleId:     battleID,
 	}, nil
 }
 
-// launchTournamentSpec 复用既有直接开战管线(Kind=4 锦标赛直接成局)发起单局建房并绑定 battle_id。
-// BO3 各小局以 RequestHigh=game_index 隔离直接开局幂等键,避免第 2/3 局复用第 1 局原件。
+// pairTournamentEntryNow 本队刚登记或刷新了海选/热身等待单:当场为本队配一次,配上就在这次请求里开局、回包带 battle_id。
+// 没配上或配对出错都只是继续等:驱动每轮还会整池配一次(PairTournamentEntries 兜底)。
+func pairTournamentEntryNow(ctx context.Context, svcCtx *svc.ServiceContext, entry *matchpb.TournamentMatchView) *authority.TournamentLaunchSpec {
+	if entry.GetState() != matchpb.TournamentMatchState_TOURNAMENT_MATCH_STATE_WAITING_OPPONENT ||
+		(entry.GetPhase() != matchpb.TournamentMatchPhase_TOURNAMENT_MATCH_PHASE_QUALIFIER && entry.GetPhase() != matchpb.TournamentMatchPhase_TOURNAMENT_MATCH_PHASE_WARMUP) {
+		return nil
+	}
+	specs, err := svcCtx.Authority.PairTournamentEntries(ctx, entry.GetPhase(), entry.GetSquadAId())
+	if err != nil {
+		logx.WithContext(ctx).Errorf("[tournament] pair entry failed squad=%d phase=%d: %v", entry.GetSquadAId(), entry.GetPhase(), err)
+	}
+	// 只给本队配,至多一对。
+	if len(specs) == 0 {
+		return nil
+	}
+	return specs[0]
+}
+
+// launchedTournamentView 开局成功后回给队长的对局视图:就绪那一刻的视图补上这一局的 battle_id。
+func launchedTournamentView(launch *authority.TournamentLaunchSpec, battleID uint64) *matchpb.TournamentMatchView {
+	view := proto.Clone(launch.View).(*matchpb.TournamentMatchView)
+	view.BattleId = battleID
+	view.State = matchpb.TournamentMatchState_TOURNAMENT_MATCH_STATE_IN_BATTLE
+	view.IntermissionDeadlineMs = 0
+	return view
+}
+
+// launchTournamentSpec 复用既有直接开战管线(Kind=4 锦标赛直接成局)发起单局建房。
+// 意图键 = (对局, 局序, 就绪时刻):同一次就绪重试得到同一个成局,每次重新就绪都是新键,作废过的旧意图与旧成局挡不住下一次。
+// 对局行转 IN_BATTLE 在成局事务里与成局同时提交(authority.bindTournamentLaunchTx);这次就绪没开出局就按就绪时刻释放,
+// 已作废的成局由成局侧在同一事务里释放(tournament_launch.go)。
 func launchTournamentSpec(ctx context.Context, svcCtx *svc.ServiceContext, launch *authority.TournamentLaunchSpec) (uint64, error) {
 	members := make([]uint64, 0, len(launch.TeamA)+len(launch.TeamB))
 	members = append(members, launch.TeamA...)
@@ -358,10 +400,10 @@ func launchTournamentSpec(ctx context.Context, svcCtx *svc.ServiceContext, launc
 		bestOf = 1
 	}
 	key := &matchpb.MatchDirectIntentRecord{
-		Kind:        4,
+		Kind:        authority.DirectKindTournament,
 		OwnerId:     launch.MatchID,
 		RequestHigh: uint64(gameIdx),
-		RequestLow:  launch.MatchID,
+		RequestLow:  launch.ReadyMs,
 	}
 	payload := encodeTournamentLaunchPayload(launch)
 	tCtx := &battlepb.TournamentBattleContext{
@@ -383,12 +425,17 @@ func launchTournamentSpec(ctx context.Context, svcCtx *svc.ServiceContext, launc
 		SkillBanSlotsPerTeam: svcCtx.Authority.TournamentCatalog().Rule().GetSkillBanSlotsPerTeam(),
 	}
 	formation, err := reserveGlobalDirect(ctx, svcCtx, key, payload, matchpb.MatchMode_MATCH_MODE_SEASON_TOURNAMENT, launch.BattleConfigID, members, directOptions{tournamentContext: tCtx})
-	if err != nil {
-		_ = svcCtx.Authority.BindTournamentMatchBattle(context.Background(), launch.MatchID, 0, false)
-		return 0, err
+	if err == nil && formation.GetState() == 5 {
+		err = errors.New("tournament launch formation already failed")
 	}
-	if err := svcCtx.Authority.BindTournamentMatchBattle(ctx, launch.MatchID, formation.BattleId, launch.Featured); err != nil {
-		logx.Errorf("[tournament] BindTournamentMatchBattle failed match=%d battle=%d: %v", launch.MatchID, formation.BattleId, err)
+	if err != nil {
+		// 请求可能已超时,释放用独立的短上下文;释放失败也不卡死:READY 超时由驱动兜底释放。
+		releaseCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if releaseErr := svcCtx.Authority.ReleaseTournamentLaunch(releaseCtx, launch.MatchID, launch.ReadyMs); releaseErr != nil {
+			logx.Errorf("[tournament] release launch failed match=%d ready_ms=%d: %v", launch.MatchID, launch.ReadyMs, releaseErr)
+		}
+		return 0, err
 	}
 	if formation.State < 4 {
 		launchGlobalFormation(svcCtx, formation)
@@ -544,28 +591,38 @@ func (l *TournamentLogic) SendTournamentSpectateCheer(in *matchpb.SendTournament
 	if battleID == 0 || !tournament.IsValidSpectateCheerPhrase(in.GetPhraseId()) || !tournament.IsValidSpectateCheerSide(in.GetSide()) {
 		return &matchpb.SendTournamentSpectateCheerResponse{ErrorMessage: tournamentTip(constants.ErrTournamentSpectateCheerInvalid)}, nil
 	}
-	if l.svcCtx.Authority != nil && !l.svcCtx.Authority.IsTournamentBattle(l.ctx, battleID) {
+	nowMs := uint64(time.Now().UnixMilli())
+	room, err := loadSpectateRoom(l.ctx, l.svcCtx, battleID, nowMs)
+	if err != nil {
+		l.Errorf("[tournament] SendTournamentSpectateCheer load formation failed player=%d battle=%d: %v", playerID, battleID, err)
+		return &matchpb.SendTournamentSpectateCheerResponse{ErrorMessage: tournamentTip(constants.ErrInternal)}, nil
+	}
+	if room == nil || !room.tournament {
 		return &matchpb.SendTournamentSpectateCheerResponse{ErrorMessage: tournamentTip(constants.ErrTournamentSpectateCheerInvalid)}, nil
 	}
-	nowMs := uint64(time.Now().UnixMilli())
-	senderName := challengePublicName(l.ctx, l.svcCtx, playerID)
-	snap, cooldownHit, err := l.svcCtx.ActiveTournamentCheers().Send(l.ctx, battleID, playerID, senderName, in.GetPhraseId(), in.GetSide(), nowMs)
+	// 本局参战者不能给这场喝彩(battle-spectate-chat-v1.md 阶段 2):人气条是观众的声音。只拦发,不拦拉:
+	// 拉到的人气数与预设短语本来就向全体观众公开,不是对局情报。
+	if _, isParticipant := room.participants[playerID]; isParticipant {
+		return &matchpb.SendTournamentSpectateCheerResponse{ErrorMessage: tournamentTip(constants.ErrTournamentSpectateCheerInvalid)}, nil
+	}
+	feed, cooldownUntilMs, err := l.svcCtx.SpectateCheers.Send(l.ctx, battleID, playerID, in.GetPhraseId(), in.GetSide(), nowMs)
+	tipCode := uint32(0)
+	if err == nil && feed == nil {
+		tipCode = constants.ErrTournamentSpectateCheerCooldown
+		feed, err = l.loadCheerFeed(battleID)
+	}
 	if err != nil {
 		l.Errorf("[tournament] SendTournamentSpectateCheer failed player=%d battle=%d: %v", playerID, battleID, err)
 		return &matchpb.SendTournamentSpectateCheerResponse{ErrorMessage: tournamentTip(constants.ErrInternal)}, nil
 	}
-	tipCode := uint32(0)
-	if cooldownHit {
-		tipCode = constants.ErrTournamentSpectateCheerCooldown
-	}
 	return &matchpb.SendTournamentSpectateCheerResponse{
 		ErrorMessage:    tournamentTip(tipCode),
-		BattleId:        snap.BattleID,
-		CountA:          snap.CountA,
-		CountB:          snap.CountB,
-		CooldownUntilMs: snap.CooldownUntilMs,
-		RecentCheers:    snap.RecentCheers,
-		ServerTimeMs:    snap.ServerTimeMs,
+		BattleId:        battleID,
+		CountA:          feed.CountA,
+		CountB:          feed.CountB,
+		CooldownUntilMs: cooldownUntilMs,
+		RecentCheers:    feed.After(0),
+		ServerTimeMs:    nowMs,
 	}, nil
 }
 
@@ -579,21 +636,32 @@ func (l *TournamentLogic) GetTournamentSpectateCheer(in *matchpb.GetTournamentSp
 	if battleID == 0 {
 		return &matchpb.GetTournamentSpectateCheerResponse{ErrorMessage: tournamentTip(constants.ErrTournamentSpectateCheerInvalid)}, nil
 	}
-	nowMs := uint64(time.Now().UnixMilli())
-	snap, err := l.svcCtx.ActiveTournamentCheers().Snapshot(l.ctx, battleID, playerID, in.GetAfterSeq(), nowMs)
+	feed, err := l.loadCheerFeed(battleID)
+	var cooldownUntilMs uint64
+	if err == nil && in.GetAfterSeq() == 0 && len(feed.Recent) > 0 {
+		// 本人的冷却只在刚进场时读:之后每次发送的应答都带着它,客户端自己倒数。还没人喝过彩,就没有人在冷却。
+		cooldownUntilMs, err = l.svcCtx.SpectateCheers.Cooldown(l.ctx, battleID, playerID)
+	}
 	if err != nil {
 		l.Errorf("[tournament] GetTournamentSpectateCheer failed player=%d battle=%d: %v", playerID, battleID, err)
 		return &matchpb.GetTournamentSpectateCheerResponse{ErrorMessage: tournamentTip(constants.ErrInternal)}, nil
 	}
 	return &matchpb.GetTournamentSpectateCheerResponse{
 		ErrorMessage:    tournamentTip(0),
-		BattleId:        snap.BattleID,
-		CountA:          snap.CountA,
-		CountB:          snap.CountB,
-		CooldownUntilMs: snap.CooldownUntilMs,
-		RecentCheers:    snap.RecentCheers,
-		ServerTimeMs:    snap.ServerTimeMs,
+		BattleId:        battleID,
+		CountA:          feed.CountA,
+		CountB:          feed.CountB,
+		CooldownUntilMs: cooldownUntilMs,
+		RecentCheers:    feed.After(in.GetAfterSeq()),
+		ServerTimeMs:    uint64(time.Now().UnixMilli()),
 	}, nil
+}
+
+// loadCheerFeed 读一场的人气与近期喝彩,经本副本的 1 秒缓存(svc.SpectateCheerFeeds)。
+func (l *TournamentLogic) loadCheerFeed(battleID uint64) (*tournament.CheerRoom, error) {
+	return loadSpectateCached(l.ctx, l.svcCtx.SpectateCheerFeeds, battleID, func(ctx context.Context) (*tournament.CheerRoom, error) {
+		return l.svcCtx.SpectateCheers.Room(ctx, battleID)
+	})
 }
 
 // ---- 《群仙问道赛》V3 增量 RPC：队徽更换 / 赛前零积分热身约战 / 神机问道免费竞猜 ----
@@ -624,7 +692,7 @@ func (l *TournamentLogic) StartTournamentWarmup(in *matchpb.StartTournamentWarmu
 		l.Errorf("[tournament] StartTournamentWarmup id generate failed player=%d: %v", playerID, err)
 		return &matchpb.StartTournamentWarmupResponse{ErrorMessage: tournamentTip(constants.ErrInternal)}, nil
 	}
-	matchView, launch, err := l.svcCtx.Authority.PrepareTournamentWarmup(l.ctx, playerID, in.GetTargetSquadId(), in.GetLeylineElement(), in.GetLineupPlayerIds(), preMatchID)
+	matchView, err := l.svcCtx.Authority.PrepareTournamentWarmup(l.ctx, playerID, in.GetTargetSquadId(), in.GetLeylineElement(), in.GetLineupPlayerIds(), preMatchID)
 	if err != nil {
 		code := tournamentErrorTip(err)
 		if code == constants.ErrInternal {
@@ -632,6 +700,7 @@ func (l *TournamentLogic) StartTournamentWarmup(in *matchpb.StartTournamentWarmu
 		}
 		return &matchpb.StartTournamentWarmupResponse{ErrorMessage: tournamentTip(code)}, nil
 	}
+	launch := pairTournamentEntryNow(l.ctx, l.svcCtx, matchView)
 	if launch == nil {
 		return &matchpb.StartTournamentWarmupResponse{ErrorMessage: tournamentTip(0), Match: matchView}, nil
 	}
@@ -640,11 +709,9 @@ func (l *TournamentLogic) StartTournamentWarmup(in *matchpb.StartTournamentWarmu
 		l.Errorf("[tournament] StartTournamentWarmup launch failed match=%d: %v", launch.MatchID, launchErr)
 		return &matchpb.StartTournamentWarmupResponse{ErrorMessage: tournamentTip(constants.ErrTournamentMatchNotReady), Match: matchView}, nil
 	}
-	matchView.BattleId = battleID
-	matchView.State = matchpb.TournamentMatchState_TOURNAMENT_MATCH_STATE_IN_BATTLE
 	return &matchpb.StartTournamentWarmupResponse{
 		ErrorMessage: tournamentTip(0),
-		Match:        matchView,
+		Match:        launchedTournamentView(launch, battleID),
 		BattleId:     battleID,
 	}, nil
 }
@@ -741,7 +808,8 @@ func tournamentIDAllocator(svcCtx *svc.ServiceContext) func(count int) ([]uint64
 	}
 }
 
-// StartTournamentLoop 启动全服赛季锦标赛阶段推进与 BO3 局间到期自动开局循环(按 OwnsWork("tournament:driver") 选主,SQL 提交点兜底幂等)。
+// StartTournamentLoop 启动全服赛季锦标赛驱动(按 OwnsWork("tournament:driver") 同一时刻一个副本跑,换副本接着跑;正确性只靠 SQL 行锁与复核):
+// 每轮依次推进阶段(还有对局在打就等)、释放超时没开出局的就绪、开到点的 BO3 下一局、撤离线队的等待单、整池配对海选与热身并开局。
 func StartTournamentLoop(ctx context.Context, svcCtx *svc.ServiceContext) {
 	if svcCtx == nil || svcCtx.Authority == nil || svcCtx.BattleIDGen == nil {
 		return
@@ -758,21 +826,39 @@ func StartTournamentLoop(ctx context.Context, svcCtx *svc.ServiceContext) {
 					continue
 				}
 				tickCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
-				err := svcCtx.Authority.AdvanceTournamentSeason(tickCtx, 0, tournamentIDAllocator(svcCtx))
-				if err != nil && ctx.Err() == nil {
-					logx.Errorf("[tournament] season advance tick failed: %v", err)
-				}
-				dueSpecs, dueErr := svcCtx.Authority.TakeDueIntermissionLaunches(tickCtx, 0)
-				if dueErr != nil && ctx.Err() == nil {
-					logx.Errorf("[tournament] due intermission scan failed: %v", dueErr)
-				}
-				for _, spec := range dueSpecs {
-					if _, lErr := launchTournamentSpec(tickCtx, svcCtx, spec); lErr != nil && ctx.Err() == nil {
-						logx.Errorf("[tournament] auto-launch BO3 game failed match=%d game=%d: %v", spec.MatchID, spec.GameIndex, lErr)
-					}
-				}
+				runTournamentDriverTick(tickCtx, ctx, svcCtx)
 				cancel()
 			}
 		}
 	})
+}
+
+// runTournamentDriverTick 驱动的一轮。每一步出错只记日志,不挡后面的步骤;已转 READY 的规格即使同一步后来出错也照样开局。
+func runTournamentDriverTick(tickCtx, loopCtx context.Context, svcCtx *svc.ServiceContext) {
+	logStep := func(step string, err error) {
+		if err != nil && loopCtx.Err() == nil {
+			logx.Errorf("[tournament] driver %s failed: %v", step, err)
+		}
+	}
+	launchAll := func(kind string, specs []*authority.TournamentLaunchSpec) {
+		for _, spec := range specs {
+			if _, err := launchTournamentSpec(tickCtx, svcCtx, spec); err != nil && loopCtx.Err() == nil {
+				logx.Errorf("[tournament] driver %s launch failed match=%d game=%d: %v", kind, spec.MatchID, spec.GameIndex, err)
+			}
+		}
+	}
+	// 还有对局已就绪或在打时阶段先不切,是正常等待,不记错误。
+	if err := svcCtx.Authority.AdvanceTournamentSeason(tickCtx, 0, tournamentIDAllocator(svcCtx)); !errors.Is(err, authority.ErrTournamentGamesInFlight) {
+		logStep("season advance", err)
+	}
+	logStep("stale ready release", svcCtx.Authority.ReleaseStaleTournamentLaunches(tickCtx))
+	dueSpecs, err := svcCtx.Authority.TakeDueIntermissionLaunches(tickCtx)
+	logStep("intermission scan", err)
+	launchAll("intermission", dueSpecs)
+	logStep("offline entry withdraw", svcCtx.Authority.WithdrawOfflineTournamentEntries(tickCtx))
+	for _, phase := range []matchpb.TournamentMatchPhase{matchpb.TournamentMatchPhase_TOURNAMENT_MATCH_PHASE_QUALIFIER, matchpb.TournamentMatchPhase_TOURNAMENT_MATCH_PHASE_WARMUP} {
+		specs, err := svcCtx.Authority.PairTournamentEntries(tickCtx, phase, 0)
+		logStep("entry pairing", err)
+		launchAll("pairing", specs)
+	}
 }

@@ -296,6 +296,7 @@
 | 3 | 战后奖励指令与追杀令转账指令（领赏、撕单退发布者）并成**一个按 player_id 升序的序列**插入 | 指令号事务前预发，用不上就丢弃；某人护栏冻结中或本流未决已满 → 他那一笔不插、记待入账（第 10 步），已删除 → 放弃 |
 | 3b | 占领赏人当日领赏次数（`upsertCounterWithLimit`，此时已持他的 GUILD_CREDIT seq 行） | 第 0 步之后被并发占满 → `ErrWarSettleStale` |
 | 4 | 按 leyline_id 升序**逐行点锁本区全部灵脉**，与算 `BannerDelta` 用的快照逐项比对后写新旗势 | 不符 → `ErrWarSettleStale` |
+| 5 | 按 guild_id 升序锁两方帮的**本周进度行**（缺行先建），加帮会周战功；赢的一方再锁本帮的建帮首胜行 | 没加战功也没赢的一方照样先锁、不写：第 6 步改功臣榜是整行写回，行没锁住会盖掉并发事务加的帮会战功与分红池（2026-12-18 复核，见「灵脉易主与追杀令播报」§10） |
 | 6 | 个人态；追杀成功时给目标 30 分钟免再挂保护 | 目标必在守方名单里，行已在本步锁住；两方首人的个人态与事务外读到的 `PlayerStateBasis` 逐项比对，不符 → `ErrWarSettleStale`（2026-12-07） |
 | 7 | **点锁追杀令**，按锁内的行再调一次 `ResolveBounty`，与第 0 步计划逐字段相同才写 | 不同 → `ErrWarSettleStale`，前面按旧计划做的转账一并回滚 |
 | 9b | 本局按宿敌约战结算时（`FeudID` 非 0）点锁约战行（锁序位置 22），复核仍在进行，计入胜场与两方帮本局实际入账的战功（2026-12-07） | 已收官、或本局结束时已过约战结束时刻 → `ErrWarSettleStale`，重算成非约战局 |
@@ -492,7 +493,7 @@
 
 **方案**
 - `GuildWarBountyRecord` 的 `OptionIndex` 末尾追加 `escrow_op_id`（第 5 个索引 `idx_guild_war_bounty_4`，与批 V 加 `status,expires_at_ms` 同一写法）。终结语句不改，走新索引定位。
-- 终态旧行按保留期删：`WarRepo.PurgeTerminalBounties` 普通读一批「终态且 `expires_at_ms` 早于 now − 保留期」的候选（走已有索引 `status,expires_at_ms`），逐行一个短事务：主键点锁 → 锁内复核仍是终态、仍过期 → 完整主键点删（与资产指令终态清理 `execCleanupDelete` 同一纪律，TiDB 下不与同一行的悲观写者各持一半）。挂在批 V 到期收尾的同一个节拍上（约每分钟一轮），每轮至多 200 行，没删完的下一轮接着删；只是清理，失败只记日志、不 Hold 排空。
+- 终态旧行按保留期删：`WarRepo.PurgeTerminalBounties` 普通读一批「终态且 `expires_at_ms` 早于 now − 保留期」的候选（走已有索引 `status,expires_at_ms`；2026-12-22 起是 `work_shard,status,expires_at_ms`），逐行一个短事务：主键点锁 → 锁内复核仍是终态、仍过期 → 完整主键点删（与资产指令终态清理 `execCleanupDelete` 同一纪律，TiDB 下不与同一行的悲观写者各持一半）。挂在批 V 到期收尾的同一个节拍上（约每分钟一轮），每轮至多 200 行，没删完的下一轮接着删；只是清理，失败只记日志、不 Hold 排空。
 - 保留期是常量 `warBountyTerminalRetention = 30 天`。
 
 **为什么这样选**
@@ -563,9 +564,9 @@
 
 - **帮战银两到账**：全部到账推「入账结算」（`DELIVERY_DONE`），客户端重拉背包；被拒、中止、放弃或只到一部分推新类 `WAR_CREDIT_NOT_DELIVERED`（20），客户端重拉背包并提示「奖励发放异常，未能全部到账，请联系客服处理。」—— 与领取回包报异常同一句，帮战窗口重拉总览后提示仍留着。
 - **追杀令托管**：后台扣到账推 `WAR_BOUNTY_ACTIVATED`（18），客户端重拉背包与帮战总览，提示已发布；没扣成（含只扣到一部分，追杀令作废）推 `WAR_BOUNTY_ESCROW_FAILED`（19），提示「追杀令赏金扣款未成功，追杀令已作废。」。只告诉发布人，与发单当场到账时一致。
-- **帮徽买断后台没扣成**：只给下单人推 `EMBLEM_UNLOCK_NOT_CHARGED`（17），提示「帮会徽记买断未成交，灵石未扣除，可重新买断。」，不重拉帮会。
+- **帮徽买断后台没扣成**：只给下单人推 `EMBLEM_UNLOCK_NOT_CHARGED`（17），提示「帮会徽记买断未成交，灵石未扣除，可重新买断。」，不重拉帮会。扣款途中帮会解散、灵石扣了却没能解锁的那一笔，2026-12-22 起只给下单人推 `EMBLEM_UNLOCK_REFUNDING`（21），提示「帮会徽记未能解锁，扣除的灵石正在原额退回。」并重拉背包。
 - **当场投递**：领取、发单这类玩家 RPC 的结局在回包里，不推；回包只在这一次真的终结了才报终态，否则报「已登记 / 正在确认」，到账另有推送。发追杀令的回包回读追杀令的真实状态。帮战结算没人拿着回包，照常推。
-- **追杀令本金退还**（到期退回、撕单退发布人那一半）改用新交易类型 `TX_GUILD_BOUNTY_REFUND = 63`，获取封禁不拦（与拍卖退回、约战退款、赠礼退款同一口径）；赏金仍用 `TX_GUILD_BOUNTY_PAYOUT`，照常判获取封禁。
+- **追杀令本金退还**（到期退回、撕单退发布人那一半）改用新交易类型 `TX_GUILD_BOUNTY_REFUND = 63`，获取封禁不拦（与拍卖退回、约战退款、赠礼退款同一口径）；赏金仍用 `TX_GUILD_BOUNTY_PAYOUT`，照常判获取封禁。2026-12-19 起 scene 另校验本金退还的包恰好一条货币、不带物品（与帮徽退款同一道包校验；guild 两处都只装银两），分析见 [fair-monetization-v2-asset-seams.md](../design/fair-monetization-v2-asset-seams.md) §5.4 的 F5。
 - **帮战窗口**：关着时收到 `WAR_UPDATED` 只记「总览已过时」，下次打开重拉；结算按攻守两方各推一次 `WAR_UPDATED`。
 
 **按规则不补的结局**（不是缺陷，提示照常给）：获取封禁期间被拒的帮战奖励与赏金按封禁规则作废；溢出或配置坏导致的被拒由 scene 记 ERROR，转人工；玩家离线超过 180 天的未决指令由全局放弃策略收尾。托管与帮徽买断的扣款包都只有一种货币，scene 扣款在改动之前全部预检、唯一一笔扣不成时什么也没改（回 RETRY），所以「只扣到一部分」在正常路径上走不到，只可能来自人工终结；万一出现，追杀令照样作废并提示发布人，扣掉的部分随人工流程处理。
@@ -699,6 +700,39 @@
    再跑 `tools/client_compile_check.ps1` 与 EditMode `GuildWarClientAndUiTests`。
 4. `python tools/scripts/check_log_text_english.py`。
 
+### 10. 独立复核（2026-12-18，Fable 5.2 Max；改动未编译、未运行）
+
+本节的代码 12-07 在 Opus 5.5 上写成，PROGRESS 里标了要用最高档模型独立复核。12-18 按当前代码（不是旧 diff）重读了结算事务全文、到期收尾、解散事务、提交后的播报与客户端对种类 9 / 10 的处理。
+
+**成立、不改的**
+
+- 解散与破旗占灵脉（第 5 节）：把灵脉判给某帮的写者只有结算破旗，它先锁攻方帮会行并复核「帮会行在不在」与算旗势时一致；解散从头到尾持同一行锁、在同一事务里释放。两种先后都收敛：解散先提交，结算锁内读到帮会行没了，回 `ErrWarSettleStale` 重算成回归无主；结算先提交，解散在 READ COMMITTED 下读得到新主人并释放。
+- 每帮限占一座：结算第 4 步锁住本区全部灵脉之后用 `FindLeylineBasis` 复核「攻方是否已占别的灵脉」，两场同时破旗的结算在这把锁上排队，后到的那场基准不符、重算。
+- 播报判据（第 4 节）：只用本次提交写回的 `BannerDelta` 与 `BountyResolution`，不在提交之后再读。重投在「已结算」预查处返回；两个副本同时结算同一局，后提交的在第 4 / 7 步复核不符或第 8 步撞对局行主键，整笔回滚，不播。
+- 追杀令结案：第 7 步点锁之后按锁内的行重算一次去向，与第 0 步计划逐字段相同才写；到期收尾（`ExpireBounty`）在同一行上串行，状态复核挡住重复退款。
+- 指令号每次尝试现发，回滚即作废；待入账行与指令二选一，在同一事务里落定。
+- 提交之后进程崩溃只丢提示：指令行带租约，由资产重投循环接手。租约按对局结束时刻算，消费滞后时当场投递与循环可能各投一次，scene 按 seq 幂等、终结 CAS 一行只有一个赢家，不会重复入账。
+- 客户端：种类 9（回归无主）、10（单次反杀）有文案，并触发总览重拉（`ChangesWarOverview`）；横幅是有界队列。
+
+**查出并当场修的一处：结算第 5、6 步在本周进度行上丢更新，两方帮的行还按攻守次序取锁**
+
+- 问题。`guild_war_weekly_progress` 一帮一周一行，放帮会周战功、分红池份数、功臣榜前两名。第 6 步给每名入账的人调 `updateWeeklyMvpTx`：普通读整行 → 改功臣榜 → 全列写回。第 5 步原先只在「这一方加了战功或赢了」时才锁这一行，一方既没加战功也没赢（全员逃跑、没过防挂机门槛）时在取锁之前就返回。这一方只要有人本周战功大于 0 且在功臣榜上（或够上榜），第 6 步就拿没锁住时读到的整行写回去。
+- 后果。并发事务先持有这一行、后提交时，它加的数被旧值盖掉：另一局结算加的帮会周战功丢失（影响周里程碑宝箱），`ClaimDividend` 加的分红池份数丢失（灵脉上的分红累计已经推进、不会再产出这几份，还没领的成员都领不到）。READ COMMITTED 下窗口是对方事务从取锁到提交的整段时间。不在任何 `ErrWarSettleStale` 的基准里，事后复核发现不了。
+- 另一处同源的问题。两方帮的本周行原先按「先攻方、后守方」取锁，甲打乙与乙打甲两局同时结算时各持一行等对方，靠 1213 整事务重跑收场；第 6 步按入账人的 player_id 次序碰两方帮的行，次序同样不定。
+- 修法（`go/guild/internal/data/war_repo.go`）：
+  1. 第 5 步对两方帮的本周行一律先 `FOR UPDATE`（缺行先建），没加战功也没赢的一方锁住之后不写。
+  2. 两方按 guild_id 升序走（同一张表里的行序，与第 1、2 步同理）；无主灵脉的守方帮号是 0，直接跳过。
+  3. `updateWeeklyMvpTx` 的注释写明前置条件：调用方已在本事务里锁住这一行。入账人的帮会号只会是本局的攻方帮或守方帮（logic 的 `appendSide` 按对局上下文填），所以第 6 步碰到的行都已在第 5 步锁住，不再新取锁。
+- 没选的做法：
+  - 把 `updateWeeklyMvpTx` 里的读改成 `FOR UPDATE`：堵得住丢更新，但取锁挪到了个人态（锁序 16）之后回头取周进度（锁序 15），行序还跟着 player_id 走，两头都不合全序。
+  - 写回改成只更新功臣榜四列：盖不掉别的列了，但功臣榜自己的「读、改、写」仍没有锁，两局同时改同一帮的榜会互相覆盖。锁行一次解决两件事，改动也最小。
+  - 把周进度行加进 `ErrWarSettleStale` 的基准：这一行每局都在变，加进去等于同一帮的结算互相打回重算。
+- 代价：输且没战功的一方多一次主键点锁；这一方本周还没有行时会建一行全 0 的行（读者把缺行与全 0 同等对待，每帮每周至多一行）。同一帮的结算与领分红本来就在这一行上排队，不新增争用面。
+- 水平扩展：只靠行锁，不看副本内存，与副本数无关。
+- 用例（真库，`GUILD_TEST_MYSQL_DSN` 未设即跳过，跳过不算通过）：`internal/data/war_repo_test.go` 的 `TestSettleWarBattle_LoserWithoutMeritKeepsConcurrentProgressWrites`。另一个连接持着目标帮的本周行、加了战功与分红池不提交；结算跑到这一行上等锁；对方提交后断言两处修改都还在、功臣榜不变、对局行一行。修复之前这条用例稳定失败（帮会战功被写回旧值）。
+- 给 Gemini：`cd go/guild; gofmt -l ./internal/data; go build ./...; go vet ./...`；连库 `go test ./internal/data/... -run "TestSettleWarBattle|TestClaimDividend|TestExpireBounty|TestDisband" -count=1`，其中新用例必须是 PASS 而不是 SKIP。红了把第一条报错原文交回 Claude Code。
+- Java 版：待做，记在 Java 仓 `PARITY.md`「2026-12-18 独立复核」一条与 `docs/notes/todo_zh.md`。
+
 ## 帮战奖励数值对齐策划表（2026-12-07）
 
 > 在 Opus 5.5 上写（AGENTS §10.3 要求写代码用 Fable 5.2 Max，本次未满足），建议之后用 Fable 5.2 Max 独立复核。只跑过 `gofmt`；协议生成、编译、单测都没有运行记录，交 Gemini（见第 9 节）。
@@ -770,6 +804,7 @@
 - **第 9b 步计约战比分**（锁序位置 22，在对局 18、宿敌 19 之后，待入账 24 之前，全序单调）：点锁约战行，复核仍在进行、本局结束时刻没过约战结束时刻、交战的正是约战两帮，然后加胜场与两方帮本局实际入账的周战功（含追杀令奖励）。复核不过回冲突：结算按「约战进行中」给了 +25% 与免递减，约战已结束就该重算成非约战局。
 - **约战收官**：`GetActiveOrPendingFeud` 惰性收官，收官的 UPDATE 带上读到的比分作条件，读后有结算计入了比分就不收、下次读再收。**到点后先留 10 分钟结算宽限**（`war.FeudSettleGraceSec`，流处理里的 allowed lateness）：宽限内库里的约战还没收官，约战结束前打完、宽限内结算到的对局照常计分；过了宽限才收官，更晚到的查不到进行中的约战，按非约战局结算。10 分钟的依据：结果消费者对同一条结果失败重试的退避 1 秒起翻倍、30 秒封顶，第 20 次失败（约 4–7.5 分钟）转死信；再加一次重平衡（kafka-go 默认会话超时 30 秒）。宽限盖住整条重试链，代价只是战报晚到几分钟。转了死信的结果已经不在正常路径上，人工重放时按非约战局结算；guild 全部副本停摆超过宽限、恢复后积压的约战期内对局可能晚于收官，也按非约战局结算 —— 这是固定宽限的语义边界，接受。
 - **宽限内的面板**（`feudPanelOf`）：不再展示为进行中（新开的局不算约战，免得玩家以为还在计分），发战书按钮冷却到收官时刻（收官前 `IssueFeud` 认库里没结束的约战，会拒）。
+- **发战书先锁两帮的帮会行（2026-12-22）**：「一个帮同时至多一封待应答或进行中的战书」是先查再插，还没有战书时没有行可锁，两个帮同时向同一个帮发战书会都写进去。`IssueFeud` 改成先按帮会号升序锁两帮的帮会行（锁序位置 1）再查，后到的一封查得到先提交的。用例 `war_feud_issue_test.go` 的 `TestIssueFeud_TwoChallengesAtOnceLeaveOne`（真库，没运行）。为什么查不到就锁不住，见[逻辑库水平扩展](../design/horizontal-scale-logical-db.md) §8.7「锁不存在的行等于没锁」。
 - **有界重试必然收敛**：`ErrWarSettleStale` 表示期间另一笔涉及同一行的结算或解散已提交。进程内最多重算 3 次，仍冲突就把错误交给 Kafka 退避重投，不在进程里无限转。
 - **1213 死锁重跑**：事务闭包每次开头把对局记录恢复成进事务时的原值（`baseRec`），重跑不会重复累加额外奖励。
 - **幂等**：`guild_war_battle` 主键是一局一行的闸门，Kafka 重投在入口「已结算」处返回。
@@ -821,3 +856,148 @@
 3. 配表：`dev.bat gen`（`UiText_Ui.xlsx` 5 行）。
 4. 客户端：`tools/gen_proto.ps1`、`tools/gen_messageids.ps1`、`tools/client_compile_check.ps1`，EditMode `GuildWarClientAndUiTests`。
 5. `python tools/scripts/check_log_text_english.py`。
+
+## 守旗阵按成员真实养成登记（2026-12-18）
+
+> 状态：代码已写完（服务端 C++ / Go 与单测），未提交；协议生成、编译、单测与冒烟交给 Gemini，见第 9 节。客户端不用改。
+
+### 1. 需求
+
+[策划 §2.1 第 2 条「守旗阵登记」](guild-play-v2.md)要求：成员一键把自己**当前真实养成**存成守旗快照（复用 `PrepareBattle` 那一套快照构建，不冻结角色、不预留道具）；5 个槽位，单人刷新冷却 60 秒；帮主 / 长老可调整槽位优先序；`guild` 在开事务之前向 `scene` 取快照并限制大小；退帮 / 被踢在同一事务里移除守旗槽；开打时守方按托管自动出手，用本人选用的剧本或官方默认剧本；旧快照里失效的技能、法宝按 fail-safe 忽略，不阻塞踢馆（[§4 漏洞分析](guild-play-v2.md#四漏洞分析)）。
+
+### 2. 动手时查到的问题（全部当场修，不留到以后）
+
+| # | 问题 | 后果 | 修法 |
+|---|---|---|---|
+| 1 | 登记存的是写死公式的 60 级模板快照（职业 1，属性按等级套公式），外观、灵宠名、灵宠种类从没填过 | 守旗阵与成员真实养成无关；界面上「登记本人真实养成快照」（`UI_GUILD_0120`）名不副实 | 登记时由 `scene` 抓拍本人此刻的养成（新 RPC `CaptureGarrisonSnapshot`），展示列取自快照 |
+| 2 | `action = 3`（置顶）没有实现，落进登记分支；未知取值也按登记处理；长老还能「替别人登记」 | 长老点「置顶」反而把对方的快照覆盖成模板、开始对方的冷却，槽位不动 | 三种操作分开实现；替别人登记与未知取值回 `kGuildNoPermission` |
+| 3 | 退帮 / 被踢时在提交之后另跑一条删除守旗槽的语句，错误被丢弃 | 失败时离开的人照样替原帮守旗；他在新帮登记时，`player_id` 唯一键让 `ON DUPLICATE KEY UPDATE` 悄悄改写了**原帮**那一行 | 踢人、退帮事务里同一事务删他的槽位（`deleteGarrisonOfPlayerTx`） |
+| 4 | 守旗阵为空时两人同时登记：读已有槽位的 `FOR UPDATE` 锁不住不存在的行（RC 没有间隙锁，TiDB 也没有），两人都选中 1 号槽 | 后提交的那条 `ON DUPLICATE KEY UPDATE` 把先登记的人整行覆盖，先登记的人却收到成功 | 守旗阵的全部写者先锁本帮 `guild` 行（第 3 节） |
+| 5 | 冷却只在「已有槽位」时判 | 先下阵再登记就绕开冷却，每次都要 `scene` 现组快照 | 冷却按本人上一次登记判，与有没有槽位无关 |
+| 6 | 攻旗开局读守旗阵出错时忽略错误 | 换成比守旗阵弱的灵脉守卫开打，削的是有守旗阵的帮的旗 | 读库失败回 `kGuildWarServiceBusy`，不开局 |
+| 7 | 帮战总览读了最多四个帮的整份快照载荷，只为显示名字和数人数 | 真实快照一份几 KiB，读量白白放大 | 展示读只取展示列（`ListGarrisonSlots`），载荷只在开战时读（`ListGarrisonSnapshots`） |
+| 8 | 引擎：守方灵宠带技能等级时被设成手动；守方的灵宠若已交易给进攻方或另一名守方，同一只灵宠出现两次，整局拒开；旧快照里装备效果或灵宠数据对不上，整局拒开 | 每回合等守方灵宠出指令等到超时；**两名成员先后带同一只灵宠登记，就能让本帮灵脉永远打不了**；改一次配表，所有守旗阵都打不了 | 只对托管快照放宽：灵宠一直托管；真人快照里已有的、或排在前面的守方已带上的灵宠，这份不上场；装备效果不合法就不带装备上阵；灵宠数据不合法就跳过这只。真人快照照旧严格拒绝 |
+| 9 | 快照里的赛季号、周词缀是登记那一刻的 | 引擎只在全员快照周词缀一致时启用它，一份旧词缀让整局失去周词缀；旧赛季号让守方还能用上一季的赛季技能；引擎不查赛季印是不是这一季的 | `match` 组局时把守方的赛季号、周词缀换成进攻方这一刻的；登记时的赛季印不是本局赛季就不带 |
+| 10 | `battle` 节点逐份比对快照里的配表指纹，enforce 模式下不一致就拒开 | 快照里存下的旧指纹会让配表更新之后的每一局攻旗都开不了 | 抓拍时清掉指纹，`match` 组局时再清一次 |
+| 11 | 守方从来没有剧本：`resolveTeamScripts` 只从成局成员里取，守旗快照不在其中 | 策划承诺的「本人选用的剧本或官方默认剧本」没有兑现 | 守方按槽位顺序进 1 队，置顶的那位是选用者 |
+| 12 | 帮战找玩家所在分线时写死了旧地图号 `1, 6, 3, 4`；2026-12-15～17 换图之后灵脉在 9000、34、23007 | 野外直打在灵脉上被当成普通野外：不削旗、不记灵脉；集成用例 `TestWarStartIntegrationFieldPlayerOnLeylineUsesTheTargetScene` 也会红 | 地图清单取 `war.AllLeylines` 加安全区主城（`warSceneConfigIDs`），换图时跟着走 |
+| 13 | 策划文档与协议注释里的灵脉地图还写着八仙岛、碧渊水宫、月汐湾 | 读文档的人对不上代码 | 改成以 `AllLeylines` 为准，见第 8 节 |
+
+### 3. 设计
+
+**数据流**：客户端「登记本人」→ `guild.RegisterGuildWarGarrison(action = 1)` → 普通读冷却（冷却中直接回，不去 `scene`）→ 事务之外按 `player:{id}:location` 找到玩家所在的 `scene` 节点，调 `SceneNodeGrpc/CaptureGarrisonSnapshot` → 校验（快照是本人的、序列化后 ≤ 64 KiB）→ 事务入库 → 回本帮槽位列表。
+
+**快照里有什么**：本人此刻的养成（属性、技能、首只出战灵宠、装备效果、外观、阵法），满血满蓝；不带路由、参战 buff、战斗道具、捕捉格、配表指纹；`ai_controlled = true`、`team_index = 1`。`scene` 侧只读：不挂 `InBattleComp`、不写战斗锁、不建道具预留。入口检查取 `PrepareBattle` 里与读快照有关的三项（封存、不在本节点、正在离开本节点），会话不在线由组快照本身拒绝；冻结、换图在途、重登认领这些只挡「进战斗」的检查不做。
+
+**养成随登记，环境随开战**。登记时冻结的是养成；与这一局有关的环境由 `match` 组局时按开战这一刻改写（`garrisonDefenderSnapshots`）：
+
+| 字段 | 处理 |
+|---|---|
+| `active_season_id`、`season_weekly_affix_id` | 取进攻方这一刻的备战快照 |
+| `equipment_effects.season_seal` | 登记时的赛季不是本局赛季就不带；赛季印给的气血、防御加成在登记时已算进属性，随养成保留，刷新一次就按新赛季重算 |
+| 路由、道具、捕捉格、参战 buff、配表指纹 | 清掉 |
+
+**引擎只对托管快照放宽**（`turn_battle_engine.cpp` 的 `InitPlayers`、`InitPets`、`BuildPetActor`）：装备效果不合法就不带装备上阵（`InitializeEquipment` 校验不过时不改单位）；灵宠已在真人快照里，或已被排在前面的守方带上，这份不上场；灵宠数据不合法就跳过；守方灵宠一直托管。真人快照取自这一刻，对不上照旧拒绝开局。这正是策划 §4 漏洞分析里「非法条目按 fail-safe 忽略，不阻塞踢馆」的落地。
+
+**剧本**：守方按槽位顺序进 1 队，置顶的那位是选用者：用他为这一模式选用的剧本，没选用就用官方绑定；攻旗不计分，玩家剧本可用（`resolveTeamScripts`）。
+
+**三种操作与权限**（职位一律读锁住的 MySQL 成员行，不信缓存）：
+
+| `action` | 谁能做 | 说明 |
+|---|---|---|
+| 1 登记 / 刷新 | 只能本人 | 冷却 60 秒（`GuildWarRule.garrison_refresh_cooldown_sec`），按本人上一次登记判；新登记占最小的空槽，刷新留在原槽 |
+| 2 下阵 | 本人；帮主 / 长老可撤下他人 | 没有槽位按幂等成功；下阵不动冷却 |
+| 3 置顶 | 帮主 / 长老（含置顶自己） | 目标移到当前占用的最小槽号，前面的槽按原顺序各后移一格；只在已占用的槽号之间轮换，空槽留在原处；没有槽位或已在最前按幂等成功 |
+
+**一致性**：守旗阵的全部写者先持本帮 `guild` 行锁——登记 / 下阵 / 置顶（`war_repo.go`：G → M → 守旗阵 → 个人帮战状态）、踢人与退帮（`guild_manage_repo.go`：G → S → M → A → O → 删他的槽位）、解散（`releaseGuildWarHoldingsTx`）、删角收尾（持他所在帮的 G）。持锁之后的普通读就是本帮槽位全集，写只做完整主键点操作；不变量登记在 `go/guild/internal/data/tables.go`。置顶时主键 `(guild_id, slot_index)` 不能直接互换：目标先挪到临时槽号 0（槽号从 1 起，0 永远空着），前面的槽从后往前各后移，最后放回最小槽号（`garrisonPromoteMoves`）。冷却在锁住个人帮战状态行之后判，槽位已写也没关系，冷却未到整笔回滚。
+
+**提示码**：`scene` 的拒绝原因原样回给客户端；此刻没有节点持有他（跨区落点在途、节点镜像还没同步）回 `kGuildBusyRetry`；其余抓拍故障与资产通道关着时回 `kGuildWarServiceBusy`；替别人登记、未知操作回 `kGuildNoPermission`。没有新增提示码，客户端不用改：它只用应答里的槽位列表，刷新冷却取自总览。
+
+**装配**：抓拍复用资产通道的 `scene` 定位件（`AssetPipeline.SceneLocator`，同一份 etcd 节点镜像），不另起一套。资产通道关着时登记回 `kGuildWarServiceBusy`，攻旗照常能打（读已登记的快照，或打灵脉守卫）。
+
+### 4. 水平扩展
+
+- `guild` 照旧无状态，任何副本都能处理任何人的登记；抓拍是玩家所在 `scene` 节点上的一次同步只读，`scene` 不需要任何协调。
+- 新增的锁只有本帮 `guild` 行一把；登记每人 60 秒至多一次，置顶 / 下阵是帮主长老的低频操作，与捐献等同帮写入排队的代价可忽略。
+- 攻旗开局按主键前缀读本帮至多 5 行；总览不再读载荷。
+- 载荷上限 64 KiB：一局攻旗至多带 3 份进 `match` 开局原件与建房请求，原件大小有上界。
+
+### 5. 思想分析：值得留下的做法
+
+1. **养成随登记，环境随开战**：存下来的快照把字段分成两类——属于这个人的（属性、技能、灵宠、装备）在登记时冻结；属于这一局的（赛季、周词缀、路由、配表指纹）在开战时按当前改写或清掉。
+2. **托管的旧快照不许拦住整局**：真人快照取自这一刻，对不上就是编排或数据错误，照旧严格拒绝；托管快照可能是几天前的，对不上的那一部分丢掉，人照样上场。否则一份旧数据就能让一座灵脉永远打不了。
+3. **一张表的全部写者先锁同一把锁**，持锁后的普通读就是全集，不靠范围锁（RC 与 TiDB 都没有间隙锁）。
+4. **连带数据与成员行同一事务删**，不在提交之后「尽力补删」。
+5. **写死的配置号跟着表走**：地图号取 `war.AllLeylines`，换图不用再找散落的常量。
+
+### 6. 漏洞分析
+
+| 风险 | 处理 |
+|---|---|
+| 连点登记，把 `scene` 当成组快照的打桩机 | 冷却先普通读，冷却中不去 `scene`；锁内再判一次 |
+| 两名成员先后带同一只灵宠登记，或把灵宠交易给进攻方 | 托管快照里重号的灵宠不上场，真人快照优先 |
+| 畸形或超大的快照 | 序列化后超过 64 KiB 按故障拒绝、不入库 |
+| 定位错节点、拿回别人的快照 | 校验快照的玩家号必须是本人 |
+| 长老撤下帮主的守旗、或成员越权置顶 | 撤下他人与置顶只认锁住的成员行里的帮主 / 长老；撤下不比对双方职位高低（守旗排兵是帮主长老的职权，与踢人不同） |
+| 上线前留下的跨帮残留行 | 项目未上线，清库；残留会让新帮登记撞唯一键、按内部错误失败（fail-closed），不会悄悄改写别帮的行 |
+| 资产通道关闭的环境 | 登记回 `kGuildWarServiceBusy`，攻旗不受影响；本地开发配置 `go/guild/etc/guild.yaml` 里资产通道是开的 |
+| 赛季切换后守方带着上一季的赛季印 | 不带；赛季印给的属性加成随养成保留到下次刷新 |
+
+### 7. 没选的做法
+
+- **客户端向 `scene` 取快照再上传给 `guild`**：快照要签名，`guild` 还得验签；由 `guild` 在内网控制面直接取，快照不经客户端，不需要签名。
+- **开战时再向 `scene` 抓拍守方**：守方本人可能离线，策划要求「零占用」，守旗阵本来就是为离线准备的。
+- **加一个「优先级」列表示置顶**：槽号本身就是优先序，多一列就多一处要与槽号保持一致的状态。
+- **开战时重新查守方的名字**：每局多一次 `data_service` 读；名字随下一次刷新更新已经够用。
+- **只锁守旗阵自己的行（范围 `FOR UPDATE`）**：守旗阵为空时什么都锁不住，问题 4 就是这么来的。
+- **在 `match` 里按新赛季重算赛季印的属性加成**：要把 `scene` 的属性公式搬一份到 Go，两处口径必然漂移。
+
+### 8. 执行步骤（已完成的代码，待 Gemini 生成、编译、跑测）
+
+1. 协议：`proto/scene/scene.proto` 新增 `CaptureGarrisonSnapshotRequest` / `Response`；`proto/scene_manager/scene_node_service.proto` 新增 `rpc CaptureGarrisonSnapshot`；`proto/guild/guild.proto`（`RegisterGuildWarGarrisonRequest.action` 的语义）、`proto/guild/guild_db.proto`（灵脉所在地图、快照载荷）、`proto/battle/battle_data.proto`（灵脉号）只改注释。
+2. `scene`：`player_battle.{h,cpp}` 新增 `PlayerBattleSystem::CaptureGarrisonSnapshot`，把「满血满蓝、不带道具与捕捉格」抽成 `IsolateSnapshotFromFieldState`（隔离局备战与抓拍共用）；`cpp/nodes/scene/handler/grpc/scene_node_service.{h,cpp}` 按生成器的原样格式加了新接口的骨架，`Handle` 体在守护段里，重新生成会原样保留。
+3. `battle` 引擎：`turn_battle_engine.cpp` 的 `InitPlayers`、`InitPets`、`BuildPetActor`（第 3 节）。
+4. `match`：新文件 `internal/logic/guild_war_garrison.go`（`garrisonDefenderSnapshots`）；`gather.go` 改用它；`battle_script_gather.go` 的 `resolveTeamScripts` 多收守方快照。
+5. `guild`：`internal/svc/garrison_snapshot.go`（新，抓拍的 `scene` 调用）、`asset_op.go`（`SceneLocator`）、`guild.go`（装配）；`internal/data/war_repo.go`（`RegisterGarrison` / `WithdrawGarrison` / `PromoteGarrison` / `ListGarrisonSlots` / `ListGarrisonSnapshots`，删 `UpsertGarrison`、`RemovePlayerGarrison`、`lockGuildGarrisonTx`）、`guild_manage_repo.go`（踢人、退帮同事务删槽）、`tables.go`（不变量）；`internal/logic/war_logic.go`（三种操作、`registerOwnGarrison`、`garrisonRecordOf`、`garrisonDefenders`、`warSceneConfigIDs`，删模板快照 `buildGarrisonSnapshot`）、`guild_logic.go` 与 `guild_manage_logic.go`（删提交之后的补删）。
+6. 单测：`cpp/tests/bag_test/player_battle_settlement_test.cpp` 的 `GarrisonSnapshotKeepsOnlyTheBuildAndChangesNothing`；`cpp/tests/turn_battle_engine_test/ranked_battle_test.cpp` 的 `GuildWarBattleTest.StaleGarrisonSnapshotFightsWithoutWhatNoLongerFits`；`go/match/internal/logic/guild_war_garrison_test.go`；`go/guild/internal/logic/war_logic_test.go`（`garrisonRecordOf`、`warSceneConfigIDs`）；`go/guild/internal/data/war_repo_test.go`（置顶换槽步骤不连库；登记 / 冷却 / 满员、下阵与置顶的权限与顺序、踢人退帮同事务删槽要 `GUILD_TEST_MYSQL_DSN`）。
+7. 文档：本节；[guild-play-v2.md](guild-play-v2.md) 灵脉地图与守旗阵登记两处的修订注；`docs/PROGRESS.md`。
+
+已跑的只读预检（Claude，12-18）：`check_go_format.py`、`check_commit_completeness.py`、`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py`、`check_log_text_english.py`、`test_go_no_display_text_to_client.py` 全部通过。没有编译、没有跑单测。
+
+### 9. 给 Gemini 的验证
+
+1. 协议生成：`pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`。新 RPC 与两条消息会进 C++ / Go 生成物与 `proto/message_id.txt`；`scene_node_service.{h,cpp}` 重新生成后应与工作区一致（若有差异以生成器为准，但 `HandleCaptureGarrisonSnapshot` 的守护段内容必须保留）。随后在 `robot/` 下 `go mod vendor`。
+2. C++：重编 scene、battle 节点与 `bag_test`、`turn_battle_engine_test`；跑 `PlayerBattleSettlementTest.GarrisonSnapshotKeepsOnlyTheBuildAndChangesNothing` 与 `GuildWarBattleTest.*`。
+3. Go：`cd go/match; go build ./...; go vet ./...; go test ./internal/logic -count=1`；`cd go/guild; go build ./...; go vet ./...; go test ./... -count=1`，再设 `GUILD_TEST_MYSQL_DSN` 跑 `go test ./internal/data -run "Garrison|KickAndLeave|DisbandGuild_Releases" -count=1` 与 `go test -tags integration ./internal/logic -run TestWarStartIntegration -count=1`。
+4. 客户端（`mmorpg-client`）：`tools/gen_proto.ps1`、`tools/gen_messageids.ps1`、`tools/client_compile_check.ps1`（这次客户端可见的协议只改了注释，预期无代码变化）。
+5. 冒烟（清库后）：A 帮占一座灵脉；成员甲登记守旗 → 60 秒内再登记回冷却，下阵后立刻登记仍回冷却；成员乙登记；长老把乙置顶，列表顺序变成乙、甲；B 帮成员攻打这座灵脉：守方是甲乙的真实养成（等级、灵宠、外观与登记时一致），守方灵宠自己出手，回合不卡到超时；甲退帮后列表里没有甲；全部下阵后再攻打，守方变成灵脉守卫怪物。另验野外直打：两帮成员在 9000、34、23007 任一张图上直打，大事记记的是灵脉局（不是普通野外）。
+6. 红了：把第一条编译或单测错误报回来；冒烟哪一步不对，记下步骤、帮会号与玩家号。
+
+### 10. Java 版与 Python 版：TODO
+
+Java 版（`luyuan-java/xuanming-server-mmo`）与 Python 版（`luhailong-python/xuanming-server-mmo-python`）按同一客户端契约补：守旗登记改成向场景抓拍本人快照（只读、满血满蓝、不带路由道具指纹）；三种操作与权限；冷却与有没有槽位无关；守旗阵写者先锁帮会行；踢人、退帮同事务删槽；开局读守旗失败不开局；组局时守方的赛季号与周词缀取进攻方、跨季赛季印不带、清指纹；引擎对托管快照放宽装备与灵宠校验、守方灵宠一直托管；守方剧本取置顶成员；找分线的地图清单跟着灵脉表。已登记 `docs/notes/todo_zh.md` 与 Java 仓 `PARITY.md`「2026-12-18 帮战守旗阵按成员真实养成登记」。
+
+## 战况总览的读有了上界，对局行有了保留期（2026-12-22）
+
+> 状态：代码和单测已写完，未提交；协议生成、编译、单测交给 Gemini。客户端不用改。规则、为什么这样选、漏洞分析与否决的做法写在[横向扩展设计](../design/horizontal-scale-logical-db.md) §8.7「按人读历史表,只读没终结的」「两个列的 OR 要拆开查」「只增不减的表要有保留期」，这里只记帮战改了什么。
+
+**问题。** 打开一次战况总览有六条读，读的行数跟着本帮打过的全部对局、发过的全部战书涨；帮战的几张表又没有任何语句删旧行。开服越久，这一页越慢。
+
+| 改了什么 | 原来 | 现在 |
+|---|---|---|
+| 近期战报 `ListRecentBattles` | 攻方或守方写成一条 `OR`，把本帮有史以来的对局连同战报全读出来再排 | 攻、守两边各沿索引取最近 30 场，合起来再取 30 场 |
+| 宿敌 `ListRivals`、表 `guild_war_rivalry` | 一对帮会一周一行，往周的没人看也没人删 | 一对帮会一行，换周重置；跨周时刻提交得晚的旧周结算整笔不算，盖不掉新一周的 |
+| 约战战书四条读 | 发出方或接收方写成一条 `OR`；冷却把历来发过的战书翻一遍 | 两边各查一次；冷却只看冷却窗里发出的 |
+| 连胜榜 `ListStreakLeaders` | 把本区有过帮战状态的人全读一遍再排 | 索引 `(zone_id, streak_count, updated_ms)` 倒着读前几名 |
+| 每周战功 `guild_war_weekly_progress` | 一帮一周一行，不删 | 写出新一周那一行的事务，顺手删本帮往周的；首胜史记（`week_key=0`）留着 |
+| 对局行 `guild_war_battle` | 不删 | 满 101 天由后台删；更旧的结果在消费入口拒收，不会重复入账 |
+
+**锁序不变。** 宿敌仍在第 19 位、战功在第 15 位；删往周的行和写新一周的行在同一个帮会号下，不多锁别的行。
+
+**给 Gemini 的验证。** 先跑协议生成（`guild_db.proto` 的索引、主键和三列新字段），帮会库删库重建，再连库跑（`GUILD_TEST_MYSQL_DSN`）：
+
+```
+cd go/guild; go test ./internal/data/ -run 'TestRivalry_OneRowPerPairStartsOverEachWeek|TestListRecentBattles_NewestOfBothSides|TestFeudReadsCoverBothSides|TestWarPlayerLists_OrderedWithinTheZone|TestPurgeSettledRows_DeletesOnlyRowsPastRetention|TestWeeklyProgress_NewWeekDropsThisGuildsPastWeeks|TestAssetTablesShape' -count=1
+```
+
+**Java 版**：待做，记在 `PARITY.md`。

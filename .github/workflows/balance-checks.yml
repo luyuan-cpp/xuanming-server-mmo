@@ -1,0 +1,42 @@
+name: 战斗数值校验
+
+# 质量门禁四（docs/rules/game-production-quality-gates.md）要求任意主流流派胜率差不超过 8%、新人打得过该打的副本。
+# 以前这两个脚本没有任何地方自动跑：第三轮把 2 号副本的怪加到两倍血，10 级玩家从此过不了，到下一轮才被人工翻出来
+# （docs/planning/balance-round4-rules-20261221.md）。两步都只读表和源码，几分钟跑完；完整仿真要多核跑近十分钟，不放这里。
+# 谁跑：每次推送和合并请求自动跑。红了怎么办：
+# - test_balance_sim.py 红：仿真器和 C++ 引擎、配表或玩家说明对不上。改了引擎规则就同步 tools/balance_sim，改了表就按断言提示补齐；
+# - verify_turn_balance.py 红：读的是导出的 generated/tables，failures 会写明哪一条。改完表没导表先补导，仍红就按该条改数值。
+# 改过战斗数值的人还要在本机跑一遍完整仿真（tools/balance_sim/run_all.py，用法见该文件头），各流派极差都不超过 0.08 才算完。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  balance-checks:
+    name: 仿真器对齐引擎与数值底线
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/data_table_exporter/requirements.txt
+
+      - name: 安装导表器依赖
+        run: python -m pip install -r tools/data_table_exporter/requirements.txt
+
+      - name: 仿真器单测
+        run: python -X utf8 tools/balance_sim/test_balance_sim.py
+
+      - name: 导出表的数值底线
+        run: python -X utf8 tools/scripts/verify_turn_balance.py

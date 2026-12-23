@@ -92,8 +92,8 @@ func TestGuildLockingStatementsArePrimaryKeyPointLookups(t *testing.T) {
 		{"sqlRefreshApplication", sqlRefreshApplication,
 			[]any{testNowMs, expire, guildID, applicant}, "guild_application", pointWrite},
 		{"sqlDeleteApplication", sqlDeleteApplication, []any{guildID, applicant}, "guild_application", pointWrite},
-		// expire_ms <= ? 对夹具行成立(传入 expire 本身)。这条最该防的是被规划到 idx_guild_application_1 的
-		// expire_ms 范围上(审计 #3 的旧形状),锁到别帮的过期行。
+		// expire_ms <= ? 对夹具行成立(传入 expire 本身)。审计 #3 的旧形状会被规划到 (expire_ms) 索引的范围上、锁到别帮的过期行;
+		// 那条索引 2026-12-22 删掉了,这里仍钉住走主键。
 		{"sqlDeleteExpiredApplication", sqlDeleteExpiredApplication,
 			[]any{guildID, applicant, expire}, "guild_application", pointWrite},
 		// expire_ms > ? 对夹具行成立(传入 testNowMs)。

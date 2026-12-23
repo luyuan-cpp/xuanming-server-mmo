@@ -46,6 +46,10 @@ struct DungeonRound_limitComp {
     uint32_t value;
 };
 
+struct DungeonScale_by_entry_levelComp {
+    uint32_t value;
+};
+
 struct DungeonMonsterComp {
     std::span<const uint32_t> values;
 };
@@ -78,6 +82,9 @@ inline DungeonDifficultyComp MakeDungeonDifficultyComp(const DungeonTable& row) 
 }
 inline DungeonRound_limitComp MakeDungeonRound_limitComp(const DungeonTable& row) {
     return { row.round_limit() };
+}
+inline DungeonScale_by_entry_levelComp MakeDungeonScale_by_entry_levelComp(const DungeonTable& row) {
+    return { row.scale_by_entry_level() };
 }
 inline DungeonMonsterComp MakeDungeonMonsterComp(const DungeonTable& row) {
     const auto& rf = row.monster();

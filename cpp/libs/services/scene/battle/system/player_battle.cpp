@@ -1374,9 +1374,10 @@ namespace
 {
 	// 论剑首发 V1 竞技快照:完全脱离玩家真实装备/等级/血蓝/技能/宝宝战力与场外 Buff/消耗品,
 	// 仅保留身份、外观(含 10 元形象卡/试用)与合法出战宝宝的展示名称/外观;零宠物账号使用预设默认宝宝外观并置 pet_id=0。
+	// pvpTeamSize:本局每侧人数,打怪传 0;按它拦本局不提供的预设(RankedPreset.min_pvp_team_size)。
 	bool BuildCompetitiveBattleSnapshot(entt::entity player, const ::RankedMatchContext& rankedCtx,
 										::BattlePlayerSnapshot& snapshot, uint32_t& errorTipId,
-										bool allowEmptyPet = false)
+										uint32_t pvpTeamSize, bool allowEmptyPet = false)
 	{
 		const uint64_t playerId = tlsEcs.GetPlayerId(player);
 		const auto& registry = tlsEcs.actorRegistry;
@@ -1432,6 +1433,15 @@ namespace
 		{
 			LOG_WARN << "[PlayerBattle] Competitive snapshot rejected: invalid preset selection player_id=" << playerId
 					 << " char_preset=" << charPresetId << " pet_preset=" << petPresetId;
+			errorTipId = kInvalidParameter;
+			return false;
+		}
+		// 支援预设(守心、护主)只在每侧 3 人及以上的对人局提供;match 入口已拦,这里按本局人数再拦一次(场景是权威)。
+		if (!rankedpreset::IsAvailableForPvpTeamSize(*charPreset, pvpTeamSize) ||
+			(petPreset != nullptr && !rankedpreset::IsAvailableForPvpTeamSize(*petPreset, pvpTeamSize)))
+		{
+			LOG_WARN << "[PlayerBattle] Competitive snapshot rejected: preset not offered at this team size player_id=" << playerId
+					 << " char_preset=" << charPresetId << " pet_preset=" << petPresetId << " pvp_team_size=" << pvpTeamSize;
 			errorTipId = kInvalidParameter;
 			return false;
 		}
@@ -1515,6 +1525,20 @@ namespace
 		snapshot.set_table_fingerprint(turnbattle::BattleTableFingerprint::Current());
 		return true;
 	}
+
+	// 满血满蓝,不带战斗道具与捕捉格:场外状态不带进这一局。隔离局(普通生死状战书等)的备战与守旗阵抓拍共用。
+	void IsolateSnapshotFromFieldState(::BattlePlayerSnapshot& snapshot)
+	{
+		snapshot.mutable_base_attributes()->set_health(snapshot.max_health());
+		snapshot.mutable_base_attributes()->set_mana(snapshot.max_mana());
+		for (auto& petSnapshot : *snapshot.mutable_pets())
+		{
+			petSnapshot.mutable_base_attributes()->set_health(petSnapshot.max_health());
+			petSnapshot.mutable_base_attributes()->set_mana(petSnapshot.max_mana());
+		}
+		snapshot.clear_items();
+		snapshot.set_pet_capture_slots(0);
+	}
 } // namespace
 
 bool PlayerBattleSystem::IsWorldTideActiveOnScene(uint64_t nowUnixSec, uint32_t sceneConfigId)
@@ -1556,6 +1580,17 @@ void PlayerBattleSystem::PrepareBattle(const ::PrepareBattleRequest& request, ::
 	{
 		// 玩家不在本节点(已下线或被改派):match 按补偿矩阵处理
 		LOG_WARN << "[PlayerBattle] PrepareBattle rejected: player offline, player_id=" << playerId
+				 << " battle_id=" << battleId;
+		response.mutable_error_message()->set_id(kEntityIsNull);
+		return;
+	}
+
+	// 换了客户端来复用本节点上的实体,复用之前的认领还没有结论:他正在重新登录,有活客户端,是本节点还没接手完。和新载入还没建出
+	// 实体(上面的 kEntityIsNull)同一种情形,回故障码,谁也不怪;认领通常一次往返就有结论,下一轮再来。排在「正在离开」之前:
+	// 窗口里旧客户端留下的退出与断线标志还在,按它会回业务码,把正在登录回来的人当成不在。
+	if (PlayerLifecycleSystem::IsReuseClaimPending(playerId))
+	{
+		LOG_WARN << "[PlayerBattle] PrepareBattle rejected: re-login on this node still waits for its claim, player_id=" << playerId
 				 << " battle_id=" << battleId;
 		response.mutable_error_message()->set_id(kEntityIsNull);
 		return;
@@ -1818,8 +1853,11 @@ void PlayerBattleSystem::PrepareBattle(const ::PrepareBattleRequest& request, ::
 		rankedCtxPtr = &effectiveRankedCtx;
 	}
 	const bool effectiveFreePreset = useFreePreset || towerFairPreset;
+	// 打怪(首领试炼、五行幻境、战术推演)不按人数限预设;对人局每侧人数没填时按 1 人算(只给 1V1 也能用的预设)。
+	const bool isPveMatch = request.match_mode() == match::MATCH_MODE_PVE_SOLO || request.match_mode() == match::MATCH_MODE_PVE_TEAM;
+	const uint32_t pvpTeamSize = isPveMatch ? 0u : std::max(1u, rankedCtxPtr->team_size());
 	const bool built = effectiveFreePreset
-		? BuildCompetitiveBattleSnapshot(player, *rankedCtxPtr, *response.mutable_snapshot(), errorTipId, allowEmptyPuzzlePet || isSkillClone)
+		? BuildCompetitiveBattleSnapshot(player, *rankedCtxPtr, *response.mutable_snapshot(), errorTipId, pvpTeamSize, allowEmptyPuzzlePet || isSkillClone)
 		: BuildBattleSnapshot(player, *response.mutable_snapshot(), errorTipId);
 	if (!built)
 	{
@@ -1833,16 +1871,7 @@ void PlayerBattleSystem::PrepareBattle(const ::PrepareBattleRequest& request, ::
 	}
 	if (!effectiveFreePreset && isolateBattleTempState)
 	{
-		auto* snap = response.mutable_snapshot();
-		snap->mutable_base_attributes()->set_health(snap->max_health());
-		snap->mutable_base_attributes()->set_mana(snap->max_mana());
-		for (auto& petSnap : *snap->mutable_pets())
-		{
-			petSnap.mutable_base_attributes()->set_health(petSnap.max_health());
-			petSnap.mutable_base_attributes()->set_mana(petSnap.max_mana());
-		}
-		snap->clear_items();
-		snap->set_pet_capture_slots(0);
+		IsolateSnapshotFromFieldState(*response.mutable_snapshot());
 	}
 	// 论剑 V3 战前 15 秒明牌变阵：仅正式自养论剑与赛季锦标赛打包备选灵宠（至多 5 只）与当季全部赛季印。
 	if (!useFreePreset &&
@@ -1968,6 +1997,59 @@ void PlayerBattleSystem::PrepareBattle(const ::PrepareBattleRequest& request, ::
 			 << " lock_ttl_sec=" << ttlSec
 			 << " held_configs=" << heldLines.size()
 			 << " table_fingerprint=" << response.table_fingerprint();
+}
+
+void PlayerBattleSystem::CaptureGarrisonSnapshot(const ::CaptureGarrisonSnapshotRequest& request,
+												 ::CaptureGarrisonSnapshotResponse& response)
+{
+	const uint64_t playerId = request.player_id();
+	if (playerId == 0)
+	{
+		response.mutable_error_message()->set_id(kInvalidParameter);
+		return;
+	}
+	// 与 PrepareBattle 相同的三项入口检查(封存、不在本节点、正在离开本节点);只挡「进战斗」的冻结、换图、重登认领检查不做,
+	// 抓拍不改任何状态。已接受交易封存的角色不再给出新的战斗快照。
+	if (RoleAdmissionSystem::IsSealed(playerId))
+	{
+		response.mutable_error_message()->set_id(kFeatureUnavailable);
+		return;
+	}
+	const auto player = tlsEcs.GetPlayer(playerId);
+	if (!tlsEcs.actorRegistry.valid(player))
+	{
+		LOG_WARN << "[PlayerBattle] Garrison snapshot refused: player is not on this node, player_id=" << playerId;
+		response.mutable_error_message()->set_id(kEntityIsNull);
+		return;
+	}
+	if (tlsEcs.actorRegistry.any_of<UnregisterPlayer>(player))
+	{
+		const auto* exitIntent = tlsEcs.actorRegistry.try_get<PlayerExitIntentComp>(player);
+		const bool clientGone = exitIntent != nullptr && exitIntent->clientDisconnected;
+		LOG_WARN << "[PlayerBattle] Garrison snapshot refused: player is leaving this node, player_id=" << playerId
+				 << " client_gone=" << clientGone;
+		response.mutable_error_message()->set_id(clientGone ? kFeatureUnavailable : kEntityIsNull);
+		return;
+	}
+
+	uint32_t errorTipId = kSuccess;
+	auto& snapshot = *response.mutable_snapshot();
+	if (!BuildBattleSnapshot(player, snapshot, errorTipId))
+	{
+		response.clear_snapshot();
+		response.mutable_error_message()->set_id(errorTipId);
+		return;
+	}
+	// 守旗快照只留养成:场外血蓝、道具、捕捉格与参战 buff 不跟着存下来。路由与配表指纹只对这一刻的真人局有意义:
+	// 存下来的旧指纹在配表更新之后会让每一局攻旗都被 battle 按指纹不一致拒开。
+	IsolateSnapshotFromFieldState(snapshot);
+	snapshot.clear_buffs();
+	snapshot.clear_routing();
+	snapshot.clear_table_fingerprint();
+	snapshot.set_ai_controlled(true);
+	snapshot.set_team_index(1);
+	LOG_INFO << "[PlayerBattle] Garrison snapshot captured: player_id=" << playerId << " level=" << snapshot.level()
+			 << " pets=" << snapshot.pets_size() << " bytes=" << snapshot.ByteSizeLong();
 }
 
 void PlayerBattleSystem::CancelBattlePrepare(const ::CancelBattlePrepareRequest& request)

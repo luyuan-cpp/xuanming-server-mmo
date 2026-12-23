@@ -556,10 +556,10 @@ func TestChangeKindLabelIsBounded(t *testing.T) {
 		"funds_changed": {}, "level_up": {}, "announcement_changed": {},
 		"activity_changed": {}, "delivery_done": {}, "renamed": {}, "war_updated": {},
 		"emblem_changed": {}, "emblem_unlock_not_charged": {}, "war_bounty_activated": {},
-		"war_bounty_escrow_failed": {}, "war_credit_not_delivered": {}, "other": {},
+		"war_bounty_escrow_failed": {}, "war_credit_not_delivered": {}, "emblem_unlock_refunding": {}, "other": {},
 	}
 
-	const lastKind = int(pb.GuildChangeKind_GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DELIVERED)
+	const lastKind = int(pb.GuildChangeKind_GUILD_CHANGE_KIND_EMBLEM_UNLOCK_REFUNDING)
 	named := make(map[string]struct{})
 	for kind := 0; kind <= lastKind; kind++ {
 		label := changeKindLabel(pb.GuildChangeKind(kind))
@@ -683,7 +683,7 @@ func TestValidateGuildTables(t *testing.T) {
 		},
 		{
 			name:         "每帮待审上限越界",
-			rule:         brokenRule(func(r *tablepb.GuildRuleTable) { r.MaxPendingApplicationsPerGuild = 501 }),
+			rule:         brokenRule(func(r *tablepb.GuildRuleTable) { r.MaxPendingApplicationsPerGuild = maxPendingPerGuild + 1 }),
 			levels:       legalGuildLevels(),
 			wantContains: "max_pending_applications_per_guild",
 		},

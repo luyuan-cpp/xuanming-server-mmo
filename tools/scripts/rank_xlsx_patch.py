@@ -57,7 +57,7 @@ LIMITER_METHODS = {
 def resolve_message_ids() -> dict[str, int]:
     """方法名 -> 消息号。查不到就中止 —— 此时还没有打开过 xlsx,什么都不会写。"""
     if not MESSAGE_ID_TXT.is_file():
-        fail(f"找不到 {rel(MESSAGE_ID_TXT)} —— 消息号表由全量 proto-gen 生成,先跑 proto-gen。未写任何文件。")
+        fail(f"{rel(MESSAGE_ID_TXT)} not found -- the message ID table comes from the full proto-gen; run proto-gen first. No files were written.")
     ids: dict[str, int] = {}
     owner: dict[int, str] = {}
     for line_no, line in enumerate(MESSAGE_ID_TXT.read_text(encoding="utf-8").splitlines(), start=1):
@@ -66,15 +66,15 @@ def resolve_message_ids() -> dict[str, int]:
             continue
         number, sep, key = line.partition("=")
         if not sep or not number.isdigit():
-            fail(f"{MESSAGE_ID_TXT.name}:{line_no} 不是 `<号>=<服务名+方法名>` 形状:{line!r}")
+            fail(f"{MESSAGE_ID_TXT.name}:{line_no} is not of the form `<id>=<service name + method name>`: {line!r}")
         if key in ids or int(number) in owner:
-            fail(f"{MESSAGE_ID_TXT.name}:{line_no} 的 {line!r} 重复(同名或同号)—— 消息号表坏了,先修。未写任何文件。")
+            fail(f"{MESSAGE_ID_TXT.name}:{line_no}: {line!r} repeats a name or an ID -- the message ID table is broken; fix it first. No files were written.")
         ids[key] = int(number)
         owner[int(number)] = key
     missing = [LIMITER_SERVICE + m for m in LIMITER_METHODS if LIMITER_SERVICE + m not in ids]
     if missing:
-        fail(f"{MESSAGE_ID_TXT.name} 里找不到 {missing} —— 含 rank 的全量 proto-gen 还没跑(或没跑成功),消息号未定,"
-             f"现在不能填档位。未写任何文件。")
+        fail(f"{MESSAGE_ID_TXT.name} does not contain {missing} -- the full proto-gen including rank has not run (or failed), so the message IDs are not settled "
+             f"and the tiers cannot be filled in yet. No files were written.")
     return {m: ids[LIMITER_SERVICE + m] for m in LIMITER_METHODS}
 
 
@@ -89,7 +89,7 @@ def cmd_message_limiter(dry_run: bool) -> None:
     header = header_cells(ws)
     for name in LIMITER_COLUMNS:
         if name not in header:
-            fail(f"{LIMITER_XLSX.name} 第 1 行找不到列 {name!r},实际表头 {list(header)}")
+            fail(f"{LIMITER_XLSX.name} row 1 has no column {name!r}; actual header {list(header)}")
 
     existing: dict[int, tuple] = {}
     last_data_row = DATA_BEGIN_ROW - 1
@@ -98,9 +98,9 @@ def cmd_message_limiter(dry_run: bool) -> None:
         if value is None or value == "":
             continue
         if isinstance(value, bool) or not isinstance(value, (int, float)) or int(value) != value:
-            fail(f"{LIMITER_XLSX.name} 第 {row_idx} 行的 id 不是整数:{value!r}")
+            fail(f"{LIMITER_XLSX.name} row {row_idx}: id is not an integer: {value!r}")
         if int(value) in existing:
-            fail(f"{LIMITER_XLSX.name} 里消息号 {int(value)} 出现了两次(第 {row_idx} 行)—— 先修表")
+            fail(f"{LIMITER_XLSX.name} has message ID {int(value)} twice (row {row_idx}) -- fix the table first")
         existing[int(value)] = tuple(ws.cell(row=row_idx, column=header[name]).value for name in LIMITER_COLUMNS[1:])
         last_data_row = row_idx
 
@@ -111,8 +111,8 @@ def cmd_message_limiter(dry_run: bool) -> None:
         if message_id not in existing:
             to_append.append((message_id, method, wanted))
         elif existing[message_id] != wanted:
-            fail(f"消息号 {message_id}({LIMITER_SERVICE}{method})在表里已有一行 {existing[message_id]},"
-                 f"与要写的 {wanted} 不同 —— 先确认那一行是谁的,本脚本不覆盖。未写任何文件。")
+            fail(f"message ID {message_id} ({LIMITER_SERVICE}{method}) already has a row {existing[message_id]} in the table, "
+                 f"different from the wanted {wanted} -- find out whose row it is first; this script does not overwrite it. No files were written.")
 
     if not to_append:
         print(f"[ALREADY CURRENT] All {len(message_ids)} rank message IDs exist in the table; file unchanged.")
@@ -144,13 +144,13 @@ def self_check() -> None:
     """常量表自检。"""
     for method, tier in LIMITER_METHODS.items():
         if not isinstance(tier, int) or tier <= 0:
-            fail(f"内部错误:{method} 的档位必须是正整数")
+            fail(f"internal error: the tier of {method} must be a positive integer")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=tuple(COMMANDS))
-    parser.add_argument("--dry-run", action="store_true", help="只打印将要做什么,不写文件")
+    parser.add_argument("--dry-run", action="store_true", help="print what would be done without writing files")
     args = parser.parse_args()
     self_check()
     COMMANDS[args.command](args.dry_run)

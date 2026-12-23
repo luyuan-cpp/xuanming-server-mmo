@@ -60,11 +60,13 @@ const (
 
 // seedRequestRow 直写一条指定状态与 updated_ms 的申请行。
 // 直写而不是走业务路径:业务路径写的 updated_ms 永远是"现在",造不出"7 天前"。
+// work_shard 照生产的 upsert 写发起方的片号:清理按这一列找行,夹具留成 0 的话所有行都算第 0 片。
+// 生产入口真的这样写,由 TestSweep_ProductionWritePathStoresTheSweepShard 另验。
 func seedRequestRow(t *testing.T, ctx context.Context, db *sql.DB, from, to uint64, status int64, updatedMs int64) {
 	t.Helper()
 	_, err := db.ExecContext(ctx,
-		`INSERT INTO friend_request (from_player_id, to_player_id, request_time_ms, status, updated_ms)
-		 VALUES (?, ?, ?, ?, ?)`, from, to, updatedMs, status, updatedMs)
+		`INSERT INTO friend_request (from_player_id, to_player_id, request_time_ms, status, updated_ms, work_shard)
+		 VALUES (?, ?, ?, ?, ?, ?)`, from, to, updatedMs, status, updatedMs, workshard.ShardOf(from))
 	require.NoError(t, err)
 }
 
@@ -667,7 +669,7 @@ func TestSweep_ShardFilterLimitsTerminalRequestsToOwnedShards(t *testing.T) {
 	assert.Zero(t, requestRowCount(t, ctx, db, shardThreeB, 46102))
 	assert.Equal(t, int64(1), requestRowCount(t, ctx, db, shardFive, 46103), "别的副本负责的第 5 片一行都不许碰")
 
-	// 一片都不负责(成员表里有别的副本、本副本还没注册):SQLFilter 给恒假条件,什么都不数、不删。
+	// 一片都不负责(成员表里有别的副本、本副本还没注册):SQLShardColumnFilter 给恒假条件,什么都不数、不删。
 	pending, deleted, err = repo.SweepTerminalRequests(ctx, testSweepModeDelete, retentionDays, 1000, nowMs, ownsOnly())
 	require.NoError(t, err)
 	assert.Zero(t, pending)
@@ -679,6 +681,49 @@ func TestSweep_ShardFilterLimitsTerminalRequestsToOwnedShards(t *testing.T) {
 	assert.Equal(t, int64(1), pending)
 	assert.Equal(t, int64(1), deleted, "第 5 片的负责副本删它自己的那一行")
 	assert.Zero(t, totalRequestRows(t, ctx, db))
+}
+
+// TestSweep_ProductionWritePathStoresTheSweepShard:清理按存下来的片号(work_shard)找行,写路径写错这一列,
+// 行就归到别的片、甚至哪一片都不归。走真实入口发申请,核片号等于发起方 id % 64;再把它改成过期的终态行,
+// 只有发起方那一片的副本数得到、删得掉。
+func TestSweep_ProductionWritePathStoresTheSweepShard(t *testing.T) {
+	db, ctx := openFriendTestDB(t)
+	repo, _ := newFriendTestRepo(t, db)
+
+	const target = uint64(46301)
+	const retentionDays = 7
+	nowMs := time.Now().UnixMilli()
+	storedShard := func(from uint64) int64 {
+		return mustCount(t, ctx, db, "SELECT work_shard FROM friend_request WHERE from_player_id=? AND to_player_id=?", from, target)
+	}
+	setRejected := func(updatedMs int64) {
+		_, err := db.ExecContext(ctx,
+			"UPDATE friend_request SET status=?, updated_ms=? WHERE from_player_id=? AND to_player_id=?",
+			testStatusRejected, updatedMs, shardThreeA, target)
+		require.NoError(t, err)
+	}
+
+	require.NoError(t, callAddFriend(ctx, repo, shardThreeA, target, defaultTestLimits()))
+	assert.Equal(t, int64(3), storedShard(shardThreeA), "插入时必须把发起方的片号写进 work_shard")
+	require.NoError(t, callAddFriend(ctx, repo, shardFive, target, defaultTestLimits()))
+	assert.Equal(t, int64(5), storedShard(shardFive), "片号按发起方算,与接收方无关")
+
+	// 被拒之后重新申请:撞主键走 UPDATE 分支,片号不动。
+	setRejected(nowMs)
+	require.NoError(t, callAddFriend(ctx, repo, shardThreeA, target, defaultTestLimits()))
+	assert.Equal(t, int64(3), storedShard(shardThreeA))
+
+	setRejected(nowMs - int64(retentionDays)*testDayMs - testDayMs)
+	pending, deleted, err := repo.SweepTerminalRequests(ctx, testSweepModeDelete, retentionDays, 1000, nowMs, ownsOnly(5))
+	require.NoError(t, err)
+	assert.Zero(t, pending, "别的片的副本数不到这一行(第 5 片那一行还是 pending,不在清理范围)")
+	assert.Zero(t, deleted)
+
+	pending, deleted, err = repo.SweepTerminalRequests(ctx, testSweepModeDelete, retentionDays, 1000, nowMs, ownsOnly(3))
+	require.NoError(t, err)
+	assert.Equal(t, int64(1), pending)
+	assert.Equal(t, int64(1), deleted, "发起方那一片的副本删掉它")
+	assert.Zero(t, requestRowCount(t, ctx, db, shardThreeA, target))
 }
 
 // TestSweep_MissingUpdatedMsGuardIsNotSharded:"updated_ms 为 0 就拒删"的保险看全表,不看本副本的片。

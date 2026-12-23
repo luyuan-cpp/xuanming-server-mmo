@@ -60,14 +60,46 @@ func TestAssetTablesShape(t *testing.T) {
 			"PRIMARY":                        {[]string{"player_id", "purchase_op_id"}, true},
 			"idx_guild_emblem_refund_owed_0": {[]string{"created_ms"}, false},
 		},
-		// 追杀令(r2-gw#7):_4 给预扣指令终结按 escrow_op_id 定位,_3 给到期收尾与终态清理按到期时刻取候选。
+		// 追杀令(r2-gw#7):_4 给预扣指令终结按 escrow_op_id 定位,_3 给到期收尾与终态清理按到期时刻取候选(片号列打头,2026-12-22)。
 		"guild_war_bounty": {
 			"PRIMARY":                {[]string{"bounty_id"}, true},
 			"idx_guild_war_bounty_0": {[]string{"target_player_id", "status"}, false},
 			"idx_guild_war_bounty_1": {[]string{"issuer_guild_id", "status"}, false},
 			"idx_guild_war_bounty_2": {[]string{"zone_id", "status", "expires_at_ms"}, false},
-			"idx_guild_war_bounty_3": {[]string{"status", "expires_at_ms"}, false},
+			"idx_guild_war_bounty_3": {[]string{"work_shard", "status", "expires_at_ms"}, false},
 			"idx_guild_war_bounty_4": {[]string{"escrow_op_id"}, false},
+		},
+		// 战况总览的几份读(2026-12-22):宿敌一对帮会一行,两列帮会号各一条索引;战书两边各一条;连胜榜与挂牌名单各自排好序。
+		"guild_war_rivalry": {
+			"PRIMARY":                 {[]string{"guild_id_low", "guild_id_high"}, true},
+			"idx_guild_war_rivalry_0": {[]string{"guild_id_low", "week_key"}, false},
+			"idx_guild_war_rivalry_1": {[]string{"guild_id_high", "week_key"}, false},
+		},
+		"guild_war_feud": {
+			"PRIMARY":              {[]string{"feud_id"}, true},
+			"idx_guild_war_feud_0": {[]string{"issuer_guild_id", "status", "created_at_ms"}, false},
+			"idx_guild_war_feud_1": {[]string{"target_guild_id", "status", "created_at_ms"}, false},
+		},
+		"guild_war_player_state": {
+			"PRIMARY":                      {[]string{"player_id"}, true},
+			"idx_guild_war_player_state_0": {[]string{"zone_id", "open_challenge", "updated_ms"}, false},
+			"idx_guild_war_player_state_1": {[]string{"zone_id", "streak_count", "updated_ms"}, false},
+		},
+		// 按保留期清理的几张(2026-12-22):清理与到期收尾用的索引以片号列打头。
+		"guild_war_battle": {
+			"PRIMARY":                {[]string{"battle_id"}, true},
+			"idx_guild_war_battle_0": {[]string{"attacker_guild_id", "finished_at_ms"}, false},
+			"idx_guild_war_battle_1": {[]string{"defender_guild_id", "finished_at_ms"}, false},
+			"idx_guild_war_battle_2": {[]string{"attacker_guild_id", "defender_guild_id", "finished_at_ms"}, false},
+			"idx_guild_war_battle_3": {[]string{"work_shard", "finished_at_ms"}, false},
+		},
+		"guild_jianghu_grudge_applied": {
+			"PRIMARY":                            {[]string{"battle_id"}, true},
+			"idx_guild_jianghu_grudge_applied_0": {[]string{"work_shard", "applied_ms"}, false},
+		},
+		"guild_trial_lobby": {
+			"PRIMARY":                 {[]string{"lobby_id"}, true},
+			"idx_guild_trial_lobby_0": {[]string{"work_shard", "state", "due_ms"}, false},
 		},
 	}
 

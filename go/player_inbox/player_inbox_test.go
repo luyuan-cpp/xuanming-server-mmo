@@ -81,7 +81,7 @@ func TestResolveMatchProducerDoesNotRefuseStartup(t *testing.T) {
 			if tc.wantReady {
 				return
 			}
-			s := server.NewPlayerInboxServer(nil, time.Second, nil, producer)
+			s := server.NewPlayerInboxServer(nil, time.Second, server.SceneCaller{}, producer)
 			req := &inboxpb.BattleSettlementInboxRequest{PlayerId: 11, BattleId: 21}
 			if _, err := s.EnqueueBattleSettlement(context.Background(), req); status.Code(err) != codes.Unavailable {
 				t.Fatalf("EnqueueBattleSettlement 应回 Unavailable: %v", err)
@@ -232,5 +232,62 @@ func TestEnsureSchema(t *testing.T) {
 	plan = &fakeSchemaRunner{}
 	if err := ensureSchema(context.Background(), nil, planOnly, plan.run); err != nil || plan.calls != 1 {
 		t.Fatalf("plan 干净应通过并只跑一次 plan: err=%v plan=%d", err, plan.calls)
+	}
+}
+
+// missingIndexMessage 是缺索引那一项的文案样本。判断只按结构化类别,文案只用来核对错误里带上了原文。
+const missingIndexMessage = "missing index (not created automatically): table player_inbox_stream lacks index idx_player_inbox_stream_0 declared in proto"
+
+// missingIndexReport 是 schemamigrate 报出一条缺普通索引时的报告形状:结构化项进 Findings,同一条文案进 Warnings。
+func missingIndexReport() schemamigrate.Report {
+	return schemamigrate.Report{
+		Warnings: []string{missingIndexMessage},
+		Findings: []schemamigrate.Finding{{Kind: schemamigrate.FindingMissingIndex,
+			Table: "player_inbox_stream", Index: "idx_player_inbox_stream_0", Message: missingIndexMessage}},
+	}
+}
+
+// TestMissingIndexIsBlocking 钉住「缺普通索引即拒启」在 player_inbox 的落实(2026-12-18 补齐,与 friend / guild / mail / rank / trade / payment 同一口径)。
+// schemamigrate 对已存在的表不补建普通索引、只记 Warning,而 Warning 不进 Clean() 也不进 ExitCode:
+// 不升级的话常驻带着缺索引的表起来,按分片取行退化成整片扫描;-migrate 的 Job 也绿着结束。
+func TestMissingIndexIsBlocking(t *testing.T) {
+	logtest.Discard(t)
+	err := missingIndexError(missingIndexReport())
+	if err == nil || !strings.Contains(err.Error(), missingIndexMessage) || !strings.Contains(err.Error(), data.DatabaseName) {
+		t.Fatalf("缺索引必须返回带告警原文与库名的错误: %v", err)
+	}
+	// 判断只看结构化类别:多余列告警、只有文案没有缺索引项的报告都不拒启。
+	extraColumn := schemamigrate.Report{Warnings: []string{"extra column"},
+		Findings: []schemamigrate.Finding{{Kind: schemamigrate.FindingExtraColumn, Table: "player_inbox_stream", Column: "legacy_col", Message: "extra column"}}}
+	if missingIndexError(extraColumn) != nil || missingIndexError(schemamigrate.Report{Warnings: []string{missingIndexMessage}}) != nil {
+		t.Fatal("没有缺索引项的报告不得拒启")
+	}
+
+	no := false
+	plan := &fakeSchemaRunner{report: missingIndexReport()}
+	if err := ensureSchema(context.Background(), nil, config.Config{Schema: config.SchemaConf{AutoMigrate: &no}}, plan.run); err == nil {
+		t.Fatal("常驻启动遇到缺索引必须拒启")
+	}
+
+	openMySQL := func(config.MySQLConf) (*sql.DB, error) {
+		// sql.Open 只创建连接池;假 Up 不发查询,整个测试不连接数据库。
+		return sql.Open("mysql", "test@tcp(127.0.0.1:1)/"+data.DatabaseName)
+	}
+	for _, tc := range []struct {
+		name   string
+		report schemamigrate.Report
+		err    error
+		want   int
+	}{
+		{name: "干净", want: schemamigrate.ExitOK},
+		{name: "只有多余列告警照常成功", report: extraColumn, want: schemamigrate.ExitOK},
+		{name: "缺索引升级成需人工", report: missingIndexReport(), want: schemamigrate.ExitManual},
+		// 迁移本身已经失败时,缺索引不得把退出码改成 4:失败(1)比需人工(4)更要紧。
+		{name: "出错且缺索引仍按出错", report: missingIndexReport(), err: errors.New("ddl failed"), want: schemamigrate.ExitFailed},
+	} {
+		up := &fakeSchemaRunner{report: tc.report, err: tc.err}
+		if got := runMigration(config.Config{}, false, openMySQL, up.run); got != tc.want || up.calls != 1 {
+			t.Fatalf("%s: 退出码应为 %d,实际 %d(Up 跑了 %d 次)", tc.name, tc.want, got, up.calls)
+		}
 	}
 }

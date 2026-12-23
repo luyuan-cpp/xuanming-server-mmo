@@ -114,8 +114,10 @@ func (c LoopConfig) validateAbandon() error {
 // Abandoner 是 Store 的**可选**能力:自动放弃。没实现它,AbandonOnce 不运行。
 type Abandoner interface {
 	// ListAbandonCandidates 非加锁读:status=PENDING 且 created_ms < createdBeforeMs 且 op_id > afterOpID,
-	// 按 op_id 升序,只回主键,条数 <= limit。它只给候选,真正的判定在持租约之后逐行复核。
-	ListAbandonCandidates(ctx context.Context, createdBeforeMs, afterOpID uint64, limit int) ([]uint64, error)
+	// 按 op_id 升序,只回主键(OpKey),条数 <= limit。它只给候选,真正的判定在持租约之后逐行复核。
+	// {op} 表按 player_id 分区时这是一次有意的多分区读:自动放弃只在当选的那一个副本上、每个 AbandonInterval 跑一轮
+	// (RunMaintenance),按 op_id 翻页要看全表,不按片分工。
+	ListAbandonCandidates(ctx context.Context, createdBeforeMs, afterOpID uint64, limit int) ([]OpKey, error)
 
 	// Abandon 在**一个事务**里(建议包 WithTxRetry)按业务锁序加锁 →
 	//   UPDATE {op} SET status=<abandoned>, lease_until_ms=0, next_attempt_ms=?, updated_ms=?
@@ -222,11 +224,11 @@ func (l *Loop) AbandonOnce(ctx context.Context, nowMs uint64) (int, error) {
 	l.abandonCursor = nextAbandonCursor(ids, l.cfg.AbandonBatch)
 
 	abandoned := 0
-	for _, opID := range ids {
+	for _, key := range ids {
 		if ctx.Err() != nil {
 			break
 		}
-		if l.abandonOne(ctx, ab, opID, cutoffMs, nowMs) {
+		if l.abandonOne(ctx, ab, key, cutoffMs, nowMs) {
 			abandoned++
 		}
 	}
@@ -238,14 +240,14 @@ func (l *Loop) AbandonOnce(ctx context.Context, nowMs uint64) (int, error) {
 }
 
 // nextAbandonCursor:本页不满说明已经翻到底,下一轮从头开始;否则从本页最大的 op_id 之后接着翻。
-func nextAbandonCursor(ids []uint64, batch int) uint64 {
+func nextAbandonCursor(ids []OpKey, batch int) uint64 {
 	if len(ids) < batch {
 		return 0
 	}
 	var maxID uint64
 	for _, id := range ids {
-		if id > maxID {
-			maxID = id
+		if id.OpID > maxID {
+			maxID = id.OpID
 		}
 	}
 	return maxID
@@ -288,8 +290,8 @@ func (l *Loop) abandonCutoffMs(nowMs uint64) uint64 {
 
 // abandonOne 处理一个候选,返回是否放弃了它。持租约之后的每一条出口要么终结这一行,
 // 要么 ReleaseLease 把租约还回去。
-func (l *Loop) abandonOne(ctx context.Context, ab Abandoner, opID, cutoffMs, nowMs uint64) bool {
-	op, claimed := l.claim(ctx, opID)
+func (l *Loop) abandonOne(ctx context.Context, ab Abandoner, key OpKey, cutoffMs, nowMs uint64) bool {
+	op, claimed := l.claim(ctx, key)
 	switch claimed {
 	case claimOK:
 	case claimFailed:

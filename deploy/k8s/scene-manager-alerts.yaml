@@ -325,6 +325,35 @@ spec:
               不会自愈是有意的:拿不准的那一条可能正是被判死的节点,跳过它就可能接管一个活着的持有者。
             runbook_url: docs/design/cross-zone-scene-travel.md
 
+        # 撤销已不存在的 GameServer 上的场景节点登记(Agones 部署;设计文档 §11.10,go/scene_manager/internal/logic/agones_gone_registration.go)。
+        # 本 zone 的领导者每 10 秒列一次本 zone 的 GameServer,只有完整的列表(result="complete")才拿来判;其余取值这一轮判不了,
+        # scene 崩溃后它上面的玩家退回等租约过期(约 80～90 秒)。偶尔一轮判不了下一轮就好:窗口 5m 里一份完整列表都没有、再持续 10m 才响。
+        # 这条路在真实集群里会静默失效(2026-12-19 查出的选择器标签键、RBAC 动词都是这一类),所以要告警。只有开了
+        # Agones.RevokeGoneGameServerRegistrations 的部署才有这个序列;不预建:判不了时每 10 秒加一次,第一次跳变之后的增量看得到。
+        # 指标名、标签名与取值由 tools/scripts/tests/scene_manager_agones_gone_registration_contract.tests.ps1 核对。
+        - alert: SceneManagerAgonesGameServerEvidenceUnusable
+          expr: |
+            sum by (zone_id, result) (increase(scene_manager_agones_gameserver_evidence_total{result!="complete"}[5m])) > 0
+              unless on (zone_id) sum by (zone_id) (increase(scene_manager_agones_gameserver_evidence_total{result="complete"}[5m])) > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "zone {{ $labels.zone_id }} 的 GameServer 列表连续 15 分钟不能当证据(result={{ $labels.result }}),scene 崩溃后要等租约过期才能接管"
+            description: |
+              Agones 部署里 scene 进程崩溃后,本 zone 的领导者要拿一份完整的 GameServer 列表作证据,才能提前撤销它在 etcd 的登记。
+              列表不能用时撤销整体停下:不会撤错,只会撤得慢,崩溃节点上的玩家约 80～90 秒进不去(能用时约 70 秒)。按 result 查:
+              1. list_failed:请求失败。先看 scene-manager 的 Pod 是不是用 serviceAccountName: scene-manager、Role scene-manager-agones
+                 有没有 gameservers 的 list(kubectl auth can-i list gameservers.agones.dev -n <zone ns>
+                 --as=system:serviceaccount:<zone ns>:scene-manager),再看 Pod 到 API Server 的网络。
+              2. empty:一台也没选到。kubectl get gs -n <zone ns> -l mmorpg.io/zone-id=<zone id>;没有就是 Fleet 不在、缩到了 0,
+                 或模板上的 zone-id 标签对不上;也看 Pod 的 POD_NAMESPACE 是不是 Fleet 所在的命名空间。
+              3. missing_pod_ip:有 GameServer 还没有 PodIP。通常是扩容时 GameServer 调度不上(集群满了),kubectl get gs 看卡在
+                 Scheduled / Creating 的那台;也可能是 Agones 版本太老,status.addresses 里没有 PodIP。
+              日志搜 "[AgonesGoneRegistration] GameServer list is not usable as evidence"(结论变了才打一行),list_failed 时行尾 err= 是请求的
+              错误原文。修好之后下一轮就恢复(打一行 "is usable as evidence"),不用重启。
+            runbook_url: docs/design/cross-zone-scene-travel.md
+
         - alert: SceneManagerLoadRefreshFailing
           expr: |
             sum(increase(scene_manager_load_refresh_total{outcome=~"read_failed|write_failed"}[10m])) > 0

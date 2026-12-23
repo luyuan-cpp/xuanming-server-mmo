@@ -334,6 +334,32 @@ const etcdserverpb::RangeResponse *EtcdHelper::TxnConflictListing(const etcdserv
 	return &reply.responses(0).response_range();
 }
 
+void EtcdHelper::ReadPrefix(const std::string &prefix, TxnCompletion done)
+{
+	etcdserverpb::TxnRequest txn;
+	auto &range = *txn.add_success()->mutable_request_range();
+	range.set_key(prefix);
+	std::string rangeEnd = prefix;
+	rangeEnd.back() += 1; // last char + 1
+	range.set_range_end(rangeEnd);
+
+	SendRegistrationTxn(txn, std::move(done));
+}
+
+void EtcdHelper::QueryLease(int64_t leaseId, EtcdRegistrationCompletion<etcdserverpb::LeaseTimeToLiveResponse> done)
+{
+	etcdserverpb::LeaseTimeToLiveRequest request;
+	request.set_id(leaseId);
+	request.set_keys(true);
+
+	if (auto *transport = ActiveTransport("LeaseTimeToLive"))
+	{
+		transport->LeaseTimeToLive(request, std::move(done));
+		return;
+	}
+	done(std::nullopt);
+}
+
 void EtcdHelper::RevokeLeaseAndCleanup(int64_t leaseId)
 {
 	etcdserverpb::LeaseRevokeRequest request;

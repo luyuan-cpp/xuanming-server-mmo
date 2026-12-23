@@ -43,6 +43,10 @@ type DungeonRound_limitComp struct {
 	Value uint32
 }
 
+type DungeonScale_by_entry_levelComp struct {
+	Value uint32
+}
+
 type DungeonMonsterComp struct {
 	Values []uint32
 }
@@ -81,6 +85,10 @@ func MakeDungeonDifficultyComp(row *pb.DungeonTable) DungeonDifficultyComp {
 
 func MakeDungeonRound_limitComp(row *pb.DungeonTable) DungeonRound_limitComp {
 	return DungeonRound_limitComp{Value: row.RoundLimit}
+}
+
+func MakeDungeonScale_by_entry_levelComp(row *pb.DungeonTable) DungeonScale_by_entry_levelComp {
+	return DungeonScale_by_entry_levelComp{Value: row.ScaleByEntryLevel}
 }
 
 func MakeDungeonMonsterComp(row *pb.DungeonTable) DungeonMonsterComp {

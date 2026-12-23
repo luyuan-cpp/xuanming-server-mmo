@@ -130,7 +130,7 @@ var (
 		Namespace: "guild",
 		Subsystem: "economy",
 		Name:      "requests_total",
-		Help:      "帮会经济 RPC 的结果。rpc: get_donate_options / donate / upgrade / get_shop / buy_shop_goods;result 为固定集合(见 economy_logic.go)。",
+		Help:      "Guild economy RPC results by rpc (get_donate_options|donate|upgrade|get_shop|buy_shop_goods) and result (a fixed set, see economy_logic.go).",
 		Labels:    []string{"rpc", "result"},
 	})
 
@@ -138,7 +138,7 @@ var (
 		Namespace: "guild",
 		Subsystem: "asset",
 		Name:      "sync_skipped_total",
-		Help:      "请求剩余预算不足、跳过同步投递的次数(行在租约到期后由重投循环接手)。持续上升说明预留事务或发号偏慢。",
+		Help:      "Synchronous deliveries skipped because the request's remaining budget was too small, by kind (the redelivery loop takes the row over once its lease expires). A steady rise means the reserve transaction or ID allocation is slow.",
 		Labels:    []string{"kind"},
 	})
 )
@@ -437,7 +437,8 @@ func (l *GuildLogic) deliverNow(ctx context.Context, eco *EconomyDeps, op asseto
 // 库枚举将来加值时,客户端枚举未必跟着加)。
 //
 // reason 的取法(05 §5.6):PENDING 取 last_reason(最近一次暂时原因,如战斗中 / 背包满);
-// 终态取 reason_tip_id(只有 REJECTED 非 0)。未知状态回 UNSPECIFIED,由调用方记 ERROR。
+// 终态取 reason_tip_id:REJECTED 是拒绝原因;APPLIED 只有一种情形非 0 —— 徽记买断扣到了账、徽记却没置上,
+// 值是没置上的原因(data 的 terminate 写)。未知状态回 UNSPECIFIED,由调用方记 ERROR。
 //
 // 库内的 ABANDONED(超 180 天自动放弃,落地恢复 §6.3)不是客户端契约:映射成已有的 ABORTED("超时或人工撤销"),
 // 不新增客户端枚举、不新增 tip。它的 reason_tip_id 恒为 0,与 ABORTED 一致。
@@ -508,8 +509,9 @@ func donationRejectTip(order pb.GuildAssetOrderStatus, reason uint32) *base.TipI
 //
 // 回读失败或行不存在都按"结算中"展示:行已提交、带着租约,最坏也会被重投循环接手;
 // 把一次回读失败报成 RPC 失败,玩家会以为没扣钱而再点一次(05 §5.32 W14)。
-func (l *GuildLogic) settledView(ctx context.Context, eco *EconomyDeps, opID uint64) (pb.GuildAssetOrderStatus, uint32) {
-	st, found, err := eco.Repo.OpState(ctx, opID)
+func (l *GuildLogic) settledView(ctx context.Context, eco *EconomyDeps, key assetop.OpKey) (pb.GuildAssetOrderStatus, uint32) {
+	opID := key.OpID
+	st, found, err := eco.Repo.OpState(ctx, key)
 	if err != nil {
 		logx.Errorf("[GuildEconomy] read op state failed, showing pending op_id=%d: %v", opID, err)
 		return pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_PENDING, 0
@@ -666,7 +668,7 @@ func pendingViewLimit() int { return int(assetop.DefaultLimits.MaxPending) }
 //     WAR_CREDIT_NOT_DELIVERED —— 只发 DELIVERY_DONE 的话,玩家重拉背包什么也没多,不知道这笔没到。
 //   - 未知 kind 记 ERROR 不推 —— 推一个猜出来的类型,客户端会去拉错的页面。
 //   - EMBLEM_UNLOCK 与 BOUNTY_ESCROW 是例外,整段交给各自的收尾函数,理由写在那里:帮徽买断到账改的是**帮会**的徽记,
-//     要告诉全帮(同步投递路径也要),没扣成要告诉下单人(afterEmblemUnlockFinalized);追杀令托管的结局有生效、
+//     要告诉全帮(同步投递路径也要),没扣成、扣了却没解锁只告诉下单人(afterEmblemUnlockFinalized);追杀令托管的结局有生效、
 //     作废两种,各推各的类型给发布人(afterBountyEscrowFinalized)。
 //
 // 推送至多一次、失败不影响终结(push.go 纪律);它跑在 Store 提交之后,不能 panic。
@@ -946,7 +948,7 @@ func (l *GuildLogic) donateOnce(ctx context.Context, eco *EconomyDeps, req *pb.D
 		LeaseToken:    token,
 	}, assetKindDonate)
 
-	order, reason := l.settledView(ctx, eco, opID)
+	order, reason := l.settledView(ctx, eco, assetop.OpKey{OpID: opID, PlayerID: playerID})
 	return &pb.DonateToGuildResponse{
 		ErrorMessage: donationRejectTip(order, reason),
 		Donation: &pb.GuildDonationView{
@@ -1180,7 +1182,7 @@ func (l *GuildLogic) buyOnce(ctx context.Context, eco *EconomyDeps, req *pb.BuyG
 		LeaseToken: token,
 	}, assetKindShop)
 
-	order, reason := l.settledView(ctx, eco, opID)
+	order, reason := l.settledView(ctx, eco, assetop.OpKey{OpID: opID, PlayerID: playerID})
 	resp := &pb.BuyGuildShopGoodsResponse{
 		Order: &pb.GuildShopOrderView{
 			OpId:             opID,

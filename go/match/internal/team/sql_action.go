@@ -151,9 +151,10 @@ func loadSQLAction(ctx context.Context, tx *sql.Tx, action *sqlAction) (*teampb.
 	return response, nil
 }
 
-func writeSQLAction(ctx context.Context, tx *sql.Tx, action *sqlAction, response *teampb.TeamResponse, stamp uint64) error {
+// writeSQLAction 在本事务里写下这次操作的回执并把它返回,不记到 action 上:没提交之前它不算数(见 mutateOnce)。
+func writeSQLAction(ctx context.Context, tx *sql.Tx, action *sqlAction, response *teampb.TeamResponse, stamp uint64) (*teampb.TeamResponse, error) {
 	if action == nil {
-		return nil
+		return nil, nil
 	}
 	// 回执保留业务结果与原版本；在线/托管/战斗展示不作为持久事实。
 	stable := proto.Clone(response).(*teampb.TeamResponse)
@@ -172,13 +173,12 @@ func writeSQLAction(ctx context.Context, tx *sql.Tx, action *sqlAction, response
 	}
 	payload, err := proto.MarshalOptions{Deterministic: true}.Marshal(stable)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	_, err = tx.ExecContext(ctx, "INSERT INTO team_action_receipt(actor_id,request_high,request_low,method,payload,owner_account,owner_revision,result,created_ms) VALUES(?,?,?,?,?,?,?,?,?)", action.actor.PlayerId, action.high, action.low, action.method, action.payload, action.actor.OwnerAccount, action.actor.OwnerRevision, payload, stamp)
-	if err == nil {
-		action.committedResponse = stable
+	if _, err = tx.ExecContext(ctx, "INSERT INTO team_action_receipt(actor_id,request_high,request_low,method,payload,owner_account,owner_revision,result,created_ms) VALUES(?,?,?,?,?,?,?,?,?)", action.actor.PlayerId, action.high, action.low, action.method, action.payload, action.actor.OwnerAccount, action.actor.OwnerRevision, payload, stamp); err != nil {
+		return nil, err
 	}
-	return err
+	return stable, nil
 }
 
 func (s *sqlTeamStore) replayAction(ctx context.Context, action *sqlAction) (response *teampb.TeamResponse, err error) {
@@ -226,7 +226,7 @@ func (s *sqlTeamStore) recordNoMutationActionOnce(ctx context.Context, action *s
 	if err != nil {
 		return err
 	}
-	if err = writeSQLAction(ctx, tx, action, response, stamp); err != nil {
+	if _, err = writeSQLAction(ctx, tx, action, response, stamp); err != nil {
 		return err
 	}
 	return tx.Commit()

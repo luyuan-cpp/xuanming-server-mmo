@@ -86,7 +86,7 @@
 | 什么算交手 | 三种来路：① 敌对——一次伤害（`SkillSystem` 的 `DealDamage`，目标没死时），我打的、打我的；② 治疗——一跳真回了血、施法者是别人的治疗（`kBuffTypeHealthRegenerationBasedOnLostHealth`），我治疗的、治疗我的；③ 一起打同一个怪——同在一个 NPC 的仇恨名单里，见下文「仇恨名单」 |
 | 交手时做什么 | 双方互相登记显式来源 `AoiFollowKind::kCombat`（每对最多一份，id 恒为 0），标签 `AoiPriority::kCombat`，脱战计时重新开始。离得再远也互相看得见、收得到对方的移动与技能 |
 | 权重 | `kCombat` 在每张权重表里都高于除 `kPinned` 外的所有标签（`aoi_priority.h` 用 `static_assert` 守住）。满表时交手对象先挤掉别的 |
-| 脱战 | 一对实体 `kCombatDisengageSeconds`（10 秒）没有再交手，双方撤销交手来源，这就是知乎原文的 lazy time。对方仍在附近就照旧按空间来源显示，不发移除 |
+| 脱战 | 一对实体 `kCombatDisengageSeconds`（10 秒）没有再交手，双方撤销交手来源，这就是知乎原文的 lazy time。对方仍在附近就照旧按空间来源显示，不发移除。「战斗」行为状态也等脱战才离开，见 [主角状态互斥](scene-actor-state-sync-and-client-hfsm-boundary.md) §2.1 |
 | 死亡 | 死者的全部交手关系立即结束（`HandleTargetDeath` 调 `CombatEngagementSystem::OnDeath`）；致死的一击不再登记交手 |
 | 离场 | `AoiSystem::OnLeaveScene` 照常清掉全部关注并发一次移除；交手记录在下一次脱战计时里因为不在同一场景而清掉，不再发消息 |
 

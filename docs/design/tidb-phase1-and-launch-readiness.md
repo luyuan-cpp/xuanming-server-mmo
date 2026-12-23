@@ -694,7 +694,7 @@ Redis `FLUSHALL`、etcd、Kafka offset reset 照旧执行。AGENTS §6.2 第 6 �
   - proto 里的 `player_debt`、`rollback_audit`（data_service 的 `TableMessages` 不建它们，`schema.go:1197-1204`）；
   - gateway 的三张表（`gateway_tables.sql:6-35`）。
 - 这些表在 TiDB 上都会建成聚簇主键。它们要么不是单调键，要么不在首日写路径上，所以**不阻塞**。
-- 但必须写明：**禁止用手写 SQL 副本在 TiDB 上预建表。** `go/db/model/mysql_database_table.sql:12-50`，以及 login、player_locator 的两份同类副本，都没有 TiDB 注释，用它们建出来的就是聚簇单调主键。
+- 但必须写明：**禁止用手写 SQL 副本在 TiDB 上预建表。** `go/db/model/mysql_database_table.sql:12-50`，以及 login、player_locator 的两份同类副本，都没有 TiDB 注释，用它们建出来的就是聚簇单调主键。〔2026-12-18 更正：三份副本已删除，建表只走各服务的迁移入口。〕
 
 **#10 细节**
 

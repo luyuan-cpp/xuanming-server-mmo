@@ -100,6 +100,8 @@ type ServiceContext struct {
 	// 启动时装配，随后只读；调用方必须在取得SQL/P锁之前调用。
 	RefreshBattleSettlement func(context.Context, *matchpb.MatchAuthorityTicketRecord) error
 	resultPublisher         *kafka.Writer
+	// RefreshPlayerSettlements 按玩家确认已入箱、还没销账的个人结算,回销账的行数;过户冻结用(logic.RoleFreezeParticipant)。同样在锁外调用。
+	RefreshPlayerSettlements func(context.Context, uint64) (int, error)
 	// GlobalGatherSlots 限制本副本同时备战的成局数(GlobalMatch.GatherSlots)。按池撮合先占槽再提交成局。
 	// 到期终局恢复的翻页游标不挂在这里:它是 match.global.outcome.recover 循环的局部状态(logic/global_outcome_recover.go)。
 	GlobalGatherSlots chan struct{}
@@ -158,6 +160,16 @@ type ServiceContext struct {
 	// SpectateLobby 是观战列表读的 1 秒进程内缓存:三把全服观战索引拆成 16 桶之后,列表读要跨桶合并(spectate_lobby_cache.go)。
 	// 手工构造的单测 ServiceContext 不填时为 nil,列表每次回源。
 	SpectateLobby *SpectateLobbyCache
+	// SpectateRooms 是观战交流与喝彩读成局原件的 2 秒进程内缓存:房间事实开局后不变,每副本每场每 2 秒最多回源一次
+	// (spectate_room_cache.go)。手工构造的单测 ServiceContext 不填时为 nil,每次回源。
+	SpectateRooms *SpectateRoomCache
+	// SpectateCheerFeeds、SpectateChatFeeds 是一场近期喝彩、近期交流的 1 秒进程内缓存:观众轮询读的是它,Redis 的读量只跟副本数走。
+	// 不填时同样每次回源。
+	SpectateCheerFeeds *SpectateRoomCache
+	SpectateChatFeeds  *SpectateRoomCache
+	// SpectateCheers 是锦标赛观战喝彩的读写入口。人气、冷却与近期队列全在 match 私有 Redis,各副本共用一份;
+	// 本副本把同一场的喝彩攒批写,所以一个进程只建这一个。
+	SpectateCheers *tournament.SpectateCheerHub
 
 	// SyncDigest 组队名册提交后给受影响玩家的落地摘要 bump TEAM / TEAM_INVITE
 	// (docs/design/landing-recovery-sync-digest.md §3.3),由 team.NewService 取用。
@@ -300,8 +312,8 @@ func NewServiceContextWithAdmission(c config.Config, writer authoritysql.WriterC
 	if root == nil || relay == nil || root == relay {
 		panic("match real role admission gates not wired")
 	}
-	// keepalive:节点镜像的 watch 不会因为半开连接静默停住(etcdwatch 包注释)。
-	etcdCli, err := clientv3.New(etcdwatch.WithKeepAlive(clientv3.Config{
+	// WithFailover:连着的 etcd 成员坏了会换一个,节点镜像的 watch 不会静默停住(etcdwatch 包注释)。
+	etcdCli, err := clientv3.New(etcdwatch.WithFailover(clientv3.Config{
 		Endpoints:   c.Etcd.Hosts,
 		DialTimeout: 5 * time.Second,
 	}))
@@ -328,10 +340,14 @@ func NewServiceContextWithAdmission(c config.Config, writer authoritysql.WriterC
 		MatchRedis:         matchRds,
 		PlayerRedis:        playerRedis,
 		SpectateLobby:      NewSpectateLobbyCache(time.Now),
+		SpectateRooms:      NewSpectateRoomCache(time.Now, SpectateRoomCacheTTL),
+		SpectateCheerFeeds: NewSpectateRoomCache(time.Now, SpectateFeedCacheTTL),
+		SpectateChatFeeds:  NewSpectateRoomCache(time.Now, SpectateFeedCacheTTL),
 		SyncDigest:         playersync.NewBumper(playersync.NewGoRedisEvaler(playerRedis), "team"),
 		Etcd:               etcdCli,
 		GateCommandBuilder: matchkafka.NewGateCommandBuilder(),
 	}
+	sc.SpectateCheers = tournament.NewSpectateCheerHub(matchRds, sc.PublicPlayerNames)
 
 	kafkaWriteTimeout := time.Duration(c.KafkaWriteTimeoutSeconds) * time.Second
 	if kafkaWriteTimeout <= 0 {
@@ -568,6 +584,9 @@ func NewServiceContextWithAdmission(c config.Config, writer authoritysql.WriterC
 	}
 	sc.RefreshBattleSettlement = func(ctx context.Context, ticket *matchpb.MatchAuthorityTicketRecord) error {
 		return store.RefreshBattleSettlementReceipt(ctx, ticket, resolveInbox, inboxSecret)
+	}
+	sc.RefreshPlayerSettlements = func(ctx context.Context, player uint64) (int, error) {
+		return store.RefreshPlayerSettlementReceipts(ctx, player, resolveInbox, inboxSecret)
 	}
 	var publishers sync.WaitGroup
 	runRankPublisher := func() {
@@ -890,9 +909,20 @@ func (sc *ServiceContext) ActiveTournament() *tournament.Catalog {
 	return tournament.DefaultFallback()
 }
 
-// ActiveTournamentCheers 返回锦标赛观战预设喝彩的读写入口。人气、冷却与近期队列全在 match 私有 Redis,各副本共用一份。
-func (sc *ServiceContext) ActiveTournamentCheers() *tournament.SpectateCheerHub {
-	return tournament.NewSpectateCheerHub(sc.MatchRedis)
+// PublicPlayerNames 批量查角色名。查不到的不在结果里:名字留空下发,客户端按玩家编号显示本地化占位,服务端不拼兜底名。
+// 展示只取既有角色名注册表;在线 session.account 是私有登录账号,不能充当昵称。
+func (sc *ServiceContext) PublicPlayerNames(ctx context.Context, players []uint64) map[uint64]string {
+	if sc.DataServiceClient == nil || len(players) == 0 {
+		return nil
+	}
+	lookup, cancel := context.WithTimeout(ctx, time.Second)
+	defer cancel()
+	response, err := sc.DataServiceClient.BatchGetPlayerName(lookup, &dspb.BatchGetPlayerNameRequest{PlayerIds: players})
+	if err != nil {
+		logx.WithContext(ctx).Errorf("[match] player name lookup failed players=%d: %v", len(players), err)
+		return nil
+	}
+	return response.GetNames()
 }
 
 // ActiveSpectateChat 返回局外人观战交流中枢(优先复用 MatchRedis 跨副本共享,单测未配 Redis 自动退化内存实现)。

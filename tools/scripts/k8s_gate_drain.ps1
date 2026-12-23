@@ -155,9 +155,9 @@ function Get-GateDrainContract {
         # drained 观察窗口的下限(秒),见 Get-RequiredDrainedWindowSeconds。
         MinDrainedWindowSeconds       = 60
         # 删 Pod 后等旧 gate 的 etcd 记录消失的上限:覆盖 bin/etc/base_deploy_config.yaml 的
-        # Etcd.NodeTTLSeconds(180,进程被强杀、租约自然过期的最坏情况)再留 60s。
+        # Etcd.NodeTTLSeconds(60,进程被强杀、租约自然过期的最坏情况)再留 60s。
         # 改 NodeTTLSeconds 时同步改这里(测试钉住它必须更大)。
-        StaleRecordWaitSeconds        = 240
+        StaleRecordWaitSeconds        = 120
         # 旧记录在 etcd 里消失之后、清排空标记之前再等这么久(2026-10-18):login 读 gate 目录用的是进程内
         # list-watch 镜像,watch 卡住时镜像最多晚 go/login/internal/logic/pkg/node/node_cache.go 的
         # cacheStaleAfter(15s)才放弃旧记录;标记清早了,那段时间里 login 会把玩家分到已删 Pod 的陈旧记录上。
@@ -238,11 +238,11 @@ function Invoke-GateDrainProcess {
             # 只杀本次调用及其子进程(凭证插件等),不触碰集群工作负载;清理最多再等 1s。
             try { $process.Kill($true) } catch { }
             $null = $process.WaitForExit(1000)
-            return [pscustomobject]@{ ExitCode = -1; Output = ''; ErrorOutput = "进程超过 ${timeoutMs}ms 未结束"; TimedOut = $true }
+            return [pscustomobject]@{ ExitCode = -1; Output = ''; ErrorOutput = "the process did not exit within ${timeoutMs}ms"; TimedOut = $true }
         }
         # 继承了管道的后台子进程也不能让收尾无限阻塞。
         if (-not [System.Threading.Tasks.Task]::WaitAll([System.Threading.Tasks.Task[]]@($stdout, $stderr), 1000)) {
-            return [pscustomobject]@{ ExitCode = -1; Output = ''; ErrorOutput = '进程输出管道未关闭'; TimedOut = $true }
+            return [pscustomobject]@{ ExitCode = -1; Output = ''; ErrorOutput = 'the process output pipe stayed open'; TimedOut = $true }
         }
         return [pscustomobject]@{ ExitCode = $process.ExitCode; Output = $stdout.Result; ErrorOutput = $stderr.Result; TimedOut = $false }
     } catch {
@@ -260,7 +260,7 @@ function Invoke-GateDrainKubectl {
     )
     $kubectl = Get-Command kubectl -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($null -eq $kubectl) {
-        return [pscustomobject]@{ ExitCode = -1; Output = ''; ErrorOutput = '找不到 kubectl'; TimedOut = $false }
+        return [pscustomobject]@{ ExitCode = -1; Output = ''; ErrorOutput = 'kubectl not found'; TimedOut = $false }
     }
     $allArgs = Get-GateDrainKubectlArgs -Arguments $Arguments -TimeoutSeconds $TimeoutSeconds
     return Invoke-GateDrainProcess -FilePath $kubectl.Source -ArgumentList $allArgs -TimeoutSeconds $TimeoutSeconds
@@ -269,7 +269,7 @@ function Invoke-GateDrainKubectl {
 # 错误输出只留末尾一段:够定位,又不把整屏 kubectl 诊断灌进异常消息。
 function Get-GateDrainErrorTail {
     param([AllowNull()][AllowEmptyString()][string]$Text)
-    if ([string]::IsNullOrWhiteSpace($Text)) { return '<无错误输出>' }
+    if ([string]::IsNullOrWhiteSpace($Text)) { return '<no error output>' }
     $trimmed = $Text.Trim()
     if ($trimmed.Length -le 400) { return $trimmed }
     return '...' + $trimmed.Substring($trimmed.Length - 400)
@@ -1502,7 +1502,7 @@ function Invoke-GateDrain {
     try {
         Assert-GateUnchanged -Login $login -Pod $pod -Record $record
     } catch {
-        $reason = "标记后复核不通过:$($_.Exception.Message)"
+        $reason = "the check after marking failed: $($_.Exception.Message)"
         if (Undo-GateDrainMark -Login $login -NodeId $record.NodeId -Mark $mark) { throw $reason }
         Write-Warning $reason
         return $contract.ExitCodeLeftoverMarks
@@ -1512,8 +1512,8 @@ function Invoke-GateDrain {
     $drained = Wait-GateDrained -Login $login -NodeId $record.NodeId -Record $record -MarkValue $mark.Value `
         -TimeoutSeconds $WaitTimeoutSeconds -PollIntervalSeconds $contract.PollIntervalSeconds
     if ($drained.IdentityLost) {
-        $reason = ("被排空的 gate 进程(node_id={0} uuid={1})已从 etcd 消失:Pod 被替换或进程重启过,标记已不代表这台 gate," +
-            "login 也不会再为它写 drained。中止(不删 Pod);确认新进程注册后重新运行本脚本") -f $record.NodeId, $record.Uuid
+        $reason = ("the gate process being drained (node_id={0} uuid={1}) is gone from etcd: the Pod was replaced or the process restarted, so the mark " +
+            "no longer refers to this gate and login will never write drained for it. Stopping without deleting the Pod; rerun this script once the new process has registered") -f $record.NodeId, $record.Uuid
         if (Undo-GateDrainMark -Login $login -NodeId $record.NodeId -Mark $mark) { throw $reason }
         Write-Warning $reason
         return $contract.ExitCodeLeftoverMarks

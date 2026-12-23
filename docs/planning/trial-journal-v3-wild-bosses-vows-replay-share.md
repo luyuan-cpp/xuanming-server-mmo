@@ -68,7 +68,7 @@
 
 | Bit | 值 | 誓约名 | 权威执行位置 | 战术影响 |
 |---:|---:|---|---|---|
-| `0` | `1` | **禁控硬破** (`kVowBanControl`) | `turn_battle_engine` 复用 `ban_control_skills` 规则（仅对玩家方生效） | 禁用己方一切控制技，纯靠驱散/破盾/防御/爆发过关 |
+| `0` | `1` | **禁控硬破** (`kVowBanControl`) | `turn_battle_engine` 复用 `ban_control_skills` 规则（仅对玩家方生效） | 禁用己方一切控制技，纯靠驱散/破盾/防御/爆发过关；追击被动、子效果带出的控制同样挂不上（2026-12-22 补） |
 | `1` | `2` | **单宝轻装** (`kVowSingleArtifact`) | `turn_battle_engine` 开局装载 `BattleEquipment` 时截断玩家方仅保留 1 号槽法宝 | 放弃双法宝协同，逼迫单核心法宝最优解 |
 | `2` | `4` | **无宠孤剑** (`kVowNoPet`) | `turn_battle_engine` 开局跳过玩家方出战灵宠入场 | 纯人物孤身破阵，极大改变承伤与集火节奏 |
 | `3` | `8` | **紧缩回合** (`kVowTightRounds`) | `turn_battle_engine` 将本局逻辑回合上限压紧为 `max(6, ceil(base_limit * 0.7))`（12→9、15→11、8→6） | 拒绝磨血，必须在更短回合窗口内击杀 |

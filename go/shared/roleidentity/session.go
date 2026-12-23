@@ -35,7 +35,7 @@ const (
 var entryRejectedTotal = promauto.NewCounterVec(prometheus.CounterOpts{
 	Namespace: "online_entry",
 	Name:      "rejected_total",
-	Help:      "在线域入口拒绝次数;入口准入的 reason 取 client_without_session / internal_with_session / unverified_session / incomplete_identity,归属预检取 ownership_changed / ownership_unverified。",
+	Help:      "Rejections at the online domain entry by reason (client_without_session|internal_with_session|unverified_session|incomplete_identity|ownership_changed|ownership_unverified). The first four come from entry admission, the last two from the ownership precheck.",
 }, []string{"reason"})
 
 type sessionKey struct{}

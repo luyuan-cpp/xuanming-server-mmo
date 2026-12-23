@@ -40,13 +40,45 @@ func (s *Service) Run(ctx context.Context, relay *drainproof.Session) {
 			tick(ctx)
 		}
 	}
-	wg.Add(5)
+	wg.Add(6)
 	go loop(s.opts.Interval, nil, func(c context.Context) { s.sweepIntents(c, relay) })
 	go loop(s.opts.Interval, s.kick, func(c context.Context) { s.pushMall(c, relay) })
 	go loop(s.opts.RefundPollInterval, nil, func(c context.Context) { s.processRefunds(c, relay) })
 	go loop(s.opts.Interval, nil, func(c context.Context) { s.finalize(c, relay) })
 	go loop(s.opts.HistoryInterval, nil, func(c context.Context) { s.pollHistory(c, relay) })
+	go loop(oldestPendingInterval, nil, s.observeOldestPending)
 	wg.Wait()
+}
+
+// oldestPendingInterval 是两个「最老未完成」指标的采样间隔。
+const oldestPendingInterval = 30 * time.Second
+
+// observeOldestPending 更新两个「最老未完成」指标,各用各的期限;读不到就保留上一次的值,只打日志。
+//
+// 单独一个循环,不放进推进循环:2026-12-22 之前它和到点扫描共用一个 2 秒期限,又要把未完成的行全读一遍,商城故障久了积压几十万笔,
+// 光算指标就用完期限,到点扫描跟着超时返回,一笔都推不动,积压再也消不下去。
+func (s *Service) observeOldestPending(ctx context.Context) {
+	for _, pending := range []struct {
+		what   string
+		oldest func(context.Context) (uint64, error)
+		gauge  prometheus.Gauge
+	}{
+		{"the mall", s.store.OldestMallPendingMs, mallOldestPending},
+		{"channel finalization", s.store.OldestFinalizePendingMs, finalizeOldestPending},
+	} {
+		read, cancel := context.WithTimeout(ctx, 10*time.Second)
+		created, err := pending.oldest(read)
+		cancel()
+		if err != nil {
+			s.logWorkerError(ctx, "reading the oldest payment waiting for "+pending.what, err)
+			continue
+		}
+		waited := 0.0
+		if nowMs := uint64(s.now().UnixMilli()); created > 0 && nowMs > created {
+			waited = float64(nowMs-created) / 1000
+		}
+		pending.gauge.Set(waited)
+	}
 }
 
 // unit 把一单位后台工作记进 relay。fn 返回的错误里有「写库结局未知」就挂起:排空证明从此要人工核对。
@@ -208,16 +240,8 @@ func mustOutTradeNo(orderID string) string {
 func (s *Service) pushMall(ctx context.Context, relay *drainproof.Session) {
 	nowMs := uint64(s.now().UnixMilli())
 	scan, cancel := context.WithTimeout(ctx, 2*time.Second)
-	oldestCreated, oldestErr := s.store.OldestMallPendingMs(scan)
 	due, err := s.store.DueMallTxns(scan, nowMs, s.opts.Batch)
 	cancel()
-	if oldestErr == nil {
-		if oldestCreated > 0 && nowMs > oldestCreated {
-			mallOldestPending.Set(float64(nowMs-oldestCreated) / 1000)
-		} else {
-			mallOldestPending.Set(0)
-		}
-	}
 	if err != nil {
 		s.logWorkerError(ctx, "scanning payments due for the mall", err)
 		return
@@ -529,16 +553,8 @@ func closeReason(detail string) string {
 func (s *Service) finalize(ctx context.Context, relay *drainproof.Session) {
 	nowMs := uint64(s.now().UnixMilli())
 	scan, cancel := context.WithTimeout(ctx, 2*time.Second)
-	oldestCreated, oldestErr := s.store.OldestFinalizePendingMs(scan)
 	due, err := s.store.DueFinalize(scan, nowMs, s.opts.Batch)
 	cancel()
-	if oldestErr == nil {
-		if oldestCreated > 0 && nowMs > oldestCreated {
-			finalizeOldestPending.Set(float64(nowMs-oldestCreated) / 1000)
-		} else {
-			finalizeOldestPending.Set(0)
-		}
-	}
 	if err != nil {
 		s.logWorkerError(ctx, "scanning payments due for channel finalization", err)
 		return
@@ -657,21 +673,21 @@ var cryptoRandRead = cryptorand.Read
 
 var (
 	channelCalls = prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "payment", Name: "channel_calls_total",
-		Help: "渠道接口调用结果:ok 成功;rejected 渠道明确回了失败;error 传输失败或超时。"}, []string{"channel", "op", "outcome"})
+		Help: "Channel API call results by channel, op and outcome (ok|rejected|error). ok means success; rejected means the channel explicitly returned a failure; error means a transport failure or timeout."}, []string{"channel", "op", "outcome"})
 	notifications = prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "payment", Name: "notifications_total",
-		Help: "渠道回调处理结果:handled 已处理;rejected 验签或信封不过;retry 本服务没处理成、要渠道重发。"}, []string{"channel", "outcome"})
+		Help: "Channel callback handling results by channel and outcome (handled|rejected|retry). handled means processed; rejected means the signature or envelope check failed; retry means this service failed to process it and needs the channel to resend."}, []string{"channel", "outcome"})
 	intents = prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "payment", Name: "intents_total",
-		Help: "支付意图:created 新建;prepared 签出调起参数;closed 到期关闭。"}, []string{"channel", "outcome"})
+		Help: "Payment intents by channel and outcome (created|prepared|closed). created means newly created; prepared means the client launch parameters were signed and issued; closed means closed on expiry."}, []string{"channel", "outcome"})
 	facts = prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "payment", Name: "facts_total",
-		Help: "付款事实:recorded 新记账;duplicate 重复报告;orphan 转人工;conflict 同一交易号内容不同;revoked / reinstated 渠道翻转;store_error 写库失败。"}, []string{"channel", "outcome"})
+		Help: "Payment facts by channel and outcome (recorded|duplicate|orphan|conflict|revoked|reinstated|store_error). recorded means newly booked; duplicate means a repeated report; orphan means sent to manual handling; conflict means different content under the same transaction ID; revoked and reinstated mean the channel flipped the payment; store_error means the database write failed."}, []string{"channel", "outcome"})
 	mallPushes = prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "payment", Name: "mall_pushes_total",
-		Help: "推进商城的结果:bound / refund_queued 记账;revision 修订同步;rejected 商城拒收转人工;retry 稍后重试。"}, []string{"outcome"})
+		Help: "Results of advancing payments to the mall by outcome (bound|refund_queued|revision|rejected|retry). bound and refund_queued mean booked; revision means a revision was synced; rejected means the mall refused it and it went to manual handling; retry means it will be retried later."}, []string{"outcome"})
 	refunds = prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "payment", Name: "refunds_total",
-		Help: "渠道退款的结果:succeeded 已退;processing 处理中;failed 退不了转人工。"}, []string{"channel", "outcome"})
+		Help: "Channel refund results by channel and outcome (succeeded|processing|failed). succeeded means refunded; processing means still in progress; failed means it cannot be refunded and went to manual handling."}, []string{"channel", "outcome"})
 	mallOldestPending = prometheus.NewGauge(prometheus.GaugeOpts{Namespace: "payment", Name: "mall_oldest_pending_seconds",
-		Help: "库里全部待同步商城(含首次记账与修订同步,含退避中的行)里最老的一笔已经等了多久。超过 10 分钟要告警(设计 §15)。"})
+		Help: "How long the oldest payment in the database waiting to be synced to the mall has been waiting (first bookings and revision syncs included, rows in backoff included). Alert when it exceeds 10 minutes (payment-recharge.md §15)."})
 	finalizeOldestPending = prometheus.NewGauge(prometheus.GaugeOpts{Namespace: "payment", Name: "finalize_oldest_pending_seconds",
-		Help: "库里全部待渠道收尾(Google consume)里最老的一笔已经等了多久。超过 24 小时要告警(三天内不确认会被自动退款,设计 §15)。"})
+		Help: "How long the oldest payment in the database waiting for channel finalization (Google consume) has been waiting. Alert when it exceeds 24 hours (a purchase not acknowledged within three days is refunded automatically; payment-recharge.md §15)."})
 	registerOnce sync.Once
 )
 

@@ -2697,9 +2697,11 @@ type TravelPassSnapshot struct {
 	// 当前生效的在研手记期次 ID（战斗结算游历印注入此期次）。
 	ActivePassId uint32 `protobuf:"varint,33,opt,name=active_pass_id,json=activePassId,proto3" json:"active_pass_id,omitempty"`
 	// 全部可用及已参与的历史手记书架目录（按 sort_order 升序）。
-	Bookshelf     []*TravelPassCatalogEntry `protobuf:"bytes,34,rep,name=bookshelf,proto3" json:"bookshelf,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Bookshelf []*TravelPassCatalogEntry `protobuf:"bytes,34,rep,name=bookshelf,proto3" json:"bookshelf,omitempty"`
+	// 把这一期的典藏送给好友的价（真实灵石）；0 = 现在不能送（停用、不在售卖期、不收真实灵石）。客户端照着显示、下单原样回传。
+	PremiumGiftPriceDiamond uint64 `protobuf:"varint,35,opt,name=premium_gift_price_diamond,json=premiumGiftPriceDiamond,proto3" json:"premium_gift_price_diamond,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *TravelPassSnapshot) Reset() {
@@ -2954,6 +2956,13 @@ func (x *TravelPassSnapshot) GetBookshelf() []*TravelPassCatalogEntry {
 		return x.Bookshelf
 	}
 	return nil
+}
+
+func (x *TravelPassSnapshot) GetPremiumGiftPriceDiamond() uint64 {
+	if x != nil {
+		return x.PremiumGiftPriceDiamond
+	}
+	return 0
 }
 
 type GetTravelPassStateRequest struct {
@@ -3767,7 +3776,7 @@ const file_proto_scene_player_activity_proto_rawDesc = "" +
 	" \x01(\bR\x0fpremiumUnlocked\x12'\n" +
 	"\x0fclaimable_count\x18\v \x01(\rR\x0eclaimableCount\x12*\n" +
 	"\x11open_for_progress\x18\f \x01(\bR\x0fopenForProgress\x12&\n" +
-	"\x0fopen_for_unlock\x18\r \x01(\bR\ropenForUnlockJ\x04\b\x02\x10\x03R\x04name\"\x97\v\n" +
+	"\x0fopen_for_unlock\x18\r \x01(\bR\ropenForUnlockJ\x04\b\x02\x10\x03R\x04name\"\xd4\v\n" +
 	"\x12TravelPassSnapshot\x12\x1c\n" +
 	"\tavailable\x18\x01 \x01(\bR\tavailable\x12-\n" +
 	"\x12unavailable_reason\x18\x02 \x01(\tR\x11unavailableReason\x12\"\n" +
@@ -3804,7 +3813,8 @@ const file_proto_scene_player_activity_proto_rawDesc = "" +
 	"\x12equipped_frame_key\x18\x1f \x01(\tR\x10equippedFrameKey\x12,\n" +
 	"\x12equipped_title_key\x18  \x01(\tR\x10equippedTitleKey\x12$\n" +
 	"\x0eactive_pass_id\x18! \x01(\rR\factivePassId\x125\n" +
-	"\tbookshelf\x18\" \x03(\v2\x17.TravelPassCatalogEntryR\tbookshelfJ\x04\b\a\x10\bJ\x04\b\b\x10\tR\x04nameR\vdescription\"4\n" +
+	"\tbookshelf\x18\" \x03(\v2\x17.TravelPassCatalogEntryR\tbookshelf\x12;\n" +
+	"\x1apremium_gift_price_diamond\x18# \x01(\x04R\x17premiumGiftPriceDiamondJ\x04\b\a\x10\bJ\x04\b\b\x10\tR\x04nameR\vdescription\"4\n" +
 	"\x19GetTravelPassStateRequest\x12\x17\n" +
 	"\apass_id\x18\x01 \x01(\rR\x06passId\"\x83\x01\n" +
 	"\x1aGetTravelPassStateResponse\x124\n" +

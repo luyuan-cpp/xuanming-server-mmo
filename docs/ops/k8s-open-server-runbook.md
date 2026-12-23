@@ -168,6 +168,8 @@ kubectl --context $Deploy.KubeContext --kubeconfig $Deploy.KubeConfig get nodes
 
 裸金属改为 `OpsProfile="bare-metal"`,gate 使用每序号 NodePort。每个 zone 的 `gateNodePortBase` 须在区服清单显式分配,范围不能重叠;DNS 模板必须让每个序号解析到实际可达的节点 / 独立 L4 入口,不能用随机分流到全部 gate 的单一入口代替。gate 票据绑定具体节点。
 
+好友外观赠礼(扣真实灵石)按区开放,缺省关。海外、有资质的区要开,在区服清单给那个 zone 写一行 `cosmeticGiftSendEnabled: true`;没有版号的区不写。部署输出的 `Cosmetic gift sending: zone=… enabled=…` 可以核对。`zone-up` 也从区服清单取(按 `name` + `zoneId`),所以 `ZonesConfigPath` 每次都要带上同一份;漏带时按关渲染,输出里有 `[CosmeticGift]ZoneNotListed:` 告警,看到就带上对的那份重跑。改了要滚动 scene 才生效,见 [资产接缝设计](../design/fair-monetization-v2-asset-seams.md) §6.11。
+
 只设置 `OpsProfile` 或 `GateServiceType` 不会自动启用集群外入口。默认 `ClientEntryMode=podip` 只适合集群内 robot;podip 下 gate 副本数为 2 时连单一 `gate-entry` Service 都不会生成。生产示例必须显式保留 `external` 与每序号地址规划。
 
 ## 5. 先部署共享 infra 与全局服务

@@ -34,7 +34,7 @@ return n`
 var applicationQuotaTotal = metric.NewCounterVec(&metric.CounterVecOpts{
 	Namespace: "guild",
 	Name:      "application_quota_total",
-	Help:      "入帮申请尝试配额，error 表示防刷门故障放行；SQL 硬上限仍生效。",
+	Help:      "Guild application attempt quota checks by outcome; error means the anti-spam gate failed open, while the SQL hard cap still applies.",
 	Labels:    []string{"outcome"},
 })
 

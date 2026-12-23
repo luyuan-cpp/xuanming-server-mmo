@@ -45,7 +45,7 @@ static void GuildDonateTableAuditJsonKeys(const TSharedPtr<FJsonObject>& RowObje
 		if (RowStruct->FindPropertyByName(FName(*Pair.Key)) == nullptr)
 		{
 			UE_LOG(LogConfigTable, Warning,
-				TEXT("[GuildDonate] guilddonate.json 里的键 '%s' 在 FCfgGuildDonateRow 中没有对应 UPROPERTY,这一列被静默丢弃。导表器与 UE 产物不同代?"),
+				TEXT("[GuildDonate] guilddonate.json key '%s' has no matching UPROPERTY in FCfgGuildDonateRow; the column is silently dropped. Are the exported table and the UE code from different generations?"),
 				*Pair.Key);
 		}
 	}
@@ -76,8 +76,8 @@ static void GuildDonateTableCheckNarrowedValue(const TSharedPtr<FJsonValue>& Val
 	if (Number < 0.0 || Number > MaxValue)
 	{
 		UE_LOG(LogConfigTable, Error,
-			TEXT("[GuildDonate] guilddonate.json data[%d] 的列 '%s'(proto %s)值 %.0f 超出 UE 侧承接类型的范围 [0, %.0f];")
-			TEXT("UE 这门把无符号整数收窄成有符号(见 CfgGuildDonateRow.h),这个值会读成负数或被截断。改用 int64 列或把值调小。"),
+			TEXT("[GuildDonate] guilddonate.json data[%d] column '%s' (proto %s) value %.0f is outside the range [0, %.0f] of the UE type that holds it; ")
+			TEXT("UE narrows unsigned integers to signed ones (see CfgGuildDonateRow.h), so the value reads back negative or truncated. Use an int64 column or a smaller value."),
 			RowIndex, ColumnName, SourceType, Number, MaxValue);
 	}
 }
@@ -122,7 +122,7 @@ bool UGuildDonateTable::LoadFromJson(const FString& JsonText, FString& OutError)
 	const TSharedRef<TJsonReader<TCHAR>> Reader = TJsonReaderFactory<TCHAR>::Create(JsonText);
 	if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid())
 	{
-		OutError = FString::Printf(TEXT("[GuildDonate] %s 不是合法 JSON: %s"), TEXT("guilddonate.json"), *Reader->GetErrorMessage());
+		OutError = FString::Printf(TEXT("[GuildDonate] %s is not valid JSON: %s"), TEXT("guilddonate.json"), *Reader->GetErrorMessage());
 		return false;
 	}
 
@@ -130,7 +130,7 @@ bool UGuildDonateTable::LoadFromJson(const FString& JsonText, FString& OutError)
 	const TSharedPtr<FJsonValue>* DataField = Root->Values.Find(TEXT("data"));
 	if (DataField == nullptr || !DataField->IsValid() || (*DataField)->Type != EJson::Array)
 	{
-		OutError = TEXT("[GuildDonate] guilddonate.json 顶层缺少数组字段 \"data\"");
+		OutError = TEXT("[GuildDonate] guilddonate.json has no top-level array field \"data\"");
 		return false;
 	}
 	const TArray<TSharedPtr<FJsonValue>>& DataArray = (*DataField)->AsArray();
@@ -145,7 +145,7 @@ bool UGuildDonateTable::LoadFromJson(const FString& JsonText, FString& OutError)
 		const TSharedPtr<FJsonValue>& Element = DataArray[RowIndex];
 		if (!Element.IsValid() || Element->Type != EJson::Object)
 		{
-			OutError = FString::Printf(TEXT("[GuildDonate] data[%d] 不是对象"), RowIndex);
+			OutError = FString::Printf(TEXT("[GuildDonate] data[%d] is not an object"), RowIndex);
 			return false;
 		}
 		const TSharedPtr<FJsonObject>& RowObject = Element->AsObject();
@@ -163,7 +163,7 @@ bool UGuildDonateTable::LoadFromJson(const FString& JsonText, FString& OutError)
 		// FCfgGuildDonateRow 的字段名是 snake_case —— 见 CfgGuildDonateRow.h 的文件头。
 		if (!FJsonObjectConverter::JsonObjectToUStruct<FCfgGuildDonateRow>(RowObject.ToSharedRef(), &Row, 0, 0))
 		{
-			OutError = FString::Printf(TEXT("[GuildDonate] data[%d] 转 FCfgGuildDonateRow 失败"), RowIndex);
+			OutError = FString::Printf(TEXT("[GuildDonate] failed to convert data[%d] to FCfgGuildDonateRow"), RowIndex);
 			return false;
 		}
 		NewSnapshot->Rows.Add(MoveTemp(Row));
@@ -173,7 +173,7 @@ bool UGuildDonateTable::LoadFromJson(const FString& JsonText, FString& OutError)
 
 	// 原子换代:旧快照在最后一个 PinSnapshot() 持有者放手时析构。
 	Snapshot = NewSnapshot;
-	UE_LOG(LogConfigTable, Log, TEXT("[GuildDonate] 装载 %d 行"), NewSnapshot->Rows.Num());
+	UE_LOG(LogConfigTable, Log, TEXT("[GuildDonate] loaded %d rows"), NewSnapshot->Rows.Num());
 	return true;
 }
 
@@ -183,7 +183,7 @@ bool UGuildDonateTable::LoadFromDir(const FString& ConfigDir, FString& OutError)
 	FString JsonText;
 	if (!FFileHelper::LoadFileToString(JsonText, *Path))
 	{
-		OutError = FString::Printf(TEXT("[GuildDonate] 读不到配置文件: %s"), *Path);
+		OutError = FString::Printf(TEXT("[GuildDonate] failed to read config file: %s"), *Path);
 		return false;
 	}
 	return LoadFromJson(JsonText, OutError);
@@ -200,7 +200,7 @@ void UGuildDonateTable::BuildIndices(FSnapshot& Snap)
 		if (int32* Existing = Snap.IdIndex.Find(Row.id))
 		{
 			UE_LOG(LogConfigTable, Error,
-				TEXT("[GuildDonate] id=%s 重复(行 %d 与行 %d);这张表没有标 (cfg_multi),后一行会覆盖前一行"),
+				TEXT("[GuildDonate] duplicate id=%s (rows %d and %d); the table is not marked (cfg_multi), so the later row overwrites the earlier one"),
 				*LexToString(Row.id), *Existing, RowIndex);
 		}
 		Snap.IdIndex.Add(Row.id, RowIndex);
@@ -212,7 +212,7 @@ const FCfgGuildDonateRow* UGuildDonateTable::FindById(int32 Id) const
 	const FCfgGuildDonateRow* Row = FindByIdSilent(Id);
 	if (Row == nullptr)
 	{
-		UE_LOG(LogConfigTable, Warning, TEXT("[GuildDonate] 查不到 id=%s"), *LexToString(Id));
+		UE_LOG(LogConfigTable, Warning, TEXT("[GuildDonate] id=%s not found"), *LexToString(Id));
 	}
 	return Row;
 }

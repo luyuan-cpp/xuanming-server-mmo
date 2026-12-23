@@ -191,6 +191,10 @@ public final class EquipErrorTip extends com.google.protobuf.GeneratedFile {
      * <code>kEquipLoadoutUnlockCountChanged = 28038;</code>
      */
     kEquipLoadoutUnlockCountChanged(28038),
+    /**
+     * <code>kEquipProxyFeeChanged = 28039;</code>
+     */
+    kEquipProxyFeeChanged(28039),
     UNRECOGNIZED(-1),
     ;
 
@@ -363,6 +367,10 @@ public final class EquipErrorTip extends com.google.protobuf.GeneratedFile {
      * <code>kEquipLoadoutUnlockCountChanged = 28038;</code>
      */
     public static final int kEquipLoadoutUnlockCountChanged_VALUE = 28038;
+    /**
+     * <code>kEquipProxyFeeChanged = 28039;</code>
+     */
+    public static final int kEquipProxyFeeChanged_VALUE = 28039;
 
 
     public final int getNumber() {
@@ -429,6 +437,7 @@ public final class EquipErrorTip extends com.google.protobuf.GeneratedFile {
         case 28036: return kEquipLoadoutDuplicateItem;
         case 28037: return kEquipLoadoutSlotUnavailable;
         case 28038: return kEquipLoadoutUnlockCountChanged;
+        case 28039: return kEquipProxyFeeChanged;
         default: return null;
       }
     }
@@ -494,7 +503,7 @@ public final class EquipErrorTip extends com.google.protobuf.GeneratedFile {
       descriptor;
   static {
     java.lang.String[] descriptorData = {
-      "\n\025equip_error_tip.proto*\251\t\n\013equip_error\022" +
+      "\n\025equip_error_tip.proto*\306\t\n\013equip_error\022" +
       "\022\n\016kEquip_errorOK\020\000\022\030\n\022kEquipItemNotFoun" +
       "d\020\340\332\001\022\030\n\022kEquipNotEquipment\020\341\332\001\022\032\n\024kEqui" +
       "pLevelNotEnough\020\342\332\001\022\031\n\023kEquipClassMismat" +
@@ -524,8 +533,9 @@ public final class EquipErrorTip extends com.google.protobuf.GeneratedFile {
       "\n\030kEquipLoadoutNameInvalid\020\203\333\001\022 \n\032kEquip" +
       "LoadoutDuplicateItem\020\204\333\001\022\"\n\034kEquipLoadou" +
       "tSlotUnavailable\020\205\333\001\022%\n\037kEquipLoadoutUnl" +
-      "ockCountChanged\020\206\333\001B$\n\016com.game.tableZ\022g" +
-      "enerated/pb/tableb\006proto3"
+      "ockCountChanged\020\206\333\001\022\033\n\025kEquipProxyFeeCha" +
+      "nged\020\207\333\001B$\n\016com.game.tableZ\022generated/pb" +
+      "/tableb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

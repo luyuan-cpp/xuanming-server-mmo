@@ -19,6 +19,7 @@ import argparse
 from pathlib import Path
 
 import openpyxl
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 ROOT = Path(__file__).resolve().parents[2]
 TIP_XLSX = ROOT / "data" / "tip" / "Tip.xlsx"
@@ -62,6 +63,7 @@ def tip_group_end(ws) -> int:
 
 
 def patch_tips(dry_run: bool) -> None:
+    loaded_digest = file_digest(TIP_XLSX)
     wb = openpyxl.load_workbook(TIP_XLSX)
     ws = wb.active
     existing = tip_names_by_row(ws)
@@ -81,7 +83,7 @@ def patch_tips(dry_run: bool) -> None:
     for offset, (name, text) in enumerate(TIPS):
         ws.cell(insert_at + offset, 1, name)
         ws.cell(insert_at + offset, 2, text)
-    wb.save(TIP_XLSX)
+    save_unless_changed(wb, TIP_XLSX, loaded_digest)
 
     check = openpyxl.load_workbook(TIP_XLSX).active
     after = tip_names_by_row(check)
@@ -110,6 +112,7 @@ def patch_limiter(dry_run: bool) -> None:
     missing = [name for name in LIMITED_MESSAGES if name not in ids]
     if missing:
         raise SystemExit(f"MessageLimiter.xlsx: {missing} not in proto/message_id.txt yet; run proto-gen-run first")
+    loaded_digest = file_digest(LIMITER_XLSX)
     wb = openpyxl.load_workbook(LIMITER_XLSX)
     ws = wb.worksheets[0]
     rows: dict[int, int] = {}
@@ -143,7 +146,7 @@ def patch_limiter(dry_run: bool) -> None:
     for offset, (_, message_id) in enumerate(todo, start=1):
         for column, value in enumerate((message_id,) + LIMIT_ROW, start=1):
             ws.cell(last + offset, column, value)
-    wb.save(LIMITER_XLSX)
+    save_unless_changed(wb, LIMITER_XLSX, loaded_digest)
 
     check = openpyxl.load_workbook(LIMITER_XLSX).worksheets[0]
     for offset, (name, message_id) in enumerate(todo, start=1):

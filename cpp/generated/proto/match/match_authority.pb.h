@@ -276,6 +276,14 @@ extern const ::google::protobuf::internal::ClassDataFull MatchRankSourceRecord_c
 #else
 extern const MatchRankSourceRecordGlobalsTypeInternal MatchRankSourceRecord_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
+class MatchRankedAdmissionGateRecord;
+struct MatchRankedAdmissionGateRecordGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern MatchRankedAdmissionGateRecordGlobalsTypeInternal MatchRankedAdmissionGateRecord_globals_;
+extern const ::google::protobuf::internal::ClassDataFull MatchRankedAdmissionGateRecord_class_data_;
+#else
+extern const MatchRankedAdmissionGateRecordGlobalsTypeInternal MatchRankedAdmissionGateRecord_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
 class MatchRankedBattleRecord;
 struct MatchRankedBattleRecordGlobalsTypeInternal;
 #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -283,6 +291,14 @@ extern MatchRankedBattleRecordGlobalsTypeInternal MatchRankedBattleRecord_global
 extern const ::google::protobuf::internal::ClassDataFull MatchRankedBattleRecord_class_data_;
 #else
 extern const MatchRankedBattleRecordGlobalsTypeInternal MatchRankedBattleRecord_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+class MatchRankedFeaturedBuildList;
+struct MatchRankedFeaturedBuildListGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern MatchRankedFeaturedBuildListGlobalsTypeInternal MatchRankedFeaturedBuildList_globals_;
+extern const ::google::protobuf::internal::ClassDataFull MatchRankedFeaturedBuildList_class_data_;
+#else
+extern const MatchRankedFeaturedBuildListGlobalsTypeInternal MatchRankedFeaturedBuildList_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 class MatchRankedFeaturedBuildRecord;
 struct MatchRankedFeaturedBuildRecordGlobalsTypeInternal;
@@ -331,6 +347,14 @@ extern MatchRankedSeasonRecordGlobalsTypeInternal MatchRankedSeasonRecord_global
 extern const ::google::protobuf::internal::ClassDataFull MatchRankedSeasonRecord_class_data_;
 #else
 extern const MatchRankedSeasonRecordGlobalsTypeInternal MatchRankedSeasonRecord_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+class MatchRankedUnsettledRecord;
+struct MatchRankedUnsettledRecordGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern MatchRankedUnsettledRecordGlobalsTypeInternal MatchRankedUnsettledRecord_globals_;
+extern const ::google::protobuf::internal::ClassDataFull MatchRankedUnsettledRecord_class_data_;
+#else
+extern const MatchRankedUnsettledRecordGlobalsTypeInternal MatchRankedUnsettledRecord_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 class MatchRatingAppliedRecord;
 struct MatchRatingAppliedRecordGlobalsTypeInternal;
@@ -412,6 +436,14 @@ extern const ::google::protobuf::internal::ClassDataFull MatchTournamentCheerRec
 #else
 extern const MatchTournamentCheerRecordGlobalsTypeInternal MatchTournamentCheerRecord_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
+class MatchTournamentGateRecord;
+struct MatchTournamentGateRecordGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern MatchTournamentGateRecordGlobalsTypeInternal MatchTournamentGateRecord_globals_;
+extern const ::google::protobuf::internal::ClassDataFull MatchTournamentGateRecord_class_data_;
+#else
+extern const MatchTournamentGateRecordGlobalsTypeInternal MatchTournamentGateRecord_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
 class MatchTournamentInviteRecord;
 struct MatchTournamentInviteRecordGlobalsTypeInternal;
 #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -452,6 +484,14 @@ extern const ::google::protobuf::internal::ClassDataFull MatchTournamentPredicti
 #else
 extern const MatchTournamentPredictionRecordGlobalsTypeInternal MatchTournamentPredictionRecord_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
+class MatchTournamentPredictorRecord;
+struct MatchTournamentPredictorRecordGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern MatchTournamentPredictorRecordGlobalsTypeInternal MatchTournamentPredictorRecord_globals_;
+extern const ::google::protobuf::internal::ClassDataFull MatchTournamentPredictorRecord_class_data_;
+#else
+extern const MatchTournamentPredictorRecordGlobalsTypeInternal MatchTournamentPredictorRecord_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
 class MatchTournamentRewardRecord;
 struct MatchTournamentRewardRecordGlobalsTypeInternal;
 #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -475,6 +515,14 @@ extern MatchTournamentSquadRecordGlobalsTypeInternal MatchTournamentSquadRecord_
 extern const ::google::protobuf::internal::ClassDataFull MatchTournamentSquadRecord_class_data_;
 #else
 extern const MatchTournamentSquadRecordGlobalsTypeInternal MatchTournamentSquadRecord_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+class MatchTournamentTallyRecord;
+struct MatchTournamentTallyRecordGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern MatchTournamentTallyRecordGlobalsTypeInternal MatchTournamentTallyRecord_globals_;
+extern const ::google::protobuf::internal::ClassDataFull MatchTournamentTallyRecord_class_data_;
+#else
+extern const MatchTournamentTallyRecordGlobalsTypeInternal MatchTournamentTallyRecord_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 class MatchTrialChallengeCardRecord;
 struct MatchTrialChallengeCardRecordGlobalsTypeInternal;
@@ -604,7 +652,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTrialChallengeCardRecord final
   [[nodiscard]] static const MatchTrialChallengeCardRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchTrialChallengeCardRecord>(&MatchTrialChallengeCardRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 50;
+  static constexpr int kIndexInFileMessages = 56;
   friend void swap(MatchTrialChallengeCardRecord& a, MatchTrialChallengeCardRecord& b) { a.Swap(&b); }
   inline void Swap(MatchTrialChallengeCardRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -850,6 +898,267 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTrialChallengeCardRecord final
 };
 // -------------------------------------------------------------------
 
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentTallyRecord final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:match.MatchTournamentTallyRecord) */ {
+ public:
+  inline MatchTournamentTallyRecord() : MatchTournamentTallyRecord(nullptr) {}
+  ~MatchTournamentTallyRecord() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(MatchTournamentTallyRecord* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(MatchTournamentTallyRecord));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr MatchTournamentTallyRecord(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline MatchTournamentTallyRecord(const MatchTournamentTallyRecord& from) : MatchTournamentTallyRecord(nullptr, from) {}
+  inline MatchTournamentTallyRecord(MatchTournamentTallyRecord&& from) noexcept : MatchTournamentTallyRecord(nullptr, ::std::move(from)) {}
+  inline MatchTournamentTallyRecord& operator=(const MatchTournamentTallyRecord& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline MatchTournamentTallyRecord& operator=(MatchTournamentTallyRecord&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const MatchTournamentTallyRecord& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchTournamentTallyRecord>(&MatchTournamentTallyRecord_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 48;
+  friend void swap(MatchTournamentTallyRecord& a, MatchTournamentTallyRecord& b) { a.Swap(&b); }
+  inline void Swap(MatchTournamentTallyRecord* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(MatchTournamentTallyRecord* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] MatchTournamentTallyRecord* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<MatchTournamentTallyRecord>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const MatchTournamentTallyRecord& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const MatchTournamentTallyRecord& from) { MatchTournamentTallyRecord::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(MatchTournamentTallyRecord* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "match.MatchTournamentTallyRecord"; }
+
+  explicit MatchTournamentTallyRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  MatchTournamentTallyRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const MatchTournamentTallyRecord& from);
+  MatchTournamentTallyRecord(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, MatchTournamentTallyRecord&& from) noexcept
+      : MatchTournamentTallyRecord(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kSeasonIdFieldNumber = 1,
+    kTallyKindFieldNumber = 2,
+    kSubjectIdFieldNumber = 3,
+    kTallyCountFieldNumber = 5,
+    kUpdatedMsFieldNumber = 6,
+    kShardIdFieldNumber = 4,
+  };
+  // uint32 season_id = 1;
+  void clear_season_id() ;
+  [[nodiscard]] ::uint32_t season_id() const;
+  void set_season_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_season_id() const;
+  void _internal_set_season_id(::uint32_t value);
+
+  public:
+  // uint32 tally_kind = 2;
+  void clear_tally_kind() ;
+  [[nodiscard]] ::uint32_t tally_kind() const;
+  void set_tally_kind(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_tally_kind() const;
+  void _internal_set_tally_kind(::uint32_t value);
+
+  public:
+  // uint64 subject_id = 3;
+  void clear_subject_id() ;
+  [[nodiscard]] ::uint64_t subject_id() const;
+  void set_subject_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_subject_id() const;
+  void _internal_set_subject_id(::uint64_t value);
+
+  public:
+  // int64 tally_count = 5;
+  void clear_tally_count() ;
+  [[nodiscard]] ::int64_t tally_count() const;
+  void set_tally_count(::int64_t value);
+
+  private:
+  ::int64_t _internal_tally_count() const;
+  void _internal_set_tally_count(::int64_t value);
+
+  public:
+  // uint64 updated_ms = 6;
+  void clear_updated_ms() ;
+  [[nodiscard]] ::uint64_t updated_ms() const;
+  void set_updated_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_updated_ms() const;
+  void _internal_set_updated_ms(::uint64_t value);
+
+  public:
+  // uint32 shard_id = 4;
+  void clear_shard_id() ;
+  [[nodiscard]] ::uint32_t shard_id() const;
+  void set_shard_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_shard_id() const;
+  void _internal_set_shard_id(::uint32_t value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:match.MatchTournamentTallyRecord)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<3, 6,
+                          0, 0,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const MatchTournamentTallyRecord& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::uint32_t season_id_;
+    ::uint32_t tally_kind_;
+    ::uint64_t subject_id_;
+    ::int64_t tally_count_;
+    ::uint64_t updated_ms_;
+    ::uint32_t shard_id_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fmatch_2fmatch_5fauthority_2eproto;
+};
+// -------------------------------------------------------------------
+
 class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentSquadRecord final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:match.MatchTournamentSquadRecord) */ {
  public:
@@ -906,7 +1215,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentSquadRecord final : 
   [[nodiscard]] static const MatchTournamentSquadRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchTournamentSquadRecord>(&MatchTournamentSquadRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 37;
+  static constexpr int kIndexInFileMessages = 40;
   friend void swap(MatchTournamentSquadRecord& a, MatchTournamentSquadRecord& b) { a.Swap(&b); }
   inline void Swap(MatchTournamentSquadRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -1013,10 +1322,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentSquadRecord final : 
     kSeedRankFieldNumber = 13,
     kFinalRankFieldNumber = 14,
     kRegisteredMsFieldNumber = 16,
-    kCheerCountFieldNumber = 15,
-    kEmblemIdFieldNumber = 18,
     kUpdatedMsFieldNumber = 17,
+    kEmblemIdFieldNumber = 18,
     kHonorBitsFieldNumber = 19,
+    kStandingsKeyFieldNumber = 20,
   };
   // string name = 3;
   void clear_name() ;
@@ -1178,14 +1487,14 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentSquadRecord final : 
   void _internal_set_registered_ms(::uint64_t value);
 
   public:
-  // uint32 cheer_count = 15;
-  void clear_cheer_count() ;
-  [[nodiscard]] ::uint32_t cheer_count() const;
-  void set_cheer_count(::uint32_t value);
+  // uint64 updated_ms = 17;
+  void clear_updated_ms() ;
+  [[nodiscard]] ::uint64_t updated_ms() const;
+  void set_updated_ms(::uint64_t value);
 
   private:
-  ::uint32_t _internal_cheer_count() const;
-  void _internal_set_cheer_count(::uint32_t value);
+  ::uint64_t _internal_updated_ms() const;
+  void _internal_set_updated_ms(::uint64_t value);
 
   public:
   // uint32 emblem_id = 18;
@@ -1198,16 +1507,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentSquadRecord final : 
   void _internal_set_emblem_id(::uint32_t value);
 
   public:
-  // uint64 updated_ms = 17;
-  void clear_updated_ms() ;
-  [[nodiscard]] ::uint64_t updated_ms() const;
-  void set_updated_ms(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_updated_ms() const;
-  void _internal_set_updated_ms(::uint64_t value);
-
-  public:
   // uint32 honor_bits = 19;
   void clear_honor_bits() ;
   [[nodiscard]] ::uint32_t honor_bits() const;
@@ -1216,6 +1515,16 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentSquadRecord final : 
   private:
   ::uint32_t _internal_honor_bits() const;
   void _internal_set_honor_bits(::uint32_t value);
+
+  public:
+  // uint64 standings_key = 20;
+  void clear_standings_key() ;
+  [[nodiscard]] ::uint64_t standings_key() const;
+  void set_standings_key(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_standings_key() const;
+  void _internal_set_standings_key(::uint64_t value);
 
   public:
   // @@protoc_insertion_point(class_scope:match.MatchTournamentSquadRecord)
@@ -1266,10 +1575,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentSquadRecord final : 
     ::uint32_t seed_rank_;
     ::uint32_t final_rank_;
     ::uint64_t registered_ms_;
-    ::uint32_t cheer_count_;
-    ::uint32_t emblem_id_;
     ::uint64_t updated_ms_;
+    ::uint32_t emblem_id_;
     ::uint32_t honor_bits_;
+    ::uint64_t standings_key_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -1333,7 +1642,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentSeasonRecord final :
   [[nodiscard]] static const MatchTournamentSeasonRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchTournamentSeasonRecord>(&MatchTournamentSeasonRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 35;
+  static constexpr int kIndexInFileMessages = 38;
   friend void swap(MatchTournamentSeasonRecord& a, MatchTournamentSeasonRecord& b) { a.Swap(&b); }
   inline void Swap(MatchTournamentSeasonRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -1451,6 +1760,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentSeasonRecord final :
     kFinalMvpPlayerIdFieldNumber = 25,
     kFinalMvpScoreFieldNumber = 27,
     kChampionHonorBitsFieldNumber = 28,
+    kKnockoutRankedCountFieldNumber = 29,
+    kSettleStepFieldNumber = 30,
+    kSettleCursorPlayerIdFieldNumber = 31,
   };
   // string season_key = 2;
   void clear_season_key() ;
@@ -1742,11 +2054,41 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentSeasonRecord final :
   void _internal_set_champion_honor_bits(::uint32_t value);
 
   public:
+  // uint32 knockout_ranked_count = 29;
+  void clear_knockout_ranked_count() ;
+  [[nodiscard]] ::uint32_t knockout_ranked_count() const;
+  void set_knockout_ranked_count(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_knockout_ranked_count() const;
+  void _internal_set_knockout_ranked_count(::uint32_t value);
+
+  public:
+  // uint32 settle_step = 30;
+  void clear_settle_step() ;
+  [[nodiscard]] ::uint32_t settle_step() const;
+  void set_settle_step(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_settle_step() const;
+  void _internal_set_settle_step(::uint32_t value);
+
+  public:
+  // uint64 settle_cursor_player_id = 31;
+  void clear_settle_cursor_player_id() ;
+  [[nodiscard]] ::uint64_t settle_cursor_player_id() const;
+  void set_settle_cursor_player_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_settle_cursor_player_id() const;
+  void _internal_set_settle_cursor_player_id(::uint64_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:match.MatchTournamentSeasonRecord)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 26,
+      ::google::protobuf::internal::TcParseTable<5, 29,
                           0, 161,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -1801,6 +2143,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentSeasonRecord final :
     ::uint64_t final_mvp_player_id_;
     ::uint32_t final_mvp_score_;
     ::uint32_t champion_honor_bits_;
+    ::uint32_t knockout_ranked_count_;
+    ::uint32_t settle_step_;
+    ::uint64_t settle_cursor_player_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -1864,7 +2209,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentRewardRecord final :
   [[nodiscard]] static const MatchTournamentRewardRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchTournamentRewardRecord>(&MatchTournamentRewardRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 43;
+  static constexpr int kIndexInFileMessages = 46;
   friend void swap(MatchTournamentRewardRecord& a, MatchTournamentRewardRecord& b) { a.Swap(&b); }
   inline void Swap(MatchTournamentRewardRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -2226,6 +2571,308 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentRewardRecord final :
 };
 // -------------------------------------------------------------------
 
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentPredictorRecord final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:match.MatchTournamentPredictorRecord) */ {
+ public:
+  inline MatchTournamentPredictorRecord() : MatchTournamentPredictorRecord(nullptr) {}
+  ~MatchTournamentPredictorRecord() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(MatchTournamentPredictorRecord* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(MatchTournamentPredictorRecord));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr MatchTournamentPredictorRecord(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline MatchTournamentPredictorRecord(const MatchTournamentPredictorRecord& from) : MatchTournamentPredictorRecord(nullptr, from) {}
+  inline MatchTournamentPredictorRecord(MatchTournamentPredictorRecord&& from) noexcept : MatchTournamentPredictorRecord(nullptr, ::std::move(from)) {}
+  inline MatchTournamentPredictorRecord& operator=(const MatchTournamentPredictorRecord& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline MatchTournamentPredictorRecord& operator=(MatchTournamentPredictorRecord&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const MatchTournamentPredictorRecord& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchTournamentPredictorRecord>(&MatchTournamentPredictorRecord_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 50;
+  friend void swap(MatchTournamentPredictorRecord& a, MatchTournamentPredictorRecord& b) { a.Swap(&b); }
+  inline void Swap(MatchTournamentPredictorRecord* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(MatchTournamentPredictorRecord* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] MatchTournamentPredictorRecord* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<MatchTournamentPredictorRecord>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const MatchTournamentPredictorRecord& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const MatchTournamentPredictorRecord& from) { MatchTournamentPredictorRecord::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(MatchTournamentPredictorRecord* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "match.MatchTournamentPredictorRecord"; }
+
+  explicit MatchTournamentPredictorRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  MatchTournamentPredictorRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const MatchTournamentPredictorRecord& from);
+  MatchTournamentPredictorRecord(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, MatchTournamentPredictorRecord&& from) noexcept
+      : MatchTournamentPredictorRecord(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kPlayerNameFieldNumber = 3,
+    kPlayerIdFieldNumber = 2,
+    kSeasonIdFieldNumber = 1,
+    kTotalPredictionsFieldNumber = 4,
+    kHitCountFieldNumber = 5,
+    kTotalPointsFieldNumber = 6,
+    kLastHitMsFieldNumber = 7,
+    kBoardKeyFieldNumber = 8,
+    kUpdatedMsFieldNumber = 9,
+  };
+  // string player_name = 3;
+  void clear_player_name() ;
+  [[nodiscard]] const ::std::string& player_name() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_player_name(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_player_name();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_player_name();
+  void set_allocated_player_name(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_player_name() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_player_name(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_player_name();
+
+  public:
+  // uint64 player_id = 2;
+  void clear_player_id() ;
+  [[nodiscard]] ::uint64_t player_id() const;
+  void set_player_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_player_id() const;
+  void _internal_set_player_id(::uint64_t value);
+
+  public:
+  // uint32 season_id = 1;
+  void clear_season_id() ;
+  [[nodiscard]] ::uint32_t season_id() const;
+  void set_season_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_season_id() const;
+  void _internal_set_season_id(::uint32_t value);
+
+  public:
+  // uint32 total_predictions = 4;
+  void clear_total_predictions() ;
+  [[nodiscard]] ::uint32_t total_predictions() const;
+  void set_total_predictions(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_total_predictions() const;
+  void _internal_set_total_predictions(::uint32_t value);
+
+  public:
+  // uint32 hit_count = 5;
+  void clear_hit_count() ;
+  [[nodiscard]] ::uint32_t hit_count() const;
+  void set_hit_count(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_hit_count() const;
+  void _internal_set_hit_count(::uint32_t value);
+
+  public:
+  // uint32 total_points = 6;
+  void clear_total_points() ;
+  [[nodiscard]] ::uint32_t total_points() const;
+  void set_total_points(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_total_points() const;
+  void _internal_set_total_points(::uint32_t value);
+
+  public:
+  // uint64 last_hit_ms = 7;
+  void clear_last_hit_ms() ;
+  [[nodiscard]] ::uint64_t last_hit_ms() const;
+  void set_last_hit_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_last_hit_ms() const;
+  void _internal_set_last_hit_ms(::uint64_t value);
+
+  public:
+  // uint64 board_key = 8;
+  void clear_board_key() ;
+  [[nodiscard]] ::uint64_t board_key() const;
+  void set_board_key(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_board_key() const;
+  void _internal_set_board_key(::uint64_t value);
+
+  public:
+  // uint64 updated_ms = 9;
+  void clear_updated_ms() ;
+  [[nodiscard]] ::uint64_t updated_ms() const;
+  void set_updated_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_updated_ms() const;
+  void _internal_set_updated_ms(::uint64_t value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:match.MatchTournamentPredictorRecord)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<4, 9,
+                          0, 64,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const MatchTournamentPredictorRecord& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::internal::ArenaStringPtr player_name_;
+    ::uint64_t player_id_;
+    ::uint32_t season_id_;
+    ::uint32_t total_predictions_;
+    ::uint32_t hit_count_;
+    ::uint32_t total_points_;
+    ::uint64_t last_hit_ms_;
+    ::uint64_t board_key_;
+    ::uint64_t updated_ms_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fmatch_2fmatch_5fauthority_2eproto;
+};
+// -------------------------------------------------------------------
+
 class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentPredictionRecord final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:match.MatchTournamentPredictionRecord) */ {
  public:
@@ -2282,7 +2929,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentPredictionRecord fin
   [[nodiscard]] static const MatchTournamentPredictionRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchTournamentPredictionRecord>(&MatchTournamentPredictionRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 44;
+  static constexpr int kIndexInFileMessages = 47;
   friend void swap(MatchTournamentPredictionRecord& a, MatchTournamentPredictionRecord& b) { a.Swap(&b); }
   inline void Swap(MatchTournamentPredictionRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -2608,7 +3255,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentMemberRecord final :
   [[nodiscard]] static const MatchTournamentMemberRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchTournamentMemberRecord>(&MatchTournamentMemberRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 38;
+  static constexpr int kIndexInFileMessages = 41;
   friend void swap(MatchTournamentMemberRecord& a, MatchTournamentMemberRecord& b) { a.Swap(&b); }
   inline void Swap(MatchTournamentMemberRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -2939,7 +3586,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentMatchRecord final : 
   [[nodiscard]] static const MatchTournamentMatchRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchTournamentMatchRecord>(&MatchTournamentMatchRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 40;
+  static constexpr int kIndexInFileMessages = 43;
   friend void swap(MatchTournamentMatchRecord& a, MatchTournamentMatchRecord& b) { a.Swap(&b); }
   inline void Swap(MatchTournamentMatchRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -3592,7 +4239,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentMatchGameRecord fina
   [[nodiscard]] static const MatchTournamentMatchGameRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchTournamentMatchGameRecord>(&MatchTournamentMatchGameRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 41;
+  static constexpr int kIndexInFileMessages = 44;
   friend void swap(MatchTournamentMatchGameRecord& a, MatchTournamentMatchGameRecord& b) { a.Swap(&b); }
   inline void Swap(MatchTournamentMatchGameRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -3889,7 +4536,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentInviteRecord final :
   [[nodiscard]] static const MatchTournamentInviteRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchTournamentInviteRecord>(&MatchTournamentInviteRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 39;
+  static constexpr int kIndexInFileMessages = 42;
   friend void swap(MatchTournamentInviteRecord& a, MatchTournamentInviteRecord& b) { a.Swap(&b); }
   inline void Swap(MatchTournamentInviteRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -4106,6 +4753,231 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentInviteRecord final :
 };
 // -------------------------------------------------------------------
 
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentGateRecord final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:match.MatchTournamentGateRecord) */ {
+ public:
+  inline MatchTournamentGateRecord() : MatchTournamentGateRecord(nullptr) {}
+  ~MatchTournamentGateRecord() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(MatchTournamentGateRecord* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(MatchTournamentGateRecord));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr MatchTournamentGateRecord(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline MatchTournamentGateRecord(const MatchTournamentGateRecord& from) : MatchTournamentGateRecord(nullptr, from) {}
+  inline MatchTournamentGateRecord(MatchTournamentGateRecord&& from) noexcept : MatchTournamentGateRecord(nullptr, ::std::move(from)) {}
+  inline MatchTournamentGateRecord& operator=(const MatchTournamentGateRecord& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline MatchTournamentGateRecord& operator=(MatchTournamentGateRecord&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const MatchTournamentGateRecord& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchTournamentGateRecord>(&MatchTournamentGateRecord_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 49;
+  friend void swap(MatchTournamentGateRecord& a, MatchTournamentGateRecord& b) { a.Swap(&b); }
+  inline void Swap(MatchTournamentGateRecord* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(MatchTournamentGateRecord* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] MatchTournamentGateRecord* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<MatchTournamentGateRecord>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const MatchTournamentGateRecord& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const MatchTournamentGateRecord& from) { MatchTournamentGateRecord::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(MatchTournamentGateRecord* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "match.MatchTournamentGateRecord"; }
+
+  explicit MatchTournamentGateRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  MatchTournamentGateRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const MatchTournamentGateRecord& from);
+  MatchTournamentGateRecord(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, MatchTournamentGateRecord&& from) noexcept
+      : MatchTournamentGateRecord(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kSeasonIdFieldNumber = 1,
+    kGateKindFieldNumber = 2,
+    kStripeIdFieldNumber = 3,
+  };
+  // uint32 season_id = 1;
+  void clear_season_id() ;
+  [[nodiscard]] ::uint32_t season_id() const;
+  void set_season_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_season_id() const;
+  void _internal_set_season_id(::uint32_t value);
+
+  public:
+  // uint32 gate_kind = 2;
+  void clear_gate_kind() ;
+  [[nodiscard]] ::uint32_t gate_kind() const;
+  void set_gate_kind(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_gate_kind() const;
+  void _internal_set_gate_kind(::uint32_t value);
+
+  public:
+  // uint32 stripe_id = 3;
+  void clear_stripe_id() ;
+  [[nodiscard]] ::uint32_t stripe_id() const;
+  void set_stripe_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_stripe_id() const;
+  void _internal_set_stripe_id(::uint32_t value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:match.MatchTournamentGateRecord)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<2, 3,
+                          0, 0,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const MatchTournamentGateRecord& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::uint32_t season_id_;
+    ::uint32_t gate_kind_;
+    ::uint32_t stripe_id_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fmatch_2fmatch_5fauthority_2eproto;
+};
+// -------------------------------------------------------------------
+
 class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentCheerRecord final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:match.MatchTournamentCheerRecord) */ {
  public:
@@ -4162,7 +5034,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentCheerRecord final : 
   [[nodiscard]] static const MatchTournamentCheerRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchTournamentCheerRecord>(&MatchTournamentCheerRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 42;
+  static constexpr int kIndexInFileMessages = 45;
   friend void swap(MatchTournamentCheerRecord& a, MatchTournamentCheerRecord& b) { a.Swap(&b); }
   inline void Swap(MatchTournamentCheerRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -4411,7 +5283,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTacticalPuzzleRecord final : p
   [[nodiscard]] static const MatchTacticalPuzzleRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchTacticalPuzzleRecord>(&MatchTacticalPuzzleRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 51;
+  static constexpr int kIndexInFileMessages = 57;
   friend void swap(MatchTacticalPuzzleRecord& a, MatchTacticalPuzzleRecord& b) { a.Swap(&b); }
   inline void Swap(MatchTacticalPuzzleRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -4836,7 +5708,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTacticalPuzzleClearRecord fina
   [[nodiscard]] static const MatchTacticalPuzzleClearRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchTacticalPuzzleClearRecord>(&MatchTacticalPuzzleClearRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 52;
+  static constexpr int kIndexInFileMessages = 58;
   friend void swap(MatchTacticalPuzzleClearRecord& a, MatchTacticalPuzzleClearRecord& b) { a.Swap(&b); }
   inline void Swap(MatchTacticalPuzzleClearRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -6751,6 +7623,236 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRatingAppliedRecord final : pu
 };
 // -------------------------------------------------------------------
 
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedUnsettledRecord final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:match.MatchRankedUnsettledRecord) */ {
+ public:
+  inline MatchRankedUnsettledRecord() : MatchRankedUnsettledRecord(nullptr) {}
+  ~MatchRankedUnsettledRecord() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(MatchRankedUnsettledRecord* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(MatchRankedUnsettledRecord));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr MatchRankedUnsettledRecord(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline MatchRankedUnsettledRecord(const MatchRankedUnsettledRecord& from) : MatchRankedUnsettledRecord(nullptr, from) {}
+  inline MatchRankedUnsettledRecord(MatchRankedUnsettledRecord&& from) noexcept : MatchRankedUnsettledRecord(nullptr, ::std::move(from)) {}
+  inline MatchRankedUnsettledRecord& operator=(const MatchRankedUnsettledRecord& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline MatchRankedUnsettledRecord& operator=(MatchRankedUnsettledRecord&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const MatchRankedUnsettledRecord& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchRankedUnsettledRecord>(&MatchRankedUnsettledRecord_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 29;
+  friend void swap(MatchRankedUnsettledRecord& a, MatchRankedUnsettledRecord& b) { a.Swap(&b); }
+  inline void Swap(MatchRankedUnsettledRecord* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(MatchRankedUnsettledRecord* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] MatchRankedUnsettledRecord* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<MatchRankedUnsettledRecord>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const MatchRankedUnsettledRecord& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const MatchRankedUnsettledRecord& from) { MatchRankedUnsettledRecord::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(MatchRankedUnsettledRecord* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "match.MatchRankedUnsettledRecord"; }
+
+  explicit MatchRankedUnsettledRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  MatchRankedUnsettledRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const MatchRankedUnsettledRecord& from);
+  MatchRankedUnsettledRecord(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, MatchRankedUnsettledRecord&& from) noexcept
+      : MatchRankedUnsettledRecord(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kFeaturedBuildsFieldNumber = 3,
+    kBattleIdFieldNumber = 1,
+    kSeasonIdFieldNumber = 2,
+  };
+  // bytes featured_builds = 3;
+  void clear_featured_builds() ;
+  [[nodiscard]] const ::std::string& featured_builds() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_featured_builds(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_featured_builds();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_featured_builds();
+  void set_allocated_featured_builds(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_featured_builds() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_featured_builds(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_featured_builds();
+
+  public:
+  // uint64 battle_id = 1;
+  void clear_battle_id() ;
+  [[nodiscard]] ::uint64_t battle_id() const;
+  void set_battle_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_battle_id() const;
+  void _internal_set_battle_id(::uint64_t value);
+
+  public:
+  // uint32 season_id = 2;
+  void clear_season_id() ;
+  [[nodiscard]] ::uint32_t season_id() const;
+  void set_season_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_season_id() const;
+  void _internal_set_season_id(::uint32_t value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:match.MatchRankedUnsettledRecord)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<2, 3,
+                          0, 0,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const MatchRankedUnsettledRecord& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::internal::ArenaStringPtr featured_builds_;
+    ::uint64_t battle_id_;
+    ::uint32_t season_id_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fmatch_2fmatch_5fauthority_2eproto;
+};
+// -------------------------------------------------------------------
+
 class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedSeasonRecord final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:match.MatchRankedSeasonRecord) */ {
  public:
@@ -6914,6 +8016,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedSeasonRecord final : pub
     kChampionPlayerIdFieldNumber = 13,
     kChampionRatingCentiFieldNumber = 15,
     kUpdatedMsFieldNumber = 16,
+    kRolloverCursorHighFieldNumber = 17,
+    kRolloverCursorLowFieldNumber = 18,
+    kRankedPlayerCountFieldNumber = 19,
   };
   // string season_key = 2;
   void clear_season_key() ;
@@ -7075,12 +8180,42 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedSeasonRecord final : pub
   void _internal_set_updated_ms(::uint64_t value);
 
   public:
+  // uint64 rollover_cursor_high = 17;
+  void clear_rollover_cursor_high() ;
+  [[nodiscard]] ::uint64_t rollover_cursor_high() const;
+  void set_rollover_cursor_high(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_rollover_cursor_high() const;
+  void _internal_set_rollover_cursor_high(::uint64_t value);
+
+  public:
+  // uint64 rollover_cursor_low = 18;
+  void clear_rollover_cursor_low() ;
+  [[nodiscard]] ::uint64_t rollover_cursor_low() const;
+  void set_rollover_cursor_low(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_rollover_cursor_low() const;
+  void _internal_set_rollover_cursor_low(::uint64_t value);
+
+  public:
+  // uint64 ranked_player_count = 19;
+  void clear_ranked_player_count() ;
+  [[nodiscard]] ::uint64_t ranked_player_count() const;
+  void set_ranked_player_count(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_ranked_player_count() const;
+  void _internal_set_ranked_player_count(::uint64_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:match.MatchRankedSeasonRecord)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 15,
-                          0, 69,
+      ::google::protobuf::internal::TcParseTable<5, 18,
+                          0, 77,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -7123,6 +8258,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedSeasonRecord final : pub
     ::uint64_t champion_player_id_;
     ::int64_t champion_rating_centi_;
     ::uint64_t updated_ms_;
+    ::uint64_t rollover_cursor_high_;
+    ::uint64_t rollover_cursor_low_;
+    ::uint64_t ranked_player_count_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -7186,7 +8324,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedRivalryRecord final : pu
   [[nodiscard]] static const MatchRankedRivalryRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchRankedRivalryRecord>(&MatchRankedRivalryRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 33;
+  static constexpr int kIndexInFileMessages = 36;
   friend void swap(MatchRankedRivalryRecord& a, MatchRankedRivalryRecord& b) { a.Swap(&b); }
   inline void Swap(MatchRankedRivalryRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -7286,8 +8424,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedRivalryRecord final : pu
     kLossesFieldNumber = 6,
     kDrawsFieldNumber = 7,
     kLastBattleIdFieldNumber = 9,
-    kUpdatedMsFieldNumber = 10,
     kLastOutcomeFieldNumber = 8,
+    kDecidedBattlesFieldNumber = 11,
+    kUpdatedMsFieldNumber = 10,
   };
   // string opponent_name = 4;
   void clear_opponent_name() ;
@@ -7374,16 +8513,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedRivalryRecord final : pu
   void _internal_set_last_battle_id(::uint64_t value);
 
   public:
-  // uint64 updated_ms = 10;
-  void clear_updated_ms() ;
-  [[nodiscard]] ::uint64_t updated_ms() const;
-  void set_updated_ms(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_updated_ms() const;
-  void _internal_set_updated_ms(::uint64_t value);
-
-  public:
   // uint32 last_outcome = 8;
   void clear_last_outcome() ;
   [[nodiscard]] ::uint32_t last_outcome() const;
@@ -7394,11 +8523,31 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedRivalryRecord final : pu
   void _internal_set_last_outcome(::uint32_t value);
 
   public:
+  // uint32 decided_battles = 11;
+  void clear_decided_battles() ;
+  [[nodiscard]] ::uint32_t decided_battles() const;
+  void set_decided_battles(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_decided_battles() const;
+  void _internal_set_decided_battles(::uint32_t value);
+
+  public:
+  // uint64 updated_ms = 10;
+  void clear_updated_ms() ;
+  [[nodiscard]] ::uint64_t updated_ms() const;
+  void set_updated_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_updated_ms() const;
+  void _internal_set_updated_ms(::uint64_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:match.MatchRankedRivalryRecord)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 10,
+      ::google::protobuf::internal::TcParseTable<4, 11,
                           0, 60,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -7435,8 +8584,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedRivalryRecord final : pu
     ::uint32_t losses_;
     ::uint32_t draws_;
     ::uint64_t last_battle_id_;
-    ::uint64_t updated_ms_;
     ::uint32_t last_outcome_;
+    ::uint32_t decided_battles_;
+    ::uint64_t updated_ms_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -7500,7 +8650,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedRewardRecord final : pub
   [[nodiscard]] static const MatchRankedRewardRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchRankedRewardRecord>(&MatchRankedRewardRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 31;
+  static constexpr int kIndexInFileMessages = 34;
   friend void swap(MatchRankedRewardRecord& a, MatchRankedRewardRecord& b) { a.Swap(&b); }
   inline void Swap(MatchRankedRewardRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -7766,7 +8916,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedPlayerSeasonRecord final
   [[nodiscard]] static const MatchRankedPlayerSeasonRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchRankedPlayerSeasonRecord>(&MatchRankedPlayerSeasonRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 30;
+  static constexpr int kIndexInFileMessages = 33;
   friend void swap(MatchRankedPlayerSeasonRecord& a, MatchRankedPlayerSeasonRecord& b) { a.Swap(&b); }
   inline void Swap(MatchRankedPlayerSeasonRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -7874,6 +9024,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedPlayerSeasonRecord final
     kHonorBitsFieldNumber = 13,
     kCurrentWinStreakFieldNumber = 16,
     kUpdatedMsFieldNumber = 15,
+    kRankAchievedMsFieldNumber = 18,
+    kStandingKeyFieldNumber = 19,
     kBestWinStreakFieldNumber = 17,
   };
   // uint64 player_id = 2;
@@ -8036,6 +9188,26 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedPlayerSeasonRecord final
   void _internal_set_updated_ms(::uint64_t value);
 
   public:
+  // uint64 rank_achieved_ms = 18;
+  void clear_rank_achieved_ms() ;
+  [[nodiscard]] ::uint64_t rank_achieved_ms() const;
+  void set_rank_achieved_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_rank_achieved_ms() const;
+  void _internal_set_rank_achieved_ms(::uint64_t value);
+
+  public:
+  // uint64 standing_key = 19;
+  void clear_standing_key() ;
+  [[nodiscard]] ::uint64_t standing_key() const;
+  void set_standing_key(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_standing_key() const;
+  void _internal_set_standing_key(::uint64_t value);
+
+  public:
   // uint32 best_win_streak = 17;
   void clear_best_win_streak() ;
   [[nodiscard]] ::uint32_t best_win_streak() const;
@@ -8050,7 +9222,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedPlayerSeasonRecord final
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 17,
+      ::google::protobuf::internal::TcParseTable<5, 19,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -8095,6 +9267,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedPlayerSeasonRecord final
     ::uint32_t honor_bits_;
     ::uint32_t current_win_streak_;
     ::uint64_t updated_ms_;
+    ::uint64_t rank_achieved_ms_;
+    ::uint64_t standing_key_;
     ::uint32_t best_win_streak_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -8159,7 +9333,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedPlayerPrefsRecord final 
   [[nodiscard]] static const MatchRankedPlayerPrefsRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchRankedPlayerPrefsRecord>(&MatchRankedPlayerPrefsRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 29;
+  static constexpr int kIndexInFileMessages = 32;
   friend void swap(MatchRankedPlayerPrefsRecord& a, MatchRankedPlayerPrefsRecord& b) { a.Swap(&b); }
   inline void Swap(MatchRankedPlayerPrefsRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -8425,7 +9599,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedFeaturedBuildRecord fina
   [[nodiscard]] static const MatchRankedFeaturedBuildRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchRankedFeaturedBuildRecord>(&MatchRankedFeaturedBuildRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 34;
+  static constexpr int kIndexInFileMessages = 37;
   friend void swap(MatchRankedFeaturedBuildRecord& a, MatchRankedFeaturedBuildRecord& b) { a.Swap(&b); }
   inline void Swap(MatchRankedFeaturedBuildRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -8833,7 +10007,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedBattleRecord final : pub
   [[nodiscard]] static const MatchRankedBattleRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchRankedBattleRecord>(&MatchRankedBattleRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 32;
+  static constexpr int kIndexInFileMessages = 35;
   friend void swap(MatchRankedBattleRecord& a, MatchRankedBattleRecord& b) { a.Swap(&b); }
   inline void Swap(MatchRankedBattleRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -9024,6 +10198,219 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedBattleRecord final : pub
     ::uint64_t player_id_;
     ::uint64_t settled_at_ms_;
     ::uint32_t season_id_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fmatch_2fmatch_5fauthority_2eproto;
+};
+// -------------------------------------------------------------------
+
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedAdmissionGateRecord final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:match.MatchRankedAdmissionGateRecord) */ {
+ public:
+  inline MatchRankedAdmissionGateRecord() : MatchRankedAdmissionGateRecord(nullptr) {}
+  ~MatchRankedAdmissionGateRecord() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(MatchRankedAdmissionGateRecord* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(MatchRankedAdmissionGateRecord));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr MatchRankedAdmissionGateRecord(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline MatchRankedAdmissionGateRecord(const MatchRankedAdmissionGateRecord& from) : MatchRankedAdmissionGateRecord(nullptr, from) {}
+  inline MatchRankedAdmissionGateRecord(MatchRankedAdmissionGateRecord&& from) noexcept : MatchRankedAdmissionGateRecord(nullptr, ::std::move(from)) {}
+  inline MatchRankedAdmissionGateRecord& operator=(const MatchRankedAdmissionGateRecord& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline MatchRankedAdmissionGateRecord& operator=(MatchRankedAdmissionGateRecord&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const MatchRankedAdmissionGateRecord& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchRankedAdmissionGateRecord>(&MatchRankedAdmissionGateRecord_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 31;
+  friend void swap(MatchRankedAdmissionGateRecord& a, MatchRankedAdmissionGateRecord& b) { a.Swap(&b); }
+  inline void Swap(MatchRankedAdmissionGateRecord* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(MatchRankedAdmissionGateRecord* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] MatchRankedAdmissionGateRecord* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<MatchRankedAdmissionGateRecord>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const MatchRankedAdmissionGateRecord& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const MatchRankedAdmissionGateRecord& from) { MatchRankedAdmissionGateRecord::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(MatchRankedAdmissionGateRecord* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "match.MatchRankedAdmissionGateRecord"; }
+
+  explicit MatchRankedAdmissionGateRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  MatchRankedAdmissionGateRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const MatchRankedAdmissionGateRecord& from);
+  MatchRankedAdmissionGateRecord(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, MatchRankedAdmissionGateRecord&& from) noexcept
+      : MatchRankedAdmissionGateRecord(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kStripeIdFieldNumber = 1,
+    kClosedSeasonIdFieldNumber = 2,
+  };
+  // uint32 stripe_id = 1;
+  void clear_stripe_id() ;
+  [[nodiscard]] ::uint32_t stripe_id() const;
+  void set_stripe_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_stripe_id() const;
+  void _internal_set_stripe_id(::uint32_t value);
+
+  public:
+  // uint32 closed_season_id = 2;
+  void clear_closed_season_id() ;
+  [[nodiscard]] ::uint32_t closed_season_id() const;
+  void set_closed_season_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_closed_season_id() const;
+  void _internal_set_closed_season_id(::uint32_t value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:match.MatchRankedAdmissionGateRecord)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<1, 2,
+                          0, 0,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const MatchRankedAdmissionGateRecord& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::uint32_t stripe_id_;
+    ::uint32_t closed_season_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -10911,7 +12298,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchJianghuDuelInvitationRecord fi
   [[nodiscard]] static const MatchJianghuDuelInvitationRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchJianghuDuelInvitationRecord>(&MatchJianghuDuelInvitationRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 45;
+  static constexpr int kIndexInFileMessages = 51;
   friend void swap(MatchJianghuDuelInvitationRecord& a, MatchJianghuDuelInvitationRecord& b) { a.Swap(&b); }
   inline void Swap(MatchJianghuDuelInvitationRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -11377,7 +12764,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchJianghuDuelCooldownRecord fina
   [[nodiscard]] static const MatchJianghuDuelCooldownRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchJianghuDuelCooldownRecord>(&MatchJianghuDuelCooldownRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 46;
+  static constexpr int kIndexInFileMessages = 52;
   friend void swap(MatchJianghuDuelCooldownRecord& a, MatchJianghuDuelCooldownRecord& b) { a.Swap(&b); }
   inline void Swap(MatchJianghuDuelCooldownRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -11638,7 +13025,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchGrudgeRelationRecord final : p
   [[nodiscard]] static const MatchGrudgeRelationRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchGrudgeRelationRecord>(&MatchGrudgeRelationRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 47;
+  static constexpr int kIndexInFileMessages = 53;
   friend void swap(MatchGrudgeRelationRecord& a, MatchGrudgeRelationRecord& b) { a.Swap(&b); }
   inline void Swap(MatchGrudgeRelationRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -11964,7 +13351,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchGrudgeLogRecord final : public
   [[nodiscard]] static const MatchGrudgeLogRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchGrudgeLogRecord>(&MatchGrudgeLogRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 48;
+  static constexpr int kIndexInFileMessages = 54;
   friend void swap(MatchGrudgeLogRecord& a, MatchGrudgeLogRecord& b) { a.Swap(&b); }
   inline void Swap(MatchGrudgeLogRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -12261,7 +13648,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchGrudgeAppliedRecord final : pu
   [[nodiscard]] static const MatchGrudgeAppliedRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchGrudgeAppliedRecord>(&MatchGrudgeAppliedRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 49;
+  static constexpr int kIndexInFileMessages = 55;
   friend void swap(MatchGrudgeAppliedRecord& a, MatchGrudgeAppliedRecord& b) { a.Swap(&b); }
   inline void Swap(MatchGrudgeAppliedRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -15670,7 +17057,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentChampionMembersBlob 
   [[nodiscard]] static const MatchTournamentChampionMembersBlob& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchTournamentChampionMembersBlob>(&MatchTournamentChampionMembersBlob_globals_);
   }
-  static constexpr int kIndexInFileMessages = 36;
+  static constexpr int kIndexInFileMessages = 39;
   friend void swap(MatchTournamentChampionMembersBlob& a, MatchTournamentChampionMembersBlob& b) { a.Swap(&b); }
   inline void Swap(MatchTournamentChampionMembersBlob* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -15819,6 +17206,218 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentChampionMembersBlob 
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::RepeatedPtrField< ::match::MatchTournamentMemberRecord > members_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fmatch_2fmatch_5fauthority_2eproto;
+};
+// -------------------------------------------------------------------
+
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedFeaturedBuildList final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:match.MatchRankedFeaturedBuildList) */ {
+ public:
+  inline MatchRankedFeaturedBuildList() : MatchRankedFeaturedBuildList(nullptr) {}
+  ~MatchRankedFeaturedBuildList() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(MatchRankedFeaturedBuildList* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(MatchRankedFeaturedBuildList));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr MatchRankedFeaturedBuildList(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline MatchRankedFeaturedBuildList(const MatchRankedFeaturedBuildList& from) : MatchRankedFeaturedBuildList(nullptr, from) {}
+  inline MatchRankedFeaturedBuildList(MatchRankedFeaturedBuildList&& from) noexcept : MatchRankedFeaturedBuildList(nullptr, ::std::move(from)) {}
+  inline MatchRankedFeaturedBuildList& operator=(const MatchRankedFeaturedBuildList& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline MatchRankedFeaturedBuildList& operator=(MatchRankedFeaturedBuildList&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const MatchRankedFeaturedBuildList& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<MatchRankedFeaturedBuildList>(&MatchRankedFeaturedBuildList_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 30;
+  friend void swap(MatchRankedFeaturedBuildList& a, MatchRankedFeaturedBuildList& b) { a.Swap(&b); }
+  inline void Swap(MatchRankedFeaturedBuildList* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(MatchRankedFeaturedBuildList* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] MatchRankedFeaturedBuildList* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<MatchRankedFeaturedBuildList>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const MatchRankedFeaturedBuildList& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const MatchRankedFeaturedBuildList& from) { MatchRankedFeaturedBuildList::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(MatchRankedFeaturedBuildList* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "match.MatchRankedFeaturedBuildList"; }
+
+  explicit MatchRankedFeaturedBuildList(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  MatchRankedFeaturedBuildList(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const MatchRankedFeaturedBuildList& from);
+  MatchRankedFeaturedBuildList(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, MatchRankedFeaturedBuildList&& from) noexcept
+      : MatchRankedFeaturedBuildList(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kBuildsFieldNumber = 1,
+  };
+  // repeated .match.MatchRankedFeaturedBuildRecord builds = 1;
+  [[nodiscard]] int builds_size()
+      const;
+  private:
+  int _internal_builds_size() const;
+
+  public:
+  void clear_builds() ;
+  [[nodiscard]] const ::match::MatchRankedFeaturedBuildRecord& builds(int index) const;
+  [[nodiscard]] ::match::MatchRankedFeaturedBuildRecord* PROTOBUF_NONNULL mutable_builds(int index);
+  ::match::MatchRankedFeaturedBuildRecord* PROTOBUF_NONNULL add_builds();
+  [[nodiscard]] const ::google::protobuf::RepeatedPtrField<::match::MatchRankedFeaturedBuildRecord>&
+  builds() const;
+  [[nodiscard]] ::google::protobuf::RepeatedPtrField<::match::MatchRankedFeaturedBuildRecord>* PROTOBUF_NONNULL
+  mutable_builds();
+
+  private:
+  const ::google::protobuf::RepeatedPtrField<::match::MatchRankedFeaturedBuildRecord>& _internal_builds() const;
+  ::google::protobuf::RepeatedPtrField<::match::MatchRankedFeaturedBuildRecord>* PROTOBUF_NONNULL _internal_mutable_builds();
+
+  public:
+  // @@protoc_insertion_point(class_scope:match.MatchRankedFeaturedBuildList)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<0, 1,
+                          1, 0,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const MatchRankedFeaturedBuildList& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::RepeatedPtrField< ::match::MatchRankedFeaturedBuildRecord > builds_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -27384,6 +28983,305 @@ inline void MatchRankedSeasonRecord::_internal_set_updated_ms(::uint64_t value) 
   _impl_.updated_ms_ = value;
 }
 
+// uint64 rollover_cursor_high = 17;
+inline void MatchRankedSeasonRecord::clear_rollover_cursor_high() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.rollover_cursor_high_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+}
+inline ::uint64_t MatchRankedSeasonRecord::rollover_cursor_high() const {
+  // @@protoc_insertion_point(field_get:match.MatchRankedSeasonRecord.rollover_cursor_high)
+  return _internal_rollover_cursor_high();
+}
+inline void MatchRankedSeasonRecord::set_rollover_cursor_high(::uint64_t value) {
+  _internal_set_rollover_cursor_high(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  // @@protoc_insertion_point(field_set:match.MatchRankedSeasonRecord.rollover_cursor_high)
+}
+inline ::uint64_t MatchRankedSeasonRecord::_internal_rollover_cursor_high() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.rollover_cursor_high_;
+}
+inline void MatchRankedSeasonRecord::_internal_set_rollover_cursor_high(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.rollover_cursor_high_ = value;
+}
+
+// uint64 rollover_cursor_low = 18;
+inline void MatchRankedSeasonRecord::clear_rollover_cursor_low() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.rollover_cursor_low_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+}
+inline ::uint64_t MatchRankedSeasonRecord::rollover_cursor_low() const {
+  // @@protoc_insertion_point(field_get:match.MatchRankedSeasonRecord.rollover_cursor_low)
+  return _internal_rollover_cursor_low();
+}
+inline void MatchRankedSeasonRecord::set_rollover_cursor_low(::uint64_t value) {
+  _internal_set_rollover_cursor_low(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  // @@protoc_insertion_point(field_set:match.MatchRankedSeasonRecord.rollover_cursor_low)
+}
+inline ::uint64_t MatchRankedSeasonRecord::_internal_rollover_cursor_low() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.rollover_cursor_low_;
+}
+inline void MatchRankedSeasonRecord::_internal_set_rollover_cursor_low(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.rollover_cursor_low_ = value;
+}
+
+// uint64 ranked_player_count = 19;
+inline void MatchRankedSeasonRecord::clear_ranked_player_count() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.ranked_player_count_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+}
+inline ::uint64_t MatchRankedSeasonRecord::ranked_player_count() const {
+  // @@protoc_insertion_point(field_get:match.MatchRankedSeasonRecord.ranked_player_count)
+  return _internal_ranked_player_count();
+}
+inline void MatchRankedSeasonRecord::set_ranked_player_count(::uint64_t value) {
+  _internal_set_ranked_player_count(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  // @@protoc_insertion_point(field_set:match.MatchRankedSeasonRecord.ranked_player_count)
+}
+inline ::uint64_t MatchRankedSeasonRecord::_internal_ranked_player_count() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.ranked_player_count_;
+}
+inline void MatchRankedSeasonRecord::_internal_set_ranked_player_count(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.ranked_player_count_ = value;
+}
+
+// -------------------------------------------------------------------
+
+// MatchRankedUnsettledRecord
+
+// uint64 battle_id = 1;
+inline void MatchRankedUnsettledRecord::clear_battle_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.battle_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline ::uint64_t MatchRankedUnsettledRecord::battle_id() const {
+  // @@protoc_insertion_point(field_get:match.MatchRankedUnsettledRecord.battle_id)
+  return _internal_battle_id();
+}
+inline void MatchRankedUnsettledRecord::set_battle_id(::uint64_t value) {
+  _internal_set_battle_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_set:match.MatchRankedUnsettledRecord.battle_id)
+}
+inline ::uint64_t MatchRankedUnsettledRecord::_internal_battle_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.battle_id_;
+}
+inline void MatchRankedUnsettledRecord::_internal_set_battle_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.battle_id_ = value;
+}
+
+// uint32 season_id = 2;
+inline void MatchRankedUnsettledRecord::clear_season_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.season_id_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline ::uint32_t MatchRankedUnsettledRecord::season_id() const {
+  // @@protoc_insertion_point(field_get:match.MatchRankedUnsettledRecord.season_id)
+  return _internal_season_id();
+}
+inline void MatchRankedUnsettledRecord::set_season_id(::uint32_t value) {
+  _internal_set_season_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  // @@protoc_insertion_point(field_set:match.MatchRankedUnsettledRecord.season_id)
+}
+inline ::uint32_t MatchRankedUnsettledRecord::_internal_season_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.season_id_;
+}
+inline void MatchRankedUnsettledRecord::_internal_set_season_id(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.season_id_ = value;
+}
+
+// bytes featured_builds = 3;
+inline void MatchRankedUnsettledRecord::clear_featured_builds() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.featured_builds_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline const ::std::string& MatchRankedUnsettledRecord::featured_builds() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:match.MatchRankedUnsettledRecord.featured_builds)
+  return _internal_featured_builds();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void MatchRankedUnsettledRecord::set_featured_builds(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  _impl_.featured_builds_.SetBytes(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:match.MatchRankedUnsettledRecord.featured_builds)
+}
+inline ::std::string* PROTOBUF_NONNULL MatchRankedUnsettledRecord::mutable_featured_builds()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::std::string* _s = _internal_mutable_featured_builds();
+  // @@protoc_insertion_point(field_mutable:match.MatchRankedUnsettledRecord.featured_builds)
+  return _s;
+}
+inline const ::std::string& MatchRankedUnsettledRecord::_internal_featured_builds() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.featured_builds_.Get();
+}
+inline void MatchRankedUnsettledRecord::_internal_set_featured_builds(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.featured_builds_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL MatchRankedUnsettledRecord::_internal_mutable_featured_builds() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.featured_builds_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE MatchRankedUnsettledRecord::release_featured_builds() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:match.MatchRankedUnsettledRecord.featured_builds)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  auto* released = _impl_.featured_builds_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.featured_builds_.Set("", GetArena());
+  }
+  return released;
+}
+inline void MatchRankedUnsettledRecord::set_allocated_featured_builds(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  }
+  _impl_.featured_builds_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.featured_builds_.IsDefault()) {
+    _impl_.featured_builds_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:match.MatchRankedUnsettledRecord.featured_builds)
+}
+
+// -------------------------------------------------------------------
+
+// MatchRankedFeaturedBuildList
+
+// repeated .match.MatchRankedFeaturedBuildRecord builds = 1;
+inline int MatchRankedFeaturedBuildList::_internal_builds_size() const {
+  return _internal_builds().size();
+}
+inline int MatchRankedFeaturedBuildList::builds_size() const {
+  return _internal_builds_size();
+}
+inline void MatchRankedFeaturedBuildList::clear_builds() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.builds_.Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline const ::match::MatchRankedFeaturedBuildRecord& MatchRankedFeaturedBuildList::builds(int index) const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:match.MatchRankedFeaturedBuildList.builds)
+  return _internal_builds().Get(index);
+}
+inline ::match::MatchRankedFeaturedBuildRecord* PROTOBUF_NONNULL MatchRankedFeaturedBuildList::mutable_builds(int index)
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_mutable:match.MatchRankedFeaturedBuildList.builds)
+  return _internal_mutable_builds()->Mutable(index);
+}
+inline ::match::MatchRankedFeaturedBuildRecord* PROTOBUF_NONNULL MatchRankedFeaturedBuildList::add_builds()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::match::MatchRankedFeaturedBuildRecord* _add =
+      _internal_mutable_builds()->InternalAddWithArena(
+          ::google::protobuf::MessageLite::internal_visibility(), GetArena());
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  // @@protoc_insertion_point(field_add:match.MatchRankedFeaturedBuildList.builds)
+  return _add;
+}
+inline const ::google::protobuf::RepeatedPtrField<::match::MatchRankedFeaturedBuildRecord>& MatchRankedFeaturedBuildList::builds() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:match.MatchRankedFeaturedBuildList.builds)
+  return _internal_builds();
+}
+inline ::google::protobuf::RepeatedPtrField<::match::MatchRankedFeaturedBuildRecord>* PROTOBUF_NONNULL
+MatchRankedFeaturedBuildList::mutable_builds() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  // @@protoc_insertion_point(field_mutable_list:match.MatchRankedFeaturedBuildList.builds)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_builds();
+}
+inline const ::google::protobuf::RepeatedPtrField<::match::MatchRankedFeaturedBuildRecord>&
+MatchRankedFeaturedBuildList::_internal_builds() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.builds_;
+}
+inline ::google::protobuf::RepeatedPtrField<::match::MatchRankedFeaturedBuildRecord>* PROTOBUF_NONNULL
+MatchRankedFeaturedBuildList::_internal_mutable_builds() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.builds_;
+}
+
+// -------------------------------------------------------------------
+
+// MatchRankedAdmissionGateRecord
+
+// uint32 stripe_id = 1;
+inline void MatchRankedAdmissionGateRecord::clear_stripe_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.stripe_id_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline ::uint32_t MatchRankedAdmissionGateRecord::stripe_id() const {
+  // @@protoc_insertion_point(field_get:match.MatchRankedAdmissionGateRecord.stripe_id)
+  return _internal_stripe_id();
+}
+inline void MatchRankedAdmissionGateRecord::set_stripe_id(::uint32_t value) {
+  _internal_set_stripe_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  // @@protoc_insertion_point(field_set:match.MatchRankedAdmissionGateRecord.stripe_id)
+}
+inline ::uint32_t MatchRankedAdmissionGateRecord::_internal_stripe_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.stripe_id_;
+}
+inline void MatchRankedAdmissionGateRecord::_internal_set_stripe_id(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.stripe_id_ = value;
+}
+
+// uint32 closed_season_id = 2;
+inline void MatchRankedAdmissionGateRecord::clear_closed_season_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.closed_season_id_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline ::uint32_t MatchRankedAdmissionGateRecord::closed_season_id() const {
+  // @@protoc_insertion_point(field_get:match.MatchRankedAdmissionGateRecord.closed_season_id)
+  return _internal_closed_season_id();
+}
+inline void MatchRankedAdmissionGateRecord::set_closed_season_id(::uint32_t value) {
+  _internal_set_closed_season_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_set:match.MatchRankedAdmissionGateRecord.closed_season_id)
+}
+inline ::uint32_t MatchRankedAdmissionGateRecord::_internal_closed_season_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.closed_season_id_;
+}
+inline void MatchRankedAdmissionGateRecord::_internal_set_closed_season_id(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.closed_season_id_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // MatchRankedPlayerPrefsRecord
@@ -27964,7 +29862,7 @@ inline void MatchRankedPlayerSeasonRecord::_internal_set_current_win_streak(::ui
 inline void MatchRankedPlayerSeasonRecord::clear_best_win_streak() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.best_win_streak_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
 }
 inline ::uint32_t MatchRankedPlayerSeasonRecord::best_win_streak() const {
   // @@protoc_insertion_point(field_get:match.MatchRankedPlayerSeasonRecord.best_win_streak)
@@ -27972,7 +29870,7 @@ inline ::uint32_t MatchRankedPlayerSeasonRecord::best_win_streak() const {
 }
 inline void MatchRankedPlayerSeasonRecord::set_best_win_streak(::uint32_t value) {
   _internal_set_best_win_streak(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
   // @@protoc_insertion_point(field_set:match.MatchRankedPlayerSeasonRecord.best_win_streak)
 }
 inline ::uint32_t MatchRankedPlayerSeasonRecord::_internal_best_win_streak() const {
@@ -27982,6 +29880,54 @@ inline ::uint32_t MatchRankedPlayerSeasonRecord::_internal_best_win_streak() con
 inline void MatchRankedPlayerSeasonRecord::_internal_set_best_win_streak(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.best_win_streak_ = value;
+}
+
+// uint64 rank_achieved_ms = 18;
+inline void MatchRankedPlayerSeasonRecord::clear_rank_achieved_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.rank_achieved_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+}
+inline ::uint64_t MatchRankedPlayerSeasonRecord::rank_achieved_ms() const {
+  // @@protoc_insertion_point(field_get:match.MatchRankedPlayerSeasonRecord.rank_achieved_ms)
+  return _internal_rank_achieved_ms();
+}
+inline void MatchRankedPlayerSeasonRecord::set_rank_achieved_ms(::uint64_t value) {
+  _internal_set_rank_achieved_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  // @@protoc_insertion_point(field_set:match.MatchRankedPlayerSeasonRecord.rank_achieved_ms)
+}
+inline ::uint64_t MatchRankedPlayerSeasonRecord::_internal_rank_achieved_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.rank_achieved_ms_;
+}
+inline void MatchRankedPlayerSeasonRecord::_internal_set_rank_achieved_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.rank_achieved_ms_ = value;
+}
+
+// uint64 standing_key = 19;
+inline void MatchRankedPlayerSeasonRecord::clear_standing_key() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.standing_key_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+}
+inline ::uint64_t MatchRankedPlayerSeasonRecord::standing_key() const {
+  // @@protoc_insertion_point(field_get:match.MatchRankedPlayerSeasonRecord.standing_key)
+  return _internal_standing_key();
+}
+inline void MatchRankedPlayerSeasonRecord::set_standing_key(::uint64_t value) {
+  _internal_set_standing_key(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  // @@protoc_insertion_point(field_set:match.MatchRankedPlayerSeasonRecord.standing_key)
+}
+inline ::uint64_t MatchRankedPlayerSeasonRecord::_internal_standing_key() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.standing_key_;
+}
+inline void MatchRankedPlayerSeasonRecord::_internal_set_standing_key(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.standing_key_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -28552,7 +30498,7 @@ inline void MatchRankedRivalryRecord::_internal_set_draws(::uint32_t value) {
 inline void MatchRankedRivalryRecord::clear_last_outcome() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.last_outcome_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t MatchRankedRivalryRecord::last_outcome() const {
   // @@protoc_insertion_point(field_get:match.MatchRankedRivalryRecord.last_outcome)
@@ -28560,7 +30506,7 @@ inline ::uint32_t MatchRankedRivalryRecord::last_outcome() const {
 }
 inline void MatchRankedRivalryRecord::set_last_outcome(::uint32_t value) {
   _internal_set_last_outcome(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:match.MatchRankedRivalryRecord.last_outcome)
 }
 inline ::uint32_t MatchRankedRivalryRecord::_internal_last_outcome() const {
@@ -28600,7 +30546,7 @@ inline void MatchRankedRivalryRecord::_internal_set_last_battle_id(::uint64_t va
 inline void MatchRankedRivalryRecord::clear_updated_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.updated_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint64_t MatchRankedRivalryRecord::updated_ms() const {
   // @@protoc_insertion_point(field_get:match.MatchRankedRivalryRecord.updated_ms)
@@ -28608,7 +30554,7 @@ inline ::uint64_t MatchRankedRivalryRecord::updated_ms() const {
 }
 inline void MatchRankedRivalryRecord::set_updated_ms(::uint64_t value) {
   _internal_set_updated_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:match.MatchRankedRivalryRecord.updated_ms)
 }
 inline ::uint64_t MatchRankedRivalryRecord::_internal_updated_ms() const {
@@ -28618,6 +30564,30 @@ inline ::uint64_t MatchRankedRivalryRecord::_internal_updated_ms() const {
 inline void MatchRankedRivalryRecord::_internal_set_updated_ms(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.updated_ms_ = value;
+}
+
+// uint32 decided_battles = 11;
+inline void MatchRankedRivalryRecord::clear_decided_battles() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.decided_battles_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+}
+inline ::uint32_t MatchRankedRivalryRecord::decided_battles() const {
+  // @@protoc_insertion_point(field_get:match.MatchRankedRivalryRecord.decided_battles)
+  return _internal_decided_battles();
+}
+inline void MatchRankedRivalryRecord::set_decided_battles(::uint32_t value) {
+  _internal_set_decided_battles(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  // @@protoc_insertion_point(field_set:match.MatchRankedRivalryRecord.decided_battles)
+}
+inline ::uint32_t MatchRankedRivalryRecord::_internal_decided_battles() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.decided_battles_;
+}
+inline void MatchRankedRivalryRecord::_internal_set_decided_battles(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.decided_battles_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -30020,6 +31990,78 @@ inline void MatchTournamentSeasonRecord::_internal_set_champion_honor_bits(::uin
   _impl_.champion_honor_bits_ = value;
 }
 
+// uint32 knockout_ranked_count = 29;
+inline void MatchTournamentSeasonRecord::clear_knockout_ranked_count() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.knockout_ranked_count_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x04000000U);
+}
+inline ::uint32_t MatchTournamentSeasonRecord::knockout_ranked_count() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.knockout_ranked_count)
+  return _internal_knockout_ranked_count();
+}
+inline void MatchTournamentSeasonRecord::set_knockout_ranked_count(::uint32_t value) {
+  _internal_set_knockout_ranked_count(value);
+  SetHasBit(_impl_._has_bits_[0], 0x04000000U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.knockout_ranked_count)
+}
+inline ::uint32_t MatchTournamentSeasonRecord::_internal_knockout_ranked_count() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.knockout_ranked_count_;
+}
+inline void MatchTournamentSeasonRecord::_internal_set_knockout_ranked_count(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.knockout_ranked_count_ = value;
+}
+
+// uint32 settle_step = 30;
+inline void MatchTournamentSeasonRecord::clear_settle_step() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.settle_step_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x08000000U);
+}
+inline ::uint32_t MatchTournamentSeasonRecord::settle_step() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.settle_step)
+  return _internal_settle_step();
+}
+inline void MatchTournamentSeasonRecord::set_settle_step(::uint32_t value) {
+  _internal_set_settle_step(value);
+  SetHasBit(_impl_._has_bits_[0], 0x08000000U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.settle_step)
+}
+inline ::uint32_t MatchTournamentSeasonRecord::_internal_settle_step() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.settle_step_;
+}
+inline void MatchTournamentSeasonRecord::_internal_set_settle_step(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.settle_step_ = value;
+}
+
+// uint64 settle_cursor_player_id = 31;
+inline void MatchTournamentSeasonRecord::clear_settle_cursor_player_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.settle_cursor_player_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x10000000U);
+}
+inline ::uint64_t MatchTournamentSeasonRecord::settle_cursor_player_id() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.settle_cursor_player_id)
+  return _internal_settle_cursor_player_id();
+}
+inline void MatchTournamentSeasonRecord::set_settle_cursor_player_id(::uint64_t value) {
+  _internal_set_settle_cursor_player_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x10000000U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.settle_cursor_player_id)
+}
+inline ::uint64_t MatchTournamentSeasonRecord::_internal_settle_cursor_player_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.settle_cursor_player_id_;
+}
+inline void MatchTournamentSeasonRecord::_internal_set_settle_cursor_player_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.settle_cursor_player_id_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // MatchTournamentChampionMembersBlob
@@ -30499,30 +32541,6 @@ inline void MatchTournamentSquadRecord::_internal_set_final_rank(::uint32_t valu
   _impl_.final_rank_ = value;
 }
 
-// uint32 cheer_count = 15;
-inline void MatchTournamentSquadRecord::clear_cheer_count() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.cheer_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
-}
-inline ::uint32_t MatchTournamentSquadRecord::cheer_count() const {
-  // @@protoc_insertion_point(field_get:match.MatchTournamentSquadRecord.cheer_count)
-  return _internal_cheer_count();
-}
-inline void MatchTournamentSquadRecord::set_cheer_count(::uint32_t value) {
-  _internal_set_cheer_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
-  // @@protoc_insertion_point(field_set:match.MatchTournamentSquadRecord.cheer_count)
-}
-inline ::uint32_t MatchTournamentSquadRecord::_internal_cheer_count() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.cheer_count_;
-}
-inline void MatchTournamentSquadRecord::_internal_set_cheer_count(::uint32_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.cheer_count_ = value;
-}
-
 // uint64 registered_ms = 16;
 inline void MatchTournamentSquadRecord::clear_registered_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
@@ -30551,7 +32569,7 @@ inline void MatchTournamentSquadRecord::_internal_set_registered_ms(::uint64_t v
 inline void MatchTournamentSquadRecord::clear_updated_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.updated_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
 }
 inline ::uint64_t MatchTournamentSquadRecord::updated_ms() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSquadRecord.updated_ms)
@@ -30559,7 +32577,7 @@ inline ::uint64_t MatchTournamentSquadRecord::updated_ms() const {
 }
 inline void MatchTournamentSquadRecord::set_updated_ms(::uint64_t value) {
   _internal_set_updated_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSquadRecord.updated_ms)
 }
 inline ::uint64_t MatchTournamentSquadRecord::_internal_updated_ms() const {
@@ -30599,7 +32617,7 @@ inline void MatchTournamentSquadRecord::_internal_set_emblem_id(::uint32_t value
 inline void MatchTournamentSquadRecord::clear_honor_bits() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.honor_bits_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
 }
 inline ::uint32_t MatchTournamentSquadRecord::honor_bits() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSquadRecord.honor_bits)
@@ -30607,7 +32625,7 @@ inline ::uint32_t MatchTournamentSquadRecord::honor_bits() const {
 }
 inline void MatchTournamentSquadRecord::set_honor_bits(::uint32_t value) {
   _internal_set_honor_bits(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSquadRecord.honor_bits)
 }
 inline ::uint32_t MatchTournamentSquadRecord::_internal_honor_bits() const {
@@ -30617,6 +32635,30 @@ inline ::uint32_t MatchTournamentSquadRecord::_internal_honor_bits() const {
 inline void MatchTournamentSquadRecord::_internal_set_honor_bits(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.honor_bits_ = value;
+}
+
+// uint64 standings_key = 20;
+inline void MatchTournamentSquadRecord::clear_standings_key() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.standings_key_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
+}
+inline ::uint64_t MatchTournamentSquadRecord::standings_key() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentSquadRecord.standings_key)
+  return _internal_standings_key();
+}
+inline void MatchTournamentSquadRecord::set_standings_key(::uint64_t value) {
+  _internal_set_standings_key(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentSquadRecord.standings_key)
+}
+inline ::uint64_t MatchTournamentSquadRecord::_internal_standings_key() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.standings_key_;
+}
+inline void MatchTournamentSquadRecord::_internal_set_standings_key(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.standings_key_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -33451,6 +35493,490 @@ inline ::uint64_t MatchTournamentPredictionRecord::_internal_updated_ms() const 
   return _impl_.updated_ms_;
 }
 inline void MatchTournamentPredictionRecord::_internal_set_updated_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.updated_ms_ = value;
+}
+
+// -------------------------------------------------------------------
+
+// MatchTournamentTallyRecord
+
+// uint32 season_id = 1;
+inline void MatchTournamentTallyRecord::clear_season_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.season_id_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline ::uint32_t MatchTournamentTallyRecord::season_id() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentTallyRecord.season_id)
+  return _internal_season_id();
+}
+inline void MatchTournamentTallyRecord::set_season_id(::uint32_t value) {
+  _internal_set_season_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentTallyRecord.season_id)
+}
+inline ::uint32_t MatchTournamentTallyRecord::_internal_season_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.season_id_;
+}
+inline void MatchTournamentTallyRecord::_internal_set_season_id(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.season_id_ = value;
+}
+
+// uint32 tally_kind = 2;
+inline void MatchTournamentTallyRecord::clear_tally_kind() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.tally_kind_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline ::uint32_t MatchTournamentTallyRecord::tally_kind() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentTallyRecord.tally_kind)
+  return _internal_tally_kind();
+}
+inline void MatchTournamentTallyRecord::set_tally_kind(::uint32_t value) {
+  _internal_set_tally_kind(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentTallyRecord.tally_kind)
+}
+inline ::uint32_t MatchTournamentTallyRecord::_internal_tally_kind() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.tally_kind_;
+}
+inline void MatchTournamentTallyRecord::_internal_set_tally_kind(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.tally_kind_ = value;
+}
+
+// uint64 subject_id = 3;
+inline void MatchTournamentTallyRecord::clear_subject_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.subject_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline ::uint64_t MatchTournamentTallyRecord::subject_id() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentTallyRecord.subject_id)
+  return _internal_subject_id();
+}
+inline void MatchTournamentTallyRecord::set_subject_id(::uint64_t value) {
+  _internal_set_subject_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentTallyRecord.subject_id)
+}
+inline ::uint64_t MatchTournamentTallyRecord::_internal_subject_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.subject_id_;
+}
+inline void MatchTournamentTallyRecord::_internal_set_subject_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.subject_id_ = value;
+}
+
+// uint32 shard_id = 4;
+inline void MatchTournamentTallyRecord::clear_shard_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.shard_id_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+}
+inline ::uint32_t MatchTournamentTallyRecord::shard_id() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentTallyRecord.shard_id)
+  return _internal_shard_id();
+}
+inline void MatchTournamentTallyRecord::set_shard_id(::uint32_t value) {
+  _internal_set_shard_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentTallyRecord.shard_id)
+}
+inline ::uint32_t MatchTournamentTallyRecord::_internal_shard_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.shard_id_;
+}
+inline void MatchTournamentTallyRecord::_internal_set_shard_id(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.shard_id_ = value;
+}
+
+// int64 tally_count = 5;
+inline void MatchTournamentTallyRecord::clear_tally_count() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.tally_count_ = ::int64_t{0};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline ::int64_t MatchTournamentTallyRecord::tally_count() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentTallyRecord.tally_count)
+  return _internal_tally_count();
+}
+inline void MatchTournamentTallyRecord::set_tally_count(::int64_t value) {
+  _internal_set_tally_count(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentTallyRecord.tally_count)
+}
+inline ::int64_t MatchTournamentTallyRecord::_internal_tally_count() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.tally_count_;
+}
+inline void MatchTournamentTallyRecord::_internal_set_tally_count(::int64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.tally_count_ = value;
+}
+
+// uint64 updated_ms = 6;
+inline void MatchTournamentTallyRecord::clear_updated_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.updated_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline ::uint64_t MatchTournamentTallyRecord::updated_ms() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentTallyRecord.updated_ms)
+  return _internal_updated_ms();
+}
+inline void MatchTournamentTallyRecord::set_updated_ms(::uint64_t value) {
+  _internal_set_updated_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentTallyRecord.updated_ms)
+}
+inline ::uint64_t MatchTournamentTallyRecord::_internal_updated_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.updated_ms_;
+}
+inline void MatchTournamentTallyRecord::_internal_set_updated_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.updated_ms_ = value;
+}
+
+// -------------------------------------------------------------------
+
+// MatchTournamentGateRecord
+
+// uint32 season_id = 1;
+inline void MatchTournamentGateRecord::clear_season_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.season_id_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline ::uint32_t MatchTournamentGateRecord::season_id() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentGateRecord.season_id)
+  return _internal_season_id();
+}
+inline void MatchTournamentGateRecord::set_season_id(::uint32_t value) {
+  _internal_set_season_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentGateRecord.season_id)
+}
+inline ::uint32_t MatchTournamentGateRecord::_internal_season_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.season_id_;
+}
+inline void MatchTournamentGateRecord::_internal_set_season_id(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.season_id_ = value;
+}
+
+// uint32 gate_kind = 2;
+inline void MatchTournamentGateRecord::clear_gate_kind() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gate_kind_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline ::uint32_t MatchTournamentGateRecord::gate_kind() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentGateRecord.gate_kind)
+  return _internal_gate_kind();
+}
+inline void MatchTournamentGateRecord::set_gate_kind(::uint32_t value) {
+  _internal_set_gate_kind(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentGateRecord.gate_kind)
+}
+inline ::uint32_t MatchTournamentGateRecord::_internal_gate_kind() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.gate_kind_;
+}
+inline void MatchTournamentGateRecord::_internal_set_gate_kind(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gate_kind_ = value;
+}
+
+// uint32 stripe_id = 3;
+inline void MatchTournamentGateRecord::clear_stripe_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.stripe_id_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline ::uint32_t MatchTournamentGateRecord::stripe_id() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentGateRecord.stripe_id)
+  return _internal_stripe_id();
+}
+inline void MatchTournamentGateRecord::set_stripe_id(::uint32_t value) {
+  _internal_set_stripe_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentGateRecord.stripe_id)
+}
+inline ::uint32_t MatchTournamentGateRecord::_internal_stripe_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.stripe_id_;
+}
+inline void MatchTournamentGateRecord::_internal_set_stripe_id(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.stripe_id_ = value;
+}
+
+// -------------------------------------------------------------------
+
+// MatchTournamentPredictorRecord
+
+// uint32 season_id = 1;
+inline void MatchTournamentPredictorRecord::clear_season_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.season_id_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline ::uint32_t MatchTournamentPredictorRecord::season_id() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentPredictorRecord.season_id)
+  return _internal_season_id();
+}
+inline void MatchTournamentPredictorRecord::set_season_id(::uint32_t value) {
+  _internal_set_season_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentPredictorRecord.season_id)
+}
+inline ::uint32_t MatchTournamentPredictorRecord::_internal_season_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.season_id_;
+}
+inline void MatchTournamentPredictorRecord::_internal_set_season_id(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.season_id_ = value;
+}
+
+// uint64 player_id = 2;
+inline void MatchTournamentPredictorRecord::clear_player_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.player_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline ::uint64_t MatchTournamentPredictorRecord::player_id() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentPredictorRecord.player_id)
+  return _internal_player_id();
+}
+inline void MatchTournamentPredictorRecord::set_player_id(::uint64_t value) {
+  _internal_set_player_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentPredictorRecord.player_id)
+}
+inline ::uint64_t MatchTournamentPredictorRecord::_internal_player_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.player_id_;
+}
+inline void MatchTournamentPredictorRecord::_internal_set_player_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.player_id_ = value;
+}
+
+// string player_name = 3;
+inline void MatchTournamentPredictorRecord::clear_player_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.player_name_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline const ::std::string& MatchTournamentPredictorRecord::player_name() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentPredictorRecord.player_name)
+  return _internal_player_name();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void MatchTournamentPredictorRecord::set_player_name(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  _impl_.player_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:match.MatchTournamentPredictorRecord.player_name)
+}
+inline ::std::string* PROTOBUF_NONNULL MatchTournamentPredictorRecord::mutable_player_name()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::std::string* _s = _internal_mutable_player_name();
+  // @@protoc_insertion_point(field_mutable:match.MatchTournamentPredictorRecord.player_name)
+  return _s;
+}
+inline const ::std::string& MatchTournamentPredictorRecord::_internal_player_name() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.player_name_.Get();
+}
+inline void MatchTournamentPredictorRecord::_internal_set_player_name(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.player_name_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL MatchTournamentPredictorRecord::_internal_mutable_player_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.player_name_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE MatchTournamentPredictorRecord::release_player_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:match.MatchTournamentPredictorRecord.player_name)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  auto* released = _impl_.player_name_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.player_name_.Set("", GetArena());
+  }
+  return released;
+}
+inline void MatchTournamentPredictorRecord::set_allocated_player_name(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  }
+  _impl_.player_name_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.player_name_.IsDefault()) {
+    _impl_.player_name_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:match.MatchTournamentPredictorRecord.player_name)
+}
+
+// uint32 total_predictions = 4;
+inline void MatchTournamentPredictorRecord::clear_total_predictions() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.total_predictions_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline ::uint32_t MatchTournamentPredictorRecord::total_predictions() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentPredictorRecord.total_predictions)
+  return _internal_total_predictions();
+}
+inline void MatchTournamentPredictorRecord::set_total_predictions(::uint32_t value) {
+  _internal_set_total_predictions(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentPredictorRecord.total_predictions)
+}
+inline ::uint32_t MatchTournamentPredictorRecord::_internal_total_predictions() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.total_predictions_;
+}
+inline void MatchTournamentPredictorRecord::_internal_set_total_predictions(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.total_predictions_ = value;
+}
+
+// uint32 hit_count = 5;
+inline void MatchTournamentPredictorRecord::clear_hit_count() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.hit_count_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline ::uint32_t MatchTournamentPredictorRecord::hit_count() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentPredictorRecord.hit_count)
+  return _internal_hit_count();
+}
+inline void MatchTournamentPredictorRecord::set_hit_count(::uint32_t value) {
+  _internal_set_hit_count(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentPredictorRecord.hit_count)
+}
+inline ::uint32_t MatchTournamentPredictorRecord::_internal_hit_count() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.hit_count_;
+}
+inline void MatchTournamentPredictorRecord::_internal_set_hit_count(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.hit_count_ = value;
+}
+
+// uint32 total_points = 6;
+inline void MatchTournamentPredictorRecord::clear_total_points() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.total_points_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+}
+inline ::uint32_t MatchTournamentPredictorRecord::total_points() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentPredictorRecord.total_points)
+  return _internal_total_points();
+}
+inline void MatchTournamentPredictorRecord::set_total_points(::uint32_t value) {
+  _internal_set_total_points(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentPredictorRecord.total_points)
+}
+inline ::uint32_t MatchTournamentPredictorRecord::_internal_total_points() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.total_points_;
+}
+inline void MatchTournamentPredictorRecord::_internal_set_total_points(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.total_points_ = value;
+}
+
+// uint64 last_hit_ms = 7;
+inline void MatchTournamentPredictorRecord::clear_last_hit_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.last_hit_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+}
+inline ::uint64_t MatchTournamentPredictorRecord::last_hit_ms() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentPredictorRecord.last_hit_ms)
+  return _internal_last_hit_ms();
+}
+inline void MatchTournamentPredictorRecord::set_last_hit_ms(::uint64_t value) {
+  _internal_set_last_hit_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentPredictorRecord.last_hit_ms)
+}
+inline ::uint64_t MatchTournamentPredictorRecord::_internal_last_hit_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.last_hit_ms_;
+}
+inline void MatchTournamentPredictorRecord::_internal_set_last_hit_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.last_hit_ms_ = value;
+}
+
+// uint64 board_key = 8;
+inline void MatchTournamentPredictorRecord::clear_board_key() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.board_key_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+}
+inline ::uint64_t MatchTournamentPredictorRecord::board_key() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentPredictorRecord.board_key)
+  return _internal_board_key();
+}
+inline void MatchTournamentPredictorRecord::set_board_key(::uint64_t value) {
+  _internal_set_board_key(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentPredictorRecord.board_key)
+}
+inline ::uint64_t MatchTournamentPredictorRecord::_internal_board_key() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.board_key_;
+}
+inline void MatchTournamentPredictorRecord::_internal_set_board_key(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.board_key_ = value;
+}
+
+// uint64 updated_ms = 9;
+inline void MatchTournamentPredictorRecord::clear_updated_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.updated_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+}
+inline ::uint64_t MatchTournamentPredictorRecord::updated_ms() const {
+  // @@protoc_insertion_point(field_get:match.MatchTournamentPredictorRecord.updated_ms)
+  return _internal_updated_ms();
+}
+inline void MatchTournamentPredictorRecord::set_updated_ms(::uint64_t value) {
+  _internal_set_updated_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  // @@protoc_insertion_point(field_set:match.MatchTournamentPredictorRecord.updated_ms)
+}
+inline ::uint64_t MatchTournamentPredictorRecord::_internal_updated_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.updated_ms_;
+}
+inline void MatchTournamentPredictorRecord::_internal_set_updated_ms(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.updated_ms_ = value;
 }

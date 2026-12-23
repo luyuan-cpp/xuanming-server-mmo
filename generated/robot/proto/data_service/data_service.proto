@@ -592,7 +592,7 @@ message BatchRecallItemsResponse {
   repeated RecallReviewRow needs_review = 15;  // 只有预览回:没进自动回收、要人工核对的流水
 }
 
-// 一条流水为什么没进自动回收。流水在内存改动时就发出、早于存盘提交,只是线索;
+// 一条流水为什么没进自动回收。流水只是线索(原因见 docs/design/exploit_loss_prevention_zh.md「计划怎么算」);
 // 只有玩家已提交的资产账本(player_store)能证明一条收益真的落了盘、只落了一次。
 enum RecallReviewReason {
   RECALL_REVIEW_REASON_UNSPECIFIED = 0;
@@ -849,7 +849,8 @@ message PlayerDisplay {
   string appearance_id = 5;
 }
 
-// 缺席的 id(角色不存在)不出现在 map 里,不是错误。
+// map 里没有的 id:角色不存在,或者他的存档库这一次读不到,两种在这里分不开,都不是错误。
+// 拿等级判门槛的调用方要按「没读到」处理,不能当成 0 级。
 message BatchGetPlayerDisplayResponse {
   map<uint64, PlayerDisplay> players = 1;
 }
@@ -919,9 +920,11 @@ message GetPlayerChannelIdentityResponse {
   string channel = 3;
   string open_id = 4;
   uint64 account_created_ms = 5;
-  uint32 player_level = 6;
+  // 6、8、9 来自存档库,只填给 chat;content_guard 只要渠道身份,不为它读存档库。
+  // 已落盘的角色等级。没有这个字段 = 这一次没读到(存档库不可用),不是 0 级;还没存过盘的新角色填 0。
+  optional uint32 player_level = 6;
   bool retry = 7;
-  // 玩家权威穿戴的聊天气泡与分享卡底纹 ID（CosmeticShowcase.id；供 chat 权威覆写防伪造）。
+  // 玩家权威穿戴的聊天气泡与分享卡底纹 ID（CosmeticShowcase.id；供 chat 权威覆写防伪造）。没读到时是 0,按没穿戴显示。
   uint32 chat_bubble_skin_id = 8;
   uint32 share_card_skin_id = 9;
 }
@@ -934,7 +937,7 @@ message UpdateRoleAppearanceRequest {
   string appearance_id = 2;
   common.base.ServiceCallAuth auth = 3;
   // 4–6 曾是 chat_bubble_skin_id、share_card_skin_id、sync_showcase_skins:没有调用方,服务端也不读。
-  // 聊天气泡与分享卡底纹由 GetPlayerChannelIdentity 直接读存档资料行(ReadPlayerChatShowcaseSkins),不经目录。
+  // 聊天气泡与分享卡底纹由 GetPlayerChannelIdentity 直接读存档资料行(readChatProfile),不经目录。
   reserved 4, 5, 6;
   reserved "chat_bubble_skin_id", "share_card_skin_id", "sync_showcase_skins";
 }

@@ -41,7 +41,7 @@ def validate_primary_keys(tables: list[TableSchema], cfg: ExporterConfig) -> Pri
         try:
             ids = read_id_column(table, cfg)
         except Exception as exc:                     # 读不出 id 列本身就是问题
-            report.errors.append("[%s] 读不出 id 列:%s" % (table.name, exc))
+            report.errors.append("[%s] cannot read the id column: %s" % (table.name, exc))
             continue
 
         dupes = {i: n for i, n in Counter(ids).items() if n > 1}
@@ -55,9 +55,9 @@ def validate_primary_keys(tables: list[TableSchema], cfg: ExporterConfig) -> Pri
 
         sample = ", ".join("%s×%d" % (i, n) for i, n in list(sorted(dupes.items()))[:5])
         report.errors.append(
-            "[%s] 主键 id 重复:%d 个 id 出现多次(%s%s)。"
-            "重复 id 会让 FindById 只拿到其中一行、Count 少算,而且不会有任何报错。"
-            "确实需要重复就在权威 schema 的主键列上写 (cfg_multi) = true;"
-            "否则请修表。"
+            "[%s] duplicate primary key ids: %d ids appear more than once (%s%s). "
+            "With duplicate ids FindById returns only one of the rows and Count is too low, with no error at all. "
+            "If duplicates are really needed, set (cfg_multi) = true on the primary key column in the authoritative schema; "
+            "otherwise fix the table."
             % (table.name, len(dupes), sample, " …" if len(dupes) > 5 else ""))
     return report

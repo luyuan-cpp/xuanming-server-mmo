@@ -2203,8 +2203,11 @@ type CraftSkillBookRequest struct {
 	ExpectedRevision    uint64                          `protobuf:"varint,4,opt,name=expected_revision,json=expectedRevision,proto3" json:"expected_revision,omitempty"`
 	ClientRequestId     uint64                          `protobuf:"varint,5,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"`               // 必须非 0。
 	ProxyMasterPlayerId uint64                          `protobuf:"varint,6,opt,name=proxy_master_player_id,json=proxyMasterPlayerId,proto3" json:"proxy_master_player_id,omitempty"` // 可选：主城宗师原子代制摊主 ID（0 = 亲自制书）。
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// 买家同意付的代制费上限：填摊位列表里看到的报价（viewer_gets_free_proxy 为真、亲自制书都填 0）。
+	// 提交时宗师的收费比它高（调了价、已经不同队）就拒绝 kEquipProxyFeeChanged、不扣任何东西；比它低照实际收。
+	MaxProxyFeeGold uint64 `protobuf:"varint,7,opt,name=max_proxy_fee_gold,json=maxProxyFeeGold,proto3" json:"max_proxy_fee_gold,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *CraftSkillBookRequest) Reset() {
@@ -2275,6 +2278,13 @@ func (x *CraftSkillBookRequest) GetClientRequestId() uint64 {
 func (x *CraftSkillBookRequest) GetProxyMasterPlayerId() uint64 {
 	if x != nil {
 		return x.ProxyMasterPlayerId
+	}
+	return 0
+}
+
+func (x *CraftSkillBookRequest) GetMaxProxyFeeGold() uint64 {
+	if x != nil {
+		return x.MaxProxyFeeGold
 	}
 	return 0
 }
@@ -4069,14 +4079,15 @@ const file_proto_scene_player_skill_proto_rawDesc = "" +
 	"\x1cGetSkillCraftingStateRequest\"\x88\x01\n" +
 	"\x1dGetSkillCraftingStateResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x121\n" +
-	"\x05state\x18\x02 \x01(\v2\x1b.SkillCraftingStateSnapshotR\x05state\"\x91\x03\n" +
+	"\x05state\x18\x02 \x01(\v2\x1b.SkillCraftingStateSnapshotR\x05state\"\xbe\x03\n" +
 	"\x15CraftSkillBookRequest\x124\n" +
 	"\x04mode\x18\x01 \x01(\x0e2 .CraftSkillBookRequest.CraftModeR\x04mode\x12\x1b\n" +
 	"\tscroll_id\x18\x02 \x01(\rR\bscrollId\x121\n" +
 	"\x15target_skill_table_id\x18\x03 \x01(\rR\x12targetSkillTableId\x12+\n" +
 	"\x11expected_revision\x18\x04 \x01(\x04R\x10expectedRevision\x12*\n" +
 	"\x11client_request_id\x18\x05 \x01(\x04R\x0fclientRequestId\x123\n" +
-	"\x16proxy_master_player_id\x18\x06 \x01(\x04R\x13proxyMasterPlayerId\"d\n" +
+	"\x16proxy_master_player_id\x18\x06 \x01(\x04R\x13proxyMasterPlayerId\x12+\n" +
+	"\x12max_proxy_fee_gold\x18\a \x01(\x04R\x0fmaxProxyFeeGold\"d\n" +
 	"\tCraftMode\x12\x1a\n" +
 	"\x16CRAFT_MODE_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eRANDOM_REGULAR\x10\x01\x12\x14\n" +

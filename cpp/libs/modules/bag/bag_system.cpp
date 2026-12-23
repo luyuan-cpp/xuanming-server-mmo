@@ -717,7 +717,7 @@ uint32_t Bag::AddItems(const std::vector<InitItemParam> &itemsToAdd,
 	if (newInstanceCount < preassigned.size())
 	{
 		LOG_ERROR << "Bag::AddItems: planned instance count is less than preassigned guid count, batch unchanged. player=" << PlayerGuid();
-		assert(false && "规划实例数少于预设身份数");
+		assert(false && "planned instance count is less than preassigned guid count");
 		return PrintStackAndReturnError(kInvalidTableData);
 	}
 	GuidVector minted;
@@ -757,7 +757,7 @@ uint32_t Bag::AddItems(const std::vector<InitItemParam> &itemsToAdd,
 				if (nextMint == minted.size())
 				{
 					LOG_ERROR << "Bag::AddItems: pre-minted guid count does not match the plan, batch unchanged. player=" << PlayerGuid();
-					assert(false && "预取身份数与规划不一致");
+					assert(false && "pre-minted guid count does not match the plan");
 					return PrintStackAndReturnError(kInvalidTableData);
 				}
 				piece.set_item_id(minted[nextMint++]);
@@ -779,7 +779,7 @@ uint32_t Bag::AddItems(const std::vector<InitItemParam> &itemsToAdd,
 	if (nextMint != minted.size())
 	{
 		LOG_ERROR << "Bag::AddItems: planned and committed instance counts differ, batch unchanged. player=" << PlayerGuid();
-		assert(false && "规划与提交实例数不一致");
+		assert(false && "planned and committed instance counts differ");
 		return PrintStackAndReturnError(kInvalidTableData);
 	}
 
@@ -788,7 +788,7 @@ uint32_t Bag::AddItems(const std::vector<InitItemParam> &itemsToAdd,
 	if (candidateLayout == nullptr)
 	{
 		LOG_ERROR << "Bag::AddItems: layout could not create a transaction candidate, batch unchanged. player=" << PlayerGuid();
-		assert(false && "布局无法创建事务候选");
+		assert(false && "layout could not create a transaction candidate");
 		return PrintStackAndReturnError(kInvalidTableData);
 	}
 	for (const auto &[guid, configId] : newItems)
@@ -1274,7 +1274,7 @@ uint32_t Bag::MoveInstancesTo(Bag &target, const std::vector<Guid> &guids,
 	{
 		LOG_ERROR << "Bag::MoveInstancesTo: a layout could not be cloned into a candidate; nothing moved. player "
 			<< PlayerGuid();
-		assert(false && "布局无法创建事务候选");
+		assert(false && "a layout could not be cloned into a candidate");
 		return PrintStackAndReturnError(kInvalidTableData);
 	}
 
@@ -1327,7 +1327,7 @@ uint32_t Bag::MoveInstancesTo(Bag &target, const std::vector<Guid> &guids,
 			// 上面刚查过 target 没有这个 guid,候选里也只插入过本批的 guid(互不重复):走到这里是编程错误。
 			LOG_ERROR << "Bag::MoveInstancesTo: target store refused guid " << guid
 				<< " right after the duplicate check passed (programming error); nothing moved. player " << PlayerGuid();
-			assert(false && "搬运候选拒绝了已查重的 guid");
+			assert(false && "target store refused a guid right after the duplicate check passed");
 			return PrintStackAndReturnError(kBagDeleteItemAlreadyHasGuid);
 		}
 		if (target.PlaceInstance(guid, configId, targetLayout.get()) == kInvalidSlot)

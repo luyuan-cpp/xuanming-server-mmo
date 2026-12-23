@@ -87,7 +87,7 @@ PrepareBattle 的 scene 侧校验里。切磋结算规则(是否死亡惩罚)一
 
 | 故障点 | 表现 | 补偿 |
 |--------|------|------|
-| PrepareBattle 部分失败(某参与者掉线/已在战斗/换图在途,§23) | gather 凑不齐 | match 对已冻结者逐个调 `CancelBattlePrepare` 解冻;其余人回队首(todo #7) |
+| PrepareBattle 部分失败(某参与者掉线/已在战斗/换图在途,§23、§23.5) | gather 凑不齐 | match 对已冻结者逐个调 `CancelBattlePrepare` 解冻;回业务码的成员(或他所在的整队)出局,故障码谁也不怪,其余人回队首(todo #7;§23.5) |
 | CreateBattle 失败 | 战斗没建起来 | match 调各 scene `CancelBattlePrepare`;battle 若半建则 `DestroyBattle` |
 | battle 节点崩溃 | 结算永远不来 | scene 侧 reaper:`InBattleComp.deadline_ms` 过期 → 解冻 + DEL lock + 记 metric(战斗作废) |
 | 结算重复投递(Kafka at-least-once) | 二次应用 | scene 按 `InBattleComp.battle_id` 匹配才应用;摘除后再来的同 id 结算丢弃并记日志 |
@@ -145,7 +145,7 @@ session_id / 各类 table_id / 回合数 `uint32`;时间戳 `uint64` 毫秒;属�
 - 校验链照搬:ValidateTarget / CheckCooldown / CheckPlayerLevel / CheckBuff(SkillPermission)/ CheckState,
   **去掉** CheckCasting / CheckRecovery / CheckChannel(相位概念随 timer 一起删除);
 - 伤害公式与实时技能共用纯规则 `system/combat_damage_rules.h`(2026-09-13 起比例减伤,常驻减伤封顶 60%;
-  非 PVE 对局再 × `kPvpDamageScale` = 0.3(2026-09-14 由 0.2 重标定);`critchance/100` 概率 ×2)。公式细节见 `player-attribute-allocation.md` §3.2;
+  非 PVE 对局再 × `kPvpDamageScale` = 0.25(2026-09-14 由 0.2 定为 0.3,2026-12-22 第四轮降到 0.25;单个技能的对人战百分比与控制的目标上限、共用冷却、命中系数见 [battle-balance-round4-engine.md](battle-balance-round4-engine.md) §2.1、§2.2;2026-12-11 起按属性折算的持续伤害挂上时同样乘,固定值不乘,见 [first-test-parameters.md](../planning/skill-planning/first-test-parameters.md) §7.1);`critchance/100` 概率 ×2)。公式细节见 `player-attribute-allocation.md` §3.2;
   改前的"攻击减防御"口径(`base*(1+strength*0.1) - armor`,`*(1-resistance*0.01)`)已废弃;
 - buff 语义照搬:max_layer 叠层 / immune_tag / dispel_tag / sub_buff / target_sub_buff / interval_effect。
 
@@ -654,7 +654,7 @@ B 收到观战结束推送;B 观战中点排队 → 观战被清退(NotifySpecta
 - 配置:`BattleTokenSecret`(生产必须与 `GateTokenSecret` 不同且 ≥32 字节 —— 两条都由 battle 启动门禁强制,prod 违反即 LOG_FATAL;进 Secret 不进 git,本地 `base_deploy_config.yaml` 里的 `local-dev-` 值只用于开发)、`BattleMaxConnections`(无代码默认值,必须显式配);环境变量 `BATTLE_RUN_MODE=dev|test|prod`(默认 prod)。
 - **部署链尚未接入这两个键(与 battle manifest 同批补,缺一项 battle Pod 就 CrashLoopBackOff)**:`tools/scripts/k8s_deploy.ps1` 的 `Initialize-InjectedSecrets` 加 `MMORPG_BATTLE_TOKEN_SECRET`(`-MinLength 32`,并断言 ≠ `MMORPG_GATE_TOKEN_SECRET`)、node ConfigMap 模板追加 `BattleTokenSecret` / `BattleMaxConnections`(后者 `Get-AuthoritativeScalar` 取自 `base_deploy_config.yaml`)、`release_preflight.ps1` 加 battle 目标、`tools/scripts/tests/k8s_deploy_contract.tests.ps1` 镜像 GateTokenSecret 那条非空断言。现在不改:battle 没有 manifest,而 `Initialize-InjectedSecrets` 在 prod 档位缺环境变量会 throw,提前加会把现有 gate/scene 发布一起打死。
 - **【已被 §22 D70 / D76–D93 取代,见 [k8s-client-entry.md](./k8s-client-entry.md):票据地址改由 `client_endpoint::ClientFacing` 选出(拿不到客户端可达地址即签票失败、按 D70 拒绝);原文保留】** 寻址:客户端连的是 `NodeInfo.endpoint`(`NODE_IP` 解析出的注册地址 + 框架分配的 TCP 端口)。本地 `dev_tools.ps1 -NodeIp <LAN ip>` 已能让局域网客户端连到;**K8s 上 battle Pod 需要客户端可达的入口(hostPort / NodePort,同 gate 的做法)—— C 档待办,battle 目前连 manifest 都没有(PROGRESS 2026-09-04)**。
-- 观测:`battle 客户端直连面已就绪` / `battle 直连握手成功` / `battle 直连拒绝(采样) reason=…` / `battle 关闭房间全部直连` 四类日志;拒绝原因枚举(2026-11-19 起 `at_capacity` 改名 `capacity`,与指标标签同名;accept 处的拒绝另打 `battle direct connection rejected at accept(sampled): reason=capacity|accept_rate`,关源期间的 `shutting_down` 只进指标):`capacity / token_secret_not_configured / handshake_timeout / ticket_hmac_mismatch / ticket_payload_parse_failed / empty_identity / node_mismatch / instance_mismatch / expired / role_invalid / ticket_not_in_roster / request_before_verify / unknown_message_type`,2026-11-10 起另有心跳的 `heartbeat_missing_session / heartbeat_before_verify / heartbeat_over_rate`。空闲判死另打两类日志(不走拒绝采样):`battle direct connection idle timeout;disconnecting: …`(INFO,逐条)与 `battle direct connection liveness verdict deferred, local loop stalled(sampled): …`(WARN,采样),见 [gate-client-heartbeat.md](./gate-client-heartbeat.md) §14。
+- 观测:`battle client direct connection endpoint ready` / `battle direct connection handshake succeeded` / `battle direct connection rejected(sampled): reason=…` / `battle closing all room direct connections` 四类日志;拒绝原因枚举(2026-11-19 起 `at_capacity` 改名 `capacity`,与指标标签同名;accept 处的拒绝另打 `battle direct connection rejected at accept(sampled): reason=capacity|accept_rate`,关源期间的 `shutting_down` 只进指标):`capacity / token_secret_not_configured / handshake_timeout / ticket_hmac_mismatch / ticket_payload_parse_failed / empty_identity / node_mismatch / instance_mismatch / expired / role_invalid / ticket_not_in_roster / request_before_verify / unknown_message_type`,2026-11-10 起另有心跳的 `heartbeat_missing_session / heartbeat_before_verify / heartbeat_over_rate`。空闲判死另打两类日志(不走拒绝采样):`battle direct connection idle timeout;disconnecting: …`(INFO,逐条)与 `battle direct connection liveness verdict deferred, local loop stalled(sampled): …`(WARN,采样),见 [gate-client-heartbeat.md](./gate-client-heartbeat.md) §14。
 - 连接类指标(2026-11-19,未编译;与 gate 同构):battle 的 `/metrics`(`MMORPG_METRICS_PORT`)导出 `battle_connections_current` / `battle_connections_max`、`battle_unauthenticated_connections`(既没握手、也没出示有效探测授权的直连)、`battle_accepted_total`、`battle_rejected_total{reason}`(`capacity` / `accept_rate` / `shutting_down` / `no_token_secret`)、`battle_accept_rate_limit_per_second` / `battle_accept_burst`、`battle_handshake_duration_ms`、`battle_preauth_reaped_total`。标签只有 reason。告警 `deploy/k8s/battle-connection-alerts.yaml`(6 条,手工 apply),处置见 [gate-kernel-tuning-runbook.md](../ops/gate-kernel-tuning-runbook.md) §3.3;指标名与装配由 `tools/scripts/tests/battle_connection_alerts_contract.tests.ps1` 对照源码钉住。
 
 ### 18.7 明确不做 / 后续
@@ -698,7 +698,7 @@ odesattle /I cpp\libs\engine\core /I third_party\grpc\install_vs2026_dbg\includ
    - `g++ -std=c++23 -I cpp/nodes/battle -I cpp/libs/engine/core -I "$GT/include" -I "$GT" cpp/nodes/battle/tests/battle_ticket_test.cpp "$GT/src/gtest-all.cc" "$GT/src/gtest_main.cc" -lssl -lcrypto -lpthread -o /tmp/battle_ticket_test && /tmp/battle_ticket_test` → 18 条全绿;
    - `g++ -std=c++23 -I cpp/nodes/gate -I cpp/libs/engine/core -I "$GT/include" -I "$GT" cpp/nodes/gate/tests/gate_security_test.cpp "$GT/src/gtest-all.cc" "$GT/src/gtest_main.cc" -lssl -lcrypto -lpthread -o /tmp/gate_security_test && /tmp/gate_security_test` → 原有用例全绿(回归:gate_security.h 改为 using 别名后 API 不变)。
 5. **本地整栈冒烟**(`pwsh -File tools/scripts/dev_tools.ps1 -Command dev-start`,`BATTLE_RUN_MODE` 不设即 prod,`base_deploy_config.yaml` 已配 `BattleTokenSecret`):
-   - battle 日志出现 `battle 客户端直连面已就绪: endpoint=<ip>:<port> max_connections=4096 run_mode=prod` 与 `Battle direct-connect ticket verification ENFORCED`;
+   - battle 日志出现 `battle client direct connection endpoint ready: endpoint=<ip>:<port> … max_connections=4096 run_mode=prod` 与 `Battle direct-connect ticket verification ENFORCED`;
    - `cd robot && .
 obot.exe -c etc/battle_smoke.yaml` → `BATTLE_SMOKE_OK … a_direct_turns>=1 b_direct_spectate_turns>=1`,battle 日志有两条 `battle 直连握手成功 … signature_checked=1`(role 各一)与 `battle 关闭房间全部直连`;
    - **【已被 §22 D73 取代:`skip_direct_connect` 已删、没有回落路径,现行冒烟见 §22.7 第 9 步;原文保留】** 把 `etc/battle_smoke.yaml` 里 `battle_smoke.skip_direct_connect: true` 打开再跑一次 → `BATTLE_SMOKE_OK … a_direct_turns=-1 b_direct_spectate_turns=-1`(D23 回落路径完整);
@@ -747,7 +747,7 @@ obot.exe -c etc/battle_smoke_cross_zone.yaml` → `CROSS_ZONE_MATCH_OK … a_dir
 1. **C++ scene 串行编译**(仓库根):`msbuild game.sln /m:1 /p:Configuration=Debug /p:Platform=x64 /t:scene`;期望 0 error,`bin/scene.exe` 更新。并行会话正在改 `cpp/nodes/scene/handler/grpc/scene_node_service.*`,若因其未完成改动报错,只保留错误摘要、不改判据。
 2. **【已被 §22.7 第 9 步取代(2026-09-29):`skip_direct_connect` 回落已删,两种路由模式都只验直连】** **整栈冒烟回归(当前 HEAD)**:§18.8 第 5 步三条(直连 / `skip_direct_connect` 回落 / 跨 zone)。注意路由模式下 `skip_direct_connect: true` 预期失败(client-rpc-router.md §7.5),只在 `GATE_CLIENT_RPC_ROUTER=0` 下跑回落那条。
 3. **【已被 §22 D72 取代(2026-09-29):`BindBattleEvent` 已删,判据「目标 gate 日志出现 BindBattleEvent 处理记录」作废;现行判据 = 换会话后客户端收到 `NotifyBattleReconnect` → 补签 → 直连就绪 → `GetBattleState`,robot 未覆盖(§22.5 第 9 条),由 Unity 实机验(§22.7 第 10 步)】** **D38 专项(旧模式)**:双 gate 起服,robot 战斗中触发 `RedirectToGate`(或用 `dev_tools.ps1` 把玩家的 gate 迁移),期望:目标 gate 日志出现 `BindBattleEvent` 处理记录、客户端收到 `NotifyBattleReconnect`(消息号 `BattleClientPlayerNotifyBattleReconnectMessageId`)、随后 `GetBattleState` 成功、战斗继续到 `BATTLE_SMOKE_OK`;改动前同一场景战斗断掉(对照)。
-4. **Unity 实机**(客户端仓 `tools/run_crosszone_pair.ps1`):`DevAutoPilot` 的 `BattleEnd` 行 `direct_turns == turns`,battle 日志有 `battle 直连握手成功 … signature_checked=1` 与 `battle 关闭房间全部直连`。
+4. **Unity 实机**(客户端仓 `tools/run_crosszone_pair.ps1`):`DevAutoPilot` 的 `BattleEnd` 行 `direct_turns == turns`,battle 日志有 `battle direct connection handshake succeeded … signature_checked=1` 与 `battle closing all room direct connections`。
 5. 任一步失败:保留 scene / gate / battle 日志与失败 step 名,不重试、不改判据。
 
 ## 20. 回合制战斗缺口收口 G1–G9 索引(2026-09-17)
@@ -889,12 +889,12 @@ battle-transport-decision.md §6 和 D37 要删的东西全部还在,也都参�
 **gate**(`cpp/nodes/gate`)
 
 - `handler/rpc/client_message_processor.cpp`:`DispatchClientRpcMessage` 统一拒绝战斗消息(`:937-950`,日志
-  `拒绝经 gate 的战斗消息(战斗只走客户端直连)`,逐条 DEBUG);`HandleRouterForward` 删 battle 分支与不再使用的 `rpcHandlerMeta`;
+  `Battle message through gate rejected(battle uses client direct connections only)`,逐条 DEBUG);`HandleRouterForward` 删 battle 分支与不再使用的 `rpcHandlerMeta`;
   `HandleGrpcNodeMessage` 的 `requiresSessionBinding` 只剩 Scene;断线路径与 `OnNodeRemove` battle 分支里的 `ClearBattleRecord` 调用删除。
 - 删除 `handler/event/battle_binding_helper.{h,cpp}`,`CMakeLists.txt` / `gate.vcxproj` / `gate.vcxproj.filters` 同步去登记。
 - `handler/event/gate_event_handler.cpp` 是生成物:只清守护段(全局 include 与 `BindBattleEventHandler` / `UnbindBattleEventHandler` 里的委托)。
   regen 前这两个空 handler 仍按旧 pb 类型编译,regen 后随 proto 一起消失。`gate_kafka_command_router.cpp` 是生成物,不手改。
-- `main.cpp`:出站白名单两种模式都不含 `BattleNodeService`,启动日志 `出站白名单=` 可直接验收;`sResponseTypeToMsgId` 反查桥不动。
+- `main.cpp`:出站白名单两种模式都不含 `BattleNodeService`,启动日志 `outbound allowlist=` 可直接验收;`sResponseTypeToMsgId` 反查桥不动。
 - 只改注释:`gate_router_mode.h`、`handler/event/scene_route_helper.h`、`handler/event/scene_entry_dispatch.h`。
 - 引擎公共注释(逻辑一字不改):`node_util.cpp` / `node_util.h`(battle 的 TCP 端口挂客户端直连面 `BattleClientEdge`,不是空闲占位、不可回收,
   没有任何 C++ 节点以 RpcCodec 拨它;节点间控制面只剩 Go match 经 `grpc_endpoint`);`node.cpp:530-532`(C++ 发现方 `node_connector`
@@ -928,7 +928,7 @@ battle-transport-decision.md §6 和 D37 要删的东西全部还在,也都参�
 
 - `battle/system/player_battle.{h,cpp}`:`RebindBattleOnReconnect` → `NotifyBattleReconnectToClient`(D72),删 5 个只为 Bind 服务的 include
   (`RdKafka`、`contracts::`、`ResolveCommandRoute`、`NodeConfigManager` 等在文件内已无引用)与死参数 `rebindGate`;
-  登录重建回调在 FIGHTING 时总推提示。日志:`[PlayerBattle] 战斗中换会话,已推重连提示`。
+  登录重建回调在 FIGHTING 时总推提示。日志:`[PlayerBattle] Session changed during battle;reconnect notification sent`。
   **(2026-09-30,评审 e2e-1)** 新增运行时组件 `BattlePrepareSessionComp`(匿名命名空间,不入库),记下备战会话号,
   供 `ConfirmBattle` 升级时判断是否补推;`OnPlayerEnterScene` 第 2 步只在 FIGHTING 推。细节见 §22.5 第 3 条。
 - `player/system/player_lifecycle.cpp`:只改第 6 步注释(已随 `ba8621a75` 提交,该文件当前没有未提交改动)。
@@ -1272,10 +1272,10 @@ battle-transport-decision.md §6 和 D37 要删的东西全部还在,也都参�
 9. **本地整栈冒烟**(第 1–6 步全绿、全量重编、重启全部进程之后。前置清理:`pwsh tools/scripts/dev_tools.ps1 -Command kafka-offset-reset`
    + `redis-cli FLUSHALL`;在 `robot/` 下执行):
    1. battle-smoke,`start_game.ps1 -GateRouterMode 1`(默认)与 `-GateRouterMode 0` 各起一次栈、各跑一次 `.\robot.exe -c etc/battle_smoke.yaml`
-      → `BATTLE_SMOKE_OK … a_direct_turns>=1 b_direct_spectate_turns>=1`;battle 日志两条 `battle 直连握手成功 … signature_checked=1`
+      → `BATTLE_SMOKE_OK … a_direct_turns>=1 b_direct_spectate_turns>=1`;battle 日志两条 `battle direct connection handshake succeeded … signature_checked=1`
       (role 为 PARTICIPANT 与 OBSERVER 各一);A 的直连 `state_replies` / `turn_results` / `battle_ends` 均 >=1,B 的 `spectate_states` /
       `spectate_turns` / `spectate_ends` 均 >=1(均已被 `BATTLE_SMOKE_OK` 隐含);`metric=battle_ticket_issue_failed` 不出现;
-      `metric=battle_frame_dropped_no_direct` 只允许零星采样;两种模式下 gate 启动日志 `出站白名单=` 都不含 `BattleNodeService`,
+      `metric=battle_frame_dropped_no_direct` 只允许零星采样;两种模式下 gate 启动日志 `outbound allowlist=` 都不含 `BattleNodeService`,
       gate 日志没有 BindBattle / `No node bound`,gate 不连 battle 的 gRPC 端口。
    2. 负向(D66,可选,需临时改 robot 或调试客户端):经 gate 发 `BattleClientPlayer` 上行(如 `SetAutoBattle`)超过
       `GATE_ILLEGAL_PACKET_THRESHOLD`(默认 50)次 → 每次都收到 tip 1003,大厅连接不被踢。
@@ -1343,7 +1343,7 @@ battle-transport-decision.md §6 和 D37 要删的东西全部还在,也都参�
 |---|------|-----------|
 | B1 | `PrepareBattle` 用 `PlayerLifecycleSystem::IsSceneChangeBusy` 判换图在途,在途回 `kFeatureUnavailable`(1006):不挂冻结、不出快照、不碰 Redis。原来单独判 `PlayerFrozenComp` 的那一条并入其中(它是子集) | 与客户端 EnterScene 的发送侧闸、组队跟随用同一个判据,「换图在途」只有一个定义;普通换图与镜像建场景两个在途组件都由它判。在途槽过了 TTL(SceneManager gRPC deadline + 1s)自动放行,丢一条应答不会长期挡住战斗 |
 | B2 | 作废交接留下的 handoff 标记未确认撤回期间(待撤回表里有该玩家),备战同样被拒 | 按 `IsSceneChangeBusy` 整体判,不为备战开例外。这种状态只在 Redis 不通时出现,最长约 305s;这段时间战斗锁、ctx、结算本来也依赖 zone Redis。代价:Redis 抖动期间,该玩家所在的局会因 1006 凑不齐,他本人作为肇事者出局 |
-| B3 | match 不改 | 补偿矩阵对任何备战拒绝都不分原因:已冻结者 `CancelBattlePrepare`,肇事者删票出局,其余人回队首(§3.2;`go/match/internal/logic/gather.go` 的 `fail`)。Java 同码同补偿 |
+| B3 | match 不改 | 补偿矩阵对任何备战拒绝都不分原因:已冻结者 `CancelBattlePrepare`,肇事者删票出局,其余人回队首(§3.2;`go/match/internal/logic/gather.go` 的 `fail`)。Java 同码同补偿。**2026-12-13 修订**:「不分原因」已过时。match 只对业务码定罪(`errPrepareRejected`),故障码(`tip.IsFault`)谁也不怪、全员回队首;被定罪的若在整队里,整队一起退出(§23.5、[team-backfill-matching.md](./team-backfill-matching.md) §2 第 6 条) |
 | B4 | 进场路由落地(`EnterScene` 第 3 步)**不**复查战斗 | 活玩家的路由直接落地只有同节点一种:实体不离开节点,战斗冻结随人换场景,结算照常落地。scene_manager 已先写了 location,落地时拒绝只会让 location 与实体所在场景分叉。Java 同口径:选中本节点照常同步换场景,冻结随人走 |
 
 ### 23.3 剩余窗口(两版一致,不处理)
@@ -1370,6 +1370,51 @@ battle-transport-decision.md §6 和 D37 要删的东西全部还在,也都参�
   3. `build\cpp\tests\cross_zone_test.exe --gtest_filter=EnterSceneTransportFailureEcs.*:HandoffMarkWithdrawQueue.*`,全部 PASS(`IsSceneChangeBusy` 语义未改,只做回归)。
 
 2026-10-20 Codex 验证：当前工作区 Windows Debug|x64 全量串行构建退出 0；备战结算回归 49/49、换图与交接撤回回归 12/12 全部通过，新增四条均实际执行，零失败、零跳过。三处既有测试编译适配修复另有 6/6 回归通过。构建与本项代码的输入哈希一致，原件见 `build/verification/prepare-battle-scene-change-resume-20261020/`；本次不包含真实跨节点联机或压测验收。
+
+### 23.5 备战拒收没有可用客户端、正在离开本节点或正在重新登录的成员(2026-12-13;2026-12-18 补重新登录一条;未编译、未测试)
+
+**问题**(按代码核过):
+
+1. 断线保留(25 秒;月卡离线托管时可达数小时)中的成员,快照里的会话是 `kInvalidSessionId`(`UINT32_MAX`),不是 0。`CurrentGateSessionId` 只把 0 当没有会话,`PrepareBattle` 放他进来:冻结(占道具、可能扣银两)、match 落开局原件(`SaveSupportedIntent`),随后 battle 因路由缺 gate 实例拒绝整局 `CreateBattle`(`battle_room_manager.cpp`:真人没有 gate 实例回 `kInvalidParameter`),这一单停在结果未知,全队冻 110~120 秒到 SQL 终局才解开。有月卡的掉线玩家会话记录一直是 DISCONNECTING,同一队能反复这样。
+2. 正在离开本节点的成员(`UnregisterPlayer`,退出存盘在途):退出不解绑会话,快照里看不出来,备战在马上销毁的实体上占道具、扣银两。
+3. 有活会话、但本节点还不知道它在哪个 gate 进程上(gate 节点还没被本节点发现):快照里的 gate 实例是空的,同样被 battle 拒开局。
+4. (2026-12-18)换了客户端来复用实体、复用之前的认领还没有结论([存档直写](./player-save-direct-commit.md) §9 第 13 条「第三轮复核」):换图闸 `IsSceneChangeBusy` 也认这个窗口,回 1006,match 把他(连同整队)判出局。他正在重新登录。
+
+**统一口径**:备战拒收时回什么码,决定 match 怪不怪他(`gather.go` 的 `errPrepareRejected`:业务码定罪,故障码谁也不怪、全员回队首)。
+
+- 没有活客户端 = 他自己不在(掉线、断线保留、离线托管、断线之后正在退出)→ 业务码 1006(`kFeatureUnavailable`),他(或他所在的整队)出局,其余人回队首。
+- 有活客户端、是服务器这边一时接不住 → 故障码,谁也不怪,下一轮再来:不知道 gate 实例回 1003(`kServiceUnavailable`);服务器在把他搬到别的节点、排空回 1004(`kEntityIsNull`);正在重新登录、认领还没结论回 1004。新载入还没建出实体时回的本来就是 1004,与此同口径。
+
+**改法**(`cpp/libs/services/scene/battle/system/player_battle.cpp`):
+
+- `CurrentGateSessionId`:`kInvalidSessionId` 与 0 一样算没有会话(`player_exit::IsBoundSession`)。顺带修好战斗重连通知里误报「已发送」的日志。
+- `ResolveGateRoute(player, out, errorTipId)`:组快照时先解析路由,没有活会话回 1006,gate 实例空回 1003,都在冻结之前。
+- `PrepareBattle` 入口:实体在之后先判重新登录(`PlayerLifecycleSystem::IsReuseClaimPending` → 1004),再判正在离开(`UnregisterPlayer`:`PlayerExitIntentComp.clientDisconnected` 为真回 1006,否则 1004),再判换图在途(§23.2 B1)。重新登录排在最前:窗口里旧客户端留下的退出与断线标志还在,按它会回 1006。
+
+**为什么这样选**:
+
+- 只有 scene 在这一刻知道他有没有活会话、是不是在走;在冻结之前拒掉,什么都不用补偿。
+- 码分两类,match 不改代码就分得清「他的问题」和「服务器的问题」;整队连坐的规则只在 match 一处(§3.2、[team-backfill-matching.md](./team-backfill-matching.md) §2 第 6 条)。
+
+**被否决的做法**:
+
+- 掉线的成员回 `kSessionNotFound` / `kEntityIsNull`(故障码):谁也不怪,有他的队一直凑局、一直失败。
+- 在 match 的 gather 里要求会话记录是 ONLINE:会话记录会滞后(月卡玩家掉线后保持 DISCONNECTING 数小时),两处规则会各走各的。
+- 让 battle 接受缺 gate 实例的名单:破坏防僵尸不变量(AGENTS §7 第 2 条,定向命令必带目标实例)。
+- 让离线的成员按自动行动开新的一局:备战会替不在场的人占道具、扣银两,输赢也由自动行动定。断线之前已经开打的那一局照常推进,那是他自己进的。
+
+**代价与边界**:
+
+- 刚掉线几秒的成员丢掉这张票,要自己重新排。
+- PrepareBattle 与 CreateBattle 之间掉线的,仍按旧路由开局,之后按自动行动推进(§3.2 照旧)。
+- 普通保留结束后(25~30 秒)约 5 秒内实体已不在,scene 回 1004,全员回队首。
+- 重新登录的窗口通常是一次 TiDB 往返;存档库长时间不通时一直回 1004,有他的单一直凑不成,与存档库不通时其余玩法同一处境。
+
+**单测**(`cpp/tests/bag_test/player_battle_settlement_test.cpp`):`PrepareRefusesAMemberWithoutAUsableClientSession`(保留中回 1006、gate 实例未知回 1003,都齐了照常放行)、`PrepareRejectedWhileLeavingThisNode`(客户端已断 / 服务器在搬两种)、`PrepareDuringAReloginClaimIsNotBlamedOnThePlayer`(2026-12-18,含旧客户端留下退出标志的情形)。
+
+**Java 版**:待做,登记在 Java 仓 `PARITY.md` 2026-12-18 一节。`PlayerBattleService.prepare` 只看 `routing.of(player)`,没有保留中、正在离开的判断,缺路由回 `SESSION_NOT_FOUND`(故障码)。重新登录一条 Java 不适用:Java 没有复用之前的认领。
+
+**交 Gemini 验证**:见 `docs/PROGRESS.md` 2026-12-18 条目。
 
 ## 24. 全球对局终态先于通知的耐久结果提交（2026-10-16，实施中）
 
@@ -1424,3 +1469,133 @@ battle 在表加载完成后读取文件一次，支持 `BATTLE_REWARD_CONFIG_PA
 更新时须先更新 scene 与客户端，再启用新的 battle；旧 scene 只读 `gold_gain`，不能与仅写新集合的 battle 混跑。UI 对应名称为银两（Gold）、灵石（Diamond）、绑定灵石（BindDiamond）。
 
 用户明确本轮暂不处理独立 Java 玩法服务器，仅完成当前 C++/Go 服务端与客户端。验证结果在本次 `docs/PROGRESS.md` 条目及 `build/verification/battle-rewards-20261023/` 记录。
+
+## 25. 直接伤害只有一条结算路径，两条技能路径共用同一套规则（2026-12-22；未编译、未跑单测，待 Gemini）
+
+### 25.1 问题
+
+引擎里放技能有两条路，按技能表的 `battle_model` 分流：
+
+| 路径 | 入口 | 走这条路的技能 |
+|---|---|---|
+| 旧路径 | `ExecuteSkill`、`ExecuteClassSkill` | 没标 `battle_model = 1` 的 46 个，含全部 32 个职业技能 |
+| 配置化路径 | `ExecuteConfiguredSkill` | 标了 `battle_model = 1` 的 146 个。主动控制、带控制的追击被动、护盾技能全在这条路上 |
+
+伤害又各有一套结算。普攻、旧技能、职业技能、装备反震、首领蓄力重击都会先看双方身上有没有配置化状态或装备效果：有就走 `ResolveConfiguredDamage`，都没有就走另写的一套简化结算。
+
+同一条规则写了两遍，后来加的只接一边。核对 Python 版移植时逐条对照，两个方向都有漏的。
+
+**配置化路径漏的四处**
+
+| 规则 | 玩家看到的 | 原因 |
+|---|---|---|
+| 奇策 622「寒渊延控」 | 选了没有任何效果：控制不多 1 回合，被免疫或抵抗也不挂易伤 | 没有查这枚奇策 |
+| 奇策 612「生机反哺」 | 技能给的护盾不触发「下 1 次攻击 +20%」 | 护盾挂上之后没有登记 |
+| 试炼誓约「禁控硬破」 | 立了誓，追击被动带出的控制（13101 截灵追击、13102 封锋追击）照样控得住首领，成绩和真正不用控制的人不可比 | 誓约只在选技能时判，施加效果时只判了切磋禁控 |
+| 有效战斗贡献 | 整局只放控制、或只给别人套盾的辅助，PVP 打输打平拿不到保底的材料、经验银两、赛季印和行旅通行证进度 | 控制命中、护盾挡下伤害时都没有记 |
+
+**旧路径漏的或写错的四处**
+
+| 规则 | 玩家看到的 | 原因 |
+|---|---|---|
+| 开局护盾（灵脉、阵法、符印、金行周词缀） | 首领试炼、物法易势、带「单体增伤」符印的幻境里，护盾一点不挡，直接掉血。其余对局反过来：残血时只要还剩一点护盾，再重的一击也打不死 | 前一种分支没有调护盾吸收；后一种先按当前气血把伤害截断，再拿去抵护盾 |
+| 护盾吸收量 | 打在护盾上不显示吸收了多少，也不算有效贡献和试炼直伤 | 事件没填 `absorbed`，统计只看掉血 |
+| 战意渐盛（竞技对局后段每回合 +10% 伤害） | 普攻加，旧技能和职业技能不加 | 乘法只写在普攻里 |
+| 有效战斗贡献 | 随便挂一个增益、或唤一次宝宝就算有贡献，PVP 保底的「有效贡献」这道门槛等于没设 | 记在「挂上」和「唤灵」的时刻，不看有没有生效 |
+
+简化结算也不看「无敌」。现在的状态表里没有无敌，玩家碰不到，这次一起对齐了。
+
+**两条路径都和设计原文不符的幻境规则**（原文见 [wuxing-roguelike-realm-v2.md](../planning/wuxing-roguelike-realm-v2.md) 2.1）
+
+| 规则 | 原文 | 原来的行为 |
+|---|---|---|
+| 601 破盾返元、631 焚盾爆炎 | 「任意护盾」被击碎；爆炎按「该护盾上限」30% | 身上最后一面护盾也没了才算击碎；爆炎按打之前的护盾余额，或这一下吸收的量算；631 只认直伤 |
+| 641 镇岳倍反 | 己方反震伤害翻倍 | 走配置化结算时，装备反震没有翻倍，也不挂破甲 |
+| 642 绝境磐石 | 首次气血跌破 35% 就给护盾 | 只有挨直伤才判。中毒掉血、反弹、付气血放招都不给 |
+| 623 镜花水月 | 每施放 2 次后，下 1 次连发 | 按命中数计。打 3 个目标的群攻放一次就算 3 次 |
+| 3 水「流云千变」冷却 | 冷却回合 -1，最低 1 | 每回合减 2，冷却 6 的技能 3 回合就好 |
+| 3 水「流云千变」回蓝 | 法力回复 +30% | 只有回合初那一次加 |
+
+### 25.2 做法
+
+1. **直接伤害只有 `ResolveConfiguredDamage` 一条路径，职业治疗只有 `ResolveConfiguredHeal` 一条。** 五处分叉和它们专用的 `ApplyDamage`、`HasActiveEncounterDamageModifiers` 都删了，不留开关。以后加伤害规则只有一个地方可写。
+2. **状态和控制仍有两个入口**（`AddBuffToActor`、`ApplyConfiguredEffect`），一条规则一个函数，两处都调：`HasExtendControlBoon`、`MarkVulnerableByFailedControl`、`MarkHealShieldEmpowered`、`IsControlBannedForActor`。
+3. **控制没挂上只有一个收尾** `finishFailedControl`：递减到免疫、被清心挡下、掷骰没中都走它。先看 622 要不要挂易伤，再触发「控制结算后」。
+4. **禁控以施加效果那一步为准。** 选技能时也判，是为了让玩家提前看到原因；被动、追击、子效果带出的控制不经过选技能，只有施加那一步拦得全。
+5. **贡献记在效果真正发生的时刻，记给造成它的人。**
+6. **派生规则各有一个函数，判的是结果，不挂在某一种来源下面。** `TriggerClutchShield`（642）和 `ApplyShieldShatterBlast`（631）在气血或护盾变化之后判；`WaterResonanceCooldown` 和 `WaterResonanceManaRegen`（3 水）凡是挂冷却、回蓝的地方都过一遍。
+7. 旧式中毒、灼烧跳伤留一个小函数 `ApplyLegacyPeriodicDamage`，因为它的事件是「状态跳数值」而不是「伤害」。结算顺序与直伤相同。现在的状态表里没有一行会走到它，留着是因为旧式状态还能配。
+
+一次直接伤害的顺序：
+
+> 闪避 → 增减伤 → 无敌、防御减半 → 战意渐盛 → 641 翻倍 → 首领与易势规则、首领灵障 → 分担 → 护盾类状态、法力护盾 → 装备减伤 → 开局护盾 → 按当前气血封顶、扣血 → 倒下 → 法宝破盾 → 642 → 631 → 其余命中后奇策 → 受击触发
+
+伤害先过护盾，最后才按当前气血封顶。顺序反过来，残血的目标就会被一层小盾救下。
+
+### 25.3 口径
+
+**护盾被打碎**（601、631）
+
+- 每一面护盾单独判，每面都记着自己的上限。打碎的上限 = 打之前「还有余额的护盾」上限之和，减去打之后的。
+- 算护盾的：首领灵障、开局护盾、护盾类状态。法力护盾没有容量，不算。
+- 开局护盾是一整池，每次加进来的（开局发放、642、土行周词缀）并进同一池，上限 = 并完之后的余额。
+- 受击者倒下时，剩下的护盾是跟着清掉的，不算打碎。
+- 631 不看是谁、用什么打碎的，己方护盾被打碎也爆。601 只认己方直接攻击打碎敌方的护盾。
+
+**642**：任何原因让气血跌破 35% 都给，每个单位每战一次。
+
+**623**：按出手计，同一次出手打中几个目标、几段都只算一次。第 3 次出手的每段命中都连发 55%。
+
+**3 水「流云千变」**：冷却在挂上时减 1，之后每回合照常减 1，所以冷却 6 的技能 5 回合后就能再放（改之前是 3 回合）。回蓝 +30% 管所有「回复」：回合初、受击符印、技能、药品、防御、赛季印；返还耗蓝的不算（601、破盾返蓝、急救返蓝）。
+
+**622**
+
+| 控制的结局 | 处理 |
+|---|---|
+| 命中 | 多持续 1 回合 |
+| 目标带免疫标签、递减到免疫、被清心挡下、掷骰没中 | 目标挂 2 回合 18% 易伤 |
+| 被切磋禁控或誓约禁控拦下 | 不挂。是自己不许放，不是目标抗住了 |
+| 目标身上已有更强的同类控制 | 不挂。没有进入判定 |
+
+**612**：技能、药品、吸血、持续恢复和 642 给的都算「获得治疗或护盾」。回合初自动回的气血（符印、3 木）不算，否则这 +20% 等于一直都在。
+
+**普攻的后续判定**：首段没打掉气血（未命中、被闪避、整段被护盾接住），这次普攻就不再判连击、反击和反震。
+
+**有效贡献**（规则见 [core-gameplay-loop.md](../planning/core-gameplay-loop.md)「一份永久有效的首套材料奖励与防刷规则」）
+
+| 行为 | 记不记 |
+|---|---|
+| 造成伤害，包括打在护盾上的 | 记给出手的人；反震弹回的记给反震的一方 |
+| 治疗、持续恢复、持续伤害 | 出了数值才记，记给施加者；满血时的治疗不记 |
+| 控制命中 | 记给施法者；没命中不记 |
+| 护盾、法力护盾挡下伤害 | 记给套盾的人；光挂着、没挡到不记 |
+| 驱散 | 真驱掉东西才记 |
+| 只挂增益或减益、唤灵、用药 | 不记。唤上来的宝宝打出伤害照常算主人的 |
+| 开局灵脉护盾、阵法护盾、首领词缀护盾 | 不记，没有施法者 |
+| 宝宝做的 | 算主人的 |
+
+「主目标凝锋」只给配置化的多目标技能，是[论剑设计](../planning/ranked-play-v2-overhaul.md) 2.2 原文写明的范围，不是漏接，没有改。
+
+### 25.4 以后加规则照这个来
+
+- 和伤害有关的写进 `ResolveConfiguredDamage`，不要再按「有没有某种状态」分叉出另一套结算。
+- 「气血低于多少」「护盾没了」这类条件，判的是结果，不要只挂在某一种伤害来源下面。
+- 在「挂状态、给护盾、上控制」时生效的，先抽成函数，再在两个入口各调一次，用例两个入口都要有。
+- 这次的用例在 `cpp/tests/turn_battle_engine_test/season_battle_test.cpp`，标题「配置化技能与旧技能同一套规则」，十三条，都拿「该算」和「不该算」两种局对照。每次推送和 PR，CI「C++ 构建门禁」会编译并整体跑。红了把第一条报错原文交回 Claude Code，不要改用例绕过。
+
+没采用的做法：
+
+| 做法 | 为什么不用 |
+|---|---|
+| 把漏的规则逐条补进简化结算 | 补完仍是两份，下一条规则还会漏 |
+| 把旧技能全部改成配置化 | 要重配全部职业技能、重新调数值。伤害并成一条之后，剩下的差别只在选目标和挂状态，哪天重做职业技能时再一起做 |
+| 看护盾总量有没有被打到 0 来判「打碎」 | 身上有两面护盾时，打碎第一面不算，和「任意护盾」不符；也拿不到「该护盾上限」 |
+
+### 25.5 影响面
+
+- 状态都在一局战斗的内存里，没有新的跨实例数据。battle 节点照旧按房间分摊，加减副本不受影响；奖励仍由 match 的 SQL 终局和收件箱保证只发一次。
+- 没有护盾、没到战意渐盛、不在幻境、没立禁控誓约的对局，同种子的数值不变。有护盾的局，普攻被整段接住后不再掷连击和反击，随机数序列会变。战报回放存的是每回合状态，旧回放不受影响。
+- 对玩家的数值影响集中在两处：竞技后段旧技能和职业技能变疼（补上本来就该有的渐盛加成）；幻境 3 水的冷却从减半变成少 1 回合，是削弱，回蓝则变多。
+- 平衡仿真（`tools/balance_sim/battle_engine.py`）本来就只有一套伤害结算，顺序与现在的 C++ 一致，第三、四轮的数值结论不用重跑。
+- 协议、配表、客户端都不用改：`absorbed` 客户端早就会显示，剩余回合和抵抗事件都由服务端下发。
+- Java 版的差异登记在 [todo_zh.md](../notes/todo_zh.md)「战斗直伤一条路径与幻境奇策口径」一条；Python 版由同日的移植窗口跟上，记在 Python 仓的移植文档里。

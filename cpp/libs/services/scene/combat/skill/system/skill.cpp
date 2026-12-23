@@ -11,6 +11,7 @@
 #include "actor/action_state/system/actor_action_state.h"
 #include "combat_state/system/combat_state.h"
 #include "combat/buff/system/buff.h"
+#include "combat/engagement/comp/combat_engagement_comp.h"
 #include "combat/engagement/system/combat_engagement.h"  // 交手关系:伤害登记双方战斗关注,死亡时结束
 #include "combat/skill/comp/skill_comp.h"
 #include "combat/skill/constants/skill.h"
@@ -453,7 +454,15 @@ uint32_t CanUseSkillInCurrentState(const uint32_t state, const uint32_t skill) {
 			<< " size=" << skillPermissionRow->skill_type_size());
 	}
 	
-	return skillPermissionRow->skill_type(skillTypeIndex);
+	// 0 是这格没填,不是任何 tip 码:原样返回会被客户端当成功,技能却没放出来。
+	// 按坏表拒绝,与战斗引擎 TurnBattleEngine::CheckBuff 同一口径。
+	const uint32_t permissionTip = skillPermissionRow->skill_type(skillTypeIndex);
+	if (permissionTip == 0)
+	{
+		return MAKE_ERROR_MSG(kInvalidTableData,
+			"empty skill_type cell: state=" << state << " skill=" << skill);
+	}
+	return permissionTip;
 }
 
 
@@ -865,6 +874,20 @@ void SkillSystem::InterruptActiveCast(const entt::entity casterEntity) {
 		}
 	}
 	DriveSkillCastPhase(SkillCastEvent::kInterrupt, fsmCtx);
+}
+
+void SkillSystem::LeaveFinishedCombat() {
+	// 先收集再离开:离开会触发退出钩子和给主角的推送。冻结中的玩家不动,解冻后的下一步再判。
+	std::vector<entt::entity> finished;
+	for (const auto actor : tlsEcs.actorRegistry.view<ActorStateComp>(entt::exclude<CombatEngagementComp, PlayerFrozenComp>)) {
+		if (ActorActionStateSystem::HasState(actor, kActorStateCombat) &&
+			DetectSkillCastPhase(actor) == SkillCastPhase::kIdle) {
+			finished.push_back(actor);
+		}
+	}
+	for (const auto actor : finished) {
+		ActorActionStateSystem::RemoveState(actor, kActorStateCombat);
+	}
 }
 
 void SkillSystem::TriggerSkillEffect(const entt::entity casterEntity, const uint64_t skillId) {

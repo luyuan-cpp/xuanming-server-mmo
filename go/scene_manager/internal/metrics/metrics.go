@@ -349,6 +349,25 @@ var (
 		Help:      "Agones rooms reconciler fixes by action (orphan_removed|hold_expired_removed|hold_canceled|missing_added|missing_no_capacity|rehomed|rehome_no_capacity).",
 	}, []string{"zone", "action"})
 
+	// agonesGameServerEvidenceTotal:撤销已不存在的 GameServer 的场景节点登记(internal/logic/agones_gone_registration.go,
+	// docs/design/cross-zone-scene-travel.md §11.10)每轮列本 zone GameServer 的结果,只由领导者记。只有 complete 的一轮拿来判
+	// 「已不在」,其余各轮什么都不改。result 取 AgonesGameServerEvidence* 常量。complete 长期为 0 = 这条提前撤销没在工作,
+	// 崩溃的节点照旧要等租约过期:list_failed 看权限与 API,empty 看命名空间与标签,missing_pod_ip 看有没有一直起不来的 GameServer。
+	agonesGameServerEvidenceTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Subsystem: subsystem,
+		Name:      "agones_gameserver_evidence_total",
+		Help:      "Rounds in which the zone leader listed this zone's Agones GameServers as evidence for revoking registrations of scene nodes whose GameServer is gone, by result (complete|list_failed|empty|missing_pod_ip). Only complete rounds are used.",
+	}, []string{"zone_id", "result"})
+
+	// agonesGoneRegistrationRevokesTotal:同一条登记两次相隔不少于 30 秒的完整列表里都没有它的 IP 之后,读回 etcd 再撤销租约的结果。
+	// result 取 AgonesGoneRegistration* 常量。健康时只有 Agones 部署里 scene 崩溃之后的 revoked,其余几乎为 0;error 持续增长 = etcd 读不到或撤不掉,
+	// 下一轮重试,撤不掉的照旧等租约过期。
+	agonesGoneRegistrationRevokesTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Subsystem: subsystem,
+		Name:      "agones_gone_registration_revokes_total",
+		Help:      "Attempts to revoke the etcd lease of a scene node registration whose IP was on no GameServer of this zone in two complete listings at least 30s apart, by result (revoked|gone|changed|no_lease|error).",
+	}, []string{"zone_id", "result"})
+
 	worldAutoscaleTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Subsystem: subsystem,
 		Name:      "world_autoscale_total",
@@ -804,8 +823,8 @@ const (
 	// EnterSceneStageHomeZone 只包住 resolveHomeZone 里实际发出的 data_service GetPlayerHomeZone(没配 DataServiceRpc 的
 	// 旁路不计),zone_id 取 gate zone(同 home_zone_lookup_total)。
 	EnterSceneStageHomeZone = "home_zone"
-	// EnterSceneStageRoleLookup 只包住 lookupCurrentRole 里的 data_service LookupAccountRole(全局 TiDB 点查)。
-	// lookupCurrentRole 在 zone 解析之前跑、签名里没有 zone,zone_id 恒为 "0";LeaveScene 走同一函数,样本数 = EnterScene + LeaveScene
+	// EnterSceneStageRoleLookup 只包住 lookupRole 里的 data_service LookupAccountRole(全局 TiDB 点查)。
+	// lookupRole 在 zone 解析之前跑、签名里没有 zone,zone_id 恒为 "0";LeaveScene 走同一函数,样本数 = EnterScene + LeaveScene
 	// 的调用次数 —— 压测要的是这条依赖的单次耗时与总调用量,两者都正好。
 	EnterSceneStageRoleLookup = "role_lookup"
 )
@@ -823,6 +842,7 @@ func register() {
 			agonesAllocationTotal, agonesAllocationLatency,
 			agonesCounterRollbackTotal, agonesMappingFailureTotal,
 			agonesCounterDrift, agonesRoomsReconciledTotal, worldAutoscaleTotal,
+			agonesGameServerEvidenceTotal, agonesGoneRegistrationRevokesTotal,
 			kafkaDeliveryTotal, enterSceneRollbackTotal, enterSceneMintReplayRecognizedTotal,
 			ownerEpochMintClockBehindTotal, ownerEpochMintStoreAheadTotal, ownerEpochMintDurableTotal, ownerEpochMintDurableSeconds,
 			ownerEpochRollbackReceiptTotal,
@@ -1383,6 +1403,37 @@ func ObserveAgonesMappingFailure(zone, reason string) {
 func SetAgonesCounterDrift(zone string, count int) {
 	register()
 	agonesCounterDrift.WithLabelValues(zone).Set(float64(count))
+}
+
+// agones_gameserver_evidence_total 与 agones_gone_registration_revokes_total 的 result 标签取值。**必须是常量**:它们直接变成 Prometheus label。
+const (
+	AgonesGameServerEvidenceComplete     = "complete"
+	AgonesGameServerEvidenceListFailed   = "list_failed"
+	AgonesGameServerEvidenceEmpty        = "empty"
+	AgonesGameServerEvidenceMissingPodIP = "missing_pod_ip"
+
+	// AgonesGoneRegistrationRevoked:读回还是观察到的那一条,撤销了它的租约。
+	AgonesGoneRegistrationRevoked = "revoked"
+	// AgonesGoneRegistrationGone:读回时登记已不在,或租约已不在(到期、被别人撤了)。
+	AgonesGoneRegistrationGone = "gone"
+	// AgonesGoneRegistrationChanged:读回的不是观察到的那一条(重新注册过、实例号或 IP 变了、解析不了),不撤。
+	AgonesGoneRegistrationChanged = "changed"
+	// AgonesGoneRegistrationNoLease:读回的就是那一条,却没挂租约,撤销无从下手;C++ 的登记总挂租约,出现就是有人手写了这个键。
+	AgonesGoneRegistrationNoLease = "no_lease"
+	// AgonesGoneRegistrationError:读回或撤销的 etcd 调用失败,下一轮重试。
+	AgonesGoneRegistrationError = "error"
+)
+
+// ObserveAgonesGameServerEvidence 记一轮列 GameServer 的结果,result 取 AgonesGameServerEvidence* 常量。
+func ObserveAgonesGameServerEvidence(zoneID uint32, result string) {
+	register()
+	agonesGameServerEvidenceTotal.WithLabelValues(strconv.FormatUint(uint64(zoneID), 10), result).Inc()
+}
+
+// ObserveAgonesGoneRegistrationRevoke 记一次读回并撤销的结果,result 取 AgonesGoneRegistration* 常量。
+func ObserveAgonesGoneRegistrationRevoke(zoneID uint32, result string) {
+	register()
+	agonesGoneRegistrationRevokesTotal.WithLabelValues(strconv.FormatUint(uint64(zoneID), 10), result).Inc()
 }
 
 // ObserveEnterSceneStage records one sub-stage latency for the EnterScene

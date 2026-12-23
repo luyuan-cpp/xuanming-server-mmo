@@ -22,7 +22,7 @@ type globalReadyCursor struct{ enqueuedMs, player uint64 }
 // 巡检尊重个人结算的等待退避(2026-10-30,评审 B-6):本地 ReleaseCompletedReady 放不了的票,只有它的等待行
 // next_retry_ms 已到(Store.SettlementLookupDue)才向 Inbox Lookup。每 500ms 一轮,不看退避就会对每个离线玩家每轮查一次
 // Inbox,绕过发件箱给等待行定的 5 秒到 5 分钟退避;到期确认本来就由终局发件箱负责,跳过不影响释放。
-// 玩家自己走到要空票的入口时不等巡检,当场 Lookup 并放票(releaseFinishedTicket 与 JoinQueue / GetQueueStatus)。
+// 玩家自己走到要空票的入口时不等巡检,当场 Lookup 并放票(releaseFinishedTickets 与 JoinQueue / GetQueueStatus)。
 func (cursor *globalReadyCursor) round(ctx context.Context, s *svc.ServiceContext) {
 	ready, err := s.Authority.ReadyAfter(ctx, cursor.enqueuedMs, cursor.player)
 	if err != nil {

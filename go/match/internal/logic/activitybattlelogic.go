@@ -151,7 +151,7 @@ func validateStartActivityBattle(in *matchpb.StartActivityBattleRequest) string 
 
 // precheckMember 一名成员的只读预检(§6.18.2 第 3 步),返回 NONE 表示通过。
 // 顺序固定:会话 → 战斗锁 → 位置 → 在途票据。战斗已结算的票在这里按需释放(同 JoinQueue),其余在途票拒绝。
-// Redis 或 SQL 故障一律 INTERNAL(fail-closed)。提交点仍由 SQL 事务复核占用。
+// Redis 或 SQL 故障一律 INTERNAL(fail-closed);放票做不成不算故障,那张票照旧按在途拒绝。提交点仍由 SQL 事务复核占用。
 func (l *StartActivityBattleLogic) precheckMember(pid uint64) matchpb.ActivityBattleReject {
 	session, err := playercontract.LoadSession(l.ctx, l.svcCtx, pid)
 	if err != nil {
@@ -190,22 +190,13 @@ func (l *StartActivityBattleLogic) precheckMember(pid uint64) matchpb.ActivityBa
 		l.Errorf("[match] Activity battle precheck failed to read ticket player=%d: %v", pid, err)
 		return matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_INTERNAL
 	}
+	releaseFinishedTicket(ctx, l.svcCtx, ticket)
 	if ticket == nil || ticket.State == 0 || ticket.State >= 4 {
 		return matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_NONE
 	}
-	released := false
-	if ticket.State == 3 {
-		if released, err = releaseGlobalFinished(ctx, l.svcCtx, ticket); err != nil {
-			l.Errorf("[match] Activity battle precheck failed to release finished ticket player=%d: %v", pid, err)
-			return matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_INTERNAL
-		}
-	}
-	if !released {
-		l.Infof("[match] Activity battle precheck: member has an in-flight ticket player=%d ticket=%s state=%d",
-			pid, ticket.Ticket, ticket.State)
-		return matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_MEMBER_NOT_READY
-	}
-	return matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_NONE
+	l.Infof("[match] Activity battle precheck: member has an in-flight ticket player=%d ticket=%s state=%d",
+		pid, ticket.Ticket, ticket.State)
+	return matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_MEMBER_NOT_READY
 }
 
 // activityRejectResult 把拒绝原因映射到 match_activity_battle_total 的 result。

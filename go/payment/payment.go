@@ -45,15 +45,15 @@ import (
 	"shared/sqlpoolstats"
 )
 
-var maintenancePlan = flag.String("maintenance-drain-plan", "", "typed drain runtime receipt")
-var maintenanceDir = flag.String("maintenance-drain-dir", "", "private drain receipt directory")
-var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "SHA256 of the runtime receipt file")
-var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "private directory receiving drain requests for this boot")
+var maintenancePlan = flag.String("maintenance-drain-plan", "", "path to the formal typed maintenance drain runtime manifest")
+var maintenanceDir = flag.String("maintenance-drain-dir", "", "private directory holding the drain originals")
+var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "SHA256 of the runtime manifest file")
+var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "private directory where this boot receives drain requests")
 
 func main() {
-	file := flag.String("f", "etc/payment.yaml", "config file")
+	file := flag.String("f", "etc/payment.yaml", "the config file")
 	migrate := flag.Bool("migrate", false, "run schemamigrate.Up on mmorpg_payment and exit (0 ok / 1 error / 3 lock busy / 4 manual)")
-	version := flag.Bool("version", false, "print the version and exit")
+	version := flag.Bool("version", false, "print version and exit")
 	flag.Parse()
 	fmt.Println(buildinfo.StartupLine("payment"))
 	if *version {
@@ -153,10 +153,10 @@ func run(c config.Config, migrate bool) (runErr error) {
 	options := schemamigrate.Options{Database: data.DatabaseName, Tables: data.Tables(), Logf: logx.Infof}
 	var report schemamigrate.Report
 	if migrate {
-		report, err = schemamigrate.Up(ctx, db, options)
-		if err == nil {
-			err = authoritysql.EnsureCatalogSchema(ctx, db, data.DatabaseName) // 闸门跟着逻辑库走:本库自带一份
-		}
+		// 闸门跟着逻辑库走:本库自带一份。业务表有需人工项时停在那一步(UpThen),退出码 4 不被后面的步骤报错盖成 1。
+		report, err = schemamigrate.UpThen(ctx, db, options, func() error {
+			return authoritysql.EnsureCatalogSchema(ctx, db, data.DatabaseName)
+		})
 	} else {
 		// 常驻只读查表整体限时并接退出信号:Plan 只读,中途取消没有副作用;库或网络卡住时报错退出交给编排重启。
 		schemaCtx, schemaCancel := context.WithTimeout(ctx, startupSchemaCheckTimeout)

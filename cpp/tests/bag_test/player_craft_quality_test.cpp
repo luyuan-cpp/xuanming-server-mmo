@@ -1,11 +1,14 @@
 // V1 装备 5 档品相、只升不降打磨保底、重铸继承、防染毒绑定、率土式分卷宗技能制书与主城原子代打单测。
 #include <gtest/gtest.h>
+#include <muduo/net/EventLoop.h>
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -20,6 +23,7 @@
 #include "modules/currency/system/currency_system.h"
 #include "modules/gain_block/gain_block_service.h"
 #include "modules/id_segment/guid_segment_registry.h"
+#include "player/comp/player_frozen_comp.h"
 #include "player/comp/player_ownership_comp.h"
 #include "player/system/client_request_ledger.h"
 #include "player/system/equip_attribute_rules.h"
@@ -31,6 +35,8 @@
 #include "player/system/player_pet.h"
 #include "player/system/player_skill.h"
 #include "player/system/player_support_effects.h"
+#include "player/system/proxy_stall_for_request.h"
+#include "player/system/team_roster_for_request.h"
 #include "proto/common/component/actor_attribute_state_comp.pb.h"
 #include "proto/common/component/actor_comp.pb.h"
 #include "proto/common/component/currency_comp.pb.h"
@@ -167,6 +173,28 @@ protected:
         ASSERT_TRUE(ArmItemSegment());
         ASSERT_TRUE(ArmSegment(GuidKind::kTxLog, "txlog", 6800000, 6900000));
         PlayerCraftSystem::ClearProxyStallDirectoryForTest();
+        // 内存里的摊位目录(生产是控制集群 Redis 上的一张 Hash):写出口当场写下并确认,读出口当场读回。
+        directoryOnRedis.clear();
+        PlayerCraftSystem::SetProxyStallDirectoryWriterForTest(
+            [this](uint64_t masterId, const std::optional<std::string>& stallBytes,
+                   PlayerCraftSystem::ProxyStallWriteDone written) {
+                if (stallBytes.has_value()) {
+                    directoryOnRedis[masterId] = *stallBytes;
+                } else {
+                    directoryOnRedis.erase(masterId);
+                }
+                written(true);
+                return true;
+            });
+        PlayerCraftSystem::SetProxyStallDirectoryReaderForTest(
+            [this](uint64_t masterId, PlayerCraftSystem::ProxyStallReadDone answered) {
+                std::optional<CraftProxyStallInfo> stall;
+                if (const auto entry = directoryOnRedis.find(masterId); entry != directoryOnRedis.end()) {
+                    EXPECT_TRUE(stall.emplace().ParseFromString(entry->second));
+                }
+                answered(true, std::move(stall));
+                return true;
+            });
         mailSenderConfigured = true;
         mailNowMs = 10000;
         nextMailId = 500;
@@ -191,7 +219,7 @@ protected:
         PlayerCraftSystem::SetPersistForTest(&DummyPersist);
         PlayerEquipmentV1System::SetQualityRollForTest(&FixedQualityRoll);
         PlayerCraftSystem::SetCraftRollForTest(&FixedCraftRoll);
-        PlayerCraftSystem::SetCraftUnlockGateForTest(false);
+        PlayerCraftSystem::SetCraftUnlockGateForTest(true);
         gForcedQualityRoll = 0;
         gForcedCraftRoll = 0;
         buyer = SpawnPlayer(kBuyerId, "侠客甲", 50000);
@@ -201,13 +229,15 @@ protected:
     void TearDown() override {
         PlayerMailOutboxSystem::SetDependenciesForTest({});
         PlayerCraftSystem::SetProxyReputationLedgerForTest({});
+        PlayerCraftSystem::SetProxyStallDirectoryWriterForTest({}); // 用例装的内存写出口捕获了用例的局部变量,先换回去
+        PlayerCraftSystem::SetProxyStallDirectoryReaderForTest({});
         PlayerCraftSystem::ClearProxyStallDirectoryForTest();
         tlsGuidSegmentRegistry.Get(GuidKind::kTxLog).Reset();
         PlayerEquipmentV1System::SetPersistForTest(nullptr);
         PlayerCraftSystem::SetPersistForTest(nullptr);
         PlayerEquipmentV1System::SetQualityRollForTest(nullptr);
         PlayerCraftSystem::SetCraftRollForTest(nullptr);
-        PlayerCraftSystem::SetCraftUnlockGateForTest(false);
+        PlayerCraftSystem::SetCraftUnlockGateForTest(true);
         for (const auto id : {kBuyerId, kMasterId}) tlsEcs.playerList.erase(id);
         for (const auto e : {buyer, master}) {
             if (tlsEcs.actorRegistry.valid(e)) tlsEcs.actorRegistry.destroy(e);
@@ -229,6 +259,8 @@ protected:
         }
     }
 
+    // 内存里的摊位目录(masterId -> 序列化的 CraftProxyStallInfo),SetUp 里接到目录的读写出口上。
+    std::map<uint64_t, std::string> directoryOnRedis;
     bool mailSenderConfigured{true};
     uint64_t mailNowMs{10000};
     uint64_t nextMailId{500};
@@ -311,6 +343,20 @@ protected:
 
     Bag& InventoryOf(entt::entity e) { return tlsEcs.actorRegistry.get<PlayerBagsComp>(e).bags[kInventory]; }
 
+    // 入口现读目录的替身:照生产入口的做法(scene_handler.cpp HoldForReadsBeforeDispatch)现读一次目录里这名宗师的条目,
+    // 调用方把它装进 ProxyStallForRequest 再下单。空 = 目录里没有他。读出口答不上来(用例把它换成不通的)时判失败。
+    std::optional<CraftProxyStallInfo> ReadDirectoryEntry(uint64_t masterId) {
+        std::optional<CraftProxyStallInfo> entry;
+        bool directoryAnswered = false;
+        PlayerCraftSystem::ReadProxyStallForRequest(
+            masterId, [&entry, &directoryAnswered](bool answered, std::optional<CraftProxyStallInfo> stall) {
+                directoryAnswered = answered;
+                entry = std::move(stall);
+            });
+        EXPECT_TRUE(directoryAnswered);
+        return entry;
+    }
+
     void GrantItem(entt::entity e, uint32_t configId, uint32_t count, bool bound) {
         InitItemParam param;
         param.itemPBComp.set_item_id(kInvalidGuid);
@@ -328,6 +374,15 @@ protected:
         req.set_rules_fingerprint(rules.rules_fingerprint());
         req.set_expected_forge_revision(rules.forge_revision());
         req.set_client_request_id(keyOverride != 0 ? keyOverride : ++nextKey);
+        // 像客户端那样提交玩家确认过的预览:找宗师代打时带上预览报出的每手代打费,作为愿付上限。
+        if (choice.proxy_master_player_id() != 0) {
+            PreviewEquipmentCraftRequest previewReq;
+            *previewReq.mutable_choice() = choice;
+            PreviewEquipmentCraftResponse previewResp;
+            if (PlayerEquipmentV1System::Preview(e, previewReq, previewResp) == kSuccess) {
+                req.set_max_proxy_fee_gold(previewResp.preview().proxy_fee_gold());
+            }
+        }
         CommitEquipmentCraftResponse resp;
         PlayerEquipmentV1System::Commit(e, req, resp);
         return resp;
@@ -639,8 +694,8 @@ TEST_F(PlayerCraftQualityTest, SkillScrollCraftingDismantleRareAntiLaunderingAnd
     EXPECT_EQ(craftResp.crafted_book().book_id(), replayResp.crafted_book().book_id());
     EXPECT_EQ(60u, InventoryOf(buyer).GetTotalItemCount(equipcraft::kScrollFragmentConfigId));
 
-    // 2. 开启制书解锁门槛：未研习 12020 时 UpgradeSkill 拒绝（kSkillCraftBookRequired）。
-    PlayerCraftSystem::SetCraftUnlockGateForTest(true);
+    // 2. 默认已开启制书解锁门槛：未研习 12020 时 UpgradeSkill 拒绝（kSkillCraftBookRequired）。
+    EXPECT_TRUE(PlayerCraftSystem::IsCraftUnlockGateEnabled());
     UpgradeSkillRequest upReq;
     upReq.set_skill_table_id(12020);
     upReq.set_expected_rank(0);
@@ -910,6 +965,7 @@ TEST_F(PlayerCraftQualityTest, SealAndUnsealSkillBookPreserveIdentitySignatureBo
         req.set_expected_revision(expectedRev);
         req.set_client_request_id(++nextKey);
         req.set_proxy_master_player_id(proxyId);
+        if (proxyId != 0) req.set_max_proxy_fee_gold(60); // 上面开摊定的代制费
         CraftSkillBookResponse resp;
         PlayerCraftSystem::CraftSkillBook(buyer, req, resp);
         EXPECT_FALSE(resp.has_error_message()) << resp.DebugString();
@@ -1136,6 +1192,7 @@ TEST_F(PlayerCraftQualityTest, V2MasterReputationTitlesShowcaseTagAndFormattedSi
     rareReq.set_expected_revision(0);
     rareReq.set_client_request_id(++nextKey);
     rareReq.set_proxy_master_player_id(kMasterId);
+    rareReq.set_max_proxy_fee_gold(65);
     CraftSkillBookResponse rareResp;
     PlayerCraftSystem::CraftSkillBook(buyer, rareReq, rareResp);
     ASSERT_FALSE(rareResp.has_error_message()) << rareResp.DebugString();
@@ -1366,7 +1423,8 @@ TEST_F(PlayerCraftQualityTest, V4ScrollMilestonesAndBatchDismantleGuardDuplicate
 }
 
 TEST_F(PlayerCraftQualityTest, V5TeamFreeProxyChargesTeammatesZeroCraftFee) {
-    // 1. 同队情义 0 费原子代打/代制
+    // 同队情义 0 费原子代打/代制。同不同队只认「为这条请求现读的组队权威名单」(TeamRosterForRequest,由入口装好),
+    // 不看实体上缓存的 TeamId(docs/design/team-system.md §F.2 末「按成员关系放行或定价」)。
     auto& masterCraft = tlsEcs.actorRegistry.get<PlayerCraftComp>(master);
     masterCraft.set_forge_mastery_exp(60);
     masterCraft.set_scroll_mastery_exp(60);
@@ -1379,41 +1437,110 @@ TEST_F(PlayerCraftQualityTest, V5TeamFreeProxyChargesTeammatesZeroCraftFee) {
     PlayerCraftSystem::SetProxyStall(master, openReq, openResp);
     ASSERT_FALSE(openResp.has_error_message());
 
-    // 未组队时 viewer_gets_free_proxy=false
-    {
+    const auto viewerGetsFree = [this] {
         ListCraftProxyStallsResponse stalls;
         PlayerCraftSystem::ListProxyStalls(buyer, stalls);
-        ASSERT_EQ(1, stalls.stalls_size());
-        EXPECT_TRUE(stalls.stalls(0).team_free_proxy());
-        EXPECT_FALSE(stalls.stalls(0).viewer_gets_free_proxy());
-    }
+        EXPECT_EQ(1, stalls.stalls_size());
+        return stalls.stalls_size() == 1 && stalls.stalls(0).team_free_proxy() && stalls.stalls(0).viewer_gets_free_proxy();
+    };
+    uint64_t scrollRevision = 0;
+    const auto craftByMaster = [this, &scrollRevision](uint64_t maxProxyFeeGold) {
+        gForcedCraftRoll = 0;
+        CraftSkillBookRequest request;
+        request.set_mode(CraftSkillBookRequest::RANDOM_REGULAR);
+        request.set_scroll_id(3);
+        request.set_expected_revision(scrollRevision);
+        request.set_client_request_id(++nextKey);
+        request.set_proxy_master_player_id(kMasterId);
+        request.set_max_proxy_fee_gold(maxProxyFeeGold);
+        CraftSkillBookResponse response;
+        PlayerCraftSystem::CraftSkillBook(buyer, request, response);
+        if (!response.has_error_message()) ++scrollRevision;
+        return response;
+    };
+    const auto previewForgeByMaster = [this] {
+        PreviewEquipmentCraftRequest request;
+        request.mutable_choice()->set_operation(EquipmentCraftChoice::CREATE_ITEM);
+        request.mutable_choice()->set_config_id(3101);
+        request.mutable_choice()->set_proxy_master_player_id(kMasterId);
+        PreviewEquipmentCraftResponse response;
+        EXPECT_EQ(kSuccess, PlayerEquipmentV1System::Preview(buyer, request, response));
+        return response.preview();
+    };
+    GrantItem(buyer, equipcraft::kScrollFragmentConfigId, 100, false); // 下面成交 4 本随机拓印,每本 20 张
+    GrantItem(buyer, kForgeMat, 50, false);
+    const uint64_t masterGoldBefore = CurrencySystem::GetBalance(master, kCurrencyGold);
+    uint64_t buyerGold = CurrencySystem::GetBalance(buyer, kCurrencyGold);
 
-    // 同队 TeamId=777 后：列表标 viewer_gets_free_proxy=true，装备代打与制书代制均 0 手工费
+    // 1. 没有为这条请求读到名单:不标免费,也不免费。缓存的 TeamId 说两人同队也不算数 —— 它可能已经过时。
     tlsEcs.actorRegistry.emplace_or_replace<TeamId>(buyer).set_team_id(777);
     tlsEcs.actorRegistry.emplace_or_replace<TeamId>(master).set_team_id(777);
+    EXPECT_FALSE(viewerGetsFree());
+    EXPECT_FALSE(previewForgeByMaster().team_free_proxy_applied());
+    EXPECT_EQ(80u, previewForgeByMaster().proxy_fee_gold());
     {
-        ListCraftProxyStallsResponse stalls;
-        PlayerCraftSystem::ListProxyStalls(buyer, stalls);
-        ASSERT_EQ(1, stalls.stalls_size());
-        EXPECT_TRUE(stalls.stalls(0).viewer_gets_free_proxy());
+        // 买家以为免费(愿付上限 0),实际要收 80:拒绝,什么都不扣。
+        const auto refused = craftByMaster(0);
+        EXPECT_EQ(kEquipProxyFeeChanged, refused.error_message().id());
+        EXPECT_EQ(buyerGold, CurrencySystem::GetBalance(buyer, kCurrencyGold));
+        EXPECT_EQ(0u, masterCraft.proxy_orders_completed());
     }
-    const uint64_t masterGoldBefore = CurrencySystem::GetBalance(master, kCurrencyGold);
-    const uint64_t buyerGoldBefore = CurrencySystem::GetBalance(buyer, kCurrencyGold);
-    GrantItem(buyer, equipcraft::kScrollFragmentConfigId, 40, false);
-    gForcedCraftRoll = 0;
-    CraftSkillBookRequest proxyCraft;
-    proxyCraft.set_mode(CraftSkillBookRequest::RANDOM_REGULAR);
-    proxyCraft.set_scroll_id(3);
-    proxyCraft.set_expected_revision(0);
-    proxyCraft.set_client_request_id(++nextKey);
-    proxyCraft.set_proxy_master_player_id(kMasterId);
-    CraftSkillBookResponse proxyResp;
-    PlayerCraftSystem::CraftSkillBook(buyer, proxyCraft, proxyResp);
-    ASSERT_FALSE(proxyResp.has_error_message()) << proxyResp.DebugString();
-    EXPECT_EQ(buyerGoldBefore - 50u, CurrencySystem::GetBalance(buyer, kCurrencyGold)); // 只扣基础 50 银两，代打费 0！
+
+    // 2. 权威说买家不在任何队伍里:同上,按标价收;愿付上限低于标价就拒绝,够了才成交(基础 50 + 代制 80)。
+    {
+        const TeamRosterForRequest roster(buyer, {});
+        EXPECT_FALSE(viewerGetsFree());
+        EXPECT_EQ(kEquipProxyFeeChanged, craftByMaster(79).error_message().id());
+        EXPECT_EQ(buyerGold, CurrencySystem::GetBalance(buyer, kCurrencyGold));
+        const auto paid = craftByMaster(80);
+        ASSERT_FALSE(paid.has_error_message()) << paid.DebugString();
+        buyerGold -= 130u;
+        EXPECT_EQ(buyerGold, CurrencySystem::GetBalance(buyer, kCurrencyGold));
+    }
+
+    // 3. 权威说两人同队:列表标免费,装备代打预览报 0 费,代制只扣基础 50 银两,宗师的署名与口碑照记。
+    {
+        const TeamRosterForRequest roster(buyer, {kBuyerId, kMasterId});
+        EXPECT_TRUE(viewerGetsFree());
+        EXPECT_TRUE(previewForgeByMaster().team_free_proxy_applied());
+        EXPECT_EQ(0u, previewForgeByMaster().proxy_fee_gold());
+        const auto free = craftByMaster(0);
+        ASSERT_FALSE(free.has_error_message()) << free.DebugString();
+        buyerGold -= 50u;
+        EXPECT_EQ(buyerGold, CurrencySystem::GetBalance(buyer, kCurrencyGold)); // 只扣基础 50 银两,代制费 0
+        EXPECT_EQ("欧冶子", free.crafted_book().crafter_name());
+
+        // 买家看到的是旧报价(愿付 80)、此刻其实免费:照实际收,不因为「变便宜了」拒绝。
+        const auto cheaper = craftByMaster(80);
+        ASSERT_FALSE(cheaper.has_error_message()) << cheaper.DebugString();
+        buyerGold -= 50u;
+        EXPECT_EQ(buyerGold, CurrencySystem::GetBalance(buyer, kCurrencyGold));
+    }
     EXPECT_EQ(masterGoldBefore, CurrencySystem::GetBalance(master, kCurrencyGold));
-    EXPECT_EQ("欧冶子", proxyResp.crafted_book().crafter_name());
-    EXPECT_EQ(1u, masterCraft.proxy_orders_completed());
+    EXPECT_EQ(3u, masterCraft.proxy_orders_completed());
+
+    // 4. 买家在另一支队伍里(名单里没有宗师):不免费。
+    {
+        const TeamRosterForRequest roster(buyer, {kBuyerId, kMasterId + 1});
+        EXPECT_FALSE(viewerGetsFree());
+        EXPECT_EQ(kEquipProxyFeeChanged, craftByMaster(0).error_message().id());
+        EXPECT_EQ(buyerGold, CurrencySystem::GetBalance(buyer, kCurrencyGold));
+    }
+
+    // 5. 宗师不在本节点(在别的 scene 节点上,或者下线了,摊位留在共享目录里):只看买家这一侧的名单就能判同队,
+    //    照样免费。以前要两个人的实体都在同一个节点上才认,多节点部署时同队的人被照常收费。
+    tlsEcs.playerList.erase(kMasterId);
+    tlsEcs.actorRegistry.destroy(master);
+    master = entt::null;
+    {
+        const TeamRosterForRequest roster(buyer, {kBuyerId, kMasterId});
+        const ProxyStallForRequest freshStall(kMasterId, ReadDirectoryEntry(kMasterId)); // 入口现读的目录条目
+        EXPECT_TRUE(viewerGetsFree());
+        EXPECT_EQ(0u, previewForgeByMaster().proxy_fee_gold());
+        const auto free = craftByMaster(0);
+        ASSERT_FALSE(free.has_error_message()) << free.DebugString();
+        EXPECT_EQ(buyerGold - 50u, CurrencySystem::GetBalance(buyer, kCurrencyGold));
+    }
 }
 
 TEST_F(PlayerCraftQualityTest, CrossNodeAndOfflineMasterProxyCraftRollsSignatureAndPaysOutAsyncViaAssetOp) {
@@ -1446,6 +1573,8 @@ TEST_F(PlayerCraftQualityTest, CrossNodeAndOfflineMasterProxyCraftRollsSignature
     EXPECT_EQ(6u, listResp.stalls(0).equipped_craft_title_id());
 
     // 3. 买家对离线宗师下单：装备代打磨（roll=9200 在宗师档直接出 5 档极品并刻雅号署名，扣 20+100=120 银两，95 净银两进出箱）。
+    //    宗师不在本节点,下单只认入口为这条请求现读的目录条目(这里一次读好,3 到 6 步共用)。
+    const ProxyStallForRequest freshStall(kMasterId, ReadDirectoryEntry(kMasterId));
     GrantItem(buyer, kForgeMat, 50, false);
     GrantItem(buyer, equipcraft::kPolishSandConfigId, 5, false);
     const Guid weaponId = ForgeAndInstall(buyer, 3101, 1, 101, 0);
@@ -1476,6 +1605,7 @@ TEST_F(PlayerCraftQualityTest, CrossNodeAndOfflineMasterProxyCraftRollsSignature
     scrollReq.set_expected_revision(0);
     scrollReq.set_client_request_id(++nextKey);
     scrollReq.set_proxy_master_player_id(kMasterId);
+    scrollReq.set_max_proxy_fee_gold(80);
     CraftSkillBookResponse scrollResp;
     PlayerCraftSystem::CraftSkillBook(buyer, scrollReq, scrollResp);
     ASSERT_FALSE(scrollResp.has_error_message()) << scrollResp.DebugString();
@@ -1507,9 +1637,11 @@ TEST_F(PlayerCraftQualityTest, CrossNodeAndOfflineMasterProxyCraftRollsSignature
     EXPECT_EQ(goldBeforeFail, CurrencySystem::GetBalance(buyer, kCurrencyGold));
     EXPECT_EQ(0, outbox.entries_size());
 
-    // 7. 从共享目录摘除后无法继续下单。
+    // 7. 从共享目录摘除后无法继续下单:现读到的是「目录里没有他」。
     mailSenderConfigured = true;
+    directoryOnRedis.erase(kMasterId);
     PlayerCraftSystem::RemoveProxyStallForTest(kMasterId);
+    const ProxyStallForRequest stallGone(kMasterId, ReadDirectoryEntry(kMasterId));
     PreviewEquipmentCraftRequest previewReq;
     *previewReq.mutable_choice() = createProxy;
     PreviewEquipmentCraftResponse previewResp;
@@ -1651,6 +1783,8 @@ TEST_F(PlayerCraftQualityTest, OfflineReputationTitleUnlockDigestAckAndWestMarke
     master = entt::null;
 
     // 2. 买家离线找宗师完成 1 单极品装备装条（手工费 100 -> 净 95）+ 1 单稀世技能书代制（手工费 80 -> 净 76）。
+    //    宗师不在本节点,下单只认入口为这条请求现读的目录条目。
+    const ProxyStallForRequest freshStall(kMasterId, ReadDirectoryEntry(kMasterId));
     GrantItem(buyer, kForgeMat, 40, false);
     GrantItem(buyer, equipcraft::kRareScrollPageConfigId, 1, false);
     GrantItem(buyer, equipcraft::kRareScrollInkConfigId, 1, true);
@@ -1679,6 +1813,7 @@ TEST_F(PlayerCraftQualityTest, OfflineReputationTitleUnlockDigestAckAndWestMarke
     rareReq.set_expected_revision(0);
     rareReq.set_client_request_id(++nextKey);
     rareReq.set_proxy_master_player_id(kMasterId);
+    rareReq.set_max_proxy_fee_gold(80);
     CraftSkillBookResponse rareResp;
     PlayerCraftSystem::CraftSkillBook(buyer, rareReq, rareResp);
     ASSERT_EQ(0u, rareResp.error_message().id()) << rareResp.DebugString();
@@ -1862,6 +1997,171 @@ TEST_F(PlayerCraftQualityTest, ProxyHotRankingWritesCurrentHourBucketInsteadOfLe
     EXPECT_EQ(2, reputationCounters[id + ":o"]);
 }
 
+// 下单现读目录(docs/design/craft-proxy-offline-and-support-enhance.md §8):宗师不在本节点时,成交只认入口为这条请求现读的
+// 目录条目,不认本节点 5 秒一刷的目录缓存;宗师就在本节点时认实体此刻的摊位。
+TEST_F(PlayerCraftQualityTest, ProxyOrderForAbsentMasterTradesOnlyOnTheStallReadForThisRequest) {
+    const auto openStallWithForgeFee = [this](uint64_t feeGold) {
+        tlsEcs.actorRegistry.get<PlayerCraftComp>(master).set_forge_mastery_exp(60);
+        SetCraftProxyStallRequest request;
+        request.set_open(true);
+        request.set_proxy_forge_fee_gold(feeGold);
+        SetCraftProxyStallResponse response;
+        PlayerCraftSystem::SetProxyStall(master, request, response);
+        EXPECT_FALSE(response.has_error_message()) << response.DebugString();
+    };
+    const auto previewByMaster = [this](PreviewEquipmentCraftResponse& response) {
+        PreviewEquipmentCraftRequest request;
+        request.mutable_choice()->set_operation(EquipmentCraftChoice::CREATE_ITEM);
+        request.mutable_choice()->set_config_id(3101);
+        request.mutable_choice()->set_proxy_master_player_id(kMasterId);
+        return PlayerEquipmentV1System::Preview(buyer, request, response);
+    };
+    // 摊位列表(出自本节点的目录缓存)里这名宗师的手工费;0 = 列表里没有他。
+    const auto listedForgeFee = [this]() -> uint64_t {
+        ListCraftProxyStallsResponse stalls;
+        PlayerCraftSystem::ListProxyStalls(buyer, stalls);
+        for (const auto& stall : stalls.stalls()) {
+            if (stall.master_player_id() == kMasterId) return stall.proxy_forge_fee_gold();
+        }
+        return 0;
+    };
+    GrantItem(buyer, kForgeMat, 50, false);
+
+    // 1. 宗师在本节点开摊(手工费 100)后离开本节点:目录和本节点的缓存里都是 100。
+    openStallWithForgeFee(100);
+    tlsEcs.playerList.erase(kMasterId);
+    tlsEcs.actorRegistry.destroy(master);
+    master = entt::null;
+    EXPECT_EQ(100u, listedForgeFee());
+
+    // 2. 入口没为这条请求读到条目(没读、Redis 不通、超过期限):缓存里明明有摊位,也不成交。
+    {
+        PreviewEquipmentCraftResponse response;
+        EXPECT_EQ(kEquipProxyMasterUnavailable, previewByMaster(response));
+    }
+    //    为别的宗师读的条目不能拿来用。
+    {
+        const ProxyStallForRequest otherMaster(kMasterId + 1, ReadDirectoryEntry(kMasterId));
+        PreviewEquipmentCraftResponse response;
+        EXPECT_EQ(kEquipProxyMasterUnavailable, previewByMaster(response));
+    }
+
+    // 3. 宗师在别的节点把手工费改成 60:目录已经是新的,本节点的缓存还是 100。现读到 60 就按 60 报价,缓存跟着更新。
+    {
+        CraftProxyStallInfo changed;
+        ASSERT_TRUE(changed.ParseFromString(directoryOnRedis.at(kMasterId)));
+        changed.set_proxy_forge_fee_gold(60);
+        directoryOnRedis[kMasterId] = changed.SerializeAsString();
+    }
+    EXPECT_EQ(100u, listedForgeFee());
+    {
+        const ProxyStallForRequest freshStall(kMasterId, ReadDirectoryEntry(kMasterId));
+        PreviewEquipmentCraftResponse response;
+        ASSERT_EQ(kSuccess, previewByMaster(response));
+        EXPECT_EQ(60u, response.preview().proxy_fee_gold());
+    }
+    EXPECT_EQ(60u, listedForgeFee());
+
+    // 4. 宗师在别的节点收了摊:目录里没有他了,缓存里还有。现读到「没有摊位」就拒绝,缓存里的也摘掉。
+    directoryOnRedis.erase(kMasterId);
+    {
+        const ProxyStallForRequest stallGone(kMasterId, ReadDirectoryEntry(kMasterId));
+        PreviewEquipmentCraftResponse response;
+        EXPECT_EQ(kEquipProxyMasterUnavailable, previewByMaster(response));
+    }
+    EXPECT_EQ(0u, listedForgeFee());
+
+    // 5. 宗师回到本节点(手工费 80):认实体此刻的摊位,不用现读;带着一份别处读来的条目(90)也不看它。
+    master = SpawnPlayer(kMasterId, "欧冶子", 1000);
+    openStallWithForgeFee(80);
+    {
+        PreviewEquipmentCraftResponse response;
+        ASSERT_EQ(kSuccess, previewByMaster(response));
+        EXPECT_EQ(80u, response.preview().proxy_fee_gold());
+    }
+    {
+        CraftProxyStallInfo readElsewhere;
+        ASSERT_TRUE(readElsewhere.ParseFromString(directoryOnRedis.at(kMasterId)));
+        readElsewhere.set_proxy_forge_fee_gold(90);
+        const ProxyStallForRequest staleRead(kMasterId, readElsewhere);
+        PreviewEquipmentCraftResponse response;
+        ASSERT_EQ(kSuccess, previewByMaster(response));
+        EXPECT_EQ(80u, response.preview().proxy_fee_gold());
+    }
+}
+
+// 现读目录恰好作答一次:目录的应答和期限谁先到算谁的,后到的不算。读发不出去、目录答不上来,都当场按「没读到」作答。
+TEST_F(PlayerCraftQualityTest, ProxyStallReadForRequestIsAnsweredExactlyOnceByReplyOrDeadline) {
+    struct Outcome {
+        int calls{0};
+        bool answered{false};
+        bool hasStall{false};
+    };
+    const auto readInto = [](Outcome& outcome) {
+        PlayerCraftSystem::ReadProxyStallForRequest(
+            kMasterId, [&outcome](bool answered, std::optional<CraftProxyStallInfo> stall) {
+                ++outcome.calls;
+                outcome.answered = answered;
+                outcome.hasStall = stall.has_value();
+            });
+    };
+
+    // 1. 读发不出去(Redis 没连上):当场按「没读到」作答。
+    PlayerCraftSystem::SetProxyStallDirectoryReaderForTest(
+        [](uint64_t, PlayerCraftSystem::ProxyStallReadDone) { return false; });
+    Outcome notSent;
+    readInto(notSent);
+    EXPECT_EQ(1, notSent.calls);
+    EXPECT_FALSE(notSent.answered);
+
+    // 2. 发出去了,目录答不上来(结果未知或 Redis 拒绝):没读到。
+    PlayerCraftSystem::SetProxyStallDirectoryReaderForTest(
+        [](uint64_t, PlayerCraftSystem::ProxyStallReadDone answered) {
+            answered(false, std::nullopt);
+            return true;
+        });
+    Outcome noReply;
+    readInto(noReply);
+    EXPECT_EQ(1, noReply.calls);
+    EXPECT_FALSE(noReply.answered);
+
+    // 3. 读出口收下不答,由用例决定什么时候答:期限靠真的事件循环计时。
+    muduo::net::EventLoop loop;
+    std::vector<PlayerCraftSystem::ProxyStallReadDone> heldAnswers;
+    PlayerCraftSystem::SetProxyStallDirectoryReaderForTest(
+        [&heldAnswers](uint64_t, PlayerCraftSystem::ProxyStallReadDone answered) {
+            heldAnswers.push_back(std::move(answered));
+            return true;
+        });
+    Outcome answeredInTime;
+    Outcome answeredLate;
+    readInto(answeredInTime);
+    readInto(answeredLate);
+    ASSERT_EQ(2u, heldAnswers.size());
+    EXPECT_EQ(0, answeredInTime.calls);
+    EXPECT_EQ(0, answeredLate.calls);
+
+    // 第一次读:目录在期限内答了「挂着摊位」。
+    CraftProxyStallInfo stall;
+    stall.set_master_player_id(kMasterId);
+    heldAnswers[0](true, stall);
+    EXPECT_EQ(1, answeredInTime.calls);
+    EXPECT_TRUE(answeredInTime.answered);
+    EXPECT_TRUE(answeredInTime.hasStall);
+
+    // 让事件循环走过期限:第二次读到期按「没读到」作答;第一次读已经答过,期限到了不再回调。
+    loop.runAfter(std::chrono::duration<double>(kProxyStallReadForRequestDeadline).count() + 0.2, [&loop] { loop.quit(); });
+    loop.loop();
+    EXPECT_EQ(1, answeredInTime.calls);
+    EXPECT_EQ(1, answeredLate.calls);
+    EXPECT_FALSE(answeredLate.answered);
+
+    // 期限之后目录的应答才到:不算数,不会让已经被拒的这一单再执行一次。
+    heldAnswers[1](true, stall);
+    EXPECT_EQ(1, answeredLate.calls);
+    EXPECT_FALSE(answeredLate.answered);
+}
+
 // 设计稿 §2.6:刷新读「最新小时 + 前 23 个小时」共 24 个桶,桶和整体覆盖本节点镜像(两次刷新之间写穿的增量由它接替);
 // 一单在第 23 个小时后仍在窗口里,第 24 个小时出窗;读取结果未知时保留旧镜像。
 TEST_F(PlayerCraftQualityTest, ProxyHotRankingRefreshCountsLast24HourBucketsAndKeepsMirrorWhenUnknown) {
@@ -1958,6 +2258,135 @@ TEST_F(PlayerCraftQualityTest, BookshelfCapRejectsCraftAndUnsealWithoutSideEffec
     EXPECT_EQ(static_cast<uint32_t>(kSkillBookshelfFull), unsealResp.error_message().id());
     EXPECT_EQ(1u, InventoryOf(buyer).GetTotalItemCount(equipcraft::kSealedSkillBookConfigId));
     EXPECT_EQ(static_cast<int>(equipcraft::kMaxBookshelfBooks), buyerCraft.skill_books_size());
+}
+
+// 摊位目录的写入要确认(craft-proxy-offline-and-support-enhance.md §7)。以前发布是发了就不管:命令没发出去、结果未知都没人重发,
+// 丢一次,别的节点就一直按旧的手工费和「同队免费」成交。现在没确认的发布每一拍重发,宗师离开本节点也照发;
+// 宗师在线时,目录每次整表读回都按实体对账。
+TEST_F(PlayerCraftQualityTest, ProxyStallDirectoryWritesAreResentUntilConfirmedAndOnlineMastersAreReconciled) {
+    // 内存里的目录写出口:记下每次写入,由用例决定连不连得上、确不确认。
+    struct DirectoryWrite {
+        uint64_t masterId{0};
+        std::optional<std::string> stallBytes; // 为空 = 删掉这名宗师的条目
+        PlayerCraftSystem::ProxyStallWriteDone written;
+    };
+    std::vector<DirectoryWrite> writes;
+    bool redisReachable = false;
+    PlayerCraftSystem::SetProxyStallDirectoryWriterForTest(
+        [&writes, &redisReachable](uint64_t masterId, const std::optional<std::string>& stallBytes,
+                                   PlayerCraftSystem::ProxyStallWriteDone written) {
+            if (!redisReachable) return false;
+            writes.push_back(DirectoryWrite{masterId, stallBytes, std::move(written)});
+            return true;
+        });
+    const auto stallOf = [](const DirectoryWrite& write) {
+        CraftProxyStallInfo stall;
+        if (write.stallBytes.has_value()) EXPECT_TRUE(stall.ParseFromString(*write.stallBytes));
+        return stall;
+    };
+    const auto setStall = [this](bool open, uint64_t forgeFeeGold) {
+        SetCraftProxyStallRequest request;
+        request.set_open(open);
+        request.set_proxy_forge_fee_gold(forgeFeeGold);
+        SetCraftProxyStallResponse response;
+        PlayerCraftSystem::SetProxyStall(master, request, response);
+        EXPECT_FALSE(response.has_error_message()) << response.DebugString();
+    };
+    const auto resend = [] { PlayerCraftSystem::ResendUnconfirmedProxyStallPublishesForTest(); };
+    tlsEcs.actorRegistry.get<PlayerCraftComp>(master).set_forge_mastery_exp(60);
+
+    // 1. Redis 连不上:开摊的发布发不出去,先记着,每一拍再试。
+    setStall(true, 80);
+    resend();
+    EXPECT_TRUE(writes.empty());
+
+    // 2. 连上之后的下一拍补发,内容是开摊时的手工费。
+    redisReachable = true;
+    resend();
+    ASSERT_EQ(1u, writes.size());
+    EXPECT_EQ(kMasterId, writes[0].masterId);
+    EXPECT_EQ(80u, stallOf(writes[0]).proxy_forge_fee_gold());
+
+    // 3. 没等到确认宗师又改了价:只认最新这次。旧那次迟到的确认不算数,否则新价就没人重发了。
+    setStall(true, 100);
+    ASSERT_EQ(2u, writes.size());
+    EXPECT_EQ(100u, stallOf(writes[1]).proxy_forge_fee_gold());
+    writes[0].written(true);
+    resend();
+    ASSERT_EQ(3u, writes.size()) << "an older write's confirmation must not settle the newer publish";
+    EXPECT_EQ(100u, stallOf(writes[2]).proxy_forge_fee_gold());
+    writes[2].written(true);
+    resend();
+    EXPECT_EQ(3u, writes.size()) << "a confirmed publish is not resent";
+
+    // 4. 结果未知(断连、Redis 没照办)不算确认,接着重发。
+    setStall(true, 90);
+    ASSERT_EQ(4u, writes.size());
+    writes[3].written(false);
+    resend();
+    ASSERT_EQ(5u, writes.size());
+    EXPECT_EQ(90u, stallOf(writes[4]).proxy_forge_fee_gold());
+
+    // 5. 发布还没确认宗师就离开了本节点(下线、换节点):照样重发他最后要发布的内容,直到确认。
+    tlsEcs.playerList.erase(kMasterId);
+    tlsEcs.actorRegistry.destroy(master);
+    master = entt::null;
+    resend();
+    ASSERT_EQ(6u, writes.size());
+    EXPECT_EQ(kMasterId, writes[5].masterId);
+    EXPECT_EQ(90u, stallOf(writes[5]).proxy_forge_fee_gold());
+    writes[5].written(true);
+    resend();
+    EXPECT_EQ(6u, writes.size());
+
+    // 6. 宗师回到本节点开摊(手工费 70),发布已确认。之后每次整表读回都按实体对账:
+    master = SpawnPlayer(kMasterId, "欧冶子", 1000);
+    tlsEcs.actorRegistry.get<PlayerCraftComp>(master).set_forge_mastery_exp(60);
+    setStall(true, 70);
+    ASSERT_EQ(7u, writes.size());
+    writes[6].written(true);
+    const CraftProxyStallInfo liveStall = stallOf(writes[6]);
+
+    //    目录和实体一致:不动。
+    PlayerCraftSystem::ApplyProxyStallDirectoryReadForTest({liveStall});
+    EXPECT_EQ(7u, writes.size());
+
+    //    目录里没有他(Redis 主从切换丢了确认过的写入):照实体补发。
+    PlayerCraftSystem::ApplyProxyStallDirectoryReadForTest({});
+    ASSERT_EQ(8u, writes.size());
+    EXPECT_EQ(70u, stallOf(writes[7]).proxy_forge_fee_gold());
+    writes[7].written(true);
+
+    //    目录里是旧条款(别处迟到的写入盖掉了新的):照实体改回来。
+    CraftProxyStallInfo staleStall = liveStall;
+    staleStall.set_proxy_forge_fee_gold(60);
+    staleStall.set_team_free_proxy(true);
+    PlayerCraftSystem::ApplyProxyStallDirectoryReadForTest({staleStall});
+    ASSERT_EQ(9u, writes.size());
+    EXPECT_EQ(70u, stallOf(writes[8]).proxy_forge_fee_gold());
+    EXPECT_FALSE(stallOf(writes[8]).team_free_proxy());
+    writes[8].written(true);
+
+    //    冻结中的实体不算数(归属可能已经到了别的节点,这边再发就是拿旧内容去盖):不补发,也不删。
+    tlsEcs.actorRegistry.emplace<PlayerFrozenComp>(master);
+    PlayerCraftSystem::ApplyProxyStallDirectoryReadForTest({staleStall});
+    EXPECT_EQ(9u, writes.size());
+    tlsEcs.actorRegistry.remove<PlayerFrozenComp>(master);
+
+    // 7. 宗师收了摊,目录里却还挂着(删除丢了):对账时删掉,买家的列表里也不再有他。
+    setStall(false, 0);
+    ASSERT_EQ(10u, writes.size());
+    EXPECT_FALSE(writes[9].stallBytes.has_value());
+    writes[9].written(true);
+    PlayerCraftSystem::ApplyProxyStallDirectoryReadForTest({liveStall});
+    ASSERT_EQ(11u, writes.size());
+    EXPECT_EQ(kMasterId, writes[10].masterId);
+    EXPECT_FALSE(writes[10].stallBytes.has_value());
+    ListCraftProxyStallsResponse listed;
+    PlayerCraftSystem::ListProxyStalls(buyer, listed);
+    EXPECT_EQ(0, listed.stalls_size());
+
+    PlayerCraftSystem::SetProxyStallDirectoryWriterForTest({});
 }
 
 } // namespace

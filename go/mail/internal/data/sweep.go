@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 
+	"shared/assetop"
 	"shared/workshard"
 )
 
@@ -18,14 +19,18 @@ type SweepReport struct{ Personal, System, SystemState SweepStats }
 // docs/design/assetop-redelivery-sharding-20261110.md §14.2)。与附件重投的 mail-assetop 不同名:同一片的重投与清理不必落在同一个副本上。
 const SweepWorkKind = "mail-expiry-sweep"
 
-// SweepShardColumn 是清理分片取模的列。按 mail_id 而不按收件人:清理的单位是一封邮件;系统、帮会、活动邮件的
+// SweepShardColumn 是存清理片号的列(建信时写 mail_id % 64)。按 mail_id 而不按收件人:清理的单位是一封邮件;系统、帮会、活动邮件的
 // owner_player_id 都是 0,按收件人分会全挤进第 0 片;mail_id 是发号器发的打散值,取模均匀。
-// 片条件在回表之后判:候选读走 (kind, expire_ms) 索引,本来就要回表取 campaign_id(写这条时 TiDB 上主键非聚簇,索引条目里不带 mail_id;2026-12-11 改成聚簇后索引条目带主键,但取 campaign_id 仍要回表),
-// 每检查一行的代价不变。清理每 5 分钟一轮、稳态候选很少,不为它改索引(设计 §14.2)。
-const SweepShardColumn = "m.mail_id"
+//
+// 候选读走 (work_shard, expire_ms) 索引,片号是它的边界:别的副本的片根本不读。条件要用 workshard.SQLShardColumnFilter 生成,
+// 全部片都归本副本时也逐个列出片号,少了首列的等值这条索引用不上。2026-12-22 之前走 (kind, expire_ms)、片条件是回表之后的
+// MOD(mail_id,64):到期时刻都是「现在 + 固定天数」,全服的个人邮件都写在那条索引同一段的末尾
+// (docs/design/horizontal-scale-logical-db.md §8.7「片号列打头的索引」)。
+const SweepShardColumn = "m.work_shard"
 
 // AssetOpSweepShardColumn 是终态资产指令清理分片取模的列,归属沿用 SweepWorkKind(同一份片号分工)。按 player_id 不按 mail_id:
 // 候选读走的 (status, next_attempt_ms, op_id, player_id) 索引带着它,片条件在索引上判,别的副本的行不回表(与 trade 的终态清理同口径)。
+// 它也是 mail_asset_op 的分区列:片号就是分区号,候选读只读本副本负责的分区(assetOpSweepCandidateQuery)。
 const AssetOpSweepShardColumn = "o.player_id"
 
 // assetOpSweepEligible 是终态资产指令「可以物理删除」的条件,只有一个参数 cutoff(2026-12-09,
@@ -35,25 +40,68 @@ const AssetOpSweepShardColumn = "o.player_id"
 // seq 分配看 mail_player_op_seq 与 PENDING 行;删掉只少一份排查用的历史,与 guild / trade 的终态清理同口径。
 const assetOpSweepEligible = "o.status IN (2,3,5) AND o.next_attempt_ms<?"
 
-// sweepEligible 是「可以物理删除」的条件,只有一个参数 cutoff。候选读与删除前的点锁复核共用它。
-const sweepEligible = `m.expire_ms>0 AND m.expire_ms<? AND m.campaign_id=0 AND m.kind IN (1,2,3)
+// sweepMessageDue 是邮件行自己的可删条件,只有一个参数 cutoff。
+const sweepMessageDue = `m.expire_ms>0 AND m.expire_ms<? AND m.campaign_id=0 AND m.kind IN (1,2,3)`
+
+// sweepEligible 是「可以物理删除」的条件,只有一个参数 cutoff。候选读与广播邮件删除前的点锁复核共用它。
+//
+// 两个子查询按 mail_id 找派生行、不带 player_id。mail_state、mail_asset_op 按 player_id 分区,所以这是有意的多分区读:
+// 广播邮件(系统、帮会,owner_player_id=0)的派生行属于每一个点开过它的玩家,散在全部分区里,只能按 mail_id 找。
+// 候选读也用它:每轮一条语句,候选里两种邮件都有,按 mail_id 对全部分区各探一次,次数不随候选条数涨。
+const sweepEligible = sweepMessageDue + `
   AND NOT EXISTS(SELECT 1 FROM mail_state s WHERE s.mail_id=m.mail_id AND (s.claim_state IS NULL OR s.claim_state NOT IN (0,1,3)))
   AND NOT EXISTS(SELECT 1 FROM mail_asset_op o WHERE o.mail_id=m.mail_id AND (o.status IS NULL OR o.status NOT IN (2,3,5)))`
 
-// sweepCandidateQuery 读 owned 那些片里可删的邮件,条件在 ORDER BY / LIMIT 之前:别的副本的片再早过期也不占本副本的名额。
-// owned 只来自 workshard.SQLFilter(列名写死、片号只走绑定参数)。实参顺序:cutoff、片号……、limit。
+// sweepEligiblePersonal 是同一个条件在个人邮件(owner_player_id 非 0)上的写法,三个参数:cutoff、收件人、收件人。
+//
+// 个人邮件的派生行只属于收件人:别人看不到这封(visiblePredicate 只认 owner_player_id),建不出状态行,也发不起领取。
+// 所以派生表带上 player_id = 收件人,和 sweepEligible 判的是同一批行,但只读他那一个分区。
+// 清理的大头是个人邮件,删一封要发三条语句、探五次派生表,各读 1 个分区和各读 64 个分区差出两个数量级。
+const sweepEligiblePersonal = sweepMessageDue + `
+  AND NOT EXISTS(SELECT 1 FROM mail_state s WHERE s.player_id=? AND s.mail_id=m.mail_id AND (s.claim_state IS NULL OR s.claim_state NOT IN (0,1,3)))
+  AND NOT EXISTS(SELECT 1 FROM mail_asset_op o WHERE o.player_id=? AND o.mail_id=m.mail_id AND (o.status IS NULL OR o.status NOT IN (2,3,5)))`
+
+// sweepCandidateQuery 读 owned 那些片里可删的邮件,条件在 LIMIT 之前:别的副本的片再早过期也不占本副本的名额。
+// 不排先后(清哪封先、哪封后没有区别),取满 limit 封就停。2026-12-22 之前按到期时刻排序,要把到期的全读出来再取前 limit 封:
+// 一轮清不完(到期的比 limit 多),或者跑 report_only 只数不删的时候,每一轮都把整个积压读一遍。
+// owned 只来自 workshard.SQLShardColumnFilter(列名写死、片号只走绑定参数)。实参顺序:cutoff、片号……、limit。
+// 多回一列 owner_player_id:逐封删除按它决定派生表读一个分区还是全部分区(sweepDeleteSQL)。
 func sweepCandidateQuery(owned workshard.Filter) string {
-	return "SELECT m.mail_id,m.kind FROM mail_message m WHERE " + sweepEligible + " AND " + owned.SQL() + " ORDER BY m.expire_ms,m.mail_id LIMIT ?"
+	return "SELECT m.mail_id,m.kind,m.owner_player_id FROM mail_message m WHERE " + sweepEligible + " AND " + owned.SQL() + " LIMIT ?"
 }
 
-// sweepInvalidSampleQuery 在 owned 那些片里按 mail_id 取前 limit 行,数其中 expire_ms = 0 的(有界样本,只计数不修不删)。
-// 各副本只抽自己的片,样本不重叠,计数跨副本求和不重复。实参顺序:片号……、limit。
-func sweepInvalidSampleQuery(owned workshard.Filter) string {
-	return "SELECT COUNT(*) FROM (SELECT m.expire_ms FROM mail_message m WHERE " + owned.SQL() + " ORDER BY m.mail_id LIMIT ?) sample WHERE expire_ms=0"
+// boundSQL 是一条语句和它的实参。
+type boundSQL struct {
+	query string
+	args  []any
 }
 
-// Sweep 清 owned 那些片里保留期外的邮件。owned 是本副本负责的片(片号 = mail_id % 64,按 SweepShardColumn 生成),
-// 零值不过滤(清全部片)。正确性不靠分工:每封都在点锁之后按原条件复核再删,两个副本删同一封,后到的复核落空。
+// sweepDeleteSQL 给删一封邮件的三条语句,依次是:点锁复核、删状态行(至多 remaining 行)、删邮件行。
+//   - owner 非 0 是个人邮件:派生表都带 player_id = owner,只读收件人那一个分区(理由见 sweepEligiblePersonal);
+//   - owner 为 0 是广播邮件:派生行散在全部分区,按 mail_id 读遍各分区(理由见 sweepEligible)。
+//
+// owner_player_id 建信之后不再改,用候选读读到的值不会过时。
+func sweepDeleteSQL(id, owner, cutoff uint64, remaining int) (recheck, deleteStates, deleteMessage boundSQL) {
+	const liveAssetOp = "(o.status IS NULL OR o.status NOT IN (2,3,5))"
+	if owner != 0 {
+		return boundSQL{"SELECT m.mail_id FROM mail_message m WHERE m.mail_id=? AND " + sweepEligiblePersonal + " FOR UPDATE", []any{id, cutoff, owner, owner}},
+			boundSQL{"DELETE FROM mail_state WHERE player_id=? AND mail_id=? AND claim_state IN (0,1,3) LIMIT ?", []any{owner, id, remaining}},
+			boundSQL{"DELETE FROM mail_message WHERE mail_id=? AND expire_ms>0 AND expire_ms<? AND campaign_id=0 AND NOT EXISTS(SELECT 1 FROM mail_state s WHERE s.player_id=? AND s.mail_id=?) AND NOT EXISTS(SELECT 1 FROM mail_asset_op o WHERE o.player_id=? AND o.mail_id=? AND " + liveAssetOp + ")", []any{id, cutoff, owner, id, owner, id}}
+	}
+	return boundSQL{"SELECT m.mail_id FROM mail_message m WHERE m.mail_id=? AND " + sweepEligible + " FOR UPDATE", []any{id, cutoff}},
+		boundSQL{"DELETE FROM mail_state WHERE mail_id=? AND claim_state IN (0,1,3) LIMIT ?", []any{id, remaining}},
+		boundSQL{"DELETE FROM mail_message WHERE mail_id=? AND expire_ms>0 AND expire_ms<? AND campaign_id=0 AND NOT EXISTS(SELECT 1 FROM mail_state s WHERE s.mail_id=?) AND NOT EXISTS(SELECT 1 FROM mail_asset_op o WHERE o.mail_id=? AND " + liveAssetOp + ")", []any{id, cutoff, id, id}}
+}
+
+// sweepInvalidCountQuery 数 owned 那些片里 expire_ms = 0 的行,至多数到 limit(只计数不修不删)。走 (work_shard, expire_ms) 索引,
+// 只读命中的行;2026-12-22 之前是按 mail_id 取前 limit 行当样本,表一大就几乎看不见非法行。
+// 各副本只数自己的片,计数跨副本求和不重复。实参顺序:片号……、limit。
+func sweepInvalidCountQuery(owned workshard.Filter) string {
+	return "SELECT COUNT(*) FROM (SELECT 1 FROM mail_message m WHERE " + owned.SQL() + " AND m.expire_ms=0 LIMIT ?) invalid"
+}
+
+// Sweep 清 owned 那些片里保留期外的邮件。owned 是本副本负责的片(片号 = mail_id % 64,由 workshard.SQLShardColumnFilter 按 SweepShardColumn 生成),
+// 零值不过滤(清全部片,但用不上清理索引,只给用例用)。正确性不靠分工:每封都在点锁之后按原条件复核再删,两个副本删同一封,后到的复核落空。
 func (r *Repo) Sweep(ctx context.Context, cutoff uint64, limit int, deleteRows bool, owned workshard.Filter) (report SweepReport, err error) {
 	if cutoff == 0 || limit < 1 || limit > 10000 {
 		return report, ErrInvalid
@@ -64,13 +112,13 @@ func (r *Repo) Sweep(ctx context.Context, cutoff uint64, limit int, deleteRows b
 		return report, e
 	}
 	type candidate struct {
-		id   uint64
-		kind uint32
+		id, owner uint64
+		kind      uint32
 	}
 	var candidates []candidate
 	for rows.Next() {
 		var c candidate
-		if e = rows.Scan(&c.id, &c.kind); e != nil {
+		if e = rows.Scan(&c.id, &c.kind, &c.owner); e != nil {
 			rows.Close()
 			return report, e
 		}
@@ -86,8 +134,8 @@ func (r *Repo) Sweep(ctx context.Context, cutoff uint64, limit int, deleteRows b
 	if e != nil {
 		return report, e
 	}
-	// 非法行只计有界样本，不修复也不删除。
-	e = r.db.QueryRowContext(ctx, sweepInvalidSampleQuery(owned), append(append([]any{}, owned.Args()...), limit)...).Scan(&report.Personal.Invalid)
+	// 非法行只计数(至多 limit)，不修复也不删除。
+	e = r.db.QueryRowContext(ctx, sweepInvalidCountQuery(owned), append(append([]any{}, owned.Args()...), limit)...).Scan(&report.Personal.Invalid)
 	if e != nil {
 		return report, e
 	}
@@ -103,8 +151,9 @@ func (r *Repo) Sweep(ctx context.Context, cutoff uint64, limit int, deleteRows b
 		if e != nil {
 			return report, e
 		}
+		recheck, deleteStates, deleteMessage := sweepDeleteSQL(c.id, c.owner, cutoff, remaining)
 		var locked uint64
-		e = tx.QueryRowContext(ctx, "SELECT m.mail_id FROM mail_message m WHERE m.mail_id=? AND "+sweepEligible+" FOR UPDATE", c.id, cutoff).Scan(&locked)
+		e = tx.QueryRowContext(ctx, recheck.query, recheck.args...).Scan(&locked)
 		if errors.Is(e, sql.ErrNoRows) {
 			_ = tx.Rollback()
 			continue
@@ -114,7 +163,7 @@ func (r *Repo) Sweep(ctx context.Context, cutoff uint64, limit int, deleteRows b
 			return report, e
 		}
 		// 保留期至少一天，已过期请求不再能创建新的领取；仍在途和人工状态在同一事务重新复核。
-		deletedStates, e := tx.ExecContext(ctx, "DELETE FROM mail_state WHERE mail_id=? AND claim_state IN (0,1,3) LIMIT ?", c.id, remaining)
+		deletedStates, e := tx.ExecContext(ctx, deleteStates.query, deleteStates.args...)
 		if e != nil {
 			_ = tx.Rollback()
 			return report, e
@@ -127,7 +176,7 @@ func (r *Repo) Sweep(ctx context.Context, cutoff uint64, limit int, deleteRows b
 		used := int(n)
 		var removed int64
 		if used < remaining {
-			result, e := tx.ExecContext(ctx, "DELETE FROM mail_message WHERE mail_id=? AND expire_ms>0 AND expire_ms<? AND campaign_id=0 AND NOT EXISTS(SELECT 1 FROM mail_state s WHERE s.mail_id=?) AND NOT EXISTS(SELECT 1 FROM mail_asset_op o WHERE o.mail_id=? AND (o.status IS NULL OR o.status NOT IN (2,3,5)))", c.id, cutoff, c.id, c.id)
+			result, e := tx.ExecContext(ctx, deleteMessage.query, deleteMessage.args...)
 			if e != nil {
 				_ = tx.Rollback()
 				return report, e
@@ -154,8 +203,10 @@ func (r *Repo) Sweep(ctx context.Context, cutoff uint64, limit int, deleteRows b
 }
 
 // assetOpSweepCandidateQuery 读 owned 那些片里可删的终态资产指令,片条件在 LIMIT 之前。实参顺序:cutoff、片号……、limit。
-func assetOpSweepCandidateQuery(owned workshard.Filter) string {
-	return "SELECT o.op_id FROM mail_asset_op o WHERE " + assetOpSweepEligible + " AND " + owned.SQL() + " LIMIT ?"
+// 回完整主键 (op_id, player_id),逐行点删只读一个分区;partitioned 为真时来源只读本副本负责的分区(分区号 = 片号,
+// PARTITION 子句里没有占位符,实参不变)。
+func assetOpSweepCandidateQuery(owned workshard.Filter, partitioned bool) string {
+	return "SELECT o.op_id,o.player_id FROM " + owned.From("mail_asset_op", hashPartitionColumn, partitioned) + " o WHERE " + assetOpSweepEligible + " AND " + owned.SQL() + " LIMIT ?"
 }
 
 // SweepTerminalAssetOps 清 owned 那些片里终结早于 cutoff 的资产指令,至多 limit 行;owned 按 AssetOpSweepShardColumn 生成,
@@ -166,30 +217,30 @@ func (r *Repo) SweepTerminalAssetOps(ctx context.Context, cutoff uint64, limit i
 		return stats, ErrInvalid
 	}
 	args := append([]any{cutoff}, owned.Args()...)
-	rows, err := r.db.QueryContext(ctx, assetOpSweepCandidateQuery(owned), append(args, limit)...)
+	rows, err := r.db.QueryContext(ctx, assetOpSweepCandidateQuery(owned, r.partitioned), append(args, limit)...)
 	if err != nil {
 		return stats, err
 	}
-	var ids []uint64
+	var keys []assetop.OpKey
 	for rows.Next() {
-		var id uint64
-		if err = rows.Scan(&id); err != nil {
+		var key assetop.OpKey
+		if err = rows.Scan(&key.OpID, &key.PlayerID); err != nil {
 			rows.Close()
 			return stats, err
 		}
-		ids = append(ids, id)
+		keys = append(keys, key)
 	}
 	err = rows.Err()
 	rows.Close()
 	if err != nil {
 		return stats, err
 	}
-	stats.Candidates = uint64(len(ids))
+	stats.Candidates = uint64(len(keys))
 	if !deleteRows {
 		return stats, nil
 	}
-	for _, id := range ids {
-		result, err := r.db.ExecContext(ctx, "DELETE FROM mail_asset_op WHERE op_id=? AND status IN (2,3,5) AND next_attempt_ms<?", id, cutoff)
+	for _, key := range keys {
+		result, err := r.db.ExecContext(ctx, "DELETE FROM mail_asset_op WHERE op_id=? AND player_id=? AND status IN (2,3,5) AND next_attempt_ms<?", key.OpID, key.PlayerID, cutoff)
 		if err != nil {
 			return stats, err
 		}

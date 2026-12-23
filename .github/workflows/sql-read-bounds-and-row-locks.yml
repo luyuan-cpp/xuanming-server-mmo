@@ -1,0 +1,31 @@
+name: 读量上界与先查再插守卫
+
+# 四类写法编译能过、单机测试也能过,等积压上来或两笔事务恰好同时到才出事:没有上界的聚合读,没人排队的「先查再插」,一条语句锁一批行,
+# 两个列的 OR(一条索引只管得到其中一支)。
+# 本 workflow 每次提交都跑 tools/scripts/check_sql_read_bounds_and_row_locks.py:go/ 下非测试代码里每一处这种写法,
+# 都要改掉,或者登记一条说得出依据的理由。判定和红了怎么办都只写在该脚本的头注释里,这里不重复。
+# 只读仓库文件,不编译、不联网,秒级完成。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sql-read-bounds-and-row-locks:
+    name: 读量要有上界,先查再插要排得上队
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 守卫自身的单元测试
+        run: python3 -m unittest discover -s tools/scripts/tests -p 'test_sql_read_bounds_and_row_locks*' -v
+
+      - name: 核对 Go 代码里的 SQL
+        run: python3 tools/scripts/check_sql_read_bounds_and_row_locks.py

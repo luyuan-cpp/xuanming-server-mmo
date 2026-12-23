@@ -36,10 +36,10 @@ uint32_t LoginTransitionRejectTip(const SessionId sessionId, const SessionInfo &
 {
 	if (request.message_id() != ClientPlayerLoginEnterGameMessageId)
 	{
-		return 0;
+		return kSuccess;
 	}
 	const uint32_t rejectTip = gate_login_admission::EnterGameRoleSwitchRejectTip(session, request.body());
-	if (rejectTip != 0)
+	if (rejectTip != kSuccess)
 	{
 		static uint64_t roleSwitchRejectedCount = 0;
 		if ((roleSwitchRejectedCount++ & 0x3FF) == 0)
@@ -55,7 +55,7 @@ uint32_t LoginTransitionRejectTip(const SessionId sessionId, const SessionInfo &
 bool RejectLoginTransitionBeforeDirectSend(const SessionId sessionId, SessionInfo &session, const ClientRequest &request)
 {
 	const uint32_t rejectTip = LoginTransitionRejectTip(sessionId, session, request);
-	if (rejectTip == 0)
+	if (rejectTip == kSuccess)
 	{
 		return false;
 	}

@@ -275,7 +275,8 @@ func reentryBarrierBlocks(svcCtx *svc.ServiceContext, zoneID uint32, nodeID, sit
 		return false
 	}
 	metrics.ObserveReentryBarrierBlocked(zoneID, site)
-	logx.Errorf("[ReentryBarrier] %s: previous owner just declared dead, reentry barrier needs %v more; scene ownership unchanged this round: zone=%d node=%s",
+	// 记 info:等屏障走完是节点死后的正常过程,有确定的终点(屏障时长),拦了多少次看上面的指标。
+	logx.Infof("[ReentryBarrier] %s: previous owner just declared dead, reentry barrier needs %v more; scene ownership unchanged this round: zone=%d node=%s",
 		site, remaining, zoneID, nodeID)
 	return true
 }

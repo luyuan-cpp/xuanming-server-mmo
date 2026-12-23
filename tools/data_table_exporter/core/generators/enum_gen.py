@@ -39,7 +39,8 @@ protobuf 的 enum 值是 enum 的兄弟而不是子成员，于是所有 tip pro
 标 ``1`` 的码是故障，空的不是。产物是 Go 侧的 ``faults.go``（``tip.IsFault``），
 ``serverbase.TipVerdict`` 只消费它；以及同一份数据的 Java 侧 ``tip/TipFaults.java``
 （2026-10-18 起），Java 网关据此把 login 的 in-band 故障码回 500 而不是 401；
-以及 ``generated/tables/tip_axis.json``（2026-12-11 起），Python 版随整目录同步后读它。
+以及 ``generated/tables/tip_axis.json``（2026-12-11 起），Python 版随整目录同步后读它；
+以及 C++ 侧 ``tip/tip_faults.h``（2026-12-19 起），scene 节点据此给回给玩家的 tip 码做故障定性。
 
 * 表头 ``fault`` **必须存在**：列被删/改名不能静默变成「全部不是故障」，
   那会让所有 in-band 故障告警一起消失且零报错；
@@ -669,13 +670,15 @@ def _generate_tip_segments(cfg: ExporterConfig, env: Environment, groups: dict[s
 
 
 def _generate_tip_faults(cfg: ExporterConfig, env: Environment, groups: dict[str, dict]) -> list[dict]:
-    """生成故障码表:Go 侧 ``tip.Faults`` / ``tip.IsFault``,Java 侧 ``TipFaults``;返回故障码的行。
+    """生成故障码表:Go 侧 ``tip.Faults`` / ``tip.IsFault``,Java 侧 ``TipFaults``,
+    C++ 侧 ``kFaultTipIds`` / ``IsFaultTip``;返回故障码的行。
 
     取代 go/shared/serverbase/tipcode.go 里那张手写的 tipFaultCodes 与
     guild 的本地 faultCodes —— 「码算不算故障」是码的属性,和码定义放在一起
     (Tip.xlsx 的 fault 列),这里只是同一份事实的生成产物。
     Java 版给网关用(login 的 in-band 故障码回 500 而不是 401,tip-code-axis.md §2.10);
-    两门语言用同一份 rows,码集合不可能分叉。
+    C++ 版给 scene 节点用(回给玩家的故障码打 rpc_inband_fault 并计数,tip-code-axis.md §2.13);
+    几门语言用同一份 rows,码集合不可能分叉。
 
     只收当前活动的 entry:墓碑虽然占着号,但已经没有定义,也就没有分类。
     """
@@ -697,11 +700,14 @@ def _generate_tip_faults(cfg: ExporterConfig, env: Environment, groups: dict[str
         write_file(out_dir / "faults.go", content)
     if cfg.java.enabled:
         _generate_tip_faults_java(cfg, env, rows)
+    if cfg.cpp.enabled:
+        _generate_tip_faults_cpp(cfg, env, rows)
     logger.info("Generated tip fault table: %d fault code(s)", len(rows))
     if not rows:
         # 合法但极可疑:一整张码表里没有一个服务端故障,多半是列被清空了。
         # 表头还在所以不中止,但要让跑导表的人看见。
-        logger.warning("The fault column in Tip.xlsx marks no fault codes; serverbase will not detect any in-band faults")
+        logger.warning("The fault column in Tip.xlsx marks no fault codes; "
+                       "serverbase and the scene node will not detect any in-band faults")
     return rows
 
 
@@ -720,6 +726,21 @@ def _generate_tip_faults_java(cfg: ExporterConfig, env: Environment, rows: list[
     if not content.endswith("\n"):
         content += "\n"
     write_file(out_dir / "TipFaults.java", content)
+
+
+def _generate_tip_faults_cpp(cfg: ExporterConfig, env: Environment, rows: list[dict]) -> None:
+    """生成 C++ 侧故障码表 ``tip/tip_faults.h``:按码升序的 ``kFaultTipIds`` 与 ``IsFaultTip``。
+
+    落在 C++ 代码树的 ``tip/`` 子目录,随代码树部署进 ``cpp/generated/table/code/tip``(exporter_config.yaml)。
+    只有头文件、只依赖标准库:table 工程不用登记新的编译单元。
+    """
+    out_dir = Path(cfg.cpp.code_dir) / "tip"
+    ensure_dirs(out_dir)
+    content = env.get_template("tip_faults.h.j2").render(rows=rows)
+    # 与 Go 产物同理:Jinja 吃掉模板末尾的换行,补回去,文件以换行结尾。
+    if not content.endswith("\n"):
+        content += "\n"
+    write_file(out_dir / "tip_faults.h", content)
 
 
 def _generate_tip_text(cfg: ExporterConfig, groups: dict[str, dict]) -> None:

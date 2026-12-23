@@ -58,6 +58,7 @@ func auditGlobalOutcomes(ctx context.Context, a globalOutcomeAuditor, gauges glo
 // (加副本,吞吐随副本数线性增长),或 match / 它的库长期不可用,scene 可能已按续冻上限解冻(晚到的结算由战斗道具预留兜住)。
 // 形状合格却过不了原件核对的局(original_mismatch)永远不会自动落定,也计在里面,用 formationfix 处置。
 // 存量写 gauge(0 也写;读失败保留上一次读数,不伪造 0);大于 0 时打一行 ERROR,不带 battle_id(明细按手册的 SQL 查)。
+// 每次只看最早到期的一批(authority 的 dueFormationAuditRows),积压超过一批时是下界。
 func auditOverdueDeadlineAborts(ctx context.Context, a globalOutcomeAuditor, gauges globalAuditGauges) {
 	check, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
@@ -103,7 +104,7 @@ func auditStrandedExpired(ctx context.Context, a globalOutcomeAuditor, gauges gl
 		"outcome shape check failed(list and handle them with go/match/cmd/formationfix, see docs/ops/match-formation-manual-abort-runbook.md)", stranded)
 }
 
-// auditOutcomeOutboxBacklog 用 COUNT / MIN 刷新终局发件箱三类积压的 gauge。读失败保留上一次读数并打 ERROR。
+// auditOutcomeOutboxBacklog 刷新终局发件箱三类积压的 gauge(条数与最老年龄,每类读的行数封顶)。读失败保留上一次读数并打 ERROR。
 func auditOutcomeOutboxBacklog(ctx context.Context, a globalOutcomeAuditor, gauges globalAuditGauges) {
 	read, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()

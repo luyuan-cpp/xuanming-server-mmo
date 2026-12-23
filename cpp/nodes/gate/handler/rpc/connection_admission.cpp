@@ -125,23 +125,23 @@ void LogRejectionSampled(const RejectReason reason, const uint64_t total, const 
 // 承压时可以让位的最老一条未验签连接:从表头(表按建连先后有序,begin() 最老)起第一条连接还连着的。
 // 已经在关的跳过:验签失败后回了失败包、等 100ms 延迟强关的,验签前发业务包 / 心跳被关的,高水位被关的,
 // 它们这一轮或 100ms 内自己就离开池子,淘汰它们白用掉一次淘汰、不多腾出一个位置,还会把失败包截掉;跳过它们,
-// 淘汰真正占着位置不走的那条(与 battle 直连 OldestConnectedUnauthenticated 同一口径)。被跳过的条数有界:
-// 只有本轮与最近 100ms 里决定关的连接。连接对象已经不在的记录不跳过,摘掉就是清理(正常不会出现:断开回调同步摘记录)。
-// 找不到返回 end()。
-PreAuthConnectionMap::iterator OldestEvictableUnauthenticated()
+// 淘汰真正占着位置不走的那条(与 battle 直连 OldestConnectedUnauthenticated 同一口径)。
+// 碰到第一条建连不满可淘汰年龄的就停:后面的更年轻,都不能让位。要跳过的因此只剩「先占满这个年龄、又在最近 100ms 里决定关」的那些;
+// 不停的话,一建连就发坏票据的洪水会在表头积起上千条正在关的记录,之后每次 accept(包括随后被速率闸拒掉的)都要走一遍。
+// 连接对象已经不在的记录不跳过,摘掉就是清理(正常不会出现:断开回调同步摘记录)。没有可以让位的返回 end()。
+PreAuthConnectionMap::iterator OldestEvictableUnauthenticated(const SteadyTime now)
 {
 	auto &preAuthConnections = tlsSessionManager.preAuthConnections();
-	auto it = preAuthConnections.begin();
-	while (it != preAuthConnections.end())
+	for (auto it = preAuthConnections.begin();
+		 it != preAuthConnections.end() && now - it->second.connectedAt >= tlsState.preAuthBudget.minEvictableAge; ++it)
 	{
 		const auto conn = it->second.conn.lock();
 		if (!conn || conn->connected())
 		{
-			break;
+			return it;
 		}
-		++it;
 	}
-	return it;
+	return preAuthConnections.end();
 }
 
 // 承压时给新连接腾位置,淘汰 OldestEvictableUnauthenticated 找出来的那一条。
@@ -229,7 +229,7 @@ bool AdmitConnection(const muduo::net::InetAddress &peer, const SteadyTime now)
 	// 本端 loop 刚卡过就不找:那时「建连多久还没验签」不可信,验签请求可能还在接收缓冲里没读,不该据此淘汰。
 	const auto oldest = unauthenticated >= tlsState.preAuthBudget.earlyDropStart &&
 								!gate_client_heartbeat::LoopRecentlyStalled(now)
-							? OldestEvictableUnauthenticated()
+							? OldestEvictableUnauthenticated(now)
 							: preAuthConnections.end();
 	// 按来源限速:开启且承压时才问这条连接所在前缀的桶;非公网来源(代理、LB、集群内)认不出真实玩家,不按来源限。
 	tlsState.sourceRateActive = tlsState.sourceRate.has_value() && UnderPressure(unauthenticated, now);

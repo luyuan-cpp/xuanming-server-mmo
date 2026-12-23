@@ -50,3 +50,7 @@ constexpr uint32_t SceneNodeGrpcGmExecutePlayerCommandIndex = 10;
 constexpr uint32_t SceneNodeGrpcCheckJianghuDuelEligibilityMessageId = 566;
 constexpr uint32_t SceneNodeGrpcCheckJianghuDuelEligibilityIndex = 11;
 #define SceneNodeGrpcCheckJianghuDuelEligibilityMethod  ::SceneNodeGrpc_Stub::descriptor()->method(11)
+
+constexpr uint32_t SceneNodeGrpcCaptureGarrisonSnapshotMessageId = 606;
+constexpr uint32_t SceneNodeGrpcCaptureGarrisonSnapshotIndex = 12;
+#define SceneNodeGrpcCaptureGarrisonSnapshotMethod  ::SceneNodeGrpc_Stub::descriptor()->method(12)

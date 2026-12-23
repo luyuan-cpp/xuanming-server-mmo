@@ -41,7 +41,7 @@ data/
 ### 加一张表
 1. 建 `data/<Sheet>.xlsx`，第 1 行列名（首列必须是 `id`），第 6 行起数据。
 2. 写 `data/schema/<sheet>_table.proto`：抄一份现成的改，`(cfg_sheet)` 填 sheet 名。
-3. `dev.bat gen`，然后跑 `gen_schema_index.py` 更新本文件的索引。
+3. `dev.bat gen`。导表会顺带重写本文件的索引块（2026-12-19 起），把本文件和产物一起提交。
 
 ### 主键可重复的表
 
@@ -118,19 +118,19 @@ message ItemTable {
 
 ### 中文说明
 写在权威 schema 的 `//` 注释里。xlsx 第 5 行的中文是**投影**，由
-`strip_header_rows.py --decorate` 从 schema 生成，**在表里改它不生效**，重跑会被覆盖。
+`strip_header_rows.py` 默认从 schema 生成（加 `--no-decorate` 才不写），**在表里改它不生效**，重跑会被覆盖。
 
 ## ANTI-PATTERNS
 - ❌ 在 xlsx 第 2~4 行写类型/owner/选项——那套 5 行表头格式已经退休，写了也没人读。
 - ❌ 手改 `generated/` 下的任何东西：那是产物，下次导表就没了。
 - ❌ 复用退休的字段号，或为了「让号连续」而重排字段号。
-- ❌ 改了表不跑 `gen_schema_index.py`：腐坏的索引比没有索引更坏。
+- ❌ 改了表不重新导表就提交：索引、产物、译文都对不上，main 的导表器 CI 会红。导表会重写本文件的索引块，也会在客户端可见的表文字缺译文时直接失败（2026-12-19 起），照报错补 `data/localization/TableText.xlsx`。
 - ❌ **把表行的指针/引用存起来**——热更那一刻就是野指针（C++），或永久陈旧（Go/Java）。只存 id。
 - ❌ 删 `(cfg_ids_permanent)` 表（`Item`、`Pet`、全部位序表等）的行：导表会失败。不再产出就去掉引用，表行保留。
 - ❌ 把台账里 `retired=<id>` 的 id 给新行：导表会失败。新行给新 id。
 - ❌ 给可重复主键的表加 `(cfg_bit_index)`：位序对重复 ID 没有定义，会被拒。
 - ❌ 把枚举定义粘进注释（历史上 `Buff.buff_type` 就是一整段 C++ enum）——proto 里可以直接写 `enum`。
-- ❌ 脚本改表时直接 `wb.save(原表)`：写到一半断电或被杀，表只剩空壳（2026-12-12 `UiText_WorldAndCore.xlsx` 只剩 22 字节，还推上了 main）。用 `tools/scripts/trade_status_text_xlsx_patch.py` 的 `save_unless_changed`：先写同目录的临时文件并落盘，确认原表没被别的窗口改过，再原子替换。以前的一次性补丁脚本仍是直接写，要重跑就先换掉这一句。
+- ❌ 脚本改表时直接 `wb.save(原表)`：写到一半断电或被杀，表只剩空壳（2026-12-12 `UiText_WorldAndCore.xlsx` 只剩 22 字节，还推上了 main）。几个窗口同时改同一张表，后存的还会悄悄抹掉先存的。读表之前取 `file_digest(路径)`，写回用 `save_unless_changed(wb, 路径, 那个摘要)`，两个都在 `tools/scripts/xlsx_atomic_save.py`（经 `equip_xlsx_patch.apply_patches_and_verify` 写回的，把这个摘要按名字传给它的 `loaded_digest`）：先写同目录的临时文件并落盘，确认原表没被别的窗口改过，再原子替换。`tools/` 下的脚本直接调 `.save(...)` 会被 CI「改表脚本写回守卫」拦下（2026-12-18 起；当时的旧写法已全部改完）。
 
 ## COMMANDS
 ```bash
@@ -143,7 +143,7 @@ py tools/data_table_exporter/tools/sandbox_export.py --out /tmp/after --compare
 # schema 语法 lint + 迁移期等价对拍
 py tools/data_table_exporter/tools/verify_schema_parity.py
 
-# 重生本文件的索引块（改表后必跑；--check 用于 CI）
+# 只刷新本文件的索引块、不导表时用（导表本身会重写它；--check 用于 CI）
 py tools/data_table_exporter/tools/gen_schema_index.py
 
 # 单元测试
@@ -161,7 +161,7 @@ cd tools/data_table_exporter && py -m pytest -q
 
 <!-- BEGIN GENERATED: schema-index -->
 
-<!-- 由 tools/data_table_exporter/tools/gen_schema_index.py 生成，不要手改 -->
+<!-- 由 tools/data_table_exporter/core/generators/schema_index_gen.py 生成(导表时自动重写),不要手改 -->
 
 | 表 | 源表 | 权威 schema | 列 | 字段 | 行 | 唯一键 | 多值键 | 索引 | 外键 | 位序 | 表达式 | 子消息 |
 |---|---|---|---:|---:|---:|---|---|---|---|---|---|---|
@@ -172,22 +172,22 @@ cd tools/data_table_exporter && py -m pytest -q
 | **ActorActionState** | `ActorActionState.xlsx` | `actoractionstate_table.proto` | 5 | 4 | 12 | — | — | — | — | — | — | — |
 | **AfkPassRule** | `AfkPassRule.xlsx` | `afkpassrule_table.proto` | 12 | 12 | 2 | — | — | — | — | — | — | — |
 | **AppearanceRule** | `AppearanceRule.xlsx` | `appearancerule_table.proto` | 7 | 7 | 1 | — | — | `card_item_id` | `card_item_id→Item.id` | — | — | — |
-| **AppearanceSeries** | `AppearanceSeries.xlsx` | `appearanceseries_table.proto` | 11 | 11 | 5 | — | — | — | — | — | — | — |
+| **AppearanceSeries** | `AppearanceSeries.xlsx` | `appearanceseries_table.proto` | 11 | 11 | 9 | — | — | — | — | — | — | — |
 | **AttributeAllocRatio** | `AttributeAllocRatio.xlsx` | `attributeallocratio_table.proto` | 10 | 10 | 8 | — | — | `dimension_id` `class_id` | `dimension_id→AttributeDimension.id` | — | — | — |
-| **AttributeAutoPlan** | `AttributeAutoPlan.xlsx` | `attributeautoplan_table.proto` | 14 | 6 | 6 | — | — | `class_id` `pool_id` | `pool_id→AttributePool.id` `dimension→AttributeDimension.id` | — | — | — |
+| **AttributeAutoPlan** | `AttributeAutoPlan.xlsx` | `attributeautoplan_table.proto` | 14 | 6 | 7 | — | — | `class_id` `pool_id` | `pool_id→AttributePool.id` `dimension→AttributeDimension.id` | — | — | — |
 | **AttributeDimension** | `AttributeDimension.xlsx` | `attributedimension_table.proto` | 12 | 12 | 8 | — | — | `pool_id` | `pool_id→AttributePool.id` | — | — | — |
 | **AttributePool** | `AttributePool.xlsx` | `attributepool_table.proto` | 10 | 10 | 2 | — | — | `owner_type` | — | — | — | — |
 | **AttributeRule** | `AttributeRule.xlsx` | `attributerule_table.proto` | 7 | 7 | 1 | — | — | — | — | — | — | — |
-| **BaseScene** | `BaseScene.xlsx` | `basescene_table.proto` | 5 | 5 | 15 | — | — | — | — | — | — | — |
+| **BaseScene** | `BaseScene.xlsx` | `basescene_table.proto` | 5 | 5 | 14 | — | — | — | — | — | — | — |
 | **BattleProgressionReward** | `BattleProgressionReward.xlsx` | `battleprogressionreward_table.proto` | 6 | 6 | 20 | — | — | — | — | — | — | — |
 | **BattleProgressionRule** | `BattleProgressionRule.xlsx` | `battleprogressionrule_table.proto` | 4 | 4 | 1 | — | — | — | — | — | — | — |
 | **Buff** | `Buff.xlsx` | `buff_table.proto` | 64 | 54 | 217 | — | — | — | — | — | `health_regeneration:double` `bonus_damage:double` | — |
-| **CharacterAppearance** | `CharacterAppearance.xlsx` | `characterappearance_table.proto` | 14 | 14 | 41 | — | — | `series_id` | `series_id→AppearanceSeries.id` | `id` | — | — |
+| **CharacterAppearance** | `CharacterAppearance.xlsx` | `characterappearance_table.proto` | 14 | 14 | 241 | — | — | `series_id` | `series_id→AppearanceSeries.id` | `id` | — | — |
 | **Class** | `Class.xlsx` | `class_table.proto` | 11 | 9 | 9 | — | — | — | — | — | — | — |
 | **Condition** | `Condition.xlsx` | `condition_table.proto` | 20 | 10 | 29 | — | — | — | — | — | — | — |
 | **Cooldown** | `Cooldown.xlsx` | `cooldown_table.proto` | 2 | 2 | 9 | — | — | — | — | — | — | — |
 | **CosmeticShowcase** | `CosmeticShowcase.xlsx` | `cosmeticshowcase_table.proto` | 13 | 13 | 16 | — | — | — | — | `id` | — | — |
-| **Dungeon** | `Dungeon.xlsx` | `dungeon_table.proto` | 11 | 9 | 41 | — | — | `scene_id` | `scene_id→BaseScene.id` `monster→Monster.id` | — | — | — |
+| **Dungeon** | `Dungeon.xlsx` | `dungeon_table.proto` | 12 | 10 | 41 | — | — | `scene_id` | `scene_id→BaseScene.id` `monster→Monster.id` | — | — | — |
 | **EquipAffixPool** | `EquipAffixPool.xlsx` | `equipaffixpool_table.proto` | 4 | 4 | 29 | — | — | `pool_id` `attr_id` | `attr_id→EquipAttribute.id` | — | — | — |
 | **EquipAffixQuality** | `EquipAffixQuality.xlsx` | `equipaffixquality_table.proto` | 6 | 6 | 5 | — | — | — | — | — | — | — |
 | **EquipAffixRule** | `EquipAffixRule.xlsx` | `equipaffixrule_table.proto` | 5 | 5 | 1 | — | — | — | — | — | — | — |
@@ -211,28 +211,28 @@ cd tools/data_table_exporter && py -m pytest -q
 | **GuildWarRule** | `GuildWarRule.xlsx` | `guildwarrule_table.proto` | 31 | 31 | 1 | — | — | `battle_config_id` | `battle_config_id→Dungeon.id` | — | — | — |
 | **Item** | `Item.xlsx` | `item_table.proto` | 23 | 18 | 156 | — | — | `affix_rule` `forge_material_id` `artifact_id` | `affix_rule→EquipAffixRule.id` `forge_material_id→Item.id` `artifact_id→EquipArtifact.id` | — | — | `base_attr` |
 | **JianghuRule** | `JianghuRule.xlsx` | `jianghurule_table.proto` | 18 | 18 | 1 | — | — | `gold_writ_item_id` `clear_item_id` | `gold_writ_item_id→Item.id` `clear_item_id→Item.id` | — | — | — |
-| **MessageLimiter** | `MessageLimiter.xlsx` | `messagelimiter_table.proto` | 4 | 4 | 149 | — | — | — | — | — | — | — |
+| **MessageLimiter** | `MessageLimiter.xlsx` | `messagelimiter_table.proto` | 5 | 4 | 148 | — | — | — | — | — | — | — |
 | **Mirror** | `Mirror.xlsx` | `mirror_table.proto` | 3 | 3 | 2 | — | — | `scene_id` `main_scene_id` | `scene_id→BaseScene.id` `main_scene_id→World.id` | — | — | — |
 | **Mission** | `Mission.xlsx` | `mission_table.proto` | 15 | 9 | 17 | — | — | `reward_id` | `reward_id→Reward.id` `condition_id→Condition.id(组)` | `id` | — | — |
-| **Monster** | `Monster.xlsx` | `monster_table.proto` | 19 | 13 | 66 | — | — | `capture_pet_table_id` | `capture_pet_table_id→Pet.id` | — | — | `drop` |
+| **Monster** | `Monster.xlsx` | `monster_table.proto` | 19 | 13 | 70 | — | — | `capture_pet_table_id` | `capture_pet_table_id→Pet.id` | — | — | `drop` |
 | **MysteryMerchantGoods** | `MysteryMerchantGoods.xlsx` | `mysterymerchantgoods_table.proto` | 8 | 8 | 12 | — | — | `item_id` | `item_id→Item.id` | — | — | — |
 | **MysteryMerchantRule** | `MysteryMerchantRule.xlsx` | `mysterymerchantrule_table.proto` | 9 | 9 | 1 | — | — | — | — | — | — | — |
 | **MysteryMerchantSpot** | `MysteryMerchantSpot.xlsx` | `mysterymerchantspot_table.proto` | 6 | 6 | 15 | — | — | `scene_config_id` | — | — | — | — |
-| **Pet** | `Pet.xlsx` | `pet_table.proto` | 28 | 19 | 31 | — | — | — | — | — | — | — |
+| **Pet** | `Pet.xlsx` | `pet_table.proto` | 29 | 20 | 31 | — | — | `auto_plan_id` | `auto_plan_id→AttributeAutoPlan.id` | — | — | — |
 | **PetCosmetic** | `PetCosmetic.xlsx` | `petcosmetic_table.proto` | 14 | 14 | 47 | — | — | — | — | `id` | — | — |
 | **PetEntry** | `PetEntry.xlsx` | `petentry_table.proto` | 10 | 10 | 21 | — | — | — | — | — | — | — |
 | **PetRule** | `PetRule.xlsx` | `petrule_table.proto` | 9 | 9 | 1 | — | — | — | — | — | — | — |
 | **PetTier** | `PetTier.xlsx` | `pettier_table.proto` | 9 | 9 | 5 | — | — | — | — | — | — | — |
 | **PlayMode** | `PlayMode.xlsx` | `playmode_table.proto` | 10 | 6 | 53 | — | — | `battle_config_id` | `battle_config_id→Dungeon.id` | — | — | — |
 | **PlayerLevelExp** | `PlayerLevelExp.xlsx` | `playerlevelexp_table.proto` | 2 | 2 | 85 | — | — | — | — | — | — | — |
-| **RankedPreset** | `RankedPreset.xlsx` | `rankedpreset_table.proto` | 20 | 15 | 6 | — | — | `pet_table_id` | `pet_table_id→Pet.id` `skill_ids→Skill.id` `pet_entry_ids→PetEntry.id` | — | — | — |
+| **RankedPreset** | `RankedPreset.xlsx` | `rankedpreset_table.proto` | 21 | 16 | 6 | — | — | `pet_table_id` | `pet_table_id→Pet.id` `skill_ids→Skill.id` `pet_entry_ids→PetEntry.id` | — | — | — |
 | **RankedRule** | `RankedRule.xlsx` | `rankedrule_table.proto` | 25 | 25 | 1 | — | — | `battle_config_id` `reference_class_id` | `battle_config_id→Dungeon.id` `reference_class_id→Class.id` | — | — | — |
 | **Reward** | `Reward.xlsx` | `reward_table.proto` | 5 | 2 | 7 | — | — | — | — | `id` | — | `reward` |
 | **RewardedAdSlot** | `RewardedAdSlot.xlsx` | `rewardedadslot_table.proto` | 12 | 12 | 4 | — | — | — | — | — | — | — |
 | **RoleNameRule** | `RoleNameRule.xlsx` | `rolenamerule_table.proto` | 11 | 11 | 1 | — | — | — | — | — | — | — |
 | **SeasonRule** | `SeasonRule.xlsx` | `seasonrule_table.proto` | 19 | 19 | 10 | — | — | — | — | — | — | — |
 | **SeasonSeal** | `SeasonSeal.xlsx` | `seasonseal_table.proto` | 16 | 16 | 40 | — | — | `season_id` | `season_id→SeasonRule.id` | — | — | — |
-| **Skill** | `Skill.xlsx` | `skill_table.proto` | 88 | 63 | 192 | — | — | — | — | — | `damage:double` | `cost_resource` `required_item` `required_resource` |
+| **Skill** | `Skill.xlsx` | `skill_table.proto` | 90 | 65 | 192 | — | — | — | — | — | `damage:double` | `cost_resource` `required_item` `required_resource` |
 | **SkillPermission** | `SkillPermission.xlsx` | `skillpermission_table.proto` | 7 | 2 | 3 | — | — | — | — | — | — | — |
 | **SkillScrollCraft** | `SkillScrollCraft.xlsx` | `skillscrollcraft_table.proto` | 16 | 16 | 9 | — | — | `fragment_item_id` | `fragment_item_id→Item.id` | — | — | — |
 | **SkillVfxCosmetic** | `SkillVfxCosmetic.xlsx` | `skillvfxcosmetic_table.proto` | 16 | 16 | 3 | — | — | `skill_table_id` | `skill_table_id→Skill.id` | `id` | — | — |
@@ -247,9 +247,9 @@ cd tools/data_table_exporter && py -m pytest -q
 | **TrialJournalEntry** | `TrialJournalEntry.xlsx` | `trialjournalentry_table.proto` | 16 | 16 | 42 | — | — | `chapter_id` | — | — | — | — |
 | **TrialJournalMilestone** | `TrialJournalMilestone.xlsx` | `trialjournalmilestone_table.proto` | 17 | 17 | 31 | — | — | `scope_chapter_id` | — | `id` | — | — |
 | **TrialJournalSeal** | `TrialJournalSeal.xlsx` | `trialjournalseal_table.proto` | 8 | 8 | 96 | — | — | `entry_id` | `entry_id→TrialJournalEntry.id` | `id` | — | — |
-| **World** | `World.xlsx` | `world_table.proto` | 2 | 2 | 10 | — | — | `scene_id` | `scene_id→BaseScene.id` | — | — | — |
+| **World** | `World.xlsx` | `world_table.proto` | 2 | 2 | 9 | — | — | `scene_id` | `scene_id→BaseScene.id` | — | — | — |
 | **ZoneGroup** | `ZoneGroup.xlsx` | `zonegroup_table.proto` | 5 | 4 | 2 | — | — | — | — | — | — | — |
 
-合计 **84** 张表、**1100** 个物理列、**947** 个进产物的字段。
+合计 **84** 张表、**1106** 个物理列、**952** 个进产物的字段。
 
 <!-- END GENERATED -->

@@ -26,6 +26,14 @@ import (
 // 两类候选读都只取本副本负责的片:片号 = 玩家 id % 64(friend_request 按发起方 from_player_id,
 // friend_capacity 按 player_id),第 n 片的归属键是 workshard.ShardKey(SweepWorkKind, n),
 // 由 etcd 里注册的 stable friend 副本按最高随机权重哈希分(与 guild / trade 终态清理同法)。
+// friend_request 的片号存在 work_shard 列里(插入时写),清理的索引是 (work_shard, status, updated_ms),
+// 条件写成 `work_shard IN (…)`(workshard.SQLShardColumnFilter):它是索引的边界,别的副本的片根本不读。
+// 2026-12-21 之前索引是 (status, updated_ms)、条件是 `MOD(from_player_id, 64) IN (…)`:全服每次发申请、同意、拒绝
+// 都写在三个状态各自那一段的末尾,一个末尾只落在一个 Region 上;分片条件又只是索引项上的过滤,积压时每个副本
+// 都要读过别的片的索引项。为什么是加片号列而不是分区,见 docs/design/horizontal-scale-logical-db.md §8.7。
+// 按旧索引建过 friend_request 的库,同名的 idx_friend_request_1 还是旧的两列:迁移报 index columns mismatch、
+// 停在退出码 4(schemamigrate.FindingIndexColumnsMismatch)。friend 未上线,删库重建。
+// friend_capacity 仍按 `MOD(player_id, 64)` 过滤:它的索引不是这种形状(新行按玩家数有界,理由同上文档)。
 // 片条件放在 LIMIT 之前,每个副本一轮各删自己片里的一批,总吞吐随副本数增长;
 // 以前每个副本读同一批候选、抢同一批行,加副本只多出重复读和空删。
 // 分工只省重复劳动,不承担正确性:成员表变化的几秒里两个副本可能同删一片(后到的删到 0 行),
@@ -36,7 +44,7 @@ import (
 //
 // "updated_ms 恒为 0 就拒删"那道保险(countTerminalRequestsMissingUpdatedMs)**不分片**:
 // 它判的是"有没有写路径漏写 updated_ms",是全表的健康信号;任一片出现这种行,所有副本都不删。
-// 它是两个等值前缀上的有界读,平时命中 0 行,每个副本各跑一次的代价可以忽略。
+// 它列出全部 64 个片号,是 64 × 2 个等值前缀上的有界读,平时命中 0 行,每个副本各跑一次的代价可以忽略。
 //
 // # 第二类清理对象:零好友的 friend_capacity 行(SweepIdleCapacityRows)
 //
@@ -101,11 +109,12 @@ const (
 // 两张表共用一个类别,同一片的终态申请行与零好友容量行归同一个副本。写死成常量,不进配置。
 const SweepWorkKind = "friend-sweep"
 
-// 两张表各自的分片列(片号 = 列值 % 64,即 workshard.SQLFilter 的 MOD(column, Shards))。
-// 都是发号器发的永久玩家 id,已经打散,取模足够均匀(AGENTS.md §7 不变量 1)。
-// 列名写死在这里,不来自任何外部输入:SQLFilter 把它直接拼进语句文本。
+// 两张表各自的分片列。玩家 id 是发号器发的永久 id,已经打散,取模足够均匀(AGENTS.md §7 不变量 1)。
+// 列名写死在这里,不来自任何外部输入:workshard 把它直接拼进语句文本。
 const (
-	sweepRequestShardColumn  = "from_player_id"
+	// friend_request 存着片号的列(= from_player_id % 64,AddFriendRequest 插入时写),条件是 `work_shard IN (…)`。
+	sweepRequestShardColumn = "work_shard"
+	// friend_capacity 没有片号列,条件是 `MOD(player_id, 64) IN (…)`。
 	sweepCapacityShardColumn = "player_id"
 )
 
@@ -177,7 +186,7 @@ func (r *FriendRepo) SweepTerminalRequests(ctx context.Context, mode string,
 	if err != nil || !ok {
 		return 0, 0, err
 	}
-	owned := workshard.SQLFilter(owns, SweepWorkKind, sweepRequestShardColumn)
+	owned := workshard.SQLShardColumnFilter(owns, SweepWorkKind, sweepRequestShardColumn)
 
 	pending, err := r.countTerminalRequestsBefore(ctx, cutoff, batchLimit, owned)
 	if err != nil {
@@ -228,16 +237,16 @@ func (r *FriendRepo) SweepTerminalRequests(ctx context.Context, mode string,
 // 自己就是一次事故。把 LIMIT 放进派生表里,引擎取满 limit 行就停,扫描量因此有界。
 // 代价是返回值在 limit 处饱和,调用方必须知道"等于 limit"只意味着"≥ limit"。
 //
-// 索引:条件走 (status, updated_ms)。**必须写成 `status IN (2,3)` 而不是 `status <> 1`**:
-// `<>` 会被范围优化器拆成两个开区间(status<1 与 status>1),第一列一旦是范围,
+// 索引:条件走 (work_shard, status, updated_ms)。**必须写成 `status IN (2,3)` 而不是 `status <> 1`**:
+// `<>` 会被范围优化器拆成两个开区间(status<1 与 status>1),这一列一旦是范围,
 // `updated_ms` 就只能当 ICP 过滤条件、不是索引边界 —— 没有过期行可清的常态下 LIMIT 永远
 // 取不满,每轮都会扫完全部终态行(而 friend_request 正在在线写路径上)。
-// 写成 IN 之后每个 status 值各是一段等值前缀,`updated_ms < cutoff` 成为真正的区间上界,
-// 扫描量恒等于命中行数。两列都在索引里,不必回表。
+// 写成 IN 之后每个 (片号, status) 各是一段等值前缀,`updated_ms < cutoff` 成为真正的区间上界,
+// 扫描量恒等于命中行数。三列都在索引里,不必回表。
 //
-// 分片条件 owned(`MOD(from_player_id, 64) IN (...)`)接在区间条件之后、LIMIT 之前:from_player_id 是主键列,
-// 二级索引项自带主键,条件在索引项上就能判,仍不必回表。它不是索引边界,积压时本副本要多扫别的片的索引项
-// (约为副本数倍),换来的是一个副本积压的片占不住别的副本的名额。
+// 分片条件 owned(`work_shard IN (...)`,索引首列)写在区间条件之后只是沿用原来的实参顺序,优化器不看书写顺序。
+// 它是索引的边界:本副本只读自己那几片,一个副本积压的片占不住别的副本的名额,也不用读过别的片的索引项。
+// owned 必须来自 workshard.SQLShardColumnFilter(全部片都归本副本时也逐个列出片号);少了首列的等值,这条索引用不上。
 func (r *FriendRepo) countTerminalRequestsBefore(ctx context.Context, cutoffMs uint64, limit int, owned workshard.Filter) (int64, error) {
 	var rows int64
 	if err := r.db.QueryRowContext(ctx,
@@ -251,14 +260,15 @@ func (r *FriendRepo) countTerminalRequestsBefore(ctx context.Context, cutoffMs u
 }
 
 // countTerminalRequestsMissingUpdatedMs 数"终态但 updated_ms 还是 0"的行(同样有界)。
-// 它是上面那道保险的探针;0 就是健康。
+// 它是上面那道保险的探针;0 就是健康。不分片:列出全部片号(owns 传 nil),理由见文件头。
 func (r *FriendRepo) countTerminalRequestsMissingUpdatedMs(ctx context.Context, limit int) (int64, error) {
+	everyShard := workshard.AllShardsColumnFilter(sweepRequestShardColumn)
 	var rows int64
 	if err := r.db.QueryRowContext(ctx,
 		`SELECT COUNT(*) FROM (
-		     SELECT 1 FROM friend_request WHERE status IN (?, ?) AND updated_ms = 0 LIMIT ?
+		     SELECT 1 FROM friend_request WHERE status IN (?, ?) AND updated_ms = 0 AND `+everyShard.SQL()+` LIMIT ?
 		 ) AS bounded`,
-		requestStatusAccepted, requestStatusRejected, limit).Scan(&rows); err != nil {
+		sweepCandidateArgs(everyShard, limit, requestStatusAccepted, requestStatusRejected)...).Scan(&rows); err != nil {
 		return 0, fmt.Errorf("count terminal friend requests missing updated_ms: %w", err)
 	}
 	return rows, nil
@@ -268,7 +278,7 @@ func (r *FriendRepo) countTerminalRequestsMissingUpdatedMs(ctx context.Context, 
 //
 // **候选普通读 + 逐行按主键删**,与容量行回收(deleteIdleCapacityRow)同一个写法,不是一条批量
 // `DELETE ... WHERE status IN (...) AND updated_ms < ? LIMIT ?`。原因见 friend_repo.go 顶部锁序说明 (6):
-// 批量 DELETE 走 idx_status_updated 的范围,**先锁二级索引项、后锁主键**;而玩家重新申请一个很久以前
+// 批量 DELETE 走清理索引(现在是 (work_shard, status, updated_ms),锁序说明里按旧名叫 idx_status_updated)的范围,**先锁二级索引项、后锁主键**;而玩家重新申请一个很久以前
 // 被拒过的人时,AddFriendRequest 的 upsert 是**先锁主键**(④ 的 FOR UPDATE)、后改这一行的二级索引 ——
 // 两者恰好撞在同一行上就是反序,1213。批量 DELETE 一次删到上千行、undo 大,InnoDB 更可能牺牲的是
 // 玩家那一侧,等于把后台清理的锁冲突转嫁成玩家可见的失败。逐行按主键删时任一时刻只持一行、先主键,

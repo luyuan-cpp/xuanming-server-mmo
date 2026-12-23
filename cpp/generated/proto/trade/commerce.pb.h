@@ -2164,6 +2164,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SellerCreditView final : public ::g
     kLastEnvChangedAtMsFieldNumber = 13,
     kStarRatingTenthsFieldNumber = 15,
     kPositiveRateBpsFieldNumber = 16,
+    kListingLimitFieldNumber = 18,
   };
   // string risk_tier = 17;
   void clear_risk_tier() ;
@@ -2340,11 +2341,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SellerCreditView final : public ::g
   void _internal_set_positive_rate_bps(::uint32_t value);
 
   public:
+  // uint32 listing_limit = 18;
+  void clear_listing_limit() ;
+  [[nodiscard]] ::uint32_t listing_limit() const;
+  void set_listing_limit(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_listing_limit() const;
+  void _internal_set_listing_limit(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:trade.SellerCreditView)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 17,
+      ::google::protobuf::internal::TcParseTable<5, 18,
                           0, 56,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -2390,6 +2401,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SellerCreditView final : public ::g
     ::uint64_t last_env_changed_at_ms_;
     ::uint32_t star_rating_tenths_;
     ::uint32_t positive_rate_bps_;
+    ::uint32_t listing_limit_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -29538,6 +29550,30 @@ inline void SellerCreditView::set_allocated_risk_tier(::std::string* PROTOBUF_NU
     _impl_.risk_tier_.Set("", GetArena());
   }
   // @@protoc_insertion_point(field_set_allocated:trade.SellerCreditView.risk_tier)
+}
+
+// uint32 listing_limit = 18;
+inline void SellerCreditView::clear_listing_limit() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.listing_limit_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+}
+inline ::uint32_t SellerCreditView::listing_limit() const {
+  // @@protoc_insertion_point(field_get:trade.SellerCreditView.listing_limit)
+  return _internal_listing_limit();
+}
+inline void SellerCreditView::set_listing_limit(::uint32_t value) {
+  _internal_set_listing_limit(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  // @@protoc_insertion_point(field_set:trade.SellerCreditView.listing_limit)
+}
+inline ::uint32_t SellerCreditView::_internal_listing_limit() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.listing_limit_;
+}
+inline void SellerCreditView::_internal_set_listing_limit(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.listing_limit_ = value;
 }
 
 // -------------------------------------------------------------------

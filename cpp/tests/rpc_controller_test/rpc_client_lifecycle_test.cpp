@@ -876,7 +876,7 @@ TEST_F(RpcClientLoopback, RepeatedTcpNodeConnectionKeepsIdentityClientAndBusines
 // ---------------------------------------------------------------------------
 // 4. 入站链路 DOWN 时摘 RpcSession(rpc_server.cc DOWN 分支 → NodeUtils::RemoveRpcSessionsBoundTo)
 //    RpcSession::connection 已是 weak_ptr,不摘不会钉住连接;摘是为了让路由方立刻看到"不可达",
-//    而不是留一个 lock() 永远失败的空壳等到 etcd 键过期(≤180s)。
+//    而不是留一个 lock() 永远失败的空壳等到 etcd 键过期(≤60s)。
 //    直接测抽出来的函数:按连接指针精确匹配、跨所有节点类型注册表、不误伤别的连接。
 //    RpcSession 的构造函数从 conn 的 context 里 any_cast RpcChannelPtr(生产由 RpcServer::onConnection
 //    设置:每条入站连接一个 channel,归 context 所有),这里手工挂同样的 context。RpcSession 只存

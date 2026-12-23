@@ -18,8 +18,8 @@ var (
 	authTotal = metric.NewCounterVec(&metric.CounterVecOpts{
 		Namespace: metricNamespace,
 		Name:      "total",
-		Help: "内部调用方身份声明的验签结果。result=ok 为通过,其余取值见 " +
-			"callerauth.Reason;失败一律拒绝,mode 恒为 enforce(保留该 label 维持指标形状)。",
+		Help: "Signature verification results of internal caller identity claims. result=ok means passed; for the other values see " +
+			"callerauth.Reason. Every failure is refused; mode is always enforce (the label is kept to preserve the metric's shape).",
 		Labels: []string{"result", "mode"},
 	})
 
@@ -28,7 +28,7 @@ var (
 	nonceOverflowTotal = metric.NewCounterVec(&metric.CounterVecOpts{
 		Namespace: metricNamespace,
 		Name:      "nonce_overflow_total",
-		Help:      "nonce 表超过 MaxNonceEntries 被迫提前翻代的次数。稳态应恒 0。",
+		Help:      "Times the nonce table exceeded MaxNonceEntries and was forced to rotate its generation early. Should stay 0 in steady state.",
 		Labels:    []string{},
 	})
 )

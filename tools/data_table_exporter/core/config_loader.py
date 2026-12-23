@@ -84,6 +84,8 @@ class ExporterConfig:
     proto_dir: Path = field(default_factory=Path)
     proto_python_output_dir: Path = field(default_factory=Path)
     state_dir: Path = field(default_factory=Path)
+    # 导表收尾重写其中的配置表索引块;None 不重写(沙盒导表与测试的配置里没有这一项,保持对仓库只读)。
+    schema_index_file: Path | None = None
 
     # Protoc
     protoc_command: str = "protoc"
@@ -218,6 +220,7 @@ def load_config(config_path: str | Path | None = None) -> ExporterConfig:
         proto_dir=_resolve(base, output.get("proto_dir")),
         proto_python_output_dir=_resolve(base, output.get("proto_python_output_dir", "../../generated/code/proto/python")),
         state_dir=_resolve(base, output.get("state_dir")),
+        schema_index_file=_resolve(base, output["schema_index_file"]) if output.get("schema_index_file") else None,
 
         protoc_command=protoc.get("command", "protoc"),
         protoc_extra_includes=[_resolve(base, p) for p in protoc.get("extra_includes", [])],

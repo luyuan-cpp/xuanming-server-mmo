@@ -37,7 +37,8 @@
 #     player_inbox_reconcile_ledger_read_total{result}:found / absent / error / invalid。
 #   - 一辈子可能只发生几次的结局,对应的 CounterVec 序列最好在进程启动时按封闭集合预置为 0(照 data_service 的 PrimeRollbackGuildCheck):
 #     increase(...) 对「从无到 1」只有一个样本,恰好漏掉第一次(owner-epoch-alerts.yaml 同一个坑)。无 label 的 Counter 天然从 0 起,不受影响。
-#     服务端只预置了 notify_total、reconcile_ledger_read_total、reconcile_rounds_total 三组;enqueue_total / fetch_total / ack_total /
+#     服务端只预置了 notify_total、reconcile_ledger_read_total、reconcile_rounds_total 和赠礼的三个(gift_refund_relay_total、
+#     gift_revoke_relay_total、gift_item_rejected_by_scene_total);enqueue_total / fetch_total / ack_total /
 #     void_total 没有预置,引用它们的规则另带一支「X unless X offset <窗口>」,把窗口内新出现的序列也算上。
 #
 # 连接池(设计 §9.4「单独出池指标」):go/player_inbox 用 client_golang 的 DBStatsCollector 导出 go_sql_*{db_name="player_inbox"},
@@ -155,7 +156,7 @@ spec:
 
         # Ack 异常结果:MISMATCH / CONFLICT / NOT_DELIVERED / SKIP_NOT_REQUESTED / UNKNOWN_SEQ 都不改状态、只告警(§7.8 Ack 表)。
         # MISMATCH / NOT_DELIVERED / SKIP_NOT_REQUESTED 之后 scene 停用该玩家的该域(§7.7),不处置就一直停着。
-        # ack_total 是 CounterVec,这几个结果的序列在第一次发生之前不存在(服务端只预置了 notify 与对账的三组,见文件头),
+        # ack_total 是 CounterVec,这几个结果的序列在第一次发生之前不存在(服务端预置的不含它,见文件头),
         # increase 对「从无到 1」恰好漏掉第一次:第二支用 unless … offset 把 10 分钟内新出现的序列也算进来。
         - alert: PlayerInboxAckAnomaly
           expr: |
@@ -214,6 +215,39 @@ spec:
               过去 10 分钟约 {{ $value | printf "%.0f" }} 笔退款在送礼方收件箱撞上同一礼单号、内容不同的退款,
               发件行已删。按 ERROR 日志 `Gift refund not delivered ... result=conflict` 的 sender / gift 核对两边记录,
               按 docs/ops/player-inbox-runbook.md「好友赠礼退款」处理;同时查礼单号来源。
+
+        # 好友赠礼撤回转人工(设计 fair-monetization-v2-asset-seams.md §7.4,2026-12-21):台账行已落成 MANUAL,循环不再处理。
+        # credit_missing = 台账有、受赠方的到账收据没有;credit_unknown = 到账结局未知(SETTLED_UNKNOWN);
+        # conflict = 受赠方收件箱在同一礼单号下已有另一份撤回。正常流程三者都不会出现。
+        # gift_revoke_relay_total 的 result 标签启动时预置零值,increase 不需要 unless 兜底。
+        - alert: PlayerInboxGiftRevokeManual
+          expr: |
+            sum(increase(player_inbox_gift_revoke_relay_total{result=~"credit_missing|credit_unknown|conflict"}[10m])) > 0
+          for: 0m
+          labels:
+            severity: critical
+          annotations:
+            summary: "好友赠礼撤回转人工(credit_missing / credit_unknown / conflict)"
+            description: >-
+              过去 10 分钟约 {{ $value | printf "%.0f" }} 张礼单的撤回落成人工处理。按 ERROR 日志
+              `Gift revoke needs attention ... result=...` 的 sender / gift / recipient 核对受赠方的到账与撤回条目和存档,
+              按 docs/ops/player-inbox-runbook.md「好友赠礼撤回」处理。
+
+        # 赠礼退款 / 撤回被消费方 scene 拒收(设计 fair-monetization-v2-asset-seams.md §7.12,2026-12-22):拒收是终局,不会重投。
+        # 退款被拒 = 灵石没回到送礼方;撤回被拒 = 外观还在受赠方身上,而台账仍显示已投出。到账被拒收是正常业务,不在此列。
+        # type 标签启动时预置零值,increase 不需要 unless 兜底。
+        - alert: PlayerInboxGiftItemRejectedByScene
+          expr: |
+            sum by (type) (increase(player_inbox_gift_item_rejected_by_scene_total[10m])) > 0
+          for: 0m
+          labels:
+            severity: critical
+          annotations:
+            summary: "好友赠礼的退款或撤回被 scene 拒收(type={{ $labels.type }})"
+            description: >-
+              过去 10 分钟约 {{ $value | printf "%.0f" }} 条 {{ $labels.type }} 被拒收,不会自己重投。
+              按 ERROR 日志 `Gift item rejected by the scene` 的 player / seq / gift 查条目的拒收原因码和玩家存档,
+              按 docs/ops/player-inbox-runbook.md「好友赠礼退款」「好友赠礼撤回」处理。
 
     - name: player-inbox.stuck
       interval: 1m
@@ -365,6 +399,22 @@ spec:
               COSMETIC_GIFT_REFUND,再查 scene 与收件箱时钟;按 docs/ops/player-inbox-runbook.md「好友赠礼退款」处理。
               修好之后行会自己投出,不要手工改表。
 
+        # 好友赠礼撤回被受赠方收件箱以意外业务码拒收(result="rejected"):多半是 PlayerInbox.EnqueueTypes 没开
+        # COSMETIC_GIFT_REVOKE,或签发时刻在未来(时钟差超过 5 分钟)。台账行留着按退避重试,外观还在受赠方身上。
+        - alert: PlayerInboxGiftRevokeRejected
+          expr: |
+            sum(increase(player_inbox_gift_revoke_relay_total{result="rejected"}[15m])) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "好友赠礼撤回持续被受赠方收件箱拒收(rejected)"
+            description: >-
+              过去 15 分钟约 {{ $value | printf "%.0f" }} 次撤回入箱回了意外业务码(ERROR 日志
+              `Gift revoke needs attention ... result=rejected` 带 code)。先查 PlayerInbox.EnqueueTypes 是否含
+              COSMETIC_GIFT_REVOKE,再查收件箱各副本时钟;按 docs/ops/player-inbox-runbook.md「好友赠礼撤回」处理。
+              修好之后行会自己投出,不要手工改表。
+
     # 定时对账本身的健康(评审 L4、M5、M6)。对账结论的 critical 告警是上面的 PlayerInboxReconcileMismatch;
     # 这一组管「对账有没有在跑、跑没跑全、读到的账本能不能当证据」。对账只在领导者上跑,计数器每个副本各报一份,一律 sum()。
     - name: player-inbox.reconcile
@@ -457,7 +507,7 @@ spec:
           annotations:
             summary: "收件箱最老未决条目已超过 30 天(多为流失玩家,信息项)"
             description: >-
-              未决条目 {{ with query "max(player_inbox_open_items)" }}{{ . | first | value | printf "%.0f" }}{{ end }} 条。
+              未决条目至少 {{ with query "max(player_inbox_open_items)" }}{{ . | first | value | printf "%.0f" }}{{ end }} 条(每个分片最多数 1000 条)。
               流失玩家的条目不会被消费,也不会自动删除(IB-1);只用于观察趋势与容量。
 
         # 已投递未确认、最后一次投递早于 24 小时的行(评审 M4)。典型原因是 GM 处置后紧接着封号踢下线:实体销毁时

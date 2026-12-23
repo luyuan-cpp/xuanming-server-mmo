@@ -26,6 +26,9 @@ func TestAuthoritySchemaRequiresCleanPlan(t *testing.T) {
 	}{
 		{name: "完整schema", wantOK: true},
 		{name: "只读告警不阻断", report: schemamigrate.Report{Warnings: []string{"多余列"}}, wantOK: true},
+		// 缺 proto 声明的普通索引只进 Warnings、不进 Clean();按结构化类别升级成拒启(2026-12-18,全仓口径)。
+		{name: "缺声明的普通索引必须拒绝", report: schemamigrate.Report{Warnings: []string{"missing index"},
+			Findings: []schemamigrate.Finding{{Kind: schemamigrate.FindingMissingIndex, Table: "match_role_occupancy", Index: "idx_match_role_occupancy_0", Message: "missing index"}}}},
 		{name: "缺表必须先显式迁移", report: schemamigrate.Report{Statements: []string{"CREATE TABLE 缺表"}}},
 		{name: "人工项不得自动放行", report: schemamigrate.Report{Manual: []string{"列类型漂移"}}},
 		{name: "dirty台账", err: schemamigrate.ErrDirty},

@@ -52,6 +52,7 @@
 - 所有 AI 协作产出**用中文**。注释、commit message、文档全中文。
 - 服务和脚本的日志文案（含标准输出和标准错误中的诊断信息）必须使用**英文**。
 - Go 的错误值文案同样用**英文**（负责人 2026-12-07 定）：`errors.New`、`fmt.Errorf`、`status.Error(f)` 等构造的错误会被拼进日志和跨服务的 gRPC 状态。面向玩家的文字只走 tip 码与本地化表，不靠错误文案。守卫与例外登记见 `tools/scripts/check_log_text_english.py`。
+- 命令行 flag 帮助、用法说明和指标 Help 同样用**英文**（负责人 2026-12-18 定）：它们和日志一样是给运维看的进程输出，`-h` 与用法错误打到标准错误，指标 Help 出现在 `/metrics` 和 Grafana 的说明里。Python argparse 的帮助、Java Micrometer 的 `description` 同口径；注释与文档字符串仍用中文，包括 argparse 用 `description=__doc__` 复用的文档字符串。守卫同上，写法约定见 `docs/design/go-error-text-english.md` §13。
 
 ## 3. 生成代码与可编辑边界
 
@@ -115,7 +116,7 @@
 
 - **§10.1 分工**：Claude 改代码/测试/文档（交付 C++ 前先跑只读预检 `test_cpp_no_raw_pointer_member.py` 与 `test_cpp_async_callback_capture.py`；交付 Go、`go.mod`、`vendor/` 或 `generated/` 改动前跑只读预检 `tools/scripts/check_commit_completeness.py` 与 `tools/scripts/check_go_format.py`），不跑编译/测试/压测命令，交由 Gemini 执行；**Codex 仅负责作图（UI / 美术素材 / 视觉精修）**，不参与编码、分析、编译、协议生成、测试、压测与运维收尾（原由 Codex 承担的除作图外的职责统归 Gemini）；无运行证据不得声称已验证。
 - **§10.2 执行与交付**：先查既有改动，不覆盖他人工作；失败保留首错日志，遇红线立即停下汇报。
-- **§10.3 模型档位（强制）**：写/改代码以及**需求分析、设计分析、思想分析、漏洞分析、步骤分析、执行步骤**必须用各软件最高档模型（Claude Code `Fable 5.2 Max` / Gemini `Gemini 4 Neon Extra`）；仅编译、生成、跑测与冒烟用低档模型（Gemini `Carbon Medium` / Claude Code `Opus 5 High`）。**Codex 仅负责作图（UI / 美术素材 / 视觉精修）**，不参与编码、分析、编译、协议生成、测试、压测与运维收尾。
+- **§10.3 模型档位（强制）**：写/改代码以及**需求分析、设计分析、思想分析、漏洞分析、步骤分析、执行步骤**必须用各软件最高档模型（Claude Code `Opus 5.6 Max` / Gemini `Gemini 4 Neon Extra`）；仅编译、生成、跑测与冒烟用低档模型（Gemini `Carbon Medium` / Claude Code `Opus 5 High`）。**Codex 仅负责作图（UI / 美术素材 / 视觉精修）**，不参与编码、分析、编译、协议生成、测试、压测与运维收尾。
 - **§10.4 设计方案落盘 `.md`、反「上班」策划红线与异机作图交接（强制）**：以后编写策划/技术设计方案时，Claude Code（及其他 AI Agent）写好设计后必须将**需求分析、设计分析、思想分析、漏洞分析、步骤分析、执行步骤**及完整方案按目录分类保存——**玩法策划写入 `docs/planning/<主题>.md`，UI/美术交接写入 `docs/planning/ui-handoff/<主题>.md`，技术架构与工程实现写入 `docs/design/<主题>.md`**（或更新既有对应文档），不得只留在对话中；**策划设计严禁做成像「上班」**（禁止每日签到/点雕像收菜/捐献打卡、日清活跃条与高额日限购倒逼、固定钟点同时在线、强组队日清与帮会催打卡指标，禁止零操作收益倒挂正常游玩，详规见 [docs/planning/project-vision.md](docs/planning/project-vision.md) 红线第 2 条）；玩法接入完毕须确认逻辑、服务端/客户端代码与 UI 接入全部闭环，确实还能扩展得更好玩才继续扩展（**严禁硬扩展，没可玩性不要扩展**）；**需要让 Codex 作新 UI 时必须告知负责人，写完 `.md` 后必须在回复中直接给出可直接复制给 Codex 的纯功能作图信息**（另一台电脑 Codex 拿不到任何本地文件，严禁只给 `.md` 路径），且**只告诉 Codex 做什么 UI，不要告诉 GPT / Codex 要定什么风格**（严禁写任何画风词、风格词、材质词或色号/配色），**输出目录一律新建在图仓 `D:\work\image\designs\<新专题目录>\` 且严禁与 Unity / 游戏代码有任何关系**（禁写 `Unity`、`uGUI`、`Prefab`、`Assets/Resources/`、`.meta`、C# 脚本名等，只写要做什么 UI、用途、尺寸、文件名、透明底 PNG-32、文字留白规则、拉伸留白与图仓输出目录；详见 [docs/planning/project-vision.md](docs/planning/project-vision.md) 第三节）。
 - 完整分工与写回流程见 → [docs/rules/ai-workflow.md](docs/rules/ai-workflow.md)。
 

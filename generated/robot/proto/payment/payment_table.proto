@@ -45,7 +45,9 @@ message PaymentIntentRecord {
   option (OptionTableName) = "payment_intent";
   option (OptionPrimaryKey) = "order_hi,order_lo";
   // 主动查单与到期关单的扫描:只扫 state=CREATED 的行。第二条是按人按月汇总未成年人额度(带 paid_ms 避免全历史扫描)。
-  option (OptionIndex) = "state,next_check_ms;spender_hi,spender_lo,state,paid_ms";
+  // 第一条 2026-12-22 之前是 (state, next_check_ms):下单、领取、付清都写在每个状态那一段的末尾,全服同时付款的时刻全挤在一个 Region 上;
+  // 前面加片号,末尾变成 64 × 状态数个(docs/design/horizontal-scale-logical-db.md §8.7「片号列打头的索引」)。扫描每次从随机一片开始。
+  option (OptionIndex) = "work_shard,state,next_check_ms;spender_hi,spender_lo,state,paid_ms";
 
   uint64 order_hi = 1;      // 商城订单号(UUID)的高 64 位
   uint64 order_lo = 2;      // 低 64 位
@@ -73,6 +75,8 @@ message PaymentIntentRecord {
   uint64 spender_lo = 20;
   uint64 paid_ms = 21;   // 最近一次转成 PAID 的时刻(本服务时钟,不早于 created_ms),按它把这笔计入哪个月、哪一天
   uint32 minor_age = 22; // 建意图时未成年人买家的周岁;迟到的付款按它复核额度(人只会长大,按建意图时的年龄判只会更严)
+  // 扫描索引的片号:order_lo % 64(workshard.ShardOf),建意图时写,之后不变。只写不读。片数只能加不能减(launch-irreversible-parameters.md 1.13)。
+  uint32 work_shard = 23;
 }
 
 // 一名未成年人的额度行锁:同一个人的预占与复核在这一行上排队,额度本身由他名下的意图行算出,这里不存。
@@ -91,8 +95,8 @@ message PaymentSpendRecord {
 message PaymentTxnRecord {
   option (OptionTableName) = "payment_txn";
   option (OptionPrimaryKey) = "channel,txn_hi,txn_lo";
-  // 两条扫描:推进商城(mall_due=1)与渠道收尾(finalize_state=PENDING)。
-  option (OptionIndex) = "mall_due,next_attempt_ms;finalize_state,finalize_next_ms";
+  // 两条扫描:推进商城(mall_due=1)与渠道收尾(finalize_state=PENDING)。片号打头,理由同 payment_intent 的第一条索引。
+  option (OptionIndex) = "work_shard,mall_due,next_attempt_ms;work_shard,finalize_state,finalize_next_ms";
 
   uint32 channel = 1;           // PayChannel
   uint64 txn_hi = 2;            // SHA-256(transaction_id) 的第 0~7 字节
@@ -130,6 +134,7 @@ message PaymentTxnRecord {
   uint32 finalize_state = 34;   // PayFinalizeState
   uint64 finalize_next_ms = 35;
   string product_id = 36;       // 商店商品号(App Store / Google Play / 微信小游戏道具)
+  uint32 work_shard = 37;       // 扫描索引的片号:txn_lo % 64,记账时写,之后不变。只写不读。片数只能加不能减
 }
 
 // 渠道级的补漏游标:作废交易列表(Google Play)、通知历史(App Store)按时间窗拉取,多副本按租约轮流拉。

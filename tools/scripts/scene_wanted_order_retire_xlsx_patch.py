@@ -21,6 +21,7 @@ import argparse
 from pathlib import Path
 
 import openpyxl
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 ROOT = Path(__file__).resolve().parents[2]
 LIMITER_XLSX = ROOT / "data" / "MessageLimiter.xlsx"
@@ -78,6 +79,7 @@ def main() -> None:
         raise SystemExit(f"MessageLimiter.xlsx: {missing} not in proto/message_id.txt; check the message names first")
     targets = {ids[name]: name for name in RETIRED_MESSAGES}
 
+    loaded_digest = file_digest(LIMITER_XLSX)
     wb = openpyxl.load_workbook(LIMITER_XLSX)
     ws = wb.worksheets[0]
     rows = limiter_rows(ws)
@@ -100,7 +102,7 @@ def main() -> None:
     before = snapshot(ws, set(targets))
     for row, _, _ in sorted(todo, reverse=True):
         ws.delete_rows(row)
-    wb.save(LIMITER_XLSX)
+    save_unless_changed(wb, LIMITER_XLSX, loaded_digest)
 
     check = openpyxl.load_workbook(LIMITER_XLSX).worksheets[0]
     after_rows = limiter_rows(check)

@@ -76,6 +76,9 @@ BattlePetSnapshot* AddPet(BattlePlayerSnapshot& owner) {
     pet->mutable_base_attributes()->set_speed(100);
     return pet;
 }
+// 对人战行动控制单次命中率最高 68%(85% × kPvpActionControlChanceFactor)。要求控制必中的用例换用这个种子:
+// 它的前五次掷骰(0.13 / 0.14 / 0.45 / 0.02 / 0.35)都低于上限;默认种子的第一次是 0.681。
+constexpr uint64_t kControlLandsSeed = 1;
 CreateBattleRequest Request(uint32_t eachSide = 2, bool withPets = false) {
     CreateBattleRequest request;
     request.set_battle_id(70001);
@@ -261,6 +264,19 @@ TEST_F(ModernSkillCatalogTest, PetInitialSkillsArePetCastableFormalSkills) {
             if (skillId == 0) continue;
             ASSERT_TRUE(catalog.contains(skillId)) << "pet " << pet.id() << " skill " << skillId;
             EXPECT_NE(Row(skillId).caster_mask() & 2u, 0u) << "pet " << pet.id() << " skill " << skillId;
+        }
+    }
+}
+
+// 禁选只豁免 8 个保底基础技能(battle-prep-skill-ban-v1.md §3.2):其余常驻主动技都要归一个页签,漏了就永远禁不掉
+TEST_F(ModernSkillCatalogTest, EveryResidentActiveSkillExceptTheEightBasicsHasABanTab) {
+    const std::set<uint32_t> exempt{10002, 10006, 10010, 10015, 10018, 11011, 11012, 11015};
+    for (const auto& [id, row] : catalog) {
+        if (row.ability_kind() != 1 || exempt.contains(id)) {
+            EXPECT_EQ(row.ban_pool_category(), 0u) << id;
+        } else {
+            EXPECT_GE(row.ban_pool_category(), 1u) << id;
+            EXPECT_LE(row.ban_pool_category(), 4u) << id;
         }
     }
 }
@@ -578,6 +594,7 @@ TEST_F(ModernSkillCatalogTest, AttackBasedPoisonTakesPvpScaleButFixedPoisonDoesN
 
 TEST_F(ModernSkillCatalogTest, FreezeBlocksDamageAndNewControlUntilItExpires) {
     auto request = Request();
+    request.set_seed(kControlLandsSeed);
     Learn(*request.mutable_players(0), Row(10038));
     Learn(*request.mutable_players(1), Row(10002));
     Learn(*request.mutable_players(1), Row(10024));
@@ -1008,6 +1025,7 @@ TEST_F(ModernSkillCatalogTest, PrepareCastChargesAndUnleashesNextRoundOrGetsInte
 
     // 2. 第2回合出手前被敌方高速冰冻(A38 10038)打断，不触发蓄力伤害且清除蓄力状态。
     auto intReq = Request(2, false);
+    intReq.set_seed(kControlLandsSeed);
     Learn(*intReq.mutable_players(0), Row(10115));
     Learn(*intReq.mutable_players(2), Row(10038));
     intReq.mutable_players(0)->mutable_base_attributes()->set_speed(100);
@@ -1051,6 +1069,7 @@ TEST_F(ModernSkillCatalogTest, PursuitSealVulnerabilityStackingAndControlImmunit
     customData->AddBuff(100380).set_application_chance(1.0);
 
     auto req = Request(2, false);
+    req.set_seed(kControlLandsSeed);
     Learn(*req.mutable_players(0), Row(13101)); // E05 截灵追击
     Learn(*req.mutable_players(0), Row(14101)); // E07 连击破绽
     Learn(*req.mutable_players(0), Row(14102)); // E08 净心护阵

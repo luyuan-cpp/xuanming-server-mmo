@@ -25,12 +25,12 @@ var (
 	sessionVerifyTotal = promauto.NewCounterVec(prometheus.CounterOpts{
 		Namespace: "caller_auth",
 		Name:      "session_verify_total",
-		Help:      "带会话身份的内部请求验签结果；result 取值见 callerauth.Reason。",
+		Help:      "Signature verification results of internal requests that carry a session identity; see callerauth.Reason for the result values.",
 	}, []string{"result"})
 	sessionNonceOverflowTotal = promauto.NewCounter(prometheus.CounterOpts{
 		Namespace: "caller_auth",
 		Name:      "nonce_overflow_total",
-		Help:      "nonce 表超过上限被迫提前翻代的次数；非 0 表示本进程的重放窗口被临时缩短。",
+		Help:      "Times the nonce table exceeded its limit and was forced to rotate early; non-zero means the replay window of this process was temporarily shortened.",
 	})
 )
 

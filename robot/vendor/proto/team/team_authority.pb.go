@@ -1212,7 +1212,8 @@ func (x *TeamLaunchRecord) GetPoolRegion() uint32 {
 	return 0
 }
 
-// 仅为玩家挂起域护栏检索；必须JOIN原launch核状态，不可作为另一个权威来源。
+// 整队开战按成员展开的投影，给「这名玩家还有没有没关单的整队」用。与 team_launch 在同一个事务里改，所以只读它就够，
+// 不连 team_launch 再核一遍：连着核的话下面这条索引只用得上 player_id，每次入场都要读完他保留期内排过的全部整队。
 type TeamLaunchRoleRecord struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ActorId       uint64                 `protobuf:"varint,1,opt,name=actor_id,json=actorId,proto3" json:"actor_id,omitempty"`

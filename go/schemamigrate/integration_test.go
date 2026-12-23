@@ -150,6 +150,32 @@ func TestIntegrationUpLifecycle(t *testing.T) {
 		t.Fatalf("补回索引后不应再报缺索引: report=%+v err=%v", plan, err)
 	}
 
+	// 5c. 同名的索引换了列 → Manual、ExitCode 4,点名表和索引;换回声明的列后不再报(2026-12-21)。
+	// 索引名只是序号,proto 里原位换一条索引之后,没重建的库里同名的那条还是旧的列。这一步同时钉住真库
+	// information_schema.STATISTICS 给出的列与建表语句解出的列对得上:对不上时新建的库也会被误判成列不符而拒启。
+	// 删和建分两条语句:TiDB 不许一条 ALTER 里对同一条索引操作两次。
+	recreateListingIndex := func(columns string) {
+		t.Helper()
+		if _, err := db.ExecContext(ctx, "ALTER TABLE `smit_listing` DROP INDEX `idx_smit_listing_1`"); err != nil {
+			t.Fatalf("删索引: %v", err)
+		}
+		if _, err := db.ExecContext(ctx, "ALTER TABLE `smit_listing` ADD INDEX `idx_smit_listing_1` ("+columns+")"); err != nil {
+			t.Fatalf("按 (%s) 建索引: %v", columns, err)
+		}
+	}
+	recreateListingIndex("`listing_id`, `seller_player_id`")
+	plan, err = Plan(ctx, db, opts(grown, favorite))
+	mismatched := findingsOf(plan.Findings, FindingIndexColumnsMismatch)
+	if err != nil || ExitCode(plan, err) != ExitManual ||
+		len(mismatched) != 1 || mismatched[0].Table != "smit_listing" || mismatched[0].Index != "idx_smit_listing_1" {
+		t.Fatalf("索引列不符 Plan: report=%+v err=%v", plan, err)
+	}
+	recreateListingIndex("`seller_player_id`, `listing_id`")
+	plan, err = Plan(ctx, db, opts(grown, favorite))
+	if err != nil || ExitCode(plan, err) != ExitOK || len(findingsOf(plan.Findings, FindingIndexColumnsMismatch)) != 0 {
+		t.Fatalf("换回声明的列后不应再报: report=%+v err=%v", plan, err)
+	}
+
 	// 6. 锁被另一条连接持有 → ErrLockBusy / ExitCode 3。
 	holder, err := db.Conn(ctx)
 	if err != nil {

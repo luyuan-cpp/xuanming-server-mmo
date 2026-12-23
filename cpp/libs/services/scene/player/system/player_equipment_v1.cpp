@@ -34,12 +34,12 @@
 #include "player/system/player_mail_outbox.h"
 #include "player/system/player_mutability.h"
 #include "player/system/player_season.h"
+#include "player/system/team_roster_for_request.h"
 #include "battle/system/player_battle.h"
 #include "proto/common/component/currency_comp.pb.h"
 #include "proto/common/component/equipment_effects.pb.h"
 #include "proto/common/component/player_comp.pb.h"
 #include "proto/common/component/player_craft_comp.pb.h"
-#include "proto/common/component/team_comp.pb.h"
 #include "proto/common/rollback/transaction_log.pb.h"
 #include "proto/scene/player_bag.pb.h"
 #include "proto/scene/player_skill.pb.h"
@@ -588,12 +588,6 @@ struct PreparedCraft {
     uint64_t maxPolishGoldCost{0};
 };
 
-bool ShareActiveTeam(entt::entity a, entt::entity b) {
-    const auto* ta = tlsEcs.actorRegistry.try_get<TeamId>(a);
-    const auto* tb = tlsEcs.actorRegistry.try_get<TeamId>(b);
-    return ta != nullptr && tb != nullptr && ta->team_id() != 0 && ta->team_id() == tb->team_id();
-}
-
 uint32_t ActiveCraftTitleId(const PlayerCraftComp& craft) {
     const uint32_t id = craft.equipped_craft_title_id();
     if (id == 0) return 0;
@@ -631,9 +625,8 @@ uint32_t ResolveProxyMaster(entt::entity buyer, uint64_t proxyMasterId, Prepared
     if (!PlayerCraftSystem::ResolveSharedProxyStall(buyerId, proxyMasterId, true, false, stall)) {
         return kEquipProxyMasterUnavailable;
     }
-    const entt::entity localMaster = tlsEcs.GetPlayer(proxyMasterId);
-    const bool teamFree = stall.team_free_proxy() && tlsEcs.actorRegistry.valid(localMaster) &&
-        ShareActiveTeam(buyer, localMaster);
+    // 同队免费只认为这条请求现读的名单(team_roster_for_request.h),宗师不必在本节点;读不到组队权威就按不同队报价、收费。
+    const bool teamFree = stall.team_free_proxy() && TeamRosterForRequest::IsTeammate(buyer, proxyMasterId);
     const uint64_t fee = teamFree ? 0u : stall.proxy_forge_fee_gold();
     const uint64_t netFee = equipcraft::ProxyNetGold(fee);
     if (netFee > 0 &&
@@ -1155,6 +1148,8 @@ void PlayerEquipmentV1System::Commit(entt::entity player, const CommitEquipmentC
     if (request.rules_fingerprint() != cached.rules.rules_fingerprint()) { reject(kInvalidParameter); return; }
     PreparedCraft prepared;
     if (const auto error = PrepareChoice(player, request.choice(), prepared); error != kSuccess) { reject(error); return; }
+    // 买家只同意付到 max_proxy_fee_gold(预览里的每手代打费):此刻更贵(宗师调了价、已经不同队)就不成交,更便宜照实际收。
+    if (prepared.proxyFeeGold > request.max_proxy_fee_gold()) { reject(kEquipProxyFeeChanged); return; }
     if (const auto error = Availability(player, prepared); error != kSuccess) { reject(error); return; }
 
     ClientRequestResult applied;
@@ -1292,9 +1287,8 @@ void PlayerEquipmentV1System::Commit(entt::entity player, const CommitEquipmentC
                 if (!PlayerCraftSystem::ResolveSharedProxyStall(buyerId, prepared.proxyMasterPlayerId, true, false, liveStall)) {
                     return kEquipProxyMasterUnavailable;
                 }
-                const entt::entity localMaster = tlsEcs.GetPlayer(prepared.proxyMasterPlayerId);
-                const bool liveTeamFree = liveStall.team_free_proxy() && tlsEcs.actorRegistry.valid(localMaster) &&
-                    ShareActiveTeam(player, localMaster);
+                const bool liveTeamFree = liveStall.team_free_proxy() &&
+                    TeamRosterForRequest::IsTeammate(player, prepared.proxyMasterPlayerId);
                 const uint64_t liveUnitFee = liveTeamFree ? 0u : liveStall.proxy_forge_fee_gold();
                 if (liveUnitFee != prepared.proxyFeeGold) {
                     return kEquipProxyMasterUnavailable;

@@ -164,8 +164,7 @@ func (s *Store) deleteExpiredRequestReceipts(ctx context.Context, spec requestRe
 }
 
 // deleteClosedTeamLaunches 把 page 里仍是已关单且过期的整队连同从属行删掉,回删掉的整队行数。三处行必须在同一事务里删:
-//   - 成员占用行 team_launch_role:占用护栏把「占用行在、整队行不在」判成占用中(requireMatchEntryTx、playerHasBattleEntryTx、
-//     RoleFencePending),留下它这些成员就再也进不了战斗;
+//   - 成员占用行 team_launch_role:它只能顺着整队行的主键找到,留下它就再也没有人删;
 //   - 同主键的点名成局意图 match_direct_intent kind=1:意图在而整队不在时,同一 request_id 重放会新建整队,再在
 //     reserveTeamLaunchOnce 逐字节核对载荷时撞上旧意图,这个 request_id 永远开不了战。
 //

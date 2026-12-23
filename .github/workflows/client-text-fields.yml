@@ -4,6 +4,10 @@ name: 玩家文字字段送检守卫
 # 屏蔽字是按入口接的,以后谁加了新的文字字段而忘了送检,不会有任何报错。登记表与判定规则只写在
 # tools/scripts/tests/test_client_text_fields_reviewed.py 的头注释里,这里不重复。
 # 只读 proto 源码,不编译、不联网,秒级完成。
+#
+# 第二个作业管反方向:服务器发给玩家的文字。Go 服务只下发行 ID、码或本地化令牌,不拼中文、不抄配置表的文字列
+# (docs/design/localization-ui-text-system.md §八)。规则、登记表与红了怎么办写在
+# tools/scripts/tests/test_go_no_display_text_to_client.py 的头注释里。只读 go/ 源码,十秒左右。
 
 on:
   push:
@@ -25,3 +29,13 @@ jobs:
 
       - name: 核对登记表
         run: python3 -m unittest discover -s tools/scripts/tests -p 'test_client_text_fields_reviewed.py' -v
+
+  go-no-display-text:
+    name: Go 服务不下发展示文字
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 扫描 go/ 下的服务代码
+        run: python3 -m unittest discover -s tools/scripts/tests -p 'test_go_no_display_text_to_client.py' -v

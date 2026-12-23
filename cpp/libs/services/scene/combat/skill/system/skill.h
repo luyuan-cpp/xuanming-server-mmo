@@ -58,6 +58,11 @@ public:
 	// 供状态互斥退出钩子(例如 kActorStateCombat 被打断)调用:中止当前在途的前摇/引导/后摇并回收上下文。
 	static void InterruptActiveCast(entt::entity casterEntity);
 
+	// 每个模拟步调用,排在脱战计时(CombatEngagementSystem::Update)之后:不在交手、也没有施法在途的,离开「战斗」状态。
+	// 进入点是施法门禁 TryEnterSkillCastGate。逐步看当前状态,不挂在某个结束事件上:
+	// 打断、没有施法相位的技能、死亡、对方离场都走这一处,不会漏。
+	static void LeaveFinishedCombat();
+
 	static void TriggerSkillEffect(entt::entity casterEntity, uint64_t skillId);
 
 	static bool HandleSkillSpell(const entt::entity casterEntity, const uint64_t skillId);

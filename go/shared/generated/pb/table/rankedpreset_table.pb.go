@@ -38,6 +38,7 @@ type RankedPresetTable struct {
 	PetEntryPoints []uint32               `protobuf:"varint,13,rep,packed,name=pet_entry_points,json=petEntryPoints,proto3" json:"pet_entry_points,omitempty"`
 	Sort           uint32                 `protobuf:"varint,14,opt,name=sort,proto3" json:"sort,omitempty"`
 	Desc           string                 `protobuf:"bytes,15,opt,name=desc,proto3" json:"desc,omitempty"`
+	MinPvpTeamSize uint32                 `protobuf:"varint,16,opt,name=min_pvp_team_size,json=minPvpTeamSize,proto3" json:"min_pvp_team_size,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -177,6 +178,13 @@ func (x *RankedPresetTable) GetDesc() string {
 	return ""
 }
 
+func (x *RankedPresetTable) GetMinPvpTeamSize() uint32 {
+	if x != nil {
+		return x.MinPvpTeamSize
+	}
+	return 0
+}
+
 type RankedPresetTableData struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Data          []*RankedPresetTable   `protobuf:"bytes,1,rep,name=data,proto3" json:"data,omitempty"`
@@ -225,7 +233,7 @@ var File_rankedpreset_table_proto protoreflect.FileDescriptor
 
 const file_rankedpreset_table_proto_rawDesc = "" +
 	"\n" +
-	"\x18rankedpreset_table.proto\"\xb4\x03\n" +
+	"\x18rankedpreset_table.proto\"\xdf\x03\n" +
 	"\x11RankedPresetTable\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x1b\n" +
 	"\trole_kind\x18\x02 \x01(\rR\broleKind\x12\x12\n" +
@@ -247,7 +255,8 @@ const file_rankedpreset_table_proto_rawDesc = "" +
 	"\rpet_entry_ids\x18\f \x03(\rR\vpetEntryIds\x12(\n" +
 	"\x10pet_entry_points\x18\r \x03(\rR\x0epetEntryPoints\x12\x12\n" +
 	"\x04sort\x18\x0e \x01(\rR\x04sort\x12\x12\n" +
-	"\x04desc\x18\x0f \x01(\tR\x04desc\"?\n" +
+	"\x04desc\x18\x0f \x01(\tR\x04desc\x12)\n" +
+	"\x11min_pvp_team_size\x18\x10 \x01(\rR\x0eminPvpTeamSize\"?\n" +
 	"\x15RankedPresetTableData\x12&\n" +
 	"\x04data\x18\x01 \x03(\v2\x12.RankedPresetTableR\x04dataBC\n" +
 	"\x0ecom.game.tableB\x1bRankedPresetTableOuterClassP\x01Z\x12generated/pb/tableb\x06proto3"

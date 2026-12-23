@@ -37,7 +37,9 @@ func Tables() []proto.Message {
 		&pb.MatchTacticalPuzzleRecord{}, &pb.MatchTacticalPuzzleClearRecord{}, // 万象残局坊 V1(tactical_puzzle.go)
 		&pb.MatchBattleScriptRecord{}, &pb.MatchBattleScriptReviewRecord{}, &pb.MatchBattleScriptLoadoutRecord{}, // 战斗剧本(battle_script.go)
 		&pb.MatchRankedSeasonRecord{}, &pb.MatchRankedPlayerPrefsRecord{}, &pb.MatchRankedPlayerSeasonRecord{}, &pb.MatchRankedRewardRecord{}, &pb.MatchRankedBattleRecord{}, &pb.MatchRankedRivalryRecord{}, &pb.MatchRankedFeaturedBuildRecord{}, // 论剑排位(ranked.go)
+		&pb.MatchRankedUnsettledRecord{}, &pb.MatchRankedAdmissionGateRecord{}, // 本季没了结的局与成局闸(ranked_rollover.go)
 		&pb.MatchTournamentSeasonRecord{}, &pb.MatchTournamentSquadRecord{}, &pb.MatchTournamentMemberRecord{}, &pb.MatchTournamentInviteRecord{}, &pb.MatchTournamentMatchRecord{}, &pb.MatchTournamentMatchGameRecord{}, &pb.MatchTournamentCheerRecord{}, &pb.MatchTournamentRewardRecord{}, &pb.MatchTournamentPredictionRecord{}, // 全服赛季战队锦标赛(tournament.go)
+		&pb.MatchTournamentTallyRecord{}, &pb.MatchTournamentGateRecord{}, &pb.MatchTournamentPredictorRecord{}, // 锦标赛分片计数、闸、神机问道榜(tournament_scale.go)
 		// 江湖恩怨与天墉生死状一期(jianghu_duel.go / jianghu_grudge.go)。退费标记表 match_jianghu_refund 2026-11-26 删掉:
 		// 普通战书银两只由 scene 退(数据覆写审计 r2 第 4 轮),match 不再发退费邮件;旧库里若还在是孤表,迁移器不删也不再核对。
 		&pb.MatchJianghuDuelInvitationRecord{}, &pb.MatchJianghuDuelCooldownRecord{}, &pb.MatchGrudgeRelationRecord{}, &pb.MatchGrudgeLogRecord{},
@@ -58,7 +60,7 @@ func Tables() []proto.Message {
 // (created_ms, 主键)、match_direct_intent 的 (kind, created_ms, 主键其余列)、team_launch 的 (state, enqueued_ms, 主键)。
 func (s *Store) CheckCandidateIndexes(ctx context.Context) error {
 	rows, err := s.DB.QueryContext(ctx, `SELECT table_name,index_name,column_name FROM information_schema.statistics
-		WHERE table_schema=DATABASE() AND table_name IN ('match_authority_ticket','match_battle_settlement_source','match_challenge_invitation','match_direct_intent','match_formation','match_join_intent','match_ranked_battle','match_ranked_featured_build','match_ranked_rivalry','team_authority','team_invite_index','team_application_index','team_action_receipt','team_launch','team_launch_role','match_spectator','match_spectator_intent','match_battle_script_review','match_grudge_relation')
+		WHERE table_schema=DATABASE() AND table_name IN ('match_authority_ticket','match_battle_settlement_source','match_challenge_invitation','match_direct_intent','match_formation','match_join_intent','match_ranked_battle','match_ranked_featured_build','match_ranked_player_season','match_ranked_rivalry','team_authority','team_invite_index','team_application_index','team_action_receipt','team_launch','team_launch_role','match_spectator','match_spectator_intent','match_battle_script_review','match_grudge_relation','match_tournament_match')
 		ORDER BY table_name,index_name,seq_in_index`)
 	if err != nil {
 		return err
@@ -87,15 +89,17 @@ func (s *Store) CheckCandidateIndexes(ctx context.Context) error {
 		"match_authority_ticket":      {"state,enqueued_ms,player_id", "state,mode,config_id,team_size,team_id,enqueued_ms,player_id", "state,mode,config_id,team_size,team_id,pool_region,enqueued_ms,player_id"},
 		"match_challenge_invitation":  {"target_player_id,state,expires_ms,challenge_id", "challenger_player_id,state,expires_ms,challenge_id"},
 		"match_direct_intent":         {"exit_prepared,cancelled,battle_id,kind,owner_id,request_high,request_low", "kind,created_ms,owner_id,request_high,request_low"},
-		"match_formation":             {"state,retry_at_ms", "ranked_season_id,state,battle_id"},
+		"match_formation":             {"state,retry_at_ms"},
 		"match_join_intent":           {"state,player_id,request_high,request_low", "created_ms,player_id,request_high,request_low"},
 		"match_ranked_battle":         {"player_id,settled_at_ms,battle_id"},
-		"match_ranked_featured_build": {"season_id,high_tier_wins,wins,featured_rating_centi", "featured_battle_id"},
-		"match_ranked_rivalry":        {"season_id,player_id,updated_ms"},
+		"match_ranked_featured_build": {"season_id,high_tier_wins,wins,featured_rating_centi", "featured_battle_id", "featured_player_id"},
+		"match_ranked_player_season":  {"season_id,standing_key,player_id"},               // 换季按名次分批发荣誉(ranked_rollover.go);缺了每一批都要把整季排一遍序
+		"match_ranked_rivalry":        {"season_id,player_id,decided_battles,updated_ms"}, // 大厅宿敌榜(loadTopRivals)
 		"match_spectator":             {"state,player_id", "updated_ms,player_id"},
 		"match_spectator_intent":      {"state,created_ms,player_id,request_high,request_low"},
 		"match_battle_script_review":  {"reviewed_ms,script_id,revision"},
 		"match_grudge_relation":       {"peer_player_id"}, // 删角收尾找别人恩怨录里指向他的镜像行(purgeJianghuGrudgesTx);缺了就在清理事务里全表扫描
+		"match_tournament_match":      {"mvp_player_id"},  // 删角收尾找他拿过 MVP 的对局(purgeTournamentTx);缺了就在清理事务里全表扫描
 		"team_action_receipt":         {"created_ms,actor_id,request_high,request_low"},
 		"team_authority":              {"state,idle_expires_ms,team_id"},
 		"team_invite_index":           {"invitee_id,expires_ms,team_id"},
@@ -138,7 +142,26 @@ func requireCurrentSchema(ctx context.Context, db *sql.DB, database string, plan
 	if !report.Clean() {
 		return errors.New("global match authority schema not ready, run match -f <config> -migrate with the migration account; manual items must be reviewed first, refusing traffic")
 	}
-	return nil
+	// Report.Clean() 只看 Statements 与 Manual,缺索引落在 Warnings 里,所以单独判。
+	return missingIndexError(report)
+}
+
+// missingIndexError 把缺 proto 声明的普通索引从告警升级成阻断;没有缺索引时返回 nil。
+//
+// schemamigrate 对已存在的表不补建普通索引,只记一条 Warning,不进 Clean() 也不进 ExitCode。
+// CheckCandidateIndexes 的手写清单只覆盖撮合与保留期清理那几条;其余表上声明的索引(结算重试、占用、赛事、残局坊等)
+// 原先没人核,缺了只是整表扫描、零报错。全仓口径(friend / guild / mail / rank / trade / payment / player_inbox 相同;
+// match 2026-12-18 补齐):缺索引即拒启,-migrate 以 4 退出。判断按报告项的结构化类别,不匹配告警文案。
+// 补救不指向 -migrate:它同样不补建索引。
+func missingIndexError(report schemamigrate.Report) error {
+	missing := schemamigrate.Messages(report.MissingIndexes())
+	if len(missing) == 0 {
+		return nil
+	}
+	return fmt.Errorf("global match authority schema is missing %d plain indexes declared in proto"+
+		" (schemamigrate does not create them on existing tables; using the table and index names listed here, run "+
+		"`ALTER TABLE <table> ADD INDEX <index> (<columns...>);` by hand, or drop and recreate the database during development): %s",
+		len(missing), strings.Join(missing, "; "))
 }
 
 // Migrate 只执行显式 schema 迁移，不读取探测密钥或装配节点、消费者、匹配循环。
@@ -172,6 +195,10 @@ func Migrate(ctx context.Context, c config.GlobalMatchConf, allowModify bool) (s
 	})
 	// 普通索引的历史漂移不由迁移器擅自改写；Job也不能将其误报为已可接流。
 	if err == nil && len(report.Manual) == 0 {
+		// 与常驻启动同一个判据:不升级的话迁移 Job 绿着结束,随后起来的 Pod 又被 requireCurrentSchema 拦下。
+		if indexErr := missingIndexError(report); indexErr != nil {
+			report.Manual = append(report.Manual, indexErr.Error())
+		}
 		if indexErr := (&Store{DB: db}).CheckCandidateIndexes(ctx); indexErr != nil {
 			report.Manual = append(report.Manual, fmt.Sprintf("candidate indexes still need manual review after migration: %v", indexErr))
 		}

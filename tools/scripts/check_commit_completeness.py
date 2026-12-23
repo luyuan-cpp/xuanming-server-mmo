@@ -14,6 +14,9 @@
 4. 配置表写到一半被打断,只剩一个空壳(2026-12-12 的 3ede93711 把 22 字节的 data/localization/UiText_WorldAndCore.xlsx
    推上了 main,没有一条检查红;换一台机器拉下来,导表就打不开这张表)。
    规则 D:每个 .xlsx 都要是完整的工作簿:压缩包能打开、每个部件的校验和对得上、里面有 xl/workbook.xml。只看文件坏没坏,不看表的内容。
+5. 提交前钩子入库时没有可执行位(2026-12-19 发现 .githooks/pre-commit 是 100644:Windows 的 core.fileMode=false,
+   磁盘上的可执行位进不了索引;换到 Linux 或 macOS 的检出,git 会跳过这个钩子,只打一行提示)。
+   规则 E:.githooks/ 下每个文件在索引里都要是 100755。
 
 「会被提交」:不带参数时 = 已入库的文件 + 没入库也没被忽略的文件(`git add -A` 会带上的),工作区里已删除的不算,
 内容读工作区;带 --staged 时 = 暂存区里的条目,内容也读暂存区(提交前钩子用这个,查的正是这次要提交的东西)。
@@ -25,7 +28,8 @@ go/、robot/、generated/ 或 .xlsx 时带 --staged 跑(钩子要每个检出启
 Claude 交付 Go、生成物或 .xlsx 改动之前在本机跑一次(docs/rules/ai-workflow.md §1)。规则 C 只有在不分大小写的本机查得出,CI 上恒过。
 红了怎么办:规则 A —— 把目录 git add 进来,或去掉忽略它的 .gitignore 规则;规则 B —— 让 Gemini 在 robot/ 下跑
 `go mod vendor` 后一起提交;规则 C —— `git mv <索引里的名字> <磁盘上的名字>`;规则 D —— 从最后一次完好的提交取回
-(`git log -- <表>` 找提交,`git show <提交>:<表>` 取内容),再重跑写它的补丁脚本;`~$` 开头的是 Excel 的锁文件,删掉即可。
+(`git log -- <表>` 找提交,`git show <提交>:<表>` 取内容),再重跑写它的补丁脚本;`~$` 开头的是 Excel 的锁文件,删掉即可;
+规则 E —— `git update-index --chmod=+x <钩子文件>` 后一起提交。
 
 用法:python -X utf8 -B tools/scripts/check_commit_completeness.py [--staged]    (有发现时退出码 1)
 """
@@ -165,6 +169,18 @@ def incomplete_workbooks(files, read_bytes):
     return problems
 
 
+def non_executable_hooks(modes):
+    """规则 E。modes:{.githooks/ 下的路径: 索引里的文件模式}。返回逐条说明。"""
+    return [f"{path}: mode {mode}; git skips a hook that is not executable" for path, mode in sorted(modes.items())
+            if mode != "100755"]
+
+
+def index_modes(repo, *pathspecs):
+    """索引里这些路径的文件模式:{路径: 模式}。可执行位只记在索引里,Windows(core.fileMode=false)从磁盘上看不出来。"""
+    out = subprocess.run(["git", "-C", str(repo), "ls-files", "-z", "-s", "--", *pathspecs], capture_output=True, check=True).stdout
+    return {record.split("\t", 1)[1]: record.split(" ", 1)[0] for record in out.decode("utf-8").split("\0") if record}
+
+
 def _git_paths(repo, *args):
     out = subprocess.run(["git", "-C", str(repo), "ls-files", "-z", *args], capture_output=True, check=True).stdout
     return [p for p in out.decode("utf-8").split("\0") if p]
@@ -202,7 +218,7 @@ def read_blobs(repo, oids):
 
 
 def collect_findings(repo, staged):
-    """跑四条规则。staged=False 查工作区里「git add -A 后会提交」的内容;staged=True 查暂存区。"""
+    """跑五条规则。staged=False 查工作区里「git add -A 后会提交」的内容;staged=True 查暂存区。"""
     if staged:
         index = index_entries(repo, *GO_ROOTS)
         go_files = sorted(index)
@@ -227,6 +243,9 @@ def collect_findings(repo, staged):
         "C: path case in the git index differs from the disk (fix with `git mv`)": case_mismatches(
             _git_paths(repo, "-c"), lambda d: _list_dir(repo, d)),
         "D: workbook is damaged or cut short (restore it from the last good commit)": incomplete_workbooks(workbooks, read_workbook),
+        # 两种模式都读索引:可执行位只有索引里有。
+        "E: hook is not executable in the git index (fix with `git update-index --chmod=+x`)": non_executable_hooks(
+            index_modes(repo, ".githooks")),
     }
 
 
@@ -251,7 +270,7 @@ def main(argv):
     if total:
         print(f"[commit-completeness] FAILED: {total} problem(s); what to do for each rule is in this script's header", file=sys.stderr)
         return 1
-    print(f"[commit-completeness] OK: {len(go_files)} Go-side files checked, no missing package, stale vendor copy, path case mismatch or damaged workbook")
+    print(f"[commit-completeness] OK: {len(go_files)} Go-side files checked, no missing package, stale vendor copy, path case mismatch, damaged workbook or non-executable hook")
     return 0
 
 

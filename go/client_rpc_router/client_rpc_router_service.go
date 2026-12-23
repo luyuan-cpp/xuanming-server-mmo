@@ -41,7 +41,7 @@ import (
 
 var configFile = flag.String("f", "etc/client_rpc_router.yaml", "the config file")
 
-var showVersion = flag.Bool("version", false, "打印版本信息并退出")
+var showVersion = flag.Bool("version", false, "print version and exit")
 
 // listenProbeTimeout 是注册 C++ NodeInfo 之前等本进程 gRPC 端口可连的上限(与 match / chat 同值)。
 const listenProbeTimeout = 30 * time.Second

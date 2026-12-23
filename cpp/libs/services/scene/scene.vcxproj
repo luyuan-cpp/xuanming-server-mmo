@@ -99,6 +99,8 @@
     <ClInclude Include="player\system\player_scene.h" />
     <ClInclude Include="player\system\player_team.h" />
     <ClInclude Include="player\system\player_team_follow_scope.h" />
+    <ClInclude Include="player\system\team_roster_for_request.h" />
+    <ClInclude Include="player\system\proxy_stall_for_request.h" />
     <ClInclude Include="player\comp\team_follow_comp.h" />
     <ClInclude Include="player\system\team_follow_formation.h" />
     <ClInclude Include="player\system\team_follow_system.h" />
@@ -130,6 +132,7 @@
     <ClInclude Include="player\system\stress_test_probe.h" />
     <ClInclude Include="player\system\player_tip.h" />
     <ClInclude Include="player\system\content_guard_client.h" />
+    <ClInclude Include="player\system\cosmetic_gift_remote.h" />
     <ClInclude Include="spatial\comp\authored_nav_bounds.h" />
     <ClInclude Include="spatial\comp\grid_comp.h" />
     <ClInclude Include="spatial\comp\nav_comp.h" />
@@ -225,6 +228,7 @@
     <ClCompile Include="player\system\player_jianghu.cpp" />
     <ClCompile Include="player\system\player_tip.cpp" />
     <ClCompile Include="player\system\content_guard_client.cpp" />
+    <ClCompile Include="player\system\cosmetic_gift_remote.cpp" />
     <ClCompile Include="player\system\stress_test_probe.cpp" />
     <ClCompile Include="player\system\bag_marshal.cpp" />
     <ClCompile Include="spatial\system\actor_move_broadcast.cpp" />

@@ -64,6 +64,58 @@
    "series_key": "classics_pure_q_spring_fortune",
    "sort_order": 5,
    "unit_price_diamond": 110
+  },
+  {
+   "bundle_discount_bps": 8500,
+   "completion_badge_name": "西游仙灵",
+   "desc": "《西游记》五十位仙灵人形宠风八方向 2D 骨骼主角全册（纯外观收藏系列，零属性加成）。",
+   "enabled": 1,
+   "epilogue_body": "初夏晨雾散尽，归元城演武台前的红灯笼轻轻摇曳。孙悟空扛着金箍棒跃上牌坊，与踏着莲华云彩而来的观音、如来、唐僧师徒以及天宫诸仙遥遥拱手。\n\n牛魔王与铁扇公主正笑谈当年火焰山旧事，红孩儿与哪吒早已比试起谁先绕城跑完三圈；连灵山诸佛与四海龙王也携清茶仙果同席小叙。\n\n八方风起，五十位西游名宿齐聚一堂——不问当年劫难险阻，只求此间自在同游。",
+   "epilogue_title": "西行群仙会归元",
+   "id": 6,
+   "name": "仙灵·西游记",
+   "series_key": "xianling_xiyou",
+   "sort_order": 6,
+   "unit_price_diamond": 100
+  },
+  {
+   "bundle_discount_bps": 8500,
+   "completion_badge_name": "封神仙灵",
+   "desc": "《封神演义》仙灵人形宠风八方向 2D 骨骼主角分册（纯外观收藏系列，零属性加成）。",
+   "enabled": 1,
+   "epilogue_body": "暮色映亮归元城长街，姜子牙收起直钩钓竿，与太乙真人、杨戬、雷震子并肩行至观星台畔。\n\n远处三霄仙子与赵公明笑语盈盈，闻仲与黄飞虎早已放下昔日阵前干戈，共品一盏清茶；连元始天尊与通天教主亦含笑颔首，看满城灯火映出安宁盛景。\n\n封神榜上诸仙今夕重逢——不争三界气运，唯愿同赏人间良辰。",
+   "epilogue_title": "玉虚碧游同观灯",
+   "id": 7,
+   "name": "仙灵·封神演义",
+   "series_key": "xianling_fengshen",
+   "sort_order": 7,
+   "unit_price_diamond": 100
+  },
+  {
+   "bundle_discount_bps": 8500,
+   "completion_badge_name": "三国仙灵",
+   "desc": "《三国演义》仙灵人形宠风八方向 2D 骨骼主角分册（纯外观收藏系列，零属性加成）。",
+   "enabled": 1,
+   "epilogue_body": "春风拂过归元城竹亭，诸葛亮轻摇羽扇，与周瑜、司马懿对坐品茗；廊下赵云与吕布、关羽、张飞切磋枪戟步法，点到即止，引来阵阵喝彩。\n\n大乔与小乔、貂蝉、孙尚香在花树下闲话江东与洛水趣闻，曹操与刘备举盏相邀，笑言今朝只论英雄气度，不问魏蜀吴疆界。\n\n乱世豪杰相聚仙灵画卷——把酒听风，自在同行。",
+   "epilogue_title": "青梅煮茶论归元",
+   "id": 8,
+   "name": "仙灵·三国演义",
+   "series_key": "xianling_sanguo",
+   "sort_order": 8,
+   "unit_price_diamond": 100
+  },
+  {
+   "bundle_discount_bps": 8500,
+   "completion_badge_name": "水浒仙灵",
+   "desc": "《水浒传》仙灵人形宠风八方向 2D 骨骼主角分册（纯外观收藏系列，零属性加成）。",
+   "enabled": 1,
+   "epilogue_body": "归元城西酒肆新挂起杏黄布幡，武松与鲁智深、林冲、李逵大步跨进院门，豪迈笑声震落枝头几片新叶。\n\n宋江与吴用、卢俊义笑迎众兄弟入座，扈三娘、花荣、燕青、史进、秦明与阮小七围桌切磋拳脚箭艺，谈笑风生。\n\n水泊好汉齐聚归元——不拘礼数，快意同行。",
+   "epilogue_title": "忠义聚茶话梁山",
+   "id": 9,
+   "name": "仙灵·水浒传",
+   "series_key": "xianling_shuihu",
+   "sort_order": 9,
+   "unit_price_diamond": 100
   }
  ]
 }

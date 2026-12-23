@@ -6,8 +6,9 @@
 // kGuildAssetPending 挡住。
 //
 // 证据只认已提交账本:判 applied / aborted 之前,工具先经 data_service.GetPlayerAssetOpLedger 读这名玩家已提交的
-// 资产账本(player_store,写权行和账本出自同一次读),账本说不清的一律不终结。scene 流水只是线索:它在内存改动时就发出、
-// 早于存盘提交,发送失败只打日志 —— 有流水不等于落了盘(崩溃重载、确定性拒存时那次改动从没落盘),没流水也不等于没应用。
+// 资产账本(player_store,写权行和账本出自同一次读),账本说不清的一律不终结。scene 流水只是线索:2026-11-11 起它与存档在
+// 同一个事务里写进发件箱(docs/design/player-audit-outbox.md),有流水最多说明已提交;但转发会积压,scene 一侧也会丢个别记录
+// (同文 §5.6)—— 没流水证明不了没应用。
 //   - applied:账本记这个 seq 已应用(全额),收据与这一行的请求逐字节一致;
 //   - aborted:账本记已拒绝(含中止占位)且收据一致;或者写权行已释放、账本没见过这个 seq,且这一行「安静」——
 //     现在没人持租约、距最后一次可能的发送超过安全间隔。「安静」是拿本机的钟判的,本工具不核钟(可能在集群外跑),
@@ -105,34 +106,38 @@ const (
 	logServiceName = "guild-assetopfix"
 )
 
-const usageText = `assetopfix:帮会资产指令(guild_asset_op)卡死行的人工终结工具(05-economy.md §5.23)
+const usageText = `usage: assetopfix -f etc/guild.yaml list [-min-age-min 60] [-limit 50]
+       assetopfix -f etc/guild.yaml resolve -op <op_id> -as applied|aborted -operator <name> -reason <basis> \
+           -confirm <op_id> -txlog-checked [-force]
 
-用法:
-  assetopfix -f etc/guild.yaml list [-min-age-min 60] [-limit 50]
-  assetopfix -f etc/guild.yaml resolve -op <op_id> -as applied|aborted -operator <名字> -reason <依据> \
-      -confirm <op_id> -txlog-checked [-force]
+assetopfix finalizes stuck guild asset op (guild_asset_op) rows by hand (05-economy.md §5.23).
 
-证据只认玩家已提交的资产账本(经 data_service.GetPlayerAssetOpLedger 读 player_store),不认交易流水:
-流水在内存改动时就发出、早于存盘提交,发送失败只打日志,有没有流水都证明不了应用与否。
-  -as applied:账本记这个 seq 已应用(全额),收据与这一行的请求一致;
-  -as aborted:账本记已拒绝且收据一致;或写权行已释放、账本没见过这个 seq,且现在没人持租约、
-              距最后一次可能的发送超过 30 分钟(终结时若有人领过这一行,本次作废)。
-              按后一条终结之前,工具先在本机等一个观察窗口(两倍 AssetOp.LeaseMs,至少 1 分钟)再读一次行与账本,
-              期间被领过、排过就不终结(退出码 3),重跑即可。
-  账本说不清的行(滑出窗口、纪元对不上、玩家还在某个 scene 上、部分发放)本工具一律不终结。
+The only evidence is the player's committed asset ledger (player_store, read through data_service.GetPlayerAssetOpLedger), not the
+transaction log: a log record is written to the audit outbox in the same transaction as the save, so it at most shows that the op was
+committed; its absence does not prove that the op was never applied (the relay can lag, and scene can drop individual records).
+  -as applied: the ledger records this seq as applied (in full) and the receipt matches this row's request;
+  -as aborted: the ledger records it as rejected and the receipt matches; or the owner row is released, the ledger has never seen this
+               seq, nobody holds the lease now and the last possible send was more than 30 minutes ago (if someone claims the row
+               before finalizing, this run is void).
+               Before finalizing on the latter ground, the tool waits one observation window on the local clock (twice
+               AssetOp.LeaseMs, at least 1 minute) and reads the row and the ledger again; if the row was claimed or rescheduled
+               meanwhile it does not finalize (exit code 3), just rerun.
+  Rows the ledger cannot settle (slid out of the window, epoch mismatch, player still on a scene, partial grant) are never finalized.
 
-resolve 的前置条件(任一不满足即拒绝,不改任何数据):
-  行存在且为 PENDING;创建早于 30 分钟前;
-  last_outcome = UNKNOWN(0) 且 attempts >= 10(-force 只跳过这一条,证据照查);
-  已提交账本支持所选结局;
-  -confirm 与 -op 相同(二次确认);
-  带 -txlog-checked(不带则打印核对清单后退出)。
+resolve preconditions (any one unmet refuses and changes nothing):
+  the row exists and is PENDING; it was created more than 30 minutes ago;
+  last_outcome = UNKNOWN(0) and attempts >= 10 (-force skips only this one; evidence is still checked);
+  the committed ledger supports the chosen outcome;
+  -confirm equals -op (second confirmation);
+  -txlog-checked is given (without it the tool prints the checklist and exits).
 
-注意:传输失败 / 超时按 RETRY 落库,last_outcome = 0 表示 scene 回了 UNKNOWN(或坏流号 / 毒行);
-只有升级前旧版写下的行,last_outcome = 0 才可能是传输失败(scene 可能已应用、只是回包丢了)。list 里的 yes
-只说明前置与证据满足,动手前仍须按核对清单第 0 步确认 scene 可达、循环仍在报 UNKNOWN 告警。
+Note: transport failures and timeouts are stored as RETRY, so last_outcome = 0 means scene returned UNKNOWN (or bad stream / poison
+row). Only rows written by the old version before the upgrade may still carry 0 for a transport failure (scene may have applied it
+and only the reply was lost). yes in list only means the preconditions and evidence are met; before acting, still confirm per step 0
+of the checklist that scene is reachable and the loop still raises the UNKNOWN alert.
 
-退出码:0 成功;1 执行出错(含读不到已提交账本);2 参数 / 前置条件 / 证据不满足;3 行已不在 PENDING 或读证据之后被人领过,未做改动。
+Exit codes: 0 success; 1 execution error (including failing to read the committed ledger); 2 arguments, preconditions or evidence not
+met; 3 the row is no longer PENDING or someone claimed it after the evidence was read, nothing changed.
 `
 
 // opStore 是工具用到的 GuildAssetStore 能力。抽成接口只为单测注入替身。
@@ -163,10 +168,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 	global := flag.NewFlagSet("assetopfix", flag.ContinueOnError)
 	global.SetOutput(stderr)
 	global.Usage = func() { fmt.Fprint(stderr, usageText) }
-	configFile := global.String("f", "etc/guild.yaml", "guild 服务的配置文件(与服务进程同一份)")
-	drainPlan := global.String("maintenance-drain-plan", "", "本boot正式排空runtime原件")
-	drainDir := global.String("maintenance-drain-dir", "", "本boot固定私有排空目录")
-	drainSHA := global.String("maintenance-drain-sha256", "", "runtime原件固定SHA256")
+	configFile := global.String("f", "etc/guild.yaml", "guild service config file (the same one the service process uses)")
+	drainPlan := global.String("maintenance-drain-plan", "", "path to this boot's formal maintenance drain runtime manifest")
+	drainDir := global.String("maintenance-drain-dir", "", "this boot's fixed private drain directory")
+	drainSHA := global.String("maintenance-drain-sha256", "", "fixed SHA256 of the runtime manifest file")
 	if err := global.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return exitOK
@@ -441,8 +446,8 @@ type listOptions struct {
 func parseList(args []string, stderr io.Writer) (listOptions, bool) {
 	fs := flag.NewFlagSet("list", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	minAge := fs.Int("min-age-min", listDefaultMinAgeMin, "只列创建早于这么多分钟之前的 PENDING 行")
-	limit := fs.Int("limit", listDefaultLimit, fmt.Sprintf("最多列多少行(1..%d)", listMaxLimit))
+	minAge := fs.Int("min-age-min", listDefaultMinAgeMin, "only list PENDING rows created more than this many minutes ago")
+	limit := fs.Int("limit", listDefaultLimit, fmt.Sprintf("maximum rows to list (1..%d)", listMaxLimit))
 	if err := fs.Parse(args); err != nil {
 		return listOptions{}, false
 	}
@@ -550,13 +555,13 @@ type resolveOptions struct {
 func parseResolve(args []string, stderr io.Writer) (resolveOptions, bool) {
 	fs := flag.NewFlagSet("resolve", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	opID := fs.Uint64("op", 0, "要终结的 op_id")
-	as := fs.String("as", "", "人工判定的结局:applied(已提交账本证实已应用)或 aborted(已提交账本证实已拒绝或从未应用)")
-	operator := fs.String("operator", "", "操作人(写进 resolved_by,≤64 字)")
-	reason := fs.String("reason", "", "判定依据(写进 resolve_reason,≤191 字),例如工单号 + 账本证据结论")
-	confirm := fs.Uint64("confirm", 0, "二次确认:必须与 -op 相同")
-	txlogChecked := fs.Bool("txlog-checked", false, "已按核对清单核对过(结论以工具读到的已提交账本为准,流水只作线索)")
-	force := fs.Bool("force", false, "跳过\"last_outcome=UNKNOWN 且 attempts>=10\"这一条前置(其余前置与证据照查)")
+	opID := fs.Uint64("op", 0, "op_id to finalize")
+	as := fs.String("as", "", "outcome judged by hand: applied (the committed ledger proves it applied) or aborted (the committed ledger proves it was rejected or never applied)")
+	operator := fs.String("operator", "", "operator name (written to resolved_by, at most 64 characters)")
+	reason := fs.String("reason", "", "basis of the judgment (written to resolve_reason, at most 191 characters), e.g. the ticket number and the ledger evidence conclusion")
+	confirm := fs.Uint64("confirm", 0, "second confirmation: must equal -op")
+	txlogChecked := fs.Bool("txlog-checked", false, "the checklist has been worked through (the conclusion rests on the committed ledger the tool reads; the transaction log is only a lead)")
+	force := fs.Bool("force", false, "skip the \"last_outcome=UNKNOWN and attempts>=10\" precondition (the other preconditions and the evidence are still checked)")
 	if err := fs.Parse(args); err != nil {
 		return resolveOptions{}, false
 	}

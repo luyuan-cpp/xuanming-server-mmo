@@ -4,7 +4,9 @@ package main
 //
 // 兑现 zone_contract_v1 §9「冒烟」段与 §7 D-1 验收第三条(robot 端到端冒烟,代替未授权的客户端 UI):
 //   1. A 登 zone_a、B 登 zone_b(cross_zone=true 时两 zone 必须不同,且断言两人的 gate 地址不同);
-//   2. A 发 WORLD "world <nonce>"(带 request_id)→ chat 受理(tip=0);
+//      A 用 GM 升到世界频道的发言等级(chat_smoke.world_sender_level,0 = 不升);
+//   2. A 发 WORLD "world <nonce>"(带 request_id)→ chat 受理(tip=0);chat 读的是 scene 存盘后的等级,
+//      所以回「等级不足」时在 chatSmokeLevelPersistBudget 内重发;
 //   3. B 拉 WORLD 最近 20 条 → 看到该 nonce 恰好一次,且 sender_player_id == A(服务端用会话身份覆盖 sender);
 //   4. A 发 PRIVATE 给 B → B 拉 PRIVATE(peer=A)→ 看到,sender == A;
 //   5. A 发 600 字节 ASCII 的 WORLD → chat 回 kMessageSizeExceeded(chat 侧二道闸:
@@ -35,6 +37,7 @@ import (
 
 	"proto/chat"
 	"proto/common/base"
+	"proto/scene"
 	"robot/config"
 	"robot/generated/pb/game"
 	"robot/logic/gameobject"
@@ -75,10 +78,19 @@ const chatSmokeOversizeBytes = 600
 // 第 6 步"只出现一次"就会因为重发根本没到 chat 而假绿。1.1s 间隔下任一请求与前两次的秒差都 ≥2,缓冲区至多 2 条。
 const chatSmokeRequestSpacing = 1100 * time.Millisecond
 
+// 等 GM 改的等级被 chat 看到。chat 的等级来自 data_service(scene 存盘后的值):GmSetPlayerLevel 当场请求存盘,
+// 正常几秒,失败会退避重试,再兜底有 60 秒一轮的定时存盘;chat 另有 30 秒的档案缓存(authority.profileCache),
+// 第一发要是读到了旧等级,要等这份缓存过期。所以给到 90 秒,每 3 秒重发一次。
+const (
+	chatSmokeLevelPersistBudget = 90 * time.Second
+	chatSmokeLevelRetryGap      = 3 * time.Second
+)
+
 // tip id 一律读导表器生成的枚举,不写字面量(AGENTS.md §7 不变量 5)。
 var (
 	tipChatMessageSizeExceeded = uint32(tiptable.CommonError_kMessageSizeExceeded)
 	tipChatServiceUnavailable  = uint32(tiptable.CommonError_kServiceUnavailable)
+	tipChatLevelTooLow         = uint32(tiptable.ChatError_kChatLevelTooLow)
 )
 
 // chatSmokeBot 是一个已登录进场的机器人会话。
@@ -182,6 +194,21 @@ func RunChatSmoke(cfg *config.Config) {
 			botA.gate, zoneA, zoneB)
 	}
 
+	// ---- 步骤 1b:A 升到世界频道的发言等级 ----
+	// 开发配置的 WorldMinLevel 是 5、新号 1 级:不升的话第 2 步拿到的是 kChatLevelTooLow(2026-12-18 的门禁红在这里)。
+	if level := cfg.ChatSmoke.WorldSenderLevel; level != 0 {
+		panel, _, err := requestAttributePanel(botA.caller, game.SceneAttributeClientPlayerGmSetPlayerLevelMessageId,
+			&scene.GmSetPlayerLevelRequest{Level: level}, &scene.GmSetPlayerLevelResponse{})
+		if err != nil {
+			fail("world-sender-level", "A GmSetPlayerLevel(%d): %v (scene must run in dev mode with GM client messages allowed)", level, err)
+		}
+		if panel.GetLevel() != level {
+			fail("world-sender-level", "A is level %d after GmSetPlayerLevel(%d)", panel.GetLevel(), level)
+		}
+		// 给存盘留一拍:第一发就读到旧等级的话,chat 会把它在档案缓存里留 30 秒。
+		time.Sleep(chatSmokeLevelRetryGap)
+	}
+
 	// ---- 步骤 2:A 发 WORLD,chat 受理 ----
 	worldContent := "world " + chatSmokeNonce()
 	worldRequestId := chatSmokeRequestId()
@@ -191,9 +218,20 @@ func RunChatSmoke(cfg *config.Config) {
 		Channel: chat.ChatChannelType_CHAT_CHANNEL_TYPE_WORLD,
 		Content: worldContent,
 	}
+	// 等级不足时 chat 什么都不写,同一个 request_id 重发是安全的。
+	levelDeadline := time.Now().Add(chatSmokeLevelPersistBudget)
 	tip, err := botA.sendChat(worldMessage, worldRequestId)
+	for err == nil && tip == tipChatLevelTooLow && cfg.ChatSmoke.WorldSenderLevel != 0 && time.Now().Before(levelDeadline) {
+		time.Sleep(chatSmokeLevelRetryGap)
+		tip, err = botA.sendChat(worldMessage, worldRequestId)
+	}
 	if err != nil {
 		fail("world-send", "%v", err)
+	}
+	if tip == tipChatLevelTooLow {
+		fail("world-send-tip", "A sending WORLD is refused as level too low (tip=%d) with chat_smoke.world_sender_level=%d: "+
+			"the level must reach WorldMinLevel in go/chat/etc/chat.yaml; when it does, chat reads the level scene last saved, "+
+			"so look for failed [player_store] saves of this player in the scene log", tip, cfg.ChatSmoke.WorldSenderLevel)
 	}
 	if tip != 0 {
 		fail("world-send-tip", "A sending WORLD should be accepted (tip=0), got tip=%d", tip)

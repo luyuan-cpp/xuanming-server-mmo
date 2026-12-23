@@ -309,7 +309,8 @@ def main():
     parser.add_argument("--runtime-data-manifest", required=True, type=Path)
     parser.add_argument("--overlay", required=True, type=Path)
     parser.add_argument("--evidence-dir", required=True, type=Path)
-    parser.add_argument("--execute", action="store_true", help="完成预检后执行一次部署；失败不自动重试或回滚")
+    parser.add_argument("--execute", action="store_true",
+                        help="deploy once after the preflight passes; a failure is not retried or rolled back automatically")
     args = parser.parse_args()
     result = deploy(args.build_result.resolve(), args.runtime_data_manifest.resolve(), args.overlay.resolve(), args.evidence_dir, args.execute)
     print(json.dumps(dict(success=result["success"], status=result["status"], evidence=str(args.evidence_dir.resolve()))))

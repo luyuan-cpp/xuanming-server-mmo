@@ -111,4 +111,8 @@ enum login_error {
 
   kLoginAccountDeletionBusy = 2061;
 
+  kLoginLegacyGateLoginDisabled = 2062;
+
+  kLoginGateTicketAccountMismatch = 2063;
+
 };

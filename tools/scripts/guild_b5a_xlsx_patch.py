@@ -41,6 +41,7 @@ try:
     import openpyxl
 except ImportError:  # pragma: no cover - 环境问题,给一句能照着做的话
     sys.exit("openpyxl is missing: run  pip install openpyxl  first")
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = REPO_ROOT / "data"
@@ -162,6 +163,7 @@ def cmd_new_tables(dry_run: bool) -> None:
         for offset, row in enumerate(spec["rows"]):
             wanted[DATA_BEGIN_ROW - 1 + offset] = [row[name] for name in names]
 
+        loaded_digest = file_digest(xlsx_path)
         if xlsx_path.exists():
             ws = only_sheet(openpyxl.load_workbook(xlsx_path), xlsx_path)
             current = sheet_matrix(ws, max(ws.max_column, len(names)))
@@ -183,7 +185,7 @@ def cmd_new_tables(dry_run: bool) -> None:
             for c, value in enumerate(values, start=1):
                 if value is not None:
                     ws.cell(row=r, column=c, value=value)
-        wb.save(xlsx_path)
+        save_unless_changed(wb, xlsx_path, loaded_digest)
 
         check_ws = only_sheet(openpyxl.load_workbook(xlsx_path), xlsx_path)
         if check_ws.title != sheet_name or sheet_matrix(check_ws, len(names)) != wanted:
@@ -252,6 +254,7 @@ def tip_groups(rows: list[tuple[int, str, object, object]]) -> dict[str, list[st
 
 
 def cmd_tip_codes(dry_run: bool) -> None:
+    loaded_digest = file_digest(TIP_XLSX)
     wb = openpyxl.load_workbook(TIP_XLSX)
     ws = only_sheet(wb, TIP_XLSX)
     rows_before = tip_rows(ws)
@@ -295,7 +298,7 @@ def cmd_tip_codes(dry_run: bool) -> None:
     for offset, (name, text) in enumerate(TIP_NEW_CODES):
         ws.cell(row=insert_at + offset, column=1, value=name)
         ws.cell(row=insert_at + offset, column=2, value=text)
-    wb.save(TIP_XLSX)
+    save_unless_changed(wb, TIP_XLSX, loaded_digest)
 
     # 读回来逐行核对 A / B / C 三列:原有行一格都不许变(码名、文案、fault 标记仍在同一行上),
     # 只在 insert_at 处多出本批这 10 行。只比码名是不够的 —— fault 标记若与码名错了行,
@@ -353,6 +356,7 @@ def resolve_guild_ids() -> dict[str, int]:
 def cmd_message_limiter(dry_run: bool) -> None:
     guild_ids = resolve_guild_ids()
 
+    loaded_digest = file_digest(LIMITER_XLSX)
     wb = openpyxl.load_workbook(LIMITER_XLSX)
     ws = only_sheet(wb, LIMITER_XLSX)
     header = [c.value.strip() if isinstance(c.value, str) else c.value for c in ws[HEADER_ROW]]
@@ -405,7 +409,7 @@ def cmd_message_limiter(dry_run: bool) -> None:
         ws.cell(row=row_idx, column=col["id"], value=message_id)
         for name, value in zip(LIMITER_COLUMNS[1:], wanted):
             ws.cell(row=row_idx, column=col[name], value=value)
-    wb.save(LIMITER_XLSX)
+    save_unless_changed(wb, LIMITER_XLSX, loaded_digest)
 
     check_ws = only_sheet(openpyxl.load_workbook(LIMITER_XLSX), LIMITER_XLSX)
     after = {}
@@ -427,7 +431,7 @@ def cmd_message_limiter(dry_run: bool) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=("new-tables", "tip-codes", "message-limiter"))
-    parser.add_argument("--dry-run", action="store_true", help="只打印将要做什么,不写文件")
+    parser.add_argument("--dry-run", action="store_true", help="print what would be done without writing files")
     args = parser.parse_args()
     {"new-tables": cmd_new_tables, "tip-codes": cmd_tip_codes, "message-limiter": cmd_message_limiter}[args.command](args.dry_run)
 

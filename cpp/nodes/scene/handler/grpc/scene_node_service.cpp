@@ -364,6 +364,14 @@ void SceneNodeGrpcImpl::HandleCheckJianghuDuelEligibility(const ::CheckJianghuDu
 ///<<< END WRITING YOUR CODE
 }
 
+void SceneNodeGrpcImpl::HandleCaptureGarrisonSnapshot(const ::CaptureGarrisonSnapshotRequest* request,
+    ::CaptureGarrisonSnapshotResponse* response)
+{
+///<<< BEGIN WRITING YOUR CODE
+    PlayerBattleSystem::CaptureGarrisonSnapshot(*request, *response);
+///<<< END WRITING YOUR CODE
+}
+
 void SceneNodeGrpcImpl::CreateScene(const std::shared_ptr<CreateSceneCall>& call)
 {
     [[maybe_unused]] const ::CreateSceneRequest* request = &call->Request();
@@ -509,6 +517,14 @@ void SceneNodeGrpcImpl::CheckJianghuDuelEligibility(const std::shared_ptr<CheckJ
     call->Proceed();
 }
 
+void SceneNodeGrpcImpl::CaptureGarrisonSnapshot(const std::shared_ptr<CaptureGarrisonSnapshotCall>& call)
+{
+    [[maybe_unused]] const ::CaptureGarrisonSnapshotRequest* request = &call->Request();
+    ///<<< BEGIN WRITING YOUR CODE: grpc.CaptureGarrisonSnapshot.guard
+    ///<<< END WRITING YOUR CODE
+    call->Proceed();
+}
+
 void SceneNodeGrpcImpl::RegisterMethods(muduo_grpc::MethodTable& table)
 {
     table.AddUnary(std::string(kCreateScenePath),
@@ -621,6 +637,15 @@ void SceneNodeGrpcImpl::RegisterMethods(muduo_grpc::MethodTable& table)
             if (call->ParseRequest(requestBytes))
             {
                 CheckJianghuDuelEligibility(call);
+            }
+        });
+    table.AddUnary(std::string(kCaptureGarrisonSnapshotPath),
+        [this](muduo_grpc::ServerCall serverCall, std::string_view requestBytes)
+        {
+            const auto call = CaptureGarrisonSnapshotCall::Create(std::move(serverCall), &HandleCaptureGarrisonSnapshot);
+            if (call->ParseRequest(requestBytes))
+            {
+                CaptureGarrisonSnapshot(call);
             }
         });
 }

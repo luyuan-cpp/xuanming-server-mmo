@@ -378,16 +378,30 @@ func RolePending(ctx context.Context, tx *sql.Tx, state *rfpb.RoleFenceState) (s
 	return roleBlockerAssetOp, nil
 }
 
+// rolePendingCommerce 查这名角色名下没结案的合同。买、卖两侧各查一次,各走自己的 (当事人, status) 索引,只读、只锁没结案的行:
+// 写成 (seller=? OR buyer=?) 一条的话用不上 status 那一列,要读完这名角色的全部历史合同。
+// 一张合同的买卖双方不会是同一名角色,不会数两遍。
 func rolePendingCommerce(ctx context.Context, tx *sql.Tx, state *rfpb.RoleFenceState) (string, error) {
-	rows, err := tx.QueryContext(ctx, "SELECT commerce_id,kind,status,buyer_player_id,workflow_proto FROM trade_commerce WHERE (seller_player_id=? OR buyer_player_id=?) AND (status NOT IN (7,11) OR status IS NULL) ORDER BY commerce_id LIMIT ? FOR UPDATE", state.PlayerId, state.PlayerId, maxRolePendingCommerce+1)
+	count := 0
+	for _, partyColumn := range []string{"seller_player_id", "buyer_player_id"} {
+		blocker, err := rolePendingCommerceOf(ctx, tx, state, partyColumn, &count)
+		if err != nil || blocker != "" {
+			return blocker, err
+		}
+	}
+	return "", nil
+}
+
+// rolePendingCommerceOf 查角色作为 partyColumn 那一方的合同。count 是两侧合计已读到的行数,上限按合计算。
+func rolePendingCommerceOf(ctx context.Context, tx *sql.Tx, state *rfpb.RoleFenceState, partyColumn string, count *int) (string, error) {
+	rows, err := tx.QueryContext(ctx, "SELECT commerce_id,kind,status,buyer_player_id,workflow_proto FROM trade_commerce WHERE "+partyColumn+"=? AND (status NOT IN (7,11) OR status IS NULL) ORDER BY commerce_id LIMIT ? FOR UPDATE", state.PlayerId, maxRolePendingCommerce+1)
 	if err != nil {
 		return "", err
 	}
 	defer rows.Close()
-	count := 0
 	for rows.Next() {
-		count++
-		if count > maxRolePendingCommerce {
+		*count++
+		if *count > maxRolePendingCommerce {
 			return roleBlockerTooManyDeals, nil
 		}
 		var id, buyer uint64

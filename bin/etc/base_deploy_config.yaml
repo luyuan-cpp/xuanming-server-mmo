@@ -3,12 +3,12 @@ Etcd:
   Hosts:
     - "127.0.0.1:2379" # 只填一个地址：C++ 节点只连这一个，集群部署填负载均衡地址（K8s 上是 etcd 的 Service），填多个拒绝启动
   KeepaliveInterval: 1 # 服务心跳间隔(单位:秒):当前服务向 Etcd 发送"存活信号"的频率
-  NodeTTLSeconds: 180 # 服务存活超时(单位:秒):超过该时间无心跳,Etcd 标记服务"下线"
-  # 2026-05-24 stress: 60s TTL 在 45k 开服浪涌时容易因为 keepalive
-  # goroutine 被 grpc/IO 抢占导致一帧 keepalive 应答超过 60s,触发
-  # NodeIdConflictReason::kLeaseExpiredByEtcd FATAL(见 z1_scene_1 22:52
-  # 自杀,postmortem §A)。改 180s 给热点路径留 3 倍 buffer,等业务
-  # 进入稳态再追根因。
+  NodeTTLSeconds: 60 # 服务存活超时(单位:秒):超过该时间无心跳,Etcd 标记服务"下线"
+  # 60 与 Go 服务的登记租约相同。整机没了时没有别人替它撤登记,它上面的玩家要等满这段时间才进得来。
+  # 不能再随手调短:续约满 10 秒没有应答才换一条 etcd 连接(muduo_etcd_transport.h),它的一半里要容得下换两次,
+  # 否则一个 etcd 成员坏掉,连着它的节点就进入「身份不确认」(k8s_deploy_contract.tests.ps1 钉住)。
+  # 2026-05-24 压测后曾调到 180:那时续约流断了不会重建,丢了租约进程就自杀。两样都已改掉,
+  # 2026-12-22 改回 60,依据见 docs/design/cross-zone-scene-travel.md §11.9。
   # NodeRemovalGraceSeconds: 300 # 节点下线宽限期(单位:秒):etcd DELETE 后延迟移除,断点调试时节点不会立即被摘除。生产环境设为 0
 # 表格数据目录配置（存储静态配置表、业务数据表等文件的根路径）
 TableDataDirectory: "../generated/tables/" # 路径可自定义（相对路径/绝对路径均可）
@@ -190,9 +190,9 @@ IdSegments:
 #   2. 依赖调用结果的 C++ 看门狗 > deadline:号段 fetchTimeout、换图在途 TTL 都从这里派生,不另写常数。
 # 没列出的类型用内置默认 10000(core/network/grpc_client_call.h kDefaultGrpcCallDeadlineMs);
 # 不认识的键、0(= 不限时)被忽略并记 ERROR。改服务端超时时同步改这里。流式调用(etcd Watch / KeepAlive)不设。
-# 第 1 条对下面有 Go 服务端的九个目标(SceneManager / DataService / ClientRpcRouter / Match / Login / PlayerInbox / PlayerStore / Mail / ContentGuard)是部署门禁:
+# 第 1 条对下面有 Go 服务端的十个目标(SceneManager / DataService / ClientRpcRouter / Match / Login / PlayerInbox / PlayerStore / Mail / ContentGuard / Friend)是部署门禁:
 # k8s_deploy.ps1 的 Assert-GrpcClientDeadlineBudget 在 zone-up / infra-up / all-up 写集群之前核对
-# deadline ≥ 对应服务 yaml 的 zrpc Timeout + 2000(没写 Timeout 按 go-zero 默认 2000),这九项必须显式列出,
+# deadline ≥ 对应服务 yaml 的 zrpc Timeout + 2000(没写 Timeout 按 go-zero 默认 2000),这十项必须显式列出,
 # 不满足就拒绝部署并点名是哪一项。本块由 k8s_deploy.ps1 原样搬进 node ConfigMap(Get-AuthoritativeYamlBlock)。
 GrpcClient:
   CallDeadlineMs:
@@ -207,6 +207,7 @@ GrpcClient:
     PlayerStoreNodeService: 14000      # go/db/etc/db.yaml 的 MethodTimeouts 12s(大于 SQL 锁等待 10s)+2000
     MailNodeService: 6000              # go/mail/etc/mail.yaml 的 zrpc Timeout 3500 + 2000 + 500;scene 寄待寄邮件失败只退避(battle-overflow-mail.md)
     ContentGuardNodeService: 5500      # go/content_guard/etc/content_guard.yaml 的 zrpc Timeout 3000(接外部平台时要等微信 / 抖音答复)+ 2000 + 500;scene 送检名字,超时按不可用回可重试的提示(rename-and-content-safety.md §6.6)
+    FriendNodeService: 6500            # go/friend/etc/friend.yaml 的 zrpc Timeout 4000 + 2000 + 500;scene 送好友外观赠礼之前查好友与拉黑,超时按不可用回可重试的提示、一分不扣(fair-monetization-v2-asset-seams.md §2.5)
 
 # 内容安全(go/content_guard)对 scene 是否可有可无(docs/design/rename-and-content-safety.md §6.6)。
 # 缺省(不写这一段)= 必须可达:发现不到实例或调用失败时,玩家填写的名字(角色改名、宠物名)一律不放行。

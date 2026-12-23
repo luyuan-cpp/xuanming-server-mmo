@@ -29,6 +29,7 @@
 #include "proto/common/base/session.pb.h"
 #include "rpc/service_metadata/login_service_metadata.h"
 #include "session/manager/session_manager.h"
+#include "table/proto/tip/common_error_tip.pb.h"
 #include "table/proto/tip/login_error_tip.pb.h"
 
 namespace
@@ -55,7 +56,7 @@ namespace
 		std::deque<RouterSendResult> results; // 依次返回;用完之后一律 kSent
 		std::vector<SentCall> sent;
 		uint32_t rejectMessageId{0}; // 发出前钩子对这个号回 rejectTip
-		uint32_t rejectTip{0};
+		uint32_t rejectTip{kSuccess}; // 没配置时放行
 		std::vector<uint32_t> afterSend; // 发出后钩子见到的消息号,按调用顺序
 	};
 
@@ -88,7 +89,7 @@ namespace
 	uint32_t FakeBeforeSend(SessionId, const SessionInfo &, const ClientRequest &request)
 	{
 		const FakeRouter &router = Router();
-		return request.message_id() == router.rejectMessageId ? router.rejectTip : 0;
+		return request.message_id() == router.rejectMessageId ? router.rejectTip : kSuccess;
 	}
 
 	void FakeAfterSend(SessionId, SessionInfo &session, const ClientRequest &request)

@@ -157,8 +157,8 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	if err != nil {
 		panic("client_rpc_router invalid configuration: " + err.Error())
 	}
-	// keepalive:节点镜像的 watch 不会因为半开连接静默停住(etcdwatch 包注释)。
-	etcdCli, err := clientv3.New(etcdwatch.WithKeepAlive(clientv3.Config{
+	// WithFailover:连着的 etcd 成员坏了会换一个,节点镜像的 watch 不会静默停住(etcdwatch 包注释)。
+	etcdCli, err := clientv3.New(etcdwatch.WithFailover(clientv3.Config{
 		Endpoints:   c.Etcd.Hosts,
 		DialTimeout: 5 * time.Second,
 	}))

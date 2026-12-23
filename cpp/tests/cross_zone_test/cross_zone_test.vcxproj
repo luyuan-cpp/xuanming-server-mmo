@@ -161,6 +161,11 @@
     <ClCompile Include="..\muduo_grpc_test\muduo_test_loop.cpp">
       <ObjectFileName>$(IntDir)muduo_test_loop.obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="..\muduo_grpc_test\test_h2_peer.cpp">
+      <ObjectFileName>$(IntDir)test_h2_peer.obj</ObjectFileName>
+      <AdditionalIncludeDirectories>../../../third_party/nghttp2/install_vs2026_dbg/include/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NOMINMAX;NGHTTP2_STATICLIB;NGHTTP2_NO_SSIZE_T;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
     <ClCompile Include="cross_zone_test.cpp" />
     <ClCompile Include="player_team_follow_test.cpp" />
     <ClCompile Include="loop_task_scope_test.cpp" />
@@ -171,12 +176,14 @@
     <ClCompile Include="player_handoff_gate_test.cpp" />
     <ClCompile Include="discovery_zone_scope_test.cpp" />
     <ClCompile Include="discovery_set_test.cpp" />
+    <ClCompile Include="player_tip_fault_test.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
   <ItemGroup>
     <ClCompile Include="etcd_registration_wait_test.cpp" />
+    <ClCompile Include="etcd_transport_redial_test.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="id_segment_transport_test.cpp" />

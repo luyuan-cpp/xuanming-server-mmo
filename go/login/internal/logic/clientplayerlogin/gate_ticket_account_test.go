@@ -42,7 +42,7 @@ func TestGateLoginRejectsATicketIssuedToAnotherAccount(t *testing.T) {
 	borrowed := gateCtxWithTicketFor("someone-else")
 	resp, err := NewLoginLogic(borrowed, env.svcCtx).Login(bind)
 	require.NoError(t, err)
-	require.Equal(t, uint32(table.LoginError_kLoginUnknownError), resp.GetErrorMessage().GetId(),
+	require.Equal(t, uint32(table.LoginError_kLoginGateTicketAccountMismatch), resp.GetErrorMessage().GetId(),
 		"票是发给别的账号的:排队按账号放人,借来的票不能用")
 	require.Empty(t, resp.GetPlayers())
 	requireNoSessionWritten(t, env, borrowed, account)

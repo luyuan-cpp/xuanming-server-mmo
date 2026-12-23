@@ -30,8 +30,9 @@ import (
 
 // 领取与轮询的固定节律。它们不是业务可调项,所以不放进 LoopConfig。
 const (
-	// pendingAgeInterval 是「最老未决行年龄」这个 Gauge 的刷新间隔。
-	pendingAgeInterval = 30 * time.Second
+	// pendingAgeInterval 是「最老未决行年龄」这个 Gauge 的刷新间隔;pendingAgeReadTimeout 是其中读一条流的期限。
+	pendingAgeInterval    = 30 * time.Second
+	pendingAgeReadTimeout = 10 * time.Second
 	// leaseHeadroom 是租约相对单行预算必须留出的余量:领到行之后才开始计时,
 	// 处理最多花 OpBudget,再加上这点余量才不会出现「还在处理、租约已过期被别人抢走」。
 	leaseHeadroom = 2 * time.Second
@@ -84,7 +85,8 @@ const FreshAttemptLimit uint32 = 3
 // 插入新行互相等待;被选为死锁牺牲者的往往是**用户请求**。改成「非加锁读一批 id + 主键 CAS
 // 逐行领取」之后,重投循环任何时刻只锁一行。
 type Store interface {
-	// ListDue 非加锁一致性读,走 (status, next_attempt_ms) 索引,只回主键。
+	// ListDue 非加锁一致性读,走 (status, next_attempt_ms) 索引,只回主键(OpKey:op_id 与 player_id,
+	// 下面的示意 SQL 只写了 op_id;两列都在索引里,不回表)。
 	// 它是**两段**读,不是一条 SQL(规格 X-03「新行防饿死」):
 	//
 	//   第一段 —— 新行,优先占名额:
@@ -120,11 +122,13 @@ type Store interface {
 	// 故障期间的行都攒到 attempts>=3 成了老行,而恢复后新提交的指令首投失败仍算新行。
 	// 这条按 X-03 接受,靠 assetop_pending_oldest_age_seconds 告警兜底;真要改成保底
 	// (例如第一段只占 3/4 名额),得先改 X-03,不能只改实现。
-	ListDue(ctx context.Context, nowMs uint64, limit int) ([]uint64, error)
+	ListDue(ctx context.Context, nowMs uint64, limit int) ([]OpKey, error)
 
 	// Claim 单行主键 CAS 领取(autocommit),紧挨着处理前调用:
 	//   UPDATE {op} SET last_send_ms=GREATEST(last_send_ms, lease_until_ms), lease_until_ms=?, lease_token=?
 	//    WHERE op_id=? AND status=<pending> AND lease_until_ms<?
+	// 按 player_id 分区的 {op} 表,这里和下面每一条按主键的语句都要再带 AND player_id=?(key.PlayerID / op.PlayerID),
+	// 理由见 OpKey;示意 SQL 不逐条重复。
 	// RowsAffected==0 → (Op{}, false, nil):行已被别的副本领走或已终结,跳过即可。
 	// RowsAffected==1 → 回读整行并解 payload,同时填 Op.CreatedMs 与 Op.LastSendMs。
 	// last_send_ms 那一项是自动放弃的安全依据,必须写在改 lease_until_ms **之前**(读到的是上一个租约),
@@ -137,7 +141,7 @@ type Store interface {
 	// 和 nowMs / leaseUntilMs 是同一套路:时间全由循环拿主意,Store 只负责把给的数字写下去。
 	// 实现里**不要**另写一个「毒行推迟多久」的常量 —— 那样运维契约 Y-06 的 PoisonDelayMs
 	// 改了也不会生效,而且两份值分叉时没有任何报错(DRY)。
-	Claim(ctx context.Context, opID, nowMs, leaseUntilMs, poisonUntilMs, token uint64) (Op, bool, error)
+	Claim(ctx context.Context, key OpKey, nowMs, leaseUntilMs, poisonUntilMs, token uint64) (Op, bool, error)
 
 	// Finalize 在**一个事务**里(建议包 WithTxRetry)按业务锁序加锁 →
 	//   UPDATE {op} SET status=?, durable=1, last_outcome=?, last_reason=?, updated_ms=?
@@ -178,6 +182,8 @@ type Store interface {
 // owned 用 AND 接进**两段** SQL 的 WHERE,放在 ORDER BY / LIMIT 之前,绑定参数按条件在语句里出现的位置接入
 // (owned.SQL() / owned.Args())。条件由 Loop 按 player_id 生成(片号 = player_id % 64,见 dueShardColumn),
 // 所以 {op} 表要有 player_id 列;实现不解释、不改写条件。零值 owned 不过滤,结果与 ListDue 相同,实现可以让 ListDue 委托它。
+// {op} 表按 player_id 分区时,片号就是分区号:实现用 owned.From 把两段 SQL 的来源限定在本副本负责的分区里,
+// 条件照留(TiDB 不从 MOD 条件裁剪分区,理由见 workshard.Filter.From)。
 //
 // 为什么条件必须在 LIMIT 之前:先 LIMIT 再在内存里过滤,队头被别的副本的片占满时本副本一行都拿不到;
 // 写在 WHERE 里,各副本只看自己的片,一个副本积压的行占不住别的副本的名额。
@@ -186,7 +192,7 @@ type Store interface {
 // (mail 与回收是同日第二批),但测试替身与离线工具不需要分工,不该为此逐个补实现。没实现它的 Store 绑不上分工
 // (BindWorkOwner 回错误),照旧扫全部行。
 type OwnedDueLister interface {
-	ListDueOwned(ctx context.Context, nowMs uint64, limit int, owned workshard.Filter) ([]uint64, error)
+	ListDueOwned(ctx context.Context, nowMs uint64, limit int, owned workshard.Filter) ([]OpKey, error)
 }
 
 // dueShardColumn 是到期扫描分片用的列:片号 = player_id % 64(workshard.SQLFilter 的 MOD(column, Shards))。
@@ -213,8 +219,22 @@ type SQLCommitLedgerReader interface {
 	ReadSQLCommittedLedger(ctx context.Context, playerID uint64) (*componentpb.PlayerAssetOpLedgerComp, error)
 }
 
+// PendingAgeScanRows 是 PendingAgeReader 一次最多看多少行 PENDING。
+//
+// 离线玩家的未决行会停放到 180 天才放弃,PENDING 行因此越攒越多,而这个指标每 30 秒问一次,不能每次都把它们读完。
+// 只看 next_attempt_ms 最小的这些行:该重投却没人投的行一定排在最前,告警要抓的就是它们。
+// PENDING 行不超过这个数时读数准确;超过时是下界(真正最老的那一行可能刚被推迟,排到了后面)。
+const PendingAgeScanRows = 10_000
+
 // PendingAgeReader 是 Store 的**可选**能力:报告某条流最老未决行的创建时刻。
 // 实现了它,Loop 就会每 30s 刷新 assetop_pending_oldest_age_seconds(卡死行告警靠它)。
+//
+// 契约:先按 (status, next_attempt_ms) 索引取前 PendingAgeScanRows 行,再从里面挑这条流的:
+//
+//	SELECT MIN(created_ms) FROM (SELECT stream, created_ms FROM {op} WHERE status=<pending>
+//	  ORDER BY next_attempt_ms, op_id LIMIT <PendingAgeScanRows>) AS head WHERE stream=?
+//
+// 两步不能合成一步:把 stream 条件放进里层,行少的那条流要扫过别的流的全部 PENDING 行才凑得满 LIMIT。
 type PendingAgeReader interface {
 	OldestPendingCreatedMs(ctx context.Context, stream assetpb.AssetOpStream) (uint64, bool, error)
 }
@@ -228,7 +248,7 @@ const maxWakeOpsPerPlayer = 32
 // (docs/design/landing-recovery-sync-digest.md §5.3)。
 //
 // 契约:
-//   - 非加锁一致性读,只回主键,条数 <= limit;走按玩家的二级索引
+//   - 非加锁一致性读,只回 op_id,条数 <= limit(玩家号就是入参,Loop 自己拼成 OpKey);走按玩家的二级索引
 //     (guild 为 idx_guild_asset_op_2,trade 为 idx_trade_asset_op_1);
 //   - **不看** next_attempt_ms 与 lease_until_ms:唤醒本来就是要提前,租约由随后的 Claim CAS 判;
 //   - 玩家没有 PENDING 行时回 (nil, nil),不是错误。
@@ -470,6 +490,9 @@ type Loop struct {
 	// shards 是 Tick 到期扫描的按片分工(BindWorkOwner);零值 = 不分工,扫全部行。Run 之前写一次,之后只读。
 	shards dueShards
 
+	// pendingAgeEvery 是「最老未决行年龄」的刷新间隔,NewLoop 填 pendingAgeInterval;只有单测改短。Run 之前写,之后只读。
+	pendingAgeEvery time.Duration
+
 	// abandonMu 串行化 AbandonOnce,并保护 abandonCursor(下一轮从哪个 op_id 之后接着翻页)。
 	abandonMu     sync.Mutex
 	abandonCursor uint64
@@ -495,12 +518,13 @@ func NewLoop(cfg LoopConfig, store Store, applier Applier, m *Metrics, now func(
 		now = time.Now
 	}
 	return &Loop{
-		cfg:     cfg,
-		store:   store,
-		applier: applier,
-		metrics: m,
-		now:     now,
-		slots:   make(chan struct{}, cfg.Workers),
+		cfg:             cfg,
+		store:           store,
+		applier:         applier,
+		metrics:         m,
+		now:             now,
+		slots:           make(chan struct{}, cfg.Workers),
+		pendingAgeEvery: pendingAgeInterval,
 	}, nil
 }
 
@@ -574,13 +598,22 @@ func (l *Loop) nowMs() uint64 { return uint64(l.now().UnixMilli()) }
 // 口径在 shared/looplive 的包注释):起来时写一次;每一轮 Tick 正常返回就写这一刻,读到期行失败的一轮也写(它另有
 // assetop_store_errors_total{op="list"}),panic 的一轮不写;ctx 结束、有意停止时删掉序列。值停住 = 循环卡在某一轮里,
 // 或每一轮都 panic;绑了按片分工时它名下的片没人扫,而 assetop_owned_shards 之和仍是 64。
+//
+// 「最老未决行年龄」这个指标另起一个 goroutine 刷新:积压多、库慢时它读得最久,同一个循环里做就会把重投也拖住,
+// 而那正是最需要重投的时候。Run 返回之前等它退出。
 func (l *Loop) Run(ctx context.Context) {
 	ticker := time.NewTicker(l.cfg.Interval)
 	defer ticker.Stop()
-	ageTicker := time.NewTicker(pendingAgeInterval)
-	defer ageTicker.Stop()
 	live := l.metrics.loopLiveness()
 	live.Mark(time.Now())
+
+	var pendingAge sync.WaitGroup
+	pendingAge.Add(1)
+	safego.Go("assetop.pending_age", func() {
+		defer pendingAge.Done()
+		l.runPendingAge(ctx)
+	})
+	defer pendingAge.Wait()
 
 	for {
 		select {
@@ -589,8 +622,6 @@ func (l *Loop) Run(ctx context.Context) {
 			return
 		case <-ticker.C:
 			live.Round("assetop.reconcile_tick", func() { l.Tick(ctx) })
-		case <-ageTicker.C:
-			safego.Run("assetop.pending_age", func() { l.refreshPendingAge(ctx) })
 		}
 	}
 }
@@ -656,7 +687,7 @@ func (l *Loop) Tick(ctx context.Context) int {
 		return 0
 	}
 
-	queue := make(chan uint64, len(ids))
+	queue := make(chan OpKey, len(ids))
 	for _, id := range ids {
 		queue <- id
 	}
@@ -684,7 +715,7 @@ func (l *Loop) Tick(ctx context.Context) int {
 // listDue 读 Tick 的一批到期行。没绑分工时扫全部行(ListDue)。绑了分工时只读本副本负责的片:条件在 SQL 的 LIMIT 之前,
 // 本轮负责的片数报到 assetop_owned_shards。一片都不归本副本时条件恒假,照常发一次查询、读回空:
 // 成员表随时会变,不在这里缓存「本副本没活」。
-func (l *Loop) listDue(ctx context.Context, nowMs uint64) ([]uint64, error) {
+func (l *Loop) listDue(ctx context.Context, nowMs uint64) ([]OpKey, error) {
 	if l.shards.lister == nil {
 		return l.store.ListDue(ctx, nowMs, l.cfg.Batch)
 	}
@@ -706,12 +737,12 @@ func ownedShardCount(kind string, owns func(key string) bool) int {
 }
 
 // drain 是一条 worker 的主体:逐个领取并处理,直到队列空或 ctx 结束。
-func (l *Loop) drain(ctx context.Context, queue <-chan uint64, processed *atomic.Int64) {
-	for opID := range queue {
+func (l *Loop) drain(ctx context.Context, queue <-chan OpKey, processed *atomic.Int64) {
+	for key := range queue {
 		if ctx.Err() != nil {
 			return
 		}
-		if l.claimAndProcess(ctx, opID) {
+		if l.claimAndProcess(ctx, key) {
 			processed.Add(1)
 		}
 	}
@@ -728,7 +759,7 @@ func (l *Loop) drain(ctx context.Context, queue <-chan uint64, processed *atomic
 // 此时领下来的行会被截在半路 —— 投递超时被记成传输失败、attempts+1 并按退避重排;或者 Claim 已提交、
 // 调用方的 ctx 先到期,行带着租约却没人处理。不够一整个 OpBudget 就不领,行原样留给下一次。
 // Tick 用的是没有截止时刻的 Run ctx,这一步对它只等于「ctx 还没结束」。
-func (l *Loop) claimAndProcess(ctx context.Context, opID uint64) bool {
+func (l *Loop) claimAndProcess(ctx context.Context, key OpKey) bool {
 	if l.Relay != nil {
 		finish, err := l.Relay.Enter()
 		if err != nil {
@@ -752,7 +783,7 @@ func (l *Loop) claimAndProcess(ctx context.Context, opID uint64) bool {
 
 	work, cancel := context.WithTimeout(context.WithoutCancel(ctx), l.cfg.OpBudget)
 	defer cancel()
-	op, claimed := l.claim(work, opID)
+	op, claimed := l.claim(work, key)
 	if claimed != claimOK {
 		return false
 	}
@@ -855,7 +886,7 @@ func (l *Loop) WakePlayer(ctx context.Context, playerID uint64) (int, error) {
 		if !l.rowBudgetLeft(ctx) {
 			break
 		}
-		if l.claimAndProcess(ctx, opID) {
+		if l.claimAndProcess(ctx, OpKey{OpID: opID, PlayerID: playerID}) {
 			processed++
 		}
 	}
@@ -880,11 +911,11 @@ const (
 )
 
 // claim 领一行。返回值不是 claimOK 时这一行本轮不处理(被别人领走、已终结、毒行或出错)。
-func (l *Loop) claim(ctx context.Context, opID uint64) (Op, claimResult) {
+func (l *Loop) claim(ctx context.Context, key OpKey) (Op, claimResult) {
 	token, err := newLeaseToken()
 	if err != nil {
 		l.metrics.incStoreError("claim")
-		logx.Errorf("[AssetOp] Failed to generate lease token op_id=%d: %v", opID, err)
+		logx.Errorf("[AssetOp] Failed to generate lease token op_id=%d: %v", key.OpID, err)
 		return Op{}, claimFailed
 	}
 	nowMs := l.nowMs()
@@ -892,18 +923,18 @@ func (l *Loop) claim(ctx context.Context, opID uint64) (Op, claimResult) {
 	// 毒行推到什么时候由这里算:时刻、随机源、超时都归循环管,Store 只写给它的数字。
 	poisonUntilMs := nowMs + uint64(l.cfg.PoisonDelay/time.Millisecond)
 
-	op, claimed, err := l.store.Claim(ctx, opID, nowMs, leaseUntilMs, poisonUntilMs, token)
+	op, claimed, err := l.store.Claim(ctx, key, nowMs, leaseUntilMs, poisonUntilMs, token)
 	switch {
 	case errors.Is(err, ErrPoisonRow):
 		// 毒行:Store 已经把它推远了。这里只计数 + 报位置,人工去看。
 		l.metrics.incClaim("poison")
 		l.metrics.incStoreError("decode")
-		logx.Errorf("[AssetOp] Could not decode pending row payload; postponed for manual handling op_id=%d", opID)
+		logx.Errorf("[AssetOp] Could not decode pending row payload; postponed for manual handling op_id=%d", key.OpID)
 		return Op{}, claimLost
 	case err != nil:
 		l.holdUnlessFrozen(err)
 		l.metrics.incStoreError("claim")
-		logx.Errorf("[AssetOp] Failed to claim pending row op_id=%d: %v", opID, err)
+		logx.Errorf("[AssetOp] Failed to claim pending row op_id=%d: %v", key.OpID, err)
 		return Op{}, claimFailed
 	case !claimed:
 		l.metrics.incClaim("lost")
@@ -1313,8 +1344,23 @@ func (l *Loop) tryPersistedLedger(ctx context.Context, op Op, res Result) Result
 	return proved
 }
 
+// runPendingAge 每 pendingAgeEvery 刷新一次「最老未决行年龄」,直到 ctx 结束。每一轮各自 recover,理由同 Run。
+func (l *Loop) runPendingAge(ctx context.Context) {
+	ticker := time.NewTicker(l.pendingAgeEvery)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			safego.Run("assetop.pending_age", func() { l.refreshPendingAge(ctx) })
+		}
+	}
+}
+
 // refreshPendingAge 刷新「最老未决行年龄」。Store 没实现 PendingAgeReader,
 // 或没声明本服务独占哪些流时,静默跳过(这是可选可观测性,不是正确性路径)。
+// 每条流各有自己的期限,一条读超时不耽误另一条。
 func (l *Loop) refreshPendingAge(ctx context.Context) {
 	reader, ok := l.store.(PendingAgeReader)
 	if !ok || len(l.cfg.Streams) == 0 {
@@ -1322,7 +1368,9 @@ func (l *Loop) refreshPendingAge(ctx context.Context) {
 	}
 	nowMs := l.nowMs()
 	for _, stream := range l.cfg.Streams {
-		createdMs, found, err := reader.OldestPendingCreatedMs(ctx, stream)
+		call, cancel := context.WithTimeout(ctx, pendingAgeReadTimeout)
+		createdMs, found, err := reader.OldestPendingCreatedMs(call, stream)
+		cancel()
 		if err != nil {
 			l.metrics.incStoreError("pending_age")
 			logx.Errorf("[AssetOp] Failed to read oldest unresolved row stream=%d: %v", stream, err)

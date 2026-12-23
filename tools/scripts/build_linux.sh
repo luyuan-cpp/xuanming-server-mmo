@@ -23,10 +23,15 @@
 #   --split-debug      Extract .debug symbol files into bin/symbols/ and strip
 #                      the binaries. Consumed by Dockerfile.cpp's `symbols`
 #                      stage (`--target=symbols -o ./debug-symbols`).
-#   --tests            Build ONLY the gtest projects (TEST_PROJECTS) into build/cpp/tests/.
+#   --tests            Build ONLY the gtest projects listed in cpp/tests/linux_ci_tests.txt
+#                      into build/cpp/tests/.
 #                      They link the static libs already in lib/, so run a normal
 #                      build with the same build type first. --split-debug is for
-#                      the nodes and has no effect here.
+#                      the nodes and has no effect here. A project that fails to
+#                      build does not stop the others; all failures are listed
+#                      at the end and the exit code is 1.
+#                      Rows with a third column name a project whose CMakeLists.txt
+#                      is hand-written; it is always built as Debug with ASan/UBSan.
 #   --jobs N           Parallelism (default: nproc).
 #   --dry-run          Print what would run and exit. Lets the flag/order logic
 #                      be checked from a non-Linux shell.
@@ -122,12 +127,9 @@ EXE_PROJECTS=(
 
 BINARIES=("gate" "scene" "battle")
 
-# 在 Linux 上编译运行的 gtest 工程,只有 --tests 编它们。产物名 = 目录名 = vcxproj 文件名。
-# 再接一个测试工程要改四处:这里、vcxproj2cmake.py 的 generate(..., "test")、
-# deploy/k8s/Dockerfile.cpp 的 tests-builder 阶段、cpp-build-ci.yml 跑测试的那一步。
-TEST_PROJECTS=(
-    "cpp/tests/turn_battle_engine_test"
-)
+# 在 Linux 上编译运行的 gtest 工程清单,只有 --tests 读它(每行:工程目录 点名用例组;三列的行见清单文件头)。
+# 清单放在 cpp/tests/ 下:Dockerfile 的 builder 阶段不拷这个目录,改清单不会让节点重编。
+TEST_LIST="cpp/tests/linux_ci_tests.txt"
 
 # ── 发布版本戳(MMORPG_STAMP_BUILD,见头注释) ───────────────────────────────
 # 显式开关打开却拿不到合法 sha 时直接失败(exit 2):发布流水线要的是"二进制里有
@@ -234,11 +236,17 @@ buildproject() {
         echo "  Run without --skip-generate, or check tools/archived/vcxproj2cmake.py." >&2
         exit 1
     fi
+    # 显式 return:--tests 在 if 里调用本函数,那里 set -e 不生效。
     cmake -S "$REPO_ROOT/$dir" -B "$REPO_ROOT/$dir/.build" \
         -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
         -DCMAKE_PREFIX_PATH="/usr/local" \
-        "$@"
-    cmake --build "$REPO_ROOT/$dir/.build" -j "$JOBS"
+        "$@" || return 1
+    if [ "$TESTS_ONLY" -eq 1 ]; then
+        # make -k:一个文件编不过,同一工程里其余文件照样编,一次看到这个工程的全部编译错误。
+        cmake --build "$REPO_ROOT/$dir/.build" -j "$JOBS" -- -k || return 1
+    else
+        cmake --build "$REPO_ROOT/$dir/.build" -j "$JOBS" || return 1
+    fi
     echo "--- $dir ok ---"
     echo ""
 }
@@ -282,15 +290,45 @@ fi
 
 # ── --tests:只编 gtest 工程,不碰库和节点 ────────────────────────────────────
 if [ "$TESTS_ONLY" -eq 1 ]; then
-    echo "[tests] gtest projects"
-    for proj in "${TEST_PROJECTS[@]}"; do
-        buildproject "$proj"
-        test_exe="build/cpp/tests/$(basename "$proj")"
-        if [ "$DRY_RUN" -eq 0 ] && [ ! -x "$REPO_ROOT/$test_exe" ]; then
+    echo "[tests] gtest projects listed in $TEST_LIST"
+    if [ ! -f "$TEST_LIST" ]; then
+        echo "build_linux.sh: missing $TEST_LIST" >&2
+        exit 1
+    fi
+    # googletest 只编一份给全部测试工程链接(每个工程各编一份,CI 上每份约 13 秒)。语言标准与测试工程一致。
+    # -B 写在 -S 前面:CI 的工程清单对账按 "cmake -S" 认工程目录,而那一步没有检出子模块。
+    run cmake -B build/cpp/googletest -S third_party/googletest \
+        -DCMAKE_BUILD_TYPE="$BUILD_TYPE" -DCMAKE_CXX_STANDARD=23
+    run cmake --build build/cpp/googletest -j "$JOBS"
+    # 先读成数组再循环:循环体里的 cmake / make 不会从标准输入吃掉清单的行。
+    mapfile -t TEST_NAMES < <(awk '!/^[[:space:]]*(#|$)/ && NF == 2 { print $1 }' "$TEST_LIST")
+    mapfile -t SANITIZER_DIRS < <(awk '!/^[[:space:]]*(#|$)/ && NF == 3 { print $3 }' "$TEST_LIST" | sort -u)
+    # 一个工程编不过不停下,编完其余工程再一起报:CI 一轮要几十分钟,一次只暴露一个工程太慢。
+    FAILED_TESTS=""
+    for name in "${TEST_NAMES[@]}"; do
+        proj="cpp/tests/$name"
+        test_exe="build/cpp/tests/$name"
+        if ! buildproject "$proj"; then
+            FAILED_TESTS="$FAILED_TESTS $proj"
+        elif [ "$DRY_RUN" -eq 0 ] && [ ! -x "$REPO_ROOT/$test_exe" ]; then
             echo "build_linux.sh: $test_exe missing or not executable after build" >&2
-            exit 1
+            FAILED_TESTS="$FAILED_TESTS $proj"
         fi
     done
+    # 手写 CMakeLists.txt 的工程:Debug 加 ASan/UBSan,muduo 从源码重编,不用 lib/ 里带 NDEBUG 的库。
+    for name in "${SANITIZER_DIRS[@]}"; do
+        proj="cpp/tests/$name"
+        echo "--- building $proj (Debug, ASan/UBSan) ---"
+        run cmake -S "$proj" -B "$proj/.build" -DCMAKE_BUILD_TYPE=Debug \
+            -DMMORPG_SOURCE_ROOT="$REPO_ROOT" -DMMORPG_SDK_ROOT="$REPO_ROOT" \
+            -DCMAKE_RUNTIME_OUTPUT_DIRECTORY="$REPO_ROOT/build/cpp/tests" \
+            && run cmake --build "$proj/.build" -j "$JOBS" -- -k \
+            || FAILED_TESTS="$FAILED_TESTS $proj"
+    done
+    if [ -n "$FAILED_TESTS" ]; then
+        echo "build_linux.sh: these test projects failed to build:$FAILED_TESTS" >&2
+        exit 1
+    fi
     echo "  TESTS BUILT ($BUILD_TYPE)"
     exit 0
 fi

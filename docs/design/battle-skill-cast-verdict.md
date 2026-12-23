@@ -197,7 +197,7 @@
    - `pwsh -File tools/run_localization_tests.ps1`。
 4. robot：`cd robot`，`go mod vendor`，再 `go build ./... && go vet ./...`。
 
-看结果时注意：`C++ 构建门禁`（`cpp-build-ci.yml`）只编 gate 与 scene，不编战斗节点，也不跑战斗单测。它是绿的，不能当作本改动验证过；以第 2 步的输出为准。
+看结果时注意：`C++ 构建门禁`（`cpp-build-ci.yml`）从 12-15 起在 Linux 上编 gate、scene、battle，并跑 `turn_battle_engine_test` 的全部用例，第 2 步里点名的引擎用例都在其中，它绿了就算这部分验证过。战斗节点测试（`rpc_controller_test` 的 `BattleObserverContract.*`）和客户端仍不在 CI 里，以第 2、3 步的输出为准（12-22 补：`rpc_controller_test` 也接进 CI 了，代码未提交；推送之后这部分同样看 CI，只剩客户端以第 3 步为准）。（12-18 修订：原先这里写的是它只编 gate 与 scene、不跑战斗单测。接进 CI 后第一次真跑，`SkillTriggerTest.SkillBlockReasons*`、`SkillTriggerTest.ActionLockedRoundsDoNotCountAsIdleForSurrenderVotes` 就红了，`3abf28a5f` 改了用例，经过见 [cpp-linux-unit-test-ci.md](cpp-linux-unit-test-ci.md) 第 7 节。）
 
 ## 7 本次不改、留给后续的观察
 

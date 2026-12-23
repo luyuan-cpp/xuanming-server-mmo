@@ -149,6 +149,8 @@ func TestManualAbortEligibilityTable(t *testing.T) {
 			now: late, class: pb.StrandedFormationClass_STRANDED_FORMATION_CLASS_ORIGINAL_MISMATCH, check: "create_undecodable", refusal: manualRefuseDeadlineMissing},
 		{why: "工作租约未到期", edit: skewed, post: func(f *pb.MatchFormationRecord) { f.RetryAtMs = late + 1 },
 			now: late, class: pb.StrandedFormationClass_STRANDED_FORMATION_CLASS_ORIGINAL_MISMATCH, check: "created_before_formation", refusal: manualRefuseWorkLeaseActive, effective: base.DeadlineMs},
+		{why: "开打中的局排期在截止加宽限:截止没到时答截止未到,不答租约未到期", edit: skewed, post: func(f *pb.MatchFormationRecord) { f.State, f.RetryAtMs = 4, late },
+			now: late - 1, class: pb.StrandedFormationClass_STRANDED_FORMATION_CLASS_ORIGINAL_MISMATCH, check: "created_before_formation", refusal: manualRefuseDeadlineNotDue, effective: base.DeadlineMs},
 		{why: "state 1:没有原件的局归 Finish(false)", edit: skewed, post: func(f *pb.MatchFormationRecord) { f.State = 1 },
 			now: late, class: pb.StrandedFormationClass_STRANDED_FORMATION_CLASS_ORIGINAL_MISMATCH, check: "created_before_formation", refusal: manualRefuseNotStarted, effective: base.DeadlineMs},
 		{why: "state 5 却没有终局行", edit: skewed, post: func(f *pb.MatchFormationRecord) { f.State = 5 },

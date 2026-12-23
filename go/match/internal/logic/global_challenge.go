@@ -3,7 +3,6 @@ package logic
 import (
 	"context"
 	"errors"
-	"time"
 
 	"match/generated/pb/game"
 	"match/internal/authority"
@@ -11,7 +10,6 @@ import (
 	"match/internal/metrics"
 	"match/internal/svc"
 	battlepb "proto/battle"
-	dspb "proto/data_service"
 	pb "proto/match"
 	"shared/rolefence"
 
@@ -130,18 +128,8 @@ func globalChallengeInvitationNotice(invitation *pb.MatchChallengeInvitationReco
 	}
 }
 
-// 展示只取既有角色名注册表；在线session.account同样是私有登录账号，不能充当昵称。
 func challengePublicName(ctx context.Context, s *svc.ServiceContext, player uint64) string {
-	if s.DataServiceClient == nil {
-		return ""
-	}
-	lookup, cancel := context.WithTimeout(ctx, time.Second)
-	defer cancel()
-	response, err := s.DataServiceClient.BatchGetPlayerName(lookup, &dspb.BatchGetPlayerNameRequest{PlayerIds: []uint64{player}})
-	if err != nil {
-		return ""
-	}
-	return response.GetNames()[player]
+	return s.PublicPlayerNames(ctx, []uint64{player})[player]
 }
 
 func (l *ChallengeLogic) globalChallengeFailure(err error) (*pb.RespondChallengeResponse, error) {
@@ -220,12 +208,13 @@ func (l *ChallengeLogic) respondGlobalChallenge(in *pb.RespondChallengeRequest, 
 func buildCustomDuelFreePresetContext(s *svc.ServiceContext, challengerID, responderID uint64, rules *battlepb.CustomDuelRules, respChar, respPet uint32) (*battlepb.RankedMatchContext, error) {
 	var ruleVersion uint32
 	var fingerprint string
-	var defChar, defPet uint32 = 101, 203
+	var defChar, defPet uint32 = 101, 201
 	var cat interface {
 		RuleVersion() uint32
 		Fingerprint() string
 		DefaultPresets() (uint32, uint32)
 		IsValidPair(uint32, uint32) bool
+		IsAvailableForPvpTeamSize(uint32, uint32) bool
 	}
 	if s != nil && s.Authority != nil && s.Authority.RankedCatalog() != nil {
 		cat = s.Authority.RankedCatalog()
@@ -255,6 +244,14 @@ func buildCustomDuelFreePresetContext(s *svc.ServiceContext, challengerID, respo
 		}
 		if cat != nil && (!cat.IsValidPair(chChar, chPet) || !cat.IsValidPair(respChar, respPet)) {
 			return nil, authority.ErrRankedPresetInvalid
+		}
+		// 切磋坊每侧 1 人:支援预设(RankedPreset.min_pvp_team_size = 3 的守心、护主)不提供,场景快照还会再拦一次。
+		if cat != nil {
+			for _, presetID := range []uint32{chChar, chPet, respChar, respPet} {
+				if !cat.IsAvailableForPvpTeamSize(presetID, 1) {
+					return nil, authority.ErrRankedPresetInvalid
+				}
+			}
 		}
 	}
 	return &battlepb.RankedMatchContext{

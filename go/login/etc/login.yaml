@@ -353,7 +353,7 @@ TokenConfig:
 # 旧路径「客户端 → cpp gate(TCP)→ ClientPlayerLogin.Login,用口令 / 第三方凭据首认证」
 # 的 kill switch(ARCH §12)。默认 true 保持现状;login_auth_path_total{path="legacy"}
 # 降到约定阈值以下后在 T+2 置 false。置 false 后 gate 上的凭据登录在认证之前就回
-# kLoginUnknownError(不消耗第三方 code、不抢账号锁,凭据真假都回这个码);
+# kLoginLegacyGateLoginDisabled(不标 fault;不消耗第三方 code、不抢账号锁,凭据真假都回这个码);
 # 新 HTTP 入口(Java Gateway POST /api/login)与 gate 上 auth_type=access_token 的会话绑定
 # (新流程必经一步,login_session 唯一写入点)都不受影响。
 LegacyGateLoginEnabled: true

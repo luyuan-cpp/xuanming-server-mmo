@@ -3,6 +3,7 @@ package logic
 import (
 	"context"
 	"errors"
+	"slices"
 	"strconv"
 	"sync"
 	"time"
@@ -40,6 +41,7 @@ import (
 
 const (
 	poolRoundBudget      = 3 * time.Second // 一轮（读页、成组、提交）的总预算
+	poolReadBudget       = 2 * time.Second // 其中读最多用这么多，剩下的留给提交：读把总预算用光的话，已经切好的组一个都提交不了
 	poolTeamLaunchLimit  = 64              // 每轮每池读的排队整队上限
 	poolExpireLimit      = 64              // 每轮每池终止的过期票上限
 	poolClaimParallelism = 8               // 一轮里同时进行的成局提交事务数，给入队请求留出数据库连接
@@ -63,6 +65,8 @@ type poolMatcher struct {
 	cursors map[poolowner.Segment]authority.PoolCursor
 	// pageLabels 是上一轮写过 match_pool_page_units 的标签，本轮没读到的置 0。只由撮合循环访问。
 	pageLabels map[poolLabel]bool
+	// resumeAt 是上一轮读预算用完时停下的撮合段，下一轮从它读起；零值 = 从头。只由撮合循环访问。
+	resumeAt poolowner.Segment
 }
 
 // poolLabel 是 match_pool_page_units 的 (模式, 人数档) 标签。
@@ -88,6 +92,8 @@ func (m *poolMatcher) round(parent context.Context) {
 	defer func() { metrics.ObservePoolRound(time.Since(start)) }()
 	ctx, cancel := context.WithTimeout(parent, poolRoundBudget)
 	defer cancel()
+	readCtx, stopReading := context.WithTimeout(ctx, poolReadBudget)
+	defer stopReading()
 	s := m.s
 	// battle 节点按选点状态计数(match_battle_nodes{state},R6):放在"本副本不负责任何段"的提前返回之前,
 	// 不撮合的副本也照常报。同一份快照也给撮合段枚举机房列表。
@@ -109,27 +115,71 @@ func (m *poolMatcher) round(parent context.Context) {
 		m.publishPageUnits(nil)
 		return
 	}
-	now, err := s.Authority.Now(ctx)
+	now, err := s.Authority.Now(readCtx)
 	if err != nil {
 		logx.Errorf("[match.pool] Failed to read database time: %v", err)
 		return
 	}
+	// 上百个池多数时候没人排,只读有人的;挨个读的话,一个人都没有的服务器每轮也要顺序查几百次库。
+	// 排队的人多到名单列不全时不筛,自己负责的每一段照读。
+	occupied, complete, err := s.Authority.OccupiedPools(readCtx)
+	if err != nil {
+		logx.Errorf("[match.pool] Failed to list the pools with queued units: %v", err)
+		return
+	}
+	if complete {
+		owned = slices.DeleteFunc(owned, func(segment poolowner.Segment) bool {
+			if occupied[segment.Pool] {
+				return false
+			}
+			delete(m.cursors, segment) // 空池等于读到了段尾,再有人排队时从头读
+			return true
+		})
+	}
 	regions := s.Placement.Regions(nodes)
 	var claims []poolClaim
 	pageUnits := map[poolLabel]int{}
-	for _, segment := range owned {
-		if ctx.Err() != nil {
-			break
-		}
-		formed, units := m.formSegment(ctx, segment, now, regions)
+	read := m.eachSegment(readCtx, owned, func(segment poolowner.Segment) {
+		formed, units := m.formSegment(readCtx, segment, now, regions)
 		claims = append(claims, formed...)
 		// 跨机房段的页与机房段重叠(老票两边都读),不计入排队深度。
 		if segment.Role != poolowner.RoleCross {
 			pageUnits[pageLabelOf(segment.Pool)] += units
 		}
+	})
+	if readCtx.Err() != nil {
+		logx.Slowf("[match.pool] The read budget of %s ran out after %d of %d matchmaking segments; the next round starts with the unread ones", poolReadBudget, read, len(owned))
 	}
 	m.publishPageUnits(pageUnits)
 	m.claimAll(ctx, claims, nodes)
+}
+
+// eachSegment 依次对每一段调 read,返回读完了几段。ctx 是读预算,用完就停,下一轮从停下的那一段读起:
+// 每轮都从头读的话,库一慢,排在后面的池就永远轮不到。读到一半被打断的那一段也算没读,下一轮排第一个、有整份预算可用;
+// 它这一轮已经是第一个的话就跳过它,免得一段特别慢的把别的段全堵住。
+func (m *poolMatcher) eachSegment(ctx context.Context, segments []poolowner.Segment, read func(poolowner.Segment)) int {
+	segments = startingAt(segments, m.resumeAt)
+	m.resumeAt = poolowner.Segment{}
+	for i, segment := range segments {
+		if ctx.Err() == nil {
+			read(segment)
+			if i == 0 || ctx.Err() == nil {
+				continue
+			}
+		}
+		m.resumeAt = segment
+		return i
+	}
+	return len(segments)
+}
+
+// startingAt 把 first 转到最前面,其余保持先后顺序;first 不在里面(零值,或这一段已经不用读了)时原样返回。
+func startingAt(segments []poolowner.Segment, first poolowner.Segment) []poolowner.Segment {
+	i := slices.Index(segments, first)
+	if i <= 0 {
+		return segments
+	}
+	return slices.Concat(segments[i:], segments[:i])
 }
 
 // formSegment 读一个撮合段的一页排队单位并切出候选组;同时终止页里已过期的单排票。返回候选组与本页可撮合的单位数。
@@ -143,13 +193,18 @@ func (m *poolMatcher) formSegment(ctx context.Context, segment poolowner.Segment
 	pageSize := s.Config.GlobalMatch.PoolPage()
 	tickets, err := s.Authority.SliceTickets(ctx, slice, m.cursors[segment], pageSize)
 	if err != nil {
-		logx.Errorf("[match.pool] Failed to read pool tickets segment=%s: %v", segment.Key(), err)
+		logSegmentReadFailure(ctx, segment, "tickets", err)
 		return nil, 0
 	}
 	var launches []*teampb.TeamLaunchRecord
+	var launchTickets [][]*pb.MatchAuthorityTicketRecord
 	if pool.Mode == pb.MatchMode_MATCH_MODE_PVE_TEAM || pool.Mode == pb.MatchMode_MATCH_MODE_PVP_TEAM || pool.Mode == pb.MatchMode_MATCH_MODE_SKILL_CLONE {
 		if launches, err = s.Authority.SliceTeamLaunches(ctx, slice, poolTeamLaunchLimit); err != nil {
-			logx.Errorf("[match.pool] Failed to read pool team launches segment=%s: %v", segment.Key(), err)
+			logSegmentReadFailure(ctx, segment, "team launches", err)
+			return nil, 0
+		}
+		if launchTickets, err = s.Authority.QueuedTeamTickets(ctx, launches); err != nil {
+			logSegmentReadFailure(ctx, segment, "team tickets", err)
 			return nil, 0
 		}
 	}
@@ -171,12 +226,11 @@ func (m *poolMatcher) formSegment(ctx context.Context, segment poolowner.Segment
 			units, inputs = append(units, original), append(inputs, input)
 		}
 	}
-	for _, launch := range launches {
-		members, err := s.Authority.TeamLaunchTickets(ctx, launch)
-		if err != nil {
+	for i, launch := range launches {
+		if launchTickets[i] == nil {
 			continue // 整队原件刚变化（取消、成局、换名单），下一轮重读
 		}
-		original := poolUnit{tickets: members, launch: launch}
+		original := poolUnit{tickets: launchTickets[i], launch: launch}
 		if !unitReady(original, now) {
 			continue
 		}
@@ -196,6 +250,13 @@ func (m *poolMatcher) formSegment(ctx context.Context, segment poolowner.Segment
 		claims = append(claims, claim)
 	}
 	return claims, len(units)
+}
+
+// logSegmentReadFailure 记一次读页失败。读预算用完时正在跑的那条查询也会失败,那不是库出错,由 round 统一记一行。
+func logSegmentReadFailure(ctx context.Context, segment poolowner.Segment, what string, err error) {
+	if ctx.Err() == nil {
+		logx.Errorf("[match.pool] Failed to read pool %s segment=%s: %v", what, segment.Key(), err)
+	}
 }
 
 // advanceCursor：读到这一段的尾或本页成了组，下一轮从段首重读；整页都凑不出组时翻到下一页，

@@ -77,7 +77,7 @@ func requestOp(req *assetpb.AssetOpRequest) Op {
 // 才能把结局算到这一行头上;回收还要有明细,托管扣出还要有可用原件。
 //
 // 只有已应用 / 已拒绝且收据对得上时 ok=true;partial 是账本里的部分发放标记(行上粘性的 last_reason 由调用方另看)。
-// 给人工终结工具用:人工判 applied / aborted 的证据只能是它,不能是 scene 流水(流水在内存改动时就发出,早于存盘提交)。
+// 给人工终结工具用:人工判 applied / aborted 的证据只能是它,不能是 scene 流水(没流水证明不了没应用,理由见 manual_evidence.go)。
 func CommittedOutcomeOf(ledger *componentpb.PlayerAssetOpLedgerComp, op Op) (assetpb.AssetOpOutcome, bool, bool) {
 	outcome, partial, reason := ClassifyPersisted(ledger, op.Stream, op.StreamEpoch, op.Seq)
 	if outcome != assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_APPLIED && outcome != assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_REJECTED {

@@ -102,7 +102,11 @@ func TestGuardCheckAndStrictModeAndSweepTable(t *testing.T) {
 			case strings.Contains(query, "@@session.sql_mode"):
 				return [][]driver.Value{{"STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION"}}, []string{"mode"}, nil
 			case strings.Contains(query, "information_schema.TABLES"):
-				return [][]driver.Value{{"player_inbox", int64(50000), int64(10_000_000), int64(2048)}}, []string{"t", "r", "b", "a"}, nil
+				return [][]driver.Value{
+					{"player_inbox", int64(50000), int64(10_000_000), int64(2048)},
+					// 只有一行的表:AVG_ROW_LENGTH 是 InnoDB 一页的大小,不是行宽。
+					{"player_inbox_stream", int64(1), int64(16384), int64(16384)},
+				}, []string{"t", "r", "b", "a"}, nil
 			case strings.HasPrefix(query, "SELECT COUNT(*) FROM `player_inbox` WHERE status = 2"):
 				return [][]driver.Value{{int64(42)}}, []string{"n"}, nil
 			default:
@@ -124,10 +128,11 @@ func TestGuardCheckAndStrictModeAndSweepTable(t *testing.T) {
 
 	g := New(db, "mmorpg_inbox", []TableBudget{
 		{Table: "player_inbox", MaxRows: 10000, MaxAvgRowBytes: 1024, Note: "check inbox sweep"},
+		{Table: "player_inbox_stream", MaxAvgRowBytes: 2048},
 	}, nil)
 	res := g.Check(ctx)
-	if res.Checked != 1 || len(res.Violations) != 2 {
-		t.Fatalf("expected 2 violations (rows + avg_row_bytes), got %+v", res)
+	if res.Checked != 2 || len(res.Violations) != 2 {
+		t.Fatalf("expected 2 violations (rows + avg_row_bytes of player_inbox only), got %+v", res)
 	}
 
 	out, err := SweepTable(ctx, db, ModeReportOnly, "mmorpg_inbox", "player_inbox", "status = 2", 10)

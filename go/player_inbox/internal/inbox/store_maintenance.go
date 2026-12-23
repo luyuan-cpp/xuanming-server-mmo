@@ -142,7 +142,7 @@ func (s *Store) OldestTerminalUpdatedMs(ctx context.Context, shard uint32) (olde
 
 // ClearTerminalPayloads 把一个分片里 updated_ms ∈ [fromMs, toMs) 的终态行载荷置空,最多 limit 行,回实际改了几行。
 // 已置空的行由 WHERE 里「payload 不是空串」的条件跳过:幂等,成员表短暂不一致时两个副本清同一片只是各改各的行。
-// 不改 updated_ms(对账按它取「最近终结」的行);不过角色护栏:删角收尾早已清空那名玩家的载荷,这里碰不到他的行。
+// 不改 updated_ms(对账按它取「最近终结」的行);不过角色护栏:删角收尾清空过的行这里不再改,正好同时写到他的几行时见 RolePurge。
 func (s *Store) ClearTerminalPayloads(ctx context.Context, shard uint32, fromMs, toMs uint64, limit int) (int64, error) {
 	args := append([]any{[]byte{}, shard}, terminalItemStateArgs...)
 	args = append(args, fromMs, toMs, limit)
@@ -169,39 +169,61 @@ type GaugeCutoffs struct {
 	DeliveredStaleBeforeMs uint64
 }
 
+// gaugeRowsPerShard 是 ScanGauges 的每条语句在一个分片里最多数的行数。
+//
+// 离线玩家的 PENDING 行没人消费、也不删(IB-1),只涨不降。以前每轮把全部 PENDING 行读一遍,积压越大越慢;任何一片读失败
+// 整轮又作废,慢到超时之后告警用的读数就停在旧值上(2026-12-22,docs/design/horizontal-scale-logical-db.md §8.7「读量要有上界」)。
+const gaugeRowsPerShard = 1000
+
 // ScanGauges 扫一遍全部分片,算出扫描型 gauge(设计 §9.4,只由领导者调用);截止见 GaugeCutoffs。
-// 每个分片两条只读聚合(PENDING 行走 (shard, state, updated_ms) 索引);跨分片怎么折见 foldScanGauges。
+// 单个分片怎么读见 scanShardGauges,跨分片怎么折见 foldScanGauges。
 // 任何一个分片读失败整轮作废(返回错误、不更新 gauge),不拿半套分片的数去刷新看板。
 func (s *Store) ScanGauges(ctx context.Context, nowMs uint64, cut GaugeCutoffs) (metrics.ScanGauges, error) {
-	stale := cut.DeliveredStaleBeforeMs
 	shards := make([]shardGaugeScan, 0, ShardCount)
 	for shard := uint32(0); shard < ShardCount; shard++ {
 		if err := ctx.Err(); err != nil {
 			return metrics.ScanGauges{}, err
 		}
-		var sc shardGaugeScan
-		// 「近期已投递」= delivery_count > 0 且 last_delivered_ms ≥ 截止;陈旧 = delivery_count > 0 且早于截止。
-		// max_delivery_count 只取近期行:没投递过的行 delivery_count 为 0,本来就不影响最大值。
-		err := s.db.QueryRowContext(ctx, "SELECT COUNT(*),"+
-			" COALESCE(SUM(CASE WHEN `delivery_count` > 0 AND `last_delivered_ms` >= ? THEN 1 ELSE 0 END), 0),"+
-			" COALESCE(SUM(CASE WHEN `delivery_count` > 0 AND `last_delivered_ms` < ? THEN 1 ELSE 0 END), 0),"+
-			" COALESCE(MAX(CASE WHEN `delivery_count` > 0 AND `last_delivered_ms` >= ? THEN `delivery_count` END), 0),"+
-			" COALESCE(MIN(`created_ms`), 0),"+
-			" COALESCE(MIN(CASE WHEN `delivery_count` > 0 AND `last_delivered_ms` >= ? THEN `last_delivered_ms` END), 0)"+
-			" FROM "+itemTable+" WHERE `shard` = ? AND `state` = ?",
-			stale, stale, stale, stale, shard, uint32(inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_PENDING)).
-			Scan(&sc.openItems, &sc.deliveredUnacked, &sc.deliveredUnackedStale, &sc.maxDeliveryCount, &sc.minCreatedMs, &sc.minDeliveredMs)
+		sc, err := s.scanShardGauges(ctx, shard, cut, gaugeRowsPerShard)
 		if err != nil {
-			return metrics.ScanGauges{}, fmt.Errorf("inbox: gauge scan shard=%d: %w", shard, err)
-		}
-		// 走 (shard, notify_due_ms) 索引取出 notify_due_ms 非 0 的流(健康时几乎为空),再按 updated_ms 过滤。
-		if err := s.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM "+streamTable+
-			" WHERE `shard` = ? AND `notify_due_ms` >= 1 AND `updated_ms` <= ?", shard, cut.NotifyOverdueBeforeMs).Scan(&sc.notifyBacklog); err != nil {
-			return metrics.ScanGauges{}, fmt.Errorf("inbox: notify backlog scan shard=%d: %w", shard, err)
+			return metrics.ScanGauges{}, err
 		}
 		shards = append(shards, sc)
 	}
 	return foldScanGauges(nowMs, shards), nil
+}
+
+// scanShardGauges 读一个分片。告警用的「近期已投递」和只进看板的「搁得最久的未决行」分两条语句读:前者只看近 24 小时写过的行,
+// 后者最多数 maxRows 行,离线玩家攒下的陈年积压再多,也拖不慢、挤不掉前者。数到上限的那一项是下界。
+func (s *Store) scanShardGauges(ctx context.Context, shard uint32, cut GaugeCutoffs, maxRows int) (shardGaugeScan, error) {
+	pending := uint32(inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_PENDING)
+	stale := cut.DeliveredStaleBeforeMs
+	var sc shardGaugeScan
+	// 「近期已投递」= delivery_count > 0 且 last_delivered_ms ≥ 截止。投递把 last_delivered_ms 和 updated_ms 写成同一个时刻,
+	// 行还是 PENDING 时 updated_ms 之后只会更晚,所以先按 updated_ms 截止(走 (shard, state, updated_ms) 索引)不会漏行。
+	if err := s.db.QueryRowContext(ctx, "SELECT COUNT(*), COALESCE(MAX(`delivery_count`), 0), COALESCE(MIN(`last_delivered_ms`), 0) FROM ("+
+		"SELECT `delivery_count`, `last_delivered_ms` FROM "+itemTable+
+		" WHERE `shard` = ? AND `state` = ? AND `updated_ms` >= ? AND `delivery_count` > 0 AND `last_delivered_ms` >= ?"+
+		" ORDER BY `updated_ms` LIMIT ?) AS recently_delivered", shard, pending, stale, stale, maxRows).
+		Scan(&sc.deliveredUnacked, &sc.maxDeliveryCount, &sc.minDeliveredMs); err != nil {
+		return shardGaugeScan{}, fmt.Errorf("inbox: delivered gauge scan shard=%d: %w", shard, err)
+	}
+	// 搁得最久的未决行:未决数、陈旧的已投递未确认数、最老的入箱时刻,都只在这些行里数。
+	if err := s.db.QueryRowContext(ctx, "SELECT COUNT(*),"+
+		" COALESCE(SUM(CASE WHEN `delivery_count` > 0 AND `last_delivered_ms` < ? THEN 1 ELSE 0 END), 0),"+
+		" COALESCE(MIN(`created_ms`), 0) FROM ("+
+		"SELECT `delivery_count`, `last_delivered_ms`, `created_ms` FROM "+itemTable+
+		" WHERE `shard` = ? AND `state` = ? ORDER BY `updated_ms` LIMIT ?) AS longest_idle", stale, shard, pending, maxRows).
+		Scan(&sc.openItems, &sc.deliveredUnackedStale, &sc.minCreatedMs); err != nil {
+		return shardGaugeScan{}, fmt.Errorf("inbox: open item gauge scan shard=%d: %w", shard, err)
+	}
+	// 走 (shard, notify_due_ms) 索引取出 notify_due_ms 非 0 的流(健康时几乎为空),再按 updated_ms 过滤。
+	if err := s.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM (SELECT 1 FROM "+streamTable+
+		" WHERE `shard` = ? AND `notify_due_ms` >= 1 AND `updated_ms` <= ? LIMIT ?) AS overdue", shard, cut.NotifyOverdueBeforeMs, maxRows).
+		Scan(&sc.notifyBacklog); err != nil {
+		return shardGaugeScan{}, fmt.Errorf("inbox: notify backlog scan shard=%d: %w", shard, err)
+	}
+	return sc, nil
 }
 
 // FinalizedRef 是对账要核对的一条条目行:对账谓词 reconcileDiff / finalizedLedgerGap 用到的列,外加翻页游标要的 updated_ms。

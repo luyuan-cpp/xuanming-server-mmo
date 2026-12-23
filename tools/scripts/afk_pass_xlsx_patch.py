@@ -51,6 +51,7 @@ try:
     )
 except ImportError as exc:  # pragma: no cover - 环境问题,给一句能照着做的话
     sys.exit(f"cannot load dependencies ({exc}): run  pip install pyyaml openpyxl  first, and make sure equip_xlsx_patch.py is in the same directory")
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -129,6 +130,7 @@ def cmd_new_tables(dry_run: bool) -> None:
     # 空字符串按「留空」写(openpyxl 读回来是 None;导表器把空格子当该类型的零值)。
     wanted[DATA_BEGIN_ROW - 1] = [None if RULE_ROW[name] == "" else RULE_ROW[name] for name in names]
 
+    loaded_digest = file_digest(xlsx_path)
     if xlsx_path.exists():
         ws = only_sheet(openpyxl.load_workbook(xlsx_path), xlsx_path)
         if ws.title == SHEET and first_difference(sheet_matrix(ws), wanted) is None:
@@ -150,7 +152,7 @@ def cmd_new_tables(dry_run: bool) -> None:
         for c, value in enumerate(values, start=1):
             if value is not None:
                 ws.cell(row=r, column=c, value=value)
-    wb.save(xlsx_path)
+    save_unless_changed(wb, xlsx_path, loaded_digest)
 
     check_ws = only_sheet(openpyxl.load_workbook(xlsx_path), xlsx_path, SHEET)
     diff = first_difference(sheet_matrix(check_ws), wanted)
@@ -165,6 +167,7 @@ def cmd_new_tables(dry_run: bool) -> None:
 # ════════════════════════════════════════════════════════════════════════════
 
 def cmd_tip_codes(dry_run: bool) -> None:
+    loaded_digest = file_digest(TIP_XLSX)
     wb = openpyxl.load_workbook(TIP_XLSX)
     ws = only_sheet(wb, TIP_XLSX)
     before = sheet_matrix(ws)
@@ -222,7 +225,7 @@ def cmd_tip_codes(dry_run: bool) -> None:
     if dry_run:
         print("[dry-run] No files written.")
         return
-    apply_patches_and_verify(TIP_XLSX, None, wb, ws, before, patches, bind_schema=False)
+    apply_patches_and_verify(TIP_XLSX, None, wb, ws, before, patches, bind_schema=False, loaded_digest=loaded_digest)
 
     check_ws = only_sheet(openpyxl.load_workbook(TIP_XLSX), TIP_XLSX)
     groups_after, _notes = tip_parse(sheet_matrix(check_ws), fault_col)
@@ -242,7 +245,7 @@ COMMANDS = {
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=tuple(COMMANDS))
-    parser.add_argument("--dry-run", action="store_true", help="只打印将要做什么,不写文件")
+    parser.add_argument("--dry-run", action="store_true", help="print what would be done without writing files")
     args = parser.parse_args()
     self_check()
     COMMANDS[args.command](args.dry_run)

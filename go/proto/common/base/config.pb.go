@@ -680,6 +680,7 @@ type GameConfig struct {
 	// **整段或单键缺失时加载器显式取默认**:standalone、种子 127.0.0.1:6379、不认证(同 Go 各服务 ControlRedis 的缺省);
 	// 口令可被环境变量 CONTROL_REDIS_PASSWORD 覆盖。
 	ControlRedis  *GameConfig_RedisClusterConfig `protobuf:"bytes,12,opt,name=control_redis,json=controlRedis,proto3" json:"control_redis,omitempty"`
+	CosmeticGift  *GameConfig_CosmeticGiftConfig `protobuf:"bytes,13,opt,name=cosmetic_gift,json=cosmeticGift,proto3" json:"cosmetic_gift,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -752,6 +753,13 @@ func (x *GameConfig) GetAuditSnapshot() *GameConfig_AuditSnapshotConfig {
 func (x *GameConfig) GetControlRedis() *GameConfig_RedisClusterConfig {
 	if x != nil {
 		return x.ControlRedis
+	}
+	return nil
+}
+
+func (x *GameConfig) GetCosmeticGift() *GameConfig_CosmeticGiftConfig {
+	if x != nil {
+		return x.CosmeticGift
 	}
 	return nil
 }
@@ -940,6 +948,54 @@ func (x *GameConfig_AuditSnapshotConfig) GetSamplePerMille() uint32 {
 	return 0
 }
 
+// 好友外观赠礼的区服发行开关(策划 M-8;docs/design/fair-monetization-v2-asset-seams.md §6.11),只有 scene 读。yaml 键名 cosmetic_gift。
+// 缺段、缺键都是 false = 本区不收送礼请求、客户端不显示赠礼入口:无版号的区漏配也不会开。
+// K8s 的 node-config 按区写明取值(zones 配置的 cosmeticGiftSendEnabled,缺省关;all-up 与 zone-up 都从那里取),
+// 不从 bin/etc/game_config.yaml 复制;那份文件里的值只管本机开发。
+type GameConfig_CosmeticGiftConfig struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SendEnabled   bool                   `protobuf:"varint,1,opt,name=send_enabled,json=sendEnabled,proto3" json:"send_enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GameConfig_CosmeticGiftConfig) Reset() {
+	*x = GameConfig_CosmeticGiftConfig{}
+	mi := &file_proto_common_base_config_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GameConfig_CosmeticGiftConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GameConfig_CosmeticGiftConfig) ProtoMessage() {}
+
+func (x *GameConfig_CosmeticGiftConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_common_base_config_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GameConfig_CosmeticGiftConfig.ProtoReflect.Descriptor instead.
+func (*GameConfig_CosmeticGiftConfig) Descriptor() ([]byte, []int) {
+	return file_proto_common_base_config_proto_rawDescGZIP(), []int{7, 3}
+}
+
+func (x *GameConfig_CosmeticGiftConfig) GetSendEnabled() bool {
+	if x != nil {
+		return x.SendEnabled
+	}
+	return false
+}
+
 var File_proto_common_base_config_proto protoreflect.FileDescriptor
 
 const file_proto_common_base_config_proto_rawDesc = "" +
@@ -999,7 +1055,7 @@ const file_proto_common_base_config_proto_rawDesc = "" +
 	"\vgrpc_client\x18\x15 \x01(\v2\x11.GrpcClientConfigR\n" +
 	"grpcClient\x12(\n" +
 	"\atracing\x18\x19 \x01(\v2\x0e.TracingConfigR\atracing\x124\n" +
-	"\x16content_guard_optional\x18\x1a \x01(\bR\x14contentGuardOptionalJ\x04\b\x14\x10\x15R\x16audit_topic_generation\"\xec\x05\n" +
+	"\x16content_guard_optional\x18\x1a \x01(\bR\x14contentGuardOptionalJ\x04\b\x14\x10\x15R\x16audit_topic_generation\"\xea\x06\n" +
 	"\n" +
 	"GameConfig\x12&\n" +
 	"\x0fscene_node_type\x18\x01 \x01(\rR\rsceneNodeType\x12\x17\n" +
@@ -1008,7 +1064,8 @@ const file_proto_common_base_config_proto_rawDesc = "" +
 	"\fplayer_redis\x18\t \x01(\v2\x1e.GameConfig.RedisClusterConfigR\vplayerRedis\x12F\n" +
 	"\x0eaudit_snapshot\x18\n" +
 	" \x01(\v2\x1f.GameConfig.AuditSnapshotConfigR\rauditSnapshot\x12C\n" +
-	"\rcontrol_redis\x18\f \x01(\v2\x1e.GameConfig.RedisClusterConfigR\fcontrolRedis\x1aZ\n" +
+	"\rcontrol_redis\x18\f \x01(\v2\x1e.GameConfig.RedisClusterConfigR\fcontrolRedis\x12C\n" +
+	"\rcosmetic_gift\x18\r \x01(\v2\x1e.GameConfig.CosmeticGiftConfigR\fcosmeticGift\x1aZ\n" +
 	"\x12RedisClusterConfig\x12\x12\n" +
 	"\x04mode\x18\x01 \x01(\tR\x04mode\x12\x14\n" +
 	"\x05seeds\x18\x02 \x03(\tR\x05seeds\x12\x1a\n" +
@@ -1019,7 +1076,9 @@ const file_proto_common_base_config_proto_rawDesc = "" +
 	"\x13AuditSnapshotConfig\x12#\n" +
 	"\rlogin_enabled\x18\x01 \x01(\bR\floginEnabled\x12%\n" +
 	"\x0elogout_enabled\x18\x02 \x01(\bR\rlogoutEnabled\x12(\n" +
-	"\x10sample_per_mille\x18\x03 \x01(\rR\x0esamplePerMilleJ\x04\b\a\x10\bJ\x04\b\v\x10\fR\n" +
+	"\x10sample_per_mille\x18\x03 \x01(\rR\x0esamplePerMille\x1a7\n" +
+	"\x12CosmeticGiftConfig\x12!\n" +
+	"\fsend_enabled\x18\x01 \x01(\bR\vsendEnabledJ\x04\b\a\x10\bJ\x04\b\v\x10\fR\n" +
 	"zone_redisR\x13scene_control_redisB\x13Z\x11proto/common/baseb\x06proto3"
 
 var (
@@ -1034,7 +1093,7 @@ func file_proto_common_base_config_proto_rawDescGZIP() []byte {
 	return file_proto_common_base_config_proto_rawDescData
 }
 
-var file_proto_common_base_config_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_proto_common_base_config_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_proto_common_base_config_proto_goTypes = []any{
 	(*ServiceConfig)(nil),                  // 0: ServiceConfig
 	(*KafkaConfig)(nil),                    // 1: KafkaConfig
@@ -1048,6 +1107,7 @@ var file_proto_common_base_config_proto_goTypes = []any{
 	(*GameConfig_RedisClusterConfig)(nil),  // 9: GameConfig.RedisClusterConfig
 	(*GameConfig_PlayerInboxConfig)(nil),   // 10: GameConfig.PlayerInboxConfig
 	(*GameConfig_AuditSnapshotConfig)(nil), // 11: GameConfig.AuditSnapshotConfig
+	(*GameConfig_CosmeticGiftConfig)(nil),  // 12: GameConfig.CosmeticGiftConfig
 }
 var file_proto_common_base_config_proto_depIdxs = []int32{
 	2,  // 0: IdSegmentConfig.kinds:type_name -> IdSegmentKindConfig
@@ -1061,11 +1121,12 @@ var file_proto_common_base_config_proto_depIdxs = []int32{
 	9,  // 8: GameConfig.player_redis:type_name -> GameConfig.RedisClusterConfig
 	11, // 9: GameConfig.audit_snapshot:type_name -> GameConfig.AuditSnapshotConfig
 	9,  // 10: GameConfig.control_redis:type_name -> GameConfig.RedisClusterConfig
-	11, // [11:11] is the sub-list for method output_type
-	11, // [11:11] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	12, // 11: GameConfig.cosmetic_gift:type_name -> GameConfig.CosmeticGiftConfig
+	12, // [12:12] is the sub-list for method output_type
+	12, // [12:12] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_proto_common_base_config_proto_init() }
@@ -1079,7 +1140,7 @@ func file_proto_common_base_config_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_common_base_config_proto_rawDesc), len(file_proto_common_base_config_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

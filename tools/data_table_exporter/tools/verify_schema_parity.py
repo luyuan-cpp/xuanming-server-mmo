@@ -85,14 +85,14 @@ def _already_migrated(xlsx: Path, cfg, schema_dir: Path) -> bool:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="新旧两条 schema 路径的等价性对拍")
+    ap = argparse.ArgumentParser(description="Parity comparison of the old and new schema paths.")
     ap.add_argument("config", nargs="?", default=None)
     ap.add_argument("--only", action="append", default=None)
     ap.add_argument("--schema-dir", default=None)
     ap.add_argument("--require-all", action="store_true",
-                    help="要求每一张表都已经有权威 schema,缺一张即失败")
-    ap.add_argument("--protoc", default=None, help="protoc 路径,缺省用仓内自带的那个")
-    ap.add_argument("--no-lint", action="store_true", help="跳过 protoc 语法校验")
+                    help="require every table to already have an authoritative schema; fail if any one is missing")
+    ap.add_argument("--protoc", default=None, help="path to protoc; defaults to the one bundled in the repository")
+    ap.add_argument("--no-lint", action="store_true", help="skip the protoc syntax check")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args(argv)
 
@@ -121,7 +121,7 @@ def main(argv: list[str] | None = None) -> int:
             continue
         old = read_table(xlsx, cfg)
         if old is None:
-            failures[xlsx.name] = ["旧路 read_table 返回 None"]
+            failures[xlsx.name] = ["old path: read_table returned None"]
             continue
         if args.only and old.name not in args.only:
             continue
@@ -134,7 +134,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             new = build_table_schema(proto, xlsx, check_positional=True)
         except Exception as exc:
-            failures[old.name] = ["新路构造失败:%s" % exc]
+            failures[old.name] = ["new path: cannot build the table schema: %s" % exc]
             continue
         d = diff(old, new)
         if d:
@@ -144,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
             logger.info("OK   %-24s %d physical columns", old.name, len(old.columns))
 
     for name in sorted(set(args.only or []) - seen):
-        failures[name] = ["--only 指定的表不存在"]
+        failures[name] = ["the table given with --only does not exist"]
 
     for name, msgs in failures.items():
         logger.error("FAIL %s", name)

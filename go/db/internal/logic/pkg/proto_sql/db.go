@@ -146,8 +146,12 @@ func NewMysqlConfig() *mysql.Config { return newMysqlConfig() }
 //
 // 会话级锁等待要短于读超时:客户端读超时撤不回已经发出的语句,让服务端先以 1205 中止排队中的语句,
 // 超时之后才不会留下事后生效的在途写。这一层只是缩小窗口,不是栅栏;挡旧写要靠条件写。
+//
+// 参数由驱动在本地拼进语句,一条语句一次往返(理由见 shared/authoritysql 的 poolConfig,连接字符集由它的 pin 钉死)。
+// 存档内容按 []byte 绑定,拼出来是 _binary 字面量,写进 BLOB 列的字节不变。
 func newServiceMysqlConfig() *mysql.Config {
 	myCnf := newMysqlConfig()
+	myCnf.InterpolateParams = true
 	db := config.AppConfig.ServerConfig.Database
 	myCnf.Timeout = positiveSeconds(db.DialTimeoutSeconds)
 	myCnf.ReadTimeout = positiveSeconds(db.ReadTimeoutSeconds)

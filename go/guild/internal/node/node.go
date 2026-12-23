@@ -56,8 +56,8 @@ func NewNode(nodeType uint32, ip string, port uint32) (*Node, error) {
 	}
 
 	cfg := config.AppConfig
-	// keepalive:续租流与重注册不会卡在半开连接上(etcdwatch 包注释,R1)。
-	client, err := clientv3.New(etcdwatch.WithKeepAlive(clientv3.Config{
+	// WithFailover:续租流与重注册不会卡在坏掉的 etcd 成员上(etcdwatch 包注释,R1)。
+	client, err := clientv3.New(etcdwatch.WithFailover(clientv3.Config{
 		Endpoints:   cfg.Registry.Etcd.Hosts,
 		DialTimeout: cfg.Registry.Etcd.DialTimeout,
 	}))

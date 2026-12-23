@@ -218,9 +218,9 @@ func ConfigFromEnv(getenv func(string) string) (Config, error) {
 
 const etcdDialTimeout = 5 * time.Second
 
-// Dial 建 etcd 客户端。工具和 Watcher 共用。
+// Dial 给命令行工具和一次性读建 etcd 客户端。只开 keepalive:tools/dbmove 由运维在集群外面跑,不能同步成员列表
+// (etcdwatch.WithKeepAlive)。常驻进程的 Watcher 自己建(Start)。
 func Dial(cfg Config) (*clientv3.Client, error) {
-	// keepalive:映射 watch 已带 RequireLeader 与周期全量,再补上半开连接的探测(etcdwatch 包注释)。
 	return clientv3.New(etcdwatch.WithKeepAlive(clientv3.Config{Endpoints: cfg.EtcdHosts, DialTimeout: etcdDialTimeout}))
 }
 

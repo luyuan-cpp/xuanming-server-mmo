@@ -181,8 +181,9 @@ kubectl --context $ctx -n $ns exec etcd-0 -- etcdctl endpoint status --cluster -
   docker --context desktop-linux compose -f deploy/docker-compose.yml up -d --force-recreate etcd
   ```
 - **重建 = 重启本机 etcd,应与整栈重启一起做**:先停本机开发栈的 C++ / Go / Java 进程,重建 etcd,再整栈起(启动脚本的上述规则就是为此)。
-  C++ etcd 流重建(`docs/design/grpc-muduo-transport.md` §10.2 第 2 批)还没有运行证据,单独重启 etcd 可能让在跑的 C++ 节点进入
-  约 181s 一轮的失租重注册循环。
+  2026-12-22 订正:这里原来写「C++ etcd 流重建还没有运行证据,单独重启可能进入约 181s 一轮的失租重注册循环」。现在有了:
+  2026-12-17 etcd 停顿那次,三台 C++ 节点的流都自己重建,登记没丢(`docs/design/grpc-muduo-transport.md` §13.10)。规则不变,
+  理由换成:etcd 停着的时候谁都续不上租约,超过 30 秒场景服就进入「身份不确认」,超过 60 秒登记过期、玩家全部断开重连。
 - 核对生效:
 
   ```powershell

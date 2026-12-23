@@ -184,6 +184,7 @@ func TestMySQLPinSendsNoTiDBStatements(t *testing.T) {
 		}
 	}
 	wantSet := map[string]bool{
+		"SET NAMES utf8mb4":                                  false,
 		"SET SESSION autocommit=1":                           false,
 		"SET SESSION transaction_isolation='READ-COMMITTED'": false,
 		"SET SESSION sql_mode='STRICT_TRANS_TABLES'":         false,

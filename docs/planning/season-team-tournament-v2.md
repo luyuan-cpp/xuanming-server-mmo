@@ -81,7 +81,7 @@ V1 已完整打通「跨区自由建队报名 → 7 天宽窗海选 → 2/4/8/16
      - `4`：「配合无间」
      - `5`：「逆转乾坤」
      - `6`：「一战封神」
-   - 协议承载在 `MatchService`（`SendTournamentSpectateCheer` / `GetTournamentSpectateCheer`），天然覆盖 L0 直连、L1 Gate 中继与 L2 全服广播三档观众（无需开放 `BattleClientPlayer` 上行）；服务端按 `(battle_id, player_id)` 实施 5 秒冷却限流，并维护权威双边人气计数 `count_a / count_b` 与有界近期喝彩环形队列（带递增 `seq` 防重复飘字）。
+   - 协议承载在 `MatchService`（`SendTournamentSpectateCheer` / `GetTournamentSpectateCheer`），天然覆盖 L0 直连、L1 Gate 中继与 L2 全服广播三档观众（无需开放 `BattleClientPlayer` 上行）；服务端按 `(battle_id, player_id)` 实施 5 秒冷却限流，并维护权威双边人气计数 `count_a / count_b` 与有界近期喝彩环形队列（带递增 `seq` 防重复飘字）。（2026-12-13 修订：计数、冷却与近期队列原来存在单个 match 副本的内存里，换副本就看到另一份人气、也能躲开冷却；现在都存 match 私有 Redis，各副本共用，冷却由 Redis 判。2026-12-18 补上本局参战者不能发喝彩。见 [本地化设计](../design/localization-ui-text-system.md) §8.5、§8.6。）
 
 ### 2.4 模块 D：报名期「战队热身约战（零积分 3v3 切磋）」（零新 UI 阻塞）
 
@@ -111,7 +111,7 @@ V1 已完整打通「跨区自由建队报名 → 7 天宽窗海选 → 2/4/8/16
 
 | 潜在漏洞 / 风险 | 攻击或故障场景 | 闭环对策 |
 |---|---|---|
-| **BO3 局间恶意拖延 / 假掉线** | 领先一局的队伍在局间 60 秒故意不点确认，试图卡死赛程 | 服务端记 `intermission_deadline_ms = now + 60s`，到点由 5 秒驱动器按上局合法阵容自动拉战；若某方全员离线导致备战失败超过 2 次，该局直接判负 |
+| **BO3 局间恶意拖延 / 假掉线** | 领先一局的队伍在局间 60 秒故意不点确认，试图卡死赛程 | 服务端记 `intermission_deadline_ms = now + 60s`，到点由 5 秒驱动器按上局合法阵容自动拉战；若某方全员离线导致备战失败超过 2 次，该局直接判负（2026-12-19 修订：改为过了下一局开局时刻 30 秒，仍只有一方凑不齐探测有效、没被别的对局占着的阵容，那一方这一局判负；两方都凑不齐不判，到本场截止按已打的胜场裁决。见 [V1 9.10](season-team-tournament-v1.md)） |
 | **BO3 战果重复投递** | Kafka 重投同一场 `battle_id` 导致胜场被加两次（1:0 变 2:0） | 新增 `match_tournament_match_game(match_id, game_index, battle_id)` 唯一键按 `battle_id` 幂等去重；`ApplyBattleResult` 先查该 `battle_id` 是否已落账再递增 `wins_a/wins_b` |
 | **主城观道每日刷礼** | 跨零点并发连点或换线重领每日观道绑定礼 | 每日领奖状态归属玩家表 `last_tournament_worship_day`（UTC+8 `YYYYMMDD`）+ 玩家单线程 ECS/事务原子 CAS，同一天绝不双发；`worship_count` 异步累加只做荣耀计数 |
 | **观战喝彩刷屏打爆 Gate** | 数千观众连点预设短语造成广播风暴 | 观众个人 5 秒令牌桶限流 + `battle` 房间内每 500ms 聚合一次快照（单帧上限 6 条弹幕 + 累计计数），带宽恒定 O(1) 封顶 |

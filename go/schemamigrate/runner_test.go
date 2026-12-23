@@ -27,6 +27,8 @@ type fakeTable struct {
 	columns    []fakeColumn
 	primaryKey []string
 	indexes    []string
+	// indexColumns 是每条索引(含唯一键)的列,键为索引名。
+	indexColumns map[string][]string
 	// 哈希分区列与分区数;只有自称 TiDB 的假库会从建表语句的可执行注释里读出来。
 	partitionColumn string
 	partitions      int64
@@ -193,7 +195,9 @@ func (f *fakeMySQL) statisticsRowsLocked() *dbtest.Rows {
 			rows.Values = append(rows.Values, []driver.Value{name, "PRIMARY", pk})
 		}
 		for _, idx := range tbl.indexes {
-			rows.Values = append(rows.Values, []driver.Value{name, idx, "x"})
+			for _, col := range tbl.indexColumns[idx] {
+				rows.Values = append(rows.Values, []driver.Value{name, idx, col})
+			}
 		}
 	}
 	return rows
@@ -206,7 +210,7 @@ func (f *fakeMySQL) createTableLocked(ddl string) {
 	if _, exists := f.tables[name]; exists {
 		return
 	}
-	tbl := &fakeTable{}
+	tbl := &fakeTable{indexColumns: map[string][]string{}}
 	for _, line := range lines[1:] {
 		switch {
 		case strings.HasPrefix(line, "  PRIMARY KEY ("):
@@ -214,7 +218,12 @@ func (f *fakeMySQL) createTableLocked(ddl string) {
 				tbl.primaryKey = append(tbl.primaryKey, id[1])
 			}
 		case strings.HasPrefix(line, "  INDEX `"), strings.HasPrefix(line, "  UNIQUE KEY `"):
-			tbl.indexes = append(tbl.indexes, fakeIdentRe.FindStringSubmatch(line)[1])
+			ids := fakeIdentRe.FindAllStringSubmatch(line, -1)
+			index := ids[0][1]
+			tbl.indexes = append(tbl.indexes, index)
+			for _, id := range ids[1:] {
+				tbl.indexColumns[index] = append(tbl.indexColumns[index], id[1])
+			}
 		case strings.HasPrefix(line, "  `"):
 			id := fakeIdentRe.FindStringSubmatch(line)[1]
 			def := strings.TrimPrefix(line, "  `"+id+"` ")
@@ -875,10 +884,12 @@ func TestHashPartitionsAreValidatedBeforeTouchingTheDatabase(t *testing.T) {
 		"table not in the list":       {"nope": {Column: "player_id", Count: 64}},
 		"column not in the key":       {"match_ticket": {Column: "state", Count: 64}},
 		"fewer than two partitions":   {"match_ticket": {Column: "player_id", Count: 1}},
-		"table carries a unique key":  {"trade_receipt": {Column: "receipt_id", Count: 64}},
-		"one good table, one missing": {"match_ticket": {Column: "player_id", Count: 64}, "nope": {Column: "player_id", Count: 64}},
+		"unique key lacks the column": {"trade_receipt": {Column: "receipt_id", Count: 64}},
+		// op_id 在主键里、不在唯一键 (player_id, stream, seq) 里:同一个流水号能落进两个分区,唯一键就守不住了。
+		"column only in the primary key": {"mail_asset_op": {Column: "op_id", Count: 64}},
+		"one good table, one missing":    {"match_ticket": {Column: "player_id", Count: 64}, "nope": {Column: "player_id", Count: 64}},
 	} {
-		opts := testOpts(t, ticketTable().build(t), receiptTable().build(t))
+		opts := testOpts(t, ticketTable().build(t), receiptTable().build(t), assetOpTable().build(t))
 		opts.HashPartitions = partitions
 		if report, err := Up(context.Background(), db, opts); err == nil || ExitCode(report, err) != ExitFailed {
 			t.Errorf("%s: must be refused, report=%+v err=%v", name, report, err)
@@ -886,6 +897,29 @@ func TestHashPartitionsAreValidatedBeforeTouchingTheDatabase(t *testing.T) {
 	}
 	if n := len(rec.Statements()); n != 0 {
 		t.Fatalf("a wrong declaration must be refused before touching the database, got %d statements", n)
+	}
+}
+
+// 带唯一键的表也能分区,只要唯一键含分区列(TiDB 的约束就是这一条)。资产指令表靠它按 player_id 分区。
+func TestHashPartitionAllowsUniqueKeyContainingTheColumn(t *testing.T) {
+	ctx := context.Background()
+	f := newFakeMySQL(testDatabase)
+	f.tidbPKTypes = map[string]string{}
+	db, _ := openFake(t, f)
+	opts := testOpts(t, assetOpTable().build(t))
+	opts.HashPartitions = map[string]HashPartition{"mail_asset_op": {Column: "player_id", Count: 64}}
+
+	report, err := Up(ctx, db, opts)
+	if err != nil || ExitCode(report, err) != ExitOK || len(report.Statements) != 1 ||
+		!containsAll(report.Statements[0], "PRIMARY KEY (`op_id`,`player_id`)", "UNIQUE KEY `uk_mail_asset_op` (`player_id`,`stream`,`seq`)") ||
+		!strings.HasSuffix(report.Statements[0], " /*T! PARTITION BY HASH(`player_id`) PARTITIONS 64 */") {
+		t.Fatalf("a unique key that contains the partitioning column must not block partitioning: report=%+v err=%v", report, err)
+	}
+	if got := f.tables["mail_asset_op"].partitions; got != 64 {
+		t.Fatalf("partitions = %d, want 64", got)
+	}
+	if plan, err := Plan(ctx, db, opts); err != nil || !plan.Clean() {
+		t.Fatalf("the partitioned table must pass the startup check: report=%+v err=%v", plan, err)
 	}
 }
 

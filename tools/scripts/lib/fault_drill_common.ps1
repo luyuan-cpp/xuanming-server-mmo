@@ -216,16 +216,19 @@ function Get-FaultDrillEnterFailure {
 }
 
 # 场景 1:强杀场景服与 scene_manager,重启完立刻进场。
-#   通过:一次进场成功;login 替这名玩家等过(scene_manager 回可重试的拒绝,login 在服务端等着重发);
-#         scene_manager 为这名玩家走了「原节点号被新进程顶替、屏障已过」的放行。
-#   没走到:scene_manager 没有那条放行日志(新场景服没拿回原节点号,或位置已经被清掉),或 login 没等过(进场时屏障已经过了),
+#   通过:网关断开了 hold 腿(场景服没了,留着连接的真实客户端会一直停在冻住的画面上);一次进场成功;login 替这名玩家等过,
+#         等的是下面两样之一,背后是同一道再入屏障:
+#           path=owner-replaced:scene_manager 回可重试的拒绝,屏障过后走了「原节点号被新进程顶替」的放行;
+#           path=session-cleanup:hold 腿的断线租约先到期,清理时 scene_manager 因屏障没过保留了位置,login 等它清完。
+#   没走到:两样都没有(新场景服没拿回原节点号,或进场时屏障已经过了、位置已经被清掉),
 #           这次演练没碰到 2026-12-09 事故的那条路径。
-# LoginEvents / SceneManagerEvents 由调用方截到 enter-once 腿启动之后(不含 hold 腿自己的登录)。
+# LoginEvents 由调用方截到 enter-once 腿启动之后(不含 hold 腿自己的登录);GateEvents / SceneManagerEvents 截到杀场景服之后。
 function Get-FaultDrillSceneRestartVerdict {
     param(
         [Parameter(Mandatory)][string]$PlayerId,
         [AllowNull()]$EnterResult,
         [AllowNull()][Nullable[int]]$EnterExitCode,
+        [Parameter(Mandatory)][AllowNull()][AllowEmptyCollection()][object[]]$GateEvents,
         [AllowNull()][AllowEmptyCollection()][object[]]$LoginEvents,
         [AllowNull()][AllowEmptyCollection()][object[]]$SceneManagerEvents
     )
@@ -234,6 +237,9 @@ function Get-FaultDrillSceneRestartVerdict {
     $failures.AddRange([string[]](Get-FaultDrillEnterFailure -PlayerId $PlayerId -EnterResult $EnterResult -EnterExitCode $EnterExitCode -LoginEvents $LoginEvents))
 
     $id = [regex]::Escape($PlayerId)
+    if (@(Select-FaultDrillLogEvent -Events $GateEvents -Pattern "\[SceneEntry\] scene node is gone and no new route arrived, .* player_id=$id(\D|$)").Count -eq 0) {
+        $failures.Add("the gate never closed the connection of player $PlayerId after its scene node was gone: a real client would be stuck on a frozen picture")
+    }
     # 「屏障从现在起算」是修复之前的行为:scene_manager 重启后看不到原持有实例何时消失,把屏障起点记成第一次有人来进场的时刻。
     # login 会替玩家等,它再回来时玩家只觉得进场慢了些、照样一次进去,只有这里抓得到。
     foreach ($logEvent in @(Select-FaultDrillLogEvent -Events $SceneManagerEvents -Pattern "reentry barrier .* starts now: player=$id(\D|$)")) {
@@ -242,17 +248,21 @@ function Get-FaultDrillSceneRestartVerdict {
 
     $replaced = @(Select-FaultDrillLogEvent -Events $SceneManagerEvents -Pattern "\[OwnerReplaced\] Location owner process was replaced .* treating as unowned: player=$id(\D|$)")
     $dead = @(Select-FaultDrillLogEvent -Events $SceneManagerEvents -Pattern "Location owner node confirmed dead .* treating as unowned: player=$id(\D|$)")
-    $path = if ($replaced.Count -gt 0) { 'owner-replaced' } elseif ($dead.Count -gt 0) { 'owner-dead' } else { 'none' }
+    $waitedForScene = @(Select-FaultDrillLogEvent -Events $LoginEvents -Pattern "\[enter-scene\] scene_manager asked for a later resend of EnterScene; waiting: player=$id(\D|$)")
+    $waitedForCleanup = @(Select-FaultDrillLogEvent -Events $LoginEvents -Pattern "\[enter-session\] previous session cleanup is still pending, waiting before redoing the commit: player=$id(\D|$)")
+    $cleanupKept = @(Select-FaultDrillLogEvent -Events $SceneManagerEvents -Pattern "\[LeaveRelease\] keeping location until the holder releases: player=$id(\D|$)")
+    $path = if ($replaced.Count -gt 0) { 'owner-replaced' } elseif ($dead.Count -gt 0) { 'owner-dead' }
+        elseif ($waitedForCleanup.Count -gt 0 -and $cleanupKept.Count -gt 0) { 'session-cleanup' } else { 'none' }
     if ($path -eq 'owner-dead') {
         $inconclusive.Add('scene_manager released the location through the owner-dead path: the restarted scene node did not take back the old node id, so the owner-replaced barrier was not exercised')
     } elseif ($path -eq 'none') {
         $inconclusive.Add("scene_manager has no 'treating as unowned' line for player $PlayerId`: the location was already cleared before the enter, so no reentry barrier was exercised")
     }
-    $waited = @(Select-FaultDrillLogEvent -Events $LoginEvents -Pattern "\[enter-scene\] scene_manager asked for a later resend of EnterScene; waiting: player=$id(\D|$)")
-    if ($waited.Count -eq 0) {
-        $inconclusive.Add("login never waited for scene_manager on behalf of player $PlayerId`: the reentry barrier had already elapsed when the robot entered, so the server-side wait was not exercised")
+    $loginWaited = $waitedForScene.Count -gt 0 -or $waitedForCleanup.Count -gt 0
+    if (-not $loginWaited) {
+        $inconclusive.Add("login never waited on behalf of player $PlayerId`: the reentry barrier had already elapsed when the robot entered, so the server-side wait was not exercised")
     }
-    $facts = @{ path = $path; login_waited = ($waited.Count -gt 0) }
+    $facts = @{ path = $path; login_waited = $loginWaited }
     if ($null -ne $EnterResult) { $facts.enter_elapsed_ms = $EnterResult.elapsed_ms }
     New-FaultDrillVerdict -Failures $failures.ToArray() -Inconclusive $inconclusive.ToArray() -Facts $facts
 }
@@ -305,8 +315,8 @@ function Get-FaultDrillGateOrphanLeaseVerdict {
 # 为 after,没有为 during,没有局被提前作废为 before。
 # 期望:
 #   after / during:match 记了该实例 confirmed gone 与这一局 aborted early;作废不晚于就绪后 AbortDeadlineSeconds
-#     (during 且 match 也重启时再加 WorkLeaseSeconds:恢复要等这一局的工作租约到期);作废后 RequeueDeadlineSeconds 内
-#     开出新的一局,并且正常打完;
+#     (during 且 match 也重启时再加 WorkLeaseSeconds:恢复要等这一局的工作租约到期);作废且就绪之后
+#     RequeueDeadlineSeconds 内开出新的一局,并且正常打完;
 #   during 另要求:故障点那一局在 match 里没有开战成功的记录(应答没发出去,match 不能当它开战成功);
 #   before:就绪后 RequeueDeadlineSeconds 内开出一局并正常打完。
 #   任何落点:开战成功的局要么正常打完、要么被提前作废(否则就是冻到权威截止);match 不得撤回已确认的结论。
@@ -420,10 +430,12 @@ function Get-FaultDrillBattleCrashVerdict {
             $failures.Add("battle $($target.Id) was aborted early ${abortAfterReady}s after the restarted servers were ready, limit ${limit}s")
         }
         if ($null -ne $finishedStart) {
-            $requeue = [math]::Round(($finishedStart.Time - $target.Time).TotalSeconds, 1)
+            # 作废可以早于就绪(死战斗服的登记几秒就被同机别的节点撤掉),那段时间没有战斗服,开不出局:从两者里晚的那个算。
+            $canRequeueAt = if ($target.Time -gt $ReadyAt) { $target.Time } else { $ReadyAt }
+            $requeue = [math]::Round(($finishedStart.Time - $canRequeueAt).TotalSeconds, 1)
             $facts.requeue_s = $requeue
             if ($requeue -gt $RequeueDeadlineSeconds) {
-                $failures.Add("the participant needed ${requeue}s after the abort to start a new battle, limit ${RequeueDeadlineSeconds}s (is the dead battle registration still being picked?)")
+                $failures.Add("the participant needed ${requeue}s to start a new battle, counted from the later of the abort and the servers being ready, limit ${RequeueDeadlineSeconds}s (is the dead battle registration still being picked?)")
             }
         }
     }
@@ -631,10 +643,11 @@ function Wait-FaultDrillCondition {
     }
 }
 
-# 等被杀节点的旧注册从注册中心消失(节点租约自然过期,本机最长 180 秒)。不 revoke:要演练的就是没人替它收尾。
+# 等被杀节点的旧注册从注册中心消失:同机还活着的 C++ 节点几秒内就会撤掉它(docs/design/cross-zone-scene-travel.md §11.9),
+# 撤不掉时等租约过期,最长 60 秒(NodeTTLSeconds)。脚本自己不 revoke:要演练的就是没人替它收尾。
 # 等它消失,新进程才会拿回原来的节点号。OldUuids 是杀之前记下的那批注册。
 function Wait-FaultDrillRegistrationExpired {
-    param([Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][int]$Zone, [string[]]$OldUuids = @(), [int]$TimeoutSeconds = 240)
+    param([Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][int]$Zone, [string[]]$OldUuids = @(), [int]$TimeoutSeconds = 120)
     Write-Host "[fault-drill] waiting for the old $Name registration to expire from etcd (up to ${TimeoutSeconds}s)..."
     $gone = Wait-FaultDrillCondition -TimeoutSeconds $TimeoutSeconds -PollMilliseconds 2000 -Condition {
         $left = @(Get-FaultDrillRegisteredNode -Name $Name -Zone $Zone | Where-Object { $_.Uuid -in $OldUuids })

@@ -66,7 +66,7 @@
 | #21, #149, #213 | Graceful shutdown / GracefulShutdown | `cpp/libs/engine/core/node/system/node/node.cpp`, `cpp/nodes/scene/main.cpp`, `gm_admin.proto` |
 | #93, #95, #166 | Server-initiated player disconnect + forceClose on per-player traffic > 2 MB | `cpp/nodes/gate/handler/rpc/client_message_processor.cpp`, `gate_client_high_water_mark.md` |
 | #109 | Stack trace / log fast diagnosis | `cpp/libs/engine/core/utils/debug/stacktrace_system.h` (boost::stacktrace) + signal handler |
-| #123 | Lock-free multi-thread message queue | `DoubleBufferQueue` + Kafka per-partition (`go/db/internal/kafka/key_ordered_consumer.go`) |
+| #123 | Lock-free multi-thread message queue | muduo `EventLoop::queueInLoop` (lock held only to append and to swap out the batch, not while running it) + Kafka per-partition (`go/db/internal/kafka/key_ordered_consumer.go`) |
 | #132 | Prometheus alerting | `deploy/k8s/scene-manager-alerts.yaml` three-tier alerts |
 | #135 | Tables store IDs not pointers | clang-tidy plugin + `config_id` table lookup |
 | #111 | Traffic profiling | `traffic_statistics.h` + Go `grpcstats/collector.go` |
@@ -141,7 +141,7 @@ These are **the most worthwhile next investments** — design doc exists / skele
 | **#51/#139/#241** | National mourning day / maintenance auto time-shift for activities | `activity_maintenance_auto_shift.md` exists; code layer not wired up |
 | **#76/#75** | Message tamper detection | adler32 checksum in place; HMAC signature missing |
 | **#97** | Unified RPC error `reason` field | `error_tip` table exists; call sites not fully covered |
-| **#106/#119** | Message priority queue | AOI priority + DoubleBufferQueue present; dedicated "priority message queue" missing |
+| **#106/#119** | Message priority queue | AOI priority present; dedicated "priority message queue" missing |
 | **#204/#226** | proto-compare-driven unified dirty-save | Currently manual dirty flags |
 | **#238/#242/#243/#280** | DB disconnect / incomplete save + save-before-load on scene exit | `player_lifecycle.cpp:376` has `// TODO: Only allow re-login after save completes` |
 | **#208** | Cross-scene-server player-to-player messaging | Design doc `cross_scene_player_messaging.md` has extensive TODO markers |
@@ -346,7 +346,7 @@ Pulled from ❌ Not done — infrastructure gaps that hurt when production break
 - **#108** Pb/db field oversize detection — `proto_field_checker.cpp` invoked in `scene_handler.cpp`
 - **#109** Stack trace / log fast localization — `cpp/libs/engine/core/utils/debug/stacktrace_system.h` (boost::stacktrace) + signal handler
 - **#111** Traffic profiling — `cpp/libs/engine/core/network/traffic_statistics.cpp` + `go/shared/grpcstats/collector.go`
-- **#123** Lock-free multithreaded message queue — `DoubleBufferQueue` + `go/db/internal/kafka/key_ordered_consumer.go` per-partition
+- **#123** Lock-free multithreaded message queue — muduo `EventLoop::queueInLoop` + `go/db/internal/kafka/key_ordered_consumer.go` per-partition
 - **#131** Load/save failure handling — `cpp/libs/services/scene/player/system/player_lifecycle.h::HandlePlayerAsyncLoadFailed/Saved`
 - **#132** Prometheus alerting — `deploy/k8s/scene-manager-alerts.yaml` critical/warning/info three tiers
 - **#135** Tables only store IDs — clang-tidy plugin + per-comp uses `config_id` (e.g. `mission_comp.h`)
@@ -508,7 +508,7 @@ Pulled from ❌ Not done — infrastructure gaps that hurt when production break
 | #106 | Message priority queue | Tier design + AOI priority | Standalone priority queue code | M | — |
 | #107 | Player DB tiered data | `player_database` + `player_database_1` comments split tables | Online/offline hot/cold tiering logic | L | — |
 | #113 | OOP vs algorithm-special-case (bag) | bag_system AddNonStackable / AddStackable | Explicit base class / docs | S | — |
-| #119 | Priority message queue | `DoubleBufferQueue` | Standalone priority queue | M | #106 |
+| #119 | Priority message queue | AOI priority | Standalone priority queue | M | #106 |
 | #122 | Optimize hot paths | `stress_test_probe.cpp` + `slg-performance-interview-qa.md` | Systematic hotspot tooling | M | — |
 | #133 | DB access throttling | DB pool MaxOpen/Idle + Kafka per-partition | Token-bucket guard | M | — |
 | #134 | Sync vs async events | entt::dispatcher + Kafka | Categorization doc | S | — |

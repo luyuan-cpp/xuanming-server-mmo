@@ -89,6 +89,12 @@ public final class RankedPresetTableComp {
         }
     }
 
+    public record Min_pvp_team_size(int value) {
+        public static Min_pvp_team_size from(RankedPresetTable row) {
+            return new Min_pvp_team_size(row.getMinPvpTeamSize());
+        }
+    }
+
     public record Skill_ids(List<Integer> values) {
         public static Skill_ids from(RankedPresetTable row) {
             return new Skill_ids(row.getSkillIdsList());

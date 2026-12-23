@@ -1,5 +1,6 @@
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -37,6 +38,13 @@ class BatchDismantleSkillBooksResponse;
 class AckCraftProxyDigestRequest;
 class AckCraftProxyDigestResponse;
 class SkillCraftMasterySnapshot;
+
+// 有客户端请求在等的那次目录现读(PlayerCraftSystem::ReadProxyStallForRequest)最多等多久。到时按没读到处理:摊位不可用。
+// 正常一次 HGET 是一毫秒上下;Redis 客户端在集群切换时会替一条命令重试到 10 秒(redis_slot_queues.h),请求等不了那么久。
+// 代工请求先读组队权威、最后读目录,两段时限之和(player_team.h kRosterReadForRequestDeadline 1500 + 本值 = 1800)
+// 必须小于 gate 场景 lane 的等待上限(nodes/gate/handler/rpc/client_scene_lane.h kMaxSceneLaneWait,2000),理由见那边的注释。
+// 本值同时是「名单最多旧多久」的上界:名单读在前,目录读完才派发。
+inline constexpr std::chrono::milliseconds kProxyStallReadForRequestDeadline{300};
 
 // 率土式分卷宗永久技能制书、轻量化手艺熟练度与主城原子代打摊位系统。
 // 只在 scene 逻辑线程调用；读路径不懒建 PlayerCraftComp；写路径接入 ClientRequestLedgerComp 幂等防重。
@@ -124,6 +132,39 @@ public:
     };
     // 没填的成员用生产实现补齐,传 {} 全部恢复生产实现。生产代码不调用。
     static void SetProxyReputationLedgerForTest(ProxyReputationLedger ledger);
+
+    // 摊位目录的写出口(docs/design/craft-proxy-offline-and-support-enhance.md §7「目录的写入要确认」)。
+    // 生产 = 控制集群 Redis Hash ProxyStallDirectoryKey 的 HSET / HDEL;单测经 SetProxyStallDirectoryWriterForTest 换成内存实现。
+    // stallBytes 是序列化好的 CraftProxyStallInfo;为空 = 删掉这名宗师的条目。
+    // 回 true 时 written 恰好调用一次:true = 确认写下了,false = 没写成或结果未知;回 false = 没发出去,written 不会被调用。
+    // 没确认的发布由本系统记着、每个刷新周期重发,写出口自己不用重试。只在 scene loop 线程调用。
+    using ProxyStallWriteDone = std::function<void(bool written)>;
+    using ProxyStallDirectoryWriter =
+        std::function<bool(uint64_t masterId, const std::optional<std::string>& stallBytes, ProxyStallWriteDone written)>;
+
+    // 为一条代工请求现读目录里一名宗师的条目(docs/design/craft-proxy-offline-and-support-enhance.md §8「下单现读目录」)。
+    // 入口(SceneHandler::ProcessClientPlayerMessage)在派发之前调,把结果装进 ProxyStallForRequest;下单只认那一份。
+    //   answered=true           目录给了结论:stall 是他挂着的摊位(已校验合法);目录里没有这名宗师、或条目不能用时为空
+    //   answered=false          没读到结论(没发出去、结果未知、Redis 拒绝、超过 kProxyStallReadForRequestDeadline),stall 为空
+    // done 恰好调用一次,可能在本函数返回之前。只在 scene loop 线程调用。
+    using ProxyStallReadDone = std::function<void(bool answered, std::optional<CraftProxyStallInfo> stall)>;
+    static void ReadProxyStallForRequest(uint64_t masterPlayerId, ProxyStallReadDone done);
+    // 目录的单条读出口。生产 = 控制集群 Redis Hash ProxyStallDirectoryKey 的 HGET;单测经
+    // SetProxyStallDirectoryReaderForTest 换成内存实现。回 true 时 answered 恰好调用一次(含义同上);
+    // 回 false = 没发出去,answered 不会被调用。期限由 ReadProxyStallForRequest 管,读出口自己不用计时。
+    using ProxyStallDirectoryReader = std::function<bool(uint64_t masterId, ProxyStallReadDone answered)>;
+    // 传 {} 恢复生产实现;同时丢掉还在等的读。生产代码不调用。
+    static void SetProxyStallDirectoryReaderForTest(ProxyStallDirectoryReader reader);
+    // 传 {} 恢复生产实现;同时清掉还没确认的发布。生产代码不调用。
+    static void SetProxyStallDirectoryWriterForTest(ProxyStallDirectoryWriter writer);
+    // 单测:照「整表读回,目录里此刻是这些摊位」的处理走一遍 —— 本节点在线宗师按实体对账,再整表换掉本节点的目录缓存。
+    static void ApplyProxyStallDirectoryReadForTest(const std::vector<CraftProxyStallInfo>& stalls);
+    // 单测:定时器每一拍开头做的事 —— 把还没确认的发布重发一遍。
+    static void ResendUnconfirmedProxyStallPublishesForTest();
+    // 买家找 masterPlayerId 代工时按哪份摊位条款成交。宗师在本节点且可写:实体此刻的摊位;
+    // 不在本节点:入口为这条请求现读的目录条目(ProxyStallForRequest),没读到就答 false,不看本节点的目录缓存。
+    // 宗师所在节点写不进目录的那段时间,别的节点读到的仍是旧条目;留着它的前提是「代工不消耗宗师任何东西」
+    // (docs/design/craft-proxy-offline-and-support-enhance.md §8.4 第 5 条)。给宗师加接单上限、体力之类之前先回去看那一条。
     static bool ResolveSharedProxyStall(uint64_t buyerPlayerId, uint64_t masterPlayerId,
                                         bool requireForge, bool requireScroll,
                                         CraftProxyStallInfo& out);

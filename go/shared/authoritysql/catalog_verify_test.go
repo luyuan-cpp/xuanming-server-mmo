@@ -49,6 +49,8 @@ type catalogFakeConn struct {
 	splitRows [][]driver.Value
 	// pkType 是 information_schema.tables 回的 TIDB_PK_TYPE;空串时回 CLUSTERED。
 	pkType string
+	// tableLayouts 是整库读布局(RequireEveryTableClustered)回的行:表名、表类型、TIDB_PK_TYPE。
+	tableLayouts [][]driver.Value
 }
 
 func (c *catalogFakeConn) ExecContext(_ context.Context, query string, _ []driver.NamedValue) (driver.Result, error) {
@@ -85,6 +87,9 @@ func (c *catalogFakeConn) QueryContext(_ context.Context, query string, args []d
 			c.attributeIDs = append(c.attributeIDs, stringValue(arg.Value))
 		}
 		return &catalogFakeRows{cols: []string{"COUNT(*)"}, rows: [][]driver.Value{{c.mergeDenied}}}, nil
+	}
+	if strings.Contains(query, "table_type") {
+		return &catalogFakeRows{cols: []string{"table_name", "table_type", "TIDB_PK_TYPE"}, rows: c.tableLayouts}, nil
 	}
 	if strings.Contains(query, "TIDB_PK_TYPE") {
 		pkType := c.pkType

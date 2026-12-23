@@ -388,6 +388,8 @@ message TravelPassSnapshot {
   uint32 active_pass_id = 33;
   // 全部可用及已参与的历史手记书架目录（按 sort_order 升序）。
   repeated TravelPassCatalogEntry bookshelf = 34;
+  // 把这一期的典藏送给好友的价（真实灵石）；0 = 现在不能送（停用、不在售卖期、不收真实灵石）。客户端照着显示、下单原样回传。
+  uint64 premium_gift_price_diamond = 35;
 }
 
 message GetTravelPassStateRequest {

@@ -90,6 +90,7 @@ func TestReserveGuildEmblemUnlock_OnePendingUnlockPerEmblem(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, finalized)
 	assert.NotZero(t, econUnlockedEmblemBits(t, f, guildID)&emblemBit, "到账置解锁位")
+	assert.Zero(t, econRecord(t, f, retry.OpID).GetReasonTipId(), "真的解锁了:不带原因,客户端才说「已解锁」")
 	again := econEmblemUnlock(t, 9_590_005, leader, guildID, emblem, 505, testNowMs+6)
 	_, err = f.econ.ReserveGuildEmblemUnlock(f.ctx, again)
 	require.ErrorIs(t, err, ErrGuildEmblemAlreadyUnlocked)
@@ -171,6 +172,8 @@ func econEmblemRefundOwedRows(t *testing.T, f econFixture, playerID uint64) []Em
 func TestFinalizeEmblemUnlock_ChargedAfterGuildDisbanded(t *testing.T) {
 	f := openEconomyFixture(t)
 	orphans := econCaptureOrphans(t)
+	var pushed []FinalizedOp
+	f.store.OnFinalized = func(_ context.Context, op FinalizedOp) { pushed = append(pushed, op) }
 	const (
 		guildID uint64 = 7592
 		leader  uint64 = 8592
@@ -194,8 +197,14 @@ func TestFinalizeEmblemUnlock_ChargedAfterGuildDisbanded(t *testing.T) {
 		assetop.StatusApplied, econAppliedResult(), testNowMs+101)
 	require.NoError(t, err)
 	require.True(t, finalized, "指令照常终结")
-	assert.Equal(t, pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_APPLIED, econRecord(t, f, unlock.OpID).GetStatus())
+	settled, found, err := f.econ.OpState(f.ctx, assetop.OpKey{OpID: unlock.OpID, PlayerID: leader})
+	require.NoError(t, err)
+	require.True(t, found)
+	assert.Equal(t, pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_APPLIED, settled.Status)
+	assert.Equal(t, constants.ErrGuildNotFound, settled.ReasonTipID, "回包读的就是这一处:带着没置上的原因,客户端不会说「已解锁」")
 	assert.Equal(t, []string{"emblem_unlock/guild_gone"}, orphans())
+	require.Len(t, pushed, 1)
+	assert.True(t, pushed[0].EmblemRefundOwed, "灵石扣了、徽记没置上:推送据此不发「帮徽变了」")
 	owed := econEmblemRefundOwedRows(t, f, leader)
 	require.Len(t, owed, 1, "欠款与终结同一事务落库")
 	assert.Equal(t, EmblemRefundOwed{
@@ -229,6 +238,7 @@ func TestFinalizeEmblemUnlock_ChargedAfterGuildDisbanded(t *testing.T) {
 	assert.Zero(t, refund.GetLeaseUntilMs())
 	assert.Equal(t, uint64(2), econNextSeq(t, f, leader, assetpb.AssetOpStream_ASSET_OP_STREAM_GUILD_CREDIT), "分到他 GUILD_CREDIT 流的第一个 seq")
 	assert.Empty(t, econEmblemRefundOwedRows(t, f, leader), "待退款行与插指令同一事务删掉")
+	assert.Equal(t, constants.ErrGuildNotFound, econRecord(t, f, unlock.OpID).GetReasonTipId(), "待退款行删了,买断指令上的原因还在:之后重放仍说真话")
 
 	// 另一个副本拿着读到的旧行再转一次:行已不在,什么都不写,拿来的号作废。
 	status, err = f.econ.ConvertEmblemRefundOwed(f.ctx, owed[0], lateRefundOpID, lateConvertAtMs)
@@ -244,6 +254,8 @@ func TestFinalizeEmblemUnlock_ChargedAfterGuildDisbanded(t *testing.T) {
 	require.True(t, finalized)
 	assert.Equal(t, pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_APPLIED, econRecord(t, f, refundOpID).GetStatus())
 	assert.Len(t, orphans(), 1, "退款到账不是 orphan")
+	require.Len(t, pushed, 2, "买断一次、退款一次;CAS 落空的那次重放不推")
+	assert.False(t, pushed[1].EmblemRefundOwed, "退款到账不再欠")
 }
 
 // TestApplyCounterparty_EmblemUnlockWithNowhereToLand:灵石扣到账而解锁位置不上的情形都记 orphan 并标待退款
@@ -259,10 +271,11 @@ func TestApplyCounterparty_EmblemUnlockWithNowhereToLand(t *testing.T) {
 		emblemID uint32
 		locks    counterpartyLocks
 		what     string
+		reason   uint32
 	}{
-		{"帮会已解散", 2, counterpartyLocks{}, orphanWhatGuildGone},
-		{"徽记编号为 0", 0, counterpartyLocks{guildOK: true}, orphanWhatEmblemUnknown},
-		{"徽记编号超出位图", constants.MaxGuildEmblemID + 1, counterpartyLocks{guildOK: true}, orphanWhatEmblemUnknown},
+		{"帮会已解散", 2, counterpartyLocks{}, orphanWhatGuildGone, constants.ErrGuildNotFound},
+		{"徽记编号为 0", 0, counterpartyLocks{guildOK: true}, orphanWhatEmblemUnknown, constants.ErrEmblemInvalid},
+		{"徽记编号超出位图", constants.MaxGuildEmblemID + 1, counterpartyLocks{guildOK: true}, orphanWhatEmblemUnknown, constants.ErrEmblemInvalid},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -270,7 +283,9 @@ func TestApplyCounterparty_EmblemUnlockWithNowhereToLand(t *testing.T) {
 			row.RefID = tc.emblemID
 			out, err := applyCounterparty(context.Background(), nil, row, assetop.StatusApplied, tc.locks, testNowMs)
 			require.NoError(t, err)
-			assert.Equal(t, counterpartyOutcome{orphanKind: orphanKindEmblemUnlock, orphanWhat: tc.what, emblemRefundOwed: true}, out)
+			assert.Equal(t, counterpartyOutcome{
+				orphanKind: orphanKindEmblemUnlock, orphanWhat: tc.what, emblemRefundOwed: true, emblemNotPlacedReason: tc.reason,
+			}, out)
 		})
 	}
 

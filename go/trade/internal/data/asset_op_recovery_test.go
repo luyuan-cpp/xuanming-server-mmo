@@ -262,7 +262,7 @@ func TestClaimSQLFoldsOldLeaseBeforeOverwritingIt(t *testing.T) {
 		// 折旧租约(契约第 2 条)。
 		", `lease_until_ms`),",
 		// 领取条件不变:只看 status 与租约。
-		"WHERE `op_id` = ? AND `status` = ? AND `lease_until_ms` < ?",
+		"WHERE `op_id` = ? AND `player_id` = ? AND `status` = ? AND `lease_until_ms` < ?",
 	} {
 		if !strings.Contains(stmt, want) {
 			t.Errorf("领取语句缺 %q: %s", want, stmt)
@@ -277,7 +277,7 @@ func TestRescheduleSQLAdvancesOnlyWhenSent(t *testing.T) {
 	if !strings.Contains(stmt, "`last_send_ms` = IF(?, GREATEST(`last_send_ms`, ?), `last_send_ms`)") {
 		t.Errorf("重排语句的 last_send_ms 写法不符契约第 3 条: %s", stmt)
 	}
-	if !strings.Contains(stmt, "WHERE `op_id` = ? AND `status` = ? AND `lease_token` = ?") {
+	if !strings.Contains(stmt, "WHERE `op_id` = ? AND `player_id` = ? AND `status` = ? AND `lease_token` = ?") {
 		t.Errorf("重排语句必须带令牌与 PENDING 条件: %s", stmt)
 	}
 }
@@ -347,7 +347,7 @@ func TestClaimReadsBackCreatedAndLastSendMs(t *testing.T) {
 	}
 	repo := s.repo(t)
 
-	op, ok, err := repo.Claim(context.Background(), opID, 2_000, 12_000, 3_602_000, token)
+	op, ok, err := repo.Claim(context.Background(), assetop.OpKey{OpID: opID, PlayerID: 42}, 2_000, 12_000, 3_602_000, token)
 	if err != nil || !ok {
 		t.Fatalf("Claim = (%v, %v)", ok, err)
 	}
@@ -360,6 +360,10 @@ func TestClaimReadsBackCreatedAndLastSendMs(t *testing.T) {
 	claims := s.callsWithPrefix("UPDATE " + AssetOpTableName + " SET `last_send_ms`")
 	if len(claims) != 1 {
 		t.Fatalf("应发出恰一条领取 CAS,录到 %d 条: %+v", len(claims), s.recordedCalls())
+	}
+	// 领取 CAS 按完整主键 (op_id, player_id):实参顺序 lease_until_ms, token, now, op_id, player_id, PENDING, now。
+	if args := claims[0].args; len(args) != 7 || argInt(t, args[3]) != opID || argInt(t, args[4]) != 42 {
+		t.Errorf("领取 CAS 实参 = %v, want 第 4、5 个是 (op_id=%d, player_id=42)", args, opID)
 	}
 }
 
@@ -379,9 +383,9 @@ func TestRescheduleBindsNotLocal(t *testing.T) {
 				t.Fatalf("应发出恰一条重排语句,录到 %+v", s.recordedCalls())
 			}
 			args := calls[0].args
-			// 实参顺序:next, durable, outcome, reason, updated_ms, sent, now, op_id, status, token。
-			if len(args) != 10 {
-				t.Fatalf("重排语句实参数 = %d, want 10", len(args))
+			// 实参顺序:next, durable, outcome, reason, updated_ms, sent, now, op_id, player_id, status, token。
+			if len(args) != 11 {
+				t.Fatalf("重排语句实参数 = %d, want 11", len(args))
 			}
 			sent, ok := args[5].(bool)
 			if !ok {
@@ -438,7 +442,7 @@ func TestRescheduleAndPoisonLockRowFirst(t *testing.T) {
 	})
 	t.Run("毒行推迟", func(t *testing.T) {
 		s := &recovScript{affected: 1, rowsFor: lockRowsFor(true)}
-		s.repo(t).markPoison(context.Background(), op.OpID, op.LeaseToken, 2_000, 3_602_000)
+		s.repo(t).markPoison(context.Background(), op.Key(), op.LeaseToken, 2_000, 3_602_000)
 		want := []string{"BEGIN", collapseSpaces(sqlLockAssetOp), collapseSpaces(sqlPoisonAssetOp), "COMMIT"}
 		if got := callSQLs(s.recordedCalls()); !reflect.DeepEqual(got, want) {
 			t.Fatalf("毒行推迟应是 BEGIN → 主键点锁 → CAS → COMMIT,录到 %+v", got)
@@ -452,8 +456,8 @@ func TestRescheduleAndPoisonLockRowFirst(t *testing.T) {
 func TestCommerceOpWritesLockEachRowByPrimaryKey(t *testing.T) {
 	rowsFor := func(query string, args []driver.Value) ([]string, [][]driver.Value) {
 		switch query {
-		case collapseSpaces(sqlListOpIDsByCommerce):
-			return []string{"op_id"}, [][]driver.Value{{int64(3)}, {int64(7)}, {int64(9)}}
+		case collapseSpaces(sqlListOpKeysByCommerce):
+			return []string{"op_id", "player_id"}, [][]driver.Value{{int64(3), int64(61)}, {int64(7), int64(62)}, {int64(9), int64(61)}}
 		case collapseSpaces(sqlLockAssetOp):
 			if argInt(t, args[0]) == 7 { // 7 号已被清理
 				return nil, nil
@@ -487,13 +491,18 @@ func TestCommerceOpWritesLockEachRowByPrimaryKey(t *testing.T) {
 				t.Fatalf("Commit: %v", err)
 			}
 			lock, upd := collapseSpaces(sqlLockAssetOp), collapseSpaces(tc.stmt)
-			want := []string{"BEGIN", collapseSpaces(sqlListOpIDsByCommerce), lock, upd, lock, lock, upd, "COMMIT"}
+			want := []string{"BEGIN", collapseSpaces(sqlListOpKeysByCommerce), lock, upd, lock, lock, upd, "COMMIT"}
 			calls := s.recordedCalls()
 			if got := callSQLs(calls); !reflect.DeepEqual(got, want) {
 				t.Fatalf("应是 候选读 → 3 点锁 → 3 点改 → 7 点锁(无行,跳过)→ 9 点锁 → 9 点改,录到 %+v", got)
 			}
-			if got := argInt(t, calls[3].args[len(calls[3].args)-1]); got != 3 {
-				t.Errorf("第一条点改的 op_id = %d, want 3", got)
+			// 点锁与点改都带候选读回的完整主键 (op_id, player_id),只落一个分区。
+			if lockArgs := calls[2].args; len(lockArgs) != 2 || argInt(t, lockArgs[0]) != 3 || argInt(t, lockArgs[1]) != 61 {
+				t.Errorf("第一条点锁实参 = %v, want (op_id=3, player_id=61)", lockArgs)
+			}
+			updArgs := calls[3].args
+			if n := len(updArgs); n < 2 || argInt(t, updArgs[n-2]) != 3 || argInt(t, updArgs[n-1]) != 61 {
+				t.Errorf("第一条点改的主键实参 = %v, want 末尾是 (op_id=3, player_id=61)", updArgs)
 			}
 			for _, c := range calls {
 				if strings.Contains(c.sql, "ref_id") && strings.HasPrefix(c.sql, "UPDATE") {
@@ -510,7 +519,7 @@ func TestCommerceOpWritesLockEachRowByPrimaryKey(t *testing.T) {
 // 不改 last_outcome(保留最后一次真实答复作证据)、不动 last_send_ms;next_attempt_ms 同写终结时刻(清理按它判龄)。
 func TestAbandonSQLShape(t *testing.T) {
 	stmt := collapseSpaces(sqlAbandonAssetOp)
-	if !strings.Contains(stmt, "WHERE `op_id` = ? AND `status` = ? AND `lease_token` = ?") {
+	if !strings.Contains(stmt, "WHERE `op_id` = ? AND `player_id` = ? AND `status` = ? AND `lease_token` = ?") {
 		t.Errorf("放弃 CAS 缺令牌或 PENDING 条件: %s", stmt)
 	}
 	if !strings.Contains(stmt, "`next_attempt_ms` = ?") || !strings.Contains(stmt, "`lease_until_ms` = 0") {
@@ -535,16 +544,28 @@ func TestAbandonRefusesZeroToken(t *testing.T) {
 	}
 }
 
-// lockRowsFor 是录制驱动的结果集:sqlLockAssetOp(op 行主键点锁)按 present 回"有这一行 / 没有";其余查询回空。
+// lockRowsOwner 是录制驱动里「按 op_id 查玩家」(sqlSelectAssetOpOwner)回的玩家号;自带 PlayerID 的用例也用它,两条路的主键实参就一样。
+const lockRowsOwner = 46
+
+// sqlFinalizeReadRefKind 是 Finalize 在点锁之后读指令归属类别的那一条(完整主键等值)。
+const sqlFinalizeReadRefKind = "SELECT ref_kind FROM " + AssetOpTableName + " WHERE op_id=? AND player_id=?"
+
+// lockRowsFor 是录制驱动的结果集:sqlLockAssetOp(op 行主键点锁)与 sqlSelectAssetOpOwner(只带 op_id 的入口查玩家)
+// 按 present 回"有这一行 / 没有";其余查询回空。
 func lockRowsFor(present bool) func(string, []driver.Value) ([]string, [][]driver.Value) {
 	return func(query string, args []driver.Value) ([]string, [][]driver.Value) {
-		if present && query == "SELECT ref_kind FROM "+AssetOpTableName+" WHERE op_id=?" {
-			return []string{"ref_kind"}, [][]driver.Value{{int64(1)}}
-		}
-		if !present || query != collapseSpaces(sqlLockAssetOp) {
+		if !present {
 			return nil, nil
 		}
-		return []string{"op_id"}, [][]driver.Value{{args[0]}}
+		switch query {
+		case sqlFinalizeReadRefKind:
+			return []string{"ref_kind"}, [][]driver.Value{{int64(1)}}
+		case collapseSpaces(sqlSelectAssetOpOwner):
+			return []string{"op_id", "player_id"}, [][]driver.Value{{args[0], int64(lockRowsOwner)}}
+		case collapseSpaces(sqlLockAssetOp):
+			return []string{"op_id"}, [][]driver.Value{{args[0]}}
+		}
+		return nil, nil
 	}
 }
 
@@ -560,7 +581,7 @@ func callSQLs(calls []recovCall) []string {
 // TestAbandonCommitsWithTokenAndReportsLeaseLost:先主键点锁 → RowsAffected==1 → 在一个事务里提交;
 // RowsAffected==0 或点锁读不到行(已被清理)→ 必须回 ErrLeaseLost(租约被接管,别人可能已经发出请求),并回滚。
 func TestAbandonCommitsWithTokenAndReportsLeaseLost(t *testing.T) {
-	op := assetop.Op{OpID: 11, LeaseToken: 22, Stream: assetpb.AssetOpStream_ASSET_OP_STREAM_TRADE_DEBIT}
+	op := assetop.Op{OpID: 11, PlayerID: lockRowsOwner, LeaseToken: 22, Stream: assetpb.AssetOpStream_ASSET_OP_STREAM_TRADE_DEBIT}
 
 	t.Run("提交", func(t *testing.T) {
 		s := &recovScript{affected: 1, rowsFor: lockRowsFor(true)}
@@ -571,17 +592,17 @@ func TestAbandonCommitsWithTokenAndReportsLeaseLost(t *testing.T) {
 		calls := s.recordedCalls()
 		// COMMIT 之后在事务外读这条指令的归属,好唤醒所属合同(缺口清单第 16 条,wakeContractOf);
 		// 录制驱动对这条读回空行,所以后面没有唤醒 UPDATE。
-		want := []string{"BEGIN", collapseSpaces(sqlLockAssetOp), collapseSpaces(sqlAbandonAssetOp), "COMMIT", sqlReadAssetOpOwner}
+		want := []string{"BEGIN", collapseSpaces(sqlLockAssetOp), collapseSpaces(sqlAbandonAssetOp), "COMMIT", sqlReadAssetOpContract}
 		if !reflect.DeepEqual(callSQLs(calls), want) {
 			t.Fatalf("放弃应是 BEGIN → 主键点锁 → CAS → COMMIT → 事务外读归属,录到 %+v", callSQLs(calls))
 		}
-		if lockArgs := calls[1].args; len(lockArgs) != 1 || argInt(t, lockArgs[0]) != op.OpID {
-			t.Errorf("点锁实参 = %v, want (op_id=%d)", lockArgs, op.OpID)
+		if lockArgs := calls[1].args; len(lockArgs) != 2 || argInt(t, lockArgs[0]) != op.OpID || argInt(t, lockArgs[1]) != op.PlayerID {
+			t.Errorf("点锁实参 = %v, want (op_id=%d, player_id=%d)", lockArgs, op.OpID, op.PlayerID)
 		}
 		args := calls[2].args
-		// 实参顺序:status, next_attempt_ms, updated_ms, op_id, PENDING, token。
-		if len(args) != 6 {
-			t.Fatalf("放弃 CAS 实参数 = %d, want 6", len(args))
+		// 实参顺序:status, next_attempt_ms, updated_ms, op_id, player_id, PENDING, token。
+		if len(args) != 7 {
+			t.Fatalf("放弃 CAS 实参数 = %d, want 7", len(args))
 		}
 		if got := argInt(t, args[0]); got != uint64(tradepb.TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_ABANDONED) {
 			t.Errorf("写入状态 = %d, want ABANDONED", got)
@@ -589,8 +610,8 @@ func TestAbandonCommitsWithTokenAndReportsLeaseLost(t *testing.T) {
 		if got := argInt(t, args[1]); got != 3_000 {
 			t.Errorf("next_attempt_ms = %d, want 终结时刻 3000", got)
 		}
-		if argInt(t, args[3]) != op.OpID || argInt(t, args[4]) != uint64(PendingStatus()) || argInt(t, args[5]) != op.LeaseToken {
-			t.Errorf("CAS 条件实参 = %v, want (op_id=%d, PENDING, token=%d)", args[3:], op.OpID, op.LeaseToken)
+		if argInt(t, args[3]) != op.OpID || argInt(t, args[4]) != op.PlayerID || argInt(t, args[5]) != uint64(PendingStatus()) || argInt(t, args[6]) != op.LeaseToken {
+			t.Errorf("CAS 条件实参 = %v, want (op_id=%d, player_id=%d, PENDING, token=%d)", args[3:], op.OpID, op.PlayerID, op.LeaseToken)
 		}
 	})
 
@@ -623,8 +644,10 @@ func TestAbandonCommitsWithTokenAndReportsLeaseLost(t *testing.T) {
 // TestLockAssetOpIsPrimaryKeyPointLock:op 行的点锁只许是完整主键等值 + FOR UPDATE、不带任何复核条件 ——
 // TiDB 只有这种形状走 Point_Get 快路径("PRIMARY key → 行 key"两次独立加锁);带上 `status = ?` 之类的复核条件,
 // 它就退化成语句末尾并行批锁的那一种,先点锁这一步也就失去了意义(与 guild 的同名语句逐字同形)。
+//
+// 主键是 (op_id, player_id) 两列(2026-12-18 起表按 player_id 哈希分区):少带 player_id 就不是完整主键,要读全部分区。
 func TestLockAssetOpIsPrimaryKeyPointLock(t *testing.T) {
-	want := "SELECT `op_id` FROM " + AssetOpTableName + " WHERE `op_id` = ? FOR UPDATE"
+	want := "SELECT `op_id` FROM " + AssetOpTableName + " WHERE `op_id` = ? AND `player_id` = ? FOR UPDATE"
 	if got := collapseSpaces(sqlLockAssetOp); got != want {
 		t.Errorf("sqlLockAssetOp = %q, want %q", got, want)
 	}
@@ -648,7 +671,7 @@ func TestTerminalWritersLockRowBeforeCAS(t *testing.T) {
 			name: "Finalize",
 			cas:  sqlFinalizeAssetOp,
 			run: func(repo *AssetOpRepo) (bool, error) {
-				return repo.Finalize(context.Background(), assetop.Op{OpID: opID, LeaseToken: 5, Stream: debit},
+				return repo.Finalize(context.Background(), assetop.Op{OpID: opID, PlayerID: lockRowsOwner, LeaseToken: 5, Stream: debit},
 					assetop.StatusApplied, assetop.Result{Outcome: assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_APPLIED, Durable: true}, 9_000)
 			},
 		},
@@ -664,7 +687,7 @@ func TestTerminalWritersLockRowBeforeCAS(t *testing.T) {
 			name: "Abandon",
 			cas:  sqlAbandonAssetOp,
 			run: func(repo *AssetOpRepo) (bool, error) {
-				err := repo.Abandon(context.Background(), assetop.Op{OpID: opID, LeaseToken: 5, Stream: debit}, 9_000)
+				err := repo.Abandon(context.Background(), assetop.Op{OpID: opID, PlayerID: lockRowsOwner, LeaseToken: 5, Stream: debit}, 9_000)
 				return err == nil, err
 			},
 			missingErr: assetop.ErrLeaseLost,
@@ -680,15 +703,20 @@ func TestTerminalWritersLockRowBeforeCAS(t *testing.T) {
 			calls := s.recordedCalls()
 			// 三个写者终结成功之后都在事务外读一次归属,好唤醒所属合同(缺口清单第 16 条,wakeContractOf);
 			// 录制驱动对这条读回空行,所以后面没有唤醒 UPDATE。唤醒本身由 TestTerminalWritersWakeOwningContractAfterCommit 钉住。
-			want := []string{"BEGIN", collapseSpaces(sqlLockAssetOp), collapseSpaces(tc.cas), "COMMIT", sqlReadAssetOpOwner}
-			if tc.name == "Finalize" {
-				want = []string{"BEGIN", collapseSpaces(sqlLockAssetOp), "SELECT ref_kind FROM " + AssetOpTableName + " WHERE op_id=?", collapseSpaces(tc.cas), "COMMIT", sqlReadAssetOpOwner}
+			want := []string{"BEGIN", collapseSpaces(sqlLockAssetOp), collapseSpaces(tc.cas), "COMMIT", sqlReadAssetOpContract}
+			switch tc.name {
+			case "Finalize":
+				want = []string{"BEGIN", collapseSpaces(sqlLockAssetOp), sqlFinalizeReadRefKind, collapseSpaces(tc.cas), "COMMIT", sqlReadAssetOpContract}
+			case "ResolveManually":
+				// 入参只有 op_id:事务之前先普通读查出玩家号(ownerOfOp),再按完整主键点锁。
+				want = append([]string{collapseSpaces(sqlSelectAssetOpOwner)}, want...)
 			}
 			if got := callSQLs(calls); !reflect.DeepEqual(got, want) {
 				t.Fatalf("语句序列 = %+v\nwant %+v", got, want)
 			}
-			if lockArgs := calls[1].args; len(lockArgs) != 1 || argInt(t, lockArgs[0]) != opID {
-				t.Errorf("点锁实参 = %v, want (op_id=%d)", lockArgs, opID)
+			locks := s.callsWithPrefix(collapseSpaces(sqlLockAssetOp))
+			if len(locks) != 1 || len(locks[0].args) != 2 || argInt(t, locks[0].args[0]) != opID || argInt(t, locks[0].args[1]) != lockRowsOwner {
+				t.Errorf("点锁 = %+v, want 恰一条且实参是 (op_id=%d, player_id=%d)", locks, opID, lockRowsOwner)
 			}
 		})
 		t.Run(tc.name+"/行已被清理", func(t *testing.T) {
@@ -746,9 +774,11 @@ func TestTerminalWritersWakeOwningContractAfterCommit(t *testing.T) {
 		switch query {
 		case collapseSpaces(sqlLockAssetOp):
 			return []string{"op_id"}, [][]driver.Value{{args[0]}}
-		case "SELECT ref_kind FROM " + AssetOpTableName + " WHERE op_id=?":
+		case collapseSpaces(sqlSelectAssetOpOwner):
+			return []string{"op_id", "player_id"}, [][]driver.Value{{args[0], int64(lockRowsOwner)}}
+		case sqlFinalizeReadRefKind:
 			return []string{"ref_kind"}, [][]driver.Value{{int64(tradepb.TradeAssetOpRefKind_TRADE_ASSET_OP_REF_KIND_ORDER)}}
-		case sqlReadAssetOpOwner:
+		case sqlReadAssetOpContract:
 			return []string{"ref_kind", "ref_id"}, [][]driver.Value{{int64(tradepb.TradeAssetOpRefKind_TRADE_ASSET_OP_REF_KIND_ORDER), int64(contractID)}}
 		}
 		return nil, nil
@@ -756,7 +786,7 @@ func TestTerminalWritersWakeOwningContractAfterCommit(t *testing.T) {
 	writers := map[string]func(repo *AssetOpRepo) error{
 		"Finalize": func(repo *AssetOpRepo) error {
 			// 合同的腿(ORDER)终结要带玩家 SQL 已提交且已落盘的证据,否则 Finalize 拒绝。
-			_, err := repo.Finalize(context.Background(), assetop.Op{OpID: opID, LeaseToken: 5, Stream: debit},
+			_, err := repo.Finalize(context.Background(), assetop.Op{OpID: opID, PlayerID: lockRowsOwner, LeaseToken: 5, Stream: debit},
 				assetop.StatusApplied, assetop.Result{Outcome: assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_APPLIED, Durable: true, SQLCommitted: true}, nowMs)
 			return err
 		},
@@ -766,7 +796,7 @@ func TestTerminalWritersWakeOwningContractAfterCommit(t *testing.T) {
 			return err
 		},
 		"Abandon": func(repo *AssetOpRepo) error {
-			return repo.Abandon(context.Background(), assetop.Op{OpID: opID, LeaseToken: 5, Stream: debit}, nowMs)
+			return repo.Abandon(context.Background(), assetop.Op{OpID: opID, PlayerID: lockRowsOwner, LeaseToken: 5, Stream: debit}, nowMs)
 		},
 	}
 	for name, run := range writers {
@@ -785,8 +815,9 @@ func TestTerminalWritersWakeOwningContractAfterCommit(t *testing.T) {
 			if commit < 0 || len(calls) != commit+3 {
 				t.Fatalf("COMMIT 之后应恰好是读归属、唤醒两条,录到 %+v", callSQLs(calls))
 			}
-			if calls[commit+1].sql != sqlReadAssetOpOwner || argInt(t, calls[commit+1].args[0]) != opID {
-				t.Fatalf("COMMIT 之后先读归属 (op_id=%d),录到 %s %v", opID, calls[commit+1].sql, calls[commit+1].args)
+			read := calls[commit+1]
+			if read.sql != sqlReadAssetOpContract || len(read.args) != 2 || argInt(t, read.args[0]) != opID || argInt(t, read.args[1]) != lockRowsOwner {
+				t.Fatalf("COMMIT 之后先按完整主键读归属 (op_id=%d, player_id=%d),录到 %s %v", opID, lockRowsOwner, read.sql, read.args)
 			}
 			wake := calls[commit+2]
 			if !strings.HasPrefix(wake.sql, "UPDATE trade_commerce SET updated_ms=? WHERE commerce_id=? AND updated_ms>?") {
@@ -849,7 +880,7 @@ func TestAbandonOnlyTouchesDebitStream(t *testing.T) {
 
 // TestReleaseLeaseReportsLeaseLost:归还租约落空(行已被接管或已终结)必须回 ErrLeaseLost,成功回 nil。
 func TestReleaseLeaseReportsLeaseLost(t *testing.T) {
-	op := assetop.Op{OpID: 3, LeaseToken: 4}
+	op := assetop.Op{OpID: 3, PlayerID: lockRowsOwner, LeaseToken: 4}
 	for _, tc := range []struct {
 		affected int64
 		wantLost bool
@@ -867,9 +898,9 @@ func TestReleaseLeaseReportsLeaseLost(t *testing.T) {
 		if len(calls) != 1 {
 			t.Fatalf("应发出恰一条归还语句,录到 %+v", s.recordedCalls())
 		}
-		// 实参顺序:updated_ms, op_id, PENDING, token。
-		if args := calls[0].args; argInt(t, args[1]) != op.OpID || argInt(t, args[3]) != op.LeaseToken {
-			t.Errorf("归还条件实参 = %v, want op_id=%d token=%d", args, op.OpID, op.LeaseToken)
+		// 实参顺序:updated_ms, op_id, player_id, PENDING, token。
+		if args := calls[0].args; len(args) != 5 || argInt(t, args[1]) != op.OpID || argInt(t, args[2]) != op.PlayerID || argInt(t, args[4]) != op.LeaseToken {
+			t.Errorf("归还条件实参 = %v, want op_id=%d player_id=%d token=%d", args, op.OpID, op.PlayerID, op.LeaseToken)
 		}
 	}
 }
@@ -878,7 +909,7 @@ func TestReleaseLeaseReportsLeaseLost(t *testing.T) {
 func TestListAbandonCandidatesArgs(t *testing.T) {
 	s := &recovScript{}
 	s.rowsFor = func(string, []driver.Value) ([]string, [][]driver.Value) {
-		return []string{"op_id"}, [][]driver.Value{{int64(8)}, {int64(9)}}
+		return []string{"op_id", "player_id"}, [][]driver.Value{{int64(8), int64(51)}, {int64(9), int64(52)}}
 	}
 	repo := s.repo(t)
 	if ids, err := repo.ListAbandonCandidates(context.Background(), 100, 7, 0); err != nil || ids != nil {
@@ -891,8 +922,8 @@ func TestListAbandonCandidatesArgs(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ListAbandonCandidates: %v", err)
 	}
-	if !reflect.DeepEqual(ids, []uint64{8, 9}) {
-		t.Errorf("ids = %v, want [8 9]", ids)
+	if want := []assetop.OpKey{{OpID: 8, PlayerID: 51}, {OpID: 9, PlayerID: 52}}; !reflect.DeepEqual(ids, want) {
+		t.Errorf("候选 = %v, want %v(回完整主键)", ids, want)
 	}
 	calls := s.recordedCalls()
 	if len(calls) != 1 || strings.Contains(calls[0].sql, "FOR UPDATE") {
@@ -1127,6 +1158,9 @@ func captureCleanupDeleted(t *testing.T) func() []int64 {
 	return func() []int64 { return got }
 }
 
+// cleanupTestPlayer 是清理用例里候选读给每一行回的玩家号(候选读回完整主键 (op_id, player_id))。
+const cleanupTestPlayer = 58
+
 // cleanupRowsFor 是清理用例的结果集:候选读按调用次数依次回 batches[i](超出回空),点锁按 lockPresent 回"有 / 没有"。
 // reads 记候选读次数 —— 清理在同一个 goroutine 里串行发语句,不需要加锁。
 func cleanupRowsFor(batches [][]uint64, lockPresent bool, reads *int) func(string, []driver.Value) ([]string, [][]driver.Value) {
@@ -1140,9 +1174,9 @@ func cleanupRowsFor(batches [][]uint64, lockPresent bool, reads *int) func(strin
 			}
 			data := make([][]driver.Value, 0, len(batches[i]))
 			for _, id := range batches[i] {
-				data = append(data, []driver.Value{int64(id)})
+				data = append(data, []driver.Value{int64(id), int64(cleanupTestPlayer)})
 			}
-			return []string{"op_id"}, data
+			return []string{"op_id", "player_id"}, data
 		case collapseSpaces(sqlLockAssetOp):
 			if !lockPresent {
 				return []string{"op_id"}, nil
@@ -1198,18 +1232,18 @@ func TestCleanupTerminalOpsStatementOrder(t *testing.T) {
 	if argInt(t, listArgs[4]) != cleanupTestCutoffMs || argInt(t, listArgs[5]) != cleanupBatchSize {
 		t.Errorf("候选读 (cutoff, limit) = (%v, %v), want (%d, %d)", listArgs[4], listArgs[5], cleanupTestCutoffMs, cleanupBatchSize)
 	}
-	// 点锁:只有完整主键。
-	if lockArgs := calls[2].args; len(lockArgs) != 1 || argInt(t, lockArgs[0]) != opID {
-		t.Errorf("点锁实参 = %v, want (op_id=%d)", lockArgs, opID)
+	// 点锁:只有完整主键 (op_id, player_id)。
+	if lockArgs := calls[2].args; len(lockArgs) != 2 || argInt(t, lockArgs[0]) != opID || argInt(t, lockArgs[1]) != cleanupTestPlayer {
+		t.Errorf("点锁实参 = %v, want (op_id=%d, player_id=%d)", lockArgs, opID, cleanupTestPlayer)
 	}
-	// 点删:op_id, 四个终态, cutoff。
+	// 点删:op_id, player_id, 四个终态, cutoff。
 	delArgs := calls[3].args
-	if len(delArgs) != 6 || argInt(t, delArgs[0]) != opID || argInt(t, delArgs[5]) != cleanupTestCutoffMs {
-		t.Fatalf("点删实参 = %v, want (op_id=%d, 四个终态, cutoff=%d)", delArgs, opID, cleanupTestCutoffMs)
+	if len(delArgs) != 7 || argInt(t, delArgs[0]) != opID || argInt(t, delArgs[1]) != cleanupTestPlayer || argInt(t, delArgs[6]) != cleanupTestCutoffMs {
+		t.Fatalf("点删实参 = %v, want (op_id=%d, player_id=%d, 四个终态, cutoff=%d)", delArgs, opID, cleanupTestPlayer, cleanupTestCutoffMs)
 	}
 	for i := 0; i < 4; i++ {
-		if argInt(t, delArgs[i+1]) != uint64(st[i]) {
-			t.Errorf("点删第 %d 个实参 = %v, want 终态 %d", i+2, delArgs[i+1], st[i])
+		if argInt(t, delArgs[i+2]) != uint64(st[i]) {
+			t.Errorf("点删第 %d 个实参 = %v, want 终态 %d", i+3, delArgs[i+2], st[i])
 		}
 	}
 }

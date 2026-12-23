@@ -132,7 +132,8 @@ struct AdmissionState
     size_t currentConnections{0}; // 直连数 = 会话数 + 未认证直连数(票据先行:握手之前没有会话)。都在 loop 线程上同步增删
     size_t maxConnections{0};     // 生效上限(BattleClientEdge::EffectiveMaxConnections)
     uint64_t unauthenticated{0};  // 未认证直连数(没完成票据握手、也没出示探测授权)
-    // 其中最老一条已建连多久。没有未认证直连、或此刻不允许淘汰(本端 loop 刚卡过)时为空。
+    // 其中最老一条还连着的已建连多久;半关闭已逾期、可以让位的那条算到不小于可淘汰年龄(EffectivePreAuthEvictAge)。
+    // 没有这样的直连、或此刻不允许淘汰(本端 loop 刚卡过)时为空。
     std::optional<SteadyTime::duration> oldestUnauthenticatedAge;
     PreAuthBudget preAuthBudget{DefaultPreAuthBudget(0)};
     bool sourceOverRate{false}; // 按来源限速生效中(开启且承压),而这条直连的公网来源前缀已超过它的桶
@@ -221,7 +222,7 @@ void SetEarlyDropRandomForTesting(UniformBelow uniformBelow);
 // 进程级累计计数(单调不减)。
 struct Counters
 {
-    uint64_t accepted{0};                                // 接纳并建了会话的直连
+    uint64_t accepted{0};                                // 接纳的直连(登记了未认证记录,这时还没有会话)
     std::array<uint64_t, kRejectReasonCount> rejected{}; // 被拒的直连,按原因
     uint64_t handshakes{0};                              // 票据握手成功、耗时进了直方图的直连
     uint64_t handshakeTimeouts{0};                       // 建连满握手期限仍未握手、被关掉的直连

@@ -267,14 +267,14 @@ try {
         $run = Invoke-MakeRelease -Fixture $fx -Arguments @('-Version', 'v1.2.3')
         Assert-True -Condition ($run.ExitCode -ne 0) -Because "找不到段落必须拒绝发布"
         Assert-Match -Text $run.Output -Pattern '取不到修复内容,拒绝发布' -Because "错误要来自修复内容解析这一步"
-        Assert-Match -Text $run.Output -Pattern "没有 '## \[1\.2\.3\]' 段" -Because "错误要点名缺的是哪个版本段(判定与 release.yml 预检共用 Test-ChangelogReleaseSection)"
+        Assert-Match -Text $run.Output -Pattern "has no '## \[1\.2\.3\]' section" -Because "错误要点名缺的是哪个版本段(判定与 release.yml 预检共用 Test-ChangelogReleaseSection)"
         Assert-NoReleaseSentinel -Fixture $fx -Version 'v1.2.3'
         Assert-True -Condition (-not [System.IO.File]::Exists((Join-Path $fx.ManifestsDir 'v1.2.3.md'))) -Because "修复内容缺失时 .md 也不该写"
 
         $fx2 = New-ReleaseFixture -NoChangelog
         $run2 = Invoke-MakeRelease -Fixture $fx2 -Arguments @('-Version', 'v1.2.3')
         Assert-True -Condition ($run2.ExitCode -ne 0) -Because "没有 CHANGELOG.md 且没给 -Notes 必须拒绝"
-        Assert-Match -Text $run2.Output -Pattern 'CHANGELOG 不存在' -Because "要说清是 CHANGELOG.md 文件本身缺失"
+        Assert-Match -Text $run2.Output -Pattern 'CHANGELOG not found' -Because "要说清是 CHANGELOG.md 文件本身缺失"
     }
 
     Test-Case "负向:CHANGELOG 段落只有标题没有正文必须拒绝" {
@@ -290,7 +290,7 @@ try {
         $fx = New-ReleaseFixture -Changelog $changelog
         $run = Invoke-MakeRelease -Fixture $fx -Arguments @('-Version', 'v1.2.3')
         Assert-True -Condition ($run.ExitCode -ne 0) -Because "没有修复内容的版本不发布"
-        Assert-Match -Text $run.Output -Pattern '段是空的' -Because "错误要说清段落为空,而不是找不到"
+        Assert-Match -Text $run.Output -Pattern "'## \[1\.2\.3\]' section in CHANGELOG is empty" -Because "错误要说清段落为空,而不是找不到"
         Assert-NoReleaseSentinel -Fixture $fx -Version 'v1.2.3'
     }
 

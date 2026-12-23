@@ -15,6 +15,7 @@ import (
 	tradepb "proto/trade"
 	"shared/accountdirectory"
 	"shared/currencytype"
+	"shared/rolefence"
 	"shared/roleidentity"
 	"trade/internal/data"
 
@@ -442,6 +443,46 @@ func TestTiDBRmbCancelRejectedMeansTransferWon(t *testing.T) {
 	require.EqualValues(t, Settled, cur.Status)
 	require.Len(t, dir.TransferCalls, 2)
 	require.Equal(t, dir.TransferCalls[0], dir.TransferCalls[1], "重放用同一 tx_id")
+}
+
+// 过户提交之后、结案之前,前任用这名角色写过的评价分批抹掉账号、地址、设备与评语,订单号与评分留着;
+// 新主人已经写的、别人写的不动。信用档案在结案那一笔里换成新主人的。
+func TestTiDBRmbRoleTransferForgetsTheFormerOwnersReviews(t *testing.T) {
+	s, dir, probe := rmbRuntime(t)
+	s.Credits = &SellerCreditService{Store: &SQLSellerCreditStore{Engine: s.Engine}}
+	r, _ := rmbCharacterInDelivery(t, s, dir, probe)
+	db, orders := s.Engine.Repo.DB, 0
+	review := func(buyer uint64, account string, count int) {
+		t.Helper()
+		rows, args := make([]string, 0, count), make([]any, 0, 3*count)
+		for range count {
+			orders++
+			rows = append(rows, "(?,12,1,?,?,'192.0.2.11','dev-11',1,1,'good',1)")
+			args = append(args, fmt.Sprintf("commerce:%d", orders), buyer, account)
+		}
+		_, err := db.Exec("INSERT INTO trade_seller_review (order_id,seller_player_id,seller_owner_revision,buyer_player_id,buyer_account,buyer_ip,buyer_device_id,rating,counted_for_score,comment,created_ms) VALUES "+strings.Join(rows, ","), args...)
+		require.NoError(t, err)
+	}
+	const former = rolefence.PurgeBatchRows + 1 // 一批抹不完
+	review(11, "account-11", former)
+	review(11, "account-22", 1)
+	review(33, "account-33", 1)
+
+	require.NoError(t, rmbStep(t, s, r.CommerceId))
+	_, w := state(t, s.Engine, r.CommerceId)
+	require.Equal(t, "rmb_delivered", w.Stage)
+	count := func(where string) (n int) {
+		t.Helper()
+		require.NoError(t, db.QueryRow("SELECT COUNT(*) FROM trade_seller_review WHERE "+where).Scan(&n))
+		return n
+	}
+	require.Equal(t, former, count("buyer_player_id=11 AND rating=1 AND buyer_account='' AND buyer_ip='' AND buyer_device_id='' AND comment=''"))
+	require.Equal(t, 1, count("buyer_player_id=11 AND buyer_account='account-22' AND comment='good'"), "新主人写的不动")
+	require.Equal(t, 1, count("buyer_player_id=33 AND buyer_account='account-33' AND comment='good'"), "别人写的不动")
+	profile, err := s.Credits.Store.Profile(context.Background(), 11)
+	require.NoError(t, err)
+	require.Equal(t, "account-22", profile.OwnerAccount)
+	require.True(t, profile.OwnershipChanged)
 }
 
 // Cancel 被拒、重放也拿不到收据:是别的冲突,不退款,分钟级复查。

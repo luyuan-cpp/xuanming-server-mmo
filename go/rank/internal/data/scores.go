@@ -60,8 +60,9 @@ type scoreWrite struct {
 // 重试时那一行已经存在,会被 loadScores 锁住、按它的现值合并,不会拿旧值盖掉对方的分数。
 var errScoreInsertRace = errors.New("rank entity was inserted concurrently")
 
-// loadScores 一次读出这一批里(没被移除的)实体在本代的现有行,并锁住它们(FOR UPDATE,按 entity_id 升序)。
+// loadScores 一次读出这一批里(没被移除的)实体在本代的现有行,并锁住它们(FOR UPDATE)。
 // 同榜不同片的批次可以并行(缺口清单第 17 条),同一实体的合并靠这把行锁串行:锁住之后读到的就是提交点的值。
+// 一条语句锁一批行,先锁哪一行不由我们定:两批有两个以上共同实体时可能互相等,输的一方由 Repo.tx 整笔重做。
 // 本代还没有的实体不在结果里,由 writeScores 普通 INSERT,撞唯一键回 errScoreInsertRace。
 func loadScores(ctx context.Context, tx *sql.Tx, board, generation uint64, entries []*rankpb.RankScoreInput, removed map[uint64]bool) (map[uint64]storedScore, error) {
 	ids := make([]any, 0, len(entries))

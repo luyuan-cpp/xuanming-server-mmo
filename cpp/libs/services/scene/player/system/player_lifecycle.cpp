@@ -29,7 +29,6 @@
 #include "battle/system/player_battle.h"
 #include "player/system/player_pet.h"
 #include "proto/common/component/battle_comp.pb.h"
-#include "proto/common/component/team_comp.pb.h"
 #include "player/comp/last_persisted_snapshot_comp.h"
 #include "player/comp/player_frozen_comp.h"
 #include "player/comp/player_ownership_comp.h"
@@ -67,6 +66,7 @@
 #include "player_scene.h"
 #include "player_skill.h"
 #include "player_team.h"
+#include "team_roster_for_request.h" // RequestZoneTravel:在不在队伍里只认为这条请求现读的名单
 #include "player_landing.h"
 #include "spatial/system/movement.h" // HaltMotion:退出、断线保留、交接冻结的停步
 #include "spatial/system/aoi.h"
@@ -455,8 +455,8 @@ namespace
 	// 回调不捕获任何对象、只按 id 回查实体,loop 析构时定时器随之销毁,不需要保存 TimerId 去取消。
 	// 为什么自挂、不借 RedisSystem 的 1s 节拍:那条节拍上的"不分家"(cross-zone-scene-travel.md §12.6.10 第 16 条)
 	// 针对的是 Redis 命令的重试(撤回、A2′)—— 它们只由这一条节拍驱动,Redis 重连成功时不提前补发(负责人 2026-11-05
-	// 定「重连成功不做业务逻辑」,infra-reconnect-overview.md R14)。本扫描是生命周期截止时刻:
-	// 不发 Redis 命令,也不该随 RedisSystem::BeginShutdown / Shutdown 一起被取消(Redis 不可用恰恰
+	// 定「重连成功不做业务逻辑」,infra-reconnect-overview.md R14)。本扫描管冻结怎么收敛:到上限的处置,没到上限的按组件上
+	// 固定的候选重做结果未知的撤销与核实。它不该随 RedisSystem::BeginShutdown / Shutdown 一起被取消(Redis 不可用恰恰
 	// 是上限要兜的情形)。平时交接实体为 0 到几个,空扫描只是一次空 view。
 	void EnsureTravelFreezeCapTimer()
 	{
@@ -827,7 +827,7 @@ namespace
 				{
 					if (reply != nullptr && reply->type == REDIS_REPLY_INTEGER && (reply->integer == 0 || reply->integer == 1))
 					{
-						// 撤销脚本确实在 Redis 上执行过了(handoff_mark_withdraw.h kLuaDelIfEqual):1 = 资格已写成本条的 R,
+						// 撤销脚本确实在 Redis 上执行过了(handoff_sql_barrier::kRevokeFenceLua):1 = 资格已写成本条的 R,
 						// 标记还是本次的毫秒戳就一并删掉;0 = 旧资格已被更新世代取代、不可再写。两种都可以销账。
 						tlsHandoffWithdrawQueue.Confirm(playerId, markValue, holderFence);
 						if (reply->integer == 1)
@@ -859,7 +859,7 @@ namespace
 					}
 					travel_handoff_stats::Inc(travel_handoff_stats::Get().withdrawDeferred);
 				},
-				"EVAL %s 3 %s %s %s %b %b %b %b", handoff_mark_withdraw::kLuaDelIfEqual.c_str(),
+				"EVAL %s 3 %s %s %s %b %b %b %b", handoff_sql_barrier::kRevokeFenceLua.c_str(),
                 player_ownership::OwnerEpochRedisKey(playerId).c_str(),
                 player_ownership::HandoffFenceRedisKey(playerId).c_str(), key.c_str(),
                 entry.holderFence.data(), entry.holderFence.size(), entry.publishedFence.data(), entry.publishedFence.size(),
@@ -1008,6 +1008,14 @@ namespace
 			return travel_freeze_cap::Clock::duration::zero();
 		}
 		return now >= travel.frozenAtSteady ? now - travel.frozenAtSteady : travel_freeze_cap::Clock::duration::zero();
+	}
+
+	// 核实归属或随后的恢复没有结果(Redis 未连接 / 命令没发出 / 空应答或 ERROR):保持冻结,记下还欠一次核实,
+	// 由 1s 冻结扫描重做(PlayerLifecycleSystem::EnforceTravelFreezeCaps)。
+	void DeferTravelVerify(PlayerTravelHandoffComp &travel, const std::string &reason)
+	{
+		travel_handoff_stats::Inc(travel_handoff_stats::Get().verifyDeferred);
+		travel.verifyRetryReason = reason;
 	}
 
 	// 该玩家的 gate 会话是否还活着:会话快照在、gate_session_id 有效、且 SessionMap 仍把它映射到本玩家
@@ -1475,7 +1483,7 @@ namespace
 		if (!release->ok || !DetachedReleaseSettled(release->result))
 		{
 			LOG_WARN << "[ReleaseFence] session-ended credential: player=" << playerId << " owner_epoch=" << expectedOwnerEpoch
-					 << " store release " << (release->ok ? playerstore::SavePlayerResult_Name(release->result) : std::string("outcome unknown"))
+					 << " store release " << (release->ok ? playerstore::SavePlayerResult_Name(release->result) : std::string("got no reply (not sent, or outcome unknown)"))
 					 << "; not writing (not retried, the next release request reads again)"
 					 << " (metric=credential_store_release_failed)";
 			co_return;
@@ -2858,14 +2866,6 @@ namespace
 		const enter_fence::Identity identity = CurrentEntityIdentity(player);
 		return identity.sessionId != sessionId || !enter_fence::SameGateInstance(identity.gateInstanceId, ctx.gateInstanceId) ||
 			ctx.loginGeneration > identity.loginGeneration;
-	}
-
-	// 换了客户端的复用正在等认领(HandleEnterGameNode 第 4 步)。实体与待入场条目只在这个窗口里并存:别的入场在实体在时
-	// 不登记待入场条目,载入只在擦掉条目之后才建实体。窗口里实体的存盘被拒、退出收尾都留给认领的结论
-	// (HandlePlayerStoreClaimed),当场处置会让本可以成功的复用丢掉进度。
-	bool IsReuseClaimPending(Guid playerId)
-	{
-		return tlsEcs.playerList.count(playerId) != 0 && tlsPendingEnterMap.count(playerId) != 0;
 	}
 
 	// 把这次入场的登记(世代、归属修订、交接资格 H)装到实体上。登记在 SQL 与 Redis 里已经换成这一次的
@@ -4584,7 +4584,7 @@ void PlayerLifecycleSystem::FinishExitAfterPersist(Guid playerId)
 		// (H→F + 写标记)可能还在路上,资格先转成 R,迟到的发布必因 CAS 失败。
 		// 撤回的最坏后果:scene_manager 恰好卡在预检与铸造 Lua 之间 → Lua 回"标记已撤回"(18)、
 		// 未改任何状态,而玩家本来就在退出;它若已经铸造完,这次撤回无害。
-		// 撤回脚本先核资格仍是本次交接的 H / F / R,再删毫秒戳相同的标记(handoff_mark_withdraw.h kLuaDelIfEqual),
+		// 撤回脚本先核资格仍是本次交接的 H / F / R,再删毫秒戳相同的标记(handoff_sql_barrier::kRevokeFenceLua),
 		// 所以不依赖"排在 DispatchEmergencyRelocate 之前":资格一旦被别的写者轮换(疏散改派写出自己的释放标记、新的入场登记),
 		// 迟到 / 重发的撤回回 0、一个字节都不改,删不到它们的标记。Redis 不通或应答丢失时不靠 TTL 兜底:条目留在待撤回表里
 		// 重试到确认为止,期间本节点不替该玩家发 EnterScene(IsSceneChangeBusy)。
@@ -6087,6 +6087,12 @@ void PlayerLifecycleSystem::ResaveAfterAbandonedReuse(entt::entity player, Guid 
 	}
 }
 
+// 窗口里实体的存盘被拒、退出收尾都留给认领的结论(HandlePlayerStoreClaimed),当场处置会让本可以成功的复用丢掉进度。
+bool PlayerLifecycleSystem::IsReuseClaimPending(Guid playerId)
+{
+	return tlsEcs.playerList.count(playerId) != 0 && tlsPendingEnterMap.count(playerId) != 0;
+}
+
 bool PlayerLifecycleSystem::IsReuseEntryPendingForSession(Guid playerId, SessionId sessionId)
 {
 	// 与 IsReuseClaimPending 同一判据,再要求待入场条目就是这条会话。
@@ -6612,18 +6618,19 @@ void PlayerLifecycleSystem::DestroyDeposedPlayer(Guid playerId, const char *reas
 //            ──▶ HandleTravelEnterSceneReply:Redirect(跨 zone 放行)      → DestroyDeposedPlayer
 //                                             成功无 Redirect(同 zone 放行) → ResolveTravelOutcome
 //                                             错误 / 超时                   → ResolveTravelOutcome
-//   ResolveTravelOutcome(GO-2 判定表,§12.8):一次 EVAL 原子地删掉本次交接这一族标记、再读 owner_epoch + location,
+//   ResolveTravelOutcome(GO-2 判定表,§12.8):一次 EVAL 原子地删掉本次交接这一族标记、再读 owner_epoch + location
+//     (没有结果 = Redis 断连 / 命令没发出 / 空应答或 ERROR:保持冻结,由 1s 冻结扫描重做,到冻结上限为止),
 //     然后只有两种正向证据能解冻,其余一律不存盘销毁:
 //       epoch 没变                                   → 解冻(成功应答静默,其余回 tip)
-//       回执 == 本次标记原文且 epoch 恰好前进两格、location 指回本节点(scene_manager 推路由失败、单调回滚到本节点)
-//                                                    → 采纳 E+2、解冻回 tip、强制存盘一次
+//       回执 == 本次标记原文且 epoch 至少前进两格、location 指回本节点(scene_manager 推路由失败、单调回滚到本节点)
+//                                                    → 采纳回滚后的 epoch、解冻回 tip、强制存盘一次
 //       回执对上但交叉校验不成立                     → ConcludeHandoffAfterMarkSent(tip + 34 + 不存盘销毁)
 //       其余(已放行 / 放行后又回来 / location 缺失)  → DestroyDeposedPlayer
 //         (跨 zone 且 location 是本次交接的等待落点时,销毁之前先回失败 tip + 踢线 34:客户端没拿到重定向,让它重登)
 //     应答回显的 owner_epoch_after_rollback 只进日志,绝不参与判定。
 //   同 zone 重发后落回本节点时,进场路由可能先于应答到达(应答也可能丢):EnterScene 3.2 步不等应答,
 //   直接走 ResolveTravelOutcome 静默解冻。
-//   交接途中玩家退出:退出优先(FinishExitAfterPersist),标记已写则按原文一并撤回(删不到回滚转写的 "E+2:t",无害)。
+//   交接途中玩家退出:退出优先(FinishExitAfterPersist),撤销资格时一并删掉本次标记(按毫秒戳认,回滚转写的 "E+2:t" 也在内)。
 //   冻结有硬上限(travel_freeze_cap.h,单调时钟):
 //     冻结满 70s 仍无结论 ──▶ EnforceTravelFreezeCaps(1s 扫描),两支都不解冻:
 //                              handoff 标记没发出 → 有未落定的存盘先等它落定,然后 tip + 踢线 34 + 不存盘销毁
@@ -6686,18 +6693,6 @@ uint32_t PlayerLifecycleSystem::RequestZoneTravel(entt::entity player, uint32_t 
 		return kZoneTravelInBattle;
 	}
 
-	// ── CZ-6:组队在途不可传送 ──
-	// 组队默认只许同区(team-system.md D.3),带着队伍去别的 zone,队伍跟随 / 整队匹配的语义全部失效。
-	// 拒绝而不是自动离队:离队是玩家的决定。TeamId 是本节点对组队权威的缓存,可能过时(刚离队 / 被踢,
-	// 组队事件还在路上或者丢了),所以拒绝的同时立刻对一次账:玩家再点一次就按新的成员关系判。
-	if (const auto *team = tlsEcs.actorRegistry.try_get<TeamId>(player); team != nullptr && team->team_id() != 0)
-	{
-		LOG_WARN << "[ZoneTravel] rejected: in team, player_id=" << playerId
-				 << " team_id=" << team->team_id() << " target_zone=" << targetZoneId;
-		PlayerTeamSystem::ReconcileMembership(player);
-		return kZoneTravelInTeam;
-	}
-
 	// 已冻结 / 已有交接 / 普通换图的应答还没回来:幂等拒绝。scene 的客户端消息入口不拦冻结玩家,
 	// 不在这里拒,重复请求会对已存在的组件 emplace(entt 断言)或重置交接代际。
 	if (IsSceneChangeBusy(player))
@@ -6709,6 +6704,25 @@ uint32_t PlayerLifecycleSystem::RequestZoneTravel(entt::entity player, uint32_t 
 		// 两个码分属不同的 tip 枚举(cross_server_error / scene_error),三目两侧先转成同一类型。
 		return handoffInFlight ? static_cast<uint32_t>(kSceneTransferInProgress)
 							   : static_cast<uint32_t>(kEnterSceneChangingScene);
+	}
+
+	// ── CZ-6:组队在途不可传送 ──
+	// 组队默认只许同区(team-system.md D.3),带着队伍去别的 zone,队伍跟随 / 整队匹配的语义全部失效。
+	// 拒绝而不是自动离队:离队是玩家的决定。
+	// 在不在队伍里只认为这条请求现读的组队权威(入口先读再派发,team_roster_for_request.h),不看本节点缓存的 TeamId:
+	// 缓存过时的时候,刚入队的人拦不住,刚离队的人每次都被拒。读不到权威就不放行(fail-closed,与 Java 版同码)。
+	// 排在上面几道本地检查之后:它们不依赖权威,组队服务不可用时玩家照样拿到确切的原因。
+	const auto teamStanding = TeamRosterForRequest::StandingOf(player);
+	if (teamStanding == TeamRosterForRequest::Standing::kUnknown)
+	{
+		LOG_WARN << "[ZoneTravel] rejected: team membership was not read from the authority for this request, player_id="
+				 << playerId << " target_zone=" << targetZoneId;
+		return kZoneTravelTargetBusy;
+	}
+	if (teamStanding == TeamRosterForRequest::Standing::kInTeam)
+	{
+		LOG_WARN << "[ZoneTravel] rejected: in team, player_id=" << playerId << " target_zone=" << targetZoneId;
+		return kZoneTravelInTeam;
 	}
 
 	// 跨 zone 传送不指定场景实例(sceneId = 0):目标 zone 的实例由它自己的 scene_manager 挑。
@@ -6854,7 +6868,7 @@ uint32_t PlayerLifecycleSystem::StartTravelHandoff(entt::entity player, uint32_t
 	if (saveResult == SaveResult::kRejected)
 	{
 		AbortTravelHandoff(playerId, "handoff save refused (persisted component missing)");
-		return kTravelAccepted;
+		return kSuccess;
 	}
 	// 快路径只比了"上次落地的快照",没看同 key 还有没有在途 / 排队中的存盘 —— 与退出链 M4(HandleExitGameNode)
 	// 同一个问题、同一写法。例如一笔更早的、内容不同的周期存盘 X 正在退避重试(PlayerStoreClient 在存盘服务不可用时无限
@@ -6877,7 +6891,7 @@ uint32_t PlayerLifecycleSystem::StartTravelHandoff(entt::entity player, uint32_t
 			LOG_ERROR << "[ZoneTravel] handoff of player " << playerId
 					  << " could not force a save while an older save is unsettled; not writing the handoff mark";
 			AbortTravelHandoff(playerId, "could not force a save before writing the handoff mark");
-			return kTravelAccepted;
+			return kSuccess;
 		}
 	}
 	if (saveResult == SaveResult::kQueued)
@@ -6897,7 +6911,7 @@ uint32_t PlayerLifecycleSystem::StartTravelHandoff(entt::entity player, uint32_t
 		LOG_ERROR << "[ZoneTravel] handoff save did not establish persistence for player " << playerId;
 		AbortTravelHandoff(playerId, "handoff save did not establish persistence");
 	}
-	return kTravelAccepted;
+	return kSuccess;
 }
 
 void PlayerLifecycleSystem::ArmTravelSaveWatchdog(Guid playerId, int64_t frozenAtMs)
@@ -6921,8 +6935,8 @@ void PlayerLifecycleSystem::ArmTravelSaveWatchdog(Guid playerId, int64_t frozenA
 		}
 		// requestedAtMs 仍为 0 = 标记没写、EnterScene 没发,不可能被放行,不需要 ResolveTravelOutcome 取证。
 		// AbortTravelHandoff 先撤销这次交接的资格(kRevokeFenceLua),Redis 回 1 才解冻(契约见头文件)。那次存盘之后才落地
-		// 也无妨:撤销确认之后实体上已没有交接意图,HandlePlayerAsyncSaved 按普通存盘处理;撤销确认之前落地的,
-		// 发布与撤销的竞争见 cross-zone-scene-travel.md「2026-12-07 撤销结果未知重放」。
+		// 也无妨:撤销确认之前落地的,BeginTravelHandoff 见交接已在中止就不再发布标记;确认之后实体上已没有交接意图,
+		// HandlePlayerAsyncSaved 按普通存盘处理。
 		travel_handoff_stats::Inc(travel_handoff_stats::Get().saveWatchdogFired);
 		AbortTravelHandoff(playerId, "handoff save did not land in time");
 	});
@@ -7520,6 +7534,9 @@ bool PlayerLifecycleSystem::DiscardDeposedEntityOnReentry(entt::entity player, u
 			 << " (metric=exit_deposed_on_reentry)";
 	exit_persist_stats::Inc(exit_persist_stats::Get().deposedOnReentry);
 	DestroyDeposedPlayer(playerId, exiting ? "exit_superseded_by_reentry" : "live_superseded_by_reentry");
+	// 上面说的「带旧 epoch 会被拒」不包括压着等认领的那一笔(换了客户端的复用等认领期间又来了这条更新的路由):它要等认领成功才发,
+	// 带的是认领的新代次,会把别处的进度盖掉。实体按旧状态丢弃,它跟着作废。
+	PlayerStore().DropSaveHeldForClaim(playerId);
 	return true;
 }
 
@@ -7549,6 +7566,13 @@ void PlayerLifecycleSystem::BeginTravelHandoff(Guid playerId)
 	if (travel->requestedAtMs != 0)
 	{
 		// 已发起(如周期存盘与退出存盘的两次回调都到了这里):不重复写标记、不重复请求。
+		return;
+	}
+	if (!travel->cancelFence.empty())
+	{
+		// 已在中止(存盘看门狗、拒存等固定了撤销候选):只等撤销确认后解冻,迟到的存盘不再发布标记。撤销已落地而回包丢了时,
+		// 发布的 CAS 撞上的是自己的撤销候选、回 -2,会把本可原地解冻的玩家当成被废黜销毁
+		// (cross-zone-scene-travel.md「2026-12-22 已在中止的交接不再发布标记」)。
 		return;
 	}
 
@@ -7662,9 +7686,8 @@ boost::cobalt::task<void> PlayerLifecycleSystem::PublishAndEnterTravel(TravelMar
 				attempt.holderFence.data(), attempt.holderFence.size(), attempt.publishedFence.data(), attempt.publishedFence.size());
 			if (ret != REDIS_OK) return false;
 			// Redis 接纳之后才记录标记代次。即使回包重入，业务也在提交返回后才恢复。
-			// 这里与上面占住 requestedAtMs 同在协程首段的同步栈上，组件必然还在，直接写，不经 currentAttempt：
-			// 撤销在途(cancellationPending)时也要记。撤销脚本若以 ERROR 拒绝、这次发布又成功，作废交接要靠
-			// "{markEpoch}:{requestedAtMs}" 还原标记原文做条件撤回；留 0 就撤不回(2026-11-11 恢复改造前的无条件记录)。
+			// 这里与上面占住 requestedAtMs 同在协程首段的同步栈上，组件必然还在，直接写。取证靠
+			// "{markEpoch}:{requestedAtMs}" 认本次标记的回滚回执(判定表 B5)，留 0 就认不出，会把可以采纳的回滚当成已放行销毁。
 			tlsEcs.actorRegistry.get<PlayerTravelHandoffComp>(attempt.player).markEpoch = attempt.ownerEpoch;
 			return true;
 		}, {});
@@ -7780,7 +7803,7 @@ boost::cobalt::task<void> PlayerLifecycleSystem::PublishAndEnterTravel(TravelMar
 		[&](auto done)
 		{
 			SendCorrelatedEnterScene(smEntity, request, correlationId, CopyEnterSceneCompletion(std::move(done)));
-			ArmTravelReplyWatchdog(playerId, nowMs, travel_outcome::Evidence::kNoReply, "EnterScene reply timed out");
+			ArmTravelReplyWatchdog(playerId, nowMs);
 			LOG_INFO << "[ZoneTravel] requested EnterScene for player " << playerId << " target_zone=" << request.zone_id()
 					 << " scene_id=" << request.scene_id() << " scene_conf_id=" << request.scene_conf_id()
 					 << " session=" << request.session_id() << " hosted=" << request.hosted_placement()
@@ -7820,12 +7843,11 @@ void PlayerLifecycleSystem::HandleTravelMarkWriteRejected(Guid playerId, uint64_
 	AbortTravelHandoff(playerId, "handoff mark write failed");
 }
 
-void PlayerLifecycleSystem::ArmTravelReplyWatchdog(Guid playerId, uint64_t requestedAtMs,
-												   travel_outcome::Evidence evidence, std::string reason)
+void PlayerLifecycleSystem::ArmTravelReplyWatchdog(Guid playerId, uint64_t requestedAtMs)
 {
-	// 只按值捕获 id + 代际 + 证据 + 原因文本,不绑任何对象(§11.7)。不保存 TimerId、不取消:到期时代际
+	// 只按值捕获 id + 代际 + 原资格,不绑任何对象(§11.7)。不保存 TimerId、不取消:到期时代际
 	// 不符即 no-op,比维护一张定时器表更简单。截止时刻按单调时钟定,muduo 提前唤醒(纵深防御)时由 RunAtMonotonic
-	// 按剩余时间重挂(重挂时 lambda 随 std::function 复制,reason 一并复制)。
+	// 按剩余时间重挂。
     const auto originalEntity = tlsEcs.GetPlayer(playerId);
     const auto* originalTravel = tlsEcs.actorRegistry.valid(originalEntity)
         ? tlsEcs.actorRegistry.try_get<PlayerTravelHandoffComp>(originalEntity) : nullptr;
@@ -7834,7 +7856,7 @@ void PlayerLifecycleSystem::ArmTravelReplyWatchdog(Guid playerId, uint64_t reque
 
 	const bool armed = RunAtMonotonic(
 		travel_freeze_cap::Clock::now() + travel_freeze_cap::kReplyBudget,
-		[playerId, requestedAtMs, originalEntity, originalHolder, evidence, reason = std::move(reason)]()
+		[playerId, requestedAtMs, originalEntity, originalHolder]()
 	{
 		const auto entity = tlsEcs.GetPlayer(playerId);
 		if (!tlsEcs.actorRegistry.valid(entity))
@@ -7846,13 +7868,10 @@ void PlayerLifecycleSystem::ArmTravelReplyWatchdog(Guid playerId, uint64_t reque
 		{
 			return; // 已收到应答,或已是另一次传送
 		}
-		// 超时只说明应答没到,不说明没被放行:先核实,再决定解冻还是销毁。
-		// Redis 不可用时 ResolveTravelOutcome 会重挂本看门狗,每次到期都计一次(重挂另计 verify_rearmed)。
-		// 证据用挂载时给的:首次挂载是 kNoReply;重挂时是当初那次裁决的证据,不在这里翻成超时。
-		// 首次挂的这个不取消、总是先到期:若应答已到而没能裁决,ResolveTravelOutcome 会用组件上记下的
-		// 应答证据覆盖这里的 kNoReply(travel_outcome::EffectiveEvidence)。
+		// 超时只说明应答没到,不说明没被放行:先核实,再决定解冻还是销毁。核实没有结果时由 1s 冻结扫描重做,不重挂本看门狗。
+		// 应答已到而没能裁决时,ResolveTravelOutcome 会用组件上记下的应答证据覆盖这里的 kNoReply(travel_outcome::EffectiveEvidence)。
 		travel_handoff_stats::Inc(travel_handoff_stats::Get().replyWatchdogFired);
-		ResolveTravelOutcome(playerId, requestedAtMs, reason.c_str(), evidence);
+		ResolveTravelOutcome(playerId, requestedAtMs, "EnterScene reply timed out", travel_outcome::Evidence::kNoReply);
 	});
 	if (!armed)
 	{
@@ -7888,8 +7907,10 @@ void PlayerLifecycleSystem::ResolveTravelOutcome(Guid playerId, uint64_t request
 				  << " / freeze cap";
 		return;
 	}
-	// 应答 / 路由落点带来的证据记到组件上:这次若因 Redis 不可用没能裁决,首次挂的 kNoReply 看门狗
-	// (不取消)会先到期再进来,那时要用这里记下的证据,而不是它带来的 kNoReply(见头文件 travel_outcome)。
+	// 这一次就是还欠着的那次核实;仍然没有结果再记下。
+	travel->verifyRetryReason.reset();
+	// 应答 / 路由落点带来的证据记到组件上:这次若没能裁决,之后的重做(1s 冻结扫描)与不取消的应答看门狗带进来的是
+	// kNoReply,那时要用这里记下的证据(见头文件 travel_outcome)。
 	if (incomingEvidence != travel_outcome::Evidence::kNoReply)
 	{
 		travel->hasRecordedEvidence = true;
@@ -7910,11 +7931,10 @@ void PlayerLifecycleSystem::ResolveTravelOutcome(Guid playerId, uint64_t request
 
 	if (!tlsPlayerRedis.connected())
 	{
-		// 判不清就不解冻。玩家保持冻结(他可以断线,退出优先),Redis 恢复后下一轮看门狗再判。
+		// 判不清就不解冻。玩家保持冻结(他可以断线,退出优先),Redis 恢复后由 1s 冻结扫描再判。
 		LOG_ERROR << "[ZoneTravel] cannot verify travel outcome for player " << playerId << " (" << reason
-				  << "): zone redis unavailable; keeping the player frozen and re-arming the watchdog";
-		travel_handoff_stats::Inc(travel_handoff_stats::Get().verifyRearmed);
-		ArmTravelReplyWatchdog(playerId, requestedAtMs, evidence, reason);
+				  << "): zone redis unavailable; keeping the player frozen, the freeze sweep retries";
+		DeferTravelVerify(*travel, reason);
 		return;
 	}
 
@@ -7951,9 +7971,8 @@ void PlayerLifecycleSystem::ResolveTravelOutcome(Guid playerId, uint64_t request
 	if (ret != REDIS_OK)
 	{
 		LOG_ERROR << "[ZoneTravel] redis command dispatch failed while verifying travel outcome for player "
-				  << playerId << "; keeping the player frozen and re-arming the watchdog";
-		travel_handoff_stats::Inc(travel_handoff_stats::Get().verifyRearmed);
-		ArmTravelReplyWatchdog(playerId, requestedAtMs, evidence, reasonText);
+				  << playerId << "; keeping the player frozen, the freeze sweep retries";
+		DeferTravelVerify(*travel, reasonText);
 	}
 }
 
@@ -7980,7 +7999,7 @@ void PlayerLifecycleSystem::JudgeTravelOutcomeReply(Guid playerId, uint64_t requ
 	// 判定表 B2:脚本只有两种成功应答(撤资格成功 / 原件已被别人取代),都是两元素数组,owner_epoch 那一项是脚本核过的
 	// 非 0 十进制字符串(缺键、为 0、类型不对在脚本里就回 ERROR)。空应答(连接断开)/ ERROR(键型或资格记录写坏;只读副本、
 	// MISCONF、min-replicas、OOM 时撤资格那一处写被拒、脚本中止,什么也没写;ACL 拒 EVAL)/ 契约之外的形状(含 owner_epoch
-	// 为 NIL)都判不清归属:保持冻结、证据原样重挂看门狗,不解冻,终局交给冻结硬上限。
+	// 为 NIL)都判不清归属:保持冻结、由 1s 冻结扫描重做,不解冻,终局交给冻结硬上限。
 	const bool replyShapeOk = reply != nullptr && reply->type == REDIS_REPLY_ARRAY && reply->elements == 2 &&
 							  reply->element[0] != nullptr && reply->element[0]->type == REDIS_REPLY_STRING;
 	if (!replyShapeOk)
@@ -7990,9 +8009,8 @@ void PlayerLifecycleSystem::JudgeTravelOutcomeReply(Guid playerId, uint64_t requ
 				  << (reply != nullptr && reply->type == REDIS_REPLY_ERROR && reply->str != nullptr
 						  ? std::string(", err=") + reply->str
 						  : std::string())
-				  << "); keeping the player frozen and re-arming the watchdog";
-		travel_handoff_stats::Inc(travel_handoff_stats::Get().verifyRearmed);
-		ArmTravelReplyWatchdog(playerId, requestedAtMs, evidence, reasonText);
+				  << "); keeping the player frozen, the freeze sweep retries";
+		DeferTravelVerify(*current, reasonText);
 		return;
 	}
 	// 上面已限定为字符串;脚本核过是非 0 十进制(INCR / 铸造写入)。
@@ -8039,7 +8057,7 @@ void PlayerLifecycleSystem::JudgeTravelOutcomeReply(Guid playerId, uint64_t requ
 		// 就地完成,静默解冻,不发失败 tip。
 		// 取证脚本已在同一原子步骤里删掉本族标记、把原 H 换成 R;这里经 kResumeFenceLua 把 R 换回新 H(只认原 epoch
 		// 与原 location 整字节),回 1 之后才清 markEpoch、解冻 —— 不再登记撤回,否则撤回的应答回来之前 Redis 一断,
-		// 待撤回表会让 IsSceneChangeBusy 把这个玩家一直挡在换图之外。恢复结果未知时保持冻结、重挂看门狗重发。
+		// 待撤回表会让 IsSceneChangeBusy 把这个玩家一直挡在换图之外。恢复结果未知时保持冻结,由 1s 冻结扫描重发。
         ResumeTravelAfterRevocation(playerId, requestedAtMs, cachedEpoch,
             reply->element[1] && reply->element[1]->type == REDIS_REPLY_STRING
                 ? std::string(reply->element[1]->str, reply->element[1]->len) : "", reasonText, evidence);
@@ -8223,7 +8241,7 @@ void PlayerLifecycleSystem::HandleSceneChangeEnterSceneReply(entt::entity player
 					 << " corr=" << resp.correlation_id();
 			if (const uint32_t tip = StartTravelHandoff(playerEntity, GetZoneId(), target.sceneId, target.sceneConfigId,
 														TravelInitiator::kServer);
-				tip != kTravelAccepted)
+				tip != kSuccess)
 			{
 				// 起不了交接(刚进战斗 / 刚变成没有月卡的普通断线 / 没有 scene_manager …):留在原场景,下一次跟随检查再试。
 				LOG_INFO << "[ZoneTravel] team-follow handoff not started for player " << playerId << " tip=" << tip
@@ -8250,7 +8268,7 @@ void PlayerLifecycleSystem::HandleSceneChangeEnterSceneReply(entt::entity player
 				 << "); starting same-zone handoff scene_id=" << target.sceneId
 				 << " scene_conf_id=" << target.sceneConfigId << " corr=" << resp.correlation_id();
 		if (const uint32_t tip = StartTravelHandoff(playerEntity, GetZoneId(), target.sceneId, target.sceneConfigId);
-			tip != kTravelAccepted)
+			tip != kSuccess)
 		{
 			// 起不了交接(刚进备战 / 刚断线 …):玩家留在原场景,告诉客户端这次换图没成。
 			LOG_WARN << "[ZoneTravel] same-zone handoff not started for player " << playerId << " tip=" << tip;
@@ -8854,6 +8872,7 @@ void PlayerLifecycleSystem::EnforceTravelFreezeCaps(travel_freeze_cap::Clock::ti
 	// 只读写已有组件的字段(ElapsedSinceFreeze 可能补记打点),不 emplace、不 get_or_emplace。
 	std::vector<Guid> due;
 	std::vector<Guid> revocationReplays;
+	std::vector<Guid> verifyRetries;
 	auto view = tlsEcs.actorRegistry.view<PlayerTravelHandoffComp>();
 	for (const auto entity : view)
 	{
@@ -8870,6 +8889,10 @@ void PlayerLifecycleSystem::EnforceTravelFreezeCaps(travel_freeze_cap::Clock::ti
 					travel.cancellationRefused))
 			{
 				revocationReplays.push_back(guid->value);
+			}
+			if (travel.verifyRetryReason)
+			{
+				verifyRetries.push_back(guid->value);
 			}
 			continue;
 		}
@@ -8896,6 +8919,26 @@ void PlayerLifecycleSystem::EnforceTravelFreezeCaps(travel_freeze_cap::Clock::ti
 		}
 		const std::string reason = travel->cancellationReason;
 		AbortTravelHandoff(playerId, reason.c_str(), travel->cancellationNotifyFailure);
+	}
+	// 核实或恢复没有结果的,再核实一次(候选都已固定,重放幂等;证据取组件上记下的)。撤销或恢复还在途的等它回来,下一拍再看。
+	// Redis 断着时不试也不计,连上之后最迟一拍就补上。原先是重挂一个 30s 看门狗:首次核实晚于冻结 40s 时,它到期已经过了
+	// 70s 上限,等于没有重试,一次丢包就把本可原地解冻的玩家销毁 + 踢线
+	// (cross-zone-scene-travel.md「2026-12-22 核实没有结果改由冻结扫描重做」)。
+	if (!tlsPlayerRedis.connected())
+	{
+		return;
+	}
+	for (const Guid playerId : verifyRetries)
+	{
+		const auto entity = tlsEcs.GetPlayer(playerId);
+		const auto *travel = tlsEcs.actorRegistry.valid(entity) ? tlsEcs.actorRegistry.try_get<PlayerTravelHandoffComp>(entity)
+															   : nullptr;
+		if (travel == nullptr || !travel->verifyRetryReason || travel->cancellationPending)
+		{
+			continue;
+		}
+		const std::string reason = *travel->verifyRetryReason; // 核实一开始就清空组件上的这份,先拷出来
+		ResolveTravelOutcome(playerId, travel->requestedAtMs, reason.c_str(), travel_outcome::Evidence::kNoReply);
 	}
 }
 
@@ -9051,7 +9094,13 @@ void PlayerLifecycleSystem::ResumeTravelAfterRevocation(Guid playerId, uint64_t 
 {
     const auto entity = tlsEcs.GetPlayer(playerId);
     auto* travel = tlsEcs.actorRegistry.valid(entity) ? tlsEcs.actorRegistry.try_get<PlayerTravelHandoffComp>(entity) : nullptr;
-    if (!travel || travel->requestedAtMs != requestedAtMs || travel->cancellationPending) return;
+    if (!travel || travel->requestedAtMs != requestedAtMs) return;
+    if (travel->cancellationPending) {
+        // 撤销或恢复还没回来:不并发,记下还欠一次核实,等它回来由 1s 冻结扫描重做。取证先把原件换成 R 之后,在途的撤销
+        // 只会回 0、不再重放;不记下来就没有人再恢复,玩家冻满上限被销毁。
+        travel->verifyRetryReason = reason;
+        return;
+    }
     auto record = handoff_sql_barrier::ParseFence(travel->revokedFence);
     if (!record || record->state != handoff_sql_barrier::FenceState::kRevoked) return;
     const auto oldEpoch = record->ownerEpoch;
@@ -9068,16 +9117,13 @@ void PlayerLifecycleSystem::ResumeTravelAfterRevocation(Guid playerId, uint64_t 
         travel->resumeLocation = originalLocation;
     }
     if (targetEpoch != travel->resumeOwnerEpoch || originalLocation != travel->resumeLocation) return;
-    // 恢复结果未知(Redis 未连接 / 命令没发出 / 空应答或 ERROR)与取证同一口径(判定表 B2):保持冻结、重挂应答看门狗,
-    // 到期经 ResolveTravelOutcome 按已固定的同一候选重发(kResumeFenceLua 对已落地的同一候选幂等回 1),终局仍归冻结硬上限。
-    // 2026-12-07 之前这里直接返回:首次看门狗已到期过时再无人重发,一次丢包就让本可解冻的玩家冻满上限被销毁 + 踢线
-    // (cross-zone-scene-travel.md「2026-12-07 B4/B5 恢复结果未知重发」)。整数 0 是明确拒绝(owner / location 已变、
-    // 又有标记、原件被轮换),不重发。
+    // 恢复结果未知(Redis 未连接 / 命令没发出 / 空应答或 ERROR)与取证同一口径(判定表 B2):保持冻结,由 1s 冻结扫描经
+    // ResolveTravelOutcome 按已固定的同一候选重发(kResumeFenceLua 对已落地的同一候选幂等回 1),终局仍归冻结硬上限。
+    // 整数 0 是明确拒绝(owner / location 已变、又有标记、原件被轮换),不重发。
     if (!tlsPlayerRedis.connected()) {
         LOG_ERROR << "[ZoneTravel] cannot resume player " << playerId << " after revocation (" << reason
-                  << "): zone redis unavailable; keeping the player frozen and re-arming the watchdog";
-        travel_handoff_stats::Inc(travel_handoff_stats::Get().verifyRearmed);
-        ArmTravelReplyWatchdog(playerId, requestedAtMs, evidence, reason);
+                  << "): zone redis unavailable; keeping the player frozen, the freeze sweep retries";
+        DeferTravelVerify(*travel, reason);
         return;
     }
     const std::string next = travel->resumeFence;
@@ -9097,9 +9143,8 @@ void PlayerLifecycleSystem::ResumeTravelAfterRevocation(Guid playerId, uint64_t 
                       << " (" << reason
                       << (reply != nullptr && reply->type == REDIS_REPLY_ERROR && reply->str != nullptr
                               ? std::string(", err=") + reply->str : std::string())
-                      << "); keeping the player frozen and re-arming the watchdog";
-            travel_handoff_stats::Inc(travel_handoff_stats::Get().verifyRearmed);
-            ArmTravelReplyWatchdog(playerId, requestedAtMs, evidence, reason);
+                      << "); keeping the player frozen, the freeze sweep retries";
+            DeferTravelVerify(*pending, reason);
             return;
         }
         if (reply->integer != 1) {
@@ -9122,9 +9167,8 @@ void PlayerLifecycleSystem::ResumeTravelAfterRevocation(Guid playerId, uint64_t 
     if (sent != REDIS_OK) {
         travel->cancellationPending = false;
         LOG_ERROR << "[ZoneTravel] redis command dispatch failed while resuming player " << playerId
-                  << " after revocation; keeping the player frozen and re-arming the watchdog";
-        travel_handoff_stats::Inc(travel_handoff_stats::Get().verifyRearmed);
-        ArmTravelReplyWatchdog(playerId, requestedAtMs, evidence, reason);
+                  << " after revocation; keeping the player frozen, the freeze sweep retries";
+        DeferTravelVerify(*travel, reason);
     }
 }
 
@@ -9216,6 +9260,8 @@ void PlayerLifecycleSystem::AbortTravelHandoff(Guid playerId, const char *reason
 
 	// 解冻:StartTravelHandoff 用 PlayerFrozenComp 冻结输入,交接没发生就还给玩家。
 	if (!RoleAdmissionSystem::IsSealed(playerId)) tlsEcs.actorRegistry.remove<PlayerFrozenComp>(playerEntity);
+	// 冻结期间变了的行为状态没有推给主角(例如跟随,冻结后的下一步就被摘掉),原地解冻后补推一次;没变就不发。
+	ActorActionStateSystem::SyncSelfStateFlagsIfChanged(playerEntity);
 
     // 上方已确认同一原资格的H/R转换和标记清理，这里不再发best-effort撤回。
 

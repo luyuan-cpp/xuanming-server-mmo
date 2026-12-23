@@ -26,8 +26,8 @@ package data
 //
 // 锁序与业务写事务一致:guild → guild_member → guild_player_op_seq → guild_asset_op → guild_daily_counter
 // (全序见 economy_repo.go 文件头)。本文件的每条锁定语句都是完整主键等值点操作(2026-09-21 死锁修复契约 P3):
-//   - 领取按 op_id 点改(自动提交,理由见下);重排 / 毒行 / 终结 / 人工终结在事务里**先** sqlLockAssetOp 主键点锁、
-//     再按 op_id 带复核条件点改(死锁复核 V1,理由见下方 TiDB 附加规则)。MySQL 下取锁顺序都是"聚簇记录 → 被改列所在的二级索引项";
+//   - 领取按主键 (op_id, player_id) 点改(一条语句,不先点锁,理由见下);重排 / 毒行 / 终结 / 人工终结在事务里**先** sqlLockAssetOp 主键点锁、
+//     再按主键带复核条件点改(死锁复核 V1,理由见下方 TiDB 附加规则)。MySQL 下取锁顺序都是"聚簇记录 → 被改列所在的二级索引项";
 //   - 对侧账锁 guild 行、成员行(guild_member 带 FORCE INDEX (PRIMARY),理由同 economy_repo.go 的 sqlLockMemberBalance);
 //   - 终结在退次数 / 退限购分支另锁 guild_player_op_seq(p, op 的流)作计数行守卫(死锁复核 C6,sqlLockSeqGuard);
 //   - 清理改成"普通读候选主键 → 逐行 RC 短事务{主键点锁 → 带复核条件的主键点删}",不再有经二级索引的范围 DELETE。
@@ -43,6 +43,36 @@ package data
 // 「7 张表都是 SHARD_ROW_ID_BITS + PRE_SPLIT_REGIONS」不再成立,行 key 与各唯一键、索引的 key 仍然落在不同 region。
 // 规则和代码照旧:每条语句锁到的键只少不多,原来不成环的现在也不成环,「同一行上 PRIMARY key 与行 key 各持一半」那一类不再可能。
 // 这是读代码的推演,本文件对应的真库死锁用例要在重建后的表上重跑(交 Gemini)。
+//
+// 【2026-12-18 现状】主键换成 (op_id, player_id),表按 player_id 哈希分 64 区,分区号 = 重投与清理按玩家分工的片号
+// (docs/design/horizontal-scale-logical-db.md §8.7「其余库同样形状的索引」,声明在 table_placement.go)。
+// 按新的键结构把本文件头的论证重走一遍,规则(V1 / C5 / C6 / G-C2)和结论都不变:
+//   - 一行上能被锁的键只有两个:行 key(聚簇主键 (op_id, player_id))和 uk_guild_asset_op 的 key
+//     (player_id, stream, stream_epoch, seq)。唯一键含分区列,是分区内的本地索引;player_id 插入之后不变,行不会换分区。
+//     所以一行的两个键都在同一个分区里,下面说的每个锁集都不跨分区。
+//   - 点锁 sqlLockAssetOp 是 `op_id = ? AND player_id = ?`:完整主键等值,锁集只有行 key 一个键。只写 op_id 就成了 64 个分区上的
+//     主键前缀范围读,不再是点锁 —— 所以本文件按行定位的语句全部带 player_id;调用方手里只有 op_id 的两处(人工终结、
+//     assetopfix 读行)先用 ownerOfOp 探出玩家号。聚簇之后 SELECT … FOR UPDATE 的锁集本来就只有行 key,
+//     走不走 Point_Get 快路径只影响往返和读量,不影响锁集。
+//   - V1 / G-C2 照旧成立:带复核谓词的 CAS(重排、毒行、终结、人工终结、放弃、提前截止、清理点删)在语句末尾并行锁
+//     {行 key, uk key};每个悲观写者都先点锁行 key 排成一列,拿到的一方之后新锁的只有 uk key,而没有人能不先拿行 key
+//     就去锁这一行的 uk key —— 领取不先点锁,可它也是先锁行 key(见下方 2026-12-22 订正);预留插的是新行、新 uk 值。
+//   - 一个事务里锁多行 op 的只有提前截止(离帮 / 被踢 / 解散):候选读回 (op_id, player_id),按这一对升序去重之后逐行
+//     「点锁 → 点改」(economy_repo.go 的 compareOpKeys),所有调用方同一个顺序,仍然单向(P2)。
+//   - 计数行(C5 / C6)不受影响:guild_daily_counter 的主键本来就以 player_id 打头,同一天也按 player_id 分了区,
+//     每条语句都是完整主键等值或带 player_id 等值,锁到的还是那一行的行 key。
+//   - 候选读(到期、清理、放弃、日对账、提前截止)照旧是不加锁的普通读。到期和清理按片分工,只读本副本负责的分区(shardedRead);
+//     其余几条有意读全部分区,原因写在各自的语句常量上,清单由 table_placement_test.go 钉住。
+// 没在真库上验的:分区表上 sqlLockAssetOp 的计划应是 Point_Get 且只落一个分区(交 Gemini,清单在 docs/PROGRESS.md 2026-12-18 的条目里)。
+//
+// 【2026-12-22 订正】下面「TiDB 附加规则」的做法照旧,其中两条理由已经不成立:
+//   - 「自动提交语句按乐观两阶段提交,会与悲观锁互等、检测不到」:写连接池从 2026-10-27 起把事务外的单条写也包成悲观事务
+//     (shared/authoritysql/driver.go 的 execLocked),本服务已经没有这种语句。
+//   - 「带复核谓词的 UPDATE / DELETE 执行期间只读不锁,到语句末尾才一起锁」:悲观事务里的单表 UPDATE / DELETE,TiDB 读到行就锁行 key,
+//     语句末尾才锁 uk key(v8.5.2 的 buildUpdate / buildDelete 都先加 SelectLock,handlePessimisticDML 最后锁剩下的键)。
+//     所以按完整主键改一行,带不带复核谓词都是「行 key → uk key」,与先点锁再改同一个顺序。
+// 先点锁仍然保留:顺序写在自己的语句里,不依赖 TiDB 怎么安排计划;还分得清「行没了」和「条件没对上」。
+// 来龙去脉见 docs/design/horizontal-scale-logical-db.md §8.7「一条语句改一批行」。
 //
 // TiDB 附加规则(2026-09-21 死锁复核 G-C2 / C5 / V1):**凡是悲观事务会锁到的行(行 key 或任一唯一 key,含非聚簇 PRIMARY),
 // 多 key 写(改到二级索引列、删行)一律进显式 RC 事务,且先用快路径主键点锁**,不走自动提交。
@@ -63,13 +93,8 @@ package data
 //   - 重排(Reschedule)、毒行(markPoison)改 next_attempt_ms(idx_0),与提前截止 / 终结 / 人工终结改同一行:进事务,首句点锁;
 //   - 终结 / 人工终结 / 自动放弃(terminate):lockCounterparty(guild / 成员 / seq 行,锁序靠前的表)之后、CAS 之前点锁;
 //   - 提前截止(economy_repo.go 的 accelerateOpDeadlines,离帮 / 被踢 / 解散共用):每个候选先点锁、再带复核条件点改;
-//   - 领取(Claim)与放弃判定后的归还租约(ReleaseLease)**保留自动提交,且不许包进事务**:
-//     自动提交 UPDATE 只有在 !InTxn 时才带 SkipWriteUntouchedIndices
-//     (tidb pkg/executor/write.go),它只改无索引列(last_send_ms 同样不在任何索引里),变更集合只有行 key 一个;lock_unchanged_keys 对乐观事务直接返回
-//     (addUnchangedKeysForLockByRow 的 !IsPessimistic 分支)。单 key 不可能"只拿到一部分",只会单向等待。
-//     包进事务反而会让它在语句末尾并行锁 PRIMARY / uk_guild_asset_op,与带额外谓词的 CAS 写者之间出现可检测的 1213,
-//     还给热路径多 3 次往返。同理**不要**在没有重新推演 Claim 的情况下打开 TiDB 的 pessimistic-auto-commit:
-//     打开后 Claim 成了悲观语句,同样会带上 PRIMARY / UKO 的并行批锁;单开它也消不掉清理与退款的环,只把 TTL 互等变成 1213。
+//   - 领取(Claim)与放弃判定后的归还租约(ReleaseLease)是一条语句改一行,**不先点锁**:锁的顺序与先点锁相同(见上方 2026-12-22 订正),
+//     领取是最热的一条,省一次往返。此前这里写的是「只有自动提交才安全,不许包进事务」,那是从已经订正的第二条理由推出来的。
 //   - 清理点删(死锁复核 C5):旧周期计数行会被终结的退款(sqlRefundCounter,Point_Get 锁 PRIMARY key → 行 key)锁到,
 //     自动提交的乐观 DELETE 与它可能各持一半 —— 进 RC 短事务,先 sqlLockCleanupCounter / sqlLockAssetOp 快路径点锁,
 //     与退款同序。保留期外的终态 op 行没有别的悲观写者,只是共用同一个 helper(execCleanupDelete)。
@@ -181,7 +206,7 @@ var (
 		Namespace: guildMetricNamespace,
 		Subsystem: "asset",
 		Name:      "orphan_total",
-		Help:      "资产指令终结时对侧账无处可记的次数(D2:捐献绑定的帮会已解散 / 捐献者已离帮 / 兑换退帮贡时已离帮)。不做补偿,只计数与打 INFO;持续上升说明离帮提前截止没有生效。kind=emblem_unlock:帮主的真实灵石已扣而解锁位无处可置,同一事务记待退款行、自动原额退回(应近乎恒为 0:解散会把在途买断提前截止)。kind=emblem_refund:那笔退款也没送到,打 ERROR,每一次都要人工补发灵石。",
+		Help:      "Asset ops whose counterparty entry had nowhere to land when finalized, by kind and what (D2: the guild a donation is bound to was disbanded / the donor left the guild / the player had left the guild when an exchange refunded contribution). No compensation, only this count and an INFO log; a steady rise means the early cutoff on leaving the guild is not working. kind=emblem_unlock: the guild leader's non-bound diamonds were charged but the unlock bit has nowhere to go; the same transaction records a pending refund row that is refunded in full automatically (should stay near 0: disbanding cuts in-flight buyouts off early). kind=emblem_refund: that refund was not delivered either; logged at ERROR, and every occurrence needs the diamonds granted back by hand.",
 		Labels:    []string{"kind", "what"},
 	})
 
@@ -189,7 +214,7 @@ var (
 		Namespace: guildMetricNamespace,
 		Subsystem: "asset",
 		Name:      "cleanup_deleted_total",
-		Help:      "清理任务删除的行数(终态资产指令 / 过期计数行 / 过期的客户端幂等键去重记录)。长期为 0 而表在长,说明清理没在跑。",
+		Help:      "Rows deleted by the cleanup task, by table (terminal asset ops / expired counter rows / expired client idempotency key dedup records). Staying at 0 while the tables grow means the cleanup is not running.",
 		Labels:    []string{"table"},
 	})
 )
@@ -210,41 +235,37 @@ var CleanupLive = looplive.NewRegistered(prometheus.DefaultRegisterer, prometheu
 	Namespace: guildMetricNamespace,
 	Subsystem: "asset",
 	Name:      "cleanup_last_run_unixtime",
-	Help:      "清理循环最近一次跑完一轮的时刻(Unix 秒,这一轮成败都算,panic 的那一轮不算;循环起来时也写一次)。只在循环运行时有序列。",
+	Help:      "Unix time at which the cleanup loop last finished a pass (success or failure both count, a pass that panicked does not; also written once when the loop starts). The series exists only while the loop runs.",
 })
 
 // CleanupPoint 是清理每一轮的 safego 点位名(safego_panic_total 的 label,必须是常量)。
 const CleanupPoint = "guild.asset_op_cleanup"
 
 const (
-	// 到期扫描的两段(ListDueOwned):新行 `attempts` < ?、老行 `attempts` >= ?,其后接分片条件(workshard.Filter,
-	// 零值是恒真 1=1),再接公共的排序与 LIMIT。分片条件必须在 LIMIT 之前(缺口清单第 25 条),拼法只有 listDueQuery 一处。
-	sqlListDueFreshHead = "SELECT `op_id` FROM " + guildAssetOpTable +
-		" WHERE `status` = ? AND `next_attempt_ms` <= ? AND `lease_until_ms` < ? AND `attempts` < ? AND "
-	sqlListDueAgedHead = "SELECT `op_id` FROM " + guildAssetOpTable +
-		" WHERE `status` = ? AND `next_attempt_ms` <= ? AND `lease_until_ms` < ? AND `attempts` >= ? AND "
+	// 到期扫描两段(sqlListDueFresh / sqlListDueAged,在下方的 var 块里)公共的排序与 LIMIT。
 	sqlListDueTail = " ORDER BY `next_attempt_ms` ASC, `op_id` ASC LIMIT ?"
 
 	// sqlLockAssetOp:op 行的主键点锁(死锁复核 C5 / V1)。**只许**是完整主键等值 + FOR UPDATE、不带任何复核条件:
 	// TiDB 只有这种形状才走 Point_Get 快路径,加锁顺序固定为"PRIMARY key → 行 key";复核条件留在随后的点改 / 点删里。
 	// 用在四类写者的写语句之前(同一事务):提前截止(economy_repo.go)、终结 / 人工终结(terminate)、重排、毒行推迟,
 	// 以及清理点删(execCleanupDelete)。MySQL 下是 PRIMARY const,只锁这一条聚簇记录 —— 随后的主键写本来就要锁它,锁集不变。
-	sqlLockAssetOp = "SELECT `op_id` FROM " + guildAssetOpTable + " WHERE `op_id` = ? FOR UPDATE"
+	// 主键是 (op_id, player_id)(2026-12-18):两列都要写。只写 op_id 是 64 个分区上的主键前缀范围读,不是点锁(文件头 2026-12-18 一段)。
+	sqlLockAssetOp = "SELECT `op_id` FROM " + guildAssetOpTable + " WHERE `op_id` = ? AND `player_id` = ? FOR UPDATE"
 
-	// sqlClaimAssetOp:领取的主键 CAS(自动提交,理由见文件头 TiDB 附加规则"领取"一条)。
+	// sqlClaimAssetOp:领取的主键 CAS(一条语句,不先点锁,理由见文件头 TiDB 附加规则"领取"一条)。
 	// 第一项 last_send_ms 是 LastSendMs 契约第 2、5 条(见 lastSendMsOnInsert 上方),**必须排在改 lease_until_ms / updated_ms 之前**:
 	// MySQL 单表 UPDATE 从左到右求值、后面的赋值看得到前面赋过的新值;排在最前,"从左到右"与"一律用旧值"两种求值读到的
 	// 都是旧租约与旧 updated_ms。它不带参数,参数顺序与改动前相同。
 	sqlClaimAssetOp = "UPDATE " + guildAssetOpTable +
 		" SET `last_send_ms` = GREATEST(IF(`last_send_ms` = 0, GREATEST(`created_ms`, `updated_ms`), `last_send_ms`), `lease_until_ms`)," +
 		" `lease_until_ms` = ?, `lease_token` = ?, `updated_ms` = ?" +
-		" WHERE `op_id` = ? AND `status` = ? AND `lease_until_ms` < ?"
+		" WHERE `op_id` = ? AND `player_id` = ? AND `status` = ? AND `lease_until_ms` < ?"
 	// 毒行推迟:令牌之外还要带 `status = PENDING`。人工终结(sqlResolveAssetOp)的 CAS 只看 status、不换令牌,
 	// 它可能恰好落在 Claim 的 CAS 与这里之间;只凭令牌会把已终结的行改回"一小时后再来"、抹掉 last_outcome,
 	// 破坏"终态行此后没有任何路径再改"(07 §7.2)与"终态行 next_attempt_ms = 终结时刻"(07 §7.4.1)。
 	sqlPoisonAssetOp = "UPDATE " + guildAssetOpTable +
 		" SET `last_outcome` = ?, `next_attempt_ms` = ?, `lease_until_ms` = 0, `updated_ms` = ?" +
-		" WHERE `op_id` = ? AND `lease_token` = ? AND `status` = ?"
+		" WHERE `op_id` = ? AND `player_id` = ? AND `lease_token` = ? AND `status` = ?"
 	// 末项 last_send_ms 是 LastSendMs 契约第 3 条:参数 (mayHaveSentFlag(res), nowMs)。本地合成的 NOT_HERE(res.Local)
 	// 根本没发请求,不推进;传输失败、坏流号等其余结果一律按"可能发过"推进到本次 ProcessOne 的开始时刻。
 	// 它只读写自己这一列,放在哪个位置都不受求值顺序影响。
@@ -252,19 +273,23 @@ const (
 		" SET `attempts` = `attempts` + 1, `next_attempt_ms` = ?, `lease_until_ms` = 0," +
 		" `durable` = ?, `last_outcome` = ?, `last_reason` = ?, `updated_ms` = ?," +
 		" `last_send_ms` = IF(?, GREATEST(`last_send_ms`, ?), `last_send_ms`)" +
-		" WHERE `op_id` = ? AND `status` = ? AND `lease_token` = ?"
+		" WHERE `op_id` = ? AND `player_id` = ? AND `status` = ? AND `lease_token` = ?"
 
 	// 终结 CAS:`status = PENDING` 是"一次且仅一次"的最后一道闸,人工与自动同时下手也只有一个赢家。
 	sqlFinalizeAssetOp = "UPDATE " + guildAssetOpTable +
 		" SET `status` = ?, `durable` = 1, `last_outcome` = ?, `last_reason` = ?, `reason_tip_id` = ?," +
 		" `lease_until_ms` = 0, `next_attempt_ms` = ?, `updated_ms` = ?" +
-		" WHERE `op_id` = ? AND `status` = ?"
+		" WHERE `op_id` = ? AND `player_id` = ? AND `status` = ?"
+	// 徽记买断扣到账却没置上时,terminate 在同一事务里给刚 CAS 成 APPLIED 的这一行补上原因。
+	// 完整主键等值点改,本事务已点锁这一行,reason_tip_id 不在任何索引里:不新增锁。
+	sqlSetEmblemNotPlacedReason = "UPDATE " + guildAssetOpTable +
+		" SET `reason_tip_id` = ? WHERE `op_id` = ? AND `player_id` = ?"
 	// 人工终结:不置 durable(不是 scene 确认的落盘结局,置了会让事后对账分不清"scene 答过"与"人写的")、
 	// 不改 last_outcome(保留最后一次 scene 真实答复作证据),同样同写 next_attempt_ms。
 	sqlResolveAssetOp = "UPDATE " + guildAssetOpTable +
 		" SET `status` = ?, `resolved_by` = ?, `resolve_reason` = ?, `lease_until_ms` = 0," +
 		" `next_attempt_ms` = ?, `updated_ms` = ?" +
-		" WHERE `op_id` = ? AND `status` = ?"
+		" WHERE `op_id` = ? AND `player_id` = ? AND `status` = ?"
 	// assetopfix 的人工终结(ResolveManuallyIfQuiet):在上一条之外,要求租约、发送时刻与 attempts 仍是读证据时的值。
 	// 任何领取都会改 lease_until_ms(sqlClaimAssetOp),发过请求的重排会推进 last_send_ms:读证据之后只要有人领过、发过,就落空。
 	// 领了又重排完的行租约回到 0:只领没发(本地 NOT_HERE)不推进 last_send_ms,钟慢的副本发过请求也推不动它,
@@ -276,18 +301,18 @@ const (
 	// 不写 reason_tip_id(保持 0,同 ABORTED);同写 next_attempt_ms = 终结时刻(07 §7.4.1,清理判龄与回档检查按它)。
 	sqlAbandonAssetOp = "UPDATE " + guildAssetOpTable +
 		" SET `status` = ?, `lease_until_ms` = 0, `next_attempt_ms` = ?, `updated_ms` = ?" +
-		" WHERE `op_id` = ? AND `status` = ? AND `lease_token` = ?"
+		" WHERE `op_id` = ? AND `player_id` = ? AND `status` = ? AND `lease_token` = ?"
 	// 放弃判定"这一轮不放弃"之后归还租约(assetop.Abandoner.ReleaseLease):只清租约,不动 attempts / next_attempt_ms /
-	// last_send_ms(LastSendMs 契约第 4 条)。只改无索引列(lease_until_ms、updated_ms),与 Claim 同为自动提交。
+	// last_send_ms(LastSendMs 契约第 4 条)。与 Claim 同为一条语句改一行,不先点锁。
 	sqlReleaseLeaseAssetOp = "UPDATE " + guildAssetOpTable +
 		" SET `lease_until_ms` = 0, `updated_ms` = ?" +
-		" WHERE `op_id` = ? AND `status` = ? AND `lease_token` = ?"
+		" WHERE `op_id` = ? AND `player_id` = ? AND `status` = ? AND `lease_token` = ?"
 
 	// 终结前在事务外读的**不可变列**:插入之后没有任何路径改它们,读一次即可,不必占事务时间。
 	// stream 给退次数 / 退限购分支的 seq 行守卫用(C6):取 op 行自身的列,不按 kind 反推(不造第二份 kind→stream 事实源)。
 	// payload 给帮徽买断的待退款行用(扣款到账而帮会已解散时原样记下扣款包,按它原额退回)。
 	sqlSelectAssetOpImmutable = "SELECT `player_id`, `guild_id`, `stream`, `kind`, `ref_id`, `ref_count`, `period_key`," +
-		" `contribution_delta`, `funds_delta`, `payload` FROM " + guildAssetOpTable + " WHERE `op_id` = ?"
+		" `contribution_delta`, `funds_delta`, `payload` FROM " + guildAssetOpTable + " WHERE `op_id` = ? AND `player_id` = ?"
 
 	// sqlLockSeqGuard:终结在退次数 / 退限购分支对 guild_player_op_seq(p, op 的流)的点锁,计数行守卫(死锁复核 C6,仅 TiDB 成环)。
 	// TiDB 下预留的带上限 upsert(IODKU)在语句末尾把计数行的 {行 key, PRIMARY key} 按 region 并行加锁,可能先拿到行 key、
@@ -296,10 +321,18 @@ const (
 	// 完整主键等值、stream 绑定参数(不写字面量);MySQL 下是 PRIMARY const,只锁这一条聚簇记录。
 	sqlLockSeqGuard = "SELECT `next_seq` FROM " + guildPlayerOpSeqTable + " WHERE `player_id` = ? AND `stream` = ? FOR UPDATE"
 
-	sqlSelectAssetOpByID = "SELECT " + assetOpColumns + " FROM " + guildAssetOpTable + " WHERE `op_id` = ?"
+	// sqlSelectAssetOpByKey:按完整主键读一整行,只读一个分区。领取之后的回读、幂等键命中之后的读都走它。
+	sqlSelectAssetOpByKey = "SELECT " + assetOpColumns + " FROM " + guildAssetOpTable + " WHERE `op_id` = ? AND `player_id` = ?"
+	// sqlSelectAssetOpOwner:只知道 op_id 时查它属于哪个玩家,凑出完整主键(ownerOfOp)。**有意读全部分区**:op_id 是主键前缀,
+	// 每个分区各探一次;只给人工终结和 assetopfix 读行用,不在任何热路径上。LIMIT 2 是为了看得见「同一个 op_id 出现在两个玩家名下」:
+	// 主键换成两列之后库不再替 op_id 判重,全局唯一靠发号器不变量(AGENTS.md §7 第 1 条),读到两行按故障停下。
+	sqlSelectAssetOpOwner = "SELECT `player_id` FROM " + guildAssetOpTable + " WHERE `op_id` = ? LIMIT 2"
+	// 下面两条**有意读全部分区**:一条是 assetopfix 列卡住的未决行,一条是「最老未决行年龄」这个全表口径的指标。
+	// 都只看 PENDING 行、不按玩家分工。指标只看最该先重投的 assetop.PendingAgeScanRows 行,理由与写法见 assetop.PendingAgeReader。
 	sqlListStuckAssetOps = "SELECT " + assetOpColumns + " FROM " + guildAssetOpTable +
 		" WHERE `status` = ? AND `created_ms` < ? ORDER BY `created_ms` ASC, `op_id` ASC LIMIT ?"
-	sqlOldestPendingAssetOp = "SELECT MIN(`created_ms`) FROM " + guildAssetOpTable + " WHERE `status` = ? AND `stream` = ?"
+	sqlOldestPendingAssetOp = "SELECT MIN(`created_ms`) FROM (SELECT `stream`, `created_ms` FROM " + guildAssetOpTable +
+		" WHERE `status` = ? ORDER BY `next_attempt_ms` ASC, `op_id` ASC LIMIT ?) AS head WHERE `stream` = ?"
 
 	// 落地恢复的三条候选 / 统计读,全是**普通读**(不带任何锁定子句,TestEconomyCandidateReadsTakeNoLocks 钉文本):
 	// 领取与终结仍各自走主键 CAS,这里读到的只是候选,过时了由那一步落空兜住。
@@ -310,11 +343,13 @@ const (
 	sqlListPendingByPlayer = "SELECT `op_id` FROM " + guildAssetOpTable +
 		" WHERE `player_id` = ? AND `status` = ? ORDER BY `created_ms` ASC, `op_id` ASC LIMIT ?"
 	// sqlListPendingFactsPage:日对账(assetop.PendingClassCounter)按主键翻页,只取 assetop.PendingFacts 要的列。
+	// 它和下一条**有意读全部分区**:日对账与自动放弃只在当选的那一个副本上跑(assetop.RunMaintenance),要看的是全表的未决行;
+	// 游标只用 op_id(全局唯一),跨分区按 op_id 归并。
 	sqlListPendingFactsPage = "SELECT `op_id`, `stream`, `created_ms`, `attempts`, `last_outcome`, `last_reason` FROM " +
 		guildAssetOpTable + " WHERE `status` = ? AND `op_id` > ? ORDER BY `op_id` ASC LIMIT ?"
 	// sqlListAbandonCandidates:自动放弃候选(assetop.Abandoner.ListAbandonCandidates),按 op_id 翻页、只回主键;
 	// 真正的判定在 Loop 持租约之后逐行复核。
-	sqlListAbandonCandidates = "SELECT `op_id` FROM " + guildAssetOpTable +
+	sqlListAbandonCandidates = "SELECT `op_id`, `player_id` FROM " + guildAssetOpTable +
 		" WHERE `status` = ? AND `created_ms` < ? AND `op_id` > ? ORDER BY `op_id` ASC LIMIT ?"
 
 	// 对侧账。guild_member 的两条 UPDATE 带 FORCE INDEX (PRIMARY):WHERE 同时钉死了 uk_guild_member(player_id),
@@ -329,6 +364,41 @@ const (
 	SET contribution_balance = contribution_balance + ?
 	WHERE guild_id = ? AND player_id = ?`
 	sqlRefundCounter = `UPDATE guild_daily_counter SET used_count = IF(used_count >= ?, used_count - ?, 0), updated_ms = ? WHERE player_id = ? AND counter_kind = ? AND ref_id = ? AND period_key = ?`
+)
+
+// shardedRead 是一条按片分工的候选读,拆成四段;拼法只有 query 一处。
+//
+// 片号 = player_id % 64 = 分区号(table_placement.go),所以「本副本负责的片」要写两遍:来源只列自己的分区
+// (workshard.Filter.From),WHERE 末尾照旧接分片条件。只写分片条件不够 —— TiDB 的哈希分区只按等值和 IN 裁剪,
+// MOD(player_id,64) IN(…) 不裁剪,64 个分区都会读;只列分区不带条件,MySQL 档(不分区)就不分工了。
+// 条件和分区列表都只来自 workshard.SQLFilter(列名写死、片号走绑定参数、分区名由片号拼出),不含外部输入。
+type shardedRead struct {
+	columns string // SELECT 的列
+	table   string
+	where   string // 分片条件之前的条件,不带 WHERE 与结尾的 AND
+	tail    string // ORDER BY / LIMIT,以空格开头
+}
+
+// query 拼出语句。partitioned 表示这台库上的表是按哈希分区建的(TiDB 档);MySQL 档不分区,来源就是表名。
+// owned 取零值时不过滤(1=1)、也不列分区,拼出来的就是不分工的那一条。分片条件在 ORDER BY / LIMIT 之前(缺口清单第 25 条)。
+func (r shardedRead) query(owned workshard.Filter, partitioned bool) string {
+	return "SELECT " + r.columns + " FROM " + owned.From(r.table, hashPartitionColumn, partitioned) + " WHERE " + r.where + " AND " + owned.SQL() + r.tail
+}
+
+// 到期扫描的两段(ListDueOwned):新行 `attempts` < ?、老行 `attempts` >= ?,回完整主键。
+var (
+	sqlListDueFresh = shardedRead{
+		columns: "`op_id`, `player_id`",
+		table:   guildAssetOpTable,
+		where:   "`status` = ? AND `next_attempt_ms` <= ? AND `lease_until_ms` < ? AND `attempts` < ?",
+		tail:    sqlListDueTail,
+	}
+	sqlListDueAged = shardedRead{
+		columns: "`op_id`, `player_id`",
+		table:   guildAssetOpTable,
+		where:   "`status` = ? AND `next_attempt_ms` <= ? AND `lease_until_ms` < ? AND `attempts` >= ?",
+		tail:    sqlListDueTail,
+	}
 )
 
 // 清理(05 §5.22)的候选读与点删(2026-09-21 死锁修复,契约 §2.2 第 3 条)。
@@ -351,22 +421,13 @@ const (
 	// 判龄按 next_attempt_ms —— 终态行上它等于终结时刻(Finalize / ResolveManually / Abandon 同写)。
 	// 按 op_id 升序取前 500:只是稳定地分批,op_id 不代表先后,判龄靠 next_attempt_ms。
 	//
-	// 三条候选读都拆成「头 + 分片条件 + 尾」(缺口清单第 25 条第二批,设计 §11):分片条件(workshard.Filter,按 player_id,
-	// 零值是恒真 1=1)接在 WHERE 末尾、ORDER BY / LIMIT 之前,拼法只有 cleanupCandidateQuery 一处;不带后缀的那条是不分片的形状
-	// (= 头 + "1=1" + 尾),给候选读不加锁的静态检查与不分工的调用方。
-	sqlListCleanupTerminalOpsHead = "SELECT `op_id` FROM " + guildAssetOpTable +
-		" WHERE `status` IN (?, ?, ?, ?) AND `next_attempt_ms` < ? AND "
-	sqlListCleanupTerminalOpsTail = " ORDER BY `op_id` ASC LIMIT ?"
-	sqlListCleanupTerminalOps     = sqlListCleanupTerminalOpsHead + "1=1" + sqlListCleanupTerminalOpsTail
-	sqlCleanupTerminalOp          = "DELETE FROM " + guildAssetOpTable +
-		" WHERE `op_id` = ? AND `status` IN (?, ?, ?, ?) AND `next_attempt_ms` < ?"
+	// 三条候选读(sqlListCleanupTerminalOps / sqlListCleanupCounters / sqlListCleanupClientRequests)在本块下方的 var 块里,
+	// 都是 shardedRead:按 player_id 分工(缺口清单第 25 条第二批,设计 §11),只读本副本负责的分区。
+	sqlCleanupTerminalOp = "DELETE FROM " + guildAssetOpTable +
+		" WHERE `op_id` = ? AND `player_id` = ? AND `status` IN (?, ?, ?, ?) AND `next_attempt_ms` < ?"
 
 	// 计数行:4 列完整主键点删,period_key 的范围条件同时作复核(日键与周键各走一段,见 dayKeyFloor)。
-	sqlListCleanupCountersHead = `SELECT player_id, counter_kind, ref_id, period_key FROM guild_daily_counter
-	WHERE period_key BETWEEN ? AND ? AND `
-	sqlListCleanupCountersTail = ` ORDER BY player_id, counter_kind, ref_id, period_key LIMIT ?`
-	sqlListCleanupCounters     = sqlListCleanupCountersHead + "1=1" + sqlListCleanupCountersTail
-	sqlCleanupCounter          = `DELETE FROM guild_daily_counter
+	sqlCleanupCounter = `DELETE FROM guild_daily_counter
 	WHERE player_id = ? AND counter_kind = ? AND ref_id = ? AND period_key = ? AND period_key BETWEEN ? AND ?`
 
 	// 清理点删前的点锁(死锁复核 C5)。只写完整主键等值、不带任何复核条件:TiDB 只有这种形状才走 Point_Get 快路径,
@@ -380,14 +441,33 @@ const (
 	// 客户端幂等键的去重记录(guild_client_request,锁序位置 11):created_ms 早于截止的行。候选走 idx_guild_client_request_0,
 	// 点锁只写完整主键等值(Point_Get 快路径,理由同 sqlLockCleanupCounter),复核条件留在点删里。
 	// 本表别的写者只有预留事务插新行(created_ms = 请求的 now,远在截止之后),行集合不相交;点锁只为让多个副本的清理排队。
-	sqlListCleanupClientRequestsHead = "SELECT `player_id`, `client_request_id` FROM " + guildClientRequestTable +
-		" WHERE `created_ms` < ? AND "
-	sqlListCleanupClientRequestsTail = " ORDER BY `created_ms` ASC LIMIT ?"
-	sqlListCleanupClientRequests     = sqlListCleanupClientRequestsHead + "1=1" + sqlListCleanupClientRequestsTail
-	sqlLockCleanupClientRequest      = "SELECT `op_id` FROM " + guildClientRequestTable +
+	sqlLockCleanupClientRequest = "SELECT `op_id` FROM " + guildClientRequestTable +
 		" WHERE `player_id` = ? AND `client_request_id` = ? FOR UPDATE"
 	sqlCleanupClientRequest = "DELETE FROM " + guildClientRequestTable +
 		" WHERE `player_id` = ? AND `client_request_id` = ? AND `created_ms` < ?"
+)
+
+// 清理的三条候选读(条件与排序见上面 const 块里各表的说明)。三张表都按 player_id 哈希分区,清理也按 player_id 分工,
+// 所以每个副本只读自己负责的分区。
+var (
+	sqlListCleanupTerminalOps = shardedRead{
+		columns: "`op_id`, `player_id`",
+		table:   guildAssetOpTable,
+		where:   "`status` IN (?, ?, ?, ?) AND `next_attempt_ms` < ?",
+		tail:    " ORDER BY `op_id` ASC LIMIT ?",
+	}
+	sqlListCleanupCounters = shardedRead{
+		columns: "player_id, counter_kind, ref_id, period_key",
+		table:   cleanupTableCounter,
+		where:   "period_key BETWEEN ? AND ?",
+		tail:    " ORDER BY player_id, counter_kind, ref_id, period_key LIMIT ?",
+	}
+	sqlListCleanupClientRequests = shardedRead{
+		columns: "`player_id`, `client_request_id`",
+		table:   guildClientRequestTable,
+		where:   "`created_ms` < ?",
+		tail:    " ORDER BY `created_ms` ASC LIMIT ?",
+	}
 )
 
 // PendingStatus 是 guild_asset_op.status 的"未决"库值,给 assetop 的 seq 分配与本文件的 SQL 用。
@@ -443,15 +523,20 @@ type FinalizedOp struct {
 	OpID, PlayerID, GuildID uint64
 	Kind                    pb.GuildAssetOpKind
 	Status                  assetop.Status
+	// EmblemRefundOwed:帮徽买断的灵石扣到了账,徽记却没置上(帮会已解散 / 编号无效),同一事务已记待退款行。
+	// 帮会没有变,推送据此不发「帮徽变了」。只有 EMBLEM_UNLOCK 的 APPLIED 可能为真。
+	EmblemRefundOwed bool
 }
 
 // GuildAssetStore 是 guild_asset_op 的 assetop.Store 实现,另带人工终结与最老未决年龄两个可选能力。
 //
-// 线程模型:除 OnFinalized 外构造后只读;OnFinalized 必须在启动重投循环与 RPC 服务**之前**赋值,之后不再改
-// (它没有锁,运行期改写与 worker 读取构成数据竞争)。
+// 线程模型:除 OnFinalized 与 partitioned 外构造后只读;这两项必须在启动重投循环与 RPC 服务**之前**定好,之后不再改
+// (没有锁,运行期改写与 worker 读取构成数据竞争)。
 type GuildAssetStore struct {
 	db     *sql.DB
 	guilds *GuildRepo
+	// partitioned:这台库上的三张热表是按 HashPartitions 建的(TiDB 档)。为真时按片分工的候选读只列本副本负责的分区。
+	partitioned bool
 
 	// OnFinalized 在**本次**终结(CAS 命中)且事务提交之后调用,guild.go 接到 logic 的推送;nil = 不推送(assetopfix)。
 	// 它收到的 ctx 是调用 Finalize 时的 ctx(保留同步投递标记等值),不是本文件的子预算 ctx。
@@ -476,11 +561,16 @@ func NewGuildAssetStore(guilds *GuildRepo) (*GuildAssetStore, error) {
 	return &GuildAssetStore{db: guilds.db, guilds: guilds}, nil
 }
 
+// ConfigureHashPartitions 告诉仓库这台库上的热表是不是按 HashPartitions 建的:TiDB 是,MySQL 不是。
+// 没分区的表带 PARTITION 子句会报错,所以由装配方按档位给;不调用(assetopfix、仓储夹具)就不带子句,只是多读别人的分区。
+// 启动时调一次,在仓库交给重投循环和清理任务之前。
+func (s *GuildAssetStore) ConfigureHashPartitions(partitioned bool) { s.partitioned = partitioned }
+
 // ── assetop.Store ────────────────────────────────────────────
 
 // ListDue 扫全部片的到期行,即不带分片条件的 ListDueOwned。重投循环绑了按片分工(assetop.Loop.BindWorkOwner)
 // 之后不再调它;assetopfix 之类不分工的调用方照旧用它。
-func (s *GuildAssetStore) ListDue(ctx context.Context, nowMs uint64, limit int) ([]uint64, error) {
+func (s *GuildAssetStore) ListDue(ctx context.Context, nowMs uint64, limit int) ([]assetop.OpKey, error) {
 	return s.ListDueOwned(ctx, nowMs, limit, workshard.Filter{})
 }
 
@@ -489,86 +579,68 @@ func (s *GuildAssetStore) ListDue(ctx context.Context, nowMs uint64, limit int) 
 // **两段查询**(X-03 防饿死,契约见 assetop.Store.ListDue):第一段只取新行(attempts < FreshAttemptLimit)并占满
 // limit;只有它不够时才发第二段取老行,且只补缺口。写成一条 SQL,退避封顶在 MaxBackoff 的老行永远"早就到期",
 // 会霸占整批名额,新提交的捐献 / 兑换一次也轮不上。两段是两次独立的非锁读,期间 attempts 可能从 2 跳到 3,
-// 同一行两段都出现,所以按 op_id 去重;第一段的 id 排前面,让 Claim 先抢新行。
+// 同一行两段都出现,所以按主键去重;第一段的排前面,让 Claim 先抢新行。
 //
 // owned 是本副本负责的片(片号 = player_id % 64,assetop.OwnedDueLister;缺口清单第 25 条),两段都接在 WHERE 里、
 // LIMIT 之前:别的副本的行再早到期也不占本副本的名额。零值不过滤。idx_0 带着 op_id 与 player_id(2026-11-11):
 // 按索引顺序扫、凑满就停;分片条件在索引条目上判,别的副本的行不回表,只有本副本的行才回表判 lease_until_ms、attempts
 // (docs/design/assetop-redelivery-sharding-20261110.md §2.4)。
-func (s *GuildAssetStore) ListDueOwned(ctx context.Context, nowMs uint64, limit int, owned workshard.Filter) ([]uint64, error) {
+// 表分区之后(2026-12-18)片号就是分区号:来源只列本副本负责的分区(shardedRead),别的副本的索引段根本不读;
+// 分区之间按 (next_attempt_ms, op_id) 归并,每个分区凑满 limit 就停。
+func (s *GuildAssetStore) ListDueOwned(ctx context.Context, nowMs uint64, limit int, owned workshard.Filter) ([]assetop.OpKey, error) {
 	if limit <= 0 {
 		return nil, nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, storeReadBudget)
 	defer cancel()
 
-	fresh, err := s.listDueSegment(ctx, listDueQuery(sqlListDueFreshHead, owned), owned, nowMs, limit)
+	fresh, err := s.listDueSegment(ctx, sqlListDueFresh, owned, nowMs, limit)
 	if err != nil {
 		return nil, err
 	}
 	if len(fresh) >= limit {
 		return fresh, nil
 	}
-	aged, err := s.listDueSegment(ctx, listDueQuery(sqlListDueAgedHead, owned), owned, nowMs, limit-len(fresh))
+	aged, err := s.listDueSegment(ctx, sqlListDueAged, owned, nowMs, limit-len(fresh))
 	if err != nil {
 		return nil, err
 	}
-	seen := make(map[uint64]struct{}, len(fresh))
-	for _, id := range fresh {
-		seen[id] = struct{}{}
+	seen := make(map[assetop.OpKey]struct{}, len(fresh))
+	for _, key := range fresh {
+		seen[key] = struct{}{}
 	}
-	for _, id := range aged {
-		if _, dup := seen[id]; dup {
+	for _, key := range aged {
+		if _, dup := seen[key]; dup {
 			continue
 		}
-		fresh = append(fresh, id)
+		fresh = append(fresh, key)
 	}
 	return fresh, nil
 }
 
-// listDueQuery 拼一段到期扫描:head 是新行或老行那一段的开头,owned 是分片条件,最后是公共的排序与 LIMIT。
-// 条件文本只来自 workshard.SQLFilter(列名写死、片号只走绑定参数),不含外部输入。
-func listDueQuery(head string, owned workshard.Filter) string {
-	return head + owned.SQL() + sqlListDueTail
-}
-
-// listDueSegment 跑一段到期扫描。实参顺序与 listDueQuery 的占位符一致:四个到期条件、分片条件的片号、LIMIT。
-func (s *GuildAssetStore) listDueSegment(ctx context.Context, query string, owned workshard.Filter, nowMs uint64, limit int) ([]uint64, error) {
+// listDueSegment 跑一段到期扫描。实参顺序与 segment 的占位符一致:四个到期条件、分片条件的片号、LIMIT。
+func (s *GuildAssetStore) listDueSegment(ctx context.Context, segment shardedRead, owned workshard.Filter, nowMs uint64, limit int) ([]assetop.OpKey, error) {
 	args := append([]any{PendingStatus(), nowMs, nowMs, assetop.FreshAttemptLimit}, owned.Args()...)
-	rows, err := s.db.QueryContext(ctx, query, append(args, limit)...)
+	keys, err := scanOpKeys(ctx, s.db, segment.query(owned, s.partitioned), append(args, limit)...)
 	if err != nil {
 		return nil, fmt.Errorf("list due %s: %w", guildAssetOpTable, err)
 	}
-	defer rows.Close()
-
-	var ids []uint64
-	for rows.Next() {
-		var id uint64
-		if err := rows.Scan(&id); err != nil {
-			return nil, fmt.Errorf("scan due %s: %w", guildAssetOpTable, err)
-		}
-		ids = append(ids, id)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("iterate due %s: %w", guildAssetOpTable, err)
-	}
-	return ids, nil
+	return keys, nil
 }
 
-// Claim 单行主键 CAS 领取(autocommit),紧挨着处理前调用,租约从"领到这一行"起算。
-// 刻意**不**进事务(死锁复核 C5 的结论):TiDB 下它只改无索引列,自动提交时变更集合只有行 key 一个,不会部分持有;
-// 包进悲观事务反而会在语句末尾并行锁 PRIMARY / uk_guild_asset_op,见文件头 TiDB 附加规则。
+// Claim 单行主键 CAS 领取,紧挨着处理前调用,租约从"领到这一行"起算。一条语句,不先点锁(理由见文件头 TiDB 附加规则"领取"一条)。
 // RowsAffected != 1 → (Op{}, false, nil):已被别的副本领走或已终结。
 // 同一条 CAS 顺带维护 last_send_ms(折进上一个租约、存量 0 懒初始化,见 sqlClaimAssetOp),回读时填 Op.CreatedMs / Op.LastSendMs。
 //
 // payload 为空或解不开都是毒行:把它推迟到 poisonUntilMs(循环按 LoopConfig.PoisonDelay 算好的绝对时刻,
 // **本文件不另写毒行延迟常量**)并回 assetop.ErrPoisonRow,循环计 decode 后继续下一行。空 payload 也算毒行:
 // 下发一个空包,scene 会回 kAssetInvalidBundle,行被 REJECTED 终结并触发退款 / 退次数,而那不是真实的业务结局。
-func (s *GuildAssetStore) Claim(ctx context.Context, opID, nowMs, leaseUntilMs, poisonUntilMs, token uint64) (assetop.Op, bool, error) {
+func (s *GuildAssetStore) Claim(ctx context.Context, key assetop.OpKey, nowMs, leaseUntilMs, poisonUntilMs, token uint64) (assetop.Op, bool, error) {
 	ctx, cancel := context.WithTimeout(ctx, storeClaimBudget)
 	defer cancel()
+	opID := key.OpID
 
-	result, err := s.db.ExecContext(ctx, sqlClaimAssetOp, leaseUntilMs, token, nowMs, opID, PendingStatus(), nowMs)
+	result, err := s.db.ExecContext(ctx, sqlClaimAssetOp, leaseUntilMs, token, nowMs, key.OpID, key.PlayerID, PendingStatus(), nowMs)
 	if err != nil {
 		return assetop.Op{}, false, fmt.Errorf("claim %s %d: %w", guildAssetOpTable, opID, err)
 	}
@@ -580,7 +652,7 @@ func (s *GuildAssetStore) Claim(ctx context.Context, opID, nowMs, leaseUntilMs, 
 		return assetop.Op{}, false, nil
 	}
 
-	rec, found, err := s.getRecord(ctx, opID)
+	rec, found, err := s.getRecord(ctx, key)
 	if err != nil {
 		return assetop.Op{}, false, err
 	}
@@ -603,7 +675,7 @@ func (s *GuildAssetStore) Claim(ctx context.Context, opID, nowMs, leaseUntilMs, 
 		decodeErr = proto.Unmarshal(rec.GetPayload(), bundle)
 	}
 	if decodeErr != nil {
-		s.markPoison(ctx, opID, token, nowMs, poisonUntilMs)
+		s.markPoison(ctx, key, token, nowMs, poisonUntilMs)
 		return assetop.Op{}, false, fmt.Errorf("%w: op_id=%d: %v", assetop.ErrPoisonRow, opID, decodeErr)
 	}
 	// 形状与 assetopfix 核收据用的同一份(assetOpOf)。LastSendMs 是上面那条 CAS 刚写下的值:已折进上一个租约、
@@ -623,21 +695,21 @@ func (s *GuildAssetStore) Claim(ctx context.Context, opID, nowMs, leaseUntilMs, 
 // PRIMARY key 上排队,再做带复核条件的 CAS,不会在语句末尾的并行批里与对方各持一半;MySQL 下锁集不变。
 // 点锁读不到行 = 行已被清理(只删终态行),与 CAS 影响 0 行同义:什么都不写。
 // 重试口径同 Finalize(1213 / 9007 / 1205,整事务已回滚,重跑安全)。
-func (s *GuildAssetStore) markPoison(ctx context.Context, opID, token, nowMs, poisonUntilMs uint64) {
+func (s *GuildAssetStore) markPoison(ctx context.Context, key assetop.OpKey, token, nowMs, poisonUntilMs uint64) {
 	err := assetop.WithTxRetry(ctx, s.db, backgroundTxAttempts, isRetryableBackground, func(tx *sql.Tx) error {
-		found, err := lockRowExists(ctx, tx, sqlLockAssetOp, opID)
+		found, err := lockRowExists(ctx, tx, sqlLockAssetOp, key.OpID, key.PlayerID)
 		if err != nil {
-			return fmt.Errorf("lock %s %d: %w", guildAssetOpTable, opID, err)
+			return fmt.Errorf("lock %s %d: %w", guildAssetOpTable, key.OpID, err)
 		}
 		if !found {
 			return nil
 		}
 		_, err = tx.ExecContext(ctx, sqlPoisonAssetOp,
-			uint32(assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_UNKNOWN), poisonUntilMs, nowMs, opID, token, PendingStatus())
+			uint32(assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_UNKNOWN), poisonUntilMs, nowMs, key.OpID, key.PlayerID, token, PendingStatus())
 		return err
 	})
 	if err != nil {
-		logx.Errorf("[GuildAsset] Failed to postpone poison row op_id=%d: %v", opID, err)
+		logx.Errorf("[GuildAsset] Failed to postpone poison row op_id=%d: %v", key.OpID, err)
 	}
 }
 
@@ -664,7 +736,7 @@ func (s *GuildAssetStore) Reschedule(ctx context.Context, op assetop.Op, nextAtt
 	defer cancel()
 
 	return assetop.WithTxRetry(ctx, s.db, backgroundTxAttempts, isRetryableBackground, func(tx *sql.Tx) error {
-		found, err := lockRowExists(ctx, tx, sqlLockAssetOp, op.OpID)
+		found, err := lockRowExists(ctx, tx, sqlLockAssetOp, op.OpID, op.PlayerID)
 		if err != nil {
 			return fmt.Errorf("reschedule %s %d: lock: %w", guildAssetOpTable, op.OpID, err)
 		}
@@ -674,7 +746,7 @@ func (s *GuildAssetStore) Reschedule(ctx context.Context, op assetop.Op, nextAtt
 		result, err := tx.ExecContext(ctx, sqlRescheduleAssetOp,
 			nextAttemptMs, durableFlag(res.Durable), uint32(res.Outcome), res.Reason, nowMs,
 			mayHaveSentFlag(res), nowMs,
-			op.OpID, PendingStatus(), op.LeaseToken)
+			op.OpID, op.PlayerID, PendingStatus(), op.LeaseToken)
 		if err != nil {
 			return fmt.Errorf("reschedule %s %d: %w", guildAssetOpTable, op.OpID, err)
 		}
@@ -710,7 +782,7 @@ func mayHaveSentFlag(res assetop.Result) uint32 {
 //
 // 事务外先读不可变列(无行 → ERROR + (false, nil));事务经 assetop.WithTxRetry(RC,1213 / 1205 / 9007 重跑 3 次):
 // 按锁序加锁(对侧账的行 → op 行主键点锁,V1)→ CAS(同写 next_attempt_ms = now,07 §7.4.1)→ RowsAffected == 1 才做对侧账。
-// reason_tip_id 只在 REJECTED 时写 res.Reason(玩家看得到的拒绝原因),其余写 0。
+// reason_tip_id 只在 REJECTED 时写 res.Reason(玩家看得到的拒绝原因),其余写 0(徽记买断扣到账却没置上的例外见 terminate)。
 // 提交后:动过 guild / 成员行 → 失效缓存;然后调 OnFinalized。
 func (s *GuildAssetStore) Finalize(ctx context.Context, op assetop.Op, status assetop.Status, res assetop.Result, nowMs uint64) (bool, error) {
 	final := StatusToRecord(status)
@@ -721,8 +793,8 @@ func (s *GuildAssetStore) Finalize(ctx context.Context, op assetop.Op, status as
 	if status == assetop.StatusRejected {
 		reasonTip = res.Reason
 	}
-	return s.terminate(ctx, op.OpID, status, nowMs, "finalize", sqlFinalizeAssetOp,
-		int32(final), uint32(res.Outcome), res.Reason, reasonTip, nowMs, nowMs, op.OpID, PendingStatus())
+	return s.terminate(ctx, op.Key(), status, nowMs, "finalize", sqlFinalizeAssetOp,
+		int32(final), uint32(res.Outcome), res.Reason, reasonTip, nowMs, nowMs, op.OpID, op.PlayerID, PendingStatus())
 }
 
 // ResolveManually 是 assetop.ManualResolver 的人工终结通道。assetop.ResolveManually 会先做通用入参校验;这里在碰库之前
@@ -730,12 +802,7 @@ func (s *GuildAssetStore) Finalize(ctx context.Context, op assetop.Op, status as
 // 与 Finalize 共用同一把 `status = PENDING` 的 CAS 与同一份对侧账:人工与循环同时下手只有一个赢家;
 // 对侧账若各写一份,迟早出现"只改了一边"的分叉。assetopfix 走更严的 ResolveManuallyIfQuiet。
 func (s *GuildAssetStore) ResolveManually(ctx context.Context, r assetop.ManualResolution, nowMs uint64) (bool, error) {
-	final, err := manualFinalRecord(r)
-	if err != nil {
-		return false, err
-	}
-	return s.terminate(ctx, r.OpID, r.Final, nowMs, "manual resolve", sqlResolveAssetOp,
-		int32(final), r.Operator, r.Reason, nowMs, nowMs, r.OpID, PendingStatus())
+	return s.resolveManually(ctx, r, nowMs, sqlResolveAssetOp)
 }
 
 // ResolveManuallyIfQuiet 同 ResolveManually(同一份对侧账),另要求行上的 lease_until_ms / last_send_ms / attempts 仍是 witness
@@ -746,12 +813,28 @@ func (s *GuildAssetStore) ResolveManually(ctx context.Context, r assetop.ManualR
 // scene 应用了而这边判了 aborted,就是一物两得。
 // 落空回 (false, nil):行已不是 PENDING,或读证据之后有人领过、排过它。
 func (s *GuildAssetStore) ResolveManuallyIfQuiet(ctx context.Context, r assetop.ManualResolution, witness assetop.QuietWitness, nowMs uint64) (bool, error) {
+	return s.resolveManually(ctx, r, nowMs, sqlResolveAssetOpQuiet, witness.LeaseUntilMs, witness.LastSendMs, witness.Attempts)
+}
+
+// resolveManually 是两种人工终结的共同入口:先校验,再凑出完整主键,最后走 terminate。casQuery 是 sqlResolveAssetOp 或在它后面
+// 追加了见证条件的 sqlResolveAssetOpQuiet,witness 是追加的那几个实参。
+// 人工入口只有 op_id(assetop.ManualResolution 不带玩家号),所以先 ownerOfOp 探一次:行不存在按 terminate 的老口径处理
+// (记一条 ERROR,不终结、不报错)。
+func (s *GuildAssetStore) resolveManually(ctx context.Context, r assetop.ManualResolution, nowMs uint64, casQuery string, witness ...any) (bool, error) {
 	final, err := manualFinalRecord(r)
 	if err != nil {
 		return false, err
 	}
-	return s.terminate(ctx, r.OpID, r.Final, nowMs, "manual resolve", sqlResolveAssetOpQuiet,
-		int32(final), r.Operator, r.Reason, nowMs, nowMs, r.OpID, PendingStatus(), witness.LeaseUntilMs, witness.LastSendMs, witness.Attempts)
+	key, found, err := s.ownerOfOp(ctx, r.OpID)
+	if err != nil {
+		return false, fmt.Errorf("manual resolve %s %d: %w", guildAssetOpTable, r.OpID, err)
+	}
+	if !found {
+		logx.Errorf("[GuildAsset] manual resolve: op_id=%d does not exist; skipping", r.OpID)
+		return false, nil
+	}
+	casArgs := append([]any{int32(final), r.Operator, r.Reason, nowMs, nowMs, key.OpID, key.PlayerID, PendingStatus()}, witness...)
+	return s.terminate(ctx, key, r.Final, nowMs, "manual resolve", casQuery, casArgs...)
 }
 
 // manualFinalRecord 是两种人工终结在碰库之前共同的校验:能映射成终态库值,审计两列不超列契约。
@@ -817,6 +900,8 @@ type counterpartyOutcome struct {
 	// emblemRefundOwed:帮徽买断的灵石已扣到账,徽记却无处可置(帮会已解散 / 编号无效)。terminate 在同一事务里
 	// 记一行待退款(insertEmblemRefundOwedTx),由退款循环原额退回;只在 orphanKind 非空时有意义。
 	emblemRefundOwed bool
+	// emblemNotPlacedReason:emblemRefundOwed 为真时徽记没置上的原因(tip 码),terminate 同一事务写进这条指令的 reason_tip_id。
+	emblemNotPlacedReason uint32
 	// compensationOwed:欠玩家的真实灵石连自动退款也没送到(帮徽退款指令被拒 / 放弃),只剩人工补偿。
 	// 提交后这条 orphan 打 ERROR 而不是 INFO;只在 orphanKind 非空时有意义。
 	compensationOwed bool
@@ -824,12 +909,13 @@ type counterpartyOutcome struct {
 
 // terminate 是 Finalize、ResolveManually 与 Abandon 的共同骨架;三者只差 CAS 语句(casQuery / casArgs)。
 // 返回 false 且无错误 = 行不存在或 CAS 落空(已被别人终结 / 令牌对不上),对侧账一个字没做。
-func (s *GuildAssetStore) terminate(ctx context.Context, opID uint64, status assetop.Status, nowMs uint64,
+func (s *GuildAssetStore) terminate(ctx context.Context, key assetop.OpKey, status assetop.Status, nowMs uint64,
 	what, casQuery string, casArgs ...any) (bool, error) {
 	dbCtx, cancel := context.WithTimeout(ctx, storeFinalizeBudget)
 	defer cancel()
+	opID := key.OpID
 
-	row, found, err := s.readImmutable(dbCtx, opID)
+	row, found, err := s.readImmutable(dbCtx, key)
 	if err != nil {
 		return false, fmt.Errorf("%s %s %d: %w", what, guildAssetOpTable, opID, err)
 	}
@@ -855,7 +941,7 @@ func (s *GuildAssetStore) terminate(ctx context.Context, opID uint64, status ass
 		// TiDB 下 CAS 带 `status = PENDING` 复核、不走快路径,语句末尾并行锁 {行 key, PRIMARY key, uk key};先点锁让它与
 		// 提前截止 / 重排 / 毒行 / 另一个终结者先在 PRIMARY key 上排队,不再各持一半。MySQL 下点锁与 CAS 锁同一条聚簇记录。
 		// 读不到行 = 已被清理(只删终态行),与 CAS 影响 0 行同义:不终结、不做对侧账。
-		opRowFound, err := lockRowExists(dbCtx, tx, sqlLockAssetOp, opID)
+		opRowFound, err := lockRowExists(dbCtx, tx, sqlLockAssetOp, key.OpID, key.PlayerID)
 		if err != nil {
 			return fmt.Errorf("lock %s %d: %w", guildAssetOpTable, opID, err)
 		}
@@ -878,6 +964,12 @@ func (s *GuildAssetStore) terminate(ctx context.Context, opID uint64, status ass
 			return err
 		}
 		if done.emblemRefundOwed {
+			// 只看状态,这条指令与真的解锁了没有区别:把没置上的原因写进 reason_tip_id,回包与重放(logic.orderViewOf)据此说真话。
+			// 不能靠下面的待退款行去判断,它转成退款指令之后就删了。
+			if err := execExactlyOneRow(dbCtx, tx, fmt.Sprintf("set not-placed reason on %s %d", guildAssetOpTable, opID),
+				sqlSetEmblemNotPlacedReason, done.emblemNotPlacedReason, key.OpID, key.PlayerID); err != nil {
+				return err
+			}
 			// 买断的灵石已扣而徽记无处可置:欠款与指令离开 PENDING 同一次提交(待退款表在锁序末尾,位置 25),
 			// 由退款循环转成 GUILD_CREDIT 退款指令。进程在提交之后崩溃,这笔欠款也还在库里。
 			if err := insertEmblemRefundOwedTx(dbCtx, tx, row, nowMs); err != nil {
@@ -923,17 +1015,19 @@ func (s *GuildAssetStore) terminate(ctx context.Context, opID uint64, status ass
 			GuildID:  row.GuildID,
 			Kind:     row.Kind,
 			Status:   status,
+			// 对侧账在本次事务里的结论,不靠推送那边重读帮会去猜。
+			EmblemRefundOwed: outcome.emblemRefundOwed,
 		})
 	}
 	return true, nil
 }
 
-func (s *GuildAssetStore) readImmutable(ctx context.Context, opID uint64) (assetOpImmutable, bool, error) {
+func (s *GuildAssetStore) readImmutable(ctx context.Context, key assetop.OpKey) (assetOpImmutable, bool, error) {
 	var (
 		row  assetOpImmutable
 		kind int32
 	)
-	err := s.db.QueryRowContext(ctx, sqlSelectAssetOpImmutable, opID).Scan(
+	err := s.db.QueryRowContext(ctx, sqlSelectAssetOpImmutable, key.OpID, key.PlayerID).Scan(
 		&row.PlayerID, &row.GuildID, &row.Stream, &kind, &row.RefID, &row.RefCount, &row.PeriodKey,
 		&row.ContributionDelta, &row.FundsDelta, &row.Payload)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -942,7 +1036,7 @@ func (s *GuildAssetStore) readImmutable(ctx context.Context, opID uint64) (asset
 	if err != nil {
 		return assetOpImmutable{}, false, fmt.Errorf("read immutable columns: %w", err)
 	}
-	row.OpID = opID
+	row.OpID = key.OpID
 	row.Kind = pb.GuildAssetOpKind(kind)
 	return row, true, nil
 }
@@ -1048,7 +1142,7 @@ func lockRowExists(ctx context.Context, tx *sql.Tx, query string, args ...any) (
 //	| SHOP            | REJECTED / ABORTED / ABANDONED | 成员在:退 balance;否则 orphan{shop,refund_member_gone};有周期键则退限购 ref_count 份 |
 //	| SHOP            | APPLIED                        | 无                                                                   |
 //	| ACTIVITY_REWARD | 任意                           | 无(帮贡与资金在入队事务里已记完;放弃时奖励作废,只留审计行与日志)   |
-//	| EMBLEM_UNLOCK   | APPLIED                        | 帮会在且编号有效:置解锁位并换上该徽记;否则 orphan{emblem_unlock,guild_gone / emblem_unknown}、标 emblemRefundOwed:terminate 同一事务记待退款行,原额自动退回 |
+//	| EMBLEM_UNLOCK   | APPLIED                        | 帮会在且编号有效:置解锁位并换上该徽记;否则 orphan{emblem_unlock,guild_gone / emblem_unknown}、标 emblemRefundOwed 与原因:terminate 同一事务把原因写进指令行、记待退款行,原额自动退回 |
 //	| EMBLEM_UNLOCK   | REJECTED / ABORTED / ABANDONED | 无(灵石没扣成,预留时也没占任何计数)                                |
 //	| EMBLEM_REFUND   | APPLIED                        | 无(退款到账)                                                       |
 //	| EMBLEM_REFUND   | REJECTED / ABANDONED           | orphan{emblem_refund,not_delivered}、标 compensationOwed:提交后 ERROR、人工补偿 |
@@ -1138,9 +1232,11 @@ func applyCounterparty(ctx context.Context, tx *sql.Tx, row assetOpImmutable, st
 			case !locks.guildOK:
 				// 帮会已解散。解散事务会把在途买断提前截止(accelerateDeadlinesOnDisband),走到这里说明中止没赶上 scene 的扣款。
 				out.orphanKind, out.orphanWhat, out.emblemRefundOwed = orphanKindEmblemUnlock, orphanWhatGuildGone, true
+				out.emblemNotPlacedReason = constants.ErrGuildNotFound
 			case row.RefID < 1 || row.RefID > constants.MaxGuildEmblemID:
 				// 预留时校验过编号,走到这里只可能是行被改坏或位图上限在途中被调小。
 				out.orphanKind, out.orphanWhat, out.emblemRefundOwed = orphanKindEmblemUnlock, orphanWhatEmblemUnknown, true
+				out.emblemNotPlacedReason = constants.ErrEmblemInvalid
 			default:
 				bit := uint64(1) << (row.RefID - 1)
 				if _, err := tx.ExecContext(ctx,
@@ -1184,12 +1280,12 @@ func refundCounter(ctx context.Context, tx *sql.Tx, row assetOpImmutable, kind p
 }
 
 // OldestPendingCreatedMs 实现 assetop.PendingAgeReader,喂 assetop_pending_oldest_age_seconds{stream}。
-// 每 30s 一次的聚合读,走 idx_guild_asset_op_0 的 status 前缀(只扫未决行)。
+// 每 30s 一次,沿 idx_guild_asset_op_0 取最该先重投的那些行(sqlOldestPendingAssetOp)。
 func (s *GuildAssetStore) OldestPendingCreatedMs(ctx context.Context, stream assetpb.AssetOpStream) (uint64, bool, error) {
 	ctx, cancel := context.WithTimeout(ctx, storeReadBudget)
 	defer cancel()
 	var oldest sql.NullInt64
-	if err := s.db.QueryRowContext(ctx, sqlOldestPendingAssetOp, PendingStatus(), uint32(stream)).Scan(&oldest); err != nil {
+	if err := s.db.QueryRowContext(ctx, sqlOldestPendingAssetOp, PendingStatus(), assetop.PendingAgeScanRows, uint32(stream)).Scan(&oldest); err != nil {
 		return 0, false, fmt.Errorf("oldest pending %s: %w", guildAssetOpTable, err)
 	}
 	if !oldest.Valid || oldest.Int64 < 0 {
@@ -1303,17 +1399,17 @@ func (s *GuildAssetStore) pendingFactsPage(ctx context.Context, after uint64) ([
 // ListAbandonCandidates 实现 assetop.Abandoner(§6.3):status = PENDING 且 created_ms < createdBeforeMs 且 op_id > afterOpID,
 // 按 op_id 升序至多 limit 条主键。非加锁读,只给候选;创建时刻、位置、安全间隔、账本都由 Loop 持租约之后逐行复核。
 // createdBeforeMs 为 0 表示没有候选(功能关闭或时钟太早),直接回空,不碰库。
-func (s *GuildAssetStore) ListAbandonCandidates(ctx context.Context, createdBeforeMs, afterOpID uint64, limit int) ([]uint64, error) {
+func (s *GuildAssetStore) ListAbandonCandidates(ctx context.Context, createdBeforeMs, afterOpID uint64, limit int) ([]assetop.OpKey, error) {
 	if createdBeforeMs == 0 || limit <= 0 {
 		return nil, nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, storeReadBudget)
 	defer cancel()
-	ids, err := scanOpIDs(ctx, s.db, sqlListAbandonCandidates, PendingStatus(), createdBeforeMs, afterOpID, limit)
+	keys, err := scanOpKeys(ctx, s.db, sqlListAbandonCandidates, PendingStatus(), createdBeforeMs, afterOpID, limit)
 	if err != nil {
 		return nil, fmt.Errorf("list abandon candidates %s: %w", guildAssetOpTable, err)
 	}
-	return ids, nil
+	return keys, nil
 }
 
 // Abandon 实现 assetop.Abandoner(§6.3 条件 6):在**一个事务**里按业务锁序加锁 → 以 (op_id, PENDING, lease_token) 为条件
@@ -1329,9 +1425,9 @@ func (s *GuildAssetStore) Abandon(ctx context.Context, op assetop.Op, nowMs uint
 	if op.LeaseToken == 0 {
 		return fmt.Errorf("abandon %s %d: lease token is zero (lease not held)", guildAssetOpTable, op.OpID)
 	}
-	abandoned, err := s.terminate(ctx, op.OpID, assetop.StatusAbandoned, nowMs, "abandon", sqlAbandonAssetOp,
+	abandoned, err := s.terminate(ctx, op.Key(), assetop.StatusAbandoned, nowMs, "abandon", sqlAbandonAssetOp,
 		int32(pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_ABANDONED), nowMs, nowMs,
-		op.OpID, PendingStatus(), op.LeaseToken)
+		op.OpID, op.PlayerID, PendingStatus(), op.LeaseToken)
 	if err != nil {
 		return err
 	}
@@ -1344,7 +1440,7 @@ func (s *GuildAssetStore) Abandon(ctx context.Context, op assetop.Op, nowMs uint
 // ReleaseLease 实现 assetop.Abandoner:放弃判定"这一轮不放弃"之后归还租约,只清 lease_until_ms(写 updated_ms),
 // 不动 attempts / next_attempt_ms / last_send_ms(契约第 4 条)。RowsAffected == 0 → assetop.ErrLeaseLost(行已被接管或已终结)。
 //
-// 自动提交、不进事务,理由同 Claim(文件头 TiDB 附加规则):只改无索引列,TiDB 下变更集合只有行 key 一个;MySQL 下只锁聚簇记录。
+// 一条语句,不先点锁,理由同 Claim。
 // 不还会怎样(见 assetop.Abandoner.ReleaseLease):下一次 Claim 会把这段租约折进 last_send_ms,这一行晚一个安全间隔才能再判。
 func (s *GuildAssetStore) ReleaseLease(ctx context.Context, op assetop.Op, nowMs uint64) error {
 	if op.LeaseToken == 0 {
@@ -1352,7 +1448,7 @@ func (s *GuildAssetStore) ReleaseLease(ctx context.Context, op assetop.Op, nowMs
 	}
 	ctx, cancel := context.WithTimeout(ctx, storeClaimBudget)
 	defer cancel()
-	result, err := s.db.ExecContext(ctx, sqlReleaseLeaseAssetOp, nowMs, op.OpID, PendingStatus(), op.LeaseToken)
+	result, err := s.db.ExecContext(ctx, sqlReleaseLeaseAssetOp, nowMs, op.OpID, op.PlayerID, PendingStatus(), op.LeaseToken)
 	if err != nil {
 		return fmt.Errorf("release lease %s %d: %w", guildAssetOpTable, op.OpID, err)
 	}
@@ -1368,15 +1464,36 @@ func (s *GuildAssetStore) ReleaseLease(ctx context.Context, op assetop.Op, nowMs
 
 // ── assetopfix 用的读 ────────────────────────────────────────
 
-// GetOp 按主键读一整行。found=false = 行不存在。
+// GetOp 按 op_id 读一整行。found=false = 行不存在。调用方(assetopfix)只有 op_id,所以先探出玩家号再按主键读。
 func (s *GuildAssetStore) GetOp(ctx context.Context, opID uint64) (AssetOpRow, bool, error) {
 	ctx, cancel := context.WithTimeout(ctx, storeReadBudget)
 	defer cancel()
-	rec, found, err := s.getRecord(ctx, opID)
+	key, found, err := s.ownerOfOp(ctx, opID)
+	if err != nil || !found {
+		return AssetOpRow{}, found, err
+	}
+	rec, found, err := s.getRecord(ctx, key)
 	if err != nil || !found {
 		return AssetOpRow{}, found, err
 	}
 	return assetOpRowFrom(rec), true, nil
+}
+
+// ownerOfOp 给只带 op_id 的入口(人工终结、assetopfix 读行)凑出完整主键。found=false = 没有这个 op_id。
+// 读到两行 = 同一个 op_id 出现在两个玩家名下,发号器不变量坏了:报错,不替调用方挑一行(见 sqlSelectAssetOpOwner)。
+func (s *GuildAssetStore) ownerOfOp(ctx context.Context, opID uint64) (assetop.OpKey, bool, error) {
+	owners, err := readIDColumn(ctx, s.db, sqlSelectAssetOpOwner, opID)
+	if err != nil {
+		return assetop.OpKey{}, false, fmt.Errorf("find owner of %s %d: %w", guildAssetOpTable, opID, err)
+	}
+	switch len(owners) {
+	case 0:
+		return assetop.OpKey{}, false, nil
+	case 1:
+		return assetop.OpKey{OpID: opID, PlayerID: owners[0]}, true, nil
+	default:
+		return assetop.OpKey{}, false, fmt.Errorf("%s %d belongs to more than one player (op_id is no longer unique)", guildAssetOpTable, opID)
+	}
 }
 
 // ListStuck 列出创建时刻早于 createdBeforeMs 的未决行,按创建时刻升序,至多 limit 条。limit <= 0 返回空。
@@ -1389,13 +1506,13 @@ func (s *GuildAssetStore) ListStuck(ctx context.Context, createdBeforeMs uint64,
 	return queryAssetOpRows(ctx, s.db, "list stuck asset ops", sqlListStuckAssetOps, PendingStatus(), createdBeforeMs, limit)
 }
 
-func (s *GuildAssetStore) getRecord(ctx context.Context, opID uint64) (*pb.GuildAssetOpRecord, bool, error) {
-	rec, err := scanAssetOpRecord(s.db.QueryRowContext(ctx, sqlSelectAssetOpByID, opID))
+func (s *GuildAssetStore) getRecord(ctx context.Context, key assetop.OpKey) (*pb.GuildAssetOpRecord, bool, error) {
+	rec, err := scanAssetOpRecord(s.db.QueryRowContext(ctx, sqlSelectAssetOpByKey, key.OpID, key.PlayerID))
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, false, nil
 	}
 	if err != nil {
-		return nil, false, fmt.Errorf("select %s %d: %w", guildAssetOpTable, opID, err)
+		return nil, false, fmt.Errorf("select %s %d: %w", guildAssetOpTable, key.OpID, err)
 	}
 	return rec, true, nil
 }
@@ -1423,12 +1540,6 @@ const CleanupWorkKind = "guild-assetop-cleanup"
 
 // cleanupShardColumn 是清理分片用的列:三张表(guild_asset_op、guild_client_request、guild_daily_counter)都有 player_id。
 const cleanupShardColumn = "player_id"
-
-// cleanupCandidateQuery 拼一条清理候选读:head 以 "AND " 结尾,owned 是分片条件(零值是恒真 1=1),tail 是 ORDER BY / LIMIT。
-// 条件文本只来自 workshard.SQLFilter(列名写死、片号只走绑定参数),不含外部输入。
-func cleanupCandidateQuery(head string, owned workshard.Filter, tail string) string {
-	return head + owned.SQL() + tail
-}
 
 // cleanupArgs 按占位符顺序拼候选读的实参:先 before(WHERE 里分片条件之前的那些),再片号,最后 LIMIT。
 func cleanupArgs(owned workshard.Filter, before ...any) []any {
@@ -1556,7 +1667,7 @@ func (s *GuildAssetStore) cleanupInBatches(ctx context.Context, table string, ba
 	return nil
 }
 
-// cleanupTerminalOpsBatch:普通读至多 500 个保留期外的四种终态 op_id(升序,只取 owned 里的片),逐行短事务点锁 + 点删并复核条件。
+// cleanupTerminalOpsBatch:普通读至多 500 个保留期外的四种终态行的主键(op_id 升序,只取 owned 里的片),逐行短事务点锁 + 点删并复核条件。
 func (s *GuildAssetStore) cleanupTerminalOpsBatch(ctx context.Context, cutoffMs uint64, owned workshard.Filter) (int, int64, error) {
 	applied := int32(pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_APPLIED)
 	rejected := int32(pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_REJECTED)
@@ -1564,23 +1675,22 @@ func (s *GuildAssetStore) cleanupTerminalOpsBatch(ctx context.Context, cutoffMs 
 	abandoned := int32(pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_ABANDONED)
 
 	readCtx, cancel := context.WithTimeout(ctx, storeReadBudget)
-	opIDs, err := scanOpIDs(readCtx, s.db,
-		cleanupCandidateQuery(sqlListCleanupTerminalOpsHead, owned, sqlListCleanupTerminalOpsTail),
+	keys, err := scanOpKeys(readCtx, s.db, sqlListCleanupTerminalOps.query(owned, s.partitioned),
 		cleanupArgs(owned, applied, rejected, aborted, abandoned, cutoffMs)...)
 	cancel()
 	if err != nil {
 		return 0, 0, fmt.Errorf("list terminal %s: %w", guildAssetOpTable, err)
 	}
 	var deleted int64
-	for _, opID := range opIDs {
-		n, err := s.execCleanupDelete(ctx, sqlLockAssetOp, []any{opID},
-			sqlCleanupTerminalOp, opID, applied, rejected, aborted, abandoned, cutoffMs)
+	for _, key := range keys {
+		n, err := s.execCleanupDelete(ctx, sqlLockAssetOp, []any{key.OpID, key.PlayerID},
+			sqlCleanupTerminalOp, key.OpID, key.PlayerID, applied, rejected, aborted, abandoned, cutoffMs)
 		deleted += n
 		if err != nil {
-			return len(opIDs), deleted, fmt.Errorf("delete terminal %s %d: %w", guildAssetOpTable, opID, err)
+			return len(keys), deleted, fmt.Errorf("delete terminal %s %d: %w", guildAssetOpTable, key.OpID, err)
 		}
 	}
-	return len(opIDs), deleted, nil
+	return len(keys), deleted, nil
 }
 
 // clientRequestKey 是 guild_client_request 的完整主键。
@@ -1609,9 +1719,7 @@ func (s *GuildAssetStore) cleanupClientRequestsBatch(ctx context.Context, cutoff
 func (s *GuildAssetStore) listCleanupClientRequests(ctx context.Context, cutoffMs uint64, owned workshard.Filter) ([]clientRequestKey, error) {
 	ctx, cancel := context.WithTimeout(ctx, storeReadBudget)
 	defer cancel()
-	rows, err := s.db.QueryContext(ctx,
-		cleanupCandidateQuery(sqlListCleanupClientRequestsHead, owned, sqlListCleanupClientRequestsTail),
-		cleanupArgs(owned, cutoffMs)...)
+	rows, err := s.db.QueryContext(ctx, sqlListCleanupClientRequests.query(owned, s.partitioned), cleanupArgs(owned, cutoffMs)...)
 	if err != nil {
 		return nil, fmt.Errorf("list expired %s: %w", guildClientRequestTable, err)
 	}
@@ -1664,9 +1772,7 @@ func (s *GuildAssetStore) cleanupCountersBatch(ctx context.Context, floor, cutof
 func (s *GuildAssetStore) listCleanupCounters(ctx context.Context, floor, cutoff uint32, owned workshard.Filter) ([]counterKey, error) {
 	ctx, cancel := context.WithTimeout(ctx, storeReadBudget)
 	defer cancel()
-	rows, err := s.db.QueryContext(ctx,
-		cleanupCandidateQuery(sqlListCleanupCountersHead, owned, sqlListCleanupCountersTail),
-		cleanupArgs(owned, floor, cutoff)...)
+	rows, err := s.db.QueryContext(ctx, sqlListCleanupCounters.query(owned, s.partitioned), cleanupArgs(owned, floor, cutoff)...)
 	if err != nil {
 		return nil, fmt.Errorf("list expired daily counters: %w", err)
 	}

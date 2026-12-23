@@ -67,6 +67,12 @@ PROTOBUF_CONSTINIT ::google::protobuf::internal::ReflectionData
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fplayer_5finbox_2fplayer_5finbox_5fadmin_2eproto, /* tracker*/ nullptr,},
         // ::player_inbox::GetPlayerItemGainBlocksResponse
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fplayer_5finbox_2fplayer_5finbox_5fadmin_2eproto, /* tracker*/ nullptr,},
+        // ::player_inbox::RevokeCosmeticGiftsRequest
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fplayer_5finbox_2fplayer_5finbox_5fadmin_2eproto, /* tracker*/ nullptr,},
+        // ::player_inbox::PlayerInboxCosmeticGiftView
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fplayer_5finbox_2fplayer_5finbox_5fadmin_2eproto, /* tracker*/ nullptr,},
+        // ::player_inbox::RevokeCosmeticGiftsResponse
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fplayer_5finbox_2fplayer_5finbox_5fadmin_2eproto, /* tracker*/ nullptr,},
 };
 }  // namespace
 #endif
@@ -1239,6 +1245,257 @@ const ::_pbi::ClassData* PlayerInboxItemView_get_class_data() {
 }
 }  // namespace
 #endif  // PROTOBUF_CUSTOM_VTABLE
+class PlayerInboxCosmeticGiftView::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<PlayerInboxCosmeticGiftView>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_._has_bits_);
+};
+
+constexpr PlayerInboxCosmeticGiftView::ParseTableT_ PlayerInboxCosmeticGiftView::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_._has_bits_),
+      0, // no _extensions_
+      15, 120,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294934528,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      15,  // num_field_entries
+      0,  // num_aux_entries
+      offsetof(ParseTableT_, field_names),  // no aux_entries
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::player_inbox::PlayerInboxCosmeticGiftView>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      {::_pbi::TcParser::MiniParse, {}},
+      // uint64 gift_id = 1;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PlayerInboxCosmeticGiftView, _impl_.gift_id_), 3>(),
+       {8, 3, 0,
+        PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.gift_id_)}},
+      // uint64 recipient_player_id = 2;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PlayerInboxCosmeticGiftView, _impl_.recipient_player_id_), 4>(),
+       {16, 4, 0,
+        PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.recipient_player_id_)}},
+      // uint32 target_kind = 3;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerInboxCosmeticGiftView, _impl_.target_kind_), 5>(),
+       {24, 5, 0,
+        PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.target_kind_)}},
+      // uint32 target_id_u32 = 4;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerInboxCosmeticGiftView, _impl_.target_id_u32_), 6>(),
+       {32, 6, 0,
+        PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.target_id_u32_)}},
+      // string target_id_str = 5;
+      {::_pbi::TcParser::FastUS1,
+       {42, 0, 0,
+        PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.target_id_str_)}},
+      // uint64 paid_diamond = 6;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PlayerInboxCosmeticGiftView, _impl_.paid_diamond_), 7>(),
+       {48, 7, 0,
+        PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.paid_diamond_)}},
+      // uint64 credit_issued_at_ms = 7;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PlayerInboxCosmeticGiftView, _impl_.credit_issued_at_ms_), 8>(),
+       {56, 8, 0,
+        PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.credit_issued_at_ms_)}},
+      // uint64 credited_ms = 8;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PlayerInboxCosmeticGiftView, _impl_.credited_ms_), 9>(),
+       {64, 9, 0,
+        PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.credited_ms_)}},
+      // .player_inbox.PlayerInboxItemState credit_state = 9;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerInboxCosmeticGiftView, _impl_.credit_state_), 10>(),
+       {72, 10, 0,
+        PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.credit_state_)}},
+      // .player_inbox.PlayerInboxGiftRevokeState revoke_state = 10;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerInboxCosmeticGiftView, _impl_.revoke_state_), 11>(),
+       {80, 11, 0,
+        PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.revoke_state_)}},
+      // uint64 revoke_request_id = 11;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PlayerInboxCosmeticGiftView, _impl_.revoke_request_id_), 12>(),
+       {88, 12, 0,
+        PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.revoke_request_id_)}},
+      // uint64 revoke_requested_ms = 12;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PlayerInboxCosmeticGiftView, _impl_.revoke_requested_ms_), 13>(),
+       {96, 13, 0,
+        PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.revoke_requested_ms_)}},
+      // .player_inbox.PlayerInboxItemState revoke_item_state = 13;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerInboxCosmeticGiftView, _impl_.revoke_item_state_), 14>(),
+       {104, 14, 0,
+        PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.revoke_item_state_)}},
+      // string revoke_operator = 14;
+      {::_pbi::TcParser::FastUS1,
+       {114, 1, 0,
+        PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.revoke_operator_)}},
+      // string revoke_reason = 15;
+      {::_pbi::TcParser::FastUS1,
+       {122, 2, 0,
+        PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.revoke_reason_)}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // uint64 gift_id = 1;
+      {PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.gift_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 recipient_player_id = 2;
+      {PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.recipient_player_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint32 target_kind = 3;
+      {PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.target_kind_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 target_id_u32 = 4;
+      {PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.target_id_u32_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // string target_id_str = 5;
+      {PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.target_id_str_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // uint64 paid_diamond = 6;
+      {PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.paid_diamond_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 credit_issued_at_ms = 7;
+      {PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.credit_issued_at_ms_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 credited_ms = 8;
+      {PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.credited_ms_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // .player_inbox.PlayerInboxItemState credit_state = 9;
+      {PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.credit_state_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
+      // .player_inbox.PlayerInboxGiftRevokeState revoke_state = 10;
+      {PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.revoke_state_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
+      // uint64 revoke_request_id = 11;
+      {PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.revoke_request_id_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 revoke_requested_ms = 12;
+      {PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.revoke_requested_ms_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // .player_inbox.PlayerInboxItemState revoke_item_state = 13;
+      {PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.revoke_item_state_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
+      // string revoke_operator = 14;
+      {PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.revoke_operator_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // string revoke_reason = 15;
+      {PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.revoke_reason_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    }},
+    // no aux_entries
+    {{
+      "\50\0\0\0\0\15\0\0\0\0\0\0\0\0\17\15"
+      "player_inbox.PlayerInboxCosmeticGiftView"
+      "target_id_str"
+      "revoke_operator"
+      "revoke_reason"
+    }},
+  };
+}
+
+
+inline constexpr PlayerInboxCosmeticGiftView::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        target_id_str_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        revoke_operator_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        revoke_reason_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        gift_id_{::uint64_t{0u}},
+        recipient_player_id_{::uint64_t{0u}},
+        target_kind_{0u},
+        target_id_u32_{0u},
+        paid_diamond_{::uint64_t{0u}},
+        credit_issued_at_ms_{::uint64_t{0u}},
+        credited_ms_{::uint64_t{0u}},
+        credit_state_{static_cast< ::player_inbox::PlayerInboxItemState >(0)},
+        revoke_state_{static_cast< ::player_inbox::PlayerInboxGiftRevokeState >(0)},
+        revoke_request_id_{::uint64_t{0u}},
+        revoke_requested_ms_{::uint64_t{0u}},
+        revoke_item_state_{static_cast< ::player_inbox::PlayerInboxItemState >(0)} {}
+
+template <typename>
+constexpr PlayerInboxCosmeticGiftView::PlayerInboxCosmeticGiftView(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL PlayerInboxCosmeticGiftView::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) PlayerInboxCosmeticGiftView(arena);
+}
+constexpr auto PlayerInboxCosmeticGiftView::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(PlayerInboxCosmeticGiftView), alignof(PlayerInboxCosmeticGiftView));
+}
+constexpr auto PlayerInboxCosmeticGiftView::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &PlayerInboxCosmeticGiftView::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<PlayerInboxCosmeticGiftView>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &PlayerInboxCosmeticGiftView::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<PlayerInboxCosmeticGiftView>(), &PlayerInboxCosmeticGiftView::ByteSizeLong,
+              &PlayerInboxCosmeticGiftView::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[20],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fplayer_5finbox_2fplayer_5finbox_5fadmin_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct PlayerInboxCosmeticGiftViewGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr PlayerInboxCosmeticGiftViewGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 PlayerInboxCosmeticGiftView_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(PlayerInboxCosmeticGiftView::InternalGenerateClassData_(
+            _default, &PlayerInboxCosmeticGiftView_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<PlayerInboxCosmeticGiftView>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~PlayerInboxCosmeticGiftViewGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) PlayerInboxCosmeticGiftView _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<PlayerInboxCosmeticGiftView>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftViewGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST PlayerInboxCosmeticGiftViewGlobalsTypeInternal PlayerInboxCosmeticGiftView_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* PlayerInboxCosmeticGiftView_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return PlayerInboxCosmeticGiftView_globals_.GetClassData();
+#else
+  return PlayerInboxCosmeticGiftView_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
 class LookupPlayerInboxRequest::_Internal {
  public:
   using HasBits = decltype(::std::declval<LookupPlayerInboxRequest>()._impl_._has_bits_);
@@ -2217,6 +2474,435 @@ const ::_pbi::ClassData* VoidPlayerInboxItemRequest_get_class_data() {
   return VoidPlayerInboxItemRequest_globals_.GetClassData();
 #else
   return VoidPlayerInboxItemRequest_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
+class RevokeCosmeticGiftsResponse::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<RevokeCosmeticGiftsResponse>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsResponse, _impl_._has_bits_);
+};
+
+constexpr RevokeCosmeticGiftsResponse::ParseTableT_ RevokeCosmeticGiftsResponse::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsResponse, _impl_._has_bits_),
+      0, // no _extensions_
+      5, 56,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967264,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      5,  // num_field_entries
+      2,  // num_aux_entries
+      offsetof(ParseTableT_, aux_entries),
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::player_inbox::RevokeCosmeticGiftsResponse>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      {::_pbi::TcParser::MiniParse, {}},
+      // .TipInfoMessage error_message = 1;
+      {::_pbi::TcParser::FastMtS1,
+       {10, 3, 0,
+        PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsResponse, _impl_.error_message_)}},
+      // repeated .player_inbox.PlayerInboxCosmeticGiftView gifts = 2;
+      {::_pbi::TcParser::FastMtR1,
+       {18, 0, 1,
+        PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsResponse, _impl_.gifts_)}},
+      // repeated uint64 planned_gift_ids = 3;
+      {::_pbi::TcParser::FastV64P1,
+       {26, 1, 0,
+        PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsResponse, _impl_.planned_gift_ids_)}},
+      // string plan_digest = 4;
+      {::_pbi::TcParser::FastUS1,
+       {34, 2, 0,
+        PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsResponse, _impl_.plan_digest_)}},
+      // uint32 newly_requested = 5;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RevokeCosmeticGiftsResponse, _impl_.newly_requested_), 4>(),
+       {40, 4, 0,
+        PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsResponse, _impl_.newly_requested_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // .TipInfoMessage error_message = 1;
+      {PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsResponse, _impl_.error_message_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      // repeated .player_inbox.PlayerInboxCosmeticGiftView gifts = 2;
+      {PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsResponse, _impl_.gifts_), _Internal::kHasBitsOffset + 0, 1, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
+      // repeated uint64 planned_gift_ids = 3;
+      {PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsResponse, _impl_.planned_gift_ids_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt64)},
+      // string plan_digest = 4;
+      {PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsResponse, _impl_.plan_digest_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // uint32 newly_requested = 5;
+      {PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsResponse, _impl_.newly_requested_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+    }},
+    {{
+        #ifndef PROTOBUF_MESSAGE_GLOBALS
+        {::_pbi::TcParser::GetTable<::TipInfoMessage>()},
+        #else
+        {::_pbi::FieldAuxMessageGlobals(), &::TipInfoMessage_globals_},
+        #endif
+        #ifndef PROTOBUF_MESSAGE_GLOBALS
+        {::_pbi::TcParser::GetTable<::player_inbox::PlayerInboxCosmeticGiftView>()},
+        #else
+        {::_pbi::FieldAuxMessageGlobals(), &::player_inbox::PlayerInboxCosmeticGiftView_globals_},
+        #endif
+    }},
+    {{
+      "\50\0\0\0\13\0\0\0"
+      "player_inbox.RevokeCosmeticGiftsResponse"
+      "plan_digest"
+    }},
+  };
+}
+
+
+inline constexpr RevokeCosmeticGiftsResponse::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        gifts_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::player_inbox::RevokeCosmeticGiftsResponse,
+            PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsResponse, _impl_.gifts_)>()
+         }
+        ,
+        planned_gift_ids_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::player_inbox::RevokeCosmeticGiftsResponse,
+            PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsResponse, _impl_.planned_gift_ids_)>()
+         }
+        ,
+        _planned_gift_ids_cached_byte_size_{0},
+        plan_digest_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        error_message_{nullptr},
+        newly_requested_{0u} {}
+
+template <typename>
+constexpr RevokeCosmeticGiftsResponse::RevokeCosmeticGiftsResponse(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL RevokeCosmeticGiftsResponse::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) RevokeCosmeticGiftsResponse(arena);
+}
+constexpr auto RevokeCosmeticGiftsResponse::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(RevokeCosmeticGiftsResponse), alignof(RevokeCosmeticGiftsResponse));
+}
+constexpr auto RevokeCosmeticGiftsResponse::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &RevokeCosmeticGiftsResponse::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<RevokeCosmeticGiftsResponse>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &RevokeCosmeticGiftsResponse::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<RevokeCosmeticGiftsResponse>(), &RevokeCosmeticGiftsResponse::ByteSizeLong,
+              &RevokeCosmeticGiftsResponse::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsResponse, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[21],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fplayer_5finbox_2fplayer_5finbox_5fadmin_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct RevokeCosmeticGiftsResponseGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr RevokeCosmeticGiftsResponseGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 RevokeCosmeticGiftsResponse_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(RevokeCosmeticGiftsResponse::InternalGenerateClassData_(
+            _default, &RevokeCosmeticGiftsResponse_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<RevokeCosmeticGiftsResponse>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~RevokeCosmeticGiftsResponseGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) RevokeCosmeticGiftsResponse _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<RevokeCosmeticGiftsResponse>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsResponseGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST RevokeCosmeticGiftsResponseGlobalsTypeInternal RevokeCosmeticGiftsResponse_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* RevokeCosmeticGiftsResponse_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return RevokeCosmeticGiftsResponse_globals_.GetClassData();
+#else
+  return RevokeCosmeticGiftsResponse_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
+class RevokeCosmeticGiftsRequest::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<RevokeCosmeticGiftsRequest>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_._has_bits_);
+};
+
+constexpr RevokeCosmeticGiftsRequest::ParseTableT_ RevokeCosmeticGiftsRequest::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_._has_bits_),
+      0, // no _extensions_
+      10, 120,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294966272,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      10,  // num_field_entries
+      1,  // num_aux_entries
+      offsetof(ParseTableT_, aux_entries),
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::player_inbox::RevokeCosmeticGiftsRequest>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      {::_pbi::TcParser::MiniParse, {}},
+      // uint64 sender_player_id = 1;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(RevokeCosmeticGiftsRequest, _impl_.sender_player_id_), 5>(),
+       {8, 5, 0,
+        PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.sender_player_id_)}},
+      // uint64 issued_since_ms = 2;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(RevokeCosmeticGiftsRequest, _impl_.issued_since_ms_), 6>(),
+       {16, 6, 0,
+        PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.issued_since_ms_)}},
+      // uint64 issued_until_ms = 3;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(RevokeCosmeticGiftsRequest, _impl_.issued_until_ms_), 7>(),
+       {24, 7, 0,
+        PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.issued_until_ms_)}},
+      // repeated uint64 gift_ids = 4;
+      {::_pbi::TcParser::FastV64P1,
+       {34, 0, 0,
+        PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.gift_ids_)}},
+      // bool dry_run = 5;
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(RevokeCosmeticGiftsRequest, _impl_.dry_run_), 9>(),
+       {40, 9, 0,
+        PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.dry_run_)}},
+      // string expected_plan_digest = 6;
+      {::_pbi::TcParser::FastUS1,
+       {50, 1, 0,
+        PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.expected_plan_digest_)}},
+      // uint64 request_id = 7;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(RevokeCosmeticGiftsRequest, _impl_.request_id_), 8>(),
+       {56, 8, 0,
+        PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.request_id_)}},
+      // string reason = 8;
+      {::_pbi::TcParser::FastUS1,
+       {66, 2, 0,
+        PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.reason_)}},
+      // string operator = 9;
+      {::_pbi::TcParser::FastUS1,
+       {74, 3, 0,
+        PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.operator__)}},
+      // .common.base.AdminApproval approval = 10;
+      {::_pbi::TcParser::FastMtS1,
+       {82, 4, 0,
+        PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.approval_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // uint64 sender_player_id = 1;
+      {PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.sender_player_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 issued_since_ms = 2;
+      {PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.issued_since_ms_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 issued_until_ms = 3;
+      {PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.issued_until_ms_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // repeated uint64 gift_ids = 4;
+      {PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.gift_ids_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt64)},
+      // bool dry_run = 5;
+      {PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.dry_run_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      // string expected_plan_digest = 6;
+      {PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.expected_plan_digest_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // uint64 request_id = 7;
+      {PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.request_id_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // string reason = 8;
+      {PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.reason_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // string operator = 9;
+      {PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.operator__), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // .common.base.AdminApproval approval = 10;
+      {PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.approval_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    }},
+    {{
+        #ifndef PROTOBUF_MESSAGE_GLOBALS
+        {::_pbi::TcParser::GetTable<::common::base::AdminApproval>()},
+        #else
+        {::_pbi::FieldAuxMessageGlobals(), &::common::base::AdminApproval_globals_},
+        #endif
+    }},
+    {{
+      "\47\0\0\0\0\0\24\0\6\10\0\0\0\0\0\0"
+      "player_inbox.RevokeCosmeticGiftsRequest"
+      "expected_plan_digest"
+      "reason"
+      "operator"
+    }},
+  };
+}
+
+
+inline constexpr RevokeCosmeticGiftsRequest::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        gift_ids_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::player_inbox::RevokeCosmeticGiftsRequest,
+            PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsRequest, _impl_.gift_ids_)>()
+         }
+        ,
+        _gift_ids_cached_byte_size_{0},
+        expected_plan_digest_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        reason_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        operator__(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        approval_{nullptr},
+        sender_player_id_{::uint64_t{0u}},
+        issued_since_ms_{::uint64_t{0u}},
+        issued_until_ms_{::uint64_t{0u}},
+        request_id_{::uint64_t{0u}},
+        dry_run_{false} {}
+
+template <typename>
+constexpr RevokeCosmeticGiftsRequest::RevokeCosmeticGiftsRequest(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL RevokeCosmeticGiftsRequest::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) RevokeCosmeticGiftsRequest(arena);
+}
+constexpr auto RevokeCosmeticGiftsRequest::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(RevokeCosmeticGiftsRequest), alignof(RevokeCosmeticGiftsRequest));
+}
+constexpr auto RevokeCosmeticGiftsRequest::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &RevokeCosmeticGiftsRequest::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<RevokeCosmeticGiftsRequest>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &RevokeCosmeticGiftsRequest::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<RevokeCosmeticGiftsRequest>(), &RevokeCosmeticGiftsRequest::ByteSizeLong,
+              &RevokeCosmeticGiftsRequest::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[19],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fplayer_5finbox_2fplayer_5finbox_5fadmin_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct RevokeCosmeticGiftsRequestGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr RevokeCosmeticGiftsRequestGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 RevokeCosmeticGiftsRequest_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(RevokeCosmeticGiftsRequest::InternalGenerateClassData_(
+            _default, &RevokeCosmeticGiftsRequest_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<RevokeCosmeticGiftsRequest>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~RevokeCosmeticGiftsRequestGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) RevokeCosmeticGiftsRequest _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<RevokeCosmeticGiftsRequest>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequestGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST RevokeCosmeticGiftsRequestGlobalsTypeInternal RevokeCosmeticGiftsRequest_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* RevokeCosmeticGiftsRequest_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return RevokeCosmeticGiftsRequest_globals_.GetClassData();
+#else
+  return RevokeCosmeticGiftsRequest_class_data_.base();
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 }
 }  // namespace
@@ -3782,6 +4468,75 @@ const ::uint32_t
         4,
         0,
         1,
+        0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsRequest, _impl_._has_bits_),
+        13, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsRequest, _impl_.sender_player_id_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsRequest, _impl_.issued_since_ms_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsRequest, _impl_.issued_until_ms_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsRequest, _impl_.gift_ids_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsRequest, _impl_.dry_run_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsRequest, _impl_.expected_plan_digest_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsRequest, _impl_.request_id_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsRequest, _impl_.reason_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsRequest, _impl_.operator__),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsRequest, _impl_.approval_),
+        5,
+        6,
+        7,
+        0,
+        9,
+        1,
+        8,
+        2,
+        3,
+        4,
+        0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::player_inbox::PlayerInboxCosmeticGiftView, _impl_._has_bits_),
+        18, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::player_inbox::PlayerInboxCosmeticGiftView, _impl_.gift_id_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::PlayerInboxCosmeticGiftView, _impl_.recipient_player_id_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::PlayerInboxCosmeticGiftView, _impl_.target_kind_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::PlayerInboxCosmeticGiftView, _impl_.target_id_u32_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::PlayerInboxCosmeticGiftView, _impl_.target_id_str_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::PlayerInboxCosmeticGiftView, _impl_.paid_diamond_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::PlayerInboxCosmeticGiftView, _impl_.credit_issued_at_ms_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::PlayerInboxCosmeticGiftView, _impl_.credited_ms_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::PlayerInboxCosmeticGiftView, _impl_.credit_state_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::PlayerInboxCosmeticGiftView, _impl_.revoke_state_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::PlayerInboxCosmeticGiftView, _impl_.revoke_request_id_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::PlayerInboxCosmeticGiftView, _impl_.revoke_requested_ms_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::PlayerInboxCosmeticGiftView, _impl_.revoke_item_state_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::PlayerInboxCosmeticGiftView, _impl_.revoke_operator_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::PlayerInboxCosmeticGiftView, _impl_.revoke_reason_),
+        3,
+        4,
+        5,
+        6,
+        0,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        1,
+        2,
+        0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsResponse, _impl_._has_bits_),
+        8, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsResponse, _impl_.error_message_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsResponse, _impl_.gifts_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsResponse, _impl_.planned_gift_ids_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsResponse, _impl_.plan_digest_),
+        PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsResponse, _impl_.newly_requested_),
+        3,
+        0,
+        1,
+        2,
+        4,
 };
 
 static const ::_pbi::MigrationSchema
@@ -3805,6 +4560,9 @@ static const ::_pbi::MigrationSchema
         {222, sizeof(::player_inbox::GetPlayerItemGainBlocksRequest)},
         {227, sizeof(::player_inbox::PlayerItemGainSanctionPending)},
         {248, sizeof(::player_inbox::GetPlayerItemGainBlocksResponse)},
+        {261, sizeof(::player_inbox::RevokeCosmeticGiftsRequest)},
+        {284, sizeof(::player_inbox::PlayerInboxCosmeticGiftView)},
+        {317, sizeof(::player_inbox::RevokeCosmeticGiftsResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -3827,6 +4585,9 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
         &::player_inbox::GetPlayerItemGainBlocksRequest_globals_,
         &::player_inbox::PlayerItemGainSanctionPending_globals_,
         &::player_inbox::GetPlayerItemGainBlocksResponse_globals_,
+        &::player_inbox::RevokeCosmeticGiftsRequest_globals_,
+        &::player_inbox::PlayerInboxCosmeticGiftView_globals_,
+        &::player_inbox::RevokeCosmeticGiftsResponse_globals_,
 };
 const char descriptor_table_protodef_proto_2fplayer_5finbox_2fplayer_5finbox_5fadmin_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
@@ -3935,43 +4696,70 @@ const char descriptor_table_protodef_proto_2fplayer_5finbox_2fplayer_5finbox_5fa
     "\017.TipInfoMessage\022\021\n\tplayer_id\030\002 \001(\004\022\r\n\005f"
     "ound\030\003 \001(\010\022\037\n\027blocked_item_config_ids\030\004 "
     "\003(\r\022<\n\007pending\030\005 \003(\0132+.player_inbox.Play"
-    "erItemGainSanctionPending*c\n\023PlayerInbox"
-    "VoidMode\022!\n\035PLAYER_INBOX_VOID_MODE_NORMA"
-    "L\020\000\022)\n%PLAYER_INBOX_VOID_MODE_FORCE_MISM"
-    "ATCH\020\001*\361\002\n\033PlayerInboxForceVoidVerdict\022\'"
-    "\n#PLAYER_INBOX_FORCE_VOID_UNSPECIFIED\020\000\022"
-    "\"\n\036PLAYER_INBOX_FORCE_VOID_PROVEN\020\001\022)\n%P"
-    "LAYER_INBOX_FORCE_VOID_NOT_DELIVERED\020\002\022)"
-    "\n%PLAYER_INBOX_FORCE_VOID_LEDGER_ABSENT\020"
-    "\003\022\'\n#PLAYER_INBOX_FORCE_VOID_NOT_DECIDED"
-    "\020\004\022+\n\'PLAYER_INBOX_FORCE_VOID_SEQ_NOT_IN"
-    "_RING\020\005\022-\n)PLAYER_INBOX_FORCE_VOID_REQUE"
-    "ST_IN_LEDGER\020\006\022*\n&PLAYER_INBOX_FORCE_VOI"
-    "D_LEDGER_INVALID\020\007*\253\001\n\034PlayerInboxReconc"
-    "ileDiffKind\022+\n\'PLAYER_INBOX_RECONCILE_DI"
-    "FF_UNSPECIFIED\020\000\022.\n*PLAYER_INBOX_RECONCI"
-    "LE_FINAL_NOT_IN_LEDGER\020\001\022.\n*PLAYER_INBOX"
-    "_RECONCILE_PENDING_BUT_DECIDED\020\0022\357\005\n\020Pla"
-    "yerInboxAdmin\022c\n\020GmSanctionPlayer\022%.play"
-    "er_inbox.GmSanctionPlayerRequest\032&.playe"
-    "r_inbox.GmSanctionPlayerResponse\"\000\022g\n\nGe"
-    "tSummary\022*.player_inbox.GetPlayerInboxSu"
-    "mmaryRequest\032+.player_inbox.GetPlayerInb"
-    "oxSummaryResponse\"\000\022d\n\tListItems\022).playe"
-    "r_inbox.ListPlayerInboxItemsRequest\032*.pl"
-    "ayer_inbox.ListPlayerInboxItemsResponse\""
-    "\000\022d\n\017LookupByRequest\022&.player_inbox.Look"
-    "upPlayerInboxRequest\032\'.player_inbox.Look"
-    "upPlayerInboxResponse\"\000\022a\n\010VoidItem\022(.pl"
-    "ayer_inbox.VoidPlayerInboxItemRequest\032)."
-    "player_inbox.VoidPlayerInboxItemResponse"
-    "\"\000\022j\n\017ReconcilePlayer\022).player_inbox.Rec"
-    "oncilePlayerInboxRequest\032*.player_inbox."
-    "ReconcilePlayerInboxResponse\"\000\022r\n\021GetIte"
-    "mGainBlocks\022,.player_inbox.GetPlayerItem"
-    "GainBlocksRequest\032-.player_inbox.GetPlay"
-    "erItemGainBlocksResponse\"\000B\036Z\031player_inb"
-    "ox/player_inbox\200\001\000b\006proto3"
+    "erItemGainSanctionPending\"\215\002\n\032RevokeCosm"
+    "eticGiftsRequest\022\030\n\020sender_player_id\030\001 \001"
+    "(\004\022\027\n\017issued_since_ms\030\002 \001(\004\022\027\n\017issued_un"
+    "til_ms\030\003 \001(\004\022\020\n\010gift_ids\030\004 \003(\004\022\017\n\007dry_ru"
+    "n\030\005 \001(\010\022\034\n\024expected_plan_digest\030\006 \001(\t\022\022\n"
+    "\nrequest_id\030\007 \001(\004\022\016\n\006reason\030\010 \001(\t\022\020\n\010ope"
+    "rator\030\t \001(\t\022,\n\010approval\030\n \001(\0132\032.common.b"
+    "ase.AdminApproval\"\367\003\n\033PlayerInboxCosmeti"
+    "cGiftView\022\017\n\007gift_id\030\001 \001(\004\022\033\n\023recipient_"
+    "player_id\030\002 \001(\004\022\023\n\013target_kind\030\003 \001(\r\022\025\n\r"
+    "target_id_u32\030\004 \001(\r\022\025\n\rtarget_id_str\030\005 \001"
+    "(\t\022\024\n\014paid_diamond\030\006 \001(\004\022\033\n\023credit_issue"
+    "d_at_ms\030\007 \001(\004\022\023\n\013credited_ms\030\010 \001(\004\0228\n\014cr"
+    "edit_state\030\t \001(\0162\".player_inbox.PlayerIn"
+    "boxItemState\022>\n\014revoke_state\030\n \001(\0162(.pla"
+    "yer_inbox.PlayerInboxGiftRevokeState\022\031\n\021"
+    "revoke_request_id\030\013 \001(\004\022\033\n\023revoke_reques"
+    "ted_ms\030\014 \001(\004\022=\n\021revoke_item_state\030\r \001(\0162"
+    "\".player_inbox.PlayerInboxItemState\022\027\n\017r"
+    "evoke_operator\030\016 \001(\t\022\025\n\rrevoke_reason\030\017 "
+    "\001(\t\"\307\001\n\033RevokeCosmeticGiftsResponse\022&\n\re"
+    "rror_message\030\001 \001(\0132\017.TipInfoMessage\0228\n\005g"
+    "ifts\030\002 \003(\0132).player_inbox.PlayerInboxCos"
+    "meticGiftView\022\030\n\020planned_gift_ids\030\003 \003(\004\022"
+    "\023\n\013plan_digest\030\004 \001(\t\022\027\n\017newly_requested\030"
+    "\005 \001(\r*c\n\023PlayerInboxVoidMode\022!\n\035PLAYER_I"
+    "NBOX_VOID_MODE_NORMAL\020\000\022)\n%PLAYER_INBOX_"
+    "VOID_MODE_FORCE_MISMATCH\020\001*\361\002\n\033PlayerInb"
+    "oxForceVoidVerdict\022\'\n#PLAYER_INBOX_FORCE"
+    "_VOID_UNSPECIFIED\020\000\022\"\n\036PLAYER_INBOX_FORC"
+    "E_VOID_PROVEN\020\001\022)\n%PLAYER_INBOX_FORCE_VO"
+    "ID_NOT_DELIVERED\020\002\022)\n%PLAYER_INBOX_FORCE"
+    "_VOID_LEDGER_ABSENT\020\003\022\'\n#PLAYER_INBOX_FO"
+    "RCE_VOID_NOT_DECIDED\020\004\022+\n\'PLAYER_INBOX_F"
+    "ORCE_VOID_SEQ_NOT_IN_RING\020\005\022-\n)PLAYER_IN"
+    "BOX_FORCE_VOID_REQUEST_IN_LEDGER\020\006\022*\n&PL"
+    "AYER_INBOX_FORCE_VOID_LEDGER_INVALID\020\007*\253"
+    "\001\n\034PlayerInboxReconcileDiffKind\022+\n\'PLAYE"
+    "R_INBOX_RECONCILE_DIFF_UNSPECIFIED\020\000\022.\n*"
+    "PLAYER_INBOX_RECONCILE_FINAL_NOT_IN_LEDG"
+    "ER\020\001\022.\n*PLAYER_INBOX_RECONCILE_PENDING_B"
+    "UT_DECIDED\020\0022\335\006\n\020PlayerInboxAdmin\022c\n\020GmS"
+    "anctionPlayer\022%.player_inbox.GmSanctionP"
+    "layerRequest\032&.player_inbox.GmSanctionPl"
+    "ayerResponse\"\000\022g\n\nGetSummary\022*.player_in"
+    "box.GetPlayerInboxSummaryRequest\032+.playe"
+    "r_inbox.GetPlayerInboxSummaryResponse\"\000\022"
+    "d\n\tListItems\022).player_inbox.ListPlayerIn"
+    "boxItemsRequest\032*.player_inbox.ListPlaye"
+    "rInboxItemsResponse\"\000\022d\n\017LookupByRequest"
+    "\022&.player_inbox.LookupPlayerInboxRequest"
+    "\032\'.player_inbox.LookupPlayerInboxRespons"
+    "e\"\000\022a\n\010VoidItem\022(.player_inbox.VoidPlaye"
+    "rInboxItemRequest\032).player_inbox.VoidPla"
+    "yerInboxItemResponse\"\000\022j\n\017ReconcilePlaye"
+    "r\022).player_inbox.ReconcilePlayerInboxReq"
+    "uest\032*.player_inbox.ReconcilePlayerInbox"
+    "Response\"\000\022r\n\021GetItemGainBlocks\022,.player"
+    "_inbox.GetPlayerItemGainBlocksRequest\032-."
+    "player_inbox.GetPlayerItemGainBlocksResp"
+    "onse\"\000\022l\n\023RevokeCosmeticGifts\022(.player_i"
+    "nbox.RevokeCosmeticGiftsRequest\032).player"
+    "_inbox.RevokeCosmeticGiftsResponse\"\000B\036Z\031"
+    "player_inbox/player_inbox\200\001\000b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fplayer_5finbox_2fplayer_5finbox_5fadmin_2eproto_deps[3] = {
@@ -3983,13 +4771,13 @@ static ::absl::once_flag descriptor_table_proto_2fplayer_5finbox_2fplayer_5finbo
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fplayer_5finbox_2fplayer_5finbox_5fadmin_2eproto = {
     false,
     false,
-    5666,
+    6756,
     descriptor_table_protodef_proto_2fplayer_5finbox_2fplayer_5finbox_5fadmin_2eproto,
     "proto/player_inbox/player_inbox_admin.proto",
     &descriptor_table_proto_2fplayer_5finbox_2fplayer_5finbox_5fadmin_2eproto_once,
     descriptor_table_proto_2fplayer_5finbox_2fplayer_5finbox_5fadmin_2eproto_deps,
     3,
-    19,
+    22,
     schemas,
     file_message_globals,
     TableStruct_proto_2fplayer_5finbox_2fplayer_5finbox_5fadmin_2eproto::offsets,
@@ -10447,6 +11235,1441 @@ void GetPlayerItemGainBlocksResponse::InternalSwap(GetPlayerItemGainBlocksRespon
 }
 
 ::google::protobuf::Metadata GetPlayerItemGainBlocksResponse::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+void RevokeCosmeticGiftsRequest::clear_approval() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.approval_ != nullptr) _impl_.approval_->Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+RevokeCosmeticGiftsRequest::RevokeCosmeticGiftsRequest(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, RevokeCosmeticGiftsRequest_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:player_inbox.RevokeCosmeticGiftsRequest)
+}
+PROTOBUF_NDEBUG_INLINE RevokeCosmeticGiftsRequest::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+    [[maybe_unused]] const ::player_inbox::RevokeCosmeticGiftsRequest& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        gift_ids_ {
+          visibility, ::_pbi::InternalMetadataOffset::Build<
+              ::player_inbox::RevokeCosmeticGiftsRequest,
+              PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsRequest, _impl_.gift_ids_)>()
+          , from.gift_ids_
+        }
+        ,
+        _gift_ids_cached_byte_size_{0},
+        expected_plan_digest_(arena, from.expected_plan_digest_),
+        reason_(arena, from.reason_),
+        operator__(arena, from.operator__) {}
+
+RevokeCosmeticGiftsRequest::RevokeCosmeticGiftsRequest(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
+    const RevokeCosmeticGiftsRequest& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, RevokeCosmeticGiftsRequest_get_class_data()) {
+
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  RevokeCosmeticGiftsRequest* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.approval_ = (CheckHasBit(cached_has_bits, 0x00000010U))
+                ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.approval_)
+                : nullptr;
+  ::memcpy(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, sender_player_id_),
+           reinterpret_cast<const char*>(&from._impl_) +
+               offsetof(Impl_, sender_player_id_),
+           offsetof(Impl_, dry_run_) -
+               offsetof(Impl_, sender_player_id_) +
+               sizeof(Impl_::dry_run_));
+
+  // @@protoc_insertion_point(copy_constructor:player_inbox.RevokeCosmeticGiftsRequest)
+}
+PROTOBUF_NDEBUG_INLINE RevokeCosmeticGiftsRequest::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0},
+        gift_ids_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::player_inbox::RevokeCosmeticGiftsRequest,
+            PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsRequest, _impl_.gift_ids_)>()
+         }
+        ,
+        _gift_ids_cached_byte_size_{0},
+        expected_plan_digest_(arena),
+        reason_(arena),
+        operator__(arena) {}
+
+inline void RevokeCosmeticGiftsRequest::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, approval_),
+           0,
+           offsetof(Impl_, dry_run_) -
+               offsetof(Impl_, approval_) +
+               sizeof(Impl_::dry_run_));
+}
+RevokeCosmeticGiftsRequest::~RevokeCosmeticGiftsRequest() {
+  // @@protoc_insertion_point(destructor:player_inbox.RevokeCosmeticGiftsRequest)
+  SharedDtor(*this);
+}
+inline void RevokeCosmeticGiftsRequest::SharedDtor(MessageLite& self) {
+  RevokeCosmeticGiftsRequest& this_ = static_cast<RevokeCosmeticGiftsRequest&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.expected_plan_digest_.Destroy();
+  this_._impl_.reason_.Destroy();
+  this_._impl_.operator__.Destroy();
+  delete this_._impl_.approval_;
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull RevokeCosmeticGiftsRequest_class_data_ =
+        RevokeCosmeticGiftsRequest::InternalGenerateClassData_(RevokeCosmeticGiftsRequest_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+RevokeCosmeticGiftsRequest::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&RevokeCosmeticGiftsRequest_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(RevokeCosmeticGiftsRequest_class_data_.tc_table);
+  return RevokeCosmeticGiftsRequest_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+RevokeCosmeticGiftsRequest::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&RevokeCosmeticGiftsRequest_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&RevokeCosmeticGiftsRequest_globals_));
+  return RevokeCosmeticGiftsRequest_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const RevokeCosmeticGiftsRequest::ParseTableT_
+    RevokeCosmeticGiftsRequest::_table_ =
+        RevokeCosmeticGiftsRequest::InternalGenerateParseTable_(RevokeCosmeticGiftsRequest_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void RevokeCosmeticGiftsRequest::Clear() {
+// @@protoc_insertion_point(message_clear_start:player_inbox.RevokeCosmeticGiftsRequest)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      _impl_.gift_ids_.Clear();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      _impl_.expected_plan_digest_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      _impl_.reason_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      _impl_.operator__.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      ABSL_DCHECK(_impl_.approval_ != nullptr);
+      _impl_.approval_->Clear();
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x000000e0U)) {
+    ::memset(&_impl_.sender_player_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.issued_until_ms_) -
+        reinterpret_cast<char*>(&_impl_.sender_player_id_)) + sizeof(_impl_.issued_until_ms_));
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+    ::memset(&_impl_.request_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.dry_run_) -
+        reinterpret_cast<char*>(&_impl_.request_id_)) + sizeof(_impl_.dry_run_));
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL RevokeCosmeticGiftsRequest::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const RevokeCosmeticGiftsRequest& this_ = static_cast<const RevokeCosmeticGiftsRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL RevokeCosmeticGiftsRequest::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const RevokeCosmeticGiftsRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:player_inbox.RevokeCosmeticGiftsRequest)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // uint64 sender_player_id = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (this_._internal_sender_player_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          1, this_._internal_sender_player_id(), target);
+    }
+  }
+
+  // uint64 issued_since_ms = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (this_._internal_issued_since_ms() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          2, this_._internal_issued_since_ms(), target);
+    }
+  }
+
+  // uint64 issued_until_ms = 3;
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (this_._internal_issued_until_ms() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          3, this_._internal_issued_until_ms(), target);
+    }
+  }
+
+  // repeated uint64 gift_ids = 4;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    {
+      int byte_size = this_._impl_._gift_ids_cached_byte_size_.Get();
+      if (byte_size > 0) {
+        target = stream->WriteUInt64Packed(
+            4, this_._internal_gift_ids(), byte_size, target);
+      }
+    }
+  }
+
+  // bool dry_run = 5;
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (this_._internal_dry_run() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteBoolToArray(
+          5, this_._internal_dry_run(), target);
+    }
+  }
+
+  // string expected_plan_digest = 6;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (!this_._internal_expected_plan_digest().empty()) {
+      const ::std::string& _s = this_._internal_expected_plan_digest();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "player_inbox.RevokeCosmeticGiftsRequest.expected_plan_digest");
+      target = stream->WriteStringMaybeAliased(6, _s, target);
+    }
+  }
+
+  // uint64 request_id = 7;
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (this_._internal_request_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          7, this_._internal_request_id(), target);
+    }
+  }
+
+  // string reason = 8;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (!this_._internal_reason().empty()) {
+      const ::std::string& _s = this_._internal_reason();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "player_inbox.RevokeCosmeticGiftsRequest.reason");
+      target = stream->WriteStringMaybeAliased(8, _s, target);
+    }
+  }
+
+  // string operator = 9;
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (!this_._internal_operator_().empty()) {
+      const ::std::string& _s = this_._internal_operator_();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "player_inbox.RevokeCosmeticGiftsRequest.operator");
+      target = stream->WriteStringMaybeAliased(9, _s, target);
+    }
+  }
+
+  // .common.base.AdminApproval approval = 10;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+        10, *this_._impl_.approval_, this_._impl_.approval_->GetCachedSize(), target,
+        stream);
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:player_inbox.RevokeCosmeticGiftsRequest)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t RevokeCosmeticGiftsRequest::ByteSizeLong(const MessageLite& base) {
+  const RevokeCosmeticGiftsRequest& this_ = static_cast<const RevokeCosmeticGiftsRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t RevokeCosmeticGiftsRequest::ByteSizeLong() const {
+  const RevokeCosmeticGiftsRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:player_inbox.RevokeCosmeticGiftsRequest)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+    // repeated uint64 gift_ids = 4;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      total_size +=
+          ::_pbi::WireFormatLite::UInt64SizeWithPackedTagSize(
+              this_._internal_gift_ids(), 1,
+              this_._impl_._gift_ids_cached_byte_size_);
+    }
+    // string expected_plan_digest = 6;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (!this_._internal_expected_plan_digest().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_expected_plan_digest());
+      }
+    }
+    // string reason = 8;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (!this_._internal_reason().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_reason());
+      }
+    }
+    // string operator = 9;
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (!this_._internal_operator_().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_operator_());
+      }
+    }
+    // .common.base.AdminApproval approval = 10;
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      total_size += 1 +
+                    ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.approval_);
+    }
+    // uint64 sender_player_id = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (this_._internal_sender_player_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_sender_player_id());
+      }
+    }
+    // uint64 issued_since_ms = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (this_._internal_issued_since_ms() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_issued_since_ms());
+      }
+    }
+    // uint64 issued_until_ms = 3;
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (this_._internal_issued_until_ms() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_issued_until_ms());
+      }
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+    // uint64 request_id = 7;
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (this_._internal_request_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_request_id());
+      }
+    }
+    // bool dry_run = 5;
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+      if (this_._internal_dry_run() != 0) {
+        total_size += 2;
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void RevokeCosmeticGiftsRequest::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<RevokeCosmeticGiftsRequest*>(&to_msg);
+  auto& from = static_cast<const RevokeCosmeticGiftsRequest&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  ::google::protobuf::Arena* arena = _this->GetArena();
+  // @@protoc_insertion_point(class_specific_merge_from_start:player_inbox.RevokeCosmeticGiftsRequest)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      _this->_internal_mutable_gift_ids()->MergeFrom(from._internal_gift_ids());
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (!from._internal_expected_plan_digest().empty()) {
+        _this->_internal_set_expected_plan_digest(from._internal_expected_plan_digest());
+      } else {
+        if (_this->_impl_.expected_plan_digest_.IsDefault()) {
+          _this->_internal_set_expected_plan_digest("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (!from._internal_reason().empty()) {
+        _this->_internal_set_reason(from._internal_reason());
+      } else {
+        if (_this->_impl_.reason_.IsDefault()) {
+          _this->_internal_set_reason("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (!from._internal_operator_().empty()) {
+        _this->_internal_set_operator_(from._internal_operator_());
+      } else {
+        if (_this->_impl_.operator__.IsDefault()) {
+          _this->_internal_set_operator_("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      ABSL_DCHECK(from._impl_.approval_ != nullptr);
+      if (_this->_impl_.approval_ == nullptr) {
+        _this->_impl_.approval_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.approval_);
+      } else {
+        _this->_impl_.approval_->MergeFrom(*from._impl_.approval_);
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (from._internal_sender_player_id() != 0) {
+        _this->_impl_.sender_player_id_ = from._impl_.sender_player_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (from._internal_issued_since_ms() != 0) {
+        _this->_impl_.issued_since_ms_ = from._impl_.issued_since_ms_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (from._internal_issued_until_ms() != 0) {
+        _this->_impl_.issued_until_ms_ = from._impl_.issued_until_ms_;
+      }
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (from._internal_request_id() != 0) {
+        _this->_impl_.request_id_ = from._impl_.request_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+      if (from._internal_dry_run() != 0) {
+        _this->_impl_.dry_run_ = from._impl_.dry_run_;
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void RevokeCosmeticGiftsRequest::CopyFrom(const RevokeCosmeticGiftsRequest& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:player_inbox.RevokeCosmeticGiftsRequest)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void RevokeCosmeticGiftsRequest::InternalSwap(RevokeCosmeticGiftsRequest* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  _impl_.gift_ids_.InternalSwap(&other->_impl_.gift_ids_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.expected_plan_digest_, &other->_impl_.expected_plan_digest_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.reason_, &other->_impl_.reason_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.operator__, &other->_impl_.operator__, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.dry_run_)
+      + sizeof(RevokeCosmeticGiftsRequest::_impl_.dry_run_)
+      - PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsRequest, _impl_.approval_)>(
+          reinterpret_cast<char*>(&_impl_.approval_),
+          reinterpret_cast<char*>(&other->_impl_.approval_));
+}
+
+::google::protobuf::Metadata RevokeCosmeticGiftsRequest::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+PlayerInboxCosmeticGiftView::PlayerInboxCosmeticGiftView(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, PlayerInboxCosmeticGiftView_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:player_inbox.PlayerInboxCosmeticGiftView)
+}
+PROTOBUF_NDEBUG_INLINE PlayerInboxCosmeticGiftView::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+    [[maybe_unused]] const ::player_inbox::PlayerInboxCosmeticGiftView& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        target_id_str_(arena, from.target_id_str_),
+        revoke_operator_(arena, from.revoke_operator_),
+        revoke_reason_(arena, from.revoke_reason_) {}
+
+PlayerInboxCosmeticGiftView::PlayerInboxCosmeticGiftView(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
+    const PlayerInboxCosmeticGiftView& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, PlayerInboxCosmeticGiftView_get_class_data()) {
+
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  PlayerInboxCosmeticGiftView* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::memcpy(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, gift_id_),
+           reinterpret_cast<const char*>(&from._impl_) +
+               offsetof(Impl_, gift_id_),
+           offsetof(Impl_, revoke_item_state_) -
+               offsetof(Impl_, gift_id_) +
+               sizeof(Impl_::revoke_item_state_));
+
+  // @@protoc_insertion_point(copy_constructor:player_inbox.PlayerInboxCosmeticGiftView)
+}
+PROTOBUF_NDEBUG_INLINE PlayerInboxCosmeticGiftView::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0},
+        target_id_str_(arena),
+        revoke_operator_(arena),
+        revoke_reason_(arena) {}
+
+inline void PlayerInboxCosmeticGiftView::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, gift_id_),
+           0,
+           offsetof(Impl_, revoke_item_state_) -
+               offsetof(Impl_, gift_id_) +
+               sizeof(Impl_::revoke_item_state_));
+}
+PlayerInboxCosmeticGiftView::~PlayerInboxCosmeticGiftView() {
+  // @@protoc_insertion_point(destructor:player_inbox.PlayerInboxCosmeticGiftView)
+  SharedDtor(*this);
+}
+inline void PlayerInboxCosmeticGiftView::SharedDtor(MessageLite& self) {
+  PlayerInboxCosmeticGiftView& this_ = static_cast<PlayerInboxCosmeticGiftView&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.target_id_str_.Destroy();
+  this_._impl_.revoke_operator_.Destroy();
+  this_._impl_.revoke_reason_.Destroy();
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull PlayerInboxCosmeticGiftView_class_data_ =
+        PlayerInboxCosmeticGiftView::InternalGenerateClassData_(PlayerInboxCosmeticGiftView_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+PlayerInboxCosmeticGiftView::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&PlayerInboxCosmeticGiftView_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(PlayerInboxCosmeticGiftView_class_data_.tc_table);
+  return PlayerInboxCosmeticGiftView_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+PlayerInboxCosmeticGiftView::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&PlayerInboxCosmeticGiftView_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&PlayerInboxCosmeticGiftView_globals_));
+  return PlayerInboxCosmeticGiftView_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const PlayerInboxCosmeticGiftView::ParseTableT_
+    PlayerInboxCosmeticGiftView::_table_ =
+        PlayerInboxCosmeticGiftView::InternalGenerateParseTable_(PlayerInboxCosmeticGiftView_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void PlayerInboxCosmeticGiftView::Clear() {
+// @@protoc_insertion_point(message_clear_start:player_inbox.PlayerInboxCosmeticGiftView)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      _impl_.target_id_str_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      _impl_.revoke_operator_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      _impl_.revoke_reason_.ClearNonDefaultToEmpty();
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x000000f8U)) {
+    ::memset(&_impl_.gift_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.paid_diamond_) -
+        reinterpret_cast<char*>(&_impl_.gift_id_)) + sizeof(_impl_.paid_diamond_));
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
+    ::memset(&_impl_.credit_issued_at_ms_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.revoke_item_state_) -
+        reinterpret_cast<char*>(&_impl_.credit_issued_at_ms_)) + sizeof(_impl_.revoke_item_state_));
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL PlayerInboxCosmeticGiftView::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const PlayerInboxCosmeticGiftView& this_ = static_cast<const PlayerInboxCosmeticGiftView&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL PlayerInboxCosmeticGiftView::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const PlayerInboxCosmeticGiftView& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:player_inbox.PlayerInboxCosmeticGiftView)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // uint64 gift_id = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (this_._internal_gift_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          1, this_._internal_gift_id(), target);
+    }
+  }
+
+  // uint64 recipient_player_id = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (this_._internal_recipient_player_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          2, this_._internal_recipient_player_id(), target);
+    }
+  }
+
+  // uint32 target_kind = 3;
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (this_._internal_target_kind() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          3, this_._internal_target_kind(), target);
+    }
+  }
+
+  // uint32 target_id_u32 = 4;
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (this_._internal_target_id_u32() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          4, this_._internal_target_id_u32(), target);
+    }
+  }
+
+  // string target_id_str = 5;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (!this_._internal_target_id_str().empty()) {
+      const ::std::string& _s = this_._internal_target_id_str();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "player_inbox.PlayerInboxCosmeticGiftView.target_id_str");
+      target = stream->WriteStringMaybeAliased(5, _s, target);
+    }
+  }
+
+  // uint64 paid_diamond = 6;
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (this_._internal_paid_diamond() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          6, this_._internal_paid_diamond(), target);
+    }
+  }
+
+  // uint64 credit_issued_at_ms = 7;
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (this_._internal_credit_issued_at_ms() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          7, this_._internal_credit_issued_at_ms(), target);
+    }
+  }
+
+  // uint64 credited_ms = 8;
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (this_._internal_credited_ms() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          8, this_._internal_credited_ms(), target);
+    }
+  }
+
+  // .player_inbox.PlayerInboxItemState credit_state = 9;
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (this_._internal_credit_state() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteEnumToArray(
+          9, this_._internal_credit_state(), target);
+    }
+  }
+
+  // .player_inbox.PlayerInboxGiftRevokeState revoke_state = 10;
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (this_._internal_revoke_state() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteEnumToArray(
+          10, this_._internal_revoke_state(), target);
+    }
+  }
+
+  // uint64 revoke_request_id = 11;
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (this_._internal_revoke_request_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          11, this_._internal_revoke_request_id(), target);
+    }
+  }
+
+  // uint64 revoke_requested_ms = 12;
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (this_._internal_revoke_requested_ms() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          12, this_._internal_revoke_requested_ms(), target);
+    }
+  }
+
+  // .player_inbox.PlayerInboxItemState revoke_item_state = 13;
+  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (this_._internal_revoke_item_state() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteEnumToArray(
+          13, this_._internal_revoke_item_state(), target);
+    }
+  }
+
+  // string revoke_operator = 14;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (!this_._internal_revoke_operator().empty()) {
+      const ::std::string& _s = this_._internal_revoke_operator();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "player_inbox.PlayerInboxCosmeticGiftView.revoke_operator");
+      target = stream->WriteStringMaybeAliased(14, _s, target);
+    }
+  }
+
+  // string revoke_reason = 15;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (!this_._internal_revoke_reason().empty()) {
+      const ::std::string& _s = this_._internal_revoke_reason();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "player_inbox.PlayerInboxCosmeticGiftView.revoke_reason");
+      target = stream->WriteStringMaybeAliased(15, _s, target);
+    }
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:player_inbox.PlayerInboxCosmeticGiftView)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t PlayerInboxCosmeticGiftView::ByteSizeLong(const MessageLite& base) {
+  const PlayerInboxCosmeticGiftView& this_ = static_cast<const PlayerInboxCosmeticGiftView&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t PlayerInboxCosmeticGiftView::ByteSizeLong() const {
+  const PlayerInboxCosmeticGiftView& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:player_inbox.PlayerInboxCosmeticGiftView)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+    // string target_id_str = 5;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (!this_._internal_target_id_str().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_target_id_str());
+      }
+    }
+    // string revoke_operator = 14;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (!this_._internal_revoke_operator().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_revoke_operator());
+      }
+    }
+    // string revoke_reason = 15;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (!this_._internal_revoke_reason().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_revoke_reason());
+      }
+    }
+    // uint64 gift_id = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (this_._internal_gift_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_gift_id());
+      }
+    }
+    // uint64 recipient_player_id = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (this_._internal_recipient_player_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_recipient_player_id());
+      }
+    }
+    // uint32 target_kind = 3;
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (this_._internal_target_kind() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_target_kind());
+      }
+    }
+    // uint32 target_id_u32 = 4;
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (this_._internal_target_id_u32() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_target_id_u32());
+      }
+    }
+    // uint64 paid_diamond = 6;
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (this_._internal_paid_diamond() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_paid_diamond());
+      }
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
+    // uint64 credit_issued_at_ms = 7;
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (this_._internal_credit_issued_at_ms() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_credit_issued_at_ms());
+      }
+    }
+    // uint64 credited_ms = 8;
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+      if (this_._internal_credited_ms() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_credited_ms());
+      }
+    }
+    // .player_inbox.PlayerInboxItemState credit_state = 9;
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+      if (this_._internal_credit_state() != 0) {
+        total_size += 1 +
+                      ::_pbi::WireFormatLite::EnumSize(this_._internal_credit_state());
+      }
+    }
+    // .player_inbox.PlayerInboxGiftRevokeState revoke_state = 10;
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+      if (this_._internal_revoke_state() != 0) {
+        total_size += 1 +
+                      ::_pbi::WireFormatLite::EnumSize(this_._internal_revoke_state());
+      }
+    }
+    // uint64 revoke_request_id = 11;
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+      if (this_._internal_revoke_request_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_revoke_request_id());
+      }
+    }
+    // uint64 revoke_requested_ms = 12;
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+      if (this_._internal_revoke_requested_ms() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_revoke_requested_ms());
+      }
+    }
+    // .player_inbox.PlayerInboxItemState revoke_item_state = 13;
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+      if (this_._internal_revoke_item_state() != 0) {
+        total_size += 1 +
+                      ::_pbi::WireFormatLite::EnumSize(this_._internal_revoke_item_state());
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void PlayerInboxCosmeticGiftView::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<PlayerInboxCosmeticGiftView*>(&to_msg);
+  auto& from = static_cast<const PlayerInboxCosmeticGiftView&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(class_specific_merge_from_start:player_inbox.PlayerInboxCosmeticGiftView)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (!from._internal_target_id_str().empty()) {
+        _this->_internal_set_target_id_str(from._internal_target_id_str());
+      } else {
+        if (_this->_impl_.target_id_str_.IsDefault()) {
+          _this->_internal_set_target_id_str("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (!from._internal_revoke_operator().empty()) {
+        _this->_internal_set_revoke_operator(from._internal_revoke_operator());
+      } else {
+        if (_this->_impl_.revoke_operator_.IsDefault()) {
+          _this->_internal_set_revoke_operator("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (!from._internal_revoke_reason().empty()) {
+        _this->_internal_set_revoke_reason(from._internal_revoke_reason());
+      } else {
+        if (_this->_impl_.revoke_reason_.IsDefault()) {
+          _this->_internal_set_revoke_reason("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (from._internal_gift_id() != 0) {
+        _this->_impl_.gift_id_ = from._impl_.gift_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (from._internal_recipient_player_id() != 0) {
+        _this->_impl_.recipient_player_id_ = from._impl_.recipient_player_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (from._internal_target_kind() != 0) {
+        _this->_impl_.target_kind_ = from._impl_.target_kind_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (from._internal_target_id_u32() != 0) {
+        _this->_impl_.target_id_u32_ = from._impl_.target_id_u32_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (from._internal_paid_diamond() != 0) {
+        _this->_impl_.paid_diamond_ = from._impl_.paid_diamond_;
+      }
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (from._internal_credit_issued_at_ms() != 0) {
+        _this->_impl_.credit_issued_at_ms_ = from._impl_.credit_issued_at_ms_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+      if (from._internal_credited_ms() != 0) {
+        _this->_impl_.credited_ms_ = from._impl_.credited_ms_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+      if (from._internal_credit_state() != 0) {
+        _this->_impl_.credit_state_ = from._impl_.credit_state_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+      if (from._internal_revoke_state() != 0) {
+        _this->_impl_.revoke_state_ = from._impl_.revoke_state_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+      if (from._internal_revoke_request_id() != 0) {
+        _this->_impl_.revoke_request_id_ = from._impl_.revoke_request_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+      if (from._internal_revoke_requested_ms() != 0) {
+        _this->_impl_.revoke_requested_ms_ = from._impl_.revoke_requested_ms_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+      if (from._internal_revoke_item_state() != 0) {
+        _this->_impl_.revoke_item_state_ = from._impl_.revoke_item_state_;
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void PlayerInboxCosmeticGiftView::CopyFrom(const PlayerInboxCosmeticGiftView& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:player_inbox.PlayerInboxCosmeticGiftView)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void PlayerInboxCosmeticGiftView::InternalSwap(PlayerInboxCosmeticGiftView* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.target_id_str_, &other->_impl_.target_id_str_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.revoke_operator_, &other->_impl_.revoke_operator_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.revoke_reason_, &other->_impl_.revoke_reason_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.revoke_item_state_)
+      + sizeof(PlayerInboxCosmeticGiftView::_impl_.revoke_item_state_)
+      - PROTOBUF_FIELD_OFFSET(PlayerInboxCosmeticGiftView, _impl_.gift_id_)>(
+          reinterpret_cast<char*>(&_impl_.gift_id_),
+          reinterpret_cast<char*>(&other->_impl_.gift_id_));
+}
+
+::google::protobuf::Metadata PlayerInboxCosmeticGiftView::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+void RevokeCosmeticGiftsResponse::clear_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.error_message_ != nullptr) _impl_.error_message_->Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+RevokeCosmeticGiftsResponse::RevokeCosmeticGiftsResponse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, RevokeCosmeticGiftsResponse_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:player_inbox.RevokeCosmeticGiftsResponse)
+}
+PROTOBUF_NDEBUG_INLINE RevokeCosmeticGiftsResponse::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+    [[maybe_unused]] const ::player_inbox::RevokeCosmeticGiftsResponse& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        gifts_ {
+          visibility, ::_pbi::InternalMetadataOffset::Build<
+              ::player_inbox::RevokeCosmeticGiftsResponse,
+              PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsResponse, _impl_.gifts_)>()
+          , from.gifts_
+        }
+        ,
+        planned_gift_ids_ {
+          visibility, ::_pbi::InternalMetadataOffset::Build<
+              ::player_inbox::RevokeCosmeticGiftsResponse,
+              PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsResponse, _impl_.planned_gift_ids_)>()
+          , from.planned_gift_ids_
+        }
+        ,
+        _planned_gift_ids_cached_byte_size_{0},
+        plan_digest_(arena, from.plan_digest_) {}
+
+RevokeCosmeticGiftsResponse::RevokeCosmeticGiftsResponse(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
+    const RevokeCosmeticGiftsResponse& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, RevokeCosmeticGiftsResponse_get_class_data()) {
+
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  RevokeCosmeticGiftsResponse* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.error_message_ = (CheckHasBit(cached_has_bits, 0x00000008U))
+                ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.error_message_)
+                : nullptr;
+  _impl_.newly_requested_ = from._impl_.newly_requested_;
+
+  // @@protoc_insertion_point(copy_constructor:player_inbox.RevokeCosmeticGiftsResponse)
+}
+PROTOBUF_NDEBUG_INLINE RevokeCosmeticGiftsResponse::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0},
+        gifts_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::player_inbox::RevokeCosmeticGiftsResponse,
+            PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsResponse, _impl_.gifts_)>()
+         }
+        ,
+        planned_gift_ids_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::player_inbox::RevokeCosmeticGiftsResponse,
+            PROTOBUF_FIELD_OFFSET(::player_inbox::RevokeCosmeticGiftsResponse, _impl_.planned_gift_ids_)>()
+         }
+        ,
+        _planned_gift_ids_cached_byte_size_{0},
+        plan_digest_(arena) {}
+
+inline void RevokeCosmeticGiftsResponse::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, error_message_),
+           0,
+           offsetof(Impl_, newly_requested_) -
+               offsetof(Impl_, error_message_) +
+               sizeof(Impl_::newly_requested_));
+}
+RevokeCosmeticGiftsResponse::~RevokeCosmeticGiftsResponse() {
+  // @@protoc_insertion_point(destructor:player_inbox.RevokeCosmeticGiftsResponse)
+  SharedDtor(*this);
+}
+inline void RevokeCosmeticGiftsResponse::SharedDtor(MessageLite& self) {
+  RevokeCosmeticGiftsResponse& this_ = static_cast<RevokeCosmeticGiftsResponse&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.plan_digest_.Destroy();
+  delete this_._impl_.error_message_;
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull RevokeCosmeticGiftsResponse_class_data_ =
+        RevokeCosmeticGiftsResponse::InternalGenerateClassData_(RevokeCosmeticGiftsResponse_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+RevokeCosmeticGiftsResponse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&RevokeCosmeticGiftsResponse_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(RevokeCosmeticGiftsResponse_class_data_.tc_table);
+  return RevokeCosmeticGiftsResponse_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+RevokeCosmeticGiftsResponse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&RevokeCosmeticGiftsResponse_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&RevokeCosmeticGiftsResponse_globals_));
+  return RevokeCosmeticGiftsResponse_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const RevokeCosmeticGiftsResponse::ParseTableT_
+    RevokeCosmeticGiftsResponse::_table_ =
+        RevokeCosmeticGiftsResponse::InternalGenerateParseTable_(RevokeCosmeticGiftsResponse_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void RevokeCosmeticGiftsResponse::Clear() {
+// @@protoc_insertion_point(message_clear_start:player_inbox.RevokeCosmeticGiftsResponse)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      _impl_.gifts_.Clear();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      _impl_.planned_gift_ids_.Clear();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      _impl_.plan_digest_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      ABSL_DCHECK(_impl_.error_message_ != nullptr);
+      _impl_.error_message_->Clear();
+    }
+  }
+  _impl_.newly_requested_ = 0u;
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL RevokeCosmeticGiftsResponse::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const RevokeCosmeticGiftsResponse& this_ = static_cast<const RevokeCosmeticGiftsResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL RevokeCosmeticGiftsResponse::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const RevokeCosmeticGiftsResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:player_inbox.RevokeCosmeticGiftsResponse)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // .TipInfoMessage error_message = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+        1, *this_._impl_.error_message_, this_._impl_.error_message_->GetCachedSize(), target,
+        stream);
+  }
+
+  // repeated .player_inbox.PlayerInboxCosmeticGiftView gifts = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    for (unsigned i = 0, n = static_cast<unsigned>(
+                             this_._internal_gifts_size());
+         i < n; i++) {
+      const auto& repfield = this_._internal_gifts().Get(i);
+      target =
+          ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+              2, repfield, repfield.GetCachedSize(),
+              target, stream);
+    }
+  }
+
+  // repeated uint64 planned_gift_ids = 3;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    {
+      int byte_size = this_._impl_._planned_gift_ids_cached_byte_size_.Get();
+      if (byte_size > 0) {
+        target = stream->WriteUInt64Packed(
+            3, this_._internal_planned_gift_ids(), byte_size, target);
+      }
+    }
+  }
+
+  // string plan_digest = 4;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (!this_._internal_plan_digest().empty()) {
+      const ::std::string& _s = this_._internal_plan_digest();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "player_inbox.RevokeCosmeticGiftsResponse.plan_digest");
+      target = stream->WriteStringMaybeAliased(4, _s, target);
+    }
+  }
+
+  // uint32 newly_requested = 5;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (this_._internal_newly_requested() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          5, this_._internal_newly_requested(), target);
+    }
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:player_inbox.RevokeCosmeticGiftsResponse)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t RevokeCosmeticGiftsResponse::ByteSizeLong(const MessageLite& base) {
+  const RevokeCosmeticGiftsResponse& this_ = static_cast<const RevokeCosmeticGiftsResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t RevokeCosmeticGiftsResponse::ByteSizeLong() const {
+  const RevokeCosmeticGiftsResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:player_inbox.RevokeCosmeticGiftsResponse)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
+    // repeated .player_inbox.PlayerInboxCosmeticGiftView gifts = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      total_size += 1UL * this_._internal_gifts_size();
+      for (const auto& msg : this_._internal_gifts()) {
+        total_size += ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
+      }
+    }
+    // repeated uint64 planned_gift_ids = 3;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      total_size +=
+          ::_pbi::WireFormatLite::UInt64SizeWithPackedTagSize(
+              this_._internal_planned_gift_ids(), 1,
+              this_._impl_._planned_gift_ids_cached_byte_size_);
+    }
+    // string plan_digest = 4;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (!this_._internal_plan_digest().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_plan_digest());
+      }
+    }
+    // .TipInfoMessage error_message = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      total_size += 1 +
+                    ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.error_message_);
+    }
+    // uint32 newly_requested = 5;
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (this_._internal_newly_requested() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_newly_requested());
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void RevokeCosmeticGiftsResponse::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<RevokeCosmeticGiftsResponse*>(&to_msg);
+  auto& from = static_cast<const RevokeCosmeticGiftsResponse&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  ::google::protobuf::Arena* arena = _this->GetArena();
+  // @@protoc_insertion_point(class_specific_merge_from_start:player_inbox.RevokeCosmeticGiftsResponse)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      _this->_internal_mutable_gifts()->InternalMergeFromWithArena(
+          ::google::protobuf::MessageLite::internal_visibility(), arena,
+          from._internal_gifts());
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      _this->_internal_mutable_planned_gift_ids()->MergeFrom(from._internal_planned_gift_ids());
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (!from._internal_plan_digest().empty()) {
+        _this->_internal_set_plan_digest(from._internal_plan_digest());
+      } else {
+        if (_this->_impl_.plan_digest_.IsDefault()) {
+          _this->_internal_set_plan_digest("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      ABSL_DCHECK(from._impl_.error_message_ != nullptr);
+      if (_this->_impl_.error_message_ == nullptr) {
+        _this->_impl_.error_message_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.error_message_);
+      } else {
+        _this->_impl_.error_message_->MergeFrom(*from._impl_.error_message_);
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (from._internal_newly_requested() != 0) {
+        _this->_impl_.newly_requested_ = from._impl_.newly_requested_;
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void RevokeCosmeticGiftsResponse::CopyFrom(const RevokeCosmeticGiftsResponse& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:player_inbox.RevokeCosmeticGiftsResponse)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void RevokeCosmeticGiftsResponse::InternalSwap(RevokeCosmeticGiftsResponse* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  _impl_.gifts_.InternalSwap(&other->_impl_.gifts_);
+  _impl_.planned_gift_ids_.InternalSwap(&other->_impl_.planned_gift_ids_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.plan_digest_, &other->_impl_.plan_digest_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsResponse, _impl_.newly_requested_)
+      + sizeof(RevokeCosmeticGiftsResponse::_impl_.newly_requested_)
+      - PROTOBUF_FIELD_OFFSET(RevokeCosmeticGiftsResponse, _impl_.error_message_)>(
+          reinterpret_cast<char*>(&_impl_.error_message_),
+          reinterpret_cast<char*>(&other->_impl_.error_message_));
+}
+
+::google::protobuf::Metadata RevokeCosmeticGiftsResponse::GetMetadata() const {
   return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
 }
 // @@protoc_insertion_point(namespace_scope)

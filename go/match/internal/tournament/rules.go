@@ -2,7 +2,6 @@ package tournament
 
 import (
 	"encoding/binary"
-	"sort"
 	"strconv"
 	"strings"
 	"unicode"
@@ -118,34 +117,29 @@ func SeedPairs(bracketSize int) [][2]int {
 	}
 }
 
-// StandingEntry 海选积分榜确定性排序元素。
-type StandingEntry struct {
-	SquadID         uint64
-	QualifierPoints uint32
-	QualifierWins   uint32
-	QualifierDraws  uint32
-	RegisteredMs    uint64
+// StandingsKey 把海选名次序编成一个升序键:键小名次靠前,键相同再按 SquadID 升序。名次序是:
+// 积分降序 -> 胜场降序 -> 平局降序 -> 锁定报名时刻升序 -> SquadID 升序(仅作最终兜底平手)。
+// 存在战队行上、建索引 (season_id,state,standings_key,squad_id):积分榜翻页、切淘汰赛排对阵树与定名次都顺着索引读,
+// 不必每次把整季的队读出来排序。TiDB 不支持降序索引,所以「越大越好」的积分、胜场、平局取反放进键里。
+// 各占 8 位(超过 255 按 255 算;加载配置时已校验打满场次也到不了,见 catalog.go);报名时刻取相对报名开始的毫秒,占低 40 位(约 34 年)。
+func StandingsKey(points, wins, draws uint32, registeredMs, registrationStartMs uint64) uint64 {
+	invert := func(v uint32) uint64 { return uint64(255 - min(v, 255)) }
+	var offset uint64
+	if registeredMs > registrationStartMs {
+		offset = min(registeredMs-registrationStartMs, 1<<40-1)
+	}
+	return invert(points)<<56 | invert(wins)<<48 | invert(draws)<<40 | offset
 }
 
-// SortStandings 按确定性规则排海选名次:
-// 积分降序 -> 胜场降序 -> 平局降序 -> 锁定报名时刻升序 -> SquadID 升序(仅作最终兜底平手)。
-func SortStandings(entries []StandingEntry) {
-	sort.Slice(entries, func(i, j int) bool {
-		a, b := entries[i], entries[j]
-		if a.QualifierPoints != b.QualifierPoints {
-			return a.QualifierPoints > b.QualifierPoints
-		}
-		if a.QualifierWins != b.QualifierWins {
-			return a.QualifierWins > b.QualifierWins
-		}
-		if a.QualifierDraws != b.QualifierDraws {
-			return a.QualifierDraws > b.QualifierDraws
-		}
-		if a.RegisteredMs != b.RegisteredMs {
-			return a.RegisteredMs < b.RegisteredMs
-		}
-		return a.SquadID < b.SquadID
-	})
+// PredictionBoardKey 神机问道榜的升序键:命中积分多的在前,再命中场次多的,再最后一次命中早的(按猜中的对局落定的时刻,先到这个分的在前),
+// 键相同按玩家 ID 升序。存在竞猜者行上、建索引 (season_id,board_key,player_id),查榜读前 50 行即可。
+// 积分占 16 位、场次占 8 位(超出按上限算,一季至多 16 场淘汰赛),命中时刻取相对报名开始的毫秒,占低 40 位;没命中过记 0。
+func PredictionBoardKey(points, hits uint32, lastHitMs, registrationStartMs uint64) uint64 {
+	var offset uint64
+	if lastHitMs > registrationStartMs {
+		offset = min(lastHitMs-registrationStartMs, 1<<40-1)
+	}
+	return uint64(0xFFFF-min(points, 0xFFFF))<<48 | uint64(0xFF-min(hits, 0xFF))<<40 | offset
 }
 
 // KnockoutTieMetrics 淘汰赛打满回合判平时的四级确定性决胜事实。

@@ -156,4 +156,10 @@ public interface RankedPresetTableOrBuilder extends
    */
   com.google.protobuf.ByteString
       getDescBytes();
+
+  /**
+   * <code>uint32 min_pvp_team_size = 16;</code>
+   * @return The minPvpTeamSize.
+   */
+  int getMinPvpTeamSize();
 }

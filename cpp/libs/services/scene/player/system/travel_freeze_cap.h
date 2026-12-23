@@ -8,17 +8,17 @@
 // 归属交接冻结的硬上限 + 晚发闸 + 看门狗单调复核 —— 纯常量与纯判定,不含 entt / redis / muduo,不读任何时钟,
 // 可单测(cpp/tests/cross_zone_test 的 TravelFreezeCap*)。风格同 handoff_mark_withdraw.h / exit_release_mark.h。
 // 粘合代码在 player_lifecycle.cpp(EnforceTravelFreezeCaps / ExpireTravelFreeze / ConcludeHandoffAfterMarkSent /
-// RunAtMonotonic / BeginTravelHandoff 与 RequestTravelEnterScene 的晚发闸)。
+// RunAtMonotonic / BeginTravelHandoff 与 PublishAndEnterTravel 的晚发闸)。
 // 设计:docs/design/cross-zone-scene-travel.md §12.3「冻结上限」行,以及「交接冻结硬上限 + 晚发闸 +『标记已发出』
 // 统一收口」一节(按标题引用,章节号以文档为准)。
 //
 // ── 为什么需要 ──
 // 交接冻结(PlayerFrozenComp)期间玩家什么都做不了,客户端挂着"传送中"遮罩。原先的冻结只靠两道 30s 看门狗
 // 收敛,但有三段没有上限,zone Redis 不可用 / 半开连接时玩家会一直冻着:
-//   (U1 / U3 按当时的写法描述;GO-2 起核实是一次原子取证 EVAL,失败形态与处置相同)
+//   (都按当时的写法描述。GO-2 起核实是一次原子取证 EVAL;2026-12-22 起结果未知由 1s 扫描重做,不再重挂看门狗)
 //   U1  ResolveTravelOutcome 核实归属时 Redis 不可用 / MGET 应答形状不对 / 命令发不出去,三处都重挂 30s 应答
 //       看门狗,次数与总时长都不封顶;
-//   U2  BeginTravelHandoff 先写 requestedAtMs 再发 SET,只有 SET 的成功回调才会走到 RequestTravelEnterScene;
+//   U2  BeginTravelHandoff 先写 requestedAtMs 再发 SET,只有 SET 明确成功才会接着发 EnterScene;
 //       SET 回调一直不来(半开连接)时存盘看门狗看到 requestedAtMs != 0 直接返回,应答看门狗又还没挂;
 //   U3  ResolveTravelOutcome 的 DEL + MGET 发出后不挂任何定时器,应答不来就一直等。
 // 本文件给整段冻结加一个按单调时钟计的硬上限 kFreezeCap,再加一道"晚发闸"保证窗口内发出的请求来得及在上限前核实。
@@ -28,6 +28,7 @@
 //       set_mark 阶段的晚发闸只是纵深防御;
 //   kDispatchWindow 35 + kReplyBudget 30 + kVerifyMargin 5 ≤ kFreezeCap 70:窗口内发出的 EnterScene,它的应答
 //       看门狗 + 一次原子取证核实一定在上限之前做完,只有"归属确实核实不了"时才轮到上限;
+//   kVerifyMargin 5 ≥ 2 × kSweepInterval 1:首次核实最晚落在上限前 5s,没有结果时 1s 扫描在上限之前还能重做几次;
 //   kFreezeCap 70 + 扫描周期 kSweepInterval 1 = 71 < 客户端预算 kClientAcceptedHandoffBudget 75:服务端最迟 71s
 //       给出结论(tip + 踢线 34;有未落定的存盘时等它落定),客户端遮罩还没超时。
 //
@@ -67,7 +68,8 @@ namespace travel_freeze_cap
 	// 迟到的回滚只能回 marker_gone、保留落点 —— 源实体已销毁,location 却停在从未载入的目标上,玩家在线却没有实体。
 	inline constexpr std::chrono::seconds kReplyBudget{30};
 
-	// 一次核实往返(ResolveTravelOutcome 的原子取证 EVAL:删本族标记 + 读 owner_epoch / location)的余量。
+	// 核实(ResolveTravelOutcome 的原子取证 EVAL:删本族标记 + 读 owner_epoch / location)的余量:一次往返,加上没有结果时
+	// 1s 扫描(EnforceTravelFreezeCaps)的几次重做。
 	inline constexpr std::chrono::seconds kVerifyMargin{5};
 
 	// 冻结硬上限(从 StartTravelHandoff 冻结那一刻起,按单调时钟)。到期不再等 Redis:标记发没发出都是
@@ -99,6 +101,8 @@ namespace travel_freeze_cap
 	static_assert(kDispatchWindow + kReplyBudget + kVerifyMargin <= kFreezeCap,
 				  "窗口内发出的 EnterScene,其应答看门狗 + 一次核实必须在冻结上限之前做完");
 	static_assert(kEarlyFireTolerance <= kVerifyMargin, "看门狗提前执行的容差不得吃掉核实余量");
+	static_assert(kVerifyMargin >= 2 * kSweepInterval,
+				  "首次核实最晚落在上限前 kVerifyMargin:没有结果时,1s 扫描在上限之前至少要来得及重做一次");
 	static_assert(kFreezeCap + kSweepInterval < kClientAcceptedHandoffBudget,
 				  "服务端最迟出结论的时刻必须早于客户端遮罩超时(同步改 CityTravelRequest.AcceptedHandoffBudgetSeconds)");
 
@@ -131,13 +135,13 @@ namespace travel_freeze_cap
 	}
 
 	// "handoff 标记已发出"之后的统一收口(ConcludeHandoffAfterMarkSent)是从哪个点进来的。
-	// 底层类型 uint8_t 数的是收口点个数(现 5 个)。
+	// 底层类型 uint8_t 数的是收口点个数(现 6 个)。
 	enum class MarkSentSite : uint8_t
 	{
 		kFreezeCap,       // 冻结满 kFreezeCap 仍无结论(EnforceTravelFreezeCaps)
-		kDispatchWindow,  // SET 的 OK 应答晚于 kDispatchWindow 才到,不再发 EnterScene(RequestTravelEnterScene)
-		kNoGateSession,   // SET 已 OK,却发现没有 gate 会话可带(RequestTravelEnterScene)
-		kNoSceneManager,  // SET 已 OK,却发现没有可达的 scene_manager(RequestTravelEnterScene)
+		kDispatchWindow,  // SET 的 OK 应答晚于 kDispatchWindow 才到,不再发 EnterScene(PublishAndEnterTravel)
+		kNoGateSession,   // SET 已 OK,却发现没有 gate 会话可带(PublishAndEnterTravel)
+		kNoSceneManager,  // SET 已 OK,却发现没有可达的 scene_manager(PublishAndEnterTravel)
 		kReceiptAnomaly,  // 取证读到本次标记原文的回滚回执,其余交叉校验却不成立(ResolveTravelOutcome,GO-2 判定表 B6)
 		kRollbackUnconfirmed, // 取证读到本次标记原文的待确认回执:那次回滚还没确认落盘,不得采纳(判定表 B5′,两段回执)
 

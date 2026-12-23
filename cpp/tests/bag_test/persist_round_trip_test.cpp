@@ -381,6 +381,12 @@ protected:
         auto *skill = db.mutable_skill_list()->add_skill_list();
         skill->set_id((uint64_t{1} << 60) + 851);
         skill->set_skill_table_id(skillTableId);
+        // 战法装配方案:只存不启用(active_loadout_scheme_id 留 0),不改变其余用例的技能生效口径。
+        auto *skillScheme = db.mutable_skill_list()->add_loadout_schemes();
+        skillScheme->set_scheme_id(1);
+        skillScheme->set_role_tag(1);
+        skillScheme->add_passive_skill_ids(skillTableId);
+        skillScheme->set_name("round-trip");
         db.mutable_uint32_pb_component();
         db.mutable_derived_attributes_component()->set_health(100); // 活着:不走职业初值 / 复活修补
         db.mutable_derived_attributes_component()->set_mana(40);
@@ -412,13 +418,37 @@ protected:
         pet->set_health(10);
         pet->set_mana(5);
         pet->set_created_at(1900000000);
+        auto *entryPreset = pet->add_entry_presets();
+        entryPreset->set_slot_id(1);
+        entryPreset->set_tag(1);
+        (*entryPreset->mutable_allocated())[503] = 2;
+        // 编队预设里的 pet_id 必须是本存档里有的宝宝,加载会剔掉查无此宠的引用。
+        auto *squadPreset = db.mutable_pet_component()->add_squad_presets();
+        squadPreset->set_slot_id(1);
+        squadPreset->set_tag(1);
+        squadPreset->add_pet_ids(pet->pet_id());
 
         auto &profile = *db.mutable_profile_component();
         profile.set_name("round-trip");
         profile.set_appearance_id("a1");
         profile.set_gender(1);
+        // 在途的改名与待入账的赠礼:下线时还没有结果的两种操作,丢了就是扣了卡 / 灵石没有下文。
+        auto *renameOp = profile.mutable_rename_op();
+        renameOp->set_seq(1);
+        renameOp->set_name("round-trip-2");
+        renameOp->set_hold_id((uint64_t{1} << 60) + 864);
+        renameOp->set_card_item_id(3);
+        renameOp->set_card_count(1);
+        auto *giftDelivery = profile.add_cosmetic_gift_pending_deliveries();
+        giftDelivery->set_gift_order_id((uint64_t{1} << 60) + 865);
+        giftDelivery->set_target_player_id(kPlayerId + 1);
+        giftDelivery->set_target_kind(1);
+        giftDelivery->set_target_id_u32(101);
+        giftDelivery->set_paid_diamond(60);
+        giftDelivery->set_sender_name("round-trip");
+        giftDelivery->set_issued_at_ms(1900000000000);
 
-        // 背包:固定包里一件带装备实例数据(词条 + 宝石)的物品、一件普通物品,外加一个动态包。
+        // 背包:固定包里一件带装备实例数据(词条 + 宝石 + 固定词条)的物品、一件普通物品、一本封卷道籍,外加一个动态包。
         auto &bag = *db.mutable_bag_component();
         bag.add_capacities(80);  // kInventory
         bag.add_capacities(140); // kWarehouse
@@ -436,6 +466,11 @@ protected:
         auto *gem = equipItem.mutable_equip()->add_gems();
         gem->set_socket(1);
         gem->set_gem_config_id(2201);
+        auto *fixedAffix = equipItem.mutable_equip()->add_fixed_affixes();
+        fixedAffix->set_slot(1);
+        fixedAffix->set_affix_id(101);
+        fixedAffix->set_quality_tier(4);
+        fixedAffix->set_polish_pity_count(5);
         equipEntry->set_pos(5);
         equipEntry->set_bag_type(static_cast<uint32_t>(kInventory));
         auto *plainEntry = bag.add_items();
@@ -446,6 +481,17 @@ protected:
         plainItem.set_acquire_seq(6);
         plainEntry->set_pos(9);
         plainEntry->set_bag_type(static_cast<uint32_t>(kWarehouse));
+        // 封卷道籍(3414):唯一带 sealed_skill_book 的物品。
+        auto *sealedBookEntry = bag.add_items();
+        auto &sealedBookItem = *sealedBookEntry->mutable_instance();
+        sealedBookItem.set_item_id((uint64_t{1} << 60) + 814);
+        sealedBookItem.set_config_id(3414);
+        sealedBookItem.set_size(1);
+        sealedBookItem.set_acquire_seq(8);
+        sealedBookItem.mutable_sealed_skill_book()->set_skill_table_id(10041);
+        sealedBookItem.mutable_sealed_skill_book()->set_scroll_id(2);
+        sealedBookEntry->set_pos(10);
+        sealedBookEntry->set_bag_type(static_cast<uint32_t>(kWarehouse));
         auto *dynamicBag = bag.add_dynamic_bags();
         dynamicBag->set_bag_id(90);
         dynamicBag->set_capacity(3);
@@ -600,6 +646,12 @@ protected:
         materialReward->set_week_starts_at_ms(1814734800000ULL);
         materialReward->set_earned_this_week(40);
         materialReward->set_stage2_pool_cap(300);
+        auto *rewardedAd = clientRequests.mutable_rewarded_ad();
+        rewardedAd->set_day_starts_at_ms(1814734800000ULL);
+        rewardedAd->set_claimed_today(1);
+        rewardedAd->set_last_claim_at_ms(1814734900000ULL);
+        rewardedAd->set_total_claimed_lifetime(9);
+        (*rewardedAd->mutable_slot_claimed_this_week())[1] = 1;
 
         // 物品数量预留(battle-item-reservation.md):一份战斗预留、一行物品,覆盖三个可携带类型
         // (PlayerItemHoldComp / ItemHold / ItemHoldLine)。加载原样挂上、存盘原样拷回,不做整理,每层的未知字段都要原样留下。
@@ -646,6 +698,24 @@ protected:
         seasonRecord->set_battle_points(3);
         seasonRecord->set_catchup_points(1);
         seasonRecord->set_revision(2);
+        // 同一组件上的流派收藏与五行塔:覆盖 SavedBattleBuildBookmark / WuxingTowerCompState。
+        auto *savedBuild = db.mutable_season_component()->add_saved_builds();
+        savedBuild->set_bookmark_id(1);
+        savedBuild->set_title("round-trip");
+        savedBuild->set_source_battle_id((uint64_t{1} << 60) + 866);
+        savedBuild->set_source_player_id(kPlayerId + 1);
+        savedBuild->set_class_id(1);
+        savedBuild->add_skill_table_ids(skillTableId);
+        savedBuild->set_saved_at_ms(1900000000000);
+        savedBuild->set_pin_replay(true);
+        auto *wuxingTower = db.mutable_season_component()->mutable_wuxing_tower();
+        wuxingTower->set_week_key(1);
+        wuxingTower->set_run_active(true);
+        wuxingTower->set_run_id(3);
+        wuxingTower->set_current_floor(2);
+        wuxingTower->add_active_sigil_ids(601);
+        wuxingTower->set_revision(4);
+        wuxingTower->set_realm_version(2);
 
         // 五行试炼志 V2（long-term-progression-v2.md）：覆盖全六层嵌套消息未知字段携带。
         auto &trialJournal = *db.mutable_trial_journal_component();
@@ -773,6 +843,19 @@ protected:
         auto *slotBinding = loadoutScheme->add_slots();
         slotBinding->set_slot(3);
         slotBinding->set_item_guid((uint64_t{1} << 60) + 999);
+
+        // 江湖恩怨与天墉生死状(battle-jianghu-grudge-duel-bounty-v1.md):战败印记,外加一笔还没结清的预扣。
+        auto &jianghu = *db.mutable_jianghu_component();
+        jianghu.set_duel_refuse_strangers(true);
+        jianghu.set_owner_revision(2);
+        jianghu.set_defeat_mark_expires_at_ms(1900000000000);
+        jianghu.set_defeat_mark_winner_id(kPlayerId + 1);
+        jianghu.set_defeat_mark_winner_name("round-trip-rival");
+        jianghu.set_defeat_mark_style_id(1);
+        jianghu.set_defeat_mark_battle_id((uint64_t{1} << 60) + 867);
+        jianghu.set_pending_silver_fee_battle_id((uint64_t{1} << 60) + 868);
+        jianghu.set_pending_silver_fee_amount(500);
+        jianghu.set_pending_silver_fee_review_after_ms(1900000120000);
 
         // 夹具自洽:校验不过时加载会挂失效标记、打 ERROR,往返仍能过,但测的就是一个被 fail-closed 的玩家了。
         EXPECT_TRUE(ValidateAssetOpLedger(db.asset_op_ledger()).empty()) << ValidateAssetOpLedger(db.asset_op_ledger());

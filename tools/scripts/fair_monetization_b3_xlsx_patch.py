@@ -4,6 +4,7 @@
 
 用法（仓库根目录执行）：
     python tools/scripts/fair_monetization_b3_xlsx_patch.py tables           # ① 追加 SkillScrollCraft 8/9、Skill 16001..16011、Buff 160010..160111
+                                                                           #    16001..16007 的禁选页签(ban_pool_category)见 battle-prep-skill-ban-v1.md §3.2
     python tools/scripts/fair_monetization_b3_xlsx_patch.py tip-codes        # ② 追加 bag/pet/season/guild 错误码
     python tools/scripts/fair_monetization_b3_xlsx_patch.py message-limiter  # ③ 跑完 proto-gen 后为 6 条 B3 C2S RPC 追加 MessageLimiter 行
 """
@@ -32,6 +33,7 @@ try:
     )
 except ImportError as exc:  # pragma: no cover
     sys.exit(f"cannot load dependencies ({exc}): run  pip install pyyaml openpyxl  first")
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 
 B3_SCROLL_ROWS = [
@@ -124,49 +126,56 @@ B3_SKILL_ROWS = [
          icon_key="UI/Skills/16001", unlock_level=1, max_rank=10,
          target_team=1, max_targets=1, mana_percent=0.08, cooldown_rounds=1,
          battle_model=1, caster_mask=1, ability_kind=1, pet_max_targets=1,
-         prototype_code="H01", action_tags=1, forbid_copy=0, season_id=0, scroll_id=8, rarity_tier=0),
+         prototype_code="H01", action_tags=1, forbid_copy=0, season_id=0, scroll_id=8, rarity_tier=0,
+         ban_pool_category=2),
     dict(id=16002, skill_type=1, targeting_mode=1, require_target=1, effect=[160020, 160021],
          damage="2*level", damage_type=0, attack_multiplier=0.95, name="破咒焚心",
          description="对至多 2 名敌人造成法术伤害，并使其速度降低 15%，持续 3 回合。",
          icon_key="UI/Skills/16002", unlock_level=1, max_rank=10,
          target_team=1, max_targets=2, mana_percent=0.10, cooldown_rounds=2,
          battle_model=1, caster_mask=1, ability_kind=1, pet_max_targets=1,
-         prototype_code="H02", action_tags=2, forbid_copy=0, season_id=0, scroll_id=8, rarity_tier=0),
+         prototype_code="H02", action_tags=2, forbid_copy=0, season_id=0, scroll_id=8, rarity_tier=0,
+         ban_pool_category=2),
     dict(id=16003, skill_type=1, targeting_mode=1, require_target=1, effect=[160030, 160031],
          name="灵犀共济",
          description="为至多 2 名友方回复气血，并恢复其 15% 法力。",
          icon_key="UI/Skills/16003", unlock_level=1, max_rank=10,
          target_team=2, max_targets=2, mana_percent=0.08, cooldown_rounds=2,
          battle_model=1, caster_mask=1, ability_kind=1, pet_max_targets=1,
-         prototype_code="H03", action_tags=4, forbid_copy=0, season_id=0, scroll_id=8, rarity_tier=0),
+         prototype_code="H03", action_tags=4, forbid_copy=0, season_id=0, scroll_id=8, rarity_tier=0,
+         ban_pool_category=3),
     dict(id=16004, skill_type=1, targeting_mode=1, require_target=1, effect=[160040],
          name="清流洗尘",
          description="为至多 3 名友方各驱散 1 项减益状态（灵宠施放时至多 2 名）。人物与灵宠均可研习。",
          icon_key="UI/Skills/16004", unlock_level=1, max_rank=10,
          target_team=2, max_targets=3, mana_percent=0.09, cooldown_rounds=2,
          battle_model=1, caster_mask=3, ability_kind=1, pet_max_targets=2,
-         prototype_code="H04", action_tags=8, forbid_copy=0, season_id=0, scroll_id=8, rarity_tier=0),
+         prototype_code="H04", action_tags=8, forbid_copy=0, season_id=0, scroll_id=8, rarity_tier=0,
+         ban_pool_category=3),
     dict(id=16005, skill_type=1, targeting_mode=1, require_target=1, effect=[160050],
          name="守御联璧",
          description="为至多 3 名友方施加护盾，吸收其受到的直接伤害，持续 2 回合。",
          icon_key="UI/Skills/16005", unlock_level=1, max_rank=10,
          target_team=2, max_targets=3, mana_percent=0.10, cooldown_rounds=2,
          battle_model=1, caster_mask=1, ability_kind=1, pet_max_targets=1,
-         prototype_code="H05", action_tags=8, forbid_copy=0, season_id=0, scroll_id=8, rarity_tier=0),
+         prototype_code="H05", action_tags=8, forbid_copy=0, season_id=0, scroll_id=8, rarity_tier=0,
+         ban_pool_category=3),
     dict(id=16006, skill_type=1, targeting_mode=1, require_target=1, effect=[160060, 160061, 160062],
          damage="2*level", damage_type=0, attack_multiplier=0.90, name="引火毒爆",
          description="对单个敌人造成法术伤害；若其带有中毒或灼烧，立即各催动 1 跳伤害。",
          icon_key="UI/Skills/16006", unlock_level=1, max_rank=10,
          target_team=1, max_targets=1, mana_percent=0.09, cooldown_rounds=2,
          battle_model=1, caster_mask=1, ability_kind=1, pet_max_targets=1,
-         prototype_code="H06", action_tags=2, forbid_copy=0, season_id=0, scroll_id=8, rarity_tier=0),
+         prototype_code="H06", action_tags=2, forbid_copy=0, season_id=0, scroll_id=8, rarity_tier=0,
+         ban_pool_category=2),
     dict(id=16007, skill_type=1, targeting_mode=1, require_target=1, effect=[160070],
          name="借势反震",
          description="为至多 2 名友方施加反震，持续 2 回合：其受到直接物理攻击时，将所受伤害的 20% 反弹给攻击者。",
          icon_key="UI/Skills/16007", unlock_level=1, max_rank=10,
          target_team=2, max_targets=2, mana_percent=0.09, cooldown_rounds=2,
          battle_model=1, caster_mask=1, ability_kind=1, pet_max_targets=1,
-         prototype_code="H07", action_tags=8, forbid_copy=0, season_id=0, scroll_id=8, rarity_tier=0),
+         prototype_code="H07", action_tags=8, forbid_copy=0, season_id=0, scroll_id=8, rarity_tier=0,
+         ban_pool_category=3),
     dict(id=16008, targeting_mode=1, require_target=1, init_effect=[160080],
          name="伏兵协击",
          description="追击战法（人物/灵宠共用）：普通攻击命中后使目标防御降低 12%，持续 2 回合（每回合至多触发 1 次）。",
@@ -230,6 +239,7 @@ MESSAGE_LIMITER_SERVICES = [
 
 
 def _append_rows_by_header(xlsx_path: Path, sheet: str, rows_to_ensure: list[dict], dry_run: bool) -> None:
+    loaded_digest = file_digest(xlsx_path)
     wb = openpyxl.load_workbook(xlsx_path)
     ws = only_sheet(wb, xlsx_path, sheet)
     before = sheet_matrix(ws)
@@ -269,7 +279,7 @@ def _append_rows_by_header(xlsx_path: Path, sheet: str, rows_to_ensure: list[dic
     if dry_run:
         print(f"[dry-run] Would patch {len(patches)} cells in {rel(xlsx_path)}")
         return
-    apply_patches_and_verify(xlsx_path, sheet, wb, ws, before, patches, bind_schema=True)
+    apply_patches_and_verify(xlsx_path, sheet, wb, ws, before, patches, bind_schema=True, loaded_digest=loaded_digest)
     print(f"[DONE] Updated {rel(xlsx_path)} ({len(patches)} cells)")
 
 
@@ -307,6 +317,7 @@ def _tip_group_insert_row(ws, group_prefix: str) -> int:
 
 
 def cmd_tip_codes(dry_run: bool) -> None:
+    loaded_digest = file_digest(TIP_XLSX)
     wb = openpyxl.load_workbook(TIP_XLSX)
     ws = wb.active
     header = [str(ws.cell(1, c).value or "").strip() for c in range(1, ws.max_column + 1)]
@@ -344,7 +355,7 @@ def cmd_tip_codes(dry_run: bool) -> None:
             if is_fault:
                 ws.cell(r, fault_col, 1)
 
-    wb.save(TIP_XLSX)
+    save_unless_changed(wb, TIP_XLSX, loaded_digest)
     print(f"[DONE] Updated {rel(TIP_XLSX)}")
 
 
@@ -370,6 +381,7 @@ def cmd_message_limiter(dry_run: bool) -> None:
         targets.append((mid, max_req, window, tip))
 
     xlsx_path = DATA_DIR / "MessageLimiter.xlsx"
+    loaded_digest = file_digest(xlsx_path)
     wb = openpyxl.load_workbook(xlsx_path)
     ws = only_sheet(wb, xlsx_path, "MessageLimiter")
     before = sheet_matrix(ws)
@@ -396,7 +408,7 @@ def cmd_message_limiter(dry_run: bool) -> None:
     if dry_run:
         print(f"[dry-run] Would append {len(patches) // 4} MessageLimiter rows")
         return
-    apply_patches_and_verify(xlsx_path, "MessageLimiter", wb, ws, before, patches, bind_schema=True)
+    apply_patches_and_verify(xlsx_path, "MessageLimiter", wb, ws, before, patches, bind_schema=True, loaded_digest=loaded_digest)
     print(f"[DONE] Updated {rel(xlsx_path)}")
 
 

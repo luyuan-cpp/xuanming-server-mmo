@@ -260,8 +260,8 @@ TEST_F(GrowingPassiveSkillTest, PhysicalAndMagicPassivesStackToFiveCapAndNeverCr
     TurnBattleEngine engine(data);
     ASSERT_TRUE(engine.Initialize(req));
 
-    // 第 1..6 回合：rank=1 的基础系数为 0.6（1000*0.6=600），每回合开始叠 1 层（+5%），第 5 回合封顶 5 层（+25%=750），第 6 回合保持 750。
-    const std::array<uint64_t, 6> expectedScaled = {630, 660, 690, 720, 750, 750};
+    // 第 1..6 回合：对人战基础伤害 (1000 底伤 + 1000 攻击) × kPvpDamageScale 0.25 = 500，每回合开始叠 1 层（+5%），第 5 回合封顶 5 层（+25%=625），第 6 回合保持 625。
+    const std::array<uint64_t, 6> expectedScaled = {525, 550, 575, 600, 625, 625};
     for (int round = 0; round < 6; ++round) {
         engine.SubmitAction(kHero, Cast(kTestPhysStrike, kEnemy));
         engine.SubmitAction(kAlly, Cast(kTestMagicStrike, kEnemy));
@@ -274,13 +274,13 @@ TEST_F(GrowingPassiveSkillTest, PhysicalAndMagicPassivesStackToFiveCapAndNeverCr
         EXPECT_EQ(expectedScaled[round], FirstDamageTo(res, kAlly, kEnemy)) << "round=" << (round + 1);
     }
 
-    // 第 7 回合互换伤害类型：愈战愈勇不加成法术，深谋远虑不加成物理（维持基础 600）。
+    // 第 7 回合互换伤害类型：愈战愈勇不加成法术，深谋远虑不加成物理（维持基础 500）。
     engine.SubmitAction(kHero, Cast(kTestMagicStrike, kEnemy));
     engine.SubmitAction(kAlly, Cast(kTestPhysStrike, kEnemy));
     engine.SubmitAction(kEnemy, Cast(kTestIdleSkill, kEnemy));
     const auto crossRes = engine.ResolveCurrentRound();
-    EXPECT_EQ(600u, FirstDamageTo(crossRes, kHero, kEnemy));
-    EXPECT_EQ(600u, FirstDamageTo(crossRes, kAlly, kEnemy));
+    EXPECT_EQ(500u, FirstDamageTo(crossRes, kHero, kEnemy));
+    EXPECT_EQ(500u, FirstDamageTo(crossRes, kAlly, kEnemy));
 }
 
 TEST_F(GrowingPassiveSkillTest, StacksAdditivelyWithO01WithoutCompounding) {
@@ -292,20 +292,20 @@ TEST_F(GrowingPassiveSkillTest, StacksAdditivelyWithO01WithoutCompounding) {
     ASSERT_TRUE(engine.Initialize(req));
 
     // O01 从第 3 回合开始每回合 +5%（上限 3 层 = +15%），愈战愈勇从第 1 回合开始 +5%（上限 5 层 = +25%）。
-    // 第 5 回合：愈战愈勇 5 层（+25%）+ O01 3 层（+15%）= 加算 +40% -> 600*1.40=840（而非复利 600*1.25*1.15=862）。
+    // 第 5 回合：愈战愈勇 5 层（+25%）+ O01 3 层（+15%）= 加算 +40% -> 500*1.40=700（而非复利 500*1.25*1.15≈719）。
     for (int round = 1; round <= 5; ++round) {
         engine.SubmitAction(kHero, Cast(kTestPhysStrike, kEnemy));
         engine.SubmitAction(kAlly, Cast(kTestIdleSkill, kAlly));
         engine.SubmitAction(kEnemy, Cast(kTestIdleSkill, kEnemy));
         const auto res = engine.ResolveCurrentRound();
         if (round == 5) {
-            EXPECT_EQ(840u, FirstDamageTo(res, kHero, kEnemy));
+            EXPECT_EQ(700u, FirstDamageTo(res, kHero, kEnemy));
         }
     }
 }
 
 TEST_F(GrowingPassiveSkillTest, DefensePassiveGrowsToFiveAndRespectsSixtyPercentCap) {
-    // 使用高基础防御验证步步为营随回合降低承伤，且叠满 5 层仍受 60% 减伤红线封顶（600 基础伤承伤不低于 240）。
+    // 使用高基础防御验证步步为营随回合降低承伤，且叠满 5 层仍受 60% 减伤红线封顶（500 基础伤承伤不低于 200）。
     auto req = BaseRequest(/*heroDefense=*/500);
     (*req.mutable_players(0)->mutable_skill_ranks())[kSkillGrowingDef] = 1;
 
@@ -328,7 +328,7 @@ TEST_F(GrowingPassiveSkillTest, DefensePassiveGrowsToFiveAndRespectsSixtyPercent
     EXPECT_LT(r5Damage, r1Damage);
     EXPECT_EQ(r5Damage, r6Damage); // 5 层封顶不再涨。
 
-    // 极端高防（20000）+ 步步为营 5 层：60% 减伤封顶保证 600 直伤承伤恒 >= 240。
+    // 极端高防（20000）+ 步步为营 5 层：60% 减伤封顶保证 500 直伤承伤恒 >= 200。
     auto capReq = BaseRequest(/*heroDefense=*/20000);
     (*capReq.mutable_players(0)->mutable_skill_ranks())[kSkillGrowingDef] = 1;
     TurnBattleEngine capEngine(data);
@@ -338,7 +338,7 @@ TEST_F(GrowingPassiveSkillTest, DefensePassiveGrowsToFiveAndRespectsSixtyPercent
         capEngine.SubmitAction(kAlly, Cast(kTestIdleSkill, kAlly));
         capEngine.SubmitAction(kEnemy, Cast(kTestPhysStrike, kHero));
         const auto res = capEngine.ResolveCurrentRound();
-        EXPECT_GE(FirstDamageTo(res, kEnemy, kHero), 240u);
+        EXPECT_GE(FirstDamageTo(res, kEnemy, kHero), 200u);
     }
 }
 
@@ -377,13 +377,13 @@ TEST_F(GrowingPassiveSkillTest, UndispellableByA34AndPausesWhileDeadThenKeepsSta
     ASSERT_FALSE(FindActorState(res.state(), kHero).is_dead());
     EXPECT_EQ(2u, FindBuffStacks(FindActorState(res.state(), kHero), kBuffGrowingPhys));
 
-    // 第 4 回合：复活存活后恢复叠层（2 -> 3 层 = 600*1.15=690 物理伤害）。
+    // 第 4 回合：复活存活后恢复叠层（2 -> 3 层 = 500*1.15=575 物理伤害）。
     engine.SubmitAction(kHero, Cast(kTestPhysStrike, kEnemy));
     engine.SubmitAction(kAlly, Cast(kTestIdleSkill, kAlly));
     engine.SubmitAction(kEnemy, Cast(kTestIdleSkill, kEnemy));
     res = engine.ResolveCurrentRound();
     EXPECT_EQ(3u, FindBuffStacks(FindActorState(res.state(), kHero), kBuffGrowingPhys));
-    EXPECT_EQ(690u, FirstDamageTo(res, kHero, kEnemy));
+    EXPECT_EQ(575u, FirstDamageTo(res, kHero, kEnemy));
 }
 
 TEST_F(GrowingPassiveSkillTest, TakeMomentumStacksOnEnemyDirectAndShareDamageAndCapsAtFive) {
@@ -401,14 +401,14 @@ TEST_F(GrowingPassiveSkillTest, TakeMomentumStacksOnEnemyDirectAndShareDamageAnd
     TurnBattleEngine engine(data);
     ASSERT_TRUE(engine.Initialize(req));
 
-    // 第 1 回合未受击：不随回合开始自动叠层（维持 0 层，直伤基础 600）。
+    // 第 1 回合未受击：不随回合开始自动叠层（维持 0 层，直伤基础 500）。
     engine.SubmitAction(kHero, Cast(kTestPhysStrike, kEnemy));
     engine.SubmitAction(kAlly, Cast(kTestIdleSkill, kAlly));
     engine.SubmitAction(kEnemy, Cast(kTestIdleSkill, kEnemy));
     engine.SubmitAction(202, Cast(kTestIdleSkill, 202));
     auto res = engine.ResolveCurrentRound();
     EXPECT_EQ(0u, FindBuffStacks(FindActorState(res.state(), kHero), kBuffTakeMomentum));
-    EXPECT_EQ(600u, FirstDamageTo(res, kHero, kEnemy));
+    EXPECT_EQ(500u, FirstDamageTo(res, kHero, kEnemy));
 
     // 第 2 回合被两名敌人同时直击：每回合限叠 1 层（0 -> 1）。
     engine.SubmitAction(kHero, Cast(kTestIdleSkill, kHero));
@@ -426,7 +426,7 @@ TEST_F(GrowingPassiveSkillTest, TakeMomentumStacksOnEnemyDirectAndShareDamageAnd
     res = engine.ResolveCurrentRound();
     EXPECT_EQ(2u, FindBuffStacks(FindActorState(res.state(), kHero), kBuffTakeMomentum));
 
-    // 第 4..8 回合连续受击：第 7 回合出手吃 5 层（+5%=630）并受击叠至 6 层，第 8 回合出手吃 6 层（+6%=636）并叠至 7 层。
+    // 第 4..8 回合连续受击：第 7 回合出手吃 5 层（+5%=525）并受击叠至 6 层，第 8 回合出手吃 6 层（+6%=530）并叠至 7 层。
     for (int r = 4; r <= 8; ++r) {
         engine.SubmitAction(kHero, Cast(kTestPhysStrike, kEnemy));
         engine.SubmitAction(kAlly, Cast(kTestIdleSkill, kAlly));
@@ -434,11 +434,11 @@ TEST_F(GrowingPassiveSkillTest, TakeMomentumStacksOnEnemyDirectAndShareDamageAnd
         engine.SubmitAction(202, Cast(kTestIdleSkill, 202));
         res = engine.ResolveCurrentRound();
         if (r == 7) {
-            EXPECT_EQ(630u, FirstDamageTo(res, kHero, kEnemy));
+            EXPECT_EQ(525u, FirstDamageTo(res, kHero, kEnemy));
             EXPECT_EQ(6u, FindBuffStacks(FindActorState(res.state(), kHero), kBuffTakeMomentum));
         }
         if (r == 8) {
-            EXPECT_EQ(636u, FirstDamageTo(res, kHero, kEnemy));
+            EXPECT_EQ(530u, FirstDamageTo(res, kHero, kEnemy));
             EXPECT_EQ(7u, FindBuffStacks(FindActorState(res.state(), kHero), kBuffTakeMomentum));
         }
     }
@@ -561,7 +561,8 @@ TEST_F(GrowingPassiveSkillTest, AllControlResistAndShieldGrowthTriggerInteractiv
     // 2. 验证磐石道心（12026）：未受敌方控场针对维持 0 层；每回合遭敌方行动控制尝试叠 1 层（+1%），满 40 层（+40%）封顶并显著压低封主动命中率。
     auto runControlTrials = [&](bool withCtrlResist) {
         uint32_t landed = 0;
-        for (uint32_t seed = 1; seed <= 40; ++seed) {
+        // 80 个种子:控制递减(kControlDiminishFactors)让两组的落地率一起下降,40 个种子拉不开足够的差距
+        for (uint32_t seed = 1; seed <= 80; ++seed) {
             auto req = BaseRequest();
             req.set_seed(9000 + seed);
             req.mutable_players(2)->set_max_health(200000);
@@ -645,7 +646,7 @@ TEST_F(GrowingPassiveSkillTest, PetGrowthIsPetOnlyAndClearsStacksOnDeathOrRetrea
     }
     ASSERT_NE(petActorId, 0u);
 
-    // 第 1、2 回合宝宝攻击命中敌方 -> 叠到 2 层（第 2 回合吃 1 层 +1% = 606）。
+    // 第 1、2 回合宝宝攻击命中敌方 -> 叠到 2 层（第 2 回合吃 1 层 +1% = 505）。
     for (int r = 1; r <= 2; ++r) {
         engine.SubmitAction(kHero, Cast(kTestIdleSkill, kHero));
         engine.SubmitActorAction(kHero, petActorId, Cast(kTestPhysStrike, kEnemy));
@@ -653,7 +654,7 @@ TEST_F(GrowingPassiveSkillTest, PetGrowthIsPetOnlyAndClearsStacksOnDeathOrRetrea
         engine.SubmitAction(kEnemy, Cast(kTestIdleSkill, kEnemy));
         const auto res = engine.ResolveCurrentRound();
         EXPECT_EQ(static_cast<uint32_t>(r), FindBuffStacks(FindActorState(res.state(), petActorId), kBuffPetGrowth));
-        if (r == 2) EXPECT_EQ(606u, FirstDamageTo(res, petActorId, kEnemy));
+        if (r == 2) EXPECT_EQ(505u, FirstDamageTo(res, petActorId, kEnemy));
     }
 
     // 第 3 回合宝宝被敌方秒杀：层数清零为 0，但被动本体仍在。
@@ -666,7 +667,7 @@ TEST_F(GrowingPassiveSkillTest, PetGrowthIsPetOnlyAndClearsStacksOnDeathOrRetrea
     EXPECT_TRUE(HasBuff(FindActorState(res.state(), petActorId), kBuffPetGrowth));
     EXPECT_EQ(0u, FindBuffStacks(FindActorState(res.state(), petActorId), kBuffPetGrowth));
 
-    // 第 4 回合友军复活宝宝，第 5 回合宝宝再次攻击：伤害回到基础 600（0 层）并重新叠至 1 层。
+    // 第 4 回合友军复活宝宝，第 5 回合宝宝再次攻击：伤害回到基础 500（0 层）并重新叠至 1 层。
     engine.SubmitAction(kHero, Cast(kTestIdleSkill, kHero));
     engine.SubmitAction(kAlly, Cast(kTestReviveSkill, petActorId));
     engine.SubmitAction(kEnemy, Cast(kTestIdleSkill, kEnemy));
@@ -679,7 +680,7 @@ TEST_F(GrowingPassiveSkillTest, PetGrowthIsPetOnlyAndClearsStacksOnDeathOrRetrea
     engine.SubmitAction(kAlly, Cast(kTestIdleSkill, kAlly));
     engine.SubmitAction(kEnemy, Cast(kTestIdleSkill, kEnemy));
     res = engine.ResolveCurrentRound();
-    EXPECT_EQ(600u, FirstDamageTo(res, petActorId, kEnemy));
+    EXPECT_EQ(500u, FirstDamageTo(res, petActorId, kEnemy));
     EXPECT_EQ(1u, FindBuffStacks(FindActorState(res.state(), petActorId), kBuffPetGrowth));
 
     // 3. 宝宝被敌宠 B09 游说退敌劝退时同样清零层数。

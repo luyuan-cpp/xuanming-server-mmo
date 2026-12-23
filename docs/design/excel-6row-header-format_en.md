@@ -36,7 +36,7 @@ Row 7+: data
 | `message:Name` | `repeated TableNameName { ... } = N;` | `"name": [{...}, ...]` |
 
 ## Migration Script
-- `migrate_xlsx.py` in `tools/data_table_exporter/` — run once, converts 19-row to 6-row format.
+- `migrate_xlsx.py` — ran once, converted 19-row to 6-row format; retired on 2026-12-18 and moved to `tools/archived/`.
 - Uses range-merging algorithm for message group detection.
 - Old R3 map_type markers propagated to all same-name/pair columns.
 

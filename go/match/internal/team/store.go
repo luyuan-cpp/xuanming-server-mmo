@@ -131,6 +131,8 @@ type MutateResult struct {
 	Commit   *CommitResult
 	// Conflicts 本次 Mutate 遇到的记录变化次数。服务层据此记 team_commit_retry_total(§G.3);存储层自己不打指标。
 	Conflicts int
+	// receipt 本事务写下的操作回执,提交成功后才交给 sqlAction;重放时没有。
+	receipt *teampb.TeamResponse
 }
 
 // Mutate 名册写操作的唯一入口(§C.5)。

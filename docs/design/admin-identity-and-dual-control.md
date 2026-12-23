@@ -46,7 +46,7 @@
 
 | 级别 | 判据 | 动作 | 要求 |
 |---|---|---|---|
-| **甲** | 改玩家资产、动真钱、销毁账号或角色,或者做完撤不回 | trade `ResolveManualContract` 的 EXECUTE(resume / reissue / refund / partial / redirect / void-auction / close-as-is);商城人工订单、退款、寄售、收入争议处置,以及 SKU 新建 / 改价 / 调库存;data_service `BatchRecallItems`(非演练)、`ResolveRecallOp`、`CancelRecallBatch`;全部邮件发放(个人、全服、活动发奖);player_inbox `GmSanctionPlayer`、`VoidItem`;login `ScheduleAccountDeletion`、`RemovePlayersFromAccounts`、`ResetAccountRealName`;rank `RemoveRankEntry`、`DeleteRankGeneration`;match `ResolveStrandedFormation`;支付人工动作(落码时) | 个人身份 + **双人复核** + 留痕 |
+| **甲** | 改玩家资产、动真钱、销毁账号或角色,或者做完撤不回 | trade `ResolveManualContract` 的 EXECUTE(resume / reissue / refund / partial / redirect / void-auction / close-as-is / seller-violation / seller-violation-revoke / seller-credit-restore);商城人工订单、退款、寄售、收入争议处置,以及 SKU 新建 / 改价 / 调库存;data_service `BatchRecallItems`(非演练)、`ResolveRecallOp`、`CancelRecallBatch`;全部邮件发放(个人、全服、活动发奖);player_inbox `GmSanctionPlayer`、`VoidItem`、`RevokeCosmeticGifts`(2026-12-21 加,演练只读不要批准记录,[fair-monetization-v2-asset-seams.md](fair-monetization-v2-asset-seams.md) §7.3);login `ScheduleAccountDeletion`、`RemovePlayersFromAccounts`、`ResetAccountRealName`;rank `RemoveRankEntry`、`DeleteRankGeneration`;match `ResolveStrandedFormation`;支付人工动作(落码时) | 个人身份 + **双人复核** + 留痕 |
 | **乙** | 影响可用性或对外内容,但能撤回 | 区服维护 / 开服 / 创角开关 / 容量、白名单、公告、RPC 热关停、剧本审核、赛事局标记、词库发布、配置表发布与回滚 | 个人身份 + 留痕,单人可做。热关停是应急手段,不能等第二个人 |
 | **丙** | 只读,但读的是玩家数据 | 玩家查询、订单查询、人工待办列表、`debug_fetch` 导出 | 个人身份 + 访问留痕 |
 | **丁** | 绕开服务直接改库 | §2 最后一行的命令行工具 | 不属于后台;见 §9 |
@@ -165,6 +165,7 @@ func Require(approval *basepb.AdminApproval, operator string) error
 - **两人以外的信息不下传**:批准记录只有批准号、发起人、批准人、批准时刻;角色与权限不下传(§5.4)。trade 的留痕 `TradeCommerceManualAction` 加 `approval_id`、`approver` 两个字段;发起人就是原有的 `operator`,不重复存。
 - 后台新增「交易人工处置」页:列表(`ListManualContracts`)→ 详情(SHOW)→ 发起人选动作、填参数、原因和环境名,后台先跑一次 DRY_RUN,通过才冻结成草稿 → 批准人看到冻结的参数和当场重跑的 DRY_RUN 结果 → 批准后 EXECUTE。执行的结果由「合同在版本 V 的状态 + 动作 + 参数」决定,版本一变 EXECUTE 就拒绝,所以批准人看到的就是会执行的。
 - 环境名 `expect_target` 仍由发起人手填(沿用现在防连错环境的做法),不由后台代填。
+- (2026-12-22 补)另有三个动作改的是合同卖家的店铺信用:登记违约 `seller-violation`、撤销违约 `seller-violation-revoke`、补回误清 `seller-credit-restore`。流程同上,只有留痕放的地方不同:它们不改合同行,批准号、发起人、批准人写在被改的那一行上(违约的登记与撤销在 `trade_seller_violation`,补回在 `trade_seller_credit`),判重也看那一行。合同没转人工也能做,后台页面因此加了「按合同号查看」。补回还要带上发起人在 SHOW 里看到的清 0 次数,批准之前又被清过一次就拒绝。为什么见[聚宝斋](jubaozhai-market.md) §15.13、§15.14。
 
 ### 5.7 命令行工具与应急
 

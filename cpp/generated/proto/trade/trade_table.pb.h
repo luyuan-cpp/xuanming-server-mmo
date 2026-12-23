@@ -171,14 +171,6 @@ extern const ::google::protobuf::internal::ClassDataFull TradeRoleIdentity_class
 #else
 extern const TradeRoleIdentityGlobalsTypeInternal TradeRoleIdentity_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
-class TradeSellerCompletedOrderRecord;
-struct TradeSellerCompletedOrderRecordGlobalsTypeInternal;
-#ifndef PROTOBUF_MESSAGE_GLOBALS
-extern TradeSellerCompletedOrderRecordGlobalsTypeInternal TradeSellerCompletedOrderRecord_globals_;
-extern const ::google::protobuf::internal::ClassDataFull TradeSellerCompletedOrderRecord_class_data_;
-#else
-extern const TradeSellerCompletedOrderRecordGlobalsTypeInternal TradeSellerCompletedOrderRecord_globals_;
-#endif  // PROTOBUF_MESSAGE_GLOBALS
 class TradeSellerCreditRecord;
 struct TradeSellerCreditRecordGlobalsTypeInternal;
 #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -734,7 +726,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerViolationRecord final : 
   [[nodiscard]] static const TradeSellerViolationRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TradeSellerViolationRecord>(&TradeSellerViolationRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 17;
+  static constexpr int kIndexInFileMessages = 16;
   friend void swap(TradeSellerViolationRecord& a, TradeSellerViolationRecord& b) { a.Swap(&b); }
   inline void Swap(TradeSellerViolationRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -826,45 +818,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerViolationRecord final : 
 
   // accessors -------------------------------------------------------
   enum : int {
-    kCaseIdFieldNumber = 2,
-    kOrderIdFieldNumber = 3,
     kSellerAccountFieldNumber = 6,
     kReasonFieldNumber = 7,
-    kViolationIdFieldNumber = 1,
+    kOperatorFieldNumber = 10,
+    kApproverFieldNumber = 11,
+    kApprovalIdFieldNumber = 12,
+    kRevokeReasonFieldNumber = 14,
+    kRevokeOperatorFieldNumber = 15,
+    kRevokeApproverFieldNumber = 16,
+    kRevokeApprovalIdFieldNumber = 17,
     kSellerPlayerIdFieldNumber = 4,
     kSellerOwnerRevisionFieldNumber = 5,
     kRecordedMsFieldNumber = 8,
+    kCommerceIdFieldNumber = 9,
+    kRevokedMsFieldNumber = 13,
   };
-  // string case_id = 2;
-  void clear_case_id() ;
-  [[nodiscard]] const ::std::string& case_id() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_case_id(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_case_id();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_case_id();
-  void set_allocated_case_id(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_case_id() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_case_id(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_case_id();
-
-  public:
-  // string order_id = 3;
-  void clear_order_id() ;
-  [[nodiscard]] const ::std::string& order_id() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_order_id(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_order_id();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_order_id();
-  void set_allocated_order_id(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_order_id() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_order_id(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_order_id();
-
-  public:
   // string seller_account = 6;
   void clear_seller_account() ;
   [[nodiscard]] const ::std::string& seller_account() const;
@@ -895,14 +863,109 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerViolationRecord final : 
   ::std::string* PROTOBUF_NONNULL _internal_mutable_reason();
 
   public:
-  // uint64 violation_id = 1;
-  void clear_violation_id() ;
-  [[nodiscard]] ::uint64_t violation_id() const;
-  void set_violation_id(::uint64_t value);
+  // string operator = 10;
+  void clear_operator_() ;
+  [[nodiscard]] const ::std::string& operator_() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_operator_(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_operator_();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_operator_();
+  void set_allocated_operator_(::std::string* PROTOBUF_NULLABLE value);
 
   private:
-  ::uint64_t _internal_violation_id() const;
-  void _internal_set_violation_id(::uint64_t value);
+  const ::std::string& _internal_operator_() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_operator_(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_operator_();
+
+  public:
+  // string approver = 11;
+  void clear_approver() ;
+  [[nodiscard]] const ::std::string& approver() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_approver(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_approver();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_approver();
+  void set_allocated_approver(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_approver() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_approver(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_approver();
+
+  public:
+  // string approval_id = 12;
+  void clear_approval_id() ;
+  [[nodiscard]] const ::std::string& approval_id() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_approval_id(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_approval_id();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_approval_id();
+  void set_allocated_approval_id(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_approval_id() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_approval_id(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_approval_id();
+
+  public:
+  // string revoke_reason = 14;
+  void clear_revoke_reason() ;
+  [[nodiscard]] const ::std::string& revoke_reason() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_revoke_reason(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_revoke_reason();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_revoke_reason();
+  void set_allocated_revoke_reason(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_revoke_reason() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_revoke_reason(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_revoke_reason();
+
+  public:
+  // string revoke_operator = 15;
+  void clear_revoke_operator() ;
+  [[nodiscard]] const ::std::string& revoke_operator() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_revoke_operator(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_revoke_operator();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_revoke_operator();
+  void set_allocated_revoke_operator(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_revoke_operator() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_revoke_operator(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_revoke_operator();
+
+  public:
+  // string revoke_approver = 16;
+  void clear_revoke_approver() ;
+  [[nodiscard]] const ::std::string& revoke_approver() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_revoke_approver(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_revoke_approver();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_revoke_approver();
+  void set_allocated_revoke_approver(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_revoke_approver() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_revoke_approver(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_revoke_approver();
+
+  public:
+  // string revoke_approval_id = 17;
+  void clear_revoke_approval_id() ;
+  [[nodiscard]] const ::std::string& revoke_approval_id() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_revoke_approval_id(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_revoke_approval_id();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_revoke_approval_id();
+  void set_allocated_revoke_approval_id(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_revoke_approval_id() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_revoke_approval_id(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_revoke_approval_id();
 
   public:
   // uint64 seller_player_id = 4;
@@ -935,12 +998,32 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerViolationRecord final : 
   void _internal_set_recorded_ms(::uint64_t value);
 
   public:
+  // uint64 commerce_id = 9;
+  void clear_commerce_id() ;
+  [[nodiscard]] ::uint64_t commerce_id() const;
+  void set_commerce_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_commerce_id() const;
+  void _internal_set_commerce_id(::uint64_t value);
+
+  public:
+  // uint64 revoked_ms = 13;
+  void clear_revoked_ms() ;
+  [[nodiscard]] ::uint64_t revoked_ms() const;
+  void set_revoked_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_revoked_ms() const;
+  void _internal_set_revoked_ms(::uint64_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:trade.TradeSellerViolationRecord)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 8,
-                          0, 84,
+      ::google::protobuf::internal::TcParseTable<4, 14,
+                          0, 157,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -968,14 +1051,20 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerViolationRecord final : 
         const TradeSellerViolationRecord& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr case_id_;
-    ::google::protobuf::internal::ArenaStringPtr order_id_;
     ::google::protobuf::internal::ArenaStringPtr seller_account_;
     ::google::protobuf::internal::ArenaStringPtr reason_;
-    ::uint64_t violation_id_;
+    ::google::protobuf::internal::ArenaStringPtr operator__;
+    ::google::protobuf::internal::ArenaStringPtr approver_;
+    ::google::protobuf::internal::ArenaStringPtr approval_id_;
+    ::google::protobuf::internal::ArenaStringPtr revoke_reason_;
+    ::google::protobuf::internal::ArenaStringPtr revoke_operator_;
+    ::google::protobuf::internal::ArenaStringPtr revoke_approver_;
+    ::google::protobuf::internal::ArenaStringPtr revoke_approval_id_;
     ::uint64_t seller_player_id_;
     ::uint64_t seller_owner_revision_;
     ::uint64_t recorded_ms_;
+    ::uint64_t commerce_id_;
+    ::uint64_t revoked_ms_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -1039,7 +1128,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerReviewRecord final : pub
   [[nodiscard]] static const TradeSellerReviewRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TradeSellerReviewRecord>(&TradeSellerReviewRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 16;
+  static constexpr int kIndexInFileMessages = 15;
   friend void swap(TradeSellerReviewRecord& a, TradeSellerReviewRecord& b) { a.Swap(&b); }
   inline void Swap(TradeSellerReviewRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -1136,7 +1225,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerReviewRecord final : pub
     kBuyerIpFieldNumber = 7,
     kBuyerDeviceIdFieldNumber = 8,
     kCommentFieldNumber = 11,
-    kReviewIdFieldNumber = 1,
     kSellerPlayerIdFieldNumber = 3,
     kSellerOwnerRevisionFieldNumber = 4,
     kBuyerPlayerIdFieldNumber = 5,
@@ -1219,16 +1307,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerReviewRecord final : pub
   ::std::string* PROTOBUF_NONNULL _internal_mutable_comment();
 
   public:
-  // uint64 review_id = 1;
-  void clear_review_id() ;
-  [[nodiscard]] ::uint64_t review_id() const;
-  void set_review_id(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_review_id() const;
-  void _internal_set_review_id(::uint64_t value);
-
-  public:
   // uint64 seller_player_id = 3;
   void clear_seller_player_id() ;
   [[nodiscard]] ::uint64_t seller_player_id() const;
@@ -1293,7 +1371,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerReviewRecord final : pub
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 12,
+      ::google::protobuf::internal::TcParseTable<4, 11,
                           0, 97,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -1327,7 +1405,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerReviewRecord final : pub
     ::google::protobuf::internal::ArenaStringPtr buyer_ip_;
     ::google::protobuf::internal::ArenaStringPtr buyer_device_id_;
     ::google::protobuf::internal::ArenaStringPtr comment_;
-    ::uint64_t review_id_;
     ::uint64_t seller_player_id_;
     ::uint64_t seller_owner_revision_;
     ::uint64_t buyer_player_id_;
@@ -1491,9 +1568,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerCreditRecord final : pub
   enum : int {
     kOwnerAccountFieldNumber = 3,
     kLastIpFieldNumber = 15,
-    kLastDeviceIdFieldNumber = 16,
     kKnownDevicesJsonFieldNumber = 17,
     kRiskTierFieldNumber = 21,
+    kKnownNetworksJsonFieldNumber = 23,
+    kClearedCreditJsonFieldNumber = 24,
     kSellerPlayerIdFieldNumber = 1,
     kOwnerRevisionFieldNumber = 2,
     kOwnershipChangedAtMsFieldNumber = 5,
@@ -1542,21 +1620,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerCreditRecord final : pub
   ::std::string* PROTOBUF_NONNULL _internal_mutable_last_ip();
 
   public:
-  // string last_device_id = 16;
-  void clear_last_device_id() ;
-  [[nodiscard]] const ::std::string& last_device_id() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_last_device_id(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_last_device_id();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_last_device_id();
-  void set_allocated_last_device_id(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_last_device_id() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_last_device_id(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_last_device_id();
-
-  public:
   // string known_devices_json = 17;
   void clear_known_devices_json() ;
   [[nodiscard]] const ::std::string& known_devices_json() const;
@@ -1585,6 +1648,36 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerCreditRecord final : pub
   const ::std::string& _internal_risk_tier() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_risk_tier(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_risk_tier();
+
+  public:
+  // string known_networks_json = 23;
+  void clear_known_networks_json() ;
+  [[nodiscard]] const ::std::string& known_networks_json() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_known_networks_json(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_known_networks_json();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_known_networks_json();
+  void set_allocated_known_networks_json(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_known_networks_json() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_known_networks_json(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_known_networks_json();
+
+  public:
+  // string cleared_credit_json = 24;
+  void clear_cleared_credit_json() ;
+  [[nodiscard]] const ::std::string& cleared_credit_json() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_cleared_credit_json(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_cleared_credit_json();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_cleared_credit_json();
+  void set_allocated_cleared_credit_json(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_cleared_credit_json() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_cleared_credit_json(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_cleared_credit_json();
 
   public:
   // uint64 seller_player_id = 1;
@@ -1761,8 +1854,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerCreditRecord final : pub
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 22,
-                          0, 115,
+      ::google::protobuf::internal::TcParseTable<5, 23,
+                          0, 139,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1792,9 +1885,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerCreditRecord final : pub
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::internal::ArenaStringPtr owner_account_;
     ::google::protobuf::internal::ArenaStringPtr last_ip_;
-    ::google::protobuf::internal::ArenaStringPtr last_device_id_;
     ::google::protobuf::internal::ArenaStringPtr known_devices_json_;
     ::google::protobuf::internal::ArenaStringPtr risk_tier_;
+    ::google::protobuf::internal::ArenaStringPtr known_networks_json_;
+    ::google::protobuf::internal::ArenaStringPtr cleared_credit_json_;
     ::uint64_t seller_player_id_;
     ::uint64_t owner_revision_;
     ::uint64_t ownership_changed_at_ms_;
@@ -1812,260 +1906,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerCreditRecord final : pub
     ::uint32_t star_rating_tenths_;
     ::uint32_t positive_rate_bps_;
     ::uint64_t updated_ms_;
-    PROTOBUF_TSAN_DECLARE_MEMBER
-  };
-  union { Impl_ _impl_; };
-  friend struct ::TableStruct_proto_2ftrade_2ftrade_5ftable_2eproto;
-};
-// -------------------------------------------------------------------
-
-class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerCompletedOrderRecord final : public ::google::protobuf::Message
-/* @@protoc_insertion_point(class_definition:trade.TradeSellerCompletedOrderRecord) */ {
- public:
-  inline TradeSellerCompletedOrderRecord() : TradeSellerCompletedOrderRecord(nullptr) {}
-  ~TradeSellerCompletedOrderRecord() PROTOBUF_FINAL;
-
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-  void operator delete(TradeSellerCompletedOrderRecord* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
-    SharedDtor(*msg);
-    ::google::protobuf::internal::SizedDelete(msg, sizeof(TradeSellerCompletedOrderRecord));
-  }
-#endif
-
-  template <typename = void>
-  explicit constexpr TradeSellerCompletedOrderRecord(::google::protobuf::internal::ConstantInitialized,
-                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
-                               class_data);
-
-  inline TradeSellerCompletedOrderRecord(const TradeSellerCompletedOrderRecord& from) : TradeSellerCompletedOrderRecord(nullptr, from) {}
-  inline TradeSellerCompletedOrderRecord(TradeSellerCompletedOrderRecord&& from) noexcept : TradeSellerCompletedOrderRecord(nullptr, ::std::move(from)) {}
-  inline TradeSellerCompletedOrderRecord& operator=(const TradeSellerCompletedOrderRecord& from) {
-    CopyFrom(from);
-    return *this;
-  }
-  inline TradeSellerCompletedOrderRecord& operator=(TradeSellerCompletedOrderRecord&& from) noexcept {
-    if (this == &from) return *this;
-    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
-      InternalSwap(&from);
-    } else {
-      CopyFrom(from);
-    }
-    return *this;
-  }
-
-  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
-      ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
-  }
-  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
-  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
-  }
-
-  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
-    return GetDescriptor();
-  }
-  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
-  GetDescriptor() {
-    return default_instance().GetMetadata().descriptor;
-  }
-  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
-    return default_instance().GetMetadata().reflection;
-  }
-  [[nodiscard]] static const TradeSellerCompletedOrderRecord& default_instance() {
-    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TradeSellerCompletedOrderRecord>(&TradeSellerCompletedOrderRecord_globals_);
-  }
-  static constexpr int kIndexInFileMessages = 15;
-  friend void swap(TradeSellerCompletedOrderRecord& a, TradeSellerCompletedOrderRecord& b) { a.Swap(&b); }
-  inline void Swap(TradeSellerCompletedOrderRecord* PROTOBUF_NONNULL other) {
-    if (other == this) return;
-    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
-      InternalSwap(other);
-    } else {
-      ::google::protobuf::internal::GenericSwap(this, other);
-    }
-  }
-  void UnsafeArenaSwap(TradeSellerCompletedOrderRecord* PROTOBUF_NONNULL other) {
-    if (other == this) return;
-    ABSL_DCHECK(GetArena() == other->GetArena());
-    InternalSwap(other);
-  }
-
-  // implements Message ----------------------------------------------
-
-  [[nodiscard]] TradeSellerCompletedOrderRecord* PROTOBUF_NONNULL
-  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
-    return ::google::protobuf::Message::DefaultConstruct<TradeSellerCompletedOrderRecord>(arena);
-  }
-  using ::google::protobuf::Message::CopyFrom;
-  void CopyFrom(const TradeSellerCompletedOrderRecord& from);
-  using ::google::protobuf::Message::MergeFrom;
-  void MergeFrom(const TradeSellerCompletedOrderRecord& from) { TradeSellerCompletedOrderRecord::MergeImpl(*this, from); }
-
-  private:
-  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
-                        const ::google::protobuf::MessageLite& from_msg);
-
-  public:
-  [[nodiscard]] bool IsInitialized() const {
-    return true;
-  }
-  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
-  #if defined(PROTOBUF_CUSTOM_VTABLE)
-  private:
-  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
-  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
-
-  public:
-  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
-  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
-    return _InternalSerialize(*this, target, stream);
-  }
-  #else   // PROTOBUF_CUSTOM_VTABLE
-  [[nodiscard]] ::size_t ByteSizeLong() const final;
-  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
-  #endif  // PROTOBUF_CUSTOM_VTABLE
-  [[nodiscard]] int GetCachedSize() const {
-    return _impl_._cached_size_.Get();
-  }
-
-  private:
-  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
-  static void SharedDtor(MessageLite& self);
-  void InternalSwap(TradeSellerCompletedOrderRecord* PROTOBUF_NONNULL other);
- private:
-  template <typename T>
-  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
-  static ::absl::string_view FullMessageName() { return "trade.TradeSellerCompletedOrderRecord"; }
-
-  explicit TradeSellerCompletedOrderRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
-  TradeSellerCompletedOrderRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const TradeSellerCompletedOrderRecord& from);
-  TradeSellerCompletedOrderRecord(
-      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, TradeSellerCompletedOrderRecord&& from) noexcept
-      : TradeSellerCompletedOrderRecord(arena) {
-    *this = ::std::move(from);
-  }
-  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
-  static void* PROTOBUF_NONNULL PlacementNew_(
-      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
-      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
-  static constexpr auto InternalNewImpl_();
-
- public:
-  static constexpr auto InternalGenerateClassData_(
-      const MessageLite& prototype,
-      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
-
-  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
-  // nested types ----------------------------------------------------
-
-  // accessors -------------------------------------------------------
-  enum : int {
-    kOrderIdFieldNumber = 2,
-    kRecordIdFieldNumber = 1,
-    kSellerPlayerIdFieldNumber = 3,
-    kOwnerRevisionFieldNumber = 4,
-    kCreatedMsFieldNumber = 5,
-  };
-  // string order_id = 2;
-  void clear_order_id() ;
-  [[nodiscard]] const ::std::string& order_id() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_order_id(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_order_id();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_order_id();
-  void set_allocated_order_id(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_order_id() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_order_id(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_order_id();
-
-  public:
-  // uint64 record_id = 1;
-  void clear_record_id() ;
-  [[nodiscard]] ::uint64_t record_id() const;
-  void set_record_id(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_record_id() const;
-  void _internal_set_record_id(::uint64_t value);
-
-  public:
-  // uint64 seller_player_id = 3;
-  void clear_seller_player_id() ;
-  [[nodiscard]] ::uint64_t seller_player_id() const;
-  void set_seller_player_id(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_seller_player_id() const;
-  void _internal_set_seller_player_id(::uint64_t value);
-
-  public:
-  // uint64 owner_revision = 4;
-  void clear_owner_revision() ;
-  [[nodiscard]] ::uint64_t owner_revision() const;
-  void set_owner_revision(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_owner_revision() const;
-  void _internal_set_owner_revision(::uint64_t value);
-
-  public:
-  // uint64 created_ms = 5;
-  void clear_created_ms() ;
-  [[nodiscard]] ::uint64_t created_ms() const;
-  void set_created_ms(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_created_ms() const;
-  void _internal_set_created_ms(::uint64_t value);
-
-  public:
-  // @@protoc_insertion_point(class_scope:trade.TradeSellerCompletedOrderRecord)
- private:
-  class _Internal;
-  using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 5,
-                          0, 54,
-                          2>;
-  static constexpr ParseTableT_ InternalGenerateParseTable_(
-      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
-  friend class ::google::protobuf::internal::TcParser;
-  #ifndef PROTOBUF_MESSAGE_GLOBALS
-  static const ParseTableT_ _table_;
-  #endif
-
-  friend class ::google::protobuf::MessageLite;
-  friend class ::google::protobuf::Arena;
-  friend ::google::protobuf::internal::PrivateAccess;
-  template <typename T>
-  friend class ::google::protobuf::Arena::InternalHelper;
-  using InternalArenaConstructable_ = void;
-  using DestructorSkippable_ = void;
-  struct Impl_ {
-    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
-                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
-    inline explicit Impl_(
-        ::google::protobuf::internal::InternalVisibility visibility,
-        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
-    inline explicit Impl_(
-        ::google::protobuf::internal::InternalVisibility visibility,
-        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-        const TradeSellerCompletedOrderRecord& from_msg);
-    ::google::protobuf::internal::HasBits<1> _has_bits_;
-    ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr order_id_;
-    ::uint64_t record_id_;
-    ::uint64_t seller_player_id_;
-    ::uint64_t owner_revision_;
-    ::uint64_t created_ms_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -3377,6 +3217,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeCommerceRecord final : public 
     kParentIdFieldNumber = 20,
     kCounterpartyIdFieldNumber = 21,
     kOnBookFieldNumber = 22,
+    kWorkShardFieldNumber = 23,
+    kFillSettledMsFieldNumber = 24,
+    kSellerHistoryMsFieldNumber = 25,
+    kBuyerHistoryMsFieldNumber = 26,
   };
   // string request_key = 2;
   void clear_request_key() ;
@@ -3613,12 +3457,52 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeCommerceRecord final : public 
   void _internal_set_on_book(bool value);
 
   public:
+  // uint32 work_shard = 23;
+  void clear_work_shard() ;
+  [[nodiscard]] ::uint32_t work_shard() const;
+  void set_work_shard(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_work_shard() const;
+  void _internal_set_work_shard(::uint32_t value);
+
+  public:
+  // uint64 fill_settled_ms = 24;
+  void clear_fill_settled_ms() ;
+  [[nodiscard]] ::uint64_t fill_settled_ms() const;
+  void set_fill_settled_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_fill_settled_ms() const;
+  void _internal_set_fill_settled_ms(::uint64_t value);
+
+  public:
+  // uint64 seller_history_ms = 25;
+  void clear_seller_history_ms() ;
+  [[nodiscard]] ::uint64_t seller_history_ms() const;
+  void set_seller_history_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_seller_history_ms() const;
+  void _internal_set_seller_history_ms(::uint64_t value);
+
+  public:
+  // uint64 buyer_history_ms = 26;
+  void clear_buyer_history_ms() ;
+  [[nodiscard]] ::uint64_t buyer_history_ms() const;
+  void set_buyer_history_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_buyer_history_ms() const;
+  void _internal_set_buyer_history_ms(::uint64_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:trade.TradeCommerceRecord)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 22,
-                          0, 61,
+      ::google::protobuf::internal::TcParseTable<5, 26,
+                          0, 69,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -3668,6 +3552,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeCommerceRecord final : public 
     ::uint64_t parent_id_;
     ::uint64_t counterparty_id_;
     bool on_book_;
+    ::uint32_t work_shard_;
+    ::uint64_t fill_settled_ms_;
+    ::uint64_t seller_history_ms_;
+    ::uint64_t buyer_history_ms_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -5840,6 +5728,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeCommerceManualAction final : p
     kPartyFieldNumber = 9,
     kApprovalIdFieldNumber = 17,
     kApproverFieldNumber = 18,
+    kCreditChangeFieldNumber = 19,
     kQuarantineFieldNumber = 6,
     kIdentityBeforeFieldNumber = 12,
     kIdentityAfterFieldNumber = 13,
@@ -6041,6 +5930,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeCommerceManualAction final : p
   ::std::string* PROTOBUF_NONNULL _internal_mutable_approver();
 
   public:
+  // string credit_change = 19;
+  void clear_credit_change() ;
+  [[nodiscard]] const ::std::string& credit_change() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_credit_change(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_credit_change();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_credit_change();
+  void set_allocated_credit_change(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_credit_change() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_credit_change(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_credit_change();
+
+  public:
   // .trade.TradeCommerceQuarantine quarantine = 6;
   [[nodiscard]] bool has_quarantine()
       const;
@@ -6143,8 +6047,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeCommerceManualAction final : p
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 18,
-                          4, 138,
+      ::google::protobuf::internal::TcParseTable<5, 19,
+                          4, 151,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -6182,6 +6086,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeCommerceManualAction final : p
     ::google::protobuf::internal::ArenaStringPtr party_;
     ::google::protobuf::internal::ArenaStringPtr approval_id_;
     ::google::protobuf::internal::ArenaStringPtr approver_;
+    ::google::protobuf::internal::ArenaStringPtr credit_change_;
     ::trade::TradeCommerceQuarantine* PROTOBUF_NULLABLE quarantine_;
     ::trade::TradeRoleIdentity* PROTOBUF_NULLABLE identity_before_;
     ::trade::TradeRoleIdentity* PROTOBUF_NULLABLE identity_after_;
@@ -9142,6 +9047,102 @@ inline void TradeCommerceRecord::_internal_set_on_book(bool value) {
   _impl_.on_book_ = value;
 }
 
+// uint32 work_shard = 23;
+inline void TradeCommerceRecord::clear_work_shard() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.work_shard_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
+}
+inline ::uint32_t TradeCommerceRecord::work_shard() const {
+  // @@protoc_insertion_point(field_get:trade.TradeCommerceRecord.work_shard)
+  return _internal_work_shard();
+}
+inline void TradeCommerceRecord::set_work_shard(::uint32_t value) {
+  _internal_set_work_shard(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
+  // @@protoc_insertion_point(field_set:trade.TradeCommerceRecord.work_shard)
+}
+inline ::uint32_t TradeCommerceRecord::_internal_work_shard() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.work_shard_;
+}
+inline void TradeCommerceRecord::_internal_set_work_shard(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.work_shard_ = value;
+}
+
+// uint64 fill_settled_ms = 24;
+inline void TradeCommerceRecord::clear_fill_settled_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.fill_settled_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
+}
+inline ::uint64_t TradeCommerceRecord::fill_settled_ms() const {
+  // @@protoc_insertion_point(field_get:trade.TradeCommerceRecord.fill_settled_ms)
+  return _internal_fill_settled_ms();
+}
+inline void TradeCommerceRecord::set_fill_settled_ms(::uint64_t value) {
+  _internal_set_fill_settled_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
+  // @@protoc_insertion_point(field_set:trade.TradeCommerceRecord.fill_settled_ms)
+}
+inline ::uint64_t TradeCommerceRecord::_internal_fill_settled_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.fill_settled_ms_;
+}
+inline void TradeCommerceRecord::_internal_set_fill_settled_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.fill_settled_ms_ = value;
+}
+
+// uint64 seller_history_ms = 25;
+inline void TradeCommerceRecord::clear_seller_history_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.seller_history_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
+}
+inline ::uint64_t TradeCommerceRecord::seller_history_ms() const {
+  // @@protoc_insertion_point(field_get:trade.TradeCommerceRecord.seller_history_ms)
+  return _internal_seller_history_ms();
+}
+inline void TradeCommerceRecord::set_seller_history_ms(::uint64_t value) {
+  _internal_set_seller_history_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
+  // @@protoc_insertion_point(field_set:trade.TradeCommerceRecord.seller_history_ms)
+}
+inline ::uint64_t TradeCommerceRecord::_internal_seller_history_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.seller_history_ms_;
+}
+inline void TradeCommerceRecord::_internal_set_seller_history_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.seller_history_ms_ = value;
+}
+
+// uint64 buyer_history_ms = 26;
+inline void TradeCommerceRecord::clear_buyer_history_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.buyer_history_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x02000000U);
+}
+inline ::uint64_t TradeCommerceRecord::buyer_history_ms() const {
+  // @@protoc_insertion_point(field_get:trade.TradeCommerceRecord.buyer_history_ms)
+  return _internal_buyer_history_ms();
+}
+inline void TradeCommerceRecord::set_buyer_history_ms(::uint64_t value) {
+  _internal_set_buyer_history_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x02000000U);
+  // @@protoc_insertion_point(field_set:trade.TradeCommerceRecord.buyer_history_ms)
+}
+inline ::uint64_t TradeCommerceRecord::_internal_buyer_history_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.buyer_history_ms_;
+}
+inline void TradeCommerceRecord::_internal_set_buyer_history_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.buyer_history_ms_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // TradeCommerceGuardRecord
@@ -11237,7 +11238,7 @@ inline void TradeCommerceManualAction::set_allocated_reason(::std::string* PROTO
 inline void TradeCommerceManualAction::clear_at_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline ::uint64_t TradeCommerceManualAction::at_ms() const {
   // @@protoc_insertion_point(field_get:trade.TradeCommerceManualAction.at_ms)
@@ -11245,7 +11246,7 @@ inline ::uint64_t TradeCommerceManualAction::at_ms() const {
 }
 inline void TradeCommerceManualAction::set_at_ms(::uint64_t value) {
   _internal_set_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:trade.TradeCommerceManualAction.at_ms)
 }
 inline ::uint64_t TradeCommerceManualAction::_internal_at_ms() const {
@@ -11261,7 +11262,7 @@ inline void TradeCommerceManualAction::_internal_set_at_ms(::uint64_t value) {
 inline void TradeCommerceManualAction::clear_version_before() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.version_before_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
 }
 inline ::uint64_t TradeCommerceManualAction::version_before() const {
   // @@protoc_insertion_point(field_get:trade.TradeCommerceManualAction.version_before)
@@ -11269,7 +11270,7 @@ inline ::uint64_t TradeCommerceManualAction::version_before() const {
 }
 inline void TradeCommerceManualAction::set_version_before(::uint64_t value) {
   _internal_set_version_before(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
   // @@protoc_insertion_point(field_set:trade.TradeCommerceManualAction.version_before)
 }
 inline ::uint64_t TradeCommerceManualAction::_internal_version_before() const {
@@ -11283,14 +11284,14 @@ inline void TradeCommerceManualAction::_internal_set_version_before(::uint64_t v
 
 // .trade.TradeCommerceQuarantine quarantine = 6;
 inline bool TradeCommerceManualAction::has_quarantine() const {
-  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000400U);
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000800U);
   PROTOBUF_ASSUME(!value || _impl_.quarantine_ != nullptr);
   return value;
 }
 inline void TradeCommerceManualAction::clear_quarantine() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (_impl_.quarantine_ != nullptr) _impl_.quarantine_->Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline const ::trade::TradeCommerceQuarantine& TradeCommerceManualAction::_internal_quarantine() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
@@ -11309,16 +11310,16 @@ inline void TradeCommerceManualAction::unsafe_arena_set_allocated_quarantine(
   }
   _impl_.quarantine_ = reinterpret_cast<::trade::TradeCommerceQuarantine*>(value);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
   }
   // @@protoc_insertion_point(field_unsafe_arena_set_allocated:trade.TradeCommerceManualAction.quarantine)
 }
 inline ::trade::TradeCommerceQuarantine* PROTOBUF_NULLABLE TradeCommerceManualAction::release_quarantine() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
   ::trade::TradeCommerceQuarantine* released = _impl_.quarantine_;
   _impl_.quarantine_ = nullptr;
   if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
@@ -11338,7 +11339,7 @@ inline ::trade::TradeCommerceQuarantine* PROTOBUF_NULLABLE TradeCommerceManualAc
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:trade.TradeCommerceManualAction.quarantine)
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
   ::trade::TradeCommerceQuarantine* temp = _impl_.quarantine_;
   _impl_.quarantine_ = nullptr;
   return temp;
@@ -11353,7 +11354,7 @@ inline ::trade::TradeCommerceQuarantine* PROTOBUF_NONNULL TradeCommerceManualAct
 }
 inline ::trade::TradeCommerceQuarantine* PROTOBUF_NONNULL TradeCommerceManualAction::mutable_quarantine()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   ::trade::TradeCommerceQuarantine* _msg = _internal_mutable_quarantine();
   // @@protoc_insertion_point(field_mutable:trade.TradeCommerceManualAction.quarantine)
   return _msg;
@@ -11370,9 +11371,9 @@ inline void TradeCommerceManualAction::set_allocated_quarantine(::trade::TradeCo
     if (message_arena != submessage_arena) {
       value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
     }
-    SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
   }
 
   _impl_.quarantine_ = reinterpret_cast<::trade::TradeCommerceQuarantine*>(value);
@@ -11591,7 +11592,7 @@ inline void TradeCommerceManualAction::set_allocated_party(::std::string* PROTOB
 inline void TradeCommerceManualAction::clear_from_player_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.from_player_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
 }
 inline ::uint64_t TradeCommerceManualAction::from_player_id() const {
   // @@protoc_insertion_point(field_get:trade.TradeCommerceManualAction.from_player_id)
@@ -11599,7 +11600,7 @@ inline ::uint64_t TradeCommerceManualAction::from_player_id() const {
 }
 inline void TradeCommerceManualAction::set_from_player_id(::uint64_t value) {
   _internal_set_from_player_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
   // @@protoc_insertion_point(field_set:trade.TradeCommerceManualAction.from_player_id)
 }
 inline ::uint64_t TradeCommerceManualAction::_internal_from_player_id() const {
@@ -11615,7 +11616,7 @@ inline void TradeCommerceManualAction::_internal_set_from_player_id(::uint64_t v
 inline void TradeCommerceManualAction::clear_to_player_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.to_player_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
 }
 inline ::uint64_t TradeCommerceManualAction::to_player_id() const {
   // @@protoc_insertion_point(field_get:trade.TradeCommerceManualAction.to_player_id)
@@ -11623,7 +11624,7 @@ inline ::uint64_t TradeCommerceManualAction::to_player_id() const {
 }
 inline void TradeCommerceManualAction::set_to_player_id(::uint64_t value) {
   _internal_set_to_player_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
   // @@protoc_insertion_point(field_set:trade.TradeCommerceManualAction.to_player_id)
 }
 inline ::uint64_t TradeCommerceManualAction::_internal_to_player_id() const {
@@ -11637,14 +11638,14 @@ inline void TradeCommerceManualAction::_internal_set_to_player_id(::uint64_t val
 
 // .trade.TradeRoleIdentity identity_before = 12;
 inline bool TradeCommerceManualAction::has_identity_before() const {
-  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000800U);
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00001000U);
   PROTOBUF_ASSUME(!value || _impl_.identity_before_ != nullptr);
   return value;
 }
 inline void TradeCommerceManualAction::clear_identity_before() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (_impl_.identity_before_ != nullptr) _impl_.identity_before_->Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline const ::trade::TradeRoleIdentity& TradeCommerceManualAction::_internal_identity_before() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
@@ -11663,16 +11664,16 @@ inline void TradeCommerceManualAction::unsafe_arena_set_allocated_identity_befor
   }
   _impl_.identity_before_ = reinterpret_cast<::trade::TradeRoleIdentity*>(value);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+    SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
   }
   // @@protoc_insertion_point(field_unsafe_arena_set_allocated:trade.TradeCommerceManualAction.identity_before)
 }
 inline ::trade::TradeRoleIdentity* PROTOBUF_NULLABLE TradeCommerceManualAction::release_identity_before() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
   ::trade::TradeRoleIdentity* released = _impl_.identity_before_;
   _impl_.identity_before_ = nullptr;
   if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
@@ -11692,7 +11693,7 @@ inline ::trade::TradeRoleIdentity* PROTOBUF_NULLABLE TradeCommerceManualAction::
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:trade.TradeCommerceManualAction.identity_before)
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
   ::trade::TradeRoleIdentity* temp = _impl_.identity_before_;
   _impl_.identity_before_ = nullptr;
   return temp;
@@ -11707,7 +11708,7 @@ inline ::trade::TradeRoleIdentity* PROTOBUF_NONNULL TradeCommerceManualAction::_
 }
 inline ::trade::TradeRoleIdentity* PROTOBUF_NONNULL TradeCommerceManualAction::mutable_identity_before()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   ::trade::TradeRoleIdentity* _msg = _internal_mutable_identity_before();
   // @@protoc_insertion_point(field_mutable:trade.TradeCommerceManualAction.identity_before)
   return _msg;
@@ -11724,9 +11725,9 @@ inline void TradeCommerceManualAction::set_allocated_identity_before(::trade::Tr
     if (message_arena != submessage_arena) {
       value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
     }
-    SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+    SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
   }
 
   _impl_.identity_before_ = reinterpret_cast<::trade::TradeRoleIdentity*>(value);
@@ -11735,14 +11736,14 @@ inline void TradeCommerceManualAction::set_allocated_identity_before(::trade::Tr
 
 // .trade.TradeRoleIdentity identity_after = 13;
 inline bool TradeCommerceManualAction::has_identity_after() const {
-  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00001000U);
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00002000U);
   PROTOBUF_ASSUME(!value || _impl_.identity_after_ != nullptr);
   return value;
 }
 inline void TradeCommerceManualAction::clear_identity_after() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (_impl_.identity_after_ != nullptr) _impl_.identity_after_->Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline const ::trade::TradeRoleIdentity& TradeCommerceManualAction::_internal_identity_after() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
@@ -11761,16 +11762,16 @@ inline void TradeCommerceManualAction::unsafe_arena_set_allocated_identity_after
   }
   _impl_.identity_after_ = reinterpret_cast<::trade::TradeRoleIdentity*>(value);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+    SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
   }
   // @@protoc_insertion_point(field_unsafe_arena_set_allocated:trade.TradeCommerceManualAction.identity_after)
 }
 inline ::trade::TradeRoleIdentity* PROTOBUF_NULLABLE TradeCommerceManualAction::release_identity_after() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
   ::trade::TradeRoleIdentity* released = _impl_.identity_after_;
   _impl_.identity_after_ = nullptr;
   if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
@@ -11790,7 +11791,7 @@ inline ::trade::TradeRoleIdentity* PROTOBUF_NULLABLE TradeCommerceManualAction::
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:trade.TradeCommerceManualAction.identity_after)
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
   ::trade::TradeRoleIdentity* temp = _impl_.identity_after_;
   _impl_.identity_after_ = nullptr;
   return temp;
@@ -11805,7 +11806,7 @@ inline ::trade::TradeRoleIdentity* PROTOBUF_NONNULL TradeCommerceManualAction::_
 }
 inline ::trade::TradeRoleIdentity* PROTOBUF_NONNULL TradeCommerceManualAction::mutable_identity_after()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   ::trade::TradeRoleIdentity* _msg = _internal_mutable_identity_after();
   // @@protoc_insertion_point(field_mutable:trade.TradeCommerceManualAction.identity_after)
   return _msg;
@@ -11822,9 +11823,9 @@ inline void TradeCommerceManualAction::set_allocated_identity_after(::trade::Tra
     if (message_arena != submessage_arena) {
       value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
     }
-    SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+    SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
   }
 
   _impl_.identity_after_ = reinterpret_cast<::trade::TradeRoleIdentity*>(value);
@@ -11907,7 +11908,7 @@ TradeCommerceManualAction::_internal_mutable_retargeted_legs() {
 inline void TradeCommerceManualAction::clear_linked_commerce_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.linked_commerce_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
 }
 inline ::uint64_t TradeCommerceManualAction::linked_commerce_id() const {
   // @@protoc_insertion_point(field_get:trade.TradeCommerceManualAction.linked_commerce_id)
@@ -11915,7 +11916,7 @@ inline ::uint64_t TradeCommerceManualAction::linked_commerce_id() const {
 }
 inline void TradeCommerceManualAction::set_linked_commerce_id(::uint64_t value) {
   _internal_set_linked_commerce_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
   // @@protoc_insertion_point(field_set:trade.TradeCommerceManualAction.linked_commerce_id)
 }
 inline ::uint64_t TradeCommerceManualAction::_internal_linked_commerce_id() const {
@@ -12108,6 +12109,70 @@ inline void TradeCommerceManualAction::set_allocated_approver(::std::string* PRO
     _impl_.approver_.Set("", GetArena());
   }
   // @@protoc_insertion_point(field_set_allocated:trade.TradeCommerceManualAction.approver)
+}
+
+// string credit_change = 19;
+inline void TradeCommerceManualAction::clear_credit_change() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.credit_change_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+}
+inline const ::std::string& TradeCommerceManualAction::credit_change() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:trade.TradeCommerceManualAction.credit_change)
+  return _internal_credit_change();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void TradeCommerceManualAction::set_credit_change(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  _impl_.credit_change_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:trade.TradeCommerceManualAction.credit_change)
+}
+inline ::std::string* PROTOBUF_NONNULL TradeCommerceManualAction::mutable_credit_change()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ::std::string* _s = _internal_mutable_credit_change();
+  // @@protoc_insertion_point(field_mutable:trade.TradeCommerceManualAction.credit_change)
+  return _s;
+}
+inline const ::std::string& TradeCommerceManualAction::_internal_credit_change() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.credit_change_.Get();
+}
+inline void TradeCommerceManualAction::_internal_set_credit_change(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.credit_change_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL TradeCommerceManualAction::_internal_mutable_credit_change() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.credit_change_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE TradeCommerceManualAction::release_credit_change() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:trade.TradeCommerceManualAction.credit_change)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000400U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  auto* released = _impl_.credit_change_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.credit_change_.Set("", GetArena());
+  }
+  return released;
+}
+inline void TradeCommerceManualAction::set_allocated_credit_change(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  }
+  _impl_.credit_change_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.credit_change_.IsDefault()) {
+    _impl_.credit_change_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:trade.TradeCommerceManualAction.credit_change)
 }
 
 // -------------------------------------------------------------------
@@ -13754,7 +13819,7 @@ inline void TradeCommerceLeg::_internal_set_escrow_owner_id(::uint64_t value) {
 inline void TradeSellerCreditRecord::clear_seller_player_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.seller_player_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint64_t TradeSellerCreditRecord::seller_player_id() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerCreditRecord.seller_player_id)
@@ -13762,7 +13827,7 @@ inline ::uint64_t TradeSellerCreditRecord::seller_player_id() const {
 }
 inline void TradeSellerCreditRecord::set_seller_player_id(::uint64_t value) {
   _internal_set_seller_player_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.seller_player_id)
 }
 inline ::uint64_t TradeSellerCreditRecord::_internal_seller_player_id() const {
@@ -13778,7 +13843,7 @@ inline void TradeSellerCreditRecord::_internal_set_seller_player_id(::uint64_t v
 inline void TradeSellerCreditRecord::clear_owner_revision() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.owner_revision_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint64_t TradeSellerCreditRecord::owner_revision() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerCreditRecord.owner_revision)
@@ -13786,7 +13851,7 @@ inline ::uint64_t TradeSellerCreditRecord::owner_revision() const {
 }
 inline void TradeSellerCreditRecord::set_owner_revision(::uint64_t value) {
   _internal_set_owner_revision(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.owner_revision)
 }
 inline ::uint64_t TradeSellerCreditRecord::_internal_owner_revision() const {
@@ -13866,7 +13931,7 @@ inline void TradeSellerCreditRecord::set_allocated_owner_account(::std::string* 
 inline void TradeSellerCreditRecord::clear_ownership_changed() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ownership_changed_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
 }
 inline bool TradeSellerCreditRecord::ownership_changed() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerCreditRecord.ownership_changed)
@@ -13874,7 +13939,7 @@ inline bool TradeSellerCreditRecord::ownership_changed() const {
 }
 inline void TradeSellerCreditRecord::set_ownership_changed(bool value) {
   _internal_set_ownership_changed(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.ownership_changed)
 }
 inline bool TradeSellerCreditRecord::_internal_ownership_changed() const {
@@ -13890,7 +13955,7 @@ inline void TradeSellerCreditRecord::_internal_set_ownership_changed(bool value)
 inline void TradeSellerCreditRecord::clear_ownership_changed_at_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ownership_changed_at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint64_t TradeSellerCreditRecord::ownership_changed_at_ms() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerCreditRecord.ownership_changed_at_ms)
@@ -13898,7 +13963,7 @@ inline ::uint64_t TradeSellerCreditRecord::ownership_changed_at_ms() const {
 }
 inline void TradeSellerCreditRecord::set_ownership_changed_at_ms(::uint64_t value) {
   _internal_set_ownership_changed_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.ownership_changed_at_ms)
 }
 inline ::uint64_t TradeSellerCreditRecord::_internal_ownership_changed_at_ms() const {
@@ -13914,7 +13979,7 @@ inline void TradeSellerCreditRecord::_internal_set_ownership_changed_at_ms(::uin
 inline void TradeSellerCreditRecord::clear_epoch_started_at_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.epoch_started_at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint64_t TradeSellerCreditRecord::epoch_started_at_ms() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerCreditRecord.epoch_started_at_ms)
@@ -13922,7 +13987,7 @@ inline ::uint64_t TradeSellerCreditRecord::epoch_started_at_ms() const {
 }
 inline void TradeSellerCreditRecord::set_epoch_started_at_ms(::uint64_t value) {
   _internal_set_epoch_started_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.epoch_started_at_ms)
 }
 inline ::uint64_t TradeSellerCreditRecord::_internal_epoch_started_at_ms() const {
@@ -13938,7 +14003,7 @@ inline void TradeSellerCreditRecord::_internal_set_epoch_started_at_ms(::uint64_
 inline void TradeSellerCreditRecord::clear_completed_orders() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.completed_orders_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint64_t TradeSellerCreditRecord::completed_orders() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerCreditRecord.completed_orders)
@@ -13946,7 +14011,7 @@ inline ::uint64_t TradeSellerCreditRecord::completed_orders() const {
 }
 inline void TradeSellerCreditRecord::set_completed_orders(::uint64_t value) {
   _internal_set_completed_orders(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.completed_orders)
 }
 inline ::uint64_t TradeSellerCreditRecord::_internal_completed_orders() const {
@@ -13962,7 +14027,7 @@ inline void TradeSellerCreditRecord::_internal_set_completed_orders(::uint64_t v
 inline void TradeSellerCreditRecord::clear_positive_reviews() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.positive_reviews_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint64_t TradeSellerCreditRecord::positive_reviews() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerCreditRecord.positive_reviews)
@@ -13970,7 +14035,7 @@ inline ::uint64_t TradeSellerCreditRecord::positive_reviews() const {
 }
 inline void TradeSellerCreditRecord::set_positive_reviews(::uint64_t value) {
   _internal_set_positive_reviews(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.positive_reviews)
 }
 inline ::uint64_t TradeSellerCreditRecord::_internal_positive_reviews() const {
@@ -13986,7 +14051,7 @@ inline void TradeSellerCreditRecord::_internal_set_positive_reviews(::uint64_t v
 inline void TradeSellerCreditRecord::clear_neutral_reviews() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.neutral_reviews_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint64_t TradeSellerCreditRecord::neutral_reviews() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerCreditRecord.neutral_reviews)
@@ -13994,7 +14059,7 @@ inline ::uint64_t TradeSellerCreditRecord::neutral_reviews() const {
 }
 inline void TradeSellerCreditRecord::set_neutral_reviews(::uint64_t value) {
   _internal_set_neutral_reviews(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.neutral_reviews)
 }
 inline ::uint64_t TradeSellerCreditRecord::_internal_neutral_reviews() const {
@@ -14010,7 +14075,7 @@ inline void TradeSellerCreditRecord::_internal_set_neutral_reviews(::uint64_t va
 inline void TradeSellerCreditRecord::clear_negative_reviews() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.negative_reviews_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline ::uint64_t TradeSellerCreditRecord::negative_reviews() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerCreditRecord.negative_reviews)
@@ -14018,7 +14083,7 @@ inline ::uint64_t TradeSellerCreditRecord::negative_reviews() const {
 }
 inline void TradeSellerCreditRecord::set_negative_reviews(::uint64_t value) {
   _internal_set_negative_reviews(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.negative_reviews)
 }
 inline ::uint64_t TradeSellerCreditRecord::_internal_negative_reviews() const {
@@ -14034,7 +14099,7 @@ inline void TradeSellerCreditRecord::_internal_set_negative_reviews(::uint64_t v
 inline void TradeSellerCreditRecord::clear_violation_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.violation_count_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline ::uint64_t TradeSellerCreditRecord::violation_count() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerCreditRecord.violation_count)
@@ -14042,7 +14107,7 @@ inline ::uint64_t TradeSellerCreditRecord::violation_count() const {
 }
 inline void TradeSellerCreditRecord::set_violation_count(::uint64_t value) {
   _internal_set_violation_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.violation_count)
 }
 inline ::uint64_t TradeSellerCreditRecord::_internal_violation_count() const {
@@ -14058,7 +14123,7 @@ inline void TradeSellerCreditRecord::_internal_set_violation_count(::uint64_t va
 inline void TradeSellerCreditRecord::clear_env_credit_cleared() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.env_credit_cleared_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
 }
 inline bool TradeSellerCreditRecord::env_credit_cleared() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerCreditRecord.env_credit_cleared)
@@ -14066,7 +14131,7 @@ inline bool TradeSellerCreditRecord::env_credit_cleared() const {
 }
 inline void TradeSellerCreditRecord::set_env_credit_cleared(bool value) {
   _internal_set_env_credit_cleared(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.env_credit_cleared)
 }
 inline bool TradeSellerCreditRecord::_internal_env_credit_cleared() const {
@@ -14082,7 +14147,7 @@ inline void TradeSellerCreditRecord::_internal_set_env_credit_cleared(bool value
 inline void TradeSellerCreditRecord::clear_env_reset_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.env_reset_count_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
 }
 inline ::uint64_t TradeSellerCreditRecord::env_reset_count() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerCreditRecord.env_reset_count)
@@ -14090,7 +14155,7 @@ inline ::uint64_t TradeSellerCreditRecord::env_reset_count() const {
 }
 inline void TradeSellerCreditRecord::set_env_reset_count(::uint64_t value) {
   _internal_set_env_reset_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.env_reset_count)
 }
 inline ::uint64_t TradeSellerCreditRecord::_internal_env_reset_count() const {
@@ -14106,7 +14171,7 @@ inline void TradeSellerCreditRecord::_internal_set_env_reset_count(::uint64_t va
 inline void TradeSellerCreditRecord::clear_last_env_changed_at_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.last_env_changed_at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
 }
 inline ::uint64_t TradeSellerCreditRecord::last_env_changed_at_ms() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerCreditRecord.last_env_changed_at_ms)
@@ -14114,7 +14179,7 @@ inline ::uint64_t TradeSellerCreditRecord::last_env_changed_at_ms() const {
 }
 inline void TradeSellerCreditRecord::set_last_env_changed_at_ms(::uint64_t value) {
   _internal_set_last_env_changed_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.last_env_changed_at_ms)
 }
 inline ::uint64_t TradeSellerCreditRecord::_internal_last_env_changed_at_ms() const {
@@ -14190,75 +14255,11 @@ inline void TradeSellerCreditRecord::set_allocated_last_ip(::std::string* PROTOB
   // @@protoc_insertion_point(field_set_allocated:trade.TradeSellerCreditRecord.last_ip)
 }
 
-// string last_device_id = 16;
-inline void TradeSellerCreditRecord::clear_last_device_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.last_device_id_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-}
-inline const ::std::string& TradeSellerCreditRecord::last_device_id() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:trade.TradeSellerCreditRecord.last_device_id)
-  return _internal_last_device_id();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TradeSellerCreditRecord::set_last_device_id(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  _impl_.last_device_id_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.last_device_id)
-}
-inline ::std::string* PROTOBUF_NONNULL TradeSellerCreditRecord::mutable_last_device_id()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  ::std::string* _s = _internal_mutable_last_device_id();
-  // @@protoc_insertion_point(field_mutable:trade.TradeSellerCreditRecord.last_device_id)
-  return _s;
-}
-inline const ::std::string& TradeSellerCreditRecord::_internal_last_device_id() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.last_device_id_.Get();
-}
-inline void TradeSellerCreditRecord::_internal_set_last_device_id(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.last_device_id_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TradeSellerCreditRecord::_internal_mutable_last_device_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.last_device_id_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TradeSellerCreditRecord::release_last_device_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:trade.TradeSellerCreditRecord.last_device_id)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-  auto* released = _impl_.last_device_id_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.last_device_id_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TradeSellerCreditRecord::set_allocated_last_device_id(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-  }
-  _impl_.last_device_id_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.last_device_id_.IsDefault()) {
-    _impl_.last_device_id_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:trade.TradeSellerCreditRecord.last_device_id)
-}
-
 // string known_devices_json = 17;
 inline void TradeSellerCreditRecord::clear_known_devices_json() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.known_devices_json_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline const ::std::string& TradeSellerCreditRecord::known_devices_json() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -14268,13 +14269,13 @@ inline const ::std::string& TradeSellerCreditRecord::known_devices_json() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TradeSellerCreditRecord::set_known_devices_json(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   _impl_.known_devices_json_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.known_devices_json)
 }
 inline ::std::string* PROTOBUF_NONNULL TradeSellerCreditRecord::mutable_known_devices_json()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   ::std::string* _s = _internal_mutable_known_devices_json();
   // @@protoc_insertion_point(field_mutable:trade.TradeSellerCreditRecord.known_devices_json)
   return _s;
@@ -14294,10 +14295,10 @@ inline ::std::string* PROTOBUF_NONNULL TradeSellerCreditRecord::_internal_mutabl
 inline ::std::string* PROTOBUF_NULLABLE TradeSellerCreditRecord::release_known_devices_json() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:trade.TradeSellerCreditRecord.known_devices_json)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   auto* released = _impl_.known_devices_json_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.known_devices_json_.Set("", GetArena());
@@ -14307,9 +14308,9 @@ inline ::std::string* PROTOBUF_NULLABLE TradeSellerCreditRecord::release_known_d
 inline void TradeSellerCreditRecord::set_allocated_known_devices_json(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   }
   _impl_.known_devices_json_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.known_devices_json_.IsDefault()) {
@@ -14322,7 +14323,7 @@ inline void TradeSellerCreditRecord::set_allocated_known_devices_json(::std::str
 inline void TradeSellerCreditRecord::clear_credit_score() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.credit_score_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
 }
 inline ::uint32_t TradeSellerCreditRecord::credit_score() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerCreditRecord.credit_score)
@@ -14330,7 +14331,7 @@ inline ::uint32_t TradeSellerCreditRecord::credit_score() const {
 }
 inline void TradeSellerCreditRecord::set_credit_score(::uint32_t value) {
   _internal_set_credit_score(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.credit_score)
 }
 inline ::uint32_t TradeSellerCreditRecord::_internal_credit_score() const {
@@ -14346,7 +14347,7 @@ inline void TradeSellerCreditRecord::_internal_set_credit_score(::uint32_t value
 inline void TradeSellerCreditRecord::clear_star_rating_tenths() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.star_rating_tenths_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
 }
 inline ::uint32_t TradeSellerCreditRecord::star_rating_tenths() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerCreditRecord.star_rating_tenths)
@@ -14354,7 +14355,7 @@ inline ::uint32_t TradeSellerCreditRecord::star_rating_tenths() const {
 }
 inline void TradeSellerCreditRecord::set_star_rating_tenths(::uint32_t value) {
   _internal_set_star_rating_tenths(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.star_rating_tenths)
 }
 inline ::uint32_t TradeSellerCreditRecord::_internal_star_rating_tenths() const {
@@ -14370,7 +14371,7 @@ inline void TradeSellerCreditRecord::_internal_set_star_rating_tenths(::uint32_t
 inline void TradeSellerCreditRecord::clear_positive_rate_bps() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.positive_rate_bps_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
 }
 inline ::uint32_t TradeSellerCreditRecord::positive_rate_bps() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerCreditRecord.positive_rate_bps)
@@ -14378,7 +14379,7 @@ inline ::uint32_t TradeSellerCreditRecord::positive_rate_bps() const {
 }
 inline void TradeSellerCreditRecord::set_positive_rate_bps(::uint32_t value) {
   _internal_set_positive_rate_bps(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.positive_rate_bps)
 }
 inline ::uint32_t TradeSellerCreditRecord::_internal_positive_rate_bps() const {
@@ -14394,7 +14395,7 @@ inline void TradeSellerCreditRecord::_internal_set_positive_rate_bps(::uint32_t 
 inline void TradeSellerCreditRecord::clear_risk_tier() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.risk_tier_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline const ::std::string& TradeSellerCreditRecord::risk_tier() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -14404,13 +14405,13 @@ inline const ::std::string& TradeSellerCreditRecord::risk_tier() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TradeSellerCreditRecord::set_risk_tier(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   _impl_.risk_tier_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.risk_tier)
 }
 inline ::std::string* PROTOBUF_NONNULL TradeSellerCreditRecord::mutable_risk_tier()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   ::std::string* _s = _internal_mutable_risk_tier();
   // @@protoc_insertion_point(field_mutable:trade.TradeSellerCreditRecord.risk_tier)
   return _s;
@@ -14430,10 +14431,10 @@ inline ::std::string* PROTOBUF_NONNULL TradeSellerCreditRecord::_internal_mutabl
 inline ::std::string* PROTOBUF_NULLABLE TradeSellerCreditRecord::release_risk_tier() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:trade.TradeSellerCreditRecord.risk_tier)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   auto* released = _impl_.risk_tier_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.risk_tier_.Set("", GetArena());
@@ -14443,9 +14444,9 @@ inline ::std::string* PROTOBUF_NULLABLE TradeSellerCreditRecord::release_risk_ti
 inline void TradeSellerCreditRecord::set_allocated_risk_tier(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   }
   _impl_.risk_tier_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.risk_tier_.IsDefault()) {
@@ -14458,7 +14459,7 @@ inline void TradeSellerCreditRecord::set_allocated_risk_tier(::std::string* PROT
 inline void TradeSellerCreditRecord::clear_updated_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.updated_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
 }
 inline ::uint64_t TradeSellerCreditRecord::updated_ms() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerCreditRecord.updated_ms)
@@ -14466,7 +14467,7 @@ inline ::uint64_t TradeSellerCreditRecord::updated_ms() const {
 }
 inline void TradeSellerCreditRecord::set_updated_ms(::uint64_t value) {
   _internal_set_updated_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.updated_ms)
 }
 inline ::uint64_t TradeSellerCreditRecord::_internal_updated_ms() const {
@@ -14478,197 +14479,137 @@ inline void TradeSellerCreditRecord::_internal_set_updated_ms(::uint64_t value) 
   _impl_.updated_ms_ = value;
 }
 
-// -------------------------------------------------------------------
-
-// TradeSellerCompletedOrderRecord
-
-// uint64 record_id = 1;
-inline void TradeSellerCompletedOrderRecord::clear_record_id() {
+// string known_networks_json = 23;
+inline void TradeSellerCreditRecord::clear_known_networks_json() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.record_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  _impl_.known_networks_json_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
-inline ::uint64_t TradeSellerCompletedOrderRecord::record_id() const {
-  // @@protoc_insertion_point(field_get:trade.TradeSellerCompletedOrderRecord.record_id)
-  return _internal_record_id();
-}
-inline void TradeSellerCompletedOrderRecord::set_record_id(::uint64_t value) {
-  _internal_set_record_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  // @@protoc_insertion_point(field_set:trade.TradeSellerCompletedOrderRecord.record_id)
-}
-inline ::uint64_t TradeSellerCompletedOrderRecord::_internal_record_id() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.record_id_;
-}
-inline void TradeSellerCompletedOrderRecord::_internal_set_record_id(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.record_id_ = value;
-}
-
-// string order_id = 2;
-inline void TradeSellerCompletedOrderRecord::clear_order_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.order_id_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& TradeSellerCompletedOrderRecord::order_id() const
+inline const ::std::string& TradeSellerCreditRecord::known_networks_json() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:trade.TradeSellerCompletedOrderRecord.order_id)
-  return _internal_order_id();
+  // @@protoc_insertion_point(field_get:trade.TradeSellerCreditRecord.known_networks_json)
+  return _internal_known_networks_json();
 }
 template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TradeSellerCompletedOrderRecord::set_order_id(Arg_&& arg, Args_... args) {
+PROTOBUF_ALWAYS_INLINE void TradeSellerCreditRecord::set_known_networks_json(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.order_id_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:trade.TradeSellerCompletedOrderRecord.order_id)
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  _impl_.known_networks_json_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.known_networks_json)
 }
-inline ::std::string* PROTOBUF_NONNULL TradeSellerCompletedOrderRecord::mutable_order_id()
+inline ::std::string* PROTOBUF_NONNULL TradeSellerCreditRecord::mutable_known_networks_json()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_order_id();
-  // @@protoc_insertion_point(field_mutable:trade.TradeSellerCompletedOrderRecord.order_id)
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ::std::string* _s = _internal_mutable_known_networks_json();
+  // @@protoc_insertion_point(field_mutable:trade.TradeSellerCreditRecord.known_networks_json)
   return _s;
 }
-inline const ::std::string& TradeSellerCompletedOrderRecord::_internal_order_id() const {
+inline const ::std::string& TradeSellerCreditRecord::_internal_known_networks_json() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.order_id_.Get();
+  return _impl_.known_networks_json_.Get();
 }
-inline void TradeSellerCompletedOrderRecord::_internal_set_order_id(const ::std::string& value) {
+inline void TradeSellerCreditRecord::_internal_set_known_networks_json(const ::std::string& value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.order_id_.Set(value, GetArena());
+  _impl_.known_networks_json_.Set(value, GetArena());
 }
-inline ::std::string* PROTOBUF_NONNULL TradeSellerCompletedOrderRecord::_internal_mutable_order_id() {
+inline ::std::string* PROTOBUF_NONNULL TradeSellerCreditRecord::_internal_mutable_known_networks_json() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.order_id_.Mutable( GetArena());
+  return _impl_.known_networks_json_.Mutable( GetArena());
 }
-inline ::std::string* PROTOBUF_NULLABLE TradeSellerCompletedOrderRecord::release_order_id() {
+inline ::std::string* PROTOBUF_NULLABLE TradeSellerCreditRecord::release_known_networks_json() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:trade.TradeSellerCompletedOrderRecord.order_id)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
+  // @@protoc_insertion_point(field_release:trade.TradeSellerCreditRecord.known_networks_json)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.order_id_.Release();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  auto* released = _impl_.known_networks_json_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.order_id_.Set("", GetArena());
+    _impl_.known_networks_json_.Set("", GetArena());
   }
   return released;
 }
-inline void TradeSellerCompletedOrderRecord::set_allocated_order_id(::std::string* PROTOBUF_NULLABLE value) {
+inline void TradeSellerCreditRecord::set_allocated_known_networks_json(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
   }
-  _impl_.order_id_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.order_id_.IsDefault()) {
-    _impl_.order_id_.Set("", GetArena());
+  _impl_.known_networks_json_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.known_networks_json_.IsDefault()) {
+    _impl_.known_networks_json_.Set("", GetArena());
   }
-  // @@protoc_insertion_point(field_set_allocated:trade.TradeSellerCompletedOrderRecord.order_id)
+  // @@protoc_insertion_point(field_set_allocated:trade.TradeSellerCreditRecord.known_networks_json)
 }
 
-// uint64 seller_player_id = 3;
-inline void TradeSellerCompletedOrderRecord::clear_seller_player_id() {
+// string cleared_credit_json = 24;
+inline void TradeSellerCreditRecord::clear_cleared_credit_json() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.seller_player_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  _impl_.cleared_credit_json_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
-inline ::uint64_t TradeSellerCompletedOrderRecord::seller_player_id() const {
-  // @@protoc_insertion_point(field_get:trade.TradeSellerCompletedOrderRecord.seller_player_id)
-  return _internal_seller_player_id();
+inline const ::std::string& TradeSellerCreditRecord::cleared_credit_json() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:trade.TradeSellerCreditRecord.cleared_credit_json)
+  return _internal_cleared_credit_json();
 }
-inline void TradeSellerCompletedOrderRecord::set_seller_player_id(::uint64_t value) {
-  _internal_set_seller_player_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  // @@protoc_insertion_point(field_set:trade.TradeSellerCompletedOrderRecord.seller_player_id)
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void TradeSellerCreditRecord::set_cleared_credit_json(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  _impl_.cleared_credit_json_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:trade.TradeSellerCreditRecord.cleared_credit_json)
 }
-inline ::uint64_t TradeSellerCompletedOrderRecord::_internal_seller_player_id() const {
+inline ::std::string* PROTOBUF_NONNULL TradeSellerCreditRecord::mutable_cleared_credit_json()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ::std::string* _s = _internal_mutable_cleared_credit_json();
+  // @@protoc_insertion_point(field_mutable:trade.TradeSellerCreditRecord.cleared_credit_json)
+  return _s;
+}
+inline const ::std::string& TradeSellerCreditRecord::_internal_cleared_credit_json() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.seller_player_id_;
+  return _impl_.cleared_credit_json_.Get();
 }
-inline void TradeSellerCompletedOrderRecord::_internal_set_seller_player_id(::uint64_t value) {
+inline void TradeSellerCreditRecord::_internal_set_cleared_credit_json(const ::std::string& value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.seller_player_id_ = value;
+  _impl_.cleared_credit_json_.Set(value, GetArena());
 }
-
-// uint64 owner_revision = 4;
-inline void TradeSellerCompletedOrderRecord::clear_owner_revision() {
+inline ::std::string* PROTOBUF_NONNULL TradeSellerCreditRecord::_internal_mutable_cleared_credit_json() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.owner_revision_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  return _impl_.cleared_credit_json_.Mutable( GetArena());
 }
-inline ::uint64_t TradeSellerCompletedOrderRecord::owner_revision() const {
-  // @@protoc_insertion_point(field_get:trade.TradeSellerCompletedOrderRecord.owner_revision)
-  return _internal_owner_revision();
-}
-inline void TradeSellerCompletedOrderRecord::set_owner_revision(::uint64_t value) {
-  _internal_set_owner_revision(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  // @@protoc_insertion_point(field_set:trade.TradeSellerCompletedOrderRecord.owner_revision)
-}
-inline ::uint64_t TradeSellerCompletedOrderRecord::_internal_owner_revision() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.owner_revision_;
-}
-inline void TradeSellerCompletedOrderRecord::_internal_set_owner_revision(::uint64_t value) {
+inline ::std::string* PROTOBUF_NULLABLE TradeSellerCreditRecord::release_cleared_credit_json() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.owner_revision_ = value;
+  // @@protoc_insertion_point(field_release:trade.TradeSellerCreditRecord.cleared_credit_json)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000020U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  auto* released = _impl_.cleared_credit_json_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.cleared_credit_json_.Set("", GetArena());
+  }
+  return released;
 }
-
-// uint64 created_ms = 5;
-inline void TradeSellerCompletedOrderRecord::clear_created_ms() {
+inline void TradeSellerCreditRecord::set_allocated_cleared_credit_json(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.created_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-}
-inline ::uint64_t TradeSellerCompletedOrderRecord::created_ms() const {
-  // @@protoc_insertion_point(field_get:trade.TradeSellerCompletedOrderRecord.created_ms)
-  return _internal_created_ms();
-}
-inline void TradeSellerCompletedOrderRecord::set_created_ms(::uint64_t value) {
-  _internal_set_created_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  // @@protoc_insertion_point(field_set:trade.TradeSellerCompletedOrderRecord.created_ms)
-}
-inline ::uint64_t TradeSellerCompletedOrderRecord::_internal_created_ms() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.created_ms_;
-}
-inline void TradeSellerCompletedOrderRecord::_internal_set_created_ms(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.created_ms_ = value;
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  }
+  _impl_.cleared_credit_json_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.cleared_credit_json_.IsDefault()) {
+    _impl_.cleared_credit_json_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:trade.TradeSellerCreditRecord.cleared_credit_json)
 }
 
 // -------------------------------------------------------------------
 
 // TradeSellerReviewRecord
-
-// uint64 review_id = 1;
-inline void TradeSellerReviewRecord::clear_review_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.review_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
-}
-inline ::uint64_t TradeSellerReviewRecord::review_id() const {
-  // @@protoc_insertion_point(field_get:trade.TradeSellerReviewRecord.review_id)
-  return _internal_review_id();
-}
-inline void TradeSellerReviewRecord::set_review_id(::uint64_t value) {
-  _internal_set_review_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
-  // @@protoc_insertion_point(field_set:trade.TradeSellerReviewRecord.review_id)
-}
-inline ::uint64_t TradeSellerReviewRecord::_internal_review_id() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.review_id_;
-}
-inline void TradeSellerReviewRecord::_internal_set_review_id(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.review_id_ = value;
-}
 
 // string order_id = 2;
 inline void TradeSellerReviewRecord::clear_order_id() {
@@ -14738,7 +14679,7 @@ inline void TradeSellerReviewRecord::set_allocated_order_id(::std::string* PROTO
 inline void TradeSellerReviewRecord::clear_seller_player_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.seller_player_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint64_t TradeSellerReviewRecord::seller_player_id() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerReviewRecord.seller_player_id)
@@ -14746,7 +14687,7 @@ inline ::uint64_t TradeSellerReviewRecord::seller_player_id() const {
 }
 inline void TradeSellerReviewRecord::set_seller_player_id(::uint64_t value) {
   _internal_set_seller_player_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerReviewRecord.seller_player_id)
 }
 inline ::uint64_t TradeSellerReviewRecord::_internal_seller_player_id() const {
@@ -14762,7 +14703,7 @@ inline void TradeSellerReviewRecord::_internal_set_seller_player_id(::uint64_t v
 inline void TradeSellerReviewRecord::clear_seller_owner_revision() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.seller_owner_revision_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint64_t TradeSellerReviewRecord::seller_owner_revision() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerReviewRecord.seller_owner_revision)
@@ -14770,7 +14711,7 @@ inline ::uint64_t TradeSellerReviewRecord::seller_owner_revision() const {
 }
 inline void TradeSellerReviewRecord::set_seller_owner_revision(::uint64_t value) {
   _internal_set_seller_owner_revision(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerReviewRecord.seller_owner_revision)
 }
 inline ::uint64_t TradeSellerReviewRecord::_internal_seller_owner_revision() const {
@@ -14786,7 +14727,7 @@ inline void TradeSellerReviewRecord::_internal_set_seller_owner_revision(::uint6
 inline void TradeSellerReviewRecord::clear_buyer_player_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.buyer_player_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint64_t TradeSellerReviewRecord::buyer_player_id() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerReviewRecord.buyer_player_id)
@@ -14794,7 +14735,7 @@ inline ::uint64_t TradeSellerReviewRecord::buyer_player_id() const {
 }
 inline void TradeSellerReviewRecord::set_buyer_player_id(::uint64_t value) {
   _internal_set_buyer_player_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerReviewRecord.buyer_player_id)
 }
 inline ::uint64_t TradeSellerReviewRecord::_internal_buyer_player_id() const {
@@ -15002,7 +14943,7 @@ inline void TradeSellerReviewRecord::set_allocated_buyer_device_id(::std::string
 inline void TradeSellerReviewRecord::clear_rating() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rating_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t TradeSellerReviewRecord::rating() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerReviewRecord.rating)
@@ -15010,7 +14951,7 @@ inline ::uint32_t TradeSellerReviewRecord::rating() const {
 }
 inline void TradeSellerReviewRecord::set_rating(::uint32_t value) {
   _internal_set_rating(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerReviewRecord.rating)
 }
 inline ::uint32_t TradeSellerReviewRecord::_internal_rating() const {
@@ -15026,7 +14967,7 @@ inline void TradeSellerReviewRecord::_internal_set_rating(::uint32_t value) {
 inline void TradeSellerReviewRecord::clear_counted_for_score() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.counted_for_score_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline bool TradeSellerReviewRecord::counted_for_score() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerReviewRecord.counted_for_score)
@@ -15034,7 +14975,7 @@ inline bool TradeSellerReviewRecord::counted_for_score() const {
 }
 inline void TradeSellerReviewRecord::set_counted_for_score(bool value) {
   _internal_set_counted_for_score(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerReviewRecord.counted_for_score)
 }
 inline bool TradeSellerReviewRecord::_internal_counted_for_score() const {
@@ -15114,7 +15055,7 @@ inline void TradeSellerReviewRecord::set_allocated_comment(::std::string* PROTOB
 inline void TradeSellerReviewRecord::clear_created_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.created_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint64_t TradeSellerReviewRecord::created_ms() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerReviewRecord.created_ms)
@@ -15122,7 +15063,7 @@ inline ::uint64_t TradeSellerReviewRecord::created_ms() const {
 }
 inline void TradeSellerReviewRecord::set_created_ms(::uint64_t value) {
   _internal_set_created_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerReviewRecord.created_ms)
 }
 inline ::uint64_t TradeSellerReviewRecord::_internal_created_ms() const {
@@ -15138,163 +15079,11 @@ inline void TradeSellerReviewRecord::_internal_set_created_ms(::uint64_t value) 
 
 // TradeSellerViolationRecord
 
-// uint64 violation_id = 1;
-inline void TradeSellerViolationRecord::clear_violation_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.violation_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-}
-inline ::uint64_t TradeSellerViolationRecord::violation_id() const {
-  // @@protoc_insertion_point(field_get:trade.TradeSellerViolationRecord.violation_id)
-  return _internal_violation_id();
-}
-inline void TradeSellerViolationRecord::set_violation_id(::uint64_t value) {
-  _internal_set_violation_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  // @@protoc_insertion_point(field_set:trade.TradeSellerViolationRecord.violation_id)
-}
-inline ::uint64_t TradeSellerViolationRecord::_internal_violation_id() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.violation_id_;
-}
-inline void TradeSellerViolationRecord::_internal_set_violation_id(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.violation_id_ = value;
-}
-
-// string case_id = 2;
-inline void TradeSellerViolationRecord::clear_case_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.case_id_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& TradeSellerViolationRecord::case_id() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:trade.TradeSellerViolationRecord.case_id)
-  return _internal_case_id();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TradeSellerViolationRecord::set_case_id(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.case_id_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:trade.TradeSellerViolationRecord.case_id)
-}
-inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::mutable_case_id()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_case_id();
-  // @@protoc_insertion_point(field_mutable:trade.TradeSellerViolationRecord.case_id)
-  return _s;
-}
-inline const ::std::string& TradeSellerViolationRecord::_internal_case_id() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.case_id_.Get();
-}
-inline void TradeSellerViolationRecord::_internal_set_case_id(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.case_id_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::_internal_mutable_case_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.case_id_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TradeSellerViolationRecord::release_case_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:trade.TradeSellerViolationRecord.case_id)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.case_id_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.case_id_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TradeSellerViolationRecord::set_allocated_case_id(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.case_id_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.case_id_.IsDefault()) {
-    _impl_.case_id_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:trade.TradeSellerViolationRecord.case_id)
-}
-
-// string order_id = 3;
-inline void TradeSellerViolationRecord::clear_order_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.order_id_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& TradeSellerViolationRecord::order_id() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:trade.TradeSellerViolationRecord.order_id)
-  return _internal_order_id();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TradeSellerViolationRecord::set_order_id(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.order_id_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:trade.TradeSellerViolationRecord.order_id)
-}
-inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::mutable_order_id()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_order_id();
-  // @@protoc_insertion_point(field_mutable:trade.TradeSellerViolationRecord.order_id)
-  return _s;
-}
-inline const ::std::string& TradeSellerViolationRecord::_internal_order_id() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.order_id_.Get();
-}
-inline void TradeSellerViolationRecord::_internal_set_order_id(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.order_id_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::_internal_mutable_order_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.order_id_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TradeSellerViolationRecord::release_order_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:trade.TradeSellerViolationRecord.order_id)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.order_id_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.order_id_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TradeSellerViolationRecord::set_allocated_order_id(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.order_id_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.order_id_.IsDefault()) {
-    _impl_.order_id_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:trade.TradeSellerViolationRecord.order_id)
-}
-
 // uint64 seller_player_id = 4;
 inline void TradeSellerViolationRecord::clear_seller_player_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.seller_player_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint64_t TradeSellerViolationRecord::seller_player_id() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerViolationRecord.seller_player_id)
@@ -15302,7 +15091,7 @@ inline ::uint64_t TradeSellerViolationRecord::seller_player_id() const {
 }
 inline void TradeSellerViolationRecord::set_seller_player_id(::uint64_t value) {
   _internal_set_seller_player_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerViolationRecord.seller_player_id)
 }
 inline ::uint64_t TradeSellerViolationRecord::_internal_seller_player_id() const {
@@ -15318,7 +15107,7 @@ inline void TradeSellerViolationRecord::_internal_set_seller_player_id(::uint64_
 inline void TradeSellerViolationRecord::clear_seller_owner_revision() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.seller_owner_revision_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint64_t TradeSellerViolationRecord::seller_owner_revision() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerViolationRecord.seller_owner_revision)
@@ -15326,7 +15115,7 @@ inline ::uint64_t TradeSellerViolationRecord::seller_owner_revision() const {
 }
 inline void TradeSellerViolationRecord::set_seller_owner_revision(::uint64_t value) {
   _internal_set_seller_owner_revision(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerViolationRecord.seller_owner_revision)
 }
 inline ::uint64_t TradeSellerViolationRecord::_internal_seller_owner_revision() const {
@@ -15342,7 +15131,7 @@ inline void TradeSellerViolationRecord::_internal_set_seller_owner_revision(::ui
 inline void TradeSellerViolationRecord::clear_seller_account() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.seller_account_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline const ::std::string& TradeSellerViolationRecord::seller_account() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -15352,13 +15141,13 @@ inline const ::std::string& TradeSellerViolationRecord::seller_account() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TradeSellerViolationRecord::set_seller_account(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   _impl_.seller_account_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:trade.TradeSellerViolationRecord.seller_account)
 }
 inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::mutable_seller_account()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   ::std::string* _s = _internal_mutable_seller_account();
   // @@protoc_insertion_point(field_mutable:trade.TradeSellerViolationRecord.seller_account)
   return _s;
@@ -15378,10 +15167,10 @@ inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::_internal_mut
 inline ::std::string* PROTOBUF_NULLABLE TradeSellerViolationRecord::release_seller_account() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:trade.TradeSellerViolationRecord.seller_account)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   auto* released = _impl_.seller_account_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.seller_account_.Set("", GetArena());
@@ -15391,9 +15180,9 @@ inline ::std::string* PROTOBUF_NULLABLE TradeSellerViolationRecord::release_sell
 inline void TradeSellerViolationRecord::set_allocated_seller_account(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   }
   _impl_.seller_account_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.seller_account_.IsDefault()) {
@@ -15406,7 +15195,7 @@ inline void TradeSellerViolationRecord::set_allocated_seller_account(::std::stri
 inline void TradeSellerViolationRecord::clear_reason() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.reason_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline const ::std::string& TradeSellerViolationRecord::reason() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -15416,13 +15205,13 @@ inline const ::std::string& TradeSellerViolationRecord::reason() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TradeSellerViolationRecord::set_reason(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   _impl_.reason_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:trade.TradeSellerViolationRecord.reason)
 }
 inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::mutable_reason()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   ::std::string* _s = _internal_mutable_reason();
   // @@protoc_insertion_point(field_mutable:trade.TradeSellerViolationRecord.reason)
   return _s;
@@ -15442,10 +15231,10 @@ inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::_internal_mut
 inline ::std::string* PROTOBUF_NULLABLE TradeSellerViolationRecord::release_reason() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:trade.TradeSellerViolationRecord.reason)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   auto* released = _impl_.reason_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.reason_.Set("", GetArena());
@@ -15455,9 +15244,9 @@ inline ::std::string* PROTOBUF_NULLABLE TradeSellerViolationRecord::release_reas
 inline void TradeSellerViolationRecord::set_allocated_reason(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   }
   _impl_.reason_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.reason_.IsDefault()) {
@@ -15470,7 +15259,7 @@ inline void TradeSellerViolationRecord::set_allocated_reason(::std::string* PROT
 inline void TradeSellerViolationRecord::clear_recorded_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.recorded_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint64_t TradeSellerViolationRecord::recorded_ms() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerViolationRecord.recorded_ms)
@@ -15478,7 +15267,7 @@ inline ::uint64_t TradeSellerViolationRecord::recorded_ms() const {
 }
 inline void TradeSellerViolationRecord::set_recorded_ms(::uint64_t value) {
   _internal_set_recorded_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerViolationRecord.recorded_ms)
 }
 inline ::uint64_t TradeSellerViolationRecord::_internal_recorded_ms() const {
@@ -15488,6 +15277,502 @@ inline ::uint64_t TradeSellerViolationRecord::_internal_recorded_ms() const {
 inline void TradeSellerViolationRecord::_internal_set_recorded_ms(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.recorded_ms_ = value;
+}
+
+// uint64 commerce_id = 9;
+inline void TradeSellerViolationRecord::clear_commerce_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.commerce_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+}
+inline ::uint64_t TradeSellerViolationRecord::commerce_id() const {
+  // @@protoc_insertion_point(field_get:trade.TradeSellerViolationRecord.commerce_id)
+  return _internal_commerce_id();
+}
+inline void TradeSellerViolationRecord::set_commerce_id(::uint64_t value) {
+  _internal_set_commerce_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  // @@protoc_insertion_point(field_set:trade.TradeSellerViolationRecord.commerce_id)
+}
+inline ::uint64_t TradeSellerViolationRecord::_internal_commerce_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.commerce_id_;
+}
+inline void TradeSellerViolationRecord::_internal_set_commerce_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.commerce_id_ = value;
+}
+
+// string operator = 10;
+inline void TradeSellerViolationRecord::clear_operator_() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.operator__.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline const ::std::string& TradeSellerViolationRecord::operator_() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:trade.TradeSellerViolationRecord.operator)
+  return _internal_operator_();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void TradeSellerViolationRecord::set_operator_(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  _impl_.operator__.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:trade.TradeSellerViolationRecord.operator)
+}
+inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::mutable_operator_()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ::std::string* _s = _internal_mutable_operator_();
+  // @@protoc_insertion_point(field_mutable:trade.TradeSellerViolationRecord.operator)
+  return _s;
+}
+inline const ::std::string& TradeSellerViolationRecord::_internal_operator_() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.operator__.Get();
+}
+inline void TradeSellerViolationRecord::_internal_set_operator_(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.operator__.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::_internal_mutable_operator_() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.operator__.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE TradeSellerViolationRecord::release_operator_() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:trade.TradeSellerViolationRecord.operator)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  auto* released = _impl_.operator__.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.operator__.Set("", GetArena());
+  }
+  return released;
+}
+inline void TradeSellerViolationRecord::set_allocated_operator_(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  }
+  _impl_.operator__.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.operator__.IsDefault()) {
+    _impl_.operator__.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:trade.TradeSellerViolationRecord.operator)
+}
+
+// string approver = 11;
+inline void TradeSellerViolationRecord::clear_approver() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.approver_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline const ::std::string& TradeSellerViolationRecord::approver() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:trade.TradeSellerViolationRecord.approver)
+  return _internal_approver();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void TradeSellerViolationRecord::set_approver(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  _impl_.approver_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:trade.TradeSellerViolationRecord.approver)
+}
+inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::mutable_approver()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ::std::string* _s = _internal_mutable_approver();
+  // @@protoc_insertion_point(field_mutable:trade.TradeSellerViolationRecord.approver)
+  return _s;
+}
+inline const ::std::string& TradeSellerViolationRecord::_internal_approver() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.approver_.Get();
+}
+inline void TradeSellerViolationRecord::_internal_set_approver(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.approver_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::_internal_mutable_approver() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.approver_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE TradeSellerViolationRecord::release_approver() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:trade.TradeSellerViolationRecord.approver)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  auto* released = _impl_.approver_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.approver_.Set("", GetArena());
+  }
+  return released;
+}
+inline void TradeSellerViolationRecord::set_allocated_approver(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  }
+  _impl_.approver_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.approver_.IsDefault()) {
+    _impl_.approver_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:trade.TradeSellerViolationRecord.approver)
+}
+
+// string approval_id = 12;
+inline void TradeSellerViolationRecord::clear_approval_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.approval_id_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline const ::std::string& TradeSellerViolationRecord::approval_id() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:trade.TradeSellerViolationRecord.approval_id)
+  return _internal_approval_id();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void TradeSellerViolationRecord::set_approval_id(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  _impl_.approval_id_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:trade.TradeSellerViolationRecord.approval_id)
+}
+inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::mutable_approval_id()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ::std::string* _s = _internal_mutable_approval_id();
+  // @@protoc_insertion_point(field_mutable:trade.TradeSellerViolationRecord.approval_id)
+  return _s;
+}
+inline const ::std::string& TradeSellerViolationRecord::_internal_approval_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.approval_id_.Get();
+}
+inline void TradeSellerViolationRecord::_internal_set_approval_id(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.approval_id_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::_internal_mutable_approval_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.approval_id_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE TradeSellerViolationRecord::release_approval_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:trade.TradeSellerViolationRecord.approval_id)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  auto* released = _impl_.approval_id_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.approval_id_.Set("", GetArena());
+  }
+  return released;
+}
+inline void TradeSellerViolationRecord::set_allocated_approval_id(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  }
+  _impl_.approval_id_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.approval_id_.IsDefault()) {
+    _impl_.approval_id_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:trade.TradeSellerViolationRecord.approval_id)
+}
+
+// uint64 revoked_ms = 13;
+inline void TradeSellerViolationRecord::clear_revoked_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoked_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+}
+inline ::uint64_t TradeSellerViolationRecord::revoked_ms() const {
+  // @@protoc_insertion_point(field_get:trade.TradeSellerViolationRecord.revoked_ms)
+  return _internal_revoked_ms();
+}
+inline void TradeSellerViolationRecord::set_revoked_ms(::uint64_t value) {
+  _internal_set_revoked_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  // @@protoc_insertion_point(field_set:trade.TradeSellerViolationRecord.revoked_ms)
+}
+inline ::uint64_t TradeSellerViolationRecord::_internal_revoked_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.revoked_ms_;
+}
+inline void TradeSellerViolationRecord::_internal_set_revoked_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoked_ms_ = value;
+}
+
+// string revoke_reason = 14;
+inline void TradeSellerViolationRecord::clear_revoke_reason() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoke_reason_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+}
+inline const ::std::string& TradeSellerViolationRecord::revoke_reason() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:trade.TradeSellerViolationRecord.revoke_reason)
+  return _internal_revoke_reason();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void TradeSellerViolationRecord::set_revoke_reason(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  _impl_.revoke_reason_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:trade.TradeSellerViolationRecord.revoke_reason)
+}
+inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::mutable_revoke_reason()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ::std::string* _s = _internal_mutable_revoke_reason();
+  // @@protoc_insertion_point(field_mutable:trade.TradeSellerViolationRecord.revoke_reason)
+  return _s;
+}
+inline const ::std::string& TradeSellerViolationRecord::_internal_revoke_reason() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.revoke_reason_.Get();
+}
+inline void TradeSellerViolationRecord::_internal_set_revoke_reason(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoke_reason_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::_internal_mutable_revoke_reason() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.revoke_reason_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE TradeSellerViolationRecord::release_revoke_reason() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:trade.TradeSellerViolationRecord.revoke_reason)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000020U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  auto* released = _impl_.revoke_reason_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.revoke_reason_.Set("", GetArena());
+  }
+  return released;
+}
+inline void TradeSellerViolationRecord::set_allocated_revoke_reason(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  }
+  _impl_.revoke_reason_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.revoke_reason_.IsDefault()) {
+    _impl_.revoke_reason_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:trade.TradeSellerViolationRecord.revoke_reason)
+}
+
+// string revoke_operator = 15;
+inline void TradeSellerViolationRecord::clear_revoke_operator() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoke_operator_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+}
+inline const ::std::string& TradeSellerViolationRecord::revoke_operator() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:trade.TradeSellerViolationRecord.revoke_operator)
+  return _internal_revoke_operator();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void TradeSellerViolationRecord::set_revoke_operator(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  _impl_.revoke_operator_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:trade.TradeSellerViolationRecord.revoke_operator)
+}
+inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::mutable_revoke_operator()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ::std::string* _s = _internal_mutable_revoke_operator();
+  // @@protoc_insertion_point(field_mutable:trade.TradeSellerViolationRecord.revoke_operator)
+  return _s;
+}
+inline const ::std::string& TradeSellerViolationRecord::_internal_revoke_operator() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.revoke_operator_.Get();
+}
+inline void TradeSellerViolationRecord::_internal_set_revoke_operator(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoke_operator_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::_internal_mutable_revoke_operator() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.revoke_operator_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE TradeSellerViolationRecord::release_revoke_operator() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:trade.TradeSellerViolationRecord.revoke_operator)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000040U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  auto* released = _impl_.revoke_operator_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.revoke_operator_.Set("", GetArena());
+  }
+  return released;
+}
+inline void TradeSellerViolationRecord::set_allocated_revoke_operator(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  }
+  _impl_.revoke_operator_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.revoke_operator_.IsDefault()) {
+    _impl_.revoke_operator_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:trade.TradeSellerViolationRecord.revoke_operator)
+}
+
+// string revoke_approver = 16;
+inline void TradeSellerViolationRecord::clear_revoke_approver() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoke_approver_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+}
+inline const ::std::string& TradeSellerViolationRecord::revoke_approver() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:trade.TradeSellerViolationRecord.revoke_approver)
+  return _internal_revoke_approver();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void TradeSellerViolationRecord::set_revoke_approver(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  _impl_.revoke_approver_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:trade.TradeSellerViolationRecord.revoke_approver)
+}
+inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::mutable_revoke_approver()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ::std::string* _s = _internal_mutable_revoke_approver();
+  // @@protoc_insertion_point(field_mutable:trade.TradeSellerViolationRecord.revoke_approver)
+  return _s;
+}
+inline const ::std::string& TradeSellerViolationRecord::_internal_revoke_approver() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.revoke_approver_.Get();
+}
+inline void TradeSellerViolationRecord::_internal_set_revoke_approver(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoke_approver_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::_internal_mutable_revoke_approver() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.revoke_approver_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE TradeSellerViolationRecord::release_revoke_approver() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:trade.TradeSellerViolationRecord.revoke_approver)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000080U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  auto* released = _impl_.revoke_approver_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.revoke_approver_.Set("", GetArena());
+  }
+  return released;
+}
+inline void TradeSellerViolationRecord::set_allocated_revoke_approver(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  }
+  _impl_.revoke_approver_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.revoke_approver_.IsDefault()) {
+    _impl_.revoke_approver_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:trade.TradeSellerViolationRecord.revoke_approver)
+}
+
+// string revoke_approval_id = 17;
+inline void TradeSellerViolationRecord::clear_revoke_approval_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoke_approval_id_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+}
+inline const ::std::string& TradeSellerViolationRecord::revoke_approval_id() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:trade.TradeSellerViolationRecord.revoke_approval_id)
+  return _internal_revoke_approval_id();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void TradeSellerViolationRecord::set_revoke_approval_id(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  _impl_.revoke_approval_id_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:trade.TradeSellerViolationRecord.revoke_approval_id)
+}
+inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::mutable_revoke_approval_id()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ::std::string* _s = _internal_mutable_revoke_approval_id();
+  // @@protoc_insertion_point(field_mutable:trade.TradeSellerViolationRecord.revoke_approval_id)
+  return _s;
+}
+inline const ::std::string& TradeSellerViolationRecord::_internal_revoke_approval_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.revoke_approval_id_.Get();
+}
+inline void TradeSellerViolationRecord::_internal_set_revoke_approval_id(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoke_approval_id_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL TradeSellerViolationRecord::_internal_mutable_revoke_approval_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.revoke_approval_id_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE TradeSellerViolationRecord::release_revoke_approval_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:trade.TradeSellerViolationRecord.revoke_approval_id)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000100U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  auto* released = _impl_.revoke_approval_id_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.revoke_approval_id_.Set("", GetArena());
+  }
+  return released;
+}
+inline void TradeSellerViolationRecord::set_allocated_revoke_approval_id(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  }
+  _impl_.revoke_approval_id_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.revoke_approval_id_.IsDefault()) {
+    _impl_.revoke_approval_id_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:trade.TradeSellerViolationRecord.revoke_approval_id)
 }
 
 #ifdef __GNUC__

@@ -87,4 +87,6 @@ enum equip_error {
 
   kEquipLoadoutUnlockCountChanged = 28038;
 
+  kEquipProxyFeeChanged = 28039;
+
 };

@@ -196,13 +196,15 @@ void TurnBattleEngine::EquipmentDefend(BattleActorState& actor, TurnResultS2C& r
     // 每件以相同入战上限计算，不拿前件回蓝后的余额重算比例。缺口只分配实际收益。
     for (const int index : AvailableArtifacts(actor, 7)) {
         const auto& source = actor.equipment_effects().artifacts(index);
-        const uint64_t gain = std::min(missing - total, equipbattle::FloorBps(actor.entry_max_mana(), source.bonus_bps()));
+        const uint64_t gain = std::min(missing - total, WaterResonanceManaRegen(
+            actor, equipbattle::FloorBps(actor.entry_max_mana(), source.bonus_bps())));
         if (gain == 0) continue;
         total += gain; UseArtifact(actor, index, actor.actor_id(), gain, result);
     }
     if (SeasonSealAvailable(actor, 7) && missing > total) {
         const auto& seal = actor.equipment_effects().season_seal();
-        const uint64_t gain = std::min(missing - total, equipbattle::FloorBps(actor.entry_max_mana(), seal.bonus_bps()));
+        const uint64_t gain = std::min(missing - total, WaterResonanceManaRegen(
+            actor, equipbattle::FloorBps(actor.entry_max_mana(), seal.bonus_bps())));
         if (gain > 0) {
             total += gain;
             UseSeasonSeal(actor, actor.actor_id(), gain, result);
@@ -455,8 +457,8 @@ void TurnBattleEngine::CommitEquipmentShield(BattleActorState& source, uint64_t 
             seal.resonance_skill_id() == castSkillId && seal.resonance_param() > 0u) {
             const uint64_t manaBefore = source.attributes().mana();
             const uint64_t missingMana = source.max_mana() > manaBefore ? source.max_mana() - manaBefore : 0u;
-            const uint64_t gain = std::min(missingMana,
-                equipbattle::FloorBps(source.entry_max_mana(), seal.resonance_param()));
+            const uint64_t gain = std::min(missingMana, WaterResonanceManaRegen(
+                source, equipbattle::FloorBps(source.entry_max_mana(), seal.resonance_param())));
             if (gain > 0u) {
                 source.mutable_attributes()->set_mana(manaBefore + gain);
                 auto* manaEv = AppendEvent(result, BATTLE_EVENT_MANA, source.actor_id(), source.actor_id());
@@ -518,8 +520,14 @@ bool TurnBattleEngine::EquipmentControlRoll(BattleActorState& caster, BattleActo
             antiControlOrSeasonSkillPlayers.insert(target.actor_id());
         }
     }
-    const double chance = equipbattle::AilmentChance(row.application_chance(), hit, resist,
+    double chance = equipbattle::AilmentChance(row.application_chance(), hit, resist,
         100.0 * combat.resist_all_ailment(), 100.0 * caster.combat().ignore_ailment_resist(), kind == 7);
+    // 控制递减:敌方行动控制按目标窗口内已中控次数折算最终命中率;对人战再乘 kPvpActionControlChanceFactor。
+    // 中毒是持续伤害,两条都不算。
+    if (kind <= 6 && row.battle_op() == static_cast<uint32_t>(BattleEffectOp::Control)) {
+        chance *= ControlDiminishFactor(target);
+        if (!IsPveMatch()) chance *= kPvpActionControlChanceFactor;
+    }
     const bool success = chance > 0 && Rand01() < chance;
     if (!success) {
         auto* event = AppendEvent(result, BATTLE_EVENT_RESIST, caster.actor_id(), target.actor_id());

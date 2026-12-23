@@ -883,7 +883,7 @@ etcd 和 TiDB 的 PD 都是单 leader,加机器提升不了写能力。只让它
 
 `serverIsTiDB` 这几处没有改成读配置:`Open` 已保证档位和真实引擎一致,运行时判引擎结果相同,而且这些函数只拿到 `*sql.DB`,改成读配置要穿透整个 store 层。遗留一点:`serverIsTiDB` 只看 `VERSION()`,TiDB 配了 `server-version` 时会判成 MySQL(`tidb-prepare` 跳过、强读核对跳过),和 `Open` 的判据不同。这是原有问题,未改。
 
-落码时顺带修掉一处真问题:match 的 `TeamLaunchTickets`、`sqlTeamStore.read`、`readMembers` 原来在非 TiDB 上开 `READ ONLY` 事务,而写者资格门要在同一事务里锁 `writer_slot`(`FOR UPDATE` 或 `UPDATE lock_touch`),MySQL 的只读事务里这两种都报 1792 [I:读 MySQL 行为推断,未实测]。旧代码里这条路径走不到(非 TiDB 时 `ConfigureRoleAuthority` 之前就 panic),改成档位后会走到,所以三处都不再设 `ReadOnly`;tidb 档行为不变。
+落码时顺带修掉一处真问题:match 的 `TeamLaunchTickets`(2026-12-22 起是 `QueuedTeamTickets`,一条语句取多队的票,不开事务)、`sqlTeamStore.read`、`readMembers` 原来在非 TiDB 上开 `READ ONLY` 事务,而写者资格门要在同一事务里锁 `writer_slot`(`FOR UPDATE` 或 `UPDATE lock_touch`),MySQL 的只读事务里这两种都报 1792 [I:读 MySQL 行为推断,未实测]。旧代码里这条路径走不到(非 TiDB 时 `ConfigureRoleAuthority` 之前就 panic),改成档位后会走到,所以三处都不再设 `ReadOnly`;tidb 档行为不变。
 
 ### 9.3 mysql 档已知差异(只记录,不改业务)
 

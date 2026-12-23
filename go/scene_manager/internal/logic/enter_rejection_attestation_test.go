@@ -4,7 +4,8 @@ package logic
 // "本次执行没写过落点、没推过路由 / 重定向"的事实声明,按执行路径置位,不按 error_code 推断。scene 只有它为 true、
 // 且拒绝码在核过出处的白名单里,才在读不到 Redis 时盲踢、才重发托管改派。
 // 变异:defer 恒填 true → RouteFailureAfterPlacement、SamePlacementRouteOnlyFailure 红;成功应答也填 → SuccessNeverClaims 红;
-// routePlayerToGate 不置位 → SamePlacementRouteOnlyFailure 红;placeLocation 不恢复 / 一律清零 → PlaceLocation… 红。
+// routePlayerToGate 不置位 → SamePlacementRouteOnlyFailure 红;placeLocation 不恢复 / 一律清零 → PlaceLocation… 红;
+// revokeUnqualifiedHolderOnLogin 不置位 → unqualified_holder_revoke_test.go 的 LoginRevokesUnqualifiedHolderAfterGrace 红。
 
 import (
 	"context"

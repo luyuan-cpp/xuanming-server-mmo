@@ -326,6 +326,11 @@
       <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <ObjectFileName>$(IntDir)gate_client_entry\</ObjectFileName>
     </ClCompile>
+    <!-- gate 安全闸门(运行模式、GM 鉴权、token 密钥、路由模式开关、启动版本行):被测的都是头文件,只编测试本身。 -->
+    <ClCompile Include="../../nodes/gate/tests/gate_security_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_security\</ObjectFileName>
+    </ClCompile>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets"></ImportGroup>

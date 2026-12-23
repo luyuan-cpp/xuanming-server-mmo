@@ -110,7 +110,7 @@ func (f *recallFixture) claim(t *testing.T, plan *store.RecallOpPlan) assetop.Op
 	result, err := f.store.Dispatch(f.ctx, store.RecallPlanned{OpID: plan.OpID, PlayerID: plan.PlayerID}, 2000)
 	require.NoError(t, err)
 	require.Equal(t, store.RecallDispatched, result)
-	op, claimed, err := f.store.Claim(f.ctx, plan.OpID, 3000, 4000, 5000, 77)
+	op, claimed, err := f.store.Claim(f.ctx, assetop.OpKey{OpID: plan.OpID, PlayerID: plan.PlayerID}, 3000, 4000, 5000, 77)
 	require.NoError(t, err)
 	require.True(t, claimed)
 	return op
@@ -140,7 +140,7 @@ func TestRecallStore_LifecycleWritesLinesCountersAndAudit(t *testing.T) {
 	assert.EqualValues(t, 1, f.db.Count(t, "rollback_audit_log", "reason LIKE ?", "batch_recall ACCEPTED%"))
 
 	// PLANNED 行不能被领:还没有 seq。
-	_, claimed, err := f.store.Claim(f.ctx, ops[0].OpID, 3000, 4000, 5000, 77)
+	_, claimed, err := f.store.Claim(f.ctx, assetop.OpKey{OpID: ops[0].OpID, PlayerID: ops[0].PlayerID}, 3000, 4000, 5000, 77)
 	require.NoError(t, err)
 	assert.False(t, claimed)
 
@@ -300,7 +300,7 @@ func TestRecallStore_CancelStopsWhatHasNotTakenEffect(t *testing.T) {
 	assert.Equal(t, uint32(1), batch.OpsFailed)
 	assert.EqualValues(t, 1, f.db.Count(t, "rollback_audit_log", "reason LIKE ?", "batch_recall CANCELLED%"), "重复取消不重复写审计")
 
-	op, claimed, err := f.store.Claim(f.ctx, ops[0].OpID, 4000, 5000, 6000, 78)
+	op, claimed, err := f.store.Claim(f.ctx, assetop.OpKey{OpID: ops[0].OpID, PlayerID: ops[0].PlayerID}, 4000, 5000, 6000, 78)
 	require.NoError(t, err)
 	require.True(t, claimed)
 	assert.Equal(t, uint64(3600), op.DeadlineMs, "Loop 按它改发中止")
@@ -478,7 +478,7 @@ func TestRecallStore_ResolveManuallyIfQuiet_MissesAfterAClaim(t *testing.T) {
 		assetop.Result{Outcome: assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_NOT_HERE, Local: true}, 3100))
 	witness := f.witness(t, ops[0].OpID)
 
-	_, claimed, err := f.store.Claim(f.ctx, ops[0].OpID, 4000, 5000, 6000, 78)
+	_, claimed, err := f.store.Claim(f.ctx, assetop.OpKey{OpID: ops[0].OpID, PlayerID: ops[0].PlayerID}, 4000, 5000, 6000, 78)
 	require.NoError(t, err)
 	require.True(t, claimed)
 
@@ -516,7 +516,7 @@ func TestRecallStore_ResolveManuallyIfQuiet_MissesAfterASend(t *testing.T) {
 		assetop.Result{Outcome: assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_NOT_HERE, Local: true}, 3100))
 	witness := f.witness(t, ops[0].OpID)
 
-	_, claimed, err := f.store.Claim(f.ctx, ops[0].OpID, 4000, 5000, 6000, 78)
+	_, claimed, err := f.store.Claim(f.ctx, assetop.OpKey{OpID: ops[0].OpID, PlayerID: ops[0].PlayerID}, 4000, 5000, 6000, 78)
 	require.NoError(t, err)
 	require.True(t, claimed)
 	// 这一次真的发出去了,scene 回 UNKNOWN:重排把租约清回 0,把 last_send_ms 推到这一轮的开始时刻。
@@ -543,7 +543,7 @@ func TestRecallStore_ResolveManuallyIfQuiet_MissesWhenOnlyAttemptsMoved(t *testi
 		assetop.Result{Outcome: assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_NOT_HERE, Local: true}, 3100))
 	witness := f.witness(t, ops[0].OpID)
 
-	_, claimed, err := f.store.Claim(f.ctx, ops[0].OpID, 4000, 5000, 6000, 78)
+	_, claimed, err := f.store.Claim(f.ctx, assetop.OpKey{OpID: ops[0].OpID, PlayerID: ops[0].PlayerID}, 4000, 5000, 6000, 78)
 	require.NoError(t, err)
 	require.True(t, claimed)
 	require.NoError(t, f.store.Reschedule(f.ctx, assetop.Op{OpID: ops[0].OpID, LeaseToken: 78}, 9000,
@@ -708,23 +708,31 @@ func TestRecallStore_ListDueOwnedReadsOnlyOwnedShards(t *testing.T) {
 	const kind = "gm-recall-assetop"
 	const other, mine uint64 = 64*150 + 7, 64*150 + 8 // 片 7 与片 8
 	ops := f.createBatch(t, 1, 5, other, mine)
+	recall := assetpb.AssetOpStream_ASSET_OP_STREAM_GM_RECALL
+	_, found, err := f.store.OldestPendingCreatedMs(f.ctx, recall)
+	require.NoError(t, err)
+	assert.False(t, found, "还没派发(PLANNED)的行不算未决行")
 	for i, at := range []uint64{2000, 2100} { // 别的片先派发、先到期,占住队头
 		result, err := f.store.Dispatch(f.ctx, store.RecallPlanned{OpID: ops[i].OpID, PlayerID: ops[i].PlayerID}, at)
 		require.NoError(t, err)
 		require.Equal(t, store.RecallDispatched, result)
 	}
+	oldest, found, err := f.store.OldestPendingCreatedMs(f.ctx, recall)
+	require.NoError(t, err)
+	assert.True(t, found)
+	assert.Equal(t, uint64(1000), oldest, "按建行时刻算,不是派发时刻")
 	// 本片那一行是老行(attempts >= FreshAttemptLimit),走第二段。
-	_, err := f.db.Raw.ExecContext(f.ctx, "UPDATE gm_recall_op SET attempts=? WHERE op_id=?", assetop.FreshAttemptLimit, ops[1].OpID)
+	_, err = f.db.Raw.ExecContext(f.ctx, "UPDATE gm_recall_op SET attempts=? WHERE op_id=?", assetop.FreshAttemptLimit, ops[1].OpID)
 	require.NoError(t, err)
 
 	owned := workshard.SQLFilter(func(key string) bool { return key == workshard.ShardKey(kind, workshard.ShardOf(mine)) }, kind, "player_id")
 	ids, err := f.store.ListDueOwned(f.ctx, 3500, 1, owned)
 	require.NoError(t, err)
-	assert.Equal(t, []uint64{ops[1].OpID}, ids, "第一段的别的片新行不占名额,第二段同样只取本片")
+	assert.Equal(t, []assetop.OpKey{{OpID: ops[1].OpID, PlayerID: mine}}, ids, "第一段的别的片新行不占名额,第二段同样只取本片")
 
 	all, err := f.store.ListDue(f.ctx, 3500, 10)
 	require.NoError(t, err)
-	assert.Equal(t, []uint64{ops[0].OpID, ops[1].OpID}, all, "不分片:新行在前、老行补缺口")
+	assert.Equal(t, []assetop.OpKey{{OpID: ops[0].OpID, PlayerID: other}, {OpID: ops[1].OpID, PlayerID: mine}}, all, "不分片:新行在前、老行补缺口")
 	unsharded, err := f.store.ListDueOwned(f.ctx, 3500, 10, workshard.Filter{})
 	require.NoError(t, err)
 	assert.Equal(t, all, unsharded, "ListDue 就是不带条件的 ListDueOwned")
@@ -746,7 +754,7 @@ func TestRecallStore_PoisonDeferOnlyTouchesThePendingLease(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, store.RecallDispatched, result)
 
-	_, claimed, err := f.store.Claim(f.ctx, ops[0].OpID, 3000, 4000, 9000, 77)
+	_, claimed, err := f.store.Claim(f.ctx, assetop.OpKey{OpID: ops[0].OpID, PlayerID: ops[0].PlayerID}, 3000, 4000, 9000, 77)
 	require.ErrorIs(t, err, assetop.ErrPoisonRow)
 	assert.False(t, claimed)
 	assert.EqualValues(t, 1, f.db.Count(t, "gm_recall_op",

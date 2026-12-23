@@ -38,6 +38,7 @@
 #   额外前置:guild 的 AssetOp.Enabled=true(关着时经济写 RPC 一律回 kGuildAssetPending);scene 为 dev 运行模式、
 #   GM 客户端消息放行(cpp/nodes/gate/SECURITY.md §3);robot_9214 / 9215 首次在 zone_a 建角。
 #   次数按玩家按游戏日(UTC+8 05:00)记、解散清不掉:同一游戏日首跑为 full,再跑为 degraded(只断言拒绝类)。
+#   冒烟门禁(tools/scripts/smoke_gate.ps1)每次给经济段和活动段换新账号,所以每次都是 full;跑成 degraded 它按没验成判红。
 #
 # 活动段(activities: true,帮会二期 B6a-cli / B6b-cli,robot/guild_activity_smoke.go):经济段之后由 activity_accounts 的四个账号
 # (依次为帮主 A、成员 B / C / D)在 zone_a 另建帮会跑 元宵灯会 / 中秋团圆(docs/design/guild-phase2/06-activities.md §6.44 的 S1–S8),
@@ -87,7 +88,9 @@ guild_smoke:
   cross_zone: true # false = 只跑同区步骤(不登录 C,跳过第 4 步)
   zone_a: 1 # A(帮主)与 B(成员)登录的 zone
   zone_b: 2 # C 登录的 zone;cross_zone=true 时必须与 zone_a 不同
-  economy: true # 经济段;缺省账号 economy_leader=robot_9214、economy_member=robot_9215
+  economy: true # 经济段
+  economy_leader: robot_9214 # 帮主;必须与 economy_member 不同
+  economy_member: robot_9215 # 成员
   activities: true # 活动段(灯会 / 团圆,S1–S8)
   activity_accounts: [robot_9216, robot_9217, robot_9218, robot_9219] # 帮主 A、成员 B / C / D;必须四个且互不相同
   trial: true # 同道历练段(S9–S15);guild 没配历练依赖(MatchRpc / 历练结果消费)时改 false

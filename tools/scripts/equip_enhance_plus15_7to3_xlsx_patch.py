@@ -15,6 +15,7 @@ try:
     import openpyxl
 except ImportError as exc:  # pragma: no cover
     sys.exit(f"openpyxl is required: {exc}")
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = REPO_ROOT / "data"
@@ -128,6 +129,7 @@ def find_row_by_id(ws, target_id: int) -> int | None:
 
 def patch_item_xlsx() -> None:
     path = DATA_DIR / "Item.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     cols = header_index(ws)
@@ -157,12 +159,13 @@ def patch_item_xlsx() -> None:
         if key not in cols:
             sys.exit(f"Item.xlsx missing expected column: {key}")
         ws.cell(row_idx, cols[key]).value = val
-    wb.save(path)
+    save_unless_changed(wb, path, loaded_digest)
     print(f"Patched {path.name}: item {REFINE_TALISMAN_ID} at row {row_idx}")
 
 
 def patch_equip_enhance_xlsx() -> None:
     path = DATA_DIR / "EquipEnhance.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     cols = header_index(ws)
@@ -202,12 +205,13 @@ def patch_equip_enhance_xlsx() -> None:
         for k, v in zip(col_order, entry):
             ws.cell(r, cols[k]).value = v
 
-    wb.save(path)
+    save_unless_changed(wb, path, loaded_digest)
     print(f"Patched {path.name}: updated +11..+15 (ids 1011..1015) with dual-track 7:3 materials")
 
 
 def patch_spirit_shop_xlsx() -> None:
     path = DATA_DIR / "SpiritShopGoods.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     cols = header_index(ws)
@@ -219,7 +223,7 @@ def patch_spirit_shop_xlsx() -> None:
             if k not in cols:
                 sys.exit(f"SpiritShopGoods.xlsx missing expected column: {k}")
             ws.cell(r, cols[k]).value = v
-    wb.save(path)
+    save_unless_changed(wb, path, loaded_digest)
     print(f"Patched {path.name}: added goods 205 (60x3421) and 206 (300x3421)")
 
 

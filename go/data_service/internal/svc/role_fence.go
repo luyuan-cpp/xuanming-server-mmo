@@ -88,7 +88,9 @@ type AccountRealNameStore interface {
 // ChannelIdentityStore 是第三方渠道身份与玩家画像的读写接缝(docs/design/rename-and-content-safety.md §6.5 / §7)。
 type ChannelIdentityStore interface {
 	UpsertChannelIdentity(ctx context.Context, account, channel, openID string) error
+	// ChannelIdentityOfPlayer 只读账号目录;ChatProfileOfPlayer 还要读存档库(等级与聊天外观),只给 chat 用。
 	ChannelIdentityOfPlayer(ctx context.Context, player uint64) (*dspb.GetPlayerChannelIdentityResponse, error)
+	ChatProfileOfPlayer(ctx context.Context, player uint64) (*dspb.GetPlayerChannelIdentityResponse, error)
 	ChannelIdentityOfAccount(ctx context.Context, account string) (*dspb.GetPlayerChannelIdentityResponse, error)
 }
 

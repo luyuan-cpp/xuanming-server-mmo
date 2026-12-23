@@ -89,7 +89,7 @@ $realSourceHash = (Get-FileHash -LiteralPath $realSourceConfig -Algorithm SHA256
 $oldRpcPort = $env:RPC_PORT
 $oldGlobalTiDBHost = $env:MMORPG_GLOBAL_AUTHORITY_TIDB_HOST
 $oldDatabaseAllowlist = $env:DB_ALLOWED_DATABASES
-function Resolve-BindablePort { param([int]$Port, [string]$Label, [hashtable]$ReservedPorts) if ($script:PortOverride) { return $script:PortOverride }; return $Port }
+function Resolve-BindablePort { param([int]$Port, [string]$Label, [hashtable]$ReservedPorts, [switch]$Relocatable) if ($script:PortOverride -and -not $Relocatable) { return $script:PortOverride }; return $Port }
 function Start-Process {
     [CmdletBinding()] param($FilePath, $ArgumentList, $WorkingDirectory, $RedirectStandardOutput, $RedirectStandardError, [switch]$PassThru, $WindowStyle)
     $script:Starts += [pscustomobject]@{ FilePath = $FilePath; Arguments = $ArgumentList; WorkingDirectory = $WorkingDirectory; WindowStyle = $WindowStyle; ProbeSecret = $env:MATCH_PROBE_SECRET; OutcomeSecret = $env:MMORPG_MATCH_OUTCOME_SECRET_BATTLE; InboxSecret = $env:MMORPG_PLAYER_INBOX_SECRET_MATCH; RankSecret = $env:RANK_PRODUCER_SECRET_MATCH; MailSecret = $env:MAIL_PRODUCER_SECRET_MATCH; MigrationPassword = $env:MATCH_MIGRATION_PASSWORD }

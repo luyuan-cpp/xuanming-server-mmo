@@ -213,6 +213,13 @@ std::optional<uint64_t> BattleClientEdge::OldestConnectedUnauthenticated(
         {
             return connId;
         }
+        // 这条马上会被延迟强关收走,跳过。它建连不满可淘汰年龄的话就到此为止:池按建连先后有序,后面的更年轻,连着的都不能让位;
+        // 半关闭已逾期的,它的延迟强关此刻也到期了,这一轮 loop 就离池,不为它往后走。
+        // 不停的话,一建连就发坏票据的洪水会在池头积起上千条正在关的记录,之后每次 accept(包括随后被速率闸拒掉的)都要走一遍。
+        if (now - record.openedAt < budget.minEvictableAge)
+        {
+            return std::nullopt;
+        }
     }
     return std::nullopt;
 }

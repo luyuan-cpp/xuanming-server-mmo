@@ -417,7 +417,7 @@ services:
     <<: *app
     image: ${LOGIN_IMAGE:-local/mmorpg-login:debug-20261020}
     entrypoint: [/bin/sh, /sql-writer-entry.sh]
-    command: [/app/service, -loginService, /run/sql-writer/runtime/login.yaml]
+    command: [/app/service, -f, /run/sql-writer/runtime/login.yaml]
     environment:
       <<: *go-env
       POD_IP: ${LOGIN_IP:?请先准备配置}

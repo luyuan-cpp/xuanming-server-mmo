@@ -150,6 +150,17 @@ func requireItemOriginal(row *inboxpb.PlayerInboxItemRow, original *dspb.Account
 	return nil
 }
 
+// giftReceiptOfEarlierOwner 报告 row 是不是这名角色过户之前、前一任主人名下的赠礼域收据。入箱判重遇到它按收据答
+// (DUPLICATE 或冲突),不回 ErrOriginalRole:赠礼的生产方(送礼方 scene、本库的退款循环)自动重投、只认终局,
+// 「这张礼单收过」不随角色换主改变。回 ErrOriginalRole 的话,回包丢了又赶上受赠方过户的礼单永远按结局未知重投,
+// 送礼方的待投递名额被占死(docs/design/fair-monetization-v2-asset-seams.md §2.3「结局映射」,2026-12-18)。
+// 只答不写:不给新主人建条目。只认更早的修订号:副本没冻结时归属不会落后于目录(过户先冻结本库副本),
+// 修订号相同而账号不同、收据的修订号反而更大都是坏数据,照旧核不过。GM 处置不走这里,照旧回 ErrOriginalRole。
+func giftReceiptOfEarlierOwner(row *inboxpb.PlayerInboxItemRow, original *dspb.AccountRoleOwnership) bool {
+	return row != nil && row.GetDomain() == uint32(inboxpb.PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_COSMETIC_GIFT) &&
+		row.GetPlayerId() == original.GetRole().GetPlayerId() && row.GetOwnerRevision() != 0 && row.GetOwnerRevision() < original.GetOwnerRevision()
+}
+
 // 持有同P后普通读足以与新增/消费/封存互斥，不在二级索引上追加反向行锁。
 // 所有未终局条目都必须属于同一持久原账号；缺原件、未知状态一律保留护栏。
 func requirePendingOriginalsTx(ctx context.Context, tx *sql.Tx, original *dspb.AccountRoleOwnership) error {

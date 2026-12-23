@@ -15,7 +15,7 @@
 
 #include "proto/etcd/etcd.pb.h"
 
-// Txn/LeaseGrant 各自拥有一次完成。空值表示提交或传输失败，CAS 拒绝仍有真实 TxnResponse。
+// Txn/LeaseGrant/LeaseTimeToLive 各自拥有一次完成。空值表示提交或传输失败，CAS 拒绝仍有真实 TxnResponse。
 // 已发出的命令可以在停机后由通道收尾，调用方先取消本地等待。
 template<class Reply>
 using EtcdRegistrationCompletion = std::function<void(std::optional<Reply>)>;
@@ -60,6 +60,8 @@ public:
     virtual void LeaseGrant(const etcdserverpb::LeaseGrantRequest &request,
                             EtcdRegistrationCompletion<etcdserverpb::LeaseGrantResponse> done) = 0;
     virtual void LeaseRevoke(const etcdserverpb::LeaseRevokeRequest &request) = 0;
+    virtual void LeaseTimeToLive(const etcdserverpb::LeaseTimeToLiveRequest &request,
+                                 EtcdRegistrationCompletion<etcdserverpb::LeaseTimeToLiveResponse> done) = 0;
     // 往 Watch / LeaseKeepAlive 双向流写一条请求。新传输:流断开、尚未重建时直接丢弃 ——
     // 重建后由 sink 的 Restarted 回调重发需要的请求,旧流上的请求没有意义。
     virtual void WatchWrite(const etcdserverpb::WatchRequest &request) = 0;

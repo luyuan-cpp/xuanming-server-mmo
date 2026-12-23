@@ -47,7 +47,7 @@ const (
 	GuildChangeKind_GUILD_CHANGE_KIND_RENAMED              GuildChangeKind = 14 // 帮会改名
 	GuildChangeKind_GUILD_CHANGE_KIND_WAR_UPDATED          GuildChangeKind = 15 // 帮会全天帮战 V2 状态变动
 	GuildChangeKind_GUILD_CHANGE_KIND_EMBLEM_CHANGED       GuildChangeKind = 16 // 帮会定制徽记变更
-	// 以下三种是下单人自己那一笔扣款的结局:只发给下单人本人(target = 本人),而且只在他手上没有回包时发
+	// 17 / 18 / 19 与 21 是下单人自己那一笔扣款的结局:只发给下单人本人(target = 本人),而且只在他手上没有回包时发
 	// (后台重投循环终结的那一笔;当场终结的,结局就在回包里)。17 / 19 的结局在拉取结果里看不出来
 	// (没扣成的买断不改帮会,作废的追杀令不上追杀榜);18 重拉追杀榜看得到,单独成类是为了让客户端同时重拉背包
 	// (托管银两已扣走)并给出"已发布"的提示,不必从 WAR_UPDATED 的收件人去猜是哪一种变化。
@@ -59,6 +59,8 @@ const (
 	// (结算由 Kafka 消费触发,没有人拿着回包)。到账照旧发 DELIVERY_DONE。帮战没有经济页那样的"最近结果"可拉,
 	// 只发 DELIVERY_DONE 的话客户端重拉背包什么也没多,玩家不知道这笔没到。
 	GuildChangeKind_GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DELIVERED GuildChangeKind = 20 // 帮战奖励 / 追杀令赏金或退款没有全部到账(被拒 / 中止 / 放弃 / 只到一部分)
+	// 21 与 17 相反:灵石确实扣走了,徽记却没能解锁(扣款途中帮会解散了),正在原额退回。退款到账另发 DELIVERY_DONE。
+	GuildChangeKind_GUILD_CHANGE_KIND_EMBLEM_UNLOCK_REFUNDING GuildChangeKind = 21 // 帮徽买断扣了款但没能解锁,灵石原额退回中
 )
 
 // Enum value maps for GuildChangeKind.
@@ -85,6 +87,7 @@ var (
 		18: "GUILD_CHANGE_KIND_WAR_BOUNTY_ACTIVATED",
 		19: "GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED",
 		20: "GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DELIVERED",
+		21: "GUILD_CHANGE_KIND_EMBLEM_UNLOCK_REFUNDING",
 	}
 	GuildChangeKind_value = map[string]int32{
 		"GUILD_CHANGE_KIND_UNSPECIFIED":               0,
@@ -108,6 +111,7 @@ var (
 		"GUILD_CHANGE_KIND_WAR_BOUNTY_ACTIVATED":      18,
 		"GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED":  19,
 		"GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DELIVERED":  20,
+		"GUILD_CHANGE_KIND_EMBLEM_UNLOCK_REFUNDING":   21,
 	}
 )
 
@@ -7018,9 +7022,12 @@ func (x *SetGuildWarStanceResponse) GetServerTimeMs() uint64 {
 }
 
 type RegisterGuildWarGarrisonRequest struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	Action         uint32                 `protobuf:"varint,1,opt,name=action,proto3" json:"action,omitempty"`                                         // 1=登记/刷新本人守旗阵 / 2=下阵 / 3=帮主或长老置顶/移槽
-	TargetPlayerId uint64                 `protobuf:"varint,2,opt,name=target_player_id,json=targetPlayerId,proto3" json:"target_player_id,omitempty"` // action=2/3 管理他人槽位时填
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 1 = 登记 / 刷新本人:由 scene 抓拍本人当前养成,本人 60 秒冷却(与此刻有没有槽位无关);target_player_id 须为 0 或本人。
+	// 2 = 下阵:target_player_id 为 0 或本人是自己下阵,填他人须是帮主 / 长老。
+	// 3 = 置顶:帮主 / 长老把 target_player_id 的槽位移到最前,其余槽按原顺序后移。其它取值一律拒绝。
+	Action         uint32 `protobuf:"varint,1,opt,name=action,proto3" json:"action,omitempty"`
+	TargetPlayerId uint64 `protobuf:"varint,2,opt,name=target_player_id,json=targetPlayerId,proto3" json:"target_player_id,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -8823,8 +8830,8 @@ type GuildJianghuGrudgeRecordView struct {
 	WritTier         uint32                 `protobuf:"varint,5,opt,name=writ_tier,json=writTier,proto3" json:"writ_tier,omitempty"`                        // 1=普通战书, 2=金帖生死状
 	TeamSize         uint32                 `protobuf:"varint,6,opt,name=team_size,json=teamSize,proto3" json:"team_size,omitempty"`
 	TotalRounds      uint32                 `protobuf:"varint,7,opt,name=total_rounds,json=totalRounds,proto3" json:"total_rounds,omitempty"`
-	OurCaptainName   string                 `protobuf:"bytes,8,opt,name=our_captain_name,json=ourCaptainName,proto3" json:"our_captain_name,omitempty"`
-	RivalCaptainName string                 `protobuf:"bytes,9,opt,name=rival_captain_name,json=rivalCaptainName,proto3" json:"rival_captain_name,omitempty"`
+	OurCaptainName   string                 `protobuf:"bytes,8,opt,name=our_captain_name,json=ourCaptainName,proto3" json:"our_captain_name,omitempty"`       // 空串 = 昵称未知(本记录没有队长 ID),客户端显示本地化占位「无名道友」
+	RivalCaptainName string                 `protobuf:"bytes,9,opt,name=rival_captain_name,json=rivalCaptainName,proto3" json:"rival_captain_name,omitempty"` // 同上
 	FinishedMs       uint64                 `protobuf:"varint,10,opt,name=finished_ms,json=finishedMs,proto3" json:"finished_ms,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
@@ -9096,15 +9103,17 @@ func (x *UnlockGuildEmblemRequest) GetExpectedPriceDiamond() uint64 {
 }
 
 type UnlockGuildEmblemResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ErrorMessage  *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
-	Replayed      bool                   `protobuf:"varint,2,opt,name=replayed,proto3" json:"replayed,omitempty"`
-	OpId          uint64                 `protobuf:"varint,3,opt,name=op_id,json=opId,proto3" json:"op_id,omitempty"`
-	Status        GuildAssetOrderStatus  `protobuf:"varint,4,opt,name=status,proto3,enum=guildpb.GuildAssetOrderStatus" json:"status,omitempty"`
-	ReasonTipId   uint32                 `protobuf:"varint,5,opt,name=reason_tip_id,json=reasonTipId,proto3" json:"reason_tip_id,omitempty"`
-	EmblemId      uint32                 `protobuf:"varint,6,opt,name=emblem_id,json=emblemId,proto3" json:"emblem_id,omitempty"`
-	CostDiamond   uint64                 `protobuf:"varint,7,opt,name=cost_diamond,json=costDiamond,proto3" json:"cost_diamond,omitempty"`
-	Guild         *GuildInfo             `protobuf:"bytes,8,opt,name=guild,proto3" json:"guild,omitempty"`
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	ErrorMessage *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	Replayed     bool                   `protobuf:"varint,2,opt,name=replayed,proto3" json:"replayed,omitempty"`
+	OpId         uint64                 `protobuf:"varint,3,opt,name=op_id,json=opId,proto3" json:"op_id,omitempty"`
+	Status       GuildAssetOrderStatus  `protobuf:"varint,4,opt,name=status,proto3,enum=guildpb.GuildAssetOrderStatus" json:"status,omitempty"`
+	// PENDING:最近一次暂时原因(0 = 刚提交);REJECTED:拒绝原因。
+	// APPLIED 时 0 = 已解锁并佩戴;非 0 = 灵石已扣但徽记没能解锁(值是原因,如帮会已解散),正在原额退回,不能提示"已解锁"。
+	ReasonTipId   uint32     `protobuf:"varint,5,opt,name=reason_tip_id,json=reasonTipId,proto3" json:"reason_tip_id,omitempty"`
+	EmblemId      uint32     `protobuf:"varint,6,opt,name=emblem_id,json=emblemId,proto3" json:"emblem_id,omitempty"`
+	CostDiamond   uint64     `protobuf:"varint,7,opt,name=cost_diamond,json=costDiamond,proto3" json:"cost_diamond,omitempty"`
+	Guild         *GuildInfo `protobuf:"bytes,8,opt,name=guild,proto3" json:"guild,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -10061,7 +10070,7 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	"\temblem_id\x18\x01 \x01(\rR\bemblemId\"z\n" +
 	"\x18EquipGuildEmblemResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12(\n" +
-	"\x05guild\x18\x02 \x01(\v2\x12.guildpb.GuildInfoR\x05guild*\xcb\x06\n" +
+	"\x05guild\x18\x02 \x01(\v2\x12.guildpb.GuildInfoR\x05guild*\xfa\x06\n" +
 	"\x0fGuildChangeKind\x12!\n" +
 	"\x1dGUILD_CHANGE_KIND_UNSPECIFIED\x10\x00\x12#\n" +
 	"\x1fGUILD_CHANGE_KIND_MEMBER_JOINED\x10\x01\x12!\n" +
@@ -10084,7 +10093,8 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	"+GUILD_CHANGE_KIND_EMBLEM_UNLOCK_NOT_CHARGED\x10\x11\x12*\n" +
 	"&GUILD_CHANGE_KIND_WAR_BOUNTY_ACTIVATED\x10\x12\x12.\n" +
 	"*GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED\x10\x13\x12.\n" +
-	"*GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DELIVERED\x10\x14*\x88\x02\n" +
+	"*GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DELIVERED\x10\x14\x12-\n" +
+	")GUILD_CHANGE_KIND_EMBLEM_UNLOCK_REFUNDING\x10\x15*\x88\x02\n" +
 	"\x15GuildAssetOrderStatus\x12(\n" +
 	"$GUILD_ASSET_ORDER_STATUS_UNSPECIFIED\x10\x00\x12$\n" +
 	" GUILD_ASSET_ORDER_STATUS_PENDING\x10\x01\x12$\n" +

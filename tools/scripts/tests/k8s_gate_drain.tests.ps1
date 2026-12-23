@@ -1207,7 +1207,7 @@ Test-Case '主流程:标记后复核不通过,撤回本次写入的标记并中�
     $script:EtcdResponses.Enqueue((& $script:BeforeEtcd))
     $script:EtcdResponses.Enqueue((& $script:RestartedEtcd))
     $failure = Get-ThrownMessage { Invoke-DrainForTest -DeletePod }
-    Assert-Match -Text $failure -Pattern '标记后复核不通过.*重启过' -Because '标记落在旧 node_id 上'
+    Assert-Match -Text $failure -Pattern 'the check after marking failed.*重启过' -Because '标记落在旧 node_id 上'
     Assert-True -Condition (-not $script:Redis.ContainsKey('gate:{gm:7}:3:draining')) -Because '本次写入的标记已撤回'
     Assert-True -Condition ($script:RedisLog -contains 'EVAL release 2 gate:{gm:7}:3:draining gate:{gm:7}:3:drained 1790000000') -Because '按本次写入值比对撤回'
     Assert-Equal -Expected 0 -Actual $script:MgetCount -Because '不再等 drained'
@@ -1237,7 +1237,7 @@ Test-Case '主流程:等 drained 期间进程没了,撤回标记并中止(不空
     foreach ($i in 1..2) { $script:EtcdResponses.Enqueue((& $script:BeforeEtcd)) }   # 定位、标记后复核
     $script:EtcdResponses.Enqueue((& $script:AfterEtcd))
     $failure = Get-ThrownMessage { Invoke-DrainForTest -DeletePod }
-    Assert-Match -Text $failure -Pattern 'uuid=uuid-a\)已从 etcd 消失.*中止' -Because '进程没了,drained 永远不会来'
+    Assert-Match -Text $failure -Pattern 'uuid=uuid-a\) is gone from etcd.*Stopping without deleting the Pod' -Because '进程没了,drained 永远不会来'
     Assert-True -Condition (-not $script:Redis.ContainsKey('gate:{gm:7}:3:draining')) -Because '撤回本次标记,免得挡住之后复用 node_id 3 的 gate'
     Assert-Equal -Expected (Get-GateDrainContract).IdentityRecheckEveryRounds -Actual $script:MgetCount -Because '第一次复核就发现'
     Assert-Equal -Expected 0 -Actual (Get-DeleteEvents).Count -Because '不删 Pod'

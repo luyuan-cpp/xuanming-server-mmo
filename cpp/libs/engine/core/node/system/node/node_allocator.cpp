@@ -2,10 +2,13 @@
 #include "node/system/node/client_endpoint.h"
 #include "node_id_selection.h"
 #include <muduo/base/Logging.h>
+#include <muduo/net/InetAddress.h>
 #include "node.h"
 #include "node/system/etcd/etcd_manager.h"
 #include "node/system/etcd/etcd_helper.h"
+#include "muduo_grpc/address.h"
 #include <network/node_utils.h>
+#include <node_config_manager.h>
 #include <thread_context/redis_manager.h>
 #include <core/utils/id/snow_flake.h>
 
@@ -93,7 +96,10 @@ bool IsGateNodeType(uint32_t type)
 	return type == eNodeType::GateNodeService;
 }
 
-bool IsLocalPortAvailable(uint16_t port)
+namespace
+{
+// 把 address 绑给一个临时套接字,试完就关。绑得上说明它是本机的地址,而且没有套接字在监听这个端口。
+bool CanBind(const muduo::net::InetAddress &address)
 {
 #ifdef _WIN32
 	SOCKET sock = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
@@ -101,30 +107,93 @@ bool IsLocalPortAvailable(uint16_t port)
 	{
 		return false;
 	}
+	// Windows 的 SO_REUSEADDR 允许绑上同一账号别的进程正在监听的端口,绑得上说明不了什么。独占绑定只要有套接字占着就失败,
+	// 绑在单个地址上的监听也认得出;进程死后留下的 TIME_WAIT 不算占着(两条都在 Windows 11 上用真实套接字试过)。
+	constexpr int kProbeOption = SO_EXCLUSIVEADDRUSE;
 #else
 	int sock = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 	if (sock < 0)
 	{
 		return false;
 	}
+	// Linux 的 SO_REUSEADDR 只放过 TIME_WAIT,有套接字在监听照样绑不上。
+	constexpr int kProbeOption = SO_REUSEADDR;
 #endif
 
-	sockaddr_in addr{};
-	addr.sin_family = AF_INET;
-	addr.sin_addr.s_addr = INADDR_ANY;
-	addr.sin_port = htons(port);
-
 	int optval = 1;
-	::setsockopt(sock, SOL_SOCKET, SO_REUSEADDR,
+	::setsockopt(sock, SOL_SOCKET, kProbeOption,
 				 reinterpret_cast<const char *>(&optval), sizeof(optval));
 
-	bool available = (::bind(sock, reinterpret_cast<const sockaddr *>(&addr), sizeof(addr)) == 0);
+	const bool bound = (::bind(sock, address.getSockAddr(), sizeof(sockaddr_in)) == 0);
 #ifdef _WIN32
 	::closesocket(sock);
 #else
 	::close(sock);
 #endif
-	return available;
+	return bound;
+}
+} // namespace
+
+bool NodeAllocator::IsLocalPortAvailable(uint16_t port)
+{
+	return CanBind(muduo::net::InetAddress(port)); // 通配地址
+}
+
+bool NodeAllocator::IsLocalAddress(const std::string &ip)
+{
+	// 先校验:muduo 的 InetAddress 遇到非法 IP(如主机名)会落成 0.0.0.0,那样总是绑得上。端口 0 由系统挑一个空闲的。
+	return muduo_grpc::IsCanonicalIpv4(ip) && CanBind(muduo::net::InetAddress(ip, 0));
+}
+
+bool NodeAllocator::RenewalsStopped(const etcdserverpb::LeaseTimeToLiveResponse &lease, uint32_t keepAliveIntervalSeconds)
+{
+	constexpr int64_t kToleratedMissedRenewals = 3;
+	// ttl 不大于 0:租约已经不在,或者马上到期,没有可撤的。
+	return lease.ttl() > 0 && lease.grantedttl() - lease.ttl() > kToleratedMissedRenewals * keepAliveIntervalSeconds;
+}
+
+void NodeAllocator::ReclaimDeadRegistrationsOnThisHost()
+{
+	if (!IsLocalAddress(GetNodeInfo().endpoint().ip()))
+	{
+		return; // 在这里看端口,说明不了共用这个 IP 的别的容器
+	}
+	const std::string portPrefix = gNode->GetEtcdManager().MakeNodePortEtcdPrefix(GetNodeInfo());
+	EtcdHelper::ReadPrefix(portPrefix, [portPrefix](std::optional<etcdserverpb::TxnResponse> reply)
+	{
+		if (!reply || reply->responses_size() != 1)
+		{
+			return; // 读不到就不撤,下一次再读
+		}
+		for (const auto &claim : reply->responses(0).response_range().kvs())
+		{
+			constexpr uint32_t kMaxPort = 65535;
+			// 与分配键同一种键形:前缀之后是一个十进制数。
+			const auto port = node_id_selection::ParseAllocatedId(portPrefix, claim.key(), kMaxPort);
+			if (!port || claim.lease() <= 0 || claim.lease() == gNode->GetLeaseId())
+			{
+				continue;
+			}
+			// 先查租约、后试端口:还在续约的进程可能正要监听,试绑占住端口的那一瞬间会让它绑定失败、直接退出。
+			EtcdHelper::QueryLease(claim.lease(), [port = static_cast<uint16_t>(*port)](std::optional<etcdserverpb::LeaseTimeToLiveResponse> lease)
+			{
+				if (!lease || !RenewalsStopped(*lease, tlsNodeConfigManager.GetBaseDeployConfig().keep_alive_interval()) ||
+					!IsLocalPortAvailable(port))
+				{
+					return;
+				}
+				std::string keys;
+				for (const auto &key : lease->keys())
+				{
+					keys += " " + key;
+				}
+				LOG_WARN << "Revoking lease " << lease->id() << ", left behind by a process that is gone: it was last renewed "
+						 << lease->grantedttl() - lease->ttl() << "s ago and nothing on this host listens on its port " << port
+						 << ". Keys on the lease:" << keys;
+				EtcdHelper::RevokeLeaseAndCleanup(lease->id());
+			});
+		}
+	});
 }
 
 uint32_t AllocatePortInRange(const std::unordered_set<uint32_t> &usedPorts,
@@ -133,7 +202,7 @@ uint32_t AllocatePortInRange(const std::unordered_set<uint32_t> &usedPorts,
 	// Scan from tryPortId to maxPort first
 	for (uint32_t port = tryPortId; port <= maxPort; ++port)
 	{
-		if (usedPorts.find(port) == usedPorts.end() && IsLocalPortAvailable(static_cast<uint16_t>(port)))
+		if (usedPorts.find(port) == usedPorts.end() && NodeAllocator::IsLocalPortAvailable(static_cast<uint16_t>(port)))
 		{
 			return port;
 		}
@@ -142,7 +211,7 @@ uint32_t AllocatePortInRange(const std::unordered_set<uint32_t> &usedPorts,
 	// Wrap around from minPort to tryPortId - 1
 	for (uint32_t port = minPort; port < tryPortId; ++port)
 	{
-		if (usedPorts.find(port) == usedPorts.end() && IsLocalPortAvailable(static_cast<uint16_t>(port)))
+		if (usedPorts.find(port) == usedPorts.end() && NodeAllocator::IsLocalPortAvailable(static_cast<uint16_t>(port)))
 		{
 			return port;
 		}
@@ -153,6 +222,8 @@ uint32_t AllocatePortInRange(const std::unordered_set<uint32_t> &usedPorts,
 
 bool NodeAllocator::AcquireNodePort()
 {
+	ReclaimDeadRegistrationsOnThisHost();
+
 	const auto &existingNodes = gNode->GetServiceDiscoveryManager().ServiceNodes().NodesOfType(gNode->GetNodeType());
 
 	// Port layout (TCP + 30000 = gRPC, non-overlapping):
@@ -209,6 +280,7 @@ bool NodeAllocator::AcquireNodePort()
 	{
 		if (usedPorts.find(presetPort) != usedPorts.end())
 		{
+			// 登记它的进程要是已经不在了,开头的 ReclaimDeadRegistrationsOnThisHost 会撤销它的租约,下一轮重试时它就不在快照里了。
 			LOG_ERROR << "Preset RPC port " << presetPort
 					  << " is already registered in etcd for ip=" << localIp
 					  << "; nothing published to etcd, caller must retry";

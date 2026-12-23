@@ -35,6 +35,7 @@
 - 段由 `data/tip/Tip.xlsx` 的组头行声明（如 `//guild_error base=14000 width=1000`），发号器按段分配并在生成期自检（段不重叠 / 码不越段 / 枚举名全局唯一）。
 - 历史教训：`go/match` 曾手写私有段从 1 重数，20 个码全部压在 common / login 段上，客户端弹出无关文案且全程零报错。guild / friend / match 的 `constants_test.go` 里有 `TestNoHandWrittenTipCodes` 机械守住这条。
 - 「哪个码算服务端故障」也是表的一列（`fault`），生成到 `tip.Faults` 供 `serverbase.TipVerdict` 消费，服务里不许再手写故障码集合。详见 [tip-code-axis.md](../design/tip-code-axis.md)。
+- **成功码只有 `kSuccess`**：C++ 里返回 tip 码的函数成功一律回 `kSuccess`，调用方与用例只与它比较，不与 0 比、不当布尔用，也不给成功另起具名常量。应答成功不设 `error_message`；协议里可选的 tip 字段（如 `stop_tip_id`）0 = 没有提示，不是成功码；配置表的 tip 格子 0 = 没填，按坏表回 `kInvalidTableData`，不许原样返回。Go 与 Python 版各自一律用 0，同一个仓里不许两种并存。由 `tools/scripts/tests/test_cpp_tip_success_code.py` 守着，理由见 [tip-code-axis.md](../design/tip-code-axis.md) §2.14。
 
 ## 5. ECS 组件访问
 

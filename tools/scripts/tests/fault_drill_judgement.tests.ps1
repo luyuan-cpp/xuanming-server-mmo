@@ -53,11 +53,17 @@ $loginWaiting = "[enter-scene] scene_manager asked for a later resend of EnterSc
 $failureTip = "EnterGame failure tip sent [PlayerId=$playerId session=77 stage=apply-session gate=1 tip=4242]"
 $enterComplete = "EnterGame complete (decision=1) playerId=$playerId"
 $orphaned = "GateSweeper: orphaned ONLINE session -> DISCONNECTING player=$playerId session=77 dead_gate_instance=gate-old"
+$cleanupKept = "[LeaveRelease] keeping location until the holder releases: player=$playerId scene=1001 node=1 owner_epoch=3 verdict=pending waited=0s budget=15s release_requested=true"
 $holderWaiting = "LeaseMonitor: waiting for location holder to release player=$playerId; claim retained for retry in 2s: rpc error: code = FailedPrecondition desc = holder release pending"
 $leaseExpired = "LeaseMonitor: lease expired player=$playerId session=77 version=5 gate=1 scene=1001"
 function New-PendingLine {
     param([double]$Seconds)
     New-DrillLogLine $Seconds "[enter-session] previous session cleanup is still pending, waiting before redoing the commit: player=$playerId session=78 budget=24.99s"
+}
+# 网关断开挂在死场景服上的玩家(C++ 日志,muduo 行)。
+function New-GateDroppedLine {
+    param([double]$Seconds, [string]$Player = $playerId)
+    "$(Get-CppStamp $Seconds) 7 WARN  [SceneEntry] scene node is gone and no new route arrived, closing the connection so the client reconnects: session_id=77 player_id=$Player scene_node_id=1 scene_id=1001 - scene_entry_dispatch.cpp:240`r"
 }
 function New-StartedLine {
     param([double]$Seconds, [string]$BattleId)
@@ -281,8 +287,9 @@ try {
     # ------------------------------------------------------------------------------------------------------------
     # 场景 1:强杀场景服与 scene_manager,重启完立刻进场
     # ------------------------------------------------------------------------------------------------------------
+    $gateDropped = Get-DrillEvent @(New-GateDroppedLine -60)
     Test-Case '场景 1 通过:login 替玩家等过屏障,一次进场成功,scene_manager 走了「原节点号被新进程顶替」的放行' {
-        $verdict = Get-FaultDrillSceneRestartVerdict -PlayerId $playerId -EnterResult (New-EnterResult -ElapsedMs 13200) -EnterExitCode 0 `
+        $verdict = Get-FaultDrillSceneRestartVerdict -PlayerId $playerId -EnterResult (New-EnterResult -ElapsedMs 13200) -EnterExitCode 0 -GateEvents $gateDropped `
             -LoginEvents (Get-DrillEvent @((New-DrillLogLine 1 $loginWaiting), (New-DrillLogLine 14.2 $enterComplete))) `
             -SceneManagerEvents (Get-DrillEvent @(New-DrillLogLine 14 $ownerReplaced))
         Assert-Equal 'pass' $verdict.Outcome "判定(原因:$($verdict.Reasons -join ' / '))"
@@ -292,21 +299,40 @@ try {
         Assert-Equal 13200 $verdict.Facts.enter_elapsed_ms '进场耗时带进结果'
     }
     Test-Case '场景 1 失败:屏障又从第一次进场才起算,login 等到了、玩家也进了场,照样判红' {
-        $verdict = Get-FaultDrillSceneRestartVerdict -PlayerId $playerId -EnterResult (New-EnterResult -ElapsedMs 21300) -EnterExitCode 0 `
+        $verdict = Get-FaultDrillSceneRestartVerdict -PlayerId $playerId -EnterResult (New-EnterResult -ElapsedMs 21300) -EnterExitCode 0 -GateEvents $gateDropped `
             -LoginEvents (Get-DrillEvent @((New-DrillLogLine 1 $loginWaiting), (New-DrillLogLine 22.2 $enterComplete))) `
             -SceneManagerEvents (Get-DrillEvent @((New-DrillLogLine 1 $barrierStartsNow), (New-DrillLogLine 22 $ownerReplaced)))
         Assert-Equal 'fail' $verdict.Outcome '判定'
         Assert-Match ($verdict.Reasons -join "`n") 'started the reentry barrier at the first enter' '屏障从第一次进场才起算(修复前的行为)'
     }
-    Test-Case '场景 1 没走到:进场时屏障已经过了,login 没等过,退出码 2' {
+    Test-Case '场景 1 通过:断线租约先到期,清理等过同一道屏障,login 等的是清理完' {
+        $verdict = Get-FaultDrillSceneRestartVerdict -PlayerId $playerId -EnterResult (New-EnterResult -ElapsedMs 15100) -EnterExitCode 0 -GateEvents $gateDropped `
+            -LoginEvents (Get-DrillEvent @((New-PendingLine 1), (New-DrillLogLine 16 $enterComplete))) `
+            -SceneManagerEvents (Get-DrillEvent @(New-DrillLogLine -3 $cleanupKept))
+        Assert-Equal 'pass' $verdict.Outcome "判定(原因:$($verdict.Reasons -join ' / '))"
+        Assert-Equal 'session-cleanup' $verdict.Facts.path '走的是清理这条路'
+        Assert-Equal $true $verdict.Facts.login_waited 'login 等过'
+        $noBarrier = Get-FaultDrillSceneRestartVerdict -PlayerId $playerId -EnterResult (New-EnterResult) -EnterExitCode 0 -GateEvents $gateDropped `
+            -LoginEvents (Get-DrillEvent @((New-PendingLine 1), (New-DrillLogLine 3 $enterComplete))) -SceneManagerEvents @()
+        Assert-Equal 'inconclusive' $noBarrier.Outcome '清理没有被屏障挡过,不算走到'
+    }
+    Test-Case '场景 1 失败:场景服没了,网关没有断开挂在上面的玩家(别的玩家被断开不算)' {
         $verdict = Get-FaultDrillSceneRestartVerdict -PlayerId $playerId -EnterResult (New-EnterResult) -EnterExitCode 0 `
+            -GateEvents (Get-DrillEvent @(New-GateDroppedLine -60 "${playerId}7")) `
+            -LoginEvents (Get-DrillEvent @((New-DrillLogLine 1 $loginWaiting), (New-DrillLogLine 14.2 $enterComplete))) `
+            -SceneManagerEvents (Get-DrillEvent @(New-DrillLogLine 14 $ownerReplaced))
+        Assert-Equal 'fail' $verdict.Outcome '判定'
+        Assert-Match ($verdict.Reasons -join "`n") 'the gate never closed the connection' '原因'
+    }
+    Test-Case '场景 1 没走到:进场时屏障已经过了,login 没等过,退出码 2' {
+        $verdict = Get-FaultDrillSceneRestartVerdict -PlayerId $playerId -EnterResult (New-EnterResult) -EnterExitCode 0 -GateEvents $gateDropped `
             -LoginEvents (Get-DrillEvent @(New-DrillLogLine 2 $enterComplete)) -SceneManagerEvents (Get-DrillEvent @(New-DrillLogLine 1 $ownerReplaced))
         Assert-Equal 'inconclusive' $verdict.Outcome '判定'
         Assert-Equal 2 (Get-FaultDrillExitCode $verdict.Outcome) '退出码'
         Assert-Equal $false $verdict.Facts.login_waited 'login 没等过'
     }
     Test-Case '场景 1 失败(12-09 的事故):login 不等,进场被再入屏障挡下,客户端收到进入场景失败的提示' {
-        $verdict = Get-FaultDrillSceneRestartVerdict -PlayerId $playerId -EnterResult (New-EnterResult -Entered $false -Tips 4242 -SawEnterSceneFailed $true) -EnterExitCode 1 `
+        $verdict = Get-FaultDrillSceneRestartVerdict -PlayerId $playerId -EnterResult (New-EnterResult -Entered $false -Tips 4242 -SawEnterSceneFailed $true) -EnterExitCode 1 -GateEvents $gateDropped `
             -LoginEvents (Get-DrillEvent @((New-DrillLogLine 1 $barrierRejected 'error'), (New-DrillLogLine 2 $failureTip))) `
             -SceneManagerEvents (Get-DrillEvent @(New-DrillLogLine 1 $barrierStartsNow))
         Assert-Equal 'fail' $verdict.Outcome '判定'
@@ -319,21 +345,21 @@ try {
         Assert-Match $reasons 'started the reentry barrier at the first enter' '屏障从第一次进场才起算(修复前的行为)'
     }
     Test-Case '场景 1 没走到:新场景服没拿回原节点号(走了节点判死的放行),退出码 2' {
-        $verdict = Get-FaultDrillSceneRestartVerdict -PlayerId $playerId -EnterResult (New-EnterResult) -EnterExitCode 0 `
+        $verdict = Get-FaultDrillSceneRestartVerdict -PlayerId $playerId -EnterResult (New-EnterResult) -EnterExitCode 0 -GateEvents $gateDropped `
             -LoginEvents (Get-DrillEvent @(New-DrillLogLine 2 $enterComplete)) -SceneManagerEvents (Get-DrillEvent @(New-DrillLogLine 1 $ownerDead))
         Assert-Equal 'inconclusive' $verdict.Outcome '判定'
         Assert-Equal 2 (Get-FaultDrillExitCode $verdict.Outcome) '退出码'
         Assert-Equal 'owner-dead' $verdict.Facts.path '路径'
     }
     Test-Case '场景 1 没走到:位置早就被清掉了,scene_manager 没有放行日志' {
-        $verdict = Get-FaultDrillSceneRestartVerdict -PlayerId $playerId -EnterResult (New-EnterResult) -EnterExitCode 0 `
+        $verdict = Get-FaultDrillSceneRestartVerdict -PlayerId $playerId -EnterResult (New-EnterResult) -EnterExitCode 0 -GateEvents $gateDropped `
             -LoginEvents (Get-DrillEvent @(New-DrillLogLine 2 $enterComplete)) -SceneManagerEvents @()
         Assert-Equal 'inconclusive' $verdict.Outcome '判定'
         Assert-Equal 'none' $verdict.Facts.path '路径'
     }
     Test-Case '场景 1:别的玩家的日志不算数(玩家号是另一个号的前缀也不算)' {
         $other = "${playerId}7"
-        $verdict = Get-FaultDrillSceneRestartVerdict -PlayerId $playerId -EnterResult (New-EnterResult) -EnterExitCode 0 `
+        $verdict = Get-FaultDrillSceneRestartVerdict -PlayerId $playerId -EnterResult (New-EnterResult) -EnterExitCode 0 -GateEvents $gateDropped `
             -LoginEvents (Get-DrillEvent @((New-DrillLogLine 1 "EnterGame apply session failed [PlayerId=$other]: rpc error: code = Unavailable desc = busy" 'error'),
                 (New-DrillLogLine 2 "EnterGame failure tip sent [PlayerId=$other session=9 stage=apply-session gate=1 tip=4242]"))) `
             -SceneManagerEvents (Get-DrillEvent @(New-DrillLogLine 1 ($ownerReplaced -replace "player=$playerId", "player=$other")))
@@ -341,7 +367,7 @@ try {
         Assert-Equal 'none' $verdict.Facts.path '路径'
     }
     Test-Case '场景 1 失败:机器人腿超时、没留下结果文件' {
-        $verdict = Get-FaultDrillSceneRestartVerdict -PlayerId $playerId -EnterResult $null -EnterExitCode $null `
+        $verdict = Get-FaultDrillSceneRestartVerdict -PlayerId $playerId -EnterResult $null -EnterExitCode $null -GateEvents $gateDropped `
             -LoginEvents @() -SceneManagerEvents (Get-DrillEvent @(New-DrillLogLine 1 $ownerReplaced))
         Assert-Equal 'fail' $verdict.Outcome '判定'
         $reasons = $verdict.Reasons -join "`n"
@@ -426,7 +452,14 @@ try {
         $verdict = Get-FaultDrillBattleCrashVerdict -Point after -MatchRestarted $false -RobotExitCode 0 -Finished (New-Finished 9002) -HeldBattleId '9001' -ReadyAt $readyAt `
             -MatchEvents (Get-DrillEvent @((New-StartedLine 0 9001), (New-ConfirmedLine 90), (New-AbortedLine 90 9001), (New-StartedLine 180 9002)))
         Assert-Equal 'fail' $verdict.Outcome '判定'
-        Assert-Match ($verdict.Reasons -join "`n") 'needed 90s after the abort to start a new battle, limit 60s' '原因'
+        Assert-Match ($verdict.Reasons -join "`n") 'needed 90s to start a new battle, counted from the later of the abort and the servers being ready, limit 60s' '原因'
+    }
+    Test-Case '场景 2 建房后·通过:旧登记几秒就被同机别的节点撤掉,作废早于就绪;开新局从就绪起算' {
+        $verdict = Get-FaultDrillBattleCrashVerdict -Point after -MatchRestarted $false -RobotExitCode 0 -Finished (New-Finished 9002) -HeldBattleId '9001' -ReadyAt $baseTime.AddSeconds(110) `
+            -MatchEvents (Get-DrillEvent @((New-StartedLine 0 9001), (New-ConfirmedLine 44.8), (New-AbortedLine 45 9001), (New-StartedLine 118 9002)))
+        Assert-Equal 'pass' $verdict.Outcome "判定(原因:$($verdict.Reasons -join ' / '))"
+        Assert-Equal (-65) $verdict.Facts.abort_after_ready_s '作废早于就绪'
+        Assert-Equal 8 $verdict.Facts.requeue_s '就绪到新局开战'
     }
     Test-Case '场景 2 建房中·通过:故障点那一局在期限内被确认并作废,没有开战记录;match 也重启时期限加上工作租约' {
         $logEvents = Get-DrillEvent @((New-ConfirmedLine 189.9), (New-AbortedLine 190 9001), (New-StartedLine 196 9002))
@@ -554,6 +587,8 @@ try {
                 'Location owner node confirmed dead and reentry barrier elapsed; treating as unowned: player=%d',
                 'reentry barrier not elapsed')
             'go/scene_manager/internal/logic/owner_replaced.go'           = @('reentry barrier %v starts now: player=%d')
+            'go/scene_manager/internal/logic/leavescenelogic.go'          = @('[LeaveRelease] keeping location until the holder releases: player=%d')
+            'cpp/nodes/gate/handler/event/scene_entry_dispatch.cpp'       = @('[SceneEntry] scene node is gone and no new route arrived, ', '" player_id="')
             'go/player_locator/internal/logic/gate_sweep.go'              = @('GateSweeper: orphaned ONLINE session -> DISCONNECTING player=%d')
             'go/player_locator/internal/logic/leasemonitor.go'            = @(
                 'LeaseMonitor: waiting for location holder to release player=%d',

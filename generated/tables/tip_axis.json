@@ -15,8 +15,8 @@
       "base": 2000,
       "width": 1000,
       "lo": 2000,
-      "hi": 2061,
-      "count": 62
+      "hi": 2063,
+      "count": 64
     },
     {
       "domain": "scene",
@@ -213,8 +213,8 @@
       "base": 28000,
       "width": 1000,
       "lo": 28000,
-      "hi": 28038,
-      "count": 39
+      "hi": 28039,
+      "count": 40
     },
     {
       "domain": "player_inbox",

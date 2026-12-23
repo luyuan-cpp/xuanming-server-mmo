@@ -26,8 +26,30 @@ message SelfActorStateFlagsS2C {
 - **`combat_state_mask`（`eActorCombatState`）**：`bit 1 = Silence (1)`；采用来源 Buff 引用计数（仅 `0 -> 1` 与 `1 -> 0` 时翻位，叠加同类 Buff 不重复推包）。
 - **合并与静默规则**：
   - `TryPerformAction` 内部多条打断 + 退出钩子 + 新入态通过 `SelfSyncSuppressGuard` 合并为至多 1 次 `SelfActorStateFlagsS2C` 单播。
-  - 重复加减相同未变化位图不推包；NPC、离线托管、无有效网关会话，以及跨节点/跨区交接冻结期间（`PlayerFrozenComp` / `player.frozen()`）不推包。
+  - 重复加减相同未变化位图不推包；NPC、离线托管、无有效网关会话，以及跨节点/跨区交接冻结期间（`PlayerFrozenComp` / `player.frozen()`）不推包。冻结期间变了的，原地解冻后补推一次，见 §2.2。
+  - **`Combat` 何时进、何时出**见下文；
   - 每次进场 / 换场景落地（`EnterScene` 之后），客户端先将本地状态位清零，服务端将上次推送基线重置为 `0`，若当前存在非零状态立刻补推 1 次（首次进场全 0 不发多余空包）。
+
+### 2.1 `Combat` 何时进、何时出（2026-12-22 补「出」）
+
+- **进**：实时技能通过施法门禁（`TryEnterSkillCastGate`）时。
+- **出**：不在交手（`CombatEngagementComp` 已摘：最后一次交手过去 `kCombatDisengageSeconds` 即 10 秒，或死亡、对方离场），也没有施法在途。场景每个模拟步在脱战计时之后看一次（C++ `SkillSystem::LeaveFinishedCombat`，Python 版 `SceneSkillCasts.leave_finished_combat`，Java 版待做）。冻结中的玩家不动，因为那时不推送；解冻后的下一步再判。
+- **起因**：以前只有进、没有出。放过一次实时技能，这次在线期间就一直是 `Combat`：跟随被互斥表拦住（7004），主角一直是战斗姿态。客户端目前没有发实时技能的入口，只有机器人会走到，所以没人报过。
+- **为什么每步看当前状态，不在各个结束事件里摘**：结束的路有好几条（正常放完、被打断、没有施法相位的技能、死亡、对方离场），漏一条就又是只进不出；立即技能打断上一次施法再进战斗，还会多推一对「离开、进入」。每步看只有一处，代价是遍历一遍有行为状态的实体。
+- **脱战时间**沿用交手关系的那一个数，不另设。
+- **谁来查**：单测查进出条件（C++ `SkillPrecheckPolicyTest.CombatStateEndsOnlyAfterCastAndEngagementEnd`，Python `test_combat_state_ends_only_after_cast_and_engagement_end`）；机器人 `login-test` 的 `SkillCast` 施法后等「离开战斗」的推送，查世界步里真的调用了它。
+
+### 2.2 冻结期间的变化，原地解冻后补推一次（2026-12-22）
+
+- **规则**：交接冻结期间状态变了不推，「上次推送的基线」也不动。交接没成、原地解冻时再比一次，变了就补推一条最终状态，没变不发。换到新节点的不用管，进场会重推。
+- **起因**：跟随中的玩家自己换图到别的节点，冻结后的下一步就被摘出队形，「跟随」随之清掉，但这一下不推。交接没成又没人再比，客户端就一直显示「跟随中」，主角的本地动作也被压着，直到下一次状态变化或重新进场。Python 版更重：推不出去时基线已经当成推过，回合战斗期间也不推；沉默在战斗里到期，客户端就一直当自己被控制，走不动。
+- **为什么冻结期间仍然不推**：交接放行后客户端在新节点进场，序号从头数。旧节点迟到的一条带着更大的序号，客户端会把新节点随后的推送都当旧包丢掉。
+- **在哪里补**：
+  - C++ 原地解冻只有一个出口（`PlayerLifecycleSystem::AbortTravelHandoff`），就在那里补一次。
+  - Python 版放开的地方有好几处（交接、交易封存、回合战斗），逐处补容易漏。改成推不出去就把这个人记下来，场景每步看一眼名单，放开了再推（`SceneBuffs._sync_self_state` 与 `tick`）。名单平时是空的，不遍历全部玩家。
+  - Java 版待做，登记在 `docs/notes/todo_zh.md`。
+- **同类推送照此办**：凡是「冻结时先不发」的，写的时候就要答得出「放开以后谁来补」；基线只在真的发出去时才动，漏补也能在下一次比较时纠正。
+- **谁来查**：C++ `TravelHandoffInitiatorEcs.UnfreezeInPlacePushesStatesChangedWhileFrozen`，Python `test_self_state_changed_while_frozen_is_pushed_once_after_unfreezing`。
 
 ## 3. 客户端 `Inspiaaa/UnityHFSM` 接入状态与强制边界
 

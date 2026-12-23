@@ -196,6 +196,20 @@ Test-Case '每处循环:起来时 Mark;每一轮经 Round;Stop 只写在有意�
     }
 }
 
+Test-Case '后台队列的积压有人报:世界频道平台补审最早一条等了多久;阈值要长过一条待办试满全部次数' {
+    $rules = @(Get-AlertRules -GroupText (Get-AlertGroupText -Text $script:BackgroundAlerts -Group 'go.background-backlog'))
+    Assert-Equal -Expected 'ChatPlatformRecheckLagging' -Actual (($rules | ForEach-Object { $_.Name }) -join ',') -Because 'go.background-backlog 组的规则名单'
+    $expr = Get-RuleExpr -Body $rules[0].Body
+    $threshold = [regex]::Match($expr, '^\s*max by \(namespace\) \(chat_world_platform_recheck_lag_seconds\) > (?<seconds>\d+)\s*$')
+    Assert-True -Condition $threshold.Success -Because '各副本报的是同一条队列的同一个数,取最大的'
+    $recheck = Read-RepoText -RelativePath 'go/chat/internal/authority/platform_recheck.go'
+    Assert-Match -Text $recheck -Pattern '(?s)Subsystem:\s*"chat",\s*Name:\s*"world_platform_recheck_lag_seconds"' -Because '指标由 chat 定义'
+    $leaseSeconds = [int][regex]::Match($recheck, 'platformRecheckLeaseMs = (?<s>\d+) \* 1000').Groups['s'].Value
+    $attempts = [int][regex]::Match($recheck, 'PlatformRecheckMaxAttempts = (?<n>\d+)').Groups['n'].Value
+    Assert-True -Condition ($leaseSeconds -gt 0 -and $attempts -gt 0) -Because '夹具前提:租期与尝试次数是 platform_recheck.go 里的常量'
+    Assert-True -Condition ([int]$threshold.Groups['seconds'].Value -ge 2 * $leaseSeconds * $attempts) -Because '平台不可用时一条待办本来就要等满全部尝试才有结局,那不是积压'
+}
+
 Test-Case '兜住的 panic 有人报:通用规则按副本、按点位判 safego_panic_total 大于 0;各循环的点位名是代码常量' {
     Assert-Match -Text $script:BackgroundAlerts -Pattern '(?m)^kind:[ ]*PrometheusRule[ ]*$' -Because '必须是 PrometheusRule(与其余告警文件同一安装方式)'
     Assert-Equal -Expected 'GoBackgroundPanicRecovered' -Actual (($script:BackgroundRules | ForEach-Object { $_.Name }) -join ',') -Because 'go.background-panic 组只有一条'
@@ -282,9 +296,9 @@ Test-Case 'match 后台循环一族:点位名单钉死;每个调用点的间隔�
         @([regex]::Matches($team, '\bstart\(\d+,\s*"(?<p>[^"]+)"\)') | ForEach-Object { $_.Groups['p'].Value }) + @('match.rank_publish')
     Assert-Equal -Expected 1 -Actual @($calls | Where-Object { -not $_.Point.StartsWith('"') }).Count -Because '只有整队 SQL 恢复的 start(状态, 点位) 用变量传点位名'
     $expectedPoints = @('match.battle_instance_loss', 'match.battle_script_review.purge', 'match.completion_payload.purge', 'match.global', 'match.global.expired.audit', 'match.global.outcome.recover', 'match.global.pool',
-        'match.global.ready.scan', 'match.global.spectate.cleanup', 'match.global.spectator_intent.purge', 'match.rank_publish', 'match.request_receipt.purge',
+        'match.global.ready.scan', 'match.global.spectate.cleanup', 'match.global.spectator_intent.purge', 'match.rank_publish', 'match.ranked_season', 'match.request_receipt.purge',
         'match.team.sql.forming', 'match.team.sql.idle', 'match.team.sql.prepared', 'match.team.sql.queued')
-    Assert-Equal -Expected (@($expectedPoints | Sort-Object) -join ',') -Actual (@($points | Sort-Object) -join ',') -Because 'match_loop_last_run_unixtime 的点位名单(label 值是这十六个常量,不放实体 id)'
+    Assert-Equal -Expected (@($expectedPoints | Sort-Object) -join ',') -Actual (@($points | Sort-Object) -join ',') -Because 'match_loop_last_run_unixtime 的点位名单(label 值是这十七个常量,不放实体 id)'
 
     # 节拍表:调用点上的间隔写法 → 秒。下面逐项核对每个名字的定义。
     $matchYaml = Read-RepoText -RelativePath 'go/match/etc/match_service.yaml'
@@ -303,6 +317,7 @@ Test-Case 'match 后台循环一族:点位名单钉死;每个调用点的间隔�
         'battleScriptReviewPurgeInterval' = 60
         'completionPayloadPurgeInterval' = 60
         'requestReceiptPurgeInterval'  = 60
+        'rankedSeasonInterval'         = 5
         'interval'                     = [int]$matcherMs.Groups['ms'].Value / 1000
     }
     foreach ($call in $calls) {
@@ -319,6 +334,7 @@ Test-Case 'match 后台循环一族:点位名单钉死;每个调用点的间隔�
     Assert-Match -Text (Read-RepoText -RelativePath 'go/match/internal/logic/battle_script_review_purge.go') -Pattern 'battleScriptReviewPurgeInterval\s*=\s*time\.Minute' -Because '剧本审核流水保留期清理 1 分钟一拍'
     Assert-Match -Text (Read-RepoText -RelativePath 'go/match/internal/logic/completion_payload_purge.go') -Pattern 'completionPayloadPurgeInterval\s*=\s*time\.Minute' -Because '终局原件保留期清空 1 分钟一拍'
     Assert-Match -Text (Read-RepoText -RelativePath 'go/match/internal/logic/request_receipt_purge.go') -Pattern 'requestReceiptPurgeInterval\s*=\s*time\.Minute' -Because '请求收据保留期清理 1 分钟一拍'
+    Assert-Match -Text (Read-RepoText -RelativePath 'go/match/internal/logic/ranked_season.go') -Pattern 'const rankedSeasonInterval = 5 \* time\.Second' -Because '论剑排位赛季后台 5 秒一拍'
     Assert-Match -Text (Read-RepoText -RelativePath 'go/match/internal/logic/global_pool_matcher.go') -Pattern 'interval := time\.Duration\(s\.Config\.MatcherIntervalMs\) \* time\.Millisecond' -Because '按池撮合的间隔来源'
     $rank = Read-RepoText -RelativePath 'go/match/internal/authority/rank_publisher.go'
     $rankTick = [regex]::Match($rank, 'time\.NewTicker\((?<s>\d+) \* time\.Second\)')
@@ -327,6 +343,14 @@ Test-Case 'match 后台循环一族:点位名单钉死;每个调用点的间隔�
 
     # 一轮预算:现有最长的是全球撮合一轮的 30 秒(其余 3~5 秒;保留期清理一轮连续清页,最坏十几秒,在下一条用例核对)。
     Assert-Match -Text (Read-RepoText -RelativePath 'go/match/internal/logic/global_match.go') -Pattern 'context\.WithTimeout\(ctx, 30\*time\.Second\)' -Because '全球撮合一轮的预算 30 秒'
+    # 论剑排位赛季后台一轮跑三段,每段各有期限,合起来也不能超过 30 秒。
+    $rollover = Read-RepoText -RelativePath 'go/match/internal/authority/ranked_rollover.go'
+    $seasonPart = [regex]::Match($rollover, 'rankedSeasonPartTimeout\s*=\s*(?<s>\d+) \* time\.Second')
+    $seasonParts = [regex]::Match($rollover, '(?s)for _, part := range \[\]struct \{.*?\n\t\} \{\n\t\tpartCtx')
+    Assert-True -Condition ($seasonPart.Success -and $seasonParts.Success) -Because '夹具前提:能读到赛季后台每段的期限与段名单'
+    $seasonPartCount = [regex]::Matches($seasonParts.Value, '(?m)^\t\t\{"').Count
+    Assert-Equal -Expected 3 -Actual $seasonPartCount -Because '赛季后台一轮的段数'
+    Assert-True -Condition ($seasonPartCount * [int]$seasonPart.Groups['s'].Value -le 30) -Because '赛季后台一轮最坏 = 段数 × 每段期限,不能超过下面按 30 秒一轮预算做的假设'
     $longestSec = [math]::Max((@($intervalSeconds.Values) | Measure-Object -Maximum).Maximum, [double]$rankTick.Groups['s'].Value) + [math]::Max(30, [double]$rankBudget.Groups['s'].Value)
     $terms = Get-StallTerms -Expr (Get-RuleExpr -Body (Get-Rule -Rules $script:MatchLoopRules -Name 'MatchBackgroundLoopStalled').Body)
     Assert-True -Condition ($terms['match_loop_last_run_unixtime'] -ge 3 * $longestSec) -Because "match 后台循环阈值 $($terms['match_loop_last_run_unixtime']) 秒应不小于 3 × (最长间隔 + 最长一轮预算) = $(3 * $longestSec) 秒"
@@ -384,11 +408,29 @@ Test-Case 'match 保留期清理:四个清理的结局都交给共用的一处�
     Assert-True -Condition ($worst -le 30) -Because "保留期清理一轮最坏 $worst 秒,不能超过上一条用例按 30 秒一轮预算做的假设"
 }
 
+Test-Case 'match 论剑排位换季:两条逾期规则各对一个 part 取最大;停排告警的门槛盖得住最长的一局' {
+    $rules = @(Get-AlertRules -GroupText (Get-AlertGroupText -Text $script:MatchPoolAlerts -Group 'match.ranked-season'))
+    Assert-Equal -Expected 'MatchRankedSeasonNotOpened,MatchRankedSeasonNotFinished' -Actual (($rules | ForEach-Object { $_.Name }) -join ',') -Because 'match.ranked-season 组:没开新季一条、旧季没收尾一条'
+    $metric = Read-RepoText -RelativePath 'go/match/internal/metrics/ranked_season.go'
+    $thresholds = @{}
+    foreach ($pair in @(@('MatchRankedSeasonNotOpened', 'open_next_season'), @('MatchRankedSeasonNotFinished', 'finish_old_season'))) {
+        $expr = Get-RuleExpr -Body (Get-Rule -Rules $rules -Name $pair[0]).Body
+        $match = [regex]::Match($expr, ('^\s*max\(match_ranked_season_overdue_seconds\{{part="{0}"\}}\) > (?<n>\d+)\s*$' -f $pair[1]))
+        Assert-True -Condition $match.Success -Because "$($pair[0]) 只能是 max(逾期秒数{part=$($pair[1])}) > 门槛(没负责换季的副本报 0),实际: $expr"
+        $thresholds[$pair[1]] = [int]$match.Groups['n'].Value
+        Assert-Match -Text $metric -Pattern ('rankedSeasonOverdue\.WithLabelValues\("{0}"\)' -f $pair[1]) -Because "part=$($pair[1]) 必须由 SetRankedSeasonOverdue 写"
+    }
+    # 停排期间只等最后一局:战斗时长上限 + 备战租约 + 终局宽限 + 截止作废的硬上限与持有宽限。
+    $catalog = [regex]::Match((Read-RepoText -RelativePath 'go/match/internal/catalog/catalog.go'), 'const MaxBattleSeconds = (?<s>\d+)')
+    Assert-True -Condition $catalog.Success -Because '夹具前提:能读到单局战斗时长上限'
+    Assert-True -Condition ($thresholds['open_next_season'] -ge [int]$catalog.Groups['s'].Value + 900) -Because '门槛要大于最长的一局加它落定之前的 15 分钟,不然每次换季都会误报'
+}
+
 Test-Case '活性与 panic 告警名在 deploy/k8s 的全部告警文件里各只出现一次' {
     $all = @(Get-ChildItem -LiteralPath (Join-Path $script:RepoRoot 'deploy/k8s') -Filter '*-alerts.yaml' -File | ForEach-Object {
             ([IO.File]::ReadAllText($_.FullName)) -replace "`r`n", "`n"
         } | ForEach-Object { [regex]::Matches($_, '(?m)^\s+- alert:[ ]*(\S+)[ ]*$') } | ForEach-Object { $_.Groups[1].Value })
-    foreach ($name in @('AssetOpRedeliveryLoopStalled', 'RecallDispatchLoopStalled', 'AssetOpCleanupLoopStalled', 'MailSweepStalled', 'MatchOutcomeOutboxLoopStalled', 'MatchBackgroundLoopStalled', 'GoBackgroundPanicRecovered')) {
+    foreach ($name in @('ChatPlatformRecheckLagging', 'AssetOpRedeliveryLoopStalled', 'RecallDispatchLoopStalled', 'AssetOpCleanupLoopStalled', 'MailSweepStalled', 'MatchOutcomeOutboxLoopStalled', 'MatchBackgroundLoopStalled', 'MatchRankedSeasonNotOpened', 'MatchRankedSeasonNotFinished', 'GoBackgroundPanicRecovered')) {
         Assert-Equal -Expected 1 -Actual (@($all | Where-Object { $_ -ceq $name })).Count -Because "$name 在 Alertmanager 里按 alertname 分组,重名会互相掩盖"
     }
 }

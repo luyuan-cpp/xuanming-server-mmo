@@ -1,12 +1,14 @@
 package data
 
 // 生产大厅唯一权威：完整角色副本行升序→G→真实大厅→占位。所有参与者原owner一次捕获，
-// 私有同意与状态同事务；Redis仅用于巡检租约。终局原行和slot墓碑永久保留。
+// 私有同意与状态同事务；Redis仅用于巡检租约。终局原行留满保留期后整组清(PurgeEndedTrials);slot墓碑一人一行,不清。
 import (
 	"bytes"
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"time"
@@ -16,6 +18,7 @@ import (
 	"shared/accountdirectory"
 	"shared/rolefence"
 	"shared/roleidentity"
+	"shared/workshard"
 
 	"github.com/redis/go-redis/v9"
 	"google.golang.org/protobuf/proto"
@@ -124,8 +127,22 @@ func writeLobby(ctx context.Context, tx *sql.Tx, row *pb.GuildTrialLobbyRecord, 
 		return err
 	}
 	row.State = uint32(v.State)
-	_, err = tx.ExecContext(ctx, "UPDATE guild_trial_lobby SET state=?,view_proto=?,consent_proto=?,launch_deadline_ms=?,battle_id=?,updated_ms=? WHERE lobby_id=?", uint32(v.State), row.ViewProto, row.ConsentProto, row.LaunchDeadlineMs, v.BattleId, now, row.LobbyId)
+	_, err = tx.ExecContext(ctx, "UPDATE guild_trial_lobby SET state=?,view_proto=?,consent_proto=?,launch_deadline_ms=?,battle_id=?,updated_ms=?,due_ms=? WHERE lobby_id=?", uint32(v.State), row.ViewProto, row.ConsentProto, row.LaunchDeadlineMs, v.BattleId, now, trialLobbyDueMs(row, now), row.LobbyId)
 	return err
+}
+
+// trialLobbyDueMs 是这一行下一次该由后台处理的时刻(due_ms 列,取值见 guild_db.proto)。
+func trialLobbyDueMs(row *pb.GuildTrialLobbyRecord, now uint64) uint64 {
+	switch row.State {
+	case 1:
+		return row.ExpiresMs
+	case 2:
+		return row.LaunchDeadlineMs
+	case 4:
+		return now + uint64(settledRowRetention.Milliseconds())
+	default:
+		return 0
+	}
 }
 func currentLobbyView(row *pb.GuildTrialLobbyRecord) *pb.GuildTrialLobbyView {
 	v := &pb.GuildTrialLobbyView{}
@@ -243,7 +260,7 @@ func (r *TrialLobbyRepo) createSQL(ctx context.Context, in TrialLobbyCreate) (ou
 		if e != nil {
 			return e
 		}
-		_, e = tx.ExecContext(ctx, "INSERT INTO guild_trial_lobby("+trialLobbyColumns+") VALUES(?,?,?,?,1,?,?,?,?,0,0,?,?)", id, o.GuildId, o.ActivityId, o.InitiatorPlayerId, view, raw, consent, o.ExpiresMs, now, now)
+		_, e = tx.ExecContext(ctx, "INSERT INTO guild_trial_lobby("+trialLobbyColumns+",due_ms,"+workShardColumn+") VALUES(?,?,?,?,1,?,?,?,?,0,0,?,?,?,?)", id, o.GuildId, o.ActivityId, o.InitiatorPlayerId, view, raw, consent, o.ExpiresMs, now, now, o.ExpiresMs, workshard.ShardOf(id))
 		if e != nil {
 			return e
 		}
@@ -647,46 +664,102 @@ func (r *TrialLobbyRepo) expireSQLLobby(ctx context.Context, id uint64) error {
 	})
 }
 
-// 每状态每轮固定四项keyset，失败也前进；到尾回零。永久launch一旦存在只能沿正证明结束。
-func (r *TrialLobbyRepo) ExpirePendingSQL(ctx context.Context, after uint64) (uint64, error) {
-	return r.expireUnpreparedPage(ctx, 1, after)
+// trialLobbyClaimDelay:认领之后隔多久别的副本才会再碰这一行。盖住一次处理;处理失败的行也隔这么久再试,不占住队头。
+const trialLobbyClaimDelay = 30 * time.Second
+
+// ExpireDueLobbies 收掉至多 limit 个确认或开局已经超时的大厅,先到期的先收,返回处理了几个。
+// 已有开局原件的大厅不在这里(due_ms=0),只能沿原件结束。
+func (r *TrialLobbyRepo) ExpireDueLobbies(ctx context.Context, limit int) (int, error) {
+	return r.handleDueLobbies(ctx, "state IN(1,2)", " ORDER BY due_ms,lobby_id", limit, r.expireSQLLobby)
 }
-func (r *TrialLobbyRepo) ExpireUnpreparedSQL(ctx context.Context, after uint64) (uint64, error) {
-	return r.expireUnpreparedPage(ctx, 2, after)
+
+// PurgeEndedTrials 清掉至多 limit 次结束满保留期的历练,返回清了几次。先清哪一次都一样,所以不排序:读满 limit 行就停,积压再多也不多读。
+func (r *TrialLobbyRepo) PurgeEndedTrials(ctx context.Context, limit int) (int, error) {
+	return r.handleDueLobbies(ctx, "state=4", "", limit, r.purgeEndedTrial)
 }
-func (r *TrialLobbyRepo) expireUnpreparedPage(ctx context.Context, state uint32, after uint64) (uint64, error) {
-	if !r.SQLAuthorityEnabled() {
+
+// handleDueLobbies 取符合 state 条件又到期的大厅(索引 work_shard,state,due_ms;片号全列的理由见 everyWorkShard),逐个认领再交给 handle。
+// 认领是单行条件更新:到期时刻还是读到的那个才推后。别的副本先认领了,或这期间状态变了(到期时刻跟着变),都影响 0 行、跳过。
+// 一个大厅出错不挡后面的,返回遇到的第一个错误。
+func (r *TrialLobbyRepo) handleDueLobbies(ctx context.Context, state, order string, limit int, handle func(context.Context, uint64) error) (handled int, first error) {
+	if !r.SQLAuthorityEnabled() || limit <= 0 {
 		return 0, nil
 	}
-	rows, e := r.guilds.db.QueryContext(ctx, "SELECT lobby_id FROM guild_trial_lobby WHERE state=? AND lobby_id>? ORDER BY lobby_id LIMIT 4", state, after)
+	rows, e := r.guilds.db.QueryContext(ctx, "SELECT lobby_id,due_ms FROM guild_trial_lobby WHERE "+everyWorkShard.SQL()+" AND "+state+" AND due_ms BETWEEN 1 AND "+trialSQLNowMs+order+" LIMIT ?",
+		slices.Concat(everyWorkShard.Args(), []any{limit})...)
 	if e != nil {
-		return after, e
+		return 0, e
 	}
-	var ids []uint64
+	defer rows.Close()
+	type dueLobby struct{ id, dueMs uint64 }
+	var due []dueLobby
 	for rows.Next() {
-		var id uint64
-		if e = rows.Scan(&id); e != nil {
-			rows.Close()
-			return after, e
+		var lobby dueLobby
+		if e = rows.Scan(&lobby.id, &lobby.dueMs); e != nil {
+			return 0, e
 		}
-		ids = append(ids, id)
+		due = append(due, lobby)
 	}
-	e = rows.Err()
-	rows.Close()
-	if e != nil {
-		return after, e
+	if e = errors.Join(rows.Err(), rows.Close()); e != nil {
+		return 0, e
 	}
-	if len(ids) == 0 {
-		return 0, nil
-	}
-	var first error
-	for _, id := range ids {
-		after = id
-		if e = r.expireSQLLobby(ctx, id); e != nil && first == nil {
+	for _, lobby := range due {
+		result, e := r.guilds.db.ExecContext(ctx, "UPDATE guild_trial_lobby SET due_ms="+trialSQLNowMs+"+? WHERE lobby_id=? AND due_ms=?", uint64(trialLobbyClaimDelay.Milliseconds()), lobby.id, lobby.dueMs)
+		if e != nil {
+			return handled, errors.Join(first, e)
+		}
+		claimed, e := result.RowsAffected()
+		if e != nil {
+			return handled, errors.Join(first, e)
+		}
+		if claimed == 0 {
+			continue
+		}
+		if e = handle(ctx, lobby.id); e == nil {
+			handled++
+		} else if first == nil {
 			first = e
 		}
 	}
-	return after, first
+	return handled, first
+}
+
+// purgeEndedTrial 清掉一次结束满保留期的历练:名单投影、对局行、开局原件、大厅,一笔事务。
+// 大厅和开局原件总在同一笔事务里终结(closeProvenTrialLobby)。锁住大厅后再核一遍原件:大厅结束了而原件没终结,说明有人违反了这一条,报错留着给人看。
+// 不取角色护栏和帮会锁:终态行只有重放会碰,重放也先锁大厅,在这里排队;之后它读不到原件,什么都不会写。
+func (r *TrialLobbyRepo) purgeEndedTrial(ctx context.Context, id uint64) error {
+	return r.guilds.inTx(ctx, "trial_purge_ended", func(ctx context.Context, tx *sql.Tx) error {
+		var lobbyState, launchState uint32
+		e := tx.QueryRowContext(ctx, "SELECT state FROM guild_trial_lobby WHERE lobby_id=? FOR UPDATE", id).Scan(&lobbyState)
+		if errors.Is(e, sql.ErrNoRows) || e == nil && lobbyState != 4 {
+			return nil // 别的副本清掉了
+		}
+		if e != nil {
+			return e
+		}
+		var battleID uint64 // 没开成的大厅没有开局原件,也没有对局行
+		e = tx.QueryRowContext(ctx, "SELECT state,battle_id FROM guild_trial_launch WHERE request_id=? FOR UPDATE", id).Scan(&launchState, &battleID)
+		if e != nil && !errors.Is(e, sql.ErrNoRows) {
+			return e
+		}
+		if e == nil && launchState != 3 {
+			return fmt.Errorf("trial lobby %d has ended but its launch is still in state %d: %w", id, launchState, ErrWriteConflict)
+		}
+		for _, step := range []struct {
+			statement string
+			key       uint64
+		}{
+			{"DELETE FROM guild_trial_launch_role WHERE request_id=?", id},
+			{"DELETE FROM guild_trial_battle WHERE battle_id=?", battleID},
+			{"DELETE FROM guild_trial_launch WHERE request_id=?", id},
+			{"DELETE FROM guild_trial_lobby WHERE lobby_id=?", id},
+		} {
+			if _, e = tx.ExecContext(ctx, step.statement, step.key); e != nil {
+				return e
+			}
+		}
+		return nil
+	})
 }
 
 // caller已完整P/G；在取永久launch之前核真实大厅，终局证明消费也沿同一锁序。

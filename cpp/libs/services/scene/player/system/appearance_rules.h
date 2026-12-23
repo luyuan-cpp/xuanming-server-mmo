@@ -470,10 +470,6 @@ namespace player_appearance
 	// 好友纯绑定外观/手记典藏赠礼规则（严守 7 天好友无拉黑 + 每周 5 笔 + 仅扣真实灵石）。
 	inline constexpr uint64_t kCosmeticGiftMinFriendDurationMs = 7ULL * 86'400ULL * 1000ULL;
 	inline constexpr uint32_t kCosmeticGiftWeeklyLimit = 5u;
-	inline constexpr uint64_t kCosmeticGiftCharacterDiamondPrice = 100ULL;
-	inline constexpr uint64_t kCosmeticGiftPetDiamondPrice = 120ULL;
-	inline constexpr uint64_t kCosmeticGiftSkillVfxDiamondPrice = 180ULL;
-	inline constexpr uint64_t kCosmeticGiftShowcaseDiamondPrice = 80ULL;
 
 	// ── 好友赠礼发件箱(docs/design/fair-monetization-v2-asset-seams.md §2.3) ──
 	// 送礼方:灵石已扣、还没被受赠方收件箱收下的赠礼最多这么多笔。满了拒新单(先把在途的投完),不再多扣。
@@ -481,9 +477,20 @@ namespace player_appearance
 	inline constexpr int kCosmeticGiftMaxPendingDeliveries = 5;
 	// 一次投递发出去之后这么久没有回调,按结局未知处理(不退款),退避后重投。
 	inline constexpr uint64_t kCosmeticGiftDispatchTimeoutMs = 30'000ULL;
-	// 收件箱只收签发时刻在 7 天之内的新请求。投递注入点回「这一次签发已过期」时,签发还不满这么久就不采信:
-	// 那只可能是结局映射写错或两边时钟差得离谱,按结局未知处理,不据此退款。
-	inline constexpr uint64_t kCosmeticGiftIssueExpiryMinAgeMs = 24ULL * 3'600ULL * 1000ULL;
+	// 送礼之前问 friend 服务的好友校验发出去这么久还没回调,当它丢了:放行这名玩家的下一次送礼,迟到的回调按令牌对不上丢弃。
+	// friend 的调用截止是 6.5 秒(bin/etc/base_deploy_config.yaml 的 GrpcClient.CallDeadlineMs),正常走不到这里;
+	// 这一条只防回调丢失把他的送礼入口一直锁到下线。
+	inline constexpr uint64_t kCosmeticGiftSocialCheckStaleSec = 30ULL;
+	// 收件箱只收签发时刻在 7 天之内的新请求(go/player_inbox/internal/constants 的 IssuedAtMaxPast,改那边要一起改这里)。
+	// 投递注入点回「这一次签发已过期」时,本节点自己的钟也要认为它过了签发窗、再加一小时余量才采信并退款;不到就按结局未知重投。
+	// 「已过期」能当终局,靠的是「这个签发时刻从此永远在窗外」,这句话只在同一口钟上成立:收件箱各副本的钟有偏差,
+	// 同一张礼单另一次还在途的投递落到钟慢的副本上会被当成窗内收下,而这边已经按钟快的副本的答复退了款。
+	// 一小时盖住副本之间的钟差(收件箱自己只容忍签发时刻超前 5 分钟)和一次投递的在途时间(kCosmeticGiftDispatchTimeoutMs)。
+	// 2026-12-18 之前是 24 小时,只防结局映射写错,防不了上面这种窗口边界上的重复(设计 §2.3 第 3 条)。
+	inline constexpr uint64_t kCosmeticGiftIssueExpiryMinAgeMs = (7ULL * 24ULL + 1ULL) * 3'600ULL * 1000ULL;
+	// 收件箱退款载荷里「对方已经拥有」这个原因的字面量:退款信据此写明原因,别的原因一律写「没能送达」。
+	// 与 go/player_inbox/internal/inbox/gift_refund.go 的 giftRefundReasonAlreadyOwned 一字不差(gift_refund_test.go 钉住)。
+	inline constexpr std::string_view kCosmeticGiftRefundReasonAlreadyOwned = "recipient_already_owned";
 
 	inline bool IsCosmeticGiftIssueExpiryPlausible(uint64_t issuedAtMs, uint64_t nowMs)
 	{

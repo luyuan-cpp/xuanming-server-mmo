@@ -38,6 +38,7 @@ public:
     static constexpr std::string_view kAssetAckReceiptPath = "/scene_node.SceneNodeGrpc/AssetAckReceipt";
     static constexpr std::string_view kGmExecutePlayerCommandPath = "/scene_node.SceneNodeGrpc/GmExecutePlayerCommand";
     static constexpr std::string_view kCheckJianghuDuelEligibilityPath = "/scene_node.SceneNodeGrpc/CheckJianghuDuelEligibility";
+    static constexpr std::string_view kCaptureGarrisonSnapshotPath = "/scene_node.SceneNodeGrpc/CaptureGarrisonSnapshot";
 
 private:
     using CreateSceneCall = GrpcUnaryCall<::CreateSceneRequest, ::CreateSceneResponse>;
@@ -52,6 +53,7 @@ private:
     using AssetAckReceiptCall = GrpcUnaryCall<::AssetOpRequest, ::AssetOpResponse>;
     using GmExecutePlayerCommandCall = GrpcUnaryCall<::scene_node::GmExecutePlayerCommandRequest, ::scene_node::GmExecutePlayerCommandResponse>;
     using CheckJianghuDuelEligibilityCall = GrpcUnaryCall<::CheckJianghuDuelEligibilityRequest, ::CheckJianghuDuelEligibilityResponse>;
+    using CaptureGarrisonSnapshotCall = GrpcUnaryCall<::CaptureGarrisonSnapshotRequest, ::CaptureGarrisonSnapshotResponse>;
     void CreateScene(const std::shared_ptr<CreateSceneCall>& call);
     void DestroyScene(const std::shared_ptr<DestroySceneCall>& call);
     void ReleasePlayer(const std::shared_ptr<ReleasePlayerCall>& call);
@@ -64,6 +66,7 @@ private:
     void AssetAckReceipt(const std::shared_ptr<AssetAckReceiptCall>& call);
     void GmExecutePlayerCommand(const std::shared_ptr<GmExecutePlayerCommandCall>& call);
     void CheckJianghuDuelEligibility(const std::shared_ptr<CheckJianghuDuelEligibilityCall>& call);
+    void CaptureGarrisonSnapshot(const std::shared_ptr<CaptureGarrisonSnapshotCall>& call);
     static void HandleCreateScene(const ::CreateSceneRequest* request, ::CreateSceneResponse* response);
     static void HandleDestroyScene(const ::DestroySceneRequest* request);
     static void HandleReleasePlayer(const ::scene_node::ReleasePlayerRequest* request);
@@ -76,6 +79,7 @@ private:
     static void HandleAssetAckReceipt(const ::AssetOpRequest* request, ::AssetOpResponse* response);
     static void HandleGmExecutePlayerCommand(const ::scene_node::GmExecutePlayerCommandRequest* request, ::scene_node::GmExecutePlayerCommandResponse* response);
     static void HandleCheckJianghuDuelEligibility(const ::CheckJianghuDuelEligibilityRequest* request, ::CheckJianghuDuelEligibilityResponse* response);
+    static void HandleCaptureGarrisonSnapshot(const ::CaptureGarrisonSnapshotRequest* request, ::CaptureGarrisonSnapshotResponse* response);
     muduo::net::EventLoop& loop;
     ///<<< BEGIN WRITING YOUR CODE: grpc.header.private
     LoopTaskScope creationTasks{loop};

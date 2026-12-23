@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"math/rand/v2"
+	"slices"
 	"sort"
 	"time"
 
@@ -17,6 +18,7 @@ import (
 	matchpb "proto/match"
 	"shared/accountdirectory"
 	"shared/rolefence"
+	"shared/workshard"
 
 	"google.golang.org/protobuf/proto"
 )
@@ -196,8 +198,12 @@ func (r *ActivityRepo) PrepareTrialLaunch(ctx context.Context, requestID uint64,
 		if err != nil {
 			return err
 		}
-		_, err = tx.ExecContext(ctx, "INSERT INTO guild_trial_launch("+trialLaunchColumns+",next_check_ms,realtime_end_tip) VALUES(?,0,1,?,?,?,?,?,?,?)", requestID, raw, sum[:], nowMs, nowMs, []byte{}, trialFirstCheckMs(lobby.LaunchDeadlineMs, sqlNowMs), []byte{})
+		_, err = tx.ExecContext(ctx, sqlInsertTrialLaunch, requestID, raw, sum[:], nowMs, nowMs, []byte{}, trialFirstCheckMs(lobby.LaunchDeadlineMs, sqlNowMs), []byte{}, workshard.ShardOf(requestID))
 		if err != nil {
+			return err
+		}
+		// 从这里起大厅只由开局原件的终局来关,不再归「开局超时」的后台收尾管。
+		if _, err = tx.ExecContext(ctx, "UPDATE guild_trial_lobby SET due_ms=0 WHERE lobby_id=?", requestID); err != nil {
 			return err
 		}
 		for _, p := range proposed.Roster {
@@ -336,9 +342,14 @@ const (
 	trialClaimPageMax = 100
 )
 
+// sqlSelectDueTrialLaunches:到期的在途原件,按检查时刻先后取(索引 work_shard,state,next_check_ms)。普通读、不加锁,认领靠下面的 CAS。
+// 片号全列(everyWorkShard,理由见该变量),跨片的先后由 ORDER BY 排。实参:片号……、limit。
+var sqlSelectDueTrialLaunches = "SELECT " + trialLaunchColumns + ",next_check_ms,check_attempts FROM guild_trial_launch WHERE " + everyWorkShard.SQL() + " AND state IN(1,2) AND next_check_ms<=" + trialSQLNowMs + " ORDER BY next_check_ms,request_id LIMIT ?"
+
 const (
-	// sqlSelectDueTrialLaunches:到期的在途原件,按检查时刻先后取(索引 state,next_check_ms)。普通读、不加锁,认领靠下面的 CAS。
-	sqlSelectDueTrialLaunches = "SELECT " + trialLaunchColumns + ",next_check_ms,check_attempts FROM guild_trial_launch WHERE state IN(1,2) AND next_check_ms<=" + trialSQLNowMs + " ORDER BY next_check_ms,request_id LIMIT ?"
+	// sqlInsertTrialLaunch:新原件(state 1、没有对局)。列清单之后多写调度列、结束原因和片号(workShardColumn,
+	// = request_id % 64,之后不变;到期索引以它打头)。
+	sqlInsertTrialLaunch = "INSERT INTO guild_trial_launch(" + trialLaunchColumns + ",next_check_ms,realtime_end_tip," + workShardColumn + ") VALUES(?,0,1,?,?,?,?,?,?,?,?)"
 	// sqlClaimTrialLaunch:单行 CAS 认领,自动提交、不进事务,只锁这一行(改的 next_check_ms 只在非唯一索引里,索引键自带行句柄,
 	// 不另加悲观锁)。读到的检查时刻没变才改成「SQL 现在 + 间隔」:别的副本先认领了,或这期间已经终结(state3),都影响 0 行。
 	sqlClaimTrialLaunch = "UPDATE guild_trial_launch SET next_check_ms=" + trialSQLNowMs + "+?,check_attempts=check_attempts+1 WHERE request_id=? AND state IN(1,2) AND next_check_ms=?"
@@ -453,7 +464,7 @@ func (r *ActivityRepo) ClaimDueTrialLaunches(ctx context.Context, limit int) (Du
 		nextCheckMs uint64
 		attempts    uint32
 	}
-	rows, err := r.db.QueryContext(ctx, sqlSelectDueTrialLaunches, limit)
+	rows, err := r.db.QueryContext(ctx, sqlSelectDueTrialLaunches, slices.Concat(everyWorkShard.Args(), []any{limit})...)
 	if err != nil {
 		return out, err
 	}

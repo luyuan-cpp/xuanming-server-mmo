@@ -157,17 +157,24 @@ pwsh -File tools/scripts/dev_tools.ps1 -Command k8s-push-image -ImageRepository 
 - `kubectl rollout status` 对 Fleet 无效,`-WaitReady` 在 agones 模式下**不等** scene,只打印该看的命令(`kubectl get fleet ... -o jsonpath='{.status.readyReplicas}'`)。
 - 换编排方式会换 kind:`kubectl apply` 不会回收同名的旧 Deployment,必须手动删,否则一个 zone 里有两套 scene 进程和两套容量语义。
 - 运行时镜像需要 `libcurl4`(已加进 `Dockerfile.runtime`)。
-- **高密度容量(阶段 C)**:`-AgonesHighDensity -AgonesRoomCapacity <N>` 给 Fleet 挂 `counters.rooms`;SceneManager 侧配 `Agones.Enabled` / `Agones.HighDensityEnabled`(都默认 false)。
+- **scene 崩溃后提前撤销它的登记**:`-SceneOrchestrator agones` 时(高密度与否都是)scene-manager 的 ConfigMap 写 `Agones.RevokeGoneGameServerRegistrations: true`,
+  Pod 注入 `serviceAccountName: scene-manager`:领导者每 10 秒列本 zone 的 GameServer,登记的 IP 在两次相隔不少于 30 秒的完整列表里都对不上任何一台时,
+  读回那条登记再撤销它的租约,玩家锁定由「等租约过期(60 秒)+ 20 秒再入屏障」缩短到「发现(约 50 秒)+ 20 秒再入屏障」(`docs/design/cross-zone-scene-travel.md` §11.10)。
+  不接管容量时权限只给 `scene-manager-gameserver-reader-rbac.yaml`(只能 list GameServer);两份 RBAC 对象同名,切换模式时整份覆盖。
+  人工 `kubectl delete pod --force` / `--grace-period=0` 删 scene 的 Pod、强删 Node 会让「GameServer 不在」不再等于「进程已停」,不要这样删。
+  列表一直判不了(权限、标签、命名空间配错)时这条路静默不工作,只有告警 `SceneManagerAgonesGameServerEvidenceUnusable`(`scene-manager-alerts.yaml`)能发现;
+  改选择器标签、RBAC 或这个开关时跑 `tools/scripts/tests/scene_manager_agones_gone_registration_contract.tests.ps1`。
+- **高密度容量(阶段 C)**:`-AgonesHighDensity -AgonesRoomCapacity <N>` 给 Fleet 挂 `lists.rooms`(2026-11-10 前是 `counters.rooms`);SceneManager 侧配 `Agones.Enabled` / `Agones.HighDensityEnabled`(都默认 false)。
   - Counters and Lists 是 Agones **beta**,集群要先打开 `CountsAndLists` FeatureGate。
   - `-AgonesRoomCapacity` 没有默认值,不给就报错 —— 每进程房间容量必须来自压测,不许拍脑袋。
-  - RBAC:`kubectl -n <zone-ns> apply -f deploy/k8s/manifests/go-svc/scene-manager-agones-rbac.yaml`(全 namespace 级 Role,无 cluster-admin)。启用后 scene-manager Deployment 要把 `serviceAccountName` 指到 `scene-manager`。
+  - RBAC 由 `k8s_deploy.ps1` 随部署 apply,不再手工:scene-manager 的 Deployment 之前 apply `deploy/k8s/manifests/go-svc/scene-manager-agones-rbac.yaml`(全 namespace 级 Role,无 cluster-admin;rooms 增删是对 GameServer 本身的 `update`,CRD 没有 status 子资源,2026-12-19 补上这个动词),Pod 模板注入 `serviceAccountName: scene-manager`;离开 Agones 模式时删掉这三个对象。
   - `Agones.Enabled=true` 但分配器构造失败时 scene-manager 会 **panic 起不来**,不会静默降级 —— 静默降级等于绕过容量约束还没人发现。
 
 ## C++ 节点镜像:两条路径(2026-09-16 按代码核对,未实跑)
 | | `Dockerfile.cpp` | `Dockerfile.runtime` |
 |---|---|---|
 | 在哪编译 | 镜像内:deps 阶段编 gRPC `v1.83.0` 等,builder 阶段 `build_linux.sh --skip-deps --relwithdebinfo --split-debug` | 镜像外:Linux 主机 `bash tools/scripts/build_linux.sh`,再 `k8s-stage-runtime` 拷进 `deploy/k8s/runtime/linux/` |
-| 调用方 | `dev_tools.ps1 -Command k8s-build-all`;`.github/workflows/cpp-build-ci.yml`(只到 `--target builder`,当编译门禁);`k8s_image.ps1 -DockerfilePath deploy/k8s/Dockerfile.cpp` 也能用,但其预检仍要求 staging 目录齐全 | `tools/scripts/k8s_image.ps1`(`-DockerfilePath` 默认值):`k8s-build-image` / `k8s-push-image` / `k8s-release-zone` / `k8s-release-all`;`publish_images.ps1` 的 cpp 族 |
+| 调用方 | `dev_tools.ps1 -Command k8s-build-all`;`.github/workflows/cpp-build-ci.yml`(`--target builder` 当编译门禁,`--target tests` 编并跑 C++ gtest);`k8s_image.ps1 -DockerfilePath deploy/k8s/Dockerfile.cpp` 也能用,但其预检仍要求 staging 目录齐全 | `tools/scripts/k8s_image.ps1`(`-DockerfilePath` 默认值):`k8s-build-image` / `k8s-push-image` / `k8s-release-zone` / `k8s-release-all`;`publish_images.ps1` 的 cpp 族 |
 | 构建入口自带门禁 | 无(`k8s-build-all` 只构建) | 仅 `release-zone` / `release-all` 构建前跑不可变 tag 校验 + `release_preflight.ps1`;`build-image` / `publish_images.ps1` 不跑。部署侧门禁对两条路径一视同仁(见 CONVENTIONS) |
 | 运行层内容 | apt 装 `ca-certificates libgcc-s1 libstdc++6 libcurl4 libssl3t64 libzstd1 tzdata`;`bin/{gate,scene,battle}`、`/usr/local/lib/*.so*` + `ldconfig`、`data/scene_nav_bin/`、表文件名转小写、`bin/zoneinfo` 软链 | apt 装 `ca-certificates libgcc-s1 libstdc++6 libcurl4 tzdata`;其余只有 staging 里的东西:`bin/{gate,scene,battle}`、`bin/zoneinfo/`、`generated/generated_tables/`(契约见 `runtime/README.md`) |
 

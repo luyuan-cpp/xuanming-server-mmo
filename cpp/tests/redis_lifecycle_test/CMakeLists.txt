@@ -122,7 +122,8 @@ target_link_libraries(timer_queue_lifecycle_test PRIVATE lifecycle_muduo lifecyc
 foreach(target lifecycle_muduo lifecycle_gtest redis_lifecycle_test timer_queue_lifecycle_test)
     target_compile_options(${target} PRIVATE -UNDEBUG -fno-omit-frame-pointer)
     if(MMORPG_ENABLE_SANITIZERS)
-        target_compile_options(${target} PRIVATE -fsanitize=address,undefined)
+        # UBSan 默认只打印、退出码仍是 0;编成不可恢复,谁来跑都会判红。
+        target_compile_options(${target} PRIVATE -fsanitize=address,undefined -fno-sanitize-recover=undefined)
         target_link_options(${target} PRIVATE -fsanitize=address,undefined)
     endif()
 endforeach()

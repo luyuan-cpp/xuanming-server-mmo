@@ -17,7 +17,9 @@ import (
 	"shared/rolefence"
 	"shared/rolefence/fencetest"
 	"shared/roleidentity"
+	"shared/workshard"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
 )
@@ -109,8 +111,10 @@ func TestTiDBTrialSQLLastConsentAndUnknownLaunchNeverTTLRelease(t *testing.T) {
 	require.NoError(t, e)
 	_, e = store.Finish(ctx, 311, pb.GuildTrialLobbyState_GUILD_TRIAL_LOBBY_STATE_LAUNCHING, pb.GuildTrialLobbyState_GUILD_TRIAL_LOBBY_STATE_ENDED, 0, 0, nil)
 	require.ErrorIs(t, e, ErrWriteConflict, "未知RPC不能当开战失败解除占位")
-	_, e = store.ExpireUnpreparedSQL(ctx, 0)
+	handled, e := store.ExpireDueLobbies(ctx, 10)
 	require.NoError(t, e)
+	require.Zero(t, handled, "写下开局原件之后就不归超时收尾管,不会反复占后台的名额")
+	require.NoError(t, store.expireSQLLobby(ctx, 311), "成员自己来读时顺带的收尾也不能放")
 	var occupied int
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT COUNT(*) FROM guild_trial_lobby_slot WHERE lobby_id=311").Scan(&occupied))
 	require.Equal(t, 2, occupied)
@@ -134,10 +138,11 @@ func TestTiDBTrialCancelBeforePrepareSurvivesCrashAndRejectsLateLaunch(t *testin
 	var before []byte
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT original_proto FROM guild_trial_lobby WHERE lobby_id=351").Scan(&before))
 	// 末人同意已提交，进程在任何Prepare/Start前消失；固定截止已到，不依赖sleep或RedisTTL。
-	_, e = db.ExecContext(ctx, "UPDATE guild_trial_lobby SET launch_deadline_ms=1 WHERE lobby_id=351")
+	_, e = db.ExecContext(ctx, "UPDATE guild_trial_lobby SET launch_deadline_ms=1,due_ms=1 WHERE lobby_id=351")
 	require.NoError(t, e)
-	_, e = store.ExpireUnpreparedSQL(ctx, 0)
+	handled, e := store.ExpireDueLobbies(ctx, 10)
 	require.NoError(t, e)
+	require.Equal(t, 1, handled)
 	finished, e := store.Load(ctx, 351)
 	require.NoError(t, e)
 	require.Equal(t, pb.GuildTrialLobbyState_GUILD_TRIAL_LOBBY_STATE_ENDED, finished.State)
@@ -176,10 +181,10 @@ func TestTiDBTrialExpiredUnpreparedCleanupDoesNotRegrantChangedOwner(t *testing.
 	require.NoError(t, e)
 	view, e := proto.MarshalOptions{Deterministic: true}.Marshal(v)
 	require.NoError(t, e)
-	_, e = db.ExecContext(ctx, "UPDATE guild_trial_lobby SET created_ms=1,expires_ms=2,original_proto=?,view_proto=? WHERE lobby_id=355", raw, view)
+	_, e = db.ExecContext(ctx, "UPDATE guild_trial_lobby SET created_ms=1,expires_ms=2,due_ms=2,original_proto=?,view_proto=? WHERE lobby_id=355", raw, view)
 	require.NoError(t, e)
 	fencetest.Update(t, ctx, db, 22, "buyer", 2, 0)
-	_, e = store.ExpirePendingSQL(ctx, 0)
+	_, e = store.ExpireDueLobbies(ctx, 10)
 	require.NoError(t, e, "取消未许可外部动作的旧邀请，不重新授予旧owner权限")
 	lb, e := store.Load(ctx, 355)
 	require.NoError(t, e)
@@ -565,4 +570,85 @@ func TestTiDBTrialRoleFencePrefixRejectsBeforeLobbyOrConsentWrite(t *testing.T) 
 			require.Zero(t, count)
 		})
 	}
+}
+
+// 一次历练结束满保留期后,大厅、开局原件、名单投影、对局行一起清掉;没到期的不动。
+func TestTiDBEndedTrialIsPurgedAsAWholeAfterRetention(t *testing.T) {
+	ctx, db, repo, activities := guildRoleTiDB(t)
+	seedLobbyOwners(t, ctx, db)
+	actor := lobbyActor(t, ctx, 11, "seller", 1)
+	store := consentedSQLLobby(t, actor, repo, 391, 44, 3, 11, 22)
+	lb, e := store.Load(ctx, 391)
+	require.NoError(t, e)
+	roster, e := store.LoadConsents(ctx, lb)
+	require.NoError(t, e)
+	battle := actTrialKey(actTrialRow(), 900, 44, 11, testNowMs)
+	battle.LaunchRequestID = 391
+	prepared, e := activities.PrepareTrialLaunch(actor, 391, battle, 1, roster, testNowMs)
+	require.NoError(t, e)
+	require.NoError(t, activities.RegisterTrialBattle(ctx, battle, testNowMs))
+	abort := &matchpb.CancelActivityBattleResponse{BattleId: 900, FormationState: 5, RequestDigest: "fixture-verifier-covered-separately"}
+	require.NoError(t, activities.FinishCancelledTrialLaunch(ctx, prepared, abort, testNowMs+1))
+
+	rows := func() map[string]int {
+		t.Helper()
+		counts := map[string]int{}
+		for _, table := range []string{"guild_trial_lobby", "guild_trial_launch", "guild_trial_launch_role", "guild_trial_battle"} {
+			var count int
+			require.NoError(t, db.QueryRowContext(ctx, "SELECT COUNT(*) FROM "+table).Scan(&count))
+			counts[table] = count
+		}
+		return counts
+	}
+	whole := map[string]int{"guild_trial_lobby": 1, "guild_trial_launch": 1, "guild_trial_launch_role": 2, "guild_trial_battle": 1}
+	purged, e := store.PurgeEndedTrials(ctx, 10)
+	require.NoError(t, e)
+	require.Zero(t, purged, "刚结束,还没满保留期")
+	require.Equal(t, whole, rows())
+	var shard uint32
+	require.NoError(t, db.QueryRowContext(ctx, "SELECT work_shard FROM guild_trial_lobby WHERE lobby_id=391").Scan(&shard))
+	require.EqualValues(t, workshard.ShardOf(391), shard, "漏写片号的行全落在第 0 片")
+
+	// 大厅结束了、开局原件却没终结:不该出现。一行不删,留着给人看;推后再试,不会每轮都撞它。
+	mustExec(t, ctx, db, "UPDATE guild_trial_launch SET state=2 WHERE request_id=391")
+	mustExec(t, ctx, db, "UPDATE guild_trial_lobby SET due_ms=1 WHERE lobby_id=391")
+	_, e = store.PurgeEndedTrials(ctx, 10)
+	require.ErrorIs(t, e, ErrWriteConflict)
+	purged, e = store.PurgeEndedTrials(ctx, 10)
+	require.NoError(t, e)
+	require.Zero(t, purged)
+	require.Equal(t, whole, rows())
+
+	mustExec(t, ctx, db, "UPDATE guild_trial_launch SET state=3 WHERE request_id=391")
+	mustExec(t, ctx, db, "UPDATE guild_trial_lobby SET due_ms=1 WHERE lobby_id=391")
+	purged, e = store.PurgeEndedTrials(ctx, 10)
+	require.NoError(t, e)
+	require.Equal(t, 1, purged)
+	require.Equal(t, map[string]int{"guild_trial_lobby": 0, "guild_trial_launch": 0, "guild_trial_launch_role": 0, "guild_trial_battle": 0}, rows())
+}
+
+// 几个副本同时扫到同一个到期的大厅,只有认领到的那个处理它。
+func TestTiDBDueLobbyIsHandledByOneReplica(t *testing.T) {
+	ctx, db, repo, _ := guildRoleTiDB(t)
+	seedLobbyOwners(t, ctx, db)
+	store := consentedSQLLobby(t, lobbyActor(t, ctx, 11, "seller", 1), repo, 395, 44, 3, 11, 22)
+	mustExec(t, ctx, db, "UPDATE guild_trial_lobby SET due_ms=1 WHERE lobby_id=395")
+	handled := make(chan uint64, 4)
+	var replicas sync.WaitGroup
+	for range 4 {
+		replicas.Go(func() {
+			_, e := store.handleDueLobbies(ctx, "state IN(1,2)", "", 10, func(_ context.Context, id uint64) error {
+				handled <- id
+				return nil
+			})
+			assert.NoError(t, e)
+		})
+	}
+	replicas.Wait()
+	close(handled)
+	var ids []uint64
+	for id := range handled {
+		ids = append(ids, id)
+	}
+	require.Equal(t, []uint64{395}, ids)
 }

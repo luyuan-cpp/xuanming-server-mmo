@@ -92,6 +92,8 @@ message PlayerAppearanceInfo
 	uint64 celebration_fortune_points = 33;           // 主城庆典永久累计福气值（只增不减、永不清零）
 	uint32 celebration_cheer_received = 34;           // 主城庆典累计收获的全城路人「抱拳贺岁」次数
 	repeated CityCelebrationView active_city_celebrations = 35; // 当前所在安全主城分线正在进行的庆典快照（后进城补同步）
+	bool cosmetic_gift_send_enabled = 36;             // 本区是否开放好友赠礼（区服发行开关）；false 时客户端不显示任何赠礼入口，硬发也会被拒
+	uint64 character_gift_price_diamond = 37;         // 把一个 card_unlockable 的形象送给好友的价（真实灵石）；0 = 现在不能送。算法同各目录项的 gift_price_diamond
 }
 
 // 战斗排面与社交外观目录项（阵纹/入场横幅/聊天气泡/分享卡底纹，纯视觉零数值）。
@@ -111,6 +113,7 @@ message ShowcaseCosmeticEntry
 	uint32 card_item_count = 10;
 	uint32 owned_card_count = 11;
 	uint32 spirit_shop_goods_id = 12; // 默认 305
+	uint64 gift_price_diamond = 15;   // 送给好友的价（真实灵石）；0 = 现在不能送。服务端按百宝阁单卖解锁券的现价算，客户端照着显示、下单原样回传
 }
 
 // 灵宠幻化目录项（纯外观表现，零战斗/成长属性）。
@@ -131,6 +134,7 @@ message PetCosmeticEntry
 	uint32 card_item_count = 13;     // 每次解锁消耗券张数
 	uint32 owned_card_count = 14;    // 玩家背包当前可用解锁券张数(已扣预留)
 	uint32 spirit_shop_goods_id = 15; // 灵石百宝阁快捷跳转商品 ID(0 = 非百宝阁售卖)
+	uint64 gift_price_diamond = 16;  // 送给好友的价(真实灵石);0 = 现在不能送(同 ShowcaseCosmeticEntry.gift_price_diamond)
 }
 
 // 单只灵宠实例当前的权威幻化穿戴状态。
@@ -160,6 +164,7 @@ message SkillVfxCosmeticEntry
 	uint32 card_item_count = 15;     // 每次解锁消耗券张数
 	uint32 owned_card_count = 16;    // 玩家背包当前可用解锁券张数(已扣预留)
 	uint32 spirit_shop_goods_id = 17; // 灵石百宝阁快捷跳转商品 ID(0 = 非百宝阁售卖)
+	uint64 gift_price_diamond = 18;  // 送给好友的价(真实灵石);0 = 现在不能送(同 ShowcaseCosmeticEntry.gift_price_diamond)
 }
 
 // 为指定灵宠实例穿戴或清除幻化外观（cosmetic_id = 0 表示恢复原形；未拥有且 expect_free_equip=false 且配表开放券解锁时原子耗券解锁并穿戴）。
@@ -371,6 +376,19 @@ enum CosmeticGiftTargetKind
 	COSMETIC_GIFT_TARGET_SHOWCASE = 5;      // target_id_u32 = CosmeticShowcase.id
 }
 
+// 发起赠礼的客户端是哪个发行包（取值与客户端 ClientDistributionPolicy 的发行形态一一对应，公平商业化 V2 的 M-8 矩阵）。
+// 国内无版号小游戏不开放赠礼（AGENTS §9）：客户端在这两种包里不显示任何赠礼入口，服务端再按本字段拒收；
+// 不认识的取值按不开放处理。只有官方商店（iOS / Android）与 Steam PC 包开放。
+enum CosmeticGiftClientChannel
+{
+	COSMETIC_GIFT_CLIENT_CHANNEL_UNSPECIFIED = 0;
+	COSMETIC_GIFT_CLIENT_CHANNEL_WECHAT_MINIGAME_UNLICENSED = 1;
+	COSMETIC_GIFT_CLIENT_CHANNEL_DOUYIN_MINIGAME_UNLICENSED = 2;
+	COSMETIC_GIFT_CLIENT_CHANNEL_GLOBAL_IOS = 3;
+	COSMETIC_GIFT_CLIENT_CHANNEL_GLOBAL_ANDROID = 4;
+	COSMETIC_GIFT_CLIENT_CHANNEL_STEAM_PC = 5;
+}
+
 // 好友间真实灵石纯外观/手记典藏赠礼（仅扣真实充值灵石，强制 7 天好友无拉黑、周上限 5 笔与报价防呆）。
 message SendCosmeticGiftRequest
 {
@@ -380,8 +398,13 @@ message SendCosmeticGiftRequest
 	uint32 target_id_u32 = 4;
 	string target_id_str = 5;
 	uint64 expected_price_diamond = 6;     // 报价防呆：与服务端实时标价不一致即拒
+	CosmeticGiftClientChannel client_channel = 7; // 不开放赠礼的发行包一律拒收
 }
 
+// 送礼要先向好友服务核对「满 7 天好友、互不拉黑」，这一步是异步的：
+//   pending=true：本地校验都过了、好友核对已发出，这时一分没扣；结局随后经 NotifyCosmeticGiftSendResult 推送。
+//     同一 client_request_id 在核对期间重发，仍回 pending=true，不会再发起一次。
+//   pending=false 且 error_message 为空：这一单已经扣过灵石（replayed=true 是重放），下面的字段是结果。
 message SendCosmeticGiftResponse
 {
 	TipInfoMessage error_message = 1;
@@ -391,6 +414,20 @@ message SendCosmeticGiftResponse
 	uint32 sent_this_week = 5;
 	uint32 weekly_limit = 6;
 	bool replayed = 7;
+	bool pending = 8;
+}
+
+// 一单赠礼在好友核对之后的结局（只推给送礼方本人）。error_message 为空 = 已扣灵石、礼单已落进待投递，
+// 其余字段与 SendCosmeticGiftResponse 同义；非空 = 没扣任何东西。
+message CosmeticGiftSendResultNotify
+{
+	uint64 client_request_id = 1;          // 对应哪一次 SendCosmeticGift
+	TipInfoMessage error_message = 2;
+	uint64 gift_order_id = 3;
+	uint64 spent_diamond = 4;
+	uint64 diamond_balance = 5;
+	uint32 sent_this_week = 6;
+	uint32 weekly_limit = 7;
 }
 
 service SceneAppearanceClientPlayer
@@ -413,4 +450,5 @@ service SceneAppearanceClientPlayer
 	rpc ClaimCityCelebrationGift (ClaimCityCelebrationGiftRequest) returns (ClaimCityCelebrationGiftResponse);
 	rpc NotifyCityCelebration (CityCelebrationNotify) returns (Empty) { option (OptionClientRpcKind) = CLIENT_RPC_PUSH; }
 	rpc SendCosmeticGift (SendCosmeticGiftRequest) returns (SendCosmeticGiftResponse);
+	rpc NotifyCosmeticGiftSendResult (CosmeticGiftSendResultNotify) returns (Empty) { option (OptionClientRpcKind) = CLIENT_RPC_PUSH; }
 }

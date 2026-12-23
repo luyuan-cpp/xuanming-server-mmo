@@ -73,8 +73,8 @@ func Tables() []proto.Message {
 		//   2. 锁定语句只做完整主键 (guild_id, activity_id, period_key) 等值点操作(§12.2 第 2 条);解散按"普通读 guild_id
 		//      前缀候选 → 主键升序逐行点删"做,不写 `DELETE … WHERE guild_id = ?` 前缀范围删(锁集随执行计划变,
 		//      DisbandGuild 函数头已记录旧写法的问题)。
-		//   3. 读路径(GetGuildActivities、团圆预检读进度)只用普通读。将来不持 guild 行锁的旧期清理(v1.1)照 asset_store.go
-		//      的计数行清理做:逐行 RC 短事务"主键点锁 → 带复核点删",且只删已不可能再被写的旧期行(截止键早于任何进行中的档期)。
+		//   3. 读路径(GetGuildActivities、团圆预检读进度)只用普通读。旧期由写出新一期的那笔事务顺手清
+		//      (upsertActivityProgress,已持 guild 行锁),没有不持锁的后台清理,也就不需要 period_key 索引。
 		&pb.GuildActivityProgressRecord{},
 		// B6b:同道历练两表,锁序位置 9(记号 T)与 10(记号 W)—— 全序变为 … < C < P < T < W。
 		//
@@ -87,6 +87,8 @@ func Tables() []proto.Message {
 		//     不会出现"查重锁被继承成间隙锁、插入意向互挡"的 1213(guild_manage_repo.go 文件头 (d) 的那一类);
 		//   - 持着 G 之后对 T 的**普通读**就是权威的(同帮写者都排在 G 后面),所以结算把"是否已结算 / 是否属于本帮"
 		//     放在事务开头用普通读判定,重复的结果事件不必先把发奖做一遍再回滚;锁定语句仍排在位置 9;
+		//   - 唯一不持 G 的写者是保留期清理(TrialLobbyRepo.PurgeEndedTrials,2026-12-22):这次历练结束满保留期后随大厅整组删,只持大厅行锁。
+		//     那时这一行早就是终态,上面五类都不再碰它;重放先锁大厅,排在清理前后都行;
 		//   - **帮会已解散时没有任何路径写 T**:G 行不存在,结算回 GuildGone、标记与判 EXPIRED 都是空操作,不落行
 		//     (06 §6.30 的"单表补插 SETTLED/GUILD_GONE"因此作废 —— 那是一条不持守卫的 upsert,consumer 与巡检器同时处理同一局时
 		//     在 TiDB 上会各持 {行 key, PRIMARY key} 的一半)。解散删掉本帮全部 STARTED 行之后,该帮剩下的 SETTLED / EXPIRED 行不可变。
@@ -97,10 +99,10 @@ func Tables() []proto.Message {
 		//   前提(不在无死锁论证之内的输入):同一 battle_id 的结果事件只带同一个 guild_id —— 上下文由 guild 自己发给 match、
 		//   battle 原样回显。带着别的 guild_id 来的事件在普通读那一步就判 ContextMismatch,不会去锁别帮的行。
 		//
-		// 解散为什么只删 STARTED 行、不删全部:v1 不清理历练行,一个活跃帮会每天新增的行数与对局数同阶(满员帮可达上百行),
-		// 历史行随帮会寿命线性增长。在解散事务(子预算 txBudgetDisband)里逐行点删全部历史,老帮会将永远超预算、解散不掉。
+		// 解散为什么只删 STARTED 行、不删全部:历史行留满保留期才由后台清,活跃帮会手里随时有几个月的对局(满员帮一天可达上百行)。
+		// 在解散事务(子预算 txBudgetDisband)里逐行点删它们,活跃的帮会将永远超预算、解散不掉。
 		// STARTED 行(在途对局)数有上界(一人同时至多在一局里),而且**必须**删:帮会行没了就没人能再写它,留着会一直卡在
-		// 巡检器 `state = STARTED` 扫描的队头。SETTLED / EXPIRED 行不在任何扫描里,留作历史。
+		// 巡检器 `state = STARTED` 扫描的队头。SETTLED / EXPIRED 行不在巡检里,等保留期清理。
 		&pb.GuildTrialBattleRecord{},
 		// W guild_trial_reward_owed(结算时未决指令已满者的待入队物品)。写者:
 		//   - 结算在位置 9 之后插新行(主键 (player_id, battle_id);幂等闸门已保证首次结算,不会与已提交的行撞键);
@@ -124,6 +126,10 @@ func Tables() []proto.Message {
 		// 灵脉(13)的不变量:**把灵脉判给某帮(owner_guild_id 写成 G)的写者都先持 G 的 guild 行锁** —— 写者只有帮战结算破旗,
 		// 它第 1 步锁攻方帮会行。解散事务据此在持 G 期间普通读出的本帮灵脉就是全集(war_repo.go 的 releaseGuildWarHoldingsTx)。
 		&pb.GuildWarLeylineRecord{},
+		// 守旗阵(14)的不变量:**本表任一行的写者都先持该行 guild_id 的 guild 行锁**。写者:登记 / 下阵 / 置顶(war_repo.go 的
+		// RegisterGarrison / WithdrawGarrison / PromoteGarrison:G → M → 本表)、踢人与退帮(guild_manage_repo.go:G → S → M → A → O
+		// → 删他的槽位)、解散(releaseGuildWarHoldingsTx)、删角收尾(持他所在帮的 G,按 uk player_id 删他至多一行)。
+		// 持 G 之后的普通读就是本帮槽位全集;锁定与写只做完整主键 (guild_id, slot_index) 点操作。开局挑守方与总览只普通读。
 		&pb.GuildWarGarrisonRecord{},
 		&pb.GuildWarWeeklyProgressRecord{},
 		&pb.GuildWarPlayerStateRecord{},
@@ -137,7 +143,7 @@ func Tables() []proto.Message {
 		// 在写完对局与宿敌(18、19)之后点锁本行、复核仍在进行再计比分;惰性收官是以读到的比分为条件的单行 UPDATE(不取别的锁)。
 		&pb.GuildWarFeudRecord{},
 		// 帮派恩怨墙入账闸门:锁序位置 23(单调追加在全序末尾)。入账事务写完 20、21 之后最后插本表,不回头取靠前的表;
-		// 一局一行、不裁剪,是恩怨墙唯一的去重键(数据覆写审计 r2 第 4 轮 r2-jh#3)。
+		// 一局一行,是恩怨墙唯一的去重键(数据覆写审计 r2 第 4 轮 r2-jh#3);满保留期才由后台逐行点删(settled_retention.go)。
 		&pb.GuildJianghuGrudgeAppliedRecord{},
 		// 帮战入账的待入账行:锁序位置 24(单调追加在全序末尾,r2-gw#5 / #6)。写者三类:帮战结算在写完对局、宿敌与约战(18、19、22)之后插新行;
 		// 到期收尾在点改追杀令(17)之后插新行;转换(ConvertWarCreditOwed)护栏副本 → Q(p) → 插 O → 点删本行。

@@ -35,7 +35,6 @@ message-limiter 按**数字消息号**往二进制表里写行:只在「最终�
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 from pathlib import Path
@@ -45,6 +44,7 @@ try:
     from openpyxl.utils import get_column_letter
 except ImportError:  # pragma: no cover - 环境问题,给一句能照着做的话
     sys.exit("openpyxl is missing: run  pip install openpyxl  first")
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = REPO_ROOT / "data"
@@ -82,16 +82,16 @@ TIP_MAIL_CODES = [
 TIP_RESERVATION_OLD = "//   mail_error 17000 / chat_error 18000 / auction_error 19000"
 TIP_RESERVATION_NEW = "//   chat_error 18000 / auction_error 19000(mail_error 17000 已建组,在表尾)"
 
-# §5.5 限频档位(次/秒)。NotifyMailEvent 是 S2C 下行,客户端不发,按惯例不进表;MailAdmin 不经 gate,不受此表约束。
+# §5.5 限频档位(次/秒)。NotifyMailChanged 是 S2C 下行,客户端不发,按惯例不进表;MailAdmin 不经 gate,不受此表约束。
 LIMITER_SERVICE = "ClientPlayerMail"
 LIMITER_METHODS = {
     "ListMails": 5,                 # 写后再拉 + 翻页
     "ReadMail": 10,                 # 客户端"选中即读",连续点选
     "DeleteMails": 3,               # 写操作(= gate 默认档,仍显式配)
-    "DeleteReadMails": 3,
+    "ClearReadMails": 3,
     "ClaimMailAttachments": 3,
 }
-LIMITER_S2C_METHOD = "NotifyMailEvent"     # 只用来确认 message_id.txt 确实出自含 mail 的那次 proto-gen
+LIMITER_S2C_METHOD = "NotifyMailChanged"     # 只用来确认 message_id.txt 确实出自含 mail 的那次 proto-gen
 LIMITER_TIME_WINDOW = 1
 # tip_message 列照抄表内既有行(全部是 1000)。这一列目前**没有读者**:限流器
 # (cpp/libs/engine/core/message_limiter/message_limiter.cpp)硬编码回 kRateLimitExceeded,不读表。
@@ -110,10 +110,6 @@ def fail(message: str) -> "NoReturn":
 
 def rel(path: Path) -> str:
     return path.relative_to(REPO_ROOT).as_posix()
-
-
-def file_digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def only_sheet(wb, path: Path, expect_title: str | None = None):
@@ -141,7 +137,7 @@ def first_difference(actual: list[list], expected: list[list]) -> str | None:
     if a == e:
         return None
     r, c = min(k for k in set(a) | set(e) if a.get(k) != e.get(k))
-    return f"{get_column_letter(c)}{r}:读回 {a.get((r, c))!r},预期 {e.get((r, c))!r}"
+    return f"{get_column_letter(c)}{r}: read back {a.get((r, c))!r}, expected {e.get((r, c))!r}"
 
 
 Patch = tuple[int, int, object]     # (行, 列, 值),行列都从 1 起
@@ -149,7 +145,7 @@ Rewrite = tuple[int, int, object, object]   # (行, 列, 必须逐字相等的�
 
 
 def apply_and_verify(xlsx_path: Path, sheet: str | None, wb, ws, before: list[list],
-                     patches: list[Patch], rewrites: list[Rewrite] = (), loaded_digest: str = "") -> None:
+                     patches: list[Patch], rewrites: list[Rewrite], loaded_digest: str) -> None:
     """patches 只往空格子里写;rewrites 只改「现值逐字等于旧值」的格子 → save → 读回逐格核对。
 
     这两条前置检查是本脚本对既有表的全部写入纪律:别人的格子一格都不会被改,
@@ -170,13 +166,11 @@ def apply_and_verify(xlsx_path: Path, sheet: str | None, wb, ws, before: list[li
         if new is None:
             fail(f"internal error: the rewrite value is empty ({get_column_letter(col)}{row})")
 
-    if loaded_digest and file_digest(xlsx_path) != loaded_digest:
-        fail(f"{xlsx_path.name} was changed by another process after this script loaded it (concurrent write); saving would erase that change -- no files were written; just rerun this script.")
     for row, col, value in patches:
         ws.cell(row=row, column=col, value=value)
     for row, col, _old, new in rewrites:
         ws.cell(row=row, column=col, value=new)
-    wb.save(xlsx_path)
+    save_unless_changed(wb, xlsx_path, loaded_digest)
 
     touched = [(r, c) for r, c, _v in patches] + [(r, c) for r, c, _o, _n in rewrites]
     width = max([len(r) for r in before] + [c for _r, c in touched])
@@ -533,7 +527,7 @@ def self_check() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=tuple(COMMANDS))
-    parser.add_argument("--dry-run", action="store_true", help="只打印将要做什么,不写文件")
+    parser.add_argument("--dry-run", action="store_true", help="print what would be done without writing files")
     args = parser.parse_args()
     self_check()
     COMMANDS[args.command](args.dry_run)

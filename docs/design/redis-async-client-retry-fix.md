@@ -94,6 +94,8 @@ Linux 回归入口为 `cpp/tests/redis_lifecycle_test/CMakeLists.txt`，使用�
 本地假 Redis 和公开管理器接口。专项用例选择 PollPoller 的稳定注册顺序，先确认截止与 socket 同时可读，
 再用 loop iteration 确认 timerfd 先于同批 AUTH 分发；无需暴露生产私有接口。
 构建保留断言并支持 ASan/UBSan，重新编译 muduo 源码，不复用镜像中带 NDEBUG 的归档。
+2026-12-22 起 CI「C++ 构建门禁」每次都编译并运行这个入口（代码已写，未提交），不用再等有 Linux 环境时手跑；
+红了怎么看见 [cpp-runtime-and-build.md](../rules/cpp-runtime-and-build.md) §5。
 
 ## 2026-10-21：Hiredis 底层回调与最终释放
 

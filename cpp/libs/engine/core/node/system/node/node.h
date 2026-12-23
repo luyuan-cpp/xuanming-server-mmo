@@ -374,6 +374,8 @@ protected:
     // 随 Node 存活,FinalizeShutdownInLoop 时 Stop(),FinalizeTeardownInLoop 时释放。
     std::shared_ptr<table_bundle::TableBundleManager> tableBundleManager;
     TimerTaskComp serviceHealthMonitorTimer;
+    // 定时撤销本机上已经不在的 C++ 进程留下的登记(NodeAllocator::ReclaimDeadRegistrationsOnThisHost)。
+    TimerTaskComp deadRegistrationSweepTimer;
     // 注意:node_id / 端口的重试定时器住在 EtcdService(它才是驱动注册流的那个类)。
     // Node 这里曾经有一份同名成员,但从来没被 RunAfter 过,只在 Shutdown 里被 Cancel ——
     // 纯粹是影子成员,读代码的人会以为取消它就停住了重试,其实什么也没停。已删除。

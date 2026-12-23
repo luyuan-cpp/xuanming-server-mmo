@@ -116,7 +116,7 @@ public:
 	// (metric=allocation_reset_free_ineffective)。费用与列表 reset_cost_gold 同一口径。
 	static uint32_t Reset(entt::entity player, uint64_t petId);
 
-	// 自动加点:按 AttributeAutoPlan(宝宝池)算建议"目标已分配",只算不落
+	// 自动加点:按宝宝种类的 Pet.auto_plan_id(没配则 class_id=0 的宝宝池通用行)算建议"目标已分配",只算不落
 	static uint32_t AutoAllocate(entt::entity player, uint64_t petId,
 								 std::map<uint32_t, uint32_t>& suggested);
 

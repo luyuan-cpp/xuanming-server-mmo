@@ -26,10 +26,11 @@ type AdminStore interface {
 	Lookup(ctx context.Context, req *inboxpb.LookupPlayerInboxRequest) (*inboxpb.LookupPlayerInboxResponse, error)
 	ReconcilePlayer(ctx context.Context, req *inboxpb.ReconcilePlayerInboxRequest, ledgers inbox.LedgerReader) (*inboxpb.ReconcilePlayerInboxResponse, error)
 	ItemGainBlocks(ctx context.Context, playerID uint64, blocks inbox.ItemGainBlockReader) (*inboxpb.GetPlayerItemGainBlocksResponse, error)
+	RevokeGifts(ctx context.Context, p inbox.RevokeGiftsParams) (*inboxpb.RevokeCosmeticGiftsResponse, error)
 }
 
 // AdminServer 实现 inboxpb.PlayerInboxAdminServer。口令由 AdminAuthInterceptor 在进入这里之前校验;
-// 两个甲级写方法(GmSanctionPlayer、VoidItem)在这里再核双人复核批准记录(admitApproval)。
+// 甲级写方法(GmSanctionPlayer、VoidItem、RevokeCosmeticGifts 的发起)在这里再核双人复核批准记录(admitApproval)。
 type AdminServer struct {
 	inboxpb.UnimplementedPlayerInboxAdminServer
 	store    AdminStore
@@ -37,7 +38,7 @@ type AdminServer struct {
 	ledgers  inbox.LedgerReader
 	blocks   inbox.ItemGainBlockReader
 	budget   time.Duration
-	// allowUnapproved:PlayerInbox.AdminAllowUnapproved。缺省 false,两个甲级写方法必须带合格的批准记录。
+	// allowUnapproved:PlayerInbox.AdminAllowUnapproved。缺省 false,甲级写方法必须带合格的批准记录。
 	allowUnapproved bool
 }
 
@@ -46,7 +47,7 @@ type AdminServer struct {
 func NewAdminServer(store AdminStore, sanction logic.GmSanctionDeps, ledgers inbox.LedgerReader, blocks inbox.ItemGainBlockReader,
 	budget time.Duration, allowUnapproved bool) *AdminServer {
 	if allowUnapproved {
-		logx.Errorf("[player_inbox] PlayerInbox.AdminAllowUnapproved is on: GmSanctionPlayer and VoidItem without a dual-control approval record are accepted; keep it off outside local development")
+		logx.Errorf("[player_inbox] PlayerInbox.AdminAllowUnapproved is on: GmSanctionPlayer, VoidItem and RevokeCosmeticGifts without a dual-control approval record are accepted; keep it off outside local development")
 	}
 	return &AdminServer{store: store, sanction: sanction, ledgers: ledgers, blocks: blocks, budget: budget, allowUnapproved: allowUnapproved}
 }
@@ -181,6 +182,39 @@ func (s *AdminServer) GetItemGainBlocks(ctx context.Context, in *inboxpb.GetPlay
 		logx.WithContext(ctx).Errorf("[player_inbox] GetItemGainBlocks failed player=%d %s: %v",
 			in.GetPlayerId(), callerIdentity(ctx), err)
 		return &inboxpb.GetPlayerItemGainBlocksResponse{ErrorMessage: storeUnavailable(), PlayerId: in.GetPlayerId()}, nil
+	}
+	return resp, nil
+}
+
+// RevokeCosmeticGifts 列出或发起一名送礼方的赠礼撤回(docs/design/fair-monetization-v2-asset-seams.md §7.3)。
+// 演练只读,不要批准记录;发起要双人复核批准记录,批准号就是 request_id:一次批准只发起一次,同号重放不再改行。
+// 读写库失败 in-band 回 kPlayerInboxStoreUnavailable(可重试),gRPC 层不报错。
+func (s *AdminServer) RevokeCosmeticGifts(ctx context.Context, in *inboxpb.RevokeCosmeticGiftsRequest) (*inboxpb.RevokeCosmeticGiftsResponse, error) {
+	if !in.GetDryRun() {
+		verdict := dualcontrol.RequireForRequest(in.GetApproval(), in.GetOperator(), in.GetRequestId())
+		if err := s.admitApproval(ctx, metrics.AdminMethodRevokeCosmeticGifts, in.GetOperator(), in.GetApproval(), verdict); err != nil {
+			return nil, err
+		}
+	}
+	ctx, cancel := withBudget(ctx, s.budget)
+	defer cancel()
+	resp, err := s.store.RevokeGifts(ctx, inbox.RevokeGiftsParams{
+		SenderPlayerID: in.GetSenderPlayerId(),
+		IssuedSinceMs:  in.GetIssuedSinceMs(),
+		IssuedUntilMs:  in.GetIssuedUntilMs(),
+		GiftIDs:        in.GetGiftIds(),
+		DryRun:         in.GetDryRun(),
+		ExpectedPlan:   in.GetExpectedPlanDigest(),
+		RequestID:      in.GetRequestId(),
+		Reason:         in.GetReason(),
+		Operator:       in.GetOperator(),
+		Approver:       in.GetApproval().GetApprover(),
+		PeerAddr:       inbox.PeerAddr(ctx),
+	})
+	if err != nil {
+		logx.WithContext(ctx).Errorf("[player_inbox] RevokeCosmeticGifts failed sender=%d dry_run=%t request_id=%d operator=%q %s: %v",
+			in.GetSenderPlayerId(), in.GetDryRun(), in.GetRequestId(), in.GetOperator(), callerIdentity(ctx), err)
+		return &inboxpb.RevokeCosmeticGiftsResponse{ErrorMessage: storeUnavailable()}, nil
 	}
 	return resp, nil
 }

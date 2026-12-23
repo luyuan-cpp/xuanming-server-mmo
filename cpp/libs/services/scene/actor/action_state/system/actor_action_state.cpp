@@ -148,7 +148,12 @@ namespace {
                 LOG_WARN << "ActorActionState duplicate rule overwritten: action_id=" << actionId
                          << " state_id=" << stateId;
             }
-            cache.matrix.SetRule(actionId, stateId, static_cast<combat_ai::StateMode>(modeRaw), tip);
+            if (!cache.matrix.SetTableRule({actionId, stateId, static_cast<combat_ai::StateMode>(modeRaw), tip},
+                                           kSuccess, kInvalidTableData)) {
+                LOG_ERROR << "ActorActionState blocking rule has no state_tip: action_id=" << actionId
+                          << " state_id=" << stateId;
+                ++invalidEntries;
+            }
         }
         return invalidEntries;
     }
@@ -357,6 +362,8 @@ void ActorActionStateSystem::SyncSelfStateFlagsIfChanged(entt::entity actorEntit
         return;
     }
     // 跨节点冻结交接在途或无在线网关会话(NPC / 离线托管 / 无会话单测)不推网络包。
+    // 冻结期间不能推:玩家可能已在新节点进场(客户端序号归零),旧节点迟到的一条带着更大的序号,会让客户端丢掉新节点的推送。
+    // 攒下的变化不会漏:原地解冻时由 PlayerLifecycleSystem::AbortTravelHandoff 再调一次,换到新节点由进场补推。
     if (tlsEcs.actorRegistry.any_of<PlayerFrozenComp>(actorEntity)) {
         return;
     }

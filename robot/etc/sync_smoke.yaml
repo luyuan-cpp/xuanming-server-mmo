@@ -10,7 +10,7 @@
 #          受理回的 request_id 若是预清理见过的 pending 申请即失败(friend 对已有 pending 做同代次重放、不 bump)
 #       → S4 短重连:A 不发 LeaveGame 直接断开,50ms 后新建连接,固定再等 200ms 验票后按 player_id 严格重登
 #          (Login 比 Close 晚约 ≥250ms + RTT)→ 再取:g 与计数与 S3 完全一致
-#       → S5(cross_zone=true 才做)A 传送到 visit_zone 落地取摘要 → 传送回 zone_id 再取,两次都与 S4 一致
+#       → S5(cross_zone=true)A 传送到 visit_zone 落地取摘要 → 传送回 zone_id 再取,两次都与 S4 一致
 #       → S6 负向:A 正常下线、等 1s 再重登,在 EnterGame 回包之后、NotifyEnterScene 处理之前立刻发 253。
 #          取决于时序的探针结局只记录(OBSERVE 行);与时序无关的硬断言:没被踢、254 能解开、信封不是 1008(节流失效)、
 #          回了 OK 摘要时必须与之前一致;最后进场后再取摘要 OK 且不变(scene 没被打崩)
@@ -43,14 +43,13 @@
 #
 # 用法(robot/ 目录下):
 #   .\robot.exe -c etc/sync_smoke.yaml
-#   双 zone 环境(pwsh -File tools/scripts/dev_tools.ps1 -Command dev-start-zones -Zones 1,2)起来后,把下面的
-#   sync_smoke.cross_zone 改成 true(visit_zone=2)再跑一次,验 S5 跨 zone 落地(前置 6:robot_9911 首次须在 zone_id 建角)。
+#   S5 要两个 zone 都起着(start_game.ps1 默认起 1、2、3 三个区);只起了一个 zone 时把 sync_smoke.cross_zone 改成 false。
 # 退出码 0 = 全部断言通过(日志有 SYNC_SMOKE_OK player_a=… g=… friend_request=…->… probe=… cross_zone=… 一行);
 # 退出码 1 = 任一步失败(SYNC_SMOKE_FAIL step=… reason=…)。每步通过另有一行 [sync-smoke] PASS step=…;
 #   S6 的探针行为是一行 [sync-smoke] OBSERVE step=S6-probe outcome=…(dropped = scene 丢弃了实体就绪前的请求,符合设计 §4.2;
 #   replied_ok = 实体已就绪或被复用,回的摘要须与之前一致;envelope_rejected = gate 在会话绑定 scene 之前就拒了,
 #   1003 放行、1008 判失败;undecodable 判失败)。
-# 不开跨 zone 腿时跑一轮约 30 秒;开了再加两跳传送(各几秒到几十秒)。
+# 跑一轮约 30 秒,跨 zone 腿再加两跳传送(各几秒到几十秒)。
 #
 # 可重复运行:S2 每轮都会把 A、B 的好友关系清回原状;S7 也会拒掉 B 的申请。上一轮死在跨 zone 腿中途时,
 #   A 的位置可能还指向访客区,等票据 / 待落地记录过期(300s)再跑。
@@ -69,7 +68,7 @@ mode: "sync-smoke"
 
 # 子开关(见 config.SyncSmokeConfig / sync_smoke_scenario.go)。整块可缺省。
 sync_smoke:
-  cross_zone: false # true = 做 S5 跨 zone 落地腿(前置 6);缺省关(默认 dev-start 是单 zone),双 zone 环境验收时改 true 再跑一次
+  cross_zone: true # 做 S5 跨 zone 落地腿(前置 6);只起了一个 zone 时改 false
   visit_zone: 2 # 仅 cross_zone=true 时使用;必须与 zone_id 不同
   scene_config_id: 0 # 两次 TravelToZone 的目标地图;0 = 由目标 zone 的 scene_manager 挑默认大世界
 

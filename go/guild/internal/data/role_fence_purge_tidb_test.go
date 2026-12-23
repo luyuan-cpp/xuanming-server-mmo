@@ -19,7 +19,7 @@ import (
 
 const guildPurgeSecret = "fixture-only-coordinator-secret-0000"
 
-// guildPurge 走真的 PurgeRemovedRole:鉴权、按版本合并墓碑、锁副本、清理,同一个事务。
+// guildPurge 走真的 PurgeRemovedRole:鉴权、按版本合并墓碑、锁副本、清理,每批一个事务。
 func guildPurge(t *testing.T, ctx context.Context, participant *rolefence.ParticipantServer, state *rfpb.RoleFenceState) *rfpb.PurgeRemovedRoleResponse {
 	t.Helper()
 	in := &rfpb.PurgeRemovedRoleRequest{State: state}
@@ -29,13 +29,18 @@ func guildPurge(t *testing.T, ctx context.Context, participant *rolefence.Partic
 	return out
 }
 
-// guildPurgeFunc 是数据层用例装进参与者的清理:只跑数据库部分,把每次的结论记进 last。
+// guildPurgeFunc 是数据层用例装进参与者的清理:只跑数据库部分,把每轮第一批的结论记进 last(离帮、让位、解散自己占第一批,More 不记)。
 // 生产装的是 logic 的 RoleFencePurge,提交之后的缓存失效、推送由它登记(见 logic 的 TestAfterRolePurge*)。
 func guildPurgeFunc(last *RolePurgeResult) rolefence.PurgeFunc {
-	return func(ctx context.Context, tx *sql.Tx, player uint64) error {
+	more := false
+	return func(ctx context.Context, tx *sql.Tx, player uint64) (bool, error) {
 		res, err := PurgeRemovedRole(ctx, tx, player, testNowMs)
-		*last = res
-		return err
+		firstBatch := !more
+		more, res.More = res.More, false
+		if firstBatch {
+			*last = res
+		}
+		return more, err
 	}
 }
 
@@ -144,12 +149,14 @@ func TestTiDBRoleFencePurgeHandsLeadershipToTopOfficer(t *testing.T) {
 	require.Equal(t, uint64(24), guildLeaderOf(t, ctx, db, 44))
 }
 
-// 帮主是帮里最后一个人(§6.3):按 DisbandGuild 的同一段整帮解散,帮会的待审申请一起删。归属区取 guild 行(摘榜用),
-// 不是角色的 HomeZone。老成员可能从没建过状态行,收尾在事务里补建再删,不留行。
+// 帮主是帮里最后一个人(§6.3):按 DisbandGuild 的同一段整帮解散,帮会的待审申请一起删;申请排满到配表校验允许的最多
+// (logic 的 maxPendingPerGuild),是收尾最重的一批。归属区取 guild 行(摘榜用),不是角色的 HomeZone。老成员可能从没建过状态行,收尾在事务里补建再删,不留行。
 func TestTiDBRoleFencePurgeDisbandsSoloGuild(t *testing.T) {
 	ctx, db, _, _ := guildRoleTiDB(t)
 	seedManagedGuild(t, ctx, db, 44, 2, 1, 30, 11, nil)
-	seedApplicationRow(t, ctx, db, 44, 33, 1, testNowMs+3600000)
+	fencetest.InsertRows(t, ctx, db, "guild_application", "guild_id,player_id,apply_ms,expire_ms", rolefence.PurgeBatchStatements, func(i uint64) []any {
+		return []any{44, 1000 + i, 1, testNowMs + 3600000}
+	})
 	fencetest.Seed(t, ctx, db, 11, "seller", 1)
 	var last RolePurgeResult
 	participant, err := rolefence.NewParticipantServer(db, RoleFencePending, guildPurgeFunc(&last), guildPurgeSecret)
@@ -158,12 +165,13 @@ func TestTiDBRoleFencePurgeDisbandsSoloGuild(t *testing.T) {
 
 	require.False(t, guildPurge(t, ctx, participant, tombstone).GetRetry())
 	require.Equal(t, RolePurgeResult{Player: 11, GuildID: 44, ZoneID: 2, Disbanded: true}, last)
-	var guilds int
-	require.NoError(t, db.QueryRowContext(ctx, "SELECT COUNT(*) FROM guild WHERE guild_id=44").Scan(&guilds))
-	require.Zero(t, guilds, "帮会已解散")
+	for _, table := range []string{"guild", "guild_application"} {
+		var rows int
+		require.NoError(t, db.QueryRowContext(ctx, "SELECT COUNT(*) FROM "+table+" WHERE guild_id=44").Scan(&rows))
+		require.Zero(t, rows, "帮会已解散,%s 不留行", table)
+	}
 	require.Zero(t, guildPlayerRows(t, ctx, db, "guild_member", 11))
 	require.Zero(t, guildPlayerRows(t, ctx, db, "guild_player_state", 11), "补建的状态行随个人数据一起删")
-	require.Zero(t, guildApplicationCount(t, ctx, db, 44, 33), "解散删本帮的待审申请")
 
 	require.False(t, guildPurge(t, ctx, participant, tombstone).GetRetry())
 	require.Equal(t, RolePurgeResult{Player: 11}, last, "第二次帮会已不在,无事可做")
@@ -190,5 +198,43 @@ func TestTiDBPendingGuildLeaderBlocksRemovalProbeOnly(t *testing.T) {
 		blocker, err := runPending(t, tc.ctx, db, tc.token)
 		require.NoError(t, err, tc.name)
 		require.Equal(t, tc.blocker, blocker, tc.name)
+	}
+}
+
+// 活跃玩家的每日计数有几百行:离帮单独一批,之后每批只删一张表的一批,一次调用全删掉。
+// 只有离帮那一批带着帮会,提交之后的失效与推送不会重复登记。
+func TestTiDBRoleFencePurgeWorksInBatches(t *testing.T) {
+	ctx, db, _, _ := guildRoleTiDB(t)
+	const removed = uint64(22)
+	seedManagedGuild(t, ctx, db, 44, 1, 1, 30, 11, map[uint64]uint32{removed: constants.RoleMember})
+	fencetest.InsertRows(t, ctx, db, "guild_daily_counter", "player_id,counter_kind,ref_id,period_key,used_count,updated_ms", 2*rolefence.PurgeBatchStatements+1, func(i uint64) []any {
+		return []any{removed, 1, i, 20261119, 1, 1}
+	})
+	insertPendingFixture(t, ctx, db, guildClientRequestTable, &pb.GuildClientRequestRecord{PlayerId: removed, ClientRequestId: 9, OpId: 322, CreatedMs: 1})
+	insertPendingFixture(t, ctx, db, guildWarGarrisonTable, &pb.GuildWarGarrisonRecord{GuildId: 44, SlotIndex: 1, PlayerId: removed, PlayerName: "fixture", UpdatedMs: 1})
+	fencetest.Seed(t, ctx, db, removed, "seller", 1)
+	var batches []RolePurgeResult
+	participant, err := rolefence.NewParticipantServer(db, RoleFencePending, func(ctx context.Context, tx *sql.Tx, player uint64) (bool, error) {
+		if len(batches) == 1 { // 离帮那一批刚提交
+			require.Zero(t, guildPlayerRows(t, ctx, db, "guild_member", removed))
+			require.Zero(t, guildPlayerRows(t, ctx, db, guildWarGarrisonTable, removed), "守旗槽位和成员行同一批删,与退帮一致")
+		}
+		res, err := PurgeRemovedRole(ctx, tx, player, testNowMs)
+		batches = append(batches, res)
+		return res.More, err
+	}, guildPurgeSecret)
+	require.NoError(t, err)
+
+	require.False(t, guildPurge(t, ctx, participant, &rfpb.RoleFenceState{PlayerId: removed, OwnerRevision: 2, Version: 2, HomeZone: 1}).GetRetry())
+	require.Equal(t, []RolePurgeResult{
+		{Player: removed, GuildID: 44, ZoneID: 1, Members: []uint64{11}, More: true}, // 离帮
+		{Player: removed, More: true}, // 200 行计数
+		{Player: removed, More: true}, // 200 行计数
+		{Player: removed, More: true}, // 最后 1 行计数
+		{Player: removed, More: true}, // 幂等键
+		{Player: removed},             // 没有剩的了
+	}, batches)
+	for _, table := range []string{"guild_member", "guild_daily_counter", guildClientRequestTable} {
+		require.Zero(t, guildPlayerRows(t, ctx, db, table, removed), table)
 	}
 }

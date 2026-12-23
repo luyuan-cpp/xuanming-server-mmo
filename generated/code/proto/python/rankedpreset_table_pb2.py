@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x18rankedpreset_table.proto\"\xa6\x02\n\x11RankedPresetTable\x12\n\n\x02id\x18\x01 \x01(\r\x12\x11\n\trole_kind\x18\x02 \x01(\r\x12\x0c\n\x04\x63ode\x18\x03 \x01(\t\x12\x0c\n\x04name\x18\x04 \x01(\t\x12\x10\n\x08role_tag\x18\x05 \x01(\t\x12\x14\n\x0cpet_table_id\x18\x06 \x01(\r\x12\x12\n\nweight_con\x18\x07 \x01(\r\x12\x12\n\nweight_spi\x18\x08 \x01(\r\x12\x12\n\nweight_str\x18\t \x01(\r\x12\x12\n\nweight_agi\x18\n \x01(\r\x12\x11\n\tskill_ids\x18\x0b \x03(\r\x12\x15\n\rpet_entry_ids\x18\x0c \x03(\r\x12\x18\n\x10pet_entry_points\x18\r \x03(\r\x12\x0c\n\x04sort\x18\x0e \x01(\r\x12\x0c\n\x04\x64\x65sc\x18\x0f \x01(\t\"9\n\x15RankedPresetTableData\x12 \n\x04\x64\x61ta\x18\x01 \x03(\x0b\x32\x12.RankedPresetTableBC\n\x0e\x63om.game.tableB\x1bRankedPresetTableOuterClassP\x01Z\x12generated/pb/tableb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x18rankedpreset_table.proto\"\xc1\x02\n\x11RankedPresetTable\x12\n\n\x02id\x18\x01 \x01(\r\x12\x11\n\trole_kind\x18\x02 \x01(\r\x12\x0c\n\x04\x63ode\x18\x03 \x01(\t\x12\x0c\n\x04name\x18\x04 \x01(\t\x12\x10\n\x08role_tag\x18\x05 \x01(\t\x12\x14\n\x0cpet_table_id\x18\x06 \x01(\r\x12\x12\n\nweight_con\x18\x07 \x01(\r\x12\x12\n\nweight_spi\x18\x08 \x01(\r\x12\x12\n\nweight_str\x18\t \x01(\r\x12\x12\n\nweight_agi\x18\n \x01(\r\x12\x11\n\tskill_ids\x18\x0b \x03(\r\x12\x15\n\rpet_entry_ids\x18\x0c \x03(\r\x12\x18\n\x10pet_entry_points\x18\r \x03(\r\x12\x0c\n\x04sort\x18\x0e \x01(\r\x12\x0c\n\x04\x64\x65sc\x18\x0f \x01(\t\x12\x19\n\x11min_pvp_team_size\x18\x10 \x01(\r\"9\n\x15RankedPresetTableData\x12 \n\x04\x64\x61ta\x18\x01 \x03(\x0b\x32\x12.RankedPresetTableBC\n\x0e\x63om.game.tableB\x1bRankedPresetTableOuterClassP\x01Z\x12generated/pb/tableb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,7 +33,7 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\n\016com.game.tableB\033RankedPresetTableOuterClassP\001Z\022generated/pb/table'
   _globals['_RANKEDPRESETTABLE']._serialized_start=29
-  _globals['_RANKEDPRESETTABLE']._serialized_end=323
-  _globals['_RANKEDPRESETTABLEDATA']._serialized_start=325
-  _globals['_RANKEDPRESETTABLEDATA']._serialized_end=382
+  _globals['_RANKEDPRESETTABLE']._serialized_end=350
+  _globals['_RANKEDPRESETTABLEDATA']._serialized_start=352
+  _globals['_RANKEDPRESETTABLEDATA']._serialized_end=409
 # @@protoc_insertion_point(module_scope)

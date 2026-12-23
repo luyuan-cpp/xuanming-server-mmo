@@ -41,8 +41,20 @@ func TestEnterSceneCurrentSQLRevisionPrecedesOldDoneAndAllProjectionWrites(t *te
 	require.Equal(t, "done:old-response", revisionFixtureValue(t, mr, key))
 }
 
+// roleNotInDirectory:角色已永久移除,或者目录库被清空。data_service 对这两种情形回同一个 NotFound。
+var roleNotInDirectory = roleDirectoryFunc(func(context.Context, uint64) (*dspb.AccountRoleOwnership, error) {
+	return nil, status.Error(codes.NotFound, "the account or role is not in the directory")
+})
+
+// roleListedForSale:修订为 1 的在册角色,正挂牌出售。
+var roleListedForSale = roleDirectoryFunc(func(ctx context.Context, player uint64) (*dspb.AccountRoleOwnership, error) {
+	out, err := testRoleDirectory(1).Lookup(ctx, player)
+	out.TradeListingId = 9
+	return out, err
+})
+
 func TestEnterSceneUnknownOrFrozenCurrentRoleFailsClosed(t *testing.T) {
-	for _, mode := range []string{"missing-client", "sql-unknown", "listing"} {
+	for _, mode := range []string{"missing-client", "sql-unknown", "not-in-directory", "listing"} {
 		t.Run(mode, func(t *testing.T) {
 			sc, mr := newTestSvcCtx(t, "revision-test")
 			switch mode {
@@ -52,12 +64,10 @@ func TestEnterSceneUnknownOrFrozenCurrentRoleFailsClosed(t *testing.T) {
 				sc.RoleDirectory = roleDirectoryFunc(func(context.Context, uint64) (*dspb.AccountRoleOwnership, error) {
 					return nil, errors.New("unknown SQL result")
 				})
+			case "not-in-directory":
+				sc.RoleDirectory = roleNotInDirectory
 			case "listing":
-				sc.RoleDirectory = roleDirectoryFunc(func(ctx context.Context, player uint64) (*dspb.AccountRoleOwnership, error) {
-					out, err := testRoleDirectory(1).Lookup(ctx, player)
-					out.TradeListingId = 9
-					return out, err
-				})
+				sc.RoleDirectory = roleListedForSale
 			}
 			out, err := NewEnterSceneLogic(context.Background(), sc).EnterScene(&smpb.EnterSceneRequest{PlayerId: 99002, OwnerRevision: 1})
 			require.Error(t, err)
@@ -123,6 +133,52 @@ func TestUnknownLocationRevisionIsNeverFilledFromCurrentDirectory(t *testing.T) 
 	require.Equal(t, raw, observed)
 	require.Empty(t, tag)
 	require.False(t, mr.Exists(locationRevisionKey(99005)))
+}
+
+// 角色不在目录里、或者挂牌出售,都不许进场,但离场清理照样要能收尾:持有者没释放时和别的角色一样保留位置、等证据;
+// 释放之后删掉位置并确认。以前这两种情形在查目录那一步就回错误,清理任务每 30 秒重试一次,永远做不完。
+func TestLeaveSceneCleansUpRoleThatCannotEnterAnyMore(t *testing.T) {
+	for name, directory := range map[string]svc.RoleDirectory{
+		"not-in-directory": roleNotInDirectory,
+		"listed-for-sale":  roleListedForSale,
+	} {
+		t.Run(name, func(t *testing.T) {
+			sc, mr := newTestSvcCtx(t, "revision-gone-role")
+			installLeaveReleaseRecorder(t)
+			sc.RoleDirectory = directory
+			const player, scene = uint64(99008), uint64(99408)
+			raw := leaveReleaseSeed(t, mr, player, scene, "10", 9)
+			mr.Set(locationRevisionKey(player), locationRevisionTag(1, raw))
+
+			_, err := NewLeaveSceneLogic(context.Background(), sc).LeaveScene(leaveReleaseRequest(player, scene))
+			requireHolderReleasePending(t, err)
+			require.Equal(t, raw, revisionFixtureValue(t, mr, getPlayerLocationKey(player)), "没有释放证据不许删")
+
+			mr.Set(ownerepoch.HandoffKey(player), "9:1700000000000")
+			_, err = NewLeaveSceneLogic(context.Background(), sc).LeaveScene(leaveReleaseRequest(player, scene))
+			require.NoError(t, err)
+			require.False(t, mr.Exists(getPlayerLocationKey(player)))
+			require.False(t, mr.Exists(locationRevisionKey(player)))
+			require.Equal(t, "1", sceneMemberCount(mr, scene))
+			require.Equal(t, "9", revisionFixtureValue(t, mr, ownerepoch.OwnerEpochKey(player)), "代次永不倒退")
+		})
+	}
+}
+
+// 目录这会儿读不到和角色不在目录里是两回事:读不到时不知道当前修订,即使持有者已释放也不删,回错误让清理重试。
+func TestLeaveSceneKeepsLocationWhileDirectoryIsUnreadable(t *testing.T) {
+	sc, mr := newTestSvcCtx(t, "revision-unreadable-directory")
+	sc.RoleDirectory = roleDirectoryFunc(func(context.Context, uint64) (*dspb.AccountRoleOwnership, error) {
+		return nil, status.Error(codes.Unavailable, "the global account directory is temporarily unavailable")
+	})
+	const player, scene = uint64(99009), uint64(99409)
+	raw := leaveReleaseSeed(t, mr, player, scene, "10", 9)
+	mr.Set(ownerepoch.HandoffKey(player), "9:1700000000000")
+	out, err := NewLeaveSceneLogic(context.Background(), sc).LeaveScene(leaveReleaseRequest(player, scene))
+	require.Nil(t, out)
+	require.Equal(t, codes.Unavailable, status.Code(err))
+	require.Equal(t, raw, revisionFixtureValue(t, mr, getPlayerLocationKey(player)))
+	require.Equal(t, "2", sceneMemberCount(mr, scene))
 }
 
 func TestLeaveSceneInvalidOriginalRevisionSidecarCannotAcknowledgeCleanup(t *testing.T) {

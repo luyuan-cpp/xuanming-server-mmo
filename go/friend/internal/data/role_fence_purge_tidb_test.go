@@ -16,7 +16,7 @@ import (
 
 const friendFenceCoordinatorSecret = "role-fence-friend-test-only-coordinator-secret"
 
-// friendPurge 走真的 PurgeRemovedRole:鉴权、按版本合并墓碑、锁副本、清理,同一个事务。
+// friendPurge 走真的 PurgeRemovedRole:鉴权、按版本合并墓碑、锁副本、清理,每批一个事务。
 func friendPurge(t *testing.T, ctx context.Context, server *rolefence.ParticipantServer, state *rfpb.RoleFenceState) {
 	t.Helper()
 	in := &rfpb.PurgeRemovedRoleRequest{State: state}
@@ -80,4 +80,41 @@ func requireFriendPurged(t *testing.T, ctx context.Context, db *sql.DB, player u
 	} {
 		require.Zero(t, mustCount(t, ctx, db, query, player, player), query)
 	}
+}
+
+// 数据多的角色分几批清完(rolefence.PurgeFunc):好友、给他发申请的人、拉黑他的人都超过一批,一次调用全清掉。
+// 每一批自己是完整的:第一批提交之后就停下,好友数也和剩下的边对得上。
+func TestTiDBFriendPurgeRemovedRoleWorksInBatches(t *testing.T) {
+	repo, _, ctx, _ := roleIdentityTiDBPair(t)
+	db := repo.db
+	const removed = uint64(31)
+	const friends, others = rolePurgeFriendsPerBatch + 1, rolefence.PurgeBatchStatements + 1
+	fencetest.InsertRows(t, ctx, db, "friend", "player_id,friend_player_id,since_ms", friends, func(i uint64) []any { return []any{removed, 1000 + i, 1} })
+	fencetest.InsertRows(t, ctx, db, "friend", "player_id,friend_player_id,since_ms", friends, func(i uint64) []any { return []any{1000 + i, removed, 1} })
+	fencetest.InsertRows(t, ctx, db, "friend_capacity", "player_id,friend_count,created_ms", friends, func(i uint64) []any { return []any{1000 + i, 1, 1} })
+	fencetest.InsertRows(t, ctx, db, "friend_capacity", "player_id,friend_count,created_ms", 1, func(uint64) []any { return []any{removed, friends, 1} })
+	fencetest.InsertRows(t, ctx, db, "friend_request", "from_player_id,to_player_id,request_time_ms,status,updated_ms,request_id", others, func(i uint64) []any {
+		return []any{2000 + i, removed, 1, requestStatusPending, 1, testRequestIDs.Add(1)}
+	})
+	fencetest.InsertRows(t, ctx, db, "friend_block", "player_id,blocked_player_id,since_ms", others, func(i uint64) []any { return []any{3000 + i, removed, 1} })
+	assertFriendInvariants(t, ctx, db)
+	fencetest.Seed(t, ctx, db, removed, "removed", 1)
+
+	tx, err := db.BeginTx(ctx, nil)
+	require.NoError(t, err)
+	defer tx.Rollback()
+	more, err := RolePurge(ctx, tx, removed)
+	require.NoError(t, err)
+	require.True(t, more, "好友超过一批,还有剩")
+	require.NoError(t, tx.Commit())
+	require.EqualValues(t, 2, mustCount(t, ctx, db, "SELECT COUNT(*) FROM friend"), "第一批之后只剩一名好友的两条边")
+	require.EqualValues(t, others, mustCount(t, ctx, db, "SELECT COUNT(*) FROM friend_request"), "一批只清一张表")
+	assertFriendInvariants(t, ctx, db)
+
+	server, err := rolefence.NewParticipantServer(db, rolefence.NoPending, RolePurge, friendFenceCoordinatorSecret)
+	require.NoError(t, err)
+	friendPurge(t, ctx, server, &rfpb.RoleFenceState{PlayerId: removed, OwnerRevision: 2, Version: 2, HomeZone: 1})
+	requireFriendPurged(t, ctx, db, removed)
+	require.EqualValues(t, friends, mustCount(t, ctx, db, "SELECT COUNT(*) FROM friend_capacity WHERE friend_count=0"), "每名好友的好友数都减到 0")
+	assertFriendInvariants(t, ctx, db)
 }

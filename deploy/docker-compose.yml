@@ -566,8 +566,8 @@ services:
       # 官方镜像由 etcd 自己按同名参数解析这些 ETCD_* 环境变量(以前 bitnami 镜像会不会透传一直没实测,这个疑问随换镜像消失)。
       # 既有 etcd 容器怎样换上新镜像与这些参数:start_game.ps1 在游戏进程都没在跑时启动,compose up 按这里重建它(2026-12-11 起;
       # 以前一律 --no-recreate、改动不生效,见 docs/design/kafka-bound-consumer-group.md §16.7)。重建等于重启本机 etcd(数据在命名卷
-      # etcd-data 里,不丢),只能与整栈重启一起做:C++ etcd 流重建(docs/design/grpc-muduo-transport.md §10.2 第 2 批)还没有运行证据,
-      # 单独重启 etcd 可能让在跑的 C++ 节点进入约 181s 一轮的失租重注册循环。所以有游戏进程在跑时,启动脚本不重建、只告警。
+      # etcd-data 里,不丢),只与整栈重启一起做:C++ 节点断流后会自己重建(docs/design/grpc-muduo-transport.md §13.10),但 etcd 停着的时候
+      # 谁都续不上租约,超过 30s 场景服就进入「身份不确认」。所以有游戏进程在跑时,启动脚本不重建、只告警。
       - ETCD_AUTO_COMPACTION_MODE=revision
       - ETCD_AUTO_COMPACTION_RETENTION=1000000
       - ETCD_QUOTA_BACKEND_BYTES=3221225472

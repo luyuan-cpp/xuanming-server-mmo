@@ -58,7 +58,7 @@ go/db 的 `ErrNoRowsFound` 被吞掉 → 返回空 proto 并写进缓存 → **�
 **修复**：
 - `go/login/internal/logic/clientplayerlogin/createplayerlogic.go`：新增步骤 6c，
   在铸号之后、**把角色塞进账号 blob 之前**调用 `RegisterPlayerZone` **fail-closed**；
-  失败复用既有 tip `kLoginDataSerializeFailed`（未造新号），账号 blob 与反向索引一个字都不写，账号锁正常释放。
+  失败复用既有 tip `kLoginDataSerializeFailed`（未造新号；2026-12-11 起建角各步的故障改回 `kLoginCreatePlayerBusy`，原码已退役，见 [tip-code-axis.md](./tip-code-axis.md) §2.11），账号 blob 与反向索引一个字都不写，账号锁正常释放。
   resolver 为 nil / `DataServiceRpc` 未配置也走同一条拒绝路径。
 - `tools/merge_zone`：新增 `-backfill-home-zone -zone <id>`，从 `zone_{N}_db.player_database`
   用 **SETNX** 补齐历史玩家（绝不覆盖已有值）；两个区在首次合服前都要跑。

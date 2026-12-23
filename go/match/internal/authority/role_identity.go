@@ -5,11 +5,18 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strconv"
 
+	"match/internal/metrics"
 	pb "proto/match"
 	"shared/accountdirectory"
+	"shared/assetop"
+	"shared/authoritysql"
 	"shared/rolefence"
 	"shared/roleidentity"
+
+	"github.com/go-sql-driver/mysql"
+	"github.com/zeromicro/go-zero/core/logx"
 )
 
 var ErrOriginalPlayer = errors.New("original match session role ownership no longer valid")
@@ -38,11 +45,40 @@ func (s *Store) ConfigureRoleFence(ctx context.Context, states rolefence.StateRe
 	return nil
 }
 
+// fencedTxAttempts 是一笔事务最多做几次。取 2,与聚宝斋的合同事务一致:等锁一次最多 1 秒,玩家请求限时 4 秒,再多就赶不上回包。
+const fencedTxAttempts = 2
+
+// rollbackCause 取库报的错误号;没有错误号就是连接在提交前断开。
+func rollbackCause(err error) string {
+	var sqlErr *mysql.MySQLError
+	if errors.As(err, &sqlErr) {
+		return strconv.Itoa(int(sqlErr.Number))
+	}
+	return "aborted"
+}
+
 // Fenced 跑一段自己开事务、自己回滚的事务体。副本判不了时事务体回 *rolefence.StaleError,这里读权威状态写入副本再跑一次。
 // RPC 只发生在两次尝试之间,事务里不调 RPC。第二次还判不了就是真实拒绝,回 ErrOriginalPlayer。
 // 目录里没有这名角色同样是 ErrOriginalPlayer,和旧的 account_role 缺行一样。
+//
+// 事务因死锁、等锁超时、写冲突或提交前断连被整笔回滚时,整笔再做一次;提交结局未知的不重做(docs/design/infra-reconnect-overview.md §1.3)。
+// 所以 attempt 必须能从头再做一遍:每次开新事务,外层变量只赋值不累加,提交成功之前不把结果交出去。
 func (s *Store) Fenced(ctx context.Context, attempt func() error) error {
-	err := s.fence.RunTx(ctx, attempt)
+	var rolledBack error
+	err := s.fence.RunTx(ctx, func() error {
+		return assetop.RetryTx(ctx, fencedTxAttempts, authoritysql.IsRetryableTxError, func() error {
+			err := attempt()
+			if authoritysql.IsRetryableTxError(err) {
+				rolledBack = err
+				metrics.ObserveTxRollback(rollbackCause(err))
+			}
+			return err
+		})
+	})
+	if rolledBack != nil {
+		// caller 字段是调用 Fenced 的那一行,据此知道是哪一笔事务。
+		logx.WithContext(ctx).WithCallerSkip(1).Errorf("[match] transaction was rolled back by a conflict: %v; final result: %v", rolledBack, err)
+	}
 	if errors.Is(err, rolefence.ErrRoleNotFound) {
 		return ErrOriginalPlayer
 	}

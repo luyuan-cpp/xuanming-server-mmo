@@ -17,6 +17,9 @@
 # 抓取前提:各 Go 服务的指标端口已有 ServiceMonitor / PodMonitor(或按注解抓取的 job),与各服务自己的告警文件相同。
 # 没有任何 panic 时这个指标没有序列,规则既不触发也不报错。
 #
+# 另有一条看后台队列的积压:chat_world_platform_recheck_lag_seconds 是世界频道还没有平台结论的最早一条消息等了多久
+# (go/chat/internal/authority/platform_recheck.go;docs/design/rename-and-content-safety.md §7.3)。
+#
 # 契约测试:tools/scripts/tests/loop_liveness_alerts_contract.tests.ps1(指标名、label、式子的形状)。
 #
 # 安装(与其余告警文件相同,手工 apply):
@@ -53,3 +56,19 @@ spec:
               每一次都意味着那一轮做到一半、结局未知;走排空门禁的后台循环此时已经把这个进程的排空证明打成 HOLD。
               按日志事件 goroutine_panic 与点位名找到栈,修掉根因(多半是一行解释不了的数据或一处没判空),再重启这个 Pod。
               同一个循环反复 panic 时对应的停摆规则会跟着响。告警在这个 Pod 重启之前一直在。
+    - name: go.background-backlog
+      interval: 60s
+      rules:
+        - alert: ChatPlatformRecheckLagging
+          expr: |
+            max by (namespace) (chat_world_platform_recheck_lag_seconds) > 180
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }} 的世界频道平台补审积压,最早一条已等 {{ $value | printf \"%.0f\" }} 秒"
+            description: >-
+              平台没在先行时限里答复的世界消息由 chat 后台再送一次平台,判违规就撤回。最早一条等了 3 分钟以上、已持续 10 分钟:
+              一条消息最多试 3 次、约一分钟就该有结局,更久说明待办进得比做得快,这期间违规消息会多留一会儿。
+              先看内容安全服务与外部平台是不是慢或不可用(ContentGuardPlatformFailing);都正常就是 chat 副本做不过来,加副本。
+              待办都在库里,不会丢;积压消掉告警自己恢复。

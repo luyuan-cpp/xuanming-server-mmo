@@ -342,7 +342,7 @@ setter 的理由。2026-09 加淘汰轴时兑现过这句话:只多了一个字�
 一段,说明"这里为什么不能覆盖 CanFit"。
 
 **错误码刻意没变**:准入/槽位不足仍返回今天那两个码
-(`kBagAddItemBagFull` / `kBagItemNotStacked`),只是**失败时机**从 commit 中途
+(`kBagAddItemBagFull` / `kBagInsufficientBagSpace`;2026-12-11 前叫 `kBagItemNotStacked`(6006),已退役,见 [tip-code-axis.md](./tip-code-axis.md) §2.11,本文其余处同改),只是**失败时机**从 commit 中途
 提前到写入之前。想把"这个包不收"与"满了"分开,需要给 `bag_error_tip.proto` 加
 新码 —— 那要重生成,留到后续。
 
@@ -637,7 +637,7 @@ C++ 里不写死任何一个 tag 值。** 这条在装备槽上已经做对了�
   `Bag::SetEviction` / `Eviction()` / `PlanEviction`(不动点规划)、`AddItem` / `AddItems` 的 `evictedOut` 回执参数、
   `BagService::LogEvictedInstances` 与同步整笔候选里借用淘汰策略的 `BorrowedEviction`、`ItemStore::MeasureFreeRoomPerConfig` /
   `PlanStackIntoExistingStacks` 只为淘汰存在的 `exclude` 参数。`Bag::AddItems` 现在是 `PlanInstances` + 独立实例 + `CanReserve`,
-  与 `CheckSpaceFor` 同一套规划,放不下就静默回 `kBagItemNotStacked`;顺带去掉了一条假 ERROR(直接调容器、包满又没传回执时,
+  与 `CheckSpaceFor` 同一套规划,放不下就静默回 `kBagInsufficientBagSpace`;顺带去掉了一条假 ERROR(直接调容器、包满又没传回执时,
   旧代码会打「eviction would be needed but no receipt sink」)。
   删之前全仓核对过:调用方只在背包模块和它的用例里;配置表 schema(`data/schema`)与 proto 没有淘汰相关的字段,
   不用导表。`acquire_seq` 仍在用(包内实例序),两个源 proto 里它的注释从「淘汰策略按它排序」改成今天的用途;
@@ -724,7 +724,7 @@ rpc RetrieveTemporaryItems (RetrieveTemporaryItemsRequest) returns (RetrieveTemp
   人物背包里已有的实例一个都不退役(整理在局中拒,正是因为它会)。回归用例 `TemporaryRetrieveTest.RefusedWhileFrozenButAllowedInBattle`、
   `PlayerBattleSettlementItemTest.InboxDeferredForFullBagsAppliesAfterARetrieveDuringTheBattle`。
 - **日志节拍**(2026-11-06):两包都满是玩家能造出来、能维持很久的状态,结算每次重试(封顶约 60 秒一次)都在走同一条拒绝。
-  - `Bag::AddItems` 放不下改为静默回 `kBagItemNotStacked`(以前是 ERROR + 调用栈,一次重试两条);故障分支照打 ERROR。
+  - `Bag::AddItems` 放不下改为静默回 `kBagInsufficientBagSpace`(以前是 ERROR + 调用栈,一次重试两条);故障分支照打 ERROR。
     这是容器层的改动,其它入包入口(任务 / 活跃度领奖、GM 发物、取下宝石、资产通道)背包满时也不再有调用栈,
     仍经 `BagService` 入口的 `RETURN_ON_ERROR` 打一条带错误码的 WARN。`CheckSpaceFor` 预检放不下仍是 ERROR + 调用栈,本批没动。
   - `metric=bag_grant_overflow_rejected` 改由 `BagService` 按玩家限频:首次一条,之后每连续 `kGrantOverflowWarnEveryRejections`(8)次一条,
@@ -750,9 +750,9 @@ rpc RetrieveTemporaryItems (RetrieveTemporaryItemsRequest) returns (RetrieveTemp
   - 订阅方可能就在收件箱执行器的调用栈里被调(战斗结算经 `ConsumeInventoryAndGrant` 扣消耗):它只改调度字段,那一域随后由执行器的
     结局照常改写下一次检查时刻,重入安全。
   - 它与 `OnBattleFreezeCleared` 同形,只处理「执行器因背包放不下而 DEFER」的域:`deferReason == kExecutorDefer`,
-    且执行器带回的原因是 `kBagItemNotStacked`。处在 `kIdle` / `kApplying` 的域,把 `nextCheckMs` 提到现在,下一个 Tick 按原有规则续做。
+    且执行器带回的原因是 `kBagInsufficientBagSpace`。处在 `kIdle` / `kApplying` 的域,把 `nextCheckMs` 提到现在,下一个 Tick 按原有规则续做。
   - 原因怎么带回:`ApplyInboxSettlement` 看这一次调用里「连续放不下」的计数涨没涨,涨了就在 DEFER 的 `reason` 里带
-    `kBagItemNotStacked`。收件箱把它记在本域的 `executorDeferReason` 上,只给定向唤醒用。
+    `kBagInsufficientBagSpace`。收件箱把它记在本域的 `executorDeferReason` 上,只给定向唤醒用。
   - 不改任何判定:不清 `failStreak`(腾出的位置可能还不够,重试仍放不下时照常退避、日志节拍照常),不动 `recheckRequested`,
     不在调用栈里同步续做,在途的那一轮不打断。别的域(前置闸、传输、执行器别的原因造成的延后)一律不碰。
   - 用例:`PlayerBattleSettlementItemTest.InboxRetriesABagFullDeferOnTheNextTickAfterARetrieve`(时钟不动,下一拍就整笔应用,

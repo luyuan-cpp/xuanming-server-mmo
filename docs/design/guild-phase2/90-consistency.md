@@ -72,7 +72,7 @@ B5c 先以默认参数形式改签名,B6a-cli 只插一行,两批的 `GuildUiRoo
 > 3. 按主键升序逐行点锁全体成员的 `guild_member`,**随即逐行删**。删成员行前移到删申请之前,是为了避免与审批 / 建帮在 uk_guild_member 上成环,理由见函数头。
 > 4. 删 `guild_application`(本帮的,加上成员在别帮的 I3),合并后按主键升序逐行点删。
 > 5. **B5** 提前截止捐献(O,点锁后带复核点改)。
-> 6. **B6a 删 `guild_activity_progress`**:先普通读本帮候选,再按主键 `(guild_id, activity_id, period_key)` 升序**逐行点删**(`deleteGuildActivityProgress`)。
+> 6. **B6a 删 `guild_activity_progress`**:先普通读本帮候选,再按主键 `(guild_id, activity_id, period_key)` 升序**逐行点删**(`deleteGuildActivityProgress`)。旧期平时就有人清(92-handoff §12.2 的 2026-12-22 修正),要删的只有十来行。
 > 7. **B6b** 删 `guild_trial_battle`,接在 P 之后。
 > 8. 删 `guild`。
 >
@@ -131,7 +131,7 @@ message GuildPlayerOpSeqRecord {    // 锁序位置 5
 
 message GuildAssetOpRecord {        // 锁序位置 6
   option(OptionTableName) = "guild_asset_op";
-  option(OptionPrimaryKey) = "op_id";
+  option(OptionPrimaryKey) = "op_id";   // 2026-12-19 起是 "op_id,player_id":表按玩家哈希分区,见 horizontal-scale-logical-db.md §8.7
   option(OptionUniqueKey) = "player_id,stream,stream_epoch,seq";   // uk_guild_asset_op
   option(OptionIndex) = "status,next_attempt_ms;guild_id,op_id;player_id,stream,stream_epoch,status,seq";
   // idx_guild_asset_op_0 = 领取/清理/回档检查;_1 = 按帮查;_2 = AllocateSeq 未决加锁读、本人待结算列表

@@ -186,6 +186,26 @@ func receiptTable() testTable {
 	}
 }
 
+// assetOpTable 形状取自资产指令表(proto/mail/mail_table.proto 的 mail_asset_op):主键 (op_id, player_id),
+// 唯一键以 player_id 打头。按 player_id 分区时主键和唯一键都含分区列,所以能分;按 op_id 分就不行。
+func assetOpTable() testTable {
+	return testTable{
+		message: "AssetOp",
+		table:   "mail_asset_op",
+		pk:      "op_id,player_id",
+		unique:  "player_id,stream,seq",
+		index:   "status,next_attempt_ms,op_id,player_id",
+		fields: []testField{
+			{"op_id", 1, tUint64},
+			{"player_id", 2, tUint64},
+			{"stream", 3, tUint32},
+			{"seq", 4, tUint64},
+			{"status", 5, tUint32},
+			{"next_attempt_ms", 6, tUint64},
+		},
+	}
+}
+
 func mustSchema(t testing.TB, messages ...proto.Message) *schema {
 	t.Helper()
 	sch, err := buildSchema(messages)
@@ -206,10 +226,12 @@ func liveMatching(sch *schema) liveSchema {
 			live.addIndexColumn(tbl.name, "PRIMARY", pk)
 		}
 		for _, idx := range tbl.indexes {
-			live.addIndexColumn(tbl.name, idx, "x")
+			for _, col := range tbl.indexColumns[idx] {
+				live.addIndexColumn(tbl.name, idx, col)
+			}
 		}
-		if tbl.uniqueKey != "" {
-			live.addIndexColumn(tbl.name, tbl.uniqueKey, "x")
+		for _, col := range tbl.uniqueKeyColumns {
+			live.addIndexColumn(tbl.name, tbl.uniqueKey, col)
 		}
 	}
 	return live

@@ -20,7 +20,7 @@ V1–V3 已覆盖赛季报名、海选、BO3 五行灵脉、冠军玉座纯荣�
 ## 2. 设计分析
 
 ### 2.1 模块 H：BO3 赛前「五行灵脉禁选（Ban/Pick）」
-- **开放范围**：`TournamentRule.leyline_ban_enabled == true`（`rule_version = 4`），且对局满足 `phase == KNOCKOUT`、`best_of >= 3`、`wins_a == 0 && wins_b == 0`、`state IN (WAITING_OPPONENT, READY)`、`squad_a_id != 0 && squad_b_id != 0`。
+- **开放范围**：`TournamentRule.leyline_ban_enabled == true`（`rule_version = 4`），且对局满足 `phase == KNOCKOUT`、`best_of >= 3`、`wins_a == 0 && wins_b == 0`、`state IN (WAITING_OPPONENT, READY)`、`squad_a_id != 0 && squad_b_id != 0`。（2026-12-19 修订：只在 `WAITING_OPPONENT` 时允许。双方就绪那一刻的灵脉已写进开局规格，再改就和正在开的那一局对不上。见设计文档 `smoke-only-defect-gates.md` §7 B「第四轮补齐」D16。）
 - **交互协议**：`BanTournamentLeyline(match_id, leyline_element)`
   - 仅参战两队队长可调用（非队长拒回 `kMatchTournamentNotCaptain`）；
   - `leyline_element` 必须为 `1..5`（金/木/水/火/土，非法值回 `kInvalidParameter`）；
@@ -53,7 +53,7 @@ V1–V3 已覆盖赛季报名、海选、BO3 五行灵脉、冠军玉座纯荣�
 
 1. **零额外状态机阻塞**：灵脉 Ban/Pick 直接挂在首局开战前的 `WAITING_OPPONENT / READY` 窗内，不引入额外的 Ban 阶段超时期限，玩家体验轻快且避免对手消极拖延。
 2. **零新表、零 C++ 侵入**：全部持久化复用现有 3 张表的 4 个标量整型列；名局录完全由既有 `match_tournament_match` + `match_tournament_match_game` 视图实时策展；战斗引擎零改动即可享受 Ban/Pick 后的新灵脉序列。
-3. **双版同构纯规则核**：`DrawDistinctLeylinesWithBans`、`ComputeSquadHonorBits`、`ClassifyHighlightTag` 与排序比较器在 Go `internal/tournament/rules.go` 与 Java `TournamentRules.java` 逐位一致。
+3. **双版同构纯规则核**：`DrawDistinctLeylinesWithBans`、`ComputeSquadHonorBits`、`ClassifyHighlightTag` 与排序比较器在 Go `internal/tournament/rules.go` 与 Java `TournamentRules.java` 逐位一致。（2026-12 修订：Go 的 `ClassifyHighlightTag` 改为只返回 `(标签码, 优先级)`，不再返回中文标签名，客户端按标签码本地化显示，`TournamentHighlightEntry.tag_label` 已删；Java 版待同步，登记在 Java 仓 `PARITY.md`。见 [本地化设计](../design/localization-ui-text-system.md) §8.1。）
 
 ---
 
@@ -62,7 +62,7 @@ V1–V3 已覆盖赛季报名、海选、BO3 五行灵脉、冠军玉座纯荣�
 | 潜在漏洞 / 边界 | 防护措施 |
 |---|---|
 | 双方队长禁选同一条灵脉导致可用灵脉不足 3 条 | 5 条灵脉最多被禁 2 条（若同禁只占 1 条），剩余候选恒在 3..4 条之间，必定满足 BO3 不重复抽取 |
-| 战斗开打后或局间换阵期恶意调用 `BanTournamentLeyline` 篡改当前灵脉 | 事务内锁对阵行严格校验 `phase == KNOCKOUT && best_of >= 3 && wins_a == 0 && wins_b == 0 && state IN (1, 2)`，开战后直接拒回 `kMatchTournamentMatchNotReady` |
+| 战斗开打后或局间换阵期恶意调用 `BanTournamentLeyline` 篡改当前灵脉 | 事务内锁对阵行严格校验 `phase == KNOCKOUT && best_of >= 3 && wins_a == 0 && wins_b == 0 && state IN (1, 2)`，开战后直接拒回 `kMatchTournamentMatchNotReady`（2026-12-19 修订：`state == 1`，就绪后也拒，见上文修订） |
 | 非参赛方或普通队员偷禁对手灵脉 | 事务内校验调用者必须等于 `squad_a.captain_player_id` 或 `squad_b.captain_player_id`，否则回 `kMatchTournamentNotCaptain` |
 | `public_knockout_replay=false` 时名局录泄露私密战报 | `GetTournamentHighlights` 严格检查 `rule.public_knockout_replay`，关闭时直接返回空列表 |
 | 海选 0 场战队误亮「不败金身」 | `bit 2` 强制要求 `qualifier_played >= 3 && qualifier_losses == 0` |

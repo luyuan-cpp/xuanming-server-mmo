@@ -12,6 +12,7 @@ import (
 	"math"
 	"sort"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"chat/internal/constants"
@@ -96,6 +97,8 @@ type Store struct {
 	clock        func(context.Context, *sql.Tx) (uint64, error)
 	actors       *actorVerifyCache
 	world        *worldWindow // nil = 世界频道直读
+	// recheckScanFromMs:发送时刻在它之前的平台补审待办都有结局了,补审循环从这里找起(platform_recheck.go)。0 = 刚起来,还不知道。
+	recheckScanFromMs atomic.Uint64
 }
 
 // receipt只描述SQL元数据；业务原件始终是原PB字节，不复制PB字段定义。
@@ -330,8 +333,12 @@ func (s *Store) Send(ctx context.Context, in *chatpb.SendChatRequest) (SendResul
 		}
 		return SendResult{Tip: tip}, nil
 	}
-	if peer == 0 && s.rules.WorldMinLevel > 0 && hasProfile && int(profile.Level) < s.rules.WorldMinLevel {
-		return rejectOrReplay(constants.ErrLevelTooLow)
+	levelTip, err := s.worldLevelTip(peer, profile, hasProfile)
+	if err != nil {
+		return SendResult{}, err
+	}
+	if levelTip != 0 {
+		return rejectOrReplay(levelTip)
 	}
 	// 正文送检在事务之外、任何写入之前(content_review.go):事务里不做远程调用。
 	rawTrimmed := strings.TrimSpace(in.Message.Content)

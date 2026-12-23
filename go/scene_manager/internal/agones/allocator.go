@@ -33,7 +33,7 @@ type AllocationRequest struct {
 	// Namespace 是 Fleet 所在的命名空间(zone 命名空间)。
 	Namespace string
 	// ZoneLabel / RoleLabel / BuildLabel 对应 Fleet 模板里的
-	// mmorpg.io/zone、mmorpg.io/role、mmorpg.io/build。
+	// mmorpg.io/zone-id(ZoneIDLabelKey,值是 zone id)、mmorpg.io/role、mmorpg.io/build。
 	// BuildLabel 为空表示不按构建版本过滤(滚动升级期间常见)。
 	ZoneLabel  string
 	RoleLabel  string
@@ -95,6 +95,8 @@ type Allocator interface {
 	// 必须按 gameServerName 与条目精确删,不能"随便找一个删" —— 删错对象会让另一个进程的容量凭空多出来。
 	RemoveRoomEntry(ctx context.Context, namespace, gameServerName, entry string) error
 
-	// ListGameServerRooms 拉取某 zone 下所有 GameServer 的 rooms 快照(含全部条目),供周期性对账。
+	// ListGameServerRooms 拉取某 zone(按 ZoneIDLabelKey 选)下所有 GameServer 的 rooms 快照(含全部条目),供周期性对账,
+	// 以及撤销已不存在的 GameServer 的登记(logic/agones_gone_registration.go)。拿不全(请求失败、分页没取完、
+	// 某一台的条目读不出)时返回错误,不返回半份。
 	ListGameServerRooms(ctx context.Context, namespace, zoneLabel string) ([]GameServerRooms, error)
 }

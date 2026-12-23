@@ -22,6 +22,7 @@ try:
     import openpyxl
 except ImportError as exc:  # pragma: no cover
     sys.exit(f"openpyxl is required: {exc}")
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = REPO_ROOT / "data"
@@ -362,6 +363,7 @@ def find_row_by_id(ws, target_id: int) -> int | None:
 
 def upsert_table_rows(filename: str, rows: list[dict]) -> None:
     path = DATA_DIR / filename
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     cols = header_index(ws)
@@ -373,11 +375,12 @@ def upsert_table_rows(filename: str, rows: list[dict]) -> None:
             if k not in cols:
                 sys.exit(f"{filename} missing expected column: {k}")
             ws.cell(r, cols[k]).value = None if v == "" else v
-    wb.save(path)
+    save_unless_changed(wb, path, loaded_digest)
     print(f"Patched {filename}: upserted {len(rows)} rows")
 
 
 def patch_tip_xlsx() -> None:
+    loaded_digest = file_digest(TIP_XLSX)
     wb = openpyxl.load_workbook(TIP_XLSX)
     ws = wb.active
     seen: set[str] = set()
@@ -390,12 +393,13 @@ def patch_tip_xlsx() -> None:
     missing = set(TIP_UPDATES.keys()) - seen
     if missing:
         sys.exit(f"Tip.xlsx missing expected codes: {sorted(missing)}")
-    wb.save(TIP_XLSX)
+    save_unless_changed(wb, TIP_XLSX, loaded_digest)
     print(f"Patched Tip.xlsx: updated {len(seen)} rows")
 
 
 def patch_table_text_xlsx() -> None:
     path = LOC_DIR / "TableText.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     cols = header_index(ws)
@@ -417,12 +421,13 @@ def patch_table_text_xlsx() -> None:
             existing[key] = r
         ws.cell(r, cols["zh_cn"]).value = zh
         ws.cell(r, cols["en"]).value = en
-    wb.save(path)
+    save_unless_changed(wb, path, loaded_digest)
     print(f"Patched TableText.xlsx: upserted {len(TABLE_TEXT_UPSERTS)} rows")
 
 
 def patch_ui_text_xlsx(filename: str, updates: dict[str, tuple[str, str]], additions: list[tuple[int, str, str, str, str]]) -> None:
     path = LOC_DIR / filename
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     cols = header_index(ws)
@@ -459,7 +464,7 @@ def patch_ui_text_xlsx(filename: str, updates: dict[str, tuple[str, str]], addit
         ws.cell(r, cols["zh_cn"]).value = zh
         ws.cell(r, cols["en"]).value = en
 
-    wb.save(path)
+    save_unless_changed(wb, path, loaded_digest)
     print(f"Patched {filename}: updated {len(seen_updates)}, upserted {len(additions)} rows")
 
 

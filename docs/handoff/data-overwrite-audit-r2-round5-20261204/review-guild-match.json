@@ -109,9 +109,9 @@
       "detail": "8 个窗口全部改完：robot、match、shared、trade、data_service、db 与 guild、scene_manager / player_inbox / friend、小服务与 tools。12-08 复跑：守卫全仓通过（exit 0），守卫单测 25 项全过，例外清单没有新增。各窗口还改了守卫看不到的间接中文（先存进常量再构造错误、Error() 方法、包装函数、写进 RPC 应答由对端打日志的诊断字段等），并同步了按文本断言的测试与引用原文的文档（含两份交接文档）。各组结果在共享笔记目录 error-text-english-<组>-20261207.md。AGENTS.md §2 的那一句经负责人批准后已写入（第 52 行）。只改了字面量，没有编译，也没有跑 Go 测试，交 Gemini，见 for_gemini。"
     },
     {
-      "item": "flag 帮助与指标 Help 是否也改英文",
-      "status": "待负责人定",
-      "detail": "现行口径（守卫文件头与 go-error-text-english.md §4）把 flag 帮助、用法说明、指标 Help 列为不在范围。scene_manager / player_inbox / friend 窗口按 AGENTS §2「标准输出与标准错误的诊断」顺手改了这三个服务的 12 条 flag 帮助，其它服务仍是中文。要不要全仓推开，由负责人定（§10.1）。"
+      "item": "flag 帮助、用法说明与指标 Help 改英文",
+      "status": "已补",
+      "detail": "负责人 12-18 定改英文，Python 命令行帮助、parser.error 与 Java Micrometer 指标说明同口径。守卫扩到这几类后全仓报 429 条，分四组改完：组二 match / guild 由 err-en-match 接手；组一 data_service / db / shared、组三 trade 等小服务与 tools、组四 Python 与 java/gateway_node 各开一个窗口；守卫看不到的 tools/data_consistency_check 4 条报告诊断也改了。12-19 复跑：守卫全仓 0 条（exit 0），守卫单测 29 项全过，check_go_format 通过；check_commit_completeness 只红 robot/vendor 的 8 个协议副本过期（别的窗口改协议带出，与本专题无关）；翻译段格式动词比对 0 处不一致（另有 5 处是别的窗口删代码，不是翻译）；同一模块里同名指标的 Help 0 处不一致。超出文案的改动：login 的配置参数 -loginService 改成 -f（部署文件与脚本已同步）；route_tool 测试断言改查只在报错里出现的片段；strip_header_rows.py 的备份目录改到 build/xlsx_backup/，写回前先核对，它依赖还没入库的 tools/scripts/xlsx_atomic_save.py，要一起提交。守卫扩展必须和四组改动一起提交，否则 CI 的日志文案英文守卫会红。各组结果见 go-error-text-english.md §13.4～§13.8。AGENTS.md §2 那句起初被权限拦，没有绕开；12-19 负责人同意后，err-en-match 窗口写进了第 55 行，并注明注释与文档字符串仍用中文（含 argparse 用 description=__doc__ 复用的），设计文档 §13.1 也记了一笔。这一行写的是「守卫同上」，要和守卫扩展一起提交。"
     },
     {
       "item": "客户端「买断退款已到账」专门提示",
@@ -143,7 +143,11 @@
     "docs/handoff/data-overwrite-audit-r2-round5-20261204/review-guild-match.json（新，本文件）",
     "tools/scripts/check_log_text_english.py：Go 错误值（errors.New、fmt.Errorf、status.Error / Errorf / New / Newf）纳入守卫范围，文件头改口径",
     "tools/scripts/tests/test_log_text_english.py：错误值改成该报；嵌套用例改用日志调用里的 fmt.Sprintf（本窗口改时 21 项全过；之后其它窗口补盲区加到 25 项，12-08 复跑全过）",
-    "AGENTS.md §2：加一句「Go 的错误值文案同样用英文」（负责人 12-07 定，批准后写入）"
+    "AGENTS.md §2：加一句「Go 的错误值文案同样用英文」（负责人 12-07 定，批准后写入）",
+    "tools/scripts/check_log_text_english.py：flag 帮助、用法说明与指标 Help 纳入守卫（Go：flag 包与 FlagSet 上定义 flag 的调用、X.Usage = func() 的函数体、fmt.Fprint* 到 X.Output()、名字含 usage 的常量与变量、Help: 键、prometheus.NewDesc；Python：argparse 的 help / description / epilog / usage / title / metavar 与 parser.error / parser.exit；Java：Micrometer builder 链上的 description）；tools/scripts/third_party/ 下本仓自写的脚本不再整个跳过（12-18）",
+    "tools/scripts/tests/test_log_text_english.py：新增 flag / 用法 / 指标 Help、Micrometer 说明、argparse 的正反用例；原「help 不报」用例改为 choices、default、description=__doc__ 不报（29 项全过）",
+    "docs/design/go-error-text-english.md §13.1～§13.4：决定与理由、守卫判据、英文写法、分工；§13.5～§13.8 为各组结果",
+    "go/db/cmd/migrate 与 go/match/cmd/ratingfixture 的 -f 帮助按 §10.1 的运维工具口径改为 `<服务> service config file (the same one the service process uses)`（12-19 汇总定）"
   ],
   "own_new_code_unreviewed": [
     "go/guild/internal/data/emblem_refund_owed.go 全文（照帮战待入账行 war_credit_owed.go 写，未经第二人复核）",
@@ -161,7 +165,8 @@
     "Go guild：go build ./... 与 go vet ./...；设好 GUILD_TEST_MYSQL_DSN（MySQL 与 TiDB 各一遍）与 GUILD_ROLE_TEST_DSN（TiDB）后跑 go test ./internal/data/... ./internal/logic/...，结果里这些用例必须是 PASS 不是 SKIP：TestFinalizeEmblemUnlock_ChargedAfterGuildDisbanded、TestApplyCounterparty_EmblemUnlockWithNowhereToLand、TestApplyCounterparty_EmblemRefund、TestAssetTablesShape、TestEconomyCandidateReadsTakeNoLocks、TestTiDBPendingGuildBlocksFreezeAndRemoval、TestDropListCoversTables、TestEconomyFlowEmblemRefundOwedIsRefundedOnce、TestOnAssetFinalizedPushKinds、TestOnAssetFinalizedSkipsSyncDelivery、TestOnAssetFinalizedEmblemRefundNotDeliveredDoesNotPush、TestAssetFinalizedSyncDomains、TestOnAssetFinalizedBumpsOwnerOnEveryPath。",
     "Go match：go test ./internal/logic/...（含 TestBuildGlobalDirectFreezesJianghuCaptainOwners）。",
     "库：新表 guild_emblem_refund_owed 由 schemamigrate 补建；游戏未上线，本地库可清空重建。",
-    "全仓 Go 错误值英文化（只改了字面量与按文本断言的测试）：在这些模块下各跑 go build ./...、go vet ./...、go test ./...：go/match、go/shared、go/trade、go/data_service、go/db、go/guild、go/scene_manager、go/player_inbox、go/friend、go/schemamigrate、go/chat、go/login、go/mail、go/rank、go/client_rpc_router、tools/proto_generator/protogen、tools/battle_art_gen；go/player_locator 跑 go test ./internal/logic/；go/payment 跑 go build ./...（schemamigrate 的使用方）；robot 先 go mod vendor（go/shared/serviceauth 的文案改了，vendor 副本已过期），再 build / vet / test；pwsh -File tools/scripts/tests/k8s_migrate_gate.tests.ps1。真库用例 SKIP 不算过：match 设 MATCH_IT_TIDB 与 MATCH_IT_REQUIRE_TIDB=1；data_service 设 ACCOUNT_DIRECTORY_TEST_DSN 与 ACCOUNT_DIRECTORY_REQUIRE_TIDB=1；guild 设 GUILD_TEST_MYSQL_DSN；friend 设 FRIEND_TEST_MYSQL_DSN；chat 设 CHAT_IT_TIDB 与 CHAT_IT_REQUIRE_TIDB=1。各组重点用例见共享笔记目录 error-text-english-<组>-20261207.md 的验证命令一节。"
+    "全仓 Go 错误值英文化（只改了字面量与按文本断言的测试）：在这些模块下各跑 go build ./...、go vet ./...、go test ./...：go/match、go/shared、go/trade、go/data_service、go/db、go/guild、go/scene_manager、go/player_inbox、go/friend、go/schemamigrate、go/chat、go/login、go/mail、go/rank、go/client_rpc_router、tools/proto_generator/protogen、tools/battle_art_gen；go/player_locator 跑 go test ./internal/logic/；go/payment 跑 go build ./...（schemamigrate 的使用方）；robot 先 go mod vendor（go/shared/serviceauth 的文案改了，vendor 副本已过期），再 build / vet / test；pwsh -File tools/scripts/tests/k8s_migrate_gate.tests.ps1。真库用例 SKIP 不算过：match 设 MATCH_IT_TIDB 与 MATCH_IT_REQUIRE_TIDB=1；data_service 设 ACCOUNT_DIRECTORY_TEST_DSN 与 ACCOUNT_DIRECTORY_REQUIRE_TIDB=1；guild 设 GUILD_TEST_MYSQL_DSN；friend 设 FRIEND_TEST_MYSQL_DSN；chat 设 CHAT_IT_TIDB 与 CHAT_IT_REQUIRE_TIDB=1。各组重点用例见共享笔记目录 error-text-english-<组>-20261207.md 的验证命令一节。",
+    "flag 帮助、用法说明与指标 Help 英文化（12-18～19，只改了文案、按文本断言的测试，外加上面列的三处行为改动）：按 go-error-text-english.md §13.5～§13.8 各组「交 Gemini 执行」跑。受影响的 Go 模块是 go/match、go/guild、go/shared、go/data_service、go/db、go/trade、go/mail、go/rank、go/payment、go/login、go/chat、go/client_rpc_router、go/content_guard、go/player_locator、tools/battle_art_gen、tools/proto_generator/protogen、tools/data_consistency_check，各跑 go build ./...、go vet ./...、go test ./...。另外：proto-gen-run（data_service.proto 只改了注释）；robot 下 go mod vendor；部署脚本契约用例；login 按 -f 冒烟；各工具 -h 能渲染英文帮助；组四改过脚本的 Python 单测、导表器 pytest；java/gateway_node 跑 mvn test。"
   ],
   "unread": [
     "go/guild/internal/data/war_repo.go 里帮战三种指令（WAR_REWARD / BOUNTY_PAYOUT / BOUNTY_ESCROW）的插行与终结细节：本轮只按设计文档 §1.7 与 OnAssetFinalized / assetFinalizedSyncDomains 的代码核对了终结之后的推送与摘要口径；war_logic.go 属帮战预警窗口（重启后 02:40 还在改），本轮没读。",

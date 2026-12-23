@@ -9,6 +9,7 @@ import (
 	kafkapb "proto/contracts/kafka"
 	pb "proto/guild"
 	matchpb "proto/match"
+	"shared/workshard"
 
 	mysqlDriver "github.com/go-sql-driver/mysql"
 )
@@ -26,7 +27,7 @@ var _ JianghuGrudgeStore = (*GuildRepo)(nil)
 // RecordJianghuDuelResult 在单 RC 事务内幂等写入两帮的生死状恩怨汇总与近期 20 场恩怨战绩。
 // 仅当双方均为纯同帮小队（side_a_guild_id != 0 && side_b_guild_id != 0 && side_a_guild_id != side_b_guild_id）
 // 且对局正常完赛（total_rounds > 0 && outcome != VOID）时入账。
-// 幂等只认 guild_jianghu_grudge_applied(一局一行、不裁剪):战绩行每帮只留 20 场,被裁掉之后重投的旧结果查不到它,
+// 幂等只认 guild_jianghu_grudge_applied(一局一行,留满保留期,见 settled_retention.go):战绩行每帮只留 20 场,被裁掉之后重投的旧结果查不到它,
 // 当不了去重键(数据覆写审计 r2 第 4 轮 r2-jh#3)。
 func (r *GuildRepo) RecordJianghuDuelResult(ctx context.Context, ev *kafkapb.BattleResultEvent) (bool, error) {
 	if r == nil || r.db == nil || ev == nil || ev.GetBattleId() == 0 {
@@ -58,10 +59,7 @@ func (r *GuildRepo) RecordJianghuDuelResult(ctx context.Context, ev *kafkapb.Bat
 	default:
 		return false, nil
 	}
-	finishedMs := ev.GetFinishedAtMs()
-	if finishedMs == 0 {
-		finishedMs = ev.GetBattleId()
-	}
+	finishedMs := ev.GetFinishedAtMs() // match 提交终局时不收没带结束时刻的结果
 
 	type guildSide struct {
 		guildID      uint64
@@ -162,8 +160,8 @@ func (r *GuildRepo) RecordJianghuDuelResult(ctx context.Context, ev *kafkapb.Bat
 	// Pass 3：写位置 23 (guild_jianghu_grudge_applied) 入账闸门,本局唯一的去重键。预检之后到这里之间同一局的另一笔先提交了,
 	// 或这局的战绩行早已被裁掉(Pass 2 撞不上主键),都在这一步撞 1062,整笔回滚,汇总不会多算。
 	if _, err = tx.ExecContext(ctx,
-		"INSERT INTO guild_jianghu_grudge_applied(battle_id,applied_ms) VALUES(?,CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 AS UNSIGNED))",
-		ev.GetBattleId(),
+		"INSERT INTO guild_jianghu_grudge_applied(battle_id,applied_ms,"+workShardColumn+") VALUES(?,CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 AS UNSIGNED),?)",
+		ev.GetBattleId(), workshard.ShardOf(ev.GetBattleId()),
 	); err != nil {
 		var dup *mysqlDriver.MySQLError
 		if errors.As(err, &dup) && dup.Number == 1062 {

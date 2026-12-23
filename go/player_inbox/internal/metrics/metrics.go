@@ -65,6 +65,23 @@ var (
 			"the refund type not enabled; retried, ERROR logged).",
 	}, []string{"result"})
 
+	giftRevokeRelayTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Namespace: namespace, Name: "gift_revoke_relay_total",
+		Help: "Friend gift revokes processed from the gift ledger (player_inbox_gift_ledger) after a payment reversal, by result. " +
+			"Settled: delivered|duplicate (revoke entered the recipient's inbox) | not_needed (the credit was rejected or voided and " +
+			"already refunded) | recipient_removed | credit_missing|credit_unknown|conflict (moved to manual handling; critical). " +
+			"Kept and retried with backoff: waiting_credit (the credit is still pending) | reissued (issue time left the 7-day window " +
+			"with no receipt; re-issued now) | role_unverified|full|error | rejected (unexpected business code such as the revoke " +
+			"type not enabled; ERROR logged).",
+	}, []string{"result"})
+
+	giftItemRejectedBySceneTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Namespace: namespace, Name: "gift_item_rejected_by_scene_total",
+		Help: "Friend gift refund and revoke items that the consuming scene finalized as REJECTED, by message type " +
+			"(cosmetic_gift_refund = the diamonds never reached the sender, cosmetic_gift_revoke = the cosmetic was not taken back). " +
+			"Nothing retries them. Critical.",
+	}, []string{"type"})
+
 	cursorAheadTotal = prometheus.NewCounter(prometheus.CounterOpts{
 		Namespace: namespace, Name: "cursor_ahead_total",
 		Help: "Fetch saw consumer ledger watermark >= stream next_seq (inbox DB restored); next_seq was raised. Critical.",
@@ -137,7 +154,8 @@ var (
 	deliveredUnackedStale = prometheus.NewGauge(prometheus.GaugeOpts{
 		Namespace: namespace, Name: "delivered_unacked_stale",
 		Help: "PENDING items delivered at least once whose last delivery is older than 24h (leader-only scan; info only, not alerted): " +
-			"typically the owner was kicked right after the delivery and never came back, so the ack queue died with the entity.",
+			"typically the owner was kicked right after the delivery and never came back, so the ack queue died with the entity. " +
+			"Counted among the rows open_items counts.",
 	})
 	deliveredUnackedOldestSeconds = prometheus.NewGauge(prometheus.GaugeOpts{
 		Namespace: namespace, Name: "delivered_unacked_oldest_seconds",
@@ -146,11 +164,12 @@ var (
 	})
 	openItems = prometheus.NewGauge(prometheus.GaugeOpts{
 		Namespace: namespace, Name: "open_items",
-		Help: "PENDING items (leader-only scan; info dashboard only, offline players never drain).",
+		Help: "PENDING items (leader-only scan; info dashboard only, offline players never drain). " +
+			"Each shard counts at most its 1000 longest-idle rows, so a large value is a lower bound.",
 	})
 	oldestOpenAgeSeconds = prometheus.NewGauge(prometheus.GaugeOpts{
 		Namespace: namespace, Name: "oldest_open_age_seconds",
-		Help: "Age of the oldest PENDING item (leader-only scan; info dashboard only).",
+		Help: "Age of the oldest PENDING item among the rows open_items counts (leader-only scan; info dashboard only).",
 	})
 	maxDeliveryCount = prometheus.NewGauge(prometheus.GaugeOpts{
 		Namespace: namespace, Name: "max_delivery_count",
@@ -177,17 +196,19 @@ var (
 	// 只在 PlayerInbox.AdminAllowUnapproved 打开时增长,集群里应当恒为 0(告警 deploy/k8s/dual-control-alerts.yaml)。
 	adminUnapprovedCommandTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Namespace: namespace, Name: "admin_unapproved_command_total",
-		Help: "PlayerInboxAdmin GmSanctionPlayer / VoidItem calls accepted without a dual-control approval record " +
+		Help: "PlayerInboxAdmin GmSanctionPlayer / VoidItem / RevokeCosmeticGifts calls accepted without a dual-control approval record " +
 			"(only while PlayerInbox.AdminAllowUnapproved is on), by method.",
 	}, []string{"method"})
 
 	registerOnce sync.Once
 )
 
-// AdminMethodGmSanctionPlayer、AdminMethodVoidItem 是 admin_unapproved_command_total 的 method 取值:要求双人复核的两个运维方法。
+// AdminMethodGmSanctionPlayer、AdminMethodVoidItem、AdminMethodRevokeCosmeticGifts 是 admin_unapproved_command_total 的 method 取值:
+// 要求双人复核的三个运维方法(RevokeCosmeticGifts 只有发起要,演练不要)。
 const (
-	AdminMethodGmSanctionPlayer = "GmSanctionPlayer"
-	AdminMethodVoidItem         = "VoidItem"
+	AdminMethodGmSanctionPlayer    = "GmSanctionPlayer"
+	AdminMethodVoidItem            = "VoidItem"
+	AdminMethodRevokeCosmeticGifts = "RevokeCosmeticGifts"
 )
 
 // ObserveAdminUnapprovedCommand 记一次不带双人复核批准记录而被受理的运维命令。
@@ -231,6 +252,28 @@ var giftRefundRelayResults = []string{"delivered", "duplicate", "sender_removed"
 
 // GiftRefundRelayResultLabels 返回 gift_refund_relay_total{result} 的全部取值(副本)。
 func GiftRefundRelayResultLabels() []string { return append([]string(nil), giftRefundRelayResults...) }
+
+// ObserveGiftRevokeRelay 记撤回循环处理一行已发起撤回的结果。
+func ObserveGiftRevokeRelay(result string) { giftRevokeRelayTotal.WithLabelValues(result).Inc() }
+
+// giftRevokeRelayResults 是 gift_revoke_relay_total{result} 的全部取值(Register 预建零值序列),
+// 与 inbox/gift_ledger.go 的结果常量逐一对应(inbox 的 TestGiftRevokeRelayLabelsArePreregistered 钉住两边不脱节)。
+var giftRevokeRelayResults = []string{"delivered", "duplicate", "not_needed", "recipient_removed", "credit_missing",
+	"credit_unknown", "conflict", "waiting_credit", "reissued", "role_unverified", "full", "error", "rejected"}
+
+// GiftRevokeRelayResultLabels 返回 gift_revoke_relay_total{result} 的全部取值(副本)。
+func GiftRevokeRelayResultLabels() []string { return append([]string(nil), giftRevokeRelayResults...) }
+
+// GiftItemRefund、GiftItemRevoke 是 gift_item_rejected_by_scene_total 的 type 取值,写法同 enqueue_total 的 type。
+const (
+	GiftItemRefund = "cosmetic_gift_refund"
+	GiftItemRevoke = "cosmetic_gift_revoke"
+)
+
+// ObserveGiftItemRejectedByScene 记一条被 scene 拒收的赠礼退款或撤回。
+func ObserveGiftItemRejectedByScene(typeLabel string) {
+	giftItemRejectedBySceneTotal.WithLabelValues(typeLabel).Inc()
+}
 
 // IncCursorAhead / IncFenceRegressed / IncEpochAhead 是 critical 级计数。
 func IncCursorAhead()    { cursorAheadTotal.Inc() }
@@ -300,7 +343,7 @@ func SetBattleProducerReady(ready bool) {
 func Register(db *sql.DB) {
 	registerOnce.Do(func() {
 		prometheus.MustRegister(
-			enqueueTotal, fetchTotal, ackTotal, voidTotal, notifyTotal, giftRefundRelayTotal,
+			enqueueTotal, fetchTotal, ackTotal, voidTotal, notifyTotal, giftRefundRelayTotal, giftRevokeRelayTotal, giftItemRejectedBySceneTotal,
 			cursorAheadTotal, fenceRegressedTotal, epochAheadTotal,
 			reconcileInconsistentRows, reconcileOwnedShards, reconcileTruncatedTotal, reconcileRoundsTotal, reconcileReadTotal,
 			fetchScannedRows,
@@ -318,6 +361,12 @@ func Register(db *sql.DB) {
 		for _, r := range giftRefundRelayResults {
 			giftRefundRelayTotal.WithLabelValues(r)
 		}
+		for _, r := range giftRevokeRelayResults {
+			giftRevokeRelayTotal.WithLabelValues(r)
+		}
+		for _, t := range []string{GiftItemRefund, GiftItemRevoke} {
+			giftItemRejectedBySceneTotal.WithLabelValues(t)
+		}
 		for _, r := range []string{"found", "absent", "error", "invalid"} {
 			reconcileReadTotal.WithLabelValues(r)
 		}
@@ -325,7 +374,7 @@ func Register(db *sql.DB) {
 			reconcileRoundsTotal.WithLabelValues(r)
 		}
 		// 第一次受理就从 1 起的序列,increase() 看不到这一次;零值序列让告警从第一条起就响。
-		for _, m := range []string{AdminMethodGmSanctionPlayer, AdminMethodVoidItem} {
+		for _, m := range []string{AdminMethodGmSanctionPlayer, AdminMethodVoidItem, AdminMethodRevokeCosmeticGifts} {
 			adminUnapprovedCommandTotal.WithLabelValues(m)
 		}
 	})

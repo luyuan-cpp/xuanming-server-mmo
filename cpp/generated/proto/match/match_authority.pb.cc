@@ -87,6 +87,12 @@ PROTOBUF_CONSTINIT ::google::protobuf::internal::ReflectionData
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto, /* tracker*/ nullptr,},
         // ::match::MatchRankedSeasonRecord
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto, /* tracker*/ nullptr,},
+        // ::match::MatchRankedUnsettledRecord
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto, /* tracker*/ nullptr,},
+        // ::match::MatchRankedFeaturedBuildList
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto, /* tracker*/ nullptr,},
+        // ::match::MatchRankedAdmissionGateRecord
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto, /* tracker*/ nullptr,},
         // ::match::MatchRankedPlayerPrefsRecord
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto, /* tracker*/ nullptr,},
         // ::match::MatchRankedPlayerSeasonRecord
@@ -118,6 +124,12 @@ PROTOBUF_CONSTINIT ::google::protobuf::internal::ReflectionData
         // ::match::MatchTournamentRewardRecord
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto, /* tracker*/ nullptr,},
         // ::match::MatchTournamentPredictionRecord
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto, /* tracker*/ nullptr,},
+        // ::match::MatchTournamentTallyRecord
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto, /* tracker*/ nullptr,},
+        // ::match::MatchTournamentGateRecord
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto, /* tracker*/ nullptr,},
+        // ::match::MatchTournamentPredictorRecord
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto, /* tracker*/ nullptr,},
         // ::match::MatchJianghuDuelInvitationRecord
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto, /* tracker*/ nullptr,},
@@ -294,7 +306,7 @@ constexpr auto MatchTrialChallengeCardRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[50],
+      &file_reflection_data[56],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -345,6 +357,184 @@ const ::_pbi::ClassData* MatchTrialChallengeCardRecord_get_class_data() {
 }
 }  // namespace
 #endif  // PROTOBUF_CUSTOM_VTABLE
+class MatchTournamentTallyRecord::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<MatchTournamentTallyRecord>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(MatchTournamentTallyRecord, _impl_._has_bits_);
+};
+
+constexpr MatchTournamentTallyRecord::ParseTableT_ MatchTournamentTallyRecord::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(MatchTournamentTallyRecord, _impl_._has_bits_),
+      0, // no _extensions_
+      6, 56,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967232,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      6,  // num_field_entries
+      0,  // num_aux_entries
+      offsetof(ParseTableT_, field_names),  // no aux_entries
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::match::MatchTournamentTallyRecord>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 season_id = 1;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MatchTournamentTallyRecord, _impl_.season_id_), 0>(),
+       {8, 0, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentTallyRecord, _impl_.season_id_)}},
+      // uint32 tally_kind = 2;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MatchTournamentTallyRecord, _impl_.tally_kind_), 1>(),
+       {16, 1, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentTallyRecord, _impl_.tally_kind_)}},
+      // uint64 subject_id = 3;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(MatchTournamentTallyRecord, _impl_.subject_id_), 2>(),
+       {24, 2, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentTallyRecord, _impl_.subject_id_)}},
+      // uint32 shard_id = 4;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MatchTournamentTallyRecord, _impl_.shard_id_), 5>(),
+       {32, 5, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentTallyRecord, _impl_.shard_id_)}},
+      // int64 tally_count = 5;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(MatchTournamentTallyRecord, _impl_.tally_count_), 3>(),
+       {40, 3, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentTallyRecord, _impl_.tally_count_)}},
+      // uint64 updated_ms = 6;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(MatchTournamentTallyRecord, _impl_.updated_ms_), 4>(),
+       {48, 4, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentTallyRecord, _impl_.updated_ms_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // uint32 season_id = 1;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentTallyRecord, _impl_.season_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 tally_kind = 2;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentTallyRecord, _impl_.tally_kind_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint64 subject_id = 3;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentTallyRecord, _impl_.subject_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint32 shard_id = 4;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentTallyRecord, _impl_.shard_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // int64 tally_count = 5;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentTallyRecord, _impl_.tally_count_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kInt64)},
+      // uint64 updated_ms = 6;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentTallyRecord, _impl_.updated_ms_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+    }},
+    // no aux_entries
+    {{
+    }},
+  };
+}
+
+
+inline constexpr MatchTournamentTallyRecord::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        season_id_{0u},
+        tally_kind_{0u},
+        subject_id_{::uint64_t{0u}},
+        tally_count_{::int64_t{0}},
+        updated_ms_{::uint64_t{0u}},
+        shard_id_{0u} {}
+
+template <typename>
+constexpr MatchTournamentTallyRecord::MatchTournamentTallyRecord(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL MatchTournamentTallyRecord::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) MatchTournamentTallyRecord(arena);
+}
+constexpr auto MatchTournamentTallyRecord::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(MatchTournamentTallyRecord), alignof(MatchTournamentTallyRecord));
+}
+constexpr auto MatchTournamentTallyRecord::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &MatchTournamentTallyRecord::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<MatchTournamentTallyRecord>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &MatchTournamentTallyRecord::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<MatchTournamentTallyRecord>(), &MatchTournamentTallyRecord::ByteSizeLong,
+              &MatchTournamentTallyRecord::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(MatchTournamentTallyRecord, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[48],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct MatchTournamentTallyRecordGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr MatchTournamentTallyRecordGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 MatchTournamentTallyRecord_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(MatchTournamentTallyRecord::InternalGenerateClassData_(
+            _default, &MatchTournamentTallyRecord_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<MatchTournamentTallyRecord>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~MatchTournamentTallyRecordGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) MatchTournamentTallyRecord _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<MatchTournamentTallyRecord>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(MatchTournamentTallyRecordGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST MatchTournamentTallyRecordGlobalsTypeInternal MatchTournamentTallyRecord_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* MatchTournamentTallyRecord_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return MatchTournamentTallyRecord_globals_.GetClassData();
+#else
+  return MatchTournamentTallyRecord_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
 class MatchTournamentSquadRecord::_Internal {
  public:
   using HasBits = decltype(::std::declval<MatchTournamentSquadRecord>()._impl_._has_bits_);
@@ -357,9 +547,9 @@ constexpr MatchTournamentSquadRecord::ParseTableT_ MatchTournamentSquadRecord::I
     {
       PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_._has_bits_),
       0, // no _extensions_
-      19, 248,  // max_field_number, fast_idx_mask
+      20, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294443008,  // skipmap
+      4293935104,  // skipmap
       offsetof(ParseTableT_, field_entries),
       19,  // num_field_entries
       0,  // num_aux_entries
@@ -428,17 +618,14 @@ constexpr MatchTournamentSquadRecord::ParseTableT_ MatchTournamentSquadRecord::I
       {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MatchTournamentSquadRecord, _impl_.final_rank_), 13>(),
        {112, 13, 0,
         PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_.final_rank_)}},
-      // uint32 cheer_count = 15;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MatchTournamentSquadRecord, _impl_.cheer_count_), 15>(),
-       {120, 15, 0,
-        PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_.cheer_count_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint64 registered_ms = 16;
       {::_pbi::TcParser::FastV64S2,
        {384, 14, 0,
         PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_.registered_ms_)}},
       // uint64 updated_ms = 17;
       {::_pbi::TcParser::FastV64S2,
-       {392, 17, 0,
+       {392, 15, 0,
         PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_.updated_ms_)}},
       // uint32 emblem_id = 18;
       {::_pbi::TcParser::FastV32S2,
@@ -446,9 +633,12 @@ constexpr MatchTournamentSquadRecord::ParseTableT_ MatchTournamentSquadRecord::I
         PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_.emblem_id_)}},
       // uint32 honor_bits = 19;
       {::_pbi::TcParser::FastV32S2,
-       {408, 18, 0,
+       {408, 17, 0,
         PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_.honor_bits_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint64 standings_key = 20;
+      {::_pbi::TcParser::FastV64S2,
+       {416, 18, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_.standings_key_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -491,16 +681,16 @@ constexpr MatchTournamentSquadRecord::ParseTableT_ MatchTournamentSquadRecord::I
       {PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_.seed_rank_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 final_rank = 14;
       {PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_.final_rank_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // uint32 cheer_count = 15;
-      {PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_.cheer_count_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 registered_ms = 16;
       {PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_.registered_ms_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 updated_ms = 17;
-      {PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_.updated_ms_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_.updated_ms_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 emblem_id = 18;
       {PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_.emblem_id_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 honor_bits = 19;
-      {PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_.honor_bits_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_.honor_bits_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint64 standings_key = 20;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_.standings_key_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
@@ -536,10 +726,10 @@ inline constexpr MatchTournamentSquadRecord::Impl_::Impl_(
         seed_rank_{0u},
         final_rank_{0u},
         registered_ms_{::uint64_t{0u}},
-        cheer_count_{0u},
-        emblem_id_{0u},
         updated_ms_{::uint64_t{0u}},
-        honor_bits_{0u} {}
+        emblem_id_{0u},
+        honor_bits_{0u},
+        standings_key_{::uint64_t{0u}} {}
 
 template <typename>
 constexpr MatchTournamentSquadRecord::MatchTournamentSquadRecord(::_pbi::ConstantInitialized,
@@ -582,7 +772,7 @@ constexpr auto MatchTournamentSquadRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[37],
+      &file_reflection_data[40],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -645,11 +835,11 @@ constexpr MatchTournamentSeasonRecord::ParseTableT_ MatchTournamentSeasonRecord:
     {
       PROTOBUF_FIELD_OFFSET(MatchTournamentSeasonRecord, _impl_._has_bits_),
       0, // no _extensions_
-      28, 248,  // max_field_number, fast_idx_mask
+      31, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4027056132,  // skipmap
+      2148007940,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      26,  // num_field_entries
+      29,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -766,9 +956,18 @@ constexpr MatchTournamentSeasonRecord::ParseTableT_ MatchTournamentSeasonRecord:
       {::_pbi::TcParser::FastV32S2,
        {480, 25, 0,
         PROTOBUF_FIELD_OFFSET(MatchTournamentSeasonRecord, _impl_.champion_honor_bits_)}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 knockout_ranked_count = 29;
+      {::_pbi::TcParser::FastV32S2,
+       {488, 26, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentSeasonRecord, _impl_.knockout_ranked_count_)}},
+      // uint32 settle_step = 30;
+      {::_pbi::TcParser::FastV32S2,
+       {496, 27, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentSeasonRecord, _impl_.settle_step_)}},
+      // uint64 settle_cursor_player_id = 31;
+      {::_pbi::TcParser::FastV64S2,
+       {504, 28, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentSeasonRecord, _impl_.settle_cursor_player_id_)}},
     }}, {{
       65535, 65535
     }}, {{
@@ -824,6 +1023,12 @@ constexpr MatchTournamentSeasonRecord::ParseTableT_ MatchTournamentSeasonRecord:
       {PROTOBUF_FIELD_OFFSET(MatchTournamentSeasonRecord, _impl_.final_mvp_score_), _Internal::kHasBitsOffset + 24, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 champion_honor_bits = 28;
       {PROTOBUF_FIELD_OFFSET(MatchTournamentSeasonRecord, _impl_.champion_honor_bits_), _Internal::kHasBitsOffset + 25, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 knockout_ranked_count = 29;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentSeasonRecord, _impl_.knockout_ranked_count_), _Internal::kHasBitsOffset + 26, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 settle_step = 30;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentSeasonRecord, _impl_.settle_step_), _Internal::kHasBitsOffset + 27, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint64 settle_cursor_player_id = 31;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentSeasonRecord, _impl_.settle_cursor_player_id_), _Internal::kHasBitsOffset + 28, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
@@ -880,7 +1085,10 @@ inline constexpr MatchTournamentSeasonRecord::Impl_::Impl_(
         third_place_emblem_id_{0u},
         final_mvp_player_id_{::uint64_t{0u}},
         final_mvp_score_{0u},
-        champion_honor_bits_{0u} {}
+        champion_honor_bits_{0u},
+        knockout_ranked_count_{0u},
+        settle_step_{0u},
+        settle_cursor_player_id_{::uint64_t{0u}} {}
 
 template <typename>
 constexpr MatchTournamentSeasonRecord::MatchTournamentSeasonRecord(::_pbi::ConstantInitialized,
@@ -923,7 +1131,7 @@ constexpr auto MatchTournamentSeasonRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[35],
+      &file_reflection_data[38],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -1207,7 +1415,7 @@ constexpr auto MatchTournamentRewardRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[43],
+      &file_reflection_data[46],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -1254,6 +1462,215 @@ const ::_pbi::ClassData* MatchTournamentRewardRecord_get_class_data() {
   return MatchTournamentRewardRecord_globals_.GetClassData();
 #else
   return MatchTournamentRewardRecord_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
+class MatchTournamentPredictorRecord::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<MatchTournamentPredictorRecord>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_._has_bits_);
+};
+
+constexpr MatchTournamentPredictorRecord::ParseTableT_ MatchTournamentPredictorRecord::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_._has_bits_),
+      0, // no _extensions_
+      9, 120,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294966784,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      9,  // num_field_entries
+      0,  // num_aux_entries
+      offsetof(ParseTableT_, field_names),  // no aux_entries
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::match::MatchTournamentPredictorRecord>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 season_id = 1;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MatchTournamentPredictorRecord, _impl_.season_id_), 2>(),
+       {8, 2, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_.season_id_)}},
+      // uint64 player_id = 2;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(MatchTournamentPredictorRecord, _impl_.player_id_), 1>(),
+       {16, 1, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_.player_id_)}},
+      // string player_name = 3;
+      {::_pbi::TcParser::FastUS1,
+       {26, 0, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_.player_name_)}},
+      // uint32 total_predictions = 4;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MatchTournamentPredictorRecord, _impl_.total_predictions_), 3>(),
+       {32, 3, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_.total_predictions_)}},
+      // uint32 hit_count = 5;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MatchTournamentPredictorRecord, _impl_.hit_count_), 4>(),
+       {40, 4, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_.hit_count_)}},
+      // uint32 total_points = 6;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MatchTournamentPredictorRecord, _impl_.total_points_), 5>(),
+       {48, 5, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_.total_points_)}},
+      // uint64 last_hit_ms = 7;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(MatchTournamentPredictorRecord, _impl_.last_hit_ms_), 6>(),
+       {56, 6, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_.last_hit_ms_)}},
+      // uint64 board_key = 8;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(MatchTournamentPredictorRecord, _impl_.board_key_), 7>(),
+       {64, 7, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_.board_key_)}},
+      // uint64 updated_ms = 9;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(MatchTournamentPredictorRecord, _impl_.updated_ms_), 8>(),
+       {72, 8, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_.updated_ms_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // uint32 season_id = 1;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_.season_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint64 player_id = 2;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_.player_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // string player_name = 3;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_.player_name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // uint32 total_predictions = 4;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_.total_predictions_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 hit_count = 5;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_.hit_count_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 total_points = 6;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_.total_points_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint64 last_hit_ms = 7;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_.last_hit_ms_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 board_key = 8;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_.board_key_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 updated_ms = 9;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_.updated_ms_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+    }},
+    // no aux_entries
+    {{
+      "\44\0\0\13\0\0\0\0\0\0\0\0\0\0\0\0"
+      "match.MatchTournamentPredictorRecord"
+      "player_name"
+    }},
+  };
+}
+
+
+inline constexpr MatchTournamentPredictorRecord::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        player_name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        player_id_{::uint64_t{0u}},
+        season_id_{0u},
+        total_predictions_{0u},
+        hit_count_{0u},
+        total_points_{0u},
+        last_hit_ms_{::uint64_t{0u}},
+        board_key_{::uint64_t{0u}},
+        updated_ms_{::uint64_t{0u}} {}
+
+template <typename>
+constexpr MatchTournamentPredictorRecord::MatchTournamentPredictorRecord(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL MatchTournamentPredictorRecord::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) MatchTournamentPredictorRecord(arena);
+}
+constexpr auto MatchTournamentPredictorRecord::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(MatchTournamentPredictorRecord), alignof(MatchTournamentPredictorRecord));
+}
+constexpr auto MatchTournamentPredictorRecord::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &MatchTournamentPredictorRecord::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<MatchTournamentPredictorRecord>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &MatchTournamentPredictorRecord::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<MatchTournamentPredictorRecord>(), &MatchTournamentPredictorRecord::ByteSizeLong,
+              &MatchTournamentPredictorRecord::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[50],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct MatchTournamentPredictorRecordGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr MatchTournamentPredictorRecordGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 MatchTournamentPredictorRecord_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(MatchTournamentPredictorRecord::InternalGenerateClassData_(
+            _default, &MatchTournamentPredictorRecord_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<MatchTournamentPredictorRecord>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~MatchTournamentPredictorRecordGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) MatchTournamentPredictorRecord _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<MatchTournamentPredictorRecord>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecordGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST MatchTournamentPredictorRecordGlobalsTypeInternal MatchTournamentPredictorRecord_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* MatchTournamentPredictorRecord_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return MatchTournamentPredictorRecord_globals_.GetClassData();
+#else
+  return MatchTournamentPredictorRecord_class_data_.base();
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 }
 }  // namespace
@@ -1428,7 +1845,7 @@ constexpr auto MatchTournamentPredictionRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[44],
+      &file_reflection_data[47],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -1652,7 +2069,7 @@ constexpr auto MatchTournamentMemberRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[38],
+      &file_reflection_data[41],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -2036,7 +2453,7 @@ constexpr auto MatchTournamentMatchRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[40],
+      &file_reflection_data[43],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -2240,7 +2657,7 @@ constexpr auto MatchTournamentMatchGameRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[41],
+      &file_reflection_data[44],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -2424,7 +2841,7 @@ constexpr auto MatchTournamentInviteRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[39],
+      &file_reflection_data[42],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -2471,6 +2888,162 @@ const ::_pbi::ClassData* MatchTournamentInviteRecord_get_class_data() {
   return MatchTournamentInviteRecord_globals_.GetClassData();
 #else
   return MatchTournamentInviteRecord_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
+class MatchTournamentGateRecord::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<MatchTournamentGateRecord>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(MatchTournamentGateRecord, _impl_._has_bits_);
+};
+
+constexpr MatchTournamentGateRecord::ParseTableT_ MatchTournamentGateRecord::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(MatchTournamentGateRecord, _impl_._has_bits_),
+      0, // no _extensions_
+      3, 24,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967288,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      3,  // num_field_entries
+      0,  // num_aux_entries
+      offsetof(ParseTableT_, field_names),  // no aux_entries
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::match::MatchTournamentGateRecord>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 season_id = 1;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MatchTournamentGateRecord, _impl_.season_id_), 0>(),
+       {8, 0, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentGateRecord, _impl_.season_id_)}},
+      // uint32 gate_kind = 2;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MatchTournamentGateRecord, _impl_.gate_kind_), 1>(),
+       {16, 1, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentGateRecord, _impl_.gate_kind_)}},
+      // uint32 stripe_id = 3;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MatchTournamentGateRecord, _impl_.stripe_id_), 2>(),
+       {24, 2, 0,
+        PROTOBUF_FIELD_OFFSET(MatchTournamentGateRecord, _impl_.stripe_id_)}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // uint32 season_id = 1;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentGateRecord, _impl_.season_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 gate_kind = 2;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentGateRecord, _impl_.gate_kind_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 stripe_id = 3;
+      {PROTOBUF_FIELD_OFFSET(MatchTournamentGateRecord, _impl_.stripe_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+    }},
+    // no aux_entries
+    {{
+    }},
+  };
+}
+
+
+inline constexpr MatchTournamentGateRecord::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        season_id_{0u},
+        gate_kind_{0u},
+        stripe_id_{0u} {}
+
+template <typename>
+constexpr MatchTournamentGateRecord::MatchTournamentGateRecord(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL MatchTournamentGateRecord::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) MatchTournamentGateRecord(arena);
+}
+constexpr auto MatchTournamentGateRecord::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(MatchTournamentGateRecord), alignof(MatchTournamentGateRecord));
+}
+constexpr auto MatchTournamentGateRecord::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &MatchTournamentGateRecord::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<MatchTournamentGateRecord>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &MatchTournamentGateRecord::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<MatchTournamentGateRecord>(), &MatchTournamentGateRecord::ByteSizeLong,
+              &MatchTournamentGateRecord::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(MatchTournamentGateRecord, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[49],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct MatchTournamentGateRecordGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr MatchTournamentGateRecordGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 MatchTournamentGateRecord_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(MatchTournamentGateRecord::InternalGenerateClassData_(
+            _default, &MatchTournamentGateRecord_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<MatchTournamentGateRecord>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~MatchTournamentGateRecordGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) MatchTournamentGateRecord _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<MatchTournamentGateRecord>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(MatchTournamentGateRecordGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST MatchTournamentGateRecordGlobalsTypeInternal MatchTournamentGateRecord_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* MatchTournamentGateRecord_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return MatchTournamentGateRecord_globals_.GetClassData();
+#else
+  return MatchTournamentGateRecord_class_data_.base();
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 }
 }  // namespace
@@ -2596,7 +3169,7 @@ constexpr auto MatchTournamentCheerRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[42],
+      &file_reflection_data[45],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -2883,7 +3456,7 @@ constexpr auto MatchTacticalPuzzleRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[51],
+      &file_reflection_data[57],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -3073,7 +3646,7 @@ constexpr auto MatchTacticalPuzzleClearRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[52],
+      &file_reflection_data[58],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -4267,6 +4840,164 @@ const ::_pbi::ClassData* MatchRatingAppliedRecord_get_class_data() {
 }
 }  // namespace
 #endif  // PROTOBUF_CUSTOM_VTABLE
+class MatchRankedUnsettledRecord::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<MatchRankedUnsettledRecord>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(MatchRankedUnsettledRecord, _impl_._has_bits_);
+};
+
+constexpr MatchRankedUnsettledRecord::ParseTableT_ MatchRankedUnsettledRecord::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(MatchRankedUnsettledRecord, _impl_._has_bits_),
+      0, // no _extensions_
+      3, 24,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967288,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      3,  // num_field_entries
+      0,  // num_aux_entries
+      offsetof(ParseTableT_, field_names),  // no aux_entries
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::match::MatchRankedUnsettledRecord>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      {::_pbi::TcParser::MiniParse, {}},
+      // uint64 battle_id = 1;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(MatchRankedUnsettledRecord, _impl_.battle_id_), 1>(),
+       {8, 1, 0,
+        PROTOBUF_FIELD_OFFSET(MatchRankedUnsettledRecord, _impl_.battle_id_)}},
+      // uint32 season_id = 2;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MatchRankedUnsettledRecord, _impl_.season_id_), 2>(),
+       {16, 2, 0,
+        PROTOBUF_FIELD_OFFSET(MatchRankedUnsettledRecord, _impl_.season_id_)}},
+      // bytes featured_builds = 3;
+      {::_pbi::TcParser::FastBS1,
+       {26, 0, 0,
+        PROTOBUF_FIELD_OFFSET(MatchRankedUnsettledRecord, _impl_.featured_builds_)}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // uint64 battle_id = 1;
+      {PROTOBUF_FIELD_OFFSET(MatchRankedUnsettledRecord, _impl_.battle_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint32 season_id = 2;
+      {PROTOBUF_FIELD_OFFSET(MatchRankedUnsettledRecord, _impl_.season_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // bytes featured_builds = 3;
+      {PROTOBUF_FIELD_OFFSET(MatchRankedUnsettledRecord, _impl_.featured_builds_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kBytes | ::_fl::kRepAString)},
+    }},
+    // no aux_entries
+    {{
+    }},
+  };
+}
+
+
+inline constexpr MatchRankedUnsettledRecord::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        featured_builds_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        battle_id_{::uint64_t{0u}},
+        season_id_{0u} {}
+
+template <typename>
+constexpr MatchRankedUnsettledRecord::MatchRankedUnsettledRecord(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL MatchRankedUnsettledRecord::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) MatchRankedUnsettledRecord(arena);
+}
+constexpr auto MatchRankedUnsettledRecord::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(MatchRankedUnsettledRecord), alignof(MatchRankedUnsettledRecord));
+}
+constexpr auto MatchRankedUnsettledRecord::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &MatchRankedUnsettledRecord::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<MatchRankedUnsettledRecord>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &MatchRankedUnsettledRecord::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<MatchRankedUnsettledRecord>(), &MatchRankedUnsettledRecord::ByteSizeLong,
+              &MatchRankedUnsettledRecord::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(MatchRankedUnsettledRecord, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[29],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct MatchRankedUnsettledRecordGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr MatchRankedUnsettledRecordGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 MatchRankedUnsettledRecord_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(MatchRankedUnsettledRecord::InternalGenerateClassData_(
+            _default, &MatchRankedUnsettledRecord_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<MatchRankedUnsettledRecord>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~MatchRankedUnsettledRecordGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) MatchRankedUnsettledRecord _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<MatchRankedUnsettledRecord>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(MatchRankedUnsettledRecordGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST MatchRankedUnsettledRecordGlobalsTypeInternal MatchRankedUnsettledRecord_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* MatchRankedUnsettledRecord_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return MatchRankedUnsettledRecord_globals_.GetClassData();
+#else
+  return MatchRankedUnsettledRecord_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
 class MatchRankedSeasonRecord::_Internal {
  public:
   using HasBits = decltype(::std::declval<MatchRankedSeasonRecord>()._impl_._has_bits_);
@@ -4279,11 +5010,11 @@ constexpr MatchRankedSeasonRecord::ParseTableT_ MatchRankedSeasonRecord::Interna
     {
       PROTOBUF_FIELD_OFFSET(MatchRankedSeasonRecord, _impl_._has_bits_),
       0, // no _extensions_
-      16, 120,  // max_field_number, fast_idx_mask
+      19, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294901764,  // skipmap
+      4294443012,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      15,  // num_field_entries
+      18,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -4293,10 +5024,7 @@ constexpr MatchRankedSeasonRecord::ParseTableT_ MatchRankedSeasonRecord::Interna
       ::_pbi::TcParser::GetTable<::match::MatchRankedSeasonRecord>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      // uint64 updated_ms = 16;
-      {::_pbi::TcParser::FastV64S2,
-       {384, 14, 0,
-        PROTOBUF_FIELD_OFFSET(MatchRankedSeasonRecord, _impl_.updated_ms_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 season_id = 1;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MatchRankedSeasonRecord, _impl_.season_id_), 2>(),
        {8, 2, 0,
@@ -4354,6 +5082,34 @@ constexpr MatchRankedSeasonRecord::ParseTableT_ MatchRankedSeasonRecord::Interna
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(MatchRankedSeasonRecord, _impl_.champion_rating_centi_), 13>(),
        {120, 13, 0,
         PROTOBUF_FIELD_OFFSET(MatchRankedSeasonRecord, _impl_.champion_rating_centi_)}},
+      // uint64 updated_ms = 16;
+      {::_pbi::TcParser::FastV64S2,
+       {384, 14, 0,
+        PROTOBUF_FIELD_OFFSET(MatchRankedSeasonRecord, _impl_.updated_ms_)}},
+      // uint64 rollover_cursor_high = 17;
+      {::_pbi::TcParser::FastV64S2,
+       {392, 15, 0,
+        PROTOBUF_FIELD_OFFSET(MatchRankedSeasonRecord, _impl_.rollover_cursor_high_)}},
+      // uint64 rollover_cursor_low = 18;
+      {::_pbi::TcParser::FastV64S2,
+       {400, 16, 0,
+        PROTOBUF_FIELD_OFFSET(MatchRankedSeasonRecord, _impl_.rollover_cursor_low_)}},
+      // uint64 ranked_player_count = 19;
+      {::_pbi::TcParser::FastV64S2,
+       {408, 17, 0,
+        PROTOBUF_FIELD_OFFSET(MatchRankedSeasonRecord, _impl_.ranked_player_count_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
@@ -4387,10 +5143,16 @@ constexpr MatchRankedSeasonRecord::ParseTableT_ MatchRankedSeasonRecord::Interna
       {PROTOBUF_FIELD_OFFSET(MatchRankedSeasonRecord, _impl_.champion_rating_centi_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kInt64)},
       // uint64 updated_ms = 16;
       {PROTOBUF_FIELD_OFFSET(MatchRankedSeasonRecord, _impl_.updated_ms_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 rollover_cursor_high = 17;
+      {PROTOBUF_FIELD_OFFSET(MatchRankedSeasonRecord, _impl_.rollover_cursor_high_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 rollover_cursor_low = 18;
+      {PROTOBUF_FIELD_OFFSET(MatchRankedSeasonRecord, _impl_.rollover_cursor_low_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 ranked_player_count = 19;
+      {PROTOBUF_FIELD_OFFSET(MatchRankedSeasonRecord, _impl_.ranked_player_count_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
-      "\35\0\12\0\0\0\0\0\0\0\0\0\0\15\0\0"
+      "\35\0\12\0\0\0\0\0\0\0\0\0\0\15\0\0\0\0\0\0\0\0\0\0"
       "match.MatchRankedSeasonRecord"
       "season_key"
       "champion_name"
@@ -4421,7 +5183,10 @@ inline constexpr MatchRankedSeasonRecord::Impl_::Impl_(
         expected_rank_cursor_{::uint64_t{0u}},
         champion_player_id_{::uint64_t{0u}},
         champion_rating_centi_{::int64_t{0}},
-        updated_ms_{::uint64_t{0u}} {}
+        updated_ms_{::uint64_t{0u}},
+        rollover_cursor_high_{::uint64_t{0u}},
+        rollover_cursor_low_{::uint64_t{0u}},
+        ranked_player_count_{::uint64_t{0u}} {}
 
 template <typename>
 constexpr MatchRankedSeasonRecord::MatchRankedSeasonRecord(::_pbi::ConstantInitialized,
@@ -4527,11 +5292,11 @@ constexpr MatchRankedRivalryRecord::ParseTableT_ MatchRankedRivalryRecord::Inter
     {
       PROTOBUF_FIELD_OFFSET(MatchRankedRivalryRecord, _impl_._has_bits_),
       0, // no _extensions_
-      10, 120,  // max_field_number, fast_idx_mask
+      11, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294966272,  // skipmap
+      4294965248,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      10,  // num_field_entries
+      11,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -4571,18 +5336,21 @@ constexpr MatchRankedRivalryRecord::ParseTableT_ MatchRankedRivalryRecord::Inter
        {56, 6, 0,
         PROTOBUF_FIELD_OFFSET(MatchRankedRivalryRecord, _impl_.draws_)}},
       // uint32 last_outcome = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MatchRankedRivalryRecord, _impl_.last_outcome_), 9>(),
-       {64, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MatchRankedRivalryRecord, _impl_.last_outcome_), 8>(),
+       {64, 8, 0,
         PROTOBUF_FIELD_OFFSET(MatchRankedRivalryRecord, _impl_.last_outcome_)}},
       // uint64 last_battle_id = 9;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(MatchRankedRivalryRecord, _impl_.last_battle_id_), 7>(),
        {72, 7, 0,
         PROTOBUF_FIELD_OFFSET(MatchRankedRivalryRecord, _impl_.last_battle_id_)}},
       // uint64 updated_ms = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(MatchRankedRivalryRecord, _impl_.updated_ms_), 8>(),
-       {80, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(MatchRankedRivalryRecord, _impl_.updated_ms_), 10>(),
+       {80, 10, 0,
         PROTOBUF_FIELD_OFFSET(MatchRankedRivalryRecord, _impl_.updated_ms_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 decided_battles = 11;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MatchRankedRivalryRecord, _impl_.decided_battles_), 9>(),
+       {88, 9, 0,
+        PROTOBUF_FIELD_OFFSET(MatchRankedRivalryRecord, _impl_.decided_battles_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -4605,11 +5373,13 @@ constexpr MatchRankedRivalryRecord::ParseTableT_ MatchRankedRivalryRecord::Inter
       // uint32 draws = 7;
       {PROTOBUF_FIELD_OFFSET(MatchRankedRivalryRecord, _impl_.draws_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 last_outcome = 8;
-      {PROTOBUF_FIELD_OFFSET(MatchRankedRivalryRecord, _impl_.last_outcome_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(MatchRankedRivalryRecord, _impl_.last_outcome_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 last_battle_id = 9;
       {PROTOBUF_FIELD_OFFSET(MatchRankedRivalryRecord, _impl_.last_battle_id_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 updated_ms = 10;
-      {PROTOBUF_FIELD_OFFSET(MatchRankedRivalryRecord, _impl_.updated_ms_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(MatchRankedRivalryRecord, _impl_.updated_ms_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint32 decided_battles = 11;
+      {PROTOBUF_FIELD_OFFSET(MatchRankedRivalryRecord, _impl_.decided_battles_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
@@ -4635,8 +5405,9 @@ inline constexpr MatchRankedRivalryRecord::Impl_::Impl_(
         losses_{0u},
         draws_{0u},
         last_battle_id_{::uint64_t{0u}},
-        updated_ms_{::uint64_t{0u}},
-        last_outcome_{0u} {}
+        last_outcome_{0u},
+        decided_battles_{0u},
+        updated_ms_{::uint64_t{0u}} {}
 
 template <typename>
 constexpr MatchRankedRivalryRecord::MatchRankedRivalryRecord(::_pbi::ConstantInitialized,
@@ -4679,7 +5450,7 @@ constexpr auto MatchRankedRivalryRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[33],
+      &file_reflection_data[36],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -4862,7 +5633,7 @@ constexpr auto MatchRankedRewardRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[31],
+      &file_reflection_data[34],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -4925,11 +5696,11 @@ constexpr MatchRankedPlayerSeasonRecord::ParseTableT_ MatchRankedPlayerSeasonRec
     {
       PROTOBUF_FIELD_OFFSET(MatchRankedPlayerSeasonRecord, _impl_._has_bits_),
       0, // no _extensions_
-      17, 248,  // max_field_number, fast_idx_mask
+      19, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294836224,  // skipmap
+      4294443008,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      17,  // num_field_entries
+      19,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -5006,10 +5777,16 @@ constexpr MatchRankedPlayerSeasonRecord::ParseTableT_ MatchRankedPlayerSeasonRec
         PROTOBUF_FIELD_OFFSET(MatchRankedPlayerSeasonRecord, _impl_.current_win_streak_)}},
       // uint32 best_win_streak = 17;
       {::_pbi::TcParser::FastV32S2,
-       {392, 16, 0,
+       {392, 18, 0,
         PROTOBUF_FIELD_OFFSET(MatchRankedPlayerSeasonRecord, _impl_.best_win_streak_)}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint64 rank_achieved_ms = 18;
+      {::_pbi::TcParser::FastV64S2,
+       {400, 16, 0,
+        PROTOBUF_FIELD_OFFSET(MatchRankedPlayerSeasonRecord, _impl_.rank_achieved_ms_)}},
+      // uint64 standing_key = 19;
+      {::_pbi::TcParser::FastV64S2,
+       {408, 17, 0,
+        PROTOBUF_FIELD_OFFSET(MatchRankedPlayerSeasonRecord, _impl_.standing_key_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -5058,7 +5835,11 @@ constexpr MatchRankedPlayerSeasonRecord::ParseTableT_ MatchRankedPlayerSeasonRec
       // uint32 current_win_streak = 16;
       {PROTOBUF_FIELD_OFFSET(MatchRankedPlayerSeasonRecord, _impl_.current_win_streak_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 best_win_streak = 17;
-      {PROTOBUF_FIELD_OFFSET(MatchRankedPlayerSeasonRecord, _impl_.best_win_streak_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(MatchRankedPlayerSeasonRecord, _impl_.best_win_streak_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint64 rank_achieved_ms = 18;
+      {PROTOBUF_FIELD_OFFSET(MatchRankedPlayerSeasonRecord, _impl_.rank_achieved_ms_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 standing_key = 19;
+      {PROTOBUF_FIELD_OFFSET(MatchRankedPlayerSeasonRecord, _impl_.standing_key_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
@@ -5087,6 +5868,8 @@ inline constexpr MatchRankedPlayerSeasonRecord::Impl_::Impl_(
         honor_bits_{0u},
         current_win_streak_{0u},
         updated_ms_{::uint64_t{0u}},
+        rank_achieved_ms_{::uint64_t{0u}},
+        standing_key_{::uint64_t{0u}},
         best_win_streak_{0u} {}
 
 template <typename>
@@ -5130,7 +5913,7 @@ constexpr auto MatchRankedPlayerSeasonRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[30],
+      &file_reflection_data[33],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -5310,7 +6093,7 @@ constexpr auto MatchRankedPlayerPrefsRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[29],
+      &file_reflection_data[32],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -5589,7 +6372,7 @@ constexpr auto MatchRankedFeaturedBuildRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[34],
+      &file_reflection_data[37],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -5763,7 +6546,7 @@ constexpr auto MatchRankedBattleRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[32],
+      &file_reflection_data[35],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -5810,6 +6593,154 @@ const ::_pbi::ClassData* MatchRankedBattleRecord_get_class_data() {
   return MatchRankedBattleRecord_globals_.GetClassData();
 #else
   return MatchRankedBattleRecord_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
+class MatchRankedAdmissionGateRecord::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<MatchRankedAdmissionGateRecord>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(MatchRankedAdmissionGateRecord, _impl_._has_bits_);
+};
+
+constexpr MatchRankedAdmissionGateRecord::ParseTableT_ MatchRankedAdmissionGateRecord::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(MatchRankedAdmissionGateRecord, _impl_._has_bits_),
+      0, // no _extensions_
+      2, 8,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967292,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      2,  // num_field_entries
+      0,  // num_aux_entries
+      offsetof(ParseTableT_, field_names),  // no aux_entries
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::match::MatchRankedAdmissionGateRecord>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      // uint32 closed_season_id = 2;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MatchRankedAdmissionGateRecord, _impl_.closed_season_id_), 1>(),
+       {16, 1, 0,
+        PROTOBUF_FIELD_OFFSET(MatchRankedAdmissionGateRecord, _impl_.closed_season_id_)}},
+      // uint32 stripe_id = 1;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MatchRankedAdmissionGateRecord, _impl_.stripe_id_), 0>(),
+       {8, 0, 0,
+        PROTOBUF_FIELD_OFFSET(MatchRankedAdmissionGateRecord, _impl_.stripe_id_)}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // uint32 stripe_id = 1;
+      {PROTOBUF_FIELD_OFFSET(MatchRankedAdmissionGateRecord, _impl_.stripe_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 closed_season_id = 2;
+      {PROTOBUF_FIELD_OFFSET(MatchRankedAdmissionGateRecord, _impl_.closed_season_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+    }},
+    // no aux_entries
+    {{
+    }},
+  };
+}
+
+
+inline constexpr MatchRankedAdmissionGateRecord::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        stripe_id_{0u},
+        closed_season_id_{0u} {}
+
+template <typename>
+constexpr MatchRankedAdmissionGateRecord::MatchRankedAdmissionGateRecord(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL MatchRankedAdmissionGateRecord::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) MatchRankedAdmissionGateRecord(arena);
+}
+constexpr auto MatchRankedAdmissionGateRecord::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(MatchRankedAdmissionGateRecord), alignof(MatchRankedAdmissionGateRecord));
+}
+constexpr auto MatchRankedAdmissionGateRecord::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &MatchRankedAdmissionGateRecord::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<MatchRankedAdmissionGateRecord>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &MatchRankedAdmissionGateRecord::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<MatchRankedAdmissionGateRecord>(), &MatchRankedAdmissionGateRecord::ByteSizeLong,
+              &MatchRankedAdmissionGateRecord::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(MatchRankedAdmissionGateRecord, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[31],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct MatchRankedAdmissionGateRecordGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr MatchRankedAdmissionGateRecordGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 MatchRankedAdmissionGateRecord_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(MatchRankedAdmissionGateRecord::InternalGenerateClassData_(
+            _default, &MatchRankedAdmissionGateRecord_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<MatchRankedAdmissionGateRecord>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~MatchRankedAdmissionGateRecordGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) MatchRankedAdmissionGateRecord _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<MatchRankedAdmissionGateRecord>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(MatchRankedAdmissionGateRecordGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST MatchRankedAdmissionGateRecordGlobalsTypeInternal MatchRankedAdmissionGateRecord_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* MatchRankedAdmissionGateRecord_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return MatchRankedAdmissionGateRecord_globals_.GetClassData();
+#else
+  return MatchRankedAdmissionGateRecord_class_data_.base();
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 }
 }  // namespace
@@ -7308,7 +8239,7 @@ constexpr auto MatchJianghuDuelInvitationRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[45],
+      &file_reflection_data[51],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -7486,7 +8417,7 @@ constexpr auto MatchJianghuDuelCooldownRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[46],
+      &file_reflection_data[52],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -7707,7 +8638,7 @@ constexpr auto MatchGrudgeRelationRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[47],
+      &file_reflection_data[53],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -7911,7 +8842,7 @@ constexpr auto MatchGrudgeLogRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[48],
+      &file_reflection_data[54],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -8059,7 +8990,7 @@ constexpr auto MatchGrudgeAppliedRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[49],
+      &file_reflection_data[55],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -10343,7 +11274,7 @@ constexpr auto MatchTournamentChampionMembersBlob::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[36],
+      &file_reflection_data[39],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
@@ -10390,6 +11321,157 @@ const ::_pbi::ClassData* MatchTournamentChampionMembersBlob_get_class_data() {
   return MatchTournamentChampionMembersBlob_globals_.GetClassData();
 #else
   return MatchTournamentChampionMembersBlob_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
+class MatchRankedFeaturedBuildList::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<MatchRankedFeaturedBuildList>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(MatchRankedFeaturedBuildList, _impl_._has_bits_);
+};
+
+constexpr MatchRankedFeaturedBuildList::ParseTableT_ MatchRankedFeaturedBuildList::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(MatchRankedFeaturedBuildList, _impl_._has_bits_),
+      0, // no _extensions_
+      1, 0,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967294,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      1,  // num_field_entries
+      1,  // num_aux_entries
+      offsetof(ParseTableT_, aux_entries),
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::match::MatchRankedFeaturedBuildList>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      // repeated .match.MatchRankedFeaturedBuildRecord builds = 1;
+      {::_pbi::TcParser::FastMtR1,
+       {10, 0, 0,
+        PROTOBUF_FIELD_OFFSET(MatchRankedFeaturedBuildList, _impl_.builds_)}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // repeated .match.MatchRankedFeaturedBuildRecord builds = 1;
+      {PROTOBUF_FIELD_OFFSET(MatchRankedFeaturedBuildList, _impl_.builds_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
+    }},
+    {{
+        #ifndef PROTOBUF_MESSAGE_GLOBALS
+        {::_pbi::TcParser::GetTable<::match::MatchRankedFeaturedBuildRecord>()},
+        #else
+        {::_pbi::FieldAuxMessageGlobals(), &::match::MatchRankedFeaturedBuildRecord_globals_},
+        #endif
+    }},
+    {{
+    }},
+  };
+}
+
+
+inline constexpr MatchRankedFeaturedBuildList::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        builds_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::match::MatchRankedFeaturedBuildList,
+            PROTOBUF_FIELD_OFFSET(::match::MatchRankedFeaturedBuildList, _impl_.builds_)>()
+         }
+     {}
+
+template <typename>
+constexpr MatchRankedFeaturedBuildList::MatchRankedFeaturedBuildList(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL MatchRankedFeaturedBuildList::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) MatchRankedFeaturedBuildList(arena);
+}
+constexpr auto MatchRankedFeaturedBuildList::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(MatchRankedFeaturedBuildList), alignof(MatchRankedFeaturedBuildList));
+}
+constexpr auto MatchRankedFeaturedBuildList::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &MatchRankedFeaturedBuildList::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<MatchRankedFeaturedBuildList>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &MatchRankedFeaturedBuildList::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<MatchRankedFeaturedBuildList>(), &MatchRankedFeaturedBuildList::ByteSizeLong,
+              &MatchRankedFeaturedBuildList::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(MatchRankedFeaturedBuildList, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[30],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct MatchRankedFeaturedBuildListGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr MatchRankedFeaturedBuildListGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 MatchRankedFeaturedBuildList_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(MatchRankedFeaturedBuildList::InternalGenerateClassData_(
+            _default, &MatchRankedFeaturedBuildList_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<MatchRankedFeaturedBuildList>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~MatchRankedFeaturedBuildListGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) MatchRankedFeaturedBuildList _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<MatchRankedFeaturedBuildList>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(MatchRankedFeaturedBuildListGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST MatchRankedFeaturedBuildListGlobalsTypeInternal MatchRankedFeaturedBuildList_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* MatchRankedFeaturedBuildList_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return MatchRankedFeaturedBuildList_globals_.GetClassData();
+#else
+  return MatchRankedFeaturedBuildList_class_data_.base();
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 }
 }  // namespace
@@ -12257,7 +13339,7 @@ const ::uint32_t
         6,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedSeasonRecord, _impl_._has_bits_),
-        18, // hasbit index offset
+        21, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedSeasonRecord, _impl_.season_id_),
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedSeasonRecord, _impl_.season_key_),
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedSeasonRecord, _impl_.rank_generation_),
@@ -12273,6 +13355,9 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedSeasonRecord, _impl_.champion_name_),
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedSeasonRecord, _impl_.champion_rating_centi_),
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedSeasonRecord, _impl_.updated_ms_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchRankedSeasonRecord, _impl_.rollover_cursor_high_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchRankedSeasonRecord, _impl_.rollover_cursor_low_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchRankedSeasonRecord, _impl_.ranked_player_count_),
         2,
         0,
         4,
@@ -12288,6 +13373,30 @@ const ::uint32_t
         1,
         13,
         14,
+        15,
+        16,
+        17,
+        0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::match::MatchRankedUnsettledRecord, _impl_._has_bits_),
+        6, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::match::MatchRankedUnsettledRecord, _impl_.battle_id_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchRankedUnsettledRecord, _impl_.season_id_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchRankedUnsettledRecord, _impl_.featured_builds_),
+        1,
+        2,
+        0,
+        0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::match::MatchRankedFeaturedBuildList, _impl_._has_bits_),
+        4, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::match::MatchRankedFeaturedBuildList, _impl_.builds_),
+        0,
+        0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::match::MatchRankedAdmissionGateRecord, _impl_._has_bits_),
+        5, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::match::MatchRankedAdmissionGateRecord, _impl_.stripe_id_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchRankedAdmissionGateRecord, _impl_.closed_season_id_),
+        0,
+        1,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedPlayerPrefsRecord, _impl_._has_bits_),
         9, // hasbit index offset
@@ -12305,7 +13414,7 @@ const ::uint32_t
         4,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedPlayerSeasonRecord, _impl_._has_bits_),
-        20, // hasbit index offset
+        22, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedPlayerSeasonRecord, _impl_.season_id_),
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedPlayerSeasonRecord, _impl_.player_id_),
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedPlayerSeasonRecord, _impl_.qualified_),
@@ -12323,6 +13432,8 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedPlayerSeasonRecord, _impl_.updated_ms_),
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedPlayerSeasonRecord, _impl_.current_win_streak_),
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedPlayerSeasonRecord, _impl_.best_win_streak_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchRankedPlayerSeasonRecord, _impl_.rank_achieved_ms_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchRankedPlayerSeasonRecord, _impl_.standing_key_),
         1,
         0,
         2,
@@ -12339,7 +13450,9 @@ const ::uint32_t
         12,
         15,
         14,
+        18,
         16,
+        17,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedRewardRecord, _impl_._has_bits_),
         9, // hasbit index offset
@@ -12370,7 +13483,7 @@ const ::uint32_t
         0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedRivalryRecord, _impl_._has_bits_),
-        13, // hasbit index offset
+        14, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedRivalryRecord, _impl_.season_id_),
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedRivalryRecord, _impl_.player_id_),
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedRivalryRecord, _impl_.opponent_id_),
@@ -12381,6 +13494,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedRivalryRecord, _impl_.last_outcome_),
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedRivalryRecord, _impl_.last_battle_id_),
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedRivalryRecord, _impl_.updated_ms_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchRankedRivalryRecord, _impl_.decided_battles_),
         3,
         1,
         2,
@@ -12388,9 +13502,10 @@ const ::uint32_t
         4,
         5,
         6,
-        9,
-        7,
         8,
+        7,
+        10,
+        9,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::match::MatchRankedFeaturedBuildRecord, _impl_._has_bits_),
         20, // hasbit index offset
@@ -12430,7 +13545,7 @@ const ::uint32_t
         16,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::match::MatchTournamentSeasonRecord, _impl_._has_bits_),
-        29, // hasbit index offset
+        32, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::match::MatchTournamentSeasonRecord, _impl_.season_id_),
         PROTOBUF_FIELD_OFFSET(::match::MatchTournamentSeasonRecord, _impl_.season_key_),
         PROTOBUF_FIELD_OFFSET(::match::MatchTournamentSeasonRecord, _impl_.rule_version_),
@@ -12457,6 +13572,9 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::match::MatchTournamentSeasonRecord, _impl_.final_mvp_player_name_),
         PROTOBUF_FIELD_OFFSET(::match::MatchTournamentSeasonRecord, _impl_.final_mvp_score_),
         PROTOBUF_FIELD_OFFSET(::match::MatchTournamentSeasonRecord, _impl_.champion_honor_bits_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentSeasonRecord, _impl_.knockout_ranked_count_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentSeasonRecord, _impl_.settle_step_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentSeasonRecord, _impl_.settle_cursor_player_id_),
         6,
         0,
         7,
@@ -12483,6 +13601,9 @@ const ::uint32_t
         5,
         24,
         25,
+        26,
+        27,
+        28,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::match::MatchTournamentChampionMembersBlob, _impl_._has_bits_),
         4, // hasbit index offset
@@ -12505,11 +13626,11 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::match::MatchTournamentSquadRecord, _impl_.qualifier_draws_),
         PROTOBUF_FIELD_OFFSET(::match::MatchTournamentSquadRecord, _impl_.seed_rank_),
         PROTOBUF_FIELD_OFFSET(::match::MatchTournamentSquadRecord, _impl_.final_rank_),
-        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentSquadRecord, _impl_.cheer_count_),
         PROTOBUF_FIELD_OFFSET(::match::MatchTournamentSquadRecord, _impl_.registered_ms_),
         PROTOBUF_FIELD_OFFSET(::match::MatchTournamentSquadRecord, _impl_.updated_ms_),
         PROTOBUF_FIELD_OFFSET(::match::MatchTournamentSquadRecord, _impl_.emblem_id_),
         PROTOBUF_FIELD_OFFSET(::match::MatchTournamentSquadRecord, _impl_.honor_bits_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentSquadRecord, _impl_.standings_key_),
         2,
         3,
         0,
@@ -12524,10 +13645,10 @@ const ::uint32_t
         11,
         12,
         13,
-        15,
         14,
-        17,
+        15,
         16,
+        17,
         18,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::match::MatchTournamentMemberRecord, _impl_._has_bits_),
@@ -12744,6 +13865,51 @@ const ::uint32_t
         10,
         8,
         9,
+        0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentTallyRecord, _impl_._has_bits_),
+        9, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentTallyRecord, _impl_.season_id_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentTallyRecord, _impl_.tally_kind_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentTallyRecord, _impl_.subject_id_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentTallyRecord, _impl_.shard_id_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentTallyRecord, _impl_.tally_count_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentTallyRecord, _impl_.updated_ms_),
+        0,
+        1,
+        2,
+        5,
+        3,
+        4,
+        0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentGateRecord, _impl_._has_bits_),
+        6, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentGateRecord, _impl_.season_id_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentGateRecord, _impl_.gate_kind_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentGateRecord, _impl_.stripe_id_),
+        0,
+        1,
+        2,
+        0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentPredictorRecord, _impl_._has_bits_),
+        12, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentPredictorRecord, _impl_.season_id_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentPredictorRecord, _impl_.player_id_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentPredictorRecord, _impl_.player_name_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentPredictorRecord, _impl_.total_predictions_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentPredictorRecord, _impl_.hit_count_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentPredictorRecord, _impl_.total_points_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentPredictorRecord, _impl_.last_hit_ms_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentPredictorRecord, _impl_.board_key_),
+        PROTOBUF_FIELD_OFFSET(::match::MatchTournamentPredictorRecord, _impl_.updated_ms_),
+        2,
+        1,
+        0,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::match::MatchJianghuDuelInvitationRecord, _impl_._has_bits_),
         24, // hasbit index offset
@@ -12969,30 +14135,36 @@ static const ::_pbi::MigrationSchema
         {534, sizeof(::match::MatchBattleScriptReviewRecord)},
         {553, sizeof(::match::MatchBattleScriptLoadoutRecord)},
         {570, sizeof(::match::MatchRankedSeasonRecord)},
-        {603, sizeof(::match::MatchRankedPlayerPrefsRecord)},
-        {618, sizeof(::match::MatchRankedPlayerSeasonRecord)},
-        {655, sizeof(::match::MatchRankedRewardRecord)},
-        {670, sizeof(::match::MatchRankedBattleRecord)},
-        {683, sizeof(::match::MatchRankedRivalryRecord)},
-        {706, sizeof(::match::MatchRankedFeaturedBuildRecord)},
-        {743, sizeof(::match::MatchTournamentSeasonRecord)},
-        {798, sizeof(::match::MatchTournamentChampionMembersBlob)},
-        {803, sizeof(::match::MatchTournamentSquadRecord)},
-        {844, sizeof(::match::MatchTournamentMemberRecord)},
-        {869, sizeof(::match::MatchTournamentInviteRecord)},
-        {886, sizeof(::match::MatchTournamentMatchRecord)},
-        {963, sizeof(::match::MatchTournamentMatchGameRecord)},
-        {984, sizeof(::match::MatchTournamentCheerRecord)},
-        {997, sizeof(::match::MatchTournamentRewardRecord)},
-        {1034, sizeof(::match::MatchTournamentPredictionRecord)},
-        {1059, sizeof(::match::MatchJianghuDuelInvitationRecord)},
-        {1104, sizeof(::match::MatchJianghuDuelCooldownRecord)},
-        {1119, sizeof(::match::MatchGrudgeRelationRecord)},
-        {1144, sizeof(::match::MatchGrudgeLogRecord)},
-        {1165, sizeof(::match::MatchGrudgeAppliedRecord)},
-        {1172, sizeof(::match::MatchTrialChallengeCardRecord)},
-        {1193, sizeof(::match::MatchTacticalPuzzleRecord)},
-        {1232, sizeof(::match::MatchTacticalPuzzleClearRecord)},
+        {609, sizeof(::match::MatchRankedUnsettledRecord)},
+        {618, sizeof(::match::MatchRankedFeaturedBuildList)},
+        {623, sizeof(::match::MatchRankedAdmissionGateRecord)},
+        {630, sizeof(::match::MatchRankedPlayerPrefsRecord)},
+        {645, sizeof(::match::MatchRankedPlayerSeasonRecord)},
+        {686, sizeof(::match::MatchRankedRewardRecord)},
+        {701, sizeof(::match::MatchRankedBattleRecord)},
+        {714, sizeof(::match::MatchRankedRivalryRecord)},
+        {739, sizeof(::match::MatchRankedFeaturedBuildRecord)},
+        {776, sizeof(::match::MatchTournamentSeasonRecord)},
+        {837, sizeof(::match::MatchTournamentChampionMembersBlob)},
+        {842, sizeof(::match::MatchTournamentSquadRecord)},
+        {883, sizeof(::match::MatchTournamentMemberRecord)},
+        {908, sizeof(::match::MatchTournamentInviteRecord)},
+        {925, sizeof(::match::MatchTournamentMatchRecord)},
+        {1002, sizeof(::match::MatchTournamentMatchGameRecord)},
+        {1023, sizeof(::match::MatchTournamentCheerRecord)},
+        {1036, sizeof(::match::MatchTournamentRewardRecord)},
+        {1073, sizeof(::match::MatchTournamentPredictionRecord)},
+        {1098, sizeof(::match::MatchTournamentTallyRecord)},
+        {1113, sizeof(::match::MatchTournamentGateRecord)},
+        {1122, sizeof(::match::MatchTournamentPredictorRecord)},
+        {1143, sizeof(::match::MatchJianghuDuelInvitationRecord)},
+        {1188, sizeof(::match::MatchJianghuDuelCooldownRecord)},
+        {1203, sizeof(::match::MatchGrudgeRelationRecord)},
+        {1228, sizeof(::match::MatchGrudgeLogRecord)},
+        {1249, sizeof(::match::MatchGrudgeAppliedRecord)},
+        {1256, sizeof(::match::MatchTrialChallengeCardRecord)},
+        {1277, sizeof(::match::MatchTacticalPuzzleRecord)},
+        {1316, sizeof(::match::MatchTacticalPuzzleClearRecord)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -13025,6 +14197,9 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
         &::match::MatchBattleScriptReviewRecord_globals_,
         &::match::MatchBattleScriptLoadoutRecord_globals_,
         &::match::MatchRankedSeasonRecord_globals_,
+        &::match::MatchRankedUnsettledRecord_globals_,
+        &::match::MatchRankedFeaturedBuildList_globals_,
+        &::match::MatchRankedAdmissionGateRecord_globals_,
         &::match::MatchRankedPlayerPrefsRecord_globals_,
         &::match::MatchRankedPlayerSeasonRecord_globals_,
         &::match::MatchRankedRewardRecord_globals_,
@@ -13041,6 +14216,9 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
         &::match::MatchTournamentCheerRecord_globals_,
         &::match::MatchTournamentRewardRecord_globals_,
         &::match::MatchTournamentPredictionRecord_globals_,
+        &::match::MatchTournamentTallyRecord_globals_,
+        &::match::MatchTournamentGateRecord_globals_,
+        &::match::MatchTournamentPredictorRecord_globals_,
         &::match::MatchJianghuDuelInvitationRecord_globals_,
         &::match::MatchJianghuDuelCooldownRecord_globals_,
         &::match::MatchGrudgeRelationRecord_globals_,
@@ -13152,7 +14330,7 @@ const char descriptor_table_protodef_proto_2fmatch_2fmatch_5fauthority_2eproto[]
     "digest\030\002 \001(\014:&\212\222\364\001\023match_global_policy\222\222"
     "\364\001\tpolicy_id\"^\n\024MatchFormationMember\022\021\n\t"
     "player_id\030\001 \001(\004\022\016\n\006ticket\030\002 \001(\t\022\022\n\nteam_"
-    "index\030\003 \001(\r\022\017\n\007captain\030\004 \001(\010\"\274\007\n\024MatchFo"
+    "index\030\003 \001(\r\022\017\n\007captain\030\004 \001(\010\"\233\007\n\024MatchFo"
     "rmationRecord\022\021\n\tbattle_id\030\001 \001(\004\022\024\n\014oper"
     "ation_id\030\002 \001(\t\022\r\n\005state\030\003 \001(\r\022\027\n\017physica"
     "l_region\030\004 \001(\r\022\026\n\016target_node_id\030\005 \001(\r\022\032"
@@ -13174,364 +14352,399 @@ const char descriptor_table_protodef_proto_2fmatch_2fmatch_5fauthority_2eproto[]
     "\021custom_duel_rules\030\033 \001(\014\022\027\n\017is_wuxing_to"
     "wer\030\034 \001(\010\022\034\n\024jianghu_duel_context\030\035 \001(\014\022"
     "\026\n\016trial_vow_mask\030\036 \001(\r\022\037\n\027tactical_puzz"
-    "le_context\030\037 \001(\014:Y\212\222\364\001\017match_formation\222\222"
-    "\364\001\tbattle_id\332\222\364\0012state,retry_at_ms;ranke"
-    "d_season_id,state,battle_id\"<\n\025MatchPrep"
-    "aredEndpoint\022\021\n\tplayer_id\030\001 \001(\004\022\020\n\010endpo"
-    "int\030\002 \001(\t\"\255\001\n\021MatchRatingRecord\022\021\n\tplaye"
-    "r_id\030\001 \001(\004\022\024\n\014rating_centi\030\002 \001(\003\022\r\n\005game"
-    "s\030\003 \001(\004\022\022\n\nupdated_ms\030\004 \001(\004\022\030\n\020score_cha"
-    "nged_ms\030\005 \001(\004\022\014\n\004mode\030\006 \001(\r:$\212\222\364\001\014match_"
-    "rating\222\222\364\001\016player_id,mode\"\202\001\n\030MatchRatin"
-    "gAppliedRecord\022\021\n\tbattle_id\030\001 \001(\004\022\026\n\016pay"
-    "load_digest\030\002 \001(\014\022\022\n\napplied_ms\030\003 \001(\004:\'\212"
-    "\222\364\001\024match_rating_applied\222\222\364\001\tbattle_id\"\324"
-    "\001\n\025MatchRankSourceRecord\022\024\n\014source_epoch"
-    "\030\001 \001(\004\022\027\n\017produced_cursor\030\002 \001(\004\022\030\n\020commi"
-    "tted_cursor\030\003 \001(\004\022\020\n\010board_id\030\004 \001(\004\022\017\n\007s"
-    "topped\030\005 \001(\010\022\r\n\005shard\030\006 \001(\r\022\014\n\004mode\030\007 \001("
-    "\r:2\212\222\364\001\021match_rank_source\222\222\364\001\027source_epo"
-    "ch,mode,shard\"\310\001\n\025MatchRankOutboxRecord\022"
-    "\024\n\014source_epoch\030\001 \001(\004\022\025\n\rsource_cursor\030\002"
-    " \001(\004\022\022\n\nrequest_id\030\003 \001(\004\022\017\n\007entries\030\004 \001("
-    "\014\022\r\n\005shard\030\005 \001(\r\022\014\n\004mode\030\006 \001(\r:@\212\222\364\001\021mat"
-    "ch_rank_outbox\222\222\364\001%source_epoch,mode,sha"
-    "rd,source_cursor\"y\n\026MatchRankRemovalReco"
-    "rd\022\014\n\004mode\030\001 \001(\r\022\021\n\tplayer_id\030\002 \001(\004\022\022\n\nc"
-    "reated_ms\030\003 \001(\004:*\212\222\364\001\022match_rank_removal"
-    "\222\222\364\001\016mode,player_id\"\257\004\n\033MatchBattleCompl"
-    "etionRecord\022\021\n\tbattle_id\030\001 \001(\004\022\023\n\013raw_pa"
-    "yload\030\002 \001(\014\022\026\n\016payload_digest\030\003 \001(\014\022\026\n\016f"
-    "ormat_version\030\004 \001(\r\022\023\n\013archived_ms\030\005 \001(\004"
-    "\022\024\n\014source_topic\030\006 \001(\t\022\030\n\020source_partiti"
-    "on\030\007 \001(\005\022\025\n\rsource_offset\030\010 \001(\003\022.\n\010decis"
-    "ion\030\t \001(\0162\034.match.BattleOutcomeDecision\022"
-    ";\n\013source_kind\030\n \001(\0162&.match.MatchBattle"
-    "CompletionSourceKind\022\036\n\026placement_operat"
-    "ion_id\030\013 \001(\t\022\032\n\022target_instance_id\030\014 \001(\t"
-    "\022 \n\030outcome_protocol_version\030\r \001(\r\022\030\n\020re"
-    "sult_published\030\016 \001(\010\022\025\n\rnext_retry_ms\030\017 "
-    "\001(\004:`\212\222\364\001\027match_battle_completion\222\222\364\001\tba"
-    "ttle_id\332\222\364\0011decision,result_published,ne"
-    "xt_retry_ms,battle_id\"\302\003\n!MatchBattleSet"
-    "tlementSourceRecord\022\021\n\tbattle_id\030\001 \001(\004\022\021"
-    "\n\tplayer_id\030\002 \001(\004\022\030\n\020settlement_proto\030\003 "
-    "\001(\014\022\026\n\016payload_digest\030\004 \001(\014\022\023\n\013archived_"
-    "ms\030\005 \001(\004\022\025\n\rowner_account\030\006 \001(\t\022\026\n\016owner"
-    "_revision\030\007 \001(\004\022\024\n\014issued_at_ms\030\010 \001(\004\022\021\n"
-    "\tinbox_seq\030\t \001(\004\022\023\n\013inbox_state\030\n \001(\r\022\026\n"
-    "\016dispatch_state\030\013 \001(\r\022\025\n\rnext_retry_ms\030\014"
-    " \001(\004:\223\001\212\222\364\001\036match_battle_settlement_sour"
-    "ce\222\222\364\001\023battle_id,player_id\332\222\364\001Sdispatch_"
-    "state,next_retry_ms,battle_id,player_id;"
-    "player_id,dispatch_state,battle_id\"\352\003\n\033M"
-    "atchManualResolutionRecord\022\021\n\tbattle_id\030"
-    "\001 \001(\004\022,\n\006action\030\002 \001(\0162\034.match.StrandedFo"
-    "rmationMode\0226\n\017formation_class\030\003 \001(\0162\035.m"
-    "atch.StrandedFormationClass\022\024\n\014failed_ch"
-    "eck\030\004 \001(\t\022\025\n\roperator_name\030\005 \001(\t\022\016\n\006reas"
-    "on\030\006 \001(\t\022\023\n\013resolved_ms\030\007 \001(\004\022\037\n\027formati"
-    "on_digest_before\030\010 \001(\t\022\030\n\020formation_befo"
-    "re\030\t \001(\014\0229\n\016tickets_before\030\n \003(\0132!.match"
-    ".MatchAuthorityTicketRecord\022\035\n\025effective"
-    "_deadline_ms\030\013 \001(\004\022\030\n\020replica_instance\030\014"
-    " \001(\t\022\023\n\013approval_id\030\r \001(\t\022\020\n\010approver\030\016 "
-    "\001(\t:*\212\222\364\001\027match_manual_resolution\222\222\364\001\tba"
-    "ttle_id\"\324\001\n\027MatchBattleReportRecord\022\021\n\tb"
-    "attle_id\030\001 \001(\004\022\022\n\ncreated_ms\030\002 \001(\004\022\022\n\nma"
-    "tch_mode\030\003 \001(\r\022\030\n\020battle_config_id\030\004 \001(\r"
-    "\022\020\n\010envelope\030\005 \001(\014\022\027\n\017envelope_digest\030\006 "
-    "\001(\014\022\021\n\tref_count\030\007 \001(\r:&\212\222\364\001\023match_battl"
-    "e_report\222\222\364\001\tbattle_id\"\256\001\n\035MatchPlayerBa"
-    "ttleReportRecord\022\021\n\tplayer_id\030\001 \001(\004\022\022\n\nc"
-    "reated_ms\030\002 \001(\004\022\021\n\tbattle_id\030\003 \001(\004\022\017\n\007su"
-    "mmary\030\004 \001(\014:B\212\222\364\001\032match_player_battle_re"
-    "port\222\222\364\001\036player_id,created_ms,battle_id\""
-    "\337\002\n\027MatchBattleScriptRecord\022\021\n\tscript_id"
-    "\030\001 \001(\004\022\027\n\017owner_player_id\030\002 \001(\004\022\020\n\010revis"
-    "ion\030\003 \001(\r\022\017\n\007content\030\004 \001(\014\022\024\n\014review_sta"
-    "te\030\005 \001(\r\022\031\n\021approved_revision\030\006 \001(\r\022\030\n\020a"
-    "pproved_content\030\007 \001(\014\022\025\n\rreject_reason\030\010"
-    " \001(\t\022\024\n\014submitted_ms\030\t \001(\004\022\023\n\013reviewed_m"
-    "s\030\n \001(\004:h\212\222\364\001\023match_battle_script\222\222\364\001\tsc"
-    "ript_id\332\222\364\001=owner_player_id,script_id;re"
-    "view_state,submitted_ms,script_id\"\222\002\n\035Ma"
-    "tchBattleScriptReviewRecord\022\021\n\tscript_id"
-    "\030\001 \001(\004\022\020\n\010revision\030\002 \001(\r\022\027\n\017owner_player"
-    "_id\030\003 \001(\004\022\020\n\010approved\030\004 \001(\010\022\020\n\010reviewer\030"
-    "\005 \001(\t\022\016\n\006reason\030\006 \001(\t\022\023\n\013reviewed_ms\030\007 \001"
-    "(\004\022\017\n\007content\030\010 \001(\014:Y\212\222\364\001\032match_battle_s"
-    "cript_review\222\222\364\001\022script_id,revision\332\222\364\001\036"
-    "reviewed_ms,script_id,revision\"\207\002\n\036Match"
-    "BattleScriptLoadoutRecord\022\021\n\tplayer_id\030\001"
-    " \001(\004\022\022\n\nmatch_mode\030\002 \001(\r\022\030\n\020battle_confi"
-    "g_id\030\003 \001(\r\022\016\n\006origin\030\004 \001(\r\022\032\n\022official_s"
-    "cript_id\030\005 \001(\r\022\030\n\020player_script_id\030\006 \001(\004"
-    "\022\022\n\nupdated_ms\030\007 \001(\004:J\212\222\364\001\033match_battle_"
-    "script_loadout\222\222\364\001%player_id,match_mode,"
-    "battle_config_id\"\270\003\n\027MatchRankedSeasonRe"
-    "cord\022\021\n\tseason_id\030\001 \001(\r\022\022\n\nseason_key\030\002 "
-    "\001(\t\022\027\n\017rank_generation\030\004 \001(\004\022\024\n\014source_e"
-    "poch\030\005 \001(\004\022\024\n\014rule_version\030\006 \001(\r\022\r\n\005stat"
-    "e\030\007 \001(\r\022\026\n\016rollover_stage\030\010 \001(\r\022\020\n\010start"
-    "_ms\030\t \001(\004\022\016\n\006end_ms\030\n \001(\004\022\025\n\rrank_board_"
-    "id\030\013 \001(\004\022\034\n\024expected_rank_cursor\030\014 \001(\004\022\032"
-    "\n\022champion_player_id\030\r \001(\004\022\025\n\rchampion_n"
-    "ame\030\016 \001(\t\022\035\n\025champion_rating_centi\030\017 \001(\003"
-    "\022\022\n\nupdated_ms\030\020 \001(\004::\212\222\364\001\023match_ranked_"
-    "season\222\222\364\001\tseason_id\332\222\364\001\017state,season_id"
-    "J\004\010\003\020\004R\013season_name\"\327\001\n\034MatchRankedPlaye"
-    "rPrefsRecord\022\021\n\tplayer_id\030\001 \001(\004\022\033\n\023chara"
-    "cter_preset_id\030\002 \001(\r\022\025\n\rpet_preset_id\030\003 "
-    "\001(\r\022\024\n\014rule_version\030\004 \001(\r\022\030\n\020cosmetic_lo"
-    "adout\030\005 \001(\014\022\022\n\nupdated_ms\030\006 \001(\004:,\212\222\364\001\031ma"
-    "tch_ranked_player_prefs\222\222\364\001\tplayer_id\"\323\003"
-    "\n\035MatchRankedPlayerSeasonRecord\022\021\n\tseaso"
-    "n_id\030\001 \001(\r\022\021\n\tplayer_id\030\002 \001(\004\022\021\n\tqualifi"
-    "ed\030\003 \001(\010\022\027\n\017qualified_at_ms\030\004 \001(\004\022\024\n\014rat"
-    "ing_centi\030\005 \001(\003\022\031\n\021peak_rating_centi\030\006 \001"
-    "(\003\022\021\n\tpeak_tier\030\007 \001(\r\022\025\n\rvalid_matches\030\010"
-    " \001(\r\022\014\n\004wins\030\t \001(\r\022\016\n\006losses\030\n \001(\r\022\r\n\005dr"
-    "aws\030\013 \001(\r\022\026\n\016milestone_bits\030\014 \001(\r\022\022\n\nhon"
-    "or_bits\030\r \001(\r\022\022\n\nfinal_rank\030\016 \001(\004\022\022\n\nupd"
-    "ated_ms\030\017 \001(\004\022\032\n\022current_win_streak\030\020 \001("
-    "\r\022\027\n\017best_win_streak\030\021 \001(\r:O\212\222\364\001\032match_r"
-    "anked_player_season\222\222\364\001\023season_id,player"
-    "_id\332\222\364\001\023player_id,season_id\"\320\001\n\027MatchRan"
-    "kedRewardRecord\022\021\n\tplayer_id\030\001 \001(\004\022\021\n\tse"
-    "ason_id\030\002 \001(\r\022\023\n\013reward_kind\030\003 \001(\r\022\022\n\nti"
-    "er_value\030\004 \001(\r\022\021\n\titem_code\030\005 \001(\t\022\025\n\rgra"
-    "nted_at_ms\030\006 \001(\004:<\212\222\364\001\023match_ranked_rewa"
-    "rd\222\222\364\001\037player_id,season_id,reward_kind\"\322"
-    "\001\n\027MatchRankedBattleRecord\022\021\n\tbattle_id\030"
-    "\001 \001(\004\022\021\n\tplayer_id\030\002 \001(\004\022\021\n\tseason_id\030\003 "
-    "\001(\r\022\025\n\rsettled_at_ms\030\004 \001(\004\022\017\n\007summary\030\005 "
-    "\001(\014:V\212\222\364\001\023match_ranked_battle\222\222\364\001\023battle"
-    "_id,player_id\332\222\364\001!player_id,settled_at_m"
-    "s,battle_id\"\275\002\n\030MatchRankedRivalryRecord"
-    "\022\021\n\tseason_id\030\001 \001(\r\022\021\n\tplayer_id\030\002 \001(\004\022\023"
-    "\n\013opponent_id\030\003 \001(\004\022\025\n\ropponent_name\030\004 \001"
-    "(\t\022\014\n\004wins\030\005 \001(\r\022\016\n\006losses\030\006 \001(\r\022\r\n\005draw"
-    "s\030\007 \001(\r\022\024\n\014last_outcome\030\010 \001(\r\022\026\n\016last_ba"
-    "ttle_id\030\t \001(\004\022\022\n\nupdated_ms\030\n \001(\004:`\212\222\364\001\024"
-    "match_ranked_rivalry\222\222\364\001\037season_id,playe"
-    "r_id,opponent_id\332\222\364\001\036season_id,player_id"
-    ",updated_ms\"\363\004\n\036MatchRankedFeaturedBuild"
-    "Record\022\021\n\tseason_id\030\001 \001(\r\022\021\n\tbuild_key\030\002"
-    " \001(\t\022\026\n\016season_seal_id\030\003 \001(\r\022\034\n\024starter_"
-    "pet_table_id\030\004 \001(\r\022\026\n\016core_skill_ids\030\005 \001"
-    "(\t\022\023\n\013appearances\030\006 \001(\r\022\014\n\004wins\030\007 \001(\r\022\026\n"
-    "\016high_tier_wins\030\010 \001(\r\022\032\n\022featured_battle"
-    "_id\030\t \001(\004\022\032\n\022featured_player_id\030\n \001(\004\022\034\n"
-    "\024featured_player_name\030\013 \001(\t\022\035\n\025featured_"
-    "rating_centi\030\014 \001(\003\022\032\n\022featured_team_size"
-    "\030\r \001(\r\022\035\n\025featured_total_rounds\030\016 \001(\r\022\022\n"
-    "\nupdated_ms\030\017 \001(\004\022\026\n\016build_key_high\030\020 \001("
-    "\004\022\025\n\rbuild_key_low\030\021 \001(\004:\256\001\212\222\364\001\033match_ra"
-    "nked_featured_build\222\222\364\001&season_id,build_"
-    "key_high,build_key_low\332\222\364\001Fseason_id,hig"
-    "h_tier_wins,wins,featured_rating_centi;f"
-    "eatured_battle_id\342\222\364\001\023season_id,build_ke"
-    "y\"\263\006\n\033MatchTournamentSeasonRecord\022\021\n\tsea"
-    "son_id\030\001 \001(\r\022\022\n\nseason_key\030\002 \001(\t\022\024\n\014rule"
-    "_version\030\004 \001(\r\022\r\n\005stage\030\005 \001(\r\022\035\n\025registr"
-    "ation_start_ms\030\006 \001(\004\022\032\n\022qualifier_start_"
-    "ms\030\007 \001(\004\022\031\n\021knockout_start_ms\030\010 \001(\004\022\027\n\017s"
-    "ettle_start_ms\030\t \001(\004\022\016\n\006end_ms\030\n \001(\004\022\030\n\020"
-    "battle_team_size\030\013 \001(\r\022\027\n\017roster_max_siz"
-    "e\030\014 \001(\r\022\033\n\023knockout_team_count\030\r \001(\r\022\031\n\021"
-    "champion_squad_id\030\016 \001(\004\022\033\n\023champion_squa"
-    "d_name\030\017 \001(\t\022\037\n\027champion_member_summary\030"
-    "\020 \001(\t\022\022\n\nsettled_ms\030\021 \001(\004\022\022\n\nupdated_ms\030"
-    "\022 \001(\004\022\035\n\025champion_members_blob\030\023 \001(\014\022\032\n\022"
-    "champion_emblem_id\030\025 \001(\r\022\034\n\024third_place_"
-    "squad_id\030\026 \001(\004\022\036\n\026third_place_squad_name"
-    "\030\027 \001(\t\022\035\n\025third_place_emblem_id\030\030 \001(\r\022\033\n"
-    "\023final_mvp_player_id\030\031 \001(\004\022\035\n\025final_mvp_"
-    "player_name\030\032 \001(\t\022\027\n\017final_mvp_score\030\033 \001"
-    "(\r\022\033\n\023champion_honor_bits\030\034 \001(\r:>\212\222\364\001\027ma"
-    "tch_tournament_season\222\222\364\001\tseason_id\332\222\364\001\017"
-    "stage,season_idJ\004\010\003\020\004J\004\010\024\020\025R\013season_name"
-    "R\025champion_salute_count\"Y\n\"MatchTourname"
-    "ntChampionMembersBlob\0223\n\007members\030\001 \003(\0132\""
-    ".match.MatchTournamentMemberRecord\"\276\004\n\032M"
-    "atchTournamentSquadRecord\022\020\n\010squad_id\030\001 "
-    "\001(\004\022\021\n\tseason_id\030\002 \001(\r\022\014\n\004name\030\003 \001(\t\022\021\n\t"
-    "name_norm\030\004 \001(\t\022\031\n\021captain_player_id\030\005 \001"
-    "(\004\022\r\n\005state\030\006 \001(\r\022\024\n\014member_count\030\007 \001(\r\022"
-    "\030\n\020qualifier_points\030\010 \001(\r\022\030\n\020qualifier_p"
-    "layed\030\t \001(\r\022\026\n\016qualifier_wins\030\n \001(\r\022\030\n\020q"
-    "ualifier_losses\030\013 \001(\r\022\027\n\017qualifier_draws"
-    "\030\014 \001(\r\022\021\n\tseed_rank\030\r \001(\r\022\022\n\nfinal_rank\030"
-    "\016 \001(\r\022\023\n\013cheer_count\030\017 \001(\r\022\025\n\rregistered"
-    "_ms\030\020 \001(\004\022\022\n\nupdated_ms\030\021 \001(\004\022\021\n\temblem_"
-    "id\030\022 \001(\r\022\022\n\nhonor_bits\030\023 \001(\r:\214\001\212\222\364\001\026matc"
-    "h_tournament_squad\222\222\364\001\010squad_id\332\222\364\001Gseas"
-    "on_id,state,qualifier_points,squad_id;se"
-    "ason_id,final_rank,squad_id\342\222\364\001\023season_i"
-    "d,name_norm\"\270\002\n\033MatchTournamentMemberRec"
-    "ord\022\021\n\tseason_id\030\001 \001(\r\022\021\n\tplayer_id\030\002 \001("
-    "\004\022\020\n\010squad_id\030\003 \001(\004\022\014\n\004role\030\004 \001(\r\022\024\n\014sta"
-    "rter_slot\030\005 \001(\r\022\023\n\013player_name\030\006 \001(\t\022\017\n\007"
-    "zone_id\030\007 \001(\r\022\021\n\tjoined_ms\030\010 \001(\004\022\020\n\010clas"
-    "s_id\030\t \001(\r\022\016\n\006gender\030\n \001(\r\022\025\n\rappearance"
-    "_id\030\013 \001(\t:K\212\222\364\001\027match_tournament_member\222"
-    "\222\364\001\023season_id,player_id\332\222\364\001\022squad_id,pla"
-    "yer_id\"\234\002\n\033MatchTournamentInviteRecord\022\020"
-    "\n\010squad_id\030\001 \001(\004\022\031\n\021invitee_player_id\030\002 "
-    "\001(\004\022\021\n\tseason_id\030\003 \001(\r\022\031\n\021inviter_player"
-    "_id\030\004 \001(\004\022\r\n\005state\030\005 \001(\r\022\022\n\ncreated_ms\030\006"
-    " \001(\004\022\022\n\nexpires_ms\030\007 \001(\004:k\212\222\364\001\027match_tou"
-    "rnament_invite\222\222\364\001\032squad_id,invitee_play"
-    "er_id\332\222\364\001+invitee_player_id,state,expire"
-    "s_ms,squad_id\"\264\007\n\032MatchTournamentMatchRe"
-    "cord\022\020\n\010match_id\030\001 \001(\004\022\021\n\tseason_id\030\002 \001("
-    "\r\022\r\n\005phase\030\003 \001(\r\022\023\n\013round_index\030\004 \001(\r\022\022\n"
-    "\nslot_index\030\005 \001(\r\022\022\n\nsquad_a_id\030\006 \001(\004\022\022\n"
-    "\nsquad_b_id\030\007 \001(\004\022\020\n\010lineup_a\030\010 \001(\014\022\020\n\010l"
-    "ineup_b\030\t \001(\014\022\017\n\007ready_a\030\n \001(\010\022\017\n\007ready_"
-    "b\030\013 \001(\010\022\r\n\005state\030\014 \001(\r\022\021\n\tbattle_id\030\r \001("
-    "\004\022\027\n\017winner_squad_id\030\016 \001(\004\022\017\n\007outcome\030\017 "
-    "\001(\r\022\031\n\021featured_spectate\030\020 \001(\010\022\032\n\022schedu"
-    "led_start_ms\030\021 \001(\004\022\023\n\013deadline_ms\030\022 \001(\004\022"
-    "\023\n\013finished_ms\030\023 \001(\004\022\022\n\nupdated_ms\030\024 \001(\004"
-    "\022\017\n\007best_of\030\025 \001(\r\022\032\n\022current_game_index\030"
-    "\026 \001(\r\022\016\n\006wins_a\030\027 \001(\r\022\016\n\006wins_b\030\030 \001(\r\022\037\n"
-    "\027current_leyline_element\030\031 \001(\r\022\030\n\020leylin"
-    "e_sequence\030\032 \001(\t\022 \n\030intermission_deadlin"
-    "e_ms\030\033 \001(\004\022\026\n\016is_third_place\030\034 \001(\010\022\025\n\rmv"
-    "p_player_id\030\035 \001(\004\022\027\n\017mvp_player_name\030\036 \001"
-    "(\t\022\024\n\014mvp_squad_id\030\037 \001(\004\022\021\n\tmvp_score\030  "
-    "\001(\r\022\022\n\nmvp_damage\030! \001(\004\022\023\n\013mvp_healing\030\""
-    " \001(\004\022\024\n\014mvp_controls\030# \001(\r\022\030\n\020banned_ley"
-    "line_a\030$ \001(\r\022\030\n\020banned_leyline_b\030% \001(\r:|"
-    "\212\222\364\001\026match_tournament_match\222\222\364\001\010match_id"
-    "\332\222\364\001Oseason_id,phase,round_index,slot_in"
-    "dex;battle_id;season_id,phase,state,matc"
-    "h_id\"\263\002\n\036MatchTournamentMatchGameRecord\022"
-    "\020\n\010match_id\030\001 \001(\004\022\022\n\ngame_index\030\002 \001(\r\022\021\n"
-    "\tseason_id\030\003 \001(\r\022\r\n\005phase\030\004 \001(\r\022\021\n\tbattl"
-    "e_id\030\005 \001(\004\022\027\n\017leyline_element\030\006 \001(\r\022\027\n\017w"
-    "inner_squad_id\030\007 \001(\004\022\017\n\007outcome\030\010 \001(\r\022\023\n"
-    "\013finished_ms\030\t \001(\004:^\212\222\364\001\033match_tournamen"
-    "t_match_game\222\222\364\001\023match_id,game_index\332\222\364\001"
-    "\023season_id,battle_id\342\222\364\001\tbattle_id\"\320\001\n\032M"
-    "atchTournamentCheerRecord\022\021\n\tseason_id\030\001"
+    "le_context\030\037 \001(\014:8\212\222\364\001\017match_formation\222\222"
+    "\364\001\tbattle_id\332\222\364\001\021state,retry_at_ms\"<\n\025Ma"
+    "tchPreparedEndpoint\022\021\n\tplayer_id\030\001 \001(\004\022\020"
+    "\n\010endpoint\030\002 \001(\t\"\255\001\n\021MatchRatingRecord\022\021"
+    "\n\tplayer_id\030\001 \001(\004\022\024\n\014rating_centi\030\002 \001(\003\022"
+    "\r\n\005games\030\003 \001(\004\022\022\n\nupdated_ms\030\004 \001(\004\022\030\n\020sc"
+    "ore_changed_ms\030\005 \001(\004\022\014\n\004mode\030\006 \001(\r:$\212\222\364\001"
+    "\014match_rating\222\222\364\001\016player_id,mode\"\202\001\n\030Mat"
+    "chRatingAppliedRecord\022\021\n\tbattle_id\030\001 \001(\004"
+    "\022\026\n\016payload_digest\030\002 \001(\014\022\022\n\napplied_ms\030\003"
+    " \001(\004:\'\212\222\364\001\024match_rating_applied\222\222\364\001\tbatt"
+    "le_id\"\324\001\n\025MatchRankSourceRecord\022\024\n\014sourc"
+    "e_epoch\030\001 \001(\004\022\027\n\017produced_cursor\030\002 \001(\004\022\030"
+    "\n\020committed_cursor\030\003 \001(\004\022\020\n\010board_id\030\004 \001"
+    "(\004\022\017\n\007stopped\030\005 \001(\010\022\r\n\005shard\030\006 \001(\r\022\014\n\004mo"
+    "de\030\007 \001(\r:2\212\222\364\001\021match_rank_source\222\222\364\001\027sou"
+    "rce_epoch,mode,shard\"\310\001\n\025MatchRankOutbox"
+    "Record\022\024\n\014source_epoch\030\001 \001(\004\022\025\n\rsource_c"
+    "ursor\030\002 \001(\004\022\022\n\nrequest_id\030\003 \001(\004\022\017\n\007entri"
+    "es\030\004 \001(\014\022\r\n\005shard\030\005 \001(\r\022\014\n\004mode\030\006 \001(\r:@\212"
+    "\222\364\001\021match_rank_outbox\222\222\364\001%source_epoch,m"
+    "ode,shard,source_cursor\"y\n\026MatchRankRemo"
+    "valRecord\022\014\n\004mode\030\001 \001(\r\022\021\n\tplayer_id\030\002 \001"
+    "(\004\022\022\n\ncreated_ms\030\003 \001(\004:*\212\222\364\001\022match_rank_"
+    "removal\222\222\364\001\016mode,player_id\"\257\004\n\033MatchBatt"
+    "leCompletionRecord\022\021\n\tbattle_id\030\001 \001(\004\022\023\n"
+    "\013raw_payload\030\002 \001(\014\022\026\n\016payload_digest\030\003 \001"
+    "(\014\022\026\n\016format_version\030\004 \001(\r\022\023\n\013archived_m"
+    "s\030\005 \001(\004\022\024\n\014source_topic\030\006 \001(\t\022\030\n\020source_"
+    "partition\030\007 \001(\005\022\025\n\rsource_offset\030\010 \001(\003\022."
+    "\n\010decision\030\t \001(\0162\034.match.BattleOutcomeDe"
+    "cision\022;\n\013source_kind\030\n \001(\0162&.match.Matc"
+    "hBattleCompletionSourceKind\022\036\n\026placement"
+    "_operation_id\030\013 \001(\t\022\032\n\022target_instance_i"
+    "d\030\014 \001(\t\022 \n\030outcome_protocol_version\030\r \001("
+    "\r\022\030\n\020result_published\030\016 \001(\010\022\025\n\rnext_retr"
+    "y_ms\030\017 \001(\004:`\212\222\364\001\027match_battle_completion"
+    "\222\222\364\001\tbattle_id\332\222\364\0011decision,result_publi"
+    "shed,next_retry_ms,battle_id\"\316\003\n!MatchBa"
+    "ttleSettlementSourceRecord\022\021\n\tbattle_id\030"
+    "\001 \001(\004\022\021\n\tplayer_id\030\002 \001(\004\022\030\n\020settlement_p"
+    "roto\030\003 \001(\014\022\026\n\016payload_digest\030\004 \001(\014\022\023\n\013ar"
+    "chived_ms\030\005 \001(\004\022\025\n\rowner_account\030\006 \001(\t\022\026"
+    "\n\016owner_revision\030\007 \001(\004\022\024\n\014issued_at_ms\030\010"
+    " \001(\004\022\021\n\tinbox_seq\030\t \001(\004\022\023\n\013inbox_state\030\n"
+    " \001(\r\022\026\n\016dispatch_state\030\013 \001(\r\022\025\n\rnext_ret"
+    "ry_ms\030\014 \001(\004:\237\001\212\222\364\001\036match_battle_settleme"
+    "nt_source\222\222\364\001\023battle_id,player_id\332\222\364\001_di"
+    "spatch_state,inbox_state,next_retry_ms,b"
+    "attle_id,player_id;player_id,dispatch_st"
+    "ate,battle_id\"\352\003\n\033MatchManualResolutionR"
+    "ecord\022\021\n\tbattle_id\030\001 \001(\004\022,\n\006action\030\002 \001(\016"
+    "2\034.match.StrandedFormationMode\0226\n\017format"
+    "ion_class\030\003 \001(\0162\035.match.StrandedFormatio"
+    "nClass\022\024\n\014failed_check\030\004 \001(\t\022\025\n\roperator"
+    "_name\030\005 \001(\t\022\016\n\006reason\030\006 \001(\t\022\023\n\013resolved_"
+    "ms\030\007 \001(\004\022\037\n\027formation_digest_before\030\010 \001("
+    "\t\022\030\n\020formation_before\030\t \001(\014\0229\n\016tickets_b"
+    "efore\030\n \003(\0132!.match.MatchAuthorityTicket"
+    "Record\022\035\n\025effective_deadline_ms\030\013 \001(\004\022\030\n"
+    "\020replica_instance\030\014 \001(\t\022\023\n\013approval_id\030\r"
+    " \001(\t\022\020\n\010approver\030\016 \001(\t:*\212\222\364\001\027match_manua"
+    "l_resolution\222\222\364\001\tbattle_id\"\324\001\n\027MatchBatt"
+    "leReportRecord\022\021\n\tbattle_id\030\001 \001(\004\022\022\n\ncre"
+    "ated_ms\030\002 \001(\004\022\022\n\nmatch_mode\030\003 \001(\r\022\030\n\020bat"
+    "tle_config_id\030\004 \001(\r\022\020\n\010envelope\030\005 \001(\014\022\027\n"
+    "\017envelope_digest\030\006 \001(\014\022\021\n\tref_count\030\007 \001("
+    "\r:&\212\222\364\001\023match_battle_report\222\222\364\001\tbattle_i"
+    "d\"\256\001\n\035MatchPlayerBattleReportRecord\022\021\n\tp"
+    "layer_id\030\001 \001(\004\022\022\n\ncreated_ms\030\002 \001(\004\022\021\n\tba"
+    "ttle_id\030\003 \001(\004\022\017\n\007summary\030\004 \001(\014:B\212\222\364\001\032mat"
+    "ch_player_battle_report\222\222\364\001\036player_id,cr"
+    "eated_ms,battle_id\"\337\002\n\027MatchBattleScript"
+    "Record\022\021\n\tscript_id\030\001 \001(\004\022\027\n\017owner_playe"
+    "r_id\030\002 \001(\004\022\020\n\010revision\030\003 \001(\r\022\017\n\007content\030"
+    "\004 \001(\014\022\024\n\014review_state\030\005 \001(\r\022\031\n\021approved_"
+    "revision\030\006 \001(\r\022\030\n\020approved_content\030\007 \001(\014"
+    "\022\025\n\rreject_reason\030\010 \001(\t\022\024\n\014submitted_ms\030"
+    "\t \001(\004\022\023\n\013reviewed_ms\030\n \001(\004:h\212\222\364\001\023match_b"
+    "attle_script\222\222\364\001\tscript_id\332\222\364\001=owner_pla"
+    "yer_id,script_id;review_state,submitted_"
+    "ms,script_id\"\222\002\n\035MatchBattleScriptReview"
+    "Record\022\021\n\tscript_id\030\001 \001(\004\022\020\n\010revision\030\002 "
+    "\001(\r\022\027\n\017owner_player_id\030\003 \001(\004\022\020\n\010approved"
+    "\030\004 \001(\010\022\020\n\010reviewer\030\005 \001(\t\022\016\n\006reason\030\006 \001(\t"
+    "\022\023\n\013reviewed_ms\030\007 \001(\004\022\017\n\007content\030\010 \001(\014:Y"
+    "\212\222\364\001\032match_battle_script_review\222\222\364\001\022scri"
+    "pt_id,revision\332\222\364\001\036reviewed_ms,script_id"
+    ",revision\"\207\002\n\036MatchBattleScriptLoadoutRe"
+    "cord\022\021\n\tplayer_id\030\001 \001(\004\022\022\n\nmatch_mode\030\002 "
+    "\001(\r\022\030\n\020battle_config_id\030\003 \001(\r\022\016\n\006origin\030"
+    "\004 \001(\r\022\032\n\022official_script_id\030\005 \001(\r\022\030\n\020pla"
+    "yer_script_id\030\006 \001(\004\022\022\n\nupdated_ms\030\007 \001(\004:"
+    "J\212\222\364\001\033match_battle_script_loadout\222\222\364\001%pl"
+    "ayer_id,match_mode,battle_config_id\"\220\004\n\027"
+    "MatchRankedSeasonRecord\022\021\n\tseason_id\030\001 \001"
+    "(\r\022\022\n\nseason_key\030\002 \001(\t\022\027\n\017rank_generatio"
+    "n\030\004 \001(\004\022\024\n\014source_epoch\030\005 \001(\004\022\024\n\014rule_ve"
+    "rsion\030\006 \001(\r\022\r\n\005state\030\007 \001(\r\022\026\n\016rollover_s"
+    "tage\030\010 \001(\r\022\020\n\010start_ms\030\t \001(\004\022\016\n\006end_ms\030\n"
+    " \001(\004\022\025\n\rrank_board_id\030\013 \001(\004\022\034\n\024expected_"
+    "rank_cursor\030\014 \001(\004\022\032\n\022champion_player_id\030"
+    "\r \001(\004\022\025\n\rchampion_name\030\016 \001(\t\022\035\n\025champion"
+    "_rating_centi\030\017 \001(\003\022\022\n\nupdated_ms\030\020 \001(\004\022"
+    "\034\n\024rollover_cursor_high\030\021 \001(\004\022\033\n\023rollove"
+    "r_cursor_low\030\022 \001(\004\022\033\n\023ranked_player_coun"
+    "t\030\023 \001(\004::\212\222\364\001\023match_ranked_season\222\222\364\001\tse"
+    "ason_id\332\222\364\001\017state,season_idJ\004\010\003\020\004R\013seaso"
+    "n_name\"\206\001\n\032MatchRankedUnsettledRecord\022\021\n"
+    "\tbattle_id\030\001 \001(\004\022\021\n\tseason_id\030\002 \001(\r\022\027\n\017f"
+    "eatured_builds\030\003 \001(\014:)\212\222\364\001\026match_ranked_"
+    "unsettled\222\222\364\001\tbattle_id\"U\n\034MatchRankedFe"
+    "aturedBuildList\0225\n\006builds\030\001 \003(\0132%.match."
+    "MatchRankedFeaturedBuildRecord\"}\n\036MatchR"
+    "ankedAdmissionGateRecord\022\021\n\tstripe_id\030\001 "
+    "\001(\r\022\030\n\020closed_season_id\030\002 \001(\r:.\212\222\364\001\033matc"
+    "h_ranked_admission_gate\222\222\364\001\tstripe_id\"\327\001"
+    "\n\034MatchRankedPlayerPrefsRecord\022\021\n\tplayer"
+    "_id\030\001 \001(\004\022\033\n\023character_preset_id\030\002 \001(\r\022\025"
+    "\n\rpet_preset_id\030\003 \001(\r\022\024\n\014rule_version\030\004 "
+    "\001(\r\022\030\n\020cosmetic_loadout\030\005 \001(\014\022\022\n\nupdated"
+    "_ms\030\006 \001(\004:,\212\222\364\001\031match_ranked_player_pref"
+    "s\222\222\364\001\tplayer_id\"\244\004\n\035MatchRankedPlayerSea"
+    "sonRecord\022\021\n\tseason_id\030\001 \001(\r\022\021\n\tplayer_i"
+    "d\030\002 \001(\004\022\021\n\tqualified\030\003 \001(\010\022\027\n\017qualified_"
+    "at_ms\030\004 \001(\004\022\024\n\014rating_centi\030\005 \001(\003\022\031\n\021pea"
+    "k_rating_centi\030\006 \001(\003\022\021\n\tpeak_tier\030\007 \001(\r\022"
+    "\025\n\rvalid_matches\030\010 \001(\r\022\014\n\004wins\030\t \001(\r\022\016\n\006"
+    "losses\030\n \001(\r\022\r\n\005draws\030\013 \001(\r\022\026\n\016milestone"
+    "_bits\030\014 \001(\r\022\022\n\nhonor_bits\030\r \001(\r\022\022\n\nfinal"
+    "_rank\030\016 \001(\004\022\022\n\nupdated_ms\030\017 \001(\004\022\032\n\022curre"
+    "nt_win_streak\030\020 \001(\r\022\027\n\017best_win_streak\030\021"
+    " \001(\r\022\030\n\020rank_achieved_ms\030\022 \001(\004\022\024\n\014standi"
+    "ng_key\030\023 \001(\004:p\212\222\364\001\032match_ranked_player_s"
+    "eason\222\222\364\001\023season_id,player_id\332\222\364\0014player"
+    "_id,season_id;season_id,standing_key,pla"
+    "yer_id\"\320\001\n\027MatchRankedRewardRecord\022\021\n\tpl"
+    "ayer_id\030\001 \001(\004\022\021\n\tseason_id\030\002 \001(\r\022\023\n\013rewa"
+    "rd_kind\030\003 \001(\r\022\022\n\ntier_value\030\004 \001(\r\022\021\n\tite"
+    "m_code\030\005 \001(\t\022\025\n\rgranted_at_ms\030\006 \001(\004:<\212\222\364"
+    "\001\023match_ranked_reward\222\222\364\001\037player_id,seas"
+    "on_id,reward_kind\"\322\001\n\027MatchRankedBattleR"
+    "ecord\022\021\n\tbattle_id\030\001 \001(\004\022\021\n\tplayer_id\030\002 "
+    "\001(\004\022\021\n\tseason_id\030\003 \001(\r\022\025\n\rsettled_at_ms\030"
+    "\004 \001(\004\022\017\n\007summary\030\005 \001(\014:V\212\222\364\001\023match_ranke"
+    "d_battle\222\222\364\001\023battle_id,player_id\332\222\364\001!pla"
+    "yer_id,settled_at_ms,battle_id\"\346\002\n\030Match"
+    "RankedRivalryRecord\022\021\n\tseason_id\030\001 \001(\r\022\021"
+    "\n\tplayer_id\030\002 \001(\004\022\023\n\013opponent_id\030\003 \001(\004\022\025"
+    "\n\ropponent_name\030\004 \001(\t\022\014\n\004wins\030\005 \001(\r\022\016\n\006l"
+    "osses\030\006 \001(\r\022\r\n\005draws\030\007 \001(\r\022\024\n\014last_outco"
+    "me\030\010 \001(\r\022\026\n\016last_battle_id\030\t \001(\004\022\022\n\nupda"
+    "ted_ms\030\n \001(\004\022\027\n\017decided_battles\030\013 \001(\r:p\212"
+    "\222\364\001\024match_ranked_rivalry\222\222\364\001\037season_id,p"
+    "layer_id,opponent_id\332\222\364\001.season_id,playe"
+    "r_id,decided_battles,updated_ms\"\206\005\n\036Matc"
+    "hRankedFeaturedBuildRecord\022\021\n\tseason_id\030"
+    "\001 \001(\r\022\021\n\tbuild_key\030\002 \001(\t\022\026\n\016season_seal_"
+    "id\030\003 \001(\r\022\034\n\024starter_pet_table_id\030\004 \001(\r\022\026"
+    "\n\016core_skill_ids\030\005 \001(\t\022\023\n\013appearances\030\006 "
+    "\001(\r\022\014\n\004wins\030\007 \001(\r\022\026\n\016high_tier_wins\030\010 \001("
+    "\r\022\032\n\022featured_battle_id\030\t \001(\004\022\032\n\022feature"
+    "d_player_id\030\n \001(\004\022\034\n\024featured_player_nam"
+    "e\030\013 \001(\t\022\035\n\025featured_rating_centi\030\014 \001(\003\022\032"
+    "\n\022featured_team_size\030\r \001(\r\022\035\n\025featured_t"
+    "otal_rounds\030\016 \001(\r\022\022\n\nupdated_ms\030\017 \001(\004\022\026\n"
+    "\016build_key_high\030\020 \001(\004\022\025\n\rbuild_key_low\030\021"
+    " \001(\004:\301\001\212\222\364\001\033match_ranked_featured_build\222"
+    "\222\364\001&season_id,build_key_high,build_key_l"
+    "ow\332\222\364\001Yseason_id,high_tier_wins,wins,fea"
+    "tured_rating_centi;featured_battle_id;fe"
+    "atured_player_id\342\222\364\001\023season_id,build_key"
+    "\"\210\007\n\033MatchTournamentSeasonRecord\022\021\n\tseas"
+    "on_id\030\001 \001(\r\022\022\n\nseason_key\030\002 \001(\t\022\024\n\014rule_"
+    "version\030\004 \001(\r\022\r\n\005stage\030\005 \001(\r\022\035\n\025registra"
+    "tion_start_ms\030\006 \001(\004\022\032\n\022qualifier_start_m"
+    "s\030\007 \001(\004\022\031\n\021knockout_start_ms\030\010 \001(\004\022\027\n\017se"
+    "ttle_start_ms\030\t \001(\004\022\016\n\006end_ms\030\n \001(\004\022\030\n\020b"
+    "attle_team_size\030\013 \001(\r\022\027\n\017roster_max_size"
+    "\030\014 \001(\r\022\033\n\023knockout_team_count\030\r \001(\r\022\031\n\021c"
+    "hampion_squad_id\030\016 \001(\004\022\033\n\023champion_squad"
+    "_name\030\017 \001(\t\022\037\n\027champion_member_summary\030\020"
+    " \001(\t\022\022\n\nsettled_ms\030\021 \001(\004\022\022\n\nupdated_ms\030\022"
+    " \001(\004\022\035\n\025champion_members_blob\030\023 \001(\014\022\032\n\022c"
+    "hampion_emblem_id\030\025 \001(\r\022\034\n\024third_place_s"
+    "quad_id\030\026 \001(\004\022\036\n\026third_place_squad_name\030"
+    "\027 \001(\t\022\035\n\025third_place_emblem_id\030\030 \001(\r\022\033\n\023"
+    "final_mvp_player_id\030\031 \001(\004\022\035\n\025final_mvp_p"
+    "layer_name\030\032 \001(\t\022\027\n\017final_mvp_score\030\033 \001("
+    "\r\022\033\n\023champion_honor_bits\030\034 \001(\r\022\035\n\025knocko"
+    "ut_ranked_count\030\035 \001(\r\022\023\n\013settle_step\030\036 \001"
+    "(\r\022\037\n\027settle_cursor_player_id\030\037 \001(\004:>\212\222\364"
+    "\001\027match_tournament_season\222\222\364\001\tseason_id\332"
+    "\222\364\001\017stage,season_idJ\004\010\003\020\004J\004\010\024\020\025R\013season_"
+    "nameR\025champion_salute_count\"Y\n\"MatchTour"
+    "namentChampionMembersBlob\0223\n\007members\030\001 \003"
+    "(\0132\".match.MatchTournamentMemberRecord\"\320"
+    "\004\n\032MatchTournamentSquadRecord\022\020\n\010squad_i"
+    "d\030\001 \001(\004\022\021\n\tseason_id\030\002 \001(\r\022\014\n\004name\030\003 \001(\t"
+    "\022\021\n\tname_norm\030\004 \001(\t\022\031\n\021captain_player_id"
+    "\030\005 \001(\004\022\r\n\005state\030\006 \001(\r\022\024\n\014member_count\030\007 "
+    "\001(\r\022\030\n\020qualifier_points\030\010 \001(\r\022\030\n\020qualifi"
+    "er_played\030\t \001(\r\022\026\n\016qualifier_wins\030\n \001(\r\022"
+    "\030\n\020qualifier_losses\030\013 \001(\r\022\027\n\017qualifier_d"
+    "raws\030\014 \001(\r\022\021\n\tseed_rank\030\r \001(\r\022\022\n\nfinal_r"
+    "ank\030\016 \001(\r\022\025\n\rregistered_ms\030\020 \001(\004\022\022\n\nupda"
+    "ted_ms\030\021 \001(\004\022\021\n\temblem_id\030\022 \001(\r\022\022\n\nhonor"
+    "_bits\030\023 \001(\r\022\025\n\rstandings_key\030\024 \001(\004:\211\001\212\222\364"
+    "\001\026match_tournament_squad\222\222\364\001\010squad_id\332\222\364"
+    "\001Dseason_id,state,standings_key,squad_id"
+    ";season_id,final_rank,squad_id\342\222\364\001\023seaso"
+    "n_id,name_normJ\004\010\017\020\020R\013cheer_count\"\270\002\n\033Ma"
+    "tchTournamentMemberRecord\022\021\n\tseason_id\030\001"
     " \001(\r\022\021\n\tplayer_id\030\002 \001(\004\022\020\n\010squad_id\030\003 \001("
-    "\004\022\020\n\010rewarded\030\004 \001(\010\022\022\n\ncreated_ms\030\005 \001(\004:"
-    "T\212\222\364\001\026match_tournament_cheer\222\222\364\001\023season_"
-    "id,player_id\332\222\364\001\034season_id,squad_id,play"
-    "er_id\"\361\003\n\033MatchTournamentRewardRecord\022\021\n"
-    "\tseason_id\030\001 \001(\r\022\021\n\tplayer_id\030\002 \001(\004\022\021\n\tt"
-    "ier_kind\030\003 \001(\r\022\021\n\treward_id\030\004 \001(\004\022\020\n\010squ"
-    "ad_id\030\005 \001(\004\022\022\n\nfinal_rank\030\006 \001(\r\022\017\n\007tier_"
-    "id\030\007 \001(\r\022\023\n\013gold_amount\030\010 \001(\004\022\023\n\013attachm"
-    "ents\030\t \001(\014\022\022\n\ntitle_code\030\n \001(\t\022\022\n\nbadge_"
-    "code\030\013 \001(\t\022\026\n\016delivery_state\030\014 \001(\r\022\017\n\007ma"
-    "il_id\030\r \001(\004\022\022\n\nclaimed_ms\030\016 \001(\004\022\022\n\nupdat"
-    "ed_ms\030\017 \001(\004\022\022\n\nmail_title\030\020 \001(\t\022\021\n\tmail_"
-    "body\030\021 \001(\t:\204\001\212\222\364\001\027match_tournament_rewar"
-    "d\222\222\364\001\035season_id,player_id,tier_kind\332\222\364\001A"
-    "player_id,season_id,tier_kind;delivery_s"
-    "tate,updated_ms,reward_id\"\233\003\n\037MatchTourn"
-    "amentPredictionRecord\022\021\n\tseason_id\030\001 \001(\r"
-    "\022\021\n\tplayer_id\030\002 \001(\004\022\020\n\010match_id\030\003 \001(\004\022\032\n"
-    "\022predicted_squad_id\030\004 \001(\004\022\023\n\013round_index"
-    "\030\005 \001(\r\022\026\n\016is_third_place\030\006 \001(\010\022\023\n\013player"
-    "_name\030\007 \001(\t\022\024\n\014result_state\030\010 \001(\r\022\025\n\rear"
-    "ned_points\030\t \001(\r\022\022\n\ncreated_ms\030\n \001(\004\022\022\n\n"
-    "updated_ms\030\013 \001(\004:\214\001\212\222\364\001\033match_tournament"
-    "_prediction\222\222\364\001\034season_id,player_id,matc"
-    "h_id\332\222\364\001Fseason_id,match_id,predicted_sq"
-    "uad_id;season_id,result_state,player_id\""
-    "\265\005\n MatchJianghuDuelInvitationRecord\022\026\n\016"
-    "duel_invite_id\030\001 \001(\004\022\021\n\twrit_tier\030\002 \001(\r\022"
-    "\021\n\tteam_size\030\003 \001(\r\022\r\n\005state\030\004 \001(\r\022\035\n\025cha"
-    "llenger_captain_id\030\005 \001(\004\022\031\n\021target_capta"
-    "in_id\030\006 \001(\004\022\032\n\022challenger_account\030\007 \001(\t\022"
-    "\033\n\023challenger_revision\030\010 \001(\004\022\026\n\016target_a"
-    "ccount\030\t \001(\t\022\027\n\017target_revision\030\n \001(\004\022\017\n"
-    "\007zone_id\030\013 \001(\r\022\027\n\017side_a_guild_id\030\014 \001(\004\022"
-    "\031\n\021side_a_guild_name\030\r \001(\t\022\027\n\017side_b_gui"
-    "ld_id\030\016 \001(\004\022\031\n\021side_b_guild_name\030\017 \001(\t\022\027"
-    "\n\017members_payload\030\020 \001(\014\022\022\n\ncreated_ms\030\021 "
-    "\001(\004\022\022\n\nexpires_ms\030\022 \001(\004\022\033\n\023confirm_deadl"
-    "ine_ms\030\023 \001(\004\022\021\n\tbattle_id\030\024 \001(\004\022\022\n\nupdat"
-    "ed_ms\030\025 \001(\004:\241\001\212\222\364\001\035match_jianghu_duel_in"
-    "vitation\222\222\364\001\016duel_invite_id\332\222\364\001gtarget_c"
-    "aptain_id,state,expires_ms,duel_invite_i"
-    "d;challenger_captain_id,state,expires_ms"
-    ",duel_invite_id\"\244\002\n\036MatchJianghuDuelCool"
-    "downRecord\022\034\n\024challenger_player_id\030\001 \001(\004"
-    "\022\030\n\020target_player_id\030\002 \001(\004\022\031\n\021cooldown_u"
-    "ntil_ms\030\003 \001(\004\022\017\n\007day_key\030\004 \001(\r\022\035\n\025daily_"
-    "unmatched_count\030\005 \001(\r\022\022\n\nupdated_ms\030\006 \001("
-    "\004:k\212\222\364\001\033match_jianghu_duel_cooldown\222\222\364\001%"
-    "challenger_player_id,target_player_id\332\222\364"
-    "\001\034challenger_player_id,day_key\"\366\002\n\031Match"
-    "GrudgeRelationRecord\022\021\n\tplayer_id\030\001 \001(\004\022"
-    "\026\n\016owner_revision\030\002 \001(\004\022\026\n\016peer_player_i"
-    "d\030\003 \001(\004\022\021\n\tpeer_name\030\004 \001(\t\022\014\n\004wins\030\005 \001(\r"
-    "\022\016\n\006losses\030\006 \001(\r\022\r\n\005draws\030\007 \001(\r\022\022\n\nwin_s"
-    "treak\030\010 \001(\r\022\023\n\013lose_streak\030\t \001(\r\022\026\n\016last"
-    "_battle_ms\030\n \001(\004\022\021\n\tdismissed\030\013 \001(\010:\201\001\212\222"
-    "\364\001\025match_grudge_relation\222\222\364\001\'player_id,o"
-    "wner_revision,peer_player_id\332\222\364\0016player_"
-    "id,owner_revision,last_battle_ms;peer_pl"
-    "ayer_id\"\335\002\n\024MatchGrudgeLogRecord\022\021\n\tplay"
-    "er_id\030\001 \001(\004\022\026\n\016owner_revision\030\002 \001(\004\022\026\n\016p"
-    "eer_player_id\030\003 \001(\004\022\021\n\tbattle_id\030\004 \001(\004\022\030"
-    "\n\020outcome_for_self\030\005 \001(\r\022\024\n\014total_rounds"
-    "\030\006 \001(\r\022\021\n\twrit_tier\030\007 \001(\r\022\021\n\tteam_size\030\010"
-    " \001(\r\022\023\n\013finished_ms\030\t \001(\004:\203\001\212\222\364\001\020match_g"
-    "rudge_log\222\222\364\0011player_id,owner_revision,p"
-    "eer_player_id,battle_id\332\222\364\0013player_id,ow"
-    "ner_revision,peer_player_id,finished_ms\""
-    "j\n\030MatchGrudgeAppliedRecord\022\021\n\tbattle_id"
-    "\030\001 \001(\004\022\022\n\napplied_ms\030\002 \001(\004:\'\212\222\364\001\024match_g"
-    "rudge_applied\222\222\364\001\tbattle_id\"\300\002\n\035MatchTri"
-    "alChallengeCardRecord\022\017\n\007card_id\030\001 \001(\004\022\027"
-    "\n\017owner_player_id\030\002 \001(\004\022\021\n\tbattle_id\030\003 \001"
-    "(\004\022\030\n\020journal_entry_id\030\004 \001(\r\022\020\n\010vow_mask"
-    "\030\005 \001(\r\022\024\n\014total_rounds\030\006 \001(\r\022\022\n\ncreated_"
-    "ms\030\007 \001(\004\022\022\n\nexpires_ms\030\010 \001(\004\022\021\n\tcard_vie"
-    "w\030\t \001(\014:e\212\222\364\001\032match_trial_challenge_card"
-    "\222\222\364\001\007card_id\332\222\364\0015owner_player_id,created"
-    "_ms,card_id;expires_ms,card_id\"\270\004\n\031Match"
-    "TacticalPuzzleRecord\022\021\n\tpuzzle_id\030\001 \001(\004\022"
-    "\030\n\020author_player_id\030\002 \001(\004\022\023\n\013author_name"
-    "\030\003 \001(\t\022\r\n\005state\030\004 \001(\r\022\025\n\rspec_revision\030\005"
-    " \001(\r\022\r\n\005title\030\006 \001(\t\022\021\n\thint_text\030\007 \001(\t\022\020"
-    "\n\010tag_mask\030\010 \001(\r\022\024\n\014spec_payload\030\t \001(\014\022\032"
-    "\n\022verified_battle_id\030\n \001(\004\022\032\n\022author_bes"
-    "t_rounds\030\013 \001(\r\022\025\n\rattempt_count\030\014 \001(\r\022\023\n"
-    "\013clear_count\030\r \001(\r\022\032\n\022global_best_rounds"
-    "\030\016 \001(\r\022\022\n\nlike_count\030\017 \001(\r\022\022\n\ncreated_ms"
-    "\030\020 \001(\004\022\024\n\014published_ms\030\021 \001(\004\022\022\n\nupdated_"
-    "ms\030\022 \001(\004:\226\001\212\222\364\001\025match_tactical_puzzle\222\222\364"
-    "\001\tpuzzle_id\332\222\364\001iauthor_player_id,updated"
-    "_ms,puzzle_id;state,like_count,clear_cou"
-    "nt,puzzle_id;state,published_ms,puzzle_i"
-    "d\"\240\002\n\036MatchTacticalPuzzleClearRecord\022\021\n\t"
-    "puzzle_id\030\001 \001(\004\022\021\n\tplayer_id\030\002 \001(\004\022\020\n\010at"
-    "tempts\030\003 \001(\r\022\017\n\007cleared\030\004 \001(\010\022\023\n\013best_ro"
-    "unds\030\005 \001(\r\022\r\n\005liked\030\006 \001(\010\022\030\n\020first_clear"
-    "ed_ms\030\007 \001(\004\022\022\n\nupdated_ms\030\010 \001(\004:c\212\222\364\001\033ma"
-    "tch_tactical_puzzle_clear\222\222\364\001\023puzzle_id,"
-    "player_id\332\222\364\001&player_id,cleared,updated_"
-    "ms,puzzle_id*\314\003\n\037MatchBattleCompletionSo"
-    "urceKind\022.\n*MATCH_BATTLE_COMPLETION_SOUR"
-    "CE_UNSPECIFIED\020\000\022(\n$MATCH_BATTLE_COMPLET"
-    "ION_SOURCE_KAFKA\020\001\022-\n)MATCH_BATTLE_COMPL"
-    "ETION_SOURCE_BATTLE_RPC\020\002\0227\n3MATCH_BATTL"
-    "E_COMPLETION_SOURCE_MATCH_DEADLINE_ABORT"
-    "\020\003\0226\n2MATCH_BATTLE_COMPLETION_SOURCE_MAT"
-    "CH_NO_ROOM_ABORT\020\004\022/\n+MATCH_BATTLE_COMPL"
-    "ETION_SOURCE_MANUAL_ABORT\020\005\022@\n<MATCH_BAT"
-    "TLE_COMPLETION_SOURCE_MATCH_REJECTED_ORI"
-    "GINAL_ABORT\020\006\022<\n8MATCH_BATTLE_COMPLETION"
-    "_SOURCE_MATCH_INSTANCE_GONE_ABORT\020\007B\rZ\013m"
-    "atch/matchb\006proto3"
+    "\004\022\014\n\004role\030\004 \001(\r\022\024\n\014starter_slot\030\005 \001(\r\022\023\n"
+    "\013player_name\030\006 \001(\t\022\017\n\007zone_id\030\007 \001(\r\022\021\n\tj"
+    "oined_ms\030\010 \001(\004\022\020\n\010class_id\030\t \001(\r\022\016\n\006gend"
+    "er\030\n \001(\r\022\025\n\rappearance_id\030\013 \001(\t:K\212\222\364\001\027ma"
+    "tch_tournament_member\222\222\364\001\023season_id,play"
+    "er_id\332\222\364\001\022squad_id,player_id\"\234\002\n\033MatchTo"
+    "urnamentInviteRecord\022\020\n\010squad_id\030\001 \001(\004\022\031"
+    "\n\021invitee_player_id\030\002 \001(\004\022\021\n\tseason_id\030\003"
+    " \001(\r\022\031\n\021inviter_player_id\030\004 \001(\004\022\r\n\005state"
+    "\030\005 \001(\r\022\022\n\ncreated_ms\030\006 \001(\004\022\022\n\nexpires_ms"
+    "\030\007 \001(\004:k\212\222\364\001\027match_tournament_invite\222\222\364\001"
+    "\032squad_id,invitee_player_id\332\222\364\001+invitee_"
+    "player_id,state,expires_ms,squad_id\"\204\010\n\032"
+    "MatchTournamentMatchRecord\022\020\n\010match_id\030\001"
+    " \001(\004\022\021\n\tseason_id\030\002 \001(\r\022\r\n\005phase\030\003 \001(\r\022\023"
+    "\n\013round_index\030\004 \001(\r\022\022\n\nslot_index\030\005 \001(\r\022"
+    "\022\n\nsquad_a_id\030\006 \001(\004\022\022\n\nsquad_b_id\030\007 \001(\004\022"
+    "\020\n\010lineup_a\030\010 \001(\014\022\020\n\010lineup_b\030\t \001(\014\022\017\n\007r"
+    "eady_a\030\n \001(\010\022\017\n\007ready_b\030\013 \001(\010\022\r\n\005state\030\014"
+    " \001(\r\022\021\n\tbattle_id\030\r \001(\004\022\027\n\017winner_squad_"
+    "id\030\016 \001(\004\022\017\n\007outcome\030\017 \001(\r\022\031\n\021featured_sp"
+    "ectate\030\020 \001(\010\022\032\n\022scheduled_start_ms\030\021 \001(\004"
+    "\022\023\n\013deadline_ms\030\022 \001(\004\022\023\n\013finished_ms\030\023 \001"
+    "(\004\022\022\n\nupdated_ms\030\024 \001(\004\022\017\n\007best_of\030\025 \001(\r\022"
+    "\032\n\022current_game_index\030\026 \001(\r\022\016\n\006wins_a\030\027 "
+    "\001(\r\022\016\n\006wins_b\030\030 \001(\r\022\037\n\027current_leyline_e"
+    "lement\030\031 \001(\r\022\030\n\020leyline_sequence\030\032 \001(\t\022 "
+    "\n\030intermission_deadline_ms\030\033 \001(\004\022\026\n\016is_t"
+    "hird_place\030\034 \001(\010\022\025\n\rmvp_player_id\030\035 \001(\004\022"
+    "\027\n\017mvp_player_name\030\036 \001(\t\022\024\n\014mvp_squad_id"
+    "\030\037 \001(\004\022\021\n\tmvp_score\030  \001(\r\022\022\n\nmvp_damage\030"
+    "! \001(\004\022\023\n\013mvp_healing\030\" \001(\004\022\024\n\014mvp_contro"
+    "ls\030# \001(\r\022\030\n\020banned_leyline_a\030$ \001(\r\022\030\n\020ba"
+    "nned_leyline_b\030% \001(\r:\313\001\212\222\364\001\026match_tourna"
+    "ment_match\222\222\364\001\010match_id\332\222\364\001\235\001season_id,p"
+    "hase,round_index,slot_index;battle_id;se"
+    "ason_id,phase,state,match_id;season_id,s"
+    "quad_a_id,squad_b_id;season_id,squad_b_i"
+    "d,squad_a_id;mvp_player_id\"\263\002\n\036MatchTour"
+    "namentMatchGameRecord\022\020\n\010match_id\030\001 \001(\004\022"
+    "\022\n\ngame_index\030\002 \001(\r\022\021\n\tseason_id\030\003 \001(\r\022\r"
+    "\n\005phase\030\004 \001(\r\022\021\n\tbattle_id\030\005 \001(\004\022\027\n\017leyl"
+    "ine_element\030\006 \001(\r\022\027\n\017winner_squad_id\030\007 \001"
+    "(\004\022\017\n\007outcome\030\010 \001(\r\022\023\n\013finished_ms\030\t \001(\004"
+    ":^\212\222\364\001\033match_tournament_match_game\222\222\364\001\023m"
+    "atch_id,game_index\332\222\364\001\023season_id,battle_"
+    "id\342\222\364\001\tbattle_id\"\320\001\n\032MatchTournamentChee"
+    "rRecord\022\021\n\tseason_id\030\001 \001(\r\022\021\n\tplayer_id\030"
+    "\002 \001(\004\022\020\n\010squad_id\030\003 \001(\004\022\020\n\010rewarded\030\004 \001("
+    "\010\022\022\n\ncreated_ms\030\005 \001(\004:T\212\222\364\001\026match_tourna"
+    "ment_cheer\222\222\364\001\023season_id,player_id\332\222\364\001\034s"
+    "eason_id,squad_id,player_id\"\361\003\n\033MatchTou"
+    "rnamentRewardRecord\022\021\n\tseason_id\030\001 \001(\r\022\021"
+    "\n\tplayer_id\030\002 \001(\004\022\021\n\ttier_kind\030\003 \001(\r\022\021\n\t"
+    "reward_id\030\004 \001(\004\022\020\n\010squad_id\030\005 \001(\004\022\022\n\nfin"
+    "al_rank\030\006 \001(\r\022\017\n\007tier_id\030\007 \001(\r\022\023\n\013gold_a"
+    "mount\030\010 \001(\004\022\023\n\013attachments\030\t \001(\014\022\022\n\ntitl"
+    "e_code\030\n \001(\t\022\022\n\nbadge_code\030\013 \001(\t\022\026\n\016deli"
+    "very_state\030\014 \001(\r\022\017\n\007mail_id\030\r \001(\004\022\022\n\ncla"
+    "imed_ms\030\016 \001(\004\022\022\n\nupdated_ms\030\017 \001(\004\022\022\n\nmai"
+    "l_title\030\020 \001(\t\022\021\n\tmail_body\030\021 \001(\t:\204\001\212\222\364\001\027"
+    "match_tournament_reward\222\222\364\001\035season_id,pl"
+    "ayer_id,tier_kind\332\222\364\001Aplayer_id,season_i"
+    "d,tier_kind;delivery_state,updated_ms,re"
+    "ward_id\"\225\003\n\037MatchTournamentPredictionRec"
+    "ord\022\021\n\tseason_id\030\001 \001(\r\022\021\n\tplayer_id\030\002 \001("
+    "\004\022\020\n\010match_id\030\003 \001(\004\022\032\n\022predicted_squad_i"
+    "d\030\004 \001(\004\022\023\n\013round_index\030\005 \001(\r\022\026\n\016is_third"
+    "_place\030\006 \001(\010\022\023\n\013player_name\030\007 \001(\t\022\024\n\014res"
+    "ult_state\030\010 \001(\r\022\025\n\rearned_points\030\t \001(\r\022\022"
+    "\n\ncreated_ms\030\n \001(\004\022\022\n\nupdated_ms\030\013 \001(\004:\206"
+    "\001\212\222\364\001\033match_tournament_prediction\222\222\364\001\034se"
+    "ason_id,player_id,match_id\332\222\364\001@season_id"
+    ",match_id,result_state;season_id,result_"
+    "state,player_id\"\334\001\n\032MatchTournamentTally"
+    "Record\022\021\n\tseason_id\030\001 \001(\r\022\022\n\ntally_kind\030"
+    "\002 \001(\r\022\022\n\nsubject_id\030\003 \001(\004\022\020\n\010shard_id\030\004 "
+    "\001(\r\022\023\n\013tally_count\030\005 \001(\003\022\022\n\nupdated_ms\030\006"
+    " \001(\004:H\212\222\364\001\026match_tournament_tally\222\222\364\001(sh"
+    "ard_id,season_id,tally_kind,subject_id\"\222"
+    "\001\n\031MatchTournamentGateRecord\022\021\n\tseason_i"
+    "d\030\001 \001(\r\022\021\n\tgate_kind\030\002 \001(\r\022\021\n\tstripe_id\030"
+    "\003 \001(\r:<\212\222\364\001\025match_tournament_gate\222\222\364\001\035st"
+    "ripe_id,season_id,gate_kind\"\266\002\n\036MatchTou"
+    "rnamentPredictorRecord\022\021\n\tseason_id\030\001 \001("
+    "\r\022\021\n\tplayer_id\030\002 \001(\004\022\023\n\013player_name\030\003 \001("
+    "\t\022\031\n\021total_predictions\030\004 \001(\r\022\021\n\thit_coun"
+    "t\030\005 \001(\r\022\024\n\014total_points\030\006 \001(\r\022\023\n\013last_hi"
+    "t_ms\030\007 \001(\004\022\021\n\tboard_key\030\010 \001(\004\022\022\n\nupdated"
+    "_ms\030\t \001(\004:Y\212\222\364\001\032match_tournament_predict"
+    "or\222\222\364\001\023season_id,player_id\332\222\364\001\035season_id"
+    ",board_key,player_id\"\265\005\n MatchJianghuDue"
+    "lInvitationRecord\022\026\n\016duel_invite_id\030\001 \001("
+    "\004\022\021\n\twrit_tier\030\002 \001(\r\022\021\n\tteam_size\030\003 \001(\r\022"
+    "\r\n\005state\030\004 \001(\r\022\035\n\025challenger_captain_id\030"
+    "\005 \001(\004\022\031\n\021target_captain_id\030\006 \001(\004\022\032\n\022chal"
+    "lenger_account\030\007 \001(\t\022\033\n\023challenger_revis"
+    "ion\030\010 \001(\004\022\026\n\016target_account\030\t \001(\t\022\027\n\017tar"
+    "get_revision\030\n \001(\004\022\017\n\007zone_id\030\013 \001(\r\022\027\n\017s"
+    "ide_a_guild_id\030\014 \001(\004\022\031\n\021side_a_guild_nam"
+    "e\030\r \001(\t\022\027\n\017side_b_guild_id\030\016 \001(\004\022\031\n\021side"
+    "_b_guild_name\030\017 \001(\t\022\027\n\017members_payload\030\020"
+    " \001(\014\022\022\n\ncreated_ms\030\021 \001(\004\022\022\n\nexpires_ms\030\022"
+    " \001(\004\022\033\n\023confirm_deadline_ms\030\023 \001(\004\022\021\n\tbat"
+    "tle_id\030\024 \001(\004\022\022\n\nupdated_ms\030\025 \001(\004:\241\001\212\222\364\001\035"
+    "match_jianghu_duel_invitation\222\222\364\001\016duel_i"
+    "nvite_id\332\222\364\001gtarget_captain_id,state,exp"
+    "ires_ms,duel_invite_id;challenger_captai"
+    "n_id,state,expires_ms,duel_invite_id\"\244\002\n"
+    "\036MatchJianghuDuelCooldownRecord\022\034\n\024chall"
+    "enger_player_id\030\001 \001(\004\022\030\n\020target_player_i"
+    "d\030\002 \001(\004\022\031\n\021cooldown_until_ms\030\003 \001(\004\022\017\n\007da"
+    "y_key\030\004 \001(\r\022\035\n\025daily_unmatched_count\030\005 \001"
+    "(\r\022\022\n\nupdated_ms\030\006 \001(\004:k\212\222\364\001\033match_jiang"
+    "hu_duel_cooldown\222\222\364\001%challenger_player_i"
+    "d,target_player_id\332\222\364\001\034challenger_player"
+    "_id,day_key\"\366\002\n\031MatchGrudgeRelationRecor"
+    "d\022\021\n\tplayer_id\030\001 \001(\004\022\026\n\016owner_revision\030\002"
+    " \001(\004\022\026\n\016peer_player_id\030\003 \001(\004\022\021\n\tpeer_nam"
+    "e\030\004 \001(\t\022\014\n\004wins\030\005 \001(\r\022\016\n\006losses\030\006 \001(\r\022\r\n"
+    "\005draws\030\007 \001(\r\022\022\n\nwin_streak\030\010 \001(\r\022\023\n\013lose"
+    "_streak\030\t \001(\r\022\026\n\016last_battle_ms\030\n \001(\004\022\021\n"
+    "\tdismissed\030\013 \001(\010:\201\001\212\222\364\001\025match_grudge_rel"
+    "ation\222\222\364\001\'player_id,owner_revision,peer_"
+    "player_id\332\222\364\0016player_id,owner_revision,l"
+    "ast_battle_ms;peer_player_id\"\335\002\n\024MatchGr"
+    "udgeLogRecord\022\021\n\tplayer_id\030\001 \001(\004\022\026\n\016owne"
+    "r_revision\030\002 \001(\004\022\026\n\016peer_player_id\030\003 \001(\004"
+    "\022\021\n\tbattle_id\030\004 \001(\004\022\030\n\020outcome_for_self\030"
+    "\005 \001(\r\022\024\n\014total_rounds\030\006 \001(\r\022\021\n\twrit_tier"
+    "\030\007 \001(\r\022\021\n\tteam_size\030\010 \001(\r\022\023\n\013finished_ms"
+    "\030\t \001(\004:\203\001\212\222\364\001\020match_grudge_log\222\222\364\0011playe"
+    "r_id,owner_revision,peer_player_id,battl"
+    "e_id\332\222\364\0013player_id,owner_revision,peer_p"
+    "layer_id,finished_ms\"j\n\030MatchGrudgeAppli"
+    "edRecord\022\021\n\tbattle_id\030\001 \001(\004\022\022\n\napplied_m"
+    "s\030\002 \001(\004:\'\212\222\364\001\024match_grudge_applied\222\222\364\001\tb"
+    "attle_id\"\300\002\n\035MatchTrialChallengeCardReco"
+    "rd\022\017\n\007card_id\030\001 \001(\004\022\027\n\017owner_player_id\030\002"
+    " \001(\004\022\021\n\tbattle_id\030\003 \001(\004\022\030\n\020journal_entry"
+    "_id\030\004 \001(\r\022\020\n\010vow_mask\030\005 \001(\r\022\024\n\014total_rou"
+    "nds\030\006 \001(\r\022\022\n\ncreated_ms\030\007 \001(\004\022\022\n\nexpires"
+    "_ms\030\010 \001(\004\022\021\n\tcard_view\030\t \001(\014:e\212\222\364\001\032match"
+    "_trial_challenge_card\222\222\364\001\007card_id\332\222\364\0015ow"
+    "ner_player_id,created_ms,card_id;expires"
+    "_ms,card_id\"\270\004\n\031MatchTacticalPuzzleRecor"
+    "d\022\021\n\tpuzzle_id\030\001 \001(\004\022\030\n\020author_player_id"
+    "\030\002 \001(\004\022\023\n\013author_name\030\003 \001(\t\022\r\n\005state\030\004 \001"
+    "(\r\022\025\n\rspec_revision\030\005 \001(\r\022\r\n\005title\030\006 \001(\t"
+    "\022\021\n\thint_text\030\007 \001(\t\022\020\n\010tag_mask\030\010 \001(\r\022\024\n"
+    "\014spec_payload\030\t \001(\014\022\032\n\022verified_battle_i"
+    "d\030\n \001(\004\022\032\n\022author_best_rounds\030\013 \001(\r\022\025\n\ra"
+    "ttempt_count\030\014 \001(\r\022\023\n\013clear_count\030\r \001(\r\022"
+    "\032\n\022global_best_rounds\030\016 \001(\r\022\022\n\nlike_coun"
+    "t\030\017 \001(\r\022\022\n\ncreated_ms\030\020 \001(\004\022\024\n\014published"
+    "_ms\030\021 \001(\004\022\022\n\nupdated_ms\030\022 \001(\004:\226\001\212\222\364\001\025mat"
+    "ch_tactical_puzzle\222\222\364\001\tpuzzle_id\332\222\364\001iaut"
+    "hor_player_id,updated_ms,puzzle_id;state"
+    ",like_count,clear_count,puzzle_id;state,"
+    "published_ms,puzzle_id\"\240\002\n\036MatchTactical"
+    "PuzzleClearRecord\022\021\n\tpuzzle_id\030\001 \001(\004\022\021\n\t"
+    "player_id\030\002 \001(\004\022\020\n\010attempts\030\003 \001(\r\022\017\n\007cle"
+    "ared\030\004 \001(\010\022\023\n\013best_rounds\030\005 \001(\r\022\r\n\005liked"
+    "\030\006 \001(\010\022\030\n\020first_cleared_ms\030\007 \001(\004\022\022\n\nupda"
+    "ted_ms\030\010 \001(\004:c\212\222\364\001\033match_tactical_puzzle"
+    "_clear\222\222\364\001\023puzzle_id,player_id\332\222\364\001&playe"
+    "r_id,cleared,updated_ms,puzzle_id*\314\003\n\037Ma"
+    "tchBattleCompletionSourceKind\022.\n*MATCH_B"
+    "ATTLE_COMPLETION_SOURCE_UNSPECIFIED\020\000\022(\n"
+    "$MATCH_BATTLE_COMPLETION_SOURCE_KAFKA\020\001\022"
+    "-\n)MATCH_BATTLE_COMPLETION_SOURCE_BATTLE"
+    "_RPC\020\002\0227\n3MATCH_BATTLE_COMPLETION_SOURCE"
+    "_MATCH_DEADLINE_ABORT\020\003\0226\n2MATCH_BATTLE_"
+    "COMPLETION_SOURCE_MATCH_NO_ROOM_ABORT\020\004\022"
+    "/\n+MATCH_BATTLE_COMPLETION_SOURCE_MANUAL"
+    "_ABORT\020\005\022@\n<MATCH_BATTLE_COMPLETION_SOUR"
+    "CE_MATCH_REJECTED_ORIGINAL_ABORT\020\006\022<\n8MA"
+    "TCH_BATTLE_COMPLETION_SOURCE_MATCH_INSTA"
+    "NCE_GONE_ABORT\020\007B\rZ\013match/matchb\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto_deps[3] = {
@@ -13543,13 +14756,13 @@ static ::absl::once_flag descriptor_table_proto_2fmatch_2fmatch_5fauthority_2epr
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto = {
     false,
     false,
-    19178,
+    20599,
     descriptor_table_protodef_proto_2fmatch_2fmatch_5fauthority_2eproto,
     "proto/match/match_authority.proto",
     &descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto_once,
     descriptor_table_proto_2fmatch_2fmatch_5fauthority_2eproto_deps,
     3,
-    53,
+    59,
     schemas,
     file_message_globals,
     TableStruct_proto_2fmatch_2fmatch_5fauthority_2eproto::offsets,
@@ -25432,9 +26645,9 @@ MatchRankedSeasonRecord::MatchRankedSeasonRecord(
                offsetof(Impl_, season_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, season_id_),
-           offsetof(Impl_, updated_ms_) -
+           offsetof(Impl_, ranked_player_count_) -
                offsetof(Impl_, season_id_) +
-               sizeof(Impl_::updated_ms_));
+               sizeof(Impl_::ranked_player_count_));
 
   // @@protoc_insertion_point(copy_constructor:match.MatchRankedSeasonRecord)
 }
@@ -25450,9 +26663,9 @@ inline void MatchRankedSeasonRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE 
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, season_id_),
            0,
-           offsetof(Impl_, updated_ms_) -
+           offsetof(Impl_, ranked_player_count_) -
                offsetof(Impl_, season_id_) +
-               sizeof(Impl_::updated_ms_));
+               sizeof(Impl_::ranked_player_count_));
 }
 MatchRankedSeasonRecord::~MatchRankedSeasonRecord() {
   // @@protoc_insertion_point(destructor:match.MatchRankedSeasonRecord)
@@ -25517,10 +26730,15 @@ PROTOBUF_NOINLINE void MatchRankedSeasonRecord::Clear() {
         reinterpret_cast<char*>(&_impl_.rollover_stage_) -
         reinterpret_cast<char*>(&_impl_.season_id_)) + sizeof(_impl_.rollover_stage_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     ::memset(&_impl_.start_ms_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.updated_ms_) -
-        reinterpret_cast<char*>(&_impl_.start_ms_)) + sizeof(_impl_.updated_ms_));
+        reinterpret_cast<char*>(&_impl_.rollover_cursor_high_) -
+        reinterpret_cast<char*>(&_impl_.start_ms_)) + sizeof(_impl_.rollover_cursor_high_));
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
+    ::memset(&_impl_.rollover_cursor_low_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.ranked_player_count_) -
+        reinterpret_cast<char*>(&_impl_.rollover_cursor_low_)) + sizeof(_impl_.ranked_player_count_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -25682,6 +26900,33 @@ PROTOBUF_NOINLINE void MatchRankedSeasonRecord::Clear() {
     }
   }
 
+  // uint64 rollover_cursor_high = 17;
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (this_._internal_rollover_cursor_high() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          17, this_._internal_rollover_cursor_high(), target);
+    }
+  }
+
+  // uint64 rollover_cursor_low = 18;
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (this_._internal_rollover_cursor_low() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          18, this_._internal_rollover_cursor_low(), target);
+    }
+  }
+
+  // uint64 ranked_player_count = 19;
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (this_._internal_ranked_player_count() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          19, this_._internal_ranked_player_count(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -25765,7 +27010,7 @@ PROTOBUF_NOINLINE void MatchRankedSeasonRecord::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint64 start_ms = 9;
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_start_ms() != 0) {
@@ -25813,6 +27058,29 @@ PROTOBUF_NOINLINE void MatchRankedSeasonRecord::Clear() {
       if (this_._internal_updated_ms() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_updated_ms());
+      }
+    }
+    // uint64 rollover_cursor_high = 17;
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+      if (this_._internal_rollover_cursor_high() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
+                                        this_._internal_rollover_cursor_high());
+      }
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
+    // uint64 rollover_cursor_low = 18;
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+      if (this_._internal_rollover_cursor_low() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
+                                        this_._internal_rollover_cursor_low());
+      }
+    }
+    // uint64 ranked_player_count = 19;
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+      if (this_._internal_ranked_player_count() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
+                                        this_._internal_ranked_player_count());
       }
     }
   }
@@ -25883,7 +27151,7 @@ void MatchRankedSeasonRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_start_ms() != 0) {
         _this->_impl_.start_ms_ = from._impl_.start_ms_;
@@ -25919,6 +27187,23 @@ void MatchRankedSeasonRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.updated_ms_ = from._impl_.updated_ms_;
       }
     }
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+      if (from._internal_rollover_cursor_high() != 0) {
+        _this->_impl_.rollover_cursor_high_ = from._impl_.rollover_cursor_high_;
+      }
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+      if (from._internal_rollover_cursor_low() != 0) {
+        _this->_impl_.rollover_cursor_low_ = from._impl_.rollover_cursor_low_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+      if (from._internal_ranked_player_count() != 0) {
+        _this->_impl_.ranked_player_count_ = from._impl_.ranked_player_count_;
+      }
+    }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
@@ -25942,14 +27227,745 @@ void MatchRankedSeasonRecord::InternalSwap(MatchRankedSeasonRecord* PROTOBUF_RES
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.season_key_, &other->_impl_.season_key_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.champion_name_, &other->_impl_.champion_name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(MatchRankedSeasonRecord, _impl_.updated_ms_)
-      + sizeof(MatchRankedSeasonRecord::_impl_.updated_ms_)
+      PROTOBUF_FIELD_OFFSET(MatchRankedSeasonRecord, _impl_.ranked_player_count_)
+      + sizeof(MatchRankedSeasonRecord::_impl_.ranked_player_count_)
       - PROTOBUF_FIELD_OFFSET(MatchRankedSeasonRecord, _impl_.season_id_)>(
           reinterpret_cast<char*>(&_impl_.season_id_),
           reinterpret_cast<char*>(&other->_impl_.season_id_));
 }
 
 ::google::protobuf::Metadata MatchRankedSeasonRecord::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+MatchRankedUnsettledRecord::MatchRankedUnsettledRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, MatchRankedUnsettledRecord_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:match.MatchRankedUnsettledRecord)
+}
+PROTOBUF_NDEBUG_INLINE MatchRankedUnsettledRecord::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+    [[maybe_unused]] const ::match::MatchRankedUnsettledRecord& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        featured_builds_(arena, from.featured_builds_) {}
+
+MatchRankedUnsettledRecord::MatchRankedUnsettledRecord(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
+    const MatchRankedUnsettledRecord& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, MatchRankedUnsettledRecord_get_class_data()) {
+
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  MatchRankedUnsettledRecord* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::memcpy(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, battle_id_),
+           reinterpret_cast<const char*>(&from._impl_) +
+               offsetof(Impl_, battle_id_),
+           offsetof(Impl_, season_id_) -
+               offsetof(Impl_, battle_id_) +
+               sizeof(Impl_::season_id_));
+
+  // @@protoc_insertion_point(copy_constructor:match.MatchRankedUnsettledRecord)
+}
+PROTOBUF_NDEBUG_INLINE MatchRankedUnsettledRecord::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0},
+        featured_builds_(arena) {}
+
+inline void MatchRankedUnsettledRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, battle_id_),
+           0,
+           offsetof(Impl_, season_id_) -
+               offsetof(Impl_, battle_id_) +
+               sizeof(Impl_::season_id_));
+}
+MatchRankedUnsettledRecord::~MatchRankedUnsettledRecord() {
+  // @@protoc_insertion_point(destructor:match.MatchRankedUnsettledRecord)
+  SharedDtor(*this);
+}
+inline void MatchRankedUnsettledRecord::SharedDtor(MessageLite& self) {
+  MatchRankedUnsettledRecord& this_ = static_cast<MatchRankedUnsettledRecord&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.featured_builds_.Destroy();
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull MatchRankedUnsettledRecord_class_data_ =
+        MatchRankedUnsettledRecord::InternalGenerateClassData_(MatchRankedUnsettledRecord_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+MatchRankedUnsettledRecord::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&MatchRankedUnsettledRecord_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(MatchRankedUnsettledRecord_class_data_.tc_table);
+  return MatchRankedUnsettledRecord_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+MatchRankedUnsettledRecord::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&MatchRankedUnsettledRecord_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&MatchRankedUnsettledRecord_globals_));
+  return MatchRankedUnsettledRecord_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const MatchRankedUnsettledRecord::ParseTableT_
+    MatchRankedUnsettledRecord::_table_ =
+        MatchRankedUnsettledRecord::InternalGenerateParseTable_(MatchRankedUnsettledRecord_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void MatchRankedUnsettledRecord::Clear() {
+// @@protoc_insertion_point(message_clear_start:match.MatchRankedUnsettledRecord)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _impl_.featured_builds_.ClearNonDefaultToEmpty();
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000006U)) {
+    ::memset(&_impl_.battle_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.season_id_) -
+        reinterpret_cast<char*>(&_impl_.battle_id_)) + sizeof(_impl_.season_id_));
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL MatchRankedUnsettledRecord::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const MatchRankedUnsettledRecord& this_ = static_cast<const MatchRankedUnsettledRecord&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL MatchRankedUnsettledRecord::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const MatchRankedUnsettledRecord& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:match.MatchRankedUnsettledRecord)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // uint64 battle_id = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (this_._internal_battle_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          1, this_._internal_battle_id(), target);
+    }
+  }
+
+  // uint32 season_id = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (this_._internal_season_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          2, this_._internal_season_id(), target);
+    }
+  }
+
+  // bytes featured_builds = 3;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (!this_._internal_featured_builds().empty()) {
+      const ::std::string& _s = this_._internal_featured_builds();
+      target = stream->WriteBytesMaybeAliased(3, _s, target);
+    }
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:match.MatchRankedUnsettledRecord)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t MatchRankedUnsettledRecord::ByteSizeLong(const MessageLite& base) {
+  const MatchRankedUnsettledRecord& this_ = static_cast<const MatchRankedUnsettledRecord&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t MatchRankedUnsettledRecord::ByteSizeLong() const {
+  const MatchRankedUnsettledRecord& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:match.MatchRankedUnsettledRecord)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
+    // bytes featured_builds = 3;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (!this_._internal_featured_builds().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::BytesSize(
+                                        this_._internal_featured_builds());
+      }
+    }
+    // uint64 battle_id = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (this_._internal_battle_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_battle_id());
+      }
+    }
+    // uint32 season_id = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (this_._internal_season_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_season_id());
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void MatchRankedUnsettledRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<MatchRankedUnsettledRecord*>(&to_msg);
+  auto& from = static_cast<const MatchRankedUnsettledRecord&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(class_specific_merge_from_start:match.MatchRankedUnsettledRecord)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (!from._internal_featured_builds().empty()) {
+        _this->_internal_set_featured_builds(from._internal_featured_builds());
+      } else {
+        if (_this->_impl_.featured_builds_.IsDefault()) {
+          _this->_internal_set_featured_builds("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (from._internal_battle_id() != 0) {
+        _this->_impl_.battle_id_ = from._impl_.battle_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (from._internal_season_id() != 0) {
+        _this->_impl_.season_id_ = from._impl_.season_id_;
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void MatchRankedUnsettledRecord::CopyFrom(const MatchRankedUnsettledRecord& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:match.MatchRankedUnsettledRecord)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void MatchRankedUnsettledRecord::InternalSwap(MatchRankedUnsettledRecord* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.featured_builds_, &other->_impl_.featured_builds_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(MatchRankedUnsettledRecord, _impl_.season_id_)
+      + sizeof(MatchRankedUnsettledRecord::_impl_.season_id_)
+      - PROTOBUF_FIELD_OFFSET(MatchRankedUnsettledRecord, _impl_.battle_id_)>(
+          reinterpret_cast<char*>(&_impl_.battle_id_),
+          reinterpret_cast<char*>(&other->_impl_.battle_id_));
+}
+
+::google::protobuf::Metadata MatchRankedUnsettledRecord::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+MatchRankedFeaturedBuildList::MatchRankedFeaturedBuildList(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, MatchRankedFeaturedBuildList_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:match.MatchRankedFeaturedBuildList)
+}
+PROTOBUF_NDEBUG_INLINE MatchRankedFeaturedBuildList::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+    [[maybe_unused]] const ::match::MatchRankedFeaturedBuildList& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        builds_ {
+          visibility, ::_pbi::InternalMetadataOffset::Build<
+              ::match::MatchRankedFeaturedBuildList,
+              PROTOBUF_FIELD_OFFSET(::match::MatchRankedFeaturedBuildList, _impl_.builds_)>()
+          , from.builds_
+        }
+     {}
+
+MatchRankedFeaturedBuildList::MatchRankedFeaturedBuildList(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
+    const MatchRankedFeaturedBuildList& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, MatchRankedFeaturedBuildList_get_class_data()) {
+
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  MatchRankedFeaturedBuildList* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+
+  // @@protoc_insertion_point(copy_constructor:match.MatchRankedFeaturedBuildList)
+}
+PROTOBUF_NDEBUG_INLINE MatchRankedFeaturedBuildList::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0},
+        builds_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::match::MatchRankedFeaturedBuildList,
+            PROTOBUF_FIELD_OFFSET(::match::MatchRankedFeaturedBuildList, _impl_.builds_)>()
+         }
+     {}
+
+inline void MatchRankedFeaturedBuildList::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+}
+MatchRankedFeaturedBuildList::~MatchRankedFeaturedBuildList() {
+  // @@protoc_insertion_point(destructor:match.MatchRankedFeaturedBuildList)
+  SharedDtor(*this);
+}
+inline void MatchRankedFeaturedBuildList::SharedDtor(MessageLite& self) {
+  MatchRankedFeaturedBuildList& this_ = static_cast<MatchRankedFeaturedBuildList&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull MatchRankedFeaturedBuildList_class_data_ =
+        MatchRankedFeaturedBuildList::InternalGenerateClassData_(MatchRankedFeaturedBuildList_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+MatchRankedFeaturedBuildList::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&MatchRankedFeaturedBuildList_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(MatchRankedFeaturedBuildList_class_data_.tc_table);
+  return MatchRankedFeaturedBuildList_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+MatchRankedFeaturedBuildList::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&MatchRankedFeaturedBuildList_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&MatchRankedFeaturedBuildList_globals_));
+  return MatchRankedFeaturedBuildList_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const MatchRankedFeaturedBuildList::ParseTableT_
+    MatchRankedFeaturedBuildList::_table_ =
+        MatchRankedFeaturedBuildList::InternalGenerateParseTable_(MatchRankedFeaturedBuildList_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void MatchRankedFeaturedBuildList::Clear() {
+// @@protoc_insertion_point(message_clear_start:match.MatchRankedFeaturedBuildList)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _impl_.builds_.Clear();
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL MatchRankedFeaturedBuildList::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const MatchRankedFeaturedBuildList& this_ = static_cast<const MatchRankedFeaturedBuildList&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL MatchRankedFeaturedBuildList::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const MatchRankedFeaturedBuildList& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:match.MatchRankedFeaturedBuildList)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // repeated .match.MatchRankedFeaturedBuildRecord builds = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    for (unsigned i = 0, n = static_cast<unsigned>(
+                             this_._internal_builds_size());
+         i < n; i++) {
+      const auto& repfield = this_._internal_builds().Get(i);
+      target =
+          ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+              1, repfield, repfield.GetCachedSize(),
+              target, stream);
+    }
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:match.MatchRankedFeaturedBuildList)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t MatchRankedFeaturedBuildList::ByteSizeLong(const MessageLite& base) {
+  const MatchRankedFeaturedBuildList& this_ = static_cast<const MatchRankedFeaturedBuildList&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t MatchRankedFeaturedBuildList::ByteSizeLong() const {
+  const MatchRankedFeaturedBuildList& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:match.MatchRankedFeaturedBuildList)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+   {
+    // repeated .match.MatchRankedFeaturedBuildRecord builds = 1;
+    cached_has_bits = this_._impl_._has_bits_[0];
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      total_size += 1UL * this_._internal_builds_size();
+      for (const auto& msg : this_._internal_builds()) {
+        total_size += ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void MatchRankedFeaturedBuildList::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<MatchRankedFeaturedBuildList*>(&to_msg);
+  auto& from = static_cast<const MatchRankedFeaturedBuildList&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  ::google::protobuf::Arena* arena = _this->GetArena();
+  // @@protoc_insertion_point(class_specific_merge_from_start:match.MatchRankedFeaturedBuildList)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _this->_internal_mutable_builds()->InternalMergeFromWithArena(
+        ::google::protobuf::MessageLite::internal_visibility(), arena,
+        from._internal_builds());
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void MatchRankedFeaturedBuildList::CopyFrom(const MatchRankedFeaturedBuildList& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:match.MatchRankedFeaturedBuildList)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void MatchRankedFeaturedBuildList::InternalSwap(MatchRankedFeaturedBuildList* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  _impl_.builds_.InternalSwap(&other->_impl_.builds_);
+}
+
+::google::protobuf::Metadata MatchRankedFeaturedBuildList::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+MatchRankedAdmissionGateRecord::MatchRankedAdmissionGateRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, MatchRankedAdmissionGateRecord_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:match.MatchRankedAdmissionGateRecord)
+}
+MatchRankedAdmissionGateRecord::MatchRankedAdmissionGateRecord(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const MatchRankedAdmissionGateRecord& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, MatchRankedAdmissionGateRecord_get_class_data()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(from._impl_) {
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+PROTOBUF_NDEBUG_INLINE MatchRankedAdmissionGateRecord::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0} {}
+
+inline void MatchRankedAdmissionGateRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, stripe_id_),
+           0,
+           offsetof(Impl_, closed_season_id_) -
+               offsetof(Impl_, stripe_id_) +
+               sizeof(Impl_::closed_season_id_));
+}
+MatchRankedAdmissionGateRecord::~MatchRankedAdmissionGateRecord() {
+  // @@protoc_insertion_point(destructor:match.MatchRankedAdmissionGateRecord)
+  SharedDtor(*this);
+}
+inline void MatchRankedAdmissionGateRecord::SharedDtor(MessageLite& self) {
+  MatchRankedAdmissionGateRecord& this_ = static_cast<MatchRankedAdmissionGateRecord&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull MatchRankedAdmissionGateRecord_class_data_ =
+        MatchRankedAdmissionGateRecord::InternalGenerateClassData_(MatchRankedAdmissionGateRecord_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+MatchRankedAdmissionGateRecord::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&MatchRankedAdmissionGateRecord_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(MatchRankedAdmissionGateRecord_class_data_.tc_table);
+  return MatchRankedAdmissionGateRecord_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+MatchRankedAdmissionGateRecord::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&MatchRankedAdmissionGateRecord_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&MatchRankedAdmissionGateRecord_globals_));
+  return MatchRankedAdmissionGateRecord_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const MatchRankedAdmissionGateRecord::ParseTableT_
+    MatchRankedAdmissionGateRecord::_table_ =
+        MatchRankedAdmissionGateRecord::InternalGenerateParseTable_(MatchRankedAdmissionGateRecord_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void MatchRankedAdmissionGateRecord::Clear() {
+// @@protoc_insertion_point(message_clear_start:match.MatchRankedAdmissionGateRecord)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    ::memset(&_impl_.stripe_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.closed_season_id_) -
+        reinterpret_cast<char*>(&_impl_.stripe_id_)) + sizeof(_impl_.closed_season_id_));
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL MatchRankedAdmissionGateRecord::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const MatchRankedAdmissionGateRecord& this_ = static_cast<const MatchRankedAdmissionGateRecord&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL MatchRankedAdmissionGateRecord::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const MatchRankedAdmissionGateRecord& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:match.MatchRankedAdmissionGateRecord)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // uint32 stripe_id = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (this_._internal_stripe_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          1, this_._internal_stripe_id(), target);
+    }
+  }
+
+  // uint32 closed_season_id = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (this_._internal_closed_season_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          2, this_._internal_closed_season_id(), target);
+    }
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:match.MatchRankedAdmissionGateRecord)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t MatchRankedAdmissionGateRecord::ByteSizeLong(const MessageLite& base) {
+  const MatchRankedAdmissionGateRecord& this_ = static_cast<const MatchRankedAdmissionGateRecord&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t MatchRankedAdmissionGateRecord::ByteSizeLong() const {
+  const MatchRankedAdmissionGateRecord& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:match.MatchRankedAdmissionGateRecord)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    // uint32 stripe_id = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (this_._internal_stripe_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_stripe_id());
+      }
+    }
+    // uint32 closed_season_id = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (this_._internal_closed_season_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_closed_season_id());
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void MatchRankedAdmissionGateRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<MatchRankedAdmissionGateRecord*>(&to_msg);
+  auto& from = static_cast<const MatchRankedAdmissionGateRecord&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(class_specific_merge_from_start:match.MatchRankedAdmissionGateRecord)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (from._internal_stripe_id() != 0) {
+        _this->_impl_.stripe_id_ = from._impl_.stripe_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (from._internal_closed_season_id() != 0) {
+        _this->_impl_.closed_season_id_ = from._impl_.closed_season_id_;
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void MatchRankedAdmissionGateRecord::CopyFrom(const MatchRankedAdmissionGateRecord& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:match.MatchRankedAdmissionGateRecord)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void MatchRankedAdmissionGateRecord::InternalSwap(MatchRankedAdmissionGateRecord* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(MatchRankedAdmissionGateRecord, _impl_.closed_season_id_)
+      + sizeof(MatchRankedAdmissionGateRecord::_impl_.closed_season_id_)
+      - PROTOBUF_FIELD_OFFSET(MatchRankedAdmissionGateRecord, _impl_.stripe_id_)>(
+          reinterpret_cast<char*>(&_impl_.stripe_id_),
+          reinterpret_cast<char*>(&other->_impl_.stripe_id_));
+}
+
+::google::protobuf::Metadata MatchRankedAdmissionGateRecord::GetMetadata() const {
   return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
 }
 // ===================================================================
@@ -26390,7 +28406,11 @@ PROTOBUF_NOINLINE void MatchRankedPlayerSeasonRecord::Clear() {
         reinterpret_cast<char*>(&_impl_.updated_ms_) -
         reinterpret_cast<char*>(&_impl_.wins_)) + sizeof(_impl_.updated_ms_));
   }
-  _impl_.best_win_streak_ = 0u;
+  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
+    ::memset(&_impl_.rank_achieved_ms_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.best_win_streak_) -
+        reinterpret_cast<char*>(&_impl_.rank_achieved_ms_)) + sizeof(_impl_.best_win_streak_));
+  }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -26559,11 +28579,29 @@ PROTOBUF_NOINLINE void MatchRankedPlayerSeasonRecord::Clear() {
   }
 
   // uint32 best_win_streak = 17;
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
     if (this_._internal_best_win_streak() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
           17, this_._internal_best_win_streak(), target);
+    }
+  }
+
+  // uint64 rank_achieved_ms = 18;
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (this_._internal_rank_achieved_ms() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          18, this_._internal_rank_achieved_ms(), target);
+    }
+  }
+
+  // uint64 standing_key = 19;
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (this_._internal_standing_key() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          19, this_._internal_standing_key(), target);
     }
   }
 
@@ -26707,9 +28745,23 @@ PROTOBUF_NOINLINE void MatchRankedPlayerSeasonRecord::Clear() {
       }
     }
   }
-   {
-    // uint32 best_win_streak = 17;
+  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
+    // uint64 rank_achieved_ms = 18;
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+      if (this_._internal_rank_achieved_ms() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
+                                        this_._internal_rank_achieved_ms());
+      }
+    }
+    // uint64 standing_key = 19;
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+      if (this_._internal_standing_key() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
+                                        this_._internal_standing_key());
+      }
+    }
+    // uint32 best_win_streak = 17;
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (this_._internal_best_win_streak() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_best_win_streak());
@@ -26817,9 +28869,21 @@ void MatchRankedPlayerSeasonRecord::MergeImpl(::google::protobuf::MessageLite& t
       }
     }
   }
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
-    if (from._internal_best_win_streak() != 0) {
-      _this->_impl_.best_win_streak_ = from._impl_.best_win_streak_;
+  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+      if (from._internal_rank_achieved_ms() != 0) {
+        _this->_impl_.rank_achieved_ms_ = from._impl_.rank_achieved_ms_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+      if (from._internal_standing_key() != 0) {
+        _this->_impl_.standing_key_ = from._impl_.standing_key_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+      if (from._internal_best_win_streak() != 0) {
+        _this->_impl_.best_win_streak_ = from._impl_.best_win_streak_;
+      }
     }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
@@ -27556,9 +29620,9 @@ MatchRankedRivalryRecord::MatchRankedRivalryRecord(
                offsetof(Impl_, player_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, player_id_),
-           offsetof(Impl_, last_outcome_) -
+           offsetof(Impl_, updated_ms_) -
                offsetof(Impl_, player_id_) +
-               sizeof(Impl_::last_outcome_));
+               sizeof(Impl_::updated_ms_));
 
   // @@protoc_insertion_point(copy_constructor:match.MatchRankedRivalryRecord)
 }
@@ -27573,9 +29637,9 @@ inline void MatchRankedRivalryRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, player_id_),
            0,
-           offsetof(Impl_, last_outcome_) -
+           offsetof(Impl_, updated_ms_) -
                offsetof(Impl_, player_id_) +
-               sizeof(Impl_::last_outcome_));
+               sizeof(Impl_::updated_ms_));
 }
 MatchRankedRivalryRecord::~MatchRankedRivalryRecord() {
   // @@protoc_insertion_point(destructor:match.MatchRankedRivalryRecord)
@@ -27634,10 +29698,10 @@ PROTOBUF_NOINLINE void MatchRankedRivalryRecord::Clear() {
         reinterpret_cast<char*>(&_impl_.last_battle_id_) -
         reinterpret_cast<char*>(&_impl_.player_id_)) + sizeof(_impl_.last_battle_id_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
-    ::memset(&_impl_.updated_ms_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.last_outcome_) -
-        reinterpret_cast<char*>(&_impl_.updated_ms_)) + sizeof(_impl_.last_outcome_));
+  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
+    ::memset(&_impl_.last_outcome_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.updated_ms_) -
+        reinterpret_cast<char*>(&_impl_.last_outcome_)) + sizeof(_impl_.updated_ms_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -27727,7 +29791,7 @@ PROTOBUF_NOINLINE void MatchRankedRivalryRecord::Clear() {
   }
 
   // uint32 last_outcome = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_last_outcome() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -27745,11 +29809,20 @@ PROTOBUF_NOINLINE void MatchRankedRivalryRecord::Clear() {
   }
 
   // uint64 updated_ms = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_updated_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
           10, this_._internal_updated_ms(), target);
+    }
+  }
+
+  // uint32 decided_battles = 11;
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (this_._internal_decided_battles() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          11, this_._internal_decided_battles(), target);
     }
   }
 
@@ -27836,19 +29909,26 @@ PROTOBUF_NOINLINE void MatchRankedRivalryRecord::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
-    // uint64 updated_ms = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-      if (this_._internal_updated_ms() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
-            this_._internal_updated_ms());
-      }
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
     // uint32 last_outcome = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_last_outcome() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_last_outcome());
+      }
+    }
+    // uint32 decided_battles = 11;
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+      if (this_._internal_decided_battles() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_decided_battles());
+      }
+    }
+    // uint64 updated_ms = 10;
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+      if (this_._internal_updated_ms() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_updated_ms());
       }
     }
   }
@@ -27915,15 +29995,20 @@ void MatchRankedRivalryRecord::MergeImpl(::google::protobuf::MessageLite& to_msg
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-      if (from._internal_updated_ms() != 0) {
-        _this->_impl_.updated_ms_ = from._impl_.updated_ms_;
+      if (from._internal_last_outcome() != 0) {
+        _this->_impl_.last_outcome_ = from._impl_.last_outcome_;
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000200U)) {
-      if (from._internal_last_outcome() != 0) {
-        _this->_impl_.last_outcome_ = from._impl_.last_outcome_;
+      if (from._internal_decided_battles() != 0) {
+        _this->_impl_.decided_battles_ = from._impl_.decided_battles_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+      if (from._internal_updated_ms() != 0) {
+        _this->_impl_.updated_ms_ = from._impl_.updated_ms_;
       }
     }
   }
@@ -27948,8 +30033,8 @@ void MatchRankedRivalryRecord::InternalSwap(MatchRankedRivalryRecord* PROTOBUF_R
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.opponent_name_, &other->_impl_.opponent_name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(MatchRankedRivalryRecord, _impl_.last_outcome_)
-      + sizeof(MatchRankedRivalryRecord::_impl_.last_outcome_)
+      PROTOBUF_FIELD_OFFSET(MatchRankedRivalryRecord, _impl_.updated_ms_)
+      + sizeof(MatchRankedRivalryRecord::_impl_.updated_ms_)
       - PROTOBUF_FIELD_OFFSET(MatchRankedRivalryRecord, _impl_.player_id_)>(
           reinterpret_cast<char*>(&_impl_.player_id_),
           reinterpret_cast<char*>(&other->_impl_.player_id_));
@@ -28615,9 +30700,9 @@ MatchTournamentSeasonRecord::MatchTournamentSeasonRecord(
                offsetof(Impl_, season_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, season_id_),
-           offsetof(Impl_, champion_honor_bits_) -
+           offsetof(Impl_, settle_cursor_player_id_) -
                offsetof(Impl_, season_id_) +
-               sizeof(Impl_::champion_honor_bits_));
+               sizeof(Impl_::settle_cursor_player_id_));
 
   // @@protoc_insertion_point(copy_constructor:match.MatchTournamentSeasonRecord)
 }
@@ -28637,9 +30722,9 @@ inline void MatchTournamentSeasonRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLA
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, season_id_),
            0,
-           offsetof(Impl_, champion_honor_bits_) -
+           offsetof(Impl_, settle_cursor_player_id_) -
                offsetof(Impl_, season_id_) +
-               sizeof(Impl_::champion_honor_bits_));
+               sizeof(Impl_::settle_cursor_player_id_));
 }
 MatchTournamentSeasonRecord::~MatchTournamentSeasonRecord() {
   // @@protoc_insertion_point(destructor:match.MatchTournamentSeasonRecord)
@@ -28730,10 +30815,10 @@ PROTOBUF_NOINLINE void MatchTournamentSeasonRecord::Clear() {
         reinterpret_cast<char*>(&_impl_.final_mvp_player_id_) -
         reinterpret_cast<char*>(&_impl_.knockout_team_count_)) + sizeof(_impl_.final_mvp_player_id_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x03000000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x1f000000U)) {
     ::memset(&_impl_.final_mvp_score_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.champion_honor_bits_) -
-        reinterpret_cast<char*>(&_impl_.final_mvp_score_)) + sizeof(_impl_.champion_honor_bits_));
+        reinterpret_cast<char*>(&_impl_.settle_cursor_player_id_) -
+        reinterpret_cast<char*>(&_impl_.final_mvp_score_)) + sizeof(_impl_.settle_cursor_player_id_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -28996,6 +31081,33 @@ PROTOBUF_NOINLINE void MatchTournamentSeasonRecord::Clear() {
     }
   }
 
+  // uint32 knockout_ranked_count = 29;
+  if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+    if (this_._internal_knockout_ranked_count() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          29, this_._internal_knockout_ranked_count(), target);
+    }
+  }
+
+  // uint32 settle_step = 30;
+  if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+    if (this_._internal_settle_step() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          30, this_._internal_settle_step(), target);
+    }
+  }
+
+  // uint64 settle_cursor_player_id = 31;
+  if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+    if (this_._internal_settle_cursor_player_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          31, this_._internal_settle_cursor_player_id(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -29195,7 +31307,7 @@ PROTOBUF_NOINLINE void MatchTournamentSeasonRecord::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x03000000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x1f000000U)) {
     // uint32 final_mvp_score = 27;
     if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (this_._internal_final_mvp_score() != 0) {
@@ -29208,6 +31320,27 @@ PROTOBUF_NOINLINE void MatchTournamentSeasonRecord::Clear() {
       if (this_._internal_champion_honor_bits() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_champion_honor_bits());
+      }
+    }
+    // uint32 knockout_ranked_count = 29;
+    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+      if (this_._internal_knockout_ranked_count() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_knockout_ranked_count());
+      }
+    }
+    // uint32 settle_step = 30;
+    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+      if (this_._internal_settle_step() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_settle_step());
+      }
+    }
+    // uint64 settle_cursor_player_id = 31;
+    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+      if (this_._internal_settle_cursor_player_id() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
+                                        this_._internal_settle_cursor_player_id());
       }
     }
   }
@@ -29378,7 +31511,7 @@ void MatchTournamentSeasonRecord::MergeImpl(::google::protobuf::MessageLite& to_
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x03000000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x1f000000U)) {
     if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (from._internal_final_mvp_score() != 0) {
         _this->_impl_.final_mvp_score_ = from._impl_.final_mvp_score_;
@@ -29387,6 +31520,21 @@ void MatchTournamentSeasonRecord::MergeImpl(::google::protobuf::MessageLite& to_
     if (CheckHasBit(cached_has_bits, 0x02000000U)) {
       if (from._internal_champion_honor_bits() != 0) {
         _this->_impl_.champion_honor_bits_ = from._impl_.champion_honor_bits_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+      if (from._internal_knockout_ranked_count() != 0) {
+        _this->_impl_.knockout_ranked_count_ = from._impl_.knockout_ranked_count_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+      if (from._internal_settle_step() != 0) {
+        _this->_impl_.settle_step_ = from._impl_.settle_step_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+      if (from._internal_settle_cursor_player_id() != 0) {
+        _this->_impl_.settle_cursor_player_id_ = from._impl_.settle_cursor_player_id_;
       }
     }
   }
@@ -29416,8 +31564,8 @@ void MatchTournamentSeasonRecord::InternalSwap(MatchTournamentSeasonRecord* PROT
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.third_place_squad_name_, &other->_impl_.third_place_squad_name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.final_mvp_player_name_, &other->_impl_.final_mvp_player_name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(MatchTournamentSeasonRecord, _impl_.champion_honor_bits_)
-      + sizeof(MatchTournamentSeasonRecord::_impl_.champion_honor_bits_)
+      PROTOBUF_FIELD_OFFSET(MatchTournamentSeasonRecord, _impl_.settle_cursor_player_id_)
+      + sizeof(MatchTournamentSeasonRecord::_impl_.settle_cursor_player_id_)
       - PROTOBUF_FIELD_OFFSET(MatchTournamentSeasonRecord, _impl_.season_id_)>(
           reinterpret_cast<char*>(&_impl_.season_id_),
           reinterpret_cast<char*>(&other->_impl_.season_id_));
@@ -29686,9 +31834,9 @@ MatchTournamentSquadRecord::MatchTournamentSquadRecord(
                offsetof(Impl_, squad_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, squad_id_),
-           offsetof(Impl_, honor_bits_) -
+           offsetof(Impl_, standings_key_) -
                offsetof(Impl_, squad_id_) +
-               sizeof(Impl_::honor_bits_));
+               sizeof(Impl_::standings_key_));
 
   // @@protoc_insertion_point(copy_constructor:match.MatchTournamentSquadRecord)
 }
@@ -29704,9 +31852,9 @@ inline void MatchTournamentSquadRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLAB
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, squad_id_),
            0,
-           offsetof(Impl_, honor_bits_) -
+           offsetof(Impl_, standings_key_) -
                offsetof(Impl_, squad_id_) +
-               sizeof(Impl_::honor_bits_));
+               sizeof(Impl_::standings_key_));
 }
 MatchTournamentSquadRecord::~MatchTournamentSquadRecord() {
   // @@protoc_insertion_point(destructor:match.MatchTournamentSquadRecord)
@@ -29773,13 +31921,13 @@ PROTOBUF_NOINLINE void MatchTournamentSquadRecord::Clear() {
   }
   if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     ::memset(&_impl_.qualifier_played_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.cheer_count_) -
-        reinterpret_cast<char*>(&_impl_.qualifier_played_)) + sizeof(_impl_.cheer_count_));
+        reinterpret_cast<char*>(&_impl_.updated_ms_) -
+        reinterpret_cast<char*>(&_impl_.qualifier_played_)) + sizeof(_impl_.updated_ms_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
     ::memset(&_impl_.emblem_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.honor_bits_) -
-        reinterpret_cast<char*>(&_impl_.emblem_id_)) + sizeof(_impl_.honor_bits_));
+        reinterpret_cast<char*>(&_impl_.standings_key_) -
+        reinterpret_cast<char*>(&_impl_.emblem_id_)) + sizeof(_impl_.standings_key_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -29932,15 +32080,6 @@ PROTOBUF_NOINLINE void MatchTournamentSquadRecord::Clear() {
     }
   }
 
-  // uint32 cheer_count = 15;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
-    if (this_._internal_cheer_count() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
-          15, this_._internal_cheer_count(), target);
-    }
-  }
-
   // uint64 registered_ms = 16;
   if (CheckHasBit(cached_has_bits, 0x00004000U)) {
     if (this_._internal_registered_ms() != 0) {
@@ -29951,7 +32090,7 @@ PROTOBUF_NOINLINE void MatchTournamentSquadRecord::Clear() {
   }
 
   // uint64 updated_ms = 17;
-  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
     if (this_._internal_updated_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -29969,11 +32108,20 @@ PROTOBUF_NOINLINE void MatchTournamentSquadRecord::Clear() {
   }
 
   // uint32 honor_bits = 19;
-  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
     if (this_._internal_honor_bits() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
           19, this_._internal_honor_bits(), target);
+    }
+  }
+
+  // uint64 standings_key = 20;
+  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (this_._internal_standings_key() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          20, this_._internal_standings_key(), target);
     }
   }
 
@@ -30110,11 +32258,11 @@ PROTOBUF_NOINLINE void MatchTournamentSquadRecord::Clear() {
                                         this_._internal_registered_ms());
       }
     }
-    // uint32 cheer_count = 15;
+    // uint64 updated_ms = 17;
     if (CheckHasBit(cached_has_bits, 0x00008000U)) {
-      if (this_._internal_cheer_count() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
-            this_._internal_cheer_count());
+      if (this_._internal_updated_ms() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
+                                        this_._internal_updated_ms());
       }
     }
   }
@@ -30126,18 +32274,18 @@ PROTOBUF_NOINLINE void MatchTournamentSquadRecord::Clear() {
                                         this_._internal_emblem_id());
       }
     }
-    // uint64 updated_ms = 17;
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
-      if (this_._internal_updated_ms() != 0) {
-        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
-                                        this_._internal_updated_ms());
-      }
-    }
     // uint32 honor_bits = 19;
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (this_._internal_honor_bits() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_honor_bits());
+      }
+    }
+    // uint64 standings_key = 20;
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+      if (this_._internal_standings_key() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
+                                        this_._internal_standings_key());
       }
     }
   }
@@ -30245,8 +32393,8 @@ void MatchTournamentSquadRecord::MergeImpl(::google::protobuf::MessageLite& to_m
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00008000U)) {
-      if (from._internal_cheer_count() != 0) {
-        _this->_impl_.cheer_count_ = from._impl_.cheer_count_;
+      if (from._internal_updated_ms() != 0) {
+        _this->_impl_.updated_ms_ = from._impl_.updated_ms_;
       }
     }
   }
@@ -30257,13 +32405,13 @@ void MatchTournamentSquadRecord::MergeImpl(::google::protobuf::MessageLite& to_m
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00020000U)) {
-      if (from._internal_updated_ms() != 0) {
-        _this->_impl_.updated_ms_ = from._impl_.updated_ms_;
+      if (from._internal_honor_bits() != 0) {
+        _this->_impl_.honor_bits_ = from._impl_.honor_bits_;
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00040000U)) {
-      if (from._internal_honor_bits() != 0) {
-        _this->_impl_.honor_bits_ = from._impl_.honor_bits_;
+      if (from._internal_standings_key() != 0) {
+        _this->_impl_.standings_key_ = from._impl_.standings_key_;
       }
     }
   }
@@ -30289,8 +32437,8 @@ void MatchTournamentSquadRecord::InternalSwap(MatchTournamentSquadRecord* PROTOB
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_norm_, &other->_impl_.name_norm_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_.honor_bits_)
-      + sizeof(MatchTournamentSquadRecord::_impl_.honor_bits_)
+      PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_.standings_key_)
+      + sizeof(MatchTournamentSquadRecord::_impl_.standings_key_)
       - PROTOBUF_FIELD_OFFSET(MatchTournamentSquadRecord, _impl_.squad_id_)>(
           reinterpret_cast<char*>(&_impl_.squad_id_),
           reinterpret_cast<char*>(&other->_impl_.squad_id_));
@@ -33938,6 +36086,979 @@ void MatchTournamentPredictionRecord::InternalSwap(MatchTournamentPredictionReco
 }
 
 ::google::protobuf::Metadata MatchTournamentPredictionRecord::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+MatchTournamentTallyRecord::MatchTournamentTallyRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, MatchTournamentTallyRecord_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:match.MatchTournamentTallyRecord)
+}
+MatchTournamentTallyRecord::MatchTournamentTallyRecord(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const MatchTournamentTallyRecord& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, MatchTournamentTallyRecord_get_class_data()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(from._impl_) {
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+PROTOBUF_NDEBUG_INLINE MatchTournamentTallyRecord::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0} {}
+
+inline void MatchTournamentTallyRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, season_id_),
+           0,
+           offsetof(Impl_, shard_id_) -
+               offsetof(Impl_, season_id_) +
+               sizeof(Impl_::shard_id_));
+}
+MatchTournamentTallyRecord::~MatchTournamentTallyRecord() {
+  // @@protoc_insertion_point(destructor:match.MatchTournamentTallyRecord)
+  SharedDtor(*this);
+}
+inline void MatchTournamentTallyRecord::SharedDtor(MessageLite& self) {
+  MatchTournamentTallyRecord& this_ = static_cast<MatchTournamentTallyRecord&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull MatchTournamentTallyRecord_class_data_ =
+        MatchTournamentTallyRecord::InternalGenerateClassData_(MatchTournamentTallyRecord_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+MatchTournamentTallyRecord::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&MatchTournamentTallyRecord_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(MatchTournamentTallyRecord_class_data_.tc_table);
+  return MatchTournamentTallyRecord_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+MatchTournamentTallyRecord::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&MatchTournamentTallyRecord_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&MatchTournamentTallyRecord_globals_));
+  return MatchTournamentTallyRecord_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const MatchTournamentTallyRecord::ParseTableT_
+    MatchTournamentTallyRecord::_table_ =
+        MatchTournamentTallyRecord::InternalGenerateParseTable_(MatchTournamentTallyRecord_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void MatchTournamentTallyRecord::Clear() {
+// @@protoc_insertion_point(message_clear_start:match.MatchTournamentTallyRecord)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+    ::memset(&_impl_.season_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.shard_id_) -
+        reinterpret_cast<char*>(&_impl_.season_id_)) + sizeof(_impl_.shard_id_));
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL MatchTournamentTallyRecord::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const MatchTournamentTallyRecord& this_ = static_cast<const MatchTournamentTallyRecord&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL MatchTournamentTallyRecord::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const MatchTournamentTallyRecord& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:match.MatchTournamentTallyRecord)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // uint32 season_id = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (this_._internal_season_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          1, this_._internal_season_id(), target);
+    }
+  }
+
+  // uint32 tally_kind = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (this_._internal_tally_kind() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          2, this_._internal_tally_kind(), target);
+    }
+  }
+
+  // uint64 subject_id = 3;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (this_._internal_subject_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          3, this_._internal_subject_id(), target);
+    }
+  }
+
+  // uint32 shard_id = 4;
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (this_._internal_shard_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          4, this_._internal_shard_id(), target);
+    }
+  }
+
+  // int64 tally_count = 5;
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (this_._internal_tally_count() != 0) {
+      target =
+          ::google::protobuf::internal::WireFormatLite::WriteInt64ToArrayWithField<5>(
+              stream, this_._internal_tally_count(), target);
+    }
+  }
+
+  // uint64 updated_ms = 6;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (this_._internal_updated_ms() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          6, this_._internal_updated_ms(), target);
+    }
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:match.MatchTournamentTallyRecord)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t MatchTournamentTallyRecord::ByteSizeLong(const MessageLite& base) {
+  const MatchTournamentTallyRecord& this_ = static_cast<const MatchTournamentTallyRecord&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t MatchTournamentTallyRecord::ByteSizeLong() const {
+  const MatchTournamentTallyRecord& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:match.MatchTournamentTallyRecord)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+    // uint32 season_id = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (this_._internal_season_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_season_id());
+      }
+    }
+    // uint32 tally_kind = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (this_._internal_tally_kind() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_tally_kind());
+      }
+    }
+    // uint64 subject_id = 3;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (this_._internal_subject_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_subject_id());
+      }
+    }
+    // int64 tally_count = 5;
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (this_._internal_tally_count() != 0) {
+        total_size += ::_pbi::WireFormatLite::Int64SizePlusOne(
+            this_._internal_tally_count());
+      }
+    }
+    // uint64 updated_ms = 6;
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (this_._internal_updated_ms() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_updated_ms());
+      }
+    }
+    // uint32 shard_id = 4;
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (this_._internal_shard_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_shard_id());
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void MatchTournamentTallyRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<MatchTournamentTallyRecord*>(&to_msg);
+  auto& from = static_cast<const MatchTournamentTallyRecord&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(class_specific_merge_from_start:match.MatchTournamentTallyRecord)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (from._internal_season_id() != 0) {
+        _this->_impl_.season_id_ = from._impl_.season_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (from._internal_tally_kind() != 0) {
+        _this->_impl_.tally_kind_ = from._impl_.tally_kind_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (from._internal_subject_id() != 0) {
+        _this->_impl_.subject_id_ = from._impl_.subject_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (from._internal_tally_count() != 0) {
+        _this->_impl_.tally_count_ = from._impl_.tally_count_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (from._internal_updated_ms() != 0) {
+        _this->_impl_.updated_ms_ = from._impl_.updated_ms_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (from._internal_shard_id() != 0) {
+        _this->_impl_.shard_id_ = from._impl_.shard_id_;
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void MatchTournamentTallyRecord::CopyFrom(const MatchTournamentTallyRecord& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:match.MatchTournamentTallyRecord)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void MatchTournamentTallyRecord::InternalSwap(MatchTournamentTallyRecord* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(MatchTournamentTallyRecord, _impl_.shard_id_)
+      + sizeof(MatchTournamentTallyRecord::_impl_.shard_id_)
+      - PROTOBUF_FIELD_OFFSET(MatchTournamentTallyRecord, _impl_.season_id_)>(
+          reinterpret_cast<char*>(&_impl_.season_id_),
+          reinterpret_cast<char*>(&other->_impl_.season_id_));
+}
+
+::google::protobuf::Metadata MatchTournamentTallyRecord::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+MatchTournamentGateRecord::MatchTournamentGateRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, MatchTournamentGateRecord_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:match.MatchTournamentGateRecord)
+}
+MatchTournamentGateRecord::MatchTournamentGateRecord(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const MatchTournamentGateRecord& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, MatchTournamentGateRecord_get_class_data()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(from._impl_) {
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+PROTOBUF_NDEBUG_INLINE MatchTournamentGateRecord::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0} {}
+
+inline void MatchTournamentGateRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, season_id_),
+           0,
+           offsetof(Impl_, stripe_id_) -
+               offsetof(Impl_, season_id_) +
+               sizeof(Impl_::stripe_id_));
+}
+MatchTournamentGateRecord::~MatchTournamentGateRecord() {
+  // @@protoc_insertion_point(destructor:match.MatchTournamentGateRecord)
+  SharedDtor(*this);
+}
+inline void MatchTournamentGateRecord::SharedDtor(MessageLite& self) {
+  MatchTournamentGateRecord& this_ = static_cast<MatchTournamentGateRecord&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull MatchTournamentGateRecord_class_data_ =
+        MatchTournamentGateRecord::InternalGenerateClassData_(MatchTournamentGateRecord_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+MatchTournamentGateRecord::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&MatchTournamentGateRecord_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(MatchTournamentGateRecord_class_data_.tc_table);
+  return MatchTournamentGateRecord_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+MatchTournamentGateRecord::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&MatchTournamentGateRecord_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&MatchTournamentGateRecord_globals_));
+  return MatchTournamentGateRecord_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const MatchTournamentGateRecord::ParseTableT_
+    MatchTournamentGateRecord::_table_ =
+        MatchTournamentGateRecord::InternalGenerateParseTable_(MatchTournamentGateRecord_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void MatchTournamentGateRecord::Clear() {
+// @@protoc_insertion_point(message_clear_start:match.MatchTournamentGateRecord)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
+    ::memset(&_impl_.season_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.stripe_id_) -
+        reinterpret_cast<char*>(&_impl_.season_id_)) + sizeof(_impl_.stripe_id_));
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL MatchTournamentGateRecord::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const MatchTournamentGateRecord& this_ = static_cast<const MatchTournamentGateRecord&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL MatchTournamentGateRecord::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const MatchTournamentGateRecord& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:match.MatchTournamentGateRecord)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // uint32 season_id = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (this_._internal_season_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          1, this_._internal_season_id(), target);
+    }
+  }
+
+  // uint32 gate_kind = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (this_._internal_gate_kind() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          2, this_._internal_gate_kind(), target);
+    }
+  }
+
+  // uint32 stripe_id = 3;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (this_._internal_stripe_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          3, this_._internal_stripe_id(), target);
+    }
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:match.MatchTournamentGateRecord)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t MatchTournamentGateRecord::ByteSizeLong(const MessageLite& base) {
+  const MatchTournamentGateRecord& this_ = static_cast<const MatchTournamentGateRecord&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t MatchTournamentGateRecord::ByteSizeLong() const {
+  const MatchTournamentGateRecord& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:match.MatchTournamentGateRecord)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
+    // uint32 season_id = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (this_._internal_season_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_season_id());
+      }
+    }
+    // uint32 gate_kind = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (this_._internal_gate_kind() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_gate_kind());
+      }
+    }
+    // uint32 stripe_id = 3;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (this_._internal_stripe_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_stripe_id());
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void MatchTournamentGateRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<MatchTournamentGateRecord*>(&to_msg);
+  auto& from = static_cast<const MatchTournamentGateRecord&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(class_specific_merge_from_start:match.MatchTournamentGateRecord)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (from._internal_season_id() != 0) {
+        _this->_impl_.season_id_ = from._impl_.season_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (from._internal_gate_kind() != 0) {
+        _this->_impl_.gate_kind_ = from._impl_.gate_kind_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (from._internal_stripe_id() != 0) {
+        _this->_impl_.stripe_id_ = from._impl_.stripe_id_;
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void MatchTournamentGateRecord::CopyFrom(const MatchTournamentGateRecord& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:match.MatchTournamentGateRecord)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void MatchTournamentGateRecord::InternalSwap(MatchTournamentGateRecord* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(MatchTournamentGateRecord, _impl_.stripe_id_)
+      + sizeof(MatchTournamentGateRecord::_impl_.stripe_id_)
+      - PROTOBUF_FIELD_OFFSET(MatchTournamentGateRecord, _impl_.season_id_)>(
+          reinterpret_cast<char*>(&_impl_.season_id_),
+          reinterpret_cast<char*>(&other->_impl_.season_id_));
+}
+
+::google::protobuf::Metadata MatchTournamentGateRecord::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+MatchTournamentPredictorRecord::MatchTournamentPredictorRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, MatchTournamentPredictorRecord_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:match.MatchTournamentPredictorRecord)
+}
+PROTOBUF_NDEBUG_INLINE MatchTournamentPredictorRecord::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+    [[maybe_unused]] const ::match::MatchTournamentPredictorRecord& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        player_name_(arena, from.player_name_) {}
+
+MatchTournamentPredictorRecord::MatchTournamentPredictorRecord(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
+    const MatchTournamentPredictorRecord& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, MatchTournamentPredictorRecord_get_class_data()) {
+
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  MatchTournamentPredictorRecord* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::memcpy(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, player_id_),
+           reinterpret_cast<const char*>(&from._impl_) +
+               offsetof(Impl_, player_id_),
+           offsetof(Impl_, updated_ms_) -
+               offsetof(Impl_, player_id_) +
+               sizeof(Impl_::updated_ms_));
+
+  // @@protoc_insertion_point(copy_constructor:match.MatchTournamentPredictorRecord)
+}
+PROTOBUF_NDEBUG_INLINE MatchTournamentPredictorRecord::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0},
+        player_name_(arena) {}
+
+inline void MatchTournamentPredictorRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, player_id_),
+           0,
+           offsetof(Impl_, updated_ms_) -
+               offsetof(Impl_, player_id_) +
+               sizeof(Impl_::updated_ms_));
+}
+MatchTournamentPredictorRecord::~MatchTournamentPredictorRecord() {
+  // @@protoc_insertion_point(destructor:match.MatchTournamentPredictorRecord)
+  SharedDtor(*this);
+}
+inline void MatchTournamentPredictorRecord::SharedDtor(MessageLite& self) {
+  MatchTournamentPredictorRecord& this_ = static_cast<MatchTournamentPredictorRecord&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.player_name_.Destroy();
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull MatchTournamentPredictorRecord_class_data_ =
+        MatchTournamentPredictorRecord::InternalGenerateClassData_(MatchTournamentPredictorRecord_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+MatchTournamentPredictorRecord::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&MatchTournamentPredictorRecord_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(MatchTournamentPredictorRecord_class_data_.tc_table);
+  return MatchTournamentPredictorRecord_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+MatchTournamentPredictorRecord::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&MatchTournamentPredictorRecord_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&MatchTournamentPredictorRecord_globals_));
+  return MatchTournamentPredictorRecord_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const MatchTournamentPredictorRecord::ParseTableT_
+    MatchTournamentPredictorRecord::_table_ =
+        MatchTournamentPredictorRecord::InternalGenerateParseTable_(MatchTournamentPredictorRecord_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void MatchTournamentPredictorRecord::Clear() {
+// @@protoc_insertion_point(message_clear_start:match.MatchTournamentPredictorRecord)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _impl_.player_name_.ClearNonDefaultToEmpty();
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x000000feU)) {
+    ::memset(&_impl_.player_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.board_key_) -
+        reinterpret_cast<char*>(&_impl_.player_id_)) + sizeof(_impl_.board_key_));
+  }
+  _impl_.updated_ms_ = ::uint64_t{0u};
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL MatchTournamentPredictorRecord::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const MatchTournamentPredictorRecord& this_ = static_cast<const MatchTournamentPredictorRecord&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL MatchTournamentPredictorRecord::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const MatchTournamentPredictorRecord& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:match.MatchTournamentPredictorRecord)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // uint32 season_id = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (this_._internal_season_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          1, this_._internal_season_id(), target);
+    }
+  }
+
+  // uint64 player_id = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (this_._internal_player_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          2, this_._internal_player_id(), target);
+    }
+  }
+
+  // string player_name = 3;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (!this_._internal_player_name().empty()) {
+      const ::std::string& _s = this_._internal_player_name();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "match.MatchTournamentPredictorRecord.player_name");
+      target = stream->WriteStringMaybeAliased(3, _s, target);
+    }
+  }
+
+  // uint32 total_predictions = 4;
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (this_._internal_total_predictions() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          4, this_._internal_total_predictions(), target);
+    }
+  }
+
+  // uint32 hit_count = 5;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (this_._internal_hit_count() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          5, this_._internal_hit_count(), target);
+    }
+  }
+
+  // uint32 total_points = 6;
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (this_._internal_total_points() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          6, this_._internal_total_points(), target);
+    }
+  }
+
+  // uint64 last_hit_ms = 7;
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (this_._internal_last_hit_ms() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          7, this_._internal_last_hit_ms(), target);
+    }
+  }
+
+  // uint64 board_key = 8;
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (this_._internal_board_key() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          8, this_._internal_board_key(), target);
+    }
+  }
+
+  // uint64 updated_ms = 9;
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (this_._internal_updated_ms() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          9, this_._internal_updated_ms(), target);
+    }
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:match.MatchTournamentPredictorRecord)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t MatchTournamentPredictorRecord::ByteSizeLong(const MessageLite& base) {
+  const MatchTournamentPredictorRecord& this_ = static_cast<const MatchTournamentPredictorRecord&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t MatchTournamentPredictorRecord::ByteSizeLong() const {
+  const MatchTournamentPredictorRecord& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:match.MatchTournamentPredictorRecord)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+    // string player_name = 3;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (!this_._internal_player_name().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_player_name());
+      }
+    }
+    // uint64 player_id = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (this_._internal_player_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_player_id());
+      }
+    }
+    // uint32 season_id = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (this_._internal_season_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_season_id());
+      }
+    }
+    // uint32 total_predictions = 4;
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (this_._internal_total_predictions() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_total_predictions());
+      }
+    }
+    // uint32 hit_count = 5;
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (this_._internal_hit_count() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_hit_count());
+      }
+    }
+    // uint32 total_points = 6;
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (this_._internal_total_points() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_total_points());
+      }
+    }
+    // uint64 last_hit_ms = 7;
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (this_._internal_last_hit_ms() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_last_hit_ms());
+      }
+    }
+    // uint64 board_key = 8;
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (this_._internal_board_key() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_board_key());
+      }
+    }
+  }
+   {
+    // uint64 updated_ms = 9;
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (this_._internal_updated_ms() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_updated_ms());
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void MatchTournamentPredictorRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<MatchTournamentPredictorRecord*>(&to_msg);
+  auto& from = static_cast<const MatchTournamentPredictorRecord&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(class_specific_merge_from_start:match.MatchTournamentPredictorRecord)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (!from._internal_player_name().empty()) {
+        _this->_internal_set_player_name(from._internal_player_name());
+      } else {
+        if (_this->_impl_.player_name_.IsDefault()) {
+          _this->_internal_set_player_name("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (from._internal_player_id() != 0) {
+        _this->_impl_.player_id_ = from._impl_.player_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (from._internal_season_id() != 0) {
+        _this->_impl_.season_id_ = from._impl_.season_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (from._internal_total_predictions() != 0) {
+        _this->_impl_.total_predictions_ = from._impl_.total_predictions_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (from._internal_hit_count() != 0) {
+        _this->_impl_.hit_count_ = from._impl_.hit_count_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (from._internal_total_points() != 0) {
+        _this->_impl_.total_points_ = from._impl_.total_points_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (from._internal_last_hit_ms() != 0) {
+        _this->_impl_.last_hit_ms_ = from._impl_.last_hit_ms_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (from._internal_board_key() != 0) {
+        _this->_impl_.board_key_ = from._impl_.board_key_;
+      }
+    }
+  }
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (from._internal_updated_ms() != 0) {
+      _this->_impl_.updated_ms_ = from._impl_.updated_ms_;
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void MatchTournamentPredictorRecord::CopyFrom(const MatchTournamentPredictorRecord& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:match.MatchTournamentPredictorRecord)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void MatchTournamentPredictorRecord::InternalSwap(MatchTournamentPredictorRecord* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.player_name_, &other->_impl_.player_name_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_.updated_ms_)
+      + sizeof(MatchTournamentPredictorRecord::_impl_.updated_ms_)
+      - PROTOBUF_FIELD_OFFSET(MatchTournamentPredictorRecord, _impl_.player_id_)>(
+          reinterpret_cast<char*>(&_impl_.player_id_),
+          reinterpret_cast<char*>(&other->_impl_.player_id_));
+}
+
+::google::protobuf::Metadata MatchTournamentPredictorRecord::GetMetadata() const {
   return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
 }
 // ===================================================================

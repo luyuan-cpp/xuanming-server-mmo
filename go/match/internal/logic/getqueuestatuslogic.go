@@ -58,15 +58,8 @@ func (l *GetQueueStatusLogic) GetQueueStatus(in *matchpb.GetQueueStatusRequest) 
 	if e != nil {
 		return nil, e
 	}
-	if t != nil && t.State == 3 {
-		released, e := releaseGlobalFinished(l.ctx, l.svcCtx, t)
-		if e != nil {
-			return nil, e
-		}
-		if released {
-			t.State = 4
-		}
-	}
+	// 上一局结清了就在这里放票(限时,放不成只记日志)。没放掉就照实回这张票的状态,客户端按 retry_after_ms 再问。
+	releaseFinishedTicket(l.ctx, l.svcCtx, t)
 	if t == nil || t.State == 0 || t.State == 4 {
 		return &matchpb.GetQueueStatusResponse{State: matchpb.QueueState_QUEUE_STATE_NOT_QUEUED, RequestCancelled: cancelled}, nil
 	}

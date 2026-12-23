@@ -736,6 +736,7 @@ service PlayerInboxAdmin {
   rpc VoidItem(VoidPlayerInboxItemRequest) returns (VoidPlayerInboxItemResponse) {}         // 未投递 → VOIDED;已投递 → 挂 VOID 指令(IB-5);强制模式见下
   rpc ReconcilePlayer(ReconcilePlayerInboxRequest) returns (ReconcilePlayerInboxResponse) {} // 第 4 批:对比已落盘账本(§9.3)
   rpc GetItemGainBlocks(GetPlayerItemGainBlocksRequest) returns (GetPlayerItemGainBlocksResponse) {} // 2026-11-06:已落盘封禁表 + 未生效的物品单(§2.2)
+  rpc RevokeCosmeticGifts(RevokeCosmeticGiftsRequest) returns (RevokeCosmeticGiftsResponse) {} // 2026-12-21:按送礼方撤回好友赠礼;演练只读,发起要批准记录(§6.2「好友赠礼台账与撤回」)
 }
 message GmSanctionPlayerRequest {
   uint64 player_id = 1;
@@ -866,13 +867,33 @@ func (s *Store) Enqueue(ctx context.Context, p EnqueueParams, inTx func(*sql.Tx,
 - 冻结（包括删角准备期的删角令牌）仍是可重试的错误，不是「已删除」：删角可能被撤销，角色还会回来。
 - 2026-12-07 查出的两处（冷静期里新到的赠礼条目一直挡住删角准备，赠礼域又不许运维作废，注销会卡住；受赠方存档里没投出去的待退回随注销一起删掉）当天已改，见下一段「好友赠礼退款发件表」与 [fair-monetization-v2-asset-seams.md](fair-monetization-v2-asset-seams.md) §2.5 第 2 条。
 
+**换主之后的赠礼收据**（2026-12-18，[fair-monetization-v2-asset-seams.md](fair-monetization-v2-asset-seams.md) §2.3「结局映射」的「受赠方过户」；未编译、未运行）：
+- 入箱判重遇到已有收据时照旧先核原主（`requireItemOriginal`），核不过回 `ErrOriginalRole`：换主后旧请求不能成为新处置，GM 操作者也要知道那条处置是给原主的。
+- 赠礼域例外：收据是这名角色前一任主人名下的（收据的原修订号小于当前修订号），按收据答 DUPLICATE 或冲突（`giftReceiptOfEarlierOwner`）。赠礼的生产方自动重投、只认终局，过户又不可逆，回 `ErrOriginalRole` 的话那张礼单永远按未知重投。只答不写，不给新主人建条目。
+- 别的情形不放宽：没记原修订号、修订号相同而账号不同、收据的修订号反而更大，都照旧回 `ErrOriginalRole`。消费、确认、作废这些路径不变。
+
 **好友赠礼退款发件表**（2026-12-07，[fair-monetization-v2-asset-seams.md](fair-monetization-v2-asset-seams.md) §2.3 第 4 条；未生成、未编译、未运行）：
 - 收件箱自己是退款的生产方（`PLAYER_INBOX_PRODUCER_INBOX_GIFT_REFUND = 4`）。退款义务只在两处产生，都和「这条到账终结」同一个事务：`Ack` 把好友赠礼到账终结成 REJECTED（受赠方拒收：已拥有、授予不了）或 VOIDED（作废指令下跳过）；删角收尾作废受赠方还没终结的到账（`finalized_by = ROLE_REMOVAL`）。SETTLED_UNKNOWN 不记：结局未知不退款。
 - 发件表 `player_inbox_gift_refund`：主键 `(shard, sender_player_id, gift_id)`，按送礼方分片（同一个 `RowShard`）；索引 `(shard, next_attempt_ms)`。一张礼单最多一行（`INSERT IGNORE`，撞上打 ERROR）。
 - 维护领导者上的退款循环 `player_inbox.gift_refund_relay`（`NotifyInterval` 节拍，64 片 × 每片最多 100 行）把行入送礼方收件箱：请求号 = 礼单号，签发时刻取行里的，载荷确定性序列化。新建、DUPLICATE、送礼方已删除时删行；同号冲突删行并打 ERROR；过了时间窗且签发早于 7 天时，先把行的签发时刻换成现在、下一轮再投；其余按 2s→5min 退避，不限次数。三种落定写都以读出的 `issued_at_ms` 为条件（推迟另带 `next_attempt_ms`），换届前后两个领导者同时处理同一行也只有一方生效，入箱又按永久收据只收一份。
 - `RolePending`：删角令牌（含申请注销时的试探）不看赠礼域里还在 PENDING 的条目（2026-12-07 起连同 Battle 结算域，同一份判据 `removalVoidedItemSQL`；NULL、未知状态照旧挡），也不看欠他的退款行。其余冻结照旧看全部未终结条目，另外看欠这名玩家的退款行（blocker `player_inbox_gift_refund`）：换主之后才到的退款会落进新主人手里。
-- 删角收尾 `RolePurge` 先调 `voidOpenItemsOfRemovedRole`（排在去标识之前，要读载荷算款；同时作废 Battle 结算域，见下一段），再删流、去标识。锁序：副本 → 流行 → 条目 → 退款发件行。指标 `player_inbox_gift_refund_relay_total{result}`（§9.4）。
+- 删角收尾 `RolePurge` 先删流行，再调 `voidOpenItemsOfRemovedRole`（排在去标识之前，要读载荷算款；同时作废 Battle 结算域，见下一段；还没执行的赠礼撤回也作废，不退款），最后去标识。锁序：副本 → 流行 → 条目 → 退款发件行。指标 `player_inbox_gift_refund_relay_total{result}`（§9.4）。
+  - 2026-12-22 修订：流行原来排在条目与退款发件行之后才删，和这里写的锁序不符，提到了最前。原来的次序也不会死锁（§10 的取锁表），改它是为了让本库每个事务都照同一个次序取锁，以后加事务不用再为它单独论证。
+  - 2026-12-22 起分批：没终结的条目每批作废 100 条，都作废之后去标识每批 500 行，一批一个事务。收据永久留着、越积越多，一个事务清不完就会整个回滚、永远收不了尾。一条到账的作废和它的退款总在同一个事务里；没作废完不去标识，退款要读载荷。见 [account-deletion.md](account-deletion.md) §6.1。
 - 一并查出的 Battle 结算卡注销（离线玩家的结算只认 APPLIED、Battle 条目不许作废）当天另一窗口按同一口径修了，见下一段。
+
+**好友赠礼入账的入口**（2026-12-21，[fair-monetization-v2-asset-seams.md](fair-monetization-v2-asset-seams.md) §6.2；未生成、未编译、未运行）：
+- 方法 `PlayerInbox.EnqueueCosmeticGiftCredit`：送礼方所在的 scene 把已落盘的入账直投受赠方收件箱。生产方 SCENE，请求号 = 载荷里的礼单号，签发时刻取送礼方记录里的；载荷按原始字节入库，所以重投的字节与第一次相同，判重按（受赠方, SCENE, 礼单号）。
+- 鉴权与 `FetchItems` / `AckItems` 相同（scene 主体、同一把密钥、签名绑定方法名），带玩家会话元数据的调用拒绝。回执由收件箱以 `inbox` 身份签 `方法名 + "/reply"`、带请求摘要：「角色已删除」「签发已过期」会让送礼方退款，必须可验。
+- 角色归属核不了、存储出错一律回 gRPC Unavailable、不带回执：生产方记结局未知、退避重投，不退款。（2026-12-22 修订：角色归属这一次核不了改回 `Aborted`。它平时就会遇到，回 `Unavailable` 会让这个副本的排空证明停在 Hold；存储出错不变。seams 文档 §7.12 第 1 条。）
+- `EnqueueTypes` 同时开 `COSMETIC_GIFT_CREDIT` 与 `COSMETIC_GIFT_REFUND`（被拒的到账靠退款还钱）；`COSMETIC_GIFT_REVOKE` 没有生产者，不开。不要用撤 `EnqueueTypes` 的办法停赠礼：礼单会卡在送礼方存档里一直重投；要停就用 RPC 热关停关送礼方法。（2026-12-21 同日补上撤回链之后，撤回也开了，并且有入账就必须有撤回，见下一段。）
+
+**好友赠礼台账与撤回**（2026-12-21，[fair-monetization-v2-asset-seams.md](fair-monetization-v2-asset-seams.md) §7；未生成、未编译、未运行）：
+- 台账表 `player_inbox_gift_ledger`：主键 `(shard, sender_player_id, gift_id)`，按送礼方分片；索引 `(shard, revoke_due_ms)`。`EnqueueCosmeticGiftCredit` 新建到账条目的同一事务写一行（`INSERT IGNORE`，不付费的礼不记）。行永久保留，不预切分。
+- 运维接口 `PlayerInboxAdmin.RevokeCosmeticGifts`：按送礼方、签发时间范围（可再限定礼单号）选礼单，一次至多 200 张。演练只读、不要批准记录，回礼单视图、计划与摘要；发起要双人复核批准记录，请求号就是批准号，在一个事务里锁行、重算摘要，对上了才把行改成「已发起」。（2026-12-22 修订：锁的是这名送礼方的全部台账行；一个请求号只认它第一次发起的那几张，重放一行不改，拿它撤别的礼单回冲突；一张可撤的都没有回参数错误。seams 文档 §7.12 第 2 条。）
+- 收件箱自己是撤回的生产方（`PLAYER_INBOX_PRODUCER_INBOX_GIFT_REVOKE = 5`），请求号 = 礼单号，与入账的 SCENE 生产方不撞。`COSMETIC_GIFT_REVOKE` 的域从 GM 处置域挪到赠礼域：不挡受赠方删角，与被撤的那条到账同一条有序流。
+- 维护领导者上的撤回循环 `player_inbox.gift_revoke_relay`（`NotifyInterval` 节拍，64 片 × 每片最多 100 行）：先看受赠方的到账收据，APPLIED 才投撤回；被拒收或作废的不用撤；收据缺失、结局未知、同号冲突转人工并告警。落定是带条件的单行写，退避与退款循环共用。指标 `player_inbox_gift_revoke_relay_total{result}`（§9.4）。
+- `EnqueueTypes` 开了 `COSMETIC_GIFT_CREDIT` 就必须同时开 `COSMETIC_GIFT_REFUND` 与 `COSMETIC_GIFT_REVOKE`，否则拒启（`config.ParseEnqueueTypes`）。
 
 **已完赛、只等结算的 Battle 条目不挡删角**（2026-12-07，[account-deletion.md](account-deletion.md) §6.2「已完赛、只等结算的一局」；未生成、未编译、未运行）：
 - 问题：Match 已提交的这一局，他本人的结算条目要等 scene 执行（APPLIED）才终结。冷静期和执行期他进不了游戏，条目永远 PENDING，`RolePending` 一直挡删角；Battle 域又不许运维作废，注销卡死，只剩 24 小时逾期告警。
@@ -988,7 +1009,7 @@ func (s *Store) Enqueue(ctx context.Context, p EnqueueParams, inTx func(*sql.Tx,
 4. **战斗解冻**：在 `player_battle.cpp` 的 `RemoveInBattleComp` 里加一行 `PlayerInboxSystem::OnBattleFreezeCleared(player)`（C1）。如果之前是因为战斗延后的，就立即重查。
    - 【事实】这里已经发出资产唤醒 `kBattleFreezeCleared`（`player_battle.cpp:167-181`；`player_landing.h:151`）。不加这一行，战斗结束后最多要再等 60 秒的退避。
 5. **背包腾位**（2026-11-06；2026-11-12 起）：人物背包或临时格腾出位置的成功操作（出包、扣消耗、整理合堆、取回临时格、穿到空槽）经 `BagService` 的腾位通知调 `PlayerInboxSystem::OnBagSpaceFreed(player)`；订阅方由 scene main 在 `PlayerInboxSystem::Initialize` 之后经 `BagService::SetSpaceFreedListener` 装上（`bag-rule-policy-layering.md` §6.6「腾位唤醒」）。2026-11-12 之前只有 `PlayerBagSystem::RetrieveTemporary` 取回成功后直接调。
-   - 只处理执行器因背包放不下而 DEFER 的域：执行器在 DEFER 的 `reason` 里带回 `kBagItemNotStacked`，收件箱记在本域的 `executorDeferReason` 上。
+   - 只处理执行器因背包放不下而 DEFER 的域：执行器在 DEFER 的 `reason` 里带回 `kBagInsufficientBagSpace`（2026-12-11 前叫 `kBagItemNotStacked`，见 [tip-code-axis.md](./tip-code-axis.md) §2.11），收件箱记在本域的 `executorDeferReason` 上。
    - 对这些域把 `nextCheckMs` 提到现在，下一个 tick 就续做。不清 `failStreak`、不动 `recheckRequested`、不打断在途的一轮，其它域不碰。
    - 不加这一行，两包都满的战斗结算在玩家取回之后最多还要再等 60 秒的退避。详见 `bag-rule-policy-layering.md` §6.6。
 
@@ -1392,16 +1413,19 @@ v1 的类型都不允许过期，也没有过期列，这里不做任何处理�
   - `player_inbox_reconcile_truncated_total`：对账轮次没覆盖完整个窗口（§9.3）
   - `player_inbox_reconcile_rounds_total{result}`：ok / error / timeout
   - `player_inbox_reconcile_ledger_read_total{result}`：found / absent / error / invalid
+  - `player_inbox_gift_revoke_relay_total{result}`：好友赠礼撤回循环处理一行的结果（2026-12-21，§6.2「好友赠礼台账与撤回」）。投出的 delivered / duplicate，不用撤的 not_needed / recipient_removed，转人工的 credit_missing / credit_unknown / conflict，换签发时刻的 reissued，按退避重试的 waiting_credit / role_unverified / full / error / rejected。
+  - `player_inbox_gift_item_rejected_by_scene_total{type}`：好友赠礼的退款（`cosmetic_gift_refund`）或撤回（`cosmetic_gift_revoke`）被消费方 scene 拒收的次数，Ack 终结成 REJECTED、事务提交之后才计（2026-12-22）。拒收是终局，不会重投；到账被拒收是正常业务，不计。
   - `player_inbox_gift_refund_relay_total{result}`：好友赠礼退款循环投一笔的结果。删行的 delivered / duplicate / sender_removed / conflict，换签发时刻的 reissued，按退避重试的 role_unverified / full / error / rejected（§6.2「好友赠礼退款发件表」，2026-12-07）
   - ~~`player_inbox_sweep_deleted_total`~~：已删（2026-11-12），没有清理循环（§9.1）。
   - ~~`player_inbox_reconcile_mismatch_total`~~：已删（评审 L11），由下面的 gauge 取代。
-  - 启动时按封闭集合预置零值序列的只有 notify_total、reconcile_rounds_total、reconcile_ledger_read_total、gift_refund_relay_total 四组；enqueue / fetch / ack / void 没有预置，引用它们的告警另带一支 `X unless X offset <窗口>`，接住「从无到 1」。
+  - 启动时按封闭集合预置零值序列的只有 notify_total、reconcile_rounds_total、reconcile_ledger_read_total、gift_refund_relay_total、gift_revoke_relay_total 五组（最后一组 2026-12-21 加），2026-12-22 起加上 gift_item_rejected_by_scene_total，共六组；enqueue / fetch / ack / void 没有预置，引用它们的告警另带一支 `X unless X offset <窗口>`，接住「从无到 1」。
 - **扫描型 gauge**（只由领导者产出，避免多个副本重复上报后被放大；告警和看板一律用 `max()` 聚合）：
   - `player_inbox_reconcile_inconsistent_rows`：对账的当前不一致数，本任期各分片最近读数之和（§9.3）
   - `player_inbox_delivered_unacked`、`player_inbox_delivered_unacked_oldest_seconds`、`player_inbox_max_delivery_count`：**只算最后一次投递在最近 24 小时内的行**（评审 M4，`loops.go` 的 `deliveredStaleAfter`，代码常量不是配置键）
   - `player_inbox_delivered_unacked_stale`：最后一次投递早于 24 小时前的已投递未确认行，只进 info。典型原因是 GM 处置之后紧接着被踢下线、再没上线，`ackQueue` 随实体丢了
   - `player_inbox_open_items`
   - `player_inbox_oldest_open_age_seconds`
+  - 读法（2026-12-22 改，`store_maintenance.go` 的 `scanShardGauges`）：每个分片三条语句，各自最多数 1000 行。告警口径的三项按 `updated_ms` 只读近 24 小时写过的 PENDING 行；未决数、最老未决时长、陈旧的已投递未确认数只在搁得最久的 1000 行里数，数值大时是下界。以前一条语句把一个分片的全部 PENDING 行读一遍：离线玩家的条目只涨不降，读得越来越慢，任何一片超时整轮又作废，告警读数会停在旧值上。理由与同类改动见 [horizontal-scale-logical-db.md](horizontal-scale-logical-db.md) §8.7「读量要有上界」
   - `player_inbox_notify_backlog`：`notify_due_ms` 非 0、且流行最后一次写入早于 5 分钟前的流，退避中的也计入（§6.3）
 - **连接池**：client_golang 的 DBStatsCollector 导出 `go_sql_*{db_name="player_inbox"}`，不是 `mmorpg_sql_pool_*`，告警文件里单独写了一条池饱和规则。
 - **直方图**：`player_inbox_fetch_scanned_rows`，数的是锁路径实际走过的行（含被过滤掉的终态行），不是返回条数。
@@ -1431,6 +1455,8 @@ v1 的类型都不允许过期，也没有过期列，这里不做任何处理�
   - 对账出现不一致：`max(max_over_time(player_inbox_reconcile_inconsistent_rows[2h])) > 0`，`max_over_time` 跨过易主空档；
   - 出现 CursorAhead；
   - 好友赠礼退款同号冲突（`PlayerInboxGiftRefundConflict`，2026-12-07）：`gift_refund_relay_total{result="conflict"}` 增量 > 0，行已删，要人工核对两边记录。
+  - 好友赠礼撤回转人工（`PlayerInboxGiftRevokeManual`，2026-12-21）：`gift_revoke_relay_total{result=~"credit_missing|credit_unknown|conflict"}` 增量 > 0，台账行已落成转人工，按运维手册 §5.5 核对。
+  - 好友赠礼的退款或撤回被 scene 拒收（`PlayerInboxGiftItemRejectedByScene`，2026-12-22）：`gift_item_rejected_by_scene_total` 增量 > 0，按 type 分。退款被拒是灵石没回到送礼方，撤回被拒是外观还在受赠方身上，都不会重投，按运维手册 §5.4、§5.5 处理。
 - **warning**：
   - **消费可能被关**（评审 H1）：6 小时内有新入箱（`enqueue_total{result="created"}`），而锁路径 Fetch（`fetch_total{path="locked"}`）一次都没有，持续 30 分钟。没写成「Fetch 增量 == 0」：fetch_total 没有预置，开关一直关着时这条序列根本不存在，`== 0` 得到空集、规则永远不触发。局限：目标玩家全部离线时也会亮；指标不分 zone，别的 zone 有投递会盖住，逐 zone 看 scene 侧的 `ScenePlayerInboxConsumerDisabled`；主防线是部署脚本的写前门禁（§3.3）。
   - 已投递未确认最老超过 1 小时（`delivered_unacked_oldest_seconds`，只算近 24 小时的投递），这是真正的「卡住」信号；
@@ -1439,6 +1465,7 @@ v1 的类型都不允许过期，也没有过期列，这里不做任何处理�
   - 出现 SETTLED_UNKNOWN；
   - 对账存活：对账跑过、但最近 3 小时没有一轮 ok（3h = 3 × 默认间隔，写死在规则里，改间隔要同步改）；对账轮次 error / timeout；对账截断；对账读到不合法账本；
   - SQL 连接池饱和；
+  - 好友赠礼撤回持续被拒收（`PlayerInboxGiftRevokeRejected`，2026-12-21）：`gift_revoke_relay_total{result="rejected"}` 15 分钟有增量并持续 15 分钟，多半是 `EnqueueTypes` 没开 `COSMETIC_GIFT_REVOKE` 或时钟差；行留着重试。
   - 好友赠礼退款持续被拒收（`PlayerInboxGiftRefundRejected`，2026-12-07）：`gift_refund_relay_total{result="rejected"}` 15 分钟有增量并持续 15 分钟，多半是 `EnqueueTypes` 没开 `COSMETIC_GIFT_REFUND` 或两边时钟差；行留着重试，钱不丢；
   - scene 侧（scene.player-inbox 组，2026-11-27 起由原来的 LogQL 值班查询改来，§9.4.1）：未知类型 `ScenePlayerInboxUnknownType`、域停用 `ScenePlayerInboxDomainHalted`（按 reason 分）、Ack 异常 `ScenePlayerInboxAckAnomaly`、账本无效 `ScenePlayerInboxLedgerInvalid`、注册表自检失败 `ScenePlayerInboxRegistryBroken`、消费开关关着 `ScenePlayerInboxConsumerDisabled`（按 namespace，一个 zone 一个 namespace）。回放不一致 `ScenePlayerInboxReplayMismatch` 按 critical。
 - **只进 info，不告警**：未决条目数、最老未决时长、`delivered_unacked_stale`、强制终结（`void_total{path="force"}`）、离开时补发 Ack 的残留结果（`scene_player_inbox_leave_ack_total`）、延后原因分布（`scene_player_inbox_deferral_starts_total`），后两条是告警文件头的 PromQL 看板查询。流失玩家的条目永远不会被消费，按它告警会一直亮着，淹没真正的卡住信号。
@@ -1490,9 +1517,25 @@ v1 的类型都不允许过期，也没有过期列，这里不做任何处理�
   - 审计与入箱同库、同事务，共用本服务的这个连接池。
 - **隔离级**：所有事务都是 RC，经 `WithTxRetryConfig` 执行，并**显式注入**可重试判定：1213、1205、9007。有一条单测钉住这三个码（`seq.go:351-352`）。
   - 理由同 `seq.go:136-170`：TiDB 是悲观事务、没有间隙锁；普通读必须看得见前一个持锁者已经提交的行。
-- **锁顺序固定**：流行（主键 `FOR UPDATE`）→ 条目行（只按主键，seq 升序）→ 审计行插入。条目行一律先普通读、再按主键条件写，**不做**二级索引上的加锁读。
+- **锁顺序固定**（2026-12-22 订正，原文只写了流行、条目、审计）：护栏副本行 → 流行（主键 `FOR UPDATE`）→ 条目行（按主键）→ 审计行、退款发件行、赠礼台账行（都是插入）。条目行一律先普通读、再按主键条件写，**不做**二级索引上的加锁读；例外只有下表的冻结准备与终态载荷置空。
   - 依据是 `seq.go:136-150` 的教训：二级索引加锁读与主键 CAS 的加锁顺序相反，会成环。
-- **不会成环**：每个事务只碰一个 (player, domain)，同一条流内部天然串行，不同流之间不存在环。
+- **不会成环**（2026-12-22 重新论证）：原文的理由是「每个事务只碰一个 (player, domain)」。12-07 加了退款发件行、12-21 加了赠礼台账行，删角收尾又一次写一名玩家的全部域，这条理由不再成立，改按下表看。R 是收件箱的主人，S 是送礼方；只锁副本行的查询不列。
+
+  | 事务 | 依次加的锁 |
+  |---|---|
+  | 入箱（R） | 副本 R → 流行 R → 条目 R（插入）→ 审计，或台账行 S（插入） |
+  | 拉取、运维作废（R） | 副本 R → 流行 R → 条目 R → 审计（只有作废写） |
+  | 确认（R） | 副本 R → 流行 R → 逐条「条目 R → 退款发件行 S（插入）」 |
+  | 删角收尾（R；一批一个事务，每批都按这个次序） | 副本 R → 流行 R（删除）→ 逐条「条目 R → 退款发件行 S（插入）」→ R 的条目行（去标识） |
+  | 冻结准备（S） | 副本 S → 条目 S 一行 → 退款发件行 S 一行（都是加锁读；删角不读退款发件行） |
+  | 发起撤回（S） | 台账行 S |
+  | 退款循环与撤回循环的落定、提醒簿记 | 单语句，各写一行 |
+  | 终态载荷置空 | 单语句，写一个分片里许多玩家的终态条目行 |
+
+  - 同一名玩家的事务都先锁他的副本行，彼此排队。落定与提醒簿记各只持一行，不会再去等别的行。
+  - 跨玩家共用的只有退款发件行与台账行。插入它们的是受赠方 R 的事务；加锁读它们的是冻结准备与发起撤回，手里只有 S 自己的行，而 R 的事务从不要 S 的副本、流行和条目行，所以两边不会互等。退款循环、撤回循环投递时走对方自己的入箱事务，不持这两种行的锁。
+  - 剩下可能互等的只有终态载荷置空，它不过护栏、一条语句写许多行：和删角收尾的去标识正好同时写到同一名玩家的几行（或成员表短暂不一致，两个副本清到同一片），先后又相反时会互等。数据库让一方失败回滚：收尾由协调者下一轮重跑；置空下一轮接着清，这次写失败照旧按结局未知打排空 HOLD。两边写的都是清空载荷，谁先谁后结果一样。
+  - 写闸门在每笔写事务的最前面先锁本写者自己的一行 `writer_slot`（`go/shared/authoritysql/writer.go` 的 `lockSlot`），那时手里还没有别的锁，不影响上面的次序。
 - **Redis 读**：只在事务外进行，不在持有行锁时等待 Redis。
   - 核心 Redis 客户端开 `ContextTimeoutEnabled`，读写超时各 1 秒（代码常量），`PoolSize` 必须显式写正整数（现为 20，与 Redis 连接总账读同一个键）（评审 L7）。否则 500ms / 200ms 的调用预算管不住 socket 读，in-band 回故障的契约会被击穿。选主的 `FenceAfter` 门槛核对过，不用改。
 - **后台循环**：补发、扫描型 gauge 只在 `go/shared/leader` 选出的领导者上跑；对账按分片分给每个 stable 副本（§9.3「分片归属」）。
@@ -1941,7 +1984,7 @@ Gemini 跑 `pwsh -File tools/scripts/tests/*.tests.ps1` 里受影响的几个文
 | 3 | 降级会丢新字段，导致欠款重复 | **采纳** | 先扩展后收缩：`consumer_enabled=false` 的版本就是回滚下限；破坏性降级的前置步骤写进 runbook（§8 #21、§11.7） |
 | 4 | 负载按 1 万在线估算，60 秒轮询压在核心 Redis 上 | **采纳（部分）** | 去掉 60 秒轮询，Kafka 提醒提前到 v1，负载按 S1 / S3 重算。兜底默认保留 30 分钟而不是默认关闭：Kafka 是至多一次，长期在线的玩家需要兜底；而它落在不加锁的点读上，不压核心 Redis |
 | 5 | ResetFence 归零与已定稿的处置相反 | **采纳** | 同 consistency #1 |
-| 6 | Fetch 对不存在的行也加锁，索引没有预切，摘要读失败会放大成风暴 | **采纳** | 加不加锁的快路径；第 4 批做索引预切。v1 不读摘要，「摘要读失败」这一项不再存在 |
+| 6 | Fetch 对不存在的行也加锁，索引没有预切，摘要读失败会放大成风暴 | **采纳** | 加不加锁的快路径；第 4 批做索引预切。v1 不读摘要，「摘要读失败」这一项不再存在。（2026-12-22 注：本库读已提交，行不存在时那次加锁读其实什么都锁不住，只是白发一次加锁请求；快路径照样该加。要排队的地方都先把流行插上再锁，不靠它） |
 | 7 | 「共用现有连接池」不成立 | **采纳** | 核实 `metrics.go:467` 和 `config.go:300`。改为独立池加 1 秒锁等待，并补池指标、总账和契约断言 |
 | 8 | 灰度单位和路由对不上，scene 没有开关，Disabled 回包没有定义 | **采纳（部分）** | 加 `consumer_enabled`；Fetch / Ack 不设开关；UNIMPLEMENTED 长退避，不计故障。入箱开关不放全局库或 etcd：它短时不一致只会让 GM 重试，上线时按 §11.7 一次性全开 |
 | 9 | 把收件箱域放进 SyncDomain 是 fail-open | **采纳** | D4 推荐不接摘要；如果要接，推荐乙（内部字段名，天然不下发） |

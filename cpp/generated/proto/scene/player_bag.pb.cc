@@ -6443,11 +6443,11 @@ constexpr CommitEquipmentCraftRequest::ParseTableT_ CommitEquipmentCraftRequest:
     {
       PROTOBUF_FIELD_OFFSET(CommitEquipmentCraftRequest, _impl_._has_bits_),
       0, // no _extensions_
-      4, 24,  // max_field_number, fast_idx_mask
+      5, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967280,  // skipmap
+      4294967264,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      4,  // num_field_entries
+      5,  // num_field_entries
       1,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -6457,10 +6457,7 @@ constexpr CommitEquipmentCraftRequest::ParseTableT_ CommitEquipmentCraftRequest:
       ::_pbi::TcParser::GetTable<::CommitEquipmentCraftRequest>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      // uint64 client_request_id = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CommitEquipmentCraftRequest, _impl_.client_request_id_), 3>(),
-       {32, 3, 0,
-        PROTOBUF_FIELD_OFFSET(CommitEquipmentCraftRequest, _impl_.client_request_id_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // .EquipmentCraftChoice choice = 1;
       {::_pbi::TcParser::FastMtS1,
        {10, 1, 0,
@@ -6473,6 +6470,16 @@ constexpr CommitEquipmentCraftRequest::ParseTableT_ CommitEquipmentCraftRequest:
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CommitEquipmentCraftRequest, _impl_.expected_forge_revision_), 2>(),
        {24, 2, 0,
         PROTOBUF_FIELD_OFFSET(CommitEquipmentCraftRequest, _impl_.expected_forge_revision_)}},
+      // uint64 client_request_id = 4;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CommitEquipmentCraftRequest, _impl_.client_request_id_), 3>(),
+       {32, 3, 0,
+        PROTOBUF_FIELD_OFFSET(CommitEquipmentCraftRequest, _impl_.client_request_id_)}},
+      // uint64 max_proxy_fee_gold = 5;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CommitEquipmentCraftRequest, _impl_.max_proxy_fee_gold_), 4>(),
+       {40, 4, 0,
+        PROTOBUF_FIELD_OFFSET(CommitEquipmentCraftRequest, _impl_.max_proxy_fee_gold_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
@@ -6484,6 +6491,8 @@ constexpr CommitEquipmentCraftRequest::ParseTableT_ CommitEquipmentCraftRequest:
       {PROTOBUF_FIELD_OFFSET(CommitEquipmentCraftRequest, _impl_.expected_forge_revision_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 client_request_id = 4;
       {PROTOBUF_FIELD_OFFSET(CommitEquipmentCraftRequest, _impl_.client_request_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 max_proxy_fee_gold = 5;
+      {PROTOBUF_FIELD_OFFSET(CommitEquipmentCraftRequest, _impl_.max_proxy_fee_gold_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -6507,7 +6516,8 @@ inline constexpr CommitEquipmentCraftRequest::Impl_::Impl_(
             ::_pbi::ConstantInitialized()),
         choice_{nullptr},
         expected_forge_revision_{::uint64_t{0u}},
-        client_request_id_{::uint64_t{0u}} {}
+        client_request_id_{::uint64_t{0u}},
+        max_proxy_fee_gold_{::uint64_t{0u}} {}
 
 template <typename>
 constexpr CommitEquipmentCraftRequest::CommitEquipmentCraftRequest(::_pbi::ConstantInitialized,
@@ -12773,15 +12783,17 @@ const ::uint32_t
         1,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::CommitEquipmentCraftRequest, _impl_._has_bits_),
-        7, // hasbit index offset
+        8, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::CommitEquipmentCraftRequest, _impl_.choice_),
         PROTOBUF_FIELD_OFFSET(::CommitEquipmentCraftRequest, _impl_.rules_fingerprint_),
         PROTOBUF_FIELD_OFFSET(::CommitEquipmentCraftRequest, _impl_.expected_forge_revision_),
         PROTOBUF_FIELD_OFFSET(::CommitEquipmentCraftRequest, _impl_.client_request_id_),
+        PROTOBUF_FIELD_OFFSET(::CommitEquipmentCraftRequest, _impl_.max_proxy_fee_gold_),
         1,
         0,
         2,
         3,
+        4,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::CommitEquipmentCraftResponse, _impl_._has_bits_),
         20, // hasbit index offset
@@ -13202,27 +13214,27 @@ static const ::_pbi::MigrationSchema
         {558, sizeof(::PreviewEquipmentCraftRequest)},
         {563, sizeof(::PreviewEquipmentCraftResponse)},
         {570, sizeof(::CommitEquipmentCraftRequest)},
-        {581, sizeof(::CommitEquipmentCraftResponse)},
-        {618, sizeof(::EquipmentMaterialRewardSnapshot)},
-        {669, sizeof(::GetEquipmentMaterialRewardRequest)},
-        {670, sizeof(::GetEquipmentMaterialRewardResponse)},
-        {677, sizeof(::ClaimEquipmentMaterialRewardRequest)},
-        {690, sizeof(::ClaimEquipmentMaterialRewardResponse)},
-        {711, sizeof(::EquipLoadoutSlotView)},
-        {724, sizeof(::EquipLoadoutSchemeInfo)},
-        {747, sizeof(::EquipLoadoutLinkedOption)},
-        {756, sizeof(::EquipLoadoutLinkedPetOption)},
-        {767, sizeof(::EquipLoadoutSnapshot)},
-        {816, sizeof(::GetEquipLoadoutsRequest)},
-        {817, sizeof(::GetEquipLoadoutsResponse)},
-        {824, sizeof(::SaveEquipLoadoutRequest)},
-        {849, sizeof(::SaveEquipLoadoutResponse)},
-        {860, sizeof(::SwitchEquipLoadoutRequest)},
-        {871, sizeof(::SwitchEquipLoadoutResponse)},
-        {890, sizeof(::UnlockEquipLoadoutRequest)},
-        {899, sizeof(::UnlockEquipLoadoutResponse)},
-        {926, sizeof(::ExpandBagCapacityRequest)},
-        {937, sizeof(::ExpandBagCapacityResponse)},
+        {583, sizeof(::CommitEquipmentCraftResponse)},
+        {620, sizeof(::EquipmentMaterialRewardSnapshot)},
+        {671, sizeof(::GetEquipmentMaterialRewardRequest)},
+        {672, sizeof(::GetEquipmentMaterialRewardResponse)},
+        {679, sizeof(::ClaimEquipmentMaterialRewardRequest)},
+        {692, sizeof(::ClaimEquipmentMaterialRewardResponse)},
+        {713, sizeof(::EquipLoadoutSlotView)},
+        {726, sizeof(::EquipLoadoutSchemeInfo)},
+        {749, sizeof(::EquipLoadoutLinkedOption)},
+        {758, sizeof(::EquipLoadoutLinkedPetOption)},
+        {769, sizeof(::EquipLoadoutSnapshot)},
+        {818, sizeof(::GetEquipLoadoutsRequest)},
+        {819, sizeof(::GetEquipLoadoutsResponse)},
+        {826, sizeof(::SaveEquipLoadoutRequest)},
+        {851, sizeof(::SaveEquipLoadoutResponse)},
+        {862, sizeof(::SwitchEquipLoadoutRequest)},
+        {873, sizeof(::SwitchEquipLoadoutResponse)},
+        {892, sizeof(::UnlockEquipLoadoutRequest)},
+        {901, sizeof(::UnlockEquipLoadoutResponse)},
+        {928, sizeof(::ExpandBagCapacityRequest)},
+        {939, sizeof(::ExpandBagCapacityResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -13479,184 +13491,185 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5fbag_2eproto[] ABSL
     "2\025.EquipmentCraftChoice\"p\n\035PreviewEquipm"
     "entCraftResponse\022&\n\rerror_message\030\001 \001(\0132"
     "\017.TipInfoMessage\022\'\n\007preview\030\002 \001(\0132\026.Equi"
-    "pmentCraftPreview\"\233\001\n\033CommitEquipmentCra"
+    "pmentCraftPreview\"\267\001\n\033CommitEquipmentCra"
     "ftRequest\022%\n\006choice\030\001 \001(\0132\025.EquipmentCra"
     "ftChoice\022\031\n\021rules_fingerprint\030\002 \001(\014\022\037\n\027e"
     "xpected_forge_revision\030\003 \001(\004\022\031\n\021client_r"
-    "equest_id\030\004 \001(\004\"\331\004\n\034CommitEquipmentCraft"
-    "Response\022&\n\rerror_message\030\001 \001(\0132\017.TipInf"
-    "oMessage\022\031\n\021client_request_id\030\002 \001(\004\0226\n\007o"
-    "utcome\030\003 \001(\0162%.CommitEquipmentCraftRespo"
-    "nse.Outcome\022\017\n\007durable\030\004 \001(\010\022\020\n\010replayed"
-    "\030\005 \001(\010\022\017\n\007item_id\030\006 \001(\004\022\035\n\025result_forge_"
-    "revision\030\007 \001(\004\022\036\n\026current_forge_revision"
-    "\030\010 \001(\004\022\025\n\003bag\030\t \001(\0132\010.BagInfo\022\033\n\tequipme"
-    "nt\030\n \001(\0132\010.BagInfo\022\033\n\023result_quality_tie"
-    "r\030\013 \001(\r\022 \n\030result_polish_pity_count\030\014 \001("
-    "\r\022\032\n\022guaranteed_by_pity\030\r \001(\010\022(\n\rforge_m"
-    "astery\030\016 \001(\0132\021.CraftMasteryInfo\022\034\n\024polis"
-    "h_attempts_used\030\017 \001(\r\022&\n\014polish_steps\030\020 "
-    "\003(\0132\020.PolishStepTrace\022\031\n\021actual_gold_spe"
-    "nt\030\021 \001(\004\"1\n\007Outcome\022\013\n\007UNKNOWN\020\000\022\014\n\010REJE"
-    "CTED\020\001\022\013\n\007APPLIED\020\002\"\324\005\n\037EquipmentMateria"
-    "lRewardSnapshot\022\021\n\tavailable\030\001 \001(\010\022\032\n\022un"
-    "available_reason\030\002 \001(\t\022\030\n\020day_starts_at_"
-    "ms\030\003 \001(\004\022\030\n\020next_reset_at_ms\030\004 \001(\004\022\024\n\014ea"
-    "rned_today\030\005 \001(\r\022\023\n\013daily_limit\030\006 \001(\r\022\027\n"
-    "\017available_units\030\007 \001(\004\022\023\n\013batch_units\030\010 "
-    "\001(\r\022\020\n\010revision\030\t \001(\004\0222\n\021crafting_materi"
-    "al\030\n \001(\0132\027.EquipmentCraftMaterial\0222\n\021enh"
-    "ancement_stone\030\013 \001(\0132\027.EquipmentCraftMat"
-    "erial\022\021\n\tcan_claim\030\014 \001(\010\022\027\n\017lifetime_ear"
-    "ned\030\r \001(\r\022\026\n\016lifetime_limit\030\016 \001(\r\022\035\n\025tra"
-    "dable_earned_total\030\017 \001(\r\022\037\n\027tradable_lif"
-    "etime_limit\030\020 \001(\r\022 \n\030available_tradable_"
-    "units\030\021 \001(\004\022\034\n\024batch_tradable_units\030\022 \001("
-    "\r\022\033\n\023weekly_phase_active\030\023 \001(\010\022\031\n\021week_s"
-    "tarts_at_ms\030\024 \001(\004\022\035\n\025next_week_reset_at_"
-    "ms\030\025 \001(\004\022\030\n\020earned_this_week\030\026 \001(\r\022\024\n\014we"
-    "ekly_limit\030\027 \001(\r\0220\n\017refine_talisman\030\030 \001("
-    "\0132\027.EquipmentCraftMaterial\"#\n!GetEquipme"
-    "ntMaterialRewardRequest\"\200\001\n\"GetEquipment"
-    "MaterialRewardResponse\022&\n\rerror_message\030"
-    "\001 \001(\0132\017.TipInfoMessage\0222\n\010snapshot\030\002 \001(\013"
-    "2 .EquipmentMaterialRewardSnapshot\"\274\001\n#C"
-    "laimEquipmentMaterialRewardRequest\022\031\n\021cl"
-    "ient_request_id\030\001 \001(\004\022\031\n\021expected_revisi"
-    "on\030\002 \001(\004\022\037\n\027crafting_material_count\030\003 \001("
-    "\r\022\037\n\027enhancement_stone_count\030\004 \001(\r\022\035\n\025re"
-    "fine_talisman_count\030\005 \001(\r\"\375\002\n$ClaimEquip"
-    "mentMaterialRewardResponse\022&\n\rerror_mess"
-    "age\030\001 \001(\0132\017.TipInfoMessage\022\031\n\021client_req"
-    "uest_id\030\002 \001(\004\022>\n\007outcome\030\003 \001(\0162-.ClaimEq"
-    "uipmentMaterialRewardResponse.Outcome\022\017\n"
-    "\007durable\030\004 \001(\010\022\020\n\010replayed\030\005 \001(\010\022\027\n\017resu"
-    "lt_revision\030\006 \001(\004\022\030\n\020current_revision\030\007 "
-    "\001(\004\022\025\n\003bag\030\010 \001(\0132\010.BagInfo\0222\n\010snapshot\030\t"
-    " \001(\0132 .EquipmentMaterialRewardSnapshot\"1"
-    "\n\007Outcome\022\013\n\007UNKNOWN\020\000\022\014\n\010REJECTED\020\001\022\013\n\007"
-    "APPLIED\020\002\"\241\001\n\024EquipLoadoutSlotView\022\014\n\004sl"
-    "ot\030\001 \001(\r\022\022\n\nequip_kind\030\003 \001(\r\022\021\n\titem_gui"
-    "d\030\004 \001(\004\022\'\n\006status\030\005 \001(\0162\027.EquipLoadoutSl"
-    "otStatus\022\032\n\004item\030\006 \001(\0132\014.BagItemInfoJ\004\010\002"
-    "\020\003R\tslot_name\"\222\002\n\026EquipLoadoutSchemeInfo"
-    "\022\021\n\tscheme_id\030\001 \001(\r\022\020\n\010unlocked\030\002 \001(\010\022\014\n"
-    "\004name\030\003 \001(\t\022\020\n\010role_tag\030\004 \001(\r\022$\n\005slots\030\005"
-    " \003(\0132\025.EquipLoadoutSlotView\022\036\n\026linked_sk"
-    "ill_scheme_id\030\006 \001(\r\022\"\n\032linked_attribute_"
-    "scheme_id\030\007 \001(\r\022\025\n\rmissing_count\030\010 \001(\r\022\025"
-    "\n\rlinked_pet_id\030\t \001(\004\022\033\n\023linked_formatio"
-    "n_id\030\n \001(\r\"M\n\030EquipLoadoutLinkedOption\022\021"
-    "\n\tscheme_id\030\001 \001(\r\022\014\n\004name\030\002 \001(\t\022\020\n\010role_"
-    "tag\030\003 \001(\r\"a\n\033EquipLoadoutLinkedPetOption"
-    "\022\016\n\006pet_id\030\001 \001(\004\022\024\n\014pet_table_id\030\002 \001(\r\022\014"
-    "\n\004name\030\003 \001(\t\022\016\n\006active\030\004 \001(\010\"\215\006\n\024EquipLo"
-    "adoutSnapshot\022\035\n\025unlocked_scheme_count\030\001"
-    " \001(\r\022\030\n\020max_scheme_count\030\002 \001(\r\022\030\n\020active"
-    "_scheme_id\030\003 \001(\r\022\025\n\rstate_version\030\004 \001(\004\022"
-    "(\n\007schemes\030\005 \003(\0132\027.EquipLoadoutSchemeInf"
-    "o\022 \n\030next_unlock_cost_diamond\030\006 \001(\004\022&\n\036n"
-    "ext_unlock_allow_bind_diamond\030\007 \001(\010\022\035\n\025u"
-    "nlock_item_config_id\030\010 \001(\r\022\031\n\021unlock_ite"
-    "m_owned\030\t \001(\004\022\027\n\017diamond_balance\030\n \001(\004\022\034"
-    "\n\024bind_diamond_balance\030\013 \001(\004\0220\n\rskill_sc"
-    "hemes\030\014 \003(\0132\031.EquipLoadoutLinkedOption\0224"
-    "\n\021attribute_schemes\030\r \003(\0132\031.EquipLoadout"
-    "LinkedOption\022\024\n\014free_schemes\030\016 \001(\r\022 \n\030li"
-    "ght_card_bonus_schemes\030\017 \001(\r\022\032\n\022rented_e"
-    "xtra_slots\030\020 \001(\r\022\033\n\023rent_expires_at_sec\030"
-    "\021 \001(\004\022\026\n\016server_now_sec\030\022 \001(\004\022\037\n\027rent_un"
-    "it_price_diamond\030\023 \001(\004\022\030\n\020rent_period_da"
-    "ys\030\024 \001(\r\022\037\n\027rent_max_remaining_days\030\025 \001("
-    "\r\022*\n\004pets\030\026 \003(\0132\034.EquipLoadoutLinkedPetO"
-    "ption\022-\n\nformations\030\027 \003(\0132\031.EquipLoadout"
-    "LinkedOption\"\031\n\027GetEquipLoadoutsRequest\""
-    "k\n\030GetEquipLoadoutsResponse\022&\n\rerror_mes"
-    "sage\030\001 \001(\0132\017.TipInfoMessage\022\'\n\010snapshot\030"
-    "\002 \001(\0132\025.EquipLoadoutSnapshot\"\272\002\n\027SaveEqu"
-    "ipLoadoutRequest\022\021\n\tscheme_id\030\001 \001(\r\022\014\n\004n"
-    "ame\030\002 \001(\t\022\020\n\010role_tag\030\003 \001(\r\022\'\n\005slots\030\004 \003"
-    "(\0132\030.EquipLoadoutSlotBinding\022 \n\030capture_"
-    "current_equipped\030\005 \001(\010\022\036\n\026linked_skill_s"
-    "cheme_id\030\006 \001(\r\022\"\n\032linked_attribute_schem"
-    "e_id\030\007 \001(\r\022\025\n\rstate_version\030\010 \001(\004\022\022\n\nreq"
-    "uest_id\030\t \001(\t\022\025\n\rlinked_pet_id\030\n \001(\004\022\033\n\023"
-    "linked_formation_id\030\013 \001(\r\"\221\001\n\030SaveEquipL"
-    "oadoutResponse\022&\n\rerror_message\030\001 \001(\0132\017."
-    "TipInfoMessage\022\'\n\010snapshot\030\002 \001(\0132\025.Equip"
-    "LoadoutSnapshot\022\022\n\nrequest_id\030\003 \001(\t\022\020\n\010r"
-    "eplayed\030\004 \001(\010\"w\n\031SwitchEquipLoadoutReque"
-    "st\022\021\n\tscheme_id\030\001 \001(\r\022\034\n\024apply_linked_sc"
-    "hemes\030\002 \001(\010\022\025\n\rstate_version\030\003 \001(\004\022\022\n\nre"
-    "quest_id\030\004 \001(\t\"\366\001\n\032SwitchEquipLoadoutRes"
-    "ponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMe"
-    "ssage\022\025\n\003bag\030\002 \001(\0132\010.BagInfo\022\033\n\tequipmen"
-    "t\030\003 \001(\0132\010.BagInfo\022\'\n\010snapshot\030\004 \001(\0132\025.Eq"
-    "uipLoadoutSnapshot\022\025\n\rmissing_slots\030\005 \003("
-    "\r\022\026\n\016linked_notices\030\006 \003(\t\022\022\n\nrequest_id\030"
-    "\007 \001(\t\022\020\n\010replayed\030\010 \001(\010\"w\n\031UnlockEquipLo"
-    "adoutRequest\022\031\n\021client_request_id\030\001 \001(\004\022"
-    "\037\n\027expected_unlocked_count\030\002 \001(\r\022\036\n\026use_"
-    "bind_diamond_first\030\003 \001(\010\"\272\003\n\032UnlockEquip"
-    "LoadoutResponse\022&\n\rerror_message\030\001 \001(\0132\017"
-    ".TipInfoMessage\022\031\n\021client_request_id\030\002 \001"
-    "(\004\0224\n\007outcome\030\003 \001(\0162#.UnlockEquipLoadout"
-    "Response.Outcome\022\017\n\007durable\030\004 \001(\010\022\020\n\010rep"
-    "layed\030\005 \001(\010\022\035\n\025result_unlocked_count\030\006 \001"
-    "(\r\022\036\n\026current_unlocked_count\030\007 \001(\r\022\033\n\023us"
-    "ed_item_config_id\030\010 \001(\r\022\032\n\022spent_bind_di"
-    "amond\030\t \001(\004\022\025\n\rspent_diamond\030\n \001(\004\022\025\n\003ba"
-    "g\030\013 \001(\0132\010.BagInfo\022\'\n\010snapshot\030\014 \001(\0132\025.Eq"
-    "uipLoadoutSnapshot\"1\n\007Outcome\022\013\n\007UNKNOWN"
-    "\020\000\022\014\n\010REJECTED\020\001\022\013\n\007APPLIED\020\002\"\202\001\n\030Expand"
-    "BagCapacityRequest\022\031\n\021client_request_id\030"
-    "\001 \001(\004\022\020\n\010bag_type\030\002 \001(\r\022\031\n\021expected_capa"
-    "city\030\003 \001(\r\022\036\n\026expected_price_diamond\030\004 \001"
-    "(\004\"\310\001\n\031ExpandBagCapacityResponse\022&\n\rerro"
-    "r_message\030\001 \001(\0132\017.TipInfoMessage\022\020\n\010repl"
-    "ayed\030\002 \001(\010\022\024\n\014new_capacity\030\003 \001(\r\022\024\n\014max_"
-    "capacity\030\004 \001(\r\022\025\n\rspent_diamond\030\005 \001(\004\022\027\n"
-    "\017diamond_balance\030\006 \001(\004\022\025\n\003bag\030\007 \001(\0132\010.Ba"
-    "gInfo*\240\001\n\026EquipLoadoutSlotStatus\022\034\n\030EQUI"
-    "P_LOADOUT_SLOT_EMPTY\020\000\022\037\n\033EQUIP_LOADOUT_"
-    "SLOT_EQUIPPED\020\001\022\035\n\031EQUIP_LOADOUT_SLOT_IN"
-    "_BAG\020\002\022(\n$EQUIP_LOADOUT_SLOT_MISSING_OR_"
-    "STORED\020\0032\370\n\n\024SceneBagClientPlayer\022)\n\006Get"
-    "Bag\022\016.GetBagRequest\032\017.GetBagResponse\022,\n\007"
-    "SortBag\022\017.SortBagRequest\032\020.SortBagRespon"
-    "se\0222\n\tEquipItem\022\021.EquipItemRequest\032\022.Equ"
-    "ipItemResponse\0228\n\013UnequipItem\022\023.UnequipI"
-    "temRequest\032\024.UnequipItemResponse\0228\n\013GmGr"
-    "antItem\022\023.GmGrantItemRequest\032\024.GmGrantIt"
-    "emResponse\022;\n\014EnhanceEquip\022\024.EnhanceEqui"
-    "pRequest\032\025.EnhanceEquipResponse\022/\n\010Inlay"
-    "Gem\022\020.InlayGemRequest\032\021.InlayGemResponse"
-    "\0222\n\tRemoveGem\022\021.RemoveGemRequest\032\022.Remov"
-    "eGemResponse\022Y\n\026RetrieveTemporaryItems\022\036"
-    ".RetrieveTemporaryItemsRequest\032\037.Retriev"
-    "eTemporaryItemsResponse\022Y\n\026GetEquipmentC"
-    "raftRules\022\036.GetEquipmentCraftRulesReques"
-    "t\032\037.GetEquipmentCraftRulesResponse\022V\n\025Pr"
-    "eviewEquipmentCraft\022\035.PreviewEquipmentCr"
-    "aftRequest\032\036.PreviewEquipmentCraftRespon"
-    "se\022S\n\024CommitEquipmentCraft\022\034.CommitEquip"
-    "mentCraftRequest\032\035.CommitEquipmentCraftR"
-    "esponse\022e\n\032GetEquipmentMaterialReward\022\"."
-    "GetEquipmentMaterialRewardRequest\032#.GetE"
-    "quipmentMaterialRewardResponse\022k\n\034ClaimE"
-    "quipmentMaterialReward\022$.ClaimEquipmentM"
-    "aterialRewardRequest\032%.ClaimEquipmentMat"
-    "erialRewardResponse\022G\n\020GetEquipLoadouts\022"
-    "\030.GetEquipLoadoutsRequest\032\031.GetEquipLoad"
-    "outsResponse\022G\n\020SaveEquipLoadout\022\030.SaveE"
-    "quipLoadoutRequest\032\031.SaveEquipLoadoutRes"
-    "ponse\022M\n\022SwitchEquipLoadout\022\032.SwitchEqui"
-    "pLoadoutRequest\032\033.SwitchEquipLoadoutResp"
-    "onse\022M\n\022UnlockEquipLoadout\022\032.UnlockEquip"
-    "LoadoutRequest\032\033.UnlockEquipLoadoutRespo"
-    "nse\022J\n\021ExpandBagCapacity\022\031.ExpandBagCapa"
-    "cityRequest\032\032.ExpandBagCapacityResponse\032"
-    "\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230\324a\003b\006proto3"
+    "equest_id\030\004 \001(\004\022\032\n\022max_proxy_fee_gold\030\005 "
+    "\001(\004\"\331\004\n\034CommitEquipmentCraftResponse\022&\n\r"
+    "error_message\030\001 \001(\0132\017.TipInfoMessage\022\031\n\021"
+    "client_request_id\030\002 \001(\004\0226\n\007outcome\030\003 \001(\016"
+    "2%.CommitEquipmentCraftResponse.Outcome\022"
+    "\017\n\007durable\030\004 \001(\010\022\020\n\010replayed\030\005 \001(\010\022\017\n\007it"
+    "em_id\030\006 \001(\004\022\035\n\025result_forge_revision\030\007 \001"
+    "(\004\022\036\n\026current_forge_revision\030\010 \001(\004\022\025\n\003ba"
+    "g\030\t \001(\0132\010.BagInfo\022\033\n\tequipment\030\n \001(\0132\010.B"
+    "agInfo\022\033\n\023result_quality_tier\030\013 \001(\r\022 \n\030r"
+    "esult_polish_pity_count\030\014 \001(\r\022\032\n\022guarant"
+    "eed_by_pity\030\r \001(\010\022(\n\rforge_mastery\030\016 \001(\013"
+    "2\021.CraftMasteryInfo\022\034\n\024polish_attempts_u"
+    "sed\030\017 \001(\r\022&\n\014polish_steps\030\020 \003(\0132\020.Polish"
+    "StepTrace\022\031\n\021actual_gold_spent\030\021 \001(\004\"1\n\007"
+    "Outcome\022\013\n\007UNKNOWN\020\000\022\014\n\010REJECTED\020\001\022\013\n\007AP"
+    "PLIED\020\002\"\324\005\n\037EquipmentMaterialRewardSnaps"
+    "hot\022\021\n\tavailable\030\001 \001(\010\022\032\n\022unavailable_re"
+    "ason\030\002 \001(\t\022\030\n\020day_starts_at_ms\030\003 \001(\004\022\030\n\020"
+    "next_reset_at_ms\030\004 \001(\004\022\024\n\014earned_today\030\005"
+    " \001(\r\022\023\n\013daily_limit\030\006 \001(\r\022\027\n\017available_u"
+    "nits\030\007 \001(\004\022\023\n\013batch_units\030\010 \001(\r\022\020\n\010revis"
+    "ion\030\t \001(\004\0222\n\021crafting_material\030\n \001(\0132\027.E"
+    "quipmentCraftMaterial\0222\n\021enhancement_sto"
+    "ne\030\013 \001(\0132\027.EquipmentCraftMaterial\022\021\n\tcan"
+    "_claim\030\014 \001(\010\022\027\n\017lifetime_earned\030\r \001(\r\022\026\n"
+    "\016lifetime_limit\030\016 \001(\r\022\035\n\025tradable_earned"
+    "_total\030\017 \001(\r\022\037\n\027tradable_lifetime_limit\030"
+    "\020 \001(\r\022 \n\030available_tradable_units\030\021 \001(\004\022"
+    "\034\n\024batch_tradable_units\030\022 \001(\r\022\033\n\023weekly_"
+    "phase_active\030\023 \001(\010\022\031\n\021week_starts_at_ms\030"
+    "\024 \001(\004\022\035\n\025next_week_reset_at_ms\030\025 \001(\004\022\030\n\020"
+    "earned_this_week\030\026 \001(\r\022\024\n\014weekly_limit\030\027"
+    " \001(\r\0220\n\017refine_talisman\030\030 \001(\0132\027.Equipmen"
+    "tCraftMaterial\"#\n!GetEquipmentMaterialRe"
+    "wardRequest\"\200\001\n\"GetEquipmentMaterialRewa"
+    "rdResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipI"
+    "nfoMessage\0222\n\010snapshot\030\002 \001(\0132 .Equipment"
+    "MaterialRewardSnapshot\"\274\001\n#ClaimEquipmen"
+    "tMaterialRewardRequest\022\031\n\021client_request"
+    "_id\030\001 \001(\004\022\031\n\021expected_revision\030\002 \001(\004\022\037\n\027"
+    "crafting_material_count\030\003 \001(\r\022\037\n\027enhance"
+    "ment_stone_count\030\004 \001(\r\022\035\n\025refine_talisma"
+    "n_count\030\005 \001(\r\"\375\002\n$ClaimEquipmentMaterial"
+    "RewardResponse\022&\n\rerror_message\030\001 \001(\0132\017."
+    "TipInfoMessage\022\031\n\021client_request_id\030\002 \001("
+    "\004\022>\n\007outcome\030\003 \001(\0162-.ClaimEquipmentMater"
+    "ialRewardResponse.Outcome\022\017\n\007durable\030\004 \001"
+    "(\010\022\020\n\010replayed\030\005 \001(\010\022\027\n\017result_revision\030"
+    "\006 \001(\004\022\030\n\020current_revision\030\007 \001(\004\022\025\n\003bag\030\010"
+    " \001(\0132\010.BagInfo\0222\n\010snapshot\030\t \001(\0132 .Equip"
+    "mentMaterialRewardSnapshot\"1\n\007Outcome\022\013\n"
+    "\007UNKNOWN\020\000\022\014\n\010REJECTED\020\001\022\013\n\007APPLIED\020\002\"\241\001"
+    "\n\024EquipLoadoutSlotView\022\014\n\004slot\030\001 \001(\r\022\022\n\n"
+    "equip_kind\030\003 \001(\r\022\021\n\titem_guid\030\004 \001(\004\022\'\n\006s"
+    "tatus\030\005 \001(\0162\027.EquipLoadoutSlotStatus\022\032\n\004"
+    "item\030\006 \001(\0132\014.BagItemInfoJ\004\010\002\020\003R\tslot_nam"
+    "e\"\222\002\n\026EquipLoadoutSchemeInfo\022\021\n\tscheme_i"
+    "d\030\001 \001(\r\022\020\n\010unlocked\030\002 \001(\010\022\014\n\004name\030\003 \001(\t\022"
+    "\020\n\010role_tag\030\004 \001(\r\022$\n\005slots\030\005 \003(\0132\025.Equip"
+    "LoadoutSlotView\022\036\n\026linked_skill_scheme_i"
+    "d\030\006 \001(\r\022\"\n\032linked_attribute_scheme_id\030\007 "
+    "\001(\r\022\025\n\rmissing_count\030\010 \001(\r\022\025\n\rlinked_pet"
+    "_id\030\t \001(\004\022\033\n\023linked_formation_id\030\n \001(\r\"M"
+    "\n\030EquipLoadoutLinkedOption\022\021\n\tscheme_id\030"
+    "\001 \001(\r\022\014\n\004name\030\002 \001(\t\022\020\n\010role_tag\030\003 \001(\r\"a\n"
+    "\033EquipLoadoutLinkedPetOption\022\016\n\006pet_id\030\001"
+    " \001(\004\022\024\n\014pet_table_id\030\002 \001(\r\022\014\n\004name\030\003 \001(\t"
+    "\022\016\n\006active\030\004 \001(\010\"\215\006\n\024EquipLoadoutSnapsho"
+    "t\022\035\n\025unlocked_scheme_count\030\001 \001(\r\022\030\n\020max_"
+    "scheme_count\030\002 \001(\r\022\030\n\020active_scheme_id\030\003"
+    " \001(\r\022\025\n\rstate_version\030\004 \001(\004\022(\n\007schemes\030\005"
+    " \003(\0132\027.EquipLoadoutSchemeInfo\022 \n\030next_un"
+    "lock_cost_diamond\030\006 \001(\004\022&\n\036next_unlock_a"
+    "llow_bind_diamond\030\007 \001(\010\022\035\n\025unlock_item_c"
+    "onfig_id\030\010 \001(\r\022\031\n\021unlock_item_owned\030\t \001("
+    "\004\022\027\n\017diamond_balance\030\n \001(\004\022\034\n\024bind_diamo"
+    "nd_balance\030\013 \001(\004\0220\n\rskill_schemes\030\014 \003(\0132"
+    "\031.EquipLoadoutLinkedOption\0224\n\021attribute_"
+    "schemes\030\r \003(\0132\031.EquipLoadoutLinkedOption"
+    "\022\024\n\014free_schemes\030\016 \001(\r\022 \n\030light_card_bon"
+    "us_schemes\030\017 \001(\r\022\032\n\022rented_extra_slots\030\020"
+    " \001(\r\022\033\n\023rent_expires_at_sec\030\021 \001(\004\022\026\n\016ser"
+    "ver_now_sec\030\022 \001(\004\022\037\n\027rent_unit_price_dia"
+    "mond\030\023 \001(\004\022\030\n\020rent_period_days\030\024 \001(\r\022\037\n\027"
+    "rent_max_remaining_days\030\025 \001(\r\022*\n\004pets\030\026 "
+    "\003(\0132\034.EquipLoadoutLinkedPetOption\022-\n\nfor"
+    "mations\030\027 \003(\0132\031.EquipLoadoutLinkedOption"
+    "\"\031\n\027GetEquipLoadoutsRequest\"k\n\030GetEquipL"
+    "oadoutsResponse\022&\n\rerror_message\030\001 \001(\0132\017"
+    ".TipInfoMessage\022\'\n\010snapshot\030\002 \001(\0132\025.Equi"
+    "pLoadoutSnapshot\"\272\002\n\027SaveEquipLoadoutReq"
+    "uest\022\021\n\tscheme_id\030\001 \001(\r\022\014\n\004name\030\002 \001(\t\022\020\n"
+    "\010role_tag\030\003 \001(\r\022\'\n\005slots\030\004 \003(\0132\030.EquipLo"
+    "adoutSlotBinding\022 \n\030capture_current_equi"
+    "pped\030\005 \001(\010\022\036\n\026linked_skill_scheme_id\030\006 \001"
+    "(\r\022\"\n\032linked_attribute_scheme_id\030\007 \001(\r\022\025"
+    "\n\rstate_version\030\010 \001(\004\022\022\n\nrequest_id\030\t \001("
+    "\t\022\025\n\rlinked_pet_id\030\n \001(\004\022\033\n\023linked_forma"
+    "tion_id\030\013 \001(\r\"\221\001\n\030SaveEquipLoadoutRespon"
+    "se\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessa"
+    "ge\022\'\n\010snapshot\030\002 \001(\0132\025.EquipLoadoutSnaps"
+    "hot\022\022\n\nrequest_id\030\003 \001(\t\022\020\n\010replayed\030\004 \001("
+    "\010\"w\n\031SwitchEquipLoadoutRequest\022\021\n\tscheme"
+    "_id\030\001 \001(\r\022\034\n\024apply_linked_schemes\030\002 \001(\010\022"
+    "\025\n\rstate_version\030\003 \001(\004\022\022\n\nrequest_id\030\004 \001"
+    "(\t\"\366\001\n\032SwitchEquipLoadoutResponse\022&\n\rerr"
+    "or_message\030\001 \001(\0132\017.TipInfoMessage\022\025\n\003bag"
+    "\030\002 \001(\0132\010.BagInfo\022\033\n\tequipment\030\003 \001(\0132\010.Ba"
+    "gInfo\022\'\n\010snapshot\030\004 \001(\0132\025.EquipLoadoutSn"
+    "apshot\022\025\n\rmissing_slots\030\005 \003(\r\022\026\n\016linked_"
+    "notices\030\006 \003(\t\022\022\n\nrequest_id\030\007 \001(\t\022\020\n\010rep"
+    "layed\030\010 \001(\010\"w\n\031UnlockEquipLoadoutRequest"
+    "\022\031\n\021client_request_id\030\001 \001(\004\022\037\n\027expected_"
+    "unlocked_count\030\002 \001(\r\022\036\n\026use_bind_diamond"
+    "_first\030\003 \001(\010\"\272\003\n\032UnlockEquipLoadoutRespo"
+    "nse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMess"
+    "age\022\031\n\021client_request_id\030\002 \001(\004\0224\n\007outcom"
+    "e\030\003 \001(\0162#.UnlockEquipLoadoutResponse.Out"
+    "come\022\017\n\007durable\030\004 \001(\010\022\020\n\010replayed\030\005 \001(\010\022"
+    "\035\n\025result_unlocked_count\030\006 \001(\r\022\036\n\026curren"
+    "t_unlocked_count\030\007 \001(\r\022\033\n\023used_item_conf"
+    "ig_id\030\010 \001(\r\022\032\n\022spent_bind_diamond\030\t \001(\004\022"
+    "\025\n\rspent_diamond\030\n \001(\004\022\025\n\003bag\030\013 \001(\0132\010.Ba"
+    "gInfo\022\'\n\010snapshot\030\014 \001(\0132\025.EquipLoadoutSn"
+    "apshot\"1\n\007Outcome\022\013\n\007UNKNOWN\020\000\022\014\n\010REJECT"
+    "ED\020\001\022\013\n\007APPLIED\020\002\"\202\001\n\030ExpandBagCapacityR"
+    "equest\022\031\n\021client_request_id\030\001 \001(\004\022\020\n\010bag"
+    "_type\030\002 \001(\r\022\031\n\021expected_capacity\030\003 \001(\r\022\036"
+    "\n\026expected_price_diamond\030\004 \001(\004\"\310\001\n\031Expan"
+    "dBagCapacityResponse\022&\n\rerror_message\030\001 "
+    "\001(\0132\017.TipInfoMessage\022\020\n\010replayed\030\002 \001(\010\022\024"
+    "\n\014new_capacity\030\003 \001(\r\022\024\n\014max_capacity\030\004 \001"
+    "(\r\022\025\n\rspent_diamond\030\005 \001(\004\022\027\n\017diamond_bal"
+    "ance\030\006 \001(\004\022\025\n\003bag\030\007 \001(\0132\010.BagInfo*\240\001\n\026Eq"
+    "uipLoadoutSlotStatus\022\034\n\030EQUIP_LOADOUT_SL"
+    "OT_EMPTY\020\000\022\037\n\033EQUIP_LOADOUT_SLOT_EQUIPPE"
+    "D\020\001\022\035\n\031EQUIP_LOADOUT_SLOT_IN_BAG\020\002\022(\n$EQ"
+    "UIP_LOADOUT_SLOT_MISSING_OR_STORED\020\0032\370\n\n"
+    "\024SceneBagClientPlayer\022)\n\006GetBag\022\016.GetBag"
+    "Request\032\017.GetBagResponse\022,\n\007SortBag\022\017.So"
+    "rtBagRequest\032\020.SortBagResponse\0222\n\tEquipI"
+    "tem\022\021.EquipItemRequest\032\022.EquipItemRespon"
+    "se\0228\n\013UnequipItem\022\023.UnequipItemRequest\032\024"
+    ".UnequipItemResponse\0228\n\013GmGrantItem\022\023.Gm"
+    "GrantItemRequest\032\024.GmGrantItemResponse\022;"
+    "\n\014EnhanceEquip\022\024.EnhanceEquipRequest\032\025.E"
+    "nhanceEquipResponse\022/\n\010InlayGem\022\020.InlayG"
+    "emRequest\032\021.InlayGemResponse\0222\n\tRemoveGe"
+    "m\022\021.RemoveGemRequest\032\022.RemoveGemResponse"
+    "\022Y\n\026RetrieveTemporaryItems\022\036.RetrieveTem"
+    "poraryItemsRequest\032\037.RetrieveTemporaryIt"
+    "emsResponse\022Y\n\026GetEquipmentCraftRules\022\036."
+    "GetEquipmentCraftRulesRequest\032\037.GetEquip"
+    "mentCraftRulesResponse\022V\n\025PreviewEquipme"
+    "ntCraft\022\035.PreviewEquipmentCraftRequest\032\036"
+    ".PreviewEquipmentCraftResponse\022S\n\024Commit"
+    "EquipmentCraft\022\034.CommitEquipmentCraftReq"
+    "uest\032\035.CommitEquipmentCraftResponse\022e\n\032G"
+    "etEquipmentMaterialReward\022\".GetEquipment"
+    "MaterialRewardRequest\032#.GetEquipmentMate"
+    "rialRewardResponse\022k\n\034ClaimEquipmentMate"
+    "rialReward\022$.ClaimEquipmentMaterialRewar"
+    "dRequest\032%.ClaimEquipmentMaterialRewardR"
+    "esponse\022G\n\020GetEquipLoadouts\022\030.GetEquipLo"
+    "adoutsRequest\032\031.GetEquipLoadoutsResponse"
+    "\022G\n\020SaveEquipLoadout\022\030.SaveEquipLoadoutR"
+    "equest\032\031.SaveEquipLoadoutResponse\022M\n\022Swi"
+    "tchEquipLoadout\022\032.SwitchEquipLoadoutRequ"
+    "est\032\033.SwitchEquipLoadoutResponse\022M\n\022Unlo"
+    "ckEquipLoadout\022\032.UnlockEquipLoadoutReque"
+    "st\032\033.UnlockEquipLoadoutResponse\022J\n\021Expan"
+    "dBagCapacity\022\031.ExpandBagCapacityRequest\032"
+    "\032.ExpandBagCapacityResponse\032\n\200\250\303\001\001\210\250\303\001\001B"
+    "\016Z\005scene\200\001\001\230\324a\003b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_2fplayer_5fbag_2eproto_deps[4] = {
@@ -13669,7 +13682,7 @@ static ::absl::once_flag descriptor_table_proto_2fscene_2fplayer_5fbag_2eproto_o
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5fbag_2eproto = {
     false,
     false,
-    14555,
+    14583,
     descriptor_table_protodef_proto_2fscene_2fplayer_5fbag_2eproto,
     "proto/scene/player_bag.proto",
     &descriptor_table_proto_2fscene_2fplayer_5fbag_2eproto_once,
@@ -27218,9 +27231,9 @@ CommitEquipmentCraftRequest::CommitEquipmentCraftRequest(
                offsetof(Impl_, expected_forge_revision_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, expected_forge_revision_),
-           offsetof(Impl_, client_request_id_) -
+           offsetof(Impl_, max_proxy_fee_gold_) -
                offsetof(Impl_, expected_forge_revision_) +
-               sizeof(Impl_::client_request_id_));
+               sizeof(Impl_::max_proxy_fee_gold_));
 
   // @@protoc_insertion_point(copy_constructor:CommitEquipmentCraftRequest)
 }
@@ -27235,9 +27248,9 @@ inline void CommitEquipmentCraftRequest::SharedCtor(::_pb::Arena* PROTOBUF_NULLA
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, choice_),
            0,
-           offsetof(Impl_, client_request_id_) -
+           offsetof(Impl_, max_proxy_fee_gold_) -
                offsetof(Impl_, choice_) +
-               sizeof(Impl_::client_request_id_));
+               sizeof(Impl_::max_proxy_fee_gold_));
 }
 CommitEquipmentCraftRequest::~CommitEquipmentCraftRequest() {
   // @@protoc_insertion_point(destructor:CommitEquipmentCraftRequest)
@@ -27298,10 +27311,10 @@ PROTOBUF_NOINLINE void CommitEquipmentCraftRequest::Clear() {
       _impl_.choice_->Clear();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000cU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001cU)) {
     ::memset(&_impl_.expected_forge_revision_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.client_request_id_) -
-        reinterpret_cast<char*>(&_impl_.expected_forge_revision_)) + sizeof(_impl_.client_request_id_));
+        reinterpret_cast<char*>(&_impl_.max_proxy_fee_gold_) -
+        reinterpret_cast<char*>(&_impl_.expected_forge_revision_)) + sizeof(_impl_.max_proxy_fee_gold_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -27359,6 +27372,15 @@ PROTOBUF_NOINLINE void CommitEquipmentCraftRequest::Clear() {
     }
   }
 
+  // uint64 max_proxy_fee_gold = 5;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (this_._internal_max_proxy_fee_gold() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          5, this_._internal_max_proxy_fee_gold(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -27384,7 +27406,7 @@ PROTOBUF_NOINLINE void CommitEquipmentCraftRequest::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     // bytes rules_fingerprint = 2;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_rules_fingerprint().empty()) {
@@ -27411,6 +27433,13 @@ PROTOBUF_NOINLINE void CommitEquipmentCraftRequest::Clear() {
             this_._internal_client_request_id());
       }
     }
+    // uint64 max_proxy_fee_gold = 5;
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (this_._internal_max_proxy_fee_gold() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_max_proxy_fee_gold());
+      }
+    }
   }
   return this_.MaybeComputeUnknownFieldsSize(total_size,
                                              &this_._impl_._cached_size_);
@@ -27430,7 +27459,7 @@ void CommitEquipmentCraftRequest::MergeImpl(::google::protobuf::MessageLite& to_
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!from._internal_rules_fingerprint().empty()) {
         _this->_internal_set_rules_fingerprint(from._internal_rules_fingerprint());
@@ -27458,6 +27487,11 @@ void CommitEquipmentCraftRequest::MergeImpl(::google::protobuf::MessageLite& to_
         _this->_impl_.client_request_id_ = from._impl_.client_request_id_;
       }
     }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (from._internal_max_proxy_fee_gold() != 0) {
+        _this->_impl_.max_proxy_fee_gold_ = from._impl_.max_proxy_fee_gold_;
+      }
+    }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
@@ -27480,8 +27514,8 @@ void CommitEquipmentCraftRequest::InternalSwap(CommitEquipmentCraftRequest* PROT
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.rules_fingerprint_, &other->_impl_.rules_fingerprint_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(CommitEquipmentCraftRequest, _impl_.client_request_id_)
-      + sizeof(CommitEquipmentCraftRequest::_impl_.client_request_id_)
+      PROTOBUF_FIELD_OFFSET(CommitEquipmentCraftRequest, _impl_.max_proxy_fee_gold_)
+      + sizeof(CommitEquipmentCraftRequest::_impl_.max_proxy_fee_gold_)
       - PROTOBUF_FIELD_OFFSET(CommitEquipmentCraftRequest, _impl_.choice_)>(
           reinterpret_cast<char*>(&_impl_.choice_),
           reinterpret_cast<char*>(&other->_impl_.choice_));

@@ -26,7 +26,8 @@ import (
 // 与玩家操作走同一条写路径,原归属身份核对、按角色名只建一次的腿都不变。人工处置不碰 op 行,
 // 卡死的单条指令先用 go/trade/cmd/assetopfix 终结。
 //
-// 本文件管锁、读与写;七种动作的判定是纯函数,在 manual_plan.go(官方订单的 refund、close-as-is 在 official_reversal.go)。
+// 本文件管锁、读与写;改合同的七种动作的判定是纯函数,在 manual_plan.go(官方订单的 refund、close-as-is 在 official_reversal.go)。
+// 另外三种改的是合同卖家的店铺信用,不改合同,在 manual_seller_credit.go,下面三条说的都不是它们。
 //   - 锁序与引擎相同:先按 player_id 升序锁涉及的角色护栏副本(readRoleFacts),再锁拍品的 guard 行与拍品
 //     (出价、作废拍卖,与 acceptBid 相同),最后锁要改的合同行;
 //   - 版本条件:操作人看过的版本与锁内读到的不同就不改,同一条命令重跑只生效一次;
@@ -108,10 +109,18 @@ const (
 	// 买家持有的发放与付款结论对得上按正常终局(done / official_reversed),对不上按核销终局(official_written_off),
 	// 后者交易不再给结论,由商城的扣回人工单定(planOfficialCloseAsIs,§15.7.3)。
 	ManualCloseAsIs ManualAction = "close-as-is"
+	// 下面三种改合同卖家的店铺信用,不改合同,也不要求合同转了人工(resolveSellerCredit,§15.13、§15.14)。
+	// ManualSellerViolation 登记一次核实过的违约、欺诈或恶意拒付:扣信用分、凭证留底。
+	ManualSellerViolation ManualAction = "seller-violation"
+	// ManualSellerViolationRevoke 撤销登记错的那一次违约:分还回去,凭证留着、标成已撤销。
+	ManualSellerViolationRevoke ManualAction = "seller-violation-revoke"
+	// ManualSellerCreditRestore 把异地换机误清的信用补回去,用在核实过从头到尾是同一个人之后。
+	ManualSellerCreditRestore ManualAction = "seller-credit-restore"
 )
 
 // ManualActions 是全部动作,show 按这个顺序列每种动作能否处理。
-var ManualActions = []ManualAction{ManualResume, ManualReissue, ManualRefund, ManualPartial, ManualRedirect, ManualVoidAuction, ManualCloseAsIs}
+var ManualActions = []ManualAction{ManualResume, ManualReissue, ManualRefund, ManualPartial, ManualRedirect, ManualVoidAuction, ManualCloseAsIs,
+	ManualSellerViolation, ManualSellerViolationRevoke, ManualSellerCreditRestore}
 
 // ParseManualAction 解析运维工具写的动作名。
 func ParseManualAction(s string) (ManualAction, bool) {
@@ -225,10 +234,12 @@ type ManualRequest struct {
 	Party string
 	To    uint64
 	// LinkedID、LinkedVersion:void-auction 时拍品引用的出价号,与操作人看过的出价版本。
+	// seller-credit-restore 只用 LinkedVersion:操作人看过的清 0 次数,之后又清过一次就不补。
 	LinkedID      uint64
 	LinkedVersion uint64
 	// ApprovalID、Approver:后台双人复核的批准号与批准人(入口已用 shared/dualcontrol 核对过,发起人就是 Operator)。
-	// 批准号同时是幂等键:合同留痕里已有同一个批准号就回原结果、不再改动(docs/design/admin-identity-and-dual-control.md §5.6)。
+	// 批准号同时是幂等键:合同留痕(三个改信用的动作是违约凭证、信用档案)里已有同一个批准号就回原结果、不再改动
+	// (docs/design/admin-identity-and-dual-control.md §5.6)。
 	// 没经双人复核(本机开发)时两项为空,重放只能靠 ExpectVersion 拦。
 	ApprovalID string
 	Approver   string
@@ -284,12 +295,19 @@ func (q ManualRequest) validate() error {
 	} else if q.Party != "" || q.To != 0 {
 		return notAllowed("party and target role are only used by redirect")
 	}
-	if q.Action == ManualVoidAuction {
+	switch q.Action {
+	case ManualVoidAuction:
 		if q.LinkedID == 0 || q.LinkedVersion == 0 || q.LinkedID == q.CommerceID {
 			return notAllowed("void-auction requires the bid ID referenced by the lot and the bid version")
 		}
-	} else if q.LinkedID != 0 || q.LinkedVersion != 0 {
-		return notAllowed("linked bid is only used by void-auction")
+	case ManualSellerCreditRestore:
+		if q.LinkedID != 0 || q.LinkedVersion == 0 {
+			return notAllowed("seller-credit-restore requires the env_reset_count printed by show as the linked version, and no linked bid")
+		}
+	default:
+		if q.LinkedID != 0 || q.LinkedVersion != 0 {
+			return notAllowed("linked bid and linked version are only used by void-auction and seller-credit-restore")
+		}
 	}
 	return nil
 }
@@ -303,6 +321,7 @@ type ManualResult struct {
 	NewLegs        []string
 	SupersededLegs []string
 	// redirect:改绑的一方、原角色、目标角色、改前改后的原身份,以及原地改投的未发出腿。
+	// 三个改信用的动作用前两项说改的是谁(Party 恒为 seller,FromPlayer 是那名卖家)。
 	Party          string
 	FromPlayer     uint64
 	ToPlayer       uint64
@@ -314,7 +333,7 @@ type ManualResult struct {
 	// LinkedID、Linked:void-auction 联动的出价与它那一侧的结果(只填版本、转人工记录、阶段、状态、留痕)。
 	LinkedID uint64
 	Linked   *ManualResult
-	// Audit 是写进 manual_actions 的那一条;只算计划时也给出,供核对。
+	// Audit 是写进 manual_actions 的那一条;只算计划时也给出,供核对。三个改信用的动作不写合同,它是写进违约凭证或信用档案的依据。
 	Audit *tradepb.TradeCommerceManualAction
 	// AlreadyExecuted:请求带的批准号早已执行过。本次没有改动,Audit 是当时写进留痕的那一条。
 	AlreadyExecuted bool
@@ -337,10 +356,11 @@ func versionChanged(id, current, expected uint64) error {
 	return fmt.Errorf("%w (contract %d is now at version %d, the operator reviewed version %d)", ErrManualVersionChanged, id, current, expected)
 }
 
-// ManualDeps 是人工处置的依赖:交易库,与读参与方归属、锁改绑目标用的角色护栏(生产是 Engine 的 Repo 与 Roles)。
+// ManualDeps 是人工处置的依赖:交易库,读参与方归属、锁改绑目标用的角色护栏,以及三个改信用的动作用的卖家信用(生产是 Engine 的同名字段)。
 type ManualDeps struct {
-	Repo  *data.CommerceRepo
-	Roles RoleLocker
+	Repo    *data.CommerceRepo
+	Roles   RoleLocker
+	Credits *SellerCreditService
 }
 
 func (d ManualDeps) ready() error {
@@ -355,12 +375,17 @@ func (d ManualDeps) ready() error {
 // 步骤:锁角色 → (出价、作废拍卖)锁拍品 guard 与拍品 → 锁合同 → 核对版本 → 补记已有终局、还没记进 workflow 的腿
 // (与 advance 同一判定)→ 按动作改合同(planManualAction)→ 追加留痕 → 带版本条件保存。
 // 保存时 updated_ms 写成 nowMs,合同立即重新到期;nowMs 要用引擎的时钟(Due 按它取到期行)。
+// 三个改信用的动作不走这些步骤,见 resolveSellerCredit。
 func ResolveManual(ctx context.Context, deps ManualDeps, req ManualRequest, nowMs uint64, execute bool) (ManualResult, error) {
 	if err := req.validate(); err != nil {
 		return ManualResult{}, err
 	}
 	if err := deps.ready(); err != nil {
 		return ManualResult{}, err
+	}
+	switch req.Action {
+	case ManualSellerViolation, ManualSellerViolationRevoke, ManualSellerCreditRestore:
+		return resolveSellerCredit(ctx, deps, req, nowMs, execute)
 	}
 	locks, err := manualLockSet(ctx, deps.Repo, req)
 	if err != nil {
@@ -505,7 +530,9 @@ func resolveManualTx(ctx context.Context, deps ManualDeps, tx *sql.Tx, req Manua
 			c.lotW = lw
 		}
 	}
-	read := func(ctx context.Context, opID uint64) (data.LegOutcome, error) { return repo.LegResult(ctx, tx, opID) }
+	read := func(ctx context.Context, l *tradepb.TradeCommerceLeg) (data.LegOutcome, error) {
+		return repo.LegResult(ctx, tx, l)
+	}
 	// 4. 作废拍卖联动的出价:锁在拍品之后。
 	if req.Action == ManualVoidAuction && r.Kind == 5 {
 		bid, err := repo.Lock(ctx, tx, req.LinkedID)
@@ -651,7 +678,7 @@ func settlingFor(req ManualRequest) legSettling {
 // 隔离时被截止的托管扣款之后才有结局,所以人工处置之前要补记一次,判定与 advance 相同(recordLegOutcome)。
 // 还在途的腿、查不到 outbox 行的腿拒绝:要等结局或取证。部分发放的腿只有 partial 点名的才记,
 // 其余拒绝(要给出缺口);还没发出的腿只有 redirect、close-as-is 接受,卖家所得除外(见循环里的注释)。
-func settleLegOutcomes(ctx context.Context, w *tradepb.TradeCommerceWorkflow, read func(context.Context, uint64) (data.LegOutcome, error), opt legSettling) error {
+func settleLegOutcomes(ctx context.Context, w *tradepb.TradeCommerceWorkflow, read func(context.Context, *tradepb.TradeCommerceLeg) (data.LegOutcome, error), opt legSettling) error {
 	for _, l := range w.Legs {
 		if l.SupersededBy != "" || l.Outcome != 0 {
 			continue
@@ -665,7 +692,7 @@ func settleLegOutcomes(ctx context.Context, w *tradepb.TradeCommerceWorkflow, re
 			}
 			return notAllowed("leg %s has not been sent yet", l.Role)
 		}
-		out, err := read(ctx, l.OpId)
+		out, err := read(ctx, l)
 		if errors.Is(err, sql.ErrNoRows) {
 			return notAllowed("leg %s op_id=%d: asset op row does not exist, collect evidence first", l.Role, l.OpId)
 		}
@@ -765,7 +792,7 @@ func ShowManual(ctx context.Context, deps ManualDeps, id, nowMs uint64) (ManualR
 	for _, l := range w.Legs {
 		fact := ManualLegFact{Leg: l}
 		if l.OpId != 0 {
-			out, readErr := deps.Repo.LegResult(ctx, deps.Repo.DB, l.OpId)
+			out, readErr := deps.Repo.LegResult(ctx, deps.Repo.DB, l)
 			fact.OpStatus, fact.FinalMs, fact.ReadErr = out.Status, out.FinalMs, readErr
 		}
 		report.Legs = append(report.Legs, fact)
@@ -862,6 +889,18 @@ func showVerdicts(ctx context.Context, deps ManualDeps, report ManualReport, now
 				continue
 			}
 			req.LinkedID, req.LinkedVersion = report.Linked.CommerceId, report.Linked.Version
+		case ManualSellerCreditRestore:
+			// 清 0 次数要操作人看过再带回来:先读出来试算,试算的说明里有它(describeCreditChange)。
+			resets, err := deps.Credits.EnvResetCount(ctx, r.SellerPlayerId)
+			if err != nil {
+				verdicts = append(verdicts, ManualVerdict{Action: action, Detail: err.Error()})
+				continue
+			}
+			if resets == 0 {
+				verdicts = append(verdicts, ManualVerdict{Action: action, Detail: "no seller credit has been cleared"})
+				continue
+			}
+			req.LinkedVersion = resets
 		}
 		plan, err := ResolveManual(ctx, deps, req, nowMs, false)
 		if err != nil {
@@ -875,9 +914,15 @@ func showVerdicts(ctx context.Context, deps ManualDeps, report ManualReport, now
 
 // describePlan 是一份计划的一行摘要。
 func describePlan(plan ManualResult) string {
+	if change := plan.Audit.GetCreditChange(); change != "" {
+		return fmt.Sprintf("seller=%d credit change: %s", plan.FromPlayer, change)
+	}
 	text := fmt.Sprintf("stage=%s status=%d new_legs=%v superseded=%v", plan.Stage, plan.Status, plan.NewLegs, plan.SupersededLegs)
 	if len(plan.RetargetedLegs) > 0 {
 		text += fmt.Sprintf(" retargeted=%v", plan.RetargetedLegs)
+	}
+	if plan.Party != "" {
+		text += fmt.Sprintf(" party=%s player=%d", plan.Party, plan.FromPlayer)
 	}
 	if plan.Linked != nil {
 		text += fmt.Sprintf(" linked=%d linked_stage=%s linked_status=%d", plan.LinkedID, plan.Linked.Stage, plan.Linked.Status)

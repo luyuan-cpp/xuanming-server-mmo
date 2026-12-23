@@ -77,7 +77,10 @@ message GuildMemberRecord {
 message GuildApplicationRecord {
   option(OptionTableName) = "guild_application";
   option(OptionPrimaryKey) = "guild_id,player_id";
-  option(OptionIndex) = "player_id;expire_ms";  // idx_guild_application_0 = 本人申请;idx_guild_application_1 = 过期清理
+  // idx_guild_application_0 = 本人申请。2026-12-22 删掉第二条 (expire_ms):没有语句单按到期时刻读,过期申请是按帮、按申请人顺手清的
+  // (主键前缀和 idx_0);留着只是每次申请、续期往全表唯一的末尾多写一条,还得防着优化器把清理语句规划到它上面去锁别帮的行
+  // (docs/design/horizontal-scale-logical-db.md §8.7「片号列打头的索引」)。
+  option(OptionIndex) = "player_id";
 
   uint64 guild_id = 1;
   uint64 player_id = 2;        // 申请人
@@ -152,7 +155,10 @@ message GuildPlayerOpSeqRecord {              // 锁序位置 5
 
 message GuildAssetOpRecord {                  // 锁序位置 6
   option(OptionTableName) = "guild_asset_op";
-  option(OptionPrimaryKey) = "op_id";
+  // 主键是 (op_id, player_id) 而不是 op_id(2026-12-18):表在 TiDB 上按 player_id 哈希分区(docs/design/horizontal-scale-logical-db.md §8.7),
+  // 分区列必须在主键和唯一键里。库只保证这一对不重复,「一个 op_id 只有一行」靠发号器发的 id 全局唯一(AGENTS.md §7 不变量 1)。
+  // 按主键的语句都写 op_id = ? AND player_id = ?,只读一个分区。
+  option(OptionPrimaryKey) = "op_id,player_id";
   option(OptionUniqueKey) = "player_id,stream,stream_epoch,seq";  // 生成 uk_guild_asset_op;同一序号只可能有一条指令
   // idx_guild_asset_op_0 = 到期领取 / 终态清理 / 回档前检查(B5d);列是 (status, next_attempt_ms, op_id, player_id)
   //   (2026-11-11,缺口清单第 25 条):op_id 让 ORDER BY next_attempt_ms, op_id 直接走索引顺序(加这一列时 TiDB 上主键还是非聚簇,
@@ -183,7 +189,7 @@ message GuildAssetOpRecord {                  // 锁序位置 6
   uint32 period_key = 15;        // 占用的计数行周期键(gameday.DayKey / WeekKey);0 = 未占计数行,退回时跳过
   uint64 contribution_delta = 16;  // 捐献:应得帮贡;商店:已扣帮贡(永久拒绝时退回)
   uint64 funds_delta = 17;       // 捐献:应记帮会资金
-  uint32 reason_tip_id = 18;     // 终态原因,只在终结时写一次(APPLIED / ABORTED 写 0)
+  uint32 reason_tip_id = 18;     // 终态原因,只在终结事务里写(APPLIED / ABORTED 写 0;徽记买断扣到账却没能解锁时,APPLIED 写没解锁的原因)
   uint64 created_ms = 19;
   uint64 updated_ms = 20;
   uint64 lease_until_ms = 21;    // 领取租约截止;0 = 未被领取
@@ -227,9 +233,9 @@ message GuildDailyCounterRecord {             // 锁序位置 7
 // 本表任一行的锁定者 / 写者都必须先持有同一 guild_id 的 guild 行锁(灯会、团圆、历练结算、解散的第一把锁都是它),
 // 本表的行因此在帮会粒度上被 guild 行串行。取锁序列与理由见 go/guild/internal/data/tables.go。
 //
-// 刻意没有二级索引:读写都是完整主键点操作或 guild_id 主键前缀(视图读、解散删)。v1 不清理旧期行
-// (每帮每天至多 3 行);v1.1 若按 period_key 清理需要加 OptionIndex = "period_key" —— schemamigrate 对已存在的表
-// 不补建普通索引(只告警),上线前要么定下来、要么开发期删库重建。
+// 刻意没有二级索引:读写都是完整主键点操作或主键前缀(视图读、解散删、清旧期)。旧期由写出新一期的那笔事务顺手清
+// (同一活动、期键更小、8 天没人写过,2026-12-22;activity_repo.go 的 deleteExpiredActivityProgress),每个活动至多留十来行,
+// 所以不需要后台清理,也不用给 period_key 建索引。
 message GuildActivityProgressRecord {         // 锁序位置 8
   option(OptionTableName) = "guild_activity_progress";
   option(OptionPrimaryKey) = "guild_id,activity_id,period_key";
@@ -276,16 +282,20 @@ enum GuildTrialSettleResult {
 // 锁序位置 9(guild_activity_progress 之后)。与 guild_activity_progress 同一条不变量:
 // **本表任一行的插入者 / 锁定者 / 写者,都先持有该行 guild_id 对应的 guild 行锁(FOR UPDATE)** ——
 // 登记、结算、毒消息标记、巡检判 EXPIRED、解散删在途行的第一把锁都是它;不持 guild 行锁的路径只许普通读。
-// 帮会已解散(guild 行不存在)时没有任何路径写本表:解散在同一事务里已删掉该帮全部 STARTED 行,
-// 剩下的 SETTLED / EXPIRED 行此后不可变,作历史保留(v1 不清理)。
+// 帮会已解散(guild 行不存在)时没有任何路径写本表:解散在同一事务里已删掉该帮全部 STARTED 行,剩下的 SETTLED / EXPIRED 行此后不可变。
+// 唯一的例外是保留期清理:这次历练结束满保留期后随大厅整组删,只持大厅行锁(见 GuildTrialLobbyRecord)。
 //
 // idx_guild_trial_battle_0 (guild_id, state):解散按"本帮 + STARTED"取候选(在途对局数有上界,与帮会历史长短无关);
-// idx_guild_trial_battle_1 (state, created_ms):巡检扫超时的 STARTED 行。
+// idx_guild_trial_battle_1 (work_shard, state, created_ms):巡检扫超时的 STARTED 行。
+//   2026-12-22 之前是 (state, created_ms):登记写在 STARTED 那一段的末尾,结算、判过期再把它移到另一段的末尾附近
+//   (created_ms 是刚才的时刻),全服每一局的写入挤在这几个末尾上。前面加片号 work_shard,末尾变成 64 × 状态数个。
+//   巡检不按片分工,每次把 64 个片号都列出来(少了首列的等值,这条索引用不上);
+//   docs/design/horizontal-scale-logical-db.md §8.7「片号列打头的索引」。
 // 06 §6.5 原写 idx_0 = (guild_id):解散改为只删在途行后补上 state 列,候选读才是索引内的范围读,不必回表过滤全部历史行。
 message GuildTrialBattleRecord {              // 锁序位置 9
   option(OptionTableName) = "guild_trial_battle";
   option(OptionPrimaryKey) = "battle_id";
-  option(OptionIndex) = "guild_id,state;state,created_ms";
+  option(OptionIndex) = "guild_id,state;work_shard,state,created_ms";
 
   uint64 battle_id = 1;                // match 从发号器领的永久 ID(biz_tag=battle,不能解析);与 BattleResultEvent.battle_id、SharedRedis 结果键同值
   uint64 guild_id = 2;                 // 发起帮会;插入后不变(本表的守卫行就按它取)
@@ -299,6 +309,9 @@ message GuildTrialBattleRecord {              // 锁序位置 9
   uint64 created_ms = 10;              // 登记时刻;结算时补登记的行取对局结束时刻
   uint64 settled_ms = 11;              // 进入 SETTLED / EXPIRED 的时刻;STARTED 为 0
   uint64 launch_request_id = 12;       // 开战前已提交的原请求；不能在结算时从当前归属补造
+  // 巡检索引的片号:battle_id % 64(workshard.ShardOf),插入时写,之后不变。只写不读,不进行扫描的列清单。
+  // 片数只能加不能减(docs/design/launch-irreversible-parameters.md 1.13)。
+  uint32 work_shard = 13;
   // 追加区:从 13 起。
 }
 
@@ -327,10 +340,18 @@ message GuildTrialLobbyConsents {
   repeated GuildTrialLobbyConsent consents = 1;
 }
 // 大厅与原玩家占位同角色P/G锁事务提交，Redis只保留展示/通知缓存。
+// 一次历练的大厅、开局原件(guild_trial_launch 与它的名单投影)、对局行(guild_trial_battle)总在同一笔事务里终结,结束满保留期后
+// 以大厅为单位整组清掉(go/guild/internal/data/settled_retention.go、trial_lobby_sql.go 的 PurgeEndedTrials)。
 message GuildTrialLobbyRecord {
   option(OptionTableName) = "guild_trial_lobby";
   option(OptionPrimaryKey) = "lobby_id";
-  option(OptionIndex) = "guild_id,state,lobby_id;state,updated_ms,lobby_id;state,lobby_id";
+  // 2026-12-19 删掉 (state, updated_ms, lobby_id):全仓没有语句读它(巡检按 (state, lobby_id) 翻页),而大厅每次变动都把 updated_ms 写成当前时刻,
+  // 这条索引的写入全落在各状态那一段的末尾(docs/design/horizontal-scale-logical-db.md §8.7「删掉没有读者的索引」)。
+  // 2026-12-21 再删 (guild_id, state, lobby_id):同样没有语句读它(对大厅的读只有主键和下面这一条),留着只是每次建大厅、改状态多写一条索引项。
+  // 以后真要按帮会列大厅,加一条普通索引是在线操作。
+  // 2026-12-22 (state, lobby_id) 换成 (work_shard, state, due_ms):原来按大厅号翻页,每轮只看 4 个,没过期的也要一个个看过去,
+  // 过期房间多的时候轮不到,成员一直显示「正忙」;现在只读到期的。前面的片号让写入不挤在时间的末尾(§8.7「片号列打头的索引」)。
+  option(OptionIndex) = "work_shard,state,due_ms";
   uint64 lobby_id = 1;
   uint64 guild_id = 2;
   uint32 activity_id = 3;
@@ -344,6 +365,10 @@ message GuildTrialLobbyRecord {
   uint64 battle_id = 11;
   uint64 created_ms = 12;
   uint64 updated_ms = 13;
+  // 下一次该由后台处理的时刻(SQL 时钟毫秒):等待确认 = 确认截止;开局中 = 开局截止;已结束 = 结束 + 保留期,到点整组清掉。
+  // 0 = 不归后台管:写下开局原件之后,这个大厅只由原件的终局来关。后台认领时把它推后一会儿,别的副本就不会同时处理这一行。
+  uint64 due_ms = 14;
+  uint32 work_shard = 15;              // 到期索引的片号:lobby_id % 64(workshard.ShardOf),建大厅时写,之后不变。只写不读。片数只能加不能减
 }
 message GuildTrialLobbySlotRecord {
   option(OptionTableName) = "guild_trial_lobby_slot";
@@ -369,7 +394,8 @@ message GuildTrialLaunchOriginal {
 message GuildTrialLaunchRecord {
   option(OptionTableName) = "guild_trial_launch";
   option(OptionPrimaryKey) = "request_id";
-  option(OptionIndex) = "state,updated_ms;battle_id;state,next_check_ms";
+  // 2026-12-19 删掉 (state, updated_ms):全仓没有语句读它(到期巡检走 (state, next_check_ms);2026-12-22 起这条索引前面加了片号列,理由同 guild_trial_battle 的 idx_1),写入全落在各状态那一段的末尾(同上 §8.7)。
+  option(OptionIndex) = "battle_id;work_shard,state,next_check_ms";
   uint64 request_id = 1;
   uint64 battle_id = 2;
   uint32 state = 3;                    // 1=PREPARED，2=STARTED，3=TERMINAL
@@ -385,6 +411,8 @@ message GuildTrialLaunchRecord {
   // 如「某人离线」)。只用于恢复器作废释放时写回大厅,让名单上所有人看到与发起人同一个具体原因;不参与任何释放判定。
   // 空 = 没有记录(Start 结局未知、开局后作废),释放时写默认原因。只写一次,只对还没登记对局的 state1 原件写。
   bytes realtime_end_tip = 11;
+  // 到期索引的片号:request_id % 64(workshard.ShardOf),Prepare 插入时写,之后不变。只写不读。片数只能加不能减。
+  uint32 work_shard = 12;
 }
 
 // 原件的可索引投影；与launch同事务写入/终结，防止角色过户漏过尚未发奖的对局。
@@ -485,7 +513,7 @@ message GuildWarLeylineRecord {
   option(OptionIndex) = "owner_guild_id";
 
   uint32 zone_id = 1;
-  uint32 leyline_id = 2;             // 1=八仙岛(scene 2) / 2=碧渊水宫(scene 5) / 3=月汐湾(scene 3)
+  uint32 leyline_id = 2;             // 1..3;所在地图以 go/guild/internal/war/rules.go 的 AllLeylines 为准
   uint64 owner_guild_id = 3;         // 0 = 无主(原生灵脉守卫镇守)
   uint32 banner_hp = 4;              // 0..1000
   uint64 shield_until_ms = 5;        // 易主整备护盾截止时刻
@@ -511,11 +539,12 @@ message GuildWarGarrisonRecord {
   string appearance_id = 6;
   string pet_name = 7;
   uint32 pet_table_id = 8;
-  bytes snapshot_payload = 9;        // 序列化 BattlePlayerSnapshot(开局强制置 ai_controlled=true)
+  bytes snapshot_payload = 9;        // 序列化 BattlePlayerSnapshot:登记时 scene 抓拍的本人养成(CaptureGarrisonSnapshot),开局时 match 只换环境字段
   uint64 updated_ms = 10;
 }
 
-// 锁序位置 15:帮会每周帮战进度(全帮周战功、本帮周分红池与建帮首胜史记)。
+// 锁序位置 15:帮会每周帮战进度(全帮周战功、本帮周分红池与建帮首胜史记)。往周的行没有读者,谁建了本帮新一周的行谁就删掉它们
+// (war_repo.go 的 loadWeeklyProgressTx);week_key=0 那一行一直留着。
 message GuildWarWeeklyProgressRecord {
   option(OptionTableName) = "guild_war_weekly_progress";
   option(OptionPrimaryKey) = "guild_id,week_key";
@@ -535,10 +564,12 @@ message GuildWarWeeklyProgressRecord {
 }
 
 // 锁序位置 16:玩家帮战个人态(和平免战、挂牌迎战、连胜、周领奖位图防换帮重领)。
+// 两条索引各给战况总览的一份名单排好序,每次只读上榜的那几行(war_repo.go ListOpenChallengePlayers、ListStreakLeaders)。
+// 2026-12-22 之前只有 (zone_id,open_challenge):每打开一次战况总览,都要把本区每个玩家的这一行读出来挑连胜、再排序。
 message GuildWarPlayerStateRecord {
   option(OptionTableName) = "guild_war_player_state";
   option(OptionPrimaryKey) = "player_id";
-  option(OptionIndex) = "zone_id,open_challenge";
+  option(OptionIndex) = "zone_id,open_challenge,updated_ms;zone_id,streak_count,updated_ms";
 
   uint64 player_id = 1;
   uint32 zone_id = 2;
@@ -560,14 +591,15 @@ message GuildWarPlayerStateRecord {
 }
 
 // 锁序位置 17:江湖追杀令托管与生命周期。
-// 第 4 个索引 (status,expires_at_ms) 给到期收尾按到期时刻翻页扫 ACTIVE 行(war_repo.go ListDueBounties;
+// 第 4 个索引 (work_shard,status,expires_at_ms) 给到期收尾按到期时刻翻页扫 ACTIVE 行(war_repo.go ListDueBounties;
 // 前三个索引都不以 status 开头,跨区扫不动),也给终态旧行的保留期清理按到期时刻取候选(PurgeTerminalBounties,r2-gw#7)。
+// 2026-12-22 之前没有打头的片号:全服的发单、生效、结单都写在每个状态那一段的末尾(理由同 guild_trial_battle 的 idx_1)。
 // 第 5 个索引 (escrow_op_id) 给预扣指令终结按指令号找追杀令(asset_store.go 的 BOUNTY_ESCROW 分支),否则每次终结都全表扫(r2-gw#7)。
 // schemamigrate 不给已存在的表补建索引,本地库要重建这张表。
 message GuildWarBountyRecord {
   option(OptionTableName) = "guild_war_bounty";
   option(OptionPrimaryKey) = "bounty_id";
-  option(OptionIndex) = "target_player_id,status;issuer_guild_id,status;zone_id,status,expires_at_ms;status,expires_at_ms;escrow_op_id";
+  option(OptionIndex) = "target_player_id,status;issuer_guild_id,status;zone_id,status,expires_at_ms;work_shard,status,expires_at_ms;escrow_op_id";
 
   uint64 bounty_id = 1;              // 发号器永久 ID
   uint32 zone_id = 2;
@@ -587,15 +619,18 @@ message GuildWarBountyRecord {
   uint64 expires_at_ms = 16;
   uint64 resolved_at_ms = 17;
   uint64 escrow_guild_funds = 18;    // 公费档发单时实扣的帮会资金(银两档为 0):到期全退、撕单退一半给发单帮;按实扣额退,不按退款时的配表
+  uint32 work_shard = 19;            // 到期索引的片号:bounty_id % 64(workshard.ShardOf),发单时写,之后不变。只写不读。片数只能加不能减
 }
 
 // 锁序位置 18:帮战终局幂等闸门、大事记与本人结算回查。
 // 索引:前两个给「本帮近期对局」(攻 / 守各一路);第三个给每局结算都要查的递减 —— 两帮之间的近期对局(两个方向各查一次)
-// 与同一座守旗阵的近期对局,只读这两帮之间的行(2026-12-07)。
+// 与同一座守旗阵的近期对局,只读这两帮之间的行(2026-12-07);第四个给保留期清理(2026-12-22)。
+// 一局一行、只插不改。结束满保留期的行由后台删,更旧的结果在入口就拒收,不会因为去重行没了而再入账一次
+// (go/guild/internal/data/settled_retention.go)。
 message GuildWarBattleRecord {
   option(OptionTableName) = "guild_war_battle";
   option(OptionPrimaryKey) = "battle_id";
-  option(OptionIndex) = "attacker_guild_id,finished_at_ms;defender_guild_id,finished_at_ms;attacker_guild_id,defender_guild_id,finished_at_ms";
+  option(OptionIndex) = "attacker_guild_id,finished_at_ms;defender_guild_id,finished_at_ms;attacker_guild_id,defender_guild_id,finished_at_ms;work_shard,finished_at_ms";
 
   uint64 battle_id = 1;
   uint32 zone_id = 2;
@@ -628,16 +663,21 @@ message GuildWarBattleRecord {
   bytes summary_payload = 25;        // 序列化双方成员 ID/名字快照供大事记与结算页展示
   uint64 finished_at_ms = 26;
   uint64 jackpot_merit = 27;         // 额外奖励里的战功(同 jackpot_contribution 口径)
+  uint32 work_shard = 28;            // 清理索引的片号:battle_id % 64(workshard.ShardOf),结算时写,之后不变。只写不读。片数只能加不能减
 }
 
-// 锁序位置 19:两帮本周宿敌计数(每周交手 >= 5 次或互挂追杀自动结为宿敌,+20% 帮贡与战功)。
+// 锁序位置 19:两帮的宿敌计数(一周交手 >= 5 次或互挂追杀自动结为宿敌,+20% 帮贡与战功)。一对帮会一行,只记最近交手那一周:
+// 换了周,第一次写把计数从头来过(war_repo.go markRivalryTx)。往周的计数没有读者,所以不按周留行。
+// 2026-12-22 之前主键带 week_key:每周每对帮会新增一行、从不清理;按帮会查又没有索引,每开一次战况总览就扫一遍整张表。
+// 两条索引给「本帮这一周交过手的帮」:帮会号可能在 low 也可能在 high,两边各查一次(ListRivals)。
 message GuildWarRivalryRecord {
   option(OptionTableName) = "guild_war_rivalry";
-  option(OptionPrimaryKey) = "guild_id_low,guild_id_high,week_key";
+  option(OptionPrimaryKey) = "guild_id_low,guild_id_high";
+  option(OptionIndex) = "guild_id_low,week_key;guild_id_high,week_key";
 
   uint64 guild_id_low = 1;
   uint64 guild_id_high = 2;
-  uint32 week_key = 3;
+  uint32 week_key = 3;               // 下面两列是哪一周的(ISO 周键)
   uint32 clash_count = 4;
   uint32 bounty_marked = 5;          // 1 = 互挂过追杀令直接成宿敌
   uint64 updated_ms = 6;
@@ -678,10 +718,12 @@ message GuildJianghuGrudgeRecord {
 }
 
 // 锁序位置 22:帮会全天帮战 V2.5 宿敌约战战书(2 小时全帮约战 + 实时比分 + 24h 冷却)。
+// 两条索引给「本帮发的」「发给本帮的」战书:没结束的那一封、最近一场打完的、冷却窗里发的(war_repo.go)。2026-12-22 之前两条都不带 status,
+// 要把本帮历来的战书读一遍再挑;另有一条 (zone_id,status,ends_at_ms) 没有读者,一并删了。
 message GuildWarFeudRecord {
   option(OptionTableName) = "guild_war_feud";
   option(OptionPrimaryKey) = "feud_id";
-  option(OptionIndex) = "zone_id,status,ends_at_ms;issuer_guild_id,created_at_ms;target_guild_id,created_at_ms";
+  option(OptionIndex) = "issuer_guild_id,status,created_at_ms;target_guild_id,status,created_at_ms";
 
   uint64 feud_id = 1;
   uint32 zone_id = 2;
@@ -704,14 +746,17 @@ message GuildWarFeudRecord {
 
 // 锁序位置 23:帮派恩怨墙的入账闸门,一局一行,记「这一局已经入过两帮的恩怨墙」(jianghu_grudge_repo.go)。
 // 去重键不能放在 guild_jianghu_grudge_record 里:那张表每帮只留最近 20 场,被裁掉之后重投的旧结果查不到行,
-// 两帮胜负会再算一遍(数据覆写审计 r2 第 4 轮 r2-jh#3)。本表不裁剪,帮会解散也不删:删了重放会给对手帮再算一次。
+// 两帮胜负会再算一遍(数据覆写审计 r2 第 4 轮 r2-jh#3)。本表不按帮裁剪,帮会解散也不删:删了重放会给对手帮再算一次。
+// 入账满保留期的行由后台删(索引 (work_shard, applied_ms)),更旧的结果在入口就拒收(go/guild/internal/data/settled_retention.go)。
 // 入账事务在写完位置 20、21 之后最后插本表(单调追加在全序末尾,不回头取靠前的表)。
 message GuildJianghuGrudgeAppliedRecord {
   option(OptionTableName) = "guild_jianghu_grudge_applied";
   option(OptionPrimaryKey) = "battle_id";
+  option(OptionIndex) = "work_shard,applied_ms";
 
   uint64 battle_id = 1;
-  uint64 applied_ms = 2;            // 入账时刻(库时钟),只供排查与日后按保留期清理
+  uint64 applied_ms = 2;            // 入账时刻(库时钟),按它判保留期
+  uint32 work_shard = 3;            // 清理索引的片号:battle_id % 64(workshard.ShardOf),入账时写,之后不变。只写不读。片数只能加不能减
 }
 
 // 锁序位置 24(全序末尾):帮战入账的待入账行(数据覆写审计 r2 第 4 轮 r2-gw#5 / #6;设计见

@@ -36,6 +36,7 @@ try:
     )
 except ImportError as exc:  # pragma: no cover
     sys.exit(f"cannot load dependencies ({exc}): run  pip install pyyaml openpyxl  first")
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 
 PET_COSMETIC_SHEET = "PetCosmetic"
@@ -261,6 +262,7 @@ def _write_table(sheet: str, rows: list[dict], dry_run: bool) -> None:
     for r in rows:
         wanted.append([None if r[name] == "" else r[name] for name in col_names])
 
+    loaded_digest = file_digest(xlsx_path)
     if xlsx_path.exists():
         wb = openpyxl.load_workbook(xlsx_path)
         ws = only_sheet(wb, xlsx_path, sheet)
@@ -283,7 +285,7 @@ def _write_table(sheet: str, rows: list[dict], dry_run: bool) -> None:
         for c_idx, val in enumerate(row, start=1):
             if val is not None:
                 ws.cell(row=r_idx, column=c_idx, value=val)
-    wb.save(xlsx_path)
+    save_unless_changed(wb, xlsx_path, loaded_digest)
 
     check_ws = only_sheet(openpyxl.load_workbook(xlsx_path), xlsx_path, sheet)
     diff = first_difference(sheet_matrix(check_ws), wanted)
@@ -294,6 +296,7 @@ def _write_table(sheet: str, rows: list[dict], dry_run: bool) -> None:
 
 
 def _append_rows_by_header(xlsx_path: Path, sheet: str, rows_to_ensure: list[dict], dry_run: bool) -> None:
+    loaded_digest = file_digest(xlsx_path)
     wb = openpyxl.load_workbook(xlsx_path)
     ws = only_sheet(wb, xlsx_path, sheet)
     before = sheet_matrix(ws)
@@ -336,7 +339,7 @@ def _append_rows_by_header(xlsx_path: Path, sheet: str, rows_to_ensure: list[dic
     if dry_run:
         print(f"[dry-run] Would append {len(rows_to_ensure)} rows to {rel(xlsx_path)}.")
         return
-    apply_patches_and_verify(xlsx_path, sheet, wb, ws, before, patches, bind_schema=True)
+    apply_patches_and_verify(xlsx_path, sheet, wb, ws, before, patches, bind_schema=True, loaded_digest=loaded_digest)
     print(f"[DONE] Updated {rel(xlsx_path)}")
 
 
@@ -376,6 +379,7 @@ def cmd_message_limiter(dry_run: bool) -> None:
             fail(f"{name} not found in {rel(MESSAGE_ID_TXT)}; run proto-gen first")
         targets.append((msg_ids[name], max_req, window, tip))
 
+    loaded_digest = file_digest(MESSAGE_LIMITER_XLSX)
     wb = openpyxl.load_workbook(MESSAGE_LIMITER_XLSX)
     ws = only_sheet(wb, MESSAGE_LIMITER_XLSX)
     before = sheet_matrix(ws)
@@ -412,7 +416,8 @@ def cmd_message_limiter(dry_run: bool) -> None:
     if dry_run:
         print(f"[dry-run] Would append {len(patches) // 4} MessageLimiter rows.")
         return
-    apply_patches_and_verify(MESSAGE_LIMITER_XLSX, "MessageLimiter", wb, ws, before, patches, bind_schema=True)
+    apply_patches_and_verify(MESSAGE_LIMITER_XLSX, "MessageLimiter", wb, ws, before, patches, bind_schema=True,
+                             loaded_digest=loaded_digest)
     print(f"[DONE] Updated {rel(MESSAGE_LIMITER_XLSX)}")
 
 
@@ -435,6 +440,7 @@ TRIAL_MILESTONE_UPDATES = {
 def cmd_trial_milestone_grants(dry_run: bool) -> None:
     cmd_new_tables(dry_run)
 
+    loaded_digest = file_digest(TRIAL_MILESTONE_XLSX)
     wb = openpyxl.load_workbook(TRIAL_MILESTONE_XLSX)
     ws = only_sheet(wb, TRIAL_MILESTONE_XLSX, TRIAL_MILESTONE_SHEET)
     before = sheet_matrix(ws)
@@ -497,7 +503,7 @@ def cmd_trial_milestone_grants(dry_run: bool) -> None:
         return
     for r_idx, c_idx, val in patches:
         ws.cell(row=r_idx, column=c_idx, value=val)
-    wb.save(TRIAL_MILESTONE_XLSX)
+    save_unless_changed(wb, TRIAL_MILESTONE_XLSX, loaded_digest)
     check_ws = only_sheet(openpyxl.load_workbook(TRIAL_MILESTONE_XLSX), TRIAL_MILESTONE_XLSX, TRIAL_MILESTONE_SHEET)
     after = sheet_matrix(check_ws)
     for r_idx, c_idx, val in patches:

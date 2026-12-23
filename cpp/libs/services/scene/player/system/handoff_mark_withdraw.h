@@ -1,5 +1,4 @@
 #pragma once
-#include "services/scene/player/system/handoff_sql_barrier.h"
 
 #include <algorithm>
 #include <chrono>
@@ -17,7 +16,7 @@
 //   1. 还在路上的发布命令(H→F + 写标记)仍能通过 CAS,在退出之后写出一份活标记;
 //   2. scene_manager 的换手门只比标记与 owner_epoch、不看资格,会凭这份标记放行不经本节点的跨节点落点(例如重登时
 //      原场景回落到别的节点),可能早于本节点的退出存盘收敛。
-// 能撤销的只有这段脚本:资格写成 R 与删标记同在 kLuaDelIfEqual 里;go/db 只按归属代次拒旧写,而凭旧标记放行之前
+// 能撤销的只有这段脚本:资格写成 R 与删标记同在 kRevokeFenceLua 里;go/db 只按归属代次拒旧写,而凭旧标记放行之前
 // owner_epoch 一直没变。
 // 玩家回到本节点的那条路径另有一道:任何入场(重新载入或接回原实体)都先过入场登记(kRegisterFenceLua),它原子删掉
 // 继承下来的标记并换掉资格原件。所以条目在表里时 IsSceneChangeBusy 对该玩家的拦截是登记之上的第二道(撤销没确认,
@@ -36,13 +35,11 @@ namespace handoff_mark_withdraw
 	// (docs/design/infra-reconnect-overview.md R14),原来重连时忽略本间隔的强制重试已删。
 	inline constexpr std::chrono::seconds kRetryInterval{5};
 
-	// 撤回脚本就是资格撤销脚本 handoff_sql_barrier::kRevokeFenceLua(契约见那里)。KEYS = owner_epoch / handoff_fence /
+	// 每一条发的就是资格撤销脚本 handoff_sql_barrier::kRevokeFenceLua(契约见那里)。KEYS = owner_epoch / handoff_fence /
 	// handoff 标记;ARGV = 原 H、发布时的 F(没发布过就传原 H)、本条固定的 R、标记的毫秒戳。资格仍是本条的 H/F/R 之一时
 	// 写成 R,标记的毫秒戳等于本条的才一并删掉,回 1;旧资格已被更新世代取代时什么都不改,回 0(旧资格已不可写)。
 	// 1 / 0 都说明脚本执行过,可以销账;ERROR 应答 = 没执行,留表重试。
 	// 不能退回无条件 DEL:撤回会被延迟重发,这期间同一玩家可能已经有新的持有者写了新标记。
-	inline const std::string& kLuaDelIfEqual = handoff_sql_barrier::kRevokeFenceLua;
-
 	struct Entry
 	{
 		uint64_t playerId{0};

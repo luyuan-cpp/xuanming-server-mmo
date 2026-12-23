@@ -593,6 +593,8 @@ message BattleSettlementData {
   string rematch_opponent_name = 56;
   // 万象残局坊冻结上下文回传（用于战后结算面板快速重开 / 看作者标准解 / 点赞 / 分享，非残局坊留空）。
   TacticalPuzzleBattleContext tactical_puzzle_context = 57;
+  // 战后气血上限:群仙问道赛淘汰赛判平按剩余气血百分比决胜,用它当分母;scene 不回写。
+  uint64 max_health = 58;
 }
 
 // ---- 出战宝宝的结算数据(随主人的 BattleSettlementData 一起回 scene)----
@@ -601,6 +603,7 @@ message BattlePetSettlementData {
   uint64 health = 2;   // 战后终值
   uint64 mana = 3;
   bool is_dead = 4;
+  uint64 max_health = 5;  // 战后气血上限,用途同 BattleSettlementData.max_health
 }
 
 // ---- 活动对局上下文(帮会同道历练,docs/design/guild-phase2/06-activities.md §6.17) ----
@@ -620,7 +623,7 @@ message GuildWarBattleContext {
   uint32 zone_id = 1;                        // 归属区
   uint64 attacker_guild_id = 2;              // 攻方帮会 ID
   uint64 defender_guild_id = 3;              // 守方帮会 ID(无主灵脉守卫为 0)
-  uint32 leyline_id = 4;                     // 关联灵脉 ID(1八仙岛/2碧渊水宫/3月汐湾;纯野外路遇无关联为 0)
+  uint32 leyline_id = 4;                     // 关联灵脉 ID(1..3,所在地图见 guild war.AllLeylines;纯野外路遇无关联为 0)
   uint32 war_battle_kind = 5;                // 1界面真人/2守旗踢馆/3野外路遇/4灵脉现场/5追杀结单
   uint64 bounty_id = 6;                      // 关联追杀令 ID(非追杀局为 0)
   uint32 week_key = 7;                       // 开战时 ISO 周键(gameday.WeekKey)
@@ -835,7 +838,7 @@ message CustomDuelRules {
   bool ban_control_skills = 4;                     // true=禁控纯拼直伤与续航
   bool allow_public_spectate = 5;                  // true=允许全服公开观战
   uint32 challenger_character_preset_id = 6;       // 公平模板切磋时发起者所选人物预设（0=默认 101）
-  uint32 challenger_pet_preset_id = 7;             // 公平模板切磋时发起者所选灵宠预设（0=默认 203）
+  uint32 challenger_pet_preset_id = 7;             // 公平模板切磋时发起者所选灵宠预设（0=默认 201；切磋坊 1V1 不提供支援预设 203）
   uint32 skill_ban_slots_per_team = 8;             // 战前纯禁招每队槽数（白名单 0 或 3；禁止与 use_free_preset=true 同开）
   uint64 rematch_source_battle_id = 9;             // 论剑 V7 战后不服再战来源局 ID（0=普通自定义切磋；非 0 时服务端缩短应答 TTL 至 15s）
   SkillCloneRuleKind skill_clone_rule = 10;        // 道友切磋坊技能克隆规则（非 0 时须 use_free_preset=true 且 skill_ban_slots_per_team=0）

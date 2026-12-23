@@ -125,7 +125,8 @@ func mailFixtureWithInstall(t *testing.T) (context.Context, *sql.DB, *Repo, *sql
 	if err != nil {
 		t.Fatal(err)
 	}
-	report, err := schemamigrate.Up(ctx, install, schemamigrate.Options{Database: database, Tables: Tables()})
+	// 与生产的 TiDB 档同一份布局:热表按玩家哈希分区,仓库的后台扫描带 PARTITION 子句(table_placement.go)。
+	report, err := schemamigrate.Up(ctx, install, schemamigrate.Options{Database: database, Tables: Tables(), HashPartitions: HashPartitions()})
 	if err != nil || len(report.Manual) > 0 {
 		t.Fatalf("schema: %v %+v", err, report)
 	}
@@ -144,6 +145,7 @@ func mailFixtureWithInstall(t *testing.T) (context.Context, *sql.DB, *Repo, *sql
 	}
 	var next atomic.Uint64
 	r := New(db, func(context.Context) (uint64, error) { return next.Add(1), nil }, func(context.Context) (uint64, error) { return next.Add(1), nil }, func(id uint32) bool { return id == 42 }, newMailTestDirectory())
+	r.ConfigureHashPartitions(true)
 	return ctx, db, r, install
 }
 
@@ -345,7 +347,7 @@ func TestTiDBConcurrentClaimRequiresSQLCommitAndProtectsPending(t *testing.T) {
 		t.Fatalf("在途保护: %v %v %v", err, deleted, protected)
 	}
 	now := uint64(r.now().UnixMilli())
-	op, ok, err := r.ClaimOp(ctx, opID, now, now+10000, now+3600000, 123)
+	op, ok, err := r.ClaimOp(ctx, assetop.OpKey{OpID: opID, PlayerID: 7}, now, now+10000, now+3600000, 123)
 	if err != nil || !ok {
 		t.Fatalf("后台实际领取: %v %v", ok, err)
 	}

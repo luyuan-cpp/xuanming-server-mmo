@@ -103,7 +103,7 @@ func pendingTradeDebit(t *testing.T, e *Engine) (uint64, assetop.Op) {
 	debit := leg(workflow, "seller_debit")
 	require.NotNil(t, debit)
 	now := e.now()
-	op, claimed, err := e.Repo.Ops.Claim(ctx, debit.OpId, now, now+60_000, now+120_000, 99)
+	op, claimed, err := e.Repo.Ops.Claim(ctx, assetop.OpKey{OpID: debit.OpId, PlayerID: debit.PlayerId}, now, now+60_000, now+120_000, 99)
 	require.NoError(t, err)
 	require.True(t, claimed)
 	return offer.CommerceId, op

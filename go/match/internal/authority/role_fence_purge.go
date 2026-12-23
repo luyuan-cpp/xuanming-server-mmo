@@ -5,10 +5,24 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"sort"
+	"maps"
+	"slices"
+
+	"shared/rolefence"
 )
 
-// rolePurgeDeletes 是删角收尾按玩家整删的行,都是他一个人的,别的玩家没有指向它们的引用。
+// rolePurgeBatches 是越积越多、一个事务清不完的几张表,一次清一批,回 true = 可能还有剩。都清完了才做 RoleFencePurge 余下的收尾。
+var rolePurgeBatches = []struct {
+	table string
+	purge func(ctx context.Context, tx *sql.Tx, player uint64) (bool, error)
+}{
+	{"match_player_battle_report", purgeBattleReportListTx},
+	{"match_ranked_rivalry", purgeRankedRivalryTx}, // 按赛季行找他打过哪几季,要排在删赛季行(rolePurgeDeletes)之前
+	{"match_grudge_relation", purgeJianghuGrudgesTx},
+	{"match_tactical_puzzle_clear", purgePuzzleClearsTx}, // 锁着他的残局行,排在最后:清别的表时不挡别人闯关
+}
+
+// rolePurgeDeletes 是删角收尾按玩家整删的行,都是他一个人的,别的玩家没有指向它们的引用。每条一次最多删一批(deleteBatchTx)。
 var rolePurgeDeletes = []struct{ table, query string }{
 	{"match_rating", "DELETE FROM match_rating WHERE player_id=?"},
 	{"match_network_profile", "DELETE FROM match_network_profile WHERE player_id=?"},
@@ -30,64 +44,93 @@ var rolePurgeDeletes = []struct{ table, query string }{
 // RoleFencePurge 是 match(含组队)的删角收尾清理(docs/design/account-deletion.md §6.2),在 PurgeRemovedRole 的事务里跑:
 // 调用方已持这名玩家的护栏副本行锁、核过是墓碑。删他一个人的行:评分、网络画像、本人战报列表、已到期的历练占用、终态的观战占用与
 // 观战 / 入队意图、组队动作回执、本人的战斗剧本与选用(审核流水按审计保留)、本人的天墉生死状恩怨录(别人恩怨录里只清他的名字,
-// purgeJianghuGrudgesTx);评级榜上的条目经待摘榜表异步摘掉(queueRankRemovalsTx)。
+// purgeJianghuGrudgesTx)、群仙问道赛里的助威、竞猜、奖励与邀请(共有战绩里只清他的名字,他在的草稿队按退队处理、队长交给队友,purgeTournamentTx);评级榜上的条目经待摘榜表异步摘掉(queueRankRemovalsTx)。
 // 对局、结算、匹配票原件、切磋邀请、整队与活动意图是多名玩家共有的,保留;
 // match_rating_applied、match_grudge_applied 按对局 id 记「这一局只入账一次」,不按玩家,删了重放的结果会给同局其他人再算一次,也保留。
 // 他已完赛、只等结算的票在这里释放(state 3 → 4,行保留):这一局他本人的结算随角色作废,不再等 APPLIED(见下)。
 //
+// 打得越久行越多(论剑每名对手一行、每局一行,热门残局的闯关记录上万行),一个事务清不完,所以每次只清一批,没清完回 true
+// (rolefence.PurgeFunc)。每一批自己是完整的:战报列表行和正文引用数、宿敌行和对手那一行上他的名字、待摘榜和评分行,各在同一个事务里。
+//
 // 墓碑之后写这些行的入口(入队、观战、组队、占用、终局)都先锁他的副本,在我们之后被拒;剩下的只有观战意图的保留期清理与占用释放,
 // 一次只碰他的行、不等别的锁。唯一与别人共有的是战报正文:本人列表行删掉后给正文减引用数,减到 0 删正文,与终局挤出同一段
 // (releaseBattleReportsTx,battle_id 升序加锁)。
-func RoleFencePurge(ctx context.Context, tx *sql.Tx, player uint64) error {
+func RoleFencePurge(ctx context.Context, tx *sql.Tx, player uint64) (bool, error) {
 	// 已完赛、只等结算执行的票(删角准备只放行这一种 state=3,removalPendingTicketSQL)释放成 4。这一局他本人的结算随角色作废:
 	// 收件箱收尾作废他的条目,发件箱查到作废或「角色已删除」就销账(outcome_outbox.go)。冻结之后没有入口能改他的票,
 	// 走到这里的 state=3 只会是放行的那一种;同局别人的票、结算发件行与整局原件都不动。整队在建房成功时就已关单(FinishTeamLaunchTx),不用他收尾。
 	if _, err := tx.ExecContext(ctx, "UPDATE match_authority_ticket SET state=4 WHERE player_id=? AND state=3", player); err != nil {
-		return fmt.Errorf("release completed ticket of removed player %d: %w", player, err)
+		return false, fmt.Errorf("release completed ticket of removed player %d: %w", player, err)
 	}
-	released, err := purgeBattleReportListTx(ctx, tx, player)
-	if err != nil {
-		return fmt.Errorf("purge match_player_battle_report of removed player %d: %w", player, err)
-	}
-	if err = purgeTrialChallengeCardsTx(ctx, tx, player, released); err != nil {
-		return fmt.Errorf("purge match_trial_challenge_card of removed player %d: %w", player, err)
-	}
-	if err = purgeTacticalPuzzlesTx(ctx, tx, player, released); err != nil {
-		return fmt.Errorf("purge match_tactical_puzzle of removed player %d: %w", player, err)
-	}
-	if err = releaseBattleReportsTx(ctx, tx, released); err != nil {
-		return fmt.Errorf("release battle reports of removed player %d: %w", player, err)
-	}
-	// 先记待摘榜再删评分行:评分行在,榜上就可能有他。
-	if err = queueRankRemovalsTx(ctx, tx, player); err != nil {
-		return fmt.Errorf("queue rank removals of removed player %d: %w", player, err)
-	}
-	// 先按已参与赛季主键前缀清理宿敌账本（并匿名化对端镜像行昵称）及问道名局展示昵称，再整删该玩家的论剑个人表行。
-	if err = purgeRankedSocialAndFeaturedTx(ctx, tx, player); err != nil {
-		return fmt.Errorf("purge ranked social rows of removed player %d: %w", player, err)
-	}
-	if err = purgeJianghuGrudgesTx(ctx, tx, player); err != nil {
-		return fmt.Errorf("purge jianghu grudges of removed player %d: %w", player, err)
-	}
-	for _, purge := range rolePurgeDeletes {
-		if _, err = tx.ExecContext(ctx, purge.query, player); err != nil {
-			return fmt.Errorf("purge %s of removed player %d: %w", purge.table, player, err)
+	for _, batch := range rolePurgeBatches {
+		more, err := batch.purge(ctx, tx, player)
+		if err != nil {
+			return false, fmt.Errorf("purge %s of removed player %d: %w", batch.table, player, err)
+		}
+		if more {
+			return true, nil
 		}
 	}
-	if err = purgeBattleScriptsTx(ctx, tx, player); err != nil {
-		return fmt.Errorf("purge battle scripts of removed player %d: %w", player, err)
+	released := map[uint64]uint32{} // battle_id → 要给战报正文减的引用数
+	if err := purgeTrialChallengeCardsTx(ctx, tx, player, released); err != nil {
+		return false, fmt.Errorf("purge match_trial_challenge_card of removed player %d: %w", player, err)
+	}
+	if err := purgeTacticalPuzzlesTx(ctx, tx, player, released); err != nil {
+		return false, fmt.Errorf("purge match_tactical_puzzle of removed player %d: %w", player, err)
+	}
+	if err := releaseBattleReportsTx(ctx, tx, released); err != nil {
+		return false, fmt.Errorf("release battle reports of removed player %d: %w", player, err)
+	}
+	// 问道名局汇总表里代表玩家是他的,清掉展示名(按 featured_player_id 索引找,不逐季翻流派表)。
+	// 还没并进汇总表的流派增量里不会有他:增量几秒就并完,删角有冷静期。
+	if _, err := tx.ExecContext(ctx, "UPDATE match_ranked_featured_build SET featured_player_name='' WHERE featured_player_id=?", player); err != nil {
+		return false, fmt.Errorf("clear featured build name of removed player %d: %w", player, err)
+	}
+	// 先记待摘榜再删评分行:评分行在,榜上就可能有他。评分行是 rolePurgeDeletes 的第一条,后面哪张表没删完要先提交,这两步也在同一个事务里。
+	if err := queueRankRemovalsTx(ctx, tx, player); err != nil {
+		return false, fmt.Errorf("queue rank removals of removed player %d: %w", player, err)
+	}
+	for _, purge := range rolePurgeDeletes {
+		more, err := deleteBatchTx(ctx, tx, purge.query, player)
+		if err != nil {
+			return false, fmt.Errorf("purge %s of removed player %d: %w", purge.table, player, err)
+		}
+		if more {
+			return true, nil
+		}
+	}
+	// 他当过赛季榜首的,清掉展示名。放在删他的赛季行之后:换季定榜首要先锁那一行(crownRankedChampion),
+	// 走到这里时要么名字已经写上、在这里清掉,要么那一行没了、不会再写他。这张表一季一行。
+	if _, err := tx.ExecContext(ctx, "UPDATE match_ranked_season SET champion_name='' WHERE champion_player_id=?", player); err != nil {
+		return false, fmt.Errorf("clear season champion name of removed player %d: %w", player, err)
+	}
+	if err := purgeBattleScriptsTx(ctx, tx, player); err != nil {
+		return false, fmt.Errorf("purge battle scripts of removed player %d: %w", player, err)
+	}
+	if err := purgeTournamentTx(ctx, tx, player); err != nil {
+		return false, fmt.Errorf("purge tournament rows of removed player %d: %w", player, err)
 	}
 	// 请求头指向的意图读不到按损坏拒绝(readSpectatorHead 的读者):还有没终结的意图就留着头。
 	var open int
-	if err = tx.QueryRowContext(ctx, "SELECT COUNT(*) FROM match_spectator_intent WHERE player_id=?", player).Scan(&open); err != nil {
-		return fmt.Errorf("count spectator intents of removed player %d: %w", player, err)
+	if err := tx.QueryRowContext(ctx, "SELECT COUNT(*) FROM match_spectator_intent WHERE player_id=?", player).Scan(&open); err != nil {
+		return false, fmt.Errorf("count spectator intents of removed player %d: %w", player, err)
 	}
 	if open == 0 {
-		if _, err = tx.ExecContext(ctx, "DELETE FROM match_spectator_head WHERE player_id=?", player); err != nil {
-			return fmt.Errorf("purge match_spectator_head of removed player %d: %w", player, err)
+		if _, err := tx.ExecContext(ctx, "DELETE FROM match_spectator_head WHERE player_id=?", player); err != nil {
+			return false, fmt.Errorf("purge match_spectator_head of removed player %d: %w", player, err)
 		}
 	}
-	return nil
+	return false, nil
+}
+
+// deleteBatchTx 跑一条整删语句,一次最多删 rolefence.PurgeBatchRows 行,回是不是删满了(可能还有剩)。
+func deleteBatchTx(ctx context.Context, tx *sql.Tx, query string, id uint64) (bool, error) {
+	result, err := tx.ExecContext(ctx, query+" LIMIT ?", id, rolefence.PurgeBatchRows)
+	if err != nil {
+		return false, err
+	}
+	n, err := result.RowsAffected()
+	return n == rolefence.PurgeBatchRows, err
 }
 
 // queueRankRemovalsTx 按他有评分的计分模式各记一行待摘榜(match_rank_removal),投榜循环随后向 rank 摘掉他(publishRankRemovals)。
@@ -155,12 +198,14 @@ func purgeBattleScriptsTx(ctx context.Context, tx *sql.Tx, player uint64) error 
 	return nil
 }
 
-// purgeBattleReportListTx 删这名玩家的全部战报列表行,回 battle_id → 要给正文减的引用数。与 evictBattleReportsTx 同一口径:
-// 只按真正删掉的行计数,同一行被并发删到 0 行时不多减。
-func purgeBattleReportListTx(ctx context.Context, tx *sql.Tx, player uint64) (map[uint64]uint32, error) {
-	rows, err := tx.QueryContext(ctx, "SELECT created_ms,battle_id FROM match_player_battle_report WHERE player_id=? ORDER BY created_ms,battle_id", player)
+// purgeBattleReportListTx 删这名玩家的一批战报列表行,同一事务给正文减引用数。与 evictBattleReportsTx 同一口径:
+// 只按真正删掉的行计数,同一行被并发删到 0 行时不多减。每行 3 条语句:删列表行、正文减引用、减到 0 删正文。
+// 删过就回 true、先提交:正文要按 battle_id 升序加锁(releaseBattleReportsTx),约战帖和残局随后也要减引用,放在同一个事务里升序就断了。
+func purgeBattleReportListTx(ctx context.Context, tx *sql.Tx, player uint64) (bool, error) {
+	rows, err := tx.QueryContext(ctx, "SELECT created_ms,battle_id FROM match_player_battle_report WHERE player_id=? ORDER BY created_ms,battle_id LIMIT ?",
+		player, rolefence.PurgeBatchStatements/3)
 	if err != nil {
-		return nil, err
+		return false, err
 	}
 	type listKey struct{ createdMs, battleID uint64 }
 	var victims []listKey
@@ -168,123 +213,82 @@ func purgeBattleReportListTx(ctx context.Context, tx *sql.Tx, player uint64) (ma
 		var k listKey
 		if err = rows.Scan(&k.createdMs, &k.battleID); err != nil {
 			rows.Close()
-			return nil, err
+			return false, err
 		}
 		victims = append(victims, k)
 	}
 	if err = errors.Join(rows.Err(), rows.Close()); err != nil {
-		return nil, err
+		return false, err
 	}
 	released := map[uint64]uint32{}
 	for _, v := range victims {
 		result, err := tx.ExecContext(ctx, "DELETE FROM match_player_battle_report WHERE player_id=? AND created_ms=? AND battle_id=?", player, v.createdMs, v.battleID)
 		if err != nil {
-			return nil, err
+			return false, err
 		}
 		n, err := result.RowsAffected()
 		if err != nil {
-			return nil, err
+			return false, err
 		}
 		if n == 1 {
 			released[v.battleID]++
 		}
 	}
-	return released, nil
+	return len(victims) > 0, releaseBattleReportsTx(ctx, tx, released)
 }
 
-// purgeRankedSocialAndFeaturedTx 清理被删角色在各论剑赛季的宿敌账本并去标识化公开展示昵称：
-// 利用宿敌关系的对称性（若存在 (season, P, O) 则必存在主键 (season, O, P)），先按主键前缀
-// (season_id, player_id) 扫出本人宿敌对手列表，再按精确主键 (season_id, opp_id, player_id) 逐行清空对端展示名，
-// 零全表扫描、不新增二级索引、也不破坏对手自己的历史交手胜负统计；同时清空该角色在问道名局汇总表中的代表展示名。
-func purgeRankedSocialAndFeaturedTx(ctx context.Context, tx *sql.Tx, player uint64) error {
-	seasonSet := make(map[uint32]struct{})
-	for _, query := range []struct {
-		sql  string
-		args []any
-	}{
-		{"SELECT season_id FROM match_ranked_player_season WHERE player_id=?", []any{player}},
-		{"SELECT season_id FROM match_ranked_season", nil},
-	} {
-		rows, err := tx.QueryContext(ctx, query.sql, query.args...)
+// purgeRankedRivalryTx 清一批他的论剑宿敌账本(一季里最多 rolefence.PurgeBatchRows 名对手),清过就回 true。
+// 每名交过手的对手一行,打满一季有上千行。宿敌关系是对称的:有 (赛季, 他, 对手) 就有 (赛季, 对手, 他)。所以先按主键前缀
+// (season_id, player_id) 读出一批对手,按完整主键清掉对手那一行上他的名字(对手自己的胜负统计不动),再删他自己的这一批行。
+// 两步在同一个事务里,「他自己的行还在」就等于「对手那一行还没清」,下一批接着剩下的做。不全表扫描,也不用另加按对手的索引。
+// 互为宿敌的两名角色同时收尾可能互等,数据库让其中一方回滚,下一轮重来。
+func purgeRankedRivalryTx(ctx context.Context, tx *sql.Tx, player uint64) (bool, error) {
+	seasons, err := queryUint64Set(ctx, tx,
+		"SELECT season_id FROM match_ranked_player_season WHERE player_id=? UNION SELECT season_id FROM match_ranked_season", player)
+	if err != nil {
+		return false, err
+	}
+	for _, seasonID := range slices.Sorted(maps.Keys(seasons)) {
+		rivals, err := queryUint64Set(ctx, tx, "SELECT opponent_id FROM match_ranked_rivalry WHERE season_id=? AND player_id=? LIMIT ?",
+			seasonID, player, rolefence.PurgeBatchRows)
 		if err != nil {
-			return err
+			return false, err
 		}
-		for rows.Next() {
-			var sid uint32
-			if scanErr := rows.Scan(&sid); scanErr != nil {
-				rows.Close()
-				return scanErr
-			}
-			if sid != 0 {
-				seasonSet[sid] = struct{}{}
-			}
+		if len(rivals) == 0 {
+			continue
 		}
-		if err = errors.Join(rows.Err(), rows.Close()); err != nil {
-			return err
+		var mirrors, own []any
+		for _, rival := range slices.Sorted(maps.Keys(rivals)) {
+			mirrors = append(mirrors, seasonID, rival, player)
+			own = append(own, seasonID, player, rival)
 		}
+		keys := "(season_id,player_id,opponent_id) IN (" + sqlRows(len(rivals), 3) + ")"
+		if _, err = tx.ExecContext(ctx, "UPDATE match_ranked_rivalry SET opponent_name='' WHERE "+keys, mirrors...); err != nil {
+			return false, err
+		}
+		_, err = tx.ExecContext(ctx, "DELETE FROM match_ranked_rivalry WHERE "+keys, own...)
+		return true, err
 	}
-	seasons := make([]uint32, 0, len(seasonSet))
-	for sid := range seasonSet {
-		seasons = append(seasons, sid)
-	}
-	sort.Slice(seasons, func(i, j int) bool { return seasons[i] < seasons[j] })
-
-	for _, seasonID := range seasons {
-		if _, err := tx.ExecContext(ctx,
-			"UPDATE match_ranked_featured_build SET featured_player_name='' WHERE season_id=? AND featured_player_id=?",
-			seasonID, player); err != nil {
-			return err
-		}
-		oppRows, err := tx.QueryContext(ctx,
-			"SELECT opponent_id FROM match_ranked_rivalry WHERE season_id=? AND player_id=? ORDER BY opponent_id",
-			seasonID, player)
-		if err != nil {
-			return err
-		}
-		var opponents []uint64
-		for oppRows.Next() {
-			var oppID uint64
-			if scanErr := oppRows.Scan(&oppID); scanErr != nil {
-				oppRows.Close()
-				return scanErr
-			}
-			opponents = append(opponents, oppID)
-		}
-		if err = errors.Join(oppRows.Err(), oppRows.Close()); err != nil {
-			return err
-		}
-		for _, oppID := range opponents {
-			if _, err = tx.ExecContext(ctx,
-				"UPDATE match_ranked_rivalry SET opponent_name='' WHERE season_id=? AND player_id=? AND opponent_id=?",
-				seasonID, oppID, player); err != nil {
-				return err
-			}
-		}
-		if len(opponents) > 0 {
-			if _, err = tx.ExecContext(ctx,
-				"DELETE FROM match_ranked_rivalry WHERE season_id=? AND player_id=?",
-				seasonID, player); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
+	return false, nil
 }
 
 // purgeJianghuGrudgesTx 清理他的天墉生死状个人恩怨录(docs/design/account-deletion.md §6.2,2026-11-30):
 //   - 他自己的宿敌行 match_grudge_relation 与交手摘要 match_grudge_log 整删:玩家个人数据,别人没有指向它们的引用;
 //   - 别人恩怨录里指向他的镜像行只清名字(peer_name 置空,客户端显示「道友 <id>」),对方的胜负、连胜与交手摘要照留,那是对方自己的历史;
-//     同论剑宿敌账本(purgeRankedSocialAndFeaturedTx)的口径。
+//     同论剑宿敌账本(purgeRankedRivalryTx)的口径。
+//
+// 和他打过的人越多,镜像行越多,所以每次只清一批还带着名字的,清过就回 true;镜像行都清完了才删他自己的行。
 //
 // 镜像行按 peer_player_id 二级索引普通读出完整主键,再逐行主键点更新(本库锁定语句只做主键点操作),按 (player_id, owner_revision)
 // 升序,与入账事务「按 player_id 升序加锁」同向。不按他自己的宿敌行回查对端(Java 版 purgePlayerData 的做法):两边各自只留最近 50 位宿敌,
 // 他裁掉的对手可能还留着他。墓碑之后他不会再成局,写镜像行的只剩对方的「一笔勾销」与入账裁剪,都是单行操作,不会与这里成环。
 // 按局记的入账闸门 match_grudge_applied 保留(只有对局 id,删了重放会给对手再算一次胜负)。
-func purgeJianghuGrudgesTx(ctx context.Context, tx *sql.Tx, player uint64) error {
+func purgeJianghuGrudgesTx(ctx context.Context, tx *sql.Tx, player uint64) (bool, error) {
 	rows, err := tx.QueryContext(ctx,
-		"SELECT player_id,owner_revision FROM match_grudge_relation WHERE peer_player_id=? ORDER BY player_id,owner_revision", player)
+		"SELECT player_id,owner_revision FROM match_grudge_relation WHERE peer_player_id=? AND peer_name<>'' ORDER BY player_id,owner_revision LIMIT ?",
+		player, rolefence.PurgeBatchStatements)
 	if err != nil {
-		return err
+		return false, err
 	}
 	type mirrorKey struct{ playerID, ownerRevision uint64 }
 	var mirrors []mirrorKey
@@ -292,23 +296,25 @@ func purgeJianghuGrudgesTx(ctx context.Context, tx *sql.Tx, player uint64) error
 		var key mirrorKey
 		if err = rows.Scan(&key.playerID, &key.ownerRevision); err != nil {
 			rows.Close()
-			return err
+			return false, err
 		}
 		mirrors = append(mirrors, key)
 	}
 	if err = errors.Join(rows.Err(), rows.Close()); err != nil {
-		return err
+		return false, err
 	}
 	for _, key := range mirrors {
 		if _, err = tx.ExecContext(ctx,
 			"UPDATE match_grudge_relation SET peer_name='' WHERE player_id=? AND owner_revision=? AND peer_player_id=?",
 			key.playerID, key.ownerRevision, player); err != nil {
-			return err
+			return false, err
 		}
 	}
-	if _, err = tx.ExecContext(ctx, "DELETE FROM match_grudge_log WHERE player_id=?", player); err != nil {
-		return err
+	if len(mirrors) > 0 {
+		return true, nil
 	}
-	_, err = tx.ExecContext(ctx, "DELETE FROM match_grudge_relation WHERE player_id=?", player)
-	return err
+	if more, err := deleteBatchTx(ctx, tx, "DELETE FROM match_grudge_log WHERE player_id=?", player); err != nil || more {
+		return more, err
+	}
+	return deleteBatchTx(ctx, tx, "DELETE FROM match_grudge_relation WHERE player_id=?", player)
 }

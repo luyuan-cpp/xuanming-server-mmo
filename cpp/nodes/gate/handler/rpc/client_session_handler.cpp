@@ -1,5 +1,6 @@
 #include "client_session_handler.h"
 #include "client_heartbeat.h"
+#include "client_origin.h"
 #include "client_request_lane.h"
 #include "client_scene_lane.h"
 #include "connection_admission.h"
@@ -59,6 +60,7 @@
 #include "thread_context/node_context_manager.h"
 #include <session/manager/session_manager.h>
 #include <network/node_utils.h>
+#include "network/codec/websocket.h"
 #include "core/network/grpc_client_runtime.h"
 #include <node_config_manager.h>
 
@@ -444,7 +446,7 @@ static bool SendLoginDisconnectNotice(const gate_login_renewal::DisconnectNotice
 // 不经 lane 的请求在 LeaveGame 还排着时回 1003(RejectedBehindQueuedLeaveGame);经 lane 的请求入队快照不带原账号(gate_lane::Admit)。
 
 // 发出前的拒绝判定(gate_client_entry::LoginTransitionRejectTip,client_entry_admission.h;2026-11-12 从本文件抽出,
-// 好在 routing_identity_test 里连同 lane 一起测):返回 0 = 放行;非 0 = 不转发,回带请求 id 的该码信封(确定未执行)。只读会话。
+// 好在 routing_identity_test 里连同 lane 一起测):返回 kSuccess = 放行;其余 = 不转发,回带请求 id 的该码信封(确定未执行)。只读会话。
 // 现在只有 EnterGame 的换角闸(login_admission.h EnterGameRoleSwitchRejectTip,纵深防御):会话已绑定角色、没 LeaveGame 就要进另一个
 // 角色时不转发,回与 login 拒绝换角同码的信封,不计非法包、不断连。路由模式在发出时判,排在前面的 LeaveGame 已经生效,
 // 「LeaveGame → Login → EnterGame(另一个角色)」不等回包连发也不会被误拒。
@@ -660,7 +662,9 @@ bool GateClientSessionHandler::CheckMessageLimit(SessionInfo &session, const Rpc
 {
 	if (const auto err = session.messageLimiter.TryConsumeRequestQuota(request->message_id()); err != kSuccess)
 	{
-		LOG_ERROR << "Failed to send message. Message ID: " << request->message_id() << ", Error: " << err;
+		// 客户端发得太快,不是服务端出错:用 WARN,和上面的超长包一样。
+		LOG_WARN << "Client request rate limited. Message ID: " << request->message_id()
+				 << ", player_id: " << session.playerId;
 		MessageContent errResponse;
 		errResponse.set_id(request->id());
 		errResponse.set_message_id(request->message_id());
@@ -1525,10 +1529,12 @@ void GateClientSessionHandler::DispatchTokenVerify(const muduo::net::TcpConnecti
 	const auto &secret = gNodeConfigManager.GetBaseDeployConfig().gate_token_secret();
 	const auto secretVerdict = gate_security::ClassifyTokenSecret(secret, runMode);
 
-	// 验签成功的应答:回包通告心跳参数,并从这一刻起按空闲超时判死这条连接、登记登录期限(含 dev 免验签:那里每条验签请求都答,
-	// 重复调用不重复登记)。docs/design/gate-client-heartbeat.md §5.1。
+	// 验签成功的应答:记下这条连接的来源环境(client_origin.h),回包通告心跳参数,并从这一刻起按空闲超时判死这条连接、
+	// 登记登录期限(含 dev 免验签:那里每条验签请求都答,重复调用不重复登记)。docs/design/gate-client-heartbeat.md §5.1。
 	auto sendSuccess = [&](const SessionId sessionId, SessionInfo &session, const client_liveness::SteadyTime verifiedAt)
 	{
+		session.clientIp = gate_client_origin::PublicSourceAddress(conn->peerAddress(), websocket::ForwardedFor(conn));
+		session.clientDeviceDigest = gate_client_origin::DeviceDigest(message->device_id());
 		ClientTokenVerifyResponse resp;
 		resp.set_success(true);
 		gate_client_heartbeat::OnTokenVerified(sessionId, session, resp, verifiedAt);
@@ -1698,11 +1704,22 @@ void GateClientSessionHandler::OnNodeRemoveEventHandler(const OnNodeRemoveEvent 
 	// 路由服节点摘除不需要在这里处理路由 lane:Node 先摘掉实体上的 MuduoGrpcChannelPtr,~Channel 把其上的在途调用
 	// 以 UNAVAILABLE 经 queueInLoop 排进下一轮,再触发本事件、DestroyEntity。那些失败回调经 rpc_reply_bridge 交给
 	// gate_lane::OnRouterCallFailed 认领(恰好一次)、回 1003、放行同一会话的下一条;放行时 PickRouter 要求实体
-	// 挂着通道,不会再选中被摘节点。这里只清会话上记着的目标节点。
-	for (auto &session : tlsSessionManager.sessions())
+	// 挂着通道,不会再选中被摘节点。这里清会话上记着的目标节点;场景服没了的会话另外登记,等不到改派就关连接让客户端重连。
+	const auto now = gate_scene_entry::Clock::now();
+	std::size_t sessionsWithoutScene = 0;
+	for (auto &[sessionId, session] : tlsSessionManager.sessions())
 	{
-		if (session.second.GetNodeEntity(pb.nodeType) != pb.node)
+		if (session.GetNodeEntity(pb.nodeType) != pb.node)
 			continue;
-		session.second.SetNodeEntity(pb.nodeType, entt::null);
+		session.SetNodeEntity(pb.nodeType, entt::null);
+		if (pb.nodeType == SceneNodeService)
+		{
+			gate_scene_entry::OnSceneNodeLost(sessionId, session, now);
+			++sessionsWithoutScene;
+		}
+	}
+	if (sessionsWithoutScene > 0)
+	{
+		LOG_WARN << "[SceneEntry] scene node removed while players were still bound to it: sessions=" << sessionsWithoutScene;
 	}
 }

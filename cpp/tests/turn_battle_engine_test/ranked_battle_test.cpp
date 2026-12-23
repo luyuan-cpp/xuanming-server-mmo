@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <initializer_list>
+#include <map>
 #include <memory>
 
 #include "memory_battle_data_provider.h"
@@ -250,7 +251,7 @@ TEST(RankedBattleTest, ParticipationFactsCoverManualAutoNoOpportunityFledAndAfk)
         ASSERT_TRUE(engine.Initialize(req));
         engine.MarkPlayerEntered(101);
         engine.MarkPlayerEntered(201);
-        ASSERT_EQ(engine.SetActorAuto(101, true), 0u);
+        ASSERT_EQ(engine.SetActorAuto(101, true), kSuccess);
         // 201 既不提交也不开自动 -> AFK
         engine.ResolveCurrentRound();
 
@@ -636,7 +637,7 @@ TEST(RankedBattleTest, PvpSurrenderUnlockVoteCooldownIdleExclusionAndPrivacy) {
             engine.ResolveCurrentRound();
         }
         BattleSurrenderVoteState vote;
-        ASSERT_EQ(engine.SubmitSurrenderVote(101, true, &vote), 0u);
+        ASSERT_EQ(engine.SubmitSurrenderVote(101, true, &vote), kSuccess);
         EXPECT_TRUE(vote.passed());
         EXPECT_FALSE(vote.active());
         EXPECT_EQ(engine.Outcome(), BATTLE_OUTCOME_SIDE_B_WIN);
@@ -687,7 +688,7 @@ TEST(RankedBattleTest, PvpSurrenderUnlockVoteCooldownIdleExclusionAndPrivacy) {
         }
         // R5：101 发起投降（需要 3 票），查重与视图隔离
         BattleSurrenderVoteState vote;
-        ASSERT_EQ(engine.SubmitSurrenderVote(101, true, &vote), 0u);
+        ASSERT_EQ(engine.SubmitSurrenderVote(101, true, &vote), kSuccess);
         EXPECT_TRUE(vote.active());
         EXPECT_EQ(vote.required_agrees(), 3u);
         EXPECT_EQ(engine.SubmitSurrenderVote(101, true), kMatchBattleSurrenderAlreadyVoted);
@@ -706,7 +707,7 @@ TEST(RankedBattleTest, PvpSurrenderUnlockVoteCooldownIdleExclusionAndPrivacy) {
         EXPECT_FALSE(observerState.has_surrender_vote());
 
         // 102 投反对 -> 投票关闭、冷却至 R8（5+3）
-        ASSERT_EQ(engine.SubmitSurrenderVote(102, false, &vote), 0u);
+        ASSERT_EQ(engine.SubmitSurrenderVote(102, false, &vote), kSuccess);
         EXPECT_FALSE(vote.active());
         EXPECT_TRUE(vote.rejected());
         EXPECT_EQ(vote.next_allowed_round(), 8u);
@@ -722,10 +723,10 @@ TEST(RankedBattleTest, PvpSurrenderUnlockVoteCooldownIdleExclusionAndPrivacy) {
             engine.ResolveCurrentRound();
         }
         // R8 冷却解除，103 因连续挂机 >=2 回合被自动移出必要表决池 -> 仅需 2 票（101 + 102）即可通过！
-        ASSERT_EQ(engine.SubmitSurrenderVote(101, true, &vote), 0u);
+        ASSERT_EQ(engine.SubmitSurrenderVote(101, true, &vote), kSuccess);
         EXPECT_TRUE(vote.active());
         EXPECT_EQ(vote.required_agrees(), 2u);
-        ASSERT_EQ(engine.SubmitSurrenderVote(102, true, &vote), 0u);
+        ASSERT_EQ(engine.SubmitSurrenderVote(102, true, &vote), kSuccess);
         EXPECT_TRUE(vote.passed());
         EXPECT_EQ(engine.Outcome(), BATTLE_OUTCOME_SIDE_B_WIN);
     }
@@ -863,17 +864,17 @@ TEST(RankedBattleTest, TacticalPrepFormalRankedSwapSealAndPetPrivacyAndLockIn) {
 
     // 101 临场切换固阵守印 + 苍嶂麟并锁定；锁定后禁止再改，重复锁定幂等。
     BattlePrepState prepOut;
-    ASSERT_EQ(engine.UpdateBattlePrep(101, 103, 5002, true, &prepOut), 0u);
+    ASSERT_EQ(engine.UpdateBattlePrep(101, 103, 5002, true, &prepOut), kSuccess);
     ASSERT_EQ(prepOut.team_states_size(), 1);
     EXPECT_EQ(prepOut.team_states(0).selected_seal_id(), 103u);
     EXPECT_EQ(prepOut.team_states(0).selected_pet_id(), 5002u);
     EXPECT_TRUE(prepOut.team_states(0).ready());
     EXPECT_EQ(engine.UpdateBattlePrep(101, 101, 0, true), kFeatureUnavailable);
-    EXPECT_EQ(engine.UpdateBattlePrep(101, 103, 5002, true), 0u);
+    EXPECT_EQ(engine.UpdateBattlePrep(101, 103, 5002, true), kSuccess);
     EXPECT_FALSE(engine.AllPrepPlayersReady());
 
     // 201 保持原配锁定 -> 全员就绪。
-    ASSERT_EQ(engine.UpdateBattlePrep(201, 0, 0, true), 0u);
+    ASSERT_EQ(engine.UpdateBattlePrep(201, 0, 0, true), kSuccess);
     EXPECT_TRUE(engine.AllPrepPlayersReady());
     ASSERT_TRUE(engine.FinalizePrepPhase());
     EXPECT_FALSE(engine.IsInPrepPhase());
@@ -983,19 +984,19 @@ TEST(RankedBattleTest, TacticalPingsMultiPlayerIsolationRateLimitAndRoundClear) 
 
     // 第 1、2 次合法，最新覆盖前一条，第 3 次触发限频
     BattleTacticalPing out;
-    ASSERT_EQ(engine.SubmitBattlePing(101, 201, BATTLE_PING_FOCUS, &out), 0u);
+    ASSERT_EQ(engine.SubmitBattlePing(101, 201, BATTLE_PING_FOCUS, &out), kSuccess);
     EXPECT_EQ(out.sender_player_id(), 101u);
     EXPECT_EQ(out.target_actor_id(), 201u);
     EXPECT_EQ(out.kind(), BATTLE_PING_FOCUS);
     EXPECT_EQ(out.round_index(), 1u);
 
-    ASSERT_EQ(engine.SubmitBattlePing(101, 102, BATTLE_PING_PROTECT, &out), 0u);
+    ASSERT_EQ(engine.SubmitBattlePing(101, 102, BATTLE_PING_PROTECT, &out), kSuccess);
     EXPECT_EQ(out.kind(), BATTLE_PING_PROTECT);
     EXPECT_EQ(engine.SubmitBattlePing(101, 202, BATTLE_PING_DISPEL), kRateLimitExceeded);
 
     // 队友 102 也可标敌方驱散；对手 201 标己方保核
-    ASSERT_EQ(engine.SubmitBattlePing(102, 202, BATTLE_PING_DISPEL), 0u);
-    ASSERT_EQ(engine.SubmitBattlePing(201, 202, BATTLE_PING_PROTECT), 0u);
+    ASSERT_EQ(engine.SubmitBattlePing(102, 202, BATTLE_PING_DISPEL), kSuccess);
+    ASSERT_EQ(engine.SubmitBattlePing(201, 202, BATTLE_PING_PROTECT), kSuccess);
 
     // 视角隔离：A 队看 A 队 2 条（101 仅保留最新 1 条），B 队只看 B 队 1 条，观众为空
     BattleStateS2C snapA;
@@ -1024,7 +1025,7 @@ TEST(RankedBattleTest, TacticalPingsMultiPlayerIsolationRateLimitAndRoundClear) 
 
     engine.FillTeamPingsForViewer(snapA, 101);
     EXPECT_EQ(snapA.team_pings_size(), 0);
-    ASSERT_EQ(engine.SubmitBattlePing(101, 201, BATTLE_PING_CONTROL, &out), 0u);
+    ASSERT_EQ(engine.SubmitBattlePing(101, 201, BATTLE_PING_CONTROL, &out), kSuccess);
     EXPECT_EQ(out.round_index(), 2u);
 }
 
@@ -1040,18 +1041,18 @@ TEST(RankedBattleTest, CombatHighlightsAndStreakBreakerSettlement) {
     req.set_match_mode(7);
     (*req.mutable_ranked_context()->mutable_member_win_streaks())[101] = 2; // <3 不展示
     (*req.mutable_ranked_context()->mutable_member_win_streaks())[201] = 5; // >=3 展示连胜势并触发破势终结
-    // 让 101 在 1 回合内压低血(<25%)后反杀 201（PVP 系数 0.3：B 2800 攻打 ~843 留 ~157/1000，A 2000 攻打 ~603 击杀 500 血 B）
+    // 让 101 在 1 回合内压低血(<25%)后反杀 201（PVP 系数 0.25：B 3400 攻打 ~853 留 ~147/1000，A 2400 攻打 ~603 击杀 500 血 B）
     req.mutable_players(0)->clear_pets();
     req.mutable_players(0)->set_defense(0);
     req.mutable_players(0)->set_max_health(1000);
     req.mutable_players(0)->mutable_base_attributes()->set_health(1000);
-    req.mutable_players(0)->set_physical_attack(2000);
+    req.mutable_players(0)->set_physical_attack(2400);
     req.mutable_players(0)->mutable_base_attributes()->set_speed(50);
     req.mutable_players(1)->clear_pets();
     req.mutable_players(1)->set_defense(0);
     req.mutable_players(1)->set_max_health(500);
     req.mutable_players(1)->mutable_base_attributes()->set_health(500);
-    req.mutable_players(1)->set_physical_attack(2800);
+    req.mutable_players(1)->set_physical_attack(3400);
     req.mutable_players(1)->mutable_base_attributes()->set_speed(150);
 
     TurnBattleEngine engine(data);
@@ -1160,8 +1161,8 @@ TEST(RankedBattleTest, MidBattleSummonPetPrepSwapRound2UnlockOnceAndPrivacy) {
     engine.FillSummonStateForViewer(duringPrep, 101);
     EXPECT_EQ(duringPrep.self_summon_pet_remaining(), 0u);
     EXPECT_EQ(duringPrep.self_standby_pets_size(), 0);
-    ASSERT_EQ(engine.UpdateBattlePrep(101, 0, 5002, true), 0u);
-    ASSERT_EQ(engine.UpdateBattlePrep(201, 0, 0, true), 0u);
+    ASSERT_EQ(engine.UpdateBattlePrep(101, 0, 5002, true), kSuccess);
+    ASSERT_EQ(engine.UpdateBattlePrep(201, 0, 0, true), kSuccess);
     ASSERT_TRUE(engine.FinalizePrepPhase());
 
     const auto r1Snap = engine.BuildStateSnapshot();
@@ -1416,7 +1417,7 @@ TEST(GuildWarBattleTest, AiDefenderAutoActsAndRound12EscalationDrawsAtMaxRounds)
     EXPECT_TRUE(engine.SelfItems(1001).empty());
     EXPECT_EQ(engine.EscalationStartRound(), turnbattle::kGuildWarEscalationStartRound);
     EXPECT_NE(engine.ValidateAction(2001, Defend()), kSuccess);
-    EXPECT_NE(engine.SetActorAuto(2001, false), 0u);
+    EXPECT_NE(engine.SetActorAuto(2001, false), kSuccess);
 
     // 仅提交进攻方手动指令即可全员就绪（AI 守擂方不阻塞回合），第 12 回合起进入决胜煞气，打满 14 回合判平。
     for (uint32_t round = 1; round <= 14; ++round) {
@@ -1628,15 +1629,15 @@ TEST(RankedBattleTest, PrepThreeSkillBanFullFlowCopyBlockAutoFallbackAndTeamAggr
     // A 队：101(队长) 提 [10038, 10040, 10035]，102 提 [10020, 10040]，103 挂机不提。
     // 聚合预期：10040(2 票共识第一) -> 10038(1 票, rank0, 队长) -> 10020(1 票, rank0, 非队长)。
     BattlePrepState prep101;
-    ASSERT_EQ(engine.UpdateBattlePrep(101, 0, 0, false, &prep101, true, {10038, 10040, 10035}), 0u);
-    ASSERT_EQ(engine.UpdateBattlePrep(102, 0, 0, false, &prep101, true, {10020, 10040}), 0u);
+    ASSERT_EQ(engine.UpdateBattlePrep(101, 0, 0, false, &prep101, true, {10038, 10040, 10035}), kSuccess);
+    ASSERT_EQ(engine.UpdateBattlePrep(102, 0, 0, false, &prep101, true, {10020, 10040}), kSuccess);
     ASSERT_EQ(prep101.team_effective_ban_skill_ids_size(), 3);
     EXPECT_EQ(prep101.team_effective_ban_skill_ids(0), 10040u);
     EXPECT_EQ(prep101.team_effective_ban_skill_ids(1), 10038u);
     EXPECT_EQ(prep101.team_effective_ban_skill_ids(2), 10020u);
 
     // 只点锁定（updateBannedSkills=false）绝不清空既有禁招；锁定后再改禁招被拒。
-    ASSERT_EQ(engine.UpdateBattlePrep(101, 0, 0, true, nullptr, false, {}), 0u);
+    ASSERT_EQ(engine.UpdateBattlePrep(101, 0, 0, true, nullptr, false, {}), kSuccess);
     EXPECT_EQ(engine.UpdateBattlePrep(101, 0, 0, true, nullptr, true, {10023}), kFeatureUnavailable);
 
     // 敌方 201 与观众 0 视角严密脱敏：看不到 A 队提名或聚合结果。
@@ -1655,7 +1656,7 @@ TEST(RankedBattleTest, PrepThreeSkillBanFullFlowCopyBlockAutoFallbackAndTeamAggr
     EXPECT_EQ(obsView.prep_state().team_effective_ban_skill_ids_size(), 0);
 
     // B 队：201 提 [10038, 10023]（与 A 队 10038 撞车，未填满 3 槽也不随机代填）。
-    ASSERT_EQ(engine.UpdateBattlePrep(201, 0, 0, true, nullptr, true, {10038, 10023}), 0u);
+    ASSERT_EQ(engine.UpdateBattlePrep(201, 0, 0, true, nullptr, true, {10038, 10023}), kSuccess);
     ASSERT_TRUE(engine.FinalizePrepPhase());
 
     const auto startSnap = engine.BuildStateSnapshot();
@@ -1684,7 +1685,7 @@ TEST(RankedBattleTest, PrepThreeSkillBanFullFlowCopyBlockAutoFallbackAndTeamAggr
     EXPECT_EQ(engine.ValidateAction(101, castAllowed), kSuccess);
 
     // 自动战斗不得放出任何被禁技能；且 A41 玄镜映法不得复制被禁技能。
-    ASSERT_EQ(engine.SetActorAuto(101, true), 0u);
+    ASSERT_EQ(engine.SetActorAuto(101, true), kSuccess);
     BattleAction castCopy;
     castCopy.set_action_type(BATTLE_ACTION_SKILL);
     castCopy.set_skill_table_id(10041);
@@ -1863,8 +1864,8 @@ TEST(RankedBattleTest, RivalryPrepRedactionRevengeAndFeaturedBuildSnapshot) {
     EXPECT_EQ(obs.prep_state().self_rivalries_size(), 0);
 
     // 101 变阵换 103 赛季印 + 5002 苍嶂麟(tableId=12)并锁定，首回合击杀 201 完成雪耻复仇。
-    ASSERT_EQ(engine.UpdateBattlePrep(101, 103, 5002, true), 0u);
-    ASSERT_EQ(engine.UpdateBattlePrep(201, 0, 0, true), 0u);
+    ASSERT_EQ(engine.UpdateBattlePrep(101, 103, 5002, true), kSuccess);
+    ASSERT_EQ(engine.UpdateBattlePrep(201, 0, 0, true), kSuccess);
     ASSERT_TRUE(engine.FinalizePrepPhase());
 
     EXPECT_EQ(engine.ValidateAction(101, Attack(201)), kSuccess);
@@ -2006,7 +2007,7 @@ TEST(RankedBattleTest, PrepSkillBanV2ProtectCounterAndTeammateEquippedSkills) {
     EXPECT_EQ(obs.prep_state().teammate_equipped_skill_ids_size(), 0);
 
     // 102 临场把首发宠换成 6002（携带 11007），101 视角立刻刷新为 11007
-    ASSERT_EQ(engine.UpdateBattlePrep(102, 0, 6002, false), 0u);
+    ASSERT_EQ(engine.UpdateBattlePrep(102, 0, 6002, false), kSuccess);
     engine.FillPrepStateForViewer(s101, 101, 999);
     equipped101.assign(s101.prep_state().teammate_equipped_skill_ids().begin(),
                        s101.prep_state().teammate_equipped_skill_ids().end());
@@ -2014,31 +2015,31 @@ TEST(RankedBattleTest, PrepSkillBanV2ProtectCounterAndTeammateEquippedSkills) {
 
     // 2. 合法性校验：非白名单护招拒、与本人禁招同招拒、单次请求原子转移禁→保放行
     EXPECT_EQ(engine.UpdateBattlePrep(101, 0, 0, false, nullptr, false, {}, true, 10002), kInvalidParameter);
-    ASSERT_EQ(engine.UpdateBattlePrep(101, 0, 0, false, nullptr, true, {10020, 10023, 10038}), 0u);
+    ASSERT_EQ(engine.UpdateBattlePrep(101, 0, 0, false, nullptr, true, {10020, 10023, 10038}), kSuccess);
     EXPECT_EQ(engine.UpdateBattlePrep(101, 0, 0, false, nullptr, false, {}, true, 10020), kInvalidParameter);
     // 单次原子操作把 10040 设为护招、保留 [10020,10023,10038] 为禁招
     BattlePrepState out101;
-    ASSERT_EQ(engine.UpdateBattlePrep(101, 0, 0, false, &out101, false, {}, true, 10040), 0u);
+    ASSERT_EQ(engine.UpdateBattlePrep(101, 0, 0, false, &out101, false, {}, true, 10040), kSuccess);
     EXPECT_EQ(out101.team_effective_protected_skill_id(), 10040u);
 
     // 102 投护招 10035（与队长 101 平票 1:1 -> 队长 10040 胜出）
     BattlePrepState out102;
-    ASSERT_EQ(engine.UpdateBattlePrep(102, 0, 0, false, &out102, false, {}, true, 10035), 0u);
+    ASSERT_EQ(engine.UpdateBattlePrep(102, 0, 0, false, &out102, false, {}, true, 10035), kSuccess);
     EXPECT_EQ(out102.team_effective_protected_skill_id(), 10040u);
 
     // 103 也投护招 10035（2:1 共识胜出 -> 切为 10035）；随后 103 改投 10040 锁定
     BattlePrepState out103;
-    ASSERT_EQ(engine.UpdateBattlePrep(103, 0, 0, false, &out103, false, {}, true, 10035), 0u);
+    ASSERT_EQ(engine.UpdateBattlePrep(103, 0, 0, false, &out103, false, {}, true, 10035), kSuccess);
     EXPECT_EQ(out103.team_effective_protected_skill_id(), 10035u);
-    ASSERT_EQ(engine.UpdateBattlePrep(103, 0, 0, true, &out103, false, {}, true, 10040), 0u);
+    ASSERT_EQ(engine.UpdateBattlePrep(103, 0, 0, true, &out103, false, {}, true, 10040), kSuccess);
     EXPECT_EQ(out103.team_effective_protected_skill_id(), 10040u);
     // 锁定后不可改护招
     EXPECT_EQ(engine.UpdateBattlePrep(103, 0, 0, true, nullptr, false, {}, true, 10035), kFeatureUnavailable);
 
     // 敌方 201 禁 [10038, 10040, 10035]（与 A 队撞车 10038，并禁了 A 队护招 10040）、护招 10020（反制 A 队禁招 10020）
-    ASSERT_EQ(engine.UpdateBattlePrep(101, 0, 0, true), 0u);
-    ASSERT_EQ(engine.UpdateBattlePrep(102, 0, 0, true), 0u);
-    ASSERT_EQ(engine.UpdateBattlePrep(201, 0, 0, true, nullptr, true, {10038, 10040, 10035}, true, 10020), 0u);
+    ASSERT_EQ(engine.UpdateBattlePrep(101, 0, 0, true), kSuccess);
+    ASSERT_EQ(engine.UpdateBattlePrep(102, 0, 0, true), kSuccess);
+    ASSERT_EQ(engine.UpdateBattlePrep(201, 0, 0, true, nullptr, true, {10038, 10040, 10035}, true, 10020), kSuccess);
     ASSERT_TRUE(engine.FinalizePrepPhase());
 
     const auto state = engine.BuildStateSnapshot();
@@ -2081,14 +2082,123 @@ TEST(RankedBattleTest, PrepSkillBanV2ProtectCounterAndTeammateEquippedSkills) {
 
     TurnBattleEngine engine2(data);
     ASSERT_TRUE(engine2.Initialize(req2));
-    ASSERT_EQ(engine2.UpdateBattlePrep(101, 0, 0, true, nullptr, true, {10038}), 0u);
-    ASSERT_EQ(engine2.UpdateBattlePrep(201, 0, 0, true, nullptr, true, {10038}), 0u);
-    ASSERT_EQ(engine2.UpdateBattlePrep(202, 0, 0, true, nullptr, false, {}, true, 10038), 0u);
+    ASSERT_EQ(engine2.UpdateBattlePrep(101, 0, 0, true, nullptr, true, {10038}), kSuccess);
+    ASSERT_EQ(engine2.UpdateBattlePrep(201, 0, 0, true, nullptr, true, {10038}), kSuccess);
+    ASSERT_EQ(engine2.UpdateBattlePrep(202, 0, 0, true, nullptr, false, {}, true, 10038), kSuccess);
     ASSERT_TRUE(engine2.FinalizePrepPhase());
 
     const auto state2 = engine2.BuildStateSnapshot();
     EXPECT_TRUE(engine2.IsSkillBanned(10038));
     EXPECT_EQ(state2.countered_ban_skill_ids_size(), 0);
+}
+
+
+// 守旗阵托管快照是成员登记时抓拍的,开打时配表与灵宠归属都可能已经变了(docs/planning/guild-play-v2-implementation-plan.md
+// 「守旗阵按成员真实养成登记」):装备效果对不上就不带装备上阵;灵宠已在真人快照里(交易给了进攻方)或已被排在前面的
+// 守方带上,就不上场;带技能的守方灵宠一直托管,全员就绪不等它。真人快照对不上照旧拒绝开局。
+TEST(GuildWarBattleTest, StaleGarrisonSnapshotFightsWithoutWhatNoLongerFits) {
+    constexpr uint64_t kAttacker = 1001;
+    constexpr uint64_t kStaleGuard = 2001;    // 装备效果已对不上、灵宠已交易给进攻方
+    constexpr uint64_t kSkilledGuard = 2002;  // 灵宠带技能等级
+    constexpr uint64_t kLateGuard = 2003;     // 与上一名守方登记了同一只灵宠
+    constexpr uint64_t kTradedPet = 7001;
+    constexpr uint64_t kSkilledPet = 7002;
+    constexpr uint32_t kPetSkill = 9301;
+    auto data = std::make_shared<MemoryBattleDataProvider>();
+    auto& dungeon = data->AddDungeon(1);
+    dungeon.set_id(1);
+    dungeon.set_round_limit(14);
+    dungeon.set_time_limit(600);
+    dungeon.set_max_team_size(5);
+    data->AddPet(12);
+    auto& skill = data->AddSkill(kPetSkill);
+    skill.set_battle_model(1);
+    skill.set_caster_mask(2);
+    skill.set_unlock_level(1);
+    skill.set_max_rank(10);
+
+    const auto makeRequest = [&]() {
+        CreateBattleRequest req;
+        req.set_battle_id(99004);
+        req.set_battle_config_id(1);
+        req.set_match_mode(turnbattle::kMatchModeGuildWarSiege);
+        req.set_seed(990044);
+        auto* actx = req.mutable_activity_context();
+        actx->set_kind(BATTLE_ACTIVITY_KIND_GUILD_WAR);
+        auto* gw = actx->mutable_guild_war();
+        gw->set_war_battle_kind(2);
+        gw->set_leyline_id(2);
+        gw->set_attacker_guild_id(100);
+        gw->set_defender_guild_id(200);
+        const auto addPlayer = [&req](uint64_t playerId, uint32_t team, bool ai) {
+            auto* p = req.add_players();
+            p->set_player_id(playerId);
+            p->set_team_index(team);
+            p->set_ai_controlled(ai);
+            p->set_class_id(1);
+            p->set_level(50);
+            p->set_max_health(900000);
+            p->set_max_mana(2000);
+            p->mutable_base_attributes()->set_health(900000);
+            p->mutable_base_attributes()->set_mana(2000);
+            p->mutable_base_attributes()->set_speed(100);
+            return p;
+        };
+        const auto addPet = [](BattlePlayerSnapshot* owner, uint64_t petId) {
+            auto* pet = owner->add_pets();
+            pet->set_pet_id(petId);
+            pet->set_owner_player_id(owner->player_id());
+            pet->set_pet_table_id(12);
+            pet->set_level(30);
+            pet->set_max_health(5000);
+            pet->mutable_base_attributes()->set_health(5000);
+            pet->mutable_base_attributes()->set_speed(80);
+            return pet;
+        };
+        addPet(addPlayer(kAttacker, 0, false), kTradedPet);
+        auto* stale = addPlayer(kStaleGuard, 1, true);
+        for (uint64_t item : {11, 12, 13}) {  // 法宝上限 2 件:这份装备效果在当前规则下不合法
+            auto* artifact = stale->mutable_equipment_effects()->add_artifacts();
+            artifact->set_item_id(item);
+            artifact->set_effect_id(1);
+        }
+        addPet(stale, kTradedPet);
+        (*addPet(addPlayer(kSkilledGuard, 1, true), kSkilledPet)->mutable_skill_ranks())[kPetSkill] = 1;
+        addPet(addPlayer(kLateGuard, 1, true), kSkilledPet);
+        return req;
+    };
+
+    TurnBattleEngine engine(data);
+    ASSERT_TRUE(engine.Initialize(makeRequest())) << "旧守旗快照不该拦住整局攻旗";
+    uint64_t skilledPetActor = 0;
+    std::map<uint64_t, uint64_t> petOwnerByPetId;
+    for (const auto snapshot = engine.BuildStateSnapshot(); const auto& actor : snapshot.actors()) {
+        if (actor.actor_id() == kStaleGuard) {
+            EXPECT_FALSE(actor.has_equipment_effects()) << "对不上的装备效果不带";
+        }
+        if (actor.actor_type() != BATTLE_ACTOR_TYPE_PET) {
+            continue;
+        }
+        EXPECT_TRUE(petOwnerByPetId.emplace(actor.pet_id(), actor.owner_player_id()).second) << "同一只灵宠只上场一次";
+        if (actor.pet_id() == kSkilledPet) {
+            skilledPetActor = actor.actor_id();
+            EXPECT_TRUE(actor.is_auto()) << "守方灵宠没有真人出指令,一直托管";
+        }
+    }
+    EXPECT_EQ(kAttacker, petOwnerByPetId[kTradedPet]) << "灵宠已在进攻方的真人快照里,守方那份不上场";
+    EXPECT_EQ(kSkilledGuard, petOwnerByPetId[kSkilledPet]) << "守方之间按快照顺序先到先得";
+    EXPECT_EQ(2u, petOwnerByPetId.size());
+    ASSERT_NE(0u, skilledPetActor);
+    EXPECT_TRUE(engine.SubmitAction(kAttacker, Defend())) << "进攻方交了指令就全员就绪,不等守方的灵宠到超时";
+
+    auto liveWithBadEquipment = makeRequest();
+    for (uint64_t item : {21, 22, 23}) {
+        auto* artifact = liveWithBadEquipment.mutable_players(0)->mutable_equipment_effects()->add_artifacts();
+        artifact->set_item_id(item);
+        artifact->set_effect_id(1);
+    }
+    TurnBattleEngine strict(data);
+    EXPECT_FALSE(strict.Initialize(liveWithBadEquipment)) << "真人快照取自这一刻,对不上照旧拒绝开局";
 }
 
 }  // namespace

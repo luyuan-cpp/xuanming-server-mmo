@@ -315,22 +315,25 @@ def update_images(images: dict) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("language", choices=("cpp", "go", "java", "check"))
-    parser.add_argument("--services", help="逗号分隔；C++ 默认三个节点，Go 默认 login，Java 默认 gateway")
+    parser.add_argument("--services", help="comma-separated; defaults: cpp the three nodes (gate, scene, battle),"
+                                           " go login, java gateway, check scene")
     parser.add_argument("--jobs", type=int, default=1, choices=range(1, 5))
-    parser.add_argument("--build-only", action="store_true", help="仅构建，不修改配置或更新容器")
-    parser.add_argument("--runtime-data-manifest", type=Path, help="仅 check：来源与 SHA 锁定的本机开发表挂载清单")
+    parser.add_argument("--build-only", action="store_true",
+                        help="build only; do not modify the configuration or update containers")
+    parser.add_argument("--runtime-data-manifest", type=Path,
+                        help="check only: mount manifest of local development tables, with sources and SHAs pinned")
     args = parser.parse_args()
     if args.runtime_data_manifest is not None and args.language != "check":
-        parser.error("--runtime-data-manifest 仅允许 check")
+        parser.error("--runtime-data-manifest is only allowed with check")
     defaults = {"cpp": CPP, "go": ("login",), "java": ("gateway",), "check": ("scene",)}
     services = args.services.split(",") if args.services else list(defaults[args.language])
     allowed = {"cpp": CPP, "go": GO, "java": ("gateway",), "check": tuple(name for name in IMAGE_KEYS if name not in ONE_SHOT)}
     if len(set(services)) != len(services) or not services or any(s not in allowed[args.language] for s in services):
-        parser.error("服务名不属于选择的语言，或包含重复项")
+        parser.error("service names do not belong to the chosen language, or contain duplicates")
     if args.language == "cpp" and set(services) != set(CPP):
-        parser.error("C++ 共享库统一重编后须一起更新 gate,scene,battle")
+        parser.error("the shared C++ libraries are rebuilt together, so gate,scene,battle must be updated together")
     if args.language == "go" and args.jobs != 1:
-        parser.error("Go 调试构建固定串行 --jobs 1")
+        parser.error("Go debug builds are fixed to serial --jobs 1")
     if args.language == "check":
         return 0 if check(services, runtime_data_manifest=args.runtime_data_manifest) else 1
     check_config_inputs(services)

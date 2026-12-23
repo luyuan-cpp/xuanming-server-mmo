@@ -16,10 +16,14 @@ package logic
 // (nowOverrideMs = 该时刻)。每一步走的都是生产代码:报名截止转海选、海选截止排对阵树、淘汰赛到期裁决并结算、
 // 展示期满开下一赛季。代价是本赛季之后的时间点整体后移(推一整圈约 56 天),写入口只看阶段不看时间,不影响玩法;
 // 时间上的副作用见上面设计文档。
+// 还有对局已就绪或在打时,权威层在切阶段的同一事务里拒绝(authority.ErrTournamentGamesInFlight),这里回「对局未就绪」,
+// 打完再推:检查与切换在同一把赛季锁下,没有先查后切的空窗。
 
 import (
 	"context"
+	"errors"
 
+	"match/internal/authority"
 	"match/internal/constants"
 	"match/internal/svc"
 
@@ -31,10 +35,9 @@ import (
 // tipGmClientRpcRefused 与 gate、scene 拒 GM 客户端指令回的是同一个码。
 var tipGmClientRpcRefused = uint32(table.CommonError_kFeatureUnavailable)
 
-// tournamentStageStore 是 GM 推进用到的三个权威入口(*authority.Store 实现),单测换成内存替身。
+// tournamentStageStore 是 GM 推进用到的两个权威入口(*authority.Store 实现),单测换成内存替身。
 type tournamentStageStore interface {
 	LoadTournamentOverview(ctx context.Context, playerID uint64, includeHistory bool) (*matchpb.GetTournamentOverviewResponse, error)
-	CountLiveTournamentKnockoutGames(ctx context.Context, seasonID uint32) (int, error)
 	AdvanceTournamentSeason(ctx context.Context, nowOverrideMs uint64, idAlloc func(count int) ([]uint64, error)) error
 }
 
@@ -67,21 +70,9 @@ func advanceTournamentStageByGm(ctx context.Context, store tournamentStageStore,
 	if season.GetSeasonId() != in.GetSeasonId() || season.GetStage() != in.GetExpectedStage() || stageEndMs == 0 {
 		return &matchpb.GmAdvanceTournamentStageResponse{ErrorMessage: tournamentTip(constants.ErrTournamentStageClosed), Season: season}
 	}
-	if season.GetStage() == matchpb.TournamentStage_TOURNAMENT_STAGE_KNOCKOUT {
-		// 淘汰赛还有对局在打或在局间换阵就不拨钟,回「对局未就绪」,打完再推(原因见 CountLiveTournamentKnockoutGames)。
-		// 这道检查和推进不在同一事务:两步之间双方队长恰好都就绪开打的窗口是毫秒级,而且只在开发环境。
-		// 没有让结算等在打的对局来关掉它:锦标赛对局没有卡死回收,一场丢了结果的战斗会拖住整季(设计文档第 7 节 B 第三轮)。
-		live, err := store.CountLiveTournamentKnockoutGames(ctx, season.GetSeasonId())
-		if err != nil {
-			logger.Errorf("[tournament] GmAdvanceTournamentStage live knockout game count failed player=%d season=%d: %v",
-				playerID, season.GetSeasonId(), err)
-			return &matchpb.GmAdvanceTournamentStageResponse{ErrorMessage: tournamentTip(constants.ErrInternal), Season: season}
-		}
-		if live > 0 {
-			return &matchpb.GmAdvanceTournamentStageResponse{ErrorMessage: tournamentTip(constants.ErrTournamentMatchNotReady), Season: season}
-		}
-	}
-	if err = store.AdvanceTournamentSeason(ctx, stageEndMs, idAlloc); err != nil {
+	if err = store.AdvanceTournamentSeason(ctx, stageEndMs, idAlloc); errors.Is(err, authority.ErrTournamentGamesInFlight) {
+		return &matchpb.GmAdvanceTournamentStageResponse{ErrorMessage: tournamentTip(constants.ErrTournamentMatchNotReady), Season: season}
+	} else if err != nil {
 		logger.Errorf("[tournament] GmAdvanceTournamentStage advance failed player=%d season=%d stage=%s: %v",
 			playerID, season.GetSeasonId(), season.GetStage(), err)
 		return &matchpb.GmAdvanceTournamentStageResponse{ErrorMessage: tournamentTip(constants.ErrInternal), Season: season}

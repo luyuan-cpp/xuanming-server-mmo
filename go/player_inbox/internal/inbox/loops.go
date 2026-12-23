@@ -18,16 +18,17 @@ import (
 	"github.com/zeromicro/go-zero/core/logx"
 )
 
-// 后台循环(设计 §6.3、§9.3、§9.4、§10):提醒补发、好友赠礼退款补投、扫描型 gauge、对账、终态载荷置空。
+// 后台循环(设计 §6.3、§9.3、§9.4、§10):提醒补发、好友赠礼退款补投与撤回、扫描型 gauge、对账、终态载荷置空。
 // 终态行是永久收据,不删(设计 §9.1);原来空转的清理循环、SweepTerminal 与它的两个配置项 2026-11-12 删除
 // (数据覆写审计 r2-doc#2)。过了保留期只把终态行的载荷置空(payloadClearRound,2026-12-09),收据照留。
 //
-// 补发、退款补投、扫描型 gauge **只在领导者上跑**:领导者由 go/shared/leader 选举(核心 Redis 上的
+// 补发、退款补投、撤回、扫描型 gauge **只在领导者上跑**:领导者由 go/shared/leader 选举(核心 Redis 上的
 // player_inbox:maintenance:leader)。它们的活只随异常增长(正常时近乎为零),单领导者加快速接任就够。
 //   - 补发的每一步都是 next_seq CAS,重叠执行最多多发一次提醒。
 //   - 退款补投每笔都按礼单号幂等入箱,落定是带 issued_at_ms 条件的单行写,换届前后两个副本重叠执行也只退一次。
 //     每片每轮最多 giftRefundPerShardLimit 笔,吞吐上限 64 × 100 笔 / NotifyInterval,远高于被拒赠礼的量;
 //     真要扩时照对账按 HRW 分片归属分给每个副本即可,行已按送礼方分片,不用改表。
+//   - 撤回(gift_ledger.go)同理:按礼单号幂等入箱,落定带撤回请求号与签发时刻条件;量只随渠道拒付增长,正常为零。
 //   - gauge 只由领导者产出,卸任时归零,避免 max() 聚合里留着卸任副本的旧值。
 //
 // 对账**按分片分给每个 stable 副本**(2026-11-06,docs/design/no-single-node-horizontal-scaling-20261001.md §9):
@@ -113,6 +114,10 @@ type MaintenanceStore interface {
 	// RelayGiftRefund 自己落定这一行(删、推迟或换签发时刻),回 gift_refund_relay_total 的 result。
 	DueGiftRefunds(ctx context.Context, shard uint32, nowMs uint64, limit int) ([]*inboxpb.PlayerInboxGiftRefundRow, error)
 	RelayGiftRefund(ctx context.Context, row *inboxpb.PlayerInboxGiftRefundRow) string
+	// DueGiftRevokes / RelayGiftRevoke 是渠道拒付之后的好友赠礼撤回(gift_ledger.go)。
+	// RelayGiftRevoke 自己落定这一行(落定、推迟或换签发时刻),回 gift_revoke_relay_total 的 result。
+	DueGiftRevokes(ctx context.Context, shard uint32, nowMs uint64, limit int) ([]*inboxpb.PlayerInboxGiftLedgerRow, error)
+	RelayGiftRevoke(ctx context.Context, row *inboxpb.PlayerInboxGiftLedgerRow) string
 	// OldestTerminalUpdatedMs / ClearTerminalPayloads 是终态载荷置空(store_maintenance.go)。
 	OldestTerminalUpdatedMs(ctx context.Context, shard uint32) (oldest uint64, found bool, err error)
 	ClearTerminalPayloads(ctx context.Context, shard uint32, fromMs, toMs uint64, limit int) (int64, error)
@@ -198,7 +203,7 @@ func (l *Loops) Run(ctx context.Context) {
 	metrics.ResetReconcileInconsistent()
 }
 
-// TableBudgets 返回 mmorpg_player_inbox 三张业务表的只读容量巡检预算（广度+深度双监控）。
+// TableBudgets 返回 mmorpg_player_inbox 各业务表的只读容量巡检预算（广度+深度双监控）。
 func TableBudgets() []dbguard.TableBudget {
 	return []dbguard.TableBudget{
 		{Table: streamTable, MaxRows: 5_000_000, MaxBytes: 2 << 30, MaxAvgRowBytes: 2048},
@@ -206,17 +211,20 @@ func TableBudgets() []dbguard.TableBudget {
 		{Table: auditTable, MaxRows: 50_000_000, MaxBytes: 20 << 30, MaxAvgRowBytes: 4096},
 		// 退款发件表只装还没投进送礼方收件箱的退款,正常时近乎为空;行数上来说明退款循环卡住了。
 		{Table: giftRefundTable, MaxRows: 1_000_000, MaxBytes: 1 << 30, MaxAvgRowBytes: 1024},
+		// 赠礼台账每张付费赠礼一行、长期保留(撤回要按送礼方找礼单),随赠礼量线性增长;行很窄。
+		{Table: giftLedgerTable, MaxRows: 50_000_000, MaxBytes: 20 << 30, MaxAvgRowBytes: 1024},
 	}
 }
 
 // whileLeader 在任期内跑补发、gauge;lctx 取消(丢锁 / 关停)后等它们全部退出再返回,
 // 这样选主器释放锁、装配层关库时不会有在途轮次。
 func (l *Loops) whileLeader(lctx context.Context) {
-	logx.Info("[player_inbox] Maintenance leader acquired: notify resend / gift refund relay / gauges run on this replica")
+	logx.Info("[player_inbox] Maintenance leader acquired: notify resend / gift refund relay / gift revoke relay / gauges run on this replica")
 	var wg sync.WaitGroup
 	every(lctx, &wg, "player_inbox.notify_resend", l.cfg.NotifyInterval, l.notifyRound)
 	// 退款补投和提醒补发同节拍:都是领导者上补投积压,活只随异常增长。
 	every(lctx, &wg, "player_inbox.gift_refund_relay", l.cfg.NotifyInterval, l.giftRefundRound)
+	every(lctx, &wg, "player_inbox.gift_revoke_relay", l.cfg.NotifyInterval, l.giftRevokeRound)
 	every(lctx, &wg, "player_inbox.gauges", l.cfg.GaugeInterval, l.gaugeRound)
 	if l.CapacityGuard != nil {
 		every(lctx, &wg, "player_inbox.db_capacity_guard", time.Hour, func(rctx context.Context) {
@@ -557,6 +565,41 @@ func (l *Loops) giftRefundRound(ctx context.Context) {
 				return
 			}
 			l.store.RelayGiftRefund(ctx, row)
+		}
+	}
+}
+
+// giftRevokeRound 按分片处理到期的好友赠礼撤回(gift_ledger.go),写法与 giftRefundRound 相同:
+// 每行的结局由 RelayGiftRevoke 自己落定,投递结局未知的行下一轮按礼单号幂等重投。
+func (l *Loops) giftRevokeRound(ctx context.Context) {
+	if l.RelayAdmission != nil {
+		finish, err := l.RelayAdmission.Enter()
+		if err != nil {
+			return
+		}
+		defer finish()
+		defer func() {
+			if recovered := recover(); recovered != nil {
+				l.RelayAdmission.Hold()
+				panic(recovered)
+			}
+		}()
+	}
+	nowMs := l.nowMs()
+	for shard := uint32(0); shard < ShardCount; shard++ {
+		if ctx.Err() != nil {
+			return
+		}
+		due, err := l.store.DueGiftRevokes(ctx, shard, nowMs, giftRevokePerShardLimit)
+		if err != nil {
+			logx.Errorf("[player_inbox] Gift revoke relay scan failed shard=%d: %v", shard, err)
+			continue
+		}
+		for _, row := range due {
+			if ctx.Err() != nil {
+				return
+			}
+			l.store.RelayGiftRevoke(ctx, row)
 		}
 	}
 }

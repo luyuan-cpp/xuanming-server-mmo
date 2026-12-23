@@ -54,6 +54,7 @@ class Snapshot:
     arr_aptitude_min: dict[int, tuple[Row, ...]]
     arr_aptitude_max: dict[int, tuple[Row, ...]]
     arr_skill: dict[int, tuple[Row, ...]]
+    idx_auto_plan_id: dict[int, tuple[Row, ...]]
 
 
 #: 还没 load 过时的空快照。让「没加载」和「加载成 0 行」走同一条读路径，
@@ -65,6 +66,7 @@ _EMPTY_SNAPSHOT: Snapshot = Snapshot(
     arr_aptitude_min={},
     arr_aptitude_max={},
     arr_skill={},
+    idx_auto_plan_id={},
 )
 
 
@@ -110,6 +112,7 @@ class PetTableManager:
         arr_aptitude_min: dict[int, list[Row]] = {}
         arr_aptitude_max: dict[int, list[Row]] = {}
         arr_skill: dict[int, list[Row]] = {}
+        idx_auto_plan_id: dict[int, list[Row]] = {}
 
         for row in rows:
             by_id[row.id] = row
@@ -119,6 +122,7 @@ class PetTableManager:
                 arr_aptitude_max.setdefault(elem, []).append(row)
             for elem in row.skill:
                 arr_skill.setdefault(elem, []).append(row)
+            idx_auto_plan_id.setdefault(row.auto_plan_id, []).append(row)
 
         # 多值索引建的时候用 list（要 append），落进快照前一律冻成 tuple：查询返回的
         # 就是索引里那个对象本体，是 list 的话调用方一个 .append() 就改到了别人的索引 ——
@@ -130,6 +134,7 @@ class PetTableManager:
             arr_aptitude_min={k: tuple(v) for k, v in arr_aptitude_min.items()},
             arr_aptitude_max={k: tuple(v) for k, v in arr_aptitude_max.items()},
             arr_skill={k: tuple(v) for k, v in arr_skill.items()},
+            idx_auto_plan_id={k: tuple(v) for k, v in idx_auto_plan_id.items()},
         )
 
     def apply_snapshot(self, snapshot: Snapshot) -> None:
@@ -188,6 +193,10 @@ class PetTableManager:
         """反查：repeated 列 ``skill`` 里含有 key 的全部行。"""
         return self._snap.arr_skill.get(key, _NO_ROWS)
 
+    def get_by_auto_plan_id(self, key: int) -> tuple[Row, ...]:
+        """二级索引：``auto_plan_id`` == key 的全部行。"""
+        return self._snap.idx_auto_plan_id.get(key, _NO_ROWS)
+
     # ---- Exists ----
 
     def exists(self, id_: int) -> bool:
@@ -206,6 +215,9 @@ class PetTableManager:
 
     def count_by_skill_index(self, key: int) -> int:
         return len(self._snap.arr_skill.get(key, _NO_ROWS))
+
+    def count_by_auto_plan_id_index(self, key: int) -> int:
+        return len(self._snap.idx_auto_plan_id.get(key, _NO_ROWS))
 
     # ---- RandOne ----
 
@@ -230,6 +242,9 @@ class PetTableManager:
             if pred(row):
                 return row
         return None
+
+    # 外键登记（解析函数在 pet_table_fk.py，不在这里）：
+    # FK: auto_plan_id -> AttributeAutoPlan.id
 
 
 #: 模块级单例。别再 ``PetTableManager()`` 自己新建一个 —— 那个实例是空的，

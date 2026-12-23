@@ -35,13 +35,12 @@ func globalJoin(l *JoinQueueLogic, in *pb.JoinQueueRequest, required uint32) (*p
 	if e != nil || parsed == uuid.Nil || parsed.String() != in.RequestId {
 		return nil, status.Error(codes.InvalidArgument, "invalid match request id")
 	}
-	if old, e := l.svcCtx.Authority.Ticket(l.ctx, authoritativePlayerID(l.ctx, in.PlayerId)); e != nil {
+	held, e := l.svcCtx.Authority.Ticket(l.ctx, authoritativePlayerID(l.ctx, in.PlayerId))
+	if e != nil {
 		return nil, e
-	} else if old != nil && old.State == 3 {
-		if _, e = releaseGlobalFinished(l.ctx, l.svcCtx, old); e != nil {
-			return nil, e
-		}
 	}
+	// 上一局结清了就先放票(限时,放不成只记日志)。没放掉的票由下面的提交点照旧按占用回答:这次请求不落意图,请求号不作废。
+	releaseFinishedTicket(l.ctx, l.svcCtx, held)
 	d, _ := ctxkeys.GetSessionDetails(l.ctx)
 	binding := authority.SessionBinding(l.ctx, d)
 	if binding == "" || in.RequestId == "" || len(in.RequestId) > 64 || in.NetworkPlanId == "" {
@@ -158,6 +157,12 @@ func joinRejection(err error, stage string) *pb.JoinQueueResponse {
 		return &pb.JoinQueueResponse{ErrorCode: constants.ErrRankedRuleVersionMismatch, ErrorMessage: tipErr(constants.ErrRankedRuleVersionMismatch)}
 	case errors.Is(err, authority.ErrRankedPresetInvalid):
 		return &pb.JoinQueueResponse{ErrorCode: constants.ErrRankedPresetInvalid, ErrorMessage: tipErr(constants.ErrRankedPresetInvalid)}
+	// 票或别的入场占用还没放(上一局没结清、已在排队、整队或历练占着)是业务拒绝,不是故障:不打错误日志,不回内部错误。
+	// 建房的票先判:ErrTicketInBattle 也是 ErrMatchEntryOccupied。
+	case errors.Is(err, authority.ErrTicketInBattle):
+		return &pb.JoinQueueResponse{ErrorCode: constants.ErrInBattle, ErrorMessage: tipErr(constants.ErrInBattle)}
+	case errors.Is(err, authority.ErrMatchEntryOccupied):
+		return &pb.JoinQueueResponse{ErrorCode: constants.ErrAlreadyQueued, ErrorMessage: tipErr(constants.ErrAlreadyQueued)}
 	default:
 		logx.Errorf("[match] global join failed stage=%s: %v", stage, err)
 		return &pb.JoinQueueResponse{ErrorCode: constants.ErrInternal, ErrorMessage: tipErr(constants.ErrInternal)}
@@ -224,10 +229,10 @@ func buildGlobalDirect(ctx context.Context, s *svc.ServiceContext, mode pb.Match
 	}
 	lat := map[uint64]map[uint32]uint32{}
 	profiles := map[uint64]*pb.MatchNetworkProfile{}
+	if _, e = releaseFinishedTickets(ctx, s, members...); e != nil {
+		return nil, nil, e
+	}
 	for _, pid := range members {
-		if _, e = releaseFinishedTicket(ctx, s, pid); e != nil {
-			return nil, nil, e
-		}
 		p, expires, e := s.Authority.Profile(ctx, pid)
 		if e != nil || expires <= n {
 			return nil, nil, errors.New("member region probe expired")
@@ -363,19 +368,70 @@ func releaseGlobalFinished(ctx context.Context, s *svc.ServiceContext, t *pb.Mat
 	return s.Authority.ReleaseCompletedReady(ctx, t)
 }
 
-// releaseFinishedTicket 由每个只认空票的入口调用:这名玩家上一局的结算已经执行、只是票还没放,就当场放掉。
+// 入口的抢先放票:每个只认空票的入口在占用判定之前,把上一局结算已经执行、只是票还没放的当场放掉。
 // 不能让玩家等后台巡检(global_ready.go):它要扫遍全部已建房的票,一圈多长随在打的局数走。
-// 回他当前的票,没有票是 nil;结算还没执行的照样回 state=3,由调用方或提交点按占用拒绝。
-func releaseFinishedTicket(ctx context.Context, s *svc.ServiceContext, player uint64) (*pb.MatchAuthorityTicketRecord, error) {
-	ticket, err := s.Authority.ObservedTicket(ctx, player)
-	if err != nil || ticket == nil || ticket.State != 3 {
-		return ticket, err
+//
+// 这是抢先做的一步,不是判定:放不成(收件箱慢或没答上来、角色正冻结、超时)只记一行日志,入口照旧按没放的票判占用,
+// 结论与没有这一步时相同。全部入口共用下面这组函数(docs/design/cross-zone-matchmaking.md 文末 2026-12-13 一节):
+// 手里已经读到票的用 releaseFinishedTicket(入队、查排队状态、活动与帮战的预检),按名单读票的用 releaseFinishedTickets。
+
+// finishedTicketReleaseBudget 是一次入口调用里抢先放票的时间上限,整份名单共用;调用方有截止时间时最多用掉剩下的一半,
+// 后面真正的占用判定总有时间跑。正常放一张票是一次收件箱查询加一个短事务,几十毫秒。
+const finishedTicketReleaseBudget = 500 * time.Millisecond
+
+func finishedTicketReleaseContext(ctx context.Context) (context.Context, context.CancelFunc) {
+	budget := finishedTicketReleaseBudget
+	if deadline, bounded := ctx.Deadline(); bounded {
+		budget = min(budget, time.Until(deadline)/2)
 	}
-	released, err := releaseGlobalFinished(ctx, s, ticket)
+	return context.WithTimeout(ctx, budget)
+}
+
+// tryReleaseFinished 在 call 给的时间里放一张 state=3 的票,放成了把 ticket.State 改成 4。
+// 出了错只记日志、回 false:同一份名单后面的人不必再试。结算还没执行不算出错,回 true。
+func tryReleaseFinished(call context.Context, s *svc.ServiceContext, ticket *pb.MatchAuthorityTicketRecord) bool {
+	released, err := releaseGlobalFinished(call, s, ticket)
+	if err != nil {
+		logx.WithContext(call).Errorf("[match] Finished ticket not released at entry; it stays held: player=%d battle=%d err=%v", ticket.PlayerId, ticket.FormationId, err)
+		return false
+	}
 	if released {
 		ticket.State = 4
 	}
-	return ticket, err
+	return true
+}
+
+// releaseFinishedTicket 放调用方已经读到的这一张票:是 3 就限时放一次,放成了 ticket.State 变成 4;没有票或不是 3 什么都不做。
+func releaseFinishedTicket(ctx context.Context, s *svc.ServiceContext, ticket *pb.MatchAuthorityTicketRecord) {
+	if ticket.GetState() != 3 {
+		return
+	}
+	call, cancel := finishedTicketReleaseContext(ctx)
+	defer cancel()
+	tryReleaseFinished(call, s, ticket)
+}
+
+// releaseFinishedTickets 按名单读票并放票,整份名单共用一段时间;有一张出错就不再试后面的人。只有读票失败才回错误。
+// 回每个人当前的票,没有票的人不在里面;结算还没执行的照样是 state=3。
+func releaseFinishedTickets(ctx context.Context, s *svc.ServiceContext, players ...uint64) (map[uint64]*pb.MatchAuthorityTicketRecord, error) {
+	call, cancel := finishedTicketReleaseContext(ctx)
+	defer cancel()
+	tickets := make(map[uint64]*pb.MatchAuthorityTicketRecord, len(players))
+	trying := true
+	for _, player := range players {
+		ticket, err := s.Authority.ObservedTicket(ctx, player)
+		if err != nil {
+			return nil, err
+		}
+		if ticket == nil {
+			continue
+		}
+		tickets[player] = ticket
+		if ticket.State == 3 && trying {
+			trying = tryReleaseFinished(call, s, ticket)
+		}
+	}
+	return tickets, nil
 }
 
 func runGlobalRound(ctx context.Context, s *svc.ServiceContext) {
@@ -724,7 +780,7 @@ func globalAbortPrepared(s *svc.ServiceContext, f *pb.MatchFormationRecord, culp
 			// 由 scene 侧 OnBattlePrepareCancelled / OnBattleVoid 原子单次退还普通战书银两并清零标记(match 不发退费邮件)。
 			cancelPrepared(s, prepared, f.BattleId)
 		} else if err == nil {
-			// 这一次没能作废(准入还没关、原实例没应答等)。原实例若已经不在,不必等到截止:记成可疑,取证循环只做只读查询,
+			// 这一次没能作废(准入还没关、原实例没应答,或原实例答房间在、这一局刚被记成开打)。原实例若已经不在,不必等到截止:记成可疑,取证循环只做只读查询,
 			// 原实例应答就撤出,确认不在就提前作废(global_instance_loss.go)。备战中的成员由作废结算解冻。
 			suspectBattleInstanceLoss(s, f.BattleId)
 		}

@@ -98,4 +98,14 @@ func TestExtractKnockoutTieMetricsFromBattleResult(t *testing.T) {
 	require.Equal(t, uint32(2), mB.SurvivingUnits)
 	// B 方存活 2 个单位多于 A 方 1 个单位,平局决胜 B 晋级。
 	require.Equal(t, 1, tournament.ResolveKnockoutDrawWinner(mA, mB))
+
+	// 存活数相同比剩余气血的百分比,不比气血数:A 方剩 3000/10000(三成),B 方剩 900/1000(九成),B 晋级。
+	ratio := &kafkapb.BattleResultEvent{Settlements: []*battlepb.BattleSettlementData{
+		{PlayerId: 1, PlayerTeamIndex: 0, Health: 2500, MaxHealth: 8000, Pets: []*battlepb.BattlePetSettlementData{{PetId: 11, Health: 500, MaxHealth: 2000}}},
+		{PlayerId: 2, PlayerTeamIndex: 1, Health: 700, MaxHealth: 800, Pets: []*battlepb.BattlePetSettlementData{{PetId: 22, Health: 200, MaxHealth: 200}}},
+	}}
+	mA, mB = extractKnockoutTieMetrics(ratio, 0, 10, 1), extractKnockoutTieMetrics(ratio, 1, 20, 2)
+	require.Equal(t, uint64(3125+2500), mA.RemainingHpBpsSum)
+	require.Equal(t, uint64(8750+10000), mB.RemainingHpBpsSum)
+	require.Equal(t, 1, tournament.ResolveKnockoutDrawWinner(mA, mB))
 }

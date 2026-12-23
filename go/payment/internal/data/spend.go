@@ -182,13 +182,7 @@ func (r *Repo) RecordMinorPaymentTxn(ctx context.Context, rec *paymentpb.Payment
 	case IntentPaid:
 		// 意图已由同单另一笔付款转已付:照常记下本笔付款事实交商城按重复付款退回,不重复计额。
 	}
-	if _, err := tx.ExecContext(ctx, "INSERT INTO payment_txn ("+txnColumns+") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-		rec.Channel, rec.TxnHi, rec.TxnLo, rec.TransactionId, rec.OrderHi, rec.OrderLo, rec.OutTradeNo, rec.PlayerId,
-		rec.PaidAmountMinor, rec.PaidCurrency, rec.PaidMs,
-		rec.MallState, rec.MallRefundReason, rec.MallAttempts, rec.NextAttemptMs, rec.MallLastError,
-		rec.RefundState, rec.OutRefundNo, rec.RefundId, rec.RefundMs, rec.RefundAttempts, rec.RefundNextMs, rec.RefundLastError, rec.CreatedMs, rec.UpdatedMs,
-		rec.FactRevision, rec.FactObservedMs, rec.MallRevision, rec.MallDue, rec.ChannelToken, rec.ChannelOrderId, rec.StoreAmountMinor, rec.StoreCurrency,
-		rec.FinalizeState, rec.FinalizeNextMs, rec.ProductId); err != nil {
+	if _, err := tx.ExecContext(ctx, insertTxnSQL, txnArgs(rec)...); err != nil {
 		return RecordMinorPaymentOutcome{}, err
 	}
 	if err := tx.Commit(); err != nil {

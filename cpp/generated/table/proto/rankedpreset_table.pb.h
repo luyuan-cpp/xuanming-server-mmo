@@ -243,6 +243,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RankedPresetTable final : public ::
     kWeightStrFieldNumber = 9,
     kWeightAgiFieldNumber = 10,
     kSortFieldNumber = 14,
+    kMinPvpTeamSizeFieldNumber = 16,
   };
   // repeated uint32 skill_ids = 11;
   [[nodiscard]] int skill_ids_size()
@@ -444,12 +445,22 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RankedPresetTable final : public ::
   void _internal_set_sort(::uint32_t value);
 
   public:
+  // uint32 min_pvp_team_size = 16;
+  void clear_min_pvp_team_size() ;
+  [[nodiscard]] ::uint32_t min_pvp_team_size() const;
+  void set_min_pvp_team_size(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_min_pvp_team_size() const;
+  void _internal_set_min_pvp_team_size(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:RankedPresetTable)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 15,
-                          0, 54,
+      ::google::protobuf::internal::TcParseTable<4, 16,
+                          0, 62,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -495,6 +506,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RankedPresetTable final : public ::
     ::uint32_t weight_str_;
     ::uint32_t weight_agi_;
     ::uint32_t sort_;
+    ::uint32_t min_pvp_team_size_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -1328,6 +1340,30 @@ inline void RankedPresetTable::set_allocated_desc(::std::string* PROTOBUF_NULLAB
     _impl_.desc_.Set("", GetArena());
   }
   // @@protoc_insertion_point(field_set_allocated:RankedPresetTable.desc)
+}
+
+// uint32 min_pvp_team_size = 16;
+inline void RankedPresetTable::clear_min_pvp_team_size() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.min_pvp_team_size_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+}
+inline ::uint32_t RankedPresetTable::min_pvp_team_size() const {
+  // @@protoc_insertion_point(field_get:RankedPresetTable.min_pvp_team_size)
+  return _internal_min_pvp_team_size();
+}
+inline void RankedPresetTable::set_min_pvp_team_size(::uint32_t value) {
+  _internal_set_min_pvp_team_size(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  // @@protoc_insertion_point(field_set:RankedPresetTable.min_pvp_team_size)
+}
+inline ::uint32_t RankedPresetTable::_internal_min_pvp_team_size() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.min_pvp_team_size_;
+}
+inline void RankedPresetTable::_internal_set_min_pvp_team_size(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.min_pvp_team_size_ = value;
 }
 
 // -------------------------------------------------------------------

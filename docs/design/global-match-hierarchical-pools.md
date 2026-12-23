@@ -169,14 +169,16 @@ match 副本形态不变（RPC 前端 + 写者 + formation 执行者），共连
 - 2026-11-06 替换旧 FNV-1a 打分，修复短数字后缀的归属集中。此次算法切换会重新分配池与后台分片；项目尚未上线，归属不写入持久数据，无需数据迁移。固定新算法后，增成员只把部分键交给新成员，减成员只重分配原属该成员的键；固定样本的分散回归不承诺任意成员集合、任意键都均匀分配。成员生命周期以及未同步、空表时的处理保持下述规则。
 - 本实例注册成功后才进入成员表（`SetPoolMember`），关机注销前先退出。
 - **一条归属规则管全部后台工作（2026-11-06，未编译；缺口清单第 24 条）**：`svc.OwnsWork(key)`，撮合池与下面几项按片分工的工作共用。成员表为空（watch 还没同步，或 etcd 一直起不来）时全部副本都做，保活优先；成员表非空、但本实例不在其中时什么都不负责。归属只管分工，正确性都在各自的 SQL 提交点。
-  - 按片分工的工作（`authority/work_owner.go`，`WorkShards = 64`，片号 = 业务实体 id 取模；发号器的 id 已打散，取模足够均匀；只决定分工，不进主键，改它不用迁移）：
+  - 按片分工的工作（`authority/work_owner.go`，`WorkShards = 64`，片号 = 业务实体 id 取模；发号器的 id 已打散，取模足够均匀；只决定分工、不承担正确性。**2026-12-13 更正**：它现在也是九张热表在 TiDB 上的哈希分区数，片号就是分区号，上线后不能改（改一次九张表整表重拷），见 [逻辑库水平扩展](horizontal-scale-logical-db.md) §8.7；原文「不进主键，改它不用迁移」作废）：
     - **成局推进**（`Pending`）：片号 = `battle_id`，条件在 SQL 里、`LIMIT 32` 之前。原先全局先取 32 条再在内存里按 (模式, 模板) 过滤，一个副本备战槽满了，它的到期成局占满队头，别的副本看不到自己的。
-    - **整队维护**（`TeamLaunchesAfter` 的 prepared / queued / forming / completed 四个循环）：片号 = 发起者 `actor_id`，这一列在扫描索引里，不用回表。原先每个副本每 500ms 给每支排队整队开一个锁全员票的事务。
+    - **整队维护**（`TeamLaunchesAfter` 的 prepared / queued / forming 三个循环；2026-12-13 删掉了第四个 completed：建房成功就关整队单，见 [cross-zone-matchmaking.md](cross-zone-matchmaking.md) 文末同日一节）：片号 = 发起者 `actor_id`，这一列在扫描索引里，不用回表。原先每个副本每 500ms 给每支排队整队开一个锁全员票的事务。
     - **闲置队伍到期**：片号 = `team_id`。
     - **投榜**（`PublishRankOnce`）：每个 (计分模式, 来源片) 一个键。原先每个副本串行投全部 64 片；两个副本偶尔同投一片也安全，rank 按 (榜, 片, 游标) 幂等。
-    - **已建房票巡检**（`ReadyAfter`）：同类问题，每个副本都扫全部 state=3 的票、逐张开事务。片号 = `player_id`，键 `workReadyTicket`。2026-11-10 已在 `ready_recovery.go` 的 `ReadyAfter` 里接上（数据覆盖审计批 B5，未编译）：条件在 `ORDER BY` 之前，片参数追加在绑定参数末尾；没绑归属时条件为 `1=1`。这条巡检只是兜底，终局发件箱和 `JoinQueue` 的按需路径照样会释放票，所以某片暂时没有副本负责也不会漏放。回归用例 `TestReadyTiDBReadyAfterReadsOnlyOwnedShards`。
+    - **已建房票巡检**（`ReadyAfter`）：同类问题，每个副本都扫全部 state=3 的票、逐张开事务。片号 = `player_id`，键 `workReadyTicket`。2026-11-10 已在 `ready_recovery.go` 的 `ReadyAfter` 里接上（数据覆盖审计批 B5，未编译）：条件在 `ORDER BY` 之前，片参数追加在绑定参数末尾；没绑归属时条件为 `1=1`。这条巡检只是兜底：玩家走到任何一个要空票的入口都会当场核结算、放票（2026-12-13 起覆盖全部入口，`releaseFinishedTickets`），所以某片暂时没有副本负责，耽误的只是没人再去碰的票从 3 收成 4。（2026-12-13 更正：原文说「终局发件箱和 `JoinQueue` 的按需路径照样会释放票」，发件箱其实只确认 APPLIED、销发件行，不放票；当时会放票的只有入队、查排队状态、活动与帮战的预检和这条巡检。）回归用例 `TestReadyTiDBReadyAfterReadsOnlyOwnedShards`。
     - **终局发件箱**（`PublishBattleOutcomes`，2026-11-10 落码，未编译；缺口清单第 25 条）：整局结果（`match_battle_completion`，一局一行、没有 `player_id` 列）片号 = `battle_id`，键 `outcome-result`；个人结算（`match_battle_settlement_source`，首投与等待两页共用）片号 = `player_id`，键 `outcome-settlement`。条件在 `LIMIT` 之前，分片列都在扫描索引里。原先每个副本每 2 秒读同一个到期队头、在 `next_retry_ms` 认领 CAS 上空撞。积压读数与按票的 `SettlementLookupDue` 不分片。设计与验证见 [assetop-redelivery-sharding-20261110.md](assetop-redelivery-sharding-20261110.md) §2.5、§8。
-  - **不在这条规则里**：到期终局恢复（`RecoverExpiredOutcomeLane`）由数据覆盖审计会话按车道轮转，所有副本都跑，同一成局靠行锁只写一份终局（两套做法互不依赖）。
+    - **换季关旧季的排队票**（`closeEndedSeasonTickets`，2026-12-22 落码，未编译）：片号 = `player_id`，键 `ranked-ticket-close`。张数随在线人数涨，所以单独分片；换季的其余步骤仍由一个副本推进（键 `ranked-season`），哪一片没关完它就等着。见 [ranked-play-production-architecture.md](ranked-play-production-architecture.md) §2.5。
+  - **每个副本只读自己那几片的分区（2026-12-13 落码）**：上面这几项扫的表在 TiDB 上按分片用的那一列哈希分成 64 区，分区号就是片号。扫描语句由 `Store.WorkShardScan(工作种类, 表)` 给出三样东西：`FROM` 来源（带 `PARTITION (p…)`，只列本副本负责的分区）、归属条件（`MOD(列,64) IN(…)`，照旧在 `LIMIT` 之前）、绑定参数。归属仍由条件决定，`PARTITION` 子句只为少读：TiDB 不会从取模条件推出该读哪几个分区。原来只给条件的 `WorkShardFilter` 已删。为什么这样分、表属性、代价和否决的做法见 [逻辑库水平扩展](horizontal-scale-logical-db.md) §8.7。
+  - **不在这条规则里**：到期终局恢复（`RecoverExpiredOutcomeLane`）由数据覆盖审计会话按车道轮转，所有副本都跑，同一成局靠行锁只写一份终局（两套做法互不依赖）。（2026-12-13 / 12-18 补：车道页按 `battle_id % 16` 取行，16 整除 64，每条车道只读自己那 4 个分区（`Store.moduloSource`）；开打成功的局排期改在「截止 + 宽限」，车道页、兜底整页和两条巡检不再走过全部在打的局，见同文 §8.7「到期终局恢复按截止排期」。）
 - 原计划的 `recovery_shard` 列与"提交前核对租约"的软围栏随租约表一起不做；成局推进改用 `battle_id` 取模，不需要新列。
 - **热池拆分（2026-11-12 落码，未生成、未编译；缺口清单第 24 条）**：一个池不再只归一个副本。本机房阶段按首选机房拆成机房段，热门模板再按玩家拆成 K 个子池段；跨机房阶段每个池一个跨机房段。每段一个归属键，照旧走 `svc.OwnsWork`。两级都只改「谁读哪一段票」，提交点（`claimTx` 的玩家锁、票行锁与 CAS）不变，§5.5 的正确性论证不变。细化见 §5.2.1，验证见 §12.8。
   - 方向由「缺口清单压测项：统一压测方案与定案」会话 11-11 定（负责人当天要求不等压测、现在定案）：本机房阶段本来就只把首选机房相同的人组在一起（§3.3），按机房拆不损匹配质量，多机房部署时这一阶段的吞吐随机房数扩；单机房部署只按机房拆仍是单写者，不满足「加机器就涨吞吐」，所以热门模板再分 K 个子池，代价是前几秒候选人少 K 倍，只落在配置了 K > 1 的模板上。
@@ -272,11 +274,54 @@ match 副本形态不变（RPC 前端 + 写者 + formation 执行者），共连
 ### 5.3 写者一轮（按实现）
 
 1. 取本副本负责的撮合段（`poolowner.Segments` 枚举，`svc.OwnsWork` 过滤归属，§5.2.1）；读一次数据库时钟；可用机房 = battle 节点快照去掉本地熔断的节点。
-2. 每段读一页单排票（`GlobalMatch.PoolPageSize`，默认 512，按 `(enqueued_ms, player_id)` keyset 翻页，读哪一段见 §5.2.1 第 3 条）与至多 64 支排队整队；页里已过期的单排票每段每轮至多 64 张按票号 CAS 置 4（`ExpireTickets`，两段读到同一张时只有一边命中）。整队成员票过期仍由队伍维护整单撤队。
+2. 先用一句查询问清哪些池有人排队（`Store.OccupiedPools`），没人排的池这一轮一页都不读，它的游标清掉，再有人排时从头读（2026-12-22 加，理由见 §5.3.1）。然后每段读一页单排票（`GlobalMatch.PoolPageSize`，默认 512，按 `(enqueued_ms, player_id)` keyset 翻页，读哪一段见 §5.2.1 第 3 条）与至多 64 支排队整队，这些队的成员票用一条语句一起取（`QueuedTeamTickets`）；页里已过期的单排票每段每轮至多 64 张按票号 CAS 置 4（`ExpireTickets`，两段读到同一张时只有一边命中）。整队成员票过期仍由队伍维护整单撤队。
 3. 调 `poolgroup.Form` 得到候选组（机房段、子池段只跑本机房阶段，跨机房段只提交跨机房阶段的组）。整页一组都没成才翻到下一页，否则下一轮从队首重读，防止一页卡住的票挡住后面的人；每段各有一个游标。
 4. 每组先非阻塞占备战槽（`GlobalMatch.GatherSlots`，默认 256），占不到留到下一轮；本轮至多 8 个提交事务并发，给入队请求留数据库连接；整队先 `CheckParty` 复核，失效的整单撤队。
-5. 一轮总预算 3 秒（间隔取 `MatcherIntervalMs`，默认 500ms）。全部提交返回后本轮才结束，下一轮读到的已是提交后的状态，所以不需要"在途票"排除集。
+5. 一轮总预算 3 秒（间隔取 `MatcherIntervalMs`，默认 500ms），其中读页最多用 2 秒（`poolReadBudget`），剩下的留给提交；读预算用完就停，下一轮从停下的那一段读起（`eachSegment`，2026-12-22 加，理由见 §5.3.1）。全部提交返回后本轮才结束，下一轮读到的已是提交后的状态，所以不需要"在途票"排除集。
 6. 未做：撮合前批量在线检查（改为肇事者剔除 + 票 TTL 兜底）；已禁用模板的票不主动撤（提交点拒绝、`CommitProfile` 不再续命，随 TTL 过期）；连接池拆分。
+
+#### 5.3.1 没人排队时一轮也要查 320 次库（2026-12-22 修）
+
+状态：代码与单测已写，**未编译、未运行，待 Gemini**。命令见 [smoke-only-defect-gates.md](smoke-only-defect-gates.md)「第六轮」第 11 条。
+
+**问题**（冒烟门禁改成「没人认领的 error 一律判红」以后，从旧日志里翻出来的）：
+
+- 玩法表启用 53 条，展开是 111 个池；只有一个机房时是 178 个撮合段，每轮要顺序执行约 320 条查询，有没有人排队都一样。
+- 一轮总共 3 秒。库稍慢一点（本机每条多等几十毫秒，见「第六轮」第 2 条）就读不完，三件事一起坏：
+  1. 正在执行的那条查询报错。12-18 之前的启动日志里有约 500 行 `[match.pool] Failed to read pool …`。
+  2. 每轮都从第一段读起，排在后面的池一直轮不到，那里的人永远等不到对手。
+  3. 提交用的是同一个已经到期的上下文，前面已经切好的组全部提交不了，也不报错。
+- 告警 `MatchPoolRoundSlow` 期望一轮的 p99 不超过 0.4 秒，按原来的做法达不到。
+
+**做法**：
+
+1. **先问一句，再读页。** 一句查询列出排队中的票和整队各属于哪些池，其余的段不读。空服务器上一轮从约 320 条变成 2 条。
+2. **问的这一句要封顶。** 每张表最多看 10000 行（`occupiedPoolScanLimit`），看满就当名单不全，不筛，自己负责的段全读。这一条是另一个窗口同日复核时补的：每个副本每轮都要问，不封顶的话总代价是副本数乘排队人数，加副本反而更重。
+3. **读有自己的预算。** 读最多用 2 秒，提交至少有 1 秒。
+4. **下一轮从停下的地方接着读。** 读到一半被打断的那一段也算没读，下一轮排第一个、有整份预算；它这一轮已经是第一个还读不完，就跳过它，免得一段特别慢的把别的段全堵住。
+5. **整队的票成批取。** 原来每支队开一个事务逐人读，一页 64 支要几百次往返；一条语句内本来就是同一个快照，不需要事务。
+6. **日志分清两种情况。** 读预算用完由 `round` 统一记一行 slow，写明读了几段；真的读库出错才按 error 记。
+
+**水平扩展**：副本照旧无状态。游标和「从哪一段接着读」只在进程里，丢了就从头读，不影响正确性；段的归属变了，换到的副本也从头读。副本越多，每个副本负责的段越少，一轮读得越快。
+
+**否决的做法**：
+
+| 做法 | 原因 |
+|---|---|
+| 多段并发读 | 连接池要和入队请求共用；空池并发读仍是白读 |
+| 把一轮的总预算调大 | 间隔是 500 毫秒，一轮拖得越长，成局越慢；根子是读了不该读的 |
+| 每个池各探一次有没有人（`LIMIT 1`） | 还是一百多条查询 |
+| 把这些探测合成一条语句 | 语句少了，活没少：票表分了 64 个分区，按池找人不带玩家号，每个池都要探全部分区，空服务器上每轮也要探上万次 |
+| 顺着索引一个池一个池跳着读 | 有几个池在排就要往返几次，每个副本都这样；TiDB 会不会自动跳着扫，文档没写 |
+| 只问自己负责的那几段 | 单个副本读得少了，总量仍随排队人数涨 |
+| 一个副本问，结果给大家共用 | 要定谁来问、放在哪、旧了怎么办。封顶以后每句本来就便宜，不值得多一套机制 |
+| 入队时在进程内记「哪个池有人」 | 入队和撮合常常不在同一个副本，要另做通知；丢一次通知，那个池就没人看 |
+| 每轮换一个起点，不另设读预算 | 读照样会把提交的时间用光 |
+| 从停下的那一段之后接着读 | 每轮都卡在同一个慢段上时，它永远读不完 |
+
+**代价**：每个副本每轮多一句，每张表至多交出一万行。票表和整队表都分了 64 个分区，几个分区同时开读，存储层实际读过的会比一万行多一些，但不随排队人数涨（真库上用 `EXPLAIN ANALYZE` 核对）。整池段和跨机房段的一页在分区表上要看全部 64 个分区，这一条没有变。
+
+**用例**：`TestEachSegmentResumesWhereTheReadBudgetRanOut`（不连库）；`TestPoolSliceTiDBJoinRecordsPreferredRegion` 加了「没人排队时名单为空、看满上限时说名单不全」（真库）；`go/match/internal/team/sql_store_integration_test.go` 里核对了整队也算有人排（真库）。
 
 ### 5.4 单人档即时成局
 
@@ -291,7 +336,18 @@ Join 事务提交后派一个后台任务（`claimImmediately`，3 秒预算，�
   - 组内只有一个单位时豁免跨机房等待（D3）；
   - 战斗期限 = 提交时刻 + 120 秒备战预算（一代工作租约）+ 模板 `time_limit`（缺省 180 秒，上限 3600 秒）。
   - 计分排队局的组内队伍分极差（2026-11-05）：用加锁读出的票按 `ratingrule.UnitCenti` 算每个单位的队伍分，极差不得超过组内最长等待者的容差，否则回 `ErrRatingSpread`（开头「计分组排」第 7 条）。撮合已经按锚点容差挑过，这道复核是纵深防御：撮合和提交点各自按同一份规则判，规则参数进策略指纹。
-- 成局失败只剔除**确定由自己导致**的肇事者：不在线或未进场、scene 以业务码（非 fault 码）拒绝备战、配表指纹不一致。其单排票在同一事务里置 4（`FinishFailed`）；肇事者属于整队时整队照常回队，由 `CheckParty` 决定是否撤单，绝不拆队；其余成员保留原入队时刻回队，`not_before` +1 秒。读位置失败、RPC 超时或断连、scene 故障码等结果未知的失败不定罪（`errPrepareRejected`）。
+- 成局失败只剔除**确定由自己导致**的肇事者：不在线或未进场、scene 以业务码（非 fault 码）拒绝备战、配表指纹不一致。其票在同一事务里置 4（`FinishFailed`，2026-12-13 起整队成员的票也置）；其余成员保留原入队时刻回队，`not_before` +1 秒；肇事者属于整队时整队一起退出匹配、不拆队（[team-backfill-matching.md](team-backfill-matching.md) §2 第 6 条），做法见下一条（原文「整队照常回队，由 `CheckParty` 决定是否撤单」已过时）。读位置失败、RPC 超时或断连、scene 故障码等结果未知的失败不定罪（`errPrepareRejected`）。
+- **肇事者在整队里：整队当场退出匹配（2026-12-13 落码；CI 的 Go 全模块门禁在含这批改动的提交上为绿，`go build` 与不连库的单测在内，连 TiDB 的两例没跑过）**。
+  - **问题**：原来 `FinishFailed` 只结束单排票（`team_id = 0`），整队的票跟着整队回队首、+1 秒。`CheckParty` 让 DISCONNECTING 的会话通过，掉线的人还在名单里，这一队就反复凑局、失败、回队，每一轮都把对手冻一次，直到票过期（≤ 约 120 秒）或 30 秒租约到期；月卡玩家掉线后会话记录保持 DISCONNECTING 数小时，窗口更长。第二个洞：`finish()` 与 `endMatch` 之间有成员的票被别的路径结束了（状态查询读到过期票的 `Ticket` / `ticketForActorOnce`、换季的 `ranked_rollover.go`），`requeueFailedTeamLaunchTx` 每次都回 `ErrDirectConflict`，整队单卡在 3，整队被锁住。另外因测量过期在这里关掉的整队单，只通知了「开局失败」。
+  - **改法**：
+    1. `finish()`（`authority/store.go`）：肇事者的票不论单排还是整队都置 4（`formation_id` 归 0），去掉原来只结束单排票的那条语句。
+    2. `requeueFailedTeamLaunchTx`（`authority/team_maintenance.go`）：逐张看整队的票，有一张已结束（4 且 `formation_id = 0`）或过期、没有可用的延迟测量，整单不回队：整队单与成员行关成 5、全部票置 4，返回撤单标志与点名的成员（已结束且没过期的那张票的主人）。`FinishTeamLaunchTx` 把这两个值带出来。
+    3. `endMatchOnce`（`team/sql_recovery.go`）：提交之后，撤单的决定改成 `MATCH_QUEUE_CANCELED`，带 tip `kTeamMemberNotReady` 与点名的成员（`Decision.Tip`，`team/notify.go` 的 `pushCommit` 一并推给全队）；维护循环第 3 种状态那一支按撤单记指标，然后只推这一次。
+  - **为什么这样选**：撤单落在同一个事务里，排队多长都当场生效。走维护循环要等扫描：state 2 的扫描每 500ms 每片读 32 个整队单，1000 支排队的队约 16 秒扫一遍，一万支约 156 秒。只推一次：另发一条 `PartyEnded` 与 `publish` 是两条异步推送，到达顺序不定。
+  - **被否决的做法**：`CheckParty` 见到 DISCONNECTING 就撤单（网络抖一下就把整队踢出去；会话记录里没有断开时刻，分不清抖动和真掉线）；整队单退回 2、等维护循环收尾（慢，还要推两次）；另发一条 `PartyEnded`（顺序不定）。
+  - **代价与边界**：换季恰好落在 `finish()` 与 `endMatch` 之间那半秒时，全部票都被换季结束了，仍会点名其中一个成员。客户端不用改（`TeamClient.cs` 已按 `MATCH_QUEUE_CANCELED` 带点名提示）。
+  - **单测**：`authority/team_maintenance_test.go` 的 `TestFinishTeamLaunchWithdrawsUnitWithEndedMemberTicket`（四种情形，不连库）、`authority/terminal_abort_test.go` 的 `TestFinishFailedTiDBEndsOnlyTheBlamedTicket`、`team/service_test.go` 的 `TestPushCarriesTheQueueWithdrawalReason`、`team/sql_store_integration_test.go` 的 `TestTeamTiDBFailedFormationWithdrawsTheTeamThatLostAMember`（两种情形）。连 TiDB 的两例要设 `MATCH_IT_TIDB`。
+  - **Java 版**：待做，登记在 Java 仓 `PARITY.md` 2026-12-18 一节（`game-match` 的 `Compensation.requeueSurvivors` 只删肇事者的票，其余人照常回队首）。
 - 建房被节点准入拒绝（`battle_not_allocatable`）时，本副本把该节点熔断（首次 30 秒，连续出事递增、封顶 300 秒，2026-12-11 起，见上文「机房内选点」）；该成局原件仍按 UNKNOWN 走唯一 SQL 终局，不因"房间必未建成"提前释放（已持久 Create 原件的失败只能等终局，见 `globalAbortPrepared`）。
 - **落库前预检（2026-11-05）**：gather 落 Create 原件之前本来就要调一次 `QueryBattleCreation` 核终局协议能力，应答新增 `rejects_new_battles`（节点此刻会拒绝新建房：准入闸未开或已关、Agones 排空、正在停机）。为真时本局干净失败：原件还没落库，`globalDestroy` 走无原件短路，全员保留原入队时刻回队，并熔断该节点（同上，首次 30 秒）。它只收窄"选中节点之后才开始排空"的窗口，CreateBattle 的三道准入仍是唯一判定；缺省 false，旧节点照旧。battle 侧填值复用 R6 的「可分配」判定（全仓只留一份），2026-11-05 已随 R6 落码（未编译）：回显了本实例时按内存 `NodeInfo.admission != OPEN` 填，目标实例不符的空回包不填（§5.1 R6 段）。
 - 根治"已落原件、确定没建房还要等到期"的路径归数据覆盖审计会话（2026-11-05 接手评估）：过了原件的 `AdmitBeforeMs` 加时钟余量、且同一目标实例回 ABSENT / ABORTED 时提前判 ABORT。终局协议的规则以那边的落码为准。
@@ -317,6 +373,7 @@ D10 定的是原位改造、不做内存撮合，只在压测到顶时再评估�
 - **`match_formation` 主键不改 NONCLUSTERED（2026-11-12 定案）**：NONCLUSTERED + SHARD_ROW_ID_BITS + PRE_SPLIT 是给按时间递增的雪花主键防尾部写热点用的（TiDB 决策 D3）。`battle_id` 现在由发号器发、已经打散（AGENTS §7 不变量 1），聚簇主键的写入本来就散在各个 Region，不需要再打散。原计划的 `recovery_shard` 列随租约表不做（§5.2）。
 - **整队读页只认显式模式（2026-11-12，未编译）**：撮合读整队原件的条件从 `mode IN(5,0)` 改成 `mode=?`。`mode=0` 是旧原件按 PVE_TEAM 解释的写法，新原件由 `normalizeTeamMatchMode` 恒写 5；`IN` 两个值会让读页变成两段范围，TiDB 只能把这一段的整队全读出来再排序，读够一页就停不下来。项目未上线、清库重建，库里没有 `mode=0` 的原件；校验路径的 `TeamLaunchMode` 照旧兼容 0。
 - 池索引按首选机房前缀、热池按机房与子池拆写者：2026-11-12 已落码（§5.2.1，未编译），没有等 KeyViz 或压测证据（负责人 11-11 改口径「不用等压测数据了，先写完」）。
+- **热表按片号哈希分区（2026-12-13 落码；没连过真 TiDB）**：上面说聚簇主键的行写入是散的，这没变；热的是「状态 + 时间」打头的那几条索引，写入永远落在末尾的一个 Region，预切和加节点都治不了。票、成局、终局、结算源、入队与直入意图、整队单、整队收据、队伍这九张表按分片用的 ID 分成 64 区，表属性用 `merge_option=allow`；撮合子池的读在子池数整除 64 时只读自己的分区。全文在 [逻辑库水平扩展](horizontal-scale-logical-db.md) §8.7。旧库清库重建。
 
 ## 7. 模板目录
 
@@ -598,7 +655,7 @@ Claude 只跑过 `gofmt`，没有编译、测试或生成。本批不改 proto�
    go vet ./...
    go test ./internal/authority/... ./internal/svc/... ./internal/logic/... ./internal/team/... ./internal/metrics/... -count=1
    ```
-   新增纯单测 `TestWorkShardFilterKeepsOnlyOwnedShards`（不需要真库）。通过标准：全部 PASS；失败保留编译错误全文、用例名与断言原文。
+   新增纯单测 `TestWorkShardFilterKeepsOnlyOwnedShards`（不需要真库；2026-12-13 随 `WorkShardScan` 改名为 `TestWorkShardScanReadsOnlyOwnedShards`）。通过标准：全部 PASS；失败保留编译错误全文、用例名与断言原文。
 2. **真库**（一次性 TiDB，清库后 `match -f <配置> -migrate`）：
    ```bash
    MATCH_IT_TIDB=127.0.0.1:<端口> MATCH_IT_REQUIRE_TIDB=1 go test ./internal/authority/... ./internal/team/... -count=1 -run 'Work|Rating|FormationExit|TeamTiDB'

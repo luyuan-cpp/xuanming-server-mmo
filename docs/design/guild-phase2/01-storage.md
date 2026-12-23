@@ -148,7 +148,7 @@ GRANT ALL PRIVILEGES ON `mmorpg_guild`.* TO 'appuser'@'%';
 
 **规则 2:同表多行。** 一律按主键升序加锁,不区分操作者和目标。例如 `guild_member` 主键是 `(guild_id, player_id)`,同帮两行就按 player_id 升序。
 
-**规则 3:不要对可能不存在的行做加锁读,再据此插入。** MySQL RR 下,这种读会拿间隙锁,两边并发 INSERT 时互等,形成死锁。TiDB 没有间隙锁:对唯一键点查不存在的行会锁住这个键,但范围加锁读锁不住后续插入。所以:
+**规则 3:不要对可能不存在的行做加锁读,再据此插入。** MySQL RR 下,这种读会拿间隙锁,两边并发 INSERT 时互等,形成死锁。TiDB 没有间隙锁:~~对唯一键点查不存在的行会锁住这个键,但~~范围加锁读锁不住后续插入。(2026-12-22 修订:划掉的那句只在可重复读下成立。本库的写事务固定读已提交(`GuildRepo.inTx`),点查不存在的行也不锁这个键,所以这条规则比原来写的更要紧。依据与可靠的写法见[水平扩展](../horizontal-scale-logical-db.md) §8.7「锁不存在的行等于没锁」;宣战就是踩了它,同日已改成先锁两帮的帮会行。)所以:
 - 唯一性(一人一帮、帮名唯一、申请主键)只靠唯一键 / 主键的 1062 判定:`uk_guild_member` → `ErrPlayerAlreadyInGuild`,`uk_guild` → `ErrGuildNameTaken`。
 - 需要"每玩家串行化"时(每人待审上限、同一玩家的并发申请),先在**事务外**执行一条自动提交的 `INSERT IGNORE INTO guild_player_state (player_id, updated_ms) VALUES (?, ?)`,确保行存在;事务内再按位置 2 执行 `SELECT player_id FROM guild_player_state WHERE player_id = ? FOR UPDATE`。
 - 允许对不存在的行做加锁读,但只能用于"查不到就返回错误"(例如审批时申请已不存在),不能接着 INSERT。
@@ -159,7 +159,7 @@ GRANT ALL PRIVILEGES ON `mmorpg_guild`.* TO 'appuser'@'%';
 
 **规则 6:outbox / 重投 worker 的写法**(B5/B6 用):
 1. 事务外、不加锁,读出候选 op(`status=PENDING AND next_attempt_ms<=now`,有界)。
-2. 对每个 op:BEGIN → 若要改帮会或成员,按位置 1、3 锁 `guild` / `guild_member` → `SELECT … FROM guild_asset_op WHERE op_id = ? FOR UPDATE` → **重新检查 status 和租约**,不符就回滚并跳过 → 写结果 → COMMIT。
+2. 对每个 op:BEGIN → 若要改帮会或成员,按位置 1、3 锁 `guild` / `guild_member` → `SELECT … FROM guild_asset_op WHERE op_id = ? AND player_id = ? FOR UPDATE`(2026-12-19 起带上 `player_id`:主键换成 `(op_id, player_id)`、表按玩家哈希分区,见[逻辑库水平扩展](../horizontal-scale-logical-db.md) §8.7)→ **重新检查 status 和租约**,不符就回滚并跳过 → 写结果 → COMMIT。
 3. 禁止先锁 `guild_asset_op` 再去锁 `guild` / `guild_member`。
 
 现有事务(`guild_repo.go:323,386,543`)都是先锁已存在的 `guild` 行、再锁 `guild_member`,符合上述规则,B1 不改。
@@ -243,7 +243,7 @@ message GuildMemberRecord {
 message GuildApplicationRecord {
   option(OptionTableName) = "guild_application";
   option(OptionPrimaryKey) = "guild_id,player_id";
-  option(OptionIndex) = "player_id;expire_ms";  // idx_guild_application_0 = 本人申请;idx_guild_application_1 = 过期清理
+  option(OptionIndex) = "player_id;expire_ms";  // idx_guild_application_0 = 本人申请;idx_guild_application_1 = 过期清理(2026-12-22 已删:没有语句单按到期时刻读,过期申请是按帮、按申请人顺手清的)
   option(OptionTiDBNonclusteredPK) = true;
   option(OptionTiDBShardRowIDBits) = 4;
   option(OptionTiDBPreSplitRegions) = 4;
@@ -769,6 +769,7 @@ guild 目前没有 ConfigMap 和 manifest。部署 guild 时一次补齐:
 | 本地多开首次同时建表 | 等锁超过 10s 的一方拿到 `ErrLockBusy`,进程内间隔 2s 重试,最多 3 次;仍忙则拒绝启动 | 再启动一次(这时表已建好,Up 为 0 条语句)〔2026-12-08 起不再出现:常驻实例不建表,只读核对不取锁;两个 `-migrate` 同时跑时后到的一方退出码 3,重跑即可,见 §7.4 现状更正〕 |
 | 类型漂移、缺唯一键 | Report.Manual 非空,拒绝启动 | 开发期删库重建;上线后单独设计 |
 | 后续批次加了 OptionIndex 组,库是旧的 | 报告里出现缺普通索引项(`FindingMissingIndex`,文案以 `missing index` 开头),ensureSchema 拒绝启动 | 开发期删库重建(§6.4 规则 5) |
+| 后续批次原位换了某条索引的列,或者删掉排在前面的一条,库是旧的(2026-12-21 起核) | `Report.Manual` 里出现 `index columns mismatch`(`FindingIndexColumnsMismatch`),拒绝启动。以前只核索引名,这种库照常启动,旧索引原样留着 | 开发期删库重建;理由见 `docs/design/xuanming-port-decisions-20260910.md` 的 D-14 再补充 |
 | 请求内 I/O 超预算 | 预算 ctx 到期,logic 回 `kGuildIdGenUnavailable` 或内部错误,整个请求 ≤ 4000ms | 查 data_service / MySQL 延迟 |
 | 切库后 Redis 旧缓存 | `guild:v2:{id}` 里是旧库的帮会,最长保留 30 分钟 | §19 第 3 步清空 DB 2;`RebuildRanks` 清掉旧榜 |
 | 新 yaml 配旧 guild 二进制 | 旧二进制执行 `MigrateLegacyRankScores`,在新库找不到门表,panic;旧 Validate 不存在,不拦 | yaml 与二进制同一提交部署 |
@@ -864,7 +865,7 @@ func resetGuildSchemaViaMigrate(t *testing.T, ctx context.Context, db *sql.DB) {
     - `guild`:`PRIMARY`(1,guild_id);`uk_guild`(1,name_norm,NON_UNIQUE=0,SUB_PART=191);`idx_guild_0`(1,zone_id);`idx_guild_1`(1,leader_id)。
     - `guild_player_state`:`PRIMARY`(1,player_id)。
     - `guild_member`:`PRIMARY`(1,guild_id)(2,player_id);`uk_guild_member`(1,player_id,NON_UNIQUE=0)。
-    - `guild_application`:`PRIMARY`(1,guild_id)(2,player_id);`idx_guild_application_0`(1,player_id);`idx_guild_application_1`(1,expire_ms)。
+    - `guild_application`:`PRIMARY`(1,guild_id)(2,player_id);`idx_guild_application_0`(1,player_id);`idx_guild_application_1`(1,expire_ms)(2026-12-22 已删)。
   - `COLUMNS`:`guild.funds` 为 `bigint unsigned`;`guild.name_norm` 存在;`guild_member` 有 `contribution_total`/`contribution_balance`、没有 `contribution`;`guild_member.join_time_ms` 为 `bigint unsigned`。
   - 再跑一次 Up:`len(report.Statements)==0` 且 `len(report.Warnings)==0`。
 
@@ -990,8 +991,9 @@ func resetGuildSchemaViaMigrate(t *testing.T, ctx context.Context, db *sql.DB) {
    - `rg -n "Timeout: 10000|Timeout: 3000" go/guild/etc` → 0 条。
    - `rg -n "(CreateTimeMs|JoinTimeMs|LastActiveMs) +int64" go/guild/internal/data` → 0 条。
 9. **本地端到端**:按 §19 切换后执行 `pwsh tools/scripts/start_game.ps1`。
-   - guild 日志含 `schemamigrate up finished: database=mmorpg_guild`。重启 guild 一次,日志为 `statements=0`。
-   - 用 `go_services.ps1` 同时起 zone 1 / zone 2 的 guild:都能启动;如果出现 `迁移锁忙`,随后要能成功。
+   - `guild -migrate` 的日志含 `schemamigrate up finished: database=mmorpg_guild`;常驻 guild 起来时含 `schemamigrate plan finished: database=mmorpg_guild statements=0`。
+   - 用 `go_services.ps1` 同时起 zone 1 / zone 2 的 guild:都能启动。
+     〔2026-12-22 更正:这两条原来按「启动期自动建表」写,要看常驻 guild 的 `up finished` 和 `迁移锁忙`;2026-12-08 起常驻实例只读核对、不取迁移锁(§7.4 现状更正)〕
    - 跑 §16.4 的 robot guild-smoke,期望通过。
 
 **B1b 验证**(B1 合入后):
@@ -1059,7 +1061,7 @@ func resetGuildSchemaViaMigrate(t *testing.T, ctx context.Context, db *sql.DB) {
 >   处理办法是迁移 SQL 与新 guild.exe 同批上线(本地也可删表重建)。上线后再遇到同类改动,要先完成迁移设计。
 > - 第 3 条(`unicode_ci` 误判):迁移后消失。
 > - 新增风险:迁移后键列区分大小写。帮名的 `name_norm` 已在 Go 侧转成小写,不受影响;账号类键列受影响,见 PROGRESS 同一条目。
-- GET_LOCK 与 KILL QUERY 在 TiDB 上的语义尚未验证(`schemamigrate.go:75-80`);§2.1 规则 3 关于 TiDB 锁不存在键的描述,来自 TiDB 悲观事务的文档语义,未在本项目的 TiDB v8.5.2 集群实测。
+- GET_LOCK 与 KILL QUERY 在 TiDB 上的语义尚未验证(`schemamigrate.go:75-80`);§2.1 规则 3 关于 TiDB 锁不存在键的描述,来自 TiDB 悲观事务的文档语义,未在本项目的 TiDB v8.5.2 集群实测。(2026-12-22:查了 TiDB 源码,读已提交下不锁不存在的键,规则 3 已修订。)
 - Go 1.26.5 工具链是否可用取决于 Gemini 环境;CI(`go-modules-ci.yml`)检出时必须包含 `go/schemamigrate`,并能访问替换源。
 - 本文行号在并行会话持续改动下会漂移,落码时以函数名为准。
 
@@ -1077,7 +1079,7 @@ func resetGuildSchemaViaMigrate(t *testing.T, ctx context.Context, db *sql.DB) {
 | 2 | major | 帮名唯一性依赖上游正在改的排序规则 | **已采纳**(两处细节不同) | 复核属实(7dbda68 提交说明)。落点:`name_norm` 列承担 `OptionUniqueKey`,`name` 不建索引(§5、§6.3);`data.GuildNameNorm` = NFKC → TrimSpace → 小写;logic 先做校验(§8.2);集成测试覆盖大小写、全角、尾空格三种撞名(§16.1);merge_zone 的重名探测改为比较 `name_norm`(§10)。不同之处:①限长定为 **48 rune**,不是评审写的"48 字节":24 个汉字已是 72 字节,按字节限会把合法帮名拒掉;②函数暂时放在 go/guild 的 data 包,没有放 go/shared:B1 不依赖 B3a,帮名规则(24 rune、允许符号)也和角色名规则不同;公式与契约 §3.4 一致,等 B3a 合入后再抽公共函数(§21 偏差 3)。另外在 §6.3、§22 补记:unicode_ci 会把 U+10000 以上字符判为相等,只会误拒、不会漏判 |
 | 3 | major | B1 提前固化了 B5/B6 的表 | **已采纳**(保留 guild_application) | 复核属实:S5 §5.6 要重排状态值并加租约列,S4 偏差 7 也提了不同形状;`schemamigrate.go:279` 与 `plan.go:306` 确实会补建后加的表。落点:B1 只建 `guild`、`guild_player_state`、`guild_member`、`guild_application`(§0、§5、§7.2);删除原偏差 4 的冻结条款(§21 偏差 1);测试数量按当前清单断言(4 张表)。`guild_application` 留在 B1,原因是 S2 part4 第 7 行已按"B1 已建"设计,形状也一致;只是 S2 写的索引名 `_1/_2` 有误,已写进 §21 的交接 |
 | 4 | major | §6.4 对 schemamigrate 检测能力的描述不对 | **已采纳** | 复核属实:`plan.go:330` 多余列只进 warning;`:344-356` 索引只按名字比;`:346` 的缺索引也是 warning;`schemamigrate.go:160-161` 的 `Clean()` 忽略 warning。落点:§6.4 按实际行为重写成"能自动做 / 报需人工 / 只报 warning / 检测不到"四档,并加 6 条硬规则(索引组只能追加到末尾、枚举值不重排等);§7.4 `ensureSchema` 在 Up 和 Plan 两种模式下遇到 `缺索引` 都拒绝启动;§16 按 `INDEX_NAME, SEQ_IN_INDEX` 逐行比对 STATISTICS,另有真库用例守住 `缺索引` 这个前缀 |
-| 5 | major | 锁序规则自相矛盾,也不覆盖 TiDB 和 worker | **已采纳**(有一处修正) | 复核属实:原文"先操作者再目标"与"按 player_id 升序"冲突。落点:§2.1 重写为 6 条规则:表间顺序(INSERT 也算加锁);同表多行按主键升序;禁止"加锁读查不到再插入",唯一性只靠 1062;判定必须用加锁读;1213 整个事务重试 1 次(`withTxRetry` 由 B2 落地);worker 先无锁读 → BEGIN → guild → guild_member → `guild_asset_op FOR UPDATE` → 复查。修正:评审说 TiDB 上这类检查"根本起不到串行化作用",不够准确。TiDB 悲观事务对唯一键点查不存在的行会锁住这个键,真正锁不住的是范围读。§2.1 规则 3 按这个区分来写,TiDB 实测列为未验证项(§22) |
+| 5 | major | 锁序规则自相矛盾,也不覆盖 TiDB 和 worker | **已采纳**(有一处修正) | 复核属实:原文"先操作者再目标"与"按 player_id 升序"冲突。落点:§2.1 重写为 6 条规则:表间顺序(INSERT 也算加锁);同表多行按主键升序;禁止"加锁读查不到再插入",唯一性只靠 1062;判定必须用加锁读;1213 整个事务重试 1 次(`withTxRetry` 由 B2 落地);worker 先无锁读 → BEGIN → guild → guild_member → `guild_asset_op FOR UPDATE` → 复查。修正:评审说 TiDB 上这类检查"根本起不到串行化作用",不够准确。TiDB 悲观事务对唯一键点查不存在的行会锁住这个键,真正锁不住的是范围读。§2.1 规则 3 按这个区分来写,TiDB 实测列为未验证项(§22)。**2026-12-22 更正:评审说得对。** 那只在可重复读下成立,本库是读已提交,点查不存在的行同样不锁;规则 3 已修订 |
 | 6 | major | 每人待审申请上限没有可加锁的行 | **已采纳**(实现方式不同) | 复核属实:S2 part4 第 43 行用 `WHERE player_id=? FOR UPDATE` 做范围加锁读,TiDB 上会超额,MySQL RR 上会死锁。落点:B1 新建 `guild_player_state`(player_id 主键),事务外先 `INSERT IGNORE` 建行,事务内按位置 2 锁住,再对 `guild_application` 做加锁计数(§2.1 规则 3/4、§5)。与评审建议不同:①**不存** `pending_application_count`。S2 的帮会侧批量删过期申请(part4 第 42 行)和解散删申请(第 119 行)都不锁申请人的行,计数会漂;只做锁行加计数,就不需要让这些路径去锁每个申请人。②表放在锁序位置 2(guild_member 之前),不是评审说的 guild_member 之后。审批的顺序是"锁申请人状态行 → 插入申请人成员行",放在后面会让审批逆序。③表由 B1 建,不交 B2,和 guild_application 一起;B2 必须照做,已写进 §21 交接 |
 | 7 | major | 把 Timeout 降到 4000 却没核算单次请求内的耗时 | **已采纳**(实现方式不同) | 复核属实:`home_zone.go:28` 1500ms;`guild.yaml:68` DataServiceRpc 3000;`idsegment.Next(ctx)` 会等请求 ctx,`FetchTimeout` 默认 3s。落点:§7.3 的 `Validate` 要求 `DataServiceRpc.Timeout ∈ [500,3000]`,并且 `DataServiceRpc.Timeout + 1500 + 500 ≤ Timeout`;yaml 改为 2000;`RequestBudget() = Timeout − 500ms`;§16 补边界用例(含 3000/4000 必须报错)。不同之处:预算用 guild.go 里的拦截器 `requestBudgetInterceptor` 统一加在最内层(§7.4),没有照 trade 在每个 logic 方法入口各套一次。guild 的 logic 不持有 config,拦截器只改一个文件,还能用链测试守住。`HomeZoneLookupBudgetMs` 在 config 里镜像 logic 常量,由 `TestHomeZoneBudgetMirrorsLogic` 保证一致。原来的下限 `MinRpcTimeoutMs=2000` 被组合约束取代 |
 | 8 | minor | 新增的 C++ 生成物没登记,文件清单超 30 | **已采纳**(采用方案 A,但算数另行修正) | 复核属实:`cpp/generated/proto/guild/guild.pb.cc` 存在;trade_table 在 CMakeLists:122、vcxproj:122,233、filters:294,611 都有登记。落点:§17.1 第 21–23 项登记 `guild_db.pb.cc/.h`;§18 第 3 步串行跑 MSBuild。评审说"把 D-14 移到文档批就能 ≤30",这个算数不对:原 29 − 1(D-14)+ 3(C++)= 31,再加上为清理 `uk_name` 注释必须改的 `constants.go`,共 32。所以拆成 B1(23)+ B1b(9,merge_zone 与 data_consistency_check),并规定 B1 与 B1b 之间不得跑真实合服(§0、§15、§21 偏差 2)。D-14 修订是文档,不占名额,随 B1 提交 |

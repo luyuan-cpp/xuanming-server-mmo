@@ -1201,6 +1201,7 @@ func testSkillCast(host string, port int, account, password string, stats *metri
 	// 技能使用 / 打断推送(NotifySkillUsed / NotifySkillInterrupted)不带请求号,照旧经 RecvLoop 由 handler 计数,
 	// used 只记进 Detail;迁移前回包先到时也不等它。
 	_, usedBefore, _ := player.GetSkillStats()
+	combatExitsBefore := player.GetCombatExitCount()
 	caller := newSmokeCaller(gc, stats, account, skillCastReplyTimeout, nil)
 	var rsp scene.ReleaseSkillResponse
 	tip, err := caller.call(game.SceneSkillClientPlayerReleaseSkillMessageId, &scene.ReleaseSkillRequest{
@@ -1220,6 +1221,11 @@ func testSkillCast(host string, port int, account, password string, stats *metri
 	case rsp.GetErrorMessage() != nil:
 		return testResult{Elapsed: time.Since(start), Detail: "skill rejected: " + rsp.GetErrorMessage().String()}
 	}
+	// 施法进入「战斗」状态,脱战后要离开;只进不出的话,这次在线期间就再也不能跟随
+	// (docs/design/scene-actor-state-sync-and-client-hfsm-boundary.md §2.1)。
+	if !waitUntil(combatExitTimeout, func() bool { return player.GetCombatExitCount() > combatExitsBefore }) {
+		return testResult{Elapsed: time.Since(start), Detail: "combat state did not end after the skill cast"}
+	}
 	_, usedAfter, _ := player.GetSkillStats()
 
 	return testResult{Passed: true, Elapsed: time.Since(start), Detail: fmt.Sprintf("skill=%d target=%d ack=1 used=%d", skills[0], targetID, usedAfter-usedBefore)}
@@ -1227,6 +1233,9 @@ func testSkillCast(host string, port int, account, password string, stats *metri
 
 // skillCastReplyTimeout 是 testSkillCast 等 ReleaseSkill 回包的预算,沿用迁移前等回应 / 推送的 3s。
 const skillCastReplyTimeout = 3 * time.Second
+
+// combatExitTimeout 是 testSkillCast 等「战斗」状态离开的预算:脱战计时 10s,加施法过程与推送的余量。
+const combatExitTimeout = 20 * time.Second
 
 func testSceneSwitch(host string, port int, account, password string, stats *metrics.Stats, tokenPayload, tokenSig []byte) testResult {
 	start := time.Now()

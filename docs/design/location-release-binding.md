@@ -991,7 +991,7 @@ KEYS：location、`owner_epoch`、`save_barrier`（读 `handoff_fence`）、hand
 
    这几条要同时成立：存档库恰在这一刻恢复，墙钟落后，重登又落在一次 RPC 的窗口里。它与判死释放的在途窗口同根：复用实体不调认领，claim_seq 不变，比较并写也挡不住（`dead_holder_release.go` 文件头）。判死释放那一处 2026-12-08 由持有节点的恢复尾段收口（存档直写 §9 第 13 条），这里用不上：X 的身份一直是确认的，没有尾段可跑。读写权行再比较并写同样闭合不了。
 
-   **2026-12-09 已闭合（未编译、未测试）**：换了客户端来复用实体时，复用之前以 E 认领一次（存档直写 §9 第 13 条「补全」，同一个改动也让判死释放那一处零丢失）。认领先于围写权行落地：写权行已是 (E, X)，围写权行按「库里已比 E−1 新就不动」落空。认领后于它落地：写权行是 (E、无持有者)，按 `LoadAndClaim`「E = Er、其余」认领成功。两种都不丢。等认领期间 X 那笔 E−1 的存盘被拒，不再当场按被废黜销毁，留给认领的结论；认领在途时提交的存盘压到认领之后，按 E 发出。12-08 时这块正有别的窗口在改存盘与认领的状态机，只作为后续任务提出。原文说这属于 handover-single-writer-v#1 的「失租冻结」，不对：X 没有失租，负责人 11-26 也已定「失租不冻结」。
+   **2026-12-09 已闭合（未编译、未测试）**：换了客户端来复用实体时，复用之前以 E 认领一次（存档直写 §9 第 13 条「补全」，同一个改动也让判死释放那一处零丢失）。认领先于围写权行落地：写权行已是 (E, X)，围写权行按「库里已比 E−1 新就不动」落空。认领后于它落地：写权行是 (E、无持有者)，按 `LoadAndClaim`「E = Er、其余」认领成功。两种都不丢。等认领期间 X 那笔 E−1 的存盘被拒，不再当场按被废黜销毁，留给认领的结论；认领在途时提交的存盘压到认领之后，按 E 发出。12-08 时这块正有别的窗口在改存盘与认领的状态机，只作为后续任务提出。原文说这属于 handover-single-writer-v#1 的「失租冻结」，不对：X 没有失租，负责人 11-26 也已定「失租不冻结」。2026-12-18 补：等认领的窗口里另有几处会让这次复用白做或丢进度（旧传送销毁实体、复用没成时实体留着旧登记、改派票据、换图与备战、内容被拒的退出存盘、被丢弃实体压着的存盘），一并收口，见存档直写 §9 第 13 条「第三轮复核」（未编译、未测试）。
 
 **用例**（`go/scene_manager/internal/logic/unqualified_holder_revoke_test.go`；miniredis，钉死 Redis 服务端时钟，按 Redis 实际执行顺序重放）：
 
@@ -1121,6 +1121,8 @@ KEYS：location、`owner_epoch`、`save_barrier`（读 `handoff_fence`）、hand
 
 状态：代码与测试已写，**未编译、未运行，待 Gemini 验证**。Java 版待做（服务端内部实现，客户端契约不变）。2026-12-11 补：短重连在租约末尾的窗口也已处理（§19.5），状态相同；只有网关崩溃时清理窗口远长于等待的问题也已处理（§19.8），状态相同。
 
+（2026-12-18 更新：本节全部改动都已进 main，CI 上编译与单测通过，运行号见[事故报告](../ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md) §6.2；还没有冒烟，命令见同文 §6.3。12-11 晚的第二轮与 12-13 查出的清理窗口来源见 §19.9。上面「未编译、未运行」是 12-10、12-11 当时的状态。）
+
 ### 19.1 问题
 
 上一条会话的清理（租约到期后的认领 → 通知 Gate → `SceneManager.LeaveScene` → 确认）在途时，首次登录的 `SetSession` 被 player_locator 拒绝（`ErrSessionCleanupPending`）。§6 第 1 条当时的取舍是让客户端收 3023 自己重试。
@@ -1132,12 +1134,12 @@ KEYS：location、`owner_epoch`、`save_barrier`（读 `handoff_fence`）、hand
 ### 19.2 做法
 
 1. **player_locator 给这次拒绝一个独立的状态码**。`ErrSessionCleanupPending` 改为 gRPC `FAILED_PRECONDITION`（`session_cas.go`），`SetSession` 原样返回、不再包一层。之前是裸错误，到 login 成了 `Unknown`，与网络故障、Redis 故障分不开。脚本在任何写入之前返回，所以这个码的含义是确定的：这次写入没有发生。
-2. **login 认这个码，限时等待后重做进场提交**。`sessionmanager.SetSession` 把 `FAILED_PRECONDITION` 认成 `ErrSessionCleanupPending`；`commitEnterGameSession` 遇到它就等一会儿，再重读会话、重新判定、重新铸登录代次、再提交。等待依次为 200ms、400ms、800ms、1.6s、2s，合计 5 秒（`sessionCleanupWaits`）。正常窗口是 1~2 秒：实测 1.1 秒；登出路径上持有者释放的第一次重试延后 2 秒（`holderReleaseFirstRetryDelay`）。（12-11 补：只有网关崩溃时，改之前这个窗口是 30~46 秒，见 §19.8。）
-3. **等不到就按原样失败**。5 秒后还在清理，说明清理本身卡住了（存盘卡住、持有节点失联，上限 600 秒，§3.6），仍推 3023，这是有意的 fail-closed（§6 第 2 条）。
-4. **同时在等的进场链有上限**。`maxSessionCleanupWaiters = 64`，超过的不等、直接按原样失败。进场链在固定大小的池里跑（`EnterChainPool.Size` 缺省 512，按一次提交约 100 毫秒定的容量），等待期间占着池里的一个位置；一台场景服卡住时可能有几千名玩家同时处在「清理中」，不设上限的话这些等待会把池占满，把别的玩家的进场一起堵住。64 是池的八分之一。
+2. **login 认这个码，限时等待后重做进场提交**。`sessionmanager.SetSession` 把 `FAILED_PRECONDITION` 认成 `ErrSessionCleanupPending`；`commitEnterGameSession` 遇到它就等一会儿，再重读会话、重新判定、重新铸登录代次、再提交。等待依次为 200ms、400ms、800ms、1.6s、2s，合计 5 秒（`sessionCleanupWaits`）。正常窗口是 1~2 秒：实测 1.1 秒；登出路径上持有者释放的第一次重试延后 2 秒（`holderReleaseFirstRetryDelay`）。（12-11 补：只有网关崩溃时，改之前这个窗口是 30~46 秒，见 §19.8。）（12-11 晚修订：固定的 5 秒改为与进场那一步共用一份 25 秒预算，节奏也改了，`sessionCleanupWaits` 已删，见 §19.9。12-13 查明实测的 1.1 秒里有 1 秒是 Kafka 写入白等的批超时，见 §19.9。）
+3. **等不到就按原样失败**。5 秒（12-11 晚起是共用的 25 秒预算，§19.9）后还在清理，说明清理本身卡住了（存盘卡住、持有节点失联，上限 600 秒，§3.6），仍推 3023，这是有意的 fail-closed（§6 第 2 条）。
+4. **同时在等的进场链有上限**。`maxSessionCleanupWaiters = 64`，超过的不等、直接按原样失败。进场链在固定大小的池里跑（`EnterChainPool.Size` 缺省 512，按一次提交约 100 毫秒定的容量），等待期间占着池里的一个位置；一台场景服卡住时可能有几千名玩家同时处在「清理中」，不设上限的话这些等待会把池占满，把别的玩家的进场一起堵住。64 是池的八分之一。（12-11 晚修订：停着等待的链改为让出池名额，上限改为 1200，login 停机时立刻叫醒，`maxSessionCleanupWaiters` 已删，见 §19.9 第 3 条。）
 5. **等待期间玩家锁照常持有**（进场链自带心跳续锁），同一玩家的并发进场仍被锁挡住；链被取消（客户端断开、链总预算 5 分钟到）时立刻停等。
 
-这次重做与 ABORTED 的重做（`ErrSessionChanged`，[gate-drain-session-migration.md](gate-drain-session-migration.md)）分开计数：ABORTED 最多 3 次、不等待；清理屏障最多 5 次、每次等待。两种拒绝交替出现时各算各的。
+这次重做与 ABORTED 的重做（`ErrSessionChanged`，[gate-drain-session-migration.md](gate-drain-session-migration.md)）分开计数：ABORTED 最多 3 次、不等待；清理屏障最多 5 次、每次等待。两种拒绝交替出现时各算各的。（12-11 晚起清理屏障不按次数，按共用的 25 秒预算。）
 
 ### 19.3 安全论证
 
@@ -1196,12 +1198,14 @@ KEYS：location、`owner_epoch`、`save_barrier`（读 `handoff_fence`）、hand
 
 ### 19.6 可观测性与测试
 
-- login 日志（INFO）：`[enter-session] previous session cleanup is still pending, waiting before redoing the commit`，带玩家、会话、本次等待时长和第几轮。等满仍失败时沿用原有的 `EnterGame apply session failed` ERROR。
-- 没有加指标：这条路径一次进场最多 5 条 INFO，频率由重启和断线决定；要看分布时再加。
-- 测试（`go/login/internal/logic/clientplayerlogin/entergame_session_cleanup_pending_test.go`）：两次被拒后提交成功且不踢人、登录代次递增；等满后失败并带着 `ErrSessionCleanupPending`；链取消时停等；等待者满时不等。`go/login/internal/logic/pkg/sessionmanager/session_manager_set_session_test.go`：`FAILED_PRECONDITION` 认成清理中，别的码不认。`go/player_locator/internal/logic/set_session_changed_test.go`：清理在途时 `SetSession` 回的是 `FAILED_PRECONDITION` 且就是 `ErrSessionCleanupPending` 本身。
+- login 日志（INFO）：`[enter-session] previous session cleanup is still pending, waiting before redoing the commit`，带玩家、会话、本次等待时长和第几轮。等满仍失败时沿用原有的 `EnterGame apply session failed` ERROR。（12-11 晚修订：一条链只在第一次等待时打这一条，带剩余预算；等过之后提交成功再打一条 `session committed after waiting for the previous session cleanup`，带等了几次。）
+- 没有加指标：这条路径一次进场最多 5 条 INFO，频率由重启和断线决定；要看分布时再加。（12-11 晚起每条链至多两条 INFO。）
+- 测试（`go/login/internal/logic/clientplayerlogin/entergame_session_cleanup_pending_test.go`）：两次被拒后提交成功且不踢人、登录代次递增；等满后失败并带着 `ErrSessionCleanupPending`；链取消时停等；等待者满时不等（12-11 晚改为 `internal/svc/enter_chain_pause_test.go` 的「超过 1200 条时不等」）。`go/login/internal/logic/pkg/sessionmanager/session_manager_set_session_test.go`：`FAILED_PRECONDITION` 认成清理中，别的码不认。`go/player_locator/internal/logic/set_session_changed_test.go`：清理在途时 `SetSession` 回的是 `FAILED_PRECONDITION` 且就是 `ErrSessionCleanupPending` 本身。
 - 短重连（2026-12-11）：`go/player_locator/internal/logic/reconnect_rejection_codes_test.go` 四条：会话已不在断线态时回 `ABORTED` 且记录字节不变；读与写之间被改时回 `ABORTED`，对方的字节与租约都还在；租约到期后重连回 `ABORTED`，随后首次登录先撞清理屏障、确认后写入成功；账号对不上仍是应答内回绝。`go/login/internal/logic/pkg/sessionmanager/session_manager_reconnect_test.go` 四条：`ABORTED` 认成 `ErrSessionChanged`；应答内回绝、超时、不可用、`FAILED_PRECONDITION`、调用取消都不认。`go/login/internal/logic/clientplayerlogin/entergame_reconnect_changed_test.go` 三条：租约到期打断短重连后按首次登录重做并等过清理屏障，不踢人、登录代次逐遍递增；每一遍都回 `ABORTED` 时做满 3 遍后失败；应答内回绝不重做。
 
 ### 19.7 验证（Gemini）
+
+（2026-12-11 晚起，本节相关的全部命令统一写在[事故报告](../ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md) §6.3，以那里为准。）
 
 本机低核：`GOMAXPROCS=2`、`GOFLAGS=-p=2`、独立 `GOCACHE`。
 
@@ -1213,13 +1217,13 @@ KEYS：location、`owner_epoch`、`save_barrier`（读 `handoff_fence`）、hand
 
 状态：代码与单测已写，**未编译、未运行，待 Gemini 验证**。这个问题是写演练脚本 `tools/scripts/fault_drill_gate_orphan_lease.ps1`（[smoke-only-defect-gates.md](smoke-only-defect-gates.md) 第 7 节 C）时查出的，脚本同样未实跑。同日第二轮改为由 scene_manager 给重试间隔（下文「第二轮」），第一轮的做法保留在下面备查。Java 版没有核对是否有同样的问题，待做，已登记在 Java 仓 `PARITY.md`。
 
-**问题**。§19.2 的 5 秒等待按事故实测的 1.1 秒定。那一次是整服重启，场景服也换了进程，离场请求一次就成。只有网关崩溃时不一样：没有人替玩家发 `ExitGame`，场景服上的实体还在，断线租约到期后的清理是：
+**问题**。§19.2 的 5 秒等待按事故实测的 1.1 秒定（12-13 查明这 1.1 秒里有 1 秒是 Kafka 写入白等的批超时，§19.9）。那一次是整服重启，场景服也换了进程，离场请求一次就成。只有网关崩溃时不一样：没有人替玩家发 `ExitGame`，场景服上的实体还在，断线租约到期后的清理是：
 
 1. `commitLeaseExpiry` 删会话键，从这一刻起首次登录撞上清理屏障；
 2. 通知网关、请 scene_manager 离场；持有节点还没放实体，scene_manager 请它释放，回「等持有者释放」（§3.4）；
 3. 认领保留，按认领超时节拍重试：30 秒（`leaseClaimTTL`）到期后，还要等轮转探到这个 slot（每秒一拍、16 秒轮完全部 slot）。重试时实体早已放掉，离场成功、确认。
 
-清理窗口因此是 30~46 秒。login 等满 5 秒仍在清理，推 3023，客户端退回选角或选服，正是本节要消掉的体感。
+清理窗口因此是 30~46 秒。login 等满 5 秒（12-11 晚起是 25 秒，§19.9）仍在清理，推 3023，客户端退回选角或选服，正是本节要消掉的体感。
 
 **第一轮做法**（同日第二轮已修订，见下文「第二轮」；`hastenFirstHolderReleaseRetry` 已删）。`handleLeaseExpiry` 第一次处理这条租约、离场回「等持有者释放」时，把认领的截止从 30 秒后提前到 `holderReleaseFirstRetryDelay`（2 秒）后，并到点叫醒本进程的清理器（`hastenFirstHolderReleaseRetry`）。延时与叫醒机制（`wakeLeaseMonitorAt`）都和登出路径 `MarkOffline` 入队的首拍相同。释放通常几十毫秒落地，2 秒后的重试离场成功、确认，窗口约 2 秒，落在 login 的等待之内（它在 0.2 / 0.6 / 1.4 / 3.0 / 5.0 秒处重做）。
 
@@ -1243,7 +1247,7 @@ KEYS：location、`owner_epoch`、`save_barrier`（读 `handoff_fence`）、hand
 2. **player_locator 按提示排**（`leasemonitor.go`、`markofflinelogic.go`）：
    - `notifySceneManagerLeave` 把 `FailedPrecondition` 包成 `holderReleasePendingError`，带上 `holderReleaseRetryHint` 读出的间隔。
    - 提示来自另一个服务，在信任边界上钳住：读不出、不大于 0 按没给；超过认领超时按认领超时。
-   - 租约清理：`handleLeaseExpiry` 返回这个间隔，`processSlots` 先把这条认领从心跳交还，再续截止到间隔之后、到点叫醒本进程（`scheduleHolderReleaseRetry`）。
+   - 租约清理：`handleLeaseExpiry` 返回这个间隔，`processSlots` 先把这条认领从心跳交还，再续截止到间隔之后、到点叫醒本进程（`scheduleHolderReleaseRetry`；2026-12-22 改名 `scheduleCleanupRetry`，通知失败也用它，见 §19.10）。
    - 没有提示时，只有第一次处理（会话键还在）提前到 `holderReleaseFirstRetryDelay`（2 秒），之后按认领超时。这一条兼容不带提示的 scene_manager。
    - 登出入队的首拍同样按提示，没有提示时 2 秒。
 3. **认领心跳只续还没处理完的**（`leaseClaimHeartbeat`）。第一轮的心跳给整批认领一直续到这一批处理完；批处理超过一个心跳间隔（10 秒）时，先处理完、排好了提前重试的那一条，会被续回 30 秒。
@@ -1252,16 +1256,16 @@ KEYS：location、`owner_epoch`、`save_barrier`（读 `handoff_fence`）、hand
    - 心跳按玩家号记要续的认领：同一批认领共用一个令牌（`claimExpiredLeases` 的 `batchToken`），不能按令牌做键。
 4. **不加随机抖动**：每名玩家的等待各自从自己的第一次算起，彼此本来就错开；清理任务按 slot 分给各副本，也没有成批同时重试的源头。
 
-**第二轮之后仍会退化的情形**：持有节点 4 秒内没放完实体时，下一次重试在第 8 秒，再下一次在第 16 秒，最后封顶 30 秒一次。这段时间重登仍会收到 3023，窗口比改之前（每次 30 秒，再加轮转最多 16 秒）短，但盖不进 login 的 5 秒。这时节点本身已经异常（存盘卡住、过载），玩家等的是它恢复。
+**第二轮之后仍会退化的情形**：持有节点 4 秒内没放完实体时，下一次重试在第 8 秒，再下一次在第 16 秒，最后封顶 30 秒一次。这段时间重登仍会收到 3023，窗口比改之前（每次 30 秒，再加轮转最多 16 秒）短，但盖不进 login 的 5 秒。这时节点本身已经异常（存盘卡住、过载），玩家等的是它恢复。（12-11 晚修订：login 现在等 25 秒，盖得住第 0、2、4、8、16 秒这几次重试；持有节点 16 秒以上还没放完时，下一次在第 32 秒，超出预算，仍收 3023。）
 
 **不采纳的方案**
 
 | 方案 | 不采纳的原因 |
 |---|---|
-| 把 login 的等待拉长到 46 秒以上 | 等待期间占着进场链池里的位置（§19.2 第 4 条），几十秒的等待会把池占满；客户端几十秒没有回应，体感和收到 3023 差不多 |
+| 把 login 的等待拉长到 46 秒以上 | 等待期间占着进场链池里的位置（§19.2 第 4 条），几十秒的等待会把池占满；客户端几十秒没有回应，体感和收到 3023 差不多（12-11 晚起等待不再占池位，预算定为 25 秒，上限由客户端的 60 秒与最后一次 RPC 定，§19.9） |
 | 每次重试都提前到 2 秒 | 持有节点卡住时变成每 2 秒一次离场请求，按卡住的玩家数放大 |
 | player_locator 自己按重试次数做指数退避（第二轮比较过） | 它不知道这份 location 已经等了多久：换了处理副本、登出入队与租约清理两条路径、进程重启都会让次数从头算。等待计时在 scene_manager，由它给最准 |
-| 重试加随机抖动（第二轮比较过） | 见上文第 4 条：没有成批同时重试的源头，抖动只会让单个玩家的窗口变长 |
+| 重试加随机抖动（第二轮比较过） | 见上文第 4 条：没有成批同时重试的源头，抖动只会让单个玩家的窗口变长（12-13 补：屏障剩余时间的提示会让同一台死节点上的清理排在同一刻，由清理器的并发上限与叫醒合批消化，仍不加抖动，§19.9） |
 | 持有者释放完成时 scene_manager 主动通知定位服务 | 要新增跨服务消息，还要协议、投递保证，丢了之后仍得靠轮询兜底；只改善持有节点卡住 4 秒以上这种少见情形，那时节点本身已经异常。轮询加服务端给的退避是这类场景的通行做法，够用 |
 | 把认领超时整体改小 | 认领超时同时决定「处理这条认领的副本崩溃后多久由别的副本接手」，改小会让慢一点的正常处理被别的副本重复认领 |
 | 网关消失时由场景服主动释放这个网关上的玩家 | 现在实体靠租约到期后的离场释放；改由场景服释放要动 C++，还要和断线托管（挂机月卡续租）的取舍一起定，超出这次的范围 |
@@ -1279,3 +1283,156 @@ KEYS：location、`owner_epoch`、`save_barrier`（读 `handoff_fence`）、hand
   - 交还之后心跳不再续、没交还的照常续（`TestLeaseClaimHeartbeat_ReleasedClaimKeepsItsScheduledDeadline`）。
 
 **验证（Gemini）**：`go/player_locator` 下 `go vet ./...`；`go test ./internal/logic/ -count=1 -run "TestLeaseExpiry_|TestMarkOffline_|TestNotifySceneManagerLeave_|TestIsOnlyHolderReleasePending"`；再 `go test ./... -count=1`。演练：`pwsh -NoProfile -File tools/scripts/fault_drill_gate_orphan_lease.ps1`，期望退出码 0，结果行的 `cleanup_window_s` 约 2。
+
+### 19.9 登录等待的第二轮，与清理窗口的真正来源（2026-12-11 晚、12-13）
+
+状态：代码与单测已随 `3ede93711`（12-12）、`7a42bd5f6`（12-15）进 main，CI 上 login、player_locator、scene_manager、shared 的编译与单测通过，运行号见[事故报告](../ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md) §6.2；还没有冒烟，命令见同文 §6.3。Java 版待做，已登记在 Java 仓 `PARITY.md`。
+
+**问题。** 第一轮（§19.2、§19.8）之后复查，又查出四处：
+
+1. login 停机（滚动重启、缩容）时只给在跑的进场链 15 秒（`EnterGameShutdownDrain`）。停着等清理的链坐等到自己的预算用完才醒，会被强退砍断，玩家连失败提示都收不到。
+2. 停着等待的链占着进场链池的名额，同时在等的又只许 64 条。一台场景服崩溃、它上面的人一起回来时，第 65 个起直接 3023，而等着的 64 条把池占掉八分之一。
+3. 场景服被强杀、新进程顶上之后，清理和进场等的是同一道再入屏障（20 秒）：屏障没过，`LeaveScene` 删不掉位置记录，清理做不完。登录这一侧提交会话时等清理、进场时等屏障，两份等待各自计时，最坏超过客户端的 60 秒。清理器又按「已等多久再等多久」退避（§19.8 第二轮），屏障只剩 3 秒时它可能 16 秒后才重试。
+4. 清理窗口那 1.1 秒里有 1 秒是白等的。player_locator 写 Kafka 的 `Writer` 没设 `BatchTimeout`，kafka-go 的缺省是 1 秒：同步写一条要等攒满一批或满 1 秒才发出（`kafka-go v0.4.50` 的 `WriteMessages` 等批次完成）。清理器又是一条一条做的，所以每个副本每秒只能清理一名玩家。一台网关崩溃留下几千人时要排几十分钟；一拍的处理时间远超分片的健康判定（30 秒），副本还会让出分片、来回换手。
+   - 12-10 的实机日志对得上：会话 08:30:18.278 进入 30 秒断线租约，48 秒到期被认领，`LeaveScene` 到 49.241 才发出，中间就是这 1 秒（`run/logs/go_services/archive/20261210-084545-536/player_locator.stdout.log`）。
+   - 同样漏设的还有三处：chat 的世界频道推送（上限 500 毫秒，低流量时条条超时报错，发送应答被拖满 500 毫秒，广播却在 1 秒后照样发出）、friend 的推送（加好友、同意的应答慢一秒）、match 的结算结果（每局晚一秒）。[mail-system.md](mail-system.md) 偏差第 13 条早就写着 friend 漏了，一直没改。
+
+**做法。**
+
+1. **一份等待预算，两处共用**（`entergamelogic.go`、`enter_scene_retry.go`）。从开始提交会话起算 25 秒（`enterGameWaitBudget`）：提交会话时等清理，进场时等 scene_manager 放行（15、17、18、19 四个可重试码，同一个请求原样重发），都从这一份里扣。
+   - 25 秒盖住屏障 20 秒，再留出清理那一侧重试（至多晚 2 秒）与本链下一次重试（至多晚 2 秒）。
+   - 上限由客户端定：它等进场通知 60 秒，25 秒加最后一次 RPC（13.5 秒）仍在以内。这几个数的大小关系由 `enter_scene_retry_test.go` 读两边的源码与配置钉住。
+2. **等待节奏**：第一次 200 毫秒，逐次加倍，封顶 2 秒，每次在一半到全部之间随机取（`enterGameRetryWait`）。随机是为了错开：一台场景服崩溃后它上面的人一起回来，撞上的是同一道屏障。
+3. **停着的链让出池名额，停机时立刻叫醒**（`svc.PauseEnterChain`）。
+   - 停下来等的那段时间，池容量临时加一，等完减回去（ants 的 `Tune`；所以池不能用 `WithPreAlloc`，预分配的池改不了容量）。
+   - 同时停着的链上限 1200（`maxPausedEnterChains`）：一台场景服按设计 2,250 人，本 zone 两个 login 副本各分到约 1,125 条。每条按 50 KB 估约 60 MB（Pod 上限 512 Mi）；每条平均 1.5 秒重试一次，合计约每秒 800 次，低于单个 login 每秒 2,500 条入场链的设计峰值。
+   - login 停机时 `CloseSource` 先叫醒停着的链，让它们按最后一次拒绝收尾、给玩家发失败提示，赶在 15 秒的停机窗口之内。
+4. **每次重做之前复查会话栅栏**（`recheckSessionFence`）：等待期间连接断开、离开了游戏，就不再提交、不再发，与第一次发之前的复查是同一套。
+5. **scene_manager 告诉清理器屏障还剩多久**（`leave_release.go`；`reentry_barrier.go` 的 `deadOwnerBarrierLeft`）。持有进程已不在册、只差再入屏障时，`LeaveScene` 回的「等持有者释放」带的 `RetryInfo` 是屏障还剩多久（钳在 2~30 秒），player_locator 按它排下一次重试，清理在屏障结束后约 2 秒内做完。下界：屏障 20 秒 + 清理 2 秒 + 本链一次等待 2 秒 = 24 秒 < 25 秒。读等待计时失败或 `death_at` 坏了时按整段屏障（20 秒）给，宁可晚，不提前。
+6. **Kafka 写入器显式写 `BatchTimeout: 10ms`**：player_locator、chat、friend、match 四处，与 scene_manager、player_inbox、guild 同一取值。守卫 `go/shared/kafkautil/kafka_go_writer_test.go`：go/ 下非测试代码里每个 kafka-go `Writer` 都要写出 `BatchTimeout`，漏写就红；CI「Go 全模块门禁」的 `go/shared` 作业每次推送都跑。
+7. **清理器有上限地并发处理一批**（`leasemonitor.go`）。
+   - 一批认领到的会话各是不同的玩家，互不依赖，耗时几乎全在等下游，所以至多 32 条同时处理（`leaseExpiryConcurrency`，用 go-zero 的 `threading.TaskRunner`）。一条 panic 只丢这一条，认领超时后重来。
+   - 叫醒时一次取完排着队的（至多一批，`wokenSlots`），不再一次一个：到期的人很多时「一拍一整批」与「叫醒一个」轮流做，排定的重试会积压到常规轮转才轮得到。
+   - 取出来的叫醒要全部处理完（`processWokenSlots`，2026-12-22 补）。一批取至多 100 个 slot，也只认领 100 人；有的 slot 里到期的不止一人，名额先用完，排在后面的 slot 就没处理，而它们的叫醒已经从通道里取走了，只能等常规轮转（最多 16 秒）。12-13 的写法漏了这一步，按 2,000 人的清理同时到点模拟，约 3% 的人碰上。现在名额用完就从停下的那个 slot 接着来。
+   - 叫醒通道容量从 1024 加到 4096：场景服崩溃后屏障 20 秒里认领到的清理都排在屏障结束那一刻，每秒一批 100 条就是 2,000 条。
+
+**容量**（每个 player_locator 副本）：每秒一拍，每拍认领至多 100 条（`Lease.BatchSize`）。一条清理约 20~30 毫秒（Kafka 10 毫秒攒批加确认、`LeaveScene`、几次 Redis），32 条并发时一拍 100 条约 0.1 秒做完。一台网关崩溃留下 5,000 人、两个副本：约 25 秒认领完；每名玩家自己的「清理中」窗口仍是从第一次处理到确认，持有节点要释放时约 2 秒，否则几十毫秒。改之前每条至少 1 秒，两个副本要排两千多秒。
+
+**水平扩展。** 清理按 slot 分给各副本（段租约，`slot_shard.go`），加副本就分摊；认领脚本才是互斥手段，并发处理不改变「同一名玩家同一时刻只有一个处理者」。login 的等待名额按副本算。scene_manager 给的重试间隔取自 Redis 服务端时钟与 etcd 注册表，各副本同一个口径。
+
+**安全论证。**
+
+- 重做与重发的前提与 §19.3 相同：被拒的写入没有发生；每次重做都重读、重判、重新铸登录代次。`EnterScene` 原样重发同一个请求：scene_manager 只缓存成功应答，拒绝时释放去重占位，重发就是一次新的执行，从读位置记录开始重新判定。
+- 并发只发生在不同玩家之间。同一名玩家的清理仍是「认领 → 提交 → 通知网关 → 离场 → 确认」的顺序；心跳只续还没处理完的（§19.8 第二轮第 3 条）。
+- 让出名额、停机叫醒、等满预算，都只会让链按最后一次拒绝提前收尾，不会跳过任何复查。
+
+**边界。**
+
+- 比 25 秒还长的照旧收 3023：scene_manager 把屏障配得更长；持有节点存盘卡住；节点崩溃而它的 etcd 租约（60 秒，2026-12-22 前 180 秒）还没到期。最后一种，同机的 C++ 节点几秒内就会撤销死进程留下的登记，见 [cross-zone-scene-travel.md](cross-zone-scene-travel.md) §11.9；整机没了的，玩家的连接要到登记消失之后才由 gate 关掉、自动重连，那时只剩 20 秒屏障，25 秒盖得住（[scene-node-loss-player-recovery.md](scene-node-loss-player-recovery.md)）。
+- 屏障结束那一刻，同一台死节点上的清理一起重试，由并发上限与叫醒合批消化，2,000 条约 4 秒做完。屏障刚开始就来登录的玩家，到屏障结束只剩约 5 秒预算，排在最后的那部分仍可能等不到。
+- 叫醒通道满了：落回常规轮转，最晚一个 ScanRound（16 秒）。
+
+**不采纳的方案。**
+
+| 方案 | 不采纳的原因 |
+|---|---|
+| 屏障期间固定每 2 秒重试一次离场 | 每名玩家最多 10 次 `LeaveScene`，一台 2,250 人的场景服约每秒 1,100 次，而且大多是白问 |
+| 把重试间隔的上限（30 秒）调小 | 持有节点卡住时问得再勤也没用；30 秒与认领超时同长 |
+| login 的 `SetSession` 被拒时顺手催 player_locator 去清理 | 清理卡在屏障上，催了也删不掉位置记录；还多一条跨服务调用 |
+| 两处等待各给一份预算 | 等的常常是同一道屏障，各给一份最坏会超过客户端的 60 秒 |
+| 读不出等待计时时给一个短间隔 | 回到整段屏障（20 秒）与等待计时的既有口径一致：宁可多等，不提前 |
+| 改 player_locator 的认领协议，由 scene_manager 主动通知释放完成 | 同 §19.8 的不采纳理由 |
+| 清理器每条起一个 goroutine、不设上限 | 一台网关崩溃时瞬间几千个并发打到 scene_manager 和 Redis；32 已经把一拍做到 0.1 秒级 |
+| Kafka 改异步写（`Async: true`） | 清理的确认以「网关命令已经落到 Kafka」为凭据，异步写的返回值永远是成功 |
+| 只改 player_locator 一处 `BatchTimeout` | 同一个坑在四个服务里，friend 那处早就被点名过；没有守卫，下一个新写的 `Writer` 还会漏 |
+
+**测试**（都在 CI 上通过，事故报告 §6.2）：
+
+- login：`internal/logic/clientplayerlogin/enter_scene_retry_test.go`（四个码各挡一次后放行；不可重试码只发一次；等满预算失败，提交会话用掉的时间也算在内；取消、停机、等待途中断线都不再发；节奏在 200 毫秒到 2 秒之间；预算与屏障、客户端等待、停机窗口的大小关系；四个码与 scene_manager 的定义逐个相等）；`entergame_session_cleanup_pending_test.go`（等清理的四种收场）；`internal/svc/enter_chain_pause_test.go`（等满时长、让出名额、停机叫醒、超过 1200 条不等）。
+- scene_manager：`internal/logic/leave_release_retry_hint_test.go`（屏障还剩多久的提示，四种证据来源各一个用例）。
+- player_locator：`internal/logic/leasemonitor_concurrency_test.go`（`TestLeaseMonitor_HandlesClaimsConcurrently`：三名玩家的 `LeaveScene` 同时在途；`TestLeaseMonitor_WokenSlotsDrainUpToABatch`；`TestLeaseMonitor_WokenSlotsAreProcessedPastTheBatchBudget`：名额用完时同一个 slot 里剩下的人和排在后面的 slot 都不漏，2026-12-22 加，还没跑过）。
+- shared：`kafkautil/kafka_go_writer_test.go`（`TestKafkaGoWritersSetBatchTimeout`）。
+
+### 19.10 清理时通知失败，也要在 login 等得到的时间内重试（2026-12-22）
+
+状态：代码与单测已写，**未编译、未运行，待 Gemini 验证**（`go/player_locator` 全量单测）。
+
+**问题。** §19.8 只处理了「通知到了，持有者还没放完」。通知本身没成功（scene_manager 正在重启、Kafka 暂时写不进）仍按认领超时重试：30 秒到期，再加轮转探到这个 slot 最多 16 秒，一共 30～46 秒。login 最多替玩家等 25 秒。场景服与 scene_manager 一起重启时，玩家正好等在「上一条会话还没清理完」上，重启好了，第一次点进入照样失败。
+
+**做法**（`leasemonitor.go`）。失败后 10 秒重试（`cleanupFailureRetryDelay`）。排法与「等持有者释放」同一个函数：先把认领从心跳交还，再续截止、到点叫醒。那个函数因此从 `scheduleHolderReleaseRetry` 改名 `scheduleCleanupRetry`。
+
+**为什么是 10 秒。** scene_manager 重启好的那一刻，再入屏障也从那时起算，要 20 秒。10 秒内第一次重试会带回「屏障还剩多久」的提示，第二次就排在屏障结束时，清完约 20 秒，还在 25 秒之内。
+
+**安全与负担。** 重做的前提与 §19.8 相同，顺序仍是「认领 → 提交 → 通知网关 → 离场 → 确认」，只是下一次来得早。对方长时间不可用时，每条认领每 10 秒一次；同时处理的条数有上限（`leaseExpiryConcurrency`，32 条），多出来的排队，不会随人数放大并发。
+
+**不采纳的方案。**
+
+| 方案 | 不采纳的原因 |
+|---|---|
+| 固定 5 秒 | 对方不可用时重试量和 ERROR 日志都翻倍，25 秒里多出来的那一次换不来什么 |
+| 已经等了多久就再等多久（与「等持有者释放」同一套退避） | 失败那一次可能已经等了很久，算出来的间隔会超过 login 的 25 秒，等于没改 |
+| 把认领超时整体改小 | 同 §19.8：它还决定「处理它的副本崩溃后多久由别人接手」，改小会让慢一点的正常处理被重复认领 |
+
+**单测**：`holder_release_retry_test.go` 的 `TestLeaseExpiry_FailedNotificationIsRetriedWithinTheLoginWait`，第一次处理与重试（会话键已删）都是 10 秒。
+
+## 20. 2026-12-22 目录里没有的角色、挂牌中的角色，离场也要收得了尾
+
+状态：代码与单测已写，**未编译、未运行，待 Gemini 验证**（`go/scene_manager` 全量单测）。
+
+### 20.1 问题
+
+`LeaveScene` 开头强读一次角色目录，要拿角色当前的归属修订。它原来和进场共用同一个函数，而那个函数问的是「能不能进场」。于是有两种角色的清理永远收不了尾：
+
+| 角色 | 原来的应答 | player_locator 怎么理解 | 结果 |
+|---|---|---|---|
+| 目录里已经没有（永久注销，或目录库被清过） | `Unavailable`，和「这会儿读不到」一样 | 对方暂时不可用，认领留着，30 秒后再来 | 一直重试下去；位置记录是个人数据，注销清单写着由 `LeaveScene` 删，却一直留着 |
+| 挂在聚宝斋出售 | `FailedPrecondition` | 持有者还没放完，按退避重试 | 整个挂牌期（公示 48 小时加在售 7 天）都在重试 |
+
+- 第一种在线上碰得到：注销先踢下线、再写墓碑，踢下线时场景还在存盘，`LeaveScene` 还没成功；墓碑一写下，后面每次重试都查不到人。
+- 证据：本机 12-18 那次启动里，一名 12-10 建的角色（后来清过库，没清 Redis）被重试了 36 次，每次三行 error。
+- 还会牵连别人：go-zero 的客户端熔断器把 `Unavailable` 算作失败，`NotFound` 不算。这样的角色多了，正常角色的离场也可能被熔断挡掉。
+
+### 20.2 做法
+
+`location_revision.go` 把一个函数拆成两个，各问一件事：
+
+- `lookupRole`：角色在不在、归属修订是多少。目录里没有回 `NotFound`，这会儿读不到回 `Unavailable`，两者分开。
+- `lookupPlaceableRole`：在 `lookupRole` 之上再要求没有挂牌，只给进场用。
+
+`LeaveScene` 改用 `lookupRole`：
+
+- 挂牌中的角色：照常核修订、照常清理。
+- 目录里没有：没有修订可核，修订记 0（不核这一道）。删不删只看持有者的释放证据，和别的角色一样严；没有证据就照旧保留、重试。
+- 这会儿读不到：照旧回 `Unavailable`，位置保留。
+
+### 20.3 安全论证
+
+- **进场没有放宽**：目录里没有、挂牌中，都照样拒绝。
+- **离场的凭据没有放宽**：删位置仍要有「持有者已经放完」的正证，等多久都不算证据（§15 的原则）。
+- **少核的那一道本来在防什么**：防过户以后，旧主人的清理删掉新主人的位置。目录里没有这名角色，就没有新主人要防。
+- **目录库指错或被清空时**也会回 `NotFound`。这时照样要先有释放证据才删，丢掉的只是「上次在哪个节点」，正常下线本来就会删掉它，下次进场按存档落位。
+
+### 20.4 不采纳的方案
+
+| 方案 | 不采纳的原因 |
+|---|---|
+| 查到 `NotFound` 就直接删位置 | 分不清是注销了还是库指错、被清空；万一场景还没存完盘，就是提前放行 |
+| 目录对墓碑另回一个错误原因，两边各认一次 | 离场不需要分清这两种，多一份跨服务的约定；判据仍是释放证据 |
+| 拿存档库里的写者行当凭据 | 那一行说的是谁有写权，不是场景放没放完；还多一次跨服务读 |
+| 重试 N 次以后放弃 | 违反 §15：等得久不等于放完了 |
+| player_locator 自己跳过已注销的角色 | 它不读角色目录，要多一条依赖；而且位置就没人删了 |
+| `NotFound` 时把托管回程的记录一起丢掉 | 那是另一条流程的凭据，各自收尾 |
+
+### 20.5 测试
+
+`go/scene_manager/internal/logic` 下两条：
+
+- `TestLeaveSceneCleansUpRoleThatCannotEnterAnyMore`：目录里没有的、挂牌中的，有释放证据就删；没有证据就保留。
+- `TestLeaveSceneKeepsLocationWhileDirectoryIsUnreadable`：目录读不到时一律保留。
+
+### 20.6 值得记的做法
+
+- **一个查询函数只回答一件事。** 「在不在、归谁」和「能不能进场」原来写在一起，离场跟着继承了进场的门槛。判据不同的两个调用方，不要共用一个带判据的函数。
+- **「没有」和「读不到」要分开回。** 前者重试多少次都一样，后者重试才有意义；混成一个码，调用方只能一直试。
+
+**Java 版**：只读核对过，没有这个问题。位置由场景服自己按归属代次和序号删（`RedisPlayerLocations`），不查角色目录；记录还带有效期，场景服没删成也会自己过期。

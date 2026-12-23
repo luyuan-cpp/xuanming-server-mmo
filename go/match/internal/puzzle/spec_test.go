@@ -3,6 +3,8 @@ package puzzle
 import (
 	"testing"
 
+	"match/internal/ranked"
+
 	battlepb "proto/battle"
 )
 
@@ -36,43 +38,44 @@ func validSampleSpec() *battlepb.TacticalPuzzleSpec {
 }
 
 func TestValidateSpecAndText(t *testing.T) {
-	if err := ValidateSpec(validSampleSpec()); err != nil {
+	presets := ranked.DefaultFallback()
+	if err := ValidateSpec(validSampleSpec(), presets); err != nil {
 		t.Fatalf("expected valid spec, got %v", err)
 	}
 	bad := validSampleSpec()
 	bad.RoundLimit = 7
-	if err := ValidateSpec(bad); err == nil {
+	if err := ValidateSpec(bad, presets); err == nil {
 		t.Fatalf("expected round limit > 6 rejected")
 	}
 	bad = validSampleSpec()
 	bad.PetPresetId = 204
-	if err := ValidateSpec(bad); err == nil {
+	if err := ValidateSpec(bad, presets); err == nil {
 		t.Fatalf("expected pet preset 204 rejected")
 	}
 	bad = validSampleSpec()
 	bad.Enemies[0].MonsterTableId = 101
-	if err := ValidateSpec(bad); err == nil {
+	if err := ValidateSpec(bad, presets); err == nil {
 		t.Fatalf("expected non-puzzle monster 101 rejected")
 	}
 	bad = validSampleSpec()
 	bad.Enemies[0].SpeedDeltaPct = 35
-	if err := ValidateSpec(bad); err == nil {
+	if err := ValidateSpec(bad, presets); err == nil {
 		t.Fatalf("expected speed delta 35 rejected")
 	}
 	v15 := validSampleSpec()
 	v15.LeylineElement = battlepb.TournamentLeylineElement_TOURNAMENT_LEYLINE_FIRE
 	v15.BannedSkillId = 10039 // 101 破阵自带
-	if err := ValidateSpec(v15); err != nil {
+	if err := ValidateSpec(v15, presets); err != nil {
 		t.Fatalf("expected v1.5 leyline + preset ban valid, got %v", err)
 	}
 	badBan := validSampleSpec()
-	badBan.BannedSkillId = 10020 // 属于 102 控场
-	if err := ValidateSpec(badBan); err == nil {
+	badBan.BannedSkillId = 10023 // 102 控场带着，所选的 101 破阵没带
+	if err := ValidateSpec(badBan, presets); err == nil {
 		t.Fatalf("expected non-preset banned skill rejected")
 	}
 	badLeyline := validSampleSpec()
 	badLeyline.LeylineElement = battlepb.TournamentLeylineElement(9)
-	if err := ValidateSpec(badLeyline); err == nil {
+	if err := ValidateSpec(badLeyline, presets); err == nil {
 		t.Fatalf("expected out-of-range leyline rejected")
 	}
 

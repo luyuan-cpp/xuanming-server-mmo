@@ -40,8 +40,10 @@ from core.generators.proto_gen import (
     compile_proto_python,
     generate_proto_files,
 )
+from core.generators.schema_index_gen import SchemaIndexError, generate_schema_index
 from core.generators.table_id_gen import generate_table_ids
 from core.schema import TableSchema
+from core.table_text_coverage import find_untranslated_cells
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -105,6 +107,16 @@ def run(cfg: ExporterConfig) -> None:
     # 多语言源表校验同样必须在任何产物落盘前执行（永久 ID 台账、占位符一致性、合规禁词）。
     localization_data = validate_localization(cfg)
 
+    # 客户端可见的表文字要在 TableText.xlsx 有译文。以前只有 CI 查,main 在 12-16~12-17 因此连红 7 次。
+    if localization_data is not None:
+        untranslated = find_untranslated_cells(cfg, tables, localization_data.table_entries)
+        if untranslated:
+            for msg in untranslated:
+                logger.error("Table text: %s", msg)
+            logger.error("Table text coverage failed: %d problems; export aborted and outputs were not written "
+                         "(how to fix: header of tools/check_table_text_coverage.py)", len(untranslated))
+            sys.exit(1)
+
     # Generate
     generate_json(cfg, tables)
     generate_proto_files(cfg, tables)
@@ -128,6 +140,9 @@ def run(cfg: ExporterConfig) -> None:
 
     # 批次清单必须在所有表数据产物写完之后生成——它记的是产物 sha256,早一步就对不上。
     generate_manifest(cfg, tables)
+
+    # data/AGENTS.md 的配置表索引也由表与 schema 推出。以前要人另跑工具,忘了就让 main 的导表器 CI 红。
+    generate_schema_index(cfg)
 
     # Deploy
     _deploy(cfg)
@@ -286,26 +301,27 @@ def _execute_deploy_tasks(tasks: list[tuple[Path, Path]]) -> None:
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="data_table_exporter",
-        description="Excel 配置表导出器",
+        description="Excel config table exporter.",
     )
     parser.add_argument(
         "config", nargs="?", default=None,
-        help="配置文件路径,省略则用 exporter_config.yaml",
+        help="path to the config file; defaults to exporter_config.yaml when omitted",
     )
     parser.add_argument(
         "--bitindex-bootstrap", action="store_true",
-        help="允许位序状态文件缺失时从空初始化。"
-             "**只有确认该表从未发布过**才可以用:位序是存量玩家位图的下标口径,"
-             "重新分配会让所有存量玩家的位图整体错位。",
+        help="allow initializing from empty when the bit-index state file is missing; "
+             "**use only after confirming the table has never been released**: bit positions index "
+             "existing player bitmaps, and reassigning them misaligns every existing player's bitmap",
     )
     parser.add_argument(
         "--tip-axis-bootstrap", action="store_true",
-        help="允许 tip 码轴 state 缺失时从空初始化。"
-             "只有确认该码轴从未发布过才可以用；误用会重新分配客户端可见 ID。",
+        help="allow initializing from empty when the tip code axis state is missing; "
+             "use only after confirming the code axis has never been released, since misuse reassigns client-visible IDs",
     )
     parser.add_argument(
         "--localization-only", action="store_true",
-        help="只校验、生成并部署多语言 UI 文案与 Tip 语种包，跳过业务配置表导出。",
+        help="only validate, generate and deploy the localized UI text and Tip language packs; "
+             "skip the regular config table export",
     )
     return parser.parse_args(argv)
 
@@ -342,6 +358,9 @@ def main() -> None:
         sys.exit(1)
     except LocalizationError as exc:
         logger.error("Localization validation/export failed; export aborted: %s", exc)
+        sys.exit(1)
+    except SchemaIndexError as exc:
+        logger.error("Schema index update failed; export aborted before deployment: %s", exc)
         sys.exit(1)
 
 

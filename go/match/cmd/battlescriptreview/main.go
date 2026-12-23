@@ -34,15 +34,15 @@ import (
 const opsCallerSecretEnv = "MMORPG_MATCH_OPS_CALLER_SECRET"
 
 func main() {
-	endpoint := flag.String("endpoint", "", "match 的 gRPC 地址(host:port)")
-	list := flag.Bool("list", false, "列出待审剧本")
-	limit := flag.Uint("limit", 20, "-list 一次列几份(1..50)")
-	script := flag.Uint64("script", 0, "要审的 script_id")
-	revision := flag.Uint("revision", 0, "要审的版本号(取自 -list 的输出)")
-	approve := flag.Bool("approve", false, "true = 通过;不带 = 驳回(须写 -reason)")
-	reviewer := flag.String("reviewer", "", "审核员名(进审计流水)")
-	reason := flag.String("reason", "", "驳回原因(作者会看到)或通过备注")
-	timeout := flag.Duration("timeout", 5*time.Second, "调用超时")
+	endpoint := flag.String("endpoint", "", "match gRPC address (host:port)")
+	list := flag.Bool("list", false, "list battle scripts pending review")
+	limit := flag.Uint("limit", 20, "how many scripts one -list prints (1..50)")
+	script := flag.Uint64("script", 0, "script_id to review")
+	revision := flag.Uint("revision", 0, "revision to review (from the -list output)")
+	approve := flag.Bool("approve", false, "true = approve; omitted = reject (requires -reason)")
+	reviewer := flag.String("reviewer", "", "reviewer name (recorded in the audit log)")
+	reason := flag.String("reason", "", "rejection reason (the author will see it) or approval note")
+	timeout := flag.Duration("timeout", 5*time.Second, "call timeout")
 	flag.Parse()
 
 	if *endpoint == "" || (*list == (*script != 0)) {

@@ -85,11 +85,11 @@ func TestLastSendMsSQLShape(t *testing.T) {
 	assert.Less(t, lastSend, strings.Index(set, "`updated_ms` = ?"), "last_send_ms 必须先于 updated_ms 赋值:%s", sqlClaimAssetOp)
 	assert.Contains(t, set,
 		"GREATEST(IF(`last_send_ms` = 0, GREATEST(`created_ms`, `updated_ms`), `last_send_ms`), `lease_until_ms`)")
-	assert.Equal(t, 6, strings.Count(sqlClaimAssetOp, "?"), "last_send_ms 一项不带参数,领取的参数个数不变")
+	assert.Equal(t, 7, strings.Count(sqlClaimAssetOp, "?"), "last_send_ms 一项不带参数;7 个 = 原来的 6 个 + 主键的 player_id")
 
 	// 第 3 条:重排只在可能发过时推进,参数 (mayHaveSentFlag, nowMs)。
 	assert.Contains(t, sqlRescheduleAssetOp, "`last_send_ms` = IF(?, GREATEST(`last_send_ms`, ?), `last_send_ms`)")
-	assert.Equal(t, 10, strings.Count(sqlRescheduleAssetOp, "?"))
+	assert.Equal(t, 11, strings.Count(sqlRescheduleAssetOp, "?"), "原来的 10 个 + 主键的 player_id")
 
 	// 第 4 条:毒行推迟与归还租约只清租约;终结类写法(终结 / 人工终结 / 放弃)也不碰它 —— 行已终结,它只是审计证据。
 	untouched := []struct{ name, query string }{
@@ -103,16 +103,16 @@ func TestLastSendMsSQLShape(t *testing.T) {
 		assert.NotContains(t, u.query, "last_send_ms", u.name)
 	}
 
-	// 放弃的 CAS:以 (op_id, PENDING, lease_token) 为条件;不置 durable、不改 last_outcome / last_reason、不写 reason_tip_id;
+	// 放弃的 CAS:以 (主键, PENDING, lease_token) 为条件;不置 durable、不改 last_outcome / last_reason、不写 reason_tip_id;
 	// 同写 next_attempt_ms = 终结时刻(07 §7.4.1:清理判龄与回档检查按它)。
-	assert.True(t, strings.HasSuffix(sqlAbandonAssetOp, " WHERE `op_id` = ? AND `status` = ? AND `lease_token` = ?"), sqlAbandonAssetOp)
+	assert.True(t, strings.HasSuffix(sqlAbandonAssetOp, " WHERE `op_id` = ? AND `player_id` = ? AND `status` = ? AND `lease_token` = ?"), sqlAbandonAssetOp)
 	for _, col := range []string{"durable", "last_outcome", "last_reason", "reason_tip_id"} {
 		assert.NotContains(t, sqlAbandonAssetOp, "`"+col+"`", "放弃不写 %s", col)
 	}
 	assert.Contains(t, sqlAbandonAssetOp, "`next_attempt_ms` = ?")
-	// 归还租约只改两列无索引列(lease_until_ms、updated_ms):自动提交在 TiDB 下只有行 key 一个变更,见 asset_store.go 文件头。
+	// 归还租约只改 lease_until_ms、updated_ms 两列,一条语句改一行,见 asset_store.go 文件头「领取」一条。
 	assert.Equal(t, "UPDATE "+guildAssetOpTable+" SET `lease_until_ms` = 0, `updated_ms` = ?"+
-		" WHERE `op_id` = ? AND `status` = ? AND `lease_token` = ?", sqlReleaseLeaseAssetOp)
+		" WHERE `op_id` = ? AND `player_id` = ? AND `status` = ? AND `lease_token` = ?", sqlReleaseLeaseAssetOp)
 }
 
 // TestRefundsCounterpartyCoversAbandoned:"退回预留"只此一处判定,ABANDONED 与 REJECTED / ABORTED 同列(设计 §6.3)。
@@ -155,12 +155,12 @@ func TestLandingStoreRefusesBadInputBeforeTouchingStorage(t *testing.T) {
 	ids, err = store.ListPendingByPlayer(ctx, 7, 0)
 	assert.NoError(t, err)
 	assert.Empty(t, ids)
-	ids, err = store.ListAbandonCandidates(ctx, 0, 0, 200)
+	candidates, err := store.ListAbandonCandidates(ctx, 0, 0, 200)
 	assert.NoError(t, err)
-	assert.Empty(t, ids)
-	ids, err = store.ListAbandonCandidates(ctx, testNowMs, 0, 0)
+	assert.Empty(t, candidates)
+	candidates, err = store.ListAbandonCandidates(ctx, testNowMs, 0, 0)
 	assert.NoError(t, err)
-	assert.Empty(t, ids)
+	assert.Empty(t, candidates)
 }
 
 // ── 真库夹具 ──────────────────────────────────────────────────
@@ -185,7 +185,7 @@ func landingSetLastSendMs(t *testing.T, f econFixture, opID, v uint64) {
 // landingClaim 以 nowMs 领一行(租约 econLeaseMs),要求领到。
 func landingClaim(t *testing.T, f econFixture, opID, nowMs, token uint64) assetop.Op {
 	t.Helper()
-	op, claimed, err := f.store.Claim(f.ctx, opID, nowMs, nowMs+econLeaseMs, nowMs+3_600_000, token)
+	op, claimed, err := f.store.Claim(f.ctx, econKey(t, f, opID), nowMs, nowMs+econLeaseMs, nowMs+3_600_000, token)
 	require.NoError(t, err, "claim op %d", opID)
 	require.True(t, claimed, "claim op %d", opID)
 	return op
@@ -381,7 +381,7 @@ func TestReleaseLease_AndPoisonKeepLastSendMs(t *testing.T) {
 		r.CreatedMs, r.LeaseUntilMs, r.LeaseToken = testNowMs-5000, testNowMs+econLeaseMs, poisonToken
 	}))
 	landingSetLastSendMs(t, f, 821, keep)
-	f.store.markPoison(f.ctx, 821, poisonToken, testNowMs, testNowMs+3_600_000)
+	f.store.markPoison(f.ctx, econKey(t, f, 821), poisonToken, testNowMs, testNowMs+3_600_000)
 	stored := econRecord(t, f, 821)
 	assert.Equal(t, keep, stored.GetLastSendMs(), "毒行推迟不动 last_send_ms")
 	assert.Zero(t, stored.GetLeaseUntilMs(), "毒行推迟放掉租约")
@@ -518,6 +518,14 @@ func TestCountPendingByClass_UsesAssetopClassification(t *testing.T) {
 	}
 	assert.Equal(t, landingCountsByKey(want), landingCountsByKey(counts))
 
+	// 不分类的「最老未决行」指标:同一份数据,各看各的流,更老的终态行不算。
+	for stream, createdMs := range map[assetpb.AssetOpStream]uint64{credit: testNowMs - 200*day, debit: testNowMs - 500} {
+		got, found, err := f.store.OldestPendingCreatedMs(f.ctx, stream)
+		require.NoError(t, err)
+		assert.True(t, found)
+		assert.Equal(t, createdMs, got, "流 %s", stream)
+	}
+
 	// abandonBeforeMs = 0(自动放弃关闭):不分出放弃候选,那一行按最近结局归 offline。
 	counts, err = f.store.CountPendingByClass(f.ctx, testNowMs, 0)
 	require.NoError(t, err)
@@ -619,17 +627,17 @@ func TestListAbandonCandidates_PagesByOpID(t *testing.T) {
 
 	ids, err := f.store.ListAbandonCandidates(f.ctx, cutoff, 0, 200)
 	require.NoError(t, err)
-	assert.Equal(t, []uint64{1101, 1104, 1105}, ids, "太新的、已终结的、恰好等于截止的都不是候选")
+	assert.Equal(t, opKeys(player, 1101, 1104, 1105), ids, "太新的、已终结的、恰好等于截止的都不是候选")
 
 	ids, err = f.store.ListAbandonCandidates(f.ctx, cutoff, 0, 1)
 	require.NoError(t, err)
-	assert.Equal(t, []uint64{1101}, ids)
+	assert.Equal(t, opKeys(player, 1101), ids)
 	ids, err = f.store.ListAbandonCandidates(f.ctx, cutoff, 1101, 1)
 	require.NoError(t, err)
-	assert.Equal(t, []uint64{1104}, ids)
+	assert.Equal(t, opKeys(player, 1104), ids)
 	ids, err = f.store.ListAbandonCandidates(f.ctx, cutoff, 1104, 5)
 	require.NoError(t, err)
-	assert.Equal(t, []uint64{1105}, ids)
+	assert.Equal(t, opKeys(player, 1105), ids)
 	ids, err = f.store.ListAbandonCandidates(f.ctx, cutoff, 1105, 5)
 	require.NoError(t, err)
 	assert.Empty(t, ids, "翻到底")

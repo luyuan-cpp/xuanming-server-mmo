@@ -1077,7 +1077,7 @@ func TestGuildLockOrder_DisbandVersusApproveUniqueSuccessor(t *testing.T) {
 	require.NoError(t, err)
 	defer blocker.Rollback() // 下面已提交时是空操作
 	var locked uint64
-	require.NoError(t, blocker.QueryRowContext(ctx, sqlLockAssetOp, opID).Scan(&locked))
+	require.NoError(t, blocker.QueryRowContext(ctx, sqlLockAssetOp, opID, q).Scan(&locked))
 
 	disband := lockOrderGo(func() error { _, err := repo.DisbandGuild(ctx, g, lg, testNowMs); return err })
 	lockOrderAwaitLockWaits(ctx, db, 1, 300*time.Millisecond)

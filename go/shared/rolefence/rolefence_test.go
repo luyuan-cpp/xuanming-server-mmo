@@ -828,15 +828,15 @@ func TestPurgeRemovedRoleOnlyForTombstones(t *testing.T) {
 	f, db := newFakeFenceDB(t)
 	var purged []uint64
 	var failPurge bool
-	s, err := NewParticipantServer(db, NoPending, func(ctx context.Context, tx *sql.Tx, player uint64) error {
+	s, err := NewParticipantServer(db, NoPending, func(ctx context.Context, tx *sql.Tx, player uint64) (bool, error) {
 		if fence, err := Lock(ctx, tx, player); err != nil || fence.Account != "" {
 			t.Errorf("清理时副本应已是墓碑: %+v %v", fence, err)
 		}
 		if failPurge {
-			return errors.New("purge failed")
+			return false, errors.New("purge failed")
 		}
 		purged = append(purged, player)
-		return nil
+		return false, nil
 	}, testCoordinatorSecret)
 	if err != nil {
 		t.Fatal(err)
@@ -870,13 +870,49 @@ func TestPurgeRemovedRoleOnlyForTombstones(t *testing.T) {
 	}
 }
 
+// 数据多的角色分批清(docs/design/account-deletion.md §6.1):一批一个事务,提交后动作跟着自己那一批跑,直到没有剩才算清完。
+// 中途失败只回滚正在跑的那一批,带内回 retry;已提交的不重来,下一轮从剩下的接着清。一直有剩时,时间用完就停。
+func TestPurgeRemovedRoleCommitsBatchByBatch(t *testing.T) {
+	f, db := newFakeFenceDB(t)
+	left, failAt := 3, 1 // 还剩几批;剩 failAt 批时这一次失败
+	hooks := 0
+	s, err := NewParticipantServer(db, NoPending, func(ctx context.Context, _ *sql.Tx, _ uint64) (bool, error) {
+		if left == failAt {
+			return false, errors.New("purge failed")
+		}
+		left--
+		return left > 0, OnCommit(ctx, func(context.Context) { hooks++ })
+	}, testCoordinatorSecret)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tombstone := &rfpb.RoleFenceState{PlayerId: 11, Account: "", OwnerRevision: 2, Version: 5, HomeZone: 1}
+
+	out, err := s.PurgeRemovedRole(context.Background(), signedPurge(t, tombstone))
+	if err != nil || !out.GetRetry() || left != 1 || f.commits != 2 || hooks != 2 {
+		t.Fatalf("第三批失败,前两批应留着: out %v err %v left %d commits %d hooks %d", out, err, left, f.commits, hooks)
+	}
+	failAt = -1
+	out, err = s.PurgeRemovedRole(context.Background(), signedPurge(t, tombstone))
+	if err != nil || out.GetRetry() || left != 0 || f.commits != 3 || hooks != 3 {
+		t.Fatalf("下一轮只清剩下的一批: out %v err %v left %d commits %d hooks %d", out, err, left, f.commits, hooks)
+	}
+
+	left = 1 << 30
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer cancel()
+	if out, err = s.PurgeRemovedRole(ctx, signedPurge(t, tombstone)); err != nil || !out.GetRetry() {
+		t.Fatalf("时间用完应停下并回 retry: out %v err %v", out, err)
+	}
+}
+
 // 清理登记的提交后动作:提交成功之后按登记顺序跑,跑时 ctx 与调用方的取消脱钩;清理失败(回滚)不跑;
 // 在 PurgeRemovedRole 之外登记回错误。
 func TestPurgeCommitHooksRunOnlyAfterCommit(t *testing.T) {
 	f, db := newFakeFenceDB(t)
 	var ran []string
 	var failAfterHook bool
-	s, err := NewParticipantServer(db, NoPending, func(ctx context.Context, _ *sql.Tx, _ uint64) error {
+	s, err := NewParticipantServer(db, NoPending, func(ctx context.Context, _ *sql.Tx, _ uint64) (bool, error) {
 		for _, name := range []string{"invalidate", "rank"} {
 			if err := OnCommit(ctx, func(hookCtx context.Context) {
 				if hookCtx.Err() != nil {
@@ -884,13 +920,13 @@ func TestPurgeCommitHooksRunOnlyAfterCommit(t *testing.T) {
 				}
 				ran = append(ran, name)
 			}); err != nil {
-				return err
+				return false, err
 			}
 		}
 		if failAfterHook {
-			return errors.New("purge failed after registering hooks")
+			return false, errors.New("purge failed after registering hooks")
 		}
-		return nil
+		return false, nil
 	}, testCoordinatorSecret)
 	if err != nil {
 		t.Fatal(err)

@@ -46,10 +46,11 @@ enum class Handshake : uint8_t
 
 // 解析升级请求。data 是连接输入缓冲里的全部可读字节。
 //   kAccepted:consumed = 请求头长度(含结尾空行),response = 101 应答。
+//              forwardedFor = X-Forwarded-For 的最后一段,含义见下面的 ForwardedFor;没有这个头、或长得不像地址时为空。
 //   kRejected:response = 要回给对端的 HTTP 错误应答(400;版本不是 13 时为 426)。
 // 请求路径不校验:连接该去哪台节点由边缘按路径决定,到了这里已经是目标节点。
 // 不查 Origin:身份靠帧内的验票,不靠 cookie。不协商扩展与子协议。
-Handshake ParseHandshake(std::string_view data, std::size_t &consumed, std::string &response);
+Handshake ParseHandshake(std::string_view data, std::size_t &consumed, std::string &response, std::string &forwardedFor);
 
 // 写出承载 payloadLen 字节的二进制消息帧头(FIN=1,服务端帧不加掩码),返回帧头长度(2、4 或 10)。
 std::size_t EncodeBinaryHeader(std::size_t payloadLen, char out[10]);
@@ -72,6 +73,11 @@ void FinishRead(const muduo::net::TcpConnectionPtr &conn);
 
 // 这条连接是否已完成升级握手(之后发给它的客户端帧要先过 Frame)。
 bool IsUpgraded(const muduo::net::TcpConnectionPtr &conn);
+
+// 升级请求里 X-Forwarded-For 的最后一段:紧挨着本进程的那一跳代理(边缘 nginx)写下的、它看到的对端地址。不是 WebSocket 连接、
+// 没有这个头都返回空。前面几段可能是客户端自己带来的,所以只留最后一段;客户端不经代理直连时连最后一段也是他自己写的,
+// 只有 TCP 对端是内网地址(确实隔着代理)时才能采信,由调用方判(gate handler/rpc/client_origin.h)。文本没有校验过。
+std::string ForwardedFor(const muduo::net::TcpConnectionPtr &conn);
 
 // 给一个已编码的客户端帧原地加上二进制消息帧头。
 void Frame(muduo::net::Buffer *frame);

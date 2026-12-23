@@ -12,6 +12,7 @@
 #include "player/comp/player_frozen_comp.h"
 #include "player/comp/player_ownership_comp.h"
 #include "player/system/player_attribute.h"
+#include "player/system/player_craft.h"
 #include "player/system/player_level_rules.h"
 #include "player/system/player_skill.h"
 #include "player/system/player_support_effects.h"
@@ -38,6 +39,7 @@
 #include "proto/common/component/battle_comp.pb.h"
 #include "proto/common/component/currency_comp.pb.h"
 #include "proto/common/component/player_comp.pb.h"
+#include "proto/common/component/player_craft_comp.pb.h"
 #include "proto/common/component/player_skill_comp.pb.h"
 #include "proto/scene/player_skill.pb.h"
 #include "services/battle/system/class_skill_rules.h"
@@ -154,7 +156,7 @@ TEST_F(PlayerSkillBookTest, FreeCatalogIsSharedAcrossClassesAndLearningUsesTheSe
     ListSkillsResponse first, second;
     ASSERT_EQ(PlayerSkillSystem::BuildSkillBook(player, first), kSuccess);
     ASSERT_EQ(PlayerSkillSystem::BuildSkillBook(otherClass, second), kSuccess);
-    ASSERT_EQ(first.catalog_size(), 71); // 41 首发人物自由技 + 3 成长被动 + 14 兵谋定向 + 8 奇策构筑 + 5 叠势成长被动(G04~G08)。
+    ASSERT_EQ(first.catalog_size(), 81); // 41 首发人物自由技 + 3 成长被动 + 14 兵谋定向 + 8 奇策构筑 + 5 叠势成长被动 + 10 合纵卷/绝学。
     ASSERT_EQ(second.catalog_size(), first.catalog_size());
     EXPECT_NE(FindEntry(first, 10041), nullptr); // A41 玄镜映法：人物专属主动。
     EXPECT_EQ(FindEntry(first, 10018), nullptr); // A18 仅限宝宝学习。
@@ -165,7 +167,16 @@ TEST_F(PlayerSkillBookTest, FreeCatalogIsSharedAcrossClassesAndLearningUsesTheSe
         EXPECT_EQ(first.catalog(i).rank(), 0u);
     }
     constexpr uint32_t sharedAttack = 10002; // A02，人物和宝宝均可学习。
-    ASSERT_NE(FindEntry(first, sharedAttack), nullptr);
+    const auto* lockedView = FindEntry(first, sharedAttack);
+    ASSERT_NE(lockedView, nullptr);
+    EXPECT_TRUE(lockedView->craft_unlock_required());
+    EXPECT_FALSE(lockedView->unlocked_by_book());
+    EXPECT_EQ(lockedView->upgrade_block_tip_id(), static_cast<uint32_t>(kSkillCraftBookRequired));
+    const auto blocked = Upgrade(otherClass, sharedAttack, 0, 1);
+    EXPECT_EQ(blocked.error_message().id(), static_cast<uint32_t>(kSkillCraftBookRequired));
+    EXPECT_EQ(CurrencySystem::GetBalance(otherClass, kCurrencyGold), 100000u);
+
+    tlsEcs.actorRegistry.emplace_or_replace<PlayerCraftComp>(otherClass).add_book_unlocked_skill_ids(sharedAttack);
     const auto learned = Upgrade(otherClass, sharedAttack, 0, 1);
     ASSERT_FALSE(learned.has_error_message());
     const auto* view = FindEntry(learned.state(), sharedAttack);
@@ -218,7 +229,7 @@ TEST_F(PlayerSkillBookTest, PetSkillBookEnforcesOwnershipRankAndKeepsHealthRatio
     ListSkillsResponse book;
     ASSERT_EQ(PetSystem::BuildSkillBook(player, 88, book), kSuccess);
     EXPECT_EQ(book.pet_id(), 88u);
-    EXPECT_EQ(book.catalog_size(), 39); // 原 34 宝宝技 + SP01/SP02 宝宝定向 2 招 + E05/E06 通用追击 2 招 + G09 宝宝叠势成长被动 1 招。
+    EXPECT_EQ(book.catalog_size(), 42); // 原 34 宝宝技 + SP01/SP02 宝宝定向 2 招 + E05/E06 通用追击 2 招 + G09 宝宝叠势成长被动 1 招 + 合纵卷 3 招。
     EXPECT_EQ(FindEntry(book, 10003), nullptr); // A03 只可由人物学习。
     EXPECT_NE(FindEntry(book, 10018), nullptr); // A18 转为宝宝专属敌2主动。
     EXPECT_NE(FindEntry(book, 13001), nullptr); // T01 转为宝宝专属追击。
@@ -238,6 +249,11 @@ TEST_F(PlayerSkillBookTest, PetSkillBookEnforcesOwnershipRankAndKeepsHealthRatio
     pet->set_health(before.max_health() / 2);
     pet->set_mana(before.max_mana() / 2);
     const auto oldHealth = pet->health(), oldMana = pet->mana();
+    PetSystem::UpgradeSkill(player, request, response);
+    EXPECT_EQ(response.error_message().id(), static_cast<uint32_t>(kSkillCraftBookRequired));
+    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyGold), 100000u);
+
+    tlsEcs.actorRegistry.emplace_or_replace<PlayerCraftComp>(player).add_book_unlocked_skill_ids(12004);
     PetSystem::UpgradeSkill(player, request, response);
     ASSERT_FALSE(response.has_error_message());
     EXPECT_EQ(pet->skill_ranks().at(12004), 1u);
@@ -795,13 +811,13 @@ TEST_F(PlayerSkillBookTest, SupportPreviewUsesAuthoritativeLevelCurvePassiveAndM
     Own(player, 10010, 1); Own(player, 12005, 10);
     SupportEffectSummary summary; PlayerSupportEffectSystem::Build(player, summary);
     ASSERT_TRUE(summary.healing().complete()); ASSERT_TRUE(summary.shield().complete());
-    EXPECT_DOUBLE_EQ(1500, summary.healing().total_bonus_bps());
+    EXPECT_DOUBLE_EQ(4000, summary.healing().total_bonus_bps()); // P05 悬壶济世 Buff 120050 ratio 0.4
     EXPECT_DOUBLE_EQ(0, summary.shield().total_bonus_bps());
     int healed = 0, shielded = 0;
     for (const auto& preview : summary.previews()) {
         if (preview.skill_table_id() == 10010) {
             ++healed; EXPECT_TRUE(preview.learned()); EXPECT_DOUBLE_EQ(1200, preview.base_value());
-            EXPECT_EQ(1380, preview.reference_value()); EXPECT_EQ(120, preview.mana_cost());
+            EXPECT_EQ(1680, preview.reference_value()); EXPECT_EQ(120, preview.mana_cost());
         } else if (preview.skill_table_id() == 10040) {
             ++shielded; EXPECT_FALSE(preview.learned()); EXPECT_EQ(1, preview.reference_rank());
             EXPECT_DOUBLE_EQ(960, preview.base_value()); EXPECT_EQ(960, preview.reference_value());
@@ -810,12 +826,12 @@ TEST_F(PlayerSkillBookTest, SupportPreviewUsesAuthoritativeLevelCurvePassiveAndM
     EXPECT_EQ(1, healed); EXPECT_EQ(1, shielded);
     ListSkillsResponse book; ASSERT_EQ(kSuccess, PlayerSkillSystem::BuildSkillBook(player, book));
     for (const auto& row : book.catalog()) if (row.skill_table_id() == 10010) {
-        ASSERT_TRUE(row.has_support_preview()); EXPECT_EQ(1380, row.support_preview().reference_value());
+        ASSERT_TRUE(row.has_support_preview()); EXPECT_EQ(1680, row.support_preview().reference_value());
     }
     Own(player, 10007, 3);
     PlayerSupportEffectSystem::Build(player, summary);
     EXPECT_TRUE(summary.healing().complete()); EXPECT_TRUE(summary.shield().complete());
-    EXPECT_DOUBLE_EQ(1500, summary.healing().total_bonus_bps());
+    EXPECT_DOUBLE_EQ(4000, summary.healing().total_bonus_bps());
     EXPECT_EQ(3u, StoredRank(player, 10007));
     Own(player, 999999999, 1);
     PlayerSupportEffectSystem::Build(player, summary);

@@ -327,6 +327,7 @@ dungeon/mirror/mission/world 四个，若 `.h.j2` 和 `.cpp.j2` 在
 CI 也补不上：`cpp-build-ci.yml` 的 compile-nodes **默认不挂 PR**（只在每日/手动/打 `cpp-full-build` 标签时跑），
 `include-cleaner-ci.yml` 只扫 `cpp/nodes/scene` 和 `cpp/nodes/gate` 且 `-ChangedOnly`，不编译。
 → 每个改模板的步骤后面都要跑一次 Linux 构建，或者至少给 PR 打 `cpp-full-build` 标签。
+（2026-12-18 注：12-15 起 compile-nodes 挂到每个改到 C++ 的推送和 PR 上，`cpp-full-build` 标签条件已经取消，改模板之后看这次的「C++ 构建门禁」即可，见 [cpp-linux-unit-test-ci.md](cpp-linux-unit-test-ci.md)。）
 
 ### P1-G　②让「陈旧产物」从无害变成有害，建议补一道 C++ 产物闸
 

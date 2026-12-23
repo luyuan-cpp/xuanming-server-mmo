@@ -177,7 +177,9 @@ namespace
 		// 单键可以不带 tag;带 tag 只能是登记过的族。
 		EXPECT_EQ(route(Resp({"GET", "trade:assetop:maintenance:leader"})).kind, RouteKind::kSlot);
 		EXPECT_EQ(route(Resp({"GET", "world_channel_directory:{ctl:1}:2"})).kind, RouteKind::kSlot);
-		const CommandRoute playerKey = route(Resp({"GET", "player:{42}:location"}));
+		// offendingKey 是指向入参缓冲的视图,缓冲要活到断言之后,不能传临时串。
+		const std::string playerGet = Resp({"GET", "player:{42}:location"});
+		const CommandRoute playerKey = route(playerGet);
 		EXPECT_EQ(playerKey.reason, RouteRejectReason::kWrongDomainTag);
 		EXPECT_EQ(playerKey.offendingKey, "player:{42}:location");
 		EXPECT_EQ(route(Resp({"GET", "player:save_pending:{afps}"})).reason, RouteRejectReason::kWrongDomainTag);
@@ -186,7 +188,8 @@ namespace
 		// 多键:每个键都带 tag,且是同一个 tag。
 		EXPECT_EQ(route(Resp({"MGET", "node:{ctl:7}:3:holder", "scene:{ctl:7}:1:node"})).kind, RouteKind::kSlot);
 		EXPECT_EQ(route(Resp({"MGET", "node:{ctl:7}:3:holder", "scene:1:node"})).reason, RouteRejectReason::kMissingHashTag);
-		const CommandRoute mixed = route(Resp({"EVAL", "return 1", "2", "a:{ctl:7}", "b:{ctl:8}"}));
+		const std::string mixedEval = Resp({"EVAL", "return 1", "2", "a:{ctl:7}", "b:{ctl:8}"});
+		const CommandRoute mixed = route(mixedEval);
 		EXPECT_EQ(mixed.reason, RouteRejectReason::kMixedTags);
 		EXPECT_EQ(mixed.offendingKey, "b:{ctl:8}");
 		EXPECT_EQ(route(Resp({"EVAL", "return 1", "2", "a:{q:7}", "b:{gm:7}"})).reason, RouteRejectReason::kMixedTags);
@@ -206,7 +209,8 @@ namespace
 
 		EXPECT_EQ(route(Resp({"GET", "player:{42}:location"})).kind, RouteKind::kSlot);
 		EXPECT_EQ(route(Resp({"GET", "player:save_pending:{afps}"})).kind, RouteKind::kSlot);
-		const CommandRoute controlKey = route(Resp({"GET", "world_channel_directory:{ctl:1}:2"}));
+		const std::string controlGet = Resp({"GET", "world_channel_directory:{ctl:1}:2"});
+		const CommandRoute controlKey = route(controlGet);
 		EXPECT_EQ(controlKey.reason, RouteRejectReason::kWrongDomainTag);
 		EXPECT_EQ(controlKey.offendingKey, "world_channel_directory:{ctl:1}:2");
 		EXPECT_EQ(route(Resp({"SPUBLISH", "assetop:wake:{aw:7}", "42"})).reason, RouteRejectReason::kWrongDomainTag);

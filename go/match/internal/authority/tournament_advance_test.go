@@ -3,7 +3,11 @@ package authority
 import (
 	"context"
 	"fmt"
+	"math"
 	"testing"
+	"time"
+
+	"match/internal/tournament"
 
 	"github.com/stretchr/testify/require"
 	pb "proto/match"
@@ -26,28 +30,52 @@ func tournamentTestIDs(base uint64) func(count int) ([]uint64, error) {
 	}
 }
 
+// setTournamentTestBatches 把每批行数调小,覆盖跨批接续;一拍的时间预算放宽到一分钟,用例只认批数,不看库快不快。
+func setTournamentTestBatches(t *testing.T, size int) {
+	oldSize, oldBudget := tournamentSweepBatchSize, tournamentAdvanceBudget
+	tournamentSweepBatchSize, tournamentAdvanceBudget = size, time.Minute
+	t.Cleanup(func() { tournamentSweepBatchSize, tournamentAdvanceBudget = oldSize, oldBudget })
+}
+
+// joinTournamentTestSquad 让 members 依次应邀进草稿队。邀请行直接写库:发邀要核对方的护栏副本,testStore 没接护栏;
+// 发邀本身的用例在 tournament_fence_test.go。
+func joinTournamentTestSquad(t *testing.T, s *Store, squadID, captainID uint64, members ...uint64) {
+	t.Helper()
+	ctx := context.Background()
+	var seasonID uint32
+	require.NoError(t, s.DB.QueryRowContext(ctx, "SELECT season_id FROM match_tournament_squad WHERE squad_id=?", squadID).Scan(&seasonID))
+	for _, member := range members {
+		insertPendingFixture(t, s, "match_tournament_invite", &pb.MatchTournamentInviteRecord{
+			SquadId: squadID, InviteePlayerId: member, SeasonId: seasonID, InviterPlayerId: captainID, State: 1, ExpiresMs: math.MaxInt64})
+		_, err := s.RespondTournamentInvite(ctx, member, fmt.Sprintf("队员%d", member), 1, squadID, true)
+		require.NoError(t, err)
+	}
+}
+
 // registerTournamentTestSquad 建一支 3 人战队并锁定报名;队员 ID 为 captainID+1、captainID+2。
 func registerTournamentTestSquad(t *testing.T, s *Store, squadID, captainID uint64) {
 	t.Helper()
 	ctx := context.Background()
 	_, err := s.CreateTournamentSquad(ctx, captainID, fmt.Sprintf("队长%d", captainID), 1, fmt.Sprintf("测试队%d", squadID), 1, squadID)
 	require.NoError(t, err)
-	for member := captainID + 1; member <= captainID+2; member++ {
-		_, err = s.InviteTournamentMember(ctx, captainID, member, "")
-		require.NoError(t, err)
-		_, err = s.RespondTournamentInvite(ctx, member, fmt.Sprintf("队员%d", member), 1, squadID, true)
-		require.NoError(t, err)
-	}
+	joinTournamentTestSquad(t, s, squadID, captainID, captainID+1, captainID+2)
 	view, err := s.RegisterTournamentSquad(ctx, captainID)
 	require.NoError(t, err)
 	require.Equal(t, pb.TournamentSquadState_TOURNAMENT_SQUAD_STATE_REGISTERED, view.GetState())
 }
 
 // setTournamentTestQualifierRecord 直接写海选战绩(真库夹具,省掉开打海选战斗):已打 played 场、得 points 分、胜 wins 场。
+// 名次序键与战绩同改,和海选战果的写法一致。
 func setTournamentTestQualifierRecord(t *testing.T, s *Store, squadID uint64, played, points, wins uint32) {
 	t.Helper()
-	_, err := s.DB.ExecContext(context.Background(),
-		"UPDATE match_tournament_squad SET qualifier_played=?,qualifier_points=?,qualifier_wins=? WHERE squad_id=?", played, points, wins, squadID)
+	ctx := context.Background()
+	var registeredMs, registrationStartMs, draws uint64
+	require.NoError(t, s.DB.QueryRowContext(ctx,
+		"SELECT q.registered_ms,q.qualifier_draws,s.registration_start_ms FROM match_tournament_squad q JOIN match_tournament_season s ON s.season_id=q.season_id WHERE q.squad_id=?",
+		squadID).Scan(&registeredMs, &draws, &registrationStartMs))
+	_, err := s.DB.ExecContext(ctx,
+		"UPDATE match_tournament_squad SET qualifier_played=?,qualifier_points=?,qualifier_wins=?,standings_key=? WHERE squad_id=?",
+		played, points, wins, tournament.StandingsKey(points, wins, uint32(draws), registeredMs, registrationStartMs), squadID)
 	require.NoError(t, err)
 }
 
@@ -144,6 +172,9 @@ func TestTournamentAdvanceLoneSquadGetsNoPlacement(t *testing.T) {
 	require.Equal(t, pb.TournamentStage_TOURNAMENT_STAGE_KNOCKOUT, knockout.GetStage())
 	require.Equal(t, uint32(0), knockout.GetKnockoutTeamCount())
 	require.Equal(t, uint32(0), tournamentTestFinalRank(t, s, 201))
+	require.False(t, knockout.GetCheerWindowOpen(), "没有四强可猜:不收助威")
+	_, err := s.CheerTournamentSquad(ctx, 2999, 201)
+	require.ErrorIs(t, err, ErrTournamentStageClosed)
 
 	require.NoError(t, s.AdvanceTournamentSeason(ctx, season.GetSettleStartMs(), ids))
 	settled := tournamentTestSeason(t, s, 2000)
@@ -155,7 +186,8 @@ func TestTournamentAdvanceLoneSquadGetsNoPlacement(t *testing.T) {
 
 // 海选没打满参与保底场次的队不进淘汰赛、不定名次、不发奖,哪怕积分比达标队高(策划 V1 2.2 第 3 点按「海选有效战队数 M」定规模;
 // project-vision 红线 2)。2026-12-11 之前所有已报名的队都排种子,两支一场不打的队也能靠判负分走冠亚军。
-// 积分榜上还在对阵树里的队排在最前,没进的队排在后面,客户端的晋级线才画得对。
+// 积分榜上还在对阵树里的队排在最前,客户端的晋级线才画得对;没打满的队不定名次,淘汰赛期以后不上榜(2026-12-21 起,
+// 整季可能上百万支队,榜单只按名次连号翻页),它们的状态在战队行上核对。
 func TestTournamentAdvanceSeedsOnlySquadsThatPlayedTheMinimum(t *testing.T) {
 	s := testStore(t)
 	ctx := context.Background()
@@ -181,15 +213,16 @@ func TestTournamentAdvanceSeedsOnlySquadsThatPlayedTheMinimum(t *testing.T) {
 	var order []uint64
 	for _, squad := range standings.GetStandings() {
 		order = append(order, squad.GetSquadId())
-		switch squad.GetSquadId() {
-		case shortOfGames, idle:
-			require.Equal(t, pb.TournamentSquadState_TOURNAMENT_SQUAD_STATE_ELIMINATED, squad.GetState())
-			require.Zero(t, squad.GetSeedRank())
-			require.Zero(t, squad.GetFinalRank())
-		}
 	}
-	require.Equal(t, []uint64{qualified[0], qualified[1], shortOfGames, idle}, order,
-		"对阵树里的队按种子在前;没进的队按海选积分在后,3 分的队也排在 0 分的达标队之后")
+	require.Equal(t, []uint64{qualified[0], qualified[1]}, order, "对阵树里的队按种子上榜;没打满的队不定名次、不上榜,3 分的队也不例外")
+	require.Equal(t, uint32(2), standings.GetTotalSquads())
+	for _, squadID := range []uint64{shortOfGames, idle} {
+		var state, seed, rank uint32
+		require.NoError(t, s.DB.QueryRowContext(ctx, "SELECT state,seed_rank,final_rank FROM match_tournament_squad WHERE squad_id=?", squadID).Scan(&state, &seed, &rank))
+		require.Equal(t, uint32(pb.TournamentSquadState_TOURNAMENT_SQUAD_STATE_ELIMINATED), state)
+		require.Zero(t, seed)
+		require.Zero(t, rank)
+	}
 
 	require.NoError(t, s.AdvanceTournamentSeason(ctx, season.GetSettleStartMs(), ids))
 	settled := tournamentTestSeason(t, s, 3000)
@@ -198,4 +231,55 @@ func TestTournamentAdvanceSeedsOnlySquadsThatPlayedTheMinimum(t *testing.T) {
 	require.Equal(t, uint32(2), tournamentTestFinalRank(t, s, qualified[1]))
 	require.Empty(t, tournamentTestRewardTiers(t, s, season.GetSeasonId(), shortOfGames))
 	require.Empty(t, tournamentTestRewardTiers(t, s, season.GetSeasonId(), idle))
+}
+
+// 切淘汰赛的扫尾与结算分批做(整季可能上百万支队,一个事务改不完):批量调到 2,18 支队的名次要扫好几批、结算要跨两拍,
+// 名次仍按海选名次序连号,奖励一人一份;没打满保底场次的队积分再高也不定名次。
+func TestTournamentSweepsRanksAndSettlesAcrossBatches(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	setTournamentTestBatches(t, 2)
+	const squadCount = 18
+	for i := uint64(0); i < squadCount; i++ {
+		registerTournamentTestSquad(t, s, 401+i, 4000+i*10)
+	}
+	season := tournamentTestSeason(t, s, 4000)
+	ids := tournamentTestIDs(800_000)
+	require.NoError(t, s.AdvanceTournamentSeason(ctx, season.GetQualifierStartMs(), ids))
+	// 401..417 打满 2 场、积分依次递减;418 只打 1 场、积分最高,在名次序索引里排最前。
+	for i := uint64(0); i < squadCount-1; i++ {
+		setTournamentTestQualifierRecord(t, s, 401+i, 2, uint32(40-i), 1)
+	}
+	const unqualified = uint64(418)
+	setTournamentTestQualifierRecord(t, s, unqualified, 1, 99, 1)
+	require.NoError(t, s.AdvanceTournamentSeason(ctx, season.GetKnockoutStartMs(), ids))
+
+	require.Equal(t, uint32(16), tournamentTestSeason(t, s, 4000).GetKnockoutTeamCount())
+	for i := uint64(0); i < squadCount-1; i++ {
+		var seed uint32
+		require.NoError(t, s.DB.QueryRowContext(ctx, "SELECT seed_rank FROM match_tournament_squad WHERE squad_id=?", 401+i).Scan(&seed))
+		require.Equal(t, uint32(i+1), seed, "squad %d", 401+i)
+	}
+	require.Equal(t, uint32(17), tournamentTestFinalRank(t, s, 417), "对阵树以外的达标队接着 16 往下排")
+	require.Zero(t, tournamentTestFinalRank(t, s, unqualified))
+	standings, err := s.ListTournamentStandings(ctx, season.GetSeasonId(), 4000, 1, 20)
+	require.NoError(t, err)
+	require.Equal(t, uint32(17), standings.GetTotalSquads())
+	require.Len(t, standings.GetStandings(), 17)
+	require.Equal(t, uint64(401), standings.GetStandings()[0].GetSquadId())
+	require.Equal(t, uint64(417), standings.GetStandings()[16].GetSquadId())
+
+	// 18 队 54 人、一批 2 人:成员名次奖一拍(至多 20 批)发不完,第二拍接着发完才翻 SETTLED。
+	require.NoError(t, s.AdvanceTournamentSeason(ctx, season.GetSettleStartMs(), ids))
+	require.Equal(t, pb.TournamentStage_TOURNAMENT_STAGE_KNOCKOUT, tournamentTestSeason(t, s, 4000).GetStage())
+	require.NoError(t, s.AdvanceTournamentSeason(ctx, season.GetSettleStartMs(), ids))
+	settled := tournamentTestSeason(t, s, 4000)
+	require.Equal(t, pb.TournamentStage_TOURNAMENT_STAGE_SETTLED, settled.GetStage())
+	require.Equal(t, uint64(401), settled.GetChampionSquadId(), "全部到期:种子高者晋级")
+	var rewards, players int
+	require.NoError(t, s.DB.QueryRowContext(ctx, "SELECT COUNT(*),COUNT(DISTINCT player_id) FROM match_tournament_reward WHERE season_id=? AND squad_id BETWEEN 401 AND 417",
+		season.GetSeasonId()).Scan(&rewards, &players))
+	require.Equal(t, 17*3, rewards, "17 支达标队每人一份")
+	require.Equal(t, rewards, players)
+	require.Empty(t, tournamentTestRewardTiers(t, s, season.GetSeasonId(), unqualified))
 }

@@ -28,6 +28,7 @@ import (
 	pb "proto/guild"
 
 	tablepb "shared/generated/pb/table"
+	"shared/workshard"
 
 	"guild/internal/activity"
 )
@@ -300,6 +301,20 @@ func TestTrialCounterPeriodWritable(t *testing.T) {
 			assert.LessOrEqual(t, dayCutoff, boundary, "retention=%v lead=%v:清理截止键不得越过结算的可写下界", retention, lead)
 		}
 	}
+
+	// 与进度行旧期清理的关系(deleteExpiredActivityProgress):还能结算的局,开战那一天的 05:00 就已晚于清理界限,
+	// 那天的进度行(只会在当天开战之后写)不会先被清掉,当天的胜场不会从 0 重数。逐小时推一整天,盖住切日前后。
+	for hour := range 24 {
+		now := now.Add(time.Duration(hour) * time.Hour)
+		for ago := time.Duration(0); ago <= 10*24*time.Hour; ago += time.Hour {
+			start := now.Add(-ago)
+			if !trialCounterPeriodWritable(activity.DayKey(start), uint64(now.UnixMilli())) {
+				continue
+			}
+			dayStart := time.UnixMilli(int64(activity.NextResetMs(start))).Add(-24 * time.Hour)
+			assert.True(t, dayStart.After(now.Add(-minCounterCleanupAge)), "now=%v 开战于 %v", now, start)
+		}
+	}
 }
 
 // TestActivityStatementsShape:锁定语句只做完整主键等值点操作、候选 / 视图读不带锁定子句(92-handoff §12.2 第 2 条)。
@@ -323,6 +338,9 @@ func TestActivityStatementsShape(t *testing.T) {
 	} {
 		assert.True(t, strings.HasSuffix(query, progressPK), "%s 必须以完整主键等值结尾:%s", name, query)
 	}
+	// 清旧期的候选:同一活动、比当期早、很久没人写过,三个条件少一个都会删掉还要用的行(理由见 deleteExpiredActivityProgress)。
+	assert.True(t, strings.HasSuffix(sqlSelectExpiredActivityProgressKeys,
+		"WHERE guild_id = ? AND activity_id = ? AND period_key < ? AND updated_ms < ? ORDER BY period_key LIMIT ?"), sqlSelectExpiredActivityProgressKeys)
 
 	// 历练(B6b)。点锁只许"完整主键等值 + FOR UPDATE、不带复核条件"(TiDB 的 Point_Get 快路径);
 	// 写语句以完整主键等值结尾、不带复核条件(状态在锁内读回、在 Go 里判)。
@@ -353,6 +371,21 @@ func TestActivityStatementsShape(t *testing.T) {
 		assert.NotContains(t, upper, "IGNORE", "%s:%s", name, query)
 	}
 
+	// 巡检用的两条索引以片号列打头(2026-12-22,(work_shard, state, 时间)):两条巡检读必须带「全部片号」的条件,
+	// 少了它索引首列没有等值、整条索引用不上;两条插入必须写片号列,漏写的行全落在第 0 片、写入又挤回一个末尾。
+	assert.Len(t, everyWorkShard.Args(), workshard.Shards)
+	for name, query := range map[string]string{
+		"sqlSelectOverdueTrialBattles": sqlSelectOverdueTrialBattles,
+		"sqlSelectDueTrialLaunches":    sqlSelectDueTrialLaunches,
+	} {
+		assert.Contains(t, query, " WHERE "+everyWorkShard.SQL()+" AND state", "%s:%s", name, query)
+	}
+	assert.Equal(t, workshard.Shards+3, strings.Count(sqlSelectOverdueTrialBattles, "?"), "实参:64 个片号、state、截止时刻、limit")
+	assert.Equal(t, workshard.Shards+1, strings.Count(sqlSelectDueTrialLaunches, "?"), "实参:64 个片号、limit")
+	assert.Contains(t, sqlInsertTrialBattle, ", "+workShardColumn+") VALUES (", sqlInsertTrialBattle)
+	assert.Contains(t, sqlInsertTrialLaunch, ","+workShardColumn+") VALUES(", sqlInsertTrialLaunch)
+	assert.Equal(t, strings.Count(trialBattleColumns, ",")+2, strings.Count(sqlInsertTrialBattle, "?"), "对局表插入:列清单加片号,每列一个占位符")
+
 	// 恢复器调度的两条自动提交写(2026-11-05):主键等值、只改调度列、带状态复核。它们只决定谁、何时去查,
 	// 一旦顺手改到 state / battle_id 就参与了释放判定,这里钉住。
 	for name, query := range map[string]string{
@@ -379,6 +412,7 @@ func TestActivityStatementsShape(t *testing.T) {
 	for name, query := range map[string]string{
 		"sqlSelectActivityProgress":            sqlSelectActivityProgress,
 		"sqlSelectActivityProgressKeysOfGuild": sqlSelectActivityProgressKeysOfGuild,
+		"sqlSelectExpiredActivityProgressKeys": sqlSelectExpiredActivityProgressKeys,
 		"sqlSelectActivityUsage":               sqlSelectActivityUsage,
 		"sqlSelectPendingActivityRewards":      sqlSelectPendingActivityRewards,
 		"sqlSelectRecentRejectedRewards":       sqlSelectRecentRejectedRewards,
@@ -415,11 +449,15 @@ func TestActivityLockOrderInSource(t *testing.T) {
 			// C
 			"upsertCounterWithLimit",
 			// P
-			"sqlUpsertLanternProgress", "sqlLockActivityProgress",
+			"sqlUpsertLanternProgress", "upsertActivityProgress", "sqlLockActivityProgress",
 			// 再写本事务已持有的 G / P / M
 			"sqlSetActivityFunds", "sqlLatchActivityProgress", "sqlSetActivityContribution",
 		}},
-		{"activity_repo.go", "deleteGuildActivityProgress", []string{"readActivityProgressKeys", "sqlDeleteActivityProgress"}},
+		// 旧期只在插出新一期之后清;清旧期与解散都是「普通读候选 → 逐行点删」。
+		{"activity_repo.go", "upsertActivityProgress", []string{"ExecContext", "RowsAffected", "deleteExpiredActivityProgress"}},
+		{"activity_repo.go", "deleteExpiredActivityProgress", []string{"deleteActivityProgressRows", "sqlSelectExpiredActivityProgressKeys"}},
+		{"activity_repo.go", "deleteGuildActivityProgress", []string{"deleteActivityProgressRows", "sqlSelectActivityProgressKeysOfGuild"}},
+		{"activity_repo.go", "deleteActivityProgressRows", []string{"readActivityProgressKeys", "sqlDeleteActivityProgress"}},
 		{"activity_repo.go", "deleteGuildTrialBattles", []string{"sqlSelectStartedTrialBattlesOfGuild", "sqlDeleteTrialBattle"}},
 		// 解散:G(核授权)之后的写都在 disbandLockedGuild,删角收尾的单人帮解散共用这一段。
 		{"guild_manage_repo.go", "DisbandGuild", []string{"lockGuildRow", "disbandLockedGuild"}},
@@ -427,8 +465,10 @@ func TestActivityLockOrderInSource(t *testing.T) {
 			"lockAllMembers", "sqlDeleteMember", "deleteApplicationRows",
 			"accelerateDeadlinesOnDisband", "deleteGuildActivityProgress", "deleteGuildTrialBattles", "sqlDeleteGuild",
 		}},
-		// 删角收尾:G → S → M(离帮 / 让位 / 解散)→ A → Q / C / R。
-		{"role_fence_purge.go", "PurgeRemovedRole", []string{"purgeGuildMembership", "deleteApplicationsOfPlayer", "purgePlayerRows"}},
+		// 删角收尾:G → S → M(离帮 / 让位 / 解散)→ A → 守旗槽位,提交;之后各批 Q / C / R。
+		{"role_fence_purge.go", "PurgeRemovedRole", []string{
+			"purgeGuildMembership", "deleteApplicationsOfPlayer", "deleteGarrisonOfPlayerTx", "purgePlayerRows",
+		}},
 		{"role_fence_purge.go", "purgeGuildMembership", []string{"lockGuildRow", "sqlLockPlayerState", "leaveGuildOnPurge"}},
 		{"role_fence_purge.go", "handOverGuild", []string{"lockMemberPair", "sqlUpdateMemberRole", "sqlDeleteMember", "countMembersByRole"}},
 		{"role_fence_purge.go", "disbandSoloGuild", []string{"sqlEnsurePlayerState", "disbandLockedGuild"}},
@@ -449,7 +489,7 @@ func TestActivityLockOrderInSource(t *testing.T) {
 		{"activity_repo.go", "enqueueTrialRewards", []string{"AllocateSeq", "insertAssetOp"}},
 		{"activity_repo.go", "occupyTrialCounters", []string{"upsertCounterWithLimit", "errRetryTx"}},
 		{"activity_repo.go", "grantTrialFunds", []string{
-			"sqlEnsureReunionProgress", "sqlLockActivityProgress", "sqlSetActivityFunds", "sqlSetTrialProgressCount",
+			"upsertActivityProgress", "sqlEnsureReunionProgress", "sqlLockActivityProgress", "sqlSetActivityFunds", "sqlSetTrialProgressCount",
 		}},
 		{"activity_repo.go", "creditTrialContribution", []string{"sqlSetActivityContribution"}},
 		// T:有行时先主键点锁、再点改。

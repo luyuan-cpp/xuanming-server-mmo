@@ -7,6 +7,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"match/internal/ranked"
+
 	battlepb "proto/battle"
 )
 
@@ -55,44 +57,14 @@ const (
 	StatePublished uint32 = 2
 )
 
-// IsAllowedPresetSkill 校验残局禁招是否为 0 或属于当前选定人宠预设携带的技能。
-func IsAllowedPresetSkill(charPresetID, petPresetID, skillID uint32) bool {
-	if skillID == 0 {
-		return true
-	}
-	switch charPresetID {
-	case 101:
-		if skillID == 10002 || skillID == 10039 || skillID == 10025 || skillID == 10035 {
-			return true
-		}
-	case 102:
-		if skillID == 10006 || skillID == 10020 || skillID == 10034 || skillID == 10041 {
-			return true
-		}
-	case 103:
-		if skillID == 10010 || skillID == 10033 || skillID == 10040 || skillID == 10026 {
-			return true
-		}
-	}
-	switch petPresetID {
-	case 201:
-		return skillID == 10002 || skillID == 10018 || skillID == 10016 || skillID == 13005
-	case 202:
-		return skillID == 10006 || skillID == 10019 || skillID == 10034 || skillID == 13006
-	case 203:
-		return skillID == 10014 || skillID == 10010 || skillID == 11006 || skillID == 11005
-	default:
-		return false
-	}
-}
-
 var (
 	ErrSpecInvalid = errors.New("tactical puzzle spec invalid")
 	ErrTextInvalid = errors.New("tactical puzzle text invalid")
 )
 
 // ValidateSpec 强校验残局题面全部白名单参数，与 C++ tactical_puzzle_rules.h 逐项同源。
-func ValidateSpec(spec *battlepb.TacticalPuzzleSpec) error {
+// 禁招（0 = 不禁）只能选所选人宠预设带着的技能，按现行论剑目录（RankedPreset 表）查，不另抄名单。
+func ValidateSpec(spec *battlepb.TacticalPuzzleSpec, presets *ranked.Catalog) error {
 	if spec == nil {
 		return ErrSpecInvalid
 	}
@@ -125,7 +97,8 @@ func ValidateSpec(spec *battlepb.TacticalPuzzleSpec) error {
 	if leyline < 0 || leyline > 5 {
 		return ErrSpecInvalid
 	}
-	if !IsAllowedPresetSkill(spec.GetCharacterPresetId(), spec.GetPetPresetId(), spec.GetBannedSkillId()) {
+	if banned := spec.GetBannedSkillId(); banned != 0 &&
+		!presets.PresetCarriesSkill(spec.GetCharacterPresetId(), banned) && !presets.PresetCarriesSkill(pet, banned) {
 		return ErrSpecInvalid
 	}
 	enemies := spec.GetEnemies()

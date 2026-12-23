@@ -239,9 +239,10 @@ func (r *tournamentSmokeRun) claimRewards(step string, bot *teamSmokeBot, season
 }
 
 // launch 让两名队长先后发 StartTournamentMatch(matchID 为 0 是海选挂单 / 配对),返回成局的 battle_id 与发起前
-// 每名参战者的留底下标(下标与 fighters 对齐)。先发的只挂单或备战,后发的凑齐双方即成局。成局失败时服务端把对局退回
-// 可重开的状态、回 kMatchTournamentMatchNotReady(多半是上一局的战斗锁还没释放),在 teamSmokeSettleTimeout 内两人整轮重发;
-// 其它结局立即失败。
+// 每名参战者的留底下标(下标与 fighters 对齐)。先发的只挂单或备战,后发的凑齐双方即成局。
+// 两种回码在 teamSmokeSettleTimeout 内两人整轮重发,其它结局立即失败:
+//   - kTeamMemberNotReady:阵容里有人此刻不能开战,多半是上一局的票还没随终局释放(match 开局前按探测与票筛人);
+//   - kMatchTournamentMatchNotReady:成局失败,服务端已按就绪时刻把对局退回可重开的状态。
 func (r *tournamentSmokeRun) launch(step string, matchID uint64, first, second *teamSmokeBot, fighters []*teamSmokeBot) (uint64, []int) {
 	deadline := time.Now().Add(teamSmokeSettleTimeout)
 	for {
@@ -269,7 +270,7 @@ func (r *tournamentSmokeRun) launch(step string, matchID uint64, first, second *
 				break
 			}
 		}
-		if lastTip != tipTournamentMatchNotReady || !time.Now().Before(deadline) {
+		if (lastTip != tipTournamentMatchNotReady && lastTip != tipTeamMemberNotReady) || !time.Now().Before(deadline) {
 			r.fail(step, "no battle formed for match_id=%d: %s; match logs launch failures as \"[tournament] launchTournamentSpec failed\"",
 				matchID, strings.Join(replies, "; "))
 		}

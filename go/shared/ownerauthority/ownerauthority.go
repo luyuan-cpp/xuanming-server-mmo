@@ -65,14 +65,17 @@ CREATE TABLE IF NOT EXISTS owner_transition_log (
     detail        VARCHAR(512)    NOT NULL DEFAULT '',
     created_at_ms BIGINT          NOT NULL,
     PRIMARY KEY (id),
-    KEY idx_player_epoch (player_id, owner_epoch),
-    KEY idx_created_at (created_at_ms)
+    KEY idx_player_epoch (player_id, owner_epoch)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 `
 
 // DDLTiDB 是 TiDB 上的建表语句。owner_record 的主键和别的表一样聚簇:player_id 是发号器打散过的 ID,用不着按行号打散
 // (2026-12-11 去掉 NONCLUSTERED 与 SHARD_ROW_ID_BITS / PRE_SPLIT_REGIONS,docs/design/horizontal-scale-logical-db.md §8.6)。
 // 三张表都显式写聚簇:这份语句由运维重放,不经本仓钉了会话变量的迁移连接,不能看集群的全局默认值。
+//
+// owner_transition_log 每次归属切换(上线、下线、跨实例换图)写一行,保留 90 天由库的 TTL 删(created_at 由库写缺省值,写入语句不带它)。
+// 2026-12-22 之前靠一条 (created_at_ms) 索引「供保留期清理」,可清理从来没有实现:表只增不减,全服的写入还都落在这条纯时间索引的末尾。
+// TTL 按主键分段扫,不需要时间索引。MySQL 没有 TTL,只用于本地开发,不清。
 const DDLTiDB = `
 CREATE TABLE IF NOT EXISTS owner_record (
     player_id          BIGINT UNSIGNED NOT NULL,
@@ -108,10 +111,11 @@ CREATE TABLE IF NOT EXISTS owner_transition_log (
     action        VARCHAR(32)     NOT NULL,
     detail        VARCHAR(512)    NOT NULL DEFAULT '',
     created_at_ms BIGINT          NOT NULL,
+    created_at    DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     PRIMARY KEY (id) /*T![clustered_index] CLUSTERED */,
-    KEY idx_player_epoch (player_id, owner_epoch),
-    KEY idx_created_at (created_at_ms)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+    KEY idx_player_epoch (player_id, owner_epoch)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin
+/*T![ttl] TTL=created_at + INTERVAL 90 DAY */ /*T![ttl] TTL_ENABLE='ON' */ /*T![ttl] TTL_JOB_INTERVAL='24h' */;
 `
 
 // OwnerType classifies the active authority domain owning a player.
@@ -284,6 +288,9 @@ func OpenStrongDB(ctx context.Context, dsn, expectedDatabase, backendRaw string,
 	cfg.Params["autocommit"] = "1"
 	cfg.Params["transaction_isolation"] = "'READ-COMMITTED'"
 	cfg.Params["sql_mode"] = "'STRICT_TRANS_TABLES'"
+	// 一条语句一次往返,字符集钉死为 utf8mb4;理由见 authoritysql 的 poolConfig 与 pin。
+	cfg.InterpolateParams = true
+	cfg.Params["character_set_client"] = "utf8mb4"
 	if backend == authoritysql.BackendTiDB {
 		cfg.Params["tidb_snapshot"] = "''"
 		cfg.Params["tidb_read_consistency"] = "'strict'"
@@ -350,7 +357,14 @@ func VerifySchema(ctx context.Context, db *sql.DB) error {
 	if err := db.QueryRowContext(ctx, "SELECT DATABASE()").Scan(&schema); err != nil {
 		return fmt.Errorf("ownerauthority read current database: %w", err)
 	}
-	return authoritysql.RequireClusteredPrimaryKeys(ctx, db, schema, ownerTables)
+	if err := authoritysql.RequireClusteredPrimaryKeys(ctx, db, schema, ownerTables); err != nil {
+		// db 在这里不为空,ErrWriterDenied 只剩库名不是纯标识符一种来源;原样回的话文案说的是写者资格,会把排查引偏。
+		if errors.Is(err, authoritysql.ErrWriterDenied) {
+			return fmt.Errorf("ownerauthority database name %q must be 1-64 ASCII letters, digits or underscores", schema)
+		}
+		return err
+	}
+	return nil
 }
 
 // Query reads the authoritative owner_record row for playerID.
@@ -371,7 +385,24 @@ func (s *Store) Query(ctx context.Context, playerID uint64) (OwnerRecord, bool, 
 // BeginTransition atomically checks expect_epoch, source_revision monotonicity,
 // and outgoing instance lease barrier in a single transaction (lock order:
 // owner_record FOR UPDATE -> owner_instance_lease FOR UPDATE).
+//
+// 玩家第一次定归属时还没有这一行,读已提交下 FOR UPDATE 锁不住不存在的行:两个副本会都看到「没有」。
+// 所以没有行时只插不改,后插的那个撞主键、整笔重来一遍,这回锁得住,按先插的那条判代次。
 func (s *Store) BeginTransition(ctx context.Context, req BeginRequest) (OwnerRecord, error) {
+	rec, err := s.beginTransitionOnce(ctx, req)
+	if insertedByOther(err) {
+		return s.beginTransitionOnce(ctx, req)
+	}
+	return rec, err
+}
+
+// insertedByOther:这一行刚被别的副本先插上了。
+func insertedByOther(err error) bool {
+	var dup *mysql.MySQLError
+	return errors.As(err, &dup) && dup.Number == 1062
+}
+
+func (s *Store) beginTransitionOnce(ctx context.Context, req BeginRequest) (OwnerRecord, error) {
 	if req.PlayerID == 0 || (req.TargetType != OwnerHub && req.TargetType != OwnerInstance) || !req.Target.Complete() {
 		return OwnerRecord{}, ErrInvalidOperation
 	}
@@ -472,11 +503,12 @@ func (s *Store) BeginTransition(ctx context.Context, req BeginRequest) (OwnerRec
 		UpdatedAtMs:      nowMs,
 	}
 
-	if _, err := tx.ExecContext(ctx,
-		`INSERT INTO owner_record (
+	write := `INSERT INTO owner_record (
 		    player_id, owner_epoch, owner_type, phase, pod_name, instance_uid, instance_epoch,
 		    assignment_id, release_track, operation_id, admit_not_before_ms, source_revision, updated_at_ms
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+	if found {
+		write += `
 		ON DUPLICATE KEY UPDATE
 		    owner_epoch = VALUES(owner_epoch),
 		    owner_type = VALUES(owner_type),
@@ -489,7 +521,9 @@ func (s *Store) BeginTransition(ctx context.Context, req BeginRequest) (OwnerRec
 		    operation_id = VALUES(operation_id),
 		    admit_not_before_ms = VALUES(admit_not_before_ms),
 		    source_revision = VALUES(source_revision),
-		    updated_at_ms = VALUES(updated_at_ms)`,
+		    updated_at_ms = VALUES(updated_at_ms)`
+	}
+	if _, err := tx.ExecContext(ctx, write,
 		next.PlayerID, next.OwnerEpoch, int8(next.OwnerType), int8(next.Phase),
 		next.Target.PodName, next.Target.InstanceUID, next.Target.InstanceEpoch,
 		next.Target.AssignmentID, next.Target.ReleaseTrack, next.OperationID,
@@ -562,7 +596,17 @@ func (s *Store) Admit(ctx context.Context, req AdmitRequest) (OwnerRecord, error
 }
 
 // RenewInstanceLease extends a runtime node's lease deadline, clamped at MaxLeaseSeconds.
+//
+// 一个 pod 名第一次续租时还没有这一行,做法同 BeginTransition:只插不改,撞主键就重来一遍,按先插的那条判代次。
 func (s *Store) RenewInstanceLease(ctx context.Context, req RenewLeaseRequest) (int64, error) {
+	deadline, err := s.renewInstanceLeaseOnce(ctx, req)
+	if insertedByOther(err) {
+		return s.renewInstanceLeaseOnce(ctx, req)
+	}
+	return deadline, err
+}
+
+func (s *Store) renewInstanceLeaseOnce(ctx context.Context, req RenewLeaseRequest) (int64, error) {
 	if req.PodName == "" || req.InstanceUID == "" || req.InstanceEpoch == 0 || req.LeaseSeconds <= 0 {
 		return 0, ErrInvalidOperation
 	}
@@ -590,7 +634,15 @@ func (s *Store) RenewInstanceLease(ctx context.Context, req RenewLeaseRequest) (
 	if qerr != nil && !errors.Is(qerr, sql.ErrNoRows) {
 		return 0, fmt.Errorf("ownerauthority lock lease for renew: %w", qerr)
 	}
+	write := `INSERT INTO owner_instance_lease (pod_name, instance_uid, instance_epoch, lease_deadline_ms, updated_at_ms)
+		 VALUES (?, ?, ?, ?, ?)`
 	if qerr == nil {
+		write += `
+		 ON DUPLICATE KEY UPDATE
+		     instance_uid = VALUES(instance_uid),
+		     instance_epoch = VALUES(instance_epoch),
+		     lease_deadline_ms = VALUES(lease_deadline_ms),
+		     updated_at_ms = VALUES(updated_at_ms)`
 		if curUID == req.InstanceUID {
 			if req.InstanceEpoch < curEpoch || (req.InstanceEpoch == curEpoch && newDeadline < curDeadline) {
 				return 0, ErrLeaseRegressed
@@ -600,14 +652,7 @@ func (s *Store) RenewInstanceLease(ctx context.Context, req RenewLeaseRequest) (
 		}
 	}
 
-	if _, err := tx.ExecContext(ctx,
-		`INSERT INTO owner_instance_lease (pod_name, instance_uid, instance_epoch, lease_deadline_ms, updated_at_ms)
-		 VALUES (?, ?, ?, ?, ?)
-		 ON DUPLICATE KEY UPDATE
-		     instance_uid = VALUES(instance_uid),
-		     instance_epoch = VALUES(instance_epoch),
-		     lease_deadline_ms = VALUES(lease_deadline_ms),
-		     updated_at_ms = VALUES(updated_at_ms)`,
+	if _, err := tx.ExecContext(ctx, write,
 		req.PodName, req.InstanceUID, req.InstanceEpoch, newDeadline, nowMs); err != nil {
 		return 0, fmt.Errorf("ownerauthority upsert lease: %w", err)
 	}

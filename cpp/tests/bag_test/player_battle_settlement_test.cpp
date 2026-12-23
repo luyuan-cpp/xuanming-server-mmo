@@ -3110,6 +3110,25 @@ TEST_F(PlayerBattleSettlementTest, PrepareRejectedWhileLeavingThisNode) {
     }
 }
 
+// 换了客户端来复用实体、认领还没有结论(实体与待入场条目并存):他正在重新登录,回故障码,谁也不怪。
+// 旧客户端留下的退出与断线标志不算数:按它会回业务码,所以这条排在「正在离开」之前。
+TEST_F(PlayerBattleSettlementTest, PrepareDuringAReloginClaimIsNotBlamedOnThePlayer) {
+    PlayerLifecycleSystem::GetPendingEnterMap()[playerId] = PlayerEnterContext{};
+    EXPECT_TRUE(PlayerLifecycleSystem::IsReuseClaimPending(playerId));
+    for (const bool exitOfTheDroppedClient : {false, true}) {
+        if (exitOfTheDroppedClient) {
+            tlsEcs.actorRegistry.emplace<UnregisterPlayer>(player);
+            tlsEcs.actorRegistry.emplace<PlayerExitIntentComp>(player).clientDisconnected = true;
+        }
+        PrepareBattleResponse response;
+        PlayerBattleSystem::PrepareBattle(MakePrepareRequest(playerId, 812), response);
+        EXPECT_EQ(response.error_message().id(), kEntityIsNull) << "exit_of_the_dropped_client=" << exitOfTheDroppedClient;
+        EXPECT_FALSE(response.has_snapshot());
+        EXPECT_FALSE(tlsEcs.actorRegistry.any_of<InBattleComp>(player));
+    }
+    PlayerLifecycleSystem::GetPendingEnterMap().erase(playerId);
+}
+
 // 在途槽过了 TTL(应答与失败通知都没来),或时钟回拨(sent_at_ms 在未来):与发送侧闸同一个判据,
 // 不再挡备战 —— 丢一条应答不能把玩家长期挡在战斗之外。
 TEST_F(PlayerBattleSettlementTest, PrepareNotBlockedByExpiredSceneChangeSlot) {
@@ -3839,6 +3858,78 @@ TEST_F(PlayerBattleSettlementTest, SnapshotBuffRoundsFollowTheRemainingTime) {
     ASSERT_EQ(1, snapshot.buffs_size()) << "已到点的不带";
     EXPECT_EQ(1u, snapshot.buffs(0).buff_id());
     EXPECT_EQ(1u, snapshot.buffs(0).remain_rounds()) << "还剩不到 5 秒折 1 回合,不按表里的 12 秒折 2 回合";
+}
+
+// 帮战守旗阵抓拍(docs/planning/guild-play-v2-implementation-plan.md「守旗阵按成员真实养成登记」):只读 —— 不挂冻结、不建道具预留、
+// 实体上的血蓝与背包一点不动;快照只留养成:满血满蓝,不带路由、参战 buff、战斗道具、捕捉格与配表指纹,托管守方。
+// 不在本节点、没有活会话的回拒绝原因,不填快照。
+TEST_F(PlayerBattleSettlementTest, GarrisonSnapshotKeepsOnlyTheBuildAndChangesNothing) {
+    BuffTableManager::Instance().Load();
+    ItemTableManager::Instance().Load();
+    auto& registry = tlsEcs.actorRegistry;
+    registry.emplace<LevelComp>(player).set_level(30);
+    registry.emplace<PlayerUint32Comp>(player);
+    registry.emplace<PlayerProfileComp>(player);
+    registry.emplace<PlayerSkillListComp>(player);
+    registry.emplace<PlayerPetComp>(player);
+    BindSnapshotSession(player);
+    auto& bags = registry.emplace<PlayerBagsComp>(player);
+    for (auto& bag : bags.bags) bag.SetPlayerGuid(Guid{playerId});
+    bags.bags[kInventory].SetCapacityForRestore(20);
+    bags.bags[kInventory].InsertItemForRestore((uint64_t{1} << 60) + 9711, 10, /*stackSize=*/5, /*pos=*/0);
+    BuffEntry buff;
+    buff.buffPb.set_buff_id(1);
+    buff.buffPb.set_buff_table_id(11103);
+    buff.buffPb.set_layer(1);
+    buff.expireAtMs = TimeSystem::NowMillisecondsUTC() + 5000;
+    registry.emplace<BuffListComp>(player).emplace(1, std::move(buff));
+    registry.get<BaseAttributesComp>(player).set_health(40);  // 夹具的上限是 100 / 50
+    registry.get<BaseAttributesComp>(player).set_mana(10);
+
+    // 夹具前提:同一份输入组出来的普通快照确实带着这些场外状态。
+    BattlePlayerSnapshot full;
+    uint32_t errorTipId = kSuccess;
+    ASSERT_TRUE(PlayerBattleSettlementTestAccess::Snapshot(player, full, errorTipId)) << "tip " << errorTipId;
+    ASSERT_EQ(1, full.items_size());
+    ASSERT_EQ(1, full.buffs_size());
+    ASSERT_TRUE(full.has_routing());
+    ASSERT_EQ(40u, full.base_attributes().health());
+
+    CaptureGarrisonSnapshotRequest request;
+    request.set_player_id(playerId);
+    CaptureGarrisonSnapshotResponse response;
+    PlayerBattleSystem::CaptureGarrisonSnapshot(request, response);
+    ASSERT_EQ(0u, response.error_message().id());
+    const auto& snapshot = response.snapshot();
+    EXPECT_EQ(playerId, snapshot.player_id());
+    EXPECT_EQ(30u, snapshot.level());
+    EXPECT_EQ(100u, snapshot.base_attributes().health()) << "满血";
+    EXPECT_EQ(50u, snapshot.base_attributes().mana()) << "满蓝";
+    EXPECT_EQ(0, snapshot.items_size());
+    EXPECT_EQ(0, snapshot.buffs_size());
+    EXPECT_FALSE(snapshot.has_routing());
+    EXPECT_TRUE(snapshot.table_fingerprint().empty()) << "存下来的旧指纹会让配表更新后的攻旗局被 battle 拒开";
+    EXPECT_EQ(0u, snapshot.pet_capture_slots());
+    EXPECT_TRUE(snapshot.ai_controlled());
+    EXPECT_EQ(1u, snapshot.team_index());
+
+    EXPECT_FALSE(registry.any_of<InBattleComp>(player)) << "只读:不冻结";
+    EXPECT_FALSE(registry.any_of<PlayerItemHoldComp>(player)) << "只读:不建道具预留";
+    EXPECT_EQ(40u, registry.get<BaseAttributesComp>(player).health()) << "实体上的血蓝不动";
+    EXPECT_EQ(1u, registry.get<BuffListComp>(player).size());
+
+    CaptureGarrisonSnapshotRequest absent;
+    absent.set_player_id(playerId + 1000000);
+    CaptureGarrisonSnapshotResponse absentResponse;
+    PlayerBattleSystem::CaptureGarrisonSnapshot(absent, absentResponse);
+    EXPECT_EQ(kEntityIsNull, absentResponse.error_message().id()) << "不在本节点";
+    EXPECT_FALSE(absentResponse.has_snapshot());
+
+    registry.get<PlayerSessionSnapshotComp>(player).set_gate_session_id(0);
+    CaptureGarrisonSnapshotResponse offlineResponse;
+    PlayerBattleSystem::CaptureGarrisonSnapshot(request, offlineResponse);
+    EXPECT_EQ(kFeatureUnavailable, offlineResponse.error_message().id()) << "没有活会话";
+    EXPECT_FALSE(offlineResponse.has_snapshot());
 }
 
 // 匹配成局时没有活会话的人要在挂冻结、占道具、扣银两之前就拒掉:放进去的话 battle 会拒绝整局建房,而开局原件已经落库,

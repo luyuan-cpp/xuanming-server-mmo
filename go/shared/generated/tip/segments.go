@@ -28,7 +28,7 @@ type Segment struct {
 // Segments 按 Base 升序,段两两不重叠(由导表器生成期自检保证)。
 var Segments = []Segment{
 	{Domain: "common", Group: "common_error", Base: 1000, Width: 1000, Lo: 1000, Hi: 1018, Count: 19},
-	{Domain: "login", Group: "login_error", Base: 2000, Width: 1000, Lo: 2000, Hi: 2061, Count: 62},
+	{Domain: "login", Group: "login_error", Base: 2000, Width: 1000, Lo: 2000, Hi: 2063, Count: 64},
 	{Domain: "scene", Group: "scene_error", Base: 3000, Width: 1000, Lo: 3000, Hi: 3030, Count: 31},
 	{Domain: "team", Group: "team_error", Base: 4000, Width: 1000, Lo: 4000, Hi: 4034, Count: 35},
 	{Domain: "mission", Group: "mission_error", Base: 5000, Width: 1000, Lo: 5000, Hi: 5006, Count: 7},
@@ -50,7 +50,7 @@ var Segments = []Segment{
 	{Domain: "attribute", Group: "attribute_error", Base: 25000, Width: 1000, Lo: 25000, Hi: 25014, Count: 15},
 	{Domain: "pet", Group: "pet_error", Base: 26000, Width: 1000, Lo: 26000, Hi: 26026, Count: 27},
 	{Domain: "asset", Group: "asset_error", Base: 27000, Width: 1000, Lo: 27000, Hi: 27008, Count: 9},
-	{Domain: "equip", Group: "equip_error", Base: 28000, Width: 1000, Lo: 28000, Hi: 28038, Count: 39},
+	{Domain: "equip", Group: "equip_error", Base: 28000, Width: 1000, Lo: 28000, Hi: 28039, Count: 40},
 	{Domain: "player_inbox", Group: "player_inbox_error", Base: 29000, Width: 1000, Lo: 29000, Hi: 29015, Count: 16},
 	{Domain: "mystery_merchant", Group: "mystery_merchant_error", Base: 30000, Width: 1000, Lo: 30000, Hi: 30011, Count: 12},
 	{Domain: "payment", Group: "payment_error", Base: 31000, Width: 1000, Lo: 31000, Hi: 31012, Count: 13},

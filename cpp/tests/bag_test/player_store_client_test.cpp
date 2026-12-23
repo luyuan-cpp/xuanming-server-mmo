@@ -1729,6 +1729,46 @@ TEST(PlayerStoreClientTest, HeldSnapshotIsDroppedWhenTheClaimIsRefused)
     EXPECT_EQ(kPlayer, f.settled.back());
 }
 
+// 等认领期间实体被丢弃(别处已有更新的状态):压着的快照作废,认领成功后一笔都不发。
+// 留着的话它带的是认领的代次,写权行拦不住,会盖掉认领刚读出来的内容。
+TEST(PlayerStoreClientTest, DroppedHeldSnapshotIsNotSentAfterTheClaim)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    ASSERT_TRUE(client.Seed(kPlayer, 1, kEpoch, 5, Rows("h0")));
+    f.claimEpoch = kEpoch + 2;
+    client.RequestClaim(kPlayer);
+    std::optional<PlayerStoreClient::SaveResult> outcome;
+    client.Submit(kPlayer, Rows("h1"), {}, [&outcome](const PlayerStoreClient::SaveResult &result) { outcome = result; });
+
+    client.DropSaveHeldForClaim(kPlayer);
+
+    ASSERT_TRUE(outcome.has_value());
+    EXPECT_TRUE(outcome->superseded);
+    EXPECT_FALSE(client.HasUnsettled(kPlayer));
+    EXPECT_TRUE(client.HasPendingClaim(kPlayer)) << "认领不受影响";
+    f.ReplyClaimed(1, kEpoch + 2, 9, Rows("elsewhere"));
+    ASSERT_EQ(1u, f.claimed.size());
+    EXPECT_EQ(playerstore::LOAD_AND_CLAIM_CLAIMED, f.claimed.front().second);
+    EXPECT_TRUE(f.sent.empty());
+}
+
+// 只管为认领压着的:没有认领在途时,排在在途后面的快照照常发。
+TEST(PlayerStoreClientTest, DropSaveHeldForClaimLeavesAQueuedSnapshotAlone)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    ASSERT_TRUE(client.Seed(kPlayer, 1, kEpoch, 5, Rows("h0")));
+    client.Submit(kPlayer, Rows("h1"), {}, nullptr);
+    client.Submit(kPlayer, Rows("h2"), {}, nullptr);
+
+    client.DropSaveHeldForClaim(kPlayer);
+
+    f.Reply(playerstore::SAVE_PLAYER_COMMITTED);
+    ASSERT_EQ(1u, f.sent.size());
+    EXPECT_EQ("h2", PayloadOf(f.sent.front().request, kCharacter));
+}
+
 // 认领没有结论:压着的快照照常发,代次仍是播种时的,由它的结局核对写权。
 TEST(PlayerStoreClientTest, HeldSnapshotIsSentWhenTheClaimEndsWithoutAConclusion)
 {

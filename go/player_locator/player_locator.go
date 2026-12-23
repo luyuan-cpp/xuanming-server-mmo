@@ -32,9 +32,9 @@ import (
 	"shared/shutdownbudget"
 )
 
-var configFile = flag.String("f", "etc/player_locator.yaml", "config file path")
+var configFile = flag.String("f", "etc/player_locator.yaml", "the config file")
 
-var showVersion = flag.Bool("version", false, "打印版本信息并退出")
+var showVersion = flag.Bool("version", false, "print version and exit")
 
 const nodeType = uint32(proto_common.ENodeType_PlayerLocatorNodeService)
 

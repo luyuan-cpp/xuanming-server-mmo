@@ -42,7 +42,7 @@ func isTransientEnterSceneRejection(code uint32) bool {
 //     上限由客户端定:它等进场通知 60 秒(GameClient.SceneEntryTimeoutSec),这 25 秒加最后一次 RPC
 //     (SceneManagerRpc.Timeout 13.5 秒)仍在 60 秒以内。这几个数的大小关系由 enter_scene_retry_test.go 钉住。
 //     比 25 秒还长的照旧落到 3023:scene_manager 把屏障配得更长,持有节点的存盘卡住,或节点崩溃而它的 etcd 租约
-//     (NodeTTLSeconds,180 秒)还没到期 —— 那段时间 scene_manager 不能认定节点已死。
+//     (NodeTTLSeconds,60 秒)还没到期 —— 那段时间 scene_manager 不能认定节点已死。
 //   - 第一次等 200 毫秒,逐次加倍,封顶 2 秒,每次再随机缩短(enterGameRetryWait)。平常的清理、15 / 19 与正常交接的 18
 //     一两秒内就过去;屏障要等到它结束。
 var (

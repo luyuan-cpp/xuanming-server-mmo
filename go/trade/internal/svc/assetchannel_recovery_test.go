@@ -194,7 +194,7 @@ func TestMaintenanceLeaderKeyAndID(t *testing.T) {
 
 // TestStartAssetOpCleanupRejectsNilDB:没有连接池时拒绝装配(调用方据此拒启),而不是起一个必然 panic 的 goroutine。
 func TestStartAssetOpCleanupRejectsNilDB(t *testing.T) {
-	if stop, err := StartAssetOpCleanup(nil, recoveryDefaults(), nil); err == nil || stop != nil {
+	if stop, err := StartAssetOpCleanup(nil, recoveryDefaults(), false, nil); err == nil || stop != nil {
 		t.Errorf("nil 连接池 = (stop!=nil:%v, %v), want 报错且不返回 stop", stop != nil, err)
 	}
 }
@@ -209,7 +209,7 @@ func TestStartAssetOpCleanupStopWaits(t *testing.T) {
 	t.Cleanup(func() { _ = db.Close() })
 	c := recoveryDefaults()
 	c.CleanupIntervalMinutes = 1440
-	stop, err := StartAssetOpCleanup(db, c, nil)
+	stop, err := StartAssetOpCleanup(db, c, false, nil)
 	if err != nil {
 		t.Fatalf("StartAssetOpCleanup: %v", err)
 	}
@@ -253,7 +253,7 @@ func TestStartAssetOpCleanupWithSourceMarksLiveness(t *testing.T) {
 	c := recoveryDefaults()
 	c.CleanupIntervalMinutes = 1440
 	data.CleanupLive.Stop()
-	stop, err := StartAssetOpCleanup(db, c, nil, drainproof.New())
+	stop, err := StartAssetOpCleanup(db, c, false, nil, drainproof.New())
 	if err != nil {
 		t.Fatalf("StartAssetOpCleanup: %v", err)
 	}

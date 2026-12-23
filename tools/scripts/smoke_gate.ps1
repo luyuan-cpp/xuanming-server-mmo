@@ -1,13 +1,15 @@
 #Requires -Version 7.0
 <#
 .SYNOPSIS
-    一键冒烟门禁:起服 → 确认没有服务被跳过或退出 → 依次跑全部机器人冒烟场景 → 扫本次各进程日志 → 退出码 0 = 全过。
+    一键冒烟门禁:确认程序是现在的源码编的 → 起服 → 确认没有服务被跳过或退出 → 依次跑全部机器人冒烟场景
+    → 扫本次各进程日志(判红的行、反复变慢的接口)→ 退出码 0 = 全过。
 .DESCRIPTION
     设计、判红条件、白名单与没覆盖的接口:docs/design/smoke-only-defect-gates.md 第 7 节 B。
     用法(仓库根目录,不带参数):
         pwsh -NoProfile -File tools/scripts/smoke_gate.ps1
-    只面向本机回环环境。起服复用 start_game.ps1(默认 1 / 2 / 3 三个区),已在运行的进程会被它原样复用,
-    所以改过代码之后要先跑 build_and_start_game.ps1(它会先停服再编译),再跑本脚本。
+    只面向本机回环环境。起服复用 start_game.ps1(默认 1 / 2 / 3 三个区),已在运行的进程会被它原样复用。
+    改过代码之后要先跑 build_and_start_game.ps1(它会先停服再编译),再跑本脚本;忘了的话本脚本在起服之前就停下,
+    并指出哪份源码比程序新。
     日志判红看的是各进程自启动以来的整份日志:复用了早先启动的进程时,早先留下的 panic 之类同样判红。
     输出目录:run/logs/smoke-gate/<时间戳>/(起服输出、robot 编译输出、每个场景的输出、summary.txt)。
 
@@ -55,10 +57,15 @@ function Update-ExitedInstances([string]$Moment) {
 }
 
 try {
-    # ---- 0. 场景清单是否完整 ----
+    # ---- 0. 场景清单是否完整;程序是不是现在的源码编的 ----
     $unclassified = @(Get-SmokeGateUnclassifiedScenarioConfigs -RobotEtcDir (Join-Path $robotDir 'etc'))
     foreach ($config in $unclassified) {
         $redReasons.Add("robot/etc/$config is in neither the run list nor the excluded list of tools/scripts/lib/smoke_gate.ps1")
+    }
+    # 程序比源码旧就不往下跑:二十多分钟跑出来的是上一版的结论。
+    $staleBinaries = @(Get-SmokeGateStaleBinaries -RepoRoot $repoRoot)
+    if ($staleBinaries.Count -gt 0) {
+        throw "server binaries do not match the current source, run tools/scripts/build_and_start_game.ps1 first ($($staleBinaries -join '; '))"
     }
 
     # ---- 1. 起服:复用 start_game.ps1,不重写启动逻辑 ----
@@ -149,7 +156,7 @@ try {
             # robot 从 robot/ 目录跑(配置里的 table_dir 是相对路径)。
             $configArgument = "etc/$config"
             if ($config -eq 'guild_smoke.yaml') {
-                # 活动段的个人次数按游戏日记:每次换四个新账号,同一天才能跑多次(见 New-SmokeGateGuildSmokeConfigText)。
+                # 捐献和活动的个人次数按游戏日记:每次换新账号,同一天才能跑多次(见 New-SmokeGateGuildSmokeConfigText)。
                 # 标记用秒级时间戳就够(一次门禁要跑几分钟),账号名也比毫秒级短三位。
                 $configArgument = Join-Path $gateDir 'guild_smoke.yaml'
                 $derivedText = New-SmokeGateGuildSmokeConfigText -BaseText (Get-Content -LiteralPath (Join-Path $robotDir "etc/$config") -Raw) `
@@ -191,6 +198,7 @@ try {
         $scannedFiles = 0
         $redLineTotal = 0
         $whitelistedTotals = @{}
+        $slowRpcTotals = @{}
         foreach ($instance in $trackedInstances) {
             foreach ($logPath in $instance.LogPaths) {
                 if (-not (Test-Path -LiteralPath $logPath)) {
@@ -202,13 +210,19 @@ try {
                 foreach ($entry in $scan.WhitelistedCounts.GetEnumerator()) {
                     $whitelistedTotals[$entry.Key] = [int]$whitelistedTotals[$entry.Key] + $entry.Value
                 }
-                # 同一条规则在同一份日志里只进一次汇总(带行数与第一处),全部命中行看日志本身。
-                foreach ($group in @($scan.RedLines | Group-Object RuleId)) {
+                foreach ($entry in $scan.SlowRpcCounts.GetEnumerator()) {
+                    $slowRpcTotals[$entry.Key] = [int]$slowRpcTotals[$entry.Key] + $entry.Value
+                }
+                # 同一条规则(兜底规则按错误种类)在同一份日志里只进一次汇总(带行数与第一处),全部命中行看日志本身。
+                foreach ($group in @($scan.RedLines | Group-Object RuleId, Kind)) {
                     $first = $group.Group[0]
                     $redLineTotal += $group.Count
                     $redReasons.Add("log $([IO.Path]::GetFileName($logPath)): $($group.Count) line(s) match $($first.RuleId) ($($first.Reason)); first at line $($first.LineNumber): $($first.Text)")
                 }
             }
+        }
+        foreach ($slowRpc in @(Get-SmokeGateRepeatedlySlowRpcs -Counts $slowRpcTotals)) {
+            $redReasons.Add("slow RPC: $($slowRpc.Method) took 500 ms or more $($slowRpc.Count) times; see the rpc_slow lines of that service")
         }
         $whitelistedText = if ($whitelistedTotals.Count) { ($whitelistedTotals.GetEnumerator() | Sort-Object Key | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ', ' } else { 'none' }
         $logSummary = "$scannedFiles files scanned, $redLineTotal red line(s); whitelisted noise lines: $whitelistedText"

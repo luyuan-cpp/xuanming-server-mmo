@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""帮战灵脉守卫的配表补丁(docs/design/localization-ui-text-system.md 第八节「灵脉守卫改成怪物」)。
+"""帮战灵脉守卫的配表补丁(docs/design/localization-ui-text-system.md 第十一节 11.5「灵脉守卫改成怪物」)。
 
 没有守旗阵可打时(无主灵脉、占领帮没登记守旗阵),攻旗局的守方由 guild 伪造玩家快照改成副本模板里的镇守使怪物:
 1. Monster.xlsx 追加 401..403,三座灵脉各一名镇守使;
@@ -23,10 +23,10 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 from pathlib import Path
 
 import openpyxl
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 FIRST_DATA_ROW = 6
@@ -39,9 +39,10 @@ MONSTER_ROWS = [
 ]
 DUNGEON_ROWS = [
     # id, 地图, 队伍上限, 时限秒, 怪物 3 槽, 可捕宠, 首领玩法, 难度, 回合上限(0 = 按时限换算,帮战再夹到 20 回合)
-    (401, 6, 5, 1800, 401, None, None, 0, 0, 0, 0),  # 灵脉 1 沧澜港
-    (402, 4, 5, 1800, 402, None, None, 0, 0, 0, 0),  # 灵脉 2 青岚镇
-    (403, 3, 5, 1800, 403, None, None, 0, 0, 0, 0),  # 灵脉 3 月汐湾
+    # 地图随 2026-12-15～17 换图改过(原为 6 / 4 / 3),与 war.AllLeylines 的 SceneConfigID 一致。
+    (401, 9000, 5, 1800, 401, None, None, 0, 0, 0, 0),  # 灵脉 1 观海长堤
+    (402, 34, 5, 1800, 402, None, None, 0, 0, 0, 0),  # 灵脉 2 瀑布镇
+    (403, 23007, 5, 1800, 403, None, None, 0, 0, 0, 0),  # 灵脉 3 听涛渔寨
 ]
 MONSTER_HEADER = ("id", "designer", "health", "strength", "armor", "resistance", "critchance", "speed",
                   "drop", None, None, None, None, None, "exp_reward", "gold_reward",
@@ -50,17 +51,13 @@ DUNGEON_HEADER = ("id", "scene_id", "max_team_size", "time_limit", "monster", No
                   "allow_pet_capture", "boss_trial_kind", "difficulty", "round_limit")
 
 
-def digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def row_values(ws, row: int, width: int) -> tuple:
     return tuple(ws.cell(row, col).value for col in range(1, width + 1))
 
 
 def append_rows(filename: str, header: tuple, rows: list[tuple], dry_run: bool) -> None:
     path = DATA_DIR / filename
-    loaded = digest(path)
+    loaded = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.worksheets[0]
     width = len(header)
@@ -92,9 +89,7 @@ def append_rows(filename: str, header: tuple, rows: list[tuple], dry_run: bool) 
     print(f"{filename}: adding {[values[0] for _, values in added]}")
     if dry_run:
         return
-    if digest(path) != loaded:
-        raise SystemExit(f"{filename} was changed by another process after this script loaded it; nothing was written, rerun this script")
-    wb.save(path)
+    save_unless_changed(wb, path, loaded)
 
     check = openpyxl.load_workbook(path).worksheets[0]
     for row, values in added:

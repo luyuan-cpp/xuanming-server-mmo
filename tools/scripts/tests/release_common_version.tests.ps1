@@ -174,14 +174,14 @@ try {
 
     Test-Case "Test-ReleaseVersion 负例:1.2.3 / v01.2.3 / v1.2 / latest / 空串 / V1.2.3 / 行尾换行 / 全角数字 一律拒绝并说明原因" {
         $cases = @(
-            @{ V = '1.2.3'; P = '小写 v' }
-            @{ V = 'v01.2.3'; P = '前导 0' }
-            @{ V = 'v1.2'; P = '不合法' }
-            @{ V = 'latest'; P = '不合法' }
-            @{ V = ''; P = '为空' }
-            @{ V = 'V1.2.3'; P = '小写 v' }
-            @{ V = "v1.2.3`n"; P = '空白' }
-            @{ V = "v$([char]0xFF11).2.3"; P = '不合法' }
+            @{ V = '1.2.3'; P = 'lowercase v' }
+            @{ V = 'v01.2.3'; P = 'leading zeros' }
+            @{ V = 'v1.2'; P = 'is invalid' }
+            @{ V = 'latest'; P = 'is invalid' }
+            @{ V = ''; P = 'is empty' }
+            @{ V = 'V1.2.3'; P = 'lowercase v' }
+            @{ V = "v1.2.3`n"; P = 'contains whitespace' }
+            @{ V = "v$([char]0xFF11).2.3"; P = 'is invalid' }
         )
         foreach ($c in $cases) {
             $r = Test-ReleaseVersion -Version $c.V
@@ -218,7 +218,7 @@ try {
 
     Test-Case "负向:Get-ReleaseImageTag 非法版本号 / 非 12 位小写 commit 必须抛" {
         $msg = Get-ThrownMessage { Get-ReleaseImageTag -Version '1.2.3' -Commit $script:Commit }
-        Assert-Match -Text $msg -Pattern '小写 v' -Because '非法版本号不能拼进 tag'
+        Assert-Match -Text $msg -Pattern 'lowercase v' -Because '非法版本号不能拼进 tag'
         foreach ($bad in @('0123456789AB', 'abc123', '', '0123456789abc')) {
             $msg = Get-ThrownMessage { Get-ReleaseImageTag -Commit $bad }
             Assert-Match -Text $msg -Pattern '12 位小写十六进制' -Because "commit '$bad' 必须被拒"
@@ -264,11 +264,11 @@ try {
 
     Test-Case "负向:Test-ChangelogReleaseSection 段缺失 / 只有链接引用 / 重复 / 文件不存在 都必须失败" {
         $cases = @(
-            @{ V = 'v1.2.4'; Path = $changelogPath; P = '没有' }
-            @{ V = 'v1.2.2'; Path = $changelogPath; P = '是空的' }
-            @{ V = 'v1.0.0'; Path = $changelogPath; P = '2 段' }
-            @{ V = 'v1.2.3'; Path = (Join-Path $changelogDir 'missing.md'); P = '不存在' }
-            @{ V = '1.2.3'; Path = $changelogPath; P = '小写 v' }
+            @{ V = 'v1.2.4'; Path = $changelogPath; P = "has no '" }
+            @{ V = 'v1.2.2'; Path = $changelogPath; P = 'is empty' }
+            @{ V = 'v1.0.0'; Path = $changelogPath; P = "has 2 '" }
+            @{ V = 'v1.2.3'; Path = (Join-Path $changelogDir 'missing.md'); P = 'not found' }
+            @{ V = '1.2.3'; Path = $changelogPath; P = 'lowercase v' }
         )
         foreach ($c in $cases) {
             $r = Test-ChangelogReleaseSection -ChangelogPath $c.Path -Version $c.V
@@ -391,9 +391,7 @@ try {
         $run = Invoke-Preflight -Arguments @('-ReleaseVersion', '1.2.3', '-ImageTag', $script:Commit)
         Assert-True -Condition ($run.ExitCode -ne 0) -Because '存在 FAIL 时退出码非 0'
         Assert-Match -Text $run.Output -Pattern '\[FAIL\]\s+release\.version\b' -Because '版本号检查项必须判 FAIL'
-        # 预检自己的明细 2026-11-11 起是英文;release_common 返回的原因文本仍是中文,编码守卫放在这里。
-        Assert-Match -Text $run.Output -Pattern '[一-龥]' -Because '子进程中文输出必须无损带回(否则后面断错误文本的用例全是假红)'
-        Assert-Match -Text $run.Output -Pattern '小写 v' -Because '错误文本说明原因'
+        Assert-Match -Text $run.Output -Pattern 'lowercase v' -Because '错误文本说明原因'
         Assert-NotMatch -Text $run.Output -Pattern '\] release\.artifact\.' -Because '版本号非法时不再做依赖版本号的制品检查'
     }
 
@@ -426,6 +424,8 @@ try {
         Write-TestFile -Path (Join-Path $dir 'images' 'registry.invalid_test_mmorpg-login_fake.tar') -Content 'tampered image tar'
         $run = Invoke-Preflight -Arguments @('-ReleaseVersion', 'v9.9.9', '-ArtifactRoot', $root, '-ImageTag', "v9.9.8-$($script:Commit)")
         Assert-Match -Text $run.Output -Pattern '\[FAIL\]\s+release\.artifact\.sha256sums\b' -Because '制品被改过必须 FAIL'
+        # 预检的明细与 release_common 返回的原因都是英文;Test-Sha256Sums 抛出的异常文本仍是中文,编码守卫放在这里。
+        Assert-Match -Text $run.Output -Pattern '[一-龥]' -Because '子进程中文输出必须无损带回(否则下一条是假红)'
         Assert-Match -Text $run.Output -Pattern '哈希不符' -Because '错误文本来自 Test-Sha256Sums'
         Assert-Match -Text $run.Output -Pattern '\[FAIL\]\s+release\.imagetag\.commit\b' -Because 'tag 不是这个版本号'
         Assert-Match -Text $run.Output -Pattern 'must look like v9\.9\.9-<12-char lowercase commit>' -Because '错误文本说明期望形状'

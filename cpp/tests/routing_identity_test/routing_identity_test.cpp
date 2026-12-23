@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include "../../nodes/gate/handler/event/scene_node_loss.h"
 #include "../../nodes/gate/handler/event/scene_route_helper.h"
 
 #include <chrono>
@@ -6,6 +7,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <functional>
 #include <iterator>
 #include <limits>
 #include <memory>
@@ -14,6 +16,7 @@
 #include <string>
 #include <string_view>
 #include <tuple>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -1596,6 +1599,82 @@ TEST(SceneEntryLateLogin, LoginBoundWhileDebtPendingDoesNotBuildASecondEntry)
     session.lastSceneRoute = SceneRouteTarget{42, 7, 1001};
     session.pendingSceneEntry = gate_scene_route::BeginPendingSceneEntry(SceneRouteTarget{42, 7, 1001}, kT0);
     EXPECT_FALSE(gate_scene_route::EntryForLateLoginBinding(session, kT0).has_value());
+}
+
+// ===========================================================================
+// 场景服没了之后,关掉留在它上面、又没等到新去处的会话(docs/design/scene-node-loss-player-recovery.md)
+//
+// 被测的是 scene_node_loss.h 的判定与排队;怎么关(推 1003、关连接)在 scene_entry_dispatch.cpp,由故障演练覆盖。
+// ===========================================================================
+
+namespace
+{
+    using gate_scene_node_loss::kRerouteGrace;
+
+    // 一条还算在场景里的会话,它绑的场景服在 kT0 被摘除(指向置空,与 OnNodeRemoveEventHandler 相同)并登记。
+    struct SessionOnLostScene
+    {
+        static constexpr SessionId kSessionId = 7;
+
+        SessionOnLostScene()
+        {
+            SessionInfo &session = sessions[kSessionId];
+            session.incarnation = 1;
+            session.sceneId = 1001;
+            session.SetNodeEntity(eNodeType::SceneNodeService, entt::null);
+            queue.Note(kSessionId, session, kT0);
+        }
+
+        // 在 kT0 + elapsed 扫一次,返回这一次交出去关的会话号。
+        std::vector<SessionId> Sweep(const std::chrono::milliseconds elapsed)
+        {
+            std::vector<SessionId> closed;
+            queue.CloseDue(sessions, kT0 + elapsed,
+                           [&closed](const SessionId sessionId, SessionInfo &) { closed.push_back(sessionId); });
+            return closed;
+        }
+
+        std::unordered_map<SessionId, SessionInfo> sessions;
+        gate_scene_node_loss::StrandedSessionQueue queue;
+    };
+} // namespace
+
+TEST(SceneNodeLoss, ClosesOnceWhenNoNewRouteArrivedWithinTheGrace)
+{
+    SessionOnLostScene gate;
+    EXPECT_TRUE(gate.Sweep(kRerouteGrace - std::chrono::milliseconds{1}).empty());
+    EXPECT_EQ((std::vector<SessionId>{SessionOnLostScene::kSessionId}), gate.Sweep(kRerouteGrace));
+    EXPECT_TRUE(gate.Sweep(kRerouteGrace * 2).empty());
+}
+
+// 宽限内有了去处的、另有收尾的、已经不是登记时那条连接的,都不关。
+TEST(SceneNodeLoss, KeepsSessionsThatAreNoLongerStranded)
+{
+    const std::vector<std::pair<const char *, std::function<void(SessionInfo &)>>> cases = {
+        {"rerouted to another scene node",
+         [](SessionInfo &session) { session.SetNodeEntity(eNodeType::SceneNodeService, entt::entity{12}); }},
+        {"new route arrived, still being forwarded",
+         [](SessionInfo &session) {
+             session.pendingSceneEntry = gate_scene_route::BeginPendingSceneEntry(SceneRouteTarget{42, 9, 2001}, kT0);
+         }},
+        {"player went back to role selection", [](SessionInfo &session) { gate_scene_route::ResetSceneRoute(session); }},
+        {"client was redirected to another gate", [](SessionInfo &session) { session.redirectedAt = kT0; }},
+        {"session id reused by a new connection", [](SessionInfo &session) { session.incarnation = 2; }},
+    };
+    for (const auto &[name, change] : cases)
+    {
+        SCOPED_TRACE(name);
+        SessionOnLostScene gate;
+        change(gate.sessions.at(SessionOnLostScene::kSessionId));
+        EXPECT_TRUE(gate.Sweep(kRerouteGrace).empty());
+    }
+}
+
+TEST(SceneNodeLoss, ForgetsSessionsThatDisconnectedMeanwhile)
+{
+    SessionOnLostScene gate;
+    gate.sessions.clear();
+    EXPECT_TRUE(gate.Sweep(kRerouteGrace).empty());
 }
 
 // ===========================================================================

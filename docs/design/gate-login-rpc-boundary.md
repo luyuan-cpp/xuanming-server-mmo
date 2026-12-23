@@ -94,7 +94,7 @@ service ClientPlayerLogin {
 `login_session` 取账号,少了这一步回 `kLoginSessionNotFound`。参考调用顺序见 `robot/main.go` `loginAndEnterViaHttpGateway`。
 
 老客户端走 gate 凭据登录这条路**继续保留**,作为过渡期兼容。ARCH §12 T+2 由 login 的
-`LegacyGateLoginEnabled=false` 关掉它(回 `kLoginUnknownError`),**只关凭据首认证**;入口分类在
+`LegacyGateLoginEnabled=false` 关掉它(回 `kLoginLegacyGateLoginDisabled`,不标 fault;2026-12-18 前回 fault=1 的 `kLoginUnknownError`,见 [tip-code-axis.md](./tip-code-axis.md) §2.11),**只关凭据首认证**;入口分类在
 `go/login/internal/logic/clientplayerlogin/legacy_gate_killswitch.go` `classifyLoginPath`,
 指标 `login_auth_path_total` 的 `path` 标签按同一分类取 `new` / `gate_bind` / `legacy`。
 2026-10-18 前的判定只看「带不带会话」,把 access_token 绑定也算作老路径,开关一关所有客户端都进不了游戏,已修正。
@@ -102,7 +102,7 @@ service ClientPlayerLogin {
 **拒绝点在认证之前**(2026-10-18 起;此前在认证与账号锁之后)。分类只看会话头与 `auth_type`,认证前就能确定,
 所以开关关闭时被拒的 gate 凭据登录不调用认证器(第三方 code 不被消费,客户端改走 `/api/login` 时还能用)、
 不抢 `account_lock:login:{account}`、不建账号目录、不写 `login_session` / 设备集。代价:凭据真假都回
-`kLoginUnknownError`,不再先回 `kLoginAccountNotFound`;拒绝日志只记收敛后的 `auth_type` 与 `session_id`,
+`kLoginLegacyGateLoginDisabled`,不再先回 `kLoginAccountNotFound`;拒绝日志只记收敛后的 `auth_type` 与 `session_id`,
 不记未认证的账号。
 
 弃用遥测随之前移到认证之前,计的是**请求数**(含认证失败、抢锁失败、被开关拒绝的请求;开关关闭后运维靠

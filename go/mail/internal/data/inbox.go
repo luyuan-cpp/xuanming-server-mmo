@@ -20,6 +20,31 @@ const visiblePredicate = `(m.kind IN (1,2,3) AND (m.owner_player_id=? OR (m.owne
 OR (m.kind=2 AND m.campaign_id=0)
 OR (m.kind=3 AND m.campaign_id=0 AND m.guild_id=?)))))`
 
+// inboxCandidates 收集一个玩家的收件箱可能要显示的邮件号:四段,各从一条索引的等值进,读多少行只跟他自己有关
+// (他的有效个人邮件、有效的系统与本帮邮件、名单里有他的有效活动、他正在领取的)。七个参数依次是:
+// player、now、guild、now、player、now、player。
+//
+// 它只管少读。能不能看见仍由外层的 visiblePredicate 和到期条件判,可见规则只有那一处;所以这里每一段宁可多收,不能漏:
+//   - 前两段走 mail_message 的 (owner_player_id, guild_id, expire_ms)。个人邮件的 guild_id 恒为 0,共享邮件的 owner_player_id 恒为 0,
+//     系统邮件的 guild_id 为 0、帮会邮件非 0,都由 Send 与 createCampaign 校验;没有帮时 guild 传 0,第二段只剩系统邮件;
+//   - 第三段走名单表的 (player_id, expire_ms),不看他现在在哪个帮:名单冻结之后退了帮,资格还在;
+//   - 第四段是过期了仍要显示的:领取在途或转人工的那几封,从他自己的状态行里找。
+//
+// 2026-12-22 之前没有这一层。visiblePredicate 里的 owner_player_id=0 会把全服每个帮的邮件和从不清理的历次活动邮件都读进来再过滤,
+// 每开一次信箱的读量跟着帮会数和活动历史涨(docs/design/mail-system.md 同日一节)。
+const inboxCandidates = `(SELECT mail_id FROM mail_message WHERE owner_player_id=? AND guild_id=0 AND expire_ms>?
+UNION SELECT mail_id FROM mail_message WHERE owner_player_id=0 AND guild_id IN (0,?) AND expire_ms>?
+UNION SELECT mail_id FROM mail_campaign_recipient WHERE player_id=? AND expire_ms>?
+UNION SELECT mail_id FROM mail_state WHERE player_id=? AND claim_state NOT IN (0,1,3)) v`
+
+// inboxRows 是「这个玩家的收件箱现在该显示的邮件」的 FROM 与 WHERE,连同实参;m 是邮件行,s 是他的状态行(没点开过的共享邮件没有)。
+// 用它的语句都写 INL_JOIN(m):候选只有几十到几百个,按主键逐个取邮件行,不许优化器改成扫整张 mail_message 去配。
+func inboxRows(player, guild, now uint64) (string, []any) {
+	return " FROM " + inboxCandidates + " JOIN mail_message m ON m.mail_id=v.mail_id LEFT JOIN mail_state s ON s.player_id=? AND s.mail_id=m.mail_id WHERE " +
+			visiblePredicate + " AND COALESCE(s.deleted_ms,0)=0 AND (m.expire_ms>? OR s.claim_state NOT IN (0,1,3))",
+		[]any{player, now, guild, now, player, now, player, player, player, player, guild, now}
+}
+
 func columns(prefix string) string {
 	return prefix + strings.ReplaceAll(messageColumns, ",", ","+prefix)
 }
@@ -89,13 +114,12 @@ func (r *Repo) listOnce(ctx context.Context, player, guild uint64, in *mailpb.Li
 	if err = r.lockActor(ctx, tx); err != nil {
 		return nil, err
 	}
-	base := " FROM mail_message m LEFT JOIN mail_state s ON s.player_id=? AND s.mail_id=m.mail_id WHERE " + visiblePredicate + " AND COALESCE(s.deleted_ms,0)=0 AND (m.expire_ms>? OR s.claim_state NOT IN (0,1,3))"
+	rowsSQL, args := inboxRows(player, guild, now)
 	result := &mailpb.ListMailsResponse{ServerNowMs: now}
-	if err = tx.QueryRowContext(ctx, "SELECT COALESCE(SUM(COALESCE(s.read_ms,0)=0),0),COALESCE(SUM(m.expire_ms>? AND COALESCE(s.claim_state,IF(LENGTH(m.attachments)>0,1,0))=1),0)"+base, now, player, player, player, guild, now).Scan(&result.UnreadCount, &result.ClaimableCount); err != nil {
+	if err = tx.QueryRowContext(ctx, "SELECT /*+ INL_JOIN(m) */ COALESCE(SUM(COALESCE(s.read_ms,0)=0),0),COALESCE(SUM(m.expire_ms>? AND COALESCE(s.claim_state,IF(LENGTH(m.attachments)>0,1,0))=1),0)"+rowsSQL, append([]any{now}, args...)...).Scan(&result.UnreadCount, &result.ClaimableCount); err != nil {
 		return nil, err
 	}
-	args := []any{player, player, player, guild, now}
-	query := "SELECT " + columns("m.") + "," + stateColumns() + base
+	query := "SELECT /*+ INL_JOIN(m) */ " + columns("m.") + "," + stateColumns() + rowsSQL
 	if in.BeforeMailId != 0 {
 		// 游标是上一页最后一封的 mail_id。id 是打散过的,不代表先后,要换算成 (sent_ms, mail_id)。
 		var beforeSentMs uint64
@@ -224,29 +248,13 @@ func (r *Repo) Delete(ctx context.Context, player uint64, ids []uint64, clear bo
 		if e := r.lockBox(ctx, tx, player); e != nil {
 			return e
 		}
-		targets := ids
 		if clear {
-			rows, e := tx.QueryContext(ctx, "SELECT m.mail_id FROM mail_message m JOIN mail_state s ON s.mail_id=m.mail_id AND s.player_id=? WHERE s.read_ms>0 AND s.deleted_ms=0 AND "+visiblePredicate+" ORDER BY m.mail_id LIMIT 1000", player, player, player, guild)
-			if e != nil {
-				return e
-			}
-			targets = nil
-			for rows.Next() {
-				var id uint64
-				if e = rows.Scan(&id); e != nil {
-					rows.Close()
-					return e
-				}
-				targets = append(targets, id)
-			}
-			e = rows.Err()
-			_ = rows.Close()
-			if e != nil {
-				return e
-			}
+			var e error
+			deleted, protected, e = clearReadMails(ctx, tx, player, guild, now)
+			return e
 		}
 		seen := map[uint64]bool{}
-		for _, id := range targets {
+		for _, id := range ids {
 			if id == 0 || seen[id] {
 				continue
 			}
@@ -258,7 +266,7 @@ func (r *Repo) Delete(ctx context.Context, player uint64, ids []uint64, clear bo
 			if e != nil {
 				return e
 			}
-			if (s.ClaimState != 0 && s.ClaimState != 1 && s.ClaimState != 3) || (s.ClaimState == 1 && m.ExpireMs > now) {
+			if attachmentPending(s.ClaimState, m.ExpireMs, now) {
 				protected = append(protected, id)
 				continue
 			}
@@ -269,5 +277,49 @@ func (r *Repo) Delete(ctx context.Context, player uint64, ids []uint64, clear bo
 		}
 		return nil
 	})
+	return deleted, protected, err
+}
+
+// attachmentPending:附件还没领完,这一封不能删。能领没领的(1)过期之后不算;领取在途、转人工的(0、1、3 之外)一直算。
+func attachmentPending(claimState uint32, expireMs, now uint64) bool {
+	if claimState == 1 {
+		return expireMs > now
+	}
+	return claimState != 0 && claimState != 3
+}
+
+// clearReadMails 一键清空:把信箱里现在显示、已经读过的邮件一次删完,附件没领完的留下(protected)。至多 1000 封,还有剩的再点一次。
+// 调用方已锁 mail_box。
+//
+// 只用两条语句。2026-12-22 之前是逐封读、锁、改,每封三次往返,几百封就超过请求时限、整笔回滚:读过的越多,越清不掉。
+//   - 读出来之后不用再逐封锁:改他状态行的人都先锁 mail_box,锁住以后普通读到的就是最新的;
+//   - 一条语句改一批不会和别人互等:过期清扫不锁 mail_box,但它只碰过期满保留期的邮件,这里改的都没过期(inboxRows)。
+func clearReadMails(ctx context.Context, tx *sql.Tx, player, guild, now uint64) (deleted, protected []uint64, err error) {
+	rowsSQL, args := inboxRows(player, guild, now)
+	rows, err := tx.QueryContext(ctx, "SELECT /*+ INL_JOIN(m) */ m.mail_id,s.claim_state,m.expire_ms"+rowsSQL+" AND s.read_ms>0 ORDER BY m.mail_id LIMIT 1000", args...)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id, expireMs uint64
+		var claimState uint32
+		if err = rows.Scan(&id, &claimState, &expireMs); err != nil {
+			return nil, nil, err
+		}
+		if attachmentPending(claimState, expireMs, now) {
+			protected = append(protected, id)
+		} else {
+			deleted = append(deleted, id)
+		}
+	}
+	if err = rows.Err(); err != nil || len(deleted) == 0 {
+		return deleted, protected, err
+	}
+	args = []any{now, now, player}
+	for _, id := range deleted {
+		args = append(args, id)
+	}
+	_, err = tx.ExecContext(ctx, "UPDATE mail_state SET deleted_ms=?,updated_ms=? WHERE player_id=? AND mail_id IN (?"+strings.Repeat(",?", len(deleted)-1)+")", args...)
 	return deleted, protected, err
 }

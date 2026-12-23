@@ -68,6 +68,27 @@ public final class ServerTextIds {
     /** 奖励来信 */
     public static final int SERVER_MAIL_SENDER_REWARD = 201009;
 
+    /** 赠礼收回通知 */
+    public static final int SERVER_MAIL_COSMETIC_GIFT_REVOKED_TITLE = 201010;
+
+    /** 好友赠送给您的礼物「{0}」，因赠礼方的付款被支付渠道撤销，已按规则收回。礼单号：{1}。如有疑问请联系客服。 */
+    public static final int SERVER_MAIL_COSMETIC_GIFT_REVOKED_BODY_FMT = 201011;
+
+    /** 收到好友赠礼 */
+    public static final int SERVER_MAIL_COSMETIC_GIFT_RECEIVED_TITLE = 201012;
+
+    /** 好友 {0} 送给您一份礼物「{1}」，已经到账。外观可在衣柜查看，手记典藏可在游历手记查看。礼单号：{2}。 */
+    public static final int SERVER_MAIL_COSMETIC_GIFT_RECEIVED_BODY_FMT = 201013;
+
+    /** 赠礼退款通知 */
+    public static final int SERVER_MAIL_COSMETIC_GIFT_REFUNDED_TITLE = 201014;
+
+    /** 您送给好友的礼物，对方已经拥有，{0} 灵石已原数退回。礼单号：{1}。 */
+    public static final int SERVER_MAIL_COSMETIC_GIFT_REFUNDED_OWNED_BODY_FMT = 201015;
+
+    /** 您送给好友的礼物没能送达，{0} 灵石已原数退回。礼单号：{1}。 */
+    public static final int SERVER_MAIL_COSMETIC_GIFT_REFUNDED_UNDELIVERED_BODY_FMT = 201016;
+
     /** 状态 #{0} */
     public static final int SERVER_BATTLE_STATUS_FALLBACK_NAME_FMT = 202001;
 

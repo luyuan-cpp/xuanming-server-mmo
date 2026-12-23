@@ -13,6 +13,7 @@
 #include "system/battle_script.h"
 #include "system/class_skill_rules.h"
 #include "system/turn_battle_engine.h"
+#include "table/proto/tip/common_error_tip.pb.h"
 
 // 战斗剧本(docs/design/battle-script.md)的开局复核与引擎用例。
 // 剧本由 match 冻结进 CreateBattleRequest.team_scripts,这里直接往请求里放剧本,覆盖:
@@ -255,7 +256,7 @@ CreateBattleRequest ComboRequest() {
 
 void SetAllAuto(TurnBattleEngine& engine, const CreateBattleRequest& request) {
     for (const auto& snapshot : request.players()) {
-        ASSERT_EQ(engine.SetActorAuto(snapshot.player_id(), true), 0u);
+        ASSERT_EQ(engine.SetActorAuto(snapshot.player_id(), true), kSuccess);
     }
 }
 
@@ -588,7 +589,7 @@ TEST(BattleScriptEngineTest, ManualActionCountsAsRoleClaim) {
     AttachScript(request, 0, followSealer);
     TurnBattleEngine engine(provider);
     ASSERT_TRUE(engine.Initialize(request));
-    ASSERT_EQ(engine.SetActorAuto(kStriker, true), 0u);
+    ASSERT_EQ(engine.SetActorAuto(kStriker, true), kSuccess);
     ASSERT_TRUE(engine.SubmitAction(kSealer, ManualSeal(kBoss)));
 
     const auto round = engine.ResolveCurrentRound();
@@ -699,7 +700,7 @@ TEST(BattleScriptEngineTest, HealerHealsLowestRatioAllyBelowThreshold) {
     AttachScript(request, 0, script);
     TurnBattleEngine engine(provider);
     ASSERT_TRUE(engine.Initialize(request));
-    ASSERT_EQ(engine.SetActorAuto(kHealer, true), 0u);
+    ASSERT_EQ(engine.SetActorAuto(kHealer, true), kSuccess);
     BattleAction defend;
     defend.set_action_type(BATTLE_ACTION_DEFEND);
     ASSERT_FALSE(engine.SubmitAction(kStriker, defend));

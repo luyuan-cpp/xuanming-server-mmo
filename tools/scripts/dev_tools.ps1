@@ -1553,7 +1553,8 @@ Go micro-service commands (local dev):
     -Command go-svc-status
     -Command go-svc-list
     -Command go-svc-migrate -LocalMySQL [-GoServices match,guild]
-        本机 MySQL 档为 match / guild 建表后退出;两边启动时互相核对对方的表,须先于常驻进程
+        Create the match / guild tables in the local MySQL profile, then exit. Each service checks the other's
+        tables at startup, so run this before starting them.
     -Command sql-boot-catalog-local [-GoServices db,data_service,...] [-Zones 990017,990018 [-GoCounts ...] [-GoPortStride N] [-ZonePortShift N] [-ZonePortOffsets 990017=0,990018=1000]]
         Build the local writer boot catalog (loopback database only): schemas, per-instance SQL accounts and
         single-use grants under run/secrets/sql-boot-local. start_game.ps1 runs it on every start. See tools/scripts/README.md.
@@ -1592,13 +1593,13 @@ Other common commands:
     -Command naming-audit
     -Command naming-apply
     -Command third-party-lock-check [-ApplyPatches]
-        默认只读校验 third_party/releases.lock.json；显式 -ApplyPatches 时恢复登记补丁。
-    -Command third-party-zlib-build [-BuildRoot <全新目录>] [-Jobs 1]
-        隔离构建 Debug/MDd zlib，必须通过上游 ctest 后才安装。
-    -Command third-party-protobuf-build [-Configuration Debug|Release] [-Architecture x64|x86] [-BuildRoot <目录>] [-ZlibInstallRoot <zlib安装目录>]
-    -Command third-party-boringssl-build [-Configuration Debug|Release] [-Architecture x64|x86] [-BuildRoot <目录>]
+        Check third_party/releases.lock.json without changing anything; -ApplyPatches restores the registered patches.
+    -Command third-party-zlib-build [-BuildRoot <new-directory>] [-Jobs 1]
+        Build the Debug/MDd zlib in isolation; it is installed only after the upstream ctest passes.
+    -Command third-party-protobuf-build [-Configuration Debug|Release] [-Architecture x64|x86] [-BuildRoot <directory>] [-ZlibInstallRoot <zlib-install-directory>]
+    -Command third-party-boringssl-build [-Configuration Debug|Release] [-Architecture x64|x86] [-BuildRoot <directory>]
     -Command no-raw-pointer-setup [-LlvmRoot <path>] [-DownloadOnly] [-DryRun]
-        自动下载 LLVM/Clang 开发库并串行编译裸指针成员检查器。
+        Download the LLVM/Clang development libraries and build the raw pointer member checker serially.
     -Command iwyu-run
     -Command k8s-build-all
         Build all Docker images (C++ node + Go services + Java auth) before deployment.
@@ -1626,7 +1627,7 @@ Other common commands:
         connecting as data-service's schema identity (needs MMORPG_SQL_K8S_BOOT_CATALOG); exits with the
         container's code (0 done / 2 failed). freeze / unfreeze run on the operator machine, not as a Job.
 
-Zone merge (合服) commands, online, no downtime — full SOP: docs/ops/merge-zone-runbook.md
+Zone merge commands, online, no downtime — full SOP: docs/ops/merge-zone-runbook.md
     A merge writes one row to zone_merged_into and moves no data; every real merge or unmerge also
     appends one row to the append-only zone_merge_history in the same transaction (listed by
     merge-zone-audit). Every merge-zone* command

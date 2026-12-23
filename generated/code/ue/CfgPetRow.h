@@ -130,4 +130,8 @@ struct FCfgPetRow : public FTableRowBase
 	/** true=固定首发资质模板（发放时按 aptitude_min 固定取值，且校验 aptitude_min == aptitude_max，不随机刷资质）。 */
 	UPROPERTY(BlueprintReadOnly, Category = "Config|Pet")
 	bool fixed_initial_aptitude = false;
+
+	/** 自动加点方案(FK -> AttributeAutoPlan,须是宝宝池的行):PetSystem::AutoAllocate 按它给建议,0 = 用 class_id=0 的宝宝池通用方案。 2026-12-21 起全部种类自带的伤害技是法术群攻 10006,填法系方案 5(docs/planning/balance-round3-rules-20261221.md)。 */
+	UPROPERTY(BlueprintReadOnly, Category = "Config|Pet")
+	int32 auto_plan_id = 0;
 };

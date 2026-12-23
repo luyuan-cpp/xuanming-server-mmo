@@ -100,11 +100,31 @@ def make_config(tmp_path: Path) -> ExporterConfig:
         proto_dir=out / "proto",
         proto_python_output_dir=out / "proto" / "python",
         state_dir=tmp_path / "state",
-        cpp=LangConfig(enabled=True, bit_index_dir=out / "cpp" / "bit_index"),
-        go=LangConfig(enabled=True, bit_index_dir=out / "go" / "bit_index"),
-        java=LangConfig(enabled=False),
+        cpp=_lang_config(out / "cpp", enabled=True),
+        go=_lang_config(out / "go", enabled=True),
+        java=_lang_config(out / "java", enabled=False),
         template_dir=_PKG_ROOT / "templates",
         config_root=tmp_path,
+    )
+
+
+def _lang_config(root: Path, *, enabled: bool) -> LangConfig:
+    """一门语言的生成配置,所有输出目录都指进 root。
+
+    LangConfig 的目录缺省是 Path(),即跑 pytest 时的 CWD:用例一打开某门语言,生成器就把
+    table_loader.h、TableLoader.java 之类写进仓库(CI 在 tools/data_table_exporter 下跑)。
+    gRPC 扫描目录指向一个不存在的目录:go.deploy 为空时 _deploy 会逐个扫它的子目录并往里部署,
+    留在 CWD 就成了把整个目录拷进自己的子目录。
+    """
+    return LangConfig(
+        enabled=enabled,
+        code_dir=root / "code",
+        proto_output_dir=root / "proto",
+        constants_dir=root / "constants",
+        table_id_dir=root / "table_id",
+        bit_index_dir=root / "bit_index",
+        grpc_service_scan_dir=root / "grpc_services",
+        grpc_deploy_base=root / "grpc_deploy",
     )
 
 

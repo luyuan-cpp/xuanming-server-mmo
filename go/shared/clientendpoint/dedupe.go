@@ -3,7 +3,7 @@ package clientendpoint
 // DedupeNewest 按「有效客户端地址」去重:同一地址只保留 launch_time 最大的一条(D78)。
 //
 // 为什么必须做:客户端地址在 external 模式下是稳定的(同一序号的 gate 重建后仍是
-// 同一个 host:nodePort),而崩溃 gate 的旧 NodeInfo 要等 NodeTTL(180s)才从 etcd 过期。
+// 同一个 host:nodePort),而崩溃 gate 的旧 NodeInfo 可能要等租约到期(NodeTTLSeconds)才从 etcd 消失。
 // 这段时间里新旧两条记录指向同一个客户端地址,旧记录被选中时客户端能连通 TCP,
 // 却会被新 gate 以 token_gate_node_mismatch 拒绝(票据签的是旧 node_id)。
 //

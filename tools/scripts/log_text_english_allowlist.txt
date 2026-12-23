@@ -4,5 +4,37 @@
 # 按「路径 + 原文子串」匹配,不按行号(行号会随别的改动漂移)。没有命中任何发现的登记项会让检查失败,
 # 所以修好了就要删掉对应的行。
 #
-# 登记之前先确认这真不是日志文案:返回给调用方的错误、客户端可见文案、配置数据本来就不在检查范围内,
-# 不需要登记。2026-11-12 建立时全仓没有需要登记的例外。
+# 登记之前先确认这真不是日志文案:是诊断信息就改成英文。C++、Shell、批处理、go/ 各服务以外的 Go、GM 后台以外的
+# Java,注释以外的中文都要登记(2026-12-22 起,见脚本文件头);别的地方只报会打印出来的,客户端可见文案、配置数据
+# 这些不打印的不需要登记。
+
+# 已退役的技能目录脚本:documentation 子命令把策划文档打到标准输出,正文本来就是中文。
+tools/archived/skill_catalog.py	text = """# 62项正式技能首测参数	策划文档正文(docs/planning/skill-planning/first-test-parameters.md),不是诊断信息
+tools/archived/skill_catalog.py	target = f"{team}{s['max_targets']}"	同上,文档表格里的目标列
+tools/archived/skill_catalog.py	## 4. 全部Buff效果与参数	同上,文档第 4 节的开头
+tools/archived/skill_catalog.py	text += """	同上,文档第 5 节
+
+# 以下都是数据,不打印。
+cpp/libs/services/scene/player/system/scheme_name_rules.h	"官方", "客服", "管理员"	方案名的屏蔽词
+cpp/libs/services/scene/player/system/handoff_sql_barrier.h	-- 将前三键映射为 owner/barrier/mark	Redis Lua 脚本里的注释
+go/login/cmd/sandbox_mock/nppa.go	strings.Contains(in.Name, "不匹配")	实名沙箱桩按姓名决定应答:含它就答认证失败
+go/login/cmd/sandbox_mock/nppa.go	strings.Contains(in.Name, "认证中")	同上,含它就答认证中
+java/authority_jdbc/src/main/java/com/game/authority/WriterFrozenException.java	super("写者闸门已冻结，可重试"	异常文案,与 throw 同口径
+java/mall_game/src/main/java/com/game/mall/DiamondRechargeCatalog.java	灵石")	充值档位的商品名
+java/mall_game/src/main/java/com/game/mall/HmacAuthentication.java	认证存储暂不可用	HTTP 应答正文,与同一处 CommerceException 的文案同口径
+
+# 冒烟场景发给服务端的名字与正文,覆盖中文的长度与校验规则。
+robot/guild_activity_smoke.go	Name: "活动测"	帮会名
+robot/guild_economy_smoke.go	Name: "经济测"	帮会名
+robot/guild_smoke_scenario.go	:= "烟测	帮会名与帮会公告
+robot/guild_smoke_scenario.go	guildName + "二"	帮会名
+robot/guild_smoke_scenario.go	Announcement: "非成员不该能改"	帮会公告
+robot/ordering_smoke_groups.go	Name: "保序"	帮会名
+robot/tactical_puzzle_smoke_scenario.go	fmt.Sprintf("冒烟残局%d"	残局标题
+robot/tactical_puzzle_smoke_scenario.go	title + "改"	残局标题
+robot/tournament_bracket_smoke_scenario.go	stems := []string{"甲"	战队名
+robot/tournament_bracket_smoke_scenario.go	fmt.Sprintf("对阵%s%d"	战队名
+robot/tournament_registration_smoke_scenario.go	fmt.Sprintf("冒烟%d"	战队名
+robot/tournament_season_smoke_scenario.go	fmt.Sprintf("问道	战队名
+robot/tournament_season_smoke_scenario.go	Content: "甲队加油"	观战聊天
+robot/trade_smoke_scenario.go	"trade-smoke 种子	上架商品的简介与说明

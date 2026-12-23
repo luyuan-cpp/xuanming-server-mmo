@@ -30,3 +30,7 @@ constexpr uint32_t PlayerInboxAdminReconcilePlayerIndex = 5;
 constexpr uint32_t PlayerInboxAdminGetItemGainBlocksMessageId = 386;
 constexpr uint32_t PlayerInboxAdminGetItemGainBlocksIndex = 6;
 #define PlayerInboxAdminGetItemGainBlocksMethod  ::PlayerInboxAdmin_Stub::descriptor()->method(6)
+
+constexpr uint32_t PlayerInboxAdminRevokeCosmeticGiftsMessageId = 608;
+constexpr uint32_t PlayerInboxAdminRevokeCosmeticGiftsIndex = 7;
+#define PlayerInboxAdminRevokeCosmeticGiftsMethod  ::PlayerInboxAdmin_Stub::descriptor()->method(7)

@@ -70,7 +70,7 @@ func TestNotifySceneManagerLeave_CarriesTheRetryHint(t *testing.T) {
 }
 
 // 租约到期清理:有提示按提示;没有提示时第一次处理(会话键还在)按 holderReleaseFirstRetryDelay,重试时按认领超时(返回 0)。
-// handleLeaseExpiry 只报间隔、不动截止:截止由 processSlots 交还心跳之后排(scheduleHolderReleaseRetry)。
+// handleLeaseExpiry 只报间隔、不动截止:截止由 processSlots 交还心跳之后排(scheduleCleanupRetry)。
 func TestLeaseExpiry_HolderReleasePendingReportsTheRetryDelay(t *testing.T) {
 	const playerID = uint64(17105)
 	sc, _, fake := scanTestSetup(t)
@@ -101,6 +101,23 @@ func TestLeaseExpiry_HolderReleasePendingReportsTheRetryDelay(t *testing.T) {
 	require.Len(t, claims, 1)
 	assert.Equal(t, 8*time.Second, handleLeaseExpiry(ctx, sc, claims[0]), "有提示按提示")
 	require.Len(t, fake.leaveCalls(), 3)
+}
+
+// scene_manager 不可用(例如与场景服一起重启)时不等认领超时才重试:login 至多替重登的玩家等 25 秒,清理赶不上就会推进场失败。
+// 第一次处理与重试(会话键已被上一轮删掉)同一个间隔。
+func TestLeaseExpiry_FailedNotificationIsRetriedWithinTheLoginWait(t *testing.T) {
+	const playerID = uint64(17108)
+	sc, _, fake := scanTestSetup(t)
+	ctx := context.Background()
+	scanTestDisconnect(t, sc, playerID)
+	fake.setLeaveErr(status.Error(codes.Unavailable, "scene_manager is restarting"))
+	for attempt := 1; attempt <= 2; attempt++ {
+		claimAt := time.Now().Add(time.Duration(attempt) * time.Minute)
+		claims, err := claimExpiredLeases(ctx, sc, redisslot.PlayerSlot(playerID), claimAt, 10, leaseClaimTTL)
+		require.NoError(t, err)
+		require.Len(t, claims, 1, "attempt %d", attempt)
+		assert.Equal(t, cleanupFailureRetryDelay, handleLeaseExpiry(ctx, sc, claims[0]), "attempt %d", attempt)
+	}
 }
 
 // processSlots 端到端:等持有者释放时把截止排到提示之后,并到点叫醒本进程处理这名玩家的 slot。

@@ -52,10 +52,10 @@ import (
 )
 
 var configFile = flag.String("f", "etc/data_service.yaml", "the config file")
-var maintenancePlan = flag.String("maintenance-drain-plan", "", "正式 typed 排空 runtime 原件")
-var maintenanceDir = flag.String("maintenance-drain-dir", "", "私有排空原件目录")
-var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "runtime 原文件 SHA256")
-var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "同一 boot 接收排空的私有目录")
+var maintenancePlan = flag.String("maintenance-drain-plan", "", "path to the formal typed maintenance drain runtime manifest")
+var maintenanceDir = flag.String("maintenance-drain-dir", "", "private directory holding the drain originals")
+var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "SHA256 of the runtime manifest file")
+var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "private directory where this boot receives drain requests")
 
 // migrateOnly 是唯一的建表入口:`data_service -f <yaml> -migrate` 对目录全部片和流水库跑一次
 // store.MigrateSchema(目录表、路由表和闸门表走手写 DDL,流水表由 proto 驱动),跑完即退出,不起 gRPC、不连 Redis。
@@ -99,7 +99,7 @@ var idRegistryRebuild = flag.Bool("id-registry-rebuild", false,
 var idRegistryNext = flag.Int("id-registry-next", -1,
 	"with -id-registry-open or -id-registry-rebuild: the next claimable region code (1 for a new world, the largest used code + 1 for a rebuild)")
 
-var showVersion = flag.Bool("version", false, "打印版本信息并退出")
+var showVersion = flag.Bool("version", false, "print version and exit")
 
 // routeTool 是 route_tool 的主程序入口:`data_service -f <yaml> -route-tool <子命令> [参数]`
 // 跑一个运维子命令后退出,不起 gRPC、不连别的依赖。K8s 镜像只构建单一入口 /app/service(deploy/k8s/Dockerfile.go-svc),
@@ -1037,8 +1037,8 @@ func newKillSwitchEtcdClient(cfg discov.EtcdConf) *clientv3.Client {
 		c.Password = cfg.Pass
 	}
 
-	// keepalive:killswitch 的 watch 不会因为半开连接静默停住(etcdwatch 包注释)。
-	cli, err := clientv3.New(etcdwatch.WithKeepAlive(c))
+	// WithFailover:连着的 etcd 成员坏了会换一个,killswitch 的 watch 不会静默停住(etcdwatch 包注释)。
+	cli, err := clientv3.New(etcdwatch.WithFailover(c))
 	if err != nil {
 		logx.Errorf("[killswitch] data_service failed to create etcd client; kill switch inactive (all requests allowed): %v", err)
 		return nil
@@ -1065,8 +1065,8 @@ func mustNewNodeRegistryEtcdClient(cfg discov.EtcdConf) *clientv3.Client {
 		c.Username = cfg.User
 		c.Password = cfg.Pass
 	}
-	// keepalive:租约续约流遇到半开连接时尽快换成员重连,不至于续约静默停住、租约过期(etcdwatch 包注释)。
-	cli, err := clientv3.New(etcdwatch.WithKeepAlive(c))
+	// WithFailover:连着的 etcd 成员坏了会换一个,租约不会因为续约静默停住而过期(etcdwatch 包注释)。
+	cli, err := clientv3.New(etcdwatch.WithFailover(c))
 	if err != nil {
 		panic("data_service: failed to create etcd client for C++ convention registration: " + err.Error())
 	}

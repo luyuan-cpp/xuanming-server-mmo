@@ -67,6 +67,10 @@ var defaultRegistry = map[string]map[string]tableEntry{
 		"player_inbox_stream": {Class: classBounded},
 		"player_inbox_item":   {Class: classExempt}, // 终态行永久收据（设计 §9.1）
 		"player_inbox_audit":  {Class: classExempt},
+		// 欠送礼方的退款,投进收件箱就删行:攒着不降说明退款循环没在投。
+		"player_inbox_gift_refund": {Class: classOutbox},
+		// 付费赠礼台账,拒付撤回与审计要用,长期保留(docs/design/fair-monetization-v2-asset-seams.md §7.2)。
+		"player_inbox_gift_ledger": {Class: classExempt},
 	},
 	"mmorpg_chat": {
 		"chat_send_authority":       {Class: classSwept, PendingWhere: "accepted_at < NOW()"},

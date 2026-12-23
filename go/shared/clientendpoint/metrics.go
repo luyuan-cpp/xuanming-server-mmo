@@ -28,7 +28,7 @@ var (
 		Namespace: "mmorpg",
 		Subsystem: "client_endpoint",
 		Name:      "select_total",
-		Help:      "下发给客户端的节点地址选择结果。result: client | fallback | rejected | deduped。",
+		Help:      "Outcomes of choosing the node address handed to the client, by result (client|fallback|rejected|deduped).",
 	}, []string{"result"})
 
 	// 预先取好子计数器:热路径上每节点一次,省掉 WithLabelValues 的加锁与哈希。

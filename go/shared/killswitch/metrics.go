@@ -15,7 +15,7 @@ var (
 	blockedTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Subsystem: "killswitch",
 		Name:      "blocked_total",
-		Help:      "被热关停规则短路掉的 RPC 次数。",
+		Help:      "RPCs short-circuited by a hot killswitch rule.",
 	}, []string{"method"})
 
 	// ruleCount 是当前生效的规则条数。
@@ -23,7 +23,7 @@ var (
 	ruleCount = prometheus.NewGauge(prometheus.GaugeOpts{
 		Subsystem: "killswitch",
 		Name:      "rules",
-		Help:      "当前生效的热关停规则条数(正常应为 0)。",
+		Help:      "Hot killswitch rules currently in effect (should normally be 0).",
 	})
 
 	// etcdSyncFailTotal 统计与 etcd 的同步失败次数。
@@ -31,7 +31,7 @@ var (
 	etcdSyncFailTotal = prometheus.NewCounter(prometheus.CounterOpts{
 		Subsystem: "killswitch",
 		Name:      "etcd_sync_fail_total",
-		Help:      "killswitch 与 etcd 全量同步 / watch 失败次数(不影响放行)。",
+		Help:      "Failed full syncs or watches between killswitch and etcd (requests are still let through).",
 	})
 
 	registerOnce sync.Once

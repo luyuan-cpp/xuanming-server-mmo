@@ -222,7 +222,7 @@
 | mail、rank | `shared/domainhost` | 24 秒 | 宽限期 35，已对齐 |
 | db | 自己接管信号，等在途存盘 | 按 `MethodTimeouts` 12 秒 | 宽限期 45，已有契约测试。存档已改为直接提交（[存盘直接提交](player-save-direct-commit.md)），db 不再是 Kafka 消费组成员，滚动时没有再平衡停顿 |
 | match | 自己接管信号（`shutdownDrainTimeout` 5 秒） | 约 5 秒 | 请求超时 4 秒，盖得住，不改 |
-| login | go-zero，外加 main 末尾等已受理的 EnterGame 后台链 | 批 8 起 21 秒 | EnterGame 应答只表示「已受理」，后台链（写会话、绑 gate、进场）应答之后才跑完。原 5.5 秒强杀时，跑到一半的链被砍断，玩家既收不到进场也收不到失败提示，要等客户端 60 秒超时再重新登录。批 8 按 `EnterGameShutdownDrain` 15 秒放宽（wrap-up 1 + 请求 4 + 15 + 余量 1），宽限期 30 ≥ preStop 5 + 21 |
+| login | go-zero，外加 main 末尾等已受理的 EnterGame 后台链 | 批 8 起 21 秒 | EnterGame 应答只表示「已受理」，后台链（写会话、绑 gate、进场）应答之后才跑完。原 5.5 秒强杀时，跑到一半的链被砍断，玩家既收不到进场也收不到失败提示，要等客户端 60 秒超时再重新登录。批 8 按 `EnterGameShutdownDrain` 15 秒放宽（wrap-up 1 + 请求 4 + 15 + 余量 1），宽限期 30 ≥ preStop 5 + 21。2026-12-11 补：停着等待的进场链（等上一条会话清理、等 scene_manager 放行）在停机开始时立刻被叫醒，按最后一次拒绝收尾、给玩家发失败提示，不会坐等到 15 秒之外；最后一次 `EnterScene` 的 RPC 上限 13.5 秒在 15 秒以内，`enter_scene_retry_test.go` 钉住这个关系（[位置释放绑定](location-release-binding.md) §19.9） |
 | guild | go-zero，外加 main 末尾的 `StopAndReport`（关入口、中继排空、结果消费者提交位点、号段收尾） | 批 8 起 24 秒 | 原 5.5 秒常常做不完这段有序收尾，位点没提交的消费者重启后重投一遍（幂等兜住，但白做一轮）。批 8 按 18 秒放宽到 24 秒，与上面几个服务的硬截止同一口径，宽限期 35 |
 | scene_manager、player_locator、client_rpc_router | go-zero 缺省 | 5.5 秒 | 请求超时 8 / 10 / 6 秒 **超过** 4.5 秒：计划重启会砍掉还在限时内的请求（包括排空中的 scene 发来的疏散请求）。批 6 用 `shared/shutdownbudget` 把强退时限放宽到「wrap-up + 最长请求超时 + 1 秒」（10 / 12 / 8 秒），仍在 30 秒宽限期内 |
 | data_service | 自己接管信号（go-zero 的强退不生效） | 60 秒（`shutdownRuntime`） | 宽限期原为 30：排空超过 25 秒会被 K8s SIGKILL。批 6 改为 70（preStop 5 + 60 + 余量 5） |

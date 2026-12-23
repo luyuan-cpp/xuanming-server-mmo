@@ -87,6 +87,11 @@ class GmOpsControllerTest {
         verify(rpc).preview(eq(GmOpsController.COMMANDS.get("recall/BatchRecallItems")), sent.capture());
         assertTrue(sent.getValue().path("dryRun").asBoolean(), "预览覆盖成演练");
         verify(subject).checkPermission("gm:recall:read");
+        // 撤回好友赠礼同样先演练:正文里的 dryRun 被覆盖成 true,操作人与原因由服务端填。
+        controller.preview("{\"target\":\"inbox\",\"command\":\"RevokeCosmeticGifts\",\"body\":{\"senderPlayerId\":\"42\"}}");
+        verify(rpc).preview(eq(GmOpsController.COMMANDS.get("inbox/RevokeCosmeticGifts")), sent.capture());
+        assertTrue(sent.getValue().path("dryRun").asBoolean(), "撤回预览覆盖成演练");
+        assertEquals("requestId", GmOpsController.COMMANDS.get("inbox/RevokeCosmeticGifts").requestIdField(), "批准号填进请求号");
         // 没有预览的命令不能预览。
         assertEquals(400, assertThrows(ResponseStatusException.class,
                 () -> controller.preview("{\"target\":\"rank\",\"command\":\"RemoveRankEntry\",\"body\":{}}")).getStatusCode().value());

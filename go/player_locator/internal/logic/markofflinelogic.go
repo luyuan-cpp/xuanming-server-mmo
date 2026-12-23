@@ -129,7 +129,7 @@ func (l *MarkOfflineLogic) notifySceneManagerLeaveOrEnqueue(
 		// 不是故障:location 的持有节点还没把当前代状态落盘释放(docs/design/location-release-binding.md §3.4)。
 		// gate 收到 LeaveGame 时已代发 ExitGame、scene_manager 也已请持有节点释放;首拍按 scene_manager 随错误给的重试提示排
 		// (刚开始等时是 2 秒),让 A1′ 标记先落地,第一次重试大概率就能删掉 location;没有提示时延后 holderReleaseFirstRetryDelay。
-		// 之后每一次都按 scene_manager 的提示(leasemonitor.go 的 scheduleHolderReleaseRetry)。
+		// 之后每一次都按 scene_manager 的提示(leasemonitor.go 的 scheduleCleanupRetry)。
 		delay := holderReleaseRetryAfter(leaveErr)
 		if delay == 0 {
 			delay = holderReleaseFirstRetryDelay

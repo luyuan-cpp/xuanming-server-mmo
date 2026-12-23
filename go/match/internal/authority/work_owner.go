@@ -35,6 +35,11 @@ const (
 	workOutcomeSettlement = "outcome-settlement" // 个人结算入 Inbox / 等 APPLIED:片号 = player_id % WorkShards
 	workCompletionPayload = "completion-payload" // 已发布终局原件的保留期清空:片号 = battle_id % WorkShards
 	workRequestReceipt    = "request-receipt"    // 请求收据的保留期清理:片号 = 发起请求的玩家 id % WorkShards
+
+	// workRankedSeason 是论剑排位的赛季后台(ranked_rollover.go):全服只有一个当前赛季,整件事一个键,不分片。
+	workRankedSeason = "ranked-season"
+	// workRankedTicketClose 换季关旧季的排队票:张数随在线人数涨,单独分片。片号 = player_id % WorkShards。
+	workRankedTicketClose = "ranked-ticket-close"
 )
 
 // BindWorkOwner 接入按片分工的归属判定。启动时写一次,在 Store 交给任何后台循环之前;之后只读。

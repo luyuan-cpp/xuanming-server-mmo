@@ -167,6 +167,17 @@ private static final long serialVersionUID = 0L;
     return roundLimit_;
   }
 
+  public static final int SCALE_BY_ENTRY_LEVEL_FIELD_NUMBER = 10;
+  private int scaleByEntryLevel_ = 0;
+  /**
+   * <code>uint32 scale_by_entry_level = 10;</code>
+   * @return The scaleByEntryLevel.
+   */
+  @java.lang.Override
+  public int getScaleByEntryLevel() {
+    return scaleByEntryLevel_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -212,6 +223,9 @@ private static final long serialVersionUID = 0L;
     }
     if (roundLimit_ != 0) {
       output.writeUInt32(9, roundLimit_);
+    }
+    if (scaleByEntryLevel_ != 0) {
+      output.writeUInt32(10, scaleByEntryLevel_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -263,6 +277,10 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeUInt32Size(9, roundLimit_);
     }
+    if (scaleByEntryLevel_ != 0) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeUInt32Size(10, scaleByEntryLevel_);
+    }
     return size;
   }
   @java.lang.Override
@@ -305,6 +323,8 @@ private static final long serialVersionUID = 0L;
         != other.getDifficulty()) return false;
     if (getRoundLimit()
         != other.getRoundLimit()) return false;
+    if (getScaleByEntryLevel()
+        != other.getScaleByEntryLevel()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -336,6 +356,8 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getDifficulty();
     hash = (37 * hash) + ROUND_LIMIT_FIELD_NUMBER;
     hash = (53 * hash) + getRoundLimit();
+    hash = (37 * hash) + SCALE_BY_ENTRY_LEVEL_FIELD_NUMBER;
+    hash = (53 * hash) + getScaleByEntryLevel();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -476,6 +498,7 @@ private static final long serialVersionUID = 0L;
       bossTrialKind_ = 0;
       difficulty_ = 0;
       roundLimit_ = 0;
+      scaleByEntryLevel_ = 0;
       return this;
     }
 
@@ -537,6 +560,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000100) != 0)) {
         result.roundLimit_ = roundLimit_;
       }
+      if (((from_bitField0_ & 0x00000200) != 0)) {
+        result.scaleByEntryLevel_ = scaleByEntryLevel_;
+      }
     }
 
     @java.lang.Override
@@ -585,6 +611,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getRoundLimit() != 0) {
         setRoundLimit(other.getRoundLimit());
+      }
+      if (other.getScaleByEntryLevel() != 0) {
+        setScaleByEntryLevel(other.getScaleByEntryLevel());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -668,6 +697,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000100;
               break;
             } // case 72
+            case 80: {
+              scaleByEntryLevel_ = input.readUInt32();
+              bitField0_ |= 0x00000200;
+              break;
+            } // case 80
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1021,6 +1055,38 @@ private static final long serialVersionUID = 0L;
     public Builder clearRoundLimit() {
       bitField0_ = (bitField0_ & ~0x00000100);
       roundLimit_ = 0;
+      onChanged();
+      return this;
+    }
+
+    private int scaleByEntryLevel_ ;
+    /**
+     * <code>uint32 scale_by_entry_level = 10;</code>
+     * @return The scaleByEntryLevel.
+     */
+    @java.lang.Override
+    public int getScaleByEntryLevel() {
+      return scaleByEntryLevel_;
+    }
+    /**
+     * <code>uint32 scale_by_entry_level = 10;</code>
+     * @param value The scaleByEntryLevel to set.
+     * @return This builder for chaining.
+     */
+    public Builder setScaleByEntryLevel(int value) {
+
+      scaleByEntryLevel_ = value;
+      bitField0_ |= 0x00000200;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>uint32 scale_by_entry_level = 10;</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearScaleByEntryLevel() {
+      bitField0_ = (bitField0_ & ~0x00000200);
+      scaleByEntryLevel_ = 0;
       onChanged();
       return this;
     }

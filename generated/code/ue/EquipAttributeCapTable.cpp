@@ -45,7 +45,7 @@ static void EquipAttributeCapTableAuditJsonKeys(const TSharedPtr<FJsonObject>& R
 		if (RowStruct->FindPropertyByName(FName(*Pair.Key)) == nullptr)
 		{
 			UE_LOG(LogConfigTable, Warning,
-				TEXT("[EquipAttributeCap] equipattributecap.json 里的键 '%s' 在 FCfgEquipAttributeCapRow 中没有对应 UPROPERTY,这一列被静默丢弃。导表器与 UE 产物不同代?"),
+				TEXT("[EquipAttributeCap] equipattributecap.json key '%s' has no matching UPROPERTY in FCfgEquipAttributeCapRow; the column is silently dropped. Are the exported table and the UE code from different generations?"),
 				*Pair.Key);
 		}
 	}
@@ -76,8 +76,8 @@ static void EquipAttributeCapTableCheckNarrowedValue(const TSharedPtr<FJsonValue
 	if (Number < 0.0 || Number > MaxValue)
 	{
 		UE_LOG(LogConfigTable, Error,
-			TEXT("[EquipAttributeCap] equipattributecap.json data[%d] 的列 '%s'(proto %s)值 %.0f 超出 UE 侧承接类型的范围 [0, %.0f];")
-			TEXT("UE 这门把无符号整数收窄成有符号(见 CfgEquipAttributeCapRow.h),这个值会读成负数或被截断。改用 int64 列或把值调小。"),
+			TEXT("[EquipAttributeCap] equipattributecap.json data[%d] column '%s' (proto %s) value %.0f is outside the range [0, %.0f] of the UE type that holds it; ")
+			TEXT("UE narrows unsigned integers to signed ones (see CfgEquipAttributeCapRow.h), so the value reads back negative or truncated. Use an int64 column or a smaller value."),
 			RowIndex, ColumnName, SourceType, Number, MaxValue);
 	}
 }
@@ -120,7 +120,7 @@ bool UEquipAttributeCapTable::LoadFromJson(const FString& JsonText, FString& Out
 	const TSharedRef<TJsonReader<TCHAR>> Reader = TJsonReaderFactory<TCHAR>::Create(JsonText);
 	if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid())
 	{
-		OutError = FString::Printf(TEXT("[EquipAttributeCap] %s 不是合法 JSON: %s"), TEXT("equipattributecap.json"), *Reader->GetErrorMessage());
+		OutError = FString::Printf(TEXT("[EquipAttributeCap] %s is not valid JSON: %s"), TEXT("equipattributecap.json"), *Reader->GetErrorMessage());
 		return false;
 	}
 
@@ -128,7 +128,7 @@ bool UEquipAttributeCapTable::LoadFromJson(const FString& JsonText, FString& Out
 	const TSharedPtr<FJsonValue>* DataField = Root->Values.Find(TEXT("data"));
 	if (DataField == nullptr || !DataField->IsValid() || (*DataField)->Type != EJson::Array)
 	{
-		OutError = TEXT("[EquipAttributeCap] equipattributecap.json 顶层缺少数组字段 \"data\"");
+		OutError = TEXT("[EquipAttributeCap] equipattributecap.json has no top-level array field \"data\"");
 		return false;
 	}
 	const TArray<TSharedPtr<FJsonValue>>& DataArray = (*DataField)->AsArray();
@@ -143,7 +143,7 @@ bool UEquipAttributeCapTable::LoadFromJson(const FString& JsonText, FString& Out
 		const TSharedPtr<FJsonValue>& Element = DataArray[RowIndex];
 		if (!Element.IsValid() || Element->Type != EJson::Object)
 		{
-			OutError = FString::Printf(TEXT("[EquipAttributeCap] data[%d] 不是对象"), RowIndex);
+			OutError = FString::Printf(TEXT("[EquipAttributeCap] data[%d] is not an object"), RowIndex);
 			return false;
 		}
 		const TSharedPtr<FJsonObject>& RowObject = Element->AsObject();
@@ -161,7 +161,7 @@ bool UEquipAttributeCapTable::LoadFromJson(const FString& JsonText, FString& Out
 		// FCfgEquipAttributeCapRow 的字段名是 snake_case —— 见 CfgEquipAttributeCapRow.h 的文件头。
 		if (!FJsonObjectConverter::JsonObjectToUStruct<FCfgEquipAttributeCapRow>(RowObject.ToSharedRef(), &Row, 0, 0))
 		{
-			OutError = FString::Printf(TEXT("[EquipAttributeCap] data[%d] 转 FCfgEquipAttributeCapRow 失败"), RowIndex);
+			OutError = FString::Printf(TEXT("[EquipAttributeCap] failed to convert data[%d] to FCfgEquipAttributeCapRow"), RowIndex);
 			return false;
 		}
 		NewSnapshot->Rows.Add(MoveTemp(Row));
@@ -171,7 +171,7 @@ bool UEquipAttributeCapTable::LoadFromJson(const FString& JsonText, FString& Out
 
 	// 原子换代:旧快照在最后一个 PinSnapshot() 持有者放手时析构。
 	Snapshot = NewSnapshot;
-	UE_LOG(LogConfigTable, Log, TEXT("[EquipAttributeCap] 装载 %d 行"), NewSnapshot->Rows.Num());
+	UE_LOG(LogConfigTable, Log, TEXT("[EquipAttributeCap] loaded %d rows"), NewSnapshot->Rows.Num());
 	return true;
 }
 
@@ -181,7 +181,7 @@ bool UEquipAttributeCapTable::LoadFromDir(const FString& ConfigDir, FString& Out
 	FString JsonText;
 	if (!FFileHelper::LoadFileToString(JsonText, *Path))
 	{
-		OutError = FString::Printf(TEXT("[EquipAttributeCap] 读不到配置文件: %s"), *Path);
+		OutError = FString::Printf(TEXT("[EquipAttributeCap] failed to read config file: %s"), *Path);
 		return false;
 	}
 	return LoadFromJson(JsonText, OutError);
@@ -198,7 +198,7 @@ void UEquipAttributeCapTable::BuildIndices(FSnapshot& Snap)
 		if (int32* Existing = Snap.IdIndex.Find(Row.id))
 		{
 			UE_LOG(LogConfigTable, Error,
-				TEXT("[EquipAttributeCap] id=%s 重复(行 %d 与行 %d);这张表没有标 (cfg_multi),后一行会覆盖前一行"),
+				TEXT("[EquipAttributeCap] duplicate id=%s (rows %d and %d); the table is not marked (cfg_multi), so the later row overwrites the earlier one"),
 				*LexToString(Row.id), *Existing, RowIndex);
 		}
 		Snap.IdIndex.Add(Row.id, RowIndex);
@@ -211,7 +211,7 @@ const FCfgEquipAttributeCapRow* UEquipAttributeCapTable::FindById(int32 Id) cons
 	const FCfgEquipAttributeCapRow* Row = FindByIdSilent(Id);
 	if (Row == nullptr)
 	{
-		UE_LOG(LogConfigTable, Warning, TEXT("[EquipAttributeCap] 查不到 id=%s"), *LexToString(Id));
+		UE_LOG(LogConfigTable, Warning, TEXT("[EquipAttributeCap] id=%s not found"), *LexToString(Id));
 	}
 	return Row;
 }

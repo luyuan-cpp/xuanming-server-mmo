@@ -13,6 +13,7 @@ import (
 
 	componentpb "proto/common/component"
 	databasepb "proto/common/database"
+	dspb "proto/data_service"
 	"shared/accountdirectory"
 	"shared/dirshard"
 	"shared/placement"
@@ -384,4 +385,85 @@ func TestDisplayReadOfABusyStoreReportsTheCallerDeadline(t *testing.T) {
 	defer cancel()
 	_, err = s.readDisplaysOfStorage(ctx, fakeStoreA, []uint64{11})
 	require.ErrorIs(t, err, context.DeadlineExceeded)
+}
+
+// chatProfileRowForTest 是 readChatProfile 那条查询的一行(kind, payload)。
+func chatProfileRowForTest(t *testing.T, kind int32, row *databasepb.PlayerDatabase) []driver.Value {
+	t.Helper()
+	return displayRowForTest(t, 11, kind, row)[1:]
+}
+
+// 聊天拿等级判世界频道门槛(docs/design/rename-and-content-safety.md §7.6):存档库读不到时等级留空,不能当成 0 级;
+// 建号时刻来自目录,私聊的新号限制要用,不能跟着一起丢。
+func TestChatProfileLeavesTheLevelOutWhenTheStorageIsUnreadable(t *testing.T) {
+	cols := []string{"kind", "payload"}
+	profile := chatProfileRowForTest(t, playerStoreProfileKind, &databasepb.PlayerDatabase{ProfileComponent: &componentpb.PlayerProfileComp{Name: "好"}})
+	reads := func(c fakeStoreConnector) *PlayerStorePools {
+		return fakeStorePools(t, map[uint32]fakeStoreConnector{flowStorage: c}, nil)
+	}
+	// 唯一的读名额被占着:存档库卡住时,到 chatProfileReadTimeout 就放手。
+	stuck := reads(fakeStoreConnector{cols: cols, rows: [][]driver.Value{profile}})
+	_, hold, err := stuck.ReadDB(context.Background(), flowStorage)
+	require.NoError(t, err)
+	defer hold()
+
+	for _, tc := range []struct {
+		name  string
+		pools *PlayerStorePools
+	}{
+		{"打不开", fakeStorePools(t, nil, map[uint32]error{flowStorage: errFlow})},
+		{"查询失败", reads(fakeStoreConnector{queryErr: errFlow})},
+		{"读到一半断了", reads(fakeStoreConnector{cols: cols, rows: [][]driver.Value{profile}, rowsErr: errFlow})},
+		{"角色行解不开", reads(fakeStoreConnector{cols: cols, rows: [][]driver.Value{profile, {int64(playerStoreCharacterKind), []byte{0xff, 0xff}}}})},
+		{"两行都没有", reads(fakeStoreConnector{cols: cols})},
+		{"卡住", stuck},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s, steps := newFlowStore(2)
+			steps.routed(11)
+			s.stores = tc.pools
+			out := &dspb.GetPlayerChannelIdentityResponse{Found: true, Account: "wx_u1", AccountCreatedMs: 1_700_000_000_000}
+			require.NoError(t, s.fillChatProfile(context.Background(), 11, out))
+			require.Nil(t, out.PlayerLevel, "读不到不能当成 0 级")
+			require.EqualValues(t, 1_700_000_000_000, out.GetAccountCreatedMs(), "目录那一半照样交回去")
+		})
+	}
+}
+
+func TestChatProfileReportsACancelledCaller(t *testing.T) {
+	s, steps := newFlowStore(2)
+	steps.routed(11)
+	s.stores = fakeStorePools(t, nil, map[uint32]error{flowStorage: errFlow})
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	require.ErrorIs(t, s.fillChatProfile(ctx, 11, &dspb.GetPlayerChannelIdentityResponse{Found: true}), context.Canceled)
+}
+
+func TestChatProfileReadsLevelAndCosmetics(t *testing.T) {
+	equipped := map[uint32]uint32{3: 301, 4: 401}
+	character := &databasepb.PlayerDatabase{LevelComponent: &componentpb.LevelComp{Level: 42}}
+	owned := &databasepb.PlayerDatabase{ProfileComponent: &componentpb.PlayerProfileComp{ShowcaseCosmeticOwnedBits: []byte{1}, EquippedShowcaseCosmetics: equipped}}
+	notOwned := &databasepb.PlayerDatabase{ProfileComponent: &componentpb.PlayerProfileComp{EquippedShowcaseCosmetics: equipped}}
+	for _, tc := range []struct {
+		name string
+		rows [][]driver.Value
+		want chatProfile
+	}{
+		{"存过盘", [][]driver.Value{chatProfileRowForTest(t, playerStoreCharacterKind, character), chatProfileRowForTest(t, playerStoreProfileKind, owned)},
+			chatProfile{level: 42, bubbleSkinID: 301, shareCardSkinID: 401}},
+		{"新角色还没存过盘,是 0 级而不是没读到", [][]driver.Value{chatProfileRowForTest(t, playerStoreProfileKind, owned)},
+			chatProfile{bubbleSkinID: 301, shareCardSkinID: 401}},
+		{"一件都没拥有时不认穿戴记录", [][]driver.Value{chatProfileRowForTest(t, playerStoreCharacterKind, character), chatProfileRowForTest(t, playerStoreProfileKind, notOwned)},
+			chatProfile{level: 42}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s, steps := newFlowStore(2)
+			steps.routed(11)
+			s.stores = fakeStorePools(t, map[uint32]fakeStoreConnector{flowStorage: {cols: []string{"kind", "payload"}, rows: tc.rows}}, nil)
+			out := &dspb.GetPlayerChannelIdentityResponse{Found: true}
+			require.NoError(t, s.fillChatProfile(context.Background(), 11, out))
+			require.NotNil(t, out.PlayerLevel)
+			require.Equal(t, tc.want, chatProfile{level: out.GetPlayerLevel(), bubbleSkinID: out.GetChatBubbleSkinId(), shareCardSkinID: out.GetShareCardSkinId()})
+		})
+	}
 }

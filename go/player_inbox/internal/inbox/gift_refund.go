@@ -30,7 +30,8 @@ import (
 // 恰好一次靠送礼方收件箱的永久收据:同一礼单号只入箱一次,内容摘要含签发时刻;scene 再按收件箱 seq 只执行一次。
 //
 // 锁序:这张表的写只在两处。终结到账的事务里,本行排在副本 → 流行 → 条目之后(插入);退款循环的删改是单语句自动提交,
-// 不和任何别的行锁同持;入箱走送礼方自己的事务,不持本行锁。所以不会和本库别的事务成环。
+// 不和任何别的行锁同持;入箱走送礼方自己的事务,不持本行锁。加锁读只有送礼方的冻结准备(RolePending),它手里只有送礼方自己的
+// 副本行和条目行,记退款的事务从不要这些行。所以不会和本库别的事务成环。
 const (
 	giftRefundTable   = "player_inbox_gift_refund"
 	giftRefundColumns = "`shard`,`sender_player_id`,`gift_id`,`recipient_player_id`,`refund_diamond`,`reason`," +

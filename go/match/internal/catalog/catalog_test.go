@@ -303,7 +303,7 @@ func TestLoadGeneratedTablesIncludesBossTrialsAndColdStartWhitelist(t *testing.T
 		106: {entryId: 203, guardId: 105, seasonId: 0},
 		107: {entryId: 202, guardId: 107, seasonId: 0},
 		108: {entryId: 204, guardId: 107, seasonId: 0},
-		109: {entryId: 301, guardId: 102, seasonId: 1},
+		109: {entryId: 301, guardId: 118, seasonId: 1}, // 护卫救援用独立怪物行 117/118，不与首领试炼共用
 		112: {entryId: 105, guardId: 102, seasonId: 0},
 		113: {entryId: 401, guardId: 112, seasonId: 0},
 		114: {entryId: 402, guardId: 114, seasonId: 0},

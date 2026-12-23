@@ -19,4 +19,8 @@ message MessageLimiterTable {
   uint32 max_requests = 2;
   uint32 time_window = 3;
   uint32 tip_message = 4 [(cfg_tip_ref) = true];
+  // 消息名,与 proto/message_id.txt 里这个 id 的名字一致
+  // 限流按数字消息号生效:号重排过而表没跟着改,旧行会悄悄限到别的消息上(邮件、排行榜的六行错位过两个月)。
+  // 只给人看和核对用,不进产物;对不上时 tools/scripts/tests/test_xlsx_message_limiter_ids.py 判红。
+  string message_name = 9001 [(cfg_owner) = "designer"];
 }

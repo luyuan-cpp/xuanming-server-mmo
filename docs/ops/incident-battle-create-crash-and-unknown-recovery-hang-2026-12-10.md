@@ -287,7 +287,7 @@
 - **原始证据**：
   - `run/logs/go_services/archive/20261210-084545-536/player_locator.stdout.log:31-40`：
     - `08:30:18.276`：`GateSweeper: orphaned ONLINE session -> DISCONNECTING player=8545318271738224235 session=131075 dead_gate_instance=4a645330-...`（30 秒 TTL 到 `08:30:48.276`）。
-    - `08:30:48.131`–`08:30:49.242`：`LeaseMonitor` 对该到期会话执行 `SceneManager.LeaveScene` 收尾清理（约 1.1 秒）。
+    - `08:30:48.131`–`08:30:49.242`：`LeaseMonitor` 对该到期会话执行 `SceneManager.LeaveScene` 收尾清理（约 1.1 秒）。（2026-12-13 补：这 1.1 秒里有 1 秒不是 `LeaveScene`，是 player_locator 先给网关写 Kafka 命令时白等的批超时；已修，见 [incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md](incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md) §7.11。）
     - `08:30:48.772`：玩家恰巧卡在这 1 秒清理窗口内首次 `EnterGame`，`player_locator SetSession` 拒单。
   - `run/logs/go_services/archive/20261210-084545-536/login.stderr.log:11`：
     ```text

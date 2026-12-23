@@ -300,7 +300,7 @@ message SyncDigestS2C {
 
 1. `status = PENDING` 且 `created_ms ≤ now − AbandonAfterDays`（默认 180，最小 30）。
 2. 以普通 `Claim` CAS 拿到租约（与重投循环互斥）。
-3. 重新解析位置：**没有位置**（玩家不在任何节点）。有位置就释放租约，交给正常流程。
+3. 写权行已释放（`released=1`），即玩家没有持有者；写权行与第 5 步的账本出自同一条语句。还有持有者就归还租约，交给正常流程。（2026-12-19 修订：原写「重新解析位置：**没有位置**（玩家不在任何节点）」，是 2026-10-30 之前的判据。玩家存盘改由 scene 直接提交 `player_store` 之后改看写权行，以 `go/shared/assetop/abandon.go` 文件头为准。）
 4. 距该行最后一次**可能**向 scene 发送请求的时刻已超过 `AbandonSafetyGap`（默认 1 小时，下限 max(10 分钟, Lease)）。gRPC 请求的生命期以秒计，所以此时不存在在途请求。判据是新增列 `last_send_ms`，见下面的「last_send_ms 契约」；**不能用 `updated_ms`**：Claim 本身会写 `updated_ms`，停放档每约 30 分钟的本地 NOT_HERE 重排也会写，结果 `updated_ms` 永远新于 1 小时，放弃永远不会发生。
 5. 读已落盘账本：
    - 已见（APPLIED / REJECTED）→ 按已见结局走正常 `Finalize`，不放弃。
@@ -355,15 +355,15 @@ Store 按下面几条维护这一列：
 
 **执行者**：与 §6.2 同一个 leader 副本，每 `AbandonInterval`（默认 1 小时）分页处理，每轮上限 200 行。
 - 指标：`assetop_abandoned_total{service,stream}`、`assetop_abandon_skipped_total{service,reason}`。reason 取值如下（实现见 `abandonSkipNames`）：
-  - `located`：玩家有位置；
-  - `locate_error`：定位失败；
+  - `located`：写权行没释放，玩家还有持有者（label 沿用旧名）；
   - `recent`：距最后一次可能的发送不足安全间隔；
   - `ledger_seen`：账本已见，转正常 Finalize；
   - `ledger_error`：读账本失败；
-  - `ledger_unknown`：账本给不出「确定未见」，例如纪元更新、滑出窗口、无 blob、损坏；
-  - `lease_lost`：租约被接管；
+  - `ledger_unknown`：账本给不出「确定未见」：没有写权行、纪元过期、滑出窗口、跳号过远、账本损坏；
+  - `lease_lost`：没领到租约，或提交时令牌已对不上（租约被接管）；
   - `store_error`：存储出错；
-  - `not_candidate`：复核后不再满足条件，或 `last_send_ms` 未维护。
+  - `not_candidate`：持租约复核时不再是候选：创建时刻不够老、流号非法，或 Store 没填 `CreatedMs` / `LastSendMs`（`last_send_ms` 未维护）。
+  - 2026-12-19 修订：按 `abandonSkipNames` 的现行取值改写。`locate_error` 已于 2026-10-30 随存盘改直连提交删除，`located` 从「玩家有位置」改指写权行没释放，`ledger_unknown` 的例子里不再有「无 blob」。同一次删掉的还有 `sql_evidence_behind`、`redis_unverified`，指标 Help 一直列着它们，已随改英文更正（[go-error-text-english.md](go-error-text-english.md) §13.6）。
 
 ### 6.4 trade 补齐
 

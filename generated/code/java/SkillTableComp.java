@@ -353,6 +353,18 @@ public final class SkillTableComp {
         }
     }
 
+    public record Pvp_damage_pct(int value) {
+        public static Pvp_damage_pct from(SkillTable row) {
+            return new Pvp_damage_pct(row.getPvpDamagePct());
+        }
+    }
+
+    public record Pet_pvp_value_pct(int value) {
+        public static Pet_pvp_value_pct from(SkillTable row) {
+            return new Pet_pvp_value_pct(row.getPetPvpValuePct());
+        }
+    }
+
     public record Skill_type(List<Integer> values) {
         public static Skill_type from(SkillTable row) {
             return new Skill_type(row.getSkillTypeList());

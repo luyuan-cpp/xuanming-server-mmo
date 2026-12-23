@@ -66,7 +66,7 @@ message CurrencyComp {
 | Proto | `mysql_database_table.proto:103` | `CurrencyComp currency = 8;` ✅ |
 | Marshal (save) | `player_database_loader.cpp:24` | `message.mutable_currency()->CopyFrom(... CurrencyComp ...)` ✅ |
 | Unmarshal (load) | `player_database_loader.cpp:14` | `emplace<CurrencyComp>(player, message.currency())` ✅ |
-| MySQL 列 | `go/db/model/mysql_database_table.sql:24` | `currency MEDIUMBLOB` ✅ |
+| MySQL 列 | `go/db/model/mysql_database_table.sql:24`〔2026-12-18 更正:该文件已删除〕 | `currency MEDIUMBLOB` ✅ |
 | Lifecycle | `player_lifecycle.cpp:788, 878` | SavePlayerToRedis → Kafka → DB sub-table task ✅ |
 
 容易混淆的是项目里有**两个** currency 相关 component:

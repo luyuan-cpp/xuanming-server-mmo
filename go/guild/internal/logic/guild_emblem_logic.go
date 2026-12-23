@@ -182,7 +182,7 @@ func (l *GuildLogic) unlockEmblemOnce(ctx context.Context, eco *EconomyDeps, req
 
 	// 「帮徽变了」的全帮推送与摘要不在这里发:它们挂在指令终结的提交后回调上(afterEmblemUnlockFinalized),
 	// 当场到账与后台循环补到账共用那一处,也不依赖下面这次回读成功。
-	order, reason := l.settledView(ctx, eco, opID)
+	order, reason := l.settledView(ctx, eco, assetop.OpKey{OpID: opID, PlayerID: playerID})
 	return &pb.UnlockGuildEmblemResponse{
 		ErrorMessage: donationRejectTip(order, reason),
 		OpId:         opID,
@@ -207,6 +207,12 @@ func (l *GuildLogic) unlockEmblemOnce(ctx context.Context, eco *EconomyDeps, req
 // 部分扣款(APPLIED_PARTIAL)什么都不推:"没扣成"对它不成立;单币种扣款实际不会出现,只可能来自人工终结,
 // assetop 已记 ERROR 转人工补偿,由人工联系玩家。三种情形下单人的摘要都在 OnAssetFinalized 开头已经 bump。
 //
+// 扣到了账、徽记却没置上(op.EmblemRefundOwed:帮会已解散 / 编号无效,数据层同一事务已记待退款行)也只告诉下单人:
+// 帮会没有变,"帮徽已更换"是假话;"没扣成"也不对,灵石此刻确实扣走了。所以单有一类 EMBLEM_UNLOCK_REFUNDING(2026-12-22 补):
+// 没解锁、灵石正在原额退回;退款到账另推 DELIVERY_DONE(OnAssetFinalized 的 EMBLEM_REFUND 分支)。同步投递里终结的同样不推,
+// 回包里 APPLIED 带着没置上的原因。有没有置上以数据层这次事务的结论为准,不靠下面重读帮会去猜:
+// 2026-12-19 之前编号无效的那一笔帮会还在,读得到成员,全帮都收到一条"帮徽已更换"。
+//
 // 为什么挂在终结的提交后回调上,而不是写在 UnlockGuildEmblem 里(2026-12-05 之前写在那里):
 //   - 后台重投循环终结的那一笔(下单时 scene 不可达、同步预算不够、玩家当时扣不了)根本不经过那个 RPC,
 //     全帮与下单人都收不到任何提示,下单人的界面一直停在"处理中";
@@ -222,10 +228,12 @@ func (l *GuildLogic) unlockEmblemOnce(ctx context.Context, eco *EconomyDeps, req
 func (l *GuildLogic) afterEmblemUnlockFinalized(ctx context.Context, op data.FinalizedOp) {
 	switch op.Status {
 	case assetop.StatusApplied:
-	case assetop.StatusRejected, assetop.StatusAborted, assetop.StatusAbandoned:
-		if !isSyncDelivery(ctx) {
-			l.notify(ctx, pb.GuildChangeKind_GUILD_CHANGE_KIND_EMBLEM_UNLOCK_NOT_CHARGED, op.GuildID, 0, op.PlayerID, []uint64{op.PlayerID})
+		if op.EmblemRefundOwed {
+			l.tellEmblemBuyer(ctx, op, pb.GuildChangeKind_GUILD_CHANGE_KIND_EMBLEM_UNLOCK_REFUNDING)
+			return
 		}
+	case assetop.StatusRejected, assetop.StatusAborted, assetop.StatusAbandoned:
+		l.tellEmblemBuyer(ctx, op, pb.GuildChangeKind_GUILD_CHANGE_KIND_EMBLEM_UNLOCK_NOT_CHARGED)
 		return
 	default:
 		return
@@ -243,8 +251,16 @@ func (l *GuildLogic) afterEmblemUnlockFinalized(ctx context.Context, op data.Fin
 	l.fanOutEmblemChanged(ctx, g, op.PlayerID)
 }
 
-// fanOutEmblemChanged 把「帮徽变了」发给 g 里的人。g 为 nil = 帮会已经解散(扣到账却无处落位的那一笔,
-// 见 data.applyCounterparty 的 orphan):没有人可以告知。
+// tellEmblemBuyer 把一笔买断的结局只推给下单人。同步投递里终结的不推:他手上有回包,结局就在里面。
+func (l *GuildLogic) tellEmblemBuyer(ctx context.Context, op data.FinalizedOp, kind pb.GuildChangeKind) {
+	if isSyncDelivery(ctx) {
+		return
+	}
+	l.notify(ctx, kind, op.GuildID, 0, op.PlayerID, []uint64{op.PlayerID})
+}
+
+// fanOutEmblemChanged 把「帮徽变了」发给 g 里的人。g 为 nil = 徽记置上之后、重读之前帮会解散了:没有人可以告知。
+// (扣到账却无处落位的那一笔在 afterEmblemUnlockFinalized 里已经返回,走不到这里。)
 //
 //   - 摘要(落地后的提示):全帮,两条路径都 bump —— 当场到账的回包与推送同样可能在断线时丢。
 //   - 推送(在线时的提示):当场到账的,下单人手上有回包,不推他(§14:操作者不在收件人里);

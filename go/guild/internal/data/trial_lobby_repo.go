@@ -1,6 +1,6 @@
 package data
 
-// 同道历练邀请入口。生产仅由NewSQLTrialLobbyRepo装配，SQL保存固定邀请、同意、占位和永久终局。
+// 同道历练邀请入口。生产仅由NewSQLTrialLobbyRepo装配，SQL保存固定邀请、同意、占位和终局(留满保留期)。
 // 具体事务见trial_lobby_sql.go；截止只允许在同P核无launch后结束PENDING，不解除未知开战。
 // 本文件余下Redis实现仅供既有隔离仓储夹具，不是生产回退，trialAvailable显式拒绝混搭。
 //

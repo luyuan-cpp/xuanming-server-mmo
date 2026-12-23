@@ -566,15 +566,14 @@ func ensureSchema(ctx context.Context, db *sql.DB, c config.Config, plan schemaR
 }
 
 // migrateUp 是 -migrate 的迁移动作:业务表之外,建本逻辑库自带的写者闸门表和角色护栏副本表(都跟着库走,见 docs/design/horizontal-scale-logical-db.md §2、§3)。
+// 业务表有需人工项时停在那一步(schemamigrate.UpThen):接着往下跑,后面的步骤在结构不对的库上报错,退出码 4 就被盖成 1。
 func migrateUp(ctx context.Context, db *sql.DB, opts schemamigrate.Options) (schemamigrate.Report, error) {
-	report, err := schemamigrate.Up(ctx, db, opts)
-	if err != nil {
-		return report, err
-	}
-	if err = authoritysql.EnsureCatalogSchema(ctx, db, opts.Database); err != nil {
-		return report, err
-	}
-	return report, rolefence.EnsureSchema(ctx, db)
+	return schemamigrate.UpThen(ctx, db, opts, func() error {
+		if err := authoritysql.EnsureCatalogSchema(ctx, db, opts.Database); err != nil {
+			return err
+		}
+		return rolefence.EnsureSchema(ctx, db)
+	})
 }
 
 // runMigration 是 -migrate 的实现:只连 MySQL(配了 DbPlacement 时先读一次 etcd 里的映射),不起 gRPC。

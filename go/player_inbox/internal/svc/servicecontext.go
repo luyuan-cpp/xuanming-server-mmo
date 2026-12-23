@@ -134,7 +134,7 @@ type externalDeps struct {
 	openMySQL func(config.MySQLConf) (*sql.DB, error)
 	// checkRoleFence 只读核本库的 role_fence 表,缺表拒启。
 	checkRoleFence func(context.Context, *sql.DB) error
-	// checkInboxSchema 只读核本库的 player_inbox_stream / player_inbox_item / player_inbox_audit 表及核心列,缺表拒启。
+	// checkInboxSchema 只读核本库五张 player_inbox_* 业务表及核心列(inbox.VerifySchema),缺表拒启。
 	checkInboxSchema func(context.Context, *sql.DB) error
 	// newRoleAuthority 建角色护栏:本库副本 + 经 data_service 读权威状态和入场登记。
 	newRoleAuthority func(*sql.DB, dspb.DataServiceClient) (inbox.RoleAuthority, error)
@@ -151,8 +151,8 @@ type externalDeps struct {
 func productionDeps() externalDeps {
 	return externalDeps{
 		openEtcd: func(hosts []string) (*clientv3.Client, error) {
-			// keepalive:场景节点镜像的 watch 不会因为半开连接静默停住(etcdwatch 包注释)。
-			return clientv3.New(etcdwatch.WithKeepAlive(clientv3.Config{Endpoints: hosts, DialTimeout: etcdDialTimeout}))
+			// WithFailover:连着的 etcd 成员坏了会换一个,场景节点镜像的 watch 不会静默停住(etcdwatch 包注释)。
+			return clientv3.New(etcdwatch.WithFailover(clientv3.Config{Endpoints: hosts, DialTimeout: etcdDialTimeout}))
 		},
 		openMySQL:        OpenMySQL,
 		checkRoleFence:   rolefence.VerifySchema,

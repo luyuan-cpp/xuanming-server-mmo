@@ -1181,11 +1181,11 @@ constexpr ClientTokenVerifyRequest::ParseTableT_ ClientTokenVerifyRequest::Inter
     {
       PROTOBUF_FIELD_OFFSET(ClientTokenVerifyRequest, _impl_._has_bits_),
       0, // no _extensions_
-      2, 8,  // max_field_number, fast_idx_mask
+      3, 24,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967292,  // skipmap
+      4294967288,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      2,  // num_field_entries
+      3,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -1195,14 +1195,19 @@ constexpr ClientTokenVerifyRequest::ParseTableT_ ClientTokenVerifyRequest::Inter
       ::_pbi::TcParser::GetTable<::ClientTokenVerifyRequest>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      // bytes signature = 2;
-      {::_pbi::TcParser::FastBS1,
-       {18, 1, 0,
-        PROTOBUF_FIELD_OFFSET(ClientTokenVerifyRequest, _impl_.signature_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // bytes payload = 1;
       {::_pbi::TcParser::FastBS1,
        {10, 0, 0,
         PROTOBUF_FIELD_OFFSET(ClientTokenVerifyRequest, _impl_.payload_)}},
+      // bytes signature = 2;
+      {::_pbi::TcParser::FastBS1,
+       {18, 1, 0,
+        PROTOBUF_FIELD_OFFSET(ClientTokenVerifyRequest, _impl_.signature_)}},
+      // string device_id = 3;
+      {::_pbi::TcParser::FastUS1,
+       {26, 2, 0,
+        PROTOBUF_FIELD_OFFSET(ClientTokenVerifyRequest, _impl_.device_id_)}},
     }}, {{
       65535, 65535
     }}, {{
@@ -1210,9 +1215,14 @@ constexpr ClientTokenVerifyRequest::ParseTableT_ ClientTokenVerifyRequest::Inter
       {PROTOBUF_FIELD_OFFSET(ClientTokenVerifyRequest, _impl_.payload_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kBytes | ::_fl::kRepAString)},
       // bytes signature = 2;
       {PROTOBUF_FIELD_OFFSET(ClientTokenVerifyRequest, _impl_.signature_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kBytes | ::_fl::kRepAString)},
+      // string device_id = 3;
+      {PROTOBUF_FIELD_OFFSET(ClientTokenVerifyRequest, _impl_.device_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
     }},
     // no aux_entries
     {{
+      "\30\0\0\11\0\0\0\0"
+      "ClientTokenVerifyRequest"
+      "device_id"
     }},
   };
 }
@@ -1226,6 +1236,9 @@ inline constexpr ClientTokenVerifyRequest::Impl_::Impl_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         signature_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        device_id_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()) {}
 
@@ -4056,11 +4069,13 @@ const ::uint32_t
         1,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::ClientTokenVerifyRequest, _impl_._has_bits_),
-        5, // hasbit index offset
+        6, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::ClientTokenVerifyRequest, _impl_.payload_),
         PROTOBUF_FIELD_OFFSET(::ClientTokenVerifyRequest, _impl_.signature_),
+        PROTOBUF_FIELD_OFFSET(::ClientTokenVerifyRequest, _impl_.device_id_),
         0,
         1,
+        2,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::ClientTokenVerifyResponse, _impl_._has_bits_),
         7, // hasbit index offset
@@ -4107,9 +4122,9 @@ static const ::_pbi::MigrationSchema
         {140, sizeof(::NodeHandshakeResponse)},
         {147, sizeof(::GateTokenPayload)},
         {164, sizeof(::ClientTokenVerifyRequest)},
-        {171, sizeof(::ClientTokenVerifyResponse)},
-        {182, sizeof(::ClientHeartbeatRequest)},
-        {187, sizeof(::ClientHeartbeatResponse)},
+        {173, sizeof(::ClientTokenVerifyResponse)},
+        {184, sizeof(::ClientHeartbeatRequest)},
+        {189, sizeof(::ClientHeartbeatResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -4191,14 +4206,15 @@ const char descriptor_table_protodef_proto_2fcommon_2fbase_2fmessage_2eproto[] A
     "\n\007zone_id\030\002 \001(\r\022\030\n\020expire_timestamp\030\003 \001("
     "\003\022\030\n\020hmac_session_key\030\004 \001(\014\022\021\n\tplayer_id"
     "\030\005 \001(\004\022\026\n\016target_zone_id\030\006 \001(\r\022\026\n\016accoun"
-    "t_digest\030\007 \001(\014\">\n\030ClientTokenVerifyReque"
-    "st\022\017\n\007payload\030\001 \001(\014\022\021\n\tsignature\030\002 \001(\014\"x"
-    "\n\031ClientTokenVerifyResponse\022\017\n\007success\030\001"
-    " \001(\010\022\r\n\005error\030\002 \001(\t\022\035\n\025heartbeat_interva"
-    "l_ms\030\003 \001(\r\022\034\n\024heartbeat_timeout_ms\030\004 \001(\r"
-    "\"%\n\026ClientHeartbeatRequest\022\013\n\003seq\030\001 \001(\004\""
-    "&\n\027ClientHeartbeatResponse\022\013\n\003seq\030\001 \001(\004B"
-    "\rZ\013common/baseb\006proto3"
+    "t_digest\030\007 \001(\014\"Q\n\030ClientTokenVerifyReque"
+    "st\022\017\n\007payload\030\001 \001(\014\022\021\n\tsignature\030\002 \001(\014\022\021"
+    "\n\tdevice_id\030\003 \001(\t\"x\n\031ClientTokenVerifyRe"
+    "sponse\022\017\n\007success\030\001 \001(\010\022\r\n\005error\030\002 \001(\t\022\035"
+    "\n\025heartbeat_interval_ms\030\003 \001(\r\022\034\n\024heartbe"
+    "at_timeout_ms\030\004 \001(\r\"%\n\026ClientHeartbeatRe"
+    "quest\022\013\n\003seq\030\001 \001(\004\"&\n\027ClientHeartbeatRes"
+    "ponse\022\013\n\003seq\030\001 \001(\004B\rZ\013common/baseb\006proto"
+    "3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fcommon_2fbase_2fmessage_2eproto_deps[3] = {
@@ -4210,7 +4226,7 @@ static ::absl::once_flag descriptor_table_proto_2fcommon_2fbase_2fmessage_2eprot
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fcommon_2fbase_2fmessage_2eproto = {
     false,
     false,
-    2342,
+    2361,
     descriptor_table_protodef_proto_2fcommon_2fbase_2fmessage_2eproto,
     "proto/common/base/message.proto",
     &descriptor_table_proto_2fcommon_2fbase_2fmessage_2eproto_once,
@@ -9517,7 +9533,8 @@ PROTOBUF_NDEBUG_INLINE ClientTokenVerifyRequest::Impl_::Impl_(
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
         payload_(arena, from.payload_),
-        signature_(arena, from.signature_) {}
+        signature_(arena, from.signature_),
+        device_id_(arena, from.device_id_) {}
 
 ClientTokenVerifyRequest::ClientTokenVerifyRequest(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -9541,7 +9558,8 @@ PROTOBUF_NDEBUG_INLINE ClientTokenVerifyRequest::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
         payload_(arena),
-        signature_(arena) {}
+        signature_(arena),
+        device_id_(arena) {}
 
 inline void ClientTokenVerifyRequest::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -9559,6 +9577,7 @@ inline void ClientTokenVerifyRequest::SharedDtor(MessageLite& self) {
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.payload_.Destroy();
   this_._impl_.signature_.Destroy();
+  this_._impl_.device_id_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -9596,12 +9615,15 @@ PROTOBUF_NOINLINE void ClientTokenVerifyRequest::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _impl_.payload_.ClearNonDefaultToEmpty();
     }
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       _impl_.signature_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      _impl_.device_id_.ClearNonDefaultToEmpty();
     }
   }
   _impl_._has_bits_.Clear();
@@ -9643,6 +9665,16 @@ PROTOBUF_NOINLINE void ClientTokenVerifyRequest::Clear() {
     }
   }
 
+  // string device_id = 3;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (!this_._internal_device_id().empty()) {
+      const ::std::string& _s = this_._internal_device_id();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "ClientTokenVerifyRequest.device_id");
+      target = stream->WriteStringMaybeAliased(3, _s, target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -9668,7 +9700,7 @@ PROTOBUF_NOINLINE void ClientTokenVerifyRequest::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     // bytes payload = 1;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_payload().empty()) {
@@ -9681,6 +9713,13 @@ PROTOBUF_NOINLINE void ClientTokenVerifyRequest::Clear() {
       if (!this_._internal_signature().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::BytesSize(
                                         this_._internal_signature());
+      }
+    }
+    // string device_id = 3;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (!this_._internal_device_id().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_device_id());
       }
     }
   }
@@ -9701,7 +9740,7 @@ void ClientTokenVerifyRequest::MergeImpl(::google::protobuf::MessageLite& to_msg
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!from._internal_payload().empty()) {
         _this->_internal_set_payload(from._internal_payload());
@@ -9717,6 +9756,15 @@ void ClientTokenVerifyRequest::MergeImpl(::google::protobuf::MessageLite& to_msg
       } else {
         if (_this->_impl_.signature_.IsDefault()) {
           _this->_internal_set_signature("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (!from._internal_device_id().empty()) {
+        _this->_internal_set_device_id(from._internal_device_id());
+      } else {
+        if (_this->_impl_.device_id_.IsDefault()) {
+          _this->_internal_set_device_id("");
         }
       }
     }
@@ -9742,6 +9790,7 @@ void ClientTokenVerifyRequest::InternalSwap(ClientTokenVerifyRequest* PROTOBUF_R
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.payload_, &other->_impl_.payload_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.signature_, &other->_impl_.signature_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.device_id_, &other->_impl_.device_id_, arena);
 }
 
 ::google::protobuf::Metadata ClientTokenVerifyRequest::GetMetadata() const {

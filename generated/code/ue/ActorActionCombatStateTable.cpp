@@ -45,7 +45,7 @@ static void ActorActionCombatStateTableAuditJsonKeys(const TSharedPtr<FJsonObjec
 		if (RowStruct->FindPropertyByName(FName(*Pair.Key)) == nullptr)
 		{
 			UE_LOG(LogConfigTable, Warning,
-				TEXT("[ActorActionCombatState] actoractioncombatstate.json 里的键 '%s' 在 FCfgActorActionCombatStateRow 中没有对应 UPROPERTY,这一列被静默丢弃。导表器与 UE 产物不同代?"),
+				TEXT("[ActorActionCombatState] actoractioncombatstate.json key '%s' has no matching UPROPERTY in FCfgActorActionCombatStateRow; the column is silently dropped. Are the exported table and the UE code from different generations?"),
 				*Pair.Key);
 		}
 	}
@@ -76,8 +76,8 @@ static void ActorActionCombatStateTableCheckNarrowedValue(const TSharedPtr<FJson
 	if (Number < 0.0 || Number > MaxValue)
 	{
 		UE_LOG(LogConfigTable, Error,
-			TEXT("[ActorActionCombatState] actoractioncombatstate.json data[%d] 的列 '%s'(proto %s)值 %.0f 超出 UE 侧承接类型的范围 [0, %.0f];")
-			TEXT("UE 这门把无符号整数收窄成有符号(见 CfgActorActionCombatStateRow.h),这个值会读成负数或被截断。改用 int64 列或把值调小。"),
+			TEXT("[ActorActionCombatState] actoractioncombatstate.json data[%d] column '%s' (proto %s) value %.0f is outside the range [0, %.0f] of the UE type that holds it; ")
+			TEXT("UE narrows unsigned integers to signed ones (see CfgActorActionCombatStateRow.h), so the value reads back negative or truncated. Use an int64 column or a smaller value."),
 			RowIndex, ColumnName, SourceType, Number, MaxValue);
 	}
 }
@@ -119,7 +119,7 @@ bool UActorActionCombatStateTable::LoadFromJson(const FString& JsonText, FString
 	const TSharedRef<TJsonReader<TCHAR>> Reader = TJsonReaderFactory<TCHAR>::Create(JsonText);
 	if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid())
 	{
-		OutError = FString::Printf(TEXT("[ActorActionCombatState] %s 不是合法 JSON: %s"), TEXT("actoractioncombatstate.json"), *Reader->GetErrorMessage());
+		OutError = FString::Printf(TEXT("[ActorActionCombatState] %s is not valid JSON: %s"), TEXT("actoractioncombatstate.json"), *Reader->GetErrorMessage());
 		return false;
 	}
 
@@ -127,7 +127,7 @@ bool UActorActionCombatStateTable::LoadFromJson(const FString& JsonText, FString
 	const TSharedPtr<FJsonValue>* DataField = Root->Values.Find(TEXT("data"));
 	if (DataField == nullptr || !DataField->IsValid() || (*DataField)->Type != EJson::Array)
 	{
-		OutError = TEXT("[ActorActionCombatState] actoractioncombatstate.json 顶层缺少数组字段 \"data\"");
+		OutError = TEXT("[ActorActionCombatState] actoractioncombatstate.json has no top-level array field \"data\"");
 		return false;
 	}
 	const TArray<TSharedPtr<FJsonValue>>& DataArray = (*DataField)->AsArray();
@@ -142,7 +142,7 @@ bool UActorActionCombatStateTable::LoadFromJson(const FString& JsonText, FString
 		const TSharedPtr<FJsonValue>& Element = DataArray[RowIndex];
 		if (!Element.IsValid() || Element->Type != EJson::Object)
 		{
-			OutError = FString::Printf(TEXT("[ActorActionCombatState] data[%d] 不是对象"), RowIndex);
+			OutError = FString::Printf(TEXT("[ActorActionCombatState] data[%d] is not an object"), RowIndex);
 			return false;
 		}
 		const TSharedPtr<FJsonObject>& RowObject = Element->AsObject();
@@ -160,7 +160,7 @@ bool UActorActionCombatStateTable::LoadFromJson(const FString& JsonText, FString
 		// FCfgActorActionCombatStateRow 的字段名是 snake_case —— 见 CfgActorActionCombatStateRow.h 的文件头。
 		if (!FJsonObjectConverter::JsonObjectToUStruct<FCfgActorActionCombatStateRow>(RowObject.ToSharedRef(), &Row, 0, 0))
 		{
-			OutError = FString::Printf(TEXT("[ActorActionCombatState] data[%d] 转 FCfgActorActionCombatStateRow 失败"), RowIndex);
+			OutError = FString::Printf(TEXT("[ActorActionCombatState] failed to convert data[%d] to FCfgActorActionCombatStateRow"), RowIndex);
 			return false;
 		}
 		NewSnapshot->Rows.Add(MoveTemp(Row));
@@ -170,7 +170,7 @@ bool UActorActionCombatStateTable::LoadFromJson(const FString& JsonText, FString
 
 	// 原子换代:旧快照在最后一个 PinSnapshot() 持有者放手时析构。
 	Snapshot = NewSnapshot;
-	UE_LOG(LogConfigTable, Log, TEXT("[ActorActionCombatState] 装载 %d 行"), NewSnapshot->Rows.Num());
+	UE_LOG(LogConfigTable, Log, TEXT("[ActorActionCombatState] loaded %d rows"), NewSnapshot->Rows.Num());
 	return true;
 }
 
@@ -180,7 +180,7 @@ bool UActorActionCombatStateTable::LoadFromDir(const FString& ConfigDir, FString
 	FString JsonText;
 	if (!FFileHelper::LoadFileToString(JsonText, *Path))
 	{
-		OutError = FString::Printf(TEXT("[ActorActionCombatState] 读不到配置文件: %s"), *Path);
+		OutError = FString::Printf(TEXT("[ActorActionCombatState] failed to read config file: %s"), *Path);
 		return false;
 	}
 	return LoadFromJson(JsonText, OutError);

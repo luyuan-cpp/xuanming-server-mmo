@@ -129,15 +129,16 @@ TEST(PetCultivationBattle, MixedPhysicalControlKeepsOneActionGroupAndCasterSourc
  for(uint64_t seed=1;seed<=32 && !sawMatched;seed++) {
   PetBattleFixture f;f.request.set_seed(seed);f.Skill(901,BattleEffectOp::Damage).set_damage_type(combatdamage::kPhysicalDamage);f.data->AddSkill(901).add_effect(902);
   auto& control=f.data->AddBuff(902);control.set_battle_op(static_cast<uint32_t>(BattleEffectOp::Control));control.set_state_kind(3);control.set_application_chance(.5);control.set_duration_rounds(2);control.set_max_layer(1);
-  f.Pet().mutable_pet_cultivation()->set_physical_damage_bps(1000);(*f.Pet().mutable_pet_cultivation()->mutable_ailment_hit_bps())[3]=500;
+  f.Pet().mutable_pet_cultivation()->set_physical_damage_bps(1000);(*f.Pet().mutable_pet_cultivation()->mutable_ailment_hit_bps())[3]=500;f.Pet().set_physical_attack(110);
   TurnBattleEngine engine(f.data);ASSERT_TRUE(engine.Initialize(f.request));auto result=f.Round(engine,901);const auto pet=f.PetId(engine);
   const BattleEventItem* damage=nullptr;const BattleEventItem* applied=nullptr;
   for(const auto& event:result.events()){
    if(event.event_type()==BATTLE_EVENT_DAMAGE && event.source_id()==pet)damage=&event;
    if(event.event_type()==BATTLE_EVENT_BUFF_ADD && event.buff_table_id()==902)applied=&event;
   }
-  // 目标为玩家，按现行 PvP 系数结算：(100 底伤 + 100 攻击) × 0.3 × 1.1。
-  ASSERT_NE(damage,nullptr);EXPECT_EQ(damage->target_id(),201u);EXPECT_EQ(damage->value(),66u);
+  // 目标为玩家，按现行 PvP 系数结算：(100 底伤 + 110 攻击) × 0.25 × 1.1 = 57.75 → 58。
+  // 攻击取 110 让结果离整数远：取 100 时恰为 55，浮点乘 1.1 得 55.000…01 会被向上取整成 56。
+  ASSERT_NE(damage,nullptr);EXPECT_EQ(damage->target_id(),201u);EXPECT_EQ(damage->value(),58u);
   if(applied){EXPECT_EQ(applied->source_id(),pet);EXPECT_EQ(applied->target_id(),201u);EXPECT_EQ(applied->group_id(),damage->group_id());sawMatched=true;}
  }
  EXPECT_TRUE(sawMatched);

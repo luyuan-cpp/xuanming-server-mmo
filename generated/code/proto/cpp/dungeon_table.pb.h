@@ -237,6 +237,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED DungeonTable final : public ::googl
     kBossTrialKindFieldNumber = 7,
     kDifficultyFieldNumber = 8,
     kRoundLimitFieldNumber = 9,
+    kScaleByEntryLevelFieldNumber = 10,
   };
   // repeated uint32 monster = 5;
   [[nodiscard]] int monster_size()
@@ -338,11 +339,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED DungeonTable final : public ::googl
   void _internal_set_round_limit(::uint32_t value);
 
   public:
+  // uint32 scale_by_entry_level = 10;
+  void clear_scale_by_entry_level() ;
+  [[nodiscard]] ::uint32_t scale_by_entry_level() const;
+  void set_scale_by_entry_level(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_scale_by_entry_level() const;
+  void _internal_set_scale_by_entry_level(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:DungeonTable)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 9,
+      ::google::protobuf::internal::TcParseTable<4, 10,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -381,6 +392,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED DungeonTable final : public ::googl
     ::uint32_t boss_trial_kind_;
     ::uint32_t difficulty_;
     ::uint32_t round_limit_;
+    ::uint32_t scale_by_entry_level_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -856,6 +868,30 @@ inline ::uint32_t DungeonTable::_internal_round_limit() const {
 inline void DungeonTable::_internal_set_round_limit(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.round_limit_ = value;
+}
+
+// uint32 scale_by_entry_level = 10;
+inline void DungeonTable::clear_scale_by_entry_level() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.scale_by_entry_level_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+}
+inline ::uint32_t DungeonTable::scale_by_entry_level() const {
+  // @@protoc_insertion_point(field_get:DungeonTable.scale_by_entry_level)
+  return _internal_scale_by_entry_level();
+}
+inline void DungeonTable::set_scale_by_entry_level(::uint32_t value) {
+  _internal_set_scale_by_entry_level(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  // @@protoc_insertion_point(field_set:DungeonTable.scale_by_entry_level)
+}
+inline ::uint32_t DungeonTable::_internal_scale_by_entry_level() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.scale_by_entry_level_;
+}
+inline void DungeonTable::_internal_set_scale_by_entry_level(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.scale_by_entry_level_ = value;
 }
 
 // -------------------------------------------------------------------

@@ -10,58 +10,94 @@ import (
 	"testing"
 	"time"
 
+	assetpb "proto/common/asset"
 	mailpb "proto/mail"
 	"shared/workshard"
 )
 
-// 候选读与无效行抽样都把分片条件放在 ORDER BY / LIMIT 之前;占位符个数与 Sweep 传的实参一致
-// (候选读:cutoff、片号……、limit;抽样:片号……、limit);零值条件不过滤;两条都是普通读。
+// 候选读与非法行计数都带片号列的条件(清理索引以它打头),放在 LIMIT 之前,都不排序(读够就停);占位符个数与 Sweep 传的实参一致
+// (候选读:cutoff、片号……、limit;计数:片号……、limit);零值条件不过滤;两条都是普通读。
 func TestSweepQueriesPutShardFilterBeforeLimit(t *testing.T) {
 	mine := map[string]bool{workshard.ShardKey(SweepWorkKind, 33): true, workshard.ShardKey(SweepWorkKind, 9): true}
-	owned := workshard.SQLFilter(func(key string) bool { return mine[key] }, SweepWorkKind, SweepShardColumn)
-	if got := owned.SQL(); got != "MOD(m.mail_id,64) IN(?,?)" {
-		t.Fatalf("分片条件应按 mail_id 取模: %q", got)
+	owned := workshard.SQLShardColumnFilter(func(key string) bool { return mine[key] }, SweepWorkKind, SweepShardColumn)
+	if got := owned.SQL(); got != "m.work_shard IN(?,?)" {
+		t.Fatalf("分片条件应落在片号列上: %q", got)
 	}
 	if got := fmt.Sprint(owned.Args()); got != "[9 33]" {
 		t.Fatalf("片号应按升序只走绑定参数: %s", got)
 	}
 	candidates := sweepCandidateQuery(owned)
-	if !strings.HasSuffix(candidates, " AND MOD(m.mail_id,64) IN(?,?) ORDER BY m.expire_ms,m.mail_id LIMIT ?") {
-		t.Fatalf("候选读的分片条件必须在 ORDER BY / LIMIT 之前:\n  %s", candidates)
+	if !strings.HasSuffix(candidates, " AND m.work_shard IN(?,?) LIMIT ?") {
+		t.Fatalf("候选读的分片条件必须在 LIMIT 之前,而且不排序:\n  %s", candidates)
 	}
 	if got, want := strings.Count(candidates, "?"), 1+len(owned.Args())+1; got != want {
 		t.Fatalf("候选读占位符 %d 个,Sweep 传 %d 个实参", got, want)
 	}
-	sample := sweepInvalidSampleQuery(owned)
-	if !strings.Contains(sample, " WHERE MOD(m.mail_id,64) IN(?,?) ORDER BY m.mail_id LIMIT ?) sample WHERE expire_ms=0") {
-		t.Fatalf("抽样的分片条件必须在 LIMIT 之前:\n  %s", sample)
+	invalid := sweepInvalidCountQuery(owned)
+	if !strings.Contains(invalid, " WHERE m.work_shard IN(?,?) AND m.expire_ms=0 LIMIT ?)") {
+		t.Fatalf("非法行计数应走片号列加 expire_ms 等值、在 LIMIT 之前:\n  %s", invalid)
 	}
-	if got, want := strings.Count(sample, "?"), len(owned.Args())+1; got != want {
-		t.Fatalf("抽样占位符 %d 个,Sweep 传 %d 个实参", got, want)
+	if got, want := strings.Count(invalid, "?"), len(owned.Args())+1; got != want {
+		t.Fatalf("非法行计数占位符 %d 个,Sweep 传 %d 个实参", got, want)
 	}
-	for _, query := range []string{candidates, sample} {
+	for _, query := range []string{candidates, invalid} {
 		if strings.Contains(strings.ToUpper(query), "FOR UPDATE") {
-			t.Fatalf("候选读与抽样都必须是普通读: %s", query)
+			t.Fatalf("候选读与非法行计数都必须是普通读: %s", query)
 		}
 	}
-	if zero := sweepCandidateQuery(workshard.Filter{}); !strings.HasSuffix(zero, " AND 1=1 ORDER BY m.expire_ms,m.mail_id LIMIT ?") {
+	if zero := sweepCandidateQuery(workshard.Filter{}); !strings.HasSuffix(zero, " AND 1=1 LIMIT ?") {
 		t.Fatalf("零值条件不过滤: %s", zero)
 	}
 }
 
 // 终态资产指令清理的候选读:片按 player_id 取模(索引带着它)、在 LIMIT 之前,占位符与实参一致,是普通读。
+// 回完整主键;表分了区时只读本副本负责的分区(别名接在 PARTITION 子句之后),没分区的库只差这个子句。
 func TestTerminalAssetOpSweepQueryPutsShardFilterBeforeLimit(t *testing.T) {
 	mine := map[string]bool{workshard.ShardKey(SweepWorkKind, 5): true}
 	owned := workshard.SQLFilter(func(key string) bool { return mine[key] }, SweepWorkKind, AssetOpSweepShardColumn)
-	query := assetOpSweepCandidateQuery(owned)
+	query := assetOpSweepCandidateQuery(owned, true)
 	if !strings.HasSuffix(query, " AND MOD(o.player_id,64) IN(?) LIMIT ?") {
 		t.Fatalf("分片条件应按 player_id 取模、在 LIMIT 之前:\n  %s", query)
+	}
+	if !strings.HasPrefix(query, "SELECT o.op_id,o.player_id FROM mail_asset_op PARTITION (p5) o WHERE ") {
+		t.Fatalf("候选读应回完整主键、只读本副本负责的分区:\n  %s", query)
+	}
+	if unpartitioned := assetOpSweepCandidateQuery(owned, false); unpartitioned != strings.Replace(query, " PARTITION (p5)", "", 1) {
+		t.Fatalf("没分区的库只差 PARTITION 子句:\n  %s", unpartitioned)
 	}
 	if got, want := strings.Count(query, "?"), 1+len(owned.Args())+1; got != want {
 		t.Fatalf("候选读占位符 %d 个,SweepTerminalAssetOps 传 %d 个实参", got, want)
 	}
 	if strings.Contains(strings.ToUpper(query), "FOR UPDATE") {
 		t.Fatalf("候选读必须是普通读: %s", query)
+	}
+}
+
+// 删一封邮件的三条语句:个人邮件的派生表都带收件人(只读他那一个分区),广播邮件按 mail_id 读遍各分区;
+// 两套语句的占位符个数都与实参一致,复核都加锁,删状态行的条数上限都是 remaining。
+func TestSweepDeleteSQLScopesPersonalMailToRecipient(t *testing.T) {
+	const mailID, recipient, cutoff, remaining = uint64(700), uint64(42), uint64(9000), 5
+	for name, owner := range map[string]uint64{"个人邮件": recipient, "广播邮件": 0} {
+		recheck, deleteStates, deleteMessage := sweepDeleteSQL(mailID, owner, cutoff, remaining)
+		for step, statement := range map[string]boundSQL{"复核": recheck, "删状态行": deleteStates, "删邮件行": deleteMessage} {
+			if got, want := strings.Count(statement.query, "?"), len(statement.args); got != want {
+				t.Fatalf("%s %s:占位符 %d 个,实参 %d 个:\n  %s", name, step, got, want, statement.query)
+			}
+			derived := strings.Count(statement.query, "mail_state") + strings.Count(statement.query, "mail_asset_op")
+			scoped := strings.Count(statement.query, "player_id=?")
+			if owner != 0 && scoped != derived {
+				t.Fatalf("%s %s:%d 处派生表只有 %d 处带收件人:\n  %s", name, step, derived, scoped, statement.query)
+			}
+			if owner == 0 && scoped != 0 {
+				t.Fatalf("%s %s:广播邮件的派生行不属于某一个玩家,不能带 player_id:\n  %s", name, step, statement.query)
+			}
+		}
+		if !strings.HasSuffix(recheck.query, " FOR UPDATE") || recheck.args[0] != mailID || recheck.args[1] != cutoff {
+			t.Fatalf("%s:复核应按 mail_id 点锁并带 cutoff: %s %v", name, recheck.query, recheck.args)
+		}
+		if last := deleteStates.args[len(deleteStates.args)-1]; last != remaining {
+			t.Fatalf("%s:删状态行的条数上限应为 remaining: %v", name, deleteStates.args)
+		}
 	}
 }
 
@@ -105,6 +141,27 @@ func TestTiDBSweepTerminalAssetOpsKeepsUnfinishedAndRecentOps(t *testing.T) {
 	}
 	if got := fmt.Sprint(left); got != "[9100 9103 9105 9106 9107]" {
 		t.Fatalf("PENDING、MANUAL、未指定、未知状态与保留期内的终态都该留下: 剩 %s", got)
+	}
+}
+
+// 「最老未决行」只看这条流的 PENDING 行:别的流更老的、已终结的都不算;没有这条流的行时回 false。
+func TestTiDBOldestPendingLooksOnlyAtThePendingRowsOfTheStream(t *testing.T) {
+	ctx, db, repo := mailFixture(t)
+	for i, row := range []struct {
+		stream, status uint32
+		createdMs      uint64
+	}{{5, 1, 3000}, {5, 1, 2000}, {5, 2, 100}, {4, 1, 1000}} {
+		opID := uint64(9200 + i)
+		insertMailAssetOp(t, ctx, db, opID, uint64(i+1), row.status)
+		if _, err := db.ExecContext(ctx, "UPDATE mail_asset_op SET stream=?,created_ms=? WHERE op_id=?", row.stream, row.createdMs, opID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for stream, want := range map[assetpb.AssetOpStream]uint64{5: 2000, 4: 1000, 3: 0} {
+		got, found, err := repo.OldestPendingCreatedMs(ctx, stream)
+		if err != nil || got != want || found != (want != 0) {
+			t.Fatalf("流 %d 最老的未决行应是 %d: got=%d found=%t err=%v", stream, want, got, found, err)
+		}
 	}
 }
 
@@ -162,19 +219,19 @@ func TestTiDBSweepDeletesOnlyOwnedShards(t *testing.T) {
 		return fmt.Sprint(left)
 	}
 
-	none := workshard.SQLFilter(func(string) bool { return false }, SweepWorkKind, SweepShardColumn)
+	none := workshard.SQLShardColumnFilter(func(string) bool { return false }, SweepWorkKind, SweepShardColumn)
 	report, err := repo.Sweep(ctx, cutoff, 100, true, none)
 	if err != nil || report.Personal.Candidates != 0 || report.Personal.Deleted != 0 {
 		t.Fatalf("一片都不归本副本时不该读到、删到任何邮件: %+v %v", report, err)
 	}
-	report, err = repo.Sweep(ctx, cutoff, 100, true, workshard.SQLFilter(ownsA, SweepWorkKind, SweepShardColumn))
+	report, err = repo.Sweep(ctx, cutoff, 100, true, workshard.SQLShardColumnFilter(ownsA, SweepWorkKind, SweepShardColumn))
 	if err != nil || report.Personal.Candidates != 3 || report.Personal.Deleted != 3 || report.SystemState.Deleted != 3 {
 		t.Fatalf("副本 a 应只删自己片里的 3 封(连同 3 行 state): %+v %v", report, err)
 	}
 	if got, want := remainingMail(), fmt.Sprint(ids[3:]); got != want {
 		t.Fatalf("副本 a 删完之后应只剩副本 b 的邮件: 剩 %s,应为 %s", got, want)
 	}
-	report, err = repo.Sweep(ctx, cutoff, 100, true, workshard.SQLFilter(ownsB, SweepWorkKind, SweepShardColumn))
+	report, err = repo.Sweep(ctx, cutoff, 100, true, workshard.SQLShardColumnFilter(ownsB, SweepWorkKind, SweepShardColumn))
 	if err != nil || report.Personal.Deleted != 3 {
 		t.Fatalf("副本 b 应删掉其余 3 封: %+v %v", report, err)
 	}

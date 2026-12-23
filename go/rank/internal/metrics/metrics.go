@@ -46,23 +46,23 @@ func newCollectors() *collectors {
 		write: prometheus.NewCounterVec(prometheus.CounterOpts{
 			Subsystem: subsystem,
 			Name:      "write_total",
-			Help:      "SQL域写API最终结果；ok为确认提交，原回执重放单列replay；未知提交只计error。",
+			Help:      "Final results of the SQL domain write APIs by operation (open|submit|freeze|remove|delete) and outcome (ok|replay|rejected|error). ok means the commit was confirmed; replaying the original receipt counts as replay; an unknown commit outcome counts only as error.",
 		}, []string{"operation", "outcome"}),
 		dispatch: prometheus.NewCounterVec(prometheus.CounterOpts{
 			Subsystem: subsystem,
 			Name:      "reward_dispatch_total",
-			Help:      "持久奖励工作器最终结果；delivered必须同时收到邮件ID并确认SQL奖励终态提交；abandoned为明确拒收且已过期或次数到顶后转放弃终态。",
+			Help:      "Final results of the durable reward worker by outcome (delivered|unknown|rejected|invalid|busy|error|abandoned). delivered requires both a received mail ID and a confirmed commit of the terminal reward state in SQL; abandoned means an explicit rejection after the reward expired or reached its attempt cap, which moves it to the abandoned terminal state.",
 		}, []string{"outcome"}),
 		scan: prometheus.NewCounterVec(prometheus.CounterOpts{
 			Subsystem: subsystem,
 			Name:      "reward_scan_total",
-			Help:      "按现有status,next_attempt_ms索引读取可领取奖励的结果；错误不清除上次延迟观测。",
+			Help:      "Scans for due rewards through the existing (status, next_attempt_ms) index by outcome (ok|error). An error does not clear the last rank_reward_due_delay_seconds value.",
 		}, []string{"outcome"}),
 		// 无标签 GaugeVec 在首次真实成功扫描前没有样本，不能把尚未查询伪装成空队列。
 		dueDelay: prometheus.NewGaugeVec(prometheus.GaugeOpts{
 			Subsystem: subsystem,
 			Name:      "reward_due_delay_seconds",
-			Help:      "最近成功SQL扫描中最早可领取奖励距其next_attempt_ms的延迟；真实空结果为0，失败保旧。",
+			Help:      "Delay of the oldest due reward past its next_attempt_ms in the last successful SQL scan. A truly empty result sets 0; a failed scan keeps the old value.",
 		}, nil),
 		unapproved: prometheus.NewCounterVec(prometheus.CounterOpts{
 			Subsystem: subsystem,

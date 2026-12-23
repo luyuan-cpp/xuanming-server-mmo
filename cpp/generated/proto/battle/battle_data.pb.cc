@@ -4669,11 +4669,11 @@ constexpr BattlePetSettlementData::ParseTableT_ BattlePetSettlementData::Interna
     {
       PROTOBUF_FIELD_OFFSET(BattlePetSettlementData, _impl_._has_bits_),
       0, // no _extensions_
-      4, 24,  // max_field_number, fast_idx_mask
+      5, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967280,  // skipmap
+      4294967264,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      4,  // num_field_entries
+      5,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -4683,10 +4683,7 @@ constexpr BattlePetSettlementData::ParseTableT_ BattlePetSettlementData::Interna
       ::_pbi::TcParser::GetTable<::BattlePetSettlementData>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      // bool is_dead = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(BattlePetSettlementData, _impl_.is_dead_), 3>(),
-       {32, 3, 0,
-        PROTOBUF_FIELD_OFFSET(BattlePetSettlementData, _impl_.is_dead_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint64 pet_id = 1;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(BattlePetSettlementData, _impl_.pet_id_), 0>(),
        {8, 0, 0,
@@ -4699,6 +4696,16 @@ constexpr BattlePetSettlementData::ParseTableT_ BattlePetSettlementData::Interna
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(BattlePetSettlementData, _impl_.mana_), 2>(),
        {24, 2, 0,
         PROTOBUF_FIELD_OFFSET(BattlePetSettlementData, _impl_.mana_)}},
+      // bool is_dead = 4;
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(BattlePetSettlementData, _impl_.is_dead_), 4>(),
+       {32, 4, 0,
+        PROTOBUF_FIELD_OFFSET(BattlePetSettlementData, _impl_.is_dead_)}},
+      // uint64 max_health = 5;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(BattlePetSettlementData, _impl_.max_health_), 3>(),
+       {40, 3, 0,
+        PROTOBUF_FIELD_OFFSET(BattlePetSettlementData, _impl_.max_health_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
@@ -4709,7 +4716,9 @@ constexpr BattlePetSettlementData::ParseTableT_ BattlePetSettlementData::Interna
       // uint64 mana = 3;
       {PROTOBUF_FIELD_OFFSET(BattlePetSettlementData, _impl_.mana_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // bool is_dead = 4;
-      {PROTOBUF_FIELD_OFFSET(BattlePetSettlementData, _impl_.is_dead_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(BattlePetSettlementData, _impl_.is_dead_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      // uint64 max_health = 5;
+      {PROTOBUF_FIELD_OFFSET(BattlePetSettlementData, _impl_.max_health_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
@@ -4725,6 +4734,7 @@ inline constexpr BattlePetSettlementData::Impl_::Impl_(
         pet_id_{::uint64_t{0u}},
         health_{::uint64_t{0u}},
         mana_{::uint64_t{0u}},
+        max_health_{::uint64_t{0u}},
         is_dead_{false} {}
 
 template <typename>
@@ -9502,11 +9512,11 @@ constexpr BattleSettlementData::ParseTableT_ BattleSettlementData::InternalGener
     {
       PROTOBUF_FIELD_OFFSET(BattleSettlementData, _impl_._has_bits_),
       0, // no _extensions_
-      57, 248,  // max_field_number, fast_idx_mask
+      58, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
       0,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      57,  // num_field_entries
+      58,  // num_field_entries
       10,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -9644,7 +9654,7 @@ constexpr BattleSettlementData::ParseTableT_ BattleSettlementData::InternalGener
     }}, {{
       33, 0, 2,
       0, 32,
-      65024, 48,
+      64512, 48,
       65535, 65535
     }}, {{
       // uint64 battle_id = 1;
@@ -9754,13 +9764,15 @@ constexpr BattleSettlementData::ParseTableT_ BattleSettlementData::InternalGener
       // uint32 season_seal_trigger_count = 53;
       {PROTOBUF_FIELD_OFFSET(BattleSettlementData, _impl_.season_seal_trigger_count_), _Internal::kHasBitsOffset + 53, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 season_seal_resonance_count = 54;
-      {PROTOBUF_FIELD_OFFSET(BattleSettlementData, _impl_.season_seal_resonance_count_), _Internal::kHasBitsOffset + 56, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(BattleSettlementData, _impl_.season_seal_resonance_count_), _Internal::kHasBitsOffset + 57, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 rematch_opponent_id = 55;
       {PROTOBUF_FIELD_OFFSET(BattleSettlementData, _impl_.rematch_opponent_id_), _Internal::kHasBitsOffset + 55, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // string rematch_opponent_name = 56;
       {PROTOBUF_FIELD_OFFSET(BattleSettlementData, _impl_.rematch_opponent_name_), _Internal::kHasBitsOffset + 34, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // .TacticalPuzzleBattleContext tactical_puzzle_context = 57;
       {PROTOBUF_FIELD_OFFSET(BattleSettlementData, _impl_.tactical_puzzle_context_), _Internal::kHasBitsOffset + 37, 9, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      // uint64 max_health = 58;
+      {PROTOBUF_FIELD_OFFSET(BattleSettlementData, _impl_.max_health_), _Internal::kHasBitsOffset + 56, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -9921,6 +9933,7 @@ inline constexpr BattleSettlementData::Impl_::Impl_(
         season_seal_trigger_count_{0u},
         season_seal_contribution_value_{::uint64_t{0u}},
         rematch_opponent_id_{::uint64_t{0u}},
+        max_health_{::uint64_t{0u}},
         season_seal_resonance_count_{0u} {}
 
 template <typename>
@@ -11616,7 +11629,7 @@ const ::uint32_t
         0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::BattleSettlementData, _impl_._has_bits_),
-        60, // hasbit index offset
+        61, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::BattleSettlementData, _impl_.battle_id_),
         PROTOBUF_FIELD_OFFSET(::BattleSettlementData, _impl_.player_id_),
         PROTOBUF_FIELD_OFFSET(::BattleSettlementData, _impl_.outcome_),
@@ -11674,6 +11687,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::BattleSettlementData, _impl_.rematch_opponent_id_),
         PROTOBUF_FIELD_OFFSET(::BattleSettlementData, _impl_.rematch_opponent_name_),
         PROTOBUF_FIELD_OFFSET(::BattleSettlementData, _impl_.tactical_puzzle_context_),
+        PROTOBUF_FIELD_OFFSET(::BattleSettlementData, _impl_.max_health_),
         8,
         9,
         10,
@@ -11727,20 +11741,23 @@ const ::uint32_t
         36,
         54,
         53,
-        56,
+        57,
         55,
         34,
         37,
+        56,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::BattlePetSettlementData, _impl_._has_bits_),
-        7, // hasbit index offset
+        8, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::BattlePetSettlementData, _impl_.pet_id_),
         PROTOBUF_FIELD_OFFSET(::BattlePetSettlementData, _impl_.health_),
         PROTOBUF_FIELD_OFFSET(::BattlePetSettlementData, _impl_.mana_),
         PROTOBUF_FIELD_OFFSET(::BattlePetSettlementData, _impl_.is_dead_),
+        PROTOBUF_FIELD_OFFSET(::BattlePetSettlementData, _impl_.max_health_),
         0,
         1,
         2,
+        4,
         3,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::GuildWarBattleContext, _impl_._has_bits_),
@@ -12228,26 +12245,26 @@ static const ::_pbi::MigrationSchema
         {592, sizeof(::BattleRewardProfile)},
         {607, sizeof(::BattleRewardConfig)},
         {612, sizeof(::BattleSettlementData)},
-        {729, sizeof(::BattlePetSettlementData)},
-        {740, sizeof(::GuildWarBattleContext)},
-        {767, sizeof(::FestivalBeastBattleContext)},
-        {816, sizeof(::BattleActivityContext)},
-        {837, sizeof(::RankedPresetSelection)},
-        {844, sizeof(::RankedMemberLoadout)},
-        {851, sizeof(::RankedMatchContext_MemberWinStreaksEntry_DoNotUse)},
-        {858, sizeof(::RankedMatchContext)},
-        {889, sizeof(::BattleParticipationFact)},
-        {902, sizeof(::TrialBattleContext)},
-        {917, sizeof(::BattleTrialJournalFacts)},
-        {978, sizeof(::TournamentBattleContext)},
-        {1013, sizeof(::WuxingTowerBattleContext)},
-        {1034, sizeof(::WuxingTowerSettlementEcho)},
-        {1051, sizeof(::CustomDuelRules)},
-        {1074, sizeof(::BattleActorBuildSummary)},
-        {1105, sizeof(::JianghuDuelBattleContext)},
-        {1136, sizeof(::TacticalPuzzleEnemySpec)},
-        {1149, sizeof(::TacticalPuzzleSpec)},
-        {1174, sizeof(::TacticalPuzzleBattleContext)},
+        {731, sizeof(::BattlePetSettlementData)},
+        {744, sizeof(::GuildWarBattleContext)},
+        {771, sizeof(::FestivalBeastBattleContext)},
+        {820, sizeof(::BattleActivityContext)},
+        {841, sizeof(::RankedPresetSelection)},
+        {848, sizeof(::RankedMemberLoadout)},
+        {855, sizeof(::RankedMatchContext_MemberWinStreaksEntry_DoNotUse)},
+        {862, sizeof(::RankedMatchContext)},
+        {893, sizeof(::BattleParticipationFact)},
+        {906, sizeof(::TrialBattleContext)},
+        {921, sizeof(::BattleTrialJournalFacts)},
+        {982, sizeof(::TournamentBattleContext)},
+        {1017, sizeof(::WuxingTowerBattleContext)},
+        {1038, sizeof(::WuxingTowerSettlementEcho)},
+        {1055, sizeof(::CustomDuelRules)},
+        {1078, sizeof(::BattleActorBuildSummary)},
+        {1109, sizeof(::JianghuDuelBattleContext)},
+        {1140, sizeof(::TacticalPuzzleEnemySpec)},
+        {1153, sizeof(::TacticalPuzzleSpec)},
+        {1178, sizeof(::TacticalPuzzleBattleContext)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -12506,7 +12523,7 @@ const char descriptor_table_protodef_proto_2fbattle_2fbattle_5fdata_2eproto[] AB
     "BattleCurrencyGain\022\022\n\nitem_draws\030\005 \001(\r\022-"
     "\n\014random_items\030\006 \003(\0132\027.BattleRandomItemR"
     "eward\"<\n\022BattleRewardConfig\022&\n\010profiles\030"
-    "\001 \003(\0132\024.BattleRewardProfile\"\355\r\n\024BattleSe"
+    "\001 \003(\0132\024.BattleRewardProfile\"\201\016\n\024BattleSe"
     "ttlementData\022\021\n\tbattle_id\030\001 \001(\004\022\021\n\tplaye"
     "r_id\030\002 \001(\004\022 \n\007outcome\030\003 \001(\0162\017.eBattleOut"
     "come\022\031\n\021player_team_index\030\004 \001(\r\022\016\n\006healt"
@@ -12551,9 +12568,10 @@ const char descriptor_table_protodef_proto_2fbattle_2fbattle_5fdata_2eproto[] AB
     "\022\033\n\023rematch_opponent_id\0307 \001(\004\022\035\n\025rematch"
     "_opponent_name\0308 \001(\t\022=\n\027tactical_puzzle_"
     "context\0309 \001(\0132\034.TacticalPuzzleBattleCont"
-    "ext\"X\n\027BattlePetSettlementData\022\016\n\006pet_id"
-    "\030\001 \001(\004\022\016\n\006health\030\002 \001(\004\022\014\n\004mana\030\003 \001(\004\022\017\n\007"
-    "is_dead\030\004 \001(\010\"\264\002\n\025GuildWarBattleContext\022"
+    "ext\022\022\n\nmax_health\030: \001(\004\"l\n\027BattlePetSett"
+    "lementData\022\016\n\006pet_id\030\001 \001(\004\022\016\n\006health\030\002 \001"
+    "(\004\022\014\n\004mana\030\003 \001(\004\022\017\n\007is_dead\030\004 \001(\010\022\022\n\nmax"
+    "_health\030\005 \001(\004\"\264\002\n\025GuildWarBattleContext\022"
     "\017\n\007zone_id\030\001 \001(\r\022\031\n\021attacker_guild_id\030\002 "
     "\001(\004\022\031\n\021defender_guild_id\030\003 \001(\004\022\022\n\nleylin"
     "e_id\030\004 \001(\r\022\027\n\017war_battle_kind\030\005 \001(\r\022\021\n\tb"
@@ -12795,7 +12813,7 @@ static ::absl::once_flag descriptor_table_proto_2fbattle_2fbattle_5fdata_2eproto
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fbattle_2fbattle_5fdata_2eproto = {
     false,
     false,
-    19009,
+    19049,
     descriptor_table_protodef_proto_2fbattle_2fbattle_5fdata_2eproto,
     "proto/battle/battle_data.proto",
     &descriptor_table_proto_2fbattle_2fbattle_5fdata_2eproto_once,
@@ -24102,7 +24120,11 @@ PROTOBUF_NOINLINE void BattleSettlementData::Clear() {
         reinterpret_cast<char*>(&_impl_.rematch_opponent_id_) -
         reinterpret_cast<char*>(&_impl_.ended_opponent_streak_)) + sizeof(_impl_.rematch_opponent_id_));
   }
-  _impl_.season_seal_resonance_count_ = 0u;
+  if (BatchCheckHasBit(cached_has_bits, 0x03000000U)) {
+    ::memset(&_impl_.max_health_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.season_seal_resonance_count_) -
+        reinterpret_cast<char*>(&_impl_.max_health_)) + sizeof(_impl_.season_seal_resonance_count_));
+  }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -24625,7 +24647,7 @@ PROTOBUF_NOINLINE void BattleSettlementData::Clear() {
   }
 
   // uint32 season_seal_resonance_count = 54;
-  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x02000000U)) {
     if (this_._internal_season_seal_resonance_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -24657,6 +24679,15 @@ PROTOBUF_NOINLINE void BattleSettlementData::Clear() {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         57, *this_._impl_.tactical_puzzle_context_, this_._impl_.tactical_puzzle_context_->GetCachedSize(), target,
         stream);
+  }
+
+  // uint64 max_health = 58;
+  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+    if (this_._internal_max_health() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          58, this_._internal_max_health(), target);
+    }
   }
 
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
@@ -25073,9 +25104,16 @@ PROTOBUF_NOINLINE void BattleSettlementData::Clear() {
       }
     }
   }
-   {
-    // uint32 season_seal_resonance_count = 54;
+  if (BatchCheckHasBit(cached_has_bits, 0x03000000U)) {
+    // uint64 max_health = 58;
     if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+      if (this_._internal_max_health() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
+                                        this_._internal_max_health());
+      }
+    }
+    // uint32 season_seal_resonance_count = 54;
+    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
       if (this_._internal_season_seal_resonance_count() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_season_seal_resonance_count());
@@ -25418,9 +25456,16 @@ void BattleSettlementData::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
-    if (from._internal_season_seal_resonance_count() != 0) {
-      _this->_impl_.season_seal_resonance_count_ = from._impl_.season_seal_resonance_count_;
+  if (BatchCheckHasBit(cached_has_bits, 0x03000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+      if (from._internal_max_health() != 0) {
+        _this->_impl_.max_health_ = from._impl_.max_health_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+      if (from._internal_season_seal_resonance_count() != 0) {
+        _this->_impl_.season_seal_resonance_count_ = from._impl_.season_seal_resonance_count_;
+      }
     }
   }
   _this->_impl_._has_bits_.Or(from._impl_._has_bits_);
@@ -25554,7 +25599,7 @@ PROTOBUF_NOINLINE void BattlePetSettlementData::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     ::memset(&_impl_.pet_id_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.is_dead_) -
         reinterpret_cast<char*>(&_impl_.pet_id_)) + sizeof(_impl_.is_dead_));
@@ -25610,11 +25655,20 @@ PROTOBUF_NOINLINE void BattlePetSettlementData::Clear() {
   }
 
   // bool is_dead = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_is_dead() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
           4, this_._internal_is_dead(), target);
+    }
+  }
+
+  // uint64 max_health = 5;
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (this_._internal_max_health() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          5, this_._internal_max_health(), target);
     }
   }
 
@@ -25643,7 +25697,7 @@ PROTOBUF_NOINLINE void BattlePetSettlementData::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     // uint64 pet_id = 1;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_pet_id() != 0) {
@@ -25665,8 +25719,15 @@ PROTOBUF_NOINLINE void BattlePetSettlementData::Clear() {
             this_._internal_mana());
       }
     }
-    // bool is_dead = 4;
+    // uint64 max_health = 5;
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (this_._internal_max_health() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_max_health());
+      }
+    }
+    // bool is_dead = 4;
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_is_dead() != 0) {
         total_size += 2;
       }
@@ -25689,7 +25750,7 @@ void BattlePetSettlementData::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (from._internal_pet_id() != 0) {
         _this->_impl_.pet_id_ = from._impl_.pet_id_;
@@ -25706,6 +25767,11 @@ void BattlePetSettlementData::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (from._internal_max_health() != 0) {
+        _this->_impl_.max_health_ = from._impl_.max_health_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_is_dead() != 0) {
         _this->_impl_.is_dead_ = from._impl_.is_dead_;
       }

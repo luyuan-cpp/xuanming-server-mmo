@@ -239,6 +239,8 @@ type SkillTable struct {
 	ExclusiveGroup        uint32                   `protobuf:"varint,62,opt,name=exclusive_group,json=exclusiveGroup,proto3" json:"exclusive_group,omitempty"`
 	BanPoolCategory       uint32                   `protobuf:"varint,63,opt,name=ban_pool_category,json=banPoolCategory,proto3" json:"ban_pool_category,omitempty"`
 	ClonePoolMask         uint32                   `protobuf:"varint,64,opt,name=clone_pool_mask,json=clonePoolMask,proto3" json:"clone_pool_mask,omitempty"`
+	PvpDamagePct          uint32                   `protobuf:"varint,65,opt,name=pvp_damage_pct,json=pvpDamagePct,proto3" json:"pvp_damage_pct,omitempty"`
+	PetPvpValuePct        uint32                   `protobuf:"varint,66,opt,name=pet_pvp_value_pct,json=petPvpValuePct,proto3" json:"pet_pvp_value_pct,omitempty"`
 	RequiredItem          []*SkillrequiredItem     `protobuf:"bytes,21,rep,name=required_item,json=requiredItem,proto3" json:"required_item,omitempty"`
 	RequiredResource      []*SkillrequiredResource `protobuf:"bytes,22,rep,name=required_resource,json=requiredResource,proto3" json:"required_resource,omitempty"`
 	CostResource          []*SkillcostResource     `protobuf:"bytes,23,rep,name=cost_resource,json=costResource,proto3" json:"cost_resource,omitempty"`
@@ -696,6 +698,20 @@ func (x *SkillTable) GetClonePoolMask() uint32 {
 	return 0
 }
 
+func (x *SkillTable) GetPvpDamagePct() uint32 {
+	if x != nil {
+		return x.PvpDamagePct
+	}
+	return 0
+}
+
+func (x *SkillTable) GetPetPvpValuePct() uint32 {
+	if x != nil {
+		return x.PetPvpValuePct
+	}
+	return 0
+}
+
 func (x *SkillTable) GetRequiredItem() []*SkillrequiredItem {
 	if x != nil {
 		return x.RequiredItem
@@ -774,7 +790,7 @@ const file_skill_table_proto_rawDesc = "" +
 	"\x17required_resource_value\x18\x02 \x01(\rR\x15requiredResourceValue\"l\n" +
 	"\x12Skillcost_resource\x12(\n" +
 	"\x10cost_resource_id\x18\x01 \x01(\rR\x0ecostResourceId\x12,\n" +
-	"\x12cost_resource_cost\x18\x02 \x01(\rR\x10costResourceCost\"\x8f\x12\n" +
+	"\x12cost_resource_cost\x18\x02 \x01(\rR\x10costResourceCost\"\xe0\x12\n" +
 	"\n" +
 	"SkillTable\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x1d\n" +
@@ -851,7 +867,9 @@ const file_skill_table_proto_rawDesc = "" +
 	"\x17secondary_target_policy\x18= \x01(\rR\x15secondaryTargetPolicy\x12'\n" +
 	"\x0fexclusive_group\x18> \x01(\rR\x0eexclusiveGroup\x12*\n" +
 	"\x11ban_pool_category\x18? \x01(\rR\x0fbanPoolCategory\x12&\n" +
-	"\x0fclone_pool_mask\x18@ \x01(\rR\rclonePoolMask\x128\n" +
+	"\x0fclone_pool_mask\x18@ \x01(\rR\rclonePoolMask\x12$\n" +
+	"\x0epvp_damage_pct\x18A \x01(\rR\fpvpDamagePct\x12)\n" +
+	"\x11pet_pvp_value_pct\x18B \x01(\rR\x0epetPvpValuePct\x128\n" +
 	"\rrequired_item\x18\x15 \x03(\v2\x13.Skillrequired_itemR\frequiredItem\x12D\n" +
 	"\x11required_resource\x18\x16 \x03(\v2\x17.Skillrequired_resourceR\x10requiredResource\x128\n" +
 	"\rcost_resource\x18\x17 \x03(\v2\x13.Skillcost_resourceR\fcostResource\"1\n" +

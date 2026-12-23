@@ -65,22 +65,32 @@ func newFakeStore(ops ...Op) *fakeStore {
 	return s
 }
 
-func (s *fakeStore) ListDue(_ context.Context, _ uint64, limit int) ([]uint64, error) {
+func (s *fakeStore) ListDue(_ context.Context, _ uint64, limit int) ([]OpKey, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.listErr != nil {
 		return nil, s.listErr
 	}
-	out := append([]uint64(nil), s.due...)
+	out := s.keysLocked(s.due)
 	if limit > 0 && len(out) > limit {
 		out = out[:limit]
 	}
 	return out, nil
 }
 
-func (s *fakeStore) Claim(_ context.Context, opID, _, _, poisonUntilMs, token uint64) (Op, bool, error) {
+// keysLocked 把一批 op_id 配上各自那一行的玩家号,和真表的候选读一样回完整主键。调用方持 s.mu。
+func (s *fakeStore) keysLocked(ids []uint64) []OpKey {
+	keys := make([]OpKey, 0, len(ids))
+	for _, id := range ids {
+		keys = append(keys, OpKey{OpID: id, PlayerID: s.rows[id].PlayerID})
+	}
+	return keys
+}
+
+func (s *fakeStore) Claim(_ context.Context, key OpKey, _, _, poisonUntilMs, token uint64) (Op, bool, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	opID := key.OpID
 	// 毒行推迟到什么时候是循环算好传进来的,记下来才能断言它真的按配置走。
 	s.poisonUntil[opID] = poisonUntilMs
 	if s.poison[opID] {
@@ -90,7 +100,9 @@ func (s *fakeStore) Claim(_ context.Context, opID, _, _, poisonUntilMs, token ui
 		return Op{}, false, nil
 	}
 	op, ok := s.rows[opID]
-	if !ok {
+	// 分区表的主键是 (op_id, player_id):玩家号带错,命中的就是另一个分区里不存在的行。
+	// 所以 Tick、唤醒、自动放弃三条路径只要有一条没把玩家号带对,这里就领不到,对应的用例会红。
+	if !ok || op.PlayerID != key.PlayerID {
 		return Op{}, false, nil
 	}
 	op.LeaseToken = token

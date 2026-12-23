@@ -29,4 +29,6 @@ message DungeonTable {
   uint32 difficulty = 8;
   // 显式逻辑回合上限：0=沿用 time_limit/6 换算，>0 直接采用本值，避免 8/12/15/16 回合被时长换算误掐。
   uint32 round_limit = 9;
+  // 怪物按入场等级缩放：1=本副本全部怪物的气血与力量按队伍最高等级和难度放大（Monster 表数值是 15 级普通档基准，曲线见 turn_battle_constants.h 的 kEntryLevelScales；营救的被保护护卫随首领一起放大）；0=用 Monster 表原值，不随等级变。首领试炼、营救、野外开着；1～5 号固定关卡不开；五行幻境有自己的层数曲线，不叠加。
+  uint32 scale_by_entry_level = 10;
 }

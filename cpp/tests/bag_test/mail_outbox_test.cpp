@@ -17,6 +17,7 @@
 #include <functional>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "engine/core/metrics/prometheus_text.h"
@@ -140,6 +141,31 @@ TEST(MailOutboxRules, ValidateNamesTheFirstBadShape)
 	PlayerMailOutboxComp duplicate = good;
 	*duplicate.add_entries() = good.entries(0);
 	expectProblem(duplicate, "duplicate_request_id");
+}
+
+// 好友赠礼的三种通知信只有标题正文(fair-monetization-v2-asset-seams.md §7.13):不带附件才合法,带了反而不合法;
+// 别的来源照旧必须带附件(ValidateNamesTheFirstBadShape)。寄出去的请求附件为空,邮件服务照收。
+TEST(MailOutboxRules, GiftNoticesCarryNoAttachment)
+{
+	const std::vector<std::pair<MailOutboxSource, std::string>> notices = {
+		{MailOutboxSource::kCosmeticGiftRevoked, "cosmetic_gift_revoked"},
+		{MailOutboxSource::kCosmeticGiftReceived, "cosmetic_gift_received"},
+		{MailOutboxSource::kCosmeticGiftRefunded, "cosmetic_gift_refunded"}};
+	for (const auto& [source, name] : notices)
+	{
+		PlayerMailOutboxComp notice;
+		mail_outbox_rules::Append(notice, 7, source, 880041, "t", "b", {}, 1);
+		EXPECT_TRUE(mail_outbox_rules::Validate(notice).empty()) << name << ": " << mail_outbox_rules::Validate(notice);
+		EXPECT_EQ(name, mail_outbox_rules::MailOutboxSourceName(notice.entries(0).source()));
+		mailpb::SendMailRequest request;
+		ASSERT_TRUE(PlayerMailOutboxSystem::BuildSendRequest(77, notice.entries(0), request)) << name;
+		EXPECT_EQ(0, request.attachments().items_size());
+		EXPECT_EQ(0, request.attachments().currencies_size());
+
+		PlayerMailOutboxComp withItem;
+		mail_outbox_rules::Append(withItem, 7, source, 880041, "t", "b", {{kPotion, 1}}, 1);
+		EXPECT_EQ("notice_with_attachment", mail_outbox_rules::Validate(withItem)) << name;
+	}
 }
 
 TEST(MailOutboxRules, AppendFindAndRemove)

@@ -51,6 +51,8 @@ PROTOBUF_CONSTINIT ::google::protobuf::internal::ReflectionData
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fcommon_2fbase_2fconfig_2eproto, /* tracker*/ nullptr,},
         // ::GameConfig_AuditSnapshotConfig
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fcommon_2fbase_2fconfig_2eproto, /* tracker*/ nullptr,},
+        // ::GameConfig_CosmeticGiftConfig
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fcommon_2fbase_2fconfig_2eproto, /* tracker*/ nullptr,},
         // ::GameConfig
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fcommon_2fbase_2fconfig_2eproto, /* tracker*/ nullptr,},
 };
@@ -1190,6 +1192,147 @@ const ::_pbi::ClassData* GameConfig_PlayerInboxConfig_get_class_data() {
 }
 }  // namespace
 #endif  // PROTOBUF_CUSTOM_VTABLE
+class GameConfig_CosmeticGiftConfig::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<GameConfig_CosmeticGiftConfig>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(GameConfig_CosmeticGiftConfig, _impl_._has_bits_);
+};
+
+constexpr GameConfig_CosmeticGiftConfig::ParseTableT_ GameConfig_CosmeticGiftConfig::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(GameConfig_CosmeticGiftConfig, _impl_._has_bits_),
+      0, // no _extensions_
+      1, 0,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967294,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      1,  // num_field_entries
+      0,  // num_aux_entries
+      offsetof(ParseTableT_, field_names),  // no aux_entries
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::GameConfig_CosmeticGiftConfig>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      // bool send_enabled = 1;
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(GameConfig_CosmeticGiftConfig, _impl_.send_enabled_), 0>(),
+       {8, 0, 0,
+        PROTOBUF_FIELD_OFFSET(GameConfig_CosmeticGiftConfig, _impl_.send_enabled_)}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // bool send_enabled = 1;
+      {PROTOBUF_FIELD_OFFSET(GameConfig_CosmeticGiftConfig, _impl_.send_enabled_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+    }},
+    // no aux_entries
+    {{
+    }},
+  };
+}
+
+
+inline constexpr GameConfig_CosmeticGiftConfig::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        send_enabled_{false} {}
+
+template <typename>
+constexpr GameConfig_CosmeticGiftConfig::GameConfig_CosmeticGiftConfig(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL GameConfig_CosmeticGiftConfig::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) GameConfig_CosmeticGiftConfig(arena);
+}
+constexpr auto GameConfig_CosmeticGiftConfig::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(GameConfig_CosmeticGiftConfig), alignof(GameConfig_CosmeticGiftConfig));
+}
+constexpr auto GameConfig_CosmeticGiftConfig::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &GameConfig_CosmeticGiftConfig::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<GameConfig_CosmeticGiftConfig>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &GameConfig_CosmeticGiftConfig::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<GameConfig_CosmeticGiftConfig>(), &GameConfig_CosmeticGiftConfig::ByteSizeLong,
+              &GameConfig_CosmeticGiftConfig::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(GameConfig_CosmeticGiftConfig, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[11],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fcommon_2fbase_2fconfig_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct GameConfig_CosmeticGiftConfigGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr GameConfig_CosmeticGiftConfigGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 GameConfig_CosmeticGiftConfig_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(GameConfig_CosmeticGiftConfig::InternalGenerateClassData_(
+            _default, &GameConfig_CosmeticGiftConfig_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<GameConfig_CosmeticGiftConfig>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~GameConfig_CosmeticGiftConfigGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) GameConfig_CosmeticGiftConfig _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<GameConfig_CosmeticGiftConfig>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(GameConfig_CosmeticGiftConfigGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST GameConfig_CosmeticGiftConfigGlobalsTypeInternal GameConfig_CosmeticGiftConfig_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* GameConfig_CosmeticGiftConfig_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return GameConfig_CosmeticGiftConfig_globals_.GetClassData();
+#else
+  return GameConfig_CosmeticGiftConfig_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
 class GameConfig_AuditSnapshotConfig::_Internal {
  public:
   using HasBits = decltype(::std::declval<GameConfig_AuditSnapshotConfig>()._impl_._has_bits_);
@@ -1657,12 +1800,12 @@ constexpr GameConfig::ParseTableT_ GameConfig::InternalGenerateParseTable_(const
     {
       PROTOBUF_FIELD_OFFSET(GameConfig, _impl_._has_bits_),
       0, // no _extensions_
-      12, 56,  // max_field_number, fast_idx_mask
+      13, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294964348,  // skipmap
+      4294960252,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      6,  // num_field_entries
-      4,  // num_aux_entries
+      7,  // num_field_entries
+      5,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
       nullptr,  // post_loop_handler
@@ -1676,28 +1819,31 @@ constexpr GameConfig::ParseTableT_ GameConfig::InternalGenerateParseTable_(const
        {66, 0, 0,
         PROTOBUF_FIELD_OFFSET(GameConfig, _impl_.player_inbox_)}},
       // uint32 scene_node_type = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GameConfig, _impl_.scene_node_type_), 4>(),
-       {8, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GameConfig, _impl_.scene_node_type_), 5>(),
+       {8, 5, 0,
         PROTOBUF_FIELD_OFFSET(GameConfig, _impl_.scene_node_type_)}},
       // uint32 zone_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GameConfig, _impl_.zone_id_), 5>(),
-       {16, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GameConfig, _impl_.zone_id_), 6>(),
+       {16, 6, 0,
         PROTOBUF_FIELD_OFFSET(GameConfig, _impl_.zone_id_)}},
       {::_pbi::TcParser::MiniParse, {}},
       // .GameConfig.RedisClusterConfig control_redis = 12;
       {::_pbi::TcParser::FastMtS1,
        {98, 3, 3,
         PROTOBUF_FIELD_OFFSET(GameConfig, _impl_.control_redis_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // .GameConfig.CosmeticGiftConfig cosmetic_gift = 13;
+      {::_pbi::TcParser::FastMtS1,
+       {106, 4, 4,
+        PROTOBUF_FIELD_OFFSET(GameConfig, _impl_.cosmetic_gift_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 scene_node_type = 1;
-      {PROTOBUF_FIELD_OFFSET(GameConfig, _impl_.scene_node_type_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(GameConfig, _impl_.scene_node_type_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 zone_id = 2;
-      {PROTOBUF_FIELD_OFFSET(GameConfig, _impl_.zone_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(GameConfig, _impl_.zone_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // .GameConfig.PlayerInboxConfig player_inbox = 8;
       {PROTOBUF_FIELD_OFFSET(GameConfig, _impl_.player_inbox_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
       // .GameConfig.RedisClusterConfig player_redis = 9;
@@ -1706,6 +1852,8 @@ constexpr GameConfig::ParseTableT_ GameConfig::InternalGenerateParseTable_(const
       {PROTOBUF_FIELD_OFFSET(GameConfig, _impl_.audit_snapshot_), _Internal::kHasBitsOffset + 2, 2, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
       // .GameConfig.RedisClusterConfig control_redis = 12;
       {PROTOBUF_FIELD_OFFSET(GameConfig, _impl_.control_redis_), _Internal::kHasBitsOffset + 3, 3, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      // .GameConfig.CosmeticGiftConfig cosmetic_gift = 13;
+      {PROTOBUF_FIELD_OFFSET(GameConfig, _impl_.cosmetic_gift_), _Internal::kHasBitsOffset + 4, 4, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -1728,6 +1876,11 @@ constexpr GameConfig::ParseTableT_ GameConfig::InternalGenerateParseTable_(const
         #else
         {::_pbi::FieldAuxMessageGlobals(), &::GameConfig_RedisClusterConfig_globals_},
         #endif
+        #ifndef PROTOBUF_MESSAGE_GLOBALS
+        {::_pbi::TcParser::GetTable<::GameConfig_CosmeticGiftConfig>()},
+        #else
+        {::_pbi::FieldAuxMessageGlobals(), &::GameConfig_CosmeticGiftConfig_globals_},
+        #endif
     }},
     {{
     }},
@@ -1743,6 +1896,7 @@ inline constexpr GameConfig::Impl_::Impl_(
         player_redis_{nullptr},
         audit_snapshot_{nullptr},
         control_redis_{nullptr},
+        cosmetic_gift_{nullptr},
         scene_node_type_{0u},
         zone_id_{0u} {}
 
@@ -1787,7 +1941,7 @@ constexpr auto GameConfig::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[11],
+      &file_reflection_data[12],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fcommon_2fbase_2fconfig_2eproto,
@@ -2346,20 +2500,27 @@ const ::uint32_t
         1,
         2,
         0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::GameConfig_CosmeticGiftConfig, _impl_._has_bits_),
+        4, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::GameConfig_CosmeticGiftConfig, _impl_.send_enabled_),
+        0,
+        0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::GameConfig, _impl_._has_bits_),
-        9, // hasbit index offset
+        10, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::GameConfig, _impl_.scene_node_type_),
         PROTOBUF_FIELD_OFFSET(::GameConfig, _impl_.zone_id_),
         PROTOBUF_FIELD_OFFSET(::GameConfig, _impl_.player_inbox_),
         PROTOBUF_FIELD_OFFSET(::GameConfig, _impl_.player_redis_),
         PROTOBUF_FIELD_OFFSET(::GameConfig, _impl_.audit_snapshot_),
         PROTOBUF_FIELD_OFFSET(::GameConfig, _impl_.control_redis_),
-        4,
+        PROTOBUF_FIELD_OFFSET(::GameConfig, _impl_.cosmetic_gift_),
         5,
+        6,
         0,
         1,
         2,
         3,
+        4,
 };
 
 static const ::_pbi::MigrationSchema
@@ -2375,7 +2536,8 @@ static const ::_pbi::MigrationSchema
         {108, sizeof(::GameConfig_RedisClusterConfig)},
         {117, sizeof(::GameConfig_PlayerInboxConfig)},
         {124, sizeof(::GameConfig_AuditSnapshotConfig)},
-        {133, sizeof(::GameConfig)},
+        {133, sizeof(::GameConfig_CosmeticGiftConfig)},
+        {138, sizeof(::GameConfig)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -2390,6 +2552,7 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
         &::GameConfig_RedisClusterConfig_globals_,
         &::GameConfig_PlayerInboxConfig_globals_,
         &::GameConfig_AuditSnapshotConfig_globals_,
+        &::GameConfig_CosmeticGiftConfig_globals_,
         &::GameConfig_globals_,
 };
 const char descriptor_table_protodef_proto_2fcommon_2fbase_2fconfig_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
@@ -2428,33 +2591,36 @@ const char descriptor_table_protodef_proto_2fcommon_2fbase_2fconfig_2eproto[] AB
     "t\030\025 \001(\0132\021.GrpcClientConfig\022\037\n\007tracing\030\031 "
     "\001(\0132\016.TracingConfig\022\036\n\026content_guard_opt"
     "ional\030\032 \001(\010J\004\010\024\020\025R\026audit_topic_generatio"
-    "n\"\262\004\n\nGameConfig\022\027\n\017scene_node_type\030\001 \001("
+    "n\"\225\005\n\nGameConfig\022\027\n\017scene_node_type\030\001 \001("
     "\r\022\017\n\007zone_id\030\002 \001(\r\0223\n\014player_inbox\030\010 \001(\013"
     "2\035.GameConfig.PlayerInboxConfig\0224\n\014playe"
     "r_redis\030\t \001(\0132\036.GameConfig.RedisClusterC"
     "onfig\0227\n\016audit_snapshot\030\n \001(\0132\037.GameConf"
     "ig.AuditSnapshotConfig\0225\n\rcontrol_redis\030"
-    "\014 \001(\0132\036.GameConfig.RedisClusterConfig\032C\n"
-    "\022RedisClusterConfig\022\014\n\004mode\030\001 \001(\t\022\r\n\005see"
-    "ds\030\002 \003(\t\022\020\n\010password\030\003 \001(\t\032M\n\021PlayerInbo"
-    "xConfig\022\030\n\020consumer_enabled\030\001 \001(\010\022\036\n\026per"
-    "iodic_fetch_minutes\030\002 \001(\r\032^\n\023AuditSnapsh"
-    "otConfig\022\025\n\rlogin_enabled\030\001 \001(\010\022\026\n\016logou"
-    "t_enabled\030\002 \001(\010\022\030\n\020sample_per_mille\030\003 \001("
-    "\rJ\004\010\007\020\010J\004\010\013\020\014R\nzone_redisR\023scene_control"
-    "_redisB\rZ\013common/baseb\006proto3"
+    "\014 \001(\0132\036.GameConfig.RedisClusterConfig\0225\n"
+    "\rcosmetic_gift\030\r \001(\0132\036.GameConfig.Cosmet"
+    "icGiftConfig\032C\n\022RedisClusterConfig\022\014\n\004mo"
+    "de\030\001 \001(\t\022\r\n\005seeds\030\002 \003(\t\022\020\n\010password\030\003 \001("
+    "\t\032M\n\021PlayerInboxConfig\022\030\n\020consumer_enabl"
+    "ed\030\001 \001(\010\022\036\n\026periodic_fetch_minutes\030\002 \001(\r"
+    "\032^\n\023AuditSnapshotConfig\022\025\n\rlogin_enabled"
+    "\030\001 \001(\010\022\026\n\016logout_enabled\030\002 \001(\010\022\030\n\020sample"
+    "_per_mille\030\003 \001(\r\032*\n\022CosmeticGiftConfig\022\024"
+    "\n\014send_enabled\030\001 \001(\010J\004\010\007\020\010J\004\010\013\020\014R\nzone_r"
+    "edisR\023scene_control_redisB\rZ\013common/base"
+    "b\006proto3"
 };
 static ::absl::once_flag descriptor_table_proto_2fcommon_2fbase_2fconfig_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fcommon_2fbase_2fconfig_2eproto = {
     false,
     false,
-    1949,
+    2048,
     descriptor_table_protodef_proto_2fcommon_2fbase_2fconfig_2eproto,
     "proto/common/base/config.proto",
     &descriptor_table_proto_2fcommon_2fbase_2fconfig_2eproto_once,
     nullptr,
     0,
-    12,
+    13,
     schemas,
     file_message_globals,
     TableStruct_proto_2fcommon_2fbase_2fconfig_2eproto::offsets,
@@ -5816,6 +5982,194 @@ void GameConfig_AuditSnapshotConfig::InternalSwap(GameConfig_AuditSnapshotConfig
 }
 // ===================================================================
 
+GameConfig_CosmeticGiftConfig::GameConfig_CosmeticGiftConfig(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, GameConfig_CosmeticGiftConfig_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:GameConfig.CosmeticGiftConfig)
+}
+GameConfig_CosmeticGiftConfig::GameConfig_CosmeticGiftConfig(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const GameConfig_CosmeticGiftConfig& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, GameConfig_CosmeticGiftConfig_get_class_data()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(from._impl_) {
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+PROTOBUF_NDEBUG_INLINE GameConfig_CosmeticGiftConfig::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0} {}
+
+inline void GameConfig_CosmeticGiftConfig::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.send_enabled_ = {};
+}
+GameConfig_CosmeticGiftConfig::~GameConfig_CosmeticGiftConfig() {
+  // @@protoc_insertion_point(destructor:GameConfig.CosmeticGiftConfig)
+  SharedDtor(*this);
+}
+inline void GameConfig_CosmeticGiftConfig::SharedDtor(MessageLite& self) {
+  GameConfig_CosmeticGiftConfig& this_ = static_cast<GameConfig_CosmeticGiftConfig&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull GameConfig_CosmeticGiftConfig_class_data_ =
+        GameConfig_CosmeticGiftConfig::InternalGenerateClassData_(GameConfig_CosmeticGiftConfig_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+GameConfig_CosmeticGiftConfig::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&GameConfig_CosmeticGiftConfig_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(GameConfig_CosmeticGiftConfig_class_data_.tc_table);
+  return GameConfig_CosmeticGiftConfig_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+GameConfig_CosmeticGiftConfig::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&GameConfig_CosmeticGiftConfig_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&GameConfig_CosmeticGiftConfig_globals_));
+  return GameConfig_CosmeticGiftConfig_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const GameConfig_CosmeticGiftConfig::ParseTableT_
+    GameConfig_CosmeticGiftConfig::_table_ =
+        GameConfig_CosmeticGiftConfig::InternalGenerateParseTable_(GameConfig_CosmeticGiftConfig_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void GameConfig_CosmeticGiftConfig::Clear() {
+// @@protoc_insertion_point(message_clear_start:GameConfig.CosmeticGiftConfig)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.send_enabled_ = false;
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL GameConfig_CosmeticGiftConfig::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const GameConfig_CosmeticGiftConfig& this_ = static_cast<const GameConfig_CosmeticGiftConfig&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL GameConfig_CosmeticGiftConfig::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const GameConfig_CosmeticGiftConfig& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:GameConfig.CosmeticGiftConfig)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // bool send_enabled = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (this_._internal_send_enabled() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteBoolToArray(
+          1, this_._internal_send_enabled(), target);
+    }
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:GameConfig.CosmeticGiftConfig)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t GameConfig_CosmeticGiftConfig::ByteSizeLong(const MessageLite& base) {
+  const GameConfig_CosmeticGiftConfig& this_ = static_cast<const GameConfig_CosmeticGiftConfig&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t GameConfig_CosmeticGiftConfig::ByteSizeLong() const {
+  const GameConfig_CosmeticGiftConfig& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:GameConfig.CosmeticGiftConfig)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+   {
+    // bool send_enabled = 1;
+    cached_has_bits = this_._impl_._has_bits_[0];
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (this_._internal_send_enabled() != 0) {
+        total_size += 2;
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void GameConfig_CosmeticGiftConfig::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<GameConfig_CosmeticGiftConfig*>(&to_msg);
+  auto& from = static_cast<const GameConfig_CosmeticGiftConfig&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(class_specific_merge_from_start:GameConfig.CosmeticGiftConfig)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (from._internal_send_enabled() != 0) {
+      _this->_impl_.send_enabled_ = from._impl_.send_enabled_;
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void GameConfig_CosmeticGiftConfig::CopyFrom(const GameConfig_CosmeticGiftConfig& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:GameConfig.CosmeticGiftConfig)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void GameConfig_CosmeticGiftConfig::InternalSwap(GameConfig_CosmeticGiftConfig* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  swap(_impl_.send_enabled_, other->_impl_.send_enabled_);
+}
+
+::google::protobuf::Metadata GameConfig_CosmeticGiftConfig::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
 GameConfig::GameConfig(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
     : ::google::protobuf::Message(arena, GameConfig_get_class_data()) {
@@ -5859,6 +6213,9 @@ GameConfig::GameConfig(
   _impl_.control_redis_ = (CheckHasBit(cached_has_bits, 0x00000008U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.control_redis_)
                 : nullptr;
+  _impl_.cosmetic_gift_ = (CheckHasBit(cached_has_bits, 0x00000010U))
+                ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.cosmetic_gift_)
+                : nullptr;
   ::memcpy(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, scene_node_type_),
            reinterpret_cast<const char*>(&from._impl_) +
@@ -5898,6 +6255,7 @@ inline void GameConfig::SharedDtor(MessageLite& self) {
   delete this_._impl_.player_redis_;
   delete this_._impl_.audit_snapshot_;
   delete this_._impl_.control_redis_;
+  delete this_._impl_.cosmetic_gift_;
   this_._impl_.~Impl_();
 }
 
@@ -5935,7 +6293,7 @@ PROTOBUF_NOINLINE void GameConfig::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       ABSL_DCHECK(_impl_.player_inbox_ != nullptr);
       _impl_.player_inbox_->Clear();
@@ -5952,8 +6310,12 @@ PROTOBUF_NOINLINE void GameConfig::Clear() {
       ABSL_DCHECK(_impl_.control_redis_ != nullptr);
       _impl_.control_redis_->Clear();
     }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      ABSL_DCHECK(_impl_.cosmetic_gift_ != nullptr);
+      _impl_.cosmetic_gift_->Clear();
+    }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000030U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000060U)) {
     ::memset(&_impl_.scene_node_type_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.zone_id_) -
         reinterpret_cast<char*>(&_impl_.scene_node_type_)) + sizeof(_impl_.zone_id_));
@@ -5982,7 +6344,7 @@ PROTOBUF_NOINLINE void GameConfig::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 scene_node_type = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_scene_node_type() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -5991,7 +6353,7 @@ PROTOBUF_NOINLINE void GameConfig::Clear() {
   }
 
   // uint32 zone_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_zone_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -6027,6 +6389,13 @@ PROTOBUF_NOINLINE void GameConfig::Clear() {
         stream);
   }
 
+  // .GameConfig.CosmeticGiftConfig cosmetic_gift = 13;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+        13, *this_._impl_.cosmetic_gift_, this_._impl_.cosmetic_gift_->GetCachedSize(), target,
+        stream);
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -6052,7 +6421,7 @@ PROTOBUF_NOINLINE void GameConfig::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     // .GameConfig.PlayerInboxConfig player_inbox = 8;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       total_size += 1 +
@@ -6073,15 +6442,20 @@ PROTOBUF_NOINLINE void GameConfig::Clear() {
       total_size += 1 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.control_redis_);
     }
-    // uint32 scene_node_type = 1;
+    // .GameConfig.CosmeticGiftConfig cosmetic_gift = 13;
     if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      total_size += 1 +
+                    ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.cosmetic_gift_);
+    }
+    // uint32 scene_node_type = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_scene_node_type() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_scene_node_type());
       }
     }
     // uint32 zone_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_zone_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_zone_id());
@@ -6106,7 +6480,7 @@ void GameConfig::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       ABSL_DCHECK(from._impl_.player_inbox_ != nullptr);
       if (_this->_impl_.player_inbox_ == nullptr) {
@@ -6140,11 +6514,19 @@ void GameConfig::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      ABSL_DCHECK(from._impl_.cosmetic_gift_ != nullptr);
+      if (_this->_impl_.cosmetic_gift_ == nullptr) {
+        _this->_impl_.cosmetic_gift_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.cosmetic_gift_);
+      } else {
+        _this->_impl_.cosmetic_gift_->MergeFrom(*from._impl_.cosmetic_gift_);
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_scene_node_type() != 0) {
         _this->_impl_.scene_node_type_ = from._impl_.scene_node_type_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_zone_id() != 0) {
         _this->_impl_.zone_id_ = from._impl_.zone_id_;
       }

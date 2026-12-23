@@ -112,14 +112,6 @@ double ManaRatio(const BattleActorState& actor) {
     return static_cast<double>(actor.attributes().mana()) / static_cast<double>(actor.max_mana());
 }
 
-// 职业技能回蓝量:按目标最大法力的比例(× 辅助等级系数),按回蓝时刻 manaBefore 的缺口封顶
-uint64_t ClassSkillManaRestored(const SkillTable& skillRow, uint32_t rank, const BattleActorState& target,
-                                uint64_t manaBefore) {
-    const uint64_t missing = target.max_mana() > manaBefore ? target.max_mana() - manaBefore : 0;
-    return std::min(missing, classskill::CeilRatio(target.max_mana(), skillRow.restore_mana_percent() *
-                                                                          classskill::SupportRankFactor(rank)));
-}
-
 // 增减益按比例作用的那项属性的快照值(未吃增减益)
 uint64_t BaseClassBuffStat(const BattleActorState& actor, ClassBuffStat stat) {
     switch (stat) {
@@ -266,12 +258,14 @@ bool TurnBattleEngine::Initialize(const CreateBattleRequest& request) {
     bossStanceRemainRounds = 0;
     lastChosenStanceType = 0;
     bossBarrierShield = 0;
+    bossBarrierShieldCapacity = 0;
     bossPhase = 0;
     nextPhase2CleaveTelegraphRound = 0;
     bossMomentumStacks = 0;
     bossDisheartenedUntilRound = 0;
     exposedActors.clear();
     sunderUntilRound.clear();
+    controlDiminishByTarget.clear();
     attackerTriggeredStanceCounterThisRound.clear();
     roundPlayerDirectDamage.clear();
     cleaveParryCount = 0;
@@ -535,7 +529,7 @@ bool TurnBattleEngine::Initialize(const CreateBattleRequest& request) {
             !UsesFreePreset() ||
             hasTowerContext ||
             hasCustomDuelRules ||
-            !IsValidTacticalPuzzleContext(request.tactical_puzzle_context())) {
+            !IsValidTacticalPuzzleContext(request.tactical_puzzle_context(), request.players(0))) {
             LOG_ERROR << "CreateBattle rejected invalid tactical puzzle context: battle_id=" << request.battle_id()
                       << " config_id=" << request.battle_config_id()
                       << " mode=" << request.match_mode()
@@ -739,8 +733,7 @@ bool TurnBattleEngine::Initialize(const CreateBattleRequest& request) {
             shieldPct += bossaffix::kMetalEnemyOpeningShieldPct;
         }
         if (shieldPct > 0) {
-            leylineEarthShieldByActor[actor.actor_id()] =
-                std::max<uint64_t>(1ULL, (actor.max_health() * shieldPct) / 100ULL);
+            AddEarthShield(actor.actor_id(), std::max<uint64_t>(1ULL, (actor.max_health() * shieldPct) / 100ULL));
         }
     }
 
@@ -828,8 +821,12 @@ bool TurnBattleEngine::InitPlayers(const CreateBattleRequest& request) {
                 auto trimmed = snapshot.equipment_effects();
                 trimmed.mutable_artifacts()->DeleteSubrange(1, trimmed.artifacts_size() - 1);
                 if (!InitializeEquipment(actor, trimmed)) return false;
-            } else {
-                if (!InitializeEquipment(actor, snapshot.equipment_effects())) return false;
+            } else if (!InitializeEquipment(actor, snapshot.equipment_effects())) {
+                // 守旗阵托管快照是成员登记时抓拍的,之后改过配表就可能对不上:不带装备效果照常上阵,
+                // 不让一份旧快照拦住整局攻旗(InitializeEquipment 校验不过时不改 actor)。真人快照取自这一刻,对不上照旧拒绝开局。
+                if (!snapshot.ai_controlled()) return false;
+                LOG_WARN << "CreateBattle garrison snapshot equipment effects rejected; fighting without them: battle_id="
+                         << request.battle_id() << " player_id=" << snapshot.player_id();
             }
         }
         // 战斗类属性的装备加成(equipment-attributes.md §4.5):只有玩家快照带;怪物 / 宝宝不填 = 全 0。
@@ -975,7 +972,8 @@ bool TurnBattleEngine::BuildPetActor(const BattlePlayerSnapshot& snapshot, const
         }
         actor.add_skill_table_ids(skillTableId);
     }
-    if (!actor.skill_ranks().empty()) actor.set_is_auto(false);
+    // 守旗阵托管快照的灵宠没有真人出指令:一直托管出手,否则全员就绪每回合都要等它到超时。
+    if (!actor.skill_ranks().empty() && !snapshot.ai_controlled()) actor.set_is_auto(false);
     return true;
 }
 
@@ -986,12 +984,33 @@ bool TurnBattleEngine::InitPets(const CreateBattleRequest& request) {
         });
     };
 
+    // 守旗阵托管快照是成员登记时抓拍的,里面的灵宠此后可能已交易给本局的进攻方或别的守旗成员:真人快照里的灵宠优先,
+    // 托管快照里重号或已失效的那只不上场(托管之间按快照顺序先到先得)。拒绝开局的话,两名成员先后带同一只灵宠登记
+    // 就能让本帮灵脉永远打不了。
+    std::set<uint64_t> livePetIds;
+    for (const auto& snapshot : request.players()) {
+        if (snapshot.ai_controlled()) {
+            continue;
+        }
+        for (const auto& pet : snapshot.pets()) {
+            if (pet.pet_id() != 0) {
+                livePetIds.insert(pet.pet_id());
+            }
+        }
+    }
+
     for (const auto& snapshot : request.players()) {
         if (snapshot.team_index() == 0u && HasTrialVow(trialjournal::kVowNoPet)) {
             continue;
         }
         for (const auto& pet : snapshot.pets()) {
-            // 同一只永久宝宝出现在两份快照里 = 编排层错误,拒绝开局
+            if (snapshot.ai_controlled() && pet.pet_id() != 0 &&
+                (livePetIds.contains(pet.pet_id()) || petAlreadyJoined(pet.pet_id()))) {
+                LOG_WARN << "CreateBattle garrison snapshot pet already fights in this battle; skipped: battle_id="
+                         << request.battle_id() << " player_id=" << snapshot.player_id() << " pet_id=" << pet.pet_id();
+                continue;
+            }
+            // 同一只永久宝宝出现在两份真人快照里 = 编排层错误,拒绝开局
             if (pet.pet_id() != 0 && petAlreadyJoined(pet.pet_id())) {
                 LOG_ERROR << "CreateBattle pet participates more than once: battle_id="
                           << request.battle_id() << " pet_id=" << pet.pet_id();
@@ -1000,7 +1019,12 @@ bool TurnBattleEngine::InitPets(const CreateBattleRequest& request) {
             BattleActorState actor;
             if (!BuildPetActor(snapshot, pet, kPetActorIdBase + nextPetActorIndex,
                                NextFormationSlot(snapshot.team_index()), actor)) {
-                return false;
+                if (!snapshot.ai_controlled()) {
+                    return false;
+                }
+                LOG_WARN << "CreateBattle garrison snapshot pet rejected; skipped: battle_id=" << request.battle_id()
+                         << " player_id=" << snapshot.player_id() << " pet_id=" << pet.pet_id();
+                continue;
             }
             ++nextPetActorIndex;
             actors.emplace_back(std::move(actor));
@@ -1080,6 +1104,16 @@ bool TurnBattleEngine::InitMonsters(const CreateBattleRequest& request) {
     }
 
     const uint32_t hpScale = isBossTrialOrRescue ? std::max<uint32_t>(1u, attackerCount) : 1u;
+    // 按入场等级缩放(kEntryLevelScales):由副本表 scale_by_entry_level 决定,首领试炼、护卫救援(受保护护卫随首领一起缩放)
+    // 和野外都用同一条曲线;五行幻境有自己的层数曲线,不叠加。
+    const auto* scalingDungeon = dataProvider->FindDungeon(request.battle_config_id());
+    const bool scaleByEntryLevel = !hasTowerContext && scalingDungeon != nullptr &&
+                                   scalingDungeon->scale_by_entry_level() != 0;
+    const bool hardTrial = battleDifficulty >= 2u;
+    const uint64_t entryHealthBp = uint64_t{EntryLevelScalePct(referenceLevel, true)} *
+                                   (hardTrial ? kBossTrialHardHealthPct : 100u);
+    const uint64_t entryStrengthBp = uint64_t{EntryLevelScalePct(referenceLevel, false)} *
+                                     (hardTrial ? kBossTrialHardStrengthPct : 100u);
     if (IsFestivalBeastBattle()) {
         if (monsterIds.size() != 1) {
             return false;
@@ -1142,6 +1176,13 @@ bool TurnBattleEngine::InitMonsters(const CreateBattleRequest& request) {
             }
             if (spawned.magic_attack() > 0) {
                 spawned.set_magic_attack(std::max<uint64_t>(1ULL, (spawned.magic_attack() * atkPct) / 100ULL));
+            }
+        }
+        if (scaleByEntryLevel) {
+            finalHp = std::max<uint64_t>(1ULL, (finalHp * entryHealthBp) / 10000ULL);
+            if (const uint64_t strength = spawned.attributes().strength(); strength > 0) {
+                spawned.mutable_attributes()->set_strength(
+                    std::max<uint64_t>(1ULL, (strength * entryStrengthBp) / 10000ULL));
             }
         }
         if (finalHp != spawned.max_health()) {
@@ -1304,7 +1345,7 @@ uint32_t TurnBattleEngine::SetActorAuto(uint64_t actorId, bool enabled) {
     }
     for (auto& pet : actors) if (pet.actor_type() == BATTLE_ACTOR_TYPE_PET && pet.owner_player_id() == actorId &&
         !pet.skill_ranks().empty()) pet.set_is_auto(enabled);
-    return 0;
+    return kSuccess;
 }
 
 bool TurnBattleEngine::AllPlayersReady() const {
@@ -1783,10 +1824,8 @@ TurnResultS2C TurnBattleEngine::ResolveCurrentRound() {
         }
         if (manaRegenPct > 0 && actor.max_mana() > 0 && actor.attributes().mana() < actor.max_mana()) {
             const uint64_t curMana = actor.attributes().mana();
-            uint64_t regen = std::max<uint64_t>(1ULL, (actor.max_mana() * manaRegenPct) / 100ULL);
-            if (actor.team_index() == 0 && HasRealmResonance(wuxing::kElementWater)) {
-                regen = (regen * 130ULL) / 100ULL;
-            }
+            const uint64_t regen = WaterResonanceManaRegen(
+                actor, std::max<uint64_t>(1ULL, (actor.max_mana() * manaRegenPct) / 100ULL));
             actor.mutable_attributes()->set_mana(std::min(actor.max_mana(), SaturatingAdd(curMana, regen)));
         }
         uint64_t hpRegenPct = (hasTowerContext && actor.team_index() == 0) ? towerSigilTotals.roundHpRegenPct : 0ULL;
@@ -2916,91 +2955,32 @@ bool TurnBattleEngine::ResolveBasicAttackHit(BattleActorState& attacker, BattleA
     if (hitKind == BATTLE_HIT_COMBO) {
         // 连击追加段:独立结算(上面已经独立掷过必杀)后再打折。只有这一种段做缩放 ——
         // 首段与反击若也写成「× 100 / 100」,浮点舍入可能让伤害差出最后一位,平移既有回放基线。
-        // 普攻基础伤害恒 > 0,打折后仍 > 0,ApplyDamage 的向上取整天然给出「至少 1、不超过目标当前气血」
+        // 普攻基础伤害恒 > 0,打折后仍 > 0,落血时的向上取整天然给出「至少 1、不超过目标当前气血」
         finalDamage *= static_cast<double>(kComboDamagePercent) / 100.0;
     }
     // 只把普通行动的首段交给下一次普攻监听。连击、反击不会消费本行动刚生成的触发 Buff。
     if (hitKind == BATTLE_HIT_NORMAL) {
         finalDamage = TriggerBeforeBasicAttackBuffs(attacker, target, finalDamage, result);
     }
-    if (HasConfiguredBuffs(attacker) || HasConfiguredBuffs(target) ||
-        attacker.has_equipment_effects() || target.has_equipment_effects() || attacker.has_pet_cultivation()) {
-        EffectContext context;
-        context.critical = isCritical;
-        context.origin = hitKind == BATTLE_HIT_COUNTER ? BattleDamageOrigin::Mirror : BattleDamageOrigin::Direct;
-        context.primaryTargetId = primaryTargetId;
-        context.hitOrdinal = hitKind == BATTLE_HIT_COMBO ? currentHitIndex : 0;
-        context.actualDamage = ResolveConfiguredDamage(attacker, target, finalDamage, combatdamage::kPhysicalDamage,
-            context, result, hitKind);
-        if (context.actualDamage > 0 && hitKind == BATTLE_HIT_NORMAL && IsActorActive(target) &&
-            IsBossTrialKind(bossTrialKind) && attacker.actor_type() == BATTLE_ACTOR_TYPE_MONSTER &&
-            attacker.team_index() == 1 && attacker.monster_table_id() == kBossTrialMonsterSupportBreaker) {
-            sunderUntilRound[target.actor_id()] = roundIndex + 2u;
-            EmitBossMechanicEvent(result, kBossMechanicBreakerSunder, attacker.actor_id(), target.actor_id(), 20ULL);
-        }
-        if (context.actualDamage > 0 && hitKind == BATTLE_HIT_NORMAL && IsActorActive(attacker))
-            TriggerConfiguredBuffs(attacker, target, BattleTrigger::AfterBasic, combatdamage::kPhysicalDamage, context, result);
-        if (hitKind != BATTLE_HIT_COUNTER) TryReflectDamage(attacker, target, context.actualDamage, result);
-        return context.actualDamage > 0;
-    }
-    if (EscalationStacks() > 0) {
-        finalDamage *= static_cast<double>(EscalationDamagePct()) / 100.0;
-    }
-    const uint64_t shieldCapBefore = CurrentTotalShieldOf(target);
-    const bool hadShieldBefore = shieldCapBefore > 0u;
-    uint64_t dealt = 0;
-    if (HasActiveEncounterDamageModifiers()) {
-        double scaled = finalDamage;
-        if (ActorHasBuffOfType(target, kBuffTypeInvincibility)) scaled = 0.0;
-        if (target.is_defending()) scaled *= 0.5;
-        uint64_t remaining = combatdamage::DamageToHealth(scaled, UINT64_MAX);
-        remaining = ApplyEncounterDamageModifiers(attacker, target, remaining, combatdamage::kPhysicalDamage,
-                                                  hitKind != BATTLE_HIT_COUNTER, result,
-                                                  /*isMultiTargetSkill=*/false, /*isPrimaryTarget=*/true, nullptr);
-        dealt = std::min(target.attributes().health(), remaining);
-        if (dealt > 0) target.mutable_attributes()->set_health(target.attributes().health() - dealt);
-    } else {
-        dealt = ApplyDamage(target, finalDamage);
-    }
-    const uint64_t shieldCapAfter = CurrentTotalShieldOf(target);
-    const uint64_t shieldAbsorbed = shieldCapBefore > shieldCapAfter ? (shieldCapBefore - shieldCapAfter) : 0ULL;
-    const bool shieldBroke = hadShieldBefore && !HasAnyActiveShield(target);
-    if (hitKind != BATTLE_HIT_COUNTER) {
-        RecordTrialDirectDamage(attacker, target, combatdamage::kPhysicalDamage, dealt);
-    }
-    if (dealt > 0) {
-        RecordEffectiveContribution(attacker);
-    }
-
-    auto* damageEvent =
-        AppendEvent(result, BATTLE_EVENT_DAMAGE, attacker.actor_id(), target.actor_id());
-    damageEvent->set_value(dealt);
-    damageEvent->set_is_critical(isCritical);
-    damageEvent->set_target_health_after(target.attributes().health());
-    damageEvent->set_target_mana_after(target.attributes().mana());
-    damageEvent->set_hit_kind(hitKind);
-
-    if (dealt > 0 && hitKind == BATTLE_HIT_NORMAL && target.attributes().health() > 0 &&
+    EffectContext context;
+    context.critical = isCritical;
+    context.origin = hitKind == BATTLE_HIT_COUNTER ? BattleDamageOrigin::Mirror : BattleDamageOrigin::Direct;
+    context.primaryTargetId = primaryTargetId;
+    context.hitOrdinal = hitKind == BATTLE_HIT_COMBO ? currentHitIndex : 0;
+    context.actualDamage = ResolveConfiguredDamage(attacker, target, finalDamage, combatdamage::kPhysicalDamage,
+        context, result, hitKind);
+    if (context.actualDamage > 0 && hitKind == BATTLE_HIT_NORMAL && IsActorActive(target) &&
         IsBossTrialKind(bossTrialKind) && attacker.actor_type() == BATTLE_ACTOR_TYPE_MONSTER &&
         attacker.team_index() == 1 && attacker.monster_table_id() == kBossTrialMonsterSupportBreaker) {
         sunderUntilRound[target.actor_id()] = roundIndex + 2u;
         EmitBossMechanicEvent(result, kBossMechanicBreakerSunder, attacker.actor_id(), target.actor_id(), 20ULL);
     }
-
-    if (target.attributes().health() == 0) {
-        HandleDeath(target, attacker.actor_id(), result);
-    }
-    if ((dealt > 0 || shieldAbsorbed > 0) && hitKind != BATTLE_HIT_COUNTER) {
-        ApplyWuxingPostDirectHitEffects(attacker, target, dealt, isCritical, result,
-                                        shieldAbsorbed, shieldBroke, shieldCapBefore, 0u, false);
-    }
-
+    if (context.actualDamage > 0 && hitKind == BATTLE_HIT_NORMAL && IsActorActive(attacker))
+        TriggerConfiguredBuffs(attacker, target, BattleTrigger::AfterBasic, combatdamage::kPhysicalDamage, context, result);
     // 反震(D5)排在落伤害之后、连击续段判定之前。反击那一下不触发:
     // 反击不再引发连击 / 反击 / 反震,否则两个高反震 + 高反击的单位能在一次行动里来回弹
-    if (hitKind != BATTLE_HIT_COUNTER) {
-        TryReflectDamage(attacker, target, dealt, result);
-    }
-    return true;
+    if (hitKind != BATTLE_HIT_COUNTER) TryReflectDamage(attacker, target, context.actualDamage, result);
+    return context.actualDamage > 0;
 }
 
 double TurnBattleEngine::TriggerBeforeBasicAttackBuffs(BattleActorState& attacker,
@@ -3056,35 +3036,12 @@ void TurnBattleEngine::TryReflectDamage(BattleActorState& attacker, BattleActorS
         return;
     }
 
-    if (HasConfiguredBuffs(attacker) || HasConfiguredBuffs(target)) {
-        EffectContext context; context.origin = BattleDamageOrigin::Reflect;
-        ResolveConfiguredDamage(target, attacker, static_cast<double>(std::max<uint64_t>(1, PercentCeil(dealt, kReflectDamagePercent))),
-            combatdamage::kPhysicalDamage, context, result, BATTLE_HIT_REFLECT);
-        return;
-    }
-
-    // 弹回的是「已经结算完的实扣值」的一个比例:直接扣血,不再过减伤公式、不掷必杀、
-    // 也不走 ApplyDamage(那里会按出手者的防御指令减半)
-    const uint64_t healthBefore = attacker.attributes().health();
-    uint64_t baseReflected = std::max<uint64_t>(1, PercentCeil(dealt, kReflectDamagePercent));
-    if (target.team_index() == 0 && HasRealmBoon(wuxing::kBoonEarthDoubleReflect)) {
-        baseReflected = SaturatingAdd(baseReflected, baseReflected);
-        boonRuntime.armorBrokenUntilRound[attacker.actor_id()] = roundIndex + 2u;
-    }
-    const uint64_t reflected = std::min<uint64_t>(healthBefore, baseReflected);
-    attacker.mutable_attributes()->set_health(healthBefore - reflected);
-
-    auto* reflectEvent =
-        AppendEvent(result, BATTLE_EVENT_DAMAGE, target.actor_id(), attacker.actor_id());
-    reflectEvent->set_value(reflected);
-    reflectEvent->set_hit_kind(BATTLE_HIT_REFLECT);
-    reflectEvent->set_target_health_after(attacker.attributes().health());
-    reflectEvent->set_target_mana_after(attacker.attributes().mana());
-
-    if (attacker.attributes().health() == 0) {
-        // 击杀归属受击者(怪物普攻被玩家弹死,照常记进玩家方的击杀簿)
-        HandleDeath(attacker, target.actor_id(), result);
-    }
+    // 弹回的是「已经结算完的实扣值」的一个比例:不再过减伤公式、不掷必杀,也不吃出手者的防御减半。
+    // 击杀归属受击者(怪物普攻被玩家弹死,照常记进玩家方的击杀簿)
+    EffectContext context;
+    context.origin = BattleDamageOrigin::Reflect;
+    ResolveConfiguredDamage(target, attacker, static_cast<double>(std::max<uint64_t>(1, PercentCeil(dealt, kReflectDamagePercent))),
+        combatdamage::kPhysicalDamage, context, result, BATTLE_HIT_REFLECT);
 }
 
 void TurnBattleEngine::TryCounterAttack(BattleActorState& attacker, BattleActorState& defender,
@@ -3171,7 +3128,7 @@ void TurnBattleEngine::ExecuteSkill(BattleActorState& actor, const BattleAction&
     const auto cooldownMs = dataProvider->GetCooldownDurationMs(skillRow->cooldown_id());
     if (cooldownMs > 0) {
         (*actor.mutable_skill_cooldown_rounds())[action.skill_table_id()] =
-            RoundsFromMilliseconds(cooldownMs);
+            WaterResonanceCooldown(actor, RoundsFromMilliseconds(cooldownMs));
     }
 
     auto* skillEvent = AppendEvent(result, BATTLE_EVENT_SKILL, actor.actor_id(), primaryTargetId);
@@ -3224,58 +3181,13 @@ void TurnBattleEngine::ApplySkillToTarget(BattleActorState& actor, const BattleA
         // 伤害类型同时决定吃物理还是法术的必杀率 / 抗性(与上面选攻击用的是同一列)
         const double finalDamage =
             CalculateFinalDamage(actor, target, baseDamage, attack, skillRow.attack_multiplier(),
-                                 skillRow.damage_type(), isCritical);
-        if (HasConfiguredBuffs(actor) || HasConfiguredBuffs(target) || actor.has_equipment_effects() || target.has_equipment_effects() || actor.has_pet_cultivation()) {
-            EffectContext context; context.skillId = action.skill_table_id(); context.critical = isCritical;
-            context.primaryTargetId = action.target_id() != 0 ? action.target_id() : currentHitIndex == 0 ? target.actor_id() : 0;
-            context.isMultiTargetSkill = IsAreaSkill(skillRow);
-            ResolveConfiguredDamage(actor, target, finalDamage, skillRow.damage_type(), context, result);
-        } else {
-        const uint64_t shieldCapBefore = CurrentTotalShieldOf(target);
-        const bool hadShieldBefore = shieldCapBefore > 0u;
-        uint64_t dealt = 0;
-        bool splashReduced = false;
-        if (HasActiveEncounterDamageModifiers()) {
-            double scaled = finalDamage;
-            if (ActorHasBuffOfType(target, kBuffTypeInvincibility)) scaled = 0.0;
-            if (target.is_defending()) scaled *= 0.5;
-            uint64_t remaining = combatdamage::DamageToHealth(scaled, UINT64_MAX);
-            const uint64_t chosenPrimary =
-                action.target_id() != 0 ? action.target_id() : (currentHitIndex == 0 ? target.actor_id() : 0);
-            const bool isPrimary = chosenPrimary == 0 || target.actor_id() == chosenPrimary;
-            remaining = ApplyEncounterDamageModifiers(actor, target, remaining, skillRow.damage_type(), true, result,
-                                                      IsAreaSkill(skillRow), isPrimary, &splashReduced);
-            dealt = std::min(target.attributes().health(), remaining);
-            if (dealt > 0) target.mutable_attributes()->set_health(target.attributes().health() - dealt);
-        } else {
-            dealt = ApplyDamage(target, finalDamage);
-        }
-        const uint64_t shieldCapAfter = CurrentTotalShieldOf(target);
-        const uint64_t shieldAbsorbed = shieldCapBefore > shieldCapAfter ? (shieldCapBefore - shieldCapAfter) : 0ULL;
-        const bool shieldBroke = hadShieldBefore && !HasAnyActiveShield(target);
-        RecordTrialDirectDamage(actor, target, skillRow.damage_type(), dealt);
-        if (dealt > 0) {
-            RecordEffectiveContribution(actor);
-        }
-
-        auto* damageEvent =
-            AppendEvent(result, BATTLE_EVENT_DAMAGE, actor.actor_id(), target.actor_id());
-        damageEvent->set_skill_table_id(action.skill_table_id());
-        damageEvent->set_value(dealt);
-        damageEvent->set_is_critical(isCritical);
-        if (splashReduced) damageEvent->set_is_splash_reduced(true);
-        damageEvent->set_target_health_after(target.attributes().health());
-        damageEvent->set_target_mana_after(target.attributes().mana());
-
-        if (target.attributes().health() == 0) {
-            HandleDeath(target, actor.actor_id(), result);
-        }
-        if (dealt > 0 || shieldAbsorbed > 0) {
-            ApplyWuxingPostDirectHitEffects(actor, target, dealt, isCritical, result,
-                                            shieldAbsorbed, shieldBroke, shieldCapBefore,
-                                            action.skill_table_id(), IsAreaSkill(skillRow));
-        }
-        }
+                                 skillRow.damage_type(), isCritical) * PvpSkillDamageFactor(skillRow.id());
+        EffectContext context;
+        context.skillId = action.skill_table_id();
+        context.critical = isCritical;
+        context.primaryTargetId = action.target_id() != 0 ? action.target_id() : currentHitIndex == 0 ? target.actor_id() : 0;
+        context.isMultiTargetSkill = IsAreaSkill(skillRow);
+        ResolveConfiguredDamage(actor, target, finalDamage, skillRow.damage_type(), context, result);
     }
 
     // effect[] → buff(镜像 SkillSystem::TriggerSkillEffect,打在技能目标上);
@@ -3477,7 +3389,8 @@ void TurnBattleEngine::ExecuteClassSkill(BattleActorState& actor, const BattleAc
     // 冷却按回合:+1 是因为本回合末的 DecayCooldowns 会先扣掉一回合,
     // cooldown_rounds = 3 意味着接下来整整 3 个回合放不了
     if (skillRow.cooldown_rounds() > 0) {
-        (*actor.mutable_skill_cooldown_rounds())[skillRow.id()] = skillRow.cooldown_rounds() + 1;
+        (*actor.mutable_skill_cooldown_rounds())[skillRow.id()] =
+            WaterResonanceCooldown(actor, skillRow.cooldown_rounds()) + 1;
     }
 
     auto* skillEvent = AppendEvent(result, BATTLE_EVENT_SKILL, actor.actor_id(), targetIds.front());
@@ -3528,6 +3441,14 @@ double TurnBattleEngine::ClassSkillHealAmount(const BattleActorState& actor, con
     return amount;
 }
 
+uint64_t TurnBattleEngine::ClassSkillManaRestored(const SkillTable& skillRow, uint32_t rank,
+                                                  const BattleActorState& target, uint64_t manaBefore) const {
+    const uint64_t missing = target.max_mana() > manaBefore ? target.max_mana() - manaBefore : 0;
+    return std::min(missing, WaterResonanceManaRegen(
+        target, classskill::CeilRatio(target.max_mana(),
+                                      skillRow.restore_mana_percent() * classskill::SupportRankFactor(rank))));
+}
+
 void TurnBattleEngine::ApplyClassSkillToTarget(BattleActorState& actor, const SkillTable& skillRow, uint32_t rank,
                                                double baseDamage, BattleActorState& target,
                                                TurnResultS2C& result, uint64_t primaryTargetId) {
@@ -3550,56 +3471,15 @@ void TurnBattleEngine::ApplyClassSkillToTarget(BattleActorState& actor, const Sk
             const double finalDamage =
                 CalculateFinalDamage(actor, target, baseDamage, attack, skillRow.attack_multiplier(),
                                      skillRow.damage_type(), isCritical) *
-                classskill::DamageRankFactor(rank);
-            const bool isMultiTarget =
+                classskill::DamageRankFactor(rank) * PvpSkillDamageFactor(skillRow.id());
+            EffectContext context;
+            context.skillId = skillRow.id();
+            context.rank = rank;
+            context.critical = isCritical;
+            context.primaryTargetId = primaryTargetId;
+            context.isMultiTargetSkill =
                 (actor.actor_type() == BATTLE_ACTOR_TYPE_PET ? skillRow.pet_max_targets() : skillRow.max_targets()) > 1u;
-            if (HasConfiguredBuffs(actor) || HasConfiguredBuffs(target) || actor.has_equipment_effects() || target.has_equipment_effects() || actor.has_pet_cultivation()) {
-                EffectContext context; context.skillId = skillRow.id(); context.rank = rank; context.critical = isCritical;
-                context.primaryTargetId = primaryTargetId;
-                context.isMultiTargetSkill = isMultiTarget;
-                ResolveConfiguredDamage(actor, target, finalDamage, skillRow.damage_type(), context, result);
-            } else {
-            const uint64_t shieldCapBefore = CurrentTotalShieldOf(target);
-            const bool hadShieldBefore = shieldCapBefore > 0u;
-            uint64_t dealt = 0;
-            bool splashReduced = false;
-            if (HasActiveEncounterDamageModifiers()) {
-                double scaled = finalDamage;
-                if (ActorHasBuffOfType(target, kBuffTypeInvincibility)) scaled = 0.0;
-                if (target.is_defending()) scaled *= 0.5;
-                uint64_t remaining = combatdamage::DamageToHealth(scaled, UINT64_MAX);
-                const bool isPrimary = primaryTargetId == 0 || target.actor_id() == primaryTargetId;
-                remaining = ApplyEncounterDamageModifiers(actor, target, remaining, skillRow.damage_type(), true, result,
-                                                          isMultiTarget, isPrimary, &splashReduced);
-                dealt = std::min(target.attributes().health(), remaining);
-                if (dealt > 0) target.mutable_attributes()->set_health(target.attributes().health() - dealt);
-            } else {
-                dealt = ApplyDamage(target, finalDamage);
-            }
-            const uint64_t shieldCapAfter = CurrentTotalShieldOf(target);
-            const uint64_t shieldAbsorbed = shieldCapBefore > shieldCapAfter ? (shieldCapBefore - shieldCapAfter) : 0ULL;
-            const bool shieldBroke = hadShieldBefore && !HasAnyActiveShield(target);
-            RecordTrialDirectDamage(actor, target, skillRow.damage_type(), dealt);
-            if (dealt > 0) {
-                RecordEffectiveContribution(actor);
-            }
-
-            auto* damageEvent = AppendEvent(result, BATTLE_EVENT_DAMAGE, actor.actor_id(), target.actor_id());
-            damageEvent->set_skill_table_id(skillRow.id());
-            damageEvent->set_value(dealt);
-            damageEvent->set_is_critical(isCritical);
-            if (splashReduced) damageEvent->set_is_splash_reduced(true);
-            damageEvent->set_target_health_after(target.attributes().health());
-            damageEvent->set_target_mana_after(target.attributes().mana());
-            if (target.attributes().health() == 0) {
-                HandleDeath(target, actor.actor_id(), result);
-            }
-            if (dealt > 0 || shieldAbsorbed > 0) {
-                ApplyWuxingPostDirectHitEffects(actor, target, dealt, isCritical, result,
-                                                shieldAbsorbed, shieldBroke, shieldCapBefore,
-                                                skillRow.id(), isMultiTarget);
-            }
-            }
+            ResolveConfiguredDamage(actor, target, finalDamage, skillRow.damage_type(), context, result);
         }
     }
     if (target.is_dead()) {
@@ -3608,26 +3488,11 @@ void TurnBattleEngine::ApplyClassSkillToTarget(BattleActorState& actor, const Sk
 
     // 治疗 = (法伤 × 倍率 + 施法者等级 × 每级加值) × 等级系数 × (1 + 治疗加成被动),目标残血时再加成
     if (skillRow.heal_multiplier() > 0 || skillRow.heal_per_level() > 0) {
-        if (HasConfiguredBuffs(actor) || HasConfiguredBuffs(target)) {
-            EffectContext context; context.skillId = skillRow.id(); context.rank = rank;
-            ResolveConfiguredHeal(actor, target, ClassSkillHealAmount(actor, skillRow, rank, target), context, result);
-        } else {
-        double rawHeal = ClassSkillHealAmount(actor, skillRow, rank, target);
-        if (const uint32_t wuxingHealPct = WuxingHealShieldBonusPct(actor); wuxingHealPct > 0) {
-            rawHeal *= (100.0 + wuxingHealPct) / 100.0;
-        }
-        const uint64_t healed = ApplyHeal(target, rawHeal);
-        RecordTrialMonsterHeal(actor, target, healed);
-        if (healed > 0) {
-            RecordEffectiveContribution(actor);
-        }
         // 满血也发一条(value = 0):演出要知道这一下奶给了谁
-        auto* healEvent = AppendEvent(result, BATTLE_EVENT_HEAL, actor.actor_id(), target.actor_id());
-        healEvent->set_skill_table_id(skillRow.id());
-        healEvent->set_value(healed);
-        healEvent->set_target_health_after(target.attributes().health());
-        healEvent->set_target_mana_after(target.attributes().mana());
-        }
+        EffectContext context;
+        context.skillId = skillRow.id();
+        context.rank = rank;
+        ResolveConfiguredHeal(actor, target, ClassSkillHealAmount(actor, skillRow, rank, target), context, result);
     }
 
     // 回蓝:按目标最大法力的比例(× 辅助等级系数),按缺口封顶,事件只报实际回复量
@@ -3759,8 +3624,9 @@ uint64_t TurnBattleEngine::EffectiveDefense(const BattleActorState& actor) const
 uint64_t TurnBattleEngine::EffectiveSpeed(const BattleActorState& actor) const {
     double multiplier = ClassBuffStatMultiplier(actor, ClassBuffStat::kSpeed) *
         std::max(0.1, 1 + ConfiguredModifier(actor, BattleModifier::Speed));
+    // 阵法速度只加人物,宝宝按自身速度出手(2026-12-21 第四轮):同养成的宝宝不再因阵法整队抢在对面宝宝之前。
     if (const uint32_t formationSpeedPct = wuxing::FormationOf(TeamFormationId(actor.team_index())).speedBonusPct;
-        formationSpeedPct > 0) {
+        formationSpeedPct > 0 && actor.actor_type() == BATTLE_ACTOR_TYPE_PLAYER) {
         multiplier *= (100.0 + formationSpeedPct) / 100.0;
     }
     return multiplier == 1.0 ? actor.attributes().speed() : classskill::FloorRatio(actor.attributes().speed(), multiplier);
@@ -4081,8 +3947,8 @@ void TurnBattleEngine::ExecuteDefend(BattleActorState& actor, TurnResultS2C& res
         manaRegenBps > 0u && actor.max_mana() > 0 && actor.attributes().mana() < actor.max_mana()) {
         const uint64_t curMana = actor.attributes().mana();
         const uint64_t missing = actor.max_mana() - curMana;
-        const uint64_t gain = std::min(missing,
-            std::max<uint64_t>(1ULL, (actor.max_mana() * manaRegenBps) / 10000ULL));
+        const uint64_t gain = std::min(missing, WaterResonanceManaRegen(
+            actor, std::max<uint64_t>(1ULL, (actor.max_mana() * manaRegenBps) / 10000ULL)));
         actor.mutable_attributes()->set_mana(curMana + gain);
         ev->set_value(static_cast<int64_t>(gain));
     }
@@ -4142,7 +4008,8 @@ void TurnBattleEngine::ExecuteItem(BattleActorState& actor, const BattleAction& 
     if (itemRow->battle_heal_mp() > 0 && !target->is_dead()) {
         const uint64_t manaBefore = target->attributes().mana();
         const uint64_t manaAfter =
-            std::min<uint64_t>(target->max_mana(), manaBefore + itemRow->battle_heal_mp());
+            std::min<uint64_t>(target->max_mana(),
+                               manaBefore + WaterResonanceManaRegen(*target, itemRow->battle_heal_mp()));
         restoredMana = manaAfter - manaBefore;
         target->mutable_attributes()->set_mana(manaAfter);
     }
@@ -4343,6 +4210,7 @@ void TurnBattleEngine::ApplyBuffIntervalEffect(BattleActorState& actor,
         if (healed > 0) {
             if (const auto* source = FindActor(entry.caster_id()); source != nullptr) {
                 RecordTrialMonsterHeal(*source, actor, healed);
+                RecordEffectiveContribution(*source);
             }
             auto* tickEvent =
                 AppendEvent(result, BATTLE_EVENT_BUFF_TICK, entry.caster_id(), actor.actor_id());
@@ -4376,18 +4244,28 @@ void TurnBattleEngine::ApplyBuffIntervalEffect(BattleActorState& actor,
                 rawDamage = rawDamage * (100.0 + bossaffix::kWaterChargeOrPeriodicDamageBonusPct) / 100.0;
             }
         }
-        const uint64_t dealt = ApplyDamage(actor, rawDamage);
-        if (dealt > 0) {
+        const auto shieldBefore = ShieldTotalsOf(actor);
+        const uint64_t dealt = ApplyLegacyPeriodicDamage(actor, rawDamage);
+        const auto shieldAfter = ShieldTotalsOf(actor);
+        const uint64_t absorbed = shieldBefore.remaining - shieldAfter.remaining;
+        const auto* source = FindActor(entry.caster_id());
+        if (dealt > 0 || absorbed > 0) {
+            if (source != nullptr) {
+                RecordEffectiveContribution(*source);
+            }
             auto* tickEvent =
                 AppendEvent(result, BATTLE_EVENT_BUFF_TICK, entry.caster_id(), actor.actor_id());
             tickEvent->set_buff_table_id(buffRow.id());
             tickEvent->set_value(dealt);
+            tickEvent->set_absorbed(absorbed);
             tickEvent->set_target_health_after(actor.attributes().health());
             tickEvent->set_target_mana_after(actor.attributes().mana());
         }
         if (actor.attributes().health() == 0) {
             HandleDeath(actor, entry.caster_id(), result);
         }
+        TriggerClutchShield(actor);
+        ApplyShieldShatterBlast(source == nullptr ? actor : *source, actor, shieldBefore.capacity - shieldAfter.capacity, result);
         if (dealt > 0 && actor.team_index() == 1) {
             ApplyWuxingPeriodicSpread(entry.caster_id(), actor, dealt, result);
         }
@@ -4401,11 +4279,10 @@ void TurnBattleEngine::ApplyBuffIntervalEffect(BattleActorState& actor,
 
 void TurnBattleEngine::DecayCooldowns() {
     for (auto& actor : actors) {
-        const uint32_t step = (actor.team_index() == 0 && HasRealmResonance(wuxing::kElementWater)) ? 2u : 1u;
         auto* cooldownMap = actor.mutable_skill_cooldown_rounds();
         for (auto it = cooldownMap->begin(); it != cooldownMap->end(); ++it) {
             if (it->second > 0) {
-                it->second = it->second > step ? (it->second - step) : 0u;
+                --it->second;
             }
         }
     }
@@ -4738,7 +4615,7 @@ double TurnBattleEngine::DamageBeforeCriticalRoll(const BattleActorState& caster
         damage *= (100.0 + attackerBonusPct) / 100.0;
     }
     if (caster.team_index() == 0 && HasRealmBoon(wuxing::kBoonEarthShieldStrike)) {
-        const uint64_t curShield = CurrentTotalShieldOf(caster);
+        const uint64_t curShield = ShieldTotalsOf(caster).remaining;
         if (curShield > 0u) {
             const uint64_t bonus = std::min(wuxing::kBoonShieldAttackBonusCap,
                                             std::max<uint64_t>(1ULL, (curShield * 25ULL) / 100ULL));
@@ -4802,7 +4679,7 @@ uint64_t TurnBattleEngine::LandedDamage(const BattleActorState& target, double r
         rawDamage *= 0.5;
     }
 
-    // 与实时 ApplyDamage 共用落血规则:向上取整、不超过当前气血、非有限数不落血
+    // 取整规则与落地相同:向上取整、不超过当前气血、非有限数不落血
     return combatdamage::DamageToHealth(rawDamage, target.attributes().health());
 }
 
@@ -4811,25 +4688,40 @@ uint64_t TurnBattleEngine::AbsorbTournamentEarthShield(uint64_t actorId, uint64_
         return 0;
     }
     auto it = leylineEarthShieldByActor.find(actorId);
-    if (it == leylineEarthShieldByActor.end() || it->second == 0) {
+    if (it == leylineEarthShieldByActor.end()) {
         return 0;
     }
-    const uint64_t absorbed = std::min(remaining, it->second);
-    it->second -= absorbed;
+    const uint64_t absorbed = std::min(remaining, it->second.remaining);
+    it->second.remaining -= absorbed;
     remaining -= absorbed;
-    if (it->second == 0) {
+    if (it->second.remaining == 0) {
         leylineEarthShieldByActor.erase(it);
     }
     return absorbed;
 }
 
-uint64_t TurnBattleEngine::ApplyDamage(BattleActorState& target, double rawDamage) {
-    uint64_t damage = LandedDamage(target, rawDamage);
-    AbsorbTournamentEarthShield(target.actor_id(), damage);
-    if (damage > 0) {
-        target.mutable_attributes()->set_health(target.attributes().health() - damage);
+void TurnBattleEngine::AddEarthShield(uint64_t actorId, uint64_t amount) {
+    auto& pool = leylineEarthShieldByActor[actorId];
+    pool.remaining = SaturatingAdd(pool.remaining, amount);
+    pool.capacity = pool.remaining;
+}
+
+uint64_t TurnBattleEngine::ApplyLegacyPeriodicDamage(BattleActorState& target, double rawDamage) {
+    if (ActorHasBuffOfType(target, kBuffTypeInvincibility)) {
+        return 0;
     }
-    return damage;
+    if (target.is_defending()) {
+        rawDamage *= 0.5;
+    }
+    if (EscalationStacks() > 0) {
+        rawDamage *= static_cast<double>(EscalationDamagePct()) / 100.0;
+    }
+    // 先过护盾再按当前气血封顶,与 ResolveConfiguredDamage 同一顺序
+    uint64_t remaining = combatdamage::DamageToHealth(rawDamage, UINT64_MAX);
+    AbsorbTournamentEarthShield(target.actor_id(), remaining);
+    const uint64_t dealt = std::min(target.attributes().health(), remaining);
+    target.mutable_attributes()->set_health(target.attributes().health() - dealt);
+    return dealt;
 }
 
 uint64_t TurnBattleEngine::LandedHeal(const BattleActorState& target, double rawHeal) const {
@@ -4854,9 +4746,7 @@ uint64_t TurnBattleEngine::ApplyHeal(BattleActorState& target, double rawHeal) {
     const uint64_t healed = LandedHeal(target, rawHeal);
     if (healed > 0) {
         target.mutable_attributes()->set_health(target.attributes().health() + healed);
-        if (target.team_index() == 0 && HasRealmBoon(wuxing::kBoonWoodHealEmpower)) {
-            boonRuntime.healShieldEmpoweredActors.insert(target.actor_id());
-        }
+        MarkHealShieldEmpowered(target);
     }
     return healed;
 }
@@ -5162,11 +5052,6 @@ BattleHighlightKind TurnBattleEngine::ComputeHighlightKind(uint64_t playerId, ui
     return BATTLE_HIGHLIGHT_NONE;
 }
 
-bool TurnBattleEngine::HasActiveEncounterDamageModifiers() const {
-    return activePolarity != 0 || IsBossTrialKind(bossTrialKind) ||
-           (hasTowerContext && towerSigilTotals.singleTargetDamagePct > 0u);
-}
-
 void TurnBattleEngine::EmitBossMechanicEvent(TurnResultS2C& result, uint32_t mechanicKind,
                                              uint64_t sourceId, uint64_t targetId, uint64_t value) {
     auto* ev = AppendEvent(result, BATTLE_EVENT_BOSS_MECHANIC, sourceId, targetId);
@@ -5438,7 +5323,7 @@ uint64_t TurnBattleEngine::ApplyEncounterDamageModifiers(const BattleActorState&
         ? kBossStancePhysical
         : (damageType == combatdamage::kMagicDamage ? kBossStanceMagic : kBossStanceNone);
     // 1. 物法易势 5V5 / 自定义切磋物法易势：与当前易势同类型的直接主伤害 ×1.15（常规减伤/防御后、护盾吸收前，整数向下取整一次）。
-    if (isDirectPrimary && activePolarity != 0 && activePolarity == damageType) {
+    if (isDirectPrimary && activePolarity != 0 && activePolarity == dmgStancePolarity) {
         damage = (damage * kPolarityDamageNum) / kPolarityDamageDen;
     }
     // 1.5 五行幻境火系灵品符印（402 焚心）：单体直伤额外 +12%。
@@ -5608,7 +5493,7 @@ void TurnBattleEngine::InitSpecialEncounterState() {
     }
     if (bossTrialKind == kBossTrialKindPolarity5v5 || createRequest.match_mode() == kMatchModePolarity5v5 ||
         HasCustomDuelPolarity()) {
-        initialPolarity = (RandIndex(2) == 0) ? combatdamage::kPhysicalDamage : combatdamage::kMagicDamage;
+        initialPolarity = (RandIndex(2) == 0) ? kPolarityPhysical : kPolarityMagic;
         UpdatePolarityForRound();
         return;
     }
@@ -5622,13 +5507,12 @@ void TurnBattleEngine::UpdatePolarityForRound() {
         return;
     }
     if (initialPolarity == 0) {
-        initialPolarity = combatdamage::kPhysicalDamage;
+        initialPolarity = kPolarityPhysical;
     }
     const uint32_t block = (roundIndex > 0 ? (roundIndex - 1) : 0) / 2;
     activePolarity = (block % 2 == 0)
         ? initialPolarity
-        : (initialPolarity == combatdamage::kPhysicalDamage ? combatdamage::kMagicDamage
-                                                            : combatdamage::kPhysicalDamage);
+        : (initialPolarity == kPolarityPhysical ? kPolarityMagic : kPolarityPhysical);
 }
 
 uint32_t TurnBattleEngine::NextPolaritySwitchRound() const {
@@ -6002,24 +5886,10 @@ void TurnBattleEngine::ExecuteBossTrialSlowAndGuardianActions(TurnResultS2C& res
                 : EffectivePhysicalAttack(*source);
             const double rawDamage = CalculateFinalDamage(*source, target, kBasicAttackBaseDamage * scale,
                                                           attack, scale, damageType, isCritical);
-            if (HasConfiguredBuffs(*source) || HasConfiguredBuffs(target) ||
-                source->has_equipment_effects() || target.has_equipment_effects()) {
-                EffectContext ctx;
-                ctx.critical = isCritical;
-                ctx.origin = BattleDamageOrigin::Direct;
-                ctx.primaryTargetId = target.actor_id();
-                ResolveConfiguredDamage(*source, target, rawDamage, damageType, ctx, result);
-            } else {
-                const uint64_t dealt = ApplyDamage(target, rawDamage);
-                auto* dmgEv = AppendEvent(result, BATTLE_EVENT_DAMAGE, source->actor_id(), target.actor_id());
-                dmgEv->set_value(dealt);
-                dmgEv->set_is_critical(isCritical);
-                dmgEv->set_target_health_after(target.attributes().health());
-                dmgEv->set_target_mana_after(target.attributes().mana());
-                if (target.attributes().health() == 0) {
-                    HandleDeath(target, source->actor_id(), result);
-                }
-            }
+            EffectContext ctx;
+            ctx.critical = isCritical;
+            ctx.primaryTargetId = target.actor_id();
+            ResolveConfiguredDamage(*source, target, rawDamage, damageType, ctx, result);
         };
 
         switch (entry.intent_kind()) {
@@ -6320,6 +6190,7 @@ void TurnBattleEngine::ExecuteBossTrialSlowAndGuardianActions(TurnResultS2C& res
             const uint64_t pct = battleDifficulty >= 2u ? 18ULL : 12ULL;
             const uint64_t addShield = std::max<uint64_t>(1ULL, (boss->max_health() * pct) / 100ULL);
             bossBarrierShield = SaturatingAdd(bossBarrierShield, addShield);
+            bossBarrierShieldCapacity = bossBarrierShield;
             auto* shieldEv = AppendEvent(result, BATTLE_EVENT_SHIELD, source->actor_id(), boss->actor_id());
             shieldEv->set_value(addShield);
             shieldEv->set_shield_after(bossBarrierShield);
@@ -6474,10 +6345,9 @@ void TurnBattleEngine::OnBossWeeklyAffixParryTriggered(uint64_t bossActorId, Tur
         }
         const uint64_t gain =
             std::max<uint64_t>(1ULL, (actor.max_health() * bossaffix::kEarthParryTeamShieldPct) / 100ULL);
-        auto& pool = leylineEarthShieldByActor[actor.actor_id()];
-        pool = SaturatingAdd(pool, gain);
+        AddEarthShield(actor.actor_id(), gain);
         auto* shieldEv = AppendEvent(result, BATTLE_EVENT_SHIELD, actor.actor_id(), actor.actor_id());
-        shieldEv->set_shield_after(pool);
+        shieldEv->set_shield_after(TournamentEarthShieldOf(actor.actor_id()));
         ++shieldedCount;
     }
     if (shieldedCount > 0ULL) {
@@ -6503,14 +6373,12 @@ void TurnBattleEngine::AddBuffToActor(BattleActorState& target, uint32_t buffTab
     }
 
     const auto* controlCaster = FindActor(casterId);
-    const bool extendControlBoon = IsHardControlBuff(buffTableId) &&
-                                   controlCaster != nullptr && controlCaster->team_index() == 0 &&
-                                   target.team_index() != 0 &&
-                                   HasRealmBoon(wuxing::kBoonWaterExtendControl);
+    const bool extendControlBoon = IsHardControlBuff(buffTableId) && controlCaster != nullptr &&
+                                   HasExtendControlBoon(*controlCaster, target);
     // 免疫:目标现有 buff 的 immune_tag 覆盖新 buff 的任一 tag 即挡下
     if (IsImmuneToBuff(target, *buffRow)) {
         if (extendControlBoon) {
-            boonRuntime.vulnerableUntilRound[target.actor_id()] = roundIndex + 2u;
+            MarkVulnerableByFailedControl(target);
         }
         return;
     }
@@ -6529,7 +6397,7 @@ void TurnBattleEngine::AddBuffToActor(BattleActorState& target, uint32_t buffTab
     // 快照带入的 buff 不经过本函数(InitPlayers 直接拷贝 + SanitizeSnapshotBuffs),不会被判抵抗
     if (RollAilmentResist(target, *buffRow, casterId)) {
         if (extendControlBoon) {
-            boonRuntime.vulnerableUntilRound[target.actor_id()] = roundIndex + 2u;
+            MarkVulnerableByFailedControl(target);
         }
         auto* resistEvent = AppendEvent(result, BATTLE_EVENT_RESIST, casterId, target.actor_id());
         resistEvent->set_buff_table_id(buffTableId);
@@ -6545,7 +6413,9 @@ void TurnBattleEngine::AddBuffToActor(BattleActorState& target, uint32_t buffTab
         if (buffRow->buff_type() == kBuffTypeDispel && caster->team_index() != target.team_index()) {
             TryDispelBossStance(*caster, target, result);
         }
-        RecordEffectiveContribution(*caster);
+        if (removedByTag > 0 || (IsHardControlBuff(buffTableId) && caster->team_index() != target.team_index())) {
+            RecordEffectiveContribution(*caster);
+        }
     }
 
     // 纯驱散 buff 不落地(镜像 DispelBuffsOnAwake 的返回语义)
@@ -6816,6 +6686,7 @@ BattleSettlementData TurnBattleEngine::BuildSettlement(uint64_t playerId) const 
     }
     settlement.set_player_team_index(actor->team_index());
     settlement.set_health(actor->attributes().health());
+    settlement.set_max_health(actor->max_health());
     settlement.set_mana(actor->attributes().mana());
     settlement.set_is_dead(actor->is_dead());
     settlement.set_fled(actor->fled());
@@ -6959,6 +6830,7 @@ BattleSettlementData TurnBattleEngine::BuildSettlement(uint64_t playerId) const 
         auto* petSettlement = settlement.add_pets();
         petSettlement->set_pet_id(other.pet_id());  // 真实 pet_id;actor_id 只是局内号
         petSettlement->set_health(other.attributes().health());
+        petSettlement->set_max_health(other.max_health());
         petSettlement->set_mana(other.attributes().mana());
         petSettlement->set_is_dead(other.is_dead());
     }
@@ -7485,7 +7357,7 @@ uint32_t TurnBattleEngine::SubmitSurrenderVote(uint64_t playerId, bool agree,
             if (outVoteState != nullptr) {
                 *outVoteState = vote;
             }
-            return 0u;
+            return kSuccess;
         }
         vote.add_agreed_player_ids(playerId);
         auto* ids = vote.mutable_agreed_player_ids();
@@ -7505,7 +7377,7 @@ uint32_t TurnBattleEngine::SubmitSurrenderVote(uint64_t playerId, bool agree,
     if (outVoteState != nullptr) {
         *outVoteState = vote;
     }
-    return 0u;
+    return kSuccess;
 }
 
 void TurnBattleEngine::FillSurrenderVoteForViewer(BattleStateS2C& state, uint64_t viewerPlayerId) const {
@@ -8172,7 +8044,7 @@ uint32_t TurnBattleEngine::UpdateBattlePrep(uint64_t playerId, uint32_t selected
         if (outPrepState != nullptr) {
             PopulatePrepStateForViewer(*outPrepState, playerId, 0);
         }
-        return 0u;
+        return kSuccess;
     }
 
     if (selectedSealId != 0) {
@@ -8265,7 +8137,7 @@ uint32_t TurnBattleEngine::UpdateBattlePrep(uint64_t playerId, uint32_t selected
     if (outPrepState != nullptr) {
         PopulatePrepStateForViewer(*outPrepState, playerId, 0);
     }
-    return 0u;
+    return kSuccess;
 }
 
 bool TurnBattleEngine::FinalizePrepPhase() {
@@ -8561,7 +8433,6 @@ void TurnBattleEngine::ExecuteSummonPet(BattleActorState& actor, uint64_t summon
 
     summonPetRemainingByPlayer[ownerId] = 0u;
     standbyPetPoolByPlayer.erase(ownerId);
-    effectiveContributionPlayers.insert(ownerId);
 
     auto* ev = AppendEvent(result, BATTLE_EVENT_SUMMON_PET, ownerId, newActorId);
     ev->set_skill_table_id(summonedActor->pet_table_id());
@@ -8799,7 +8670,7 @@ uint32_t TurnBattleEngine::SubmitBattlePing(uint64_t playerId, uint64_t targetAc
     if (outPing != nullptr) {
         *outPing = ping;
     }
-    return 0u;
+    return kSuccess;
 }
 
 void TurnBattleEngine::FillTeamPingsForViewer(BattleStateS2C& state, uint64_t viewerPlayerId) const {
@@ -8967,23 +8838,7 @@ void TurnBattleEngine::ApplyTacticalPuzzleSetup() {
 }
 
 bool TurnBattleEngine::HasAnyActiveShield(const BattleActorState& target) const {
-    if (bossTrialKind == kBossTrialKindBarrier && target.is_boss() && bossBarrierShield > 0) {
-        return true;
-    }
-    if (const auto it = leylineEarthShieldByActor.find(target.actor_id());
-        it != leylineEarthShieldByActor.end() && it->second > 0) {
-        return true;
-    }
-    for (const auto& entry : target.buffs()) {
-        if (entry.remaining_capacity() == 0) {
-            continue;
-        }
-        const auto* row = dataProvider->FindBuff(entry.buff_table_id());
-        if (row != nullptr && row->battle_op() == static_cast<uint32_t>(BattleEffectOp::Shield)) {
-            return true;
-        }
-    }
-    return false;
+    return ShieldTotalsOf(target).remaining > 0;
 }
 
 uint32_t TurnBattleEngine::WuxingHealShieldBonusPct(const BattleActorState& caster) const {
@@ -9023,25 +8878,27 @@ bool TurnBattleEngine::IsControlSkill(const SkillTable& skillRow) const {
     return false;
 }
 
-uint64_t TurnBattleEngine::CurrentTotalShieldOf(const BattleActorState& target) const {
-    uint64_t total = 0ULL;
-    if (bossTrialKind == kBossTrialKindBarrier && target.is_boss() && bossBarrierShield > 0) {
-        total = SaturatingAdd(total, bossBarrierShield);
+TurnBattleEngine::ShieldTotals TurnBattleEngine::ShieldTotalsOf(const BattleActorState& target) const {
+    ShieldTotals totals;
+    const auto add = [&totals](uint64_t remaining, uint64_t capacity) {
+        if (remaining > 0) {
+            totals.remaining = SaturatingAdd(totals.remaining, remaining);
+            totals.capacity = SaturatingAdd(totals.capacity, capacity);
+        }
+    };
+    if (bossTrialKind == kBossTrialKindBarrier && target.is_boss()) {
+        add(bossBarrierShield, bossBarrierShieldCapacity);
     }
-    if (const auto it = leylineEarthShieldByActor.find(target.actor_id());
-        it != leylineEarthShieldByActor.end() && it->second > 0) {
-        total = SaturatingAdd(total, it->second);
+    if (const auto it = leylineEarthShieldByActor.find(target.actor_id()); it != leylineEarthShieldByActor.end()) {
+        add(it->second.remaining, it->second.capacity);
     }
     for (const auto& entry : target.buffs()) {
-        if (entry.remaining_capacity() == 0) {
-            continue;
-        }
         const auto* row = dataProvider->FindBuff(entry.buff_table_id());
         if (row != nullptr && row->battle_op() == static_cast<uint32_t>(BattleEffectOp::Shield)) {
-            total = SaturatingAdd(total, entry.remaining_capacity());
+            add(entry.remaining_capacity(), entry.snapshot_value());
         }
     }
-    return total;
+    return totals;
 }
 
 void TurnBattleEngine::ApplyWuxingPeriodicSpread(uint64_t sourceActorId, const BattleActorState& victim,
@@ -9171,11 +9028,54 @@ void TurnBattleEngine::ApplyWuxingRoundEndBoonEffects(TurnResultS2C& result) {
     ApplyWuxingPeriodicSpread(ownerId, *highestHpEnemy, burn, result);
 }
 
+void TurnBattleEngine::TriggerClutchShield(const BattleActorState& target) {
+    if (target.team_index() != 0 || !IsActorActive(target) || !HasRealmBoon(wuxing::kBoonEarthClutchShield) ||
+        target.attributes().health() * 100ULL >= target.max_health() * 35ULL ||
+        !boonRuntime.emergencyShieldTriggered.insert(target.actor_id()).second) {
+        return;
+    }
+    AddEarthShield(target.actor_id(), std::max<uint64_t>(1ULL, (target.max_health() * 25ULL) / 100ULL));
+    MarkHealShieldEmpowered(target);
+}
+
+void TurnBattleEngine::DealRealmProcDamage(uint64_t sourceActorId, BattleActorState& target, uint64_t damage,
+                                           TurnResultS2C& result) {
+    if (!IsActorActive(target)) {
+        return;
+    }
+    const uint64_t applied = std::min(target.attributes().health(), damage);
+    if (applied == 0ULL) {
+        return;
+    }
+    target.mutable_attributes()->set_health(target.attributes().health() - applied);
+    auto* ev = AppendEvent(result, BATTLE_EVENT_DAMAGE, sourceActorId, target.actor_id());
+    ev->set_value(applied);
+    ev->set_target_health_after(target.attributes().health());
+    ev->set_target_mana_after(target.attributes().mana());
+    if (target.attributes().health() == 0) {
+        HandleDeath(target, sourceActorId, result);
+    }
+}
+
+void TurnBattleEngine::ApplyShieldShatterBlast(const BattleActorState& attacker, const BattleActorState& target,
+                                               uint64_t brokenShieldCapacity, TurnResultS2C& result) {
+    if (brokenShieldCapacity == 0 || !HasRealmBoon(wuxing::kBoonFireShieldBlast)) {
+        return;
+    }
+    const uint64_t blast = std::min(wuxing::kBoonShieldShatterDamageCap,
+                                    std::max<uint64_t>(1ULL, (brokenShieldCapacity * 30ULL) / 100ULL));
+    const uint64_t sourceId = attacker.team_index() == 0 ? attacker.actor_id() : target.actor_id();
+    for (auto& enemy : actors) {
+        if (enemy.team_index() == 1) {
+            DealRealmProcDamage(sourceId, enemy, blast, result);
+        }
+    }
+}
+
 void TurnBattleEngine::ApplyWuxingPostDirectHitEffects(BattleActorState& attacker, BattleActorState& target,
                                                        uint64_t dealt, bool isCritical, TurnResultS2C& result,
-                                                       uint64_t shieldAbsorbed, bool shieldBroke,
-                                                       uint64_t brokenShieldCap, uint32_t skillTableId,
-                                                       bool isMultiTarget) {
+                                                       uint64_t shieldAbsorbed, uint64_t brokenShieldCapacity,
+                                                       uint32_t skillTableId, bool isMultiTarget) {
     if (!hasTowerContext || (dealt == 0 && shieldAbsorbed == 0)) {
         return;
     }
@@ -9208,8 +9108,8 @@ void TurnBattleEngine::ApplyWuxingPostDirectHitEffects(BattleActorState& attacke
     // 水系灵品符印（V1 302 归元）：受击回复 4% 最大法力。
     if (dealt > 0 && target.team_index() == 0 && IsActorActive(target) && towerSigilTotals.onHitManaRegenPct > 0 &&
         target.max_mana() > 0 && target.attributes().mana() < target.max_mana()) {
-        const uint64_t gain =
-            std::max<uint64_t>(1ULL, (target.max_mana() * towerSigilTotals.onHitManaRegenPct) / 100ULL);
+        const uint64_t gain = WaterResonanceManaRegen(
+            target, std::max<uint64_t>(1ULL, (target.max_mana() * towerSigilTotals.onHitManaRegenPct) / 100ULL));
         target.mutable_attributes()->set_mana(std::min(target.max_mana(), SaturatingAdd(target.attributes().mana(), gain)));
     }
     // 土系反震（V1 502/503 + V2 641 镇岳倍反 ×2 破甲 + 3 土共鸣护盾承伤亦反震）。
@@ -9245,38 +9145,8 @@ void TurnBattleEngine::ApplyWuxingPostDirectHitEffects(BattleActorState& attacke
 
     // 全部 V2 奇策与共鸣派生段均受 procDepth 守卫（最大深度 1），从根源杜绝连招循环递归。
     ++boonRuntime.procDepth;
-    auto dealTrueProcDamage = [&](uint64_t srcId, BattleActorState& dst, uint64_t dmg) {
-        if (dmg == 0ULL || !IsActorActive(dst)) {
-            return;
-        }
-        const uint64_t applied = std::min(dst.attributes().health(), dmg);
-        if (applied == 0ULL) {
-            return;
-        }
-        dst.mutable_attributes()->set_health(dst.attributes().health() - applied);
-        auto* ev = AppendEvent(result, BATTLE_EVENT_DAMAGE, srcId, dst.actor_id());
-        ev->set_value(applied);
-        ev->set_target_health_after(dst.attributes().health());
-        ev->set_target_mana_after(dst.attributes().mana());
-        if (dst.attributes().health() == 0) {
-            HandleDeath(dst, srcId, result);
-        }
-    };
-
-    // 642 绝境磐石：主角或出战灵宠每战首次气血跌破 35% 自动获得 25% 最大气血护盾。
-    if (target.team_index() == 0 && IsActorActive(target) && HasRealmBoon(wuxing::kBoonEarthClutchShield) &&
-        target.max_health() > 0 && target.attributes().health() * 100ULL < target.max_health() * 35ULL &&
-        boonRuntime.emergencyShieldTriggered.insert(target.actor_id()).second) {
-        const uint64_t shieldCap = std::max<uint64_t>(1ULL, (target.max_health() * 25ULL) / 100ULL);
-        leylineEarthShieldByActor[target.actor_id()] =
-            SaturatingAdd(leylineEarthShieldByActor[target.actor_id()], shieldCap);
-        if (HasRealmBoon(wuxing::kBoonWoodHealEmpower)) {
-            boonRuntime.healShieldEmpoweredActors.insert(target.actor_id());
-        }
-    }
-
     // 601 破盾返元：击碎敌方任意护盾时返还施法者 50% 最大法力并追加 60% 威力斩击。
-    if (shieldBroke && attacker.team_index() == 0 && target.team_index() == 1 &&
+    if (brokenShieldCapacity > 0 && attacker.team_index() == 0 && target.team_index() == 1 &&
         HasRealmBoon(wuxing::kBoonMetalBreakRefund) && IsActorActive(attacker)) {
         if (attacker.max_mana() > 0) {
             const uint64_t refund = std::max<uint64_t>(1ULL, attacker.max_mana() / 2ULL);
@@ -9286,19 +9156,7 @@ void TurnBattleEngine::ApplyWuxingPostDirectHitEffects(BattleActorState& attacke
         if (IsActorActive(target)) {
             const uint64_t atk = std::max<uint64_t>({EffectivePhysicalAttack(attacker), EffectiveMagicAttack(attacker), uint64_t{1}});
             const uint64_t bonusStrike = std::max<uint64_t>(1ULL, (atk * 60ULL) / 100ULL);
-            dealTrueProcDamage(attacker.actor_id(), target, bonusStrike);
-        }
-    }
-
-    // 631 焚盾爆炎：任意护盾碎裂时对敌方全体造成护盾上限 30% 火焰真伤（单次封顶 1800）。
-    if (shieldBroke && brokenShieldCap > 0 && HasRealmBoon(wuxing::kBoonFireShieldBlast)) {
-        const uint64_t blast = std::min(wuxing::kBoonShieldShatterDamageCap,
-                                        std::max<uint64_t>(1ULL, (brokenShieldCap * 30ULL) / 100ULL));
-        const uint64_t srcId = attacker.team_index() == 0 ? attacker.actor_id() : target.actor_id();
-        for (auto& enemy : actors) {
-            if (enemy.team_index() == 1 && IsActorActive(enemy)) {
-                dealTrueProcDamage(srcId, enemy, blast);
-            }
+            DealRealmProcDamage(attacker.actor_id(), target, bonusStrike, result);
         }
     }
 
@@ -9307,7 +9165,7 @@ void TurnBattleEngine::ApplyWuxingPostDirectHitEffects(BattleActorState& attacke
         HasRealmBoon(wuxing::kBoonMetalCritSplash)) {
         for (auto& other : actors) {
             if (other.team_index() == 1 && other.actor_id() != target.actor_id() && IsActorActive(other)) {
-                dealTrueProcDamage(attacker.actor_id(), other, std::max<uint64_t>(1ULL, (dealt * 40ULL) / 100ULL));
+                DealRealmProcDamage(attacker.actor_id(), other, std::max<uint64_t>(1ULL, (dealt * 40ULL) / 100ULL), result);
                 break;
             }
         }
@@ -9339,17 +9197,22 @@ void TurnBattleEngine::ApplyWuxingPostDirectHitEffects(BattleActorState& attacke
                 boonRuntime.petAssistUsedThisRound.insert(attacker.actor_id());
                 const uint64_t petAtk = std::max<uint64_t>({EffectivePhysicalAttack(*pet), EffectiveMagicAttack(*pet), uint64_t{1}});
                 const uint64_t assistDmg = std::max<uint64_t>(1ULL, (petAtk * 70ULL) / 100ULL);
-                dealTrueProcDamage(pet->actor_id(), *assistTarget, assistDmg);
+                DealRealmProcDamage(pet->actor_id(), *assistTarget, assistDmg, result);
             }
         }
     }
 
-    // 623 镜花水月：主角每第 3 次主动进攻技能额外以 55% 威力连发 1 次。
+    // 623 镜花水月：主角每第 3 次主动进攻技能，这一次的每段命中都额外以 55% 威力连发。
     if (dealt > 0 && attacker.team_index() == 0 && attacker.actor_type() == BATTLE_ACTOR_TYPE_PLAYER &&
         skillTableId != 0u && HasRealmBoon(wuxing::kBoonWaterSkillEcho)) {
-        const uint32_t casts = ++boonRuntime.skillCastCounts[attacker.actor_id()];
-        if (casts % 3u == 0u && IsActorActive(target)) {
-            dealTrueProcDamage(attacker.actor_id(), target, std::max<uint64_t>(1ULL, (dealt * 55ULL) / 100ULL));
+        auto& casts = boonRuntime.offensiveCastsByPlayer[attacker.actor_id()];
+        if (casts.lastRound != roundIndex || casts.lastGroupId != currentGroupId) {
+            casts.lastRound = roundIndex;
+            casts.lastGroupId = currentGroupId;
+            ++casts.count;
+        }
+        if (casts.count % 3u == 0u) {
+            DealRealmProcDamage(attacker.actor_id(), target, std::max<uint64_t>(1ULL, (dealt * 55ULL) / 100ULL), result);
         }
     }
 
@@ -9357,7 +9220,7 @@ void TurnBattleEngine::ApplyWuxingPostDirectHitEffects(BattleActorState& attacke
     if (dealt > 0 && attacker.team_index() == 0 && HasRealmResonance(wuxing::kElementFire)) {
         for (auto& other : actors) {
             if (other.team_index() == 1 && other.actor_id() != target.actor_id() && IsActorActive(other)) {
-                dealTrueProcDamage(attacker.actor_id(), other, std::max<uint64_t>(1ULL, (dealt * 15ULL) / 100ULL));
+                DealRealmProcDamage(attacker.actor_id(), other, std::max<uint64_t>(1ULL, (dealt * 15ULL) / 100ULL), result);
                 break;
             }
         }
@@ -9368,7 +9231,7 @@ void TurnBattleEngine::ApplyWuxingPostDirectHitEffects(BattleActorState& attacke
         HasRealmResonance(wuxing::kElementMetal) && target.max_health() > 0) {
         const uint64_t execPct = target.is_boss() ? 12ULL : 20ULL;
         if (target.attributes().health() * 100ULL <= target.max_health() * execPct) {
-            dealTrueProcDamage(attacker.actor_id(), target, target.attributes().health());
+            DealRealmProcDamage(attacker.actor_id(), target, target.attributes().health(), result);
         }
     }
 

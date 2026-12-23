@@ -52,7 +52,14 @@ func (s *Store) commitAbortTx(ctx context.Context, tx *sql.Tx, f *pb.MatchFormat
 	if err = writeVoidSettlementSourcesTx(ctx, tx, f, stamp); err != nil {
 		return err
 	}
-	return s.writeVoidRankedBattlesTx(ctx, tx, f, stamp)
+	if err = s.writeVoidRankedBattlesTx(ctx, tx, f, stamp); err != nil {
+		return err
+	}
+	if err = settleRankedBattleTx(ctx, tx, f.BattleId, f.RankedSeasonId, nil); err != nil {
+		return err
+	}
+	// 群仙问道赛这一局作废:对局在同一事务里退回可重开的状态(tournament_launch.go)。
+	return s.releaseTournamentBattleTx(ctx, tx, f, tournamentGameVoided, nil, stamp)
 }
 
 // observeTerminalAbort 在 ABORT 事务提交成功之后调用:计一次低基数计数,打一行带 battle_id 的 INFO,
@@ -178,6 +185,10 @@ const deadlineAbortOverdueMs = terminalOutcomeGraceMs + deadlineAbortHardCapMs +
 // 截止之后已过 deadlineAbortOverdueMs、仍没有同一原件的终局行。返回条数与最早一局超期了多久(毫秒;没有时为 0)。
 // 形状合格却过不了原件核对的局(original_mismatch,自动路径永远裁决不了,只能 formationfix)也在里面,SQL 分不出;
 // 形状不合格的另由 CountStrandedExpiredFormations 报。只读,不加锁,不改任何行。
+// 只数排期已到的(retry_at_ms 不晚于此刻,2026-12-18):打完的局永远留在表里(state 4,排期是 terminalOutcomeNoRetryMs),
+// 没有这个条件时每分钟每个副本都要把全部历史对局读一遍、再靠终局行排除。超期的局排期要么早已到(恢复没轮到它),
+// 要么还在持有宽限里(至多 deadlineHeldPatienceMs,到点还没作废就数进来)。
+// 只看 dueFormationIDs 取出的那一批(2026-12-22):积压超过一批时条数与时长都是下界。
 func (s *Store) CountOverdueDeadlineAborts(ctx context.Context) (uint64, uint64, error) {
 	stamp, err := s.Now(ctx)
 	if err != nil {
@@ -186,10 +197,15 @@ func (s *Store) CountOverdueDeadlineAborts(ctx context.Context) (uint64, uint64,
 	if stamp < deadlineAbortOverdueMs {
 		return 0, 0, nil
 	}
+	ids, err := s.dueFormationIDs(ctx, stamp)
+	if err != nil || len(ids) == 0 {
+		return 0, 0, err
+	}
 	threshold := stamp - deadlineAbortOverdueMs
 	var rows uint64
 	var oldestDeadline sql.NullInt64
-	err = s.DB.QueryRowContext(ctx, "SELECT COUNT(*),MIN(f.deadline_ms) FROM match_formation f WHERE f.state IN(2,3,4) AND "+recoverableOutcomeShapeSQL+" AND f.deadline_ms>0 AND f.deadline_ms<=? AND NOT EXISTS(SELECT 1 FROM match_battle_completion c WHERE "+matchingOutcomeTerminalSQL+")", threshold).Scan(&rows, &oldestDeadline)
+	err = s.DB.QueryRowContext(ctx, "SELECT COUNT(*),MIN(f.deadline_ms) FROM match_formation f WHERE f.state IN(2,3,4) AND f.retry_at_ms<=? AND "+recoverableOutcomeShapeSQL+" AND f.deadline_ms>0 AND f.deadline_ms<=? AND NOT EXISTS(SELECT 1 FROM match_battle_completion c WHERE "+matchingOutcomeTerminalSQL+") AND f.battle_id IN("+sqlPlaceholders(len(ids))+")",
+		uint64Args([]any{stamp, threshold}, ids)...).Scan(&rows, &oldestDeadline)
 	if err != nil {
 		return 0, 0, err
 	}
@@ -230,8 +246,9 @@ func saturatingAddMs(a, b uint64) uint64 {
 //   - 其余(过了硬上限且判不了,或持有宽限已过):作废,计 abort_deadline_cap。
 //
 // 只有「越过硬上限后看到 battleStillHolds」会把 retry_at_ms 排过硬上限:没到上限的排期都截在上限上,工作租约只在截止前发、
-// 最晚到截止 + WorkLeaseMs(不超过宽限 + 硬上限),COMPLETE 改成 terminalOutcomeNoRetryMs 时已有终局、不再走到这里。所以
-// 「retry_at_ms 超过硬上限」就是「持有宽限已经开始」的持久记号。帮会取消不改排期,只读这个记号。
+// 最晚到截止 + WorkLeaseMs(不超过宽限 + 硬上限),开打成功时排在截止 + 宽限(Store.finish,2026-12-18),COMPLETE 改成
+// terminalOutcomeNoRetryMs 时已有终局、不再走到这里。所以「retry_at_ms 超过硬上限」就是「持有宽限已经开始」的持久记号。
+// 帮会取消不改排期,只读这个记号。
 func judgeDeadlineAbort(deadlineMs, stampMs, retryAtMs uint64, evidence DeadlineAbortEvidence) deadlineAbortVerdict {
 	if !terminalAbortDue(deadlineMs, stampMs) {
 		return deadlineAbortVerdict{}

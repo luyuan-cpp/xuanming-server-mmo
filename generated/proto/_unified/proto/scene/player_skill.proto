@@ -282,6 +282,9 @@ message CraftSkillBookRequest {
   uint64 expected_revision = 4;
   uint64 client_request_id = 5;     // 必须非 0。
   uint64 proxy_master_player_id = 6; // 可选：主城宗师原子代制摊主 ID（0 = 亲自制书）。
+  // 买家同意付的代制费上限：填摊位列表里看到的报价（viewer_gets_free_proxy 为真、亲自制书都填 0）。
+  // 提交时宗师的收费比它高（调了价、已经不同队）就拒绝 kEquipProxyFeeChanged、不扣任何东西；比它低照实际收。
+  uint64 max_proxy_fee_gold = 7;
 }
 
 message CraftSkillBookResponse {

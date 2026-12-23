@@ -61,21 +61,23 @@ const (
 	defaultTimeout   = 10 * time.Second
 )
 
-const usageText = `formationfix:永久 UNKNOWN 全球成局的人工处置工具(手册 docs/ops/match-formation-manual-abort-runbook.md)
+const usageText = `usage: formationfix -endpoint <match grpc> list [-after-retry 0 -after-battle 0] [-limit 50]
+       formationfix -endpoint <match grpc> show -battle <id>
+       formationfix -endpoint <match grpc> abort -battle <id> -expect-digest <hex> -expect-target <environment> \
+           -operator <name> -reason <basis> -confirm <id> [-execute]
 
-用法:
-  formationfix -endpoint <match grpc> list [-after-retry 0 -after-battle 0] [-limit 50]
-  formationfix -endpoint <match grpc> show -battle <id>
-  formationfix -endpoint <match grpc> abort -battle <id> -expect-digest <hex> -expect-target <环境名> \
-      -operator <名字> -reason <依据> -confirm <id> [-execute]
+formationfix resolves permanently UNKNOWN global formations by hand (runbook docs/ops/match-formation-manual-abort-runbook.md).
 
-abort 默认只在锁内演练、不写库,加 -execute 才写 ABORT。-expect-digest 填 show 打印的 digest,成局在 show 之后变过就拒绝;
--expect-target 填工单上写明的环境名(不从 show 照抄),与服务端的环境名不符就拒绝。
-生产写库走后台 java/gm_admin:ABORT 要双人复核批准记录,本工具不带,生产上 -execute 回 dual_control_approval_required;
-只有本机开发的 match 打开 GlobalMatch.ManualResolutionAllowUnapproved 才接受 abort -execute。
-签名密钥从环境变量读(缺省 MMORPG_MATCH_FORMATION_FIX_SECRET,可用 -secret-env 改名)。
+abort only runs an in-lock dry run by default and writes nothing; add -execute to write the ABORT. -expect-digest takes the digest
+printed by show, and the call is refused if the formation changed after show. -expect-target takes the environment name written on
+the ticket (do not copy it from show), and the call is refused if it differs from the server's environment name.
+Production writes go through the admin console java/gm_admin: ABORT needs a dual-control approval record, which this tool does not
+carry, so -execute on production returns dual_control_approval_required. Only a local development match with
+GlobalMatch.ManualResolutionAllowUnapproved enabled accepts abort -execute.
+The signing secret is read from an environment variable (default MMORPG_MATCH_FORMATION_FIX_SECRET; rename it with -secret-env).
 
-退出码:0 成功;1 执行出错 / 提交结果未知;2 参数 / 前置条件不满足;3 已被处理或成局已变,未改动。
+Exit codes: 0 success; 1 execution error or commit outcome unknown; 2 bad arguments or unmet preconditions; 3 already handled or
+the formation changed, nothing modified.
 `
 
 // opsClient 是工具对 match 的依赖面(生成的 MatchInternalClient 满足它),测试用假实现替换。
@@ -114,9 +116,9 @@ func run(args []string, stdout, stderr io.Writer, d deps) int {
 	global := flag.NewFlagSet("formationfix", flag.ContinueOnError)
 	global.SetOutput(stderr)
 	global.Usage = func() { fmt.Fprint(stderr, usageText) }
-	endpoint := global.String("endpoint", "", "match 的 gRPC 地址(host:port)")
-	timeout := global.Duration("timeout", defaultTimeout, "单次调用超时")
-	secretEnv := global.String("secret-env", defaultSecretEnv, "签名密钥所在的环境变量名")
+	endpoint := global.String("endpoint", "", "match gRPC address (host:port)")
+	timeout := global.Duration("timeout", defaultTimeout, "timeout for each call")
+	secretEnv := global.String("secret-env", defaultSecretEnv, "name of the environment variable holding the signing secret")
 	if err := global.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return exitOK
@@ -193,9 +195,9 @@ func rpcExitCode(stderr io.Writer, err error) int {
 func parseList(args []string, stdout, stderr io.Writer) (command, bool) {
 	fs := flag.NewFlagSet("list", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	afterRetry := fs.Uint64("after-retry", 0, "游标:上一页打印的 next -after-retry")
-	afterBattle := fs.Uint64("after-battle", 0, "游标:上一页打印的 next -after-battle")
-	limit := fs.Uint("limit", listDefaultLimit, fmt.Sprintf("最多列多少条(1..%d)", authority.StrandedFormationPageMax))
+	afterRetry := fs.Uint64("after-retry", 0, "cursor: the next -after-retry printed with the previous page")
+	afterBattle := fs.Uint64("after-battle", 0, "cursor: the next -after-battle printed with the previous page")
+	limit := fs.Uint("limit", listDefaultLimit, fmt.Sprintf("maximum formations to list (1..%d)", authority.StrandedFormationPageMax))
 	if err := fs.Parse(args); err != nil {
 		return command{}, false
 	}
@@ -342,12 +344,12 @@ func parseAbortOptions(args []string, stderr io.Writer) (abortOptions, bool) {
 	fs := flag.NewFlagSet("abort", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	battle := fs.Uint64("battle", 0, "battle_id")
-	digest := fs.String("expect-digest", "", "show 打印的 digest")
-	target := fs.String("expect-target", "", "工单上写明的目标环境名(与 match 的 GlobalMatch.ManualResolutionEnvironment 相同,不从 show 照抄)")
-	operator := fs.String("operator", "", fmt.Sprintf("操作人(≤%d 字节)", authority.ManualOperatorMaxBytes))
-	reason := fs.String("reason", "", fmt.Sprintf("依据(≤%d 字节),写工单号与核对结论", authority.ManualReasonMaxBytes))
-	confirm := fs.Uint64("confirm", 0, "二次确认:必须与 -battle 相同")
-	execute := fs.Bool("execute", false, "写 ABORT;不带只在锁内演练、不写库")
+	digest := fs.String("expect-digest", "", "digest printed by show")
+	target := fs.String("expect-target", "", "target environment name written on the ticket (equals match's GlobalMatch.ManualResolutionEnvironment; do not copy it from show)")
+	operator := fs.String("operator", "", fmt.Sprintf("operator name (at most %d bytes)", authority.ManualOperatorMaxBytes))
+	reason := fs.String("reason", "", fmt.Sprintf("basis (at most %d bytes): the ticket number and the check conclusion", authority.ManualReasonMaxBytes))
+	confirm := fs.Uint64("confirm", 0, "second confirmation: must equal -battle")
+	execute := fs.Bool("execute", false, "write the ABORT; without it, only an in-lock dry run that writes nothing")
 	if err := fs.Parse(args); err != nil {
 		return abortOptions{}, false
 	}

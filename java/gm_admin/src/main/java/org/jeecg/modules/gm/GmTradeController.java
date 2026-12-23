@@ -36,7 +36,8 @@ public class GmTradeController {
     static final String READ = "gm:trade:read";
     static final String PREPARE = "gm:trade:prepare";
     static final String APPROVE = "gm:trade:approve";
-    private static final Set<String> ACTIONS = Set.of("resume", "reissue", "refund", "partial", "redirect", "void-auction", "close-as-is");
+    private static final Set<String> ACTIONS = Set.of("resume", "reissue", "refund", "partial", "redirect", "void-auction", "close-as-is",
+            "seller-violation", "seller-violation-revoke", "seller-credit-restore");
     private static final Set<String> DRAFT_FIELDS = Set.of("clientRequestId", "commerceId", "action", "expectVersion", "expectTarget", "reason",
             "parts", "party", "toPlayerId", "linkedCommerceId", "linkedVersion");
     private static final BigInteger MAX_UINT64 = new BigInteger("18446744073709551615");
@@ -83,7 +84,7 @@ public class GmTradeController {
         catch (IllegalArgumentException invalid) { bad("请求号无效"); }
         String reason = text(input, "reason", 1, 191);
         if (reason.codePoints().anyMatch(Character::isISOControl)) bad("原因不能带换行或控制字符");
-        String action = text(input, "action", 1, 16);
+        String action = text(input, "action", 1, 32);
         if (!ACTIONS.contains(action)) bad("未知动作");
         ObjectNode frozen = json.createObjectNode()
                 .put("commerceId", positive(text(input, "commerceId", 1, 20), "合同号"))

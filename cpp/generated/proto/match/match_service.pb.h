@@ -21915,6 +21915,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TournamentSeasonView final : public
     kFinalMvpPlayerIdFieldNumber = 30,
     kFinalMvpScoreFieldNumber = 32,
     kChampionHonorBitsFieldNumber = 33,
+    kCheerWindowOpenFieldNumber = 34,
+    kWarmupSparEnabledFieldNumber = 35,
+    kPredictionEnabledFieldNumber = 36,
+    kLeylineBanEnabledFieldNumber = 37,
   };
   // repeated .match.TournamentMemberView champion_members = 25;
   [[nodiscard]] int champion_members_size()
@@ -22252,12 +22256,52 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TournamentSeasonView final : public
   void _internal_set_champion_honor_bits(::uint32_t value);
 
   public:
+  // bool cheer_window_open = 34;
+  void clear_cheer_window_open() ;
+  [[nodiscard]] bool cheer_window_open() const;
+  void set_cheer_window_open(bool value);
+
+  private:
+  bool _internal_cheer_window_open() const;
+  void _internal_set_cheer_window_open(bool value);
+
+  public:
+  // bool warmup_spar_enabled = 35;
+  void clear_warmup_spar_enabled() ;
+  [[nodiscard]] bool warmup_spar_enabled() const;
+  void set_warmup_spar_enabled(bool value);
+
+  private:
+  bool _internal_warmup_spar_enabled() const;
+  void _internal_set_warmup_spar_enabled(bool value);
+
+  public:
+  // bool prediction_enabled = 36;
+  void clear_prediction_enabled() ;
+  [[nodiscard]] bool prediction_enabled() const;
+  void set_prediction_enabled(bool value);
+
+  private:
+  bool _internal_prediction_enabled() const;
+  void _internal_set_prediction_enabled(bool value);
+
+  public:
+  // bool leyline_ban_enabled = 37;
+  void clear_leyline_ban_enabled() ;
+  [[nodiscard]] bool leyline_ban_enabled() const;
+  void set_leyline_ban_enabled(bool value);
+
+  private:
+  bool _internal_leyline_ban_enabled() const;
+  void _internal_set_leyline_ban_enabled(bool value);
+
+  public:
   // @@protoc_insertion_point(class_scope:match.TournamentSeasonView)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 30,
-                          1, 154,
+      ::google::protobuf::internal::TcParseTable<5, 34,
+                          1, 162,
                           7>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -22283,7 +22327,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TournamentSeasonView final : public
         ::google::protobuf::internal::InternalVisibility visibility,
         ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
         const TournamentSeasonView& from_msg);
-    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::HasBits<2> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::RepeatedPtrField< ::match::TournamentMemberView > champion_members_;
     ::google::protobuf::internal::ArenaStringPtr season_key_;
@@ -22315,6 +22359,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TournamentSeasonView final : public
     ::uint64_t final_mvp_player_id_;
     ::uint32_t final_mvp_score_;
     ::uint32_t champion_honor_bits_;
+    bool cheer_window_open_;
+    bool warmup_spar_enabled_;
+    bool prediction_enabled_;
+    bool leyline_ban_enabled_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -51912,6 +51960,102 @@ inline ::uint32_t TournamentSeasonView::_internal_champion_honor_bits() const {
 inline void TournamentSeasonView::_internal_set_champion_honor_bits(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.champion_honor_bits_ = value;
+}
+
+// bool cheer_window_open = 34;
+inline void TournamentSeasonView::clear_cheer_window_open() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.cheer_window_open_ = false;
+  ClearHasBit(_impl_._has_bits_[0], 0x40000000U);
+}
+inline bool TournamentSeasonView::cheer_window_open() const {
+  // @@protoc_insertion_point(field_get:match.TournamentSeasonView.cheer_window_open)
+  return _internal_cheer_window_open();
+}
+inline void TournamentSeasonView::set_cheer_window_open(bool value) {
+  _internal_set_cheer_window_open(value);
+  SetHasBit(_impl_._has_bits_[0], 0x40000000U);
+  // @@protoc_insertion_point(field_set:match.TournamentSeasonView.cheer_window_open)
+}
+inline bool TournamentSeasonView::_internal_cheer_window_open() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.cheer_window_open_;
+}
+inline void TournamentSeasonView::_internal_set_cheer_window_open(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.cheer_window_open_ = value;
+}
+
+// bool warmup_spar_enabled = 35;
+inline void TournamentSeasonView::clear_warmup_spar_enabled() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.warmup_spar_enabled_ = false;
+  ClearHasBit(_impl_._has_bits_[0], 0x80000000U);
+}
+inline bool TournamentSeasonView::warmup_spar_enabled() const {
+  // @@protoc_insertion_point(field_get:match.TournamentSeasonView.warmup_spar_enabled)
+  return _internal_warmup_spar_enabled();
+}
+inline void TournamentSeasonView::set_warmup_spar_enabled(bool value) {
+  _internal_set_warmup_spar_enabled(value);
+  SetHasBit(_impl_._has_bits_[0], 0x80000000U);
+  // @@protoc_insertion_point(field_set:match.TournamentSeasonView.warmup_spar_enabled)
+}
+inline bool TournamentSeasonView::_internal_warmup_spar_enabled() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.warmup_spar_enabled_;
+}
+inline void TournamentSeasonView::_internal_set_warmup_spar_enabled(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.warmup_spar_enabled_ = value;
+}
+
+// bool prediction_enabled = 36;
+inline void TournamentSeasonView::clear_prediction_enabled() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.prediction_enabled_ = false;
+  ClearHasBit(_impl_._has_bits_[1], 0x00000001U);
+}
+inline bool TournamentSeasonView::prediction_enabled() const {
+  // @@protoc_insertion_point(field_get:match.TournamentSeasonView.prediction_enabled)
+  return _internal_prediction_enabled();
+}
+inline void TournamentSeasonView::set_prediction_enabled(bool value) {
+  _internal_set_prediction_enabled(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00000001U);
+  // @@protoc_insertion_point(field_set:match.TournamentSeasonView.prediction_enabled)
+}
+inline bool TournamentSeasonView::_internal_prediction_enabled() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.prediction_enabled_;
+}
+inline void TournamentSeasonView::_internal_set_prediction_enabled(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.prediction_enabled_ = value;
+}
+
+// bool leyline_ban_enabled = 37;
+inline void TournamentSeasonView::clear_leyline_ban_enabled() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.leyline_ban_enabled_ = false;
+  ClearHasBit(_impl_._has_bits_[1], 0x00000002U);
+}
+inline bool TournamentSeasonView::leyline_ban_enabled() const {
+  // @@protoc_insertion_point(field_get:match.TournamentSeasonView.leyline_ban_enabled)
+  return _internal_leyline_ban_enabled();
+}
+inline void TournamentSeasonView::set_leyline_ban_enabled(bool value) {
+  _internal_set_leyline_ban_enabled(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00000002U);
+  // @@protoc_insertion_point(field_set:match.TournamentSeasonView.leyline_ban_enabled)
+}
+inline bool TournamentSeasonView::_internal_leyline_ban_enabled() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.leyline_ban_enabled_;
+}
+inline void TournamentSeasonView::_internal_set_leyline_ban_enabled(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.leyline_ban_enabled_ = value;
 }
 
 // -------------------------------------------------------------------

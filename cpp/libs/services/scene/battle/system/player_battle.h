@@ -73,6 +73,8 @@ namespace prometheus_text
 // muduo Scene 服务与 SceneNodeGrpc 控制面共享同一份类型。
 class PrepareBattleRequest;
 class PrepareBattleResponse;
+class CaptureGarrisonSnapshotRequest;
+class CaptureGarrisonSnapshotResponse;
 class CancelBattlePrepareRequest;
 class BattleConfirmedEvent;
 class BattleSettlementData;
@@ -119,6 +121,15 @@ public:
 	// + response.table_fingerprint。
 	// 失败:response.error_message 填拒绝原因,不留任何冻结痕迹。
 	static void PrepareBattle(const ::PrepareBattleRequest& request, ::PrepareBattleResponse& response);
+
+	// guild -> scene:帮战守旗阵登记时抓拍本人当前养成(docs/planning/guild-play-v2-implementation-plan.md
+	// 「守旗阵按成员真实养成登记」)。只读:不挂 InBattleComp、不写战斗锁、不建道具预留,不改实体的任何组件。
+	// 入口检查取 PrepareBattle 里与读快照有关的三项:角色已封存回 kFeatureUnavailable,不在本节点回 kEntityIsNull,
+	// 正在离开本节点按客户端是否已断开回 kFeatureUnavailable / kEntityIsNull;会话不在线等由 BuildBattleSnapshot 判。
+	// 冻结、换图在途、重登认领这些只挡「进战斗」的检查不做:抓拍不改任何状态,读到的就是他此刻的养成。
+	// 成功:snapshot 只有养成 —— 满血满蓝,不带路由、参战 buff、战斗道具、捕捉格与配表指纹;ai_controlled = true、team_index = 1。
+	// 失败:response.error_message 填拒绝原因,不填 snapshot。
+	static void CaptureGarrisonSnapshot(const ::CaptureGarrisonSnapshotRequest& request, ::CaptureGarrisonSnapshotResponse& response);
 
 	// 判定指定 UTC 秒时刻某野外地图是否处于灵潮珍兽激活窗口(与 Go world_map_overview.go / Java 同口径)。
 	static bool IsWorldTideActiveOnScene(uint64_t nowUnixSec, uint32_t sceneConfigId);

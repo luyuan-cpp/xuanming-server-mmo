@@ -234,15 +234,6 @@ func writerFrozenFailure(frozen func() bool, resp any, err error) bool {
 	return frozen() && ExtractBizCode(resp).Code != 0
 }
 
-// WriterFrozenInterceptor 给没挂 UnaryInterceptor 的服务单独提供「闸门冻结回 Unavailable」。
-func WriterFrozenInterceptor() grpc.UnaryServerInterceptor {
-	return func(ctx context.Context, req any, _ *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
-		ctx, frozen := authoritysql.ObserveWriterFrozen(ctx)
-		resp, err := handler(ctx, req)
-		return retryableWriterFailure(ctx, frozen, resp, err)
-	}
-}
-
 // codeDomainLabel 只对 tip 码给得出域名;私有码表没有域的概念。
 func codeDomainLabel(bc BizCode) string {
 	if bc.Source == SourceTipInfo {
@@ -257,7 +248,8 @@ func RootAdmission(gate *drainproof.Session) grpc.UnaryServerInterceptor {
 }
 
 // publicationOutcomeUnknown 判这次请求的结局是不是未知。未知就要 Hold,排空证明从此过不去,要人工处理。
-// 带内错误码按码表定性,gRPC 错误见 definiteRejection。
+// 带内错误码按码表定性,gRPC 错误见 definiteRejection。用的是零值 Options:tip 码按 Tip.xlsx 的 fault 列定性,
+// 私有 error_code 一律算业务拒绝;用私有码表的服务要自己补 Hold(见 data_service 的 holdDataServiceFaults)。
 func publicationOutcomeUnknown(response any, err error) bool {
 	if err != nil {
 		return !definiteRejection(err)

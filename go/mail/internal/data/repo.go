@@ -17,6 +17,7 @@ import (
 	"shared/mailgrant"
 	"shared/rolefence"
 	"shared/serviceauth"
+	"shared/workshard"
 )
 
 const DatabaseName = "mmorpg_mail"
@@ -46,6 +47,9 @@ type Repo struct {
 	now            func() time.Time
 	seq            assetop.SeqTables
 	guard          *rolefence.Guard
+	// partitioned 为真表示 mail_state、mail_asset_op 按 HashPartitions 分了区(TiDB),后台扫描只读本副本负责的分区。
+	// 装配时定(ConfigureHashPartitions),之后只读;MySQL 和没按分区建的测试夹具为假。
+	partitioned bool
 }
 
 func New(db *sql.DB, mailIDs, opIDs NextID, exists func(uint32) bool, guilds GuildDirectory) *Repo {
@@ -284,7 +288,8 @@ func (r *Repo) Send(ctx context.Context, caller string, kind mailpb.MailKind, in
 		}
 		if personal {
 			var count uint64
-			if e := tx.QueryRowContext(ctx, "SELECT COUNT(*) FROM mail_message m JOIN mail_state s ON s.mail_id=m.mail_id AND s.player_id=m.owner_player_id WHERE m.owner_player_id=? AND s.deleted_ms=0 AND (m.expire_ms>? OR s.claim_state NOT IN (0,1,3))", in.RecipientPlayerId, now).Scan(&count); e != nil {
+			// s.player_id 直接绑收件人(与 m.owner_player_id 是同一个值):mail_state 按 player_id 分区,等值常量才能只读他那一个分区。
+			if e := tx.QueryRowContext(ctx, "SELECT COUNT(*) FROM mail_message m JOIN mail_state s ON s.mail_id=m.mail_id AND s.player_id=? WHERE m.owner_player_id=? AND s.deleted_ms=0 AND (m.expire_ms>? OR s.claim_state NOT IN (0,1,3))", in.RecipientPlayerId, in.RecipientPlayerId, now).Scan(&count); e != nil {
 				return e
 			}
 			if count >= uint64(limits.MaxPersonalMailsPerPlayer) {
@@ -314,7 +319,7 @@ func (r *Repo) Send(ctx context.Context, caller string, kind mailpb.MailKind, in
 			}
 			return nil
 		}
-		if _, e := tx.ExecContext(ctx, "INSERT INTO mail_message ("+messageColumns+","+approvalColumns+") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,0,0,?,?,?)", id, in.RecipientPlayerId, in.GuildId, uint32(kind), in.SenderKind, in.RequestId, digest, in.Title, in.Body, payload, now, expire, approval.GetApprovalId(), approval.GetProposer(), approval.GetApprover()); e != nil {
+		if _, e := tx.ExecContext(ctx, "INSERT INTO mail_message ("+messageColumns+","+approvalColumns+",work_shard) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,0,0,?,?,?,?)", id, in.RecipientPlayerId, in.GuildId, uint32(kind), in.SenderKind, in.RequestId, digest, in.Title, in.Body, payload, now, expire, approval.GetApprovalId(), approval.GetProposer(), approval.GetApprover(), workshard.ShardOf(id)); e != nil {
 			if !isDuplicateKey(e) {
 				return e
 			}

@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "engine/core/network/grpc_client_call.h" // 目录同步回调带 gRPC 状态码
+#include "core/security/service_call_auth.h" // 赠礼入账回执的签名
 #include "engine/core/time/system/time.h" // 赠礼结局回调按真实时钟判签发是否过期
 #include "engine/core/type_define/player_guid_comp.h"
 #include "engine/core/type_define/type_define.h"
@@ -30,12 +31,16 @@
 #include "proto/common/component/player_travel_pass_comp.pb.h"
 #include "proto/common/database/player_cache.pb.h"
 #include "proto/data_service/data_service.pb.h"
+#include "proto/friend/friend.pb.h"
 #include "proto/player_inbox/player_inbox.pb.h"
+#include "proto/scene/player_activity.pb.h"
 #include "proto/scene/player_appearance.pb.h"
 #include "services/scene/player/comp/player_frozen_comp.h"
 #include "services/scene/player/comp/player_ownership_comp.h"
 #include "services/scene/player/system/appearance_rules.h"
+#include "services/scene/player/system/cosmetic_gift_remote.h"
 #include "services/scene/player/system/player_appearance.h"
+#include "services/scene/player/system/player_mail_outbox.h"
 #include "services/scene/player/system/player_travel_pass.h"
 #include "table/code/appearancerule_table.h"
 #include "table/code/appearanceseries_table.h"
@@ -55,6 +60,7 @@
 #include "table/proto/tip/pet_error_tip.pb.h"
 #include "table/proto/tip/player_inbox_error_tip.pb.h"
 #include "thread_context/ecs_context.h"
+#include <node_config_manager.h> // 赠礼的区服发行开关
 
 namespace
 {
@@ -532,16 +538,16 @@ TEST_F(PlayerAppearanceSystemTest, PermanentWardrobeFreeSwitchFailClosedAndUnkno
 {
 	// 预置未知高位 bit,确认只读 FillInfo 隐式把当前永久形象并入响应但不回写持久化字段。
 	auto &profile = tlsEcs.actorRegistry.get<PlayerProfileComp>(player);
-	std::string seedBits(8, '\0');
-	seedBits[7] = static_cast<char>(1u << 1);
+	std::string seedBits(32, '\0');
+	seedBits[31] = static_cast<char>(1u << 1);
 	profile.set_appearance_owned_bits(seedBits);
 
 	PlayerAppearanceInfo initialInfo;
 	PlayerAppearanceSystem::FillInfo(player, kNowSec, initialInfo);
 	EXPECT_EQ(profile.appearance_owned_bits(), seedBits); // 只读不脏写
 	EXPECT_TRUE(player_appearance::IsBitMarked(initialInfo.owned_bits(), 2));
-	EXPECT_EQ(static_cast<unsigned char>(initialInfo.owned_bits()[7]), 0x02u);
-	ASSERT_EQ(initialInfo.appearances_size(), 41);
+	EXPECT_EQ(static_cast<unsigned char>(initialInfo.owned_bits()[31]), 0x02u);
+	ASSERT_EQ(initialInfo.appearances_size(), 241);
 	for (const auto &entry : initialInfo.appearances())
 	{
 		// 20_star_formation_master_girl(id=11) 为五行试炼志 M901 专属形象(card_unlockable=0)，其余 40 项支持形象卡解锁。
@@ -568,7 +574,7 @@ TEST_F(PlayerAppearanceSystemTest, PermanentWardrobeFreeSwitchFailClosedAndUnkno
 	EXPECT_EQ(CardCountInBag(), 1u);
 	EXPECT_TRUE(player_appearance::IsBitMarked(profile.appearance_owned_bits(), 2));
 	EXPECT_TRUE(player_appearance::IsBitMarked(profile.appearance_owned_bits(), 4));
-	EXPECT_EQ(static_cast<unsigned char>(profile.appearance_owned_bits()[7]), 0x02u);
+	EXPECT_EQ(static_cast<unsigned char>(profile.appearance_owned_bits()[31]), 0x02u);
 
 	// 同键改 expect_free_switch 必须判定参数不匹配。
 	SwitchAppearanceRequest flippedReq = unlockReq;
@@ -654,7 +660,7 @@ TEST_F(PlayerAppearanceSystemTest, SeriesProgressTracksOwnershipIgnoresTrialsAnd
 	// 初始仅拥有 00_reference_topright_boy(留灯院旧友 1/3), 其余四册 0/3、0/2、名著纯 Q 集 0/16、名著新春招财集 0/16。
 	PlayerAppearanceInfo info;
 	PlayerAppearanceSystem::FillInfo(player, kNowSec, info);
-	ASSERT_EQ(info.series_progress_size(), 5);
+	ASSERT_EQ(info.series_progress_size(), 9);
 	EXPECT_EQ(info.series_progress(0).series_id(), 1u);
 	EXPECT_EQ(info.series_progress(0).series_key(), "lantern_courtyard");
 	EXPECT_EQ(info.series_progress(0).owned_count(), 1u);
@@ -675,6 +681,11 @@ TEST_F(PlayerAppearanceSystemTest, SeriesProgressTracksOwnershipIgnoresTrialsAnd
 	EXPECT_EQ(info.series_progress(4).series_key(), "classics_pure_q_spring_fortune");
 	EXPECT_EQ(info.series_progress(4).owned_count(), 0u);
 	EXPECT_EQ(info.series_progress(4).total_count(), 16u);
+	for (int sIdx = 5; sIdx <= 8; ++sIdx)
+	{
+		EXPECT_EQ(info.series_progress(sIdx).owned_count(), 0u);
+		EXPECT_EQ(info.series_progress(sIdx).total_count(), 50u);
+	}
 
 	// 试用同系列成员 09_bamboo_archer_girl 绝不计入系列拥有进度。
 	StartAppearanceTrialRequest trialReq;
@@ -712,7 +723,7 @@ TEST_F(PlayerAppearanceSystemTest, AllNineActiveAppearancesHaveCompleteBiographi
 {
 	EXPECT_TRUE(PlayerAppearanceSystem::ValidateTables());
 	const auto &rows = CharacterAppearanceTableManager::Instance().FindAll().data();
-	ASSERT_EQ(rows.size(), 41);
+	ASSERT_EQ(rows.size(), 241);
 	uint32_t withBiography = 0;
 	for (const auto &row : rows)
 	{
@@ -735,7 +746,7 @@ TEST_F(PlayerAppearanceSystemTest, AllNineActiveAppearancesHaveCompleteBiographi
 		EXPECT_EQ(row.story_body().find("闻砚生"), std::string::npos) << "id=" << row.id();
 		++withBiography;
 	}
-	EXPECT_EQ(withBiography, 41u);
+	EXPECT_EQ(withBiography, 241u);
 	EXPECT_EQ(PetCosmeticTableManager::Instance().FindAll().data().size(), 47u);
 }
 
@@ -1305,6 +1316,19 @@ TEST_F(PlayerAppearanceSystemTest, CityCelebrationSafeCityZeroEconomicDropFortun
 	EXPECT_EQ(info.active_city_celebrations_size(), 5);
 }
 
+// 福气达标送的排面装饰只能靠玩得到:没有解锁卡、百宝阁不卖,所以也送不了。一旦能买能送,撤回一份赠礼就会收走玩家自己挣来的
+// 那一件(fair-monetization-v2-asset-seams.md §7.13)。历练手记的专属外观由 player_trial_journal.cpp 的 IsValidExclusive* 守同一条。
+TEST_F(PlayerAppearanceSystemTest, FortuneMilestoneShowcasesAreNeitherSoldNorGiftable)
+{
+	for (const auto &milestone : player_appearance::kCelebrationFortuneMilestones)
+	{
+		const auto *row = CosmeticShowcaseTableManager::Instance().FindByIdSilent(milestone.showcaseCosmeticId).first;
+		ASSERT_NE(row, nullptr) << milestone.showcaseCosmeticId;
+		EXPECT_EQ(0u, row->card_item_id()) << milestone.showcaseCosmeticId;
+		EXPECT_EQ(0u, row->spirit_shop_goods_id()) << milestone.showcaseCosmeticId;
+	}
+}
+
 // ── 好友赠礼恰好一次(docs/design/fair-monetization-v2-asset-seams.md §2.3)──────────────────────────────
 //
 // 送礼方是基类夹具的 player(kPlayerGuid),受赠方是本夹具另建的 recipient(kGiftRecipientGuid)。
@@ -1317,7 +1341,7 @@ constexpr Guid kGiftRecipientGuid = 960300099;
 // 结局回调没有调用方给的时刻,按真实时钟排重投;用这两个值让「到点 / 没到点」不依赖真实时间。
 constexpr uint64_t kEveryGiftRetryDueMs = std::numeric_limits<uint64_t>::max();
 constexpr uint64_t kNoGiftRetryDueMs = 1;
-// 一个早就过了收件箱签发时间窗的签发时刻(2020 年),和真实时钟比一定超过一天。
+// 一个早就过了收件箱签发时间窗的签发时刻(2020 年),和真实时钟比一定超过 7 天加一小时余量。
 constexpr uint64_t kGiftIssuedLongAgoSec = 1'600'000'000ull;
 // 礼单号的号源:发号器 txlog 号段。三段互不相交,用来区分「重启之前 / 之后」领到的号。
 constexpr uint64_t kGiftIdSegmentLo = 8'300'000;
@@ -1328,6 +1352,9 @@ constexpr uint64_t kGiftIdSegmentAfterOutageLo = 8'700'000;
 constexpr uint64_t kGiftIdSegmentAfterOutageHi = 8'800'000;
 // 配置表里没有的排面装饰主键。
 constexpr uint32_t kUnknownShowcaseCosmeticId = 4'000'000'000u;
+// 百宝阁单卖排面装饰券的那一行。赠礼价取它的现价(设计 §6.12),夹具把它钉成 80:用例里的灵石数都按 80 算,策划以后改价不影响这里。
+constexpr uint32_t kShowcaseVoucherGoodsId = 307;
+constexpr uint64_t kShowcaseGiftPrice = 80;
 
 class CosmeticGiftExactlyOnceTest : public PlayerAppearanceSystemTest
 {
@@ -1342,6 +1369,13 @@ protected:
 		PlayerAppearanceSystem::GiftDispatchDone done;
 	};
 
+	struct SocialCheck
+	{
+		Guid senderId{0};
+		Guid targetId{0};
+		PlayerAppearanceSystem::GiftSocialCheckDone done;
+	};
+
 	void SetUp() override
 	{
 		PlayerAppearanceSystemTest::SetUp();
@@ -1349,6 +1383,10 @@ protected:
 		{
 			return;
 		}
+		SetZoneGiftSendEnabled(true);
+		ASSERT_NE(SpiritShopGoodsTableManager::Instance().FindByIdSilent(kShowcaseVoucherGoodsId).first, nullptr);
+		originalShowcaseVoucherGoods = ShowcaseVoucherGoods();
+		ShowcaseVoucherGoods().set_price(kShowcaseGiftPrice);
 		ASSERT_TRUE(ArmGiftOrderIdSegment(kGiftIdSegmentLo, kGiftIdSegmentHi));
 		recipient = CreatePlayer(kGiftRecipientGuid, "00_reference_topright_boy", 0);
 		InstallGiftHooks();
@@ -1357,7 +1395,13 @@ protected:
 
 	void TearDown() override
 	{
-		// 进程级状态:txlog 号段回到 bag_test.cpp 的 main() 留下的「未启用」。
+		// 进程级状态:区服开关回到 bag_test.cpp 的 main() 从 bin/etc 读入的「开」,txlog 号段回到 main() 留下的「未启用」。
+		SetZoneGiftSendEnabled(true);
+		PlayerMailOutboxSystem::SetDependenciesForTest({});
+		if (originalShowcaseVoucherGoods.id() != 0)
+		{
+			ShowcaseVoucherGoods() = originalShowcaseVoucherGoods;
+		}
 		tlsGuidSegmentRegistry.Get(GuidKind::kTxLog).Reset();
 		tlsEcs.playerList.erase(kGiftRecipientGuid);
 		if (tlsEcs.actorRegistry.valid(recipient))
@@ -1365,6 +1409,19 @@ protected:
 			tlsEcs.actorRegistry.destroy(recipient);
 		}
 		PlayerAppearanceSystemTest::TearDown();
+	}
+
+	// 百宝阁那一行装饰券的可改引用(SetUp 已确认它在)。改过的由 TearDown 还原。
+	static SpiritShopGoodsTable &ShowcaseVoucherGoods()
+	{
+		return *const_cast<SpiritShopGoodsTable *>(
+			SpiritShopGoodsTableManager::Instance().FindByIdSilent(kShowcaseVoucherGoodsId).first);
+	}
+
+	// 本区的赠礼发行开关(game_config.yaml 的 cosmetic_gift.send_enabled)。
+	static void SetZoneGiftSendEnabled(bool enabled)
+	{
+		tlsNodeConfigManager.GetGameConfig().mutable_cosmetic_gift()->set_send_enabled(enabled);
 	}
 
 	// 无 I/O 的假传输 + 直接投一段号(与 bag_remove_exact_test.cpp 的 ArmTxLogSegment 同一个做法)。
@@ -1387,7 +1444,8 @@ protected:
 		return client.IsReady();
 	}
 
-	// SetTestHooks 是整组替换:基类夹具装的四个注入点(目录同步、广播、状态通知、存盘)照原样重装,再加赠礼的两个。
+	// SetTestHooks 是整组替换:基类夹具装的四个注入点(目录同步、广播、状态通知、存盘)照原样重装,再加赠礼的三个。
+	// 社交校验注入点照生产契约只记下回调、不当场回(由 AnswerSocialCheck 回);结果推送记进 sendResults。
 	void InstallGiftHooks()
 	{
 		PlayerAppearanceSystem::TestHooks hooks;
@@ -1410,9 +1468,18 @@ protected:
 		{
 			saveReasons.emplace_back(reason);
 		};
-		hooks.giftSocialCheck = [this](Guid, Guid, uint32_t, uint32_t, std::string_view)
+		hooks.giftSocialCheck = [this](Guid senderId, Guid targetId, PlayerAppearanceSystem::GiftSocialCheckDone done)
 		{
-			return socialVerdict;
+			if (!socialCheckSendable)
+			{
+				return false;
+			}
+			socialChecks.push_back(SocialCheck{senderId, targetId, std::move(done)});
+			return true;
+		};
+		hooks.giftSendResult = [this](entt::entity /*p*/, const CosmeticGiftSendResultNotify &notify)
+		{
+			sendResults.push_back(notify);
 		};
 		hooks.giftCreditDispatch = [this](Guid targetPlayerId, const player_inbox::CosmeticGiftCreditPayload &payload,
 										  uint64_t issuedAtMs, PlayerAppearanceSystem::GiftDispatchDone done)
@@ -1471,26 +1538,67 @@ protected:
 		req.set_target_player_id(kGiftRecipientGuid);
 		req.set_target_kind(COSMETIC_GIFT_TARGET_SHOWCASE);
 		req.set_target_id_u32(1);
-		req.set_expected_price_diamond(player_appearance::kCosmeticGiftShowcaseDiamondPrice);
+		req.set_expected_price_diamond(kShowcaseGiftPrice);
+		req.set_client_channel(COSMETIC_GIFT_CLIENT_CHANNEL_STEAM_PC);
 		return req;
+	}
+
+	// 回第 index 次社交校验。先把回调复制出来再调:回调里落账时可能又触发别的注入点。
+	void AnswerSocialCheck(std::size_t index, PlayerAppearanceSystem::GiftSocialVerdict verdict)
+	{
+		ASSERT_LT(index, socialChecks.size());
+		const PlayerAppearanceSystem::GiftSocialCheckDone done = socialChecks[index].done;
+		done(verdict);
+	}
+
+	// 走完一次送礼的两段:请求;回 pending 就用 socialVerdict 回答这一次的社交校验,读推送回来的最终结果。
+	// 返回最终结果码(推送里没有错误码即 kSuccess);outResult 非空时拷出推送(同步就有结论时不动它)。
+	uint32_t SendAndSettle(entt::entity sender, const SendCosmeticGiftRequest &req, uint64_t nowUnixSec = kNowSec,
+						   CosmeticGiftSendResultNotify *outResult = nullptr)
+	{
+		SendCosmeticGiftResponse resp;
+		const std::size_t checksBefore = socialChecks.size();
+		const uint32_t err = PlayerAppearanceSystem::SendCosmeticGift(sender, req, nowUnixSec, resp);
+		if (err != kSuccess || !resp.pending())
+		{
+			EXPECT_EQ(socialChecks.size(), checksBefore) << "a synchronous answer must not send a social check";
+			return err;
+		}
+		EXPECT_EQ(resp.gift_order_id(), 0u) << "nothing is committed before the social check answers";
+		if (socialChecks.size() != checksBefore + 1)
+		{
+			ADD_FAILURE() << "a pending answer must send exactly one social check";
+			return kServiceUnavailable;
+		}
+		const std::size_t resultsBefore = sendResults.size();
+		AnswerSocialCheck(checksBefore, socialVerdict);
+		if (sendResults.size() != resultsBefore + 1)
+		{
+			ADD_FAILURE() << "the social check answer must push exactly one send result";
+			return kServiceUnavailable;
+		}
+		const CosmeticGiftSendResultNotify &result = sendResults.back();
+		EXPECT_EQ(result.client_request_id(), req.client_request_id());
+		if (outResult != nullptr)
+		{
+			*outResult = result;
+		}
+		return result.error_message().id() == 0 ? static_cast<uint32_t>(kSuccess) : result.error_message().id();
 	}
 
 	uint32_t SendGift(const SendCosmeticGiftRequest &req, uint64_t nowUnixSec = kNowSec)
 	{
-		SendCosmeticGiftResponse resp;
-		return PlayerAppearanceSystem::SendCosmeticGift(player, req, nowUnixSec, resp);
+		return SendAndSettle(player, req, nowUnixSec);
 	}
 
 	// 送一份并断言成功;返回礼单号,失败返回 0。
 	uint64_t SendShowcaseGift(uint64_t clientRequestId, uint64_t nowUnixSec = kNowSec)
 	{
-		SendCosmeticGiftResponse resp;
-		const uint32_t err =
-			PlayerAppearanceSystem::SendCosmeticGift(player, ShowcaseGiftRequest(clientRequestId), nowUnixSec, resp);
+		CosmeticGiftSendResultNotify result;
+		const uint32_t err = SendAndSettle(player, ShowcaseGiftRequest(clientRequestId), nowUnixSec, &result);
 		EXPECT_EQ(err, kSuccess);
-		EXPECT_FALSE(resp.replayed());
-		EXPECT_NE(resp.gift_order_id(), 0u);
-		return err == kSuccess ? resp.gift_order_id() : 0;
+		EXPECT_NE(result.gift_order_id(), 0u);
+		return err == kSuccess ? result.gift_order_id() : 0;
 	}
 
 	// 入账消息的字节(送礼方固定是 kPlayerGuid)。
@@ -1503,6 +1611,25 @@ protected:
 		payload.set_target_id_u32(targetIdU32);
 		payload.set_paid_diamond(paidDiamond);
 		return payload.SerializeAsString();
+	}
+
+	// 让这名玩家寄得出通知信:发件密钥算配了,身上有待寄队列(生产由加载创建)。没调过它的用例里通知信一律跳过。
+	static const PlayerMailOutboxComp &ArmMailOutbox(entt::entity entity)
+	{
+		PlayerMailOutboxSystem::Dependencies dependencies;
+		dependencies.senderConfigured = [] { return true; };
+		PlayerMailOutboxSystem::SetDependenciesForTest(std::move(dependencies));
+		return tlsEcs.actorRegistry.emplace_or_replace<PlayerMailOutboxComp>(entity);
+	}
+
+	static void ExpectGiftNotice(const MailOutboxEntry &entry, mail_outbox_rules::MailOutboxSource source,
+								 uint64_t giftOrderId, uint32_t titleTextId, const std::string &body)
+	{
+		EXPECT_EQ(static_cast<uint32_t>(source), entry.source());
+		EXPECT_EQ(giftOrderId, entry.source_id());
+		EXPECT_EQ(localization::Encode(titleTextId), entry.title());
+		EXPECT_EQ(body, entry.body());
+		EXPECT_TRUE(mail_outbox_rules::ValidateEntry(entry).empty()) << mail_outbox_rules::ValidateEntry(entry);
 	}
 
 	// 回第 index 次投递的结局。先把回调复制出来再调:回调里若当场又投了一次,记录投递的数组会扩容。
@@ -1527,7 +1654,11 @@ protected:
 	}
 
 	entt::entity recipient{entt::null};
-	PlayerAppearanceSystem::GiftSocialVerdict socialVerdict{true, false, true, false};
+	SpiritShopGoodsTable originalShowcaseVoucherGoods;
+	PlayerAppearanceSystem::GiftSocialVerdict socialVerdict{true, false, true};
+	bool socialCheckSendable{true};
+	std::vector<SocialCheck> socialChecks;
+	std::vector<CosmeticGiftSendResultNotify> sendResults;
 	std::vector<CreditDispatch> creditDispatches;
 };
 
@@ -1545,10 +1676,20 @@ TEST_F(CosmeticGiftExactlyOnceTest, RefusedSendsDeductNothingAndLeaveNoPendingDe
 	EXPECT_EQ(SendGift(ShowcaseGiftRequest(14001)), static_cast<uint32_t>(kCosmeticGiftNotFriend7Days));
 	socialVerdict.friendsFor7Days = true;
 
-	// 好友核对说受赠方已经拥有:严拒。
-	socialVerdict.targetAlreadyOwned = true;
-	EXPECT_EQ(SendGift(ShowcaseGiftRequest(14001)), static_cast<uint32_t>(kCosmeticGiftTargetAlreadyOwned));
-	socialVerdict.targetAlreadyOwned = false;
+	// 有一方拉黑了另一方:严拒。
+	socialVerdict.hasBlock = true;
+	EXPECT_EQ(SendGift(ShowcaseGiftRequest(14001)), static_cast<uint32_t>(kCosmeticGiftNotFriend7Days));
+	socialVerdict.hasBlock = false;
+
+	// friend 服务答不上来(调用失败、回了错误码):回服务不可用。
+	socialVerdict.available = false;
+	EXPECT_EQ(SendGift(ShowcaseGiftRequest(14001)), static_cast<uint32_t>(kCosmeticGiftServiceUnavailable));
+	socialVerdict.available = true;
+
+	// 校验根本发不出去(没有能发的 friend 节点):当场回服务不可用。
+	socialCheckSendable = false;
+	EXPECT_EQ(SendGift(ShowcaseGiftRequest(14001)), static_cast<uint32_t>(kCosmeticGiftServiceUnavailable));
+	socialCheckSendable = true;
 
 	// 专属不可买断项 #13:严拒。
 	SendCosmeticGiftRequest exclusiveReq = ShowcaseGiftRequest(14001);
@@ -1557,7 +1698,7 @@ TEST_F(CosmeticGiftExactlyOnceTest, RefusedSendsDeductNothingAndLeaveNoPendingDe
 
 	// 客户端看到的报价和服务端现价对不上:严拒。
 	SendCosmeticGiftRequest stalePriceReq = ShowcaseGiftRequest(14001);
-	stalePriceReq.set_expected_price_diamond(player_appearance::kCosmeticGiftShowcaseDiamondPrice + 1);
+	stalePriceReq.set_expected_price_diamond(kShowcaseGiftPrice + 1);
 	EXPECT_EQ(SendGift(stalePriceReq), static_cast<uint32_t>(kCosmeticGiftPriceChanged));
 
 	// 送给自己:严拒。
@@ -1569,17 +1710,143 @@ TEST_F(CosmeticGiftExactlyOnceTest, RefusedSendsDeductNothingAndLeaveNoPendingDe
 	EXPECT_EQ(ProfileOf(player).cosmetic_gift_pending_deliveries_size(), 0);
 	EXPECT_EQ(ProfileOf(player).cosmetic_gift_sent_count(), 0u);
 	EXPECT_TRUE(creditDispatches.empty());
+	// 受赠方已经拥有不在送礼这一侧判(送礼方看不到对方的衣柜):由受赠方的执行器拒收、收件箱退款,
+	// 见 AlreadyOwnedCreditIsRejectedWithTheOwnedReasonAndLeavesTheRecipientUntouched。
 
-	// 好友核对与投递两个注入点没有接线(生产现状):整条 RPC 回「服务不可用」,一分不扣。
-	PlayerAppearanceSystem::TestHooks unwired;
-	unwired.save = [this](entt::entity /*p*/, const char *reason)
+	// 拒绝都没有占用请求号:同一个请求号条件满足之后照常送成。
+	EXPECT_NE(SendShowcaseGift(14001), 0u);
+	EXPECT_EQ(Diamonds(player), 420u);
+}
+
+// 赠礼的价和能不能送,与「自己买」看同一份百宝阁配置(设计 §6.12)。快照下发的价就是下单要回传的价;
+// 策划改价、下架、改成限购、过了售卖期,快照和下单两边同时变。
+TEST_F(CosmeticGiftExactlyOnceTest, GiftPriceAndAvailabilityFollowTheShop)
+{
+	const auto snapshot = [this]
 	{
-		saveReasons.emplace_back(reason);
+		PlayerAppearanceInfo info;
+		PlayerAppearanceSystem::FillInfo(player, kNowSec, info);
+		return info;
 	};
-	PlayerAppearanceSystem::SetTestHooks(std::move(unwired));
-	EXPECT_EQ(SendGift(ShowcaseGiftRequest(14001)), static_cast<uint32_t>(kCosmeticGiftServiceUnavailable));
+	// 目录里某一行的赠礼价;没有这一行回一个不可能的价,免得「找不到」被当成「不能送」。
+	const auto priceOf = [](const auto &rows, uint32_t configId) -> uint64_t
+	{
+		for (const auto &row : rows)
+		{
+			if (row.config_id() == configId)
+			{
+				return row.gift_price_diamond();
+			}
+		}
+		return std::numeric_limits<uint64_t>::max();
+	};
+	const auto shopPrice = [](uint32_t goodsId) -> uint64_t
+	{
+		const auto *goods = SpiritShopGoodsTableManager::Instance().FindByIdSilent(goodsId).first;
+		return goods != nullptr ? goods->price() : 0;
+	};
+
+	// 四类外观都按各自解锁卡在百宝阁的现价(301 形象卡、303 幻化符、304 特效卷、307 装饰券);专属获取的没有解锁券,送不了。
+	ASSERT_GT(shopPrice(301), 0u);
+	ASSERT_GT(shopPrice(303), 0u);
+	ASSERT_GT(shopPrice(304), 0u);
+	const PlayerAppearanceInfo initial = snapshot();
+	EXPECT_EQ(initial.character_gift_price_diamond(), shopPrice(301));
+	EXPECT_EQ(priceOf(initial.pet_cosmetics(), 1), shopPrice(303));
+	EXPECT_EQ(priceOf(initial.pet_cosmetics(), 3), 0u);
+	EXPECT_EQ(priceOf(initial.skill_vfx_cosmetics(), 1), shopPrice(304));
+	EXPECT_EQ(priceOf(initial.skill_vfx_cosmetics(), 3), 0u);
+	EXPECT_EQ(priceOf(initial.showcase_cosmetics(), 1), kShowcaseGiftPrice);
+	EXPECT_EQ(priceOf(initial.showcase_cosmetics(), 13), 0u);
+
+	// 改价:快照跟着变;还拿旧价来的回「报价已变」,一分不扣;照新价送成,扣的、记进礼单的都是新价。
+	constexpr uint64_t kNewPrice = kShowcaseGiftPrice + 10;
+	ASSERT_NO_FATAL_FAILURE(GiveDiamonds(player, 500));
+	ShowcaseVoucherGoods().set_price(kNewPrice);
+	EXPECT_EQ(priceOf(snapshot().showcase_cosmetics(), 1), kNewPrice);
+	EXPECT_EQ(SendGift(ShowcaseGiftRequest(14001)), static_cast<uint32_t>(kCosmeticGiftPriceChanged));
 	EXPECT_EQ(Diamonds(player), 500u);
-	EXPECT_EQ(ProfileOf(player).cosmetic_gift_pending_deliveries_size(), 0);
+	SendCosmeticGiftRequest atNewPrice = ShowcaseGiftRequest(14001);
+	atNewPrice.set_expected_price_diamond(kNewPrice);
+	EXPECT_EQ(SendGift(atNewPrice), kSuccess);
+	EXPECT_EQ(Diamonds(player), 500u - kNewPrice);
+	ASSERT_EQ(ProfileOf(player).cosmetic_gift_pending_deliveries_size(), 1);
+	EXPECT_EQ(ProfileOf(player).cosmetic_gift_pending_deliveries(0).paid_diamond(), kNewPrice);
+
+	// 自己现在买不到、或只能限量买的,都不能送:快照回 0,硬发回「不支持赠礼」,一分不扣。
+	const SpiritShopGoodsTable onSale = ShowcaseVoucherGoods();
+	atNewPrice.set_client_request_id(14002);
+	const auto expectNotGiftable = [&](const char *why, const auto &change)
+	{
+		SCOPED_TRACE(why);
+		ShowcaseVoucherGoods() = onSale;
+		change(ShowcaseVoucherGoods());
+		EXPECT_EQ(priceOf(snapshot().showcase_cosmetics(), 1), 0u);
+		EXPECT_EQ(SendGift(atNewPrice), static_cast<uint32_t>(kCosmeticGiftInvalidTarget));
+	};
+	expectNotGiftable("off the shelf", [](SpiritShopGoodsTable &goods) { goods.set_enabled(0); });
+	expectNotGiftable("limited per player", [](SpiritShopGoodsTable &goods) { goods.set_limit_count(1); });
+	expectNotGiftable("only for low levels", [](SpiritShopGoodsTable &goods) { goods.set_max_level(30); });
+	expectNotGiftable("sale ended", [](SpiritShopGoodsTable &goods) { goods.set_end_time_ms(kNowMs); });
+	expectNotGiftable("not sold for real diamonds",
+					  [](SpiritShopGoodsTable &goods) { goods.set_currency_type(kCurrencyBindDiamond); });
+	EXPECT_EQ(Diamonds(player), 500u - kNewPrice);
+}
+
+// 游历手记典藏能不能送、多少钱,和自己解锁(PlayerTravelPassSystem::UnlockPremium)看同一份配置;快照里的赠礼价与送礼判定出自同一个函数。
+// 送礼人自己先解锁这一期:这时 open_for_unlock 恒为 false,客户端只能靠赠礼价知道还能不能送。
+// 期内送出、过期之后才到账的照样授予:灵石是在售卖期内付的,受赠方那一侧只看这一期还启不启用。
+TEST_F(CosmeticGiftExactlyOnceTest, TravelPassIsGiftableOnlyForRealDiamondsInsideItsSaleWindow)
+{
+	constexpr uint32_t kPassId = 2;
+	auto *season = const_cast<TravelPassSeasonTable *>(TravelPassSeasonTableManager::Instance().FindByIdSilent(kPassId).first);
+	ASSERT_NE(season, nullptr);
+	const TravelPassSeasonTable original = *season;
+	const uint64_t price = original.premium_price();
+	ASSERT_NO_FATAL_FAILURE(GiveDiamonds(player, static_cast<int64_t>(price) * 2));
+	SendCosmeticGiftRequest req = ShowcaseGiftRequest(14001);
+	req.set_target_kind(COSMETIC_GIFT_TARGET_TRAVEL_PASS);
+	req.set_target_id_u32(kPassId);
+	req.set_expected_price_diamond(price);
+	ASSERT_EQ(PlayerTravelPassSystem::GrantPremiumFromGift(player, kPassId, kNowMs), kSuccess);
+
+	const auto giftPriceInSnapshot = [&]
+	{
+		TravelPassSnapshot snapshot;
+		EXPECT_EQ(PlayerTravelPassSystem::GetState(player, kNowMs, kPassId, snapshot), kSuccess);
+		EXPECT_EQ(snapshot.pass_id(), kPassId);
+		return snapshot.premium_gift_price_diamond();
+	};
+	const auto expectNotGiftable = [&](const char *why)
+	{
+		EXPECT_EQ(giftPriceInSnapshot(), 0u) << why;
+		EXPECT_EQ(SendGift(req), static_cast<uint32_t>(kCosmeticGiftInvalidTarget)) << why;
+	};
+	season->set_starts_at_ms(kNowMs + 1);
+	season->set_ends_at_ms(0);
+	expectNotGiftable("还没开售");
+	season->set_starts_at_ms(0);
+	season->set_ends_at_ms(kNowMs);
+	expectNotGiftable("已经过期");
+	season->set_ends_at_ms(kNowMs + 1);
+	season->set_premium_currency_type(kCurrencyBindDiamond);
+	expectNotGiftable("这一期收绑定灵石,赠礼只收真实灵石");
+	season->set_premium_currency_type(kCurrencyDiamond);
+	season->set_enabled(0);
+	expectNotGiftable("这一期停用了");
+	season->set_enabled(1);
+	EXPECT_EQ(Diamonds(player), price * 2);
+
+	EXPECT_EQ(giftPriceInSnapshot(), price);
+	EXPECT_EQ(SendGift(req), kSuccess);
+	EXPECT_EQ(Diamonds(player), price);
+	season->set_ends_at_ms(kNowMs);
+	EXPECT_EQ(PlayerAppearanceSystem::ApplyCosmeticGiftCredit(
+				  recipient, CreditBytes(880040, COSMETIC_GIFT_TARGET_TRAVEL_PASS, kPassId, price))
+				  .kind,
+			  PlayerInboxExecKind::kApplied);
+	EXPECT_TRUE(PlayerTravelPassSystem::HasPremiumUnlocked(recipient, kPassId));
+	*season = original;
 }
 
 // 设计 §2.3 第 2 条:先落盘,后投递。送礼那一帧只改本地、不往外发;存盘提交之后才投,对方收下之后删记录。
@@ -1753,8 +2020,8 @@ TEST_F(CosmeticGiftExactlyOnceTest, TerminalRejectionWhileTheSenderIsFrozenIsRef
 	EXPECT_EQ(SaveCount("cosmetic_gift_undeliverable_refunded"), 1u);
 }
 
-// 「签发已过收件箱时间窗」这个终局只在签发确实够久时才采信:签发不满一天就回过期,只可能是结局映射写错
-// 或两边时钟差得离谱,按结局未知处理,不退款。
+// 「签发已过收件箱时间窗」这个终局只在本节点的钟也认为过了签发窗加余量(7 天 + 1 小时)时才采信:没到就回过期,
+// 是窗口边界上的副本钟差、结局映射写错或两边时钟差得离谱,按结局未知处理,不退款。
 TEST_F(CosmeticGiftExactlyOnceTest, IssueExpiredRefundsOnlyWhenTheGiftWasIssuedLongAgo)
 {
 	ASSERT_NO_FATAL_FAILURE(GiveDiamonds(player, 500));
@@ -1781,6 +2048,17 @@ TEST_F(CosmeticGiftExactlyOnceTest, IssueExpiredRefundsOnlyWhenTheGiftWasIssuedL
 	ASSERT_NO_FATAL_FAILURE(AnswerCredit(2, GiftOutcome::kRejectedIssueExpired));
 	EXPECT_EQ(Diamonds(player), 420u);
 	EXPECT_EQ(ProfileOf(player).cosmetic_gift_pending_deliveries_size(), 0);
+	EXPECT_EQ(SaveCount("cosmetic_gift_undeliverable_refunded"), 1u);
+
+	// 3. 六天前签发(按本节点的钟还在 7 天签发窗里)却被回「已过期」:窗口边界上收件箱副本的钟差就能造成,
+	//    同一张礼单另一次在途的投递还可能被钟慢的副本收下,所以不采信、不退款,留着记录重投。
+	ASSERT_NE(SendShowcaseGift(14003, TimeSystem::NowSecondsUTC() - 6ull * 86'400ull), 0u);
+	EXPECT_EQ(Diamonds(player), 340u);
+	CommitSave(kPlayerGuid, player);
+	ASSERT_EQ(creditDispatches.size(), 4u);
+	ASSERT_NO_FATAL_FAILURE(AnswerCredit(3, GiftOutcome::kRejectedIssueExpired));
+	EXPECT_EQ(Diamonds(player), 340u);
+	EXPECT_EQ(ProfileOf(player).cosmetic_gift_pending_deliveries_size(), 1);
 	EXPECT_EQ(SaveCount("cosmetic_gift_undeliverable_refunded"), 1u);
 }
 
@@ -1876,31 +2154,33 @@ TEST_F(CosmeticGiftExactlyOnceTest, DispatchWithoutAnAnswerTimesOutAsUnknownAndT
 	EXPECT_EQ(Diamonds(player), 420u);
 }
 
-// 记录在存档里、投递注入点却没接线(换到一个还没接线的节点上):记录原样留着,不投、不退、不空转;
-// 到了接好线的节点上,载入对账把它投出去。
-TEST_F(CosmeticGiftExactlyOnceTest, PendingRecordsWaitWhileTheDispatcherIsNotWired)
+// 没装测试投递注入点时走生产投递(cosmetic_gift_remote::DispatchCredit)。单测进程里没有场景密钥、也没有能发的收件箱节点,
+// 生产投递当场回结局未知:记录原样留着,不退、不删,按退避重投;到了能投的地方,载入对账把它投出去。
+TEST_F(CosmeticGiftExactlyOnceTest, ProductionDispatcherThatCannotSendKeepsTheGiftPending)
 {
 	ASSERT_NO_FATAL_FAILURE(GiveDiamonds(player, 500));
 	ASSERT_NE(SendShowcaseGift(14001), 0u);
 
 	PlayerAppearanceSystem::ResetTestState();
-	PlayerAppearanceSystem::TestHooks unwired;
-	unwired.save = [this](entt::entity /*p*/, const char *reason)
+	PlayerAppearanceSystem::TestHooks production;
+	production.save = [this](entt::entity /*p*/, const char *reason)
 	{
 		saveReasons.emplace_back(reason);
 	};
-	unwired.directorySync = [](const data_service::UpdateRoleAppearanceRequest & /*req*/,
-							   PlayerAppearanceSystem::DirectorySyncDone /*done*/)
+	production.directorySync = [](const data_service::UpdateRoleAppearanceRequest & /*req*/,
+								  PlayerAppearanceSystem::DirectorySyncDone /*done*/)
 	{
 		return true;
 	};
-	PlayerAppearanceSystem::SetTestHooks(std::move(unwired));
+	PlayerAppearanceSystem::SetTestHooks(std::move(production));
 	PlayerAppearanceSystem::OnPlayerLoaded(player, kNowSec);
 	CommitSave(kPlayerGuid, player);
 	PlayerAppearanceSystem::Tick(kNowSec + 100, kEveryGiftRetryDueMs);
+	PlayerAppearanceSystem::Tick(kNowSec + 200, kEveryGiftRetryDueMs);
 	EXPECT_TRUE(creditDispatches.empty());
 	EXPECT_EQ(ProfileOf(player).cosmetic_gift_pending_deliveries_size(), 1);
 	EXPECT_EQ(Diamonds(player), 420u);
+	EXPECT_EQ(SaveCount("cosmetic_gift_undeliverable_refunded"), 0u);
 
 	RestartAndReload(player);
 	ASSERT_EQ(creditDispatches.size(), 1u);
@@ -1959,6 +2239,16 @@ TEST_F(CosmeticGiftExactlyOnceTest, RejectedGrantReportsItsTipButATransientFreez
 	EXPECT_EQ(rejected.kind, PlayerInboxExecKind::kRejected);
 	EXPECT_EQ(rejected.reason, static_cast<uint32_t>(kAppearanceInvalid));
 
+	// 送出之后才停用的排面装饰:同样确定性拒绝(收件箱给送礼方退款),与形象、灵宠幻化、技能特效的授予一致。
+	auto *disabledRow = const_cast<CosmeticShowcaseTable *>(CosmeticShowcaseTableManager::Instance().FindByIdSilent(2).first);
+	ASSERT_NE(disabledRow, nullptr);
+	disabledRow->set_enabled(0);
+	const PlayerInboxExecResult disabledTarget = PlayerAppearanceSystem::ApplyCosmeticGiftCredit(
+		recipient, CreditBytes(880023, COSMETIC_GIFT_TARGET_SHOWCASE, 2, 80));
+	disabledRow->set_enabled(1);
+	EXPECT_EQ(disabledTarget.kind, PlayerInboxExecKind::kRejected);
+	EXPECT_EQ(disabledTarget.reason, static_cast<uint32_t>(kAppearanceInvalid));
+
 	// 载荷本身不合法(金额超出可入账的范围):确定性拒绝,原因码是载荷不合法(收件箱入箱时按同一条规则拦下,正常走不到这里)。
 	const PlayerInboxExecResult invalidPayload = PlayerAppearanceSystem::ApplyCosmeticGiftCredit(
 		recipient,
@@ -1967,7 +2257,7 @@ TEST_F(CosmeticGiftExactlyOnceTest, RejectedGrantReportsItsTipButATransientFreez
 	EXPECT_EQ(invalidPayload.reason, static_cast<uint32_t>(kPlayerInboxPayloadInvalid));
 	EXPECT_FALSE(OwnsShowcase(recipient, 2));
 
-	// 两次拒绝都没动受赠方存档、没压存盘。
+	// 几次拒绝都没动受赠方存档、没压存盘。
 	EXPECT_TRUE(google::protobuf::util::MessageDifferencer::Equals(ProfileOf(recipient), beforeRejects));
 	EXPECT_TRUE(saveReasons.empty());
 }
@@ -2000,6 +2290,204 @@ TEST_F(CosmeticGiftExactlyOnceTest, PendingDeliveriesAreBounded)
 	EXPECT_EQ(Diamonds(player), 20u);
 }
 
+// 设计 §2.5 第 1 条:送礼分两段。请求只做本地预检并发社交校验,回 pending,此刻一分不扣;校验回来复核通过才落账,
+// 最终结果经推送回给送礼方。校验期间同一请求重发回 pending、不再多发一次校验;别的请求先不收;落账之后重发按账本重放。
+TEST_F(CosmeticGiftExactlyOnceTest, SocialCheckRunsBeforeAnyDeductionAndTheResultIsPushed)
+{
+	ASSERT_NO_FATAL_FAILURE(GiveDiamonds(player, 500));
+	SendCosmeticGiftResponse pending;
+	ASSERT_EQ(PlayerAppearanceSystem::SendCosmeticGift(player, ShowcaseGiftRequest(14001), kNowSec, pending), kSuccess);
+	EXPECT_TRUE(pending.pending());
+	EXPECT_EQ(pending.gift_order_id(), 0u);
+	ASSERT_EQ(socialChecks.size(), 1u);
+	EXPECT_EQ(socialChecks[0].senderId, kPlayerGuid);
+	EXPECT_EQ(socialChecks[0].targetId, kGiftRecipientGuid);
+	EXPECT_EQ(Diamonds(player), 500u);
+	EXPECT_EQ(ProfileOf(player).cosmetic_gift_pending_deliveries_size(), 0);
+	EXPECT_EQ(ProfileOf(player).cosmetic_gift_sent_count(), 0u);
+
+	// 校验在途:同一请求重发再回 pending,不多发校验;同一请求号换了内容按参数错拒;别的请求号先不收。
+	SendCosmeticGiftResponse resent;
+	ASSERT_EQ(PlayerAppearanceSystem::SendCosmeticGift(player, ShowcaseGiftRequest(14001), kNowSec, resent), kSuccess);
+	EXPECT_TRUE(resent.pending());
+	SendCosmeticGiftRequest changed = ShowcaseGiftRequest(14001);
+	changed.set_target_id_u32(2);
+	SendCosmeticGiftResponse ignored;
+	EXPECT_EQ(PlayerAppearanceSystem::SendCosmeticGift(player, changed, kNowSec, ignored), kInvalidParameter);
+	EXPECT_EQ(PlayerAppearanceSystem::SendCosmeticGift(player, ShowcaseGiftRequest(14002), kNowSec, ignored),
+			  static_cast<uint32_t>(kRateLimitExceeded));
+	EXPECT_EQ(socialChecks.size(), 1u);
+	EXPECT_TRUE(sendResults.empty());
+
+	// 校验通过:落账并推最终结果。
+	ASSERT_NO_FATAL_FAILURE(AnswerSocialCheck(0, socialVerdict));
+	ASSERT_EQ(sendResults.size(), 1u);
+	const CosmeticGiftSendResultNotify &result = sendResults[0];
+	EXPECT_EQ(result.error_message().id(), 0u);
+	EXPECT_EQ(result.client_request_id(), 14001u);
+	EXPECT_NE(result.gift_order_id(), 0u);
+	EXPECT_EQ(result.spent_diamond(), 80u);
+	EXPECT_EQ(result.diamond_balance(), 420u);
+	EXPECT_EQ(result.sent_this_week(), 1u);
+	EXPECT_EQ(result.weekly_limit(), player_appearance::kCosmeticGiftWeeklyLimit);
+	ASSERT_EQ(ProfileOf(player).cosmetic_gift_pending_deliveries_size(), 1);
+	EXPECT_EQ(ProfileOf(player).cosmetic_gift_pending_deliveries(0).gift_order_id(), result.gift_order_id());
+	EXPECT_EQ(ProfileOf(player).cosmetic_gift_pending_deliveries(0).issued_at_ms(), kNowMs);
+	EXPECT_EQ(SaveCount("cosmetic_gift_sent"), 1u);
+
+	// 同一个回调再来一次(重复回调)不作数:不再落账、不再推送。
+	ASSERT_NO_FATAL_FAILURE(AnswerSocialCheck(0, socialVerdict));
+	EXPECT_EQ(sendResults.size(), 1u);
+	EXPECT_EQ(Diamonds(player), 420u);
+
+	// 推送丢了,客户端拿同一个请求号重发:按账本同步重放,不再校验、不再扣。
+	SendCosmeticGiftResponse replay;
+	ASSERT_EQ(PlayerAppearanceSystem::SendCosmeticGift(player, ShowcaseGiftRequest(14001), kNowSec, replay), kSuccess);
+	EXPECT_FALSE(replay.pending());
+	EXPECT_TRUE(replay.replayed());
+	EXPECT_EQ(replay.gift_order_id(), result.gift_order_id());
+	EXPECT_EQ(socialChecks.size(), 1u);
+	EXPECT_EQ(Diamonds(player), 420u);
+}
+
+// 校验期间状态变了(灵石花掉了):回来之后的复核在任何改动之前拒绝,推失败结果,一分不扣。
+TEST_F(CosmeticGiftExactlyOnceTest, StateChangedDuringTheSocialCheckIsRecheckedBeforeDeducting)
+{
+	ASSERT_NO_FATAL_FAILURE(GiveDiamonds(player, 100));
+	SendCosmeticGiftResponse pending;
+	ASSERT_EQ(PlayerAppearanceSystem::SendCosmeticGift(player, ShowcaseGiftRequest(14001), kNowSec, pending), kSuccess);
+	ASSERT_TRUE(pending.pending());
+	ASSERT_EQ(CurrencySystem::DeductCurrency(player, kCurrencyDiamond, 50, TX_GM_DEDUCT, 2), kSuccess);
+
+	ASSERT_NO_FATAL_FAILURE(AnswerSocialCheck(0, socialVerdict));
+	ASSERT_EQ(sendResults.size(), 1u);
+	EXPECT_EQ(sendResults[0].error_message().id(), static_cast<uint32_t>(kCosmeticGiftCurrencyNotEnough));
+	EXPECT_EQ(sendResults[0].gift_order_id(), 0u);
+	EXPECT_EQ(Diamonds(player), 50u);
+	EXPECT_EQ(ProfileOf(player).cosmetic_gift_pending_deliveries_size(), 0);
+	EXPECT_EQ(ProfileOf(player).cosmetic_gift_sent_count(), 0u);
+	EXPECT_EQ(SaveCount("cosmetic_gift_sent"), 0u);
+}
+
+// 校验在途时人走了(下线、换节点):在途条目随实体一起丢,迟到的回调什么都不做;客户端重发同一个请求号重新校验。
+TEST_F(CosmeticGiftExactlyOnceTest, SocialCheckAnswerAfterThePlayerLeftIsIgnored)
+{
+	ASSERT_NO_FATAL_FAILURE(GiveDiamonds(player, 500));
+	SendCosmeticGiftResponse pending;
+	ASSERT_EQ(PlayerAppearanceSystem::SendCosmeticGift(player, ShowcaseGiftRequest(14001), kNowSec, pending), kSuccess);
+	ASSERT_TRUE(pending.pending());
+	PlayerAppearanceSystem::OnPlayerDestroyed(kPlayerGuid);
+
+	ASSERT_NO_FATAL_FAILURE(AnswerSocialCheck(0, socialVerdict));
+	EXPECT_TRUE(sendResults.empty());
+	EXPECT_EQ(Diamonds(player), 500u);
+	EXPECT_EQ(ProfileOf(player).cosmetic_gift_pending_deliveries_size(), 0);
+
+	// 重进之后同一个请求号:没有在途条目,重新校验,通过后照常落账。
+	EXPECT_NE(SendShowcaseGift(14001), 0u);
+	EXPECT_EQ(socialChecks.size(), 2u);
+	EXPECT_EQ(Diamonds(player), 420u);
+}
+
+// 在途的校验一直没有回调(正常 6.5 秒内必回,这里模拟回调丢了):过了 kCosmeticGiftSocialCheckStaleSec,下一次送礼不再被它挡住;
+// 丢了的那个回调迟到时按令牌对不上丢弃,不会替新请求落账,也不会推结果。
+TEST_F(CosmeticGiftExactlyOnceTest, LostSocialCheckAnswerStopsBlockingAfterTheStaleLimit)
+{
+	ASSERT_NO_FATAL_FAILURE(GiveDiamonds(player, 500));
+	SendCosmeticGiftResponse pending;
+	ASSERT_EQ(PlayerAppearanceSystem::SendCosmeticGift(player, ShowcaseGiftRequest(14001), kNowSec, pending), kSuccess);
+	ASSERT_TRUE(pending.pending());
+
+	// 期限之内:别的请求号照旧不收。
+	const uint64_t staleAt = kNowSec + player_appearance::kCosmeticGiftSocialCheckStaleSec;
+	SendCosmeticGiftResponse busy;
+	EXPECT_EQ(PlayerAppearanceSystem::SendCosmeticGift(player, ShowcaseGiftRequest(14002), staleAt - 1, busy),
+			  static_cast<uint32_t>(kRateLimitExceeded));
+	EXPECT_EQ(socialChecks.size(), 1u);
+
+	// 到了期限:旧的在途条目作废,新请求重新校验。
+	SendCosmeticGiftResponse fresh;
+	ASSERT_EQ(PlayerAppearanceSystem::SendCosmeticGift(player, ShowcaseGiftRequest(14002), staleAt, fresh), kSuccess);
+	EXPECT_TRUE(fresh.pending());
+	ASSERT_EQ(socialChecks.size(), 2u);
+
+	// 丢了的回调迟到:什么都不做。
+	ASSERT_NO_FATAL_FAILURE(AnswerSocialCheck(0, socialVerdict));
+	EXPECT_TRUE(sendResults.empty());
+	EXPECT_EQ(Diamonds(player), 500u);
+
+	// 新请求的回调照常落账,推的是新请求号的结果。
+	ASSERT_NO_FATAL_FAILURE(AnswerSocialCheck(1, socialVerdict));
+	ASSERT_EQ(sendResults.size(), 1u);
+	EXPECT_EQ(sendResults[0].error_message().id(), 0u);
+	EXPECT_EQ(sendResults[0].client_request_id(), 14002u);
+	EXPECT_EQ(Diamonds(player), 420u);
+	EXPECT_EQ(ProfileOf(player).cosmetic_gift_pending_deliveries_size(), 1);
+}
+
+// 设计 §2.5 第 4 条:无版号的国内小游戏(微信、抖音)与没声明渠道的客户端一律不能送礼,与客户端 ClientDistributionPolicy
+// 的 GiftingEnabled 同一张表。拒绝排在好友校验与扣款之前:不发社交校验、一分不扣。
+TEST_F(CosmeticGiftExactlyOnceTest, UnlicensedOrUndeclaredClientChannelsCannotGift)
+{
+	ASSERT_NO_FATAL_FAILURE(GiveDiamonds(player, 500));
+	for (const CosmeticGiftClientChannel closed :
+		 {COSMETIC_GIFT_CLIENT_CHANNEL_UNSPECIFIED, COSMETIC_GIFT_CLIENT_CHANNEL_WECHAT_MINIGAME_UNLICENSED,
+		  COSMETIC_GIFT_CLIENT_CHANNEL_DOUYIN_MINIGAME_UNLICENSED})
+	{
+		SendCosmeticGiftRequest req = ShowcaseGiftRequest(14001);
+		req.set_client_channel(closed);
+		EXPECT_EQ(SendGift(req), kFeatureUnavailable) << "channel=" << static_cast<int>(closed);
+	}
+	EXPECT_TRUE(socialChecks.empty());
+	EXPECT_EQ(Diamonds(player), 500u);
+
+	uint64_t clientRequestId = 14001;
+	for (const CosmeticGiftClientChannel open :
+		 {COSMETIC_GIFT_CLIENT_CHANNEL_STEAM_PC, COSMETIC_GIFT_CLIENT_CHANNEL_GLOBAL_IOS,
+		  COSMETIC_GIFT_CLIENT_CHANNEL_GLOBAL_ANDROID})
+	{
+		SendCosmeticGiftRequest req = ShowcaseGiftRequest(clientRequestId++);
+		req.set_client_channel(open);
+		EXPECT_EQ(SendGift(req), kSuccess) << "channel=" << static_cast<int>(open);
+	}
+	EXPECT_EQ(Diamonds(player), 260u);
+}
+
+// 设计 §6.11(策划 M-8):区服发行开关关着,开放的渠道也送不了,快照告诉客户端别显示入口。
+// 关开关只挡新的送礼:关之前已经扣了灵石的那一单,重发照账本回成交,存盘提交之后照样投递,拒收照样退款,钱不会卡住。
+TEST_F(CosmeticGiftExactlyOnceTest, ClosedZoneRefusesNewGiftsButStillSettlesPaidOnes)
+{
+	ASSERT_NO_FATAL_FAILURE(GiveDiamonds(player, 500));
+	PlayerAppearanceInfo info;
+	PlayerAppearanceSystem::FillInfo(player, kNowSec, info);
+	EXPECT_TRUE(info.cosmetic_gift_send_enabled());
+	const uint64_t giftOrderId = SendShowcaseGift(14001);
+	ASSERT_NE(giftOrderId, 0u);
+	ASSERT_EQ(Diamonds(player), 420u);
+
+	SetZoneGiftSendEnabled(false);
+	info.Clear();
+	PlayerAppearanceSystem::FillInfo(player, kNowSec, info);
+	EXPECT_FALSE(info.cosmetic_gift_send_enabled());
+	const std::size_t checksBefore = socialChecks.size();
+	EXPECT_EQ(SendGift(ShowcaseGiftRequest(14002)), kFeatureUnavailable);
+	EXPECT_EQ(socialChecks.size(), checksBefore) << "a closed zone must not even ask the friend service";
+	EXPECT_EQ(Diamonds(player), 420u);
+
+	// 结果推送丢了、客户端用原请求号重发,这时本区刚关:照账本回成交,不能说成没开放,也不再扣一次。
+	SendCosmeticGiftResponse replay;
+	EXPECT_EQ(PlayerAppearanceSystem::SendCosmeticGift(player, ShowcaseGiftRequest(14001), kNowSec, replay), kSuccess);
+	EXPECT_TRUE(replay.replayed());
+	EXPECT_EQ(replay.gift_order_id(), giftOrderId);
+	EXPECT_EQ(Diamonds(player), 420u);
+
+	CommitSave(kPlayerGuid, player);
+	ASSERT_EQ(creditDispatches.size(), 1u) << "a paid gift is still delivered after the zone closes gifting";
+	EXPECT_EQ(creditDispatches[0].payload.gift_id(), giftOrderId);
+	ASSERT_NO_FATAL_FAILURE(AnswerCredit(0, GiftOutcome::kRejectedTargetGone));
+	EXPECT_EQ(Diamonds(player), 500u) << "a rejected paid gift is still refunded";
+}
+
 // 结局回调只带值身份(玩家号、礼单号、投递编号),回来时重新按号查:实体已经销毁时什么都不做,
 // 也碰不到已释放的东西(AGENTS §11.7:先析构再触发回调)。记录在存档里,下一次载入接着投。
 TEST_F(CosmeticGiftExactlyOnceTest, AnswerArrivingAfterThePlayerEntityIsDestroyedIsIgnored)
@@ -2008,8 +2496,7 @@ TEST_F(CosmeticGiftExactlyOnceTest, AnswerArrivingAfterThePlayerEntityIsDestroye
 	ASSERT_NO_FATAL_FAILURE(GiveDiamonds(recipient, 500));
 	SendCosmeticGiftRequest toPlayer = ShowcaseGiftRequest(15001);
 	toPlayer.set_target_player_id(kPlayerGuid);
-	SendCosmeticGiftResponse sent;
-	ASSERT_EQ(PlayerAppearanceSystem::SendCosmeticGift(recipient, toPlayer, kNowSec, sent), kSuccess);
+	ASSERT_EQ(SendAndSettle(recipient, toPlayer), kSuccess);
 	CommitSave(kGiftRecipientGuid, recipient);
 	ASSERT_EQ(creditDispatches.size(), 1u);
 	tlsEcs.playerList.erase(kGiftRecipientGuid);
@@ -2098,5 +2585,380 @@ TEST_F(CosmeticGiftExactlyOnceTest, RefundAndRevokeExecutorsReportWhatActuallyHa
 	passRevoke.set_target_id_u32(0);
 	EXPECT_EQ(PlayerAppearanceSystem::ApplyCosmeticGiftRevoke(recipient, passRevoke.SerializeAsString()).kind,
 			  PlayerInboxExecKind::kRejected);
+}
+
+// 渠道拒付撤回(设计 §7.5):正穿着被收回的形象时换掉(一件都不剩就回落到开局形象),切换序号加 1,不在试用中就广播;
+// 收回通知随撤回写进受赠方的待寄队列(设计 §7.13)。号段暂缺时整条暂缓,什么都不改。
+TEST_F(CosmeticGiftExactlyOnceTest, RevokingTheWornAppearanceFallsBackBroadcastsAndMailsANotice)
+{
+	const std::string gifted = "05_celestial_musician_girl";
+	uint32_t giftedConfigId = 0;
+	std::string expectedFallback;
+	for (const auto &row : CharacterAppearanceTableManager::Instance().FindAll().data())
+	{
+		if (row.appearance_id() == gifted)
+		{
+			giftedConfigId = row.id();
+		}
+		if (expectedFallback.empty() && row.enabled() != 0 && row.starter_creatable() != 0 && row.appearance_id() != gifted)
+		{
+			expectedFallback = row.appearance_id();
+		}
+	}
+	ASSERT_NE(0u, giftedConfigId);
+	ASSERT_FALSE(expectedFallback.empty());
+
+	const PlayerMailOutboxComp &outbox = ArmMailOutbox(recipient);
+
+	player_inbox::CosmeticGiftRevokePayload revoke;
+	revoke.set_gift_id(880041);
+	revoke.set_sender_player_id(kPlayerGuid);
+	revoke.set_target_kind(COSMETIC_GIFT_TARGET_CHARACTER);
+	revoke.set_target_id_u32(giftedConfigId);
+	revoke.set_target_id_str(gifted);
+	revoke.set_reason("payment_reversed");
+	auto &profile = ProfileOf(recipient);
+
+	// 受赠方只拥有这一件、正穿着:回落到开局形象并广播。
+	profile.clear_appearance_owned_bits();
+	ASSERT_EQ(PlayerAppearanceSystem::GrantAppearance(recipient, gifted, kNowSec), kSuccess);
+	profile.set_appearance_id(gifted);
+	const uint64_t seqBefore = profile.appearance_switch_seq();
+	broadcasts.clear();
+	ASSERT_EQ(PlayerAppearanceSystem::ApplyCosmeticGiftRevoke(recipient, revoke.SerializeAsString()).kind,
+			  PlayerInboxExecKind::kApplied);
+	EXPECT_FALSE(player_appearance::IsBitMarked(profile.appearance_owned_bits(), giftedConfigId));
+	EXPECT_EQ(expectedFallback, profile.appearance_id()) << "穿着即视为拥有:不换掉就等于没收回";
+	EXPECT_EQ(seqBefore + 1, profile.appearance_switch_seq()) << "永久形象变了,账号角色目录要跟着同步";
+	ASSERT_EQ(1u, broadcasts.size());
+	EXPECT_EQ(expectedFallback, broadcasts[0].appearance_id());
+	EXPECT_FALSE(broadcasts[0].is_trial());
+	ASSERT_EQ(1, outbox.entries_size());
+	ExpectGiftNotice(outbox.entries(0), mail_outbox_rules::MailOutboxSource::kCosmeticGiftRevoked, 880041,
+					 localization::kServerMailCosmeticGiftRevokedTitle,
+					 localization::Encode(localization::kServerMailCosmeticGiftRevokedBodyFmt,
+										  {localization::EncodeTable("CharacterAppearance", giftedConfigId, "name"), "880041"}));
+
+	// 试用中:周围的人看到的是试用形象,永久形象照换、不广播(试用到期还原时再广播)。
+	ASSERT_EQ(PlayerAppearanceSystem::GrantAppearance(recipient, gifted, kNowSec), kSuccess);
+	profile.set_appearance_id(gifted);
+	profile.set_trial_appearance_id(expectedFallback);
+	profile.set_trial_expires_at(TimeSystem::NowSecondsUTC() + 3600);
+	broadcasts.clear();
+	ASSERT_EQ(PlayerAppearanceSystem::ApplyCosmeticGiftRevoke(recipient, revoke.SerializeAsString()).kind,
+			  PlayerInboxExecKind::kApplied);
+	EXPECT_EQ(expectedFallback, profile.appearance_id());
+	EXPECT_TRUE(broadcasts.empty());
+	EXPECT_EQ(2, outbox.entries_size());
+	profile.clear_trial_appearance_id();
+	profile.set_trial_expires_at(0);
+
+	// 号段暂缺:整条暂缓,拥有位、穿戴与待寄队列都不动。
+	ASSERT_EQ(PlayerAppearanceSystem::GrantAppearance(recipient, gifted, kNowSec), kSuccess);
+	profile.set_appearance_id(gifted);
+	tlsGuidSegmentRegistry.Get(GuidKind::kTxLog).Reset();
+	EXPECT_EQ(PlayerAppearanceSystem::ApplyCosmeticGiftRevoke(recipient, revoke.SerializeAsString()).kind,
+			  PlayerInboxExecKind::kDefer);
+	EXPECT_TRUE(player_appearance::IsBitMarked(profile.appearance_owned_bits(), giftedConfigId));
+	EXPECT_EQ(gifted, profile.appearance_id());
+	EXPECT_EQ(2, outbox.entries_size());
+}
+
+// 受赠方收到礼物有一封信(设计 §7.13):谁送的、送的什么(引用各自配置表里的名字)、礼单号。号段暂缺时整条暂缓、什么都不改;
+// 没送成(已经拥有)不寄;待寄太多时礼物照收,只是不寄,给带物品的信留位置。
+TEST_F(CosmeticGiftExactlyOnceTest, ReceivedGiftMailsWhoSentWhat)
+{
+	const PlayerMailOutboxComp &outbox = ArmMailOutbox(recipient);
+	const std::string giftedAppearance = "05_celestial_musician_girl";
+	uint32_t giftedAppearanceConfigId = 0;
+	for (const auto &row : CharacterAppearanceTableManager::Instance().FindAll().data())
+	{
+		if (row.appearance_id() == giftedAppearance)
+		{
+			giftedAppearanceConfigId = row.id();
+		}
+	}
+	ASSERT_NE(0u, giftedAppearanceConfigId);
+	ProfileOf(recipient).clear_appearance_owned_bits();
+
+	struct Gift
+	{
+		uint32_t targetKind;
+		uint32_t targetIdU32;
+		std::string targetIdStr;
+		std::string nameTable;
+	};
+	const std::vector<Gift> gifts = {
+		{COSMETIC_GIFT_TARGET_CHARACTER, giftedAppearanceConfigId, giftedAppearance, "CharacterAppearance"},
+		{COSMETIC_GIFT_TARGET_PET_COSMETIC, 1, "", "PetCosmetic"},
+		{COSMETIC_GIFT_TARGET_SKILL_VFX, 1, "", "SkillVfxCosmetic"},
+		{COSMETIC_GIFT_TARGET_TRAVEL_PASS, 2, "", "TravelPassSeason"},
+		{COSMETIC_GIFT_TARGET_SHOWCASE, 1, "", "CosmeticShowcase"}};
+	player_inbox::CosmeticGiftCreditPayload credit;
+	credit.set_sender_player_id(kPlayerGuid);
+	credit.set_sender_name("云中君");
+	credit.set_paid_diamond(80);
+	auto apply = [&](uint64_t giftOrderId, const Gift &gift)
+	{
+		credit.set_gift_id(giftOrderId);
+		credit.set_target_kind(gift.targetKind);
+		credit.set_target_id_u32(gift.targetIdU32);
+		credit.set_target_id_str(gift.targetIdStr);
+		return PlayerAppearanceSystem::ApplyCosmeticGiftCredit(recipient, credit.SerializeAsString()).kind;
+	};
+	auto expectReceivedNotice = [&](int index, uint64_t giftOrderId, const Gift &gift, const std::string &senderName)
+	{
+		ExpectGiftNotice(outbox.entries(index), mail_outbox_rules::MailOutboxSource::kCosmeticGiftReceived, giftOrderId,
+						 localization::kServerMailCosmeticGiftReceivedTitle,
+						 localization::Encode(localization::kServerMailCosmeticGiftReceivedBodyFmt,
+											  {senderName, localization::EncodeTable(gift.nameTable, gift.targetIdU32, "name"),
+											   std::to_string(giftOrderId)}));
+	};
+
+	// 号段暂缺:整条暂缓,没授予、没进队列。
+	tlsGuidSegmentRegistry.Get(GuidKind::kTxLog).Reset();
+	const PlayerProfileComp beforeShortage = ProfileOf(recipient);
+	EXPECT_EQ(apply(880051, gifts[0]), PlayerInboxExecKind::kDefer);
+	EXPECT_TRUE(google::protobuf::util::MessageDifferencer::Equals(ProfileOf(recipient), beforeShortage));
+	EXPECT_EQ(0, outbox.entries_size());
+	ASSERT_TRUE(ArmGiftOrderIdSegment(kGiftIdSegmentAfterOutageLo, kGiftIdSegmentAfterOutageHi));
+
+	// 五种礼物各寄一封。
+	for (const Gift &gift : gifts)
+	{
+		const int index = outbox.entries_size();
+		const uint64_t giftOrderId = 880051u + static_cast<uint64_t>(index);
+		ASSERT_EQ(apply(giftOrderId, gift), PlayerInboxExecKind::kApplied) << gift.nameTable;
+		ASSERT_EQ(index + 1, outbox.entries_size()) << gift.nameTable;
+		expectReceivedNotice(index, giftOrderId, gift, "云中君");
+	}
+
+	// 已经拥有:回拒绝,不寄。
+	EXPECT_EQ(apply(880061, gifts.back()), PlayerInboxExecKind::kRejected);
+	ASSERT_EQ(5, outbox.entries_size());
+
+	// 送礼方没有名字时写他的玩家号。
+	const Gift secondShowcase{COSMETIC_GIFT_TARGET_SHOWCASE, 2, "", "CosmeticShowcase"};
+	credit.clear_sender_name();
+	ASSERT_EQ(apply(880062, secondShowcase), PlayerInboxExecKind::kApplied);
+	ASSERT_EQ(6, outbox.entries_size());
+	expectReceivedNotice(5, 880062, secondShowcase, std::to_string(kPlayerGuid));
+
+	// 待寄太多:礼物照收,这一封不寄。
+	auto &fullOutbox = tlsEcs.actorRegistry.get<PlayerMailOutboxComp>(recipient);
+	while (static_cast<std::size_t>(fullOutbox.entries_size()) < mail_outbox_rules::kMaxEntriesForNotice)
+	{
+		mail_outbox_rules::Append(fullOutbox, 990000u + static_cast<uint64_t>(fullOutbox.entries_size()),
+								  mail_outbox_rules::MailOutboxSource::kBattleOverflow, 1, "t", "b", {{10u, 1u}}, 1);
+	}
+	EXPECT_EQ(apply(880063, Gift{COSMETIC_GIFT_TARGET_SHOWCASE, 3, "", "CosmeticShowcase"}), PlayerInboxExecKind::kApplied);
+	EXPECT_TRUE(OwnsShowcase(recipient, 3));
+	EXPECT_EQ(mail_outbox_rules::kMaxEntriesForNotice, static_cast<std::size_t>(outbox.entries_size()));
+}
+
+// 礼物没送成、灵石退回来时送礼方有一封信(设计 §7.13):对方已经拥有就写明白,其余只说没能送达。退款有两个来路 ——
+// 收件箱投回来的退款条目,和投递被终局拒绝时的本地退款 —— 都寄。号段暂缺时先不退、记录留着,补上之后退一次、寄一封。
+TEST_F(CosmeticGiftExactlyOnceTest, RefundMailsTheSenderWhy)
+{
+	const PlayerMailOutboxComp &outbox = ArmMailOutbox(player);
+	auto expectRefundNotice = [&](int index, uint64_t giftOrderId, uint32_t bodyTextId)
+	{
+		ExpectGiftNotice(outbox.entries(index), mail_outbox_rules::MailOutboxSource::kCosmeticGiftRefunded, giftOrderId,
+						 localization::kServerMailCosmeticGiftRefundedTitle,
+						 localization::Encode(bodyTextId, {"80", std::to_string(giftOrderId)}));
+	};
+
+	player_inbox::CosmeticGiftRefundPayload refund;
+	refund.set_recipient_player_id(kGiftRecipientGuid);
+	refund.set_refund_diamond(80);
+	refund.set_gift_id(880071);
+	refund.set_reason("recipient_already_owned");
+	ASSERT_EQ(PlayerAppearanceSystem::ApplyCosmeticGiftRefund(player, refund.SerializeAsString()).kind,
+			  PlayerInboxExecKind::kApplied);
+	ASSERT_EQ(1, outbox.entries_size());
+	expectRefundNotice(0, 880071, localization::kServerMailCosmeticGiftRefundedOwnedBodyFmt);
+	refund.set_gift_id(880072);
+	refund.set_reason("recipient_grant_rejected");
+	ASSERT_EQ(PlayerAppearanceSystem::ApplyCosmeticGiftRefund(player, refund.SerializeAsString()).kind,
+			  PlayerInboxExecKind::kApplied);
+	ASSERT_EQ(2, outbox.entries_size());
+	expectRefundNotice(1, 880072, localization::kServerMailCosmeticGiftRefundedUndeliveredBodyFmt);
+
+	// 号段暂缺时收件箱退款整条暂缓,灵石不动。
+	const uint64_t beforeShortage = Diamonds(player);
+	tlsGuidSegmentRegistry.Get(GuidKind::kTxLog).Reset();
+	refund.set_gift_id(880073);
+	EXPECT_EQ(PlayerAppearanceSystem::ApplyCosmeticGiftRefund(player, refund.SerializeAsString()).kind,
+			  PlayerInboxExecKind::kDefer);
+	EXPECT_EQ(Diamonds(player), beforeShortage);
+	ASSERT_TRUE(ArmGiftOrderIdSegment(kGiftIdSegmentAfterRestartLo, kGiftIdSegmentAfterRestartHi));
+
+	// 投递被终局拒绝:本地退款同样先备信。
+	const uint64_t giftOrderId = SendShowcaseGift(14001);
+	ASSERT_NE(giftOrderId, 0u);
+	CommitSave(kPlayerGuid, player);
+	ASSERT_EQ(creditDispatches.size(), 1u);
+	const uint64_t afterSend = Diamonds(player);
+	tlsGuidSegmentRegistry.Get(GuidKind::kTxLog).Reset();
+	ASSERT_NO_FATAL_FAILURE(AnswerCredit(0, GiftOutcome::kRejectedTargetGone));
+	EXPECT_EQ(Diamonds(player), afterSend);
+	EXPECT_EQ(ProfileOf(player).cosmetic_gift_pending_deliveries_size(), 1);
+	EXPECT_EQ(2, outbox.entries_size());
+
+	ASSERT_TRUE(ArmGiftOrderIdSegment(kGiftIdSegmentAfterOutageLo, kGiftIdSegmentAfterOutageHi));
+	PlayerAppearanceSystem::Tick(kNowSec, kEveryGiftRetryDueMs);
+	ASSERT_EQ(creditDispatches.size(), 2u);
+	ASSERT_NO_FATAL_FAILURE(AnswerCredit(1, GiftOutcome::kRejectedTargetGone));
+	EXPECT_EQ(Diamonds(player), afterSend + 80u);
+	EXPECT_EQ(ProfileOf(player).cosmetic_gift_pending_deliveries_size(), 0);
+	ASSERT_EQ(3, outbox.entries_size());
+	expectRefundNotice(2, giftOrderId, localization::kServerMailCosmeticGiftRefundedUndeliveredBodyFmt);
+}
+
+// ── 生产注入点的判定规则(cosmetic_gift_remote.h;设计 §2.3「结局映射」、§2.5 第 1 条)──
+// 线上契约:与 Go 侧 inboxpb.PlayerInbox_EnqueueCosmeticGiftCredit_FullMethodName 一致,写死在这里钉住两边。
+constexpr char kGiftCreditMethod[] = "/player_inbox.PlayerInbox/EnqueueCosmeticGiftCredit";
+constexpr char kGiftReceiptSecret[] = "fixture-only-scene-inbox-signing-secret-000000";
+
+player_inbox::CosmeticGiftCreditInboxRequest GiftCreditRequestFixture()
+{
+	player_inbox::CosmeticGiftCreditPayload payload;
+	payload.set_gift_id(31);
+	payload.set_sender_player_id(kPlayerGuid);
+	payload.set_target_kind(COSMETIC_GIFT_TARGET_SHOWCASE);
+	payload.set_target_id_u32(1);
+	payload.set_paid_diamond(80);
+	player_inbox::CosmeticGiftCreditInboxRequest request;
+	request.set_recipient_player_id(kGiftRecipientGuid);
+	request.set_issued_at_ms(kNowMs);
+	request.set_credit_payload(payload.SerializeAsString());
+	return request;
+}
+
+// 收件箱回执:绑定 request 的摘要,由 signer 按 method + "/reply" 签(收件箱的做法是 "inbox" + 本方法)。
+player_inbox::CosmeticGiftCreditInboxResponse SignedGiftCreditReceipt(const player_inbox::CosmeticGiftCreditInboxRequest &request,
+																	  uint32_t tip,
+																	  bool created,
+																	  const char *signer = "inbox",
+																	  const char *method = kGiftCreditMethod)
+{
+	player_inbox::CosmeticGiftCreditInboxResponse reply;
+	reply.set_recipient_player_id(request.recipient_player_id());
+	reply.set_gift_id(31);
+	reply.set_created(created);
+	if (tip != 0)
+	{
+		reply.mutable_error_message()->set_id(tip);
+	}
+	reply.set_request_digest(service_call_auth::Digest(request));
+	EXPECT_TRUE(service_call_auth::Sign(std::string(method) + "/reply", reply, *reply.mutable_auth(), signer,
+										kGiftReceiptSecret, kNowMs));
+	return reply;
+}
+
+// 回执核不过(没回执、摘要对不上、不是收件箱签的、签的是别的方法、签完被改过、本端没密钥)一律结局未知:
+// 伪造的「角色已删除」「签发过期」会让送礼方白拿一次退款。除了调用本身失败,其余都告警。
+TEST(CosmeticGiftRemoteTest, CreditReceiptsAreTrustedOnlyWhenSignedByTheInboxForThisRequest)
+{
+	using Outcome = PlayerAppearanceSystem::GiftDispatchOutcome;
+	const auto request = GiftCreditRequestFixture();
+	const std::string digest = service_call_auth::Digest(request);
+	ASSERT_FALSE(digest.empty());
+
+	const auto created = SignedGiftCreditReceipt(request, 0, true);
+	auto verdict = cosmetic_gift_remote::ClassifyCreditReply(true, &created, digest, kGiftReceiptSecret, kNowMs);
+	EXPECT_EQ(verdict.outcome, Outcome::kAccepted);
+	EXPECT_FALSE(verdict.alarm);
+
+	verdict = cosmetic_gift_remote::ClassifyCreditReply(false, nullptr, digest, kGiftReceiptSecret, kNowMs);
+	EXPECT_EQ(verdict.outcome, Outcome::kOutcomeUnknown);
+	EXPECT_FALSE(verdict.alarm);
+
+	auto otherRequest = request;
+	otherRequest.set_issued_at_ms(kNowMs + 1);
+	const auto forOtherRequest = SignedGiftCreditReceipt(otherRequest, kPlayerInboxRoleRemoved, false);
+	verdict = cosmetic_gift_remote::ClassifyCreditReply(true, &forOtherRequest, digest, kGiftReceiptSecret, kNowMs);
+	EXPECT_EQ(verdict.outcome, Outcome::kOutcomeUnknown);
+	EXPECT_TRUE(verdict.alarm);
+
+	const auto signedByScene = SignedGiftCreditReceipt(request, kPlayerInboxRoleRemoved, false, "scene");
+	verdict = cosmetic_gift_remote::ClassifyCreditReply(true, &signedByScene, digest, kGiftReceiptSecret, kNowMs);
+	EXPECT_EQ(verdict.outcome, Outcome::kOutcomeUnknown);
+	EXPECT_TRUE(verdict.alarm);
+
+	const auto signedForFetch =
+		SignedGiftCreditReceipt(request, kPlayerInboxRoleRemoved, false, "inbox", "/player_inbox.PlayerInbox/FetchItems");
+	verdict = cosmetic_gift_remote::ClassifyCreditReply(true, &signedForFetch, digest, kGiftReceiptSecret, kNowMs);
+	EXPECT_EQ(verdict.outcome, Outcome::kOutcomeUnknown);
+	EXPECT_TRUE(verdict.alarm);
+
+	auto tampered = created;
+	tampered.mutable_error_message()->set_id(kPlayerInboxRoleRemoved);
+	verdict = cosmetic_gift_remote::ClassifyCreditReply(true, &tampered, digest, kGiftReceiptSecret, kNowMs);
+	EXPECT_EQ(verdict.outcome, Outcome::kOutcomeUnknown);
+	EXPECT_TRUE(verdict.alarm);
+
+	verdict = cosmetic_gift_remote::ClassifyCreditReply(true, &created, digest, "", kNowMs);
+	EXPECT_EQ(verdict.outcome, Outcome::kOutcomeUnknown);
+	EXPECT_TRUE(verdict.alarm);
+}
+
+// 核过的回执按带内提示码归成四种结局。重复(created = false)同样是收下:同一礼单号重投,或受赠方换主之前已收下的那张
+// (赠礼域的收据不随换主失效)。找不到角色不等于角色已删除,按结局未知告警。
+TEST(CosmeticGiftRemoteTest, CreditReceiptTipsMapToTheDesignOutcomes)
+{
+	using Outcome = PlayerAppearanceSystem::GiftDispatchOutcome;
+	struct Row
+	{
+		uint32_t tip;
+		bool created;
+		Outcome outcome;
+		bool alarm;
+	};
+	const Row rows[] = {
+		{0u, true, Outcome::kAccepted, false},
+		{0u, false, Outcome::kAccepted, false},
+		{static_cast<uint32_t>(kPlayerInboxRoleRemoved), false, Outcome::kRejectedTargetGone, false},
+		{static_cast<uint32_t>(kPlayerInboxIssuedOutOfWindow), false, Outcome::kRejectedIssueExpired, false},
+		{static_cast<uint32_t>(kPlayerInboxFull), false, Outcome::kOutcomeUnknown, false},
+		{static_cast<uint32_t>(kPlayerInboxPlayerNotFound), false, Outcome::kOutcomeUnknown, true},
+		{static_cast<uint32_t>(kPlayerInboxIdempotencyConflict), false, Outcome::kOutcomeUnknown, true},
+		{static_cast<uint32_t>(kPlayerInboxDisabled), false, Outcome::kOutcomeUnknown, true},
+		{static_cast<uint32_t>(kPlayerInboxPayloadInvalid), false, Outcome::kOutcomeUnknown, true},
+	};
+	const auto request = GiftCreditRequestFixture();
+	const std::string digest = service_call_auth::Digest(request);
+	for (const Row &row : rows)
+	{
+		const auto reply = SignedGiftCreditReceipt(request, row.tip, row.created);
+		const auto verdict = cosmetic_gift_remote::ClassifyCreditReply(true, &reply, digest, kGiftReceiptSecret, kNowMs);
+		EXPECT_EQ(verdict.outcome, row.outcome) << "tip=" << row.tip << " created=" << row.created;
+		EXPECT_EQ(verdict.alarm, row.alarm) << "tip=" << row.tip << " created=" << row.created;
+	}
+}
+
+// 社交校验:调用失败、friend 回了错误码都是「校验没做成」;做成时如实带回拉黑与 7 天好友两个结论。
+TEST(CosmeticGiftRemoteTest, SocialRepliesAreUsableOnlyWithoutAnError)
+{
+	EXPECT_FALSE(cosmetic_gift_remote::ClassifySocialReply(false, nullptr).available);
+
+	friendpb::BatchCheckSocialRelationsResponse failed;
+	failed.mutable_error_message()->set_id(kInvalidParameter);
+	failed.set_all_are_friends(true);
+	EXPECT_FALSE(cosmetic_gift_remote::ClassifySocialReply(true, &failed).available);
+
+	friendpb::BatchCheckSocialRelationsResponse blocked;
+	blocked.set_has_any_block(true);
+	auto verdict = cosmetic_gift_remote::ClassifySocialReply(true, &blocked);
+	EXPECT_TRUE(verdict.available);
+	EXPECT_TRUE(verdict.hasBlock);
+	EXPECT_FALSE(verdict.friendsFor7Days);
+
+	friendpb::BatchCheckSocialRelationsResponse friends;
+	friends.set_all_are_friends(true);
+	verdict = cosmetic_gift_remote::ClassifySocialReply(true, &friends);
+	EXPECT_TRUE(verdict.available);
+	EXPECT_FALSE(verdict.hasBlock);
+	EXPECT_TRUE(verdict.friendsFor7Days);
 }
 } // namespace

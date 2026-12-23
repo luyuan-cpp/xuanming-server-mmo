@@ -35,7 +35,7 @@ static constexpr ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const* PROTOBUF_NU
     file_message_globals = nullptr;
 const char descriptor_table_protodef_login_5ferror_5ftip_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
-    "\n\025login_error_tip.proto*\201\014\n\013login_error\022"
+    "\n\025login_error_tip.proto*\313\014\n\013login_error\022"
     "\022\n\016kLogin_errorOK\020\000\022\032\n\025kLoginAccountNotF"
     "ound\020\320\017\022\034\n\027kLoginAccountPlayerFull\020\321\017\022$\n"
     "\037kLoginCreatePlayerUnLoadAccount\020\322\017\022.\n)k"
@@ -74,14 +74,16 @@ const char descriptor_table_protodef_login_5ferror_5ftip_2eproto[] ABSL_ATTRIBUT
     "\n\023kLoginEnterGameBusy\020\212\020\022$\n\037kLoginPasspo"
     "rtCredentialChanged\020\213\020\022\033\n\026kLoginCreatePl"
     "ayerBusy\020\214\020\022\036\n\031kLoginAccountDeletionBusy"
-    "\020\215\020B$\n\016com.game.tableZ\022generated/pb/tabl"
-    "eb\006proto3"
+    "\020\215\020\022\"\n\035kLoginLegacyGateLoginDisabled\020\216\020\022"
+    "$\n\037kLoginGateTicketAccountMismatch\020\217\020B$\n"
+    "\016com.game.tableZ\022generated/pb/tableb\006pro"
+    "to3"
 };
 static ::absl::once_flag descriptor_table_login_5ferror_5ftip_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_login_5ferror_5ftip_2eproto = {
     false,
     false,
-    1609,
+    1683,
     descriptor_table_protodef_login_5ferror_5ftip_2eproto,
     "login_error_tip.proto",
     &descriptor_table_login_5ferror_5ftip_2eproto_once,
@@ -100,7 +102,7 @@ login_error_descriptor() {
   return file_level_enum_descriptors_login_5ferror_5ftip_2eproto[0];
 }
 PROTOBUF_CONSTINIT const uint32_t login_error_internal_data_[] = {
-    65536u, 3342336u, 2042u, 2018u, 2054u, 2007u, 2034u, 2050u, 2058u, 2003u, 2011u, 2028u, 2038u, 2046u, 2052u, 2056u, 2060u, 2001u, 2005u, 2009u, 2015u, 2023u, 2032u, 2036u, 2040u, 2044u, 2048u, 2051u, 2053u, 2055u, 2057u, 2059u, 2061u, 2000u, 2002u, 2004u, 2006u, 2008u, 2010u, 2012u, 2017u, 2021u, 2024u, 2029u, 2033u, 2035u, 2037u, 2039u, 2041u, 2043u, 2045u, 2047u, 2049u, };
+    65536u, 3473408u, 2042u, 2018u, 2056u, 2007u, 2034u, 2050u, 2060u, 2003u, 2011u, 2028u, 2038u, 2046u, 2054u, 2058u, 2062u, 2001u, 2005u, 2009u, 2015u, 2023u, 2032u, 2036u, 2040u, 2044u, 2048u, 2052u, 2055u, 2057u, 2059u, 2061u, 2063u, 2000u, 2002u, 2004u, 2006u, 2008u, 2010u, 2012u, 2017u, 2021u, 2024u, 2029u, 2033u, 2035u, 2037u, 2039u, 2041u, 2043u, 2045u, 2047u, 2049u, 2051u, 2053u, };
 // @@protoc_insertion_point(namespace_scope)
 namespace google {
 namespace protobuf {

@@ -41,6 +41,10 @@ const bootRequestLimit = 1024
 
 func main() {
 	if err := run(context.Background(), os.Args[1:], os.Getenv, os.Stdout); err != nil {
+		// -h 时 flag 包已打印用法;与标准库 ExitOnError 一样退出 0,不当错误报。
+		if errors.Is(err, flag.ErrHelp) {
+			return
+		}
 		fmt.Fprintln(os.Stderr, "writer_authority:", err)
 		os.Exit(1)
 	}
@@ -222,7 +226,7 @@ func checkBusinessDDLStatement(statement string) error {
 }
 
 // prepareSchemaWithDDL 是 prepareSchema 加上可选的业务表 DDL:闸门表照旧走共享的 EnsureCatalogSchema,
-// 之后在同一条 Schema 连接上逐句执行 businessDDL(已由 loadBusinessDDL 校验过)。
+// 之后在同一条 Schema 连接上逐句执行 businessDDL(已由 loadBusinessDDL 校验过),最后整库核一遍主键布局。
 func prepareSchemaWithDDL(ctx context.Context, schema string, getenv func(string) string, businessDDL []string) error {
 	if getenv == nil || schema == "" || strings.TrimSpace(schema) != schema {
 		return errors.New("prepare-schema is missing an explicit target logical database or the Schema wiring")
@@ -275,31 +279,32 @@ func prepareSchemaWithDDL(ctx context.Context, schema string, getenv func(string
 			return fmt.Errorf("prepare-schema failed at ddl-file statement %d (%.60s): %w", i+1, statement, err)
 		}
 	}
-	return nil
+	// 业务表建在 EnsureCatalogSchema 核过整库之后:建完再核一遍,不等下一次部署才发现。
+	return authoritysql.RequireEveryTableClustered(ctx, db, schema)
 }
 
 func run(parent context.Context, args []string, getenv func(string) string, out io.Writer) error {
 	flags := flag.NewFlagSet("writer_authority", flag.ContinueOnError)
-	command := flags.String("command", "", "register、retire、status、retire-removed-slots、prepare-schema或publication只读资格")
-	schemaName := flags.String("schema", "", "prepare-schema的显式目标逻辑库")
+	command := flags.String("command", "", "register, retire, status, retire-removed-slots, prepare-schema, or the read-only publication qualification (verify-publication-prestart / verify-publication-runtime)")
+	schemaName := flags.String("schema", "", "explicit target logical database of prepare-schema")
 	var ddlFiles ddlFileList
-	flags.Var(&ddlFiles, "ddl-file", "absolute path of business-table DDL that prepare-schema runs in the same logical database after the gate tables (idempotent statements only); repeatable, files run in the order given")
-	requestPath := flags.String("request", "", "单个正式Request/维护Receipt protojson绝对路径")
-	requestSHA := flags.String("request-sha256", "", "publication原件的固定原字节SHA")
-	preparedPath := flags.String("prepared", "", "实际prepared.source.json绝对路径")
-	preparedSHA := flags.String("prepared-sha256", "", "实际prepared原字节SHA")
-	rosterPath := flags.String("roster", "", "register:槽位名册(SQL_WRITER_BOOT_ROSTER_V2) protojson 绝对路径")
-	rosterSHA := flags.String("roster-sha256", "", "已批准槽位名册的原字节SHA256")
-	inputRoot := flags.String("input-root", "", "受限init输入根，投影Secret软链解析后不得逃出")
-	podName := flags.String("pod-name", "", "register:本 Pod 的名字(K8s metadata.name),末尾的序号选名册里的槽位")
-	runtimeOutput := flags.String("runtime-config-output", "", "只输出选中normal完整配置到本Pod私有卷")
-	runtimeEnvironmentOutput := flags.String("runtime-env-output", "", "选中roster条目的SQL环境文件私有目录")
-	qualificationPath := flags.String("lock-qualification", "", "真实I3原件绝对路径，其SHA等Request12")
-	bootOutput := flags.String("boot-output", "", "私有16字段启动grant输出绝对路径")
-	receiptOutput := flags.String("receipt-output", "", "已确认正式生命周期收据的私有绝对输出路径")
-	deploymentID := flags.String("deployment-id", "", "实际PodUID或本地固定boot标识")
-	statefulSet := flags.String("statefulset", "", "retire-removed-slots:这个名册所属的写者 StatefulSet;名册下标就是它的 Pod 序号")
-	timeout := flags.Duration("timeout", 30*time.Second, "单次尝试截止，不自动重试")
+	flags.Var(&ddlFiles, "ddl-file", "absolute path of business-table DDL that prepare-schema runs in the same logical database after the gate tables (idempotent statements only); may be repeated, files run in the order given")
+	requestPath := flags.String("request", "", "absolute path of a single formal Request / maintenance Receipt (protojson)")
+	requestSHA := flags.String("request-sha256", "", "pinned SHA256 of the raw bytes of the publication original")
+	preparedPath := flags.String("prepared", "", "absolute path of the actual prepared.source.json")
+	preparedSHA := flags.String("prepared-sha256", "", "SHA256 of the raw bytes of the actual prepared file")
+	rosterPath := flags.String("roster", "", "register: absolute path of the slot roster (SQL_WRITER_BOOT_ROSTER_V2, protojson)")
+	rosterSHA := flags.String("roster-sha256", "", "SHA256 of the raw bytes of the approved slot roster")
+	inputRoot := flags.String("input-root", "", "restricted init input root; projected Secret symlinks must not resolve outside it")
+	podName := flags.String("pod-name", "", "register: name of this Pod (K8s metadata.name); its trailing ordinal picks the slot in the roster")
+	runtimeOutput := flags.String("runtime-config-output", "", "where to write only the selected full normal config, on the private volume of this Pod")
+	runtimeEnvironmentOutput := flags.String("runtime-env-output", "", "private directory for the SQL environment files of the selected roster entry")
+	qualificationPath := flags.String("lock-qualification", "", "absolute path of the real I3 original; its SHA256 must match Request12")
+	bootOutput := flags.String("boot-output", "", "absolute output path of the private 16-field boot grant")
+	receiptOutput := flags.String("receipt-output", "", "private absolute output path of the confirmed formal lifecycle receipt")
+	deploymentID := flags.String("deployment-id", "", "actual Pod UID, or a fixed local boot identifier")
+	statefulSet := flags.String("statefulset", "", "retire-removed-slots: writer StatefulSet this roster belongs to; the roster index is its Pod ordinal")
+	timeout := flags.Duration("timeout", 30*time.Second, "deadline of a single attempt; no automatic retry")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
@@ -453,7 +458,7 @@ func runRegister(ctx context.Context, o registerOptions, getenv func(string) str
 	qualificationSum := sha256.Sum256(qualification)
 	for _, request := range template.Requests {
 		if !bytes.Equal(request.LockQualificationSha256, qualificationSum[:]) {
-			return errors.New("the SHA of the real I3 original does not match Request12; no boot grant is issued")
+			return errors.New("the SHA256 of the real I3 original does not match Request12; no boot grant is issued")
 		}
 	}
 	if err = checkOutputPaths(o.bootOutput, o.runtimeOutput); err != nil {
@@ -532,7 +537,7 @@ func runRegister(ctx context.Context, o registerOptions, getenv func(string) str
 func physicalAuthoritySHA(getenv func(string) string) ([]byte, error) {
 	physical, err := hex.DecodeString(getenv("MMORPG_SQL_PHYSICAL_AUTHORITY_SHA256"))
 	if err != nil || len(physical) != 32 {
-		return nil, errors.New("the dedicated physical authority original SHA is missing")
+		return nil, errors.New("the dedicated physical authority original SHA256 is missing")
 	}
 	return physical, nil
 }
@@ -546,7 +551,7 @@ func loadSlotRoster(ctx context.Context, rosterPath, rosterSHA, root string, phy
 	approved, decodeErr := hex.DecodeString(rosterSHA)
 	sum := sha256.Sum256(raw)
 	if decodeErr != nil || len(approved) != 32 || !bytes.Equal(sum[:], approved) {
-		return nil, errors.New("the roster does not match its approved SHA-256")
+		return nil, errors.New("the roster does not match its approved SHA256")
 	}
 	roster := &dbpb.SqlWriterBootRoster{}
 	if err = (protojson.UnmarshalOptions{DiscardUnknown: false}).Unmarshal(raw, roster); err != nil || roster.Format != slotRosterFormat || len(roster.Entries) == 0 || len(roster.Entries) > rosterSlotLimit {
@@ -566,7 +571,7 @@ func selectedRuntimeConfig(ctx context.Context, entry *dbpb.SqlWriterBootRoster_
 	}
 	sum := sha256.Sum256(body)
 	if !bytes.Equal(sum[:], entry.RuntimeConfigSha256) {
-		return nil, errors.New("the raw-byte SHA of the full runtime config does not match the roster")
+		return nil, errors.New("the raw-byte SHA256 of the full runtime config does not match the roster")
 	}
 	return body, nil
 }
@@ -604,7 +609,7 @@ func runLifecycle(ctx context.Context, command, requestPath, inputRoot, receiptO
 	}
 	physical, err := hex.DecodeString(getenv("MMORPG_SQL_PHYSICAL_AUTHORITY_SHA256"))
 	if err != nil || len(physical) != 32 {
-		return errors.New("the dedicated physical authority original SHA is missing")
+		return errors.New("the dedicated physical authority original SHA256 is missing")
 	}
 	if err = validateRequestIdentity(request, command, physical); err != nil {
 		return err
@@ -1184,7 +1189,7 @@ func validateSlotEntry(entry *dbpb.SqlWriterBootRoster_Entry, physical []byte) e
 		return err
 	}
 	if entry.RuntimeConfigPath == "" || len(entry.RuntimeConfigSha256) != 32 {
-		return errors.New("the roster entry is missing the path / SHA of the full normal config")
+		return errors.New("the roster entry is missing the path / SHA256 of the full normal config")
 	}
 	return nil
 }
@@ -1217,7 +1222,7 @@ func validateSlotTemplate(request *dbpb.SqlWriterLifecycleReceipt_Request, physi
 		return errors.New("no qualified lock primitive is selected")
 	}
 	if len(request.LockQualificationSha256) != 32 || len(request.MaintenanceRunId) != 0 && len(request.MaintenanceRunId) != 16 {
-		return errors.New("a REGISTER template needs the lock qualification SHA-256 and at most one 16-byte maintenance run")
+		return errors.New("a REGISTER template needs the lock qualification SHA256 and at most one 16-byte maintenance run")
 	}
 	return nil
 }
@@ -1321,7 +1326,7 @@ func readRuntimeEnvironment(ctx context.Context, entry *dbpb.SqlWriterBootRoster
 	values := make(map[string][]byte, len(entry.RuntimeEnvironment))
 	for _, variable := range entry.RuntimeEnvironment {
 		if variable == nil || len(variable.ValueSha256) != 32 || variable.ValuePath == "" {
-			return nil, errors.New("a roster environment variable is missing its formal private file path / SHA")
+			return nil, errors.New("a roster environment variable is missing its formal private file path / SHA256")
 		}
 		isDSN := false
 		switch variable.Name {
@@ -1340,7 +1345,7 @@ func readRuntimeEnvironment(ctx context.Context, entry *dbpb.SqlWriterBootRoster
 		}
 		sum := sha256.Sum256(value)
 		if !bytes.Equal(sum[:], variable.ValueSha256) || !utf8.Valid(value) || bytes.IndexAny(value, "\x00\r\n") >= 0 {
-			return nil, errors.New("the raw-byte SHA or the text boundary of the SQL environment value does not match")
+			return nil, errors.New("the raw-byte SHA256 or the text boundary of the SQL environment value does not match")
 		}
 		if isDSN {
 			dsn, parseErr := mysqldriver.ParseDSN(string(value))
@@ -1522,7 +1527,7 @@ func decodePinnedPublication(raw []byte, want string, target proto.Message) erro
 	expected, err := hex.DecodeString(want)
 	sum := sha256.Sum256(raw)
 	if err != nil || len(expected) != 32 || len(raw) == 0 || len(raw) > rosterLimit || !bytes.Equal(sum[:], expected) {
-		return errors.New("the size / SHA of the publication original does not match")
+		return errors.New("the size / SHA256 of the publication original does not match")
 	}
 	if err = (protojson.UnmarshalOptions{DiscardUnknown: false}).Unmarshal(raw, target); err != nil {
 		return errors.New("the publication original is not a formal protojson")
@@ -1558,7 +1563,7 @@ func runPublicationValidation(ctx context.Context, command, requestPath, request
 	}
 	if command == "verify-publication-runtime" {
 		if !filepath.IsAbs(preparedPath) || preparedSHA == "" {
-			return errors.New("the open qualification must bind the actual prepared original and its SHA")
+			return errors.New("the open qualification must bind the actual prepared original and its SHA256")
 		}
 	} else if preparedPath != "" || preparedSHA != "" {
 		return errors.New("prestart does not accept a forged prepared original")
@@ -1580,7 +1585,7 @@ func runPublicationValidation(ctx context.Context, command, requestPath, request
 	}
 	physical, err := hex.DecodeString(getenv("MMORPG_SQL_PHYSICAL_AUTHORITY_SHA256"))
 	if err != nil || len(physical) != 32 {
-		return errors.New("publication is missing the dedicated physical authority original SHA")
+		return errors.New("publication is missing the dedicated physical authority original SHA256")
 	}
 	permission, err := authoritysql.LoadOperatorPermission(getenv)
 	if err != nil {

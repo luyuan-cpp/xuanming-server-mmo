@@ -104,7 +104,7 @@ func TestPublicationAdmissionHoldsWhenHandlerReachedNoVerdict(t *testing.T) {
 func TestPublicationAdmissionWriterFrozen(t *testing.T) {
 	through := func(inner grpc.UnaryHandler) grpc.UnaryHandler {
 		return func(ctx context.Context, req any) (any, error) {
-			return WriterFrozenInterceptor()(ctx, req, newUnaryInfo("/test.Service/Method"), inner)
+			return UnaryInterceptor(Options{})(ctx, req, newUnaryInfo("/test.Service/Method"), inner)
 		}
 	}
 	cases := []struct {
@@ -166,8 +166,7 @@ func TestNoWriteRetryFailure(t *testing.T) {
 	businessTip := &respTip{tip: &fakeTip{id: uint32(table.BagError_kBagAddItemBagFull)}}
 	denied := status.Error(codes.PermissionDenied, "denied")
 	interceptors := map[string]grpc.UnaryServerInterceptor{
-		"UnaryInterceptor":        UnaryInterceptor(Options{}),
-		"WriterFrozenInterceptor": WriterFrozenInterceptor(),
+		"UnaryInterceptor": UnaryInterceptor(Options{}),
 	}
 	cases := []struct {
 		name     string
@@ -228,6 +227,9 @@ func TestPublicationAdmissionInBandVerdicts(t *testing.T) {
 		{"业务拒绝", &respTip{tip: &fakeTip{id: uint32(table.BagError_kBagAddItemBagFull)}}, false},
 		{"故障", &respTip{tip: &fakeTip{id: uint32(table.LoginError_kLoginRedisError)}}, true},
 		{"码表漂移", &respTip{tip: &fakeTip{id: uint32(100000)}}, true},
+		// match 入队的形状:error_code 与 tip 填同一个码。2026-12-18 前 error_code 优先、按私有码表算业务拒绝,入队写库结局未知不 Hold。
+		{"入队故障", &respBoth{code: uint32(table.MatchError_kMatchInternal), tip: &fakeTip{id: uint32(table.MatchError_kMatchInternal)}}, true},
+		{"入队业务拒绝", &respBoth{code: uint32(table.MatchError_kMatchAlreadyQueued), tip: &fakeTip{id: uint32(table.MatchError_kMatchAlreadyQueued)}}, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := holdsDrain(t, func(context.Context, any) (any, error) { return tc.resp, nil }); got != tc.hold {

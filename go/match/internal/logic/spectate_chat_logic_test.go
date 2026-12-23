@@ -3,17 +3,21 @@ package logic
 import (
 	"context"
 	"testing"
+	"time"
 
 	"match/internal/constants"
 	"match/internal/pkg/ctxkeys"
+	"match/internal/spectatechat"
 	"match/internal/svc"
 
 	base "proto/common/base"
 	cgpb "proto/content_guard"
 	matchpb "proto/match"
 
+	"shared/clusterredis"
 	"shared/contentguard"
 
+	"github.com/alicebob/miniredis/v2"
 	"github.com/stretchr/testify/require"
 )
 
@@ -173,4 +177,42 @@ func TestSpectateChatSendPullRolesCooldownRateLimitAndGuard(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, constants.ErrSpectateChatEnded, rEnded.GetErrorMessage().GetId())
 	require.True(t, rEnded.GetBattleEnded())
+}
+
+// 观众轮询只读本副本的 1 秒缓存:多少人看同一场都是一次 Redis 读。本人的冷却只在刚进场(after_seq=0)时读。
+func TestSpectateChatPollsShareOneRedisRead(t *testing.T) {
+	orig := loadSpectateChatRoomFn
+	defer func() { loadSpectateChatRoomFn = orig }()
+	loadSpectateChatRoomFn = func(_ context.Context, _ *svc.ServiceContext, battleID uint64, _ uint64) (*spectateChatRoomInfo, error) {
+		return &spectateChatRoomInfo{battleID: battleID, visibility: visPublic, chatEnabled: true, deadlineMs: nowMs() + 600_000}, nil
+	}
+	mr := miniredis.RunT(t)
+	client, err := clusterredis.New(clusterredis.Config{Addrs: []string{mr.Addr()}, PoolSizePerNode: 2}, clusterredis.MatchPrivateKeys)
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = client.Close() })
+	hub := spectatechat.NewHub(client)
+	sc := &svc.ServiceContext{SpectateChat: hub, SpectateChatFeeds: svc.NewSpectateRoomCache(time.Now, time.Hour)}
+	const battleID uint64 = 9301
+	sent, err := hub.Send(context.Background(), battleID, 2001, "青云子", matchpb.BattleSpectateChatRole_BATTLE_SPECTATE_CHAT_ROLE_SPECTATOR,
+		"这波反杀太帅了", nowMs(), 600, 60_000, 8)
+	require.NoError(t, err)
+
+	poll := func(playerID, afterSeq uint64) *matchpb.PullBattleSpectateChatResponse {
+		resp, err := NewSpectateChatLogic(spectateChatCtx(playerID), sc).PullBattleSpectateChat(&matchpb.PullBattleSpectateChatRequest{
+			BattleId: battleID, AfterSeq: afterSeq,
+		})
+		require.NoError(t, err)
+		require.Nil(t, resp.GetErrorMessage())
+		require.Equal(t, uint64(1), resp.GetLatestSeq())
+		return resp
+	}
+	before := mr.CommandCount()
+	for viewer := uint64(1); viewer <= 50; viewer++ {
+		require.Empty(t, poll(viewer, 1).GetMessages())
+	}
+	require.LessOrEqual(t, mr.CommandCount()-before, 2, "50 viewers polling the same battle must cost one pipelined read")
+
+	entering := poll(2001, 0)
+	require.Len(t, entering.GetMessages(), 1)
+	require.Equal(t, sent.CooldownUntilMs, entering.GetCooldownUntilMs(), "a viewer entering the battle learns their own cooldown")
 }

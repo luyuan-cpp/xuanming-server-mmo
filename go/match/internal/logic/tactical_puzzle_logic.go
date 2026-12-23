@@ -132,7 +132,7 @@ func (l *TacticalPuzzleLogic) SaveTacticalPuzzleDraft(in *matchpb.SaveTacticalPu
 	if err = puzzle.ValidateTagMask(in.GetTagMask()); err != nil {
 		return &matchpb.SaveTacticalPuzzleDraftResponse{ErrorMessage: tipErr(constants.ErrPuzzleSpecInvalid)}, nil
 	}
-	if err = puzzle.ValidateSpec(in.GetSpec()); err != nil {
+	if err = puzzle.ValidateSpec(in.GetSpec(), l.svcCtx.Authority.RankedCatalog()); err != nil {
 		return &matchpb.SaveTacticalPuzzleDraftResponse{ErrorMessage: tipErr(constants.ErrPuzzleSpecInvalid)}, nil
 	}
 	// 内容安全审核在 SQL 事务外执行，fail-closed 拦截违规词或服务不可达。

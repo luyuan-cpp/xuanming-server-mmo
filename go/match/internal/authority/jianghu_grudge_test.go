@@ -2,6 +2,7 @@ package authority
 
 import (
 	"context"
+	"sync"
 	"testing"
 	"time"
 
@@ -93,4 +94,31 @@ func TestGrudgeLedger_RedeliveryAfterTrimOrTransferStaysDuplicate(t *testing.T) 
 	require.NoError(t, s.DB.QueryRowContext(ctx,
 		"SELECT COUNT(*) FROM match_grudge_relation WHERE player_id=1001 AND owner_revision<>1").Scan(&otherBuckets))
 	require.Zero(t, otherBuckets, "a rejected redelivery opens no relation under another owner revision")
+}
+
+// 一对新宿敌的头两局同时入账,两局都要算上:聚合行还不存在时查不到就锁不住,原来两边都从 0 加起,后提交的盖掉先提交的。
+func TestGrudgeRelation_FirstTwoBattlesAtOnceBothCount(t *testing.T) {
+	s := testStore(t)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	errs := make([]error, 2)
+	var wg sync.WaitGroup
+	for i := range errs {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			_, _, errs[i] = s.ApplyJianghuDuelBattleResult(ctx, grudgeDuelEvent(990201+uint64(i), 1_000+uint64(i)), map[uint64]uint64{1001: 1, 2001: 1})
+		}()
+	}
+	wg.Wait()
+	for _, err := range errs {
+		require.NoError(t, err)
+	}
+	var wins, losses uint32
+	require.NoError(t, s.DB.QueryRowContext(ctx,
+		"SELECT wins FROM match_grudge_relation WHERE player_id=1001 AND owner_revision=1 AND peer_player_id=2001").Scan(&wins))
+	require.NoError(t, s.DB.QueryRowContext(ctx,
+		"SELECT losses FROM match_grudge_relation WHERE player_id=2001 AND owner_revision=1 AND peer_player_id=1001").Scan(&losses))
+	require.Equal(t, uint32(2), wins)
+	require.Equal(t, uint32(2), losses)
 }

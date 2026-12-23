@@ -813,11 +813,13 @@ func TestEnterScene_LoginRevokesUnqualifiedHolderAfterGrace(t *testing.T) {
 	mr.SetTime(t0.Add(unqualifiedRevokeGrace - time.Millisecond))
 	resp, err = NewEnterSceneLogic(context.Background(), sc).EnterScene(login)
 	requireHandoffRejectedUnchanged(t, sc, mr, playerID, resp, err, enterHolderReleaseZombie)
+	assert.True(t, resp.RejectedBeforePlacementOrRoute, "宽限没过,没发撤销:照常声明没写过落点")
 
 	mr.SetTime(t0.Add(unqualifiedRevokeGrace))
 	resp, err = NewEnterSceneLogic(context.Background(), sc).EnterScene(login)
 	require.NoError(t, err)
 	assert.Equal(t, constants.ErrHandoffPending, resp.ErrorCode, "撤销与否都照回 18")
+	assert.False(t, resp.RejectedBeforePlacementOrRoute, "撤销删了 location、推进了 owner_epoch:不能声明没写过")
 	assert.Len(t, requested(), 3, "撤销之前照常请过一次释放")
 	assert.False(t, mr.Exists(getPlayerLocationKey(playerID)))
 	assert.Equal(t, "4", leaveCasValue(t, mr, ownerepoch.OwnerEpochKey(playerID)))

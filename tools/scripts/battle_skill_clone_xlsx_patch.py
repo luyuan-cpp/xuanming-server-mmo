@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import openpyxl
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = REPO_ROOT / "data"
@@ -70,6 +71,7 @@ def as_int(val) -> int:
 
 def patch_skill_xlsx() -> None:
     path = DATA_DIR / "Skill.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     col_idx, created = find_or_append_column(
@@ -129,7 +131,7 @@ def patch_skill_xlsx() -> None:
             f"Unexpected clone skill counts: general={general_count}, single={single_count}"
         )
     if created or updated > 0:
-        wb.save(path)
+        save_unless_changed(wb, path, loaded_digest)
         print(
             f"[DONE] Skill.xlsx: col={col_idx}, created={created}, updated={updated}, "
             f"general={general_count}, single={single_count}"
@@ -140,6 +142,7 @@ def patch_skill_xlsx() -> None:
 
 def upsert_rows_by_id(filename: str, rows_to_upsert: list[tuple]) -> None:
     path = DATA_DIR / filename
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     existing_row_by_id: dict[int, int] = {}
@@ -162,7 +165,7 @@ def upsert_rows_by_id(filename: str, rows_to_upsert: list[tuple]) -> None:
                 changed = True
 
     if changed:
-        wb.save(path)
+        save_unless_changed(wb, path, loaded_digest)
         print(f"[DONE] {filename}: upserted ids {[r[0] for r in rows_to_upsert]}")
     else:
         print(f"[ALREADY CURRENT] {filename}")

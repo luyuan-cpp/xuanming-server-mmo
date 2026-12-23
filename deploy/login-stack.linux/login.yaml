@@ -141,7 +141,7 @@ TableDir: "/app/data"
 # once T+1 telemetry shows the legacy_login_count is below threshold.
 # See ARCH §12 + docs/notes/todo.md #224.
 # 只关 gate 上的口令 / 第三方凭据登录;gate 上 auth_type=access_token 的
-# 会话绑定(新流程必经一步)不受影响;被关的请求在认证之前就回 kLoginUnknownError,
+# 会话绑定(新流程必经一步)不受影响;被关的请求在认证之前就回 kLoginLegacyGateLoginDisabled,
 # 见 go/login/etc/login.yaml 同名项。
 LegacyGateLoginEnabled: true
 

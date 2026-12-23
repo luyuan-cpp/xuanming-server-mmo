@@ -4802,6 +4802,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassSnapshot final : public :
     kBindDiamondBalanceFieldNumber = 25,
     kClaimablePremiumCountFieldNumber = 27,
     kRetroactivePremiumCountFieldNumber = 28,
+    kPremiumGiftPriceDiamondFieldNumber = 35,
     kActivePassIdFieldNumber = 33,
     kBookshelfFieldNumber = 34,
   };
@@ -5158,6 +5159,16 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassSnapshot final : public :
   void _internal_set_retroactive_premium_count(::uint32_t value);
 
   public:
+  // uint64 premium_gift_price_diamond = 35;
+  void clear_premium_gift_price_diamond() ;
+  [[nodiscard]] ::uint64_t premium_gift_price_diamond() const;
+  void set_premium_gift_price_diamond(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_premium_gift_price_diamond() const;
+  void _internal_set_premium_gift_price_diamond(::uint64_t value);
+
+  public:
   // uint32 active_pass_id = 33;
   void clear_active_pass_id() ;
   [[nodiscard]] ::uint32_t active_pass_id() const;
@@ -5193,7 +5204,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassSnapshot final : public :
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 32,
+      ::google::protobuf::internal::TcParseTable<5, 33,
                           2, 159,
                           7>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -5220,7 +5231,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassSnapshot final : public :
         ::google::protobuf::internal::InternalVisibility visibility,
         ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
         const TravelPassSnapshot& from_msg);
-    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::HasBits<2> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::RepeatedPtrField< ::TravelPassTierView > tiers_;
     ::google::protobuf::RepeatedPtrField<::std::string> unlocked_cosmetic_keys_;
@@ -5252,6 +5263,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassSnapshot final : public :
     ::uint64_t bind_diamond_balance_;
     ::uint32_t claimable_premium_count_;
     ::uint32_t retroactive_premium_count_;
+    ::uint64_t premium_gift_price_diamond_;
     ::uint32_t active_pass_id_;
     ::google::protobuf::RepeatedPtrField< ::TravelPassCatalogEntry > bookshelf_;
     PROTOBUF_TSAN_DECLARE_MEMBER
@@ -17317,7 +17329,7 @@ inline void TravelPassSnapshot::set_allocated_equipped_title_key(::std::string* 
 inline void TravelPassSnapshot::clear_active_pass_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.active_pass_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x40000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x80000000U);
 }
 inline ::uint32_t TravelPassSnapshot::active_pass_id() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.active_pass_id)
@@ -17325,7 +17337,7 @@ inline ::uint32_t TravelPassSnapshot::active_pass_id() const {
 }
 inline void TravelPassSnapshot::set_active_pass_id(::uint32_t value) {
   _internal_set_active_pass_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x40000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x80000000U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.active_pass_id)
 }
 inline ::uint32_t TravelPassSnapshot::_internal_active_pass_id() const {
@@ -17347,7 +17359,7 @@ inline int TravelPassSnapshot::bookshelf_size() const {
 inline void TravelPassSnapshot::clear_bookshelf() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bookshelf_.Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x80000000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000001U);
 }
 inline const ::TravelPassCatalogEntry& TravelPassSnapshot::bookshelf(int index) const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -17365,7 +17377,7 @@ inline ::TravelPassCatalogEntry* PROTOBUF_NONNULL TravelPassSnapshot::add_booksh
   ::TravelPassCatalogEntry* _add =
       _internal_mutable_bookshelf()->InternalAddWithArena(
           ::google::protobuf::MessageLite::internal_visibility(), GetArena());
-  SetHasBit(_impl_._has_bits_[0], 0x80000000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000001U);
   // @@protoc_insertion_point(field_add:TravelPassSnapshot.bookshelf)
   return _add;
 }
@@ -17376,7 +17388,7 @@ inline const ::google::protobuf::RepeatedPtrField<::TravelPassCatalogEntry>& Tra
 }
 inline ::google::protobuf::RepeatedPtrField<::TravelPassCatalogEntry>* PROTOBUF_NONNULL
 TravelPassSnapshot::mutable_bookshelf() ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x80000000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000001U);
   // @@protoc_insertion_point(field_mutable_list:TravelPassSnapshot.bookshelf)
   ::google::protobuf::internal::TSanWrite(&_impl_);
   return _internal_mutable_bookshelf();
@@ -17390,6 +17402,30 @@ inline ::google::protobuf::RepeatedPtrField<::TravelPassCatalogEntry>* PROTOBUF_
 TravelPassSnapshot::_internal_mutable_bookshelf() {
   ::google::protobuf::internal::TSanRead(&_impl_);
   return &_impl_.bookshelf_;
+}
+
+// uint64 premium_gift_price_diamond = 35;
+inline void TravelPassSnapshot::clear_premium_gift_price_diamond() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.premium_gift_price_diamond_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x40000000U);
+}
+inline ::uint64_t TravelPassSnapshot::premium_gift_price_diamond() const {
+  // @@protoc_insertion_point(field_get:TravelPassSnapshot.premium_gift_price_diamond)
+  return _internal_premium_gift_price_diamond();
+}
+inline void TravelPassSnapshot::set_premium_gift_price_diamond(::uint64_t value) {
+  _internal_set_premium_gift_price_diamond(value);
+  SetHasBit(_impl_._has_bits_[0], 0x40000000U);
+  // @@protoc_insertion_point(field_set:TravelPassSnapshot.premium_gift_price_diamond)
+}
+inline ::uint64_t TravelPassSnapshot::_internal_premium_gift_price_diamond() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.premium_gift_price_diamond_;
+}
+inline void TravelPassSnapshot::_internal_set_premium_gift_price_diamond(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.premium_gift_price_diamond_ = value;
 }
 
 // -------------------------------------------------------------------

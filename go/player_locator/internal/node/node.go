@@ -78,8 +78,8 @@ func NewNode(nodeType uint32, ip string, port uint32, opts ...Option) (*Node, er
 		opt(&o)
 	}
 
-	// keepalive:续租流、热关停 watch 与会话对账都走这个客户端,不能卡在半开连接上(etcdwatch 包注释,R1)。
-	client, err := clientv3.New(etcdwatch.WithKeepAlive(clientv3.Config{
+	// WithFailover:续租流、热关停 watch 与会话对账都走这个客户端,不能卡在坏掉的 etcd 成员上(etcdwatch 包注释,R1)。
+	client, err := clientv3.New(etcdwatch.WithFailover(clientv3.Config{
 		Endpoints:   cfg.Registry.Etcd.Hosts,
 		DialTimeout: cfg.Registry.Etcd.DialTimeout,
 	}))

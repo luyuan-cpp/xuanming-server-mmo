@@ -624,7 +624,7 @@ function Get-ClientEntryRequireClientEndpoint {
 	  a. 构造期 InitClientEndpoint:Agones Fetch 总预算 60s
 	     (agones_client_endpoint_source.h ClientEndpointSourceOptions.totalBudget,单调时钟截止)。
 	  b. 读表 + etcd 注册 + 端口 CAS 退避:K8s 上未实测,留 20s 余量。Agones Pod restartPolicy Never,
-	     重建即换 PodIP,不会撞同 IP 旧注册的 180s 租约。
+	     重建即换 PodIP,不会撞同 IP 旧注册的租约。
 	  c. SetAfterStart 才启动 lifecycle worker,先跑完 RunInitialReady 才发 /health:
 	     30 次、退避 200ms 翻倍封顶 2s,合计约 53s(sidecar 立即拒连的口径;sidecar 可连却不响应时它自己
 	     也收不到 /health,判 Unhealthy 替换正是期望行为)。
@@ -2701,7 +2701,7 @@ function Get-GateObsoleteResources {
 	if ($ClientEntryMode -eq 'external') {
 		$items += New-ClientEntryObsoleteItem -Kind 'deployment' -Name 'gate' -KicksPlayers $true `
 			-CurrentShape 'deployment gate' -KeepHint '-ClientEntryMode podip' `
-			-Reason 'gate 从 Deployment 切到 StatefulSet(-ClientEntryMode external):旧 Deployment 上的玩家全部断线,需要重新登录。'
+			-Reason 'gate switches from a Deployment to a StatefulSet (-ClientEntryMode external): every player on the old Deployment is disconnected and has to log in again.'
 		$items += New-ClientEntryObsoleteItem -Kind 'service' -Name $contract.GateEntryServiceName `
 			-Reason 'In external mode, per-ordinal Services replace the single gate-entry (D90); removing leftovers.'
 		return ,$items
@@ -2709,7 +2709,7 @@ function Get-GateObsoleteResources {
 
 	$items += New-ClientEntryObsoleteItem -Kind 'statefulset' -Name 'gate' -KicksPlayers $true `
 		-CurrentShape 'statefulset gate' -KeepHint '-ClientEntryMode external' `
-		-Reason 'gate 从 StatefulSet 切回 Deployment(-ClientEntryMode podip):StatefulSet 上的玩家全部断线,需要重新登录。'
+		-Reason 'gate switches back from a StatefulSet to a Deployment (-ClientEntryMode podip): every player on the StatefulSet is disconnected and has to log in again.'
 	$items += New-ClientEntryObsoleteItem -Kind 'service' -Selector $contract.GateOrdinalLabelKey `
 		-Reason 'podip mode has no per-ordinal Services; removing leftovers to release nodePorts.'
 	$items += New-ClientEntryObsoleteItem -Kind 'service' -Name $contract.GateHeadlessServiceName `
@@ -2738,19 +2738,19 @@ function Get-BattleObsoleteResources {
 		return ,@(
 			(New-ClientEntryObsoleteItem -Kind 'deployment' -Name 'battle' -KicksPlayers $true `
 				-CurrentShape 'deployment battle' -KeepHint '-BattleOrchestrator deployment' `
-				-Reason 'battle 从 Deployment 切到 Agones Fleet:旧 Deployment 上在打的战斗全部作废(先公告,ingress_final §6 第 2 批)。'),
+				-Reason 'battle switches from a Deployment to an Agones Fleet: every battle in progress on the old Deployment is voided (announce it first, see ingress_final section 6, batch 2).'),
 			(New-ClientEntryObsoleteItem -Kind 'deployment' -Name 'battle-canary' -KicksPlayers $true `
 				-CurrentShape 'deployment battle-canary' -KeepHint '-BattleOrchestrator deployment' `
-				-Reason '金丝雀 battle 池随 battle 从 Deployment 切到 Agones Fleet:旧 Deployment 上在打的金丝雀局全部作废。')
+				-Reason 'the canary battle pool switches from a Deployment to an Agones Fleet together with battle: every canary battle in progress on the old Deployment is voided.')
 		)
 	}
 	return ,@(
 		(New-ClientEntryObsoleteItem -Kind $contract.AgonesFleetResource -Name 'battle' -ApiGroup $contract.AgonesApiGroup -KicksPlayers $true `
 			-CurrentShape 'fleet battle' -KeepHint '-BattleOrchestrator agones' `
-			-Reason 'battle 从 Agones Fleet 切回 Deployment:Fleet 上在打的战斗全部作废。'),
+			-Reason 'battle switches back from an Agones Fleet to a Deployment: every battle in progress on the Fleet is voided.'),
 		(New-ClientEntryObsoleteItem -Kind $contract.AgonesFleetResource -Name 'battle-canary' -ApiGroup $contract.AgonesApiGroup -KicksPlayers $true `
 			-CurrentShape 'fleet battle-canary' -KeepHint '-BattleOrchestrator agones' `
-			-Reason '金丝雀 battle 池随 battle 从 Agones Fleet 切回 Deployment:Fleet 上在打的金丝雀局全部作废。')
+			-Reason 'the canary battle pool switches back from an Agones Fleet to a Deployment together with battle: every canary battle in progress on the Fleet is voided.')
 	)
 }
 
@@ -2969,15 +2969,15 @@ function ConvertFrom-LoginAuthProvidersYaml {
 		return [pscustomobject]@{ Present = $false; Providers = $providers; Errors = [string[]]@() }
 	}
 	if ($headerIndexes.Count -gt 1) {
-		$errors.Add("顶格 AuthProviders 出现 $($headerIndexes.Count) 次")
+		$errors.Add("top-level AuthProviders appears $($headerIndexes.Count) times")
 	}
 	foreach ($headerIndex in $headerIndexes) {
 		if ($lines[$headerIndex] -cnotmatch '^AuthProviders[ \t]*:') {
-			$errors.Add("第 $($headerIndex + 1) 行:顶格键 AuthProviders 的大小写或引号不是生成器的写法(login 读配置不区分大小写,照样生效)")
+			$errors.Add("line $($headerIndex + 1): the top-level key AuthProviders is not spelled the way the generator writes it (login reads keys case-insensitively, so it still takes effect)")
 		}
 	}
 	if ($lines[$headerIndexes[0]] -notmatch '^["'']?AuthProviders["'']?[ \t]*:[ \t]*(#.*)?\z') {
-		$errors.Add("第 $($headerIndexes[0] + 1) 行:AuthProviders 不是块映射(同一行带了值或 flow 写法)")
+		$errors.Add("line $($headerIndexes[0] + 1): AuthProviders is not a block mapping (it has a value or a flow mapping on the same line)")
 	}
 
 	$current = $null
@@ -2989,13 +2989,13 @@ function ConvertFrom-LoginAuthProvidersYaml {
 		if ($line -cmatch '^[ \t]*(#.*)?\z') { continue }
 		if ($line -cmatch '^[^ \t]') { break }
 		if ($line -cmatch '^ *\t') {
-			$errors.Add("第 $lineNo 行:制表符缩进")
+			$errors.Add("line ${lineNo}: tab indentation")
 			continue
 		}
 		if ($line -cmatch '^  (?<name>[A-Za-z0-9_]+)[ \t]*:[ \t]*(#.*)?\z') {
 			$currentName = $Matches['name']
 			if ($providers.Contains($currentName)) {
-				$errors.Add("第 $lineNo 行:AuthProviders.$currentName 出现多次")
+				$errors.Add("line ${lineNo}: AuthProviders.$currentName appears more than once")
 				$current = $null
 				continue
 			}
@@ -3008,26 +3008,26 @@ function ConvertFrom-LoginAuthProvidersYaml {
 			$key = $Matches['key']
 			$raw = $Matches['raw']
 			if ($null -eq $current) {
-				$errors.Add("第 $lineNo 行:键 $key 不在任何可识别的 provider 下")
+				$errors.Add("line ${lineNo}: key $key is not under any recognised provider")
 				continue
 			}
 			if (-not $seenKeys.Add($key)) {
-				$errors.Add("第 $lineNo 行:AuthProviders.$currentName.$key 出现多次")
+				$errors.Add("line ${lineNo}: AuthProviders.$currentName.$key appears more than once")
 				continue
 			}
 			$value = ConvertFrom-ClientEntryYamlScalar -Raw $raw
 			if ($null -eq $value) {
-				$errors.Add("第 $lineNo 行:AuthProviders.$currentName.$key 的值认不出(带转义的引号串、跨行或 flow 写法)")
+				$errors.Add("line ${lineNo}: the value of AuthProviders.$currentName.$key cannot be read (a quoted string with escapes, a multi-line value or flow style)")
 				continue
 			}
 			switch -CaseSensitive ($key) {
 				'AppId' {
 					$current.AppId = $value
-					if ($seenKeys.Contains('ClientId')) { $errors.Add("第 $lineNo 行:AuthProviders.$currentName 同时写了 AppId 与 ClientId") }
+					if ($seenKeys.Contains('ClientId')) { $errors.Add("line ${lineNo}: AuthProviders.$currentName has both AppId and ClientId") }
 				}
 				'ClientId' {
 					$current.ClientId = $value
-					if ($seenKeys.Contains('AppId')) { $errors.Add("第 $lineNo 行:AuthProviders.$currentName 同时写了 AppId 与 ClientId") }
+					if ($seenKeys.Contains('AppId')) { $errors.Add("line ${lineNo}: AuthProviders.$currentName has both AppId and ClientId") }
 				}
 				'Endpoint' { $current.Endpoint = $value }
 				'TeamId' { $current.TeamId = $value }
@@ -3044,14 +3044,14 @@ function ConvertFrom-LoginAuthProvidersYaml {
 						$current.RequireUnionId = ($Matches['b'] -ieq 'true')
 					}
 					else {
-						$errors.Add("第 $lineNo 行:AuthProviders.$currentName.RequireUnionId 不是裸 true / false")
+						$errors.Add("line ${lineNo}: AuthProviders.$currentName.RequireUnionId is not a bare true / false")
 					}
 				}
 				default { $current.OtherKeys.Add($key) }
 			}
 			continue
 		}
-		$errors.Add("第 $lineNo 行:AuthProviders 段里的形状认不出(只认两格缩进的 provider 名与四格缩进的键)")
+		$errors.Add("line ${lineNo}: unrecognised shape inside AuthProviders (only two-space indented provider names and four-space indented keys are understood)")
 	}
 	return [pscustomobject]@{ Present = $true; Providers = $providers; Errors = [string[]]$errors.ToArray() }
 }
@@ -3081,7 +3081,7 @@ function ConvertFrom-LoginAuthProvidersYaml {
 	KeepArgs:按线上现状「要保持就照传」的参数串(只含生成器生成的四个 provider;线上一个都没有时为空串)。值只在落进安全字符集时回显
 	(AppId 为 [A-Za-z0-9_.-];Endpoint 为 http(s)://主机[:端口][/路径],与 k8s_deploy.ps1 参数门禁同一形状;Apple 段的 TeamId / KeyId
 	为 10 位 [A-Z0-9],照传串里是 -LoginAppleTeamId / -LoginAppleKeyId;Passport 段的 Issuer 与参数门禁对它的形状相同、AdminClientId 同 AppId 的
-	字符集,照传串里是 -LoginPassportIssuer / -LoginPassportAdminClientId),否则写 <见 ConfigMap>,
+	字符集,照传串里是 -LoginPassportIssuer / -LoginPassportAdminClientId),否则写 <see ConfigMap>,
 	不把手改进去的任意文本打进日志,也不让人照抄形状不对的值。只比字符集与形状:端口范围(1–65535)与「非 dev 档不收 http://」
 	这两项不在这里复查,照抄后由下一次部署的参数门禁(Get-LoginAuthProviderParamErrors)在写操作之前报出。
 	文本里不会有密钥:本函数拿不到 Secret 的值。「确认要改」的开关名由调用方拼在结尾。
@@ -3126,20 +3126,20 @@ function Get-LoginAuthProviderDrift {
 	elseif ($null -ne $liveProviders) { $liveProviderNames = @($liveProviders.PSObject.Properties | ForEach-Object { $_.Name }) }
 	$liveErrors = @(@(Get-ClientEntryMember -Object $Live -Path 'Errors') | Where-Object { -not [string]::IsNullOrEmpty($_) })
 	if (@($liveErrors).Count -gt 0) {
-		$drifts.Add("线上 login ConfigMap 的 AuthProviders 段认不出($(@($liveErrors) -join ';')),判不出本次会不会关掉或改掉第三方登录")
+		$drifts.Add("the AuthProviders section of the live login ConfigMap cannot be read ($(@($liveErrors) -join '; ')), so it is unknown whether this deployment turns third-party login off or changes it")
 	}
 
-	# CloseTail:关掉这个 provider 时部署还会顺带做的事,拼在「随新 Pod 关闭」后面。小游戏两段的 AppSecret 各有一个单键 Secret
+	# CloseTail:关掉这个 provider 时部署还会顺带做的事,拼在「turned off as new Pods come up」后面。小游戏两段的 AppSecret 各有一个单键 Secret
 	# (k8s_deploy.ps1 的工作负载密钥目录),关掉时一并删;这里不写它们的 Secret 名,不和那张表多出一处要逐字相等的约定。
 	# IdKey / OtherIdKey:这个 provider 的标识键与另一种(写错了种类)。AllowParam 为空 = 没有 RequireUnionId 这一项(Apple / Google / Passport)。
 	$wanted = @(
-		[pscustomobject]@{ Name = 'WeChat'; IdKey = 'AppId'; OtherIdKey = 'ClientId'; Param = '-LoginWeChatAppId'; EndpointParam = '-LoginWeChatEndpoint'; AllowParam = '-LoginWeChatAllowOpenId'; AppId = $WeChatAppId; Endpoint = $WeChatEndpoint; AllowOpenId = $WeChatAllowOpenId; CloseTail = ",并删除 Secret $secretName" }
+		[pscustomobject]@{ Name = 'WeChat'; IdKey = 'AppId'; OtherIdKey = 'ClientId'; Param = '-LoginWeChatAppId'; EndpointParam = '-LoginWeChatEndpoint'; AllowParam = '-LoginWeChatAllowOpenId'; AppId = $WeChatAppId; Endpoint = $WeChatEndpoint; AllowOpenId = $WeChatAllowOpenId; CloseTail = ", and Secret $secretName is deleted" }
 		[pscustomobject]@{ Name = 'QQ'; IdKey = 'AppId'; OtherIdKey = 'ClientId'; Param = '-LoginQQAppId'; EndpointParam = '-LoginQQEndpoint'; AllowParam = '-LoginQQAllowOpenId'; AppId = $QQAppId; Endpoint = $QQEndpoint; AllowOpenId = $QQAllowOpenId; CloseTail = '' }
-		[pscustomobject]@{ Name = 'WeChatMiniGame'; IdKey = 'AppId'; OtherIdKey = 'ClientId'; Param = '-LoginWeChatMiniGameAppId'; EndpointParam = '-LoginWeChatMiniGameEndpoint'; AllowParam = '-LoginWeChatMiniGameAllowOpenId'; AppId = $WeChatMiniGameAppId; Endpoint = $WeChatMiniGameEndpoint; AllowOpenId = $WeChatMiniGameAllowOpenId; CloseTail = ',并删除它的 AppSecret Secret' }
-		[pscustomobject]@{ Name = 'DouyinMiniGame'; IdKey = 'AppId'; OtherIdKey = 'ClientId'; Param = '-LoginDouyinMiniGameAppId'; EndpointParam = '-LoginDouyinMiniGameEndpoint'; AllowParam = '-LoginDouyinMiniGameAllowOpenId'; AppId = $DouyinMiniGameAppId; Endpoint = $DouyinMiniGameEndpoint; AllowOpenId = $DouyinMiniGameAllowOpenId; CloseTail = ',并删除它的 AppSecret Secret' }
+		[pscustomobject]@{ Name = 'WeChatMiniGame'; IdKey = 'AppId'; OtherIdKey = 'ClientId'; Param = '-LoginWeChatMiniGameAppId'; EndpointParam = '-LoginWeChatMiniGameEndpoint'; AllowParam = '-LoginWeChatMiniGameAllowOpenId'; AppId = $WeChatMiniGameAppId; Endpoint = $WeChatMiniGameEndpoint; AllowOpenId = $WeChatMiniGameAllowOpenId; CloseTail = ', and its AppSecret Secret is deleted' }
+		[pscustomobject]@{ Name = 'DouyinMiniGame'; IdKey = 'AppId'; OtherIdKey = 'ClientId'; Param = '-LoginDouyinMiniGameAppId'; EndpointParam = '-LoginDouyinMiniGameEndpoint'; AllowParam = '-LoginDouyinMiniGameAllowOpenId'; AppId = $DouyinMiniGameAppId; Endpoint = $DouyinMiniGameEndpoint; AllowOpenId = $DouyinMiniGameAllowOpenId; CloseTail = ', and its AppSecret Secret is deleted' }
 		[pscustomobject]@{ Name = 'Apple'; IdKey = 'ClientId'; OtherIdKey = 'AppId'; Param = '-LoginAppleClientId'; EndpointParam = '-LoginAppleEndpoint'; AllowParam = ''; AppId = $AppleClientId; Endpoint = $AppleEndpoint; AllowOpenId = $false; CloseTail = '' }
 		[pscustomobject]@{ Name = 'Google'; IdKey = 'ClientId'; OtherIdKey = 'AppId'; Param = '-LoginGoogleClientId'; EndpointParam = '-LoginGoogleEndpoint'; AllowParam = ''; AppId = $GoogleClientId; Endpoint = $GoogleEndpoint; AllowOpenId = $false; CloseTail = '' }
-		[pscustomobject]@{ Name = 'Passport'; IdKey = 'ClientId'; OtherIdKey = 'AppId'; Param = '-LoginPassportClientId'; EndpointParam = '-LoginPassportEndpoint'; AllowParam = ''; AppId = $PassportClientId; Endpoint = $PassportEndpoint; AllowOpenId = $false; CloseTail = ',并删除它的管理凭据 Secret' }
+		[pscustomobject]@{ Name = 'Passport'; IdKey = 'ClientId'; OtherIdKey = 'AppId'; Param = '-LoginPassportClientId'; EndpointParam = '-LoginPassportEndpoint'; AllowParam = ''; AppId = $PassportClientId; Endpoint = $PassportEndpoint; AllowOpenId = $false; CloseTail = ', and its admin credential Secret is deleted' }
 	)
 	foreach ($w in $wanted) {
 		$live = Get-ClientEntryMember -Object $liveProviders -Path $w.Name
@@ -3180,19 +3180,19 @@ function Get-LoginAuthProviderDrift {
 			foreach ($key in @($livePassport.Keys)) { if ($livePassport[$key] -ne '') { $liveOtherKeys += $key } }
 		}
 
-		$shownAppId = if ($liveAppId -cmatch '^[A-Za-z0-9_.-]+\z') { $liveAppId } else { '<见 ConfigMap>' }
+		$shownAppId = if ($liveAppId -cmatch '^[A-Za-z0-9_.-]+\z') { $liveAppId } else { '<see ConfigMap>' }
 		$keepArgs.Add("$($w.Param) $shownAppId")
 		if ($liveEndpoint -ne '') {
 			# 白名单与 k8s_deploy.ps1 Get-LoginAuthProviderParamErrors 的 Endpoint 形状同一口径(只用于决定回显与否):照传串要能原样
 			# 粘贴;形状之外的(含 shell 元字符、用户信息、查询串)一律不回显。端口范围与档位对 http:// 的限制不在这里复查(见函数说明)。
-			$shownEndpoint = if ($liveEndpoint -cmatch '^https?://[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?(?::[0-9]{1,5})?(?:/[A-Za-z0-9._~%/-]*)?\z') { $liveEndpoint } else { '<见 ConfigMap>' }
+			$shownEndpoint = if ($liveEndpoint -cmatch '^https?://[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?(?::[0-9]{1,5})?(?:/[A-Za-z0-9._~%/-]*)?\z') { $liveEndpoint } else { '<see ConfigMap>' }
 			$keepArgs.Add("$($w.EndpointParam) $shownEndpoint")
 		}
 		if ($w.AllowParam -ne '' -and -not $liveRequireUnionId) { $keepArgs.Add($w.AllowParam) }
 		if ($liveHasRevoke) {
 			foreach ($key in @($liveRevoke.Keys)) {
 				if ($liveRevoke[$key] -eq '') { continue }
-				$shownRevoke = if ($liveRevoke[$key] -cmatch '^[A-Z0-9]{10}\z') { $liveRevoke[$key] } else { '<见 ConfigMap>' }
+				$shownRevoke = if ($liveRevoke[$key] -cmatch '^[A-Z0-9]{10}\z') { $liveRevoke[$key] } else { '<see ConfigMap>' }
 				$keepArgs.Add("-LoginApple$key $shownRevoke")
 			}
 		}
@@ -3202,41 +3202,41 @@ function Get-LoginAuthProviderDrift {
 				# 白名单与 k8s_deploy.ps1 Get-LoginAuthProviderParamErrors 对这两项的形状同一口径(只用于决定回显与否):Issuer 的路径逐段非空、
 				# 不带末尾的 /,AdminClientId 同 AppId 的字符集。
 				$shape = if ($key -ceq 'Issuer') { '^https?://[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?(?::[0-9]{1,5})?(?:/[A-Za-z0-9._~%-]+)*\z' } else { '^[A-Za-z0-9_.-]+\z' }
-				$shownPassport = if ($livePassport[$key] -cmatch $shape) { $livePassport[$key] } else { '<见 ConfigMap>' }
+				$shownPassport = if ($livePassport[$key] -cmatch $shape) { $livePassport[$key] } else { '<see ConfigMap>' }
 				$keepArgs.Add("-LoginPassport$key $shownPassport")
 			}
 		}
 
 		if ([string]::IsNullOrEmpty($w.AppId)) {
-			$closeTail = if ($liveHasRevoke) { ',并删除它的私钥 Secret' } else { $w.CloseTail }
-			$drifts.Add("线上已开 AuthProviders.$($w.Name),本次没给 $($w.Param):部署后 $($w.Name) 登录随新 Pod 关闭$closeTail")
+			$closeTail = if ($liveHasRevoke) { ', and its private key Secret is deleted' } else { $w.CloseTail }
+			$drifts.Add("AuthProviders.$($w.Name) is on in the live login ConfigMap and $($w.Param) was not given: $($w.Name) login is turned off as new Pods come up$closeTail")
 			continue
 		}
 		if ($liveAppId -cne $w.AppId) {
-			$what = if ($w.IdKey -ceq 'ClientId') { '换了客户端 ID,还按旧 ID 请求令牌的客户端全部按 aud 不符被拒' } else { '换了应用号' }
-			$drifts.Add("AuthProviders.$($w.Name).$($w.IdKey) 与线上不同(本次 $($w.Param) $what)")
+			$what = if ($w.IdKey -ceq 'ClientId') { 'changed the client ID: every client that still requests tokens with the old ID is rejected on an aud mismatch' } else { 'changed the app ID' }
+			$drifts.Add("AuthProviders.$($w.Name).$($w.IdKey) differs from the live one ($($w.Param) $what)")
 		}
 		if ($liveEndpoint -cne $w.Endpoint) {
-			$change = if ($w.Endpoint -eq '') { '线上指向自定义 Endpoint(沙箱),本次没给 ' + $w.EndpointParam + ' 会改连生产地址' }
-			elseif ($liveEndpoint -eq '') { '线上走生产地址,本次 ' + $w.EndpointParam + ' 会改连自定义 Endpoint' }
-			else { '本次 ' + $w.EndpointParam + ' 与线上的自定义 Endpoint 不同' }
-			$drifts.Add("AuthProviders.$($w.Name).Endpoint:$change")
+			$change = if ($w.Endpoint -eq '') { 'the live one is a custom Endpoint (sandbox) and ' + $w.EndpointParam + ' was not given, so login switches to the production address' }
+			elseif ($liveEndpoint -eq '') { 'the live one is the production address and ' + $w.EndpointParam + ' switches login to a custom Endpoint' }
+			else { $w.EndpointParam + ' differs from the live custom Endpoint' }
+			$drifts.Add("AuthProviders.$($w.Name).Endpoint: $change")
 		}
 		$wantRequireUnionId = -not $w.AllowOpenId
 		if ($w.AllowParam -ne '' -and $liveRequireUnionId -ne $wantRequireUnionId) {
-			$change = if ($wantRequireUnionId) { "线上 RequireUnionId: false(按 openid 建账号),本次没给 $($w.AllowParam) 会翻回 true,拿不到 unionid 的玩家登录失败" }
-			else { "线上 RequireUnionId 为 true,本次 $($w.AllowParam) 会改成 false(以后接入 unionid 会把同一玩家分裂成两个账号)" }
-			$drifts.Add("AuthProviders.$($w.Name).RequireUnionId:$change")
+			$change = if ($wantRequireUnionId) { "the live value is false (accounts are created by openid) and $($w.AllowParam) was not given, so it goes back to true and players without a unionid can no longer log in" }
+			else { "the live value is true and $($w.AllowParam) changes it to false (once unionid becomes available, one player splits into two accounts)" }
+			$drifts.Add("AuthProviders.$($w.Name).RequireUnionId: $change")
 		}
 		if ($liveHasRevoke) {
 			$wantRevoke = @{ TeamId = $AppleTeamId; KeyId = $AppleKeyId }
 			if ([string]::IsNullOrEmpty($AppleTeamId) -and [string]::IsNullOrEmpty($AppleKeyId)) {
-				$drifts.Add("线上 AuthProviders.Apple 开着注销时的令牌撤销,本次没给 -LoginAppleTeamId / -LoginAppleKeyId:部署后注销的 Apple 账号不再撤销令牌(只提示手动撤销),并删除它的私钥 Secret")
+				$drifts.Add("AuthProviders.Apple revokes tokens on account deletion in the live login ConfigMap and -LoginAppleTeamId / -LoginAppleKeyId were not given: deleting an Apple account no longer revokes its token (the player is only told to revoke it by hand), and its private key Secret is deleted")
 			}
 			else {
 				foreach ($key in @($liveRevoke.Keys)) {
 					if ($liveRevoke[$key] -cne [string]$wantRevoke[$key]) {
-						$drifts.Add("AuthProviders.Apple.$key 与线上不同(本次 -LoginApple$key 换了值;Team ID、Key ID 与私钥对不上时,注销时撤销 Apple 令牌全部失败)")
+						$drifts.Add("AuthProviders.Apple.$key differs from the live one (-LoginApple$key changed: if the Team ID, the Key ID and the private key do not belong together, every Apple token revocation on account deletion fails)")
 					}
 				}
 			}
@@ -3246,12 +3246,12 @@ function Get-LoginAuthProviderDrift {
 			$wantPassport = @{ Issuer = $PassportIssuer; AdminClientId = $PassportAdminClientId }
 			foreach ($key in @($livePassport.Keys)) {
 				if ($livePassport[$key] -eq '' -or $livePassport[$key] -ceq [string]$wantPassport[$key]) { continue }
-				$what = if ($key -ceq 'Issuer') { '换了签发方,原签发方签的令牌全部按 iss 不符被拒' } else { '换了管理应用;它与注入的 ClientSecret 对不上时,注销账号删不掉通行证里的用户' }
-				$drifts.Add("AuthProviders.Passport.$key 与线上不同(本次 -LoginPassport$key $what)")
+				$what = if ($key -ceq 'Issuer') { 'changed the issuer: every token signed by the old issuer is rejected on an iss mismatch' } else { 'changed the admin application: if it does not match the injected ClientSecret, deleting an account cannot remove the user from the passport' }
+				$drifts.Add("AuthProviders.Passport.$key differs from the live one (-LoginPassport$key $what)")
 			}
 		}
 		if (@($liveOtherKeys).Count -gt 0) {
-			$drifts.Add("线上 AuthProviders.$($w.Name) 有生成器不写的键($(@($liveOtherKeys) -join ', ')),本次部署会丢掉")
+			$drifts.Add("AuthProviders.$($w.Name) in the live login ConfigMap has keys the generator does not write ($(@($liveOtherKeys) -join ', ')); this deployment drops them")
 		}
 	}
 
@@ -3259,11 +3259,11 @@ function Get-LoginAuthProviderDrift {
 	$generatedNames = @($wanted | ForEach-Object { $_.Name })
 	foreach ($name in $liveProviderNames) {
 		if ($name -in $generatedNames) { continue }
-		$drifts.Add("线上有生成器不生成的 AuthProviders.$name,本次部署会丢掉")
+		$drifts.Add("the live login ConfigMap has AuthProviders.$name, which the generator does not produce; this deployment drops it")
 	}
 
 	if ($OAuthSecretPresent -and [string]::IsNullOrEmpty($WeChatAppId) -and $null -eq (Get-ClientEntryMember -Object $liveProviders -Path 'WeChat')) {
-		$drifts.Add("namespace 里有 Secret $secretName(微信 AppSecret),login ConfigMap 却没有 AuthProviders.WeChat(像是上次部署中途失败的残留),本次没给 -LoginWeChatAppId 会删掉它")
+		$drifts.Add("the namespace has Secret $secretName (WeChat AppSecret) but the login ConfigMap has no AuthProviders.WeChat (probably left over from a deployment that failed halfway); -LoginWeChatAppId was not given, so it is deleted")
 	}
 
 	return [pscustomobject]@{ Drifts = [string[]]$drifts.ToArray(); KeepArgs = ($keepArgs -join ' ') }
@@ -3303,11 +3303,11 @@ function Get-LoginAuthProviderLiveState {
 	$document = $null
 	try { $document = $configMap.Stdout | ConvertFrom-Json -ErrorAction Stop }
 	catch {
-		return [pscustomobject]@{ ConfigMapPresent = $true; Live = (& $unreadable "configmap/$($contract.LoginConfigMapName) 的返回不是 JSON"); OAuthSecretPresent = $secretPresent }
+		return [pscustomobject]@{ ConfigMapPresent = $true; Live = (& $unreadable "configmap/$($contract.LoginConfigMapName) did not come back as JSON"); OAuthSecretPresent = $secretPresent }
 	}
 	$loginYaml = Get-ClientEntryMember -Object $document -Path 'data', $contract.LoginConfigMapKey
 	if ($null -eq $loginYaml) {
-		return [pscustomobject]@{ ConfigMapPresent = $true; Live = (& $unreadable "configmap/$($contract.LoginConfigMapName) 没有 data.$($contract.LoginConfigMapKey)"); OAuthSecretPresent = $secretPresent }
+		return [pscustomobject]@{ ConfigMapPresent = $true; Live = (& $unreadable "configmap/$($contract.LoginConfigMapName) has no data.$($contract.LoginConfigMapKey)"); OAuthSecretPresent = $secretPresent }
 	}
 	return [pscustomobject]@{ ConfigMapPresent = $true; Live = (ConvertFrom-LoginAuthProvidersYaml -LoginYaml ([string]$loginYaml)); OAuthSecretPresent = $secretPresent }
 }

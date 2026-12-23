@@ -63,9 +63,16 @@ func TestEtcYamlContractValues(t *testing.T) {
 	if c.DataServiceRpc.Etcd.Key != "dataservice.rpc" || !c.DataServiceRpc.NonBlock {
 		t.Errorf("DataServiceRpc = %+v, want Key dataservice.rpc 且 NonBlock", c.DataServiceRpc.Etcd)
 	}
-	// 新终局默认仅开启 Match 专用 Battle 类型；GM 入箱与运维面仍停用，禁止借新版配置开放旧 GM 类型。
-	if len(c.PlayerInbox.EnqueueTypes) != 1 || c.PlayerInbox.EnqueueTypes[0] != inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_BATTLE_SETTLEMENT.String() {
-		t.Errorf("EnqueueTypes = %v:默认必须精确仅有 Match 专用 Battle 类型，GM 类型仍停用", c.PlayerInbox.EnqueueTypes)
+	// 默认开 Match 专用 Battle 类型与好友赠礼的到账、退款、撤回(三者必须一起开,赠礼设计 §2.5 第 1 条、§7);
+	// GM 入箱与运维面仍停用，禁止借新版配置开放旧 GM 类型。
+	wantTypes := []string{
+		inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_BATTLE_SETTLEMENT.String(),
+		inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_COSMETIC_GIFT_CREDIT.String(),
+		inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_COSMETIC_GIFT_REFUND.String(),
+		inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_COSMETIC_GIFT_REVOKE.String(),
+	}
+	if strings.Join(c.PlayerInbox.EnqueueTypes, ",") != strings.Join(wantTypes, ",") {
+		t.Errorf("EnqueueTypes = %v, want %v:GM 类型仍停用,赠礼到账、退款与撤回一起开", c.PlayerInbox.EnqueueTypes, wantTypes)
 	}
 	if c.PlayerInbox.AdminToken != "" {
 		t.Error("仓库里的 yaml 不得带 AdminToken(口令只经 k8s Secret 注入;本地临时写了也不要提交)")
@@ -76,7 +83,7 @@ func TestEtcYamlContractValues(t *testing.T) {
 		t.Errorf("AdminTokenEnv = %q, want PLAYER_INBOX_ADMIN_TOKEN(与 k8s_deploy.ps1 的 PlayerInboxAdminTokenEnv 一致)",
 			c.PlayerInbox.AdminTokenEnv)
 	}
-	// Stat 保留方法与慢调用记录；四个内部方法的玩家、结算和签名正文必须屏蔽，GM 运维接口仍保留审计线索。
+	// Stat 保留方法与慢调用记录；五个内部方法的玩家、结算、赠礼和签名正文必须屏蔽，GM 运维接口仍保留审计线索。
 	if !c.Middlewares.Stat || c.Middlewares.StatConf.SlowThreshold <= 0 {
 		t.Errorf("Middlewares.Stat = %v SlowThreshold = %v:Stat 必须开着、慢调用阈值有效", c.Middlewares.Stat, c.Middlewares.StatConf.SlowThreshold)
 	}
@@ -84,7 +91,7 @@ func TestEtcYamlContractValues(t *testing.T) {
 	for _, m := range c.Middlewares.StatConf.IgnoreContentMethods {
 		ignored[m] = true
 	}
-	for _, m := range []string{inboxpb.PlayerInbox_FetchItems_FullMethodName, inboxpb.PlayerInbox_AckItems_FullMethodName, inboxpb.PlayerInbox_EnqueueBattleSettlement_FullMethodName, inboxpb.PlayerInbox_LookupBattleSettlement_FullMethodName} {
+	for _, m := range []string{inboxpb.PlayerInbox_FetchItems_FullMethodName, inboxpb.PlayerInbox_AckItems_FullMethodName, inboxpb.PlayerInbox_EnqueueBattleSettlement_FullMethodName, inboxpb.PlayerInbox_LookupBattleSettlement_FullMethodName, inboxpb.PlayerInbox_EnqueueCosmeticGiftCredit_FullMethodName} {
 		if !ignored[m] {
 			t.Errorf("IgnoreContentMethods 缺 %s", m)
 		}
@@ -294,6 +301,25 @@ func TestParseEnqueueTypes(t *testing.T) {
 	} {
 		if _, ok := items[typ]; !ok {
 			t.Errorf("解析结果缺 %v", typ)
+		}
+	}
+	// 好友赠礼:开了到账就必须同时开退款(被拒收的到账退不回送礼方)和撤回(付款被撤销的赠礼收不回);
+	// 三者一起开,或只开退款、撤回,都能解析。
+	if _, err := ParseEnqueueTypes([]string{"PLAYER_INBOX_MSG_COSMETIC_GIFT_CREDIT", "PLAYER_INBOX_MSG_COSMETIC_GIFT_REVOKE"}); err == nil ||
+		!strings.Contains(err.Error(), "PLAYER_INBOX_MSG_COSMETIC_GIFT_REFUND") {
+		t.Errorf("开到账不开退款应被拒绝且点名退款类型: %v", err)
+	}
+	if _, err := ParseEnqueueTypes([]string{"PLAYER_INBOX_MSG_COSMETIC_GIFT_CREDIT", "PLAYER_INBOX_MSG_COSMETIC_GIFT_REFUND"}); err == nil ||
+		!strings.Contains(err.Error(), "PLAYER_INBOX_MSG_COSMETIC_GIFT_REVOKE") {
+		t.Errorf("开到账不开撤回应被拒绝且点名撤回类型: %v", err)
+	}
+	for _, names := range [][]string{
+		{"PLAYER_INBOX_MSG_COSMETIC_GIFT_CREDIT", "PLAYER_INBOX_MSG_COSMETIC_GIFT_REFUND", "PLAYER_INBOX_MSG_COSMETIC_GIFT_REVOKE"},
+		{"PLAYER_INBOX_MSG_COSMETIC_GIFT_REFUND"},
+		{"PLAYER_INBOX_MSG_COSMETIC_GIFT_REVOKE"},
+	} {
+		if got, err := ParseEnqueueTypes(names); err != nil || len(got) != len(names) {
+			t.Errorf("ParseEnqueueTypes(%v) = %v, %v", names, got, err)
 		}
 	}
 }

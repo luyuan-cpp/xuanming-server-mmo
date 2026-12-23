@@ -58,7 +58,7 @@ const guildPushPoint = "guild.push"
 var guildPushTotal = metric.NewCounterVec(&metric.CounterVecOpts{
 	Namespace: "guild",
 	Name:      "push_total",
-	Help:      "NotifyGuildChanged 推送结果,按收件人计数。outcome: ok / offline / error / session_error。",
+	Help:      "NotifyGuildChanged push results counted per recipient, by kind and outcome (ok|offline|error|session_error).",
 	Labels:    []string{"kind", "outcome"},
 })
 
@@ -367,6 +367,8 @@ func changeKindLabel(kind pb.GuildChangeKind) string {
 		return "war_bounty_escrow_failed"
 	case pb.GuildChangeKind_GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DELIVERED:
 		return "war_credit_not_delivered"
+	case pb.GuildChangeKind_GUILD_CHANGE_KIND_EMBLEM_UNLOCK_REFUNDING:
+		return "emblem_unlock_refunding"
 	default:
 		return "other"
 	}

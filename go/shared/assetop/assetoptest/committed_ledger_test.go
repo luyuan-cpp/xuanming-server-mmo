@@ -104,11 +104,11 @@ func (a *committingApplier) Do(_ context.Context, _ assetop.RPC, req *assetpb.As
 // singleRowStore 只够 ProcessOne 走完:终结回本次终结成功,其余不会被调用。
 type singleRowStore struct{ op assetop.Op }
 
-func (s *singleRowStore) ListDue(context.Context, uint64, int) ([]uint64, error) {
-	return []uint64{s.op.OpID}, nil
+func (s *singleRowStore) ListDue(context.Context, uint64, int) ([]assetop.OpKey, error) {
+	return []assetop.OpKey{{OpID: s.op.OpID, PlayerID: s.op.PlayerID}}, nil
 }
 
-func (s *singleRowStore) Claim(context.Context, uint64, uint64, uint64, uint64, uint64) (assetop.Op, bool, error) {
+func (s *singleRowStore) Claim(context.Context, assetop.OpKey, uint64, uint64, uint64, uint64) (assetop.Op, bool, error) {
 	return s.op, true, nil
 }
 

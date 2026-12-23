@@ -154,6 +154,10 @@ type Violation struct {
 	Note   string
 }
 
+// avgRowMinRows 是判平均行宽所需的最少行数。InnoDB 的表最少占一页(16 KB),只有几行时 AVG_ROW_LENGTH 是页大小除以行数,
+// 不是行宽:2026-12-17 本机的 player_inbox_stream 只有一行,报成 16384 字节、超出 2048 的预算。满 100 行后这部分误差不到 170 字节。
+const avgRowMinRows = 100
+
 // Check 执行一轮表级估算巡检（information_schema.TABLES，不锁表、不扫数据、永不阻断业务）。
 func (g *Guard) Check(ctx context.Context) Result {
 	registerMetrics()
@@ -204,7 +208,9 @@ func (g *Guard) Check(ctx context.Context) Result {
 		}
 		check("rows", s.rows, b.MaxRows)
 		check("bytes", s.bytes, b.MaxBytes)
-		check("avg_row_bytes", s.avgRow, b.MaxAvgRowBytes)
+		if s.rows >= avgRowMinRows {
+			check("avg_row_bytes", s.avgRow, b.MaxAvgRowBytes)
+		}
 	}
 	return res
 }

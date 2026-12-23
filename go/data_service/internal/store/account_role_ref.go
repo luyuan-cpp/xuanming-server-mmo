@@ -539,13 +539,14 @@ func (st *sqlDirectorySteps) scanHeldRefs(ctx context.Context, limit int) ([]rol
 	return out, nil
 }
 
-// countHeldRefs 数各账号片标了保留的 PENDING 合计多少条。只扫索引上 (state, held_ms>0) 那一段,保留的 ref 只在恢复点错开这类事故里才有。
+// countHeldRefs 数各账号片标了保留的 PENDING 合计多少条,每片至多 backlogCountRowsPerShard。只扫索引上 (state, held_ms>0) 那一段,
+// 保留的 ref 只在恢复点错开这类事故里才有。
 // 任何一片读失败整次报错,不回半个数:半个数会让告警以为积压在减少。
 func (st *sqlDirectorySteps) countHeldRefs(ctx context.Context) (int, error) {
 	total := 0
 	for _, db := range st.shards.pools {
 		var n int
-		if err := db.QueryRowContext(ctx, "SELECT COUNT(*) FROM account_role_ref WHERE state=? AND held_ms>0", refStatePending).Scan(&n); err != nil {
+		if err := db.QueryRowContext(ctx, "SELECT COUNT(*) FROM (SELECT 1 FROM account_role_ref WHERE state=? AND held_ms>0 LIMIT ?) AS held", refStatePending, backlogCountRowsPerShard).Scan(&n); err != nil {
 			return 0, err
 		}
 		total += n

@@ -26,8 +26,11 @@ import (
 //   - 所有事务都是 READ COMMITTED,经 assetop.WithTxRetryConfig 执行,并**显式注入**可重试判定
 //     (1213 / 1205 / 9007,authoritysql.IsRetryableTxError)—— IsRetryable 为 nil 时一次都不重试(assetop/seq.go)。
 //     RC 的理由同 assetop/seq.go:TiDB 悲观事务没有间隙锁;锁内的普通读必须看得见前一个持锁者已提交的行。
-//   - 锁顺序固定:角色护栏副本行→流行→条目主键→审计行插入 / 退款发件行插入(gift_refund.go)。入场原件在事务外向目录核,事务里不调 RPC。
+//   - 锁顺序固定:角色护栏副本行→流行→条目主键→审计行插入 / 退款发件行插入(gift_refund.go)/ 赠礼台账行插入(gift_ledger.go)。
+//     入场原件在事务外向目录核,事务里不调 RPC。
 //     条目行一律先普通读、再按主键条件写,**不做**二级索引上的加锁读(二级索引加锁读与主键 CAS 加锁顺序相反会成环)。
+//     例外两处:冻结准备的挂起判定(RolePending)加锁读一行,那时已持副本行锁,同一名玩家的别的事务都等在外面;
+//     终态载荷置空(ClearTerminalPayloads)不过护栏,但只写终态行,主键条件写只写 PENDING 行。各事务的取锁表见设计 §10。
 //   - 角色冻结(PrepareRoleFreeze)与所有域内变更共用同一行副本锁；原账号/owner_revision持久在条目，旧空原件不修复。
 //   - Redis 读只在事务外进行,不在持有行锁时等待 Redis。
 //
@@ -145,15 +148,20 @@ const (
 	itemPK   = "`shard` = ? AND `player_id` = ? AND `domain` = ? AND `seq` = ?"
 )
 
-// VerifySchema verifies at startup that the three player_inbox tables and their core columns
+// VerifySchema verifies at startup that the five player_inbox tables and their core columns
 // exist before serving traffic (ported fail-fast pattern from xuanming-server/pkg/mysqlx/schema.go).
 func VerifySchema(ctx context.Context, db *sql.DB) error {
 	const hint = "player_inbox -migrate"
-	if err := authoritysql.CheckTables(ctx, db, hint, streamTable, itemTable, auditTable, giftRefundTable); err != nil {
+	if err := authoritysql.CheckTables(ctx, db, hint, streamTable, itemTable, auditTable, giftRefundTable, giftLedgerTable); err != nil {
 		return err
 	}
 	if err := authoritysql.CheckColumns(ctx, db, hint, giftRefundTable,
 		"shard", "sender_player_id", "gift_id", "issued_at_ms", "next_attempt_ms",
+	); err != nil {
+		return err
+	}
+	if err := authoritysql.CheckColumns(ctx, db, hint, giftLedgerTable,
+		"shard", "sender_player_id", "gift_id", "revoke_state", "revoke_request_id", "revoke_due_ms",
 	); err != nil {
 		return err
 	}

@@ -318,7 +318,7 @@ dispatcher 那一侧同日加了每拍放行上限,见下文「Dispatcher Loop�
 
 - `GateTokenPayload` 加字段 7 `account_digest`:持票账号的摘要(`loginqueue.TicketAccountDigest`:SHA-256(`"gate-ticket-account|" + 账号`)取前 16 字节)。签票的入口都带账号:快速通道(第 3、6 步)、免排队重连(第 5 步)、排队取票(第 1 步与 `QueryQueueStatus`:账号是 meta 的 `account` 字段,在取放行槽的同一段 `lookupScript` 里读出)、gate 排空迁移(选角界面的连接取它登录的账号;游戏中的连接照旧按 player_id 绑)。
 - gate 验签通过后把摘要原样存进会话(`SessionInfo.ticketAccountDigest`),经 `SessionDetails` 字段 11 `ticket_account_digest` 带给 login,gate 自己不比对。
-- login 的 `Login`(经 gate 转发的那一条)认证出账号之后、抢账号锁之前比对(`loginqueue.TicketIssuedTo`):不符回 `kLoginUnknownError`,什么都不写,打一行 ERROR `Login rejected: the gate ticket of this connection was issued to another account`。每次 Login 都比对,同一条连接换账号再登也拦得住。
+- login 的 `Login`(经 gate 转发的那一条)认证出账号之后、抢账号锁之前比对(`loginqueue.TicketIssuedTo`):不符回 `kLoginGateTicketAccountMismatch`(不标 fault:只有改过的客户端会走到这里;2026-12-18 前回 fault=1 的 `kLoginUnknownError`,见 [tip-code-axis.md](./tip-code-axis.md) §2.11),什么都不写,打一行 ERROR `Login rejected: the gate ticket of this connection was issued to another account`。每次 Login 都比对,同一条连接换账号再登也拦得住。
 - 排队取票时 meta 必须还在:放行槽在、meta 却不在(或不是 hash)时回 EXPIRED(`meta_gone`),放行槽已被取走、不再给票。此前这种情况照样签票,只是不改占位;现在照签的话签出来的是不绑账号的票。正常到不了这里(要 meta 在放行之后的 `AdmitTTL` 之内过期、token 索引还在),到了客户端重新入队,占位留到放行时的分数到期。
 
 **为什么这样做,不用别的做法。**

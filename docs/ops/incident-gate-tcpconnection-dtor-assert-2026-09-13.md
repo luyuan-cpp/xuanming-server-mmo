@@ -210,11 +210,11 @@ MSBuild <proj>.vcxproj /t:ClCompile /p:Configuration=Debug /p:Platform=x64 /p:Bu
 > ```
 > 节点依赖的 `zlibd.dll` 等 gRPC/protobuf 调试期 DLL **只存在于 `third_party/grpc/install_vs2026_dbg/bin`,不在 `bin/`**。这与 §6.5 里测试跑不起来的那条是**同一个根因**(同一个 DLL、同一个目录、同一个静默 `0xC0000135` signature)。
 >
-> 顺带排除两个当时看着很像的假线索,免得下次重走弯路:① 与日志级别无关(把 `LogLevel` 改回 2 后照样起不来);② 与 etcd 残键无关 —— `cpp-node-stop` 是 `Stop-Process -Force` 硬杀、不吊销租约,旧键会按 `NodeTTLSeconds: 180` 滞留三分钟,理论上会触发 node-id 抢占 FATAL,但等到残键自然过期后节点**依旧**起不来。真凶自始至终只有 PATH。
+> 顺带排除两个当时看着很像的假线索,免得下次重走弯路:① 与日志级别无关(把 `LogLevel` 改回 2 后照样起不来);② 与 etcd 残键无关 —— `cpp-node-stop` 是 `Stop-Process -Force` 硬杀、不吊销租约(2026-12-11 起已改为先发 Ctrl+C 让节点正常退出、自己撤销租约,硬杀要加 `cpp_nodes.ps1 -Command stop -ForceStop`,见 [incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md](incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md) §7.9),旧键会按 `NodeTTLSeconds: 180` 滞留三分钟,理论上会触发 node-id 抢占 FATAL,但等到残键自然过期后节点**依旧**起不来。真凶自始至终只有 PATH。
 
 **复现原缺陷的最小步骤**(修复前必崩,修复后必不崩)。
 
-> ⚠️ **本节步骤已于 09-13 修正,早先写的"`cpp-node-stop` 停掉节点"复现不出来。** `cpp_nodes.ps1` 的 `Invoke-Stop` 执行的是 `Stop-Process -Id $procId -Force`,即 TerminateProcess 硬杀:进程瞬间消失,不执行任何优雅停机逻辑。gate 侧随即从 **socket 断开**感知到对端消失,走 `handleClose()` → `setState(kDisconnected)` → `closeCallback_` → `TcpClient::removeConnection` → `connectDestroyed`。这条路**会**把状态正确置为 `kDisconnected`,此后再销毁 `RpcClient` 完全无害 —— 因此硬杀节点撞不出这个缺陷。
+> ⚠️ **本节步骤已于 09-13 修正,早先写的"`cpp-node-stop` 停掉节点"复现不出来。**(2026-12-18 注:下面说的是 09-13 时的脚本;2026-12-11 起 `cpp-node-stop` 先发 Ctrl+C,要硬杀用 `cpp_nodes.ps1 -Command stop -ForceStop`。)`cpp_nodes.ps1` 的 `Invoke-Stop` 执行的是 `Stop-Process -Id $procId -Force`,即 TerminateProcess 硬杀:进程瞬间消失,不执行任何优雅停机逻辑。gate 侧随即从 **socket 断开**感知到对端消失,走 `handleClose()` → `setState(kDisconnected)` → `closeCallback_` → `TcpClient::removeConnection` → `connectDestroyed`。这条路**会**把状态正确置为 `kDisconnected`,此后再销毁 `RpcClient` 完全无害 —— 因此硬杀节点撞不出这个缺陷。
 >
 > 崩溃窗口的成立条件是:**实体销毁发生在 TCP 连接仍为 `kConnected` 时**。而销毁的触发源与 socket 无关 —— 它来自 **etcd watch 的 DELETE 事件**:`etcd_service.cpp:384` `HandleDeleteEvent(event.kv().key(), event.prev_kv().value())` → `:340` → `Node::HandleServiceNodeStop`(`node.cpp:1180`)→ 按 uuid 扫描 → `DestroyEntity` → `~RpcClient` → `~GameChannel`(先释放自己那份引用)→ `~TcpClient`。节点键是租约绑定的(`RequestNodeLease` + keepalive,无显式 delete-on-shutdown),所以键消失的正常路径是**租约到期**。要在连接仍活着时打开这个窗口,最确定的办法是**在节点存活且已连接的状态下直接删掉它的 etcd 键**。
 

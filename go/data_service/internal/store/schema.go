@@ -1315,7 +1315,8 @@ func MigrateSchema(ctx context.Context, cfg MySQLConfig, opts MigrateOptions) er
 				return fmt.Errorf("%s has every table but is not usable. Nothing was changed: %w", t.schema, err)
 			}
 			// 主键聚簇与否建表后改不了(docs/design/horizontal-scale-logical-db.md §8.6):按旧布局建的库在这里拦下,清库重建。
-			if err := authoritysql.RequireClusteredPrimaryKeys(ctx, db, t.schema, present); err != nil {
+			// 整库核,不按 present:没有 proto 的表(哨兵表、角色护栏副本)不在里面。
+			if err := authoritysql.RequireEveryTableClustered(ctx, db, t.schema); err != nil {
 				return fmt.Errorf("%s has every table but is not usable. Nothing was changed: %w", t.schema, err)
 			}
 			logx.Infof("[schema] %s is complete, skipped", t.schema)
@@ -1337,11 +1338,7 @@ func MigrateSchema(ctx context.Context, cfg MySQLConfig, opts MigrateOptions) er
 		}
 		// 新建的表也核一遍主键布局:流水库的表不写聚簇关键字,靠建表连接在会话上钉住的 tidb_enable_clustered_index=ON
 		// (authoritysql 的 tidbSettings),这里是第二道。
-		created, _, err := schemaTablePresence(ctx, t.db, t.schema, t.tables)
-		if err != nil {
-			return fmt.Errorf("migrate %s: %w", t.schema, err)
-		}
-		if err := authoritysql.RequireClusteredPrimaryKeys(ctx, t.db, t.schema, created); err != nil {
+		if err := authoritysql.RequireEveryTableClustered(ctx, t.db, t.schema); err != nil {
 			return fmt.Errorf("migrate %s: %w", t.schema, err)
 		}
 	}

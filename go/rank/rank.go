@@ -71,16 +71,16 @@ var errManualSchema = errors.New("rank schema needs manual action")
 // 各常驻服务统一(取值依据见 docs/design/xuanming-port-decisions-20260910.md D-14 第 4 条)。-migrate 的 Up 不限时。
 const startupSchemaCheckTimeout = 30 * time.Second
 
-var maintenancePlan = flag.String("maintenance-drain-plan", "", "正式 typed 排空 runtime 原件")
-var maintenanceDir = flag.String("maintenance-drain-dir", "", "私有排空原件目录")
-var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "runtime 原文件 SHA256")
-var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "同一 boot 接收排空请求的私有目录")
+var maintenancePlan = flag.String("maintenance-drain-plan", "", "path to the formal typed maintenance drain runtime manifest")
+var maintenanceDir = flag.String("maintenance-drain-dir", "", "private directory holding the drain originals")
+var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "SHA256 of the runtime manifest file")
+var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "private directory where this boot receives drain requests")
 
 func main() {
-	file := flag.String("f", "etc/rank.yaml", "配置文件")
-	migrate := flag.Bool("migrate", false, "仅按proto迁移领域库")
-	version := flag.Bool("version", false, "打印版本")
-	validateTablesDir := flag.String("validate-tables", "", "仅校验配置表目录(manifest + 解析)后退出")
+	file := flag.String("f", "etc/rank.yaml", "the config file")
+	migrate := flag.Bool("migrate", false, "run schemamigrate.Up on mmorpg_rank and exit (0 ok / 1 error / 3 lock busy / 4 manual)")
+	version := flag.Bool("version", false, "print version and exit")
+	validateTablesDir := flag.String("validate-tables", "", "only validate the config table directory (manifest + parsing), then exit")
 	flag.Parse()
 	fmt.Println(buildinfo.StartupLine("rank"))
 	if *version {
@@ -187,11 +187,10 @@ func run(c config, migrate bool) (runErr error) {
 	options := schemamigrate.Options{Database: data.DatabaseName, Tables: data.Tables(), Logf: logx.Infof}
 	var report schemamigrate.Report
 	if migrate {
-		report, err = schemamigrate.Up(ctx, db, options)
-		// 闸门跟着逻辑库走:本库自带一份。
-		if err == nil {
-			err = authoritysql.EnsureCatalogSchema(ctx, db, data.DatabaseName)
-		}
+		// 闸门跟着逻辑库走:本库自带一份。业务表有需人工项时停在那一步(UpThen),退出码 4 不被后面的步骤报错盖成 1。
+		report, err = schemamigrate.UpThen(ctx, db, options, func() error {
+			return authoritysql.EnsureCatalogSchema(ctx, db, data.DatabaseName)
+		})
 	} else {
 		// 常驻只读查表整体限时并接退出信号:Plan 只读,中途取消没有副作用;库或网络卡住时报错退出交给编排重启。
 		schemaCtx, schemaCancel := context.WithTimeout(ctx, startupSchemaCheckTimeout)

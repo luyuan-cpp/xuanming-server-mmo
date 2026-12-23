@@ -6,6 +6,8 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
+	"match/internal/puzzle"
 	pb "proto/match"
 	rfpb "proto/role_fence"
 	teampb "proto/team"
@@ -16,7 +18,7 @@ import (
 
 const matchPurgeSecret = "fixture-only-coordinator-secret-0000"
 
-// matchPurge 走真的 PurgeRemovedRole:鉴权、按版本合并墓碑、锁副本、清理,同一个事务。
+// matchPurge 走真的 PurgeRemovedRole:鉴权、按版本合并墓碑、锁副本、清理,每批一个事务。
 func matchPurge(t *testing.T, ctx context.Context, participant *rolefence.ParticipantServer, state *rfpb.RoleFenceState) {
 	t.Helper()
 	in := &rfpb.PurgeRemovedRoleRequest{State: state}
@@ -43,6 +45,14 @@ func requireMatchPurged(t *testing.T, s *Store, removed, other uint64) {
 		"SELECT COUNT(*) FROM match_ranked_reward WHERE player_id=?",
 		"SELECT COUNT(*) FROM match_ranked_battle WHERE player_id=?",
 		"SELECT COUNT(*) FROM match_ranked_rivalry WHERE player_id=?",
+		"SELECT COUNT(*) FROM match_tournament_cheer WHERE player_id=?",
+		"SELECT COUNT(*) FROM match_tournament_prediction WHERE player_id=?",
+		"SELECT COUNT(*) FROM match_tournament_predictor WHERE player_id=?",
+		"SELECT COUNT(*) FROM match_tournament_reward WHERE player_id=?",
+		"SELECT COUNT(*) FROM match_tournament_invite WHERE invitee_player_id=?",
+		// 共有的战绩留着,只清他的名字。
+		"SELECT COUNT(*) FROM match_tournament_member WHERE player_id=? AND player_name<>''",
+		"SELECT COUNT(*) FROM match_tournament_match WHERE mvp_player_id=? AND mvp_player_name<>''",
 	} {
 		require.Zero(t, countRows(t, s, query, removed), query)
 		require.Equal(t, 1, countRows(t, s, query, other), "别人的行不动: %s", query)
@@ -58,6 +68,20 @@ func requireMatchPurged(t *testing.T, s *Store, removed, other uint64) {
 	require.NoError(t, s.DB.QueryRowContext(context.Background(),
 		"SELECT featured_player_name FROM match_ranked_featured_build WHERE season_id=1 AND build_key='102:4:2002'").Scan(&otherFeaturedName))
 	require.Equal(t, "在役名家", otherFeaturedName, "其他角色的问道名局昵称不动")
+	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_ranked_season WHERE champion_player_id=? AND champion_name=''", removed), "他当过榜首的那一季清掉展示名")
+	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_ranked_season WHERE champion_player_id=? AND champion_name='在役名家'", other))
+	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_tournament_member WHERE player_id=?", removed), "战队名册是全队共有的,行留着")
+	var finalMvpName, championSummary string
+	var championBlob []byte
+	require.NoError(t, s.DB.QueryRowContext(context.Background(),
+		"SELECT final_mvp_player_name,champion_member_summary,champion_members_blob FROM match_tournament_season WHERE season_id=1").Scan(&finalMvpName, &championSummary, &championBlob))
+	roster := &pb.MatchTournamentChampionMembersBlob{}
+	require.NoError(t, proto.Unmarshal(championBlob, roster))
+	require.Empty(t, finalMvpName)
+	require.Equal(t, "#11 / 在役名家", championSummary, "冠军名册只去掉他的名字")
+	require.Len(t, roster.Members, 2)
+	require.Empty(t, roster.Members[0].PlayerName)
+	require.Equal(t, "在役名家", roster.Members[1].PlayerName)
 	require.Zero(t, countRows(t, s, "SELECT COUNT(*) FROM match_spectator_intent WHERE player_id=? AND state=5", removed))
 	require.Zero(t, countRows(t, s, "SELECT COUNT(*) FROM match_role_occupancy WHERE player_id=?", removed), "到期的占用删掉")
 	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_role_occupancy WHERE player_id=?", other))
@@ -91,7 +115,26 @@ func TestPurgeTiDBRemovedRoleDeletesPersonalRowsAndReleasesReports(t *testing.T)
 		insertPendingFixture(t, s, "match_ranked_reward", &pb.MatchRankedRewardRecord{PlayerId: player, SeasonId: 1, RewardKind: 1, ItemCode: "s1_avatar_pattern"})
 		insertPendingFixture(t, s, "match_ranked_battle", &pb.MatchRankedBattleRecord{BattleId: 901, PlayerId: player, SeasonId: 1, SettledAtMs: 100})
 	}
-	insertPendingFixture(t, s, "match_ranked_season", &pb.MatchRankedSeasonRecord{SeasonId: 1, SeasonKey: "s1", State: 1})
+	// 群仙问道赛:两人同在冠军队,他是总决赛 MVP。
+	members := []*pb.MatchTournamentMemberRecord{
+		{SeasonId: 1, PlayerId: removed, SquadId: 501, PlayerName: "注销角色"},
+		{SeasonId: 1, PlayerId: other, SquadId: 501, PlayerName: "在役名家"},
+	}
+	championBlob, err := proto.Marshal(&pb.MatchTournamentChampionMembersBlob{Members: members})
+	require.NoError(t, err)
+	insertPendingFixture(t, s, "match_tournament_season", &pb.MatchTournamentSeasonRecord{SeasonId: 1, SeasonKey: "t1", ChampionSquadId: 501,
+		ChampionMemberSummary: championMemberSummary(members), ChampionMembersBlob: championBlob, FinalMvpPlayerId: removed, FinalMvpPlayerName: "注销角色"})
+	for i, member := range members {
+		insertPendingFixture(t, s, "match_tournament_member", member)
+		insertPendingFixture(t, s, "match_tournament_match", &pb.MatchTournamentMatchRecord{MatchId: 601 + uint64(i), SeasonId: 1, SquadAId: 501, MvpPlayerId: member.PlayerId, MvpPlayerName: member.PlayerName})
+		insertPendingFixture(t, s, "match_tournament_cheer", &pb.MatchTournamentCheerRecord{SeasonId: 1, PlayerId: member.PlayerId, SquadId: 501})
+		insertPendingFixture(t, s, "match_tournament_prediction", &pb.MatchTournamentPredictionRecord{SeasonId: 1, PlayerId: member.PlayerId, MatchId: 601, PlayerName: member.PlayerName})
+		insertPendingFixture(t, s, "match_tournament_predictor", &pb.MatchTournamentPredictorRecord{SeasonId: 1, PlayerId: member.PlayerId, PlayerName: member.PlayerName})
+		insertPendingFixture(t, s, "match_tournament_reward", &pb.MatchTournamentRewardRecord{SeasonId: 1, PlayerId: member.PlayerId, TierKind: 1, RewardId: 701 + uint64(i)})
+		insertPendingFixture(t, s, "match_tournament_invite", &pb.MatchTournamentInviteRecord{SquadId: 502, InviteePlayerId: member.PlayerId, SeasonId: 1})
+	}
+	insertPendingFixture(t, s, "match_ranked_season", &pb.MatchRankedSeasonRecord{SeasonId: 1, SeasonKey: "s1", State: 1, ChampionPlayerId: removed, ChampionName: "注销角色"})
+	insertPendingFixture(t, s, "match_ranked_season", &pb.MatchRankedSeasonRecord{SeasonId: 2, SeasonKey: "s2", State: 1, ChampionPlayerId: other, ChampionName: "在役名家"})
 	insertPendingFixture(t, s, "match_ranked_rivalry", &pb.MatchRankedRivalryRecord{SeasonId: 1, PlayerId: removed, OpponentId: other, OpponentName: "在役名家", Wins: 1, Losses: 2})
 	insertPendingFixture(t, s, "match_ranked_rivalry", &pb.MatchRankedRivalryRecord{SeasonId: 1, PlayerId: other, OpponentId: removed, OpponentName: "注销角色", Wins: 2, Losses: 1})
 	fbHigh1, fbLow1 := featuredBuildKeyHash("101:3:1001")
@@ -188,4 +231,87 @@ func TestPurgeTiDBRemovedRoleDeletesGrudgesAndClearsHisNameInOtherLists(t *testi
 		require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_jianghu_duel_cooldown WHERE challenger_player_id=? AND target_player_id=?", rival, removed),
 			"对方对他的冷却行不动")
 	}
+}
+
+// 打得久的角色行数超过一批,分几批清完(rolefence.PurgeFunc),一次调用全没了:共有战报的引用数各减一次,宿敌与恩怨里别人的那一行只清他的名字,
+// 他出的热门残局连同别人的闯关记录一起删。第一批提交之后就停下也是完整的:删掉的战报列表行,正文的引用数已经减了。
+func TestPurgeTiDBRemovedRoleWorksInBatches(t *testing.T) {
+	ctx, s := pendingStore(t)
+	const removed, other, peer, puzzleReport = uint64(31), uint64(32), uint64(5000), uint64(95000)
+	const reports, mirrors, manyRows = rolefence.PurgeBatchStatements/3 + 1, rolefence.PurgeBatchStatements + 1, rolefence.PurgeBatchRows + 1
+	fencetest.InsertRows(t, ctx, s.DB, "match_battle_report", "battle_id,ref_count", reports, func(i uint64) []any { return []any{90000 + i, 2} })
+	fencetest.InsertRows(t, ctx, s.DB, "match_player_battle_report", "player_id,created_ms,battle_id", reports, func(i uint64) []any { return []any{removed, 1 + i, 90000 + i} })
+	for season, rivals := range map[uint32]int{1: manyRows, 2: 1} {
+		insertPendingFixture(t, s, "match_ranked_player_season", &pb.MatchRankedPlayerSeasonRecord{SeasonId: season, PlayerId: removed})
+		fencetest.InsertRows(t, ctx, s.DB, "match_ranked_rivalry", "season_id,player_id,opponent_id,opponent_name,wins", rivals, func(i uint64) []any { return []any{season, removed, peer + i, "对手", 1} })
+		fencetest.InsertRows(t, ctx, s.DB, "match_ranked_rivalry", "season_id,player_id,opponent_id,opponent_name,wins", rivals, func(i uint64) []any { return []any{season, peer + i, removed, "注销角色", 1} })
+	}
+	insertPendingFixture(t, s, "match_ranked_rivalry", &pb.MatchRankedRivalryRecord{SeasonId: 1, PlayerId: peer, OpponentId: other, OpponentName: "路人甲", Wins: 1})
+	fencetest.InsertRows(t, ctx, s.DB, "match_ranked_battle", "battle_id,player_id,season_id", manyRows, func(i uint64) []any { return []any{90000 + i, removed, 1} })
+	fencetest.InsertRows(t, ctx, s.DB, "match_grudge_relation", "player_id,owner_revision,peer_player_id,peer_name,wins", mirrors, func(i uint64) []any { return []any{peer + i, 1, removed, "注销角色", 1} })
+	insertPendingFixture(t, s, "match_tactical_puzzle", &pb.MatchTacticalPuzzleRecord{PuzzleId: 71, AuthorPlayerId: removed, State: puzzle.StatePublished, VerifiedBattleId: puzzleReport})
+	insertPendingFixture(t, s, "match_battle_report", &pb.MatchBattleReportRecord{BattleId: puzzleReport, RefCount: 1})
+	fencetest.InsertRows(t, ctx, s.DB, "match_tactical_puzzle_clear", "puzzle_id,player_id,attempts", manyRows, func(i uint64) []any { return []any{71, peer + i, 1} })
+	fencetest.InsertRows(t, ctx, s.DB, "match_tactical_puzzle_clear", "puzzle_id,player_id,attempts", 2, func(i uint64) []any { return []any{72, removed + i, 1} })
+	fencetest.Seed(t, ctx, s.DB, removed, "seller", 7)
+
+	tx, err := s.DB.BeginTx(ctx, nil)
+	require.NoError(t, err)
+	defer tx.Rollback()
+	more, err := RoleFencePurge(ctx, tx, removed)
+	require.NoError(t, err)
+	require.True(t, more, "战报超过一批,还有剩")
+	require.NoError(t, tx.Commit())
+	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_player_battle_report WHERE player_id=?", removed))
+	require.Equal(t, reports-1, countRows(t, s, "SELECT COUNT(*) FROM match_battle_report WHERE battle_id<? AND ref_count=1", puzzleReport))
+	require.Equal(t, manyRows+1, countRows(t, s, "SELECT COUNT(*) FROM match_ranked_rivalry WHERE player_id=?", removed), "一批只清一张表")
+
+	participant, err := rolefence.NewParticipantServer(s.DB, RoleFencePending, RoleFencePurge, matchPurgeSecret)
+	require.NoError(t, err)
+	matchPurge(t, ctx, participant, &rfpb.RoleFenceState{PlayerId: removed, OwnerRevision: 8, Version: 2, HomeZone: 1})
+	for _, query := range []string{
+		"SELECT COUNT(*) FROM match_player_battle_report WHERE player_id=?",
+		"SELECT COUNT(*) FROM match_ranked_player_season WHERE player_id=?",
+		"SELECT COUNT(*) FROM match_ranked_rivalry WHERE player_id=?",
+		"SELECT COUNT(*) FROM match_ranked_rivalry WHERE opponent_id=? AND opponent_name<>''",
+		"SELECT COUNT(*) FROM match_ranked_battle WHERE player_id=?",
+		"SELECT COUNT(*) FROM match_grudge_relation WHERE peer_player_id=? AND peer_name<>''",
+		"SELECT COUNT(*) FROM match_tactical_puzzle WHERE author_player_id=?",
+		"SELECT COUNT(*) FROM match_tactical_puzzle_clear WHERE puzzle_id=71 OR player_id=?",
+	} {
+		require.Zero(t, countRows(t, s, query, removed), query)
+	}
+	require.Equal(t, reports, countRows(t, s, "SELECT COUNT(*) FROM match_battle_report WHERE battle_id<? AND ref_count=1", puzzleReport), "共有战报只减他那一份")
+	require.Zero(t, countRows(t, s, "SELECT COUNT(*) FROM match_battle_report WHERE battle_id=?", puzzleReport), "残局的标准解录像随引用数归零删掉")
+	require.Equal(t, manyRows+1, countRows(t, s, "SELECT COUNT(*) FROM match_ranked_rivalry WHERE opponent_id=? AND wins=1", removed), "对手的胜负照留")
+	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_ranked_rivalry WHERE opponent_name='路人甲'"), "别人之间的宿敌不动")
+	require.Equal(t, mirrors, countRows(t, s, "SELECT COUNT(*) FROM match_grudge_relation WHERE peer_player_id=? AND wins=1", removed), "对方的恩怨照留")
+	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_tactical_puzzle_clear WHERE puzzle_id=72 AND player_id=?", other), "别的残局上别人的记录不动")
+}
+
+// 作者删热门残局:闯关记录超过一批时分几个事务删完,残局、记录和标准解录像的引用一起没,别的残局不动。
+// 中途断开不留只剩一半记录的公开残局:没删完的先退回草稿,作者再点一次接着删。
+func TestPurgeTiDBAuthorDeletesPopularPuzzleInBatches(t *testing.T) {
+	ctx, s := pendingStore(t)
+	const author, puzzleReport = uint64(41), uint64(95000)
+	fencetest.Seed(t, ctx, s.DB, author, "author", 7)
+	actor := nativeRoleActor(t, ctx, author, "author", 7)
+	insertPendingFixture(t, s, "match_tactical_puzzle", &pb.MatchTacticalPuzzleRecord{PuzzleId: 71, AuthorPlayerId: author, State: puzzle.StatePublished, VerifiedBattleId: puzzleReport})
+	insertPendingFixture(t, s, "match_battle_report", &pb.MatchBattleReportRecord{BattleId: puzzleReport, RefCount: 1})
+	fencetest.InsertRows(t, ctx, s.DB, "match_tactical_puzzle_clear", "puzzle_id,player_id,attempts", rolefence.PurgeBatchRows+1, func(i uint64) []any { return []any{71, 5000 + i, 1} })
+	fencetest.InsertRows(t, ctx, s.DB, "match_tactical_puzzle_clear", "puzzle_id,player_id,attempts", 1, func(uint64) []any { return []any{72, 5000, 1} })
+
+	more, err := s.deleteTacticalPuzzleBatch(actor, author, 71)
+	require.NoError(t, err)
+	require.True(t, more, "记录超过一批,还有剩")
+	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_tactical_puzzle_clear WHERE puzzle_id=71"))
+	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_tactical_puzzle WHERE puzzle_id=71 AND state=?", puzzle.StateDraft), "没删完先退回草稿")
+	require.Equal(t, 1, countRows(t, s, "SELECT ref_count FROM match_battle_report WHERE battle_id=?", puzzleReport), "残局行还在,引用就还在")
+
+	require.NoError(t, s.DeleteTacticalPuzzle(actor, author, 71))
+	require.Zero(t, countRows(t, s, "SELECT COUNT(*) FROM match_tactical_puzzle_clear WHERE puzzle_id=71"))
+	require.Zero(t, countRows(t, s, "SELECT COUNT(*) FROM match_tactical_puzzle WHERE puzzle_id=71"))
+	require.Zero(t, countRows(t, s, "SELECT COUNT(*) FROM match_battle_report WHERE battle_id=?", puzzleReport))
+	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_tactical_puzzle_clear WHERE puzzle_id=72"), "别的残局不动")
+	require.ErrorIs(t, s.DeleteTacticalPuzzle(actor, author, 71), ErrPuzzleNotFound)
 }

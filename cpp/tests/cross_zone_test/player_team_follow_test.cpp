@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
@@ -17,6 +18,8 @@
 #include <hiredis/hiredis.h>
 
 #include "../muduo_grpc_test/muduo_test_loop.h"
+#include "actor/action_state/constants/actor_state.h"
+#include "actor/action_state/system/actor_action_state.h"
 #include "engine/core/metrics/prometheus_text.h" // 跟随事件计数的 /metrics 导出(TeamFollowSystem::WriteMetrics)
 #include "engine/core/type_define/player_guid_comp.h"
 #include "frame/manager/frame_time.h"
@@ -37,9 +40,10 @@
 #include "player/comp/team_follow_comp.h"
 #include "player/system/connection_lost_hold.h"
 #include "player/system/enter_fence.h"
-#include "player/system/player_lifecycle.h" // RequestZoneTravel:按缓存的队伍拒绝时立刻对账
+#include "player/system/player_lifecycle.h" // RequestZoneTravel:在不在队伍里只认为这条请求现读的名单
 #include "player/system/player_team.h"
 #include "player/system/player_team_follow_scope.h"
+#include "player/system/team_roster_for_request.h"
 #include "player/system/team_follow_system.h"
 #include "proto/common/component/team_comp.pb.h"
 #include "core/security/service_call_auth.h" // 假组队权威给回复签名
@@ -52,7 +56,9 @@
 #include "proto/scene/scene_info.pb.h"
 #include "proto/scene_manager/storage.pb.h"
 #include "spatial/comp/teleport_settle_comp.h"
+#include "table/proto/tip/common_error_tip.pb.h"
 #include "table/proto/tip/scene_error_tip.pb.h"
+#include "table/proto/tip/skill_error_tip.pb.h"
 #include "thread_context/ecs_context.h"
 #include "thread_context/node_context_manager.h"
 #include "time/system/time.h"
@@ -284,6 +290,7 @@ protected:
         this->loop.wakeup();
         this->loop.loop();
         tlsEcs.Clear();
+        ActorActionStateSystem::ResetRulesToTable();
     }
 
     entt::entity MakePlayer(uint64_t id, double x)
@@ -680,6 +687,32 @@ TEST_F(PlayerTeamFollowTest, OfflineMemberWhoDeclaredFollowIsAttachedInTheSameSc
     EXPECT_TRUE(TeamFollowSystem::IsDriven(player)) << "离线也要接到队长身后";
     // 离队长 30,超过归队阈值,直接放进槽位;轨迹刚建、只有队长一个点,槽位就在队长脚下。
     EXPECT_DOUBLE_EQ(tlsEcs.actorRegistry.get<Transform>(player).location().x(), kLeaderX);
+}
+
+// 「战斗」中不能加入跟随。声明了跟随的队员接不上就留在原地打完,不按旧客户端的规则瞬移到队长脚下;
+// 离开「战斗」之后的下一次检查照常接上。
+TEST_F(PlayerTeamFollowTest, MemberWhoDeclaredFollowStaysPutWhileFightingAndIsAttachedAfterwards)
+{
+    // 与 ActorActionState 表里的那一行相同。
+    const std::array<combat_ai::StateRule, 1> combatBlocksFollow{{
+        {kActorActionJoinFollow, kActorStateCombat, combat_ai::StateMode::kBlock, kSkillCannotBeCastInCurrentState},
+    }};
+    ASSERT_EQ(ActorActionStateSystem::LoadRules(combatBlocksFollow), 0u);
+    JoinTeam(player);
+    JoinTeam(tlsEcs.GetPlayer(kLeaderId));
+    TeamFollowSystem::SetFollowIntent(player, true);
+    ASSERT_EQ(ActorActionStateSystem::AddState(player, kActorStateCombat), static_cast<uint32_t>(kSuccess));
+
+    ASSERT_NO_FATAL_FAILURE(OpenLocationRead());
+    redis.Reply(REDIS_REPLY_STRING, LeaderLocation());
+    EXPECT_FALSE(TeamFollowSystem::IsDriven(player));
+    ExpectNoRegroup(player);
+
+    ASSERT_EQ(ActorActionStateSystem::RemoveState(player, kActorStateCombat), static_cast<uint32_t>(kSuccess));
+    Check();
+    redis.Reply(REDIS_REPLY_NIL);
+    redis.Reply(REDIS_REPLY_STRING, LeaderLocation());
+    EXPECT_TRUE(TeamFollowSystem::IsDriven(player));
 }
 
 TEST_F(PlayerTeamFollowTest, OfflineMemberDoesNotAskSceneManagerToChangeScene)
@@ -1407,7 +1440,9 @@ TEST_F(PlayerTeamFollowTest, SkippedChecksAreCountedByReason)
 }
 
 // ── 组队读什么时候再读(team-system.md §F.2 末「组队读什么时候再读」,2026-12-11)──────────────────────────
-// 组队事件只发一次、会丢。没读成按退避再读、不放弃;读成了隔几分钟再对一次账;按缓存的队伍拒绝跨区传送时立刻对账。
+// 组队事件只发一次、会丢。没读成按退避再读、不放弃;读成了隔几分钟再对一次账。
+// 放行与定价不看缓存(2026-12-18,同节「按成员关系放行或定价:先读权威再派发」):有客户端请求在等的那次读
+// (ReadRosterForRequest)读完要回话 —— 读成给名单,没读成给「不知道」,恰好一次;时限比后台的读短。
 
 constexpr uint64_t kMembershipPlayerId = 950200201;
 constexpr uint64_t kMembershipLeaderId = 950200202;
@@ -1442,6 +1477,9 @@ public:
         bool unavailable{false};                  // 整次调用回 UNAVAILABLE
         bool forgeProof{false};                   // 用别的密钥签回复
         teampb::ReadTeamMembershipResponse reply; // 请求摘要与签名由 handler 补
+        int calls{0};                             // 到达的调用数
+        // 最近一次调用到达时离它的时限还剩多久;调用没带时限为空。
+        std::optional<std::chrono::milliseconds> lastCallBudget;
     };
 
     void RegisterMethods(muduo_grpc::MethodTable& methods) override
@@ -1453,6 +1491,13 @@ public:
                 if (!scripted || !call.TryStartBusiness())
                 {
                     return;
+                }
+                ++scripted->calls;
+                scripted->lastCallBudget.reset();
+                if (const auto deadline = call.deadline())
+                {
+                    scripted->lastCallBudget = std::chrono::duration_cast<std::chrono::milliseconds>(
+                        *deadline - std::chrono::steady_clock::now());
                 }
                 teampb::ReadTeamMembershipRequest request;
                 if (!request.ParseFromArray(bytes.data(), static_cast<int>(bytes.size())))
@@ -1544,6 +1589,24 @@ protected:
         return team != nullptr ? team->team_id() : 0;
     }
 
+    // 一次「有请求在等」的读的回话:回了几次,给的名单(没读成为空)。
+    struct RosterAnswer
+    {
+        int calls{0};
+        std::optional<TeamRosterForRequest::MemberIds> roster;
+    };
+
+    // 像入口那样为一条等着的请求读一次名单。不关心回话的用例拿它当「只对账的读」用。
+    std::shared_ptr<RosterAnswer> ReadRoster(entt::entity who)
+    {
+        auto answer = std::make_shared<RosterAnswer>();
+        PlayerTeamSystem::ReadRosterForRequest(who, [answer](std::optional<TeamRosterForRequest::MemberIds> roster) {
+            ++answer->calls;
+            answer->roster = std::move(roster);
+        });
+        return answer;
+    }
+
     uint32_t Failures() const { return PlayerTeamFollowTestAccess::MembershipReadFailures(player); }
     bool HasScheduledRead() const { return PlayerTeamFollowTestAccess::HasScheduledMembershipRead(player); }
     bool RunUntil(const std::function<bool()>& done) { return muduo_grpc_test::RunLoopUntil(loop, done, 5s); }
@@ -1607,7 +1670,7 @@ TEST_F(PlayerTeamMembershipReadTest, AFailedReadRecoversWithoutAnyNewTrigger)
 {
     ASSERT_NO_FATAL_FAILURE(StartTeamAuthority());
     teamAuthority.state->unavailable = true;
-    PlayerTeamSystem::ReconcileMembership(player);
+    ReadRoster(player);
     ASSERT_TRUE(RunUntil([this] { return Failures() == 1; }));
     EXPECT_EQ(0u, CachedTeamId());
 
@@ -1621,7 +1684,7 @@ TEST_F(PlayerTeamMembershipReadTest, AFailedReadRecoversWithoutAnyNewTrigger)
 TEST_F(PlayerTeamMembershipReadTest, EveryUnusableAnswerKeepsTheCachedTeamAndIsReadAgain)
 {
     ASSERT_NO_FATAL_FAILURE(StartTeamAuthority());
-    PlayerTeamSystem::ReconcileMembership(player);
+    ReadRoster(player);
     ASSERT_TRUE(RunUntil([this] { return CachedTeamId() == kMembershipTeamId; }));
 
     using State = FakeTeamAuthority::State;
@@ -1642,28 +1705,140 @@ TEST_F(PlayerTeamMembershipReadTest, EveryUnusableAnswerKeepsTheCachedTeamAndIsR
     {
         SCOPED_TRACE(name);
         spoil(*teamAuthority.state);
-        PlayerTeamSystem::ReconcileMembership(player);
+        ReadRoster(player);
         EXPECT_TRUE(RunUntil([this] { return Failures() != 0; }));
         EXPECT_EQ(kMembershipTeamId, CachedTeamId());
 
         AnswerWithTeam();
-        PlayerTeamSystem::ReconcileMembership(player);
+        ReadRoster(player);
         EXPECT_TRUE(RunUntil([this] { return Failures() == 0; }));
     }
 }
 
-// 离队 / 被踢的刷新事件丢了,缓存里还是旧队伍:跨区传送按缓存拒绝这一次,同时把缓存改对,玩家再点就不会再因为组队被拒。
-TEST_F(PlayerTeamMembershipReadTest, RefusingZoneTravelForTheCachedTeamRereadsTheAuthority)
+// 有客户端请求在等的读:读成给出整支队伍的名单并更新缓存;权威说不在队伍里给出空名单 —— 那是答案,不是「没读成」。
+TEST_F(PlayerTeamMembershipReadTest, RosterReadForARequestAnswersWithTheWholeTeam)
 {
     ASSERT_NO_FATAL_FAILURE(StartTeamAuthority());
-    PlayerTeamSystem::ReconcileMembership(player);
-    ASSERT_TRUE(RunUntil([this] { return CachedTeamId() == kMembershipTeamId; }));
+    const auto inTeam = ReadRoster(player);
+    ASSERT_TRUE(RunUntil([&inTeam] { return inTeam->calls != 0; }));
+    EXPECT_EQ(1, inTeam->calls);
+    ASSERT_TRUE(inTeam->roster.has_value());
+    EXPECT_EQ((TeamRosterForRequest::MemberIds{kMembershipLeaderId, kMembershipPlayerId}), *inTeam->roster);
+    EXPECT_EQ(kMembershipTeamId, CachedTeamId());
 
     auto& reply = teamAuthority.state->reply; // 权威上已经没有队伍
     reply.Clear();
     reply.set_membership_epoch(kMembershipEpoch + 1);
+    const auto noTeam = ReadRoster(player);
+    ASSERT_TRUE(RunUntil([&noTeam] { return noTeam->calls != 0; }));
+    EXPECT_EQ(1, noTeam->calls);
+    ASSERT_TRUE(noTeam->roster.has_value()) << "not being in a team is an answer, not a failed read";
+    EXPECT_TRUE(noTeam->roster->empty());
+    EXPECT_EQ(0u, CachedTeamId());
+}
+
+// 没读成:回「不知道」,恰好一次;重试照排,后台的收敛不受影响。
+TEST_F(PlayerTeamMembershipReadTest, RosterReadThatFailsAnswersUnknownAndIsStillRetried)
+{
+    ASSERT_NO_FATAL_FAILURE(StartTeamAuthority());
+    teamAuthority.state->unavailable = true;
+    const auto answer = ReadRoster(player);
+    ASSERT_TRUE(RunUntil([&answer] { return answer->calls != 0; }));
+    EXPECT_EQ(1, answer->calls);
+    EXPECT_FALSE(answer->roster.has_value());
+    EXPECT_EQ(1u, Failures());
+    EXPECT_TRUE(HasScheduledRead());
+
+    // 回复用不了(这里是伪造的签名)同样回「不知道」,不把一份没核对过的名单交出去。
+    AnswerWithTeam();
+    teamAuthority.state->forgeProof = true;
+    const auto forged = ReadRoster(player);
+    ASSERT_TRUE(RunUntil([&forged] { return forged->calls != 0; }));
+    EXPECT_FALSE(forged->roster.has_value());
+    EXPECT_EQ(0u, CachedTeamId());
+}
+
+// 读根本发不出去:在返回之前就回「不知道」,请求不会被白白扣着。
+TEST_F(PlayerTeamMembershipReadTest, RosterReadThatCannotBeSentAnswersUnknownBeforeReturning)
+{
+    const auto noNode = ReadRoster(player); // 没起假权威:注册表里一个组队节点都没有
+    EXPECT_EQ(1, noNode->calls);
+    EXPECT_FALSE(noNode->roster.has_value());
+    EXPECT_TRUE(HasScheduledRead()) << "the background retry is still scheduled";
+
+    // 没有已确认入场资格的玩家(正在离开,或者新一代资格还没激活):不读、不排重试,同样当场回话。
+    const auto stranger = tlsEcs.actorRegistry.create();
+    tlsEcs.actorRegistry.emplace<PlayerGuidComp>(stranger, kMembershipPlayerId + 1000);
+    const auto noAdmission = ReadRoster(stranger);
+    EXPECT_EQ(1, noAdmission->calls);
+    EXPECT_FALSE(noAdmission->roster.has_value());
+    EXPECT_FALSE(PlayerTeamFollowTestAccess::HasScheduledMembershipRead(stranger));
+    tlsEcs.actorRegistry.destroy(stranger);
+}
+
+// 有请求在等的读带短时限(到时按没读成回话,玩家不会干等);后台的读不带这个短时限。
+TEST_F(PlayerTeamMembershipReadTest, OnlyARosterReadForARequestUsesTheShortDeadline)
+{
+    ASSERT_NO_FATAL_FAILURE(StartTeamAuthority());
+    auto& authority = *teamAuthority.state;
+    const auto answer = ReadRoster(player);
+    ASSERT_TRUE(RunUntil([&answer] { return answer->calls != 0; }));
+    ASSERT_EQ(1, authority.calls);
+    ASSERT_TRUE(authority.lastCallBudget.has_value()) << "a read a request is waiting for must carry a deadline";
+    EXPECT_GT(authority.lastCallBudget->count(), 0);
+    EXPECT_LE(*authority.lastCallBudget, kRosterReadForRequestDeadline);
+
+    PlayerTeamFollowTestAccess::RefreshAndFollow(player); // 后台的读:事件、进场、对账走的那一种
+    ASSERT_TRUE(RunUntil([&authority] { return authority.calls == 2; }));
+    EXPECT_TRUE(!authority.lastCallBudget.has_value() || *authority.lastCallBudget > kRosterReadForRequestDeadline)
+        << "a background read must not inherit the short deadline";
+}
+
+// 跨区传送「在不在队伍里」只认为这条请求现读的名单(TeamRosterForRequest),不看缓存的 TeamId:
+// 缓存说没有队伍也不放行;读到权威说在队伍里回「组队中」;没读到权威回「繁忙」(与 Java 版同码)。
+TEST_F(PlayerTeamMembershipReadTest, ZoneTravelDecidesTeamMembershipFromTheRosterReadForTheRequest)
+{
+    ASSERT_EQ(0u, CachedTeamId()) << "precondition: the cache says the player is not in a team";
     EXPECT_EQ(PlayerLifecycleSystem::RequestZoneTravel(player, kZoneId + 1, /*sceneConfigId=*/0),
-              static_cast<uint32_t>(kZoneTravelInTeam));
-    EXPECT_TRUE(RunUntil([this] { return CachedTeamId() == 0; }));
+              static_cast<uint32_t>(kZoneTravelTargetBusy))
+        << "no roster was read for this request: must not travel on the cached TeamId";
+    {
+        const TeamRosterForRequest roster(player, {kMembershipLeaderId, kMembershipPlayerId});
+        EXPECT_EQ(PlayerLifecycleSystem::RequestZoneTravel(player, kZoneId + 1, /*sceneConfigId=*/0),
+                  static_cast<uint32_t>(kZoneTravelInTeam));
+    }
+    {
+        // 名单是别的玩家那条请求的:对这名玩家来说仍然是「不知道」。
+        const auto other = tlsEcs.actorRegistry.create();
+        const TeamRosterForRequest roster(other, {});
+        EXPECT_EQ(PlayerLifecycleSystem::RequestZoneTravel(player, kZoneId + 1, /*sceneConfigId=*/0),
+                  static_cast<uint32_t>(kZoneTravelTargetBusy));
+        tlsEcs.actorRegistry.destroy(other);
+    }
+    EXPECT_FALSE((tlsEcs.actorRegistry.any_of<PlayerTravelHandoffComp, PlayerFrozenComp>(player)));
+}
+
+// 名单只在作用域里有效,出了作用域什么都查不到;嵌套时内层结束恢复外层。
+TEST(TeamRosterForRequestTest, RosterIsVisibleOnlyInsideItsScope)
+{
+    const auto player = tlsEcs.actorRegistry.create();
+    using Standing = TeamRosterForRequest::Standing;
+    EXPECT_EQ(Standing::kUnknown, TeamRosterForRequest::StandingOf(player));
+    EXPECT_FALSE(TeamRosterForRequest::IsTeammate(player, 7));
+    {
+        const TeamRosterForRequest inTeam(player, {5, 7});
+        EXPECT_EQ(Standing::kInTeam, TeamRosterForRequest::StandingOf(player));
+        EXPECT_TRUE(TeamRosterForRequest::IsTeammate(player, 7));
+        EXPECT_FALSE(TeamRosterForRequest::IsTeammate(player, 8));
+        {
+            const TeamRosterForRequest noTeam(player, {});
+            EXPECT_EQ(Standing::kNotInTeam, TeamRosterForRequest::StandingOf(player));
+            EXPECT_FALSE(TeamRosterForRequest::IsTeammate(player, 7));
+        }
+        EXPECT_EQ(Standing::kInTeam, TeamRosterForRequest::StandingOf(player));
+    }
+    EXPECT_EQ(Standing::kUnknown, TeamRosterForRequest::StandingOf(player));
+    EXPECT_FALSE(TeamRosterForRequest::IsTeammate(player, 7));
+    tlsEcs.actorRegistry.destroy(player);
 }
 } // namespace

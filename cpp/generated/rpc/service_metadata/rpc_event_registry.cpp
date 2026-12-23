@@ -387,6 +387,7 @@ namespace player_inbox{void SendPlayerInboxFetchItemsErased(entt::registry& , en
 namespace player_inbox{void SendPlayerInboxAckItemsErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace player_inbox{void SendPlayerInboxEnqueueBattleSettlementErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace player_inbox{void SendPlayerInboxLookupBattleSettlementErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
+namespace player_inbox{void SendPlayerInboxEnqueueCosmeticGiftCreditErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace player_inbox{void SendPlayerInboxAdminGmSanctionPlayerErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace player_inbox{void SendPlayerInboxAdminGetSummaryErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace player_inbox{void SendPlayerInboxAdminListItemsErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
@@ -394,6 +395,7 @@ namespace player_inbox{void SendPlayerInboxAdminLookupByRequestErased(entt::regi
 namespace player_inbox{void SendPlayerInboxAdminVoidItemErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace player_inbox{void SendPlayerInboxAdminReconcilePlayerErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace player_inbox{void SendPlayerInboxAdminGetItemGainBlocksErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
+namespace player_inbox{void SendPlayerInboxAdminRevokeCosmeticGiftsErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace playerlocator{void SendPlayerLocatorSetLocationErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace playerlocator{void SendPlayerLocatorGetLocationErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace playerlocator{void SendPlayerLocatorMarkOfflineErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
@@ -426,6 +428,7 @@ namespace scene_node{void SendSceneNodeGrpcAssetCreditErased(entt::registry& , e
 namespace scene_node{void SendSceneNodeGrpcAssetAckReceiptErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace scene_node{void SendSceneNodeGrpcGmExecutePlayerCommandErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace scene_node{void SendSceneNodeGrpcCheckJianghuDuelEligibilityErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
+namespace scene_node{void SendSceneNodeGrpcCaptureGarrisonSnapshotErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace teampb{void SendClientPlayerTeamCreateTeamErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace teampb{void SendClientPlayerTeamGetMyTeamErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace teampb{void SendClientPlayerTeamApplyJoinTeamErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
@@ -491,13 +494,11 @@ namespace trade{void SendClientPlayerJubaozhaiListWantedSkillBookOrdersErased(en
 namespace trade{void SendTradeAdminSeedListingErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace trade{void SendTradeAdminListManualContractsErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace trade{void SendTradeAdminResolveManualContractErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
-namespace trade{void SendTradeAdminRecordSellerEnvironmentErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
-namespace trade{void SendTradeAdminRecordSellerViolationErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 
 // 容量以 rpc_event_registry.h 的 kMaxRpcMethodCount 为准;static_assert 把
 // "半途 regen 导致头文件容量落后于本轮 message id 数"的事故(2026-09-01,
 // InitMessageInfo 越界写导致节点启动断言)变成编译错误而不是运行期崩溃。
-static_assert(kMaxRpcMethodCount == 606,
+static_assert(kMaxRpcMethodCount == 610,
     "kMaxRpcMethodCount out of sync with this generation run - rerun the full proto generator");
 std::array<RpcMethodMeta, kMaxRpcMethodCount> gRpcMethodRegistry;
 
@@ -1923,6 +1924,11 @@ void InitMessageInfo()
         std::make_unique<::player_inbox::BattleSettlementInboxRequest>(),
         std::make_unique<::player_inbox::BattleSettlementInboxResponse>(),
         1, common::base::eNodeType::PlayerInboxNodeService, player_inbox::SendPlayerInboxLookupBattleSettlementErased, "/player_inbox.PlayerInbox/LookupBattleSettlement"};
+    gRpcMethodRegistry[PlayerInboxEnqueueCosmeticGiftCreditMessageId] = RpcMethodMeta{
+        "PlayerInbox", "EnqueueCosmeticGiftCredit",
+        std::make_unique<::player_inbox::CosmeticGiftCreditInboxRequest>(),
+        std::make_unique<::player_inbox::CosmeticGiftCreditInboxResponse>(),
+        1, common::base::eNodeType::PlayerInboxNodeService, player_inbox::SendPlayerInboxEnqueueCosmeticGiftCreditErased, "/player_inbox.PlayerInbox/EnqueueCosmeticGiftCredit"};
 
     // --- PlayerInboxAdmin ---
     gRpcMethodRegistry[PlayerInboxAdminGmSanctionPlayerMessageId] = RpcMethodMeta{
@@ -1960,6 +1966,11 @@ void InitMessageInfo()
         std::make_unique<::player_inbox::GetPlayerItemGainBlocksRequest>(),
         std::make_unique<::player_inbox::GetPlayerItemGainBlocksResponse>(),
         1, common::base::eNodeType::PlayerInboxNodeService, player_inbox::SendPlayerInboxAdminGetItemGainBlocksErased, "/player_inbox.PlayerInboxAdmin/GetItemGainBlocks"};
+    gRpcMethodRegistry[PlayerInboxAdminRevokeCosmeticGiftsMessageId] = RpcMethodMeta{
+        "PlayerInboxAdmin", "RevokeCosmeticGifts",
+        std::make_unique<::player_inbox::RevokeCosmeticGiftsRequest>(),
+        std::make_unique<::player_inbox::RevokeCosmeticGiftsResponse>(),
+        1, common::base::eNodeType::PlayerInboxNodeService, player_inbox::SendPlayerInboxAdminRevokeCosmeticGiftsErased, "/player_inbox.PlayerInboxAdmin/RevokeCosmeticGifts"};
 
     // --- PlayerLocator ---
     gRpcMethodRegistry[PlayerLocatorSetLocationMessageId] = RpcMethodMeta{
@@ -2327,6 +2338,11 @@ void InitMessageInfo()
         "SceneAppearanceClientPlayer", "SendCosmeticGift",
         std::make_unique<::SendCosmeticGiftRequest>(),
         std::make_unique<::SendCosmeticGiftResponse>(),
+        0, common::base::eNodeType::SceneNodeService};
+    gRpcMethodRegistry[SceneAppearanceClientPlayerNotifyCosmeticGiftSendResultMessageId] = RpcMethodMeta{
+        "SceneAppearanceClientPlayer", "NotifyCosmeticGiftSendResult",
+        std::make_unique<::CosmeticGiftSendResultNotify>(),
+        std::make_unique<::Empty>(),
         0, common::base::eNodeType::SceneNodeService};
 
     // --- SceneAttributeClientPlayer ---
@@ -3100,6 +3116,11 @@ void InitMessageInfo()
         std::make_unique<::CheckJianghuDuelEligibilityRequest>(),
         std::make_unique<::CheckJianghuDuelEligibilityResponse>(),
         1, common::base::eNodeType::SceneManagerNodeService, scene_node::SendSceneNodeGrpcCheckJianghuDuelEligibilityErased, "/scene_node.SceneNodeGrpc/CheckJianghuDuelEligibility"};
+    gRpcMethodRegistry[SceneNodeGrpcCaptureGarrisonSnapshotMessageId] = RpcMethodMeta{
+        "SceneNodeGrpc", "CaptureGarrisonSnapshot",
+        std::make_unique<::CaptureGarrisonSnapshotRequest>(),
+        std::make_unique<::CaptureGarrisonSnapshotResponse>(),
+        1, common::base::eNodeType::SceneManagerNodeService, scene_node::SendSceneNodeGrpcCaptureGarrisonSnapshotErased, "/scene_node.SceneNodeGrpc/CaptureGarrisonSnapshot"};
 
     // --- ClientPlayerTeam ---
     gRpcMethodRegistry[ClientPlayerTeamCreateTeamMessageId] = RpcMethodMeta{
@@ -3433,16 +3454,6 @@ void InitMessageInfo()
         std::make_unique<::trade::ResolveManualContractRequest>(),
         std::make_unique<::trade::ResolveManualContractResponse>(),
         1, common::base::eNodeType::TradeNodeService, trade::SendTradeAdminResolveManualContractErased, "/trade.TradeAdmin/ResolveManualContract"};
-    gRpcMethodRegistry[TradeAdminRecordSellerEnvironmentMessageId] = RpcMethodMeta{
-        "TradeAdmin", "RecordSellerEnvironment",
-        std::make_unique<::trade::RecordSellerEnvironmentRequest>(),
-        std::make_unique<::trade::RecordSellerEnvironmentResponse>(),
-        1, common::base::eNodeType::TradeNodeService, trade::SendTradeAdminRecordSellerEnvironmentErased, "/trade.TradeAdmin/RecordSellerEnvironment"};
-    gRpcMethodRegistry[TradeAdminRecordSellerViolationMessageId] = RpcMethodMeta{
-        "TradeAdmin", "RecordSellerViolation",
-        std::make_unique<::trade::RecordSellerViolationRequest>(),
-        std::make_unique<::trade::RecordSellerViolationResponse>(),
-        1, common::base::eNodeType::TradeNodeService, trade::SendTradeAdminRecordSellerViolationErased, "/trade.TradeAdmin/RecordSellerViolation"};
 }
 
 bool IsClientMessageId(uint32_t messageId)

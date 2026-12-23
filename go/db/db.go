@@ -47,12 +47,12 @@ import (
 
 var configFile = flag.String("f", "etc/db.yaml", "the config file")
 
-var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "正常boot受控排空私有目录；不靠重启冒旧boot")
-var maintenancePlan = flag.String("maintenance-drain-plan", "", "正式typed维护runtime Receipt路径；本模式不serve/EnsureTopics/bootstrap")
-var maintenanceDir = flag.String("maintenance-drain-dir", "", "私有stop/report目录")
-var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "runtime Receipt原文件SHA256")
+var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "private directory where this boot receives drain requests; the drain does not rely on a restart that poses as the old boot")
+var maintenancePlan = flag.String("maintenance-drain-plan", "", "path to the formal typed maintenance drain runtime manifest; before SQL_RELEASED the process only runs the drain and exits without serving, at SQL_RELEASED it starts with the RPC entry closed until the formal open")
+var maintenanceDir = flag.String("maintenance-drain-dir", "", "private directory holding the drain originals (stop / report files)")
+var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "SHA256 of the runtime manifest file")
 
-var showVersion = flag.Bool("version", false, "打印版本信息并退出")
+var showVersion = flag.Bool("version", false, "print version and exit")
 
 // killSwitchEtcdDialTimeout 与 scene_manager 建 etcd 客户端时的取值一致(5s)。
 // 只影响 killswitch 自己的 watch 连接,拨不通也只是退回全放行。
@@ -378,8 +378,8 @@ func newKillSwitchEtcdClient(cfg discov.EtcdConf) *clientv3.Client {
 		c.Password = cfg.Pass
 	}
 
-	// keepalive:killswitch 的 watch 不会因为半开连接静默停住(etcdwatch 包注释)。
-	cli, err := clientv3.New(etcdwatch.WithKeepAlive(c))
+	// WithFailover:连着的 etcd 成员坏了会换一个,killswitch 的 watch 不会静默停住(etcdwatch 包注释)。
+	cli, err := clientv3.New(etcdwatch.WithFailover(c))
 	if err != nil {
 		logx.Errorf("[killswitch] db failed to create etcd client; kill switch inactive (all requests allowed): %v", err)
 		return nil

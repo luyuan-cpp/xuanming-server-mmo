@@ -30,6 +30,7 @@ try:
     import openpyxl
 except ImportError:  # pragma: no cover - 环境问题,给一句能照着做的话
     sys.exit("openpyxl is missing: run  pip install openpyxl  first")
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -113,6 +114,7 @@ def find_tip_row(ws) -> int:
 
 
 def cmd_tip_text(dry_run: bool) -> None:
+    loaded_digest = file_digest(TIP_XLSX)
     wb = openpyxl.load_workbook(TIP_XLSX)
     if len(wb.sheetnames) != 1:
         fail(f"{TIP_XLSX.name} should have exactly one sheet, found {wb.sheetnames}")
@@ -137,7 +139,7 @@ def cmd_tip_text(dry_run: bool) -> None:
         return
 
     cell.value = TIP_NEW_TEXT
-    wb.save(TIP_XLSX)
+    save_unless_changed(wb, TIP_XLSX, loaded_digest)
 
     # 读回来核对:行数、各段码数都不许变,只有这一格变了。
     check = openpyxl.load_workbook(TIP_XLSX)
@@ -201,6 +203,7 @@ def limiter_header_columns(ws) -> dict[str, int]:
 def cmd_message_limiter(dry_run: bool) -> None:
     friend_ids = resolve_friend_ids()
 
+    loaded_digest = file_digest(LIMITER_XLSX)
     wb = openpyxl.load_workbook(LIMITER_XLSX)
     if len(wb.sheetnames) != 1:
         fail(f"{LIMITER_XLSX.name} should have exactly one sheet, found {wb.sheetnames}")
@@ -250,7 +253,7 @@ def cmd_message_limiter(dry_run: bool) -> None:
         ws.cell(row=row_idx, column=col["id"], value=message_id)
         for name, value in zip(LIMITER_COLUMNS[1:], wanted):
             ws.cell(row=row_idx, column=col[name], value=value)
-    wb.save(LIMITER_XLSX)
+    save_unless_changed(wb, LIMITER_XLSX, loaded_digest)
 
     check = openpyxl.load_workbook(LIMITER_XLSX)
     check_ws = check[check.sheetnames[0]]
@@ -269,7 +272,7 @@ def cmd_message_limiter(dry_run: bool) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=("tip-text", "message-limiter"))
-    parser.add_argument("--dry-run", action="store_true", help="只打印将要做什么,不写文件")
+    parser.add_argument("--dry-run", action="store_true", help="print what would be done without writing files")
     args = parser.parse_args()
     if args.command == "tip-text":
         cmd_tip_text(args.dry_run)

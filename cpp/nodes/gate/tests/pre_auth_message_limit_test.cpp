@@ -76,6 +76,7 @@ ClientTokenVerifyRequest RealisticVerifyRequest()
 	ClientTokenVerifyRequest request;
 	request.set_payload(payload.SerializeAsString());
 	request.set_signature(std::string(32, 's'));
+	request.set_device_id(std::string(64, 'd')); // 各平台的设备号不超过 40 字符,留一点余量
 	return request;
 }
 

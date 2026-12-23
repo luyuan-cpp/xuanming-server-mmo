@@ -3,6 +3,7 @@
 #include <cstring>
 #include <memory>
 #include <unordered_map>
+#include <utility>
 
 #include <openssl/sha.h>
 
@@ -35,10 +36,14 @@ constexpr uint8_t kOpPong = 0xA;
 constexpr std::size_t kMaxControlPayload = 125;
 constexpr std::size_t kMaskLen = 4;
 
+// 一个 IP 地址写成文本最长这么多字节(IPv4 映射的 IPv6 地址)。更长的不是地址,不留:它要跟着连接存一辈子。
+constexpr std::size_t kMaxAddressText = 45;
+
 // 一条已完成升级握手的连接。
 struct Peer
 {
     std::weak_ptr<muduo::net::TcpConnection> conn; // 只核对身份,不持有连接
+    std::string forwardedFor;                      // 代理写下的来源地址,见 ForwardedFor
     muduo::net::Buffer payload{0};                 // 去掉帧头的字节,等上层按客户端帧解析;从 0 起按需增长
     bool fragmented{false};                        // 上一个数据帧 FIN=0:下一个数据帧必须是续帧
     bool closePending{false};                      // 本批解析完后要回 Close 并半关
@@ -269,7 +274,8 @@ Peer *Upgrade(const muduo::net::TcpConnectionPtr &conn, muduo::net::Buffer *in)
 {
     std::size_t consumed = 0;
     std::string response;
-    switch (ParseHandshake(std::string_view(in->peek(), in->readableBytes()), consumed, response))
+    std::string forwardedFor;
+    switch (ParseHandshake(std::string_view(in->peek(), in->readableBytes()), consumed, response, forwardedFor))
     {
     case Handshake::kIncomplete:
         return nullptr; // 等更多字节;一直不发完由上层的握手期限关掉
@@ -281,6 +287,7 @@ Peer *Upgrade(const muduo::net::TcpConnectionPtr &conn, muduo::net::Buffer *in)
         Peer &peer = tlsPeers[conn.get()];
         peer = Peer{};
         peer.conn = conn;
+        peer.forwardedFor = std::move(forwardedFor);
         return &peer;
     }
     case Handshake::kRejected:
@@ -309,10 +316,11 @@ std::string AcceptKey(std::string_view clientKey)
     return Base64Encode(std::string(reinterpret_cast<const char *>(digest), sizeof(digest)));
 }
 
-Handshake ParseHandshake(std::string_view data, std::size_t &consumed, std::string &response)
+Handshake ParseHandshake(std::string_view data, std::size_t &consumed, std::string &response, std::string &forwardedFor)
 {
     consumed = 0;
     response.clear();
+    forwardedFor.clear();
 
     constexpr std::string_view kMethod = "GET ";
     if (data.substr(0, kMethod.size()) != kMethod.substr(0, data.size()))
@@ -371,6 +379,11 @@ Handshake ParseHandshake(std::string_view data, std::size_t &consumed, std::stri
         else if (EqualsIgnoreCase(name, "Sec-WebSocket-Version"))
         {
             version = value;
+        }
+        else if (EqualsIgnoreCase(name, "X-Forwarded-For"))
+        {
+            const std::string_view lastHop = Trim(value.substr(value.rfind(',') + 1)); // 没有逗号时 npos + 1 = 0,取整串
+            forwardedFor = lastHop.size() <= kMaxAddressText ? lastHop : std::string_view{};
         }
     }
 
@@ -463,6 +476,12 @@ void FinishRead(const muduo::net::TcpConnectionPtr &conn)
 bool IsUpgraded(const muduo::net::TcpConnectionPtr &conn)
 {
     return Find(conn) != nullptr;
+}
+
+std::string ForwardedFor(const muduo::net::TcpConnectionPtr &conn)
+{
+    const Peer *peer = Find(conn);
+    return peer == nullptr ? std::string{} : peer->forwardedFor;
 }
 
 void Frame(muduo::net::Buffer *frame)

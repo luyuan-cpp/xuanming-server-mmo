@@ -188,7 +188,9 @@ func (c connector) pin(ctx context.Context, conn driver.Conn) error {
 			return err
 		}
 	}
-	statements := []string{"SET SESSION autocommit=1", "SET SESSION transaction_isolation='READ-COMMITTED'", "SET SESSION sql_mode='STRICT_TRANS_TABLES'"}
+	// SET NAMES 钉死字符集:本地拼参数(poolConfig 的 InterpolateParams)只在 ASCII 兼容的字符集下转义得住,GBK 一类能绕过转义造成注入。
+	// 驱动只拒绝不安全的 collation,不看 DSN 里的 charset。
+	statements := []string{"SET NAMES utf8mb4", "SET SESSION autocommit=1", "SET SESSION transaction_isolation='READ-COMMITTED'", "SET SESSION sql_mode='STRICT_TRANS_TABLES'"}
 	if !c.keepLockWait {
 		statements = append(statements, "SET SESSION innodb_lock_wait_timeout=1")
 	}
@@ -429,24 +431,10 @@ func newPool(dsn, expectedDatabase string, backend Backend, maxOpen int, permiss
 	if expectedDatabase == "" || maxOpen < 1 || maxOpen > 128 {
 		return nil, "", errors.New("authority SQL config invalid")
 	}
-	parsed, err := mysql.ParseDSN(dsn)
+	parsed, err := poolConfig(dsn, expectedDatabase, permission)
 	if err != nil {
-		return nil, "", errors.New("authority SQL DSN invalid")
+		return nil, "", err
 	}
-	if parsed.DBName != expectedDatabase {
-		return nil, "", errors.New("authority SQL target database mismatch")
-	}
-	// 不让驱动在有序初始化之前设置这些会话变量。
-	for key := range parsed.Params {
-		if strings.HasPrefix(strings.ToLower(key), "tidb_") || strings.EqualFold(key, "transaction_isolation") || strings.EqualFold(key, "sql_mode") {
-			delete(parsed.Params, key)
-		}
-	}
-	parsed.ParseTime = true
-	parsed.MultiStatements = false
-	parsed.Timeout = time.Second
-	parsed.ReadTimeout = ioTimeoutOf(permission)
-	parsed.WriteTimeout = parsed.ReadTimeout
 	if opts.placement != nil && (opts.strictTLS.CAFile != "" || opts.strictTLS.ServerName != "") {
 		return nil, "", fmt.Errorf("%w: WithStrictTLS cannot be combined with dynamic WithPlacement", ErrUnsafeTLSConfig)
 	}
@@ -475,6 +463,34 @@ func newPool(dsn, expectedDatabase string, backend Backend, maxOpen int, permiss
 	db.SetConnMaxLifetime(15 * time.Minute)
 	db.SetConnMaxIdleTime(connMaxIdle)
 	return db, parsedBackend, nil
+}
+
+// poolConfig 由连接串得到池用的驱动配置:核对目标库,去掉不许由连接串决定的会话变量,再盖上全仓统一的几项。
+func poolConfig(dsn, expectedDatabase string, permission Permission) (*mysql.Config, error) {
+	parsed, err := mysql.ParseDSN(dsn)
+	if err != nil {
+		return nil, errors.New("authority SQL DSN invalid")
+	}
+	if parsed.DBName != expectedDatabase {
+		return nil, errors.New("authority SQL target database mismatch")
+	}
+	// 不让驱动在有序初始化之前设置这些会话变量。
+	for key := range parsed.Params {
+		if strings.HasPrefix(strings.ToLower(key), "tidb_") || strings.EqualFold(key, "transaction_isolation") || strings.EqualFold(key, "sql_mode") {
+			delete(parsed.Params, key)
+		}
+	}
+	parsed.ParseTime = true
+	parsed.MultiStatements = false
+	// 带参数的语句由驱动在本地拼成一条文本,一次往返发出。关着时每条都走 PREPARE、EXECUTE、CLOSE:多一次往返,而且 CLOSE 没有应答,
+	// 本机 Docker 的端口转发会把紧跟着的下一条语句压住约 40ms,一次写十几条语句的业务要 0.6~2 秒
+	// (docs/design/smoke-only-defect-gates.md「第六轮」)。在这里统一开:以前靠各服务自己写进 DSN,只有 match 和 data_service 写了。
+	// []byte 参数会变成 _binary 字面量,按字节比较:只能拿它去比二进制列,文本列要传 string。
+	parsed.InterpolateParams = true
+	parsed.Timeout = time.Second
+	parsed.ReadTimeout = ioTimeoutOf(permission)
+	parsed.WriteTimeout = parsed.ReadTimeout
+	return parsed, nil
 }
 
 func open(ctx context.Context, dsn, expectedDatabase string, backend Backend, maxOpen int, permission Permission, options []OpenOption) (*sql.DB, error) {

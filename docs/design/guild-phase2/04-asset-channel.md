@@ -1,5 +1,6 @@
 # S4 通用资产通道(B4a/B4b/B4c)
 > 本节由 11 个分部合并而成(原分部名保留在小标题里),另附对抗评审处理记录。
+> 2026-12-19 修订:本文里只按 `op_id` 读写指令行的语句是设计稿当时的写法。三张资产指令表(帮会、交易、邮件)的主键现在是 `(op_id, player_id)`,按主键的语句都带 `player_id`;共享接口的到期列表与领取带上玩家号。见[逻辑库水平扩展](../horizontal-scale-logical-db.md) §8.7「其余库同样形状的索引」。
 
 <!-- s4_asset_part1.md -->
 
@@ -31,7 +32,7 @@
 | 同一 key 只有一个写在途;更新的整份快照覆盖旧的;只有最新值成功才回调 `save_callback_` | `redis_client.h:152-160,574-590` |
 | 存盘失败只通知不更新快照(快照仍是旧值) | `player_lifecycle.cpp:154-183` |
 | `CurrencySystem::Add/DeductCurrency(entity, type, int64)` 无 tx/correlation;冻结、余额不足、类型错误都回 `kInvalidParameter`;Add 有全局/个人封禁与补缴 | `currency_system.h:36-41`;`currency_system.cpp:59-226` |
-| `BagService::AddItems(ItemCountMap, txType)`:冻结回 `kInvalidParameter`;物品获得封禁(全服 + 本人,`GainBlockService::IsItemGainBlocked`)回 `kAssetBlocked`(2026-11-05 起,此前全服封禁回 `kInvalidParameter`);空间不足整批拒且回 `kBagItemNotStacked(6006)`;无战斗拦截 | `bag_service.cpp:135-204`;`bag_system.cpp:348-360` |
+| `BagService::AddItems(ItemCountMap, txType)`:冻结回 `kInvalidParameter`;物品获得封禁(全服 + 本人,`GainBlockService::IsItemGainBlocked`)回 `kAssetBlocked`(2026-11-05 起,此前全服封禁回 `kInvalidParameter`);空间不足整批拒且回 `kBagInsufficientBagSpace`(6014;2026-12-11 前是已退役的 `kBagItemNotStacked`(6006),见 [tip-code-axis.md](../tip-code-axis.md) §2.11);无战斗拦截 | `bag_service.cpp:135-204`;`bag_system.cpp:348-360` |
 | 写操作前置惯例:`PlayerFrozenComp` → 拒;`PlayerBattleSystem::IsInBattle`(= `InBattleComp`) → 拒 | `player_attribute.cpp:279-291`;`player_battle.cpp:412-416` |
 | `TransactionType` 最大值 23(TX_BUFF_GAIN);`TransactionLogEntry.correlation_id=13` | `transaction_log.proto:20-69,96-97` |
 | GM 货币消息客户端可发、无鉴权 | `player_currency_handler.cpp:14-49` |
@@ -291,7 +292,7 @@ std::string ValidateAssetOpLedger(const PlayerAssetOpLedgerComp&);
   ```cpp
   auto& ledger = tlsEcs.actorRegistry.emplace<PlayerAssetOpLedgerComp>(player, message.asset_op_ledger());
   if (auto err = ValidateAssetOpLedger(ledger); !err.empty()) {
-      LOG_ERROR << "[AssetOp] 账本损坏,资产通道对该玩家关闭 player_id=" << message.player_id() << " reason=" << err;
+      LOG_ERROR << "[AssetOp] Ledger corrupted;asset operations disabled for player player_id=" << message.player_id() << " reason=" << err;
       tlsEcs.actorRegistry.emplace_or_replace<PlayerAssetOpLedgerInvalidComp>(player);
   }
   ```
@@ -943,7 +944,7 @@ func (l *Loop) ProcessOne(ctx context.Context, op Op) (Processed, error)   // �
 - `assetop_reschedule_total{service,stream,reason}`,reason ∈ await_durable / retry / alert;
 - `assetop_unknown_total{service,stream}`、`assetop_outcome_flip_total{service,stream}`;
 - `assetop_store_errors_total{service,op}`,op ∈ claim / finalize / reschedule;
-- `assetop_pending_oldest_age_seconds{service,stream}`:Store 若实现可选接口 `OldestPendingCreatedMs(ctx, stream) (uint64, bool, error)`,Run 每 30s 更新一次。
+- `assetop_pending_oldest_age_seconds{service,stream}`:Store 若实现可选接口 `OldestPendingCreatedMs(ctx, stream) (uint64, bool, error)`,Run 每 30s 更新一次。(2026-12-22:更新挪到单独的 goroutine,每条流自己 10 秒期限,只看最该先重投的一万行 PENDING;超过一万行时读数是下界。原来和重投同一个循环、每次读全部 PENDING,积压时把重投也拖停。见[水平扩展](../horizontal-scale-logical-db.md) §8.7「读量要有上界」。)
 
 ## 4.20 Go 测试
 
@@ -1090,7 +1091,7 @@ B4a 的 proto 生成必须先完成,`go/proto/common/asset` 要已存在。
 - `SavePlayerToRedis` 返回 false 只有两种:实体无效(:1207-1211)、与快照相等跳过(:1253-1267)。资产通道只对有效实体调用,false 即"已等于落盘快照"。
 - `InitPlayerFromAllData` 在同一次 loop 回调里先 `playerList.emplace`(:1161)再 `PlayerAllDataMessageFieldsUnMarshal`(:1171),RPC 看不到"半加载"实体。
 - `PlayerAllData.player_database_data` 内含 `bag_component=13`、`mission_component=14`,顶层 `bag_data` 只是兼容副本(`player_data_loader.h:12-19`),I3 成立。
-- Currency/Bag/流水/闸门函数名与行号(`currency_system.cpp:59-223`、`bag_service.cpp:135-204`、`bag_system.cpp` ReserveBatch 满包回 `kBagItemNotStacked`、`player_battle.cpp:412-416`、`IsCrossZoneFrozen` = `any_of<PlayerFrozenComp>`(:1350-1356))全部属实;`kFeatureUnavailable = 1006`。
+- Currency/Bag/流水/闸门函数名与行号(`currency_system.cpp:59-223`、`bag_service.cpp:135-204`、`bag_system.cpp` ReserveBatch 满包回 `kBagItemNotStacked`(2026-12-11 起是 `kBagInsufficientBagSpace`)、`player_battle.cpp:412-416`、`IsCrossZoneFrozen` = `any_of<PlayerFrozenComp>`(:1350-1356))全部属实;`kFeatureUnavailable = 1006`。
 - match `NodeWatcher` 函数表、`guild` 的 `PlayerLocatorRedisClient`、`go/proto` 不依赖 shared(无环)均属实。
 
 ## 4.27 勘误

@@ -232,20 +232,22 @@ def resolve_base_images(services: list[str], supplied: Path | None) -> dict[str,
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, required=True, help="仓库 build 下尚不存在的绝对输出目录")
-    parser.add_argument("--services", default="login", help="login、逗号分隔服务名，或 all")
-    parser.add_argument("--base-images", type=Path, help="可选 JSON 文件，仅包含服务名到本地运行镜像的映射")
-    parser.add_argument("--jobs", type=int, choices=[1], default=1, help="固定为 1，串行编译")
+    parser.add_argument("--output", type=Path, required=True,
+                        help="absolute path of a new output directory under build/ in this repository (must not exist yet)")
+    parser.add_argument("--services", default="login", help="login, a comma-separated list of service names, or all")
+    parser.add_argument("--base-images", type=Path,
+                        help="optional JSON file holding only a map from service name to local runtime image")
+    parser.add_argument("--jobs", type=int, choices=[1], default=1, help="fixed at 1: compile serially")
     args = parser.parse_args()
     requested = list(CATALOGUE) if args.services == "all" else list(dict.fromkeys(args.services.split(",")))
     if not requested or any(name not in CATALOGUE for name in requested):
         parser.error("unknown service; supported: " + ", ".join(CATALOGUE))
     services = [name for name in CATALOGUE if name in requested]
     if not args.output.is_absolute():
-        parser.error("output 必须为绝对路径")
+        parser.error("output must be an absolute path")
     output = args.output.resolve()
     if not output.is_relative_to(ROOT / "build") or output.exists():
-        parser.error("output 必须是仓库 build 下尚不存在的新目录")
+        parser.error("output must be a new directory under build/ in this repository that does not exist yet")
     output.mkdir(parents=True)
     result = {"success": False, "images": {}, "manifestPaths": {}}
     write_json(output / "result.json", result)

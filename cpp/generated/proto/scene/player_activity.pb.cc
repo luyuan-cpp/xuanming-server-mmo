@@ -2792,11 +2792,11 @@ constexpr TravelPassSnapshot::ParseTableT_ TravelPassSnapshot::InternalGenerateP
     {
       PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_._has_bits_),
       0, // no _extensions_
-      34, 248,  // max_field_number, fast_idx_mask
+      35, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
       192,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      32,  // num_field_entries
+      33,  // num_field_entries
       2,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -2927,7 +2927,7 @@ constexpr TravelPassSnapshot::ParseTableT_ TravelPassSnapshot::InternalGenerateP
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.equipped_frame_key_)}},
     }}, {{
       33, 0, 1,
-      65532, 30,
+      65528, 30,
       65535, 65535
     }}, {{
       // bool available = 1;
@@ -2991,9 +2991,11 @@ constexpr TravelPassSnapshot::ParseTableT_ TravelPassSnapshot::InternalGenerateP
       // string equipped_title_key = 32;
       {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.equipped_title_key_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 active_pass_id = 33;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.active_pass_id_), _Internal::kHasBitsOffset + 30, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.active_pass_id_), _Internal::kHasBitsOffset + 31, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated .TravelPassCatalogEntry bookshelf = 34;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.bookshelf_), _Internal::kHasBitsOffset + 31, 1, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.bookshelf_), _Internal::kHasBitsOffset + 32, 1, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
+      // uint64 premium_gift_price_diamond = 35;
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.premium_gift_price_diamond_), _Internal::kHasBitsOffset + 30, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -3073,6 +3075,7 @@ inline constexpr TravelPassSnapshot::Impl_::Impl_(
         bind_diamond_balance_{::uint64_t{0u}},
         claimable_premium_count_{0u},
         retroactive_premium_count_{0u},
+        premium_gift_price_diamond_{::uint64_t{0u}},
         active_pass_id_{0u},
         bookshelf_ { visibility, ::_pbi::InternalMetadataOffset::Build<
             ::TravelPassSnapshot,
@@ -6445,7 +6448,7 @@ const ::uint32_t
         11,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_._has_bits_),
-        35, // hasbit index offset
+        36, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.available_),
         PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.unavailable_reason_),
         PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.server_now_ms_),
@@ -6478,6 +6481,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.equipped_title_key_),
         PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.active_pass_id_),
         PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.bookshelf_),
+        PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.premium_gift_price_diamond_),
         13,
         2,
         7,
@@ -6508,8 +6512,9 @@ const ::uint32_t
         1,
         5,
         6,
-        30,
         31,
+        32,
+        30,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::GetTravelPassStateRequest, _impl_._has_bits_),
         4, // hasbit index offset
@@ -6617,16 +6622,16 @@ static const ::_pbi::MigrationSchema
         {350, sizeof(::TravelPassTierView)},
         {389, sizeof(::TravelPassCatalogEntry)},
         {416, sizeof(::TravelPassSnapshot)},
-        {483, sizeof(::GetTravelPassStateRequest)},
-        {488, sizeof(::GetTravelPassStateResponse)},
-        {495, sizeof(::UnlockTravelPassPremiumRequest)},
-        {508, sizeof(::UnlockTravelPassPremiumResponse)},
-        {517, sizeof(::ClaimTravelPassRewardRequest)},
-        {528, sizeof(::ClaimTravelPassRewardResponse)},
-        {541, sizeof(::EquipTravelPassCosmeticRequest)},
-        {548, sizeof(::EquipTravelPassCosmeticResponse)},
-        {555, sizeof(::SelectActiveTravelPassRequest)},
-        {560, sizeof(::SelectActiveTravelPassResponse)},
+        {485, sizeof(::GetTravelPassStateRequest)},
+        {490, sizeof(::GetTravelPassStateResponse)},
+        {497, sizeof(::UnlockTravelPassPremiumRequest)},
+        {510, sizeof(::UnlockTravelPassPremiumResponse)},
+        {519, sizeof(::ClaimTravelPassRewardRequest)},
+        {530, sizeof(::ClaimTravelPassRewardResponse)},
+        {543, sizeof(::EquipTravelPassCosmeticRequest)},
+        {550, sizeof(::EquipTravelPassCosmeticResponse)},
+        {557, sizeof(::SelectActiveTravelPassRequest)},
+        {562, sizeof(::SelectActiveTravelPassResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -6807,7 +6812,7 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5factivity_2eproto[]
     "_points\030\t \001(\r\022\030\n\020premium_unlocked\030\n \001(\010\022"
     "\027\n\017claimable_count\030\013 \001(\r\022\031\n\021open_for_pro"
     "gress\030\014 \001(\010\022\027\n\017open_for_unlock\030\r \001(\010J\004\010\002"
-    "\020\003R\004name\"\226\007\n\022TravelPassSnapshot\022\021\n\tavail"
+    "\020\003R\004name\"\272\007\n\022TravelPassSnapshot\022\021\n\tavail"
     "able\030\001 \001(\010\022\032\n\022unavailable_reason\030\002 \001(\t\022\025"
     "\n\rserver_now_ms\030\003 \001(\004\022\025\n\rpass_revision\030\004"
     " \001(\004\022\017\n\007pass_id\030\005 \001(\r\022\027\n\017config_revision"
@@ -6829,117 +6834,118 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5factivity_2eproto[]
     "tic_keys\030\036 \003(\t\022\032\n\022equipped_frame_key\030\037 \001"
     "(\t\022\032\n\022equipped_title_key\030  \001(\t\022\026\n\016active"
     "_pass_id\030! \001(\r\022*\n\tbookshelf\030\" \003(\0132\027.Trav"
-    "elPassCatalogEntryJ\004\010\007\020\010J\004\010\010\020\tR\004nameR\013de"
-    "scription\",\n\031GetTravelPassStateRequest\022\017"
-    "\n\007pass_id\030\001 \001(\r\"k\n\032GetTravelPassStateRes"
+    "elPassCatalogEntry\022\"\n\032premium_gift_price"
+    "_diamond\030# \001(\004J\004\010\007\020\010J\004\010\010\020\tR\004nameR\013descri"
+    "ption\",\n\031GetTravelPassStateRequest\022\017\n\007pa"
+    "ss_id\030\001 \001(\r\"k\n\032GetTravelPassStateRespons"
+    "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
+    "e\022%\n\010snapshot\030\002 \001(\0132\023.TravelPassSnapshot"
+    "\"\246\001\n\036UnlockTravelPassPremiumRequest\022\031\n\021c"
+    "lient_request_id\030\001 \001(\004\022\017\n\007pass_id\030\002 \001(\r\022"
+    "\036\n\026expected_currency_type\030\003 \001(\r\022\026\n\016expec"
+    "ted_price\030\004 \001(\004\022 \n\030expected_config_revis"
+    "ion\030\005 \001(\r\"\202\001\n\037UnlockTravelPassPremiumRes"
     "ponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMe"
     "ssage\022%\n\010snapshot\030\002 \001(\0132\023.TravelPassSnap"
-    "shot\"\246\001\n\036UnlockTravelPassPremiumRequest\022"
-    "\031\n\021client_request_id\030\001 \001(\004\022\017\n\007pass_id\030\002 "
-    "\001(\r\022\036\n\026expected_currency_type\030\003 \001(\r\022\026\n\016e"
-    "xpected_price\030\004 \001(\004\022 \n\030expected_config_r"
-    "evision\030\005 \001(\r\"\202\001\n\037UnlockTravelPassPremiu"
-    "mResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
-    "foMessage\022%\n\010snapshot\030\002 \001(\0132\023.TravelPass"
-    "Snapshot\022\020\n\010replayed\030\003 \001(\010\"u\n\034ClaimTrave"
-    "lPassRewardRequest\022\031\n\021client_request_id\030"
-    "\001 \001(\004\022\017\n\007pass_id\030\002 \001(\r\022\022\n\ntier_index\030\003 \001"
-    "(\r\022\025\n\rpremium_track\030\004 \001(\010\"\256\001\n\035ClaimTrave"
-    "lPassRewardResponse\022&\n\rerror_message\030\001 \001"
-    "(\0132\017.TipInfoMessage\022%\n\010snapshot\030\002 \001(\0132\023."
-    "TravelPassSnapshot\022\025\n\003bag\030\003 \001(\0132\010.BagInf"
-    "o\022\020\n\010replayed\030\004 \001(\010\022\025\n\rclaimed_count\030\005 \001"
-    "(\r\"M\n\036EquipTravelPassCosmeticRequest\022\025\n\r"
-    "cosmetic_slot\030\001 \001(\r\022\024\n\014cosmetic_key\030\002 \001("
-    "\t\"p\n\037EquipTravelPassCosmeticResponse\022&\n\r"
-    "error_message\030\001 \001(\0132\017.TipInfoMessage\022%\n\010"
-    "snapshot\030\002 \001(\0132\023.TravelPassSnapshot\"0\n\035S"
-    "electActiveTravelPassRequest\022\017\n\007pass_id\030"
-    "\001 \001(\r\"o\n\036SelectActiveTravelPassResponse\022"
-    "&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022"
-    "%\n\010snapshot\030\002 \001(\0132\023.TravelPassSnapshot*\212"
-    "\001\n\024PlayerActivityStatus\022\037\n\033PLAYER_ACTIVI"
-    "TY_UNSCHEDULED\020\000\022\034\n\030PLAYER_ACTIVITY_UPCO"
-    "MING\020\001\022\030\n\024PLAYER_ACTIVITY_OPEN\020\002\022\031\n\025PLAY"
-    "ER_ACTIVITY_ENDED\020\003*\326\001\n\026PlayerActivityCa"
-    "tegory\022(\n$PLAYER_ACTIVITY_CATEGORY_UNSPE"
-    "CIFIED\020\000\022\"\n\036PLAYER_ACTIVITY_CATEGORY_DAI"
-    "LY\020\001\022$\n PLAYER_ACTIVITY_CATEGORY_LIMITED"
-    "\020\002\022$\n PLAYER_ACTIVITY_CATEGORY_BENEFIT\020\003"
-    "\022\"\n\036PLAYER_ACTIVITY_CATEGORY_OTHER\020\004*\360\001\n"
-    "\030PlayerActivityRewardType\022&\n\"PLAYER_ACTI"
-    "VITY_REWARD_UNSPECIFIED\020\000\022%\n!PLAYER_ACTI"
-    "VITY_REWARD_EXPERIENCE\020\001\022\036\n\032PLAYER_ACTIV"
-    "ITY_REWARD_TAO\020\002\022\037\n\033PLAYER_ACTIVITY_REWA"
-    "RD_ITEM\020\003\022$\n PLAYER_ACTIVITY_REWARD_EQUI"
-    "PMENT\020\004\022\036\n\032PLAYER_ACTIVITY_REWARD_PET\020\005*"
-    "\223\002\n\027PlayerActivityEntryKind\022%\n!PLAYER_AC"
-    "TIVITY_ENTRY_UNSPECIFIED\020\000\022!\n\035PLAYER_ACT"
-    "IVITY_ENTRY_MISSION\020\001\022(\n$PLAYER_ACTIVITY"
-    "_ENTRY_FESTIVAL_BEAST\020\002\022%\n!PLAYER_ACTIVI"
-    "TY_ENTRY_TRAVEL_PASS\020\003\022-\n)PLAYER_ACTIVIT"
-    "Y_ENTRY_APPEARANCE_SHOWCASE\020\004\022.\n*PLAYER_"
-    "ACTIVITY_ENTRY_SPIRIT_SHOP_SHOWCASE\020\005*\355\001"
-    "\n\022FestivalBeastPhase\022$\n FESTIVAL_BEAST_P"
-    "HASE_UNSPECIFIED\020\000\022$\n FESTIVAL_BEAST_PHA"
-    "SE_UNSCHEDULED\020\001\022!\n\035FESTIVAL_BEAST_PHASE"
-    "_UPCOMING\020\002\022\035\n\031FESTIVAL_BEAST_PHASE_OPEN"
-    "\020\003\022\'\n#FESTIVAL_BEAST_PHASE_CLAIM_SHOWCAS"
-    "E\020\004\022 \n\034FESTIVAL_BEAST_PHASE_HISTORY\020\005*\237\004"
-    "\n\034FestivalBeastActionBlockCode\022\035\n\031FESTIV"
-    "AL_BEAST_BLOCK_NONE\020\000\022!\n\035FESTIVAL_BEAST_"
-    "BLOCK_NOT_OPEN\020\001\022\'\n#FESTIVAL_BEAST_BLOCK"
-    "_CONFIG_INVALID\020\002\022\037\n\033FESTIVAL_BEAST_BLOC"
-    "K_FROZEN\020\003\022\"\n\036FESTIVAL_BEAST_BLOCK_IN_BA"
-    "TTLE\020\004\022%\n!FESTIVAL_BEAST_BLOCK_PET_REQUI"
-    "RED\020\005\022!\n\035FESTIVAL_BEAST_BLOCK_PET_DEAD\020\006"
-    "\022)\n%FESTIVAL_BEAST_BLOCK_LAUNCH_IN_FLIGH"
-    "T\020\007\022%\n!FESTIVAL_BEAST_BLOCK_NOT_ELIGIBLE"
-    "\020\010\022(\n$FESTIVAL_BEAST_BLOCK_ALREADY_CLAIM"
-    "ED\020\t\022)\n%FESTIVAL_BEAST_BLOCK_CLAIM_CONFI"
-    "RMING\020\n\0220\n,FESTIVAL_BEAST_BLOCK_EXCLUSIV"
-    "E_SLOT_OCCUPIED\020\013\022,\n(FESTIVAL_BEAST_BLOC"
-    "K_SERVICE_UNAVAILABLE\020\014*\321\001\n\030FestivalBeas"
-    "tLaunchState\022%\n!FESTIVAL_BEAST_LAUNCH_UN"
-    "SPECIFIED\020\000\022#\n\037FESTIVAL_BEAST_LAUNCH_LAU"
-    "NCHING\020\001\022\"\n\036FESTIVAL_BEAST_LAUNCH_ADMITT"
-    "ED\020\002\022\"\n\036FESTIVAL_BEAST_LAUNCH_REJECTED\020\003"
-    "\022!\n\035FESTIVAL_BEAST_LAUNCH_UNKNOWN\020\004*\322\001\n\031"
-    "FestivalBeastClaimOutcome\022$\n FESTIVAL_BE"
-    "AST_CLAIM_UNSPECIFIED\020\000\022 \n\034FESTIVAL_BEAS"
-    "T_CLAIM_APPLIED\020\001\022(\n$FESTIVAL_BEAST_CLAI"
-    "M_ALREADY_CLAIMED\020\002\022!\n\035FESTIVAL_BEAST_CL"
-    "AIM_REJECTED\020\003\022 \n\034FESTIVAL_BEAST_CLAIM_U"
-    "NKNOWN\020\004*\313\001\n\036FestivalBeastMaterialQuotaM"
-    "ode\022\'\n#FESTIVAL_MATERIAL_QUOTA_UNSPECIFI"
-    "ED\020\000\022+\n\'FESTIVAL_MATERIAL_QUOTA_STAGE1_L"
-    "IFETIME\020\001\022)\n%FESTIVAL_MATERIAL_QUOTA_STA"
-    "GE2_WEEKLY\020\002\022(\n$FESTIVAL_MATERIAL_QUOTA_"
-    "DAILY_LEGACY\020\0032\273\007\n\031SceneActivityClientPl"
-    "ayer\022D\n\017GetActivityList\022\027.GetActivityLis"
-    "tRequest\032\030.GetActivityListResponse\022h\n\033Cl"
-    "aimActivityVitalityReward\022#.ClaimActivit"
-    "yVitalityRewardRequest\032$.ClaimActivityVi"
-    "talityRewardResponse\022Y\n\026GetFestivalBeast"
-    "Detail\022\036.GetFestivalBeastDetailRequest\032\037"
-    ".GetFestivalBeastDetailResponse\022h\n\033Start"
-    "FestivalBeastChallenge\022#.StartFestivalBe"
-    "astChallengeRequest\032$.StartFestivalBeast"
-    "ChallengeResponse\022_\n\030ClaimFestivalBeastR"
-    "eward\022 .ClaimFestivalBeastRewardRequest\032"
-    "!.ClaimFestivalBeastRewardResponse\022M\n\022Ge"
-    "tTravelPassState\022\032.GetTravelPassStateReq"
-    "uest\032\033.GetTravelPassStateResponse\022\\\n\027Unl"
-    "ockTravelPassPremium\022\037.UnlockTravelPassP"
-    "remiumRequest\032 .UnlockTravelPassPremiumR"
-    "esponse\022V\n\025ClaimTravelPassReward\022\035.Claim"
-    "TravelPassRewardRequest\032\036.ClaimTravelPas"
-    "sRewardResponse\022\\\n\027EquipTravelPassCosmet"
-    "ic\022\037.EquipTravelPassCosmeticRequest\032 .Eq"
-    "uipTravelPassCosmeticResponse\022Y\n\026SelectA"
-    "ctiveTravelPass\022\036.SelectActiveTravelPass"
-    "Request\032\037.SelectActiveTravelPassResponse"
-    "\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230\324a\003b\006proto3"
+    "shot\022\020\n\010replayed\030\003 \001(\010\"u\n\034ClaimTravelPas"
+    "sRewardRequest\022\031\n\021client_request_id\030\001 \001("
+    "\004\022\017\n\007pass_id\030\002 \001(\r\022\022\n\ntier_index\030\003 \001(\r\022\025"
+    "\n\rpremium_track\030\004 \001(\010\"\256\001\n\035ClaimTravelPas"
+    "sRewardResponse\022&\n\rerror_message\030\001 \001(\0132\017"
+    ".TipInfoMessage\022%\n\010snapshot\030\002 \001(\0132\023.Trav"
+    "elPassSnapshot\022\025\n\003bag\030\003 \001(\0132\010.BagInfo\022\020\n"
+    "\010replayed\030\004 \001(\010\022\025\n\rclaimed_count\030\005 \001(\r\"M"
+    "\n\036EquipTravelPassCosmeticRequest\022\025\n\rcosm"
+    "etic_slot\030\001 \001(\r\022\024\n\014cosmetic_key\030\002 \001(\t\"p\n"
+    "\037EquipTravelPassCosmeticResponse\022&\n\rerro"
+    "r_message\030\001 \001(\0132\017.TipInfoMessage\022%\n\010snap"
+    "shot\030\002 \001(\0132\023.TravelPassSnapshot\"0\n\035Selec"
+    "tActiveTravelPassRequest\022\017\n\007pass_id\030\001 \001("
+    "\r\"o\n\036SelectActiveTravelPassResponse\022&\n\re"
+    "rror_message\030\001 \001(\0132\017.TipInfoMessage\022%\n\010s"
+    "napshot\030\002 \001(\0132\023.TravelPassSnapshot*\212\001\n\024P"
+    "layerActivityStatus\022\037\n\033PLAYER_ACTIVITY_U"
+    "NSCHEDULED\020\000\022\034\n\030PLAYER_ACTIVITY_UPCOMING"
+    "\020\001\022\030\n\024PLAYER_ACTIVITY_OPEN\020\002\022\031\n\025PLAYER_A"
+    "CTIVITY_ENDED\020\003*\326\001\n\026PlayerActivityCatego"
+    "ry\022(\n$PLAYER_ACTIVITY_CATEGORY_UNSPECIFI"
+    "ED\020\000\022\"\n\036PLAYER_ACTIVITY_CATEGORY_DAILY\020\001"
+    "\022$\n PLAYER_ACTIVITY_CATEGORY_LIMITED\020\002\022$"
+    "\n PLAYER_ACTIVITY_CATEGORY_BENEFIT\020\003\022\"\n\036"
+    "PLAYER_ACTIVITY_CATEGORY_OTHER\020\004*\360\001\n\030Pla"
+    "yerActivityRewardType\022&\n\"PLAYER_ACTIVITY"
+    "_REWARD_UNSPECIFIED\020\000\022%\n!PLAYER_ACTIVITY"
+    "_REWARD_EXPERIENCE\020\001\022\036\n\032PLAYER_ACTIVITY_"
+    "REWARD_TAO\020\002\022\037\n\033PLAYER_ACTIVITY_REWARD_I"
+    "TEM\020\003\022$\n PLAYER_ACTIVITY_REWARD_EQUIPMEN"
+    "T\020\004\022\036\n\032PLAYER_ACTIVITY_REWARD_PET\020\005*\223\002\n\027"
+    "PlayerActivityEntryKind\022%\n!PLAYER_ACTIVI"
+    "TY_ENTRY_UNSPECIFIED\020\000\022!\n\035PLAYER_ACTIVIT"
+    "Y_ENTRY_MISSION\020\001\022(\n$PLAYER_ACTIVITY_ENT"
+    "RY_FESTIVAL_BEAST\020\002\022%\n!PLAYER_ACTIVITY_E"
+    "NTRY_TRAVEL_PASS\020\003\022-\n)PLAYER_ACTIVITY_EN"
+    "TRY_APPEARANCE_SHOWCASE\020\004\022.\n*PLAYER_ACTI"
+    "VITY_ENTRY_SPIRIT_SHOP_SHOWCASE\020\005*\355\001\n\022Fe"
+    "stivalBeastPhase\022$\n FESTIVAL_BEAST_PHASE"
+    "_UNSPECIFIED\020\000\022$\n FESTIVAL_BEAST_PHASE_U"
+    "NSCHEDULED\020\001\022!\n\035FESTIVAL_BEAST_PHASE_UPC"
+    "OMING\020\002\022\035\n\031FESTIVAL_BEAST_PHASE_OPEN\020\003\022\'"
+    "\n#FESTIVAL_BEAST_PHASE_CLAIM_SHOWCASE\020\004\022"
+    " \n\034FESTIVAL_BEAST_PHASE_HISTORY\020\005*\237\004\n\034Fe"
+    "stivalBeastActionBlockCode\022\035\n\031FESTIVAL_B"
+    "EAST_BLOCK_NONE\020\000\022!\n\035FESTIVAL_BEAST_BLOC"
+    "K_NOT_OPEN\020\001\022\'\n#FESTIVAL_BEAST_BLOCK_CON"
+    "FIG_INVALID\020\002\022\037\n\033FESTIVAL_BEAST_BLOCK_FR"
+    "OZEN\020\003\022\"\n\036FESTIVAL_BEAST_BLOCK_IN_BATTLE"
+    "\020\004\022%\n!FESTIVAL_BEAST_BLOCK_PET_REQUIRED\020"
+    "\005\022!\n\035FESTIVAL_BEAST_BLOCK_PET_DEAD\020\006\022)\n%"
+    "FESTIVAL_BEAST_BLOCK_LAUNCH_IN_FLIGHT\020\007\022"
+    "%\n!FESTIVAL_BEAST_BLOCK_NOT_ELIGIBLE\020\010\022("
+    "\n$FESTIVAL_BEAST_BLOCK_ALREADY_CLAIMED\020\t"
+    "\022)\n%FESTIVAL_BEAST_BLOCK_CLAIM_CONFIRMIN"
+    "G\020\n\0220\n,FESTIVAL_BEAST_BLOCK_EXCLUSIVE_SL"
+    "OT_OCCUPIED\020\013\022,\n(FESTIVAL_BEAST_BLOCK_SE"
+    "RVICE_UNAVAILABLE\020\014*\321\001\n\030FestivalBeastLau"
+    "nchState\022%\n!FESTIVAL_BEAST_LAUNCH_UNSPEC"
+    "IFIED\020\000\022#\n\037FESTIVAL_BEAST_LAUNCH_LAUNCHI"
+    "NG\020\001\022\"\n\036FESTIVAL_BEAST_LAUNCH_ADMITTED\020\002"
+    "\022\"\n\036FESTIVAL_BEAST_LAUNCH_REJECTED\020\003\022!\n\035"
+    "FESTIVAL_BEAST_LAUNCH_UNKNOWN\020\004*\322\001\n\031Fest"
+    "ivalBeastClaimOutcome\022$\n FESTIVAL_BEAST_"
+    "CLAIM_UNSPECIFIED\020\000\022 \n\034FESTIVAL_BEAST_CL"
+    "AIM_APPLIED\020\001\022(\n$FESTIVAL_BEAST_CLAIM_AL"
+    "READY_CLAIMED\020\002\022!\n\035FESTIVAL_BEAST_CLAIM_"
+    "REJECTED\020\003\022 \n\034FESTIVAL_BEAST_CLAIM_UNKNO"
+    "WN\020\004*\313\001\n\036FestivalBeastMaterialQuotaMode\022"
+    "\'\n#FESTIVAL_MATERIAL_QUOTA_UNSPECIFIED\020\000"
+    "\022+\n\'FESTIVAL_MATERIAL_QUOTA_STAGE1_LIFET"
+    "IME\020\001\022)\n%FESTIVAL_MATERIAL_QUOTA_STAGE2_"
+    "WEEKLY\020\002\022(\n$FESTIVAL_MATERIAL_QUOTA_DAIL"
+    "Y_LEGACY\020\0032\273\007\n\031SceneActivityClientPlayer"
+    "\022D\n\017GetActivityList\022\027.GetActivityListReq"
+    "uest\032\030.GetActivityListResponse\022h\n\033ClaimA"
+    "ctivityVitalityReward\022#.ClaimActivityVit"
+    "alityRewardRequest\032$.ClaimActivityVitali"
+    "tyRewardResponse\022Y\n\026GetFestivalBeastDeta"
+    "il\022\036.GetFestivalBeastDetailRequest\032\037.Get"
+    "FestivalBeastDetailResponse\022h\n\033StartFest"
+    "ivalBeastChallenge\022#.StartFestivalBeastC"
+    "hallengeRequest\032$.StartFestivalBeastChal"
+    "lengeResponse\022_\n\030ClaimFestivalBeastRewar"
+    "d\022 .ClaimFestivalBeastRewardRequest\032!.Cl"
+    "aimFestivalBeastRewardResponse\022M\n\022GetTra"
+    "velPassState\022\032.GetTravelPassStateRequest"
+    "\032\033.GetTravelPassStateResponse\022\\\n\027UnlockT"
+    "ravelPassPremium\022\037.UnlockTravelPassPremi"
+    "umRequest\032 .UnlockTravelPassPremiumRespo"
+    "nse\022V\n\025ClaimTravelPassReward\022\035.ClaimTrav"
+    "elPassRewardRequest\032\036.ClaimTravelPassRew"
+    "ardResponse\022\\\n\027EquipTravelPassCosmetic\022\037"
+    ".EquipTravelPassCosmeticRequest\032 .EquipT"
+    "ravelPassCosmeticResponse\022Y\n\026SelectActiv"
+    "eTravelPass\022\036.SelectActiveTravelPassRequ"
+    "est\032\037.SelectActiveTravelPassResponse\032\n\200\250"
+    "\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230\324a\003b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_2fplayer_5factivity_2eproto_deps[3] = {
@@ -6951,7 +6957,7 @@ static ::absl::once_flag descriptor_table_proto_2fscene_2fplayer_5factivity_2epr
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5factivity_2eproto = {
     false,
     false,
-    11116,
+    11152,
     descriptor_table_protodef_proto_2fscene_2fplayer_5factivity_2eproto,
     "proto/scene/player_activity.proto",
     &descriptor_table_proto_2fscene_2fplayer_5factivity_2eproto_once,
@@ -15306,9 +15312,10 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
     ::memset(&_impl_.diamond_balance_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.active_pass_id_) -
         reinterpret_cast<char*>(&_impl_.diamond_balance_)) + sizeof(_impl_.active_pass_id_));
-    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
-      _impl_.bookshelf_.Clear();
-    }
+  }
+  cached_has_bits = _impl_._has_bits_[1];
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _impl_.bookshelf_.Clear();
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -15614,7 +15621,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint32 active_pass_id = 33;
-  if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x80000000U)) {
     if (this_._internal_active_pass_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15622,8 +15629,9 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
     }
   }
 
+  cached_has_bits = this_._impl_._has_bits_[1];
   // repeated .TravelPassCatalogEntry bookshelf = 34;
-  if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     for (unsigned i = 0, n = static_cast<unsigned>(
                              this_._internal_bookshelf_size());
          i < n; i++) {
@@ -15632,6 +15640,16 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
           ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
               34, repfield, repfield.GetCachedSize(),
               target, stream);
+    }
+  }
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // uint64 premium_gift_price_diamond = 35;
+  if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+    if (this_._internal_premium_gift_price_diamond() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          35, this_._internal_premium_gift_price_diamond(), target);
     }
   }
 
@@ -15875,15 +15893,25 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
                                         this_._internal_retroactive_premium_count());
       }
     }
-    // uint32 active_pass_id = 33;
+    // uint64 premium_gift_price_diamond = 35;
     if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+      if (this_._internal_premium_gift_price_diamond() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
+                                        this_._internal_premium_gift_price_diamond());
+      }
+    }
+    // uint32 active_pass_id = 33;
+    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
       if (this_._internal_active_pass_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_active_pass_id());
       }
     }
+  }
+   {
     // repeated .TravelPassCatalogEntry bookshelf = 34;
-    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+    cached_has_bits = this_._impl_._has_bits_[1];
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       total_size += 2UL * this_._internal_bookshelf_size();
       for (const auto& msg : this_._internal_bookshelf()) {
         total_size += ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
@@ -16086,17 +16114,23 @@ void TravelPassSnapshot::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+      if (from._internal_premium_gift_price_diamond() != 0) {
+        _this->_impl_.premium_gift_price_diamond_ = from._impl_.premium_gift_price_diamond_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
       if (from._internal_active_pass_id() != 0) {
         _this->_impl_.active_pass_id_ = from._impl_.active_pass_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
-      _this->_internal_mutable_bookshelf()->InternalMergeFromWithArena(
-          ::google::protobuf::MessageLite::internal_visibility(), arena,
-          from._internal_bookshelf());
-    }
   }
-  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  cached_has_bits = from._impl_._has_bits_[1];
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _this->_internal_mutable_bookshelf()->InternalMergeFromWithArena(
+        ::google::protobuf::MessageLite::internal_visibility(), arena,
+        from._internal_bookshelf());
+  }
+  _this->_impl_._has_bits_.Or(from._impl_._has_bits_);
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
 }
@@ -16115,6 +16149,7 @@ void TravelPassSnapshot::InternalSwap(TravelPassSnapshot* PROTOBUF_RESTRICT PROT
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  swap(_impl_._has_bits_[1], other->_impl_._has_bits_[1]);
   _impl_.tiers_.InternalSwap(&other->_impl_.tiers_);
   _impl_.unlocked_cosmetic_keys_.InternalSwap(&other->_impl_.unlocked_cosmetic_keys_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.unavailable_reason_, &other->_impl_.unavailable_reason_, arena);

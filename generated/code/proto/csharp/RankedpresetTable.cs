@@ -22,21 +22,21 @@ public static partial class RankedpresetTableReflection {
   static RankedpresetTableReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "ChhyYW5rZWRwcmVzZXRfdGFibGUucHJvdG8ipgIKEVJhbmtlZFByZXNldFRh",
+          "ChhyYW5rZWRwcmVzZXRfdGFibGUucHJvdG8iwQIKEVJhbmtlZFByZXNldFRh",
           "YmxlEgoKAmlkGAEgASgNEhEKCXJvbGVfa2luZBgCIAEoDRIMCgRjb2RlGAMg",
           "ASgJEgwKBG5hbWUYBCABKAkSEAoIcm9sZV90YWcYBSABKAkSFAoMcGV0X3Rh",
           "YmxlX2lkGAYgASgNEhIKCndlaWdodF9jb24YByABKA0SEgoKd2VpZ2h0X3Nw",
           "aRgIIAEoDRISCgp3ZWlnaHRfc3RyGAkgASgNEhIKCndlaWdodF9hZ2kYCiAB",
           "KA0SEQoJc2tpbGxfaWRzGAsgAygNEhUKDXBldF9lbnRyeV9pZHMYDCADKA0S",
           "GAoQcGV0X2VudHJ5X3BvaW50cxgNIAMoDRIMCgRzb3J0GA4gASgNEgwKBGRl",
-          "c2MYDyABKAkiOQoVUmFua2VkUHJlc2V0VGFibGVEYXRhEiAKBGRhdGEYASAD",
-          "KAsyEi5SYW5rZWRQcmVzZXRUYWJsZUJDCg5jb20uZ2FtZS50YWJsZUIbUmFu",
-          "a2VkUHJlc2V0VGFibGVPdXRlckNsYXNzUAFaEmdlbmVyYXRlZC9wYi90YWJs",
-          "ZWIGcHJvdG8z"));
+          "c2MYDyABKAkSGQoRbWluX3B2cF90ZWFtX3NpemUYECABKA0iOQoVUmFua2Vk",
+          "UHJlc2V0VGFibGVEYXRhEiAKBGRhdGEYASADKAsyEi5SYW5rZWRQcmVzZXRU",
+          "YWJsZUJDCg5jb20uZ2FtZS50YWJsZUIbUmFua2VkUHJlc2V0VGFibGVPdXRl",
+          "ckNsYXNzUAFaEmdlbmVyYXRlZC9wYi90YWJsZWIGcHJvdG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::RankedPresetTable), global::RankedPresetTable.Parser, new[]{ "Id", "RoleKind", "Code", "Name", "RoleTag", "PetTableId", "WeightCon", "WeightSpi", "WeightStr", "WeightAgi", "SkillIds", "PetEntryIds", "PetEntryPoints", "Sort", "Desc" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::RankedPresetTable), global::RankedPresetTable.Parser, new[]{ "Id", "RoleKind", "Code", "Name", "RoleTag", "PetTableId", "WeightCon", "WeightSpi", "WeightStr", "WeightAgi", "SkillIds", "PetEntryIds", "PetEntryPoints", "Sort", "Desc", "MinPvpTeamSize" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::RankedPresetTableData), global::RankedPresetTableData.Parser, new[]{ "Data" }, null, null, null, null)
         }));
   }
@@ -94,6 +94,7 @@ public sealed partial class RankedPresetTable : pb::IMessage<RankedPresetTable>
     petEntryPoints_ = other.petEntryPoints_.Clone();
     sort_ = other.sort_;
     desc_ = other.desc_;
+    minPvpTeamSize_ = other.minPvpTeamSize_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -280,6 +281,18 @@ public sealed partial class RankedPresetTable : pb::IMessage<RankedPresetTable>
     }
   }
 
+  /// <summary>Field number for the "min_pvp_team_size" field.</summary>
+  public const int MinPvpTeamSizeFieldNumber = 16;
+  private uint minPvpTeamSize_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public uint MinPvpTeamSize {
+    get { return minPvpTeamSize_; }
+    set {
+      minPvpTeamSize_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -310,6 +323,7 @@ public sealed partial class RankedPresetTable : pb::IMessage<RankedPresetTable>
     if(!petEntryPoints_.Equals(other.petEntryPoints_)) return false;
     if (Sort != other.Sort) return false;
     if (Desc != other.Desc) return false;
+    if (MinPvpTeamSize != other.MinPvpTeamSize) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -332,6 +346,7 @@ public sealed partial class RankedPresetTable : pb::IMessage<RankedPresetTable>
     hash ^= petEntryPoints_.GetHashCode();
     if (Sort != 0) hash ^= Sort.GetHashCode();
     if (Desc.Length != 0) hash ^= Desc.GetHashCode();
+    if (MinPvpTeamSize != 0) hash ^= MinPvpTeamSize.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -401,6 +416,10 @@ public sealed partial class RankedPresetTable : pb::IMessage<RankedPresetTable>
       output.WriteRawTag(122);
       output.WriteString(Desc);
     }
+    if (MinPvpTeamSize != 0) {
+      output.WriteRawTag(128, 1);
+      output.WriteUInt32(MinPvpTeamSize);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -462,6 +481,10 @@ public sealed partial class RankedPresetTable : pb::IMessage<RankedPresetTable>
       output.WriteRawTag(122);
       output.WriteString(Desc);
     }
+    if (MinPvpTeamSize != 0) {
+      output.WriteRawTag(128, 1);
+      output.WriteUInt32(MinPvpTeamSize);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -510,6 +533,9 @@ public sealed partial class RankedPresetTable : pb::IMessage<RankedPresetTable>
     }
     if (Desc.Length != 0) {
       size += 1 + pb::CodedOutputStream.ComputeStringSize(Desc);
+    }
+    if (MinPvpTeamSize != 0) {
+      size += 2 + pb::CodedOutputStream.ComputeUInt32Size(MinPvpTeamSize);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -561,6 +587,9 @@ public sealed partial class RankedPresetTable : pb::IMessage<RankedPresetTable>
     }
     if (other.Desc.Length != 0) {
       Desc = other.Desc;
+    }
+    if (other.MinPvpTeamSize != 0) {
+      MinPvpTeamSize = other.MinPvpTeamSize;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -644,6 +673,10 @@ public sealed partial class RankedPresetTable : pb::IMessage<RankedPresetTable>
           Desc = input.ReadString();
           break;
         }
+        case 128: {
+          MinPvpTeamSize = input.ReadUInt32();
+          break;
+        }
       }
     }
   #endif
@@ -724,6 +757,10 @@ public sealed partial class RankedPresetTable : pb::IMessage<RankedPresetTable>
         }
         case 122: {
           Desc = input.ReadString();
+          break;
+        }
+        case 128: {
+          MinPvpTeamSize = input.ReadUInt32();
           break;
         }
       }

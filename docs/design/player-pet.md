@@ -62,7 +62,7 @@ AutoAllocate)现在都过 `IsPlayerPool()`,拿到宝宝池一律按"池不存在
 与 `attribute_component` 当初同一个坑:proto2mysql 的 SELECT/REPLACE 枚举 descriptor 全部字段,
 存量库缺这一列时**整行玩家数据读写都报 Unknown column**,不只是宝宝丢失。部署前必须
 `cd go/db && go run ./cmd/migrate -command up`;`go/db/model`、`go/login/model`、
-`go/player_locator` 三份 `mysql_database_table.sql` 已同步加列。
+`go/player_locator` 三份 `mysql_database_table.sql` 已同步加列。〔2026-12-18 更正:这三份文件已删除,建表只走迁移。〕
 
 ### 3.2 等级:跟随主人,不设第二个等级真相
 
@@ -210,7 +210,11 @@ UI 连点第 4 个包就 `kRateLimitExceeded(1008)`,现象是"请求无响应"�
   同日防御 ×12 / 法力 ×4(与角色同步):体质 3.75 → 45 防、灵力 7.5 → 30 蓝,`Pet.init_mana` 200 / 80 / 100 / 300 → 800 / 320 / 400 / 1200。
 - **`AttributeAutoPlan` 新增行 4**:宝宝通用方案(力量 3 : 体质 2 : 敏捷 1)。
   初始方案按只普攻设计,没有灵力。2026-10-13 接入种类技能后仍保留这个通用方案,
-  避免改变旧物理宠的分配;带法术宠物可手动投401-404。按宠物种类选择不同推荐方案尚未实现。
+  避免改变旧物理宠的分配;带法术宠物可手动投401-404。按宠物种类选择不同推荐方案尚未实现(2026-12-21 已实现,见下条)。
+- **2026-12-21 按种类推荐加点**:`Pet` 加 `auto_plan_id`(外键 `AttributeAutoPlan`,必须是宝宝池 `pool_id=4` 的行);
+  `AttributeAutoPlan` 新增行 5「宝宝法系」(灵力 3 : 体质 2 : 敏捷 1),现有种类全部填 5(自带伤害技都是法术群攻 `10006`);
+  行 4 改称「宝宝物理」,种类没指定方案时用它。`PetSystem::AutoAllocate` 先取种类方案,行缺失或不是宝宝池的行时
+  记错误日志并退回行 4。依据与仿真见 `docs/planning/balance-round3-rules-20261221.md` 2.6。
 - **`Tip` 新增组** `//pet_error base=26000 width=1000`,17 个码。
 
 **加一种宝宝 = 加一行 `Pet.xlsx`,不改任何代码**;

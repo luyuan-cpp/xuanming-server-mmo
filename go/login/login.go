@@ -50,15 +50,15 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-var configFile = flag.String("loginService", "etc/login.yaml", "the config file path")
+var configFile = flag.String("f", "etc/login.yaml", "the config file")
 
-var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "正常boot受控排空的私有目录")
-var maintenancePlan = flag.String("maintenance-drain-plan", "", "正式typed维护runtime Receipt路径；不serve或声明topic")
-var maintenanceDir = flag.String("maintenance-drain-dir", "", "私有stop/report目录")
-var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "runtime Receipt原文件SHA256")
+var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "private directory where this boot receives drain requests")
+var maintenancePlan = flag.String("maintenance-drain-plan", "", "path to the formal typed maintenance drain runtime manifest; the drain run neither serves nor declares topics")
+var maintenanceDir = flag.String("maintenance-drain-dir", "", "private directory holding the drain originals")
+var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "SHA256 of the runtime manifest file")
 
-var showVersion = flag.Bool("version", false, "打印版本信息并退出")
-var validateTablesDir = flag.String("validate-tables", "", "仅校验配置表目录(manifest + 解析 + 角色名/职业表校验)后退出")
+var showVersion = flag.Bool("version", false, "print version and exit")
+var validateTablesDir = flag.String("validate-tables", "", "only validate the config table directory (manifest + parsing + role name rule/class table checks), then exit")
 
 const nodeType = login_proto.ENodeType_LoginNodeService
 

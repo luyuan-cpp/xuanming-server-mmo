@@ -452,10 +452,10 @@ func checkPlayerHomeZoneVsAccount(ctx context.Context, cfg runConfig) CheckResul
 	}
 	if r.BadCount > 0 {
 		r.Severity = "block"
-		r.SampleNotes = "路由玩家缺少有效SQL账号目录（缺行或已删除墓碑）；不能按Redis反向键恢复"
+		r.SampleNotes = "routed players lack a valid SQL account directory row (row missing or deleted tombstone); do not restore them from the Redis reverse keys"
 	} else {
 		r.Severity = "info"
-		r.SampleNotes = "全局SQL路由玩家均有有效账号目录；不覆盖无路由目录或跨语句快照"
+		r.SampleNotes = "every routed player in global SQL has a valid account directory row; directory rows without a route and cross-statement snapshots are not covered"
 	}
 	return r
 }
@@ -481,7 +481,7 @@ func checkFriendOrphans(ctx context.Context, cfg runConfig) CheckResult {
 	if err := cfg.friendDB.QueryRowContext(ctx, "SELECT COUNT(*) FROM friend").Scan(&r.TotalCount); err != nil {
 		r.Severity = "warn"
 		r.SampleNotes = fmt.Sprintf("NOT CHECKED: friend table unreadable in mmorpg_friend: %v "+
-			"(表由 go/schemamigrate 建:friend -f etc/friend.yaml -migrate)", err)
+			"(created by go/schemamigrate: friend -f etc/friend.yaml -migrate)", err)
 		return r
 	}
 	// 按 player_id 主键范围随机选起点做索引范围扫描，避免 ORDER BY RAND() 触发大表全表扫描+临时排序。
@@ -588,7 +588,7 @@ func checkMailSystemStateOrphans(ctx context.Context, cfg runConfig) CheckResult
 	if err := cfg.mailDB.QueryRowContext(ctx, "SELECT COUNT(*) FROM "+distinctIDs).Scan(&r.TotalCount); err != nil {
 		r.Severity = "warn"
 		r.SampleNotes = fmt.Sprintf("NOT CHECKED: mail_state unreadable in mmorpg_mail: %v "+
-			"(表由 go/schemamigrate 建:mail -f etc/mail.yaml -migrate)", err)
+			"(created by go/schemamigrate: mail -f etc/mail.yaml -migrate)", err)
 		return r
 	}
 	if err := cfg.mailDB.QueryRowContext(ctx, "SELECT COUNT(*) FROM "+distinctIDs+orphanFilter).Scan(&r.BadCount); err != nil {

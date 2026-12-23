@@ -1314,7 +1314,7 @@ tidb-phase1-and-launch-readiness.md §5.1 单行热点一行与 §7 L-12 已加�
 | AssignGate 读 gate 目录 | 原为每请求一次 etcd 线性一致 Range | 部分 | **已落码、未验证**：list-watch 进程内镜像，镜像不新鲜回落直读（`gate-load-balancing-design.md`「gate 目录怎么读、怎么挑」） |
 | PickGate | 原为按 10s 刷新的人数确定性取最少，开新区一个窗口可把 4.5k~5 万连接压到同一台 | 部分 | **已落码、未验证**：随机二选一（`go/shared/gatepick`，login 快路径与 scene_manager 跨 zone 重定向共用，重定向并补排空过滤；Java `GatePicker` 同步）。K8s 默认每 zone 2 台时：两台人数不等与旧规则相同；全体同人数（开新区第一个上报窗口）时从全落 NodeID 最小的一台变为两台各半；之后的窗口里羊群依旧，充分摊开要每 zone ≥3 台。单台连接上限感知、死 gate 新鲜度过滤未做 |
 | task:result | 全服一个频道广播 | 部分 | B0-3 按 login 实例定向两批已落码，待 Gemini 验证 |
-| 账号目录 `account:{a}` | 只在核心 Redis，没有 DB 副本 | 不能 | 落库位置待拍板；现成的 `user_accounts.simple_players` 列（`go/db/model/mysql_database_table.sql`）没有任何代码写它 |
+| 账号目录 `account:{a}` | 只在核心 Redis，没有 DB 副本 | 不能 | 落库位置待拍板；现成的 `user_accounts.simple_players` 列（`go/db/model/mysql_database_table.sql`〔2026-12-18 更正：该文件已删除，列的声明在 `proto/common/database/mysql_database_table.proto` 的 `user_accounts`〕）没有任何代码写它 |
 | 新号首登冷读 | 父键缺失时固定发 2 条读任务 | 部分 | 新号免冷读已落码、默认关，打开要拍板 |
 | db_first 之后的建角 | WAITAOF 与登录角色列表、进场查询共用 data_service 的 mapping 连接池（go-zero 按地址共用一个客户端），建角上限约 40Z/s，尖峰时饿住读 | — | 见下「对 §12 的更正」第 2 条；修法登记在本节，D1 后续批次处理 |
 | login / data_service / scene_manager 进程 | 请求处理无状态，每 zone 2 副本 | 数据面**能** | 直接加副本（目前没有 HPA）。例外：scene_manager 编排 leader 全服唯一（`scene_manager:leader:lock`，不分 zone）；login 排队 dispatcher 每 zone 一个 leader；data_service 每副本 +35 条全局 MySQL 连接，受 `k8s_deploy.ps1` 连接总账约束 |
@@ -1454,7 +1454,7 @@ tidb-phase1-and-launch-readiness.md §5.1 单行热点一行与 §7 L-12 已加�
 
 **gate 侧（第 4 步）**
 - 每 zone 仍是 2 台，此时随机二选一基本等于取最少。镜像与 `gatepick.TwoChoices` 已入库（`e611b5d8d`），未编译、未测试。
-- 单台连接上限感知没做，死 gate 新鲜度过滤也没做：没在原地址重启的死 gate 会在候选里留满 etcd 租约 180s。
+- 单台连接上限感知没做，死 gate 新鲜度过滤也没做：没在原地址重启的死 gate 会在候选里留满 etcd 租约（60s，2026-12-22 前 180s）。
 - scene_manager 跨 zone 重定向每次直读 etcd，没有镜像。断线租约内从别区 gate 重登，或打开 `RedirectOnEnterEnabled` 后，登录也会走这条路。
 - 每个 login 副本另有一条后台直读：排空监视每 5s 一次 etcd 前缀 Range。
 

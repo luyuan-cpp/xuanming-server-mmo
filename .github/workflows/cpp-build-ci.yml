@@ -20,7 +20,7 @@ name: C++ 构建门禁
 #      LIB_PROJECTS/EXE_PROJECTS，是这个仓库真实发生过的漂移形态）。
 #      2026-08-10 已在本地实测通过。
 #   2) compile-nodes —— 真编译 gate + scene + battle（Dockerfile.cpp 的 builder
-#      阶段），再编译并运行战斗引擎 gtest（同一文件的 tests 阶段）。
+#      阶段），再编译并运行 C++ gtest 工程（同一文件的 tests 阶段）。
 #
 # compile-nodes 落地时没法预估 runner 扛不扛得住，先只按 push / 定时跑，约定
 # 连续绿之后再挂到每个 PR。2026-12-12、12-13 连续绿三次（有 C++ 改动约 53 分钟，
@@ -45,7 +45,7 @@ on:
       - "tools/archived/setup_dependencies.sh"
       - "deploy/k8s/Dockerfile.cpp"
       - ".github/workflows/cpp-build-ci.yml"
-      # 战斗引擎 gtest 断言的是真实配置表的内容，表一改就要重跑。
+      # 多个 gtest 工程断言的是真实配置表的内容，表一改就要重跑。
       - "data/**"
       - "generated/tables/**"
       - "bin/etc/**"
@@ -72,10 +72,6 @@ on:
 
 permissions:
   contents: read
-
-concurrency:
-  group: cpp-build-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   # ── 层 1：构建脚本 + 工程清单契约（每个 PR，秒级）──────────────────────
@@ -118,7 +114,7 @@ jobs:
 
           COUNT=$(wc -l < /tmp/projects.txt)
           echo "Project list contains $COUNT entries"
-          # 2026-12-13 是 20 项（16 个库 + 3 个节点 + 1 个 gtest 工程）。
+          # 2026-12-22 是 49 项（16 个库 + 3 个节点 + 30 个测试工程）。
           # 这里只做"非空"下限校验，不钉死数量——加子工程是正常演进，
           # 钉死数字只会制造无意义的红。
           if [ "$COUNT" -lt 10 ]; then
@@ -156,10 +152,16 @@ jobs:
             exit 1
           fi
 
-  # ── 层 2：真编译节点，再跑战斗引擎 gtest ───────────────────────────────
+  # ── 层 2：真编译节点，再跑 C++ gtest ───────────────────────────────────
   compile-nodes:
-    name: 真编译节点并跑战斗引擎 gtest (Linux)
+    name: 真编译节点并跑 C++ gtest (Linux)
     runs-on: ubuntu-latest
+    # 同一分支同时只跑一个。PR 有新提交就取消旧的；main 上正在跑的不取消：这个 job 要一个多小时，
+    # 推送比这更密时，取消会让哪一次都跑不完、一直没有结论。排队的只留最新一次，它包含前面几次的改动。
+    # 只限制这个 job：上面的静态契约几分钟就出结果，不必跟着排队。
+    concurrency:
+      group: cpp-build-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     # Protobuf / Abseil / BoringSSL 冷编译 30–60 min，再加游戏节点本体；给足余量。
     timeout-minutes: 240
     steps:
@@ -262,7 +264,7 @@ jobs:
           cache-from: type=gha,scope=cpp-builder
           cache-to: type=gha,scope=cpp-builder,mode=max
 
-      - name: 编译战斗引擎 gtest
+      - name: 编译 C++ gtest
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -272,37 +274,77 @@ jobs:
           tags: mmorpg-cpp-tests:ci
           # 写缓存要用另一个 scope：同一个 scope 后写的索引会盖掉先写的，
           # 上一步存的就丢了。两个 scope 里相同的层按内容去重，不重复占空间。
+          # mode=min 只存最终测试镜像的层：tests-builder 的层（主要是测试程序本身）输入一变就整层重编，
+          # 存了也用不上，却要在 10 GB 的缓存里再占一份测试程序。输入完全没变时照样整步命中。
           cache-from: |
             type=gha,scope=cpp-builder
             type=gha,scope=cpp-tests
-          cache-to: type=gha,scope=cpp-tests,mode=max
+          cache-to: type=gha,scope=cpp-tests,mode=min
 
-      - name: 跑战斗引擎 gtest（读真实配置表）
+      - name: 跑 C++ gtest（读真实配置表）
         shell: bash
         run: |
           # 配置表与 bin/etc 从检出目录只读挂进容器：只改表时上面两步全部命中缓存，只有这一步真跑。
+          # 每个工程一个容器，互不影响；一个工程红了接着跑下一个，最后一起判。
           # 判定口径同 Windows 的 run_cpp_tests.ps1：光退出码是 0 不算过，还要有 gtest 的收尾行；
-          # 另外点名一组读正式技能表的用例，防止它从工程里掉了还显示绿。
-          log="$RUNNER_TEMP/turn_battle_engine_test.log"
-          rc=0
-          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" -w /repo mmorpg-cpp-tests:ci \
-            /app/tests/turn_battle_engine_test | tee "$log" || rc=$?
-          {
-            echo "### 战斗引擎 gtest"
-            echo '```'
-            grep -E '^\[(==========|  PASSED  |  FAILED  |  SKIPPED )\]' "$log" || echo "no gtest summary"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$rc" -ne 0 ]; then
-            echo "::error::turn_battle_engine_test failed with exit code $rc; see docs/rules/cpp-runtime-and-build.md section 5"
+          # 另外每个工程点名一组用例，防止它从工程里掉了还显示绿。
+          # 工程和点名用例都来自 cpp/tests/linux_ci_tests.txt，build_linux.sh --tests 编的是同一份清单。
+          declare -A named_suite=()
+          while read -r name suite _; do
+            named_suite[$name]=$suite
+          done < <(grep -Ev '^[[:space:]]*(#|$)' cpp/tests/linux_ci_tests.txt)
+          if [ "${#named_suite[@]}" -eq 0 ]; then
+            echo "::error::cpp/tests/linux_ci_tests.txt lists no test projects"
             exit 1
           fi
-          for expected in '^\[  PASSED  \] [1-9]' '^\[-+\] [1-9][0-9]* tests? from ModernSkillCatalogTest'; do
-            if ! grep -Eq "$expected" "$log"; then
-              echo "::error::turn_battle_engine_test exited 0 but its output has no line matching: $expected"
-              exit 1
+          image=mmorpg-cpp-tests:ci
+          failed=()
+          # 镜像里的测试程序和清单必须一一对上：清单里没有的没人判，镜像里没有的是从构建里掉了。
+          mapfile -t built < <(docker run --rm "$image" ls /app/tests)
+          for name in "${built[@]}"; do
+            if [ -z "${named_suite[$name]:-}" ]; then
+              echo "::error::/app/tests/$name is not listed in cpp/tests/linux_ci_tests.txt"
+              failed+=("$name")
             fi
           done
+          echo "### C++ gtest" >> "$GITHUB_STEP_SUMMARY"
+          for name in $(printf '%s\n' "${!named_suite[@]}" | sort); do
+            log="$RUNNER_TEMP/$name.log"
+            reason=""
+            if [[ " ${built[*]} " != *" $name "* ]]; then
+              reason="not in the image; the project dropped out of the build"
+            else
+              rc=0
+              echo "::group::$name"
+              # 单个工程限 10 分钟：卡死的用例不能把整个 job 拖到 240 分钟上限。
+              docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" -w /repo "$image" \
+                timeout --kill-after=10 600 "/app/tests/$name" 2>&1 | tee "$log" || rc=$?
+              echo "::endgroup::"
+              if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+                reason="timed out after 600 seconds"
+              elif [ "$rc" -ne 0 ]; then
+                reason="exit code $rc"
+              elif ! grep -Eq '^\[  PASSED  \] [1-9]' "$log"; then
+                reason="exited 0 but printed no gtest PASSED summary"
+              elif ! grep -Eq "^\[-+\] [1-9][0-9]* tests? from ${named_suite[$name]}( |$)" "$log"; then
+                reason="named suite ${named_suite[$name]} did not run"
+              fi
+            fi
+            {
+              echo "#### $name: ${reason:-ok}"
+              echo '```'
+              grep -E '^\[(==========|  PASSED  |  FAILED  |  SKIPPED )\]' "$log" 2>/dev/null || echo "no gtest summary"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            if [ -n "$reason" ]; then
+              echo "::error::$name: $reason; see docs/rules/cpp-runtime-and-build.md section 5"
+              failed+=("$name")
+            fi
+          done
+          if [ "${#failed[@]}" -gt 0 ]; then
+            echo "::error::failed: ${failed[*]}"
+            exit 1
+          fi
 
       - name: 磁盘水位
         if: always()

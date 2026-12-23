@@ -37,6 +37,7 @@ package data
 //  4. (已删:事务内的合服闸门。别名合服不再有闸门,其余约定编号不变)
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"errors"
@@ -121,7 +122,7 @@ const (
 	WHERE player_id = ? AND counter_kind = ? AND period_key IN (?, ?, ?)`
 	sqlSelectMemberContribution = `SELECT contribution_total, contribution_balance FROM guild_member
 	WHERE guild_id = ? AND player_id = ?`
-	sqlSelectOpState = "SELECT `status`, `last_reason`, `reason_tip_id` FROM " + guildAssetOpTable + " WHERE `op_id` = ?"
+	sqlSelectOpState = "SELECT `status`, `last_reason`, `reason_tip_id` FROM " + guildAssetOpTable + " WHERE `op_id` = ? AND `player_id` = ?"
 
 	// 待结算:走 idx_guild_asset_op_2 的 (player_id, stream) 前缀;按 (stream_epoch, seq) 排序是 90 part2 §3 的订正 ——
 	// 纪元进唯一键之后,只按 seq 排会把库恢复前后两个纪元的行交错在一起。
@@ -133,7 +134,9 @@ const (
 
 	// 离帮 / 被踢 / 解散的提前截止,拆成"候选普通读 + 主键点改"两步(friend 审计 #5 / #10,见 accelerateDonationDeadlines)。
 	// 候选读的 IN 列表按批在运行期拼接(前缀 + 占位符 + 后缀);它**不带任何锁定子句**,走哪个索引都不加行锁。
-	sqlSelectAccelerateCandidatesHead = "SELECT `op_id` FROM " + guildAssetOpTable + " WHERE `player_id` IN ("
+	// 回完整主键 (op_id, player_id):随后的点锁、点改按它定位(2026-12-18 起主键是这两列)。player_id IN (…) 按分区裁剪,
+	// 只读这些成员所在的分区。
+	sqlSelectAccelerateCandidatesHead = "SELECT `op_id`, `player_id` FROM " + guildAssetOpTable + " WHERE `player_id` IN ("
 	sqlSelectAccelerateCandidatesTail = ") AND `stream` = ? AND `status` = ? AND `guild_id` = ? AND `kind` = ?" +
 		" AND `deadline_ms` > ? ORDER BY `op_id`"
 	// sqlAccelerateOpDeadline:完整主键等值点改。`status = PENDING AND deadline_ms > now` 是提交点复核:
@@ -142,10 +145,10 @@ const (
 	// 未决捐献(离帮 / 被踢 / 解散)与在途徽记买断(解散)共用这一条,该提前哪些行由各自的候选读决定。
 	// 只改 deadline_ms(无索引)、next_attempt_ms(在 idx_guild_asset_op_0)、updated_ms(无索引):
 	// 取锁顺序是"聚簇记录 → idx_0 项",与终结 / 人工终结 / 重排 / 毒行 / 领取 / 清理点删同向。
-	// 调用方在它之前先对同一 op_id 跑 sqlLockAssetOp(V1,TiDB 下让同一行的悲观写者先在 PRIMARY key 上排队)。
+	// 调用方在它之前先对同一行跑 sqlLockAssetOp(V1,TiDB 下让同一行的悲观写者先在 PRIMARY key 上排队)。
 	sqlAccelerateOpDeadline = "UPDATE " + guildAssetOpTable +
 		" SET `deadline_ms` = ?, `next_attempt_ms` = LEAST(`next_attempt_ms`, ?), `updated_ms` = ?" +
-		" WHERE `op_id` = ? AND `status` = ? AND `deadline_ms` > ?"
+		" WHERE `op_id` = ? AND `player_id` = ? AND `status` = ? AND `deadline_ms` > ?"
 
 	// sqlSeqRowExists:ensureSeqRowTx 的前置普通读(完整主键等值,不带锁定子句;RC 下不取行锁)。
 	// seq 行建出后永不删除,常态直接命中、不必再发 INSERT IGNORE。
@@ -426,12 +429,13 @@ func upsertCounterWithLimit(ctx context.Context, tx *sql.Tx, playerID uint64, ki
 // 走 idx_0 则锁遍全服未决行、与任意一行的重排成环。锁集由执行计划决定,测试库(小表)与线上还不一样。
 //
 // 现在两步:
-//  1. 候选读:同样的条件做**普通读**(RC 语句级快照,不加任何行锁;TiDB 同样不锁),只取 op_id;
-//  2. 把全部批次的 op_id 合并、去重、升序,逐行先 sqlLockAssetOp 主键点锁、再 sqlAccelerateOpDeadline 点改
+//  1. 候选读:同样的条件做**普通读**(RC 语句级快照,不加任何行锁;TiDB 同样不锁),只取主键 (op_id, player_id);
+//  2. 把全部批次的主键合并、去重、按 (op_id, player_id) 升序,逐行先 sqlLockAssetOp 主键点锁、再 sqlAccelerateOpDeadline 点改
 //     (accelerateOpDeadlines;完整主键等值;MySQL 下两条锁同一条聚簇记录,点改再 delete-mark / 插入它的 idx_0 项)。
 //     先点锁是为 TiDB(死锁复核 V1):点改带复核谓词、不走 Point_Get 快路径,语句末尾并行锁 {行 key, PRIMARY key, uk key},
 //     与同一行上捐献被拒 / 中止的终结、重排、毒行推迟可能各持一半;点锁让所有写者先在 PRIMARY key 上排队
-//     (详见 asset_store.go 文件头 TiDB 附加规则)。MySQL 下锁集不变。
+//     (详见 asset_store.go 文件头 TiDB 附加规则;其中「语句末尾并行锁」已于 2026-12-22 订正,TiDB 读到行就先锁行 key,点锁照旧保留)。
+//     MySQL 下锁集不变。
 //
 // 候选集为什么是完整的(正确性前提,调用方必须满足):三个调用方在调用前**已持有**这些 (guild_id, player_id) 的
 // guild_member 行 X 锁(被踢:lockMemberPair 锁目标;离帮:锁本人;解散:锁全体成员),而 ReserveDonation 插入
@@ -444,15 +448,15 @@ func accelerateDonationDeadlines(ctx context.Context, tx *sql.Tx, guildID uint64
 	if now == 0 {
 		return fmt.Errorf("accelerate donation deadlines of guild %d: now must be > 0", guildID)
 	}
-	opIDs, err := selectAccelerateCandidates(ctx, tx, guildID, playerIDs, now)
+	keys, err := selectAccelerateCandidates(ctx, tx, guildID, playerIDs, now)
 	if err != nil {
 		return err
 	}
-	return accelerateOpDeadlines(ctx, tx, guildID, opIDs, now)
+	return accelerateOpDeadlines(ctx, tx, guildID, keys, now)
 }
 
 // accelerateDeadlinesOnDisband 是解散事务的提前截止:全体成员在本帮的未决捐献,加上本帮还在途的徽记买断
-// (guild_emblem_repo.go 的 selectEmblemUnlockAccelerateCandidates),两类候选合成一个列表、按 op_id 升序走同一趟点改
+// (guild_emblem_repo.go 的 selectEmblemUnlockAccelerateCandidates),两类候选合成一个列表、按主键升序走同一趟点改
 // (P2:一个事务里多行 op 的取锁只有一个方向,所以不分两趟各自升序)。
 //
 // 为什么解散要多管买断(数据覆写审计 r2-guild#3):帮会行删掉之后,在途买断的扣款即使到账也无处置解锁位,帮主的真实
@@ -475,40 +479,45 @@ func accelerateDeadlinesOnDisband(ctx context.Context, tx *sql.Tx, guildID uint6
 	if err != nil {
 		return err
 	}
-	opIDs := slices.Concat(donations, unlocks)
-	slices.Sort(opIDs)
-	opIDs = slices.Compact(opIDs)
-	return accelerateOpDeadlines(ctx, tx, guildID, opIDs, now)
+	keys := slices.Concat(donations, unlocks)
+	slices.SortFunc(keys, compareOpKeys)
+	keys = slices.Compact(keys)
+	return accelerateOpDeadlines(ctx, tx, guildID, keys, now)
 }
 
-// accelerateOpDeadlines 把这些未决指令的截止逐行提前到 now。opIDs 必须已去重、按升序排好(P2),now 必须 > 0 ——
+// compareOpKeys 是一个事务里给多行 op 取锁的唯一顺序:(op_id, player_id) 升序(P2)。
+func compareOpKeys(a, b assetop.OpKey) int {
+	return cmp.Or(cmp.Compare(a.OpID, b.OpID), cmp.Compare(a.PlayerID, b.PlayerID))
+}
+
+// accelerateOpDeadlines 把这些未决指令的截止逐行提前到 now。keys 必须已去重、按 compareOpKeys 升序排好(P2),now 必须 > 0 ——
 // 两条都由调用方保证(accelerateDonationDeadlines / accelerateDeadlinesOnDisband),这里不重复判。
-func accelerateOpDeadlines(ctx context.Context, tx *sql.Tx, guildID uint64, opIDs []uint64, now uint64) error {
-	for _, opID := range opIDs {
+func accelerateOpDeadlines(ctx context.Context, tx *sql.Tx, guildID uint64, keys []assetop.OpKey, now uint64) error {
+	for _, key := range keys {
 		// 先主键点锁、再带复核条件点改(V1,理由见 asset_store.go 文件头 TiDB 附加规则)。读不到行 = 候选读之后已被清理
 		// (只删终态行),与点改影响 0 行同义,跳过。
-		found, err := lockRowExists(ctx, tx, sqlLockAssetOp, opID)
+		found, err := lockRowExists(ctx, tx, sqlLockAssetOp, key.OpID, key.PlayerID)
 		if err != nil {
-			return fmt.Errorf("lock %s %d for deadline acceleration (guild %d): %w", guildAssetOpTable, opID, guildID, err)
+			return fmt.Errorf("lock %s %d for deadline acceleration (guild %d): %w", guildAssetOpTable, key.OpID, guildID, err)
 		}
 		if !found {
 			continue
 		}
 		if _, err := tx.ExecContext(ctx, sqlAccelerateOpDeadline,
-			now, now, now, opID, PendingStatus(), now); err != nil {
-			return fmt.Errorf("accelerate deadline of %s %d (guild %d): %w", guildAssetOpTable, opID, guildID, err)
+			now, now, now, key.OpID, key.PlayerID, PendingStatus(), now); err != nil {
+			return fmt.Errorf("accelerate deadline of %s %d (guild %d): %w", guildAssetOpTable, key.OpID, guildID, err)
 		}
 	}
 	return nil
 }
 
-// selectAccelerateCandidates 普通读这些玩家在本帮、本条件下的未决捐献 op_id,返回去重后的升序列表。
+// selectAccelerateCandidates 普通读这些玩家在本帮、本条件下的未决捐献的主键,返回去重后的升序列表。
 //
 // 每批的游标在下一批查询之前就读完并关闭:同一个 *sql.Tx 只有一条连接,游标没关就发下一条语句会被驱动拒绝;
-// 也正因为全部候选先读完、再统一排序,跨批次的点改才是全局按 op_id 升序(P2)。
-func selectAccelerateCandidates(ctx context.Context, tx *sql.Tx, guildID uint64, playerIDs []uint64, now uint64) ([]uint64, error) {
+// 也正因为全部候选先读完、再统一排序,跨批次的点改才是全局按主键升序(P2)。
+func selectAccelerateCandidates(ctx context.Context, tx *sql.Tx, guildID uint64, playerIDs []uint64, now uint64) ([]assetop.OpKey, error) {
 	const chunkSize = 100
-	var opIDs []uint64
+	var keys []assetop.OpKey
 	for start := 0; start < len(playerIDs); start += chunkSize {
 		batch := playerIDs[start:min(start+chunkSize, len(playerIDs))]
 		args := make([]any, 0, len(batch)+5)
@@ -522,14 +531,36 @@ func selectAccelerateCandidates(ctx context.Context, tx *sql.Tx, guildID uint64,
 			int32(pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_DONATE),
 			now)
 		query := sqlSelectAccelerateCandidatesHead + placeholders(len(batch)) + sqlSelectAccelerateCandidatesTail
-		found, err := scanOpIDs(ctx, tx, query, args...)
+		found, err := scanOpKeys(ctx, tx, query, args...)
 		if err != nil {
 			return nil, fmt.Errorf("select pending donations of %d members of guild %d: %w", len(batch), guildID, err)
 		}
-		opIDs = append(opIDs, found...)
+		keys = append(keys, found...)
 	}
-	slices.Sort(opIDs)
-	return slices.Compact(opIDs), nil
+	slices.SortFunc(keys, compareOpKeys)
+	return slices.Compact(keys), nil
+}
+
+// scanOpKeys 跑一条返回 (op_id, player_id) 两列的查询,读完即关游标。
+func scanOpKeys(ctx context.Context, q queryer, query string, args ...any) ([]assetop.OpKey, error) {
+	rows, err := q.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var keys []assetop.OpKey
+	for rows.Next() {
+		var key assetop.OpKey
+		if err := rows.Scan(&key.OpID, &key.PlayerID); err != nil {
+			return nil, fmt.Errorf("scan op key: %w", err)
+		}
+		keys = append(keys, key)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate op keys: %w", err)
+	}
+	return keys, nil
 }
 
 // scanOpIDs 跑一条只返回 op_id 一列的查询,读完即关游标。
@@ -1147,19 +1178,19 @@ type OpState struct {
 }
 
 // OpState 按主键回读一行的状态。found=false = 行不存在。
-func (r *EconomyRepo) OpState(ctx context.Context, opID uint64) (OpState, bool, error) {
+func (r *EconomyRepo) OpState(ctx context.Context, key assetop.OpKey) (OpState, bool, error) {
 	ctx, cancel := context.WithTimeout(ctx, economyReadBudget)
 	defer cancel()
 	var (
 		status int32
 		state  OpState
 	)
-	err := r.db.QueryRowContext(ctx, sqlSelectOpState, opID).Scan(&status, &state.LastReason, &state.ReasonTipID)
+	err := r.db.QueryRowContext(ctx, sqlSelectOpState, key.OpID, key.PlayerID).Scan(&status, &state.LastReason, &state.ReasonTipID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return OpState{}, false, nil
 	}
 	if err != nil {
-		return OpState{}, false, fmt.Errorf("read state of %s %d: %w", guildAssetOpTable, opID, err)
+		return OpState{}, false, fmt.Errorf("read state of %s %d: %w", guildAssetOpTable, key.OpID, err)
 	}
 	state.Status = pb.GuildAssetOpStatus(status)
 	return state, true, nil
@@ -1175,6 +1206,7 @@ type ClientRequestHit struct {
 }
 
 // ClientRequest 按 (玩家, 客户端幂等键) 查首次请求的去重记录,再按主键读它指向的整行指令。两次都是主键等值普通读。
+// 指令行的玩家号就是入参:去重记录和它指向的指令在同一个预留事务里用同一个 PlayerID 写下(insertClientRequestTx 的三处调用方)。
 // found=false = 没有去重记录:首次请求没有写成指令(被拒绝 / 还没提交),或记录已过保留期被清理。
 // clientRequestID 为 0 时不查库,恒回 found=false(旧客户端不去重)。
 func (r *EconomyRepo) ClientRequest(ctx context.Context, playerID, clientRequestID uint64) (ClientRequestHit, bool, error) {
@@ -1192,7 +1224,7 @@ func (r *EconomyRepo) ClientRequest(ctx context.Context, playerID, clientRequest
 		return ClientRequestHit{}, false, fmt.Errorf("read %s (player=%d client_request_id=%d): %w",
 			guildClientRequestTable, playerID, clientRequestID, err)
 	}
-	rec, err := scanAssetOpRecord(r.db.QueryRowContext(ctx, sqlSelectAssetOpByID, hit.OpID))
+	rec, err := scanAssetOpRecord(r.db.QueryRowContext(ctx, sqlSelectAssetOpByKey, hit.OpID, playerID))
 	if errors.Is(err, sql.ErrNoRows) {
 		return hit, true, nil
 	}

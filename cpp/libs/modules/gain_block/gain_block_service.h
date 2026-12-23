@@ -39,6 +39,7 @@ public:
     // TX_GUILD_BOUNTY_REFUND 同理:追杀令到期原路退回、撕单退发布人的那一半,退的是发布人发单时自己托管的银两。
     // 资产通道只在 GUILD_CREDIT 流放行它,这条流的调用方只有 guild 服务,guild 只给追杀令的发布人、按托管额插这种指令
     // (go/guild/internal/data/war_repo.go)。不豁免的话被封禁的发布人退款记成终局拒绝,本金就此消失(2026-12-07)。
+    // scene 另校验它只带一条货币(与帮徽退款同一道包校验,2026-12-19)。
     // TX_GUILD_EMBLEM_REFUND 同理:帮徽买断的灵石扣到账时帮会已解散 / 徽记编号无效,把同一个扣款包原样退回下单人。
     // 同样只在 GUILD_CREDIT 流放行,guild 只按终结事务记下的待退行(guild_emblem_refund_owed)、以原扣款包插这种指令,
     // scene 另校验它只带一条货币(docs/design/fair-monetization-v2-asset-seams.md §1.4,2026-12-07)。

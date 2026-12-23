@@ -239,6 +239,14 @@ public final class LoginErrorTip extends com.google.protobuf.GeneratedFile {
      * <code>kLoginAccountDeletionBusy = 2061;</code>
      */
     kLoginAccountDeletionBusy(2061),
+    /**
+     * <code>kLoginLegacyGateLoginDisabled = 2062;</code>
+     */
+    kLoginLegacyGateLoginDisabled(2062),
+    /**
+     * <code>kLoginGateTicketAccountMismatch = 2063;</code>
+     */
+    kLoginGateTicketAccountMismatch(2063),
     UNRECOGNIZED(-1),
     ;
 
@@ -459,6 +467,14 @@ public final class LoginErrorTip extends com.google.protobuf.GeneratedFile {
      * <code>kLoginAccountDeletionBusy = 2061;</code>
      */
     public static final int kLoginAccountDeletionBusy_VALUE = 2061;
+    /**
+     * <code>kLoginLegacyGateLoginDisabled = 2062;</code>
+     */
+    public static final int kLoginLegacyGateLoginDisabled_VALUE = 2062;
+    /**
+     * <code>kLoginGateTicketAccountMismatch = 2063;</code>
+     */
+    public static final int kLoginGateTicketAccountMismatch_VALUE = 2063;
 
 
     public final int getNumber() {
@@ -537,6 +553,8 @@ public final class LoginErrorTip extends com.google.protobuf.GeneratedFile {
         case 2059: return kLoginPassportCredentialChanged;
         case 2060: return kLoginCreatePlayerBusy;
         case 2061: return kLoginAccountDeletionBusy;
+        case 2062: return kLoginLegacyGateLoginDisabled;
+        case 2063: return kLoginGateTicketAccountMismatch;
         default: return null;
       }
     }
@@ -602,7 +620,7 @@ public final class LoginErrorTip extends com.google.protobuf.GeneratedFile {
       descriptor;
   static {
     java.lang.String[] descriptorData = {
-      "\n\025login_error_tip.proto*\201\014\n\013login_error\022" +
+      "\n\025login_error_tip.proto*\313\014\n\013login_error\022" +
       "\022\n\016kLogin_errorOK\020\000\022\032\n\025kLoginAccountNotF" +
       "ound\020\320\017\022\034\n\027kLoginAccountPlayerFull\020\321\017\022$\n" +
       "\037kLoginCreatePlayerUnLoadAccount\020\322\017\022.\n)k" +
@@ -641,8 +659,10 @@ public final class LoginErrorTip extends com.google.protobuf.GeneratedFile {
       "\n\023kLoginEnterGameBusy\020\212\020\022$\n\037kLoginPasspo" +
       "rtCredentialChanged\020\213\020\022\033\n\026kLoginCreatePl" +
       "ayerBusy\020\214\020\022\036\n\031kLoginAccountDeletionBusy" +
-      "\020\215\020B$\n\016com.game.tableZ\022generated/pb/tabl" +
-      "eb\006proto3"
+      "\020\215\020\022\"\n\035kLoginLegacyGateLoginDisabled\020\216\020\022" +
+      "$\n\037kLoginGateTicketAccountMismatch\020\217\020B$\n" +
+      "\016com.game.tableZ\022generated/pb/tableb\006pro" +
+      "to3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

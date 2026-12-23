@@ -54,6 +54,8 @@ service SceneNodeGrpc {
   rpc GmExecutePlayerCommand(GmExecutePlayerCommandRequest) returns (GmExecutePlayerCommandResponse) {}
   // 天墉生死状发起前资格与资费预检（match -> scene gRPC 控制面，检查闭关免战开关与普通/金帖资费余额，无副作用）。
   rpc CheckJianghuDuelEligibility(CheckJianghuDuelEligibilityRequest) returns (CheckJianghuDuelEligibilityResponse) {}
+  // 帮战守旗阵登记:抓拍本人当前养成的战斗快照(guild -> scene gRPC 控制面,只读,不冻结、不写战斗锁)。
+  rpc CaptureGarrisonSnapshot(CaptureGarrisonSnapshotRequest) returns (CaptureGarrisonSnapshotResponse) {}
 }
 
 // auth 为 operator|Unix秒|nonce|小写HMAC-SHA256。沿用 GM canonical 六行格式，

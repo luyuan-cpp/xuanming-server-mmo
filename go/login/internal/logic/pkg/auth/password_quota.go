@@ -136,7 +136,7 @@ return {1, 0}
 `)
 
 var passwordQuotaTotal = metric.NewCounterVec(&metric.CounterVecOpts{
-	Namespace: "login", Name: "password_quota_total", Help: "生产口令账号失败配额，故障一律拒绝认证。",
+	Namespace: "login", Name: "password_quota_total", Help: "Failure quota checks for production password accounts by operation (begin|finish) and result (allowed|success|mismatch|abort|locked|inflight|obsolete|conflict|error). Any fault refuses authentication.",
 	Labels: []string{"operation", "result"},
 })
 

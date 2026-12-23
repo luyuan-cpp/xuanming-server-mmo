@@ -60,6 +60,12 @@ func Build(rule *tablepb.TournamentRuleTable, rewards []*tablepb.TournamentRewar
 	if rule.GetQualifierMaxMatches() == 0 {
 		return nil, errors.New("tournament: qualifier_max_matches must be > 0")
 	}
+	// 海选名次序键里积分、胜场、平局各占 8 位(StandingsKey):打满场次也得放得下,否则不同战绩会编成同一个键、排错名次。
+	perMatchPoints := max(rule.GetQualifierWinPoints(), rule.GetQualifierDrawPoints(), rule.GetQualifierLossPoints())
+	if rule.GetQualifierMaxMatches() > 255 || uint64(rule.GetQualifierMaxMatches())*uint64(perMatchPoints) > 255 {
+		return nil, fmt.Errorf("tournament: qualifier_max_matches=%d with up to %d points per match overflows the 8-bit standings key fields (max 255)",
+			rule.GetQualifierMaxMatches(), perMatchPoints)
+	}
 	switch rule.GetKnockoutMaxTeams() {
 	case 2, 4, 8, 16:
 	default:

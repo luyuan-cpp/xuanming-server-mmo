@@ -1760,6 +1760,357 @@ func (x *GetPlayerItemGainBlocksResponse) GetPending() []*PlayerItemGainSanction
 	return nil
 }
 
+type RevokeCosmeticGiftsRequest struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	SenderPlayerId     uint64                 `protobuf:"varint,1,opt,name=sender_player_id,json=senderPlayerId,proto3" json:"sender_player_id,omitempty"`            // 必填:付款被撤销的送礼方
+	IssuedSinceMs      uint64                 `protobuf:"varint,2,opt,name=issued_since_ms,json=issuedSinceMs,proto3" json:"issued_since_ms,omitempty"`               // 时间窗起点(到账签发时刻,含);0 = 不设下限
+	IssuedUntilMs      uint64                 `protobuf:"varint,3,opt,name=issued_until_ms,json=issuedUntilMs,proto3" json:"issued_until_ms,omitempty"`               // 时间窗终点(含);0 = 不设上限
+	GiftIds            []uint64               `protobuf:"varint,4,rep,packed,name=gift_ids,json=giftIds,proto3" json:"gift_ids,omitempty"`                            // 可选:只在这几张里选(仍须落在时间窗内、属于这名送礼方);至多 200 个
+	DryRun             bool                   `protobuf:"varint,5,opt,name=dry_run,json=dryRun,proto3" json:"dry_run,omitempty"`                                      // true = 只读:列出礼单、回计划摘要,不要批准记录
+	ExpectedPlanDigest string                 `protobuf:"bytes,6,opt,name=expected_plan_digest,json=expectedPlanDigest,proto3" json:"expected_plan_digest,omitempty"` // dry_run=false 必填:演练回的 plan_digest;重算不相等回 kPlayerInboxItemStateConflict
+	RequestId          uint64                 `protobuf:"varint,7,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`                             // dry_run=false 必填:= 批准号
+	Reason             string                 `protobuf:"bytes,8,opt,name=reason,proto3" json:"reason,omitempty"`                                                     // dry_run=false 必填,≤ 256B:工单号与依据;记进台账,也写进撤回条目的 note
+	Operator           string                 `protobuf:"bytes,9,opt,name=operator,proto3" json:"operator,omitempty"`                                                 // dry_run=false 必填,≤ 64B
+	// dry_run=false 必填:双人复核批准记录,发起人 = operator,批准号 = request_id 的十进制文本。
+	// 只有 PlayerInbox.AdminAllowUnapproved(本机开发)打开时才接受不带。
+	Approval      *base.AdminApproval `protobuf:"bytes,10,opt,name=approval,proto3" json:"approval,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevokeCosmeticGiftsRequest) Reset() {
+	*x = RevokeCosmeticGiftsRequest{}
+	mi := &file_proto_player_inbox_player_inbox_admin_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeCosmeticGiftsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeCosmeticGiftsRequest) ProtoMessage() {}
+
+func (x *RevokeCosmeticGiftsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_player_inbox_player_inbox_admin_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeCosmeticGiftsRequest.ProtoReflect.Descriptor instead.
+func (*RevokeCosmeticGiftsRequest) Descriptor() ([]byte, []int) {
+	return file_proto_player_inbox_player_inbox_admin_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *RevokeCosmeticGiftsRequest) GetSenderPlayerId() uint64 {
+	if x != nil {
+		return x.SenderPlayerId
+	}
+	return 0
+}
+
+func (x *RevokeCosmeticGiftsRequest) GetIssuedSinceMs() uint64 {
+	if x != nil {
+		return x.IssuedSinceMs
+	}
+	return 0
+}
+
+func (x *RevokeCosmeticGiftsRequest) GetIssuedUntilMs() uint64 {
+	if x != nil {
+		return x.IssuedUntilMs
+	}
+	return 0
+}
+
+func (x *RevokeCosmeticGiftsRequest) GetGiftIds() []uint64 {
+	if x != nil {
+		return x.GiftIds
+	}
+	return nil
+}
+
+func (x *RevokeCosmeticGiftsRequest) GetDryRun() bool {
+	if x != nil {
+		return x.DryRun
+	}
+	return false
+}
+
+func (x *RevokeCosmeticGiftsRequest) GetExpectedPlanDigest() string {
+	if x != nil {
+		return x.ExpectedPlanDigest
+	}
+	return ""
+}
+
+func (x *RevokeCosmeticGiftsRequest) GetRequestId() uint64 {
+	if x != nil {
+		return x.RequestId
+	}
+	return 0
+}
+
+func (x *RevokeCosmeticGiftsRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *RevokeCosmeticGiftsRequest) GetOperator() string {
+	if x != nil {
+		return x.Operator
+	}
+	return ""
+}
+
+func (x *RevokeCosmeticGiftsRequest) GetApproval() *base.AdminApproval {
+	if x != nil {
+		return x.Approval
+	}
+	return nil
+}
+
+// 一张礼单的运维视图:台账行,加上到账条目与撤回条目此刻的状态。
+type PlayerInboxCosmeticGiftView struct {
+	state             protoimpl.MessageState     `protogen:"open.v1"`
+	GiftId            uint64                     `protobuf:"varint,1,opt,name=gift_id,json=giftId,proto3" json:"gift_id,omitempty"`
+	RecipientPlayerId uint64                     `protobuf:"varint,2,opt,name=recipient_player_id,json=recipientPlayerId,proto3" json:"recipient_player_id,omitempty"`
+	TargetKind        uint32                     `protobuf:"varint,3,opt,name=target_kind,json=targetKind,proto3" json:"target_kind,omitempty"` // 1=角色形象, 2=灵宠幻化, 3=技能特效, 4=游历手记典藏, 5=排面装饰
+	TargetIdU32       uint32                     `protobuf:"varint,4,opt,name=target_id_u32,json=targetIdU32,proto3" json:"target_id_u32,omitempty"`
+	TargetIdStr       string                     `protobuf:"bytes,5,opt,name=target_id_str,json=targetIdStr,proto3" json:"target_id_str,omitempty"`
+	PaidDiamond       uint64                     `protobuf:"varint,6,opt,name=paid_diamond,json=paidDiamond,proto3" json:"paid_diamond,omitempty"`
+	CreditIssuedAtMs  uint64                     `protobuf:"varint,7,opt,name=credit_issued_at_ms,json=creditIssuedAtMs,proto3" json:"credit_issued_at_ms,omitempty"`                     // 送礼方扣款(到账签发)时刻
+	CreditedMs        uint64                     `protobuf:"varint,8,opt,name=credited_ms,json=creditedMs,proto3" json:"credited_ms,omitempty"`                                           // 入受赠方收件箱的时刻
+	CreditState       PlayerInboxItemState       `protobuf:"varint,9,opt,name=credit_state,json=creditState,proto3,enum=player_inbox.PlayerInboxItemState" json:"credit_state,omitempty"` // 到账条目的状态;UNSPECIFIED = 收据缺失(撤回会转人工)
+	RevokeState       PlayerInboxGiftRevokeState `protobuf:"varint,10,opt,name=revoke_state,json=revokeState,proto3,enum=player_inbox.PlayerInboxGiftRevokeState" json:"revoke_state,omitempty"`
+	RevokeRequestId   uint64                     `protobuf:"varint,11,opt,name=revoke_request_id,json=revokeRequestId,proto3" json:"revoke_request_id,omitempty"` // 发起撤回的请求号;0 = 没发起
+	RevokeRequestedMs uint64                     `protobuf:"varint,12,opt,name=revoke_requested_ms,json=revokeRequestedMs,proto3" json:"revoke_requested_ms,omitempty"`
+	RevokeItemState   PlayerInboxItemState       `protobuf:"varint,13,opt,name=revoke_item_state,json=revokeItemState,proto3,enum=player_inbox.PlayerInboxItemState" json:"revoke_item_state,omitempty"` // 撤回条目的状态;UNSPECIFIED = 还没投出
+	RevokeOperator    string                     `protobuf:"bytes,14,opt,name=revoke_operator,json=revokeOperator,proto3" json:"revoke_operator,omitempty"`
+	RevokeReason      string                     `protobuf:"bytes,15,opt,name=revoke_reason,json=revokeReason,proto3" json:"revoke_reason,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *PlayerInboxCosmeticGiftView) Reset() {
+	*x = PlayerInboxCosmeticGiftView{}
+	mi := &file_proto_player_inbox_player_inbox_admin_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlayerInboxCosmeticGiftView) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlayerInboxCosmeticGiftView) ProtoMessage() {}
+
+func (x *PlayerInboxCosmeticGiftView) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_player_inbox_player_inbox_admin_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlayerInboxCosmeticGiftView.ProtoReflect.Descriptor instead.
+func (*PlayerInboxCosmeticGiftView) Descriptor() ([]byte, []int) {
+	return file_proto_player_inbox_player_inbox_admin_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *PlayerInboxCosmeticGiftView) GetGiftId() uint64 {
+	if x != nil {
+		return x.GiftId
+	}
+	return 0
+}
+
+func (x *PlayerInboxCosmeticGiftView) GetRecipientPlayerId() uint64 {
+	if x != nil {
+		return x.RecipientPlayerId
+	}
+	return 0
+}
+
+func (x *PlayerInboxCosmeticGiftView) GetTargetKind() uint32 {
+	if x != nil {
+		return x.TargetKind
+	}
+	return 0
+}
+
+func (x *PlayerInboxCosmeticGiftView) GetTargetIdU32() uint32 {
+	if x != nil {
+		return x.TargetIdU32
+	}
+	return 0
+}
+
+func (x *PlayerInboxCosmeticGiftView) GetTargetIdStr() string {
+	if x != nil {
+		return x.TargetIdStr
+	}
+	return ""
+}
+
+func (x *PlayerInboxCosmeticGiftView) GetPaidDiamond() uint64 {
+	if x != nil {
+		return x.PaidDiamond
+	}
+	return 0
+}
+
+func (x *PlayerInboxCosmeticGiftView) GetCreditIssuedAtMs() uint64 {
+	if x != nil {
+		return x.CreditIssuedAtMs
+	}
+	return 0
+}
+
+func (x *PlayerInboxCosmeticGiftView) GetCreditedMs() uint64 {
+	if x != nil {
+		return x.CreditedMs
+	}
+	return 0
+}
+
+func (x *PlayerInboxCosmeticGiftView) GetCreditState() PlayerInboxItemState {
+	if x != nil {
+		return x.CreditState
+	}
+	return PlayerInboxItemState_PLAYER_INBOX_ITEM_UNSPECIFIED
+}
+
+func (x *PlayerInboxCosmeticGiftView) GetRevokeState() PlayerInboxGiftRevokeState {
+	if x != nil {
+		return x.RevokeState
+	}
+	return PlayerInboxGiftRevokeState_PLAYER_INBOX_GIFT_REVOKE_NONE
+}
+
+func (x *PlayerInboxCosmeticGiftView) GetRevokeRequestId() uint64 {
+	if x != nil {
+		return x.RevokeRequestId
+	}
+	return 0
+}
+
+func (x *PlayerInboxCosmeticGiftView) GetRevokeRequestedMs() uint64 {
+	if x != nil {
+		return x.RevokeRequestedMs
+	}
+	return 0
+}
+
+func (x *PlayerInboxCosmeticGiftView) GetRevokeItemState() PlayerInboxItemState {
+	if x != nil {
+		return x.RevokeItemState
+	}
+	return PlayerInboxItemState_PLAYER_INBOX_ITEM_UNSPECIFIED
+}
+
+func (x *PlayerInboxCosmeticGiftView) GetRevokeOperator() string {
+	if x != nil {
+		return x.RevokeOperator
+	}
+	return ""
+}
+
+func (x *PlayerInboxCosmeticGiftView) GetRevokeReason() string {
+	if x != nil {
+		return x.RevokeReason
+	}
+	return ""
+}
+
+type RevokeCosmeticGiftsResponse struct {
+	state          protoimpl.MessageState         `protogen:"open.v1"`
+	ErrorMessage   *base.TipInfoMessage           `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`                 // 读写库失败 → kPlayerInboxStoreUnavailable(可重试)
+	Gifts          []*PlayerInboxCosmeticGiftView `protobuf:"bytes,2,rep,name=gifts,proto3" json:"gifts,omitempty"`                                                   // 选中的全部礼单(含已由别的请求发起的),按 gift_id 升序
+	PlannedGiftIds []uint64                       `protobuf:"varint,3,rep,packed,name=planned_gift_ids,json=plannedGiftIds,proto3" json:"planned_gift_ids,omitempty"` // 计划内的礼单号,升序
+	PlanDigest     string                         `protobuf:"bytes,4,opt,name=plan_digest,json=planDigest,proto3" json:"plan_digest,omitempty"`                       // planned_gift_ids 的十六进制 sha256(含送礼方)
+	NewlyRequested uint32                         `protobuf:"varint,5,opt,name=newly_requested,json=newlyRequested,proto3" json:"newly_requested,omitempty"`          // dry_run=false:这次新标成「已发起」的张数;重放为 0
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *RevokeCosmeticGiftsResponse) Reset() {
+	*x = RevokeCosmeticGiftsResponse{}
+	mi := &file_proto_player_inbox_player_inbox_admin_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeCosmeticGiftsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeCosmeticGiftsResponse) ProtoMessage() {}
+
+func (x *RevokeCosmeticGiftsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_player_inbox_player_inbox_admin_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeCosmeticGiftsResponse.ProtoReflect.Descriptor instead.
+func (*RevokeCosmeticGiftsResponse) Descriptor() ([]byte, []int) {
+	return file_proto_player_inbox_player_inbox_admin_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *RevokeCosmeticGiftsResponse) GetErrorMessage() *base.TipInfoMessage {
+	if x != nil {
+		return x.ErrorMessage
+	}
+	return nil
+}
+
+func (x *RevokeCosmeticGiftsResponse) GetGifts() []*PlayerInboxCosmeticGiftView {
+	if x != nil {
+		return x.Gifts
+	}
+	return nil
+}
+
+func (x *RevokeCosmeticGiftsResponse) GetPlannedGiftIds() []uint64 {
+	if x != nil {
+		return x.PlannedGiftIds
+	}
+	return nil
+}
+
+func (x *RevokeCosmeticGiftsResponse) GetPlanDigest() string {
+	if x != nil {
+		return x.PlanDigest
+	}
+	return ""
+}
+
+func (x *RevokeCosmeticGiftsResponse) GetNewlyRequested() uint32 {
+	if x != nil {
+		return x.NewlyRequested
+	}
+	return 0
+}
+
 var File_proto_player_inbox_player_inbox_admin_proto protoreflect.FileDescriptor
 
 const file_proto_player_inbox_player_inbox_admin_proto_rawDesc = "" +
@@ -1902,7 +2253,46 @@ const file_proto_player_inbox_player_inbox_admin_proto_rawDesc = "" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x14\n" +
 	"\x05found\x18\x03 \x01(\bR\x05found\x125\n" +
 	"\x17blocked_item_config_ids\x18\x04 \x03(\rR\x14blockedItemConfigIds\x12E\n" +
-	"\apending\x18\x05 \x03(\v2+.player_inbox.PlayerItemGainSanctionPendingR\apending*c\n" +
+	"\apending\x18\x05 \x03(\v2+.player_inbox.PlayerItemGainSanctionPendingR\apending\"\x87\x03\n" +
+	"\x1aRevokeCosmeticGiftsRequest\x12(\n" +
+	"\x10sender_player_id\x18\x01 \x01(\x04R\x0esenderPlayerId\x12&\n" +
+	"\x0fissued_since_ms\x18\x02 \x01(\x04R\rissuedSinceMs\x12&\n" +
+	"\x0fissued_until_ms\x18\x03 \x01(\x04R\rissuedUntilMs\x12\x19\n" +
+	"\bgift_ids\x18\x04 \x03(\x04R\agiftIds\x12\x17\n" +
+	"\adry_run\x18\x05 \x01(\bR\x06dryRun\x120\n" +
+	"\x14expected_plan_digest\x18\x06 \x01(\tR\x12expectedPlanDigest\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\a \x01(\x04R\trequestId\x12\x16\n" +
+	"\x06reason\x18\b \x01(\tR\x06reason\x12\x1a\n" +
+	"\boperator\x18\t \x01(\tR\boperator\x126\n" +
+	"\bapproval\x18\n" +
+	" \x01(\v2\x1a.common.base.AdminApprovalR\bapproval\"\xd0\x05\n" +
+	"\x1bPlayerInboxCosmeticGiftView\x12\x17\n" +
+	"\agift_id\x18\x01 \x01(\x04R\x06giftId\x12.\n" +
+	"\x13recipient_player_id\x18\x02 \x01(\x04R\x11recipientPlayerId\x12\x1f\n" +
+	"\vtarget_kind\x18\x03 \x01(\rR\n" +
+	"targetKind\x12\"\n" +
+	"\rtarget_id_u32\x18\x04 \x01(\rR\vtargetIdU32\x12\"\n" +
+	"\rtarget_id_str\x18\x05 \x01(\tR\vtargetIdStr\x12!\n" +
+	"\fpaid_diamond\x18\x06 \x01(\x04R\vpaidDiamond\x12-\n" +
+	"\x13credit_issued_at_ms\x18\a \x01(\x04R\x10creditIssuedAtMs\x12\x1f\n" +
+	"\vcredited_ms\x18\b \x01(\x04R\n" +
+	"creditedMs\x12E\n" +
+	"\fcredit_state\x18\t \x01(\x0e2\".player_inbox.PlayerInboxItemStateR\vcreditState\x12K\n" +
+	"\frevoke_state\x18\n" +
+	" \x01(\x0e2(.player_inbox.PlayerInboxGiftRevokeStateR\vrevokeState\x12*\n" +
+	"\x11revoke_request_id\x18\v \x01(\x04R\x0frevokeRequestId\x12.\n" +
+	"\x13revoke_requested_ms\x18\f \x01(\x04R\x11revokeRequestedMs\x12N\n" +
+	"\x11revoke_item_state\x18\r \x01(\x0e2\".player_inbox.PlayerInboxItemStateR\x0frevokeItemState\x12'\n" +
+	"\x0frevoke_operator\x18\x0e \x01(\tR\x0erevokeOperator\x12#\n" +
+	"\rrevoke_reason\x18\x0f \x01(\tR\frevokeReason\"\x88\x02\n" +
+	"\x1bRevokeCosmeticGiftsResponse\x124\n" +
+	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12?\n" +
+	"\x05gifts\x18\x02 \x03(\v2).player_inbox.PlayerInboxCosmeticGiftViewR\x05gifts\x12(\n" +
+	"\x10planned_gift_ids\x18\x03 \x03(\x04R\x0eplannedGiftIds\x12\x1f\n" +
+	"\vplan_digest\x18\x04 \x01(\tR\n" +
+	"planDigest\x12'\n" +
+	"\x0fnewly_requested\x18\x05 \x01(\rR\x0enewlyRequested*c\n" +
 	"\x13PlayerInboxVoidMode\x12!\n" +
 	"\x1dPLAYER_INBOX_VOID_MODE_NORMAL\x10\x00\x12)\n" +
 	"%PLAYER_INBOX_VOID_MODE_FORCE_MISMATCH\x10\x01*\xf1\x02\n" +
@@ -1918,7 +2308,7 @@ const file_proto_player_inbox_player_inbox_admin_proto_rawDesc = "" +
 	"\x1cPlayerInboxReconcileDiffKind\x12+\n" +
 	"'PLAYER_INBOX_RECONCILE_DIFF_UNSPECIFIED\x10\x00\x12.\n" +
 	"*PLAYER_INBOX_RECONCILE_FINAL_NOT_IN_LEDGER\x10\x01\x12.\n" +
-	"*PLAYER_INBOX_RECONCILE_PENDING_BUT_DECIDED\x10\x022\xef\x05\n" +
+	"*PLAYER_INBOX_RECONCILE_PENDING_BUT_DECIDED\x10\x022\xdd\x06\n" +
 	"\x10PlayerInboxAdmin\x12c\n" +
 	"\x10GmSanctionPlayer\x12%.player_inbox.GmSanctionPlayerRequest\x1a&.player_inbox.GmSanctionPlayerResponse\"\x00\x12g\n" +
 	"\n" +
@@ -1927,7 +2317,8 @@ const file_proto_player_inbox_player_inbox_admin_proto_rawDesc = "" +
 	"\x0fLookupByRequest\x12&.player_inbox.LookupPlayerInboxRequest\x1a'.player_inbox.LookupPlayerInboxResponse\"\x00\x12a\n" +
 	"\bVoidItem\x12(.player_inbox.VoidPlayerInboxItemRequest\x1a).player_inbox.VoidPlayerInboxItemResponse\"\x00\x12j\n" +
 	"\x0fReconcilePlayer\x12).player_inbox.ReconcilePlayerInboxRequest\x1a*.player_inbox.ReconcilePlayerInboxResponse\"\x00\x12r\n" +
-	"\x11GetItemGainBlocks\x12,.player_inbox.GetPlayerItemGainBlocksRequest\x1a-.player_inbox.GetPlayerItemGainBlocksResponse\"\x00B\x17Z\x12proto/player_inbox\x80\x01\x00b\x06proto3"
+	"\x11GetItemGainBlocks\x12,.player_inbox.GetPlayerItemGainBlocksRequest\x1a-.player_inbox.GetPlayerItemGainBlocksResponse\"\x00\x12l\n" +
+	"\x13RevokeCosmeticGifts\x12(.player_inbox.RevokeCosmeticGiftsRequest\x1a).player_inbox.RevokeCosmeticGiftsResponse\"\x00B\x17Z\x12proto/player_inbox\x80\x01\x00b\x06proto3"
 
 var (
 	file_proto_player_inbox_player_inbox_admin_proto_rawDescOnce sync.Once
@@ -1942,7 +2333,7 @@ func file_proto_player_inbox_player_inbox_admin_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_player_inbox_player_inbox_admin_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_proto_player_inbox_player_inbox_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_proto_player_inbox_player_inbox_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_proto_player_inbox_player_inbox_admin_proto_goTypes = []any{
 	(PlayerInboxVoidMode)(0),                // 0: player_inbox.PlayerInboxVoidMode
 	(PlayerInboxForceVoidVerdict)(0),        // 1: player_inbox.PlayerInboxForceVoidVerdict
@@ -1966,83 +2357,95 @@ var file_proto_player_inbox_player_inbox_admin_proto_goTypes = []any{
 	(*GetPlayerItemGainBlocksRequest)(nil),  // 19: player_inbox.GetPlayerItemGainBlocksRequest
 	(*PlayerItemGainSanctionPending)(nil),   // 20: player_inbox.PlayerItemGainSanctionPending
 	(*GetPlayerItemGainBlocksResponse)(nil), // 21: player_inbox.GetPlayerItemGainBlocksResponse
-	(*GmCurrencyGainPayload)(nil),           // 22: player_inbox.GmCurrencyGainPayload
-	(*GmCurrencyDebtPayload)(nil),           // 23: player_inbox.GmCurrencyDebtPayload
-	(*GmItemGainPayload)(nil),               // 24: player_inbox.GmItemGainPayload
-	(*base.AdminApproval)(nil),              // 25: common.base.AdminApproval
-	(*base.TipInfoMessage)(nil),             // 26: TipInfoMessage
-	(PlayerInboxItemState)(0),               // 27: player_inbox.PlayerInboxItemState
-	(PlayerInboxDomain)(0),                  // 28: player_inbox.PlayerInboxDomain
-	(PlayerInboxMessageType)(0),             // 29: player_inbox.PlayerInboxMessageType
-	(PlayerInboxProducerKind)(0),            // 30: player_inbox.PlayerInboxProducerKind
-	(PlayerInboxDirective)(0),               // 31: player_inbox.PlayerInboxDirective
-	(PlayerInboxVoidReason)(0),              // 32: player_inbox.PlayerInboxVoidReason
-	(PlayerInboxFinalizer)(0),               // 33: player_inbox.PlayerInboxFinalizer
+	(*RevokeCosmeticGiftsRequest)(nil),      // 22: player_inbox.RevokeCosmeticGiftsRequest
+	(*PlayerInboxCosmeticGiftView)(nil),     // 23: player_inbox.PlayerInboxCosmeticGiftView
+	(*RevokeCosmeticGiftsResponse)(nil),     // 24: player_inbox.RevokeCosmeticGiftsResponse
+	(*GmCurrencyGainPayload)(nil),           // 25: player_inbox.GmCurrencyGainPayload
+	(*GmCurrencyDebtPayload)(nil),           // 26: player_inbox.GmCurrencyDebtPayload
+	(*GmItemGainPayload)(nil),               // 27: player_inbox.GmItemGainPayload
+	(*base.AdminApproval)(nil),              // 28: common.base.AdminApproval
+	(*base.TipInfoMessage)(nil),             // 29: TipInfoMessage
+	(PlayerInboxItemState)(0),               // 30: player_inbox.PlayerInboxItemState
+	(PlayerInboxDomain)(0),                  // 31: player_inbox.PlayerInboxDomain
+	(PlayerInboxMessageType)(0),             // 32: player_inbox.PlayerInboxMessageType
+	(PlayerInboxProducerKind)(0),            // 33: player_inbox.PlayerInboxProducerKind
+	(PlayerInboxDirective)(0),               // 34: player_inbox.PlayerInboxDirective
+	(PlayerInboxVoidReason)(0),              // 35: player_inbox.PlayerInboxVoidReason
+	(PlayerInboxFinalizer)(0),               // 36: player_inbox.PlayerInboxFinalizer
+	(PlayerInboxGiftRevokeState)(0),         // 37: player_inbox.PlayerInboxGiftRevokeState
 }
 var file_proto_player_inbox_player_inbox_admin_proto_depIdxs = []int32{
-	22, // 0: player_inbox.GmSanctionPlayerRequest.block_gain:type_name -> player_inbox.GmCurrencyGainPayload
-	22, // 1: player_inbox.GmSanctionPlayerRequest.unblock_gain:type_name -> player_inbox.GmCurrencyGainPayload
-	23, // 2: player_inbox.GmSanctionPlayerRequest.attach_debt:type_name -> player_inbox.GmCurrencyDebtPayload
-	24, // 3: player_inbox.GmSanctionPlayerRequest.block_item_gain:type_name -> player_inbox.GmItemGainPayload
-	24, // 4: player_inbox.GmSanctionPlayerRequest.unblock_item_gain:type_name -> player_inbox.GmItemGainPayload
-	25, // 5: player_inbox.GmSanctionPlayerRequest.approval:type_name -> common.base.AdminApproval
-	26, // 6: player_inbox.GmSanctionPlayerResponse.error_message:type_name -> TipInfoMessage
-	27, // 7: player_inbox.GmSanctionPlayerResponse.state:type_name -> player_inbox.PlayerInboxItemState
-	28, // 8: player_inbox.PlayerInboxStreamSummary.domain:type_name -> player_inbox.PlayerInboxDomain
-	26, // 9: player_inbox.GetPlayerInboxSummaryResponse.error_message:type_name -> TipInfoMessage
+	25, // 0: player_inbox.GmSanctionPlayerRequest.block_gain:type_name -> player_inbox.GmCurrencyGainPayload
+	25, // 1: player_inbox.GmSanctionPlayerRequest.unblock_gain:type_name -> player_inbox.GmCurrencyGainPayload
+	26, // 2: player_inbox.GmSanctionPlayerRequest.attach_debt:type_name -> player_inbox.GmCurrencyDebtPayload
+	27, // 3: player_inbox.GmSanctionPlayerRequest.block_item_gain:type_name -> player_inbox.GmItemGainPayload
+	27, // 4: player_inbox.GmSanctionPlayerRequest.unblock_item_gain:type_name -> player_inbox.GmItemGainPayload
+	28, // 5: player_inbox.GmSanctionPlayerRequest.approval:type_name -> common.base.AdminApproval
+	29, // 6: player_inbox.GmSanctionPlayerResponse.error_message:type_name -> TipInfoMessage
+	30, // 7: player_inbox.GmSanctionPlayerResponse.state:type_name -> player_inbox.PlayerInboxItemState
+	31, // 8: player_inbox.PlayerInboxStreamSummary.domain:type_name -> player_inbox.PlayerInboxDomain
+	29, // 9: player_inbox.GetPlayerInboxSummaryResponse.error_message:type_name -> TipInfoMessage
 	6,  // 10: player_inbox.GetPlayerInboxSummaryResponse.streams:type_name -> player_inbox.PlayerInboxStreamSummary
-	28, // 11: player_inbox.PlayerInboxItemView.domain:type_name -> player_inbox.PlayerInboxDomain
-	29, // 12: player_inbox.PlayerInboxItemView.msg_type:type_name -> player_inbox.PlayerInboxMessageType
-	30, // 13: player_inbox.PlayerInboxItemView.producer_kind:type_name -> player_inbox.PlayerInboxProducerKind
-	27, // 14: player_inbox.PlayerInboxItemView.state:type_name -> player_inbox.PlayerInboxItemState
-	31, // 15: player_inbox.PlayerInboxItemView.directive:type_name -> player_inbox.PlayerInboxDirective
-	32, // 16: player_inbox.PlayerInboxItemView.void_reason:type_name -> player_inbox.PlayerInboxVoidReason
-	33, // 17: player_inbox.PlayerInboxItemView.finalized_by:type_name -> player_inbox.PlayerInboxFinalizer
-	28, // 18: player_inbox.ListPlayerInboxItemsRequest.domain:type_name -> player_inbox.PlayerInboxDomain
-	27, // 19: player_inbox.ListPlayerInboxItemsRequest.state:type_name -> player_inbox.PlayerInboxItemState
-	26, // 20: player_inbox.ListPlayerInboxItemsResponse.error_message:type_name -> TipInfoMessage
+	31, // 11: player_inbox.PlayerInboxItemView.domain:type_name -> player_inbox.PlayerInboxDomain
+	32, // 12: player_inbox.PlayerInboxItemView.msg_type:type_name -> player_inbox.PlayerInboxMessageType
+	33, // 13: player_inbox.PlayerInboxItemView.producer_kind:type_name -> player_inbox.PlayerInboxProducerKind
+	30, // 14: player_inbox.PlayerInboxItemView.state:type_name -> player_inbox.PlayerInboxItemState
+	34, // 15: player_inbox.PlayerInboxItemView.directive:type_name -> player_inbox.PlayerInboxDirective
+	35, // 16: player_inbox.PlayerInboxItemView.void_reason:type_name -> player_inbox.PlayerInboxVoidReason
+	36, // 17: player_inbox.PlayerInboxItemView.finalized_by:type_name -> player_inbox.PlayerInboxFinalizer
+	31, // 18: player_inbox.ListPlayerInboxItemsRequest.domain:type_name -> player_inbox.PlayerInboxDomain
+	30, // 19: player_inbox.ListPlayerInboxItemsRequest.state:type_name -> player_inbox.PlayerInboxItemState
+	29, // 20: player_inbox.ListPlayerInboxItemsResponse.error_message:type_name -> TipInfoMessage
 	8,  // 21: player_inbox.ListPlayerInboxItemsResponse.items:type_name -> player_inbox.PlayerInboxItemView
-	30, // 22: player_inbox.LookupPlayerInboxRequest.producer_kind:type_name -> player_inbox.PlayerInboxProducerKind
-	26, // 23: player_inbox.LookupPlayerInboxResponse.error_message:type_name -> TipInfoMessage
+	33, // 22: player_inbox.LookupPlayerInboxRequest.producer_kind:type_name -> player_inbox.PlayerInboxProducerKind
+	29, // 23: player_inbox.LookupPlayerInboxResponse.error_message:type_name -> TipInfoMessage
 	8,  // 24: player_inbox.LookupPlayerInboxResponse.item:type_name -> player_inbox.PlayerInboxItemView
-	28, // 25: player_inbox.VoidPlayerInboxItemRequest.domain:type_name -> player_inbox.PlayerInboxDomain
-	32, // 26: player_inbox.VoidPlayerInboxItemRequest.reason:type_name -> player_inbox.PlayerInboxVoidReason
+	31, // 25: player_inbox.VoidPlayerInboxItemRequest.domain:type_name -> player_inbox.PlayerInboxDomain
+	35, // 26: player_inbox.VoidPlayerInboxItemRequest.reason:type_name -> player_inbox.PlayerInboxVoidReason
 	0,  // 27: player_inbox.VoidPlayerInboxItemRequest.mode:type_name -> player_inbox.PlayerInboxVoidMode
-	25, // 28: player_inbox.VoidPlayerInboxItemRequest.approval:type_name -> common.base.AdminApproval
-	26, // 29: player_inbox.VoidPlayerInboxItemResponse.error_message:type_name -> TipInfoMessage
-	27, // 30: player_inbox.VoidPlayerInboxItemResponse.state:type_name -> player_inbox.PlayerInboxItemState
+	28, // 28: player_inbox.VoidPlayerInboxItemRequest.approval:type_name -> common.base.AdminApproval
+	29, // 29: player_inbox.VoidPlayerInboxItemResponse.error_message:type_name -> TipInfoMessage
+	30, // 30: player_inbox.VoidPlayerInboxItemResponse.state:type_name -> player_inbox.PlayerInboxItemState
 	1,  // 31: player_inbox.VoidPlayerInboxItemResponse.force_verdict:type_name -> player_inbox.PlayerInboxForceVoidVerdict
-	28, // 32: player_inbox.ReconcilePlayerInboxRequest.domain:type_name -> player_inbox.PlayerInboxDomain
-	28, // 33: player_inbox.PlayerInboxReconcileDiff.domain:type_name -> player_inbox.PlayerInboxDomain
+	31, // 32: player_inbox.ReconcilePlayerInboxRequest.domain:type_name -> player_inbox.PlayerInboxDomain
+	31, // 33: player_inbox.PlayerInboxReconcileDiff.domain:type_name -> player_inbox.PlayerInboxDomain
 	2,  // 34: player_inbox.PlayerInboxReconcileDiff.kind:type_name -> player_inbox.PlayerInboxReconcileDiffKind
-	27, // 35: player_inbox.PlayerInboxReconcileDiff.state:type_name -> player_inbox.PlayerInboxItemState
-	28, // 36: player_inbox.PlayerInboxReconcileCursor.domain:type_name -> player_inbox.PlayerInboxDomain
-	26, // 37: player_inbox.ReconcilePlayerInboxResponse.error_message:type_name -> TipInfoMessage
+	30, // 35: player_inbox.PlayerInboxReconcileDiff.state:type_name -> player_inbox.PlayerInboxItemState
+	31, // 36: player_inbox.PlayerInboxReconcileCursor.domain:type_name -> player_inbox.PlayerInboxDomain
+	29, // 37: player_inbox.ReconcilePlayerInboxResponse.error_message:type_name -> TipInfoMessage
 	17, // 38: player_inbox.ReconcilePlayerInboxResponse.cursors:type_name -> player_inbox.PlayerInboxReconcileCursor
 	16, // 39: player_inbox.ReconcilePlayerInboxResponse.diffs:type_name -> player_inbox.PlayerInboxReconcileDiff
-	29, // 40: player_inbox.PlayerItemGainSanctionPending.msg_type:type_name -> player_inbox.PlayerInboxMessageType
-	31, // 41: player_inbox.PlayerItemGainSanctionPending.directive:type_name -> player_inbox.PlayerInboxDirective
-	26, // 42: player_inbox.GetPlayerItemGainBlocksResponse.error_message:type_name -> TipInfoMessage
+	32, // 40: player_inbox.PlayerItemGainSanctionPending.msg_type:type_name -> player_inbox.PlayerInboxMessageType
+	34, // 41: player_inbox.PlayerItemGainSanctionPending.directive:type_name -> player_inbox.PlayerInboxDirective
+	29, // 42: player_inbox.GetPlayerItemGainBlocksResponse.error_message:type_name -> TipInfoMessage
 	20, // 43: player_inbox.GetPlayerItemGainBlocksResponse.pending:type_name -> player_inbox.PlayerItemGainSanctionPending
-	3,  // 44: player_inbox.PlayerInboxAdmin.GmSanctionPlayer:input_type -> player_inbox.GmSanctionPlayerRequest
-	5,  // 45: player_inbox.PlayerInboxAdmin.GetSummary:input_type -> player_inbox.GetPlayerInboxSummaryRequest
-	9,  // 46: player_inbox.PlayerInboxAdmin.ListItems:input_type -> player_inbox.ListPlayerInboxItemsRequest
-	11, // 47: player_inbox.PlayerInboxAdmin.LookupByRequest:input_type -> player_inbox.LookupPlayerInboxRequest
-	13, // 48: player_inbox.PlayerInboxAdmin.VoidItem:input_type -> player_inbox.VoidPlayerInboxItemRequest
-	15, // 49: player_inbox.PlayerInboxAdmin.ReconcilePlayer:input_type -> player_inbox.ReconcilePlayerInboxRequest
-	19, // 50: player_inbox.PlayerInboxAdmin.GetItemGainBlocks:input_type -> player_inbox.GetPlayerItemGainBlocksRequest
-	4,  // 51: player_inbox.PlayerInboxAdmin.GmSanctionPlayer:output_type -> player_inbox.GmSanctionPlayerResponse
-	7,  // 52: player_inbox.PlayerInboxAdmin.GetSummary:output_type -> player_inbox.GetPlayerInboxSummaryResponse
-	10, // 53: player_inbox.PlayerInboxAdmin.ListItems:output_type -> player_inbox.ListPlayerInboxItemsResponse
-	12, // 54: player_inbox.PlayerInboxAdmin.LookupByRequest:output_type -> player_inbox.LookupPlayerInboxResponse
-	14, // 55: player_inbox.PlayerInboxAdmin.VoidItem:output_type -> player_inbox.VoidPlayerInboxItemResponse
-	18, // 56: player_inbox.PlayerInboxAdmin.ReconcilePlayer:output_type -> player_inbox.ReconcilePlayerInboxResponse
-	21, // 57: player_inbox.PlayerInboxAdmin.GetItemGainBlocks:output_type -> player_inbox.GetPlayerItemGainBlocksResponse
-	51, // [51:58] is the sub-list for method output_type
-	44, // [44:51] is the sub-list for method input_type
-	44, // [44:44] is the sub-list for extension type_name
-	44, // [44:44] is the sub-list for extension extendee
-	0,  // [0:44] is the sub-list for field type_name
+	28, // 44: player_inbox.RevokeCosmeticGiftsRequest.approval:type_name -> common.base.AdminApproval
+	30, // 45: player_inbox.PlayerInboxCosmeticGiftView.credit_state:type_name -> player_inbox.PlayerInboxItemState
+	37, // 46: player_inbox.PlayerInboxCosmeticGiftView.revoke_state:type_name -> player_inbox.PlayerInboxGiftRevokeState
+	30, // 47: player_inbox.PlayerInboxCosmeticGiftView.revoke_item_state:type_name -> player_inbox.PlayerInboxItemState
+	29, // 48: player_inbox.RevokeCosmeticGiftsResponse.error_message:type_name -> TipInfoMessage
+	23, // 49: player_inbox.RevokeCosmeticGiftsResponse.gifts:type_name -> player_inbox.PlayerInboxCosmeticGiftView
+	3,  // 50: player_inbox.PlayerInboxAdmin.GmSanctionPlayer:input_type -> player_inbox.GmSanctionPlayerRequest
+	5,  // 51: player_inbox.PlayerInboxAdmin.GetSummary:input_type -> player_inbox.GetPlayerInboxSummaryRequest
+	9,  // 52: player_inbox.PlayerInboxAdmin.ListItems:input_type -> player_inbox.ListPlayerInboxItemsRequest
+	11, // 53: player_inbox.PlayerInboxAdmin.LookupByRequest:input_type -> player_inbox.LookupPlayerInboxRequest
+	13, // 54: player_inbox.PlayerInboxAdmin.VoidItem:input_type -> player_inbox.VoidPlayerInboxItemRequest
+	15, // 55: player_inbox.PlayerInboxAdmin.ReconcilePlayer:input_type -> player_inbox.ReconcilePlayerInboxRequest
+	19, // 56: player_inbox.PlayerInboxAdmin.GetItemGainBlocks:input_type -> player_inbox.GetPlayerItemGainBlocksRequest
+	22, // 57: player_inbox.PlayerInboxAdmin.RevokeCosmeticGifts:input_type -> player_inbox.RevokeCosmeticGiftsRequest
+	4,  // 58: player_inbox.PlayerInboxAdmin.GmSanctionPlayer:output_type -> player_inbox.GmSanctionPlayerResponse
+	7,  // 59: player_inbox.PlayerInboxAdmin.GetSummary:output_type -> player_inbox.GetPlayerInboxSummaryResponse
+	10, // 60: player_inbox.PlayerInboxAdmin.ListItems:output_type -> player_inbox.ListPlayerInboxItemsResponse
+	12, // 61: player_inbox.PlayerInboxAdmin.LookupByRequest:output_type -> player_inbox.LookupPlayerInboxResponse
+	14, // 62: player_inbox.PlayerInboxAdmin.VoidItem:output_type -> player_inbox.VoidPlayerInboxItemResponse
+	18, // 63: player_inbox.PlayerInboxAdmin.ReconcilePlayer:output_type -> player_inbox.ReconcilePlayerInboxResponse
+	21, // 64: player_inbox.PlayerInboxAdmin.GetItemGainBlocks:output_type -> player_inbox.GetPlayerItemGainBlocksResponse
+	24, // 65: player_inbox.PlayerInboxAdmin.RevokeCosmeticGifts:output_type -> player_inbox.RevokeCosmeticGiftsResponse
+	58, // [58:66] is the sub-list for method output_type
+	50, // [50:58] is the sub-list for method input_type
+	50, // [50:50] is the sub-list for extension type_name
+	50, // [50:50] is the sub-list for extension extendee
+	0,  // [0:50] is the sub-list for field type_name
 }
 
 func init() { file_proto_player_inbox_player_inbox_admin_proto_init() }
@@ -2064,7 +2467,7 @@ func file_proto_player_inbox_player_inbox_admin_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_player_inbox_player_inbox_admin_proto_rawDesc), len(file_proto_player_inbox_player_inbox_admin_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   19,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

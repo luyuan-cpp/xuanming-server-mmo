@@ -242,7 +242,7 @@ scene 的 `RoleAdmissionSystem` 给每个玩家留一份本地原件:登记身�
 
 **Java 版(TODO)**:Java 版按自己的 SQL owner 模型实现,在 `PARITY.md` 登记。要另行确认它的入场登记有没有同样的两个问题:本地原件只增不减,以及登记结局未知时只能一直重发 Close。有的话,按本节的关闭栅栏和持有者守卫对齐。
 
-## scene 同节点重新登记在栅栏阶段被拒:取代更早世代的持有(2026-12-07,数据覆写审计 r2 第 5 轮 fresh-eyes-load,未编译,待 Gemini 验证)
+## scene 同节点重新登记在栅栏阶段被拒:取代更早世代的持有(2026-12-07,数据覆写审计 r2 第 5 轮 fresh-eyes-load;scene 节点已在 CI 编过,单测待 Gemini 验证)
 
 完整的问题、分析、取舍与测试见 [scene-enter-chain-residuals.md](scene-enter-chain-residuals.md) §16,这里只记与本文入场登记相关的结论。
 

@@ -151,7 +151,7 @@ public:
     explicit FlatLayout(std::size_t capacity) : capacity(capacity) {}
     [[nodiscard]] std::unique_ptr<IContainerLayout> Clone() const override
     {
-        assert(typeid(*this) == typeid(FlatLayout) && "FlatLayout 的派生类必须自己覆盖 Clone");
+        assert(typeid(*this) == typeid(FlatLayout) && "a class derived from FlatLayout must override Clone itself");
         return std::make_unique<FlatLayout>(*this);
     }
 

@@ -37,7 +37,7 @@ func (c *tournamentLevelClient) BatchGetPlayerDisplay(ctx context.Context, in *d
 	return &dspb.BatchGetPlayerDisplayResponse{Players: c.players}, nil
 }
 
-// 参赛等级(docs/planning/season-team-tournament-v1.md 第八节):达标放行,不达标、角色不存在回等级不足,读不到不放行。
+// 参赛等级(docs/planning/season-team-tournament-v1.md 第八节):达标放行,不达标回等级不足,读不到不放行、也不说他等级不足。
 func TestTournamentLevelTip(t *testing.T) {
 	const minLevel = 15
 	for name, tc := range map[string]struct {
@@ -47,7 +47,7 @@ func TestTournamentLevelTip(t *testing.T) {
 		"刚好达标":   {&tournamentLevelClient{players: map[uint64]*dspb.PlayerDisplay{7: {Level: 15}}}, 0},
 		"差一级":    {&tournamentLevelClient{players: map[uint64]*dspb.PlayerDisplay{7: {Level: 14}}}, constants.ErrTournamentLevelTooLow},
 		"没存过盘":   {&tournamentLevelClient{players: map[uint64]*dspb.PlayerDisplay{7: {Level: 0}}}, constants.ErrTournamentLevelTooLow},
-		"角色不存在":  {&tournamentLevelClient{players: map[uint64]*dspb.PlayerDisplay{}}, constants.ErrTournamentLevelTooLow},
+		"存档库读不了": {&tournamentLevelClient{players: map[uint64]*dspb.PlayerDisplay{}}, constants.ErrInternal},
 		"读不到不放行": {&tournamentLevelClient{err: errors.New("data_service unavailable")}, constants.ErrInternal},
 	} {
 		t.Run(name, func(t *testing.T) {

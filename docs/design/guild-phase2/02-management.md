@@ -205,7 +205,7 @@ message GuildLevelTable {
 ### 3.3 启动校验(fail-closed,`logic/guild_manage_logic.go` 的 `ValidateGuildTables`)
 
 `guild.go` 在 `svc.NewServiceContext` 之后、`node.NewNode` 之前调用,失败则 `logx.Must`。校验内容:
-- `GuildRuleTableManagerInstance.FindById(1)` 必须存在;`application_expire_hours ∈ [1,720]`;`max_pending_applications_per_player ∈ [1,10]`;`max_pending_applications_per_guild ∈ [1,500]`。
+- `GuildRuleTableManagerInstance.FindById(1)` 必须存在;`application_expire_hours ∈ [1,720]`;`max_pending_applications_per_player ∈ [1,10]`;`max_pending_applications_per_guild ∈ [1,200]`(2026-12-22 由 500 收紧:解散要在一个事务里逐行删完它们,理由见 `../account-deletion.md` §6.1)。
 - `GuildLevelTableManagerInstance.FindAll()` 非空;id 从 1 连续无缺口;每行 `2 ≤ max_members ≤ MaxGuildMembersCap(100)`、`max_officers < max_members`;`max_members`、`max_officers` 随等级非递减;`upgrade_cost_funds == 0` 当且仅当该行是最后一级。
 
 纯函数 `validateGuildTables(rule *tablepb.GuildRuleTable, levels []*tablepb.GuildLevelTable) error` 承载规则,`ValidateGuildTables()` 只负责取表后调用它,便于单测。`constants.MaxGuildMembersCap = 100`(推送 §15.2 与 `GuildInfo` 快照的预算前提,改大须重做预算)。
@@ -642,7 +642,7 @@ err := r.inTx(ctx, "disband", func(tx *sql.Tx) error {
 
 `errCommitThen` 返回路径不赋值 `out`(logic 只看错误)。
 
-指标(go-zero `core/metric`,无高基数 label):`guild_tx_deadlock_total{op}`、`guild_tx_lock_wait_timeout_total{op}`、`guild_cache_invalidate_failed_total{op}`(Help 文案同原稿;新增一项 Help:“帮会写事务锁等待超过 innodb_lock_wait_timeout 的次数”)。`op` 取值固定:`create`、`set_role`、`kick`、`transfer`、`leave`、`apply`、`cancel`、`review`、`disband`、`announcement`、`verify_mapping`(最后一个只用于失效指标)。
+指标(go-zero `core/metric`,无高基数 label):`guild_tx_deadlock_total{op}`、`guild_tx_lock_wait_timeout_total{op}`、`guild_cache_invalidate_failed_total{op}`(Help 文案同原稿;新增一项 Help:“帮会写事务锁等待超过 innodb_lock_wait_timeout 的次数”。2026-12-18 起指标 Help 一律英文,现行文案以 `guild_manage_repo.go` 为准)。`op` 取值固定:`create`、`set_role`、`kick`、`transfer`、`leave`、`apply`、`cancel`、`review`、`disband`、`announcement`、`verify_mapping`(最后一个只用于失效指标)。
 
 ### 6.2a 锁等待封顶(DSN 会话变量)
 
@@ -857,7 +857,7 @@ const sqlCountOfficers = `SELECT COUNT(*) FROM guild_member WHERE guild_id = ? A
 
 ### 8.1 数据规则
 
-- `guild_application(guild_id, player_id, apply_ms, expire_ms)`(B1 已建;主键 `(guild_id, player_id)`,普通索引 `idx_guild_application_0(player_id)`、`idx_guild_application_1(expire_ms)`)。只存待审;通过、拒绝、撤回、过期、解散都删行。
+- `guild_application(guild_id, player_id, apply_ms, expire_ms)`(B1 已建;主键 `(guild_id, player_id)`,普通索引 `idx_guild_application_0(player_id)`、`idx_guild_application_1(expire_ms)`;后一条没有读者,2026-12-22 已删)。只存待审;通过、拒绝、撤回、过期、解散都删行。
 - **“有效申请”判据 I1**:`expire_ms > now` 且申请人**没有** `guild_member` 行。所有计数与列表都在 SQL 里按 I1 过滤;物理删除只在写路径顺手做(惰性清理)。
 - **成员行出现即清申请(I2)**:任何让玩家获得 `guild_member` 行的事务,必须在同一事务里 `DELETE FROM guild_application WHERE player_id = ?`。B2 的入口只有两个:审批通过(§8.5 第 5d 步)与建帮(§8.8)。否则建帮者日后解散 / 转让退帮时,72h 内的旧申请会按 I1 “复活”。B5/B6 若新增入帮入口,同样照做(AGENTS §11.4 逐项对齐)。
 - **成员行消失即清申请(I3)**:任何删除 `guild_member` 行的事务(退帮 §7.4、踢人 §7.2、解散 §8.6)在同一事务里删除被删成员的全部申请。成员期间这些申请按 I1 本来就无效,删掉语义不变;它兜住 I2 覆盖不到的竞态残留(Apply 第 2 步非锁定读与他帮审批 / 建帮并发时插入的行,第 4b 部分),保证离帮后不会有旧申请“复活”。锁序 guild → guild_member → guild_application 合规。
@@ -1319,7 +1319,7 @@ type KafkaGuildNotifier struct {
 // 不判 nil writer(gate_push.go:50-78),这里是 nil 安全的唯一收口。
 func NewGuildNotifier(w *kafkago.Writer, b kafkautil.GateCommandBuilder, sessions *redis.Client) GuildNotifier {
 	if w == nil || b == nil || sessions == nil {
-		logx.Info("[guild] Kafka writer / gate builder / session Redis 未配置:帮会推送关闭,客户端靠拉取刷新")
+		logx.Info("[guild] Kafka writer / gate builder / session Redis not configured: guild push disabled, client refreshes by polling")
 		return NoopNotifier{}
 	}
 	return &KafkaGuildNotifier{writer: w, builder: b, sessions: sessions,
@@ -1409,7 +1409,7 @@ func loadGateInfos(ctx context.Context, rdb *redis.Client, ids []uint64) ([]kafk
 ```go
 var guildPushTotal = metric.NewCounterVec(&metric.CounterVecOpts{
 	Namespace: "guild", Name: "push_total",
-	Help:   "NotifyGuildChanged 推送结果,按收件人计数。outcome: ok / offline / error / session_error。",
+	Help:   "NotifyGuildChanged push results counted per recipient, by kind and outcome (ok|offline|error|session_error).",
 	Labels: []string{"kind", "outcome"},
 })
 ```

@@ -9,7 +9,12 @@
 //   - 旧场景消息闸(设计 S13):在 gate 里排着等过换场景、换完才送到的消息,含义绑在旧场景上的不执行。
 // 接线在 SceneHandler::ProcessClientPlayerMessage,节点层入口没有单测宿主,所以判定抽成头文件在这里直接测
 // (与 player_gm_guard.h 同一做法)。
+//
+// 文末另有同一个入口的第二组判定(2026-12-18):哪些请求要先现读组队权威再派发
+// (nodes/scene/handler/rpc/player/player_team_roster_gate.h,docs/design/team-system.md §F.2 末)。
 
+#include <cstddef>
+#include <set>
 #include <string_view>
 
 #include <gtest/gtest.h>
@@ -17,6 +22,7 @@
 #include <google/protobuf/descriptor.h>
 
 #include "../../nodes/scene/handler/rpc/player/player_handoff_gate.h"
+#include "../../nodes/scene/handler/rpc/player/player_team_roster_gate.h"
 #include "player/comp/player_frozen_comp.h"
 #include "player/comp/player_ownership_comp.h"
 #include "proto/scene/player_lifecycle.pb.h"
@@ -129,16 +135,25 @@ TEST(PlayerHandoffGate, OneWayMethodIsNeverRetriedEvenInAReplayableService)
 	EXPECT_FALSE(MayBeRetriedLater(*digest));
 }
 
-// 技能服务里只有看技能、升技能可以换节点再执行;以后往这个服务加方法,默认不带,要带就在 player_handoff_gate.h 里登记。
+// 技能服务里只读写玩家自己的技能、技能书与方案的方法可以换节点再执行;放技能与代工摊位的两条绑在场景上,不行。
+// 以后往这个服务加方法,默认不带,要带就在 player_handoff_gate.h 里登记,并加进这份名单。
 TEST(PlayerHandoffGate, SkillServiceIsListedPerMethod)
 {
+	const std::set<std::string_view> kReplayable = {
+		"ListSkills", "UpgradeSkill", "GetSkillCraftingState", "CraftSkillBook", "LearnSkillBook",
+		"DismantleSkillBook", "BatchDismantleSkillBooks", "SealSkillBook", "UnsealSkillBook",
+		"ClaimScrollCollectionMilestone", "SaveSkillLoadout", "SwitchSkillLoadout", "RentSkillLoadoutSlots",
+	};
 	const google::protobuf::ServiceDescriptor *const skill = SceneSkillClientPlayer::descriptor();
+	std::size_t listed = 0;
 	for (int i = 0; i < skill->method_count(); ++i)
 	{
 		const google::protobuf::MethodDescriptor *const method = skill->method(i);
-		const bool expected = method->name() == "ListSkills" || method->name() == "UpgradeSkill";
+		const bool expected = kReplayable.contains(method->name());
+		listed += expected ? 1 : 0;
 		EXPECT_EQ(IsReplayableOnAnotherSceneNode(*method), expected) << method->full_name();
 	}
+	EXPECT_EQ(listed, kReplayable.size()) << "名单里有这个服务没有的方法名";
 }
 
 TEST(PlayerHandoffGate, PlayerStateRequestDuringOwnershipHandoffIsLeftToTheGate)
@@ -261,4 +276,114 @@ TEST(PlayerHandoffGate, EntryAnswersRetryLaterByStateAndMethod)
 	tlsEcs.actorRegistry.emplace<PlayerTravelHandoffComp>(player.entity);
 	EXPECT_TRUE(ShouldAnswerRetryLater(EntryState::kPlayerPresent, player.entity, *equipItem));
 	EXPECT_FALSE(ShouldAnswerRetryLater(EntryState::kPlayerPresent, player.entity, *enterScene));
+}
+
+// ── 哪些请求要先现读组队权威再派发(player_team_roster_gate.h)──────────────────────────────────────────────
+// 名单漏一条:handler 查不到为这条请求现读的名单,该放行的不放行、该免费的不免费(fail-closed,但功能就废了)。
+// 名单多一条:玩家每次都白等一次读。两头都钉住。
+
+// 结果取决于此刻队伍名单的请求:跨区传送(在队伍里不能跨区)、摊位列表(标谁可以免费)、找宗师代打或代制(同队免费)。
+TEST(PlayerTeamRosterGate, RequestsDecidedByTheTeamRosterAreReadFirst)
+{
+	using scene_team_roster_gate::NeedsTeamRoster;
+	const auto *travel = Find({SceneSceneClientPlayer::descriptor(), "TravelToZone"});
+	const auto *listStalls = Find({SceneSkillClientPlayer::descriptor(), "ListCraftProxyStalls"});
+	const auto *craftBook = Find({SceneSkillClientPlayer::descriptor(), "CraftSkillBook"});
+	const auto *preview = Find({SceneBagClientPlayer::descriptor(), "PreviewEquipmentCraft"});
+	const auto *commit = Find({SceneBagClientPlayer::descriptor(), "CommitEquipmentCraft"});
+	ASSERT_NE(travel, nullptr);
+	ASSERT_NE(listStalls, nullptr);
+	ASSERT_NE(craftBook, nullptr);
+	ASSERT_NE(preview, nullptr);
+	ASSERT_NE(commit, nullptr);
+
+	EXPECT_TRUE(NeedsTeamRoster(*travel, TravelToZoneRequest{}));
+	EXPECT_TRUE(NeedsTeamRoster(*listStalls, ListCraftProxyStallsRequest{}));
+
+	// 点名了代打宗师才读;自己动手不看队伍,不让玩家多等一次读。
+	CraftSkillBookRequest craftRequest;
+	EXPECT_FALSE(NeedsTeamRoster(*craftBook, craftRequest));
+	craftRequest.set_proxy_master_player_id(9001);
+	EXPECT_TRUE(NeedsTeamRoster(*craftBook, craftRequest));
+
+	PreviewEquipmentCraftRequest previewRequest;
+	EXPECT_FALSE(NeedsTeamRoster(*preview, previewRequest));
+	previewRequest.mutable_choice()->set_proxy_master_player_id(9001);
+	EXPECT_TRUE(NeedsTeamRoster(*preview, previewRequest));
+
+	CommitEquipmentCraftRequest commitRequest;
+	EXPECT_FALSE(NeedsTeamRoster(*commit, commitRequest));
+	commitRequest.mutable_choice()->set_proxy_master_player_id(9001);
+	EXPECT_TRUE(NeedsTeamRoster(*commit, commitRequest));
+
+	// 请求类型和方法对不上(入口不会这样调):按「不用读」处理,不拿错类型的对象取字段。
+	EXPECT_FALSE(NeedsTeamRoster(*commit, craftRequest));
+	EXPECT_FALSE(NeedsTeamRoster(*craftBook, commitRequest));
+}
+
+// 点名了宗师的代工请求,派发之前还要现读目录里他的摊位:入口靠 ProxyMasterNamedBy 知道读谁。
+TEST(PlayerTeamRosterGate, ProxyCraftRequestsNameTheMasterWhoseStallIsReadFirst)
+{
+	using scene_team_roster_gate::ProxyMasterNamedBy;
+	const auto *travel = Find({SceneSceneClientPlayer::descriptor(), "TravelToZone"});
+	const auto *listStalls = Find({SceneSkillClientPlayer::descriptor(), "ListCraftProxyStalls"});
+	const auto *setStall = Find({SceneSkillClientPlayer::descriptor(), "SetCraftProxyStall"});
+	const auto *craftBook = Find({SceneSkillClientPlayer::descriptor(), "CraftSkillBook"});
+	const auto *preview = Find({SceneBagClientPlayer::descriptor(), "PreviewEquipmentCraft"});
+	const auto *commit = Find({SceneBagClientPlayer::descriptor(), "CommitEquipmentCraft"});
+	ASSERT_NE(travel, nullptr);
+	ASSERT_NE(listStalls, nullptr);
+	ASSERT_NE(setStall, nullptr);
+	ASSERT_NE(craftBook, nullptr);
+	ASSERT_NE(preview, nullptr);
+	ASSERT_NE(commit, nullptr);
+
+	CraftSkillBookRequest craftRequest;
+	EXPECT_EQ(0u, ProxyMasterNamedBy(*craftBook, craftRequest)); // 亲自制书:不读
+	craftRequest.set_proxy_master_player_id(9001);
+	EXPECT_EQ(9001u, ProxyMasterNamedBy(*craftBook, craftRequest));
+
+	PreviewEquipmentCraftRequest previewRequest;
+	EXPECT_EQ(0u, ProxyMasterNamedBy(*preview, previewRequest));
+	previewRequest.mutable_choice()->set_proxy_master_player_id(9002);
+	EXPECT_EQ(9002u, ProxyMasterNamedBy(*preview, previewRequest));
+
+	CommitEquipmentCraftRequest commitRequest;
+	EXPECT_EQ(0u, ProxyMasterNamedBy(*commit, commitRequest));
+	commitRequest.mutable_choice()->set_proxy_master_player_id(9003);
+	EXPECT_EQ(9003u, ProxyMasterNamedBy(*commit, commitRequest));
+
+	// 读名单但不下单的请求、宗师自己改摊位:没有要读的摊位。摊位列表出的是整张目录的缓存,不是某一名宗师的现读。
+	EXPECT_EQ(0u, ProxyMasterNamedBy(*travel, TravelToZoneRequest{}));
+	EXPECT_EQ(0u, ProxyMasterNamedBy(*listStalls, ListCraftProxyStallsRequest{}));
+	EXPECT_EQ(0u, ProxyMasterNamedBy(*setStall, commitRequest));
+
+	// 请求类型和方法对不上(入口不会这样调):按没点名处理,不拿错类型的对象取字段。
+	EXPECT_EQ(0u, ProxyMasterNamedBy(*commit, craftRequest));
+	EXPECT_EQ(0u, ProxyMasterNamedBy(*craftBook, commitRequest));
+}
+
+// 其余请求照常当场派发:同一批服务里别的方法不因为邻居要读而跟着等。
+TEST(PlayerTeamRosterGate, OtherRequestsAreDispatchedWithoutWaiting)
+{
+	using scene_team_roster_gate::NeedsTeamRoster;
+	const NamedMethod kNotDecidedByTheRoster[] = {
+		{SceneSceneClientPlayer::descriptor(), "EnterScene"},
+		{SceneSkillClientPlayer::descriptor(), "LearnSkillBook"},
+		{SceneSkillClientPlayer::descriptor(), "SetCraftProxyStall"},
+		{SceneSkillClientPlayer::descriptor(), "ReleaseSkill"},
+		{SceneBagClientPlayer::descriptor(), "GetBag"},
+		{SceneBagClientPlayer::descriptor(), "EquipItem"},
+		{SceneMovementClientPlayer::descriptor(), "TeamFollow"},
+		{SceneCurrencyClientPlayer::descriptor(), "GetCurrencyList"},
+	};
+	// 带着代打宗师的请求体也一样:要不要读先看方法,不是看请求里有没有这个字段。
+	CommitEquipmentCraftRequest withProxyMaster;
+	withProxyMaster.mutable_choice()->set_proxy_master_player_id(9001);
+	for (const auto &named : kNotDecidedByTheRoster)
+	{
+		const auto *method = Find(named);
+		ASSERT_NE(method, nullptr) << named.method;
+		EXPECT_FALSE(NeedsTeamRoster(*method, withProxyMaster)) << method->full_name();
+	}
 }

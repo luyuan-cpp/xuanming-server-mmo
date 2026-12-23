@@ -15,16 +15,23 @@ import (
 
 // TestListDueQueryPutsShardFilterBeforeLimit:两段(新行 attempts < ?、老行 attempts >= ?)都带同一个分片条件,
 // 位置在 ORDER BY / LIMIT 之前;占位符个数与 ListDueOwned 传的实参一致(now、now、FreshAttemptLimit、片号……、LIMIT);
-// 零值条件是恒真 1=1;候选读是普通读。
+// 零值条件是恒真 1=1;候选读是普通读。回完整主键 (op_id, player_id);表分了区时来源只读本副本负责的分区,
+// 没分区的库(MySQL)不带 PARTITION 子句;子句里没有占位符,两种来源的实参个数相同。
 func TestListDueQueryPutsShardFilterBeforeLimit(t *testing.T) {
 	const kind = "mail-assetop"
 	mine := map[string]bool{workshard.ShardKey(kind, 40): true, workshard.ShardKey(kind, 5): true}
 	owned := workshard.SQLFilter(func(key string) bool { return mine[key] }, kind, "player_id")
 	for _, comparison := range []string{"<", ">="} {
-		query := listDueQuery(comparison, owned)
+		query := listDueQuery(comparison, owned, true)
 		want := " AND attempts " + comparison + " ? AND MOD(player_id,64) IN(?,?) ORDER BY next_attempt_ms,op_id LIMIT ?"
 		if !strings.HasSuffix(query, want) {
 			t.Fatalf("%s 段的分片条件必须在 ORDER BY / LIMIT 之前:\n  %s", comparison, query)
+		}
+		if !strings.HasPrefix(query, "SELECT op_id,player_id FROM mail_asset_op PARTITION (p5,p40) WHERE ") {
+			t.Fatalf("%s 段应回完整主键、只读本副本负责的分区:\n  %s", comparison, query)
+		}
+		if unpartitioned := listDueQuery(comparison, owned, false); unpartitioned != strings.Replace(query, " PARTITION (p5,p40)", "", 1) {
+			t.Fatalf("%s 段:没分区的库只差 PARTITION 子句:\n  %s", comparison, unpartitioned)
 		}
 		if got, wantArgs := strings.Count(query, "?"), 3+len(owned.Args())+1; got != wantArgs {
 			t.Fatalf("%s 段占位符 %d 个,ListDueOwned 传 %d 个实参", comparison, got, wantArgs)
@@ -32,9 +39,9 @@ func TestListDueQueryPutsShardFilterBeforeLimit(t *testing.T) {
 		if strings.Contains(strings.ToUpper(query), "FOR UPDATE") {
 			t.Fatalf("%s 段是候选读,必须是普通读: %s", comparison, query)
 		}
-		zero := listDueQuery(comparison, workshard.Filter{})
-		if !strings.HasSuffix(zero, " ? AND 1=1 ORDER BY next_attempt_ms,op_id LIMIT ?") {
-			t.Fatalf("%s 段:零值条件不过滤: %s", comparison, zero)
+		zero := listDueQuery(comparison, workshard.Filter{}, true)
+		if !strings.HasSuffix(zero, " ? AND 1=1 ORDER BY next_attempt_ms,op_id LIMIT ?") || strings.Contains(zero, "PARTITION") {
+			t.Fatalf("%s 段:零值条件不过滤、读整张表: %s", comparison, zero)
 		}
 	}
 	if got := owned.Args(); len(got) != 2 || got[0] != 5 || got[1] != 40 {

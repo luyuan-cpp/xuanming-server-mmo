@@ -46,6 +46,7 @@ try:
     )
 except ImportError as exc:
     sys.exit(f"cannot load dependencies ({exc}): run  pip install pyyaml openpyxl  first")
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 
 SERIES_SHEET = "AppearanceSeries"
@@ -368,7 +369,7 @@ def self_check() -> None:
         if has_any_bio and not all(bool(s.strip()) for s in bio_core):
             fail(f"CharacterAppearance id={row['id']} has incomplete biography columns")
         if "闻砚生" in (row["biography_summary"] + row["story_body"]):
-            fail(f"CharacterAppearance id={row['id']} still references removed character 闻砚生")
+            fail(f"CharacterAppearance id={row['id']} still mentions the removed character in biography_summary or story_body")
         seen_ids.add(row["id"])
         seen_app.add(row["appearance_id"])
     rule = RULE_ROWS[0]
@@ -398,6 +399,7 @@ def write_scalar_table(sheet: str, rows: list[dict], dry_run: bool) -> None:
     for offset, row in enumerate(rows):
         wanted[DATA_BEGIN_ROW - 1 + offset] = [None if row[n] == "" else row[n] for n in names]
 
+    loaded_digest = file_digest(xlsx_path)
     if xlsx_path.exists():
         ws = only_sheet(openpyxl.load_workbook(xlsx_path), xlsx_path)
         existing_matrix = sheet_matrix(ws)
@@ -430,7 +432,7 @@ def write_scalar_table(sheet: str, rows: list[dict], dry_run: bool) -> None:
         for c, value in enumerate(values, start=1):
             if value is not None:
                 ws.cell(row=r, column=c, value=value)
-    wb.save(xlsx_path)
+    save_unless_changed(wb, xlsx_path, loaded_digest)
     check_ws = only_sheet(openpyxl.load_workbook(xlsx_path), xlsx_path, sheet)
     diff = first_difference(sheet_matrix(check_ws), wanted)
     if diff:
@@ -455,6 +457,7 @@ def cmd_card_item_row(dry_run: bool) -> None:
             f"missing={sorted({f.name for f in layout} - set(row))}"
         )
 
+    loaded_digest = file_digest(ITEM_XLSX)
     wb = openpyxl.load_workbook(ITEM_XLSX)
     ws = only_sheet(wb, ITEM_XLSX, ITEM_SHEET)
     before = sheet_matrix(ws)
@@ -487,7 +490,7 @@ def cmd_card_item_row(dry_run: bool) -> None:
             if dry_run:
                 return
             ws.cell(row=row_idx, column=desc_col, value=wanted[desc_col])
-            wb.save(ITEM_XLSX)
+            save_unless_changed(wb, ITEM_XLSX, loaded_digest)
             expected = [list(r) for r in before]
             expected[row_idx - 1][desc_col - 1] = wanted[desc_col]
             check_ws = only_sheet(openpyxl.load_workbook(ITEM_XLSX), ITEM_XLSX, ITEM_SHEET)
@@ -504,11 +507,12 @@ def cmd_card_item_row(dry_run: bool) -> None:
     print(f"{rel(ITEM_XLSX)}: appending appearance card id={row['id']} ({row['name']}) at row {target_row}")
     if dry_run:
         return
-    apply_patches_and_verify(ITEM_XLSX, ITEM_SHEET, wb, ws, before, patches, bind_schema=True)
+    apply_patches_and_verify(ITEM_XLSX, ITEM_SHEET, wb, ws, before, patches, bind_schema=True, loaded_digest=loaded_digest)
     print(f"[DONE] {rel(ITEM_XLSX)} appended id={row['id']}; schema binding passed.")
 
 
 def cmd_tip_codes(dry_run: bool) -> None:
+    loaded_digest = file_digest(TIP_XLSX)
     wb = openpyxl.load_workbook(TIP_XLSX)
     ws = only_sheet(wb, TIP_XLSX)
     before = sheet_matrix(ws)
@@ -550,7 +554,7 @@ def cmd_tip_codes(dry_run: bool) -> None:
             print(f"Will append {len(extra)} codes to {header_text} in {rel(TIP_XLSX)} starting at row {group_end_row + 1}")
             if dry_run:
                 return
-            apply_patches_and_verify(TIP_XLSX, None, wb, ws, before, patches, bind_schema=False)
+            apply_patches_and_verify(TIP_XLSX, None, wb, ws, before, patches, bind_schema=False, loaded_digest=loaded_digest)
             print(f"[DONE] {rel(TIP_XLSX)} appended {len(extra)} codes to {header_text} ({TIP_BASE + existing_count}..{TIP_BASE + len(wanted) - 1})")
             return
         fail(f"{TIP_XLSX.name} row {mine['row']} already has group //{TIP_GROUP} with different contents")
@@ -584,7 +588,7 @@ def cmd_tip_codes(dry_run: bool) -> None:
     print(f"Will append {header_text} ({len(wanted)} codes) to {rel(TIP_XLSX)} at row {header_row}")
     if dry_run:
         return
-    apply_patches_and_verify(TIP_XLSX, None, wb, ws, before, patches, bind_schema=False)
+    apply_patches_and_verify(TIP_XLSX, None, wb, ws, before, patches, bind_schema=False, loaded_digest=loaded_digest)
     print(f"[DONE] {rel(TIP_XLSX)} {header_text} ({lo}..{lo + len(wanted) - 1})")
 
 

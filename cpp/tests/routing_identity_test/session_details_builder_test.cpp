@@ -7,6 +7,7 @@
 #include <utility>
 #include <vector>
 
+#include "../../nodes/gate/handler/rpc/client_origin.h"
 #include "../../nodes/gate/handler/rpc/session_details_builder.h"
 #include "../../nodes/gate/handler/event/authenticated_session_binding.h"
 #include "../../nodes/gate/handler/event/scene_route_helper.h"
@@ -296,6 +297,8 @@ TEST(SessionDetailsBuilder, CopiesGateAndSessionIdentityFields)
 	// 票据绑定的账号摘要(16 字节,含 0 字节):gate 原样透传,login 的 Login 据此拒掉借来的票。
 	const std::string accountDigest("\x01\x00\xfe" "0123456789abc", 16);
 	session.ticketAccountDigest = accountDigest;
+	session.clientIp = "203.0.113.9";
+	session.clientDeviceDigest = "0123456789abcdef0123456789abcdef";
 	session.ownerRevision = 5;
 	const SessionDetails wire = OverTheWire(BuildForForward(session));
 	EXPECT_EQ(wire.session_id(), kSessionId);
@@ -304,6 +307,8 @@ TEST(SessionDetailsBuilder, CopiesGateAndSessionIdentityFields)
 	EXPECT_EQ(wire.ticket_player_id(), 777u);
 	EXPECT_EQ(wire.ticket_target_zone_id(), 2u);
 	EXPECT_EQ(wire.ticket_account_digest(), accountDigest);
+	EXPECT_EQ(wire.client_ip(), "203.0.113.9");
+	EXPECT_EQ(wire.client_device_digest(), "0123456789abcdef0123456789abcdef");
 	EXPECT_EQ(wire.session_incarnation(), kIncarnation);
 	EXPECT_EQ(wire.owner_revision(), 5u);
 }
@@ -319,6 +324,49 @@ TEST(SessionDetailsBuilder, WithoutSessionLeavesSessionScopedFieldsZero)
 	EXPECT_EQ(wire.ticket_player_id(), 0u);
 	EXPECT_EQ(wire.session_incarnation(), 0u);
 	EXPECT_EQ(wire.owner_revision(), 0u);
+}
+
+// ---- 来源环境:公网来源地址与设备摘要(client_origin.h) ----
+
+// 直接连到 gate 的客户端:来源就是 TCP 对端。请求头是他自己写的,写了别的地址也不看。
+TEST(GateClientOrigin, DirectPeerIsTheSourceWhateverTheHeaderSays)
+{
+	const muduo::net::InetAddress peer("203.0.113.9", 4321);
+	EXPECT_EQ(gate_client_origin::PublicSourceAddress(peer, ""), "203.0.113.9");
+	EXPECT_EQ(gate_client_origin::PublicSourceAddress(peer, "198.51.100.7"), "203.0.113.9");
+}
+
+// 隔着边缘代理:对端是内网地址,取代理写下的那一段;那一段不是公网地址、不是地址或没有时,来源未知。
+TEST(GateClientOrigin, PeerBehindTheEdgeUsesTheForwardedAddress)
+{
+	const muduo::net::InetAddress edge("10.244.3.7", 4321);
+	EXPECT_EQ(gate_client_origin::PublicSourceAddress(edge, "203.0.113.9"), "203.0.113.9");
+	EXPECT_EQ(gate_client_origin::PublicSourceAddress(edge, "2001:db8:1:2:aaaa::1"), "2001:db8:1:2::");
+	EXPECT_EQ(gate_client_origin::PublicSourceAddress(edge, "192.168.1.5"), "");
+	EXPECT_EQ(gate_client_origin::PublicSourceAddress(edge, "not-an-address"), "");
+	EXPECT_EQ(gate_client_origin::PublicSourceAddress(edge, ""), "");
+}
+
+// 同一个家里的手机和电脑 IPv6 地址不同、前 64 位相同:算同一个网络。双栈套接字看到的 IPv4 客户端按 IPv4 算。
+TEST(GateClientOrigin, Ipv6IsComparedByItsNetworkHalf)
+{
+	const auto source = [](const char *address) {
+		return gate_client_origin::PublicSourceAddress(muduo::net::InetAddress(address, 4321, true), "");
+	};
+	EXPECT_EQ(source("2001:db8:1:2:aaaa::1"), "2001:db8:1:2::");
+	EXPECT_EQ(source("2001:db8:1:2:bbbb::2"), source("2001:db8:1:2:aaaa::1"));
+	EXPECT_NE(source("2001:db8:1:3::1"), source("2001:db8:1:2:aaaa::1"));
+	EXPECT_EQ(source("::ffff:203.0.113.9"), "203.0.113.9");
+	EXPECT_EQ(source("fe80::1"), "");
+}
+
+TEST(GateClientOrigin, DeviceDigestOnlyTellsWhetherItIsTheSameDevice)
+{
+	const std::string digest = gate_client_origin::DeviceDigest("device-1");
+	EXPECT_EQ(digest.size(), 32u);
+	EXPECT_EQ(digest, gate_client_origin::DeviceDigest("device-1"));
+	EXPECT_NE(digest, gate_client_origin::DeviceDigest("device-2"));
+	EXPECT_TRUE(gate_client_origin::DeviceDigest("").empty()) << "a client that reports nothing must not look like a device";
 }
 
 // ---- 一张票同一时刻只开一条连接(SessionManager::ClaimTicket / ReleaseTicket) ----

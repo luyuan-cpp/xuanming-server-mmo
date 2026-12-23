@@ -136,20 +136,20 @@ Test-Case 'Get-RouteToolArgErrors:合法组合放行;空、未知子命令、运
         Assert-Equal -Expected 0 -Actual $errors.Count -Because "合法参数 '$($ok -join ' ')' 不该被拒:$($errors -join ';')"
     }
     foreach ($case in @(
-            @{ Args = @(); Pattern = '为空' }
-            @{ Args = @('tidb-prepare -zones=1'); Pattern = '整条命令行塞成了一个字符串' }
-            @{ Args = @('tidb-prepare,-zones=1'); Pattern = '整条命令行塞成了一个字符串' }
-            @{ Args = @('Freeze'); Pattern = "'Freeze' 不是已知子命令" }
-            @{ Args = @('-zones=1', 'tidb-prepare'); Pattern = '不是已知子命令' }
-            @{ Args = @('audit'); Pattern = "'audit' 不是已知子命令" }
-            @{ Args = @('tidb-prepare', '-f', 'other.yaml'); Pattern = "'-f' 是入口参数" }
-            @{ Args = @('tidb-prepare', '--f=other.yaml'); Pattern = "'--f=other.yaml' 是入口参数" }
-            @{ Args = @('tidb-prepare', '-route-tool'); Pattern = '是入口参数' }
-            @{ Args = @('tidb-prepare', '-migrate'); Pattern = '是入口参数' }
-            @{ Args = @('tidb-prepare', '-version'); Pattern = '是入口参数' }
-            @{ Args = @('tidb-prepare', ''); Pattern = '第 2 项是空串' }
-            @{ Args = @('tidb-prepare', "-zones=1`n2"); Pattern = '控制字符' }
-            @{ Args = @('tidb-prepare', "-zones=1`t2"); Pattern = '控制字符' }
+            @{ Args = @(); Pattern = 'is empty' }
+            @{ Args = @('tidb-prepare -zones=1'); Pattern = 'the whole command line seems to have been passed as one string' }
+            @{ Args = @('tidb-prepare,-zones=1'); Pattern = 'the whole command line seems to have been passed as one string' }
+            @{ Args = @('Freeze'); Pattern = "'Freeze' is not a known subcommand" }
+            @{ Args = @('-zones=1', 'tidb-prepare'); Pattern = 'is not a known subcommand' }
+            @{ Args = @('audit'); Pattern = "'audit' is not a known subcommand" }
+            @{ Args = @('tidb-prepare', '-f', 'other.yaml'); Pattern = "'-f' is an entry flag" }
+            @{ Args = @('tidb-prepare', '--f=other.yaml'); Pattern = "'--f=other.yaml' is an entry flag" }
+            @{ Args = @('tidb-prepare', '-route-tool'); Pattern = 'is an entry flag' }
+            @{ Args = @('tidb-prepare', '-migrate'); Pattern = 'is an entry flag' }
+            @{ Args = @('tidb-prepare', '-version'); Pattern = 'is an entry flag' }
+            @{ Args = @('tidb-prepare', ''); Pattern = 'item 2 is an empty string' }
+            @{ Args = @('tidb-prepare', "-zones=1`n2"); Pattern = 'control character' }
+            @{ Args = @('tidb-prepare', "-zones=1`t2"); Pattern = 'control character' }
             # freeze / unfreeze 用维护 owner 的身份,在运维机上跑:拒绝并给出跑法,不当成「不认识的子命令」。
             @{ Args = @('freeze', '-reason=全局库回档 2026-10-19'); Pattern = "'freeze' does not run as a K8s Job[\s\S]*MMORPG_SQL_MAINTENANCE_DSN[\s\S]*-route-tool freeze" }
             @{ Args = @('unfreeze', '-ticket-id=00112233445566778899aabbccddeeff'); Pattern = "'unfreeze' does not run as a K8s Job[\s\S]*maintenance_drain\.ps1" }
@@ -213,7 +213,7 @@ Test-Case 'New-RouteToolJobManifest 负向:运行号形状、拉取策略、镜�
     Assert-Match -Text (Get-ThrownMessage { New-TestManifest -RunId 'NOT-A-RUN-ID' }) -Pattern '运行号' -Because '运行号进 Job 名,形状不对就拒绝'
     Assert-Match -Text (Get-ThrownMessage { New-TestManifest -PullPolicy 'always' }) -Pattern '拉取策略' -Because 'K8s 枚举区分大小写'
     Assert-Match -Text (Get-ThrownMessage { New-TestManifest -Image "a`nb" }) -Pattern '镜像引用' -Because '镜像不许含控制字符'
-    Assert-Match -Text (Get-ThrownMessage { New-TestManifest -Arguments @('drop-everything') }) -Pattern '不是已知子命令' -Because '渲染前再核一遍参数(纵深防御)'
+    Assert-Match -Text (Get-ThrownMessage { New-TestManifest -Arguments @('drop-everything') }) -Pattern 'is not a known subcommand' -Because '渲染前再核一遍参数(纵深防御)'
     Assert-Match -Text (Get-ThrownMessage { New-TestManifest -Arguments @('freeze', '-reason=x') }) -Pattern 'does not run as a K8s Job' -Because 'freeze 渲染不出 Job(维护身份不进集群)'
     foreach ($bad in @('Bad_Name', 'with space', "a`nb", ('x' * 254))) {
         Assert-Match -Text (Get-ThrownMessage { New-TestManifest -SchemaPermissionSecret $bad }) -Pattern 'not a valid Secret name' -Because "Secret 名 '$bad' 不是合法的 DNS 子域名,渲染前拒绝"
@@ -418,9 +418,9 @@ Test-Case '子进程非法参数:退出码 2、点名原因,在任何 kubectl �
     try {
         $fakeEnv = @{ PATH = "$fake$([IO.Path]::PathSeparator)$env:PATH" }
         foreach ($case in @(
-                @{ Args = @('-ZoneName', 'z1', '-RouteToolArgs', 'tidb-prepare -zones=1'); Pattern = '整条命令行塞成了一个字符串' }
-                @{ Args = @('-ZoneName', 'z1', '-RouteToolArgs', 'tidb-prepare,-zones=1'); Pattern = '整条命令行塞成了一个字符串' }
-                @{ Args = @('-ZoneName', 'z1', '-RouteToolArgs', 'drop-everything'); Pattern = "'drop-everything' 不是已知子命令" }
+                @{ Args = @('-ZoneName', 'z1', '-RouteToolArgs', 'tidb-prepare -zones=1'); Pattern = 'the whole command line seems to have been passed as one string' }
+                @{ Args = @('-ZoneName', 'z1', '-RouteToolArgs', 'tidb-prepare,-zones=1'); Pattern = 'the whole command line seems to have been passed as one string' }
+                @{ Args = @('-ZoneName', 'z1', '-RouteToolArgs', 'drop-everything'); Pattern = "'drop-everything' is not a known subcommand" }
                 @{ Args = @('-ZoneName', 'z1', '-RouteToolArgs', 'freeze'); Pattern = "'freeze' does not run as a K8s Job" }
                 @{ Args = @('-ZoneName', 'z1', '-RouteToolArgs', 'unfreeze'); Pattern = "'unfreeze' does not run as a K8s Job" }
             )) {

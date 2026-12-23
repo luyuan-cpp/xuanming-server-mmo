@@ -48,11 +48,11 @@ constexpr RankedPresetTable::ParseTableT_ RankedPresetTable::InternalGeneratePar
     {
       PROTOBUF_FIELD_OFFSET(RankedPresetTable, _impl_._has_bits_),
       0, // no _extensions_
-      15, 120,  // max_field_number, fast_idx_mask
+      16, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294934528,  // skipmap
+      4294901760,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      15,  // num_field_entries
+      16,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -62,7 +62,10 @@ constexpr RankedPresetTable::ParseTableT_ RankedPresetTable::InternalGeneratePar
       ::_pbi::TcParser::GetTable<::RankedPresetTable>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 min_pvp_team_size = 16;
+      {::_pbi::TcParser::FastV32S2,
+       {384, 15, 0,
+        PROTOBUF_FIELD_OFFSET(RankedPresetTable, _impl_.min_pvp_team_size_)}},
       // uint32 id = 1;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RankedPresetTable, _impl_.id_), 7>(),
        {8, 7, 0,
@@ -156,10 +159,12 @@ constexpr RankedPresetTable::ParseTableT_ RankedPresetTable::InternalGeneratePar
       {PROTOBUF_FIELD_OFFSET(RankedPresetTable, _impl_.sort_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string desc = 15;
       {PROTOBUF_FIELD_OFFSET(RankedPresetTable, _impl_.desc_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // uint32 min_pvp_team_size = 16;
+      {PROTOBUF_FIELD_OFFSET(RankedPresetTable, _impl_.min_pvp_team_size_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\21\0\0\4\4\10\0\0\0\0\0\0\0\0\0\4"
+      "\21\0\0\4\4\10\0\0\0\0\0\0\0\0\0\4\0\0\0\0\0\0\0\0"
       "RankedPresetTable"
       "code"
       "name"
@@ -211,7 +216,8 @@ inline constexpr RankedPresetTable::Impl_::Impl_(
         weight_spi_{0u},
         weight_str_{0u},
         weight_agi_{0u},
-        sort_{0u} {}
+        sort_{0u},
+        min_pvp_team_size_{0u} {}
 
 template <typename>
 constexpr RankedPresetTable::RankedPresetTable(::_pbi::ConstantInitialized,
@@ -465,7 +471,7 @@ const ::uint32_t
         protodesc_cold) = {
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::RankedPresetTable, _impl_._has_bits_),
-        18, // hasbit index offset
+        19, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::RankedPresetTable, _impl_.id_),
         PROTOBUF_FIELD_OFFSET(::RankedPresetTable, _impl_.role_kind_),
         PROTOBUF_FIELD_OFFSET(::RankedPresetTable, _impl_.code_),
@@ -481,6 +487,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::RankedPresetTable, _impl_.pet_entry_points_),
         PROTOBUF_FIELD_OFFSET(::RankedPresetTable, _impl_.sort_),
         PROTOBUF_FIELD_OFFSET(::RankedPresetTable, _impl_.desc_),
+        PROTOBUF_FIELD_OFFSET(::RankedPresetTable, _impl_.min_pvp_team_size_),
         7,
         8,
         3,
@@ -496,6 +503,7 @@ const ::uint32_t
         2,
         14,
         6,
+        15,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::RankedPresetTableData, _impl_._has_bits_),
         4, // hasbit index offset
@@ -506,7 +514,7 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::RankedPresetTable)},
-        {33, sizeof(::RankedPresetTableData)},
+        {35, sizeof(::RankedPresetTableData)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -515,7 +523,7 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
 };
 const char descriptor_table_protodef_rankedpreset_5ftable_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
-    "\n\030rankedpreset_table.proto\"\246\002\n\021RankedPre"
+    "\n\030rankedpreset_table.proto\"\301\002\n\021RankedPre"
     "setTable\022\n\n\002id\030\001 \001(\r\022\021\n\trole_kind\030\002 \001(\r\022"
     "\014\n\004code\030\003 \001(\t\022\014\n\004name\030\004 \001(\t\022\020\n\010role_tag\030"
     "\005 \001(\t\022\024\n\014pet_table_id\030\006 \001(\r\022\022\n\nweight_co"
@@ -523,16 +531,17 @@ const char descriptor_table_protodef_rankedpreset_5ftable_2eproto[] ABSL_ATTRIBU
     "r\030\t \001(\r\022\022\n\nweight_agi\030\n \001(\r\022\021\n\tskill_ids"
     "\030\013 \003(\r\022\025\n\rpet_entry_ids\030\014 \003(\r\022\030\n\020pet_ent"
     "ry_points\030\r \003(\r\022\014\n\004sort\030\016 \001(\r\022\014\n\004desc\030\017 "
-    "\001(\t\"9\n\025RankedPresetTableData\022 \n\004data\030\001 \003"
-    "(\0132\022.RankedPresetTableBC\n\016com.game.table"
-    "B\033RankedPresetTableOuterClassP\001Z\022generat"
-    "ed/pb/tableb\006proto3"
+    "\001(\t\022\031\n\021min_pvp_team_size\030\020 \001(\r\"9\n\025Ranked"
+    "PresetTableData\022 \n\004data\030\001 \003(\0132\022.RankedPr"
+    "esetTableBC\n\016com.game.tableB\033RankedPrese"
+    "tTableOuterClassP\001Z\022generated/pb/tableb\006"
+    "proto3"
 };
 static ::absl::once_flag descriptor_table_rankedpreset_5ftable_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_rankedpreset_5ftable_2eproto = {
     false,
     false,
-    459,
+    486,
     descriptor_table_protodef_rankedpreset_5ftable_2eproto,
     "rankedpreset_table.proto",
     &descriptor_table_rankedpreset_5ftable_2eproto_once,
@@ -609,9 +618,9 @@ RankedPresetTable::RankedPresetTable(
                offsetof(Impl_, id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, id_),
-           offsetof(Impl_, sort_) -
+           offsetof(Impl_, min_pvp_team_size_) -
                offsetof(Impl_, id_) +
-               sizeof(Impl_::sort_));
+               sizeof(Impl_::min_pvp_team_size_));
 
   // @@protoc_insertion_point(copy_constructor:RankedPresetTable)
 }
@@ -647,9 +656,9 @@ inline void RankedPresetTable::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena)
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, id_),
            0,
-           offsetof(Impl_, sort_) -
+           offsetof(Impl_, min_pvp_team_size_) -
                offsetof(Impl_, id_) +
-               sizeof(Impl_::sort_));
+               sizeof(Impl_::min_pvp_team_size_));
 }
 RankedPresetTable::~RankedPresetTable() {
   // @@protoc_insertion_point(destructor:RankedPresetTable)
@@ -727,10 +736,10 @@ PROTOBUF_NOINLINE void RankedPresetTable::Clear() {
     }
   }
   _impl_.id_ = 0u;
-  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     ::memset(&_impl_.role_kind_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.sort_) -
-        reinterpret_cast<char*>(&_impl_.role_kind_)) + sizeof(_impl_.sort_));
+        reinterpret_cast<char*>(&_impl_.min_pvp_team_size_) -
+        reinterpret_cast<char*>(&_impl_.role_kind_)) + sizeof(_impl_.min_pvp_team_size_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -900,6 +909,15 @@ PROTOBUF_NOINLINE void RankedPresetTable::Clear() {
     }
   }
 
+  // uint32 min_pvp_team_size = 16;
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (this_._internal_min_pvp_team_size() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          16, this_._internal_min_pvp_team_size(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -983,7 +1001,7 @@ PROTOBUF_NOINLINE void RankedPresetTable::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint32 role_kind = 2;
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_role_kind() != 0) {
@@ -1031,6 +1049,13 @@ PROTOBUF_NOINLINE void RankedPresetTable::Clear() {
       if (this_._internal_sort() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_sort());
+      }
+    }
+    // uint32 min_pvp_team_size = 16;
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+      if (this_._internal_min_pvp_team_size() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_min_pvp_team_size());
       }
     }
   }
@@ -1103,7 +1128,7 @@ void RankedPresetTable::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_role_kind() != 0) {
         _this->_impl_.role_kind_ = from._impl_.role_kind_;
@@ -1139,6 +1164,11 @@ void RankedPresetTable::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.sort_ = from._impl_.sort_;
       }
     }
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+      if (from._internal_min_pvp_team_size() != 0) {
+        _this->_impl_.min_pvp_team_size_ = from._impl_.min_pvp_team_size_;
+      }
+    }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
@@ -1167,8 +1197,8 @@ void RankedPresetTable::InternalSwap(RankedPresetTable* PROTOBUF_RESTRICT PROTOB
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.role_tag_, &other->_impl_.role_tag_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.desc_, &other->_impl_.desc_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(RankedPresetTable, _impl_.sort_)
-      + sizeof(RankedPresetTable::_impl_.sort_)
+      PROTOBUF_FIELD_OFFSET(RankedPresetTable, _impl_.min_pvp_team_size_)
+      + sizeof(RankedPresetTable::_impl_.min_pvp_team_size_)
       - PROTOBUF_FIELD_OFFSET(RankedPresetTable, _impl_.id_)>(
           reinterpret_cast<char*>(&_impl_.id_),
           reinterpret_cast<char*>(&other->_impl_.id_));

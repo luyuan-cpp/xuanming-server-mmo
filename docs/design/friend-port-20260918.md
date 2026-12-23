@@ -113,7 +113,7 @@ Commit
 | 位置 | 改动 |
 |---|---|
 | `proto/friend/friend.proto` | 服务改名 `ClientPlayerFriend` + `OptionIsClientProtocolService`;删 `NotifyOnline/Offline` 与四个 message;六个请求体删 `player_id` 改 `reserved`;新增 `Block` / `Unblock` / `ListBlocks` / `RecommendFriends` 与 S2C `NotifyFriendEvent(FriendEventS2C)` |
-| `proto/friend/friend_table.proto`(新) | 四张表的唯一事实源;整数主键、零 UNIQUE KEY、TiDB 打散选项;`friend_request` 新增 `updated_ms` 与 `(status,updated_ms)` 索引 |
+| `proto/friend/friend_table.proto`(新) | 四张表的唯一事实源;整数主键、零 UNIQUE KEY、TiDB 打散选项;`friend_request` 新增 `updated_ms` 与 `(status,updated_ms)` 索引(2026-12-21 修订:这条索引改成 `(work_shard, status, updated_ms)`,`work_shard` 是新加的列,存发起方的后台分工片号,清理只读自己负责的片;理由见 [逻辑库水平扩展](./horizontal-scale-logical-db.md) §8.7「分不了区的表:片号列打头的索引」) |
 | `go/friend/internal/config/`(+ 测试) | 按契约锚点重写:`Timeout` 10000→4000、`Etcd.Key` 显式空串、`LeaseTTL` 500→60、MySQL 改结构化字段且断言 `DBName == mmorpg_friend`、`Schema.AutoMigrate` 用 `*bool`、`Friend.*` 各阈值与 `Sweep` 段 |
 | `go/friend/etc/friend.yaml` | 端口 50400 / metrics `:9180` 顶层单行;顶层 `ZoneId` 写在所有嵌套段之前;`FriendRedis` 本地整段注释掉(回落共享库) |
 | `go/friend/internal/session/`(新,+ 测试) | 会话解码 + 10 个 C2S 方法白名单;测试遍历 `ServiceDesc.Methods` 断言"除 `NotifyFriendEvent` 外全在白名单" |

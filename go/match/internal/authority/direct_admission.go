@@ -271,7 +271,7 @@ func (s *Store) prepareDirectAdmissionTx(ctx context.Context, tx *sql.Tx, key *p
 			return nil, err
 		}
 		if TicketOccupied(old) {
-			return nil, ErrDirectConflict
+			return nil, directTicketConflict(old)
 		}
 		if _, err = tx.ExecContext(ctx, "UPDATE match_authority_ticket SET ticket=?,request_id=?,mode=?,config_id=?,team_size=?,state=0,enqueued_ms=?,not_before_ms=0,zone_id=?,rating_centi=?,formation_id=0,team_id=?,network_profile=?,expires_ms=?,selected_region=0,owner_account=?,owner_revision=? WHERE player_id=?", ticket.Ticket, ticket.RequestId, ticket.Mode, ticket.ConfigId, ticket.TeamSize, ticket.EnqueuedMs, ticket.ZoneId, ticket.RatingCenti, ticket.TeamId, ticket.NetworkProfile, ticket.ExpiresMs, ticket.OwnerAccount, ticket.OwnerRevision, ticket.PlayerId); err != nil {
 			return nil, err
@@ -369,6 +369,14 @@ func (s *Store) completePreparedDirectOnce(ctx context.Context, observed *pb.Mat
 			expired = true
 		}
 	}
+	var tournamentMatch *pb.MatchTournamentMatchRecord
+	if !expired && current.Kind == DirectKindTournament {
+		// 群仙问道赛:对局已不是这次开局记的那次就绪(释放过、又就绪过、已开打),这次意图按过期关掉,不开一局没人认的战斗。
+		if tournamentMatch, err = lockTournamentLaunchTx(ctx, tx, current); err != nil {
+			return nil, err
+		}
+		expired = tournamentMatch == nil
+	}
 	if expired {
 		if err = closeDirectPendingTx(ctx, tx, current, original.Tickets); err != nil {
 			return nil, err
@@ -392,6 +400,11 @@ func (s *Store) completePreparedDirectOnce(ctx context.Context, observed *pb.Mat
 	}
 	if current.Kind == 3 {
 		if _, err = tx.ExecContext(ctx, "UPDATE match_challenge_invitation SET state=2,battle_id=? WHERE challenge_id=? AND state=4", f.BattleId, current.RequestLow); err != nil {
+			return nil, err
+		}
+	}
+	if tournamentMatch != nil {
+		if err = bindTournamentLaunchTx(ctx, tx, tournamentMatch, f.BattleId, stamp); err != nil {
 			return nil, err
 		}
 	}

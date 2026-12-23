@@ -270,6 +270,9 @@ public:
 - `CallMethod` 的 done 若按值捕获了 reply,而 CallMethod 本地失败——done 仍会(经 queueInLoop)被调用一次,reply 照常在 lambda 里完成;不存在"done 被就地析构"的路径。
 - 延后完成路径直接写本次 `response<T>().mutable_error_message()`，同步路径直接写本次 response。请求级全局 tip 已移除，`Run()` 不再读取或清理其它请求的拒绝状态；生成层对每个非 `Empty` 应答静态约束其 `error_message` 字段类型。
 - Defer 不提供次序保证:某条消息一旦接管,同会话后续同步消息会先回包。需要串行时用业务在途闸(`IsSceneChangeBusy` 写法)。
+- 第一个生产调用方(2026-12-18):scene 入口把按队伍名单放行或定价的客户端请求扣住,先读组队权威再派发
+  (`scene_handler.cpp` 的 `HoldForReadsBeforeDispatch`,2026-12-21 前叫 `HoldForTeamRosterRead`;[team-system.md](./team-system.md) §F.2 末)。它不靠本句柄保序:
+  客户端请求的先后由 gate 的场景 lane 单飞保证,扣着的那条没回包之前同一会话后面的请求不会发过来。
 - `RpcController` 契约不变(栈上、不可存储);它的路由 / 会话字段(零读写者)删除。
 
 ### 5.3 A→B→C 写法(B = 节点级 handler,守护段内)
@@ -410,7 +413,7 @@ lambda 捕获 `{sessionId, incarnation, clientRequestId, innerMessageId}`:
 - 同 UUID 的出站 client / 节点实体稳定复用。入站握手只把同 UUID 的 `RpcSession` 绑定到当前通信连接；旧连接 DOWN 只摘匹配连接的会话。同一对端进程此前还开着的入站连接，在新握手登记成功时一并关掉(会话接管，2026-12-07，§22)，旧连接上的积压不会排到新连接的请求之后执行。TCP DOWN 不发布节点删除，不清理玩家内存；权威发现删除仍走既有节点移除流程。UUID 变化是新进程，不能冒充同实例重连。
 - Gate 的 Kick 来源继续按本次 RPC 的连接查已确认实例，使用 `IsReadyOn(conn)`；不以端点或另一条当前连接代替来源确认，既有会话代次栅栏保持不变。
 
-**为什么入站侧必须核对目标实例(2026-11-05 第二轮审阅)**。只靠出站侧比对回包时，入站侧在出站侧验完之前就已经登记了。scene 崩溃后在同一地址原地重启(K8s 容器重启保留 Pod IP 与预设端口)，旧实例的 etcd 键要等租约过期(本地 `NodeTTLSeconds` 180s)才消失，这段时间里：
+**为什么入站侧必须核对目标实例(2026-11-05 第二轮审阅)**。只靠出站侧比对回包时，入站侧在出站侧验完之前就已经登记了。scene 崩溃后在同一地址原地重启(K8s 容器重启保留 Pod IP 与预设端口)，旧实例的 etcd 键要等租约过期(`NodeTTLSeconds` 60s；写这段时是 180s，2026-12-22 起重启的新进程几秒内就撤掉它)才消失，这段时间里：
 
 1. gate 指向旧实例的 `RpcClient` 不断重连到新进程；新进程照常登记，把这个 gate 实体的 `RpcSession` 换成这条注定被关的连接；
 2. gate 发现新实例后另建 `RpcClient`，握手成功、Ready；
@@ -882,7 +885,7 @@ WARN 的条数和 message_id.txt 的 diff(只改行、只追加、不删行)。
   - 入站侧 scene 经 `RpcSession` 的推送同样静默丢失,包括 AOI、进场通知、踢线。
 - 只有两件事会结束这种状态:
   - 某次需要应答的调用自己超时(10–12s,§4.5),但超时不会断开连接;
-  - etcd 租约到期摘节点(本地 `NodeTTLSeconds` 180s)。
+  - etcd 租约到期摘节点(`NodeTTLSeconds` 60s)。
   在那之前,路由方看到的链路一直「可用」。
 
 ### 21.2 做法:两端对称的写空闲心跳 + 读空闲判死
@@ -920,7 +923,7 @@ WARN 的条数和 message_id.txt 的 diff(只改行、只追加、不删行)。
 | `idleTimeout` | 15s(= 3 × interval) | 健康的空闲链路上,相邻两次「收到」最长相隔 interval + 2 × checkPeriod ≈ 7s:发送方在节拍上才判出写空闲,接收方在节拍上才记下收到,各晚一个节拍。余下约 8s 留给两端 loop 卡顿与网络抖动。从对端最后一帧算起,15–16s 后判死 |
 | `checkPeriod` | 1s | 精度 ±1s。每个 channel 每秒一个定时器,gate 有几条 scene 链路就有几个,开销可以忽略 |
 
-- 15s 与客户端请求超时(15s)、gate→scene 调用超时(12s)在同一量级。对端死掉时,在途调用以 `kTimeout` 或 `kDisconnected` 结束,两者同属「结果未知」(§4.3 (d)),调用方处理相同。它比 etcd 租约(180s)短一个量级,比系统 keepalive(2h)短两个量级以上。
+- 15s 与客户端请求超时(15s)、gate→scene 调用超时(12s)在同一量级。对端死掉时,在途调用以 `kTimeout` 或 `kDisconnected` 结束,两者同属「结果未知」(§4.3 (d)),调用方处理相同。它是 etcd 租约(60s)的四分之一,比系统 keepalive(2h)短两个量级以上。
 - 不再缩短:scene loop 卡住 15s 已经是节点级故障。阈值再短,几秒的卡顿就会变成重连,而带着未读数据关闭连接会回 RST,对端接收缓冲里还没读的帧会一起丢掉。
 - 不再拉长:单向消息静默丢失的窗口会随之线性变长。
 - 写成编译期常量,两端用同一份,不走 yaml:只改一端就等于混跑(§21.6)。头文件用 `static_assert` 锁住两条:`interval + 2 × checkPeriod < idleTimeout`,以及 `idleTimeout = 3 × interval`。
@@ -1005,7 +1008,7 @@ Java 侧不需要改代码,只剩一项待做:同步 `game-proto` 里 `rpc_messa
 - **单测**:已通过。2026-11-08 Gemini 在快照 `f6fddb466` 上全量运行 `rpc_controller_test`,328 PASS、0 FAIL,另有 2 个既有的 DISABLED 基准;本节 17 个用例全部 OK。原始日志在 `build/verification/muduo-minimal-linux-interop-20261022/resume-20261106T025137191Z/windows-tests-current/rpc_controller_test.stdout.log`。该快照与 main `e0790ad40` 的心跳相关源码逐文件零差异。
 - **未做**:冒烟(`[RpcChannel] summary` 的 `link_idle_closed` / `link_idle_deferred` 为 0)与可选的进程挂起演练,即上述条目的第 4、5 步。
 
-## 22. 入站会话接管:同一对端进程重连时关掉它的旧入站连接(2026-12-07 落码,未编译)
+## 22. 入站会话接管:同一对端进程重连时关掉它的旧入站连接(2026-12-07 落码)
 
 > 来源:数据问题 / 覆盖回档 r2 审计第 5 轮,partition-core 尾巴「连接与会话层」(结果文件 `docs/handoff/data-overwrite-audit-r2-round5-20261204/partition-core-tail-conn-session.json`)。本节由 Claude Code **Opus 5.5 Max** 编写:本周 Fable 额度用尽(12-10 重置),负责人改用 Opus 5.5 Max(AGENTS §10.3)。
 
@@ -1086,9 +1089,10 @@ Java 版节点链路走 Netty:gate 的 `SceneLink` 出站,scene 的 `NodeLinkHan
 
 ### 22.9 验证状态
 
-- **未编译、未跑单测**:AGENTS §10.1,Claude 不跑编译与测试。
-- **只跑了两个只读预检**:`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py`,均通过。
-- **交给 Gemini**:串行编译 core 与 `rpc_controller_test`,再跑 `rpc_controller_test --gtest_filter=RpcClientLoopback.*:RpcClientHandshakeLoopback.*`。
+- **编译已过**(2026-12-22 补):含本节代码的 `fe2e71d89`、`0235a026e` 两次提交,C++ 构建门禁(Linux,`cpp-build-ci.yml`)都把 scene / gate / battle 三个节点真编译过,绿。
+- **单测还没跑过**:那几次 CI 只跑 `turn_battle_engine_test`。清单 `cpp/tests/linux_ci_tests.txt`(2026-12-22 另一窗口新加,未提交)已收进 `rpc_controller_test`,提交之后每次推送都会跑;在那之前由 Gemini 跑 `rpc_controller_test --gtest_filter=RpcClientLoopback.*:RpcClientHandshakeLoopback.*`。红了把第一条失败用例的原文交回 Claude。
+- **第二人复核**(2026-12-22,Opus 5.6 Max,分区推演窗口,不是本节的作者):逐行重读,没有必修。核过三处:`forceClose` 只排队、不在 `TakeOverInboundConnection` 里重入;接管先于回成功,所以新连接上的业务不会早于旧连接关闭;表里只存 `weak_ptr`,每次先摘已释放的。
+- **两个只读预检**(`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py`)通过,12-22 又跑过一次。
 
 ## 附录 A:主要事实证据
 

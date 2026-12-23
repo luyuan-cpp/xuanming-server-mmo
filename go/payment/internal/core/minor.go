@@ -188,9 +188,10 @@ func (s *Service) releaseRefunded(ctx context.Context, txn *paymentpb.PaymentTxn
 }
 
 var minorGate = prometheus.NewCounterVec(prometheus.CounterOpts{Namespace: "payment", Name: "minor_gate_total",
-	Help: "未成年人充值限额闸的结论:adult 成年放行;platform_managed 小游戏渠道上没有实名的账号放行(平台限额);reserved 未成年人预占成功;" +
-		"real_name_required / under_8 / currency / single_limit / " +
-		"daily_limit / monthly_limit 拒绝;lookup_failed 读不到实名;late_payment_admitted / late_payment_over_limit 迟到付款的复核;" +
-		"recounted_over_limit 照样要发货的钱重新计入后超限(要人工)。"}, []string{"outcome"})
+	Help: "Verdicts of the minor top-up limit gate by outcome (adult|platform_managed|reserved|real_name_required|under_8|currency|single_limit|daily_limit|monthly_limit|" +
+		"lookup_failed|late_payment_admitted|late_payment_over_limit|recounted_over_limit). adult admits an adult; platform_managed admits an account without " +
+		"real-name info on a mini-game channel (the platform enforces the limits); reserved means a minor's reservation succeeded; real_name_required, under_8, currency, " +
+		"single_limit, daily_limit and monthly_limit refuse; lookup_failed means the real-name info could not be read; late_payment_admitted and " +
+		"late_payment_over_limit are rechecks of a late payment; recounted_over_limit means money that has to be delivered anyway went over the limit when counted again (needs manual handling)."}, []string{"outcome"})
 
 func countMinorGate(outcome string) { minorGate.WithLabelValues(outcome).Inc() }

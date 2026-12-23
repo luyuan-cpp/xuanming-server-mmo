@@ -10,6 +10,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/go-sql-driver/mysql"
 )
 
 type memLeaseRow struct {
@@ -33,6 +35,10 @@ type memOwnerState struct {
 	records map[uint64]OwnerRecord
 	leases  map[string]memLeaseRow
 	logs    []memLogRow
+	// rival 在下一次插归属行之前先落库:另一个副本也看到「没有行」,抢先插上了。
+	rival *OwnerRecord
+	// rivalLease 同上,抢先插上的是实例租约行(pod 名 → 租约)。
+	rivalLease map[string]memLeaseRow
 }
 
 var (
@@ -119,6 +125,12 @@ func (c *memOwnerConn) ExecContext(_ context.Context, query string, args []drive
 			SourceRevision:   argU64(args[11].Value),
 			UpdatedAtMs:      args[12].Value.(int64),
 		}
+		if c.st.rival != nil {
+			c.st.records[c.st.rival.PlayerID], c.st.rival = *c.st.rival, nil
+		}
+		if _, exists := c.st.records[rec.PlayerID]; exists && !strings.Contains(q, "ON DUPLICATE KEY UPDATE") {
+			return nil, &mysql.MySQLError{Number: 1062, Message: "Duplicate entry"}
+		}
 		c.st.records[rec.PlayerID] = rec
 		return driver.RowsAffected(1), nil
 	case strings.HasPrefix(q, "UPDATE owner_record SET phase = ?"):
@@ -140,6 +152,13 @@ func (c *memOwnerConn) ExecContext(_ context.Context, query string, args []drive
 		return driver.RowsAffected(1), nil
 	case strings.HasPrefix(q, "INSERT INTO owner_instance_lease"):
 		pod := args[0].Value.(string)
+		for name, lease := range c.st.rivalLease {
+			c.st.leases[name] = lease
+		}
+		c.st.rivalLease = nil
+		if _, exists := c.st.leases[pod]; exists && !strings.Contains(q, "ON DUPLICATE KEY UPDATE") {
+			return nil, &mysql.MySQLError{Number: 1062, Message: "Duplicate entry"}
+		}
 		c.st.leases[pod] = memLeaseRow{
 			uid:      args[1].Value.(string),
 			epoch:    uint32(args[2].Value.(int64)),
@@ -479,5 +498,38 @@ func TestResolveResume_AllStates(t *testing.T) {
 	})
 	if d.State != EntryTarget || d.Record.OwnerEpoch != 2 {
 		t.Fatalf("admitted decision = %+v", d)
+	}
+}
+
+// 两个副本同时给一名没有归属记录的玩家定归属,只能成一个:后写的不能把先写的覆盖掉,否则两边拿着同一个代次、都以为是自己的。
+func TestStore_FirstTransitionRaceHasOneWinner(t *testing.T) {
+	store, st := openMemOwnerStore(t)
+	hubA := OwnerTarget{PodName: "scene-0", InstanceUID: "uid-a", InstanceEpoch: 1, AssignmentID: "assign-1", ReleaseTrack: "stable"}
+	hubB := OwnerTarget{PodName: "scene-1", InstanceUID: "uid-b", InstanceEpoch: 1, AssignmentID: "assign-2", ReleaseTrack: "stable"}
+	winner := OwnerRecord{PlayerID: 3001, OwnerEpoch: 1, OwnerType: OwnerHub, Phase: PhasePending, Target: hubA, OperationID: "11111111-1111-4111-8111-111111111111"}
+	st.rival = &winner
+
+	_, err := store.BeginTransition(context.Background(), BeginRequest{PlayerID: 3001, TargetType: OwnerHub, Target: hubB})
+	var conflict *EpochConflictError
+	if !errors.As(err, &conflict) || conflict.Current.Target != hubA {
+		t.Fatalf("second first-transition err = %v, want EpochConflictError carrying the winner", err)
+	}
+	if got := st.records[3001]; got != winner || len(st.logs) != 0 {
+		t.Fatalf("record = %+v logs = %d, want the winner untouched", got, len(st.logs))
+	}
+}
+
+// 同一个 pod 名第一次续租时两个实例同时到:代次新的那个留下,代次旧的不能把它盖回去。
+func TestStore_FirstLeaseRaceKeepsTheNewerInstance(t *testing.T) {
+	store, st := openMemOwnerStore(t)
+	newer := memLeaseRow{uid: "uid-new", epoch: 2, deadline: time.Now().Add(time.Minute).UnixMilli()}
+	st.rivalLease = map[string]memLeaseRow{"scene-0": newer}
+
+	_, err := store.RenewInstanceLease(context.Background(), RenewLeaseRequest{PodName: "scene-0", InstanceUID: "uid-old", InstanceEpoch: 1, LeaseSeconds: 10})
+	if !errors.Is(err, ErrLeaseRegressed) {
+		t.Fatalf("older instance renewing first err = %v, want ErrLeaseRegressed", err)
+	}
+	if got := st.leases["scene-0"]; got != newer {
+		t.Fatalf("lease = %+v, want the newer instance untouched", got)
 	}
 }

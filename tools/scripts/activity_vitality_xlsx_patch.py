@@ -42,6 +42,7 @@ try:
     )
 except ImportError as exc:  # pragma: no cover - 环境问题,给一句能照着做的话
     sys.exit(f"cannot load dependencies ({exc}): run  pip install pyyaml openpyxl  first, and make sure equip_xlsx_patch.py is in the same directory")
+from xlsx_atomic_save import file_digest
 
 
 # 既有的奖励域。码名不带 k 前缀:导表器生成枚举时自己加(RewardPeriodEnded -> kRewardPeriodEnded)。
@@ -57,6 +58,7 @@ TIP_CODES = [
 
 
 def cmd_tip_codes(dry_run: bool) -> None:
+    loaded_digest = file_digest(TIP_XLSX)
     wb = openpyxl.load_workbook(TIP_XLSX)
     ws = only_sheet(wb, TIP_XLSX)
     before = sheet_matrix(ws)
@@ -122,7 +124,7 @@ def cmd_tip_codes(dry_run: bool) -> None:
         # 预期矩阵由原矩阵纯列表运算得到,读回核对同时验证了「插入点之后的每一格都原样下移」。
         blank = [None] * max(len(r) for r in before)
         shifted = before[:insert_at - 1] + [list(blank) for _ in wanted] + before[insert_at - 1:]
-    apply_patches_and_verify(TIP_XLSX, None, wb, ws, shifted, patches, bind_schema=False)
+    apply_patches_and_verify(TIP_XLSX, None, wb, ws, shifted, patches, bind_schema=False, loaded_digest=loaded_digest)
 
     # 再按导表器的口径(组 / 码 / fault)核一遍:fault 标记若与码名错了行,就是静默改了故障分类。
     check_ws = only_sheet(openpyxl.load_workbook(TIP_XLSX), TIP_XLSX)
@@ -143,7 +145,7 @@ COMMANDS = {
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=tuple(COMMANDS))
-    parser.add_argument("--dry-run", action="store_true", help="只打印将要做什么,不写文件")
+    parser.add_argument("--dry-run", action="store_true", help="print what would be done without writing files")
     args = parser.parse_args()
     COMMANDS[args.command](args.dry_run)
 

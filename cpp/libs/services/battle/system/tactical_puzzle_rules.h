@@ -41,33 +41,12 @@ inline constexpr int32_t kTacticalPuzzleMaxSpeedDeltaPct = 30;
 inline constexpr uint32_t kTacticalPuzzleMaxEnemyBuffKind = 4u;
 inline constexpr uint32_t kTacticalPuzzleMaxLeylineElement = 5u;
 
-constexpr bool IsTacticalPuzzlePresetSkill(uint32_t charPresetId, uint32_t petPresetId, uint32_t skillId) {
-    if (skillId == 0u) {
-        return true;
-    }
-    switch (charPresetId) {
-        case 101u:
-            if (skillId == 10002u || skillId == 10039u || skillId == 10025u || skillId == 10035u) return true;
-            break;
-        case 102u:
-            if (skillId == 10006u || skillId == 10020u || skillId == 10034u || skillId == 10041u) return true;
-            break;
-        case 103u:
-            if (skillId == 10010u || skillId == 10033u || skillId == 10040u || skillId == 10026u) return true;
-            break;
-        default:
-            break;
-    }
-    switch (petPresetId) {
-        case 201u:
-            return skillId == 10002u || skillId == 10018u || skillId == 10016u || skillId == 13005u;
-        case 202u:
-            return skillId == 10006u || skillId == 10019u || skillId == 10034u || skillId == 13006u;
-        case 203u:
-            return skillId == 10014u || skillId == 10010u || skillId == 11006u || skillId == 11005u;
-        default:
-            return false;
-    }
+// 破局者本人或其灵宠是否带着某招。快照由 scene 按 RankedPreset 表填好（追击等被动也在 skill_ranks 里），
+// 所以直接看快照，不在引擎里另抄一份预设技能：抄了，预设一改就对不上。
+inline bool SolverCarriesSkill(const ::BattlePlayerSnapshot& solver, uint32_t skillId) {
+    return solver.skill_ranks().contains(skillId) ||
+           std::any_of(solver.pets().begin(), solver.pets().end(),
+                       [skillId](const ::BattlePetSnapshot& pet) { return pet.skill_ranks().contains(skillId); });
 }
 
 // 既有 Buff.json 权威条目（零新增 Buff 行，天然支持护盾吸收/破盾/驱散/结算）
@@ -145,9 +124,6 @@ inline bool IsValidTacticalPuzzleSpec(const ::TacticalPuzzleSpec& spec) {
     if (leylineVal < 0 || leylineVal > static_cast<int>(kTacticalPuzzleMaxLeylineElement)) {
         return false;
     }
-    if (!IsTacticalPuzzlePresetSkill(spec.character_preset_id(), spec.pet_preset_id(), spec.banned_skill_id())) {
-        return false;
-    }
     if (spec.enemies_size() < static_cast<int>(kTacticalPuzzleMinEnemies) ||
         spec.enemies_size() > static_cast<int>(kTacticalPuzzleMaxEnemies)) {
         return false;
@@ -175,11 +151,13 @@ inline bool IsValidTacticalPuzzleSpec(const ::TacticalPuzzleSpec& spec) {
     return true;
 }
 
-inline bool IsValidTacticalPuzzleContext(const ::TacticalPuzzleBattleContext& ctx) {
+// solver：本局唯一的破局者快照。禁招（0 = 不禁）只能选这份快照里带着的技能。
+inline bool IsValidTacticalPuzzleContext(const ::TacticalPuzzleBattleContext& ctx, const ::BattlePlayerSnapshot& solver) {
     return ctx.puzzle_id() != 0u &&
            ctx.spec_revision() != 0u &&
            ctx.has_spec() &&
-           IsValidTacticalPuzzleSpec(ctx.spec());
+           IsValidTacticalPuzzleSpec(ctx.spec()) &&
+           (ctx.spec().banned_skill_id() == 0u || SolverCarriesSkill(solver, ctx.spec().banned_skill_id()));
 }
 
 }  // namespace turnbattle

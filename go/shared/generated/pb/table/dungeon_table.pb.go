@@ -22,18 +22,19 @@ const (
 )
 
 type DungeonTable struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	Id              uint32                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	SceneId         uint32                 `protobuf:"varint,2,opt,name=scene_id,json=sceneId,proto3" json:"scene_id,omitempty"`
-	MaxTeamSize     uint32                 `protobuf:"varint,3,opt,name=max_team_size,json=maxTeamSize,proto3" json:"max_team_size,omitempty"`
-	TimeLimit       uint32                 `protobuf:"varint,4,opt,name=time_limit,json=timeLimit,proto3" json:"time_limit,omitempty"`
-	Monster         []uint32               `protobuf:"varint,5,rep,packed,name=monster,proto3" json:"monster,omitempty"`
-	AllowPetCapture uint32                 `protobuf:"varint,6,opt,name=allow_pet_capture,json=allowPetCapture,proto3" json:"allow_pet_capture,omitempty"`
-	BossTrialKind   uint32                 `protobuf:"varint,7,opt,name=boss_trial_kind,json=bossTrialKind,proto3" json:"boss_trial_kind,omitempty"`
-	Difficulty      uint32                 `protobuf:"varint,8,opt,name=difficulty,proto3" json:"difficulty,omitempty"`
-	RoundLimit      uint32                 `protobuf:"varint,9,opt,name=round_limit,json=roundLimit,proto3" json:"round_limit,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Id                uint32                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	SceneId           uint32                 `protobuf:"varint,2,opt,name=scene_id,json=sceneId,proto3" json:"scene_id,omitempty"`
+	MaxTeamSize       uint32                 `protobuf:"varint,3,opt,name=max_team_size,json=maxTeamSize,proto3" json:"max_team_size,omitempty"`
+	TimeLimit         uint32                 `protobuf:"varint,4,opt,name=time_limit,json=timeLimit,proto3" json:"time_limit,omitempty"`
+	Monster           []uint32               `protobuf:"varint,5,rep,packed,name=monster,proto3" json:"monster,omitempty"`
+	AllowPetCapture   uint32                 `protobuf:"varint,6,opt,name=allow_pet_capture,json=allowPetCapture,proto3" json:"allow_pet_capture,omitempty"`
+	BossTrialKind     uint32                 `protobuf:"varint,7,opt,name=boss_trial_kind,json=bossTrialKind,proto3" json:"boss_trial_kind,omitempty"`
+	Difficulty        uint32                 `protobuf:"varint,8,opt,name=difficulty,proto3" json:"difficulty,omitempty"`
+	RoundLimit        uint32                 `protobuf:"varint,9,opt,name=round_limit,json=roundLimit,proto3" json:"round_limit,omitempty"`
+	ScaleByEntryLevel uint32                 `protobuf:"varint,10,opt,name=scale_by_entry_level,json=scaleByEntryLevel,proto3" json:"scale_by_entry_level,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *DungeonTable) Reset() {
@@ -129,6 +130,13 @@ func (x *DungeonTable) GetRoundLimit() uint32 {
 	return 0
 }
 
+func (x *DungeonTable) GetScaleByEntryLevel() uint32 {
+	if x != nil {
+		return x.ScaleByEntryLevel
+	}
+	return 0
+}
+
 type DungeonTableData struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Data          []*DungeonTable        `protobuf:"bytes,1,rep,name=data,proto3" json:"data,omitempty"`
@@ -177,7 +185,7 @@ var File_dungeon_table_proto protoreflect.FileDescriptor
 
 const file_dungeon_table_proto_rawDesc = "" +
 	"\n" +
-	"\x13dungeon_table.proto\"\xab\x02\n" +
+	"\x13dungeon_table.proto\"\xdc\x02\n" +
 	"\fDungeonTable\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x19\n" +
 	"\bscene_id\x18\x02 \x01(\rR\asceneId\x12\"\n" +
@@ -191,7 +199,9 @@ const file_dungeon_table_proto_rawDesc = "" +
 	"difficulty\x18\b \x01(\rR\n" +
 	"difficulty\x12\x1f\n" +
 	"\vround_limit\x18\t \x01(\rR\n" +
-	"roundLimit\"5\n" +
+	"roundLimit\x12/\n" +
+	"\x14scale_by_entry_level\x18\n" +
+	" \x01(\rR\x11scaleByEntryLevel\"5\n" +
 	"\x10DungeonTableData\x12!\n" +
 	"\x04data\x18\x01 \x03(\v2\r.DungeonTableR\x04dataB>\n" +
 	"\x0ecom.game.tableB\x16DungeonTableOuterClassP\x01Z\x12generated/pb/tableb\x06proto3"

@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"strings"
 	"sync"
 	"testing"
 
@@ -105,5 +106,19 @@ func Update(t testing.TB, ctx context.Context, db *sql.DB, player uint64, accoun
 	t.Helper()
 	if _, err := db.ExecContext(ctx, "UPDATE role_fence SET account=?,owner_revision=?,freeze_token=?,freeze_final=?,version=version+1 WHERE player_id=?", []byte(account), revision, token, token != 0, player); err != nil {
 		t.Fatalf("update role fence replica %d: %v", player, err)
+	}
+}
+
+// InsertRows 一条语句往 table 写 n 行,row 给第 i 行(从 0 数)各列的值,没列出的列取缺省。给「行数超过一批」的删角收尾用例造数据。
+func InsertRows(t testing.TB, ctx context.Context, db *sql.DB, table, columns string, n int, row func(i uint64) []any) {
+	t.Helper()
+	var args []any
+	for i := range uint64(n) {
+		args = append(args, row(i)...)
+	}
+	group := "(" + strings.TrimSuffix(strings.Repeat("?,", len(args)/n), ",") + "),"
+	query := "INSERT INTO " + table + " (" + columns + ") VALUES " + strings.TrimSuffix(strings.Repeat(group, n), ",")
+	if _, err := db.ExecContext(ctx, query, args...); err != nil {
+		t.Fatalf("insert %d rows into %s: %v", n, table, err)
 	}
 }

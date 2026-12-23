@@ -91,8 +91,9 @@ const matchingOutcomeTerminalSQL = "c.battle_id=f.battle_id AND c.outcome_protoc
 
 // 新COMPLETE在提交事务中直接退休。旧版本少量成功局每轮最多八条只退休调度字段，
 // 不动state4、deadline、原Create、票或双outbox；并发更新用原retry值与同终局原件CAS。
+// 只读排期已到的行（2026-12-18）：在打的局排在截止加宽限（Store.finish），原先读「还没退休」的全部行，等于每圈把它们走一遍。
 func (s *Store) retireTerminalOutcomeSchedules(ctx context.Context) error {
-	rows, err := s.DB.QueryContext(ctx, "SELECT f.battle_id,f.retry_at_ms FROM match_formation f JOIN match_battle_completion c ON "+matchingOutcomeTerminalSQL+" WHERE f.state=4 AND f.retry_at_ms<? AND "+recoverableOutcomeShapeSQL+" ORDER BY f.retry_at_ms,f.battle_id LIMIT 8", terminalOutcomeNoRetryMs)
+	rows, err := s.DB.QueryContext(ctx, "SELECT f.battle_id,f.retry_at_ms FROM match_formation f JOIN match_battle_completion c ON "+matchingOutcomeTerminalSQL+" WHERE f.state=4 AND f.retry_at_ms<=CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 AS UNSIGNED) AND "+recoverableOutcomeShapeSQL+" ORDER BY f.retry_at_ms,f.battle_id LIMIT 8")
 	if err != nil {
 		return err
 	}
@@ -136,9 +137,10 @@ type ExpiredOutcomeCursor struct{ AfterRetryMs, AfterBattle uint64 }
 
 // RecoverExpiredOutcomes 是普通PVE/PVP与活动共用的全量恢复页:先退休旧版本 COMPLETE 留下的调度字段
 // (retireTerminalOutcomeSchedules),再不分车道(全部候选)扫一页。
-// 两条 SQL 都沿 (state,retry_at_ms) 走完在途的 state 4 行(Finish(true) 不改 retry_at_ms,开打中的局租约早已到期),
-// 成本与在途局数成正比、与积压多少无关,所以生产循环每圈(ExpiredOutcomeLanes 拍)只调它一次,每拍只跑便宜的车道页
-// (2026-11-05 评审修正:本批最初把退休放在车道页里、车道页不满还补一页全量页,积压为空时每副本每拍要全量扫四遍)。
+// 两条 SQL 都沿 (state,retry_at_ms) 只读排期已到的行。2026-12-18 之前 Finish(true) 不改 retry_at_ms,开打中的局租约早已到期,
+// 这两条和每一拍的车道页都要走完全部在打的局才挑得出到期的,成本与在途局数成正比;现在在打的局排在截止加宽限(Store.finish),
+// 排期到之前不在范围里,成本只跟此刻到期未决的局数有关。生产循环仍是每圈(ExpiredOutcomeLanes 拍)调它一次:它不分车道,
+// 是车道页之外的兜底(2026-11-05 评审修正定下这个节奏:本批最初把退休放在车道页里、车道页不满还补一页全量页)。
 func (s *Store) RecoverExpiredOutcomes(ctx context.Context, afterRetryMs, afterBattle uint64) (uint64, uint64, error) {
 	if err := s.retireTerminalOutcomeSchedules(ctx); err != nil {
 		return afterRetryMs, afterBattle, err
@@ -154,7 +156,7 @@ func (s *Store) RecoverExpiredOutcomes(ctx context.Context, afterRetryMs, afterB
 // 等证据的局由裁决把下次取证排进 retry_at_ms(全集群共用),排期到之前不再进候选页。
 // 这一页里只要有局在锁内改了排期,也回零值(评审补 2026-11-10):改了排期的局仍是候选,排期往后推、落到游标前面,游标若照常停在
 // 它的旧 retry_at_ms 上,它再到期时又排在游标之后,只要同一车道两次访问隔得比取证间隔久,每页都不空、扫不到末尾,游标一直追着
-// 这些等证据的局走;同车道里之后才到期的局 retry_at_ms 还是开局时最后一次工作租约的值(早于游标),进不了任何一页,要等追着的局
+// 这些等证据的局走;同车道里之后才到期的局,排期(开打的是它自己的截止加宽限,没建成的是最后一次工作租约的值)落在游标之前的进不了任何一页,要等追着的局
 // 全部在硬上限上作废才轮到,凭证据本可立即作废的局被拖上十分钟以上。回零值后下一页从最早到期的局重扫:改了排期的局在排期到之前
 // 不进页;卡住不动的局(原件不符、已有终局行、读失败)不改排期,游标照常越过它们,所以仍会推进。
 // 不退休旧调度字段(那是全量扫描,只在 RecoverExpiredOutcomes 里做)。
@@ -185,6 +187,7 @@ func (s *Store) RecoverExpiredOutcomeLanePage(ctx context.Context, lanes, lane u
 	// 第三列 has_terminal:这一局已有任何终局行(只有归档、或身份与成局不符的行;同一原件的合法终局已被 NOT EXISTS 排除)。
 	// 这类局照旧进页(锁外回放、冲突照报),但不取证:锁内只回放既有行、不会排期,取证用不上,不排除的话每圈都要白问一次 battle
 	// (评审修正 2026-11-06)。按主键点查,与 NOT EXISTS 同代价。
+	// 来源只列本车道的分区(moduloSource):match_formation 按 battle_id 分了 64 个分区,车道数整除它;全量页(lanes=1)读整张表。
 	rows, err := s.DB.QueryContext(ctx, "SELECT f.retry_at_ms,f.battle_id,EXISTS(SELECT 1 FROM match_battle_completion c WHERE c.battle_id=f.battle_id) FROM "+s.moduloSource("match_formation", lanes, lane)+" f WHERE f.state IN(2,3,4) AND "+recoverableOutcomeShapeSQL+" AND f.retry_at_ms<=CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 AS UNSIGNED) AND f.deadline_ms>0 AND f.deadline_ms<=? AND f.battle_id%?=? AND (f.retry_at_ms>? OR (f.retry_at_ms=? AND f.battle_id>?)) AND NOT EXISTS(SELECT 1 FROM match_battle_completion c WHERE "+matchingOutcomeTerminalSQL+") ORDER BY f.retry_at_ms,f.battle_id LIMIT "+strconv.Itoa(ExpiredOutcomePageSize), stamp-terminalOutcomeGraceMs, lanes, lane, cursor.AfterRetryMs, cursor.AfterRetryMs, cursor.AfterBattle)
 	if err != nil {
 		return cursor, false, err
@@ -335,7 +338,7 @@ func (s *Store) recoverExpiredOutcome(ctx context.Context, observed *pb.MatchFor
 			return decision, false, err
 		}
 		if f.RetryAtMs != observed.RetryAtMs && formationInFlight(f) {
-			// 别的副本刚给这一局排了下次取证(见 rescheduledConcurrently):这一轮跳过,不算故障。
+			// 别的副本刚给这一局排了下次取证,或持租者刚开打成功(见 rescheduledConcurrently):这一轮跳过,不算故障。
 			return pb.BattleOutcomeDecision_BATTLE_OUTCOME_DECISION_UNKNOWN, false, nil
 		}
 		return 0, false, ErrWorkLease
@@ -375,7 +378,8 @@ func (s *Store) recoverExpiredOutcome(ctx context.Context, observed *pb.MatchFor
 }
 
 // rescheduledConcurrently:锁外观察之后,这一局的 retry_at_ms 已被改过、仍在途(2026-11-06)。retry_at_ms 变了说明别人动过它:
-// 过了截止加宽限之后只剩别的副本的取证排期(截止之后不再发工作租约),之前是别的 worker 接了工作租约;COMPLETE 与 ABORT
+// 过了截止加宽限之后只剩别的副本的取证排期(截止之后不再发工作租约),之前是别的 worker 接了工作租约,或持租者开打成功、
+// 把排期改到截止加宽限(Store.finish,2026-12-18;这之前开打不改排期,拿开打前的观察值来恢复会回 ErrWorkLease);COMPLETE 与 ABORT
 // 由调用方先复读终局认出。这份观察已过期,按「这一轮已经有人处理」跳过,不算故障 —— 与车道页跳过「retry_at_ms 已变」的候选、
 // 提前作废把「租约已被接手」当成交给接手者同一口径。多副本同一拍撞上同一局时,落败方不再因为对方改了排期而报未确认、
 // 拖住排空证明。读失败按没变处理(调用方照原错误返回)。

@@ -1205,9 +1205,14 @@ func (x *GateTokenPayload) GetAccountDigest() []byte {
 
 // Client sends this as the FIRST protobuf message after TCP-connecting to Gate.
 type ClientTokenVerifyRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Payload       []byte                 `protobuf:"bytes,1,opt,name=payload,proto3" json:"payload,omitempty"`     // serialized GateTokenPayload
-	Signature     []byte                 `protobuf:"bytes,2,opt,name=signature,proto3" json:"signature,omitempty"` // HMAC-SHA256(secret, payload) — 32 raw bytes
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Payload   []byte                 `protobuf:"bytes,1,opt,name=payload,proto3" json:"payload,omitempty"`     // serialized GateTokenPayload
+	Signature []byte                 `protobuf:"bytes,2,opt,name=signature,proto3" json:"signature,omitempty"` // HMAC-SHA256(secret, payload) — 32 raw bytes
+	// 客户端自报的设备标识:平台给的设备号;平台不给时是客户端生成并存在本机的随机号。gate 只算它的摘要放进
+	// SessionDetails.client_device_digest,原文不出 gate、不落库、不进日志。空 = 客户端没报。
+	// 不放进签名载荷:它本来就是客户端自己说的,签了名也不更可信。改过的客户端能报任何值,只能用来认没有伪装的换设备
+	// (docs/design/jubaozhai-market.md §15.13)。
+	DeviceId      string `protobuf:"bytes,3,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1254,6 +1259,13 @@ func (x *ClientTokenVerifyRequest) GetSignature() []byte {
 		return x.Signature
 	}
 	return nil
+}
+
+func (x *ClientTokenVerifyRequest) GetDeviceId() string {
+	if x != nil {
+		return x.DeviceId
+	}
+	return ""
 }
 
 // Gate responds after verifying the token.
@@ -1506,10 +1518,11 @@ const file_proto_common_base_message_proto_rawDesc = "" +
 	"\x10hmac_session_key\x18\x04 \x01(\fR\x0ehmacSessionKey\x12\x1b\n" +
 	"\tplayer_id\x18\x05 \x01(\x04R\bplayerId\x12$\n" +
 	"\x0etarget_zone_id\x18\x06 \x01(\rR\ftargetZoneId\x12%\n" +
-	"\x0eaccount_digest\x18\a \x01(\fR\raccountDigest\"R\n" +
+	"\x0eaccount_digest\x18\a \x01(\fR\raccountDigest\"o\n" +
 	"\x18ClientTokenVerifyRequest\x12\x18\n" +
 	"\apayload\x18\x01 \x01(\fR\apayload\x12\x1c\n" +
-	"\tsignature\x18\x02 \x01(\fR\tsignature\"\xb1\x01\n" +
+	"\tsignature\x18\x02 \x01(\fR\tsignature\x12\x1b\n" +
+	"\tdevice_id\x18\x03 \x01(\tR\bdeviceId\"\xb1\x01\n" +
 	"\x19ClientTokenVerifyResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x14\n" +
 	"\x05error\x18\x02 \x01(\tR\x05error\x122\n" +

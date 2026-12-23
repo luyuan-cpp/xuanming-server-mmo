@@ -2,12 +2,14 @@ package authority
 
 import (
 	"context"
+	"crypto/sha256"
 	"fmt"
 	"testing"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
+	battlepb "proto/battle"
 	base "proto/common/base"
 	pb "proto/match"
 	inboxpb "proto/player_inbox"
@@ -146,7 +148,7 @@ func TestPendingTiDBRemovalReleasesOnlyCompletedBattle(t *testing.T) {
 		{"整队已关单", "", "", launch(5, 5)},
 		{"整队没关单", "team_launch_role", "team_launch_role", append(launch(3, 3), completionRow(61, complete))},
 		{"成员投影没跟上", "team_launch_role", "team_launch_role", append(launch(5, 3), completionRow(61, complete))},
-		{"整队原件缺失", "team_launch_role", "team_launch_role", append(launch(5, 5)[1:], completionRow(61, complete))},
+		{"没关单而整队原件缺失", "team_launch_role", "team_launch_role", append(launch(3, 3)[1:], completionRow(61, complete))},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			ctx, s := pendingStore(t)
@@ -264,7 +266,7 @@ func TestTeamCloseTiDBAtRoomCreationLeavesOnlyEachMembersOwnTicket(t *testing.T)
 	require.False(t, withdrawn)
 	require.NoError(t, tx.Commit())
 	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM team_launch WHERE state=5 AND battle_id=71"))
-	require.Equal(t, 2, countRows(t, s, "SELECT COUNT(*) FROM team_launch_role WHERE state=5"), "护栏两处都看,成员行也要关")
+	require.Equal(t, 2, countRows(t, s, "SELECT COUNT(*) FROM team_launch_role WHERE state=5"), "护栏只看成员行自己的状态,成员行也要关")
 	for _, member := range group {
 		require.ErrorIs(t, enterNewTeam(member), ErrTicketInBattle, "还在打,自己的票挡住自己")
 	}
@@ -275,4 +277,43 @@ func TestTeamCloseTiDBAtRoomCreationLeavesOnlyEachMembersOwnTicket(t *testing.T)
 	require.Empty(t, pendingBlocker(t, ctx, s, settled.PlayerId), "也能过户")
 	require.ErrorIs(t, enterNewTeam(absent), ErrTicketInBattle)
 	require.Equal(t, "match_authority_ticket", pendingBlocker(t, ctx, s, absent.PlayerId))
+}
+
+// 过户不等发件箱的等待页(docs/design/cross-zone-matchmaking.md 文末 2026-12-13 一节):在途的个人结算按玩家当场向收件箱确认。
+// 已 APPLIED 的销账;还是 PENDING 的原样留着、照旧挡;没入箱的(inbox_seq=0)不查,留给发件箱首投;别人的行不碰。
+func TestPendingTiDBTransferConfirmsAppliedSettlementsOnDemand(t *testing.T) {
+	ctx, s := pendingStore(t)
+	insert := func(battle, player, seq uint64) {
+		body, err := proto.Marshal(&battlepb.BattleSettlementData{BattleId: battle, PlayerId: player, Outcome: battlepb.EBattleOutcome_BATTLE_OUTCOME_VOID})
+		require.NoError(t, err)
+		digest := sha256.Sum256(body)
+		_, err = s.DB.ExecContext(ctx, "INSERT INTO match_battle_settlement_source(battle_id,player_id,settlement_proto,payload_digest,archived_ms,owner_account,owner_revision,issued_at_ms,inbox_seq,inbox_state,dispatch_state,next_retry_ms) VALUES(?,?,?,?,1,'original-owner',1,1,?,1,1,0)", battle, player, body, digest[:], seq)
+		require.NoError(t, err)
+	}
+	// 假收件箱给玩家 p 的条目号是 p+100(terminalInboxFixture),已入箱的行要记同一个号。
+	insert(51, 11, 111)
+	insert(52, 11, 111)
+	insert(53, 11, 0)
+	insert(51, 12, 112)
+	client := &terminalInboxFixture{state: inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_PENDING}
+	resolve := func(context.Context) (inboxpb.PlayerInboxClient, error) { return client, nil }
+
+	confirmed, err := s.RefreshPlayerSettlementReceipts(ctx, 11, resolve, terminalFixtureSecret)
+	require.NoError(t, err)
+	require.Zero(t, confirmed, "还没执行的不销账")
+	require.Equal(t, 2, client.lookups, "只查他已入箱的两行")
+	require.Zero(t, client.enqueues, "按需确认不代替发件箱首投")
+	require.Equal(t, SettlementBlocker, pendingBlocker(t, ctx, s, 11))
+
+	client.state = inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_APPLIED
+	confirmed, err = s.RefreshPlayerSettlementReceipts(ctx, 11, resolve, terminalFixtureSecret)
+	require.NoError(t, err)
+	require.Equal(t, 2, confirmed)
+	require.Equal(t, 2, countRows(t, s, "SELECT COUNT(*) FROM match_battle_settlement_source WHERE player_id=11 AND dispatch_state=2 AND inbox_state=2 AND settlement_proto=''"))
+	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_battle_settlement_source WHERE player_id=12 AND dispatch_state=1"), "别人的行不碰")
+	require.Equal(t, SettlementBlocker, pendingBlocker(t, ctx, s, 11), "没入箱的那一行还在途,照旧挡")
+
+	_, err = s.DB.ExecContext(ctx, "UPDATE match_battle_settlement_source SET dispatch_state=2 WHERE battle_id=53")
+	require.NoError(t, err)
+	require.Empty(t, pendingBlocker(t, ctx, s, 11), "在途的都销账之后过户放行")
 }

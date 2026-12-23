@@ -28,14 +28,14 @@ scene 节点每 10 秒用一条 MGET 读本节点号的持有者记录 `node:{ct
 
 ## 2. 问题
 
-时间线(租约 TTL 180s,再入屏障 20s = C++ 冲突疏散预算 15s + 时钟余量 5s):
+时间线(租约 TTL 60s,2026-12-22 前是 180s,再入屏障 20s = C++ 冲突疏散预算 15s + 时钟余量 5s):
 
-| 时刻 | 节点 A(与 etcd 单边失联,仍连着 gate 与 Redis,玩家还在玩) | scene_manager |
+| 时刻 | 节点 A(与 etcd 单边失联,仍连着 gate 与 Redis,登记过期前玩家还在玩) | scene_manager |
 |---|---|---|
 | T0 | keepalive 发不出去 | — |
-| T0+90s | 身份转为不确认(半个租约没收到 ACK),每 5s 给玩家补存一次(既有) | — |
-| T0+180s | — | 租约到期,watch DELETE:写 death_at、摘负载集、入死节点收尾任务 |
-| T0+200s | — | 屏障放行:拆掉 A 名下实例的映射(A 不在负载集,不发 DestroyScene);世界频道「先建后改」改派到别的节点 |
+| T0+30s | 身份转为不确认(半个租约没收到 ACK),每 5s 给玩家补存一次(既有) | — |
+| T0+60s | gate 收到同一个 DELETE,断开与 A 的连接,A 上的玩家自动重连(2026-12-22,[scene-node-loss-player-recovery.md](scene-node-loss-player-recovery.md)) | 租约到期,watch DELETE:写 death_at、摘负载集、入死节点收尾任务 |
+| T0+80s | — | 屏障放行:拆掉 A 名下实例的映射(A 不在负载集,不发 DestroyScene);世界频道「先建后改」改派到别的节点 |
 | 之后某刻 | — | A 的节点号按「最小空闲 id」被新起的进程 B 拿走(可能发生),B 登记;还挂在这个号上的频道由 B 承载 |
 | T0+X | 连上 etcd:号还空着就按原 node_id、同一个 node_uuid 重新注册;号已被 B 拿走就因分配键冲突疏散退出 | — |
 
@@ -334,7 +334,8 @@ scene_manager 侧另有一个计数 `scene_manager_etcd_revision_regressions_tot
    本进程登记之后 scene_manager 一直没写成它的记录、或者本进程一直读不到控制域时,ownRevision 一直是 0;这时号被接走、频道留在这个号上的
    那一类实体,要等本进程重连 etcd、分配键冲突、疏散退出才收掉。
    - **为什么罕见**:节点托管着场景,说明 scene_manager 已经处理过它的注册,处理时就写持有者;写不成时全量同步约每分钟重写一次。
-     号要被接走,本进程得先失租(租约 180 秒),这期间至少还有两三次重写,节点每 10 秒读一次。要连续几分钟写不成或读不到,才会走到这里。
+     号要被接走,本进程得先失租(租约 60 秒),这期间平均还有一次重写,节点每 10 秒读一次。要连续一两分钟写不成或读不到,才会走到这里。
+     (2026-12-22 租约从 180 秒改回 60 秒,原来是两三次重写、连续几分钟。结论不变:真走到这里也只是晚收,进程连回 etcd、分配键冲突时照样收掉。)
    - **为什么不拿本进程注册时 etcd 应答里的修订号顶替**:etcd 修订号倒退之后、换纪元之前,控制域里还留着旧纪元的大修订号记录
      (存活集闸门压着全量同步时,这段可能有几分钟)。节点拿新集群的小修订号去比,本节点身份恰好不确认的那几轮,会把旧记录当成
      「别人更新的登记」,把本地场景误排空。现在的写法只会少拆、不会多拆(§6),这条残余也是同一方向。
@@ -455,7 +456,7 @@ scene_manager 侧另有一个计数 `scene_manager_etcd_revision_regressions_tot
    - M20(Go):`luaRaiseEtcdRevisionSeen` 里删掉 `and not generation_after(ARGV[1], current)`(水位能降)。期望
      `TestPublishSnapshotHolders_NonLeaderDoesNotStartANewEpoch` 红。
 10. **冒烟**(本机 `dev-start`,一个 zone、两个 scene 节点,`MMORPG_METRICS_PORT` 打开):
-    - 让节点 A 的 etcd 租约过期超过 200 秒,而 A 的进程、A 到 gate 与 Redis 的连接都保持(例如用现成的 TCP 代理只切断 A 到 etcd 的链路)。
+    - 让节点 A 与 etcd 断开超过 80 秒(租约 60 秒 + 屏障 20 秒;2026-12-22 前是 200 秒),而 A 的进程、A 到 gate 与 Redis 的连接都保持(例如用现成的 TCP 代理只切断 A 到 etcd 的链路)。
       期间至少一个机器人留在 A 承载的世界频道、一个留在 A 上的副本。本机没有不改系统环境就能做到的手段时,这一步报告「未冒烟」,
       不要为此改防火墙或装工具(AGENTS.md §10.2);
     - **不恢复 etcd 链路**,屏障放行后 30 秒内 A 的日志出现 `[SceneOwnership] scene <id> is no longer owned by this process: observed=other_node`
@@ -463,7 +464,7 @@ scene_manager 侧另有一个计数 `scene_manager_etcd_revision_regressions_tot
       `scene_ownership_releases_total{stage="destroyed"}` 增长;
     - 再起第三个 scene 进程,让它拿到 A 的节点号(A 的分配键已过期),A 的日志出现 `is held by a newer registration of another process`,
       `scene_ownership_superseded` 变 1;
-    - 对照组:断开不到 180 秒就恢复,之后没有任何 `[SceneOwnership]` 排空日志。
+    - 对照组:断开不到 60 秒就恢复,之后没有任何 `[SceneOwnership]` 排空日志。
 
 **通过标准**:第 1~3、8 步 0 error;第 4 步 28 条、第 5 步 `node_holder_test.go` 15 条全绿,原有用例不回归;第 6 步全绿;第 7 步两份规则都 SUCCESS;第 7a 步规则健康(或明确报告未入集群);第 9 步每个变异的红绿
 与上面一致;第 10 步日志与指标符合描述(或明确报告未冒烟)。失败时保留:第一条编译错误原文;失败用例单跑的完整输出;冒烟时 A 的

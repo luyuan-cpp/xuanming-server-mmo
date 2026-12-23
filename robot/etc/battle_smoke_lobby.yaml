@@ -19,7 +19,7 @@ mode: "battle-smoke"
 battle_smoke:
   lobby_spectate: true
   direct_fill_count: 20
-  manual_hold_25s: false
+  manual_hold_25s: true # 首回合不开自动战斗、等满 25 秒行动窗口:中继通道 10 秒一次心跳,不得把对局误判成断流
   shutdown_battle_command: ""
 
 auth_type: "password"

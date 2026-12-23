@@ -12,6 +12,7 @@ import (
 	"shared/authoritysql"
 
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestNormalizeSpamHashFoldsPunctAndWidthAndSkipsShortText(t *testing.T) {
@@ -49,19 +50,77 @@ func TestProfileCacheRespectsTTLAndBounds(t *testing.T) {
 	cache := newProfileCache(10*time.Second, 2, func() time.Duration { return time.Duration(now.Load()) })
 	reader := ProfileReaderFunc(func(_ context.Context, id uint64) (PlayerProfile, error) {
 		calls.Add(1)
-		return PlayerProfile{Level: uint32(id)}, nil
+		return PlayerProfile{Level: proto.Uint32(uint32(id))}, nil
 	})
-	p, err := cache.get(context.Background(), reader, 7)
+	p, err := cache.get(context.Background(), reader, 7, true)
 	require.NoError(t, err)
-	require.EqualValues(t, 7, p.Level)
-	p, err = cache.get(context.Background(), reader, 7)
+	require.EqualValues(t, 7, *p.Level)
+	_, err = cache.get(context.Background(), reader, 7, true)
 	require.NoError(t, err)
 	require.EqualValues(t, 1, calls.Load())
 
 	now.Add(int64(11 * time.Second))
-	_, err = cache.get(context.Background(), reader, 7)
+	_, err = cache.get(context.Background(), reader, 7, true)
 	require.NoError(t, err)
 	require.EqualValues(t, 2, calls.Load())
+}
+
+// 没读到等级的档案:私聊只看建号时刻,照样用缓存;世界频道每次重读,存档库一恢复就能判。
+func TestProfileCacheReReadsAMissingLevelOnlyWhenItIsNeeded(t *testing.T) {
+	var level *uint32
+	calls := 0
+	cache := newProfileCache(10*time.Second, 2, func() time.Duration { return 0 })
+	reader := ProfileReaderFunc(func(context.Context, uint64) (PlayerProfile, error) {
+		calls++
+		return PlayerProfile{Level: level, AccountCreatedMs: 5}, nil
+	})
+	for _, step := range []struct {
+		needLevel bool
+		restored  bool
+		wantCalls int
+	}{
+		{needLevel: false, wantCalls: 1},
+		{needLevel: false, wantCalls: 1},
+		{needLevel: true, wantCalls: 2},
+		{needLevel: true, restored: true, wantCalls: 3},
+		{needLevel: true, restored: true, wantCalls: 3},
+	} {
+		if step.restored {
+			level = proto.Uint32(9)
+		}
+		p, err := cache.get(context.Background(), reader, 7, step.needLevel)
+		require.NoError(t, err)
+		require.EqualValues(t, 5, p.AccountCreatedMs)
+		require.Equal(t, level, p.Level)
+		require.Equal(t, step.wantCalls, calls)
+	}
+}
+
+// 等级没读到和等级不足是两回事:前者回错误让玩家稍后重发,后者才回「等级不足」。私聊不看等级。
+func TestWorldLevelTipTellsUnreadableFromTooLow(t *testing.T) {
+	gated := &Store{rules: Rules{WorldMinLevel: 5}}
+	for _, tc := range []struct {
+		name    string
+		store   *Store
+		peer    uint64
+		level   *uint32
+		wantTip uint32
+		wantErr error
+	}{
+		{name: "没读到", store: gated, wantErr: errPlayerLevelUnreadable},
+		{name: "新角色 0 级", store: gated, level: proto.Uint32(0), wantTip: constants.ErrLevelTooLow},
+		{name: "差一级", store: gated, level: proto.Uint32(4), wantTip: constants.ErrLevelTooLow},
+		{name: "刚好够", store: gated, level: proto.Uint32(5)},
+		{name: "私聊不看等级", store: gated, peer: 12},
+		{name: "没设门槛", store: &Store{}},
+	} {
+		tip, err := tc.store.worldLevelTip(tc.peer, PlayerProfile{Level: tc.level}, true)
+		require.ErrorIs(t, err, tc.wantErr, tc.name)
+		require.Equal(t, tc.wantTip, tip, tc.name)
+	}
+	tip, err := gated.worldLevelTip(0, PlayerProfile{}, false)
+	require.NoError(t, err, "没装档案读取器时不判")
+	require.Zero(t, tip)
 }
 
 func TestAntiSpamRetractAndReportTiDB(t *testing.T) {
@@ -83,10 +142,10 @@ func TestAntiSpamRetractAndReportTiDB(t *testing.T) {
 	rules.NewAccountDailyPrivateLimit = 2
 
 	profiles := map[uint64]PlayerProfile{
-		11: {Level: 3, AccountCreatedMs: nowMs - 1000},          // 新号低等级
-		12: {Level: 10, AccountCreatedMs: nowMs - 1000},         // 新号满级
-		13: {Level: 10, AccountCreatedMs: nowMs - 48*3600*1000}, // 老号满级
-		14: {Level: 10, AccountCreatedMs: nowMs - 48*3600*1000}, // 老号满级
+		11: {Level: proto.Uint32(3), AccountCreatedMs: nowMs - 1000},          // 新号低等级
+		12: {Level: proto.Uint32(10), AccountCreatedMs: nowMs - 1000},         // 新号满级
+		13: {Level: proto.Uint32(10), AccountCreatedMs: nowMs - 48*3600*1000}, // 老号满级
+		14: {Level: proto.Uint32(10), AccountCreatedMs: nowMs - 48*3600*1000}, // 老号满级
 	}
 	store, err := New(ctx, db, baseStore.states, authoritysql.BackendTiDB, rules, WithProfileReader(ProfileReaderFunc(func(_ context.Context, id uint64) (PlayerProfile, error) {
 		return profiles[id], nil

@@ -168,8 +168,11 @@ func classifyStranded(f *pb.MatchFormationRecord) manualAssessment {
 //  1. match_battle_completion 没有这一局的任何行(只有归档、或身份冲突的行同样拒绝:工具只写新终局,不覆盖已有行);
 //  2. state 2/3/4 且有持久 Create 原件;
 //  3. 原件过不了终局核对(不是 AUTO);
-//  4. 工作租约已到期;
-//  5. TiDB 时刻已过有效截止加终局宽限(terminalAbortDue,宽限与截止裁决同一个常量)。
+//  4. TiDB 时刻已过有效截止加终局宽限(terminalAbortDue,宽限与截止裁决同一个常量);
+//  5. 排期已到(retry_at_ms 不晚于 TiDB 时刻),也就是工作租约已到期。
+//
+// 先判截止、再判排期(2026-12-18):开打成功的局排期就排在成局截止加宽限(Store.finish),截止没到时该答「截止未到」;
+// 答成「租约未到期」会让值班去等一个并不存在的持租副本。
 func assessManualAbort(f *pb.MatchFormationRecord, terminal *pb.MatchBattleCompletionRecord, nowMs uint64) (manualAssessment, error) {
 	a := classifyStranded(f)
 	if terminal != nil {
@@ -190,12 +193,12 @@ func assessManualAbort(f *pb.MatchFormationRecord, terminal *pb.MatchBattleCompl
 		return a, refuseManual(manualRefuseCreateMissing)
 	case a.class == pb.StrandedFormationClass_STRANDED_FORMATION_CLASS_AUTO:
 		return a, refuseManual(manualRefuseAutoRecoverable)
-	case f.RetryAtMs > nowMs:
-		return a, refuseManual(manualRefuseWorkLeaseActive)
 	case a.effectiveDeadlineMs == 0:
 		return a, refuseManual(manualRefuseDeadlineMissing)
 	case !terminalAbortDue(a.effectiveDeadlineMs, nowMs):
 		return a, refuseManual(manualRefuseDeadlineNotDue)
+	case f.RetryAtMs > nowMs:
+		return a, refuseManual(manualRefuseWorkLeaseActive)
 	}
 	return a, nil
 }
@@ -294,9 +297,11 @@ func (s *Store) assessUnlocked(ctx context.Context, f *pb.MatchFormationRecord, 
 // StrandedFormationPageMax 是 ListStrandedFormations 一页的上限。
 const StrandedFormationPageMax = 100
 
-// ListStrandedFormations 只读列出已过截止加宽限、仍停在 state 2/3/4、带持久 Create 原件且尚未退休的成局(含原件合格、
+// ListStrandedFormations 只读列出已过截止加宽限、仍停在 state 2/3/4、带持久 Create 原件且排期已到的成局(含原件合格、
 // 等自动恢复的 AUTO 局),逐局跑同一份放行判据。按 battle_id 升序翻页(2026-11-11 起;原先按会变的 retry_at_ms 翻页,
-// 等证据的局改了排期会重复列出),游标只用 AfterBattle;COMPLETE 已退休(retry_at_ms=terminalOutcomeNoRetryMs)的局不在内。先只取标量游标、再逐局读整行:
+// 等证据的局改了排期会重复列出),游标只用 AfterBattle;COMPLETE 已退休(retry_at_ms=terminalOutcomeNoRetryMs)的局不在内。
+// 排期没到的也不在内(2026-12-18,理由见 expiredInFlightSQL):能处置的局排期必已到(放行判据第 5 条),少列的只有正等下次取证的
+// AUTO 局与租约还没到期的局;前者有多少看 abort_wait_* 计数,单查一局用 ShowStrandedFormation。先只取标量游标、再逐局读整行:
 // 行本身解不开(formationUnreadable)的一局只标 formation_unreadable,不卡住整页(同 RecoverExpiredOutcomeLane);
 // 读库失败(连接、超时、ctx)让整页返回错误,入口回 retry,不把瞬时错误报成数据损坏。返回本页、下一页游标(到末尾为零值)
 // 与 TiDB 时刻。圈定范围与巡检计数 CountStrandedExpiredFormations 同一条 expiredInFlightSQL;计数只数其中 shape_invalid 一类,
@@ -317,9 +322,9 @@ func (s *Store) ListStrandedFormations(ctx context.Context, after ExpiredOutcome
 	}
 	// 圈定范围与巡检计数共用 expiredInFlightSQL(2026-11-06),两边口径一致。
 	// 只按 battle_id 翻页(2026-11-11):retry_at_ms 是调度字段,等证据的局每 30 秒被改一次排期,按它翻页时同一局会在后面的页
-	// 再列一次。battle_id 不变,翻页不重不漏;after.AfterRetryMs 不再使用。圈定范围(在途成局)很小,按主键排序的代价可以忽略。
+	// 再列一次。battle_id 不变,翻页不重不漏;after.AfterRetryMs 不再使用。圈定范围(排期已到、还没终局的在途成局)很小,按主键排序的代价可以忽略。
 	rows, err := s.DB.QueryContext(ctx, "SELECT f.retry_at_ms,f.battle_id FROM match_formation f WHERE "+expiredInFlightSQL+" AND f.battle_id>? ORDER BY f.battle_id LIMIT "+strconv.Itoa(limit),
-		terminalOutcomeNoRetryMs, stamp-terminalOutcomeGraceMs, after.AfterBattle)
+		stamp, stamp-terminalOutcomeGraceMs, after.AfterBattle)
 	if err != nil {
 		return nil, after, 0, err
 	}

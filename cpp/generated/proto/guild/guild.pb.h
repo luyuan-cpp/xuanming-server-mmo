@@ -1063,6 +1063,7 @@ enum GuildChangeKind : int {
   GUILD_CHANGE_KIND_WAR_BOUNTY_ACTIVATED = 18,
   GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED = 19,
   GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DELIVERED = 20,
+  GUILD_CHANGE_KIND_EMBLEM_UNLOCK_REFUNDING = 21,
   GuildChangeKind_INT_MIN_SENTINEL_DO_NOT_USE_ =
       ::std::numeric_limits<::int32_t>::min(),
   GuildChangeKind_INT_MAX_SENTINEL_DO_NOT_USE_ =
@@ -1073,11 +1074,11 @@ extern const uint32_t GuildChangeKind_internal_data_[];
 inline constexpr GuildChangeKind GuildChangeKind_MIN =
     static_cast<GuildChangeKind>(0);
 inline constexpr GuildChangeKind GuildChangeKind_MAX =
-    static_cast<GuildChangeKind>(20);
+    static_cast<GuildChangeKind>(21);
 [[nodiscard]] inline bool GuildChangeKind_IsValid(int value) {
-  return 0 <= value && value <= 20;
+  return 0 <= value && value <= 21;
 }
-inline constexpr int GuildChangeKind_ARRAYSIZE = 20 + 1;
+inline constexpr int GuildChangeKind_ARRAYSIZE = 21 + 1;
 [[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
 GuildChangeKind_descriptor();
 [[nodiscard]] inline auto ProtobufInternalGetEnumDescriptor(GuildChangeKind) {
@@ -1092,7 +1093,7 @@ template <typename T>
 }
 template <>
 [[nodiscard]] inline const ::std::string& GuildChangeKind_Name(GuildChangeKind value) {
-  return ::google::protobuf::internal::NameOfDenseEnum<GuildChangeKind_descriptor, 0, 20>(
+  return ::google::protobuf::internal::NameOfDenseEnum<GuildChangeKind_descriptor, 0, 21>(
       static_cast<int>(value));
 }
 [[nodiscard]] inline bool GuildChangeKind_Parse(

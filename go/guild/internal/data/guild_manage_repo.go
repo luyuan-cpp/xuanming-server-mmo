@@ -39,6 +39,7 @@ package data
 //     建状态行也在 RC 短事务里做(ensurePlayerStateRows)。进事务之外,**带复核谓词的点删之前还要先做完整主键 FOR UPDATE 点锁**(死锁复核 V2):
 //     这类 DELETE 不走 Point_Get 快路径,语句末尾并行锁 {行 key, PRIMARY key},会与别人的 Point_Get(先 PRIMARY key 后行 key)
 //     各持一半;撤回、申请事务内删本人过期行、申请后的惰性清理三处因此都先 sqlSelectApplicationExpire 点锁再带复核点删。
+//     (2026-12-22 订正:悲观事务里的单表 DELETE,TiDB 读到行就先锁行 key,不是「语句末尾并行锁」;点锁照旧保留,见 asset_store.go 文件头。)
 //     纯完整主键等值的 sqlDeleteApplication(无复核条件)本身就走快路径,不需要另加点锁。
 //     EXPLAIN 回归见 guild_lock_plan_mysql_test.go,并发回归见 guild_lock_order_mysql_test.go。
 //  3. **提交之后才失效缓存**(§6.4)。MySQL 是真相,失效失败不把已提交的写报成失败,
@@ -368,7 +369,7 @@ var (
 		Namespace: guildMetricNamespace,
 		Subsystem: "tx",
 		Name:      "deadlock_total",
-		Help:      "帮会写事务遇到死锁(MySQL 1213)或写冲突(TiDB 9007)并整体重跑的次数。稳态应接近 0;持续上升说明有事务违反了锁序。",
+		Help:      "Guild write transactions rerun in full after a deadlock (MySQL 1213) or write conflict (TiDB 9007), by op. Should stay near 0 in steady state; a steady rise means some transaction breaks the lock order.",
 		Labels:    []string{"op"},
 	})
 
@@ -376,7 +377,7 @@ var (
 		Namespace: guildMetricNamespace,
 		Subsystem: "tx",
 		Name:      "budget_exceeded_total",
-		Help:      "帮会写事务跑满子预算(默认 1500ms、disband 2500ms)被中止的次数。**不做内部重试**,对外回 GuildBusyRetry 由客户端重试。稳态应为 0;非 0 说明库慢或帮会行锁排队。",
+		Help:      "Guild write transactions aborted after using up their sub-budget (1500ms by default, 2500ms for disband), by op. No internal retry: GuildBusyRetry is returned and the client retries. Should be 0 in steady state; non-zero means the database is slow or guild row locks are queuing.",
 		Labels:    []string{"op"},
 	})
 
@@ -384,7 +385,7 @@ var (
 		Namespace: guildMetricNamespace,
 		Subsystem: "tx",
 		Name:      "lock_wait_timeout_total",
-		Help:      "帮会写事务锁等待超过 innodb_lock_wait_timeout 的次数。>0 说明有长事务占着同一帮的行锁。",
+		Help:      "Guild write transactions whose lock wait exceeded innodb_lock_wait_timeout, by op. Above 0 means a long transaction is holding the same guild's row locks.",
 		Labels:    []string{"op"},
 	})
 
@@ -392,7 +393,7 @@ var (
 		Namespace: guildMetricNamespace,
 		Subsystem: "cache",
 		Name:      "invalidate_failed_total",
-		Help:      "提交后缓存失效在同步尝试与后台有界重试之后仍然失败的次数。>0 意味着有玩家会读到最长 Cache.DefaultTTL 的陈旧快照。",
+		Help:      "Post-commit cache invalidations that still failed after the synchronous attempt and the bounded background retries, by op. Above 0 means some players read a stale snapshot for up to Cache.DefaultTTL.",
 		Labels:    []string{"op"},
 	})
 )
@@ -1277,7 +1278,7 @@ func (r *GuildRepo) SetMemberRole(ctx context.Context, guildID, actorID, targetI
 // 被踢者在本帮的未决捐献截止时间提前到 now(05 §5.20),让还没扣款的指令尽快中止、次数退回。
 // 事务边界:事务外先普通读目标是不是本帮成员(不是就直接答复,G4),是才建被踢者的状态行;单事务 op=kick,
 // 锁序 guild → guild_player_state(被踢者)→ guild_member(操作者与目标,主键升序逐行)→
-// guild_application(I3,主键升序逐行)→ guild_asset_op。
+// guild_application(I3,主键升序逐行)→ guild_asset_op → guild_war_garrison(被踢者的守旗阵槽位)。
 // 状态行锁(文件头 (c)):删成员行的事务必须与"别帮审批通过同一人"串行,否则删成员行留下的 uk 项与删申请
 // 会和对方的插成员 / 锁申请在 uk_guild_member(p) 与 guild_application(G2,p) 上成环。
 // 错误语义:同 SetMemberRole 的哨兵集合(不含 ErrOfficerLimit);建状态行遇锁冲突归一成 ErrWriteConflict。
@@ -1329,6 +1330,11 @@ func (r *GuildRepo) KickMember(ctx context.Context, guildID, actorID, targetID, 
 		// 与删成员行放在同一事务:两者要么都生效、要么都不生效。拆成提交后再补一条的话,
 		// 中间崩溃会留下"人已离帮、捐献仍按原截止等满 asset_op_deadline_seconds"的行。
 		if err := accelerateDonationDeadlines(ctx, tx, guildID, []uint64{targetID}, now); err != nil {
+			return err
+		}
+		// 守旗阵槽位与成员行同一事务删(docs/planning/guild-play-v2.md「四、漏洞分析」守旗阵快照一行):原先是提交之后另跑一条自动提交的删除、错误被丢弃,
+		// 失败时被踢的人照样替本帮守旗,他再入别帮登记时还会撞上 uk player_id。
+		if err := deleteGarrisonOfPlayerTx(ctx, tx, guildID, targetID); err != nil {
 			return err
 		}
 
@@ -1496,7 +1502,7 @@ func (r *GuildRepo) TransferLeader(ctx context.Context, guildID, actorID, target
 // 不变量:帮主不能退帮(必须先转让或解散),否则帮会会变成无主状态;
 // 退帮者在本帮的未决捐献截止时间提前到 now(05 §5.20)。
 // 事务边界:事务外先建本人的状态行;单事务 op=leave,锁序 guild → guild_player_state(本人)→ guild_member →
-// guild_application(I3,主键升序逐行)→ guild_asset_op。状态行锁的理由同 KickMember(文件头 (c)):
+// guild_application(I3,主键升序逐行)→ guild_asset_op → guild_war_garrison(本人的守旗阵槽位,理由同 KickMember)。状态行锁的理由同 KickMember(文件头 (c)):
 // 修复前"退帮删成员 + 删申请"与"别帮审批通过同一人"会在 uk_guild_member(p) 与 guild_application(G2,p) 上成环。
 // 错误语义:ErrGuildGone / ErrNotGuildMember / ErrLeaderCantLeave / ErrWriteConflict。
 // 幂等:重放得到 ErrNotGuildMember,logic 复核映射为 0 后按成功处理。
@@ -1537,6 +1543,9 @@ func (r *GuildRepo) LeaveGuild(ctx context.Context, guildID, playerID, now uint6
 			return fmt.Errorf("delete applications of leaving member %d: %w", playerID, err)
 		}
 		if err := accelerateDonationDeadlines(ctx, tx, guildID, []uint64{playerID}, now); err != nil {
+			return err
+		}
+		if err := deleteGarrisonOfPlayerTx(ctx, tx, guildID, playerID); err != nil {
 			return err
 		}
 
@@ -1761,10 +1770,10 @@ const purgeExpiredApplicationsPerApply = 10
 // 做法:普通读候选(不加锁)→ 按 player_id 升序**每行一个 RC 短事务**做主键点删,`expire_ms <= now` 复核
 // (候选读之后被本人刷新续期的行不删)。每个事务只在一行上取锁:聚簇记录,然后是它自己的二级项 ——
 // 修复后没有任何语句经 guild_application 的二级索引加锁,二级项不会有别的持锁者,所以它至多排队、不可能成环(取锁规则 R15)。
-// 旧写法 `DELETE … WHERE guild_id = ? AND expire_ms <= ? LIMIT 100` 可能被规划到 idx_guild_application_1 的
+// 旧写法 `DELETE … WHERE guild_id = ? AND expire_ms <= ? LIMIT 100` 可能被规划到 idx_guild_application_1(2026-12-22 已删)的
 // expire_ms 范围上,锁到别帮的过期行,与那一帮审批过期分支的"主键 → 二级"反序(审计 #3)。
 //
-// 为什么每行一个事务而不是自动提交(G-C2 管理域同形,文件头 (e)):删一行要动行、PRIMARY、idx_0、idx_1 四个 key,
+// 为什么每行一个事务而不是自动提交(G-C2 管理域同形,文件头 (e)):删一行要动行、PRIMARY、idx_0 三个 key,
 // 同一行也会被审批的拒绝 / 过期分支、退帮 / 被踢 / 解散的申请点删、本人申请的刷新(改 expire_ms)以悲观事务改动;
 // TiDB 下自动提交按乐观提交,可能先锁住 idx 项再在行 key 上撞到对方,对方提交时又要这条 idx 项 —— 只能等 TTL 打破。
 // MySQL 下锁集与顺序不变。为什么不是整批一个事务:一行一事务,持锁面始终只有一行,不必再论证多行之间的先后。

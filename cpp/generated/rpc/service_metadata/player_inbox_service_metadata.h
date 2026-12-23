@@ -18,3 +18,7 @@ constexpr uint32_t PlayerInboxEnqueueBattleSettlementIndex = 2;
 constexpr uint32_t PlayerInboxLookupBattleSettlementMessageId = 347;
 constexpr uint32_t PlayerInboxLookupBattleSettlementIndex = 3;
 #define PlayerInboxLookupBattleSettlementMethod  ::PlayerInbox_Stub::descriptor()->method(3)
+
+constexpr uint32_t PlayerInboxEnqueueCosmeticGiftCreditMessageId = 607;
+constexpr uint32_t PlayerInboxEnqueueCosmeticGiftCreditIndex = 4;
+#define PlayerInboxEnqueueCosmeticGiftCreditMethod  ::PlayerInbox_Stub::descriptor()->method(4)

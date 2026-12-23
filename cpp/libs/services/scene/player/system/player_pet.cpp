@@ -743,10 +743,10 @@ uint32_t PetSystem::BuildSkillBook(entt::entity player, uint64_t petId, ListSkil
 void PetSystem::UpgradeSkill(entt::entity player, const UpgradeSkillRequest& request, UpgradeSkillResponse& response) {
 	response.Clear();
 	const auto finish = [&](uint32_t tip) {
-		if (tip != 0) response.mutable_error_message()->set_id(tip);
+		if (tip != kSuccess) response.mutable_error_message()->set_id(tip);
 		if (const auto error = BuildSkillBook(player, request.pet_id(), *response.mutable_state()); error != kSuccess) {
 			response.clear_state();
-			if (tip == 0) response.mutable_error_message()->set_id(error);
+			if (tip == kSuccess) response.mutable_error_message()->set_id(error);
 		}
 	};
 	if (!tlsEcs.actorRegistry.valid(player)) { finish(kEntityIsNull); return; }
@@ -791,7 +791,7 @@ void PetSystem::UpgradeSkill(entt::entity player, const UpgradeSkillRequest& req
 	if (plan.steps < request.count()) response.set_stop_tip_id(stopTip);
 	PlayerLifecycleSystem::RequestKeyProgressSave(player, "pet_skill_upgraded");
 	PushList(player);
-	finish(0);
+	finish(kSuccess);
 }
 
 uint32_t PetSystem::CheckCanUnlockSkillFromBook(entt::entity player, uint64_t petId) {
@@ -1014,12 +1014,24 @@ uint32_t PetSystem::AutoAllocate(entt::entity player, uint64_t petId,
 		return kPetNotFound;
 	}
 
-	// 宝宝没有职业,只用 class_id=0 的通用方案
+	// 方案按宝宝种类取(Pet.auto_plan_id,须是宝宝池的行):法系种类配法系方案,不然推荐加点的宝宝法攻为 0。
+	// 种类没配(0)才退回 class_id=0 的宝宝池通用方案;配了却不是宝宝池的行是坏表,同样退回并记错误。
 	const AttributeAutoPlanTable* plan = nullptr;
-	for (const auto* row : AttributeAutoPlanTableManager::Instance().GetByClassId(0)) {
-		if (row->pool_id() == pool->id()) {
-			plan = row;
-			break;
+	if (const auto* species = PetRow(pet->pet_table_id()); species != nullptr && species->auto_plan_id() != 0) {
+		const auto* speciesPlan = AttributeAutoPlanTableManager::Instance().FindByIdSilent(species->auto_plan_id()).first;
+		if (speciesPlan != nullptr && speciesPlan->pool_id() == pool->id()) {
+			plan = speciesPlan;
+		} else {
+			LOG_ERROR << "[PlayerPet] Species auto plan is not a pet pool plan; using the generic plan: pet_table_id="
+					  << pet->pet_table_id() << " auto_plan_id=" << species->auto_plan_id();
+		}
+	}
+	if (plan == nullptr) {
+		for (const auto* row : AttributeAutoPlanTableManager::Instance().GetByClassId(0)) {
+			if (row->pool_id() == pool->id()) {
+				plan = row;
+				break;
+			}
 		}
 	}
 	if (plan == nullptr || plan->dimension_size() == 0) {

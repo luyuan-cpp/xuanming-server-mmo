@@ -22,7 +22,6 @@ import (
 	"guild/internal/war"
 	battlepb "proto/battle"
 	assetpb "proto/common/asset"
-	componentpb "proto/common/component"
 	rollbackpb "proto/common/rollback"
 	kafkapb "proto/contracts/kafka"
 	pb "proto/guild"
@@ -36,6 +35,7 @@ import (
 	tablepb "shared/generated/pb/table"
 	"shared/generated/table"
 	"shared/redisslot"
+	"shared/scenenode"
 	"shared/serviceauth"
 )
 
@@ -71,13 +71,21 @@ func (s *signedWarStarter) StartGuildWarBattle(ctx context.Context, in *matchpb.
 	return s.inner.StartGuildWarBattle(ctx, signed, opts...)
 }
 
+// GarrisonSnapshotSource 为守旗阵登记抓拍本人当前养成(生产实现 svc.GarrisonSnapshots:按玩家位置找到他所在的 scene 节点,
+// 调 SceneNodeGrpc/CaptureGarrisonSnapshot,只读)。tipID 非 0 是 scene 的业务拒绝;err 非 nil 是定位或 RPC 故障。
+type GarrisonSnapshotSource interface {
+	CaptureGarrisonSnapshot(ctx context.Context, playerID uint64) (snapshot *battlepb.BattlePlayerSnapshot, tipID uint32, err error)
+}
+
 // WarDeps 帮会全天帮战 V2 外部依赖，由 guild.go 经 WithWar 一次装配。
 type WarDeps struct {
-	Repo         *data.WarRepo
-	Loop         *assetop.Loop
-	OpIDs        IDMinter
-	BountyIDs    IDMinter
-	Match        WarBattleStarter
+	Repo      *data.WarRepo
+	Loop      *assetop.Loop
+	OpIDs     IDMinter
+	BountyIDs IDMinter
+	Match     WarBattleStarter
+	// Garrison 守旗阵登记的 scene 抓拍;复用资产通道的 scene 定位件,资产通道关着时为 nil,登记回 kGuildWarServiceBusy。
+	Garrison     GarrisonSnapshotSource
 	PlayerRedis  redis.UniversalClient
 	ControlRedis redis.UniversalClient
 	Now          func() time.Time
@@ -173,6 +181,15 @@ func (l *GuildLogic) readBattleLockID(ctx context.Context, playerID uint64) uint
 	return id
 }
 
+// warSceneConfigIDs 是帮战要分辨的地图:安全区主城与三座灵脉所在的图。
+func warSceneConfigIDs() []uint32 {
+	ids := []uint32{war.SafeZoneSceneConfigID}
+	for _, ley := range war.AllLeylines {
+		ids = append(ids, ley.SceneConfigID)
+	}
+	return ids
+}
+
 func (l *GuildLogic) resolvePlayerScene(ctx context.Context, zoneID uint32, playerID uint64) (online bool, sceneConfigID uint32, channelNo uint32, sceneID uint64) {
 	if l.war == nil || l.war.PlayerRedis == nil || playerID == 0 {
 		return false, 0, 0, 0
@@ -194,8 +211,9 @@ func (l *GuildLogic) resolvePlayerScene(ctx context.Context, zoneID uint32, play
 	if l.war.ControlRedis == nil || targetZone == 0 {
 		return online, 0, 0, sceneID
 	}
-	// 对照分线目录确定精确地图配置号与线号（覆盖 1 归元城 + 三座灵脉野外图 6/3/4）。
-	for _, confID := range []uint32{1, 6, 3, 4} {
+	// 对照分线目录确定精确地图配置号与线号:安全区主城加三座灵脉所在的野外图。灵脉图号取 war.AllLeylines,换图时跟着走
+	// (原先写死 1/6/3/4,灵脉 2026-12-15 起挪到别的图之后,野外直打在灵脉上被当成普通野外,不削旗也不记灵脉)。
+	for _, confID := range warSceneConfigIDs() {
 		dirKey := fmt.Sprintf("world_channel_directory:%s:%d", redisslot.ZoneControlTag(redisslot.ControlFamilySceneControl, targetZone), confID)
 		dirRaw, dirErr := l.war.ControlRedis.Get(ctx, dirKey).Bytes()
 		if dirErr != nil || len(dirRaw) == 0 {
@@ -343,7 +361,7 @@ func (l *GuildLogic) GetGuildWarOverview(ctx context.Context, _ *pb.GetGuildWarO
 		return nil, status.Errorf(codes.Internal, "get weekly progress: %v", err)
 	}
 	firstWin, _ := l.war.Repo.GetWeeklyProgress(ctx, guildID, 0)
-	myGarrison, _ := l.war.Repo.ListGarrison(ctx, guildID)
+	myGarrison, _ := l.war.Repo.ListGarrisonSlots(ctx, guildID)
 	rivals, _ := l.war.Repo.ListRivals(ctx, guildID, weekKey)
 	rivalSet := make(map[uint64]bool, len(rivals))
 	for _, rg := range rivals {
@@ -425,7 +443,7 @@ func (l *GuildLogic) GetGuildWarOverview(ctx context.Context, _ *pb.GetGuildWarO
 		}
 		gCount := uint32(0)
 		if lr.GetOwnerGuildId() != 0 {
-			if slots, sErr := l.war.Repo.ListGarrison(ctx, lr.GetOwnerGuildId()); sErr == nil {
+			if slots, sErr := l.war.Repo.ListGarrisonSlots(ctx, lr.GetOwnerGuildId()); sErr == nil {
 				gCount = uint32(len(slots))
 			}
 		}
@@ -759,13 +777,7 @@ func (l *GuildLogic) GetGuildWarOverview(ctx context.Context, _ *pb.GetGuildWarO
 	}
 	// 战报碑只下发那场约战本身,胜负文案由客户端按本地化模板渲染(localization-ui-text-system.md §8)。
 	lastFin, _ := l.war.Repo.GetLastFinishedFeud(ctx, guildID)
-	nextFeudAt := uint64(0)
-	if lastIssuedAt, _ := l.war.Repo.GetLastFeudIssuedAt(ctx, guildID); lastIssuedAt > 0 {
-		cand := lastIssuedAt + uint64(war.DefaultFeudCooldownSec)*1000
-		if cand > nowMs {
-			nextFeudAt = cand
-		}
-	}
+	nextFeudAt, _ := l.war.Repo.FeudCooldownEndsAt(ctx, guildID, war.DefaultFeudCooldownSec, nowMs)
 	activeFeudView, nextFeudAt := feudPanelOf(activeFeudRec, nowMs, nextFeudAt)
 
 	return &pb.GetGuildWarOverviewResponse{
@@ -855,67 +867,59 @@ func (l *GuildLogic) SetGuildWarStance(ctx context.Context, req *pb.SetGuildWarS
 
 // ── 3. RegisterGuildWarGarrison ──────────────────────────────────────────────
 
+// 守旗阵登记的三种操作(RegisterGuildWarGarrisonRequest.action)。客户端不会发出别的取值,也不会替别人登记,
+// 两者都按无权限拒绝,不另发提示码。
+const (
+	garrisonActionRegister = 1 // 登记 / 刷新本人
+	garrisonActionWithdraw = 2 // 下阵:本人,或帮主 / 长老撤下他人
+	garrisonActionPromote  = 3 // 帮主 / 长老把某人的槽位置顶
+)
+
+// maxGarrisonSnapshotBytes 是一份守旗阵快照载荷的硬上限。真实养成快照通常几 KiB,超出说明 scene 那边的数据异常:
+// 按故障拒绝,不让一份畸形快照撑大帮会库的行、match 的开局原件与建房请求(攻旗一局带三份)。
+const maxGarrisonSnapshotBytes = 64 << 10
+
 func (l *GuildLogic) RegisterGuildWarGarrison(ctx context.Context, req *pb.RegisterGuildWarGarrisonRequest) (*pb.RegisterGuildWarGarrisonResponse, error) {
-	playerID, guildID, guild, zoneID, tipID, err := l.requireWarMember(ctx)
+	playerID, guildID, _, zoneID, tipID, err := l.requireWarMember(ctx)
 	if err != nil {
 		return nil, err
 	}
 	if tipID != 0 {
 		return &pb.RegisterGuildWarGarrisonResponse{ErrorMessage: tipErr(tipID, "")}, nil
 	}
-	now := l.warNow()
-	nowMs := uint64(now.UnixMilli())
-	weekKey := l.warWeekKey(now)
-	rule := l.warRule()
-	maxSlots := war.DefaultGarrisonMaxSlots
-	cdSec := war.DefaultGarrisonRefreshCD
-	if rule != nil {
-		if rule.GetGarrisonMaxSlots() > 0 {
-			maxSlots = rule.GetGarrisonMaxSlots()
-		}
-		if rule.GetGarrisonRefreshCooldownSec() > 0 {
-			cdSec = rule.GetGarrisonRefreshCooldownSec()
-		}
+	targetPID := req.GetTargetPlayerId()
+	if targetPID == 0 {
+		targetPID = playerID
 	}
 
-	targetPID := playerID
-	withdraw := req.GetAction() == 2
-	if req.GetTargetPlayerId() != 0 && req.GetTargetPlayerId() != playerID {
-		// 只有帮主/长老能帮别人下阵。
-		var myRole uint32
-		for _, m := range guild.Members {
-			if m.PlayerID == playerID {
-				myRole = m.Role
-				break
-			}
+	var slots []*pb.GuildWarGarrisonRecord
+	var nextRefresh uint64
+	switch req.GetAction() {
+	case garrisonActionRegister:
+		// 只能登记自己:快照是本人此刻的养成。
+		if targetPID != playerID {
+			return &pb.RegisterGuildWarGarrisonResponse{ErrorMessage: tipErr(constants.ErrNoPermission, "")}, nil
 		}
-		if constants.Rank(myRole) < constants.RankOfficer {
-			return &pb.RegisterGuildWarGarrisonResponse{ErrorMessage: tipErr(constants.ErrRankTooLow, "")}, nil
+		var registerTip uint32
+		slots, nextRefresh, registerTip, err = l.registerOwnGarrison(ctx, guildID, playerID, zoneID)
+		if err == nil && registerTip != 0 {
+			return &pb.RegisterGuildWarGarrisonResponse{ErrorMessage: tipErr(registerTip, "")}, nil
 		}
-		targetPID = req.GetTargetPlayerId()
+	case garrisonActionWithdraw:
+		slots, err = l.war.Repo.WithdrawGarrison(ctx, guildID, playerID, targetPID)
+	case garrisonActionPromote:
+		slots, err = l.war.Repo.PromoteGarrison(ctx, guildID, playerID, targetPID)
+	default:
+		return &pb.RegisterGuildWarGarrisonResponse{ErrorMessage: tipErr(constants.ErrNoPermission, "")}, nil
 	}
-
-	// 查不到昵称就存空串:守旗列表与战斗里由客户端按玩家号补本地化占位(localization-ui-text-system.md §8)。
-	pName := l.resolveNames(ctx, []uint64{targetPID})[targetPID]
-	// 构造默认守旗快照（待玩家参战或快照刷新时自动携带真实属性，确保 0 秒随时可开打）。
-	snapBytes, _ := proto.Marshal(buildGarrisonSnapshot(targetPID, pName, 60, 1))
-	rec := &pb.GuildWarGarrisonRecord{
-		GuildId:         guildID,
-		PlayerId:        targetPID,
-		PlayerName:      pName,
-		Level:           60,
-		SnapshotPayload: snapBytes,
-	}
-	slots, nextRefresh, err := l.war.Repo.UpsertGarrison(ctx, guildID, targetPID, zoneID, weekKey, withdraw, rec, nowMs, maxSlots, cdSec)
 	switch {
 	case errors.Is(err, data.ErrWarGarrisonFull):
 		return &pb.RegisterGuildWarGarrisonResponse{ErrorMessage: tipErr(constants.ErrWarGarrisonFull, "")}, nil
 	case errors.Is(err, data.ErrWarGarrisonCooldown):
 		return &pb.RegisterGuildWarGarrisonResponse{ErrorMessage: tipErr(constants.ErrWarGarrisonCooldown, "")}, nil
-	case errors.Is(err, data.ErrNotGuildMember):
-		return &pb.RegisterGuildWarGarrisonResponse{ErrorMessage: tipErr(constants.ErrNotInGuild, "")}, nil
-	case err != nil:
-		return nil, status.Errorf(codes.Internal, "upsert garrison: %v", err)
+	}
+	if tip, mErr := l.mapWriteErr(ctx, playerID, guildID, guildID, err); mErr != nil || tip != nil {
+		return &pb.RegisterGuildWarGarrisonResponse{ErrorMessage: tip}, mErr
 	}
 	outSlots := make([]*pb.GuildWarGarrisonSlotView, 0, len(slots))
 	for _, s := range slots {
@@ -936,36 +940,80 @@ func (l *GuildLogic) RegisterGuildWarGarrison(ctx context.Context, req *pb.Regis
 	}, nil
 }
 
-func buildGarrisonSnapshot(playerID uint64, name string, level, classID uint32) *battlepb.BattlePlayerSnapshot {
-	if level == 0 {
-		level = 50
+// registerOwnGarrison 登记 / 刷新本人守旗阵(docs/planning/guild-play-v2-implementation-plan.md「守旗阵按成员真实养成登记」):
+// 冷却预读 → 在事务之外向 scene 抓拍本人此刻的养成(事务里不调 RPC)→ 校验快照 → 入库,锁内再判一次冷却。
+// 返回的 tip 非 0 是业务拒绝;err 是仓储错误,由调用方按 mapWriteErr 统一映射。
+func (l *GuildLogic) registerOwnGarrison(ctx context.Context, guildID, playerID uint64, zoneID uint32) ([]*pb.GuildWarGarrisonRecord, uint64, uint32, error) {
+	now := l.warNow()
+	nowMs := uint64(now.UnixMilli())
+	weekKey := l.warWeekKey(now)
+	maxSlots := war.DefaultGarrisonMaxSlots
+	cdSec := war.DefaultGarrisonRefreshCD
+	if rule := l.warRule(); rule != nil {
+		if rule.GetGarrisonMaxSlots() > 0 {
+			maxSlots = rule.GetGarrisonMaxSlots()
+		}
+		if rule.GetGarrisonRefreshCooldownSec() > 0 {
+			cdSec = rule.GetGarrisonRefreshCooldownSec()
+		}
 	}
-	if classID == 0 {
-		classID = 1
+	// 冷却先普通读一次:冷却中就不去 scene 抓拍(挡住连点)。事务里锁住个人帮战状态行之后再判,那一次才作数。
+	state, err := l.war.Repo.GetPlayerWarState(ctx, playerID, zoneID, weekKey)
+	if err != nil {
+		return nil, 0, 0, fmt.Errorf("read guild war state of player %d: %w", playerID, err)
 	}
-	hp := uint64(3200 + level*85)
-	mp := uint64(1200 + level*20)
-	return &battlepb.BattlePlayerSnapshot{
-		PlayerId:       playerID,
-		TeamIndex:      1,
-		PlayerName:     name,
-		Level:          level,
-		ClassId:        classID,
-		MaxHealth:      hp,
-		MaxMana:        mp,
-		PhysicalAttack: uint64(360 + level*14),
-		MagicAttack:    uint64(320 + level*12),
-		Defense:        uint64(220 + level*8),
-		AiControlled:   true,
-		BaseAttributes: &componentpb.BaseAttributesComp{
-			Health:     hp,
-			Mana:       mp,
-			Speed:      uint64(85 + level*2),
-			Strength:   uint64(120 + level*5),
-			Armor:      uint64(100 + level*4),
-			Resistance: uint64(90 + level*3),
-		},
+	if last := state.GetLastGarrisonRefreshMs(); last > 0 && nowMs < last+uint64(cdSec)*1000 {
+		return nil, 0, constants.ErrWarGarrisonCooldown, nil
 	}
+	if l.war.Garrison == nil {
+		return nil, 0, constants.ErrWarServiceBusy, nil
+	}
+	snap, sceneTip, err := l.war.Garrison.CaptureGarrisonSnapshot(ctx, playerID)
+	switch {
+	case scenenode.IsNoHolder(err):
+		// 此刻没有节点持有他(跨区落点在途、节点镜像还没同步):稍后重试,不算故障。
+		return nil, 0, constants.ErrBusyRetry, nil
+	case err != nil:
+		logx.WithContext(ctx).Errorf("[guild] garrison snapshot capture failed player=%d: %v", playerID, err)
+		return nil, 0, constants.ErrWarServiceBusy, nil
+	case sceneTip != 0:
+		return nil, 0, sceneTip, nil
+	}
+	rec, err := garrisonRecordOf(playerID, snap)
+	if err != nil {
+		logx.WithContext(ctx).Errorf("[guild] garrison snapshot from scene refused player=%d: %v", playerID, err)
+		return nil, 0, constants.ErrWarServiceBusy, nil
+	}
+	slots, nextRefresh, err := l.war.Repo.RegisterGarrison(ctx, guildID, playerID, zoneID, weekKey, rec, nowMs, maxSlots, cdSec)
+	return slots, nextRefresh, 0, err
+}
+
+// garrisonRecordOf 用 scene 抓拍的快照填守旗阵一行的展示列与载荷。快照必须是本人的、序列化后不超过 maxGarrisonSnapshotBytes;
+// 展示列(名字、等级、外观、首只出战灵宠)都取自快照,守旗列表里看到的就是开打时守方的样子。
+// 名字为空照存空串,客户端按玩家号补本地化占位(localization-ui-text-system.md §8)。
+func garrisonRecordOf(playerID uint64, snap *battlepb.BattlePlayerSnapshot) (*pb.GuildWarGarrisonRecord, error) {
+	if snap.GetPlayerId() != playerID {
+		return nil, fmt.Errorf("snapshot belongs to player %d", snap.GetPlayerId())
+	}
+	payload, err := proto.MarshalOptions{Deterministic: true}.Marshal(snap)
+	if err != nil {
+		return nil, fmt.Errorf("marshal snapshot: %w", err)
+	}
+	if len(payload) > maxGarrisonSnapshotBytes {
+		return nil, fmt.Errorf("snapshot is %d bytes, over the %d byte limit", len(payload), maxGarrisonSnapshotBytes)
+	}
+	rec := &pb.GuildWarGarrisonRecord{
+		PlayerId:        playerID,
+		PlayerName:      snap.GetPlayerName(),
+		Level:           snap.GetLevel(),
+		AppearanceId:    snap.GetAppearanceId(),
+		SnapshotPayload: payload,
+	}
+	if pets := snap.GetPets(); len(pets) > 0 {
+		rec.PetName = pets[0].GetPetName()
+		rec.PetTableId = pets[0].GetPetTableId()
+	}
+	return rec, nil
 }
 
 // ── 4. StartGuildWarBattle ───────────────────────────────────────────────────
@@ -1173,20 +1221,13 @@ func (l *GuildLogic) StartGuildWarBattle(ctx context.Context, req *pb.StartGuild
 		}
 		defenderGuildID = targetLeyline.GetOwnerGuildId()
 		if defenderGuildID != 0 {
-			slots, _ := l.war.Repo.ListGarrison(ctx, defenderGuildID)
-			for _, s := range slots {
-				if len(s.GetSnapshotPayload()) > 0 {
-					snap := &battlepb.BattlePlayerSnapshot{}
-					if proto.Unmarshal(s.GetSnapshotPayload(), snap) == nil && snap.GetPlayerId() != 0 && snap.GetPlayerId() != playerID {
-						snap.TeamIndex = 1
-						snap.AiControlled = true
-						aiSnapshots = append(aiSnapshots, snap)
-						if len(aiSnapshots) >= 3 {
-							break
-						}
-					}
-				}
+			defenders, gErr := l.garrisonDefenders(ctx, defenderGuildID, playerID)
+			if gErr != nil {
+				// 读不到守旗阵就不开局:换成灵脉守卫开局,等于让进攻方打一场比守旗阵弱的仗去削别人的旗。
+				logx.WithContext(ctx).Errorf("[guild] StartGuildWarBattle read garrison of guild %d failed: %v", defenderGuildID, gErr)
+				return &pb.StartGuildWarBattleResponse{ErrorMessage: tipErr(constants.ErrWarServiceBusy, "")}, nil
 			}
+			aiSnapshots = defenders
 		}
 		if len(aiSnapshots) == 0 {
 			// 无主灵脉或敌帮未登记守旗阵:换成该灵脉的守卫副本模板开局,守方是模板里的镇守使怪物(保证 365 天 0 秒可开打)。
@@ -1300,6 +1341,38 @@ func (l *GuildLogic) StartGuildWarBattle(ctx context.Context, req *pb.StartGuild
 		BattleId:      resp.GetBattleId(),
 		WarBattleKind: warKind,
 	}, nil
+}
+
+// garrisonDefendersPerSiege 是一局攻旗里守旗阵出场的人数上限:按槽号取最前面的几名。
+const garrisonDefendersPerSiege = 3
+
+// garrisonDefenders 按槽号顺序取防守帮守旗阵里最前面的至多 garrisonDefendersPerSiege 份托管快照。
+// 读库失败返回错误;解不开的载荷只记日志、跳过,由后面的槽位补上(那名成员重新登记即可)。
+// 发起人本人不当守方:他与防守帮不同帮(调用方已判),只有守旗槽没随离帮删掉这种不该出现的数据才会撞上。
+func (l *GuildLogic) garrisonDefenders(ctx context.Context, defenderGuildID, attackerID uint64) ([]*battlepb.BattlePlayerSnapshot, error) {
+	rows, err := l.war.Repo.ListGarrisonSnapshots(ctx, defenderGuildID)
+	if err != nil {
+		return nil, err
+	}
+	defenders := make([]*battlepb.BattlePlayerSnapshot, 0, garrisonDefendersPerSiege)
+	for _, row := range rows {
+		snap := &battlepb.BattlePlayerSnapshot{}
+		if uErr := proto.Unmarshal(row.GetSnapshotPayload(), snap); uErr != nil || snap.GetPlayerId() != row.GetPlayerId() || snap.GetPlayerId() == 0 {
+			logx.WithContext(ctx).Errorf("[guild] garrison snapshot of guild %d slot %d player %d is unusable; skipped: %v",
+				defenderGuildID, row.GetSlotIndex(), row.GetPlayerId(), uErr)
+			continue
+		}
+		if snap.GetPlayerId() == attackerID {
+			continue
+		}
+		snap.TeamIndex = 1
+		snap.AiControlled = true
+		defenders = append(defenders, snap)
+		if len(defenders) == garrisonDefendersPerSiege {
+			break
+		}
+	}
+	return defenders, nil
 }
 
 // ── 5. ClaimGuildWarMilestone ────────────────────────────────────────────────
@@ -2021,6 +2094,12 @@ func (l *GuildLogic) IssueGuildWarFeud(ctx context.Context, req *pb.IssueGuildWa
 	}
 	if errors.Is(err, data.ErrWarFeudCooldown) {
 		return &pb.IssueGuildWarFeudResponse{ErrorMessage: tipErr(constants.ErrWarFeudCooldown, "")}, nil
+	}
+	if errors.Is(err, data.ErrGuildGone) { // 两帮之一刚解散
+		return &pb.IssueGuildWarFeudResponse{ErrorMessage: tipErr(constants.ErrWarFeudInvalidTarget, "")}, nil
+	}
+	if errors.Is(err, data.ErrWriteConflict) {
+		return &pb.IssueGuildWarFeudResponse{ErrorMessage: tipErr(constants.ErrBusyRetry, "")}, nil
 	}
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "issue guild war feud: %v", err)
@@ -2835,6 +2914,8 @@ const (
 	warBountyTerminalRetention = 30 * 24 * time.Hour
 	// warBountyPurgeBatch:一轮最多删多少行(与到期收尾同一节拍,约每分钟一轮;没删完的下一轮接着删)。
 	warBountyPurgeBatch = 200
+	// warSettledRowPurgeBatch:一轮在每张结算去重表里最多删多少行。
+	warSettledRowPurgeBatch = 200
 )
 
 // purgeTerminalGuildWarBounties 删一批到期已超保留期的终态追杀令。只是清理:失败只记日志,不 Hold 排空(没删的行原样留着,
@@ -2857,6 +2938,20 @@ func (l *GuildLogic) purgeTerminalGuildWarBounties(ctx context.Context) {
 	}
 	if deleted > 0 {
 		logx.Infof("[GuildWar] purged %d terminal bounties that expired before %d", deleted, nowMs-retentionMs)
+	}
+}
+
+// purgeSettledWarRows 删一批过了保留期的结算去重行:帮战对局、生死状恩怨墙的入账闸门。只是清理:失败只记日志,不 Hold 排空。
+func (l *GuildLogic) purgeSettledWarRows(ctx context.Context) {
+	if l.war == nil || l.war.Repo == nil {
+		return
+	}
+	deleted, err := l.war.Repo.PurgeSettledRows(ctx, uint64(l.warNow().UnixMilli()), warSettledRowPurgeBatch)
+	if err != nil && ctx.Err() == nil {
+		logx.Errorf("[GuildWar] purge settled result rows failed after deleting %d, will retry next round: %v", deleted, err)
+	}
+	if deleted > 0 {
+		logx.Infof("[GuildWar] purged %d settled result rows past retention", deleted)
 	}
 }
 

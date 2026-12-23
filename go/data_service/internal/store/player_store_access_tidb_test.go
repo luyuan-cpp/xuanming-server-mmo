@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"testing"
 	"time"
 
@@ -310,4 +311,41 @@ func TestTiDBReadPlayerDisplays(t *testing.T) {
 
 	_, err = s.ReadPlayerDisplays(ctx, make([]uint64, PlayerDisplayBatchLimit+1))
 	require.Error(t, err)
+}
+
+// 聊天的档案:账号那一半来自目录,等级来自存档库。存档库读不到时等级留空,账号那一半照样给。
+func TestTiDBChatProfileOfPlayer(t *testing.T) {
+	s, db := accountDirectoryTiDB(t)
+	storage, schema := initialPlayerSchemaForTest(t, s)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	role := directRoleForTest(t, s, ctx, 3206)
+
+	profile, err := s.ChatProfileOfPlayer(ctx, role.PlayerId)
+	require.NoError(t, err)
+	require.NotNil(t, profile.PlayerLevel, "还没存过盘是 0 级,不是没读到")
+	require.Zero(t, profile.GetPlayerLevel())
+
+	character, err := proto.Marshal(&databasepb.PlayerDatabase{LevelComponent: &componentpb.LevelComp{Level: 42}})
+	require.NoError(t, err)
+	_, err = db.Exec("INSERT INTO `"+schema+"`.`player_store` (player_id,kind,owner_epoch,save_seq,schema_gen,holder_instance,released,payload) VALUES (?,?,1,2,?,?,0,?)",
+		role.PlayerId, int32(storepb.PlayerStoreKind_PLAYER_STORE_KIND_CHARACTER), persistschema.Gen, []byte{}, character)
+	require.NoError(t, err)
+	profile, err = s.ChatProfileOfPlayer(ctx, role.PlayerId)
+	require.NoError(t, err)
+	require.EqualValues(t, 42, profile.GetPlayerLevel())
+	createdMs := profile.GetAccountCreatedMs()
+	require.NotZero(t, createdMs)
+
+	healthy := s.stores
+	t.Cleanup(func() { s.stores = healthy })
+	s.stores = fakeStorePools(t, nil, map[uint32]error{storage: errors.New("storage down")})
+	profile, err = s.ChatProfileOfPlayer(ctx, role.PlayerId)
+	require.NoError(t, err)
+	require.Nil(t, profile.PlayerLevel, "读不到不能当成 0 级")
+	require.Equal(t, createdMs, profile.GetAccountCreatedMs())
+
+	missing, err := s.ChatProfileOfPlayer(ctx, 987654321)
+	require.NoError(t, err)
+	require.False(t, missing.GetFound())
 }

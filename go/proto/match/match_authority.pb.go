@@ -1491,7 +1491,7 @@ type MatchFormationRecord struct {
 	ReleaseTrack string `protobuf:"bytes,23,opt,name=release_track,json=releaseTrack,proto3" json:"release_track,omitempty"`
 	// 论剑排位在成局提交点冻结的完整 RankedMatchContext(赛季/规则版本/规模/指纹/全员预设);非排位为空。
 	RankedContext []byte `protobuf:"bytes,24,opt,name=ranked_context,json=rankedContext,proto3" json:"ranked_context,omitempty"`
-	// 论剑排位赛季编号(索引列,供换季排空查询本季已接纳对局;非排位为 0)。
+	// 论剑排位赛季编号;非排位为 0。本季还有没有没了结的局查 match_ranked_unsettled,不按它扫本表:对局行只增不删。
 	RankedSeasonId uint32 `protobuf:"varint,25,opt,name=ranked_season_id,json=rankedSeasonId,proto3" json:"ranked_season_id,omitempty"`
 	// 锦标赛 V2 在成局提交点冻结的 TournamentBattleContext(BO3 局分与五行灵脉);非锦标赛为空。
 	TournamentContext []byte `protobuf:"bytes,26,opt,name=tournament_context,json=tournamentContext,proto3" json:"tournament_context,omitempty"`
@@ -2359,6 +2359,8 @@ func (x *MatchBattleCompletionRecord) GetNextRetryMs() uint64 {
 
 // 与整局原件同一事务登记；稳定身份为battle_id+player_id，行一直保留作收据。
 // 落到终态(dispatch_state 2/3)时同一条语句清空settlement_proto，只留payload_digest(2026-12-09容量审计「外围表清理」)。
+// 第一条索引给终局发件箱按到期先后取行。inbox_state 排在时间前面(2026-12-22):还没入箱的(0)与已入箱等玩家上线的(PENDING)
+// 各成一段,离线玩家攒下的等待行再多,首投那一页也不用先翻过它们(docs/design/horizontal-scale-logical-db.md §8.7)。
 // 第二条索引给过户的挂起判定按玩家找在途的个人结算(match RoleFencePending,2026-12-07);缺了就在冻结事务里全表扫描。
 type MatchBattleSettlementSourceRecord struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
@@ -3130,24 +3132,32 @@ func (x *MatchBattleScriptLoadoutRecord) GetUpdatedMs() uint64 {
 
 // 赛季周期与可恢复换季状态机(单赛季一行)。
 type MatchRankedSeasonRecord struct {
-	state               protoimpl.MessageState `protogen:"open.v1"`
-	SeasonId            uint32                 `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
-	SeasonKey           string                 `protobuf:"bytes,2,opt,name=season_key,json=seasonKey,proto3" json:"season_key,omitempty"`                 // 如 "s1"
-	RankGeneration      uint64                 `protobuf:"varint,4,opt,name=rank_generation,json=rankGeneration,proto3" json:"rank_generation,omitempty"` // 排行榜 generation(=season_id)
-	SourceEpoch         uint64                 `protobuf:"varint,5,opt,name=source_epoch,json=sourceEpoch,proto3" json:"source_epoch,omitempty"`          // match_rank_source / match_rank_outbox 的 source_epoch(=season_id)
-	RuleVersion         uint32                 `protobuf:"varint,6,opt,name=rule_version,json=ruleVersion,proto3" json:"rule_version,omitempty"`
-	State               uint32                 `protobuf:"varint,7,opt,name=state,proto3" json:"state,omitempty"`                                      // RankedSeasonState: 1 ACTIVE / 2 SETTLING / 3 CLOSED
-	RolloverStage       uint32                 `protobuf:"varint,8,opt,name=rollover_stage,json=rolloverStage,proto3" json:"rollover_stage,omitempty"` // 0 NONE / 1 ADMISSION_STOPPED / 2 FORMATIONS_DRAINED / 3 RATINGS_DRAINED / 4 RANK_STOPPED / 5 RANK_DRAINED / 6 BOARD_SEALED / 7 HONORS_SNAPSHOT / 8 DONE
-	StartMs             uint64                 `protobuf:"varint,9,opt,name=start_ms,json=startMs,proto3" json:"start_ms,omitempty"`                   // [start_ms, end_ms) 左闭右开 UTC 毫秒
-	EndMs               uint64                 `protobuf:"varint,10,opt,name=end_ms,json=endMs,proto3" json:"end_ms,omitempty"`
-	RankBoardId         uint64                 `protobuf:"varint,11,opt,name=rank_board_id,json=rankBoardId,proto3" json:"rank_board_id,omitempty"`
-	ExpectedRankCursor  uint64                 `protobuf:"varint,12,opt,name=expected_rank_cursor,json=expectedRankCursor,proto3" json:"expected_rank_cursor,omitempty"` // StopRankSource 返回的本季各片游标之和
-	ChampionPlayerId    uint64                 `protobuf:"varint,13,opt,name=champion_player_id,json=championPlayerId,proto3" json:"champion_player_id,omitempty"`       // 封榜第 1 且终分达到无双的玩家;空缺为 0
-	ChampionName        string                 `protobuf:"bytes,14,opt,name=champion_name,json=championName,proto3" json:"champion_name,omitempty"`
-	ChampionRatingCenti int64                  `protobuf:"varint,15,opt,name=champion_rating_centi,json=championRatingCenti,proto3" json:"champion_rating_centi,omitempty"`
-	UpdatedMs           uint64                 `protobuf:"varint,16,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	SeasonId       uint32                 `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
+	SeasonKey      string                 `protobuf:"bytes,2,opt,name=season_key,json=seasonKey,proto3" json:"season_key,omitempty"`                 // 如 "s1"
+	RankGeneration uint64                 `protobuf:"varint,4,opt,name=rank_generation,json=rankGeneration,proto3" json:"rank_generation,omitempty"` // 排行榜 generation(=season_id)
+	SourceEpoch    uint64                 `protobuf:"varint,5,opt,name=source_epoch,json=sourceEpoch,proto3" json:"source_epoch,omitempty"`          // match_rank_source / match_rank_outbox 的 source_epoch(=season_id)
+	RuleVersion    uint32                 `protobuf:"varint,6,opt,name=rule_version,json=ruleVersion,proto3" json:"rule_version,omitempty"`
+	State          uint32                 `protobuf:"varint,7,opt,name=state,proto3" json:"state,omitempty"` // RankedSeasonState: 1 ACTIVE / 2 SETTLING / 3 CLOSED
+	// 换季做到哪一步,值是已经做完的事(go/match/internal/authority/ranked_rollover.go):
+	// 停排段 1 ADMISSION_STOPPED / 2 BATTLES_SETTLED / 3 RANK_STOPPED / 4 RANK_DRAINED / 5 BOARD_SEALED / 6 NEXT_SEASON_OPENED;
+	// 收尾段(新赛季已经开着,后台分批做)7 STANDINGS_KEYED / 8 HONORS_GRANTED / 9 DONE(同时 state=CLOSED)。0 = 还没开始。
+	RolloverStage       uint32 `protobuf:"varint,8,opt,name=rollover_stage,json=rolloverStage,proto3" json:"rollover_stage,omitempty"`
+	StartMs             uint64 `protobuf:"varint,9,opt,name=start_ms,json=startMs,proto3" json:"start_ms,omitempty"` // [start_ms, end_ms) 左闭右开 UTC 毫秒
+	EndMs               uint64 `protobuf:"varint,10,opt,name=end_ms,json=endMs,proto3" json:"end_ms,omitempty"`
+	RankBoardId         uint64 `protobuf:"varint,11,opt,name=rank_board_id,json=rankBoardId,proto3" json:"rank_board_id,omitempty"`
+	ExpectedRankCursor  uint64 `protobuf:"varint,12,opt,name=expected_rank_cursor,json=expectedRankCursor,proto3" json:"expected_rank_cursor,omitempty"` // StopRankSource 返回的本季各片游标之和
+	ChampionPlayerId    uint64 `protobuf:"varint,13,opt,name=champion_player_id,json=championPlayerId,proto3" json:"champion_player_id,omitempty"`       // 最终名次第 1 且终分达到无双的玩家;空缺为 0
+	ChampionName        string `protobuf:"bytes,14,opt,name=champion_name,json=championName,proto3" json:"champion_name,omitempty"`
+	ChampionRatingCenti int64  `protobuf:"varint,15,opt,name=champion_rating_centi,json=championRatingCenti,proto3" json:"champion_rating_centi,omitempty"`
+	UpdatedMs           uint64 `protobuf:"varint,16,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
+	// 收尾段当前这一步翻到哪一行,与那一批的改动同事务推进,换步清零:排名次 (0, 玩家 ID)、发荣誉 (standing_key, 玩家 ID)、
+	// 释放名局引用 (build_key_high, build_key_low)。
+	RolloverCursorHigh uint64 `protobuf:"varint,17,opt,name=rollover_cursor_high,json=rolloverCursorHigh,proto3" json:"rollover_cursor_high,omitempty"`
+	RolloverCursorLow  uint64 `protobuf:"varint,18,opt,name=rollover_cursor_low,json=rolloverCursorLow,proto3" json:"rollover_cursor_low,omitempty"`
+	RankedPlayerCount  uint64 `protobuf:"varint,19,opt,name=ranked_player_count,json=rankedPlayerCount,proto3" json:"ranked_player_count,omitempty"` // 最终名次已经发到第几名;收尾完成后就是本季上榜人数
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *MatchRankedSeasonRecord) Reset() {
@@ -3285,12 +3295,194 @@ func (x *MatchRankedSeasonRecord) GetUpdatedMs() uint64 {
 	return 0
 }
 
+func (x *MatchRankedSeasonRecord) GetRolloverCursorHigh() uint64 {
+	if x != nil {
+		return x.RolloverCursorHigh
+	}
+	return 0
+}
+
+func (x *MatchRankedSeasonRecord) GetRolloverCursorLow() uint64 {
+	if x != nil {
+		return x.RolloverCursorLow
+	}
+	return 0
+}
+
+func (x *MatchRankedSeasonRecord) GetRankedPlayerCount() uint64 {
+	if x != nil {
+		return x.RankedPlayerCount
+	}
+	return 0
+}
+
+// 本季还没了结的排位局,一局一行:成局时与对局行同事务插入;作废、发房前失败时删掉;评分入账时写进本局的名局流派汇总
+// (没有可汇总的就直接删),并进 match_ranked_featured_build 之后再删。换季要等本季一行不剩,读的行数只随在途对局数,不随历史。
+// 主键是打散的对局 ID,写入均匀(go/match/internal/authority/table_placement.go 预切)。
+type MatchRankedUnsettledRecord struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	BattleId       uint64                 `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
+	SeasonId       uint32                 `protobuf:"varint,2,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
+	FeaturedBuilds []byte                 `protobuf:"bytes,3,opt,name=featured_builds,json=featuredBuilds,proto3" json:"featured_builds,omitempty"` // 确定性序列化 MatchRankedFeaturedBuildList;评分入账以前为空
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *MatchRankedUnsettledRecord) Reset() {
+	*x = MatchRankedUnsettledRecord{}
+	mi := &file_proto_match_match_authority_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MatchRankedUnsettledRecord) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MatchRankedUnsettledRecord) ProtoMessage() {}
+
+func (x *MatchRankedUnsettledRecord) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_authority_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MatchRankedUnsettledRecord.ProtoReflect.Descriptor instead.
+func (*MatchRankedUnsettledRecord) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *MatchRankedUnsettledRecord) GetBattleId() uint64 {
+	if x != nil {
+		return x.BattleId
+	}
+	return 0
+}
+
+func (x *MatchRankedUnsettledRecord) GetSeasonId() uint32 {
+	if x != nil {
+		return x.SeasonId
+	}
+	return 0
+}
+
+func (x *MatchRankedUnsettledRecord) GetFeaturedBuilds() []byte {
+	if x != nil {
+		return x.FeaturedBuilds
+	}
+	return nil
+}
+
+type MatchRankedFeaturedBuildList struct {
+	state         protoimpl.MessageState            `protogen:"open.v1"`
+	Builds        []*MatchRankedFeaturedBuildRecord `protobuf:"bytes,1,rep,name=builds,proto3" json:"builds,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MatchRankedFeaturedBuildList) Reset() {
+	*x = MatchRankedFeaturedBuildList{}
+	mi := &file_proto_match_match_authority_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MatchRankedFeaturedBuildList) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MatchRankedFeaturedBuildList) ProtoMessage() {}
+
+func (x *MatchRankedFeaturedBuildList) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_authority_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MatchRankedFeaturedBuildList.ProtoReflect.Descriptor instead.
+func (*MatchRankedFeaturedBuildList) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *MatchRankedFeaturedBuildList) GetBuilds() []*MatchRankedFeaturedBuildRecord {
+	if x != nil {
+		return x.Builds
+	}
+	return nil
+}
+
+// 排位成局闸:256 条,成局锁对局 ID 取模的那一条、核对本季没停招再提交;停招一次改全部条,要等在途的成局提交完才改得到。
+// 停招提交之后不会再有旧季的局冒出来,「本季还有没有没了结的局」才查得准。条号打头,按条号预切成 16 段(table_placement.go)。
+type MatchRankedAdmissionGateRecord struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	StripeId       uint32                 `protobuf:"varint,1,opt,name=stripe_id,json=stripeId,proto3" json:"stripe_id,omitempty"`
+	ClosedSeasonId uint32                 `protobuf:"varint,2,opt,name=closed_season_id,json=closedSeasonId,proto3" json:"closed_season_id,omitempty"` // 已停招的最大赛季编号;不大于它的赛季不能再成局
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *MatchRankedAdmissionGateRecord) Reset() {
+	*x = MatchRankedAdmissionGateRecord{}
+	mi := &file_proto_match_match_authority_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MatchRankedAdmissionGateRecord) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MatchRankedAdmissionGateRecord) ProtoMessage() {}
+
+func (x *MatchRankedAdmissionGateRecord) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_authority_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MatchRankedAdmissionGateRecord.ProtoReflect.Descriptor instead.
+func (*MatchRankedAdmissionGateRecord) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *MatchRankedAdmissionGateRecord) GetStripeId() uint32 {
+	if x != nil {
+		return x.StripeId
+	}
+	return 0
+}
+
+func (x *MatchRankedAdmissionGateRecord) GetClosedSeasonId() uint32 {
+	if x != nil {
+		return x.ClosedSeasonId
+	}
+	return 0
+}
+
 // 玩家排位默认预设与展示权益佩戴偏好。
 type MatchRankedPlayerPrefsRecord struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	PlayerId          uint64                 `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
 	CharacterPresetId uint32                 `protobuf:"varint,2,opt,name=character_preset_id,json=characterPresetId,proto3" json:"character_preset_id,omitempty"` // 默认 101 破阵
-	PetPresetId       uint32                 `protobuf:"varint,3,opt,name=pet_preset_id,json=petPresetId,proto3" json:"pet_preset_id,omitempty"`                   // 默认 203 护主
+	PetPresetId       uint32                 `protobuf:"varint,3,opt,name=pet_preset_id,json=petPresetId,proto3" json:"pet_preset_id,omitempty"`                   // 默认 201 破甲（RankedRule.default_pet_preset_id）
 	RuleVersion       uint32                 `protobuf:"varint,4,opt,name=rule_version,json=ruleVersion,proto3" json:"rule_version,omitempty"`
 	CosmeticLoadout   []byte                 `protobuf:"bytes,5,opt,name=cosmetic_loadout,json=cosmeticLoadout,proto3" json:"cosmetic_loadout,omitempty"` // 确定性序列化 RankedCosmeticLoadout
 	UpdatedMs         uint64                 `protobuf:"varint,6,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
@@ -3300,7 +3492,7 @@ type MatchRankedPlayerPrefsRecord struct {
 
 func (x *MatchRankedPlayerPrefsRecord) Reset() {
 	*x = MatchRankedPlayerPrefsRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[29]
+	mi := &file_proto_match_match_authority_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3312,7 +3504,7 @@ func (x *MatchRankedPlayerPrefsRecord) String() string {
 func (*MatchRankedPlayerPrefsRecord) ProtoMessage() {}
 
 func (x *MatchRankedPlayerPrefsRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[29]
+	mi := &file_proto_match_match_authority_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3325,7 +3517,7 @@ func (x *MatchRankedPlayerPrefsRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchRankedPlayerPrefsRecord.ProtoReflect.Descriptor instead.
 func (*MatchRankedPlayerPrefsRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{29}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *MatchRankedPlayerPrefsRecord) GetPlayerId() uint64 {
@@ -3370,7 +3562,8 @@ func (x *MatchRankedPlayerPrefsRecord) GetUpdatedMs() uint64 {
 	return 0
 }
 
-// 玩家单赛季进度(亮段/有效场次/胜负平/最高段位/封榜名次)。跨季新季不继承本表行,Elo 仍在 match_rating 继承。
+// 玩家单赛季进度(亮段/有效场次/胜负平/最高段位/最终名次)。跨季新季不继承本表行,Elo 仍在 match_rating 继承。
+// 第二条索引给换季发荣誉时按名次顺读:赛季进行中 standing_key 恒为 0,打一局不用改这条索引。
 type MatchRankedPlayerSeasonRecord struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	SeasonId         uint32                 `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
@@ -3390,13 +3583,15 @@ type MatchRankedPlayerSeasonRecord struct {
 	UpdatedMs        uint64                 `protobuf:"varint,15,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
 	CurrentWinStreak uint32                 `protobuf:"varint,16,opt,name=current_win_streak,json=currentWinStreak,proto3" json:"current_win_streak,omitempty"`
 	BestWinStreak    uint32                 `protobuf:"varint,17,opt,name=best_win_streak,json=bestWinStreak,proto3" json:"best_win_streak,omitempty"`
+	RankAchievedMs   uint64                 `protobuf:"varint,18,opt,name=rank_achieved_ms,json=rankAchievedMs,proto3" json:"rank_achieved_ms,omitempty"` // 当前分数的达成时刻(首次亮段记亮段时刻),与投榜的 achieved_ms 同值;同分先达成者名次靠前
+	StandingKey      uint64                 `protobuf:"varint,19,opt,name=standing_key,json=standingKey,proto3" json:"standing_key,omitempty"`            // 名次排序键,越小名次越前;换季时才算出来(rankedStandingKey),没亮过段的一直是 0
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
 
 func (x *MatchRankedPlayerSeasonRecord) Reset() {
 	*x = MatchRankedPlayerSeasonRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[30]
+	mi := &file_proto_match_match_authority_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3408,7 +3603,7 @@ func (x *MatchRankedPlayerSeasonRecord) String() string {
 func (*MatchRankedPlayerSeasonRecord) ProtoMessage() {}
 
 func (x *MatchRankedPlayerSeasonRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[30]
+	mi := &file_proto_match_match_authority_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3421,7 +3616,7 @@ func (x *MatchRankedPlayerSeasonRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchRankedPlayerSeasonRecord.ProtoReflect.Descriptor instead.
 func (*MatchRankedPlayerSeasonRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{30}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *MatchRankedPlayerSeasonRecord) GetSeasonId() uint32 {
@@ -3543,6 +3738,20 @@ func (x *MatchRankedPlayerSeasonRecord) GetBestWinStreak() uint32 {
 	return 0
 }
 
+func (x *MatchRankedPlayerSeasonRecord) GetRankAchievedMs() uint64 {
+	if x != nil {
+		return x.RankAchievedMs
+	}
+	return 0
+}
+
+func (x *MatchRankedPlayerSeasonRecord) GetStandingKey() uint64 {
+	if x != nil {
+		return x.StandingKey
+	}
+	return 0
+}
+
 // 玩家排位展示权益账(主键去重,跨季永久留存)。
 type MatchRankedRewardRecord struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -3558,7 +3767,7 @@ type MatchRankedRewardRecord struct {
 
 func (x *MatchRankedRewardRecord) Reset() {
 	*x = MatchRankedRewardRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[31]
+	mi := &file_proto_match_match_authority_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3570,7 +3779,7 @@ func (x *MatchRankedRewardRecord) String() string {
 func (*MatchRankedRewardRecord) ProtoMessage() {}
 
 func (x *MatchRankedRewardRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[31]
+	mi := &file_proto_match_match_authority_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3583,7 +3792,7 @@ func (x *MatchRankedRewardRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchRankedRewardRecord.ProtoReflect.Descriptor instead.
 func (*MatchRankedRewardRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{31}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *MatchRankedRewardRecord) GetPlayerId() uint64 {
@@ -3629,6 +3838,7 @@ func (x *MatchRankedRewardRecord) GetGrantedAtMs() uint64 {
 }
 
 // 单局排位权威结算摘要(与 ApplyRating / commitAbortTx 同一事务提交,供结算屏与重登查询)。
+// 只有刚打完的那一局有人读:本人下一局入账时顺手删他 30 天前的(ranked.go 的 trimRankedBattlesTx)。
 type MatchRankedBattleRecord struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	BattleId      uint64                 `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
@@ -3642,7 +3852,7 @@ type MatchRankedBattleRecord struct {
 
 func (x *MatchRankedBattleRecord) Reset() {
 	*x = MatchRankedBattleRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[32]
+	mi := &file_proto_match_match_authority_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3654,7 +3864,7 @@ func (x *MatchRankedBattleRecord) String() string {
 func (*MatchRankedBattleRecord) ProtoMessage() {}
 
 func (x *MatchRankedBattleRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[32]
+	mi := &file_proto_match_match_authority_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3667,7 +3877,7 @@ func (x *MatchRankedBattleRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchRankedBattleRecord.ProtoReflect.Descriptor instead.
 func (*MatchRankedBattleRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{32}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *MatchRankedBattleRecord) GetBattleId() uint64 {
@@ -3707,24 +3917,25 @@ func (x *MatchRankedBattleRecord) GetSummary() []byte {
 
 // 论剑 V6 宿敌交手账本（单赛季每对玩家各存一条主视角行，用于战前宿敌提示、雪耻复仇判定与大厅宿敌列表）。
 type MatchRankedRivalryRecord struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	SeasonId      uint32                 `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
-	PlayerId      uint64                 `protobuf:"varint,2,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
-	OpponentId    uint64                 `protobuf:"varint,3,opt,name=opponent_id,json=opponentId,proto3" json:"opponent_id,omitempty"`
-	OpponentName  string                 `protobuf:"bytes,4,opt,name=opponent_name,json=opponentName,proto3" json:"opponent_name,omitempty"`
-	Wins          uint32                 `protobuf:"varint,5,opt,name=wins,proto3" json:"wins,omitempty"`
-	Losses        uint32                 `protobuf:"varint,6,opt,name=losses,proto3" json:"losses,omitempty"`
-	Draws         uint32                 `protobuf:"varint,7,opt,name=draws,proto3" json:"draws,omitempty"`
-	LastOutcome   uint32                 `protobuf:"varint,8,opt,name=last_outcome,json=lastOutcome,proto3" json:"last_outcome,omitempty"` // 1 胜 / 2 负 / 3 平
-	LastBattleId  uint64                 `protobuf:"varint,9,opt,name=last_battle_id,json=lastBattleId,proto3" json:"last_battle_id,omitempty"`
-	UpdatedMs     uint64                 `protobuf:"varint,10,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	SeasonId       uint32                 `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
+	PlayerId       uint64                 `protobuf:"varint,2,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
+	OpponentId     uint64                 `protobuf:"varint,3,opt,name=opponent_id,json=opponentId,proto3" json:"opponent_id,omitempty"`
+	OpponentName   string                 `protobuf:"bytes,4,opt,name=opponent_name,json=opponentName,proto3" json:"opponent_name,omitempty"`
+	Wins           uint32                 `protobuf:"varint,5,opt,name=wins,proto3" json:"wins,omitempty"`
+	Losses         uint32                 `protobuf:"varint,6,opt,name=losses,proto3" json:"losses,omitempty"`
+	Draws          uint32                 `protobuf:"varint,7,opt,name=draws,proto3" json:"draws,omitempty"`
+	LastOutcome    uint32                 `protobuf:"varint,8,opt,name=last_outcome,json=lastOutcome,proto3" json:"last_outcome,omitempty"` // 1 胜 / 2 负 / 3 平
+	LastBattleId   uint64                 `protobuf:"varint,9,opt,name=last_battle_id,json=lastBattleId,proto3" json:"last_battle_id,omitempty"`
+	UpdatedMs      uint64                 `protobuf:"varint,10,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
+	DecidedBattles uint32                 `protobuf:"varint,11,opt,name=decided_battles,json=decidedBattles,proto3" json:"decided_battles,omitempty"` // wins + losses，写行时一起算好；大厅宿敌榜按它排序，存一列才能进索引
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *MatchRankedRivalryRecord) Reset() {
 	*x = MatchRankedRivalryRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[33]
+	mi := &file_proto_match_match_authority_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3736,7 +3947,7 @@ func (x *MatchRankedRivalryRecord) String() string {
 func (*MatchRankedRivalryRecord) ProtoMessage() {}
 
 func (x *MatchRankedRivalryRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[33]
+	mi := &file_proto_match_match_authority_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3749,7 +3960,7 @@ func (x *MatchRankedRivalryRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchRankedRivalryRecord.ProtoReflect.Descriptor instead.
 func (*MatchRankedRivalryRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{33}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *MatchRankedRivalryRecord) GetSeasonId() uint32 {
@@ -3822,7 +4033,16 @@ func (x *MatchRankedRivalryRecord) GetUpdatedMs() uint64 {
 	return 0
 }
 
-// 论剑 V6 问道名局高段热门流派汇总表（按 (season_id, build_key) 幂等汇聚；整数复合主键符合 D-14，唯一键兜底精确去重，featured_battle_id 建索引供公开回放鉴权）。
+func (x *MatchRankedRivalryRecord) GetDecidedBattles() uint32 {
+	if x != nil {
+		return x.DecidedBattles
+	}
+	return 0
+}
+
+// 论剑 V6 问道名局高段热门流派汇总表（一个流派一行；整数复合主键符合 D-14，唯一键兜底精确去重，featured_battle_id 建索引供公开回放鉴权，
+// featured_player_id 建索引供删角清展示名）。评分入账只把本局的增量写进 match_ranked_unsettled，由后台成批并进来：最热门的流派几乎每局都出现，
+// 每局都来改它那一行，全服的评分入账就在这一行上排队。
 type MatchRankedFeaturedBuildRecord struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	SeasonId            uint32                 `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
@@ -3848,7 +4068,7 @@ type MatchRankedFeaturedBuildRecord struct {
 
 func (x *MatchRankedFeaturedBuildRecord) Reset() {
 	*x = MatchRankedFeaturedBuildRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[34]
+	mi := &file_proto_match_match_authority_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3860,7 +4080,7 @@ func (x *MatchRankedFeaturedBuildRecord) String() string {
 func (*MatchRankedFeaturedBuildRecord) ProtoMessage() {}
 
 func (x *MatchRankedFeaturedBuildRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[34]
+	mi := &file_proto_match_match_authority_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3873,7 +4093,7 @@ func (x *MatchRankedFeaturedBuildRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchRankedFeaturedBuildRecord.ProtoReflect.Descriptor instead.
 func (*MatchRankedFeaturedBuildRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{34}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *MatchRankedFeaturedBuildRecord) GetSeasonId() uint32 {
@@ -4024,13 +4244,18 @@ type MatchTournamentSeasonRecord struct {
 	FinalMvpPlayerName    string                 `protobuf:"bytes,26,opt,name=final_mvp_player_name,json=finalMvpPlayerName,proto3" json:"final_mvp_player_name,omitempty"`    // V3: 总决赛 MVP 角色名
 	FinalMvpScore         uint32                 `protobuf:"varint,27,opt,name=final_mvp_score,json=finalMvpScore,proto3" json:"final_mvp_score,omitempty"`                    // V3: 总决赛 MVP 综合战功分
 	ChampionHonorBits     uint32                 `protobuf:"varint,28,opt,name=champion_honor_bits,json=championHonorBits,proto3" json:"champion_honor_bits,omitempty"`        // V4: 冠军战队赛季荣耀铭牌位图
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// 以下三列是切阶段以后驱动分批扫尾的进度(docs/design/smoke-only-defect-gates.md 第 7 节 B「锦标赛按 DAU 1 亿复审」):整季可能上百万支队,
+	// 不能在一个事务里改完;每批事务锁赛季行读进度、处理一批、写回进度,崩了从库里的进度接着做。
+	KnockoutRankedCount  uint32 `protobuf:"varint,29,opt,name=knockout_ranked_count,json=knockoutRankedCount,proto3" json:"knockout_ranked_count,omitempty"`      // 切淘汰赛以后已排到第几名(对阵树的种子也算在内),下一支达标队的名次是它加一
+	SettleStep           uint32 `protobuf:"varint,30,opt,name=settle_step,json=settleStep,proto3" json:"settle_step,omitempty"`                                   // 结算进行到哪一步:0 未开始 / 1 成员名次奖 / 2 助威纪念礼 / 3 神机竞猜礼
+	SettleCursorPlayerId uint64 `protobuf:"varint,31,opt,name=settle_cursor_player_id,json=settleCursorPlayerId,proto3" json:"settle_cursor_player_id,omitempty"` // 当前一步已处理到的玩家 ID(按玩家 ID 升序翻页)
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *MatchTournamentSeasonRecord) Reset() {
 	*x = MatchTournamentSeasonRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[35]
+	mi := &file_proto_match_match_authority_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4042,7 +4267,7 @@ func (x *MatchTournamentSeasonRecord) String() string {
 func (*MatchTournamentSeasonRecord) ProtoMessage() {}
 
 func (x *MatchTournamentSeasonRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[35]
+	mi := &file_proto_match_match_authority_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4055,7 +4280,7 @@ func (x *MatchTournamentSeasonRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchTournamentSeasonRecord.ProtoReflect.Descriptor instead.
 func (*MatchTournamentSeasonRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{35}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *MatchTournamentSeasonRecord) GetSeasonId() uint32 {
@@ -4240,6 +4465,27 @@ func (x *MatchTournamentSeasonRecord) GetChampionHonorBits() uint32 {
 	return 0
 }
 
+func (x *MatchTournamentSeasonRecord) GetKnockoutRankedCount() uint32 {
+	if x != nil {
+		return x.KnockoutRankedCount
+	}
+	return 0
+}
+
+func (x *MatchTournamentSeasonRecord) GetSettleStep() uint32 {
+	if x != nil {
+		return x.SettleStep
+	}
+	return 0
+}
+
+func (x *MatchTournamentSeasonRecord) GetSettleCursorPlayerId() uint64 {
+	if x != nil {
+		return x.SettleCursorPlayerId
+	}
+	return 0
+}
+
 type MatchTournamentChampionMembersBlob struct {
 	state         protoimpl.MessageState         `protogen:"open.v1"`
 	Members       []*MatchTournamentMemberRecord `protobuf:"bytes,1,rep,name=members,proto3" json:"members,omitempty"`
@@ -4249,7 +4495,7 @@ type MatchTournamentChampionMembersBlob struct {
 
 func (x *MatchTournamentChampionMembersBlob) Reset() {
 	*x = MatchTournamentChampionMembersBlob{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[36]
+	mi := &file_proto_match_match_authority_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4261,7 +4507,7 @@ func (x *MatchTournamentChampionMembersBlob) String() string {
 func (*MatchTournamentChampionMembersBlob) ProtoMessage() {}
 
 func (x *MatchTournamentChampionMembersBlob) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[36]
+	mi := &file_proto_match_match_authority_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4274,7 +4520,7 @@ func (x *MatchTournamentChampionMembersBlob) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use MatchTournamentChampionMembersBlob.ProtoReflect.Descriptor instead.
 func (*MatchTournamentChampionMembersBlob) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{36}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *MatchTournamentChampionMembersBlob) GetMembers() []*MatchTournamentMemberRecord {
@@ -4285,6 +4531,8 @@ func (x *MatchTournamentChampionMembersBlob) GetMembers() []*MatchTournamentMemb
 }
 
 // 全服报名战队(主键 squad_id 由 BattleIDGen 永久发号;同赛季归一化名唯一)。
+// 第一条索引按海选名次序排(standings_key):积分榜翻页、切淘汰赛排对阵树与逐批定名次都顺着它读,不读整季;
+// 第二条给淘汰赛期以后按最终名次列榜、结算找四强。
 type MatchTournamentSquadRecord struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	SquadId         uint64                 `protobuf:"varint,1,opt,name=squad_id,json=squadId,proto3" json:"squad_id,omitempty"`
@@ -4301,18 +4549,20 @@ type MatchTournamentSquadRecord struct {
 	QualifierDraws  uint32                 `protobuf:"varint,12,opt,name=qualifier_draws,json=qualifierDraws,proto3" json:"qualifier_draws,omitempty"`
 	SeedRank        uint32                 `protobuf:"varint,13,opt,name=seed_rank,json=seedRank,proto3" json:"seed_rank,omitempty"`
 	FinalRank       uint32                 `protobuf:"varint,14,opt,name=final_rank,json=finalRank,proto3" json:"final_rank,omitempty"`
-	CheerCount      uint32                 `protobuf:"varint,15,opt,name=cheer_count,json=cheerCount,proto3" json:"cheer_count,omitempty"`
 	RegisteredMs    uint64                 `protobuf:"varint,16,opt,name=registered_ms,json=registeredMs,proto3" json:"registered_ms,omitempty"`
 	UpdatedMs       uint64                 `protobuf:"varint,17,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
 	EmblemId        uint32                 `protobuf:"varint,18,opt,name=emblem_id,json=emblemId,proto3" json:"emblem_id,omitempty"`    // V3: 官方预设道家队徽(1..8)
 	HonorBits       uint32                 `protobuf:"varint,19,opt,name=honor_bits,json=honorBits,proto3" json:"honor_bits,omitempty"` // V4: 战队赛季荣耀铭牌位图(bit 0..5)
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// 海选名次序的升序键(tournament.StandingsKey:积分、胜场、平局取反,再接报名时刻);报名与每次海选结果同一条语句里改。
+	// 没报名的队(草稿、作废)不用它,积分榜只按已报名的状态读。
+	StandingsKey  uint64 `protobuf:"varint,20,opt,name=standings_key,json=standingsKey,proto3" json:"standings_key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *MatchTournamentSquadRecord) Reset() {
 	*x = MatchTournamentSquadRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[37]
+	mi := &file_proto_match_match_authority_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4324,7 +4574,7 @@ func (x *MatchTournamentSquadRecord) String() string {
 func (*MatchTournamentSquadRecord) ProtoMessage() {}
 
 func (x *MatchTournamentSquadRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[37]
+	mi := &file_proto_match_match_authority_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4337,7 +4587,7 @@ func (x *MatchTournamentSquadRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchTournamentSquadRecord.ProtoReflect.Descriptor instead.
 func (*MatchTournamentSquadRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{37}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *MatchTournamentSquadRecord) GetSquadId() uint64 {
@@ -4438,13 +4688,6 @@ func (x *MatchTournamentSquadRecord) GetFinalRank() uint32 {
 	return 0
 }
 
-func (x *MatchTournamentSquadRecord) GetCheerCount() uint32 {
-	if x != nil {
-		return x.CheerCount
-	}
-	return 0
-}
-
 func (x *MatchTournamentSquadRecord) GetRegisteredMs() uint64 {
 	if x != nil {
 		return x.RegisteredMs
@@ -4473,6 +4716,13 @@ func (x *MatchTournamentSquadRecord) GetHonorBits() uint32 {
 	return 0
 }
 
+func (x *MatchTournamentSquadRecord) GetStandingsKey() uint64 {
+	if x != nil {
+		return x.StandingsKey
+	}
+	return 0
+}
+
 // 战队成员名册(主键 (season_id, player_id) 物理保证一人一季仅隶属一支战队)。
 type MatchTournamentMemberRecord struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -4493,7 +4743,7 @@ type MatchTournamentMemberRecord struct {
 
 func (x *MatchTournamentMemberRecord) Reset() {
 	*x = MatchTournamentMemberRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[38]
+	mi := &file_proto_match_match_authority_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4505,7 +4755,7 @@ func (x *MatchTournamentMemberRecord) String() string {
 func (*MatchTournamentMemberRecord) ProtoMessage() {}
 
 func (x *MatchTournamentMemberRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[38]
+	mi := &file_proto_match_match_authority_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4518,7 +4768,7 @@ func (x *MatchTournamentMemberRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchTournamentMemberRecord.ProtoReflect.Descriptor instead.
 func (*MatchTournamentMemberRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{38}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *MatchTournamentMemberRecord) GetSeasonId() uint32 {
@@ -4614,7 +4864,7 @@ type MatchTournamentInviteRecord struct {
 
 func (x *MatchTournamentInviteRecord) Reset() {
 	*x = MatchTournamentInviteRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[39]
+	mi := &file_proto_match_match_authority_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4626,7 +4876,7 @@ func (x *MatchTournamentInviteRecord) String() string {
 func (*MatchTournamentInviteRecord) ProtoMessage() {}
 
 func (x *MatchTournamentInviteRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[39]
+	mi := &file_proto_match_match_authority_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4639,7 +4889,7 @@ func (x *MatchTournamentInviteRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchTournamentInviteRecord.ProtoReflect.Descriptor instead.
 func (*MatchTournamentInviteRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{39}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *MatchTournamentInviteRecord) GetSquadId() uint64 {
@@ -4692,6 +4942,8 @@ func (x *MatchTournamentInviteRecord) GetExpiresMs() uint64 {
 }
 
 // 赛程对局表(海选约战配对 + 淘汰赛对阵树)。
+// (season_id, squad_a_id, …)、(season_id, squad_b_id, …) 给按队找对局用(备战、热身、海选同一对的交手次数):队伍可能在 A 位也可能在 B 位,
+// 两边各查一次(tournament_launch.go lockSquadTournamentMatchTx),不必在整季同状态的对局里扫(docs/design/smoke-only-defect-gates.md 第 7 节 B「第四轮补齐」)。
 type MatchTournamentMatchRecord struct {
 	state                  protoimpl.MessageState `protogen:"open.v1"`
 	MatchId                uint64                 `protobuf:"varint,1,opt,name=match_id,json=matchId,proto3" json:"match_id,omitempty"`
@@ -4722,7 +4974,7 @@ type MatchTournamentMatchRecord struct {
 	LeylineSequence        string                 `protobuf:"bytes,26,opt,name=leyline_sequence,json=leylineSequence,proto3" json:"leyline_sequence,omitempty"`                         // V2: 逗号分隔灵脉序号如 "1,4,2"
 	IntermissionDeadlineMs uint64                 `protobuf:"varint,27,opt,name=intermission_deadline_ms,json=intermissionDeadlineMs,proto3" json:"intermission_deadline_ms,omitempty"` // V2: BO3 局间换阵截止时刻(Unix 毫秒)
 	IsThirdPlace           bool                   `protobuf:"varint,28,opt,name=is_third_place,json=isThirdPlace,proto3" json:"is_third_place,omitempty"`                               // V3: true=四强季军争夺战(铜牌战)
-	MvpPlayerId            uint64                 `protobuf:"varint,29,opt,name=mvp_player_id,json=mvpPlayerId,proto3" json:"mvp_player_id,omitempty"`                                  // V3: 本场问鼎之星(MVP)玩家 ID
+	MvpPlayerId            uint64                 `protobuf:"varint,29,opt,name=mvp_player_id,json=mvpPlayerId,proto3" json:"mvp_player_id,omitempty"`                                  // V3: 本场问鼎之星(MVP)玩家 ID;删角收尾按它的索引找到他拿过 MVP 的对局、清掉名字
 	MvpPlayerName          string                 `protobuf:"bytes,30,opt,name=mvp_player_name,json=mvpPlayerName,proto3" json:"mvp_player_name,omitempty"`                             // V3: 本场 MVP 角色名
 	MvpSquadId             uint64                 `protobuf:"varint,31,opt,name=mvp_squad_id,json=mvpSquadId,proto3" json:"mvp_squad_id,omitempty"`                                     // V3: 本场 MVP 所属战队 ID
 	MvpScore               uint32                 `protobuf:"varint,32,opt,name=mvp_score,json=mvpScore,proto3" json:"mvp_score,omitempty"`                                             // V3: 本场 MVP 综合战功分
@@ -4737,7 +4989,7 @@ type MatchTournamentMatchRecord struct {
 
 func (x *MatchTournamentMatchRecord) Reset() {
 	*x = MatchTournamentMatchRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[40]
+	mi := &file_proto_match_match_authority_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4749,7 +5001,7 @@ func (x *MatchTournamentMatchRecord) String() string {
 func (*MatchTournamentMatchRecord) ProtoMessage() {}
 
 func (x *MatchTournamentMatchRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[40]
+	mi := &file_proto_match_match_authority_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4762,7 +5014,7 @@ func (x *MatchTournamentMatchRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchTournamentMatchRecord.ProtoReflect.Descriptor instead.
 func (*MatchTournamentMatchRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{40}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *MatchTournamentMatchRecord) GetMatchId() uint64 {
@@ -5042,7 +5294,7 @@ type MatchTournamentMatchGameRecord struct {
 
 func (x *MatchTournamentMatchGameRecord) Reset() {
 	*x = MatchTournamentMatchGameRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[41]
+	mi := &file_proto_match_match_authority_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5054,7 +5306,7 @@ func (x *MatchTournamentMatchGameRecord) String() string {
 func (*MatchTournamentMatchGameRecord) ProtoMessage() {}
 
 func (x *MatchTournamentMatchGameRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[41]
+	mi := &file_proto_match_match_authority_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5067,7 +5319,7 @@ func (x *MatchTournamentMatchGameRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchTournamentMatchGameRecord.ProtoReflect.Descriptor instead.
 func (*MatchTournamentMatchGameRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{41}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *MatchTournamentMatchGameRecord) GetMatchId() uint64 {
@@ -5147,7 +5399,7 @@ type MatchTournamentCheerRecord struct {
 
 func (x *MatchTournamentCheerRecord) Reset() {
 	*x = MatchTournamentCheerRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[42]
+	mi := &file_proto_match_match_authority_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5159,7 +5411,7 @@ func (x *MatchTournamentCheerRecord) String() string {
 func (*MatchTournamentCheerRecord) ProtoMessage() {}
 
 func (x *MatchTournamentCheerRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[42]
+	mi := &file_proto_match_match_authority_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5172,7 +5424,7 @@ func (x *MatchTournamentCheerRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchTournamentCheerRecord.ProtoReflect.Descriptor instead.
 func (*MatchTournamentCheerRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{42}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *MatchTournamentCheerRecord) GetSeasonId() uint32 {
@@ -5239,7 +5491,7 @@ type MatchTournamentRewardRecord struct {
 
 func (x *MatchTournamentRewardRecord) Reset() {
 	*x = MatchTournamentRewardRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[43]
+	mi := &file_proto_match_match_authority_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5251,7 +5503,7 @@ func (x *MatchTournamentRewardRecord) String() string {
 func (*MatchTournamentRewardRecord) ProtoMessage() {}
 
 func (x *MatchTournamentRewardRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[43]
+	mi := &file_proto_match_match_authority_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5264,7 +5516,7 @@ func (x *MatchTournamentRewardRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchTournamentRewardRecord.ProtoReflect.Descriptor instead.
 func (*MatchTournamentRewardRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{43}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *MatchTournamentRewardRecord) GetSeasonId() uint32 {
@@ -5387,6 +5639,8 @@ func (x *MatchTournamentRewardRecord) GetMailBody() string {
 }
 
 // V3: 淘汰赛免费神机竞猜表(主键 (season_id, player_id, match_id) 物理保证一人一场一票,零消费零押注)。
+// 第一条索引给驱动分批结算一场的预测(只扫这场还待结算的行,结算完的行改了 result_state 就离开这个范围);
+// 第二条给按玩家数命中(竞猜榜快照、结算发竞猜礼)。两边人数不在这张表上数,记在 match_tournament_tally。
 type MatchTournamentPredictionRecord struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	SeasonId         uint32                 `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
@@ -5406,7 +5660,7 @@ type MatchTournamentPredictionRecord struct {
 
 func (x *MatchTournamentPredictionRecord) Reset() {
 	*x = MatchTournamentPredictionRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[44]
+	mi := &file_proto_match_match_authority_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5418,7 +5672,7 @@ func (x *MatchTournamentPredictionRecord) String() string {
 func (*MatchTournamentPredictionRecord) ProtoMessage() {}
 
 func (x *MatchTournamentPredictionRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[44]
+	mi := &file_proto_match_match_authority_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5431,7 +5685,7 @@ func (x *MatchTournamentPredictionRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchTournamentPredictionRecord.ProtoReflect.Descriptor instead.
 func (*MatchTournamentPredictionRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{44}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *MatchTournamentPredictionRecord) GetSeasonId() uint32 {
@@ -5511,6 +5765,273 @@ func (x *MatchTournamentPredictionRecord) GetUpdatedMs() uint64 {
 	return 0
 }
 
+// 锦标赛分片计数:助威数、预测两边人数、已报名队数。每次加一只落在「玩家 ID 取模」的那一片上,读时把各片求和:
+// 热门战队的助威、一场决赛的预测都不再挤在一行上,也不再锁战队行、对局行去挡队长备战与开局。
+// 计数与它对应的助威、预测、报名在同一个事务里改,和明细行严格一致。
+// 片号打头:表小、写得集中,按片号预切成 16 段、禁止合并(match/internal/authority/table_placement.go),写入分到 16 个 Region。
+type MatchTournamentTallyRecord struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SeasonId      uint32                 `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
+	TallyKind     uint32                 `protobuf:"varint,2,opt,name=tally_kind,json=tallyKind,proto3" json:"tally_kind,omitempty"` // 1 助威(subject=squad_id) / 2 预测 A 方(subject=match_id) / 3 预测 B 方(subject=match_id) / 4 已报名队数(subject=season_id)
+	SubjectId     uint64                 `protobuf:"varint,3,opt,name=subject_id,json=subjectId,proto3" json:"subject_id,omitempty"`
+	ShardId       uint32                 `protobuf:"varint,4,opt,name=shard_id,json=shardId,proto3" json:"shard_id,omitempty"` // 0..63,取发起者玩家 ID 模 64;同一玩家改投时减与加落在同一片,片内计数不会为负
+	TallyCount    int64                  `protobuf:"varint,5,opt,name=tally_count,json=tallyCount,proto3" json:"tally_count,omitempty"`
+	UpdatedMs     uint64                 `protobuf:"varint,6,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MatchTournamentTallyRecord) Reset() {
+	*x = MatchTournamentTallyRecord{}
+	mi := &file_proto_match_match_authority_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MatchTournamentTallyRecord) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MatchTournamentTallyRecord) ProtoMessage() {}
+
+func (x *MatchTournamentTallyRecord) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_authority_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MatchTournamentTallyRecord.ProtoReflect.Descriptor instead.
+func (*MatchTournamentTallyRecord) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *MatchTournamentTallyRecord) GetSeasonId() uint32 {
+	if x != nil {
+		return x.SeasonId
+	}
+	return 0
+}
+
+func (x *MatchTournamentTallyRecord) GetTallyKind() uint32 {
+	if x != nil {
+		return x.TallyKind
+	}
+	return 0
+}
+
+func (x *MatchTournamentTallyRecord) GetSubjectId() uint64 {
+	if x != nil {
+		return x.SubjectId
+	}
+	return 0
+}
+
+func (x *MatchTournamentTallyRecord) GetShardId() uint32 {
+	if x != nil {
+		return x.ShardId
+	}
+	return 0
+}
+
+func (x *MatchTournamentTallyRecord) GetTallyCount() int64 {
+	if x != nil {
+		return x.TallyCount
+	}
+	return 0
+}
+
+func (x *MatchTournamentTallyRecord) GetUpdatedMs() uint64 {
+	if x != nil {
+		return x.UpdatedMs
+	}
+	return 0
+}
+
+// 锦标赛闸:每季每种 256 条锁条,闸行第一次用到时插上、之后不删。必须是真实存在的行:本库读已提交,TiDB 的 SELECT … FOR UPDATE
+// 只锁查得到的行,行不存在时什么都没锁住(2026-12-22 修正,原来以为点查会锁住不存在的键)。两种闸:
+//
+//	1 海选配对闸:海选配对、登记或刷新海选与热身等待单先锁按战队 ID 取模的一条、再读赛季阶段;切淘汰赛先锁全部再翻阶段。
+//	2 观赛闸:助威、预测先锁按玩家 ID 取模的一条、再读赛季阶段与结算进度;结算开工先锁全部再翻结算进度。
+//
+// 翻的一方提交以前在做的都做完了(它等它们),之后来的读到新状态就不做,不必去锁全部已报名队或全部观众。
+// 条号打头,按条号预切成 16 段、禁止合并(table_placement.go),锁请求分到 16 个 Region。
+type MatchTournamentGateRecord struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SeasonId      uint32                 `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
+	GateKind      uint32                 `protobuf:"varint,2,opt,name=gate_kind,json=gateKind,proto3" json:"gate_kind,omitempty"`
+	StripeId      uint32                 `protobuf:"varint,3,opt,name=stripe_id,json=stripeId,proto3" json:"stripe_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MatchTournamentGateRecord) Reset() {
+	*x = MatchTournamentGateRecord{}
+	mi := &file_proto_match_match_authority_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MatchTournamentGateRecord) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MatchTournamentGateRecord) ProtoMessage() {}
+
+func (x *MatchTournamentGateRecord) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_authority_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MatchTournamentGateRecord.ProtoReflect.Descriptor instead.
+func (*MatchTournamentGateRecord) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *MatchTournamentGateRecord) GetSeasonId() uint32 {
+	if x != nil {
+		return x.SeasonId
+	}
+	return 0
+}
+
+func (x *MatchTournamentGateRecord) GetGateKind() uint32 {
+	if x != nil {
+		return x.GateKind
+	}
+	return 0
+}
+
+func (x *MatchTournamentGateRecord) GetStripeId() uint32 {
+	if x != nil {
+		return x.StripeId
+	}
+	return 0
+}
+
+// V3 神机问道榜:每位预测过的玩家一行。预测时(预测场数)与驱动分批结算一场预测时(命中、积分)同一事务里改,
+// 查榜按 board_key 升序读前 50 行(tournament.PredictionBoardKey:积分、命中场次取反,再接最后一次命中的对局落定时刻),
+// 不再每次把整季的预测聚合一遍。我的名次只在前 50 名里数,之外记 0(客户端显示未上榜)。
+type MatchTournamentPredictorRecord struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	SeasonId         uint32                 `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
+	PlayerId         uint64                 `protobuf:"varint,2,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
+	PlayerName       string                 `protobuf:"bytes,3,opt,name=player_name,json=playerName,proto3" json:"player_name,omitempty"`
+	TotalPredictions uint32                 `protobuf:"varint,4,opt,name=total_predictions,json=totalPredictions,proto3" json:"total_predictions,omitempty"`
+	HitCount         uint32                 `protobuf:"varint,5,opt,name=hit_count,json=hitCount,proto3" json:"hit_count,omitempty"`
+	TotalPoints      uint32                 `protobuf:"varint,6,opt,name=total_points,json=totalPoints,proto3" json:"total_points,omitempty"`
+	LastHitMs        uint64                 `protobuf:"varint,7,opt,name=last_hit_ms,json=lastHitMs,proto3" json:"last_hit_ms,omitempty"` // 最后一次命中的对局落定时刻(不是结算批次的时刻);同积分同命中先到者在前
+	BoardKey         uint64                 `protobuf:"varint,8,opt,name=board_key,json=boardKey,proto3" json:"board_key,omitempty"`
+	UpdatedMs        uint64                 `protobuf:"varint,9,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *MatchTournamentPredictorRecord) Reset() {
+	*x = MatchTournamentPredictorRecord{}
+	mi := &file_proto_match_match_authority_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MatchTournamentPredictorRecord) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MatchTournamentPredictorRecord) ProtoMessage() {}
+
+func (x *MatchTournamentPredictorRecord) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_authority_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MatchTournamentPredictorRecord.ProtoReflect.Descriptor instead.
+func (*MatchTournamentPredictorRecord) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *MatchTournamentPredictorRecord) GetSeasonId() uint32 {
+	if x != nil {
+		return x.SeasonId
+	}
+	return 0
+}
+
+func (x *MatchTournamentPredictorRecord) GetPlayerId() uint64 {
+	if x != nil {
+		return x.PlayerId
+	}
+	return 0
+}
+
+func (x *MatchTournamentPredictorRecord) GetPlayerName() string {
+	if x != nil {
+		return x.PlayerName
+	}
+	return ""
+}
+
+func (x *MatchTournamentPredictorRecord) GetTotalPredictions() uint32 {
+	if x != nil {
+		return x.TotalPredictions
+	}
+	return 0
+}
+
+func (x *MatchTournamentPredictorRecord) GetHitCount() uint32 {
+	if x != nil {
+		return x.HitCount
+	}
+	return 0
+}
+
+func (x *MatchTournamentPredictorRecord) GetTotalPoints() uint32 {
+	if x != nil {
+		return x.TotalPoints
+	}
+	return 0
+}
+
+func (x *MatchTournamentPredictorRecord) GetLastHitMs() uint64 {
+	if x != nil {
+		return x.LastHitMs
+	}
+	return 0
+}
+
+func (x *MatchTournamentPredictorRecord) GetBoardKey() uint64 {
+	if x != nil {
+		return x.BoardKey
+	}
+	return 0
+}
+
+func (x *MatchTournamentPredictorRecord) GetUpdatedMs() uint64 {
+	if x != nil {
+		return x.UpdatedMs
+	}
+	return 0
+}
+
 type MatchJianghuDuelInvitationRecord struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	DuelInviteId        uint64                 `protobuf:"varint,1,opt,name=duel_invite_id,json=duelInviteId,proto3" json:"duel_invite_id,omitempty"`
@@ -5540,7 +6061,7 @@ type MatchJianghuDuelInvitationRecord struct {
 
 func (x *MatchJianghuDuelInvitationRecord) Reset() {
 	*x = MatchJianghuDuelInvitationRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[45]
+	mi := &file_proto_match_match_authority_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5552,7 +6073,7 @@ func (x *MatchJianghuDuelInvitationRecord) String() string {
 func (*MatchJianghuDuelInvitationRecord) ProtoMessage() {}
 
 func (x *MatchJianghuDuelInvitationRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[45]
+	mi := &file_proto_match_match_authority_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5565,7 +6086,7 @@ func (x *MatchJianghuDuelInvitationRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchJianghuDuelInvitationRecord.ProtoReflect.Descriptor instead.
 func (*MatchJianghuDuelInvitationRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{45}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *MatchJianghuDuelInvitationRecord) GetDuelInviteId() uint64 {
@@ -5729,7 +6250,7 @@ type MatchJianghuDuelCooldownRecord struct {
 
 func (x *MatchJianghuDuelCooldownRecord) Reset() {
 	*x = MatchJianghuDuelCooldownRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[46]
+	mi := &file_proto_match_match_authority_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5741,7 +6262,7 @@ func (x *MatchJianghuDuelCooldownRecord) String() string {
 func (*MatchJianghuDuelCooldownRecord) ProtoMessage() {}
 
 func (x *MatchJianghuDuelCooldownRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[46]
+	mi := &file_proto_match_match_authority_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5754,7 +6275,7 @@ func (x *MatchJianghuDuelCooldownRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchJianghuDuelCooldownRecord.ProtoReflect.Descriptor instead.
 func (*MatchJianghuDuelCooldownRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{46}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *MatchJianghuDuelCooldownRecord) GetChallengerPlayerId() uint64 {
@@ -5820,7 +6341,7 @@ type MatchGrudgeRelationRecord struct {
 
 func (x *MatchGrudgeRelationRecord) Reset() {
 	*x = MatchGrudgeRelationRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[47]
+	mi := &file_proto_match_match_authority_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5832,7 +6353,7 @@ func (x *MatchGrudgeRelationRecord) String() string {
 func (*MatchGrudgeRelationRecord) ProtoMessage() {}
 
 func (x *MatchGrudgeRelationRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[47]
+	mi := &file_proto_match_match_authority_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5845,7 +6366,7 @@ func (x *MatchGrudgeRelationRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchGrudgeRelationRecord.ProtoReflect.Descriptor instead.
 func (*MatchGrudgeRelationRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{47}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *MatchGrudgeRelationRecord) GetPlayerId() uint64 {
@@ -5942,7 +6463,7 @@ type MatchGrudgeLogRecord struct {
 
 func (x *MatchGrudgeLogRecord) Reset() {
 	*x = MatchGrudgeLogRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[48]
+	mi := &file_proto_match_match_authority_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5954,7 +6475,7 @@ func (x *MatchGrudgeLogRecord) String() string {
 func (*MatchGrudgeLogRecord) ProtoMessage() {}
 
 func (x *MatchGrudgeLogRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[48]
+	mi := &file_proto_match_match_authority_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5967,7 +6488,7 @@ func (x *MatchGrudgeLogRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchGrudgeLogRecord.ProtoReflect.Descriptor instead.
 func (*MatchGrudgeLogRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{48}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *MatchGrudgeLogRecord) GetPlayerId() uint64 {
@@ -6047,7 +6568,7 @@ type MatchGrudgeAppliedRecord struct {
 
 func (x *MatchGrudgeAppliedRecord) Reset() {
 	*x = MatchGrudgeAppliedRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[49]
+	mi := &file_proto_match_match_authority_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6059,7 +6580,7 @@ func (x *MatchGrudgeAppliedRecord) String() string {
 func (*MatchGrudgeAppliedRecord) ProtoMessage() {}
 
 func (x *MatchGrudgeAppliedRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[49]
+	mi := &file_proto_match_match_authority_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6072,7 +6593,7 @@ func (x *MatchGrudgeAppliedRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchGrudgeAppliedRecord.ProtoReflect.Descriptor instead.
 func (*MatchGrudgeAppliedRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{49}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *MatchGrudgeAppliedRecord) GetBattleId() uint64 {
@@ -6107,7 +6628,7 @@ type MatchTrialChallengeCardRecord struct {
 
 func (x *MatchTrialChallengeCardRecord) Reset() {
 	*x = MatchTrialChallengeCardRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[50]
+	mi := &file_proto_match_match_authority_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6119,7 +6640,7 @@ func (x *MatchTrialChallengeCardRecord) String() string {
 func (*MatchTrialChallengeCardRecord) ProtoMessage() {}
 
 func (x *MatchTrialChallengeCardRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[50]
+	mi := &file_proto_match_match_authority_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6132,7 +6653,7 @@ func (x *MatchTrialChallengeCardRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchTrialChallengeCardRecord.ProtoReflect.Descriptor instead.
 func (*MatchTrialChallengeCardRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{50}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *MatchTrialChallengeCardRecord) GetCardId() uint64 {
@@ -6225,7 +6746,7 @@ type MatchTacticalPuzzleRecord struct {
 
 func (x *MatchTacticalPuzzleRecord) Reset() {
 	*x = MatchTacticalPuzzleRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[51]
+	mi := &file_proto_match_match_authority_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6237,7 +6758,7 @@ func (x *MatchTacticalPuzzleRecord) String() string {
 func (*MatchTacticalPuzzleRecord) ProtoMessage() {}
 
 func (x *MatchTacticalPuzzleRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[51]
+	mi := &file_proto_match_match_authority_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6250,7 +6771,7 @@ func (x *MatchTacticalPuzzleRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchTacticalPuzzleRecord.ProtoReflect.Descriptor instead.
 func (*MatchTacticalPuzzleRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{51}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *MatchTacticalPuzzleRecord) GetPuzzleId() uint64 {
@@ -6396,7 +6917,7 @@ type MatchTacticalPuzzleClearRecord struct {
 
 func (x *MatchTacticalPuzzleClearRecord) Reset() {
 	*x = MatchTacticalPuzzleClearRecord{}
-	mi := &file_proto_match_match_authority_proto_msgTypes[52]
+	mi := &file_proto_match_match_authority_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6408,7 +6929,7 @@ func (x *MatchTacticalPuzzleClearRecord) String() string {
 func (*MatchTacticalPuzzleClearRecord) ProtoMessage() {}
 
 func (x *MatchTacticalPuzzleClearRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_authority_proto_msgTypes[52]
+	mi := &file_proto_match_match_authority_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6421,7 +6942,7 @@ func (x *MatchTacticalPuzzleClearRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchTacticalPuzzleClearRecord.ProtoReflect.Descriptor instead.
 func (*MatchTacticalPuzzleClearRecord) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{52}
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *MatchTacticalPuzzleClearRecord) GetPuzzleId() uint64 {
@@ -6631,7 +7152,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x06ticket\x18\x02 \x01(\tR\x06ticket\x12\x1d\n" +
 	"\n" +
 	"team_index\x18\x03 \x01(\rR\tteamIndex\x12\x18\n" +
-	"\acaptain\x18\x04 \x01(\bR\acaptain\"\xa9\v\n" +
+	"\acaptain\x18\x04 \x01(\bR\acaptain\"\x88\v\n" +
 	"\x14MatchFormationRecord\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12!\n" +
 	"\foperation_id\x18\x02 \x01(\tR\voperationId\x12\x14\n" +
@@ -6666,7 +7187,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x0fis_wuxing_tower\x18\x1c \x01(\bR\risWuxingTower\x120\n" +
 	"\x14jianghu_duel_context\x18\x1d \x01(\fR\x12jianghuDuelContext\x12$\n" +
 	"\x0etrial_vow_mask\x18\x1e \x01(\rR\ftrialVowMask\x126\n" +
-	"\x17tactical_puzzle_context\x18\x1f \x01(\fR\x15tacticalPuzzleContext:Y\x8a\x92\xf4\x01\x0fmatch_formation\x92\x92\xf4\x01\tbattle_idڒ\xf4\x012state,retry_at_ms;ranked_season_id,state,battle_id\"P\n" +
+	"\x17tactical_puzzle_context\x18\x1f \x01(\fR\x15tacticalPuzzleContext:8\x8a\x92\xf4\x01\x0fmatch_formation\x92\x92\xf4\x01\tbattle_idڒ\xf4\x01\x11state,retry_at_ms\"P\n" +
 	"\x15MatchPreparedEndpoint\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x1a\n" +
 	"\bendpoint\x18\x02 \x01(\tR\bendpoint\"\xec\x01\n" +
@@ -6723,7 +7244,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x12target_instance_id\x18\f \x01(\tR\x10targetInstanceId\x128\n" +
 	"\x18outcome_protocol_version\x18\r \x01(\rR\x16outcomeProtocolVersion\x12)\n" +
 	"\x10result_published\x18\x0e \x01(\bR\x0fresultPublished\x12\"\n" +
-	"\rnext_retry_ms\x18\x0f \x01(\x04R\vnextRetryMs:`\x8a\x92\xf4\x01\x17match_battle_completion\x92\x92\xf4\x01\tbattle_idڒ\xf4\x011decision,result_published,next_retry_ms,battle_id\"\xdd\x04\n" +
+	"\rnext_retry_ms\x18\x0f \x01(\x04R\vnextRetryMs:`\x8a\x92\xf4\x01\x17match_battle_completion\x92\x92\xf4\x01\tbattle_idڒ\xf4\x011decision,result_published,next_retry_ms,battle_id\"\xe9\x04\n" +
 	"!MatchBattleSettlementSourceRecord\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12)\n" +
@@ -6740,7 +7261,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	" \x01(\rR\n" +
 	"inboxState\x12%\n" +
 	"\x0edispatch_state\x18\v \x01(\rR\rdispatchState\x12\"\n" +
-	"\rnext_retry_ms\x18\f \x01(\x04R\vnextRetryMs:\x93\x01\x8a\x92\xf4\x01\x1ematch_battle_settlement_source\x92\x92\xf4\x01\x13battle_id,player_idڒ\xf4\x01Sdispatch_state,next_retry_ms,battle_id,player_id;player_id,dispatch_state,battle_id\"\xae\x05\n" +
+	"\rnext_retry_ms\x18\f \x01(\x04R\vnextRetryMs:\x9f\x01\x8a\x92\xf4\x01\x1ematch_battle_settlement_source\x92\x92\xf4\x01\x13battle_id,player_idڒ\xf4\x01_dispatch_state,inbox_state,next_retry_ms,battle_id,player_id;player_id,dispatch_state,battle_id\"\xae\x05\n" +
 	"\x1bMatchManualResolutionRecord\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x124\n" +
 	"\x06action\x18\x02 \x01(\x0e2\x1c.match.StrandedFormationModeR\x06action\x12F\n" +
@@ -6807,7 +7328,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x12official_script_id\x18\x05 \x01(\rR\x10officialScriptId\x12(\n" +
 	"\x10player_script_id\x18\x06 \x01(\x04R\x0eplayerScriptId\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\a \x01(\x04R\tupdatedMs:J\x8a\x92\xf4\x01\x1bmatch_battle_script_loadout\x92\x92\xf4\x01%player_id,match_mode,battle_config_id\"\xfe\x04\n" +
+	"updated_ms\x18\a \x01(\x04R\tupdatedMs:J\x8a\x92\xf4\x01\x1bmatch_battle_script_loadout\x92\x92\xf4\x01%player_id,match_mode,battle_config_id\"\x90\x06\n" +
 	"\x17MatchRankedSeasonRecord\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1d\n" +
 	"\n" +
@@ -6826,7 +7347,19 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\rchampion_name\x18\x0e \x01(\tR\fchampionName\x122\n" +
 	"\x15champion_rating_centi\x18\x0f \x01(\x03R\x13championRatingCenti\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x10 \x01(\x04R\tupdatedMs::\x8a\x92\xf4\x01\x13match_ranked_season\x92\x92\xf4\x01\tseason_idڒ\xf4\x01\x0fstate,season_idJ\x04\b\x03\x10\x04R\vseason_name\"\xaa\x02\n" +
+	"updated_ms\x18\x10 \x01(\x04R\tupdatedMs\x120\n" +
+	"\x14rollover_cursor_high\x18\x11 \x01(\x04R\x12rolloverCursorHigh\x12.\n" +
+	"\x13rollover_cursor_low\x18\x12 \x01(\x04R\x11rolloverCursorLow\x12.\n" +
+	"\x13ranked_player_count\x18\x13 \x01(\x04R\x11rankedPlayerCount::\x8a\x92\xf4\x01\x13match_ranked_season\x92\x92\xf4\x01\tseason_idڒ\xf4\x01\x0fstate,season_idJ\x04\b\x03\x10\x04R\vseason_name\"\xaa\x01\n" +
+	"\x1aMatchRankedUnsettledRecord\x12\x1b\n" +
+	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x1b\n" +
+	"\tseason_id\x18\x02 \x01(\rR\bseasonId\x12'\n" +
+	"\x0ffeatured_builds\x18\x03 \x01(\fR\x0efeaturedBuilds:)\x8a\x92\xf4\x01\x16match_ranked_unsettled\x92\x92\xf4\x01\tbattle_id\"]\n" +
+	"\x1cMatchRankedFeaturedBuildList\x12=\n" +
+	"\x06builds\x18\x01 \x03(\v2%.match.MatchRankedFeaturedBuildRecordR\x06builds\"\x97\x01\n" +
+	"\x1eMatchRankedAdmissionGateRecord\x12\x1b\n" +
+	"\tstripe_id\x18\x01 \x01(\rR\bstripeId\x12(\n" +
+	"\x10closed_season_id\x18\x02 \x01(\rR\x0eclosedSeasonId:.\x8a\x92\xf4\x01\x1bmatch_ranked_admission_gate\x92\x92\xf4\x01\tstripe_id\"\xaa\x02\n" +
 	"\x1cMatchRankedPlayerPrefsRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12.\n" +
 	"\x13character_preset_id\x18\x02 \x01(\rR\x11characterPresetId\x12\"\n" +
@@ -6834,7 +7367,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\frule_version\x18\x04 \x01(\rR\vruleVersion\x12)\n" +
 	"\x10cosmetic_loadout\x18\x05 \x01(\fR\x0fcosmeticLoadout\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x06 \x01(\x04R\tupdatedMs:,\x8a\x92\xf4\x01\x19match_ranked_player_prefs\x92\x92\xf4\x01\tplayer_id\"\x9d\x05\n" +
+	"updated_ms\x18\x06 \x01(\x04R\tupdatedMs:,\x8a\x92\xf4\x01\x19match_ranked_player_prefs\x92\x92\xf4\x01\tplayer_id\"\x8b\x06\n" +
 	"\x1dMatchRankedPlayerSeasonRecord\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x1c\n" +
@@ -6856,7 +7389,9 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\n" +
 	"updated_ms\x18\x0f \x01(\x04R\tupdatedMs\x12,\n" +
 	"\x12current_win_streak\x18\x10 \x01(\rR\x10currentWinStreak\x12&\n" +
-	"\x0fbest_win_streak\x18\x11 \x01(\rR\rbestWinStreak:O\x8a\x92\xf4\x01\x1amatch_ranked_player_season\x92\x92\xf4\x01\x13season_id,player_idڒ\xf4\x01\x13player_id,season_id\"\x92\x02\n" +
+	"\x0fbest_win_streak\x18\x11 \x01(\rR\rbestWinStreak\x12(\n" +
+	"\x10rank_achieved_ms\x18\x12 \x01(\x04R\x0erankAchievedMs\x12!\n" +
+	"\fstanding_key\x18\x13 \x01(\x04R\vstandingKey:p\x8a\x92\xf4\x01\x1amatch_ranked_player_season\x92\x92\xf4\x01\x13season_id,player_idڒ\xf4\x014player_id,season_id;season_id,standing_key,player_id\"\x92\x02\n" +
 	"\x17MatchRankedRewardRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x1b\n" +
 	"\tseason_id\x18\x02 \x01(\rR\bseasonId\x12\x1f\n" +
@@ -6871,7 +7406,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x1b\n" +
 	"\tseason_id\x18\x03 \x01(\rR\bseasonId\x12\"\n" +
 	"\rsettled_at_ms\x18\x04 \x01(\x04R\vsettledAtMs\x12\x18\n" +
-	"\asummary\x18\x05 \x01(\fR\asummary:V\x8a\x92\xf4\x01\x13match_ranked_battle\x92\x92\xf4\x01\x13battle_id,player_idڒ\xf4\x01!player_id,settled_at_ms,battle_id\"\xa6\x03\n" +
+	"\asummary\x18\x05 \x01(\fR\asummary:V\x8a\x92\xf4\x01\x13match_ranked_battle\x92\x92\xf4\x01\x13battle_id,player_idڒ\xf4\x01!player_id,settled_at_ms,battle_id\"\xdf\x03\n" +
 	"\x18MatchRankedRivalryRecord\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x1f\n" +
@@ -6885,7 +7420,8 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x0elast_battle_id\x18\t \x01(\x04R\flastBattleId\x12\x1d\n" +
 	"\n" +
 	"updated_ms\x18\n" +
-	" \x01(\x04R\tupdatedMs:`\x8a\x92\xf4\x01\x14match_ranked_rivalry\x92\x92\xf4\x01\x1fseason_id,player_id,opponent_idڒ\xf4\x01\x1eseason_id,player_id,updated_ms\"\xf1\x06\n" +
+	" \x01(\x04R\tupdatedMs\x12'\n" +
+	"\x0fdecided_battles\x18\v \x01(\rR\x0edecidedBattles:p\x8a\x92\xf4\x01\x14match_ranked_rivalry\x92\x92\xf4\x01\x1fseason_id,player_id,opponent_idڒ\xf4\x01.season_id,player_id,decided_battles,updated_ms\"\x84\a\n" +
 	"\x1eMatchRankedFeaturedBuildRecord\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1b\n" +
 	"\tbuild_key\x18\x02 \x01(\tR\bbuildKey\x12$\n" +
@@ -6905,7 +7441,8 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\n" +
 	"updated_ms\x18\x0f \x01(\x04R\tupdatedMs\x12$\n" +
 	"\x0ebuild_key_high\x18\x10 \x01(\x04R\fbuildKeyHigh\x12\"\n" +
-	"\rbuild_key_low\x18\x11 \x01(\x04R\vbuildKeyLow:\xae\x01\x8a\x92\xf4\x01\x1bmatch_ranked_featured_build\x92\x92\xf4\x01&season_id,build_key_high,build_key_lowڒ\xf4\x01Fseason_id,high_tier_wins,wins,featured_rating_centi;featured_battle_id\xe2\x92\xf4\x01\x13season_id,build_key\"\xd8\t\n" +
+	"\rbuild_key_low\x18\x11 \x01(\x04R\vbuildKeyLow:\xc1\x01\x8a\x92\xf4\x01\x1bmatch_ranked_featured_build\x92\x92\xf4\x01&season_id,build_key_high,build_key_lowڒ\xf4\x01Yseason_id,high_tier_wins,wins,featured_rating_centi;featured_battle_id;featured_player_id\xe2\x92\xf4\x01\x13season_id,build_key\"\xe4\n" +
+	"\n" +
 	"\x1bMatchTournamentSeasonRecord\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1d\n" +
 	"\n" +
@@ -6936,9 +7473,13 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x13final_mvp_player_id\x18\x19 \x01(\x04R\x10finalMvpPlayerId\x121\n" +
 	"\x15final_mvp_player_name\x18\x1a \x01(\tR\x12finalMvpPlayerName\x12&\n" +
 	"\x0ffinal_mvp_score\x18\x1b \x01(\rR\rfinalMvpScore\x12.\n" +
-	"\x13champion_honor_bits\x18\x1c \x01(\rR\x11championHonorBits:>\x8a\x92\xf4\x01\x17match_tournament_season\x92\x92\xf4\x01\tseason_idڒ\xf4\x01\x0fstage,season_idJ\x04\b\x03\x10\x04J\x04\b\x14\x10\x15R\vseason_nameR\x15champion_salute_count\"b\n" +
+	"\x13champion_honor_bits\x18\x1c \x01(\rR\x11championHonorBits\x122\n" +
+	"\x15knockout_ranked_count\x18\x1d \x01(\rR\x13knockoutRankedCount\x12\x1f\n" +
+	"\vsettle_step\x18\x1e \x01(\rR\n" +
+	"settleStep\x125\n" +
+	"\x17settle_cursor_player_id\x18\x1f \x01(\x04R\x14settleCursorPlayerId:>\x8a\x92\xf4\x01\x17match_tournament_season\x92\x92\xf4\x01\tseason_idڒ\xf4\x01\x0fstage,season_idJ\x04\b\x03\x10\x04J\x04\b\x14\x10\x15R\vseason_nameR\x15champion_salute_count\"b\n" +
 	"\"MatchTournamentChampionMembersBlob\x12<\n" +
-	"\amembers\x18\x01 \x03(\v2\".match.MatchTournamentMemberRecordR\amembers\"\xa7\x06\n" +
+	"\amembers\x18\x01 \x03(\v2\".match.MatchTournamentMemberRecordR\amembers\"\xbb\x06\n" +
 	"\x1aMatchTournamentSquadRecord\x12\x19\n" +
 	"\bsquad_id\x18\x01 \x01(\x04R\asquadId\x12\x1b\n" +
 	"\tseason_id\x18\x02 \x01(\rR\bseasonId\x12\x12\n" +
@@ -6955,15 +7496,14 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x0fqualifier_draws\x18\f \x01(\rR\x0equalifierDraws\x12\x1b\n" +
 	"\tseed_rank\x18\r \x01(\rR\bseedRank\x12\x1d\n" +
 	"\n" +
-	"final_rank\x18\x0e \x01(\rR\tfinalRank\x12\x1f\n" +
-	"\vcheer_count\x18\x0f \x01(\rR\n" +
-	"cheerCount\x12#\n" +
+	"final_rank\x18\x0e \x01(\rR\tfinalRank\x12#\n" +
 	"\rregistered_ms\x18\x10 \x01(\x04R\fregisteredMs\x12\x1d\n" +
 	"\n" +
 	"updated_ms\x18\x11 \x01(\x04R\tupdatedMs\x12\x1b\n" +
 	"\temblem_id\x18\x12 \x01(\rR\bemblemId\x12\x1d\n" +
 	"\n" +
-	"honor_bits\x18\x13 \x01(\rR\thonorBits:\x8c\x01\x8a\x92\xf4\x01\x16match_tournament_squad\x92\x92\xf4\x01\bsquad_idڒ\xf4\x01Gseason_id,state,qualifier_points,squad_id;season_id,final_rank,squad_id\xe2\x92\xf4\x01\x13season_id,name_norm\"\xa5\x03\n" +
+	"honor_bits\x18\x13 \x01(\rR\thonorBits\x12#\n" +
+	"\rstandings_key\x18\x14 \x01(\x04R\fstandingsKey:\x89\x01\x8a\x92\xf4\x01\x16match_tournament_squad\x92\x92\xf4\x01\bsquad_idڒ\xf4\x01Dseason_id,state,standings_key,squad_id;season_id,final_rank,squad_id\xe2\x92\xf4\x01\x13season_id,name_normJ\x04\b\x0f\x10\x10R\vcheer_count\"\xa5\x03\n" +
 	"\x1bMatchTournamentMemberRecord\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x19\n" +
@@ -6987,8 +7527,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\n" +
 	"created_ms\x18\x06 \x01(\x04R\tcreatedMs\x12\x1d\n" +
 	"\n" +
-	"expires_ms\x18\a \x01(\x04R\texpiresMs:k\x8a\x92\xf4\x01\x17match_tournament_invite\x92\x92\xf4\x01\x1asquad_id,invitee_player_idڒ\xf4\x01+invitee_player_id,state,expires_ms,squad_id\"\xf7\n" +
-	"\n" +
+	"expires_ms\x18\a \x01(\x04R\texpiresMs:k\x8a\x92\xf4\x01\x17match_tournament_invite\x92\x92\xf4\x01\x1asquad_id,invitee_player_idڒ\xf4\x01+invitee_player_id,state,expires_ms,squad_id\"\xc7\v\n" +
 	"\x1aMatchTournamentMatchRecord\x12\x19\n" +
 	"\bmatch_id\x18\x01 \x01(\x04R\amatchId\x12\x1b\n" +
 	"\tseason_id\x18\x02 \x01(\rR\bseasonId\x12\x14\n" +
@@ -7037,7 +7576,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"mvpHealing\x12!\n" +
 	"\fmvp_controls\x18# \x01(\rR\vmvpControls\x12(\n" +
 	"\x10banned_leyline_a\x18$ \x01(\rR\x0ebannedLeylineA\x12(\n" +
-	"\x10banned_leyline_b\x18% \x01(\rR\x0ebannedLeylineB:|\x8a\x92\xf4\x01\x16match_tournament_match\x92\x92\xf4\x01\bmatch_idڒ\xf4\x01Oseason_id,phase,round_index,slot_index;battle_id;season_id,phase,state,match_id\"\x96\x03\n" +
+	"\x10banned_leyline_b\x18% \x01(\rR\x0ebannedLeylineB:\xcb\x01\x8a\x92\xf4\x01\x16match_tournament_match\x92\x92\xf4\x01\bmatch_idڒ\xf4\x01\x9d\x01season_id,phase,round_index,slot_index;battle_id;season_id,phase,state,match_id;season_id,squad_a_id,squad_b_id;season_id,squad_b_id,squad_a_id;mvp_player_id\"\x96\x03\n" +
 	"\x1eMatchTournamentMatchGameRecord\x12\x19\n" +
 	"\bmatch_id\x18\x01 \x01(\x04R\amatchId\x12\x1d\n" +
 	"\n" +
@@ -7082,7 +7621,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"updated_ms\x18\x0f \x01(\x04R\tupdatedMs\x12\x1d\n" +
 	"\n" +
 	"mail_title\x18\x10 \x01(\tR\tmailTitle\x12\x1b\n" +
-	"\tmail_body\x18\x11 \x01(\tR\bmailBody:\x84\x01\x8a\x92\xf4\x01\x17match_tournament_reward\x92\x92\xf4\x01\x1dseason_id,player_id,tier_kindڒ\xf4\x01Aplayer_id,season_id,tier_kind;delivery_state,updated_ms,reward_id\"\xa1\x04\n" +
+	"\tmail_body\x18\x11 \x01(\tR\bmailBody:\x84\x01\x8a\x92\xf4\x01\x17match_tournament_reward\x92\x92\xf4\x01\x1dseason_id,player_id,tier_kindڒ\xf4\x01Aplayer_id,season_id,tier_kind;delivery_state,updated_ms,reward_id\"\x9b\x04\n" +
 	"\x1fMatchTournamentPredictionRecord\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x19\n" +
@@ -7099,7 +7638,34 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"created_ms\x18\n" +
 	" \x01(\x04R\tcreatedMs\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\v \x01(\x04R\tupdatedMs:\x8c\x01\x8a\x92\xf4\x01\x1bmatch_tournament_prediction\x92\x92\xf4\x01\x1cseason_id,player_id,match_idڒ\xf4\x01Fseason_id,match_id,predicted_squad_id;season_id,result_state,player_id\"\xdc\a\n" +
+	"updated_ms\x18\v \x01(\x04R\tupdatedMs:\x86\x01\x8a\x92\xf4\x01\x1bmatch_tournament_prediction\x92\x92\xf4\x01\x1cseason_id,player_id,match_idڒ\xf4\x01@season_id,match_id,result_state;season_id,result_state,player_id\"\x9c\x02\n" +
+	"\x1aMatchTournamentTallyRecord\x12\x1b\n" +
+	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1d\n" +
+	"\n" +
+	"tally_kind\x18\x02 \x01(\rR\ttallyKind\x12\x1d\n" +
+	"\n" +
+	"subject_id\x18\x03 \x01(\x04R\tsubjectId\x12\x19\n" +
+	"\bshard_id\x18\x04 \x01(\rR\ashardId\x12\x1f\n" +
+	"\vtally_count\x18\x05 \x01(\x03R\n" +
+	"tallyCount\x12\x1d\n" +
+	"\n" +
+	"updated_ms\x18\x06 \x01(\x04R\tupdatedMs:H\x8a\x92\xf4\x01\x16match_tournament_tally\x92\x92\xf4\x01(shard_id,season_id,tally_kind,subject_id\"\xb0\x01\n" +
+	"\x19MatchTournamentGateRecord\x12\x1b\n" +
+	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1b\n" +
+	"\tgate_kind\x18\x02 \x01(\rR\bgateKind\x12\x1b\n" +
+	"\tstripe_id\x18\x03 \x01(\rR\bstripeId:<\x8a\x92\xf4\x01\x15match_tournament_gate\x92\x92\xf4\x01\x1dstripe_id,season_id,gate_kind\"\x9f\x03\n" +
+	"\x1eMatchTournamentPredictorRecord\x12\x1b\n" +
+	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1b\n" +
+	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x1f\n" +
+	"\vplayer_name\x18\x03 \x01(\tR\n" +
+	"playerName\x12+\n" +
+	"\x11total_predictions\x18\x04 \x01(\rR\x10totalPredictions\x12\x1b\n" +
+	"\thit_count\x18\x05 \x01(\rR\bhitCount\x12!\n" +
+	"\ftotal_points\x18\x06 \x01(\rR\vtotalPoints\x12\x1e\n" +
+	"\vlast_hit_ms\x18\a \x01(\x04R\tlastHitMs\x12\x1b\n" +
+	"\tboard_key\x18\b \x01(\x04R\bboardKey\x12\x1d\n" +
+	"\n" +
+	"updated_ms\x18\t \x01(\x04R\tupdatedMs:Y\x8a\x92\xf4\x01\x1amatch_tournament_predictor\x92\x92\xf4\x01\x13season_id,player_idڒ\xf4\x01\x1dseason_id,board_key,player_id\"\xdc\a\n" +
 	" MatchJianghuDuelInvitationRecord\x12$\n" +
 	"\x0eduel_invite_id\x18\x01 \x01(\x04R\fduelInviteId\x12\x1b\n" +
 	"\twrit_tier\x18\x02 \x01(\rR\bwritTier\x12\x1b\n" +
@@ -7235,7 +7801,7 @@ func file_proto_match_match_authority_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_match_match_authority_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_proto_match_match_authority_proto_msgTypes = make([]protoimpl.MessageInfo, 53)
+var file_proto_match_match_authority_proto_msgTypes = make([]protoimpl.MessageInfo, 59)
 var file_proto_match_match_authority_proto_goTypes = []any{
 	(MatchBattleCompletionSourceKind)(0),       // 0: match.MatchBattleCompletionSourceKind
 	(*MatchNetworkProfile)(nil),                // 1: match.MatchNetworkProfile
@@ -7267,53 +7833,60 @@ var file_proto_match_match_authority_proto_goTypes = []any{
 	(*MatchBattleScriptReviewRecord)(nil),      // 27: match.MatchBattleScriptReviewRecord
 	(*MatchBattleScriptLoadoutRecord)(nil),     // 28: match.MatchBattleScriptLoadoutRecord
 	(*MatchRankedSeasonRecord)(nil),            // 29: match.MatchRankedSeasonRecord
-	(*MatchRankedPlayerPrefsRecord)(nil),       // 30: match.MatchRankedPlayerPrefsRecord
-	(*MatchRankedPlayerSeasonRecord)(nil),      // 31: match.MatchRankedPlayerSeasonRecord
-	(*MatchRankedRewardRecord)(nil),            // 32: match.MatchRankedRewardRecord
-	(*MatchRankedBattleRecord)(nil),            // 33: match.MatchRankedBattleRecord
-	(*MatchRankedRivalryRecord)(nil),           // 34: match.MatchRankedRivalryRecord
-	(*MatchRankedFeaturedBuildRecord)(nil),     // 35: match.MatchRankedFeaturedBuildRecord
-	(*MatchTournamentSeasonRecord)(nil),        // 36: match.MatchTournamentSeasonRecord
-	(*MatchTournamentChampionMembersBlob)(nil), // 37: match.MatchTournamentChampionMembersBlob
-	(*MatchTournamentSquadRecord)(nil),         // 38: match.MatchTournamentSquadRecord
-	(*MatchTournamentMemberRecord)(nil),        // 39: match.MatchTournamentMemberRecord
-	(*MatchTournamentInviteRecord)(nil),        // 40: match.MatchTournamentInviteRecord
-	(*MatchTournamentMatchRecord)(nil),         // 41: match.MatchTournamentMatchRecord
-	(*MatchTournamentMatchGameRecord)(nil),     // 42: match.MatchTournamentMatchGameRecord
-	(*MatchTournamentCheerRecord)(nil),         // 43: match.MatchTournamentCheerRecord
-	(*MatchTournamentRewardRecord)(nil),        // 44: match.MatchTournamentRewardRecord
-	(*MatchTournamentPredictionRecord)(nil),    // 45: match.MatchTournamentPredictionRecord
-	(*MatchJianghuDuelInvitationRecord)(nil),   // 46: match.MatchJianghuDuelInvitationRecord
-	(*MatchJianghuDuelCooldownRecord)(nil),     // 47: match.MatchJianghuDuelCooldownRecord
-	(*MatchGrudgeRelationRecord)(nil),          // 48: match.MatchGrudgeRelationRecord
-	(*MatchGrudgeLogRecord)(nil),               // 49: match.MatchGrudgeLogRecord
-	(*MatchGrudgeAppliedRecord)(nil),           // 50: match.MatchGrudgeAppliedRecord
-	(*MatchTrialChallengeCardRecord)(nil),      // 51: match.MatchTrialChallengeCardRecord
-	(*MatchTacticalPuzzleRecord)(nil),          // 52: match.MatchTacticalPuzzleRecord
-	(*MatchTacticalPuzzleClearRecord)(nil),     // 53: match.MatchTacticalPuzzleClearRecord
-	(*NetworkProbeReceipt)(nil),                // 54: match.NetworkProbeReceipt
-	(BattleOutcomeDecision)(0),                 // 55: match.BattleOutcomeDecision
-	(StrandedFormationMode)(0),                 // 56: match.StrandedFormationMode
-	(StrandedFormationClass)(0),                // 57: match.StrandedFormationClass
+	(*MatchRankedUnsettledRecord)(nil),         // 30: match.MatchRankedUnsettledRecord
+	(*MatchRankedFeaturedBuildList)(nil),       // 31: match.MatchRankedFeaturedBuildList
+	(*MatchRankedAdmissionGateRecord)(nil),     // 32: match.MatchRankedAdmissionGateRecord
+	(*MatchRankedPlayerPrefsRecord)(nil),       // 33: match.MatchRankedPlayerPrefsRecord
+	(*MatchRankedPlayerSeasonRecord)(nil),      // 34: match.MatchRankedPlayerSeasonRecord
+	(*MatchRankedRewardRecord)(nil),            // 35: match.MatchRankedRewardRecord
+	(*MatchRankedBattleRecord)(nil),            // 36: match.MatchRankedBattleRecord
+	(*MatchRankedRivalryRecord)(nil),           // 37: match.MatchRankedRivalryRecord
+	(*MatchRankedFeaturedBuildRecord)(nil),     // 38: match.MatchRankedFeaturedBuildRecord
+	(*MatchTournamentSeasonRecord)(nil),        // 39: match.MatchTournamentSeasonRecord
+	(*MatchTournamentChampionMembersBlob)(nil), // 40: match.MatchTournamentChampionMembersBlob
+	(*MatchTournamentSquadRecord)(nil),         // 41: match.MatchTournamentSquadRecord
+	(*MatchTournamentMemberRecord)(nil),        // 42: match.MatchTournamentMemberRecord
+	(*MatchTournamentInviteRecord)(nil),        // 43: match.MatchTournamentInviteRecord
+	(*MatchTournamentMatchRecord)(nil),         // 44: match.MatchTournamentMatchRecord
+	(*MatchTournamentMatchGameRecord)(nil),     // 45: match.MatchTournamentMatchGameRecord
+	(*MatchTournamentCheerRecord)(nil),         // 46: match.MatchTournamentCheerRecord
+	(*MatchTournamentRewardRecord)(nil),        // 47: match.MatchTournamentRewardRecord
+	(*MatchTournamentPredictionRecord)(nil),    // 48: match.MatchTournamentPredictionRecord
+	(*MatchTournamentTallyRecord)(nil),         // 49: match.MatchTournamentTallyRecord
+	(*MatchTournamentGateRecord)(nil),          // 50: match.MatchTournamentGateRecord
+	(*MatchTournamentPredictorRecord)(nil),     // 51: match.MatchTournamentPredictorRecord
+	(*MatchJianghuDuelInvitationRecord)(nil),   // 52: match.MatchJianghuDuelInvitationRecord
+	(*MatchJianghuDuelCooldownRecord)(nil),     // 53: match.MatchJianghuDuelCooldownRecord
+	(*MatchGrudgeRelationRecord)(nil),          // 54: match.MatchGrudgeRelationRecord
+	(*MatchGrudgeLogRecord)(nil),               // 55: match.MatchGrudgeLogRecord
+	(*MatchGrudgeAppliedRecord)(nil),           // 56: match.MatchGrudgeAppliedRecord
+	(*MatchTrialChallengeCardRecord)(nil),      // 57: match.MatchTrialChallengeCardRecord
+	(*MatchTacticalPuzzleRecord)(nil),          // 58: match.MatchTacticalPuzzleRecord
+	(*MatchTacticalPuzzleClearRecord)(nil),     // 59: match.MatchTacticalPuzzleClearRecord
+	(*NetworkProbeReceipt)(nil),                // 60: match.NetworkProbeReceipt
+	(BattleOutcomeDecision)(0),                 // 61: match.BattleOutcomeDecision
+	(StrandedFormationMode)(0),                 // 62: match.StrandedFormationMode
+	(StrandedFormationClass)(0),                // 63: match.StrandedFormationClass
 }
 var file_proto_match_match_authority_proto_depIdxs = []int32{
-	54, // 0: match.MatchNetworkProfile.receipts:type_name -> match.NetworkProbeReceipt
+	60, // 0: match.MatchNetworkProfile.receipts:type_name -> match.NetworkProbeReceipt
 	2,  // 1: match.MatchDirectIntentRecord.spectator_exits:type_name -> match.MatchSpectatorRecord
 	14, // 2: match.MatchDirectStartOriginal.formation:type_name -> match.MatchFormationRecord
 	6,  // 3: match.MatchDirectStartOriginal.tickets:type_name -> match.MatchAuthorityTicketRecord
 	13, // 4: match.MatchFormationRecord.members:type_name -> match.MatchFormationMember
 	15, // 5: match.MatchFormationRecord.prepared:type_name -> match.MatchPreparedEndpoint
-	55, // 6: match.MatchBattleCompletionRecord.decision:type_name -> match.BattleOutcomeDecision
+	61, // 6: match.MatchBattleCompletionRecord.decision:type_name -> match.BattleOutcomeDecision
 	0,  // 7: match.MatchBattleCompletionRecord.source_kind:type_name -> match.MatchBattleCompletionSourceKind
-	56, // 8: match.MatchManualResolutionRecord.action:type_name -> match.StrandedFormationMode
-	57, // 9: match.MatchManualResolutionRecord.formation_class:type_name -> match.StrandedFormationClass
+	62, // 8: match.MatchManualResolutionRecord.action:type_name -> match.StrandedFormationMode
+	63, // 9: match.MatchManualResolutionRecord.formation_class:type_name -> match.StrandedFormationClass
 	6,  // 10: match.MatchManualResolutionRecord.tickets_before:type_name -> match.MatchAuthorityTicketRecord
-	39, // 11: match.MatchTournamentChampionMembersBlob.members:type_name -> match.MatchTournamentMemberRecord
-	12, // [12:12] is the sub-list for method output_type
-	12, // [12:12] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	38, // 11: match.MatchRankedFeaturedBuildList.builds:type_name -> match.MatchRankedFeaturedBuildRecord
+	42, // 12: match.MatchTournamentChampionMembersBlob.members:type_name -> match.MatchTournamentMemberRecord
+	13, // [13:13] is the sub-list for method output_type
+	13, // [13:13] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_proto_match_match_authority_proto_init() }
@@ -7329,7 +7902,7 @@ func file_proto_match_match_authority_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_match_match_authority_proto_rawDesc), len(file_proto_match_match_authority_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   53,
+			NumMessages:   59,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

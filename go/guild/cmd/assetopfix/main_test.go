@@ -17,7 +17,7 @@ import (
 	"shared/assetop"
 )
 
-// 人工终结的证据只认已提交账本(05-economy.md §5.23)。流水在内存改动时就发出、早于存盘提交,不能凭它判 applied。
+// 人工终结的证据只认已提交账本(05-economy.md §5.23)。流水只是线索,不能凭它定结局(理由见 shared/assetop/manual_evidence.go)。
 //
 // 时间一律从 testNow 派生、经 toolDeps.now 注入,不读真实墙钟:行够不够老、安静不安静、终结写下的时刻都是确定的。
 

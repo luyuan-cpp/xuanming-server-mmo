@@ -7449,6 +7449,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePetSettlementData final : pub
     kPetIdFieldNumber = 1,
     kHealthFieldNumber = 2,
     kManaFieldNumber = 3,
+    kMaxHealthFieldNumber = 5,
     kIsDeadFieldNumber = 4,
   };
   // uint64 pet_id = 1;
@@ -7481,6 +7482,16 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePetSettlementData final : pub
   void _internal_set_mana(::uint64_t value);
 
   public:
+  // uint64 max_health = 5;
+  void clear_max_health() ;
+  [[nodiscard]] ::uint64_t max_health() const;
+  void set_max_health(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_max_health() const;
+  void _internal_set_max_health(::uint64_t value);
+
+  public:
   // bool is_dead = 4;
   void clear_is_dead() ;
   [[nodiscard]] bool is_dead() const;
@@ -7495,7 +7506,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePetSettlementData final : pub
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<2, 4,
+      ::google::protobuf::internal::TcParseTable<3, 5,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -7527,6 +7538,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePetSettlementData final : pub
     ::uint64_t pet_id_;
     ::uint64_t health_;
     ::uint64_t mana_;
+    ::uint64_t max_health_;
     bool is_dead_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -13746,6 +13758,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleSettlementData final : public
     kSeasonSealTriggerCountFieldNumber = 53,
     kSeasonSealContributionValueFieldNumber = 52,
     kRematchOpponentIdFieldNumber = 55,
+    kMaxHealthFieldNumber = 58,
     kSeasonSealResonanceCountFieldNumber = 54,
   };
   // repeated .BattleItemEntry items_consumed = 9;
@@ -14428,6 +14441,16 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleSettlementData final : public
   void _internal_set_rematch_opponent_id(::uint64_t value);
 
   public:
+  // uint64 max_health = 58;
+  void clear_max_health() ;
+  [[nodiscard]] ::uint64_t max_health() const;
+  void set_max_health(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_max_health() const;
+  void _internal_set_max_health(::uint64_t value);
+
+  public:
   // uint32 season_seal_resonance_count = 54;
   void clear_season_seal_resonance_count() ;
   [[nodiscard]] ::uint32_t season_seal_resonance_count() const;
@@ -14442,7 +14465,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleSettlementData final : public
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 57,
+      ::google::protobuf::internal::TcParseTable<5, 58,
                           10, 147,
                           9>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -14529,6 +14552,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleSettlementData final : public
     ::uint32_t season_seal_trigger_count_;
     ::uint64_t season_seal_contribution_value_;
     ::uint64_t rematch_opponent_id_;
+    ::uint64_t max_health_;
     ::uint32_t season_seal_resonance_count_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -26346,7 +26370,7 @@ inline void BattleSettlementData::_internal_set_season_seal_trigger_count(::uint
 inline void BattleSettlementData::clear_season_seal_resonance_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.season_seal_resonance_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x01000000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x02000000U);
 }
 inline ::uint32_t BattleSettlementData::season_seal_resonance_count() const {
   // @@protoc_insertion_point(field_get:BattleSettlementData.season_seal_resonance_count)
@@ -26354,7 +26378,7 @@ inline ::uint32_t BattleSettlementData::season_seal_resonance_count() const {
 }
 inline void BattleSettlementData::set_season_seal_resonance_count(::uint32_t value) {
   _internal_set_season_seal_resonance_count(value);
-  SetHasBit(_impl_._has_bits_[1], 0x01000000U);
+  SetHasBit(_impl_._has_bits_[1], 0x02000000U);
   // @@protoc_insertion_point(field_set:BattleSettlementData.season_seal_resonance_count)
 }
 inline ::uint32_t BattleSettlementData::_internal_season_seal_resonance_count() const {
@@ -26552,6 +26576,30 @@ inline void BattleSettlementData::set_allocated_tactical_puzzle_context(::Tactic
   // @@protoc_insertion_point(field_set_allocated:BattleSettlementData.tactical_puzzle_context)
 }
 
+// uint64 max_health = 58;
+inline void BattleSettlementData::clear_max_health() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.max_health_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[1], 0x01000000U);
+}
+inline ::uint64_t BattleSettlementData::max_health() const {
+  // @@protoc_insertion_point(field_get:BattleSettlementData.max_health)
+  return _internal_max_health();
+}
+inline void BattleSettlementData::set_max_health(::uint64_t value) {
+  _internal_set_max_health(value);
+  SetHasBit(_impl_._has_bits_[1], 0x01000000U);
+  // @@protoc_insertion_point(field_set:BattleSettlementData.max_health)
+}
+inline ::uint64_t BattleSettlementData::_internal_max_health() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.max_health_;
+}
+inline void BattleSettlementData::_internal_set_max_health(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.max_health_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // BattlePetSettlementData
@@ -26632,7 +26680,7 @@ inline void BattlePetSettlementData::_internal_set_mana(::uint64_t value) {
 inline void BattlePetSettlementData::clear_is_dead() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.is_dead_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline bool BattlePetSettlementData::is_dead() const {
   // @@protoc_insertion_point(field_get:BattlePetSettlementData.is_dead)
@@ -26640,7 +26688,7 @@ inline bool BattlePetSettlementData::is_dead() const {
 }
 inline void BattlePetSettlementData::set_is_dead(bool value) {
   _internal_set_is_dead(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:BattlePetSettlementData.is_dead)
 }
 inline bool BattlePetSettlementData::_internal_is_dead() const {
@@ -26650,6 +26698,30 @@ inline bool BattlePetSettlementData::_internal_is_dead() const {
 inline void BattlePetSettlementData::_internal_set_is_dead(bool value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.is_dead_ = value;
+}
+
+// uint64 max_health = 5;
+inline void BattlePetSettlementData::clear_max_health() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.max_health_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline ::uint64_t BattlePetSettlementData::max_health() const {
+  // @@protoc_insertion_point(field_get:BattlePetSettlementData.max_health)
+  return _internal_max_health();
+}
+inline void BattlePetSettlementData::set_max_health(::uint64_t value) {
+  _internal_set_max_health(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  // @@protoc_insertion_point(field_set:BattlePetSettlementData.max_health)
+}
+inline ::uint64_t BattlePetSettlementData::_internal_max_health() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.max_health_;
+}
+inline void BattlePetSettlementData::_internal_set_max_health(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.max_health_ = value;
 }
 
 // -------------------------------------------------------------------

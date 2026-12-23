@@ -115,6 +115,9 @@ func TestRunRejectsBadArgsBeforeDialing(t *testing.T) {
 		"redirect 一方不对":      append(replace("-action", "redirect"), "-party", "both", "-to", "9"),
 		"void-auction 缺出价版本": append(replace("-action", "void-auction"), "-linked", "8"),
 		"refund 带 -linked":   append(append([]string(nil), valid...), "-linked", "8", "-linked-version", "3"),
+		"违约带清 0 次数":          append(replace("-action", "seller-violation"), "-linked-version", "1"),
+		"补回缺清 0 次数":          replace("-action", "seller-credit-restore"),
+		"补回带出价号":             append(replace("-action", "seller-credit-restore"), "-linked", "8", "-linked-version", "1"),
 	} {
 		t.Run(name, func(t *testing.T) {
 			client := &fakeClient{}
@@ -191,6 +194,20 @@ func TestResolveBuildsTheRequest(t *testing.T) {
 		"-expect-target", "staging-global", "-operator", "ops", "-reason", "ticket-1", "-confirm", "42", "-party", "seller", "-to", "9")
 	if code != exitOK || client.resolveCall[0].GetParty() != "seller" || client.resolveCall[0].GetToPlayerId() != 9 {
 		t.Fatalf("exit=%d request=%v", code, client.resolveCall[0])
+	}
+}
+
+// 改信用的动作把信用的前后值打出来,写完说的是「合同没变」,不当成改绑打印。
+func TestResolvePrintsTheCreditChange(t *testing.T) {
+	client := &fakeClient{resolve: &tradepb.ResolveManualContractResponse{Verdict: tradepb.ManualContractVerdict_MANUAL_CONTRACT_VERDICT_OK,
+		Plan: &tradepb.TradeCommerceManualAction{Action: "seller-credit-restore", Party: "seller", FromPlayerId: 1, CreditChange: "score=0->100"}}}
+	code, out, _, _ := runWith(t, client, "-endpoint", "trade:1", "resolve", "-commerce", "42", "-action", "seller-credit-restore", "-expect-version", "7",
+		"-expect-target", "staging-global", "-operator", "ops", "-reason", "ticket-1", "-confirm", "42", "-linked-version", "2", "-execute")
+	if code != exitOK || client.resolveCall[0].GetLinkedVersion() != 2 {
+		t.Fatalf("exit=%d request=%v", code, client.resolveCall[0])
+	}
+	if !strings.Contains(out, "credit: seller=1 change: score=0->100") || !strings.Contains(out, "commerce_id=42 unchanged") || strings.Contains(out, "redirect:") {
+		t.Fatalf("stdout=%s", out)
 	}
 }
 

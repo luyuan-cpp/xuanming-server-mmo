@@ -16,6 +16,8 @@ Skill ID分别为A10000、B11000、P12000、T13000、O14000加编号。Buff ID�
 
 - 人物和宝宝共用原型只计一次，宝宝限制由 `caster_mask`、`pet_max_targets` 表达。人物技能不锁职业。普通行动每轮一次，反击、追击及开场初始化不额外占普通行动。
 - 技能全量解锁入口仍走系统既有学习/快照流程；首测解锁等级1、最高10重，不新增任务/抽取/刷材料门槛。这里不设置人物4＋2或宝宝2/3招装配上限。
+- 按攻击等属性折算的持续伤害对人战同样乘 `kPvpDamageScale`，固定值不乘（2026-12-11 定，推算见第 7 节；系数 2026-12-22 由 0.3 降到 0.25）。
+- 对人战另有三条规则（2026-12-22，见 [第四轮规则](../balance-round4-rules-20261221.md) 2.2、2.4）：行动控制最多选 1 名目标、每侧 3 人及以上时 2 名，命中率再乘 0.8，同一单位的控制技共用冷却；个别技能有对人战伤害百分比 `pvp_damage_pct`；宝宝施放时个别技能有数值百分比 `pet_pvp_value_pct`。都不影响打怪。
 - 比例字段全部为小数。主动直接伤害基础为 `4*level` 加对应攻击属性乘 `attack_multiplier`，仍经过正式伤害、减免、暴击等管线。治疗/容量为 `flat_value + level*per_level + value_basis*ratio`，施加时快照。主动伤害及数值效果每增加一重提高基础量2%；scene静态属性被动每重提高基础比例5%。Buff属性比例、命中率、触发概率、限次、持续时间、反弹和追击倍率首测直接读取表值，不暗加另一条全局成长曲线。
 - 新模型CD数值表示再次施放的回合偏移，CD3在第1轮施放后最早第4轮再用；旧模型继续原有完整回合CD口径。耗蓝按最大法力比例，普通非零费用向上取整且至少1；零耗蓝反击独立处理。
 - 持续轮数的 `tick_on_apply=1` 包含施加轮末，0从下一轮末起扣时。A03/A14/A25/A35均5轮；A16首测3轮，排速只影响下次排序；控制保留至少一个后续完整回合窗口。A26当轮末可结算，最多5次。
@@ -124,7 +126,7 @@ Skill ID分别为A10000、B11000、P12000、T13000、O14000加编号。Buff ID�
 | 100200 | A20 | 控制 | 施放/挂载 | `{"state_kind":1,"duration_rounds":1,"application_chance":0.65,"tag":["SealActive","Control","Debuff"],"tick_on_apply":0,"refresh_policy":1}` |
 | 100210 | A21 | 控制 | 施放/挂载 | `{"state_kind":2,"duration_rounds":2,"application_chance":0.75,"tag":["SealMagic","Control","Debuff"],"tick_on_apply":0,"refresh_policy":1}` |
 | 100220 | A22 | 控制 | 施放/挂载 | `{"state_kind":3,"duration_rounds":2,"application_chance":0.75,"tag":["SealPhysical","Control","Debuff"],"tick_on_apply":0,"refresh_policy":1}` |
-| 100230 | A23 | 控制 | 施放/挂载 | `{"state_kind":4,"duration_rounds":1,"application_chance":0.65,"tag":["Confusion","Control","Debuff"],"tick_on_apply":0,"refresh_policy":1}` |
+| 100230 | A23 | 控制 | 施放/挂载 | `{"state_kind":4,"duration_rounds":1,"application_chance":0.52,"tag":["Confusion","Control","Debuff"],"tick_on_apply":0,"refresh_policy":1}`（命中 2026-12-22 由 0.65 调低：与封灵咒同命中却多一个打队友的效果） |
 | 100240 | A24 | 控制 | 施放/挂载 | `{"state_kind":5,"duration_rounds":2,"application_chance":0.65,"tag":["Sleep","Control","Debuff"],"tick_on_apply":0,"refresh_policy":1}` |
 | 100250 | A25 | 属性修正 | 施放/挂载 | `{"modifier_stat":15,"ratio":0.2,"duration_rounds":5,"tag":["Buff"],"tick_on_apply":1}` |
 | 100260 | A26 | 回生印 | 施放/挂载 | `{"value_basis":0,"per_level":6,"secondary_ratio":0.2,"duration_rounds":5,"tick_count":5,"tick_on_apply":1,"keep_on_death":1,"tag":["Buff","Revive"],"refresh_policy":1}` |
@@ -154,22 +156,22 @@ Skill ID分别为A10000、B11000、P12000、T13000、O14000加编号。Buff ID�
 | 110150 | B15 | 临时气血上限 | 施放/挂载 | `{"value_basis":6,"ratio":2,"duration_rounds":3,"tick_on_apply":1,"tag":["Buff"]}` |
 | 110160 | B16 | 治疗 | 施放/挂载 | `{"value_basis":3,"ratio":0.6}` |
 | 110161 | B16 | 净化 | 施放/挂载 | `{"effect_count":3}` |
-| 120050 | P05 | 属性修正 | 施放/挂载 | `{"modifier_stat":8,"ratio":0.15,"infinite_duration":1}` |
+| 120050 | P05 | 属性修正 | 施放/挂载 | （治疗加成 2026-12-22 由 0.15 调到 0.4）`{"modifier_stat":8,"ratio":0.4,"infinite_duration":1}` |
 | 120070 | P07 | 属性修正 | 施放/挂载 | `{"modifier_stat":9,"ratio":-0.15,"infinite_duration":1}` |
 | 120080 | P08 | 条件回血 | 持续伤害后 | `{"required_tag":"Poison","value_basis":3,"ratio":0.04,"per_round_limit":1,"infinite_duration":1}` |
-| 120090 | P09 | 镜像技能 | 受击后 | `{"damage_filter":1,"ratio":1,"trigger_chance":0.2,"per_round_limit":1,"infinite_duration":1}` |
+| 120090 | P09 | 镜像技能 | 受击后 | `{"damage_filter":1,"ratio":1,"trigger_chance":0.1,"per_round_limit":1,"infinite_duration":1}`（触发率 2026-12-22 由 0.2 调低） |
 | 120140 | P14 | 属性修正 | 施放/挂载 | `{"modifier_stat":10,"ratio":0.15,"infinite_duration":1}` |
 | 120150 | P15 | 属性修正 | 施放/挂载 | `{"modifier_stat":11,"ratio":0.25,"infinite_duration":1}` |
 | 120160 | P16 | 属性修正 | 施放/挂载 | `{"modifier_stat":12,"ratio":0.2,"infinite_duration":1}` |
 | 120170 | P17 | 属性修正 | 施放/挂载 | `{"modifier_stat":13,"ratio":0.3,"infinite_duration":1}` |
 | 120180 | P18 | 条件回蓝 | 受击后 | `{"value_basis":4,"ratio":0.05,"per_round_limit":1,"infinite_duration":1}` |
-| 120190 | P19 | 镜像技能 | 受击后 | `{"damage_filter":2,"ratio":1,"trigger_chance":0.2,"per_round_limit":1,"infinite_duration":1}` |
+| 120190 | P19 | 镜像技能 | 受击后 | `{"damage_filter":2,"ratio":1,"trigger_chance":0.1,"per_round_limit":1,"infinite_duration":1}`（触发率 2026-12-22 由 0.2 调低） |
 | 130010 | T01 | 追击伤害 | 普攻后 | `{"ratio":0.5,"damage_filter":1,"target_count":1,"pet_target_count":2,"trigger_chance":0.35,"per_round_limit":1,"infinite_duration":1}` |
 | 130050 | T05 | 触发子Buff | 普攻后 | `{"per_round_limit":1,"infinite_duration":1,"target_sub_buff":[130051]}` |
 | 130051 | T05 | 属性修正 | 施放/挂载 | `{"modifier_stat":3,"ratio":-0.2,"duration_rounds":3,"tick_on_apply":1,"tag":["Break","Debuff"],"stack_key":100181,"refresh_policy":1}` |
 | 130060 | T06 | 追击伤害 | 技能后 | `{"ratio":0.4,"damage_filter":2,"target_count":2,"pet_target_count":2,"trigger_chance":0.35,"per_round_limit":1,"infinite_duration":1}` |
 | 140010 | O01 | 成长光环 | 轮开始 | `{"modifier_stat":5,"ratio":0.05,"start_round":3,"stack_limit":3,"require_living_caster":1,"keep_on_death":1,"refresh_policy":1,"tag":["Buff"],"infinite_duration":1}` |
-| 140020 | O02 | 属性修正 | 施放/挂载 | `{"modifier_stat":16,"ratio":-0.2,"duration_rounds":2,"tick_on_apply":1,"require_living_caster":1,"keep_on_death":1,"refresh_policy":1,"tag":["Buff"]}` |
+| 140020 | O02 | 属性修正 | 施放/挂载 | （减伤 2026-12-22 由 0.2 调到 0.06）`{"modifier_stat":16,"ratio":-0.06,"duration_rounds":2,"tick_on_apply":1,"require_living_caster":1,"keep_on_death":1,"refresh_policy":1,"tag":["Buff"]}` |
 | 140030 | O03 | 容量盾 | 施放/挂载 | `{"value_basis":2,"ratio":1,"per_level":5,"duration_rounds":2,"tick_on_apply":1,"refresh_policy":2,"tag":["Buff","Shield"],"effect_priority":20}` |
 
 ## 5. 初始化脚本已退役（2026-12-10）
@@ -205,9 +207,9 @@ Skill ID分别为A10000、B11000、P12000、T13000、O14000加编号。Buff ID�
 
 **谁跑、何时跑、红了怎么办**
 
-- **谁跑**：Gemini（AGENTS §10.1）。这组用例不在 CI 里：`cpp-build-ci.yml` 只在 Linux 上编译 gate、scene，不跑 Windows 的 `turn_battle_engine_test`。没人跑，它就不报错，上面那次基线一过期就是 12 天。
-- **何时跑**：每次改 `Skill`、`Buff`、`Pet` 表并导表之后，以及每次改战斗代码之后，跑 `turn_battle_engine_test.exe --gtest_filter=ModernSkillCatalogTest.*`。
-- **红了怎么办**：
+- **谁跑**：CI「C++ 构建门禁」（`cpp-build-ci.yml`）从 2026-12-15 起在 Linux 上编译并整体运行 `turn_battle_engine_test`，读的就是仓库里的导出表；本机由 Gemini 跑（AGENTS §10.1）。（12-18 修订：原先这里写的是「这组用例不在 CI 里，没人跑，它就不报错」，上面那次基线一过期就是 12 天。接进 CI 的经过见 [cpp-linux-unit-test-ci.md](../../design/cpp-linux-unit-test-ci.md)。）
+- **何时跑**：CI 在改到 `data/**`、`generated/tables/**`、`cpp/**` 的每次推送和 PR 上自动跑，另外每天一次。本机：每次改 `Skill`、`Buff`、`Pet` 表并导表之后，以及每次改战斗代码之后，跑 `turn_battle_engine_test.exe --gtest_filter=ModernSkillCatalogTest.*`，不必等 CI。
+- **红了怎么办**（CI 上红了先看那次运行的摘要页，通用的处理见 [cpp-runtime-and-build.md](../../rules/cpp-runtime-and-build.md) §5）：
   - 先看是不是有意的增删：新增或撤回正式技能、改了宝宝自带技能。是的话，在同一次改动里更新目录清单和计数。
   - 不是的话就是表配错了，改表，不改测试。
   - 计数断言在夹具的 SetUp 里，一红整组都不执行，所以不能整组排除了事（11-24 就有一轮跑测把整组排除过）。
@@ -216,7 +218,7 @@ Skill ID分别为A10000、B11000、P12000、T13000、O14000加编号。Buff ID�
 
 1. 直接改 `data/Skill.xlsx`、`data/Buff.xlsx`；批量改就写幂等的 `tools/scripts/<主题>_xlsx_patch.py`。
 2. 改了玩家可见文字，同步改 `data/localization/TableText.xlsx` 的中英文（见第 6 节）。
-3. `dev.bat export` 导表，再跑 `turn_battle_engine_test`。
+3. `dev.bat export` 导表，再跑 `turn_battle_engine_test`。推送之后，CI 会在 Linux 上再跑一遍。
 4. 新增或撤回正式技能时，在同一次改动里更新 `ModernSkillCatalogTest` 的目录清单和计数。
 
 首测验收不能只有62行存在：必须通过全部引用闭合、合法主体、目标数、事件顺序、时长、消耗、死亡/复活/净化/派生链和同seed重放用例。数值强弱仍要用实战对局验证；本次目录闭合不代表已经平衡。
@@ -242,10 +244,10 @@ Skill ID分别为A10000、B11000、P12000、T13000、O14000加编号。Buff ID�
 | A16 | 10016 | 青羽催行 | 待平衡 |
 | A18 | 10018 | 碎甲击 | 待平衡 |
 | A19 | 10019 | 蚀骨毒 | 待平衡 |
-| A20 | 10020 | 封灵咒 | 待平衡 |
+| A20 | 10020 | 封灵咒 | 待平衡（2026-12-19：全封控场队改表压不下来，要控制递减类规则，见[平衡报告「〇之二」](../balance-simulation-90pt-report-20261210.md) 0.10 第 1 条。2026-12-21：控制递减已落地，连续锁人从 9.4% 降到 1.2%，但控场队胜率主要来自先手与速度，见[第三轮规则](../balance-round3-rules-20261221.md) 2.1） |
 | A21 | 10021 | 闭灵锁魄 | 待平衡 |
 | A22 | 10022 | 禁武缚刃 | 待平衡 |
-| A23 | 10023 | 乱心惑神 | 待平衡 |
+| A23 | 10023 | 乱心惑神 | 待平衡（同 A20） |
 | A24 | 10024 | 七魄入梦 | 待平衡 |
 | A25 | 10025 | 战意昂扬 | 待平衡 |
 | A26 | 10026 | 生生不息 | 待平衡 |
@@ -257,8 +259,8 @@ Skill ID分别为A10000、B11000、P12000、T13000、O14000加编号。Buff ID�
 | A34 | 10034 | 驱灵散势 | 待平衡 |
 | A35 | 10035 | 断脉咒 | 待平衡 |
 | A36 | 10036 | 同袍共济 | 待平衡 |
-| A38 | 10038 | 冰封玄狱 | 待平衡 |
-| A39 | 10039 | 天崩裂岳 | 待平衡 |
+| A38 | 10038 | 冰封玄狱 | 待平衡（同 A20） |
+| A39 | 10039 | 天崩裂岳 | 待平衡（2026-12-19：连按测试要先改口径或加开场冷却规则，见[平衡报告「〇之二」](../balance-simulation-90pt-report-20261210.md) 0.10 第 4 条。2026-12-21：测试已改为同养成只比操作，旧口径改称「养成克制」，见[第三轮规则](../balance-round3-rules-20261221.md) 2.4） |
 | A40 | 10040 | 太清灵盾 | 待平衡 |
 | A41 | 10041 | 玄镜映法 | 待平衡 |
 | B05 | 11005 | 如意灵环 | 待平衡 |
@@ -293,7 +295,44 @@ Skill ID分别为A10000、B11000、P12000、T13000、O14000加编号。Buff ID�
 | O01 | 14001 | 后发制人 | 待平衡 |
 | O02 | 14002 | 固阵待敌 | 待平衡 |
 | O03 | 14003 | 守主灵契 | 待平衡 |
-| SS101 | 15001 | 破阵裂锋 | 待平衡 |
-| SS102 | 15002 | 破阵灵雷 | 待平衡 |
-| SS103 | 15003 | 固阵灵障 | 待平衡 |
+| SS101 | 15001 | 破阵裂锋 | 待平衡（2026-12-19 倍率 0.85→1.30，赛季流派仍远低于设计线，见[平衡报告「〇之二」](../balance-simulation-90pt-report-20261210.md)） |
+| SS102 | 15002 | 破阵灵雷 | 待平衡（2026-12-19 倍率 0.85→1.30，同上） |
+| SS103 | 15003 | 固阵灵障 | 待平衡（2026-12-19 护盾 `Buff 150030.per_level` 14→23，同上） |
 | SS104 | 15004 | 破阵蓄势 | 待平衡 |
+
+2026-12-22 第四轮平衡后，上表的「待平衡」指单个技能还可以继续调，不再指流派失衡：六个流派在常规环境和十季环境里的胜率差都在 8% 以内，结果与做法见 [第四轮规则](../balance-round4-rules-20261221.md) 2.9。SS101、SS102 等十季直伤技在对人战里统一按 80% 伤害算。
+
+## 7. 持续伤害对人战缩放、引火毒爆拆行、退役 Buff 编号（2026-12-11 定，2026-12-18 复核）
+
+### 7.1 按属性折算的持续伤害，对人战同样乘对人战系数
+
+> 2026-12-22 第四轮把系数从 0.3 降到 0.25。下表的后两列同比缩小（30 级玄霄 43% → 36%），「三跳约等于一次群攻」的结论不变，所以表不重算。另外两个技能有了自己的对人战百分比：焚心炎 `10030` 137%（直伤和灼烧都乘），九霄归墟 `10008` 83%。
+
+- **规则**：`Buff.value_basis` 非 0 的持续伤害（蚀骨毒 100190、焚心炎 100301、赛季 152011、153021）在挂上时把对人战系数 `kPvpDamageScale`（0.3）乘进快照，与直接伤害同口径；表里写死的固定值不乘。打怪不乘。
+- **为什么**：不乘时，满配法系一次蚀骨毒三跳就是对方气血上限的 70%～142%，而且持续伤害不过护盾；乘 0.3 之后，三跳恰好与同一施法者对同一目标打一次 1.6 倍群攻（10008 九霄归墟）相当。
+- **推算**（2026-12-18 用 `tools/balance_sim/battle_engine.py` 实算；施法者与目标都是 +10 装备，目标为破军，技能重数取该等级可学上限，群攻取不暴击的期望）：
+
+| 等级 | 施法者 | 不缩放时三跳 | 乘 0.3 后三跳 | 一次 1.6 倍群攻 |
+|---:|---|---:|---:|---:|
+| 30 | 玄霄 | 142% | 43% | 43% |
+| 30 | 丹心 | 86% | 26% | 26% |
+| 30 | 逐风 | 71% | 21% | 21% |
+| 60 | 玄霄 | 140% | 42% | 42% |
+| 60 | 丹心 | 85% | 25% | 25% |
+| 60 | 逐风 | 70% | 21% | 21% |
+| 85 | 玄霄 | 141% | 42% | 42% |
+| 85 | 丹心 | 85% | 26% | 26% |
+| 85 | 逐风 | 70% | 21% | 21% |
+
+  （占目标气血上限的比例。2026-12-11 首版推算写的是 66%～125%，用的旧仿真器漏算了职业被动，按引擎规则重算如上；常量注释已同步。）
+- **单测**：`ModernSkillCatalogTest.AttackBasedPoisonTakesPvpScaleButFixedPoisonDoesNot`（CI 2026-12-17 已过）。
+
+### 7.2 引火毒爆（16006）拆成两行：哪种在身就引哪种
+
+- **规则**：16006 的催动效果拆成 160061（中毒）与 160062（灼烧）两行，各只要求一种状态；目标带哪种就提前结算哪种一跳。10031 毒火交攻仍要求两种同时在身。
+- **为什么**：说明写的是「若其带有中毒或灼烧，立即各催动 1 跳伤害」。如果像 10031 那样要求两种同时在身，16006 就成了门槛相同、威力更低的 10031，违反横向卷宗「不做纯倍率上下位替代」的原则（[不肝不氪增收 V2](../fair-monetization-expansion-v2.md) B3-2）。
+- **单测**：`ModernSkillCatalogTest.PoisonBurnBlastDetonatesWhicheverStateTheTargetCarries`；仿真器 `test_periodic_damage_follows_engine_rules`。
+
+### 7.3 退役的 Buff 编号由导表账本挡住
+
+第 5 节「撤回技能带走的 10 个 Buff ID 不复用」现在多一道闸：导表器的永久编号账本（`tools/data_table_exporter/state/permanent_ids/`）记着这些编号，重新占用会在导表时直接报错，不必等到跑 `ModernSkillCatalogTest`。

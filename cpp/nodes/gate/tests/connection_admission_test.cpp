@@ -969,4 +969,30 @@ TEST_F(PreAuthConnectionLifecycle, EvictionPassesOverAConnectionThatIsAlreadyClo
 	EXPECT_FALSE(Connection(1).ServerSideConnected()) << "被淘汰的那条已置成关闭中";
 }
 
+// 最老的一条建连还不满可淘汰年龄(这里它还正在关):后面的更年轻,谁都不能让位。不淘汰,放不放行照早拒概率。
+TEST_F(PreAuthConnectionLifecycle, NothingIsEvictedWhileTheOldestConnectionIsTooYoung)
+{
+	Configure(10000, RateLimit{1'000'000, 1'000'000});
+	auto closing = Connect("preauth_closing");
+	auto holder = Connect("preauth_holder");
+	ASSERT_TRUE(closing && holder);
+	OpenPreAuthConnection(closing, kT0);
+	OpenPreAuthConnection(holder, kT0);
+	OpenUnverifiedMany(CurrentPreAuthBudget().earlyDropStart - 2, kT0);
+	const uint64_t closingKey = *PreAuthIncarnationOf(closing);
+	const uint64_t holderKey = *PreAuthIncarnationOf(holder);
+	closing->shutdown();
+	ASSERT_FALSE(closing->connected());
+	closing.reset(); // 不长期持有服务端连接的强引用
+	holder.reset();
+
+	const auto now = kT0 + kMinEvictableAge - milliseconds(1);
+	MarkLoopHealthy(now);
+	EXPECT_TRUE(AdmitConnection(peer, now)) << "exactly at the early-drop start the drop probability is 0";
+	EXPECT_EQ(GetCounters().preAuthEvicted, 0u);
+	EXPECT_TRUE(StillUnverified(closingKey));
+	EXPECT_TRUE(StillUnverified(holderKey));
+	EXPECT_TRUE(Connection(1).ServerSideConnected());
+}
+
 } // namespace

@@ -31,6 +31,7 @@ import (
 	scenepb "proto/scene"
 	tablepb "shared/generated/pb/table"
 	"shared/generated/table"
+	"shared/rolefence"
 	"shared/safego"
 )
 
@@ -105,8 +106,9 @@ const (
 	minPendingPerPlayer       uint32 = 1
 	maxPendingPerPlayer       uint32 = 10
 	minPendingPerGuild        uint32 = 1
-	maxPendingPerGuild        uint32 = 500
-	minGuildMaxMembers        uint32 = 2 // 至少容得下帮主 + 一个成员
+	// 解散在一个事务里逐行删完本帮的待审申请,所以上限不超过删角收尾的一批(docs/design/account-deletion.md §6.1)。
+	maxPendingPerGuild uint32 = rolefence.PurgeBatchStatements
+	minGuildMaxMembers uint32 = 2 // 至少容得下帮主 + 一个成员
 )
 
 // ValidateGuildTables 由 guild.go 在 NewServiceContext 之后、起 gRPC 之前调用,失败即 logx.Must。
@@ -444,9 +446,6 @@ func (l *GuildLogic) KickGuildMember(ctx context.Context, req *pb.KickGuildMembe
 	}
 	if tip, err := l.mapWriteErr(ctx, actor, guildID, guildID, err); err != nil || tip != nil {
 		return &pb.KickGuildMemberResponse{ErrorMessage: tip}, err
-	}
-	if l.war != nil && l.war.Repo != nil {
-		_ = l.war.Repo.RemovePlayerGarrison(ctx, target)
 	}
 	// 被踢者已经不在快照里,但他必须收到这条推送 —— 否则他的界面会一直停在
 	// "我还在帮里"的旧状态,直到下次手动刷新。

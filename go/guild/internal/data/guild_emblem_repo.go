@@ -19,13 +19,15 @@ const (
 
 	// sqlPendingEmblemUnlock 查本帮这枚徽记有没有在途的买断指令。走 idx_guild_asset_op_1(guild_id, op_id),
 	// 一个帮的指令行有限(终态行过保留期就清),买断又是帮主才做的低频操作。
+	// **有意读全部分区**(表按 player_id 分区,2026-12-18):在途单绑定的是帮会,下单的帮主可能已经交接并退帮,不能按玩家收窄。
 	sqlPendingEmblemUnlock = "SELECT `op_id` FROM " + guildAssetOpTable +
 		" WHERE `guild_id` = ? AND `kind` = ? AND `ref_id` = ? AND `status` = ? LIMIT 1"
 
 	// sqlSelectEmblemUnlockAccelerateCandidates 是解散时提前截止的候选读:本帮全部还能中止的在途买断,不分哪一枚徽记,
 	// 也不分是谁下的单。**不带任何锁定子句**(理由同 economy_repo.go 的 sqlSelectAccelerateCandidates*:候选读加锁就成了
 	// "经二级索引先锁二级项",与终结路径的主键 CAS 在同一行上反序);同样走 idx_guild_asset_op_1(guild_id, op_id)。
-	sqlSelectEmblemUnlockAccelerateCandidates = "SELECT `op_id` FROM " + guildAssetOpTable +
+	// 回完整主键,给随后的点锁、点改定位。**有意读全部分区**:理由同上一条,只在解散事务里跑一次。
+	sqlSelectEmblemUnlockAccelerateCandidates = "SELECT `op_id`, `player_id` FROM " + guildAssetOpTable +
 		" WHERE `guild_id` = ? AND `kind` = ? AND `status` = ? AND `deadline_ms` > ? ORDER BY `op_id`"
 )
 
@@ -113,16 +115,16 @@ func emblemUnlockPendingTx(ctx context.Context, tx *sql.Tx, guildID uint64, embl
 	return true, nil
 }
 
-// selectEmblemUnlockAccelerateCandidates 普通读本帮还能中止的在途买断 op_id(升序)。只给解散事务用
+// selectEmblemUnlockAccelerateCandidates 普通读本帮还能中止的在途买断的主键(op_id 升序)。只给解散事务用
 // (economy_repo.go 的 accelerateDeadlinesOnDisband);调用方必须已在 tx 里锁住 guild 行 —— 候选集完整靠的就是它:
 // 买断的 PENDING 行只由持有同一把 guild 行锁的预留事务插入,候选读发生在拿到锁之后,READ COMMITTED 下看得见此前已提交的全部行。
-func selectEmblemUnlockAccelerateCandidates(ctx context.Context, tx *sql.Tx, guildID, now uint64) ([]uint64, error) {
-	opIDs, err := scanOpIDs(ctx, tx, sqlSelectEmblemUnlockAccelerateCandidates, guildID,
+func selectEmblemUnlockAccelerateCandidates(ctx context.Context, tx *sql.Tx, guildID, now uint64) ([]assetop.OpKey, error) {
+	keys, err := scanOpKeys(ctx, tx, sqlSelectEmblemUnlockAccelerateCandidates, guildID,
 		int32(pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_UNLOCK), PendingStatus(), now)
 	if err != nil {
 		return nil, fmt.Errorf("select pending emblem unlocks of guild %d: %w", guildID, err)
 	}
-	return opIDs, nil
+	return keys, nil
 }
 
 // EmblemUnlockReserve 帮主个人真实灵石买断帮会定制徽记的预留事务入参。

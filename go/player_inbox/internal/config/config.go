@@ -297,7 +297,7 @@ var v1DisabledEnqueueTypes = map[inboxpb.PlayerInboxMessageType]string{
 
 // ParseEnqueueTypes 把白名单里的枚举名解析成类型集合。未知名、UNSPECIFIED、重复、v1 未开放的类型都报错:
 // 写错的名字若被静默忽略,运维会以为打开了某个类型,实际一直回 Disabled。Validate 与装配层(svc)都经它解析,
-// 所以任何一条启动路径都拒绝 v1 未开放的类型。
+// 所以任何一条启动路径都拒绝 v1 未开放的类型。好友赠礼的到账开了、退款没开也报错(见函数末尾)。
 func ParseEnqueueTypes(names []string) (map[inboxpb.PlayerInboxMessageType]struct{}, error) {
 	out := make(map[inboxpb.PlayerInboxMessageType]struct{}, len(names))
 	for _, name := range names {
@@ -316,6 +316,19 @@ func ParseEnqueueTypes(names []string) (map[inboxpb.PlayerInboxMessageType]struc
 			return nil, fmt.Errorf("PlayerInbox.EnqueueTypes lists %q more than once", name)
 		}
 		out[t] = struct{}{}
+	}
+	// 到账被拒收时,欠送礼方的灵石只能经 COSMETIC_GIFT_REFUND 投回去(docs/design/fair-monetization-v2-asset-seams.md §6.2):
+	// 只开到账,退款循环会一直被送礼方的收件箱回 Disabled,灵石卡在退款表里。
+	_, credit := out[inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_COSMETIC_GIFT_CREDIT]
+	_, refund := out[inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_COSMETIC_GIFT_REFUND]
+	if credit && !refund {
+		return nil, errors.New("PlayerInbox.EnqueueTypes lists PLAYER_INBOX_MSG_COSMETIC_GIFT_CREDIT without PLAYER_INBOX_MSG_COSMETIC_GIFT_REFUND:" +
+			" a rejected gift credit could never be refunded to the sender")
+	}
+	// 送礼方的付款被渠道撤销之后,已收下的赠礼只能经 COSMETIC_GIFT_REVOKE 收回(同一文档 §7):只开到账,运维发起撤回会被拒。
+	if _, revoke := out[inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_COSMETIC_GIFT_REVOKE]; credit && !revoke {
+		return nil, errors.New("PlayerInbox.EnqueueTypes lists PLAYER_INBOX_MSG_COSMETIC_GIFT_CREDIT without PLAYER_INBOX_MSG_COSMETIC_GIFT_REVOKE:" +
+			" a gift paid with a reversed payment could never be revoked")
 	}
 	return out, nil
 }

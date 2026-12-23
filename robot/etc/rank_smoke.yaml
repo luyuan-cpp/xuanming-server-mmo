@@ -1,8 +1,7 @@
 # 现役 SQL 通用榜跨区冒烟，见 robot/rank_smoke_scenario.go。
 # board={type:1,scope:GLOBAL,period:all,generation:1}；跨区对局后等待score/achieved_ms对应新鲜快照。
-# 保留分页排序、跨区名字补全、未上榜self以及可选gate限流；不启动旧R2b Redis/Kafka写榜运行时。
+# 保留分页排序、跨区名字补全、未上榜self以及gate限流；不启动旧R2b Redis/Kafka写榜运行时。
 # 需match现役rank publisher、rank SQL、DataService名字读取及两区路由就绪，表及签名按现役go/rank/etc/rank.yaml配置。
-# 本轮仅适配源码，未运行冒烟或测试。
 
 gateway_addr: "http://127.0.0.1:8081" # Gateway HTTP endpoint(/api/assign-gate)
 zone_id: 1 # 本模式不用此字段选区(A / N 登 rank_smoke.zone_a,B 登 zone_b)
@@ -22,7 +21,7 @@ rank_smoke:
   zone_b: 2 # B 登录的 zone;必须与 zone_a 不同(跨区名字补全的前提)
   request_interval_ms: 1100 # 同一机器人相邻读榜请求的最小间隔;gate 默认限流档 3 次 / 窗口
   update_timeout_ms: 30000 # 等写榜的预算:match 发快照 → rank 消费都是异步的,含 Kafka 再均衡余量
-  rate_limit_check: false # MessageLimiter 按 rank 导表(5 次 / 秒)之后再打开
+  rate_limit_check: true # 一秒内连发 6 次,前 5 次受理、第 6 次被 gate 限流
   rate_limit_per_second: 5 # 与 data/MessageLimiter.xlsx 里 GetRankPage 那一行一致
 
 # 认证:password 模式(robot_ 前缀账号走 DevPasswordAuth)

@@ -17,7 +17,7 @@ import (
 // (不连库,任何环境都跑):地址上已是另一个实例 → Placement.MarkGone(永不再选);其余失败 → Placement.MarkUnavailable(熔断,
 // 连续出事按次数递增)。
 //
-// 战斗服崩溃后它在 etcd 里的注册要等租约过期才消失(本机 180 秒),这期间选点仍会选中它:同负载取 NodeId 小者,
+// 战斗服崩溃后它在 etcd 里的注册要等租约过期才消失(60 秒),这期间选点仍会选中它:同负载取 NodeId 小者,
 // 重启出来的新实例拿到的是更大的号。预检(queryOutcomeCapability)在原地址上问到的是新实例或拒连,本局干净失败回队;
 // 不处理的话下一拍又选中同一个死实例,直到注册过期前一局都开不出来。这条路径要连 Authority、scene 与 battle 才跑得起来,
 // 行为单测管不到;预检本身怎么分类见 TestQueryOutcomeCapabilityTellsAReplacedInstanceApart,

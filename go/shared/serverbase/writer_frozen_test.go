@@ -29,8 +29,7 @@ func hitFrozenGate(ctx context.Context) {
 
 func TestWriterFrozenFailureBecomesUnavailable(t *testing.T) {
 	interceptors := map[string]grpc.UnaryServerInterceptor{
-		"UnaryInterceptor":        UnaryInterceptor(Options{}),
-		"WriterFrozenInterceptor": WriterFrozenInterceptor(),
+		"UnaryInterceptor": UnaryInterceptor(Options{}),
 	}
 	cases := []struct {
 		name    string
@@ -99,7 +98,7 @@ func TestWriterFrozenFailureBecomesUnavailable(t *testing.T) {
 // 错误树里混了别的失败就不能说这次只是撞了冻结:原样返回,由外层按未知算。
 func TestWriterFrozenMixedWithOtherFailureStaysAsIs(t *testing.T) {
 	mixed := errors.Join(authoritysql.ErrWriterFrozen, errors.New("other"))
-	_, err := WriterFrozenInterceptor()(context.Background(), nil, newUnaryInfo("/test.Service/Method"),
+	_, err := UnaryInterceptor(Options{})(context.Background(), nil, newUnaryInfo("/test.Service/Method"),
 		func(context.Context, any) (any, error) { return nil, mixed })
 	if err != mixed {
 		t.Fatalf("混合错误被改写: %v", err)
@@ -109,7 +108,7 @@ func TestWriterFrozenMixedWithOtherFailureStaysAsIs(t *testing.T) {
 // handler 吞掉冻结错误、照常回成功时(尽力而为的旁路写)不改它的结果。
 func TestWriterFrozenSwallowedByHandlerKeepsResponse(t *testing.T) {
 	want := &frozenTestResponse{}
-	resp, err := WriterFrozenInterceptor()(context.Background(), nil, newUnaryInfo("/test.Service/Method"),
+	resp, err := UnaryInterceptor(Options{})(context.Background(), nil, newUnaryInfo("/test.Service/Method"),
 		func(ctx context.Context, _ any) (any, error) {
 			hitFrozenGate(ctx)
 			return want, nil

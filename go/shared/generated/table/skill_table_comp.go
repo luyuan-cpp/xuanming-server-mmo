@@ -235,6 +235,14 @@ type SkillClone_pool_maskComp struct {
 	Value uint32
 }
 
+type SkillPvp_damage_pctComp struct {
+	Value uint32
+}
+
+type SkillPet_pvp_value_pctComp struct {
+	Value uint32
+}
+
 type SkillSkill_typeComp struct {
 	Values []uint32
 }
@@ -477,6 +485,14 @@ func MakeSkillBan_pool_categoryComp(row *pb.SkillTable) SkillBan_pool_categoryCo
 
 func MakeSkillClone_pool_maskComp(row *pb.SkillTable) SkillClone_pool_maskComp {
 	return SkillClone_pool_maskComp{Value: row.ClonePoolMask}
+}
+
+func MakeSkillPvp_damage_pctComp(row *pb.SkillTable) SkillPvp_damage_pctComp {
+	return SkillPvp_damage_pctComp{Value: row.PvpDamagePct}
+}
+
+func MakeSkillPet_pvp_value_pctComp(row *pb.SkillTable) SkillPet_pvp_value_pctComp {
+	return SkillPet_pvp_value_pctComp{Value: row.PetPvpValuePct}
 }
 
 func MakeSkillSkill_typeComp(row *pb.SkillTable) SkillSkill_typeComp {

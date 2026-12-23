@@ -1262,7 +1262,8 @@ func (r *GuildRepo) removeGarbageMembers(ctx context.Context, zone uint32, garba
 //
 // 无论走哪条,都按 zone 清单(rankZones:guild 表出现过的区及其最终区、合服映射两端,从 SQL 推出,不扫 Redis)把该 guildID
 // 从**每一个**分区榜里摘掉:合服之后条目可能还在源区的旧键上(还没折叠),撤销合服之后可能还在目标区的键上(还没重建),
-// 只摘最终区那一张会留下一个查不到名字的幽灵条目。代价是一次 SQL 去重加每区一条脚本(zone 数量级),换"解散即从所有榜上消失"的确定性。
+// 只摘最终区那一张会留下一个查不到名字的幽灵条目。代价是每区读一行索引、发一条脚本,换"解散即从所有榜上消失"的确定性。
+// 先摘它自己那一组:玩家看得见的就是这几张榜,墓碑也立在这里;区很多、请求的时间不够时,断的是后面那一段。
 //
 // 为什么不用和写分互斥:一个区的立墓碑与摘榜在同一段脚本里(rankBuryScript),在它之前执行的写入留下的项被它摘掉,
 // 在它之后的写入被墓碑拒绝。写榜只写进 Final(zone_id),映射缓存滞后的副本算出来的也在合服组里(还不知道合服的写原始区,
@@ -1284,6 +1285,9 @@ func (r *GuildRepo) RemoveGuildFromRank(ctx context.Context, guildID uint64, zon
 	default:
 		return fmt.Errorf("read authoritative zone of guild %d: %w", guildID, err)
 	}
+	if err := r.removeFromAllRanks(ctx, guildID, effectiveZone, disbanded, nil); err != nil {
+		return err
+	}
 	guildZones, err := r.guildZones(ctx)
 	if err != nil {
 		return err
@@ -1293,7 +1297,7 @@ func (r *GuildRepo) RemoveGuildFromRank(ctx context.Context, guildID uint64, zon
 
 // removeFromAllRanks 是 RemoveGuildFromRank 的 Redis 半段:把 guildID 从每张分区榜摘掉;disbanded 时在它的合服组里
 // 立墓碑(与摘榜同一段脚本)。zoneID 是帮会的原始区,0 = 不知道(只摘清单里的榜,也立不了墓碑)。
-// guildZones 是 guild 表里出现过的原始区(guildZones),由它推出要摘的榜(rankZones);单测直接给。
+// guildZones 是 guild 表里出现过的原始区(guildZones),由它推出要摘的榜(rankZones);传空就只摘合服组和合服映射两端。单测直接给。
 func (r *GuildRepo) removeFromAllRanks(ctx context.Context, guildID uint64, zoneID uint32, disbanded bool, guildZones []uint32) error {
 	zones := r.rankZones(guildZones)
 	group := make(map[uint32]struct{})
@@ -1339,28 +1343,21 @@ func (r *GuildRepo) authoritativeZoneID(ctx context.Context, guildID uint64) (ui
 	return zoneID, nil
 }
 
-// sqlSelectGuildZones 列出 guild 行出现过的原始区。zone_id 是 idx_guild_0 的前缀列,去重走索引,结果是 zone 数量级。
-const sqlSelectGuildZones = "SELECT DISTINCT zone_id FROM guild"
-
-// guildZones 读 guild 表里出现过的原始区(含 0 这种坏行,由 rankZones 丢掉)。
+// guildZones 读 guild 表里出现过的原始区,升序,不含 0(坏行不进任何榜)。沿 idx_guild_0(zone_id)每次跳到下一个区,一个区只读一行。
+// 不写 SELECT DISTINCT zone_id:TiDB 去重要把整条索引读完,全服有多少帮会就读多少项,而解散帮会是玩家请求。
 func (r *GuildRepo) guildZones(ctx context.Context) ([]uint32, error) {
-	rows, err := r.db.QueryContext(ctx, sqlSelectGuildZones)
-	if err != nil {
-		return nil, fmt.Errorf("list guild zones for rank maintenance: %w", err)
-	}
-	defer rows.Close()
 	var zones []uint32
-	for rows.Next() {
-		var zone uint32
-		if err := rows.Scan(&zone); err != nil {
-			return nil, fmt.Errorf("scan guild zone for rank maintenance: %w", err)
+	var zone uint32
+	for {
+		err := r.db.QueryRowContext(ctx, "SELECT zone_id FROM guild WHERE zone_id > ? ORDER BY zone_id LIMIT 1", zone).Scan(&zone)
+		if errors.Is(err, sql.ErrNoRows) {
+			return zones, nil
+		}
+		if err != nil {
+			return nil, fmt.Errorf("list guild zones for rank maintenance: %w", err)
 		}
 		zones = append(zones, zone)
 	}
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("iterate guild zones for rank maintenance: %w", err)
-	}
-	return zones, nil
 }
 
 // snapshotZones 是重建快照里出现过的原始区。快照就是 guild 全表,与 guildZones 同一个集合,不用再查一次。

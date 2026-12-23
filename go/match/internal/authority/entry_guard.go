@@ -33,6 +33,18 @@ func ticketOccupiedErr(ticket *pb.MatchAuthorityTicketRecord) error {
 	return ErrTicketQueued
 }
 
+// directTicketConflict 给点名成局的提交点用:成员的票还被别的事占着。它仍是 ErrDirectConflict,各入口既有的判断不变;
+// 同时带上占用的细分原因,入口可以回「战斗中 / 已在排队」,不把这种业务拒绝报成内部错误(logic.joinRejection)。
+func directTicketConflict(ticket *pb.MatchAuthorityTicketRecord) error {
+	return fmt.Errorf("%w: %w", ErrDirectConflict, ticketOccupiedErr(ticket))
+}
+
+// openTeamLaunchRoleSQL 判「这名成员还有没关单的整队开战」。只有 state=5 算关单,NULL 与没见过的取值一律按占用。
+// team_launch_role 和整队行在同一个事务里改,它自己的 5 就是终局证据,所以只看它。原来还连整队行再核一遍:那样
+// (player_id, state) 索引只用得上 player_id,每次入场都要把这个人保留期内排过的整队逐条读出来
+// (docs/design/horizontal-scale-logical-db.md §8.7「按人读历史表,只读没终结的」)。
+const openTeamLaunchRoleSQL = "(state IS NULL OR state<>5)"
+
 // 仅传递调用者已持有的正规原件，不复制另一套业务状态。例外仍须与本事务读到的SQL原件逐项相等。
 type matchEntryOriginal struct {
 	teams     []*teampb.TeamLaunchRecord
@@ -153,7 +165,7 @@ func (s *Store) requireEntryOriginalsTx(ctx context.Context, tx *sql.Tx, group [
 				return ErrMatchEntryOccupied
 			}
 		}
-		rows, err := tx.QueryContext(ctx, "SELECT r.actor_id,r.request_high,r.request_low,r.state FROM team_launch_role r LEFT JOIN team_launch l ON l.actor_id=r.actor_id AND l.request_high=r.request_high AND l.request_low=r.request_low WHERE r.player_id=? AND (r.state IS NULL OR r.state<>5 OR l.state IS NULL OR l.state<>5) ORDER BY r.state,r.actor_id,r.request_high,r.request_low LIMIT 2", member.PlayerId)
+		rows, err := tx.QueryContext(ctx, "SELECT actor_id,request_high,request_low,state FROM team_launch_role WHERE player_id=? AND "+openTeamLaunchRoleSQL+" ORDER BY state,actor_id,request_high,request_low LIMIT 2", member.PlayerId)
 		if err != nil {
 			return err
 		}

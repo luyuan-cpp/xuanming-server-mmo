@@ -289,8 +289,8 @@ func primaryKeyFromOptions(msg proto.Message) string {
 // 建出来的玩家数据表**没有主键**,而存盘(proto2mysql Save:按主键 UPDATE,0 行再
 // INSERT)没有唯一键就永远不会撞 1062 —— 内容未变或并发首写都会追加一行新记录:
 // 表无限膨胀,读回来的是任意一行,等于玩家数据静默损坏。
-// go/db/model/mysql_database_table.sql 里这两张表写的是 PRIMARY KEY (player_id),
-// 本函数保证按 proto 建出来的表与那份 schema 一致。
+// 历史手工导出的建表文件(go/db/model/mysql_database_table.sql,2026-12-18 已删)里这两张表写的是 PRIMARY KEY (player_id),
+// 本函数保证按 proto 建出来的表同样带主键。
 //
 // pk 为空(proto 没表达过主键意图)时原样返回,不给 KV 型辅助表硬塞主键。
 func ensurePrimaryKey(ddl, pk, table string) (string, error) {

@@ -36,6 +36,9 @@ service PlayerInboxAdmin {
   rpc ReconcilePlayer(ReconcilePlayerInboxRequest) returns (ReconcilePlayerInboxResponse) {}
   // 单玩家物品获取封禁的查询(设计 §2.2):已落盘的本人封禁表,加上还没生效的物品封禁 / 解封单。只读,不写审计。
   rpc GetItemGainBlocks(GetPlayerItemGainBlocksRequest) returns (GetPlayerItemGainBlocksResponse) {}
+  // 送礼方付款被渠道撤销之后,按赠礼台账撤回他送出的礼(docs/design/fair-monetization-v2-asset-seams.md §7.3)。
+  // dry_run 只读、列出礼单并给计划摘要;发起要双人复核批准记录(请求号 = 批准号)和这份摘要。
+  rpc RevokeCosmeticGifts(RevokeCosmeticGiftsRequest) returns (RevokeCosmeticGiftsResponse) {}
 }
 
 // ── GmSanctionPlayer ─────────────────────────────────────────────────────
@@ -272,4 +275,54 @@ message GetPlayerItemGainBlocksResponse {
   repeated uint32 blocked_item_config_ids = 4;
   // 按 seq 升序。found=false 时照样列出。
   repeated PlayerItemGainSanctionPending pending = 5;
+}
+
+// ── RevokeCosmeticGifts ──────────────────────────────────────────────────
+//
+// 选礼单:这名送礼方在签发时间窗里的台账行;gift_ids 非空时只在这几张里选。至多 200 张,超了回 kInvalidParameter。
+// 计划:第一次发起(和演练)是选中的行里还没发起过撤回的;plan_digest 是它的十六进制 sha256。
+// 一个请求号只认它第一次发起的那几张:重放时计划恒是它们,一行不改、回成功(后台据此把这条命令当可重试),
+// 其间又送出的礼单不会让重放变成冲突,也不会被顺带撤掉;拿同一请求号去撤别的礼单回 kPlayerInboxItemStateConflict。
+// 一张可撤的都没有时,发起回 kInvalidParameter。
+
+message RevokeCosmeticGiftsRequest {
+  uint64 sender_player_id = 1;          // 必填:付款被撤销的送礼方
+  uint64 issued_since_ms = 2;           // 时间窗起点(到账签发时刻,含);0 = 不设下限
+  uint64 issued_until_ms = 3;           // 时间窗终点(含);0 = 不设上限
+  repeated uint64 gift_ids = 4;         // 可选:只在这几张里选(仍须落在时间窗内、属于这名送礼方);至多 200 个
+  bool dry_run = 5;                     // true = 只读:列出礼单、回计划摘要,不要批准记录
+  string expected_plan_digest = 6;      // dry_run=false 必填:演练回的 plan_digest;重算不相等回 kPlayerInboxItemStateConflict
+  uint64 request_id = 7;                // dry_run=false 必填:= 批准号
+  string reason = 8;                    // dry_run=false 必填,≤ 256B:工单号与依据;记进台账,也写进撤回条目的 note
+  string operator = 9;                  // dry_run=false 必填,≤ 64B
+  // dry_run=false 必填:双人复核批准记录,发起人 = operator,批准号 = request_id 的十进制文本。
+  // 只有 PlayerInbox.AdminAllowUnapproved(本机开发)打开时才接受不带。
+  common.base.AdminApproval approval = 10;
+}
+
+// 一张礼单的运维视图:台账行,加上到账条目与撤回条目此刻的状态。
+message PlayerInboxCosmeticGiftView {
+  uint64 gift_id = 1;
+  uint64 recipient_player_id = 2;
+  uint32 target_kind = 3;               // 1=角色形象, 2=灵宠幻化, 3=技能特效, 4=游历手记典藏, 5=排面装饰
+  uint32 target_id_u32 = 4;
+  string target_id_str = 5;
+  uint64 paid_diamond = 6;
+  uint64 credit_issued_at_ms = 7;       // 送礼方扣款(到账签发)时刻
+  uint64 credited_ms = 8;               // 入受赠方收件箱的时刻
+  PlayerInboxItemState credit_state = 9;          // 到账条目的状态;UNSPECIFIED = 收据缺失(撤回会转人工)
+  PlayerInboxGiftRevokeState revoke_state = 10;
+  uint64 revoke_request_id = 11;        // 发起撤回的请求号;0 = 没发起
+  uint64 revoke_requested_ms = 12;
+  PlayerInboxItemState revoke_item_state = 13;    // 撤回条目的状态;UNSPECIFIED = 还没投出
+  string revoke_operator = 14;
+  string revoke_reason = 15;
+}
+
+message RevokeCosmeticGiftsResponse {
+  TipInfoMessage error_message = 1;     // 读写库失败 → kPlayerInboxStoreUnavailable(可重试)
+  repeated PlayerInboxCosmeticGiftView gifts = 2;  // 选中的全部礼单(含已由别的请求发起的),按 gift_id 升序
+  repeated uint64 planned_gift_ids = 3; // 计划内的礼单号,升序
+  string plan_digest = 4;               // planned_gift_ids 的十六进制 sha256(含送礼方)
+  uint32 newly_requested = 5;           // dry_run=false:这次新标成「已发起」的张数;重放为 0
 }

@@ -136,7 +136,11 @@ func abandonOp(t *testing.T, e *Engine, opID uint64) {
 	t.Helper()
 	ctx := context.Background()
 	now := e.now()
-	op, claimed, err := e.Repo.Ops.Claim(ctx, opID, now, now+60_000, now+120_000, 77)
+	// 手里只有 op_id:先读行拿到玩家号,凑出完整主键 (op_id, player_id)。
+	rec, found, err := e.Repo.Ops.GetOp(ctx, opID)
+	require.NoError(t, err)
+	require.True(t, found)
+	op, claimed, err := e.Repo.Ops.Claim(ctx, assetop.OpKey{OpID: opID, PlayerID: rec.GetPlayerId()}, now, now+60_000, now+120_000, 77)
 	require.NoError(t, err)
 	require.True(t, claimed)
 	require.NoError(t, e.Repo.Ops.Abandon(ctx, op, now))

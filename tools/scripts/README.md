@@ -39,6 +39,7 @@ pwsh -NoProfile -File tools/scripts/start_game.ps1 -JavaOnly -JavaInstancePlanPa
 - 仓库根保留 `dev.bat` 开发菜单，以及转调本目录的 `start-server.cmd` / `start-game.cmd` 薄启动器；维护中的独立工程脚本放在本目录，不把菜单本身误称为无逻辑的薄包装。
 - [tools/scripts](.) is the canonical home for maintained engineering scripts.
 - One-off or retired scripts go to [tools/archived](../archived) instead of staying here.
+- 改表脚本写回 xlsx 一律用 [xlsx_atomic_save.py](xlsx_atomic_save.py) 的 `save_unless_changed`，不直接 `wb.save(原表)`；CI「改表脚本写回守卫」（[tests/test_xlsx_atomic_save.py](tests/test_xlsx_atomic_save.py)）拦截。
 - [tools/scripts/third_party](third_party) stores third-party build and maintenance scripts, 包括独立 Protobuf、BoringSSL、GoogleTest 与 Redis 构建。
 - If a top-level convenience command is needed, keep it as a thin wrapper that forwards into [tools/scripts](.) instead of copying logic.
 - Do not place project-maintained scripts under vendored directories such as [third_party](../../third_party); treat those trees as upstream-owned whenever possible.
@@ -406,11 +407,18 @@ Dependencies:
 
 ### check_log_text_english.py（日志文案英文守卫）
 
-AGENTS.md §2 规定服务和脚本的日志文案用英文，2026-12-07 起 Go 的错误值文案也用英文。本脚本静态扫描
-go / cpp / java / robot / tools / deploy，发现直接写在日志、控制台输出、panic / sys.exit 调用，以及 Go 的
-`errors.New`、`fmt.Errorf`、`status.Error` 等错误构造里的中文字面量，就以退出码 1 失败；CI 由
-`.github/workflows/log-text-english.yml` 在每次提交上运行。覆盖范围、不在范围的内容（C++ / Java 的
-throw、Python 的 raise、注释、测试、生成代码等）与例外登记方式只写在脚本头注释里。
+AGENTS.md §2 规定服务和脚本的日志文案用英文，2026-12-07 起 Go 的错误值文案、2026-12-18 起命令行帮助、用法说明
+与指标 Help 也用英文。本脚本静态扫描仓库根目录和 go / cpp / java / robot / tools / deploy / .githooks / .github，
+发现该用英文的中文就以退出码 1 失败；CI 由 `.github/workflows/log-text-english.yml` 在每次提交上运行。
+2026-12-22 起分两种查法：
+
+- 中文剩得少的（C++、Shell、批处理、`go/` 各服务以外的 Go、GM 后台以外的 Java）：注释以外的中文一律报，是数据的登记例外。
+  `go/` 各服务由 `tests/test_go_no_display_text_to_client.py` 按同样的办法登记。
+- 剩得多的（Python、PowerShell、YAML、两个生成器、GM 后台）：只报会打印出来的。PowerShell 会跨函数、跨脚本追，
+  报的是中文所在的那一行，方括号里写着它从哪条输出语句打印出来。
+
+覆盖范围、不在范围的内容（C++ / Java / PowerShell 的 throw、Python 的 raise、注释、测试、生成代码等）与例外登记方式
+只写在脚本头注释里，为什么这样分见 [go-error-text-english.md](../../docs/design/go-error-text-english.md) §13.10。
 
 ```bash
 python3 tools/scripts/check_log_text_english.py
@@ -422,34 +430,11 @@ python3 -m unittest discover -s tools/scripts/tests -p 'test_log_text_english*' 
 
 #### 把错误文案改成英文时要人工核对的地方
 
-2026-12-07 按目录分窗口把 Go 错误值改成英文时总结的做法。守卫清零之后，go/shared 又找出 40 处、
-go/trade 又找出 91 处守卫看不到的错误文案。
+2026-12-07 按目录分窗口把 Go 错误值改成英文时总结的做法。
 
-1. **守卫的盲区**。守卫只认直接写在输出或错误构造调用里的字面量，下面几种看不到，要另外过一遍：
-   - 自定义错误类型的 `Error()` 方法，包括里面的 `fmt.Sprintf` 和字符串拼接；
-   - 先存进变量、常量或参数，再拼进错误的标签，例如结局未知的阶段名（`unknown(phase, …)`、
-     `const phaseCommit`）、重试循环最终错误里的 `what` 参数；
-   - `os.NewFile` 这类会把名字带进错误的调用。
-
-   找法：借守卫自己的 Go 词法器列出非测试源码里所有含中文的字符串字面量（注释已被词法器跳过），逐条看去向。
-   指标 Help、flag 用法说明、玩家名敏感词这类数据、测试辅助不算错误文案。
-
-   ```python
-   # 在仓库根目录运行；把 go/shared 换成要查的目录
-   import subprocess, sys
-   from pathlib import Path
-   sys.path.insert(0, 'tools/scripts')
-   import check_log_text_english as g
-   for rel in subprocess.run(['git', 'ls-files', '--', 'go/shared'], capture_output=True, text=True).stdout.split():
-       if not rel.endswith('.go') or g.is_test_path(rel):
-           continue
-       src = Path(rel).read_text(encoding='utf-8')
-       if g.is_generated_source(rel, src):
-           continue
-       for kind, start, end, line, *_ in g._go_tokens(src):
-           if kind == 'str' and g.CJK.search(src[start:end]):
-               print(f'{rel}:{line}: {src.splitlines()[line - 1].strip()}')
-   ```
+1. **守卫看不到的**只剩少数几种，列在 [go-error-text-english.md](../../docs/design/go-error-text-english.md) §13.10，
+   评审新代码时留意。先存进变量、常量或参数再拼进错误的标签（`const phaseCommit`、重试循环里的 `what`），
+   2026-12-22 之前要人工过一遍，现在也会报。
 
 2. **改每一条之前全仓搜原文片段**，按去向处理：
    - 按文本断言的测试（`ErrorContains`、`EqualError`、`Contains(err.Error(), …)`、正则）一起改，其他服务的也算。
@@ -461,7 +446,7 @@ go/trade 又找出 91 处守卫看不到的错误文案。
      `errors.Is` / `errors.As` 判断（例如 `accountdirectory` 的错误分类、`callerauth.Reason`、
      `scenenode.ErrNodeAmbiguous`、`drainproof`）。这是改文案不改行为的前提，新代码也不要按错误文本分支。
    - 直接显示给玩家的不改，登记例外。玩家看到的应当是 tip 码。
-   - 运维手册、部署说明里让人照着认的报错原文直接改成新文案。设计文档里记录现场的旧报错保留原文，旁边注明新文案。
+   - 运维手册、部署说明里让人照着认的日志与报错原文直接改成新文案，否则照着搜什么也搜不到（反查漏改的办法见上述 §13.10）。设计文档里记录现场的旧报错保留原文，旁边注明新文案。
      PROGRESS、handoff 这类按时间记的流水不改。
 3. **vendor 副本**。`robot/vendor/shared` 拷了 `go/shared` 的一部分包，改完 `go/shared` 要在 `robot/` 下重跑
    `go mod vendor`（见 [robot/README.md](../../robot/README.md)），不要手改 vendor。`-mod=vendor` 只核对模块清单，
@@ -493,6 +478,50 @@ python3 -m unittest discover -s tools/scripts/tests -p 'test_docs_repo_paths*' -
 ```bash
 python3 tools/scripts/check_launch_irreversible_parameters.py
 python3 -m unittest discover -s tools/scripts/tests -p 'test_launch_irreversible_parameters*' -v
+```
+
+### check_hot_tail_indexes.py（末尾热点索引守卫）
+
+形状是「取值少的列（或者没有）+ 时间」的索引，全服写入永远落在每个取值那一段的末尾，TiDB 上就是一个 Region 扛着，
+加节点分不开，量小的时候又测不出来。规则与逐张表的结论在
+[docs/design/horizontal-scale-logical-db.md](../../docs/design/horizontal-scale-logical-db.md) §8.7「其余几张照此办理」。
+本脚本不编译、只读文本：扫 `proto/` 的表选项和 `go/` 里手写的建表语句，这种形状的键必须分区、在最前面加片号列，或者在脚本的
+登记表里写一条说得出上界的理由；登记了却已经不存在的也红。CI 由 `.github/workflows/hot-tail-indexes.yml` 在每次提交上运行。
+判定和红了怎么改都只写在脚本头注释里。
+
+```bash
+python3 tools/scripts/check_hot_tail_indexes.py
+python3 -m unittest discover -s tools/scripts/tests -p 'test_hot_tail_indexes*' -v
+```
+
+### check_sql_read_bounds_and_row_locks.py（读量上界、先查再插、一次锁多行、两列 OR 守卫）
+
+四类写法单机测试都测不出来：没有上界的聚合读（`COUNT` / `SUM` / `MIN` / `MAX` / `SELECT DISTINCT` 读的行数随积压或全服人数涨）；
+没人排队的「先查再插」（两笔事务都看到没有，再各写各的；加了 `FOR UPDATE` 也一样，TiDB 在读已提交下不锁不存在的行）；一条语句锁许多行
+（带 `LIMIT` 或按一串键改的 `UPDATE` / `DELETE`，一次写多行的 `INSERT … ON DUPLICATE KEY UPDATE`，带 `LIMIT` 或按一串键取的
+`SELECT … FOR UPDATE`：先后不由我们定，和逐行锁同一批行的事务会死锁）；
+「在 A 列或在 B 列」写成一条 `OR`（一条索引只管得到其中一支）。规则与逐处结论在
+[docs/design/horizontal-scale-logical-db.md](../../docs/design/horizontal-scale-logical-db.md) §8.7「读量要有上界」
+「锁不存在的行等于没锁」「一条语句改一批行」「两个列的 OR 要拆开查」。本脚本不编译、只读文本：扫 `go/` 下非测试代码里的 SQL，每一处要么改掉，要么在脚本的
+登记表里写一条说得出依据的理由；登记了却已经不存在的也红。CI 由 `.github/workflows/sql-read-bounds-and-row-locks.yml`
+在每次提交上运行。判定和红了怎么改都只写在脚本头注释里。
+
+```bash
+python3 tools/scripts/check_sql_read_bounds_and_row_locks.py
+python3 -m unittest discover -s tools/scripts/tests -p 'test_sql_read_bounds_and_row_locks*' -v
+```
+
+### check_account_deletion_inventory.py（注销删除清单守卫）
+
+新加一张带账号、IP、设备号或名字的表时，编译和用例都不会问「注销时要不要清它」。本脚本不编译、只读文本：扫 `proto/` 里声明了
+表名的 message，和 `go/`、`deploy/mysql-init/` 里手写的 `CREATE TABLE`，列名像玩家身份的表都必须写进
+[docs/design/account-deletion.md](../../docs/design/account-deletion.md) §6.2，说明删、去标识还是保留。它只管归没归类，
+删没删由各服务的 purge 用例证明。CI 由 `.github/workflows/account-deletion-inventory.yml` 在每次提交上运行。
+判定和红了怎么改都只写在脚本头注释里。
+
+```bash
+python3 tools/scripts/check_account_deletion_inventory.py
+python3 -m unittest discover -s tools/scripts/tests -p 'test_account_deletion_inventory*' -v
 ```
 
 ### check_commit_completeness.py（提交完整性守卫）

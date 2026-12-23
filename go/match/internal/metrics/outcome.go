@@ -13,27 +13,27 @@ import (
 var (
 	globalExpiredStranded = prometheus.NewGauge(prometheus.GaugeOpts{
 		Subsystem: subsystem, Name: "global_expired_stranded_formations",
-		Help: "全球成局里过了权威截止、却因候选形状不合格进不了到期终局恢复的存量(每分钟巡检;票据停在 state 2/3,按 cross-zone-matchmaking.md 13.3 处置)。",
+		Help: "Global formations past the authoritative deadline whose candidate shape keeps them out of expired terminal outcome recovery (audited every minute; tickets stay in state 2/3; handle per cross-zone-matchmaking.md 13.3).",
 	})
 	outcomeOutboxBacklogRows = prometheus.NewGaugeVec(prometheus.GaugeOpts{
 		Subsystem: subsystem, Name: "outcome_outbox_backlog_rows",
-		Help: "终局发件箱待投行数(每分钟 COUNT):result = 已 COMPLETE 未发 Kafka;first = 个人结算未入箱;waiting = 已入箱等 APPLIED(离线玩家会长期停留)。",
+		Help: "Pending terminal outcome outbox rows by kind (every minute, counted up to 10000 per kind): result = COMPLETE but not yet published to Kafka; first = personal settlement not yet in the inbox; waiting = in the inbox and waiting for APPLIED (offline players stay here for a long time).",
 	}, []string{"kind"})
 	outcomeOutboxOldestAge = prometheus.NewGaugeVec(prometheus.GaugeOpts{
 		Subsystem: subsystem, Name: "outcome_outbox_oldest_pending_age_seconds",
-		Help: "终局发件箱每类最老一行自归档起的秒数(每分钟 MIN;没有积压为 0)。",
+		Help: "Seconds since archiving of the oldest terminal outcome outbox row of each kind, among the 10000 due first (every minute; 0 when there is no backlog).",
 	}, []string{"kind"})
 	outcomeOutboxDeliveryTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Subsystem: subsystem, Name: "outcome_outbox_delivery_total",
-		Help: "终局发件箱逐行处理结局:published / pending / applied / role_removed(角色已删除,个人结算随角色作废) / failed / corrupt / claim_lost / deferred / store_error。",
+		Help: "Terminal outcome outbox row handling by kind and outcome (published|pending|applied|role_removed|failed|corrupt|claim_lost|deferred|store_error); role_removed means the role was deleted and its personal settlement was voided with it.",
 	}, []string{"kind", "outcome"})
 	globalDeadlineAbortOverdue = prometheus.NewGauge(prometheus.GaugeOpts{
 		Subsystem: subsystem, Name: "global_deadline_abort_overdue_formations",
-		Help: "全球成局里截止之后超过最晚落定时刻(约 16 分钟)仍没有终局的可裁决在途存量(每分钟巡检,2026-11-11)。大于 0 说明到期恢复跟不上积压或 match / 库长期不可用,scene 可能已按续冻上限解冻;按 cross-zone-matchmaking.md 13.3 处置(加副本或查库)。",
+		Help: "In-flight adjudicable global formations that still have no terminal outcome past the latest settle time after their deadline (about 16 minutes), audited every minute (2026-11-11). Above 0 means expiry recovery cannot keep up with the backlog or match / its database has been unavailable for a long time, and scene may already have released the freeze at its freeze hold cap; handle per cross-zone-matchmaking.md 13.3 (add replicas or check the database).",
 	})
 	globalDeadlineAbortOverdueOldest = prometheus.NewGauge(prometheus.GaugeOpts{
 		Subsystem: subsystem, Name: "global_deadline_abort_overdue_oldest_seconds",
-		Help: "上一项里最早一局已超期多少秒(每分钟巡检;没有超期为 0)。",
+		Help: "Seconds the oldest formation counted in match_global_deadline_abort_overdue_formations is overdue (audited every minute; 0 when none is overdue).",
 	})
 	// OutcomeOutboxLive 是终局发件箱投递循环的活性,指标 match_outcome_outbox_last_run_unixtime(缺口清单第 25 条第五批,
 	// docs/design/assetop-redelivery-sharding-20261110.md §14.8;口径在 shared/looplive 的包注释)。发件箱按片分给各 stable 副本之后,
@@ -41,7 +41,7 @@ var (
 	// canary(不跑发件箱)与已经有意停掉循环的副本没有序列。只由 svc 的 runOutcomeOutbox 写。
 	OutcomeOutboxLive = looplive.New(prometheus.GaugeOpts{
 		Subsystem: subsystem, Name: "outcome_outbox_last_run_unixtime",
-		Help: "终局发件箱投递循环最近一次跑完一轮的时刻(Unix 秒,这一轮成败都算,panic 的那一轮不算;循环起来时也写一次)。只在循环运行时有序列;值长期不前进 = 循环停住了。",
+		Help: "Unix time at which the terminal outcome outbox delivery loop last finished a pass (success or failure both count, a pass that panicked does not; also written once when the loop starts). The series exists only while the loop runs; a value that stops advancing means the loop is stuck.",
 	})
 )
 

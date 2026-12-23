@@ -60,7 +60,7 @@ func (b *writerBoot) noteFrozen() {
 		gate := &b.frozen
 		_ = prometheus.Register(prometheus.NewGaugeFunc(prometheus.GaugeOpts{
 			Name:        "writer_frozen_seconds",
-			Help:        "这个进程观察到逻辑库的写者闸门连续冻结了多少秒。搬库窗口是秒级,长时间不归零要查谁留下的冻结。",
+			Help:        "Seconds for which this process has seen the writer gate of the logical database continuously frozen. A database move window lasts seconds; if this does not return to 0 for a long time, find out who left the freeze behind.",
 			ConstLabels: prometheus.Labels{"logical_db": b.grant.AuthoritySchema},
 		}, func() float64 { return gate.seconds(time.Now()) }))
 	})
@@ -94,7 +94,7 @@ const (
 // pin 的次数对着连接池的新建连接数看:它涨得快说明连接在频繁重建(空闲回收太短、映射翻转、库在重启),不是闸门本身慢。
 var writerGateSeconds = prometheus.NewHistogramVec(prometheus.HistogramOpts{
 	Name:    "writer_gate_seconds",
-	Help:    "写者闸门每一步的耗时(before_begin / enter / read 在每笔事务或每次读上,pin 在新建连接时,revalidate 在复用连接时:mysql 档每次、tidb 档只在连接空闲超过探测窗口时),用来判断闸门往返占写事务耗时的比例。",
+	Help:    "Duration of each writer gate step by phase (before_begin|enter|read|pin|revalidate). before_begin and enter run on every transaction and read on every read; pin runs when a new connection is created; revalidate runs when a connection is reused: every time on the mysql backend, on the tidb backend only after the connection has been idle longer than the probe window. Used to judge what share of write transaction time the gate round trips take.",
 	Buckets: prometheus.ExponentialBuckets(0.0002, 2, 12), // 0.2ms 到约 410ms
 }, []string{"logical_db", "phase"})
 
@@ -104,7 +104,7 @@ var registerWriterGateSeconds sync.Once
 // 只有写多个逻辑库的服务(data_service、go/db)上报;告警 SqlWriterGrantsIncomplete 读它。
 var writerGrantsMissing = prometheus.NewGauge(prometheus.GaugeOpts{
 	Name: "writer_grants_missing",
-	Help: "这一代写者缺写资格的逻辑库个数:写者注册时连不上的库这一代不注册、一直关着。大于 0 时 Pod 不就绪,集群恢复之后重建这个 Pod。",
+	Help: "Logical databases this writer generation lacks a write grant for: a database that was unreachable when the writer registered is not registered in this generation and stays closed. Above 0 the Pod is not ready; recreate the Pod after the cluster recovers.",
 })
 
 var registerWriterGrantsMissing sync.Once

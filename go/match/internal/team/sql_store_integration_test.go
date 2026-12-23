@@ -270,6 +270,50 @@ func TestTeamTiDBOriginalUUIDReplayAfterLeaveAndRestart(t *testing.T) {
 	require.Zero(t, count)
 }
 
+// 名册和回执写进了事务、却没有提交成功:回执不算数,玩家收到的是失败,拿同一个请求号重试照常办成。
+// sqlAction 看到 committedResponse 非空就按成功回给玩家,所以没提交之前它必须是空的。
+func TestTeamTiDBUncommittedMutationLeavesNoReceipt(t *testing.T) {
+	f := newNativeTeamFixture(t)
+	ctx := fixtureTeamAction(t, f.actor(t, 1), 1, OpCreate, &teampb.CreateTeamRequest{RequestId: uuid.NewString()})
+	action := ctx.Value(sqlActionKey{}).(*sqlAction)
+	bind, op := BindCreate(1, 101), CreateOp(1, 101, 1)
+	observed, err := loadSQLTeam(ctx, f.owner.DB, 101, false)
+	require.NoError(t, err)
+	originals, err := mutationOriginals(observed.data, op)
+	require.NoError(t, err)
+	tx, err := f.owner.DB.BeginTx(ctx, nil)
+	require.NoError(t, err)
+	result, retry, err := f.store.sql.mutateTx(ctx, tx, bind, op, observed, originals, f.store.loadSessions(ctx, observed.data.Record), f.store.cfg)
+	require.NoError(t, err)
+	require.False(t, retry)
+	require.Equal(t, OutcomeCommitted, result.Outcome)
+	require.NoError(t, tx.Rollback())
+	require.Nil(t, action.committedResponse)
+
+	_, err = f.store.Mutate(ctx, bind, op)
+	require.NoError(t, err)
+	require.False(t, action.replayed, "上一次整笔回滚了,这次才是首次提交")
+	require.Equal(t, uint64(101), action.committedResponse.GetTeam().GetTeamId())
+}
+
+// 生死状按这里读到的队伍认队长和成员。读失败必须报错:当成没有队伍,不是队长的人就能自己下战书。
+func TestTeamTiDBDuelReadsTheWholeTeamOrFails(t *testing.T) {
+	f := newNativeTeamFixture(t)
+	f.create(t, 1, 101)
+	f.inviteAndAccept(t, 1, 2, 101)
+	for player, want := range map[uint64][]uint64{2: {1, 2}, 3: {3}} {
+		teamID, leader, members, err := f.owner.LoadTeamMemberIDs(context.Background(), player)
+		require.NoError(t, err)
+		require.Equal(t, len(want) > 1, teamID == 101)
+		require.Equal(t, want[0], leader)
+		require.Equal(t, want, members)
+	}
+	cancelled, cancel := context.WithCancel(context.Background())
+	cancel()
+	_, _, _, err := f.owner.LoadTeamMemberIDs(cancelled, 2)
+	require.ErrorIs(t, err, context.Canceled)
+}
+
 func TestTeamTiDBOldInvitationCannotAuthorizeNewOwner(t *testing.T) {
 	f := newNativeTeamFixture(t)
 	f.create(t, 1, 101)
@@ -429,6 +473,18 @@ func (f *nativeTeamFixture) profile(t *testing.T, player uint64) {
 	require.NoError(t, f.owner.SavePlan(f.actor(t, player), player, profile, stamp+120000))
 }
 
+// launchTickets 读一支排队整队的成员票;原件已变化时回 ErrDirectConflict。
+func (f *nativeTeamFixture) launchTickets(ctx context.Context, launch *teampb.TeamLaunchRecord) ([]*matchpb.MatchAuthorityTicketRecord, error) {
+	groups, err := f.owner.QueuedTeamTickets(ctx, []*teampb.TeamLaunchRecord{launch})
+	if err != nil {
+		return nil, err
+	}
+	if groups[0] == nil {
+		return nil, authority.ErrDirectConflict
+	}
+	return groups[0], nil
+}
+
 func (f *nativeTeamFixture) queued(t *testing.T, leader, teamID uint64) *teampb.TeamLaunchRecord {
 	t.Helper()
 	snap, err := f.store.ReadFree(f.actor(t, leader), leader)
@@ -500,9 +556,9 @@ func TestTeamTiDBWholeUnitsCrossWaitUnknownAndRecovery(t *testing.T) {
 	f.create(t, 4, 404)
 	f.inviteAndAccept(t, 4, 5, 404)
 	a, b := f.queued(t, 1, 101), f.queued(t, 4, 404)
-	left, err := f.owner.TeamLaunchTickets(context.Background(), a)
+	left, err := f.launchTickets(context.Background(), a)
 	require.NoError(t, err)
-	right, err := f.owner.TeamLaunchTickets(context.Background(), b)
+	right, err := f.launchTickets(context.Background(), b)
 	require.NoError(t, err)
 	group := append(left, right...)
 	stamp, err := f.owner.Now(context.Background())
@@ -511,6 +567,23 @@ func TestTeamTiDBWholeUnitsCrossWaitUnknownAndRecovery(t *testing.T) {
 	launches, err := f.owner.PoolTeamLaunches(context.Background(), catalog.Pool{Mode: matchpb.MatchMode_MATCH_MODE_PVE_TEAM, ConfigId: 1, TeamSize: 5}, 64)
 	require.NoError(t, err)
 	require.Equal(t, []uint64{a.ActorId, b.ActorId}, launchActors(launches))
+	occupied, _, err := f.owner.OccupiedPools(context.Background())
+	require.NoError(t, err)
+	require.Equal(t, map[catalog.Pool]bool{{Mode: matchpb.MatchMode_MATCH_MODE_PVE_TEAM, ConfigId: 1, TeamSize: 5}: true}, occupied, "只有整队在排的池也要读到")
+	// 一次读一页整队:各队按名单顺序各归各的;对不上原件的那一支是 nil,不连累别的队。
+	stale := proto.Clone(b).(*teampb.TeamLaunchRecord)
+	stale.TeamId++
+	page, err := f.owner.QueuedTeamTickets(context.Background(), []*teampb.TeamLaunchRecord{a, stale, b})
+	require.NoError(t, err)
+	require.Len(t, page, 3)
+	require.Nil(t, page[1])
+	for i, want := range map[int][]uint64{0: {1, 2, 3}, 2: {4, 5}} {
+		var players []uint64
+		for _, ticket := range page[i] {
+			players = append(players, ticket.PlayerId)
+		}
+		require.Equal(t, want, players)
+	}
 	formation := &matchpb.MatchFormationRecord{BattleId: 900, OperationId: uuid.NewString(), PhysicalRegion: 2, TargetNodeId: 1, TargetInstanceId: uuid.NewString(), TargetEndpoint: "127.0.0.1:1", Mode: uint32(matchpb.MatchMode_MATCH_MODE_PVE_TEAM), ConfigId: 1}
 	require.Error(t, f.owner.ClaimTeamUnits(context.Background(), formation, group, []*teampb.TeamLaunchRecord{a, b}), "全员未等满，队伍失败不重排也不能绕过跨区wait")
 	formation.PhysicalRegion = 1
@@ -549,9 +622,9 @@ func TestTeamTiDBSecondClaimOfClaimedUnitsIsRejectedWholly(t *testing.T) {
 	f.create(t, 4, 404)
 	f.inviteAndAccept(t, 4, 5, 404)
 	a, b := f.queued(t, 1, 101), f.queued(t, 4, 404)
-	left, err := f.owner.TeamLaunchTickets(context.Background(), a)
+	left, err := f.launchTickets(context.Background(), a)
 	require.NoError(t, err)
-	right, err := f.owner.TeamLaunchTickets(context.Background(), b)
+	right, err := f.launchTickets(context.Background(), b)
 	require.NoError(t, err)
 	group := append(left, right...)
 	formation := func(battle uint64) *matchpb.MatchFormationRecord {
@@ -592,12 +665,12 @@ func TestTeamTiDBCrossHomeUnitsShareThePoolAndWaitForScope(t *testing.T) {
 		foreign = append(foreign, f.queued(t, leader, 1000+leader))
 	}
 	same := f.queued(t, 14, 1014)
-	left, err := f.owner.TeamLaunchTickets(context.Background(), anchor)
+	left, err := f.launchTickets(context.Background(), anchor)
 	require.NoError(t, err)
 	launches, err := f.owner.PoolTeamLaunches(context.Background(), catalog.Pool{Mode: matchpb.MatchMode_MATCH_MODE_PVE_TEAM, ConfigId: 1, TeamSize: 5}, 64)
 	require.NoError(t, err)
 	require.Len(t, launches, 7, "不按 home 过滤,其它 home 的整队也在同一页")
-	right, err := f.owner.TeamLaunchTickets(context.Background(), foreign[0])
+	right, err := f.launchTickets(context.Background(), foreign[0])
 	require.NoError(t, err)
 	// 跨 home 成局改由范围树双向同意决定(global-match-hierarchical-pools.md D2):两队 home 不同(未分大区,
 	// 共同祖先是全服)且都刚入队,没等满放宽到全服的阈值,提交点拒绝。阈值取 10 分钟,测试内不可能等满。
@@ -612,7 +685,7 @@ func TestTeamTiDBCrossHomeUnitsShareThePoolAndWaitForScope(t *testing.T) {
 	var count int
 	require.NoError(t, f.owner.DB.QueryRow("SELECT COUNT(*) FROM match_formation WHERE battle_id=902").Scan(&count))
 	require.Zero(t, count)
-	right, err = f.owner.TeamLaunchTickets(context.Background(), same)
+	right, err = f.launchTickets(context.Background(), same)
 	require.NoError(t, err)
 	// 已排队后route换home，不能用旧投影/旧launch或新当前home补权。
 	f.setHome(t, 14, 2)
@@ -665,9 +738,9 @@ func TestTeamTiDBFailedFormationRequeuesWholeOriginalUnit(t *testing.T) {
 	f.create(t, 4, 404)
 	f.inviteAndAccept(t, 4, 5, 404)
 	a, b := f.queued(t, 1, 101), f.queued(t, 4, 404)
-	left, err := f.owner.TeamLaunchTickets(context.Background(), a)
+	left, err := f.launchTickets(context.Background(), a)
 	require.NoError(t, err)
-	right, err := f.owner.TeamLaunchTickets(context.Background(), b)
+	right, err := f.launchTickets(context.Background(), b)
 	require.NoError(t, err)
 	group := append(left, right...)
 	formation := &matchpb.MatchFormationRecord{BattleId: 901, OperationId: uuid.NewString(), PhysicalRegion: 1, TargetNodeId: 1, TargetInstanceId: uuid.NewString(), TargetEndpoint: "127.0.0.1:1", Mode: uint32(matchpb.MatchMode_MATCH_MODE_PVE_TEAM), ConfigId: 1}
@@ -689,7 +762,7 @@ func TestTeamTiDBFailedFormationRequeuesWholeOriginalUnit(t *testing.T) {
 		require.Zero(t, current.BattleId)
 		require.GreaterOrEqual(t, current.NotBeforeMs, stamp+1000)
 		require.Equal(t, launch.Payload, current.Payload)
-		tickets, err := f.owner.TeamLaunchTickets(context.Background(), current)
+		tickets, err := f.launchTickets(context.Background(), current)
 		require.NoError(t, err)
 		for _, ticket := range tickets {
 			for _, before := range group {
@@ -731,9 +804,9 @@ func TestTeamTiDBFailedFormationWithdrawsTheTeamThatLostAMember(t *testing.T) {
 			f.create(t, 4, 404)
 			f.inviteAndAccept(t, 4, 5, 404)
 			a, b := f.queued(t, 1, 101), f.queued(t, 4, 404)
-			left, err := f.owner.TeamLaunchTickets(ctx, a)
+			left, err := f.launchTickets(ctx, a)
 			require.NoError(t, err)
-			right, err := f.owner.TeamLaunchTickets(ctx, b)
+			right, err := f.launchTickets(ctx, b)
 			require.NoError(t, err)
 			formation := &matchpb.MatchFormationRecord{BattleId: 960, OperationId: uuid.NewString(), PhysicalRegion: 1, TargetNodeId: 1, TargetInstanceId: uuid.NewString(), TargetEndpoint: "127.0.0.1:1", Mode: uint32(matchpb.MatchMode_MATCH_MODE_PVE_TEAM), ConfigId: 1}
 			require.NoError(t, f.owner.ClaimTeamUnits(ctx, formation, append(left, right...), []*teampb.TeamLaunchRecord{a, b}))
@@ -953,7 +1026,7 @@ func TestTeamTiDBStartLaunchRequiresSameFinalZone(t *testing.T) {
 	data, err := authority.DecodeTeamLaunch(launch)
 	require.NoError(t, err)
 	require.Equal(t, map[uint64]uint32{1: 1, 2: 2}, data.Original.Zones, "原件记原始区")
-	tickets, err := f.owner.TeamLaunchTickets(ctx, launch)
+	tickets, err := f.launchTickets(ctx, launch)
 	require.NoError(t, err)
 	for _, ticket := range tickets {
 		require.Equal(t, data.Original.Zones[ticket.PlayerId], ticket.ZoneId, "票上是原始区")
@@ -974,9 +1047,9 @@ func TestTeamTiDBQueuedUnitsCrossTheMergeWithoutRequeue(t *testing.T) {
 		f.setHome(t, player, 2)
 	}
 	a, b := f.queued(t, 1, 101), f.queued(t, 4, 404)
-	left, err := f.owner.TeamLaunchTickets(ctx, a)
+	left, err := f.launchTickets(ctx, a)
 	require.NoError(t, err)
-	right, err := f.owner.TeamLaunchTickets(ctx, b)
+	right, err := f.launchTickets(ctx, b)
 	require.NoError(t, err)
 	group := append(left, right...)
 	matchCatalog, err := catalog.New(catalog.Rows{
@@ -1021,9 +1094,9 @@ func TestTeamTiDBUnmergeLeavesInFlightUnitsRunning(t *testing.T) {
 	require.NoError(t, err, "映射变化不能让维护循环报错")
 	require.False(t, closed, "也不拆队、不撤单")
 
-	left, err := f.owner.TeamLaunchTickets(ctx, a)
+	left, err := f.launchTickets(ctx, a)
 	require.NoError(t, err)
-	right, err := f.owner.TeamLaunchTickets(ctx, b)
+	right, err := f.launchTickets(ctx, b)
 	require.NoError(t, err)
 	formation := &matchpb.MatchFormationRecord{BattleId: 906, OperationId: uuid.NewString(), PhysicalRegion: 1, TargetNodeId: 1, TargetInstanceId: uuid.NewString(), TargetEndpoint: "127.0.0.1:1", Mode: uint32(matchpb.MatchMode_MATCH_MODE_PVE_TEAM), ConfigId: 1}
 	require.NoError(t, f.owner.ClaimTeamUnits(ctx, formation, append(left, right...), []*teampb.TeamLaunchRecord{a, b}), "票上的原始区和路由行照样对得上")
@@ -1090,7 +1163,7 @@ func TestTeamTiDBMemberCancelClosesWholeUnitAndOldReplayCannotCancelNew(t *testi
 	f.create(t, 1, 101)
 	f.inviteAndAccept(t, 1, 2, 101)
 	old := f.queued(t, 1, 101)
-	tickets, err := f.owner.TeamLaunchTickets(context.Background(), old)
+	tickets, err := f.launchTickets(context.Background(), old)
 	require.NoError(t, err)
 	var memberTicket *matchpb.MatchAuthorityTicketRecord
 	for _, ticket := range tickets {
@@ -1111,7 +1184,7 @@ func TestTeamTiDBMemberCancelClosesWholeUnitAndOldReplayCannotCancelNew(t *testi
 	members, err = f.owner.CancelTeamLaunchForActor(f.actor(t, 1), 1, old)
 	require.NoError(t, err)
 	require.Empty(t, members)
-	currentTickets, err := f.owner.TeamLaunchTickets(context.Background(), current)
+	currentTickets, err := f.launchTickets(context.Background(), current)
 	require.NoError(t, err)
 	require.Len(t, currentTickets, 2)
 	for _, ticket := range currentTickets {
@@ -1175,7 +1248,7 @@ func TestTeamTiDBPreparedLaunchCapturesOnlyOriginalSpectatorAndResumesWholeQueue
 	queued, err := f.owner.TeamLaunch(f.actor(t, 1), 1, request.RequestId)
 	require.NoError(t, err)
 	require.Equal(t, uint32(2), queued.State)
-	tickets, err := f.owner.TeamLaunchTickets(context.Background(), queued)
+	tickets, err := f.launchTickets(context.Background(), queued)
 	require.NoError(t, err)
 	require.Len(t, tickets, 2)
 	_, err = f.owner.CancelTeamLaunchForActor(f.actor(t, 1), 1, queued)

@@ -10,6 +10,7 @@ package main
 //	S3 A 邀请 D → D 的 ListMyInvites 能看到 → D 拒绝(A 收 INVITE_CHANGED)→ A 再邀请 → D 接受;
 //	S4 A 踢 D(D 收到 team_id=0 的 MEMBER_KICKED 视图,membership_epoch 变大)→ A 转让给 B → B 转回 A;
 //	S5 D 申请 → A 拒绝 → D 收到 NotifyTeamEvent(APPLICATION_REJECTED);
+//	S5b 队员 B 在队伍里点跨区传送 → 同步回 ZoneTravelInTeam,B 留在原地(scene 先读组队权威再判,见该步注释);
 //	S6 跟随:A 换到同节点另一张地图(EnterSceneC2S,见 teamSmokeSwitchScene 注释)→ B 在 10s 内收到
 //	   scene_id 与 A 相同的 EnterSceneS2C;
 //	S7 整队开战:A、B 先各自地域探测(network_probe.go,开局读每名成员自己的探测结果)→ A 调 StartTeamMatch
@@ -111,6 +112,7 @@ var (
 	tipTeamMemberNotReady     = uint32(tiptable.TeamError_kTeamMemberNotReady)
 	tipTeamInMatch            = uint32(tiptable.TeamError_kTeamInMatch)
 	tipTeamServiceUnavailable = uint32(tiptable.CommonError_kServiceUnavailable)
+	tipZoneTravelInTeam       = uint32(tiptable.SceneError_kZoneTravelInTeam)
 )
 
 var errTeamSmokeTimeout = errors.New("timed out waiting")
@@ -421,6 +423,17 @@ func RunTeamSmoke(cfg *config.Config) {
 		fail("S5-rejected-event", "%v", err)
 	}
 	zap.L().Info("[team-smoke] S5: D's application rejected and notified")
+
+	// ---- S5b:队员在队伍里点跨区传送 → 组队中不能传送 ----
+	// scene 判「在不在队伍里」不看自己缓存的队伍号:入口先向组队权威现读一次,读完才执行
+	// (docs/design/team-system.md §F.2 末「按成员关系放行或定价:先读权威再派发」)。这一步走的就是那条路:
+	// 扣住请求 → 读权威 → 再派发 → 回拒绝码;那段入口代码在节点层,没有单测宿主,靠这里和 travel-smoke(不在队伍里、放行)两头守着。
+	// 回的是「目标区服繁忙」而不是这个码 = scene 没读到组队权威(连不上 match、场景签名密钥没配、读超时)。
+	// 目标区只要不是本区就行:请求在查目标区之前就被拒绝,B 留在原地,不影响后面的步骤。
+	if err := b.expect(travelToZoneMessageId, newTravelToZoneRequest(sc.ZoneA+1, 0), newTravelToZoneResponse(), tipZoneTravelInTeam); err != nil {
+		fail("S5b-travel-in-team", "%v", err)
+	}
+	zap.L().Info("[team-smoke] S5b: cross-zone travel refused while B is in a team")
 
 	// ---- S6:A 换图,B 跟随 ----
 	followTarget := teamSmokePickSceneConfig(sc.FollowSceneConfigIds, a.player.GetSceneConfigID(), b.player.GetSceneConfigID())
@@ -1002,6 +1015,8 @@ func teamSmokeWaitPush[T proto.Message](bot *teamSmokeBot, since int, messageId 
 	newMsg func() T, pred func(T) bool) (T, error) {
 	var zero T
 	next := since
+	unmatched := 0
+	var lastUnmatched T
 	deadline := time.Now().Add(timeout)
 	for {
 		bot.mu.Lock()
@@ -1026,12 +1041,24 @@ func teamSmokeWaitPush[T proto.Message](bot *teamSmokeBot, since int, messageId 
 			if pred == nil || pred(msg) {
 				return msg, nil
 			}
+			unmatched, lastUnmatched = unmatched+1, msg
 		}
 		if !time.Now().Before(deadline) {
-			return zero, fmt.Errorf("message_id=%d account=%s %w(%s)", messageId, bot.account, errTeamSmokeTimeout, timeout)
+			return zero, fmt.Errorf("message_id=%d account=%s %w(%s); %s", messageId, bot.account, errTeamSmokeTimeout, timeout,
+				teamSmokeUnmatchedPushes(unmatched, lastUnmatched))
 		}
 		time.Sleep(teamSmokePollInterval)
 	}
+}
+
+// teamSmokeUnmatchedPushes 写进等推送超时的报错:等的这个消息号到了几条、最后一条的内容。
+// 「一条都没到」查下发链路,「到了但内容没对上」查内容,两种红不必再靠重跑去分
+// (2026-12-18 组队凑人冒烟的 P2 红在等 MATCH_QUEUED,当时的日志分不出是哪一种)。
+func teamSmokeUnmatchedPushes(count int, last proto.Message) string {
+	if count == 0 {
+		return "no push with this message id arrived"
+	}
+	return fmt.Sprintf("%d push(es) with this message id arrived but did not match, the last one: {%v}", count, last)
 }
 
 // teamSmokeStartTeamMatch 队长发起整队开战直到受理,返回受理回包里的视图。

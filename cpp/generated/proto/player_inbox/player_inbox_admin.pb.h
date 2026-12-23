@@ -144,6 +144,14 @@ extern const ::google::protobuf::internal::ClassDataFull LookupPlayerInboxRespon
 #else
 extern const LookupPlayerInboxResponseGlobalsTypeInternal LookupPlayerInboxResponse_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
+class PlayerInboxCosmeticGiftView;
+struct PlayerInboxCosmeticGiftViewGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern PlayerInboxCosmeticGiftViewGlobalsTypeInternal PlayerInboxCosmeticGiftView_globals_;
+extern const ::google::protobuf::internal::ClassDataFull PlayerInboxCosmeticGiftView_class_data_;
+#else
+extern const PlayerInboxCosmeticGiftViewGlobalsTypeInternal PlayerInboxCosmeticGiftView_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
 class PlayerInboxItemView;
 struct PlayerInboxItemViewGlobalsTypeInternal;
 #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -199,6 +207,22 @@ extern ReconcilePlayerInboxResponseGlobalsTypeInternal ReconcilePlayerInboxRespo
 extern const ::google::protobuf::internal::ClassDataFull ReconcilePlayerInboxResponse_class_data_;
 #else
 extern const ReconcilePlayerInboxResponseGlobalsTypeInternal ReconcilePlayerInboxResponse_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+class RevokeCosmeticGiftsRequest;
+struct RevokeCosmeticGiftsRequestGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern RevokeCosmeticGiftsRequestGlobalsTypeInternal RevokeCosmeticGiftsRequest_globals_;
+extern const ::google::protobuf::internal::ClassDataFull RevokeCosmeticGiftsRequest_class_data_;
+#else
+extern const RevokeCosmeticGiftsRequestGlobalsTypeInternal RevokeCosmeticGiftsRequest_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+class RevokeCosmeticGiftsResponse;
+struct RevokeCosmeticGiftsResponseGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern RevokeCosmeticGiftsResponseGlobalsTypeInternal RevokeCosmeticGiftsResponse_globals_;
+extern const ::google::protobuf::internal::ClassDataFull RevokeCosmeticGiftsResponse_class_data_;
+#else
+extern const RevokeCosmeticGiftsResponseGlobalsTypeInternal RevokeCosmeticGiftsResponse_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 class VoidPlayerInboxItemRequest;
 struct VoidPlayerInboxItemRequestGlobalsTypeInternal;
@@ -2078,6 +2102,390 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerInboxItemView final : public 
 };
 // -------------------------------------------------------------------
 
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerInboxCosmeticGiftView final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:player_inbox.PlayerInboxCosmeticGiftView) */ {
+ public:
+  inline PlayerInboxCosmeticGiftView() : PlayerInboxCosmeticGiftView(nullptr) {}
+  ~PlayerInboxCosmeticGiftView() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(PlayerInboxCosmeticGiftView* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(PlayerInboxCosmeticGiftView));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr PlayerInboxCosmeticGiftView(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline PlayerInboxCosmeticGiftView(const PlayerInboxCosmeticGiftView& from) : PlayerInboxCosmeticGiftView(nullptr, from) {}
+  inline PlayerInboxCosmeticGiftView(PlayerInboxCosmeticGiftView&& from) noexcept : PlayerInboxCosmeticGiftView(nullptr, ::std::move(from)) {}
+  inline PlayerInboxCosmeticGiftView& operator=(const PlayerInboxCosmeticGiftView& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline PlayerInboxCosmeticGiftView& operator=(PlayerInboxCosmeticGiftView&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const PlayerInboxCosmeticGiftView& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<PlayerInboxCosmeticGiftView>(&PlayerInboxCosmeticGiftView_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 20;
+  friend void swap(PlayerInboxCosmeticGiftView& a, PlayerInboxCosmeticGiftView& b) { a.Swap(&b); }
+  inline void Swap(PlayerInboxCosmeticGiftView* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(PlayerInboxCosmeticGiftView* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] PlayerInboxCosmeticGiftView* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<PlayerInboxCosmeticGiftView>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const PlayerInboxCosmeticGiftView& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const PlayerInboxCosmeticGiftView& from) { PlayerInboxCosmeticGiftView::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(PlayerInboxCosmeticGiftView* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "player_inbox.PlayerInboxCosmeticGiftView"; }
+
+  explicit PlayerInboxCosmeticGiftView(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  PlayerInboxCosmeticGiftView(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const PlayerInboxCosmeticGiftView& from);
+  PlayerInboxCosmeticGiftView(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, PlayerInboxCosmeticGiftView&& from) noexcept
+      : PlayerInboxCosmeticGiftView(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kTargetIdStrFieldNumber = 5,
+    kRevokeOperatorFieldNumber = 14,
+    kRevokeReasonFieldNumber = 15,
+    kGiftIdFieldNumber = 1,
+    kRecipientPlayerIdFieldNumber = 2,
+    kTargetKindFieldNumber = 3,
+    kTargetIdU32FieldNumber = 4,
+    kPaidDiamondFieldNumber = 6,
+    kCreditIssuedAtMsFieldNumber = 7,
+    kCreditedMsFieldNumber = 8,
+    kCreditStateFieldNumber = 9,
+    kRevokeStateFieldNumber = 10,
+    kRevokeRequestIdFieldNumber = 11,
+    kRevokeRequestedMsFieldNumber = 12,
+    kRevokeItemStateFieldNumber = 13,
+  };
+  // string target_id_str = 5;
+  void clear_target_id_str() ;
+  [[nodiscard]] const ::std::string& target_id_str() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_target_id_str(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_target_id_str();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_target_id_str();
+  void set_allocated_target_id_str(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_target_id_str() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_target_id_str(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_target_id_str();
+
+  public:
+  // string revoke_operator = 14;
+  void clear_revoke_operator() ;
+  [[nodiscard]] const ::std::string& revoke_operator() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_revoke_operator(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_revoke_operator();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_revoke_operator();
+  void set_allocated_revoke_operator(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_revoke_operator() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_revoke_operator(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_revoke_operator();
+
+  public:
+  // string revoke_reason = 15;
+  void clear_revoke_reason() ;
+  [[nodiscard]] const ::std::string& revoke_reason() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_revoke_reason(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_revoke_reason();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_revoke_reason();
+  void set_allocated_revoke_reason(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_revoke_reason() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_revoke_reason(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_revoke_reason();
+
+  public:
+  // uint64 gift_id = 1;
+  void clear_gift_id() ;
+  [[nodiscard]] ::uint64_t gift_id() const;
+  void set_gift_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_gift_id() const;
+  void _internal_set_gift_id(::uint64_t value);
+
+  public:
+  // uint64 recipient_player_id = 2;
+  void clear_recipient_player_id() ;
+  [[nodiscard]] ::uint64_t recipient_player_id() const;
+  void set_recipient_player_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_recipient_player_id() const;
+  void _internal_set_recipient_player_id(::uint64_t value);
+
+  public:
+  // uint32 target_kind = 3;
+  void clear_target_kind() ;
+  [[nodiscard]] ::uint32_t target_kind() const;
+  void set_target_kind(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_target_kind() const;
+  void _internal_set_target_kind(::uint32_t value);
+
+  public:
+  // uint32 target_id_u32 = 4;
+  void clear_target_id_u32() ;
+  [[nodiscard]] ::uint32_t target_id_u32() const;
+  void set_target_id_u32(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_target_id_u32() const;
+  void _internal_set_target_id_u32(::uint32_t value);
+
+  public:
+  // uint64 paid_diamond = 6;
+  void clear_paid_diamond() ;
+  [[nodiscard]] ::uint64_t paid_diamond() const;
+  void set_paid_diamond(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_paid_diamond() const;
+  void _internal_set_paid_diamond(::uint64_t value);
+
+  public:
+  // uint64 credit_issued_at_ms = 7;
+  void clear_credit_issued_at_ms() ;
+  [[nodiscard]] ::uint64_t credit_issued_at_ms() const;
+  void set_credit_issued_at_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_credit_issued_at_ms() const;
+  void _internal_set_credit_issued_at_ms(::uint64_t value);
+
+  public:
+  // uint64 credited_ms = 8;
+  void clear_credited_ms() ;
+  [[nodiscard]] ::uint64_t credited_ms() const;
+  void set_credited_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_credited_ms() const;
+  void _internal_set_credited_ms(::uint64_t value);
+
+  public:
+  // .player_inbox.PlayerInboxItemState credit_state = 9;
+  void clear_credit_state() ;
+  [[nodiscard]] ::player_inbox::PlayerInboxItemState credit_state() const;
+  void set_credit_state(::player_inbox::PlayerInboxItemState value);
+
+  private:
+  ::player_inbox::PlayerInboxItemState _internal_credit_state() const;
+  void _internal_set_credit_state(::player_inbox::PlayerInboxItemState value);
+
+  public:
+  // .player_inbox.PlayerInboxGiftRevokeState revoke_state = 10;
+  void clear_revoke_state() ;
+  [[nodiscard]] ::player_inbox::PlayerInboxGiftRevokeState revoke_state() const;
+  void set_revoke_state(::player_inbox::PlayerInboxGiftRevokeState value);
+
+  private:
+  ::player_inbox::PlayerInboxGiftRevokeState _internal_revoke_state() const;
+  void _internal_set_revoke_state(::player_inbox::PlayerInboxGiftRevokeState value);
+
+  public:
+  // uint64 revoke_request_id = 11;
+  void clear_revoke_request_id() ;
+  [[nodiscard]] ::uint64_t revoke_request_id() const;
+  void set_revoke_request_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_revoke_request_id() const;
+  void _internal_set_revoke_request_id(::uint64_t value);
+
+  public:
+  // uint64 revoke_requested_ms = 12;
+  void clear_revoke_requested_ms() ;
+  [[nodiscard]] ::uint64_t revoke_requested_ms() const;
+  void set_revoke_requested_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_revoke_requested_ms() const;
+  void _internal_set_revoke_requested_ms(::uint64_t value);
+
+  public:
+  // .player_inbox.PlayerInboxItemState revoke_item_state = 13;
+  void clear_revoke_item_state() ;
+  [[nodiscard]] ::player_inbox::PlayerInboxItemState revoke_item_state() const;
+  void set_revoke_item_state(::player_inbox::PlayerInboxItemState value);
+
+  private:
+  ::player_inbox::PlayerInboxItemState _internal_revoke_item_state() const;
+  void _internal_set_revoke_item_state(::player_inbox::PlayerInboxItemState value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:player_inbox.PlayerInboxCosmeticGiftView)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<4, 15,
+                          0, 98,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const PlayerInboxCosmeticGiftView& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::internal::ArenaStringPtr target_id_str_;
+    ::google::protobuf::internal::ArenaStringPtr revoke_operator_;
+    ::google::protobuf::internal::ArenaStringPtr revoke_reason_;
+    ::uint64_t gift_id_;
+    ::uint64_t recipient_player_id_;
+    ::uint32_t target_kind_;
+    ::uint32_t target_id_u32_;
+    ::uint64_t paid_diamond_;
+    ::uint64_t credit_issued_at_ms_;
+    ::uint64_t credited_ms_;
+    int credit_state_;
+    int revoke_state_;
+    ::uint64_t revoke_request_id_;
+    ::uint64_t revoke_requested_ms_;
+    int revoke_item_state_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fplayer_5finbox_2fplayer_5finbox_5fadmin_2eproto;
+};
+// -------------------------------------------------------------------
+
 class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED LookupPlayerInboxRequest final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:player_inbox.LookupPlayerInboxRequest) */ {
  public:
@@ -3491,6 +3899,629 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED VoidPlayerInboxItemRequest final : 
     int domain_;
     int reason_;
     int mode_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fplayer_5finbox_2fplayer_5finbox_5fadmin_2eproto;
+};
+// -------------------------------------------------------------------
+
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RevokeCosmeticGiftsResponse final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:player_inbox.RevokeCosmeticGiftsResponse) */ {
+ public:
+  inline RevokeCosmeticGiftsResponse() : RevokeCosmeticGiftsResponse(nullptr) {}
+  ~RevokeCosmeticGiftsResponse() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(RevokeCosmeticGiftsResponse* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(RevokeCosmeticGiftsResponse));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr RevokeCosmeticGiftsResponse(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline RevokeCosmeticGiftsResponse(const RevokeCosmeticGiftsResponse& from) : RevokeCosmeticGiftsResponse(nullptr, from) {}
+  inline RevokeCosmeticGiftsResponse(RevokeCosmeticGiftsResponse&& from) noexcept : RevokeCosmeticGiftsResponse(nullptr, ::std::move(from)) {}
+  inline RevokeCosmeticGiftsResponse& operator=(const RevokeCosmeticGiftsResponse& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline RevokeCosmeticGiftsResponse& operator=(RevokeCosmeticGiftsResponse&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const RevokeCosmeticGiftsResponse& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<RevokeCosmeticGiftsResponse>(&RevokeCosmeticGiftsResponse_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 21;
+  friend void swap(RevokeCosmeticGiftsResponse& a, RevokeCosmeticGiftsResponse& b) { a.Swap(&b); }
+  inline void Swap(RevokeCosmeticGiftsResponse* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(RevokeCosmeticGiftsResponse* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] RevokeCosmeticGiftsResponse* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<RevokeCosmeticGiftsResponse>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const RevokeCosmeticGiftsResponse& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const RevokeCosmeticGiftsResponse& from) { RevokeCosmeticGiftsResponse::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(RevokeCosmeticGiftsResponse* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "player_inbox.RevokeCosmeticGiftsResponse"; }
+
+  explicit RevokeCosmeticGiftsResponse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  RevokeCosmeticGiftsResponse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const RevokeCosmeticGiftsResponse& from);
+  RevokeCosmeticGiftsResponse(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, RevokeCosmeticGiftsResponse&& from) noexcept
+      : RevokeCosmeticGiftsResponse(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kGiftsFieldNumber = 2,
+    kPlannedGiftIdsFieldNumber = 3,
+    kPlanDigestFieldNumber = 4,
+    kErrorMessageFieldNumber = 1,
+    kNewlyRequestedFieldNumber = 5,
+  };
+  // repeated .player_inbox.PlayerInboxCosmeticGiftView gifts = 2;
+  [[nodiscard]] int gifts_size()
+      const;
+  private:
+  int _internal_gifts_size() const;
+
+  public:
+  void clear_gifts() ;
+  [[nodiscard]] const ::player_inbox::PlayerInboxCosmeticGiftView& gifts(int index) const;
+  [[nodiscard]] ::player_inbox::PlayerInboxCosmeticGiftView* PROTOBUF_NONNULL mutable_gifts(int index);
+  ::player_inbox::PlayerInboxCosmeticGiftView* PROTOBUF_NONNULL add_gifts();
+  [[nodiscard]] const ::google::protobuf::RepeatedPtrField<::player_inbox::PlayerInboxCosmeticGiftView>&
+  gifts() const;
+  [[nodiscard]] ::google::protobuf::RepeatedPtrField<::player_inbox::PlayerInboxCosmeticGiftView>* PROTOBUF_NONNULL
+  mutable_gifts();
+
+  private:
+  const ::google::protobuf::RepeatedPtrField<::player_inbox::PlayerInboxCosmeticGiftView>& _internal_gifts() const;
+  ::google::protobuf::RepeatedPtrField<::player_inbox::PlayerInboxCosmeticGiftView>* PROTOBUF_NONNULL _internal_mutable_gifts();
+
+  public:
+  // repeated uint64 planned_gift_ids = 3;
+  [[nodiscard]] int planned_gift_ids_size()
+      const;
+  private:
+  int _internal_planned_gift_ids_size() const;
+
+  public:
+  void clear_planned_gift_ids() ;
+  [[nodiscard]] ::uint64_t planned_gift_ids(int index) const;
+  void set_planned_gift_ids(int index, ::uint64_t value);
+  void add_planned_gift_ids(::uint64_t value);
+  [[nodiscard]] const ::google::protobuf::RepeatedField<::uint64_t>& planned_gift_ids()
+      const;
+  ::google::protobuf::RepeatedField<::uint64_t>* PROTOBUF_NONNULL mutable_planned_gift_ids();
+
+  private:
+  const ::google::protobuf::RepeatedField<::uint64_t>& _internal_planned_gift_ids() const;
+  ::google::protobuf::RepeatedField<::uint64_t>* PROTOBUF_NONNULL _internal_mutable_planned_gift_ids();
+
+  public:
+  // string plan_digest = 4;
+  void clear_plan_digest() ;
+  [[nodiscard]] const ::std::string& plan_digest() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_plan_digest(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_plan_digest();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_plan_digest();
+  void set_allocated_plan_digest(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_plan_digest() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_plan_digest(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_plan_digest();
+
+  public:
+  // .TipInfoMessage error_message = 1;
+  [[nodiscard]] bool has_error_message()
+      const;
+  void clear_error_message() ;
+  [[nodiscard]] const ::TipInfoMessage& error_message() const;
+  [[nodiscard]] ::TipInfoMessage* PROTOBUF_NULLABLE release_error_message();
+  ::TipInfoMessage* PROTOBUF_NONNULL mutable_error_message();
+  void set_allocated_error_message(::TipInfoMessage* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_error_message(::TipInfoMessage* PROTOBUF_NULLABLE value);
+  ::TipInfoMessage* PROTOBUF_NULLABLE unsafe_arena_release_error_message();
+
+  private:
+  const ::TipInfoMessage& _internal_error_message() const;
+  ::TipInfoMessage* PROTOBUF_NONNULL _internal_mutable_error_message();
+
+  public:
+  // uint32 newly_requested = 5;
+  void clear_newly_requested() ;
+  [[nodiscard]] ::uint32_t newly_requested() const;
+  void set_newly_requested(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_newly_requested() const;
+  void _internal_set_newly_requested(::uint32_t value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:player_inbox.RevokeCosmeticGiftsResponse)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<3, 5,
+                          2, 60,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const RevokeCosmeticGiftsResponse& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::RepeatedPtrField< ::player_inbox::PlayerInboxCosmeticGiftView > gifts_;
+    ::google::protobuf::RepeatedField<::uint64_t> planned_gift_ids_;
+    ::google::protobuf::internal::CachedSize _planned_gift_ids_cached_byte_size_;
+    ::google::protobuf::internal::ArenaStringPtr plan_digest_;
+    ::TipInfoMessage* PROTOBUF_NULLABLE error_message_;
+    ::uint32_t newly_requested_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fplayer_5finbox_2fplayer_5finbox_5fadmin_2eproto;
+};
+// -------------------------------------------------------------------
+
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RevokeCosmeticGiftsRequest final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:player_inbox.RevokeCosmeticGiftsRequest) */ {
+ public:
+  inline RevokeCosmeticGiftsRequest() : RevokeCosmeticGiftsRequest(nullptr) {}
+  ~RevokeCosmeticGiftsRequest() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(RevokeCosmeticGiftsRequest* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(RevokeCosmeticGiftsRequest));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr RevokeCosmeticGiftsRequest(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline RevokeCosmeticGiftsRequest(const RevokeCosmeticGiftsRequest& from) : RevokeCosmeticGiftsRequest(nullptr, from) {}
+  inline RevokeCosmeticGiftsRequest(RevokeCosmeticGiftsRequest&& from) noexcept : RevokeCosmeticGiftsRequest(nullptr, ::std::move(from)) {}
+  inline RevokeCosmeticGiftsRequest& operator=(const RevokeCosmeticGiftsRequest& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline RevokeCosmeticGiftsRequest& operator=(RevokeCosmeticGiftsRequest&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const RevokeCosmeticGiftsRequest& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<RevokeCosmeticGiftsRequest>(&RevokeCosmeticGiftsRequest_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 19;
+  friend void swap(RevokeCosmeticGiftsRequest& a, RevokeCosmeticGiftsRequest& b) { a.Swap(&b); }
+  inline void Swap(RevokeCosmeticGiftsRequest* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(RevokeCosmeticGiftsRequest* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] RevokeCosmeticGiftsRequest* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<RevokeCosmeticGiftsRequest>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const RevokeCosmeticGiftsRequest& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const RevokeCosmeticGiftsRequest& from) { RevokeCosmeticGiftsRequest::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(RevokeCosmeticGiftsRequest* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "player_inbox.RevokeCosmeticGiftsRequest"; }
+
+  explicit RevokeCosmeticGiftsRequest(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  RevokeCosmeticGiftsRequest(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const RevokeCosmeticGiftsRequest& from);
+  RevokeCosmeticGiftsRequest(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, RevokeCosmeticGiftsRequest&& from) noexcept
+      : RevokeCosmeticGiftsRequest(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kGiftIdsFieldNumber = 4,
+    kExpectedPlanDigestFieldNumber = 6,
+    kReasonFieldNumber = 8,
+    kOperatorFieldNumber = 9,
+    kApprovalFieldNumber = 10,
+    kSenderPlayerIdFieldNumber = 1,
+    kIssuedSinceMsFieldNumber = 2,
+    kIssuedUntilMsFieldNumber = 3,
+    kRequestIdFieldNumber = 7,
+    kDryRunFieldNumber = 5,
+  };
+  // repeated uint64 gift_ids = 4;
+  [[nodiscard]] int gift_ids_size()
+      const;
+  private:
+  int _internal_gift_ids_size() const;
+
+  public:
+  void clear_gift_ids() ;
+  [[nodiscard]] ::uint64_t gift_ids(int index) const;
+  void set_gift_ids(int index, ::uint64_t value);
+  void add_gift_ids(::uint64_t value);
+  [[nodiscard]] const ::google::protobuf::RepeatedField<::uint64_t>& gift_ids()
+      const;
+  ::google::protobuf::RepeatedField<::uint64_t>* PROTOBUF_NONNULL mutable_gift_ids();
+
+  private:
+  const ::google::protobuf::RepeatedField<::uint64_t>& _internal_gift_ids() const;
+  ::google::protobuf::RepeatedField<::uint64_t>* PROTOBUF_NONNULL _internal_mutable_gift_ids();
+
+  public:
+  // string expected_plan_digest = 6;
+  void clear_expected_plan_digest() ;
+  [[nodiscard]] const ::std::string& expected_plan_digest() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_expected_plan_digest(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_expected_plan_digest();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_expected_plan_digest();
+  void set_allocated_expected_plan_digest(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_expected_plan_digest() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_expected_plan_digest(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_expected_plan_digest();
+
+  public:
+  // string reason = 8;
+  void clear_reason() ;
+  [[nodiscard]] const ::std::string& reason() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_reason(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_reason();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_reason();
+  void set_allocated_reason(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_reason() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_reason(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_reason();
+
+  public:
+  // string operator = 9;
+  void clear_operator_() ;
+  [[nodiscard]] const ::std::string& operator_() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_operator_(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_operator_();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_operator_();
+  void set_allocated_operator_(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_operator_() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_operator_(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_operator_();
+
+  public:
+  // .common.base.AdminApproval approval = 10;
+  [[nodiscard]] bool has_approval()
+      const;
+  void clear_approval() ;
+  [[nodiscard]] const ::common::base::AdminApproval& approval() const;
+  [[nodiscard]] ::common::base::AdminApproval* PROTOBUF_NULLABLE release_approval();
+  ::common::base::AdminApproval* PROTOBUF_NONNULL mutable_approval();
+  void set_allocated_approval(::common::base::AdminApproval* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_approval(::common::base::AdminApproval* PROTOBUF_NULLABLE value);
+  ::common::base::AdminApproval* PROTOBUF_NULLABLE unsafe_arena_release_approval();
+
+  private:
+  const ::common::base::AdminApproval& _internal_approval() const;
+  ::common::base::AdminApproval* PROTOBUF_NONNULL _internal_mutable_approval();
+
+  public:
+  // uint64 sender_player_id = 1;
+  void clear_sender_player_id() ;
+  [[nodiscard]] ::uint64_t sender_player_id() const;
+  void set_sender_player_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_sender_player_id() const;
+  void _internal_set_sender_player_id(::uint64_t value);
+
+  public:
+  // uint64 issued_since_ms = 2;
+  void clear_issued_since_ms() ;
+  [[nodiscard]] ::uint64_t issued_since_ms() const;
+  void set_issued_since_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_issued_since_ms() const;
+  void _internal_set_issued_since_ms(::uint64_t value);
+
+  public:
+  // uint64 issued_until_ms = 3;
+  void clear_issued_until_ms() ;
+  [[nodiscard]] ::uint64_t issued_until_ms() const;
+  void set_issued_until_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_issued_until_ms() const;
+  void _internal_set_issued_until_ms(::uint64_t value);
+
+  public:
+  // uint64 request_id = 7;
+  void clear_request_id() ;
+  [[nodiscard]] ::uint64_t request_id() const;
+  void set_request_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_request_id() const;
+  void _internal_set_request_id(::uint64_t value);
+
+  public:
+  // bool dry_run = 5;
+  void clear_dry_run() ;
+  [[nodiscard]] bool dry_run() const;
+  void set_dry_run(bool value);
+
+  private:
+  bool _internal_dry_run() const;
+  void _internal_set_dry_run(bool value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:player_inbox.RevokeCosmeticGiftsRequest)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<4, 10,
+                          1, 90,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const RevokeCosmeticGiftsRequest& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::RepeatedField<::uint64_t> gift_ids_;
+    ::google::protobuf::internal::CachedSize _gift_ids_cached_byte_size_;
+    ::google::protobuf::internal::ArenaStringPtr expected_plan_digest_;
+    ::google::protobuf::internal::ArenaStringPtr reason_;
+    ::google::protobuf::internal::ArenaStringPtr operator__;
+    ::common::base::AdminApproval* PROTOBUF_NULLABLE approval_;
+    ::uint64_t sender_player_id_;
+    ::uint64_t issued_since_ms_;
+    ::uint64_t issued_until_ms_;
+    ::uint64_t request_id_;
+    bool dry_run_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -9403,6 +10434,1241 @@ inline ::google::protobuf::RepeatedPtrField<::player_inbox::PlayerItemGainSancti
 GetPlayerItemGainBlocksResponse::_internal_mutable_pending() {
   ::google::protobuf::internal::TSanRead(&_impl_);
   return &_impl_.pending_;
+}
+
+// -------------------------------------------------------------------
+
+// RevokeCosmeticGiftsRequest
+
+// uint64 sender_player_id = 1;
+inline void RevokeCosmeticGiftsRequest::clear_sender_player_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.sender_player_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+}
+inline ::uint64_t RevokeCosmeticGiftsRequest::sender_player_id() const {
+  // @@protoc_insertion_point(field_get:player_inbox.RevokeCosmeticGiftsRequest.sender_player_id)
+  return _internal_sender_player_id();
+}
+inline void RevokeCosmeticGiftsRequest::set_sender_player_id(::uint64_t value) {
+  _internal_set_sender_player_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  // @@protoc_insertion_point(field_set:player_inbox.RevokeCosmeticGiftsRequest.sender_player_id)
+}
+inline ::uint64_t RevokeCosmeticGiftsRequest::_internal_sender_player_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.sender_player_id_;
+}
+inline void RevokeCosmeticGiftsRequest::_internal_set_sender_player_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.sender_player_id_ = value;
+}
+
+// uint64 issued_since_ms = 2;
+inline void RevokeCosmeticGiftsRequest::clear_issued_since_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.issued_since_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+}
+inline ::uint64_t RevokeCosmeticGiftsRequest::issued_since_ms() const {
+  // @@protoc_insertion_point(field_get:player_inbox.RevokeCosmeticGiftsRequest.issued_since_ms)
+  return _internal_issued_since_ms();
+}
+inline void RevokeCosmeticGiftsRequest::set_issued_since_ms(::uint64_t value) {
+  _internal_set_issued_since_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  // @@protoc_insertion_point(field_set:player_inbox.RevokeCosmeticGiftsRequest.issued_since_ms)
+}
+inline ::uint64_t RevokeCosmeticGiftsRequest::_internal_issued_since_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.issued_since_ms_;
+}
+inline void RevokeCosmeticGiftsRequest::_internal_set_issued_since_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.issued_since_ms_ = value;
+}
+
+// uint64 issued_until_ms = 3;
+inline void RevokeCosmeticGiftsRequest::clear_issued_until_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.issued_until_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+}
+inline ::uint64_t RevokeCosmeticGiftsRequest::issued_until_ms() const {
+  // @@protoc_insertion_point(field_get:player_inbox.RevokeCosmeticGiftsRequest.issued_until_ms)
+  return _internal_issued_until_ms();
+}
+inline void RevokeCosmeticGiftsRequest::set_issued_until_ms(::uint64_t value) {
+  _internal_set_issued_until_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  // @@protoc_insertion_point(field_set:player_inbox.RevokeCosmeticGiftsRequest.issued_until_ms)
+}
+inline ::uint64_t RevokeCosmeticGiftsRequest::_internal_issued_until_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.issued_until_ms_;
+}
+inline void RevokeCosmeticGiftsRequest::_internal_set_issued_until_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.issued_until_ms_ = value;
+}
+
+// repeated uint64 gift_ids = 4;
+inline int RevokeCosmeticGiftsRequest::_internal_gift_ids_size() const {
+  return _internal_gift_ids().size();
+}
+inline int RevokeCosmeticGiftsRequest::gift_ids_size() const {
+  return _internal_gift_ids_size();
+}
+inline void RevokeCosmeticGiftsRequest::clear_gift_ids() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gift_ids_.Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline ::uint64_t RevokeCosmeticGiftsRequest::gift_ids(int index) const {
+  // @@protoc_insertion_point(field_get:player_inbox.RevokeCosmeticGiftsRequest.gift_ids)
+  return _internal_gift_ids().Get(index);
+}
+inline void RevokeCosmeticGiftsRequest::set_gift_ids(int index, ::uint64_t value) {
+  _internal_mutable_gift_ids()->Set(index, value);
+  // @@protoc_insertion_point(field_set:player_inbox.RevokeCosmeticGiftsRequest.gift_ids)
+}
+inline void RevokeCosmeticGiftsRequest::add_gift_ids(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _internal_mutable_gift_ids()
+      ->InternalAddWithArena<const ::google::protobuf::MessageLite*>(
+          internal_visibility(), this, value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  // @@protoc_insertion_point(field_add:player_inbox.RevokeCosmeticGiftsRequest.gift_ids)
+}
+inline const ::google::protobuf::RepeatedField<::uint64_t>& RevokeCosmeticGiftsRequest::gift_ids() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:player_inbox.RevokeCosmeticGiftsRequest.gift_ids)
+  return _internal_gift_ids();
+}
+inline ::google::protobuf::RepeatedField<::uint64_t>* PROTOBUF_NONNULL RevokeCosmeticGiftsRequest::mutable_gift_ids()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  // @@protoc_insertion_point(field_mutable_list:player_inbox.RevokeCosmeticGiftsRequest.gift_ids)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_gift_ids();
+}
+inline const ::google::protobuf::RepeatedField<::uint64_t>&
+RevokeCosmeticGiftsRequest::_internal_gift_ids() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.gift_ids_;
+}
+inline ::google::protobuf::RepeatedField<::uint64_t>* PROTOBUF_NONNULL
+RevokeCosmeticGiftsRequest::_internal_mutable_gift_ids() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.gift_ids_;
+}
+
+// bool dry_run = 5;
+inline void RevokeCosmeticGiftsRequest::clear_dry_run() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.dry_run_ = false;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+}
+inline bool RevokeCosmeticGiftsRequest::dry_run() const {
+  // @@protoc_insertion_point(field_get:player_inbox.RevokeCosmeticGiftsRequest.dry_run)
+  return _internal_dry_run();
+}
+inline void RevokeCosmeticGiftsRequest::set_dry_run(bool value) {
+  _internal_set_dry_run(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  // @@protoc_insertion_point(field_set:player_inbox.RevokeCosmeticGiftsRequest.dry_run)
+}
+inline bool RevokeCosmeticGiftsRequest::_internal_dry_run() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.dry_run_;
+}
+inline void RevokeCosmeticGiftsRequest::_internal_set_dry_run(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.dry_run_ = value;
+}
+
+// string expected_plan_digest = 6;
+inline void RevokeCosmeticGiftsRequest::clear_expected_plan_digest() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.expected_plan_digest_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline const ::std::string& RevokeCosmeticGiftsRequest::expected_plan_digest() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:player_inbox.RevokeCosmeticGiftsRequest.expected_plan_digest)
+  return _internal_expected_plan_digest();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void RevokeCosmeticGiftsRequest::set_expected_plan_digest(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  _impl_.expected_plan_digest_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:player_inbox.RevokeCosmeticGiftsRequest.expected_plan_digest)
+}
+inline ::std::string* PROTOBUF_NONNULL RevokeCosmeticGiftsRequest::mutable_expected_plan_digest()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ::std::string* _s = _internal_mutable_expected_plan_digest();
+  // @@protoc_insertion_point(field_mutable:player_inbox.RevokeCosmeticGiftsRequest.expected_plan_digest)
+  return _s;
+}
+inline const ::std::string& RevokeCosmeticGiftsRequest::_internal_expected_plan_digest() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.expected_plan_digest_.Get();
+}
+inline void RevokeCosmeticGiftsRequest::_internal_set_expected_plan_digest(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.expected_plan_digest_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL RevokeCosmeticGiftsRequest::_internal_mutable_expected_plan_digest() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.expected_plan_digest_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE RevokeCosmeticGiftsRequest::release_expected_plan_digest() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:player_inbox.RevokeCosmeticGiftsRequest.expected_plan_digest)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  auto* released = _impl_.expected_plan_digest_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.expected_plan_digest_.Set("", GetArena());
+  }
+  return released;
+}
+inline void RevokeCosmeticGiftsRequest::set_allocated_expected_plan_digest(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  }
+  _impl_.expected_plan_digest_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.expected_plan_digest_.IsDefault()) {
+    _impl_.expected_plan_digest_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:player_inbox.RevokeCosmeticGiftsRequest.expected_plan_digest)
+}
+
+// uint64 request_id = 7;
+inline void RevokeCosmeticGiftsRequest::clear_request_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.request_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+}
+inline ::uint64_t RevokeCosmeticGiftsRequest::request_id() const {
+  // @@protoc_insertion_point(field_get:player_inbox.RevokeCosmeticGiftsRequest.request_id)
+  return _internal_request_id();
+}
+inline void RevokeCosmeticGiftsRequest::set_request_id(::uint64_t value) {
+  _internal_set_request_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  // @@protoc_insertion_point(field_set:player_inbox.RevokeCosmeticGiftsRequest.request_id)
+}
+inline ::uint64_t RevokeCosmeticGiftsRequest::_internal_request_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.request_id_;
+}
+inline void RevokeCosmeticGiftsRequest::_internal_set_request_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.request_id_ = value;
+}
+
+// string reason = 8;
+inline void RevokeCosmeticGiftsRequest::clear_reason() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.reason_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline const ::std::string& RevokeCosmeticGiftsRequest::reason() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:player_inbox.RevokeCosmeticGiftsRequest.reason)
+  return _internal_reason();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void RevokeCosmeticGiftsRequest::set_reason(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  _impl_.reason_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:player_inbox.RevokeCosmeticGiftsRequest.reason)
+}
+inline ::std::string* PROTOBUF_NONNULL RevokeCosmeticGiftsRequest::mutable_reason()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ::std::string* _s = _internal_mutable_reason();
+  // @@protoc_insertion_point(field_mutable:player_inbox.RevokeCosmeticGiftsRequest.reason)
+  return _s;
+}
+inline const ::std::string& RevokeCosmeticGiftsRequest::_internal_reason() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.reason_.Get();
+}
+inline void RevokeCosmeticGiftsRequest::_internal_set_reason(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.reason_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL RevokeCosmeticGiftsRequest::_internal_mutable_reason() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.reason_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE RevokeCosmeticGiftsRequest::release_reason() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:player_inbox.RevokeCosmeticGiftsRequest.reason)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  auto* released = _impl_.reason_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.reason_.Set("", GetArena());
+  }
+  return released;
+}
+inline void RevokeCosmeticGiftsRequest::set_allocated_reason(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  }
+  _impl_.reason_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.reason_.IsDefault()) {
+    _impl_.reason_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:player_inbox.RevokeCosmeticGiftsRequest.reason)
+}
+
+// string operator = 9;
+inline void RevokeCosmeticGiftsRequest::clear_operator_() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.operator__.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline const ::std::string& RevokeCosmeticGiftsRequest::operator_() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:player_inbox.RevokeCosmeticGiftsRequest.operator)
+  return _internal_operator_();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void RevokeCosmeticGiftsRequest::set_operator_(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  _impl_.operator__.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:player_inbox.RevokeCosmeticGiftsRequest.operator)
+}
+inline ::std::string* PROTOBUF_NONNULL RevokeCosmeticGiftsRequest::mutable_operator_()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ::std::string* _s = _internal_mutable_operator_();
+  // @@protoc_insertion_point(field_mutable:player_inbox.RevokeCosmeticGiftsRequest.operator)
+  return _s;
+}
+inline const ::std::string& RevokeCosmeticGiftsRequest::_internal_operator_() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.operator__.Get();
+}
+inline void RevokeCosmeticGiftsRequest::_internal_set_operator_(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.operator__.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL RevokeCosmeticGiftsRequest::_internal_mutable_operator_() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.operator__.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE RevokeCosmeticGiftsRequest::release_operator_() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:player_inbox.RevokeCosmeticGiftsRequest.operator)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  auto* released = _impl_.operator__.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.operator__.Set("", GetArena());
+  }
+  return released;
+}
+inline void RevokeCosmeticGiftsRequest::set_allocated_operator_(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  }
+  _impl_.operator__.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.operator__.IsDefault()) {
+    _impl_.operator__.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:player_inbox.RevokeCosmeticGiftsRequest.operator)
+}
+
+// .common.base.AdminApproval approval = 10;
+inline bool RevokeCosmeticGiftsRequest::has_approval() const {
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000010U);
+  PROTOBUF_ASSUME(!value || _impl_.approval_ != nullptr);
+  return value;
+}
+inline const ::common::base::AdminApproval& RevokeCosmeticGiftsRequest::_internal_approval() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::common::base::AdminApproval* p = _impl_.approval_;
+  return p != nullptr ? *p : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::common::base::AdminApproval>(&::common::base::AdminApproval_globals_);
+}
+inline const ::common::base::AdminApproval& RevokeCosmeticGiftsRequest::approval() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:player_inbox.RevokeCosmeticGiftsRequest.approval)
+  return _internal_approval();
+}
+inline void RevokeCosmeticGiftsRequest::unsafe_arena_set_allocated_approval(
+    ::common::base::AdminApproval* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.approval_);
+  }
+  _impl_.approval_ = reinterpret_cast<::common::base::AdminApproval*>(value);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:player_inbox.RevokeCosmeticGiftsRequest.approval)
+}
+inline ::common::base::AdminApproval* PROTOBUF_NULLABLE RevokeCosmeticGiftsRequest::release_approval() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ::common::base::AdminApproval* released = _impl_.approval_;
+  _impl_.approval_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::common::base::AdminApproval* PROTOBUF_NULLABLE RevokeCosmeticGiftsRequest::unsafe_arena_release_approval() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:player_inbox.RevokeCosmeticGiftsRequest.approval)
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ::common::base::AdminApproval* temp = _impl_.approval_;
+  _impl_.approval_ = nullptr;
+  return temp;
+}
+inline ::common::base::AdminApproval* PROTOBUF_NONNULL RevokeCosmeticGiftsRequest::_internal_mutable_approval() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.approval_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::common::base::AdminApproval>(GetArena());
+    _impl_.approval_ = reinterpret_cast<::common::base::AdminApproval*>(p);
+  }
+  return _impl_.approval_;
+}
+inline ::common::base::AdminApproval* PROTOBUF_NONNULL RevokeCosmeticGiftsRequest::mutable_approval()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ::common::base::AdminApproval* _msg = _internal_mutable_approval();
+  // @@protoc_insertion_point(field_mutable:player_inbox.RevokeCosmeticGiftsRequest.approval)
+  return _msg;
+}
+inline void RevokeCosmeticGiftsRequest::set_allocated_approval(::common::base::AdminApproval* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.approval_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = reinterpret_cast<::google::protobuf::Message*>(value)->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  }
+
+  _impl_.approval_ = reinterpret_cast<::common::base::AdminApproval*>(value);
+  // @@protoc_insertion_point(field_set_allocated:player_inbox.RevokeCosmeticGiftsRequest.approval)
+}
+
+// -------------------------------------------------------------------
+
+// PlayerInboxCosmeticGiftView
+
+// uint64 gift_id = 1;
+inline void PlayerInboxCosmeticGiftView::clear_gift_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gift_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline ::uint64_t PlayerInboxCosmeticGiftView::gift_id() const {
+  // @@protoc_insertion_point(field_get:player_inbox.PlayerInboxCosmeticGiftView.gift_id)
+  return _internal_gift_id();
+}
+inline void PlayerInboxCosmeticGiftView::set_gift_id(::uint64_t value) {
+  _internal_set_gift_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  // @@protoc_insertion_point(field_set:player_inbox.PlayerInboxCosmeticGiftView.gift_id)
+}
+inline ::uint64_t PlayerInboxCosmeticGiftView::_internal_gift_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.gift_id_;
+}
+inline void PlayerInboxCosmeticGiftView::_internal_set_gift_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gift_id_ = value;
+}
+
+// uint64 recipient_player_id = 2;
+inline void PlayerInboxCosmeticGiftView::clear_recipient_player_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.recipient_player_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline ::uint64_t PlayerInboxCosmeticGiftView::recipient_player_id() const {
+  // @@protoc_insertion_point(field_get:player_inbox.PlayerInboxCosmeticGiftView.recipient_player_id)
+  return _internal_recipient_player_id();
+}
+inline void PlayerInboxCosmeticGiftView::set_recipient_player_id(::uint64_t value) {
+  _internal_set_recipient_player_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  // @@protoc_insertion_point(field_set:player_inbox.PlayerInboxCosmeticGiftView.recipient_player_id)
+}
+inline ::uint64_t PlayerInboxCosmeticGiftView::_internal_recipient_player_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.recipient_player_id_;
+}
+inline void PlayerInboxCosmeticGiftView::_internal_set_recipient_player_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.recipient_player_id_ = value;
+}
+
+// uint32 target_kind = 3;
+inline void PlayerInboxCosmeticGiftView::clear_target_kind() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.target_kind_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+}
+inline ::uint32_t PlayerInboxCosmeticGiftView::target_kind() const {
+  // @@protoc_insertion_point(field_get:player_inbox.PlayerInboxCosmeticGiftView.target_kind)
+  return _internal_target_kind();
+}
+inline void PlayerInboxCosmeticGiftView::set_target_kind(::uint32_t value) {
+  _internal_set_target_kind(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  // @@protoc_insertion_point(field_set:player_inbox.PlayerInboxCosmeticGiftView.target_kind)
+}
+inline ::uint32_t PlayerInboxCosmeticGiftView::_internal_target_kind() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.target_kind_;
+}
+inline void PlayerInboxCosmeticGiftView::_internal_set_target_kind(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.target_kind_ = value;
+}
+
+// uint32 target_id_u32 = 4;
+inline void PlayerInboxCosmeticGiftView::clear_target_id_u32() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.target_id_u32_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+}
+inline ::uint32_t PlayerInboxCosmeticGiftView::target_id_u32() const {
+  // @@protoc_insertion_point(field_get:player_inbox.PlayerInboxCosmeticGiftView.target_id_u32)
+  return _internal_target_id_u32();
+}
+inline void PlayerInboxCosmeticGiftView::set_target_id_u32(::uint32_t value) {
+  _internal_set_target_id_u32(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  // @@protoc_insertion_point(field_set:player_inbox.PlayerInboxCosmeticGiftView.target_id_u32)
+}
+inline ::uint32_t PlayerInboxCosmeticGiftView::_internal_target_id_u32() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.target_id_u32_;
+}
+inline void PlayerInboxCosmeticGiftView::_internal_set_target_id_u32(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.target_id_u32_ = value;
+}
+
+// string target_id_str = 5;
+inline void PlayerInboxCosmeticGiftView::clear_target_id_str() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.target_id_str_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline const ::std::string& PlayerInboxCosmeticGiftView::target_id_str() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:player_inbox.PlayerInboxCosmeticGiftView.target_id_str)
+  return _internal_target_id_str();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void PlayerInboxCosmeticGiftView::set_target_id_str(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  _impl_.target_id_str_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:player_inbox.PlayerInboxCosmeticGiftView.target_id_str)
+}
+inline ::std::string* PROTOBUF_NONNULL PlayerInboxCosmeticGiftView::mutable_target_id_str()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::std::string* _s = _internal_mutable_target_id_str();
+  // @@protoc_insertion_point(field_mutable:player_inbox.PlayerInboxCosmeticGiftView.target_id_str)
+  return _s;
+}
+inline const ::std::string& PlayerInboxCosmeticGiftView::_internal_target_id_str() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.target_id_str_.Get();
+}
+inline void PlayerInboxCosmeticGiftView::_internal_set_target_id_str(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.target_id_str_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL PlayerInboxCosmeticGiftView::_internal_mutable_target_id_str() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.target_id_str_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE PlayerInboxCosmeticGiftView::release_target_id_str() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:player_inbox.PlayerInboxCosmeticGiftView.target_id_str)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  auto* released = _impl_.target_id_str_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.target_id_str_.Set("", GetArena());
+  }
+  return released;
+}
+inline void PlayerInboxCosmeticGiftView::set_allocated_target_id_str(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  }
+  _impl_.target_id_str_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.target_id_str_.IsDefault()) {
+    _impl_.target_id_str_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:player_inbox.PlayerInboxCosmeticGiftView.target_id_str)
+}
+
+// uint64 paid_diamond = 6;
+inline void PlayerInboxCosmeticGiftView::clear_paid_diamond() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.paid_diamond_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+}
+inline ::uint64_t PlayerInboxCosmeticGiftView::paid_diamond() const {
+  // @@protoc_insertion_point(field_get:player_inbox.PlayerInboxCosmeticGiftView.paid_diamond)
+  return _internal_paid_diamond();
+}
+inline void PlayerInboxCosmeticGiftView::set_paid_diamond(::uint64_t value) {
+  _internal_set_paid_diamond(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  // @@protoc_insertion_point(field_set:player_inbox.PlayerInboxCosmeticGiftView.paid_diamond)
+}
+inline ::uint64_t PlayerInboxCosmeticGiftView::_internal_paid_diamond() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.paid_diamond_;
+}
+inline void PlayerInboxCosmeticGiftView::_internal_set_paid_diamond(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.paid_diamond_ = value;
+}
+
+// uint64 credit_issued_at_ms = 7;
+inline void PlayerInboxCosmeticGiftView::clear_credit_issued_at_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.credit_issued_at_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+}
+inline ::uint64_t PlayerInboxCosmeticGiftView::credit_issued_at_ms() const {
+  // @@protoc_insertion_point(field_get:player_inbox.PlayerInboxCosmeticGiftView.credit_issued_at_ms)
+  return _internal_credit_issued_at_ms();
+}
+inline void PlayerInboxCosmeticGiftView::set_credit_issued_at_ms(::uint64_t value) {
+  _internal_set_credit_issued_at_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  // @@protoc_insertion_point(field_set:player_inbox.PlayerInboxCosmeticGiftView.credit_issued_at_ms)
+}
+inline ::uint64_t PlayerInboxCosmeticGiftView::_internal_credit_issued_at_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.credit_issued_at_ms_;
+}
+inline void PlayerInboxCosmeticGiftView::_internal_set_credit_issued_at_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.credit_issued_at_ms_ = value;
+}
+
+// uint64 credited_ms = 8;
+inline void PlayerInboxCosmeticGiftView::clear_credited_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.credited_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+}
+inline ::uint64_t PlayerInboxCosmeticGiftView::credited_ms() const {
+  // @@protoc_insertion_point(field_get:player_inbox.PlayerInboxCosmeticGiftView.credited_ms)
+  return _internal_credited_ms();
+}
+inline void PlayerInboxCosmeticGiftView::set_credited_ms(::uint64_t value) {
+  _internal_set_credited_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  // @@protoc_insertion_point(field_set:player_inbox.PlayerInboxCosmeticGiftView.credited_ms)
+}
+inline ::uint64_t PlayerInboxCosmeticGiftView::_internal_credited_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.credited_ms_;
+}
+inline void PlayerInboxCosmeticGiftView::_internal_set_credited_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.credited_ms_ = value;
+}
+
+// .player_inbox.PlayerInboxItemState credit_state = 9;
+inline void PlayerInboxCosmeticGiftView::clear_credit_state() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.credit_state_ = 0;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+}
+inline ::player_inbox::PlayerInboxItemState PlayerInboxCosmeticGiftView::credit_state() const {
+  // @@protoc_insertion_point(field_get:player_inbox.PlayerInboxCosmeticGiftView.credit_state)
+  return _internal_credit_state();
+}
+inline void PlayerInboxCosmeticGiftView::set_credit_state(::player_inbox::PlayerInboxItemState value) {
+  _internal_set_credit_state(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  // @@protoc_insertion_point(field_set:player_inbox.PlayerInboxCosmeticGiftView.credit_state)
+}
+inline ::player_inbox::PlayerInboxItemState PlayerInboxCosmeticGiftView::_internal_credit_state() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::player_inbox::PlayerInboxItemState>(_impl_.credit_state_);
+}
+inline void PlayerInboxCosmeticGiftView::_internal_set_credit_state(::player_inbox::PlayerInboxItemState value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.credit_state_ = value;
+}
+
+// .player_inbox.PlayerInboxGiftRevokeState revoke_state = 10;
+inline void PlayerInboxCosmeticGiftView::clear_revoke_state() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoke_state_ = 0;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+}
+inline ::player_inbox::PlayerInboxGiftRevokeState PlayerInboxCosmeticGiftView::revoke_state() const {
+  // @@protoc_insertion_point(field_get:player_inbox.PlayerInboxCosmeticGiftView.revoke_state)
+  return _internal_revoke_state();
+}
+inline void PlayerInboxCosmeticGiftView::set_revoke_state(::player_inbox::PlayerInboxGiftRevokeState value) {
+  _internal_set_revoke_state(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  // @@protoc_insertion_point(field_set:player_inbox.PlayerInboxCosmeticGiftView.revoke_state)
+}
+inline ::player_inbox::PlayerInboxGiftRevokeState PlayerInboxCosmeticGiftView::_internal_revoke_state() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::player_inbox::PlayerInboxGiftRevokeState>(_impl_.revoke_state_);
+}
+inline void PlayerInboxCosmeticGiftView::_internal_set_revoke_state(::player_inbox::PlayerInboxGiftRevokeState value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoke_state_ = value;
+}
+
+// uint64 revoke_request_id = 11;
+inline void PlayerInboxCosmeticGiftView::clear_revoke_request_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoke_request_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+}
+inline ::uint64_t PlayerInboxCosmeticGiftView::revoke_request_id() const {
+  // @@protoc_insertion_point(field_get:player_inbox.PlayerInboxCosmeticGiftView.revoke_request_id)
+  return _internal_revoke_request_id();
+}
+inline void PlayerInboxCosmeticGiftView::set_revoke_request_id(::uint64_t value) {
+  _internal_set_revoke_request_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  // @@protoc_insertion_point(field_set:player_inbox.PlayerInboxCosmeticGiftView.revoke_request_id)
+}
+inline ::uint64_t PlayerInboxCosmeticGiftView::_internal_revoke_request_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.revoke_request_id_;
+}
+inline void PlayerInboxCosmeticGiftView::_internal_set_revoke_request_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoke_request_id_ = value;
+}
+
+// uint64 revoke_requested_ms = 12;
+inline void PlayerInboxCosmeticGiftView::clear_revoke_requested_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoke_requested_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+}
+inline ::uint64_t PlayerInboxCosmeticGiftView::revoke_requested_ms() const {
+  // @@protoc_insertion_point(field_get:player_inbox.PlayerInboxCosmeticGiftView.revoke_requested_ms)
+  return _internal_revoke_requested_ms();
+}
+inline void PlayerInboxCosmeticGiftView::set_revoke_requested_ms(::uint64_t value) {
+  _internal_set_revoke_requested_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  // @@protoc_insertion_point(field_set:player_inbox.PlayerInboxCosmeticGiftView.revoke_requested_ms)
+}
+inline ::uint64_t PlayerInboxCosmeticGiftView::_internal_revoke_requested_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.revoke_requested_ms_;
+}
+inline void PlayerInboxCosmeticGiftView::_internal_set_revoke_requested_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoke_requested_ms_ = value;
+}
+
+// .player_inbox.PlayerInboxItemState revoke_item_state = 13;
+inline void PlayerInboxCosmeticGiftView::clear_revoke_item_state() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoke_item_state_ = 0;
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+}
+inline ::player_inbox::PlayerInboxItemState PlayerInboxCosmeticGiftView::revoke_item_state() const {
+  // @@protoc_insertion_point(field_get:player_inbox.PlayerInboxCosmeticGiftView.revoke_item_state)
+  return _internal_revoke_item_state();
+}
+inline void PlayerInboxCosmeticGiftView::set_revoke_item_state(::player_inbox::PlayerInboxItemState value) {
+  _internal_set_revoke_item_state(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  // @@protoc_insertion_point(field_set:player_inbox.PlayerInboxCosmeticGiftView.revoke_item_state)
+}
+inline ::player_inbox::PlayerInboxItemState PlayerInboxCosmeticGiftView::_internal_revoke_item_state() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::player_inbox::PlayerInboxItemState>(_impl_.revoke_item_state_);
+}
+inline void PlayerInboxCosmeticGiftView::_internal_set_revoke_item_state(::player_inbox::PlayerInboxItemState value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoke_item_state_ = value;
+}
+
+// string revoke_operator = 14;
+inline void PlayerInboxCosmeticGiftView::clear_revoke_operator() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoke_operator_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline const ::std::string& PlayerInboxCosmeticGiftView::revoke_operator() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:player_inbox.PlayerInboxCosmeticGiftView.revoke_operator)
+  return _internal_revoke_operator();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void PlayerInboxCosmeticGiftView::set_revoke_operator(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  _impl_.revoke_operator_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:player_inbox.PlayerInboxCosmeticGiftView.revoke_operator)
+}
+inline ::std::string* PROTOBUF_NONNULL PlayerInboxCosmeticGiftView::mutable_revoke_operator()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ::std::string* _s = _internal_mutable_revoke_operator();
+  // @@protoc_insertion_point(field_mutable:player_inbox.PlayerInboxCosmeticGiftView.revoke_operator)
+  return _s;
+}
+inline const ::std::string& PlayerInboxCosmeticGiftView::_internal_revoke_operator() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.revoke_operator_.Get();
+}
+inline void PlayerInboxCosmeticGiftView::_internal_set_revoke_operator(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoke_operator_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL PlayerInboxCosmeticGiftView::_internal_mutable_revoke_operator() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.revoke_operator_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE PlayerInboxCosmeticGiftView::release_revoke_operator() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:player_inbox.PlayerInboxCosmeticGiftView.revoke_operator)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  auto* released = _impl_.revoke_operator_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.revoke_operator_.Set("", GetArena());
+  }
+  return released;
+}
+inline void PlayerInboxCosmeticGiftView::set_allocated_revoke_operator(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  }
+  _impl_.revoke_operator_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.revoke_operator_.IsDefault()) {
+    _impl_.revoke_operator_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:player_inbox.PlayerInboxCosmeticGiftView.revoke_operator)
+}
+
+// string revoke_reason = 15;
+inline void PlayerInboxCosmeticGiftView::clear_revoke_reason() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoke_reason_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline const ::std::string& PlayerInboxCosmeticGiftView::revoke_reason() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:player_inbox.PlayerInboxCosmeticGiftView.revoke_reason)
+  return _internal_revoke_reason();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void PlayerInboxCosmeticGiftView::set_revoke_reason(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  _impl_.revoke_reason_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:player_inbox.PlayerInboxCosmeticGiftView.revoke_reason)
+}
+inline ::std::string* PROTOBUF_NONNULL PlayerInboxCosmeticGiftView::mutable_revoke_reason()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ::std::string* _s = _internal_mutable_revoke_reason();
+  // @@protoc_insertion_point(field_mutable:player_inbox.PlayerInboxCosmeticGiftView.revoke_reason)
+  return _s;
+}
+inline const ::std::string& PlayerInboxCosmeticGiftView::_internal_revoke_reason() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.revoke_reason_.Get();
+}
+inline void PlayerInboxCosmeticGiftView::_internal_set_revoke_reason(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.revoke_reason_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL PlayerInboxCosmeticGiftView::_internal_mutable_revoke_reason() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.revoke_reason_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE PlayerInboxCosmeticGiftView::release_revoke_reason() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:player_inbox.PlayerInboxCosmeticGiftView.revoke_reason)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  auto* released = _impl_.revoke_reason_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.revoke_reason_.Set("", GetArena());
+  }
+  return released;
+}
+inline void PlayerInboxCosmeticGiftView::set_allocated_revoke_reason(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  }
+  _impl_.revoke_reason_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.revoke_reason_.IsDefault()) {
+    _impl_.revoke_reason_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:player_inbox.PlayerInboxCosmeticGiftView.revoke_reason)
+}
+
+// -------------------------------------------------------------------
+
+// RevokeCosmeticGiftsResponse
+
+// .TipInfoMessage error_message = 1;
+inline bool RevokeCosmeticGiftsResponse::has_error_message() const {
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000008U);
+  PROTOBUF_ASSUME(!value || _impl_.error_message_ != nullptr);
+  return value;
+}
+inline const ::TipInfoMessage& RevokeCosmeticGiftsResponse::_internal_error_message() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::TipInfoMessage* p = _impl_.error_message_;
+  return p != nullptr ? *p : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::TipInfoMessage>(&::TipInfoMessage_globals_);
+}
+inline const ::TipInfoMessage& RevokeCosmeticGiftsResponse::error_message() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:player_inbox.RevokeCosmeticGiftsResponse.error_message)
+  return _internal_error_message();
+}
+inline void RevokeCosmeticGiftsResponse::unsafe_arena_set_allocated_error_message(
+    ::TipInfoMessage* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.error_message_);
+  }
+  _impl_.error_message_ = reinterpret_cast<::TipInfoMessage*>(value);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:player_inbox.RevokeCosmeticGiftsResponse.error_message)
+}
+inline ::TipInfoMessage* PROTOBUF_NULLABLE RevokeCosmeticGiftsResponse::release_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ::TipInfoMessage* released = _impl_.error_message_;
+  _impl_.error_message_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::TipInfoMessage* PROTOBUF_NULLABLE RevokeCosmeticGiftsResponse::unsafe_arena_release_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:player_inbox.RevokeCosmeticGiftsResponse.error_message)
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ::TipInfoMessage* temp = _impl_.error_message_;
+  _impl_.error_message_ = nullptr;
+  return temp;
+}
+inline ::TipInfoMessage* PROTOBUF_NONNULL RevokeCosmeticGiftsResponse::_internal_mutable_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.error_message_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::TipInfoMessage>(GetArena());
+    _impl_.error_message_ = reinterpret_cast<::TipInfoMessage*>(p);
+  }
+  return _impl_.error_message_;
+}
+inline ::TipInfoMessage* PROTOBUF_NONNULL RevokeCosmeticGiftsResponse::mutable_error_message()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ::TipInfoMessage* _msg = _internal_mutable_error_message();
+  // @@protoc_insertion_point(field_mutable:player_inbox.RevokeCosmeticGiftsResponse.error_message)
+  return _msg;
+}
+inline void RevokeCosmeticGiftsResponse::set_allocated_error_message(::TipInfoMessage* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.error_message_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = reinterpret_cast<::google::protobuf::Message*>(value)->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  }
+
+  _impl_.error_message_ = reinterpret_cast<::TipInfoMessage*>(value);
+  // @@protoc_insertion_point(field_set_allocated:player_inbox.RevokeCosmeticGiftsResponse.error_message)
+}
+
+// repeated .player_inbox.PlayerInboxCosmeticGiftView gifts = 2;
+inline int RevokeCosmeticGiftsResponse::_internal_gifts_size() const {
+  return _internal_gifts().size();
+}
+inline int RevokeCosmeticGiftsResponse::gifts_size() const {
+  return _internal_gifts_size();
+}
+inline void RevokeCosmeticGiftsResponse::clear_gifts() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gifts_.Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline const ::player_inbox::PlayerInboxCosmeticGiftView& RevokeCosmeticGiftsResponse::gifts(int index) const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:player_inbox.RevokeCosmeticGiftsResponse.gifts)
+  return _internal_gifts().Get(index);
+}
+inline ::player_inbox::PlayerInboxCosmeticGiftView* PROTOBUF_NONNULL RevokeCosmeticGiftsResponse::mutable_gifts(int index)
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_mutable:player_inbox.RevokeCosmeticGiftsResponse.gifts)
+  return _internal_mutable_gifts()->Mutable(index);
+}
+inline ::player_inbox::PlayerInboxCosmeticGiftView* PROTOBUF_NONNULL RevokeCosmeticGiftsResponse::add_gifts()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::player_inbox::PlayerInboxCosmeticGiftView* _add =
+      _internal_mutable_gifts()->InternalAddWithArena(
+          ::google::protobuf::MessageLite::internal_visibility(), GetArena());
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  // @@protoc_insertion_point(field_add:player_inbox.RevokeCosmeticGiftsResponse.gifts)
+  return _add;
+}
+inline const ::google::protobuf::RepeatedPtrField<::player_inbox::PlayerInboxCosmeticGiftView>& RevokeCosmeticGiftsResponse::gifts() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:player_inbox.RevokeCosmeticGiftsResponse.gifts)
+  return _internal_gifts();
+}
+inline ::google::protobuf::RepeatedPtrField<::player_inbox::PlayerInboxCosmeticGiftView>* PROTOBUF_NONNULL
+RevokeCosmeticGiftsResponse::mutable_gifts() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  // @@protoc_insertion_point(field_mutable_list:player_inbox.RevokeCosmeticGiftsResponse.gifts)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_gifts();
+}
+inline const ::google::protobuf::RepeatedPtrField<::player_inbox::PlayerInboxCosmeticGiftView>&
+RevokeCosmeticGiftsResponse::_internal_gifts() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.gifts_;
+}
+inline ::google::protobuf::RepeatedPtrField<::player_inbox::PlayerInboxCosmeticGiftView>* PROTOBUF_NONNULL
+RevokeCosmeticGiftsResponse::_internal_mutable_gifts() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.gifts_;
+}
+
+// repeated uint64 planned_gift_ids = 3;
+inline int RevokeCosmeticGiftsResponse::_internal_planned_gift_ids_size() const {
+  return _internal_planned_gift_ids().size();
+}
+inline int RevokeCosmeticGiftsResponse::planned_gift_ids_size() const {
+  return _internal_planned_gift_ids_size();
+}
+inline void RevokeCosmeticGiftsResponse::clear_planned_gift_ids() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.planned_gift_ids_.Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline ::uint64_t RevokeCosmeticGiftsResponse::planned_gift_ids(int index) const {
+  // @@protoc_insertion_point(field_get:player_inbox.RevokeCosmeticGiftsResponse.planned_gift_ids)
+  return _internal_planned_gift_ids().Get(index);
+}
+inline void RevokeCosmeticGiftsResponse::set_planned_gift_ids(int index, ::uint64_t value) {
+  _internal_mutable_planned_gift_ids()->Set(index, value);
+  // @@protoc_insertion_point(field_set:player_inbox.RevokeCosmeticGiftsResponse.planned_gift_ids)
+}
+inline void RevokeCosmeticGiftsResponse::add_planned_gift_ids(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _internal_mutable_planned_gift_ids()
+      ->InternalAddWithArena<const ::google::protobuf::MessageLite*>(
+          internal_visibility(), this, value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_add:player_inbox.RevokeCosmeticGiftsResponse.planned_gift_ids)
+}
+inline const ::google::protobuf::RepeatedField<::uint64_t>& RevokeCosmeticGiftsResponse::planned_gift_ids() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:player_inbox.RevokeCosmeticGiftsResponse.planned_gift_ids)
+  return _internal_planned_gift_ids();
+}
+inline ::google::protobuf::RepeatedField<::uint64_t>* PROTOBUF_NONNULL RevokeCosmeticGiftsResponse::mutable_planned_gift_ids()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_mutable_list:player_inbox.RevokeCosmeticGiftsResponse.planned_gift_ids)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_planned_gift_ids();
+}
+inline const ::google::protobuf::RepeatedField<::uint64_t>&
+RevokeCosmeticGiftsResponse::_internal_planned_gift_ids() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.planned_gift_ids_;
+}
+inline ::google::protobuf::RepeatedField<::uint64_t>* PROTOBUF_NONNULL
+RevokeCosmeticGiftsResponse::_internal_mutable_planned_gift_ids() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.planned_gift_ids_;
+}
+
+// string plan_digest = 4;
+inline void RevokeCosmeticGiftsResponse::clear_plan_digest() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.plan_digest_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline const ::std::string& RevokeCosmeticGiftsResponse::plan_digest() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:player_inbox.RevokeCosmeticGiftsResponse.plan_digest)
+  return _internal_plan_digest();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void RevokeCosmeticGiftsResponse::set_plan_digest(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  _impl_.plan_digest_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:player_inbox.RevokeCosmeticGiftsResponse.plan_digest)
+}
+inline ::std::string* PROTOBUF_NONNULL RevokeCosmeticGiftsResponse::mutable_plan_digest()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ::std::string* _s = _internal_mutable_plan_digest();
+  // @@protoc_insertion_point(field_mutable:player_inbox.RevokeCosmeticGiftsResponse.plan_digest)
+  return _s;
+}
+inline const ::std::string& RevokeCosmeticGiftsResponse::_internal_plan_digest() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.plan_digest_.Get();
+}
+inline void RevokeCosmeticGiftsResponse::_internal_set_plan_digest(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.plan_digest_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL RevokeCosmeticGiftsResponse::_internal_mutable_plan_digest() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.plan_digest_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE RevokeCosmeticGiftsResponse::release_plan_digest() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:player_inbox.RevokeCosmeticGiftsResponse.plan_digest)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  auto* released = _impl_.plan_digest_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.plan_digest_.Set("", GetArena());
+  }
+  return released;
+}
+inline void RevokeCosmeticGiftsResponse::set_allocated_plan_digest(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  }
+  _impl_.plan_digest_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.plan_digest_.IsDefault()) {
+    _impl_.plan_digest_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:player_inbox.RevokeCosmeticGiftsResponse.plan_digest)
+}
+
+// uint32 newly_requested = 5;
+inline void RevokeCosmeticGiftsResponse::clear_newly_requested() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.newly_requested_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline ::uint32_t RevokeCosmeticGiftsResponse::newly_requested() const {
+  // @@protoc_insertion_point(field_get:player_inbox.RevokeCosmeticGiftsResponse.newly_requested)
+  return _internal_newly_requested();
+}
+inline void RevokeCosmeticGiftsResponse::set_newly_requested(::uint32_t value) {
+  _internal_set_newly_requested(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  // @@protoc_insertion_point(field_set:player_inbox.RevokeCosmeticGiftsResponse.newly_requested)
+}
+inline ::uint32_t RevokeCosmeticGiftsResponse::_internal_newly_requested() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.newly_requested_;
+}
+inline void RevokeCosmeticGiftsResponse::_internal_set_newly_requested(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.newly_requested_ = value;
 }
 
 #ifdef __GNUC__

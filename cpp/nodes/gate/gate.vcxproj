@@ -52,6 +52,7 @@
     <ClInclude Include="gate_router_mode.h" />
     <ClInclude Include="gate_version.h" />
     <ClInclude Include="handler\event\scene_route_helper.h" />
+    <ClInclude Include="handler\event\scene_node_loss.h" />
     <ClInclude Include="handler\event\scene_entry_dispatch.h" />
     <ClInclude Include="handler\event\gate_event_handler.h" />
     <ClInclude Include="handler\event\gate_kafka_command_router.h" />

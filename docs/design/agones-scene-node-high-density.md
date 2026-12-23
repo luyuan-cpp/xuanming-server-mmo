@@ -325,6 +325,16 @@ dynamic/unstructured 客户端按 GVR 操作。
 
 RBAC 见 `deploy/k8s/manifests/go-svc/scene-manager-agones-rbac.yaml`:
 全部是 namespace 级 Role,没有 cluster-admin,没有 ClusterRole。
+`k8s_deploy.ps1` 在 scene-manager 的 Deployment 之前 apply 它,并给 Pod 注入 `serviceAccountName: scene-manager`。
+rooms 条目的增删是对 GameServer 本身的 `update`(CRD 没有 status 子资源,见 `k8s_allocator.go` 里 Update 的注释);
+2026-12-19 前 Role 只给了 `gameservers` 的 get、list 和一条用不上的 `gameservers/status`,真实集群里 rooms 写入会 403,当天补上。
+只开 agones 编排、不接管容量时 scene-manager 也要列 GameServer(提前撤销已不存在的 GameServer 上的场景节点登记,
+`docs/design/cross-zone-scene-travel.md` §11.10),用同名对象、只给 `gameservers` list 的
+`deploy/k8s/manifests/go-svc/scene-manager-gameserver-reader-rbac.yaml`。
+
+按 zone 选 GameServer 用标签 `mmorpg.io/zone-id`(`agones.ZoneIDLabelKey`,值是 zone id)。Fleet 模板上的
+`mmorpg.io/zone` 写的是 zone **名字**;2026-12-19 前分配与对账的选择器用 `mmorpg.io/zone=<zone id>`,
+在真实部署里一台都选不中,2026-12-19 改成按 zone-id 选。
 
 ### 8.9 尚未验证的假设(上集群前必须确认)
 
@@ -384,6 +394,8 @@ RBAC 见 `deploy/k8s/manifests/go-svc/scene-manager-agones-rbac.yaml`:
 | `go/scene_manager/internal/logic/scene_atomic.go` | 销毁脚本一并读出并删除 `agones_gs` |
 | `go/scene_manager/internal/logic/agones_test.go` | 20 个 Go 单测,fake allocator,不依赖 K8s |
 | `deploy/k8s/manifests/go-svc/scene-manager-agones-rbac.yaml` | 最小权限 Role/RoleBinding/SA |
+| `deploy/k8s/manifests/go-svc/scene-manager-gameserver-reader-rbac.yaml` | 不接管容量的 Agones 模式:同名对象,只能 list GameServer |
+| `go/scene_manager/internal/logic/agones_gone_registration.go` | 撤销已不存在的 GameServer 上的场景节点登记(`cross-zone-scene-travel.md` §11.10) |
 
 ## 11. Windows Debug 构建闭环
 

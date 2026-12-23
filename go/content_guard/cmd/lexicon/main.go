@@ -104,8 +104,8 @@ func runPublish(args []string) error {
 	var t target
 	t.register(fs)
 	var deny, allow repeated
-	fs.Var(&deny, "deny", "<category>=<file>, repeatable; one word per line")
-	fs.Var(&allow, "allow", "allow-list file, repeatable; one word per line")
+	fs.Var(&deny, "deny", "<category>=<file>, may be repeated; one word per line")
+	fs.Var(&allow, "allow", "allow-list file, may be repeated; one word per line")
 	by := fs.String("by", "", "publisher name (required, recorded in the pointer)")
 	dryRun := fs.Bool("dry-run", false, "compile and print the statistics without touching etcd")
 	_ = fs.Parse(args)

@@ -135,6 +135,12 @@ namespace
 	// 是不是在某次失败之后才发出的(SettleMembershipRead):只有更晚发出的读看到的权威才不会比失败那次该看到的旧。
 	thread_local uint64_t tlsMembershipReadSeq = 0;
 
+	// 有客户端请求在等的读没读成:告诉等的那一方。没人等时 done 为空。
+	void ReportRosterNotRead(const PlayerTeamSystem::RosterReadDone& done)
+	{
+		if (done) done(std::nullopt);
+	}
+
 	// 连续第几次没读成起日志升到 WARN。到第 8 次已经过了约一分半(1+2+4+8+16+30+30 秒):换连接、match 滚动重启
 	// 这类短暂故障早该恢复了,再没读成就得有人看。
 	constexpr uint32_t kMembershipReadWarnFailures = 8;
@@ -483,9 +489,9 @@ void PlayerTeamSystem::OnClientFollowRequest(entt::entity player, bool follow)
 	RefreshAndFollow(player);
 }
 
-void PlayerTeamSystem::ReconcileMembership(entt::entity player)
+void PlayerTeamSystem::ReadRosterForRequest(entt::entity player, RosterReadDone done)
 {
-	RefreshMembership(player, FollowMode::kRefreshOnly);
+	RefreshMembership(player, FollowMode::kRefreshOnly, std::move(done));
 }
 
 void PlayerTeamSystem::OnOfflineHostingStarted(entt::entity player)
@@ -580,18 +586,25 @@ struct PlayerTeamSystem::MembershipReadScheduleComp
 	FollowMode unfinishedMode{FollowMode::kRefreshOnly}; // 没读成的读本来要做到哪一步,取最强的一种;由结清它们的那次补做
 };
 
-void PlayerTeamSystem::RefreshMembership(entt::entity player, FollowMode mode)
+void PlayerTeamSystem::RefreshMembership(entt::entity player, FollowMode mode, RosterReadDone done)
 {
-    if (!tlsEcs.actorRegistry.valid(player)) return;
+    if (!tlsEcs.actorRegistry.valid(player)) {
+        ReportRosterNotRead(done);
+        return;
+    }
     const uint64_t playerId = GuidOf(player);
     const auto admission = RoleAdmissionSystem::ConfirmedIdentity(playerId);
     const char* secret = std::getenv("MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE");
     // 没有已确认的入场资格就不读、也不排重试:玩家正在离开,或者新一代资格还没激活 —— 激活后进场会重新读(OnEnteredScene)。
-    if (!admission || secret == nullptr) return;
+    if (!admission || secret == nullptr) {
+        ReportRosterNotRead(done);
+        return;
+    }
     const MembershipRead read{player, playerId, mode, ++tlsMembershipReadSeq};
     const auto node = TeamAuthorityNode(playerId);
     if (node == entt::null) {
         RetryMembershipReadLater(read, "no sendable team node");
+        ReportRosterNotRead(done);
         return;
     }
     teampb::ReadTeamMembershipRequest request;
@@ -599,91 +612,114 @@ void PlayerTeamSystem::RefreshMembership(entt::entity player, FollowMode mode)
     if (!service_call_auth::Sign(kTeamReadMethod, request, *request.mutable_auth(), "scene", secret,
                                 TimeSystem::NowMillisecondsUTC())) {
         RetryMembershipReadLater(read, "the request could not be signed");
+        ReportRosterNotRead(done);
         return;
     }
-    const auto digest = service_call_auth::Digest(request);
+    // 有客户端请求在等的读用短时限,到时按没读成答复;后台的读不设(deadline 为 0 = 用这类节点的默认时限)。
+    GrpcCallOptions options;
+    if (done) options.deadline = kRosterReadForRequestDeadline;
     auto& registry = tlsNodeContextManager.GetRegistry(common::base::TeamNodeService);
     teampb::SendTeamAuthorityReadMembership(registry, node, request,
-        [read, original = *admission, digest](const GrpcCallOutcome& outcome,
-                                              const teampb::ReadTeamMembershipResponse* reply) {
-            const auto player = read.player;
-            const uint64_t playerId = read.playerId;
-            if (!IsSamePlayer(player, playerId)) return;
-            if (!outcome.ok() || reply == nullptr) {
-                RetryMembershipReadLater(read,
-                    "ReadMembership failed: code=" + std::to_string(outcome.code) + " msg=" + outcome.message);
+        [read, originalAdmission = admission->SerializeAsString(), requestDigest = service_call_auth::Digest(request),
+         done = std::move(done)](const GrpcCallOutcome& outcome, const teampb::ReadTeamMembershipResponse* reply) {
+            const bool applied = ApplyMembershipReply(read, originalAdmission, requestDigest, outcome, reply);
+            if (!done) return;
+            if (!applied) {
+                done(std::nullopt);
                 return;
             }
-            const auto current = RoleAdmissionSystem::ConfirmedIdentity(playerId);
-            const char* responseSecret = std::getenv("MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE");
-            // 这次读用的入场资格已经换代或撤掉:回复作废,也不排重试,理由同发出时。
-            if (!current || current->SerializeAsString() != original.SerializeAsString() || responseSecret == nullptr) return;
-            if (reply->request_digest() != digest
-                || !service_call_auth::Verify(std::string(kTeamReadMethod) + "/reply", *reply, reply->auth(),
-                                              "team", responseSecret, TimeSystem::NowMillisecondsUTC())) {
-                RetryMembershipReadLater(read, "the reply proof is invalid");
-                return;
-            }
-            // 这一次没读成,队伍字段都是空的,不能当成没有队伍。和调用失败一样,这一轮不更新,按退避再读。
-            if (reply->retry()) {
-                RetryMembershipReadLater(read, "team authority could not read the membership");
-                return;
-            }
-            if (const auto defect = MembershipReplyDefect(*reply, playerId); !defect.empty()) {
-                RetryMembershipReadLater(read, defect);
-                return;
-            }
-            // 比已经应用的还旧:多半是别的读先带回了更新的快照。这份不用,但这次读本来要做的跟随 / 扇出还没做,所以也再读一次;
-            // 权威自己退回旧值时,重试不停、日志升 WARN,不会悄悄停在这里。
-            const auto* applied = tlsEcs.actorRegistry.try_get<TeamSnapshotVersion>(player);
-            if (applied != nullptr && (reply->membership_epoch() < applied->epoch
-                || (reply->membership_epoch() == applied->epoch && reply->version() < applied->version))) {
-                RetryMembershipReadLater(read, "the reply is older than the applied snapshot");
-                return;
-            }
-            // 每次成员关系变化都会换 epoch;同一个 epoch 给出两支队伍是权威自相矛盾。
-            const auto* previous = tlsEcs.actorRegistry.try_get<TeamId>(player);
-            if (previous != nullptr && previous->membership_epoch() == reply->membership_epoch()
-                && previous->team_id() != reply->team_id()) {
-                RetryMembershipReadLater(read, "one membership epoch names two different teams");
-                return;
-            }
-            const FollowMode mode = SettleMembershipRead(read);
-            // 对账才发现换了队伍:通知这次变化的组队事件丢了,或者还在路上。记一行,事件丢得多不多看它。
-            if (read.mode == FollowMode::kRefreshOnly && previous != nullptr && previous->team_id() != reply->team_id()) {
-                LOG_INFO << "[PlayerTeam] metric=team_membership_corrected_by_reconcile player_id=" << playerId
-                         << " old_team_id=" << previous->team_id() << " new_team_id=" << reply->team_id();
-            }
-            const auto& record = reply->record();
-            ApplyMembership(player, reply->team_id(), reply->membership_epoch());
-            const bool isLeader = reply->team_id() != 0 && record.leader_id() == playerId;
-            tlsEcs.actorRegistry.emplace_or_replace<TeamSnapshotVersion>(
-                player, TeamSnapshotVersion{reply->membership_epoch(), reply->version(), isLeader});
-            // 服务器驱动跟随(TeamFollowSystem)要的两件事,与 mode 无关:名次(入队序号)、自己是不是队长。
-            // 队长换人时组队服务给全员发刷新信号,新队长在这里停止被驱动,旧队长在这里解散队形。
+            // 名单取自刚核对并应用过的这份回复。在不在队伍里只看 team_id,和写进 TeamId 的是同一个字段:
+            // 不在队伍里名单一定为空,哪怕回复里夹带了成员(核对只保证这时记录不带队伍号)。
+            TeamRosterForRequest::MemberIds memberIds;
             if (reply->team_id() != 0) {
-                for (const auto& item : record.members()) {
-                    if (item.player_id() == playerId) TeamFollowSystem::RememberJoinSeq(player, item.join_seq());
-                }
-                if (record.leader_id() == playerId) {
-                    TeamFollowSystem::RememberFormationStyle(player, ToFollowStyle(record.follow_formation()));
-                    TeamFollowSystem::OnBecameLeader(player);
-                } else {
-                    TeamFollowSystem::OnNotLeader(player);
-                }
+                for (const auto& member : reply->record().members()) memberIds.push_back(member.player_id());
             }
-            if (mode == FollowMode::kRefreshOnly || reply->team_id() == 0) return;
-            if (record.leader_id() != playerId) {
-                CheckFollowLeader(player, record.leader_id());
-                return;
-            }
-            if (mode != FollowMode::kFollowLeaderAndFanout) return;
-            for (const auto& item : record.members()) {
-                if (item.player_id() == playerId) continue;
-                const auto member = tlsEcs.GetPlayer(item.player_id());
-                if (member != entt::null && tlsEcs.actorRegistry.valid(member)) RefreshAndFollow(member);
-            }
-        });
+            done(std::move(memberIds));
+        }, options);
+}
+
+bool PlayerTeamSystem::ApplyMembershipReply(const MembershipRead& read, const std::string& originalAdmission,
+                                            const std::string& requestDigest, const GrpcCallOutcome& outcome,
+                                            const teampb::ReadTeamMembershipResponse* reply)
+{
+    const auto player = read.player;
+    const uint64_t playerId = read.playerId;
+    if (!IsSamePlayer(player, playerId)) return false;
+    if (!outcome.ok() || reply == nullptr) {
+        RetryMembershipReadLater(read,
+            "ReadMembership failed: code=" + std::to_string(outcome.code) + " msg=" + outcome.message);
+        return false;
+    }
+    const auto current = RoleAdmissionSystem::ConfirmedIdentity(playerId);
+    const char* responseSecret = std::getenv("MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE");
+    // 这次读用的入场资格已经换代或撤掉:回复作废,也不排重试,理由同发出时。
+    if (!current || current->SerializeAsString() != originalAdmission || responseSecret == nullptr) return false;
+    if (reply->request_digest() != requestDigest
+        || !service_call_auth::Verify(std::string(kTeamReadMethod) + "/reply", *reply, reply->auth(),
+                                      "team", responseSecret, TimeSystem::NowMillisecondsUTC())) {
+        RetryMembershipReadLater(read, "the reply proof is invalid");
+        return false;
+    }
+    // 这一次没读成,队伍字段都是空的,不能当成没有队伍。和调用失败一样,这一轮不更新,按退避再读。
+    if (reply->retry()) {
+        RetryMembershipReadLater(read, "team authority could not read the membership");
+        return false;
+    }
+    if (const auto defect = MembershipReplyDefect(*reply, playerId); !defect.empty()) {
+        RetryMembershipReadLater(read, defect);
+        return false;
+    }
+    // 比已经应用的还旧:多半是别的读先带回了更新的快照。这份不用,但这次读本来要做的跟随 / 扇出还没做,所以也再读一次;
+    // 权威自己退回旧值时,重试不停、日志升 WARN,不会悄悄停在这里。
+    const auto* applied = tlsEcs.actorRegistry.try_get<TeamSnapshotVersion>(player);
+    if (applied != nullptr && (reply->membership_epoch() < applied->epoch
+        || (reply->membership_epoch() == applied->epoch && reply->version() < applied->version))) {
+        RetryMembershipReadLater(read, "the reply is older than the applied snapshot");
+        return false;
+    }
+    // 每次成员关系变化都会换 epoch;同一个 epoch 给出两支队伍是权威自相矛盾。
+    const auto* previous = tlsEcs.actorRegistry.try_get<TeamId>(player);
+    if (previous != nullptr && previous->membership_epoch() == reply->membership_epoch()
+        && previous->team_id() != reply->team_id()) {
+        RetryMembershipReadLater(read, "one membership epoch names two different teams");
+        return false;
+    }
+    const FollowMode mode = SettleMembershipRead(read);
+    // 对账才发现换了队伍:通知这次变化的组队事件丢了,或者还在路上。记一行,事件丢得多不多看它。
+    if (read.mode == FollowMode::kRefreshOnly && previous != nullptr && previous->team_id() != reply->team_id()) {
+        LOG_INFO << "[PlayerTeam] metric=team_membership_corrected_by_reconcile player_id=" << playerId
+                 << " old_team_id=" << previous->team_id() << " new_team_id=" << reply->team_id();
+    }
+    const auto& record = reply->record();
+    ApplyMembership(player, reply->team_id(), reply->membership_epoch());
+    const bool isLeader = reply->team_id() != 0 && record.leader_id() == playerId;
+    tlsEcs.actorRegistry.emplace_or_replace<TeamSnapshotVersion>(
+        player, TeamSnapshotVersion{reply->membership_epoch(), reply->version(), isLeader});
+    // 服务器驱动跟随(TeamFollowSystem)要的两件事,与 mode 无关:名次(入队序号)、自己是不是队长。
+    // 队长换人时组队服务给全员发刷新信号,新队长在这里停止被驱动,旧队长在这里解散队形。
+    if (reply->team_id() != 0) {
+        for (const auto& item : record.members()) {
+            if (item.player_id() == playerId) TeamFollowSystem::RememberJoinSeq(player, item.join_seq());
+        }
+        if (record.leader_id() == playerId) {
+            TeamFollowSystem::RememberFormationStyle(player, ToFollowStyle(record.follow_formation()));
+            TeamFollowSystem::OnBecameLeader(player);
+        } else {
+            TeamFollowSystem::OnNotLeader(player);
+        }
+    }
+    if (mode == FollowMode::kRefreshOnly || reply->team_id() == 0) return true;
+    if (record.leader_id() != playerId) {
+        CheckFollowLeader(player, record.leader_id());
+        return true;
+    }
+    if (mode != FollowMode::kFollowLeaderAndFanout) return true;
+    for (const auto& item : record.members()) {
+        if (item.player_id() == playerId) continue;
+        const auto member = tlsEcs.GetPlayer(item.player_id());
+        if (member != entt::null && tlsEcs.actorRegistry.valid(member)) RefreshAndFollow(member);
+    }
+    return true;
 }
 
 void PlayerTeamSystem::RetryMembershipReadLater(const MembershipRead& read, std::string_view reason)
@@ -1000,12 +1036,18 @@ void PlayerTeamSystem::RegroupToLeader(entt::entity player, uint64_t leaderId)
 	const double distance = std::sqrt(dx * dx + dy * dy);
 	// 声明了跟随的队员(新客户端)由服务器驱动走位:互相可见且不远就走到队尾,否则直接放进槽位。
 	// 不看会话 —— 离线的队员照样接上、照样被带着走。
-	// 没声明的(旧客户端)TryAttach 返回 false,照下面的旧规则瞬移到队长脚下、由客户端自己排队。
 	if (TeamFollowSystem::TryAttach(player, leader, !ShouldRegroup(distance, mutuallyVisible)))
 	{
 		return;
 	}
-	// 旧规则的瞬移只对在线的人有意义(排队靠他自己的客户端);离线的不动,与以前跳过离线队员一致。
+	// 声明了却没接上的(放过技能还在「战斗」、两边的 TeamId 还没对齐……)留在原地,等下一次跟随检查:
+	// 照旧规则瞬移,会把正在打怪的队员一次次拽到队长脚下。
+	if (TeamFollowSystem::WantsFollow(player))
+	{
+		return;
+	}
+	// 没声明的(旧客户端)照旧规则瞬移到队长脚下、由客户端自己排队。
+	// 只对在线的人有意义(排队靠他自己的客户端);离线的不动,与以前跳过离线队员一致。
 	if (!HasLiveSession(player, playerId) || !ShouldRegroup(distance, mutuallyVisible))
 	{
 		return;

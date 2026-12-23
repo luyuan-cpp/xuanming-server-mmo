@@ -3,7 +3,7 @@ package main
 // attribute-smoke 场景:单机器人对本地服务端做「角色属性加点」端到端冒烟。
 //
 // 兑现 docs/design/player-attribute-allocation.md 的服务端契约,逐条断言:
-//   0. 预备(让脚本可重复运行):等级归 1、属性点池洗点(1 级免费)、切回首个方案、GM 发金币;
+//   0. 预备:等级归 1、属性点池洗点(1 级免费)、切回首个方案、GM 发金币;
 //   1. GetAttributePanel 拿到全量面板(池 / 维度 / 方案 / 二级属性都非空);
 //   2. GmSetPlayerLevel 1 → 30:属性点总量恰好 +145(AttributePool 行 1:每级 5 点,总量不落库、按等级换算);
 //   3. AutoAllocateAttributePoints 只算不落 —— 面板不变,建议里的增量总和 = 剩余点;
@@ -13,8 +13,7 @@ package main
 //      (原 7 相性池单项上限 / 8 仙魔池未解锁两步 2026-09-14 随两池删除;规则由纯规则单测覆盖)
 //   9. CreateAttributeScheme(带一个新的幂等键 client_request_id):金币按面板下发的 create_scheme_cost_gold 精确扣减;
 //      随后同一个请求对象原样重发一次(步骤名 replay,docs/design/client-request-idempotency.md):应答无错且标 replayed、
-//      scheme_id 与首次相同,方案数与金币都不变。方案已满(上一轮开满了)时没有建出新方案,这一条跳过并打一行说明,
-//      OK 行的 create_replay=skipped_limit;清掉 robot_9101 的玩家数据再跑才覆盖得到;
+//      scheme_id 与首次相同,方案数与金币都不变;
 //      SwitchAttributeScheme 到新方案 → 新方案是干净的(分配为 0、点数满额);
 //      等切换冷却过去后切回 → 原方案的加点原样恢复(方案互不串档);
 //  10. 下线重登:等级 / 方案数 / 当前方案 / 已分配 / 二级属性与下线前一致(attribute_component 落库往返 + db 列迁移);
@@ -46,9 +45,9 @@ import (
 	tiptable "shared/generated/pb/table"
 )
 
-// 账号前缀必须是 robot_ 才会命中 login 侧的 DevPasswordAuth(开发用密码认证)。
-// 9101 避开压测区段与 battle-smoke 的 9001/9002。
-const attributeSmokeAccount = "robot_9101"
+// 账号前缀必须是 robot_ 才会命中 login 侧的 DevPasswordAuth(开发用密码认证);13 位时间戳让它不会和交易冒烟的 robot_9401~9403 重名。
+// 每次运行换一个新账号:一个角色最多 3 套方案,固定账号跑到第三遍就建不出新方案,「建方案」和「同一请求重发」会验不到。
+var attributeSmokeAccount = fmt.Sprintf("robot_94%d", time.Now().UnixMilli())
 
 // 单次属性 RPC 的等待预算。属性操作是纯内存 + 表查询,正常 <50ms;
 // 给 10s 是覆盖 gate→scene 首次路由建立。
@@ -69,7 +68,6 @@ const attrPrimaryPointsPerLevel uint32 = 5
 // 改成引用枚举后,再发生一次同类改号会在编译期断,而不是在冒烟里静默变绿/变红。
 var (
 	tipAttributePointsCannotDecrease = uint32(tiptable.AttributeError_kAttributePointsCannotDecrease)
-	tipAttributeSchemeLimitReached   = uint32(tiptable.AttributeError_kAttributeSchemeLimitReached)
 	tipAttributeSchemeSwitchCooldown = uint32(tiptable.AttributeError_kAttributeSchemeSwitchCooldown)
 	tipAttributeNothingToChange      = uint32(tiptable.AttributeError_kAttributeNothingToChange)
 )
@@ -132,7 +130,7 @@ func RunAttributeSmoke(cfg *config.Config) {
 	session = newAttributeSmokeSession(gc, player, stats)
 	zap.L().Info("[attribute-smoke] step 1: in scene", zap.Uint64("player", gc.PlayerId))
 
-	// ---- 步骤 0:预备,把账号拉回已知起点(同账号可反复跑) ----
+	// ---- 步骤 0:预备,把角色放到已知起点 ----
 	panel, err := session.call(game.SceneAttributeClientPlayerGmSetPlayerLevelMessageId,
 		&scene.GmSetPlayerLevelRequest{Level: 1}, &scene.GmSetPlayerLevelResponse{})
 	if err != nil {
@@ -301,93 +299,72 @@ func RunAttributeSmoke(cfg *config.Config) {
 	if err != nil {
 		fail("gold-read", "%v", err)
 	}
-	var otherSchemeId uint32
-	created := false
-	createReplay := "skipped_limit"
 	// 请求对象留着:建成之后原样重发一次(同一个键、其余字段不变)
 	createRequest := &scene.CreateAttributeSchemeRequest{ClientRequestId: smokeClientRequestKey()}
 	createResponse := &scene.CreateAttributeSchemeResponse{}
-	p, tip, err := session.callTolerant(game.SceneAttributeClientPlayerCreateAttributeSchemeMessageId,
-		createRequest, createResponse, tipAttributeSchemeLimitReached)
+	panel, err = session.call(game.SceneAttributeClientPlayerCreateAttributeSchemeMessageId, createRequest, createResponse)
 	if err != nil {
 		fail("create-scheme", "%v", err)
 	}
-	if tip == tipAttributeSchemeLimitReached {
-		// 上一轮已把方案开满(表上限 3):改用任意一个非当前方案继续验证隔离
-		for _, s := range panel.Schemes {
-			if s.SchemeId != activeSchemeId {
-				otherSchemeId = s.SchemeId
-				break
-			}
+	var otherSchemeId uint32
+	for _, s := range panel.Schemes {
+		if s.SchemeId != activeSchemeId {
+			otherSchemeId = s.SchemeId // 新建的 id 最大,循环末尾留下的就是它
 		}
-		zap.L().Info("[attribute-smoke] scheme limit reached, reuse existing scheme", zap.Uint32("scheme", otherSchemeId))
-		zap.L().Info("[attribute-smoke] step 10: same-key replay of CreateAttributeScheme skipped: no scheme was created; "+
-			"wipe this account's player data and rerun to cover it", zap.String("account", attributeSmokeAccount))
-	} else {
-		panel = p
-		created = true
-		for _, s := range panel.Schemes {
-			if s.SchemeId != activeSchemeId {
-				otherSchemeId = s.SchemeId // 新建的 id 最大,循环末尾留下的就是它
-			}
-		}
-		goldAfterCreate, err := readGoldBalance(gc, player, stats, attributeSmokeRpcTimeout)
-		if err != nil {
-			fail("gold-read", "%v", err)
-		}
-		if goldBeforeCreate-goldAfterCreate != createCost {
-			fail("create-cost", "Creating a scheme should deduct %d gold (panel create_scheme_cost_gold), actually deducted %d",
-				createCost, goldBeforeCreate-goldAfterCreate)
-		}
-		if createResponse.GetReplayed() {
-			fail("create-scheme", "the first create with a fresh client_request_id=%d came back replayed = true",
-				createRequest.GetClientRequestId())
-		}
-		// 同一个请求原样重发(防重 + 幂等):回首次建出的方案号与当前面板、标 replayed,不再建、不再扣。
-		// 走 call 而不是 callTolerant:重发被拒(包括方案已满)一律算失败 —— 那说明服务器把它当成了新的一次。
-		replayResponse := &scene.CreateAttributeSchemeResponse{}
-		replayPanel, err := session.call(game.SceneAttributeClientPlayerCreateAttributeSchemeMessageId, createRequest, replayResponse)
-		if err != nil {
-			fail("replay", "resending the same CreateAttributeScheme request (client_request_id=%d): %v",
-				createRequest.GetClientRequestId(), err)
-		}
-		if !replayResponse.GetReplayed() {
-			fail("replay", "client_request_id=%d: replayed = false, the server ran the resend as a new create", createRequest.GetClientRequestId())
-		}
-		if replayResponse.GetSchemeId() != createResponse.GetSchemeId() {
-			fail("replay", "client_request_id=%d: scheme_id=%d, the first create returned %d",
-				createRequest.GetClientRequestId(), replayResponse.GetSchemeId(), createResponse.GetSchemeId())
-		}
-		if len(replayPanel.Schemes) != len(panel.Schemes) {
-			fail("replay", "client_request_id=%d: %d schemes after the resend, %d after the first create (a second scheme was created)",
-				createRequest.GetClientRequestId(), len(replayPanel.Schemes), len(panel.Schemes))
-		}
-		goldAfterReplay, err := readGoldBalance(gc, player, stats, attributeSmokeRpcTimeout)
-		if err != nil {
-			fail("gold-read", "%v", err)
-		}
-		if goldAfterReplay != goldAfterCreate {
-			fail("replay", "client_request_id=%d: gold went from %d to %d, the resend was charged again",
-				createRequest.GetClientRequestId(), goldAfterCreate, goldAfterReplay)
-		}
-		createReplay = "checked"
-		zap.L().Info("[attribute-smoke] step 10: same-key replay of CreateAttributeScheme ok",
-			zap.Uint64("client_request_id", createRequest.GetClientRequestId()),
-			zap.Uint32("scheme_id", createResponse.GetSchemeId()), zap.Uint64("gold", goldAfterReplay))
 	}
+	goldAfterCreate, err := readGoldBalance(gc, player, stats, attributeSmokeRpcTimeout)
+	if err != nil {
+		fail("gold-read", "%v", err)
+	}
+	if goldBeforeCreate-goldAfterCreate != createCost {
+		fail("create-cost", "Creating a scheme should deduct %d gold (panel create_scheme_cost_gold), actually deducted %d",
+			createCost, goldBeforeCreate-goldAfterCreate)
+	}
+	if createResponse.GetReplayed() {
+		fail("create-scheme", "the first create with a fresh client_request_id=%d came back replayed = true",
+			createRequest.GetClientRequestId())
+	}
+	// 同一个请求原样重发(防重 + 幂等):回首次建出的方案号与当前面板、标 replayed,不再建、不再扣。
+	// 重发被拒(包括方案已满)也算失败:那说明服务器把它当成了新的一次。
+	replayResponse := &scene.CreateAttributeSchemeResponse{}
+	replayPanel, err := session.call(game.SceneAttributeClientPlayerCreateAttributeSchemeMessageId, createRequest, replayResponse)
+	if err != nil {
+		fail("replay", "resending the same CreateAttributeScheme request (client_request_id=%d): %v",
+			createRequest.GetClientRequestId(), err)
+	}
+	if !replayResponse.GetReplayed() {
+		fail("replay", "client_request_id=%d: replayed = false, the server ran the resend as a new create", createRequest.GetClientRequestId())
+	}
+	if replayResponse.GetSchemeId() != createResponse.GetSchemeId() {
+		fail("replay", "client_request_id=%d: scheme_id=%d, the first create returned %d",
+			createRequest.GetClientRequestId(), replayResponse.GetSchemeId(), createResponse.GetSchemeId())
+	}
+	if len(replayPanel.Schemes) != len(panel.Schemes) {
+		fail("replay", "client_request_id=%d: %d schemes after the resend, %d after the first create (a second scheme was created)",
+			createRequest.GetClientRequestId(), len(replayPanel.Schemes), len(panel.Schemes))
+	}
+	goldAfterReplay, err := readGoldBalance(gc, player, stats, attributeSmokeRpcTimeout)
+	if err != nil {
+		fail("gold-read", "%v", err)
+	}
+	if goldAfterReplay != goldAfterCreate {
+		fail("replay", "client_request_id=%d: gold went from %d to %d, the resend was charged again",
+			createRequest.GetClientRequestId(), goldAfterCreate, goldAfterReplay)
+	}
+	zap.L().Info("[attribute-smoke] step 10: same-key replay of CreateAttributeScheme ok",
+		zap.Uint64("client_request_id", createRequest.GetClientRequestId()),
+		zap.Uint32("scheme_id", createResponse.GetSchemeId()), zap.Uint64("gold", goldAfterReplay))
 	if otherSchemeId == 0 {
 		fail("scheme-pick", "No second scheme is available to switch to: %v", panel.Schemes)
 	}
 	if panel, err = session.switchSchemeWaitingCooldown(panel, otherSchemeId); err != nil {
 		fail("switch-scheme", "%v", err)
 	}
-	if created {
-		if allocatedOf(panel, anyDim) != 0 {
-			fail("scheme-not-clean", "A new scheme should be clean; dimension=%d already has %d allocated", anyDim, allocatedOf(panel, anyDim))
-		}
-		if pp := findPool(panel, attrPoolPrimary); pp.Remaining != pp.Total {
-			fail("scheme-points", "All points in a new scheme should be available: total=%d remaining=%d", pp.Total, pp.Remaining)
-		}
+	if allocatedOf(panel, anyDim) != 0 {
+		fail("scheme-not-clean", "A new scheme should be clean; dimension=%d already has %d allocated", anyDim, allocatedOf(panel, anyDim))
+	}
+	if pp := findPool(panel, attrPoolPrimary); pp.Remaining != pp.Total {
+		fail("scheme-points", "All points in a new scheme should be available: total=%d remaining=%d", pp.Total, pp.Remaining)
 	}
 	// 切回原方案(要等切换冷却):原方案的加点必须原样还在
 	if panel, err = session.switchSchemeWaitingCooldown(panel, activeSchemeId); err != nil {
@@ -397,7 +374,7 @@ func RunAttributeSmoke(cfg *config.Config) {
 		fail("scheme-isolation", "Allocation leaked across schemes after switching back: expected %d, got %d", allocatedInScheme1, got)
 	}
 	zap.L().Info("[attribute-smoke] step 10: scheme cost / isolation ok",
-		zap.Uint32("scheme_a", activeSchemeId), zap.Uint32("scheme_b", otherSchemeId), zap.Bool("created", created))
+		zap.Uint32("scheme_a", activeSchemeId), zap.Uint32("scheme_b", otherSchemeId))
 
 	// ---- 步骤 12(洗点之前):下线重登,持久化往返必须原样恢复 ----
 	// 覆盖 player_database_loader 的 Marshal/Unmarshal 接线、Kafka 存盘任务、db 服务的 attribute_component 列:
@@ -469,9 +446,9 @@ func RunAttributeSmoke(cfg *config.Config) {
 		zap.Uint32("remaining", primary.Remaining), zap.Uint64("cost", resetCost))
 
 	zap.L().Info(fmt.Sprintf(
-		"ATTRIBUTE_SMOKE_OK player_id=%d level=%d pools=%d dimensions=%d schemes=%d max_health=%d gold=%d create_replay=%s",
+		"ATTRIBUTE_SMOKE_OK player_id=%d level=%d pools=%d dimensions=%d schemes=%d max_health=%d gold=%d create_replay=checked",
 		gc.PlayerId, panel.Level, len(panel.Pools), len(panel.Dimensions), len(panel.Schemes),
-		panel.Derived.MaxHealth, goldAfterReset, createReplay))
+		panel.Derived.MaxHealth, goldAfterReset))
 	cleanup()
 	_ = zap.L().Sync()
 }

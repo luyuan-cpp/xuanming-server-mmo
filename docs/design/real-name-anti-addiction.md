@@ -146,7 +146,7 @@
   - **观测**：`metric=battle_minor_play_deadline_reached`（INFO，每个到点的人一行，带 `role` 与 `direct_connection_closed`）；握手被拒打 INFO `battle direct connection attachment rejected: minor play deadline reached`。直连拒绝原因的枚举不加：到点的票走 `expired`。
   - 用例与验证命令见[交接单](../handoff/real-name-anti-addiction-handoff-20261126.md) §2.4、§3；战斗服直连面的契约见 [turn-based-battle-server.md](turn-based-battle-server.md) §18.9。
 - **踢线原因**：`KickPlayerEvent` 加 `reason_tip`（0 = 原来的「账号在别处登录」），gate 的 `KickPlayerEventHandler` 用它填 `GameKickPlayerRequest.reason`。gate 只改这一行。
-- **提前提醒**：客户端按 `play_deadline_ms` 在剩 10、5、1 分钟时提示。服务端不推送：提醒漏了不违规，真正的限制是服务端的踢线。
+- **提前提醒**：客户端按 `play_deadline_ms` 在剩 10、5、1 分钟时提示，用游戏内的提示条（2026-12-22 前走的是选服界面的状态栏，已经进了游戏的玩家看不到）。服务端不推送：提醒漏了不违规，真正的限制是服务端的踢线。
 
 ### 5.5 上下线上报
 

@@ -20,6 +20,7 @@ struct PetTableSnapshot {
     std::unordered_multimap<uint32_t, const PetTable*> aptitudeMinIndex;
     std::unordered_multimap<uint32_t, const PetTable*> aptitudeMaxIndex;
     std::unordered_multimap<uint32_t, const PetTable*> skillIndex;
+    std::unordered_map<uint32_t, std::vector<const PetTable*>> autoPlanIdIndex;
     const PetTable* FindRowById(uint32_t tableId) const {
         const auto it = idMap.find(tableId);
         return it != idMap.end() ? it->second : nullptr;
@@ -75,9 +76,16 @@ public:
 
     void LoadSuccess() { if (loadSuccessCallback) { loadSuccessCallback(); } }
 
+    // FK: auto_plan_id -> AttributeAutoPlan.id
     const std::unordered_multimap<uint32_t, const PetTable*>& GetAptitudeMinIndex() const { return snapshot->aptitudeMinIndex; }
     const std::unordered_multimap<uint32_t, const PetTable*>& GetAptitudeMaxIndex() const { return snapshot->aptitudeMaxIndex; }
     const std::unordered_multimap<uint32_t, const PetTable*>& GetSkillIndex() const { return snapshot->skillIndex; }
+    const std::unordered_map<uint32_t, std::vector<const PetTable*>>& GetAutoPlanIdIndex() const { return snapshot->autoPlanIdIndex; }
+    const std::vector<const PetTable*>& GetByAutoPlanId(uint32_t key) const {
+        static const std::vector<const PetTable*> kEmpty;
+        auto it = snapshot->autoPlanIdIndex.find(key);
+        return it != snapshot->autoPlanIdIndex.end() ? it->second : kEmpty;
+    }
 
     // ---- Exists ----
 
@@ -89,6 +97,10 @@ public:
     std::size_t CountByAptitudeMinIndex(uint32_t key) const { return snapshot->aptitudeMinIndex.count(key); }
     std::size_t CountByAptitudeMaxIndex(uint32_t key) const { return snapshot->aptitudeMaxIndex.count(key); }
     std::size_t CountBySkillIndex(uint32_t key) const { return snapshot->skillIndex.count(key); }
+    std::size_t CountByAutoPlanIdIndex(uint32_t key) const {
+        auto it = snapshot->autoPlanIdIndex.find(key);
+        return it != snapshot->autoPlanIdIndex.end() ? it->second.size() : 0;
+    }
 
     // ---- FindByIds (IN) ----
 

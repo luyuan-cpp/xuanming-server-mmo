@@ -4398,8 +4398,11 @@ type SellerCreditView struct {
 	StarRatingTenths     uint32                 `protobuf:"varint,15,opt,name=star_rating_tenths,json=starRatingTenths,proto3" json:"star_rating_tenths,omitempty"` // [10, 50] => 1.0★ ~ 5.0★
 	PositiveRateBps      uint32                 `protobuf:"varint,16,opt,name=positive_rate_bps,json=positiveRateBps,proto3" json:"positive_rate_bps,omitempty"`    // [0, 10000] 万分比好评率
 	RiskTier             string                 `protobuf:"bytes,17,opt,name=risk_tier,json=riskTier,proto3" json:"risk_tier,omitempty"`                            // restricted / new_or_transferred / standard / trusted
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// 本人现在最多能同时挂几单,按信用档与轻享卡定(docs/design/jubaozhai-market.md §15.14)。只在查自己时给:
+	// 别人的上限会透露他有没有轻享卡。0 = 不显示。
+	ListingLimit  uint32 `protobuf:"varint,18,opt,name=listing_limit,json=listingLimit,proto3" json:"listing_limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SellerCreditView) Reset() {
@@ -4549,6 +4552,13 @@ func (x *SellerCreditView) GetRiskTier() string {
 		return x.RiskTier
 	}
 	return ""
+}
+
+func (x *SellerCreditView) GetListingLimit() uint32 {
+	if x != nil {
+		return x.ListingLimit
+	}
+	return 0
 }
 
 type GetSellerCreditRequest struct {
@@ -5460,7 +5470,7 @@ const file_proto_trade_commerce_proto_rawDesc = "" +
 	"\x06orders\x18\x02 \x03(\v2\x1f.trade.WantedSkillBookOrderViewR\x06orders\x12\x1f\n" +
 	"\vnext_cursor\x18\x03 \x01(\tR\n" +
 	"nextCursor\x12\"\n" +
-	"\rserver_now_ms\x18\x04 \x01(\x04R\vserverNowMs\"\xed\x05\n" +
+	"\rserver_now_ms\x18\x04 \x01(\x04R\vserverNowMs\"\x92\x06\n" +
 	"\x10SellerCreditView\x12(\n" +
 	"\x10seller_player_id\x18\x01 \x01(\x04R\x0esellerPlayerId\x12%\n" +
 	"\x0eowner_revision\x18\x02 \x01(\x04R\rownerRevision\x12+\n" +
@@ -5479,7 +5489,8 @@ const file_proto_trade_commerce_proto_rawDesc = "" +
 	"\fcredit_score\x18\x0e \x01(\rR\vcreditScore\x12,\n" +
 	"\x12star_rating_tenths\x18\x0f \x01(\rR\x10starRatingTenths\x12*\n" +
 	"\x11positive_rate_bps\x18\x10 \x01(\rR\x0fpositiveRateBps\x12\x1b\n" +
-	"\trisk_tier\x18\x11 \x01(\tR\briskTier\"B\n" +
+	"\trisk_tier\x18\x11 \x01(\tR\briskTier\x12#\n" +
+	"\rlisting_limit\x18\x12 \x01(\rR\flistingLimit\"B\n" +
 	"\x16GetSellerCreditRequest\x12(\n" +
 	"\x10seller_player_id\x18\x01 \x01(\x04R\x0esellerPlayerId\"\xa3\x01\n" +
 	"\x14SellerCreditResponse\x124\n" +

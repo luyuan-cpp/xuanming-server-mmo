@@ -154,28 +154,28 @@ function Get-RouteToolArgErrors {
     $errors = New-Object System.Collections.Generic.List[string]
     $items = @($Arguments | ForEach-Object { [string]$_ })
     if ($items.Count -eq 0) {
-        $errors.Add("-RouteToolArgs 为空:第一项必须是子命令($($contract.Subcommands -join ' / '))")
+        $errors.Add("-RouteToolArgs is empty: the first item must be a subcommand ($($contract.Subcommands -join ' / '))")
         return [string[]]$errors.ToArray()
     }
     # 只有一项时它就是子命令,子命令名里没有空白与逗号:出现了就是整条命令行被塞成了一项(pwsh -File 下逗号列表就是这样)。
     # 多项时逗号是合法值(tidb-prepare -zones=1,2),不在此列。
     if ($items.Count -eq 1 -and $items[0] -match '[\s,]') {
-        $errors.Add("-RouteToolArgs 只有一项且含空白或逗号('$($items[0])'):看起来把整条命令行塞成了一个字符串(pwsh -File 下逗号列表就是这样)。请用 -Command 形式逐项传数组,例如 @('tidb-prepare', '-zones=1,2');本脚本不替你按空格 / 逗号切分")
+        $errors.Add("-RouteToolArgs has a single item that contains whitespace or a comma ('$($items[0])'): the whole command line seems to have been passed as one string (pwsh -File does this to a comma-separated list). Pass an array through -Command instead, for example @('tidb-prepare', '-zones=1,2'); this script does not split it on spaces or commas")
         return [string[]]$errors.ToArray()
     }
     for ($i = 0; $i -lt $items.Count; $i++) {
         $item = $items[$i]
         if ([string]::IsNullOrEmpty($item)) {
-            $errors.Add("-RouteToolArgs 第 $($i + 1) 项是空串")
+            $errors.Add("-RouteToolArgs item $($i + 1) is an empty string")
             continue
         }
         if ($item -match '[\x00-\x1F\x7F]') {
-            $errors.Add("-RouteToolArgs 第 $($i + 1) 项含换行 / 制表符等控制字符")
+            $errors.Add("-RouteToolArgs item $($i + 1) contains a newline, tab or other control character")
             continue
         }
         $flag = [regex]::Match($item, '^--?(?<name>[^=]+)(?:=.*)?$')
         if ($flag.Success -and ($contract.ReservedFlags -ccontains $flag.Groups['name'].Value)) {
-            $errors.Add("-RouteToolArgs 第 $($i + 1) 项 '$item' 是入口参数:-f / -route-tool / -migrate / -version 由本脚本固定(-f $($contract.FixedArgs[1]) -route-tool),不能再传")
+            $errors.Add("-RouteToolArgs item $($i + 1) '$item' is an entry flag: this script sets -f / -route-tool / -migrate / -version itself (-f $($contract.FixedArgs[1]) -route-tool), so they cannot be passed")
         }
     }
     $sub = $items[0]
@@ -183,7 +183,7 @@ function Get-RouteToolArgErrors {
         $errors.Add("'$sub' does not run as a K8s Job: freeze / unfreeze use the maintenance owner's identity (MMORPG_SQL_MAINTENANCE_DSN, MMORPG_SQL_OPERATOR_PRINCIPAL, MMORPG_SQL_PHYSICAL_AUTHORITY_SHA256) and the local maintenance request and ticket, which stay off the cluster. Run it on the operator machine like the freeze / release phases of maintenance_drain.ps1: data_service -f <data_service.yaml> -route-tool $sub ...")
     }
     elseif (-not ($contract.Subcommands -ccontains $sub)) {
-        $errors.Add("-RouteToolArgs 第一项 '$sub' 不是已知子命令;可选:$($contract.Subcommands -join ' / ')")
+        $errors.Add("-RouteToolArgs: the first item '$sub' is not a known subcommand; available: $($contract.Subcommands -join ' / ')")
     }
     return [string[]]$errors.ToArray()
 }

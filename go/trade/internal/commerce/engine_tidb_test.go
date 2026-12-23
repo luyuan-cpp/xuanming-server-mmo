@@ -75,7 +75,7 @@ func openEngineFixture(t *testing.T, dsn string, requireTiDB bool) (*Engine, *sq
 	require.NoError(t, err)
 	migrationDB, err := fixture.OpenSchema(ctx, name)
 	require.NoError(t, err)
-	report, err := schemamigrate.Up(ctx, migrationDB, schemamigrate.Options{Database: name, Tables: data.Tables()})
+	report, err := schemamigrate.Up(ctx, migrationDB, schemamigrate.Options{Database: name, Tables: data.Tables(), HashPartitions: data.HashPartitions()})
 	require.NoError(t, err)
 	require.Empty(t, report.Manual)
 	require.NoError(t, rolefence.EnsureSchema(ctx, migrationDB))
@@ -499,9 +499,9 @@ func TestTiDBContractCannotFinalizeFromRedisDurableOnly(t *testing.T) {
 	offer, err := e.CreateConsignment(context.Background(), 11, &tradepb.CreateConsignmentRequest{ClientRequestId: "proof-guard-001", Assets: &tradepb.TradeAssetSelection{Items: map[uint32]uint32{10: 1}}, CurrencyType: 1, Price: 50, DurationMs: 60000})
 	require.NoError(t, err)
 	tick(t, e)
-	var id uint64
-	require.NoError(t, e.Repo.DB.QueryRow("SELECT op_id FROM trade_asset_op WHERE ref_id=?", offer.CommerceId).Scan(&id))
-	ok, err := e.Repo.Ops.Finalize(context.Background(), assetop.Op{OpID: id}, assetop.StatusApplied, assetop.Result{Outcome: assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_APPLIED, Durable: true}, uint64(time.Now().UnixMilli()))
+	var id, player uint64
+	require.NoError(t, e.Repo.DB.QueryRow("SELECT op_id,player_id FROM trade_asset_op WHERE ref_id=?", offer.CommerceId).Scan(&id, &player))
+	ok, err := e.Repo.Ops.Finalize(context.Background(), assetop.Op{OpID: id, PlayerID: player}, assetop.StatusApplied, assetop.Result{Outcome: assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_APPLIED, Durable: true}, uint64(time.Now().UnixMilli()))
 	require.Error(t, err)
 	require.False(t, ok)
 	var status uint32

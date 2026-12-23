@@ -834,7 +834,8 @@ R2b(部署登记、`rank-smoke`、告警文件、MessageLimiter)与 R3(客户端
 **合入记录**(2026-10-17):构建方完成 §12.4(`5778ccae92`:含 rank 的全量 proto-gen,GetRankPage = 275;`rank_postgen.py verify`;
 go/match、go/rank、robot 的 build / vet / test 全过;CI 收回 go/rank)之后,原先"等 proto-gen"的理由不复存在,本批直接合入 main:
 - 变基到 main 后由编译级静态核对抓到并修掉一处 robot 编译错误(生成的消息号是无类型常量,绑定到变量时推成 int,四处要 uint32 的地方编不过);
-- `rank_xlsx_patch.py message-limiter` 已执行(MessageLimiter 新增 id=275 一行 —— 第 87 条数据、表格第 92 行 —— 每秒 5 次 / tip 1000,幂等复跑报 ALREADY CURRENT),
+- `rank_xlsx_patch.py message-limiter` 已执行(MessageLimiter 新增 id=275 一行 —— 第 87 条数据、表格第 92 行 —— 每秒 5 次 / tip 1000,幂等复跑报 ALREADY CURRENT。
+  **2026-12-22 更正**:随后的一次合并把 `GetRankPage` 重排成 292 号,这一行留在 275,翻榜一直按默认档 3 次/秒拦;已改到 292,并加了按消息名核对的单测,见 [smoke-only-defect-gates.md](smoke-only-defect-gates.md)「第六轮」第 7 条),
   导出物用导表器的沙盒模式生成(对仓库只读):先证明未改动时 1262 个产物与仓内逐字节一致、内容不同 0 个,改表后与基线相比只有
   `generated/tables/messagelimiter.json`、`messagelimiter.pb`、`manifest.json`(version 27 → 28)三个文件变化,只拷回这三个;
 - 客户端两个提交都已进客户端 main(`ca8ee046`、`04012dd3`,后者含 gen_messageids 生成的 `MessageIds.GetRankPage`)。

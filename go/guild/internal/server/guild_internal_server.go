@@ -104,7 +104,7 @@ var (
 		Namespace: "guild",
 		Subsystem: "internal",
 		Name:      "list_applied_total",
-		Help:      "GuildInternal.ListAppliedAssetOpsSince 的调用结果(回档前检查,07 §7.4.5)。unavailable / error 上升 = 回档闸问不到、所有回档被拒;retention 是快照早于终态流水保留期。",
+		Help:      "GuildInternal.ListAppliedAssetOpsSince call results by result (pre-rollback check, 07 §7.4.5). A rise in unavailable or error means the rollback gate cannot be queried and every rollback is refused; retention means the snapshot predates the retention period of the terminal op log.",
 		Labels:    []string{"result"},
 	})
 
@@ -112,7 +112,7 @@ var (
 		Namespace: "guild",
 		Subsystem: "internal",
 		Name:      "list_applied_rows",
-		Help:      "GuildInternal.ListAppliedAssetOpsSince 成功调用每次返回的行数(单页上限 500)。",
+		Help:      "Rows returned by each successful GuildInternal.ListAppliedAssetOpsSince call (at most 500 per page).",
 		Buckets:   []float64{0, 1, 5, 20, 100, 500},
 	})
 )

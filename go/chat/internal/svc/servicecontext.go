@@ -10,6 +10,7 @@ import (
 	"shared/authoritysql"
 	"shared/contentguard"
 	"shared/drainproof"
+	"shared/etcdwatch"
 	"sync"
 	"time"
 
@@ -84,10 +85,10 @@ func NewServiceContextWithAdmission(c config.Config, writer authoritysql.WriterC
 		directoryConn.Close()
 		panic("chat authority SQL initialization failed: " + err.Error())
 	}
-	etcdCli, err := clientv3.New(clientv3.Config{
+	etcdCli, err := clientv3.New(etcdwatch.WithFailover(clientv3.Config{
 		Endpoints:   c.Etcd.Hosts,
 		DialTimeout: 5 * time.Second,
-	})
+	}))
 	if err != nil {
 		directoryConn.Close()
 		db.Close()

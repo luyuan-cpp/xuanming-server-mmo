@@ -1000,6 +1000,16 @@ func TestWriterDriverUnknownDoesNotExposeRetryableCause(t *testing.T) {
 	if errors.Unwrap(err) != nil {
 		t.Fatal("UNKNOWN不能暴露cause链")
 	}
+	// 原因不在错误链上,但日志里要看得出是超时、取消还是连接断了。
+	for want, cause := range map[string]error{
+		"authority SQL outcome unknown (fixture, deadline exceeded), replay forbidden": context.DeadlineExceeded,
+		"authority SQL outcome unknown (fixture, canceled), replay forbidden":          context.Canceled,
+		"authority SQL outcome unknown (fixture), replay forbidden":                    driver.ErrBadConn,
+	} {
+		if got := unknown("fixture", cause).Error(); got != want {
+			t.Fatalf("got %q, want %q", got, want)
+		}
+	}
 }
 
 func TestWriterDriver1062WithConcurrentCancelCannotKeepTransaction(t *testing.T) {

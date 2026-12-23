@@ -2,7 +2,7 @@
 
 > 设计与理由：[player-data-capacity-and-slimming-audit.md](../design/player-data-capacity-and-slimming-audit.md) §7–§9。
 > 负责人口径：个人游戏、未上线、玩家数据可全清；全部在 main 上改、不开分支、不提交；按最标准的做法定，不等压测；Java 只登记待做。
-> Claude 已改完代码与文档：2026-12-09 第一批；2026-12-10 补了成局表建房原件的清理、点名成局意图类型的统一、请求收据的保留期清理（服务端加客户端）；2026-12-11 做了已提交快照只留证据、删掉 10 个没人读的存档字段、灵市与游历手记的表行数启动校验；游历手记又补了档位序号上限 32（每期纪念键数按构造封顶）、开卡附赠框每个套餐只送一次（新存档字段）、三张表的 id 钉死（审计文档 §9.3 末尾）。**都没有编译、没有跑测**。§1–§5 是 Gemini 的活，§6 是没做的部分与原因。
+> Claude 已改完代码与文档：2026-12-09 第一批；2026-12-10 补了成局表建房原件的清理、点名成局意图类型的统一、请求收据的保留期清理（服务端加客户端）；2026-12-11 做了已提交快照只留证据、删掉 10 个没人读的存档字段、灵市与游历手记的表行数启动校验；游历手记又补了档位序号上限 32（每期纪念键数按构造封顶）、开卡附赠框每个套餐只送一次（新存档字段）、三张表的 id 钉死（审计文档 §9.3 末尾）。写完时都没有编译、没有跑测。**2026-12-18 的状态**：服务端代码已随 `fe2e71d89` 在主分支 CI 上编译通过（Go 全模块含不连库的单测、C++ 三个节点的 Linux 编译、存档字段台账、协议生成物一致）；还没有运行结果的是 CI 不跑的那几样——`bag_test` / `cross_zone_test` 等 C++ 单测、带 `MATCH_IT_TIDB` 的真库用例、客户端编译体检与 EditMode 用例（客户端 CI 没配 Unity 许可证，测试一步被跳过）、冒烟、存档大小实测。§1 的生成已做过并提交，§2–§4 仍要 Gemini 在本机跑；§6 是没做的部分与原因。
 
 ## 1. 生成与编译
 
@@ -43,6 +43,57 @@ match 库必须清掉重建，不能只在旧库上跑迁移：
 
 ## 3. 要跑的测试
 
+### 3.0 可以直接复制的命令（2026-12-18 补）
+
+下面几条覆盖本交接单里 CI 不跑的全部用例；逐个文件、逐个用例的清单在本节后面，红了对着清单看是哪一批改动。每条命令的日志都留着，红了把首错原文交回 Claude Code。
+
+C++ 单测（仓库根目录；脚本自己串行编译，一个工程整组跑完才算数）：
+
+```powershell
+pwsh tools/scripts/run_cpp_tests.ps1 -Build -Filter bag_test -LogDir build/verification/player-data-slimming
+```
+
+```powershell
+pwsh tools/scripts/run_cpp_tests.ps1 -Build -Filter cross_zone_test -LogDir build/verification/player-data-slimming
+```
+
+```powershell
+pwsh tools/scripts/run_cpp_tests.ps1 -Build -Filter currency_test -LogDir build/verification/player-data-slimming
+```
+
+- 存档大小的实测也在第一条里：`bag_test` 的日志里以 `[SaveCost]` 开头、带 `row_bytes` 的三行，原样交回 Claude Code，回填审计文档 §9.6。
+
+match 的真库用例（在 `go/match` 目录；`<端口>` 换成一台一次性 TiDB 的本机端口，地址必须写成数字回环地址加端口。用例自己在上面建一个临时库并建表，不碰开发库，也不依赖第 2 节的清档）：
+
+```powershell
+$env:MATCH_IT_TIDB='127.0.0.1:<端口>'; $env:MATCH_IT_REQUIRE_TIDB='1'; go test ./internal/authority/ -count=1 -timeout 60m
+```
+
+- 设了 `MATCH_IT_REQUIRE_TIDB=1` 之后连不上库是失败，不是跳过；输出里不应该有 SKIP。
+- 这一条整包跑，收据清理（`TestRequestReceiptTiDBPurge*`）、终局原件与建房原件清空（`TestTerminalTiDB*`）、点名成局意图类型（`TestDirectTiDB*`）、作废相关的几组都在里面。
+
+客户端（在 `mmorpg-client` 目录）：
+
+```powershell
+pwsh -File tools/client_compile_check.ps1
+```
+
+- 编译体检只编运行时代码，不编测试。测试用 Unity 的 Test Runner 跑 EditMode，至少跑这几个类：`DurableRequestFileStoreTests`、`FileMatchJoinRecoveryTests`、`TeamActionRecoveryTests`、`TeamClientTests`、`RegionProbeClientTests`。客户端 CI 没有 Unity 作业（12-18 删了，原因写在客户端 `.github/workflows/ci.yml` 的注释里），这一步只能本机跑。
+
+冒烟（仓库根目录，先重新编译起服，再跑门禁；门禁退出码 0 才算过）：
+
+```powershell
+pwsh -NoProfile -File tools/scripts/build_and_start_game.ps1
+```
+
+```powershell
+pwsh -NoProfile -File tools/scripts/smoke_gate.ps1
+```
+
+- 第 2 节的清档要在起服之前做完，否则 match 会因为缺新索引拒绝启动，旧存档也会被判成坏存档。
+
+### 3.1 逐项清单
+
 C++：
 - `cpp/tests/bag_test/`：`bag_instance_data_test.cpp`、`bag_java_parity_test.cpp`、`player_feature_persistence_test.cpp`、`player_equip_attribute_test.cpp`、`player_mission_system_test.cpp`。
 - `cpp/tests/currency_test/`：`asset_op_ledger_test.cpp`、`asset_op_system_test.cpp`。
@@ -62,7 +113,7 @@ Go 单测：
 Go 真库用例：
 - `go/player_inbox/internal/inbox/payload_clear_integration_test.go`（`-tags integration`）。
 - `go/mail/internal/data/sweep_test.go` 的 TiDB 用例，门控 `MAIL_RANK_TEST_TIDB`。
-- `go/match/internal/authority/`（门控 `MATCH_IT_TIDB`，要先按第 2 节建好表）：
+- `go/match/internal/authority/`（门控 `MATCH_IT_TIDB`；用例自己在那台 TiDB 上建临时库并建表，不依赖第 2 节的清档）：
   - `completion_test.go` 的 `TestTerminalTiDB*`，含 `TestTerminalTiDBPublishedCompletionPayloadClearedAfterRetention`（同时核建房原件清空）与 `TestTerminalTiDBAbortedFormationCreateRequestClearedAfterRetention`（ABORT 局）。
   - 2026-12-10 改了 ABORT 终局行的写法（`next_retry_ms` 写落库时刻，`terminal_abort.go` `commitAbortTx`），作废相关的用例整组重跑：`terminal_abort_test.go`、`deadline_evidence_test.go`、`manual_abort_test.go`、`instance_gone_test.go`、`rejected_original_abort_test.go`、`ready_recovery_test.go`。
   - 请求收据的保留期清理，`request_receipt_purge_test.go` 的五个 `TestRequestReceiptTiDBPurge*`：组队动作回执到期删除、待处理的入队意图不删、点名成局意图只删终态且只删 kind 1 / 8、整队关单连成员行与意图一起删、只动本副本的片。
@@ -116,7 +167,7 @@ PowerShell 契约：
 结论与逐表原因写在[审计文档](../design/player-data-capacity-and-slimming-audit.md) §9，这里只列要点，不重复：
 
 - **请求收据类表里不清的**：各类邀约表、`mail_request_receipt`，以及点名成局意图里由服务端业务发起的类型（§9.1 末尾两处有原因）。
-- **明确不清的表**：`match_rating_applied`（换季检查要读）、`match_grudge_applied`、`match_ranked_battle`、成局行本身，以及 trade / guild 的业务记录表（§9.2）。
+- **明确不清的表**：`match_rating_applied`（评分入账去重靠它；2026-12-22 之前换季检查也读它）、`match_grudge_applied`、`match_ranked_battle`、成局行本身，以及 trade / guild 的业务记录表（§9.2）。
 - **`transaction_log` 索引**：7 条都有查询在用，不删（§7.4）。
 - **§5.2 的 P1 上限收紧**：2026-12-11 逐项定了结论（§9.3），都不改存储结构，灵市与游历手记加了表行数启动校验。两处玩家看得见的上限（战报 100 条、临时格 200）按现值不动，理由见 §9.3。
 - **扫到但留着的字段**：`BaseAttributesComp.stamina`、压测探针两个字段（§9.5）。

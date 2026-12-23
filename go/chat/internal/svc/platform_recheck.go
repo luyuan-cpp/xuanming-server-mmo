@@ -2,6 +2,8 @@ package svc
 
 import (
 	"context"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	"chat/internal/authority"
@@ -70,7 +72,7 @@ func (sc *ServiceContext) platformChecker() func(context.Context, cgpb.TextScene
 	return nil
 }
 
-// runPlatformRecheckOnce 认领一批并逐条做完。返回 false = 停机准入已经关了。
+// runPlatformRecheckOnce 认领一批,同时做、都做完才返回。返回 false = 停机准入已经关了。
 func (sc *ServiceContext) runPlatformRecheckOnce(ctx context.Context) bool {
 	finish, err := sc.RootAdmission.Enter()
 	if err != nil {
@@ -82,12 +84,21 @@ func (sc *ServiceContext) runPlatformRecheckOnce(ctx context.Context) bool {
 		platformRecheckTotal.WithLabelValues("error").Inc()
 		logx.Errorf("[chat] World platform recheck claim failed: %v", err)
 	}
+	// 一批同时做:租期从认领那一刻算。排着队一条一条做的话,平台慢的时候后面的还没轮到租期就过了,
+	// 别的副本再认领一次,一次尝试就白用掉了。
+	var inFlight sync.WaitGroup
+	var admissionClosed atomic.Bool
 	for _, task := range tasks {
-		if !sc.recheckOne(ctx, task) {
-			return false
-		}
+		inFlight.Go(func() {
+			safego.Run("chat.world_platform_recheck_task", func() {
+				if !sc.recheckOne(ctx, task) {
+					admissionClosed.Store(true)
+				}
+			})
+		})
 	}
-	return true
+	inFlight.Wait()
+	return !admissionClosed.Load()
 }
 
 // recheckOne 做一条认领到的待补审。返回 false = 停机准入已经关了(这一条没做,租期过后由下一代副本接着做)。

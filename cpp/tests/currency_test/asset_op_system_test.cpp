@@ -1027,6 +1027,20 @@ TEST_F(AssetOpSystemTest, BountyRefundOfOwnEscrowIgnoresCurrencyGainBlock)
 	EXPECT_EQ(30u, Gold());
 }
 
+// 追杀令本金退还只许原托管的形状:恰好 1 条货币、不带物品(与帮徽退款同一道包校验)。它不判获取封禁,
+// 夹带的物品会绕过封禁,所以整包记终局拒绝、一分不发(fair-monetization-v2-asset-seams.md §1.7)。
+TEST_F(AssetOpSystemTest, BountyRefundCarryingAnItemIsRejectedAsAnInvalidBundle)
+{
+	auto withItem = MakeCurrencyRequest(ASSET_OP_STREAM_GUILD_CREDIT, 1, 30, TX_GUILD_BOUNTY_REFUND);
+	auto* item = withItem.mutable_bundle()->add_items();
+	item->set_config_id(10);
+	item->set_count(1);
+	const auto rejected = CallCredit(withItem);
+	EXPECT_EQ(ASSET_OP_OUTCOME_REJECTED, rejected.outcome()) << "本金退还只退托管的那一种货币,夹带物品是坏包";
+	EXPECT_EQ(static_cast<uint32_t>(kAssetInvalidBundle), rejected.reason().id());
+	EXPECT_EQ(0u, Gold()) << "坏包整包拒绝,一分不发";
+}
+
 // 帮徽买断原额退回(TX_GUILD_EMBLEM_REFUND:扣款到账时帮会已解散 / 徽记编号无效)退的是下单人自己付出的灵石,不是新增获得:
 // 被封禁获取该货币照常入账。退款只许原扣款包的形状 —— 恰好 1 条货币、不带物品;夹带物品整包记终局拒绝、一分不发
 // (fair-monetization-v2-asset-seams.md §1.4)。

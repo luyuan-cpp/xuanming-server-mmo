@@ -11,6 +11,7 @@ import (
 	clientv3 "go.etcd.io/etcd/client/v3"
 
 	"shared/authoritysql"
+	"shared/etcdwatch"
 	"shared/safego"
 )
 
@@ -78,7 +79,8 @@ func Start(ctx context.Context, cfg Config) (*Watcher, error) {
 	if err := cfg.Validate(); err != nil {
 		return nil, err
 	}
-	client, err := Dial(cfg)
+	// 不用 Dial:映射 watch 已带 RequireLeader 与周期全量,常驻进程还要补上「连着的成员坏了就换一个」(etcdwatch 包注释)。
+	client, err := clientv3.New(etcdwatch.WithFailover(clientv3.Config{Endpoints: cfg.EtcdHosts, DialTimeout: etcdDialTimeout}))
 	if err != nil {
 		return nil, fmt.Errorf("db placement: connect etcd: %w", err)
 	}

@@ -55,7 +55,7 @@ func openDirectory(c config.Config) (*grpc.ClientConn, rolefence.StateReader, au
 			return authority.PlayerProfile{}, nil
 		}
 		return authority.PlayerProfile{
-			Level:            resp.GetPlayerLevel(),
+			Level:            resp.PlayerLevel, // nil = 存档库没读到,原样带过去,不能当成 0 级
 			AccountCreatedMs: resp.GetAccountCreatedMs(),
 			BubbleSkinId:     resp.GetChatBubbleSkinId(),
 			ShareCardSkinId:  resp.GetShareCardSkinId(),

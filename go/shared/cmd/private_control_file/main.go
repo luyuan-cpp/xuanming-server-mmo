@@ -14,9 +14,9 @@ import (
 func run(args []string, input io.Reader, output io.Writer) error {
 	flags := flag.NewFlagSet("private_control_file", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
-	command := flags.String("command", "", "固定文件操作")
-	path := flags.String("path", "", "绝对目标路径")
-	maxBytes := flags.Int64("max-bytes", 0, "正文上限")
+	command := flags.String("command", "", "file operation: read-file, create-file or validate-directory")
+	path := flags.String("path", "", "absolute target path")
+	maxBytes := flags.Int64("max-bytes", 0, "body size limit in bytes (1 to 16 MiB)")
 	if err := flags.Parse(args); err != nil {
 		return errors.New("invalid arguments")
 	}

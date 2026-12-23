@@ -63,7 +63,8 @@ def main():
     parser.add_argument("--complete", action="store_true")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--cache-state", type=Path,
-                        help="仅在受 SDK SHA 隔离的 .build 缓存内保留成功批次的输入 SHA")
+                        help="file that keeps the input SHAs of the last successful batch;"
+                             " must be inside the .build cache isolated by SDK SHA")
     args = parser.parse_args()
     root = args.root.resolve()
     manifest = json.loads(args.manifest.read_text("utf-8-sig"))

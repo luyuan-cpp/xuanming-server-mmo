@@ -45,3 +45,5 @@ zones:
 #    (否则预检拒绝部署);全部收在 K8s 静态子段 30000-30085 内,并给 gate 扩容留余量
 #    (这里每 zone 留 10 个口)。键单独占一行、行尾不写注释(k8s_deploy.ps1 的 YAML
 #    回退解析只认这种写法)。
+# 9. cosmeticGiftSendEnabled: true 写在哪个 zone,哪个 zone 才开放好友外观赠礼(扣真实灵石);
+#    不写 = 关,没有版号的区不能开。改了要滚动 scene 才生效。

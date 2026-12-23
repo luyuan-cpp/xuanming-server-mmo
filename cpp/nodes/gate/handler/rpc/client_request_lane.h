@@ -89,7 +89,7 @@ void SetRouterSender(RouterSendFn fn);
 
 // 发出钩子(client-request-ordering.md §4.4、§4.6):LeaveGame / EnterGame 的会话状态变化要按收包顺序、在请求真正发出的那一刻生效,
 // lane 不认识这些方法,由 client_session_handler.cpp 在启动时注入。两个钩子都只在 Pump 里、按收包顺序对每条调用至多一次:
-//   - BeforeSendFn:排队超时、登录闸、身份复核都通过之后,交给发送函数之前。返回 0 = 照常发出;非 0 = 不发出,
+//   - BeforeSendFn:排队超时、登录闸、身份复核都通过之后,交给发送函数之前。返回 kSuccess = 照常发出;其余 = 不发出,
 //     回带请求 id 的该码信封(确定未执行),计 rejected_before_send。只读会话,不得有副作用。
 //   - AfterSendFn:发送函数返回 kSent、登记在途之后。没发出的请求(排队超时、被拒、kNoRouter、kCallNotBuilt)一律不调,
 //     所以「确定未执行」的回执与会话状态一致;发出之后失败回的 1003 表示结果未知,钩子做过的变化随之保留。

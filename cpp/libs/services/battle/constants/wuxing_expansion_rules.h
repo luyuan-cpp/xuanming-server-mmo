@@ -45,19 +45,19 @@ inline constexpr uint32_t kRealmBranchSpecial  = 2u; // 右路：奇遇事件 / 
 
 // 五行幻境 V2 15 枚机制改造型五行奇策 ID（5 行 × 3 档，号段 601..643，与 V1 101..503 物理隔离）。
 inline constexpr uint32_t kBoonMetalBreakRefund   = 601u; // 金·凡：破盾返还 50% 法力并追加 60% 斩击
-inline constexpr uint32_t kBoonMetalCritSplash    = 602u; // 金·灵：暴击向随机另一存活敌方溅射 40% 实伤
+inline constexpr uint32_t kBoonMetalCritSplash    = 602u; // 金·灵：暴击向另一名存活敌方（固定取站位最前的）溅射 40% 实伤
 inline constexpr uint32_t kBoonMetalFirstPierce   = 603u; // 金·仙：每回合己方首次直击无视 35% 防御（+35% 穿透增伤）
 inline constexpr uint32_t kBoonWoodDotSpread      = 611u; // 木·凡：敌方持续伤害跳字向其余存活敌方传染 50%
 inline constexpr uint32_t kBoonWoodHealEmpower    = 612u; // 木·灵：获得治疗或护盾后下次直击 +20% 伤害
 inline constexpr uint32_t kBoonWoodPetFollowUp    = 613u; // 木·仙：主角普攻/单体技能后出战灵宠免费追击 70% 普攻（每回合 1 次）
 inline constexpr uint32_t kBoonWaterFreeFirstCast = 621u; // 水·凡：每回合己方首招主动技能法力消耗降至 0
 inline constexpr uint32_t kBoonWaterExtendControl = 622u; // 水·灵：硬控/封印成功持续 +1 回合；免疫则附加 2 回合 18% 易伤
-inline constexpr uint32_t kBoonWaterSkillEcho     = 623u; // 水·仙：主角每第 3 次施放主动进攻技能额外以 55% 威力连发 1 次
-inline constexpr uint32_t kBoonFireShieldBlast    = 631u; // 火·凡：任意护盾碎裂时对敌方全体造成护盾上限 30% 真伤（封顶 1800）
+inline constexpr uint32_t kBoonWaterSkillEcho     = 623u; // 水·仙：主角每第 3 次施放主动进攻技能，这次的每下命中都以 55% 威力连发 1 次
+inline constexpr uint32_t kBoonFireShieldBlast    = 631u; // 火·凡：场上任意一面护盾碎裂（不论谁的、被什么打碎）时对敌方全体造成这面护盾上限 30% 真伤（封顶 1800）
 inline constexpr uint32_t kBoonFireLowHpFury      = 632u; // 火·灵：气血低于 60% 时按已损气血比例获至高 +35% 直伤与 +20% 暴击
 inline constexpr uint32_t kBoonFireRoundEndBurn   = 633u; // 火·仙：回合末对最高气血敌人叠 1 层灼伤（至多 3 层，每层 4% 上限 1500）
-inline constexpr uint32_t kBoonEarthDoubleReflect = 641u; // 土·凡：反震伤害翻倍（×200%）且附 2 回合破甲（降防 15%）
-inline constexpr uint32_t kBoonEarthClutchShield  = 642u; // 土·灵：每战首次气血跌破 35% 自动获得 25% 最大气血护盾
+inline constexpr uint32_t kBoonEarthDoubleReflect = 641u; // 土·凡：反震伤害翻倍（×200%，装备反震也算）且附 2 回合破甲（降防 15%）
+inline constexpr uint32_t kBoonEarthClutchShield  = 642u; // 土·灵：每战首次气血跌破 35%（不论怎么掉的）自动获得 25% 最大气血护盾
 inline constexpr uint32_t kBoonEarthShieldStrike  = 643u; // 土·仙：开局获 18% 护盾，持盾期间攻击附加当前护盾 25% 伤害（封顶 1200）
 
 inline constexpr uint64_t kBoonShieldShatterDamageCap = 1800ULL;
@@ -112,17 +112,20 @@ struct WuxingFormationDef {
     uint32_t openingShieldPct = 0u;
 };
 
+// 数值按秘籍 3v3 仿真校准(2026-12-22 第四轮,docs/planning/balance-round4-rules-20261221.md):
+// 各流派每局随机抽阵法,五阵胜率接近。速度加成只作用于人物,不加给宝宝。
+// 改这里要同步 UiText_Game 里的阵法说明与 tools/balance_sim/battle_engine.py 的 FORMATIONS。
 inline constexpr std::array<WuxingFormationDef, 5> kFormations = {{
-    // 1 天覆阵（金）：直伤 +5%、速度 +2%，克地载阵(2)
-    {1u, kElementMetal, 2u, 5u, 0u, 2u, 0u, 0u, 0u, 0u, 0u, 0u},
-    // 2 地载阵（土）：受击减伤 +6%、开局 4% 护盾，克风扬阵(3)
-    {2u, kElementEarth, 3u, 0u, 6u, 0u, 0u, 0u, 0u, 0u, 0u, 4u},
-    // 3 风扬阵（木）：速度 +6%、治疗与护盾 +4%，克云垂阵(4)
-    {3u, kElementWood,  4u, 0u, 0u, 6u, 4u, 0u, 0u, 0u, 0u, 0u},
-    // 4 云垂阵（水）：控制抗性 +8%、回合初回复 3% 法力，克虎翼阵(5)
-    {4u, kElementWater, 5u, 0u, 0u, 0u, 0u, 8u, 3u, 0u, 0u, 0u},
-    // 5 虎翼阵（火）：暴击率 +4%、出战灵宠伤害 +8%，克天覆阵(1)
-    {5u, kElementFire,  1u, 0u, 0u, 0u, 0u, 0u, 0u, 4u, 8u, 0u},
+    // 1 天覆阵（金）：直伤 +5%、人物速度 +1%，克地载阵(2)
+    {1u, kElementMetal, 2u, 5u, 0u, 1u, 0u, 0u, 0u, 0u, 0u, 0u},
+    // 2 地载阵（土）：受击减伤 +7%、开局 4% 护盾，克风扬阵(3)
+    {2u, kElementEarth, 3u, 0u, 7u, 0u, 0u, 0u, 0u, 0u, 0u, 4u},
+    // 3 风扬阵（木）：人物速度 +2%、治疗与护盾 +4%，克云垂阵(4)
+    {3u, kElementWood,  4u, 0u, 0u, 2u, 4u, 0u, 0u, 0u, 0u, 0u},
+    // 4 云垂阵（水）：受击减伤 +7%、控制抗性 +8%、回合初回复 3% 法力，克虎翼阵(5)
+    {4u, kElementWater, 5u, 0u, 7u, 0u, 0u, 8u, 3u, 0u, 0u, 0u},
+    // 5 虎翼阵（火）：暴击率 +4%、出战灵宠伤害 +12%，克天覆阵(1)
+    {5u, kElementFire,  1u, 0u, 0u, 0u, 0u, 0u, 0u, 4u, 12u, 0u},
 }};
 
 constexpr bool IsValidFormationId(uint32_t formationId) {

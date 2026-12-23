@@ -470,8 +470,8 @@ Java 版(`luyuan-java/xuanming-server-mmo`)的 match、guild、data 消费者用
     服务定义的哈希(镜像引用、环境变量、命令、挂载)、本机镜像 ID 变了、网络或命名卷对不上。共用网络命名空间(`network_mode: service:X`)的容器
     随 X 一起重建(Redis 集群 1–5 号节点挂在 0 号上)。命名卷保留,数据不丢。
   - 有在跑的,照旧带 `--no-recreate` 原样复用,并告警一行 `Game processes are running (...); existing Docker containers are reused as they are...`,
-    改动等下次停服后启动时生效。原因:在跑的 C++ 节点经不起 etcd 单独重启。compose 里 etcd 段写明,C++ etcd 流重建还没有运行证据,
-    可能进入约 181s 一轮的失租重注册循环。网关的认法与第 5 步复用网关时相同(`java.exe` 的命令行里有本仓的网关 jar)。
+    改动等下次停服后启动时生效。原因:重建容器的那段时间谁都续不上租约,超过 30 秒场景服就进入
+    「身份不确认」。(2026-12-22 订正:原来写「C++ etcd 流重建还没有运行证据,可能进入约 181s 一轮的失租重注册循环」;流会自己重建,已有运行证据。)网关的认法与第 5 步复用网关时相同(`java.exe` 的命令行里有本仓的网关 jar)。
   - 镜像预检不再跳过已存在的容器(删掉 `-SkipExistingContainers`):重建要用的镜像必须在本机,`--pull never` 不会替我们拉。
     本地已有的不联网;缺的按钉版拉一次,拉不到就停(fail-closed)。
   - 代码:`tools/scripts/start_game.ps1` 的 `Get-LocalInfraRecreateArguments` 与第 2 步的 compose up。契约测试

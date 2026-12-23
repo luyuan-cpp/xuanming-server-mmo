@@ -57,7 +57,7 @@ public:
     uint32_t ValidateAction(uint64_t actorId, const BattleAction& action) const;
 
     // 自动战斗开关(设计文档 §11 D12):仅存活未逃的玩家单位可设,
-    // 写 BattleActorState.is_auto。返回 0 成功,非 0 为 tip 错误码
+    // 写 BattleActorState.is_auto。返回 kSuccess 成功,其余为 tip 错误码
     // (与节点 error_message.id 同域,节点侧直接透传)。
     // 零随机/零时钟:auto 单位出手复用默认行动路径(FillDefaultActions,
     // 挂机玩家选职业主动技能见 SelectAutoClassSkill),确定性不受影响
@@ -169,7 +169,7 @@ public:
     }
     uint64_t TournamentEarthShieldOf(uint64_t actorId) const {
         const auto it = leylineEarthShieldByActor.find(actorId);
-        return it == leylineEarthShieldByActor.end() ? 0ULL : it->second;
+        return it == leylineEarthShieldByActor.end() ? 0ULL : it->second.remaining;
     }
     uint32_t MaxRounds() const { return maxRounds; }
     uint32_t EscalationStartRound() const {
@@ -197,7 +197,7 @@ public:
     uint32_t SurrenderUnlockRound() const {
         return IsPveMatch() ? 0u : kPvpSurrenderUnlockRound;
     }
-    // PVP 第 5 回合起投降 / 同队投降表态；返回 0 成功并可选回填本队最新状态，非 0 为 tip 错误码。
+    // PVP 第 5 回合起投降 / 同队投降表态；返回 kSuccess 成功并可选回填本队最新状态，其余为 tip 错误码。
     uint32_t SubmitSurrenderVote(uint64_t playerId, bool agree, BattleSurrenderVoteState* outVoteState = nullptr);
     // 仅向同队参战者回填本队投降投票或冷却态（对手与观众视角由节点清空，绝不泄密）。
     void FillSurrenderVoteForViewer(BattleStateS2C& state, uint64_t viewerPlayerId) const;
@@ -355,6 +355,14 @@ private:
                                   const SkillTable& row) const;
     bool ConfiguredTargetAllowed(const BattleActorState& actor, const BattleActorState& target,
                                   const SkillTable& row) const;
+    // 技能效果里有没有行动控制(状态 1~6:封印、冰冻、昏睡、混乱等);对人战里这类技能限目标数、共用冷却。
+    bool CarriesActionControl(const SkillTable& row) const;
+    // 对人战行动控制的目标上限:每侧都有 3 名及以上玩家时为 2,否则为 1。
+    uint32_t PvpActionControlTargetCap() const;
+    // 技能表 pvp_damage_pct 折成的倍数:对人战按表(0 = 不调整),打怪恒为 1;找不到技能行也按 1。
+    double PvpSkillDamageFactor(uint32_t skillId) const;
+    // 技能表 pet_pvp_value_pct 折成的倍数:对人战里宝宝施放时按表(0 = 不调整),人物施放与打怪恒为 1;找不到技能行也按 1。
+    double PetPvpSkillValueFactor(const BattleActorState& caster, uint32_t skillId) const;
     std::vector<uint64_t> SelectConfiguredTargets(const BattleActorState& actor, const SkillTable& row,
                                                  uint64_t primaryId);
     void ExecuteConfiguredSkill(BattleActorState& actor, const BattleAction& action,
@@ -395,6 +403,10 @@ private:
     bool IsMagicForbidden(const BattleActorState& actor) const;
     bool TryConsumeControlImmunity(BattleActorState& caster, BattleActorState& target,
                                    const BuffTable& row, TurnResultS2C& result);
+    // 控制递减:目标窗口内已中敌方行动控制的次数对应的命中率系数(1 / 0.5 / 0.25 / 0 免疫),窗口过了按 0 次算
+    double ControlDiminishFactor(const BattleActorState& target) const;
+    // 敌方行动控制落地后记一次(窗口过了先清零);怪物不记
+    void RecordControlLanded(const BattleActorState& target);
     void IncrementHitVulnerability(BattleActorState& target);
     double HitVulnerabilityBonus(const BattleActorState& target) const;
     void ResetVolatileGrowingStacks(BattleActorState& actor);
@@ -508,6 +520,9 @@ private:
     // 目标气血比例低于残血阈值再乘 1 + execute_heal_bonus。出手与挂机估算共用
     double ClassSkillHealAmount(const BattleActorState& actor, const SkillTable& skillRow, uint32_t rank,
                                 const BattleActorState& target) const;
+    // 职业技能回蓝量:按目标最大法力的比例(× 辅助等级系数),按回蓝时刻 manaBefore 的缺口封顶(落地与挂机估算共用)
+    uint64_t ClassSkillManaRestored(const SkillTable& skillRow, uint32_t rank, const BattleActorState& target,
+                                    uint64_t manaBefore) const;
     // 本回合行动的先手优先级:只有通过校验的职业技能行动才带 Skill.initiative,其余为 0
     int32_t ActionInitiative(const BattleActorState& actor) const;
     // 战斗专用被动"治疗加成"之和(按 skill_table_id 升序累加,浮点求和顺序固定)
@@ -598,7 +613,8 @@ private:
     //   NORMAL  首段,伤害原样落地;
     //   COMBO   连击追加段,伤害 × kComboDamagePercent%;
     //   COUNTER 反击,伤害原样落地,且**不**触发对方的反震(反击不再引发任何连锁)。
-    // 返回本段是否命中。出手者可能在本段被反震弹死,调用方用 IsActorActive(attacker) 判断能否继续
+    // 返回本段有没有打掉气血:未命中、闪避、整段被护盾接住都是 false,调用方据此不再判连击与反击。
+    // 出手者可能在本段被反震弹死,调用方用 IsActorActive(attacker) 判断能否继续
     bool ResolveBasicAttackHit(BattleActorState& attacker, BattleActorState& target,
                                eBattleHitKind hitKind, TurnResultS2C& result, uint64_t primaryTargetId = 0);
     // 普攻首段落血前消费“下次普攻”Buff。先快照实例 ID,再逐个重查;触发中新加的条目留给下次普通行动。
@@ -677,10 +693,10 @@ private:
                           TurnResultS2C& result);
     // targeting_mode 含 AOE 位:对全部存活敌方生效
     bool IsAreaSkill(const SkillTable& skillRow) const;
-    // 落伤害:DEFEND 减半,ceil 取整,饱和到 0 HP;返回实际扣血
-    uint64_t ApplyDamage(BattleActorState& target, double rawDamage);
+    // 旧式毒 / 灼烧每回合跳的那一下;返回实际扣血。直接伤害(普攻、三类技能、反震、首领重击)一律走 ResolveConfiguredDamage
+    uint64_t ApplyLegacyPeriodicDamage(BattleActorState& target, double rawDamage);
     uint64_t ApplyHeal(BattleActorState& target, double rawHeal);
-    // 这一下实际会扣 / 回多少气血,不改状态(落地与挂机估算共用)
+    // 这一下实际会扣 / 回多少气血,不改状态。扣血只供挂机估算(不看护盾),回血落地与估算共用
     uint64_t LandedDamage(const BattleActorState& target, double rawDamage) const;
     uint64_t LandedHeal(const BattleActorState& target, double rawHeal) const;
     void HandleDeath(BattleActorState& target, uint64_t sourceActorId, TurnResultS2C& result);
@@ -783,6 +799,8 @@ private:
     void RecordTrialMonsterHeal(const BattleActorState& source, const BattleActorState& target,
                                 uint64_t healed);
     void RecordManualActionForActor(const BattleActorState& actor);
+    // 有效战斗贡献:伤害、治疗、护盾吸收、控制、驱散真正发生时记给造成它的人(宝宝的算主人);
+    // 只挂上增益减益不算。PVP 负平局的保底奖励按它判(core-gameplay-loop.md)。
     void RecordEffectiveContribution(const BattleActorState& actor);
     uint64_t ApplyEncounterDamageModifiers(const BattleActorState& source, BattleActorState& target,
                                            uint64_t damage, uint32_t damageType, bool isDirectPrimary,
@@ -793,7 +811,6 @@ private:
     bool IsWeeklyWaterDiscountSkill(const SkillTable& skillRow) const;
     void OnBossWeeklyAffixDispelTriggered(uint64_t casterActorId, TurnResultS2C& result);
     void OnBossWeeklyAffixParryTriggered(uint64_t bossActorId, TurnResultS2C& result);
-    bool HasActiveEncounterDamageModifiers() const;
     bool IsActorControlLocked(const BattleActorState& actor) const;
     bool IsFestivalBeastBattle() const;
     bool IsEncounterSlowPhaseActor(uint64_t actorId) const;
@@ -849,12 +866,19 @@ private:
     uint32_t bossStanceRemainRounds = 0;
     uint32_t lastChosenStanceType = 0;
     uint64_t bossBarrierShield = 0;
+    uint64_t bossBarrierShieldCapacity = 0;  // 最近一次加厚后的总量
     uint32_t bossPhase = 0;
     uint32_t nextPhase2CleaveTelegraphRound = 0;
     uint32_t bossMomentumStacks = 0;
     uint32_t bossDisheartenedUntilRound = 0;
     std::map<uint64_t, BossExposedState> exposedActors;
     std::map<uint64_t, uint32_t> sunderUntilRound;
+    // 控制递减:actor_id → 窗口内已中敌方行动控制的次数与最近一次中控的回合(有序容器保确定性)
+    struct ControlDiminishState {
+        uint32_t landedCount = 0;
+        uint32_t lastLandedRound = 0;
+    };
+    std::map<uint64_t, ControlDiminishState> controlDiminishByTarget;
     std::set<uint64_t> attackerTriggeredStanceCounterThisRound;
     std::map<uint32_t, std::pair<uint64_t, uint64_t>> roundPlayerDirectDamage;
     uint32_t cleaveParryCount = 0;
@@ -962,7 +986,13 @@ private:
     // ---- 表现层附加数据(不参与判定) ----
     std::vector<uint64_t> lastActionOrder;  // 最近一回合出手序(D3)
     std::map<uint64_t, uint64_t> roundStartSpeeds;  // 本回合排速冻结值（供低速定向策略读取，不随回合内加减速漂移）
-    std::map<uint64_t, uint64_t> leylineEarthShieldByActor;  // 锦标赛 V2 土厚灵脉 / 地载阵 / 土系符印首回合气血护盾余额
+    // 锦标赛 V2 土厚灵脉 / 地载阵 / 土系符印的开局护盾,642 与土周格挡给的也并进来。capacity 是最近一次加厚后的总量
+    struct EarthShieldPool {
+        uint64_t remaining = 0;
+        uint64_t capacity = 0;
+    };
+    std::map<uint64_t, EarthShieldPool> leylineEarthShieldByActor;
+    void AddEarthShield(uint64_t actorId, uint64_t amount);
     uint64_t AbsorbTournamentEarthShield(uint64_t actorId, uint64_t& remaining);
 
     // 五行阵法 × 人宠相生 × 五行幻境爬塔 × 道友切磋坊自定义规则（开局冻结，确定性零时钟）
@@ -998,7 +1028,12 @@ private:
         std::set<uint64_t> petAssistUsedThisRound;
         std::set<uint64_t> healShieldEmpoweredActors;
         std::set<uint64_t> emergencyShieldTriggered;
-        std::map<uint64_t, uint32_t> skillCastCounts;
+        struct OffensiveCasts {
+            uint32_t count = 0u;
+            uint32_t lastRound = 0u;    // 与 lastGroupId 一起认出「同一次出手」:群攻、多段命中只计一次
+            uint32_t lastGroupId = 0u;
+        };
+        std::map<uint64_t, OffensiveCasts> offensiveCastsByPlayer;
         std::map<uint64_t, uint32_t> fireBurnStacks;
         std::map<uint64_t, uint32_t> vulnerableUntilRound;
         std::map<uint64_t, uint32_t> armorBrokenUntilRound;
@@ -1013,7 +1048,44 @@ private:
     bool HasRealmResonance(uint32_t element) const {
         return IsWuxingRealmV2() && element != 0u && boonRuntime.resonanceElement == element;
     }
-    uint64_t CurrentTotalShieldOf(const BattleActorState& target) const;
+    // 共鸣「流云千变」（3 水）：己方主动技能冷却少 1 回合（最低 1 回合），挂冷却时就减好，回合末照常每回合减 1。
+    uint32_t WaterResonanceCooldown(const BattleActorState& actor, uint32_t rounds) const {
+        return rounds > 1u && actor.team_index() == 0u && HasRealmResonance(wuxing::kElementWater) ? rounds - 1u : rounds;
+    }
+    // 同一共鸣的后半句：己方法力回复 +30%。凡是「回复」都过这里（回合初、受击、技能、药品、防御、赛季印），返还耗蓝的不算。
+    uint64_t WaterResonanceManaRegen(const BattleActorState& receiver, uint64_t amount) const {
+        return receiver.team_index() == 0u && HasRealmResonance(wuxing::kElementWater)
+            ? std::min<uint64_t>(amount, UINT64_MAX / 130ULL) * 130ULL / 100ULL
+            : amount;
+    }
+    // 奇策 612「生机反哺」：己方获得治疗或护盾后，下 1 次攻击直伤 +20%。
+    void MarkHealShieldEmpowered(const BattleActorState& target) {
+        if (target.team_index() == 0u && HasRealmBoon(wuxing::kBoonWoodHealEmpower)) {
+            boonRuntime.healShieldEmpoweredActors.insert(target.actor_id());
+        }
+    }
+    // 奇策 622「寒渊延控」：己方给敌方挂上的硬控多持续 1 回合；被免疫或抵抗时改挂 2 回合易伤。
+    // 控制有两条施加路径（AddBuffToActor 与配置化技能的 ApplyConfiguredEffect），都用这两个函数，口径不分叉。
+    bool HasExtendControlBoon(const BattleActorState& caster, const BattleActorState& target) const {
+        return caster.team_index() == 0u && target.team_index() != 0u && HasRealmBoon(wuxing::kBoonWaterExtendControl);
+    }
+    void MarkVulnerableByFailedControl(const BattleActorState& target) {
+        boonRuntime.vulnerableUntilRound[target.actor_id()] = roundIndex + 2u;
+    }
+    // 身上还有容量的护盾合计：首领灵障、开局护盾、护盾类状态；法力护盾没有容量，不算。
+    // capacity 是各面护盾的上限之和，只在某一面被打碎时少掉它那一份，所以「打之前减打之后」就是这一下打碎的护盾上限。
+    struct ShieldTotals {
+        uint64_t remaining = 0;
+        uint64_t capacity = 0;
+    };
+    ShieldTotals ShieldTotalsOf(const BattleActorState& target) const;
+    // 奇策 642「绝境磐石」：己方单位每战首次气血跌破 35%，得 25% 最大气血护盾；直伤、持续伤害、反震、付气血放招都算。
+    void TriggerClutchShield(const BattleActorState& target);
+    // 奇策派生的真伤：直接扣血，不过护盾与减伤，也不再触发别的奇策。
+    void DealRealmProcDamage(uint64_t sourceActorId, BattleActorState& target, uint64_t damage, TurnResultS2C& result);
+    // 奇策 631「焚盾爆炎」：场上任意一面护盾被打碎（不限伤害来源），敌方全体受该护盾上限 30% 的真伤，单次封顶 1800。
+    void ApplyShieldShatterBlast(const BattleActorState& attacker, const BattleActorState& target,
+                                 uint64_t brokenShieldCapacity, TurnResultS2C& result);
     bool hasCustomDuelRules = false;
     ::CustomDuelRules customDuelRules;
     bool hasTacticalPuzzleContext = false;
@@ -1049,9 +1121,8 @@ private:
     bool IsControlSkill(const SkillTable& skillRow) const;
     void ApplyWuxingPostDirectHitEffects(BattleActorState& attacker, BattleActorState& target,
                                          uint64_t dealt, bool isCritical, TurnResultS2C& result,
-                                         uint64_t shieldAbsorbed = 0u, bool shieldBroke = false,
-                                         uint64_t brokenShieldCap = 0u, uint32_t skillTableId = 0u,
-                                         bool isMultiTarget = false);
+                                         uint64_t shieldAbsorbed, uint64_t brokenShieldCapacity,
+                                         uint32_t skillTableId, bool isMultiTarget);
     void ApplyWuxingPeriodicSpread(uint64_t sourceActorId, const BattleActorState& victim,
                                    uint64_t dealt, TurnResultS2C& result);
     void ApplyWuxingRoundStartBoonEffects(TurnResultS2C& result);

@@ -146,8 +146,8 @@ const holderReleasePendingMessage = "holder_release_pending"
 //     从第一次算起在第 0、2、4、8、16 秒各试一次,下一次在第 32 秒,而缺省的屏障第 20 秒就过了,多出来的这段时间里玩家重登
 //     一直撞在「上一条会话还没清理完」上(docs/design/location-release-binding.md §19.9)。
 //
-// 不加随机抖动:每名玩家的等待各自从自己的第一次算起,彼此本来就错开。等同一道屏障的会在同一刻到点,但每个 player_locator
-// 副本逐条处理到期的清理,这里收到的仍是一条接一条。
+// 不加随机抖动:每名玩家的等待各自从自己的第一次算起,彼此本来就错开。等同一道屏障的会在同一刻到点,但 player_locator 每个
+// 副本同时处理的清理有上限(leasemonitor.go 的 leaseExpiryConcurrency),这里不会一下子收到整批。
 const (
 	holderReleaseRetryMin = 2 * time.Second
 	holderReleaseRetryMax = 30 * time.Second

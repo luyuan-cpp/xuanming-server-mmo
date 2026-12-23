@@ -96,7 +96,7 @@ type Config struct {
 	// throttled deprecation telemetry (legacy_login_count counter).
 	// Once that counter trends below the agreed threshold per T+1 exit
 	// criteria, ops flips this flag to false and the legacy branch
-	// returns kLoginUnknownError, forcing the few remaining old
+	// returns kLoginLegacyGateLoginDisabled, forcing the few remaining old
 	// clients to fall through to /api/login (or their own retry path,
 	// which typically re-resolves via /api/assign-gate).
 	//
@@ -109,7 +109,8 @@ type Config struct {
 	//
 	// 置 false 后旧路径在认证之前拒绝(2026-10-18 起;此前在认证与账号锁之后):不调用认证器
 	// (第三方 code 不被消费)、不抢账号锁、不建账号目录、不写 login_session / 设备集,
-	// 翻回 true 只是改配置,无需清理。凭据真假都回 kLoginUnknownError,不再先回 kLoginAccountNotFound。
+	// 翻回 true 只是改配置,无需清理。凭据真假都回 kLoginLegacyGateLoginDisabled(不标 fault;2026-12-18 前是
+	// fault=1 的 kLoginUnknownError),不再先回 kLoginAccountNotFound。
 	//
 	// Default true preserves current behavior. Operators flip via
 	// login.yaml; no restart-blocking dependency on other services.

@@ -2,6 +2,7 @@ package workshard
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 )
@@ -123,6 +124,78 @@ func TestSQLFilter(t *testing.T) {
 	}
 	if ShardOf(64*7+40) != 40 {
 		t.Fatal("ShardOf 应与 MOD(column,64) 同一个算法")
+	}
+}
+
+// 片号列打头的索引:条件必须给出首列的等值,全部片都归本副本时也不能省。
+func TestSQLShardColumnFilter(t *testing.T) {
+	for name, owns := range map[string]func(string) bool{"没装配分工": nil, "全部片都归本副本": func(string) bool { return true }} {
+		f := SQLShardColumnFilter(owns, "k", "work_shard")
+		if len(f.Args()) != Shards || f.Args()[0] != 0 || f.Args()[Shards-1] != Shards-1 {
+			t.Fatalf("%s: 应逐个列出全部片号, 得到 %v", name, f.Args())
+		}
+		if want := "work_shard IN(" + strings.TrimSuffix(strings.Repeat("?,", Shards), ",") + ")"; f.SQL() != want {
+			t.Fatalf("%s: 条件不对: %q", name, f.SQL())
+		}
+	}
+	if f := AllShardsColumnFilter("work_shard"); len(f.Args()) != Shards || !strings.HasPrefix(f.SQL(), "work_shard IN(?,") {
+		t.Fatalf("AllShardsColumnFilter 应列出全部片号: %q %v", f.SQL(), f.Args())
+	}
+	if f := SQLShardColumnFilter(func(string) bool { return false }, "k", "work_shard"); f.SQL() != "1=0" || len(f.Args()) != 0 {
+		t.Fatalf("一片都不归应回恒假: %q", f.SQL())
+	}
+	owned := map[string]bool{ShardKey("k", 3): true, ShardKey("k", 40): true}
+	f := SQLShardColumnFilter(func(key string) bool { return owned[key] }, "k", "work_shard")
+	if f.SQL() != "work_shard IN(?,?)" || fmt.Sprint(f.Args()) != "[3 40]" {
+		t.Fatalf("部分片的条件不对: %q %v", f.SQL(), f.Args())
+	}
+	if got := f.From("trade_commerce", "work_shard", true); got != "trade_commerce" {
+		t.Fatalf("用片号列的表不分区, 来源应是整张表: %q", got)
+	}
+}
+
+// Args 返回的切片不能带多余容量:只负责一部分片时底层数组有空位,两次 append(f.Args(), …) 会写进同一个位置,
+// 先接上的实参被后一次盖掉。全部片都归本副本和零值都没有空位,所以只有多副本时才会出错。
+func TestFilterArgsCannotBeAppendedInPlace(t *testing.T) {
+	owned := map[string]bool{ShardKey("k", 3): true, ShardKey("k", 40): true}
+	owns := func(key string) bool { return owned[key] }
+	for _, f := range []Filter{SQLFilter(owns, "k", "player_id"), SQLShardColumnFilter(owns, "k", "work_shard")} {
+		first := append(f.Args(), "cutoff")
+		second := append(f.Args(), "limit")
+		if fmt.Sprint(first) != "[3 40 cutoff]" || fmt.Sprint(second) != "[3 40 limit]" {
+			t.Fatalf("%s: 两次 append 互相盖掉了接上去的实参: %v %v", f.SQL(), first, second)
+		}
+	}
+}
+
+// 分区号就是片号,所以来源里的分区名必须和条件里的片号是同一组;没按分区建的库、全归、一片不归都读整张表。
+func TestFilterFromReadsOnlyOwnedPartitions(t *testing.T) {
+	owned := map[string]bool{ShardKey("k", 3): true, ShardKey("k", 40): true}
+	some := SQLFilter(func(key string) bool { return owned[key] }, "k", "player_id")
+	if got := some.From("mail_asset_op", "player_id", true); got != "mail_asset_op PARTITION (p3,p40)" {
+		t.Fatalf("部分片应只读对应的分区: %q", got)
+	}
+	if got := some.From("mail_asset_op", "player_id", false); got != "mail_asset_op" {
+		t.Fatalf("没按分区建的库不能带 PARTITION 子句: %q", got)
+	}
+	// 条件按别的列取模时片号和分区号对不上,列分区会漏读,所以读整张表;带表别名的列按列名比。
+	byOpID := SQLFilter(func(key string) bool { return owned[key] }, "k", "op_id")
+	if got := byOpID.From("mail_asset_op", "player_id", true); got != "mail_asset_op" {
+		t.Fatalf("条件的列不是分区列时应读整张表: %q", got)
+	}
+	aliased := SQLFilter(func(key string) bool { return owned[key] }, "k", "o.player_id")
+	if got := aliased.From("mail_asset_op", "player_id", true); got != "mail_asset_op PARTITION (p3,p40)" {
+		t.Fatalf("带表别名的分区列应照常只读对应的分区: %q", got)
+	}
+	for name, f := range map[string]Filter{
+		"零值":    {},
+		"没装配分工": SQLFilter(nil, "k", "player_id"),
+		"全部片都归": SQLFilter(func(string) bool { return true }, "k", "player_id"),
+		"一片都不归": SQLFilter(func(string) bool { return false }, "k", "player_id"),
+	} {
+		if got := f.From("mail_asset_op", "player_id", true); got != "mail_asset_op" {
+			t.Fatalf("%s:来源应是整张表: %q", name, got)
+		}
 	}
 }
 

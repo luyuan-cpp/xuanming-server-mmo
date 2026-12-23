@@ -39,6 +39,7 @@ type fakeAdminStore struct {
 	ledgersSeen  inbox.LedgerReader
 	blocksID     uint64
 	blocksSeen   inbox.ItemGainBlockReader
+	revokeParams inbox.RevokeGiftsParams
 }
 
 func newFakeAdminStore() *fakeAdminStore { return &fakeAdminStore{sawDeadline: map[string]bool{}} }
@@ -105,6 +106,15 @@ func (f *fakeAdminStore) ItemGainBlocks(ctx context.Context, playerID uint64, bl
 		return nil, f.err
 	}
 	return &inboxpb.GetPlayerItemGainBlocksResponse{PlayerId: playerID, Found: true, BlockedItemConfigIds: []uint32{30045}}, nil
+}
+
+func (f *fakeAdminStore) RevokeGifts(ctx context.Context, p inbox.RevokeGiftsParams) (*inboxpb.RevokeCosmeticGiftsResponse, error) {
+	f.note(ctx, "RevokeGifts")
+	f.revokeParams = p
+	if f.err != nil {
+		return nil, f.err
+	}
+	return &inboxpb.RevokeCosmeticGiftsResponse{PlanDigest: "plan", PlannedGiftIds: []uint64{11}, NewlyRequested: 1}, nil
 }
 
 // stubLedgers 用指针比较身份:核对存储层拿到的就是装配时传进来的那一个。
@@ -224,7 +234,12 @@ func TestAdminServerFoldsStoreFaultsInBand(t *testing.T) {
 		blocks.GetFound() || len(blocks.GetBlockedItemConfigIds()) != 0 || len(blocks.GetPending()) != 0 {
 		t.Errorf("GetItemGainBlocks = %+v, %v", blocks, err)
 	}
-	for _, m := range []string{"Summary", "List", "Lookup", "Void", "ReconcilePlayer", "ItemGainBlocks"} {
+	// 撤回礼单的演练与发起:读写库失败都 in-band 回 StoreUnavailable,不带计划。
+	revoke, err := f.server.RevokeCosmeticGifts(ctx, &inboxpb.RevokeCosmeticGiftsRequest{SenderPlayerId: 42, DryRun: true})
+	if err != nil || revoke.GetErrorMessage().GetId() != constants.ErrStoreUnavailable || revoke.GetPlanDigest() != "" {
+		t.Errorf("RevokeCosmeticGifts = %+v, %v", revoke, err)
+	}
+	for _, m := range []string{"Summary", "List", "Lookup", "Void", "ReconcilePlayer", "ItemGainBlocks", "RevokeGifts"} {
 		if !f.store.sawDeadline[m] {
 			t.Errorf("%s 没有套整请求预算的截止时间", m)
 		}

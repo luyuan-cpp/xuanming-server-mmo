@@ -41,14 +41,14 @@ type recoveryOptions struct {
 
 func main() {
 	var o recoveryOptions
-	flag.StringVar(&o.dsnEnv, "dsn-env", "ADMISSION_RECOVER_DSN", "全局库 DSN 所在的环境变量名")
-	flag.StringVar(&o.schema, "schema", "", "目录基名(SnapshotMySQL.DBName),DSN 的库名要写它")
-	flag.IntVar(&o.logicalShards, "logical-shards", 1, "目录分片数(Directory.LogicalShards)")
-	flag.StringVar(&o.stores, "storage-ids", "", "允许访问的 storage_id,逗号分隔")
-	flag.Uint64Var(&o.playerID, "player-id", 0, "玩家")
-	flag.StringVar(&o.instance, "holder-instance", "", "要摘掉的 scene 实例号,必须等于写权行的现任")
-	flag.BoolVar(&o.confirmedDead, "confirmed-dead", false, "确认这个实例已经死了;apply 必填")
-	flag.StringVar(&o.mode, "mode", "plan", "plan 只核对;apply 才写")
+	flag.StringVar(&o.dsnEnv, "dsn-env", "ADMISSION_RECOVER_DSN", "name of the environment variable holding the global DB DSN")
+	flag.StringVar(&o.schema, "schema", "", "directory base name (SnapshotMySQL.DBName); use it as the database name in the DSN")
+	flag.IntVar(&o.logicalShards, "logical-shards", 1, "number of directory shards (Directory.LogicalShards)")
+	flag.StringVar(&o.stores, "storage-ids", "", "storage_ids allowed to be accessed, comma separated")
+	flag.Uint64Var(&o.playerID, "player-id", 0, "player ID")
+	flag.StringVar(&o.instance, "holder-instance", "", "scene instance to remove; must equal the current holder on the owner row")
+	flag.BoolVar(&o.confirmedDead, "confirmed-dead", false, "confirm that this instance is dead; required for apply")
+	flag.StringVar(&o.mode, "mode", "plan", "plan only checks; apply writes")
 	flag.Parse()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	code := runRecovery(ctx, o, os.Stdout, os.Stderr, nil)

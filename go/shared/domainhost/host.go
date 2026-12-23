@@ -24,6 +24,7 @@ import (
 	"shared/callerauth"
 	"shared/dbplacement"
 	"shared/drainproof"
+	"shared/etcdwatch"
 	"shared/generated/clientrpc"
 	"shared/grpckeepalive"
 	"shared/grpcstats"
@@ -248,7 +249,7 @@ func serve(ctx context.Context, c Config, nodeType base.ENodeType, register func
 			_ = httpServer.Shutdown(stop)
 		}()
 	}
-	etcd, err = clientv3.New(clientv3.Config{Endpoints: c.Etcd.Hosts, DialTimeout: 3 * time.Second})
+	etcd, err = clientv3.New(etcdwatch.WithFailover(clientv3.Config{Endpoints: c.Etcd.Hosts, DialTimeout: 3 * time.Second}))
 	if err != nil {
 		return err
 	}

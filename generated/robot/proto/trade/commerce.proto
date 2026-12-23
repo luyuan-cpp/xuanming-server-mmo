@@ -413,6 +413,9 @@ message SellerCreditView {
   uint32 star_rating_tenths = 15;   // [10, 50] => 1.0★ ~ 5.0★
   uint32 positive_rate_bps = 16;    // [0, 10000] 万分比好评率
   string risk_tier = 17;            // restricted / new_or_transferred / standard / trusted
+  // 本人现在最多能同时挂几单,按信用档与轻享卡定(docs/design/jubaozhai-market.md §15.14)。只在查自己时给:
+  // 别人的上限会透露他有没有轻享卡。0 = 不显示。
+  uint32 listing_limit = 18;
 }
 
 message GetSellerCreditRequest {

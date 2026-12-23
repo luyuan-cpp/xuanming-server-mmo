@@ -804,6 +804,22 @@ TEST_F(RoleAdmissionTest, ReadmissionRejectedBeforeSqlConfirmKeepsTheOlderHolder
     EXPECT_EQ(older, identity->generation());
 }
 
+// 取代判定只看当前登记的世代,前提是 SQL 已确认、还没激活的世代不会被更新的入场顶掉:栅栏登记没定案时,换了路由的入场直接拒、
+// 不铸新世代,原来那次照常定案。否则被顶掉的世代没人替它判取代,旧实体又成僵尸(scene-enter-chain-residuals.md §16.5)。
+TEST_F(RoleAdmissionTest, AnotherRouteDuringFenceRegistrationCannotReplaceTheConfirmedGeneration) {
+    delayFence = true;
+    ASSERT_NO_FATAL_FAILURE(Enter());
+    ASSERT_NO_FATAL_FAILURE(CompleteRegister(0));
+    ASSERT_EQ(1u, fenceReads.size());
+    auto changed = Context(); changed.ownerRevision += 1;
+    Admission::RequestEnter(kPlayer, changed);
+    EXPECT_EQ(1u, registers.size()) << "不铸新世代";
+    EXPECT_EQ(1u, rejections);
+    fenceReads[0]();
+    ASSERT_EQ(1u, activated.size());
+    EXPECT_EQ(registers[0].identity().generation(), activated[0].roleAdmissionGeneration);
+}
+
 // 退场只针对被取代的那一份:已按这个或更新的世代复用过的实体、本节点没有的玩家都不动。
 TEST_F(RoleAdmissionTest, RetireLeavesEntityHeldAtTheSupersedingGenerationAlone) {
     AddEntity();

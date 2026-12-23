@@ -6,8 +6,6 @@
 
 #include <boost/date_time/posix_time/posix_time.hpp>
 
-#include "muduo/base/CrossPlatformAdapterFunction.h"
-
 void PrintUTCWithMilliseconds() {
 	uint64_t milliseconds = TimeSystem::NowMillisecondsUTC();
 	boost::posix_time::ptime utc_now = boost::posix_time::microsec_clock::universal_time();
@@ -54,10 +52,11 @@ TEST(TimeUtilTest, CompareLocalAndUTC) {
 	int64_t difference = static_cast<int64_t>(localMilliseconds) - static_cast<int64_t>(utcMilliseconds);
 
 	// 8 hours in milliseconds
-	const uint64_t eightHoursInMilliseconds = 8 * 60 * 60 * 1000;
+	const int64_t eightHoursInMilliseconds = 8 * 60 * 60 * 1000;
 
 	EXPECT_LE(difference, eightHoursInMilliseconds);  // local time should be <= UTC + 8 hours
-	EXPECT_GE(difference, 0);  // local time should be >= UTC time
+	// 两个函数读的都是 UTC，先读的那次可能恰好在毫秒边界前，差 -1 是正常的。
+	EXPECT_GE(difference, -1);
 }
 
 // Compare local time and UTC time (seconds)
@@ -69,10 +68,11 @@ TEST(TimeUtilTest, CompareLocalAndUTCInSeconds) {
 	int64_t difference = static_cast<int64_t>(localSeconds) - static_cast<int64_t>(utcSeconds);
 
 	// 8 hours in seconds
-	const uint64_t eightHoursInSeconds = 8 * 60 * 60;
+	const int64_t eightHoursInSeconds = 8 * 60 * 60;
 
 	EXPECT_LE(difference, eightHoursInSeconds);  // local time should be <= UTC + 8 hours
-	EXPECT_GE(difference, 0);  // local time should be >= UTC time
+	// 两个函数读的都是 UTC，先读的那次可能恰好在秒边界前，差 -1 是正常的。
+	EXPECT_GE(difference, -1);
 }
 
 int main(int argc, char** argv) {

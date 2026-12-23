@@ -16,9 +16,12 @@ import (
 
 const testDueWorkKind = "trade-assetop"
 
-// dueSegmentSQL 是一段到期扫描在录制驱动里看到的语句(已折叠空白)。
-func dueSegmentSQL(attempts, owned string) string {
-	return "SELECT `op_id` FROM " + AssetOpTableName +
+// sqlListCleanupTerminalOps 是不分片、不列分区的清理候选读(零值条件拼出来的那一份),CleanupTerminalOps 发的就是它。
+var sqlListCleanupTerminalOps = cleanupTerminalOpsQuery(workshard.Filter{}, false)
+
+// dueSegmentSQL 是一段到期扫描在录制驱动里看到的语句(已折叠空白)。from 是来源:表名,或表名加本副本负责的分区列表。
+func dueSegmentSQL(from, attempts, owned string) string {
+	return "SELECT `op_id`, `player_id` FROM " + from +
 		" WHERE `status` = ? AND `next_attempt_ms` <= ? AND `lease_until_ms` < ? AND `attempts` " + attempts + " ? AND " + owned +
 		" ORDER BY `next_attempt_ms` ASC, `op_id` ASC LIMIT ?"
 }
@@ -43,10 +46,10 @@ func assertDueArgs(t *testing.T, args []driver.Value, nowMs uint64, shards []uin
 func TestListDueOwnedPutsShardFilterBeforeLimitInBothSegments(t *testing.T) {
 	s := &recovScript{}
 	s.rowsFor = func(query string, _ []driver.Value) ([]string, [][]driver.Value) {
-		if query == dueSegmentSQL("<", "MOD(player_id,64) IN(?,?)") {
-			return []string{"op_id"}, [][]driver.Value{{int64(11)}}
+		if query == dueSegmentSQL(AssetOpTableName, "<", "MOD(player_id,64) IN(?,?)") {
+			return []string{"op_id", "player_id"}, [][]driver.Value{{int64(11), int64(3)}}
 		}
-		return []string{"op_id"}, [][]driver.Value{{int64(12)}}
+		return []string{"op_id", "player_id"}, [][]driver.Value{{int64(12), int64(17)}}
 	}
 	repo := s.repo(t)
 	mine := map[string]bool{workshard.ShardKey(testDueWorkKind, 17): true, workshard.ShardKey(testDueWorkKind, 3): true}
@@ -56,15 +59,15 @@ func TestListDueOwnedPutsShardFilterBeforeLimitInBothSegments(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ListDueOwned: %v", err)
 	}
-	if len(ids) != 2 || ids[0] != 11 || ids[1] != 12 {
-		t.Fatalf("ids = %v,want [11 12](新行在前)", ids)
+	if len(ids) != 2 || ids[0] != (assetop.OpKey{OpID: 11, PlayerID: 3}) || ids[1] != (assetop.OpKey{OpID: 12, PlayerID: 17}) {
+		t.Fatalf("到期行 = %v,want [{11 3} {12 17}](新行在前,回完整主键)", ids)
 	}
 	calls := s.recordedCalls()
 	if len(calls) != 2 {
 		t.Fatalf("第一段不够 limit 时应发两段,录到 %d 条: %+v", len(calls), calls)
 	}
 	for i, attempts := range []string{"<", ">="} {
-		if want := dueSegmentSQL(attempts, "MOD(player_id,64) IN(?,?)"); calls[i].sql != want {
+		if want := dueSegmentSQL(AssetOpTableName, attempts, "MOD(player_id,64) IN(?,?)"); calls[i].sql != want {
 			t.Fatalf("第 %d 段语句 =\n  %s\nwant\n  %s", i+1, calls[i].sql, want)
 		}
 	}
@@ -96,7 +99,7 @@ func TestListDueIsUnshardedListDueOwned(t *testing.T) {
 		if i%2 == 1 {
 			attempts = ">="
 		}
-		if want := dueSegmentSQL(attempts, owned); c.sql != want {
+		if want := dueSegmentSQL(AssetOpTableName, attempts, owned); c.sql != want {
 			t.Fatalf("第 %d 条语句 =\n  %s\nwant\n  %s", i+1, c.sql, want)
 		}
 		assertDueArgs(t, c.args, 7000, nil, 5)
@@ -128,7 +131,7 @@ func TestCleanupTerminalOpsOwnedPutsShardFilterBeforeLimit(t *testing.T) {
 	if len(calls) != 1 {
 		t.Fatalf("候选读回空时只发这一条,录到 %d 条: %+v", len(calls), calls)
 	}
-	want := collapseSpaces(sqlListCleanupTerminalOpsHead + "MOD(player_id,64) IN(?,?)" + sqlListCleanupTerminalOpsTail)
+	want := collapseSpaces("SELECT `op_id`, `player_id` FROM " + AssetOpTableName + sqlListCleanupTerminalOpsWhere + "MOD(player_id,64) IN(?,?)" + sqlListCleanupTerminalOpsTail)
 	if calls[0].sql != want {
 		t.Fatalf("候选读 =\n  %s\nwant\n  %s", calls[0].sql, want)
 	}
@@ -142,12 +145,54 @@ func TestCleanupTerminalOpsOwnedPutsShardFilterBeforeLimit(t *testing.T) {
 			t.Fatalf("候选读第 %d 个实参 = %d,want %d(全部 %v)", i+1, got, w, calls[0].args)
 		}
 	}
-	if cleanupTerminalOpsQuery(workshard.Filter{}) != sqlListCleanupTerminalOps {
-		t.Fatal("零值条件拼出来的必须就是不分片的 sqlListCleanupTerminalOps")
+	if got := cleanupTerminalOpsQuery(workshard.Filter{}, true); got != sqlListCleanupTerminalOps {
+		t.Fatalf("零值条件不分工:表分了区也不列分区,得到\n  %s\nwant\n  %s", got, sqlListCleanupTerminalOps)
 	}
 	for _, other := range []string{testDueWorkKind, "trade-commerce", "trade-receipt-ack"} {
 		if CleanupWorkKind == other {
 			t.Fatalf("清理的类别键与 %q 重名", other)
+		}
+	}
+}
+
+// TestOwnedScansReadOnlyOwnedPartitions:表按 player_id 哈希分区时(ConfigureHashPartitions(true),TiDB 档),到期扫描的两段和清理的候选读
+// 来源都只列本副本负责的分区 —— 分区号 = 片号,而 MOD(player_id,64) IN(…) 自己裁剪不了分区(docs/design/horizontal-scale-logical-db.md §8.7)。
+// 分片条件照留在 WHERE 里;零值条件(不分工)不列分区,读全部。没分区的表(MySQL 档)带 PARTITION 子句会报错,所以默认不带(上面几条用例钉着)。
+func TestOwnedScansReadOnlyOwnedPartitions(t *testing.T) {
+	const from = AssetOpTableName + " PARTITION (p3,p17)"
+	const owned = "MOD(player_id,64) IN(?,?)"
+	mineOf := func(kind string) workshard.Filter {
+		mine := map[string]bool{workshard.ShardKey(kind, 17): true, workshard.ShardKey(kind, 3): true}
+		return workshard.SQLFilter(func(key string) bool { return mine[key] }, kind, "player_id")
+	}
+	s := &recovScript{}
+	captureCleanupDeleted(t)
+	repo := s.repo(t)
+	repo.ConfigureHashPartitions(true)
+
+	if _, err := repo.ListDueOwned(context.Background(), 5000, 4, mineOf(testDueWorkKind)); err != nil {
+		t.Fatalf("ListDueOwned: %v", err)
+	}
+	if _, err := repo.CleanupTerminalOpsOwned(context.Background(), cleanupTestNow, cleanupTestRetention, mineOf(CleanupWorkKind)); err != nil {
+		t.Fatalf("CleanupTerminalOpsOwned: %v", err)
+	}
+	if _, err := repo.ListDue(context.Background(), 5000, 4); err != nil {
+		t.Fatalf("ListDue: %v", err)
+	}
+	want := []string{
+		dueSegmentSQL(from, "<", owned),
+		dueSegmentSQL(from, ">=", owned),
+		collapseSpaces("SELECT `op_id`, `player_id` FROM " + from + sqlListCleanupTerminalOpsWhere + owned + sqlListCleanupTerminalOpsTail),
+		dueSegmentSQL(AssetOpTableName, "<", "1=1"),
+		dueSegmentSQL(AssetOpTableName, ">=", "1=1"),
+	}
+	calls := s.recordedCalls()
+	if len(calls) != len(want) {
+		t.Fatalf("录到 %d 条语句,want %d 条: %+v", len(calls), len(want), calls)
+	}
+	for i, w := range want {
+		if calls[i].sql != w {
+			t.Fatalf("第 %d 条语句 =\n  %s\nwant\n  %s", i+1, calls[i].sql, w)
 		}
 	}
 }

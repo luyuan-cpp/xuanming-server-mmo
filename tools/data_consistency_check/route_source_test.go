@@ -617,13 +617,17 @@ func TestFriendOrphansScanErrorFailsWholeCheck(t *testing.T) {
 	}
 }
 
-// ── checkPlayerHomeZoneVsAccount:玩家数读失败判 fail ──────────────
+// ── checkPlayerHomeZoneVsAccount:账号目录关联读失败判 fail ──────────────
 
-// TestPlayerHomeZoneCountFailureFailsCheck:CountPlayers 读失败判 fail、进程退出 1(2026-10-20 之前报 warn,
-// 其余检查干净时打印 "all checks pass." 并退出 0);失败时不再去数 user_accounts(cfg.db 为 nil 也不能碰到)。
+// TestPlayerHomeZoneCountFailureFailsCheck:全局 SQL 的 account_role 关联读失败判 fail、进程退出 1(2026-10-20 之前报 warn,
+// 其余检查干净时打印 "all checks pass." 并退出 0)。这项检查已改成只读全局 SQL、不再调 CountPlayers;
+// 原先只给 routes 的写法现在走「缺全局句柄」那条 warn,与下面 TestPlayerHomeZoneMissingGlobalHandleAndSQLFailureAreVisible 矛盾,
+// 2026-12-19 改为让 SQL 读失败。
 func TestPlayerHomeZoneCountFailureFailsCheck(t *testing.T) {
-	routes := &fakeRoutes{countErr: errors.New("context deadline exceeded")}
-	r := checkPlayerHomeZoneVsAccount(context.Background(), runConfig{routes: routes})
+	db, _ := openFakeSQL(t, func(string, []any) ([]string, [][]driver.Value, error) {
+		return nil, nil, errors.New("context deadline exceeded")
+	})
+	r := checkPlayerHomeZoneVsAccount(context.Background(), runConfig{accountDBs: []*sql.DB{db}, routes: &fakeRoutes{}})
 
 	if r.Severity != "fail" || r.BadCount != 0 || r.TotalCount != 0 {
 		t.Fatalf("result = %+v, want fail with zero counts", r)

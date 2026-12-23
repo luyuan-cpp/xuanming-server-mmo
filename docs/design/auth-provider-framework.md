@@ -276,7 +276,7 @@ Error semantics (in-band `TipInfoMessage`; the fault column comes from `data/tip
 |---|---|---|
 | Invalid / expired player credential (WeChat 40029 / 40163 …, any QQ `error`, QQ `client_id` mismatch), unknown `auth_type`, password auth failure | `kLoginAccountNotFound` (2000) | no |
 | Channel or our channel config failed (`auth.ErrProviderUnavailable`): network / timeout, non-2xx, body > 64 KiB, unparsable body, WeChat -1 / 40001 / 40013 / 40125 / 40164 / 41002 / 41004 / 45009 / 45011, missing required unionid | `kLoginAuthProviderUnavailable` | yes |
-| Account directory read failed / record corrupt | `kLoginRedisError` / `kLoginDataParseFailed` | yes |
+| Account directory read failed / record corrupt | `kLoginAccountDataLoadFailed`（2029。2026-12-11 修订：原文写的 `kLoginRedisError` / `kLoginDataParseFailed` 已过时，后者已退役，见 [tip-code-axis.md](./tip-code-axis.md) §2.11） | yes |
 | Token issue failed on the HTTP path (the third-party code is already consumed) | `kLoginTokenIssueFailed` | yes |
 
 口令认证不会包装 `ErrProviderUnavailable`：统一回 2000 是防枚举策略（见下文）。成功日志会脱敏 openid（`maskOAuthId`）。

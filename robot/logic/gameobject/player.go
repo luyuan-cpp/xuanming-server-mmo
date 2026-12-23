@@ -29,6 +29,8 @@ type Player struct {
 	skillAckCnt    int
 	skillUsedCnt   int
 	lastSkillError string
+	inCombat       bool // 主角此刻有没有「战斗」行为状态
+	combatExitCnt  int  // 「战斗」状态离开过几次
 
 	sceneReady     chan struct{} // closed when first NotifyEnterScene arrives
 	sceneReadyOnce sync.Once
@@ -301,6 +303,23 @@ func (p *Player) GetSkillStats() (ackCount, usedCount int, lastErr string) {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
 	return p.skillAckCnt, p.skillUsedCnt, p.lastSkillError
+}
+
+// NoteActionStateMask 记下服务端推来的主角行为状态位图(位 i = eActorState(i),0 号位是「战斗」)。
+func (p *Player) NoteActionStateMask(mask uint64) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	inCombat := mask&1 != 0
+	if p.inCombat && !inCombat {
+		p.combatExitCnt++
+	}
+	p.inCombat = inCombat
+}
+
+func (p *Player) GetCombatExitCount() int {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	return p.combatExitCnt
 }
 
 // SetOwnedSkillIDs sets the player's owned skill IDs and signals skills ready.

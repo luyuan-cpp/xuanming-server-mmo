@@ -328,7 +328,14 @@ func (s *Store) BattleReport(ctx context.Context, playerID, battleID uint64) (*b
 	var listed int
 	err := s.DB.QueryRowContext(ctx, "SELECT 1 FROM match_player_battle_report WHERE player_id=? AND battle_id=? LIMIT 1", playerID, battleID).Scan(&listed)
 	if errors.Is(err, sql.ErrNoRows) {
-		if !s.isPublicKnockoutReplayAllowed(ctx, battleID) && !s.isFeaturedRankedReplayAllowed(ctx, battleID) {
+		public, err := s.isPublicKnockoutReplayAllowed(ctx, battleID)
+		if err == nil && !public {
+			public, err = s.isFeaturedRankedReplayAllowed(ctx, battleID)
+		}
+		if err != nil {
+			return nil, err // 查不成不等于没有这份战报,让客户端重试
+		}
+		if !public {
 			return nil, ErrBattleReportNotFound
 		}
 	} else if err != nil {

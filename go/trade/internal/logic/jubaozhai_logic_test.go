@@ -133,12 +133,12 @@ func (s *fakeStore) called(op string) bool {
 	return false
 }
 
-func (s *fakeStore) CountListings(ctx context.Context, q data.ListingQuery) (uint64, error) {
+func (s *fakeStore) CountListings(ctx context.Context, q data.ListingQuery, maxRows uint64) (uint64, error) {
 	if err := s.enter(ctx, "CountListings"); err != nil {
 		return 0, err
 	}
 	s.lastQuery = &q
-	return s.total, nil
+	return min(s.total, maxRows), nil
 }
 
 func (s *fakeStore) QueryListings(ctx context.Context, q data.ListingQuery, offset, limit uint64) ([]*tradepb.TradeListingRecord, error) {
@@ -569,12 +569,13 @@ func TestBrowsePaging(t *testing.T) {
 		page, pageSize                uint32
 		wantPage, wantSize, wantCount uint32
 		wantOffset                    uint64
+		wantTotal                     uint32
 	}{
-		{"默认页长与首页", 45, 0, 0, 1, 20, 3, 0},
-		{"页长超上限钳到 20,页码超末页按末页", 45, 9999, 50, 3, 20, 3, 40},
-		{"客户端显式页长 4", 9, 2, 4, 2, 4, 3, 4},
-		{"空结果", 0, 5, 10, 1, 10, 1, 0},
-		{"页码上限 100", 100000, 500, 20, 100, 20, 5000, 1980},
+		{"默认页长与首页", 45, 0, 0, 1, 20, 3, 0, 45},
+		{"页长超上限钳到 20,页码超末页按末页", 45, 9999, 50, 3, 20, 3, 40, 45},
+		{"客户端显式页长 4", 9, 2, 4, 2, 4, 3, 4, 9},
+		{"空结果", 0, 5, 10, 1, 10, 1, 0, 0},
+		{"页码上限 100:只数翻得到的 2000 条", 100000, 500, 20, 100, 20, 100, 1980, 2000},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -590,7 +591,7 @@ func TestBrowsePaging(t *testing.T) {
 			assert.Equal(t, tc.wantPage, resp.GetPage())
 			assert.Equal(t, tc.wantSize, resp.GetPageSize())
 			assert.Equal(t, tc.wantCount, resp.GetPageCount())
-			assert.Equal(t, uint32(tc.total), resp.GetTotalCount())
+			assert.Equal(t, tc.wantTotal, resp.GetTotalCount())
 			assert.Equal(t, tc.wantOffset, f.store.lastOffset)
 			assert.Equal(t, uint64(tc.wantSize), f.store.lastLimit)
 		})

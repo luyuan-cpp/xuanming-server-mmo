@@ -26,6 +26,8 @@
 // 线程模型:只在 scene loop 线程读写,没有锁。同一名玩家的请求在这条线程上逐条同步执行,首次执行完之前
 // 重发不可能开始,所以不需要「处理中」状态。将来哪个接入方改成等下游再回包(RpcDoneCallback::Adopt),
 // 必须先给账本补上「处理中」状态,否则首次还在等下游时,重发会被当成新操作。
+// 入口的「先读权威再派发」(scene_handler.cpp HoldForReadsBeforeDispatch:组队名单,代工请求另加摊位目录)不在此列:等的是 handler 开始之前的读,
+// handler 自己仍然一口气同步做完。首次还在等读的时候来了重发,两条各自读完再逐条执行,后执行的那条按重放作答。
 
 #include <cstddef>
 #include <cstdint>

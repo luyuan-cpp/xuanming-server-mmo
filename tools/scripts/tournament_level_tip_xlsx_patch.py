@@ -18,11 +18,11 @@ Tip.xlsx 改了,客户端也要照 docs/rules/proto-and-tables.md 第 2 节重�
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 
 import openpyxl
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TIP_XLSX = REPO_ROOT / "data" / "tip" / "Tip.xlsx"
@@ -75,6 +75,7 @@ def group_end(ws) -> int:
 
 
 def patch_tip(dry_run: bool) -> None:
+    loaded = file_digest(TIP_XLSX)
     wb = openpyxl.load_workbook(TIP_XLSX)
     ws = wb.active
     existing = names_by_row(ws)
@@ -95,7 +96,7 @@ def patch_tip(dry_run: bool) -> None:
     for offset, (name, text, _) in enumerate(TIPS):
         ws.cell(insert_at + offset, 1, name)
         ws.cell(insert_at + offset, 2, text)
-    wb.save(TIP_XLSX)
+    save_unless_changed(wb, TIP_XLSX, loaded)
 
     check = openpyxl.load_workbook(TIP_XLSX).active
     after = names_by_row(check)
@@ -104,17 +105,6 @@ def patch_tip(dry_run: bool) -> None:
         if after.get(name) != row or check.cell(row, 2).value != text or check.cell(row, 3).value is not None:
             raise SystemExit(f"Tip.xlsx: read-back mismatch for {name} at row {row}")
     print(f"[OK] Tip.xlsx: {', '.join(name for name, _, _ in TIPS)} appended to {GROUP}")
-
-
-def digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def save_unchanged_since(wb, path: Path, loaded_digest: str) -> None:
-    # 整表写回会抹掉别人在这期间的改动,所以载入后文件变过就什么都不写。
-    if digest(path) != loaded_digest:
-        raise SystemExit(f"{path.name} was changed by another process after this script loaded it; nothing was written, rerun this script")
-    wb.save(path)
 
 
 def last_filled_row(ws) -> int:
@@ -130,7 +120,7 @@ def header_columns(ws, path: Path, need: tuple[str, ...]) -> dict[str, int]:
 
 
 def patch_tip_text(dry_run: bool) -> None:
-    loaded = digest(TIP_TEXT_XLSX)
+    loaded = file_digest(TIP_TEXT_XLSX)
     wb = openpyxl.load_workbook(TIP_TEXT_XLSX)
     ws = wb.worksheets[0]
     cols = header_columns(ws, TIP_TEXT_XLSX, ("tip_name", "en", "comment"))
@@ -156,7 +146,7 @@ def patch_tip_text(dry_run: bool) -> None:
         ws.cell(row + offset, cols["tip_name"], name)
         ws.cell(row + offset, cols["en"], en)
         ws.cell(row + offset, cols["comment"], zh)
-    save_unchanged_since(wb, TIP_TEXT_XLSX, loaded)
+    save_unless_changed(wb, TIP_TEXT_XLSX, loaded)
 
     check = openpyxl.load_workbook(TIP_TEXT_XLSX).worksheets[0]
     for offset, (name, zh, en) in enumerate(todo):
@@ -166,14 +156,15 @@ def patch_tip_text(dry_run: bool) -> None:
     print(f"[OK] {TIP_TEXT_XLSX.name}: translations appended")
 
 
-def patch_ui_text(dry_run: bool) -> None:
+def patch_ui_text(xlsx: Path, module: str, source: str, texts: list[tuple[int, str, str, str]], dry_run: bool) -> None:
+    """往一张 UiText 表末尾追加 texts(永久 ID, 常量名, 中文, 英文);别的赛事补丁脚本也调它(tournament_cheer_closed_text_xlsx_patch.py)。"""
     ledger = json.loads(UI_TEXT_LEDGER.read_text(encoding="utf-8"))["ids"]
     ledger_by_name = {name: int(text_id) for text_id, name in ledger.items()}
     # ID 与常量名在全部 UiText 表里唯一(导表器跨表校验),所以别的表里也不能有。
     taken_ids: dict[int, str] = {}
     taken_names: dict[str, int] = {}
     for path in sorted(LOC_DIR.glob("UiText*.xlsx")):
-        if path == UI_TEXT_XLSX:
+        if path == xlsx:
             continue
         ws = openpyxl.load_workbook(path, read_only=True).worksheets[0]
         for values in ws.iter_rows(min_row=3, max_col=2, values_only=True):
@@ -182,10 +173,10 @@ def patch_ui_text(dry_run: bool) -> None:
             if isinstance(values[1], str) and values[1].strip():
                 taken_names[values[1].strip()] = values[0]
 
-    loaded = digest(UI_TEXT_XLSX)
-    wb = openpyxl.load_workbook(UI_TEXT_XLSX)
+    loaded = file_digest(xlsx)
+    wb = openpyxl.load_workbook(xlsx)
     ws = wb.worksheets[0]
-    cols = header_columns(ws, UI_TEXT_XLSX, ("id", "const_name", "module", "zh_cn", "en", "comment"))
+    cols = header_columns(ws, xlsx, ("id", "const_name", "module", "zh_cn", "en", "comment"))
     by_name: dict[str, int] = {}
     by_id: dict[int, int] = {}
     for r in range(3, ws.max_row + 1):
@@ -194,12 +185,12 @@ def patch_ui_text(dry_run: bool) -> None:
         if isinstance(ws.cell(r, cols["const_name"]).value, str):
             by_name[ws.cell(r, cols["const_name"]).value.strip()] = r
     todo = []
-    for text_id, name, zh, en in UI_TEXTS:
+    for text_id, name, zh, en in texts:
         if name in by_name:
             r = by_name[name]
             got = tuple(ws.cell(r, cols[key]).value for key in ("id", "zh_cn", "en"))
             if got != (text_id, zh, en):
-                raise SystemExit(f"{UI_TEXT_XLSX.name}: {name} already exists as {got!r}; refusing to overwrite")
+                raise SystemExit(f"{xlsx.name}: {name} already exists as {got!r}; refusing to overwrite")
             continue
         if text_id in by_id or text_id in taken_ids or name in taken_names:
             raise SystemExit(f"{name} / id {text_id} is already used by another UiText row; pick the next free id")
@@ -207,25 +198,25 @@ def patch_ui_text(dry_run: bool) -> None:
             raise SystemExit(f"{name} / id {text_id} conflicts with the permanent id ledger {UI_TEXT_LEDGER.name}")
         todo.append((text_id, name, zh, en))
     if not todo:
-        print(f"[ALREADY CURRENT] {UI_TEXT_XLSX.name}: texts present; file unchanged")
+        print(f"[ALREADY CURRENT] {xlsx.name}: texts present; file unchanged")
         return
     row = last_filled_row(ws) + 1
-    print(f"{UI_TEXT_XLSX.name}: appending {[name for _, name, _, _ in todo]} at row {row}")
+    print(f"{xlsx.name}: appending {[name for _, name, _, _ in todo]} at row {row}")
     if dry_run:
-        print(f"[dry-run] {UI_TEXT_XLSX.name} not written")
+        print(f"[dry-run] {xlsx.name} not written")
         return
     for offset, (text_id, name, zh, en) in enumerate(todo):
-        values = {"id": text_id, "const_name": name, "module": UI_TEXT_MODULE, "zh_cn": zh, "en": en, "comment": UI_TEXT_SOURCE}
+        values = {"id": text_id, "const_name": name, "module": module, "zh_cn": zh, "en": en, "comment": source}
         for key, value in values.items():
             ws.cell(row + offset, cols[key], value)
-    save_unchanged_since(wb, UI_TEXT_XLSX, loaded)
+    save_unless_changed(wb, xlsx, loaded)
 
-    check = openpyxl.load_workbook(UI_TEXT_XLSX).worksheets[0]
+    check = openpyxl.load_workbook(xlsx).worksheets[0]
     for offset, (text_id, name, zh, en) in enumerate(todo):
         got = tuple(check.cell(row + offset, cols[key]).value for key in ("id", "const_name", "module", "zh_cn", "en", "comment"))
-        if got != (text_id, name, UI_TEXT_MODULE, zh, en, UI_TEXT_SOURCE):
-            raise SystemExit(f"{UI_TEXT_XLSX.name}: read-back mismatch at row {row + offset}: {got!r}")
-    print(f"[OK] {UI_TEXT_XLSX.name}: texts appended")
+        if got != (text_id, name, module, zh, en, source):
+            raise SystemExit(f"{xlsx.name}: read-back mismatch at row {row + offset}: {got!r}")
+    print(f"[OK] {xlsx.name}: texts appended")
 
 
 def main() -> None:
@@ -234,7 +225,7 @@ def main() -> None:
     args = parser.parse_args()
     patch_tip(args.dry_run)
     patch_tip_text(args.dry_run)
-    patch_ui_text(args.dry_run)
+    patch_ui_text(UI_TEXT_XLSX, UI_TEXT_MODULE, UI_TEXT_SOURCE, UI_TEXTS, args.dry_run)
 
 
 if __name__ == "__main__":

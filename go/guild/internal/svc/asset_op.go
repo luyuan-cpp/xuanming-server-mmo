@@ -177,6 +177,8 @@ type AssetPipeline struct {
 
 	watcher *scenenode.Watcher
 	conns   *scenenode.ConnCache
+	// locator 按 player:{id}:location 找玩家所在的 scene 节点;资产 Caller 与守旗阵抓拍(SceneLocator)共用。构造后只读。
+	locator *scenenode.Locator
 
 	// wake 订阅 scene 发布的落地唤醒(控制集群上的分片频道 assetop:wake:{aw:<player_id % 64>},AttachWorkShards 之后只订本副本负责的片);AssetOp.Wake 关闭时为 nil。构造后只读。
 	wake *assetopwake.Subscriber
@@ -281,9 +283,16 @@ func NewAssetPipeline(c config.AssetOpConf, retryBase time.Duration, playerRedis
 		Loop:          loop,
 		watcher:       watcher,
 		conns:         conns,
+		locator:       locator,
 		wake:          wake,
 		maintenanceOn: loopCfg.AuditInterval > 0 || loopCfg.AbandonAfter > 0,
 	}, nil
+}
+
+// SceneLocator 返回资产通道的 scene 定位件:帮战守旗阵登记经它把抓拍发到玩家所在的 scene 节点(GarrisonSnapshots),
+// 不另起一套 etcd 节点镜像。镜像在 Start 之后才完成首次同步,之前定位一律回 scenenode.ErrNodeUnknown(调用方稍后重试)。
+func (p *AssetPipeline) SceneLocator() *scenenode.Locator {
+	return p.locator
 }
 
 // AttachMaintenanceLeader 给"日对账 + 自动放弃"(Loop.RunMaintenance,设计 §6.2 / §6.3)接上选主:全体副本竞选

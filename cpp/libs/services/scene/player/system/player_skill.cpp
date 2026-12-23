@@ -183,6 +183,7 @@ namespace
 	}
 
 	// 战斗 / 结算在途、跨 zone 冻结、交接已发起、退出在途或无归属围栏:技能等级是持久化数据,这些窗口里不写。
+	// 可写回 kSuccess,否则回 kSkillUpgradeBusy。
 	uint32_t CheckSkillWritable(entt::entity player)
 	{
 		if (PlayerBattleSystem::IsInBattle(player))
@@ -193,9 +194,10 @@ namespace
 		{
 			return kSkillUpgradeBusy;
 		}
-		return 0;
+		return kSuccess;
 	}
 
+	// 回的是 stop_tip_id 的取值:没有停止原因时为 0(协议约定「按请求次数全部修成为 0」),不是成功码。
 	uint32_t StopTipOf(classskill::UpgradeStop stop)
 	{
 		switch (stop)
@@ -930,7 +932,9 @@ uint32_t PlayerSkillSystem::BuildSkillBookAt(entt::entity player, uint64_t nowUn
 		}
 	}
 
-	const uint32_t busyTip = CheckSkillWritable(player);
+	// 目录的 busyTip 按 upgrade_block_tip_id 的约定以 0 表示不阻挡,可写(kSuccess)时传 0
+	const uint32_t writableTip = CheckSkillWritable(player);
+	const uint32_t busyTip = writableTip == kSuccess ? 0 : writableTip;
 	SupportEffectSummary support;
 	PlayerSupportEffectSystem::Build(player, support);
 	const bool craftGateEnabled = PlayerCraftSystem::IsCraftUnlockGateEnabled();
@@ -1000,14 +1004,14 @@ void PlayerSkillSystem::UpgradeSkill(entt::entity player, const UpgradeSkillRequ
 	response.Clear();
 	// 每个出口都回一份处理之后的完整技能书:客户端整体替换,不在本地推算等级与余额
 	const auto finish = [&](uint32_t errorTip) {
-		if (errorTip != 0)
+		if (errorTip != kSuccess)
 		{
 			response.mutable_error_message()->set_id(errorTip);
 		}
 		if (const auto bookErr = BuildSkillBook(player, *response.mutable_state()); bookErr != kSuccess)
 		{
 			response.clear_state();
-			if (errorTip == 0)
+			if (errorTip == kSuccess)
 			{
 				response.mutable_error_message()->set_id(bookErr);
 			}
@@ -1047,7 +1051,7 @@ void PlayerSkillSystem::UpgradeSkill(entt::entity player, const UpgradeSkillRequ
 		finish(kSkillNotInClass);
 		return;
 	}
-	if (const auto busyTip = CheckSkillWritable(player); busyTip != 0)
+	if (const auto busyTip = CheckSkillWritable(player); busyTip != kSuccess)
 	{
 		finish(busyTip);
 		return;
@@ -1121,7 +1125,7 @@ void PlayerSkillSystem::UpgradeSkill(entt::entity player, const UpgradeSkillRequ
 	// 主动技能的重数也改变辅助基础预览；同一次修习同步刷新属性来源，避免常驻面板持有旧预览。
 	PlayerLifecycleSystem::RequestKeyProgressSave(player, "skill_upgraded");
 	PlayerAttributeSystem::PushPanel(player);
-	finish(0);
+	finish(kSuccess);
 }
 
 void PlayerSkillSystem::FillBattleSnapshot(entt::entity player, BattlePlayerSnapshot &snapshot)
@@ -1308,14 +1312,14 @@ void PlayerSkillSystem::SaveLoadout(entt::entity player, const SaveSkillLoadoutR
 	response.set_request_id(request.request_id());
 
 	const auto finish = [&](uint32_t errorTip) {
-		if (errorTip != 0)
+		if (errorTip != kSuccess)
 		{
 			response.mutable_error_message()->set_id(errorTip);
 		}
 		if (const auto bookErr = BuildSkillBook(player, *response.mutable_state()); bookErr != kSuccess)
 		{
 			response.clear_state();
-			if (errorTip == 0)
+			if (errorTip == kSuccess)
 			{
 				response.mutable_error_message()->set_id(bookErr);
 			}
@@ -1350,11 +1354,11 @@ void PlayerSkillSystem::SaveLoadout(entt::entity player, const SaveSkillLoadoutR
 			return;
 		}
 		response.set_replayed(true);
-		finish(0);
+		finish(kSuccess);
 		return;
 	}
 
-	if (const auto busyTip = CheckSkillWritable(player); busyTip != 0)
+	if (const auto busyTip = CheckSkillWritable(player); busyTip != kSuccess)
 	{
 		finish(busyTip);
 		return;
@@ -1485,7 +1489,7 @@ void PlayerSkillSystem::SaveLoadout(entt::entity player, const SaveSkillLoadoutR
 			 << " openings=" << openingIds.size()
 			 << " attr_updated=" << request.update_attribute_allocation()
 			 << " version=" << list.loadout_state_version();
-	finish(0);
+	finish(kSuccess);
 }
 
 void PlayerSkillSystem::SwitchLoadout(entt::entity player, const SwitchSkillLoadoutRequest &request,
@@ -1495,14 +1499,14 @@ void PlayerSkillSystem::SwitchLoadout(entt::entity player, const SwitchSkillLoad
 	response.set_request_id(request.request_id());
 
 	const auto finish = [&](uint32_t errorTip) {
-		if (errorTip != 0)
+		if (errorTip != kSuccess)
 		{
 			response.mutable_error_message()->set_id(errorTip);
 		}
 		if (const auto bookErr = BuildSkillBook(player, *response.mutable_state()); bookErr != kSuccess)
 		{
 			response.clear_state();
-			if (errorTip == 0)
+			if (errorTip == kSuccess)
 			{
 				response.mutable_error_message()->set_id(bookErr);
 			}
@@ -1542,7 +1546,7 @@ void PlayerSkillSystem::SwitchLoadout(entt::entity player, const SwitchSkillLoad
 			return;
 		}
 		response.set_replayed(true);
-		finish(0);
+		finish(kSuccess);
 		return;
 	}
 
@@ -1552,7 +1556,7 @@ void PlayerSkillSystem::SwitchLoadout(entt::entity player, const SwitchSkillLoad
 		finish(kSkillLoadoutSchemeInvalid);
 		return;
 	}
-	if (const auto busyTip = CheckSkillWritable(player); busyTip != 0)
+	if (const auto busyTip = CheckSkillWritable(player); busyTip != kSuccess)
 	{
 		finish(busyTip);
 		return;
@@ -1590,7 +1594,7 @@ void PlayerSkillSystem::SwitchLoadout(entt::entity player, const SwitchSkillLoad
 			 << " scheme_id=" << request.scheme_id()
 			 << " skip_attr_sync=" << request.skip_attribute_sync()
 			 << " version=" << list.loadout_state_version();
-	finish(0);
+	finish(kSuccess);
 }
 
 void PlayerSkillSystem::RentLoadoutSlots(entt::entity player, const RentSkillLoadoutSlotsRequest &request,
@@ -1661,7 +1665,7 @@ void PlayerSkillSystem::RentLoadoutSlotsAt(entt::entity player, const RentSkillL
 	}
 
 	// 2. 可写闸（战斗中/冻结/交接/退出拒绝）。
-	if (const auto busyTip = CheckSkillWritable(player); busyTip != 0)
+	if (const auto busyTip = CheckSkillWritable(player); busyTip != kSuccess)
 	{
 		finish(busyTip);
 		return;

@@ -120,6 +120,7 @@
 | **`player_inbox_audit`**（`:118`） | `PK(shard,player_id,domain,seq,action)` | `payload MEDIUMBLOB`（GM 载荷 ≤1 KiB）、`reason`、`peer_addr` | 🔴 永久保留（仅 GM 处置/作废触发，低频） | 低频合规审计表，可保留或按年冷归档 |
 | `player_inbox_stream`（`:34`） | `PK(shard,player_id,domain)` + 1 索引 | 无大列（9 个标量列） | 🟢 每玩家最多 3 行（3 个域），删角时 `RolePurge` 删 | 固定 ~300 B/人，无膨胀风险 |
 | `player_inbox_gift_refund`（`:96`） | `PK(shard,sender_player_id,gift_id)` + 1 索引 | `reason` | ✅ 事务发件箱，投递成功即删（`gift_refund.go:263`） | 正常为 0 行，无膨胀风险 |
+| `player_inbox_gift_ledger`（`:112`，2026-12-21） | `PK(shard,sender_player_id,gift_id)` + 1 索引 | 无大列（`revoke_reason` ≤ 256 B） | 永久保留（付费记录，渠道拒付撤回要按送礼方查） | 每名送礼方每周至多 5 行，暂不处理 |
 
 ### 4.5 其他全部业务库与基础表完整清单（175 张表全量逐域审核）
 
@@ -194,7 +195,7 @@
 | 🔴 **高危无限涨（每局/每操作写大载荷）** | **`match_battle_settlement_source`**（`:366`） | 2 | `settlement_proto MEDIUMBLOB`（**与 `player_inbox_item` 存同一份 1.5~16 KiB 战斗结算！**每局每人 1 行） | 🔴 **永不清理** | 投递并终结超 7~30 天后删行或置空 `settlement_proto`（否则每局结算在 `match` 和 `inbox` 两库各存 1 份永久副本！） |
 | 🔴 **高危无限涨** | **`match_battle_completion`**（`:343`） | 1 | `raw_payload MEDIUMBLOB`（**整局终局原件，上限 960 KiB**，每局 1 行） | 🔴 **永不清理** | 终局完成并结算确认超 30 天后置空 `raw_payload` 或冷归档（预计每活跃玩家 1 年 5~15 MiB） |
 | 🔴 **高危无限涨** | **`match_formation`**（`:210`） | 2 | `create_request`、`members`、`ranked/tournament/duel_context` 等 14 个 BLOB/string 列，每局 1 行 | 🔴 **永不清理** | 终局超 30 天清理或归档 |
-| 🔴 **高危无限涨** | **`match_ranked_battle`**（`:562`）、`match_rating_applied`（`:273`）、`match_grudge_applied`（`:929`） | 0~1 | 每场排位/江湖局 1~2 行（`match_ranked_battle` 含 `summary` BLOB） | 🔴 仅删角清 `ranked_battle`，其余永不清 | 排位对局历史保留近 1~2 赛季；去重标记按 `battle_id` 30~90 天清理 |
+| 🔴 **高危无限涨** | **`match_ranked_battle`**（`:562`）、`match_rating_applied`（`:273`）、`match_grudge_applied`（`:929`） | 0~1 | 每场排位/江湖局 1~2 行（`match_ranked_battle` 含 `summary` BLOB） | 🔴 仅删角清 `ranked_battle`，其余永不清（2026-12-22 修订：`ranked_battle` 已补清理，本人打新的一局时删他 30 天前的；另两张逐张判过不清，见 §9.2） | 排位对局历史保留近 1~2 赛季；去重标记按 `battle_id` 30~90 天清理 |
 | 🔴 **中危无限涨（请求/意图收据）** | `match_join_intent`（`:130`）、`match_direct_intent`（`:149`）、`match_challenge_invitation`（`:172`）、`match_jianghu_duel_invitation`（`:836`）、`team_action_receipt`（`team:85`）、`team_launch`（`team:129`，4 索引）、`team_launch_role`（`team:160`） | 0~4 | 每次匹配、组队操作、发战书、发起副本各写 1 行（含 `payload`/`result` BLOB） | 🔴 **全部无过期清理**（`join_intent`/`team_action_receipt` 仅删角才清） | **强烈建议**：全族加 7~30 天终态清理（或 TiDB TTL） |
 | 🔴 **中危无限涨（排位/锦标赛按赛季累积）** | `match_ranked_season`、`match_ranked_player_season`、`match_ranked_reward`、`match_ranked_rivalry`、`match_ranked_featured_build`、`match_tournament_*`（9 表） | 0~3 | 每赛季每人/每战队若干行，按赛季线性累加 | 🔴 无跨赛季归档清理 | 每年 4~6 赛季体量可控（约 20~50 KiB/人/年），建议按赛季冷归档 |
 | ⚠️ 有上限/有清理（安全可控） | `match_battle_report` / `match_player_battle_report`（100 局上限）；`match_battle_script`（10 份/人，`battlescriptlogic.go:23`）& `match_battle_script_review`（✅ **180 天清理**，`battle_script.go:447`）；`match_grudge_relation`（50 仇人）& `match_grudge_log`（20 条/仇人 = 1000 行上限，`jianghu_grudge.go:16-17`）；`match_tactical_puzzle` / `clear`；`match_trial_challenge_card`（✅ 过期删）；`match_spectator_intent`（✅ 删）；`team_invite_index` / `team_application_index`（✅ 清理）；`match_role_occupancy`（✅ 离局删） | 0~3 | 剧本+恩怨合计满数据约 ~220 KiB/人 | ✅/⚠️ 有界 | 审核：恩怨日志 `50 × 20 = 1000` 行可按需缩至 `30 × 10 = 300` 行 |
@@ -208,17 +209,17 @@
 | `trade_listing`（`:30`） | 3 | 🔴 无清理（聚宝斋寄售，低频但永久留存） | 终态超 90~180 天归档 |
 | `trade_asset_op`（`:108`） | 4 | 🟠 有 30 天终态清理（`asset_op_repo.go:1318`），但 **`AssetOp.CleanupEnabled` 默认 `false`**（`trade/config.go:293`）！ | **上线必须显式打开 `CleanupEnabled: true`** |
 | `trade_favorite`（`:61`） | 1 | ⚠️ 每人上限 **100 条**（`trade/config.go:513`），取消/删角即删 | ~10 KiB/人，安全 |
-| `trade_seller_completed_order` / `review` / `violation` | 2 | 🔴 永久保留（信誉与纠纷追溯） | 每单 ~200~400 B，按需按年冷归档 |
-| `trade_seller_credit` / `trade_player_op_seq` / `trade_commerce_guard` | 0 | 🟢 固定 1~2 行/人（或单笔守卫） | < 1 KiB/人（`guard` 建议随结案清理） |
+| `trade_seller_review` / `violation` | 2 | 🔴 永久保留（信誉与纠纷追溯）；角色过户、删除时抹掉评价里买家的账号、IP、设备、评语 | 每单 ~200~400 B，按需按年冷归档。2026-12-22：`trade_seller_completed_order` 删了（成交数随合同结案同笔提交，不用去重表） |
+| `trade_seller_credit` / `trade_player_op_seq` / `trade_commerce_guard` | 0 | 🟢 固定 1 行/人（或单笔守卫）；2026-12-22 起信用一名角色一行、删角时删，最多记 8 台常用设备与 32 个常用网段 | 约 1 KiB/人（`guard` 建议随结案清理） |
 
 #### 4.5.7 帮会服务 `mmorpg_guild`（29 表，[guild_db.proto](../../proto/guild/guild_db.proto)）
 
 | 风险级别 | 表名清单 | 索引数 | 清理机制（出处） | 审核建议 |
 |---|---|---:|---|---|
 | 🟠 默认关闭清理 | `guild_asset_op`（4 索引）、`guild_daily_counter`（1 索引）、`guild_client_request`（1 索引） | 1~4 | 🟠 均已实现 30 天清理（`asset_store.go:355,383,1501`），但 **`AssetOp.CleanupEnabled` 默认 `false`**（`guild/config.go:325`）！ | **上线必须打开 `CleanupEnabled: true`** |
-| ✅ 已有清理/有上限 | `guild`、`guild_member`、`guild_application`（72h 过期清）、`guild_activity_progress`（清旧期）、`guild_trial_battle`、`guild_trial_reward_owed`、`guild_name_hold`（7 天）、`guild_war_bounty`（`PurgeTerminalBounties`）、`guild_jianghu_grudge_record`（20 条/帮上限） | 0~5 | ✅/⚠️ 已有清理或严格上限 | 正常 |
-| 🔴 无清理（随开局/周次增长） | **`guild_trial_lobby`**（含 `view/original/consent_proto` 3 个 BLOB）、`guild_trial_lobby_slot`、`guild_trial_launch`（含 4 个 BLOB）、`guild_trial_launch_role`、**`guild_war_battle`**（含 `summary_payload` BLOB + 3 索引）、`guild_war_feud`、`guild_war_weekly_progress`、`guild_war_rivalry`、`guild_war_credit_owed`、`guild_emblem_refund_owed`、`guild_jianghu_grudge_applied`、`guild_jianghu_rival_summary` | 0~3 | 🔴 全部 `NO_DELETE_ANYWHERE` | `trial_lobby/launch` 与 `war_battle/feud` 为按场次增长表，**建议补 30~90 天终态清理** |
-| 🟢 固定小表 | `guild_player_state`、`guild_player_op_seq`、`guild_war_leyline`、`guild_war_garrison`（含驻防快照）、`guild_war_player_state` | 0~1 | 🟢 每人/每帮固定 0~1 行 | 安全 |
+| ✅ 已有清理/有上限 | `guild`、`guild_member`、`guild_application`（72h 过期清）、`guild_activity_progress`（写出新一期时清 8 天没人写过的旧期，`activity_repo.go` 的 `deleteExpiredActivityProgress`；2026-12-22 才有，原先这里写的「清旧期」不对）、历练的 `guild_trial_lobby` / `guild_trial_launch` / `guild_trial_launch_role` / `guild_trial_battle`（打完 101 天后以大厅为单位整组清，`trial_lobby_sql.go` 的 `PurgeEndedTrials`；2026-12-22 才有）、`guild_war_battle` 与 `guild_jianghu_grudge_applied`（同样 101 天，`settled_retention.go`；2026-12-22 才有）、`guild_war_weekly_progress`（开新一周时删本帮往周的；2026-12-22 才有）、`guild_war_rivalry`（一对帮会一行，换周重置；2026-12-22 前是一周一行）、`guild_trial_reward_owed`、`guild_war_credit_owed`、`guild_emblem_refund_owed`（发完就删）、`guild_name_hold`（7 天）、`guild_war_bounty`（`PurgeTerminalBounties`）、`guild_jianghu_grudge_record`（20 条/帮上限） | 0~5 | ✅/⚠️ 已有清理或严格上限 | 正常 |
+| ⚪ 不清（2026-12-22 逐张判过） | `guild_war_feud`、`guild_jianghu_rival_summary` | 0~2 | 没有清理 | 前者一帮一天至多发一封，一行几百字节；后者是两帮历来的胜负，恩怨墙要显示，按对手数有界。读都不随历史涨。原来这一行列着 12 张「全部无清理」，其余 10 张已补上保留期，或者本来就清（移到上一行），或者每人固定一行（移到下一行）。为什么是 101 天、为什么历练要整组清，见[横向扩展设计](horizontal-scale-logical-db.md) §8.7「只增不减的表要有保留期」 |
+| 🟢 固定小表 | `guild_player_state`、`guild_player_op_seq`、`guild_trial_lobby_slot`、`guild_war_leyline`、`guild_war_garrison`（含驻防快照）、`guild_war_player_state` | 0~1 | 🟢 每人/每帮固定 0~1 行 | 安全 |
 
 #### 4.5.8 聊天服务 `mmorpg_chat`（9 表，[schema.go](../../go/chat/internal/authority/schema.go)）
 
@@ -233,7 +234,7 @@
 |---|---|---|---|
 | **排行榜（9 表）** | `rank_board`、`rank_board_shard`、`rank_score`（仅删角清）、`rank_input_receipt`、`rank_settlement`、`rank_snapshot`、`rank_mail_reward`、`rank_mutation`、`rank_removed_entry` | 🔴 **跨期无清理**（每次开新榜/新周期都会新增整批 `rank_score`/`rank_input_receipt`/`rank_mutation`/`rank_snapshot`） | `rank_input_receipt` 与 `rank_mutation` 随每次刷分持续增长；建议对已结算超过 90 天的旧期次整批归档/清理 |
 | **支付（4 表）** | `payment_intent`、`payment_spend`、`payment_txn`、`payment_channel_cursor` | 🔴 永久保留（金融/税务/对账合规必需，单人行数极少） | 合规要求保留，无需删除，按年冷归档即可 |
-| **共享治理（5 表）** | `db_move_sentinel`、`owner_record`、`owner_instance_lease`、`owner_transition_log`、`role_fence` | 🟢 运维/角色级低频元数据（`owner_transition_log` 可按 90 天清理） | 全服总量极小 |
+| **共享治理（5 表）** | `db_move_sentinel`、`owner_record`、`owner_instance_lease`、`owner_transition_log`、`role_fence` | 🟢 运维/角色级低频元数据（`owner_transition_log` 每次归属切换写一行，不是低频；2026-12-22 起 TiDB 上由 TTL 保留 90 天） | 全服总量极小 |
 
 ---
 
@@ -247,7 +248,7 @@
 | **P0-2** | **`BagAllData.ItemEntry` 装备双重序列化**<br>`bag_marshal.cpp:72-94` 写完 `entry.instance(15)` 后又把 `item_uuid/config_id/stack_size/acquire_seq/equip` 重复写进外层字段，白废 **47% 背包体积**。 | 删除 `ItemToEntry` 对字段 `1/2/3/13/14` 的冗余写入（只写 `pos=4`、`bag_type=5`、`instance=15`）；`ItemFromEntry` 保留旧分支或上线前直接要求 `has_instance()`；同步核查 Go 导出/校验工具是否还有读外层投影的读者。 | 满背包 **73.4 KiB → ~38.6 KiB（-47%）**；硬顶 **155 KiB → ~81 KiB**；`PlayerLastPersistedSnapshotComp` 内存立减 ~115 KiB | **漏洞**：若有 Go 侧工具（如 `debug_fetch`、GM 导包、交易检查）仍在读 `ItemEntry.config_id/equip` 而不读 `entry.instance`，删除外层会导致它们读出 0 → 改前必须全局 grep `\.GetItemUuid\|\.GetConfigId\|\.GetEquip\|\.item_uuid\|\.config_id` 清查全部读者！ | `[ ]` |
 | **P0-3** | **`player_inbox_item` 终态永久留 16 KiB 载荷**<br>`player_inbox.yaml:134` 明文不清理，每局战斗结算永存 1.5~16 KiB，1 年 3,000 局即 4.5~10 MiB/人无限涨。 | 保留收据行与 `(shard,player_id,producer_kind,request_id)` 唯一键及 `content_sha256`（守住 IB-2/IB-9），新增后台分片任务：对 `state ∈ {APPLIED, REJECTED, VOIDED}` 且 `updated_ms < now - 14d` 的行执行 **`UPDATE SET payload = ''`**（置空大载荷，保留 ~120 B 永久幂等收据）。 | 收件箱长期盘量 **直降 90%+**（从 4.5~10 MiB/年降至 ~350 KiB/年） | **漏洞**：若对账/人工排查需要核验 `sha256(msg_type‖issued_at_ms‖payload) == content_sha256`，置空 `payload` 后重投仍可按 `content_sha256` 比对（IB-2/IB-9 完好），但无法从 `inbox` 反查原始掉落明细 → 保留期设 **14~30 天**（覆盖客服客诉窗口），历史明细走 `transaction_log` 冷存。 | `[ ]` |
 | **P0-4** | **`player_snapshot` 进退场 100% 抽样 × 30 天**<br>`game_config.yaml:55-58` `login_enabled=true` + `logout_enabled=true` + `sample_per_mille=1000`，且跨 scene 切图也触发，占全库盘量近一半（~37.7 MiB RF3/人）。 | ① 先完成 P0-1/P0-2 使单份快照从 333 KiB 降到 ~96 KiB；<br>② 默认关闭 `login_enabled: false`，且跨节点切图不打 `SNAPSHOT_LOGOUT`（只在真正断线/下线或每 24 小时首登打 1 份）；<br>③ `data` 列入库前 Zstd 压缩 + 保留期按规模缩至 **7~14 天**（超期转 OSS）。 | 快照盘量与 Kafka 带宽 **直降 85%~95%**（从 37.7 MiB → ~2~4 MiB RF3/人） | **漏洞**：关闭 `login_enabled` 后，若玩家在单次长会话中崩溃且尚未下线，当天缺少会话起点快照 → 保留「每日首次进场 1 份」或「离场 1 份 + 交易/GM 前按需快照」，仍满足单人回档需求。 | `[ ]` |
-| **P0-5** | **【本次全表盘点新挖出】外围永久累积黑洞 + 清理开关默认关闭**<br>① `match_battle_settlement_source`（每局又存一遍 1.5~16 KiB 结算！）/`match_battle_completion`（960 KiB 原件）/`match_formation`/`mail_asset_op`/`trade_commerce`（8 索引）/`match_*_intent`/`team_*`/`guild_trial_*`/`guild_war_battle` 均无清理；<br>② `friend`/`mail` 清理默认 `report_only`，`guild`/`trade` 清理默认 `CleanupEnabled=false`。 | ① 生产 K8s/Helm 模板强制开启 `friend/mail` `Sweep.Mode=delete` 及 `guild/trade` `CleanupEnabled=true`（并在开服门禁脚本断言）；<br>② `match_battle_settlement_source`（已确认投递入箱超 14 天）、`match_battle_completion`（超 30 天置空 `raw_payload`）、`match_formation`、`match_*_intent`、`team_action_receipt`/`team_launch` 补齐终态清理或 TiDB TTL；<br>③ `mail_asset_op` 对齐 `guild`/`trade` 补齐 30 天 `CleanupTerminalOps`；`trade_commerce` 终态超 90 天归档冷表。 | 堵住 **5~20 MiB/人/年** 的跨库隐形暴涨漏洞，避免上线半年后 `mmorpg_match` / `mmorpg_mail` / `mmorpg_trade` 依次爆盘 | **漏洞**：清理 `match_battle_settlement_source` 必须限定 `dispatch_state = 已确认入箱/终结` 且超过安全期（14~30 天），严禁误删在途补投行；`mail_asset_op` 绝不删 `PENDING` / `MANUAL` 行。 | `[ ]` |
+| **P0-5** | **【本次全表盘点新挖出】外围永久累积黑洞 + 清理开关默认关闭**<br>① `match_battle_settlement_source`（每局又存一遍 1.5~16 KiB 结算！）/`match_battle_completion`（960 KiB 原件）/`match_formation`/`mail_asset_op`/`trade_commerce`（8 索引）/`match_*_intent`/`team_*`/`guild_trial_*`/`guild_war_battle` 均无清理（2026-12-22：`guild_*` 的已补上，见 §4.5.7）；<br>② `friend`/`mail` 清理默认 `report_only`，`guild`/`trade` 清理默认 `CleanupEnabled=false`。 | ① 生产 K8s/Helm 模板强制开启 `friend/mail` `Sweep.Mode=delete` 及 `guild/trade` `CleanupEnabled=true`（并在开服门禁脚本断言）；<br>② `match_battle_settlement_source`（已确认投递入箱超 14 天）、`match_battle_completion`（超 30 天置空 `raw_payload`）、`match_formation`、`match_*_intent`、`team_action_receipt`/`team_launch` 补齐终态清理或 TiDB TTL；<br>③ `mail_asset_op` 对齐 `guild`/`trade` 补齐 30 天 `CleanupTerminalOps`；`trade_commerce` 终态超 90 天归档冷表。 | 堵住 **5~20 MiB/人/年** 的跨库隐形暴涨漏洞，避免上线半年后 `mmorpg_match` / `mmorpg_mail` / `mmorpg_trade` 依次爆盘 | **漏洞**：清理 `match_battle_settlement_source` 必须限定 `dispatch_state = 已确认入箱/终结` 且超过安全期（14~30 天），严禁误删在途补投行；`mail_asset_op` 绝不删 `PENDING` / `MANUAL` 行。 | `[ ]` |
 
 ### 5.2 P1 上限收紧与结构优化项（消除理论打爆单行/单库风险）
 
@@ -297,6 +298,13 @@
 - **为什么能缩**：窗口内每个已记账 seq 留一条回执（32 字节请求摘要 + 关联号），W 直接决定账本在存档里的体积上限。单玩家最坏约 310 KB → 约 78 KB。正确性只要求「同一时刻还没定论的 seq 跨度」落在窗口里：MaxSpan 128 + MaxPending 16 远小于 256，余量是 127 次看不见的终结（W − MaxSpan − 1）。
 - **代价**：GM 回收能拿到的到账证据上限变成每名玩家 768 条指令（3 条入账流 × 256），更早的指令走 needs_review 人工核。
 - **旧数据**：旧 1024 位的账本按新上限 fail-closed 拒收，所以要全量清档（§7.8）。
+- **为什么停在 256、不再缩到 128**（2026-12-18 定）：回执是现在存档和在线内存里最大的一块，实时数据、已提交快照、已确认字节三处各有一份；按 §9.6 的估算，重度玩家的在线内存约一半是它。再缩一半，重度玩家每人大约再省 25 KiB 存档、175 KiB 在线内存（估算）。不缩，理由按分量排：
+  - **容错余量减半**。窗口的一半留给「scene 从没见过就被终结的号」（人工终结、180 天自动放弃），累计不超过这一半时新号才不会撞跳号上限（`go/shared/assetop/types.go` `DefaultLimits` 的注释）。256 时能容 127 个，128 时只剩 63 个；超了这条流要换纪元才能继续用。
+  - **取证深度减半**。GM 回收能自动取证的入账指令从每人 768 条降到 384 条，更早的只能人工核。
+  - **未决跨度减半**。一笔指令卡住没定论时，同一玩家同一条流上还能继续发的新指令从 128 笔降到 64 笔（`MaxSpan` 取窗口的一半）。
+  - **省下的量和在线人数成正比**。个人游戏的规模下，1000 个重度玩家同时在线也只省约 175 MiB。
+  - 以后要缩：C++ `kAssetOpWindowBits` 与 Go `WindowBits` 同改（`MaxSpan`、`MaxSeqJump` 由它算出），[资产通道设计](./guild-phase2/04-asset-channel.md) §4.4 / §4.29 的窗口证明按新值重核，旧账本按新上限拒收所以要再清一次档，Java 版同步。
+- **比缩窗口更彻底、这次没做的办法**：让发指令的一方按流报「这个号以下都已定论」，scene 据此丢掉已定论的回执，只留位图（每条流 64 字节）。现在的协议里没有这样的水位，只有逐笔的托管回执确认（`RPCAckReceipt`）；§5.1 P0-1 ② 写的 `ack_watermark` 并不存在。加它要改资产通道的跨服务协议和窗口证明，还要保住 GM 回收的取证，是单独的一项设计，不是改常数。
 
 ### 7.2 背包条目去投影（B2）
 
@@ -347,7 +355,7 @@
 
 ### 7.7 可水平扩展的清理范式（本批反复用到的做法）
 
-1. **每个副本各跑一份幂等的分批清理，按片分工**：片号 = 业务实体 id 对 64 取模（id 由发号器打散，取模均匀），片按 HRW 分给各副本（Go 共享包 `workshard` / `shardowner`、match 的 `WorkShardFilter`）。加副本就分走片，总吞吐随副本数增长；成员表短暂不一致时两个副本清同一片，只是各改各的行。
+1. **每个副本各跑一份幂等的分批清理，按片分工**：片号 = 业务实体 id 对 64 取模（id 由发号器打散，取模均匀），片按 HRW 分给各副本（Go 共享包 `workshard` / `shardowner`、match 的 `WorkShardScan`，2026-12-13 前叫 `WorkShardFilter`）。加副本就分走片，总吞吐随副本数增长；成员表短暂不一致时两个副本清同一片，只是各改各的行。
 2. **片条件放在 `LIMIT` 之前，尽量落在扫描索引的列上**：别的副本的行在索引上就被筛掉、不回表。例如邮件资产指令按 `player_id` 分片（候选读的索引带着它），而不是按 `mail_id`。
 3. **每条写都带原条件复核**：按主键改 / 删时重复候选条件，两个副本撞上同一行，后到的改 0 行。不加行锁读候选。
 4. **翻页用游标，不每轮从头取前 N 条**：TiDB 删掉或改走的索引项在 GC 之前仍留在区间前端，从头读要先跨过它们。
@@ -365,6 +373,7 @@ B1、B2 让旧存档按新格式 fail-closed，所以要全清：MySQL 全部逻
 - 背包上限：仓库是 200 格，所以存档里背包条目的上限是 511 条，不是正文估的数；P1-6 的「511 → 361」按这个口径理解。
 - P0-5 ② 说 guild / trade 清理默认 `CleanupEnabled = false`：不对。`go/guild/etc/guild.yaml` 与 `go/trade/etc/trade.yaml` 已写 `CleanupEnabled: true`；K8s 的 trade ConfigMap 不镜像 `Cleanup*` 是有意的：K8s 上交易资产通道 `AssetOp.Enabled` 固定 false、没有行可清，打开通道时要把这些键连同 `Enabled: true` 一起补进 ConfigMap（`go/trade/etc/trade.yaml` 第 156–158 行的说明）。
 - 邮件过期清理配置在 `go/mail/etc/mail.yaml` 的 `Sweep` 段（第 60 行起）。
+- （2026-12-18 补）§5.1 P0-1 ② 假定 Go 侧有按流推进的 `ack_watermark`：协议里没有这个字段（`proto/common/asset/asset_op.proto`、`go/shared/assetop` 都搜不到），所以「已终结的回执立即删」这一条没有可依据的信号，没有做。取舍见 §7.1 末两条。
 - （2026-12-11 补）P1-3 把行旅通行证写成「64 期 × 64 个 64B 字符串 key」：这是 `travel_pass_rules.h` 的保险丝常数相乘，不是实际存的量；领奖记录本来就是位图。核实记录在 §9.3 末尾。
 - （2026-12-11 补）§4.5.1-B 里 P1-4 到 P1-8 各行的判断（上限要压、字段重复、数组无上限）是按常数和字段名判的。逐项读代码之后的结论见 §9.3：都不改存储结构，灵市加了启动校验。
 
@@ -413,10 +422,10 @@ B1、B2 让旧存档按新格式 fail-closed，所以要全清：MySQL 全部逻
 | `match_join_intent` | `state IN (2, 3)`；`state = 1` 还在恢复游标里，不删 | 新加 `created_ms` | 入队先按主键查意图，查不到就走新入队，票据占用照常校验；撤销墓碑删掉后，还握着原件的客户端再问会重发撤销、重新立墓碑 |
 | `match_direct_intent` kind 1 | 已成局或已关闭 | 新加 `created_ms` | 五行幻境、试炼誓约的单人开局走入队请求进来；读者都是同请求按主键重放。恢复扫描只扫没成局也没关闭的行 |
 | `match_direct_intent` kind 8 | 同上 | 同上 | 万象残局，`request_id` 由客户端每次新发 |
-| `team_launch` state 5 | 已关单 | `enqueued_ms`（创建时写，之后不变） | 恢复循环只扫 state 1–4；state 5 的读者只有同请求重放 |
+| `team_launch` state 5 | 已关单 | `enqueued_ms`（创建时写，之后不变） | 后台扫描只看没关单的（state 1–3）；state 5 的行只按主键读（同请求重放、回队伍的原请求结果）。2026-12-13 起建房成功就直接关成 5，关单时那一局可能还在打；清理按创建时刻满 30 天才删，远长于一局，删的时候战斗早已结束（2026-12-18 复核） |
 
 - **整队关单要连着两样东西一起删，放在一个事务里**：
-  - 成员占用行 `team_launch_role`：入队和开局的占用判定把「成员行在、整队行不在」当成还占着，只删整队行会把这些玩家永久卡在占用里。
+  - 成员占用行 `team_launch_role`：它只能顺着整队行的主键找到，留下它就再也没有人删。（2026-12-22 修订：原来写的理由是「成员行在、整队行不在，会当成还占着」。占用判定改成只看成员行自己的状态，关了单的不再算占用，这条理由不成立了，要一起删的结论不变。）
   - 同主键的 kind 1 点名成局意图：只删整队行、留下意图，同一请求再来会走到意图那一步，按字节比对原件，对不上就永远报冲突。
   - 加锁顺序与开局写入一致：整队行 → 意图 → 成员行。
 - **只删终态的行**。还在恢复游标里的多久都不删；时间列是 0 的行年龄未知，也不删。漏改一个写入点只会多留，不会早删。
@@ -425,7 +434,7 @@ B1、B2 让旧存档按新格式 fail-closed，所以要全清：MySQL 全部逻
 - **不报「最老一行」**：收据积压只多占存储，没有对玩家的保留期承诺。清理坏了由失败轮数（`MatchRetentionPurgeFailing`，`purge="request_receipt"`）和循环停摆告警报。
 - **表结构变化**：`match_join_intent`、`match_direct_intent` 各加一列 `created_ms`；这两张表和 `team_action_receipt` 各加一条给清理翻页用的索引（`match_direct_intent` 的以 `kind` 开头，另两条以时间列开头）。`CheckCandidateIndexes` 启动时核这三条索引在，缺了拒绝启动：没有索引每一页都是全表扫描，清理永远不前进。迁移器不给已有的表补普通索引，所以要清掉 match 库重建（见交接单）。
 
-**顺带的好处**：`team_launch_role` 不再无限增长，入队和开局的占用判定按玩家连这张表时，不用再翻这名玩家的全部开局历史。
+**顺带的好处**：`team_launch_role` 不再无限增长。（2026-12-22 修订：入队和开局的占用判定也不再翻保留期里关了单的开局，只读没关单的那几行，见[横向扩展设计](horizontal-scale-logical-db.md) §8.7「按人读历史表,只读没终结的」。）
 
 **同一类里不清的表**
 
@@ -438,11 +447,11 @@ B1、B2 让旧存档按新格式 fail-closed，所以要全清：MySQL 全部逻
 
 | 表 | 结论 | 原因 |
 |---|---|---|
-| `match_rating_applied` | 不清 | 排位换季检查要数「本季有 COMPLETE 终局、却没有这张表里的行」的成局（`ranked_rollover.go`）。按时间删掉本季的行，换季会被永久挡住。每行约 60 字节 |
+| `match_rating_applied` | 不清 | 它是评分入账「一局只算一次」的闸门：结果重放时靠它认出这一局已经算过，删掉就会重复加分。每行约 60 字节。（2026-12-22 修订：原来写的理由是换季要数它；换季改查待了结表 `match_ranked_unsettled`，不再读它，结论不变） |
 | `match_grudge_applied` | 不清 | 每局一行、约 20 字节，是结果重放时「这一局只入账一次」的闸门。为它加索引和清理循环，比它占的盘还贵 |
-| `match_ranked_battle` | 不清 | 每局每人一行，估约 250 字节。按 `battle_id` 查询时缺行回「尚未落账」的占位（`ranked.go` `GetRankedBattleResult`），删了旧行，旧局会显示成没结算 |
+| `match_ranked_battle` | 写新行时清（2026-12-22 改判，未编译） | 原来判「不清」，理由是「按 `battle_id` 查询时缺行回『尚未落账』的占位，删了旧行，旧局会显示成没结算」。查过客户端，它只查刚打完的那一局（结算页、重登补查），旧行没有读者。而这张表每局每人一行、约 250 字节：S1 每秒约 75 局、一局按 6 人估，一年约 3.5 TB（一份副本，没有实测）。现在评分入账写新行的那笔事务，顺手删他 30 天前的，一次至多 20 行（`ranked.go` 的 `trimRankedBattlesTx`），走现成的 `(player_id, settled_at_ms)` 索引。为什么不另起后台循环：按时间找旧行要加一条时间打头的索引，那正是写入热点；本人的评分行这时已经锁着，顺手删不会和别人互等。很久没打的人，最后那一局一直留着，重登补查不受影响 |
 | `match_formation`（成局行本身） | 留作收据 | 建房原件清空后一行约几百字节。重放、取消、整队关单都按 `battle_id` 读它 |
-| `trade_commerce`、`trade_listing`、`guild_trial_*`、`guild_war_battle` | 本批不动 | 是成交、历练、帮战的业务记录，写入频率低。没有逐个核读者；删或归档之前要先定玩家能看到多久的历史 |
+| `trade_commerce`、`trade_listing` | 留着 | 是成交记录：成交双方共有，纠纷、防欺诈和买卖记录的保存期限都要它。按玩家的读不随历史涨（[横向扩展设计](horizontal-scale-logical-db.md) §8.7「读量要有上界」第 7 处）。（2026-12-22 修订：这一行原来还列着 `guild_trial_*`、`guild_war_battle`，写的是「没有逐个核读者，本批不动」。读者已经逐个核过，补上了保留期清理，见 §4.5.7） |
 
 ### 9.3 §5.2 的 P1 上限收紧
 
@@ -607,4 +616,6 @@ P1-8 无上界数组，逐个核过，都按内容的数量增长，不按游玩
 
 **库里的外围数据**（不在玩家存档行里，按保留期清）：收件箱终态载荷 14 天（§7.5）、审计快照 14 天、流水 180 天（§7.4）、成局原件 30 天（§7.6）、匹配的请求收据 30 天（§9.1）。
 
-**还能再省、这次不做的**：宠物条目的上一次请求改存摘要，每人约 2 KiB（§9.3 P1-7）；研习解锁的技能改位图，每人约 0.25 KiB（§9.3 P1-8）。两项都要改协议，省下的不到现在存档的 2%。
+**还能再省、这次不做的**：
+- 资产账本窗口从 256 再缩到 128：重度玩家每人约省 25 KiB 存档、175 KiB 在线内存，是剩下最大的一块。不做的理由（容错余量、GM 回收取证深度都减半）和以后要做时的改法见 §7.1。
+- 宠物条目的上一次请求改存摘要，每人约 2 KiB（§9.3 P1-7）；研习解锁的技能改位图，每人约 0.25 KiB（§9.3 P1-8）。两项都要改协议，省下的不到现在存档的 2%。

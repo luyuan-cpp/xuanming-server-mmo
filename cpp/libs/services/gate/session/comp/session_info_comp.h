@@ -147,6 +147,10 @@ struct SessionInfo
 	// gate 只把它透传进 SessionDetails,不比对——gate 不认证账号,主判定在 login 的 Login(认证出的账号与摘要不符即拒)。
 	// 空 = 票没绑账号 / 免验签的开发环境。见 docs/design/login-queue-2026-05.md §5「票据绑定账号」。
 	std::string ticketAccountDigest;
+	// 这条连接的来源环境(handler/rpc/client_origin.h):公网来源地址与客户端自报设备标识的摘要。验签通过时各算一次,之后不变;
+	// 随 SessionDetails 交给业务服务做风控比对,gate 自己不判。空 = 看不到公网地址 / 客户端没报设备。
+	std::string clientIp;
+	std::string clientDeviceDigest;
 	// 这条连接验签用的票据签名。一张票同一时刻只开一条连接(SessionManager::ClaimTicket),会话删除时凭它摘掉占位。
 	// 空 = 没验过票(dev 免验签)。
 	std::string ticketKey;

@@ -258,7 +258,7 @@ dbmove prepare -db mmorpg_guild -target-cluster b -run-id <run-id> -roster <名�
 
 **第 5 步:cutover。** 选低峰,不和发布同时。`verify` 超过 `-verify-max-age`(默认 6 小时)会被拒绝,重跑一次。时间从比较的位置算,不从工具开始的时刻算:TiDB 档是 `primary_ts` 的物理时间,MySQL 档是 verify 开始时。
 
-**库里有带 TTL 的表时(TiDB 档),先在源集群把它们的 TTL 关掉**(2026-11-19 起 `cutover` 会核,开着就拒绝并点名表;现在只有 `mmorpg_chat` 的 `chat_send_authority`):
+**库里有带 TTL 的表时(TiDB 档),先在源集群把它们的 TTL 关掉**(2026-11-19 起 `cutover` 会核,开着就拒绝并点名表;现在有 `mmorpg_chat` 的 `chat_send_authority`,开了归属权威的环境还有它那个库的 `owner_transition_log`(2026-12-22)):
 
 ```sql
 -- 源集群,逐表执行。哪些表带 TTL:cutover 的拒绝信息里有,或者看 SHOW CREATE TABLE 里的 TTL_ENABLE='ON'

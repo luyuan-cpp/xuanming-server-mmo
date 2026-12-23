@@ -23,5 +23,6 @@ func Tables() []proto.Message {
 		&inboxpb.PlayerInboxItemRow{},
 		&inboxpb.PlayerInboxAudit{},
 		&inboxpb.PlayerInboxGiftRefundRow{},
+		&inboxpb.PlayerInboxGiftLedgerRow{},
 	}
 }

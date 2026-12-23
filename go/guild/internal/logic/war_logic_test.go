@@ -16,6 +16,7 @@ import (
 
 	"guild/internal/constants"
 	"guild/internal/data"
+	"guild/internal/war"
 	battlepb "proto/battle"
 	assetpb "proto/common/asset"
 	pb "proto/guild"
@@ -68,7 +69,7 @@ func TestGuildWarSignedStarterSignsAndPreservesPayload(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func TestGuildWarBundleAndGarrisonSnapshot(t *testing.T) {
+func TestGuildWarSilverItemBundle(t *testing.T) {
 	empty, err := buildSilverItemBundle(0)
 	require.NoError(t, err)
 	require.Nil(t, empty)
@@ -82,13 +83,44 @@ func TestGuildWarBundleAndGarrisonSnapshot(t *testing.T) {
 	require.Equal(t, uint64(5000), b.GetCurrencies()[0].GetAmount())
 	require.Len(t, b.GetItems(), 1)
 	require.Equal(t, uint32(9001), b.GetItems()[0].GetConfigId())
+}
 
-	snap := buildGarrisonSnapshot(555, "云中客", 0, 0)
-	require.True(t, snap.GetAiControlled())
-	require.Equal(t, uint32(50), snap.GetLevel())
-	require.Equal(t, uint32(1), snap.GetTeamIndex())
-	require.NotNil(t, snap.GetBaseAttributes())
-	require.Greater(t, snap.GetMaxHealth(), uint64(0))
+// 守旗阵登记存的是 scene 抓拍的本人快照:展示列取自快照,快照不是本人的或超过载荷上限一律拒绝(不入库)。
+func TestGarrisonRecordOfTakesTheDisplayColumnsFromTheCapturedSnapshot(t *testing.T) {
+	snap := &battlepb.BattlePlayerSnapshot{
+		PlayerId: 555, PlayerName: "云中客", Level: 58, AppearanceId: "look-7", AiControlled: true, TeamIndex: 1,
+		Pets: []*battlepb.BattlePetSnapshot{{PetId: 9001, PetName: "", PetTableId: 12}, {PetId: 9002, PetName: "二宝", PetTableId: 16}},
+	}
+	rec, err := garrisonRecordOf(555, snap)
+	require.NoError(t, err)
+	require.Equal(t, uint64(555), rec.GetPlayerId())
+	require.Equal(t, "云中客", rec.GetPlayerName())
+	require.Equal(t, uint32(58), rec.GetLevel())
+	require.Equal(t, "look-7", rec.GetAppearanceId())
+	require.Empty(t, rec.GetPetName(), "没起名的灵宠存空串,客户端按种类显示")
+	require.Equal(t, uint32(12), rec.GetPetTableId(), "展示首只出战灵宠")
+	var stored battlepb.BattlePlayerSnapshot
+	require.NoError(t, proto.Unmarshal(rec.GetSnapshotPayload(), &stored))
+	require.True(t, proto.Equal(snap, &stored))
+
+	_, err = garrisonRecordOf(556, snap)
+	require.Error(t, err, "别人的快照不入库")
+	_, err = garrisonRecordOf(555, nil)
+	require.Error(t, err)
+	huge := proto.Clone(snap).(*battlepb.BattlePlayerSnapshot)
+	huge.PlayerName = string(make([]byte, maxGarrisonSnapshotBytes))
+	_, err = garrisonRecordOf(555, huge)
+	require.Error(t, err, "超过载荷上限按故障拒绝")
+}
+
+// 帮战分辨地图用的清单跟着灵脉表走:换图之后野外直打仍认得出灵脉(原先写死旧图号,换图后灵脉上的直打被当成普通野外)。
+func TestWarSceneConfigIDsFollowTheLeylineTable(t *testing.T) {
+	ids := warSceneConfigIDs()
+	require.Contains(t, ids, war.SafeZoneSceneConfigID)
+	for _, ley := range war.AllLeylines {
+		require.Contains(t, ids, ley.SceneConfigID, "leyline %d", ley.ID)
+	}
+	require.Len(t, ids, len(war.AllLeylines)+1)
 }
 
 // r2-gw#1:客户端的 leyline_id 只在打守旗阵时采信,bounty_id 只在追杀榜直打时采信;直打活人 / 野外直打 / 一键开战一律丢弃,

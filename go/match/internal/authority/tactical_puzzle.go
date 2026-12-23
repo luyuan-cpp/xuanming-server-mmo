@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"maps"
+	"slices"
 	"sort"
 
 	"match/internal/puzzle"
@@ -98,7 +100,7 @@ func (s *Store) SaveTacticalPuzzleDraft(
 	if puzzleID == 0 && newPuzzleID == 0 {
 		return nil, errors.New("tactical puzzle: a new puzzle needs an id minted before the transaction")
 	}
-	if err := puzzle.ValidateSpec(spec); err != nil {
+	if err := puzzle.ValidateSpec(spec, s.RankedCatalog()); err != nil {
 		return nil, ErrPuzzleSpecInvalid
 	}
 	if err := puzzle.ValidateTagMask(tagMask); err != nil {
@@ -204,7 +206,8 @@ func (s *Store) SaveTacticalPuzzleDraft(
 	return out, err
 }
 
-// DeleteTacticalPuzzle 删除本人残局，同事务清理全部个人通关记录并释放标准解录像引用。
+// DeleteTacticalPuzzle 删除本人残局，连同全部个人通关记录，并释放标准解录像引用。热门残局有上万行通关记录，一个事务删不完：
+// 每个事务删一批，最后一个才删残局行。请求超时只回滚正在删的那一批，作者再点一次接着删。
 func (s *Store) DeleteTacticalPuzzle(ctx context.Context, authorPlayerID, puzzleID uint64) error {
 	if s == nil || s.DB == nil {
 		return errors.New("tactical puzzle store is not configured")
@@ -212,42 +215,62 @@ func (s *Store) DeleteTacticalPuzzle(ctx context.Context, authorPlayerID, puzzle
 	if authorPlayerID == 0 || puzzleID == 0 {
 		return ErrPuzzleNotFound
 	}
-	return s.Fenced(ctx, func() error {
-		tx, err := s.DB.BeginTx(ctx, nil)
-		if err != nil {
+	for {
+		var more bool
+		err := s.Fenced(ctx, func() (err error) {
+			more, err = s.deleteTacticalPuzzleBatch(ctx, authorPlayerID, puzzleID)
+			return err
+		})
+		if err != nil || !more {
 			return err
 		}
-		defer tx.Rollback()
-		if err = s.lockActor(ctx, tx, authorPlayerID); err != nil {
-			return err
+	}
+}
+
+// deleteTacticalPuzzleBatch 是 DeleteTacticalPuzzle 的一个事务：删一批通关记录，删完了就删残局行。回还有没有剩。
+func (s *Store) deleteTacticalPuzzleBatch(ctx context.Context, authorPlayerID, puzzleID uint64) (bool, error) {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return false, err
+	}
+	defer tx.Rollback()
+	if err = s.lockActor(ctx, tx, authorPlayerID); err != nil {
+		return false, err
+	}
+	var ownerID, verifiedBattleID uint64
+	err = tx.QueryRowContext(ctx,
+		"SELECT author_player_id,verified_battle_id FROM match_tactical_puzzle WHERE puzzle_id=? FOR UPDATE",
+		puzzleID,
+	).Scan(&ownerID, &verifiedBattleID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, ErrPuzzleNotFound
+	}
+	if err != nil {
+		return false, err
+	}
+	if ownerID != authorPlayerID {
+		return false, ErrPuzzleNotOwner
+	}
+	more, err := deleteBatchTx(ctx, tx, "DELETE FROM match_tactical_puzzle_clear WHERE puzzle_id=?", puzzleID)
+	if err != nil {
+		return false, err
+	}
+	if more {
+		// 没删完先退回草稿：别人看不到、也不能再闯和点赞，不会有人对着只剩一半的记录。
+		if _, err = tx.ExecContext(ctx, "UPDATE match_tactical_puzzle SET state=? WHERE puzzle_id=?", puzzle.StateDraft, puzzleID); err != nil {
+			return false, err
 		}
-		var ownerID, verifiedBattleID uint64
-		err = tx.QueryRowContext(ctx,
-			"SELECT author_player_id,verified_battle_id FROM match_tactical_puzzle WHERE puzzle_id=? FOR UPDATE",
-			puzzleID,
-		).Scan(&ownerID, &verifiedBattleID)
-		if errors.Is(err, sql.ErrNoRows) {
-			return ErrPuzzleNotFound
+		return true, tx.Commit()
+	}
+	if _, err = tx.ExecContext(ctx, "DELETE FROM match_tactical_puzzle WHERE puzzle_id=? AND author_player_id=?", puzzleID, authorPlayerID); err != nil {
+		return false, err
+	}
+	if verifiedBattleID != 0 {
+		if err = releaseBattleReportsTx(ctx, tx, map[uint64]uint32{verifiedBattleID: 1}); err != nil {
+			return false, err
 		}
-		if err != nil {
-			return err
-		}
-		if ownerID != authorPlayerID {
-			return ErrPuzzleNotOwner
-		}
-		if _, err = tx.ExecContext(ctx, "DELETE FROM match_tactical_puzzle_clear WHERE puzzle_id=?", puzzleID); err != nil {
-			return err
-		}
-		if _, err = tx.ExecContext(ctx, "DELETE FROM match_tactical_puzzle WHERE puzzle_id=? AND author_player_id=?", puzzleID, authorPlayerID); err != nil {
-			return err
-		}
-		if verifiedBattleID != 0 {
-			if err = releaseBattleReportsTx(ctx, tx, map[uint64]uint32{verifiedBattleID: 1}); err != nil {
-				return err
-			}
-		}
-		return tx.Commit()
-	})
+	}
+	return false, tx.Commit()
 }
 
 // GetTacticalPuzzle 只读查询单题详情（草稿仅作者本人可见）。
@@ -618,7 +641,7 @@ func (s *Store) PrepareTacticalPuzzleLaunch(
 	if err = proto.Unmarshal(rec.SpecPayload, spec); err != nil {
 		return nil, fmt.Errorf("corrupt tactical puzzle spec %d: %w", puzzleID, err)
 	}
-	if err = puzzle.ValidateSpec(spec); err != nil {
+	if err = puzzle.ValidateSpec(spec, s.RankedCatalog()); err != nil {
 		return nil, ErrPuzzleSpecInvalid
 	}
 	return &battlepb.TacticalPuzzleBattleContext{
@@ -792,7 +815,26 @@ func (s *Store) recordTacticalPuzzleBattleCompletionTx(
 	return err
 }
 
-// purgeTacticalPuzzlesTx 删角收尾：删除该角色创作的全部残局及个人通关记录，并登记待释放的标准解录像引用。
+// purgePuzzleClearsTx 删角收尾：删一批闯关记录，别人在他出的残局上的和他自己的都算，回还有没有剩。
+// 先锁残局行再删它的记录，与落战果、点赞同一锁序；锁住之后没有人能再给它添记录，所以全删完的那个事务里可以接着删残局行（purgeTacticalPuzzlesTx）。
+func purgePuzzleClearsTx(ctx context.Context, tx *sql.Tx, player uint64) (bool, error) {
+	puzzles, err := queryUint64Set(ctx, tx, "SELECT puzzle_id FROM match_tactical_puzzle WHERE author_player_id=?", player)
+	if err != nil {
+		return false, err
+	}
+	for _, puzzleID := range slices.Sorted(maps.Keys(puzzles)) {
+		var locked uint64
+		if err = tx.QueryRowContext(ctx, "SELECT puzzle_id FROM match_tactical_puzzle WHERE puzzle_id=? FOR UPDATE", puzzleID).Scan(&locked); err != nil {
+			return false, err
+		}
+		if more, err := deleteBatchTx(ctx, tx, "DELETE FROM match_tactical_puzzle_clear WHERE puzzle_id=?", puzzleID); err != nil || more {
+			return more, err
+		}
+	}
+	return deleteBatchTx(ctx, tx, "DELETE FROM match_tactical_puzzle_clear WHERE player_id=?", player)
+}
+
+// purgeTacticalPuzzlesTx 删角收尾：删除该角色创作的全部残局，并登记待释放的标准解录像引用。闯关记录已由 purgePuzzleClearsTx 删完。
 func purgeTacticalPuzzlesTx(ctx context.Context, tx *sql.Tx, player uint64, released map[uint64]uint32) error {
 	rows, err := tx.QueryContext(ctx,
 		"SELECT puzzle_id,verified_battle_id FROM match_tactical_puzzle WHERE author_player_id=? ORDER BY puzzle_id",
@@ -815,9 +857,6 @@ func purgeTacticalPuzzlesTx(ctx context.Context, tx *sql.Tx, player uint64, rele
 		return err
 	}
 	for _, o := range items {
-		if _, err = tx.ExecContext(ctx, "DELETE FROM match_tactical_puzzle_clear WHERE puzzle_id=?", o.puzzleID); err != nil {
-			return err
-		}
 		res, delErr := tx.ExecContext(ctx, "DELETE FROM match_tactical_puzzle WHERE puzzle_id=? AND author_player_id=?", o.puzzleID, player)
 		if delErr != nil {
 			return delErr
@@ -826,8 +865,7 @@ func purgeTacticalPuzzlesTx(ctx context.Context, tx *sql.Tx, player uint64, rele
 			released[o.battleID]++
 		}
 	}
-	_, err = tx.ExecContext(ctx, "DELETE FROM match_tactical_puzzle_clear WHERE player_id=?", player)
-	return err
+	return nil
 }
 
 func maxUint32(a, b uint32) uint32 {

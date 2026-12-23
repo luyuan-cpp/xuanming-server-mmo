@@ -5,7 +5,8 @@
 # 序列只在全球匹配开着时出现(staging / prod 部署强制开)。
 # 本文件里以 match 加下划线开头的词都会被契约测试当成指标名核对,注释里不要写这种形状的文件名或表名。
 #
-# 读数:每个 match 副本每分钟用 COUNT / MIN 读一次 SQL(logic/global_expired_audit.go),最老一行的年龄从 COMPLETE 提交
+# 读数:每个 match 副本每分钟读一次 SQL(logic/global_expired_audit.go),每一类只看最该先投的一万行(条数到一万说明不止这么多,
+# 这时年龄是下界),最老一行的年龄从 COMPLETE 提交
 # (个人结算源行的归档时刻)算到读数时刻。所有副本读同一份 SQL、报同一个数,规则一律取 max;某副本读失败时它的 gauge
 # 保留上一次的值、照样参与 max —— 偏保守,宁可多报(读失败的副本日志有 global outcome outbox backlog read failed)。
 # 只看 kind 为 first(还没进收件箱):waiting 是已入箱、等玩家应用,离线玩家会长期停在那里,年龄不代表积压。

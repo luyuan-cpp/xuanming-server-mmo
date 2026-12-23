@@ -64,17 +64,17 @@ const (
 	maintenanceDSNEnv = "MMORPG_SQL_MAINTENANCE_DSN"
 )
 
-const usage = `用法:
+const usage = `usage:
   route_tool -f <data_service.yaml> tidb-prepare -zones=1,2[,…] [-storages=1000000[,…]] [-dry-run=true] [-timeout=30m]
-  route_tool -f <data_service.yaml> freeze -maintenance-request=<绝对路径> -maintenance-sha256=<摘要> -ticket-id=<票据ID> [-reason=<文本>] [-freeze-timeout=5s] [-timeout=30m]
-  route_tool -f <data_service.yaml> unfreeze -maintenance-request=<RELEASE请求> -maintenance-sha256=<摘要> -ticket-id=<票据ID> [-freeze-timeout=5s] [-timeout=30m]
-  (K8s 上同一套子命令走主程序:data_service -f <yaml> -route-tool <子命令> [参数])
+  route_tool -f <data_service.yaml> freeze -maintenance-request=<absolute path> -maintenance-sha256=<digest> -ticket-id=<ticket ID> [-reason=<text>] [-freeze-timeout=5s] [-timeout=30m]
+  route_tool -f <data_service.yaml> unfreeze -maintenance-request=<RELEASE request> -maintenance-sha256=<digest> -ticket-id=<ticket ID> [-freeze-timeout=5s] [-timeout=30m]
+  (on K8s the same subcommands go through the main program: data_service -f <yaml> -route-tool <subcommand> [flags])
 
-连库身份(环境变量,yaml 里的账号不用):
-  tidb-prepare       MMORPG_SQL_SCHEMA_DSN;真执行另要 MMORPG_SQL_SCHEMA_PRINCIPAL
-  freeze / unfreeze  MMORPG_SQL_MAINTENANCE_DSN、MMORPG_SQL_OPERATOR_PRINCIPAL、MMORPG_SQL_PHYSICAL_AUTHORITY_SHA256
+Control account (environment variables; the account in the yaml is never used):
+  tidb-prepare       MMORPG_SQL_SCHEMA_DSN; a real run also needs MMORPG_SQL_SCHEMA_PRINCIPAL
+  freeze / unfreeze  MMORPG_SQL_MAINTENANCE_DSN, MMORPG_SQL_OPERATOR_PRINCIPAL, MMORPG_SQL_PHYSICAL_AUTHORITY_SHA256
 
-退出码:0 完成(tidb-prepare 在 MySQL 上跳过也是 0,MySQL 没有 Region);2 失败(参数 / 配置 / 连接 / 查询 / 写入 / 超时)。`
+Exit codes: 0 done (also 0 when tidb-prepare skips on MySQL, which has no Regions); 2 failed (arguments / config / connection / query / write / timeout).`
 
 // cliArgs 是解析后的命令行。
 type cliArgs struct {
@@ -244,7 +244,7 @@ func parseArgs(args []string, stderr io.Writer) (cliArgs, error) {
 
 	global := flag.NewFlagSet("route_tool", flag.ContinueOnError)
 	global.SetOutput(stderr)
-	global.StringVar(&a.configPath, "f", "", "data_service 的 yaml(与服务读同一份)")
+	global.StringVar(&a.configPath, "f", "", "data_service config file (the same one the service process uses)")
 	if err := global.Parse(args); err != nil {
 		return a, err
 	}
@@ -260,21 +260,21 @@ func parseArgs(args []string, stderr io.Writer) (cliArgs, error) {
 
 	sub := flag.NewFlagSet("route_tool "+a.sub, flag.ContinueOnError)
 	sub.SetOutput(stderr)
-	sub.DurationVar(&a.timeout, "timeout", a.timeout, "整次运行的时限;超时退出码 2(三个子命令都幂等,重跑即可)")
+	sub.DurationVar(&a.timeout, "timeout", a.timeout, "time limit for the whole run; exit code 2 on timeout (all three subcommands are idempotent, just run again)")
 	var zonesRaw, storagesRaw string
 	switch a.sub {
 	case subTiDBPrepare:
-		sub.StringVar(&zonesRaw, "zones", "", fmt.Sprintf("要预切的 zone,逗号分隔(必填),每个在 [1, %d]", store.RouteHomeZoneMax))
-		sub.StringVar(&storagesRaw, "storages", "", "idx_route_storage 要预切的落点值,逗号分隔(可空;新角色落点配成 1000000 时传 1000000)")
-		sub.BoolVar(&a.dryRun, "dry-run", a.dryRun, "只判引擎、核对聚簇、列出语句;真执行用 -dry-run=false")
+		sub.StringVar(&zonesRaw, "zones", "", fmt.Sprintf("zones to pre-split, comma separated (required), each in [1, %d]", store.RouteHomeZoneMax))
+		sub.StringVar(&storagesRaw, "storages", "", "placement values of idx_route_storage to pre-split, comma separated (may be empty; pass 1000000 when new roles are placed at 1000000)")
+		sub.BoolVar(&a.dryRun, "dry-run", a.dryRun, "only detect the engine, check the clustered primary key and list the statements; use -dry-run=false for a real run")
 	case subFreeze, subUnfreeze:
-		sub.StringVar(&a.maintenanceFile, "maintenance-request", "", "绝对路径的正式维护原件（protojson）")
-		sub.StringVar(&a.maintenanceSHA, "maintenance-sha256", "", "原件文件固定 SHA-256")
-		sub.StringVar(&a.ticketHex, "ticket-id", "", "正式票据 ID（32 位十六进制）")
+		sub.StringVar(&a.maintenanceFile, "maintenance-request", "", "absolute path of the formal maintenance original (protojson)")
+		sub.StringVar(&a.maintenanceSHA, "maintenance-sha256", "", "pinned SHA256 of the original file")
+		sub.StringVar(&a.ticketHex, "ticket-id", "", "formal ticket ID (32 hex digits)")
 		sub.DurationVar(&a.freezeTimeout, "freeze-timeout", a.freezeTimeout,
-			fmt.Sprintf("冻结 / 解冻写本身的时限,至少 %s;TiDB 把 route_meta 设成缓存表后要 >= tidb_table_cache_lease + 2s", store.RouteFreezeTimeoutMin))
+			fmt.Sprintf("time limit for the freeze / unfreeze write itself, at least %s; once TiDB makes route_meta a cached table it must be >= tidb_table_cache_lease + 2s", store.RouteFreezeTimeoutMin))
 		if a.sub == subFreeze {
-			sub.StringVar(&a.reason, "reason", "", "冻结原因,只打到 stderr(库里没有记原因的列)")
+			sub.StringVar(&a.reason, "reason", "", "freeze reason, only printed to stderr (the database has no column for it)")
 		}
 	default:
 		return a, fmt.Errorf("unknown subcommand %q (want %s)", a.sub, allSubs)

@@ -52,6 +52,7 @@
 #include "node/system/node/clock_check.h"
 #include "node/system/node/process_fd_metrics.h"
 #include "node/system/node/node_planned_drain.h"
+#include "node/system/node/node_allocator.h"
 #include "node/system/node/release_track.h"
 #include "engine/config/node_log_level.h"
 #include "thread_context/node_context_manager.h"
@@ -1904,6 +1905,7 @@ void Node::OnNodeIdConflictShutdown(NodeIdConflictReason reason)
 	//    这台节点已经不是 node_id 的合法持有者,重抢端口 / 重占 node_id 只会干扰接手的进程。
 	//    注意注册重试是 EtcdService 里的协程任务,不是 Node 里的定时器。
 	serviceHealthMonitorTimer.Cancel();
+	deadRegistrationSweepTimer.Cancel();
 	serviceDiscoveryManager.etcdService.StopRegistrationRetries();
 
 	// 3) 业务收尾:scene 节点在这里存盘并把玩家改派到别的 scene node。
@@ -2293,7 +2295,7 @@ void Node::CloseTransportOwnersInLoop()
     // 热关停的独立 etcd 连接与注册那条同时拆(传输要求 loop 仍在运行)。之后规则停在最后一份快照上,
     // 停机期间仍照它判;没有新请求进来,这不改变任何结果。
     if (killSwitchSync) killSwitchSync->Shutdown();
-    serviceHealthMonitorTimer.Cancel(); conflictDrainTimer.Cancel();
+    serviceHealthMonitorTimer.Cancel(); deadRegistrationSweepTimer.Cancel(); conflictDrainTimer.Cancel();
     RpcChannel::ProcessMaintenance()->ClosePublications();
     muduo_grpc::Channel::ProcessMaintenance()->Close();
     muduo_grpc::Channel::ProcessControlMaintenance()->Close();
@@ -2953,6 +2955,20 @@ void Node::ExecuteNodeRemoval(const NodeInfo &stoppedNode)
 	// Direct destroy inside etcd watch callback can invalidate activeChannels_.
 	GetLoop()->queueInLoop([stoppedNodeType, stoppedNodeId, stoppedNodeUuid]()
 						   {
+		// 排队期间同一个进程又注册回来了(丢了注册又补上,删除与写入分在两次应答里、落在同一轮):保留连接。AddServiceNode
+		// 见实体还在就没有另建,这里再拆的话,快照里有它却没有连接,要等下一次兜底全量 Range 才连上。
+		if (gNode != nullptr)
+		{
+			for (const auto &node : gNode->serviceDiscoveryManager.ServiceNodes().NodesOfType(stoppedNodeType))
+			{
+				if (NodeUtils::IsSameNode(node.node_uuid(), stoppedNodeUuid) && gNode->AdmitsConnection(node))
+				{
+					LOG_INFO << "Service node registered again before its connection was dropped, keeping it. uuid="
+						<< stoppedNodeUuid << ", node_type=" << stoppedNodeType;
+					return;
+				}
+			}
+		}
 		if (!DestroyNodeEntityByUuid(stoppedNodeType, stoppedNodeUuid))
 		{
 			LOG_WARN << "Service node stop: entity not found for uuid=" << stoppedNodeUuid
@@ -3083,4 +3099,9 @@ void Node::StartNodeRegistrationHealthMonitor()
 										   serviceDiscoveryManager.etcdService.RequestReRegistration("health monitor missing local node snapshot");
 										   reRegistrationRequested = true;
 									   });
+
+	// 同一台机器上别的 C++ 节点死了,可能没有人重新拉起它:活着的节点替它撤销登记,不等它的租约过期
+	// (docs/design/cross-zone-scene-travel.md §11.9)。
+	constexpr double kDeadRegistrationSweepSeconds = 5;
+	deadRegistrationSweepTimer.RunEvery(kDeadRegistrationSweepSeconds, &NodeAllocator::ReclaimDeadRegistrationsOnThisHost);
 }

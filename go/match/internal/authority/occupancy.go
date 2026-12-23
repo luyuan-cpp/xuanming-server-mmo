@@ -169,11 +169,11 @@ func (s *Store) acquireTrialOccupancyOnce(ctx context.Context, owner uint64, exp
 	return 0, tx.Commit()
 }
 
-// playerHasBattleEntryTx 是旧 requireTrialEntryFree 跨库读 match 的那两条,语句和判据原样:
-// 未终结的整队开战、未释放的票。TTL、缺父行、未知状态都不是终局证据。观战由开局时捕获的退出原件处理,不在这里判。
+// playerHasBattleEntryTx 判旧 requireTrialEntryFree 跨库读 match 的那两样:没关单的整队开战、没释放的票。
+// TTL、未知状态都不是终局证据。观战由开局时捕获的退出原件处理,不在这里判。
 func (s *Store) playerHasBattleEntryTx(ctx context.Context, tx *sql.Tx, player uint64) (bool, error) {
 	for _, query := range []string{
-		"SELECT r.player_id FROM team_launch_role r LEFT JOIN team_launch l ON l.actor_id=r.actor_id AND l.request_high=r.request_high AND l.request_low=r.request_low WHERE r.player_id=? AND (l.state IS NULL OR l.state<>5 OR r.state IS NULL OR r.state<>5) LIMIT 1 FOR UPDATE",
+		"SELECT player_id FROM team_launch_role WHERE player_id=? AND " + openTeamLaunchRoleSQL + " LIMIT 1 FOR UPDATE",
 		"SELECT player_id FROM match_authority_ticket WHERE player_id=? AND " + matchentry.TicketOccupiedSQL + " LIMIT 1 FOR UPDATE",
 	} {
 		var occupied uint64

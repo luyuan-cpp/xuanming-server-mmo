@@ -1897,7 +1897,7 @@ type RespondChallengeRequest struct {
 	ChallengeId                uint64                 `protobuf:"varint,2,opt,name=challenge_id,json=challengeId,proto3" json:"challenge_id,omitempty"`
 	Accept                     bool                   `protobuf:"varint,3,opt,name=accept,proto3" json:"accept,omitempty"`
 	ResponderCharacterPresetId uint32                 `protobuf:"varint,4,opt,name=responder_character_preset_id,json=responderCharacterPresetId,proto3" json:"responder_character_preset_id,omitempty"` // 公平模板切磋时应战者所选人物预设（0=默认 101）
-	ResponderPetPresetId       uint32                 `protobuf:"varint,5,opt,name=responder_pet_preset_id,json=responderPetPresetId,proto3" json:"responder_pet_preset_id,omitempty"`                   // 公平模板切磋时应战者所选灵宠预设（0=默认 203）
+	ResponderPetPresetId       uint32                 `protobuf:"varint,5,opt,name=responder_pet_preset_id,json=responderPetPresetId,proto3" json:"responder_pet_preset_id,omitempty"`                   // 公平模板切磋时应战者所选灵宠预设（0=默认 201；切磋坊 1V1 不提供支援预设 203）
 	unknownFields              protoimpl.UnknownFields
 	sizeCache                  protoimpl.SizeCache
 }
@@ -4935,7 +4935,7 @@ type GetRankedProfileResponse struct {
 	ErrorMessage    *base.TipInfoMessage          `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
 	CurrentSeason   *RankedSeasonInfo             `protobuf:"bytes,2,opt,name=current_season,json=currentSeason,proto3" json:"current_season,omitempty"`
 	CurrentProgress *RankedPlayerSeasonSummary    `protobuf:"bytes,3,opt,name=current_progress,json=currentProgress,proto3" json:"current_progress,omitempty"`
-	SelectedPresets *battle.RankedPresetSelection `protobuf:"bytes,4,opt,name=selected_presets,json=selectedPresets,proto3" json:"selected_presets,omitempty"` // 单排默认预设(默认 101 破阵 + 203 护主)
+	SelectedPresets *battle.RankedPresetSelection `protobuf:"bytes,4,opt,name=selected_presets,json=selectedPresets,proto3" json:"selected_presets,omitempty"` // 单排默认预设(默认 101 破阵 + 201 破甲)
 	CosmeticLoadout *RankedCosmeticLoadout        `protobuf:"bytes,5,opt,name=cosmetic_loadout,json=cosmeticLoadout,proto3" json:"cosmetic_loadout,omitempty"`
 	Presets         []*RankedPresetView           `protobuf:"bytes,6,rep,name=presets,proto3" json:"presets,omitempty"`                            // 当前生效的 6 套正式预设
 	Entitlements    []*RankedRewardEntitlement    `protobuf:"bytes,7,rep,name=entitlements,proto3" json:"entitlements,omitempty"`                  // 全部永久/赛季展示权益
@@ -5406,8 +5406,17 @@ type TournamentSeasonView struct {
 	FinalMvpPlayerName      string                  `protobuf:"bytes,31,opt,name=final_mvp_player_name,json=finalMvpPlayerName,proto3" json:"final_mvp_player_name,omitempty"`        // V3: 总决赛 MVP 角色名
 	FinalMvpScore           uint32                  `protobuf:"varint,32,opt,name=final_mvp_score,json=finalMvpScore,proto3" json:"final_mvp_score,omitempty"`                        // V3: 总决赛 MVP 综合战功分
 	ChampionHonorBits       uint32                  `protobuf:"varint,33,opt,name=champion_honor_bits,json=championHonorBits,proto3" json:"champion_honor_bits,omitempty"`            // V4: 冠军战队赛季荣耀铭牌位图(bit 0..5)
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	// 本季现在收不收免费助威,服务端判定(与 CheerTournamentSquad 拦截用同一个函数 tournamentCheerWindowOpenTx):
+	// 赛事总开关关着时不收;报名期、海选期收;淘汰赛期只在对阵树没有一局开打、结算没开工时收;结算以后与历届赛季都不收。
+	// 客户端只认它,不自己推规则。
+	CheerWindowOpen bool `protobuf:"varint,34,opt,name=cheer_window_open,json=cheerWindowOpen,proto3" json:"cheer_window_open,omitempty"`
+	// 热身约战、免费竞猜、灵脉禁选三个玩法开关,照抄 TournamentRule 的同名列(表热更即变)。关着时对应请求一律被拒,
+	// 客户端按它们不给按钮;赛事总开关仍看 enabled。
+	WarmupSparEnabled bool `protobuf:"varint,35,opt,name=warmup_spar_enabled,json=warmupSparEnabled,proto3" json:"warmup_spar_enabled,omitempty"`
+	PredictionEnabled bool `protobuf:"varint,36,opt,name=prediction_enabled,json=predictionEnabled,proto3" json:"prediction_enabled,omitempty"`
+	LeylineBanEnabled bool `protobuf:"varint,37,opt,name=leyline_ban_enabled,json=leylineBanEnabled,proto3" json:"leyline_ban_enabled,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *TournamentSeasonView) Reset() {
@@ -5648,6 +5657,34 @@ func (x *TournamentSeasonView) GetChampionHonorBits() uint32 {
 		return x.ChampionHonorBits
 	}
 	return 0
+}
+
+func (x *TournamentSeasonView) GetCheerWindowOpen() bool {
+	if x != nil {
+		return x.CheerWindowOpen
+	}
+	return false
+}
+
+func (x *TournamentSeasonView) GetWarmupSparEnabled() bool {
+	if x != nil {
+		return x.WarmupSparEnabled
+	}
+	return false
+}
+
+func (x *TournamentSeasonView) GetPredictionEnabled() bool {
+	if x != nil {
+		return x.PredictionEnabled
+	}
+	return false
+}
+
+func (x *TournamentSeasonView) GetLeylineBanEnabled() bool {
+	if x != nil {
+		return x.LeylineBanEnabled
+	}
+	return false
 }
 
 type TournamentMemberView struct {
@@ -6077,7 +6114,7 @@ type TournamentMatchView struct {
 	LeylineSequence        []battle.TournamentLeylineElement `protobuf:"varint,27,rep,packed,name=leyline_sequence,json=leylineSequence,proto3,enum=TournamentLeylineElement" json:"leyline_sequence,omitempty"`              // V2: BO3 全部灵脉公示顺序(不重复)
 	IntermissionDeadlineMs uint64                            `protobuf:"varint,28,opt,name=intermission_deadline_ms,json=intermissionDeadlineMs,proto3" json:"intermission_deadline_ms,omitempty"`                            // V2: BO3 局间换阵截止时刻(Unix 毫秒)
 	PublicReplayAvailable  bool                              `protobuf:"varint,29,opt,name=public_replay_available,json=publicReplayAvailable,proto3" json:"public_replay_available,omitempty"`                               // V2: 是否向全服公开战报回放
-	GameBattleIds          []uint64                          `protobuf:"varint,30,rep,packed,name=game_battle_ids,json=gameBattleIds,proto3" json:"game_battle_ids,omitempty"`                                                // V2: 已开战各小局 battle_id 列表(按局序)
+	GameBattleIds          []uint64                          `protobuf:"varint,30,rep,packed,name=game_battle_ids,json=gameBattleIds,proto3" json:"game_battle_ids,omitempty"`                                                // V2: 各小局 battle_id,下标 = 局序 - 1;没开战的局(缺席判负)为 0
 	SquadAEmblemId         uint32                            `protobuf:"varint,31,opt,name=squad_a_emblem_id,json=squadAEmblemId,proto3" json:"squad_a_emblem_id,omitempty"`                                                  // V3: A 队队徽(1..8)
 	SquadBEmblemId         uint32                            `protobuf:"varint,32,opt,name=squad_b_emblem_id,json=squadBEmblemId,proto3" json:"squad_b_emblem_id,omitempty"`                                                  // V3: B 队队徽(1..8)
 	IsThirdPlace           bool                              `protobuf:"varint,33,opt,name=is_third_place,json=isThirdPlace,proto3" json:"is_third_place,omitempty"`                                                          // V3: true=季军争夺战(铜牌战)
@@ -12724,7 +12761,7 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\"\x90\x01\n" +
 	"\x1dGetRankedBattleResultResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x129\n" +
-	"\x06result\x18\x02 \x01(\v2!.match.RankedBattleSettlementViewR\x06result\"\x9f\v\n" +
+	"\x06result\x18\x02 \x01(\v2!.match.RankedBattleSettlementViewR\x06result\"\xda\f\n" +
 	"\x14TournamentSeasonView\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1d\n" +
 	"\n" +
@@ -12757,7 +12794,11 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\x13final_mvp_player_id\x18\x1e \x01(\x04R\x10finalMvpPlayerId\x121\n" +
 	"\x15final_mvp_player_name\x18\x1f \x01(\tR\x12finalMvpPlayerName\x12&\n" +
 	"\x0ffinal_mvp_score\x18  \x01(\rR\rfinalMvpScore\x12.\n" +
-	"\x13champion_honor_bits\x18! \x01(\rR\x11championHonorBitsJ\x04\b\x03\x10\x04J\x04\b\x17\x10\x18J\x04\b\x18\x10\x19R\vseason_nameR\x15champion_salute_countR\rsaluted_today\"\xb6\x02\n" +
+	"\x13champion_honor_bits\x18! \x01(\rR\x11championHonorBits\x12*\n" +
+	"\x11cheer_window_open\x18\" \x01(\bR\x0fcheerWindowOpen\x12.\n" +
+	"\x13warmup_spar_enabled\x18# \x01(\bR\x11warmupSparEnabled\x12-\n" +
+	"\x12prediction_enabled\x18$ \x01(\bR\x11predictionEnabled\x12.\n" +
+	"\x13leyline_ban_enabled\x18% \x01(\bR\x11leylineBanEnabledJ\x04\b\x03\x10\x04J\x04\b\x17\x10\x18J\x04\b\x18\x10\x19R\vseason_nameR\x15champion_salute_countR\rsaluted_today\"\xb6\x02\n" +
 	"\x14TournamentMemberView\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x1f\n" +
 	"\vplayer_name\x18\x02 \x01(\tR\n" +

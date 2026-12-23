@@ -48,11 +48,11 @@ constexpr PetTable::ParseTableT_ PetTable::InternalGenerateParseTable_(const ::_
     {
       PROTOBUF_FIELD_OFFSET(PetTable, _impl_._has_bits_),
       0, // no _extensions_
-      19, 248,  // max_field_number, fast_idx_mask
+      20, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294443008,  // skipmap
+      4293918720,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      19,  // num_field_entries
+      20,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -139,7 +139,10 @@ constexpr PetTable::ParseTableT_ PetTable::InternalGenerateParseTable_(const ::_
       {::_pbi::TcParser::FastV8S2,
        {408, 18, 0,
         PROTOBUF_FIELD_OFFSET(PetTable, _impl_.fixed_initial_aptitude_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 auto_plan_id = 20;
+      {::_pbi::TcParser::FastV32S2,
+       {416, 19, 0,
+        PROTOBUF_FIELD_OFFSET(PetTable, _impl_.auto_plan_id_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -192,6 +195,8 @@ constexpr PetTable::ParseTableT_ PetTable::InternalGenerateParseTable_(const ::_
       {PROTOBUF_FIELD_OFFSET(PetTable, _impl_.exclusive_gift_slots_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool fixed_initial_aptitude = 19;
       {PROTOBUF_FIELD_OFFSET(PetTable, _impl_.fixed_initial_aptitude_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      // uint32 auto_plan_id = 20;
+      {PROTOBUF_FIELD_OFFSET(PetTable, _impl_.auto_plan_id_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
@@ -245,7 +250,8 @@ inline constexpr PetTable::Impl_::Impl_(
         cultivation_tier_{0u},
         transfer_policy_{0u},
         exclusive_gift_slots_{0u},
-        fixed_initial_aptitude_{false} {}
+        fixed_initial_aptitude_{false},
+        auto_plan_id_{0u} {}
 
 template <typename>
 constexpr PetTable::PetTable(::_pbi::ConstantInitialized,
@@ -499,7 +505,7 @@ const ::uint32_t
         protodesc_cold) = {
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PetTable, _impl_._has_bits_),
-        22, // hasbit index offset
+        23, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::PetTable, _impl_.id_),
         PROTOBUF_FIELD_OFFSET(::PetTable, _impl_.name_),
         PROTOBUF_FIELD_OFFSET(::PetTable, _impl_.desc_),
@@ -519,6 +525,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::PetTable, _impl_.transfer_policy_),
         PROTOBUF_FIELD_OFFSET(::PetTable, _impl_.exclusive_gift_slots_),
         PROTOBUF_FIELD_OFFSET(::PetTable, _impl_.fixed_initial_aptitude_),
+        PROTOBUF_FIELD_OFFSET(::PetTable, _impl_.auto_plan_id_),
         5,
         3,
         4,
@@ -538,6 +545,7 @@ const ::uint32_t
         16,
         17,
         18,
+        19,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PetTableData, _impl_._has_bits_),
         4, // hasbit index offset
@@ -548,7 +556,7 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::PetTable)},
-        {41, sizeof(::PetTableData)},
+        {43, sizeof(::PetTableData)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -557,7 +565,7 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
 };
 const char descriptor_table_protodef_pet_5ftable_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
-    "\n\017pet_table.proto\"\231\003\n\010PetTable\022\n\n\002id\030\001 \001"
+    "\n\017pet_table.proto\"\257\003\n\010PetTable\022\n\n\002id\030\001 \001"
     "(\r\022\014\n\004name\030\002 \001(\t\022\014\n\004desc\030\003 \001(\t\022\020\n\010model_"
     "id\030\004 \001(\r\022\017\n\007quality\030\005 \001(\r\022\024\n\014unlock_leve"
     "l\030\006 \001(\r\022\021\n\tlevel_cap\030\007 \001(\r\022\023\n\013init_healt"
@@ -567,16 +575,16 @@ const char descriptor_table_protodef_pet_5ftable_2eproto[] ABSL_ATTRIBUTE_SECTIO
     "gold\030\016 \001(\004\022\030\n\020acquisition_tier\030\017 \001(\r\022\030\n\020"
     "cultivation_tier\030\020 \001(\r\022\027\n\017transfer_polic"
     "y\030\021 \001(\r\022\034\n\024exclusive_gift_slots\030\022 \001(\r\022\036\n"
-    "\026fixed_initial_aptitude\030\023 \001(\010\"\'\n\014PetTabl"
-    "eData\022\027\n\004data\030\001 \003(\0132\t.PetTableB:\n\016com.ga"
-    "me.tableB\022PetTableOuterClassP\001Z\022generate"
-    "d/pb/tableb\006proto3"
+    "\026fixed_initial_aptitude\030\023 \001(\010\022\024\n\014auto_pl"
+    "an_id\030\024 \001(\r\"\'\n\014PetTableData\022\027\n\004data\030\001 \003("
+    "\0132\t.PetTableB:\n\016com.game.tableB\022PetTable"
+    "OuterClassP\001Z\022generated/pb/tableb\006proto3"
 };
 static ::absl::once_flag descriptor_table_pet_5ftable_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_pet_5ftable_2eproto = {
     false,
     false,
-    538,
+    560,
     descriptor_table_protodef_pet_5ftable_2eproto,
     "pet_table.proto",
     &descriptor_table_pet_5ftable_2eproto_once,
@@ -651,9 +659,9 @@ PetTable::PetTable(
                offsetof(Impl_, id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, id_),
-           offsetof(Impl_, fixed_initial_aptitude_) -
+           offsetof(Impl_, auto_plan_id_) -
                offsetof(Impl_, id_) +
-               sizeof(Impl_::fixed_initial_aptitude_));
+               sizeof(Impl_::auto_plan_id_));
 
   // @@protoc_insertion_point(copy_constructor:PetTable)
 }
@@ -687,9 +695,9 @@ inline void PetTable::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, id_),
            0,
-           offsetof(Impl_, fixed_initial_aptitude_) -
+           offsetof(Impl_, auto_plan_id_) -
                offsetof(Impl_, id_) +
-               sizeof(Impl_::fixed_initial_aptitude_));
+               sizeof(Impl_::auto_plan_id_));
 }
 PetTable::~PetTable() {
   // @@protoc_insertion_point(destructor:PetTable)
@@ -768,10 +776,10 @@ PROTOBUF_NOINLINE void PetTable::Clear() {
         reinterpret_cast<char*>(&_impl_.cultivation_tier_) -
         reinterpret_cast<char*>(&_impl_.unlock_level_)) + sizeof(_impl_.cultivation_tier_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000f0000U)) {
     ::memset(&_impl_.transfer_policy_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.fixed_initial_aptitude_) -
-        reinterpret_cast<char*>(&_impl_.transfer_policy_)) + sizeof(_impl_.fixed_initial_aptitude_));
+        reinterpret_cast<char*>(&_impl_.auto_plan_id_) -
+        reinterpret_cast<char*>(&_impl_.transfer_policy_)) + sizeof(_impl_.auto_plan_id_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -975,6 +983,15 @@ PROTOBUF_NOINLINE void PetTable::Clear() {
     }
   }
 
+  // uint32 auto_plan_id = 20;
+  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (this_._internal_auto_plan_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          20, this_._internal_auto_plan_id(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -1116,7 +1133,7 @@ PROTOBUF_NOINLINE void PetTable::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000f0000U)) {
     // uint32 transfer_policy = 17;
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_transfer_policy() != 0) {
@@ -1135,6 +1152,13 @@ PROTOBUF_NOINLINE void PetTable::Clear() {
     if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (this_._internal_fixed_initial_aptitude() != 0) {
         total_size += 3;
+      }
+    }
+    // uint32 auto_plan_id = 20;
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+      if (this_._internal_auto_plan_id() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_auto_plan_id());
       }
     }
   }
@@ -1241,7 +1265,7 @@ void PetTable::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000f0000U)) {
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (from._internal_transfer_policy() != 0) {
         _this->_impl_.transfer_policy_ = from._impl_.transfer_policy_;
@@ -1255,6 +1279,11 @@ void PetTable::MergeImpl(::google::protobuf::MessageLite& to_msg,
     if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (from._internal_fixed_initial_aptitude() != 0) {
         _this->_impl_.fixed_initial_aptitude_ = from._impl_.fixed_initial_aptitude_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+      if (from._internal_auto_plan_id() != 0) {
+        _this->_impl_.auto_plan_id_ = from._impl_.auto_plan_id_;
       }
     }
   }
@@ -1283,8 +1312,8 @@ void PetTable::InternalSwap(PetTable* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) 
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.desc_, &other->_impl_.desc_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(PetTable, _impl_.fixed_initial_aptitude_)
-      + sizeof(PetTable::_impl_.fixed_initial_aptitude_)
+      PROTOBUF_FIELD_OFFSET(PetTable, _impl_.auto_plan_id_)
+      + sizeof(PetTable::_impl_.auto_plan_id_)
       - PROTOBUF_FIELD_OFFSET(PetTable, _impl_.id_)>(
           reinterpret_cast<char*>(&_impl_.id_),
           reinterpret_cast<char*>(&other->_impl_.id_));

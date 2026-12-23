@@ -64,7 +64,7 @@
 | #21, #149, #213 | 正常关服 / GracefulShutdown | `cpp/libs/engine/core/node/system/node/node.cpp`, `cpp/nodes/scene/main.cpp`, `gm_admin.proto` |
 | #93, #95, #166 | 服务器主动断玩家 + 个人流量超 2MB forceClose | `cpp/nodes/gate/handler/rpc/client_message_processor.cpp`, `gate_client_high_water_mark.md` |
 | #109 | 堆栈/日志快速定位 | `cpp/libs/engine/core/utils/debug/stacktrace_system.h` (boost::stacktrace) + signal handler |
-| #123 | 多线程消息队列无锁 | `DoubleBufferQueue` + Kafka per-partition (`go/db/internal/kafka/key_ordered_consumer.go`) |
+| #123 | 多线程消息队列无锁 | muduo `EventLoop::queueInLoop`(锁内只追加、整批换出,执行时不持锁)+ Kafka per-partition (`go/db/internal/kafka/key_ordered_consumer.go`) |
 | #132 | Prometheus 告警 | `deploy/k8s/scene-manager-alerts.yaml` 三级告警 |
 | #135 | 表只存 ID 不存指针 | clang-tidy 插件 + `config_id` 查表 |
 | #111 | 流量画像 | `traffic_statistics.h` + Go `grpcstats/collector.go` |
@@ -139,7 +139,7 @@
 | **#51/#139/#241** | 公祭日/停服活动时间顺延 | 有 `activity_maintenance_auto_shift.md`,代码层未接 |
 | **#76/#75** | 消息篡改检测 | 有 adler32 checksum,缺 HMAC 签名 |
 | **#97** | RPC 错误统一 reason | 有 `error_tip` 表,调用点未全覆盖 |
-| **#106/#119** | 消息优先级队列 | 有 AOI 优先级 + DoubleBufferQueue,缺独立"优先消息队列" |
+| **#106/#119** | 消息优先级队列 | 有 AOI 优先级,缺独立"优先消息队列" |
 | **#204/#226** | proto-compare 驱动的统一 dirty-save | 当前是手工 dirty 标志 |
 | **#238/#242/#243/#280** | DB 断线/存储未完成 + 离开 scene 时 save-before-load | `player_lifecycle.cpp:376` 有 `// TODO: Only allow re-login after save completes` |
 | **#208** | 跨场景服玩家互发消息 | 设计文档 `cross_scene_player_messaging.md` 大量 TODO 标记 |
@@ -344,7 +344,7 @@
 - **#108** pb/db 字段过大检测 — `proto_field_checker.cpp` 在 `scene_handler.cpp` 中调用
 - **#109** 堆栈/日志快速定位 — `cpp/libs/engine/core/utils/debug/stacktrace_system.h` (boost::stacktrace) + signal handler
 - **#111** 流量画像 — `cpp/libs/engine/core/network/traffic_statistics.cpp` + `go/shared/grpcstats/collector.go`
-- **#123** 多线程消息队列无锁 — `DoubleBufferQueue` + `go/db/internal/kafka/key_ordered_consumer.go` per-partition
+- **#123** 多线程消息队列无锁 — muduo `EventLoop::queueInLoop` + `go/db/internal/kafka/key_ordered_consumer.go` per-partition
 - **#131** load/save 失败处理 — `cpp/libs/services/scene/player/system/player_lifecycle.h::HandlePlayerAsyncLoadFailed/Saved`
 - **#132** Prometheus 告警 — `deploy/k8s/scene-manager-alerts.yaml` critical/warning/info 三级
 - **#135** 表只存 ID — clang-tidy 插件 + 各 comp 用 `config_id`(例:`mission_comp.h`)
@@ -507,7 +507,7 @@
 | #106 | 消息优先级队列 | 设计分级 + AOI 优先级 | 独立优先消息队列代码 | M | — |
 | #107 | 玩家 db 数据分级 | `player_database`+`player_database_1` 注释分表 | 在线/离线热冷分级逻辑 | L | — |
 | #113 | OOP vs 算法专项(背包) | bag_system AddNonStackable/AddStackable | 显式基类/文档 | S | — |
-| #119 | 优先消息队列 | `DoubleBufferQueue` | 独立优先队列 | M | #106 |
+| #119 | 优先消息队列 | AOI 优先级 | 独立优先队列 | M | #106 |
 | #122 | 优化热点 | `stress_test_probe.cpp` + `slg-performance-interview-qa.md` | 系统性热点分析工具 | M | — |
 | #133 | DB 访问限流 | DB 连接池 MaxOpen/Idle + Kafka per-partition | 令牌桶保护 | M | — |
 | #134 | 同步异步事件 | entt::dispatcher + Kafka | 分类文档 | S | — |

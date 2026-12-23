@@ -82,7 +82,7 @@
 | `guild_player_op_seq` | (player_id, stream) | — | 每玩家每流下一个 seq |
 | `guild_daily_counter` | (player_id, counter_kind, ref_id, period_key) | — | 捐献次数、商店限购、活动每日领取 |
 | `guild_activity_progress` | (guild_id, activity_id, period_key) | — | 点灯计数、阈值达成与资金已发标记 |
-| `guild_trial_battle` | battle_id | — | 历练结算幂等:guild_id、activity_id、结果已处理 |
+| `guild_trial_battle` | battle_id | — | 历练结算幂等:guild_id、activity_id、结果已处理(2026-12-22 起,结束满 101 天随整组清) |
 
 `guild_schema_migration` 与 `MigrateLegacyRankScores` 删除(未上线无存量);friend 若依赖该表需在 B1 同步处理。
 

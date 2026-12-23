@@ -393,6 +393,14 @@ func main() {
 		return
 	}
 
+	// craft-proxy-smoke: 两个新号做「宗师开摊 → 找他代制技能书」(没开摊 / 不存在的宗师被拒 → 制书到宗师 → 开摊 →
+	// 愿付上限低于报价被拒 → 宗师下线后按目录里的条款成交 → 原样重发按重放作答 → 收摊后被拒)。
+	// 见 craft_proxy_smoke_scenario.go 与 docs/design/craft-proxy-offline-and-support-enhance.md §8;前置条件写在 etc/craft_proxy_smoke.yaml 文件头。
+	if cfg.Mode == "craft-proxy-smoke" {
+		RunCraftProxySmoke(cfg)
+		return
+	}
+
 	stopReport := make(chan struct{})
 	reportInterval := time.Duration(cfg.ReportInterval) * time.Second
 	if reportInterval <= 0 {

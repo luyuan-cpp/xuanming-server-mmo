@@ -11,6 +11,7 @@ import (
 	inboxpb "proto/player_inbox"
 	rfpb "proto/role_fence"
 	"shared/rolefence"
+	"shared/rolefence/fencetest"
 	"shared/serviceauth"
 )
 
@@ -87,5 +88,47 @@ func TestIntegrationInboxPurgeRemovedRoleDeidentifiesItemsDeletesStreamsKeepsAud
 		if !proto.Equal(otherItem, e.item(t, other, otherSeq)) {
 			t.Fatal("别人的条目内容被动了")
 		}
+	}
+}
+
+// 收据永久留着,玩得越久越多:没终结的到账和旧收据都超过一批时分几批清,一次调用清完。
+// 每笔付过灵石的到账恰好退一次:分批不漏退、不重退,也没有在退款之前先清掉载荷。
+func TestIntegrationInboxPurgeRemovedRoleWorksInBatches(t *testing.T) {
+	e := openIntegration(t)
+	const removed, sender = uint64(8311), uint64(8312)
+	const openGifts, receipts = rolePurgeItemsPerBatch + 1, rolefence.PurgeBatchRows + 1
+	row := func(domain inboxpb.PlayerInboxDomain, msgType inboxpb.PlayerInboxMessageType, seq, requestID uint64, payload []byte, state inboxpb.PlayerInboxItemState) []any {
+		return []any{RowShard(removed), removed, uint32(domain), seq, uint32(msgType), uint32(inboxpb.PlayerInboxProducerKind_PLAYER_INBOX_PRODUCER_SCENE), requestID,
+			make([]byte, 32), payload, uint32(state), 0, 0, 0, 0, 0, 0, 0, 0, testNowMs, testNowMs, testNowMs, "gm", "note", "seller", 1}
+	}
+	fencetest.InsertRows(t, itCtx(t), e.db, itemTable, itemColumns, openGifts, func(i uint64) []any {
+		payload := marshal(t, &inboxpb.CosmeticGiftCreditPayload{GiftId: 9600 + i, SenderPlayerId: sender, PaidDiamond: 5})
+		return row(giftDomain, giftCredit, 1+i, 1+i, payload, statePending)
+	})
+	fencetest.InsertRows(t, itCtx(t), e.db, itemTable, itemColumns, receipts, func(i uint64) []any {
+		return row(gmDomain, gmBlock, 1+i, 10001+i, gainPayload(t, 1), inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_APPLIED)
+	})
+
+	server, err := rolefence.NewParticipantServer(e.db, RolePending, RolePurge, inboxFenceCoordinatorSecret)
+	if err != nil {
+		t.Fatal(err)
+	}
+	in := &rfpb.PurgeRemovedRoleRequest{State: e.directory.set(removed, "", 2, 0)}
+	if err = serviceauth.Sign(rfpb.RoleFenceParticipant_PurgeRemovedRole_FullMethodName, in, rolefence.CoordinatorCaller, inboxFenceCoordinatorSecret, uint64(time.Now().UnixMilli())); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := server.PurgeRemovedRole(itCtx(t), in); err != nil || out.GetRetry() {
+		t.Fatalf("清理应一次成功: %+v %v", out, err)
+	}
+	var kept, dirty int
+	if err = e.db.QueryRowContext(itCtx(t), "SELECT COUNT(*), COALESCE(SUM(`state` = ? OR `payload` <> '' OR `operator_name` <> '' OR `note` <> '' OR `owner_account` <> ''), 0) FROM "+itemTable+
+		" WHERE `shard` = ? AND `player_id` = ?", uint32(statePending), RowShard(removed), removed).Scan(&kept, &dirty); err != nil {
+		t.Fatal(err)
+	}
+	if kept != openGifts+receipts || dirty != 0 {
+		t.Fatalf("收据应原数保留、全部终结并去标识: 共 %d 条,没清的 %d 条", kept, dirty)
+	}
+	if owed := e.giftRefunds(t, sender); len(owed) != openGifts {
+		t.Fatalf("每笔付过灵石的到账退一次: %d,应为 %d", len(owed), openGifts)
 	}
 }

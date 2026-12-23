@@ -332,7 +332,8 @@ def refresh(workspace: Path, archive_argument: str) -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archive", required=True, help="仓库内、Boost 树外的全新归档目录")
+    parser.add_argument("--archive", required=True,
+                        help="new archive directory inside the repository and outside the Boost tree")
     arguments = parser.parse_args()
     workspace = absolute_path(Path(__file__).parents[3])
     try:

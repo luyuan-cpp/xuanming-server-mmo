@@ -445,8 +445,9 @@ func assertNoDeadlock(t *testing.T, err error, what string) {
 // proto2mysql 对 uint64 / uint32 一律出 `NOT NULL DEFAULT 0`,**主键列与 status 也不例外** ——
 // 夹具曾把 status 写成 DEFAULT 1:某条 INSERT 漏写 status 时夹具里得到 1(pending,用例照绿)、
 // 生产得到 0(非法状态),夹具比生产宽松就是在替缺陷打掩护。
-//   - friend_request 的 updated_ms 是 F2 新增列,sweep 的 (status, updated_ms) 索引靠它;
-//     没有这列,sweep 的保留期过滤退化成"全表都过期"。
+//   - friend_request 的 updated_ms 是 F2 新增列,sweep 的 (work_shard, status, updated_ms) 索引靠它;
+//     没有这列,sweep 的保留期过滤退化成"全表都过期"。work_shard(2026-12-21)是发起方的片号,
+//     生产的 upsert 写它;夹具里不写 work_shard 的直写造出来的行都算第 0 片。
 //   - friend_block 是 F2 新增表。
 //   - friend_capacity 的 created_ms 与 (friend_count, created_ms) 复合索引是收尾批新增,
 //     sweep 的容量行回收(SweepIdleCapacityRows)靠它们。DEFAULT 0 与生产一致:夹具里不写
@@ -475,9 +476,10 @@ func resetFriendIntegrationSchema(t *testing.T, ctx context.Context, db *sql.DB)
             status INT UNSIGNED NOT NULL DEFAULT 0,
             updated_ms BIGINT UNSIGNED NOT NULL DEFAULT 0,
             request_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            work_shard INT UNSIGNED NOT NULL DEFAULT 0,
             PRIMARY KEY (from_player_id, to_player_id),
             KEY idx_to_player (to_player_id, status),
-            KEY idx_status_updated (status, updated_ms),
+            KEY idx_shard_status_updated (work_shard, status, updated_ms),
             KEY idx_request_id (request_id)
         ) ENGINE=InnoDB`,
 		`CREATE TABLE friend_capacity (

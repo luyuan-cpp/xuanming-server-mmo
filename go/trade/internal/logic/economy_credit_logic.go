@@ -8,8 +8,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	dspb "proto/data_service"
 	tradepb "proto/trade"
 	"shared/currencytype"
+	"shared/roleidentity"
 	"trade/internal/commerce"
 	"trade/internal/constants"
 	"trade/internal/data"
@@ -56,7 +58,30 @@ func parseCommerceOrderID(raw string) (uint64, bool) {
 	return id, true
 }
 
+// recordSellerEnvironment 把这次会话的来源网络与设备登记到 seller 的店铺信用上(docs/design/jubaozhai-market.md §15.13)。
+// 来源只取 gate 签名的会话。看不到来源的会话(本机联调)、没接信用的部署不登记。existingOnly 见 SellerEnvironmentEvent.ExistingOnly。
+func (l *JubaozhaiLogic) recordSellerEnvironment(ctx context.Context, seller *dspb.AccountRoleOwnership, existingOnly bool) error {
+	details := session.Details(ctx)
+	if l.deps.Credits == nil || seller == nil || details.GetClientIp() == "" && details.GetClientDeviceDigest() == "" {
+		return nil
+	}
+	_, cleared, err := l.deps.Credits.RecordSellerEnvironment(ctx, commerce.SellerEnvironmentEvent{
+		SellerPlayerID: seller.GetRole().GetPlayerId(),
+		OwnerAccount:   seller.GetAccount(),
+		OwnerRevision:  seller.GetOwnerRevision(),
+		IP:             details.GetClientIp(),
+		DeviceID:       details.GetClientDeviceDigest(),
+		ObservedAtMs:   nowMillis(l.deps.Now),
+		ExistingOnly:   existingOnly,
+	})
+	if cleared {
+		l.Infof("[trade] Seller credit cleared, unfamiliar device on an unfamiliar network: seller_id=%d owner_revision=%d", seller.GetRole().GetPlayerId(), seller.GetOwnerRevision())
+	}
+	return err
+}
+
 // GetSellerCredit 查询指定卖家在当前权威持有周期下的店铺信用档案（严格脱敏，不下发账号/IP/设备）。
+// 客户端每次进游戏查一次自己的,顺带登记来源:常用网络与设备靠它攒起来,换了人的店铺也不用等到下一次挂货才清 0。
 func (l *JubaozhaiLogic) GetSellerCredit(in *tradepb.GetSellerCreditRequest) (*tradepb.SellerCreditResponse, error) {
 	l, cancel := l.withRequestBudget()
 	defer cancel()
@@ -76,7 +101,14 @@ func (l *JubaozhaiLogic) GetSellerCredit(in *tradepb.GetSellerCreditRequest) (*t
 	if targetID == 0 {
 		targetID = me
 	}
-	prof, err := l.deps.Credits.GetProfile(l.ctx, targetID, nowMs)
+	if targetID == me {
+		seller, _ := roleidentity.Original(l.ctx)
+		if err := l.recordSellerEnvironment(l.ctx, seller, true); err != nil {
+			// 不挡他查看:下次进游戏、下次挂货还会登记。
+			l.Errorf("[trade] Recording the seller environment on entry failed seller_id=%d: %v", me, err)
+		}
+	}
+	prof, err := l.deps.Credits.GetProfile(l.ctx, targetID)
 	if err != nil {
 		code := commerceCode(err)
 		if code == constants.ErrServiceUnavailable {
@@ -86,6 +118,9 @@ func (l *JubaozhaiLogic) GetSellerCredit(in *tradepb.GetSellerCreditRequest) (*t
 		return out, nil
 	}
 	out.Profile = sellerCreditView(prof)
+	if targetID == me && l.deps.Commerce != nil {
+		out.Profile.ListingLimit = uint32(l.deps.Commerce.ListingLimit(l.ctx, prof))
+	}
 	return out, nil
 }
 
@@ -152,6 +187,8 @@ func (l *JubaozhaiLogic) SubmitSellerReview(in *tradepb.SubmitSellerReviewReques
 		out.ErrorMessage = tipOf(commerceCode(commerce.ErrMissing))
 		return out, nil
 	}
+	buyer := session.Details(l.ctx)
+	fact.BuyerIP, fact.BuyerDeviceID = buyer.GetClientIp(), buyer.GetClientDeviceDigest()
 	reviewRec, prof, replayed, err := l.deps.Credits.SubmitReview(l.ctx, commerce.SellerReviewRequest{
 		Trade:   fact,
 		Rating:  rating,

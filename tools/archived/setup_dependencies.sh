@@ -116,9 +116,9 @@ ZLIB_ARTIFACTS=(
 if have_all_files "${ZLIB_ARTIFACTS[@]}" \
     && [ "$ZLIB_INSTALLED_STAMP" = "$ZLIB_EXPECTED_STAMP" ] \
     && cmp -s /usr/local/lib/libz.a "$LIB_DIR/libz.a"; then
-    echo "zlib 源码 stamp 与归档一致，跳过构建"
+    echo "zlib source stamp and archive match, skipping"
 else
-    echo "=== zlib 源码变化或安装不完整，重新构建 ==="
+    echo "=== zlib source changed or install incomplete; rebuilding ==="
     rm -f "$ZLIB_STAMP_FILE"
     rm -rf "$ZLIB_BUILD"
     # 两种库都必须构建。仅编译调试 SDK 时，安装戳明确标为未运行上游测试。
@@ -137,7 +137,7 @@ else
         ctest --test-dir "$ZLIB_BUILD" --output-on-failure --no-tests=error
     fi
     if ! have_all_files "$ZLIB_BUILD/libz.a" "$ZLIB_BUILD/libz.so"; then
-        echo "ERROR: zlib 本轮构建未产出所需静态库和共享库。" >&2
+        echo "ERROR: zlib build completed without the required static and shared libraries." >&2
         exit 1
     fi
     cmake --install "$ZLIB_BUILD"
@@ -145,12 +145,12 @@ else
     if ! have_all_files "${ZLIB_ARTIFACTS[@]}" \
         || ! cmp -s "$ZLIB_BUILD/libz.a" /usr/local/lib/libz.a \
         || ! cmp -s "$ZLIB_BUILD/libz.a" "$LIB_DIR/libz.a"; then
-        echo "ERROR: zlib 安装缺少产物，或安装归档与本轮构建不一致。" >&2
+        echo "ERROR: zlib install is missing artifacts, or the installed archive differs from this build." >&2
         exit 1
     fi
     ldconfig
     write_stamp "$ZLIB_STAMP_FILE" "$ZLIB_EXPECTED_STAMP"
-    echo "zlib 安装完成 ($ZLIB_EXPECTED_STAMP)"
+    echo "zlib install ok ($ZLIB_EXPECTED_STAMP)"
 fi
 
 # ── 2. 独立序列化与 TLS SDK ─────────────────────────────────────────
@@ -173,9 +173,9 @@ HIREDIS_ARTIFACTS=(
 )
 if have_all_files "${HIREDIS_ARTIFACTS[@]}" \
     && [ "$HIREDIS_INSTALLED_STAMP" = "$HIREDIS_EXPECTED_STAMP" ]; then
-    echo "hiredis 源码 stamp 一致，跳过构建"
+    echo "hiredis source stamp matches, skipping"
 else
-    echo "=== hiredis 源码变化或安装不完整，重新构建 ==="
+    echo "=== hiredis source changed or install incomplete; rebuilding ==="
     rm -f "$HIREDIS_STAMP_FILE"
     # hiredis 的 Makefile 在当前目录产物；复制到独立目录，避免生成物污染源码哈希。
     rm -rf "$HIREDIS_BUILD"
@@ -195,11 +195,11 @@ else
     ldconfig
     cd "$REPO_ROOT"
     if ! have_all_files "${HIREDIS_ARTIFACTS[@]}"; then
-        echo "ERROR: hiredis 安装后缺少所需产物。" >&2
+        echo "ERROR: hiredis install completed without all required artifacts." >&2
         exit 1
     fi
     write_stamp "$HIREDIS_STAMP_FILE" "$HIREDIS_EXPECTED_STAMP"
-    echo "hiredis 安装完成 ($HIREDIS_EXPECTED_STAMP)"
+    echo "hiredis install ok ($HIREDIS_EXPECTED_STAMP)"
 fi
 
 # ── 4. muduo-linux ──────────────────────────────────────────────────────────
@@ -354,8 +354,8 @@ CURL_DIR="$REPO_ROOT/third_party/curl"
 CURL_BUILD="$CURL_DIR/.build_linux"
 CURL_STAMP_FILE="/usr/local/share/mmorpg-deps/curl-linux.stamp"
 if [ ! -f "$CURL_DIR/CMakeLists.txt" ]; then
-    echo "ERROR: curl 源码不存在: $CURL_DIR" >&2
-    echo "请执行: git submodule update --init third_party/curl" >&2
+    echo "ERROR: curl source is missing: $CURL_DIR" >&2
+    echo "Run: git submodule update --init third_party/curl" >&2
     exit 1
 fi
 
@@ -367,7 +367,7 @@ if ! have_all_files "$BORINGSSL_INCLUDE_DIR/openssl/base.h" \
     "$BORINGSSL_INCLUDE_DIR/openssl/ssl.h" \
     "$BORINGSSL_SSL_LIBRARY" "$BORINGSSL_CRYPTO_LIBRARY" \
     || ! grep -Eq '^#define OPENSSL_IS_BORINGSSL([[:space:]]|$)' "$BORINGSSL_INCLUDE_DIR/openssl/base.h"; then
-    echo "ERROR: 缺少独立 BoringSSL 的完整头与静态库。" >&2
+    echo "ERROR: the standalone BoringSSL headers or static libraries are missing or incomplete." >&2
     exit 1
 fi
 BORINGSSL_HEADERS_HASH="$(hash_source_tree "$BORINGSSL_INCLUDE_DIR/openssl")"
@@ -385,9 +385,9 @@ CURL_ARTIFACTS=(
 )
 if have_all_files "${CURL_ARTIFACTS[@]}" \
     && [ "$CURL_INSTALLED_STAMP" = "$CURL_EXPECTED_STAMP" ]; then
-    echo "curl 源码 stamp 一致，跳过构建"
+    echo "curl source stamp matches, skipping"
 else
-    echo "=== curl 源码变化或安装不完整，重新构建 ==="
+    echo "=== curl source changed or install incomplete; rebuilding ==="
     rm -f "$CURL_STAMP_FILE"
     rm -rf "$CURL_BUILD"
     cmake -S "$CURL_DIR" -B "$CURL_BUILD" \
@@ -413,18 +413,18 @@ else
     # 官方版本脚本只导出 curl_*，也把嵌入的静态 BoringSSL 完整限制在共享库内部。
     if ! grep -Eq '^HAVE_BORINGSSL:INTERNAL=(1|TRUE)$' "$CURL_BUILD/CMakeCache.txt" \
         || ! grep -Eq '^HAVE_VERSIONED_SYMBOLS:INTERNAL=(1|TRUE)$' "$CURL_BUILD/CMakeCache.txt"; then
-        echo "ERROR: curl 未确认 BoringSSL 后端或 curl_* 限定导出。" >&2
+        echo "ERROR: the curl configure step did not confirm the BoringSSL backend and curl_*-only exports." >&2
         exit 1
     fi
     cmake --build "$CURL_BUILD" -j "$CPU"
     cmake --install "$CURL_BUILD"
     ldconfig
     if ! have_all_files "${CURL_ARTIFACTS[@]}"; then
-        echo "ERROR: curl 安装后缺少所需产物。" >&2
+        echo "ERROR: curl install completed without all required artifacts." >&2
         exit 1
     fi
     write_stamp "$CURL_STAMP_FILE" "$CURL_EXPECTED_STAMP"
-    echo "curl 安装完成 ($CURL_EXPECTED_STAMP)"
+    echo "curl install ok ($CURL_EXPECTED_STAMP)"
 fi
 
 # ── 7. librdkafka ──────────────────────────────────────────────────────────
@@ -437,22 +437,22 @@ RDKAFKA_PATCH="$REPO_ROOT/tools/patches/librdkafka/v2.16.0-cgrp-rejoin-varargs.p
 # Windows 上下文可带 CRLF；仅规范本补丁涉及的 C 文件，不依赖 Git 全局换行设置。
 sed -i 's/\r$//' "$RDKAFKA_DIR/src/rdkafka_cgrp.c"
 if git -C "$RDKAFKA_DIR" apply --reverse --check "$RDKAFKA_PATCH" >/dev/null 2>&1; then
-    echo "librdkafka 重入组变参补丁已应用"
+    echo "librdkafka cgrp rejoin varargs patch is already applied"
 elif git -C "$RDKAFKA_DIR" apply --check "$RDKAFKA_PATCH"; then
     git -C "$RDKAFKA_DIR" apply "$RDKAFKA_PATCH"
 else
-    echo "ERROR: librdkafka 重入组变参补丁既不能应用，也未完整应用。" >&2
+    echo "ERROR: librdkafka cgrp rejoin varargs patch does not apply and is not already fully applied." >&2
     exit 1
 fi
 RDKAFKA_BORINGSSL_PATCH="$REPO_ROOT/tools/patches/librdkafka/v2.16.0-boringssl-compat.patch"
 # 只规范本补丁涉及的两个文件，使无 .git 的 Docker 副本也能按相同字节幂等恢复。
 sed -i 's/\r$//' "$RDKAFKA_DIR/src/rdrand.c" "$RDKAFKA_DIR/src/rdkafka_ssl.c"
 if git -C "$RDKAFKA_DIR" apply --reverse --check "$RDKAFKA_BORINGSSL_PATCH" >/dev/null 2>&1; then
-    echo "librdkafka BoringSSL 兼容补丁已应用"
+    echo "librdkafka BoringSSL compatibility patch is already applied"
 elif git -C "$RDKAFKA_DIR" apply --check "$RDKAFKA_BORINGSSL_PATCH"; then
     git -C "$RDKAFKA_DIR" apply "$RDKAFKA_BORINGSSL_PATCH"
 else
-    echo "ERROR: librdkafka BoringSSL 兼容补丁既不能应用，也未完整应用。" >&2
+    echo "ERROR: librdkafka BoringSSL compatibility patch does not apply and is not already fully applied." >&2
     exit 1
 fi
 RDKAFKA_BORINGSSL_PATCH_ID="$(sha256sum "$RDKAFKA_BORINGSSL_PATCH" | awk '{print $1}')"
@@ -471,9 +471,9 @@ RDKAFKA_ARTIFACTS=(
 )
 if have_all_files "${RDKAFKA_ARTIFACTS[@]}" \
     && [ "$RDKAFKA_INSTALLED_STAMP" = "$RDKAFKA_EXPECTED_STAMP" ]; then
-    echo "librdkafka 源码 stamp 一致，跳过构建"
+    echo "librdkafka source stamp matches, skipping"
 else
-    echo "=== librdkafka 源码变化或安装不完整，重新构建 ==="
+    echo "=== librdkafka source changed or install incomplete; rebuilding ==="
     rm -f "$RDKAFKA_STAMP_FILE"
     rm -rf "$RDKAFKA_BUILD"
     cmake -S "$RDKAFKA_DIR" -B "$RDKAFKA_BUILD" \
@@ -499,11 +499,11 @@ else
     find "$RDKAFKA_BUILD" -name "librdkafka*.a" -exec cp {} "$LIB_DIR/" \;
     cmake --install "$RDKAFKA_BUILD" --prefix /usr/local
     if ! have_all_files "${RDKAFKA_ARTIFACTS[@]}"; then
-        echo "ERROR: librdkafka 安装后缺少所需产物。" >&2
+        echo "ERROR: librdkafka install completed without all required artifacts." >&2
         exit 1
     fi
     write_stamp "$RDKAFKA_STAMP_FILE" "$RDKAFKA_EXPECTED_STAMP"
-    echo "librdkafka 安装完成 ($RDKAFKA_EXPECTED_STAMP)"
+    echo "librdkafka install ok ($RDKAFKA_EXPECTED_STAMP)"
 fi
 
 # ── 8. yaml-cpp ─────────────────────────────────────────────────────────────
@@ -521,9 +521,9 @@ YAMLCPP_ARTIFACTS=(
 )
 if have_all_files "${YAMLCPP_ARTIFACTS[@]}" \
     && [ "$YAMLCPP_INSTALLED_STAMP" = "$YAMLCPP_EXPECTED_STAMP" ]; then
-    echo "yaml-cpp 源码 stamp 一致，跳过构建"
+    echo "yaml-cpp source stamp matches, skipping"
 else
-    echo "=== yaml-cpp 源码变化或安装不完整，重新构建 ==="
+    echo "=== yaml-cpp source changed or install incomplete; rebuilding ==="
     rm -f "$YAMLCPP_STAMP_FILE"
     rm -rf "$YAMLCPP_BUILD"
     cmake -S "$YAMLCPP_DIR" -B "$YAMLCPP_BUILD" \
@@ -537,11 +537,11 @@ else
     find "$YAMLCPP_BUILD" -name "libyaml-cpp.a" -exec cp {} "$LIB_DIR/" \;
     cmake --install "$YAMLCPP_BUILD" --prefix /usr/local
     if ! have_all_files "${YAMLCPP_ARTIFACTS[@]}"; then
-        echo "ERROR: yaml-cpp 安装后缺少所需产物。" >&2
+        echo "ERROR: yaml-cpp install completed without all required artifacts." >&2
         exit 1
     fi
     write_stamp "$YAMLCPP_STAMP_FILE" "$YAMLCPP_EXPECTED_STAMP"
-    echo "yaml-cpp 安装完成 ($YAMLCPP_EXPECTED_STAMP)"
+    echo "yaml-cpp install ok ($YAMLCPP_EXPECTED_STAMP)"
 fi
 
 # ── 9. nghttp2 (HTTP/2 codec core for cpp/libs/engine/muduo_grpc) ──────────

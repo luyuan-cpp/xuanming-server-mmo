@@ -1,12 +1,6 @@
 {
  "data": [
   {
-   "id": 68,
-   "max_requests": 10,
-   "time_window": 1,
-   "tip_message": 1000
-  },
-  {
    "id": 131,
    "max_requests": 15,
    "time_window": 1,
@@ -487,37 +481,37 @@
    "tip_message": 1000
   },
   {
-   "id": 273,
+   "id": 267,
    "max_requests": 5,
    "time_window": 1,
    "tip_message": 1000
   },
   {
-   "id": 269,
+   "id": 285,
    "max_requests": 10,
    "time_window": 1,
    "tip_message": 1000
   },
   {
-   "id": 274,
+   "id": 289,
    "max_requests": 3,
    "time_window": 1,
    "tip_message": 1000
   },
   {
-   "id": 267,
+   "id": 273,
    "max_requests": 3,
    "time_window": 1,
    "tip_message": 1000
   },
   {
-   "id": 270,
+   "id": 296,
    "max_requests": 3,
    "time_window": 1,
    "tip_message": 1000
   },
   {
-   "id": 275,
+   "id": 292,
    "max_requests": 5,
    "time_window": 1,
    "tip_message": 1000

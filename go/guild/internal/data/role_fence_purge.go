@@ -12,6 +12,7 @@ import (
 	"github.com/zeromicro/go-zero/core/logx"
 
 	"guild/internal/constants"
+	"shared/rolefence"
 )
 
 // RolePurgeResult 是删角收尾清理的结论,提交之后的动作(缓存失效、摘榜、推送、摘要 bump)按它做。
@@ -22,6 +23,7 @@ type RolePurgeResult struct {
 	Disbanded bool     // 他是帮主、帮里只剩他:帮会已解散
 	Successor uint64   // 他是帮主、帮里还有人:接任的帮主;0 = 没有让位
 	Members   []uint64 // 留在帮里的其他成员,player_id 升序(推送与摘要的收件人);解散时为空
+	More      bool     // 还没做完:先提交这一批,框架马上再调一次(rolefence.PurgeFunc)
 }
 
 // guildPurgeKeys 是删角收尾逐行点删的按玩家表:player_id 之后的主键列,按表间锁序排列(tables.go:Q < C < R)。
@@ -40,15 +42,19 @@ const sqlSelectSuccessorCandidates = `SELECT player_id, role, contribution_total
 // PurgeRemovedRole 事务里跑:调用方已持这名玩家的护栏副本行锁、核过是墓碑。now 是服务进程时钟毫秒(解散时提前截止捐献用)。
 //
 // 删他的成员行、状态行、申请、每日计数、seq 行、客户端幂等键、帮战个人数据(purgeWarRowsOfPlayer)与帮徽买断待退款行;终态 guild_asset_op 是资产审计,历练各表(含 guild_trial_lobby_slot、
-// guild_trial_launch_role)是其他成员的活动历史,按 §6.2 保留。帮会没有成员数列,人数一律锁内 COUNT。他是帮主时不让帮会无主:
+// guild_trial_launch_role)是其他成员的活动历史,按 §6.2 保留(除一人一行的 slot 外,各表随整次历练按保留期清)。帮会没有成员数列,人数一律锁内 COUNT。他是帮主时不让帮会无主:
 // 帮里还有人就把帮主交给职位最高、帮贡最多、入帮最早的那一位(handOverGuild),只剩他就整帮解散(disbandLockedGuild,
 // 与 DisbandGuild 同一段)。不在申请注销时自动转让:那时让玩家自己选(挂起判定在试探时回 guild_leader);执行时他已经无法操作,
 // 冷静期里也可能被人转成帮主,挡住只会让删角永远卡住。
+// 分批做,没做完就置 More:离帮(连同让位、解散)、他的申请和守旗槽位单独一批,与退帮在一个事务里做的一样;之后每次只删一张表的一批
+// (每日计数与幂等键按保留期留着,活跃玩家有几百上千行)。离帮那一批锁着全帮共用的 guild 行,解散还要逐行删完本帮的待审申请(至多
+// logic 的 maxPendingPerGuild 条),所以不捎上他自己的行:最坏也只有一批的量,锁也放得早。第二批起他已不在帮,GuildID 是 0,
+// 提交之后的动作只登记一次。
 //
-// 锁序照退帮:副本 → guild → guild_player_state → guild_member(多行按主键升序)→ guild_application → guild_player_op_seq
-// → guild_daily_counter → guild_client_request,一律完整主键点操作(guild_manage_repo.go 文件头 (a)(b))。解散那一支在删 guild 行之前
-// 已碰过 asset_op / 活动进度 / 历练对局,之后才删他自己的申请、seq、计数与幂等键:这些行只属于他,墓碑之后能写它们的入口都先锁他的
-// 副本、在我们之后被拒,剩下的只有一次只持一行的后台清理,回头取它们不会成环。
+// 锁序照退帮:副本 → guild → guild_player_state → guild_member(多行按主键升序)→ guild_application → 守旗槽位;之后各批只碰他自己的行:
+// guild_player_op_seq → guild_daily_counter → guild_client_request → 帮战各表。一律完整主键点操作(guild_manage_repo.go 文件头 (a)(b))。
+// 解散那一支碰过 asset_op / 活动进度 / 历练对局之后还会再查一次他的申请:已随解散删掉,查不到行,不会回头取锁。
+// 他自己的行不会成环:墓碑之后能写它们的入口都先锁他的副本、在我们之后被拒,剩下的只有一次只持一行的后台清理。
 // 墓碑之后不锁他副本的只剩踢人、解散、转让与任免(都先锁 guild 行,与这里串行;转让也锁目标的副本,不会再把帮主转给他)。
 // 所以状态行、seq 行「建出后永不删除」的前提(ensurePlayerStateRows、ensureSeqRowTx)只对在役角色成立也够用。
 // 唯一的边角是与这里并发的踢他:排在 guild 行锁后面,醒来读不到状态行,按内部错误失败一次,重试即得「不在帮」。
@@ -61,29 +67,42 @@ func PurgeRemovedRole(ctx context.Context, tx *sql.Tx, player, now uint64) (Role
 	if err := deleteApplicationsOfPlayer(ctx, tx, player); err != nil {
 		return RolePurgeResult{}, fmt.Errorf("purge applications of removed player %d: %w", player, err)
 	}
+	if res.GuildID != 0 {
+		if err := deleteGarrisonOfPlayerTx(ctx, tx, res.GuildID, player); err != nil {
+			return RolePurgeResult{}, err
+		}
+		res.More = true // 离帮单独一批,先提交(见函数说明)
+		return res, nil
+	}
 	for _, t := range guildPurgeKeys {
-		if err := purgePlayerRows(ctx, tx, t.table, t.keys, player); err != nil {
+		if res.More, err = purgePlayerRows(ctx, tx, t.table, t.keys, player); err != nil {
 			return RolePurgeResult{}, fmt.Errorf("purge %s of removed player %d: %w", t.table, player, err)
 		}
+		if res.More {
+			return res, nil
+		}
 	}
-	if err := purgeWarRowsOfPlayer(ctx, tx, player); err != nil {
+	if res.More, err = purgeWarRowsOfPlayer(ctx, tx, player); err != nil {
 		return RolePurgeResult{}, fmt.Errorf("purge guild war rows of removed player %d: %w", player, err)
+	}
+	if res.More {
+		return res, nil
 	}
 	// 帮徽买断待退款行(锁序位置 25,全序末尾):退给他的灵石随角色作废,与转换见到墓碑时放弃同一结论。
 	// 挂起判定挡着有这类行的角色进删角冻结,正常走不到;这里兜底点删,不留没人能转的孤行。
-	if err := purgePlayerRows(ctx, tx, guildEmblemRefundOwedTable, "purchase_op_id", player); err != nil {
+	if res.More, err = purgePlayerRows(ctx, tx, guildEmblemRefundOwedTable, "purchase_op_id", player); err != nil {
 		return RolePurgeResult{}, fmt.Errorf("purge %s of removed player %d: %w", guildEmblemRefundOwedTable, player, err)
 	}
 	return res, nil
 }
 
 // purgeWarRowsOfPlayer 删他的帮战个人数据,按锁序 14 → 16 → 24 排在上面几张表之后:守旗快照(含他的名字与战斗快照,
-// uk player_id 至多一行)、个人帮战状态(主键)、待入账行(给他的入账,钱随角色作废,与转换循环见到墓碑时放弃同一结论)。
-// 三张表都只按他自己的键删;写它们的入口要么先锁他的副本(墓碑之后被拒),要么先锁成员行(他已不在帮)。
-func purgeWarRowsOfPlayer(ctx context.Context, tx *sql.Tx, player uint64) error {
+// uk player_id 至多一行;在帮的已随离帮那一批删掉,这里兜底)、个人帮战状态(主键)、待入账行(给他的入账,钱随角色作废,与转换循环见到墓碑时放弃同一结论)。
+// 三张表都只按他自己的键删;写它们的入口要么先锁他的副本(墓碑之后被拒),要么先锁成员行(他已不在帮)。回待入账行删没删过。
+func purgeWarRowsOfPlayer(ctx context.Context, tx *sql.Tx, player uint64) (bool, error) {
 	for _, table := range []string{guildWarGarrisonTable, guildWarPlayerStateTable} {
 		if _, err := tx.ExecContext(ctx, "DELETE FROM `"+table+"` WHERE `player_id` = ?", player); err != nil {
-			return fmt.Errorf("purge %s: %w", table, err)
+			return false, fmt.Errorf("purge %s: %w", table, err)
 		}
 	}
 	return purgePlayerRows(ctx, tx, guildWarCreditOwedTable, "op_id", player)
@@ -275,13 +294,14 @@ func (r *GuildRepo) FinishRolePurge(ctx context.Context, res RolePurgeResult) {
 	}
 }
 
-// purgePlayerRows 普通读出这名玩家在 table 里的主键(player_id 之后接 keys 列),再按主键升序逐行完整主键点删。
-// 墓碑之后只剩后台清理还会删这些行(先点锁、一次一行),候选就是全集;点删影响 0 行是被清理抢先,不算错。
-func purgePlayerRows(ctx context.Context, tx *sql.Tx, table, keys string, player uint64) error {
+// purgePlayerRows 普通读出这名玩家在 table 里的一批主键(player_id 之后接 keys 列),再按主键升序逐行完整主键点删,回删没删过。
+// 墓碑之后只剩后台清理还会删这些行(先点锁、一次一行),读到的就是还没删的;点删影响 0 行是被清理抢先,不算错。
+func purgePlayerRows(ctx context.Context, tx *sql.Tx, table, keys string, player uint64) (bool, error) {
 	columns := strings.Split(keys, ", ")
-	rows, err := tx.QueryContext(ctx, "SELECT "+keys+" FROM "+table+" WHERE player_id = ? ORDER BY "+keys, player)
+	rows, err := tx.QueryContext(ctx, "SELECT "+keys+" FROM "+table+" WHERE player_id = ? ORDER BY "+keys+" LIMIT ?",
+		player, rolefence.PurgeBatchStatements)
 	if err != nil {
-		return err
+		return false, err
 	}
 	var victims [][]any
 	for rows.Next() {
@@ -292,7 +312,7 @@ func purgePlayerRows(ctx context.Context, tx *sql.Tx, table, keys string, player
 		}
 		if err = rows.Scan(dest...); err != nil {
 			rows.Close()
-			return err
+			return false, err
 		}
 		args := []any{player}
 		for _, value := range key {
@@ -301,13 +321,13 @@ func purgePlayerRows(ctx context.Context, tx *sql.Tx, table, keys string, player
 		victims = append(victims, args)
 	}
 	if err = errors.Join(rows.Err(), rows.Close()); err != nil {
-		return err
+		return false, err
 	}
 	remove := "DELETE FROM " + table + " WHERE player_id = ? AND " + strings.Join(columns, " = ? AND ") + " = ?"
 	for _, args := range victims {
 		if _, err = tx.ExecContext(ctx, remove, args...); err != nil {
-			return err
+			return false, err
 		}
 	}
-	return nil
+	return len(victims) > 0, nil
 }

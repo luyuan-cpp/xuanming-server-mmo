@@ -12,6 +12,13 @@
       message="交易人工处置需要两人：一人发起，另一人核对后批准执行。批准前会按当前合同重算一遍计划。"
     />
 
+    <a-space wrap class="trade-space">
+      <a-input v-model:value="lookupId" :maxlength="20" :disabled="busy" placeholder="合同号" allow-clear @press-enter="openById" />
+      <a-button :disabled="busy" @click="openById">按合同号查看</a-button>
+      <span>已结案的合同不在下面的列表里，登记或撤销卖家违约、补回店铺信用从这里打开。</span>
+    </a-space>
+    <a-alert v-if="lookupError" type="warning" show-icon :message="lookupError" class="trade-space" />
+
     <h3 class="trade-space">转人工的合同</h3>
     <a-table
       row-key="commerceId"
@@ -74,6 +81,9 @@
                 <a-form-item label="出价合同号" required><a-input v-model:value="form.linkedCommerceId" :maxlength="20" /></a-form-item>
                 <a-form-item label="出价版本" required><a-input v-model:value="form.linkedVersion" :maxlength="20" /></a-form-item>
               </template>
+              <a-form-item v-if="form.action === 'seller-credit-restore'" label="信用被清 0 的次数（上面试算说明里的 env_reset_count）" required>
+                <a-input v-model:value="form.linkedVersion" :maxlength="20" />
+              </a-form-item>
               <a-form-item label="原因（工单号与核对结论）" required>
                 <a-input v-model:value="form.reason" :maxlength="191" />
               </a-form-item>
@@ -171,6 +181,8 @@
   const commands = ref<TradeManualCommand[]>([]);
   const commandsLoading = ref(false);
 
+  const lookupId = ref('');
+  const lookupError = ref('');
   const contractOpen = ref(false);
   const contractLoading = ref(false);
   const contractError = ref('');
@@ -222,6 +234,7 @@
     if (form.action === 'partial') return parsedParts().length > 0;
     if (form.action === 'redirect') return !!form.party && /^[1-9][0-9]{0,19}$/.test(form.toPlayerId);
     if (form.action === 'void-auction') return /^[1-9][0-9]{0,19}$/.test(form.linkedCommerceId) && /^[1-9][0-9]{0,19}$/.test(form.linkedVersion);
+    if (form.action === 'seller-credit-restore') return /^[1-9][0-9]{0,19}$/.test(form.linkedVersion);
     return true;
   });
   // 自己发起、还没人批准的申请，开着双人复核时自己不能放行（后台同样会拒绝）。
@@ -307,6 +320,12 @@
     await Promise.all([loadContracts(false), loadCommands()]);
   }
 
+  function openById() {
+    const id = lookupId.value.trim();
+    lookupError.value = /^[1-9][0-9]{0,19}$/.test(id) ? '' : '合同号是 1 至 20 位数字';
+    if (!lookupError.value) void openContract(id);
+  }
+
   async function openContract(commerceId: string) {
     contractOpen.value = true;
     contractLoading.value = true;
@@ -341,6 +360,7 @@
         ...(form.action === 'partial' ? { parts: parsedParts() } : {}),
         ...(form.action === 'redirect' ? { party: form.party as 'seller' | 'buyer', toPlayerId: form.toPlayerId } : {}),
         ...(form.action === 'void-auction' ? { linkedCommerceId: form.linkedCommerceId, linkedVersion: form.linkedVersion } : {}),
+        ...(form.action === 'seller-credit-restore' ? { linkedVersion: form.linkedVersion } : {}),
       });
       contractOpen.value = false;
       await loadCommands();

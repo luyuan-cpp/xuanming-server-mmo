@@ -35,6 +35,7 @@ $script:StoreEvents = Read-RepoText -RelativePath 'go/data_service/internal/stor
 $script:RoleName = Read-RepoText -RelativePath 'go/data_service/internal/store/account_role_name.go'
 $script:RoleRef = Read-RepoText -RelativePath 'go/data_service/internal/store/account_role_ref.go'
 $script:Deletion = Read-RepoText -RelativePath 'go/data_service/internal/store/account_deletion.go'
+$script:Participant = Read-RepoText -RelativePath 'go/shared/rolefence/participant.go'
 $script:AlertNames = @('DataServiceRoleNameBindFailed', 'DataServiceRemovedRoleNameReleaseFailed', 'DataServiceRoleRemovalResumeStuck', 'DataServiceRoleRefHeldForReview',
     'DataServiceAccountDeletionOverdue', 'DataServiceAccountDirectoryBacklogCountStale')
 
@@ -107,7 +108,7 @@ Test-Case 'result 的取值是 account_directory.go 的常量;计数序列在装
     Assert-Match -Text $script:RoleFence -Pattern 'metrics\.MarkBacklogCounted\(metrics\.BacklogCountDeletionOverdue\)' -Because '循环起来时先写一次:从启动起一直数不成也报得出来'
 }
 
-Test-Case 'description 让值班去找的日志原文,确实是 data_service 打出的;给的 SQL 查法用的是真实的表与列' {
+Test-Case 'description 让值班去找的日志原文,确实是 data_service 或角色护栏参与者打出的;给的 SQL 查法用的是真实的表与列' {
     $logs = @(
         @{ Text = '[player-name] name of a committed role is not bound'; Source = $script:RoleName; File = 'store/account_role_name.go' }
         @{ Text = '[player-name] name of a removed role is not released yet'; Source = $script:RoleName; File = 'store/account_role_name.go' }
@@ -117,6 +118,8 @@ Test-Case 'description 让值班去找的日志原文,确实是 data_service 打
         @{ Text = 'account deletions are overdue by more than'; Source = $script:RoleFence; File = 'svc/role_fence.go' }
         @{ Text = '[account-role-ref] sweep'; Source = $script:RoleFence; File = 'svc/role_fence.go' }
         @{ Text = '[account-deletion] count overdue deletions'; Source = $script:RoleFence; File = 'svc/role_fence.go' }
+        @{ Text = '[role-fence] purge failed'; Source = $script:Participant; File = 'shared/rolefence/participant.go' }
+        @{ Text = 'committed_batches'; Source = $script:Participant; File = 'shared/rolefence/participant.go' }
     )
     foreach ($log in $logs) {
         Assert-True -Condition ($script:Alerts.Contains($log.Text)) -Because "告警文案引用 `"$($log.Text)`""

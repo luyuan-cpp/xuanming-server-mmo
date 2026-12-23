@@ -364,6 +364,21 @@ spec:
               (每个副本每秒一轮,单副本即超过一半的轮次)。
               合同仍会在后续轮次推进,但到期处理会变慢;检查 TiDB 延迟、retry 类失败与副本数。
 
+        # 陌生设备在陌生网络上登录会把卖家的店铺信用清 0(docs/design/jubaozhai-market.md §15.13)。零星的是私下卖号、盗号,规则就是干这个的;
+        # 一小时几十个不像是玩家行为。阈值是上线前定的,上线后按平时的量调。
+        - alert: TradeSellerCreditClearedSurge
+          expr: |
+            sum(increase(trade_seller_credit_cleared_total[1h])) > 50
+          for: 0m
+          labels:
+            severity: warning
+          annotations:
+            summary: "过去 1 小时有大批卖家的店铺信用因异地换机被清 0"
+            description: >-
+              过去 1 小时清 0 了约 {{ $value | printf "%.0f" }} 名卖家。多半是正常卖家被误清:客户端换了设备标识的取法、
+              运营商改了地址段、或 gate 前面的网络改动让来源地址变了;也可能是有人批量卖号。
+              按日志 "[trade] Seller credit cleared" 取 seller_id,按 docs/ops/trade-commerce-quarantine-runbook.md §3.4 判断与补救。
+
     - name: guild-trial.results
       interval: 60s
       rules:

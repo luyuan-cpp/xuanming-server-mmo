@@ -453,7 +453,7 @@ func (e *Engine) ListOpenWantedSkillBookOrders(ctx context.Context, after Wanted
 }
 
 // ListMyWantedSkillBookOrders 列发榜人自己还没结案的求购单(含托管中、交易中、交付中、转人工),按 (created_ms, commerce_id) 翻页。
-// 走 (buyer_player_id, commerce_id) 索引;每人生效单数有上限,结果集很小。私有可见性(原账号 / 修订)由调用方按 OwnsRecord 筛。
+// 走 (buyer_player_id, status) 索引,只读没结案的;每人生效单数有上限,结果集很小。私有可见性(原账号 / 修订)由调用方按 OwnsRecord 筛。
 func (e *Engine) ListMyWantedSkillBookOrders(ctx context.Context, poster uint64, afterCreatedMs, afterID uint64, limit int) ([]*tradepb.TradeCommerceRecord, error) {
 	return e.Repo.Query(ctx, "SELECT "+data.CommerceColumns+" FROM trade_commerce WHERE buyer_player_id=? AND kind=? AND status NOT IN (?,?) AND (created_ms>? OR (created_ms=? AND commerce_id>?)) ORDER BY created_ms,commerce_id LIMIT ?",
 		poster, KindWantedSkillBook, Cancelled, Settled, afterCreatedMs, afterCreatedMs, afterID, limit)

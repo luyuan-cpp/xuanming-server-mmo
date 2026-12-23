@@ -16,7 +16,7 @@ Current project structure (active nodes: gate + scene + battle):
   - cpp/nodes/gate/      → gate executable
   - cpp/nodes/scene/     → scene executable
   - cpp/nodes/battle/    → battle executable
-  - cpp/tests/turn_battle_engine_test/ → gtest, built only by build_linux.sh --tests
+  - cpp/tests/<projects in cpp/tests/linux_ci_tests.txt>/ → gtest, built only by build_linux.sh --tests
 
 On Linux, muduo comes from third_party/muduo-linux (NOT muduo_windows).
 Protobuf、Abseil 与独立 BoringSSL 由 setup_dependencies.sh 安装到 /usr/local。
@@ -118,17 +118,32 @@ def _relpath_to_root(vcxproj_dir):
     return "/".join([".."] * depth) + "/"
 
 
-def _project_name_from_file(vcxproj_file):
-    """Derive project/target name from vcxproj filename (matches MSBuild TargetName)."""
+def _target_name(vcxproj_file):
+    """与 MSBuild 的 TargetName 同名:显式 <TargetName>,否则 <ProjectName>,否则文件名。
+    有 6 个测试工程的文件名与目录名不同(message_limiter.vcxproj 的 ProjectName 是 message_limiter_test),
+    只按文件名取,Linux 上的产物名就和 Windows 对不上。"""
+    xmldoc = xml.dom.minidom.parse(vcxproj_file)
+    for tag in ("TargetName", "ProjectName"):
+        for node in xmldoc.getElementsByTagName(tag):
+            if node.firstChild and "$(" not in node.firstChild.data:
+                return node.firstChild.data.strip()
     return os.path.splitext(os.path.basename(vcxproj_file))[0]
 
 
 # ── Parse ───────────────────────────────────────────────────────────────────
 
-def parse_vcxproj(vcxproj_file):
+def parse_vcxproj(vcxproj_file, merge_per_file_dirs=False):
     """Parse a .vcxproj file, return (source_files, include_dirs)."""
     source_files = []
     include_dirs = []
+    per_file_dirs = []
+
+    def add_dirs(node, dirs):
+        if node.firstChild:
+            for inc in node.firstChild.data.split(";"):
+                inc = inc.strip().replace("\\", "/")
+                if inc and not inc.startswith("%") and inc not in dirs:
+                    dirs.append(inc)
 
     xmldoc = xml.dom.minidom.parse(vcxproj_file)
     # 这是构建入口的边界检查，防止历史工程项在下一次导出时重新带回官方 SDK。
@@ -159,23 +174,29 @@ def parse_vcxproj(vcxproj_file):
                             if path.endswith((".grpc.pb.cc", ".grpc.pb.cpp")):
                                 raise ValueError("工程仍编译官方 gRPC 生成代码: %s" % vcxproj_file)
                             source_files.append(path)
+                            for node in item.getElementsByTagName("AdditionalIncludeDirectories"):
+                                add_dirs(node, per_file_dirs)
 
             # Include directories — merge from ALL ItemDefinitionGroups
             # (Debug and Release may have different paths; we need the union)
             if sub_node.nodeName == "ItemDefinitionGroup":
                 for group in sub_node.childNodes:
                     for node in group.childNodes:
-                        if node.nodeName == "AdditionalIncludeDirectories" and node.firstChild:
-                            for inc in node.firstChild.data.split(";"):
-                                inc = inc.strip().replace("\\", "/")
-                                if inc and not inc.startswith("%") and inc not in include_dirs:
-                                    include_dirs.append(inc)
+                        if node.nodeName == "AdditionalIncludeDirectories":
+                            add_dirs(node, include_dirs)
 
+    if merge_per_file_dirs:
+        # 只加给个别源文件的目录并到工程目录之后,CMake 里不必逐个文件设置。MSBuild 的查找顺序是个别文件的在前;
+        # 2026-12-22 对 routing_identity_test、rpc_controller_test 逐个 #include 比对过,两种顺序找到同一个头。
+        include_dirs.extend(inc for inc in per_file_dirs if inc not in include_dirs)
     return source_files, include_dirs
 
 
 def transform_include_for_linux(inc):
     """Transform a Windows include path for Linux. Returns None to exclude."""
+    # 这两个宏就是工程目录(带结尾斜杠);CMake 的相对头文件目录本来就相对工程目录,去掉即可。
+    for macro in ("$(MSBuildThisFileDirectory)", "$(ProjectDir)"):
+        inc = inc.replace(macro, "")
     for pattern in EXCLUDE_INCLUDE_PATTERNS:
         if pattern in inc:
             return None
@@ -192,9 +213,14 @@ def transform_include_for_linux(inc):
 
 # ── Generate ────────────────────────────────────────────────────────────────
 
-def write_cmake(vcxproj_dir, project_name, source_files, include_dirs, target_type):
-    """Write a CMakeLists.txt for the given project. target_type: "lib" / "exe" / "test"(gtest)."""
+def write_cmake(vcxproj_dir, project_name, source_files, include_dirs, target_type, vcxproj_name=None):
+    """Write a CMakeLists.txt for the given project. target_type: "lib" / "exe" / "test"(gtest).
+    vcxproj_name 只用于文件头注释,缺省 <project_name>.vcxproj(有 6 个测试工程的文件名与产物名不同)。"""
     root_rel = _relpath_to_root(vcxproj_dir)
+    if target_type == "test":
+        # gtest 由 build_linux.sh --tests 从锁定的子模块编好一份,全部测试工程链接它;
+        # Windows 工程自己编的 gtest-all.cc / gtest_main.cc 不再编一份。
+        source_files = [src for src in source_files if "third_party/googletest/" not in src]
     lib_dir = root_rel + "lib"
     # 测试程序与 Windows 一样放 build/cpp/tests(build/ 不入库),不和节点混在 bin/ 里。
     bin_dir = root_rel + ("build/cpp/tests" if target_type == "test" else "bin")
@@ -214,8 +240,8 @@ def write_cmake(vcxproj_dir, project_name, source_files, include_dirs, target_ty
     # every GameServer stuck in Scheduled. Project-wide flags belong in THIS
     # file (see EXTERNAL_LIBS / add_definitions above), never in the output.
     lines.append("# === GENERATED FILE -- DO NOT EDIT ===")
-    lines.append("# Produced by tools/archived/vcxproj2cmake.py from %s.vcxproj."
-                 % project_name)
+    lines.append("# Produced by tools/archived/vcxproj2cmake.py from %s."
+                 % (vcxproj_name or project_name + ".vcxproj"))
     lines.append("# Every Linux build regenerates it; hand edits are lost without warning.")
     lines.append("# Change the generator instead.")
     lines.append("")
@@ -285,13 +311,6 @@ def write_cmake(vcxproj_dir, project_name, source_files, include_dirs, target_ty
     lines.append("add_definitions(-DMMORPG_AGONES_CURL=1)")
     lines.append("")
 
-    if target_type == "test":
-        # gtest 用锁定的子模块源码跟测试一起编,编译器与标准版本自然一致。
-        # 写在 include_directories 之前:子目录会继承在它之前设置的头文件目录,googletest 用不着我们的。
-        lines.append('add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/%sthird_party/googletest" googletest EXCLUDE_FROM_ALL)'
-                     % root_rel)
-        lines.append("")
-
     # Include directories (transformed for Linux)
     linux_includes = []
     for inc in include_dirs:
@@ -356,6 +375,8 @@ def write_cmake(vcxproj_dir, project_name, source_files, include_dirs, target_ty
         # link_directories must come before add_executable
         lines.append('link_directories(')
         lines.append('    "${CMAKE_CURRENT_SOURCE_DIR}/%s"' % lib_dir)
+        if target_type == "test":
+            lines.append('    "${CMAKE_CURRENT_SOURCE_DIR}/%sbuild/cpp/googletest/lib"' % root_rel)
         lines.append('    /usr/local/lib')
         lines.append('    /usr/lib/x86_64-linux-gnu')
         lines.append(')')
@@ -368,8 +389,9 @@ def write_cmake(vcxproj_dir, project_name, source_files, include_dirs, target_ty
         # self-reference (e.g. gate exe linking gate service lib).
         # Reverse order: GCC linker needs dependents before dependencies.
         # Wrap internal libs in --start-group/--end-group for circular deps.
-        # 测试工程自带 main,所以只链 gmock / gtest,不链 gtest_main。
-        link_items = ["gmock", "gtest"] if target_type == "test" else []
+        # gtest_main 给没写 main 的测试工程用。静态库里的 main 只在可执行文件还缺 main 时才会被链接器取出,
+        # 自带 main 的工程(多数要先读配置、加载表)不受影响。gtest 排最后:另外两个都依赖它。
+        link_items = ["-lgtest_main", "-lgmock", "-lgtest"] if target_type == "test" else []
         reversed_libs = list(reversed(built_libs))
         link_items.append("-Wl,--start-group")
         for lib in reversed_libs:
@@ -402,10 +424,34 @@ def generate(vcxproj_file, vcxproj_dir, target_type):
         print("  SKIP (not found): %s" % vcxproj_file)
         return None
 
-    project_name = _project_name_from_file(vcxproj_file)
-    source_files, include_dirs = parse_vcxproj(vcxproj_file)
-    write_cmake(vcxproj_dir, project_name, source_files, include_dirs, target_type)
+    project_name = _target_name(vcxproj_file)
+    # 库和节点里也有带单文件目录的(core),它们在 Linux 上不需要这些目录,所以只对测试工程合并。
+    source_files, include_dirs = parse_vcxproj(vcxproj_file, merge_per_file_dirs=target_type == "test")
+    write_cmake(vcxproj_dir, project_name, source_files, include_dirs, target_type,
+                os.path.basename(vcxproj_file))
     return project_name
+
+
+# 在 Linux CI 上编译运行的 gtest 工程清单,build_linux.sh --tests 和 CI 读同一份。
+# 放在 cpp/tests/ 下:Dockerfile 的 builder 阶段不拷这个目录,改清单不会让节点重编。
+LINUX_CI_TEST_LIST = "./cpp/tests/linux_ci_tests.txt"
+
+
+def linux_ci_test_vcxprojs():
+    """清单里每个工程目录下唯一的 .vcxproj;清单不存在(builder 阶段)时为空。三列的行是手写 CMakeLists.txt 的工程,不归这里生成。"""
+    if not os.path.exists(LINUX_CI_TEST_LIST):
+        return []
+    with open(LINUX_CI_TEST_LIST, encoding="utf-8") as f:
+        rows = [line.split() for line in f if line.strip() and not line.lstrip().startswith("#")]
+    vcxprojs = []
+    for name in [row[0] for row in rows if len(row) == 2]:
+        directory = "./cpp/tests/%s/" % name
+        found = [f for f in os.listdir(directory) if f.endswith(".vcxproj")]
+        if len(found) != 1:
+            raise ValueError("%s: expected exactly one .vcxproj in %s, found %d"
+                             % (LINUX_CI_TEST_LIST, directory, len(found)))
+        vcxprojs.append(directory + found[0])
+    return vcxprojs
 
 
 # ── Main ────────────────────────────────────────────────────────────────────
@@ -475,6 +521,14 @@ if __name__ == "__main__":
 
     # NOTE: services/player is header-only (0 .cpp files) — no CMake needed
     # NOTE: engine/muduo_windows is NOT used on Linux — use muduo-linux instead
+
+    # 其余 gtest 工程排在全部库之后,能链到全部 16 个库:它们在 Windows 上大多链接 scene 与 gate。
+    # 静态库里用不到的成员不会进可执行文件,多链几个库不改变结果。
+    for vcxproj in linux_ci_test_vcxprojs():
+        if "/turn_battle_engine_test/" in vcxproj:
+            continue  # 上面已在 battle 之后、scene 之前生成
+        print("[test] %s" % os.path.dirname(vcxproj))
+        generate(vcxproj, os.path.dirname(vcxproj) + "/", "test")
 
     print()
 

@@ -12,6 +12,8 @@
 #include "core/node/system/node/muduo_grpc_channel_slot.h"
 #include "muduo/net/EventLoop.h"
 #include "muduo_grpc/channel.h"
+#include "actor/action_state/constants/actor_state.h"
+#include "actor/action_state/system/actor_action_state.h"
 #include "actor/actor_net_id.h"
 #include "core/system/id_generator.h"
 #include "core/system/scene_task_scope.h"
@@ -208,7 +210,7 @@ class LocalNodeInfoResetListener : public ::testing::EmptyTestEventListener
 //     (tlsRedisSystem, world tick, a scene_manager). See robot travel-smoke.
 //   - Freeze cap (section 12) pieces the no-Redis / no-EventLoop host cannot reach
 //     (code review + runbook scenario H only):
-//       * the enter_scene-stage dispatch-window gate in RequestTravelEnterScene
+//       * the enter_scene-stage dispatch-window gate in PublishAndEnterTravel
 //         (only reachable from the handoff SET's OK callback);
 //       * the StartTravelHandoff fast-path forced save (HasUnsettledPlayerSave needs
 //         a real player-data Redis client, it is always false here);
@@ -671,7 +673,7 @@ TEST(HandoffMarkWithdrawQueue, KeepsEveryUnconfirmedRevocationBeyondFormerCap)
 
 TEST(HandoffMarkWithdrawQueue, LuaIsConditionalDelete)
 {
-    const std::string lua = hmw::kLuaDelIfEqual;
+    const std::string lua = handoff_sql_barrier::kRevokeFenceLua;
     EXPECT_NE(lua.find("raw~=ARGV[1] and raw~=ARGV[2] and raw~=ARGV[3]"), std::string::npos);
     EXPECT_LT(lua.find("redis.call('HSET'"), lua.find("redis.call('DEL'")) << "mark缺席也先撤资格";
     EXPECT_NE(lua.find("sameholder(held,next)"), std::string::npos);
@@ -3751,7 +3753,7 @@ TEST(EnterSceneReplyRoute, RouteNamesCoverEveryValue)
 
 // ── ECS 级接缝:直接驱动 PlayerLifecycleSystem::DispatchEnterSceneReply ──
 // 宿主里没有玩家域 Redis(tlsPlayerRedis 未连接),除 ScopedFakeSceneManagerNode 存活期间(夹具自带 EventLoop)外也没有 EventLoop:ResolveTravelOutcome 判不清就保持冻结、
-// 计 verify_rearmed,看门狗挂不上(只打 WARN)。所以"应答进了交接裁决"的可观察结果是证据被记下 + verify_rearmed +1。
+// 计 verify_deferred,欠下的核实由 1s 冻结扫描重做。所以"应答进了交接裁决"的可观察结果是证据被记下 + verify_deferred +1。
 // 例外:用了 ScopedFakeSceneManagerNode 的用例,夹具在测试线程自建 EventLoop,期间统计 / 冻结上限定时器会挂到它上面;
 // 控制它们的 static thread_local armed 置位后不复位,之后的用例即使有 loop 也不会再挂。现有用例都不依赖这些定时器。
 namespace
@@ -3889,7 +3891,7 @@ TEST(TravelPersistEcs, IncompletePlayerNeverStartsHandoff)
     muduo::Logger::setOutput(WriteLogToStdout);
 
     EXPECT_EQ(g_handoffPrecheckRefusedLines, 1);
-    EXPECT_NE(result, PlayerLifecycleSystem::kTravelAccepted);
+    EXPECT_NE(result, static_cast<uint32_t>(kSuccess));
     ASSERT_TRUE(tlsEcs.actorRegistry.valid(player));
     EXPECT_FALSE((tlsEcs.actorRegistry.any_of<PlayerTravelHandoffComp, PlayerFrozenComp>(player)));
     EXPECT_EQ(travel_handoff_stats::Read().started, before.started);
@@ -3912,7 +3914,7 @@ TEST(TravelPersistEcs, HandoffStopsAWalkingPlayerBeforeFreezing)
     tlsEcs.actorRegistry.remove<ActorBaseAttributesS2CDirtyMaskComp>(player);
 
     ASSERT_EQ(PlayerLifecycleSystem::StartTravelHandoff(player, kReplyTargetZone, 0, 0),
-              PlayerLifecycleSystem::kTravelAccepted);
+              static_cast<uint32_t>(kSuccess));
 
     ASSERT_TRUE(tlsEcs.actorRegistry.valid(player));
     EXPECT_EQ(0.0, tlsEcs.actorRegistry.get<Velocity>(player).x());
@@ -3975,7 +3977,7 @@ TEST(EnterSceneReplyEcs, ForeignTaggedReplyDuringHandoffLeavesEvidenceUntouched)
     EXPECT_TRUE(tlsEcs.actorRegistry.any_of<PlayerFrozenComp>(player));
     EXPECT_FALSE(travel->hasRecordedEvidence) << "外来应答不得记成交接证据";
     EXPECT_EQ(after.aborted, before.aborted);
-    EXPECT_EQ(after.verifyRearmed, before.verifyRearmed) << "没有进 ResolveTravelOutcome";
+    EXPECT_EQ(after.verifyDeferred, before.verifyDeferred) << "没有进 ResolveTravelOutcome";
     EXPECT_EQ(after.granted, before.granted);
     EXPECT_EQ(after.replyUnmatched, before.replyUnmatched + 3) << "交接期间的外来应答全算可疑";
     EXPECT_EQ(after.replyUncorrelated, before.replyUncorrelated);
@@ -4015,7 +4017,7 @@ TEST(EnterSceneReplyEcs, OwnReplyReachesTravelOutcome)
     EXPECT_TRUE(travel->hasRecordedEvidence);
     EXPECT_EQ(travel->recordedEvidence, static_cast<uint8_t>(travel_outcome::Evidence::kFailed));
     EXPECT_TRUE(tlsEcs.actorRegistry.any_of<PlayerFrozenComp>(player));
-    EXPECT_EQ(after.verifyRearmed, before.verifyRearmed + 1);
+    EXPECT_EQ(after.verifyDeferred, before.verifyDeferred + 1);
     EXPECT_EQ(after.replyUnmatched, before.replyUnmatched);
 }
 
@@ -4035,7 +4037,7 @@ TEST(EnterSceneReplyEcs, UncorrelatedReplyAfterSendFallsBackToLegacy)
     EXPECT_TRUE(travel->hasRecordedEvidence);
     EXPECT_EQ(travel->recordedEvidence, static_cast<uint8_t>(travel_outcome::Evidence::kFailed));
     EXPECT_EQ(after.replyUncorrelated, before.replyUncorrelated + 1);
-    EXPECT_EQ(after.verifyRearmed, before.verifyRearmed + 1);
+    EXPECT_EQ(after.verifyDeferred, before.verifyDeferred + 1);
 }
 
 TEST(EnterSceneReplyEcs, SceneChange18StillStartsSameZoneHandoff)
@@ -4222,7 +4224,7 @@ TEST(EnterSceneTransportFailureEcs, HandoffFailureIsNotEvidence)
     EXPECT_TRUE(tlsEcs.actorRegistry.any_of<PlayerFrozenComp>(player));
     EXPECT_FALSE(travel->hasRecordedEvidence) << "传输失败不是 scene_manager 的拒绝";
     EXPECT_EQ(after.aborted, before.aborted);
-    EXPECT_EQ(after.verifyRearmed, before.verifyRearmed) << "不提前进 ResolveTravelOutcome";
+    EXPECT_EQ(after.verifyDeferred, before.verifyDeferred) << "不提前进 ResolveTravelOutcome";
     EXPECT_EQ(after.granted, before.granted);
 }
 
@@ -4658,6 +4660,12 @@ public:
             "B5 missing persisted component regression", travel_outcome::Evidence::kNoReply, &reply);
     }
 
+    // ResolveTravelOutcome 是私有的:应答 / 进场路由 / 看门狗 / 冻结扫描的重做都经它核实归属,这里直接驱动这个共同入口。
+    static void Resolve(Guid playerId, uint64_t requestedAtMs, const char* reason, travel_outcome::Evidence evidence)
+    {
+        PlayerLifecycleSystem::ResolveTravelOutcome(playerId, requestedAtMs, reason, evidence);
+    }
+
     // AbortTravelHandoff 是私有的:存盘看门狗 / 晚发闸 / 冻结上限都经它收口,这里直接驱动这个共同出口。
     static void Abort(Guid playerId, const char* reason)
     {
@@ -4900,7 +4908,7 @@ TEST(TravelOwnershipEcs, RollbackWithMissingPersistedComponentKeepsFrozenState)
     EXPECT_EQ(travel.markEpoch, kCachedEpoch);
     EXPECT_EQ(travel_handoff_stats::Read().rolledBackAdopted, before.rolledBackAdopted);
     EXPECT_EQ(travel_handoff_stats::Read().aborted, before.aborted);
-    EXPECT_EQ(travel_handoff_stats::Read().verifyRearmed, before.verifyRearmed);
+    EXPECT_EQ(travel_handoff_stats::Read().verifyDeferred, before.verifyDeferred);
     EXPECT_EQ(dirty_save_stats::Read().total, savesBefore.total);
     EXPECT_EQ(g_rollbackMissingPersistedLines, 1) << "必须命中 B5 缺组件拒绝,不能因坏回复或代际不符伪绿";
     EXPECT_FALSE(tlsEcs.actorRegistry.any_of<PlayerAssetOpLedgerComp>(player));
@@ -4908,10 +4916,9 @@ TEST(TravelOwnershipEcs, RollbackWithMissingPersistedComponentKeepsFrozenState)
 }
 
 // B4 走真实取证应答入口,本宿主没有玩家域 Redis:恢复脚本(kResumeFenceLua)发不出去,结果未知。保持冻结、固定恢复候选、
-// 计 verify_rearmed 并重挂应答看门狗(到期经 ResolveTravelOutcome 按同一候选重发),不解冻、不销毁、不清 markEpoch。
-// 修前这一步直接返回、不重挂:首次看门狗已到期过时再无人重发,玩家冻满上限被销毁 + 踢线
-// (cross-zone-scene-travel.md「2026-12-07 B4/B5 恢复结果未知重发」)。
-TEST(TravelOwnershipEcs, UnchangedOwnershipWithResumeOutcomeUnknownKeepsFrozenAndRearms)
+// 计 verify_deferred 并记下还欠一次核实(由 1s 冻结扫描按同一候选重发),不解冻、不销毁、不清 markEpoch。
+// Redis 断着时扫描不重做也不重复计数(cross-zone-scene-travel.md「2026-12-22 核实没有结果改由冻结扫描重做」)。
+TEST(TravelOwnershipEcs, UnchangedOwnershipWithResumeOutcomeUnknownKeepsFrozenUntilTheSweepRetries)
 {
     ScopedPersistedPlayerCleanup cleanup;
     constexpr uint64_t kCachedEpoch = 5;
@@ -4956,10 +4963,18 @@ TEST(TravelOwnershipEcs, UnchangedOwnershipWithResumeOutcomeUnknownKeepsFrozenAn
     EXPECT_EQ(pending.revokedFence, *revoked);
     EXPECT_EQ(pending.markEpoch, kCachedEpoch) << "恢复确认之前不清 markEpoch";
     EXPECT_EQ(tlsEcs.actorRegistry.get<PlayerOwnerEpochComp>(player).handoffFence, holder);
-    EXPECT_EQ(after.verifyRearmed, before.verifyRearmed + 1) << "结果未知:重挂应答看门狗";
+    EXPECT_TRUE(pending.verifyRetryReason.has_value()) << "an unknown resume outcome still owes one verification";
+    EXPECT_EQ(after.verifyDeferred, before.verifyDeferred + 1);
     EXPECT_EQ(after.aborted, before.aborted);
     EXPECT_EQ(after.resolvedInPlace, before.resolvedInPlace);
     EXPECT_EQ(after.markSentDestroyed, before.markSentDestroyed);
+
+    PlayerLifecycleSystem::EnforceTravelFreezeCaps(kT0 + 1s);
+    ASSERT_TRUE(tlsEcs.actorRegistry.all_of<PlayerTravelHandoffComp>(player));
+    EXPECT_TRUE(tlsEcs.actorRegistry.get<PlayerTravelHandoffComp>(player).verifyRetryReason.has_value())
+        << "the sweep must keep the owed verification while redis is down";
+    EXPECT_EQ(travel_handoff_stats::Read().verifyDeferred, before.verifyDeferred + 1)
+        << "a sweep without redis neither retries nor counts";
 }
 
 TEST(TravelOwnership, ReturnedAfterGrantIsNotMistakenForRollback)
@@ -8873,6 +8888,34 @@ TEST(ReuseClaimEcs, RefusedClaimDestroysTheReusedEntityWithoutSaving)
     EXPECT_EQ(kReuseEpoch + 1, capture.reports.back().second) << "报给 scene_manager,玩家重登时铸造越过它";
 }
 
+// 等认领期间又来一条代次高出 2 以上的路由:他在别处玩过又被派回来,旧实体按旧状态丢弃、从库里重载。它压着等认领的那份存盘必须
+// 跟着作废:认领成功之后才发,带的是认领的新代次,写权行不会拒,别处的进度就被这份旧快照盖掉(回档)。
+TEST(ReuseClaimEcs, HeldSaveOfAnEntityDiscardedByANewerRouteIsNeverSent)
+{
+    ASSERT_NO_FATAL_FAILURE(ResetFenceHost());
+    PlayerStoreDirectFixture f;
+    const auto player = MakeReusablePlayer();
+    ASSERT_EQ(EnterGameNode(ReuseEnter()), PlayerLifecycleSystem::EnterGameNodeOutcome::kLoadRequired);
+    PlayerLifecycleSystem::RequestPlayerLoad(kExitPlayerId);
+    TouchHotRow(player);
+    ASSERT_TRUE(PlayerLifecycleSystem::SavePlayer(player));
+    ASSERT_TRUE(f.sent.empty()) << "认领在途:压着";
+
+    PlayerEnterContext newer = FenceEnter(kNewerSession, kGenB + 1);
+    newer.ownerEpoch = kReuseEpoch + 2;
+    ASSERT_EQ(EnterGameNode(newer), PlayerLifecycleSystem::EnterGameNodeOutcome::kLoadRequired);
+    EXPECT_FALSE(tlsEcs.actorRegistry.valid(player)) << "旧状态:丢弃重载";
+    EXPECT_FALSE(PlayerLifecycleSystem::PlayerStore().HasUnsettled(kExitPlayerId)) << "压着的存盘跟着作废";
+    PlayerLifecycleSystem::RequestPlayerLoad(kExitPlayerId);
+
+    // 别处认领过:上一条路由的代次被拒,立刻换新路由的代次再认领。
+    f.ReplyClaim(ClaimResponse(playerstore::LOAD_AND_CLAIM_STALE_OWNER, kReuseEpoch + 1));
+    ASSERT_EQ(1u, f.sentClaims.size());
+    EXPECT_EQ(newer.ownerEpoch, f.sentClaims.front().request.owner_epoch());
+    f.ReplyClaim(ClaimResponse(playerstore::LOAD_AND_CLAIM_CLAIMED, newer.ownerEpoch));
+    EXPECT_TRUE(f.sent.empty()) << "旧实体的快照不能带着新代次写进库";
+}
+
 TEST(ReuseClaimEcs, ClaimWithoutAUsableResultKeepsTheEntityAndResaves)
 {
     ASSERT_NO_FATAL_FAILURE(ResetFenceHost());
@@ -9034,6 +9077,38 @@ TEST(ReuseClaimEcs, CancelledEntryKeepsTheNewRegistrationAndRecordsCommitEvidenc
     EXPECT_TRUE(snapshot->IsCommittedForOwner(kReuseEpoch));
 }
 
+// 等认领期间,这次登录的世代被取代了(同节点又来一次入场,SQL 已确认,栅栏登记没做成;scene-enter-chain-residuals.md §16.5)。
+// 退出先只挂上,存盘压着;认领成功后放弃这次入场,补存一笔带释放的,退出借它的落地收尾。
+TEST(ReuseClaimEcs, SupersededDuringTheClaimAbandonsTheEntryAndExits)
+{
+    ASSERT_NO_FATAL_FAILURE(ResetFenceHost());
+    PlayerStoreDirectFixture f;
+    const auto player = MakeReusablePlayer();
+    ASSERT_EQ(EnterGameNode(ReuseEnter()), PlayerLifecycleSystem::EnterGameNodeOutcome::kLoadRequired);
+    PlayerLifecycleSystem::RequestPlayerLoad(kExitPlayerId);
+    ASSERT_EQ(1u, f.sentClaims.size());
+
+    constexpr uint64_t kSupersedingGeneration = kFixtureAdmissionGeneration + 1;
+    RoleAdmissionSystem::Dependencies dependencies;
+    auto &identity = dependencies.confirmedAdmissions.emplace_back();
+    identity.set_player_id(kExitPlayerId);
+    identity.set_generation(kSupersedingGeneration);
+    identity.set_owner_revision(kFixtureOwnerRevision);
+    identity.set_scene_instance_id("explicit-test-scene");
+    const RoleAdmissionSystem::ScopedDependencies superseded(std::move(dependencies));
+    PlayerLifecycleSystem::RetireSupersededHolder(kExitPlayerId, kSupersedingGeneration);
+    ASSERT_TRUE(tlsEcs.actorRegistry.valid(player)) << "实体留给认领的结论";
+    EXPECT_TRUE(tlsEcs.actorRegistry.any_of<UnregisterPlayer>(player));
+    EXPECT_TRUE(f.sent.empty()) << "退出存盘压着等认领";
+
+    f.ReplyClaim(ClaimResponse(playerstore::LOAD_AND_CLAIM_CLAIMED, kReuseEpoch));
+    EXPECT_EQ(PendingEnter(), nullptr) << "世代已不可激活:这次入场作废";
+    EXPECT_EQ(SessionMap().count(kFenceSessionB), 0u);
+    ASSERT_NO_FATAL_FAILURE(CommitPendingExit(f, player));
+    EXPECT_FALSE(tlsEcs.actorRegistry.valid(player)) << "退出借补存的落地收尾,不留僵尸";
+    EXPECT_EQ(tlsEcs.playerList.count(kExitPlayerId), 0u);
+}
+
 // 等认领期间不换图。服务器替离线托管的角色换图时不看有没有活会话:他刚登录回来,登录之前替他发的组队跟随请求得到「目标在别的节点」
 // 的应答,就会在这里起交接。实体手里已经是新登录的资格,入场不会把它当旧传送作废,玩家进来就一直冻着。
 TEST(ReuseClaimEcs, SceneChangesAreRefusedUntilTheEntry)
@@ -9058,7 +9133,7 @@ TEST(ReuseClaimEcs, SceneChangesAreRefusedUntilTheEntry)
     EXPECT_TRUE(PlayerLifecycleSystem::IsSceneChangeBusy(player));
     EXPECT_NE(PlayerLifecycleSystem::StartTravelHandoff(player, kReplyTestZone, /*sceneId=*/4321, /*sceneConfigId=*/0,
                                                         PlayerLifecycleSystem::TravelInitiator::kServer),
-              PlayerLifecycleSystem::kTravelAccepted);
+              static_cast<uint32_t>(kSuccess));
     EXPECT_FALSE((tlsEcs.actorRegistry.any_of<PlayerTravelHandoffComp, PlayerFrozenComp>(player)));
 
     sceneManager.Disconnect(); // 入场之后的组队检查不得发出真实请求
@@ -9607,7 +9682,7 @@ TEST(MirrorCreateInFlightEcs, CommittedHandoffPermanentlyCancelsOldMirror)
     const auto before = travel_handoff_stats::Read();
 
     EXPECT_EQ(PlayerLifecycleSystem::StartTravelHandoff(player, kReplyTargetZone, 0, 0),
-              PlayerLifecycleSystem::kTravelAccepted);
+              static_cast<uint32_t>(kSuccess));
 
     EXPECT_EQ(travel_handoff_stats::Read().started, before.started + 1);
     EXPECT_EQ(travel_handoff_stats::Read().aborted, before.aborted)
@@ -9867,6 +9942,36 @@ protected:
         return player;
     }
 
+    static constexpr uint64_t kPublishedAtMs = 456;
+
+    // 标记已写、EnterScene 已发的交接:归属要核实过才能解冻。
+    entt::entity PublishedPlayer()
+    {
+        const auto player = FrozenPlayer();
+        auto& travel = tlsEcs.actorRegistry.get<PlayerTravelHandoffComp>(player);
+        travel.requestedAtMs = kPublishedAtMs;
+        travel.markEpoch = kDirectEpoch;
+        return player;
+    }
+
+    // 取证脚本的应答:owner_epoch 没变、没有 location(判定表 B4)。
+    static std::string UnchangedOwnershipReply()
+    {
+        const auto epoch = std::to_string(kDirectEpoch);
+        return "*2\r\n$" + std::to_string(epoch.size()) + "\r\n" + epoch + "\r\n$-1\r\n";
+    }
+
+    static bool OwesVerification(entt::entity player)
+    {
+        const auto* travel = tlsEcs.actorRegistry.try_get<PlayerTravelHandoffComp>(player);
+        return travel != nullptr && travel->verifyRetryReason.has_value();
+    }
+
+    static void SweepFrozenHandoffs()
+    {
+        PlayerLifecycleSystem::EnforceTravelFreezeCaps(travel_freeze_cap::Clock::now());
+    }
+
     void BeginRelocate()
     {
         const auto player = MakeClaimedPlayer();
@@ -9921,17 +10026,38 @@ TEST_F(LifecycleCoroutineTest, TravelPublishesBeforeEnterAndLateReplyCannotMoveP
     EXPECT_TRUE(tlsEcs.actorRegistry.any_of<PlayerFrozenComp>(player));
 }
 
-// 存盘看门狗在发布之前作废交接(requestedAtMs 还是 0)时,撤销脚本在途、cancellationPending 为真;迟到的存盘落地后照常发布。
-// 发布被 Redis 接纳就要记下 markEpoch:撤销若被拒、这次发布又成功,作废交接要靠它还原标记原文做条件撤回。
-// 修复前协程只在「当前尝试」里记,而当前尝试要求没有撤销在途,markEpoch 留在 0(2026-11-11)。
-TEST_F(LifecycleCoroutineTest, TravelPublishRecordsMarkEpochWhileCancellationIsPending)
+// 存盘看门狗先到、已固定撤销候选时,迟到的存盘不再发布标记(cross-zone-scene-travel.md「2026-12-22 已在中止的交接不再发布
+// 标记」)。修前照常发布:撤销已落地而回包丢了时,发布的 CAS 撞上自己的撤销候选回 -2,本可原地解冻的玩家被当成废黜销毁。
+TEST_F(LifecycleCoroutineTest, TravelLateSaveDoesNotPublishOnceTheHandoffIsAborting)
 {
     const auto player = FrozenPlayer();
-    tlsEcs.actorRegistry.get<PlayerTravelHandoffComp>(player).cancellationPending = true;
-    PlayerLifecycleSystem::BeginTravelHandoff(kExitPlayerId);
+    PlayerTravelOutcomeTestAccess::Abort(kExitPlayerId, "late save regression");
     ASSERT_NO_FATAL_FAILURE(RunUntil([&] { return redis->commands.size() == 1; }));
-    EXPECT_EQ(redis->commands.front().at(1), handoff_sql_barrier::kPublishMarkDirectLua);
-    EXPECT_EQ(tlsEcs.actorRegistry.get<PlayerTravelHandoffComp>(player).markEpoch, kDirectEpoch);
+    const auto revocation = redis->commands.front();
+    ASSERT_EQ(revocation.at(1), handoff_sql_barrier::kRevokeFenceLua);
+
+    PlayerLifecycleSystem::BeginTravelHandoff(kExitPlayerId);
+    EXPECT_EQ(tlsEcs.actorRegistry.get<PlayerTravelHandoffComp>(player).requestedAtMs, 0u)
+        << "a save landing while the revocation is in flight must not start publishing";
+
+    redis->Reply("-ERR injected revocation failure\r\n");
+    ASSERT_NO_FATAL_FAILURE(RunUntil([&] {
+        const auto* travel = tlsEcs.actorRegistry.try_get<PlayerTravelHandoffComp>(player);
+        return travel != nullptr && !travel->cancellationPending;
+    }));
+    PlayerLifecycleSystem::BeginTravelHandoff(kExitPlayerId);
+    RunPending();
+    EXPECT_EQ(tlsEcs.actorRegistry.get<PlayerTravelHandoffComp>(player).requestedAtMs, 0u)
+        << "a save landing while the revocation outcome is unknown must not start publishing either";
+    EXPECT_EQ(redis->commands.size(), 1u) << "no mark reaches Redis";
+
+    SweepFrozenHandoffs();
+    ASSERT_NO_FATAL_FAILURE(RunUntil([&] { return redis->commands.size() == 2; }));
+    EXPECT_EQ(redis->commands.back(), revocation);
+    redis->Reply(":1\r\n");
+    ASSERT_NO_FATAL_FAILURE(RunUntil([&] { return !tlsEcs.actorRegistry.any_of<PlayerTravelHandoffComp>(player); }));
+    EXPECT_TRUE(tlsEcs.actorRegistry.valid(player));
+    EXPECT_FALSE(tlsEcs.actorRegistry.any_of<PlayerFrozenComp>(player)) << "the player is unfrozen in place";
     EXPECT_TRUE(sceneManager.pending->empty());
 }
 
@@ -10019,6 +10145,93 @@ TEST_F(LifecycleCoroutineTest, TravelAbortStopsReplayingOnceTheRevocationIsRefus
     EXPECT_EQ(redis->commands.size(), 1u) << "no second revocation reaches Redis";
     EXPECT_TRUE((tlsEcs.actorRegistry.all_of<PlayerTravelHandoffComp, PlayerFrozenComp>(player)))
         << "stays frozen until a new context or the freeze cap";
+}
+
+// 核实归属与随后的恢复都没有结果时(cross-zone-scene-travel.md「2026-12-22 核实没有结果改由冻结扫描重做」):回调只记下还欠
+// 一次核实、不重发,1s 冻结扫描按已固定的同一候选重做,恢复回 1 才解冻。修前重挂 30s 看门狗,首次核实晚于冻结 40s 时它到期
+// 已过 70s 上限,一次丢包就把本可原地解冻的玩家销毁并踢线。
+TEST_F(LifecycleCoroutineTest, TravelVerifyAndResumeAreRetriedByTheFreezeSweep)
+{
+    const auto player = PublishedPlayer();
+    const auto before = travel_handoff_stats::Read();
+    PlayerTravelOutcomeTestAccess::Resolve(kExitPlayerId, kPublishedAtMs, "verify retry regression",
+                                           travel_outcome::Evidence::kFailed);
+    ASSERT_NO_FATAL_FAILURE(RunUntil([&] { return redis->commands.size() == 1; }));
+    const auto judge = redis->commands.front();
+    ASSERT_EQ(judge.at(1), handoff_sql_barrier::kJudgeOutcomeLua);
+
+    redis->Reply("-ERR injected judge failure\r\n");
+    ASSERT_NO_FATAL_FAILURE(RunUntil([&] { return OwesVerification(player); }));
+    EXPECT_EQ(redis->commands.size(), 1u) << "the reply callback must not resend; only the freeze sweep retries";
+    SweepFrozenHandoffs();
+    EXPECT_FALSE(OwesVerification(player)) << "the retry in flight is the owed one";
+    ASSERT_NO_FATAL_FAILURE(RunUntil([&] { return redis->commands.size() == 2; }));
+    EXPECT_EQ(redis->commands.back(), judge) << "the retry must be byte-identical: same fences, candidate and stamp";
+
+    redis->Reply(UnchangedOwnershipReply());
+    ASSERT_NO_FATAL_FAILURE(RunUntil([&] { return redis->commands.size() == 3; }));
+    const auto resume = redis->commands.back();
+    ASSERT_EQ(resume.at(1), handoff_sql_barrier::kResumeFenceLua);
+    const auto candidate = tlsEcs.actorRegistry.get<PlayerTravelHandoffComp>(player).resumeFence;
+    ASSERT_FALSE(candidate.empty());
+
+    redis->Reply("-ERR injected resume failure\r\n");
+    ASSERT_NO_FATAL_FAILURE(RunUntil([&] { return OwesVerification(player); }));
+    EXPECT_TRUE(tlsEcs.actorRegistry.any_of<PlayerFrozenComp>(player)) << "stays frozen until the resume is confirmed";
+    EXPECT_EQ(redis->commands.size(), 3u);
+    SweepFrozenHandoffs();
+    ASSERT_NO_FATAL_FAILURE(RunUntil([&] { return redis->commands.size() == 4; }));
+    EXPECT_EQ(redis->commands.back(), resume);
+
+    redis->Reply(":1\r\n");
+    ASSERT_NO_FATAL_FAILURE(RunUntil([&] { return !tlsEcs.actorRegistry.any_of<PlayerTravelHandoffComp>(player); }));
+    EXPECT_FALSE(tlsEcs.actorRegistry.any_of<PlayerFrozenComp>(player));
+    EXPECT_EQ(tlsEcs.actorRegistry.get<PlayerOwnerEpochComp>(player).handoffFence, candidate);
+    const auto after = travel_handoff_stats::Read();
+    EXPECT_EQ(after.verifyDeferred, before.verifyDeferred + 2);
+    EXPECT_EQ(after.aborted, before.aborted + 1);
+}
+
+// 写标记的命令还没回来时路由把玩家放回了本节点(先核实),随后写标记被拒、转中止(再撤销):两条命令排队,取证先把原件换成 R,
+// 后到的撤销因此回 0、不再重放。取证的结论在撤销在途时回来,不能并发恢复,记下还欠一次核实,撤销回来后由冻结扫描重做。
+// 修前这里直接返回:EnterScene 没发、没有应答看门狗,再没有人恢复,玩家冻满上限被销毁。
+TEST_F(LifecycleCoroutineTest, TravelVerifyIsRetriedAfterAConcurrentRevocationIsRefused)
+{
+    const auto player = PublishedPlayer();
+    const auto before = travel_handoff_stats::Read();
+    PlayerTravelOutcomeTestAccess::Resolve(kExitPlayerId, kPublishedAtMs, "placed back while aborting",
+                                           travel_outcome::Evidence::kSucceeded);
+    PlayerTravelOutcomeTestAccess::Abort(kExitPlayerId, "mark write rejected");
+    ASSERT_TRUE(tlsEcs.actorRegistry.get<PlayerTravelHandoffComp>(player).cancellationPending);
+    ASSERT_NO_FATAL_FAILURE(RunUntil([&] { return redis->commands.size() == 1; }));
+    const auto judge = redis->commands.front();
+    ASSERT_EQ(judge.at(1), handoff_sql_barrier::kJudgeOutcomeLua);
+
+    redis->Reply(UnchangedOwnershipReply());
+    ASSERT_NO_FATAL_FAILURE(RunUntil([&] { return redis->commands.size() == 2; }));
+    ASSERT_EQ(redis->commands.back().at(1), handoff_sql_barrier::kRevokeFenceLua);
+    EXPECT_TRUE(OwesVerification(player));
+    EXPECT_TRUE(tlsEcs.actorRegistry.get<PlayerTravelHandoffComp>(player).resumeFence.empty())
+        << "must not resume while the revocation is in flight";
+
+    redis->Reply(":0\r\n");
+    ASSERT_NO_FATAL_FAILURE(RunUntil([&] {
+        const auto* travel = tlsEcs.actorRegistry.try_get<PlayerTravelHandoffComp>(player);
+        return travel != nullptr && travel->cancellationRefused;
+    }));
+    SweepFrozenHandoffs();
+    ASSERT_NO_FATAL_FAILURE(RunUntil([&] { return redis->commands.size() == 3; }));
+    EXPECT_EQ(redis->commands.back(), judge);
+
+    redis->Reply(UnchangedOwnershipReply());
+    ASSERT_NO_FATAL_FAILURE(RunUntil([&] { return redis->commands.size() == 4; }));
+    ASSERT_EQ(redis->commands.back().at(1), handoff_sql_barrier::kResumeFenceLua);
+    redis->Reply(":1\r\n");
+    ASSERT_NO_FATAL_FAILURE(RunUntil([&] { return !tlsEcs.actorRegistry.any_of<PlayerTravelHandoffComp>(player); }));
+    EXPECT_FALSE(tlsEcs.actorRegistry.any_of<PlayerFrozenComp>(player));
+    const auto after = travel_handoff_stats::Read();
+    EXPECT_EQ(after.resolvedInPlace, before.resolvedInPlace + 1) << "the recorded success evidence must survive the retry";
+    EXPECT_EQ(after.aborted, before.aborted);
 }
 
 TEST_F(LifecycleCoroutineTest, SessionCredentialWaitsForSqlBeforeFencedWrite)
@@ -11646,19 +11859,19 @@ TEST(TravelHandoffInitiatorEcs, OnlyAServerInitiatedHandoffAcceptsAnOfflineHoste
 
     EXPECT_NE(PlayerLifecycleSystem::StartTravelHandoff(player, kReplyTestZone, kLeaderScene, 0,
                                                         PlayerLifecycleSystem::TravelInitiator::kPlayer),
-              PlayerLifecycleSystem::kTravelAccepted)
+              static_cast<uint32_t>(kSuccess))
         << "玩家自己发起的交接要活会话";
     EXPECT_FALSE((tlsEcs.actorRegistry.any_of<PlayerTravelHandoffComp, PlayerFrozenComp>(player)));
 
     EXPECT_NE(PlayerLifecycleSystem::StartTravelHandoff(player, kReplyTestZone + 1, 0, 0,
                                                         PlayerLifecycleSystem::TravelInitiator::kServer),
-              PlayerLifecycleSystem::kTravelAccepted)
+              static_cast<uint32_t>(kSuccess))
         << "跨 zone 没有托管落点(没有 gate 可重定向)";
     EXPECT_FALSE((tlsEcs.actorRegistry.any_of<PlayerTravelHandoffComp, PlayerFrozenComp>(player)));
 
     EXPECT_EQ(PlayerLifecycleSystem::StartTravelHandoff(player, kReplyTestZone, kLeaderScene, 0,
                                                         PlayerLifecycleSystem::TravelInitiator::kServer),
-              PlayerLifecycleSystem::kTravelAccepted)
+              static_cast<uint32_t>(kSuccess))
         << "组队跟随替离线托管的角色发起:同 zone 交接照常冻结、存盘、写标记";
     const auto* travel = tlsEcs.actorRegistry.try_get<PlayerTravelHandoffComp>(player);
     ASSERT_NE(travel, nullptr) << "宿主没有 Redis:写标记前就地撤销要等资格撤回确认,保持冻结";
@@ -11692,6 +11905,32 @@ TEST(TravelHandoffInitiatorEcs, ServerInitiatedAbortUnfreezesWithoutTip)
         EXPECT_FALSE((tlsEcs.actorRegistry.any_of<PlayerTravelHandoffComp, PlayerFrozenComp>(player))) << "解冻";
         EXPECT_EQ(tipPush.Count(), serverInitiated ? 0 : 1) << "服务器发起的交接未成不回失败 tip";
     }
+}
+
+// 跟随中的玩家起了交接:冻结后的下一步就被摘出队形,「跟随」状态随之清掉,但冻结期间不推送。
+// 交接未成、原地解冻时要补推,否则客户端一直显示「跟随中」。
+TEST(TravelHandoffInitiatorEcs, UnfreezeInPlacePushesStatesChangedWhileFrozen)
+{
+    ScopedPersistedPlayerCleanup cleanup;
+    entt::entity player{entt::null};
+    ASSERT_TRUE(MakeReplyTestPlayer(player));
+    std::vector<uint64_t> pushedMasks;
+    ActorActionStateSystem::SetSelfStateSyncTestHook(
+        [&pushedMasks](entt::entity, uint64_t actionMask, uint64_t, uint64_t) { pushedMasks.push_back(actionMask); });
+
+    EXPECT_EQ(ActorActionStateSystem::AddState(player, kActorStateTeamFollow), static_cast<uint32_t>(kSuccess));
+    AttachHandoff(player, /*correlationId=*/0);
+    auto& travel = tlsEcs.actorRegistry.get<PlayerTravelHandoffComp>(player);
+    travel.serverInitiated = true; // 不回失败 tip,与本用例无关
+    travel.revokedFence = tlsEcs.actorRegistry.get<PlayerOwnerEpochComp>(player).handoffFence; // 资格已撤回确认,同上一条
+    EXPECT_EQ(ActorActionStateSystem::RemoveState(player, kActorStateTeamFollow), static_cast<uint32_t>(kSuccess));
+    EXPECT_EQ(pushedMasks.size(), 1u) << "冻结期间不推送";
+
+    PlayerTravelOutcomeTestAccess::Abort(kExitPlayerId, "state push after unfreeze");
+
+    const std::vector<uint64_t> expected{uint64_t{1} << kActorStateTeamFollow, 0};
+    EXPECT_EQ(pushedMasks, expected) << "解冻后补推一次";
+    ActorActionStateSystem::SetSelfStateSyncTestHook({});
 }
 
 // ── 离线托管角色的排空 / 疏散改派(player-connection-lost-hold.md §4.3)与托管落点的看护(同文 §4.4)──

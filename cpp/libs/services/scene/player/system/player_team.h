@@ -8,6 +8,8 @@
 // 无队保留epoch墓碑；Redis只用于咨询性的位置和战斗锁，不修复或覆盖SQL成员关系。
 // Kafka PlayerTeamRefreshEvent只通知重新查询，不携带权威数据。事件只发一次、会丢:
 // 没读成的退避重试加上读成之后的定期对账,保证TeamId最终收敛到SQL权威(player_team.cpp MembershipReadScheduleComp)。
+// TeamId只是缓存:跟随、队友视野用它;放行(在队伍里不能跨区)与定价(同队免费代打)不用它,
+// 入口为那条请求现读一次权威(ReadRosterForRequest),handler只认现读到的名单(team_roster_for_request.h)。
 //
 // 语义(v1.1,2026-10-09 起;v1 是"入队不拉人、只换图不归位"):
 //   - 只在同 zone 内跟随(DV-6,2026-11-10 修订):同节点、跨节点都跟(跨节点由 SceneManager 换场景,
@@ -29,20 +31,37 @@
 // 实体已销毁或槽位被复用时丢弃,绝不让另一个玩家去跟随。
 
 #include <algorithm>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <iterator>
+#include <optional>
+#include <string>
 #include <string_view>
 
 #include "entt/src/entt/entity/entity.hpp"
+#include "player/system/team_roster_for_request.h"
 
 class PlayerTeamRefreshEvent;
+struct GrpcCallOutcome;
+namespace teampb
+{
+class ReadTeamMembershipResponse;
+}
 
 // 队员离队长超过这个水平距离(服务器坐标单位)就瞬移归队。
 // 5 人纵队最长 12(4 个槽位 x 间距 3),取 24 留足余量:队形内的正常落后不触发瞬移;
 // 同时小于 kMaxViewRadius(50),保证"不触发瞬移"的队员一定在队长的可见半径内。
 // 2026-11-19 随间距放大(1.4 → 3)、视野放大(10 → 50)从 8 调到 24。
 constexpr double kTeamRegroupDistance = 24.0;
+
+// 有客户端请求在等的那次组队读(PlayerTeamSystem::ReadRosterForRequest)最多等多久。到时按没读成处理:不放行、不免费。
+// 必须小于 gate 场景 lane 的等待上限(nodes/gate/handler/rpc/client_scene_lane.h kMaxSceneLaneWait,2000):
+// 这条请求被扣着的时候,同一会话后面的请求在 gate 排队;读得比那个上限还久,排着的请求会被连带判成超时。
+// 代工请求在这次读之后还有一次目录现读(player_craft.h kProxyStallReadForRequestDeadline,300),两段之和 1800 也要小于那个上限。
+// 正常一次读是几毫秒;读不动多半是组队服务不可用,早点答复玩家比多等有用。后台的读不用它,用这类节点的默认时限。
+inline constexpr std::chrono::milliseconds kRosterReadForRequestDeadline{1500};
 
 class PlayerTeamSystem
 {
@@ -106,10 +125,14 @@ public:
 	// follow=false 暂离(立刻停止服务器驱动)。调用点:player_movement_handler.cpp TeamFollow。
 	static void OnClientFollowRequest(entt::entity player, bool follow);
 
-	// 立刻对一次账:读一次组队权威并更新 TeamId,不去跟随队长。按缓存的 TeamId 拒绝了玩家的请求时调用 ——
-	// 缓存可能已经过时(组队事件只发一次,会丢),不等几分钟一次的定期对账,玩家再点一次就按新的成员关系判。
-	// 读的频率由 gate 的按消息限流兜住。调用点:PlayerLifecycleSystem::RequestZoneTravel 的「在队伍里」拒绝。
-	static void ReconcileMembership(entt::entity player);
+	// 为一条正在等着的客户端请求现读一次组队权威,不去跟随队长(docs/design/team-system.md §F.2 末
+	// 「按成员关系放行或定价:先读权威再派发」)。读成并更新 TeamId 之后 done(整支队伍的名单,不在队伍里为空);
+	// 没读成 done(nullopt):没有已确认的入场资格、挑不到节点、调用失败或超过 kRosterReadForRequestDeadline、回复用不了。
+	// done 恰好调用一次;读根本发不出去时在本函数返回之前就调用。没读成照常排重试,后台的收敛不受影响。
+	// 调用点:SceneHandler::ProcessClientPlayerMessage(哪些请求要读见 nodes/scene/handler/rpc/player/player_team_roster_gate.h)。
+	// 读的频率由 gate 的按消息限流兜住。
+	using RosterReadDone = std::function<void(std::optional<TeamRosterForRequest::MemberIds>)>;
+	static void ReadRosterForRequest(entt::entity player, RosterReadDone done);
 
 	// 离线托管开始(开通了挂机的玩家下线,角色留在世界里):由服务器开启跟随,不等客户端声明(用户 2026-11-06 要求)。
 	// 已确认不在队伍里(TeamId 墓碑为 0)什么都不做;跨节点托管落点刚建出、尚未拉回首次组队快照(缺 TeamId)或已在队里时,
@@ -148,7 +171,7 @@ private:
 	friend class PlayerTeamFollowScope;
 	friend class PlayerTeamFollowTestAccess;
 	// 刷新之后要不要继续跟随:
-	//   kRefreshOnly           只刷新 TeamId,不去跟随(定期对账、ReconcileMembership)。对账发现已经离队时,
+	//   kRefreshOnly           只刷新 TeamId,不去跟随(定期对账、ReadRosterForRequest)。对账发现已经离队时,
 	//                          离队该做的收尾照常做(ApplyMembership)
 	//   kFollowLeader          刷新 + 非队长跟随队长(组队服务事件、冻结解除补检查、队长扇出的成员侧)
 	//   kFollowLeaderAndFanout 刷新 + 非队长跟随队长 / 队长扇出本节点成员(玩家自己进场)
@@ -164,8 +187,9 @@ private:
 
 	// 查询签名的原入场世代SQL快照，核回执/代次/排序后ApplyMembership并按mode继续。
 	// 没读成就按退避再读、不放弃,读成了隔几分钟再对一次账(MembershipReadScheduleComp)。
-	// 没有已确认的入场资格时什么都不做:玩家正在离开,或者新一代资格激活后会再走 OnEnteredScene。
-	static void RefreshMembership(entt::entity player, FollowMode mode);
+	// 没有已确认的入场资格时不读:玩家正在离开,或者新一代资格激活后会再走 OnEnteredScene。
+	// done 非空 = 有客户端请求在等这次读(ReadRosterForRequest):用短时限,每条出口恰好回它一次。
+	static void RefreshMembership(entt::entity player, FollowMode mode, RosterReadDone done = {});
 
 	// 一次组队读:谁、读成之后做到哪一步、发出序号(本线程单调递增,用来判断两次读谁先发出)。
 	struct MembershipRead
@@ -177,6 +201,12 @@ private:
 	};
 	// 组队读的排程,每名玩家一份。定义与理由见 player_team.cpp。
 	struct MembershipReadScheduleComp;
+	// 一次组队读的完成:核对回复,能用就应用到 TeamId、结清排程并按 mode 继续(跟随 / 扇出),返回 true;
+	// 用不了就排重试(入场资格已经换代或撤掉的不排),什么都不改,返回 false。
+	// originalAdmission 是发出时那份入场资格的序列化原文,requestDigest 是请求摘要。
+	static bool ApplyMembershipReply(const MembershipRead& read, const std::string& originalAdmission,
+									 const std::string& requestDigest, const GrpcCallOutcome& outcome,
+									 const teampb::ReadTeamMembershipResponse* reply);
 	// 这次读没读成:按退避排下一次。已经排着重试的不重复排,只记下这次读本来要做到哪一步。reason 用英文,进日志。
 	static void RetryMembershipReadLater(const MembershipRead& read, std::string_view reason);
 	// 这次读读成了:结清比它早发出、没读成的那些读,排下一次对账。返回接下来要做到哪一步 ——
@@ -194,8 +224,8 @@ private:
 	// 其余离线的不切);已在同一场景 -> RegroupToLeader。
 	static void CheckFollowLeader(entt::entity player, uint64_t leaderId);
 
-	// 同一场景实例内的归队:声明了跟随的交给 TeamFollowSystem::TryAttach(服务器驱动走位);
-	// 否则按 ShouldRegroup 判定,需要时把 player 瞬移到队长脚下。
+	// 同一场景实例内的归队:声明了跟随的交给 TeamFollowSystem::TryAttach(服务器驱动走位),接不上就留在原地;
+	// 没声明的按 ShouldRegroup 判定,需要时把 player 瞬移到队长脚下。
 	// 只由 CheckFollowLeader 在全部守卫通过后调用;队长实体不在本节点 / 不在同一场景 / 归属交接在途时不动。
 	static void RegroupToLeader(entt::entity player, uint64_t leaderId);
 

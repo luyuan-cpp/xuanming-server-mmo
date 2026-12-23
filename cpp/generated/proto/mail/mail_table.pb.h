@@ -971,6 +971,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MailRecord final : public ::google:
     kExpireMsFieldNumber = 12,
     kCampaignIdFieldNumber = 13,
     kManifestGenerationFieldNumber = 14,
+    kWorkShardFieldNumber = 18,
   };
   // string request_hash = 7;
   void clear_request_hash() ;
@@ -1177,11 +1178,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MailRecord final : public ::google:
   void _internal_set_manifest_generation(::uint64_t value);
 
   public:
+  // uint32 work_shard = 18;
+  void clear_work_shard() ;
+  [[nodiscard]] ::uint32_t work_shard() const;
+  void set_work_shard(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_work_shard() const;
+  void _internal_set_work_shard(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:mailpb.MailRecord)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 17,
+      ::google::protobuf::internal::TcParseTable<5, 18,
                           0, 90,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -1227,6 +1238,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MailRecord final : public ::google:
     ::uint64_t expire_ms_;
     ::uint64_t campaign_id_;
     ::uint64_t manifest_generation_;
+    ::uint32_t work_shard_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -2400,6 +2412,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MailCampaignRecipientRecord final :
     kSenderKindFieldNumber = 1,
     kShardIndexFieldNumber = 5,
     kPlayerIdFieldNumber = 4,
+    kMailIdFieldNumber = 6,
+    kExpireMsFieldNumber = 7,
   };
   // uint64 campaign_id = 2;
   void clear_campaign_id() ;
@@ -2451,11 +2465,31 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MailCampaignRecipientRecord final :
   void _internal_set_player_id(::uint64_t value);
 
   public:
+  // uint64 mail_id = 6;
+  void clear_mail_id() ;
+  [[nodiscard]] ::uint64_t mail_id() const;
+  void set_mail_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_mail_id() const;
+  void _internal_set_mail_id(::uint64_t value);
+
+  public:
+  // uint64 expire_ms = 7;
+  void clear_expire_ms() ;
+  [[nodiscard]] ::uint64_t expire_ms() const;
+  void set_expire_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_expire_ms() const;
+  void _internal_set_expire_ms(::uint64_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:mailpb.MailCampaignRecipientRecord)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 5,
+      ::google::protobuf::internal::TcParseTable<3, 7,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -2489,6 +2523,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MailCampaignRecipientRecord final :
     ::uint32_t sender_kind_;
     ::uint32_t shard_index_;
     ::uint64_t player_id_;
+    ::uint64_t mail_id_;
+    ::uint64_t expire_ms_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -3890,6 +3926,30 @@ inline void MailRecord::set_allocated_approver(::std::string* PROTOBUF_NULLABLE 
     _impl_.approver_.Set("", GetArena());
   }
   // @@protoc_insertion_point(field_set_allocated:mailpb.MailRecord.approver)
+}
+
+// uint32 work_shard = 18;
+inline void MailRecord::clear_work_shard() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.work_shard_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+}
+inline ::uint32_t MailRecord::work_shard() const {
+  // @@protoc_insertion_point(field_get:mailpb.MailRecord.work_shard)
+  return _internal_work_shard();
+}
+inline void MailRecord::set_work_shard(::uint32_t value) {
+  _internal_set_work_shard(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  // @@protoc_insertion_point(field_set:mailpb.MailRecord.work_shard)
+}
+inline ::uint32_t MailRecord::_internal_work_shard() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.work_shard_;
+}
+inline void MailRecord::_internal_set_work_shard(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.work_shard_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -5474,6 +5534,54 @@ inline ::uint32_t MailCampaignRecipientRecord::_internal_shard_index() const {
 inline void MailCampaignRecipientRecord::_internal_set_shard_index(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.shard_index_ = value;
+}
+
+// uint64 mail_id = 6;
+inline void MailCampaignRecipientRecord::clear_mail_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.mail_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+}
+inline ::uint64_t MailCampaignRecipientRecord::mail_id() const {
+  // @@protoc_insertion_point(field_get:mailpb.MailCampaignRecipientRecord.mail_id)
+  return _internal_mail_id();
+}
+inline void MailCampaignRecipientRecord::set_mail_id(::uint64_t value) {
+  _internal_set_mail_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  // @@protoc_insertion_point(field_set:mailpb.MailCampaignRecipientRecord.mail_id)
+}
+inline ::uint64_t MailCampaignRecipientRecord::_internal_mail_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.mail_id_;
+}
+inline void MailCampaignRecipientRecord::_internal_set_mail_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.mail_id_ = value;
+}
+
+// uint64 expire_ms = 7;
+inline void MailCampaignRecipientRecord::clear_expire_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.expire_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+}
+inline ::uint64_t MailCampaignRecipientRecord::expire_ms() const {
+  // @@protoc_insertion_point(field_get:mailpb.MailCampaignRecipientRecord.expire_ms)
+  return _internal_expire_ms();
+}
+inline void MailCampaignRecipientRecord::set_expire_ms(::uint64_t value) {
+  _internal_set_expire_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  // @@protoc_insertion_point(field_set:mailpb.MailCampaignRecipientRecord.expire_ms)
+}
+inline ::uint64_t MailCampaignRecipientRecord::_internal_expire_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.expire_ms_;
+}
+inline void MailCampaignRecipientRecord::_internal_set_expire_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.expire_ms_ = value;
 }
 
 // -------------------------------------------------------------------

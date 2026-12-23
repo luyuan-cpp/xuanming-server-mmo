@@ -4006,6 +4006,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CraftSkillBookRequest final : publi
     kExpectedRevisionFieldNumber = 4,
     kClientRequestIdFieldNumber = 5,
     kProxyMasterPlayerIdFieldNumber = 6,
+    kMaxProxyFeeGoldFieldNumber = 7,
     kTargetSkillTableIdFieldNumber = 3,
   };
   // .CraftSkillBookRequest.CraftMode mode = 1;
@@ -4058,6 +4059,16 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CraftSkillBookRequest final : publi
   void _internal_set_proxy_master_player_id(::uint64_t value);
 
   public:
+  // uint64 max_proxy_fee_gold = 7;
+  void clear_max_proxy_fee_gold() ;
+  [[nodiscard]] ::uint64_t max_proxy_fee_gold() const;
+  void set_max_proxy_fee_gold(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_max_proxy_fee_gold() const;
+  void _internal_set_max_proxy_fee_gold(::uint64_t value);
+
+  public:
   // uint32 target_skill_table_id = 3;
   void clear_target_skill_table_id() ;
   [[nodiscard]] ::uint32_t target_skill_table_id() const;
@@ -4072,7 +4083,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CraftSkillBookRequest final : publi
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 6,
+      ::google::protobuf::internal::TcParseTable<3, 7,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -4106,6 +4117,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CraftSkillBookRequest final : publi
     ::uint64_t expected_revision_;
     ::uint64_t client_request_id_;
     ::uint64_t proxy_master_player_id_;
+    ::uint64_t max_proxy_fee_gold_;
     ::uint32_t target_skill_table_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -19233,7 +19245,7 @@ inline void CraftSkillBookRequest::_internal_set_scroll_id(::uint32_t value) {
 inline void CraftSkillBookRequest::clear_target_skill_table_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.target_skill_table_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t CraftSkillBookRequest::target_skill_table_id() const {
   // @@protoc_insertion_point(field_get:CraftSkillBookRequest.target_skill_table_id)
@@ -19241,7 +19253,7 @@ inline ::uint32_t CraftSkillBookRequest::target_skill_table_id() const {
 }
 inline void CraftSkillBookRequest::set_target_skill_table_id(::uint32_t value) {
   _internal_set_target_skill_table_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:CraftSkillBookRequest.target_skill_table_id)
 }
 inline ::uint32_t CraftSkillBookRequest::_internal_target_skill_table_id() const {
@@ -19323,6 +19335,30 @@ inline ::uint64_t CraftSkillBookRequest::_internal_proxy_master_player_id() cons
 inline void CraftSkillBookRequest::_internal_set_proxy_master_player_id(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.proxy_master_player_id_ = value;
+}
+
+// uint64 max_proxy_fee_gold = 7;
+inline void CraftSkillBookRequest::clear_max_proxy_fee_gold() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.max_proxy_fee_gold_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+}
+inline ::uint64_t CraftSkillBookRequest::max_proxy_fee_gold() const {
+  // @@protoc_insertion_point(field_get:CraftSkillBookRequest.max_proxy_fee_gold)
+  return _internal_max_proxy_fee_gold();
+}
+inline void CraftSkillBookRequest::set_max_proxy_fee_gold(::uint64_t value) {
+  _internal_set_max_proxy_fee_gold(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  // @@protoc_insertion_point(field_set:CraftSkillBookRequest.max_proxy_fee_gold)
+}
+inline ::uint64_t CraftSkillBookRequest::_internal_max_proxy_fee_gold() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.max_proxy_fee_gold_;
+}
+inline void CraftSkillBookRequest::_internal_set_max_proxy_fee_gold(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.max_proxy_fee_gold_ = value;
 }
 
 // -------------------------------------------------------------------

@@ -206,10 +206,24 @@ func (r Result) Terminal() bool {
 		r.Outcome == assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_REJECTED
 }
 
+// OpKey 是一条指令在 {op} 表里的完整主键,候选读(ListDue、ListDueOwned、ListAbandonCandidates)回它,领取(Claim)收它。
+//
+// 邮件、帮会、交易库的 {op} 表在 TiDB 上按 player_id 哈希分区(docs/design/horizontal-scale-logical-db.md §8.7),
+// 主键是 (op_id, player_id)。只带 op_id 的语句定不了分区,要把每个分区各读一遍;所以候选读把玩家号一起带回来,
+// 之后每一条按主键的语句都写成 op_id = ? AND player_id = ?,只读一个分区。
+// 不分区的 {op} 表(data_service 的回收)主键仍是 op_id,PlayerID 照样带回,语句里可以不用。
+//
+// op_id 由发号器发,全局唯一(AGENTS.md §7 不变量 1);分区表上库只保证 (op_id, player_id) 不重复,
+// 「一个 op_id 只有一行」靠的是这条不变量,不是主键。
+type OpKey struct {
+	OpID     uint64
+	PlayerID uint64
+}
+
 // Op 是一行待办资产指令在内存里的形状,由业务方的 Store 从自己的表解出来。
 // 本包只读它,不改它。
 type Op struct {
-	// OpID 是业务表主键,同时是 correlation_id 的常见取值(帮会 = op_id)。
+	// OpID 是业务表主键(按玩家分区的表上是主键的第一列,见 OpKey),同时是 correlation_id 的常见取值(帮会 = op_id)。
 	OpID uint64
 	// PlayerID 是资产的主人。它是高基数值,**不得**进任何指标 label(AGENTS §11.3)。
 	PlayerID uint64
@@ -244,6 +258,9 @@ type Op struct {
 	// 0 = Store 没维护,放弃路径一律跳过(fail-closed)。
 	LastSendMs uint64
 }
+
+// Key 取这条指令的完整主键。收整个 Op 的写(终结、重排、放弃)按它定位行。
+func (o Op) Key() OpKey { return OpKey{OpID: o.OpID, PlayerID: o.PlayerID} }
 
 // Request 把一行待办拼成 scene 请求。**不带 Auth**:签名由 Caller 在每次实际发包前
 // 以当前时间现签(规格 §4.32),这样重查也不会因为时间窗过期而被拒。

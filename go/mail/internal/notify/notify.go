@@ -24,7 +24,7 @@ import (
 	"shared/tracing/kafkagotrace"
 )
 
-var outcomes = promauto.NewCounterVec(prometheus.CounterOpts{Name: "mail_notifications_total", Help: "提交后可丢失定向邮件提醒"}, []string{"outcome"})
+var outcomes = promauto.NewCounterVec(prometheus.CounterOpts{Name: "mail_notifications_total", Help: "Targeted new-mail notifications sent after commit (best effort, may be lost) by outcome (sent|offline|error)."}, []string{"outcome"})
 
 func init() {
 	for _, outcome := range []string{"sent", "offline", "error"} {

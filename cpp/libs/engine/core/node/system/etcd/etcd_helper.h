@@ -28,6 +28,11 @@ namespace EtcdHelper
 	                                  const std::string &listPrefix, TxnCompletion done);
 	// PutIfAbsentListingOnConflict 失败时失败分支的清单;成功、或不是这种 txn 的应答返回 nullptr。
 	const etcdserverpb::RangeResponse *TxnConflictListing(const etcdserverpb::TxnResponse &reply);
+	// 线性一致地读一个前缀,清单在应答的 responses(0).response_range() 里。用只读 txn 而不是单独的 Range,是为了拿到
+	// 完成回调:单独 Range 的应答走 EtcdResponseSink::OnRange,那条路只给服务发现的前缀用。
+	void ReadPrefix(const std::string &prefix, TxnCompletion done);
+	// 查一份租约(不限自己的):还剩几秒(ttl)、续满是几秒(grantedttl)、挂着哪些键。租约已经不在时 ttl 是 -1。
+	void QueryLease(int64_t leaseId, EtcdRegistrationCompletion<etcdserverpb::LeaseTimeToLiveResponse> done);
 	// 无条件把 key 挂到 lease 上(txn 不带 compare,恒成功)。
 	// 只给"这个 key 按定义就该属于自己"的场景用,例如按 IP+端口作用域的端口 key 重注册。
 	void PutWithLease(const std::string &key, const std::string &newValue, int64_t lease, TxnCompletion done);

@@ -25,6 +25,7 @@ import (
 	"shared/drainproof"
 	"shared/rolefence"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -130,18 +131,17 @@ func main() {
 
 // migrateUp 是 -migrate 的迁移动作:业务表之外,建本逻辑库自带的写者闸门表和角色护栏副本表(都跟着库走,见 docs/design/horizontal-scale-logical-db.md §2、§3)。
 // 最后在 TiDB 上给流表、条目表、审计表设禁止合并并预切(inbox.PresplitTiDB;MySQL 上什么都不做);失败按迁移失败算,重跑幂等。
+// 业务表有需人工项时停在那一步(schemamigrate.UpThen):接着往下跑,后面的步骤在结构不对的库上报错,退出码 4 就被盖成 1。
 func migrateUp(ctx context.Context, db *sql.DB, opts schemamigrate.Options) (schemamigrate.Report, error) {
-	report, err := schemamigrate.Up(ctx, db, opts)
-	if err != nil {
-		return report, err
-	}
-	if err = authoritysql.EnsureCatalogSchema(ctx, db, opts.Database); err != nil {
-		return report, err
-	}
-	if err = rolefence.EnsureSchema(ctx, db); err != nil {
-		return report, err
-	}
-	return report, inbox.PresplitTiDB(ctx, db, opts.Database)
+	return schemamigrate.UpThen(ctx, db, opts, func() error {
+		if err := authoritysql.EnsureCatalogSchema(ctx, db, opts.Database); err != nil {
+			return err
+		}
+		if err := rolefence.EnsureSchema(ctx, db); err != nil {
+			return err
+		}
+		return inbox.PresplitTiDB(ctx, db, opts.Database)
+	})
 }
 
 // validateMigrationFlags 在读配置、连接数据库之前拒绝意外的常驻改列授权。
@@ -165,7 +165,7 @@ func runPlayerInbox(c config.Config) (runErr error) {
 	if exitRequested(ctx) {
 		return nil
 	}
-	consumerVerifier, err := server.NewConsumerVerifier()
+	sceneCaller, err := server.NewSceneCallerFromEnv()
 	if err != nil {
 		return err
 	}
@@ -271,7 +271,7 @@ func runPlayerInbox(c config.Config) (runErr error) {
 	sanction := logic.GmSanctionDeps{Store: svcCtx.Store, Audit: inbox.InsertAudit, Now: time.Now}
 	serverReady := make(chan struct{})
 	s, err := zrpc.NewServer(c.RpcServerConf, func(grpcServer *grpc.Server) {
-		inboxpb.RegisterPlayerInboxServer(grpcServer, server.NewPlayerInboxServer(svcCtx.Store, budget, consumerVerifier, matchProducer))
+		inboxpb.RegisterPlayerInboxServer(grpcServer, server.NewPlayerInboxServer(svcCtx.Store, budget, sceneCaller, matchProducer))
 		inboxpb.RegisterPlayerInboxAdminServer(grpcServer, server.NewAdminServer(svcCtx.Store, sanction, svcCtx.Ledgers, svcCtx.ItemGainBlocks, budget,
 			c.PlayerInbox.AdminAllowUnapproved))
 		// 角色护栏的参与者接口:只有协调者(data_service)调,自带 ServiceCallAuth 鉴权。
@@ -406,7 +406,7 @@ func runPlayerInbox(c config.Config) (runErr error) {
 // (Add-PlayerInboxMatchSecretEnv),而仓库默认的 PlayerInbox.EnqueueTypes 列了 PLAYER_INBOX_MSG_BATTLE_SETTLEMENT;
 // 拒启会让没开全球匹配的部署连 GM 处置与 scene 消费一起起不来。所以两个 Battle 方法照旧回 Unavailable
 // (Match 侧按原件重试,不丢),白名单里有 BATTLE 时启动打一条 ERROR、gauge 置 0,值班看得见,不再静默。
-// 场景消费密钥缺失仍拒启(server.NewConsumerVerifier):没有它收件箱对 scene 毫无用处,两者口径不同。
+// scene 密钥缺失仍拒启(server.NewSceneCallerFromEnv):没有它收件箱对 scene 毫无用处,两者口径不同。
 // 返回的 error 只来自白名单解析(config.Validate 已先拦过,这里不会真的走到)。
 func resolveMatchProducer(enqueueTypes []string, getenv func(string) string, setReady func(bool)) (server.MatchProducer, error) {
 	allowed, err := config.ParseEnqueueTypes(enqueueTypes)
@@ -495,7 +495,7 @@ func schemaOptions() schemamigrate.Options {
 }
 
 // ensureSchema 只核对常驻进程依赖的表结构；显式请求自动 DDL 时拒绝启动。
-// false 只跑只读 Plan,有待执行语句或需人工项即拒启并带补救命令。
+// false 只跑只读 Plan,有待执行语句或需人工项即拒启并带补救命令;缺普通索引从 Warning 升级成阻断(见 missingIndexError)。
 // 参数里只有 plan、没有 Up:常驻路径发不出 DDL 由签名保证。整体时限由调用方的 ctx 给(runPlayerInbox 用 startupSchemaCheckTimeout)。
 func ensureSchema(ctx context.Context, db *sql.DB, c config.Config, plan schemaRunner) error {
 	opts := schemaOptions()
@@ -514,7 +514,27 @@ func ensureSchema(ctx context.Context, db *sql.DB, c config.Config, plan schemaR
 			"(%d pending statement(s), %d manual item(s)), refusing to start; run %s first",
 			data.DatabaseName, len(report.Statements), len(report.Manual), migrateRemedyCommand)
 	}
-	return nil
+	// Report.Clean() 只看 Statements 与 Manual,缺索引落在 Warnings 里,所以单独判。
+	return missingIndexError(report)
+}
+
+// missingIndexError 把缺普通索引从告警升级成阻断错误;没有缺索引时返回 nil。
+//
+// schemamigrate 对已存在的表只 ADD COLUMN,不补建 proto 新声明的普通索引,只记一条 Warning,而 Warning 不进 ExitCode。
+// 收件箱有五条路径各靠一条普通索引按分片取行(提醒补发、对账的终结窗口、角色挂起域查询、赠礼退款、赠礼撤回),
+// 缺了就退化成整片扫描,全程零报错。inbox.CheckAuthorityIndexes 只核其中挂起域那一条。
+// 全仓口径(friend / guild / mail / rank / trade / payment 相同;player_inbox 2026-12-18 补齐):缺索引即拒启,-migrate 以 4 退出。
+// 判断按报告项的结构化类别(Report.MissingIndexes),不匹配告警文案。
+// 补救命令不指向 -migrate:它同样不补建索引,指过去只会让人白跑一趟。
+func missingIndexError(r schemamigrate.Report) error {
+	missing := schemamigrate.Messages(r.MissingIndexes())
+	if len(missing) == 0 {
+		return nil
+	}
+	return fmt.Errorf("[player_inbox] database %s is missing %d plain indexes declared in proto, refusing to start"+
+		" (schemamigrate does not create them on existing tables; using the table and index names from the warnings, run "+
+		"`ALTER TABLE <table> ADD INDEX <index> (<columns...>);` by hand, or drop and recreate the database during development): %s",
+		data.DatabaseName, len(missing), strings.Join(missing, "; "))
 }
 
 // runMigration 是 -migrate 的实现:只连 MySQL。输出走 stdout / stderr,退出码按 schemamigrate.ExitCode(D-14)。
@@ -533,6 +553,14 @@ func runMigration(c config.Config, allowModify bool, openMySQL func(config.MySQL
 	report, err := up(context.Background(), db, opts)
 	printReport(os.Stdout, report)
 	code := schemamigrate.ExitCode(report, err)
+	// 缺索引在 schemamigrate 里只是 Warning,不进 ExitCode。迁移 Job 只看退出码:这里不升级成 ExitManual 的话,
+	// Job 会绿着结束,随后起来的 Pod 又被 ensureSchema 拦下。两条路径用同一个判据;迁移本身已失败时不改退出码。
+	if code == schemamigrate.ExitOK {
+		if missErr := missingIndexError(report); missErr != nil {
+			fmt.Fprintf(os.Stderr, "schema migration needs manual action (exit %d): %v\n", schemamigrate.ExitManual, missErr)
+			return schemamigrate.ExitManual
+		}
+	}
 	switch {
 	case err != nil:
 		fmt.Fprintf(os.Stderr, "schema migration FAILED (exit %d): %v\n", code, err)

@@ -69,6 +69,27 @@ namespace localization
 	// 奖励来信
 	inline constexpr uint32_t kServerMailSenderReward = 201009u;
 
+	// 赠礼收回通知
+	inline constexpr uint32_t kServerMailCosmeticGiftRevokedTitle = 201010u;
+
+	// 好友赠送给您的礼物「{0}」，因赠礼方的付款被支付渠道撤销，已按规则收回。礼单号：{1}。如有疑问请联系客服。
+	inline constexpr uint32_t kServerMailCosmeticGiftRevokedBodyFmt = 201011u;
+
+	// 收到好友赠礼
+	inline constexpr uint32_t kServerMailCosmeticGiftReceivedTitle = 201012u;
+
+	// 好友 {0} 送给您一份礼物「{1}」，已经到账。外观可在衣柜查看，手记典藏可在游历手记查看。礼单号：{2}。
+	inline constexpr uint32_t kServerMailCosmeticGiftReceivedBodyFmt = 201013u;
+
+	// 赠礼退款通知
+	inline constexpr uint32_t kServerMailCosmeticGiftRefundedTitle = 201014u;
+
+	// 您送给好友的礼物，对方已经拥有，{0} 灵石已原数退回。礼单号：{1}。
+	inline constexpr uint32_t kServerMailCosmeticGiftRefundedOwnedBodyFmt = 201015u;
+
+	// 您送给好友的礼物没能送达，{0} 灵石已原数退回。礼单号：{1}。
+	inline constexpr uint32_t kServerMailCosmeticGiftRefundedUndeliveredBodyFmt = 201016u;
+
 	// 状态 #{0}
 	inline constexpr uint32_t kServerBattleStatusFallbackNameFmt = 202001u;
 

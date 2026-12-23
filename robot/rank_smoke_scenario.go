@@ -17,8 +17,8 @@ package main
 //	     本地 RankRedis 回落共享库时两个 zone 读的是同一个 ZSET,"两边看到同一张榜"恒绿,真正会跨区出错的是名字;
 //	   - 页内名次从 (page − 1) × page_size + 1 起连续、分数不增(读 Lua 的排序与名次);
 //	   - N 未上榜:self.rank = 0、error_message 为空、entries 照常返回(T6 / R4,确定不在榜上的会话);
-//	5. (可选,rate_limit_check = true)N 在一个窗口内连发 rate_limit_per_second + 1 次,最后一次被 gate 限流(R5;
-//	   要等 MessageLimiter 按 rank 导过表,否则默认档 3 次就会拒)。
+//	5. (rate_limit_check = true)N 在一个窗口内连发 rate_limit_per_second + 1 次,前面的都受理、最后一次被 gate 限流(R5;
+//	   MessageLimiter 里没有 GetRankPage 那一行时走默认档,第 4 次就被拒)。
 //
 // 结果约定(供外层脚本消费):
 //
@@ -41,6 +41,7 @@ import (
 	"time"
 
 	"go.uber.org/zap"
+	"google.golang.org/protobuf/proto"
 
 	"proto/battle"
 	"proto/common/base"
@@ -443,14 +444,12 @@ func (b *rankSmokeBot) onMessage(client *pkg.GameClient, msg *base.MessageConten
 
 // call 发一次 GetRankPage 并只等它自己的回包(smokeCaller.call,按请求号认领;上一次超时请求的迟到回包由 GameClient
 // 计数后丢弃,不会被本次误认)。envelopeTip 非 0 = gate / 路由服级拒绝(此时 resp 未填充)。
-// honourSpacing = false 时不等 request_interval_ms(限流步骤要在一个窗口内连发),但照样记 lastRequestAt。
+// 与上一次请求至少隔 request_interval_ms。
 // 超时返回包裹 errRankSmokeTimeout 的 error;gate 推 kServiceUnavailable 立刻返回 error,不等满超时。
 // 错误统一加 "GetRankPage: " 前缀,保留改造前文案里的方法名(smokeCaller 的文案只带 message_id)。
-func (b *rankSmokeBot) call(req *rankpb.GetRankPageRequest, resp *rankpb.GetRankPageResponse, honourSpacing bool) (envelopeTip uint32, err error) {
-	if honourSpacing {
-		if wait := b.requestSpacing - time.Since(b.lastRequestAt); wait > 0 {
-			time.Sleep(wait)
-		}
+func (b *rankSmokeBot) call(req *rankpb.GetRankPageRequest, resp *rankpb.GetRankPageResponse) (envelopeTip uint32, err error) {
+	if wait := b.requestSpacing - time.Since(b.lastRequestAt); wait > 0 {
+		time.Sleep(wait)
 	}
 	b.lastRequestAt = time.Now()
 	envelopeTip, err = b.caller.call(game.ClientPlayerRankGetRankPageMessageId, req, resp)
@@ -463,13 +462,13 @@ func (b *rankSmokeBot) call(req *rankpb.GetRankPageRequest, resp *rankpb.GetRank
 // page 读一页(按间隔节流);信封拒绝、超时、业务 tip 一律报错并给出可读原因。
 func (b *rankSmokeBot) page(page, size uint32) (*rankpb.GetRankPageResponse, error) {
 	resp := &rankpb.GetRankPageResponse{}
-	envelopeTip, err := b.call(&rankpb.GetRankPageRequest{Board: &rankpb.RankBoardKey{BoardType: 1, Scope: rankpb.RankScope_RANK_SCOPE_GLOBAL, Period: "all", Generation: 1}, Page: page, PageSize: size}, resp, true)
+	envelopeTip, err := b.call(&rankpb.GetRankPageRequest{Board: &rankpb.RankBoardKey{BoardType: 1, Scope: rankpb.RankScope_RANK_SCOPE_GLOBAL, Period: "all", Generation: 1}, Page: page, PageSize: size}, resp)
 	if err != nil {
 		return nil, err
 	}
 	switch {
 	case envelopeTip == tipRankRateLimited:
-		return nil, fmt.Errorf("gate rate-limited GetRankPage (tip=%d): MessageLimiter not exported for rank yet, raise request_interval_ms", envelopeTip)
+		return nil, fmt.Errorf("gate rate-limited GetRankPage (tip=%d): raise request_interval_ms, or check the GetRankPage row of data/MessageLimiter.xlsx", envelopeTip)
 	case envelopeTip != 0:
 		return nil, fmt.Errorf("gate/router envelope rejected GetRankPage tip=%d (tip=%d usually means the router has no rank instance or the "+
 			"gate is not in router mode GATE_CLIENT_RPC_ROUTER=1)", envelopeTip, tipRankServiceUnavailable)
@@ -503,26 +502,38 @@ func (b *rankSmokeBot) selfEntry() (*rankpb.RankEntry, error) {
 	return self, nil
 }
 
-// expectRateLimited 不节流地连发 perSecond + 1 次,断言最后一次被 gate 限流、之前的都受理(R5)。
-// 每次都等回包再发下一次(同功能单请求在途);整组要在一个限流窗口内发完,所以先等满一个窗口再开始。
+// expectRateLimited 在一个限流窗口内连发 perSecond + 1 次读榜,断言前 perSecond 次受理、最后一次被 gate 限流(R5)。
+// 不等回包就发下一条:读一页约 0.25 秒,一条等一条地发,一秒发不满 5 条,永远碰不到上限。
+// gate 按到达顺序计数,同一条连接上先发先到,所以被拒的只能是最后一条。
 func (b *rankSmokeBot) expectRateLimited(perSecond int) error {
-	time.Sleep(2 * time.Second) // 让前面请求所在的窗口过去(窗口按秒粒度)
-	for i := 1; i <= perSecond+1; i++ {
-		resp := &rankpb.GetRankPageResponse{}
-		envelopeTip, err := b.call(&rankpb.GetRankPageRequest{Board: &rankpb.RankBoardKey{BoardType: 1, Scope: rankpb.RankScope_RANK_SCOPE_GLOBAL, Period: "all", Generation: 1}, Page: 1, PageSize: 5}, resp, false)
-		if err != nil {
-			return fmt.Errorf("request %d: %v", i, err)
-		}
-		limited := envelopeTip == tipRankRateLimited
-		if i <= perSecond && limited {
-			return fmt.Errorf("request %d of %d was already rate-limited: MessageLimiter for GetRankPage is not %d/s (default tier is 3)", i, perSecond+1, perSecond)
-		}
-		if i <= perSecond && (envelopeTip != 0 || resp.GetErrorMessage().GetId() != 0) {
-			// 窗口内的前 perSecond 次必须真被受理:别的信封错误(路由 / 熔断)或业务 tip 会让"最后一次被限流"的结论不成立。
-			return fmt.Errorf("request %d of %d was not accepted: envelope tip=%d, response tip=%d", i, perSecond+1, envelopeTip, resp.GetErrorMessage().GetId())
-		}
-		if i == perSecond+1 && !limited {
-			return fmt.Errorf("request %d within one window was not rate-limited (envelope tip=%d): MessageLimiter row for GetRankPage missing?", i, envelopeTip)
+	time.Sleep(2 * time.Second) // 让前面请求所在的窗口过去
+	total := perSecond + 1
+	outcomes := make([]chan error, total)
+	for i := range outcomes {
+		outcome := make(chan error, 1) // Call 保证结局恰好一个:回包、信封拒绝、超时或断线
+		outcomes[i] = outcome
+		b.gc.Call(game.ClientPlayerRankGetRankPageMessageId, &rankpb.GetRankPageRequest{Board: &rankpb.RankBoardKey{BoardType: 1, Scope: rankpb.RankScope_RANK_SCOPE_GLOBAL, Period: "all", Generation: 1}, Page: 1, PageSize: 5},
+			rankSmokeRpcTimeout, func(reply *base.MessageContent, err error) {
+				if err == nil {
+					resp := &rankpb.GetRankPageResponse{}
+					if err = proto.Unmarshal(reply.GetSerializedMessage(), resp); err == nil && resp.GetErrorMessage().GetId() != 0 {
+						err = fmt.Errorf("response tip=%d", resp.GetErrorMessage().GetId())
+					}
+				}
+				outcome <- err
+			})
+	}
+	for i, outcome := range outcomes {
+		err := <-outcome
+		var tipErr *pkg.ServerTipError
+		limited := errors.As(err, &tipErr) && tipErr.Tip == tipRankRateLimited
+		switch {
+		case i < perSecond && limited:
+			return fmt.Errorf("request %d of %d was already rate-limited: MessageLimiter for GetRankPage is not %d/s (default tier is 3)", i+1, total, perSecond)
+		case i < perSecond && err != nil:
+			return fmt.Errorf("request %d of %d was not accepted: %w", i+1, total, err)
+		case i == perSecond && !limited:
+			return fmt.Errorf("request %d of %d within one window was not rate-limited (outcome: %v): MessageLimiter for GetRankPage allows more than %d/s", i+1, total, err, perSecond)
 		}
 	}
 	return nil

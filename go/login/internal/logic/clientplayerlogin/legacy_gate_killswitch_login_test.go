@@ -3,12 +3,12 @@ package clientplayerloginlogic
 // LegacyGateLoginEnabled=false 时 Login 全链路的回归测试(走真实 Login(),miniredis 承载 Redis)。
 //
 // 事故形态:旧判定只看「带不带会话」,把新流程第二步——gate 上的 Login{auth_type:"access_token"}——
-// 也当成旧路径拒掉(回 kLoginUnknownError)。那一步是 login_session 与设备集的唯一写入点,
+// 也当成旧路径拒掉(当时回 kLoginUnknownError)。那一步是 login_session 与设备集的唯一写入点,
 // 开关一关,CreatePlayer / EnterGame 第一步按会话取账号就读不到 login_session、回 kLoginSessionNotFound,
 // 所有客户端都进不了游戏。
 //
 // 2026-10-18 起旧路径在认证之前拒绝:被拒的请求不调用认证器(第三方 code 不被消费)、不抢账号锁、
-// 不建账号目录;凭据真假都回 kLoginUnknownError。对应断言见第三方 / 口令 / 账号锁三个用例。
+// 不建账号目录;凭据真假都回 kLoginLegacyGateLoginDisabled(2026-12-18 前是 fault=1 的 kLoginUnknownError)。对应断言见第三方 / 口令 / 账号锁三个用例。
 //
 // 前三个用例最初只用 Login() 与各包既有的公开接口写成,能原样放到 access_token 误拦修复前的代码上跑出红灯;
 // 「认证之前拒绝」的断言另外用到同包的 legacyLoginCount 与 accountLoginLockKey。
@@ -184,7 +184,7 @@ func TestLegacyGateLoginDisabled_GateAccessTokenLoginStillBindsSession(t *testin
 }
 
 // gate 上直接用第三方凭据首认证是要关掉的旧路径:开关打开时照常服务(对照组,证明用例不是空转),
-// 关闭时在认证之前回 kLoginUnknownError:不调用认证器、不抢账号锁、不建账号目录、不签 token、
+// 关闭时在认证之前回 kLoginLegacyGateLoginDisabled:不调用认证器、不抢账号锁、不建账号目录、不签 token、
 // 不回角色、不留任何会话状态,但照样计进 legacy(运维靠它看开关关闭后还剩多少尾巴)。
 func TestLegacyGateLoginDisabled_GateThirdPartyFirstAuthRejected(t *testing.T) {
 	cases := []struct {
@@ -216,7 +216,7 @@ func TestLegacyGateLoginDisabled_GateThirdPartyFirstAuthRejected(t *testing.T) {
 				require.Equal(t, account, bound)
 				return
 			}
-			require.Equal(t, uint32(table.LoginError_kLoginUnknownError), resp.GetErrorMessage().GetId())
+			require.Equal(t, uint32(table.LoginError_kLoginLegacyGateLoginDisabled), resp.GetErrorMessage().GetId())
 			require.Empty(t, resp.GetAccessToken(), "被拒的旧路径不得签 token")
 			require.Empty(t, resp.GetRefreshToken())
 			require.Empty(t, resp.GetPlayers())
@@ -227,7 +227,7 @@ func TestLegacyGateLoginDisabled_GateThirdPartyFirstAuthRejected(t *testing.T) {
 }
 
 // 被拒的请求不抢账号锁:锁先被同账号的另一次登录占着。若拒绝点还在抢锁之后,这里会先回
-// kLoginInProgress(且第三方 code 已被消费);拒绝点在认证之前,则回 kLoginUnknownError,锁原样不动。
+// kLoginInProgress(且第三方 code 已被消费);拒绝点在认证之前,则回 kLoginLegacyGateLoginDisabled,锁原样不动。
 func TestLegacyGateLoginDisabled_RejectedBeforeAccountLock(t *testing.T) {
 	const account = "killswitch-legacy-locked"
 	const holder = "held-by-another-login"
@@ -240,7 +240,7 @@ func TestLegacyGateLoginDisabled_RejectedBeforeAccountLock(t *testing.T) {
 		AuthType: env.thirdPartyType, AuthToken: "oauth-code",
 	})
 	require.NoError(t, err)
-	require.Equal(t, uint32(table.LoginError_kLoginUnknownError), resp.GetErrorMessage().GetId(),
+	require.Equal(t, uint32(table.LoginError_kLoginLegacyGateLoginDisabled), resp.GetErrorMessage().GetId(),
 		"kill switch 必须先于账号锁生效")
 	require.Zero(t, env.thirdParty.calls.Load(), "被拒的旧路径不得调用认证器")
 	held, err := env.mr.Get(lockKey)
@@ -250,11 +250,11 @@ func TestLegacyGateLoginDisabled_RejectedBeforeAccountLock(t *testing.T) {
 }
 
 // gate 上直接用口令登录(空 auth_type 是 "password" 的旧拼法)在开关关闭时同样在认证之前被拒:
-// 回 kLoginUnknownError、不留会话状态、不建账号目录。
+// 回 kLoginLegacyGateLoginDisabled、不留会话状态、不建账号目录。
 //
 // 本包用例不注册口令认证器(TestLoginPasswordPathsReturnAuthErrorBeforeSideEffects 依赖进程级认证器为空),
 // 与生产默认一致。拒绝点挪到认证之前以后,回的码不再取决于口令认证是否开启——以前认证先失败、回
-// kLoginAccountNotFound,现在凭据真假都回 kLoginUnknownError。口令在 gate 上归旧路径这一点由 TestClassifyLoginPath 钉住。
+// kLoginAccountNotFound,现在凭据真假都回 kLoginLegacyGateLoginDisabled。口令在 gate 上归旧路径这一点由 TestClassifyLoginPath 钉住。
 func TestLegacyGateLoginDisabled_GatePasswordLoginRejected(t *testing.T) {
 	for _, authType := range []string{"", "password"} {
 		t.Run("auth_type="+authType, func(t *testing.T) {
@@ -266,7 +266,7 @@ func TestLegacyGateLoginDisabled_GatePasswordLoginRejected(t *testing.T) {
 				AuthType: authType, Account: account, Password: "anything",
 			})
 			require.NoError(t, err)
-			require.Equal(t, uint32(table.LoginError_kLoginUnknownError), resp.GetErrorMessage().GetId(),
+			require.Equal(t, uint32(table.LoginError_kLoginLegacyGateLoginDisabled), resp.GetErrorMessage().GetId(),
 				"gate 上的口令登录在开关关闭时必须在认证之前被拒")
 			require.Empty(t, resp.GetAccessToken())
 			require.Empty(t, resp.GetPlayers())

@@ -100,9 +100,12 @@ type MailRecord struct {
 	// 双人复核留痕(docs/design/admin-identity-and-dual-control.md §5.8):发件请求带的批准记录原样落在这一行,不带时为空串。
 	// 活动邮件的这一行建活动时写入,seal 之后就是可见的那封。只写不读。非活动邮件行到期后会被清理(注销清角色时也删),
 	// 留痕随之没有,长期的在后台流水;活动邮件行与 mail_campaign 不被清理。
-	ApprovalId    string `protobuf:"bytes,15,opt,name=approval_id,json=approvalId,proto3" json:"approval_id,omitempty"`
-	Proposer      string `protobuf:"bytes,16,opt,name=proposer,proto3" json:"proposer,omitempty"` // 发起人:身份提供方的主体(不是调用方服务名)
-	Approver      string `protobuf:"bytes,17,opt,name=approver,proto3" json:"approver,omitempty"` // 批准人:与 proposer 不同
+	ApprovalId string `protobuf:"bytes,15,opt,name=approval_id,json=approvalId,proto3" json:"approval_id,omitempty"`
+	Proposer   string `protobuf:"bytes,16,opt,name=proposer,proto3" json:"proposer,omitempty"` // 发起人:身份提供方的主体(不是调用方服务名)
+	Approver   string `protobuf:"bytes,17,opt,name=approver,proto3" json:"approver,omitempty"` // 批准人:与 proposer 不同
+	// 过期清理的片号:mail_id % 64(workshard.ShardOf),建信时写,之后不变。只写不读,不进扫描的列清单。
+	// 片数只能加不能减(docs/design/launch-irreversible-parameters.md 1.13)。
+	WorkShard     uint32 `protobuf:"varint,18,opt,name=work_shard,json=workShard,proto3" json:"work_shard,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -254,6 +257,13 @@ func (x *MailRecord) GetApprover() string {
 		return x.Approver
 	}
 	return ""
+}
+
+func (x *MailRecord) GetWorkShard() uint32 {
+	if x != nil {
+		return x.WorkShard
+	}
+	return 0
 }
 
 // 发件判重收据(docs/design/mail-system.md §2.4):非活动邮件(定向、无附件的系统 / 帮会邮件)首次建信时与邮件行同事务写入,
@@ -675,8 +685,11 @@ type MailCampaignRecipientRecord struct {
 	ManifestGeneration uint64                 `protobuf:"varint,3,opt,name=manifest_generation,json=manifestGeneration,proto3" json:"manifest_generation,omitempty"`
 	PlayerId           uint64                 `protobuf:"varint,4,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
 	ShardIndex         uint32                 `protobuf:"varint,5,opt,name=shard_index,json=shardIndex,proto3" json:"shard_index,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// 活动行上同名两列的副本,导入时一起写。活动建好之后那两列不再变,所以不会分叉。
+	MailId        uint64 `protobuf:"varint,6,opt,name=mail_id,json=mailId,proto3" json:"mail_id,omitempty"`
+	ExpireMs      uint64 `protobuf:"varint,7,opt,name=expire_ms,json=expireMs,proto3" json:"expire_ms,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *MailCampaignRecipientRecord) Reset() {
@@ -744,6 +757,20 @@ func (x *MailCampaignRecipientRecord) GetShardIndex() uint32 {
 	return 0
 }
 
+func (x *MailCampaignRecipientRecord) GetMailId() uint64 {
+	if x != nil {
+		return x.MailId
+	}
+	return 0
+}
+
+func (x *MailCampaignRecipientRecord) GetExpireMs() uint64 {
+	if x != nil {
+		return x.ExpireMs
+	}
+	return 0
+}
+
 type MailBoxRecord struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PlayerId      uint64                 `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
@@ -797,6 +824,8 @@ func (x *MailBoxRecord) GetCreatedMs() uint64 {
 }
 
 // 个人行发件时创建；广播行仅在有交互时物化。pending/manual永不由到期清理删除。
+// TiDB 上按 player_id 哈希分 64 区(go/mail/internal/data/table_placement.go,docs/design/horizontal-scale-logical-db.md §8.7),
+// 所以 player_id 必须留在主键里;以后加唯一键也得含它。
 type MailStateRecord struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PlayerId      uint64                 `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
@@ -981,6 +1010,10 @@ func (x *MailPlayerOpSeqRecord) GetEpoch() uint64 {
 	return 0
 }
 
+// TiDB 上按 player_id 哈希分 64 区(go/mail/internal/data/table_placement.go,docs/design/horizontal-scale-logical-db.md §8.7)。
+// 分区列必须在主键和唯一键里,所以主键是 (op_id, player_id) 而不是 op_id(2026-12-18):库只保证这一对不重复,
+// 「一个 op_id 只有一行」靠发号器发的 id 全局唯一(AGENTS.md §7 不变量 1)。按主键的语句都写 op_id = ? AND player_id = ?,只读一个分区。
+// 幂等与序号仍由唯一键 (player_id, stream, stream_epoch, seq) 保证,它以分区列打头,不受影响。
 type MailAssetOpRecord struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	OpId          uint64                 `protobuf:"varint,1,opt,name=op_id,json=opId,proto3" json:"op_id,omitempty"`
@@ -1205,7 +1238,7 @@ var File_proto_mail_mail_table_proto protoreflect.FileDescriptor
 
 const file_proto_mail_mail_table_proto_rawDesc = "" +
 	"\n" +
-	"\x1bproto/mail/mail_table.proto\x12\x06mailpb\x1a\x1bproto/db/proto_option.proto\"\x82\x05\n" +
+	"\x1bproto/mail/mail_table.proto\x12\x06mailpb\x1a\x1bproto/db/proto_option.proto\"\xa1\x05\n" +
 	"\n" +
 	"MailRecord\x12\x17\n" +
 	"\amail_id\x18\x01 \x01(\x04R\x06mailId\x12&\n" +
@@ -1229,7 +1262,9 @@ const file_proto_mail_mail_table_proto_rawDesc = "" +
 	"\vapproval_id\x18\x0f \x01(\tR\n" +
 	"approvalId\x12\x1a\n" +
 	"\bproposer\x18\x10 \x01(\tR\bproposer\x12\x1a\n" +
-	"\bapprover\x18\x11 \x01(\tR\bapprover:t\x8a\x92\xf4\x01\fmail_message\x92\x92\xf4\x01\amail_idڒ\xf4\x017owner_player_id,mail_id;kind,expire_ms;guild_id,mail_id\xe2\x92\xf4\x01\x16sender_kind,request_id\"\xd8\x02\n" +
+	"\bapprover\x18\x11 \x01(\tR\bapprover\x12\x1d\n" +
+	"\n" +
+	"work_shard\x18\x12 \x01(\rR\tworkShard:t\x8a\x92\xf4\x01\fmail_message\x92\x92\xf4\x01\amail_idڒ\xf4\x017owner_player_id,guild_id,expire_ms;work_shard,expire_ms\xe2\x92\xf4\x01\x16sender_kind,request_id\"\xd8\x02\n" +
 	"\x18MailRequestReceiptRecord\x12\x1f\n" +
 	"\vsender_kind\x18\x01 \x01(\rR\n" +
 	"senderKind\x12\x1d\n" +
@@ -1283,7 +1318,7 @@ const file_proto_mail_mail_table_proto_rawDesc = "" +
 	"shardIndex\x12\x1d\n" +
 	"\n" +
 	"shard_hash\x18\x05 \x01(\tR\tshardHash\x12'\n" +
-	"\x0frecipient_count\x18\x06 \x01(\rR\x0erecipientCount:T\x8a\x92\xf4\x01\x13mail_campaign_shard\x92\x92\xf4\x017sender_kind,campaign_id,manifest_generation,shard_index\"\xa6\x02\n" +
+	"\x0frecipient_count\x18\x06 \x01(\rR\x0erecipientCount:T\x8a\x92\xf4\x01\x13mail_campaign_shard\x92\x92\xf4\x017sender_kind,campaign_id,manifest_generation,shard_index\"\xf4\x02\n" +
 	"\x1bMailCampaignRecipientRecord\x12\x1f\n" +
 	"\vsender_kind\x18\x01 \x01(\rR\n" +
 	"senderKind\x12\x1f\n" +
@@ -1292,11 +1327,13 @@ const file_proto_mail_mail_table_proto_rawDesc = "" +
 	"\x13manifest_generation\x18\x03 \x01(\x04R\x12manifestGeneration\x12\x1b\n" +
 	"\tplayer_id\x18\x04 \x01(\x04R\bplayerId\x12\x1f\n" +
 	"\vshard_index\x18\x05 \x01(\rR\n" +
-	"shardIndex:V\x8a\x92\xf4\x01\x17mail_campaign_recipient\x92\x92\xf4\x015sender_kind,campaign_id,manifest_generation,player_id\"h\n" +
+	"shardIndex\x12\x17\n" +
+	"\amail_id\x18\x06 \x01(\x04R\x06mailId\x12\x1b\n" +
+	"\texpire_ms\x18\a \x01(\x04R\bexpireMs:n\x8a\x92\xf4\x01\x17mail_campaign_recipient\x92\x92\xf4\x015sender_kind,campaign_id,manifest_generation,player_idڒ\xf4\x01\x13player_id,expire_ms\"h\n" +
 	"\rMailBoxRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x1d\n" +
 	"\n" +
-	"created_ms\x18\x02 \x01(\x04R\tcreatedMs:\x1b\x8a\x92\xf4\x01\bmail_box\x92\x92\xf4\x01\tplayer_id\"\x82\x03\n" +
+	"created_ms\x18\x02 \x01(\x04R\tcreatedMs:\x1b\x8a\x92\xf4\x01\bmail_box\x92\x92\xf4\x01\tplayer_id\"\xeb\x02\n" +
 	"\x0fMailStateRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x17\n" +
 	"\amail_id\x18\x02 \x01(\x04R\x06mailId\x12\x17\n" +
@@ -1309,15 +1346,15 @@ const file_proto_mail_mail_table_proto_rawDesc = "" +
 	"\rclaim_version\x18\a \x01(\x04R\fclaimVersion\x12\"\n" +
 	"\rreason_tip_id\x18\b \x01(\rR\vreasonTipId\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\t \x01(\x04R\tupdatedMs:T\x8a\x92\xf4\x01\n" +
-	"mail_state\x92\x92\xf4\x01\x11player_id,mail_idڒ\xf4\x01*mail_id,claim_state;claim_state,updated_ms\"\xca\x01\n" +
+	"updated_ms\x18\t \x01(\x04R\tupdatedMs:=\x8a\x92\xf4\x01\n" +
+	"mail_state\x92\x92\xf4\x01\x11player_id,mail_idڒ\xf4\x01\x13mail_id,claim_state\"\xca\x01\n" +
 	"\x15MailPlayerOpSeqRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x16\n" +
 	"\x06stream\x18\x02 \x01(\rR\x06stream\x12\x19\n" +
 	"\bnext_seq\x18\x03 \x01(\x04R\anextSeq\x12\x1d\n" +
 	"\n" +
 	"updated_ms\x18\x04 \x01(\x04R\tupdatedMs\x12\x14\n" +
-	"\x05epoch\x18\x05 \x01(\x04R\x05epoch:,\x8a\x92\xf4\x01\x12mail_player_op_seq\x92\x92\xf4\x01\x10player_id,stream\"\x98\a\n" +
+	"\x05epoch\x18\x05 \x01(\x04R\x05epoch:,\x8a\x92\xf4\x01\x12mail_player_op_seq\x92\x92\xf4\x01\x10player_id,stream\"\xa2\a\n" +
 	"\x11MailAssetOpRecord\x12\x13\n" +
 	"\x05op_id\x18\x01 \x01(\x04R\x04opId\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x16\n" +
@@ -1348,7 +1385,7 @@ const file_proto_mail_mail_table_proto_rawDesc = "" +
 	"lastSendMs\x12\x1f\n" +
 	"\vresolved_by\x18\x16 \x01(\tR\n" +
 	"resolvedBy\x12%\n" +
-	"\x0eresolve_reason\x18\x17 \x01(\tR\rresolveReason:\xc5\x01\x8a\x92\xf4\x01\rmail_asset_op\x92\x92\xf4\x01\x05op_idڒ\xf4\x01~status,next_attempt_ms,op_id,player_id;player_id,stream,stream_epoch,status,seq;player_id,mail_id,claim_version;mail_id,status\xe2\x92\xf4\x01!player_id,stream,stream_epoch,seq*\xbb\x01\n" +
+	"\x0eresolve_reason\x18\x17 \x01(\tR\rresolveReason:\xcf\x01\x8a\x92\xf4\x01\rmail_asset_op\x92\x92\xf4\x01\x0fop_id,player_idڒ\xf4\x01~status,next_attempt_ms,op_id,player_id;player_id,stream,stream_epoch,status,seq;player_id,mail_id,claim_version;mail_id,status\xe2\x92\xf4\x01!player_id,stream,stream_epoch,seq*\xbb\x01\n" +
 	"\x11MailAssetOpStatus\x12\x1d\n" +
 	"\x19MAIL_ASSET_OP_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15MAIL_ASSET_OP_PENDING\x10\x01\x12\x19\n" +

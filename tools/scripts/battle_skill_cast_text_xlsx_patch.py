@@ -25,6 +25,7 @@ try:
     import openpyxl
 except ImportError as exc:  # pragma: no cover
     sys.exit(f"openpyxl is required: {exc}")
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 LOC_DIR = REPO_ROOT / "data" / "localization"
@@ -72,6 +73,7 @@ def header_index(ws, filename: str) -> dict[str, int]:
 def patch_file(filename: str, module: str, rows: list[tuple[int, str, str, str, str]],
                ledger: dict[str, str], dry_run: bool) -> None:
     path = LOC_DIR / filename
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.worksheets[0]
     cols = header_index(ws, path.name)
@@ -111,7 +113,7 @@ def patch_file(filename: str, module: str, rows: list[tuple[int, str, str, str, 
     if dry_run:
         print(f"{path.name}: would add {added}")
         return
-    wb.save(path)
+    save_unless_changed(wb, path, loaded_digest)
 
     check = {}
     for row in openpyxl.load_workbook(path, read_only=True).worksheets[0].iter_rows(min_row=3, values_only=True):

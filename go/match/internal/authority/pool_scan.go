@@ -60,6 +60,36 @@ func (p PoolSlice) filter(id string) (string, []any) {
 	return where.String(), args
 }
 
+// occupiedPoolScanLimit 是 OccupiedPools 在每张表上至多看的排队行数。用例会调小它。
+var occupiedPoolScanLimit = 10000
+
+// OccupiedPools 返回此刻有单位在排队的池：排队中的单排票与整队成员票（state=1），或排队中的整队原件（state=2）。
+// 撮合每轮先问这一句，没人排队的池一页都不读（§5.3 第 2 条）。
+//
+// 看满 occupiedPoolScanLimit 行就停，complete 回 false：名单不全，调用方照读自己负责的每一段。每个副本每轮都要问，
+// 不封顶的话总代价是副本数 × 排队人数，加副本反而更重。
+func (s *Store) OccupiedPools(ctx context.Context) (occupied map[catalog.Pool]bool, complete bool, err error) {
+	rows, err := s.DB.QueryContext(ctx, "SELECT mode,config_id,team_size,COUNT(*) FROM (SELECT mode,config_id,team_size FROM match_authority_ticket WHERE state=1 LIMIT ?) AS tickets GROUP BY mode,config_id,team_size"+
+		" UNION ALL SELECT mode,config_id,target_size,COUNT(*) FROM (SELECT mode,config_id,target_size FROM team_launch WHERE state=2 LIMIT ?) AS launches GROUP BY mode,config_id,target_size",
+		occupiedPoolScanLimit, occupiedPoolScanLimit)
+	if err != nil {
+		return nil, false, err
+	}
+	defer rows.Close()
+	occupied = map[catalog.Pool]bool{}
+	seen := 0
+	for rows.Next() {
+		var pool catalog.Pool
+		var queued int
+		if err := rows.Scan(&pool.Mode, &pool.ConfigId, &pool.TeamSize, &queued); err != nil {
+			return nil, false, err
+		}
+		occupied[pool] = true
+		seen += queued
+	}
+	return occupied, seen < occupiedPoolScanLimit, rows.Err()
+}
+
 // PoolTickets 按排队序读整个池的一页单排票，等于 SliceTickets(WholePool(pool), …)。
 func (s *Store) PoolTickets(ctx context.Context, pool catalog.Pool, after PoolCursor, limit int) ([]*pb.MatchAuthorityTicketRecord, error) {
 	return s.SliceTickets(ctx, WholePool(pool), after, limit)

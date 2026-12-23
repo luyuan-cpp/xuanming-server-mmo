@@ -42,8 +42,7 @@ type BizCode struct {
 	Source CodeSource
 }
 
-// errorCodeGetter 对应 `uint32 error_code = N;` 生成的 getter。
-// 这条是快路径:纯接口断言,零反射。
+// errorCodeGetter 对应 `uint32 error_code = N;` 生成的 getter。纯接口断言,零反射。
 type errorCodeGetter interface{ GetErrorCode() uint32 }
 
 // tipIDGetter 对应 TipInfoMessage 生成的 GetId()。
@@ -58,22 +57,23 @@ type tipIDGetter interface{ GetId() uint32 }
 // tipMethodIndex 缓存"某个响应类型有没有可用的 GetErrorMessage 方法",
 // 值是 reflect 方法下标,-1 表示没有。
 //
-// 没有缓存的话每次 RPC 都要按名字查一遍方法表;而绝大多数响应类型
-// 压根没有这个方法(data_service / scene_manager 全走 error_code 快路径),
-// 缓存让它们从第二次调用起彻底不碰反射。
+// 没有缓存的话每次 RPC 都要按名字查一遍方法表;不少响应类型
+// 压根没有这个方法(data_service 全走 error_code),
+// 缓存让它们从第二次调用起不再查方法表。
 var tipMethodIndex sync.Map // reflect.Type -> int
 
 // ExtractBizCode 从 handler 返回的 resp 里提取业务错误码。
 //
 // 取值优先级:
-//  1. error_code 非 0 → 直接用它(快路径,零反射);
-//  2. 否则看 error_message.id,非 0 → 用它;
-//  3. 两个都是 0 → Code=0,Source 记成实际存在的那个字段;
+//  1. error_message.id 非 0 → 用它;
+//  2. 否则 error_code 非 0 → 用它;
+//  3. 两个都是 0 → Code=0,Source 记成实际存在的那个字段(两个都有时记 error_code);
 //  4. 两个字段都没有 → SourceNone。
 //
-// 之所以是"取第一个非 0"而不是"只看 error_code":match 的
-// JoinQueueResponse 两个字段都有,服务端可能只填了 tip 那个,
-// 只看 error_code 会把失败读成成功。
+// tip 优先:TipInfoMessage 这个类型本身把码表钉死了,error_code 是哪套码表要看服务。
+// 全仓两个字段都有的只有 match 的 JoinQueueResponse,两个字段填同一个 tip 码。
+// 2026-12-18 前是 error_code 优先,它的码被当成私有码表、定性成业务拒绝:
+// 排空证明用零值 Options 定性,入队写库结局未知时不 Hold(docs/design/tip-code-axis.md §2.12)。
 //
 // 本函数对 resp 的类型不做任何假设,反射调用途中的任何 panic 都兜住,
 // 当作"没有业务码"处理 —— 观测代码绝不能因为读别人的对象而打死一次 RPC。
@@ -100,17 +100,10 @@ func ExtractBizCode(resp any) (bc BizCode) {
 
 	found := BizCode{}
 	if g, ok := resp.(errorCodeGetter); ok {
-		code := g.GetErrorCode()
-		if code != 0 {
-			return BizCode{Code: code, Source: SourceErrorCode}
-		}
-		found = BizCode{Code: 0, Source: SourceErrorCode}
+		found = BizCode{Code: g.GetErrorCode(), Source: SourceErrorCode}
 	}
-
-	if code, ok := extractTipID(rv); ok {
-		if code != 0 || found.Source == SourceNone {
-			return BizCode{Code: code, Source: SourceTipInfo}
-		}
+	if code, ok := extractTipID(rv); ok && (code != 0 || found.Source == SourceNone) {
+		return BizCode{Code: code, Source: SourceTipInfo}
 	}
 	return found
 }

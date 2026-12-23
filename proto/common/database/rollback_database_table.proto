@@ -80,7 +80,9 @@ message player_snapshot
   // TiKV Region(2026-11-06,docs/design/audit-pipeline-horizontal-scale-20261106.md §2.C)。
   // snapshot_guid 不用分桶:它是 C++ 从发号器 snapshot 号段领的号、经 MixGuid 打散,不单调,唯一键与普通索引的写入本来就散在
   // 整个键空间(2026-11-11 核对 snapshot_system.cpp,缺口清单第 15 条;设计 §2.C)。
-  option(OptionIndex) = "player_id;snapshot_guid;zone_id,shard,created_at;shard,created_at";
+  // (player_id, source, created_at):按人读都是「这个人、某一来源、按时刻倒序取前几条」,索引直接给出这个次序,只读要的那几行。
+  // 只按 player_id 建的话,每查一次要把这个人保留期里的快照全读出来(每行带整档)再排序。
+  option(OptionIndex) = "player_id,source,created_at;snapshot_guid;zone_id,shard,created_at;shard,created_at";
   // 主键是应用向发号器申请的打散行号(player-data-tidb-scaling-plan.md §6.4),不依赖库的自增。
   // 行号已经打散,所以用默认的聚簇主键(2026-12-11 去掉 §D3 的 NONCLUSTERED + 打散,docs/design/horizontal-scale-logical-db.md §8.6)。
 
@@ -547,7 +549,7 @@ message account_role {
   uint64 prepare_token = 9;
 }
 
-// 删角两阶段的进行中记录。第 1 步写入,墓碑或放弃时删除;data_service 后台接着做超时的行。
+// 删角两阶段的进行中记录。第 1 步写入;放弃时删除,写了墓碑的要等名字释放、个人数据全部清完才删除。data_service 后台接着做没做完的行。
 message account_role_removal {
   option(OptionTableName) = "account_role_removal";
   option(OptionPrimaryKey) = "player_id";

@@ -270,7 +270,7 @@ message RespondChallengeRequest {
   uint64 challenge_id = 2;
   bool accept = 3;
   uint32 responder_character_preset_id = 4; // 公平模板切磋时应战者所选人物预设（0=默认 101）
-  uint32 responder_pet_preset_id = 5;       // 公平模板切磋时应战者所选灵宠预设（0=默认 203）
+  uint32 responder_pet_preset_id = 5;       // 公平模板切磋时应战者所选灵宠预设（0=默认 201；切磋坊 1V1 不提供支援预设 203）
 }
 
 message RespondChallengeResponse {
@@ -681,7 +681,7 @@ message GetRankedProfileResponse {
   TipInfoMessage error_message = 1;
   RankedSeasonInfo current_season = 2;
   RankedPlayerSeasonSummary current_progress = 3;
-  RankedPresetSelection selected_presets = 4;        // 单排默认预设(默认 101 破阵 + 203 护主)
+  RankedPresetSelection selected_presets = 4;        // 单排默认预设(默认 101 破阵 + 201 破甲)
   RankedCosmeticLoadout cosmetic_loadout = 5;
   repeated RankedPresetView presets = 6;             // 当前生效的 6 套正式预设
   repeated RankedRewardEntitlement entitlements = 7; // 全部永久/赛季展示权益
@@ -830,6 +830,15 @@ message TournamentSeasonView {
   string final_mvp_player_name = 31;                  // V3: 总决赛 MVP 角色名
   uint32 final_mvp_score = 32;                        // V3: 总决赛 MVP 综合战功分
   uint32 champion_honor_bits = 33;                    // V4: 冠军战队赛季荣耀铭牌位图(bit 0..5)
+  // 本季现在收不收免费助威,服务端判定(与 CheerTournamentSquad 拦截用同一个函数 tournamentCheerWindowOpenTx):
+  // 赛事总开关关着时不收;报名期、海选期收;淘汰赛期只在对阵树没有一局开打、结算没开工时收;结算以后与历届赛季都不收。
+  // 客户端只认它,不自己推规则。
+  bool cheer_window_open = 34;
+  // 热身约战、免费竞猜、灵脉禁选三个玩法开关,照抄 TournamentRule 的同名列(表热更即变)。关着时对应请求一律被拒,
+  // 客户端按它们不给按钮;赛事总开关仍看 enabled。
+  bool warmup_spar_enabled = 35;
+  bool prediction_enabled = 36;
+  bool leyline_ban_enabled = 37;
 }
 
 message TournamentMemberView {
@@ -907,7 +916,7 @@ message TournamentMatchView {
   repeated TournamentLeylineElement leyline_sequence = 27;   // V2: BO3 全部灵脉公示顺序(不重复)
   uint64 intermission_deadline_ms = 28;                      // V2: BO3 局间换阵截止时刻(Unix 毫秒)
   bool public_replay_available = 29;                         // V2: 是否向全服公开战报回放
-  repeated uint64 game_battle_ids = 30;                      // V2: 已开战各小局 battle_id 列表(按局序)
+  repeated uint64 game_battle_ids = 30;                      // V2: 各小局 battle_id,下标 = 局序 - 1;没开战的局(缺席判负)为 0
   uint32 squad_a_emblem_id = 31;                             // V3: A 队队徽(1..8)
   uint32 squad_b_emblem_id = 32;                             // V3: B 队队徽(1..8)
   bool is_third_place = 33;                                  // V3: true=季军争夺战(铜牌战)

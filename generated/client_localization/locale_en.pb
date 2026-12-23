@@ -2,10 +2,10 @@
 en°çConfirm¢çCancel£çClose§ç
 Loading...•ç
 Player {0}.¶ç(Service is busy. Please try again later.ßçLanguage®çLanguage-©ç'Applies instantly without disconnecting™çCurrent: {0}´ç, ¨ç; ≠ç{0}: {1}Æç	{0} ({1})Øç	{0} [{1}]∞ç[{0}]±ç	[{0}] {1}≤ç"{0}"≥ç"{0}"
-¥ç{0}.âïSilveräïSpirit StoneãïBound Spirit StoneåïBound SilverçïCurrencyéï{0} {1}1Òú+Character name contains invalid characters.$ÚúPlease enter a character name.PÛúJCharacter names may only contain Chinese characters, letters, and numbers.!ÙúCharacter name is too long.`ıúZCharacter name must be {0}-{1} characters (Chinese characters, letters, and numbers only).fˆú`Character name length or characters are invalid (Chinese characters, letters, and numbers only).B˜ú<This character name is already taken. Please choose another.A¯ú;Character name contains disallowed words. Please modify it.K˘úEName safety check is temporarily unavailable. Please try again later.7˙ú1Rename is on cooldown. Earliest available at {0}.4˚ú.Rename is on cooldown. Please try again later..¸ú(No usable Rename Card found in your bag.F˝ú@A rename request is already in progress. Please try again later.T˛úNThis character cannot be renamed in its current state. Please try again later.4ˇú.The new name is the same as your current name.8Äù2The rename request timed out. Please submit again.0Åù*Too many requests. Please try again later.5Çù/Invalid character name format. Please re-enter.(Éù"Character rename failed (tip={0}).FÑù@Service is busy. Please try creating your character again later./Öù)Not in game yet. Cannot rename right now. ÜùRename request failed: {0}<áù6Rename request submitted. Reviewing and registering...%àùCharacter renamed successfully.âùCharacter renamed to {0}.Ÿ§Friendly Duel Challenge⁄§Ranked Rematch Challenge'€§!{0} has challenged you to a duel!@‹§:{0} demands an immediate rematch (unranked friendly duel)!›§Duel Rules: {0}?ﬁ§9Fair 3x3 Duel: Choose your fighter and spirit pet presetsﬂ§Sword ¬∑ Might‡§Mage ¬∑ Spirit·§Healer ¬∑ Vitality‚§
+¥ç{0}.âïSilveräïSpirit StoneãïBound Spirit StoneåïBound SilverçïCurrencyéï{0} {1}1Òú+Character name contains invalid characters.$ÚúPlease enter a character name.PÛúJCharacter names may only contain Chinese characters, letters, and numbers.!ÙúCharacter name is too long.`ıúZCharacter name must be {0}-{1} characters (Chinese characters, letters, and numbers only).fˆú`Character name length or characters are invalid (Chinese characters, letters, and numbers only).B˜ú<This character name is already taken. Please choose another.A¯ú;Character name contains disallowed words. Please modify it.K˘úEName safety check is temporarily unavailable. Please try again later.7˙ú1Rename is on cooldown. Earliest available at {0}.4˚ú.Rename is on cooldown. Please try again later..¸ú(No usable Rename Card found in your bag.F˝ú@A rename request is already in progress. Please try again later.T˛úNThis character cannot be renamed in its current state. Please try again later.4ˇú.The new name is the same as your current name.8Äù2The rename request timed out. Please submit again.0Åù*Too many requests. Please try again later.5Çù/Invalid character name format. Please re-enter.(Éù"Character rename failed (tip={0}).FÑù@Service is busy. Please try creating your character again later./Öù)Not in game yet. Cannot rename right now. ÜùRename request failed: {0}<áù6Rename request submitted. Reviewing and registering...%àùCharacter renamed successfully.âùCharacter renamed to {0}.Ÿ§Friendly Duel Challenge⁄§Ranked Rematch Challenge'€§!{0} has challenged you to a duel!@‹§:{0} demands an immediate rematch (unranked friendly duel)!›§Duel Rules: {0}?ﬁ§9Fair 3x3 Duel: Choose your fighter and spirit pet presetsﬂ§Sword ¬∑ Might‡§Mage ¬∑ Control·§Healer ¬∑ Vitality‚§
 Strike Pet„§
 Arcane Pet‰§Guardian PetÂ§AcceptÊ§Decline Á§Duel invitation timed out. Ë§Time left to respond: {0}s4È§.Challenge accepted. Waiting for match start...Í§Duel invitation declined.D¡ö>[Tianyong Duel] {0} challenged {1} to a duel! Tap to spectate!D¬ö>[Tianyong Duel] {0} challenged {1} ({2}v{3})! Tap to spectate!J√öD[Golden Duel] {0} issued a Golden Challenge to {1}! Tap to spectate!TƒöN[Golden Duel] {0} issued a Golden Challenge to {1} ({2}v{3})! Tap to spectate!8≈ö2[Tianyong Duel] {0} defeated {2} after {1} rounds!@∆ö:[Golden Duel] {0} triumphantly defeated {2} in {1} rounds!D«ö>[Tianyong Duel] {0} and {1} fought to a draw after {2} rounds!G»öA[Rival Streak] {0} defeated rival {1} again for a {2}-win streak!;…ö5[Streak Broken] {0} ended rival {1}'s {2}-win streak!©¢Ranking Settlement RewardU™¢OThis period's ranking rewards have been settled. Please claim your attachments.´¢Battle Rewardsh¨¢bYour bag is full. Items earned in battle have been mailed to you. Free up bag space to claim them.≠¢Master Craft CommissionkÆ¢ePlayer {0} used your Master Craft stall. Your net Silver commission (after 5% tax) has been attached.Ø¢
-Guild Mail∞¢System Mail±¢Reward Mailë™Status #{0}2í™,Stronger same-type modifier takes precedence0ì™*Requires living caster; currently inactiveRî™LArtifact trigger conditions not currently met; excluded from permanent totalNï™HFirst standalone shield on primary target; excluded from permanent totalYñ™SFirst standalone shield on primary target; {0}/round; excluded from permanent totalZó™TFirst standalone shield on primary target; {0}/battle; excluded from permanent totaleò™_First standalone shield on primary target; {0}/round, {1}/battle; excluded from permanent totalWô™QFirst instant heal on primary target at HP <= {0}%; excluded from permanent totalbö™\First instant heal on primary target at HP <= {0}%; {1}/round; excluded from permanent totalcõ™]First instant heal on primary target at HP <= {0}%; {1}/battle; excluded from permanent totalnú™hFirst instant heal on primary target at HP <= {0}%; {1}/round, {2}/battle; excluded from permanent total_ù™YSingle-target base shield; excludes conditional artifacts, missing HP, and heal reductionZû™TNeutral per-tick heal; excludes missing-HP cap, target heal modifiers, and revive HPjü™dSingle-target neutral heal; excludes missing-HP cap, target modifiers, low-HP bonuses, and artifacts†™Wild MonsterF°™@Healing Guard fell; heal interrupted, triggering Spirit Backlashh¢™bSpring Heavy Strike charging: slow physical strike next round; Defend halves damage, CC interrupts`£™ZBarrier Heavy Strike: slow magic strike next round; Defend or shield exposes Boss Weakness\§™VVenom Surge: slow AoE magic next round; Defend halves damage, CC exposes Boss Weaknesso•™iEye of the Gale: slow wind strike next round; Defend or shield prevents penalty and exposes Boss Weaknessk¶™eEarthsplit Dual Cleave: slow cleave on 2 targets next round; team Defend/shield exposes full Weaknessbß™\Charged Cleave: slow physical cleave next round; Defend/shield/reflect exposes Boss Weaknessg®™aRejuvenate (Adv.): heals Boss 10% HP & cleanses 1 debuff next round; CC or kill triggers BacklashO©™IRejuvenate: heals Boss 8% max HP next round; CC or kill triggers Backlashn™™hPhys-Ward Formation: team physical DR active this round (dispellable; direct physical hits build charge)i´™cMagic-Ward Formation: team magic DR active this round (dispellable; direct magic hits build charge)I¨™CBarrier Ward: grants a Spirit Barrier shield to the Boss this round;≠™5Soul Shackle: seals target and drains Mana next round2Æ™,Boss defeated; Spring Heavy Strike cancelled+Ø™%Spring Heavy Strike interrupted by CC1∞™+Gale Strike interrupted by CC; Boss exposed2±™,Heavy Strike interrupted by CC; Boss exposed=≤™7Rejuvenate interrupted by CC; Spirit Backlash triggered6≥™0Formation switch interrupted by CC; Boss exposed2¥™,Barrier Ward interrupted by CC; Boss exposed2µ™,Soul Shackle interrupted by CC; Boss exposed3∂™-Target invalid; Spring Heavy Strike cancelled"∑™Spring Heavy Strike executed&∏™ Target invalid; Cleave cancelledπ™Slow Cleave executed∫™Venom Surge executedª™Rejuvenate executed"º™Phys-Ward Formation deployed#Ω™Magic-Ward Formation deployedæ™Spirit Barrier appliedø™Soul Shackle resisted¿™Soul Shackle executed¡™Common
+Guild Mail∞¢System Mail±¢Reward Mail≤¢Gift Revoked¬≥¢ª"{0}", a gift from a friend, has been revoked because the sender's payment was reversed by the payment channel. Gift order: {1}. Please contact customer support if you have any questions.¥¢A Gift from a Friendûµ¢óYour friend {0} sent you a gift: "{1}". It is yours now. Find cosmetics in your Wardrobe, or a Collector's Journal in the Travel Pass. Gift order: {2}.∂¢Gift Refundedp∑¢jYour friend already owns the gift you sent. {0} Spirit Stones have been refunded in full. Gift order: {1}.z∏¢tThe gift you sent to a friend could not be delivered. {0} Spirit Stones have been refunded in full. Gift order: {1}.ë™Status #{0}2í™,Stronger same-type modifier takes precedence0ì™*Requires living caster; currently inactiveRî™LArtifact trigger conditions not currently met; excluded from permanent totalNï™HFirst standalone shield on primary target; excluded from permanent totalYñ™SFirst standalone shield on primary target; {0}/round; excluded from permanent totalZó™TFirst standalone shield on primary target; {0}/battle; excluded from permanent totaleò™_First standalone shield on primary target; {0}/round, {1}/battle; excluded from permanent totalWô™QFirst instant heal on primary target at HP <= {0}%; excluded from permanent totalbö™\First instant heal on primary target at HP <= {0}%; {1}/round; excluded from permanent totalcõ™]First instant heal on primary target at HP <= {0}%; {1}/battle; excluded from permanent totalnú™hFirst instant heal on primary target at HP <= {0}%; {1}/round, {2}/battle; excluded from permanent total_ù™YSingle-target base shield; excludes conditional artifacts, missing HP, and heal reductionZû™TNeutral per-tick heal; excludes missing-HP cap, target heal modifiers, and revive HPjü™dSingle-target neutral heal; excludes missing-HP cap, target modifiers, low-HP bonuses, and artifacts†™Wild MonsterF°™@Healing Guard fell; heal interrupted, triggering Spirit Backlashh¢™bSpring Heavy Strike charging: slow physical strike next round; Defend halves damage, CC interrupts`£™ZBarrier Heavy Strike: slow magic strike next round; Defend or shield exposes Boss Weakness\§™VVenom Surge: slow AoE magic next round; Defend halves damage, CC exposes Boss Weaknesso•™iEye of the Gale: slow wind strike next round; Defend or shield prevents penalty and exposes Boss Weaknessk¶™eEarthsplit Dual Cleave: slow cleave on 2 targets next round; team Defend/shield exposes full Weaknessbß™\Charged Cleave: slow physical cleave next round; Defend/shield/reflect exposes Boss Weaknessg®™aRejuvenate (Adv.): heals Boss 10% HP & cleanses 1 debuff next round; CC or kill triggers BacklashO©™IRejuvenate: heals Boss 8% max HP next round; CC or kill triggers Backlashn™™hPhys-Ward Formation: team physical DR active this round (dispellable; direct physical hits build charge)i´™cMagic-Ward Formation: team magic DR active this round (dispellable; direct magic hits build charge)I¨™CBarrier Ward: grants a Spirit Barrier shield to the Boss this round;≠™5Soul Shackle: seals target and drains Mana next round2Æ™,Boss defeated; Spring Heavy Strike cancelled+Ø™%Spring Heavy Strike interrupted by CC1∞™+Gale Strike interrupted by CC; Boss exposed2±™,Heavy Strike interrupted by CC; Boss exposed=≤™7Rejuvenate interrupted by CC; Spirit Backlash triggered6≥™0Formation switch interrupted by CC; Boss exposed2¥™,Barrier Ward interrupted by CC; Boss exposed2µ™,Soul Shackle interrupted by CC; Boss exposed3∂™-Target invalid; Spring Heavy Strike cancelled"∑™Spring Heavy Strike executed&∏™ Target invalid; Cleave cancelledπ™Slow Cleave executed∫™Venom Surge executedª™Rejuvenate executed"º™Phys-Ward Formation deployed#Ω™Magic-Ward Formation deployedæ™Spirit Barrier appliedø™Soul Shackle resisted¿™Soul Shackle executed¡™Common
 ¬™Fine√™Superior
 ƒ™Rare≈™Supreme∆™
 Apprentice«™Artisan»™Grandmaster …™Supreme Forging Specialist ™Rare Scroll SpecialistÀ™Fast & Fair OrdersÃ™Dual-Craft VirtuosoÕ™All-Round GrandmasterŒ™Forge Grandmasterœ™Tempered Grandmaster–™Celestial Artisan—™Scroll Grandmaster“™Grand Archivist”™Dual Celestial Master‘™Forge Grandmaster ¬∑ {0}!’™Tempered Grandmaster ¬∑ {0}÷™Celestial Artisan ¬∑ {0}◊™Scroll Grandmaster ¬∑ {0}ÿ™Grand Archivist ¬∑ {0}"Ÿ™Dual Celestial Master ¬∑ {0}⁄™	Hero #{0}€™Grandmaster #{0}‹™Preset 1›™Preset 2ﬁ™Preset 3ﬂ™Preset 4‡™Preset 5·™Preset 6‚™Preset 7„™Preset 8‰™Preset 9Â™
@@ -84,9 +84,7 @@ Class #{0}º´Action failed ({0})Ω´Match Voidedæ´
 No Contest5ø´/No rewards or costs; you may start a new battle¿´Battle Ended¡´Returned to Scene¬´{0} Turns Total
 √´DRAWƒ´VICTORY≈´DEFEAT∆´Level Up Lv.{0}‚ÜíLv.{1}«´EXP +{0}»´Items √ó{0}…´	{0} Items ´(Mail)#À´Materials +{0} ({1} Tradable)Ã´Materials +{0}Õ´Season Seal +{0}Œ´Fled Mid-Battleœ´Fallen6–´0Returned to scene. Tap Details for full results.—´Currency {0}“´Silver Decay”´Silver +{0} (Decayed)‘´Silver +{0}’´Tactical Puzzle÷´Claim Event◊´Trial Journalÿ´Allocate StatsŸ´Control	⁄´DPS€´Support‹´
 Spirit Pet›´	Skill {0})ﬁ´#Team A Ban: {0}  |  Team B Ban: {1}ﬂ´ / Protect: {0}/‡´)Team A Ban: {0}{1}  |  Team B Ban: {2}{3}·´  ¬∑  Ban Negated: {0}‚´  ¬∑  Mutual Ban: {0}
-„´None‰´
-CombatantsÂ´
-SpectatorsÊ´	In BattleÁ´Spectate8Ë´2Not in game; unable to sync spectator chat status.,È´&Failed to load spectator chat settingsÍ´Saving settings...=Î´7Enabled: Spectators can chat (takes effect next battle)DÏ´>Disabled: Spectating allowed, spectator chat off (next battle),Ì´&Failed to save spectator chat settings3Ó´-Not currently in a live battle or spectating.FÔ´@Spectator chat is disabled for this battle (spectating allowed).-´'Battle ended; spectator chat is closed.Ò´Please enter a message.5Ú´/Message too long; keep it within 60 characters.&Û´ Failed to send spectator message-Ù´'Sending too fast. Please wait a moment.;ı´5Spectator chat is too busy. Please try again shortly.<ˆ´6Message contains inappropriate content. Please revise.E˜´?Content moderation service unavailable. Please try again later.3¯´-This battle has ended or cannot be spectated. ˘´Action failed (Error {0}).˙´
+„´None‰´	CombatantÂ´	SpectatorÊ´	In BattleÁ´Spectate8Ë´2Not in game; unable to sync spectator chat status.,È´&Failed to load spectator chat settingsÍ´Saving settings...=Î´7Enabled: Spectators can chat (takes effect next battle)DÏ´>Disabled: Spectating allowed, spectator chat off (next battle),Ì´&Failed to save spectator chat settings3Ó´-Not currently in a live battle or spectating.FÔ´@Spectator chat is disabled for this battle (spectating allowed).-´'Battle ended; spectator chat is closed.Ò´Please enter a message.5Ú´/Message too long; keep it within 60 characters.&Û´ Failed to send spectator message-Ù´'Sending too fast. Please wait a moment.;ı´5Spectator chat is too busy. Please try again shortly.<ˆ´6Message contains inappropriate content. Please revise.E˜´?Content moderation service unavailable. Please try again later.3¯´-This battle has ended or cannot be spectated. ˘´Action failed (Error {0}).˙´
 Skill #{0}˚´Status #{0}d¸´^Direct link not ready; local battle request failed message_id={0} link_state={1} battle_id={2}g˝´aDirect link not ready; dropped one-way battle message message_id={0} link_state={1} battle_id={2}7˛´1Spectate first-frame timed out; exited spectatingDˇ´>Cannot spectate in current state (exit current spectate first)Ä¨Spectate request failed5Å¨/Spectate request failed: Invalid spectate token"Ç¨Spectate request failed: {0}É¨Not currently spectating(Ñ¨"Failed to fetch spectate list: {0}%Ö¨Battle ended; exited spectating8Ü¨2Cannot connect to battle server; exited spectating2á¨,Switched to another battle; spectating endedà¨Spectate subscribe failed$â¨Spectate subscribe failed: {0}!ä¨Spectate unsubscribe failed&ã¨ Spectate unsubscribe failed: {0}å¨Failed to exit spectating$ç¨Failed to exit spectating: {0}'é¨!{0}: Spectate room full (tip={1})+è¨%{0}: Invalid spectate token (tip={1})ê¨Spectating Ended0ë¨*Spectating ended: You entered queue/battle5í¨/Spectating ended: Lost battle server connection(ì¨"Spectating ended: Bottom Team Wins%î¨Spectating ended: Top Team Winsï¨Spectating ended: Draw%ñ¨Spectating ended: Battle VoidedGó¨AAccepted Errand Parcel "{0}"; auto-delivers on next visit to {1}._ò¨YErrand Parcel "{0}" delivered to {1}! Return to Zhou Xingzhou in Guiyuan City to archive.ô¨Lore Archived: {0}!ö¨Sparring Receipt ({0}): {1}/õ¨)Tactical Puzzle cleared! Lit Sigil "{0}".6ú¨0Anecdote complete! Unlocked hidden sequel "{0}".ù¨Drawn "{0} ¬∑ {1}": {2}#û¨Companion Pact updated: "{0}"3ü¨-Match ready! Entering your scheduled match...G†¨ACanceling matchmaking; will enter Boss Trial upon confirmation...3°¨-Cancel on cooldown. Please try again shortly.,¢¨&Queue canceled. Entering Boss Trial...£¨Queue canceled.7§¨1Match ready! Returning to your scheduled match...•¨Rotating Soon¶¨Rotates in {0}d {1}hß¨Rotates in {0}h {1}m®¨Rotates in {0}m©¨Metal!™¨Metal ¬∑ Piercing Edge Week/´¨)Weakpoint CRIT +15% ¬∑ Focus Primary +10%.¨¨(Enemies start with 8% Metal Armor ShieldB≠¨<Weakpoint Burst/Armor-Break + Single-Target Shield-Break PetaÆ¨[Weekly [Metal ¬∑ Piercing Edge] Weakpoint CRIT +15% / Primary +10% ¬∑ Enemy 8% Start Shield
 Ø¨Wood∞¨Wood ¬∑ Vein Purify WeekA±¨;Dispel/Cleanse restores 12% MP ¬∑ Team DMG +10% for 2 turnsG≤¨ABoss heals 4% HP at end of Turn 2/5/8 if not CC'd or Heal-Blocked'≥¨!Dispel / Vein-Block + Cleanse PetW¥¨QWeekly [Wood ¬∑ Vein Purify] Dispel +12% MP / Team DMG +10% ¬∑ Boss Periodic Healµ¨Water!∂¨Water ¬∑ Spirit Charge WeekE∑¨?Telegraphed Charge & Poison/Burn DMG +20% ¬∑ Skill MP Cost -20%A∏¨;Boss gains +1 Charge stack at end of even turns if not CC'd1π¨+Charge Burst / Poison-Burn + Dispel OffhandX∫¨RWeekly [Water ¬∑ Spirit Charge] Charge/DoT +20% / -20% MP ¬∑ Boss Even-Turn Charge
 ª¨Fire º¨Fire ¬∑ Blazing Chain WeekMΩ¨GPet Direct/Hero Follow-up +18% ¬∑ Weakpoint inflicts 3% Burn (max 1200)7æ¨1Boss enters Phase 2 Desperation early at <=60% HP(ø¨"Fierce/Combo Pet + Follow-up BurstZ¿¨TWeekly [Fire ¬∑ Blazing Chain] Pet/Follow-up +18% Weakpoint Burn ¬∑ Boss 60% Phase 2¡¨Earth!¬¨Earth ¬∑ Guard Counter WeekG√¨ADeflect Weakpoint grants 8% Team Shield ¬∑ Next Turn All DMG +12%2ƒ¨,Boss Slow Cleave & Heavy Spell base DMG +12%>≈¨8Guard/Dual-Shield/Reflect build + Ironwall Bodyguard Pet\∆¨VWeekly [Earth: Guard & Reflect] Deflect grants party 8% Shield/+12% DMG ¬∑ Cleave +12%;«¨5Clear any Normal Boss Trial to unlock Hard difficulty(»¨"Armored Boss ¬∑ Rejuvenation Array…¨Rejuvenation Guard† ¨ôAoE deals 100% main / 60% splash DMG. Deflecting Cleave triggers Exposed +35%; interrupting or slaying Rejuvenation Guard triggers 6% Backlash & Exposed.ñÀ¨èUse Guard/Shield to Deflect targeted Cleave. Focus or interrupt the Rejuvenation Guard; on Hard, use Meridian-Sever Curse to suppress cleanses. Ã¨Armored Boss ¬∑ Ward ArrayÕ¨
@@ -95,7 +93,7 @@ P.DEF WardÖ≠
 M.DEF WardÜ≠Barrier Chargeá≠Venom Spirit-Sealà≠Barrier Heavy Spellâ≠Venom AoE Surgeä≠Spring Jubilee Strikeã≠Gale Eye Strikeå≠Boss Chargingç≠Deflect Exposed +{0}%Cé≠=Deflected the Boss's Slow Cleave‚Äîparty burst window opened!)è≠#Heal-Break Backlash ¬∑ Exposed +35%Gê≠AInterrupted Rejuvenation, dealing {0} Backlash HP DMG to the Boss(ë≠"Wardbreak Shatter ¬∑ Exposed +{0}%:í≠4Broke enemy Ward or Barrier‚ÄîBoss is fully Exposed!9ì≠3Interrupted enemy Guard's charge‚ÄîBoss is Exposed!î≠Formation ShockNï≠HWar-Drum Guard slain, dealing {0} HP shock DMG to Boss & clearing Charge8ñ≠2Pojun Guard slain, reducing Boss Charge by 1 stack ó≠Final Stand ¬∑ Desperation?ò≠9Boss DMG Taken +15%; Slow Cleave now cycles every 2 turnsô≠Boss Charge {0}/3)ö≠#Next Cleave DMG +{0}% (dispellable)õ≠Pojun Armor Break -20%+ú≠%Target DEF -20% (2 turns, cleansable)ù≠Rejuvenation Cleanse7û≠1Hard Rejuvenation cleansed 1 debuff from the Boss ü≠Meridian-Sever Weaken -15%P†≠JRejuvenation suppressed by Meridian-Sever Curse; Boss P.ATK -15% next turn'°≠!Weekly Five Elements Affix ActiveF¢≠@Triggered weekly Boss Trial Five Elements mechanic (Effect +{0})8£≠2Triggered weekly Boss Trial Five Elements mechanic§≠Boss Mechanic Triggered•≠Deflect Counter √ó{0}C¶≠=Deflected the Boss's Slow Cleave and opened an Exposed windowß≠Heal-Break Backlash √ó{0}P®≠JInterrupted or slain Rejuvenation Guard to inflict Backlash HP DMG on Boss©≠Wardbreak Shatter √ó{0}@™≠:Dispelled or interrupted Ward Formation for Double Exposed´≠Deflect Grandmaster3¨≠-Deflected 100% of targeted Cleaves this match≠≠Solo Array Breaker+Æ≠%Cleared the Boss Trial solo with PetsØ≠Match Recap3∞≠-Match did not meet the valid combat thresholdl±≠fComplete at least 3 turns, 2 manual actions, and valid DMG/Heal/CC to claim Bound mats even on defeat.≤≠Match VoidedE≥≠?Match voided by server; no win/loss or reward attempts deductedH¥≠BYou may re-challenge or requeue immediately with no progress lost.µ≠Voluntary Retreat2∂≠,Ended the battle early via voluntary retreat[∑≠UAdjust gear affixes, Pet skills, or Season Seals and restart anytime with no penalty.*∏≠$Vol. 4 Encounter ¬∑ Seaview Causeway(π≠"Vol. 4 Encounter ¬∑ Waterfall Town1∫≠+Vol. 4 Encounter ¬∑ Wavesong Fishing HamletUª≠OSteadily deflected Gale Eye Strikes and cleared with zero unshielded knockdowns9º≠3Cleared the Seaview Causeway Encounter in {0} turnsMΩ≠GSynced Yang Bell Physical and Yin Drum Spell attacks to break the array7æ≠1Cleared the Waterfall Town Encounter in {0} turns@ø≠:Timed the Ebb Tide window precisely for the finishing blow@¿≠:Cleared the Wavesong Fishing Hamlet Encounter in {0} turnsv¡≠pSelect optional Trial Oaths in the Trial Journal for advanced challenges, or share a replay invite with friends.r¬≠lBoss charges Gale every 3 turns; use One-Tap Deflect or Shield on targeted turns to counter Gale Eye Strike.d√≠^Switch damage by Yang Bell (P.DMG +20%) and Yin Drum (M.DMG +20%) rhythm to light [Resonance].hƒ≠bBoss takes -25% DMG during Flood Tide; stabilize HP and save bursts for Ebb Tide (+20% DMG taken).≈≠Defeated on Turn {0}∆≠Boss Trial ¬∑ Hard«≠Boss Trial ¬∑ NormalO»≠IZero missed blocks; landed {0} Deflect Counters to maximize burst windowsF…≠@Interrupted Rejuvenation {0} times to trigger Backlash & ExposedF ≠@Triggered Wardbreak Shatter {0} times to suppress Boss formation3À≠-Built a steady lead with {0} Deflect Counters7Ã≠1Cleared with zero Hero or Pet deaths in {0} turns)Õ≠#Cleared the Boss Trial in {0} turnsfŒ≠`Hard difficulty (+15 mats, including tradable share) and [Hard ¬∑ Twin Guards] are now unlocked!aœ≠[Challenge [Hard ¬∑ Twin Guards] or test your trained lineup in the Official Hero-Pet Arena.r–≠lHard Twin Guards cleared! Claim rewards in Trial Journal or take this gear into the Official Hero-Pet Arena.?—≠9Rejuvenation Guard healed {0} total HP, slowing your pacez“≠tFocus the Rejuvenation Guard or interrupt with Spirit-Seal/Stun on telegraphed turns for 6% Backlash & Exposed +35%.L”≠FFailed to break the Ward Formation in time; damage was heavily reducedk‘≠eBring a Dispel skill or save CC to interrupt the Guard's charge and open a party-wide Exposed window.C’≠=Failed to break the Spirit Barrier in time, stalling your DPSu÷≠oUse single-target shield-breaker skills or [One-Tap Deflect] on targeted turns to burst the shield via Exposed.H◊≠BVenom and Spirit-Seal repeatedly disrupted your party's turn orderqÿ≠kEquip Cleanse/Anti-CC skills or an Anti-CC Season Seal, and sync Hero & Pet Deflect on AoE telegraph turns.ZŸ≠TMissed Deflect Counter on targeted Slow Cleave turns, losing the +35% Exposed windoww⁄≠qTap [One-Tap Deflect] when you see the red [Acts This Turn] target frame to mitigate DMG and open a burst window.J€≠DFought {0} turns but could not defeat the Boss before the turn limitx‹≠rFocus AoE primary target (100% DMG) to wear down Guards and burst during Exposed, or upgrade weapon affixes first.G›≠AHero or Pet deaths mid-battle broke your late-game DPS or sustainjﬁ≠dCleanse Pojun Armor Break promptly and stabilize key Hero/Pet HP before Phase 2 accelerates Cleaves./ﬂ≠)Narrowly lost the Boss Trial in {0} turnsv‡≠pFollow top telegraphs to Deflect targeted attacks and counter Guards, or farm Normal difficulty to upgrade gear.·≠Rotation ¬∑ Guard Rescue8‚≠2Kept the allied Guard alive to the end ({0} turns)g„≠aTry other free 3√ó3 Hero-Pet presets, or test your trained lineup in the Official Hero-Pet Arena.:‰≠4Defeat caused by failing to protect the allied GuarduÂ≠oFocus single-target fire on the Boss threatening the Guard, and use a Shield/Heal preset to stabilize Guard HP.-Ê≠'Narrowly lost Guard Rescue in {0} turnsrÁ≠lTry the Iron Guard or Spirit Healer free preset to control enemy burst and protect the Guard with teammates. Ë≠Rotation ¬∑ Dual-Shift 5v5iÈ≠cDid not meet valid combat threshold (requires ‚â•3 turns, ‚â•2 manual actions & valid contribution)fÍ≠`Follow the top Physical/Arcane Surge banner manually and meet the threshold to claim Bound mats.?Î≠9Your team conceded honorably to end the team battle earlyvÏ≠pFree 3√ó3 presets can be swapped anytime; next match, switch focus every 2 turns with the Physical/Arcane Surge.6Ì≠0Rode the Surge to a 5v5 team victory ({0} turns)\Ó≠VGreat form! Bring your trained lineup into the Official Hero-Pet Arena to climb ranks.LÔ≠FTeam damage type was too narrow, hurting output during off-Surge turns`≠ZCover both Physical and Spell damage across Heroes & Pets to burst with each 2-turn Surge.6Ò≠0Evenly matched‚Äîended in a draw after {0} turns0Ú≠*Narrowly lost the team battle in {0} turnskÛ≠eSave burst skills for Surge shift turns and focus a low-HP target with allies to break the stalemate.Ù≠
 Guild Sparı≠Immortal Tournamentˆ≠Official Hero-Pet Arena[˜≠UValid combat threshold not met; no defeat Bound mats granted (660 quota not deducted)T¯≠NComplete at least 3 turns, 2 manual actions, and valid DMG/Heal/CC to qualify.V˘≠PTeam conceded honorably on Turn {0}; match count and Bound mats settled normallyu˙≠oUse earned mats to refine affixes or swap Season Seals for free, then target enemy core units early next match.K˚≠EWon a grueling battle in the [Rising Battle Spirit] phase ({0} turns)A¸≠;Won the official match through Hero-Pet synergy ({0} turns)[˝≠UKeep climbing while hot, or visit Forge / Treasure Pavilion to optimize gear affixes.˛≠Fought to a {0}-turn drawsˇ≠mFocus burst and suppress enemy healing once [Rising Battle Spirit] starts on Turn 12 to down core Pets first.CÄÆ=Narrowly lost in the [Rising Battle Spirit] phase on Turn {0}1ÅÆ+Narrowly lost to your opponent in {0} turnsbÇÆ\Try switching to an Anti-CC or Burst Season Seal, and control or focus key enemy Pets early.nÉÆhAdjust Hero-Pet target priority, or refine gear affixes in Forge with your Bound mats before rematching.ÑÆImminentÖÆActs This TurnÜÆ	TriggeredáÆInterruptedàÆTarget LostâÆTelegraphing-äÆ'Mat Choice Quota +0 (threshold not met)úãÆïRequires ‚â•3 turns, ‚â•2 turns with manual actions, and valid combat contribution to claim defeat/draw Bound mats; permanent 660 quota not deducted.)åÆ#No material quota gained this match-çÆ'Mastery Material Pool is full ({0}/{1})5éÆ/First-Set Perm Material quota is full ({0}/{1})`èÆZRanked Rating, Trial Journal, and Season Seal progress are unaffected by the material cap.7êÆ1Material Choice Quota +{0} (Base {1} + Bonus {2}) ëÆMaterial Choice Quota +{0}KíÆE{0} tradable, {1} bound (all usable for Crafting / Tempering Stones).NìÆHAll {0} are bound (claimable as Crafting Materials or Tempering Stones).îÆMastery PoolïÆ{0}/{1} ({2} Pending)0ñÆ*Perm First-Set Materials ¬∑ Bound Self-UseóÆ{0} ¬∑ {1} PtsòÆUnranked ¬∑ 1500 PtsôÆSeason SealöÆSeason Seal Pending Sync&õÆ  ¬∑ Trial Journal Claimable: {0}úÆOptional ¬∑ Zero Stats ùÆBeta Preview ¬∑ Top-Up Off%ûÆAppearance Wardrobe & Pet SkinsVüÆPCharacter Looks (Appearance Card 3402), Pet Skins & Cast VFX (Zero Combat Stats))†Æ#Season Notes ¬∑ Cosmetic Milestonesw°ÆqTracks this season's Martial Arena & Trial Journal cosmetic collections; grants no gear stats or extra materials.&¢Æ Convenience Pass & Loadout Slots_£ÆYAuto-Play Active ¬∑ Shared Gear/Tactic/Stat Loadouts {0}/7 (Convenience Only, Zero Stats)P§ÆJOffline Auto-Play +2 Shared Gear/Tactic/Stat Loadout Slots (Current {0}/7)•ÆActive(¶Æ"Treasure Pavilion ¬∑ Silver Market}ßÆwTrade wild pets, master proxy crafting, and regular skill books in Silver; battle upgrade materials stay bound self-use®ÆPlayer Trade!©ÆSeason Seal & Trial Journal#™ÆMax Level ¬∑ Total EXP {0:N0}´ÆEXP {0:N0} / {1:N0}¨ÆTotal EXP {0:N0}≠ÆMax LvÆÆEXP {0:N0}/{1:N0}ØÆ
 EXP {0:N0}∞ÆEXP +{0:N0}±ÆSilver +{0:N0}≤Æ	Silver +0"≥Æ(Weekly Silver decay active)!¥ÆLevel Up: Lv.{0} ‚Üí Lv.{1}µÆShieldbreak ReturnN∂ÆHBreaking an enemy shield restores 50% MP and deals a 60% follow-up slash∑ÆEdge Cleave9∏Æ3CRITs splash 40% actual DMG to 1 other living enemyπÆMetal Bane Slash:∫Æ4Your side's 1st direct hit each turn ignores 35% DEFªÆVenom Spread<ºÆ6Enemy DoT ticks spread 50% DMG to other living enemiesΩÆVital FeedbackCæÆ=After receiving healing or a shield, next direct hit DMG +20%øÆ
-Pet AssistM¿ÆGAfter Hero attacks, active Pet performs a free 70% basic chase (1/turn)¡ÆFlowing Meridian7¬Æ1Your side's 1st active skill each turn costs 0 MP√ÆFrostbind ExtendUƒÆOHard CC/Seal duration +1 turn; if immune, applies 18% Vulnerability for 2 turns≈ÆMirror MirageD∆Æ>Every 3rd active attack skill by Hero casts again at 55% power«ÆShieldburst FlameW»ÆQWhen any shield breaks, deals 30% of shield as True DMG to all enemies (max 1800)…ÆDesperate InfernoI ÆCBelow 60% HP, gain up to +35% DMG and +20% CRIT based on missing HPÀÆSoulburn FlameXÃÆREnd of turn, inflicts Burn on highest-HP enemy (up to 3 stacks, 4% each, max 1500)ÕÆMount ReboundQŒÆKReflect DMG doubled (√ó200%) and applies Armor Break (-15% DEF) for 2 turnsœÆLast-Stand RockF–Æ@1st time HP drops below 35% per battle, gain a 25% Max HP shield—ÆEarth Shield StrikeX“ÆRStart with 18% shield; shielded attacks deal +25% of current shield DMG (max 1200)”ÆHeaven Canopy Formation0‘Æ*Direct DMG +5% ¬∑ SPD +2% (Counters Earth)’ÆEarth Bearer Formation6÷Æ0DMG Taken -6% ¬∑ Start Shield 4% (Counters Wind)◊ÆWind Gale Formation6ÿÆ0SPD +6% ¬∑ Healing & Shield +4% (Counters Cloud)ŸÆCloud Veil Formation6⁄Æ0CC RES +8% ¬∑ Turn-Start MP +3% (Counters Tiger)€ÆTiger Wing Formation6‹Æ0CRIT +4% ¬∑ Active Pet DMG +8% (Counters Heaven)›ÆMetal ¬∑ EdgebreakﬁÆParty Direct DMG +8%ﬂÆMetal ¬∑ Keen Edge4‡Æ.CRIT +12%; +25% bonus DMG vs. shielded targets·ÆMetal ¬∑ Taibai$‚ÆCRIT DMG +20%, Direct DMG +14%„ÆWood ¬∑ Vitality"‰ÆHealing & Shield Effect +12%ÂÆWood ¬∑ Spirit LinkÊÆActive Pet DMG +18%ÁÆWood ¬∑ Azure Sovereign3ËÆ-Restore 5% Max HP at turn start; Pet DMG +22%ÈÆWater ¬∑ Nourish%ÍÆRestore 8% Max MP at turn startÎÆWater ¬∑ Origin Return)ÏÆ#Restore 4% MP when hit; CC RES +15%ÌÆWater ¬∑ Xuanming4ÓÆ.Turn-start +10% MP, CC RES +20%, DMG Taken -8%ÔÆFire ¬∑ Blaze*Æ$Party DMG +14% for the first 3 turnsÒÆFire ¬∑ Heartburn*ÚÆ$Single-target direct DMG skills +12%ÛÆFire ¬∑ Karma Fire:ÙÆ4DMG +16%; CRITs inflict 3% target HP Burn (max 1500)ıÆEarth ¬∑ Deep Soil+ˆÆ%Start battle with a 12% Max HP shield˜ÆEarth ¬∑ Mount Guard(¯Æ"Reflect 12% of actual HP DMG taken˘ÆEarth ¬∑ Kunlun@˙Æ:Start with 20% shield, DMG Taken -12%, and reflect 15% DMG˚ÆMortal¸ÆSpirit˝ÆImmortal˛ÆSigilnˇÆhWhen an active Pet's Element generates yours, auto-triggers Synergy every 3 turns (DMG/Heal/Shield +10%)NÄØHElemental Synergy Ready: {0} ‚Üí {1} ¬∑ Turns 3/6/9 DMG/Heal/Shield +10%ZÅØTHero [{0}] √ó Pet [{1}] not generating (Metal‚ÜíWater‚ÜíWood‚ÜíFire‚ÜíEarth‚ÜíMetal)ÇØNo Formation&ÉØ Counters Enemy ¬∑ Direct DMG +5%ÑØCountered by EnemyÖØPojun's EdgeÜØEndless VitalityáØFlowing CloudsàØCity-Razing BlazeâØUnmoved as Mountain8äØ2Executes non-bosses at ‚â§ 20% HP (bosses ‚â§ 12%)LãØFAt turn start, enemy DoTs trigger +50% extra DMG; allies restore 6% HP9åØ3Ally active skill CD -1 turn (min 1); MP Regen +30%>çØ8Ally direct hits splash 15% Burn DMG to adjacent enemiesHéØBShielded hits also trigger Reflect; starting shield does not decayRèØLCollect 3 Tactics of the same Element to activate Elemental Tactic Resonance%êØActive {0} Resonance [{1}]: {2}=ëØ7Pick {0} more {1} Tactic(s) to activate [{2}] ResonanceíØChoose PathìØNormal BattleîØ	Elite FoeïØ
+Pet AssistM¿ÆGAfter Hero attacks, active Pet performs a free 70% basic chase (1/turn)¡ÆFlowing Meridian7¬Æ1Your side's 1st active skill each turn costs 0 MP√ÆFrostbind ExtendUƒÆOHard CC/Seal duration +1 turn; if immune, applies 18% Vulnerability for 2 turns≈ÆMirror MirageD∆Æ>Every 3rd active attack skill by Hero casts again at 55% power«ÆShieldburst FlameW»ÆQWhen any shield breaks, deals 30% of shield as True DMG to all enemies (max 1800)…ÆDesperate InfernoI ÆCBelow 60% HP, gain up to +35% DMG and +20% CRIT based on missing HPÀÆSoulburn FlameXÃÆREnd of turn, inflicts Burn on highest-HP enemy (up to 3 stacks, 4% each, max 1500)ÕÆMount ReboundQŒÆKReflect DMG doubled (√ó200%) and applies Armor Break (-15% DEF) for 2 turnsœÆLast-Stand RockF–Æ@1st time HP drops below 35% per battle, gain a 25% Max HP shield—ÆEarth Shield StrikeX“ÆRStart with 18% shield; shielded attacks deal +25% of current shield DMG (max 1200)”ÆHeaven Canopy Formation:‘Æ4Direct DMG +5% ¬∑ Character SPD +1% (Counters Earth)’ÆEarth Bearer Formation6÷Æ0DMG Taken -7% ¬∑ Start Shield 4% (Counters Wind)◊ÆWind Gale Formation@ÿÆ:Character SPD +2% ¬∑ Healing & Shield +4% (Counters Cloud)ŸÆCloud Veil FormationG⁄ÆADMG Taken -7% ¬∑ CC RES +8% ¬∑ Turn-Start MP +3% (Counters Tiger)€ÆTiger Wing Formation7‹Æ1CRIT +4% ¬∑ Active Pet DMG +12% (Counters Heaven)›ÆMetal ¬∑ EdgebreakﬁÆParty Direct DMG +8%ﬂÆMetal ¬∑ Keen Edge4‡Æ.CRIT +12%; +25% bonus DMG vs. shielded targets·ÆMetal ¬∑ Taibai$‚ÆCRIT DMG +20%, Direct DMG +14%„ÆWood ¬∑ Vitality"‰ÆHealing & Shield Effect +12%ÂÆWood ¬∑ Spirit LinkÊÆActive Pet DMG +18%ÁÆWood ¬∑ Azure Sovereign3ËÆ-Restore 5% Max HP at turn start; Pet DMG +22%ÈÆWater ¬∑ Nourish%ÍÆRestore 8% Max MP at turn startÎÆWater ¬∑ Origin Return)ÏÆ#Restore 4% MP when hit; CC RES +15%ÌÆWater ¬∑ Xuanming4ÓÆ.Turn-start +10% MP, CC RES +20%, DMG Taken -8%ÔÆFire ¬∑ Blaze*Æ$Party DMG +14% for the first 3 turnsÒÆFire ¬∑ Heartburn*ÚÆ$Single-target direct DMG skills +12%ÛÆFire ¬∑ Karma Fire:ÙÆ4DMG +16%; CRITs inflict 3% target HP Burn (max 1500)ıÆEarth ¬∑ Deep Soil+ˆÆ%Start battle with a 12% Max HP shield˜ÆEarth ¬∑ Mount Guard(¯Æ"Reflect 12% of actual HP DMG taken˘ÆEarth ¬∑ Kunlun@˙Æ:Start with 20% shield, DMG Taken -12%, and reflect 15% DMG˚ÆMortal¸ÆSpirit˝ÆImmortal˛ÆSigilnˇÆhWhen an active Pet's Element generates yours, auto-triggers Synergy every 3 turns (DMG/Heal/Shield +10%)NÄØHElemental Synergy Ready: {0} ‚Üí {1} ¬∑ Turns 3/6/9 DMG/Heal/Shield +10%ZÅØTHero [{0}] √ó Pet [{1}] not generating (Metal‚ÜíWater‚ÜíWood‚ÜíFire‚ÜíEarth‚ÜíMetal)ÇØNo Formation&ÉØ Counters Enemy ¬∑ Direct DMG +5%ÑØCountered by EnemyÖØPojun's EdgeÜØEndless VitalityáØFlowing CloudsàØCity-Razing BlazeâØUnmoved as Mountain8äØ2Executes non-bosses at ‚â§ 20% HP (bosses ‚â§ 12%)LãØFAt turn start, enemy DoTs trigger +50% extra DMG; allies restore 6% HP9åØ3Ally active skill CD -1 turn (min 1); MP Regen +30%>çØ8Ally direct hits splash 15% Burn DMG to adjacent enemiesHéØBShielded hits also trigger Reflect; starting shield does not decayRèØLCollect 3 Tactics of the same Element to activate Elemental Tactic Resonance%êØActive {0} Resonance [{1}]: {2}=ëØ7Pick {0} more {1} Tactic(s) to activate [{2}] ResonanceíØChoose PathìØNormal BattleîØ	Elite FoeïØ
 Final BossñØ	EncounteróØ
 Realm RestòØ
 Trial Node!ôØStandard Spar ¬∑ Real StatsöØFair 3√ó3 TemplateõØReal ProgressionúØP./M. ShiftùØMax {0} TurnsûØNo-CC Direct DMGüØ{0} Ban ¬∑ 1 Protect Each†ØPublic Spectate°Ø{0} Elem ¬∑ {1}¢Ø ¬∑ Seal#{0}£ØPet#{0}§Ø ¬∑ Pet:{0}[{1}]•Ø ‚òÖSynergy¶Ø ¬∑ Fair 3√ó3hßØbStart recovery record is corrupted or unreadable. Refresh details to restore the original request.<®Ø6Too many requests. Please wait a moment and try again.D©Ø>Challenge unavailable right now. Please refresh event details.`™ØZFailed to save challenge recovery record; challenge not started. Please refresh and retry.h´ØbClaim recovery record is corrupted or unreadable. Refresh details to restore the original request.N¨ØHNo Divine Beast reward available to claim. Please refresh event details.Z≠ØTFailed to save claim recovery record; claim not submitted. Please refresh and retry.KÆØEUnable to load Spring Auspicious Beast details. Please refresh later.4ØØ.Preparing Spring Auspicious Beast challenge...D∞Ø>Challenge start unconfirmed. Retrying with original request...M±ØGNetwork error; challenge start unconfirmed. Original request preserved.)≤Ø#Claiming Auspicious Beast reward...&≥Ø Auspicious Beast reward claimed!5¥Ø/Reward submitted and confirming. Please wait...=µØ7Claim result unconfirmed. Restoring original request...J∂ØDNetwork error; claim result unconfirmed. Original request preserved.∑ØNext-Turn Heavy Strike"∏ØCharging Heavy Strike (Late)πØHeavy Strike Unleashed$∫ØHeavy Strike Interrupted by CC/ªØ)Target left battle; Heavy Strike canceledºØUnscheduled<ΩØ6Spring Auspicious Beast challenge is currently closed.KæØESpring Auspicious Beast config not ready yet. Please try again later.DøØ>Event config updated. Please refresh the event page and retry.:¿Ø4Please bring 1 living active Pet before challenging.F¡Ø@Active Pet has fallen. Please recover or switch to a living Pet.;¬Ø5Active Pet changed. Please start the challenge again.S√ØMPrevious challenge start request is still processing. Restoring your request.?ƒØ9Already in battle. Please finish the current fight first.D≈Ø>Character cannot act in current state. Please try again later.1∆Ø+3 total wins required to claim this reward.8«Ø2This Divine Beast reward has already been claimed.B»Ø<This Divine Beast's dedicated gift slot is already occupied.A…Ø;Request ID conflict. Please refresh event status and retry.V ØPSpring Auspicious Beast service temporarily unavailable. Please try again later.ZÀØTBound Divine Beasts cannot be traded, gifted, consigned, dismantled, or synthesized.3ÃØ-Too fast. Please wait a moment and try again.DÕØ>Invalid request parameters. Please refresh the page and retry.ŒØSpring Auspicious Beast@œØ:Clear 3 times total to get the Spring Bliss Beast for freeT–ØNTarget is marked 1 turn before Heavy Strike; either Hero or Pet may be chosen.Y—ØSThe marked target can Defend this turn while the other attacks; CC may be resisted.~“Øx1. Solo challenge with 1 living active Pet for free‚Äîno tickets, stamina, or daily limits; losses never reset progress.ª”Ø¥2. Boss acts on a 3-turn cycle: marks a target on Turns 2/5/8/11, then unleashes a 180% single-target Heavy Strike after Hero & Pet act on Turns 3/6/9/12; Defend lasts only 1 turn.œ‘Ø»3. Defeat the Boss within 12 turns to win. HP/MP are restored for the fight only; bag items and capture are disabled, battle changes don't persist, and closing/disconnecting does not count as fleeing.™’Ø£4. Reach 3 total wins this event to permanently unlock claiming (1 per character lifetime, with 1 dedicated gift slot claimable even when Pet slots are full). Wins share the game-wide material ledger, adding up to 10 claimable quota per valid win; unclaimed balance carries over across days.4÷Ø.Go to the Pet page and deploy 1 surviving Pet.>◊Ø8Your deployed Pet is down. Recover or switch Pets first.TÿØNStarting HP & MP are full in battle without affecting outside stats or growth.*ŸØ$Loading Festival Beast event data...K⁄ØEEvent data failed to load or hasn't synced yet. Tap Refresh to retry.€ØLoading‹Ø
@@ -222,7 +220,7 @@ Blind PoolÉ«One Art\Ñ«VEveryone secretly votes for up to 4 skills; the
 Join Voiceí«Leave Voiceì«
 Joining...î«Mic Onï«Mic Offñ«Audio Onó«Mutedò« [Voice]ô«Preparing team voice...%ö«Requesting voice credentials...õ«Team voice connected#ú«Left voice due to team change"ù«Voice ended after disconnectû«Voice disconnected1ü«+Voice credentials do not match current team†«Voice setup failed°«Failed to join voice'¢«!Failed to fetch voice credentials£«Voice interrupted.§«(Team voice is not enabled on this server*•«$Team state changed, please try again$¶«Too many requests, please wait"ß«Voice credential error ({0})'®«!Failed to fetch voice credentials#©«Changing scenes. Please wait.H™«BCan't switch channels right now (in battle or the server is busy).´«Central Plains¨«East Sea Isles≠«
 RiverlandsÆ«Peach WoodsØ«
-West Peaks∞«Cloud Altars±«Xuanyuan Tombs)≤«#Guiyuan Hub ¬∑ Four-Gate Crossroads$≥«Coastal Bays ¬∑ Island Ferries)¥«#Lotus Marshes ¬∑ Waterfall Terraces0µ«*Flower Valleys ¬∑ Brooks and Stone Bridges+∂«%Immortal Peaks ¬∑ Cascades and Passes,∑«&Northern Snow Peaks ¬∑ Floating Altars*∏«$Ancient Caverns ¬∑ Five Dragons Poolπ«Dieyun Pass∫«Red Clay Marketª«Waterfall Townº«Fengyue Valley GardenΩ«Quiet Valley BridgeÅµUnallocated
+West Peaks∞«Cloud Altars±«Xuanyuan Tombs)≤«#Guiyuan Hub ¬∑ Four-Gate Crossroads$≥«Coastal Bays ¬∑ Island Ferries)¥«#Lotus Marshes ¬∑ Waterfall Terraces0µ«*Flower Valleys ¬∑ Brooks and Stone Bridges+∂«%Immortal Peaks ¬∑ Cascades and Passes,∑«&Northern Snow Peaks ¬∑ Floating Altars*∏«$Ancient Caverns ¬∑ Five Dragons Poolπ«Dieyun Pass∫«Red Clay Marketª«Waterfall Townº«Fengyue Valley GardenΩ«Quiet Valley Bridgeæ«Deft Solverø«Puzzle InitiateG¿«AThe proxy crafting fee has changed. Please refresh and try again.d¡«^The guild emblem could not be unlocked. The Spirit Stones deducted are being refunded in full.ÅµUnallocated
 ÇµMoreÉµAllocation GuideÑµ	CharacterÖµFive Elements LoreÜµPending {0}áµPreset 1àµHPâµMPäµPhys ATKãµ	Spell ATKåµSpeedçµDefenseéµUnlock New PresetèµAttribute PointsêµLoading stats...ëµAuto AllocateíµResetìµConfirm AllocationîµAttribute OverviewïµCombat Statsñµ	Equipment3óµ-Gear panel not ready. Please try again later.òµ
 Core
 Statsôµ
@@ -609,7 +607,7 @@ Next Matchö—Spectate Livezõ—tNo high-tier featured matches recorded th
 ∫—Rankª—Daoist Nameº—Duel RatingΩ—Latestæ—Ranked Board ¬∑ Finalizedø—My Rank¿—Melee P.ATK¡—	Spell DPS¬—Healer / Support√—High-SPD Opener.ƒ—(Enters the selected server upon creation5≈—/Character name contains unsupported characters.6∆—0Selected portrait is still loading, please wait.«—Select Character9»—3Character slots full. Select an existing character.…—Create Character' —!Select Class, Gender & AppearanceÀ—Back to SelectÃ—Server ListÕ—Portrait: Loading (0/{0})Œ—Portrait: Class Defaultœ—Portrait: {0} ({1})–—Loading'——!Portrait is loading, please wait.@“—:Selected portrait is loading. Please wait or pick another.&”— Choose your character appearance‘—Unnamed’—
 Server {0}÷—Status◊—Char ID!ÿ—Entering the Immortal RealmŸ—Gender⁄—Server€—+ Create Character‹—Enter Realm
 ›—Nameﬁ—Character Detailsﬂ—Select Gender
-‡—Male·—Female‚—‚Äπ Prev„—Next ‚Ä∫‰—Create & EnterÂ—RandomÊ—Nameless RogueÁ—UnsetË—	AvailableÈ—Rotating ArcadeÍ—SÎ—Preset 4Ï—Preset 5Ì—Preset 6Ó—Preset 7Ô—4 STR 1 VIT%—Physical DPS with survivabilityÒ—4 SPI 1 VITÚ—Spell AoE with steady HPÛ—3 AGI 1 VIT 1 STR"Ù—Fast opener for CC & cleanupı—2 SPI 2 VIT 1 AGI&ˆ— Reliable healing & support speed˜—Full AGI Opener ¯—Max SPD for arena priority˘—Full VIT Tank)˙—#Peak survivability for tough bosses˚—Vitality¸—Spirit˝—Strength˛—Agilityˇ—Stat#Ä“OfficialÅ“SupportÇ“AdminÉ“SystemÑ“CheatÖ“Top-upÜ“PServerXá“RYou have {0} free/pass slot(s). Up to {1} extra can be bought permanently (7 max).[à“UOwned permanent slots cannot be reduced. Select a higher target slot count to expand.Qâ“KPermanent buyout requires no duration stacking; billed once per added slot.7ä“1Please select the permanent slot count to unlock.Rã“LSelect a target slot count higher than your currently owned permanent slots.Nå“HBuild slots have already reached the cap; no additional purchase needed.ç“Inactive / Expiredé“{0}d {1}h leftè“{0}h {1}m leftê“	{0}m leftFë“@Preset name cannot contain control characters or angle brackets./í“)Preset name cannot exceed {0} characters."ì“Preset name cannot be blank.Cî“=Preset name contains restricted words. Please choose another.ï“Sub-target: Highest P.ATKñ“Sub-target: Highest M.ATKó“Sub-target: Lowest HPò“Sub-target: Lowest HP%ô“Sub-target: Lowest P.DEFö“Sub-target: Lowest M.DEFõ“Sub-target: Lowest SPDú“Active
+‡—Male·—Female‚—‚Äπ Prev„—Next ‚Ä∫‰—Create & EnterÂ—RandomÊ—Nameless RogueÁ—UnsetË—	AvailableÈ—Rotating ArcadeÍ—SÎ—Preset 4Ï—Preset 5Ì—Preset 6Ó—Preset 7Ô—4 STR 1 VIT%—Physical DPS with survivabilityÒ—4 SPI 1 VITÚ—Spell AoE with steady HPÛ—2 AGI 2 VIT 1 STR"Ù—Fast opener for CC & cleanupı—2 SPI 2 VIT 1 AGI&ˆ— Reliable healing & support speed˜—Full AGI Opener ¯—Max SPD for arena priority˘—Full VIT Tank)˙—#Peak survivability for tough bosses˚—Vitality¸—Spirit˝—Strength˛—Agilityˇ—Stat#Ä“OfficialÅ“SupportÇ“AdminÉ“SystemÑ“CheatÖ“Top-upÜ“PServerXá“RYou have {0} free/pass slot(s). Up to {1} extra can be bought permanently (7 max).[à“UOwned permanent slots cannot be reduced. Select a higher target slot count to expand.Qâ“KPermanent buyout requires no duration stacking; billed once per added slot.7ä“1Please select the permanent slot count to unlock.Rã“LSelect a target slot count higher than your currently owned permanent slots.Nå“HBuild slots have already reached the cap; no additional purchase needed.ç“Inactive / Expiredé“{0}d {1}h leftè“{0}h {1}m leftê“	{0}m leftFë“@Preset name cannot contain control characters or angle brackets./í“)Preset name cannot exceed {0} characters."ì“Preset name cannot be blank.Cî“=Preset name contains restricted words. Please choose another.ï“Sub-target: Highest P.ATKñ“Sub-target: Highest M.ATKó“Sub-target: Lowest HPò“Sub-target: Lowest HP%ô“Sub-target: Lowest P.DEFö“Sub-target: Lowest M.DEFõ“Sub-target: Lowest SPDú“Active
 ù“Heal
 û“Self
 ü“Ally†“Enemy°“Scribing Craft¢“Forging Craft£“{0}: Unsynced§“Bonus Page Rate•“Top-Grade Rate¶“Tome info unsynced3ß“-Rare Art Tomes only support Targeted Scribing3®“-Not enough Insight Pages (Need {0}, Have {1}),©“&Not enough Silver (Need {0}, Have {1}):™“4Please use Rare Targeted Scribing for Rare Art Tomes.´“(Select a target skill in this Tome first&¨“ This Tome is not a Rare Art Tome&≠“ Select a Rare Art to craft first2Æ“,Not enough Art Remnants (Need {0}, Have {1})_Ø“YNot enough Mystic Ink (Need {0}, Have {1}; earn via gameplay or buy in the official Shop)∞“Tome ¬∑ {0}±“ ¬∑ Scribed by {0}-≤“'[Bag Sealed Scroll] {0} ({1} ¬∑ {2}{3})≥“Grandmaster ¬∑ {0}"¥“Top-Grade Forging Specialistµ“Codex Scribing Specialist∂“Fair-Price Fast Orders∑“Dual-Craft Master Artisan∏“All-Round Grandmasterπ“Forging Grandmaster∫“Refining Grandmasterª“Divine Artisanº“Scribing GrandmasterΩ“Scroll Sageæ“Dual-Craft Virtuosoø“Default Grandmaster¿“Rare Art¡“Standard	¬“1st	√“2nd	ƒ“3rd3≈“-No unread Master Artisan proxy-craft reports.3∆“-Orders taken while offline/cross-channel: {0};«“5Gold Top-Grade forged: {0}  |  Rare Arts scribed: {1}O»“ITotal net income after tax (95%): {0} Silver (auto-mailed, claim anytime)…“Recent client: {0}G “AUnlocked 0-stat Artisan Title: {0} (equip free in Stall Settings)À“Grandmaster #{0}Ã“
@@ -754,7 +752,10 @@ MP {0}/{1}-∞ﬂ'[Chat] Tap to open World/Guild chat [C]
 ≥ﬂHide
 ¥ﬂShow#µﬂNo cross-map route available.∂ﬂ	Auto-Path∑ﬂCurrent location: {0}∏ﬂAll {0} Mapsπﬂ	World Map∫ﬂ{0} maps ¬∑ Enterªﬂ{0} ({1} maps available)SºﬂM{0} ¬∑ Tap a map to enter, or use "Auto-Path" to walk there through the exitsΩﬂ{0} ¬∑ Current LocationæﬂChange Sceneryøﬂ	Enter Map¿ﬂCurrent Scene¡ﬂHere ¬∑ {0} maps¬ﬂTap to enter√ﬂStandalone areaƒﬂ{0}... ({1})≈ﬂ{0} stops ¬∑ To {1}∆ﬂTo {0}«ﬂ	Go to {0}»ﬂ
 Select {0}…ﬂActive
- ﬂRestÀﬂ	{0} SkillÃﬂ{0} ({1}) ¬∑ {2}Õﬂ{0} Chat°¬Apple Account¢¬Google Account£¬WeChat Account§¬Douyin Account•¬Official Pass¶¬Local Accountß¬Account Pass®¬WeChat©¬Douyin™¬Game Account´¬Callback error: {0}3¨¬-Incomplete landing assignment packet, ignored$≠¬Manual reconnect battle_id={0}ÄÆ¬zDirect link unavailable at match start (assignment lost or link closed): battle_id={0}, current={1}, state={2}; re-signingØ¬Connection failed: {0}3∞¬-Connection timed out ({0:0.#}s) battle_id={1}&±¬ Failed to create connection: {0}≤¬Connection error: {0}>≥¬8Connecting to battle node {0}:{1} battle_id={2} role={3}Q¥¬KHandshake backfill battle_id={0} differs from local {1}; using server value0µ¬*Handshake succeeded battle_id={0} role={1}Y∂¬SResponse without matching request (timed out?) id={0} message_id={1} late_total={2}-∑¬'Unhandled push message_id={0} bytes={1}7∏¬1Direct link disconnected reason={0} battle_id={1}/π¬)Handshake failed reason={0} battle_id={1}D∫¬>Reconnecting with same ticket in {0:0.#}s ({1}/{2}) reason={3}Qª¬KLink switched to battle_id={0}; old match battle_id={1} is no longer servedEº¬?Renewing ticket in {0:0.##}s ({1}/{2}) battle_id={3} reason={4}BΩ¬<Renewing ticket via lobby ({0}/{1}) battle_id={2} reason={3}<æ¬6Ticket renewal failed tip={0} detail={1} battle_id={2}7ø¬1Link terminated kind={0} reason={1} battle_id={2}¿¬Send failed: {0}<¡¬6Unable to safely generate request ID; action not sent.¬¬
+ ﬂRestÀﬂ	{0} SkillÃﬂ{0} ({1}) ¬∑ {2}Õﬂ{0} Chat(Œﬂ"Connected Cities ¬∑ Tap to Preview"œﬂStops from Guiyuan City: {0}–ﬂCentral Plains Hub—ﬂNorth“ﬂSouth
+”ﬂEast
+‘ﬂWestT’ﬂNCheering has closed for this season. Check each team's Cheers on the rankings.#÷ﬂ    Active Listing Limit: {0}v◊ﬂp
+If you are the only one who has used this character, contact support: the credit can be restored once verified.°¬Apple Account¢¬Google Account£¬WeChat Account§¬Douyin Account•¬Official Pass¶¬Local Accountß¬Account Pass®¬WeChat©¬Douyin™¬Game Account´¬Callback error: {0}3¨¬-Incomplete landing assignment packet, ignored$≠¬Manual reconnect battle_id={0}ÄÆ¬zDirect link unavailable at match start (assignment lost or link closed): battle_id={0}, current={1}, state={2}; re-signingØ¬Connection failed: {0}3∞¬-Connection timed out ({0:0.#}s) battle_id={1}&±¬ Failed to create connection: {0}≤¬Connection error: {0}>≥¬8Connecting to battle node {0}:{1} battle_id={2} role={3}Q¥¬KHandshake backfill battle_id={0} differs from local {1}; using server value0µ¬*Handshake succeeded battle_id={0} role={1}Y∂¬SResponse without matching request (timed out?) id={0} message_id={1} late_total={2}-∑¬'Unhandled push message_id={0} bytes={1}7∏¬1Direct link disconnected reason={0} battle_id={1}/π¬)Handshake failed reason={0} battle_id={1}D∫¬>Reconnecting with same ticket in {0:0.#}s ({1}/{2}) reason={3}Qª¬KLink switched to battle_id={0}; old match battle_id={1} is no longer servedEº¬?Renewing ticket in {0:0.##}s ({1}/{2}) battle_id={3} reason={4}BΩ¬<Renewing ticket via lobby ({0}/{1}) battle_id={2} reason={3}<æ¬6Ticket renewal failed tip={0} detail={1} battle_id={2}7ø¬1Link terminated kind={0} reason={1} battle_id={2}¿¬Send failed: {0}<¡¬6Unable to safely generate request ID; action not sent.¬¬
 !Corrupted√¬!Unreadable)ƒ¬#Official Passport sign-in cancelled8≈¬2Authorization timed out. Please tap Sign In again.T∆¬NLocal authorization callback port is in use. Close conflicting apps and retry.6«¬0Authorization verification failed. Please retry.=»¬7Official Passport sign-in is not enabled in this build.J…¬DPassport service is temporarily unavailable. Please try again later. ¬Authorization cancelleddÀ¬^No available Google account on this device. Please sign in to Google in system settings first.:Ã¬4This sign-in method is not supported on this device.3Õ¬-Authorization failed. Please try again later.<Œ¬6Region probe is temporarily unavailable. Please retry. œ¬Invalid region probe plan.+–¬%Failed to retrieve region probe plan.+—¬%Region probe timed out. Please retry.K“¬EUnable to connect to any battle server. Check your network and retry.6”¬0Region probe results have expired. Please retry.2‘¬,Failed to submit region probe. Please retry.’¬Player÷¬New Map◊¬Awaiting navigation draft[ÿ¬UOffline NavMesh Preview: WASD to move, LMB to pathfind, Arrows to pan, Scroll to zoomŸ¬Cannot preview: ⁄¬Target is not on NavMesh*€¬$No complete reachable path to target$‹¬Path computed by Unity NavMesh6›¬0Movement blocked by NavMesh boundary or obstacle%ﬁ¬Offline NavMesh manual movementKﬂ¬ENav Draft: Local NavMesh preview; does not affect server or live maps‡¬Foot ({0:F2}, {1:F2})·¬Occluder {0}'‚¬!Occluder {0} ground-line endpoint„¬Translucent Zone {0}‰¬Lantern EnvoyÂ¬
 Lu DongbinÊ¬Lion-Drum GuardÁ¬Osmanthus HerbalistË¬Ink-Kite RangerÈ¬Moon Rabbit ArtificerÍ¬	He XianguÎ¬Han XiangziÏ¬Moonshadow MaidenÌ¬Jade-Fist YouthÓ¬Iron-Blade YouthÔ¬Windblade Maiden¬Snowcaller MaidenÒ¬Golden-Bell DancerÚ¬Sundisc Desert MaidenÛ¬Beast-Tamer YouthÙ¬Star-Array Maidenı¬Culinary Acolyteˆ¬Blade Attendant˜¬Penglai Isle¯¬Mid-Autumn Moon˘¬Bluestone Ferry˙¬Spring Festival;˚¬5Missing CJK font; names cannot be displayed reliably.2¸¬,This NPC's name or image path is incomplete.˝¬Image not found for "˛¬".ˇ¬City NPC ShowcaseTÄ√NStatic NPC Asset Showcase ¬∑ No Dialogue/Anim ¬∑ Awaiting New City IntegrationÅ√Character Roster  Ç√Roster missingÉ√No characters
 Ñ√Prev
@@ -770,13 +771,13 @@ WASD / LMB to move, Scroll to zoom
 F1 City  F2 Fair  F3 Snow  F4 Lanterns
 F5 Legacy Sprite Sheet  |  F6 Cycle 8 Classic 2D Rig Heroes
 J Attack  |  K Cast  |  L Hit∆√F6 Next 2D Rig Hero!«√Switch: Sun Wukong (2D Rig)»√J Attack…√K Cast √L HitÀ√Festival MapÃ√ ¬∑ Offline Roam;Õ√5WASD / LMB to move, Scroll to zoom, F5 to switch heroŒ√Through the exit ¬∑ {0}(œ√"The current scene isn't ready yet.%–√Your character isn't ready yet.@—√:You can't auto-path across maps while following your team.4“√.You can't start cross-map auto-path right now.(”√"There's no open route to that map.0‘√*Auto-pathing to {0} ¬∑ Next: {1} ({2}/{3}))’√#Auto-pathing to {0} ¬∑ Almost there÷√To {0}
-◊√Stopÿ√Entering ¬∑ {0}Ÿ√Across Mountains and Seas⁄√Official Passport€√Sign-in Complete>‹√8Return to the game to continue. You can close this page.›√Sign-in Page ExpiredTﬁ√NReturn to the game and follow the prompt there to open the sign-in page again."ËSuccess"$ÈInvalid configuration table ID."&Í!Invalid configuration table data."&Î!Service is currently unavailable."ÏTarget entity not found."ÌInvalid parameter."+Ó&This feature is currently unavailable."ÔIndex out of range.")$Too many requests. Please slow down.""ÒThis entity no longer exists."!ÚMessage packet is too large."ÛSession not found."!ÙPlayer not found in session."ıMessage ID not found."3ˆ.Failed to parse request message. Please check."(˜#Array size in message is too large."4¯/Failed to parse response message. Please check."0˘+Negative value detected in request message."˙Node registration failed."–Account not found.";—6Maximum number of characters reached for this account."9“4Player account not loaded during character creation."9”4Player account not loaded during character creation."‘Not logged in."’Login already in progress."$÷Invalid player ID during login."◊Entering the game..."ÿAlready in the game."ŸCreating character..."⁄Waiting to enter the game."3€.Incorrect character ID when entering the game."‹Account name is empty."ﬂUnknown login error."G·BYour account logged in elsewhere. This connection has been closed."-‚(Connection expired. Please log in again.",Â'Server is busy. Please try again later.",Á'Server is busy. Please try again later."[ËVThis account is logged in on too many devices. Please log out on another device first."0Ï+Login session expired. Please log in again."9Ì4Failed to load account data. Please try again later."e`Character name length or characters are invalid (Chinese characters, letters, and numbers only)."AÒ<This character name is already taken. Please choose another."@Ú;Character name contains disallowed words. Please modify it."OÛJAuthentication service is temporarily unavailable. Please try again later."9Ù4Failed to issue login token. Please try again later."OıJCharacter creation is closed on this server. Please choose another server."[ˆVThis account is in the deletion cooling-off period. Cancel deletion to enter the game."H˜CCannot delete account while in-game transactions are still pending."D¯?Account deletion is in progress and can no longer be cancelled."V˘QAuthorization expired. Please re-authenticate before requesting account deletion."2˙-Please complete real-name verification first."<˚7Invalid name or ID number. Please verify and try again."F¸AReal-name verification is in progress. Please log in again later."K˝FDaily real-name verification limit reached. Please try again tomorrow."?˛:This account has already completed real-name verification."Dˇ?Real-name verification service is busy. Please try again later."eÄ`Minors may only play from 20:00 to 21:00 on Fridays, Saturdays, Sundays, and statutory holidays."AÅ<Today's playtime limit has been reached. Please take a rest."JÇEName safety check is temporarily unavailable. Please try again later."3É.Rename is on cooldown. Please try again later."-Ñ(No usable Rename Card found in your bag."EÖ@A rename request is already in progress. Please try again later."SÜNThis character cannot be renamed in its current state. Please try again later."3á.The new name is the same as your current name."7à2The rename request timed out. Please submit again."FâAThis character is currently in a trade and cannot enter the game.">ä9Server is busy. Please try entering the game again later."ZãUYour passport password was changed or the account was suspended. Please log in again."SåNServer is busy and cannot create characters right now. Please try again later."mçhServer is busy. Your account deletion or cancellation request was not completed. Please try again later."∏Target scene not found."∫Main scene is full."-ª(Target game node is no longer available."ºServer not found."+Ω&Invalid target scene. Unable to enter."9æ4This channel is full. Please select another channel.".ø)Target map does not exist or is not open."#¿You are already in this scene."B∆=Scene change in progress. Please wait a moment and try again."7œ2Failed to enter the scene. Please try again later."!–Target realm does not exist."#—Cannot teleport during battle."&“!Cannot teleport while in a party."2”-Target realm is busy. Please try again later.",‘'Server is busy. Please try again later."J’EThis channel is currently unavailable. Please select another channel."8÷3Channel switch on cooldown. Please try again later."†
+◊√Stopÿ√Entering ¬∑ {0}Ÿ√Across Mountains and Seas⁄√Official Passport€√Sign-in Complete>‹√8Return to the game to continue. You can close this page.›√Sign-in Page ExpiredTﬁ√NReturn to the game and follow the prompt there to open the sign-in page again."ËSuccess"$ÈInvalid configuration table ID."&Í!Invalid configuration table data."&Î!Service is currently unavailable."ÏTarget entity not found."ÌInvalid parameter."+Ó&This feature is currently unavailable."ÔIndex out of range.")$Too many requests. Please slow down.""ÒThis entity no longer exists."!ÚMessage packet is too large."ÛSession not found."!ÙPlayer not found in session."ıMessage ID not found."3ˆ.Failed to parse request message. Please check."(˜#Array size in message is too large."4¯/Failed to parse response message. Please check."0˘+Negative value detected in request message."˙Node registration failed."–Account not found.";—6Maximum number of characters reached for this account."9“4Player account not loaded during character creation."9”4Player account not loaded during character creation."‘Not logged in."’Login already in progress."$÷Invalid player ID during login."◊Entering the game..."ÿAlready in the game."ŸCreating character..."⁄Waiting to enter the game."3€.Incorrect character ID when entering the game."‹Account name is empty."ﬂUnknown login error."G·BYour account logged in elsewhere. This connection has been closed."-‚(Connection expired. Please log in again.",Â'Server is busy. Please try again later.",Á'Server is busy. Please try again later."[ËVThis account is logged in on too many devices. Please log out on another device first."0Ï+Login session expired. Please log in again."9Ì4Failed to load account data. Please try again later."e`Character name length or characters are invalid (Chinese characters, letters, and numbers only)."AÒ<This character name is already taken. Please choose another."@Ú;Character name contains disallowed words. Please modify it."OÛJAuthentication service is temporarily unavailable. Please try again later."9Ù4Failed to issue login token. Please try again later."OıJCharacter creation is closed on this server. Please choose another server."[ˆVThis account is in the deletion cooling-off period. Cancel deletion to enter the game."H˜CCannot delete account while in-game transactions are still pending."D¯?Account deletion is in progress and can no longer be cancelled."V˘QAuthorization expired. Please re-authenticate before requesting account deletion."2˙-Please complete real-name verification first."<˚7Invalid name or ID number. Please verify and try again."F¸AReal-name verification is in progress. Please log in again later."K˝FDaily real-name verification limit reached. Please try again tomorrow."?˛:This account has already completed real-name verification."Dˇ?Real-name verification service is busy. Please try again later."eÄ`Minors may only play from 20:00 to 21:00 on Fridays, Saturdays, Sundays, and statutory holidays."AÅ<Today's playtime limit has been reached. Please take a rest."JÇEName safety check is temporarily unavailable. Please try again later."3É.Rename is on cooldown. Please try again later."-Ñ(No usable Rename Card found in your bag."EÖ@A rename request is already in progress. Please try again later."SÜNThis character cannot be renamed in its current state. Please try again later."3á.The new name is the same as your current name."7à2The rename request timed out. Please submit again."FâAThis character is currently in a trade and cannot enter the game.">ä9Server is busy. Please try entering the game again later."ZãUYour passport password was changed or the account was suspended. Please log in again."SåNServer is busy and cannot create characters right now. Please try again later."mçhServer is busy. Your account deletion or cancellation request was not completed. Please try again later."QéLThis client's login method is no longer supported. Please update the client."NèIThis connection's ticket does not match the account. Please log in again."∏Target scene not found."∫Main scene is full."-ª(Target game node is no longer available."ºServer not found."+Ω&Invalid target scene. Unable to enter."9æ4This channel is full. Please select another channel.".ø)Target map does not exist or is not open."#¿You are already in this scene."B∆=Scene change in progress. Please wait a moment and try again."7œ2Failed to enter the scene. Please try again later."!–Target realm does not exist."#—Cannot teleport during battle."&“!Cannot teleport while in a party."2”-Target realm is busy. Please try again later.",‘'Server is busy. Please try again later."J’EThis channel is currently unavailable. Please select another channel."8÷3Channel switch on cooldown. Please try again later."†
 (Reserved)"°Invalid player ID."¢Party is full.""£Player is already in a party."!§Player is not in your party.")•$Cannot kick yourself from the party.",¶'Only the party leader can kick members."&ß!You are already the party leader."3®.Only the party leader can transfer leadership."©
 (Reserved)"™
 (Reserved)""´This application has expired."¨
 (Reserved)"≠You are not in a party."1Æ,Only the party leader can disband the party."Ø
 (Reserved)"∞
-(Reserved)"±Player not found."3≤.Only the party leader can perform this action."5≥0Character realm info error. Please log in again."1¥,Cannot party with players from other realms."µInvitation has expired.">∂9Player has too many pending invitations. Try again later."+∑&Party is entering battle. Please wait."∏A party member is offline."+π&A party member is currently in battle.",∫'A party member is not ready for battle."1ª,Party matching is not open for this dungeon."-º(Party size exceeds this dungeon's limit."0Ω+Party status has changed. Please try again.",æ'Server is busy. Please try again later."SøN5v5 matchmaking does not support 4-player parties. Adjust to 1-3 or 5 players."E¿@Rating gap between party members is too large to match together."g¡bSome team members have not confirmed their Ranked Duel preset. Please confirm all before matching."`¬[Selected Ranked Duel preset is invalid or rules have updated. Please refresh and try again."Oà'JA quest of the same type is already in progress. Please complete it first."%â' This quest is already completed.";ä'6Quest is not completed yet. Rewards cannot be claimed."å'Quest already accepted."7.2Item not found in your bag. Refresh and try again."=Ò.8This item is already in your bag. Refresh and try again."/Û.*Invalid item data. Please try again later.",Ù.'This item cannot be placed in this bag."ı.Bag is full." ˜.Insufficient item quantity."1¯.,No item in this slot. Refresh and try again."9˘.4Item information has changed. Refresh and try again."9˙.4Item information has changed. Refresh and try again."7˚.2Item not found in your bag. Refresh and try again."¸.Invalid item quantity."9˝.4Item quantity does not match. Refresh and try again."*˛.%Not enough bag space for these items."8ˇ.3Item not found in temp slot. Refresh and try again."6Ä/1Insufficient bag space to retrieve from temp slot"?Å/:Cannot retrieve from temp slot during transfer or teleport"4Ç//Storage slots have reached the expansion limit."ZÉ/UStorage expansion cost or current capacity has changed. Please refresh and try again."!ÿ6Skill cannot be interrupted."Ÿ6Invalid target ID."⁄6Target not found."€6Skill is on cooldown."2‹6-Cannot cast this skill in your current state."+›6&Cannot cast this skill while silenced."*ﬁ6%Cannot cast this skill while stunned."5ﬂ60This skill does not belong to your current class";‡66Skill level has changed. Please refresh and try again."#·6Training count must be 1 or 10"2‚6-Character level too low to cultivate further." „6Skill has reached max tier."‰6Insufficient Silver"AÂ6<Cannot cultivate skills during combat or character transfer."(Ê6#Invalid skill transcription scroll."$Á6Specified skill book not found."4Ë6/Rare Ultimate Skill books cannot be dismantled."=È68Insufficient Tome Pages or Mystic Ink for transcription."DÍ6?Transcription status has changed. Please refresh and try again."CÎ6>This skill must first be unlocked via Scripture Transcription."3Ï6.You have already learned this permanent skill."HÌ6CGrandmaster proficiency is required to open a Master Crafter stall."6Ó61Commission fee must be between 50 and 100 Silver."7Ô62Equip slots for this Combat Art category are full."C6>Selected Combat Arts conflict and cannot be equipped together.":Ò65Please cultivate this Combat Art before equipping it."%Ú6 Invalid Combat Art build preset."GÛ6BCombat Art equip status has changed. Please refresh and try again."*Ù6%This skill is disabled for this match"9ı64Preset name is invalid or contains restricted words."Hˆ6CPreset slot rental price has changed. Please refresh and try again."?˜6:Insufficient Spirit Stones to unlock or renew preset slot.";¯66Preset slot rental duration has reached the max limit."T˘6OSelected slot count exceeds the rental limit or cannot be reduced during lease."O˙6JAllocated stat points exceed available points or configuration is invalid."I˚6DNew allocation is below current points. Confirm reset before saving."P¸6KBookshelf is full (max 100). Please study, dismantle, or seal a book first."M˝6HThe poster's bookshelf is full. Unable to turn in this bounty right now."(¿>#Buff stacks are already at maximum."#¡>Target is immune to this buff."*®F%Entity Transform component not found."#êNCurrently in Team Follow mode."#¯UYou are not currently mounted."*‡]%This reward has already been claimed."f·]aThis activity period has ended and can no longer be claimed. Check your bag for received rewards."M»eHYour previous teleport is still being processed. Please try again later."∞mAlready in a Guild."±mGuild does not exist."≤mNot in a Guild yet."≥mGuild is full.")¥m$Guild Leader cannot leave the Guild."3µm.Only the Guild Leader can perform this action."∂mInsufficient permissions."∑mNot Ranked Yet"-∏m(Service is busy. Please try again later."Cπm>Invalid Guild name (1‚Äì24 characters, no control characters)."!∫mGuild name is already taken."$ªmGuild announcement is too long."IºmDHome server unconfirmed; Guild features are temporarily unavailable."\ΩmWServer merge maintenance in progress. Guild actions are paused; please try again later."'æm"Target is no longer in this Guild.",øm'Cannot perform this action on yourself."2¿m-Guild rank is too low to perform this action."C¡m>Elder count has reached the limit for the current Guild level."5¬m0Guild application does not exist or has expired."/√m*Maximum active Guild applications reached."Dƒm?This Guild's application queue is full. Please try again later."2≈m-Guild system is busy. Please try again later."∆mInsufficient Guild funds."!«mGuild has reached max level.">»m9Weekly contribution limit for this item has been reached.")…m$Insufficient currency to contribute."I mDPending Guild asset transaction in progress. Please try again later."<Àm7Asset settlement failed. This action has been canceled.""ÃmExchange item does not exist."ÕmGuild level too low"ŒmPurchase limit reached."%œm Insufficient Guild Contribution." –mThis event is not open yet."?—m:Already participated today. Come back after 5:00 tomorrow."L“mGNot enough Guild members online simultaneously. Please try again later."@”m;Trial team roster is invalid. Please refresh and try again."/‘m*Guild level is too low to join this event."A’m<Guild membership duration is too short to join Guild events.""÷mTrial invitation has expired."Q◊mLThis Trial was canceled because a member declined or the leader canceled it.">ÿm9Initiating Trials too frequently. Please try again later."3Ÿm.Trial service is busy. Please try again later."?⁄m:This Trial battle has been voided and will not be counted."9€m4Guild name contains restricted words. Please revise."A‹m<Guild announcement contains restricted words. Please revise."S›mNGuild content safety check is temporarily unavailable. Please try again later."9ﬁm4Guild rename is on cooldown. Please try again later."4ﬂm/New Guild name is the same as the current name."‡mGuild War is not open yet."2·m-Character level is too low to join Guild War."H‚mCCannot declare Guild War or place a Bounty on fellow Guild members."8„m3Target has Peace Mode enabled; cannot force combat."A‰m<Currently in Peace Mode. Please switch to Combat Mode first."OÂmJOut-of-combat cooldown not finished. Cannot switch back to Peace Mode yet."AÊm<Target is in post-battle protection. Please try again later.";Ám6Target just entered battle. You can click to spectate."4Ëm/Target is offline or unavailable for challenge."FÈmATianyong City is a safe zone. Guild War cannot be initiated here."gÍmbTeam contains members from another Guild, in Peace Mode, under-leveled, or on a different channel."xÎmsOn normal wild roads, your party size cannot exceed the target's by more than 1. Please go to the Leyline War Zone."#ÏmTarget Leyline does not exist."(Ìm#Guild Flag Garrison slots are full."EÓm@Refreshing Flag Garrison too frequently. Please try again later."JÔmEGuild or personal weekly War Merit has not met the claim requirement."<m7Already claimed this tier of Guild War Chest this week."FÒmANo Leyline Dividends available to claim, or weekly limit reached."_ÚmZCannot issue a Bounty on guildless players, Guildmates, friends, or under-leveled targets."GÛmBTarget already has an active Bounty or is under Bounty protection."8Ùm3Guild's daily funded Bounty limit has been reached."*ım%Bounty does not exist or has expired."7ˆm2Tracking too frequently. Please check again later."7˜m2Guild War service is busy. Please try again later."N¯mIGuild Challenge Letter is still on a 24-hour cooldown. Please send later."V˘mQYour Guild or the target Guild already has an active or pending Challenge Letter."J˙mEChallenge Letter does not exist, has expired, or was already handled."M˚mHCannot send a Challenge Letter to your own Guild or a nonexistent Guild." ¸mInvalid Guild Emblem style."1˝m,Your Guild has already unlocked this Emblem."1˛m,Your Guild has not unlocked this Emblem yet."Bˇm=Guild Emblem price has changed. Please refresh and try again."%òu Cannot add yourself as a friend."ôuYou are already friends."öuFriends list is full."!õuFriend request already sent."#úuTarget's friends list is full." ùuNo pending friend requests."ûuToo many pending requests."+üu&Unable to add this player as a friend."†uBlocklist is full."+°u&Target's friend request inbox is full."!Ä}You are currently in battle.""Å}Already in matchmaking queue."%Ç} This match mode is not open yet."!É}Team size is not configured."-Ñ}(Service is busy. Please try again later."Ö}Match ticket mismatch."6Ü}1Match has already started and cannot be canceled."á}Cannot challenge yourself"à}Target player is offline."*â}%Target player is currently in battle."!ä}You are currently in battle."$ã}A challenge is already pending."å}Challenge has expired.".ç})You are not the target of this challenge."'é}"Cannot spectate while matchmaking."%è} Cannot spectate while in battle."ê}Already spectating."&ë}!No battles available to spectate."%í} This battle cannot be spectated."#ì}Spectate session disconnected." î}Please enter a scene first."ï}Spectator limit reached."4ñ}/Please complete the network latency test first."Ió}DNo nearby servers within acceptable latency. Please try again later."-ò}(Spectate pass is invalid or has expired.">ô}9No replay for this match, or it is no longer in your list"Dö}?Invalid script content. Please revise per prompts and resubmit."/õ}*Script does not exist or has been deleted.">ú}9Script limit reached. Please delete unused scripts first."Aù}<Script was modified elsewhere. Please refresh and try again."=û}8Script has not passed review yet and cannot be selected."6ü}1Script is too long. Please shorten rules or text."2†}-This script cannot be used in this game mode."M°}HSelected mode entries limit reached. Please remove unused entries first."B¢}=Previous season is settling rankings. Please try again later."`£}[Selected Ranked Duel preset is invalid or rules have updated. Please refresh and try again."G§}BRanked Duel rules have been updated. Please refresh and try again."/•}*Current season tournament is not open yet."H¶}CAction unavailable in the current tournament stage. Please refresh."Jß}ESquad name must be 2‚Äì12 valid characters and unique in this season."7®}2You have already joined another squad this season."0©}+Squad does not exist or has been disbanded."4™}/Only the Squad Captain can perform this action."´}Squad roster is full."L¨}GSquad registration is locked for this season; roster cannot be changed."4≠}/Squad invitation does not exist or has expired."=Æ}8Insufficient squad members to register or start a match."HØ}CInvalid lineup. Please select the required number of squad members."B∞}=Your squad has reached the qualifier match limit this season."<±}7Match is not in preparation phase or has already ended."6≤}1You have already cheered for a squad this season."E≥}@Season rewards are not yet settled or have already been claimed."4¥}/Surrender is not supported in the current mode."2µ}-Surrender is available starting from Round 5."@∂};Team surrender vote is on cooldown. Please try again later."4∑}/You have already voted on surrender this round."5∫}0Cheering too frequently. Please try again later.".ª})Invalid cheer parameters or target match."$º}Invalid Daoist squad emblem ID."LΩ}GThis match has started or locked; predictions can no longer be changed."Kæ}FPlease select one of the two knockout squads for your free prediction."Vø}QWarmup scrims are unavailable in this stage or target squad cannot be challenged."8¿}3Tactical Puzzle does not exist or has been removed.">¡}9Only the Tactical Puzzle creator can perform this action."L¬}GYou can save up to 10 Tactical Puzzles. Please delete an old one first."P√}KTactical Puzzle settings exceed allowed limits. Please check and try again."Oƒ}JTitle or hint contains inappropriate content. Please revise and try again."B≈}=This Tactical Puzzle has not passed creator verification yet."*∆}%Cannot like your own Tactical Puzzle."+«}&Clear this Tactical Puzzle to like it."R»}MStandard solution replay for this Tactical Puzzle is temporarily unavailable."I…}DSpectator chat is disabled for this battle (you can still spectate)."( }#Match ended. Spectator chat closed."=À}8Sending messages too frequently. Please try again later."CÃ}>Spectator chat is very busy right now. Please try again later."IÕ}DMessage contains inappropriate content. Please revise and try again."OŒ}JContent safety service is temporarily unavailable. Please try again later."?œ}:Your level is too low to join the Immortal Dao Tournament.".ËÑ(Mail does not exist or has been deleted."ÈÑMail has expired.""ÍÑRecipient's mailbox is full."ÎÑInvalid mail attachment."7ÏÑ1Duplicate mail request ID with different content."5ÌÑ/Active system mail count has reached the limit.">ÓÑ8Attachments are being delivered. Please refresh shortly."7ÔÑ1Attachment delivery requires manual verification."DÑ>This mail still has pending attachments and cannot be deleted."*ÒÑ$Attachment claiming is not open yet."NÚÑHSending mail with attachments is not allowed in the current environment."+ÛÑ%Recipient character has been deleted."E–å?Message contains prohibited content. Please edit and try again."L—åFChat content check is temporarily unavailable. Please try again later."?“å9Character level is too low to speak in the World channel.";”å5Please do not spam repeated messages in a short time."N‘åHNew character private chat target limit reached. Please try again later."E’å?Do not post external contact info or promotional links in chat."6÷å0This chat message does not exist or has expired."1†ú+Listing does not exist or has been removed."L°úFHome server unconfirmed; Treasure Pavilion is temporarily unavailable.">¢ú8Favorites limit reached. Please remove some items first."#£úThis feature is not open yet."!§úTrade order does not exist."/•ú)Order status has changed. Please refresh."9¶ú3Duplicate trade request ID with mismatched content."(ßú"Pending trade order limit reached."!®úCannot trade with yourself."%©úTrading partner does not exist."#™úInsufficient tradable assets."-´ú'Bid is below the current minimum price." ¨úAuction has already ended."9≠ú3Assets are being delivered. Please refresh shortly."#ÆúTrade requires manual review."!ØúThis asset is not tradable."B∞ú<Consignment title contains prohibited words. Please edit it."S±úMConsignment content check is temporarily unavailable. Please try again later."L≤úFMax 3 active Book Bounties at once. Cancel one before posting another."R≥úLThe submitted book does not match this bounty request and has been returned."!à§Leaderboard does not exist."+â§%Current leaderboard season is closed.">ä§8Duplicate leaderboard request ID with different content.",ã§&Leaderboard settlement is in progress."#®√Attribute pool does not exist"-©√'This attribute pool is not unlocked yet"#™√Attribute stat does not exist"!´√Not enough remaining points"<¨√6Allocated points cannot be reduced. Use Reset instead."*≠√$Exceeds single-stat allocation limit"%Æ√Attribute preset does not exist"-Ø√'Max number of attribute presets reached"∞√Preset switch on cooldown"±√Invalid preset name"≤√Already using this preset",≥√&Cannot modify attributes during combat"¥√Not enough Gold."'µ√!No auto-allocate preset available"∂√No attribute changes"êÀPet does not exist."2ëÀ,Pet data is invalid. Please contact Support."!íÀMax carryable Pets reached.",ìÀ&Owner level too low to carry this Pet."#îÀThis Pet is already deployed." ïÀNo Pet currently deployed."3ñÀ-Actions too frequent. Please try again later."óÀInvalid Pet name."'òÀ!Cannot manage Pets during combat."(ôÀ"Insufficient Pet attribute points.";öÀ5Allocated points cannot be reduced. Please use Reset."*õÀ$Exceeds single-stat allocation limit"#úÀPet attribute does not exist."ùÀNot enough Gold."'ûÀ!No auto-allocate preset available"#üÀNo changes to Pet attributes."3†À-Failed to create Pet. Please try again later.";°À5Pet name contains restricted words. Please change it."`¢ÀZThis Pet is character-bound and cannot be traded, gifted, consigned, dismantled, or fused."B£À<This Pet has reached the highest Spirit Tier (Sacred Beast)."C§À=Pet Spirit Tier status changed. Please refresh and try again."5•À/Pet level too low for Spirit Tier Breakthrough.":¶À4Insufficient materials for Spirit Tier Breakthrough."ßÀInvalid Pet entry preset."2®À,This Pet formation slot is not unlocked yet."@©À:Pet formation preset slots have reached the maximum limit."R™ÀLPet formation slot count or price has changed. Please refresh and try again."¯“Insufficient currency"Z˘“TBag is full. Please make room to retry delivery; it may expire after the time limit."X˙“RCannot settle during battle. Auto-retry later; it may expire after the time limit."\˚“VCharacter migration in progress. Auto-retry later; it may expire after the time limit."¸“Invalid asset command"(˝“"This asset is currently restricted"Q˛“KCharacter is offline. Retry upon login; it may expire after the time limit."Wˇ“QAssets were only partially delivered. Recorded for customer support compensation."'Ä”!Asset command verification failed"‡⁄Item does not exist"·⁄This item is not gear"‚⁄Level too low to equip""„⁄Class mismatch, cannot equip"‰⁄No available gear slot"Â⁄This gear is not equipped"!Ê⁄Bag is full, cannot unequip" Á⁄Cannot swap gear in combat"'Ë⁄!Cannot swap gear in current state"È⁄Invalid grant parameters"1Í⁄+Gear action failed. Please try again later.""Î⁄This gear cannot be enhanced"#Ï⁄Max enhancement level reached"(Ì⁄"Insufficient enhancement materials"!Ó⁄Not enough Gold to enhance."Ô⁄This item is not a gem"⁄Gem not found in bag"&Ò⁄ This gear has no such gem socket"0Ú⁄*Socket already occupied. Remove gem first."Û⁄No gem in this socket"$Ù⁄Gem type does not match socket"$ı⁄Bag is full, cannot remove gem"<ˆ⁄6Gear enhancement level changed. Refresh and try again."H˜⁄BThis affix has reached top quality and needs no further polishing.">¯⁄8This affix has a fixed max value and needs no polishing."-˘⁄'No affix is installed in this slot yet."/˙⁄)Target affix is the same as current affix"h˚⁄bTradeable gear defaults to tradeable materials only. Confirm binding first to mix bound materials."H¸⁄BPolishing pity progress has changed. Please refresh and try again."0˝⁄*Not enough Silver to craft or polish gear."U˛⁄OThis Master currently has no proxy crafting stall open or is not in this scene.":ˇ⁄4Gear loadout slot ID is invalid or not unlocked yet."?Ä€9Gear loadout preset slots have reached the maximum limit."DÅ€>Gear loadout status has changed. Please refresh and try again."MÇ€GNot enough Spirit Stones and no Gear Loadout Expansion Talisman in bag."NÉ€HInvalid loadout name (must be 1-12 characters with no prohibited words)."4Ñ€.Same gear cannot be assigned to multiple slots"XÖ€RSlot or gear part mismatch, equip requirements not met, or insufficient bag space."LÜ€FUnlocked loadout slot count has changed. Please refresh and try again."6»‚0This type of inbox message is not available yet."!…‚Unknown inbox message type." ‚Player does not exist."$À‚Invalid inbox message content.")Ã‚#Inbox message content is too large.",Õ‚&Operator, reason, or note is too long."/Œ‚)Issue time is outside the allowed window.""œ‚This player's inbox is full.">–‚8Request ID has already been used with different content.""—‚Scene ownership has expired."$“‚Missing scene ownership epoch."%”‚Scene ownership epoch is ahead." ‘‚Inbox item does not exist.":’‚4Current inbox item state does not allow this action."G÷‚AInbox service is temporarily unavailable. Please try again later."(◊‚"Target character has been deleted."J∞ÍDMystery Merchant is currently away. Watch for the next announcement.".±Í(Mystery Merchant is not on this channel."A≤Í;Too far from the Mystery Merchant. Move closer to purchase."1≥Í+Stock has been updated. Please check again."@¥Í:Purchase limit reached for this item in the current round."(µÍ"Insufficient currency to purchase."#∂ÍBag is full. Cannot purchase."$∑ÍCannot purchase during battle."C∏Í=Cross-server transfer in progress. Cannot purchase right now." πÍInvalid purchase quantity.".∫Í(This item cannot be purchased right now."JªÍDMystery Merchant is temporarily unavailable. Please try again later."3òÚ-This payment method is currently unavailable."ôÚOrder does not exist."?öÚ9Order cannot be paid right now. Please refresh the order."8õÚ2Order payment timed out. Please place a new order."UúÚOAnother payment method is selected for this order. Place a new order to switch."@ùÚ:This payment method does not support the order's currency."6ûÚ0Payment service is busy. Please try again later."(üÚ"Please log in again before paying."?†Ú9Please complete real-name verification before topping up.";°Ú5Per regulations, users under 8 cannot make purchases."U¢ÚOExceeds minor single-purchase limit: 50 CNY under age 16, 100 CNY under age 18."[£ÚUDaily minor top-up limit reached. Unpaid orders must expire before quota is released."Ç§Ú|Monthly minor limit reached: 200 CNY under age 16, 400 CNY under age 18. Unpaid orders must expire before quota is released."HÄ˙BIdle Monthly Pass price has changed. Please refresh and try again."AÅ˙;Not enough Spirit Stones to activate the Idle Monthly Pass."_Ç˙YIdle Monthly Pass remaining duration has reached the max limit and cannot be renewed yet."VÉ˙PCannot activate Idle Monthly Pass in your current state. Please try again later."3Ñ˙-Idle Monthly Pass is temporarily unavailable."]Ö˙WBag is full. Leave at least one empty slot before activating the Immortal Leisure Pass."NÜ˙HSelected Leisure Pass plan is unavailable. Please refresh and try again."3ËÅ-Selected character appearance is unavailable.".ÈÅ(Already using this character appearance."CÍÅ=No usable Appearance Card in bag. Please buy one in the Shop."EÎÅ?Free trial has already been used for this character appearance."!ÏÅNo active appearance trial."MÌÅGCannot switch appearance in your current state. Please try again later."4ÓÅ.Appearance service is temporarily unavailable."kÔÅeThis appearance must be unlocked via exclusive gameplay or events and cannot be redeemed with a card."TÅNYou already own this appearance and can switch to it for free without a trial."EÒÅ?You do not own this appearance yet. Unlock it before switching."HÚÅBCompletion bundle is not available for this collection series yet."1ÛÅ+This collection series is already complete."RÙÅLSeries completion items or price have updated. Please refresh and try again."CıÅ=Not enough Spirit Stones to buy the series completion bundle."dˆÅ^City Celebration items can only be used in peaceful channels of Guiyuan City or Tianyong City."W˜ÅQCurrent channel has reached the max of 5 celebration shows. Please wait a moment."]¯ÅWMissing the required celebration item in bag. Obtain it from the Spirit Stone Pavilion."Q˘ÅKThis City Celebration show has ended. Look forward to the next celebration."Q˙ÅKYou have already claimed luck from this show (limit 1 per person per show)."C˚Å=Reach Lv. 10 to claim the City Celebration Bound Silver gift."e¸Å_Weekly City Celebration Bound Silver cap (3,000) reached. You may still enjoy the show effects."l˝ÅfMust be mutual friends for 7 days (and not blocked) to gift permanent cosmetics or Deluxe Travel Pass."V˛ÅPRecipient already owns this permanent cosmetic or has unlocked this Travel Pass."KˇÅEWeekly gifting limit (5 gifts) reached. Try again after Monday 05:00."ÄÇyOnly recharged Spirit Stones can be used to gift permanent cosmetics or Deluxe Travel Pass; current target not supported."^ÅÇXNot enough recharged Spirit Stones. Bound Spirit Stones cannot be used for friend gifts.";ÇÇ5Gift price has updated. Please refresh and try again."_ÉÇYGift verification or delivery service is temporarily unavailable. Please try again later."–âNo Active Season"@—â:Season has changed. Please refresh the page and try again."@“â:Selected Season Seal is unavailable in the current season."+”â%This Season Seal is already equipped."H‘âBCurrent Season Seal progress is already maxed. No catch-up needed."-’â'Quick catch-up is not open this season."U÷âORequired currency for quick catch-up has changed. Please refresh and try again."F◊â@Not enough Spirit Stones to quick catch-up Season Seal progress."NÿâHCannot modify Season Seal in your current state. Please try again later."WŸâQCannot switch or catch up Season Seals during battle. Try again after settlement."Z⁄âTSeason-exclusive skills are active for free this season and cost no Silver to learn."0€â*Season service is temporarily unavailable."6‹â0This permanent Season Badge is already unlocked."Q›âKSelected past Season Badge target is invalid. Please refresh and try again."Fﬁâ@Battle report build bookmark capacity has reached the max limit."KﬂâEBookmark capacity or price has changed. Please refresh and try again."7∏ë1Trial Journal service is temporarily unavailable."PπëJCannot access Trial Journal in your current state. Please try again later."\∫ëVCannot claim milestones or redeem Artifacts during battle. Try again after settlement."6ªë0Corresponding Trial Journal milestone not found."GºëALit Tactic Seals have not reached this milestone requirement yet."<Ωë6This Trial Journal milestone has already been claimed."<æë6Bag is full. Clear space before claiming or redeeming."Bøë<Not enough personal Artifact Rubbings to redeem an Artifact."K¿ëESelected Artifact template is invalid or not yet open for redemption."5†ô/Festival Beast challenge is not open right now."A°ô;Festival Beast event config is incomplete and not open yet."G¢ôAEvent config has updated. Refresh the event screen and try again.">£ô8Deploy a living Pet before challenging the Spring Beast."@§ô:Deployed Pet is defeated. Restore HP or switch Pets first."V•ôPDeployed Pet status changed; challenge canceled. Confirm your Pet and try again."D¶ô>A Festival Beast challenge is already starting or in progress."QßôKCannot perform this event action during battle. Try again after settlement."M®ôGCannot access this event in your current state. Please try again later."C©ô=Requirements to claim the Spring Beast have not been met yet."B™ô<This character has already claimed this Divine Beast reward."2´ô,You already own this exclusive Divine Beast."4¨ô.Request ID does not match the original action."P≠ôJFestival Beast service is temporarily unavailable. Please try again later."Oà°ISpirit Stone Pavilion is temporarily unavailable. Please try again later."Aâ°;This item has been removed from shelves or is not for sale."Hä°BItem price or contents have updated. Please refresh and try again." ã°Invalid purchase quantity."+å°%Purchase limit reached for this item."Aç°;Lifetime purchase cap reached for this boost pack category."4é°.Not enough Spirit Stones. Please top up first."-è°'Bag is full. Clear space and try again."Dê°>Cannot purchase in your current state. Please try again later."Aë°;Cannot purchase during battle. Try again after battle ends."<í°6This item is currently restricted from being obtained.":ì°4This item is not on sale yet or the event has ended."Bî°<Character level does not meet the requirement for this item."=ï°7Selected gift box item is invalid. Please choose again.":®4Travel Pass is not open yet. Please try again later."3Ò®-Current Travel Pass is not open or has ended."=Ú®7Deluxe Travel Pass for this period is already unlocked."SÛ®MTravel Pass unlock price or config has updated. Please refresh and try again."@Ù®:Not enough Spirit Stones to unlock the Deluxe Travel Pass."8ı®2Not enough Travel Seals to claim this tier reward."Iˆ®CUnlock Deluxe Travel Pass first to claim this tier's deluxe reward.":˜®4No Travel Pass rewards available to claim right now."C¯®=Bag is full. Clear space before claiming Travel Pass rewards."9˘®3Current account is restricted from obtaining items."N˙®HCannot access Travel Pass in your current state. Please try again later."K˚®ECannot access Travel Pass during battle. Try again after battle ends."C¸®=This commemorative avatar frame or title is not unlocked yet.";ÿ∞5Viewing Gift is not open yet. Please try again later.")Ÿ∞#Viewing Gift is currently disabled."5⁄∞/Viewing Gift is not available on this platform.";€∞5Character level is too low to claim the Viewing Gift."@‹∞:Weekly Viewing Gifts claimed. Resets next Monday at 05:00."6›∞0Claiming too frequently. Please try again later."@ﬁ∞:Invalid viewing token. Please watch again before claiming."4ﬂ∞.Viewing token has expired. Please watch again."=‡∞7Short video not watched completely. Reward not claimed."?·∞9Current account is restricted from obtaining this reward."F‚∞@Cannot claim Viewing Gift during battle. Try again after battle."G„∞ACannot claim Viewing Gift in your current state. Try again later."G‰∞AViewing verification is not complete yet. Please try again later."*¿∏$Tianyong Duel Arena is not open yet."L¡∏FBlocked players exist between the teams. Cannot send a challenge writ."i¬∏cA member of the target team has enabled Secluded Truce and is not accepting writs from non-friends."Q√∏KYou have enabled Secluded Truce. Disable it before sending challenge writs."Dƒ∏>Challenge writ to this target is on cooldown. Try again later.":≈∏4Daily limit for unfulfilled challenge writs reached."M∆∏GTianyong Duel requires equal team sizes on both sides (1 to 5 players)."d«∏^Team roster changed or a member left. This challenge writ was safely voided (no fee deducted)."L»∏FInsufficient Silver or Gold Duel Writ to issue this tier of challenge."_…∏YThis duel invitation has expired, been handled, or the target already has a pending writ."@ ∏:You are not a participant or responder for this Duel Writ."%À∏No active Defeat Mark to clear."4Ã∏.Corresponding Jianghu Grudge record not found."=Õ∏7Jianghu Grudge service is busy. Please try again later."uŒ∏oSilver from your previous standard writ is still being refunded or settled. Please wait before sending another.*C
+(Reserved)"±Player not found."3≤.Only the party leader can perform this action."5≥0Character realm info error. Please log in again."1¥,Cannot party with players from other realms."µInvitation has expired.">∂9Player has too many pending invitations. Try again later."+∑&Party is entering battle. Please wait."∏A party member is offline."+π&A party member is currently in battle.",∫'A party member is not ready for battle."1ª,Party matching is not open for this dungeon."-º(Party size exceeds this dungeon's limit."0Ω+Party status has changed. Please try again.",æ'Server is busy. Please try again later."SøN5v5 matchmaking does not support 4-player parties. Adjust to 1-3 or 5 players."E¿@Rating gap between party members is too large to match together."g¡bSome team members have not confirmed their Ranked Duel preset. Please confirm all before matching."`¬[Selected Ranked Duel preset is invalid or rules have updated. Please refresh and try again."Oà'JA quest of the same type is already in progress. Please complete it first."%â' This quest is already completed.";ä'6Quest is not completed yet. Rewards cannot be claimed."å'Quest already accepted."7.2Item not found in your bag. Refresh and try again."=Ò.8This item is already in your bag. Refresh and try again."/Û.*Invalid item data. Please try again later.",Ù.'This item cannot be placed in this bag."ı.Bag is full." ˜.Insufficient item quantity."1¯.,No item in this slot. Refresh and try again."9˘.4Item information has changed. Refresh and try again."9˙.4Item information has changed. Refresh and try again."7˚.2Item not found in your bag. Refresh and try again."¸.Invalid item quantity."9˝.4Item quantity does not match. Refresh and try again."*˛.%Not enough bag space for these items."8ˇ.3Item not found in temp slot. Refresh and try again."6Ä/1Insufficient bag space to retrieve from temp slot"?Å/:Cannot retrieve from temp slot during transfer or teleport"4Ç//Storage slots have reached the expansion limit."ZÉ/UStorage expansion cost or current capacity has changed. Please refresh and try again."!ÿ6Skill cannot be interrupted."Ÿ6Invalid target ID."⁄6Target not found."€6Skill is on cooldown."2‹6-Cannot cast this skill in your current state."+›6&Cannot cast this skill while silenced."*ﬁ6%Cannot cast this skill while stunned."5ﬂ60This skill does not belong to your current class";‡66Skill level has changed. Please refresh and try again."#·6Training count must be 1 or 10"2‚6-Character level too low to cultivate further." „6Skill has reached max tier."‰6Insufficient Silver"AÂ6<Cannot cultivate skills during combat or character transfer."(Ê6#Invalid skill transcription scroll."$Á6Specified skill book not found."4Ë6/Rare Ultimate Skill books cannot be dismantled."=È68Insufficient Tome Pages or Mystic Ink for transcription."DÍ6?Transcription status has changed. Please refresh and try again."CÎ6>This skill must first be unlocked via Scripture Transcription."3Ï6.You have already learned this permanent skill."HÌ6CGrandmaster proficiency is required to open a Master Crafter stall."6Ó61Commission fee must be between 50 and 100 Silver."7Ô62Equip slots for this Combat Art category are full."C6>Selected Combat Arts conflict and cannot be equipped together.":Ò65Please cultivate this Combat Art before equipping it."%Ú6 Invalid Combat Art build preset."GÛ6BCombat Art equip status has changed. Please refresh and try again."*Ù6%This skill is disabled for this match"9ı64Preset name is invalid or contains restricted words."Hˆ6CPreset slot rental price has changed. Please refresh and try again."?˜6:Insufficient Spirit Stones to unlock or renew preset slot.";¯66Preset slot rental duration has reached the max limit."T˘6OSelected slot count exceeds the rental limit or cannot be reduced during lease."O˙6JAllocated stat points exceed available points or configuration is invalid."I˚6DNew allocation is below current points. Confirm reset before saving."P¸6KBookshelf is full (max 100). Please study, dismantle, or seal a book first."M˝6HThe poster's bookshelf is full. Unable to turn in this bounty right now."(¿>#Buff stacks are already at maximum."#¡>Target is immune to this buff."*®F%Entity Transform component not found."#êNCurrently in Team Follow mode."#¯UYou are not currently mounted."*‡]%This reward has already been claimed."f·]aThis activity period has ended and can no longer be claimed. Check your bag for received rewards."M»eHYour previous teleport is still being processed. Please try again later."∞mAlready in a Guild."±mGuild does not exist."≤mNot in a Guild yet."≥mGuild is full.")¥m$Guild Leader cannot leave the Guild."3µm.Only the Guild Leader can perform this action."∂mInsufficient permissions."∑mNot Ranked Yet"-∏m(Service is busy. Please try again later."Cπm>Invalid Guild name (1‚Äì24 characters, no control characters)."!∫mGuild name is already taken."$ªmGuild announcement is too long."IºmDHome server unconfirmed; Guild features are temporarily unavailable."\ΩmWServer merge maintenance in progress. Guild actions are paused; please try again later."'æm"Target is no longer in this Guild.",øm'Cannot perform this action on yourself."2¿m-Guild rank is too low to perform this action."C¡m>Elder count has reached the limit for the current Guild level."5¬m0Guild application does not exist or has expired."/√m*Maximum active Guild applications reached."Dƒm?This Guild's application queue is full. Please try again later."2≈m-Guild system is busy. Please try again later."∆mInsufficient Guild funds."!«mGuild has reached max level.">»m9Weekly contribution limit for this item has been reached.")…m$Insufficient currency to contribute."I mDPending Guild asset transaction in progress. Please try again later."<Àm7Asset settlement failed. This action has been canceled.""ÃmExchange item does not exist."ÕmGuild level too low"ŒmPurchase limit reached."%œm Insufficient Guild Contribution." –mThis event is not open yet."?—m:Already participated today. Come back after 5:00 tomorrow."L“mGNot enough Guild members online simultaneously. Please try again later."@”m;Trial team roster is invalid. Please refresh and try again."/‘m*Guild level is too low to join this event."A’m<Guild membership duration is too short to join Guild events.""÷mTrial invitation has expired."Q◊mLThis Trial was canceled because a member declined or the leader canceled it.">ÿm9Initiating Trials too frequently. Please try again later."3Ÿm.Trial service is busy. Please try again later."?⁄m:This Trial battle has been voided and will not be counted."9€m4Guild name contains restricted words. Please revise."A‹m<Guild announcement contains restricted words. Please revise."S›mNGuild content safety check is temporarily unavailable. Please try again later."9ﬁm4Guild rename is on cooldown. Please try again later."4ﬂm/New Guild name is the same as the current name."‡mGuild War is not open yet."2·m-Character level is too low to join Guild War."H‚mCCannot declare Guild War or place a Bounty on fellow Guild members."8„m3Target has Peace Mode enabled; cannot force combat."A‰m<Currently in Peace Mode. Please switch to Combat Mode first."OÂmJOut-of-combat cooldown not finished. Cannot switch back to Peace Mode yet."AÊm<Target is in post-battle protection. Please try again later.";Ám6Target just entered battle. You can click to spectate."4Ëm/Target is offline or unavailable for challenge."FÈmATianyong City is a safe zone. Guild War cannot be initiated here."gÍmbTeam contains members from another Guild, in Peace Mode, under-leveled, or on a different channel."xÎmsOn normal wild roads, your party size cannot exceed the target's by more than 1. Please go to the Leyline War Zone."#ÏmTarget Leyline does not exist."(Ìm#Guild Flag Garrison slots are full."EÓm@Refreshing Flag Garrison too frequently. Please try again later."JÔmEGuild or personal weekly War Merit has not met the claim requirement."<m7Already claimed this tier of Guild War Chest this week."FÒmANo Leyline Dividends available to claim, or weekly limit reached."_ÚmZCannot issue a Bounty on guildless players, Guildmates, friends, or under-leveled targets."GÛmBTarget already has an active Bounty or is under Bounty protection."8Ùm3Guild's daily funded Bounty limit has been reached."*ım%Bounty does not exist or has expired."7ˆm2Tracking too frequently. Please check again later."7˜m2Guild War service is busy. Please try again later."N¯mIGuild Challenge Letter is still on a 24-hour cooldown. Please send later."V˘mQYour Guild or the target Guild already has an active or pending Challenge Letter."J˙mEChallenge Letter does not exist, has expired, or was already handled."M˚mHCannot send a Challenge Letter to your own Guild or a nonexistent Guild." ¸mInvalid Guild Emblem style."1˝m,Your Guild has already unlocked this Emblem."1˛m,Your Guild has not unlocked this Emblem yet."Bˇm=Guild Emblem price has changed. Please refresh and try again."%òu Cannot add yourself as a friend."ôuYou are already friends."öuFriends list is full."!õuFriend request already sent."#úuTarget's friends list is full." ùuNo pending friend requests."ûuToo many pending requests."+üu&Unable to add this player as a friend."†uBlocklist is full."+°u&Target's friend request inbox is full."!Ä}You are currently in battle.""Å}Already in matchmaking queue."%Ç} This match mode is not open yet."!É}Team size is not configured."-Ñ}(Service is busy. Please try again later."Ö}Match ticket mismatch."6Ü}1Match has already started and cannot be canceled."á}Cannot challenge yourself"à}Target player is offline."*â}%Target player is currently in battle."!ä}You are currently in battle."$ã}A challenge is already pending."å}Challenge has expired.".ç})You are not the target of this challenge."'é}"Cannot spectate while matchmaking."%è} Cannot spectate while in battle."ê}Already spectating."&ë}!No battles available to spectate."%í} This battle cannot be spectated."#ì}Spectate session disconnected." î}Please enter a scene first."ï}Spectator limit reached."4ñ}/Please complete the network latency test first."Ió}DNo nearby servers within acceptable latency. Please try again later."-ò}(Spectate pass is invalid or has expired.">ô}9No replay for this match, or it is no longer in your list"Dö}?Invalid script content. Please revise per prompts and resubmit."/õ}*Script does not exist or has been deleted.">ú}9Script limit reached. Please delete unused scripts first."Aù}<Script was modified elsewhere. Please refresh and try again."=û}8Script has not passed review yet and cannot be selected."6ü}1Script is too long. Please shorten rules or text."2†}-This script cannot be used in this game mode."M°}HSelected mode entries limit reached. Please remove unused entries first."B¢}=Previous season is settling rankings. Please try again later."`£}[Selected Ranked Duel preset is invalid or rules have updated. Please refresh and try again."G§}BRanked Duel rules have been updated. Please refresh and try again."/•}*Current season tournament is not open yet."H¶}CAction unavailable in the current tournament stage. Please refresh."Jß}ESquad name must be 2‚Äì12 valid characters and unique in this season."7®}2You have already joined another squad this season."0©}+Squad does not exist or has been disbanded."4™}/Only the Squad Captain can perform this action."´}Squad roster is full."L¨}GSquad registration is locked for this season; roster cannot be changed."4≠}/Squad invitation does not exist or has expired."=Æ}8Insufficient squad members to register or start a match."HØ}CInvalid lineup. Please select the required number of squad members."B∞}=Your squad has reached the qualifier match limit this season."<±}7Match is not in preparation phase or has already ended."6≤}1You have already cheered for a squad this season."E≥}@Season rewards are not yet settled or have already been claimed."4¥}/Surrender is not supported in the current mode."2µ}-Surrender is available starting from Round 5."@∂};Team surrender vote is on cooldown. Please try again later."4∑}/You have already voted on surrender this round."5∫}0Cheering too frequently. Please try again later.".ª})Invalid cheer parameters or target match."$º}Invalid Daoist squad emblem ID."LΩ}GThis match has started or locked; predictions can no longer be changed."Kæ}FPlease select one of the two knockout squads for your free prediction."Vø}QWarmup scrims are unavailable in this stage or target squad cannot be challenged."8¿}3Tactical Puzzle does not exist or has been removed.">¡}9Only the Tactical Puzzle creator can perform this action."L¬}GYou can save up to 10 Tactical Puzzles. Please delete an old one first."P√}KTactical Puzzle settings exceed allowed limits. Please check and try again."Oƒ}JTitle or hint contains inappropriate content. Please revise and try again."B≈}=This Tactical Puzzle has not passed creator verification yet."*∆}%Cannot like your own Tactical Puzzle."+«}&Clear this Tactical Puzzle to like it."R»}MStandard solution replay for this Tactical Puzzle is temporarily unavailable."I…}DSpectator chat is disabled for this battle (you can still spectate)."( }#Match ended. Spectator chat closed."=À}8Sending messages too frequently. Please try again later."CÃ}>Spectator chat is very busy right now. Please try again later."IÕ}DMessage contains inappropriate content. Please revise and try again."OŒ}JContent safety service is temporarily unavailable. Please try again later."?œ}:Your level is too low to join the Immortal Dao Tournament.".ËÑ(Mail does not exist or has been deleted."ÈÑMail has expired.""ÍÑRecipient's mailbox is full."ÎÑInvalid mail attachment."7ÏÑ1Duplicate mail request ID with different content."5ÌÑ/Active system mail count has reached the limit.">ÓÑ8Attachments are being delivered. Please refresh shortly."7ÔÑ1Attachment delivery requires manual verification."DÑ>This mail still has pending attachments and cannot be deleted."*ÒÑ$Attachment claiming is not open yet."NÚÑHSending mail with attachments is not allowed in the current environment."+ÛÑ%Recipient character has been deleted."E–å?Message contains prohibited content. Please edit and try again."L—åFChat content check is temporarily unavailable. Please try again later."?“å9Character level is too low to speak in the World channel.";”å5Please do not spam repeated messages in a short time."N‘åHNew character private chat target limit reached. Please try again later."E’å?Do not post external contact info or promotional links in chat."6÷å0This chat message does not exist or has expired."1†ú+Listing does not exist or has been removed."L°úFHome server unconfirmed; Treasure Pavilion is temporarily unavailable.">¢ú8Favorites limit reached. Please remove some items first."#£úThis feature is not open yet."!§úTrade order does not exist."/•ú)Order status has changed. Please refresh."9¶ú3Duplicate trade request ID with mismatched content."(ßú"Pending trade order limit reached."!®úCannot trade with yourself."%©úTrading partner does not exist."#™úInsufficient tradable assets."-´ú'Bid is below the current minimum price." ¨úAuction has already ended."9≠ú3Assets are being delivered. Please refresh shortly."#ÆúTrade requires manual review."!ØúThis asset is not tradable."B∞ú<Consignment title contains prohibited words. Please edit it."S±úMConsignment content check is temporarily unavailable. Please try again later."L≤úFMax 3 active Book Bounties at once. Cancel one before posting another."R≥úLThe submitted book does not match this bounty request and has been returned."!à§Leaderboard does not exist."+â§%Current leaderboard season is closed.">ä§8Duplicate leaderboard request ID with different content.",ã§&Leaderboard settlement is in progress."#®√Attribute pool does not exist"-©√'This attribute pool is not unlocked yet"#™√Attribute stat does not exist"!´√Not enough remaining points"<¨√6Allocated points cannot be reduced. Use Reset instead."*≠√$Exceeds single-stat allocation limit"%Æ√Attribute preset does not exist"-Ø√'Max number of attribute presets reached"∞√Preset switch on cooldown"±√Invalid preset name"≤√Already using this preset",≥√&Cannot modify attributes during combat"¥√Not enough Gold."'µ√!No auto-allocate preset available"∂√No attribute changes"êÀPet does not exist."2ëÀ,Pet data is invalid. Please contact Support."!íÀMax carryable Pets reached.",ìÀ&Owner level too low to carry this Pet."#îÀThis Pet is already deployed." ïÀNo Pet currently deployed."3ñÀ-Actions too frequent. Please try again later."óÀInvalid Pet name."'òÀ!Cannot manage Pets during combat."(ôÀ"Insufficient Pet attribute points.";öÀ5Allocated points cannot be reduced. Please use Reset."*õÀ$Exceeds single-stat allocation limit"#úÀPet attribute does not exist."ùÀNot enough Gold."'ûÀ!No auto-allocate preset available"#üÀNo changes to Pet attributes."3†À-Failed to create Pet. Please try again later.";°À5Pet name contains restricted words. Please change it."`¢ÀZThis Pet is character-bound and cannot be traded, gifted, consigned, dismantled, or fused."B£À<This Pet has reached the highest Spirit Tier (Sacred Beast)."C§À=Pet Spirit Tier status changed. Please refresh and try again."5•À/Pet level too low for Spirit Tier Breakthrough.":¶À4Insufficient materials for Spirit Tier Breakthrough."ßÀInvalid Pet entry preset."2®À,This Pet formation slot is not unlocked yet."@©À:Pet formation preset slots have reached the maximum limit."R™ÀLPet formation slot count or price has changed. Please refresh and try again."¯“Insufficient currency"Z˘“TBag is full. Please make room to retry delivery; it may expire after the time limit."X˙“RCannot settle during battle. Auto-retry later; it may expire after the time limit."\˚“VCharacter migration in progress. Auto-retry later; it may expire after the time limit."¸“Invalid asset command"(˝“"This asset is currently restricted"Q˛“KCharacter is offline. Retry upon login; it may expire after the time limit."Wˇ“QAssets were only partially delivered. Recorded for customer support compensation."'Ä”!Asset command verification failed"‡⁄Item does not exist"·⁄This item is not gear"‚⁄Level too low to equip""„⁄Class mismatch, cannot equip"‰⁄No available gear slot"Â⁄This gear is not equipped"!Ê⁄Bag is full, cannot unequip" Á⁄Cannot swap gear in combat"'Ë⁄!Cannot swap gear in current state"È⁄Invalid grant parameters"1Í⁄+Gear action failed. Please try again later.""Î⁄This gear cannot be enhanced"#Ï⁄Max enhancement level reached"(Ì⁄"Insufficient enhancement materials"!Ó⁄Not enough Gold to enhance."Ô⁄This item is not a gem"⁄Gem not found in bag"&Ò⁄ This gear has no such gem socket"0Ú⁄*Socket already occupied. Remove gem first."Û⁄No gem in this socket"$Ù⁄Gem type does not match socket"$ı⁄Bag is full, cannot remove gem"<ˆ⁄6Gear enhancement level changed. Refresh and try again."H˜⁄BThis affix has reached top quality and needs no further polishing.">¯⁄8This affix has a fixed max value and needs no polishing."-˘⁄'No affix is installed in this slot yet."/˙⁄)Target affix is the same as current affix"h˚⁄bTradeable gear defaults to tradeable materials only. Confirm binding first to mix bound materials."H¸⁄BPolishing pity progress has changed. Please refresh and try again."0˝⁄*Not enough Silver to craft or polish gear."U˛⁄OThis Master currently has no proxy crafting stall open or is not in this scene.":ˇ⁄4Gear loadout slot ID is invalid or not unlocked yet."?Ä€9Gear loadout preset slots have reached the maximum limit."DÅ€>Gear loadout status has changed. Please refresh and try again."MÇ€GNot enough Spirit Stones and no Gear Loadout Expansion Talisman in bag."NÉ€HInvalid loadout name (must be 1-12 characters with no prohibited words)."4Ñ€.Same gear cannot be assigned to multiple slots"XÖ€RSlot or gear part mismatch, equip requirements not met, or insufficient bag space."LÜ€FUnlocked loadout slot count has changed. Please refresh and try again."Gá€AThe proxy crafting fee has changed. Please refresh and try again."6»‚0This type of inbox message is not available yet."!…‚Unknown inbox message type." ‚Player does not exist."$À‚Invalid inbox message content.")Ã‚#Inbox message content is too large.",Õ‚&Operator, reason, or note is too long."/Œ‚)Issue time is outside the allowed window.""œ‚This player's inbox is full.">–‚8Request ID has already been used with different content.""—‚Scene ownership has expired."$“‚Missing scene ownership epoch."%”‚Scene ownership epoch is ahead." ‘‚Inbox item does not exist.":’‚4Current inbox item state does not allow this action."G÷‚AInbox service is temporarily unavailable. Please try again later."(◊‚"Target character has been deleted."J∞ÍDMystery Merchant is currently away. Watch for the next announcement.".±Í(Mystery Merchant is not on this channel."A≤Í;Too far from the Mystery Merchant. Move closer to purchase."1≥Í+Stock has been updated. Please check again."@¥Í:Purchase limit reached for this item in the current round."(µÍ"Insufficient currency to purchase."#∂ÍBag is full. Cannot purchase."$∑ÍCannot purchase during battle."C∏Í=Cross-server transfer in progress. Cannot purchase right now." πÍInvalid purchase quantity.".∫Í(This item cannot be purchased right now."JªÍDMystery Merchant is temporarily unavailable. Please try again later."3òÚ-This payment method is currently unavailable."ôÚOrder does not exist."?öÚ9Order cannot be paid right now. Please refresh the order."8õÚ2Order payment timed out. Please place a new order."UúÚOAnother payment method is selected for this order. Place a new order to switch."@ùÚ:This payment method does not support the order's currency."6ûÚ0Payment service is busy. Please try again later."(üÚ"Please log in again before paying."?†Ú9Please complete real-name verification before topping up.";°Ú5Per regulations, users under 8 cannot make purchases."U¢ÚOExceeds minor single-purchase limit: 50 CNY under age 16, 100 CNY under age 18."[£ÚUDaily minor top-up limit reached. Unpaid orders must expire before quota is released."Ç§Ú|Monthly minor limit reached: 200 CNY under age 16, 400 CNY under age 18. Unpaid orders must expire before quota is released."HÄ˙BIdle Monthly Pass price has changed. Please refresh and try again."AÅ˙;Not enough Spirit Stones to activate the Idle Monthly Pass."_Ç˙YIdle Monthly Pass remaining duration has reached the max limit and cannot be renewed yet."VÉ˙PCannot activate Idle Monthly Pass in your current state. Please try again later."3Ñ˙-Idle Monthly Pass is temporarily unavailable."]Ö˙WBag is full. Leave at least one empty slot before activating the Immortal Leisure Pass."NÜ˙HSelected Leisure Pass plan is unavailable. Please refresh and try again."3ËÅ-Selected character appearance is unavailable.".ÈÅ(Already using this character appearance."CÍÅ=No usable Appearance Card in bag. Please buy one in the Shop."EÎÅ?Free trial has already been used for this character appearance."!ÏÅNo active appearance trial."MÌÅGCannot switch appearance in your current state. Please try again later."4ÓÅ.Appearance service is temporarily unavailable."kÔÅeThis appearance must be unlocked via exclusive gameplay or events and cannot be redeemed with a card."TÅNYou already own this appearance and can switch to it for free without a trial."EÒÅ?You do not own this appearance yet. Unlock it before switching."HÚÅBCompletion bundle is not available for this collection series yet."1ÛÅ+This collection series is already complete."RÙÅLSeries completion items or price have updated. Please refresh and try again."CıÅ=Not enough Spirit Stones to buy the series completion bundle."dˆÅ^City Celebration items can only be used in peaceful channels of Guiyuan City or Tianyong City."W˜ÅQCurrent channel has reached the max of 5 celebration shows. Please wait a moment."]¯ÅWMissing the required celebration item in bag. Obtain it from the Spirit Stone Pavilion."Q˘ÅKThis City Celebration show has ended. Look forward to the next celebration."Q˙ÅKYou have already claimed luck from this show (limit 1 per person per show)."C˚Å=Reach Lv. 10 to claim the City Celebration Bound Silver gift."e¸Å_Weekly City Celebration Bound Silver cap (3,000) reached. You may still enjoy the show effects."l˝ÅfMust be mutual friends for 7 days (and not blocked) to gift permanent cosmetics or Deluxe Travel Pass."V˛ÅPRecipient already owns this permanent cosmetic or has unlocked this Travel Pass."KˇÅEWeekly gifting limit (5 gifts) reached. Try again after Monday 05:00."ÄÇyOnly recharged Spirit Stones can be used to gift permanent cosmetics or Deluxe Travel Pass; current target not supported."^ÅÇXNot enough recharged Spirit Stones. Bound Spirit Stones cannot be used for friend gifts.";ÇÇ5Gift price has updated. Please refresh and try again."_ÉÇYGift verification or delivery service is temporarily unavailable. Please try again later."–âNo Active Season"@—â:Season has changed. Please refresh the page and try again."@“â:Selected Season Seal is unavailable in the current season."+”â%This Season Seal is already equipped."H‘âBCurrent Season Seal progress is already maxed. No catch-up needed."-’â'Quick catch-up is not open this season."U÷âORequired currency for quick catch-up has changed. Please refresh and try again."F◊â@Not enough Spirit Stones to quick catch-up Season Seal progress."NÿâHCannot modify Season Seal in your current state. Please try again later."WŸâQCannot switch or catch up Season Seals during battle. Try again after settlement."Z⁄âTSeason-exclusive skills are active for free this season and cost no Silver to learn."0€â*Season service is temporarily unavailable."6‹â0This permanent Season Badge is already unlocked."Q›âKSelected past Season Badge target is invalid. Please refresh and try again."Fﬁâ@Battle report build bookmark capacity has reached the max limit."KﬂâEBookmark capacity or price has changed. Please refresh and try again."7∏ë1Trial Journal service is temporarily unavailable."PπëJCannot access Trial Journal in your current state. Please try again later."\∫ëVCannot claim milestones or redeem Artifacts during battle. Try again after settlement."6ªë0Corresponding Trial Journal milestone not found."GºëALit Tactic Seals have not reached this milestone requirement yet."<Ωë6This Trial Journal milestone has already been claimed."<æë6Bag is full. Clear space before claiming or redeeming."Bøë<Not enough personal Artifact Rubbings to redeem an Artifact."K¿ëESelected Artifact template is invalid or not yet open for redemption."5†ô/Festival Beast challenge is not open right now."A°ô;Festival Beast event config is incomplete and not open yet."G¢ôAEvent config has updated. Refresh the event screen and try again.">£ô8Deploy a living Pet before challenging the Spring Beast."@§ô:Deployed Pet is defeated. Restore HP or switch Pets first."V•ôPDeployed Pet status changed; challenge canceled. Confirm your Pet and try again."D¶ô>A Festival Beast challenge is already starting or in progress."QßôKCannot perform this event action during battle. Try again after settlement."M®ôGCannot access this event in your current state. Please try again later."C©ô=Requirements to claim the Spring Beast have not been met yet."B™ô<This character has already claimed this Divine Beast reward."2´ô,You already own this exclusive Divine Beast."4¨ô.Request ID does not match the original action."P≠ôJFestival Beast service is temporarily unavailable. Please try again later."Oà°ISpirit Stone Pavilion is temporarily unavailable. Please try again later."Aâ°;This item has been removed from shelves or is not for sale."Hä°BItem price or contents have updated. Please refresh and try again." ã°Invalid purchase quantity."+å°%Purchase limit reached for this item."Aç°;Lifetime purchase cap reached for this boost pack category."4é°.Not enough Spirit Stones. Please top up first."-è°'Bag is full. Clear space and try again."Dê°>Cannot purchase in your current state. Please try again later."Aë°;Cannot purchase during battle. Try again after battle ends."<í°6This item is currently restricted from being obtained.":ì°4This item is not on sale yet or the event has ended."Bî°<Character level does not meet the requirement for this item."=ï°7Selected gift box item is invalid. Please choose again.":®4Travel Pass is not open yet. Please try again later."3Ò®-Current Travel Pass is not open or has ended."=Ú®7Deluxe Travel Pass for this period is already unlocked."SÛ®MTravel Pass unlock price or config has updated. Please refresh and try again."@Ù®:Not enough Spirit Stones to unlock the Deluxe Travel Pass."8ı®2Not enough Travel Seals to claim this tier reward."Iˆ®CUnlock Deluxe Travel Pass first to claim this tier's deluxe reward.":˜®4No Travel Pass rewards available to claim right now."C¯®=Bag is full. Clear space before claiming Travel Pass rewards."9˘®3Current account is restricted from obtaining items."N˙®HCannot access Travel Pass in your current state. Please try again later."K˚®ECannot access Travel Pass during battle. Try again after battle ends."C¸®=This commemorative avatar frame or title is not unlocked yet.";ÿ∞5Viewing Gift is not open yet. Please try again later.")Ÿ∞#Viewing Gift is currently disabled."5⁄∞/Viewing Gift is not available on this platform.";€∞5Character level is too low to claim the Viewing Gift."@‹∞:Weekly Viewing Gifts claimed. Resets next Monday at 05:00."6›∞0Claiming too frequently. Please try again later."@ﬁ∞:Invalid viewing token. Please watch again before claiming."4ﬂ∞.Viewing token has expired. Please watch again."=‡∞7Short video not watched completely. Reward not claimed."?·∞9Current account is restricted from obtaining this reward."F‚∞@Cannot claim Viewing Gift during battle. Try again after battle."G„∞ACannot claim Viewing Gift in your current state. Try again later."G‰∞AViewing verification is not complete yet. Please try again later."*¿∏$Tianyong Duel Arena is not open yet."L¡∏FBlocked players exist between the teams. Cannot send a challenge writ."i¬∏cA member of the target team has enabled Secluded Truce and is not accepting writs from non-friends."Q√∏KYou have enabled Secluded Truce. Disable it before sending challenge writs."Dƒ∏>Challenge writ to this target is on cooldown. Try again later.":≈∏4Daily limit for unfulfilled challenge writs reached."M∆∏GTianyong Duel requires equal team sizes on both sides (1 to 5 players)."d«∏^Team roster changed or a member left. This challenge writ was safely voided (no fee deducted)."L»∏FInsufficient Silver or Gold Duel Writ to issue this tier of challenge."_…∏YThis duel invitation has expired, been handled, or the target already has a pending writ."@ ∏:You are not a participant or responder for this Duel Writ."%À∏No active Defeat Mark to clear."4Ã∏.Corresponding Jianghu Grudge record not found."=Õ∏7Jianghu Grudge service is busy. Please try again later."uŒ∏oSilver from your previous standard writ is still being refunded or settled. Please wait before sending another.*C
 AfkPassRuledesc",Idle Monthly Pass global rules (single line)*<
 AfkPassRule	plan_name" Immortal Path Light Monthly Pass*ÿ
 AfkPassRuledesc"¿90-Day Immortal Path Quarterly Pass (saves 120 Spirit Stones vs. 3 Monthly Passes; shares the 180-day stack cap; grants Star-Lock Guarantee Talisman x3 + Exclusive Quarterly Avatar Frame once)*8
@@ -826,7 +827,43 @@ Sun Wukong rides a golden cloud handing candy to the children; Guan Yu strokes h
 
 Firecrackers burst and the city never stops laughing. No one compares power; they only wish every friend good luck, year after year.*I
 AppearanceSeriesepilogue_title"#Red Lanterns Welcome a Lucky Spring*E
-AppearanceSeriesname")New Year of the Classics: Lucky Chibi Set*;
+AppearanceSeriesname")New Year of the Classics: Lucky Chibi Set*?
+AppearanceSeriescompletion_badge_name"Westward Immortals*ä
+AppearanceSeriesdesc"nAll 50 Journey to the West heroes in Xianling 8-direction 2D skeletal rig style (purely cosmetic, zero stats).*Õ
+AppearanceSeriesepilogue_body"ßAs early summer mist clears over Guiyuan City, lanterns sway gently above the arena. Sun Wukong leaps onto the archway with his Ruyi Staff, saluting Master Tang, Guanyin, the Buddhas, and the celestial host arriving on lotus clouds.
+
+Bull Demon King and Princess Iron Fan laugh over old tales of Flaming Mountain while Red Boy and Nezha race around the city walls; even the Dragon Kings and mountain spirits join over tea and peaches.
+
+Fifty legends of Journey to the West gather in harmony‚Äîleaving old trials behind for a carefree journey together.*J
+AppearanceSeriesepilogue_title"$Westward Immortals Gather at Guiyuan*9
+AppearanceSeriesname"Xianling: Journey to the West*=
+AppearanceSeriescompletion_badge_name"Invested Deities*á
+AppearanceSeriesdesc"kInvestiture of the Gods heroes in Xianling 8-direction 2D skeletal rig style (purely cosmetic, zero stats).*ñ
+AppearanceSeriesepilogue_body"Dusk lights up Guiyuan City's lanterns as Jiang Ziya sets aside his straight fishing hook and strolls toward the Stargazing Terrace alongside Taiyi Zhenren, Yang Jian, and Leizhenzi.
+
+Nearby, the Three Xiao Sisters and Zhao Gongming share cheerful banter while Wen Zhong and Huang Feihu put aside old rivalries over warm tea; even Yuanshi Tianzun and Tongtian Jiaozhu smile upon the peaceful lantern glow.
+
+Heroes of the Investiture reunite not for battle, but to share a bright evening together.*I
+AppearanceSeriesepilogue_title"#Lantern Viewing of Kunlun and Biyou*=
+AppearanceSeriesname"!Xianling: Investiture of the Gods*B
+AppearanceSeriescompletion_badge_name"Three Kingdoms Heroes*ç
+AppearanceSeriesdesc"qRomance of the Three Kingdoms heroes in Xianling 8-direction 2D skeletal rig style (purely cosmetic, zero stats).*Î
+AppearanceSeriesepilogue_body"≈Spring breezes sweep through Guiyuan's bamboo pavilion as Zhuge Liang, Zhou Yu, and Sima Yi share tea; below the terrace, Zhao Yun, Lu Bu, Guan Yu, and Zhang Fei spar lightly with spear and halberd to lively applause.
+
+Da Qiao, Xiao Qiao, Diaochan, and Sun Shangxiang chat beneath the blossoms while Cao Cao and Liu Bei raise cups together, leaving borders behind.
+
+Heroes of the Three Kingdoms meet again in peace‚Äîfree to wander and enjoy the breeze.*I
+AppearanceSeriesepilogue_title"#Tea and Tales of the Three Kingdoms*4
+AppearanceSeriesname"Xianling: Three Kingdoms*?
+AppearanceSeries	completion_badge_name"Liangshan Gallants*|
+AppearanceSeries	desc"`Water Margin heroes in Xianling 8-direction 2D skeletal rig style (purely cosmetic, zero stats).*∫
+AppearanceSeries	epilogue_body"îOutside Guiyuan's west tavern, Wu Song, Lu Zhishen, Lin Chong, and Li Kui stride in with hearty laughter that shakes new leaves from the branches.
+
+Song Jiang, Wu Yong, and Lu Junyi welcome everyone to the table as Hu Sanniang, Hua Rong, Yan Qing, Shi Jin, Qin Ming, and Ruan Xiaoqi trade stories of archery and martial craft.
+
+The gallants of Liangshan gather once more‚Äîunhurried, loyal, and carefree.*C
+AppearanceSeries	epilogue_title"Liangshan Fellowship Over Tea*2
+AppearanceSeries	name"Xianling: Water Margin*;
 AttributeAllocRatiodesc"Full STR: +100% Physical DMG*A
 AttributeAllocRatiodesc""Pojun Full STR: +125% Physical DMG*A
 AttributeAllocRatiodesc""Full SPI: +100% Magic DMG, +50% MP*J
@@ -835,12 +872,13 @@ Firecrackers burst and the city never stops laughing. No one compares power; the
 AttributeAllocRatiodesc"Zhufeng Full AGI: +125% SPD*;
 AttributeAllocRatiodesc"Full CON: +200% HP, +80% DEF*C
 AttributeAllocRatiodesc"$Danxin Full CON: +250% HP, +100% DEF*Y
-AttributeAutoPlandesc"<General: 4 STR / 1 CON for balanced damage and survivability*~
-AttributeAutoPlandesc"aPet General: Prioritize STR, then CON, then AGI (Core Pets use basic attacks only; no SPI needed)*U
+AttributeAutoPlandesc"<General: 4 STR / 1 CON for balanced damage and survivability*¢
+AttributeAutoPlandesc"ÑPet Physical: Prioritize STR, then CON, then AGI (for pets that learned physical damage skills; also used by species without a plan)*n
+AttributeAutoPlandesc"QPet Magic: Prioritize SPI, then CON, then AGI (for pets with magic damage skills)*U
 AttributeAutoPlandesc"8Pojun: 4 STR / 1 CON for physical DPS with survivability*U
 AttributeAutoPlandesc"8Xuanxiao: 4 SPI / 1 CON for magic DPS with survivability*`
-AttributeAutoPlandesc"CDanxin: 2 SPI / 2 CON / 1 AGI for healing, survival, and turn order*s
-AttributeAutoPlan)desc"VZhufeng: 3 AGI / 1 CON / 1 STR to seize first strike with balanced survival and damage*E
+AttributeAutoPlandesc"CDanxin: 2 SPI / 2 CON / 1 AGI for healing, survival, and turn order*r
+AttributeAutoPlan)desc"UZhufeng: 2 AGI / 2 CON / 1 STR to seize first strike while keeping more survivability*E
 AttributeDimensionedesc"'Vitality: Increases max HP and Defense.*&
 AttributeDimensionename"Vitality*G
 AttributeDimensionfdesc")Spirit: Increases max MP and Spell Power.*$
@@ -1349,7 +1387,1829 @@ Sha Wujing*Ô
 story_body"ÖFor New Year visits Sha Wujing carries rice cakes, tea cakes and lucky lanterns wrapped in red paper on both ends of his pole, steady all the way.
 
 Asked if it's heavy, he laughs. "It's everyone's happiness in here. The farther I carry it, the lighter it gets!"*@
-CharacterAppearance+story_title"A Load of New Year's Gifts*o
+CharacterAppearance+story_title"A Load of New Year's Gifts*1
+CharacterAppearance,archive_name"
+Sun Wukong*ë
+CharacterAppearance,biography_summary"‰Iconic figure Sun Wukong from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Monkey King Sun Wukong with monkey ears, golden headband, phoenix crown + two long crimson-gold pheasant plumes, golden chainmail armor, tiger-skin waist skirt, crimson warrior cape, golden monkey tail, and straight red-gold Ruyi Jingu Bang staff.*ê
+CharacterAppearance,desc"qXianling 8-direction 2D skeletal appearance of Sun Wukong from Journey to the West (purely cosmetic, zero stats).*2
+CharacterAppearance,name"Xianling Sun Wukong*‹
+CharacterAppearance,
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Sun Wukong strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Sun Wukong smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*I
+CharacterAppearance,story_title"#Sun Wukong: First Stroll in Guiyuan*,
+CharacterAppearance-archive_name"Nezha*
+CharacterAppearance-biography_summary"√Iconic figure Nezha from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Young deity Nezha with twin round black hair buns tied with crimson ribbons, crimson-gold lotus belly-armor tunic, floating crimson Huntian Ling silk ribbon, golden Qiankun universal ring, and flaming Fire-Tipped Spear.*ã
+CharacterAppearance-desc"lXianling 8-direction 2D skeletal appearance of Nezha from Journey to the West (purely cosmetic, zero stats).*-
+CharacterAppearance-name"Xianling Nezha*“
+CharacterAppearance-
+story_body"¨Morning sunlight warms Guiyuan City's stone avenue as Nezha strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Nezha smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*D
+CharacterAppearance-story_title"Nezha: First Stroll in Guiyuan*6
+CharacterAppearance.archive_name"Tieshan Gongzhu*”
+CharacterAppearance.biography_summary"¶Iconic figure Tieshan Gongzhu from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Princess Iron Fan with regal gold-and-emerald phoenix crown, lush emerald-jade & crimson-gold embroidered princess war-gown, and giant iconic emerald banana-leaf fan (Bajiao Shan).*ï
+CharacterAppearance.desc"vXianling 8-direction 2D skeletal appearance of Tieshan Gongzhu from Journey to the West (purely cosmetic, zero stats).*7
+CharacterAppearance.name"Xianling Tieshan Gongzhu*Ê
+CharacterAppearance.
+story_body"¿Morning sunlight warms Guiyuan City's stone avenue as Tieshan Gongzhu strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Tieshan Gongzhu smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*N
+CharacterAppearance.story_title"(Tieshan Gongzhu: First Stroll in Guiyuan*1
+CharacterAppearance/archive_name"
+Erlangshen*ç
+CharacterAppearance/biography_summary"‡Iconic figure Erlangshen from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Celestial General Erlang Shen with unmistakable vertical golden third eye on forehead, silver-gold three-pointed phoenix war crown, gleaming moon-white & gold celestial armor, royal navy-gold cape, and iconic Three-Pointed Double-Edged Glaive.*ê
+CharacterAppearance/desc"qXianling 8-direction 2D skeletal appearance of Erlangshen from Journey to the West (purely cosmetic, zero stats).*2
+CharacterAppearance/name"Xianling Erlangshen*‹
+CharacterAppearance/
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Erlangshen strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Erlangshen smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*I
+CharacterAppearance/story_title"#Erlangshen: First Stroll in Guiyuan*1
+CharacterAppearance0archive_name"
+Sha Wujing*Ô
+CharacterAppearance0biography_summary"¬Iconic figure Sha Wujing from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Sha Wujing with bronze crescent brow circlet, neat dark-brown beard, giant string of smooth amber-gold prayer beads around neck, deep river-indigo & ochre traveling monk robe, and iconic Crescent Moon Spade Staff.*ê
+CharacterAppearance0desc"qXianling 8-direction 2D skeletal appearance of Sha Wujing from Journey to the West (purely cosmetic, zero stats).*2
+CharacterAppearance0name"Xianling Sha Wujing*‹
+CharacterAppearance0
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Sha Wujing strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Sha Wujing smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*I
+CharacterAppearance0story_title"#Sha Wujing: First Stroll in Guiyuan*0
+CharacterAppearance1archive_name"	Tang Seng*Ë
+CharacterAppearance1biography_summary"ªIconic figure Tang Seng from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Monk Tang Sanzang wearing ornate five-petal golden Pilu Buddhist crown, snow-white inner monk robe draped in vivid crimson-and-gold embroidered Kasaya robe, holding iconic golden Nine-Ringed Khakkhara staff.*è
+CharacterAppearance1desc"pXianling 8-direction 2D skeletal appearance of Tang Seng from Journey to the West (purely cosmetic, zero stats).*1
+CharacterAppearance1name"Xianling Tang Seng*⁄
+CharacterAppearance1
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Tang Seng strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Tang Seng smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearance1story_title""Tang Seng: First Stroll in Guiyuan*0
+CharacterAppearance2archive_name"	Zhu Bajie*„
+CharacterAppearance2biography_summary"∂Iconic figure Zhu Bajie from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Humanoid chibi Zhu Bajie with adorable rosy pig ears, cheerful chubby cheeks, classic black silk monk cap with gold trim, navy-black wide monk robe with red-gold sash, and iconic Nine-Toothed Iron Rake.*è
+CharacterAppearance2desc"pXianling 8-direction 2D skeletal appearance of Zhu Bajie from Journey to the West (purely cosmetic, zero stats).*1
+CharacterAppearance2name"Xianling Zhu Bajie*⁄
+CharacterAppearance2
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Zhu Bajie strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Zhu Bajie smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearance2story_title""Zhu Bajie: First Stroll in Guiyuan*0
+CharacterAppearance3archive_name"	Baigujing*·
+CharacterAppearance3biography_summary"¥Iconic figure Baigujing from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Lady White Bone with flowing silver-white hair, carved white-jade crown, striking obsidian-black, silver-white & deep-amethyst classical demoness gown, holding ornate carved white-jade bone-motif fan.*è
+CharacterAppearance3desc"pXianling 8-direction 2D skeletal appearance of Baigujing from Journey to the West (purely cosmetic, zero stats).*1
+CharacterAppearance3name"Xianling Baigujing*⁄
+CharacterAppearance3
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Baigujing strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Baigujing smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearance3story_title""Baigujing: First Stroll in Guiyuan*0
+CharacterAppearance4archive_name"	Yutu Jing*⁄
+CharacterAppearance4biography_summary"≠Iconic figure Yutu Jing from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Jade Rabbit Princess with tall fluffy white rabbit ears, exotic Tianzhu golden floral tiara, moon-white, peach-coral & gold exotic palace dance gown, holding gleaming Moon-Jade Medicine Pestle.*è
+CharacterAppearance4desc"pXianling 8-direction 2D skeletal appearance of Yutu Jing from Journey to the West (purely cosmetic, zero stats).*1
+CharacterAppearance4name"Xianling Yutu Jing*⁄
+CharacterAppearance4
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Yutu Jing strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Yutu Jing smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearance4story_title""Yutu Jing: First Stroll in Guiyuan*1
+CharacterAppearance5archive_name"
+Hong Haier*È
+CharacterAppearance5biography_summary"ºIconic figure Hong Haier from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Red Boy (Hong Haier) with spiky fiery crimson-tipped hair in topknot with golden flame rings, vermilion-red & gold flame-embroidered martial vest/dudou, fiery gold arm-ribbons, and flaming Fire-Tipped Spear.*ê
+CharacterAppearance5desc"qXianling 8-direction 2D skeletal appearance of Hong Haier from Journey to the West (purely cosmetic, zero stats).*2
+CharacterAppearance5name"Xianling Hong Haier*‹
+CharacterAppearance5
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Hong Haier strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Hong Haier smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*I
+CharacterAppearance5story_title"#Hong Haier: First Stroll in Guiyuan*.
+CharacterAppearance6archive_name"Guanyin*Ì
+CharacterAppearance6biography_summary"¿Iconic figure Guanyin from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Guanyin Bodhisattva in pure ivory-white lotus silk robe and flowing white hooded veil over golden tiara, gentle serene compassionate smile, holding white jade pure vase (Yujing Ping) with fresh green willow branch.*ç
+CharacterAppearance6desc"nXianling 8-direction 2D skeletal appearance of Guanyin from Journey to the West (purely cosmetic, zero stats).*/
+CharacterAppearance6name"Xianling Guanyin*÷
+CharacterAppearance6
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Guanyin strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Guanyin smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*F
+CharacterAppearance6story_title" Guanyin: First Stroll in Guiyuan*/
+CharacterAppearance7archive_name"Rulai Fo*ê
+CharacterAppearance7biography_summary"„Iconic figure Rulai Fo from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Tathagata Buddha (Rulai Fo) with iconic coiled indigo snail-shell hair and crown bump, radiant gentle golden-warm face, elongated earlobes, draped saffron-orange and imperial-gold kasaya patchwork robe, subtle warm golden circular halo behind head.*é
+CharacterAppearance7desc"oXianling 8-direction 2D skeletal appearance of Rulai Fo from Journey to the West (purely cosmetic, zero stats).*0
+CharacterAppearance7name"Xianling Rulai Fo*ÿ
+CharacterAppearance7
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Rulai Fo strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Rulai Fo smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*G
+CharacterAppearance7story_title"!Rulai Fo: First Stroll in Guiyuan*0
+CharacterAppearance8archive_name"	Bailongma*î
+CharacterAppearance8biography_summary"ÁIconic figure Bailongma from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: White Dragon Prince Ao Lie (Bailongma humanoid form) with flowing silver-white hair, cute gleaming twin pearl-white dragon horns, pearl-white and ice-azure dragon-scale prince armor, flowing water-blue sash, wielding crystal-silver White Dragon Spear.*è
+CharacterAppearance8desc"pXianling 8-direction 2D skeletal appearance of Bailongma from Journey to the West (purely cosmetic, zero stats).*1
+CharacterAppearance8name"Xianling Bailongma*⁄
+CharacterAppearance8
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Bailongma strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Bailongma smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearance8story_title""Bailongma: First Stroll in Guiyuan*0
+CharacterAppearance9archive_name"	Niumowang*ì
+CharacterAppearance9biography_summary"ÊIconic figure Niumowang from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Bull Demon King (Niumowang) with unmistakable large curved bronze ox horns, golden nose ring, bushy chestnut mane and beard, massive dark obsidian-iron and crimson-gold heavy demon-king armor, crimson cape, wielding giant dark-iron Mixed-Iron Cudgel.*è
+CharacterAppearance9desc"pXianling 8-direction 2D skeletal appearance of Niumowang from Journey to the West (purely cosmetic, zero stats).*1
+CharacterAppearance9name"Xianling Niumowang*⁄
+CharacterAppearance9
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Niumowang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Niumowang smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearance9story_title""Niumowang: First Stroll in Guiyuan*5
+CharacterAppearance:archive_name"Taibai Jinxing*õ
+CharacterAppearance:biography_summary"ÓIconic figure Taibai Jinxing from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Taibai Jinxing celestial elder with long snow-white beard and brows, antique-gold and ivory celestial court Daoist crown, cream-gold and sky-blue crane-embroidered celestial robes, holding white horsetail whisk (Fuchen) and golden imperial edict scroll.*î
+CharacterAppearance:desc"uXianling 8-direction 2D skeletal appearance of Taibai Jinxing from Journey to the West (purely cosmetic, zero stats).*6
+CharacterAppearance:name"Xianling Taibai Jinxing*‰
+CharacterAppearance:
+story_body"æMorning sunlight warms Guiyuan City's stone avenue as Taibai Jinxing strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Taibai Jinxing smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*M
+CharacterAppearance:story_title"'Taibai Jinxing: First Stroll in Guiyuan*3
+CharacterAppearance;archive_name"Yuhuang Dadi*õ
+CharacterAppearance;biography_summary"ÓIconic figure Yuhuang Dadi from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Jade Emperor (Yuhuang Dadi) wearing unmistakable imperial 12-string pearl flat mortarboard emperor crown (Mianguan), dignified neat dark beard, resplendent bright imperial yellow and gold nine-dragon ceremonial robes, holding jade imperial tablet (Yugui).*í
+CharacterAppearance;desc"sXianling 8-direction 2D skeletal appearance of Yuhuang Dadi from Journey to the West (purely cosmetic, zero stats).*4
+CharacterAppearance;name"Xianling Yuhuang Dadi*‡
+CharacterAppearance;
+story_body"∫Morning sunlight warms Guiyuan City's stone avenue as Yuhuang Dadi strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Yuhuang Dadi smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*K
+CharacterAppearance;story_title"%Yuhuang Dadi: First Stroll in Guiyuan*1
+CharacterAppearance<archive_name"
+Puti Zushi*ï
+CharacterAppearance<biography_summary"ËIconic figure Puti Zushi from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Grandmaster Subhuti (Puti Zushi) transcendent immortal sage with long flowing silver hair and wispy white beard, serene wise smile, rustic ivory-hemp and deep-indigo cloud-trimmed immortal robe with amber beads, holding ancient whisk and bamboo staff.*ê
+CharacterAppearance<desc"qXianling 8-direction 2D skeletal appearance of Puti Zushi from Journey to the West (purely cosmetic, zero stats).*2
+CharacterAppearance<name"Xianling Puti Zushi*‹
+CharacterAppearance<
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Puti Zushi strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Puti Zushi smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*I
+CharacterAppearance<story_title"#Puti Zushi: First Stroll in Guiyuan*6
+CharacterAppearance=archive_name"Taishang Laojun*÷
+CharacterAppearance=biography_summary"©Iconic figure Taishang Laojun from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Taoist Grand Elder Taishang Laojun with snow-white hair bun, jade hairpin, long white beard, ivory-and-celadon crane Daoist robe, holding silver horsetail whisk & golden purple-gourd.*ï
+CharacterAppearance=desc"vXianling 8-direction 2D skeletal appearance of Taishang Laojun from Journey to the West (purely cosmetic, zero stats).*7
+CharacterAppearance=name"Xianling Taishang Laojun*Ê
+CharacterAppearance=
+story_body"¿Morning sunlight warms Guiyuan City's stone avenue as Taishang Laojun strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Taishang Laojun smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*N
+CharacterAppearance=story_title"(Taishang Laojun: First Stroll in Guiyuan*8
+CharacterAppearance>archive_name"Wangmu Niangniang*∏
+CharacterAppearance>biography_summary"ãIconic figure Wangmu Niangniang from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Queen Mother of the West wearing golden-jade nine-phoenix diadem, imperial apricot-gold & emerald court robes, holding radiant flat-peach jade platter.*ó
+CharacterAppearance>desc"xXianling 8-direction 2D skeletal appearance of Wangmu Niangniang from Journey to the West (purely cosmetic, zero stats).*9
+CharacterAppearance>name"Xianling Wangmu Niangniang*Í
+CharacterAppearance>
+story_body"ƒMorning sunlight warms Guiyuan City's stone avenue as Wangmu Niangniang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Wangmu Niangniang smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*P
+CharacterAppearance>story_title"*Wangmu Niangniang: First Stroll in Guiyuan*6
+CharacterAppearance?archive_name"Zhenyuan Daxian*√
+CharacterAppearance?biography_summary"ñIconic figure Zhenyuan Daxian from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Earth Immortal Patriarch Zhenyuanzi with tall jade lotus crown, flowing silver-black beard, sage-green & gold cloud Daoist robe, holding carved ginseng-fruit whisk.*ï
+CharacterAppearance?desc"vXianling 8-direction 2D skeletal appearance of Zhenyuan Daxian from Journey to the West (purely cosmetic, zero stats).*7
+CharacterAppearance?name"Xianling Zhenyuan Daxian*Ê
+CharacterAppearance?
+story_body"¿Morning sunlight warms Guiyuan City's stone avenue as Zhenyuan Daxian strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Zhenyuan Daxian smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*N
+CharacterAppearance?story_title"(Zhenyuan Daxian: First Stroll in Guiyuan*5
+CharacterAppearance@archive_name"Tuota Tianwang*Ú
+CharacterAppearance@biography_summary"≈Iconic figure Tuota Tianwang from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Pagoda-Bearing Heavenly King Li Jing in gleaming gold-and-crimson heavenly general armor, neat beard; MAIN ICONIC WEAPON is his miniature glowing Seven-Tier Golden Linglong Pagoda (strictly NO spear, NO halberd).*î
+CharacterAppearance@desc"uXianling 8-direction 2D skeletal appearance of Tuota Tianwang from Journey to the West (purely cosmetic, zero stats).*6
+CharacterAppearance@name"Xianling Tuota Tianwang*‰
+CharacterAppearance@
+story_body"æMorning sunlight warms Guiyuan City's stone avenue as Tuota Tianwang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Tuota Tianwang smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*M
+CharacterAppearance@story_title"'Tuota Tianwang: First Stroll in Guiyuan*2
+CharacterAppearanceAarchive_name"Juling Shen*π
+CharacterAppearanceAbiography_summary"åIconic figure Juling Shen from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Mighty Heavenly Vanguard Julingshen with fierce red-cheeked face, bronze horned helm, heavy gold-crimson plate armor, wielding twin giant Xuanhua battle axes.*ë
+CharacterAppearanceAdesc"rXianling 8-direction 2D skeletal appearance of Juling Shen from Journey to the West (purely cosmetic, zero stats).*3
+CharacterAppearanceAname"Xianling Juling Shen*ﬁ
+CharacterAppearanceA
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Juling Shen strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Juling Shen smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*J
+CharacterAppearanceAstory_title"$Juling Shen: First Stroll in Guiyuan*7
+CharacterAppearanceBarchive_name"Donghai Longwang*Ω
+CharacterAppearanceBbiography_summary"êIconic figure Donghai Longwang from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: East Sea Dragon King Ao Guang with coral-jade dragon horns, royal sapphire-and-gold wave-embroidered dragon robe, holding glowing tide-control pearl scepter.*ñ
+CharacterAppearanceBdesc"wXianling 8-direction 2D skeletal appearance of Donghai Longwang from Journey to the West (purely cosmetic, zero stats).*8
+CharacterAppearanceBname"Xianling Donghai Longwang*Ë
+CharacterAppearanceB
+story_body"¬Morning sunlight warms Guiyuan City's stone avenue as Donghai Longwang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Donghai Longwang smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*O
+CharacterAppearanceBstory_title")Donghai Longwang: First Stroll in Guiyuan*2
+CharacterAppearanceCarchive_name"Yanluo Wang*∆
+CharacterAppearanceCbiography_summary"ôIconic figure Yanluo Wang from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: King Yama of the Underworld wearing tall obsidian-and-gold winged magistrate crown, fierce righteous eyes, black-vermilion dragon judge robe, holding Book of Life & Death.*ë
+CharacterAppearanceCdesc"rXianling 8-direction 2D skeletal appearance of Yanluo Wang from Journey to the West (purely cosmetic, zero stats).*3
+CharacterAppearanceCname"Xianling Yanluo Wang*ﬁ
+CharacterAppearanceC
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Yanluo Wang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Yanluo Wang smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*J
+CharacterAppearanceCstory_title"$Yanluo Wang: First Stroll in Guiyuan*.
+CharacterAppearanceDarchive_name"Chang E*π
+CharacterAppearanceDbiography_summary"åIconic figure Chang E from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Moon Goddess Chang'e with pearl crescent hair ornament, moon-white & pale-ice-blue silk celestial dress, floating jade ribbon, cradling tiny glowing moon lantern.*ç
+CharacterAppearanceDdesc"nXianling 8-direction 2D skeletal appearance of Chang E from Journey to the West (purely cosmetic, zero stats).*/
+CharacterAppearanceDname"Xianling Chang E*÷
+CharacterAppearanceD
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Chang E strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Chang E smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*F
+CharacterAppearanceDstory_title" Chang E: First Stroll in Guiyuan*-
+CharacterAppearanceEarchive_name"Zi Xia*∂
+CharacterAppearanceEbiography_summary"âIconic figure Zi Xia from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Zixia Fairy with high half-up dark hair and purple silk ribbons, violet-lavender & cream fitted martial fairy robe, wielding Ziqing spirit sword with gold bell.*å
+CharacterAppearanceEdesc"mXianling 8-direction 2D skeletal appearance of Zi Xia from Journey to the West (purely cosmetic, zero stats).*.
+CharacterAppearanceEname"Xianling Zi Xia*‘
+CharacterAppearanceE
+story_body"ÆMorning sunlight warms Guiyuan City's stone avenue as Zi Xia strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Zi Xia smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*E
+CharacterAppearanceEstory_title"Zi Xia: First Stroll in Guiyuan*6
+CharacterAppearanceFarchive_name"Nverguo Guowang*æ
+CharacterAppearanceFbiography_summary"ëIconic figure Nverguo Guowang from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Queen of the Women's Kingdom wearing delicate gold phoenix crown with pearl drops, vermilion-and-ivory embroidered imperial gown, holding jade phoenix scepter.*ï
+CharacterAppearanceFdesc"vXianling 8-direction 2D skeletal appearance of Nverguo Guowang from Journey to the West (purely cosmetic, zero stats).*7
+CharacterAppearanceFname"Xianling Nverguo Guowang*Ê
+CharacterAppearanceF
+story_body"¿Morning sunlight warms Guiyuan City's stone avenue as Nverguo Guowang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Nverguo Guowang smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*N
+CharacterAppearanceFstory_title"(Nverguo Guowang: First Stroll in Guiyuan*5
+CharacterAppearanceGarchive_name"Jinjiao Dawang*≥
+CharacterAppearanceGbiography_summary"ÜIconic figure Jinjiao Dawang from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Golden Horn Demon King with twin gleaming curved gold demon horns, burnished gold-and-crimson battle armor, holding Seven-Star Sword & crimson gourd.*î
+CharacterAppearanceGdesc"uXianling 8-direction 2D skeletal appearance of Jinjiao Dawang from Journey to the West (purely cosmetic, zero stats).*6
+CharacterAppearanceGname"Xianling Jinjiao Dawang*‰
+CharacterAppearanceG
+story_body"æMorning sunlight warms Guiyuan City's stone avenue as Jinjiao Dawang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Jinjiao Dawang smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*M
+CharacterAppearanceGstory_title"'Jinjiao Dawang: First Stroll in Guiyuan*5
+CharacterAppearanceHarchive_name"Yinjiao Dawang*¶
+CharacterAppearanceHbiography_summary"˘Iconic figure Yinjiao Dawang from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Silver Horn Demon King with twin curved silver demon horns, frost-silver & deep-blue scaled battle armor, holding Purple-Gold Red Gourd.*î
+CharacterAppearanceHdesc"uXianling 8-direction 2D skeletal appearance of Yinjiao Dawang from Journey to the West (purely cosmetic, zero stats).*6
+CharacterAppearanceHname"Xianling Yinjiao Dawang*‰
+CharacterAppearanceH
+story_body"æMorning sunlight warms Guiyuan City's stone avenue as Yinjiao Dawang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Yinjiao Dawang smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*M
+CharacterAppearanceHstory_title"'Yinjiao Dawang: First Stroll in Guiyuan*5
+CharacterAppearanceIarchive_name"Huangfeng Guai*≤
+CharacterAppearanceIbiography_summary"ÖIconic figure Huangfeng Guai from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Yellow Wind Demon with tawny golden-furred ears & fierce amber eyes, ochre-gold & bronze desert leather armor, wielding three-pronged steel trident.*î
+CharacterAppearanceIdesc"uXianling 8-direction 2D skeletal appearance of Huangfeng Guai from Journey to the West (purely cosmetic, zero stats).*6
+CharacterAppearanceIname"Xianling Huangfeng Guai*‰
+CharacterAppearanceI
+story_body"æMorning sunlight warms Guiyuan City's stone avenue as Huangfeng Guai strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Huangfeng Guai smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*M
+CharacterAppearanceIstory_title"'Huangfeng Guai: First Stroll in Guiyuan*4
+CharacterAppearanceJarchive_name"Heixiong Jing*∑
+CharacterAppearanceJbiography_summary"äIconic figure Heixiong Jing from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Black Bear Spirit with round furry black bear ears, burly obsidian-black & antique-gold mountain warrior armor, wielding heavy black-iron Yingqiang spear.*ì
+CharacterAppearanceJdesc"tXianling 8-direction 2D skeletal appearance of Heixiong Jing from Journey to the West (purely cosmetic, zero stats).*5
+CharacterAppearanceJname"Xianling Heixiong Jing*‚
+CharacterAppearanceJ
+story_body"ºMorning sunlight warms Guiyuan City's stone avenue as Heixiong Jing strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Heixiong Jing smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*L
+CharacterAppearanceJstory_title"&Heixiong Jing: First Stroll in Guiyuan*2
+CharacterAppearanceKarchive_name"Liuer Mihou*™
+CharacterAppearanceKbiography_summary"˝Iconic figure Liuer Mihou from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Six-Eared Macaque with distinctive six glowing monkey ears, dark-charcoal & crimson-gold dark mirror monkey armor, wielding Suixin iron cudgel.*ë
+CharacterAppearanceKdesc"rXianling 8-direction 2D skeletal appearance of Liuer Mihou from Journey to the West (purely cosmetic, zero stats).*3
+CharacterAppearanceKname"Xianling Liuer Mihou*ﬁ
+CharacterAppearanceK
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Liuer Mihou strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Liuer Mihou smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*J
+CharacterAppearanceKstory_title"$Liuer Mihou: First Stroll in Guiyuan*3
+CharacterAppearanceLarchive_name"Dpeng Jinchi*¥
+CharacterAppearanceLbiography_summary"áIconic figure Dpeng Jinchi from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Golden-Winged Great Peng wearing sharp golden-feathered hawk crown, radiant gold-and-obsidian winged war armor, wielding curved golden fangtian halberd.*í
+CharacterAppearanceLdesc"sXianling 8-direction 2D skeletal appearance of Dpeng Jinchi from Journey to the West (purely cosmetic, zero stats).*4
+CharacterAppearanceLname"Xianling Dpeng Jinchi*‡
+CharacterAppearanceL
+story_body"∫Morning sunlight warms Guiyuan City's stone avenue as Dpeng Jinchi strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Dpeng Jinchi smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*K
+CharacterAppearanceLstory_title"%Dpeng Jinchi: First Stroll in Guiyuan*3
+CharacterAppearanceMarchive_name"Qingshi Wang*ò
+CharacterAppearanceMbiography_summary"ÎIconic figure Qingshi Wang from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Azure Lion King with majestic teal-blue lion mane & ears, cyan-gold heavy beast armor, wielding massive broad iron scimitar.*í
+CharacterAppearanceMdesc"sXianling 8-direction 2D skeletal appearance of Qingshi Wang from Journey to the West (purely cosmetic, zero stats).*4
+CharacterAppearanceMname"Xianling Qingshi Wang*‡
+CharacterAppearanceM
+story_body"∫Morning sunlight warms Guiyuan City's stone avenue as Qingshi Wang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Qingshi Wang smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*K
+CharacterAppearanceMstory_title"%Qingshi Wang: First Stroll in Guiyuan*4
+CharacterAppearanceNarchive_name"Baixiang Wang*†
+CharacterAppearanceNbiography_summary"ÛIconic figure Baixiang Wang from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: White Elephant King wearing ivory tusk-crest battle crown, pearl-white & bronze heavy plate armor, wielding long steel-tipped pike.*ì
+CharacterAppearanceNdesc"tXianling 8-direction 2D skeletal appearance of Baixiang Wang from Journey to the West (purely cosmetic, zero stats).*5
+CharacterAppearanceNname"Xianling Baixiang Wang*‚
+CharacterAppearanceN
+story_body"ºMorning sunlight warms Guiyuan City's stone avenue as Baixiang Wang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Baixiang Wang smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*L
+CharacterAppearanceNstory_title"&Baixiang Wang: First Stroll in Guiyuan*5
+CharacterAppearanceOarchive_name"Huangmei Laofo*±
+CharacterAppearanceObiography_summary"ÑIconic figure Huangmei Laofo from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Yellow-Browed Demon Monk with thick iconic golden-yellow eyebrows, saffron-gold brocade robe, wielding short wolf-tooth iron mace & golden cymbals.*î
+CharacterAppearanceOdesc"uXianling 8-direction 2D skeletal appearance of Huangmei Laofo from Journey to the West (purely cosmetic, zero stats).*6
+CharacterAppearanceOname"Xianling Huangmei Laofo*‰
+CharacterAppearanceO
+story_body"æMorning sunlight warms Guiyuan City's stone avenue as Huangmei Laofo strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Huangmei Laofo smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*M
+CharacterAppearanceOstory_title"'Huangmei Laofo: First Stroll in Guiyuan*3
+CharacterAppearanceParchive_name"Baoyan Mojun*ß
+CharacterAppearancePbiography_summary"˙Iconic figure Baoyan Mojun from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Hundred-Eyed Daoist Master with dark-purple gold-eye patterned Daoist crown & deep-violet robe, wielding glowing golden-eye talisman sword.*í
+CharacterAppearancePdesc"sXianling 8-direction 2D skeletal appearance of Baoyan Mojun from Journey to the West (purely cosmetic, zero stats).*4
+CharacterAppearancePname"Xianling Baoyan Mojun*‡
+CharacterAppearanceP
+story_body"∫Morning sunlight warms Guiyuan City's stone avenue as Baoyan Mojun strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Baoyan Mojun smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*K
+CharacterAppearancePstory_title"%Baoyan Mojun: First Stroll in Guiyuan*2
+CharacterAppearanceQarchive_name"Zhizhu Jing*µ
+CharacterAppearanceQbiography_summary"àIconic figure Zhizhu Jing from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Spider Demoness with plum-purple & silver cobweb hairpin, fitted magenta-violet & black-lace martial tunic, wielding twin glowing silver silk-web ribbons.*ë
+CharacterAppearanceQdesc"rXianling 8-direction 2D skeletal appearance of Zhizhu Jing from Journey to the West (purely cosmetic, zero stats).*3
+CharacterAppearanceQname"Xianling Zhizhu Jing*ﬁ
+CharacterAppearanceQ
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Zhizhu Jing strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Zhizhu Jing smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*J
+CharacterAppearanceQstory_title"$Zhizhu Jing: First Stroll in Guiyuan*1
+CharacterAppearanceRarchive_name"
+Xiezi Jing*≠
+CharacterAppearanceRbiography_summary"ÄIconic figure Xiezi Jing from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Scorpion Demoness with curved bronze-gold scorpion-tail hairpin, crimson-black & gold fitted warrior dress, wielding forked steel scorpion trident.*ê
+CharacterAppearanceRdesc"qXianling 8-direction 2D skeletal appearance of Xiezi Jing from Journey to the West (purely cosmetic, zero stats).*2
+CharacterAppearanceRname"Xianling Xiezi Jing*‹
+CharacterAppearanceR
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Xiezi Jing strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Xiezi Jing smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*I
+CharacterAppearanceRstory_title"#Xiezi Jing: First Stroll in Guiyuan*2
+CharacterAppearanceSarchive_name"Laoshu Jing*´
+CharacterAppearanceSbiography_summary"˛Iconic figure Laoshu Jing from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: White-Furred Mouse Demoness with cute snow-white mouse ears, ivory-pink & crimson fitted floral martial tunic, wielding twin short steel sabers.*ë
+CharacterAppearanceSdesc"rXianling 8-direction 2D skeletal appearance of Laoshu Jing from Journey to the West (purely cosmetic, zero stats).*3
+CharacterAppearanceSname"Xianling Laoshu Jing*ﬁ
+CharacterAppearanceS
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Laoshu Jing strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Laoshu Jing smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*J
+CharacterAppearanceSstory_title"$Laoshu Jing: First Stroll in Guiyuan*1
+CharacterAppearanceTarchive_name"
+Kui Mulang*ß
+CharacterAppearanceTbiography_summary"˙Iconic figure Kui Mulang from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Yellow Robe Demon / Kui Mulang with silver wolf-crest helmet, saffron-yellow & dark-steel star-general armor, wielding curved steel scimitar.*ê
+CharacterAppearanceTdesc"qXianling 8-direction 2D skeletal appearance of Kui Mulang from Journey to the West (purely cosmetic, zero stats).*2
+CharacterAppearanceTname"Xianling Kui Mulang*‹
+CharacterAppearanceT
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Kui Mulang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Kui Mulang smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*I
+CharacterAppearanceTstory_title"#Kui Mulang: First Stroll in Guiyuan*3
+CharacterAppearanceUarchive_name"Jiutou Chong*û
+CharacterAppearanceUbiography_summary"ÒIconic figure Jiutou Chong from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Nine-Headed Demon Prince with ornate emerald-feather crown, dark-teal & gold scaled aqua-armor, wielding moon-crescent iron spade.*í
+CharacterAppearanceUdesc"sXianling 8-direction 2D skeletal appearance of Jiutou Chong from Journey to the West (purely cosmetic, zero stats).*4
+CharacterAppearanceUname"Xianling Jiutou Chong*‡
+CharacterAppearanceU
+story_body"∫Morning sunlight warms Guiyuan City's stone avenue as Jiutou Chong strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Jiutou Chong smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*K
+CharacterAppearanceUstory_title"%Jiutou Chong: First Stroll in Guiyuan*0
+CharacterAppearanceVarchive_name"	Dujiao Si*µ
+CharacterAppearanceVbiography_summary"àIconic figure Dujiao Si from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Rhinoceros King with prominent curved silver-bronze single horn on brow, dark-slate & bronze heavy armor, wielding iron spear & gleaming Diamond Snare ring.*è
+CharacterAppearanceVdesc"pXianling 8-direction 2D skeletal appearance of Dujiao Si from Journey to the West (purely cosmetic, zero stats).*1
+CharacterAppearanceVname"Xianling Dujiao Si*⁄
+CharacterAppearanceV
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Dujiao Si strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Dujiao Si smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearanceVstory_title""Dujiao Si: First Stroll in Guiyuan*5
+CharacterAppearanceWarchive_name"Linggan Dawang*¶
+CharacterAppearanceWbiography_summary"˘Iconic figure Linggan Dawang from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Goldfish Demon King with bright vermilion-gold fin crest & koi-scale armor, sapphire-red river cloak, wielding nine-petal copper hammer.*î
+CharacterAppearanceWdesc"uXianling 8-direction 2D skeletal appearance of Linggan Dawang from Journey to the West (purely cosmetic, zero stats).*6
+CharacterAppearanceWname"Xianling Linggan Dawang*‰
+CharacterAppearanceW
+story_body"æMorning sunlight warms Guiyuan City's stone avenue as Linggan Dawang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Linggan Dawang smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*M
+CharacterAppearanceWstory_title"'Linggan Dawang: First Stroll in Guiyuan*2
+CharacterAppearanceXarchive_name"Huli Daxian*Ø
+CharacterAppearanceXbiography_summary"ÇIconic figure Huli Daxian from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Tiger-Power Immortal with striped golden tiger ears & amber Daoist crown, yellow-brown tiger-stripe Daoist battle robe, holding ritual bronze sword.*ë
+CharacterAppearanceXdesc"rXianling 8-direction 2D skeletal appearance of Huli Daxian from Journey to the West (purely cosmetic, zero stats).*3
+CharacterAppearanceXname"Xianling Huli Daxian*ﬁ
+CharacterAppearanceX
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Huli Daxian strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Huli Daxian smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*J
+CharacterAppearanceXstory_title"$Huli Daxian: First Stroll in Guiyuan*2
+CharacterAppearanceYarchive_name"Luli Daxian*è
+CharacterAppearanceYbiography_summary"‚Iconic figure Luli Daxian from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Deer-Power Immortal with graceful branching jade antlers, emerald-and-ivory cloud Daoist robe, holding silver whisk.*ë
+CharacterAppearanceYdesc"rXianling 8-direction 2D skeletal appearance of Luli Daxian from Journey to the West (purely cosmetic, zero stats).*3
+CharacterAppearanceYname"Xianling Luli Daxian*ﬁ
+CharacterAppearanceY
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Luli Daxian strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Luli Daxian smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*J
+CharacterAppearanceYstory_title"$Luli Daxian: First Stroll in Guiyuan*4
+CharacterAppearanceZarchive_name"Yangli Daxian*ô
+CharacterAppearanceZbiography_summary"ÏIconic figure Yangli Daxian from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Ram-Power Immortal with curled ivory ram horns, cool-white & slate-blue frost Daoist robe, holding bronze ritual bell-staff.*ì
+CharacterAppearanceZdesc"tXianling 8-direction 2D skeletal appearance of Yangli Daxian from Journey to the West (purely cosmetic, zero stats).*5
+CharacterAppearanceZname"Xianling Yangli Daxian*‚
+CharacterAppearanceZ
+story_body"ºMorning sunlight warms Guiyuan City's stone avenue as Yangli Daxian strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Yangli Daxian smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*L
+CharacterAppearanceZstory_title"&Yangli Daxian: First Stroll in Guiyuan*.
+CharacterAppearance[archive_name"Mile Fo*Æ
+CharacterAppearance[biography_summary"ÅIconic figure Mile Fo from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Laughing Maitreya Buddha with joyful beaming smile, big earlobes, warm saffron-gold & crimson monastic robe, carrying iconic round cloth treasure sack.*ç
+CharacterAppearance[desc"nXianling 8-direction 2D skeletal appearance of Mile Fo from Journey to the West (purely cosmetic, zero stats).*/
+CharacterAppearance[name"Xianling Mile Fo*÷
+CharacterAppearance[
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Mile Fo strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Mile Fo smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*F
+CharacterAppearance[story_title" Mile Fo: First Stroll in Guiyuan*3
+CharacterAppearance\archive_name"Deng Chanyue*¨
+CharacterAppearance\biography_summary"ˇIconic figure Deng Chanyue from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Manjushri Bodhisattva wearing five-peak golden lotus crown, radiant gold-and-sapphire flowing celestials, holding glowing Wisdom Treasure Sword.*í
+CharacterAppearance\desc"sXianling 8-direction 2D skeletal appearance of Deng Chanyue from Journey to the West (purely cosmetic, zero stats).*4
+CharacterAppearance\name"Xianling Deng Chanyue*‡
+CharacterAppearance\
+story_body"∫Morning sunlight warms Guiyuan City's stone avenue as Deng Chanyue strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Deng Chanyue smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*K
+CharacterAppearance\story_title"%Deng Chanyue: First Stroll in Guiyuan*2
+CharacterAppearance]archive_name"Puxian Pusa*•
+CharacterAppearance]biography_summary"¯Iconic figure Puxian Pusa from Journey to the West, crafted in luminous Xianling 8-direction 2D skeletal art: Samantabhadra Bodhisattva wearing jeweled lotus diadem, warm ivory-gold & lotus-pink celestial vestments, holding white jade ruyi scepter.*ë
+CharacterAppearance]desc"rXianling 8-direction 2D skeletal appearance of Puxian Pusa from Journey to the West (purely cosmetic, zero stats).*3
+CharacterAppearance]name"Xianling Puxian Pusa*ﬁ
+CharacterAppearance]
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Puxian Pusa strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Puxian Pusa smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*J
+CharacterAppearance]story_title"$Puxian Pusa: First Stroll in Guiyuan*4
+CharacterAppearance^archive_name"Taiyi Zhenren*£
+CharacterAppearance^biography_summary"ˆIconic figure Taiyi Zhenren from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Taiyi Zhenren jolly Kunlun immortal with round rosy smiling cheeks, neat dark topknot with golden lotus hairpin, warm ochre-gold and cinnabar-red cloud-trimmed Kunlun Daoist robe, golden gourd at waist, holding white whisk and Nine-Dragon Fire-Hood talisman.*ó
+CharacterAppearance^desc"xXianling 8-direction 2D skeletal appearance of Taiyi Zhenren from Investiture of the Gods (purely cosmetic, zero stats).*5
+CharacterAppearance^name"Xianling Taiyi Zhenren*‚
+CharacterAppearance^
+story_body"ºMorning sunlight warms Guiyuan City's stone avenue as Taiyi Zhenren strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Taiyi Zhenren smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*L
+CharacterAppearance^story_title"&Taiyi Zhenren: First Stroll in Guiyuan*1
+CharacterAppearance_archive_name"
+Jiang Ziya*å
+CharacterAppearance_biography_summary"ﬂIconic figure Jiang Ziya from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Jiang Ziya wise white-bearded prime minister of Zhou with tall indigo-gold Daoist scholar crown, royal-indigo and cream-gold prime minister robes, wielding golden Whip of Striking Gods (Dashen Bian) and unrolled golden Investiture Scroll.*î
+CharacterAppearance_desc"uXianling 8-direction 2D skeletal appearance of Jiang Ziya from Investiture of the Gods (purely cosmetic, zero stats).*2
+CharacterAppearance_name"Xianling Jiang Ziya*‹
+CharacterAppearance_
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Jiang Ziya strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Jiang Ziya smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*I
+CharacterAppearance_story_title"#Jiang Ziya: First Stroll in Guiyuan*.
+CharacterAppearance`archive_name"Su Daji*Å
+CharacterAppearance`biography_summary"‘Iconic figure Su Daji from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Su Daji enchanting nine-tailed fox queen beauty with ornate crimson-gold phoenix hairpins, subtle fluffy snow-white fox ears and lush white-blush fox tails curving behind, sumptuous crimson-scarlet and peach-gold Shang court gown.*ë
+CharacterAppearance`desc"rXianling 8-direction 2D skeletal appearance of Su Daji from Investiture of the Gods (purely cosmetic, zero stats).*/
+CharacterAppearance`name"Xianling Su Daji*÷
+CharacterAppearance`
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Su Daji strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Su Daji smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*F
+CharacterAppearance`story_title" Su Daji: First Stroll in Guiyuan*3
+CharacterAppearanceaarchive_name"Shen Gongbao*°
+CharacterAppearanceabiography_summary"ÙIconic figure Shen Gongbao from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Shen Gongbao cunning dark-robed rival Daoist with sly smirk, narrow golden eyes, jagged obsidian-and-gold leopard-motif crown, midnight-plum and charcoal-gold leopard-trimmed Daoist battle robes, holding luminous white Kaitian Pearl and bronze ritual sword.*ñ
+CharacterAppearanceadesc"wXianling 8-direction 2D skeletal appearance of Shen Gongbao from Investiture of the Gods (purely cosmetic, zero stats).*4
+CharacterAppearanceaname"Xianling Shen Gongbao*‡
+CharacterAppearancea
+story_body"∫Morning sunlight warms Guiyuan City's stone avenue as Shen Gongbao strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Shen Gongbao smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*K
+CharacterAppearanceastory_title"%Shen Gongbao: First Stroll in Guiyuan*0
+CharacterAppearancebarchive_name"	Leizhenzi*£
+CharacterAppearancebbiography_summary"ˆIconic figure Leizhenzi from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Leizhenzi iconic winged thunder demigod with spiky indigo hair, golden thunder circlet, huge sweeping dark-indigo and electric-gold feathered Wind-Thunder Wings spread behind back, bronze-gold and crimson warrior armor, wielding heavy golden Wind-Thunder Cudgel.*ì
+CharacterAppearancebdesc"tXianling 8-direction 2D skeletal appearance of Leizhenzi from Investiture of the Gods (purely cosmetic, zero stats).*1
+CharacterAppearancebname"Xianling Leizhenzi*⁄
+CharacterAppearanceb
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Leizhenzi strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Leizhenzi smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearancebstory_title""Leizhenzi: First Stroll in Guiyuan*0
+CharacterAppearancecarchive_name"	Wen Zhong*è
+CharacterAppearancecbiography_summary"‚Iconic figure Wen Zhong from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Grand Preceptor Wen Zhong with vertical golden third eye on forehead, stern silver-white beard, tall gold-winged Shang war crown, gleaming bronze-gold and deep-crimson heavy general armor, wielding twin bronze-gold Dragon-Coiled Battle Whips.*ì
+CharacterAppearancecdesc"tXianling 8-direction 2D skeletal appearance of Wen Zhong from Investiture of the Gods (purely cosmetic, zero stats).*1
+CharacterAppearancecname"Xianling Wen Zhong*⁄
+CharacterAppearancec
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Wen Zhong strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Wen Zhong smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearancecstory_title""Wen Zhong: First Stroll in Guiyuan*6
+CharacterAppearancedarchive_name"Yuanshi Tianzun*ã
+CharacterAppearancedbiography_summary"ﬁIconic figure Yuanshi Tianzun from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Yuanshi Tianzun Primordial Heavenly Sovereign with neat silver-white beard, towering radiant golden lotus Daoist crown, pure ivory-white and imperial-gold grand cloud-and-crane immortal robes, holding carved white-jade Ruyi Scepter.*ô
+CharacterAppearanceddesc"zXianling 8-direction 2D skeletal appearance of Yuanshi Tianzun from Investiture of the Gods (purely cosmetic, zero stats).*7
+CharacterAppearancedname"Xianling Yuanshi Tianzun*Ê
+CharacterAppearanced
+story_body"¿Morning sunlight warms Guiyuan City's stone avenue as Yuanshi Tianzun strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Yuanshi Tianzun smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*N
+CharacterAppearancedstory_title"(Yuanshi Tianzun: First Stroll in Guiyuan*7
+CharacterAppearanceearchive_name"Tongtian Jiaozhu*˝
+CharacterAppearanceebiography_summary"–Iconic figure Tongtian Jiaozhu from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Tongtian Jiaozhu proud gallant Sword Immortal Sovereign with flowing raven-black hair and sharp silver-gold sword-crest crown, regal deep-azure obsidian and gold sword-immortal robes, wielding gleaming Qingping Sword.*ö
+CharacterAppearanceedesc"{Xianling 8-direction 2D skeletal appearance of Tongtian Jiaozhu from Investiture of the Gods (purely cosmetic, zero stats).*8
+CharacterAppearanceename"Xianling Tongtian Jiaozhu*Ë
+CharacterAppearancee
+story_body"¬Morning sunlight warms Guiyuan City's stone avenue as Tongtian Jiaozhu strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Tongtian Jiaozhu smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*O
+CharacterAppearanceestory_title")Tongtian Jiaozhu: First Stroll in Guiyuan*,
+CharacterAppearancefarchive_name"Ji Fa*±
+CharacterAppearancefbiography_summary"ÑIconic figure Ji Fa from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: King Wu of Zhou Ji Fa wearing gleaming Zhou bronze-gold jade royal crown, ivory-and-crimson dragon sovereign armor, wielding imperial Zhou bronze sword.*è
+CharacterAppearancefdesc"pXianling 8-direction 2D skeletal appearance of Ji Fa from Investiture of the Gods (purely cosmetic, zero stats).*-
+CharacterAppearancefname"Xianling Ji Fa*“
+CharacterAppearancef
+story_body"¨Morning sunlight warms Guiyuan City's stone avenue as Ji Fa strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Ji Fa smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*D
+CharacterAppearancefstory_title"Ji Fa: First Stroll in Guiyuan*0
+CharacterAppearancegarchive_name"	Zhou Wang*«
+CharacterAppearancegbiography_summary"öIconic figure Zhou Wang from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: King Zhou of Shang wearing towering black-and-gold Shang royal crown, fierce arrogant eyes, crimson-obsidian & gold bronze tyrant armor, wielding heavy gilded broadsword.*ì
+CharacterAppearancegdesc"tXianling 8-direction 2D skeletal appearance of Zhou Wang from Investiture of the Gods (purely cosmetic, zero stats).*1
+CharacterAppearancegname"Xianling Zhou Wang*⁄
+CharacterAppearanceg
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Zhou Wang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Zhou Wang smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearancegstory_title""Zhou Wang: First Stroll in Guiyuan*2
+CharacterAppearanceharchive_name"Huang Feihu*±
+CharacterAppearancehbiography_summary"ÑIconic figure Huang Feihu from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Prince Wucheng Huang Feihu wearing golden-plumed general helm, vermilion-and-gold tiger-head heavy war armor, wielding Golden-Tipped Divine Spear.*ï
+CharacterAppearancehdesc"vXianling 8-direction 2D skeletal appearance of Huang Feihu from Investiture of the Gods (purely cosmetic, zero stats).*3
+CharacterAppearancehname"Xianling Huang Feihu*ﬁ
+CharacterAppearanceh
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Huang Feihu strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Huang Feihu smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*J
+CharacterAppearancehstory_title"$Huang Feihu: First Stroll in Guiyuan*4
+CharacterAppearanceiarchive_name"Huang Tianhua* 
+CharacterAppearanceibiography_summary"ùIconic figure Huang Tianhua from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Young General Huang Tianhua wearing two-feather silver-gold martial headband, bright azure-and-silver war tunic, wielding twin silver-ringed hammers & fire-dragon darts.*ó
+CharacterAppearanceidesc"xXianling 8-direction 2D skeletal appearance of Huang Tianhua from Investiture of the Gods (purely cosmetic, zero stats).*5
+CharacterAppearanceiname"Xianling Huang Tianhua*‚
+CharacterAppearancei
+story_body"ºMorning sunlight warms Guiyuan City's stone avenue as Huang Tianhua strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Huang Tianhua smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*L
+CharacterAppearanceistory_title"&Huang Tianhua: First Stroll in Guiyuan*1
+CharacterAppearancejarchive_name"
+Tu Xingsun*∑
+CharacterAppearancejbiography_summary"äIconic figure Tu Xingsun from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Earth-Burrower Tu Xingsun with compact agile grin, bronze-ochre leather subterranean armor & headband, holding golden Immortal-Binding Rope & iron staff.*î
+CharacterAppearancejdesc"uXianling 8-direction 2D skeletal appearance of Tu Xingsun from Investiture of the Gods (purely cosmetic, zero stats).*2
+CharacterAppearancejname"Xianling Tu Xingsun*‹
+CharacterAppearancej
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Tu Xingsun strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Tu Xingsun smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*I
+CharacterAppearancejstory_title"#Tu Xingsun: First Stroll in Guiyuan*2
+CharacterAppearancekarchive_name"Deng Chanyu*¬
+CharacterAppearancekbiography_summary"ïIconic figure Deng Chanyu from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Heroine General Deng Chanyu with crisp crimson-gold martial hair bun, rose-red & gold fitted female battle armor, wielding twin sabers & glowing Five-Color Stones.*ï
+CharacterAppearancekdesc"vXianling 8-direction 2D skeletal appearance of Deng Chanyu from Investiture of the Gods (purely cosmetic, zero stats).*3
+CharacterAppearancekname"Xianling Deng Chanyu*ﬁ
+CharacterAppearancek
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Deng Chanyu strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Deng Chanyu smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*J
+CharacterAppearancekstory_title"$Deng Chanyu: First Stroll in Guiyuan*5
+CharacterAppearancelarchive_name"Longji Gongzhu*∂
+CharacterAppearancelbiography_summary"âIconic figure Longji Gongzhu from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Princess Longji wearing pearl-and-sapphire celestial phoenix crown, azure-white water-patterned martial dress, wielding twin Luan-Fei spirit swords.*ò
+CharacterAppearanceldesc"yXianling 8-direction 2D skeletal appearance of Longji Gongzhu from Investiture of the Gods (purely cosmetic, zero stats).*6
+CharacterAppearancelname"Xianling Longji Gongzhu*‰
+CharacterAppearancel
+story_body"æMorning sunlight warms Guiyuan City's stone avenue as Longji Gongzhu strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Longji Gongzhu smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*M
+CharacterAppearancelstory_title"'Longji Gongzhu: First Stroll in Guiyuan*/
+CharacterAppearancemarchive_name"Yun Xiao*¥
+CharacterAppearancembiography_summary"áIconic figure Yun Xiao from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Immortal Yunxiao wearing serene gold-cloud hairpin, sky-blue & ivory Daoist celestial gown, holding radiant Golden Dou (Hunyuan Jindou) treasure vessel.*í
+CharacterAppearancemdesc"sXianling 8-direction 2D skeletal appearance of Yun Xiao from Investiture of the Gods (purely cosmetic, zero stats).*0
+CharacterAppearancemname"Xianling Yun Xiao*ÿ
+CharacterAppearancem
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Yun Xiao strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Yun Xiao smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*G
+CharacterAppearancemstory_title"!Yun Xiao: First Stroll in Guiyuan*1
+CharacterAppearancenarchive_name"
+Qiong Xiao*ú
+CharacterAppearancenbiography_summary"ÔIconic figure Qiong Xiao from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Immortal Qiongxiao wearing coral-gold phoenix pin, warm peach-and-gold martial Daoist tunic, wielding glowing Golden Scissors.*î
+CharacterAppearancendesc"uXianling 8-direction 2D skeletal appearance of Qiong Xiao from Investiture of the Gods (purely cosmetic, zero stats).*2
+CharacterAppearancenname"Xianling Qiong Xiao*‹
+CharacterAppearancen
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Qiong Xiao strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Qiong Xiao smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*I
+CharacterAppearancenstory_title"#Qiong Xiao: First Stroll in Guiyuan*.
+CharacterAppearanceoarchive_name"Bi Xiao*¢
+CharacterAppearanceobiography_summary"ıIconic figure Bi Xiao from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Immortal Bixiao wearing emerald-jade ribbon bun, spirited emerald-green & white Daoist martial dress, wielding twin jade spirit swords.*ë
+CharacterAppearanceodesc"rXianling 8-direction 2D skeletal appearance of Bi Xiao from Investiture of the Gods (purely cosmetic, zero stats).*/
+CharacterAppearanceoname"Xianling Bi Xiao*÷
+CharacterAppearanceo
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Bi Xiao strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Bi Xiao smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*F
+CharacterAppearanceostory_title" Bi Xiao: First Stroll in Guiyuan*4
+CharacterAppearanceparchive_name"Zhao Gongming* 
+CharacterAppearancepbiography_summary"ùIconic figure Zhao Gongming from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Wealth God Zhao Gongming with dignified dark beard, black-and-gold iron celestial crown, imperial-gold & black dragon armor, wielding steel whip & glowing Dinghai Pearl.*ó
+CharacterAppearancepdesc"xXianling 8-direction 2D skeletal appearance of Zhao Gongming from Investiture of the Gods (purely cosmetic, zero stats).*5
+CharacterAppearancepname"Xianling Zhao Gongming*‚
+CharacterAppearancep
+story_body"ºMorning sunlight warms Guiyuan City's stone avenue as Zhao Gongming strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Zhao Gongming smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*L
+CharacterAppearancepstory_title"&Zhao Gongming: First Stroll in Guiyuan*5
+CharacterAppearanceqarchive_name"Randeng Daoren*•
+CharacterAppearanceqbiography_summary"¯Iconic figure Randeng Daoren from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Immortal Randeng with serene elder sage beard, warm bronze-gold Daoist crown & ochre-ivory robe, holding glowing Spirit Glass Lamp.*ò
+CharacterAppearanceqdesc"yXianling 8-direction 2D skeletal appearance of Randeng Daoren from Investiture of the Gods (purely cosmetic, zero stats).*6
+CharacterAppearanceqname"Xianling Randeng Daoren*‰
+CharacterAppearanceq
+story_body"æMorning sunlight warms Guiyuan City's stone avenue as Randeng Daoren strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Randeng Daoren smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*M
+CharacterAppearanceqstory_title"'Randeng Daoren: First Stroll in Guiyuan*3
+CharacterAppearancerarchive_name"Guangchengzi*≤
+CharacterAppearancerbiography_summary"ÖIconic figure Guangchengzi from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Immortal Guangchengzi wearing tall jade Daoist lotus crown, celadon-and-gold Kunlun vestments, holding glowing Sky-Overturning Seal (Fantian Yin).*ñ
+CharacterAppearancerdesc"wXianling 8-direction 2D skeletal appearance of Guangchengzi from Investiture of the Gods (purely cosmetic, zero stats).*4
+CharacterAppearancername"Xianling Guangchengzi*‡
+CharacterAppearancer
+story_body"∫Morning sunlight warms Guiyuan City's stone avenue as Guangchengzi strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Guangchengzi smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*K
+CharacterAppearancerstory_title"%Guangchengzi: First Stroll in Guiyuan*0
+CharacterAppearancesarchive_name"	Chijingzi*¢
+CharacterAppearancesbiography_summary"ıIconic figure Chijingzi from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Immortal Chijingzi wearing cinnabar-gold flame crown, vermilion-and-ivory Kunlun Daoist robe, holding Yin-Yang Mirror & spirit sword.*ì
+CharacterAppearancesdesc"tXianling 8-direction 2D skeletal appearance of Chijingzi from Investiture of the Gods (purely cosmetic, zero stats).*1
+CharacterAppearancesname"Xianling Chijingzi*⁄
+CharacterAppearances
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Chijingzi strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Chijingzi smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearancesstory_title""Chijingzi: First Stroll in Guiyuan*5
+CharacterAppearancetarchive_name"Yuding Zhenren*ß
+CharacterAppearancetbiography_summary"˙Iconic figure Yuding Zhenren from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Immortal Yuding wearing pure white-jade lotus crown, refined sage-white & teal Kunlun robe, wielding legendary Zhanxian spirit sword.*ò
+CharacterAppearancetdesc"yXianling 8-direction 2D skeletal appearance of Yuding Zhenren from Investiture of the Gods (purely cosmetic, zero stats).*6
+CharacterAppearancetname"Xianling Yuding Zhenren*‰
+CharacterAppearancet
+story_body"æMorning sunlight warms Guiyuan City's stone avenue as Yuding Zhenren strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Yuding Zhenren smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*M
+CharacterAppearancetstory_title"'Yuding Zhenren: First Stroll in Guiyuan*6
+CharacterAppearanceuarchive_name"Daoxing Tianzun*†
+CharacterAppearanceubiography_summary"ÛIconic figure Daoxing Tianzun from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Immortal Daoxing with calm silver-streaked beard, antique-jade & gold Kunlun Daoist robe, holding bronze Daoist seal & whisk.*ô
+CharacterAppearanceudesc"zXianling 8-direction 2D skeletal appearance of Daoxing Tianzun from Investiture of the Gods (purely cosmetic, zero stats).*7
+CharacterAppearanceuname"Xianling Daoxing Tianzun*Ê
+CharacterAppearanceu
+story_body"¿Morning sunlight warms Guiyuan City's stone avenue as Daoxing Tianzun strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Daoxing Tianzun smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*N
+CharacterAppearanceustory_title"(Daoxing Tianzun: First Stroll in Guiyuan*5
+CharacterAppearancevarchive_name"Juxian Zhenren*£
+CharacterAppearancevbiography_summary"ˆIconic figure Juxian Zhenren from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Immortal Juliu Sun with warm smiling elder expression, warm amber-gold Daoist tunic, holding coiled golden Immortal-Binding Rope.*ò
+CharacterAppearancevdesc"yXianling 8-direction 2D skeletal appearance of Juxian Zhenren from Investiture of the Gods (purely cosmetic, zero stats).*6
+CharacterAppearancevname"Xianling Juxian Zhenren*‰
+CharacterAppearancev
+story_body"æMorning sunlight warms Guiyuan City's stone avenue as Juxian Zhenren strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Juxian Zhenren smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*M
+CharacterAppearancevstory_title"'Juxian Zhenren: First Stroll in Guiyuan*1
+CharacterAppearancewarchive_name"
+Yunzhongzi*†
+CharacterAppearancewbiography_summary"ÛIconic figure Yunzhongzi from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Immortal Yunzhongzi wearing pine-jade hair crown, cloud-white & forest-green Daoist robe, holding carved peachwood exorcism sword.*î
+CharacterAppearancewdesc"uXianling 8-direction 2D skeletal appearance of Yunzhongzi from Investiture of the Gods (purely cosmetic, zero stats).*2
+CharacterAppearancewname"Xianling Yunzhongzi*‹
+CharacterAppearancew
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Yunzhongzi strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Yunzhongzi smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*I
+CharacterAppearancewstory_title"#Yunzhongzi: First Stroll in Guiyuan*2
+CharacterAppearancexarchive_name"Luya Daoren*∫
+CharacterAppearancexbiography_summary"çIconic figure Luya Daoren from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Mysterious Immortal Luya with unbound flowing dark hair under simple crimson band, fiery red-and-gold cloak, holding iconic white-jade Flying Dagger Gourd.*ï
+CharacterAppearancexdesc"vXianling 8-direction 2D skeletal appearance of Luya Daoren from Investiture of the Gods (purely cosmetic, zero stats).*3
+CharacterAppearancexname"Xianling Luya Daoren*ﬁ
+CharacterAppearancex
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Luya Daoren strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Luya Daoren smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*J
+CharacterAppearancexstory_title"$Luya Daoren: First Stroll in Guiyuan*4
+CharacterAppearanceyarchive_name"Nanjixianweng*…
+CharacterAppearanceybiography_summary"úIconic figure Nanjixianweng from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Old Man of the South Pole with iconic high domed longevity forehead & joyful snow-white beard, peach-red & gold longevity robe, holding gnarled dragon-head peach staff.*ó
+CharacterAppearanceydesc"xXianling 8-direction 2D skeletal appearance of Nanjixianweng from Investiture of the Gods (purely cosmetic, zero stats).*5
+CharacterAppearanceyname"Xianling Nanjixianweng*‚
+CharacterAppearancey
+story_body"ºMorning sunlight warms Guiyuan City's stone avenue as Nanjixianweng strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Nanjixianweng smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*L
+CharacterAppearanceystory_title"&Nanjixianweng: First Stroll in Guiyuan*4
+CharacterAppearancezarchive_name"Duobao Daoren*Ø
+CharacterAppearancezbiography_summary"ÇIconic figure Duobao Daoren from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Immortal Duobao wearing ornate multi-gem golden Daoist crown, royal-crimson & gold Jei-sect robe, holding radiant multi-treasure pagoda blade.*ó
+CharacterAppearancezdesc"xXianling 8-direction 2D skeletal appearance of Duobao Daoren from Investiture of the Gods (purely cosmetic, zero stats).*5
+CharacterAppearancezname"Xianling Duobao Daoren*‚
+CharacterAppearancez
+story_body"ºMorning sunlight warms Guiyuan City's stone avenue as Duobao Daoren strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Duobao Daoren smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*L
+CharacterAppearancezstory_title"&Duobao Daoren: First Stroll in Guiyuan*6
+CharacterAppearance{archive_name"Jinling Shengmu*Ã
+CharacterAppearance{biography_summary"üIconic figure Jinling Shengmu from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Holy Mother Jinling wearing stately gold-dragon phoenix crown, burnished gold-and-crimson Jei-sect battle vestments, wielding Dragon-Tiger Jade Ruyi & Four-Image Pagoda.*ô
+CharacterAppearance{desc"zXianling 8-direction 2D skeletal appearance of Jinling Shengmu from Investiture of the Gods (purely cosmetic, zero stats).*7
+CharacterAppearance{name"Xianling Jinling Shengmu*Ê
+CharacterAppearance{
+story_body"¿Morning sunlight warms Guiyuan City's stone avenue as Jinling Shengmu strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Jinling Shengmu smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*N
+CharacterAppearance{story_title"(Jinling Shengmu: First Stroll in Guiyuan*5
+CharacterAppearance|archive_name"Wudang Shengmu*≠
+CharacterAppearance|biography_summary"ÄIconic figure Wudang Shengmu from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Holy Mother Wudang wearing obsidian-jade crescent crown, deep-indigo & silver Jei-sect martial robe, wielding twin moonlight spirit blades.*ò
+CharacterAppearance|desc"yXianling 8-direction 2D skeletal appearance of Wudang Shengmu from Investiture of the Gods (purely cosmetic, zero stats).*6
+CharacterAppearance|name"Xianling Wudang Shengmu*‰
+CharacterAppearance|
+story_body"æMorning sunlight warms Guiyuan City's stone avenue as Wudang Shengmu strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Wudang Shengmu smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*M
+CharacterAppearance|story_title"'Wudang Shengmu: First Stroll in Guiyuan*6
+CharacterAppearance}archive_name"Guiling Shengmu*¨
+CharacterAppearance}biography_summary"ˇIconic figure Guiling Shengmu from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Holy Mother Guiling wearing bronze-emerald tortoise-crest coronet, jade-and-bronze scaled battle tunic, wielding dark-green spirit sword.*ô
+CharacterAppearance}desc"zXianling 8-direction 2D skeletal appearance of Guiling Shengmu from Investiture of the Gods (purely cosmetic, zero stats).*7
+CharacterAppearance}name"Xianling Guiling Shengmu*Ê
+CharacterAppearance}
+story_body"¿Morning sunlight warms Guiyuan City's stone avenue as Guiling Shengmu strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Guiling Shengmu smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*N
+CharacterAppearance}story_title"(Guiling Shengmu: First Stroll in Guiyuan*0
+CharacterAppearance~archive_name"	Kong Xuan*≈
+CharacterAppearance~biography_summary"òIconic figure Kong Xuan from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Peacock General Kong Xuan wearing dazzling five-color peacock-feather war crown, emerald-sapphire-gold gleaming armor, iconic five-color radiance fan cape & gold spear.*ì
+CharacterAppearance~desc"tXianling 8-direction 2D skeletal appearance of Kong Xuan from Investiture of the Gods (purely cosmetic, zero stats).*1
+CharacterAppearance~name"Xianling Kong Xuan*⁄
+CharacterAppearance~
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Kong Xuan strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Kong Xuan smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearance~story_title""Kong Xuan: First Stroll in Guiyuan*0
+CharacterAppearancearchive_name"	Zhang Kui*´
+CharacterAppearancebiography_summary"˛Iconic figure Zhang Kui from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: General Zhang Kui wearing bronze-black subterranean battle helm, dark-crimson & iron heavy Shang armor, wielding thick black-steel broadsword.*ì
+CharacterAppearancedesc"tXianling 8-direction 2D skeletal appearance of Zhang Kui from Investiture of the Gods (purely cosmetic, zero stats).*1
+CharacterAppearancename"Xianling Zhang Kui*⁄
+CharacterAppearance
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Zhang Kui strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Zhang Kui smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearancestory_title""Zhang Kui: First Stroll in Guiyuan*3
+CharacterAppearanceÄarchive_name"Gao Lanying*±
+CharacterAppearanceÄbiography_summary"ÉIconic figure Gao Lanying from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Heroine General Gao Lanying wearing crimson-gold battle coronet, scarlet-and-bronze fitted armor, wielding twin Sun-Moon sabers & golden needles.*ñ
+CharacterAppearanceÄdesc"vXianling 8-direction 2D skeletal appearance of Gao Lanying from Investiture of the Gods (purely cosmetic, zero stats).*4
+CharacterAppearanceÄname"Xianling Gao Lanying*ﬂ
+CharacterAppearanceÄ
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Gao Lanying strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Gao Lanying smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*K
+CharacterAppearanceÄstory_title"$Gao Lanying: First Stroll in Guiyuan*/
+CharacterAppearanceÅarchive_name"Jin Zha*¨
+CharacterAppearanceÅbiography_summary"˛Iconic figure Jin Zha from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Vanguard Jinzha wearing bright gold-lotus hair crown, gold-and-ivory martial Daoist armor, wielding glowing Dunjia Dragon Pillar & spirit sword.*í
+CharacterAppearanceÅdesc"rXianling 8-direction 2D skeletal appearance of Jin Zha from Investiture of the Gods (purely cosmetic, zero stats).*0
+CharacterAppearanceÅname"Xianling Jin Zha*◊
+CharacterAppearanceÅ
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Jin Zha strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Jin Zha smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*G
+CharacterAppearanceÅstory_title" Jin Zha: First Stroll in Guiyuan*.
+CharacterAppearanceÇarchive_name"Mu Zha*ù
+CharacterAppearanceÇbiography_summary"ÔIconic figure Mu Zha from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Vanguard Muzha wearing jade-green lotus crown, emerald-and-silver martial Daoist armor, wielding twin Wu-Gou curved spirit swords.*ë
+CharacterAppearanceÇdesc"qXianling 8-direction 2D skeletal appearance of Mu Zha from Investiture of the Gods (purely cosmetic, zero stats).*/
+CharacterAppearanceÇname"Xianling Mu Zha*’
+CharacterAppearanceÇ
+story_body"ÆMorning sunlight warms Guiyuan City's stone avenue as Mu Zha strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Mu Zha smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*F
+CharacterAppearanceÇstory_title"Mu Zha: First Stroll in Guiyuan*.
+CharacterAppearanceÉarchive_name"Wei Hu*©
+CharacterAppearanceÉbiography_summary"˚Iconic figure Wei Hu from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Guardian Weihu wearing gleaming gilded heavenly crown, ivory-and-gold martial robe, wielding heavy Golden Demon-Subduing Pestle (Xiangmo Chu).*ë
+CharacterAppearanceÉdesc"qXianling 8-direction 2D skeletal appearance of Wei Hu from Investiture of the Gods (purely cosmetic, zero stats).*/
+CharacterAppearanceÉname"Xianling Wei Hu*’
+CharacterAppearanceÉ
+story_body"ÆMorning sunlight warms Guiyuan City's stone avenue as Wei Hu strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Wei Hu smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*F
+CharacterAppearanceÉstory_title"Wei Hu: First Stroll in Guiyuan*/
+CharacterAppearanceÑarchive_name"Li Jing*≠
+CharacterAppearanceÑbiography_summary"ˇIconic figure Li Jing from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Chentang Pass Commander Li Jing in classical Shang bronze-and-crimson general armor with neat beard, wielding command sword & golden mini-pagoda.*í
+CharacterAppearanceÑdesc"rXianling 8-direction 2D skeletal appearance of Li Jing from Investiture of the Gods (purely cosmetic, zero stats).*0
+CharacterAppearanceÑname"Xianling Li Jing*◊
+CharacterAppearanceÑ
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Li Jing strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Li Jing smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*G
+CharacterAppearanceÑstory_title" Li Jing: First Stroll in Guiyuan*.
+CharacterAppearanceÖarchive_name"Bi Gan*¿
+CharacterAppearanceÖbiography_summary"íIconic figure Bi Gan from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Loyal Prime Minister Bigan wearing tall Shang jade-gold chancellor crown, noble sorrowful eyes, snow-white & royal-blue ceremonial robes, holding ivory court tablet.*ë
+CharacterAppearanceÖdesc"qXianling 8-direction 2D skeletal appearance of Bi Gan from Investiture of the Gods (purely cosmetic, zero stats).*/
+CharacterAppearanceÖname"Xianling Bi Gan*’
+CharacterAppearanceÖ
+story_body"ÆMorning sunlight warms Guiyuan City's stone avenue as Bi Gan strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Bi Gan smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*F
+CharacterAppearanceÖstory_title"Bi Gan: First Stroll in Guiyuan*0
+CharacterAppearanceÜarchive_name"Ji Chang*∆
+CharacterAppearanceÜbiography_summary"òIconic figure Ji Chang from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: King Wen of Zhou Ji Chang with wise silver beard, dignified Zhou jade-amber sovereign cap, ivory-and-ochre Eight-Trigram scholar robe, holding bamboo divination scrolls.*ì
+CharacterAppearanceÜdesc"sXianling 8-direction 2D skeletal appearance of Ji Chang from Investiture of the Gods (purely cosmetic, zero stats).*1
+CharacterAppearanceÜname"Xianling Ji Chang*Ÿ
+CharacterAppearanceÜ
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Ji Chang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Ji Chang smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearanceÜstory_title"!Ji Chang: First Stroll in Guiyuan*0
+CharacterAppearanceáarchive_name"Bo Yikao*∑
+CharacterAppearanceábiography_summary"âIconic figure Bo Yikao from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Gentle Prince Bo Yikao with refined handsome smile, jade hairpin, pale-celadon & white silk prince robe, carrying carved wooden seven-string guqin zither.*ì
+CharacterAppearanceádesc"sXianling 8-direction 2D skeletal appearance of Bo Yikao from Investiture of the Gods (purely cosmetic, zero stats).*1
+CharacterAppearanceáname"Xianling Bo Yikao*Ÿ
+CharacterAppearanceá
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Bo Yikao strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Bo Yikao smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearanceástory_title"!Bo Yikao: First Stroll in Guiyuan*1
+CharacterAppearanceàarchive_name"	Mo Liqing*£
+CharacterAppearanceàbiography_summary"ıIconic figure Mo Liqing from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Heavenly King Mo Liqing with fierce azure-tinted brows, heavy gold-and-teal general armor, wielding massive Qingyun Wind-Blade Sword.*î
+CharacterAppearanceàdesc"tXianling 8-direction 2D skeletal appearance of Mo Liqing from Investiture of the Gods (purely cosmetic, zero stats).*2
+CharacterAppearanceàname"Xianling Mo Liqing*€
+CharacterAppearanceà
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Mo Liqing strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Mo Liqing smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*I
+CharacterAppearanceàstory_title""Mo Liqing: First Stroll in Guiyuan*0
+CharacterAppearanceâarchive_name"Mo Lihai*å
+CharacterAppearanceâbiography_summary"ﬁIconic figure Mo Lihai from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Heavenly King Mo Lihai in emerald-and-gold ornate heavenly armor, strumming glowing four-string Jade Pipa lute.*ì
+CharacterAppearanceâdesc"sXianling 8-direction 2D skeletal appearance of Mo Lihai from Investiture of the Gods (purely cosmetic, zero stats).*1
+CharacterAppearanceâname"Xianling Mo Lihai*Ÿ
+CharacterAppearanceâ
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Mo Lihai strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Mo Lihai smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearanceâstory_title"!Mo Lihai: First Stroll in Guiyuan*1
+CharacterAppearanceäarchive_name"	Mo Lishou*†
+CharacterAppearanceäbiography_summary"ÚIconic figure Mo Lishou from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Heavenly King Mo Lishou in bronze-and-violet heavy heavenly armor, wielding twin steel whips with cute golden mink pouch at waist.*î
+CharacterAppearanceädesc"tXianling 8-direction 2D skeletal appearance of Mo Lishou from Investiture of the Gods (purely cosmetic, zero stats).*2
+CharacterAppearanceäname"Xianling Mo Lishou*€
+CharacterAppearanceä
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Mo Lishou strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Mo Lishou smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*I
+CharacterAppearanceästory_title""Mo Lishou: First Stroll in Guiyuan*.
+CharacterAppearanceãarchive_name"Yu Hua*≥
+CharacterAppearanceãbiography_summary"ÖIconic figure Yu Hua from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: General Yu Hua wearing crimson-bronze sharp horned helm, dark-red & bronze Shang armor, wielding Fangtian crescent halberd & Blood-Transformation Knife.*ë
+CharacterAppearanceãdesc"qXianling 8-direction 2D skeletal appearance of Yu Hua from Investiture of the Gods (purely cosmetic, zero stats).*/
+CharacterAppearanceãname"Xianling Yu Hua*’
+CharacterAppearanceã
+story_body"ÆMorning sunlight warms Guiyuan City's stone avenue as Yu Hua strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Yu Hua smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*F
+CharacterAppearanceãstory_title"Yu Hua: First Stroll in Guiyuan*1
+CharacterAppearanceåarchive_name"	Yuan Hong*¬
+CharacterAppearanceåbiography_summary"îIconic figure Yuan Hong from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: White Ape General Yuan Hong with distinctive snow-white monkey fur & bright gold eyes, gleaming white-and-silver Shang general armor, wielding heavy white-iron rod.*î
+CharacterAppearanceådesc"tXianling 8-direction 2D skeletal appearance of Yuan Hong from Investiture of the Gods (purely cosmetic, zero stats).*2
+CharacterAppearanceåname"Xianling Yuan Hong*€
+CharacterAppearanceå
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Yuan Hong strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Yuan Hong smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*I
+CharacterAppearanceåstory_title""Yuan Hong: First Stroll in Guiyuan*0
+CharacterAppearanceçarchive_name"Hu Ximei*Æ
+CharacterAppearanceçbiography_summary"ÄIconic figure Hu Ximei from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Nine-Headed Pheasant Spirit Hu Ximei wearing iridescent gold-plumage phoenix hairpin, magenta-gold court silk dress, holding crimson feather fan.*ì
+CharacterAppearanceçdesc"sXianling 8-direction 2D skeletal appearance of Hu Ximei from Investiture of the Gods (purely cosmetic, zero stats).*1
+CharacterAppearanceçname"Xianling Hu Ximei*Ÿ
+CharacterAppearanceç
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Hu Ximei strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Hu Ximei smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearanceçstory_title"!Hu Ximei: First Stroll in Guiyuan*0
+CharacterAppearanceéarchive_name"Zhao Yun*Ü
+CharacterAppearanceébiography_summary"ÿIconic figure Zhao Yun from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: General Zhao Yun with high black ponytail, silver dragon crown + royal-blue/white ribbons, gleaming bright-silver dragon-scale armor, white & royal-blue dragon warrior cape, and straight silver dragon spear with crimson tassel.*ô
+CharacterAppearanceédesc"yXianling 8-direction 2D skeletal appearance of Zhao Yun from Romance of the Three Kingdoms (purely cosmetic, zero stats).*1
+CharacterAppearanceéname"Xianling Zhao Yun*Ÿ
+CharacterAppearanceé
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Zhao Yun strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Zhao Yun smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearanceéstory_title"!Zhao Yun: First Stroll in Guiyuan*1
+CharacterAppearanceèarchive_name"	Diao Chan*π
+CharacterAppearanceèbiography_summary"ãIconic figure Diao Chan from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Court dancer beauty Diaochan with crimson forehead huadian, tall jet-black chignon with gold phoenix buyao hairpins & crimson peonies, rose-crimson & blush-pink translucent gold-embroidered court dance gown, long flowing pink/crimson ribbons, and round crescent-moon peony fan.*ö
+CharacterAppearanceèdesc"zXianling 8-direction 2D skeletal appearance of Diao Chan from Romance of the Three Kingdoms (purely cosmetic, zero stats).*2
+CharacterAppearanceèname"Xianling Diao Chan*€
+CharacterAppearanceè
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Diao Chan strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Diao Chan smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*I
+CharacterAppearanceèstory_title""Diao Chan: First Stroll in Guiyuan*-
+CharacterAppearanceêarchive_name"Lv Bu*Å
+CharacterAppearanceêbiography_summary"”Iconic figure Lv Bu from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Mighty Warrior Lu Bu wearing ornate purple-gold war crown with two super-long sweeping red-black pheasant plumes, jet-black & crimson-gold beast-head heavy armor, bold crimson cape, and iconic Fangtian Huaji crescent halberd.*ñ
+CharacterAppearanceêdesc"vXianling 8-direction 2D skeletal appearance of Lv Bu from Romance of the Three Kingdoms (purely cosmetic, zero stats).*.
+CharacterAppearanceêname"Xianling Lv Bu*”
+CharacterAppearanceê
+story_body"¨Morning sunlight warms Guiyuan City's stone avenue as Lv Bu strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Lv Bu smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*E
+CharacterAppearanceêstory_title"Lv Bu: First Stroll in Guiyuan*/
+CharacterAppearanceëarchive_name"Guan Yu*å
+CharacterAppearanceëbiography_summary"ﬁIconic figure Guan Yu from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: General Guan Yu with unmistakable warm ruddy complexion, majestic long flowing black beard reaching his chest, emerald-green silk headscarf cap, vivid emerald-green & gold dragon war robe/armor, and iconic Green Dragon Crescent Blade.*ò
+CharacterAppearanceëdesc"xXianling 8-direction 2D skeletal appearance of Guan Yu from Romance of the Three Kingdoms (purely cosmetic, zero stats).*0
+CharacterAppearanceëname"Xianling Guan Yu*◊
+CharacterAppearanceë
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Guan Yu strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Guan Yu smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*G
+CharacterAppearanceëstory_title" Guan Yu: First Stroll in Guiyuan*3
+CharacterAppearanceíarchive_name"Zhuge Liang*Ñ
+CharacterAppearanceíbiography_summary"÷Iconic figure Zhuge Liang from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Master Strategist Zhuge Liang wearing tall folded dark-silk scholar Lun-jin crown, serene wise expression with neat refined goatee, ivory-white & slate-blue crane-embroidered scholar robe, holding iconic white feather fan.*ú
+CharacterAppearanceídesc"|Xianling 8-direction 2D skeletal appearance of Zhuge Liang from Romance of the Three Kingdoms (purely cosmetic, zero stats).*4
+CharacterAppearanceíname"Xianling Zhuge Liang*ﬂ
+CharacterAppearanceí
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Zhuge Liang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Zhuge Liang smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*K
+CharacterAppearanceístory_title"$Zhuge Liang: First Stroll in Guiyuan*/
+CharacterAppearanceìarchive_name"Liu Bei*à
+CharacterAppearanceìbiography_summary"⁄Iconic figure Liu Bei from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Shu Sovereign Liu Bei wearing golden-jade Han imperial crown, warm benevolent smile with neat short mustache & chin beard, emerald-jade, ivory & imperial-gold dragon-embroidered sovereign robe, wielding twin Shu ceremonial swords.*ò
+CharacterAppearanceìdesc"xXianling 8-direction 2D skeletal appearance of Liu Bei from Romance of the Three Kingdoms (purely cosmetic, zero stats).*0
+CharacterAppearanceìname"Xianling Liu Bei*◊
+CharacterAppearanceì
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Liu Bei strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Liu Bei smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*G
+CharacterAppearanceìstory_title" Liu Bei: First Stroll in Guiyuan*1
+CharacterAppearanceîarchive_name"	Zhang Fei*É
+CharacterAppearanceîbiography_summary"’Iconic figure Zhang Fei from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Fierce General Zhang Fei with wide bold eyebrows, hearty fearless grin, bristling black chin beard, red-gold leopard headband, obsidian-black & crimson tiger-fur heavy war armor, wielding iconic Eighteen-Foot Serpent Spear.*ö
+CharacterAppearanceîdesc"zXianling 8-direction 2D skeletal appearance of Zhang Fei from Romance of the Three Kingdoms (purely cosmetic, zero stats).*2
+CharacterAppearanceîname"Xianling Zhang Fei*€
+CharacterAppearanceî
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Zhang Fei strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Zhang Fei smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*I
+CharacterAppearanceîstory_title""Zhang Fei: First Stroll in Guiyuan*/
+CharacterAppearanceïarchive_name"Cao Cao*Á
+CharacterAppearanceïbiography_summary"πIconic figure Cao Cao from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Wei Lord Cao Cao with charismatic sharp eyes, neat styled mustache & goatee, royal purple-and-gold imperial crown, deep imperial-purple & black-gold dragon armor-cloak, holding iconic Yitian Sword.*ò
+CharacterAppearanceïdesc"xXianling 8-direction 2D skeletal appearance of Cao Cao from Romance of the Three Kingdoms (purely cosmetic, zero stats).*0
+CharacterAppearanceïname"Xianling Cao Cao*◊
+CharacterAppearanceï
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Cao Cao strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Cao Cao smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*G
+CharacterAppearanceïstory_title" Cao Cao: First Stroll in Guiyuan*6
+CharacterAppearanceñarchive_name"Sun Shangxiang*â
+CharacterAppearanceñbiography_summary"€Iconic figure Sun Shangxiang from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Wu Princess Sun Shangxiang with bouncy high twin pigtails tied with crimson-gold ribbons, vibrant crimson-red, ivory & gold fitted martial princess outfit with archer bracers, wielding iconic carved crimson-gold Phoenix Bow.*ü
+CharacterAppearanceñdesc"Xianling 8-direction 2D skeletal appearance of Sun Shangxiang from Romance of the Three Kingdoms (purely cosmetic, zero stats).*7
+CharacterAppearanceñname"Xianling Sun Shangxiang*Â
+CharacterAppearanceñ
+story_body"æMorning sunlight warms Guiyuan City's stone avenue as Sun Shangxiang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Sun Shangxiang smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*N
+CharacterAppearanceñstory_title"'Sun Shangxiang: First Stroll in Guiyuan*/
+CharacterAppearanceóarchive_name"Zhou Yu*ä
+CharacterAppearanceóbiography_summary"‹Iconic figure Zhou Yu from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Wu Grand Commander Zhou Yu with handsome refined face, high black ponytail with gold-and-crimson Wu commander crown, snow-white & gleaming crimson-gold dragon-scale light armor, sweeping crimson war cape, holding Wu commander sword.*ò
+CharacterAppearanceódesc"xXianling 8-direction 2D skeletal appearance of Zhou Yu from Romance of the Three Kingdoms (purely cosmetic, zero stats).*0
+CharacterAppearanceóname"Xianling Zhou Yu*◊
+CharacterAppearanceó
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Zhou Yu strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Zhou Yu smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*G
+CharacterAppearanceóstory_title" Zhou Yu: First Stroll in Guiyuan*/
+CharacterAppearanceòarchive_name"Ma Chao*ˆ
+CharacterAppearanceòbiography_summary"»Iconic figure Ma Chao from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Splendid Ma Chao wearing iconic Western-Liang gleaming silver lion helmet with long snow-white plume, gleaming silver-and-gold lion-head armor, snow-white & turquoise-gold cloak, wielding Tiger-Head Golden Spear.*ò
+CharacterAppearanceòdesc"xXianling 8-direction 2D skeletal appearance of Ma Chao from Romance of the Three Kingdoms (purely cosmetic, zero stats).*0
+CharacterAppearanceòname"Xianling Ma Chao*◊
+CharacterAppearanceò
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Ma Chao strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Ma Chao smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*G
+CharacterAppearanceòstory_title" Ma Chao: First Stroll in Guiyuan*3
+CharacterAppearanceôarchive_name"Huang Zhong*Û
+CharacterAppearanceôbiography_summary"≈Iconic figure Huang Zhong from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Veteran General Huang Zhong with heroic snow-white eyebrows and full flowing snow-white beard, red-plumed gold general helmet, antique-gold & crimson heavy war armor, wielding iconic carved dragon war bow.*ú
+CharacterAppearanceôdesc"|Xianling 8-direction 2D skeletal appearance of Huang Zhong from Romance of the Three Kingdoms (purely cosmetic, zero stats).*4
+CharacterAppearanceôname"Xianling Huang Zhong*ﬂ
+CharacterAppearanceô
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Huang Zhong strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Huang Zhong smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*K
+CharacterAppearanceôstory_title"$Huang Zhong: First Stroll in Guiyuan*/
+CharacterAppearanceöarchive_name"Sima Yi*ñ
+CharacterAppearanceöbiography_summary"ËIconic figure Sima Yi from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Grand Strategist Sima Yi with sharp keen wolf-like eyes, sleek silver-streaked black hair under tall obsidian-black & purple-gold strategist crown, neat goatee, dark obsidian-indigo & violet wolf-cloud grand cloak, holding dark iron-ribbed fan.*ò
+CharacterAppearanceödesc"xXianling 8-direction 2D skeletal appearance of Sima Yi from Romance of the Three Kingdoms (purely cosmetic, zero stats).*0
+CharacterAppearanceöname"Xianling Sima Yi*◊
+CharacterAppearanceö
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Sima Yi strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Sima Yi smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*G
+CharacterAppearanceöstory_title" Sima Yi: First Stroll in Guiyuan*/
+CharacterAppearanceõarchive_name"Da Qiao*ö
+CharacterAppearanceõbiography_summary"ÏIconic figure Da Qiao from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Da Qiao gentle noble Jiangdong beauty with elegant Han double-looped black hair bun adorned with coral-pink camellia flowers and gold pearl pins, refined coral-peach and ivory Wu-court silk dress, holding round embroidered peach-blossom palace fan.*ò
+CharacterAppearanceõdesc"xXianling 8-direction 2D skeletal appearance of Da Qiao from Romance of the Three Kingdoms (purely cosmetic, zero stats).*0
+CharacterAppearanceõname"Xianling Da Qiao*◊
+CharacterAppearanceõ
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Da Qiao strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Da Qiao smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*G
+CharacterAppearanceõstory_title" Da Qiao: First Stroll in Guiyuan*1
+CharacterAppearanceúarchive_name"	Xiao Qiao*à
+CharacterAppearanceúbiography_summary"⁄Iconic figure Xiao Qiao from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Xiao Qiao vivacious sparkling Jiangdong beauty with lively twin high-looped hair buns tied with rose-crimson ribbons and gold hairpin bells, cheerful cherry-pink and sunlit-apricot Wu-court dress, holding twin silk folding fans.*ö
+CharacterAppearanceúdesc"zXianling 8-direction 2D skeletal appearance of Xiao Qiao from Romance of the Three Kingdoms (purely cosmetic, zero stats).*2
+CharacterAppearanceúname"Xianling Xiao Qiao*€
+CharacterAppearanceú
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Xiao Qiao strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Xiao Qiao smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*I
+CharacterAppearanceústory_title""Xiao Qiao: First Stroll in Guiyuan*/
+CharacterAppearanceùarchive_name"Wu Song*è
+CharacterAppearanceùbiography_summary"·Iconic figure Wu Song from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Hero Wu Song with spiky black hair, bronze Xingzhe headband with red tie, charcoal-slate short martial tunic, wrapped forearms/shins, bold orange-black tiger-pelt shoulder drape, amber wine gourd with red rope at hip, and dual broad Chinese steel sabres.*á
+CharacterAppearanceùdesc"gXianling 8-direction 2D skeletal appearance of Wu Song from Water Margin (purely cosmetic, zero stats).*0
+CharacterAppearanceùname"Xianling Wu Song*◊
+CharacterAppearanceù
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Wu Song strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Wu Song smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*G
+CharacterAppearanceùstory_title" Wu Song: First Stroll in Guiyuan*3
+CharacterAppearanceûarchive_name"Hu Sanniang*Í
+CharacterAppearanceûbiography_summary"ºIconic figure Hu Sanniang from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Ten-Foot Blue Hu Sanniang with high black martial ponytail, crimson-gold female warrior helmet with pheasant plumes, vivid crimson & steel-blue fitted female war armor, wielding iconic twin Sun-Moon Curved Sabres.*ã
+CharacterAppearanceûdesc"kXianling 8-direction 2D skeletal appearance of Hu Sanniang from Water Margin (purely cosmetic, zero stats).*4
+CharacterAppearanceûname"Xianling Hu Sanniang*ﬂ
+CharacterAppearanceû
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Hu Sanniang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Hu Sanniang smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*K
+CharacterAppearanceûstory_title"$Hu Sanniang: First Stroll in Guiyuan*1
+CharacterAppearanceüarchive_name"	Lin Chong*î
+CharacterAppearanceübiography_summary"ÊIconic figure Lin Chong from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Panther Head Lin Chong with noble resolute expression and neat short beard, classic Song black-and-red felt bamboo conical war hat/cap with crimson ribbon, slate-blue & ivory fur-collared winter warrior coat, wielding iconic red-tasseled Long Serpent Spear.*â
+CharacterAppearanceüdesc"iXianling 8-direction 2D skeletal appearance of Lin Chong from Water Margin (purely cosmetic, zero stats).*2
+CharacterAppearanceüname"Xianling Lin Chong*€
+CharacterAppearanceü
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Lin Chong strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Lin Chong smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*I
+CharacterAppearanceüstory_title""Lin Chong: First Stroll in Guiyuan*2
+CharacterAppearance†archive_name"
+Lu Zhishen*é
+CharacterAppearance†biography_summary"‡Iconic figure Lu Zhishen from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Flowery Monk Lu Zhishen with smooth shaved bald monk head, antique-bronze crescent headband, full jolly dark-brown beard, giant dark-wood prayer beads, earthy ochre-crimson martial monk robe with bared strong arms, wielding heavy Buddhist Iron Staff.*ä
+CharacterAppearance†desc"jXianling 8-direction 2D skeletal appearance of Lu Zhishen from Water Margin (purely cosmetic, zero stats).*3
+CharacterAppearance†name"Xianling Lu Zhishen*›
+CharacterAppearance†
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Lu Zhishen strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Lu Zhishen smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*J
+CharacterAppearance†story_title"#Lu Zhishen: First Stroll in Guiyuan*.
+CharacterAppearance°archive_name"Li Kui*¸
+CharacterAppearance°biography_summary"ŒIconic figure Li Kui from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Black Whirlwind Li Kui with wild spiky jet-black hair tied in bold crimson bandana, tan healthy complexion, roaring cheerful grin, rugged charcoal-black & vermilion sleeveless short-cut vest, wielding iconic Twin Heavy Iron Battle Axes.*Ü
+CharacterAppearance°desc"fXianling 8-direction 2D skeletal appearance of Li Kui from Water Margin (purely cosmetic, zero stats).*/
+CharacterAppearance°name"Xianling Li Kui*’
+CharacterAppearance°
+story_body"ÆMorning sunlight warms Guiyuan City's stone avenue as Li Kui strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Li Kui smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*F
+CharacterAppearance°story_title"Li Kui: First Stroll in Guiyuan*2
+CharacterAppearance¢archive_name"
+Song Jiang*Ú
+CharacterAppearance¢biography_summary"ƒIconic figure Song Jiang from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Timely Rain Song Jiang wearing iconic Song-dynasty black-and-gold winged official cap (Futou), kind dignified face with neat mustache & goatee, deep indigo-blue & crimson-gold Song leader robe, holding ornate leader sword.*ä
+CharacterAppearance¢desc"jXianling 8-direction 2D skeletal appearance of Song Jiang from Water Margin (purely cosmetic, zero stats).*3
+CharacterAppearance¢name"Xianling Song Jiang*›
+CharacterAppearance¢
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Song Jiang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Song Jiang smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*J
+CharacterAppearance¢story_title"#Song Jiang: First Stroll in Guiyuan*/
+CharacterAppearance£archive_name"Wu Yong*Ù
+CharacterAppearance£biography_summary"∆Iconic figure Wu Yong from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Resourceful Star Wu Yong wearing classic Song slate-blue scholar square kerchief cap (Dongpo Jin), clever gentle smile with neat small goatee, celadon-slate & ivory Song scholar gown, holding white-and-gold folding scholar fan.*á
+CharacterAppearance£desc"gXianling 8-direction 2D skeletal appearance of Wu Yong from Water Margin (purely cosmetic, zero stats).*0
+CharacterAppearance£name"Xianling Wu Yong*◊
+CharacterAppearance£
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Wu Yong strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Wu Yong smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*G
+CharacterAppearance£story_title" Wu Yong: First Stroll in Guiyuan*0
+CharacterAppearance§archive_name"Lu Junyi*·
+CharacterAppearance§biography_summary"≥Iconic figure Lu Junyi from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Jade Qilin Lu Junyi with tall regal golden Qilin crown & red plume, gleaming ivory-white & bright-gold Qilin-scale heavy war armor, flowing gold-trimmed white cloak, wielding iconic Golden Qilin Steel Spear.*à
+CharacterAppearance§desc"hXianling 8-direction 2D skeletal appearance of Lu Junyi from Water Margin (purely cosmetic, zero stats).*1
+CharacterAppearance§name"Xianling Lu Junyi*Ÿ
+CharacterAppearance§
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Lu Junyi strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Lu Junyi smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearance§story_title"!Lu Junyi: First Stroll in Guiyuan*0
+CharacterAppearance•archive_name"Yan Qing*˚
+CharacterAppearance•biography_summary"ÕIconic figure Yan Qing from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Prodigal Yan Qing wearing rakish Song-style felt hat tucked with a bright red blossom, dashing playful grin, sleek fitted emerald-teal & ivory martial tight tunic with sash, holding compact Song hand-crossbow & bamboo flute at waist.*à
+CharacterAppearance•desc"hXianling 8-direction 2D skeletal appearance of Yan Qing from Water Margin (purely cosmetic, zero stats).*1
+CharacterAppearance•name"Xianling Yan Qing*Ÿ
+CharacterAppearance•
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Yan Qing strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Yan Qing smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearance•story_title"!Yan Qing: First Stroll in Guiyuan*0
+CharacterAppearance¶archive_name"Hua Rong*Ô
+CharacterAppearance¶biography_summary"¡Iconic figure Hua Rong from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Little Li Guang Hua Rong wearing sleek silver-white archer crown with white hawk plume, crisp frost-silver & azure-teal light archer armor, quiver of white-fletched arrows on back, wielding iconic Silver-Carved Great Bow.*à
+CharacterAppearance¶desc"hXianling 8-direction 2D skeletal appearance of Hua Rong from Water Margin (purely cosmetic, zero stats).*1
+CharacterAppearance¶name"Xianling Hua Rong*Ÿ
+CharacterAppearance¶
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Hua Rong strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Hua Rong smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearance¶story_title"!Hua Rong: First Stroll in Guiyuan*/
+CharacterAppearanceßarchive_name"Shi Jin*à
+CharacterAppearanceßbiography_summary"⁄Iconic figure Shi Jin from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Nine-Tattooed Dragons Shi Jin with high black topknot & crimson martial bandana, spirited grin, sleeveless crimson-and-black martial vest showing traditional azure dragon tattoo on arm, wielding iconic Three-Pointed Four-Ringed Long Halberd/Blade.*á
+CharacterAppearanceßdesc"gXianling 8-direction 2D skeletal appearance of Shi Jin from Water Margin (purely cosmetic, zero stats).*0
+CharacterAppearanceßname"Xianling Shi Jin*◊
+CharacterAppearanceß
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Shi Jin strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Shi Jin smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*G
+CharacterAppearanceßstory_title" Shi Jin: First Stroll in Guiyuan*0
+CharacterAppearance®archive_name"Qin Ming*Ÿ
+CharacterAppearance®biography_summary"´Iconic figure Qin Ming from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Fiery Thunderbolt Qin Ming wearing fierce scarlet-and-gold flame-crested war helmet, heavy dark-bronze & blazing-crimson scale armor, fiery red cape, wielding iconic Heavy Spiked Iron Wolf-Fang Mace.*à
+CharacterAppearance®desc"hXianling 8-direction 2D skeletal appearance of Qin Ming from Water Margin (purely cosmetic, zero stats).*1
+CharacterAppearance®name"Xianling Qin Ming*Ÿ
+CharacterAppearance®
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Qin Ming strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Qin Ming smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*H
+CharacterAppearance®story_title"!Qin Ming: First Stroll in Guiyuan*3
+CharacterAppearance©archive_name"Ruan Xiaoqi*Ä
+CharacterAppearance©biography_summary"“Iconic figure Ruan Xiaoqi from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Living Yama Ruan Xiaoqi wearing woven bamboo river-warrior conical hat slung/worn with red sailor headband, rugged ocean-teal & dark-brown sleeveless water-hero short tunic with rope belt, wielding iconic Steel Water-Splitting Trident.*ã
+CharacterAppearance©desc"kXianling 8-direction 2D skeletal appearance of Ruan Xiaoqi from Water Margin (purely cosmetic, zero stats).*4
+CharacterAppearance©name"Xianling Ruan Xiaoqi*ﬂ
+CharacterAppearance©
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Ruan Xiaoqi strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Ruan Xiaoqi smiles back: "Set aside old worries for today‚Äîlet us roam the realms together at our own pace."*K
+CharacterAppearance©story_title"$Ruan Xiaoqi: First Stroll in Guiyuan*1
+CharacterAppearance™archive_name"	Mo Lihong*ú
+CharacterAppearance™biography_summary"ÓIconic figure Mo Lihong from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Heavenly King Mo Lihong in crimson-and-gold ornate heavenly armor, holding glowing Pearl-Trimmed Chaos Umbrella (Hunyuan San).*î
+CharacterAppearance™desc"tXianling 8-direction 2D skeletal appearance of Mo Lihong from Investiture of the Gods (purely cosmetic, zero stats).*2
+CharacterAppearance™name"Xianling Mo Lihong*€
+CharacterAppearance™
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Mo Lihong strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Mo Lihong smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*I
+CharacterAppearance™story_title""Mo Lihong: First Stroll in Guiyuan*0
+CharacterAppearance´archive_name"Yin Jiao*π
+CharacterAppearance´biography_summary"ãIconic figure Yin Jiao from Investiture of the Gods, crafted in luminous Xianling 8-direction 2D skeletal art: Crown Prince Yin Jiao wearing blazing crimson-gold Shang prince crown, fierce righteous eyes, vermilion-gold armor, wielding Fangtian halberd & golden seal.*ì
+CharacterAppearance´desc"sXianling 8-direction 2D skeletal appearance of Yin Jiao from Investiture of the Gods (purely cosmetic, zero stats).*1
+CharacterAppearance´name"Xianling Yin Jiao*Ÿ
+CharacterAppearance´
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Yin Jiao strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Yin Jiao smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*H
+CharacterAppearance´story_title"!Yin Jiao: First Stroll in Guiyuan*0
+CharacterAppearance¨archive_name"Sun Quan*§
+CharacterAppearance¨biography_summary"ˆIconic figure Sun Quan from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Sun Quan regal youthful Sovereign of Eastern Wu with distinctive royal crimson-gold dragon-phoenix crown, neat dark-auburn royal goatee, rich crimson-scarlet royal-gold and pearl-white Wu emperor war armor, crimson cape, gripping jeweled Han-Wu royal sword.*ô
+CharacterAppearance¨desc"yXianling 8-direction 2D skeletal appearance of Sun Quan from Romance of the Three Kingdoms (purely cosmetic, zero stats).*1
+CharacterAppearance¨name"Xianling Sun Quan*Ÿ
+CharacterAppearance¨
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Sun Quan strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Sun Quan smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*H
+CharacterAppearance¨story_title"!Sun Quan: First Stroll in Guiyuan*5
+CharacterAppearance≠archive_name"Huang Yueying*ÿ
+CharacterAppearance≠biography_summary"™Iconic figure Huang Yueying from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Genius Inventor Huang Yueying with neat walnut-brown braided bun & jade mechanical hairpin, teal-and-ivory fitted scholar-craftsman robe, holding wooden clockwork fan & scroll.*û
+CharacterAppearance≠desc"~Xianling 8-direction 2D skeletal appearance of Huang Yueying from Romance of the Three Kingdoms (purely cosmetic, zero stats).*6
+CharacterAppearance≠name"Xianling Huang Yueying*„
+CharacterAppearance≠
+story_body"ºMorning sunlight warms Guiyuan City's stone avenue as Huang Yueying strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Huang Yueying smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*M
+CharacterAppearance≠story_title"&Huang Yueying: First Stroll in Guiyuan*/
+CharacterAppearanceÆarchive_name"Zhen Ji*®
+CharacterAppearanceÆbiography_summary"˙Iconic figure Zhen Ji from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Lady Zhen Ji of Wei wearing silver-pearl lotus hairpin, flowing moon-blue & frosty-silver elegant Han gown, holding carved jade flute.*ò
+CharacterAppearanceÆdesc"xXianling 8-direction 2D skeletal appearance of Zhen Ji from Romance of the Three Kingdoms (purely cosmetic, zero stats).*0
+CharacterAppearanceÆname"Xianling Zhen Ji*◊
+CharacterAppearanceÆ
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Zhen Ji strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Zhen Ji smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*G
+CharacterAppearanceÆstory_title" Zhen Ji: First Stroll in Guiyuan*1
+CharacterAppearanceØarchive_name"	Cai Wenji*Ø
+CharacterAppearanceØbiography_summary"ÅIconic figure Cai Wenji from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Poetess Cai Wenji wearing warm coral-pearl hairpin, soft apricot-ivory & plum-red Han scholar dress, carrying exquisite painted pipa/guqin.*ö
+CharacterAppearanceØdesc"zXianling 8-direction 2D skeletal appearance of Cai Wenji from Romance of the Three Kingdoms (purely cosmetic, zero stats).*2
+CharacterAppearanceØname"Xianling Cai Wenji*€
+CharacterAppearanceØ
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Cai Wenji strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Cai Wenji smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*I
+CharacterAppearanceØstory_title""Cai Wenji: First Stroll in Guiyuan*.
+CharacterAppearance∞archive_name"Guojia*’
+CharacterAppearance∞biography_summary"ßIconic figure Guojia from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Brilliant Wei Strategist Guo Jia with charismatic youthful smile, dark-blue & silver scholar crown, midnight-indigo & pale-gold fur-trimmed cloak, holding jade wine gourd & scroll.*ó
+CharacterAppearance∞desc"wXianling 8-direction 2D skeletal appearance of Guojia from Romance of the Three Kingdoms (purely cosmetic, zero stats).*/
+CharacterAppearance∞name"Xianling Guojia*’
+CharacterAppearance∞
+story_body"ÆMorning sunlight warms Guiyuan City's stone avenue as Guojia strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Guojia smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*F
+CharacterAppearance∞story_title"Guojia: First Stroll in Guiyuan*.
+CharacterAppearance±archive_name"Xun Yu*Ã
+CharacterAppearance±biography_summary"ûIconic figure Xun Yu from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Noble Wei Advisor Xun Yu wearing tall ivory-and-gold Han minister crown, refined calm expression, slate-blue & ivory ceremonial robes, holding fragrant jade censer scroll.*ó
+CharacterAppearance±desc"wXianling 8-direction 2D skeletal appearance of Xun Yu from Romance of the Three Kingdoms (purely cosmetic, zero stats).*/
+CharacterAppearance±name"Xianling Xun Yu*’
+CharacterAppearance±
+story_body"ÆMorning sunlight warms Guiyuan City's stone avenue as Xun Yu strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Xun Yu smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*F
+CharacterAppearance±story_title"Xun Yu: First Stroll in Guiyuan*.
+CharacterAppearance≤archive_name"Jia Xu*Œ
+CharacterAppearance≤biography_summary"†Iconic figure Jia Xu from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Cunning Strategist Jia Xu with narrow keen eyes & neat goatee, dark-charcoal & bronze advisor cap, deep-plum & black layered strategist cloak, holding dark iron folding fan.*ó
+CharacterAppearance≤desc"wXianling 8-direction 2D skeletal appearance of Jia Xu from Romance of the Three Kingdoms (purely cosmetic, zero stats).*/
+CharacterAppearance≤name"Xianling Jia Xu*’
+CharacterAppearance≤
+story_body"ÆMorning sunlight warms Guiyuan City's stone avenue as Jia Xu strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Jia Xu smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*F
+CharacterAppearance≤story_title"Jia Xu: First Stroll in Guiyuan*1
+CharacterAppearance≥archive_name"	Pang Tong*…
+CharacterAppearance≥biography_summary"õIconic figure Pang Tong from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Fledgling Phoenix Pang Tong with quirky clever grin, phoenix-crest bronze headband, burnt-amber & crimson scholar-martial cloak, holding carved phoenix bamboo staff.*ö
+CharacterAppearance≥desc"zXianling 8-direction 2D skeletal appearance of Pang Tong from Romance of the Three Kingdoms (purely cosmetic, zero stats).*2
+CharacterAppearance≥name"Xianling Pang Tong*€
+CharacterAppearance≥
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Pang Tong strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Pang Tong smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*I
+CharacterAppearance≥story_title""Pang Tong: First Stroll in Guiyuan*.
+CharacterAppearance¥archive_name"Xu Shu*µ
+CharacterAppearance¥biography_summary"áIconic figure Xu Shu from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Chivalrous Strategist Xu Shu with clean dark scholar hair bun, forest-green & ivory fitted Han swordsman-scholar robe, wielding clean Han longsword.*ó
+CharacterAppearance¥desc"wXianling 8-direction 2D skeletal appearance of Xu Shu from Romance of the Three Kingdoms (purely cosmetic, zero stats).*/
+CharacterAppearance¥name"Xianling Xu Shu*’
+CharacterAppearance¥
+story_body"ÆMorning sunlight warms Guiyuan City's stone avenue as Xu Shu strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Xu Shu smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*F
+CharacterAppearance¥story_title"Xu Shu: First Stroll in Guiyuan*0
+CharacterAppearanceµarchive_name"Fa Zheng*†
+CharacterAppearanceµbiography_summary"ÚIconic figure Fa Zheng from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Sharp Shu Advisor Fa Zheng wearing jade-trimmed black scholar cap, deep-teal & gold Han robes, holding bamboo strategy tally.*ô
+CharacterAppearanceµdesc"yXianling 8-direction 2D skeletal appearance of Fa Zheng from Romance of the Three Kingdoms (purely cosmetic, zero stats).*1
+CharacterAppearanceµname"Xianling Fa Zheng*Ÿ
+CharacterAppearanceµ
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Fa Zheng strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Fa Zheng smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*H
+CharacterAppearanceµstory_title"!Fa Zheng: First Stroll in Guiyuan*1
+CharacterAppearance∂archive_name"	Jiang Wei*—
+CharacterAppearance∂biography_summary"£Iconic figure Jiang Wei from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Young Shu General Jiang Wei with bright determined eyes, gleaming silver-and-emerald unicorn helmet crest, jade-green & silver scale armor, wielding Green-Dragon long spear.*ö
+CharacterAppearance∂desc"zXianling 8-direction 2D skeletal appearance of Jiang Wei from Romance of the Three Kingdoms (purely cosmetic, zero stats).*2
+CharacterAppearance∂name"Xianling Jiang Wei*€
+CharacterAppearance∂
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Jiang Wei strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Jiang Wei smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*I
+CharacterAppearance∂story_title""Jiang Wei: First Stroll in Guiyuan*/
+CharacterAppearance∑archive_name"Wei Yan*ø
+CharacterAppearance∑biography_summary"ëIconic figure Wei Yan from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Fierce Shu General Wei Yan with sharp proud gaze, bronze-and-crimson horned battle helm, dark-crimson & iron heavy war armor, wielding heavy broad war blade.*ò
+CharacterAppearance∑desc"xXianling 8-direction 2D skeletal appearance of Wei Yan from Romance of the Three Kingdoms (purely cosmetic, zero stats).*0
+CharacterAppearance∑name"Xianling Wei Yan*◊
+CharacterAppearance∑
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Wei Yan strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Wei Yan smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*G
+CharacterAppearance∑story_title" Wei Yan: First Stroll in Guiyuan*2
+CharacterAppearance∏archive_name"
+Xiahou Dun*√
+CharacterAppearance∏biography_summary"ïIconic figure Xiahou Dun from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: One-Eyed Wei General Xiahou Dun wearing iconic black leather eyepatch over left eye, dark-navy & steel heavy Wei armor, wielding curved cold-steel broadsword.*õ
+CharacterAppearance∏desc"{Xianling 8-direction 2D skeletal appearance of Xiahou Dun from Romance of the Three Kingdoms (purely cosmetic, zero stats).*3
+CharacterAppearance∏name"Xianling Xiahou Dun*›
+CharacterAppearance∏
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Xiahou Dun strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Xiahou Dun smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*J
+CharacterAppearance∏story_title"#Xiahou Dun: First Stroll in Guiyuan*3
+CharacterAppearanceπarchive_name"Xiahou Yuan*º
+CharacterAppearanceπbiography_summary"éIconic figure Xiahou Yuan from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Swift Wei General Xiahou Yuan wearing steel-winged cavalry helm, indigo-and-bronze light cavalry armor, wielding strong carved steel war bow & quiver.*ú
+CharacterAppearanceπdesc"|Xianling 8-direction 2D skeletal appearance of Xiahou Yuan from Romance of the Three Kingdoms (purely cosmetic, zero stats).*4
+CharacterAppearanceπname"Xianling Xiahou Yuan*ﬂ
+CharacterAppearanceπ
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Xiahou Yuan strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Xiahou Yuan smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*K
+CharacterAppearanceπstory_title"$Xiahou Yuan: First Stroll in Guiyuan*2
+CharacterAppearance∫archive_name"
+Zhang Liao*∆
+CharacterAppearance∫biography_summary"òIconic figure Zhang Liao from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Valiant Wei General Zhang Liao wearing silver-crest twin-ribbon general helm, deep-sapphire & gleaming gold plate armor, wielding iconic twin-blade moon halberd.*õ
+CharacterAppearance∫desc"{Xianling 8-direction 2D skeletal appearance of Zhang Liao from Romance of the Three Kingdoms (purely cosmetic, zero stats).*3
+CharacterAppearance∫name"Xianling Zhang Liao*›
+CharacterAppearance∫
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Zhang Liao strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Zhang Liao smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*J
+CharacterAppearance∫story_title"#Zhang Liao: First Stroll in Guiyuan*.
+CharacterAppearanceªarchive_name"Xu Chu*∏
+CharacterAppearanceªbiography_summary"äIconic figure Xu Chu from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Tiger Fool Xu Chu with broad hearty grin, bronze-iron tiger-head headband, rugged charcoal-and-tiger-fur heavy armor, wielding massive iron war hammer.*ó
+CharacterAppearanceªdesc"wXianling 8-direction 2D skeletal appearance of Xu Chu from Romance of the Three Kingdoms (purely cosmetic, zero stats).*/
+CharacterAppearanceªname"Xianling Xu Chu*’
+CharacterAppearanceª
+story_body"ÆMorning sunlight warms Guiyuan City's stone avenue as Xu Chu strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Xu Chu smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*F
+CharacterAppearanceªstory_title"Xu Chu: First Stroll in Guiyuan*0
+CharacterAppearanceºarchive_name"Dian Wei*¿
+CharacterAppearanceºbiography_summary"íIconic figure Dian Wei from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Fierce Bodyguard Dian Wei with bold shaved-side topknot & iron browband, heavy black-bronze iron breastplate, wielding iconic Twin Heavy Iron Short Halberds.*ô
+CharacterAppearanceºdesc"yXianling 8-direction 2D skeletal appearance of Dian Wei from Romance of the Three Kingdoms (purely cosmetic, zero stats).*1
+CharacterAppearanceºname"Xianling Dian Wei*Ÿ
+CharacterAppearanceº
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Dian Wei strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Dian Wei smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*H
+CharacterAppearanceºstory_title"!Dian Wei: First Stroll in Guiyuan*0
+CharacterAppearanceΩarchive_name"Xu Huang*ø
+CharacterAppearanceΩbiography_summary"ëIconic figure Xu Huang from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Disciplined Wei General Xu Huang wearing white-wrapped iron general cap, silver-steel & royal-blue Wei armor, wielding iconic Long-Handled Great Battle Axe.*ô
+CharacterAppearanceΩdesc"yXianling 8-direction 2D skeletal appearance of Xu Huang from Romance of the Three Kingdoms (purely cosmetic, zero stats).*1
+CharacterAppearanceΩname"Xianling Xu Huang*Ÿ
+CharacterAppearanceΩ
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Xu Huang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Xu Huang smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*H
+CharacterAppearanceΩstory_title"!Xu Huang: First Stroll in Guiyuan*0
+CharacterAppearanceæarchive_name"Zhang He*≥
+CharacterAppearanceæbiography_summary"ÖIconic figure Zhang He from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Agile Wei General Zhang He wearing sleek gilded plumed helm, violet-indigo & silver sculpted cavalry armor, wielding slender steel dragon-spear.*ô
+CharacterAppearanceædesc"yXianling 8-direction 2D skeletal appearance of Zhang He from Romance of the Three Kingdoms (purely cosmetic, zero stats).*1
+CharacterAppearanceæname"Xianling Zhang He*Ÿ
+CharacterAppearanceæ
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Zhang He strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Zhang He smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*H
+CharacterAppearanceæstory_title"!Zhang He: First Stroll in Guiyuan*/
+CharacterAppearanceøarchive_name"Pang De*ß
+CharacterAppearanceøbiography_summary"˘Iconic figure Pang De from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Fearless General Pang De wearing white-plumed dark iron helm, obsidian-and-crimson heavy armor, wielding giant heavy iron broadsword.*ò
+CharacterAppearanceødesc"xXianling 8-direction 2D skeletal appearance of Pang De from Romance of the Three Kingdoms (purely cosmetic, zero stats).*0
+CharacterAppearanceøname"Xianling Pang De*◊
+CharacterAppearanceø
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Pang De strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Pang De smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*G
+CharacterAppearanceøstory_title" Pang De: First Stroll in Guiyuan*.
+CharacterAppearance¿archive_name"Cao Pi*‘
+CharacterAppearance¿biography_summary"¶Iconic figure Cao Pi from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Wei Emperor Cao Pi wearing stately black-gold imperial pearl crown, cool aristocratic eyes, imperial-purple & silver brocade armor-robe, wielding twin slender Wei imperial swords.*ó
+CharacterAppearance¿desc"wXianling 8-direction 2D skeletal appearance of Cao Pi from Romance of the Three Kingdoms (purely cosmetic, zero stats).*/
+CharacterAppearance¿name"Xianling Cao Pi*’
+CharacterAppearance¿
+story_body"ÆMorning sunlight warms Guiyuan City's stone avenue as Cao Pi strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Cao Pi smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*F
+CharacterAppearance¿story_title"Cao Pi: First Stroll in Guiyuan*/
+CharacterAppearance¡archive_name"Cao Zhi*Ø
+CharacterAppearance¡biography_summary"ÅIconic figure Cao Zhi from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Poet Prince Cao Zhi with gentle artistic smile, jade scholar crown, pale-lilac & ivory Han noble robe, holding poetry scroll & writing brush.*ò
+CharacterAppearance¡desc"xXianling 8-direction 2D skeletal appearance of Cao Zhi from Romance of the Three Kingdoms (purely cosmetic, zero stats).*0
+CharacterAppearance¡name"Xianling Cao Zhi*◊
+CharacterAppearance¡
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Cao Zhi strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Cao Zhi smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*G
+CharacterAppearance¡story_title" Cao Zhi: First Stroll in Guiyuan*/
+CharacterAppearance¬archive_name"Cao Ren*Œ
+CharacterAppearance¬biography_summary"†Iconic figure Cao Ren from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Iron-Wall General Cao Ren wearing heavy squared bronze-gold Wei helm, thick obsidian-and-gold fortress plate armor, wielding round iron-dragon buckler shield & short blade.*ò
+CharacterAppearance¬desc"xXianling 8-direction 2D skeletal appearance of Cao Ren from Romance of the Three Kingdoms (purely cosmetic, zero stats).*0
+CharacterAppearance¬name"Xianling Cao Ren*◊
+CharacterAppearance¬
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Cao Ren strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Cao Ren smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*G
+CharacterAppearance¬story_title" Cao Ren: First Stroll in Guiyuan*-
+CharacterAppearance√archive_name"Lu Su*∆
+CharacterAppearance√biography_summary"òIconic figure Lu Su from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Generous Wu Statesman Lu Su with warm kindly smile & neat beard, crimson-gold Wu minister cap, warm burgundy-and-ivory silk robes, holding gilded Wu diplomacy scroll.*ñ
+CharacterAppearance√desc"vXianling 8-direction 2D skeletal appearance of Lu Su from Romance of the Three Kingdoms (purely cosmetic, zero stats).*.
+CharacterAppearance√name"Xianling Lu Su*”
+CharacterAppearance√
+story_body"¨Morning sunlight warms Guiyuan City's stone avenue as Lu Su strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Lu Su smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*E
+CharacterAppearance√story_title"Lu Su: First Stroll in Guiyuan*/
+CharacterAppearanceƒarchive_name"Lv Meng*∞
+CharacterAppearanceƒbiography_summary"ÇIconic figure Lv Meng from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Scholar-General Lu Meng wearing crisp crimson-and-gold Wu commander cap, scarlet-white & bronze armor-robe, wielding broad Wu commander blade.*ò
+CharacterAppearanceƒdesc"xXianling 8-direction 2D skeletal appearance of Lv Meng from Romance of the Three Kingdoms (purely cosmetic, zero stats).*0
+CharacterAppearanceƒname"Xianling Lv Meng*◊
+CharacterAppearanceƒ
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Lv Meng strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Lv Meng smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*G
+CharacterAppearanceƒstory_title" Lv Meng: First Stroll in Guiyuan*.
+CharacterAppearance≈archive_name"Lu Xun*÷
+CharacterAppearance≈biography_summary"®Iconic figure Lu Xun from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Young Wu Commander Lu Xun with sharp youthful features, bright-crimson & ivory Wu crown with flame tassel, white-and-scarlet fire-cloud light armor, wielding twin flaming Wu swords.*ó
+CharacterAppearance≈desc"wXianling 8-direction 2D skeletal appearance of Lu Xun from Romance of the Three Kingdoms (purely cosmetic, zero stats).*/
+CharacterAppearance≈name"Xianling Lu Xun*’
+CharacterAppearance≈
+story_body"ÆMorning sunlight warms Guiyuan City's stone avenue as Lu Xun strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Lu Xun smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*F
+CharacterAppearance≈story_title"Lu Xun: First Stroll in Guiyuan*0
+CharacterAppearance∆archive_name"Gan Ning*⁄
+CharacterAppearance∆biography_summary"¨Iconic figure Gan Ning from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Brocade-Sail Pirate Gan Ning wearing crimson pirate bandana with gold jingling bells at waist, bold scarlet-and-black sleeveless naval martial vest, wielding curved pirate broadsword.*ô
+CharacterAppearance∆desc"yXianling 8-direction 2D skeletal appearance of Gan Ning from Romance of the Three Kingdoms (purely cosmetic, zero stats).*1
+CharacterAppearance∆name"Xianling Gan Ning*Ÿ
+CharacterAppearance∆
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Gan Ning strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Gan Ning smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*H
+CharacterAppearance∆story_title"!Gan Ning: First Stroll in Guiyuan*1
+CharacterAppearance«archive_name"	Taishi Ci*∫
+CharacterAppearance«biography_summary"åIconic figure Taishi Ci from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Heroic Wu General Taishi Ci wearing gilded red-tasseled helmet, crimson-and-silver heavy armor, wielding iconic Twin Iron Short Halberds & bow quiver.*ö
+CharacterAppearance«desc"zXianling 8-direction 2D skeletal appearance of Taishi Ci from Romance of the Three Kingdoms (purely cosmetic, zero stats).*2
+CharacterAppearance«name"Xianling Taishi Ci*€
+CharacterAppearance«
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Taishi Ci strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Taishi Ci smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*I
+CharacterAppearance«story_title""Taishi Ci: First Stroll in Guiyuan*1
+CharacterAppearance»archive_name"	Huang Gai*∫
+CharacterAppearance»biography_summary"åIconic figure Huang Gai from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Veteran Wu General Huang Gai with stout snow-white beard & fierce veteran eyes, red-bronze naval armor, wielding heavy ribbed Iron War Whip (Tiebian).*ö
+CharacterAppearance»desc"zXianling 8-direction 2D skeletal appearance of Huang Gai from Romance of the Three Kingdoms (purely cosmetic, zero stats).*2
+CharacterAppearance»name"Xianling Huang Gai*€
+CharacterAppearance»
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Huang Gai strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Huang Gai smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*I
+CharacterAppearance»story_title""Huang Gai: First Stroll in Guiyuan*0
+CharacterAppearance…archive_name"Zhou Tai*≥
+CharacterAppearance…biography_summary"ÖIconic figure Zhou Tai from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Silent Bodyguard Zhou Tai with calm stoic scar on cheek, dark-crimson & iron scarred Wu armor, gripping long curved Wu-steel katana/tachi saber.*ô
+CharacterAppearance…desc"yXianling 8-direction 2D skeletal appearance of Zhou Tai from Romance of the Three Kingdoms (purely cosmetic, zero stats).*1
+CharacterAppearance…name"Xianling Zhou Tai*Ÿ
+CharacterAppearance…
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Zhou Tai strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Zhou Tai smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*H
+CharacterAppearance…story_title"!Zhou Tai: First Stroll in Guiyuan*1
+CharacterAppearance archive_name"	Ling Tong*≈
+CharacterAppearance biography_summary"óIconic figure Ling Tong from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Agile Young Wu General Ling Tong with high lively ponytail & scarlet headband, vermilion-and-white fitted naval armor, wielding twin jointed iron nunchaku-staff.*ö
+CharacterAppearance desc"zXianling 8-direction 2D skeletal appearance of Ling Tong from Romance of the Three Kingdoms (purely cosmetic, zero stats).*2
+CharacterAppearance name"Xianling Ling Tong*€
+CharacterAppearance 
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Ling Tong strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Ling Tong smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*I
+CharacterAppearance story_title""Ling Tong: First Stroll in Guiyuan*.
+CharacterAppearanceÀarchive_name"Sun Ce*ƒ
+CharacterAppearanceÀbiography_summary"ñIconic figure Sun Ce from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Little Conqueror Sun Ce with fiery confident grin, gold-dragon scarlet headband, blazing crimson-gold tiger armor, wielding Tyrant's Overlord Spear (Bawang Qiang).*ó
+CharacterAppearanceÀdesc"wXianling 8-direction 2D skeletal appearance of Sun Ce from Romance of the Three Kingdoms (purely cosmetic, zero stats).*/
+CharacterAppearanceÀname"Xianling Sun Ce*’
+CharacterAppearanceÀ
+story_body"ÆMorning sunlight warms Guiyuan City's stone avenue as Sun Ce strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Sun Ce smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*F
+CharacterAppearanceÀstory_title"Sun Ce: First Stroll in Guiyuan*1
+CharacterAppearanceÃarchive_name"	Yuan Shao*€
+CharacterAppearanceÃbiography_summary"≠Iconic figure Yuan Shao from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Noble Warlord Yuan Shao wearing tall gilded golden noble crown, proud mustache, dazzling gold-and-ivory aristocratic armor with sweeping gold cloak, wielding ornate jade-hilted sword.*ö
+CharacterAppearanceÃdesc"zXianling 8-direction 2D skeletal appearance of Yuan Shao from Romance of the Three Kingdoms (purely cosmetic, zero stats).*2
+CharacterAppearanceÃname"Xianling Yuan Shao*€
+CharacterAppearanceÃ
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Yuan Shao strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Yuan Shao smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*I
+CharacterAppearanceÃstory_title""Yuan Shao: First Stroll in Guiyuan*1
+CharacterAppearanceÕarchive_name"	Dong Zhuo*Ã
+CharacterAppearanceÕbiography_summary"ûIconic figure Dong Zhuo from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Tyrant Dong Zhuo with stout imposing build, fierce heavy brows & black beard, dark-crimson & bronze heavy fur-trimmed warlord armor, wielding heavy spiked iron cleaver.*ö
+CharacterAppearanceÕdesc"zXianling 8-direction 2D skeletal appearance of Dong Zhuo from Romance of the Three Kingdoms (purely cosmetic, zero stats).*2
+CharacterAppearanceÕname"Xianling Dong Zhuo*€
+CharacterAppearanceÕ
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Dong Zhuo strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Dong Zhuo smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*I
+CharacterAppearanceÕstory_title""Dong Zhuo: First Stroll in Guiyuan*0
+CharacterAppearanceŒarchive_name"Meng Huo*◊
+CharacterAppearanceŒbiography_summary"©Iconic figure Meng Huo from Romance of the Three Kingdoms, crafted in luminous Xianling 8-direction 2D skeletal art: Nanman King Meng Huo wearing bold ivory-tooth & crimson feather tribal war crown, warm bronze-skinned rugged tiger-pelt & gold tribal armor, wielding heavy iron tribal battle mace.*ô
+CharacterAppearanceŒdesc"yXianling 8-direction 2D skeletal appearance of Meng Huo from Romance of the Three Kingdoms (purely cosmetic, zero stats).*1
+CharacterAppearanceŒname"Xianling Meng Huo*Ÿ
+CharacterAppearanceŒ
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Meng Huo strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Meng Huo smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*H
+CharacterAppearanceŒstory_title"!Meng Huo: First Stroll in Guiyuan*5
+CharacterAppearanceœarchive_name"Gongsun Sheng*£
+CharacterAppearanceœbiography_summary"ıIconic figure Gongsun Sheng from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Gongsun Sheng (Dragon in the Clouds) dashing Liangshan martial Daoist strategist with neat dark beard, indigo-and-gold Daoist topknot cloth, crisp azure-blue and cream-hemp martial Daoist robe with wine gourd, wielding bronze Songwen Ancient Sword and golden talisman.*ç
+CharacterAppearanceœdesc"mXianling 8-direction 2D skeletal appearance of Gongsun Sheng from Water Margin (purely cosmetic, zero stats).*6
+CharacterAppearanceœname"Xianling Gongsun Sheng*„
+CharacterAppearanceœ
+story_body"ºMorning sunlight warms Guiyuan City's stone avenue as Gongsun Sheng strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Gongsun Sheng smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*M
+CharacterAppearanceœstory_title"&Gongsun Sheng: First Stroll in Guiyuan*0
+CharacterAppearance–archive_name"Dai Zong*≥
+CharacterAppearance–biography_summary"ÖIconic figure Dai Zong from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Dai Zong (Magic Traveller) nimble energetic Liangshan scout wearing red-and-indigo martial headscarf, agile slate-indigo and crimson Song scout tunic with travel pouch, iconic glowing golden Divine-Travel speed-talisman ribbons strapped around both shins, holding twin iron martial batons.*à
+CharacterAppearance–desc"hXianling 8-direction 2D skeletal appearance of Dai Zong from Water Margin (purely cosmetic, zero stats).*1
+CharacterAppearance–name"Xianling Dai Zong*Ÿ
+CharacterAppearance–
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Dai Zong strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Dai Zong smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*H
+CharacterAppearance–story_title"!Dai Zong: First Stroll in Guiyuan*0
+CharacterAppearance—archive_name"Chai Jin*∆
+CharacterAppearance—biography_summary"òIconic figure Chai Jin from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Little Whirlwind Chai Jin wearing aristocratic golden-jade royal descendant cap, warm noble smile, emerald-and-gold brocade noble cloak, holding carved iron-gold royal token sword.*à
+CharacterAppearance—desc"hXianling 8-direction 2D skeletal appearance of Chai Jin from Water Margin (purely cosmetic, zero stats).*1
+CharacterAppearance—name"Xianling Chai Jin*Ÿ
+CharacterAppearance—
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Chai Jin strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Chai Jin smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*H
+CharacterAppearance—story_title"!Chai Jin: First Stroll in Guiyuan*/
+CharacterAppearance“archive_name"Li Ying*´
+CharacterAppearance“biography_summary"˝Iconic figure Li Ying from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Striking Hawk Li Ying wearing bronze-feather manor-lord cap, dark-teal & gold fitted armor, wielding steel spear with hidden flying-dagger quiver at belt.*á
+CharacterAppearance“desc"gXianling 8-direction 2D skeletal appearance of Li Ying from Water Margin (purely cosmetic, zero stats).*0
+CharacterAppearance“name"Xianling Li Ying*◊
+CharacterAppearance“
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Li Ying strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Li Ying smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*G
+CharacterAppearance“story_title" Li Ying: First Stroll in Guiyuan*0
+CharacterAppearance”archive_name"Zhu Tong*¨
+CharacterAppearance”biography_summary"˛Iconic figure Zhu Tong from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Lord of the Beautiful Beard Zhu Tong with majestic long flowing black beard, dark-green & bronze constable war robe, wielding long crescent polearm blade.*à
+CharacterAppearance”desc"hXianling 8-direction 2D skeletal appearance of Zhu Tong from Water Margin (purely cosmetic, zero stats).*1
+CharacterAppearance”name"Xianling Zhu Tong*Ÿ
+CharacterAppearance”
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Zhu Tong strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Zhu Tong smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*H
+CharacterAppearance”story_title"!Zhu Tong: First Stroll in Guiyuan*2
+CharacterAppearance‘archive_name"
+Huyan Zhuo*∏
+CharacterAppearance‘biography_summary"äIconic figure Huyan Zhuo from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Twin-Whip General Huyan Zhuo wearing gleaming iron-and-gold Song general helm, heavy slate-steel & crimson scale armor, wielding iconic Twin Eight-Edge Steel Whips.*ä
+CharacterAppearance‘desc"jXianling 8-direction 2D skeletal appearance of Huyan Zhuo from Water Margin (purely cosmetic, zero stats).*3
+CharacterAppearance‘name"Xianling Huyan Zhuo*›
+CharacterAppearance‘
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Huyan Zhuo strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Huyan Zhuo smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*J
+CharacterAppearance‘story_title"#Huyan Zhuo: First Stroll in Guiyuan*2
+CharacterAppearance’archive_name"
+Guan Sheng*∂
+CharacterAppearance’biography_summary"àIconic figure Guan Sheng from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Great Blade Guan Sheng with dignified three-strand black beard, emerald-green & gold Song general helmet & armor, wielding heavy Green-Dragon broad polearm blade.*ä
+CharacterAppearance’desc"jXianling 8-direction 2D skeletal appearance of Guan Sheng from Water Margin (purely cosmetic, zero stats).*3
+CharacterAppearance’name"Xianling Guan Sheng*›
+CharacterAppearance’
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Guan Sheng strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Guan Sheng smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*J
+CharacterAppearance’story_title"#Guan Sheng: First Stroll in Guiyuan*1
+CharacterAppearance÷archive_name"	Dong Ping*∑
+CharacterAppearance÷biography_summary"âIconic figure Dong Ping from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Double-Spear General Dong Ping with dashing confident smile, silver-red plumed Song helmet, bright crimson-and-silver cavalry armor, wielding Twin Steel War Spears.*â
+CharacterAppearance÷desc"iXianling 8-direction 2D skeletal appearance of Dong Ping from Water Margin (purely cosmetic, zero stats).*2
+CharacterAppearance÷name"Xianling Dong Ping*€
+CharacterAppearance÷
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Dong Ping strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Dong Ping smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*I
+CharacterAppearance÷story_title""Dong Ping: First Stroll in Guiyuan*2
+CharacterAppearance◊archive_name"
+Zhang Qing*¥
+CharacterAppearance◊biography_summary"ÜIconic figure Zhang Qing from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Featherless Arrow Zhang Qing wearing emerald-gold cavalry headband, jade-green & silver agile light armor, holding spear & pouch of glowing flying river-stones.*ä
+CharacterAppearance◊desc"jXianling 8-direction 2D skeletal appearance of Zhang Qing from Water Margin (purely cosmetic, zero stats).*3
+CharacterAppearance◊name"Xianling Zhang Qing*›
+CharacterAppearance◊
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Zhang Qing strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Zhang Qing smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*J
+CharacterAppearance◊story_title"#Zhang Qing: First Stroll in Guiyuan*0
+CharacterAppearanceÿarchive_name"Yang Zhi*∫
+CharacterAppearanceÿbiography_summary"åIconic figure Yang Zhi from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Blue-Faced Beast Yang Zhi with iconic subtle indigo birthmark patch on cheek, sturdy bronze-and-indigo Song officer armor, wielding treasured heirloom Steel Broadsword.*à
+CharacterAppearanceÿdesc"hXianling 8-direction 2D skeletal appearance of Yang Zhi from Water Margin (purely cosmetic, zero stats).*1
+CharacterAppearanceÿname"Xianling Yang Zhi*Ÿ
+CharacterAppearanceÿ
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Yang Zhi strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Yang Zhi smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*H
+CharacterAppearanceÿstory_title"!Yang Zhi: First Stroll in Guiyuan*/
+CharacterAppearanceŸarchive_name"Xu Ning*µ
+CharacterAppearanceŸbiography_summary"áIconic figure Xu Ning from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Golden Lancer Xu Ning wearing gleaming bright-gold imperial guard helmet, iconic golden-ringed Goose-Feather Mail Armor, wielding Hook-Sickle Spear (Goulian Qiang).*á
+CharacterAppearanceŸdesc"gXianling 8-direction 2D skeletal appearance of Xu Ning from Water Margin (purely cosmetic, zero stats).*0
+CharacterAppearanceŸname"Xianling Xu Ning*◊
+CharacterAppearanceŸ
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Xu Ning strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Xu Ning smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*G
+CharacterAppearanceŸstory_title" Xu Ning: First Stroll in Guiyuan*0
+CharacterAppearance⁄archive_name"Suo Chao*´
+CharacterAppearance⁄biography_summary"˝Iconic figure Suo Chao from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Impatient Vanguard Suo Chao wearing gold-rimmed crimson iron helm, fiery red-and-bronze heavy armor, wielding heavy Gold-Dipped Xuanhua Great Battle Axe.*à
+CharacterAppearance⁄desc"hXianling 8-direction 2D skeletal appearance of Suo Chao from Water Margin (purely cosmetic, zero stats).*1
+CharacterAppearance⁄name"Xianling Suo Chao*Ÿ
+CharacterAppearance⁄
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Suo Chao strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Suo Chao smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*H
+CharacterAppearance⁄story_title"!Suo Chao: First Stroll in Guiyuan*0
+CharacterAppearance€archive_name"Liu Tang*¢
+CharacterAppearance€biography_summary"ÙIconic figure Liu Tang from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Red-Haired Devil Liu Tang with wild fiery auburn-red hair & bold brows, rugged brown-and-crimson outlaw vest, wielding heavy notched broadsword.*à
+CharacterAppearance€desc"hXianling 8-direction 2D skeletal appearance of Liu Tang from Water Margin (purely cosmetic, zero stats).*1
+CharacterAppearance€name"Xianling Liu Tang*Ÿ
+CharacterAppearance€
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Liu Tang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Liu Tang smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*H
+CharacterAppearance€story_title"!Liu Tang: First Stroll in Guiyuan*0
+CharacterAppearance‹archive_name"Lei Heng*õ
+CharacterAppearance‹biography_summary"ÌIconic figure Lei Heng from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Winged Tiger Lei Heng wearing dark-blue constable headscarf, sturdy iron-and-indigo martial tunic, wielding heavy iron-ringed broadsword.*à
+CharacterAppearance‹desc"hXianling 8-direction 2D skeletal appearance of Lei Heng from Water Margin (purely cosmetic, zero stats).*1
+CharacterAppearance‹name"Xianling Lei Heng*Ÿ
+CharacterAppearance‹
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Lei Heng strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Lei Heng smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*H
+CharacterAppearance‹story_title"!Lei Heng: First Stroll in Guiyuan*.
+CharacterAppearance›archive_name"Li Jun*¨
+CharacterAppearance›biography_summary"˛Iconic figure Li Jun from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: River Dragon Li Jun wearing sapphire-blue water-commander headband, crisp teal-and-ivory Song naval leather armor, wielding wavy river-dragon trident spear.*Ü
+CharacterAppearance›desc"fXianling 8-direction 2D skeletal appearance of Li Jun from Water Margin (purely cosmetic, zero stats).*/
+CharacterAppearance›name"Xianling Li Jun*’
+CharacterAppearance›
+story_body"ÆMorning sunlight warms Guiyuan City's stone avenue as Li Jun strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Li Jun smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*F
+CharacterAppearance›story_title"Li Jun: First Stroll in Guiyuan*3
+CharacterAppearanceﬁarchive_name"Ruan Xiaoer*¥
+CharacterAppearanceﬁbiography_summary"ÜIconic figure Ruan Xiaoer from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Tai Sui Standing Ground Ruan Xiaoer with resolute rugged smile, woven reed-band & deep-blue fisherman martial tunic, wielding heavy steel fish-harpoon trident.*ã
+CharacterAppearanceﬁdesc"kXianling 8-direction 2D skeletal appearance of Ruan Xiaoer from Water Margin (purely cosmetic, zero stats).*4
+CharacterAppearanceﬁname"Xianling Ruan Xiaoer*ﬂ
+CharacterAppearanceﬁ
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Ruan Xiaoer strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Ruan Xiaoer smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*K
+CharacterAppearanceﬁstory_title"$Ruan Xiaoer: First Stroll in Guiyuan*3
+CharacterAppearanceﬂarchive_name"Ruan Xiaowu*±
+CharacterAppearanceﬂbiography_summary"ÉIconic figure Ruan Xiaowu from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Short-Lived Second Brother Ruan Xiaowu with bold grin, crimson-tied headband & slate-teal sleeveless river vest, wielding twin curved water-slicing daggers.*ã
+CharacterAppearanceﬂdesc"kXianling 8-direction 2D skeletal appearance of Ruan Xiaowu from Water Margin (purely cosmetic, zero stats).*4
+CharacterAppearanceﬂname"Xianling Ruan Xiaowu*ﬂ
+CharacterAppearanceﬂ
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Ruan Xiaowu strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Ruan Xiaowu smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*K
+CharacterAppearanceﬂstory_title"$Ruan Xiaowu: First Stroll in Guiyuan*2
+CharacterAppearance‡archive_name"
+Zhang Heng*ó
+CharacterAppearance‡biography_summary"ÈIconic figure Zhang Heng from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Boatman Zhang Heng wearing dark-red river headscarf, rugged brown-and-teal sailor martial vest, wielding long iron boat-hook blade.*ä
+CharacterAppearance‡desc"jXianling 8-direction 2D skeletal appearance of Zhang Heng from Water Margin (purely cosmetic, zero stats).*3
+CharacterAppearance‡name"Xianling Zhang Heng*›
+CharacterAppearance‡
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Zhang Heng strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Zhang Heng smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*J
+CharacterAppearance‡story_title"#Zhang Heng: First Stroll in Guiyuan*2
+CharacterAppearance·archive_name"
+Zhang Shun*æ
+CharacterAppearance·biography_summary"êIconic figure Zhang Shun from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: White Stripe in the Waves Zhang Shun with fair glowing skin & sleek dark tied hair, snow-white & turquoise fitted river-swimmer tunic, wielding bright twin river daggers.*ä
+CharacterAppearance·desc"jXianling 8-direction 2D skeletal appearance of Zhang Shun from Water Margin (purely cosmetic, zero stats).*3
+CharacterAppearance·name"Xianling Zhang Shun*›
+CharacterAppearance·
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Zhang Shun strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Zhang Shun smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*J
+CharacterAppearance·story_title"#Zhang Shun: First Stroll in Guiyuan*2
+CharacterAppearance‚archive_name"
+Yang Xiong*ï
+CharacterAppearance‚biography_summary"ÁIconic figure Yang Xiong from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Sick Guan Suo Yang Xiong wearing crisp indigo-gold officer cap, dark-teal & bronze martial armor, wielding sharp Song broadsword.*ä
+CharacterAppearance‚desc"jXianling 8-direction 2D skeletal appearance of Yang Xiong from Water Margin (purely cosmetic, zero stats).*3
+CharacterAppearance‚name"Xianling Yang Xiong*›
+CharacterAppearance‚
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as Yang Xiong strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Yang Xiong smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*J
+CharacterAppearance‚story_title"#Yang Xiong: First Stroll in Guiyuan*/
+CharacterAppearance„archive_name"Shi Xiu*•
+CharacterAppearance„biography_summary"˜Iconic figure Shi Xiu from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Daredevil Third Brother Shi Xiu wearing tight black-red martial scarf, agile charcoal-and-crimson outlaw tunic, wielding gleaming short steel saber.*á
+CharacterAppearance„desc"gXianling 8-direction 2D skeletal appearance of Shi Xiu from Water Margin (purely cosmetic, zero stats).*0
+CharacterAppearance„name"Xianling Shi Xiu*◊
+CharacterAppearance„
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Shi Xiu strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Shi Xiu smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*G
+CharacterAppearance„story_title" Shi Xiu: First Stroll in Guiyuan*0
+CharacterAppearance‰archive_name"Xie Zhen*ù
+CharacterAppearance‰biography_summary"ÔIconic figure Xie Zhen from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Two-Headed Snake Xie Zhen wearing wolf-fur hunter cap, forest-green & leather mountain hunter vest, wielding steel five-prong hunting fork.*à
+CharacterAppearance‰desc"hXianling 8-direction 2D skeletal appearance of Xie Zhen from Water Margin (purely cosmetic, zero stats).*1
+CharacterAppearance‰name"Xianling Xie Zhen*Ÿ
+CharacterAppearance‰
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Xie Zhen strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Xie Zhen smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*H
+CharacterAppearance‰story_title"!Xie Zhen: First Stroll in Guiyuan*/
+CharacterAppearanceÂarchive_name"Xie Bao*Ø
+CharacterAppearanceÂbiography_summary"ÅIconic figure Xie Bao from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Twin-Tailed Scorpion Xie Bao wearing tiger-striped hunter headband, russet-brown & crimson mountain hunter tunic, wielding steel steel-tipped hunting trident.*á
+CharacterAppearanceÂdesc"gXianling 8-direction 2D skeletal appearance of Xie Bao from Water Margin (purely cosmetic, zero stats).*0
+CharacterAppearanceÂname"Xianling Xie Bao*◊
+CharacterAppearanceÂ
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Xie Bao strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Xie Bao smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*G
+CharacterAppearanceÂstory_title" Xie Bao: First Stroll in Guiyuan*.
+CharacterAppearanceÊarchive_name"Zhu Wu*Ø
+CharacterAppearanceÊbiography_summary"ÅIconic figure Zhu Wu from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Resourceful Strategist Zhu Wu wearing neat indigo-gold Daoist strategist cap, slate-blue & ivory scholar-martial robe, wielding twin slender strategist swords.*Ü
+CharacterAppearanceÊdesc"fXianling 8-direction 2D skeletal appearance of Zhu Wu from Water Margin (purely cosmetic, zero stats).*/
+CharacterAppearanceÊname"Xianling Zhu Wu*’
+CharacterAppearanceÊ
+story_body"ÆMorning sunlight warms Guiyuan City's stone avenue as Zhu Wu strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Zhu Wu smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*F
+CharacterAppearanceÊstory_title"Zhu Wu: First Stroll in Guiyuan*1
+CharacterAppearanceÁarchive_name"	Huang Xin*§
+CharacterAppearanceÁbiography_summary"ˆIconic figure Huang Xin from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Pacifier of Three Mountains Huang Xin wearing bronze-plumed Song officer helm, ochre-and-steel armor, wielding heavy Sangang Mourning-Door Sword.*â
+CharacterAppearanceÁdesc"iXianling 8-direction 2D skeletal appearance of Huang Xin from Water Margin (purely cosmetic, zero stats).*2
+CharacterAppearanceÁname"Xianling Huang Xin*€
+CharacterAppearanceÁ
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Huang Xin strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Huang Xin smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*I
+CharacterAppearanceÁstory_title""Huang Xin: First Stroll in Guiyuan*.
+CharacterAppearanceËarchive_name"Sun Li*í
+CharacterAppearanceËbiography_summary"‰Iconic figure Sun Li from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Sick Yuchi Sun Li wearing steel-and-crimson tiger helm, heavy bronze-steel armor, wielding bamboo-jointed iron steel whip & spear.*Ü
+CharacterAppearanceËdesc"fXianling 8-direction 2D skeletal appearance of Sun Li from Water Margin (purely cosmetic, zero stats).*/
+CharacterAppearanceËname"Xianling Sun Li*’
+CharacterAppearanceË
+story_body"ÆMorning sunlight warms Guiyuan City's stone avenue as Sun Li strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Sun Li smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*F
+CharacterAppearanceËstory_title"Sun Li: First Stroll in Guiyuan*0
+CharacterAppearanceÈarchive_name"Xuan Zan*ü
+CharacterAppearanceÈbiography_summary"ÒIconic figure Xuan Zan from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Ugly Prince Consort Xuan Zan with fierce scarred brows, iron-bronze horned Song helmet & heavy armor, wielding heavy curved steel broadsword.*à
+CharacterAppearanceÈdesc"hXianling 8-direction 2D skeletal appearance of Xuan Zan from Water Margin (purely cosmetic, zero stats).*1
+CharacterAppearanceÈname"Xianling Xuan Zan*Ÿ
+CharacterAppearanceÈ
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Xuan Zan strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Xuan Zan smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*H
+CharacterAppearanceÈstory_title"!Xuan Zan: First Stroll in Guiyuan*1
+CharacterAppearanceÍarchive_name"	Hao Siwen*é
+CharacterAppearanceÍbiography_summary"‡Iconic figure Hao Siwen from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Wood-Dog Star Hao Siwen wearing dark-steel plumed helm, deep-green & bronze Song cavalry armor, wielding heavy steel lance.*â
+CharacterAppearanceÍdesc"iXianling 8-direction 2D skeletal appearance of Hao Siwen from Water Margin (purely cosmetic, zero stats).*2
+CharacterAppearanceÍname"Xianling Hao Siwen*€
+CharacterAppearanceÍ
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Hao Siwen strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Hao Siwen smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*I
+CharacterAppearanceÍstory_title""Hao Siwen: First Stroll in Guiyuan*/
+CharacterAppearanceÎarchive_name"Han Tao*ò
+CharacterAppearanceÎbiography_summary"ÍIconic figure Han Tao from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Hundred-Victory General Han Tao wearing bright-steel Song helm, royal-blue & silver scale armor, wielding heavy-wood iron-tipped lance.*á
+CharacterAppearanceÎdesc"gXianling 8-direction 2D skeletal appearance of Han Tao from Water Margin (purely cosmetic, zero stats).*0
+CharacterAppearanceÎname"Xianling Han Tao*◊
+CharacterAppearanceÎ
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Han Tao strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Han Tao smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*G
+CharacterAppearanceÎstory_title" Han Tao: First Stroll in Guiyuan*/
+CharacterAppearanceÏarchive_name"Peng Qi*û
+CharacterAppearanceÏbiography_summary"Iconic figure Peng Qi from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Heaven-Eyed General Peng Qi wearing bronze-gold Song helm, crimson-and-steel cavalry armor, wielding iconic Three-Point Double-Edged Polearm.*á
+CharacterAppearanceÏdesc"gXianling 8-direction 2D skeletal appearance of Peng Qi from Water Margin (purely cosmetic, zero stats).*0
+CharacterAppearanceÏname"Xianling Peng Qi*◊
+CharacterAppearanceÏ
+story_body"∞Morning sunlight warms Guiyuan City's stone avenue as Peng Qi strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Peng Qi smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*G
+CharacterAppearanceÏstory_title" Peng Qi: First Stroll in Guiyuan*4
+CharacterAppearanceÌarchive_name"Shan Tinggui*´
+CharacterAppearanceÌbiography_summary"˝Iconic figure Shan Tinggui from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: General of Sacred Water Shan Tinggui wearing jet-black & sapphire water-wave helmet, obsidian-and-azure armor, wielding dark-iron water-dragon spear.*å
+CharacterAppearanceÌdesc"lXianling 8-direction 2D skeletal appearance of Shan Tinggui from Water Margin (purely cosmetic, zero stats).*5
+CharacterAppearanceÌname"Xianling Shan Tinggui*·
+CharacterAppearanceÌ
+story_body"∫Morning sunlight warms Guiyuan City's stone avenue as Shan Tinggui strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Shan Tinggui smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*L
+CharacterAppearanceÌstory_title"%Shan Tinggui: First Stroll in Guiyuan*3
+CharacterAppearanceÓarchive_name"Wei Dingguo*¨
+CharacterAppearanceÓbiography_summary"˛Iconic figure Wei Dingguo from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: General of Sacred Fire Wei Dingguo wearing blazing crimson-gold flame helmet, bright scarlet-and-gold armor, wielding flame-tasseled copper broadsword.*ã
+CharacterAppearanceÓdesc"kXianling 8-direction 2D skeletal appearance of Wei Dingguo from Water Margin (purely cosmetic, zero stats).*4
+CharacterAppearanceÓname"Xianling Wei Dingguo*ﬂ
+CharacterAppearanceÓ
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Wei Dingguo strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Wei Dingguo smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*K
+CharacterAppearanceÓstory_title"$Wei Dingguo: First Stroll in Guiyuan*1
+CharacterAppearanceÔarchive_name"	Xiao Rang*•
+CharacterAppearanceÔbiography_summary"˜Iconic figure Xiao Rang from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Sacred-Hand Scholar Xiao Rang wearing neat Song scholar black gauze cap, pale-jade & cream scholar robe, holding giant calligraphy brush & scroll.*â
+CharacterAppearanceÔdesc"iXianling 8-direction 2D skeletal appearance of Xiao Rang from Water Margin (purely cosmetic, zero stats).*2
+CharacterAppearanceÔname"Xianling Xiao Rang*€
+CharacterAppearanceÔ
+story_body"¥Morning sunlight warms Guiyuan City's stone avenue as Xiao Rang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Xiao Rang smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*I
+CharacterAppearanceÔstory_title""Xiao Rang: First Stroll in Guiyuan*2
+CharacterAppearancearchive_name"
+An Daoquan*≤
+CharacterAppearancebiography_summary"ÑIconic figure An Daoquan from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Divine Physician An Daoquan wearing warm herbal-green scholar cap, ivory-and-celadon physician robe, holding glowing golden medicine gourd & acupuncture case.*ä
+CharacterAppearancedesc"jXianling 8-direction 2D skeletal appearance of An Daoquan from Water Margin (purely cosmetic, zero stats).*3
+CharacterAppearancename"Xianling An Daoquan*›
+CharacterAppearance
+story_body"∂Morning sunlight warms Guiyuan City's stone avenue as An Daoquan strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and An Daoquan smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*J
+CharacterAppearancestory_title"#An Daoquan: First Stroll in Guiyuan*0
+CharacterAppearanceÒarchive_name"Shi Qian*ª
+CharacterAppearanceÒbiography_summary"çIconic figure Shi Qian from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Flea on a Drum Shi Qian with playful sly grin, tight charcoal-and-plum night-runner headscarf & agile ninja-like Song thief tunic, holding grappling hook & short dagger.*à
+CharacterAppearanceÒdesc"hXianling 8-direction 2D skeletal appearance of Shi Qian from Water Margin (purely cosmetic, zero stats).*1
+CharacterAppearanceÒname"Xianling Shi Qian*Ÿ
+CharacterAppearanceÒ
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Shi Qian strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Shi Qian smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*H
+CharacterAppearanceÒstory_title"!Shi Qian: First Stroll in Guiyuan*0
+CharacterAppearanceÚarchive_name"Gu Dasao*≠
+CharacterAppearanceÚbiography_summary"ˇIconic figure Gu Dasao from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Female Tiger Gu Dasao with bold confident grin, crimson floral hairpin bun, bold vermilion-and-black fitted martial tunic, wielding twin heavy broadswords.*à
+CharacterAppearanceÚdesc"hXianling 8-direction 2D skeletal appearance of Gu Dasao from Water Margin (purely cosmetic, zero stats).*1
+CharacterAppearanceÚname"Xianling Gu Dasao*Ÿ
+CharacterAppearanceÚ
+story_body"≤Morning sunlight warms Guiyuan City's stone avenue as Gu Dasao strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Gu Dasao smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*H
+CharacterAppearanceÚstory_title"!Gu Dasao: First Stroll in Guiyuan*3
+CharacterAppearanceÛarchive_name"Sun Erniang*±
+CharacterAppearanceÛbiography_summary"ÉIconic figure Sun Erniang from Water Margin, crafted in luminous Xianling 8-direction 2D skeletal art: Female Yaksha Sun Erniang with sharp lively eyes, scarlet-gold ribbon bun, cherry-red & dark-plum agile martial outfit, wielding twin gleaming short sabers.*ã
+CharacterAppearanceÛdesc"kXianling 8-direction 2D skeletal appearance of Sun Erniang from Water Margin (purely cosmetic, zero stats).*4
+CharacterAppearanceÛname"Xianling Sun Erniang*ﬂ
+CharacterAppearanceÛ
+story_body"∏Morning sunlight warms Guiyuan City's stone avenue as Sun Erniang strolls beneath the archway, robes and signature gear catching the gentle breeze.
+
+Passersby and fellow travelers pause in greeting, and Sun Erniang smiles back: "Set aside old worries for today - let us roam the realms together at our own pace."*K
+CharacterAppearanceÛstory_title"$Sun Erniang: First Stroll in Guiyuan*o
 CosmeticShowcaseacquire_hint"KUnlock with a Prestige Decor Voucher from Curio Pavilion (80 Spirit Stones)*¥
 CosmeticShowcasedesc"óPurely visual footstep sigil: displays Metal-element Bagua radiance in battle, visible to allies, foes, and cross-server spectators. Zero stat bonuses.*.
 CosmeticShowcasename"Golden Bagua Sigil*o
@@ -2150,22 +4010,22 @@ Recall RES*8
 PetTiername"Celestial Beast*|
 RankedPresetedesc"dFocused on P.ATK AoE and burst DMG, with Pulsebreak Hex to suppress healing and counter stall comps.*
 RankedPresetename"Breaker*-
-RankedPreseterole_tag"Burst / Anti-Heal*á
-RankedPresetfdesc"oFocused on SPD and magic control; Spirit Seal locks P.ATK/M.ATK/Heal while Mystic Mirror reflects enemy skills.*
-RankedPresetfname"Control*/
-RankedPresetfrole_tag"Omni-Seal / Reflect*Ö
-RankedPresetgdesc"mFocused on survival, healing, cleanse, standalone shields, and Endless Cycle revive seals for steady sustain.* 
+RankedPreseterole_tag"Burst / Anti-Heal*∆
+RankedPresetfdesc"≠Magic control built on survival and SPD: Mind-Bewitching Chaos turns enemies against each other, Spirit Dispel strips enemy buffs, and Heartfire Blaze burns the whole group.*
+RankedPresetfname"Control**
+RankedPresetfrole_tag"Confuse / Burn*√
+RankedPresetgdesc"™Focused on survival, healing, cleanse, standalone shields, and dispelling enemy buffs for steady sustain. Team only: available in matches with 3 or more players per side.* 
 RankedPresetgname"Guardian*2
-RankedPresetgrole_tag"Heal / Shield / Revive*ü
+RankedPresetgrole_tag"Heal / Shield / Dispel*ü
 RankedPreset…desc"ÖScarlet-Ear P.ATK DEF-shred Pet: Armor Shatter shreds DEF, Azure Plume boosts SPD for initiative, and Armor Rend follows up reliably.*
 RankedPreset…name"Sunder*,
 RankedPreset…role_tag"DEF Shred / SPD*á
 RankedPreset desc"nCrimson Bell AoE magic Poison Pet: applies steady HP pressure, dispels buffs, and follows up with Spirit Echo.*
 RankedPreset name"Hex**
-RankedPreset role_tag"Poison / Echo*ä
-RankedPresetÀdesc"qAzure Peak Guardian Healer Pet: balanced dual-DEF healing paired with physical Dragon Ward and magical Ruyi Ring.*"
-RankedPresetÀname"	Protector*.
-RankedPresetÀrole_tag"Dual Ward / Guard*ï
+RankedPreset role_tag"Poison / Echo*Ü
+RankedPresetÀdesc"ÏAzure Peak Guardian Pet: Zixiao Thunder Array and Spirit Echo add magic damage, while single-target Azure Lotus Renewal and the magical Ruyi Spirit Ring protect the owner. Team only: available in matches with 3 or more players per side.*"
+RankedPresetÀname"	Protector*2
+RankedPresetÀrole_tag"Strike / Heal / Guard*ï
 
 RankedRuledesc"Ranked Duel V2 global rules (1-line: Initiate <1520 / Qingfeng 1520 / Yunzhang 1600 / Tianshu 1720 / Peerless 1850, 6-Win Edge)*,
 RoleNameRuledesc"Character name rules*ó
@@ -2587,16 +4447,16 @@ SeasonSealÏresonance_desc"gResonance - Hunyuan Rebirth: Refunds 30% of this 
 Skill¢Ndescription"TDeals physical DMG to multiple enemies and inflicts Armor Break, reducing their DEF.*
 Skill¢Nname"Armor Shatter*z
 Skill£Ndescription"aAttempts to Poison multiple enemies (rolled per target); poisoned enemies take damage every turn.*&
-Skill£Nname"Bone-Corroding Venom*x
-Skill§Ndescription"_Attempts to seal multiple enemies (rolled per target); sealed enemies cannot use active skills.*&
-Skill§Nname"Spirit-Sealing Curse*ì
-Skill•Ndescription"zAttempts to seal the magic attacks of multiple enemies (rolled per target); sealed enemies cannot use magic attack skills.*"
-Skill•Nname"Spirit-Lock Seal*´
-Skill¶Ndescription"ëAttempts to seal the physical attacks of multiple enemies (rolled per target); sealed enemies cannot use Basic Attacks or physical attack skills.*
-Skill¶Nname"Disarm & Bind*ñ
-SkillßNdescription"}Attempts to Confuse multiple enemies (rolled per target); confused enemies attack a random teammate of their own when acting.*'
-SkillßNname"Mind-Bewitching Chaos*ñ
-Skill®Ndescription"}Attempts to put multiple enemies to Sleep (rolled per target); sleeping enemies cannot act and wake up when they take damage.*%
+Skill£Nname"Bone-Corroding Venom*‰
+Skill§Ndescription" Attempts to seal multiple enemies (rolled per target); sealed enemies cannot use active skills. In PvP the hit chance is lower and it affects at most 1 target, or 2 when each side has 3 or more players.*&
+Skill§Nname"Spirit-Sealing Curse*ˇ
+Skill•Ndescription"ÂAttempts to seal the magic attacks of multiple enemies (rolled per target); sealed enemies cannot use magic attack skills. In PvP the hit chance is lower and it affects at most 1 target, or 2 when each side has 3 or more players.*"
+Skill•Nname"Spirit-Lock Seal*ñ
+Skill¶Ndescription"¸Attempts to seal the physical attacks of multiple enemies (rolled per target); sealed enemies cannot use Basic Attacks or physical attack skills. In PvP the hit chance is lower and it affects at most 1 target, or 2 when each side has 3 or more players.*
+Skill¶Nname"Disarm & Bind*Ç
+SkillßNdescription"ËAttempts to Confuse multiple enemies (rolled per target); confused enemies attack a random teammate of their own when acting. In PvP the hit chance is lower and it affects at most 1 target, or 2 when each side has 3 or more players.*'
+SkillßNname"Mind-Bewitching Chaos*Ç
+Skill®Ndescription"ËAttempts to put multiple enemies to Sleep (rolled per target); sleeping enemies cannot act and wake up when they take damage. In PvP the hit chance is lower and it affects at most 1 target, or 2 when each side has 3 or more players.*%
 Skill®Nname"Seven Souls Slumber*w
 Skill©Ndescription"^Increases ally DMG: physical DMG if their P.ATK is higher, magic DMG if their M.ATK is higher.*'
 Skill©Nname"Surging Battle Spirit*µ
@@ -2617,8 +4477,8 @@ SeasonSealÏresonance_desc"gResonance - Hunyuan Rebirth: Refunds 30% of this 
 Skill≥Ndescription"pAttempts to reduce healing received by multiple enemies (including healing over time); does not prevent revival.*%
 Skill≥Nname"Vein-Severing Curse*{
 Skill¥Ndescription"bGuards multiple allies: when they take single-target attacks, the caster takes part of the damage.*
-Skill¥Nname"Sworn Guard*¶
-Skill∂Ndescription"åAttempts to Freeze multiple enemies (rolled per target); frozen enemies cannot act, but are also immune to damage and other hostile effects.*&
+Skill¥Nname"Sworn Guard*ë
+Skill∂Ndescription"˜Attempts to Freeze multiple enemies (rolled per target); frozen enemies cannot act, but are also immune to damage and other hostile effects. In PvP the hit chance is lower and it affects at most 1 target, or 2 when each side has 3 or more players.*&
 Skill∂Nname"Abyssal Frost Prison*F
 Skill∑Ndescription"-Deals heavy physical DMG to multiple enemies.*$
 Skill∑Nname"Skyfall Peak-Split*X
@@ -2629,10 +4489,10 @@ SeasonSealÏresonance_desc"gResonance - Hunyuan Rebirth: Refunds 30% of this 
 SkillıNdescription"»Select a primary target; the remaining targets (up to 3 in total) are the enemies with the highest P.ATK. Attempts to reduce their next physical attack damage by 25% for 2 turns (consumed on trigger).*%
 SkillıNname"Edge-Severing Edict*ﬂ
 SkillˆNdescription"≈Select a primary target; the remaining targets (up to 3 in total) are the enemies with the highest M.ATK. Attempts to reduce their next magic attack damage by 25% for 2 turns (consumed on trigger).*'
-SkillˆNname"Spirit-Quelling Edict*ú
-Skill˜Ndescription"ÇSelect primary target, auto-selecting secondary up to 2 enemies with highest P.ATK; attempts to seal physical attacks for 2 turns.*!
-Skill˜Nname"Bladebreak Seal*ò
-Skill¯Ndescription"Select primary target, auto-selecting secondary up to 2 enemies with highest M.ATK; attempts to seal magic attacks for 2 turns.* 
+SkillˆNname"Spirit-Quelling Edict*á
+Skill˜Ndescription"ÌSelect primary target, auto-selecting secondary up to 2 enemies with highest P.ATK; attempts to seal physical attacks for 2 turns. In PvP the hit chance is lower and it affects at most 1 target, or 2 when each side has 3 or more players.*!
+Skill˜Nname"Bladebreak Seal*Ñ
+Skill¯Ndescription"ÍSelect primary target, auto-selecting secondary up to 2 enemies with highest M.ATK; attempts to seal magic attacks for 2 turns. In PvP the hit chance is lower and it affects at most 1 target, or 2 when each side has 3 or more players.* 
 Skill¯Nname"Spellbind Seal*á
 Skill˘Ndescription"nSelect primary target, auto-selecting remaining up to 3 enemies with lowest current HP; deals physical damage.* 
 Skill˘Nname"Lifebane Slash*Ñ
@@ -2732,9 +4592,9 @@ SeasonSealÏresonance_desc"gResonance - Hunyuan Rebirth: Refunds 30% of this 
 Skill˚]name"Bountiful Spirit Reserve*õ
 Skill¸]description"ÅPet-only Passive: Gains 1 stack on first active attack (Basic or Skill) each turn that deals HP damage (+1% direct damage per stack until battle ends, max 300). Resets if downed or dismissed; can restack after revival/resummon; cannot be normally dispelled.*$
 Skill¸]name"Rising Beast Might*”
-Skill≈^description"πPassive Mastery (mutually exclusive with Martial Mastery): Forgoes Basic Attacks, physical actives, and physical counters to gain +22% magic damage (does not affect healing or support).* 
+Skill≈^description"πPassive Mastery (mutually exclusive with Martial Mastery): Forgoes Basic Attacks, physical actives, and physical counters to gain +15% magic damage (does not affect healing or support).* 
 Skill≈^name"Arcane Mastery*ø
-Skill∆^description"•Passive Mastery (mutually exclusive with Arcane Mastery): Forgoes magic actives and magic counters to gain +22% physical damage (does not affect healing or support).*!
+Skill∆^description"•Passive Mastery (mutually exclusive with Arcane Mastery): Forgoes magic actives and magic counters to gain +15% physical damage (does not affect healing or support).*!
 Skill∆^name"Martial Mastery*É
 Skill…edescription"jHas a chance to follow up after a Basic Attack hits, dealing physical DMG to that enemy and other enemies.*%
 Skill…ename"Press the Advantage*
@@ -2752,7 +4612,7 @@ SeasonSealÏresonance_desc"gResonance - Hunyuan Rebirth: Refunds 30% of this 
 Skill≤mname"Hold the Line*w
 Skill≥mdescription"^At battle start, grants its owner a shield that absorbs direct DMG during the first few turns.*
 Skill≥mname"Guardian Pact*È
-Skillïndescription"œOpening Art: Inflicts dispellable Weakness on up to 5 enemies at start (4 turns); each direct or follow-up hit adds 1 stack (max 1/target per action, up to 5 stacks), increasing damage taken by 6% per stack.*
+Skillïndescription"œOpening Art: Inflicts dispellable Weakness on up to 5 enemies at start (4 turns); each direct or follow-up hit adds 1 stack (max 1/target per action, up to 5 stacks), increasing damage taken by 2% per stack.*
 Skillïnname"Combo Exploit*√
 Skillñndescription"©Opening Art: Grants dispellable Ward to up to 7 allies at start for 2 turns, consumed to block the first action control (Seal Skill/Magic/Physical/Confuse/Sleep/Freeze).* 
 Skillñnname"Pureheart Ward*É
@@ -2857,7 +4717,7 @@ Lunar Ward*â
 Skillâ}name"Spirit Vein Echo*’
 Skillä}description"ªPet-Exclusive Passive: 22% chance after being hit by a direct physical attack to counter with the same move against the attacker at 90% power, using self stats at no MP cost (max 1/turn).*
 Skillä}name"Guardian Pact*ö
-Skillã}description"ÄOpening Ultimate (Rare): At battle start, grants up to 5 allies a shield and reduces the direct DMG they take by 8% for 3 turns.*%
+Skillã}description"ÄOpening Ultimate (Rare): At battle start, grants up to 5 allies a shield and reduces the direct DMG they take by 3% for 3 turns.*%
 Skillã}name"Alliance Star Array*≥
 SkillScrollCraftdescription"èContains standard attack, control, healing and support skills. Transcribe one at random, or spend more Enlightenment Pages to choose the skill.*7
 SkillScrollCraftname"Five Elements Origin Scroll*•

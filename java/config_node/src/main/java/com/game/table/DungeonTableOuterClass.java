@@ -45,15 +45,16 @@ public final class DungeonTableOuterClass extends com.google.protobuf.GeneratedF
       descriptor;
   static {
     java.lang.String[] descriptorData = {
-      "\n\023dungeon_table.proto\"\305\001\n\014DungeonTable\022\n" +
+      "\n\023dungeon_table.proto\"\343\001\n\014DungeonTable\022\n" +
       "\n\002id\030\001 \001(\r\022\020\n\010scene_id\030\002 \001(\r\022\025\n\rmax_team" +
       "_size\030\003 \001(\r\022\022\n\ntime_limit\030\004 \001(\r\022\017\n\007monst" +
       "er\030\005 \003(\r\022\031\n\021allow_pet_capture\030\006 \001(\r\022\027\n\017b" +
       "oss_trial_kind\030\007 \001(\r\022\022\n\ndifficulty\030\010 \001(\r" +
-      "\022\023\n\013round_limit\030\t \001(\r\"/\n\020DungeonTableDat" +
-      "a\022\033\n\004data\030\001 \003(\0132\r.DungeonTableB>\n\016com.ga" +
-      "me.tableB\026DungeonTableOuterClassP\001Z\022gene" +
-      "rated/pb/tableb\006proto3"
+      "\022\023\n\013round_limit\030\t \001(\r\022\034\n\024scale_by_entry_" +
+      "level\030\n \001(\r\"/\n\020DungeonTableData\022\033\n\004data\030" +
+      "\001 \003(\0132\r.DungeonTableB>\n\016com.game.tableB\026" +
+      "DungeonTableOuterClassP\001Z\022generated/pb/t" +
+      "ableb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -64,7 +65,7 @@ public final class DungeonTableOuterClass extends com.google.protobuf.GeneratedF
     internal_static_DungeonTable_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_DungeonTable_descriptor,
-        new java.lang.String[] { "Id", "SceneId", "MaxTeamSize", "TimeLimit", "Monster", "AllowPetCapture", "BossTrialKind", "Difficulty", "RoundLimit", });
+        new java.lang.String[] { "Id", "SceneId", "MaxTeamSize", "TimeLimit", "Monster", "AllowPetCapture", "BossTrialKind", "Difficulty", "RoundLimit", "ScaleByEntryLevel", });
     internal_static_DungeonTableData_descriptor =
       getDescriptor().getMessageType(1);
     internal_static_DungeonTableData_fieldAccessorTable = new

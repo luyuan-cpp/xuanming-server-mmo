@@ -806,7 +806,7 @@ type GuildAssetOpRecord struct {
 	PeriodKey         uint32 `protobuf:"varint,15,opt,name=period_key,json=periodKey,proto3" json:"period_key,omitempty"`                         // 占用的计数行周期键(gameday.DayKey / WeekKey);0 = 未占计数行,退回时跳过
 	ContributionDelta uint64 `protobuf:"varint,16,opt,name=contribution_delta,json=contributionDelta,proto3" json:"contribution_delta,omitempty"` // 捐献:应得帮贡;商店:已扣帮贡(永久拒绝时退回)
 	FundsDelta        uint64 `protobuf:"varint,17,opt,name=funds_delta,json=fundsDelta,proto3" json:"funds_delta,omitempty"`                      // 捐献:应记帮会资金
-	ReasonTipId       uint32 `protobuf:"varint,18,opt,name=reason_tip_id,json=reasonTipId,proto3" json:"reason_tip_id,omitempty"`                 // 终态原因,只在终结时写一次(APPLIED / ABORTED 写 0)
+	ReasonTipId       uint32 `protobuf:"varint,18,opt,name=reason_tip_id,json=reasonTipId,proto3" json:"reason_tip_id,omitempty"`                 // 终态原因,只在终结事务里写(APPLIED / ABORTED 写 0;徽记买断扣到账却没能解锁时,APPLIED 写没解锁的原因)
 	CreatedMs         uint64 `protobuf:"varint,19,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`
 	UpdatedMs         uint64 `protobuf:"varint,20,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
 	LeaseUntilMs      uint64 `protobuf:"varint,21,opt,name=lease_until_ms,json=leaseUntilMs,proto3" json:"lease_until_ms,omitempty"` // 领取租约截止;0 = 未被领取
@@ -1154,9 +1154,9 @@ func (x *GuildDailyCounterRecord) GetUpdatedMs() uint64 {
 // 本表任一行的锁定者 / 写者都必须先持有同一 guild_id 的 guild 行锁(灯会、团圆、历练结算、解散的第一把锁都是它),
 // 本表的行因此在帮会粒度上被 guild 行串行。取锁序列与理由见 go/guild/internal/data/tables.go。
 //
-// 刻意没有二级索引:读写都是完整主键点操作或 guild_id 主键前缀(视图读、解散删)。v1 不清理旧期行
-// (每帮每天至多 3 行);v1.1 若按 period_key 清理需要加 OptionIndex = "period_key" —— schemamigrate 对已存在的表
-// 不补建普通索引(只告警),上线前要么定下来、要么开发期删库重建。
+// 刻意没有二级索引:读写都是完整主键点操作或主键前缀(视图读、解散删、清旧期)。旧期由写出新一期的那笔事务顺手清
+// (同一活动、期键更小、8 天没人写过,2026-12-22;activity_repo.go 的 deleteExpiredActivityProgress),每个活动至多留十来行,
+// 所以不需要后台清理,也不用给 period_key 建索引。
 type GuildActivityProgressRecord struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
 	GuildId    uint64                 `protobuf:"varint,1,opt,name=guild_id,json=guildId,proto3" json:"guild_id,omitempty"`
@@ -1256,11 +1256,17 @@ func (x *GuildActivityProgressRecord) GetUpdatedMs() uint64 {
 // 锁序位置 9(guild_activity_progress 之后)。与 guild_activity_progress 同一条不变量:
 // **本表任一行的插入者 / 锁定者 / 写者,都先持有该行 guild_id 对应的 guild 行锁(FOR UPDATE)** ——
 // 登记、结算、毒消息标记、巡检判 EXPIRED、解散删在途行的第一把锁都是它;不持 guild 行锁的路径只许普通读。
-// 帮会已解散(guild 行不存在)时没有任何路径写本表:解散在同一事务里已删掉该帮全部 STARTED 行,
-// 剩下的 SETTLED / EXPIRED 行此后不可变,作历史保留(v1 不清理)。
+// 帮会已解散(guild 行不存在)时没有任何路径写本表:解散在同一事务里已删掉该帮全部 STARTED 行,剩下的 SETTLED / EXPIRED 行此后不可变。
+// 唯一的例外是保留期清理:这次历练结束满保留期后随大厅整组删,只持大厅行锁(见 GuildTrialLobbyRecord)。
 //
 // idx_guild_trial_battle_0 (guild_id, state):解散按"本帮 + STARTED"取候选(在途对局数有上界,与帮会历史长短无关);
-// idx_guild_trial_battle_1 (state, created_ms):巡检扫超时的 STARTED 行。
+// idx_guild_trial_battle_1 (work_shard, state, created_ms):巡检扫超时的 STARTED 行。
+//
+//	2026-12-22 之前是 (state, created_ms):登记写在 STARTED 那一段的末尾,结算、判过期再把它移到另一段的末尾附近
+//	(created_ms 是刚才的时刻),全服每一局的写入挤在这几个末尾上。前面加片号 work_shard,末尾变成 64 × 状态数个。
+//	巡检不按片分工,每次把 64 个片号都列出来(少了首列的等值,这条索引用不上);
+//	docs/design/horizontal-scale-logical-db.md §8.7「片号列打头的索引」。
+//
 // 06 §6.5 原写 idx_0 = (guild_id):解散改为只删在途行后补上 state 列,候选读才是索引内的范围读,不必回表过滤全部历史行。
 type GuildTrialBattleRecord struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
@@ -1276,8 +1282,11 @@ type GuildTrialBattleRecord struct {
 	CreatedMs         uint64                 `protobuf:"varint,10,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`                     // 登记时刻;结算时补登记的行取对局结束时刻
 	SettledMs         uint64                 `protobuf:"varint,11,opt,name=settled_ms,json=settledMs,proto3" json:"settled_ms,omitempty"`                     // 进入 SETTLED / EXPIRED 的时刻;STARTED 为 0
 	LaunchRequestId   uint64                 `protobuf:"varint,12,opt,name=launch_request_id,json=launchRequestId,proto3" json:"launch_request_id,omitempty"` // 开战前已提交的原请求；不能在结算时从当前归属补造
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// 巡检索引的片号:battle_id % 64(workshard.ShardOf),插入时写,之后不变。只写不读,不进行扫描的列清单。
+	// 片数只能加不能减(docs/design/launch-irreversible-parameters.md 1.13)。
+	WorkShard     uint32 `protobuf:"varint,13,opt,name=work_shard,json=workShard,proto3" json:"work_shard,omitempty"` // 追加区:从 13 起。
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GuildTrialBattleRecord) Reset() {
@@ -1390,6 +1399,13 @@ func (x *GuildTrialBattleRecord) GetSettledMs() uint64 {
 func (x *GuildTrialBattleRecord) GetLaunchRequestId() uint64 {
 	if x != nil {
 		return x.LaunchRequestId
+	}
+	return 0
+}
+
+func (x *GuildTrialBattleRecord) GetWorkShard() uint32 {
+	if x != nil {
+		return x.WorkShard
 	}
 	return 0
 }
@@ -1646,6 +1662,8 @@ func (x *GuildTrialLobbyConsents) GetConsents() []*GuildTrialLobbyConsent {
 }
 
 // 大厅与原玩家占位同角色P/G锁事务提交，Redis只保留展示/通知缓存。
+// 一次历练的大厅、开局原件(guild_trial_launch 与它的名单投影)、对局行(guild_trial_battle)总在同一笔事务里终结,结束满保留期后
+// 以大厅为单位整组清掉(go/guild/internal/data/settled_retention.go、trial_lobby_sql.go 的 PurgeEndedTrials)。
 type GuildTrialLobbyRecord struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	LobbyId           uint64                 `protobuf:"varint,1,opt,name=lobby_id,json=lobbyId,proto3" json:"lobby_id,omitempty"`
@@ -1661,8 +1679,12 @@ type GuildTrialLobbyRecord struct {
 	BattleId          uint64                 `protobuf:"varint,11,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
 	CreatedMs         uint64                 `protobuf:"varint,12,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`
 	UpdatedMs         uint64                 `protobuf:"varint,13,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// 下一次该由后台处理的时刻(SQL 时钟毫秒):等待确认 = 确认截止;开局中 = 开局截止;已结束 = 结束 + 保留期,到点整组清掉。
+	// 0 = 不归后台管:写下开局原件之后,这个大厅只由原件的终局来关。后台认领时把它推后一会儿,别的副本就不会同时处理这一行。
+	DueMs         uint64 `protobuf:"varint,14,opt,name=due_ms,json=dueMs,proto3" json:"due_ms,omitempty"`
+	WorkShard     uint32 `protobuf:"varint,15,opt,name=work_shard,json=workShard,proto3" json:"work_shard,omitempty"` // 到期索引的片号:lobby_id % 64(workshard.ShardOf),建大厅时写,之后不变。只写不读。片数只能加不能减
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GuildTrialLobbyRecord) Reset() {
@@ -1782,6 +1804,20 @@ func (x *GuildTrialLobbyRecord) GetCreatedMs() uint64 {
 func (x *GuildTrialLobbyRecord) GetUpdatedMs() uint64 {
 	if x != nil {
 		return x.UpdatedMs
+	}
+	return 0
+}
+
+func (x *GuildTrialLobbyRecord) GetDueMs() uint64 {
+	if x != nil {
+		return x.DueMs
+	}
+	return 0
+}
+
+func (x *GuildTrialLobbyRecord) GetWorkShard() uint32 {
+	if x != nil {
+		return x.WorkShard
 	}
 	return 0
 }
@@ -1972,8 +2008,10 @@ type GuildTrialLaunchRecord struct {
 	// 如「某人离线」)。只用于恢复器作废释放时写回大厅,让名单上所有人看到与发起人同一个具体原因;不参与任何释放判定。
 	// 空 = 没有记录(Start 结局未知、开局后作废),释放时写默认原因。只写一次,只对还没登记对局的 state1 原件写。
 	RealtimeEndTip []byte `protobuf:"bytes,11,opt,name=realtime_end_tip,json=realtimeEndTip,proto3" json:"realtime_end_tip,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// 到期索引的片号:request_id % 64(workshard.ShardOf),Prepare 插入时写,之后不变。只写不读。片数只能加不能减。
+	WorkShard     uint32 `protobuf:"varint,12,opt,name=work_shard,json=workShard,proto3" json:"work_shard,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GuildTrialLaunchRecord) Reset() {
@@ -2081,6 +2119,13 @@ func (x *GuildTrialLaunchRecord) GetRealtimeEndTip() []byte {
 		return x.RealtimeEndTip
 	}
 	return nil
+}
+
+func (x *GuildTrialLaunchRecord) GetWorkShard() uint32 {
+	if x != nil {
+		return x.WorkShard
+	}
+	return 0
 }
 
 // 原件的可索引投影；与launch同事务写入/终结，防止角色过户漏过尚未发奖的对局。
@@ -2438,7 +2483,7 @@ func (x *GuildNameHoldRecord) GetHeldUntilMs() uint64 {
 type GuildWarLeylineRecord struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	ZoneId              uint32                 `protobuf:"varint,1,opt,name=zone_id,json=zoneId,proto3" json:"zone_id,omitempty"`
-	LeylineId           uint32                 `protobuf:"varint,2,opt,name=leyline_id,json=leylineId,proto3" json:"leyline_id,omitempty"`               // 1=八仙岛(scene 2) / 2=碧渊水宫(scene 5) / 3=月汐湾(scene 3)
+	LeylineId           uint32                 `protobuf:"varint,2,opt,name=leyline_id,json=leylineId,proto3" json:"leyline_id,omitempty"`               // 1..3;所在地图以 go/guild/internal/war/rules.go 的 AllLeylines 为准
 	OwnerGuildId        uint64                 `protobuf:"varint,3,opt,name=owner_guild_id,json=ownerGuildId,proto3" json:"owner_guild_id,omitempty"`    // 0 = 无主(原生灵脉守卫镇守)
 	BannerHp            uint32                 `protobuf:"varint,4,opt,name=banner_hp,json=bannerHp,proto3" json:"banner_hp,omitempty"`                  // 0..1000
 	ShieldUntilMs       uint64                 `protobuf:"varint,5,opt,name=shield_until_ms,json=shieldUntilMs,proto3" json:"shield_until_ms,omitempty"` // 易主整备护盾截止时刻
@@ -2570,7 +2615,7 @@ type GuildWarGarrisonRecord struct {
 	AppearanceId    string                 `protobuf:"bytes,6,opt,name=appearance_id,json=appearanceId,proto3" json:"appearance_id,omitempty"`
 	PetName         string                 `protobuf:"bytes,7,opt,name=pet_name,json=petName,proto3" json:"pet_name,omitempty"`
 	PetTableId      uint32                 `protobuf:"varint,8,opt,name=pet_table_id,json=petTableId,proto3" json:"pet_table_id,omitempty"`
-	SnapshotPayload []byte                 `protobuf:"bytes,9,opt,name=snapshot_payload,json=snapshotPayload,proto3" json:"snapshot_payload,omitempty"` // 序列化 BattlePlayerSnapshot(开局强制置 ai_controlled=true)
+	SnapshotPayload []byte                 `protobuf:"bytes,9,opt,name=snapshot_payload,json=snapshotPayload,proto3" json:"snapshot_payload,omitempty"` // 序列化 BattlePlayerSnapshot:登记时 scene 抓拍的本人养成(CaptureGarrisonSnapshot),开局时 match 只换环境字段
 	UpdatedMs       uint64                 `protobuf:"varint,10,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -2676,7 +2721,8 @@ func (x *GuildWarGarrisonRecord) GetUpdatedMs() uint64 {
 	return 0
 }
 
-// 锁序位置 15:帮会每周帮战进度(全帮周战功、本帮周分红池与建帮首胜史记)。
+// 锁序位置 15:帮会每周帮战进度(全帮周战功、本帮周分红池与建帮首胜史记)。往周的行没有读者,谁建了本帮新一周的行谁就删掉它们
+// (war_repo.go 的 loadWeeklyProgressTx);week_key=0 那一行一直留着。
 type GuildWarWeeklyProgressRecord struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	GuildId           uint64                 `protobuf:"varint,1,opt,name=guild_id,json=guildId,proto3" json:"guild_id,omitempty"`
@@ -2810,6 +2856,8 @@ func (x *GuildWarWeeklyProgressRecord) GetUpdatedMs() uint64 {
 }
 
 // 锁序位置 16:玩家帮战个人态(和平免战、挂牌迎战、连胜、周领奖位图防换帮重领)。
+// 两条索引各给战况总览的一份名单排好序,每次只读上榜的那几行(war_repo.go ListOpenChallengePlayers、ListStreakLeaders)。
+// 2026-12-22 之前只有 (zone_id,open_challenge):每打开一次战况总览,都要把本区每个玩家的这一行读出来挑连胜、再排序。
 type GuildWarPlayerStateRecord struct {
 	state                 protoimpl.MessageState `protogen:"open.v1"`
 	PlayerId              uint64                 `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
@@ -2983,8 +3031,9 @@ func (x *GuildWarPlayerStateRecord) GetUpdatedMs() uint64 {
 }
 
 // 锁序位置 17:江湖追杀令托管与生命周期。
-// 第 4 个索引 (status,expires_at_ms) 给到期收尾按到期时刻翻页扫 ACTIVE 行(war_repo.go ListDueBounties;
+// 第 4 个索引 (work_shard,status,expires_at_ms) 给到期收尾按到期时刻翻页扫 ACTIVE 行(war_repo.go ListDueBounties;
 // 前三个索引都不以 status 开头,跨区扫不动),也给终态旧行的保留期清理按到期时刻取候选(PurgeTerminalBounties,r2-gw#7)。
+// 2026-12-22 之前没有打头的片号:全服的发单、生效、结单都写在每个状态那一段的末尾(理由同 guild_trial_battle 的 idx_1)。
 // 第 5 个索引 (escrow_op_id) 给预扣指令终结按指令号找追杀令(asset_store.go 的 BOUNTY_ESCROW 分支),否则每次终结都全表扫(r2-gw#7)。
 // schemamigrate 不给已存在的表补建索引,本地库要重建这张表。
 type GuildWarBountyRecord struct {
@@ -3007,6 +3056,7 @@ type GuildWarBountyRecord struct {
 	ExpiresAtMs           uint64                 `protobuf:"varint,16,opt,name=expires_at_ms,json=expiresAtMs,proto3" json:"expires_at_ms,omitempty"`
 	ResolvedAtMs          uint64                 `protobuf:"varint,17,opt,name=resolved_at_ms,json=resolvedAtMs,proto3" json:"resolved_at_ms,omitempty"`
 	EscrowGuildFunds      uint64                 `protobuf:"varint,18,opt,name=escrow_guild_funds,json=escrowGuildFunds,proto3" json:"escrow_guild_funds,omitempty"` // 公费档发单时实扣的帮会资金(银两档为 0):到期全退、撕单退一半给发单帮;按实扣额退,不按退款时的配表
+	WorkShard             uint32                 `protobuf:"varint,19,opt,name=work_shard,json=workShard,proto3" json:"work_shard,omitempty"`                        // 到期索引的片号:bounty_id % 64(workshard.ShardOf),发单时写,之后不变。只写不读。片数只能加不能减
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
 }
@@ -3167,9 +3217,18 @@ func (x *GuildWarBountyRecord) GetEscrowGuildFunds() uint64 {
 	return 0
 }
 
+func (x *GuildWarBountyRecord) GetWorkShard() uint32 {
+	if x != nil {
+		return x.WorkShard
+	}
+	return 0
+}
+
 // 锁序位置 18:帮战终局幂等闸门、大事记与本人结算回查。
 // 索引:前两个给「本帮近期对局」(攻 / 守各一路);第三个给每局结算都要查的递减 —— 两帮之间的近期对局(两个方向各查一次)
-// 与同一座守旗阵的近期对局,只读这两帮之间的行(2026-12-07)。
+// 与同一座守旗阵的近期对局,只读这两帮之间的行(2026-12-07);第四个给保留期清理(2026-12-22)。
+// 一局一行、只插不改。结束满保留期的行由后台删,更旧的结果在入口就拒收,不会因为去重行没了而再入账一次
+// (go/guild/internal/data/settled_retention.go)。
 type GuildWarBattleRecord struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	BattleId         uint64                 `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
@@ -3203,6 +3262,7 @@ type GuildWarBattleRecord struct {
 	SummaryPayload       []byte `protobuf:"bytes,25,opt,name=summary_payload,json=summaryPayload,proto3" json:"summary_payload,omitempty"` // 序列化双方成员 ID/名字快照供大事记与结算页展示
 	FinishedAtMs         uint64 `protobuf:"varint,26,opt,name=finished_at_ms,json=finishedAtMs,proto3" json:"finished_at_ms,omitempty"`
 	JackpotMerit         uint64 `protobuf:"varint,27,opt,name=jackpot_merit,json=jackpotMerit,proto3" json:"jackpot_merit,omitempty"` // 额外奖励里的战功(同 jackpot_contribution 口径)
+	WorkShard            uint32 `protobuf:"varint,28,opt,name=work_shard,json=workShard,proto3" json:"work_shard,omitempty"`          // 清理索引的片号:battle_id % 64(workshard.ShardOf),结算时写,之后不变。只写不读。片数只能加不能减
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -3426,12 +3486,22 @@ func (x *GuildWarBattleRecord) GetJackpotMerit() uint64 {
 	return 0
 }
 
-// 锁序位置 19:两帮本周宿敌计数(每周交手 >= 5 次或互挂追杀自动结为宿敌,+20% 帮贡与战功)。
+func (x *GuildWarBattleRecord) GetWorkShard() uint32 {
+	if x != nil {
+		return x.WorkShard
+	}
+	return 0
+}
+
+// 锁序位置 19:两帮的宿敌计数(一周交手 >= 5 次或互挂追杀自动结为宿敌,+20% 帮贡与战功)。一对帮会一行,只记最近交手那一周:
+// 换了周,第一次写把计数从头来过(war_repo.go markRivalryTx)。往周的计数没有读者,所以不按周留行。
+// 2026-12-22 之前主键带 week_key:每周每对帮会新增一行、从不清理;按帮会查又没有索引,每开一次战况总览就扫一遍整张表。
+// 两条索引给「本帮这一周交过手的帮」:帮会号可能在 low 也可能在 high,两边各查一次(ListRivals)。
 type GuildWarRivalryRecord struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	GuildIdLow    uint64                 `protobuf:"varint,1,opt,name=guild_id_low,json=guildIdLow,proto3" json:"guild_id_low,omitempty"`
 	GuildIdHigh   uint64                 `protobuf:"varint,2,opt,name=guild_id_high,json=guildIdHigh,proto3" json:"guild_id_high,omitempty"`
-	WeekKey       uint32                 `protobuf:"varint,3,opt,name=week_key,json=weekKey,proto3" json:"week_key,omitempty"`
+	WeekKey       uint32                 `protobuf:"varint,3,opt,name=week_key,json=weekKey,proto3" json:"week_key,omitempty"` // 下面两列是哪一周的(ISO 周键)
 	ClashCount    uint32                 `protobuf:"varint,4,opt,name=clash_count,json=clashCount,proto3" json:"clash_count,omitempty"`
 	BountyMarked  uint32                 `protobuf:"varint,5,opt,name=bounty_marked,json=bountyMarked,proto3" json:"bounty_marked,omitempty"` // 1 = 互挂过追杀令直接成宿敌
 	UpdatedMs     uint64                 `protobuf:"varint,6,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
@@ -3730,6 +3800,8 @@ func (x *GuildJianghuGrudgeRecord) GetFinishedMs() uint64 {
 }
 
 // 锁序位置 22:帮会全天帮战 V2.5 宿敌约战战书(2 小时全帮约战 + 实时比分 + 24h 冷却)。
+// 两条索引给「本帮发的」「发给本帮的」战书:没结束的那一封、最近一场打完的、冷却窗里发的(war_repo.go)。2026-12-22 之前两条都不带 status,
+// 要把本帮历来的战书读一遍再挑;另有一条 (zone_id,status,ends_at_ms) 没有读者,一并删了。
 type GuildWarFeudRecord struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	FeudId           uint64                 `protobuf:"varint,1,opt,name=feud_id,json=feudId,proto3" json:"feud_id,omitempty"`
@@ -3904,12 +3976,14 @@ func (x *GuildWarFeudRecord) GetUpdatedMs() uint64 {
 
 // 锁序位置 23:帮派恩怨墙的入账闸门,一局一行,记「这一局已经入过两帮的恩怨墙」(jianghu_grudge_repo.go)。
 // 去重键不能放在 guild_jianghu_grudge_record 里:那张表每帮只留最近 20 场,被裁掉之后重投的旧结果查不到行,
-// 两帮胜负会再算一遍(数据覆写审计 r2 第 4 轮 r2-jh#3)。本表不裁剪,帮会解散也不删:删了重放会给对手帮再算一次。
+// 两帮胜负会再算一遍(数据覆写审计 r2 第 4 轮 r2-jh#3)。本表不按帮裁剪,帮会解散也不删:删了重放会给对手帮再算一次。
+// 入账满保留期的行由后台删(索引 (work_shard, applied_ms)),更旧的结果在入口就拒收(go/guild/internal/data/settled_retention.go)。
 // 入账事务在写完位置 20、21 之后最后插本表(单调追加在全序末尾,不回头取靠前的表)。
 type GuildJianghuGrudgeAppliedRecord struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	BattleId      uint64                 `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
-	AppliedMs     uint64                 `protobuf:"varint,2,opt,name=applied_ms,json=appliedMs,proto3" json:"applied_ms,omitempty"` // 入账时刻(库时钟),只供排查与日后按保留期清理
+	AppliedMs     uint64                 `protobuf:"varint,2,opt,name=applied_ms,json=appliedMs,proto3" json:"applied_ms,omitempty"` // 入账时刻(库时钟),按它判保留期
+	WorkShard     uint32                 `protobuf:"varint,3,opt,name=work_shard,json=workShard,proto3" json:"work_shard,omitempty"` // 清理索引的片号:battle_id % 64(workshard.ShardOf),入账时写,之后不变。只写不读。片数只能加不能减
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3954,6 +4028,13 @@ func (x *GuildJianghuGrudgeAppliedRecord) GetBattleId() uint64 {
 func (x *GuildJianghuGrudgeAppliedRecord) GetAppliedMs() uint64 {
 	if x != nil {
 		return x.AppliedMs
+	}
+	return 0
+}
+
+func (x *GuildJianghuGrudgeAppliedRecord) GetWorkShard() uint32 {
+	if x != nil {
+		return x.WorkShard
 	}
 	return 0
 }
@@ -4219,19 +4300,19 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"joinTimeMs\x12$\n" +
 	"\x0elast_active_ms\x18\x05 \x01(\x04R\flastActiveMs\x12-\n" +
 	"\x12contribution_total\x18\x06 \x01(\x04R\x11contributionTotal\x121\n" +
-	"\x14contribution_balance\x18\a \x01(\x04R\x13contributionBalance:6\x8a\x92\xf4\x01\fguild_member\x92\x92\xf4\x01\x12guild_id,player_id\xe2\x92\xf4\x01\tplayer_id\"\xcf\x01\n" +
+	"\x14contribution_balance\x18\a \x01(\x04R\x13contributionBalance:6\x8a\x92\xf4\x01\fguild_member\x92\x92\xf4\x01\x12guild_id,player_id\xe2\x92\xf4\x01\tplayer_id\"\xc5\x01\n" +
 	"\x16GuildApplicationRecord\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x04R\aguildId\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x19\n" +
 	"\bapply_ms\x18\x03 \x01(\x04R\aapplyMs\x12\x1b\n" +
-	"\texpire_ms\x18\x04 \x01(\x04R\bexpireMs:E\x8a\x92\xf4\x01\x11guild_application\x92\x92\xf4\x01\x12guild_id,player_idڒ\xf4\x01\x13player_id;expire_ms\"\xcc\x01\n" +
+	"\texpire_ms\x18\x04 \x01(\x04R\bexpireMs:;\x8a\x92\xf4\x01\x11guild_application\x92\x92\xf4\x01\x12guild_id,player_idڒ\xf4\x01\tplayer_id\"\xcc\x01\n" +
 	"\x16GuildPlayerOpSeqRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x16\n" +
 	"\x06stream\x18\x02 \x01(\rR\x06stream\x12\x19\n" +
 	"\bnext_seq\x18\x03 \x01(\x04R\anextSeq\x12\x1d\n" +
 	"\n" +
 	"updated_ms\x18\x04 \x01(\x04R\tupdatedMs\x12\x14\n" +
-	"\x05epoch\x18\x05 \x01(\x04R\x05epoch:-\x8a\x92\xf4\x01\x13guild_player_op_seq\x92\x92\xf4\x01\x10player_id,stream\"\xe7\b\n" +
+	"\x05epoch\x18\x05 \x01(\x04R\x05epoch:-\x8a\x92\xf4\x01\x13guild_player_op_seq\x92\x92\xf4\x01\x10player_id,stream\"\xf1\b\n" +
 	"\x12GuildAssetOpRecord\x12\x13\n" +
 	"\x05op_id\x18\x01 \x01(\x04R\x04opId\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x16\n" +
@@ -4271,7 +4352,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"resolvedBy\x12%\n" +
 	"\x0eresolve_reason\x18\x1c \x01(\tR\rresolveReason\x12 \n" +
 	"\flast_send_ms\x18\x1d \x01(\x04R\n" +
-	"lastSendMs:\xa6\x01\x8a\x92\xf4\x01\x0eguild_asset_op\x92\x92\xf4\x01\x05op_idڒ\xf4\x01^status,next_attempt_ms,op_id,player_id;guild_id,op_id;player_id,stream,stream_epoch,status,seq\xe2\x92\xf4\x01!player_id,stream,stream_epoch,seq\"\xc3\x02\n" +
+	"lastSendMs:\xb0\x01\x8a\x92\xf4\x01\x0eguild_asset_op\x92\x92\xf4\x01\x0fop_id,player_idڒ\xf4\x01^status,next_attempt_ms,op_id,player_id;guild_id,op_id;player_id,stream,stream_epoch,status,seq\xe2\x92\xf4\x01!player_id,stream,stream_epoch,seq\"\xc3\x02\n" +
 	"\x17GuildDailyCounterRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12A\n" +
 	"\fcounter_kind\x18\x02 \x01(\x0e2\x1e.guildpb.GuildDailyCounterKindR\vcounterKind\x12\x15\n" +
@@ -4293,7 +4374,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\x14threshold_reached_ms\x18\x05 \x01(\x04R\x12thresholdReachedMs\x12#\n" +
 	"\rfunds_granted\x18\x06 \x01(\rR\ffundsGranted\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\a \x01(\x04R\tupdatedMs:@\x8a\x92\xf4\x01\x17guild_activity_progress\x92\x92\xf4\x01\x1fguild_id,activity_id,period_key\"\xc2\x04\n" +
+	"updated_ms\x18\a \x01(\x04R\tupdatedMs:@\x8a\x92\xf4\x01\x17guild_activity_progress\x92\x92\xf4\x01\x1fguild_id,activity_id,period_key\"\xec\x04\n" +
 	"\x16GuildTrialBattleRecord\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x19\n" +
 	"\bguild_id\x18\x02 \x01(\x04R\aguildId\x12\x1f\n" +
@@ -4311,7 +4392,9 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	" \x01(\x04R\tcreatedMs\x12\x1d\n" +
 	"\n" +
 	"settled_ms\x18\v \x01(\x04R\tsettledMs\x12*\n" +
-	"\x11launch_request_id\x18\f \x01(\x04R\x0flaunchRequestId:I\x8a\x92\xf4\x01\x12guild_trial_battle\x92\x92\xf4\x01\tbattle_idڒ\xf4\x01\x1fguild_id,state;state,created_ms\"v\n" +
+	"\x11launch_request_id\x18\f \x01(\x04R\x0flaunchRequestId\x12\x1d\n" +
+	"\n" +
+	"work_shard\x18\r \x01(\rR\tworkShard:T\x8a\x92\xf4\x01\x12guild_trial_battle\x92\x92\xf4\x01\tbattle_idڒ\xf4\x01*guild_id,state;work_shard,state,created_ms\"v\n" +
 	"\x16GuildTrialRoleIdentity\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x18\n" +
 	"\aaccount\x18\x02 \x01(\tR\aaccount\x12%\n" +
@@ -4331,7 +4414,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\n" +
 	"expires_ms\x18\a \x01(\x04R\texpiresMs\"V\n" +
 	"\x17GuildTrialLobbyConsents\x12;\n" +
-	"\bconsents\x18\x01 \x03(\v2\x1f.guildpb.GuildTrialLobbyConsentR\bconsents\"\xb1\x04\n" +
+	"\bconsents\x18\x01 \x03(\v2\x1f.guildpb.GuildTrialLobbyConsentR\bconsents\"\xbe\x04\n" +
 	"\x15GuildTrialLobbyRecord\x12\x19\n" +
 	"\blobby_id\x18\x01 \x01(\x04R\alobbyId\x12\x19\n" +
 	"\bguild_id\x18\x02 \x01(\x04R\aguildId\x12\x1f\n" +
@@ -4351,7 +4434,10 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\n" +
 	"created_ms\x18\f \x01(\x04R\tcreatedMs\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\r \x01(\x04R\tupdatedMs:h\x8a\x92\xf4\x01\x11guild_trial_lobby\x92\x92\xf4\x01\blobby_idڒ\xf4\x01@guild_id,state,lobby_id;state,updated_ms,lobby_id;state,lobby_id\"\xc1\x01\n" +
+	"updated_ms\x18\r \x01(\x04R\tupdatedMs\x12\x15\n" +
+	"\x06due_ms\x18\x0e \x01(\x04R\x05dueMs\x12\x1d\n" +
+	"\n" +
+	"work_shard\x18\x0f \x01(\rR\tworkShard:?\x8a\x92\xf4\x01\x11guild_trial_lobby\x92\x92\xf4\x01\blobby_idڒ\xf4\x01\x17work_shard,state,due_ms\"\xc1\x01\n" +
 	"\x19GuildTrialLobbySlotRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x19\n" +
 	"\blobby_id\x18\x02 \x01(\x04R\alobbyId\x12*\n" +
@@ -4370,7 +4456,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"dungeon_id\x18\a \x01(\rR\tdungeonId\x127\n" +
 	"\x06roster\x18\b \x03(\v2\x1f.guildpb.GuildTrialRoleIdentityR\x06roster\x12\x1d\n" +
 	"\n" +
-	"created_ms\x18\t \x01(\x04R\tcreatedMs\"\xed\x03\n" +
+	"created_ms\x18\t \x01(\x04R\tcreatedMs\"\x86\x04\n" +
 	"\x16GuildTrialLaunchRecord\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\x04R\trequestId\x12\x1b\n" +
@@ -4386,8 +4472,10 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\rnext_check_ms\x18\t \x01(\x04R\vnextCheckMs\x12%\n" +
 	"\x0echeck_attempts\x18\n" +
 	" \x01(\rR\rcheckAttempts\x12(\n" +
-	"\x10realtime_end_tip\x18\v \x01(\fR\x0erealtimeEndTip:Y\x8a\x92\xf4\x01\x12guild_trial_launch\x92\x92\xf4\x01\n" +
-	"request_idڒ\xf4\x01.state,updated_ms;battle_id;state,next_check_ms\"\x9a\x02\n" +
+	"\x10realtime_end_tip\x18\v \x01(\fR\x0erealtimeEndTip\x12\x1d\n" +
+	"\n" +
+	"work_shard\x18\f \x01(\rR\tworkShard:S\x8a\x92\xf4\x01\x12guild_trial_launch\x92\x92\xf4\x01\n" +
+	"request_idڒ\xf4\x01(battle_id;work_shard,state,next_check_ms\"\x9a\x02\n" +
 	"\x1aGuildTrialLaunchRoleRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x1d\n" +
 	"\n" +
@@ -4468,7 +4556,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	" \x01(\x04R\x11firstWinPlayer2Id\x12%\n" +
 	"\x0ffirst_win_at_ms\x18\v \x01(\x04R\ffirstWinAtMs\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\f \x01(\x04R\tupdatedMs:4\x8a\x92\xf4\x01\x19guild_war_weekly_progress\x92\x92\xf4\x01\x11guild_id,week_key\"\xaa\x06\n" +
+	"updated_ms\x18\f \x01(\x04R\tupdatedMs:4\x8a\x92\xf4\x01\x19guild_war_weekly_progress\x92\x92\xf4\x01\x11guild_id,week_key\"\xd5\x06\n" +
 	"\x19GuildWarPlayerStateRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x17\n" +
 	"\azone_id\x18\x02 \x01(\rR\x06zoneId\x12\x1d\n" +
@@ -4489,7 +4577,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\x18last_garrison_refresh_ms\x18\x0f \x01(\x04R\x15lastGarrisonRefreshMs\x12\"\n" +
 	"\rlast_track_ms\x18\x10 \x01(\x04R\vlastTrackMs\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x11 \x01(\x04R\tupdatedMs:D\x8a\x92\xf4\x01\x16guild_war_player_state\x92\x92\xf4\x01\tplayer_idڒ\xf4\x01\x16zone_id,open_challenge\"\xc2\x06\n" +
+	"updated_ms\x18\x11 \x01(\x04R\tupdatedMs:o\x8a\x92\xf4\x01\x16guild_war_player_state\x92\x92\xf4\x01\tplayer_idڒ\xf4\x01Azone_id,open_challenge,updated_ms;zone_id,streak_count,updated_ms\"\xec\x06\n" +
 	"\x14GuildWarBountyRecord\x12\x1b\n" +
 	"\tbounty_id\x18\x01 \x01(\x04R\bbountyId\x12\x17\n" +
 	"\azone_id\x18\x02 \x01(\rR\x06zoneId\x12(\n" +
@@ -4510,7 +4598,10 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\rcreated_at_ms\x18\x0f \x01(\x04R\vcreatedAtMs\x12\"\n" +
 	"\rexpires_at_ms\x18\x10 \x01(\x04R\vexpiresAtMs\x12$\n" +
 	"\x0eresolved_at_ms\x18\x11 \x01(\x04R\fresolvedAtMs\x12,\n" +
-	"\x12escrow_guild_funds\x18\x12 \x01(\x04R\x10escrowGuildFunds:\x95\x01\x8a\x92\xf4\x01\x10guild_war_bounty\x92\x92\xf4\x01\tbounty_idڒ\xf4\x01mtarget_player_id,status;issuer_guild_id,status;zone_id,status,expires_at_ms;status,expires_at_ms;escrow_op_id\"\xde\t\n" +
+	"\x12escrow_guild_funds\x18\x12 \x01(\x04R\x10escrowGuildFunds\x12\x1d\n" +
+	"\n" +
+	"work_shard\x18\x13 \x01(\rR\tworkShard:\xa0\x01\x8a\x92\xf4\x01\x10guild_war_bounty\x92\x92\xf4\x01\tbounty_idڒ\xf4\x01xtarget_player_id,status;issuer_guild_id,status;zone_id,status,expires_at_ms;work_shard,status,expires_at_ms;escrow_op_id\"\x98\n" +
+	"\n" +
 	"\x14GuildWarBattleRecord\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x17\n" +
 	"\azone_id\x18\x02 \x01(\rR\x06zoneId\x12&\n" +
@@ -4540,7 +4631,9 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\x0edefender_merit\x18\x18 \x01(\x04R\rdefenderMerit\x12'\n" +
 	"\x0fsummary_payload\x18\x19 \x01(\fR\x0esummaryPayload\x12$\n" +
 	"\x0efinished_at_ms\x18\x1a \x01(\x04R\ffinishedAtMs\x12#\n" +
-	"\rjackpot_merit\x18\x1b \x01(\x04R\fjackpotMerit:\x9c\x01\x8a\x92\xf4\x01\x10guild_war_battle\x92\x92\xf4\x01\tbattle_idڒ\xf4\x01tattacker_guild_id,finished_at_ms;defender_guild_id,finished_at_ms;attacker_guild_id,defender_guild_id,finished_at_ms\"\x9d\x02\n" +
+	"\rjackpot_merit\x18\x1b \x01(\x04R\fjackpotMerit\x12\x1d\n" +
+	"\n" +
+	"work_shard\x18\x1c \x01(\rR\tworkShard:\xb7\x01\x8a\x92\xf4\x01\x10guild_war_battle\x92\x92\xf4\x01\tbattle_idڒ\xf4\x01\x8e\x01attacker_guild_id,finished_at_ms;defender_guild_id,finished_at_ms;attacker_guild_id,defender_guild_id,finished_at_ms;work_shard,finished_at_ms\"\xc5\x02\n" +
 	"\x15GuildWarRivalryRecord\x12 \n" +
 	"\fguild_id_low\x18\x01 \x01(\x04R\n" +
 	"guildIdLow\x12\"\n" +
@@ -4550,7 +4643,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"clashCount\x12#\n" +
 	"\rbounty_marked\x18\x05 \x01(\rR\fbountyMarked\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x06 \x01(\x04R\tupdatedMs:>\x8a\x92\xf4\x01\x11guild_war_rivalry\x92\x92\xf4\x01#guild_id_low,guild_id_high,week_key\"\xcd\x02\n" +
+	"updated_ms\x18\x06 \x01(\x04R\tupdatedMs:f\x8a\x92\xf4\x01\x11guild_war_rivalry\x92\x92\xf4\x01\x1aguild_id_low,guild_id_highڒ\xf4\x01,guild_id_low,week_key;guild_id_high,week_key\"\xcd\x02\n" +
 	"\x1eGuildJianghuRivalSummaryRecord\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x04R\aguildId\x12$\n" +
 	"\x0erival_guild_id\x18\x02 \x01(\x04R\frivalGuildId\x12(\n" +
@@ -4572,7 +4665,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\x12rival_captain_name\x18\n" +
 	" \x01(\tR\x10rivalCaptainName\x12\x1f\n" +
 	"\vfinished_ms\x18\v \x01(\x04R\n" +
-	"finishedMs:P\x8a\x92\xf4\x01\x1bguild_jianghu_grudge_record\x92\x92\xf4\x01\x12guild_id,battle_idڒ\xf4\x01\x14guild_id,finished_ms\"\xe4\x05\n" +
+	"finishedMs:P\x8a\x92\xf4\x01\x1bguild_jianghu_grudge_record\x92\x92\xf4\x01\x12guild_id,battle_idڒ\xf4\x01\x14guild_id,finished_ms\"\xd8\x05\n" +
 	"\x12GuildWarFeudRecord\x12\x17\n" +
 	"\afeud_id\x18\x01 \x01(\x04R\x06feudId\x12\x17\n" +
 	"\azone_id\x18\x02 \x01(\rR\x06zoneId\x12&\n" +
@@ -4595,11 +4688,13 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"ends_at_ms\x18\x0f \x01(\x04R\bendsAtMs\x12&\n" +
 	"\x0fwinner_guild_id\x18\x10 \x01(\x04R\rwinnerGuildId\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x11 \x01(\x04R\tupdatedMs:y\x8a\x92\xf4\x01\x0eguild_war_feud\x92\x92\xf4\x01\afeud_idڒ\xf4\x01Uzone_id,status,ends_at_ms;issuer_guild_id,created_at_ms;target_guild_id,created_at_ms\"\x8e\x01\n" +
+	"updated_ms\x18\x11 \x01(\x04R\tupdatedMs:m\x8a\x92\xf4\x01\x0eguild_war_feud\x92\x92\xf4\x01\afeud_idڒ\xf4\x01Iissuer_guild_id,status,created_at_ms;target_guild_id,status,created_at_ms\"\xc7\x01\n" +
 	"\x1fGuildJianghuGrudgeAppliedRecord\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x1d\n" +
 	"\n" +
-	"applied_ms\x18\x02 \x01(\x04R\tappliedMs:/\x8a\x92\xf4\x01\x1cguild_jianghu_grudge_applied\x92\x92\xf4\x01\tbattle_id\"\xdf\x02\n" +
+	"applied_ms\x18\x02 \x01(\x04R\tappliedMs\x12\x1d\n" +
+	"\n" +
+	"work_shard\x18\x03 \x01(\rR\tworkShard:I\x8a\x92\xf4\x01\x1cguild_jianghu_grudge_applied\x92\x92\xf4\x01\tbattle_idڒ\xf4\x01\x15work_shard,applied_ms\"\xdf\x02\n" +
 	"\x18GuildWarCreditOwedRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x13\n" +
 	"\x05op_id\x18\x02 \x01(\x04R\x04opId\x12\x19\n" +

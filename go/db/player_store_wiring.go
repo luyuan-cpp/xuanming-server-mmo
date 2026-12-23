@@ -23,6 +23,7 @@ import (
 	dspb "proto/data_service"
 	"shared/accountdirectory"
 	"shared/dsclient"
+	"shared/etcdwatch"
 	"shared/generated/persistschema"
 	"shared/noderegistry"
 )
@@ -96,7 +97,7 @@ func registerPlayerStoreNode(c *config.Config, onRegistered func(nodeUUID string
 		cfg.Username = c.Etcd.User
 		cfg.Password = c.Etcd.Pass
 	}
-	cli, err := clientv3.New(cfg)
+	cli, err := clientv3.New(etcdwatch.WithFailover(cfg))
 	if err != nil {
 		return nil, fmt.Errorf("connect etcd: %w", err)
 	}

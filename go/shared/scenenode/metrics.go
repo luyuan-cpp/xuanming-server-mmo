@@ -49,11 +49,11 @@ func NewMetrics(reg prometheus.Registerer, service string) *Metrics {
 		service: service,
 		nodes: factory.NewGaugeVec(prometheus.GaugeOpts{
 			Name: "scenenode_nodes",
-			Help: "etcd 节点镜像里的 scene 节点数量。",
+			Help: "Scene nodes in the etcd node mirror.",
 		}, []string{"service", "kind"}),
 		resolve: factory.NewCounterVec(prometheus.CounterOpts{
 			Name: "scenenode_resolve_total",
-			Help: "玩家 → scene 节点定位次数,按结果分:found / not_online / awaiting_placement / node_unknown / mirror_unsynced / node_ambiguous / error。",
+			Help: "Player to scene node lookups by result (found|not_online|awaiting_placement|node_unknown|mirror_unsynced|node_ambiguous|error).",
 		}, []string{"service", "result"}),
 	}
 }

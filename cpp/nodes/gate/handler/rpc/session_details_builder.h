@@ -45,7 +45,7 @@ inline bool MatchesAuthenticatedBinding(const SessionDetails& admitted, const Se
 // playerId:会话当前绑定的角色,直接传 SessionInfo.playerId 即可(未绑定的 kInvalidGuid 在这里归一成 0;
 // proto3 隐式存在,0 与不设置在线上是同一形状)。
 // gateNodeId / gateInstanceId:gate 自身的节点号与启动 uuid(Kafka 路由与防僵尸)。
-// session 非空时带上重定向票据的绑定信息(CZ-8)、会话代次(client-request-ordering.md §4.8:login 按
+// session 非空时带上重定向票据的绑定信息(CZ-8)、来源环境(client_origin.h)、会话代次(client-request-ordering.md §4.8:login 按
 // (gate_instance_id, 会话代次) 认登录态与会话栅栏)与原归属修订。现有调用方都传会话。
 inline SessionDetails Build(SessionId sessionId, Guid playerId, uint32_t gateNodeId, const std::string &gateInstanceId,
 							const SessionInfo *session)
@@ -63,6 +63,8 @@ inline SessionDetails Build(SessionId sessionId, Guid playerId, uint32_t gateNod
 		{
 			sessionDetails.set_ticket_account_digest(session->ticketAccountDigest);
 		}
+		sessionDetails.set_client_ip(session->clientIp);
+		sessionDetails.set_client_device_digest(session->clientDeviceDigest);
 		sessionDetails.set_session_incarnation(session->incarnation);
 		sessionDetails.set_owner_revision(session->ownerRevision);
 		if (!session->authenticatedAccount.empty())

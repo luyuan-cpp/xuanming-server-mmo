@@ -2,8 +2,10 @@ package commerce
 
 // schedule.go —— 合同推进的分工与下次到期(缺口清单第 16 条,docs/design/jubaozhai-market.md §15.8)。
 //
-// 分工:每个副本只推进自己负责的片(合同按 commerce_id、收据 ACK 按 op_id,各 64 片),归属由 Engine.Owns 判,
+// 分工:每个副本只推进自己负责的片(合同按 commerce_id、收据 ACK 按 player_id,各 64 片),归属由 Engine.Owns 判,
 // 条件写进 Due / AckDue 的 SQL。分工不承担正确性:推进、推迟、隔离仍以合同行锁和版本条件为准。
+// 合同的片号存在 trade_commerce.work_shard 里,到期索引拿它打头(data.CommerceWorkShardColumn);
+// 收据的片号就是 trade_asset_op 的分区号。两张表做法不同的原因见 docs/design/horizontal-scale-logical-db.md §8.7。
 //
 // 下次到期:updated_ms 兼作调度键(CommerceRepo.Due)。以前 advance 不论有没有推进都 Save(updated_ms=现在),
 // 在架寄售、在拍拍品、等确认的角色交易、挂着的市场单每轮被重存一次:版本每秒加一,玩家按旧版本提交的购买、取消
@@ -15,22 +17,24 @@ import (
 
 	tradepb "proto/trade"
 	"shared/workshard"
+	"trade/internal/data"
 )
 
 // 按片分工的两类工作。归属键 = 类别 + ":" + 片号(workshard.ShardKey),两类各自独立分工。
 const (
-	workCommerce   = "trade-commerce"    // 合同推进,片号 = commerce_id % 64
-	workReceiptAck = "trade-receipt-ack" // 收据 ACK,片号 = op_id % 64
+	workCommerce   = "trade-commerce"    // 合同推进,片号 = commerce_id % 64,存在 work_shard 列里
+	workReceiptAck = "trade-receipt-ack" // 收据 ACK,片号 = player_id % 64,也就是 trade_asset_op 的分区号
 )
 
-// commerceShards 是本副本负责的合同片的 SQL 条件;Engine.Owns 为 nil 时不过滤。
+// commerceShards 是本副本负责的合同片的 SQL 条件:`work_shard IN (…)`。Engine.Owns 为 nil 时列出全部片号
+// (到期索引以这一列打头,条件不能省,见 data.CommerceRepo.Due)。
 func (e *Engine) commerceShards() workshard.Filter {
-	return workshard.SQLFilter(e.Owns, workCommerce, "commerce_id")
+	return workshard.SQLShardColumnFilter(e.Owns, workCommerce, data.CommerceWorkShardColumn)
 }
 
 // receiptShards 是本副本负责的收据片的 SQL 条件;Engine.Owns 为 nil 时不过滤。
 func (e *Engine) receiptShards() workshard.Filter {
-	return workshard.SQLFilter(e.Owns, workReceiptAck, "op_id")
+	return workshard.SQLFilter(e.Owns, workReceiptAck, "player_id")
 }
 
 // idleRecheck 是只等时间或玩家操作的合同最长多久复查一次,兜住没想到的依赖。与 bidHeldMaxWait 是同一个兜底。

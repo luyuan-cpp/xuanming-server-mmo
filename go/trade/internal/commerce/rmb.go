@@ -86,7 +86,7 @@ func (s *RmbConsignments) Create(ctx context.Context, account string, player, re
 	w := &tradepb.TradeCommerceWorkflow{SellerAssets: in.Assets, Rmb: terms, Stage: stage}
 	// 输入摘要包含原客户端全部选择与可信账号/修订；卖家角色易主后不能用旧requestID借新主身份重放。
 	input := proto.Clone(w).(*tradepb.TradeCommerceWorkflow)
-	return s.Engine.Create(ctx, player, in.ClientRequestId, input, &tradepb.TradeCommerceRecord{Kind: 6, Status: Escrowing, SellerPlayerId: player, UnitPrice: in.PriceFen, ExpiresMs: s.Engine.now() + 15*60*1000}, w)
+	return s.Engine.createListing(ctx, player, in.ClientRequestId, input, &tradepb.TradeCommerceRecord{Kind: 6, Status: Escrowing, SellerPlayerId: player, UnitPrice: in.PriceFen, ExpiresMs: s.Engine.now() + 15*60*1000}, w)
 }
 func (s *RmbConsignments) selection(in *tradepb.CreateRmbConsignmentRequest) (string, error) {
 	v := in.Assets
@@ -492,7 +492,7 @@ func (s *RmbConsignments) transferRole(ctx context.Context, r *tradepb.TradeComm
 	if err != nil {
 		return err
 	}
-	return s.settleRoleDelivery(ctx, r)
+	return s.settleRoleDelivery(ctx, r, t)
 }
 
 // transferRejected:买家满位,或者 listing 已经不是 FROZEN。这两种重试不会自己好,要走 refundRole。结局未知、目录暂不可用不算,用同一 tx_id 重放。
@@ -512,7 +512,7 @@ func (s *RmbConsignments) refundRole(ctx context.Context, r *tradepb.TradeCommer
 	if errors.Is(err, accountdirectory.ErrConflict) {
 		_, replayErr := s.Directory.Transfer(ctx, in)
 		if replayErr == nil {
-			return s.settleRoleDelivery(ctx, r)
+			return s.settleRoleDelivery(ctx, r, t)
 		}
 		if !transferRejected(replayErr) {
 			return replayErr
@@ -541,34 +541,29 @@ func (s *RmbConsignments) refundRole(ctx context.Context, r *tradepb.TradeCommer
 	})
 }
 
-// settleRoleDelivery 记下过户完成。过户已提交,这一步失败下一轮重放 Transfer 拿收据再来。
-func (s *RmbConsignments) settleRoleDelivery(ctx context.Context, r *tradepb.TradeCommerceRecord) error {
+// settleRoleDelivery 记下过户完成。过户已提交,这里哪一步失败都是下一轮重放 Transfer 拿收据再来。
+//
+// 前任写过的评价先抹完再结案。条数跟着他买过多少东西走,没有上界,所以一批一笔事务;放进结案那一笔里的话,
+// 评价多到超过一次推进的时间预算,每一轮都整笔回滚,合同永远结不了案,卖家拿不到钱。
+func (s *RmbConsignments) settleRoleDelivery(ctx context.Context, r *tradepb.TradeCommerceRecord, t *tradepb.TradeRmbConsignmentWorkflow) error {
 	delete(s.sealAfter, r.CommerceId)
-	var transferredPlayer uint64
-	var newBuyerAccount string
-	var nextRevision uint64
-	err := s.save(ctx, r, func(_ *sql.Tx, r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow) error {
+	if s.Credits != nil {
+		if err := s.Credits.ForgetFormerBuyer(ctx, t.CharacterPlayerId, t.BuyerAccount); err != nil {
+			return err
+		}
+	}
+	return s.save(ctx, r, func(tx *sql.Tx, r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow) error {
 		if w.Stage != "rmb_delivery" {
 			return ErrConflict
 		}
-		transferredPlayer = w.Rmb.CharacterPlayerId
-		newBuyerAccount = w.Rmb.BuyerAccount
-		nextRevision = w.Rmb.SellerOwnerRevision + 1
 		w.Stage = "rmb_delivered"
 		r.Status = Settled
-		return nil
-	})
-	if err != nil {
-		return err
-	}
-	// 角色过户落定后主动清空新持有者的卖家信用档位（即使该步瞬时失败，GetProfile 仍会按权威 owner_revision 懒重算兜底）。
-	if s.Credits != nil && transferredPlayer != 0 && newBuyerAccount != "" && nextRevision != 0 {
-		if _, resetErr := s.Credits.OnCharacterTransferred(ctx, transferredPlayer, newBuyerAccount, nextRevision, s.Engine.now()); resetErr != nil {
-			logx.Errorf("[Commerce] Seller credit reset after character transfer failed player_id=%d next_rev=%d: %v",
-				transferredPlayer, nextRevision, resetErr)
+		if s.Credits == nil {
+			return nil
 		}
-	}
-	return nil
+		// 信用随过户结案同一笔换成新主人的初始档案。过户的角色就是合同卖方(Create 核过),护栏行在 save 开头已锁。
+		return s.Credits.OnCharacterTransferredTx(ctx, tx, w.Rmb.CharacterPlayerId, w.Rmb.BuyerAccount, w.Rmb.SellerOwnerRevision+1, s.Engine.now())
+	})
 }
 
 // buyerAccountFull 是进交付之前挡一下:只有角色寄售才要名额。不算数,名额的判定在过户第 1 步,满位的出口是 refundRole。

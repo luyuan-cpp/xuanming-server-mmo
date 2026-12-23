@@ -172,6 +172,20 @@ message CheckJianghuDuelEligibilityResponse
   bool payer_silver_fee_pending = 4;
 }
 
+// 帮战守旗阵登记时抓拍本人当前养成(guild -> scene gRPC 控制面;docs/planning/guild-play-v2-implementation-plan.md
+// 「守旗阵按成员真实养成登记」)。只读:不冻结、不写战斗锁、不建道具预留。入口检查与 PrepareBattle 同口径。
+message CaptureGarrisonSnapshotRequest
+{
+  uint64 player_id = 1;
+}
+
+message CaptureGarrisonSnapshotResponse
+{
+  TipInfoMessage error_message = 1;   // 玩家不在本节点 / 会话不在线 / 角色已封存等拒绝原因;成功时不填
+  // 只有养成:满血满蓝,不带路由、参战 buff、战斗道具、捕捉格与配表指纹;ai_controlled = true、team_index = 1。
+  BattlePlayerSnapshot snapshot = 2;
+}
+
 message PrepareBattleResponse
 {
   TipInfoMessage error_message = 1;   // 玩家不在/已在战斗等拒绝原因

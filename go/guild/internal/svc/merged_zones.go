@@ -22,7 +22,7 @@ var guildMergedZoneRefreshTotal = metric.NewCounterVec(&metric.CounterVecOpts{
 	Namespace: "guild",
 	Subsystem: "merged_zone",
 	Name:      "refresh_total",
-	Help:      "定时重读合服映射(data_service.GetMergedZones)的结果。result: ok / error;error 时继续用旧映射。",
+	Help:      "Periodic reads of the merged zone mapping from data_service by result (ok|error). On error the previous mapping stays in use.",
 	Labels:    []string{"result"},
 })
 

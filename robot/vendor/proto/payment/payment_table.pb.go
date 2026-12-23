@@ -219,10 +219,12 @@ type PaymentIntentRecord struct {
 	PayerId      string `protobuf:"bytes,18,opt,name=payer_id,json=payerId,proto3" json:"payer_id,omitempty"`                   // 渠道侧的付款人(微信小游戏 openid),查单要用
 	// 未成年人买家的实名主体:SHA-256("spender|" + pi) 的前 16 字节,同一个人的多个账号合并计额。
 	// 成年人、平台执行限额的小游戏渠道、合规闸没开时为 0,不计额。不存 pi 本身(它含出生日期)。
-	SpenderHi     uint64 `protobuf:"varint,19,opt,name=spender_hi,json=spenderHi,proto3" json:"spender_hi,omitempty"`
-	SpenderLo     uint64 `protobuf:"varint,20,opt,name=spender_lo,json=spenderLo,proto3" json:"spender_lo,omitempty"`
-	PaidMs        uint64 `protobuf:"varint,21,opt,name=paid_ms,json=paidMs,proto3" json:"paid_ms,omitempty"`       // 最近一次转成 PAID 的时刻(本服务时钟,不早于 created_ms),按它把这笔计入哪个月、哪一天
-	MinorAge      uint32 `protobuf:"varint,22,opt,name=minor_age,json=minorAge,proto3" json:"minor_age,omitempty"` // 建意图时未成年人买家的周岁;迟到的付款按它复核额度(人只会长大,按建意图时的年龄判只会更严)
+	SpenderHi uint64 `protobuf:"varint,19,opt,name=spender_hi,json=spenderHi,proto3" json:"spender_hi,omitempty"`
+	SpenderLo uint64 `protobuf:"varint,20,opt,name=spender_lo,json=spenderLo,proto3" json:"spender_lo,omitempty"`
+	PaidMs    uint64 `protobuf:"varint,21,opt,name=paid_ms,json=paidMs,proto3" json:"paid_ms,omitempty"`       // 最近一次转成 PAID 的时刻(本服务时钟,不早于 created_ms),按它把这笔计入哪个月、哪一天
+	MinorAge  uint32 `protobuf:"varint,22,opt,name=minor_age,json=minorAge,proto3" json:"minor_age,omitempty"` // 建意图时未成年人买家的周岁;迟到的付款按它复核额度(人只会长大,按建意图时的年龄判只会更严)
+	// 扫描索引的片号:order_lo % 64(workshard.ShardOf),建意图时写,之后不变。只写不读。片数只能加不能减(launch-irreversible-parameters.md 1.13)。
+	WorkShard     uint32 `protobuf:"varint,23,opt,name=work_shard,json=workShard,proto3" json:"work_shard,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -411,6 +413,13 @@ func (x *PaymentIntentRecord) GetMinorAge() uint32 {
 	return 0
 }
 
+func (x *PaymentIntentRecord) GetWorkShard() uint32 {
+	if x != nil {
+		return x.WorkShard
+	}
+	return 0
+}
+
 // 一名未成年人的额度行锁:同一个人的预占与复核在这一行上排队,额度本身由他名下的意图行算出,这里不存。
 type PaymentSpendRecord struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -512,7 +521,8 @@ type PaymentTxnRecord struct {
 	StoreCurrency    string                 `protobuf:"bytes,33,opt,name=store_currency,json=storeCurrency,proto3" json:"store_currency,omitempty"`
 	FinalizeState    uint32                 `protobuf:"varint,34,opt,name=finalize_state,json=finalizeState,proto3" json:"finalize_state,omitempty"` // PayFinalizeState
 	FinalizeNextMs   uint64                 `protobuf:"varint,35,opt,name=finalize_next_ms,json=finalizeNextMs,proto3" json:"finalize_next_ms,omitempty"`
-	ProductId        string                 `protobuf:"bytes,36,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"` // 商店商品号(App Store / Google Play / 微信小游戏道具)
+	ProductId        string                 `protobuf:"bytes,36,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`  // 商店商品号(App Store / Google Play / 微信小游戏道具)
+	WorkShard        uint32                 `protobuf:"varint,37,opt,name=work_shard,json=workShard,proto3" json:"work_shard,omitempty"` // 扫描索引的片号:txn_lo % 64,记账时写,之后不变。只写不读。片数只能加不能减
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -799,6 +809,13 @@ func (x *PaymentTxnRecord) GetProductId() string {
 	return ""
 }
 
+func (x *PaymentTxnRecord) GetWorkShard() uint32 {
+	if x != nil {
+		return x.WorkShard
+	}
+	return 0
+}
+
 // 渠道级的补漏游标:作废交易列表(Google Play)、通知历史(App Store)按时间窗拉取,多副本按租约轮流拉。
 type PaymentChannelCursorRecord struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -880,7 +897,7 @@ var File_proto_payment_payment_table_proto protoreflect.FileDescriptor
 
 const file_proto_payment_payment_table_proto_rawDesc = "" +
 	"\n" +
-	"!proto/payment/payment_table.proto\x12\tpaymentpb\x1a\x1bproto/db/proto_option.proto\"\x85\x06\n" +
+	"!proto/payment/payment_table.proto\x12\tpaymentpb\x1a\x1bproto/db/proto_option.proto\"\xaf\x06\n" +
 	"\x13PaymentIntentRecord\x12\x19\n" +
 	"\border_hi\x18\x01 \x01(\x04R\aorderHi\x12\x19\n" +
 	"\border_lo\x18\x02 \x01(\x04R\aorderLo\x12\x19\n" +
@@ -911,15 +928,16 @@ const file_proto_payment_payment_table_proto_rawDesc = "" +
 	"\n" +
 	"spender_lo\x18\x14 \x01(\x04R\tspenderLo\x12\x17\n" +
 	"\apaid_ms\x18\x15 \x01(\x04R\x06paidMs\x12\x1b\n" +
-	"\tminor_age\x18\x16 \x01(\rR\bminorAge:e\x8a\x92\xf4\x01\x0epayment_intent\x92\x92\xf4\x01\x11order_hi,order_loڒ\xf4\x017state,next_check_ms;spender_hi,spender_lo,state,paid_ms\"\x9f\x01\n" +
+	"\tminor_age\x18\x16 \x01(\rR\bminorAge\x12\x1d\n" +
+	"\n" +
+	"work_shard\x18\x17 \x01(\rR\tworkShard:p\x8a\x92\xf4\x01\x0epayment_intent\x92\x92\xf4\x01\x11order_hi,order_loڒ\xf4\x01Bwork_shard,state,next_check_ms;spender_hi,spender_lo,state,paid_ms\"\x9f\x01\n" +
 	"\x12PaymentSpendRecord\x12\x1d\n" +
 	"\n" +
 	"spender_hi\x18\x01 \x01(\x04R\tspenderHi\x12\x1d\n" +
 	"\n" +
 	"spender_lo\x18\x02 \x01(\x04R\tspenderLo\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x03 \x01(\x04R\tupdatedMs:,\x8a\x92\xf4\x01\rpayment_spend\x92\x92\xf4\x01\x15spender_hi,spender_lo\"\xe8\n" +
-	"\n" +
+	"updated_ms\x18\x03 \x01(\x04R\tupdatedMs:,\x8a\x92\xf4\x01\rpayment_spend\x92\x92\xf4\x01\x15spender_hi,spender_lo\"\x9d\v\n" +
 	"\x10PaymentTxnRecord\x12\x18\n" +
 	"\achannel\x18\x01 \x01(\rR\achannel\x12\x15\n" +
 	"\x06txn_hi\x18\x02 \x01(\x04R\x05txnHi\x12\x15\n" +
@@ -962,7 +980,9 @@ const file_proto_payment_payment_table_proto_rawDesc = "" +
 	"\x0efinalize_state\x18\" \x01(\rR\rfinalizeState\x12(\n" +
 	"\x10finalize_next_ms\x18# \x01(\x04R\x0efinalizeNextMs\x12\x1d\n" +
 	"\n" +
-	"product_id\x18$ \x01(\tR\tproductId:g\x8a\x92\xf4\x01\vpayment_txn\x92\x92\xf4\x01\x15channel,txn_hi,txn_loڒ\xf4\x018mall_due,next_attempt_ms;finalize_state,finalize_next_ms\"\xe2\x01\n" +
+	"product_id\x18$ \x01(\tR\tproductId\x12\x1d\n" +
+	"\n" +
+	"work_shard\x18% \x01(\rR\tworkShard:}\x8a\x92\xf4\x01\vpayment_txn\x92\x92\xf4\x01\x15channel,txn_hi,txn_loڒ\xf4\x01Nwork_shard,mall_due,next_attempt_ms;work_shard,finalize_state,finalize_next_ms\"\xe2\x01\n" +
 	"\x1aPaymentChannelCursorRecord\x12\x18\n" +
 	"\achannel\x18\x01 \x01(\rR\achannel\x12\x1b\n" +
 	"\tcursor_ms\x18\x02 \x01(\x04R\bcursorMs\x12$\n" +

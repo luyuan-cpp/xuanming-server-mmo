@@ -3,11 +3,14 @@ package assetop
 import (
 	"context"
 	"errors"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
+
+	assetpb "proto/common/asset"
 )
 
 // 缺口清单第 25 条第四批(docs/design/assetop-redelivery-sharding-20261110.md §14.3):重投循环的活性 gauge
@@ -21,7 +24,7 @@ type countingDueStore struct {
 	fail  func() error // 返回非 nil 就把它当读失败;要模拟 panic 就在里面 panic
 }
 
-func (s *countingDueStore) ListDue(ctx context.Context, nowMs uint64, limit int) ([]uint64, error) {
+func (s *countingDueStore) ListDue(ctx context.Context, nowMs uint64, limit int) ([]OpKey, error) {
 	s.calls.Add(1)
 	if s.fail != nil {
 		if err := s.fail(); err != nil {
@@ -105,6 +108,49 @@ func TestRunKeepsRunningButStopsMarkingWhenRoundsPanic(t *testing.T) {
 	if got, ok := m.loopLive.Value(); !ok || got != 1000 {
 		t.Fatalf("panic 的拍不写时刻,值应停在 1000,实际 %v(ok=%t)", got, ok)
 	}
+}
+
+// stuckAgeStore 的「最老未决行」一直读到 ctx 结束:积压多、库慢时的样子。
+type stuckAgeStore struct {
+	*countingDueStore
+	once    sync.Once
+	reading chan struct{} // 第一次开始读时关闭
+}
+
+func (s *stuckAgeStore) OldestPendingCreatedMs(ctx context.Context, _ assetpb.AssetOpStream) (uint64, bool, error) {
+	s.once.Do(func() { close(s.reading) })
+	<-ctx.Done()
+	return 0, false, ctx.Err()
+}
+
+// 「最老未决行年龄」读得再慢也不拖住重投:它卡在读里的时候,到期扫描照样一拍一拍地跑;ctx 结束后它退出,Run 才返回。
+func TestRunKeepsTickingWhilePendingAgeReadIsStuck(t *testing.T) {
+	store := &stuckAgeStore{countingDueStore: &countingDueStore{fakeStore: newFakeStore()}, reading: make(chan struct{})}
+	cfg := DefaultLoopConfig()
+	cfg.Interval = 5 * time.Millisecond
+	cfg.Streams = []assetpb.AssetOpStream{assetpb.AssetOpStream_ASSET_OP_STREAM_GUILD_DEBIT}
+	loop, err := NewLoop(cfg, store, appliedApplier(), nil, fixedNow)
+	if err != nil {
+		t.Fatalf("NewLoop 失败: %v", err)
+	}
+	loop.pendingAgeEvery = 5 * time.Millisecond
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		loop.Run(ctx)
+	}()
+
+	select {
+	case <-store.reading:
+	case <-time.After(2 * time.Second):
+		t.Fatal("2 秒内没等到指标开始读库")
+	}
+	before := store.calls.Load()
+	waitFor(t, "指标卡在读库里时,重投应接着一拍一拍地跑", func() bool { return store.calls.Load() >= before+3 })
+	cancel()
+	<-done
 }
 
 // 不接指标(metrics 为 nil)的循环照常跑。

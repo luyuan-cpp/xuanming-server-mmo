@@ -27,8 +27,6 @@ add_definitions(-DGOOGLE_LOG=ABSL_LOG)
 add_definitions(-DGOOGLE_DCHECK=ABSL_DCHECK)
 add_definitions(-DMMORPG_AGONES_CURL=1)
 
-add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../../third_party/googletest" googletest EXCLUDE_FROM_ALL)
-
 include_directories(
     ../../../third_party/
     ../../../third_party/boost/
@@ -91,6 +89,7 @@ find_package(OpenSSL CONFIG REQUIRED PATHS /usr/local/lib/cmake/OpenSSL NO_DEFAU
 
 link_directories(
     "${CMAKE_CURRENT_SOURCE_DIR}/../../../lib"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../build/cpp/googletest/lib"
     /usr/local/lib
     /usr/lib/x86_64-linux-gnu
 )
@@ -98,8 +97,9 @@ link_directories(
 add_executable(turn_battle_engine_test ${SOURCE_FILES})
 
 target_link_libraries(turn_battle_engine_test
-    gmock
-    gtest
+    -lgtest_main
+    -lgmock
+    -lgtest
     -Wl,--start-group
     -lbattle
     -lmodules

@@ -62,6 +62,10 @@ struct RankedPresetDescComp {
     std::string_view value;
 };
 
+struct RankedPresetMin_pvp_team_sizeComp {
+    uint32_t value;
+};
+
 struct RankedPresetSkill_idsComp {
     std::span<const uint32_t> values;
 };
@@ -114,6 +118,9 @@ inline RankedPresetSortComp MakeRankedPresetSortComp(const RankedPresetTable& ro
 }
 inline RankedPresetDescComp MakeRankedPresetDescComp(const RankedPresetTable& row) {
     return { std::string_view(row.desc()) };
+}
+inline RankedPresetMin_pvp_team_sizeComp MakeRankedPresetMin_pvp_team_sizeComp(const RankedPresetTable& row) {
+    return { row.min_pvp_team_size() };
 }
 inline RankedPresetSkill_idsComp MakeRankedPresetSkill_idsComp(const RankedPresetTable& row) {
     const auto& rf = row.skill_ids();

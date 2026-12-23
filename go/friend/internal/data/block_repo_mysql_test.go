@@ -160,7 +160,7 @@ func TestBlock_CancelsPendingInBothDirections(t *testing.T) {
 		"他发给我的 pending 必须被置成 rejected(3);置成 accepted(2)会让被拉黑的一对在历史里显示成『申请已通过』")
 	assert.Equal(t, testStatusRejected, readRequestStatus(t, ctx, db, me, target),
 		"我发给他的 pending 同样必须是 rejected(3)")
-	// 终态行要写 updated_ms,否则 sweep 永远回收不掉它们(sweep 按 (status, updated_ms) 过滤)。
+	// 终态行要写 updated_ms,否则 sweep 永远回收不掉它们(sweep 按 (work_shard, status, updated_ms) 过滤)。
 	assert.NotZero(t, readRequestUpdatedMs(t, ctx, db, target, me),
 		"Block 取消 pending 时必须写 updated_ms,否则 sweep 的保留期过滤失效")
 	assert.NotZero(t, readRequestUpdatedMs(t, ctx, db, me, target))

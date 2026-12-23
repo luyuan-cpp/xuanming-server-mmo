@@ -13694,11 +13694,11 @@ constexpr TournamentSeasonView::ParseTableT_ TournamentSeasonView::InternalGener
     {
       PROTOBUF_FIELD_OFFSET(TournamentSeasonView, _impl_._has_bits_),
       0, // no _extensions_
-      33, 248,  // max_field_number, fast_idx_mask
+      37, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
       12582916,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      30,  // num_field_entries
+      34,  // num_field_entries
       1,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -13826,7 +13826,7 @@ constexpr TournamentSeasonView::ParseTableT_ TournamentSeasonView::InternalGener
         PROTOBUF_FIELD_OFFSET(TournamentSeasonView, _impl_.final_mvp_player_name_)}},
     }}, {{
       33, 0, 1,
-      65534, 29,
+      65504, 29,
       65535, 65535
     }}, {{
       // uint32 season_id = 1;
@@ -13889,6 +13889,14 @@ constexpr TournamentSeasonView::ParseTableT_ TournamentSeasonView::InternalGener
       {PROTOBUF_FIELD_OFFSET(TournamentSeasonView, _impl_.final_mvp_score_), _Internal::kHasBitsOffset + 28, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 champion_honor_bits = 33;
       {PROTOBUF_FIELD_OFFSET(TournamentSeasonView, _impl_.champion_honor_bits_), _Internal::kHasBitsOffset + 29, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // bool cheer_window_open = 34;
+      {PROTOBUF_FIELD_OFFSET(TournamentSeasonView, _impl_.cheer_window_open_), _Internal::kHasBitsOffset + 30, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      // bool warmup_spar_enabled = 35;
+      {PROTOBUF_FIELD_OFFSET(TournamentSeasonView, _impl_.warmup_spar_enabled_), _Internal::kHasBitsOffset + 31, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      // bool prediction_enabled = 36;
+      {PROTOBUF_FIELD_OFFSET(TournamentSeasonView, _impl_.prediction_enabled_), _Internal::kHasBitsOffset + 32, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      // bool leyline_ban_enabled = 37;
+      {PROTOBUF_FIELD_OFFSET(TournamentSeasonView, _impl_.leyline_ban_enabled_), _Internal::kHasBitsOffset + 33, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -13898,7 +13906,7 @@ constexpr TournamentSeasonView::ParseTableT_ TournamentSeasonView::InternalGener
         #endif
     }},
     {{
-      "\32\0\12\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\23\27\0\0\0\26\0\0\25\0\0\0"
+      "\32\0\12\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\23\27\0\0\0\26\0\0\25\0\0\0\0\0\0\0\0\0\0\0"
       "match.TournamentSeasonView"
       "season_key"
       "champion_squad_name"
@@ -13957,7 +13965,11 @@ inline constexpr TournamentSeasonView::Impl_::Impl_(
         third_place_emblem_id_{0u},
         final_mvp_player_id_{::uint64_t{0u}},
         final_mvp_score_{0u},
-        champion_honor_bits_{0u} {}
+        champion_honor_bits_{0u},
+        cheer_window_open_{false},
+        warmup_spar_enabled_{false},
+        prediction_enabled_{false},
+        leyline_ban_enabled_{false} {}
 
 template <typename>
 constexpr TournamentSeasonView::TournamentSeasonView(::_pbi::ConstantInitialized,
@@ -27153,7 +27165,7 @@ const ::uint32_t
         1,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::match::TournamentSeasonView, _impl_._has_bits_),
-        33, // hasbit index offset
+        37, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::match::TournamentSeasonView, _impl_.season_id_),
         PROTOBUF_FIELD_OFFSET(::match::TournamentSeasonView, _impl_.season_key_),
         PROTOBUF_FIELD_OFFSET(::match::TournamentSeasonView, _impl_.rule_version_),
@@ -27184,6 +27196,10 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::match::TournamentSeasonView, _impl_.final_mvp_player_name_),
         PROTOBUF_FIELD_OFFSET(::match::TournamentSeasonView, _impl_.final_mvp_score_),
         PROTOBUF_FIELD_OFFSET(::match::TournamentSeasonView, _impl_.champion_honor_bits_),
+        PROTOBUF_FIELD_OFFSET(::match::TournamentSeasonView, _impl_.cheer_window_open_),
+        PROTOBUF_FIELD_OFFSET(::match::TournamentSeasonView, _impl_.warmup_spar_enabled_),
+        PROTOBUF_FIELD_OFFSET(::match::TournamentSeasonView, _impl_.prediction_enabled_),
+        PROTOBUF_FIELD_OFFSET(::match::TournamentSeasonView, _impl_.leyline_ban_enabled_),
         6,
         1,
         7,
@@ -27214,6 +27230,10 @@ const ::uint32_t
         5,
         28,
         29,
+        30,
+        31,
+        32,
+        33,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::match::TournamentMemberView, _impl_._has_bits_),
         12, // hasbit index offset
@@ -28373,101 +28393,101 @@ static const ::_pbi::MigrationSchema
         {685, sizeof(::match::GetRankedBattleResultRequest)},
         {690, sizeof(::match::GetRankedBattleResultResponse)},
         {697, sizeof(::match::TournamentSeasonView)},
-        {760, sizeof(::match::TournamentMemberView)},
-        {781, sizeof(::match::TournamentSquadView)},
-        {820, sizeof(::match::TournamentInviteView)},
-        {841, sizeof(::match::TournamentMatchView)},
-        {934, sizeof(::match::TournamentRewardItem)},
-        {941, sizeof(::match::TournamentRewardTierView)},
-        {960, sizeof(::match::TournamentPlayerRewardView)},
-        {987, sizeof(::match::GetTournamentOverviewRequest)},
-        {992, sizeof(::match::GetTournamentOverviewResponse)},
-        {1019, sizeof(::match::CreateTournamentSquadRequest)},
-        {1026, sizeof(::match::CreateTournamentSquadResponse)},
-        {1033, sizeof(::match::InviteTournamentMemberRequest)},
-        {1038, sizeof(::match::InviteTournamentMemberResponse)},
-        {1045, sizeof(::match::RespondTournamentInviteRequest)},
-        {1052, sizeof(::match::RespondTournamentInviteResponse)},
-        {1059, sizeof(::match::LeaveTournamentSquadRequest)},
-        {1064, sizeof(::match::LeaveTournamentSquadResponse)},
-        {1073, sizeof(::match::UpdateTournamentLineupRequest)},
-        {1078, sizeof(::match::UpdateTournamentLineupResponse)},
-        {1085, sizeof(::match::RegisterTournamentSquadRequest)},
-        {1086, sizeof(::match::RegisterTournamentSquadResponse)},
-        {1093, sizeof(::match::ListTournamentStandingsRequest)},
-        {1102, sizeof(::match::ListTournamentStandingsResponse)},
-        {1119, sizeof(::match::StartTournamentMatchRequest)},
-        {1126, sizeof(::match::StartTournamentMatchResponse)},
-        {1135, sizeof(::match::CheerTournamentSquadRequest)},
-        {1140, sizeof(::match::CheerTournamentSquadResponse)},
-        {1149, sizeof(::match::ClaimTournamentRewardRequest)},
-        {1154, sizeof(::match::ClaimTournamentRewardResponse)},
-        {1161, sizeof(::match::TournamentSpectateCheerItem)},
-        {1174, sizeof(::match::SendTournamentSpectateCheerRequest)},
-        {1183, sizeof(::match::SendTournamentSpectateCheerResponse)},
-        {1200, sizeof(::match::GetTournamentSpectateCheerRequest)},
-        {1207, sizeof(::match::GetTournamentSpectateCheerResponse)},
-        {1224, sizeof(::match::UpdateTournamentSquadEmblemRequest)},
-        {1229, sizeof(::match::UpdateTournamentSquadEmblemResponse)},
-        {1236, sizeof(::match::StartTournamentWarmupRequest)},
-        {1245, sizeof(::match::StartTournamentWarmupResponse)},
-        {1254, sizeof(::match::PredictTournamentMatchRequest)},
-        {1261, sizeof(::match::PredictTournamentMatchResponse)},
-        {1274, sizeof(::match::TournamentPredictionEntryView)},
-        {1303, sizeof(::match::TournamentPredictionRankEntry)},
-        {1318, sizeof(::match::GetTournamentPredictionBoardRequest)},
-        {1323, sizeof(::match::GetTournamentPredictionBoardResponse)},
-        {1344, sizeof(::match::BanTournamentLeylineRequest)},
-        {1351, sizeof(::match::BanTournamentLeylineResponse)},
-        {1358, sizeof(::match::TournamentHighlightEntry)},
-        {1365, sizeof(::match::GetTournamentHighlightsRequest)},
-        {1370, sizeof(::match::GetTournamentHighlightsResponse)},
-        {1381, sizeof(::match::GmAdvanceTournamentStageRequest)},
-        {1388, sizeof(::match::GmAdvanceTournamentStageResponse)},
-        {1395, sizeof(::match::JianghuDuelMemberView)},
-        {1404, sizeof(::match::JianghuDuelInviteView)},
-        {1445, sizeof(::match::CreateJianghuDuelInviteRequest)},
-        {1456, sizeof(::match::CreateJianghuDuelInviteResponse)},
-        {1463, sizeof(::match::ConfirmJianghuDuelMemberRequest)},
-        {1470, sizeof(::match::ConfirmJianghuDuelMemberResponse)},
-        {1477, sizeof(::match::RespondJianghuDuelInviteRequest)},
-        {1484, sizeof(::match::RespondJianghuDuelInviteResponse)},
-        {1491, sizeof(::match::JianghuGrudgeBattleLogEntry)},
-        {1506, sizeof(::match::JianghuGrudgeEntry)},
-        {1529, sizeof(::match::ListJianghuGrudgesRequest)},
-        {1530, sizeof(::match::ListJianghuGrudgesResponse)},
-        {1541, sizeof(::match::DismissJianghuGrudgeRequest)},
-        {1546, sizeof(::match::DismissJianghuGrudgeResponse)},
-        {1551, sizeof(::match::JianghuDuelInviteS2C)},
-        {1556, sizeof(::match::JianghuDuelStatusS2C)},
-        {1563, sizeof(::match::TrialChallengeCardView)},
-        {1596, sizeof(::match::CreateTrialChallengeCardRequest)},
-        {1601, sizeof(::match::CreateTrialChallengeCardResponse)},
-        {1608, sizeof(::match::GetTrialChallengeCardRequest)},
-        {1613, sizeof(::match::GetTrialChallengeCardResponse)},
-        {1620, sizeof(::match::GetSharedTrialReplayRequest)},
-        {1625, sizeof(::match::GetSharedTrialReplayResponse)},
-        {1632, sizeof(::match::TacticalPuzzleSummaryView)},
-        {1675, sizeof(::match::TacticalPuzzleProfileView)},
-        {1688, sizeof(::match::ListTacticalPuzzlesRequest)},
-        {1699, sizeof(::match::ListTacticalPuzzlesResponse)},
-        {1710, sizeof(::match::GetTacticalPuzzleRequest)},
-        {1715, sizeof(::match::GetTacticalPuzzleResponse)},
-        {1722, sizeof(::match::SaveTacticalPuzzleDraftRequest)},
-        {1735, sizeof(::match::SaveTacticalPuzzleDraftResponse)},
-        {1742, sizeof(::match::DeleteTacticalPuzzleRequest)},
-        {1747, sizeof(::match::DeleteTacticalPuzzleResponse)},
-        {1752, sizeof(::match::StartTacticalPuzzleBattleRequest)},
-        {1761, sizeof(::match::StartTacticalPuzzleBattleResponse)},
-        {1770, sizeof(::match::LikeTacticalPuzzleRequest)},
-        {1775, sizeof(::match::LikeTacticalPuzzleResponse)},
-        {1784, sizeof(::match::GetTacticalPuzzleSolutionReplayRequest)},
-        {1789, sizeof(::match::GetTacticalPuzzleSolutionReplayResponse)},
-        {1796, sizeof(::match::BattleSpectateChatMessage)},
-        {1811, sizeof(::match::SendBattleSpectateChatRequest)},
-        {1818, sizeof(::match::SendBattleSpectateChatResponse)},
-        {1835, sizeof(::match::PullBattleSpectateChatRequest)},
-        {1844, sizeof(::match::PullBattleSpectateChatResponse)},
+        {768, sizeof(::match::TournamentMemberView)},
+        {789, sizeof(::match::TournamentSquadView)},
+        {828, sizeof(::match::TournamentInviteView)},
+        {849, sizeof(::match::TournamentMatchView)},
+        {942, sizeof(::match::TournamentRewardItem)},
+        {949, sizeof(::match::TournamentRewardTierView)},
+        {968, sizeof(::match::TournamentPlayerRewardView)},
+        {995, sizeof(::match::GetTournamentOverviewRequest)},
+        {1000, sizeof(::match::GetTournamentOverviewResponse)},
+        {1027, sizeof(::match::CreateTournamentSquadRequest)},
+        {1034, sizeof(::match::CreateTournamentSquadResponse)},
+        {1041, sizeof(::match::InviteTournamentMemberRequest)},
+        {1046, sizeof(::match::InviteTournamentMemberResponse)},
+        {1053, sizeof(::match::RespondTournamentInviteRequest)},
+        {1060, sizeof(::match::RespondTournamentInviteResponse)},
+        {1067, sizeof(::match::LeaveTournamentSquadRequest)},
+        {1072, sizeof(::match::LeaveTournamentSquadResponse)},
+        {1081, sizeof(::match::UpdateTournamentLineupRequest)},
+        {1086, sizeof(::match::UpdateTournamentLineupResponse)},
+        {1093, sizeof(::match::RegisterTournamentSquadRequest)},
+        {1094, sizeof(::match::RegisterTournamentSquadResponse)},
+        {1101, sizeof(::match::ListTournamentStandingsRequest)},
+        {1110, sizeof(::match::ListTournamentStandingsResponse)},
+        {1127, sizeof(::match::StartTournamentMatchRequest)},
+        {1134, sizeof(::match::StartTournamentMatchResponse)},
+        {1143, sizeof(::match::CheerTournamentSquadRequest)},
+        {1148, sizeof(::match::CheerTournamentSquadResponse)},
+        {1157, sizeof(::match::ClaimTournamentRewardRequest)},
+        {1162, sizeof(::match::ClaimTournamentRewardResponse)},
+        {1169, sizeof(::match::TournamentSpectateCheerItem)},
+        {1182, sizeof(::match::SendTournamentSpectateCheerRequest)},
+        {1191, sizeof(::match::SendTournamentSpectateCheerResponse)},
+        {1208, sizeof(::match::GetTournamentSpectateCheerRequest)},
+        {1215, sizeof(::match::GetTournamentSpectateCheerResponse)},
+        {1232, sizeof(::match::UpdateTournamentSquadEmblemRequest)},
+        {1237, sizeof(::match::UpdateTournamentSquadEmblemResponse)},
+        {1244, sizeof(::match::StartTournamentWarmupRequest)},
+        {1253, sizeof(::match::StartTournamentWarmupResponse)},
+        {1262, sizeof(::match::PredictTournamentMatchRequest)},
+        {1269, sizeof(::match::PredictTournamentMatchResponse)},
+        {1282, sizeof(::match::TournamentPredictionEntryView)},
+        {1311, sizeof(::match::TournamentPredictionRankEntry)},
+        {1326, sizeof(::match::GetTournamentPredictionBoardRequest)},
+        {1331, sizeof(::match::GetTournamentPredictionBoardResponse)},
+        {1352, sizeof(::match::BanTournamentLeylineRequest)},
+        {1359, sizeof(::match::BanTournamentLeylineResponse)},
+        {1366, sizeof(::match::TournamentHighlightEntry)},
+        {1373, sizeof(::match::GetTournamentHighlightsRequest)},
+        {1378, sizeof(::match::GetTournamentHighlightsResponse)},
+        {1389, sizeof(::match::GmAdvanceTournamentStageRequest)},
+        {1396, sizeof(::match::GmAdvanceTournamentStageResponse)},
+        {1403, sizeof(::match::JianghuDuelMemberView)},
+        {1412, sizeof(::match::JianghuDuelInviteView)},
+        {1453, sizeof(::match::CreateJianghuDuelInviteRequest)},
+        {1464, sizeof(::match::CreateJianghuDuelInviteResponse)},
+        {1471, sizeof(::match::ConfirmJianghuDuelMemberRequest)},
+        {1478, sizeof(::match::ConfirmJianghuDuelMemberResponse)},
+        {1485, sizeof(::match::RespondJianghuDuelInviteRequest)},
+        {1492, sizeof(::match::RespondJianghuDuelInviteResponse)},
+        {1499, sizeof(::match::JianghuGrudgeBattleLogEntry)},
+        {1514, sizeof(::match::JianghuGrudgeEntry)},
+        {1537, sizeof(::match::ListJianghuGrudgesRequest)},
+        {1538, sizeof(::match::ListJianghuGrudgesResponse)},
+        {1549, sizeof(::match::DismissJianghuGrudgeRequest)},
+        {1554, sizeof(::match::DismissJianghuGrudgeResponse)},
+        {1559, sizeof(::match::JianghuDuelInviteS2C)},
+        {1564, sizeof(::match::JianghuDuelStatusS2C)},
+        {1571, sizeof(::match::TrialChallengeCardView)},
+        {1604, sizeof(::match::CreateTrialChallengeCardRequest)},
+        {1609, sizeof(::match::CreateTrialChallengeCardResponse)},
+        {1616, sizeof(::match::GetTrialChallengeCardRequest)},
+        {1621, sizeof(::match::GetTrialChallengeCardResponse)},
+        {1628, sizeof(::match::GetSharedTrialReplayRequest)},
+        {1633, sizeof(::match::GetSharedTrialReplayResponse)},
+        {1640, sizeof(::match::TacticalPuzzleSummaryView)},
+        {1683, sizeof(::match::TacticalPuzzleProfileView)},
+        {1696, sizeof(::match::ListTacticalPuzzlesRequest)},
+        {1707, sizeof(::match::ListTacticalPuzzlesResponse)},
+        {1718, sizeof(::match::GetTacticalPuzzleRequest)},
+        {1723, sizeof(::match::GetTacticalPuzzleResponse)},
+        {1730, sizeof(::match::SaveTacticalPuzzleDraftRequest)},
+        {1743, sizeof(::match::SaveTacticalPuzzleDraftResponse)},
+        {1750, sizeof(::match::DeleteTacticalPuzzleRequest)},
+        {1755, sizeof(::match::DeleteTacticalPuzzleResponse)},
+        {1760, sizeof(::match::StartTacticalPuzzleBattleRequest)},
+        {1769, sizeof(::match::StartTacticalPuzzleBattleResponse)},
+        {1778, sizeof(::match::LikeTacticalPuzzleRequest)},
+        {1783, sizeof(::match::LikeTacticalPuzzleResponse)},
+        {1792, sizeof(::match::GetTacticalPuzzleSolutionReplayRequest)},
+        {1797, sizeof(::match::GetTacticalPuzzleSolutionReplayResponse)},
+        {1804, sizeof(::match::BattleSpectateChatMessage)},
+        {1819, sizeof(::match::SendBattleSpectateChatRequest)},
+        {1826, sizeof(::match::SendBattleSpectateChatResponse)},
+        {1843, sizeof(::match::PullBattleSpectateChatRequest)},
+        {1852, sizeof(::match::PullBattleSpectateChatResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -28854,7 +28874,7 @@ const char descriptor_table_protodef_proto_2fmatch_2fmatch_5fservice_2eproto[] A
     "Request\022\021\n\tbattle_id\030\001 \001(\004\"z\n\035GetRankedB"
     "attleResultResponse\022&\n\rerror_message\030\001 \001"
     "(\0132\017.TipInfoMessage\0221\n\006result\030\002 \001(\0132!.ma"
-    "tch.RankedBattleSettlementView\"\253\007\n\024Tourn"
+    "tch.RankedBattleSettlementView\"\234\010\n\024Tourn"
     "amentSeasonView\022\021\n\tseason_id\030\001 \001(\r\022\022\n\nse"
     "ason_key\030\002 \001(\t\022\024\n\014rule_version\030\004 \001(\r\022%\n\005"
     "stage\030\005 \001(\0162\026.match.TournamentStage\022\017\n\007e"
@@ -28876,651 +28896,654 @@ const char descriptor_table_protodef_proto_2fmatch_2fmatch_5fservice_2eproto[] A
     "\n\025third_place_emblem_id\030\035 \001(\r\022\033\n\023final_m"
     "vp_player_id\030\036 \001(\004\022\035\n\025final_mvp_player_n"
     "ame\030\037 \001(\t\022\027\n\017final_mvp_score\030  \001(\r\022\033\n\023ch"
-    "ampion_honor_bits\030! \001(\rJ\004\010\003\020\004J\004\010\027\020\030J\004\010\030\020"
-    "\031R\013season_nameR\025champion_salute_countR\rs"
-    "aluted_today\"\334\001\n\024TournamentMemberView\022\021\n"
-    "\tplayer_id\030\001 \001(\004\022\023\n\013player_name\030\002 \001(\t\022\017\n"
-    "\007zone_id\030\003 \001(\r\022)\n\004role\030\004 \001(\0162\033.match.Tou"
-    "rnamentMemberRole\022\024\n\014starter_slot\030\005 \001(\r\022"
-    "\021\n\tjoined_ms\030\006 \001(\004\022\020\n\010class_id\030\007 \001(\r\022\016\n\006"
-    "gender\030\010 \001(\r\022\025\n\rappearance_id\030\t \001(\t\"\314\003\n\023"
-    "TournamentSquadView\022\020\n\010squad_id\030\001 \001(\004\022\021\n"
-    "\tseason_id\030\002 \001(\r\022\014\n\004name\030\003 \001(\t\022\031\n\021captai"
-    "n_player_id\030\004 \001(\004\022*\n\005state\030\005 \001(\0162\033.match"
-    ".TournamentSquadState\022\024\n\014member_count\030\006 "
-    "\001(\r\022\030\n\020qualifier_points\030\007 \001(\r\022\030\n\020qualifi"
-    "er_played\030\010 \001(\r\022\026\n\016qualifier_wins\030\t \001(\r\022"
-    "\030\n\020qualifier_losses\030\n \001(\r\022\027\n\017qualifier_d"
-    "raws\030\013 \001(\r\022\021\n\tseed_rank\030\014 \001(\r\022\022\n\nfinal_r"
-    "ank\030\r \001(\r\022\023\n\013cheer_count\030\016 \001(\r\022\025\n\rregist"
-    "ered_ms\030\017 \001(\004\022,\n\007members\030\020 \003(\0132\033.match.T"
-    "ournamentMemberView\022\021\n\temblem_id\030\021 \001(\r\022\022"
-    "\n\nhonor_bits\030\022 \001(\r\"\337\001\n\024TournamentInviteV"
-    "iew\022\020\n\010squad_id\030\001 \001(\004\022\021\n\tseason_id\030\002 \001(\r"
-    "\022\022\n\nsquad_name\030\003 \001(\t\022\031\n\021inviter_player_i"
-    "d\030\004 \001(\004\022\024\n\014inviter_name\030\005 \001(\t\022\034\n\024current"
-    "_member_count\030\006 \001(\r\022\027\n\017roster_max_size\030\007"
-    " \001(\r\022\022\n\ncreated_ms\030\010 \001(\004\022\022\n\nexpires_ms\030\t"
-    " \001(\004\"\307\t\n\023TournamentMatchView\022\020\n\010match_id"
-    "\030\001 \001(\004\022\021\n\tseason_id\030\002 \001(\r\022*\n\005phase\030\003 \001(\016"
-    "2\033.match.TournamentMatchPhase\022\023\n\013round_i"
-    "ndex\030\004 \001(\r\022\022\n\nslot_index\030\005 \001(\r\022\022\n\nsquad_"
-    "a_id\030\006 \001(\004\022\024\n\014squad_a_name\030\007 \001(\t\022\024\n\014squa"
-    "d_a_seed\030\010 \001(\r\022\022\n\nsquad_b_id\030\t \001(\004\022\024\n\014sq"
-    "uad_b_name\030\n \001(\t\022\024\n\014squad_b_seed\030\013 \001(\r\022\017"
-    "\n\007ready_a\030\014 \001(\010\022\017\n\007ready_b\030\r \001(\010\022*\n\005stat"
-    "e\030\016 \001(\0162\033.match.TournamentMatchState\022\021\n\t"
-    "battle_id\030\017 \001(\004\022\027\n\017winner_squad_id\030\020 \001(\004"
-    "\022 \n\007outcome\030\021 \001(\0162\017.eBattleOutcome\022\031\n\021fe"
-    "atured_spectate\030\022 \001(\010\022\032\n\022scheduled_start"
-    "_ms\030\023 \001(\004\022\023\n\013deadline_ms\030\024 \001(\004\022\023\n\013finish"
-    "ed_ms\030\025 \001(\004\022\017\n\007best_of\030\026 \001(\r\022\032\n\022current_"
-    "game_index\030\027 \001(\r\022\016\n\006wins_a\030\030 \001(\r\022\016\n\006wins"
-    "_b\030\031 \001(\r\022:\n\027current_leyline_element\030\032 \001("
-    "\0162\031.TournamentLeylineElement\0223\n\020leyline_"
-    "sequence\030\033 \003(\0162\031.TournamentLeylineElemen"
-    "t\022 \n\030intermission_deadline_ms\030\034 \001(\004\022\037\n\027p"
-    "ublic_replay_available\030\035 \001(\010\022\027\n\017game_bat"
-    "tle_ids\030\036 \003(\004\022\031\n\021squad_a_emblem_id\030\037 \001(\r"
-    "\022\031\n\021squad_b_emblem_id\030  \001(\r\022\026\n\016is_third_"
-    "place\030! \001(\010\022\025\n\rmvp_player_id\030\" \001(\004\022\027\n\017mv"
-    "p_player_name\030# \001(\t\022\024\n\014mvp_squad_id\030$ \001("
-    "\004\022\021\n\tmvp_score\030% \001(\r\022\022\n\nmvp_damage\030& \001(\004"
-    "\022\023\n\013mvp_healing\030\' \001(\004\022\024\n\014mvp_controls\030( "
-    "\001(\r\022\035\n\025my_predicted_squad_id\030) \001(\004\022\027\n\017pr"
-    "edict_count_a\030* \001(\r\022\027\n\017predict_count_b\030+"
-    " \001(\r\0223\n\020banned_leyline_a\030, \001(\0162\031.Tournam"
-    "entLeylineElement\0223\n\020banned_leyline_b\030- "
-    "\001(\0162\031.TournamentLeylineElement\"6\n\024Tourna"
-    "mentRewardItem\022\017\n\007item_id\030\001 \001(\r\022\r\n\005count"
-    "\030\002 \001(\r\"\370\001\n\030TournamentRewardTierView\022\017\n\007t"
-    "ier_id\030\001 \001(\r\0222\n\ttier_kind\030\002 \001(\0162\037.match."
-    "TournamentRewardTierKind\022\020\n\010min_rank\030\003 \001"
-    "(\r\022\020\n\010max_rank\030\004 \001(\r\022\023\n\013gold_amount\030\005 \001("
-    "\004\022*\n\005items\030\006 \003(\0132\033.match.TournamentRewar"
-    "dItem\022\022\n\ntitle_code\030\007 \001(\t\022\022\n\nbadge_code\030"
-    "\010 \001(\tJ\004\010\t\020\nR\004desc\"\347\002\n\032TournamentPlayerRe"
-    "wardView\022\021\n\treward_id\030\001 \001(\004\022\021\n\tseason_id"
-    "\030\002 \001(\r\0222\n\ttier_kind\030\003 \001(\0162\037.match.Tourna"
-    "mentRewardTierKind\022\017\n\007tier_id\030\004 \001(\r\022\022\n\nf"
-    "inal_rank\030\005 \001(\r\022\023\n\013gold_amount\030\006 \001(\004\022*\n\005"
-    "items\030\007 \003(\0132\033.match.TournamentRewardItem"
-    "\022\022\n\ntitle_code\030\010 \001(\t\022\022\n\nbadge_code\030\t \001(\t"
-    "\022<\n\016delivery_state\030\n \001(\0162$.match.Tournam"
-    "entRewardDeliveryState\022\017\n\007mail_id\030\013 \001(\004\022"
-    "\022\n\nclaimed_ms\030\014 \001(\004\"7\n\034GetTournamentOver"
-    "viewRequest\022\027\n\017include_history\030\001 \001(\010\"\300\004\n"
-    "\035GetTournamentOverviewResponse\022&\n\rerror_"
-    "message\030\001 \001(\0132\017.TipInfoMessage\0223\n\016curren"
-    "t_season\030\002 \001(\0132\033.match.TournamentSeasonV"
-    "iew\022,\n\010my_squad\030\003 \001(\0132\032.match.Tournament"
-    "SquadView\0224\n\017pending_invites\030\004 \003(\0132\033.mat"
-    "ch.TournamentInviteView\0223\n\017my_active_mat"
-    "ch\030\005 \001(\0132\032.match.TournamentMatchView\0224\n\020"
-    "featured_matches\030\006 \003(\0132\032.match.Tournamen"
-    "tMatchView\022\033\n\023my_cheered_squad_id\030\007 \001(\004\022"
-    "\035\n\025my_cheered_squad_name\030\010 \001(\t\0225\n\014reward"
-    "_tiers\030\t \003(\0132\037.match.TournamentRewardTie"
-    "rView\0225\n\nmy_rewards\030\n \003(\0132!.match.Tourna"
-    "mentPlayerRewardView\0221\n\014hall_of_fame\030\013 \003"
-    "(\0132\033.match.TournamentSeasonView\022\026\n\016serve"
-    "r_time_ms\030\014 \001(\004\"E\n\034CreateTournamentSquad"
-    "Request\022\022\n\nsquad_name\030\001 \001(\t\022\021\n\temblem_id"
-    "\030\002 \001(\r\"r\n\035CreateTournamentSquadResponse\022"
-    "&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022"
-    ")\n\005squad\030\002 \001(\0132\032.match.TournamentSquadVi"
-    "ew\"9\n\035InviteTournamentMemberRequest\022\030\n\020t"
-    "arget_player_id\030\001 \001(\004\"u\n\036InviteTournamen"
-    "tMemberResponse\022&\n\rerror_message\030\001 \001(\0132\017"
-    ".TipInfoMessage\022+\n\006invite\030\002 \001(\0132\033.match."
-    "TournamentInviteView\"B\n\036RespondTournamen"
-    "tInviteRequest\022\020\n\010squad_id\030\001 \001(\004\022\016\n\006acce"
-    "pt\030\002 \001(\010\"t\n\037RespondTournamentInviteRespo"
-    "nse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMess"
-    "age\022)\n\005squad\030\002 \001(\0132\032.match.TournamentSqu"
-    "adView\"7\n\033LeaveTournamentSquadRequest\022\030\n"
-    "\020target_player_id\030\001 \001(\004\"\212\001\n\034LeaveTournam"
-    "entSquadResponse\022&\n\rerror_message\030\001 \001(\0132"
-    "\017.TipInfoMessage\022\027\n\017squad_disbanded\030\002 \001("
-    "\010\022)\n\005squad\030\003 \001(\0132\032.match.TournamentSquad"
-    "View\";\n\035UpdateTournamentLineupRequest\022\032\n"
-    "\022starter_player_ids\030\001 \003(\004\"s\n\036UpdateTourn"
-    "amentLineupResponse\022&\n\rerror_message\030\001 \001"
-    "(\0132\017.TipInfoMessage\022)\n\005squad\030\002 \001(\0132\032.mat"
-    "ch.TournamentSquadView\" \n\036RegisterTourna"
-    "mentSquadRequest\"t\n\037RegisterTournamentSq"
-    "uadResponse\022&\n\rerror_message\030\001 \001(\0132\017.Tip"
-    "InfoMessage\022)\n\005squad\030\002 \001(\0132\032.match.Tourn"
-    "amentSquadView\"T\n\036ListTournamentStanding"
-    "sRequest\022\021\n\tseason_id\030\001 \001(\r\022\014\n\004page\030\002 \001("
-    "\r\022\021\n\tpage_size\030\003 \001(\r\"\267\002\n\037ListTournamentS"
-    "tandingsResponse\022&\n\rerror_message\030\001 \001(\0132"
-    "\017.TipInfoMessage\022+\n\006season\030\002 \001(\0132\033.match"
-    ".TournamentSeasonView\022-\n\tstandings\030\003 \003(\013"
-    "2\032.match.TournamentSquadView\022,\n\010my_squad"
-    "\030\004 \001(\0132\032.match.TournamentSquadView\022\024\n\014to"
-    "tal_squads\030\005 \001(\r\0224\n\020knockout_bracket\030\006 \003"
-    "(\0132\032.match.TournamentMatchView\022\026\n\016server"
-    "_time_ms\030\007 \001(\004\"J\n\033StartTournamentMatchRe"
-    "quest\022\020\n\010match_id\030\001 \001(\004\022\031\n\021lineup_player"
-    "_ids\030\002 \003(\004\"\204\001\n\034StartTournamentMatchRespo"
-    "nse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMess"
-    "age\022)\n\005match\030\002 \001(\0132\032.match.TournamentMat"
-    "chView\022\021\n\tbattle_id\030\003 \001(\004\"/\n\033CheerTourna"
-    "mentSquadRequest\022\020\n\010squad_id\030\001 \001(\004\"s\n\034Ch"
-    "eerTournamentSquadResponse\022&\n\rerror_mess"
-    "age\030\001 \001(\0132\017.TipInfoMessage\022\020\n\010squad_id\030\002"
-    " \001(\004\022\031\n\021squad_cheer_count\030\003 \001(\r\"1\n\034Claim"
-    "TournamentRewardRequest\022\021\n\tseason_id\030\001 \001"
-    "(\r\"\203\001\n\035ClaimTournamentRewardResponse\022&\n\r"
-    "error_message\030\001 \001(\0132\017.TipInfoMessage\022:\n\017"
-    "claimed_rewards\030\002 \003(\0132!.match.Tournament"
-    "PlayerRewardView\"t\n\033TournamentSpectateCh"
-    "eerItem\022\013\n\003seq\030\001 \001(\004\022\021\n\tphrase_id\030\002 \001(\r\022"
-    "\014\n\004side\030\003 \001(\r\022\023\n\013sender_name\030\004 \001(\t\022\022\n\ncr"
-    "eated_ms\030\005 \001(\004\"X\n\"SendTournamentSpectate"
-    "CheerRequest\022\021\n\tbattle_id\030\001 \001(\004\022\021\n\tphras"
-    "e_id\030\002 \001(\r\022\014\n\004side\030\003 \001(\r\"\360\001\n#SendTournam"
-    "entSpectateCheerResponse\022&\n\rerror_messag"
-    "e\030\001 \001(\0132\017.TipInfoMessage\022\021\n\tbattle_id\030\002 "
-    "\001(\004\022\017\n\007count_a\030\003 \001(\004\022\017\n\007count_b\030\004 \001(\004\022\031\n"
-    "\021cooldown_until_ms\030\005 \001(\004\0229\n\rrecent_cheer"
-    "s\030\006 \003(\0132\".match.TournamentSpectateCheerI"
-    "tem\022\026\n\016server_time_ms\030\007 \001(\004\"I\n!GetTourna"
-    "mentSpectateCheerRequest\022\021\n\tbattle_id\030\001 "
-    "\001(\004\022\021\n\tafter_seq\030\002 \001(\004\"\357\001\n\"GetTournament"
-    "SpectateCheerResponse\022&\n\rerror_message\030\001"
-    " \001(\0132\017.TipInfoMessage\022\021\n\tbattle_id\030\002 \001(\004"
-    "\022\017\n\007count_a\030\003 \001(\004\022\017\n\007count_b\030\004 \001(\004\022\031\n\021co"
-    "oldown_until_ms\030\005 \001(\004\0229\n\rrecent_cheers\030\006"
-    " \003(\0132\".match.TournamentSpectateCheerItem"
-    "\022\026\n\016server_time_ms\030\007 \001(\004\"7\n\"UpdateTourna"
-    "mentSquadEmblemRequest\022\021\n\temblem_id\030\001 \001("
-    "\r\"x\n#UpdateTournamentSquadEmblemResponse"
-    "\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage"
-    "\022)\n\005squad\030\002 \001(\0132\032.match.TournamentSquadV"
-    "iew\"\206\001\n\034StartTournamentWarmupRequest\022\027\n\017"
-    "target_squad_id\030\001 \001(\004\0222\n\017leyline_element"
-    "\030\002 \001(\0162\031.TournamentLeylineElement\022\031\n\021lin"
-    "eup_player_ids\030\003 \003(\004\"\205\001\n\035StartTournament"
-    "WarmupResponse\022&\n\rerror_message\030\001 \001(\0132\017."
-    "TipInfoMessage\022)\n\005match\030\002 \001(\0132\032.match.To"
-    "urnamentMatchView\022\021\n\tbattle_id\030\003 \001(\004\"M\n\035"
-    "PredictTournamentMatchRequest\022\020\n\010match_i"
-    "d\030\001 \001(\004\022\032\n\022predicted_squad_id\030\002 \001(\004\"\250\001\n\036"
-    "PredictTournamentMatchResponse\022&\n\rerror_"
-    "message\030\001 \001(\0132\017.TipInfoMessage\022\020\n\010match_"
-    "id\030\002 \001(\004\022\032\n\022predicted_squad_id\030\003 \001(\004\022\027\n\017"
-    "predict_count_a\030\004 \001(\r\022\027\n\017predict_count_b"
-    "\030\005 \001(\r\"\274\002\n\035TournamentPredictionEntryView"
-    "\022\020\n\010match_id\030\001 \001(\004\022\023\n\013round_index\030\002 \001(\r\022"
-    "\022\n\nslot_index\030\003 \001(\r\022\026\n\016is_third_place\030\004 "
-    "\001(\010\022\022\n\nsquad_a_id\030\005 \001(\004\022\024\n\014squad_a_name\030"
-    "\006 \001(\t\022\022\n\nsquad_b_id\030\007 \001(\004\022\024\n\014squad_b_nam"
-    "e\030\010 \001(\t\022\032\n\022predicted_squad_id\030\t \001(\004\022\027\n\017w"
-    "inner_squad_id\030\n \001(\004\022\024\n\014result_state\030\013 \001"
-    "(\r\022\025\n\rearned_points\030\014 \001(\r\022\022\n\nupdated_ms\030"
-    "\r \001(\004\"\231\001\n\035TournamentPredictionRankEntry\022"
-    "\014\n\004rank\030\001 \001(\r\022\021\n\tplayer_id\030\002 \001(\004\022\023\n\013play"
-    "er_name\030\003 \001(\t\022\021\n\thit_count\030\004 \001(\r\022\031\n\021tota"
-    "l_predictions\030\005 \001(\r\022\024\n\014total_points\030\006 \001("
-    "\r\"8\n#GetTournamentPredictionBoardRequest"
-    "\022\021\n\tseason_id\030\001 \001(\r\"\322\002\n$GetTournamentPre"
-    "dictionBoardResponse\022&\n\rerror_message\030\001 "
-    "\001(\0132\017.TipInfoMessage\022\021\n\tseason_id\030\002 \001(\r\022"
-    "\033\n\023min_hits_for_reward\030\003 \001(\r\022\024\n\014my_hit_c"
-    "ount\030\004 \001(\r\022\027\n\017my_total_points\030\005 \001(\r\022\017\n\007m"
-    "y_rank\030\006 \001(\r\022<\n\016my_predictions\030\007 \003(\0132$.m"
-    "atch.TournamentPredictionEntryView\022<\n\016to"
-    "p_predictors\030\010 \003(\0132$.match.TournamentPre"
-    "dictionRankEntry\022\026\n\016server_time_ms\030\t \001(\004"
-    "\"c\n\033BanTournamentLeylineRequest\022\020\n\010match"
-    "_id\030\001 \001(\004\0222\n\017leyline_element\030\002 \001(\0162\031.Tou"
-    "rnamentLeylineElement\"q\n\034BanTournamentLe"
-    "ylineResponse\022&\n\rerror_message\030\001 \001(\0132\017.T"
-    "ipInfoMessage\022)\n\005match\030\002 \001(\0132\032.match.Tou"
-    "rnamentMatchView\"\202\001\n\030TournamentHighlight"
-    "Entry\022*\n\003tag\030\001 \001(\0162\035.match.TournamentHig"
-    "hlightTag\022)\n\005match\030\003 \001(\0132\032.match.Tournam"
-    "entMatchViewJ\004\010\002\020\003R\ttag_label\"3\n\036GetTour"
-    "namentHighlightsRequest\022\021\n\tseason_id\030\001 \001"
-    "(\r\"\251\001\n\037GetTournamentHighlightsResponse\022&"
-    "\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022\021"
-    "\n\tseason_id\030\002 \001(\r\0223\n\nhighlights\030\003 \003(\0132\037."
-    "match.TournamentHighlightEntry\022\026\n\016server"
-    "_time_ms\030\004 \001(\004\"d\n\037GmAdvanceTournamentSta"
-    "geRequest\022\021\n\tseason_id\030\001 \001(\r\022.\n\016expected"
-    "_stage\030\002 \001(\0162\026.match.TournamentStage\"w\n "
-    "GmAdvanceTournamentStageResponse\022&\n\rerro"
-    "r_message\030\001 \001(\0132\017.TipInfoMessage\022+\n\006seas"
-    "on\030\002 \001(\0132\033.match.TournamentSeasonView\"K\n"
-    "\025JianghuDuelMemberView\022\021\n\tplayer_id\030\001 \001("
-    "\004\022\014\n\004name\030\002 \001(\t\022\021\n\tconfirmed\030\003 \001(\010\"\341\004\n\025J"
-    "ianghuDuelInviteView\022\026\n\016duel_invite_id\030\001"
-    " \001(\004\022)\n\twrit_tier\030\002 \001(\0162\026.match.JianghuW"
-    "ritTier\022\021\n\tteam_size\030\003 \001(\r\022,\n\005state\030\004 \001("
-    "\0162\035.match.JianghuDuelInviteState\022\035\n\025chal"
-    "lenger_captain_id\030\005 \001(\004\022\037\n\027challenger_ca"
-    "ptain_name\030\006 \001(\t\022\031\n\021target_captain_id\030\007 "
-    "\001(\004\022\033\n\023target_captain_name\030\010 \001(\t\022\027\n\017side"
-    "_a_guild_id\030\t \001(\004\022\031\n\021side_a_guild_name\030\n"
-    " \001(\t\022\027\n\017side_b_guild_id\030\013 \001(\004\022\031\n\021side_b_"
-    "guild_name\030\014 \001(\t\0228\n\022challenger_members\030\r"
-    " \003(\0132\034.match.JianghuDuelMemberView\0224\n\016ta"
-    "rget_members\030\016 \003(\0132\034.match.JianghuDuelMe"
-    "mberView\022\025\n\rcreated_at_ms\030\017 \001(\004\022\025\n\rexpir"
-    "es_at_ms\030\020 \001(\004\022\033\n\023confirm_deadline_ms\030\021 "
-    "\001(\004\022\021\n\tbattle_id\030\022 \001(\004\022\026\n\016server_time_ms"
-    "\030\023 \001(\004\"\237\001\n\036CreateJianghuDuelInviteReques"
-    "t\022\030\n\020target_player_id\030\001 \001(\004\022)\n\twrit_tier"
-    "\030\002 \001(\0162\026.match.JianghuWritTier\022\035\n\025challe"
-    "nger_member_ids\030\003 \003(\004\022\031\n\021target_member_i"
-    "ds\030\004 \003(\004\"w\n\037CreateJianghuDuelInviteRespo"
-    "nse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMess"
-    "age\022,\n\006invite\030\002 \001(\0132\034.match.JianghuDuelI"
-    "nviteView\"H\n\037ConfirmJianghuDuelMemberReq"
-    "uest\022\026\n\016duel_invite_id\030\001 \001(\004\022\r\n\005agree\030\002 "
-    "\001(\010\"x\n ConfirmJianghuDuelMemberResponse\022"
-    "&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022"
-    ",\n\006invite\030\002 \001(\0132\034.match.JianghuDuelInvit"
-    "eView\"I\n\037RespondJianghuDuelInviteRequest"
-    "\022\026\n\016duel_invite_id\030\001 \001(\004\022\016\n\006accept\030\002 \001(\010"
-    "\"x\n RespondJianghuDuelInviteResponse\022&\n\r"
+    "ampion_honor_bits\030! \001(\r\022\031\n\021cheer_window_"
+    "open\030\" \001(\010\022\033\n\023warmup_spar_enabled\030# \001(\010\022"
+    "\032\n\022prediction_enabled\030$ \001(\010\022\033\n\023leyline_b"
+    "an_enabled\030% \001(\010J\004\010\003\020\004J\004\010\027\020\030J\004\010\030\020\031R\013seas"
+    "on_nameR\025champion_salute_countR\rsaluted_"
+    "today\"\334\001\n\024TournamentMemberView\022\021\n\tplayer"
+    "_id\030\001 \001(\004\022\023\n\013player_name\030\002 \001(\t\022\017\n\007zone_i"
+    "d\030\003 \001(\r\022)\n\004role\030\004 \001(\0162\033.match.Tournament"
+    "MemberRole\022\024\n\014starter_slot\030\005 \001(\r\022\021\n\tjoin"
+    "ed_ms\030\006 \001(\004\022\020\n\010class_id\030\007 \001(\r\022\016\n\006gender\030"
+    "\010 \001(\r\022\025\n\rappearance_id\030\t \001(\t\"\314\003\n\023Tournam"
+    "entSquadView\022\020\n\010squad_id\030\001 \001(\004\022\021\n\tseason"
+    "_id\030\002 \001(\r\022\014\n\004name\030\003 \001(\t\022\031\n\021captain_playe"
+    "r_id\030\004 \001(\004\022*\n\005state\030\005 \001(\0162\033.match.Tourna"
+    "mentSquadState\022\024\n\014member_count\030\006 \001(\r\022\030\n\020"
+    "qualifier_points\030\007 \001(\r\022\030\n\020qualifier_play"
+    "ed\030\010 \001(\r\022\026\n\016qualifier_wins\030\t \001(\r\022\030\n\020qual"
+    "ifier_losses\030\n \001(\r\022\027\n\017qualifier_draws\030\013 "
+    "\001(\r\022\021\n\tseed_rank\030\014 \001(\r\022\022\n\nfinal_rank\030\r \001"
+    "(\r\022\023\n\013cheer_count\030\016 \001(\r\022\025\n\rregistered_ms"
+    "\030\017 \001(\004\022,\n\007members\030\020 \003(\0132\033.match.Tourname"
+    "ntMemberView\022\021\n\temblem_id\030\021 \001(\r\022\022\n\nhonor"
+    "_bits\030\022 \001(\r\"\337\001\n\024TournamentInviteView\022\020\n\010"
+    "squad_id\030\001 \001(\004\022\021\n\tseason_id\030\002 \001(\r\022\022\n\nsqu"
+    "ad_name\030\003 \001(\t\022\031\n\021inviter_player_id\030\004 \001(\004"
+    "\022\024\n\014inviter_name\030\005 \001(\t\022\034\n\024current_member"
+    "_count\030\006 \001(\r\022\027\n\017roster_max_size\030\007 \001(\r\022\022\n"
+    "\ncreated_ms\030\010 \001(\004\022\022\n\nexpires_ms\030\t \001(\004\"\307\t"
+    "\n\023TournamentMatchView\022\020\n\010match_id\030\001 \001(\004\022"
+    "\021\n\tseason_id\030\002 \001(\r\022*\n\005phase\030\003 \001(\0162\033.matc"
+    "h.TournamentMatchPhase\022\023\n\013round_index\030\004 "
+    "\001(\r\022\022\n\nslot_index\030\005 \001(\r\022\022\n\nsquad_a_id\030\006 "
+    "\001(\004\022\024\n\014squad_a_name\030\007 \001(\t\022\024\n\014squad_a_see"
+    "d\030\010 \001(\r\022\022\n\nsquad_b_id\030\t \001(\004\022\024\n\014squad_b_n"
+    "ame\030\n \001(\t\022\024\n\014squad_b_seed\030\013 \001(\r\022\017\n\007ready"
+    "_a\030\014 \001(\010\022\017\n\007ready_b\030\r \001(\010\022*\n\005state\030\016 \001(\016"
+    "2\033.match.TournamentMatchState\022\021\n\tbattle_"
+    "id\030\017 \001(\004\022\027\n\017winner_squad_id\030\020 \001(\004\022 \n\007out"
+    "come\030\021 \001(\0162\017.eBattleOutcome\022\031\n\021featured_"
+    "spectate\030\022 \001(\010\022\032\n\022scheduled_start_ms\030\023 \001"
+    "(\004\022\023\n\013deadline_ms\030\024 \001(\004\022\023\n\013finished_ms\030\025"
+    " \001(\004\022\017\n\007best_of\030\026 \001(\r\022\032\n\022current_game_in"
+    "dex\030\027 \001(\r\022\016\n\006wins_a\030\030 \001(\r\022\016\n\006wins_b\030\031 \001("
+    "\r\022:\n\027current_leyline_element\030\032 \001(\0162\031.Tou"
+    "rnamentLeylineElement\0223\n\020leyline_sequenc"
+    "e\030\033 \003(\0162\031.TournamentLeylineElement\022 \n\030in"
+    "termission_deadline_ms\030\034 \001(\004\022\037\n\027public_r"
+    "eplay_available\030\035 \001(\010\022\027\n\017game_battle_ids"
+    "\030\036 \003(\004\022\031\n\021squad_a_emblem_id\030\037 \001(\r\022\031\n\021squ"
+    "ad_b_emblem_id\030  \001(\r\022\026\n\016is_third_place\030!"
+    " \001(\010\022\025\n\rmvp_player_id\030\" \001(\004\022\027\n\017mvp_playe"
+    "r_name\030# \001(\t\022\024\n\014mvp_squad_id\030$ \001(\004\022\021\n\tmv"
+    "p_score\030% \001(\r\022\022\n\nmvp_damage\030& \001(\004\022\023\n\013mvp"
+    "_healing\030\' \001(\004\022\024\n\014mvp_controls\030( \001(\r\022\035\n\025"
+    "my_predicted_squad_id\030) \001(\004\022\027\n\017predict_c"
+    "ount_a\030* \001(\r\022\027\n\017predict_count_b\030+ \001(\r\0223\n"
+    "\020banned_leyline_a\030, \001(\0162\031.TournamentLeyl"
+    "ineElement\0223\n\020banned_leyline_b\030- \001(\0162\031.T"
+    "ournamentLeylineElement\"6\n\024TournamentRew"
+    "ardItem\022\017\n\007item_id\030\001 \001(\r\022\r\n\005count\030\002 \001(\r\""
+    "\370\001\n\030TournamentRewardTierView\022\017\n\007tier_id\030"
+    "\001 \001(\r\0222\n\ttier_kind\030\002 \001(\0162\037.match.Tournam"
+    "entRewardTierKind\022\020\n\010min_rank\030\003 \001(\r\022\020\n\010m"
+    "ax_rank\030\004 \001(\r\022\023\n\013gold_amount\030\005 \001(\004\022*\n\005it"
+    "ems\030\006 \003(\0132\033.match.TournamentRewardItem\022\022"
+    "\n\ntitle_code\030\007 \001(\t\022\022\n\nbadge_code\030\010 \001(\tJ\004"
+    "\010\t\020\nR\004desc\"\347\002\n\032TournamentPlayerRewardVie"
+    "w\022\021\n\treward_id\030\001 \001(\004\022\021\n\tseason_id\030\002 \001(\r\022"
+    "2\n\ttier_kind\030\003 \001(\0162\037.match.TournamentRew"
+    "ardTierKind\022\017\n\007tier_id\030\004 \001(\r\022\022\n\nfinal_ra"
+    "nk\030\005 \001(\r\022\023\n\013gold_amount\030\006 \001(\004\022*\n\005items\030\007"
+    " \003(\0132\033.match.TournamentRewardItem\022\022\n\ntit"
+    "le_code\030\010 \001(\t\022\022\n\nbadge_code\030\t \001(\t\022<\n\016del"
+    "ivery_state\030\n \001(\0162$.match.TournamentRewa"
+    "rdDeliveryState\022\017\n\007mail_id\030\013 \001(\004\022\022\n\nclai"
+    "med_ms\030\014 \001(\004\"7\n\034GetTournamentOverviewReq"
+    "uest\022\027\n\017include_history\030\001 \001(\010\"\300\004\n\035GetTou"
+    "rnamentOverviewResponse\022&\n\rerror_message"
+    "\030\001 \001(\0132\017.TipInfoMessage\0223\n\016current_seaso"
+    "n\030\002 \001(\0132\033.match.TournamentSeasonView\022,\n\010"
+    "my_squad\030\003 \001(\0132\032.match.TournamentSquadVi"
+    "ew\0224\n\017pending_invites\030\004 \003(\0132\033.match.Tour"
+    "namentInviteView\0223\n\017my_active_match\030\005 \001("
+    "\0132\032.match.TournamentMatchView\0224\n\020feature"
+    "d_matches\030\006 \003(\0132\032.match.TournamentMatchV"
+    "iew\022\033\n\023my_cheered_squad_id\030\007 \001(\004\022\035\n\025my_c"
+    "heered_squad_name\030\010 \001(\t\0225\n\014reward_tiers\030"
+    "\t \003(\0132\037.match.TournamentRewardTierView\0225"
+    "\n\nmy_rewards\030\n \003(\0132!.match.TournamentPla"
+    "yerRewardView\0221\n\014hall_of_fame\030\013 \003(\0132\033.ma"
+    "tch.TournamentSeasonView\022\026\n\016server_time_"
+    "ms\030\014 \001(\004\"E\n\034CreateTournamentSquadRequest"
+    "\022\022\n\nsquad_name\030\001 \001(\t\022\021\n\temblem_id\030\002 \001(\r\""
+    "r\n\035CreateTournamentSquadResponse\022&\n\rerro"
+    "r_message\030\001 \001(\0132\017.TipInfoMessage\022)\n\005squa"
+    "d\030\002 \001(\0132\032.match.TournamentSquadView\"9\n\035I"
+    "nviteTournamentMemberRequest\022\030\n\020target_p"
+    "layer_id\030\001 \001(\004\"u\n\036InviteTournamentMember"
+    "Response\022&\n\rerror_message\030\001 \001(\0132\017.TipInf"
+    "oMessage\022+\n\006invite\030\002 \001(\0132\033.match.Tournam"
+    "entInviteView\"B\n\036RespondTournamentInvite"
+    "Request\022\020\n\010squad_id\030\001 \001(\004\022\016\n\006accept\030\002 \001("
+    "\010\"t\n\037RespondTournamentInviteResponse\022&\n\r"
+    "error_message\030\001 \001(\0132\017.TipInfoMessage\022)\n\005"
+    "squad\030\002 \001(\0132\032.match.TournamentSquadView\""
+    "7\n\033LeaveTournamentSquadRequest\022\030\n\020target"
+    "_player_id\030\001 \001(\004\"\212\001\n\034LeaveTournamentSqua"
+    "dResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
+    "foMessage\022\027\n\017squad_disbanded\030\002 \001(\010\022)\n\005sq"
+    "uad\030\003 \001(\0132\032.match.TournamentSquadView\";\n"
+    "\035UpdateTournamentLineupRequest\022\032\n\022starte"
+    "r_player_ids\030\001 \003(\004\"s\n\036UpdateTournamentLi"
+    "neupResponse\022&\n\rerror_message\030\001 \001(\0132\017.Ti"
+    "pInfoMessage\022)\n\005squad\030\002 \001(\0132\032.match.Tour"
+    "namentSquadView\" \n\036RegisterTournamentSqu"
+    "adRequest\"t\n\037RegisterTournamentSquadResp"
+    "onse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMes"
+    "sage\022)\n\005squad\030\002 \001(\0132\032.match.TournamentSq"
+    "uadView\"T\n\036ListTournamentStandingsReques"
+    "t\022\021\n\tseason_id\030\001 \001(\r\022\014\n\004page\030\002 \001(\r\022\021\n\tpa"
+    "ge_size\030\003 \001(\r\"\267\002\n\037ListTournamentStanding"
+    "sResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
+    "foMessage\022+\n\006season\030\002 \001(\0132\033.match.Tourna"
+    "mentSeasonView\022-\n\tstandings\030\003 \003(\0132\032.matc"
+    "h.TournamentSquadView\022,\n\010my_squad\030\004 \001(\0132"
+    "\032.match.TournamentSquadView\022\024\n\014total_squ"
+    "ads\030\005 \001(\r\0224\n\020knockout_bracket\030\006 \003(\0132\032.ma"
+    "tch.TournamentMatchView\022\026\n\016server_time_m"
+    "s\030\007 \001(\004\"J\n\033StartTournamentMatchRequest\022\020"
+    "\n\010match_id\030\001 \001(\004\022\031\n\021lineup_player_ids\030\002 "
+    "\003(\004\"\204\001\n\034StartTournamentMatchResponse\022&\n\r"
+    "error_message\030\001 \001(\0132\017.TipInfoMessage\022)\n\005"
+    "match\030\002 \001(\0132\032.match.TournamentMatchView\022"
+    "\021\n\tbattle_id\030\003 \001(\004\"/\n\033CheerTournamentSqu"
+    "adRequest\022\020\n\010squad_id\030\001 \001(\004\"s\n\034CheerTour"
+    "namentSquadResponse\022&\n\rerror_message\030\001 \001"
+    "(\0132\017.TipInfoMessage\022\020\n\010squad_id\030\002 \001(\004\022\031\n"
+    "\021squad_cheer_count\030\003 \001(\r\"1\n\034ClaimTournam"
+    "entRewardRequest\022\021\n\tseason_id\030\001 \001(\r\"\203\001\n\035"
+    "ClaimTournamentRewardResponse\022&\n\rerror_m"
+    "essage\030\001 \001(\0132\017.TipInfoMessage\022:\n\017claimed"
+    "_rewards\030\002 \003(\0132!.match.TournamentPlayerR"
+    "ewardView\"t\n\033TournamentSpectateCheerItem"
+    "\022\013\n\003seq\030\001 \001(\004\022\021\n\tphrase_id\030\002 \001(\r\022\014\n\004side"
+    "\030\003 \001(\r\022\023\n\013sender_name\030\004 \001(\t\022\022\n\ncreated_m"
+    "s\030\005 \001(\004\"X\n\"SendTournamentSpectateCheerRe"
+    "quest\022\021\n\tbattle_id\030\001 \001(\004\022\021\n\tphrase_id\030\002 "
+    "\001(\r\022\014\n\004side\030\003 \001(\r\"\360\001\n#SendTournamentSpec"
+    "tateCheerResponse\022&\n\rerror_message\030\001 \001(\013"
+    "2\017.TipInfoMessage\022\021\n\tbattle_id\030\002 \001(\004\022\017\n\007"
+    "count_a\030\003 \001(\004\022\017\n\007count_b\030\004 \001(\004\022\031\n\021cooldo"
+    "wn_until_ms\030\005 \001(\004\0229\n\rrecent_cheers\030\006 \003(\013"
+    "2\".match.TournamentSpectateCheerItem\022\026\n\016"
+    "server_time_ms\030\007 \001(\004\"I\n!GetTournamentSpe"
+    "ctateCheerRequest\022\021\n\tbattle_id\030\001 \001(\004\022\021\n\t"
+    "after_seq\030\002 \001(\004\"\357\001\n\"GetTournamentSpectat"
+    "eCheerResponse\022&\n\rerror_message\030\001 \001(\0132\017."
+    "TipInfoMessage\022\021\n\tbattle_id\030\002 \001(\004\022\017\n\007cou"
+    "nt_a\030\003 \001(\004\022\017\n\007count_b\030\004 \001(\004\022\031\n\021cooldown_"
+    "until_ms\030\005 \001(\004\0229\n\rrecent_cheers\030\006 \003(\0132\"."
+    "match.TournamentSpectateCheerItem\022\026\n\016ser"
+    "ver_time_ms\030\007 \001(\004\"7\n\"UpdateTournamentSqu"
+    "adEmblemRequest\022\021\n\temblem_id\030\001 \001(\r\"x\n#Up"
+    "dateTournamentSquadEmblemResponse\022&\n\rerr"
+    "or_message\030\001 \001(\0132\017.TipInfoMessage\022)\n\005squ"
+    "ad\030\002 \001(\0132\032.match.TournamentSquadView\"\206\001\n"
+    "\034StartTournamentWarmupRequest\022\027\n\017target_"
+    "squad_id\030\001 \001(\004\0222\n\017leyline_element\030\002 \001(\0162"
+    "\031.TournamentLeylineElement\022\031\n\021lineup_pla"
+    "yer_ids\030\003 \003(\004\"\205\001\n\035StartTournamentWarmupR"
+    "esponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfo"
+    "Message\022)\n\005match\030\002 \001(\0132\032.match.Tournamen"
+    "tMatchView\022\021\n\tbattle_id\030\003 \001(\004\"M\n\035Predict"
+    "TournamentMatchRequest\022\020\n\010match_id\030\001 \001(\004"
+    "\022\032\n\022predicted_squad_id\030\002 \001(\004\"\250\001\n\036Predict"
+    "TournamentMatchResponse\022&\n\rerror_message"
+    "\030\001 \001(\0132\017.TipInfoMessage\022\020\n\010match_id\030\002 \001("
+    "\004\022\032\n\022predicted_squad_id\030\003 \001(\004\022\027\n\017predict"
+    "_count_a\030\004 \001(\r\022\027\n\017predict_count_b\030\005 \001(\r\""
+    "\274\002\n\035TournamentPredictionEntryView\022\020\n\010mat"
+    "ch_id\030\001 \001(\004\022\023\n\013round_index\030\002 \001(\r\022\022\n\nslot"
+    "_index\030\003 \001(\r\022\026\n\016is_third_place\030\004 \001(\010\022\022\n\n"
+    "squad_a_id\030\005 \001(\004\022\024\n\014squad_a_name\030\006 \001(\t\022\022"
+    "\n\nsquad_b_id\030\007 \001(\004\022\024\n\014squad_b_name\030\010 \001(\t"
+    "\022\032\n\022predicted_squad_id\030\t \001(\004\022\027\n\017winner_s"
+    "quad_id\030\n \001(\004\022\024\n\014result_state\030\013 \001(\r\022\025\n\re"
+    "arned_points\030\014 \001(\r\022\022\n\nupdated_ms\030\r \001(\004\"\231"
+    "\001\n\035TournamentPredictionRankEntry\022\014\n\004rank"
+    "\030\001 \001(\r\022\021\n\tplayer_id\030\002 \001(\004\022\023\n\013player_name"
+    "\030\003 \001(\t\022\021\n\thit_count\030\004 \001(\r\022\031\n\021total_predi"
+    "ctions\030\005 \001(\r\022\024\n\014total_points\030\006 \001(\r\"8\n#Ge"
+    "tTournamentPredictionBoardRequest\022\021\n\tsea"
+    "son_id\030\001 \001(\r\"\322\002\n$GetTournamentPrediction"
+    "BoardResponse\022&\n\rerror_message\030\001 \001(\0132\017.T"
+    "ipInfoMessage\022\021\n\tseason_id\030\002 \001(\r\022\033\n\023min_"
+    "hits_for_reward\030\003 \001(\r\022\024\n\014my_hit_count\030\004 "
+    "\001(\r\022\027\n\017my_total_points\030\005 \001(\r\022\017\n\007my_rank\030"
+    "\006 \001(\r\022<\n\016my_predictions\030\007 \003(\0132$.match.To"
+    "urnamentPredictionEntryView\022<\n\016top_predi"
+    "ctors\030\010 \003(\0132$.match.TournamentPrediction"
+    "RankEntry\022\026\n\016server_time_ms\030\t \001(\004\"c\n\033Ban"
+    "TournamentLeylineRequest\022\020\n\010match_id\030\001 \001"
+    "(\004\0222\n\017leyline_element\030\002 \001(\0162\031.Tournament"
+    "LeylineElement\"q\n\034BanTournamentLeylineRe"
+    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
+    "essage\022)\n\005match\030\002 \001(\0132\032.match.Tournament"
+    "MatchView\"\202\001\n\030TournamentHighlightEntry\022*"
+    "\n\003tag\030\001 \001(\0162\035.match.TournamentHighlightT"
+    "ag\022)\n\005match\030\003 \001(\0132\032.match.TournamentMatc"
+    "hViewJ\004\010\002\020\003R\ttag_label\"3\n\036GetTournamentH"
+    "ighlightsRequest\022\021\n\tseason_id\030\001 \001(\r\"\251\001\n\037"
+    "GetTournamentHighlightsResponse\022&\n\rerror"
+    "_message\030\001 \001(\0132\017.TipInfoMessage\022\021\n\tseaso"
+    "n_id\030\002 \001(\r\0223\n\nhighlights\030\003 \003(\0132\037.match.T"
+    "ournamentHighlightEntry\022\026\n\016server_time_m"
+    "s\030\004 \001(\004\"d\n\037GmAdvanceTournamentStageReque"
+    "st\022\021\n\tseason_id\030\001 \001(\r\022.\n\016expected_stage\030"
+    "\002 \001(\0162\026.match.TournamentStage\"w\n GmAdvan"
+    "ceTournamentStageResponse\022&\n\rerror_messa"
+    "ge\030\001 \001(\0132\017.TipInfoMessage\022+\n\006season\030\002 \001("
+    "\0132\033.match.TournamentSeasonView\"K\n\025Jiangh"
+    "uDuelMemberView\022\021\n\tplayer_id\030\001 \001(\004\022\014\n\004na"
+    "me\030\002 \001(\t\022\021\n\tconfirmed\030\003 \001(\010\"\341\004\n\025JianghuD"
+    "uelInviteView\022\026\n\016duel_invite_id\030\001 \001(\004\022)\n"
+    "\twrit_tier\030\002 \001(\0162\026.match.JianghuWritTier"
+    "\022\021\n\tteam_size\030\003 \001(\r\022,\n\005state\030\004 \001(\0162\035.mat"
+    "ch.JianghuDuelInviteState\022\035\n\025challenger_"
+    "captain_id\030\005 \001(\004\022\037\n\027challenger_captain_n"
+    "ame\030\006 \001(\t\022\031\n\021target_captain_id\030\007 \001(\004\022\033\n\023"
+    "target_captain_name\030\010 \001(\t\022\027\n\017side_a_guil"
+    "d_id\030\t \001(\004\022\031\n\021side_a_guild_name\030\n \001(\t\022\027\n"
+    "\017side_b_guild_id\030\013 \001(\004\022\031\n\021side_b_guild_n"
+    "ame\030\014 \001(\t\0228\n\022challenger_members\030\r \003(\0132\034."
+    "match.JianghuDuelMemberView\0224\n\016target_me"
+    "mbers\030\016 \003(\0132\034.match.JianghuDuelMemberVie"
+    "w\022\025\n\rcreated_at_ms\030\017 \001(\004\022\025\n\rexpires_at_m"
+    "s\030\020 \001(\004\022\033\n\023confirm_deadline_ms\030\021 \001(\004\022\021\n\t"
+    "battle_id\030\022 \001(\004\022\026\n\016server_time_ms\030\023 \001(\004\""
+    "\237\001\n\036CreateJianghuDuelInviteRequest\022\030\n\020ta"
+    "rget_player_id\030\001 \001(\004\022)\n\twrit_tier\030\002 \001(\0162"
+    "\026.match.JianghuWritTier\022\035\n\025challenger_me"
+    "mber_ids\030\003 \003(\004\022\031\n\021target_member_ids\030\004 \003("
+    "\004\"w\n\037CreateJianghuDuelInviteResponse\022&\n\r"
     "error_message\030\001 \001(\0132\017.TipInfoMessage\022,\n\006"
     "invite\030\002 \001(\0132\034.match.JianghuDuelInviteVi"
-    "ew\"\266\001\n\033JianghuGrudgeBattleLogEntry\022\021\n\tba"
-    "ttle_id\030\001 \001(\004\022\030\n\020outcome_for_self\030\002 \001(\r\022"
-    "\024\n\014total_rounds\030\003 \001(\r\022)\n\twrit_tier\030\004 \001(\016"
-    "2\026.match.JianghuWritTier\022\021\n\tteam_size\030\005 "
-    "\001(\r\022\026\n\016finished_at_ms\030\006 \001(\004\"\373\001\n\022JianghuG"
-    "rudgeEntry\022\026\n\016peer_player_id\030\001 \001(\004\022\021\n\tpe"
-    "er_name\030\002 \001(\t\022\014\n\004wins\030\003 \001(\r\022\016\n\006losses\030\004 "
-    "\001(\r\022\r\n\005draws\030\005 \001(\r\022\022\n\nwin_streak\030\006 \001(\r\022\023"
-    "\n\013lose_streak\030\007 \001(\r\022\026\n\016last_battle_ms\030\010 "
-    "\001(\004\022\023\n\013peer_online\030\t \001(\010\0227\n\013recent_logs\030"
-    "\n \003(\0132\".match.JianghuGrudgeBattleLogEntr"
-    "y\"\033\n\031ListJianghuGrudgesRequest\"\276\001\n\032ListJ"
-    "ianghuGrudgesResponse\022&\n\rerror_message\030\001"
-    " \001(\0132\017.TipInfoMessage\022*\n\007grudges\030\002 \003(\0132\031"
-    ".match.JianghuGrudgeEntry\0224\n\016active_invi"
-    "tes\030\003 \003(\0132\034.match.JianghuDuelInviteView\022"
-    "\026\n\016server_time_ms\030\004 \001(\004\"5\n\033DismissJiangh"
-    "uGrudgeRequest\022\026\n\016peer_player_id\030\001 \001(\004\"F"
-    "\n\034DismissJianghuGrudgeResponse\022&\n\rerror_"
-    "message\030\001 \001(\0132\017.TipInfoMessage\"D\n\024Jiangh"
-    "uDuelInviteS2C\022,\n\006invite\030\001 \001(\0132\034.match.J"
-    "ianghuDuelInviteView\"Y\n\024JianghuDuelStatu"
-    "sS2C\022,\n\006invite\030\001 \001(\0132\034.match.JianghuDuel"
-    "InviteView\022\023\n\013reason_code\030\002 \001(\t\"\342\002\n\026Tria"
-    "lChallengeCardView\022\017\n\007card_id\030\001 \001(\004\022\027\n\017o"
-    "wner_player_id\030\002 \001(\004\022\022\n\nowner_name\030\003 \001(\t"
-    "\022\021\n\tbattle_id\030\004 \001(\004\022\030\n\020journal_entry_id\030"
-    "\005 \001(\r\022\032\n\022trial_rule_version\030\006 \001(\r\022\020\n\010vow"
-    "_mask\030\007 \001(\r\022\024\n\014total_rounds\030\010 \001(\r\022\022\n\npar"
-    "ty_size\030\t \001(\r\022\024\n\014pet_table_id\030\n \001(\r\022\033\n\023a"
-    "rtifact_effect_ids\030\013 \003(\r\022\026\n\016season_seal_"
-    "id\030\014 \001(\r\022\022\n\nhas_replay\030\r \001(\010\022\022\n\ncreated_"
-    "ms\030\016 \001(\004\022\022\n\nexpires_ms\030\017 \001(\004\"4\n\037CreateTr"
-    "ialChallengeCardRequest\022\021\n\tbattle_id\030\001 \001"
-    "(\004\"w\n CreateTrialChallengeCardResponse\022&"
+    "ew\"H\n\037ConfirmJianghuDuelMemberRequest\022\026\n"
+    "\016duel_invite_id\030\001 \001(\004\022\r\n\005agree\030\002 \001(\010\"x\n "
+    "ConfirmJianghuDuelMemberResponse\022&\n\rerro"
+    "r_message\030\001 \001(\0132\017.TipInfoMessage\022,\n\006invi"
+    "te\030\002 \001(\0132\034.match.JianghuDuelInviteView\"I"
+    "\n\037RespondJianghuDuelInviteRequest\022\026\n\016due"
+    "l_invite_id\030\001 \001(\004\022\016\n\006accept\030\002 \001(\010\"x\n Res"
+    "pondJianghuDuelInviteResponse\022&\n\rerror_m"
+    "essage\030\001 \001(\0132\017.TipInfoMessage\022,\n\006invite\030"
+    "\002 \001(\0132\034.match.JianghuDuelInviteView\"\266\001\n\033"
+    "JianghuGrudgeBattleLogEntry\022\021\n\tbattle_id"
+    "\030\001 \001(\004\022\030\n\020outcome_for_self\030\002 \001(\r\022\024\n\014tota"
+    "l_rounds\030\003 \001(\r\022)\n\twrit_tier\030\004 \001(\0162\026.matc"
+    "h.JianghuWritTier\022\021\n\tteam_size\030\005 \001(\r\022\026\n\016"
+    "finished_at_ms\030\006 \001(\004\"\373\001\n\022JianghuGrudgeEn"
+    "try\022\026\n\016peer_player_id\030\001 \001(\004\022\021\n\tpeer_name"
+    "\030\002 \001(\t\022\014\n\004wins\030\003 \001(\r\022\016\n\006losses\030\004 \001(\r\022\r\n\005"
+    "draws\030\005 \001(\r\022\022\n\nwin_streak\030\006 \001(\r\022\023\n\013lose_"
+    "streak\030\007 \001(\r\022\026\n\016last_battle_ms\030\010 \001(\004\022\023\n\013"
+    "peer_online\030\t \001(\010\0227\n\013recent_logs\030\n \003(\0132\""
+    ".match.JianghuGrudgeBattleLogEntry\"\033\n\031Li"
+    "stJianghuGrudgesRequest\"\276\001\n\032ListJianghuG"
+    "rudgesResponse\022&\n\rerror_message\030\001 \001(\0132\017."
+    "TipInfoMessage\022*\n\007grudges\030\002 \003(\0132\031.match."
+    "JianghuGrudgeEntry\0224\n\016active_invites\030\003 \003"
+    "(\0132\034.match.JianghuDuelInviteView\022\026\n\016serv"
+    "er_time_ms\030\004 \001(\004\"5\n\033DismissJianghuGrudge"
+    "Request\022\026\n\016peer_player_id\030\001 \001(\004\"F\n\034Dismi"
+    "ssJianghuGrudgeResponse\022&\n\rerror_message"
+    "\030\001 \001(\0132\017.TipInfoMessage\"D\n\024JianghuDuelIn"
+    "viteS2C\022,\n\006invite\030\001 \001(\0132\034.match.JianghuD"
+    "uelInviteView\"Y\n\024JianghuDuelStatusS2C\022,\n"
+    "\006invite\030\001 \001(\0132\034.match.JianghuDuelInviteV"
+    "iew\022\023\n\013reason_code\030\002 \001(\t\"\342\002\n\026TrialChalle"
+    "ngeCardView\022\017\n\007card_id\030\001 \001(\004\022\027\n\017owner_pl"
+    "ayer_id\030\002 \001(\004\022\022\n\nowner_name\030\003 \001(\t\022\021\n\tbat"
+    "tle_id\030\004 \001(\004\022\030\n\020journal_entry_id\030\005 \001(\r\022\032"
+    "\n\022trial_rule_version\030\006 \001(\r\022\020\n\010vow_mask\030\007"
+    " \001(\r\022\024\n\014total_rounds\030\010 \001(\r\022\022\n\nparty_size"
+    "\030\t \001(\r\022\024\n\014pet_table_id\030\n \001(\r\022\033\n\023artifact"
+    "_effect_ids\030\013 \003(\r\022\026\n\016season_seal_id\030\014 \001("
+    "\r\022\022\n\nhas_replay\030\r \001(\010\022\022\n\ncreated_ms\030\016 \001("
+    "\004\022\022\n\nexpires_ms\030\017 \001(\004\"4\n\037CreateTrialChal"
+    "lengeCardRequest\022\021\n\tbattle_id\030\001 \001(\004\"w\n C"
+    "reateTrialChallengeCardResponse\022&\n\rerror"
+    "_message\030\001 \001(\0132\017.TipInfoMessage\022+\n\004card\030"
+    "\002 \001(\0132\035.match.TrialChallengeCardView\"/\n\034"
+    "GetTrialChallengeCardRequest\022\017\n\007card_id\030"
+    "\001 \001(\004\"t\n\035GetTrialChallengeCardResponse\022&"
     "\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022+"
     "\n\004card\030\002 \001(\0132\035.match.TrialChallengeCardV"
-    "iew\"/\n\034GetTrialChallengeCardRequest\022\017\n\007c"
-    "ard_id\030\001 \001(\004\"t\n\035GetTrialChallengeCardRes"
+    "iew\".\n\033GetSharedTrialReplayRequest\022\017\n\007ca"
+    "rd_id\030\001 \001(\004\"m\n\034GetSharedTrialReplayRespo"
+    "nse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMess"
+    "age\022%\n\006replay\030\002 \001(\0132\025.BattleReplayEnvelo"
+    "pe\"\371\003\n\031TacticalPuzzleSummaryView\022\021\n\tpuzz"
+    "le_id\030\001 \001(\004\022\030\n\020author_player_id\030\002 \001(\004\022\023\n"
+    "\013author_name\030\003 \001(\t\022)\n\005state\030\004 \001(\0162\032.matc"
+    "h.TacticalPuzzleState\022\025\n\rspec_revision\030\005"
+    " \001(\r\022\r\n\005title\030\006 \001(\t\022\021\n\thint_text\030\007 \001(\t\022\020"
+    "\n\010tag_mask\030\010 \001(\r\022!\n\004spec\030\t \001(\0132\023.Tactica"
+    "lPuzzleSpec\022\032\n\022author_best_rounds\030\n \001(\r\022"
+    "\025\n\rattempt_count\030\013 \001(\r\022\023\n\013clear_count\030\014 "
+    "\001(\r\022\032\n\022global_best_rounds\030\r \001(\r\022\022\n\nlike_"
+    "count\030\016 \001(\r\022\024\n\014self_cleared\030\017 \001(\010\022\030\n\020sel"
+    "f_best_rounds\030\020 \001(\r\022\022\n\nself_liked\030\021 \001(\010\022"
+    "\033\n\023has_solution_replay\030\022 \001(\010\022\024\n\014publishe"
+    "d_ms\030\023 \001(\004\022\022\n\nupdated_ms\030\024 \001(\004\"\253\001\n\031Tacti"
+    "calPuzzleProfileView\022\027\n\017published_count\030"
+    "\001 \001(\r\022\023\n\013draft_count\030\002 \001(\r\022\033\n\023total_clea"
+    "red_count\030\003 \001(\r\022\034\n\024total_likes_received\030"
+    "\004 \001(\r\022\022\n\nhonor_tier\030\005 \001(\rJ\004\010\006\020\007R\013honor_t"
+    "itle\"\177\n\032ListTacticalPuzzlesRequest\022)\n\003ta"
+    "b\030\001 \001(\0162\034.match.TacticalPuzzleListTab\022\027\n"
+    "\017tag_filter_mask\030\002 \001(\r\022\016\n\006offset\030\003 \001(\r\022\r"
+    "\n\005limit\030\004 \001(\r\"\300\001\n\033ListTacticalPuzzlesRes"
     "ponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMe"
-    "ssage\022+\n\004card\030\002 \001(\0132\035.match.TrialChallen"
-    "geCardView\".\n\033GetSharedTrialReplayReques"
-    "t\022\017\n\007card_id\030\001 \001(\004\"m\n\034GetSharedTrialRepl"
-    "ayResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipI"
-    "nfoMessage\022%\n\006replay\030\002 \001(\0132\025.BattleRepla"
-    "yEnvelope\"\371\003\n\031TacticalPuzzleSummaryView\022"
-    "\021\n\tpuzzle_id\030\001 \001(\004\022\030\n\020author_player_id\030\002"
-    " \001(\004\022\023\n\013author_name\030\003 \001(\t\022)\n\005state\030\004 \001(\016"
-    "2\032.match.TacticalPuzzleState\022\025\n\rspec_rev"
-    "ision\030\005 \001(\r\022\r\n\005title\030\006 \001(\t\022\021\n\thint_text\030"
-    "\007 \001(\t\022\020\n\010tag_mask\030\010 \001(\r\022!\n\004spec\030\t \001(\0132\023."
-    "TacticalPuzzleSpec\022\032\n\022author_best_rounds"
-    "\030\n \001(\r\022\025\n\rattempt_count\030\013 \001(\r\022\023\n\013clear_c"
-    "ount\030\014 \001(\r\022\032\n\022global_best_rounds\030\r \001(\r\022\022"
-    "\n\nlike_count\030\016 \001(\r\022\024\n\014self_cleared\030\017 \001(\010"
-    "\022\030\n\020self_best_rounds\030\020 \001(\r\022\022\n\nself_liked"
-    "\030\021 \001(\010\022\033\n\023has_solution_replay\030\022 \001(\010\022\024\n\014p"
-    "ublished_ms\030\023 \001(\004\022\022\n\nupdated_ms\030\024 \001(\004\"\253\001"
-    "\n\031TacticalPuzzleProfileView\022\027\n\017published"
-    "_count\030\001 \001(\r\022\023\n\013draft_count\030\002 \001(\r\022\033\n\023tot"
-    "al_cleared_count\030\003 \001(\r\022\034\n\024total_likes_re"
-    "ceived\030\004 \001(\r\022\022\n\nhonor_tier\030\005 \001(\rJ\004\010\006\020\007R\013"
-    "honor_title\"\177\n\032ListTacticalPuzzlesReques"
-    "t\022)\n\003tab\030\001 \001(\0162\034.match.TacticalPuzzleLis"
-    "tTab\022\027\n\017tag_filter_mask\030\002 \001(\r\022\016\n\006offset\030"
-    "\003 \001(\r\022\r\n\005limit\030\004 \001(\r\"\300\001\n\033ListTacticalPuz"
-    "zlesResponse\022&\n\rerror_message\030\001 \001(\0132\017.Ti"
-    "pInfoMessage\0221\n\007puzzles\030\002 \003(\0132 .match.Ta"
-    "cticalPuzzleSummaryView\022\023\n\013total_count\030\003"
-    " \001(\r\0221\n\007profile\030\004 \001(\0132 .match.TacticalPu"
-    "zzleProfileView\"-\n\030GetTacticalPuzzleRequ"
-    "est\022\021\n\tpuzzle_id\030\001 \001(\004\"u\n\031GetTacticalPuz"
-    "zleResponse\022&\n\rerror_message\030\001 \001(\0132\017.Tip"
-    "InfoMessage\0220\n\006puzzle\030\002 \001(\0132 .match.Tact"
-    "icalPuzzleSummaryView\"\212\001\n\036SaveTacticalPu"
-    "zzleDraftRequest\022\021\n\tpuzzle_id\030\001 \001(\004\022\r\n\005t"
-    "itle\030\002 \001(\t\022\021\n\thint_text\030\003 \001(\t\022\020\n\010tag_mas"
-    "k\030\004 \001(\r\022!\n\004spec\030\005 \001(\0132\023.TacticalPuzzleSp"
-    "ec\"{\n\037SaveTacticalPuzzleDraftResponse\022&\n"
-    "\rerror_message\030\001 \001(\0132\017.TipInfoMessage\0220\n"
-    "\006puzzle\030\002 \001(\0132 .match.TacticalPuzzleSumm"
-    "aryView\"0\n\033DeleteTacticalPuzzleRequest\022\021"
-    "\n\tpuzzle_id\030\001 \001(\004\"F\n\034DeleteTacticalPuzzl"
-    "eResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
-    "foMessage\"c\n StartTacticalPuzzleBattleRe"
-    "quest\022\021\n\tpuzzle_id\030\001 \001(\004\022\030\n\020is_author_ve"
-    "rify\030\002 \001(\010\022\022\n\nrequest_id\030\003 \001(\t\"u\n!StartT"
-    "acticalPuzzleBattleResponse\022&\n\rerror_mes"
-    "sage\030\001 \001(\0132\017.TipInfoMessage\022\021\n\tbattle_id"
-    "\030\002 \001(\004\022\025\n\rspec_revision\030\003 \001(\r\".\n\031LikeTac"
-    "ticalPuzzleRequest\022\021\n\tpuzzle_id\030\001 \001(\004\"l\n"
-    "\032LikeTacticalPuzzleResponse\022&\n\rerror_mes"
-    "sage\030\001 \001(\0132\017.TipInfoMessage\022\022\n\nlike_coun"
-    "t\030\002 \001(\r\022\022\n\nself_liked\030\003 \001(\010\";\n&GetTactic"
-    "alPuzzleSolutionReplayRequest\022\021\n\tpuzzle_"
-    "id\030\001 \001(\004\"x\n\'GetTacticalPuzzleSolutionRep"
-    "layResponse\022&\n\rerror_message\030\001 \001(\0132\017.Tip"
-    "InfoMessage\022%\n\006replay\030\002 \001(\0132\025.BattleRepl"
-    "ayEnvelope\"\251\001\n\031BattleSpectateChatMessage"
-    "\022\013\n\003seq\030\001 \001(\004\022\030\n\020sender_player_id\030\002 \001(\004\022"
-    "\023\n\013sender_name\030\003 \001(\t\022+\n\004role\030\004 \001(\0162\035.mat"
-    "ch.BattleSpectateChatRole\022\017\n\007content\030\005 \001"
-    "(\t\022\022\n\ncreated_ms\030\006 \001(\004\"C\n\035SendBattleSpec"
-    "tateChatRequest\022\021\n\tbattle_id\030\001 \001(\004\022\017\n\007co"
-    "ntent\030\002 \001(\t\"\350\001\n\036SendBattleSpectateChatRe"
-    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
-    "essage\022\021\n\tbattle_id\030\002 \001(\004\022\017\n\007enabled\030\003 \001"
-    "(\010\022\024\n\014battle_ended\030\004 \001(\010\022\031\n\021cooldown_unt"
-    "il_ms\030\005 \001(\004\0221\n\007message\030\006 \001(\0132 .match.Bat"
-    "tleSpectateChatMessage\022\026\n\016server_time_ms"
-    "\030\007 \001(\004\"T\n\035PullBattleSpectateChatRequest\022"
-    "\021\n\tbattle_id\030\001 \001(\004\022\021\n\tafter_seq\030\002 \001(\004\022\r\n"
-    "\005limit\030\003 \001(\r\"\375\001\n\036PullBattleSpectateChatR"
-    "esponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfo"
-    "Message\022\021\n\tbattle_id\030\002 \001(\004\022\017\n\007enabled\030\003 "
-    "\001(\010\022\024\n\014battle_ended\030\004 \001(\010\022\031\n\021cooldown_un"
-    "til_ms\030\005 \001(\004\022\022\n\nlatest_seq\030\006 \001(\004\0222\n\010mess"
-    "ages\030\007 \003(\0132 .match.BattleSpectateChatMes"
-    "sage\022\026\n\016server_time_ms\030\010 \001(\004*\202\003\n\tMatchMo"
-    "de\022\032\n\026MATCH_MODE_UNSPECIFIED\020\000\022\022\n\016MATCH_"
-    "MODE_5V5\020\001\022\022\n\016MATCH_MODE_3V3\020\002\022\022\n\016MATCH_"
-    "MODE_1V1\020\003\022\027\n\023MATCH_MODE_PVE_SOLO\020\004\022\027\n\023M"
-    "ATCH_MODE_PVE_TEAM\020\005\022\034\n\030MATCH_MODE_PVP_C"
-    "HALLENGE\020\006\022\027\n\023MATCH_MODE_PVP_TEAM\020\007\022\033\n\027M"
-    "ATCH_MODE_POLARITY_5V5\020\010\022\034\n\030MATCH_MODE_G"
-    "UILD_WAR_PVP\020\t\022\036\n\032MATCH_MODE_GUILD_WAR_S"
-    "IEGE\020\n\022 \n\034MATCH_MODE_SEASON_TOURNAMENT\020\013"
-    "\022\033\n\027MATCH_MODE_JIANGHU_DUEL\020\014\022\032\n\026MATCH_M"
-    "ODE_SKILL_CLONE\020\r*\247\001\n\nQueueState\022\033\n\027QUEU"
-    "E_STATE_UNSPECIFIED\020\000\022\026\n\022QUEUE_STATE_QUE"
-    "UED\020\001\022\027\n\023QUEUE_STATE_MATCHED\020\002\022\025\n\021QUEUE_"
-    "STATE_READY\020\003\022\030\n\024QUEUE_STATE_ENTERING\020\004\022"
-    "\032\n\026QUEUE_STATE_NOT_QUEUED\020\005*j\n\021eSpectate"
-    "Delivery\022\032\n\026SPECTATE_DELIVERY_NONE\020\000\022\034\n\030"
-    "SPECTATE_DELIVERY_DIRECT\020\001\022\033\n\027SPECTATE_D"
-    "ELIVERY_LOBBY\020\002*\247\001\n\027BattleScriptReviewSt"
-    "ate\022$\n BATTLE_SCRIPT_REVIEW_UNSPECIFIED\020"
-    "\000\022 \n\034BATTLE_SCRIPT_REVIEW_PENDING\020\001\022!\n\035B"
-    "ATTLE_SCRIPT_REVIEW_APPROVED\020\002\022!\n\035BATTLE"
-    "_SCRIPT_REVIEW_REJECTED\020\003*\250\001\n\nRankedTier"
-    "\022\033\n\027RANKED_TIER_UNSPECIFIED\020\000\022\026\n\022RANKED_"
-    "TIER_CHUSHI\020\001\022\030\n\024RANKED_TIER_QINGFENG\020\002\022"
-    "\030\n\024RANKED_TIER_YUNZHANG\020\003\022\027\n\023RANKED_TIER"
-    "_TIANSHU\020\004\022\030\n\024RANKED_TIER_WUSHUANG\020\005*\232\001\n"
-    "\021RankedSeasonState\022#\n\037RANKED_SEASON_STAT"
-    "E_UNSPECIFIED\020\000\022\036\n\032RANKED_SEASON_STATE_A"
-    "CTIVE\020\001\022 \n\034RANKED_SEASON_STATE_SETTLING\020"
-    "\002\022\036\n\032RANKED_SEASON_STATE_CLOSED\020\003*\234\002\n\020Ra"
-    "nkedRewardKind\022\"\n\036RANKED_REWARD_KIND_UNS"
-    "PECIFIED\020\000\022 \n\034RANKED_REWARD_AVATAR_PATTE"
-    "RN\020\001\022!\n\035RANKED_REWARD_CARD_BACKGROUND\020\002\022"
-    "\032\n\026RANKED_REWARD_TALISMAN\020\003\022\034\n\030RANKED_RE"
-    "WARD_TIER_BADGE\020\004\022\034\n\030RANKED_REWARD_TIER_"
-    "TITLE\020\005\022&\n\"RANKED_REWARD_CHAMPION_INSCRI"
-    "PTION\020\006\022\037\n\033RANKED_REWARD_WIN_MILESTONE\020\007"
-    "*\304\001\n\027RankedMatchRatingStatus\022#\n\037RANKED_M"
-    "ATCH_RATING_UNSPECIFIED\020\000\022\037\n\033RANKED_MATC"
-    "H_RATING_PENDING\020\001\022!\n\035RANKED_MATCH_RATIN"
-    "G_CONFIRMED\020\002\022\034\n\030RANKED_MATCH_RATING_VOI"
-    "D\020\003\022\"\n\036RANKED_MATCH_RATING_ZERO_ROUND\020\004*"
-    "\263\001\n\017TournamentStage\022 \n\034TOURNAMENT_STAGE_"
-    "UNSPECIFIED\020\000\022!\n\035TOURNAMENT_STAGE_REGIST"
-    "RATION\020\001\022\036\n\032TOURNAMENT_STAGE_QUALIFIER\020\002"
-    "\022\035\n\031TOURNAMENT_STAGE_KNOCKOUT\020\003\022\034\n\030TOURN"
-    "AMENT_STAGE_SETTLED\020\004*\371\001\n\024TournamentSqua"
-    "dState\022&\n\"TOURNAMENT_SQUAD_STATE_UNSPECI"
-    "FIED\020\000\022 \n\034TOURNAMENT_SQUAD_STATE_DRAFT\020\001"
-    "\022%\n!TOURNAMENT_SQUAD_STATE_REGISTERED\020\002\022"
-    "%\n!TOURNAMENT_SQUAD_STATE_ELIMINATED\020\003\022#"
-    "\n\037TOURNAMENT_SQUAD_STATE_CHAMPION\020\004\022$\n T"
-    "OURNAMENT_SQUAD_STATE_DISBANDED\020\005*\255\001\n\024To"
-    "urnamentMemberRole\022&\n\"TOURNAMENT_MEMBER_"
-    "ROLE_UNSPECIFIED\020\000\022\"\n\036TOURNAMENT_MEMBER_"
-    "ROLE_CAPTAIN\020\001\022\"\n\036TOURNAMENT_MEMBER_ROLE"
-    "_STARTER\020\002\022%\n!TOURNAMENT_MEMBER_ROLE_SUB"
-    "STITUTE\020\003*\254\001\n\024TournamentMatchPhase\022&\n\"TO"
-    "URNAMENT_MATCH_PHASE_UNSPECIFIED\020\000\022$\n TO"
-    "URNAMENT_MATCH_PHASE_QUALIFIER\020\001\022#\n\037TOUR"
-    "NAMENT_MATCH_PHASE_KNOCKOUT\020\002\022!\n\035TOURNAM"
-    "ENT_MATCH_PHASE_WARMUP\020\003*\337\002\n\025TournamentS"
-    "quadEmblem\022\'\n#TOURNAMENT_SQUAD_EMBLEM_UN"
-    "SPECIFIED\020\000\022!\n\035TOURNAMENT_SQUAD_EMBLEM_S"
-    "WORD\020\001\022!\n\035TOURNAMENT_SQUAD_EMBLEM_TAIJI\020"
-    "\002\022#\n\037TOURNAMENT_SQUAD_EMBLEM_FURNACE\020\003\022!"
-    "\n\035TOURNAMENT_SQUAD_EMBLEM_LOTUS\020\004\022!\n\035TOU"
-    "RNAMENT_SQUAD_EMBLEM_CRANE\020\005\022#\n\037TOURNAME"
-    "NT_SQUAD_EMBLEM_THUNDER\020\006\022!\n\035TOURNAMENT_"
-    "SQUAD_EMBLEM_BAGUA\020\007\022$\n TOURNAMENT_SQUAD"
-    "_EMBLEM_CAULDRON\020\010*\305\002\n\024TournamentMatchSt"
-    "ate\022&\n\"TOURNAMENT_MATCH_STATE_UNSPECIFIE"
-    "D\020\000\022+\n\'TOURNAMENT_MATCH_STATE_WAITING_OP"
-    "PONENT\020\001\022 \n\034TOURNAMENT_MATCH_STATE_READY"
-    "\020\002\022$\n TOURNAMENT_MATCH_STATE_IN_BATTLE\020\003"
-    "\022#\n\037TOURNAMENT_MATCH_STATE_FINISHED\020\004\022\036\n"
-    "\032TOURNAMENT_MATCH_STATE_BYE\020\005\022\"\n\036TOURNAM"
-    "ENT_MATCH_STATE_FORFEIT\020\006\022\'\n#TOURNAMENT_"
-    "MATCH_STATE_INTERMISSION\020\007*\212\003\n\030Tournamen"
-    "tRewardTierKind\022&\n\"TOURNAMENT_REWARD_TIE"
-    "R_UNSPECIFIED\020\000\022#\n\037TOURNAMENT_REWARD_TIE"
-    "R_CHAMPION\020\001\022$\n TOURNAMENT_REWARD_TIER_R"
-    "UNNER_UP\020\002\022\037\n\033TOURNAMENT_REWARD_TIER_TOP"
-    "4\020\003\022\037\n\033TOURNAMENT_REWARD_TIER_TOP8\020\004\022 \n\034"
-    "TOURNAMENT_REWARD_TIER_TOP16\020\005\022&\n\"TOURNA"
-    "MENT_REWARD_TIER_PARTICIPANT\020\006\022 \n\034TOURNA"
-    "MENT_REWARD_TIER_CHEER\020\007\022&\n\"TOURNAMENT_R"
-    "EWARD_TIER_THIRD_PLACE\020\010\022%\n!TOURNAMENT_R"
-    "EWARD_TIER_PREDICTION\020\t*\307\001\n\035TournamentRe"
-    "wardDeliveryState\022*\n&TOURNAMENT_REWARD_D"
-    "ELIVERY_UNSPECIFIED\020\000\022(\n$TOURNAMENT_REWA"
-    "RD_DELIVERY_CLAIMABLE\020\001\022&\n\"TOURNAMENT_RE"
-    "WARD_DELIVERY_CLAIMED\020\002\022(\n$TOURNAMENT_RE"
-    "WARD_DELIVERY_ABANDONED\020\003*\342\001\n\026Tournament"
-    "HighlightTag\022(\n$TOURNAMENT_HIGHLIGHT_TAG"
-    "_UNSPECIFIED\020\000\022\"\n\036TOURNAMENT_HIGHLIGHT_T"
-    "AG_FINAL\020\001\022)\n%TOURNAMENT_HIGHLIGHT_TAG_B"
-    "O3_THRILLER\020\002\022(\n$TOURNAMENT_HIGHLIGHT_TA"
-    "G_THIRD_PLACE\020\003\022%\n!TOURNAMENT_HIGHLIGHT_"
-    "TAG_HIGH_MVP\020\004*s\n\017JianghuWritTier\022!\n\035JIA"
-    "NGHU_WRIT_TIER_UNSPECIFIED\020\000\022\034\n\030JIANGHU_"
-    "WRIT_TIER_SILVER\020\001\022\037\n\033JIANGHU_WRIT_TIER_"
-    "GOLD_ITEM\020\002*\323\002\n\026JianghuDuelInviteState\022)"
-    "\n%JIANGHU_DUEL_INVITE_STATE_UNSPECIFIED\020"
-    "\000\0226\n2JIANGHU_DUEL_INVITE_STATE_AWAITING_"
-    "CHALLENGER_TEAM\020\001\022,\n(JIANGHU_DUEL_INVITE"
-    "_STATE_PENDING_TARGET\020\002\0222\n.JIANGHU_DUEL_"
-    "INVITE_STATE_AWAITING_TARGET_TEAM\020\003\022%\n!J"
-    "IANGHU_DUEL_INVITE_STATE_MATCHED\020\004\022&\n\"JI"
-    "ANGHU_DUEL_INVITE_STATE_DECLINED\020\005\022%\n!JI"
-    "ANGHU_DUEL_INVITE_STATE_ABORTED\020\006*\202\001\n\023Ta"
-    "cticalPuzzleState\022%\n!TACTICAL_PUZZLE_STA"
-    "TE_UNSPECIFIED\020\000\022\037\n\033TACTICAL_PUZZLE_STAT"
-    "E_DRAFT\020\001\022#\n\037TACTICAL_PUZZLE_STATE_PUBLI"
-    "SHED\020\002*\200\002\n\025TacticalPuzzleListTab\022(\n$TACT"
-    "ICAL_PUZZLE_LIST_TAB_UNSPECIFIED\020\000\022 \n\034TA"
-    "CTICAL_PUZZLE_LIST_TAB_HOT\020\001\022#\n\037TACTICAL"
-    "_PUZZLE_LIST_TAB_NEWEST\020\002\022$\n TACTICAL_PU"
-    "ZZLE_LIST_TAB_HARDEST\020\003\022\'\n#TACTICAL_PUZZ"
-    "LE_LIST_TAB_MY_CREATED\020\004\022\'\n#TACTICAL_PUZ"
-    "ZLE_LIST_TAB_MY_CLEARED\020\005*\227\001\n\026BattleSpec"
-    "tateChatRole\022)\n%BATTLE_SPECTATE_CHAT_ROL"
-    "E_UNSPECIFIED\020\000\022)\n%BATTLE_SPECTATE_CHAT_"
-    "ROLE_PARTICIPANT\020\001\022\'\n#BATTLE_SPECTATE_CH"
-    "AT_ROLE_SPECTATOR\020\0022\310.\n\014MatchService\022^\n\023"
-    "GetNetworkProbePlan\022!.match.GetNetworkPr"
-    "obePlanRequest\032\".match.GetNetworkProbePl"
-    "anResponse\"\000\022[\n\022CommitNetworkProbe\022 .mat"
-    "ch.CommitNetworkProbeRequest\032!.match.Com"
-    "mitNetworkProbeResponse\"\000\022@\n\tJoinQueue\022\027"
-    ".match.JoinQueueRequest\032\030.match.JoinQueu"
-    "eResponse\"\000\0222\n\013CancelQueue\022\031.match.Cance"
-    "lQueueRequest\032\006.Empty\"\000\022O\n\016GetQueueStatu"
-    "s\022\034.match.GetQueueStatusRequest\032\035.match."
-    "GetQueueStatusResponse\"\000\022R\n\017ChallengePla"
-    "yer\022\035.match.ChallengePlayerRequest\032\036.mat"
-    "ch.ChallengePlayerResponse\"\000\022U\n\020RespondC"
-    "hallenge\022\036.match.RespondChallengeRequest"
-    "\032\037.match.RespondChallengeResponse\"\000\022A\n\025N"
-    "otifyChallengeInvite\022\031.match.ChallengeIn"
-    "viteS2C\032\006.Empty\"\005\210\231\310\001\002\022A\n\025NotifyChalleng"
-    "eResult\022\031.match.ChallengeResultS2C\032\006.Emp"
-    "ty\"\005\210\231\310\001\002\022F\n\013WatchBattle\022\031.match.WatchBa"
-    "ttleRequest\032\032.match.WatchBattleResponse\""
-    "\000\022R\n\023RequestBattleTicket\022\033.RequestBattle"
-    "TicketRequest\032\034.RequestBattleTicketRespo"
-    "nse\"\000\022a\n\024ListWatchableBattles\022\".match.Li"
-    "stWatchableBattlesRequest\032#.match.ListWa"
-    "tchableBattlesResponse\"\000\022X\n\021ListBattleRe"
-    "ports\022\037.match.ListBattleReportsRequest\032 "
-    ".match.ListBattleReportsResponse\"\000\022R\n\017Ge"
-    "tBattleReport\022\035.match.GetBattleReportReq"
-    "uest\032\036.match.GetBattleReportResponse\"\000\022X"
-    "\n\021ListBattleScripts\022\037.match.ListBattleSc"
-    "riptsRequest\032 .match.ListBattleScriptsRe"
-    "sponse\"\000\022[\n\022SubmitBattleScript\022 .match.S"
-    "ubmitBattleScriptRequest\032!.match.SubmitB"
-    "attleScriptResponse\"\000\022[\n\022DeleteBattleScr"
-    "ipt\022 .match.DeleteBattleScriptRequest\032!."
-    "match.DeleteBattleScriptResponse\"\000\022g\n\026Se"
-    "tBattleScriptLoadout\022$.match.SetBattleSc"
-    "riptLoadoutRequest\032%.match.SetBattleScri"
-    "ptLoadoutResponse\"\000\022U\n\020GetRankedProfile\022"
-    "\036.match.GetRankedProfileRequest\032\037.match."
-    "GetRankedProfileResponse\"\000\022U\n\020SaveRanked"
-    "Preset\022\036.match.SaveRankedPresetRequest\032\037"
-    ".match.SaveRankedPresetResponse\"\000\022a\n\024Upd"
-    "ateRankedCosmetic\022\".match.UpdateRankedCo"
-    "smeticRequest\032#.match.UpdateRankedCosmet"
-    "icResponse\"\000\022d\n\025GetRankedBattleResult\022#."
-    "match.GetRankedBattleResultRequest\032$.mat"
-    "ch.GetRankedBattleResultResponse\"\000\022d\n\025Ge"
-    "tTournamentOverview\022#.match.GetTournamen"
-    "tOverviewRequest\032$.match.GetTournamentOv"
-    "erviewResponse\"\000\022d\n\025CreateTournamentSqua"
-    "d\022#.match.CreateTournamentSquadRequest\032$"
-    ".match.CreateTournamentSquadResponse\"\000\022g"
-    "\n\026InviteTournamentMember\022$.match.InviteT"
-    "ournamentMemberRequest\032%.match.InviteTou"
-    "rnamentMemberResponse\"\000\022j\n\027RespondTourna"
-    "mentInvite\022%.match.RespondTournamentInvi"
-    "teRequest\032&.match.RespondTournamentInvit"
-    "eResponse\"\000\022a\n\024LeaveTournamentSquad\022\".ma"
-    "tch.LeaveTournamentSquadRequest\032#.match."
-    "LeaveTournamentSquadResponse\"\000\022g\n\026Update"
-    "TournamentLineup\022$.match.UpdateTournamen"
-    "tLineupRequest\032%.match.UpdateTournamentL"
-    "ineupResponse\"\000\022j\n\027RegisterTournamentSqu"
-    "ad\022%.match.RegisterTournamentSquadReques"
-    "t\032&.match.RegisterTournamentSquadRespons"
-    "e\"\000\022j\n\027ListTournamentStandings\022%.match.L"
-    "istTournamentStandingsRequest\032&.match.Li"
-    "stTournamentStandingsResponse\"\000\022a\n\024Start"
-    "TournamentMatch\022\".match.StartTournamentM"
-    "atchRequest\032#.match.StartTournamentMatch"
-    "Response\"\000\022a\n\024CheerTournamentSquad\022\".mat"
-    "ch.CheerTournamentSquadRequest\032#.match.C"
-    "heerTournamentSquadResponse\"\000\022d\n\025ClaimTo"
-    "urnamentReward\022#.match.ClaimTournamentRe"
-    "wardRequest\032$.match.ClaimTournamentRewar"
-    "dResponse\"\000\022v\n\033SendTournamentSpectateChe"
-    "er\022).match.SendTournamentSpectateCheerRe"
-    "quest\032*.match.SendTournamentSpectateChee"
-    "rResponse\"\000\022s\n\032GetTournamentSpectateChee"
-    "r\022(.match.GetTournamentSpectateCheerRequ"
-    "est\032).match.GetTournamentSpectateCheerRe"
-    "sponse\"\000\022v\n\033UpdateTournamentSquadEmblem\022"
-    ").match.UpdateTournamentSquadEmblemReque"
-    "st\032*.match.UpdateTournamentSquadEmblemRe"
-    "sponse\"\000\022d\n\025StartTournamentWarmup\022#.matc"
-    "h.StartTournamentWarmupRequest\032$.match.S"
-    "tartTournamentWarmupResponse\"\000\022g\n\026Predic"
-    "tTournamentMatch\022$.match.PredictTourname"
-    "ntMatchRequest\032%.match.PredictTournament"
-    "MatchResponse\"\000\022y\n\034GetTournamentPredicti"
-    "onBoard\022*.match.GetTournamentPredictionB"
-    "oardRequest\032+.match.GetTournamentPredict"
-    "ionBoardResponse\"\000\022a\n\024BanTournamentLeyli"
-    "ne\022\".match.BanTournamentLeylineRequest\032#"
-    ".match.BanTournamentLeylineResponse\"\000\022j\n"
-    "\027GetTournamentHighlights\022%.match.GetTour"
-    "namentHighlightsRequest\032&.match.GetTourn"
-    "amentHighlightsResponse\"\000\022m\n\030GmAdvanceTo"
-    "urnamentStage\022&.match.GmAdvanceTournamen"
-    "tStageRequest\032\'.match.GmAdvanceTournamen"
-    "tStageResponse\"\000\022j\n\027CreateJianghuDuelInv"
-    "ite\022%.match.CreateJianghuDuelInviteReque"
-    "st\032&.match.CreateJianghuDuelInviteRespon"
-    "se\"\000\022m\n\030ConfirmJianghuDuelMember\022&.match"
-    ".ConfirmJianghuDuelMemberRequest\032\'.match"
-    ".ConfirmJianghuDuelMemberResponse\"\000\022m\n\030R"
-    "espondJianghuDuelInvite\022&.match.RespondJ"
-    "ianghuDuelInviteRequest\032\'.match.RespondJ"
-    "ianghuDuelInviteResponse\"\000\022[\n\022ListJiangh"
-    "uGrudges\022 .match.ListJianghuGrudgesReque"
-    "st\032!.match.ListJianghuGrudgesResponse\"\000\022"
-    "a\n\024DismissJianghuGrudge\022\".match.DismissJ"
-    "ianghuGrudgeRequest\032#.match.DismissJiang"
-    "huGrudgeResponse\"\000\022E\n\027NotifyJianghuDuelI"
-    "nvite\022\033.match.JianghuDuelInviteS2C\032\006.Emp"
-    "ty\"\005\210\231\310\001\002\022E\n\027NotifyJianghuDuelStatus\022\033.m"
-    "atch.JianghuDuelStatusS2C\032\006.Empty\"\005\210\231\310\001\002"
-    "\022m\n\030CreateTrialChallengeCard\022&.match.Cre"
-    "ateTrialChallengeCardRequest\032\'.match.Cre"
-    "ateTrialChallengeCardResponse\"\000\022d\n\025GetTr"
-    "ialChallengeCard\022#.match.GetTrialChallen"
-    "geCardRequest\032$.match.GetTrialChallengeC"
-    "ardResponse\"\000\022a\n\024GetSharedTrialReplay\022\"."
-    "match.GetSharedTrialReplayRequest\032#.matc"
-    "h.GetSharedTrialReplayResponse\"\000\022^\n\023List"
-    "TacticalPuzzles\022!.match.ListTacticalPuzz"
-    "lesRequest\032\".match.ListTacticalPuzzlesRe"
-    "sponse\"\000\022X\n\021GetTacticalPuzzle\022\037.match.Ge"
-    "tTacticalPuzzleRequest\032 .match.GetTactic"
-    "alPuzzleResponse\"\000\022j\n\027SaveTacticalPuzzle"
-    "Draft\022%.match.SaveTacticalPuzzleDraftReq"
-    "uest\032&.match.SaveTacticalPuzzleDraftResp"
-    "onse\"\000\022a\n\024DeleteTacticalPuzzle\022\".match.D"
-    "eleteTacticalPuzzleRequest\032#.match.Delet"
-    "eTacticalPuzzleResponse\"\000\022p\n\031StartTactic"
-    "alPuzzleBattle\022\'.match.StartTacticalPuzz"
-    "leBattleRequest\032(.match.StartTacticalPuz"
-    "zleBattleResponse\"\000\022[\n\022LikeTacticalPuzzl"
-    "e\022 .match.LikeTacticalPuzzleRequest\032!.ma"
-    "tch.LikeTacticalPuzzleResponse\"\000\022\202\001\n\037Get"
-    "TacticalPuzzleSolutionReplay\022-.match.Get"
-    "TacticalPuzzleSolutionReplayRequest\032..ma"
-    "tch.GetTacticalPuzzleSolutionReplayRespo"
-    "nse\"\000\022g\n\026SendBattleSpectateChat\022$.match."
-    "SendBattleSpectateChatRequest\032%.match.Se"
-    "ndBattleSpectateChatResponse\"\000\022g\n\026PullBa"
-    "ttleSpectateChat\022$.match.PullBattleSpect"
-    "ateChatRequest\032%.match.PullBattleSpectat"
-    "eChatResponse\"\000\032\005\210\250\303\001\001B\021Z\013match/match\230\324a"
-    "\025b\006proto3"
+    "ssage\0221\n\007puzzles\030\002 \003(\0132 .match.TacticalP"
+    "uzzleSummaryView\022\023\n\013total_count\030\003 \001(\r\0221\n"
+    "\007profile\030\004 \001(\0132 .match.TacticalPuzzlePro"
+    "fileView\"-\n\030GetTacticalPuzzleRequest\022\021\n\t"
+    "puzzle_id\030\001 \001(\004\"u\n\031GetTacticalPuzzleResp"
+    "onse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMes"
+    "sage\0220\n\006puzzle\030\002 \001(\0132 .match.TacticalPuz"
+    "zleSummaryView\"\212\001\n\036SaveTacticalPuzzleDra"
+    "ftRequest\022\021\n\tpuzzle_id\030\001 \001(\004\022\r\n\005title\030\002 "
+    "\001(\t\022\021\n\thint_text\030\003 \001(\t\022\020\n\010tag_mask\030\004 \001(\r"
+    "\022!\n\004spec\030\005 \001(\0132\023.TacticalPuzzleSpec\"{\n\037S"
+    "aveTacticalPuzzleDraftResponse\022&\n\rerror_"
+    "message\030\001 \001(\0132\017.TipInfoMessage\0220\n\006puzzle"
+    "\030\002 \001(\0132 .match.TacticalPuzzleSummaryView"
+    "\"0\n\033DeleteTacticalPuzzleRequest\022\021\n\tpuzzl"
+    "e_id\030\001 \001(\004\"F\n\034DeleteTacticalPuzzleRespon"
+    "se\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessa"
+    "ge\"c\n StartTacticalPuzzleBattleRequest\022\021"
+    "\n\tpuzzle_id\030\001 \001(\004\022\030\n\020is_author_verify\030\002 "
+    "\001(\010\022\022\n\nrequest_id\030\003 \001(\t\"u\n!StartTactical"
+    "PuzzleBattleResponse\022&\n\rerror_message\030\001 "
+    "\001(\0132\017.TipInfoMessage\022\021\n\tbattle_id\030\002 \001(\004\022"
+    "\025\n\rspec_revision\030\003 \001(\r\".\n\031LikeTacticalPu"
+    "zzleRequest\022\021\n\tpuzzle_id\030\001 \001(\004\"l\n\032LikeTa"
+    "cticalPuzzleResponse\022&\n\rerror_message\030\001 "
+    "\001(\0132\017.TipInfoMessage\022\022\n\nlike_count\030\002 \001(\r"
+    "\022\022\n\nself_liked\030\003 \001(\010\";\n&GetTacticalPuzzl"
+    "eSolutionReplayRequest\022\021\n\tpuzzle_id\030\001 \001("
+    "\004\"x\n\'GetTacticalPuzzleSolutionReplayResp"
+    "onse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMes"
+    "sage\022%\n\006replay\030\002 \001(\0132\025.BattleReplayEnvel"
+    "ope\"\251\001\n\031BattleSpectateChatMessage\022\013\n\003seq"
+    "\030\001 \001(\004\022\030\n\020sender_player_id\030\002 \001(\004\022\023\n\013send"
+    "er_name\030\003 \001(\t\022+\n\004role\030\004 \001(\0162\035.match.Batt"
+    "leSpectateChatRole\022\017\n\007content\030\005 \001(\t\022\022\n\nc"
+    "reated_ms\030\006 \001(\004\"C\n\035SendBattleSpectateCha"
+    "tRequest\022\021\n\tbattle_id\030\001 \001(\004\022\017\n\007content\030\002"
+    " \001(\t\"\350\001\n\036SendBattleSpectateChatResponse\022"
+    "&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022"
+    "\021\n\tbattle_id\030\002 \001(\004\022\017\n\007enabled\030\003 \001(\010\022\024\n\014b"
+    "attle_ended\030\004 \001(\010\022\031\n\021cooldown_until_ms\030\005"
+    " \001(\004\0221\n\007message\030\006 \001(\0132 .match.BattleSpec"
+    "tateChatMessage\022\026\n\016server_time_ms\030\007 \001(\004\""
+    "T\n\035PullBattleSpectateChatRequest\022\021\n\tbatt"
+    "le_id\030\001 \001(\004\022\021\n\tafter_seq\030\002 \001(\004\022\r\n\005limit\030"
+    "\003 \001(\r\"\375\001\n\036PullBattleSpectateChatResponse"
+    "\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage"
+    "\022\021\n\tbattle_id\030\002 \001(\004\022\017\n\007enabled\030\003 \001(\010\022\024\n\014"
+    "battle_ended\030\004 \001(\010\022\031\n\021cooldown_until_ms\030"
+    "\005 \001(\004\022\022\n\nlatest_seq\030\006 \001(\004\0222\n\010messages\030\007 "
+    "\003(\0132 .match.BattleSpectateChatMessage\022\026\n"
+    "\016server_time_ms\030\010 \001(\004*\202\003\n\tMatchMode\022\032\n\026M"
+    "ATCH_MODE_UNSPECIFIED\020\000\022\022\n\016MATCH_MODE_5V"
+    "5\020\001\022\022\n\016MATCH_MODE_3V3\020\002\022\022\n\016MATCH_MODE_1V"
+    "1\020\003\022\027\n\023MATCH_MODE_PVE_SOLO\020\004\022\027\n\023MATCH_MO"
+    "DE_PVE_TEAM\020\005\022\034\n\030MATCH_MODE_PVP_CHALLENG"
+    "E\020\006\022\027\n\023MATCH_MODE_PVP_TEAM\020\007\022\033\n\027MATCH_MO"
+    "DE_POLARITY_5V5\020\010\022\034\n\030MATCH_MODE_GUILD_WA"
+    "R_PVP\020\t\022\036\n\032MATCH_MODE_GUILD_WAR_SIEGE\020\n\022"
+    " \n\034MATCH_MODE_SEASON_TOURNAMENT\020\013\022\033\n\027MAT"
+    "CH_MODE_JIANGHU_DUEL\020\014\022\032\n\026MATCH_MODE_SKI"
+    "LL_CLONE\020\r*\247\001\n\nQueueState\022\033\n\027QUEUE_STATE"
+    "_UNSPECIFIED\020\000\022\026\n\022QUEUE_STATE_QUEUED\020\001\022\027"
+    "\n\023QUEUE_STATE_MATCHED\020\002\022\025\n\021QUEUE_STATE_R"
+    "EADY\020\003\022\030\n\024QUEUE_STATE_ENTERING\020\004\022\032\n\026QUEU"
+    "E_STATE_NOT_QUEUED\020\005*j\n\021eSpectateDeliver"
+    "y\022\032\n\026SPECTATE_DELIVERY_NONE\020\000\022\034\n\030SPECTAT"
+    "E_DELIVERY_DIRECT\020\001\022\033\n\027SPECTATE_DELIVERY"
+    "_LOBBY\020\002*\247\001\n\027BattleScriptReviewState\022$\n "
+    "BATTLE_SCRIPT_REVIEW_UNSPECIFIED\020\000\022 \n\034BA"
+    "TTLE_SCRIPT_REVIEW_PENDING\020\001\022!\n\035BATTLE_S"
+    "CRIPT_REVIEW_APPROVED\020\002\022!\n\035BATTLE_SCRIPT"
+    "_REVIEW_REJECTED\020\003*\250\001\n\nRankedTier\022\033\n\027RAN"
+    "KED_TIER_UNSPECIFIED\020\000\022\026\n\022RANKED_TIER_CH"
+    "USHI\020\001\022\030\n\024RANKED_TIER_QINGFENG\020\002\022\030\n\024RANK"
+    "ED_TIER_YUNZHANG\020\003\022\027\n\023RANKED_TIER_TIANSH"
+    "U\020\004\022\030\n\024RANKED_TIER_WUSHUANG\020\005*\232\001\n\021Ranked"
+    "SeasonState\022#\n\037RANKED_SEASON_STATE_UNSPE"
+    "CIFIED\020\000\022\036\n\032RANKED_SEASON_STATE_ACTIVE\020\001"
+    "\022 \n\034RANKED_SEASON_STATE_SETTLING\020\002\022\036\n\032RA"
+    "NKED_SEASON_STATE_CLOSED\020\003*\234\002\n\020RankedRew"
+    "ardKind\022\"\n\036RANKED_REWARD_KIND_UNSPECIFIE"
+    "D\020\000\022 \n\034RANKED_REWARD_AVATAR_PATTERN\020\001\022!\n"
+    "\035RANKED_REWARD_CARD_BACKGROUND\020\002\022\032\n\026RANK"
+    "ED_REWARD_TALISMAN\020\003\022\034\n\030RANKED_REWARD_TI"
+    "ER_BADGE\020\004\022\034\n\030RANKED_REWARD_TIER_TITLE\020\005"
+    "\022&\n\"RANKED_REWARD_CHAMPION_INSCRIPTION\020\006"
+    "\022\037\n\033RANKED_REWARD_WIN_MILESTONE\020\007*\304\001\n\027Ra"
+    "nkedMatchRatingStatus\022#\n\037RANKED_MATCH_RA"
+    "TING_UNSPECIFIED\020\000\022\037\n\033RANKED_MATCH_RATIN"
+    "G_PENDING\020\001\022!\n\035RANKED_MATCH_RATING_CONFI"
+    "RMED\020\002\022\034\n\030RANKED_MATCH_RATING_VOID\020\003\022\"\n\036"
+    "RANKED_MATCH_RATING_ZERO_ROUND\020\004*\263\001\n\017Tou"
+    "rnamentStage\022 \n\034TOURNAMENT_STAGE_UNSPECI"
+    "FIED\020\000\022!\n\035TOURNAMENT_STAGE_REGISTRATION\020"
+    "\001\022\036\n\032TOURNAMENT_STAGE_QUALIFIER\020\002\022\035\n\031TOU"
+    "RNAMENT_STAGE_KNOCKOUT\020\003\022\034\n\030TOURNAMENT_S"
+    "TAGE_SETTLED\020\004*\371\001\n\024TournamentSquadState\022"
+    "&\n\"TOURNAMENT_SQUAD_STATE_UNSPECIFIED\020\000\022"
+    " \n\034TOURNAMENT_SQUAD_STATE_DRAFT\020\001\022%\n!TOU"
+    "RNAMENT_SQUAD_STATE_REGISTERED\020\002\022%\n!TOUR"
+    "NAMENT_SQUAD_STATE_ELIMINATED\020\003\022#\n\037TOURN"
+    "AMENT_SQUAD_STATE_CHAMPION\020\004\022$\n TOURNAME"
+    "NT_SQUAD_STATE_DISBANDED\020\005*\255\001\n\024Tournamen"
+    "tMemberRole\022&\n\"TOURNAMENT_MEMBER_ROLE_UN"
+    "SPECIFIED\020\000\022\"\n\036TOURNAMENT_MEMBER_ROLE_CA"
+    "PTAIN\020\001\022\"\n\036TOURNAMENT_MEMBER_ROLE_STARTE"
+    "R\020\002\022%\n!TOURNAMENT_MEMBER_ROLE_SUBSTITUTE"
+    "\020\003*\254\001\n\024TournamentMatchPhase\022&\n\"TOURNAMEN"
+    "T_MATCH_PHASE_UNSPECIFIED\020\000\022$\n TOURNAMEN"
+    "T_MATCH_PHASE_QUALIFIER\020\001\022#\n\037TOURNAMENT_"
+    "MATCH_PHASE_KNOCKOUT\020\002\022!\n\035TOURNAMENT_MAT"
+    "CH_PHASE_WARMUP\020\003*\337\002\n\025TournamentSquadEmb"
+    "lem\022\'\n#TOURNAMENT_SQUAD_EMBLEM_UNSPECIFI"
+    "ED\020\000\022!\n\035TOURNAMENT_SQUAD_EMBLEM_SWORD\020\001\022"
+    "!\n\035TOURNAMENT_SQUAD_EMBLEM_TAIJI\020\002\022#\n\037TO"
+    "URNAMENT_SQUAD_EMBLEM_FURNACE\020\003\022!\n\035TOURN"
+    "AMENT_SQUAD_EMBLEM_LOTUS\020\004\022!\n\035TOURNAMENT"
+    "_SQUAD_EMBLEM_CRANE\020\005\022#\n\037TOURNAMENT_SQUA"
+    "D_EMBLEM_THUNDER\020\006\022!\n\035TOURNAMENT_SQUAD_E"
+    "MBLEM_BAGUA\020\007\022$\n TOURNAMENT_SQUAD_EMBLEM"
+    "_CAULDRON\020\010*\305\002\n\024TournamentMatchState\022&\n\""
+    "TOURNAMENT_MATCH_STATE_UNSPECIFIED\020\000\022+\n\'"
+    "TOURNAMENT_MATCH_STATE_WAITING_OPPONENT\020"
+    "\001\022 \n\034TOURNAMENT_MATCH_STATE_READY\020\002\022$\n T"
+    "OURNAMENT_MATCH_STATE_IN_BATTLE\020\003\022#\n\037TOU"
+    "RNAMENT_MATCH_STATE_FINISHED\020\004\022\036\n\032TOURNA"
+    "MENT_MATCH_STATE_BYE\020\005\022\"\n\036TOURNAMENT_MAT"
+    "CH_STATE_FORFEIT\020\006\022\'\n#TOURNAMENT_MATCH_S"
+    "TATE_INTERMISSION\020\007*\212\003\n\030TournamentReward"
+    "TierKind\022&\n\"TOURNAMENT_REWARD_TIER_UNSPE"
+    "CIFIED\020\000\022#\n\037TOURNAMENT_REWARD_TIER_CHAMP"
+    "ION\020\001\022$\n TOURNAMENT_REWARD_TIER_RUNNER_U"
+    "P\020\002\022\037\n\033TOURNAMENT_REWARD_TIER_TOP4\020\003\022\037\n\033"
+    "TOURNAMENT_REWARD_TIER_TOP8\020\004\022 \n\034TOURNAM"
+    "ENT_REWARD_TIER_TOP16\020\005\022&\n\"TOURNAMENT_RE"
+    "WARD_TIER_PARTICIPANT\020\006\022 \n\034TOURNAMENT_RE"
+    "WARD_TIER_CHEER\020\007\022&\n\"TOURNAMENT_REWARD_T"
+    "IER_THIRD_PLACE\020\010\022%\n!TOURNAMENT_REWARD_T"
+    "IER_PREDICTION\020\t*\307\001\n\035TournamentRewardDel"
+    "iveryState\022*\n&TOURNAMENT_REWARD_DELIVERY"
+    "_UNSPECIFIED\020\000\022(\n$TOURNAMENT_REWARD_DELI"
+    "VERY_CLAIMABLE\020\001\022&\n\"TOURNAMENT_REWARD_DE"
+    "LIVERY_CLAIMED\020\002\022(\n$TOURNAMENT_REWARD_DE"
+    "LIVERY_ABANDONED\020\003*\342\001\n\026TournamentHighlig"
+    "htTag\022(\n$TOURNAMENT_HIGHLIGHT_TAG_UNSPEC"
+    "IFIED\020\000\022\"\n\036TOURNAMENT_HIGHLIGHT_TAG_FINA"
+    "L\020\001\022)\n%TOURNAMENT_HIGHLIGHT_TAG_BO3_THRI"
+    "LLER\020\002\022(\n$TOURNAMENT_HIGHLIGHT_TAG_THIRD"
+    "_PLACE\020\003\022%\n!TOURNAMENT_HIGHLIGHT_TAG_HIG"
+    "H_MVP\020\004*s\n\017JianghuWritTier\022!\n\035JIANGHU_WR"
+    "IT_TIER_UNSPECIFIED\020\000\022\034\n\030JIANGHU_WRIT_TI"
+    "ER_SILVER\020\001\022\037\n\033JIANGHU_WRIT_TIER_GOLD_IT"
+    "EM\020\002*\323\002\n\026JianghuDuelInviteState\022)\n%JIANG"
+    "HU_DUEL_INVITE_STATE_UNSPECIFIED\020\000\0226\n2JI"
+    "ANGHU_DUEL_INVITE_STATE_AWAITING_CHALLEN"
+    "GER_TEAM\020\001\022,\n(JIANGHU_DUEL_INVITE_STATE_"
+    "PENDING_TARGET\020\002\0222\n.JIANGHU_DUEL_INVITE_"
+    "STATE_AWAITING_TARGET_TEAM\020\003\022%\n!JIANGHU_"
+    "DUEL_INVITE_STATE_MATCHED\020\004\022&\n\"JIANGHU_D"
+    "UEL_INVITE_STATE_DECLINED\020\005\022%\n!JIANGHU_D"
+    "UEL_INVITE_STATE_ABORTED\020\006*\202\001\n\023TacticalP"
+    "uzzleState\022%\n!TACTICAL_PUZZLE_STATE_UNSP"
+    "ECIFIED\020\000\022\037\n\033TACTICAL_PUZZLE_STATE_DRAFT"
+    "\020\001\022#\n\037TACTICAL_PUZZLE_STATE_PUBLISHED\020\002*"
+    "\200\002\n\025TacticalPuzzleListTab\022(\n$TACTICAL_PU"
+    "ZZLE_LIST_TAB_UNSPECIFIED\020\000\022 \n\034TACTICAL_"
+    "PUZZLE_LIST_TAB_HOT\020\001\022#\n\037TACTICAL_PUZZLE"
+    "_LIST_TAB_NEWEST\020\002\022$\n TACTICAL_PUZZLE_LI"
+    "ST_TAB_HARDEST\020\003\022\'\n#TACTICAL_PUZZLE_LIST"
+    "_TAB_MY_CREATED\020\004\022\'\n#TACTICAL_PUZZLE_LIS"
+    "T_TAB_MY_CLEARED\020\005*\227\001\n\026BattleSpectateCha"
+    "tRole\022)\n%BATTLE_SPECTATE_CHAT_ROLE_UNSPE"
+    "CIFIED\020\000\022)\n%BATTLE_SPECTATE_CHAT_ROLE_PA"
+    "RTICIPANT\020\001\022\'\n#BATTLE_SPECTATE_CHAT_ROLE"
+    "_SPECTATOR\020\0022\310.\n\014MatchService\022^\n\023GetNetw"
+    "orkProbePlan\022!.match.GetNetworkProbePlan"
+    "Request\032\".match.GetNetworkProbePlanRespo"
+    "nse\"\000\022[\n\022CommitNetworkProbe\022 .match.Comm"
+    "itNetworkProbeRequest\032!.match.CommitNetw"
+    "orkProbeResponse\"\000\022@\n\tJoinQueue\022\027.match."
+    "JoinQueueRequest\032\030.match.JoinQueueRespon"
+    "se\"\000\0222\n\013CancelQueue\022\031.match.CancelQueueR"
+    "equest\032\006.Empty\"\000\022O\n\016GetQueueStatus\022\034.mat"
+    "ch.GetQueueStatusRequest\032\035.match.GetQueu"
+    "eStatusResponse\"\000\022R\n\017ChallengePlayer\022\035.m"
+    "atch.ChallengePlayerRequest\032\036.match.Chal"
+    "lengePlayerResponse\"\000\022U\n\020RespondChalleng"
+    "e\022\036.match.RespondChallengeRequest\032\037.matc"
+    "h.RespondChallengeResponse\"\000\022A\n\025NotifyCh"
+    "allengeInvite\022\031.match.ChallengeInviteS2C"
+    "\032\006.Empty\"\005\210\231\310\001\002\022A\n\025NotifyChallengeResult"
+    "\022\031.match.ChallengeResultS2C\032\006.Empty\"\005\210\231\310"
+    "\001\002\022F\n\013WatchBattle\022\031.match.WatchBattleReq"
+    "uest\032\032.match.WatchBattleResponse\"\000\022R\n\023Re"
+    "questBattleTicket\022\033.RequestBattleTicketR"
+    "equest\032\034.RequestBattleTicketResponse\"\000\022a"
+    "\n\024ListWatchableBattles\022\".match.ListWatch"
+    "ableBattlesRequest\032#.match.ListWatchable"
+    "BattlesResponse\"\000\022X\n\021ListBattleReports\022\037"
+    ".match.ListBattleReportsRequest\032 .match."
+    "ListBattleReportsResponse\"\000\022R\n\017GetBattle"
+    "Report\022\035.match.GetBattleReportRequest\032\036."
+    "match.GetBattleReportResponse\"\000\022X\n\021ListB"
+    "attleScripts\022\037.match.ListBattleScriptsRe"
+    "quest\032 .match.ListBattleScriptsResponse\""
+    "\000\022[\n\022SubmitBattleScript\022 .match.SubmitBa"
+    "ttleScriptRequest\032!.match.SubmitBattleSc"
+    "riptResponse\"\000\022[\n\022DeleteBattleScript\022 .m"
+    "atch.DeleteBattleScriptRequest\032!.match.D"
+    "eleteBattleScriptResponse\"\000\022g\n\026SetBattle"
+    "ScriptLoadout\022$.match.SetBattleScriptLoa"
+    "doutRequest\032%.match.SetBattleScriptLoado"
+    "utResponse\"\000\022U\n\020GetRankedProfile\022\036.match"
+    ".GetRankedProfileRequest\032\037.match.GetRank"
+    "edProfileResponse\"\000\022U\n\020SaveRankedPreset\022"
+    "\036.match.SaveRankedPresetRequest\032\037.match."
+    "SaveRankedPresetResponse\"\000\022a\n\024UpdateRank"
+    "edCosmetic\022\".match.UpdateRankedCosmeticR"
+    "equest\032#.match.UpdateRankedCosmeticRespo"
+    "nse\"\000\022d\n\025GetRankedBattleResult\022#.match.G"
+    "etRankedBattleResultRequest\032$.match.GetR"
+    "ankedBattleResultResponse\"\000\022d\n\025GetTourna"
+    "mentOverview\022#.match.GetTournamentOvervi"
+    "ewRequest\032$.match.GetTournamentOverviewR"
+    "esponse\"\000\022d\n\025CreateTournamentSquad\022#.mat"
+    "ch.CreateTournamentSquadRequest\032$.match."
+    "CreateTournamentSquadResponse\"\000\022g\n\026Invit"
+    "eTournamentMember\022$.match.InviteTourname"
+    "ntMemberRequest\032%.match.InviteTournament"
+    "MemberResponse\"\000\022j\n\027RespondTournamentInv"
+    "ite\022%.match.RespondTournamentInviteReque"
+    "st\032&.match.RespondTournamentInviteRespon"
+    "se\"\000\022a\n\024LeaveTournamentSquad\022\".match.Lea"
+    "veTournamentSquadRequest\032#.match.LeaveTo"
+    "urnamentSquadResponse\"\000\022g\n\026UpdateTournam"
+    "entLineup\022$.match.UpdateTournamentLineup"
+    "Request\032%.match.UpdateTournamentLineupRe"
+    "sponse\"\000\022j\n\027RegisterTournamentSquad\022%.ma"
+    "tch.RegisterTournamentSquadRequest\032&.mat"
+    "ch.RegisterTournamentSquadResponse\"\000\022j\n\027"
+    "ListTournamentStandings\022%.match.ListTour"
+    "namentStandingsRequest\032&.match.ListTourn"
+    "amentStandingsResponse\"\000\022a\n\024StartTournam"
+    "entMatch\022\".match.StartTournamentMatchReq"
+    "uest\032#.match.StartTournamentMatchRespons"
+    "e\"\000\022a\n\024CheerTournamentSquad\022\".match.Chee"
+    "rTournamentSquadRequest\032#.match.CheerTou"
+    "rnamentSquadResponse\"\000\022d\n\025ClaimTournamen"
+    "tReward\022#.match.ClaimTournamentRewardReq"
+    "uest\032$.match.ClaimTournamentRewardRespon"
+    "se\"\000\022v\n\033SendTournamentSpectateCheer\022).ma"
+    "tch.SendTournamentSpectateCheerRequest\032*"
+    ".match.SendTournamentSpectateCheerRespon"
+    "se\"\000\022s\n\032GetTournamentSpectateCheer\022(.mat"
+    "ch.GetTournamentSpectateCheerRequest\032).m"
+    "atch.GetTournamentSpectateCheerResponse\""
+    "\000\022v\n\033UpdateTournamentSquadEmblem\022).match"
+    ".UpdateTournamentSquadEmblemRequest\032*.ma"
+    "tch.UpdateTournamentSquadEmblemResponse\""
+    "\000\022d\n\025StartTournamentWarmup\022#.match.Start"
+    "TournamentWarmupRequest\032$.match.StartTou"
+    "rnamentWarmupResponse\"\000\022g\n\026PredictTourna"
+    "mentMatch\022$.match.PredictTournamentMatch"
+    "Request\032%.match.PredictTournamentMatchRe"
+    "sponse\"\000\022y\n\034GetTournamentPredictionBoard"
+    "\022*.match.GetTournamentPredictionBoardReq"
+    "uest\032+.match.GetTournamentPredictionBoar"
+    "dResponse\"\000\022a\n\024BanTournamentLeyline\022\".ma"
+    "tch.BanTournamentLeylineRequest\032#.match."
+    "BanTournamentLeylineResponse\"\000\022j\n\027GetTou"
+    "rnamentHighlights\022%.match.GetTournamentH"
+    "ighlightsRequest\032&.match.GetTournamentHi"
+    "ghlightsResponse\"\000\022m\n\030GmAdvanceTournamen"
+    "tStage\022&.match.GmAdvanceTournamentStageR"
+    "equest\032\'.match.GmAdvanceTournamentStageR"
+    "esponse\"\000\022j\n\027CreateJianghuDuelInvite\022%.m"
+    "atch.CreateJianghuDuelInviteRequest\032&.ma"
+    "tch.CreateJianghuDuelInviteResponse\"\000\022m\n"
+    "\030ConfirmJianghuDuelMember\022&.match.Confir"
+    "mJianghuDuelMemberRequest\032\'.match.Confir"
+    "mJianghuDuelMemberResponse\"\000\022m\n\030RespondJ"
+    "ianghuDuelInvite\022&.match.RespondJianghuD"
+    "uelInviteRequest\032\'.match.RespondJianghuD"
+    "uelInviteResponse\"\000\022[\n\022ListJianghuGrudge"
+    "s\022 .match.ListJianghuGrudgesRequest\032!.ma"
+    "tch.ListJianghuGrudgesResponse\"\000\022a\n\024Dism"
+    "issJianghuGrudge\022\".match.DismissJianghuG"
+    "rudgeRequest\032#.match.DismissJianghuGrudg"
+    "eResponse\"\000\022E\n\027NotifyJianghuDuelInvite\022\033"
+    ".match.JianghuDuelInviteS2C\032\006.Empty\"\005\210\231\310"
+    "\001\002\022E\n\027NotifyJianghuDuelStatus\022\033.match.Ji"
+    "anghuDuelStatusS2C\032\006.Empty\"\005\210\231\310\001\002\022m\n\030Cre"
+    "ateTrialChallengeCard\022&.match.CreateTria"
+    "lChallengeCardRequest\032\'.match.CreateTria"
+    "lChallengeCardResponse\"\000\022d\n\025GetTrialChal"
+    "lengeCard\022#.match.GetTrialChallengeCardR"
+    "equest\032$.match.GetTrialChallengeCardResp"
+    "onse\"\000\022a\n\024GetSharedTrialReplay\022\".match.G"
+    "etSharedTrialReplayRequest\032#.match.GetSh"
+    "aredTrialReplayResponse\"\000\022^\n\023ListTactica"
+    "lPuzzles\022!.match.ListTacticalPuzzlesRequ"
+    "est\032\".match.ListTacticalPuzzlesResponse\""
+    "\000\022X\n\021GetTacticalPuzzle\022\037.match.GetTactic"
+    "alPuzzleRequest\032 .match.GetTacticalPuzzl"
+    "eResponse\"\000\022j\n\027SaveTacticalPuzzleDraft\022%"
+    ".match.SaveTacticalPuzzleDraftRequest\032&."
+    "match.SaveTacticalPuzzleDraftResponse\"\000\022"
+    "a\n\024DeleteTacticalPuzzle\022\".match.DeleteTa"
+    "cticalPuzzleRequest\032#.match.DeleteTactic"
+    "alPuzzleResponse\"\000\022p\n\031StartTacticalPuzzl"
+    "eBattle\022\'.match.StartTacticalPuzzleBattl"
+    "eRequest\032(.match.StartTacticalPuzzleBatt"
+    "leResponse\"\000\022[\n\022LikeTacticalPuzzle\022 .mat"
+    "ch.LikeTacticalPuzzleRequest\032!.match.Lik"
+    "eTacticalPuzzleResponse\"\000\022\202\001\n\037GetTactica"
+    "lPuzzleSolutionReplay\022-.match.GetTactica"
+    "lPuzzleSolutionReplayRequest\032..match.Get"
+    "TacticalPuzzleSolutionReplayResponse\"\000\022g"
+    "\n\026SendBattleSpectateChat\022$.match.SendBat"
+    "tleSpectateChatRequest\032%.match.SendBattl"
+    "eSpectateChatResponse\"\000\022g\n\026PullBattleSpe"
+    "ctateChat\022$.match.PullBattleSpectateChat"
+    "Request\032%.match.PullBattleSpectateChatRe"
+    "sponse\"\000\032\005\210\250\303\001\001B\021Z\013match/match\230\324a\025b\006prot"
+    "o3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto_deps[7] = {
@@ -29536,7 +29559,7 @@ static ::absl::once_flag descriptor_table_proto_2fmatch_2fmatch_5fservice_2eprot
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto = {
     false,
     false,
-    35969,
+    36082,
     descriptor_table_protodef_proto_2fmatch_2fmatch_5fservice_2eproto,
     "proto/match/match_service.proto",
     &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto_once,
@@ -46552,9 +46575,9 @@ TournamentSeasonView::TournamentSeasonView(
                offsetof(Impl_, season_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, season_id_),
-           offsetof(Impl_, champion_honor_bits_) -
+           offsetof(Impl_, leyline_ban_enabled_) -
                offsetof(Impl_, season_id_) +
-               sizeof(Impl_::champion_honor_bits_));
+               sizeof(Impl_::leyline_ban_enabled_));
 
   // @@protoc_insertion_point(copy_constructor:match.TournamentSeasonView)
 }
@@ -46578,9 +46601,9 @@ inline void TournamentSeasonView::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE are
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, season_id_),
            0,
-           offsetof(Impl_, champion_honor_bits_) -
+           offsetof(Impl_, leyline_ban_enabled_) -
                offsetof(Impl_, season_id_) +
-               sizeof(Impl_::champion_honor_bits_));
+               sizeof(Impl_::leyline_ban_enabled_));
 }
 TournamentSeasonView::~TournamentSeasonView() {
   // @@protoc_insertion_point(destructor:match.TournamentSeasonView)
@@ -46670,10 +46693,16 @@ PROTOBUF_NOINLINE void TournamentSeasonView::Clear() {
         reinterpret_cast<char*>(&_impl_.champion_squad_id_) -
         reinterpret_cast<char*>(&_impl_.knockout_team_count_)) + sizeof(_impl_.champion_squad_id_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x3f000000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
     ::memset(&_impl_.third_place_squad_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.champion_honor_bits_) -
-        reinterpret_cast<char*>(&_impl_.third_place_squad_id_)) + sizeof(_impl_.champion_honor_bits_));
+        reinterpret_cast<char*>(&_impl_.warmup_spar_enabled_) -
+        reinterpret_cast<char*>(&_impl_.third_place_squad_id_)) + sizeof(_impl_.warmup_spar_enabled_));
+  }
+  cached_has_bits = _impl_._has_bits_[1];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    ::memset(&_impl_.prediction_enabled_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.leyline_ban_enabled_) -
+        reinterpret_cast<char*>(&_impl_.prediction_enabled_)) + sizeof(_impl_.leyline_ban_enabled_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -46977,6 +47006,43 @@ PROTOBUF_NOINLINE void TournamentSeasonView::Clear() {
     }
   }
 
+  // bool cheer_window_open = 34;
+  if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+    if (this_._internal_cheer_window_open() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteBoolToArray(
+          34, this_._internal_cheer_window_open(), target);
+    }
+  }
+
+  // bool warmup_spar_enabled = 35;
+  if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+    if (this_._internal_warmup_spar_enabled() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteBoolToArray(
+          35, this_._internal_warmup_spar_enabled(), target);
+    }
+  }
+
+  cached_has_bits = this_._impl_._has_bits_[1];
+  // bool prediction_enabled = 36;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (this_._internal_prediction_enabled() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteBoolToArray(
+          36, this_._internal_prediction_enabled(), target);
+    }
+  }
+
+  // bool leyline_ban_enabled = 37;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (this_._internal_leyline_ban_enabled() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteBoolToArray(
+          37, this_._internal_leyline_ban_enabled(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -47175,7 +47241,7 @@ PROTOBUF_NOINLINE void TournamentSeasonView::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x3f000000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
     // uint64 third_place_squad_id = 27;
     if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (this_._internal_third_place_squad_id() != 0) {
@@ -47216,6 +47282,33 @@ PROTOBUF_NOINLINE void TournamentSeasonView::Clear() {
       if (this_._internal_champion_honor_bits() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_champion_honor_bits());
+      }
+    }
+    // bool cheer_window_open = 34;
+    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+      if (this_._internal_cheer_window_open() != 0) {
+        total_size += 3;
+      }
+    }
+    // bool warmup_spar_enabled = 35;
+    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+      if (this_._internal_warmup_spar_enabled() != 0) {
+        total_size += 3;
+      }
+    }
+  }
+  cached_has_bits = this_._impl_._has_bits_[1];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    // bool prediction_enabled = 36;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (this_._internal_prediction_enabled() != 0) {
+        total_size += 3;
+      }
+    }
+    // bool leyline_ban_enabled = 37;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (this_._internal_leyline_ban_enabled() != 0) {
+        total_size += 3;
       }
     }
   }
@@ -47383,7 +47476,7 @@ void TournamentSeasonView::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x3f000000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
     if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (from._internal_third_place_squad_id() != 0) {
         _this->_impl_.third_place_squad_id_ = from._impl_.third_place_squad_id_;
@@ -47414,8 +47507,31 @@ void TournamentSeasonView::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.champion_honor_bits_ = from._impl_.champion_honor_bits_;
       }
     }
+    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+      if (from._internal_cheer_window_open() != 0) {
+        _this->_impl_.cheer_window_open_ = from._impl_.cheer_window_open_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+      if (from._internal_warmup_spar_enabled() != 0) {
+        _this->_impl_.warmup_spar_enabled_ = from._impl_.warmup_spar_enabled_;
+      }
+    }
   }
-  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  cached_has_bits = from._impl_._has_bits_[1];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (from._internal_prediction_enabled() != 0) {
+        _this->_impl_.prediction_enabled_ = from._impl_.prediction_enabled_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (from._internal_leyline_ban_enabled() != 0) {
+        _this->_impl_.leyline_ban_enabled_ = from._impl_.leyline_ban_enabled_;
+      }
+    }
+  }
+  _this->_impl_._has_bits_.Or(from._impl_._has_bits_);
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
 }
@@ -47434,6 +47550,7 @@ void TournamentSeasonView::InternalSwap(TournamentSeasonView* PROTOBUF_RESTRICT 
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  swap(_impl_._has_bits_[1], other->_impl_._has_bits_[1]);
   _impl_.champion_members_.InternalSwap(&other->_impl_.champion_members_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.season_key_, &other->_impl_.season_key_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.champion_squad_name_, &other->_impl_.champion_squad_name_, arena);
@@ -47441,8 +47558,8 @@ void TournamentSeasonView::InternalSwap(TournamentSeasonView* PROTOBUF_RESTRICT 
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.third_place_squad_name_, &other->_impl_.third_place_squad_name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.final_mvp_player_name_, &other->_impl_.final_mvp_player_name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(TournamentSeasonView, _impl_.champion_honor_bits_)
-      + sizeof(TournamentSeasonView::_impl_.champion_honor_bits_)
+      PROTOBUF_FIELD_OFFSET(TournamentSeasonView, _impl_.leyline_ban_enabled_)
+      + sizeof(TournamentSeasonView::_impl_.leyline_ban_enabled_)
       - PROTOBUF_FIELD_OFFSET(TournamentSeasonView, _impl_.season_id_)>(
           reinterpret_cast<char*>(&_impl_.season_id_),
           reinterpret_cast<char*>(&other->_impl_.season_id_));

@@ -8,6 +8,7 @@
 #include "table/proto/tip/common_error_tip.pb.h"
 #include "table/proto/tip/skill_error_tip.pb.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
 
@@ -118,11 +119,47 @@ uint32_t TurnBattleEngine::CheckConfiguredSkill(const BattleActorState& actor, c
     if (const auto verdict = CheckSkillCastable(actor, row); !verdict.Castable()) return verdict.tip;
     return ValidateSkillCastTarget(actor, row, action.target_id());
 }
+double TurnBattleEngine::PvpSkillDamageFactor(uint32_t skillId) const {
+    if (IsPveMatch()) return 1.0;
+    const auto* skill = dataProvider->FindSkill(skillId);
+    return skill != nullptr && skill->pvp_damage_pct() > 0 ? static_cast<double>(skill->pvp_damage_pct()) / 100.0 : 1.0;
+}
+
+double TurnBattleEngine::PetPvpSkillValueFactor(const BattleActorState& caster, uint32_t skillId) const {
+    if (IsPveMatch() || caster.actor_type() != BATTLE_ACTOR_TYPE_PET) return 1.0;
+    const auto* skill = dataProvider->FindSkill(skillId);
+    return skill != nullptr && skill->pet_pvp_value_pct() > 0 ? static_cast<double>(skill->pet_pvp_value_pct()) / 100.0 : 1.0;
+}
+
+uint32_t TurnBattleEngine::PvpActionControlTargetCap() const {
+    std::array<uint32_t, 2> playersPerSide{};
+    for (const auto& actor : actors) {
+        if (actor.actor_type() == BATTLE_ACTOR_TYPE_PLAYER && actor.team_index() < playersPerSide.size())
+            ++playersPerSide[actor.team_index()];
+    }
+    return std::min(playersPerSide[0], playersPerSide[1]) >= kPvpTeamActionControlMinPlayersPerSide
+        ? kPvpTeamActionControlTargetCap : kPvpActionControlTargetCap;
+}
+
+bool TurnBattleEngine::CarriesActionControl(const SkillTable& row) const {
+    for (const auto buffId : row.effect()) {
+        const auto* buff = dataProvider->FindBuff(buffId);
+        if (buff != nullptr && buff->battle_op() == static_cast<uint32_t>(BattleEffectOp::Control) &&
+            buff->state_kind() >= 1u && buff->state_kind() <= 6u) {
+            return true;
+        }
+    }
+    return false;
+}
+
 std::vector<uint64_t> TurnBattleEngine::SelectConfiguredTargets(const BattleActorState& actor,
                                                                 const SkillTable& row, uint64_t primaryId) {
     std::vector<uint64_t> targets, candidates;
-    const uint32_t count = row.target_team() == 3 ? 1u : std::max(1u,
+    // 对人战里带行动控制的技能按 PvpActionControlTargetCap 限目标数(2026-12-21 第四轮),打怪仍按技能表。
+    const uint32_t tableCount = std::max(1u,
         actor.actor_type() == BATTLE_ACTOR_TYPE_PET ? row.pet_max_targets() : row.max_targets());
+    const uint32_t count = row.target_team() == 3 ? 1u
+        : !IsPveMatch() && CarriesActionControl(row) ? std::min(tableCount, PvpActionControlTargetCap()) : tableCount;
     for (const auto& candidate : actors) {
         if (!ConfiguredTargetAllowed(actor, candidate, row)) continue;
         if (candidate.actor_id() == primaryId) targets.push_back(primaryId);
@@ -293,7 +330,8 @@ double TurnBattleEngine::ConfiguredValue(const BattleActorState& caster, const B
     case 7: basis = static_cast<double>(context.actualDamage); break;
     default: break;
     }
-    return supportrules::BaseValue(row.flat_value(), row.per_level(), caster.level(), basis, row.ratio(), context.rank);
+    return supportrules::BaseValue(row.flat_value(), row.per_level(), caster.level(), basis, row.ratio(), context.rank) *
+           PetPvpSkillValueFactor(caster, context.skillId);
 }
 void TurnBattleEngine::ExecuteConfiguredSkill(BattleActorState& actor, const BattleAction& action,
                                                const SkillTable& row, TurnResultS2C& result,
@@ -349,8 +387,18 @@ void TurnBattleEngine::ExecuteConfiguredSkill(BattleActorState& actor, const Bat
                                          seasonrules::kResonanceEventBreathHalfMana, saved, result);
             }
         }
-        if (const uint32_t effectiveCd = EffectiveConfiguredCooldownRounds(row); effectiveCd > 0) {
+        if (const uint32_t effectiveCd = WaterResonanceCooldown(actor, EffectiveConfiguredCooldownRounds(row));
+            effectiveCd > 0) {
             (*actor.mutable_skill_cooldown_rounds())[row.id()] = effectiveCd;
+            // 对人战行动控制共用冷却(第四轮):自己其余带行动控制的技能一起进入同样的冷却。
+            if (!IsPveMatch() && CarriesActionControl(row)) {
+                for (const auto skillId : actor.skill_table_ids()) {
+                    const auto* other = dataProvider->FindSkill(skillId);
+                    if (skillId == row.id() || other == nullptr || !CarriesActionControl(*other)) continue;
+                    auto& cooling = (*actor.mutable_skill_cooldown_rounds())[skillId];
+                    cooling = std::max(cooling, effectiveCd);
+                }
+            }
         }
         ++(*actor.mutable_ability_use_counts())[row.id()];
         if (row.health_cost_mode() > 0) {
@@ -362,6 +410,7 @@ void TurnBattleEngine::ExecuteConfiguredSkill(BattleActorState& actor, const Bat
             paid->set_damage_origin(static_cast<uint32_t>(BattleDamageOrigin::ResourceCost));
             paid->set_target_health_after(after);
             if (after == 0) HandleDeath(actor, actor.actor_id(), result);
+            TriggerClutchShield(actor);
         }
     }
     const int effectsBegin = result.events_size();
@@ -462,8 +511,9 @@ void TurnBattleEngine::ApplyConfiguredEffect(BattleActorState& caster, BattleAct
     if (HasConfiguredState(receiver, BattleStateKind::Freeze) && hostile) return;
     double value = ConfiguredValue(caster, receiver, row, context);
     if (context.scale != 1.0) value *= context.scale;
-    // 按攻击等属性折算的持续伤害与直接伤害同量级,对人战同样乘 kPvpDamageScale;表里写死的固定值不乘。
-    if (op == BattleEffectOp::PeriodicDamage && row.value_basis() != 0 && !IsPveMatch()) value *= kPvpDamageScale;
+    // 按攻击等属性折算的持续伤害与直接伤害同量级,对人战同样乘 kPvpDamageScale 与本技能的对人伤害百分比;表里写死的固定值不乘。
+    if (op == BattleEffectOp::PeriodicDamage && row.value_basis() != 0 && !IsPveMatch())
+        value *= kPvpDamageScale * PvpSkillDamageFactor(context.skillId);
     if (op == BattleEffectOp::PeriodicDamage && row.state_kind() == static_cast<uint32_t>(BattleStateKind::Poison))
         value = supportrules::ApplyBonus(value, petcultivation::PoisonBonus(caster));
     // 持续治疗的覆盖强度与每跳快照采用同一完整施放方值，避免旧印因施法者加成不同被弱覆盖。
@@ -512,7 +562,8 @@ void TurnBattleEngine::ApplyConfiguredEffect(BattleActorState& caster, BattleAct
                 Whole(caster.magic_attack() * std::max(0.1, 1 + ConfiguredModifier(caster, BattleModifier::MagicAttack)));
             double amount = CalculateFinalDamage(caster, receiver,
                 dataProvider->GetSkillDamage(skill->id(), caster.level()), attack, skill->attack_multiplier(),
-                skill->damage_type(), critical) * classskill::DamageRankFactor(context.rank) * context.scale;
+                skill->damage_type(), critical) * classskill::DamageRankFactor(context.rank) * context.scale *
+                PvpSkillDamageFactor(skill->id());
             if (!row.required_tag().empty() && HasBuffTag(receiver, row.required_tag())) amount *= 1 + row.conditional_bonus();
             auto damageContext = context; damageContext.critical = critical;
             if (context.primaryFocusBonus && receiver.actor_id() == context.primaryTargetId) {
@@ -541,7 +592,8 @@ void TurnBattleEngine::ApplyConfiguredEffect(BattleActorState& caster, BattleAct
         case BattleEffectOp::RestoreMana: case BattleEffectOp::DrainMana: {
             const uint64_t before = receiver.attributes().mana();
             const uint64_t delta = op == BattleEffectOp::DrainMana ? std::min(before, Whole(value)) :
-                std::min(receiver.max_mana() > before ? receiver.max_mana() - before : 0, Whole(value));
+                std::min(receiver.max_mana() > before ? receiver.max_mana() - before : 0,
+                         WaterResonanceManaRegen(receiver, Whole(value)));
             receiver.mutable_attributes()->set_mana(op == BattleEffectOp::DrainMana ? before - delta : before + delta);
             auto* changed = AppendEvent(result, BATTLE_EVENT_MANA, caster.actor_id(), receiver.actor_id());
             changed->set_value(delta); changed->set_target_mana_after(receiver.attributes().mana());
@@ -682,7 +734,12 @@ void TurnBattleEngine::ApplyConfiguredEffect(BattleActorState& caster, BattleAct
         }
         return;
     }
-    if (IsImmuneToBuff(receiver, row)) return;
+    const bool hostileActionControl = hostile && op == BattleEffectOp::Control && row.state_kind() >= 1 && row.state_kind() <= 6;
+    const bool extendControlBoon = hostileActionControl && HasExtendControlBoon(caster, receiver);
+    if (IsImmuneToBuff(receiver, row)) {
+        if (extendControlBoon) MarkVulnerableByFailedControl(receiver);
+        return;
+    }
     const uint32_t key = row.stack_key() == 0 ? row.id() : row.stack_key();
     const uint64_t strength = op == BattleEffectOp::Modifier || op == BattleEffectOp::GrowingAura
         ? Whole(std::abs(row.ratio()) * 1000000) : Whole(value);
@@ -695,25 +752,35 @@ void TurnBattleEngine::ApplyConfiguredEffect(BattleActorState& caster, BattleAct
         if (row.refresh_policy() != 0 && strength < oldStrength) return;
         existingId = entry.buff_id(); break;
     }
+    // 控制没挂上（递减到免疫、被清心挡下、掷骰失败）都算一次控制尝试，收尾相同。
+    const auto finishFailedControl = [&] {
+        if (extendControlBoon) MarkVulnerableByFailedControl(receiver);
+        TriggerConfiguredBuffs(receiver, caster, BattleTrigger::AfterControlAttempt, 0, context, result);
+    };
     // 覆盖拒绝与免疫均不进入概率阶段，不生成回响、不消耗清心。
-    const bool hostileActionControl = hostile && op == BattleEffectOp::Control && row.state_kind() >= 1 && row.state_kind() <= 6;
     if (hostileActionControl) {
-        if (IsControlBannedByCustomDuel()) {
+        // 选技能时已拦一道；被动触发的控制不经过选技能，切磋禁控与誓约禁控都要在这里再判。
+        if (IsControlBannedForActor(caster)) {
             auto* resisted = AppendEvent(result, BATTLE_EVENT_RESIST, caster.actor_id(), receiver.actor_id());
             resisted->set_buff_table_id(buffId);
             return;
         }
+        // 控制递减到免疫(窗口内第 4 次起):不掷骰、不消耗清心与抗控法宝、不生成回响;仍算一次控制尝试。
+        if (ControlDiminishFactor(receiver) <= 0.0) {
+            auto* resisted = AppendEvent(result, BATTLE_EVENT_RESIST, caster.actor_id(), receiver.actor_id());
+            resisted->set_buff_table_id(buffId);
+            finishFailedControl();
+            return;
+        }
         if (TryConsumeControlImmunity(caster, receiver, row, result)) {
-            TriggerConfiguredBuffs(receiver, caster, BattleTrigger::AfterControlAttempt, 0, context, result);
+            finishFailedControl();
             return;
         }
     }
     if (hostile && row.state_kind() >= 1 && row.state_kind() <= 7 &&
         (op == BattleEffectOp::Control || op == BattleEffectOp::PeriodicDamage)) {
         if (!EquipmentControlRoll(caster, receiver, row, context, result)) {
-            if (hostileActionControl) {
-                TriggerConfiguredBuffs(receiver, caster, BattleTrigger::AfterControlAttempt, 0, context, result);
-            }
+            if (hostileActionControl) finishFailedControl();
             return;
         }
     } else if (hostile && row.application_chance() > 0 && row.application_chance() < 1 && Rand01() >= row.application_chance()) {
@@ -721,6 +788,8 @@ void TurnBattleEngine::ApplyConfiguredEffect(BattleActorState& caster, BattleAct
         resisted->set_buff_table_id(buffId); return;
     }
     if (hostileActionControl) {
+        RecordControlLanded(receiver);
+        RecordEffectiveContribution(caster);
         TriggerConfiguredBuffs(receiver, caster, BattleTrigger::AfterControlAttempt, 0, context, result);
     }
     uint32_t extensions = 0;
@@ -734,6 +803,7 @@ void TurnBattleEngine::ApplyConfiguredEffect(BattleActorState& caster, BattleAct
     added->set_snapshot_value(strength); added->set_remaining_capacity(Whole(value));
     added->set_remaining_hits(row.hit_limit()); added->set_remaining_ticks(row.tick_count());
     uint32_t appliedRemainRounds = row.duration_rounds();
+    if (extendControlBoon && appliedRemainRounds > 0u) ++appliedRemainRounds;
     uint32_t mysticResonanceExtendedRounds = 0u;
     if (hostile && op == BattleEffectOp::Modifier && appliedRemainRounds > 0u &&
         context.origin == BattleDamageOrigin::Direct &&
@@ -774,6 +844,7 @@ void TurnBattleEngine::ApplyConfiguredEffect(BattleActorState& caster, BattleAct
             activeNextRoundBoostExtra = AddSafe(activeNextRoundBoostExtra, nextRoundShieldGain);
         }
         CommitEquipmentShield(caster, receiver.actor_id(), shieldArtifacts, seasonSealShieldGain, context.skillId, result);
+        MarkHealShieldEmpowered(receiver);
     }
     if (mysticResonanceExtendedRounds > 0u) {
         EmitSeasonResonanceEvent(caster, receiver.actor_id(),
@@ -917,6 +988,14 @@ uint64_t TurnBattleEngine::ResolveConfiguredDamage(BattleActorState& source, Bat
     if (EscalationStacks() > 0 && context.origin != BattleDamageOrigin::Redirect && context.origin != BattleDamageOrigin::ResourceCost) {
         damage *= static_cast<double>(EscalationDamagePct()) / 100.0;
     }
+    // 奇策 641「镇岳倍反」:己方弹回的伤害翻倍,被弹的一方挂 2 回合破甲。装备反震与技能反震都从这里过。
+    if (context.origin == BattleDamageOrigin::Reflect && source.team_index() == 0 &&
+        HasRealmBoon(wuxing::kBoonEarthDoubleReflect)) {
+        damage *= 2.0;
+        boonRuntime.armorBrokenUntilRound[target.actor_id()] = roundIndex + 2u;
+    }
+    const uint64_t shieldCapacityBefore = ShieldTotalsOf(target).capacity;
+    const uint64_t barrierBefore = bossBarrierShield;
     uint64_t remaining = combatdamage::DamageToHealth(damage, UINT64_MAX);
     const bool isPrimaryTarget = context.primaryTargetId == 0 || target.actor_id() == context.primaryTargetId;
     bool splashReduced = false;
@@ -925,6 +1004,7 @@ uint64_t TurnBattleEngine::ResolveConfiguredDamage(BattleActorState& source, Bat
         result, context.isMultiTargetSkill, isPrimaryTarget, &splashReduced,
         context.isPreparedCast || context.origin == BattleDamageOrigin::Periodic,
         context.origin == BattleDamageOrigin::Pursuit);
+    const uint64_t barrierAbsorbed = barrierBefore - bossBarrierShield;  // 灵障自带事件与贡献,不进 DAMAGE 的 absorbed
     uint64_t absorbed = 0;
     std::vector<std::pair<uint32_t, uint64_t>> defenses;
     if (direct) for (const auto& entry : target.buffs()) {
@@ -940,6 +1020,11 @@ uint64_t TurnBattleEngine::ResolveConfiguredDamage(BattleActorState& source, Bat
         if (row != nullptr && row->battle_op() == static_cast<uint32_t>(BattleEffectOp::Shield) && row->hit_limit() == 0)
             originalShields.push_back(id);
     }
+    // 护盾、法力护盾挡下伤害时，给盾的人算有效贡献（PVP 负平局保底奖励按它判，定义见 core-gameplay-loop.md）。
+    const auto recordShieldContribution = [&](uint64_t shieldCasterId, uint64_t cover) {
+        const auto* shieldCaster = cover > 0 ? FindActor(shieldCasterId) : nullptr;
+        if (shieldCaster != nullptr) RecordEffectiveContribution(*shieldCaster);
+    };
     uint64_t shieldDamage = remaining;
     // 先完成分担，再进入本人吸收链；法宝破盾基数锁定在这两个阶段之间。
     for (uint32_t defensePhase = 0; defensePhase < 2; ++defensePhase) {
@@ -973,12 +1058,14 @@ uint64_t TurnBattleEngine::ResolveConfiguredDamage(BattleActorState& source, Bat
                 Whole(target.attributes().mana() / conversion));
             const uint64_t cost = std::min(target.attributes().mana(), classskill::CeilRatio(cover, conversion));
             target.mutable_attributes()->set_mana(target.attributes().mana() - cost); remaining -= cover; absorbed += cover;
+            recordShieldContribution(saved.caster_id(), cover);
             auto* mana = AppendEvent(result, BATTLE_EVENT_MANA, target.actor_id(), target.actor_id());
             mana->set_value(cost); mana->set_mana_delta(-static_cast<int64_t>(std::min<uint64_t>(cost, INT64_MAX)));
             mana->set_target_mana_after(target.attributes().mana());
         } else if (op == BattleEffectOp::Shield) {
             const uint64_t cover = std::min(remaining, saved.remaining_capacity());
             remaining -= cover; absorbed += cover;
+            recordShieldContribution(saved.caster_id(), cover);
             target.mutable_buffs(index)->set_remaining_capacity(saved.remaining_capacity() - cover);
             if (saved.remaining_hits() > 0) target.mutable_buffs(index)->set_remaining_hits(saved.remaining_hits() - 1);
             auto* shield = AppendEvent(result, BATTLE_EVENT_SHIELD, saved.caster_id(), target.actor_id());
@@ -1017,6 +1104,8 @@ uint64_t TurnBattleEngine::ResolveConfiguredDamage(BattleActorState& source, Bat
         }
         for (const auto id : sleeping) RemoveConfiguredBuff(target, id, result);
     }
+    // 倒下会清掉剩下的护盾,那不算被打碎:先按倒下前的样子记,活着的再把法宝破盾算进去。
+    uint64_t shieldCapacityAfter = ShieldTotalsOf(target).capacity;
     if (target.attributes().health() == 0) HandleDeath(target, source.actor_id(), result);
     if (AddSafe(dealt, absorbed) > 0 &&
         (context.origin == BattleDamageOrigin::Direct || context.origin == BattleDamageOrigin::Pursuit) &&
@@ -1024,11 +1113,15 @@ uint64_t TurnBattleEngine::ResolveConfiguredDamage(BattleActorState& source, Bat
         IncrementHitVulnerability(target);
     }
     EquipmentBreakShields(source, target, shieldDamage, damageType, context, originalShields, result);
+    if (!target.is_dead()) shieldCapacityAfter = ShieldTotalsOf(target).capacity;
+    const uint64_t brokenShieldCapacity = shieldCapacityBefore > shieldCapacityAfter ? shieldCapacityBefore - shieldCapacityAfter : 0;
+    TriggerClutchShield(target);
+    ApplyShieldShatterBlast(source, target, brokenShieldCapacity, result);
     EffectContext triggered = context; triggered.actualDamage = dealt;
-    if ((dealt > 0 || absorbed > 0) && context.origin == BattleDamageOrigin::Direct && hitKind != BATTLE_HIT_COUNTER) {
-        const bool broke = absorbed > 0 && !HasAnyActiveShield(target);
+    const uint64_t shieldAbsorbed = AddSafe(absorbed, barrierAbsorbed);
+    if (AddSafe(dealt, shieldAbsorbed) > 0 && context.origin == BattleDamageOrigin::Direct && hitKind != BATTLE_HIT_COUNTER) {
         ApplyWuxingPostDirectHitEffects(source, target, dealt, context.critical, result,
-                                        absorbed, broke, absorbed, context.skillId, context.isMultiTargetSkill);
+                                        shieldAbsorbed, brokenShieldCapacity, context.skillId, context.isMultiTargetSkill);
     }
     if (dealt > 0 && context.origin == BattleDamageOrigin::Periodic && target.team_index() == 1) {
         ApplyWuxingPeriodicSpread(source.actor_id(), target, dealt, result);
@@ -1095,7 +1188,8 @@ void TurnBattleEngine::TriggerConfiguredBuffs(BattleActorState& owner, BattleAct
                 bool critical = false;
                 const double base = incoming == nullptr ? kBasicAttackBaseDamage : dataProvider->GetSkillDamage(incoming->id(), owner.level());
                 const uint64_t attack = damageType == combatdamage::kPhysicalDamage ? EffectivePhysicalAttack(owner) : EffectiveMagicAttack(owner);
-                const double amount = CalculateFinalDamage(owner, other, base, attack, incoming == nullptr ? 1 : incoming->attack_multiplier(), damageType, critical);
+                const double amount = CalculateFinalDamage(owner, other, base, attack, incoming == nullptr ? 1 : incoming->attack_multiplier(), damageType, critical) *
+                    (incoming == nullptr ? 1.0 : PvpSkillDamageFactor(incoming->id()));
                 mirror.critical = critical;
                 ResolveConfiguredDamage(owner, other, amount * (row.ratio() > 0 ? row.ratio() : 1), damageType, mirror, result, BATTLE_HIT_MIRROR);
             }
@@ -1138,7 +1232,8 @@ void TurnBattleEngine::TriggerConfiguredBuffs(BattleActorState& owner, BattleAct
             const uint64_t amount = Whole(ConfiguredValue(owner, recipient, row, triggered));
             const uint64_t before = recipient.attributes().mana();
             const uint64_t delta = op == BattleEffectOp::DrainMana ? std::min(before, amount) :
-                std::min(recipient.max_mana() > before ? recipient.max_mana() - before : 0, amount);
+                std::min(recipient.max_mana() > before ? recipient.max_mana() - before : 0,
+                         WaterResonanceManaRegen(recipient, amount));
             recipient.mutable_attributes()->set_mana(op == BattleEffectOp::DrainMana ? before - delta : before + delta);
             auto* event = AppendEvent(result, BATTLE_EVENT_MANA, owner.actor_id(), recipient.actor_id());
             event->set_value(delta); event->set_target_mana_after(recipient.attributes().mana());
@@ -1403,6 +1498,27 @@ bool TurnBattleEngine::TryConsumeControlImmunity(BattleActorState& caster, Battl
         return true;
     }
     return false;
+}
+
+double TurnBattleEngine::ControlDiminishFactor(const BattleActorState& target) const {
+    const auto it = controlDiminishByTarget.find(target.actor_id());
+    if (it == controlDiminishByTarget.end() || it->second.landedCount == 0 ||
+        roundIndex - it->second.lastLandedRound >= kControlDiminishResetRounds) {
+        return kControlDiminishFactors.front();
+    }
+    return kControlDiminishFactors[std::min<size_t>(it->second.landedCount, kControlDiminishFactors.size() - 1)];
+}
+
+void TurnBattleEngine::RecordControlLanded(const BattleActorState& target) {
+    if (target.actor_type() == BATTLE_ACTOR_TYPE_MONSTER) {
+        return; // 怪物不吃递减:不记次数,ControlDiminishFactor 查不到就按 1 算
+    }
+    auto& state = controlDiminishByTarget[target.actor_id()];
+    if (roundIndex - state.lastLandedRound >= kControlDiminishResetRounds) {
+        state.landedCount = 0;
+    }
+    ++state.landedCount;
+    state.lastLandedRound = roundIndex;
 }
 
 void TurnBattleEngine::IncrementHitVulnerability(BattleActorState& target) {

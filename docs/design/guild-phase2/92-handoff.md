@@ -858,7 +858,7 @@ xlsx 脚本 5 条(1 major:发号机制的注释写错;4 minor:幂等判定、核
 > **2026-09-28 落码修正(B6a-srv)**:第 1 条的表间全序末尾追加 **P**(`guild_activity_progress`),现为
 > `G < S < M < A < Q < O < C < P`;B6b 的 `guild_trial_battle` 与 `guild_trial_reward_owed` 再依次接在 P 之后(`tables.go` 的 `Tables()` 注释)。
 > "登记过的例外"新增一条:**P 只在持有同帮 G 行锁时写,因此豁免第 6 条"多 key 写之前先完整主键点锁"**。
-> 豁免的是这两处写法:点灯 / 团圆先 upsert P、再按主键点锁读回;解散先普通读候选、再按主键升序逐行点删。两处写之前都没有单独的主键点锁。
+> 豁免的是这两处写法:点灯 / 团圆先 upsert P、再按主键点锁读回;解散(2026-12-22 起还有清旧期,见本节末尾)先普通读候选、再按主键升序逐行点删。两处写之前都没有单独的主键点锁。
 > P 是 TiDB 非聚簇主键表,一次写要锁 {行 key, PRIMARY key} 两个 key。
 > - **为什么能豁免**:P 的每个锁定者和写者,第一把锁都是同一 guild_id 的 G 行 `FOR UPDATE`,所以同一帮的 P 行任何时刻只有一个持锁者在推进。
 >   TiDB 在语句末尾并行锁那两个 key 时没有第二个竞争者,不会各持一半互等。MySQL READ COMMITTED 下,upsert 命中已有行只在聚簇主键上加
@@ -867,8 +867,8 @@ xlsx 脚本 5 条(1 major:发号机制的注释写错;4 minor:幂等判定、核
 >   ① 只在已持有该帮 G 行锁(FOR UPDATE)的事务里锁或写 P。捐献、兑换只普通读 G,**不得**碰 P。
 >   ② 锁定语句只做完整主键 `(guild_id, activity_id, period_key)` 等值点操作,不写 `DELETE … WHERE guild_id = ?` 这类前缀范围删。
 >   ③ 读路径(`GetGuildActivities`、团圆预检)只用普通读。
->   ④ 将来不持 G 行锁的旧期清理(v1.1)**不享受豁免**:照计数行清理的做法,逐行 RC 短事务"主键点锁 → 带复核点删",
->   而且只删已不可能再被写的旧期行。
+>   ④ 旧期由写出新一期的那笔事务清(2026-12-22,见本节末尾),满足 ①。以后若另加不持 G 行锁的后台清理,**不享受豁免**:
+>   照计数行清理的做法,逐行 RC 短事务"主键点锁 → 带复核点删",而且只删已不可能再被写的旧期行。
 > - **风险**:`activity_repo_static_test.go`(不带 build tag,普通 `go test ./...` 必跑)的 `TestActivityLockOrderInSource` 按源码顺序钉住现有事务的语句次序,但钉不住"有人新增一条不先锁 G 的 P 写路径"。评审时要人工对照约束 ①。
 > - **出处**:`go/guild/internal/data/tables.go` 的 `Tables()` 注释;`activity_repo.go` 文件头的"取锁序列 / 为什么不成环",以及 `deleteGuildActivityProgress` 函数头。
 >   本条只登记现状,**没有改动任何事务的取锁顺序**。
@@ -945,6 +945,23 @@ xlsx 脚本 5 条(1 major:发号机制的注释写错;4 minor:幂等判定、核
 > 以及 `deleteGuildTrialBattles`、`ConvertOwedReward`、`trialCounterPeriodWritable` 的函数头。
 > 本条**没有改动任何既有事务的取锁顺序**:解散只是在删 P 与删 G 之间插入一步,其余都是新增的事务。
 
+> **2026-12-22 修正(写出新一期时顺手清 P 的旧期)**:P 原来只增不减,正式环境历练每天一行,最多每天 3 行。
+> - **问题**:解散要逐行删 P,往返数随帮会存在的天数涨。老帮会会超出解散的 2.5 秒;删角收尾走同一段,只有 2 秒。
+>   整个事务回滚后重试还是一样多,帮会就解散不掉。T 当初正是因为这个只删在途行(上面 B6b 第 (3) 点),P 漏了。
+> - **做法**:点灯 / 团圆和历练结算 upsert P 时,如果插出了新行(这一期的第一笔),就在同一笔事务里清同一帮、同一活动的旧期:
+>   普通读候选,主键升序逐行点删,一次最多 10 行,剩下的下一期接着清(`upsertActivityProgress`、`deleteExpiredActivityProgress`)。
+>   P 只在开新一期时变多,所以清理挂在这里就够;每个活动至多留十来行,解散照旧逐行点删。活动下架后不再有新一期,最后那几行留到解散,不会再变多。
+> - **清哪些**:期键比正在写的小,而且 8 天没人写过(`updated_ms` 早于 `minCounterCleanupAge`)。
+>   - 不能只看日期:有档期的灯会 / 团圆整个档期都用开始那天的键,进行中的那一期键可能很老,删了资金会再发一次。
+>   - 8 天不能改短:迟到的历练结算还会写开战那天的行,最晚能晚到约 8 天(`trialCounterPeriodWritable`)。清早了,那天的胜场从 0 重数,资金多发。
+>     `TestTrialCounterPeriodWritable` 钉着这个关系。
+> - **为什么不会死锁**:两个写入点都已持有同帮的 G(约束 ①),这些行没有第二个竞争者。P 仍在 C 之后、T 之前,取锁顺序没有变。
+> - **被否决的做法**:
+>   - 后台任务按 `period_key` 扫:要给它建索引,而新写的期键都挤在索引末尾,又是一个热点;不持 G 的清理还得另外处理与写者的互锁。
+>   - 解散时一条语句删一批:行数还是一直涨;表很小时 MySQL 可能改走全表扫描,两帮同时解散会互等。
+>   - 只加长解散的预算:行数还在涨,迟早又超。
+> - 未编译、未运行。语句形状由 `TestActivityStatementsShape` 守着,真库用例见 `docs/design/account-deletion.md` §6.1 的「用例」。
+
 ### 12.3 本批未提交的文件(死锁修复,`9cef7b2ec` 之后)
 
 修改 14:`go/guild/guild.go`;`internal/data/` 的 `asset_store.go`、`economy_repo.go`、`guild_manage_repo.go`、`guild_repo.go`、`economy_repo_test.go`、`economy_lock_plan_mysql_test.go`、`guild_manage_repo_test.go`、`guild_repo_test.go`、`rank_zone_integration_test.go`;`internal/logic/` 的 `guild_logic.go`、`guild_manage_logic.go`、`economy_logic_test.go`、`economy_flow_integration_test.go`。
@@ -965,7 +982,7 @@ xlsx 脚本 5 条(1 major:发号机制的注释写错;4 minor:幂等判定、核
 | 解散 | G → 闸门 → S(全员↑) → M(全员↑) → 删 M → A↑ → O↑ → P↑ 逐行点删 → 删 G |
 | 任免 / 转让 / 公告 / 升级 / 积分 | G → [M↑] → UPDATE |
 | 捐献 / 兑换预留 | G 普通读 → M(G,p) → [缺行插 Q] → Q FOR UPDATE → 插 O → C(IODKU) |
-| 点灯 / 团圆(B6a,2026-09-28 追加) | G FOR UPDATE → 闸门 → M(G,p) 点锁 → [缺行插 Q] → Q(p,GUILD_CREDIT) FOR UPDATE(有物品奖励由 AllocateSeq 锁,否则守卫点锁)→ [插 O] → C(带上限 IODKU) → P(G,活动,期键) IODKU → P 点锁读回 → 再写已持有的 G.funds / P 锁存 / M 帮贡 |
+| 点灯 / 团圆(B6a,2026-09-28 追加) | G FOR UPDATE → 闸门 → M(G,p) 点锁 → [缺行插 Q] → Q(p,GUILD_CREDIT) FOR UPDATE(有物品奖励由 AllocateSeq 锁,否则守卫点锁)→ [插 O] → C(带上限 IODKU) → P(G,活动,期键) IODKU → [新开一期时:同活动旧期 P↑ 逐行点删] → P 点锁读回 → 再写已持有的 G.funds / P 锁存 / M 帮贡 |
 | 终结 / 人工终结 | 捐献 APPLIED:G → M → O 点锁 → CAS;被拒 / 中止:[M] → Q → O 点锁 → CAS → 退 C |
 | 重排 / 毒行 | 事务:O 点锁 → 带 lease_token 复核的 UPDATE |
 | Claim | autocommit,只改无索引列 |
@@ -980,7 +997,7 @@ xlsx 脚本 5 条(1 major:发号机制的注释写错;4 minor:幂等判定、核
 >      活动计数行归 GUILD_CREDIT 流,也就是活动发奖走的那条流。
 >    - 团圆在未锁存且人数不达标时回 `ErrActivityThresholdNotReached`,整体回滚,进度行也不留。
 >    - P 之后对 G / M 的写,是本事务对已持有行的再写,不算新的取锁位置。
-> 2. **解散一行**在 `O↑` 与 `删 G` 之间插入 `P↑ 逐行点删`(`DisbandGuild` 调 `deleteGuildActivityProgress`,做法是普通读候选、再按主键升序逐行点删)。
+> 2. **解散一行**在 `O↑` 与 `删 G` 之间插入删 P(`deleteGuildActivityProgress`,做法是普通读候选、再按主键升序逐行点删)。
 >    这一步必须排在提前截止之后。如果排到删申请或提前截止之前,就成了持着 P 回头取 A / O。
 > 
 > 上面"收敛检查"的结论出自 09-21,**不覆盖 P**。P 相关事务不成环的论证目前只有 `activity_repo.go` 文件头的静态推演(逐条对照 §12.2)。
@@ -1076,7 +1093,7 @@ xlsx 脚本 5 条(1 major:发号机制的注释写错;4 minor:幂等判定、核
 
 ### 12.8 运维要点
 
-- **assetopfix**:`assetopfix -f etc/guild.yaml list [-min-age-min 60] [-limit 50]`;`assetopfix -f etc/guild.yaml resolve -op <id> -as applied|aborted -operator <名字> -reason <依据> -confirm <id> -txlog-checked [-force]`。前置:PENDING、创建早于 30 分钟、`last_outcome=0 且 attempts≥10`(`-force` 只跳这一条)。**last_outcome=0 也包括传输失败 / 超时**:动手前先确认 scene 可达、Loki 里循环仍在报 `[AssetOp] scene 回 UNKNOWN,不终结 op_id=<id>`。退出码 0 成功 / 1 出错 / 2 前置不满足 / 3 已非 PENDING。审计行 `[AssetOpManual] …` 为 ERROR 级。
+- **assetopfix**:`assetopfix -f etc/guild.yaml list [-min-age-min 60] [-limit 50]`;`assetopfix -f etc/guild.yaml resolve -op <id> -as applied|aborted -operator <名字> -reason <依据> -confirm <id> -txlog-checked [-force]`。前置:PENDING、创建早于 30 分钟、`last_outcome=0 且 attempts≥10`(`-force` 只跳这一条)。**last_outcome=0 也包括传输失败 / 超时**:动手前先确认 scene 可达、Loki 里循环仍在报 `[AssetOp] Scene returned UNKNOWN; not finalizing op_id=<id>`。退出码 0 成功 / 1 出错 / 2 前置不满足 / 3 已非 PENDING。审计行 `[AssetOpManual] …` 为 ERROR 级。
 - **告警**(建议,BK8s 落规则):`increase(assetop_unknown_total{service="guild"}[10m]) > 0`;`assetop_pending_oldest_age_seconds{service="guild",stream="2"} > 86400`;`increase(assetop_partial_total{service="guild"}[1h]) > 0`(部分发放需人工补偿);`increase(guild_tx_deadlock_total[10m]) > 0`(本批的验收指标:应恒为 0);`guild_cache_invalidate_failed_total`、`guild_asset_orphan_total` 持续上升。
 - **密钥**:只从环境变量 `MMORPG_ASSET_OP_SECRET_GUILD` 读(≥32 字节,缺失 / 过短且 `AssetOp.Enabled=true` 即拒启);本机由 `go_services.ps1` / `start_game.ps1` 从 `run/secrets/assetop-dev.env` 注入。
 - **门禁**:共享 / 预发环境开启 `AssetOp.Enabled` 前满足 08 §8.3 六条。

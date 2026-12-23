@@ -64,10 +64,7 @@ func (s *Store) ApplyJianghuDuelBattleResult(
 	capB := ctxDuel.GetTargetCaptainId()
 	revA := ownerRevs[capA]
 	revB := ownerRevs[capB]
-	finishedMs := event.GetFinishedAtMs()
-	if finishedMs == 0 {
-		finishedMs = uint64(event.GetBattleId())
-	}
+	finishedMs := event.GetFinishedAtMs() // 终局提交不收没带结束时刻的结果(completion.go)
 
 	tx, err := s.DB.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelReadCommitted})
 	if err != nil {
@@ -118,15 +115,15 @@ func (s *Store) ApplyJianghuDuelBattleResult(
 			return summary, false, err
 		}
 
-		// 2. 读取/锁定并更新恩怨聚合行。
+		// 2. 读取/锁定并更新恩怨聚合行。头一次交手先插上再锁:下面按读到的数写绝对值,没锁住的话同时入账的两局会互相盖掉。
 		var wins, losses, draws, winStreak, loseStreak uint32
-		err = tx.QueryRowContext(ctx,
+		if err = lockRowTx(ctx, tx,
 			`SELECT wins,losses,draws,win_streak,lose_streak
 			 FROM match_grudge_relation
 			 WHERE player_id=? AND owner_revision=? AND peer_player_id=? FOR UPDATE`,
-			side.playerID, side.ownerRev, side.peerID,
-		).Scan(&wins, &losses, &draws, &winStreak, &loseStreak)
-		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			`INSERT INTO match_grudge_relation(player_id,owner_revision,peer_player_id,peer_name) VALUES(?,?,?,'')
+			 ON DUPLICATE KEY UPDATE player_id=player_id`,
+			[]any{side.playerID, side.ownerRev, side.peerID}, &wins, &losses, &draws, &winStreak, &loseStreak); err != nil {
 			return summary, false, err
 		}
 		prevWinStreak := winStreak

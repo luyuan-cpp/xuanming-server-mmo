@@ -128,8 +128,8 @@ constexpr AssetOpStreamRule kAssetOpStreamRules[] = {
 	{ASSET_OP_STREAM_GUILD_DEBIT, AssetOpDirection::kDebit, 3,
 	 {TX_GUILD_DONATE, TX_GUILD_BOUNTY_ESCROW, TX_GUILD_EMBLEM_UNLOCK, TX_UNKNOWN, TX_UNKNOWN, TX_UNKNOWN}},
 	// TX_GUILD_BOUNTY_REFUND:追杀令本金退还发布人(到期、撕单),退回本人托管的银两,不判获取封禁(GainBlockService::CountsAsGain)。
-	// TX_GUILD_EMBLEM_REFUND:帮徽买断扣款到账时帮会已解散 / 徽记编号无效,原额退回下单人的灵石,同样不判获取封禁;
-	// 只许单币种包(应用闸门里紧跟 GUILD_DEBIT 单币种契约的那道包校验,fair-monetization-v2-asset-seams.md §1.4)。
+	// TX_GUILD_EMBLEM_REFUND:帮徽买断扣款到账时帮会已解散 / 徽记编号无效,原额退回下单人的灵石,同样不判获取封禁。
+	// 这两种都只许单币种包(应用闸门里紧跟 GUILD_DEBIT 单币种契约的那道包校验,fair-monetization-v2-asset-seams.md §1.4、§1.7)。
 	{ASSET_OP_STREAM_GUILD_CREDIT, AssetOpDirection::kCredit, 6,
 	 {TX_GUILD_SHOP, TX_GUILD_ACTIVITY_REWARD, TX_GUILD_WAR_REWARD, TX_GUILD_BOUNTY_PAYOUT, TX_GUILD_BOUNTY_REFUND,
 	  TX_GUILD_EMBLEM_REFUND}},
@@ -1733,9 +1733,11 @@ void Decide(AssetOpRpc rpc, const ::AssetOpRequest& request, ::AssetOpResponse& 
 		RejectAndRecord(player, *ledgerComp, request, kAssetInvalidBundle, nowMs, response);
 		return;
 	}
-	// 帮徽买断退款只退原扣款包:恰好 1 条货币、不带任何物品与宝宝(与上面 GUILD_DEBIT 的单币种契约对称,
-	// fair-monetization-v2-asset-seams.md §1.4)。不判获取封禁的退款类交易只许退回本人付出过的东西,不能夹带别的。同样是纯包校验。
-	if (rpc == AssetOpRpc::kCredit && static_cast<TransactionType>(request.tx_type()) == TX_GUILD_EMBLEM_REFUND &&
+	// 帮会流上不判获取封禁的两种退款(帮徽买断退款、追杀令本金退还)退的都是当初经 GUILD_DEBIT 扣走的那一种货币:
+	// 恰好 1 条货币、不带任何物品与宝宝(与上面 GUILD_DEBIT 的单币种契约对称,fair-monetization-v2-asset-seams.md §1.4、§1.7)。
+	// 不判获取封禁的退款类交易只许退回本人付出过的东西,不能夹带别的。同样是纯包校验。
+	const auto txType = static_cast<TransactionType>(request.tx_type());
+	if (rpc == AssetOpRpc::kCredit && (txType == TX_GUILD_EMBLEM_REFUND || txType == TX_GUILD_BOUNTY_REFUND) &&
 		(request.bundle().currencies_size() != 1 || request.bundle().items_size() != 0 ||
 		 request.bundle().item_uuids_size() != 0 || request.bundle().item_instances_size() != 0 ||
 		 request.bundle().pet_id() != 0 || request.bundle().has_pet_instance()))

@@ -7,23 +7,23 @@ import "github.com/prometheus/client_golang/prometheus"
 var (
 	battleReportStoredTotal = prometheus.NewCounter(prometheus.CounterOpts{
 		Subsystem: subsystem, Name: "battle_report_stored_total",
-		Help: "终局事务里写入的战报正文行数(只算回放合格、存下来的局)。",
+		Help: "Battle report body rows written in the terminal outcome transaction (only battles whose replay passed the checks and was stored).",
 	})
 	battleReportDroppedTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Subsystem: subsystem, Name: "battle_report_dropped_total",
-		Help: "终局请求带了回放却没存下:invalid_envelope / too_large / not_requested。终局照常提交。",
+		Help: "Terminal outcome requests whose replay was not stored, by reason (invalid_envelope|too_large|not_requested). The terminal outcome still commits.",
 	}, []string{"reason"})
 	battleReportEvictedTotal = prometheus.NewCounter(prometheus.CounterOpts{
 		Subsystem: subsystem, Name: "battle_report_evicted_total",
-		Help: "超出每人保留条数、被新局挤出的列表行数。",
+		Help: "Battle report list rows pushed out by newer battles after exceeding the per-player retention count.",
 	})
 	battleReportReplayMismatchTotal = prometheus.NewCounter(prometheus.CounterOpts{
 		Subsystem: subsystem, Name: "battle_report_replay_mismatch_total",
-		Help: "终局重放时请求里的回放与库里那份摘要不同。正常应恒为 0,非 0 告警;库里那份不改,回执照常。",
+		Help: "Retried terminal outcome requests whose replay does not match the digest stored in the database. Should always be 0; alert when non-zero. The stored copy is kept and the receipt is returned as usual.",
 	})
 	battleReportGetTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Subsystem: subsystem, Name: "battle_report_get_total",
-		Help: "客户端战报查询:rpc = list / get;result = ok / not_found / no_session / error。",
+		Help: "Client battle report queries by rpc (list|get) and result (ok|not_found|no_session|error).",
 	}, []string{"rpc", "result"})
 )
 

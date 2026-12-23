@@ -875,21 +875,24 @@ func (s *RecallStore) CancelBatch(ctx context.Context, requestID uint64, operato
 
 // ListDue 见 assetop.Store:扫全部片的到期行,即不带分片条件的 ListDueOwned。重投循环绑了按片分工
 // (assetop.Loop.BindWorkOwner)之后不再调它。
-func (s *RecallStore) ListDue(ctx context.Context, nowMs uint64, limit int) ([]uint64, error) {
+func (s *RecallStore) ListDue(ctx context.Context, nowMs uint64, limit int) ([]assetop.OpKey, error) {
 	return s.ListDueOwned(ctx, nowMs, limit, workshard.Filter{})
 }
 
 // ListDueOwned 见 assetop.OwnedDueLister。两段读:新行优先,老行补缺口,按 op_id 去重。
 // owned 是本副本负责的片(片号 = player_id % 64,缺口清单第 25 条,docs/design/assetop-redelivery-sharding-20261110.md),
 // 两段都接在 WHERE 里、LIMIT 之前:别的副本的行再早到期也不占本副本的名额。零值不过滤。
-func (s *RecallStore) ListDueOwned(ctx context.Context, nowMs uint64, limit int, owned workshard.Filter) ([]uint64, error) {
+//
+// 回 assetop.OpKey(op_id 与 player_id)是接口的形状:帮会、交易、邮件的指令表按玩家哈希分区,主键是这两列。
+// gm_recall_op 不分区(docs/design/horizontal-scale-logical-db.md §8.7 的逐表结论),主键只有 op_id,Claim 只用 OpID。
+func (s *RecallStore) ListDueOwned(ctx context.Context, nowMs uint64, limit int, owned workshard.Filter) ([]assetop.OpKey, error) {
 	if limit <= 0 {
 		return nil, nil
 	}
 	seen := make(map[uint64]bool, limit)
-	ids := make([]uint64, 0, limit)
+	keys := make([]assetop.OpKey, 0, limit)
 	for _, comparison := range []string{"<", ">="} {
-		remaining := limit - len(ids)
+		remaining := limit - len(keys)
 		if remaining == 0 {
 			break
 		}
@@ -899,14 +902,14 @@ func (s *RecallStore) ListDueOwned(ctx context.Context, nowMs uint64, limit int,
 			return nil, err
 		}
 		for rows.Next() {
-			var id uint64
-			if err = rows.Scan(&id); err != nil {
+			var key assetop.OpKey
+			if err = rows.Scan(&key.OpID, &key.PlayerID); err != nil {
 				rows.Close()
 				return nil, err
 			}
-			if !seen[id] {
-				seen[id] = true
-				ids = append(ids, id)
+			if !seen[key.OpID] {
+				seen[key.OpID] = true
+				keys = append(keys, key)
 			}
 		}
 		err = rows.Err()
@@ -915,14 +918,14 @@ func (s *RecallStore) ListDueOwned(ctx context.Context, nowMs uint64, limit int,
 			return nil, err
 		}
 	}
-	return ids, nil
+	return keys, nil
 }
 
 // recallListDueQuery 拼一段到期扫描:comparison 只取 "<"(新行)或 ">="(老行);分片条件只来自 workshard.SQLFilter
 // (列名写死、片号只走绑定参数),不含外部输入,位置在 ORDER BY / LIMIT 之前。
 // 实参顺序与占位符一致:PENDING、now、now、FreshAttemptLimit、片号……、LIMIT。
 func recallListDueQuery(comparison string, owned workshard.Filter) string {
-	return "SELECT op_id FROM gm_recall_op WHERE status=? AND next_attempt_ms<=? AND lease_until_ms<? AND attempts " +
+	return "SELECT op_id,player_id FROM gm_recall_op WHERE status=? AND next_attempt_ms<=? AND lease_until_ms<? AND attempts " +
 		comparison + " ? AND " + owned.SQL() + " ORDER BY next_attempt_ms,op_id LIMIT ?"
 }
 
@@ -950,8 +953,9 @@ func scanRecallOp(row interface{ Scan(...any) error }, opID uint64) (RecallOpSta
 	return state, nil
 }
 
-// Claim 见 assetop.Store。
-func (s *RecallStore) Claim(ctx context.Context, opID, nowMs, leaseUntilMs, poisonUntilMs, token uint64) (assetop.Op, bool, error) {
+// Claim 见 assetop.Store。主键只有 op_id(本表不分区),key.PlayerID 用不上。
+func (s *RecallStore) Claim(ctx context.Context, key assetop.OpKey, nowMs, leaseUntilMs, poisonUntilMs, token uint64) (assetop.Op, bool, error) {
+	opID := key.OpID
 	res, err := s.db.ExecContext(ctx, "UPDATE gm_recall_op SET last_send_ms=GREATEST(last_send_ms,lease_until_ms),lease_until_ms=?,lease_token=? WHERE op_id=? AND status=? AND lease_until_ms<?",
 		leaseUntilMs, token, opID, recallStatusPending, nowMs)
 	if err != nil {
@@ -1072,10 +1076,11 @@ func (s *RecallStore) Finalize(ctx context.Context, op assetop.Op, status asseto
 	return finalized, err
 }
 
-// OldestPendingCreatedMs 见 assetop.PendingAgeReader。
+// OldestPendingCreatedMs 见 assetop.PendingAgeReader:只看最该先重投的 assetop.PendingAgeScanRows 行。
 func (s *RecallStore) OldestPendingCreatedMs(ctx context.Context, stream assetpb.AssetOpStream) (uint64, bool, error) {
 	var stamp sql.NullInt64
-	err := s.db.QueryRowContext(ctx, "SELECT MIN(created_ms) FROM gm_recall_op WHERE stream=? AND status=?", uint32(stream), recallStatusPending).Scan(&stamp)
+	err := s.db.QueryRowContext(ctx, "SELECT MIN(created_ms) FROM (SELECT stream,created_ms FROM gm_recall_op WHERE status=? ORDER BY next_attempt_ms,op_id LIMIT ?) AS head WHERE stream=?",
+		recallStatusPending, assetop.PendingAgeScanRows, uint32(stream)).Scan(&stamp)
 	return uint64(stamp.Int64), stamp.Valid, err
 }
 

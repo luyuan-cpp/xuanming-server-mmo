@@ -3075,7 +3075,7 @@ func (x *AccountRole) GetPrepareToken() uint64 {
 	return 0
 }
 
-// 删角两阶段的进行中记录。第 1 步写入,墓碑或放弃时删除;data_service 后台接着做超时的行。
+// 删角两阶段的进行中记录。第 1 步写入;放弃时删除,写了墓碑的要等名字释放、个人数据全部清完才删除。data_service 后台接着做没做完的行。
 type AccountRoleRemoval struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PlayerId      uint64                 `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
@@ -7197,7 +7197,7 @@ const file_proto_common_database_rollback_database_table_proto_rawDesc = "" +
 	"\x0ecorrelation_id\x18\r \x01(\x04R\rcorrelationId\x12\x14\n" +
 	"\x05extra\x18\x0e \x01(\tR\x05extra\x12\x17\n" +
 	"\azone_id\x18\x0f \x01(\rR\x06zoneId\x12\x14\n" +
-	"\x05shard\x18\x10 \x01(\rR\x05shard:\xcb\x01\x8a\x92\xf4\x01\x0ftransaction_log\x92\x92\xf4\x01\x05tx_idڒ\xf4\x01\xa7\x01from_player,timestamp_sec;to_player,timestamp_sec;item_config_id,shard,timestamp_sec;tx_type,shard,timestamp_sec;shard,timestamp_sec;item_uuid;to_player,correlation_id\"\x99\x03\n" +
+	"\x05shard\x18\x10 \x01(\rR\x05shard:\xcb\x01\x8a\x92\xf4\x01\x0ftransaction_log\x92\x92\xf4\x01\x05tx_idڒ\xf4\x01\xa7\x01from_player,timestamp_sec;to_player,timestamp_sec;item_config_id,shard,timestamp_sec;tx_type,shard,timestamp_sec;shard,timestamp_sec;item_uuid;to_player,correlation_id\"\xab\x03\n" +
 	"\x0fplayer_snapshot\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x17\n" +
@@ -7211,7 +7211,7 @@ const file_proto_common_database_rollback_database_table_proto_rawDesc = "" +
 	"\rsnapshot_guid\x18\t \x01(\x04R\fsnapshotGuid\x12\x16\n" +
 	"\x06source\x18\n" +
 	" \x01(\rR\x06source\x12\x14\n" +
-	"\x05shard\x18\v \x01(\rR\x05shard:a\x8a\x92\xf4\x01\x0fplayer_snapshot\x92\x92\xf4\x01\x02idڒ\xf4\x01Aplayer_id;snapshot_guid;zone_id,shard,created_at;shard,created_at\"\xf1\x03\n" +
+	"\x05shard\x18\v \x01(\rR\x05shard:s\x8a\x92\xf4\x01\x0fplayer_snapshot\x92\x92\xf4\x01\x02idڒ\xf4\x01Splayer_id,source,created_at;snapshot_guid;zone_id,shard,created_at;shard,created_at\"\xf1\x03\n" +
 	"\x12rollback_audit_log\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x17\n" +

@@ -27,6 +27,7 @@ import (
 	"shared/dbplacement"
 	"shared/drainproof"
 	"shared/dsclient"
+	"shared/etcdwatch"
 	"shared/idsegment"
 	"shared/kafkacmd"
 	"shared/kafkautil"
@@ -149,10 +150,10 @@ func NewServiceContextWithAdmission(c config.Config, writer authoritysql.WriterC
 	if len(writer.InstanceID()) != 16 || len(writer.WriterKey()) != 16 || root == nil || relay == nil || root == relay {
 		panic("friend SQL boot or SOURCE/RELAY wiring missing, or roles reused")
 	}
-	etcdCli, err := clientv3.New(clientv3.Config{
+	etcdCli, err := clientv3.New(etcdwatch.WithFailover(clientv3.Config{
 		Endpoints:   c.Etcd.Hosts,
 		DialTimeout: etcdDialTimeout,
-	})
+	}))
 	if err != nil {
 		panic("friend: failed to create etcd client: " + err.Error())
 	}

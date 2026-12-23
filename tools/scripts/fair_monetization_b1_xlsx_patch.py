@@ -34,6 +34,7 @@ try:
     )
 except ImportError as exc:  # pragma: no cover
     sys.exit(f"cannot load dependencies ({exc}): run  pip install pyyaml openpyxl  first")
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 
 # ── 1. SpiritShopGoods 新增 203（3409 解封剥离符）与 204（3410 流派副套继承符）──
@@ -342,6 +343,7 @@ def _ensure_columns_and_rows(
     col_comments = {f.name: (f.comment or None) for f in layout}
     col_idx_by_name = {name: i + 1 for i, name in enumerate(col_names)}
 
+    loaded_digest = file_digest(xlsx_path)
     wb = openpyxl.load_workbook(xlsx_path)
     ws = only_sheet(wb, xlsx_path, sheet)
     before = sheet_matrix(ws)
@@ -414,7 +416,7 @@ def _ensure_columns_and_rows(
     print(f"Will patch {rel(xlsx_path)}: {len(patches)} cell edits")
     if dry_run:
         return
-    apply_patches_and_verify(xlsx_path, sheet, wb, ws, before, patches, bind_schema=True)
+    apply_patches_and_verify(xlsx_path, sheet, wb, ws, before, patches, bind_schema=True, loaded_digest=loaded_digest)
     print(f"[DONE] {rel(xlsx_path)}")
 
 
@@ -473,6 +475,7 @@ def _tip_group_insert_row(ws, group_prefix: str) -> int:
 
 
 def cmd_tip_codes(dry_run: bool) -> None:
+    loaded_digest = file_digest(TIP_XLSX)
     wb = openpyxl.load_workbook(TIP_XLSX)
     ws = wb.active
     header = [str(ws.cell(1, c).value or "").strip().lower() for c in range(1, ws.max_column + 1)]
@@ -512,7 +515,7 @@ def cmd_tip_codes(dry_run: bool) -> None:
             ws.cell(r, 2, text)
             if is_fault:
                 ws.cell(r, fault_col, 1)
-    wb.save(TIP_XLSX)
+    save_unless_changed(wb, TIP_XLSX, loaded_digest)
 
     check = openpyxl.load_workbook(TIP_XLSX).active
     after = _tip_names_by_row(check)
@@ -550,6 +553,7 @@ def cmd_message_limiter(dry_run: bool) -> None:
             fail(f"{name} not found in {rel(MESSAGE_ID_TXT)}; run dev.bat gen first")
         targets.append((msg_ids[name], max_req, window, tip))
 
+    loaded_digest = file_digest(MESSAGE_LIMITER_XLSX)
     wb = openpyxl.load_workbook(MESSAGE_LIMITER_XLSX)
     ws = only_sheet(wb, MESSAGE_LIMITER_XLSX)
     before = sheet_matrix(ws)
@@ -583,7 +587,8 @@ def cmd_message_limiter(dry_run: bool) -> None:
     if dry_run:
         print("[dry-run] No files written.")
         return
-    apply_patches_and_verify(MESSAGE_LIMITER_XLSX, "MessageLimiter", wb, ws, before, patches, bind_schema=True)
+    apply_patches_and_verify(MESSAGE_LIMITER_XLSX, "MessageLimiter", wb, ws, before, patches, bind_schema=True,
+                             loaded_digest=loaded_digest)
     print(f"[DONE] Updated {rel(MESSAGE_LIMITER_XLSX)}")
 
 

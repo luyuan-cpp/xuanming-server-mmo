@@ -34,6 +34,7 @@ const (
 	SceneAppearanceClientPlayer_ClaimCityCelebrationGift_FullMethodName     = "/SceneAppearanceClientPlayer/ClaimCityCelebrationGift"
 	SceneAppearanceClientPlayer_NotifyCityCelebration_FullMethodName        = "/SceneAppearanceClientPlayer/NotifyCityCelebration"
 	SceneAppearanceClientPlayer_SendCosmeticGift_FullMethodName             = "/SceneAppearanceClientPlayer/SendCosmeticGift"
+	SceneAppearanceClientPlayer_NotifyCosmeticGiftSendResult_FullMethodName = "/SceneAppearanceClientPlayer/NotifyCosmeticGiftSendResult"
 )
 
 // SceneAppearanceClientPlayerClient is the client API for SceneAppearanceClientPlayer service.
@@ -55,6 +56,7 @@ type SceneAppearanceClientPlayerClient interface {
 	ClaimCityCelebrationGift(ctx context.Context, in *ClaimCityCelebrationGiftRequest, opts ...grpc.CallOption) (*ClaimCityCelebrationGiftResponse, error)
 	NotifyCityCelebration(ctx context.Context, in *CityCelebrationNotify, opts ...grpc.CallOption) (*base.Empty, error)
 	SendCosmeticGift(ctx context.Context, in *SendCosmeticGiftRequest, opts ...grpc.CallOption) (*SendCosmeticGiftResponse, error)
+	NotifyCosmeticGiftSendResult(ctx context.Context, in *CosmeticGiftSendResultNotify, opts ...grpc.CallOption) (*base.Empty, error)
 }
 
 type sceneAppearanceClientPlayerClient struct {
@@ -205,6 +207,16 @@ func (c *sceneAppearanceClientPlayerClient) SendCosmeticGift(ctx context.Context
 	return out, nil
 }
 
+func (c *sceneAppearanceClientPlayerClient) NotifyCosmeticGiftSendResult(ctx context.Context, in *CosmeticGiftSendResultNotify, opts ...grpc.CallOption) (*base.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(base.Empty)
+	err := c.cc.Invoke(ctx, SceneAppearanceClientPlayer_NotifyCosmeticGiftSendResult_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SceneAppearanceClientPlayerServer is the server API for SceneAppearanceClientPlayer service.
 // All implementations must embed UnimplementedSceneAppearanceClientPlayerServer
 // for forward compatibility.
@@ -224,6 +236,7 @@ type SceneAppearanceClientPlayerServer interface {
 	ClaimCityCelebrationGift(context.Context, *ClaimCityCelebrationGiftRequest) (*ClaimCityCelebrationGiftResponse, error)
 	NotifyCityCelebration(context.Context, *CityCelebrationNotify) (*base.Empty, error)
 	SendCosmeticGift(context.Context, *SendCosmeticGiftRequest) (*SendCosmeticGiftResponse, error)
+	NotifyCosmeticGiftSendResult(context.Context, *CosmeticGiftSendResultNotify) (*base.Empty, error)
 	mustEmbedUnimplementedSceneAppearanceClientPlayerServer()
 }
 
@@ -275,6 +288,9 @@ func (UnimplementedSceneAppearanceClientPlayerServer) NotifyCityCelebration(cont
 }
 func (UnimplementedSceneAppearanceClientPlayerServer) SendCosmeticGift(context.Context, *SendCosmeticGiftRequest) (*SendCosmeticGiftResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SendCosmeticGift not implemented")
+}
+func (UnimplementedSceneAppearanceClientPlayerServer) NotifyCosmeticGiftSendResult(context.Context, *CosmeticGiftSendResultNotify) (*base.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method NotifyCosmeticGiftSendResult not implemented")
 }
 func (UnimplementedSceneAppearanceClientPlayerServer) mustEmbedUnimplementedSceneAppearanceClientPlayerServer() {
 }
@@ -550,6 +566,24 @@ func _SceneAppearanceClientPlayer_SendCosmeticGift_Handler(srv interface{}, ctx 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _SceneAppearanceClientPlayer_NotifyCosmeticGiftSendResult_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CosmeticGiftSendResultNotify)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SceneAppearanceClientPlayerServer).NotifyCosmeticGiftSendResult(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SceneAppearanceClientPlayer_NotifyCosmeticGiftSendResult_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SceneAppearanceClientPlayerServer).NotifyCosmeticGiftSendResult(ctx, req.(*CosmeticGiftSendResultNotify))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // SceneAppearanceClientPlayer_ServiceDesc is the grpc.ServiceDesc for SceneAppearanceClientPlayer service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -612,6 +646,10 @@ var SceneAppearanceClientPlayer_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SendCosmeticGift",
 			Handler:    _SceneAppearanceClientPlayer_SendCosmeticGift_Handler,
+		},
+		{
+			MethodName: "NotifyCosmeticGiftSendResult",
+			Handler:    _SceneAppearanceClientPlayer_NotifyCosmeticGiftSendResult_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

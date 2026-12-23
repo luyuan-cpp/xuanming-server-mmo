@@ -77,6 +77,10 @@ const (
 	// IssuedAtMaxPast / IssuedAtMaxFuture:issued_at_ms 的可接受窗口 [now-7d, now+5min](D14)。
 	// 判重先于时间窗,终态行是永久收据、不清理(设计 §9.1):收过的请求过了签发窗再投仍回 DUPLICATE,
 	// 回 ErrIssuedOutOfWindow 说明这名玩家的收件箱里没有这条请求的收据(生产方据此判「没收过」,赠礼退款依赖这条)。
+	// 它只证明这一刻没有:各副本的钟有偏差,窗口边界上同一请求另一次在途的投递还可能被钟慢的副本当成窗内收下。
+	// 生产方要据此做不可逆的事(送礼方本地退款),得等自己的钟也过了签发窗加余量:scene 的 kCosmeticGiftIssueExpiryMinAgeMs
+	// (appearance_rules.h)按 IssuedAtMaxPast + 1 小时写死,改这里要一起改那边。本库的退款循环换签发时刻不用等:
+	// 它重投的是同一个请求号,最多入箱一次(gift_refund.go)。
 	IssuedAtMaxPast   = 7 * 24 * time.Hour
 	IssuedAtMaxFuture = 5 * time.Minute
 

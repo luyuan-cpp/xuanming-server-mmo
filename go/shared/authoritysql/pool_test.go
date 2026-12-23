@@ -36,6 +36,21 @@ func TestOnlySchemaPoolsWaitForSlowDDL(t *testing.T) {
 	}
 }
 
+// 全仓统一的几项由 poolConfig 盖上,连接串里写反了也不算数:带参数的语句一次往返,不许一条请求夹带多条语句,会话变量不由连接串决定。
+func TestPoolConfigOverridesWhatTheDSNSays(t *testing.T) {
+	const dsn = "root@tcp(127.0.0.1:1)/expected?interpolateParams=false&multiStatements=true&sql_mode=%27%27&tidb_txn_mode=%27optimistic%27&transaction_isolation=%27REPEATABLE-READ%27&innodb_lock_wait_timeout=3"
+	cfg, err := poolConfig(dsn, "expected", Reader())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !cfg.InterpolateParams || cfg.MultiStatements || !cfg.ParseTime {
+		t.Fatalf("interpolate=%v multiStatements=%v parseTime=%v, want true/false/true", cfg.InterpolateParams, cfg.MultiStatements, cfg.ParseTime)
+	}
+	if len(cfg.Params) != 1 || cfg.Params["innodb_lock_wait_timeout"] != "3" {
+		t.Fatalf("session params from the DSN = %v, want only innodb_lock_wait_timeout", cfg.Params)
+	}
+}
+
 func physicalTiDBFixtureEndpoint(address string) error {
 	host, port, err := net.SplitHostPort(address)
 	if err != nil {

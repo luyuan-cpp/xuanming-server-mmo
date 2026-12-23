@@ -957,7 +957,7 @@ TEST_F(AutoClassSkillEngineTest, ChoosesSingleTargetOrGroupDamageFromActualEnemy
         }
         TurnBattleEngine engine(provider);
         ASSERT_TRUE(engine.Initialize(request));
-        ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+        ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
         const auto result = Round(engine);
         ExpectSkill(result, multipleEnemies ? kSweep : kStrike);
         EXPECT_EQ(EventsOf(result, BATTLE_EVENT_DAMAGE, kCaster).size(), multipleEnemies ? 2u : 1u);
@@ -976,7 +976,7 @@ TEST_F(AutoClassSkillEngineTest, NonAutoTimeoutKeepsBasicAttackAndPendingManualA
             const auto manual = Plain(BATTLE_ACTION_DEFEND);
             ASSERT_EQ(engine.ValidateAction(kCaster, manual), kSuccess);
             engine.SubmitAction(kCaster, manual);
-            ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+            ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
         }
         const auto result = Round(engine);
         if (automatic) {
@@ -1008,7 +1008,7 @@ TEST_F(AutoClassSkillEngineTest, FiltersInvalidPassiveUnlearnedAndForeignSkillsW
     pet->add_skill_table_ids(kStrike);
     TurnBattleEngine engine(provider);
     ASSERT_TRUE(engine.Initialize(request));
-    ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+    ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
     const auto result = Round(engine);
     ExpectBasicAttack(result);
     int pets = 0;
@@ -1042,7 +1042,7 @@ TEST_F(AutoClassSkillEngineTest, InsufficientManaOrSilenceFallsBackWithoutSpendi
             engine.ResolveCurrentRound();
             ASSERT_EQ(engine.ValidateAction(kCaster, Skill(kStrike, kFoe)), kSkillCannotBeCastSilenceRestriction);
         }
-        ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+        ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
         const auto result = Round(engine);
         ExpectBasicAttack(result);
         EXPECT_TRUE(EventsOf(result, BATTLE_EVENT_MANA, kCaster).empty());
@@ -1054,7 +1054,7 @@ TEST_F(AutoClassSkillEngineTest, CoolingDownSkillIsNotSelectedAgain) {
     Learn(request.mutable_players(0), kStrike, 1);
     TurnBattleEngine engine(provider);
     ASSERT_TRUE(engine.Initialize(request));
-    ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+    ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
     ExpectSkill(Round(engine), kStrike);
     ASSERT_EQ(engine.ValidateAction(kCaster, Skill(kStrike, kFoe)), kSkillCooldownNotReady);
     const auto second = Round(engine);
@@ -1068,7 +1068,7 @@ TEST_F(AutoClassSkillEngineTest, DamageNotBetterThanBasicAttackDoesNotSpendMana)
     Learn(request.mutable_players(0), kStrike, 1);
     TurnBattleEngine engine(provider);
     ASSERT_TRUE(engine.Initialize(request));
-    ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+    ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
     const auto result = Round(engine);
     ExpectBasicAttack(result);
     EXPECT_TRUE(EventsOf(result, BATTLE_EVENT_MANA, kCaster).empty());
@@ -1086,7 +1086,7 @@ TEST_F(AutoClassSkillEngineTest, CriticalAllyHealingTakesPriorityOverCleanseAndD
     CarryBuff(poisoned, kBuffPoison);
     TurnBattleEngine engine(provider);
     ASSERT_TRUE(engine.Initialize(request));
-    ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+    ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
     const auto result = Round(engine);
     ExpectSkill(result, kMend, kAlly);
     const auto heals = EventsOf(result, BATTLE_EVENT_HEAL, kCaster);
@@ -1105,7 +1105,7 @@ TEST_F(AutoClassSkillEngineTest, GroupHealingWinsWhenItRepairsMoreActualMissingH
     AddClassPlayer(request, kExtraAlly, 0, 100)->mutable_base_attributes()->set_health(600);
     TurnBattleEngine engine(provider);
     ASSERT_TRUE(engine.Initialize(request));
-    ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+    ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
     const auto result = Round(engine);
     ExpectSkill(result, kMendAll);
     const auto heals = EventsOf(result, BATTLE_EVENT_HEAL, kCaster);
@@ -1127,7 +1127,7 @@ TEST_F(AutoClassSkillEngineTest, FullHealthPartyUsesDamageInsteadOfHealing) {
     AddClassPlayer(request, kAlly, 0, 100);
     TurnBattleEngine engine(provider);
     ASSERT_TRUE(engine.Initialize(request));
-    ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+    ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
     const auto result = Round(engine);
     ExpectSkill(result, kStrike, kFoe);
     EXPECT_TRUE(EventsOf(result, BATTLE_EVENT_HEAL, kCaster).empty());
@@ -1142,7 +1142,7 @@ TEST_F(AutoClassSkillEngineTest, CleanseExplicitlyTargetsDebuffedAllyRatherThanL
     AddClassPlayer(request, kExtraAlly, 0, 100)->mutable_base_attributes()->set_health(600);
     TurnBattleEngine engine(provider);
     ASSERT_TRUE(engine.Initialize(request));
-    ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+    ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
     const auto result = Round(engine);
     ExpectSkill(result, kCleanse, kAlly);
     const auto* ally = FindActorIn(result.state(), kAlly);
@@ -1175,7 +1175,7 @@ TEST_F(AutoClassSkillEngineTest, ManaRecoveryRequiresLowManaAndPositiveGainAfter
         Learn(caster, kFocus, 1);
         TurnBattleEngine engine(provider);
         ASSERT_TRUE(engine.Initialize(request));
-        ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+        ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
         const auto result = Round(engine);
         if (scenario.shouldRecover) {
             ExpectSkill(result, kFocus, kCaster);
@@ -1200,7 +1200,7 @@ TEST_F(AutoClassSkillEngineTest, DefenseSupportRequiresSixtyPercentHealthAndDoes
         Learn(caster, kGuard, 1);
         TurnBattleEngine engine(provider);
         ASSERT_TRUE(engine.Initialize(request));
-        ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+        ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
         const auto first = Round(engine);
         if (health == 600) {
             ExpectSkill(first, kGuard, kCaster);
@@ -1233,7 +1233,7 @@ TEST_F(AutoClassSkillEngineTest, StrongerExistingDefenseBuffPreventsWeakerDiffer
     ASSERT_EQ(engine.ValidateAction(kCaster, strongGuard), kSuccess);
     engine.SubmitAction(kCaster, strongGuard);
     ExpectSkill(Round(engine), kStrongGuard);
-    ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+    ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
     ExpectBasicAttack(Round(engine));
 }
 
@@ -1248,7 +1248,7 @@ TEST_F(AutoClassSkillEngineTest, SpeedDebuffRequiresAnOrderImprovementAndIsNotRe
         request.mutable_players(1)->mutable_base_attributes()->set_speed(foeSpeed);
         TurnBattleEngine engine(provider);
         ASSERT_TRUE(engine.Initialize(request));
-        ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+        ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
         const auto first = Round(engine);
         if (foeSpeed == 220) {
             ExpectSkill(first, kSlow, kFoe);
@@ -1277,7 +1277,7 @@ TEST_F(AutoClassSkillEngineTest, SpeedBuffTargetsAllyWhoCanOvertakeAndAvoidsUsel
         AddClassPlayer(request, kAlly, 0, allySpeed);
         TurnBattleEngine engine(provider);
         ASSERT_TRUE(engine.Initialize(request));
-        ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+        ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
         const auto first = Round(engine);
         if (allySpeed == 200) {
             ExpectSkill(first, kHaste, kAlly);
@@ -1323,7 +1323,7 @@ TEST_F(AutoClassSkillEngineTest, TieBreaksAreStableAcrossSkillOrderAndSelectionD
         TurnBattleEngine engine(provider);
         EXPECT_TRUE(engine.Initialize(request));
         if (automatic) {
-            EXPECT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+            EXPECT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
         }
         std::string events;
         for (int round = 0; round < 10; ++round) {
@@ -1355,7 +1355,7 @@ TEST_F(AutoClassSkillEngineTest, RemainingHealthCapsEstimatedDamage) {
     AddClassPlayer(request, kFoe2, 1, 100);
     TurnBattleEngine engine(provider);
     ASSERT_TRUE(engine.Initialize(request));
-    ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+    ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
     // 不封顶时群攻 29 × 2 高于单体 51;kFoe 只剩 10 血,群攻实际只有 10 + 29,单体打满血目标更值
     ExpectSkill(Round(engine), kStrike, kFoe2);
 }
@@ -1369,7 +1369,7 @@ TEST_F(AutoClassSkillEngineTest, DamageEstimateUsesResistanceOfTheSkillDamageTyp
     request.mutable_players(1)->mutable_combat()->set_physical_resist(50);
     TurnBattleEngine engine(provider);
     ASSERT_TRUE(engine.Initialize(request));
-    ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+    ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
     ExpectSkill(Round(engine), kSweep, kFoe);
 }
 
@@ -1384,7 +1384,7 @@ TEST_F(AutoClassSkillEngineTest, ComboExpectationRaisesBasicAttackBaseline) {
         caster->mutable_combat()->set_combo_rate(comboRate);
         TurnBattleEngine engine(provider);
         ASSERT_TRUE(engine.Initialize(request));
-        ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+        ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
         const auto result = Round(engine);
         if (comboRate == 0) {
             ExpectSkill(result, kStrike, kFoe);
@@ -1413,7 +1413,7 @@ TEST_F(AutoClassSkillEngineTest, AttackDebuffRequiresTargetWithPhysicalAttack) {
         request.mutable_players(1)->set_physical_attack(foeAttack);
         TurnBattleEngine engine(provider);
         ASSERT_TRUE(engine.Initialize(request));
-        ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+        ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
         const auto first = Round(engine);
         if (foeAttack > 0) {
             ExpectSkill(first, kWeaken, kFoe);
@@ -1431,7 +1431,7 @@ TEST_F(AutoClassSkillEngineTest, CleanseIsNotWastedWithoutRemovableDebuff) {
     CarryBuff(AddClassPlayer(request, kAlly, 0, 100), kBuffGuard);
     TurnBattleEngine engine(provider);
     ASSERT_TRUE(engine.Initialize(request));
-    ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+    ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
     ExpectBasicAttack(Round(engine));
 }
 
@@ -1447,7 +1447,7 @@ TEST_F(AutoClassSkillEngineTest, HealingCleanseExplicitlyTargetsDebuffedAlly) {
     AddClassPlayer(request, kExtraAlly, 0, 100)->mutable_base_attributes()->set_health(900);
     TurnBattleEngine engine(provider);
     ASSERT_TRUE(engine.Initialize(request));
-    ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+    ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
     const auto result = Round(engine);
     // 目标 0 会按气血比例落到 90% 的 kExtraAlly 身上,驱散就落空了
     ExpectSkill(result, kPurify, kAlly);
@@ -1461,7 +1461,7 @@ TEST_F(AutoClassSkillEngineTest, PveAutoPlayerCastsOnMonsterWhileMonsterKeepsBas
     Learn(AddClassPlayer(request, kCaster, 0, 300), kStrike, 1);
     TurnBattleEngine engine(provider);
     ASSERT_TRUE(engine.Initialize(request));
-    ASSERT_EQ(engine.SetActorAuto(kCaster, true), 0u);
+    ASSERT_EQ(engine.SetActorAuto(kCaster, true), kSuccess);
     const auto result = engine.ResolveCurrentRound();
     ExpectSkill(result, kStrike, turnbattle::kMonsterActorIdBase);
     EXPECT_TRUE(EventsOf(result, BATTLE_EVENT_SKILL, turnbattle::kMonsterActorIdBase).empty());

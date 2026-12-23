@@ -47,6 +47,7 @@ try:
     from openpyxl.utils import get_column_letter
 except ImportError:  # pragma: no cover - 环境问题,给一句能照着做的话
     sys.exit("openpyxl is missing: run  pip install openpyxl  first")
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TIP_XLSX = REPO_ROOT / "data" / "tip" / "Tip.xlsx"
@@ -138,10 +139,10 @@ def first_difference(actual: list[list], expected: list[list]) -> str | None:
     if a == e:
         return None
     r, c = min(k for k in set(a) | set(e) if a.get(k) != e.get(k))
-    return f"{get_column_letter(c)}{r}:读回 {a.get((r, c))!r},预期 {e.get((r, c))!r}"
+    return f"{get_column_letter(c)}{r}: read back {a.get((r, c))!r}, expected {e.get((r, c))!r}"
 
 
-def apply_patches_and_verify(xlsx_path: Path, wb, ws, before: list[list], patches: list[Patch]) -> None:
+def apply_patches_and_verify(xlsx_path: Path, wb, ws, before: list[list], patches: list[Patch], loaded_digest: str) -> None:
     """只往空格子里写 → save → 读回逐格核对。「目标格必须为空」保证别人的格子一格都不会被改,
     也保证重复执行不会把同一批数据叠写两遍。"""
     for row, col, value in patches:
@@ -152,7 +153,7 @@ def apply_patches_and_verify(xlsx_path: Path, wb, ws, before: list[list], patche
                  f"{ws.cell(row=row, column=col).value!r}; this script only writes empty cells and never overwrites -- find out who wrote it first.")
     for row, col, value in patches:
         ws.cell(row=row, column=col, value=value)
-    wb.save(xlsx_path)
+    save_unless_changed(wb, xlsx_path, loaded_digest)
 
     width = max([len(r) for r in before] + [c for _r, c, _v in patches])
     height = max([len(before)] + [r for r, _c, _v in patches])
@@ -235,6 +236,7 @@ def self_check() -> None:
 # ════════════════════════════════════════════════════════════════════════════
 
 def cmd_tip_codes(dry_run: bool) -> None:
+    loaded_digest = file_digest(TIP_XLSX)
     wb = openpyxl.load_workbook(TIP_XLSX)
     ws = only_sheet(wb, TIP_XLSX)
     before = sheet_matrix(ws)
@@ -305,7 +307,7 @@ def cmd_tip_codes(dry_run: bool) -> None:
     if dry_run:
         print("[dry-run] No files written.")
         return
-    apply_patches_and_verify(TIP_XLSX, wb, ws, before, patches)
+    apply_patches_and_verify(TIP_XLSX, wb, ws, before, patches, loaded_digest)
 
     # 再按导表器的口径(组 / 码 / fault)核一遍:fault 标记若错了行,落到相邻的码上就是静默改了故障分类。
     check_ws = only_sheet(openpyxl.load_workbook(TIP_XLSX), TIP_XLSX)
@@ -336,7 +338,8 @@ def state_owner_of(names: list[str]) -> list[str]:
     return [f"{n} (in {owners[n]})" for n in names if n in owners]
 
 
-def insert_row_and_verify(ws_path: Path, wb, ws, before: list[list], row_idx: int, values: dict[int, object]) -> None:
+def insert_row_and_verify(ws_path: Path, wb, ws, before: list[list], row_idx: int, values: dict[int, object],
+                          loaded_digest: str) -> None:
     """在 row_idx 插一行写入 values({列: 值}),save,读回核对:插入点之前逐格不变,插入行是 values,之后整体下移一行。"""
     if ws.merged_cells.ranges or ws.data_validations.dataValidation or len(ws.conditional_formatting):
         fail(f"{ws_path.name} has merged cells, data validation or conditional formatting; openpyxl does not move them on insert -- stop")
@@ -348,7 +351,7 @@ def insert_row_and_verify(ws_path: Path, wb, ws, before: list[list], row_idx: in
     for col, value in values.items():
         cell = ws.cell(row=row_idx, column=col, value=value)
         cell._style = copy(ws.cell(row=style_from, column=col)._style)
-    wb.save(ws_path)
+    save_unless_changed(wb, ws_path, loaded_digest)
 
     width = max([len(r) for r in before] + list(values))
     new_row = [values.get(c) for c in range(1, width + 1)]
@@ -361,6 +364,7 @@ def insert_row_and_verify(ws_path: Path, wb, ws, before: list[list], row_idx: in
 
 def cmd_tip_role_removed(dry_run: bool) -> None:
     name, text, fault = ROLE_REMOVED_CODE
+    loaded_digest = file_digest(TIP_XLSX)
     wb = openpyxl.load_workbook(TIP_XLSX)
     ws = only_sheet(wb, TIP_XLSX)
     before = sheet_matrix(ws)
@@ -391,6 +395,7 @@ def cmd_tip_role_removed(dry_run: bool) -> None:
     else:
         print(f"[ALREADY CURRENT] {TIP_XLSX.name}: //{TIP_GROUP} already ends with {name}")
 
+    tt_loaded_digest = file_digest(TIP_TEXT_XLSX)
     tt_wb = openpyxl.load_workbook(TIP_TEXT_XLSX)
     tt_ws = only_sheet(tt_wb, TIP_TEXT_XLSX)
     tt_before = sheet_matrix(tt_ws)
@@ -412,7 +417,7 @@ def cmd_tip_role_removed(dry_run: bool) -> None:
         print("[dry-run] No files written.")
         return
     if not tip_done:
-        insert_row_and_verify(TIP_XLSX, wb, ws, before, row_idx, {1: name, 2: text})
+        insert_row_and_verify(TIP_XLSX, wb, ws, before, row_idx, {1: name, 2: text}, loaded_digest)
         check_ws = only_sheet(openpyxl.load_workbook(TIP_XLSX), TIP_XLSX)
         groups_after, notes_after = tip_parse(sheet_matrix(check_ws), fault_col)
         expected_groups = [(g["name"], g["base"], g["width"], g["codes"] + ([wanted] if g["name"] == TIP_GROUP else []))
@@ -422,7 +427,7 @@ def cmd_tip_role_removed(dry_run: bool) -> None:
             fail(f"after saving, the codes per group are not as expected -- restore it now with git checkout -- {rel(TIP_XLSX)}")
     if not text_done:
         apply_patches_and_verify(TIP_TEXT_XLSX, tt_wb, tt_ws, tt_before,
-                                 [(tt_last + 1, 1, name), (tt_last + 1, 2, ROLE_REMOVED_EN), (tt_last + 1, 3, text)])
+                                 [(tt_last + 1, 1, name), (tt_last + 1, 2, ROLE_REMOVED_EN), (tt_last + 1, 3, text)], tt_loaded_digest)
     print(f"[DONE] After exporting, check: {name} gets id {TIP_BASE + len(first_batch)}; tip_enum_ids.json only grows; "
           f"faults.go still has only PlayerInboxStoreUnavailable in this range; every other code keeps its id.")
 
@@ -436,7 +441,7 @@ COMMANDS = {
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=tuple(COMMANDS))
-    parser.add_argument("--dry-run", action="store_true", help="只打印将要做什么,不写文件")
+    parser.add_argument("--dry-run", action="store_true", help="print what would be done without writing files")
     args = parser.parse_args()
     self_check()
     COMMANDS[args.command](args.dry_run)

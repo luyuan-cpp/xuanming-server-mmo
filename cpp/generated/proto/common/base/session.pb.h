@@ -223,6 +223,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SessionDetails final : public ::goo
     kGateInstanceIdFieldNumber = 4,
     kAuthenticatedAccountFieldNumber = 10,
     kTicketAccountDigestFieldNumber = 11,
+    kClientIpFieldNumber = 12,
+    kClientDeviceDigestFieldNumber = 13,
     kPlayerIdFieldNumber = 2,
     kSessionIdFieldNumber = 1,
     kGateNodeIdFieldNumber = 3,
@@ -275,6 +277,36 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SessionDetails final : public ::goo
   const ::std::string& _internal_ticket_account_digest() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_ticket_account_digest(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_ticket_account_digest();
+
+  public:
+  // string client_ip = 12;
+  void clear_client_ip() ;
+  [[nodiscard]] const ::std::string& client_ip() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_client_ip(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_client_ip();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_client_ip();
+  void set_allocated_client_ip(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_client_ip() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_client_ip(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_client_ip();
+
+  public:
+  // string client_device_digest = 13;
+  void clear_client_device_digest() ;
+  [[nodiscard]] const ::std::string& client_device_digest() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_client_device_digest(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_client_device_digest();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_client_device_digest();
+  void set_allocated_client_device_digest(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_client_device_digest() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_client_device_digest(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_client_device_digest();
 
   public:
   // uint64 player_id = 2;
@@ -361,8 +393,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SessionDetails final : public ::goo
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 11,
-                          0, 68,
+      ::google::protobuf::internal::TcParseTable<4, 13,
+                          0, 97,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -393,6 +425,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SessionDetails final : public ::goo
     ::google::protobuf::internal::ArenaStringPtr gate_instance_id_;
     ::google::protobuf::internal::ArenaStringPtr authenticated_account_;
     ::google::protobuf::internal::ArenaStringPtr ticket_account_digest_;
+    ::google::protobuf::internal::ArenaStringPtr client_ip_;
+    ::google::protobuf::internal::ArenaStringPtr client_device_digest_;
     ::uint64_t player_id_;
     ::uint32_t session_id_;
     ::uint32_t gate_node_id_;
@@ -427,7 +461,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SessionDetails final : public ::goo
 inline void SessionDetails::clear_session_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.session_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t SessionDetails::session_id() const {
   // @@protoc_insertion_point(field_get:SessionDetails.session_id)
@@ -435,7 +469,7 @@ inline ::uint32_t SessionDetails::session_id() const {
 }
 inline void SessionDetails::set_session_id(::uint32_t value) {
   _internal_set_session_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:SessionDetails.session_id)
 }
 inline ::uint32_t SessionDetails::_internal_session_id() const {
@@ -451,7 +485,7 @@ inline void SessionDetails::_internal_set_session_id(::uint32_t value) {
 inline void SessionDetails::clear_player_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.player_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint64_t SessionDetails::player_id() const {
   // @@protoc_insertion_point(field_get:SessionDetails.player_id)
@@ -459,7 +493,7 @@ inline ::uint64_t SessionDetails::player_id() const {
 }
 inline void SessionDetails::set_player_id(::uint64_t value) {
   _internal_set_player_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:SessionDetails.player_id)
 }
 inline ::uint64_t SessionDetails::_internal_player_id() const {
@@ -475,7 +509,7 @@ inline void SessionDetails::_internal_set_player_id(::uint64_t value) {
 inline void SessionDetails::clear_gate_node_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.gate_node_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t SessionDetails::gate_node_id() const {
   // @@protoc_insertion_point(field_get:SessionDetails.gate_node_id)
@@ -483,7 +517,7 @@ inline ::uint32_t SessionDetails::gate_node_id() const {
 }
 inline void SessionDetails::set_gate_node_id(::uint32_t value) {
   _internal_set_gate_node_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:SessionDetails.gate_node_id)
 }
 inline ::uint32_t SessionDetails::_internal_gate_node_id() const {
@@ -563,7 +597,7 @@ inline void SessionDetails::set_allocated_gate_instance_id(::std::string* PROTOB
 inline void SessionDetails::clear_ticket_player_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ticket_player_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint64_t SessionDetails::ticket_player_id() const {
   // @@protoc_insertion_point(field_get:SessionDetails.ticket_player_id)
@@ -571,7 +605,7 @@ inline ::uint64_t SessionDetails::ticket_player_id() const {
 }
 inline void SessionDetails::set_ticket_player_id(::uint64_t value) {
   _internal_set_ticket_player_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:SessionDetails.ticket_player_id)
 }
 inline ::uint64_t SessionDetails::_internal_ticket_player_id() const {
@@ -587,7 +621,7 @@ inline void SessionDetails::_internal_set_ticket_player_id(::uint64_t value) {
 inline void SessionDetails::clear_ticket_target_zone_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ticket_target_zone_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint32_t SessionDetails::ticket_target_zone_id() const {
   // @@protoc_insertion_point(field_get:SessionDetails.ticket_target_zone_id)
@@ -595,7 +629,7 @@ inline ::uint32_t SessionDetails::ticket_target_zone_id() const {
 }
 inline void SessionDetails::set_ticket_target_zone_id(::uint32_t value) {
   _internal_set_ticket_target_zone_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:SessionDetails.ticket_target_zone_id)
 }
 inline ::uint32_t SessionDetails::_internal_ticket_target_zone_id() const {
@@ -611,7 +645,7 @@ inline void SessionDetails::_internal_set_ticket_target_zone_id(::uint32_t value
 inline void SessionDetails::clear_session_incarnation() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.session_incarnation_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint64_t SessionDetails::session_incarnation() const {
   // @@protoc_insertion_point(field_get:SessionDetails.session_incarnation)
@@ -619,7 +653,7 @@ inline ::uint64_t SessionDetails::session_incarnation() const {
 }
 inline void SessionDetails::set_session_incarnation(::uint64_t value) {
   _internal_set_session_incarnation(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:SessionDetails.session_incarnation)
 }
 inline ::uint64_t SessionDetails::_internal_session_incarnation() const {
@@ -635,7 +669,7 @@ inline void SessionDetails::_internal_set_session_incarnation(::uint64_t value) 
 inline void SessionDetails::clear_gate_call_seq() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.gate_call_seq_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint64_t SessionDetails::gate_call_seq() const {
   // @@protoc_insertion_point(field_get:SessionDetails.gate_call_seq)
@@ -643,7 +677,7 @@ inline ::uint64_t SessionDetails::gate_call_seq() const {
 }
 inline void SessionDetails::set_gate_call_seq(::uint64_t value) {
   _internal_set_gate_call_seq(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:SessionDetails.gate_call_seq)
 }
 inline ::uint64_t SessionDetails::_internal_gate_call_seq() const {
@@ -659,7 +693,7 @@ inline void SessionDetails::_internal_set_gate_call_seq(::uint64_t value) {
 inline void SessionDetails::clear_owner_revision() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.owner_revision_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint64_t SessionDetails::owner_revision() const {
   // @@protoc_insertion_point(field_get:SessionDetails.owner_revision)
@@ -667,7 +701,7 @@ inline ::uint64_t SessionDetails::owner_revision() const {
 }
 inline void SessionDetails::set_owner_revision(::uint64_t value) {
   _internal_set_owner_revision(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:SessionDetails.owner_revision)
 }
 inline ::uint64_t SessionDetails::_internal_owner_revision() const {
@@ -805,6 +839,134 @@ inline void SessionDetails::set_allocated_ticket_account_digest(::std::string* P
     _impl_.ticket_account_digest_.Set("", GetArena());
   }
   // @@protoc_insertion_point(field_set_allocated:SessionDetails.ticket_account_digest)
+}
+
+// string client_ip = 12;
+inline void SessionDetails::clear_client_ip() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.client_ip_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline const ::std::string& SessionDetails::client_ip() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:SessionDetails.client_ip)
+  return _internal_client_ip();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void SessionDetails::set_client_ip(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  _impl_.client_ip_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:SessionDetails.client_ip)
+}
+inline ::std::string* PROTOBUF_NONNULL SessionDetails::mutable_client_ip()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ::std::string* _s = _internal_mutable_client_ip();
+  // @@protoc_insertion_point(field_mutable:SessionDetails.client_ip)
+  return _s;
+}
+inline const ::std::string& SessionDetails::_internal_client_ip() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.client_ip_.Get();
+}
+inline void SessionDetails::_internal_set_client_ip(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.client_ip_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL SessionDetails::_internal_mutable_client_ip() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.client_ip_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE SessionDetails::release_client_ip() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:SessionDetails.client_ip)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  auto* released = _impl_.client_ip_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.client_ip_.Set("", GetArena());
+  }
+  return released;
+}
+inline void SessionDetails::set_allocated_client_ip(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  }
+  _impl_.client_ip_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.client_ip_.IsDefault()) {
+    _impl_.client_ip_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:SessionDetails.client_ip)
+}
+
+// string client_device_digest = 13;
+inline void SessionDetails::clear_client_device_digest() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.client_device_digest_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline const ::std::string& SessionDetails::client_device_digest() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:SessionDetails.client_device_digest)
+  return _internal_client_device_digest();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void SessionDetails::set_client_device_digest(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  _impl_.client_device_digest_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:SessionDetails.client_device_digest)
+}
+inline ::std::string* PROTOBUF_NONNULL SessionDetails::mutable_client_device_digest()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ::std::string* _s = _internal_mutable_client_device_digest();
+  // @@protoc_insertion_point(field_mutable:SessionDetails.client_device_digest)
+  return _s;
+}
+inline const ::std::string& SessionDetails::_internal_client_device_digest() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.client_device_digest_.Get();
+}
+inline void SessionDetails::_internal_set_client_device_digest(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.client_device_digest_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL SessionDetails::_internal_mutable_client_device_digest() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.client_device_digest_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE SessionDetails::release_client_device_digest() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:SessionDetails.client_device_digest)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  auto* released = _impl_.client_device_digest_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.client_device_digest_.Set("", GetArena());
+  }
+  return released;
+}
+inline void SessionDetails::set_allocated_client_device_digest(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  }
+  _impl_.client_device_digest_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.client_device_digest_.IsDefault()) {
+    _impl_.client_device_digest_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:SessionDetails.client_device_digest)
 }
 
 #ifdef __GNUC__

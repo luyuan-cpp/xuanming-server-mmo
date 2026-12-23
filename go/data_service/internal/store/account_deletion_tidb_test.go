@@ -16,7 +16,7 @@ import (
 // ACCOUNT_DIRECTORY_REQUIRE_TIDB=1 时缺 DSN 算失败):
 //   - 申请幂等、不刷新时刻;冷静期内建角按满拒绝;撤销回 0 后能建;
 //   - 认领把到期的 1 改成 2 并写租约,租约内不重复认领,租约过期再认领;执行中撤销回 TOO_LATE;
-//   - 角色没删完不收尾;删完收尾写回执、删账号行;同一账号串再登录是新行、带「以前注销完成」的时刻;
+//   - 角色没删完不收尾;删完收尾写回执、删账号行与第三方渠道身份;同一账号串再登录是新行、带「以前注销完成」的时刻;
 //   - 预检有挂起什么都不写;逾期计数。
 
 func deletionState(t *testing.T, s *AccountDirectoryStore, ctx context.Context, account string) dspb.AccountDeletionState {
@@ -103,10 +103,15 @@ func TestTiDBAccountDeletionLifecycle(t *testing.T) {
 		require.NoError(t, s.Remove(ctx, account, []*dspb.AccountRoleVersion{{PlayerId: id, OwnerRevision: owned.OwnerRevision}}))
 	}
 
-	// 删完收尾:回执、删行;重复收尾幂等。
+	// 删完收尾:回执、删行;重复收尾幂等。渠道身份跟着删,收尾之后才到的登录也不会把它写回来。
+	require.NoError(t, s.UpsertChannelIdentity(ctx, account, "wechat_minigame", "openid-old"))
 	fin, err = s.FinishDeletion(ctx, account)
 	require.NoError(t, err)
 	require.True(t, fin.Done)
+	require.ErrorIs(t, s.UpsertChannelIdentity(ctx, account, "wechat_minigame", "openid-old"), accountdirectory.ErrMissing)
+	var identities int
+	require.NoError(t, db.QueryRowContext(ctx, "SELECT COUNT(*) FROM "+AccountChannelIdentityTableName+" WHERE account=?", []byte(account)).Scan(&identities))
+	require.Zero(t, identities, "open_id 是个人信息,随账号删")
 	fin, err = s.FinishDeletion(ctx, account)
 	require.NoError(t, err)
 	require.True(t, fin.Done)
@@ -127,6 +132,12 @@ func TestTiDBAccountDeletionLifecycle(t *testing.T) {
 	require.Equal(t, dspb.AccountDeletionState_ACCOUNT_DELETION_STATE_NONE, again.Lifecycle.DeletionState)
 	_, err = createInitialRoleForTest(s, ctx, account, &base.AccountSimplePlayer{ZoneId: 1, PlayerId: 9104})
 	require.NoError(t, err, "新账号照常建角")
+	for _, openID := range []string{"openid-new", "openid-new", "openid-newer"} { // 第一次记、没变化、换了
+		require.NoError(t, s.UpsertChannelIdentity(ctx, account, "wechat_minigame", openID))
+		identity, err := s.ChannelIdentityOfAccount(ctx, account)
+		require.NoError(t, err)
+		require.Equal(t, openID, identity.OpenId)
+	}
 }
 
 func TestTiDBAccountDeletionPrecheckBlocksWithoutWriting(t *testing.T) {

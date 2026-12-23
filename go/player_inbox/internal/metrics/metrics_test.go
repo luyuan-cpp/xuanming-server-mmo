@@ -103,6 +103,7 @@ func TestRegisterExposesEveryMetric(t *testing.T) {
 		"player_inbox_oldest_open_age_seconds", "player_inbox_max_delivery_count", "player_inbox_notify_backlog",
 		"player_inbox_delivered_unacked_stale", "player_inbox_battle_producer_ready",
 		"player_inbox_admin_unapproved_command_total",
+		"player_inbox_gift_refund_relay_total", "player_inbox_gift_revoke_relay_total", "player_inbox_gift_item_rejected_by_scene_total",
 	} {
 		if _, ok := families[name]; !ok {
 			t.Errorf("默认注册表里没有 %s", name)
@@ -127,8 +128,12 @@ func TestRegisterExposesEveryMetric(t *testing.T) {
 	if got := labelValues(families["player_inbox_reconcile_rounds_total"], "result"); !hasAll(got, "ok", "error", "timeout") {
 		t.Errorf("reconcile_rounds_total 的预建序列 = %v", got)
 	}
-	// 不带双人复核批准记录的受理是 critical 告警(deploy/k8s/dual-control-alerts.yaml),两个方法都要有 0 值序列。
-	if got := labelValues(families["player_inbox_admin_unapproved_command_total"], "method"); !hasAll(got, "GmSanctionPlayer", "VoidItem") {
+	// 赠礼退款、撤回被 scene 拒收一次就要响(PlayerInboxGiftItemRejectedByScene),从没发生过也必须有 0 值序列。
+	if got := labelValues(families["player_inbox_gift_item_rejected_by_scene_total"], "type"); !hasAll(got, GiftItemRefund, GiftItemRevoke) {
+		t.Errorf("gift_item_rejected_by_scene_total 的预建序列 = %v", got)
+	}
+	// 不带双人复核批准记录的受理是 critical 告警(deploy/k8s/dual-control-alerts.yaml),三个方法都要有 0 值序列。
+	if got := labelValues(families["player_inbox_admin_unapproved_command_total"], "method"); !hasAll(got, "GmSanctionPlayer", "VoidItem", "RevokeCosmeticGifts") {
 		t.Errorf("admin_unapproved_command_total 的预建序列 = %v", got)
 	}
 	if _, ok := families["player_inbox_reconcile_mismatch_total"]; ok {

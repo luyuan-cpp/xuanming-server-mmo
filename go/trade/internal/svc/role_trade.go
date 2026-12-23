@@ -106,11 +106,7 @@ func (sc *ServiceContext) initRmb() error {
 	directory := accountdirectory.NewTradeClient(sc.DataServiceClient, secret)
 	sc.RmbIdentity = &RmbIdentity{Directory: directory}
 	sc.Credits = &commerce.SellerCreditService{
-		Store: &commerce.SQLSellerCreditStore{
-			DB:  sc.DB,
-			IDs: sc.ListingIDSegment,
-			Now: time.Now,
-		},
+		Store:     &commerce.SQLSellerCreditStore{Engine: sc.Commerce},
 		Ownership: directory,
 		Policy: commerce.SellerCreditPolicy{
 			ReviewWindowMs:                  sc.Config.Commerce.SellerCredit.ReviewWindowMs,

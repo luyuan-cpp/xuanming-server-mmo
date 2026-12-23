@@ -12,6 +12,7 @@ import (
 
 	"github.com/go-sql-driver/mysql"
 	mailpb "proto/mail"
+	"shared/workshard"
 )
 
 const campaignColumns = "sender_kind,campaign_id,manifest_generation,mail_id,request_id,producer,request_hash,title,body,attachments,expire_ms,expected_recipient_count,expected_shard_count,manifest_hash,state,created_ms,sealed_ms,kind,guild_id"
@@ -65,7 +66,7 @@ func (r *Repo) createCampaign(ctx context.Context, caller string, kind mailpb.Ma
 		}
 		// kind=0仅保留全频道共享的发件幂等键；可见查询明确排除它。批准记录落在消息行与活动行两处(approvalColumns)。
 		approval := in.GetApproval()
-		if _, e := tx.ExecContext(ctx, "INSERT INTO mail_message ("+messageColumns+","+approvalColumns+") VALUES (?,0,?,0,?,?,?,?,?,?,?,?,?,?,?,?,?)", id, in.GuildId, in.SenderKind, in.RequestId, digest, in.Title, in.Body, payload, now, expire, in.CampaignId, in.ManifestGeneration, approval.GetApprovalId(), approval.GetProposer(), approval.GetApprover()); e != nil {
+		if _, e := tx.ExecContext(ctx, "INSERT INTO mail_message ("+messageColumns+","+approvalColumns+",work_shard) VALUES (?,0,?,0,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", id, in.GuildId, in.SenderKind, in.RequestId, digest, in.Title, in.Body, payload, now, expire, in.CampaignId, in.ManifestGeneration, approval.GetApprovalId(), approval.GetProposer(), approval.GetApprover(), workshard.ShardOf(id)); e != nil {
 			if !isDuplicateKey(e) {
 				return e
 			}
@@ -161,7 +162,7 @@ func (r *Repo) Import(ctx context.Context, caller string, in *mailpb.ImportMailR
 		if imported+uint64(len(ids)) > c.ExpectedRecipientCount {
 			return ErrInvalid
 		}
-		if e = insertCampaignRecipients(ctx, tx, in, ids); e != nil {
+		if e = insertCampaignRecipients(ctx, tx, in, c, ids); e != nil {
 			return e
 		}
 		_, e = tx.ExecContext(ctx, "INSERT INTO mail_campaign_shard (sender_kind,campaign_id,manifest_generation,shard_index,shard_hash,recipient_count) VALUES (?,?,?,?,?,?)", in.SenderKind, in.CampaignId, in.ManifestGeneration, in.ShardIndex, hash, len(ids))
@@ -173,18 +174,19 @@ func (r *Repo) Import(ctx context.Context, caller string, in *mailpb.ImportMailR
 
 // insertCampaignRecipients 用一条多行 INSERT 写入一片收件人(一片至多 1000 人,ShardHash 已去重)。收件人主键含 player_id:
 // 任何一人已在别的片里,整条语句以 1062 失败、什么都不写,调用方整笔回滚 —— 与以前逐人先查后插「有人重复就整片冲突」同口径,
-// 往返从每片 2×人数 次降到 1 次(缺口清单第 27 条)。调用方持活动行锁。
-func insertCampaignRecipients(ctx context.Context, tx *sql.Tx, in *mailpb.ImportMailRecipientsRequest, ids []uint64) error {
-	const columns = 5
+// 往返从每片 2×人数 次降到 1 次(缺口清单第 27 条)。调用方持活动行锁,c 是锁内读到的活动行:它的邮件号和到期时刻抄进每一行,
+// 开信箱按玩家直接找到有效的活动(inboxCandidates),不用逐个活动去查名单。
+func insertCampaignRecipients(ctx context.Context, tx *sql.Tx, in *mailpb.ImportMailRecipientsRequest, c *mailpb.MailCampaignRecord, ids []uint64) error {
+	const columns = 7
 	args := make([]any, 0, len(ids)*columns)
 	var b strings.Builder
-	b.WriteString("INSERT INTO mail_campaign_recipient (sender_kind,campaign_id,manifest_generation,player_id,shard_index) VALUES ")
+	b.WriteString("INSERT INTO mail_campaign_recipient (sender_kind,campaign_id,manifest_generation,player_id,shard_index,mail_id,expire_ms) VALUES ")
 	for i, id := range ids {
 		if i > 0 {
 			b.WriteByte(',')
 		}
-		b.WriteString("(?,?,?,?,?)")
-		args = append(args, in.SenderKind, in.CampaignId, in.ManifestGeneration, id, in.ShardIndex)
+		b.WriteString("(?,?,?,?,?,?,?)")
+		args = append(args, in.SenderKind, in.CampaignId, in.ManifestGeneration, id, in.ShardIndex, c.MailId, c.ExpireMs)
 	}
 	_, err := tx.ExecContext(ctx, b.String(), args...)
 	var duplicate *mysql.MySQLError

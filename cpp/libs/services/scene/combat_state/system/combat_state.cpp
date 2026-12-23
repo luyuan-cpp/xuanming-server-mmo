@@ -108,7 +108,12 @@ namespace {
                 LOG_WARN << "ActorActionCombatState duplicate rule overwritten: action_id=" << actionId
                          << " state_id=" << stateId;
             }
-            cache.matrix.SetRule(actionId, stateId, static_cast<combat_ai::StateMode>(modeRaw), tip);
+            if (!cache.matrix.SetTableRule({actionId, stateId, static_cast<combat_ai::StateMode>(modeRaw), tip},
+                                           kSuccess, kInvalidTableData)) {
+                LOG_ERROR << "ActorActionCombatState blocking rule has no state_tip: action_id=" << actionId
+                          << " state_id=" << stateId;
+                ++invalidEntries;
+            }
         }
         return invalidEntries;
     }

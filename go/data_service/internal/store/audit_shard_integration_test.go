@@ -77,7 +77,7 @@ func TestAuditShard_IndexesLeadTimeWithShard(t *testing.T) {
 	}
 
 	snap := indexColumnsOf(t, db, "player_snapshot")
-	for _, want := range [][]string{{"player_id"}, {"snapshot_guid"}, {"zone_id", "shard", "created_at"}, {"shard", "created_at"}} {
+	for _, want := range [][]string{{"player_id", "source", "created_at"}, {"snapshot_guid"}, {"zone_id", "shard", "created_at"}, {"shard", "created_at"}} {
 		assert.Truef(t, hasIndexExactly(snap, want...), "player_snapshot 缺索引 %v(有 %v)", want, snap)
 	}
 	for _, unwanted := range [][]string{{"created_at"}, {"zone_id", "created_at"}} {

@@ -154,10 +154,10 @@ def main() -> int:
     parser.add_argument("--jobs", type=int, choices=range(1, 5), default=1)
     args = parser.parse_args()
     if set(args.services.split(",")) != set(NODES):
-        parser.error("三个 C++ 节点必须一起构建")
+        parser.error("the three C++ nodes (gate, scene, battle) must be built together")
     output = args.output.resolve()
     if not output.is_relative_to(REPO / "build"):
-        parser.error("输出目录须在本仓库 build 下")
+        parser.error("output directory must be under build/ in this repository")
     output.mkdir(parents=True, exist_ok=False)
     result = {"success": False, "images": {}, "manifestPaths": {}}
     try:

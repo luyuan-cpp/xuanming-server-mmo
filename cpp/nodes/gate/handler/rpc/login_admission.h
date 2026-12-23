@@ -127,16 +127,19 @@ inline bool HasBoundRole(const SessionInfo &session)
 // gate 的会话与连接同寿命(docs/design/data-overwrite-rollback-audit-20261018.md §4 login 第 2 条)。
 // 没 LeaveGame 就换角,一条连接会绑上两个角色:前一个角色停在 ONLINE、断线时也收不到断线租约。
 //
-// 返回 0 = 放行;非 0 = 不转发,回带请求 id 的信封,值是 tip:
+// 返回 kSuccess = 放行;其余 = 不转发,回带请求 id 的信封,值是 tip:
 //   - 会话已绑定角色、请求的是另一个角色 → kLoginInProgress(login 栅栏拒绝换角回的同一个码);
 //   - 会话已绑定角色、请求体解析不出 → kRequestMessageParseError(读不出角色就证明不了是同一个,fail-closed;
 //     直连模式解析失败回的也是这个码)。
 // 会话没有绑定角色时不解析请求体、一律放行,由 login 判定。
+// 放行用 kSuccess,不用 0 也不用 std::optional(2026-12-21 定):tip 码全仓单轴(AGENTS.md §7 第 4 条),返回 tip 码的函数成功一律回
+// kSuccess;结果经 LoginTransitionRejectTip 原样作为 lane 发出钩子 BeforeSendFn 的返回值,同一约定一路到底;0 不再表示放行,
+// 误写成 0 也按拒绝处理(fail-closed)。
 inline uint32_t EnterGameRoleSwitchRejectTip(const SessionInfo &session, const std::string &requestBody)
 {
 	if (!HasBoundRole(session))
 	{
-		return 0;
+		return kSuccess;
 	}
 	loginpb::EnterGameRequest request;
 	if (!request.ParseFromString(requestBody))
@@ -145,7 +148,7 @@ inline uint32_t EnterGameRoleSwitchRejectTip(const SessionInfo &session, const s
 	}
 	if (request.player_id() == session.playerId)
 	{
-		return 0;
+		return kSuccess;
 	}
 	return kLoginInProgress;
 }

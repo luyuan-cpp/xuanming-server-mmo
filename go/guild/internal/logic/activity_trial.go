@@ -1020,6 +1020,7 @@ func (l *GuildLogic) SettleTrialResult(ctx context.Context, ev *kafkapb.BattleRe
 //
 // SETTLED 是不可变终态:写对局行的五条路径(登记 / 结算 / 标毒 / 判过期 / 解散)没有一条会改或删 SETTLED 行
 // (data.readTrialGate 见到它就回"已结算",解散只删 STARTED 行),所以不持锁读到它就是权威的。
+// 只有保留期清理会删它;那么旧的结果到不了这里,消费入口已经拒收(data.ResultPastReplayWindow)。
 // 其余情况 —— 没有行、STARTED、EXPIRED、登记在别的帮名下 —— 一律回 false:由结算事务里持着帮会行锁的闸门去判,
 // 这里不下结论(不持锁读到的"还没结算"随时可能过期)。err 非 nil = guild 自己的库故障。
 func trialSettledBefore(ctx context.Context, d *ActivityDeps, battle data.TrialBattleKey) (bool, error) {

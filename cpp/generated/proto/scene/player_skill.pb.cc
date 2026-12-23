@@ -2678,11 +2678,11 @@ constexpr CraftSkillBookRequest::ParseTableT_ CraftSkillBookRequest::InternalGen
     {
       PROTOBUF_FIELD_OFFSET(CraftSkillBookRequest, _impl_._has_bits_),
       0, // no _extensions_
-      6, 56,  // max_field_number, fast_idx_mask
+      7, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967232,  // skipmap
+      4294967168,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      6,  // num_field_entries
+      7,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -2702,8 +2702,8 @@ constexpr CraftSkillBookRequest::ParseTableT_ CraftSkillBookRequest::InternalGen
        {16, 1, 0,
         PROTOBUF_FIELD_OFFSET(CraftSkillBookRequest, _impl_.scroll_id_)}},
       // uint32 target_skill_table_id = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CraftSkillBookRequest, _impl_.target_skill_table_id_), 5>(),
-       {24, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CraftSkillBookRequest, _impl_.target_skill_table_id_), 6>(),
+       {24, 6, 0,
         PROTOBUF_FIELD_OFFSET(CraftSkillBookRequest, _impl_.target_skill_table_id_)}},
       // uint64 expected_revision = 4;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CraftSkillBookRequest, _impl_.expected_revision_), 2>(),
@@ -2717,7 +2717,10 @@ constexpr CraftSkillBookRequest::ParseTableT_ CraftSkillBookRequest::InternalGen
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CraftSkillBookRequest, _impl_.proxy_master_player_id_), 4>(),
        {48, 4, 0,
         PROTOBUF_FIELD_OFFSET(CraftSkillBookRequest, _impl_.proxy_master_player_id_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint64 max_proxy_fee_gold = 7;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CraftSkillBookRequest, _impl_.max_proxy_fee_gold_), 5>(),
+       {56, 5, 0,
+        PROTOBUF_FIELD_OFFSET(CraftSkillBookRequest, _impl_.max_proxy_fee_gold_)}},
     }}, {{
       65535, 65535
     }}, {{
@@ -2726,13 +2729,15 @@ constexpr CraftSkillBookRequest::ParseTableT_ CraftSkillBookRequest::InternalGen
       // uint32 scroll_id = 2;
       {PROTOBUF_FIELD_OFFSET(CraftSkillBookRequest, _impl_.scroll_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 target_skill_table_id = 3;
-      {PROTOBUF_FIELD_OFFSET(CraftSkillBookRequest, _impl_.target_skill_table_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(CraftSkillBookRequest, _impl_.target_skill_table_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 expected_revision = 4;
       {PROTOBUF_FIELD_OFFSET(CraftSkillBookRequest, _impl_.expected_revision_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 client_request_id = 5;
       {PROTOBUF_FIELD_OFFSET(CraftSkillBookRequest, _impl_.client_request_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 proxy_master_player_id = 6;
       {PROTOBUF_FIELD_OFFSET(CraftSkillBookRequest, _impl_.proxy_master_player_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 max_proxy_fee_gold = 7;
+      {PROTOBUF_FIELD_OFFSET(CraftSkillBookRequest, _impl_.max_proxy_fee_gold_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
@@ -2750,6 +2755,7 @@ inline constexpr CraftSkillBookRequest::Impl_::Impl_(
         expected_revision_{::uint64_t{0u}},
         client_request_id_{::uint64_t{0u}},
         proxy_master_player_id_{::uint64_t{0u}},
+        max_proxy_fee_gold_{::uint64_t{0u}},
         target_skill_table_id_{0u} {}
 
 template <typename>
@@ -9071,19 +9077,21 @@ const ::uint32_t
         1,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::CraftSkillBookRequest, _impl_._has_bits_),
-        9, // hasbit index offset
+        10, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::CraftSkillBookRequest, _impl_.mode_),
         PROTOBUF_FIELD_OFFSET(::CraftSkillBookRequest, _impl_.scroll_id_),
         PROTOBUF_FIELD_OFFSET(::CraftSkillBookRequest, _impl_.target_skill_table_id_),
         PROTOBUF_FIELD_OFFSET(::CraftSkillBookRequest, _impl_.expected_revision_),
         PROTOBUF_FIELD_OFFSET(::CraftSkillBookRequest, _impl_.client_request_id_),
         PROTOBUF_FIELD_OFFSET(::CraftSkillBookRequest, _impl_.proxy_master_player_id_),
+        PROTOBUF_FIELD_OFFSET(::CraftSkillBookRequest, _impl_.max_proxy_fee_gold_),
         0,
         1,
-        5,
+        6,
         2,
         3,
         4,
+        5,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::CraftSkillBookResponse, _impl_._has_bits_),
         9, // hasbit index offset
@@ -9366,28 +9374,28 @@ static const ::_pbi::MigrationSchema
         {405, sizeof(::GetSkillCraftingStateRequest)},
         {406, sizeof(::GetSkillCraftingStateResponse)},
         {413, sizeof(::CraftSkillBookRequest)},
-        {428, sizeof(::CraftSkillBookResponse)},
-        {443, sizeof(::LearnSkillBookRequest)},
-        {454, sizeof(::LearnSkillBookResponse)},
-        {467, sizeof(::DismantleSkillBookRequest)},
-        {476, sizeof(::DismantleSkillBookResponse)},
-        {489, sizeof(::SealSkillBookRequest)},
-        {498, sizeof(::SealSkillBookResponse)},
-        {513, sizeof(::UnsealSkillBookRequest)},
-        {522, sizeof(::UnsealSkillBookResponse)},
-        {535, sizeof(::SetCraftProxyStallRequest)},
-        {550, sizeof(::SetCraftProxyStallResponse)},
-        {557, sizeof(::CraftProxyStallInfo)},
-        {596, sizeof(::AckCraftProxyDigestRequest)},
-        {597, sizeof(::AckCraftProxyDigestResponse)},
-        {604, sizeof(::ListCraftProxyStallsRequest)},
-        {605, sizeof(::ListCraftProxyStallsResponse)},
-        {612, sizeof(::ClaimScrollCollectionMilestoneRequest)},
-        {623, sizeof(::ClaimScrollCollectionMilestoneResponse)},
-        {636, sizeof(::BatchDismantleSkillBooksRequest)},
-        {645, sizeof(::BatchDismantleSkillBooksResponse)},
-        {660, sizeof(::UpgradeSkillRequest)},
-        {671, sizeof(::UpgradeSkillResponse)},
+        {430, sizeof(::CraftSkillBookResponse)},
+        {445, sizeof(::LearnSkillBookRequest)},
+        {456, sizeof(::LearnSkillBookResponse)},
+        {469, sizeof(::DismantleSkillBookRequest)},
+        {478, sizeof(::DismantleSkillBookResponse)},
+        {491, sizeof(::SealSkillBookRequest)},
+        {500, sizeof(::SealSkillBookResponse)},
+        {515, sizeof(::UnsealSkillBookRequest)},
+        {524, sizeof(::UnsealSkillBookResponse)},
+        {537, sizeof(::SetCraftProxyStallRequest)},
+        {552, sizeof(::SetCraftProxyStallResponse)},
+        {559, sizeof(::CraftProxyStallInfo)},
+        {598, sizeof(::AckCraftProxyDigestRequest)},
+        {599, sizeof(::AckCraftProxyDigestResponse)},
+        {606, sizeof(::ListCraftProxyStallsRequest)},
+        {607, sizeof(::ListCraftProxyStallsResponse)},
+        {614, sizeof(::ClaimScrollCollectionMilestoneRequest)},
+        {625, sizeof(::ClaimScrollCollectionMilestoneResponse)},
+        {638, sizeof(::BatchDismantleSkillBooksRequest)},
+        {647, sizeof(::BatchDismantleSkillBooksResponse)},
+        {662, sizeof(::UpgradeSkillRequest)},
+        {673, sizeof(::UpgradeSkillResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -9585,138 +9593,139 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5fskill_2eproto[] AB
     "equest\"s\n\035GetSkillCraftingStateResponse\022"
     "&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022"
     "*\n\005state\030\002 \001(\0132\033.SkillCraftingStateSnaps"
-    "hot\"\265\002\n\025CraftSkillBookRequest\022.\n\004mode\030\001 "
+    "hot\"\321\002\n\025CraftSkillBookRequest\022.\n\004mode\030\001 "
     "\001(\0162 .CraftSkillBookRequest.CraftMode\022\021\n"
     "\tscroll_id\030\002 \001(\r\022\035\n\025target_skill_table_i"
     "d\030\003 \001(\r\022\031\n\021expected_revision\030\004 \001(\004\022\031\n\021cl"
     "ient_request_id\030\005 \001(\004\022\036\n\026proxy_master_pl"
-    "ayer_id\030\006 \001(\004\"d\n\tCraftMode\022\032\n\026CRAFT_MODE"
-    "_UNSPECIFIED\020\000\022\022\n\016RANDOM_REGULAR\020\001\022\024\n\020TA"
-    "RGETED_REGULAR\020\002\022\021\n\rTARGETED_RARE\020\003\"\350\001\n\026"
-    "CraftSkillBookResponse\022&\n\rerror_message\030"
-    "\001 \001(\0132\017.TipInfoMessage\022\031\n\021client_request"
-    "_id\030\002 \001(\004\022\020\n\010replayed\030\003 \001(\010\022,\n\014crafted_b"
-    "ook\030\004 \001(\0132\026.CraftedSkillBookEntry\022\037\n\027bon"
-    "us_fragments_granted\030\005 \001(\r\022*\n\005state\030\006 \001("
-    "\0132\033.SkillCraftingStateSnapshot\"n\n\025LearnS"
-    "killBookRequest\022\017\n\007book_id\030\001 \001(\004\022\016\n\006pet_"
-    "id\030\002 \001(\004\022\031\n\021expected_revision\030\003 \001(\004\022\031\n\021c"
-    "lient_request_id\030\004 \001(\004\"\271\001\n\026LearnSkillBoo"
+    "ayer_id\030\006 \001(\004\022\032\n\022max_proxy_fee_gold\030\007 \001("
+    "\004\"d\n\tCraftMode\022\032\n\026CRAFT_MODE_UNSPECIFIED"
+    "\020\000\022\022\n\016RANDOM_REGULAR\020\001\022\024\n\020TARGETED_REGUL"
+    "AR\020\002\022\021\n\rTARGETED_RARE\020\003\"\350\001\n\026CraftSkillBo"
+    "okResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipI"
+    "nfoMessage\022\031\n\021client_request_id\030\002 \001(\004\022\020\n"
+    "\010replayed\030\003 \001(\010\022,\n\014crafted_book\030\004 \001(\0132\026."
+    "CraftedSkillBookEntry\022\037\n\027bonus_fragments"
+    "_granted\030\005 \001(\r\022*\n\005state\030\006 \001(\0132\033.SkillCra"
+    "ftingStateSnapshot\"n\n\025LearnSkillBookRequ"
+    "est\022\017\n\007book_id\030\001 \001(\004\022\016\n\006pet_id\030\002 \001(\004\022\031\n\021"
+    "expected_revision\030\003 \001(\004\022\031\n\021client_reques"
+    "t_id\030\004 \001(\004\"\271\001\n\026LearnSkillBookResponse\022&\n"
+    "\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022\031\n"
+    "\021client_request_id\030\002 \001(\004\022\020\n\010replayed\030\003 \001"
+    "(\010\022\036\n\026learned_skill_table_id\030\004 \001(\r\022*\n\005st"
+    "ate\030\005 \001(\0132\033.SkillCraftingStateSnapshot\"b"
+    "\n\031DismantleSkillBookRequest\022\017\n\007book_id\030\001"
+    " \001(\004\022\031\n\021expected_revision\030\002 \001(\004\022\031\n\021clien"
+    "t_request_id\030\003 \001(\004\"\271\001\n\032DismantleSkillBoo"
     "kResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
     "foMessage\022\031\n\021client_request_id\030\002 \001(\004\022\020\n\010"
-    "replayed\030\003 \001(\010\022\036\n\026learned_skill_table_id"
-    "\030\004 \001(\r\022*\n\005state\030\005 \001(\0132\033.SkillCraftingSta"
-    "teSnapshot\"b\n\031DismantleSkillBookRequest\022"
-    "\017\n\007book_id\030\001 \001(\004\022\031\n\021expected_revision\030\002 "
-    "\001(\004\022\031\n\021client_request_id\030\003 \001(\004\"\271\001\n\032Disma"
-    "ntleSkillBookResponse\022&\n\rerror_message\030\001"
-    " \001(\0132\017.TipInfoMessage\022\031\n\021client_request_"
-    "id\030\002 \001(\004\022\020\n\010replayed\030\003 \001(\010\022\032\n\022refunded_f"
-    "ragments\030\004 \001(\r\022*\n\005state\030\005 \001(\0132\033.SkillCra"
-    "ftingStateSnapshot\"]\n\024SealSkillBookReque"
-    "st\022\017\n\007book_id\030\001 \001(\004\022\031\n\021expected_revision"
-    "\030\002 \001(\004\022\031\n\021client_request_id\030\003 \001(\004\"\301\001\n\025Se"
-    "alSkillBookResponse\022&\n\rerror_message\030\001 \001"
-    "(\0132\017.TipInfoMessage\022\031\n\021client_request_id"
-    "\030\002 \001(\004\022\020\n\010replayed\030\003 \001(\010\022\017\n\007item_id\030\004 \001("
-    "\004\022\026\n\016skill_table_id\030\005 \001(\r\022*\n\005state\030\006 \001(\013"
-    "2\033.SkillCraftingStateSnapshot\"_\n\026UnsealS"
-    "killBookRequest\022\017\n\007item_id\030\001 \001(\004\022\031\n\021expe"
-    "cted_revision\030\002 \001(\004\022\031\n\021client_request_id"
-    "\030\003 \001(\004\"\311\001\n\027UnsealSkillBookResponse\022&\n\rer"
-    "ror_message\030\001 \001(\0132\017.TipInfoMessage\022\031\n\021cl"
-    "ient_request_id\030\002 \001(\004\022\020\n\010replayed\030\003 \001(\010\022"
-    "-\n\runsealed_book\030\004 \001(\0132\026.CraftedSkillBoo"
-    "kEntry\022*\n\005state\030\005 \001(\0132\033.SkillCraftingSta"
-    "teSnapshot\"\275\001\n\031SetCraftProxyStallRequest"
-    "\022\014\n\004open\030\001 \001(\010\022\034\n\024proxy_forge_fee_gold\030\002"
-    " \001(\004\022\035\n\025proxy_scroll_fee_gold\030\003 \001(\004\022\033\n\023m"
-    "aster_showcase_tag\030\004 \001(\r\022\037\n\027equipped_cra"
-    "ft_title_id\030\005 \001(\r\022\027\n\017team_free_proxy\030\006 \001"
-    "(\010\"p\n\032SetCraftProxyStallResponse\022&\n\rerro"
-    "r_message\030\001 \001(\0132\017.TipInfoMessage\022*\n\005stat"
-    "e\030\002 \001(\0132\033.SkillCraftingStateSnapshot\"\227\004\n"
-    "\023CraftProxyStallInfo\022\030\n\020master_player_id"
-    "\030\001 \001(\004\022\023\n\013master_name\030\002 \001(\t\022\032\n\022forge_mas"
-    "tery_tier\030\003 \001(\r\022\033\n\023scroll_mastery_tier\030\004"
-    " \001(\r\022\034\n\024top_quality_rate_bps\030\005 \001(\r\022\035\n\025sc"
-    "roll_bonus_rate_bps\030\006 \001(\r\022\034\n\024proxy_forge"
-    "_fee_gold\030\007 \001(\004\022\035\n\025proxy_scroll_fee_gold"
-    "\030\010 \001(\004\022\036\n\026proxy_orders_completed\030\t \001(\r\022\034"
-    "\n\024supreme_forged_count\030\n \001(\r\022 \n\030rare_boo"
-    "ks_crafted_count\030\013 \001(\r\022\033\n\023master_showcas"
-    "e_tag\030\014 \001(\r\022\037\n\027equipped_craft_title_id\030\r"
-    " \001(\r\022\027\n\017team_free_proxy\030\016 \001(\010\022\036\n\026viewer_"
-    "gets_free_proxy\030\017 \001(\010\022\031\n\021recent_24h_orde"
-    "rs\030\020 \001(\r\022\032\n\022recent_24h_supreme\030\021 \001(\r\022\020\n\010"
-    "hot_rank\030\022 \001(\r\"\034\n\032AckCraftProxyDigestReq"
-    "uest\"q\n\033AckCraftProxyDigestResponse\022&\n\re"
-    "rror_message\030\001 \001(\0132\017.TipInfoMessage\022*\n\005s"
-    "tate\030\002 \001(\0132\033.SkillCraftingStateSnapshot\""
-    "\035\n\033ListCraftProxyStallsRequest\"l\n\034ListCr"
-    "aftProxyStallsResponse\022&\n\rerror_message\030"
-    "\001 \001(\0132\017.TipInfoMessage\022$\n\006stalls\030\002 \003(\0132\024"
-    ".CraftProxyStallInfo\"\210\001\n%ClaimScrollColl"
-    "ectionMilestoneRequest\022\021\n\tscroll_id\030\001 \001("
-    "\r\022\026\n\016milestone_tier\030\002 \001(\r\022\031\n\021expected_re"
-    "vision\030\003 \001(\004\022\031\n\021client_request_id\030\004 \001(\004\""
-    "\305\001\n&ClaimScrollCollectionMilestoneRespon"
-    "se\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessa"
-    "ge\022\031\n\021client_request_id\030\002 \001(\004\022\020\n\010replaye"
-    "d\030\003 \001(\010\022\032\n\022rewarded_fragments\030\004 \001(\r\022*\n\005s"
-    "tate\030\005 \001(\0132\033.SkillCraftingStateSnapshot\""
-    "i\n\037BatchDismantleSkillBooksRequest\022\020\n\010bo"
-    "ok_ids\030\001 \003(\004\022\031\n\021expected_revision\030\002 \001(\004\022"
-    "\031\n\021client_request_id\030\003 \001(\004\"\331\001\n BatchDism"
-    "antleSkillBooksResponse\022&\n\rerror_message"
-    "\030\001 \001(\0132\017.TipInfoMessage\022\031\n\021client_reques"
-    "t_id\030\002 \001(\004\022\020\n\010replayed\030\003 \001(\010\022\030\n\020dismantl"
-    "ed_count\030\004 \001(\r\022\032\n\022refunded_fragments\030\005 \001"
-    "(\r\022*\n\005state\030\006 \001(\0132\033.SkillCraftingStateSn"
-    "apshot\"c\n\023UpgradeSkillRequest\022\026\n\016skill_t"
-    "able_id\030\001 \001(\r\022\025\n\rexpected_rank\030\002 \001(\r\022\r\n\005"
-    "count\030\003 \001(\r\022\016\n\006pet_id\030\004 \001(\004\"\217\001\n\024UpgradeS"
-    "killResponse\022&\n\rerror_message\030\001 \001(\0132\017.Ti"
-    "pInfoMessage\022\"\n\005state\030\002 \001(\0132\023.ListSkills"
-    "Response\022\026\n\016upgraded_count\030\003 \001(\r\022\023\n\013stop"
-    "_tip_id\030\004 \001(\r2\262\013\n\026SceneSkillClientPlayer"
-    "\022;\n\014ReleaseSkill\022\024.ReleaseSkillRequest\032\025"
-    ".ReleaseSkillResponse\022/\n\017NotifySkillUsed"
-    "\022\r.SkillUsedS2C\032\006.Empty\"\005\210\231\310\001\002\022=\n\026Notify"
-    "SkillInterrupted\022\024.SkillInterruptedS2C\032\006"
-    ".Empty\"\005\210\231\310\001\002\0225\n\nListSkills\022\022.ListSkills"
-    "Request\032\023.ListSkillsResponse\022;\n\014UpgradeS"
-    "kill\022\024.UpgradeSkillRequest\032\025.UpgradeSkil"
-    "lResponse\022V\n\025GetSkillCraftingState\022\035.Get"
-    "SkillCraftingStateRequest\032\036.GetSkillCraf"
-    "tingStateResponse\022A\n\016CraftSkillBook\022\026.Cr"
-    "aftSkillBookRequest\032\027.CraftSkillBookResp"
-    "onse\022A\n\016LearnSkillBook\022\026.LearnSkillBookR"
-    "equest\032\027.LearnSkillBookResponse\022M\n\022Disma"
-    "ntleSkillBook\022\032.DismantleSkillBookReques"
-    "t\032\033.DismantleSkillBookResponse\022M\n\022SetCra"
-    "ftProxyStall\022\032.SetCraftProxyStallRequest"
-    "\032\033.SetCraftProxyStallResponse\022S\n\024ListCra"
-    "ftProxyStalls\022\034.ListCraftProxyStallsRequ"
-    "est\032\035.ListCraftProxyStallsResponse\022G\n\020Sa"
-    "veSkillLoadout\022\030.SaveSkillLoadoutRequest"
-    "\032\031.SaveSkillLoadoutResponse\022M\n\022SwitchSki"
-    "llLoadout\022\032.SwitchSkillLoadoutRequest\032\033."
-    "SwitchSkillLoadoutResponse\022>\n\rSealSkillB"
-    "ook\022\025.SealSkillBookRequest\032\026.SealSkillBo"
-    "okResponse\022D\n\017UnsealSkillBook\022\027.UnsealSk"
-    "illBookRequest\032\030.UnsealSkillBookResponse"
-    "\022q\n\036ClaimScrollCollectionMilestone\022&.Cla"
-    "imScrollCollectionMilestoneRequest\032\'.Cla"
-    "imScrollCollectionMilestoneResponse\022_\n\030B"
-    "atchDismantleSkillBooks\022 .BatchDismantle"
-    "SkillBooksRequest\032!.BatchDismantleSkillB"
-    "ooksResponse\022V\n\025RentSkillLoadoutSlots\022\035."
-    "RentSkillLoadoutSlotsRequest\032\036.RentSkill"
-    "LoadoutSlotsResponse\022P\n\023AckCraftProxyDig"
-    "est\022\033.AckCraftProxyDigestRequest\032\034.AckCr"
-    "aftProxyDigestResponse\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005sc"
-    "ene\200\001\001\230\324a\003b\006proto3"
+    "replayed\030\003 \001(\010\022\032\n\022refunded_fragments\030\004 \001"
+    "(\r\022*\n\005state\030\005 \001(\0132\033.SkillCraftingStateSn"
+    "apshot\"]\n\024SealSkillBookRequest\022\017\n\007book_i"
+    "d\030\001 \001(\004\022\031\n\021expected_revision\030\002 \001(\004\022\031\n\021cl"
+    "ient_request_id\030\003 \001(\004\"\301\001\n\025SealSkillBookR"
+    "esponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfo"
+    "Message\022\031\n\021client_request_id\030\002 \001(\004\022\020\n\010re"
+    "played\030\003 \001(\010\022\017\n\007item_id\030\004 \001(\004\022\026\n\016skill_t"
+    "able_id\030\005 \001(\r\022*\n\005state\030\006 \001(\0132\033.SkillCraf"
+    "tingStateSnapshot\"_\n\026UnsealSkillBookRequ"
+    "est\022\017\n\007item_id\030\001 \001(\004\022\031\n\021expected_revisio"
+    "n\030\002 \001(\004\022\031\n\021client_request_id\030\003 \001(\004\"\311\001\n\027U"
+    "nsealSkillBookResponse\022&\n\rerror_message\030"
+    "\001 \001(\0132\017.TipInfoMessage\022\031\n\021client_request"
+    "_id\030\002 \001(\004\022\020\n\010replayed\030\003 \001(\010\022-\n\runsealed_"
+    "book\030\004 \001(\0132\026.CraftedSkillBookEntry\022*\n\005st"
+    "ate\030\005 \001(\0132\033.SkillCraftingStateSnapshot\"\275"
+    "\001\n\031SetCraftProxyStallRequest\022\014\n\004open\030\001 \001"
+    "(\010\022\034\n\024proxy_forge_fee_gold\030\002 \001(\004\022\035\n\025prox"
+    "y_scroll_fee_gold\030\003 \001(\004\022\033\n\023master_showca"
+    "se_tag\030\004 \001(\r\022\037\n\027equipped_craft_title_id\030"
+    "\005 \001(\r\022\027\n\017team_free_proxy\030\006 \001(\010\"p\n\032SetCra"
+    "ftProxyStallResponse\022&\n\rerror_message\030\001 "
+    "\001(\0132\017.TipInfoMessage\022*\n\005state\030\002 \001(\0132\033.Sk"
+    "illCraftingStateSnapshot\"\227\004\n\023CraftProxyS"
+    "tallInfo\022\030\n\020master_player_id\030\001 \001(\004\022\023\n\013ma"
+    "ster_name\030\002 \001(\t\022\032\n\022forge_mastery_tier\030\003 "
+    "\001(\r\022\033\n\023scroll_mastery_tier\030\004 \001(\r\022\034\n\024top_"
+    "quality_rate_bps\030\005 \001(\r\022\035\n\025scroll_bonus_r"
+    "ate_bps\030\006 \001(\r\022\034\n\024proxy_forge_fee_gold\030\007 "
+    "\001(\004\022\035\n\025proxy_scroll_fee_gold\030\010 \001(\004\022\036\n\026pr"
+    "oxy_orders_completed\030\t \001(\r\022\034\n\024supreme_fo"
+    "rged_count\030\n \001(\r\022 \n\030rare_books_crafted_c"
+    "ount\030\013 \001(\r\022\033\n\023master_showcase_tag\030\014 \001(\r\022"
+    "\037\n\027equipped_craft_title_id\030\r \001(\r\022\027\n\017team"
+    "_free_proxy\030\016 \001(\010\022\036\n\026viewer_gets_free_pr"
+    "oxy\030\017 \001(\010\022\031\n\021recent_24h_orders\030\020 \001(\r\022\032\n\022"
+    "recent_24h_supreme\030\021 \001(\r\022\020\n\010hot_rank\030\022 \001"
+    "(\r\"\034\n\032AckCraftProxyDigestRequest\"q\n\033AckC"
+    "raftProxyDigestResponse\022&\n\rerror_message"
+    "\030\001 \001(\0132\017.TipInfoMessage\022*\n\005state\030\002 \001(\0132\033"
+    ".SkillCraftingStateSnapshot\"\035\n\033ListCraft"
+    "ProxyStallsRequest\"l\n\034ListCraftProxyStal"
+    "lsResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipI"
+    "nfoMessage\022$\n\006stalls\030\002 \003(\0132\024.CraftProxyS"
+    "tallInfo\"\210\001\n%ClaimScrollCollectionMilest"
+    "oneRequest\022\021\n\tscroll_id\030\001 \001(\r\022\026\n\016milesto"
+    "ne_tier\030\002 \001(\r\022\031\n\021expected_revision\030\003 \001(\004"
+    "\022\031\n\021client_request_id\030\004 \001(\004\"\305\001\n&ClaimScr"
+    "ollCollectionMilestoneResponse\022&\n\rerror_"
+    "message\030\001 \001(\0132\017.TipInfoMessage\022\031\n\021client"
+    "_request_id\030\002 \001(\004\022\020\n\010replayed\030\003 \001(\010\022\032\n\022r"
+    "ewarded_fragments\030\004 \001(\r\022*\n\005state\030\005 \001(\0132\033"
+    ".SkillCraftingStateSnapshot\"i\n\037BatchDism"
+    "antleSkillBooksRequest\022\020\n\010book_ids\030\001 \003(\004"
+    "\022\031\n\021expected_revision\030\002 \001(\004\022\031\n\021client_re"
+    "quest_id\030\003 \001(\004\"\331\001\n BatchDismantleSkillBo"
+    "oksResponse\022&\n\rerror_message\030\001 \001(\0132\017.Tip"
+    "InfoMessage\022\031\n\021client_request_id\030\002 \001(\004\022\020"
+    "\n\010replayed\030\003 \001(\010\022\030\n\020dismantled_count\030\004 \001"
+    "(\r\022\032\n\022refunded_fragments\030\005 \001(\r\022*\n\005state\030"
+    "\006 \001(\0132\033.SkillCraftingStateSnapshot\"c\n\023Up"
+    "gradeSkillRequest\022\026\n\016skill_table_id\030\001 \001("
+    "\r\022\025\n\rexpected_rank\030\002 \001(\r\022\r\n\005count\030\003 \001(\r\022"
+    "\016\n\006pet_id\030\004 \001(\004\"\217\001\n\024UpgradeSkillResponse"
+    "\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage"
+    "\022\"\n\005state\030\002 \001(\0132\023.ListSkillsResponse\022\026\n\016"
+    "upgraded_count\030\003 \001(\r\022\023\n\013stop_tip_id\030\004 \001("
+    "\r2\262\013\n\026SceneSkillClientPlayer\022;\n\014ReleaseS"
+    "kill\022\024.ReleaseSkillRequest\032\025.ReleaseSkil"
+    "lResponse\022/\n\017NotifySkillUsed\022\r.SkillUsed"
+    "S2C\032\006.Empty\"\005\210\231\310\001\002\022=\n\026NotifySkillInterru"
+    "pted\022\024.SkillInterruptedS2C\032\006.Empty\"\005\210\231\310\001"
+    "\002\0225\n\nListSkills\022\022.ListSkillsRequest\032\023.Li"
+    "stSkillsResponse\022;\n\014UpgradeSkill\022\024.Upgra"
+    "deSkillRequest\032\025.UpgradeSkillResponse\022V\n"
+    "\025GetSkillCraftingState\022\035.GetSkillCraftin"
+    "gStateRequest\032\036.GetSkillCraftingStateRes"
+    "ponse\022A\n\016CraftSkillBook\022\026.CraftSkillBook"
+    "Request\032\027.CraftSkillBookResponse\022A\n\016Lear"
+    "nSkillBook\022\026.LearnSkillBookRequest\032\027.Lea"
+    "rnSkillBookResponse\022M\n\022DismantleSkillBoo"
+    "k\022\032.DismantleSkillBookRequest\032\033.Dismantl"
+    "eSkillBookResponse\022M\n\022SetCraftProxyStall"
+    "\022\032.SetCraftProxyStallRequest\032\033.SetCraftP"
+    "roxyStallResponse\022S\n\024ListCraftProxyStall"
+    "s\022\034.ListCraftProxyStallsRequest\032\035.ListCr"
+    "aftProxyStallsResponse\022G\n\020SaveSkillLoado"
+    "ut\022\030.SaveSkillLoadoutRequest\032\031.SaveSkill"
+    "LoadoutResponse\022M\n\022SwitchSkillLoadout\022\032."
+    "SwitchSkillLoadoutRequest\032\033.SwitchSkillL"
+    "oadoutResponse\022>\n\rSealSkillBook\022\025.SealSk"
+    "illBookRequest\032\026.SealSkillBookResponse\022D"
+    "\n\017UnsealSkillBook\022\027.UnsealSkillBookReque"
+    "st\032\030.UnsealSkillBookResponse\022q\n\036ClaimScr"
+    "ollCollectionMilestone\022&.ClaimScrollColl"
+    "ectionMilestoneRequest\032\'.ClaimScrollColl"
+    "ectionMilestoneResponse\022_\n\030BatchDismantl"
+    "eSkillBooks\022 .BatchDismantleSkillBooksRe"
+    "quest\032!.BatchDismantleSkillBooksResponse"
+    "\022V\n\025RentSkillLoadoutSlots\022\035.RentSkillLoa"
+    "doutSlotsRequest\032\036.RentSkillLoadoutSlots"
+    "Response\022P\n\023AckCraftProxyDigest\022\033.AckCra"
+    "ftProxyDigestRequest\032\034.AckCraftProxyDige"
+    "stResponse\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230\324a\003b\006"
+    "proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_2fplayer_5fskill_2eproto_deps[8] = {
@@ -9733,7 +9742,7 @@ static ::absl::once_flag descriptor_table_proto_2fscene_2fplayer_5fskill_2eproto
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5fskill_2eproto = {
     false,
     false,
-    11058,
+    11086,
     descriptor_table_protodef_proto_2fscene_2fplayer_5fskill_2eproto,
     "proto/scene/player_skill.proto",
     &descriptor_table_proto_2fscene_2fplayer_5fskill_2eproto_once,
@@ -18306,7 +18315,7 @@ PROTOBUF_NOINLINE void CraftSkillBookRequest::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     ::memset(&_impl_.mode_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.target_skill_table_id_) -
         reinterpret_cast<char*>(&_impl_.mode_)) + sizeof(_impl_.target_skill_table_id_));
@@ -18353,7 +18362,7 @@ PROTOBUF_NOINLINE void CraftSkillBookRequest::Clear() {
   }
 
   // uint32 target_skill_table_id = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_target_skill_table_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -18388,6 +18397,15 @@ PROTOBUF_NOINLINE void CraftSkillBookRequest::Clear() {
     }
   }
 
+  // uint64 max_proxy_fee_gold = 7;
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (this_._internal_max_proxy_fee_gold() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          7, this_._internal_max_proxy_fee_gold(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -18413,7 +18431,7 @@ PROTOBUF_NOINLINE void CraftSkillBookRequest::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     // .CraftSkillBookRequest.CraftMode mode = 1;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_mode() != 0) {
@@ -18449,8 +18467,15 @@ PROTOBUF_NOINLINE void CraftSkillBookRequest::Clear() {
             this_._internal_proxy_master_player_id());
       }
     }
-    // uint32 target_skill_table_id = 3;
+    // uint64 max_proxy_fee_gold = 7;
     if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (this_._internal_max_proxy_fee_gold() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_max_proxy_fee_gold());
+      }
+    }
+    // uint32 target_skill_table_id = 3;
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_target_skill_table_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_target_skill_table_id());
@@ -18474,7 +18499,7 @@ void CraftSkillBookRequest::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (from._internal_mode() != 0) {
         _this->_impl_.mode_ = from._impl_.mode_;
@@ -18501,6 +18526,11 @@ void CraftSkillBookRequest::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (from._internal_max_proxy_fee_gold() != 0) {
+        _this->_impl_.max_proxy_fee_gold_ = from._impl_.max_proxy_fee_gold_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_target_skill_table_id() != 0) {
         _this->_impl_.target_skill_table_id_ = from._impl_.target_skill_table_id_;
       }

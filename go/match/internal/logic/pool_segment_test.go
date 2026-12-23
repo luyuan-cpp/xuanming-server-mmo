@@ -1,6 +1,7 @@
 package logic
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"testing"
@@ -53,6 +54,39 @@ func TestSegmentPassesFollowRole(t *testing.T) {
 	require.Equal(t, poolgroup.PassesLocal, segmentPasses(poolowner.RoleRegion))
 	require.Equal(t, poolgroup.PassesLocal, segmentPasses(poolowner.RoleSub))
 	require.Equal(t, poolgroup.PassesCross, segmentPasses(poolowner.RoleCross))
+}
+
+// 读预算用完时下一轮从还没轮到的那一段读起，读完整整一轮之后回到从头读。
+// 修复前红：每轮都从头读，库一慢，排在后面的池永远轮不到。
+func TestEachSegmentResumesWhereTheReadBudgetRanOut(t *testing.T) {
+	segment := func(config uint32) poolowner.Segment {
+		return poolowner.Segment{Pool: catalog.Pool{Mode: pb.MatchMode_MATCH_MODE_PVE_SOLO, ConfigId: config, TeamSize: 1}, Role: poolowner.RolePool}
+	}
+	segments := []poolowner.Segment{segment(1), segment(2), segment(3), segment(4)}
+	m := &poolMatcher{}
+	var order []uint32
+	round := func(segments []poolowner.Segment, budget int) int {
+		order = nil
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		return m.eachSegment(ctx, segments, func(segment poolowner.Segment) {
+			order = append(order, segment.Pool.ConfigId)
+			if len(order) == budget {
+				cancel() // 这一段读到一半预算用完
+			}
+		})
+	}
+	require.Equal(t, 1, round(segments, 2))
+	require.Equal(t, []uint32{1, 2}, order)
+	require.Equal(t, 4, round(segments, 0))
+	require.Equal(t, []uint32{2, 3, 4, 1}, order, "读到一半被打断的那一段排第一个")
+	require.Equal(t, 1, round(segments, 1))
+	require.Equal(t, []uint32{1}, order, "上一轮读完了，从头读")
+	require.Equal(t, 1, round(segments, 2))
+	require.Equal(t, []uint32{2, 3}, order, "第一个就把预算用光的段这次不再排第一")
+	require.Equal(t, 3, round([]poolowner.Segment{segments[0], segments[1], segments[3]}, 0))
+	require.Equal(t, []uint32{1, 2, 4}, order, "该接着读的那一段没人排队了，从头读")
+	require.Equal(t, []uint32{1, 2, 3, 4}, []uint32{segments[0].Pool.ConfigId, segments[1].Pool.ConfigId, segments[2].Pool.ConfigId, segments[3].Pool.ConfigId}, "不改调用方的切片")
 }
 
 // 机房列表只看注册：自报 CLOSED 的节点所在机房照样有机房段（可分配与否在成组时看），没填机房的节点不算。

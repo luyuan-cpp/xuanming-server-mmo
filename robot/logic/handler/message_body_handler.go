@@ -100,6 +100,7 @@ var messageHandlers = map[uint32]handlerFunc{
 	game.SceneAppearanceClientPlayerNotifyActorAppearanceChangedMessageId: unmarshalAndCall(SceneAppearanceClientPlayerNotifyActorAppearanceChangedHandler),
 	game.SceneAppearanceClientPlayerNotifyAppearanceStateMessageId:        unmarshalAndCall(SceneAppearanceClientPlayerNotifyAppearanceStateHandler),
 	game.SceneAppearanceClientPlayerNotifyCityCelebrationMessageId:        unmarshalAndCall(SceneAppearanceClientPlayerNotifyCityCelebrationHandler),
+	game.SceneAppearanceClientPlayerNotifyCosmeticGiftSendResultMessageId: unmarshalAndCall(SceneAppearanceClientPlayerNotifyCosmeticGiftSendResultHandler),
 	game.SceneAttributeClientPlayerGetAttributePanelMessageId:             unmarshalAndCall(SceneAttributeClientPlayerGetAttributePanelHandler),
 	game.SceneAttributeClientPlayerAllocateAttributePointsMessageId:       unmarshalAndCall(SceneAttributeClientPlayerAllocateAttributePointsHandler),
 	game.SceneAttributeClientPlayerResetAttributePointsMessageId:          unmarshalAndCall(SceneAttributeClientPlayerResetAttributePointsHandler),

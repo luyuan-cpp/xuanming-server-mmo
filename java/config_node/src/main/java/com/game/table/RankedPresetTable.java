@@ -389,6 +389,17 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int MIN_PVP_TEAM_SIZE_FIELD_NUMBER = 16;
+  private int minPvpTeamSize_ = 0;
+  /**
+   * <code>uint32 min_pvp_team_size = 16;</code>
+   * @return The minPvpTeamSize.
+   */
+  @java.lang.Override
+  public int getMinPvpTeamSize() {
+    return minPvpTeamSize_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -460,6 +471,9 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(desc_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 15, desc_);
+    }
+    if (minPvpTeamSize_ != 0) {
+      output.writeUInt32(16, minPvpTeamSize_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -551,6 +565,10 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(desc_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(15, desc_);
     }
+    if (minPvpTeamSize_ != 0) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeUInt32Size(16, minPvpTeamSize_);
+    }
     return size;
   }
   @java.lang.Override
@@ -605,6 +623,8 @@ private static final long serialVersionUID = 0L;
         != other.getSort()) return false;
     if (!getDesc()
         .equals(other.getDesc())) return false;
+    if (getMinPvpTeamSize()
+        != other.getMinPvpTeamSize()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -652,6 +672,8 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getSort();
     hash = (37 * hash) + DESC_FIELD_NUMBER;
     hash = (53 * hash) + getDesc().hashCode();
+    hash = (37 * hash) + MIN_PVP_TEAM_SIZE_FIELD_NUMBER;
+    hash = (53 * hash) + getMinPvpTeamSize();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -798,6 +820,7 @@ private static final long serialVersionUID = 0L;
       petEntryPoints_ = emptyIntList();
       sort_ = 0;
       desc_ = "";
+      minPvpTeamSize_ = 0;
       return this;
     }
 
@@ -878,6 +901,9 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x00004000) != 0)) {
         result.desc_ = desc_;
+      }
+      if (((from_bitField0_ & 0x00008000) != 0)) {
+        result.minPvpTeamSize_ = minPvpTeamSize_;
       }
     }
 
@@ -969,6 +995,9 @@ private static final long serialVersionUID = 0L;
         desc_ = other.desc_;
         bitField0_ |= 0x00004000;
         onChanged();
+      }
+      if (other.getMinPvpTeamSize() != 0) {
+        setMinPvpTeamSize(other.getMinPvpTeamSize());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1104,6 +1133,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00004000;
               break;
             } // case 122
+            case 128: {
+              minPvpTeamSize_ = input.readUInt32();
+              bitField0_ |= 0x00008000;
+              break;
+            } // case 128
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1913,6 +1947,38 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       desc_ = value;
       bitField0_ |= 0x00004000;
+      onChanged();
+      return this;
+    }
+
+    private int minPvpTeamSize_ ;
+    /**
+     * <code>uint32 min_pvp_team_size = 16;</code>
+     * @return The minPvpTeamSize.
+     */
+    @java.lang.Override
+    public int getMinPvpTeamSize() {
+      return minPvpTeamSize_;
+    }
+    /**
+     * <code>uint32 min_pvp_team_size = 16;</code>
+     * @param value The minPvpTeamSize to set.
+     * @return This builder for chaining.
+     */
+    public Builder setMinPvpTeamSize(int value) {
+
+      minPvpTeamSize_ = value;
+      bitField0_ |= 0x00008000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>uint32 min_pvp_team_size = 16;</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearMinPvpTeamSize() {
+      bitField0_ = (bitField0_ & ~0x00008000);
+      minPvpTeamSize_ = 0;
       onChanged();
       return this;
     }

@@ -79,7 +79,7 @@ struct FCfgRankedRuleRow : public FTableRowBase
 	UPROPERTY(BlueprintReadOnly, Category = "Config|RankedRule")
 	int32 default_character_preset_id = 0;
 
-	/** 默认宝宝预设(FK -> RankedPreset.id,首测=203 护主) */
+	/** 默认宝宝预设(FK -> RankedPreset.id,201 破甲;默认值必须是 1V1 也能选的,组队专属的 203 护主不行) */
 	UPROPERTY(BlueprintReadOnly, Category = "Config|RankedRule")
 	int32 default_pet_preset_id = 0;
 

@@ -38,7 +38,7 @@ Java 独立仓 `D:/luyuan/xuanming-server-mmo`〔2026-12-08 更正：指 Java �
 `AutoMigrateSchema=true`(本地 `etc/db.yaml`)时启动补列;生产档默认不跑 DDL,而 proto2mysql 的 SELECT/REPLACE 枚举
 descriptor 全部字段——存量库缺这一列时**整行玩家数据读写都报 Unknown column**,不只是属性丢失。部署本功能前必须
 `cd go/db && go run ./cmd/migrate -command up`(Drift 自动产出 `ALTER TABLE player_database ADD COLUMN attribute_component`);
-`go/db/model`、`go/login/model`、`go/player_locator` 三份 `mysql_database_table.sql` 已同步加列,按它手工建表的环境不会缺。
+`go/db/model`、`go/login/model`、`go/player_locator` 三份 `mysql_database_table.sql` 已同步加列,按它手工建表的环境不会缺。〔2026-12-18 更正:这三份文件已删除,建表只走迁移。〕
 〔2026-12-11 更正:「只在 `AutoMigrateSchema=true` 时启动补列」已不成立:常驻 go/db 一律不跑 DDL,打开 `AutoMigrateSchema` 直接拒启(本地 `etc/db.yaml` 也写 false)。任何环境加这一列都只走 `cmd/migrate`,现行命令要逐个存档库带 `-f etc/db.yaml -storage-id <编号>`(见 `go/db/cmd/migrate/main.go` 文件头);本机由 start_game.ps1 的写者启动目录生成器(`tools/scripts/lib/sql_boot_catalog_local.ps1`)逐库代跑。〕
 
 **"总量不落库"是这套设计的核心取舍**:等级涨了就自动多点,策划改 `points_per_level` 不需要补发,
@@ -95,7 +95,7 @@ descriptor 全部字段——存量库缺这一列时**整行玩家数据读写�
   满投点数按维度所属池现算,池若有单项上限则按上限算。
 - **`AttributeAutoPlan`** —— 自动加点方案:`class_id`(idx,0 = 通用兜底)× `pool_id` × `dimension[]` 优先序 + `weight[]`。
   属性点池当前推荐：通用档（行 1）与破军（11）4 力 1 体；玄霄（21）4 灵 1 体；丹心（31）2 灵 2 体 1 敏；
-  逐风（41）3 敏 1 体 1 力。顺序即表里的维度优先序，余数逐点按此顺序补齐。线性收益下分散投资没有额外效率惩罚，
+  逐风（41）2 敏 2 体 1 力（2026-12-22 由 3 敏 1 体 1 力调整，理由见 [第四轮规则](../planning/balance-round4-rules-20261221.md) 2.4；客户端方案页的同名加点模板与本表同值，由客户端单测核对）。顺序即表里的维度优先序，余数逐点按此顺序补齐。线性收益下分散投资没有额外效率惩罚，
   推荐方案分别保留输出、生存、治疗与抢速的取舍；全投主属性仍是可选极端方案。宝宝方案本批未改。
 
 ### 2.3 组件
@@ -182,13 +182,13 @@ message PlayerAttributeComp {
           攻击:普攻取物伤;技能按 Skill.damage_type 取物伤 / 法伤。攻击倍率 = Skill.attack_multiplier(0 按 1 倍,普攻恒为 1)
 受伤比例 = max(0.4, 等级系数 ÷ (护甲 + 防御 + 等级系数) × (1 − 抗性%)),等级系数 = 360 + 120 × 目标等级(夹到 1..85;2026-09-14 防御单位 ×12,原 30 + 10 × 等级)
 伤害     = 原始伤害 × 受伤比例
-          回合制非 PVE 对局再 × kPvpDamageScale(0.3,2026-09-14 由 0.2 重标定);然后 critchance/100 概率 ×2;DEFEND 再减半;向上取整、不超过当前气血
+          回合制非 PVE 对局再 × kPvpDamageScale(0.25;2026-09-14 由 0.2 定为 0.3,2026-12-22 第四轮降到 0.25),技能表填了 pvp_damage_pct 的再 × 该百分比;然后 critchance/100 概率 ×2;DEFEND 再减半;向上取整、不超过当前气血
 ```
 
 改前是"攻击减防御"(`base × (1 + strength × 0.1) + attackBonus − armor − defense`,再乘抗性):防御一旦超过攻击,伤害直接归零,
 2026-09-10 系数上调后低级怪全体打不动人。2026-09-13 按用户批准的方案改为比例减伤:防御收益递减、常驻减伤封顶 60%,
 任何命中至少打出四成。怪物没有防御,等级取参战玩家最高等级;实时战斗没有 PVP 对局概念,不乘 PVP 系数;
-毒 / 灼烧等周期伤害是表里的固定值,两者都不乘。单测:`combat_damage_rules_test.cpp`(纯规则)与 `turn_battle_engine_test` 的
+毒 / 灼烧等周期伤害是表里的固定值,两者都不乘(2026-12-11 修订:回合制里按攻击等属性折算的持续伤害——如蚀骨毒 2×等级 + 25% 法攻——对人战同样乘 `kPvpDamageScale` 与 `pvp_damage_pct`,表里写死的固定值仍不乘,推算见 [first-test-parameters.md](../planning/skill-planning/first-test-parameters.md) §7.1)。单测:`combat_damage_rules_test.cpp`(纯规则)与 `turn_battle_engine_test` 的
 `DerivedDefenseReducesIncomingDamageProportionally` / `PvpDirectDamageIsScaled` / `PhysicalSkillUsesPhysicalAttackWithMultiplier`。
 
 ### 3.3 存储加点的生效判定(2026-10-23,`mixed-version-persist-field-protection.md` §12.1 D1 / D2)
@@ -284,6 +284,14 @@ message PlayerAttributeComp {
 
 ## 7. 验证
 
+**2026-12-22 更新（第四轮平衡之后的现值）**：同一脚本 11411 项检查、280 种组合、172 次主动技能重数比较，零失败。跑的时候导出表还没重新生成，
+用的是把 xlsx 现值叠上去的副本；重新导表后由 Gemini 再跑一次，推送时 `.github/workflows/balance-checks.yml` 也会跑。
+- 怪组 6/7 的气血/力量现在是 3000/98、3600/116（1/2、11/12/16 没变）。这三个关卡仍是固定值；野外、首领试炼、护卫救援改为按入场等级缩放，见 [第四轮规则](../planning/balance-round4-rules-20261221.md) 2.8。
+- 普通装备、只靠普攻：1 级 config 1 破军 4、玄霄 8、丹心 8、逐风 6 轮；10 级 config 2 依次 6、11、11、11 轮；30 级 3 人 config 3 为 12 轮，全部胜。
+- PVP 下数上限从 30 放宽到 36：30 是对人战系数 0.3 时定的，系数降到 0.25 后同一节奏折算为 36。
+
+以下是 2026-10-23 首次验收的记录，数字保留当时的。
+
 2026-10-23 当前七表由 `tools/scripts/verify_turn_balance.py` 从实际导出 JSON 与源码常量做独立公式镜像验收。
 执行 `python -X utf8 tools/scripts/verify_turn_balance.py --output build/verification/turn-balance-20261023/current-design.json`。
 新表 11101 项检查、280 种组合、172 次主动技能重数比较，零失败；同一最终脚本下旧表 108 项失败。完整证据为
@@ -353,7 +361,7 @@ message PlayerAttributeComp {
     30 级通用单人副本 3 = 0%(预期:首领要组队);10 级没加点单人副本 2 = 77%。
   - **PVP**:`kPvpDamageScale` 0.2 → 0.3。0.2 是按含相性的伤害标的,相性删掉后同级通用 1v1 在 7 / 10 / 30 / 60 / 85 级
     要 15 / 13 / 9 / 8 / 7 下,节奏慢了近一倍;0.3 时为 10 / 8 / 6 / 5 / 5 下(全暴击 5 / 5 / 3 / 3 / 3),
-    贴近 09-13 定的"30 级以上约 5 下、全暴击 3~4 下"。1 级 PVP 要 29 下(全暴击 15),低等级 PVP 本就少见,不单独调。
+    贴近 09-13 定的"30 级以上约 5 下、全暴击 3~4 下"。(2026-12-22 第四轮降到 0.25:加点与 +10 装备上来之后又快回四下,拉回约五下。)1 级 PVP 要 29 下(全暴击 15),低等级 PVP 本就少见,不单独调。
   - **防御 ×12 / 法力 ×4**(同日跟进,§2.2):护甲、防御、等级系数同乘 12,受伤比例逐位不变,上面的怪物血量 / 力量、
     副本胜率与 PVP 下数全部照旧;法力上限与技能耗蓝同乘 4,续航不变。怪物 `armor` 列 3~35 → 36~420。
 - **`bonus_points` 一旦有写入方**，角色属性点总量能超过 425，单维度 n 越过满投点数后收益会超过表定比例；当前 b = 0 时线性延伸，恢复 b > 0 时还会超线性增长。

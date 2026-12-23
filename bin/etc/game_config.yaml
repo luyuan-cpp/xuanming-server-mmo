@@ -57,3 +57,10 @@ audit_snapshot:
   login_enabled: true
   logout_enabled: true
   sample_per_mille: 1000
+
+# 好友外观赠礼的区服发行开关(策划 M-8;docs/design/fair-monetization-v2-asset-seams.md §6.11),只有 scene 读。
+#   send_enabled  true = 本区收送礼请求(仍逐单按客户端发行渠道判);false = 一律不收,客户端不显示赠礼入口。
+#                 只挡新的送礼:已经扣了灵石的投递、退款、撤回照常走完。整段或此键缺失 = false。
+# 这里的 true 只管本机开发。K8s 不从这里复制:按区取 zones 配置的 cosmeticGiftSendEnabled(all-up 与 zone-up 都读它),不写就是关。
+cosmetic_gift:
+  send_enabled: true

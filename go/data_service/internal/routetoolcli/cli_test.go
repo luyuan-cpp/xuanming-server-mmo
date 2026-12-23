@@ -86,12 +86,12 @@ func TestRouteToolBadArgsExitTwo(t *testing.T) {
 		{"rewarm is gone", []string{"-f", "x.yaml", "rewarm"}, "unknown subcommand"},
 		{"zero timeout", []string{"-f", "x.yaml", "tidb-prepare", "-zones=1", "-timeout=0s"}, "-timeout=0s"},
 		{"extra positional argument", []string{"-f", "x.yaml", "tidb-prepare", "-zones=1", "extra"}, "unexpected arguments"},
-		{"tidb-prepare missing zones", []string{"-f", "x.yaml", "tidb-prepare"}, "-zones"},
-		{"tidb-prepare zone zero", []string{"-f", "x.yaml", "tidb-prepare", "-zones=0"}, "-zones"},
-		{"tidb-prepare zone over the max", []string{"-f", "x.yaml", "tidb-prepare", "-zones=1000000"}, "-zones"},
-		{"tidb-prepare zone not a number", []string{"-f", "x.yaml", "tidb-prepare", "-zones=1,a"}, "-zones"},
-		{"tidb-prepare empty zone item", []string{"-f", "x.yaml", "tidb-prepare", "-zones=1,"}, "-zones"},
-		{"tidb-prepare storage zero", []string{"-f", "x.yaml", "tidb-prepare", "-zones=1", "-storages=0"}, "-storages"},
+		{"tidb-prepare missing zones", []string{"-f", "x.yaml", "tidb-prepare"}, "missing -zones"},
+		{"tidb-prepare zone zero", []string{"-f", "x.yaml", "tidb-prepare", "-zones=0"}, "-zones=0"},
+		{"tidb-prepare zone over the max", []string{"-f", "x.yaml", "tidb-prepare", "-zones=1000000"}, "-zones=1000000"},
+		{"tidb-prepare zone not a number", []string{"-f", "x.yaml", "tidb-prepare", "-zones=1,a"}, "-zones=1,a"},
+		{"tidb-prepare empty zone item", []string{"-f", "x.yaml", "tidb-prepare", "-zones=1,"}, "has an empty item"},
+		{"tidb-prepare storage zero", []string{"-f", "x.yaml", "tidb-prepare", "-zones=1", "-storages=0"}, "-storages=0"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -99,7 +99,7 @@ func TestRouteToolBadArgsExitTwo(t *testing.T) {
 			assert.Equal(t, routetool.ExitFailed, code)
 			assert.Empty(t, stdout)
 			assert.Contains(t, stderr, c.want)
-			assert.Contains(t, stderr, "用法:")
+			assert.Contains(t, stderr, "usage:")
 		})
 	}
 }
@@ -109,7 +109,7 @@ func TestRouteToolHelpExitsClean(t *testing.T) {
 	code, stdout, stderr := runCLI("-h")
 	assert.Equal(t, routetool.ExitClean, code)
 	assert.Empty(t, stdout)
-	assert.Contains(t, stderr, "用法:")
+	assert.Contains(t, stderr, "usage:")
 }
 
 // TestRunSubcommandFlagsAreScoped:子命令的参数互不串用(别的子命令的参数一律 flag provided but not defined),
@@ -123,18 +123,18 @@ func TestRunSubcommandFlagsAreScoped(t *testing.T) {
 		args []string
 		want string
 	}{
-		{"dry-run is not a freeze flag", []string{"-f", "x.yaml", "freeze", "-dry-run=false"}, "dry-run"},
-		{"zones is tidb-prepare only", []string{"-f", "x.yaml", "unfreeze", "-zones=1"}, "zones"},
-		{"reason is freeze only", []string{"-f", "x.yaml", "unfreeze", "-reason=x"}, "reason"},
-		{"reason is not a tidb-prepare flag", []string{"-f", "x.yaml", "tidb-prepare", "-zones=1", "-reason=x"}, "reason"},
-		{"freeze-timeout is freeze / unfreeze only", []string{"-f", "x.yaml", "tidb-prepare", "-zones=1", "-freeze-timeout=5s"}, "freeze-timeout"},
-		{"maintenance-request is freeze / unfreeze only", []string{"-f", "x.yaml", "tidb-prepare", "-zones=1", maint}, "maintenance-request"},
-		{"ticket-id is freeze / unfreeze only", []string{"-f", "x.yaml", "tidb-prepare", "-zones=1", ticket}, "ticket-id"},
+		{"dry-run is not a freeze flag", []string{"-f", "x.yaml", "freeze", "-dry-run=false"}, "not defined: -dry-run"},
+		{"zones is tidb-prepare only", []string{"-f", "x.yaml", "unfreeze", "-zones=1"}, "not defined: -zones"},
+		{"reason is freeze only", []string{"-f", "x.yaml", "unfreeze", "-reason=x"}, "not defined: -reason"},
+		{"reason is not a tidb-prepare flag", []string{"-f", "x.yaml", "tidb-prepare", "-zones=1", "-reason=x"}, "not defined: -reason"},
+		{"freeze-timeout is freeze / unfreeze only", []string{"-f", "x.yaml", "tidb-prepare", "-zones=1", "-freeze-timeout=5s"}, "not defined: -freeze-timeout"},
+		{"maintenance-request is freeze / unfreeze only", []string{"-f", "x.yaml", "tidb-prepare", "-zones=1", maint}, "not defined: -maintenance-request"},
+		{"ticket-id is freeze / unfreeze only", []string{"-f", "x.yaml", "tidb-prepare", "-zones=1", ticket}, "not defined: -ticket-id"},
 		{"confirm-audited is gone", []string{"-f", "x.yaml", "unfreeze", "-confirm-audited"}, "confirm-audited"},
 		{"acknowledged is gone", []string{"-f", "x.yaml", "unfreeze", "-cache-was-not-verified-acknowledged"}, "cache-was-not-verified-acknowledged"},
 		{"freeze-timeout below the floor", []string{"-f", "x.yaml", "freeze", maint, sha, ticket, "-freeze-timeout=4s"}, "-freeze-timeout=4s"},
 		{"unfreeze freeze-timeout below the floor", []string{"-f", "x.yaml", "unfreeze", maint, sha, ticket, "-freeze-timeout=1s"}, "-freeze-timeout=1s"},
-		{"freeze ticket is not hex", []string{"-f", "x.yaml", "freeze", maint, sha, "-ticket-id=zz"}, "ticket ID"},
+		{"freeze ticket is not hex", []string{"-f", "x.yaml", "freeze", maint, sha, "-ticket-id=zz"}, "need the formal ticket ID"},
 		{"extra positional after freeze", []string{"-f", "x.yaml", "freeze", "now"}, "unexpected arguments"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
@@ -142,7 +142,7 @@ func TestRunSubcommandFlagsAreScoped(t *testing.T) {
 			assert.Equal(t, routetool.ExitFailed, code)
 			assert.Empty(t, stdout)
 			assert.Contains(t, stderr, c.want)
-			assert.Contains(t, stderr, "用法:")
+			assert.Contains(t, stderr, "usage:")
 		})
 	}
 }

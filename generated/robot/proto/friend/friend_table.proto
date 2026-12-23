@@ -50,9 +50,13 @@ message FriendRequestRecord {
   option(OptionPrimaryKey) = "from_player_id,to_player_id";
   // 两条索引各有其查询:
   // (to_player_id,status) —— 拉"我收到的待处理请求"(GetPendingRequests 的主路径);
-  // (status,updated_ms)   —— sweep 扫"已处理且过期"的行做清理,没有这条索引就得全表扫。
+  // (work_shard,status,updated_ms) —— sweep 扫"已处理且过期"的行做清理,没有这条索引就得全表扫。
+  //   2026-12-21 之前是 (status,updated_ms):每次发申请、同意、拒绝都把 updated_ms 写成当前时刻,全服的写入挤在
+  //   三个状态各自那一段的末尾(一个末尾只落在一个 Region 上)。前面加片号,末尾变成 64 × 3 个,清理也只读自己负责的片,
+  //   不再读到别的副本的索引项。这张表不能分区:一头按发起方读,一头按接收方读,按哪一头分,另一头的前台读都要读 64 个分区
+  //   (docs/design/horizontal-scale-logical-db.md §8.7「片号列打头的索引」)。
   // request_id 只设普通索引：升级前的历史行都是 0，不能因唯一索引拒绝安全迁移。
-  option(OptionIndex) = "to_player_id,status;status,updated_ms;request_id";
+  option(OptionIndex) = "to_player_id,status;work_shard,status,updated_ms;request_id";
 
   uint64 from_player_id = 1;
   uint64 to_player_id = 2;
@@ -82,6 +86,10 @@ message FriendRequestRecord {
   // 唯一号源 data_service 的 friend_request 号段。历史 pending=0 由服务在同一容量守卫内
   // 按需补号；补号保留请求时刻，已有非零代次不轮换。0 永远不能被客户端接受或拒绝。
   uint64 request_id = 6;
+  // 后台分工片号 = from_player_id % 64(workshard.Shards)。只由 AddFriendRequest 的 upsert 在插入时写,一行的发起方不变,
+  // 所以之后不再改;只给清理的索引打头。清理只读自己负责的片,这一列写错的行会归到别的片去清,不会删错
+  // (逐行删仍按主键点锁并复核终态与截止点)。
+  uint32 work_shard = 7;
 }
 
 // 好友上限的显式计数行。AcceptFriend 事务里锁双方的 capacity 行来判上限,

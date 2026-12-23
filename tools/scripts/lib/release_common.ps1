@@ -147,12 +147,12 @@ function Get-YamlScalar {
     )
 
     if (-not (Test-Path -LiteralPath $Path)) {
-        return @{ Found = $false; Value = $null; Reason = "文件不存在: $Path" }
+        return @{ Found = $false; Value = $null; Reason = "file not found: $Path" }
     }
 
     $flat = ConvertFrom-YamlToFlatMap -Text (Get-Content -LiteralPath $Path -Raw)
     if (-not $flat.Scalars.Contains($KeyPath)) {
-        return @{ Found = $false; Value = $null; Reason = "键不存在: $KeyPath (@$Path)" }
+        return @{ Found = $false; Value = $null; Reason = "key not found: $KeyPath (@$Path)" }
     }
 
     return @{ Found = $true; Value = [string]$flat.Scalars[$KeyPath]; Reason = "" }
@@ -182,12 +182,12 @@ function Get-YamlListCount {
     )
 
     if (-not (Test-Path -LiteralPath $Path)) {
-        return @{ Found = $false; Value = $null; Reason = "文件不存在: $Path" }
+        return @{ Found = $false; Value = $null; Reason = "file not found: $Path" }
     }
 
     $flat = ConvertFrom-YamlToFlatMap -Text (Get-Content -LiteralPath $Path -Raw)
     if (-not $flat.ListCounts.Contains($KeyPath)) {
-        return @{ Found = $false; Value = $null; Reason = "序列不存在: $KeyPath (@$Path)" }
+        return @{ Found = $false; Value = $null; Reason = "sequence not found: $KeyPath (@$Path)" }
     }
 
     return @{ Found = $true; Value = [int]$flat.ListCounts[$KeyPath]; Reason = "" }
@@ -219,12 +219,12 @@ function Get-GitReleaseStamp {
 
     $git = Get-Command git -ErrorAction SilentlyContinue
     if ($null -eq $git) {
-        return @{ Ok = $false; Commit = ''; Tag = ''; Dirty = $true; Reason = "git 不在 PATH 里,无法生成不可变版本戳" }
+        return @{ Ok = $false; Commit = ''; Tag = ''; Dirty = $true; Reason = "git is not on PATH; cannot produce an immutable version stamp" }
     }
 
     $commit = (& git -C $RepoRoot rev-parse --short=12 HEAD 2>$null)
     if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($commit)) {
-        return @{ Ok = $false; Commit = ''; Tag = ''; Dirty = $true; Reason = "git rev-parse 失败(不是 git 仓库?): $RepoRoot" }
+        return @{ Ok = $false; Commit = ''; Tag = ''; Dirty = $true; Reason = "git rev-parse failed (not a git repository?): $RepoRoot" }
     }
     $commit = $commit.Trim()
 
@@ -250,16 +250,16 @@ function Test-ImmutableImageTag {
     )
 
     if ([string]::IsNullOrWhiteSpace($Tag)) {
-        return @{ Ok = $false; Reason = "镜像 tag 为空" }
+        return @{ Ok = $false; Reason = "the image tag is empty" }
     }
 
     $normalized = $Tag.Trim().ToLowerInvariant()
     if ($script:MutableImageTags -contains $normalized) {
-        return @{ Ok = $false; Reason = "镜像 tag '$Tag' 是可变 tag(registry 上会被覆盖),rollout undo 会退到同一个 digest 等于没回滚" }
+        return @{ Ok = $false; Reason = "image tag '$Tag' is mutable (the registry overwrites it), so rollout undo would land on the same digest and roll nothing back" }
     }
 
     if ($RejectDirty -and $normalized.EndsWith('-dirty')) {
-        return @{ Ok = $false; Reason = "镜像 tag '$Tag' 来自脏工作树,生产发布不接受(无法从 commit 还原产物)" }
+        return @{ Ok = $false; Reason = "image tag '$Tag' was built from a dirty working tree; production releases do not accept it (the artifact cannot be reproduced from the commit)" }
     }
 
     return @{ Ok = $true; Reason = "" }
@@ -334,16 +334,16 @@ function Test-ReleaseVersion {
     )
 
     if ([string]::IsNullOrWhiteSpace($Version)) {
-        return @{ Ok = $false; Reason = "发布版本号为空(应形如 v1.2.3)"; Normalized = '' }
+        return @{ Ok = $false; Reason = "the release version is empty (expected a form like v1.2.3)"; Normalized = '' }
     }
     if ($Version -match '\s') {
-        return @{ Ok = $false; Reason = "发布版本号 '$Version' 含空白字符"; Normalized = '' }
+        return @{ Ok = $false; Reason = "release version '$Version' contains whitespace"; Normalized = '' }
     }
     $opts = [System.Text.RegularExpressions.RegexOptions]::ECMAScript
     if (-not [regex]::IsMatch($Version, $script:ReleaseVersionPattern, $opts)) {
         return @{
             Ok         = $false
-            Reason     = "发布版本号 '$Version' 不合法:必须以小写 v 开头,形如 vX.Y.Z 或 vX.Y.Z-<预发布标识>,数字段不得有前导 0(如 v1.2.3、v1.2.3-rc.1)"
+            Reason     = "release version '$Version' is invalid: it must start with a lowercase v and look like vX.Y.Z or vX.Y.Z-<pre-release id>, with no leading zeros in the numbers (for example v1.2.3 or v1.2.3-rc.1)"
             Normalized = ''
         }
     }
@@ -420,17 +420,17 @@ function Test-ChangelogReleaseSection {
     }
     $heading = "## [$($check.Normalized)]"
     if (-not (Test-Path -LiteralPath $ChangelogPath -PathType Leaf)) {
-        return @{ Ok = $false; Reason = "CHANGELOG 不存在:$ChangelogPath"; Heading = $heading }
+        return @{ Ok = $false; Reason = "CHANGELOG not found: $ChangelogPath"; Heading = $heading }
     }
 
     $headingPattern = '^## \[' + [regex]::Escape($check.Normalized) + '\](?:\s+-\s+\d{4}-\d{2}-\d{2})?\s*$'
     $lines = [System.IO.File]::ReadAllLines($ChangelogPath, [System.Text.Encoding]::UTF8)
     $headingCount = @($lines | Where-Object { $_ -match $headingPattern }).Count
     if ($headingCount -eq 0) {
-        return @{ Ok = $false; Reason = "CHANGELOG 里没有 '$heading' 段(发版前把 [Unreleased] 改成 '$heading - YYYY-MM-DD',方括号里不带 v):$ChangelogPath"; Heading = $heading }
+        return @{ Ok = $false; Reason = "CHANGELOG has no '$heading' section (before a release, change [Unreleased] to '$heading - YYYY-MM-DD', without the v inside the brackets): $ChangelogPath"; Heading = $heading }
     }
     if ($headingCount -gt 1) {
-        return @{ Ok = $false; Reason = "CHANGELOG 里 '$heading' 出现了 $headingCount 段,先合并成一段:$ChangelogPath"; Heading = $heading }
+        return @{ Ok = $false; Reason = "CHANGELOG has $headingCount '$heading' sections; merge them into one first: $ChangelogPath"; Heading = $heading }
     }
 
     $inSection = $false
@@ -445,7 +445,7 @@ function Test-ChangelogReleaseSection {
         if (-not [string]::IsNullOrWhiteSpace($line)) { $hasBody = $true }
     }
     if (-not $hasBody) {
-        return @{ Ok = $false; Reason = "CHANGELOG 的 '$heading' 段是空的,没有修复内容的版本不发布:$ChangelogPath"; Heading = $heading }
+        return @{ Ok = $false; Reason = "the '$heading' section in CHANGELOG is empty; a version without release notes is not released: $ChangelogPath"; Heading = $heading }
     }
     return @{ Ok = $true; Reason = ''; Heading = $heading }
 }

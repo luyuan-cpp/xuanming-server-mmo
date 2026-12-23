@@ -1051,8 +1051,9 @@ GET 继续调用 `tlsPlayerRedis.command`。结果区分字符串（含空串）
 
 1. **没读成就再读,不放弃**:间隔 1、2、4、8、16 秒,之后一直 30 秒。
 2. **读成了,隔 5 分钟再对一次账**,按玩家号错开最多 59 秒。进场、组队事件、声明跟随触发的读,读成了也从头计时,常走动的玩家几乎走不到这一步。
-3. **按缓存的队伍拒绝了玩家,当场就对一次账**(`RequestZoneTravel` → `ReconcileMembership`):这一次照拒,玩家再点就按新的成员关系判。
-   读的频率由 gate 的按消息限流兜住(默认每秒 3 次)。
+3. ~~**按缓存的队伍拒绝了玩家,当场就对一次账**(`RequestZoneTravel` → `ReconcileMembership`):这一次照拒,玩家再点就按新的成员关系判。
+   读的频率由 gate 的按消息限流兜住(默认每秒 3 次)。~~
+   *(2026-12-18 作废:跨区传送不再按缓存判,每次先读权威,见下一小节「按成员关系放行或定价:先读权威再派发」;`ReconcileMembership` 已删除。)*
 
 **一次读怎么收尾**。完成回调只有两个出口:能用就结清、排下一次对账;用不了就排重试。所以玩家在本节点期间总有一次读排着或在途,链条不会断。
 「用不了」包括:挑不到节点、请求签不了名、调用失败、回复的摘要或签名不对、带内 `retry`、回复自相矛盾(没有队伍却带着队伍记录、记录缺字段、
@@ -1075,17 +1076,166 @@ GET 继续调用 `tlsPlayerRedis.command`。结果区分字符串（含空串）
 **否决的做法**:
 
 - 在 match 侧加发件箱(同事务写表,另起投递):只补得了「提交之后、发出之前」这一段,后两段还得靠 scene 自己重读;既然 scene 反正要能自己核对,多一张表和一条投递链没有多换来什么。
-- 跨区传送前同步问一次权威:传送从此依赖 match 在线;「在队伍里不能跨区」是玩法约束,不涉及资产,不值得。
-  Java 版是每次现读、读不到回 3027;两版的返回码相同,差别只在丢了事件之后的第一次点击。
+- ~~跨区传送前同步问一次权威:传送从此依赖 match 在线;「在队伍里不能跨区」是玩法约束,不涉及资产,不值得。
+  Java 版是每次现读、读不到回 3027;两版的返回码相同,差别只在丢了事件之后的第一次点击。~~
+  *(2026-12-18 改为采纳:负责人要求放行与定价按权威此刻的值判,不留窗口;做法见下一小节,C++ 与 Java 从此同为每次现读、读不到回 3027。)*
 - 周期缩到 1 分钟:一万人在线从约 30 次/秒涨到约 167 次/秒,只换来极少数丢了事件的人早几分钟更新。上面那行日志多起来时,先查事件丢在哪一段,再考虑缩周期。
 - 重试若干次后放弃:见上面的问题一段。
 
-**还剩的窗口**。事件丢了、玩家又什么都没做时,缓存最多旧约 6 分钟。这段时间里刚离队的人还能享受同队免费代打,刚入队的人跨区传送拦不住;
-两件事都不产生重复的资产,也不致双主,所以不再为它们加同步读。
+~~**还剩的窗口**。事件丢了、玩家又什么都没做时,缓存最多旧约 6 分钟。这段时间里刚离队的人还能享受同队免费代打,刚入队的人跨区传送拦不住;
+两件事都不产生重复的资产,也不致双主,所以不再为它们加同步读。~~
+*(2026-12-18 已消除:这两件事不再看缓存,见下一小节。缓存最多旧约 6 分钟仍然成立,但只影响跟随和队友视野。)*
 
 **验证**(未编译、未运行):`cpp/tests/cross_zone_test/player_team_follow_test.cpp` 的 `PlayerTeamMembershipRead*`。用进程内的假组队权威走真实的
-gRPC 与签名核验:八种用不了的回答都不动缓存并再读;没有新触发时重试自己读回来;丢了离队事件的玩家跨区传送被拒一次之后缓存改对;
-结清的先后与补做只发生一次。退避与错开的秒数是纯函数,直接断言。
+gRPC 与签名核验:八种用不了的回答都不动缓存并再读;没有新触发时重试自己读回来;
+结清的先后与补做只发生一次。退避与错开的秒数是纯函数,直接断言。(原有一条「跨区传送被拒一次之后缓存改对」的用例随规则第 3 条作废,2026-12-18 换成下一小节的用例。)
+
+#### 按成员关系放行或定价:先读权威再派发(2026-12-18;未编译、未测试)
+
+**需求分析**。有两类客户端请求,结果取决于「此刻谁和谁同队」:
+
+- 放行:在队伍里不能跨区传送(`TravelToZone`)。
+- 定价:宗师开了「同队免费」时,队友找他代打装备、代制典籍不收手工费;摊位列表和打造预览要把这件事显示出来。
+
+到 12-11 为止,这两类都按 scene 缓存的 `TeamId` 判。缓存有三处不准,上一小节的重试与对账只管得了第一处:
+
+| 不准在哪 | 后果 |
+|---|---|
+| 自己的入队 / 离队事件丢了,最长约 6 分钟后才对上账 | 刚入队的人能跨区;刚离队的人还能免费,宗师白干 |
+| 别人入队、离队不通知自己(刷新事件只发给 `TeamId` 变了的人) | 只能拿两个人的 `TeamId` 比,比不出「他刚离开我的队」:离队那一方的事件丢了,这边照样判同队 |
+| 比 `TeamId` 要两个人的实体都在同一个 scene 节点上 | 多节点部署时,同队的两个人不在一个节点,免费不生效:加节点会让玩法规则失效 |
+
+另有一处和缓存无关、但出在同一条链上:提交请求里不带价格。买家看到「免费」或 50 银两,点下去的时候宗师刚调了价或者刚离队,
+服务器按新价扣,买家付了一笔没同意过的钱。别的购买(挂机月卡、背包扩容、方案槽位)都带 `expected_price`,这里漏了。
+
+要达到的结果四条:判断用权威此刻的值;读不到权威就不放行、不免费;买家不会付超过自己看到的价;scene 加节点不改变结果。
+
+**设计分析**。做法五件事。
+
+1. **入口先读再派发。** 客户端消息进 scene 只有一个入口(`SceneHandler::ProcessClientPlayerMessage`)。结果取决于队伍名单的请求走到派发那一步时,
+   不调 handler,先发一次 `ReadMembership`;读完(成不成都)从头再走一遍入口,这一遍才调 handler。等读的时候应答由 `RpcDoneCallback` 接管,
+   scene 的 loop 照常处理别的消息。哪些请求要读,登记在 `cpp/nodes/scene/handler/rpc/player/player_team_roster_gate.h`:
+
+   | 请求 | 什么时候读 | 名单用在哪 |
+   |---|---|---|
+   | `TravelToZone` | 每次 | 在队伍里就拒绝 |
+   | `ListCraftProxyStalls` | 每次 | 给每个摊位标「你可以免费」 |
+   | `PreviewEquipmentCraft` | 点名了代打宗师 | 预览报出免费之后的价 |
+   | `CommitEquipmentCraft` | 点名了代打宗师 | 按名单定价、扣费 |
+   | `CraftSkillBook` | 点名了代制宗师 | 按名单定价、扣费 |
+
+2. **名单只活在这一次 handler 调用里。** 读到的名单装进 `TeamRosterForRequest`(栈上的作用域对象,`team_roster_for_request.h`),handler 返回就没了。
+   它不是实体上的组件。handler 问它两件事:这名玩家此刻在不在队伍里;某个玩家是不是他此刻的队友。没装名单时两个问题都答「不知道 / 不是」。
+   实体上的 `TeamId` 还在,只给跟随和队友视野用。
+3. **只读买家一个人的记录就能判同队。** `ReadMembership` 回的是整支队伍的记录(队长和全部成员,最多 5 人)。名单里有宗师就是同队,
+   不需要宗师的实体在本节点,也不用再读宗师那一份。
+4. **买家带上愿付的上限。** `CommitEquipmentCraftRequest`、`CraftSkillBookRequest` 各加一个字段 `max_proxy_fee_gold`,客户端填自己看到的报价
+   (装备填预览的 `proxy_fee_gold`,典籍填摊位列表里的价,同队免费填 0)。服务器此刻要收的比它高就拒绝(`kEquipProxyFeeChanged`),什么都不扣;比它低照实际收。
+5. **等读有时限。** 有请求在等的读最多等 1500 毫秒(`kRosterReadForRequestDeadline`),到时按没读成处理。后台的读不用这个时限。
+
+没读成(组队服务不可用、超时、回复核对不过)时,入口照常调 handler,只是不装名单:
+
+| 请求 | 没读成时的结果 |
+|---|---|
+| `TravelToZone` | 拒绝,回 `kZoneTravelTargetBusy`(和 Java 版同码 3027) |
+| `ListCraftProxyStalls`、`PreviewEquipmentCraft` | 不标免费,按摊位标价显示 |
+| `CommitEquipmentCraft`、`CraftSkillBook` | 按摊位标价算;买家的愿付上限够就成交,不够(他看到的是免费)就拒绝 |
+
+第三行的意思是:组队服务不可用时,找宗师代打照样能做,只是没有同队优惠;原本看到免费的买家不会被悄悄收费。
+
+**思想分析**。几个取舍和各自的理由。
+
+- **等待放在入口,handler 不动。** handler 仍然一口气同步做完,所以请求号台账不用加「处理中」状态(`client_request_ledger.h`),打造、制书的扣料扣费一行不用改成异步。
+  同一个键的重发要么在 gate 排在后面,要么各自读完再逐条执行,后执行的按重放作答。
+- **缺省是拒绝。** 名单不在就不放行、不免费。将来谁写了一个用名单的 handler 却忘了在入口登记,功能直接不通,测试马上发现;不会悄悄退回按旧数据放行。
+- **过时的名单没有地方放。** 名单是请求级数据,不进 registry([组件规则](ecs-component-access-rules.md)「哪些数据进入 registry」)。
+  名单缓存在实体上,迟早有人拿它做判断;现在想拿也拿不到。
+- **价格的确认由买家带来,服务器不记。** 服务器不保存「上次给他报的是多少」,所以预览在一个节点、提交在另一个节点(中间换了节点)也成立,scene 仍然可以随意加减。
+- **便宜了照收,贵了才拒。** 买家同意的是「最多付这么多」。宗师降价、两人刚组上队,没有理由让买家再点一次。
+- **读不到权威时,不依赖它的事照常做。** 所以没读成不是整条拒绝,而是不给优惠。只有跨区传送本身就由成员关系决定放不放,才整条拒绝。
+
+没有采用的做法:
+
+| 做法 | 为什么不用 |
+|---|---|
+| 看缓存「够不够新」,比如 1 秒内读过就算数 | 拿时间窗口当一致性,窗口内的变化照样漏;窗口该多大也说不出道理 |
+| 借用交接时的「稍后重投」:先让 gate 等一下,读完等它重投 | gate 重投是 200 毫秒一拍,每条这类请求平白慢 0.2 到 0.45 秒;重投到达时名单已经是零点几秒前的,又回到上一条的时间窗口 |
+| 入队、离队时给全队发刷新事件,让每个人的缓存都新 | 事件还是会丢;收到事件的非队长会走一遍跟随,旧客户端可能被瞬移到队长脚下,改了跟随的语义 |
+| 显示用缓存,只有扣费时现读 | 最常见的流程就不对:买家先建队、宗师后加入,宗师入队的事件不发给买家,买家打开列表看不到「免费」 |
+| 把玩家 handler 的接口改成可以晚回包 | 要改生成器和全部 handler 的签名,幂等台账要加「处理中」;只为五个请求不值得 |
+| match 入队时反查「这个人是不是正在跨区」,两边各设标记再查对方 | 跨两个服务、两种存储的双向栅栏;而「在队伍里的人一定在本区」本来就不是不变量(漏洞分析第 1 条) |
+| 读不到权威时放行、照免费 | 组队服务一抖动规则就失效;宗师的钱按一份没核对过的名单免掉 |
+
+**漏洞分析**。逐条想过的缺口和结论。
+
+1. **读完到执行之间的间隙。** 应用名单和执行 handler 在同一个回调里同步完成,中间不让出线程;间隙只剩 match 读库到 scene 收到回复这一段,几毫秒。
+   这几毫秒里成员关系变了,判断用的是变之前的值:恰好这时入队的人能跨区走,恰好这时离队的人这一单还免费。
+   - 跨区那一边不产生新的状态。match 入队只按归属区校验(§D.3),人在别的区做客时本来就能加入本区的队伍(跨区传送设计 CZ-6),
+     跟随遇到不在同一区的队长只记一条指标。「在队伍里的人一定在本区」从来不是不变量;这条规则管的是「在队伍里时别走」,按点击那一刻的权威判就够了。
+   - 免费那一边:他几毫秒前确实是队友。
+2. **重发遇上读不到权威。** 首次执行成功、回包丢了,客户端带原键重发,这次权威读不到。入口照常调 handler,handler 先查台账,按第一次的结果重放,
+   不会把一笔已经成交的单说成没成交。没读成时入口不自己写拒绝、而是交给 handler,就是为了这个。
+3. **扣着的请求连累别的请求。** gate 的场景 lane 对请求-响应消息单飞:这条没回包,同一会话后面的请求排着,每条最多排 2000 毫秒(`kMaxSceneLaneWait`),
+   超了回 1003。读的时限 1500 毫秒比它小,排着的请求不会因为前面在读而超时。两个常量的注释互相指着,改一个要看另一个。移动等单向消息不排队,照常处理。
+4. **等读的时候玩家状态变了**(换了会话、开始退出、开始交接、功能被热关停)。读完是从头走入口,这些闸全部重判;交接在途时照旧让 gate 重投到新节点,
+   新节点再读一次。gate 到 scene 的连接断了就不执行:应答送不回去,这条请求算没收到。
+5. **宗师这边的条款是另一份缓存。** 手工费和「同队免费」开关,宗师在本节点时读他的实体,不在时读共享目录(5 秒一刷)。宗师刚涨价、刚关掉免费而目录还没刷到,
+   买家按旧条款成交:这是摊位目录本来的语义,报价有效到目录刷新。反过来,目录已经是新价而买家看的是旧价,由愿付上限挡住。
+   *(2026-12-19 修订:上面「5 秒一刷」只在宗师那次写目录确实写成了的时候成立。复核时查到写目录是发了就不管,丢一次,别的节点就一直按旧条款成交,
+   没有时限。当天已修:写入要等 Redis 确认,没确认的每拍重发,宗师在线时每次整表读回还按实体对账,见
+   [craft-proxy-offline-and-support-enhance.md](craft-proxy-offline-and-support-enhance.md) 第 7 节。修完之后才是真的最长一个刷新周期。)*
+6. **反复点,把组队服务读垮。** 这五种请求每条读一次。同一会话同时只有一条在途(gate 单飞),频率由 gate 的按消息限流兜住;读是按玩家号走索引的点查。
+   客户端只在打开界面、切页、手动刷新时拉摊位列表,不轮询。
+7. **回复被伪造、重放、乱序。** 这次读和后台的读是同一段代码(`ApplyMembershipReply`):请求和回复都带签名,回复绑定请求摘要,比已应用的快照旧的不用。
+   「比已应用的旧」一律按没读成处理,包括两次读的回复到达顺序反了、其实更新的那份已经应用的情形。这种情形要两次读之间名单恰好变了才会出现,
+   按没读成只是这一下不给优惠,所以没有为它再加一套「谁先发出」的判定。
+   交给 handler 的名单只在回复说「在队伍里」(`team_id` 不为 0)时才取成员,和写进 `TeamId` 的是同一个字段:
+   回复说不在队伍里却夹带了成员,名单照样是空的(2026-12-19 复核时补)。
+8. **名单串到别人的请求上。** 作用域对象记着是哪名玩家的名单,对不上就答「不知道」;handler 是同步的,它返回时名单已经析构。
+   入口第二遍是重新按会话找玩家实体的,所以只把名单装给读它的那个实体:等读的这一会儿会话万一换了人,别人的名单不会被装上。
+
+**水平扩展**。scene:名单不落在实体上,判同队不要求对方在本节点,任何节点都能独自判,加节点不改变结果(之前恰恰相反)。
+match:`ReadMembership` 不留状态,任何副本都能答,按 CPU 加减副本。读的压力按操作算、不按在线人数算:只有这五种请求触发,每次一个点查。
+
+**步骤分析与执行步骤**。
+
+| 步骤 | 文件 |
+|---|---|
+| 名单的作用域对象 | `cpp/libs/services/scene/player/system/team_roster_for_request.h`(新) |
+| 为请求读名单:回话恰好一次、短时限;完成回调拆成 `ApplyMembershipReply` | `player_team.{h,cpp}`(新增 `ReadRosterForRequest`,删掉 `ReconcileMembership`) |
+| 哪些请求要读 | `cpp/nodes/scene/handler/rpc/player/player_team_roster_gate.h`(新) |
+| 入口:正文搬成 `DispatchClientPlayerMessage`,新增 `HoldForTeamRosterRead`(2026-12-21 改名 `HoldForReadsBeforeDispatch`:代工请求在读完名单之后还要现读摊位目录,见 [craft-proxy-offline-and-support-enhance.md](craft-proxy-offline-and-support-enhance.md) §8) | `cpp/nodes/scene/handler/rpc/scene_handler.cpp` |
+| 跨区传送按名单判 | `player_lifecycle.cpp` 的 `RequestZoneTravel` |
+| 代打定价按名单判、核对愿付上限 | `player_craft.cpp`、`player_equipment_v1.cpp`(两份 `ShareActiveTeam` 删掉) |
+| 协议 | `proto/scene/player_bag.proto`(`CommitEquipmentCraftRequest.max_proxy_fee_gold = 5`)、`proto/scene/player_skill.proto`(`CraftSkillBookRequest.max_proxy_fee_gold = 7`) |
+| 提示码与文案 | `tools/scripts/craft_proxy_fee_changed_tip_xlsx_patch.py`,已写入 `Tip.xlsx`(`EquipProxyFeeChanged`)、`TipText.xlsx`、`UiText_Game.xlsx`(`GAME_PLAYERFEATURES_0186`) |
+| 客户端 | `PlayerFeaturesClient.Crafting.cs`、`SkillCraftClient.cs`(下单带愿付上限,被拒后重拉摊位列表)、`PlayerFeaturesClient.cs` 与 `SkillBookMapper.cs`(新码的文案)、`SkillCraftWindow.cs` |
+| 单测 | `player_team_follow_test.cpp`、`player_handoff_gate_test.cpp`、`player_craft_quality_test.cpp`;客户端 `SkillCraftClientTests.cs`、`EquipmentCraftClientTests.cs` |
+| 冒烟(2026-12-19 补) | `robot/team_smoke_scenario.go` 新增 S5b,`robot/travel_smoke_wire.go` 加一个取空回包的小函数 |
+
+协议和配表都改了:先生成(导表、proto、客户端同步)再编译。
+生成、编译、单测、联机的步骤见 `docs/PROGRESS.md` 2026-12-18 这一条。跨区传送从此要求 scene 连得上组队服务(match)并配了场景签名密钥,否则一律回 3027,冒烟环境要带上 match。
+
+**谁来验、什么时候验、红了怎么办**(2026-12-19 补)。入口的两遍派发(`HoldForTeamRosterRead`,2026-12-21 改名 `HoldForReadsBeforeDispatch`)在节点层,没有单测宿主(节点层入口历来如此),
+所以它由冒烟门禁 `tools/scripts/smoke_gate.ps1` 的两个场景从两头守着,每次过门禁都会跑到,不靠人记得去点:
+
+| 检查 | 守的是什么 | 红了说明什么 |
+|---|---|---|
+| `team_smoke` 的 S5b(本次新增):队员在队伍里点跨区传送 | 扣住请求 → 读权威 → 再派发 → 按名单拒绝,回 `ZoneTravelInTeam` | 回「目标区服繁忙」= scene 没读到组队权威(连不上 match、签名密钥没配、读超时);一直没回包 = 接管了应答却没回,看 scene 的 `cpp_node_rpc_server_reply_anomalies_total{kind="abandoned"}` |
+| `travel_smoke`(原有):不在队伍里的人跨区往返 | 同一条路的放行分支:读到「不在队伍里」之后照常交接 | 同步被拒且码是「组队中」或「繁忙」= 名单读错或没读到 |
+| `cross_zone_test` 的 `PlayerTeamMembershipReadTest.Roster*`、`TeamRosterForRequestTest.*`、`PlayerTeamRosterGate.*`,`bag_test` 的 `PlayerCraftQualityTest.V5TeamFreeProxy*` | 读名单回话恰好一次与短时限、名单作用域、哪些请求要读、按名单定价与愿付上限 | 对应那一层的逻辑改坏了 |
+
+找宗师代打、代制经过入口的那一段和跨区传送是同一段代码,没有另配冒烟场景(要先把一个机器人练成宗师);定价本身由上表最后一行的单测守着。
+2026-12-21 修订:这句话对代工请求不再完全成立。代工请求读完名单之后多了一步「现读摊位目录」再派发
+([craft-proxy-offline-and-support-enhance.md](craft-proxy-offline-and-support-enhance.md) §8),这一步跨区传送的冒烟走不到。
+它能单测的部分都有单测(`PlayerTeamRosterGate.ProxyCraftRequestsNameTheMasterWhoseStallIsReadFirst`、
+`PlayerCraftQualityTest.ProxyOrderForAbsentMaster*`、`PlayerCraftQualityTest.ProxyStallReadForRequest*`)。入口把它们接起来的那一段,
+同日补了冒烟场景 `craft-proxy-smoke`(`robot/craft_proxy_smoke_scenario.go`,已进门禁的运行清单)来守:一个机器人用 GM 发的材料亲自制书到宗师档再开摊,
+另一个找他代制,其中宗师下线之后的那几单走的就是「读名单 → 读目录 → 再派发」。上面「没有另配冒烟场景」一句到此作废。
+场景测不到的(宗师在同区另一个 scene 节点上改价)与验证办法写在那份设计稿的 §8.4 第 6 条与 §8.6。
+读缓存队伍号的地方,12-19 全仓搜过一遍,只剩跟随(`team_follow_system.cpp`)和队友视野(`aoi.cpp`、`player_team_aoi.cpp`)两处,都不涉及放行和钱。
+
+**Java 版**。跨区传送本来就是每次现读。同队免费只认买家一侧现读的名单、愿付上限这两件未做,记在 Java 仓 `PARITY.md`。
 
 ### F.3 Go 侧发送 `PlayerTeamRefreshEvent`
 1. 只发给 tid 发生变化的玩家:J、L 集合，解散时为全员;另外 S_HEAL_ORPHAN 成功的玩家(GetMyTeam 或 Mutate 发现记录已过期)、`{-2}` 修复提交里被移出的成员也发。
@@ -1423,6 +1573,7 @@ RefreshMembership 和 CheckFollowLeader 的回调链依赖 hiredis 异步回调�
 | S3 | A 邀请 D → D 调 ListMyInvites 能看到 → D 拒绝(A 收到 `INVITE_CHANGED`)→ A 再次邀请 → D 接受 |
 | S4 | A 踢 D:D 收到空视图，epoch 变大;A 转让给 B,B 再转回给 A |
 | S5 | D 申请 A 的队伍，A 拒绝 → D 收到 `NotifyTeamEvent(APPLICATION_REJECTED)` |
+| S5b(2026-12-19 新增，未运行) | 队员 B 在队伍里点跨区传送 → 同步回 `ZoneTravelInTeam`,B 留在原地。scene 先读组队权威再判(§F.2 末「按成员关系放行或定价」);回的是「目标区服繁忙」说明 scene 没读到组队权威 |
 | S6 | 跟随:A 切换到同节点的另一张地图(robot 用哪个换图消息待核实，参照近期"同节点换图路由"的提交)→ B 在 10s 内收到 `EnterSceneS2C`,scene_id 与 A 相同 |
 | S7 | 整队开战:A 调 `StartTeamMatch(1)` → A、B 收到 `MATCH_STARTED` 和同一个 `battle_id` 的 `BattleStartS2C`(复用 battle-smoke 的等待和自动战斗辅助)→ 再收到 `MATCH_ENDED` |
 | S8 | 确定性拒绝:B 正在战斗时 A 发起开战 → `TeamMemberInBattle`,`parameters[0]` 是 B |
@@ -2215,7 +2366,7 @@ cd robot && .\robot.exe -c etc\team_smoke.yaml          # 形态一:expect_cross
 1. `cpp/generated/rpc/rpc.vcxproj{,.filters}` 少登记 14 个 `service_metadata` 头,其中 2 个是本批新生成的(`common_event_team_event_event_id.h`、`team_service_metadata.h`),另 12 个是既有缺口。全是 `ClInclude`,**不参与编译**,只影响解决方案资源管理器显示。建议单独立项一次补齐 14 条,而不是只补 team 的 2 条。
 2. `cpp/generated/proto/proto.vcxproj` 少登记 16 个非 team 文件、`.filters` 少登记 40 个。其中 **`trade\trade_table.grpc.pb.cc` 是唯一一个会影响编译的 `.cc` 缺口**,其余都是 `.h`。team 相关无任何缺口。
 3. `cpp/generated/grpc_client/grpc_client.vcxproj.filters` 仍缺 battle / client_rpc_router / match 的 8 条(`vcxproj` 里都有)。只影响 IDE 显示。
-4. **`cpp/tests/aoi_test/aoi_test.vcxproj` 的 ItemGroup 里只有 `aoi_system_test.cpp`**,同目录的 `interest_system_mock.cpp` 与 `mock_view.cpp` **没有登记、不会被编译**(`git show HEAD` 版本同样如此,是既有状态)。但本批改动包含 `interest_system_mock.cpp`(§F.4 要求 mock 同步实现 `DowngradePriority`)。**结论:那份 mock 的改动目前是死代码**,aoi_test 实际链接的是 `scene.lib` 里的真实 `interest.cpp`。**不能简单加进 vcxproj** —— mock 与 `interest.obj` 会双重定义 `InterestSystem::*` 导致 LNK2005。需要测试负责人决定:保持现状(把 mock 当历史遗留),还是改造链接方式。
+4. **`cpp/tests/aoi_test/aoi_test.vcxproj` 的 ItemGroup 里只有 `aoi_system_test.cpp`**,同目录的 `interest_system_mock.cpp` 与 `mock_view.cpp`(2026-12-22 已删) **没有登记、不会被编译**(`git show HEAD` 版本同样如此,是既有状态)。但本批改动包含 `interest_system_mock.cpp`(§F.4 要求 mock 同步实现 `DowngradePriority`)。**结论:那份 mock 的改动目前是死代码**,aoi_test 实际链接的是 `scene.lib` 里的真实 `interest.cpp`。**不能简单加进 vcxproj** —— mock 与 `interest.obj` 会双重定义 `InterestSystem::*` 导致 LNK2005。需要测试负责人决定:保持现状(把 mock 当历史遗留),还是改造链接方式。
 5. `cpp/generated/rpc/service_metadata/team_service_metadata.h` 的 15 个 `#define ClientPlayerTeam*Method ::ClientPlayerTeam_Stub::descriptor()->method(N)` 引用了 `::ClientPlayerTeam_Stub`,但 `team.proto` 有 `package teampb` 且 `option cc_generic_services = false`,`team.pb.h` 里根本没有这个符号(grep 零命中)。`chat_service_metadata.h` 与 `chat.proto` 是完全相同的组合,说明是**生成器既有行为**;因为是宏、目前无人展开,不会编译报错。将来 C++ 侧要用这些 Method 宏,必须先修生成器模板。
 6. `robot/logic/handler/message_body_handler.go` 与 `go/shared/generated/tip/segments.go` 不满足 gofmt(见 §GR.8),是生成器既有行为,未手改。
 7. `cpp/libs/services/scene/battle/system/player_battle.cpp:58-59` 仍有「以下生成产物当前尚未生成」的过期注释,但 `:60-67` 的 battle 生成物早已存在。属 battle / 属性加点会话的遗留,未动。
@@ -2281,7 +2432,7 @@ cd robot && .\robot.exe -c etc\team_smoke.yaml          # 形态一:expect_cross
 1. **补 Linux CMake 的真实缺口**:`cpp/libs/services/scene/CMakeLists.txt` 的 `SOURCE_FILES` 加入 `battle/system/player_battle.cpp`。依据:`scene.vcxproj:116` 一直有这条 `ClCompile` 且无 `ExcludedFromBuild`,而改动前 CMakeLists 里 `player_battle` 零命中;`player_team.cpp:16` include 了 `battle/system/player_battle.h`,`:337` / `:375` 调用 `PlayerBattleSystem::IsInBattle`,该符号唯一定义在 `battle/system/player_battle.cpp:593` —— CMake 不编它,Linux 下 scene 静态库就缺符号。**补完只做了静态核对,没有跑 `build_linux.sh`。** 补完后 `scene.vcxproj` ↔ CMakeLists 的差集只剩 4 个**非本批**的既有缺口(`player_feature_snapshot.cpp`、`player_mission.cpp`、`mission_marshal.cpp`、`player_activity_schedule.cpp`),按任务边界只报告未补。
 2. **补 proto 工程的 `.cc` 缺口**:`cpp/generated/proto/trade/trade_table.grpc.pb.cc` 磁盘上存在(903 字节)却未登记,已补进 `proto.vcxproj`、`proto.vcxproj.filters` 与 `cpp/generated/proto/CMakeLists.txt`。**对本文档 §「给 Gemini 的验证清单」第 6 步第 2 条的一处修正**:该条称这是"唯一一个会影响编译的 `.cc` 缺口",实测不成立 —— `trade_table.proto` 没有 service,生成出来的 `namespace trade` 是空的,编译产物不含符号,漏登记不会造成链接缺符号。仍补上了,理由改为"保持生成树与工程文件一致"。
 3. **补 rpc 的两条 team `ClInclude`**:`cpp/generated/rpc/rpc.vcxproj{,.filters}` 各加 `service_metadata\common_event_team_event_event_id.h` 与 `service_metadata\team_service_metadata.h`(保持块内字母序)。补后 `vcxproj` 与 `.filters` 的 `ClInclude` 各 39 条、无重复;剩余 **12 个既有缺口**按任务边界未动(与本文档「第 6 步」第 1 条记的"14 个,其中 2 个是本批新生成"完全对上)。这些都只影响 IDE 显示,不参与编译。
-4. **固化 aoi_test mock 的结论**(只加注释,不改工程文件):`aoi_test.vcxproj` 只编译 `aoi_system_test.cpp` 一个 `.cpp`,同目录的 `interest_system_mock.cpp`、`mock_view.cpp` **不参与编译**,而工程 `AdditionalDependencies` 链接 `scene.lib`。mock 里定义的 8 个 `InterestSystem` 成员与 `spatial/system/interest.cpp` 的 8 个同名同签名,把 mock 加进工程必然 **LNK2005**。**结论**:§F.4 要求同步实现 `DowngradePriority` 的那份 mock 目前是**死代码**;`aoi_system_test.cpp:747-900` 新增的 5 个 `AoiTeammateRefreshTest` 用例跑的是 `interest.cpp` + `player_team_aoi.cpp` 的**真实实现**,覆盖有效。已把这段写进 `interest_system_mock.cpp` 顶部注释。
+4. **固化 aoi_test mock 的结论**(只加注释,不改工程文件):`aoi_test.vcxproj` 只编译 `aoi_system_test.cpp` 一个 `.cpp`,同目录的 `interest_system_mock.cpp`、`mock_view.cpp`(2026-12-22 已删) **不参与编译**,而工程 `AdditionalDependencies` 链接 `scene.lib`。mock 里定义的 8 个 `InterestSystem` 成员与 `spatial/system/interest.cpp` 的 8 个同名同签名,把 mock 加进工程必然 **LNK2005**。**结论**:§F.4 要求同步实现 `DowngradePriority` 的那份 mock 目前是**死代码**;`aoi_system_test.cpp:747-900` 新增的 5 个 `AoiTeammateRefreshTest` 用例跑的是 `interest.cpp` + `player_team_aoi.cpp` 的**真实实现**,覆盖有效。已把这段写进 `interest_system_mock.cpp` 顶部注释。
 
 所有改过的 XML 都用 `[xml]` 解析验证合法、XPath 复核无重复条目,并字节级复核 BOM 与行尾未变。**一处既有问题未动**:`proto.vcxproj` 有一条失效登记 `proto\guild\guild_db.pb.cc`,磁盘上无此文件(Windows 上编 proto 工程会 C1083),既有问题、与组队无关,修它需要决策(跑生成 or 删登记)。
 
@@ -2618,6 +2769,8 @@ V.7 第 4 条的第一轮修复(游标)上真机后,真实客户端连跑 8 遍�
 
 建队、申请、审批、邀请、应答、离队、踢人、转让、解散的客户端请求新增稳定UUID `request_id`。首次业务结果与`team_action_receipt`同事务提交，键为原actor+UUID两段整数，绑定原owner、操作种类与确定性请求原字节；重投不能刷新邀请TTL、重新发team_id或把旧成功变成新操作。原响应持久核心不保存在线/战斗显示态，回包时重新装饰。StartTeamMatch沿用已有UUID，由原launch承担永久意图与终态，不以gate调用序号替代玩家意图。
 
+**回给客户端的结果以提交为准（2026-12-22 修，未编译、未运行）。** 原来事务里一写好回执，就把它记成「已完成的结果」；`COMMIT` 失败时，上层看到有结果就照样回成功：客户端以为进了队，库里什么都没有。现在回执先放在 `MutateResult` 里，`mutateOnce` 等 `COMMIT` 成功了才交出去。提交失败按错误回，客户端拿同一个 `request_id` 再来：已经落库的回原结果，没落库的重做一遍。结局未知也走这条路，不用猜。用例 `TestTeamTiDBUncommittedMutationLeavesNoReceipt`（真库）。通用规则写在[断线重连总览](infra-reconnect-overview.md) §1.11「新写会整笔重跑的事务」。
+
 会写队伍zone原件、名册或launch的完整事务先预读全参与者`player_route(home_zone,rev)`，按`(home_zone,pid%64)`去重并排序，以中性ODKU确保既有`zone_merge_fence`片，再同序加锁、拒绝仍有效或畸形围栏，随后按`(route_shard,player_id)`锁原route并核home/rev/frozen，最后才按uint64升序锁全部原角色P。缺route、目录换主、角色冻结、路由冻结或不可写均拒绝；不得持P后追加fence或参与者。所有新增申请/邀请使用新意图的原actor与锁内新对端，消费旧consent必须核双方原件，不能从当前目录替旧owner补权。
 
 `team_launch`既是直接开战原件，也是补位队伍的完整queue unit。它保存原actor、UUID、原Team版本、队长/显式join_seq名单、token、原owner、显式roster_order及稳定个人票、原Start请求、zones和SQL入队时间。提交允许当前Team版本大于等于原版本，但必须逐项核队长、完整名册、join_seq、原owner及token；仅申请/邀请变化不使有效队伍永久饿死。形成中或结果UNKNOWN的token为持久锁（`match_lock_expire_at_ms=0`），不能按旧TTL释放成员。
@@ -2634,7 +2787,7 @@ V.7 第 4 条的第一轮修复(游标)上真机后,真实客户端连跑 8 遍�
 
 同一互斥契约覆盖单排与活动/挑战直接开战：单排原Join与Direct原件首次提交时预占非空state0票，保存原owner、profile、UUID和观战退出对象。非空0不是空占位，所有入场预检与NativeFence都继续视为占用；明确原退出关闭后才原票完成，过期也必须先封原退出才能取消预占。Direct另固定整份formation/原ticket组，接受挑战先进入已接受待退出4，完成占票与formation时才进入2，安全终止为5；拒战3不能翻为接受。单排和Direct后台各自使用固定高水位、keyset页8、两个在途许可及3秒预算，旧UNKNOWN继续游标，持续新输入不延长本轮尾界。
 
-prepared、queued、forming、已建房和idle维护各自独立预算与keyset游标。prepared只沿持久原件恢复；UNKNOWN保留；真实formation 4或5才解名册锁。完整补位unit在原formation明确5后，同事务核全员原票、owner、profile有效性，整单恢复queued、交集候选与SQL当前时刻加1秒的not_before；保留原UUID、原票、profile和最早enqueue，不能逐人拆队。原测量已过期则整单关闭，直接满队开战失败仍关闭，混合局单排沿普通规则重排。已建房还须等全部原ready票被真实结算/原房间证明的终态CAS释放，才能将launch及玩家反查索引一起4→5，队伍解散后仍能沿原launch收尾。24小时idle到期经同P、Team和成员墓碑事务解散；持久形成锁不按idle时间清除。
+prepared、queued、forming和idle维护各自独立预算与keyset游标（2026-12-13 起没有「已建房」这一轮，原因见本段后半）。prepared只沿持久原件恢复；UNKNOWN保留；真实formation 4或5才解名册锁。完整补位unit在原formation明确5后，同事务核全员原票、owner、profile有效性，整单恢复queued、交集候选与SQL当前时刻加1秒的not_before；保留原UUID、原票、profile和最早enqueue，不能逐人拆队。原测量已过期则整单关闭，直接满队开战失败仍关闭，混合局单排沿普通规则重排。formation 4（建房成功）时，解名册锁的同一事务把launch及玩家反查索引直接关成5，之后挡住每名成员的只有他自己的票（2026-12-13 修订。原文是「已建房还须等全部原ready票被真实结算/原房间证明的终态CAS释放，才能将launch及玩家反查索引一起4→5，队伍解散后仍能沿原launch收尾」；等齐全员结算会让一名不再上线的队友永远挡住其他人，分析见 [cross-zone-matchmaking.md](cross-zone-matchmaking.md) 文末「2026-12-13：建房成功就关整队单，上一局的票当场释放」）。24小时idle到期经同P、Team和成员墓碑事务解散；持久形成锁不按idle时间清除。
 
 场景读取经内部`TeamAuthority.ReadMembership`，使用完整已登记SQL `RoleAdmissionIdentity`与scene HMAC，禁止客户端metadata；同P核owner_revision、原generation/instance未closed和完整身份（含E），响应签名绑定原请求摘要。它不拼造缺gate UUID/incarnation的客户端会话，也不接受Redis成员缓存作授权。
 

@@ -6,6 +6,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <memory>
 #include <string_view>
@@ -698,6 +699,34 @@ TEST_F(FestivalBeastBattleTest, FourArchetypesWinWithinTwelveRoundsAndSingleMist
         EXPECT_EQ(BATTLE_OUTCOME_SIDE_A_WIN, eng.Outcome()) << c.name;
         EXPECT_LE(completedRounds, 12u) << c.name;
     }
+}
+
+TEST_F(FestivalBeastBattleTest, MonstersAreExemptFromControlDiminishing) {
+    // 控制递减只护玩家和宝宝:首领可以被连续控制(靠控制打断重击是设计好的解法)。
+    AddControlSkill(5004, 50040, BattleStateKind::SealActive, 1);
+    uint32_t fourInARow = 0;
+    for (uint64_t seed = 1; seed <= 40; ++seed) {
+        auto req = BuildRequest(999999, 1000, 0, 0, 500, seed);
+        req.mutable_players(0)->add_skill_table_ids(5004);
+        (*req.mutable_players(0)->mutable_skill_ranks())[5004] = 1;
+        TurnBattleEngine eng(data);
+        ASSERT_TRUE(eng.Initialize(req));
+        const uint64_t bossId = FindBossId(eng);
+        const uint64_t petActorId = FindPetActorId(eng);
+        uint32_t landed = 0;
+        for (int r = 1; r <= 4; ++r) {
+            ASSERT_EQ(kSuccess, Submit(eng, kHeroId, MakeAction(BATTLE_ACTION_SKILL, bossId, 5004)));
+            ASSERT_EQ(kSuccess, Submit(eng, petActorId, MakeAction(BATTLE_ACTION_DEFEND)));
+            const auto result = eng.ResolveCurrentRound();
+            const bool resisted = std::any_of(result.events().begin(), result.events().end(), [bossId](const auto& event) {
+                return event.event_type() == BATTLE_EVENT_RESIST && event.target_id() == bossId && event.buff_table_id() == 50040;
+            });
+            if (!resisted) ++landed;
+        }
+        if (landed == 4) ++fourInARow;
+    }
+    // 玩家目标窗口内第 4 次必免疫,4 连中不可能;首领每次约 85%,40 局里 4 连中几乎必然出现。
+    EXPECT_GT(fourInARow, 0u);
 }
 
 }  // namespace

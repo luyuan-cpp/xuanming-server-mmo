@@ -28,6 +28,7 @@
 #include "player/system/player_inbox_system.h"
 #include "modules/bag/bag_service.h"
 #include "player/system/player_mail_outbox.h"
+#include "player/system/player_tip.h"
 #include "player/system/player_mystery_merchant.h"
 #include "battle/system/player_battle.h"
 #include "battle/system/ranked_preset_rules.h"
@@ -261,17 +262,21 @@ int main(int argc, char *argv[])
         // ContentGuardNodeService:玩家填写的名字(角色改名、宠物名)送内容安全服务判定
         // (全服一份、多副本,不限当前 zone;docs/design/rename-and-content-safety.md §6.6)。弱依赖:不进 DependencyGate,
         // 发现不到时这些入口回可重试的错误,不阻断进场。
+        // FriendNodeService:好友外观赠礼扣款之前查 7 天互为好友与拉黑(ClientPlayerFriend.BatchCheckSocialRelations,
+        // 全服一份、多副本,不限当前 zone;docs/design/fair-monetization-v2-asset-seams.md §2.5 第 1 条)。弱依赖:不进 DependencyGate,
+        // 发现不到时送礼回可重试的「服务不可用」,一分不扣。
         // 发现集合(docs/design/connection-fanout-subsetting-20261106.md §3.4)= 建连白名单 + Gate + 自身 Scene。
         // Gate:gate 主动连进来,入站登记(registration_manager.cpp)查快照里的 gate 登记,广播用 ResolveLocalZoneGateEntity;
-        // Scene:本 zone 的同类,注册自检、劫持检测与选号要看。scene 不读 Battle、ClientRpcRouter、Login、Friend、Guild,不再看它们。
+        // Scene:本 zone 的同类,注册自检、劫持检测与选号要看。scene 不读 Battle、ClientRpcRouter、Login、Guild,不再看它们。
         Node node(&loop, SceneNodeService,
                   Node::CanConnectNodeTypeList{ SceneManagerNodeService, DataServiceNodeService,
                                                 PlayerInboxNodeService, PlayerStoreNodeService, TeamNodeService,
-                                                MatchNodeService, MailNodeService, ContentGuardNodeService },
+                                                MatchNodeService, MailNodeService, ContentGuardNodeService,
+                                                FriendNodeService },
                   Node::DiscoveryNodeTypeList{ SceneManagerNodeService, DataServiceNodeService,
                                                PlayerInboxNodeService, PlayerStoreNodeService, TeamNodeService,
                                                MatchNodeService, MailNodeService, ContentGuardNodeService,
-                                               GateNodeService, SceneNodeService },
+                                               FriendNodeService, GateNodeService, SceneNodeService },
                   &handler);
 
         node::entry::detail::ApplyPostConstructionHooks<SceneNodeHooks>(node);
@@ -311,6 +316,9 @@ int main(int argc, char *argv[])
         // 组队跟随事件(player/system/team_follow_system.h)与两个 Redis 集群句柄的路由层计数(core/system/redis.h),同一个出口。
         TeamFollowSystem::RegisterMetrics();
         RegisterRedisClusterMetrics();
+        // 回给玩家的 tip 码里 Tip.xlsx 标了 fault 的次数(player/system/player_tip.h,docs/design/tip-code-axis.md §2.13),
+        // 同一个出口;与 Go 的 serverbase 同名 rpc_inband_fault_total。
+        PlayerTipSystem::RegisterMetrics();
 
         // context 先于 node 构造、晚于 node 析构:方法表闭包捕获 grpcService 的 this,服务必须活过 Node。
         node.RegisterGrpcService(context->grpcService);

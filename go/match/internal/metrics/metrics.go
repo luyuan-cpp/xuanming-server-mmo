@@ -23,8 +23,8 @@ const subsystem = "match"
 const teamSubsystem = "team"
 
 var (
-	globalFlowTotal = prometheus.NewCounterVec(prometheus.CounterOpts{Subsystem: subsystem, Name: "global_flow_total", Help: "全球事务匹配固定阶段与结果计数，不包含玩家或票据标签。"}, []string{"stage", "outcome"})
-	probeRTT        = prometheus.NewHistogram(prometheus.HistogramOpts{Subsystem: subsystem, Name: "network_probe_rtt_milliseconds", Help: "服务端签名回执实测RTT。", Buckets: []float64{10, 25, 50, 80, 120, 180, 250, 500, 1000}})
+	globalFlowTotal = prometheus.NewCounterVec(prometheus.CounterOpts{Subsystem: subsystem, Name: "global_flow_total", Help: "Global transactional matchmaking events by fixed stage and outcome; no player or ticket labels."}, []string{"stage", "outcome"})
+	probeRTT        = prometheus.NewHistogram(prometheus.HistogramOpts{Subsystem: subsystem, Name: "network_probe_rtt_milliseconds", Help: "RTT in milliseconds measured by verified server-signed region probe receipts.", Buckets: []float64{10, 25, 50, 80, 120, 180, 250, 500, 1000}})
 	joinQueueTotal  = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Subsystem: subsystem,
 		Name:      "join_queue_total",
@@ -302,6 +302,8 @@ func register() {
 		prometheus.MustRegister(battleScriptCollectors()...)   // 战斗剧本(battle_script.go)
 		prometheus.MustRegister(retentionCollectors()...)      // 保留期清理的失败与逾期(retention.go)
 		prometheus.MustRegister(loopCollectors()...)           // 后台循环活性(loops.go)
+		prometheus.MustRegister(rankedSeasonOverdue)           // 论剑排位换季逾期(ranked_season.go)
+		prometheus.MustRegister(txRollbackCollector())         // 被死锁等冲突整笔回滚的事务(tx_rollback.go)
 	})
 }
 

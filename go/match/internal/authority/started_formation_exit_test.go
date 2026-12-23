@@ -25,6 +25,7 @@ import (
 
 // expireStartedFormation 同时改写已持久 v1 原件与 SQL 时刻，模拟这一局已过权威截止与终局提交宽限。
 // formation 行与 Create 原件里的两个时刻必须一致（supportedOutcomeOriginal 逐项核对），所以连原件一起重写。
+// 排期跟着截止一起挪：开打成功时它排在截止加宽限（Store.finish），只挪截止的话这一局还排在原来的几分钟之后。
 func expireStartedFormation(t *testing.T, s *Store, battleID uint64) {
 	t.Helper()
 	ctx := context.Background()
@@ -37,7 +38,7 @@ func expireStartedFormation(t *testing.T, s *Store, battleID uint64) {
 	request.CreatedAtMs, request.DeadlineMs = stamp-terminalOutcomeGraceMs-2000, stamp-terminalOutcomeGraceMs-1000
 	raw, err := proto.MarshalOptions{Deterministic: true}.Marshal(request)
 	require.NoError(t, err)
-	_, err = s.DB.ExecContext(ctx, "UPDATE match_formation SET created_ms=?,deadline_ms=?,create_request=? WHERE battle_id=?", request.CreatedAtMs, request.DeadlineMs, raw, battleID)
+	_, err = s.DB.ExecContext(ctx, "UPDATE match_formation SET created_ms=?,deadline_ms=?,create_request=?,retry_at_ms=? WHERE battle_id=?", request.CreatedAtMs, request.DeadlineMs, raw, request.DeadlineMs+terminalOutcomeGraceMs, battleID)
 	require.NoError(t, err)
 }
 
@@ -163,6 +164,50 @@ func TestStartedFormationTiDBNoResultLeavesOnlyThroughSQLAbortAfterDeadline(t *t
 	require.NoError(t, err)
 	again := requireAbortedOnceAndReleased(t, s, battleID, tickets)
 	require.True(t, proto.Equal(f, again))
+}
+
+// 开打成功的局把到期恢复下次访问它的时刻排在权威截止加宽限(2026-12-18)。排期到之前它不在到期恢复和巡检沿
+// (state,retry_at_ms) 读的范围里,原先这些扫描每次都要读过全部在打的局。时间走到截止加宽限(夹具把截止和排期一起挪到过去)之后,
+// 没有人动过它的租约,到期恢复照常作废。Store.finish 改回不动 retry_at_ms,第一条断言转红。
+func TestStartedFormationTiDBIsScheduledAtDeadlineGrace(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	const battleID = 1901
+	tickets := exitFormationFixture(t, s, battleID, false)
+	startFormation(t, s, battleID)
+	started, err := s.Formation(ctx, battleID)
+	require.NoError(t, err)
+	require.Equal(t, started.DeadlineMs+terminalOutcomeGraceMs, started.RetryAtMs, "开打成功:下次访问排在截止加宽限")
+	_, _, err = s.RecoverExpiredOutcomes(ctx, 0, 0)
+	require.NoError(t, err)
+	requireStartedAndOccupied(t, s, battleID, tickets, "排期没到,到期恢复不碰它")
+
+	expireStartedFormation(t, s, battleID)
+	_, _, err = s.RecoverExpiredOutcomes(ctx, 0, 0)
+	require.NoError(t, err)
+	requireAbortedOnceAndReleased(t, s, battleID, tickets)
+}
+
+// 拿着开打之前读到的成局来恢复(发房失败的收尾里,原实例答房间在、这一局随即被记成开打,之后同一份观察值还会走到单局恢复):
+// 这一局已经往前走了,回 UNKNOWN、不算故障,什么都不改。开打改了排期(2026-12-18),这一步因此落在「排期已变」的分支;
+// 原先回 ErrWorkLease,调用方把它记成排空 HOLD。
+func TestStartedFormationTiDBStaleObservationIsNotAFault(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	const battleID = 1902
+	tickets := exitFormationFixture(t, s, battleID, false)
+	work, err := s.AcquireWork(ctx, battleID)
+	require.NoError(t, err)
+	persistV1Intent(t, s, work, false)
+	stale, err := s.Formation(ctx, battleID)
+	require.NoError(t, err)
+	require.NoError(t, s.RecordBattleAdopted(ctx, work, work.TargetInstanceId, 1))
+	require.NoError(t, s.Finish(ctx, work, true))
+
+	decision, err := s.RecoverExpiredOutcome(ctx, stale)
+	require.NoError(t, err)
+	require.Equal(t, pb.BattleOutcomeDecision_BATTLE_OUTCOME_DECISION_UNKNOWN, decision)
+	requireStartedAndOccupied(t, s, battleID, tickets, "过期的观察值不能动已开打的局")
 }
 
 func TestStartedActivityFormationTiDBCancelSignsAbortOnlyAfterDeadline(t *testing.T) {

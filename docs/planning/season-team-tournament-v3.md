@@ -30,7 +30,7 @@ V1 与 V2 已建立完整的赛季制全服战队锦标赛闭环，但长线游�
 - **零污染隔离**：建房时 `TournamentBattleContext.is_warmup = true`；战果到达 `ApplyTournamentBattleResult` 时仅标记热身局 `FINISHED` 并归档小局记录，**绝不改动**海选积分、场次、胜平负、晋级签表或赛季奖励资格。
 
 ### 2.2 模块 E：淘汰赛「神机问道」免费全服竞猜榜
-- **零成本免费预测**：淘汰赛期间（`stage == KNOCKOUT` 且 `prediction_enabled == true`），全服任意玩家可对每一场尚未开战（`state IN (WAITING_OPPONENT, READY)` 且 `squad_a_id != 0 && squad_b_id != 0`）的淘汰赛免费预测胜者（含季军战与决赛），开战前可自由改选，一旦进入 `IN_BATTLE / INTERMISSION / FINISHED / FORFEIT / BYE` 即锁定。
+- **零成本免费预测**：淘汰赛期间（`stage == KNOCKOUT` 且 `prediction_enabled == true`），全服任意玩家可对每一场尚未开战（`state IN (WAITING_OPPONENT, READY)` 且 `squad_a_id != 0 && squad_b_id != 0`）的淘汰赛免费预测胜者（含季军战与决赛），开战前可自由改选，一旦进入 `IN_BATTLE / INTERMISSION / FINISHED / FORFEIT / BYE` 即锁定。（2026-12-19 修订：首局开打即锁整个系列赛，另加 `wins_a == 0 && wins_b == 0`。BO3 下一局就绪时状态也是 `READY`，只看状态会在首局结果出来以后重新开放改投。见 [v1](season-team-tournament-v1.md) 9.10 与设计文档 `smoke-only-defect-gates.md` §7 B「第四轮补齐」D23。）
 - **防刷与分值**：SQL 表 `match_tournament_prediction` 以 `(season_id, player_id, match_id)` 为主键，物理保证一人一场一票；单场淘汰赛结束时同一事务结算全部该场预测：
   - 命中（`result_state = 1`）：按轮次权重记慧眼分（十六强=1 分，八强=2 分，半决赛=3 分，季军战=3 分，总决赛=5 分）；
   - 未中（`result_state = 2`）：0 分。
@@ -72,7 +72,7 @@ V1 与 V2 已建立完整的赛季制全服战队锦标赛闭环，但长线游�
 
 | 潜在漏洞 / 边界 | 防护措施 |
 |---|---|
-| 玩家开战后或比分落后时改投神机竞猜刷命中 | `PredictTournamentMatch` 事务内锁对阵行校验 `phase == KNOCKOUT && state IN (1,2) && squad_a_id != 0 && squad_b_id != 0`，开战后直接拒回 `kMatchTournamentPredictionClosed` |
+| 玩家开战后或比分落后时改投神机竞猜刷命中 | `PredictTournamentMatch` 事务内锁对阵行校验 `phase == KNOCKOUT && state IN (1,2) && squad_a_id != 0 && squad_b_id != 0`，开战后直接拒回 `kMatchTournamentPredictionClosed`（2026-12-19 修订：另加 `wins_a == 0 && wins_b == 0`，BO3 下一局就绪时也拒，见上文修订） |
 | 热身约战误计海选场次/积分或抢占正式淘汰赛 `MyActiveMatch` | 热身局 `phase=WARMUP`；`ApplyTournamentBattleResult` 显式早返回不改 `qualifier_*` 与晋级树；`findActiveMatchForSquad` 按 `phase` 优先返回正式赛（`QUALIFIER/KNOCKOUT` 优先于 `WARMUP`） |
 | 季军战未打完就被决赛完成触发提前 `settleSeason` | `advanceSeason` 在 `KNOCKOUT` 阶段检查：须 `champion_squad_id != 0` 且（无未完赛的 `is_third_place` 场次，或已超过 `settle_start_ms`）才进入 `SETTLED` |
 | BO3 某局提前退场/空结算导致 MVP 除零或非参战者混入 | `ComputeMatchMvp` 仅遍历 `BattleResultEvent.settlements` 中 `player_id != 0` 的真实参战玩家，全整型无浮点非确定性误差 |

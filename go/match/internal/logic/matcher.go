@@ -39,4 +39,6 @@ func StartMatcherLoop(ctx context.Context, svcCtx *svc.ServiceContext) {
 	startCompletionPayloadPurge(ctx, svcCtx)
 	// 玩家请求收据的保留期清理(request_receipt_purge.go)。
 	startRequestReceiptPurge(ctx, svcCtx)
+	// 论剑排位的赛季后台:并流派增量、换季、给旧季收尾(ranked_season.go)。
+	startRankedSeason(ctx, svcCtx)
 }

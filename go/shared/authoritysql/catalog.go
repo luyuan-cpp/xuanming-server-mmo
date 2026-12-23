@@ -1011,6 +1011,7 @@ func PrepareCatalogSchema(ctx context.Context, db *sql.DB, schema, generation st
 // EnsureCatalogSchema 是各服务 -migrate 的入口：在当前逻辑库建闸门表并种 route_meta，然后核形状。可重复执行。
 // 和 PrepareCatalogSchema 的区别：这里已有的表和行一个字节都不动（尤其不换 generation，写者资格的每个事务都核它）。
 // 不用 ON DUPLICATE KEY：schema 账号对 route_meta 只有 CREATE、INSERT。
+// 最后在 TiDB 上核一遍这个逻辑库里没有非聚簇的表(RequireEveryTableClustered)。
 func EnsureCatalogSchema(ctx context.Context, db *sql.DB, schema string) error {
 	if db == nil || !validIdentifier(schema) {
 		return ErrWriterDenied
@@ -1052,7 +1053,55 @@ func EnsureCatalogSchema(ctx context.Context, db *sql.DB, schema string) error {
 	if err := DenyWriterSlotRegionMerge(ctx, db, schema); err != nil {
 		return err
 	}
-	return VerifyCatalogSchema(ctx, db, schema)
+	if err := VerifyCatalogSchema(ctx, db, schema); err != nil {
+		return err
+	}
+	return RequireEveryTableClustered(ctx, db, schema)
+}
+
+// RequireEveryTableClustered 核 TiDB 上 schema 库里每张表的主键都是聚簇的,MySQL 上什么都不做。只读。
+// 每个逻辑库的迁移建完表之后调:EnsureCatalogSchema 的最后一步;不走它的 data_service(目录库、流水库);
+// writer_authority prepare-schema 在 EnsureCatalogSchema 之后才建业务表,建完再调一次。
+//
+// 聚簇属性建表后改不了(docs/design/horizontal-scale-logical-db.md §8.6),带着一张非聚簇的表上线就再也换不回来。
+// 本仓建表的连接都把会话钉成聚簇,所以查出来的只会是按 2026-12-11 之前的布局建的表,或者不经本仓迁移建的表。
+// 整库查一次:各迁移入口不用各报一份表清单,闸门表、迁移台账、以后新加的表都管得到。
+// 没有主键的表 TiDB 也报 NONCLUSTERED(行按自增的 _tidb_rowid 排,写入集中在一处),一并拦下。
+func RequireEveryTableClustered(ctx context.Context, db *sql.DB, schema string) error {
+	if db == nil || !validIdentifier(schema) {
+		return ErrWriterDenied
+	}
+	tidb, err := serverIsTiDB(ctx, db)
+	if err != nil || !tidb {
+		return err
+	}
+	rows, err := db.QueryContext(ctx, "SELECT table_name,table_type,TIDB_PK_TYPE FROM information_schema.tables WHERE table_schema=?", schema)
+	if err != nil {
+		return fmt.Errorf("read TIDB_PK_TYPE of the tables in %s: %w", schema, err)
+	}
+	defer rows.Close()
+	var nonclustered []string
+	for rows.Next() {
+		var table string
+		var tableType, pkType sql.NullString
+		if err := rows.Scan(&table, &tableType, &pkType); err != nil {
+			return fmt.Errorf("read TIDB_PK_TYPE of the tables in %s: %w", schema, err)
+		}
+		// 视图、序列没有主键布局,只看表。
+		if strings.EqualFold(tableType.String, "BASE TABLE") && !strings.EqualFold(pkType.String, "CLUSTERED") {
+			nonclustered = append(nonclustered, table)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("read TIDB_PK_TYPE of the tables in %s: %w", schema, err)
+	}
+	if len(nonclustered) != 0 {
+		sort.Strings(nonclustered)
+		return fmt.Errorf("database %s has tables whose TIDB_PK_TYPE is not CLUSTERED (a non-clustered primary key, or no primary key): %s; "+
+			"TiDB cannot convert a primary key between clustered and non-clustered in place, drop and recreate them "+
+			"(they were created with the pre-2026-12-11 layout or outside this repository's migrations)", schema, strings.Join(nonclustered, ", "))
+	}
+	return nil
 }
 
 // DenyWriterSlotRegionMerge 在 TiDB 上给 schema 库的 writer_slot 设 merge_option=deny,MySQL 上什么都不做。可重复执行。
@@ -1171,8 +1220,7 @@ func PresplitResidentTable(ctx context.Context, db *sql.DB, schema, table string
 }
 
 // RequireClusteredPrimaryKeys 核 TiDB 上 schema 库里 tables 这些表的主键都是聚簇的,MySQL 上什么都不做。
-// 聚簇属性建表后改不了:不走 go/schemamigrate 的迁移入口(data_service 的目录库、流水库)在建完表、
-// 或跳过一个表齐全的库时调它,把按旧布局(非聚簇)建的表、或者集群改了默认值建出来的表拦下来。
+// 只给不经迁移入口、只能在启动时点名核的表用(scene_manager 的 owner 权威三张表);迁移入口用 RequireEveryTableClustered 整库核。
 func RequireClusteredPrimaryKeys(ctx context.Context, db *sql.DB, schema string, tables []string) error {
 	if db == nil || !validIdentifier(schema) {
 		return ErrWriterDenied

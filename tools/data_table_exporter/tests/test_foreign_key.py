@@ -157,4 +157,4 @@ def test_empty_target_table_only_warns(cfg):
 
     assert report.ok
     assert len(report.warnings) == 1
-    assert "跳过数据层校验" in report.warnings[0]
+    assert "skipping the data-level check" in report.warnings[0]

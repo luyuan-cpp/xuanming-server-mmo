@@ -352,7 +352,7 @@ func (RecallKind) EnumDescriptor() ([]byte, []int) {
 	return file_proto_data_service_data_service_proto_rawDescGZIP(), []int{5}
 }
 
-// 一条流水为什么没进自动回收。流水在内存改动时就发出、早于存盘提交,只是线索;
+// 一条流水为什么没进自动回收。流水只是线索(原因见 docs/design/exploit_loss_prevention_zh.md「计划怎么算」);
 // 只有玩家已提交的资产账本(player_store)能证明一条收益真的落了盘、只落了一次。
 type RecallReviewReason int32
 
@@ -6041,7 +6041,8 @@ func (x *PlayerDisplay) GetAppearanceId() string {
 	return ""
 }
 
-// 缺席的 id(角色不存在)不出现在 map 里,不是错误。
+// map 里没有的 id:角色不存在,或者他的存档库这一次读不到,两种在这里分不开,都不是错误。
+// 拿等级判门槛的调用方要按「没读到」处理,不能当成 0 级。
 type BatchGetPlayerDisplayResponse struct {
 	state         protoimpl.MessageState    `protogen:"open.v1"`
 	Players       map[uint64]*PlayerDisplay `protobuf:"bytes,1,rep,name=players,proto3" json:"players,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
@@ -6519,9 +6520,11 @@ type GetPlayerChannelIdentityResponse struct {
 	Channel          string                 `protobuf:"bytes,3,opt,name=channel,proto3" json:"channel,omitempty"`
 	OpenId           string                 `protobuf:"bytes,4,opt,name=open_id,json=openId,proto3" json:"open_id,omitempty"`
 	AccountCreatedMs uint64                 `protobuf:"varint,5,opt,name=account_created_ms,json=accountCreatedMs,proto3" json:"account_created_ms,omitempty"`
-	PlayerLevel      uint32                 `protobuf:"varint,6,opt,name=player_level,json=playerLevel,proto3" json:"player_level,omitempty"`
-	Retry            bool                   `protobuf:"varint,7,opt,name=retry,proto3" json:"retry,omitempty"`
-	// 玩家权威穿戴的聊天气泡与分享卡底纹 ID（CosmeticShowcase.id；供 chat 权威覆写防伪造）。
+	// 6、8、9 来自存档库,只填给 chat;content_guard 只要渠道身份,不为它读存档库。
+	// 已落盘的角色等级。没有这个字段 = 这一次没读到(存档库不可用),不是 0 级;还没存过盘的新角色填 0。
+	PlayerLevel *uint32 `protobuf:"varint,6,opt,name=player_level,json=playerLevel,proto3,oneof" json:"player_level,omitempty"`
+	Retry       bool    `protobuf:"varint,7,opt,name=retry,proto3" json:"retry,omitempty"`
+	// 玩家权威穿戴的聊天气泡与分享卡底纹 ID（CosmeticShowcase.id；供 chat 权威覆写防伪造）。没读到时是 0,按没穿戴显示。
 	ChatBubbleSkinId uint32 `protobuf:"varint,8,opt,name=chat_bubble_skin_id,json=chatBubbleSkinId,proto3" json:"chat_bubble_skin_id,omitempty"`
 	ShareCardSkinId  uint32 `protobuf:"varint,9,opt,name=share_card_skin_id,json=shareCardSkinId,proto3" json:"share_card_skin_id,omitempty"`
 	unknownFields    protoimpl.UnknownFields
@@ -6594,8 +6597,8 @@ func (x *GetPlayerChannelIdentityResponse) GetAccountCreatedMs() uint64 {
 }
 
 func (x *GetPlayerChannelIdentityResponse) GetPlayerLevel() uint32 {
-	if x != nil {
-		return x.PlayerLevel
+	if x != nil && x.PlayerLevel != nil {
+		return *x.PlayerLevel
 	}
 	return 0
 }
@@ -7342,17 +7345,18 @@ const file_proto_data_service_data_service_proto_rawDesc = "" +
 	"\x1fGetPlayerChannelIdentityRequest\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x18\n" +
 	"\aaccount\x18\x02 \x01(\tR\aaccount\x120\n" +
-	"\x04auth\x18\x03 \x01(\v2\x1c.common.base.ServiceCallAuthR\x04auth\"\xc8\x02\n" +
+	"\x04auth\x18\x03 \x01(\v2\x1c.common.base.ServiceCallAuthR\x04auth\"\xde\x02\n" +
 	" GetPlayerChannelIdentityResponse\x12\x14\n" +
 	"\x05found\x18\x01 \x01(\bR\x05found\x12\x18\n" +
 	"\aaccount\x18\x02 \x01(\tR\aaccount\x12\x18\n" +
 	"\achannel\x18\x03 \x01(\tR\achannel\x12\x17\n" +
 	"\aopen_id\x18\x04 \x01(\tR\x06openId\x12,\n" +
-	"\x12account_created_ms\x18\x05 \x01(\x04R\x10accountCreatedMs\x12!\n" +
-	"\fplayer_level\x18\x06 \x01(\rR\vplayerLevel\x12\x14\n" +
+	"\x12account_created_ms\x18\x05 \x01(\x04R\x10accountCreatedMs\x12&\n" +
+	"\fplayer_level\x18\x06 \x01(\rH\x00R\vplayerLevel\x88\x01\x01\x12\x14\n" +
 	"\x05retry\x18\a \x01(\bR\x05retry\x12-\n" +
 	"\x13chat_bubble_skin_id\x18\b \x01(\rR\x10chatBubbleSkinId\x12+\n" +
-	"\x12share_card_skin_id\x18\t \x01(\rR\x0fshareCardSkinId\"\xe1\x01\n" +
+	"\x12share_card_skin_id\x18\t \x01(\rR\x0fshareCardSkinIdB\x0f\n" +
+	"\r_player_level\"\xe1\x01\n" +
 	"\x1bUpdateRoleAppearanceRequest\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12#\n" +
 	"\rappearance_id\x18\x02 \x01(\tR\fappearanceId\x120\n" +
@@ -7806,6 +7810,7 @@ func file_proto_data_service_data_service_proto_init() {
 	if File_proto_data_service_data_service_proto != nil {
 		return
 	}
+	file_proto_data_service_data_service_proto_msgTypes[92].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

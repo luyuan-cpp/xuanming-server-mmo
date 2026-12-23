@@ -167,23 +167,15 @@ func (l *StartGuildWarBattleLogic) precheckGuildWarMember(pid uint64) (matchpb.A
 		l.Errorf("[match] Guild war precheck failed to read ticket player=%d: %v", pid, err)
 		return matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_INTERNAL, 0
 	}
+	// 战斗已结算的票在这里按需释放(限时,放不成只记日志);没放掉的照旧按在途拒绝,带上那一局的 battle_id。
+	releaseFinishedTicket(ctx, l.svcCtx, ticket)
 	if ticket == nil || ticket.State == 0 || ticket.State >= 4 {
 		return matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_NONE, 0
 	}
-	released := false
-	if ticket.State == 3 {
-		if released, err = releaseGlobalFinished(ctx, l.svcCtx, ticket); err != nil {
-			l.Errorf("[match] Guild war precheck failed to release finished ticket player=%d: %v", pid, err)
-			return matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_INTERNAL, 0
-		}
+	if ticket.FormationId != 0 {
+		return matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_MEMBER_IN_BATTLE, ticket.FormationId
 	}
-	if !released {
-		if ticket.FormationId != 0 {
-			return matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_MEMBER_IN_BATTLE, ticket.FormationId
-		}
-		return matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_MEMBER_NOT_READY, 0
-	}
-	return matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_NONE, 0
+	return matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_MEMBER_NOT_READY, 0
 }
 
 func (l *StartGuildWarBattleLogic) StartGuildWarBattle(in *matchpb.StartGuildWarBattleRequest) (*matchpb.StartGuildWarBattleResponse, error) {

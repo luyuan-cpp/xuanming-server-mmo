@@ -302,8 +302,9 @@ func (s *DataServiceServer) UpsertAccountChannelIdentity(ctx context.Context, in
 	return &emptypb.Empty{}, nil
 }
 
-// GetPlayerChannelIdentity 查渠道身份、建号时刻与角色等级(content_guard / chat 用,只读)。给了 player_id 按角色查;
-// player_id 为 0 时按 account 查(建角送检时角色还没发号),不回角色等级。
+// GetPlayerChannelIdentity 查渠道身份与建号时刻(content_guard / chat 用,只读)。给了 player_id 按角色查;
+// player_id 为 0 时按 account 查(建角送检时角色还没发号)。角色等级与聊天外观要读存档库,只在 chat 按角色查时给;
+// content_guard 用不到它们,它给这次查询的时限只有 150 毫秒,不能让一个慢的存档库拖住送检。
 func (s *DataServiceServer) GetPlayerChannelIdentity(ctx context.Context, in *dspb.GetPlayerChannelIdentityRequest) (*dspb.GetPlayerChannelIdentityResponse, error) {
 	if s.svcCtx.ChannelIdentities == nil || s.svcCtx.ChannelIdentityAuth == nil {
 		return nil, status.Error(codes.Unavailable, "channel identity store not configured")
@@ -323,10 +324,13 @@ func (s *DataServiceServer) GetPlayerChannelIdentity(ctx context.Context, in *ds
 		return nil, status.Error(codes.InvalidArgument, "player_id or account required")
 	}
 	var out *dspb.GetPlayerChannelIdentityResponse
-	if in.GetPlayerId() != 0 {
-		out, err = s.svcCtx.ChannelIdentities.ChannelIdentityOfPlayer(ctx, in.GetPlayerId())
-	} else {
+	switch {
+	case in.GetPlayerId() == 0:
 		out, err = s.svcCtx.ChannelIdentities.ChannelIdentityOfAccount(ctx, in.GetAccount())
+	case caller == accountdirectory.ChatCaller:
+		out, err = s.svcCtx.ChannelIdentities.ChatProfileOfPlayer(ctx, in.GetPlayerId())
+	default:
+		out, err = s.svcCtx.ChannelIdentities.ChannelIdentityOfPlayer(ctx, in.GetPlayerId())
 	}
 	if err != nil {
 		if ctx.Err() != nil || errors.Is(err, accountdirectory.ErrUnavailable) {

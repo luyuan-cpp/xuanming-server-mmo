@@ -39,6 +39,7 @@ import (
 	"shared/clockcheck"
 	"shared/dbplacement"
 	"shared/domainhost"
+	"shared/etcdwatch"
 	tables "shared/generated/table"
 	"shared/kafkacmd"
 	"shared/noderegistry"
@@ -109,16 +110,16 @@ func (c config) playerRedisConfig() playerredis.Config {
 
 var errManualSchema = errors.New("mail schema needs manual action")
 
-var maintenancePlan = flag.String("maintenance-drain-plan", "", "正式 typed 排空 runtime 原件")
-var maintenanceDir = flag.String("maintenance-drain-dir", "", "私有排空原件目录")
-var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "runtime 原文件 SHA256")
-var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "同一 boot 接收排空请求的私有目录")
+var maintenancePlan = flag.String("maintenance-drain-plan", "", "path to the formal typed maintenance drain runtime manifest")
+var maintenanceDir = flag.String("maintenance-drain-dir", "", "private directory holding the drain originals")
+var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "SHA256 of the runtime manifest file")
+var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "private directory where this boot receives drain requests")
 
 func main() {
-	file := flag.String("f", "etc/mail.yaml", "配置文件")
-	migrate := flag.Bool("migrate", false, "仅按proto迁移领域库")
-	version := flag.Bool("version", false, "打印版本")
-	validateTablesDir := flag.String("validate-tables", "", "仅校验配置表目录(manifest + 解析)后退出")
+	file := flag.String("f", "etc/mail.yaml", "the config file")
+	migrate := flag.Bool("migrate", false, "run schemamigrate.Up on mmorpg_mail and exit (0 ok / 1 error / 3 lock busy / 4 manual)")
+	version := flag.Bool("version", false, "print version and exit")
+	validateTablesDir := flag.String("validate-tables", "", "only validate the config table directory (manifest + parsing), then exit")
 	flag.Parse()
 	fmt.Println(buildinfo.StartupLine("mail"))
 	if *version {
@@ -229,17 +230,20 @@ func run(c config, migrate bool) (runErr error) {
 			runErr = errors.Join(runErr, db.Close())
 		}
 	}()
-	options := schemamigrate.Options{Database: data.DatabaseName, Tables: data.Tables(), Logf: logx.Infof}
+	// 热表在 TiDB 上按玩家哈希分区(data/table_placement.go):建表带分区子句,已有的表布局不符就是需人工(退出码 4)。
+	options := schemamigrate.Options{Database: data.DatabaseName, Tables: data.Tables(), HashPartitions: data.HashPartitions(), Logf: logx.Infof}
 	var report schemamigrate.Report
 	if migrate {
-		report, err = schemamigrate.Up(ctx, db, options)
-		// 闸门和角色护栏副本跟着逻辑库走:本库自带一份。
-		if err == nil {
-			err = authoritysql.EnsureCatalogSchema(ctx, db, data.DatabaseName)
-		}
-		if err == nil {
-			err = rolefence.EnsureSchema(ctx, db)
-		}
+		// 闸门和角色护栏副本跟着逻辑库走:本库自带一份。业务表有需人工项时停在那一步(UpThen),退出码 4 不被后面的步骤报错盖成 1。
+		report, err = schemamigrate.UpThen(ctx, db, options, func() error {
+			if err := data.KeepPartitionsApart(ctx, db); err != nil {
+				return err
+			}
+			if err := authoritysql.EnsureCatalogSchema(ctx, db, data.DatabaseName); err != nil {
+				return err
+			}
+			return rolefence.EnsureSchema(ctx, db)
+		})
 	} else {
 		// 常驻只读查表整体限时并接退出信号:Plan 只读,中途取消没有副作用;库或网络卡住时报错退出交给编排重启。
 		schemaCtx, schemaCancel := context.WithTimeout(ctx, startupSchemaCheckTimeout)
@@ -321,6 +325,12 @@ func run(c config, migrate bool) (runErr error) {
 	if err := repo.ConfigureLimits(c.Mail); err != nil {
 		return err
 	}
+	// 上面的 Plan 已经核过分区布局与声明一致;MySQL 档不分区,后台扫描不能带 PARTITION 子句。
+	backend, err := authoritysql.ParseBackend(c.Backend)
+	if err != nil {
+		return err
+	}
+	repo.ConfigureHashPartitions(backend == authoritysql.BackendTiDB)
 	metrics.Register()
 	// 连接池指标 mmorpg_sql_pool_*{sql_client="mail",pool="primary"}:只有邮件库这一个池,抓取时现取 DBStats。
 	sqlpoolstats.Register("mail", []string{sqlpoolstats.PrimaryPool}, sqlpoolstats.Single(sqlpoolstats.PrimaryPool, db))
@@ -356,7 +366,7 @@ func run(c config, migrate bool) (runErr error) {
 	// 在线域原账号只认 gate 签名原件(domainhost 装配的验签拦截器),不读 login Redis,所以这里不装配登录态连接。
 	handler := server.New(repo, auth, &notify.Notifier{Redis: playerRedis, Publisher: &relayPublisher{gate: relay, writer: writer}})
 	handler.ConfigureDualControl(c.ApprovalRequiredCallers, c.AdminAllowUnapproved)
-	etcd, err := clientv3.New(clientv3.Config{Endpoints: c.Etcd.Hosts, DialTimeout: 3 * time.Second})
+	etcd, err := clientv3.New(etcdwatch.WithFailover(clientv3.Config{Endpoints: c.Etcd.Hosts, DialTimeout: 3 * time.Second}))
 	if err != nil {
 		return err
 	}

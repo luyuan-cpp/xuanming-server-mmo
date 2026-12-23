@@ -247,6 +247,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetTable final : public ::google::p
     kTransferPolicyFieldNumber = 17,
     kExclusiveGiftSlotsFieldNumber = 18,
     kFixedInitialAptitudeFieldNumber = 19,
+    kAutoPlanIdFieldNumber = 20,
   };
   // repeated uint32 aptitude_min = 11;
   [[nodiscard]] int aptitude_min_size()
@@ -478,11 +479,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetTable final : public ::google::p
   void _internal_set_fixed_initial_aptitude(bool value);
 
   public:
+  // uint32 auto_plan_id = 20;
+  void clear_auto_plan_id() ;
+  [[nodiscard]] ::uint32_t auto_plan_id() const;
+  void set_auto_plan_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_auto_plan_id() const;
+  void _internal_set_auto_plan_id(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:PetTable)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 19,
+      ::google::protobuf::internal::TcParseTable<5, 20,
                           0, 41,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -533,6 +544,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetTable final : public ::google::p
     ::uint32_t transfer_policy_;
     ::uint32_t exclusive_gift_slots_;
     bool fixed_initial_aptitude_;
+    ::uint32_t auto_plan_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -1382,6 +1394,30 @@ inline bool PetTable::_internal_fixed_initial_aptitude() const {
 inline void PetTable::_internal_set_fixed_initial_aptitude(bool value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.fixed_initial_aptitude_ = value;
+}
+
+// uint32 auto_plan_id = 20;
+inline void PetTable::clear_auto_plan_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.auto_plan_id_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
+}
+inline ::uint32_t PetTable::auto_plan_id() const {
+  // @@protoc_insertion_point(field_get:PetTable.auto_plan_id)
+  return _internal_auto_plan_id();
+}
+inline void PetTable::set_auto_plan_id(::uint32_t value) {
+  _internal_set_auto_plan_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
+  // @@protoc_insertion_point(field_set:PetTable.auto_plan_id)
+}
+inline ::uint32_t PetTable::_internal_auto_plan_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.auto_plan_id_;
+}
+inline void PetTable::_internal_set_auto_plan_id(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.auto_plan_id_ = value;
 }
 
 // -------------------------------------------------------------------

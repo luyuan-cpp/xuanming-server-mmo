@@ -3,6 +3,7 @@ package logic
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -20,13 +21,7 @@ type fakeTournamentStageStore struct {
 	season     *matchpb.TournamentSeasonView
 	advanceErr error
 	stuck      bool // true = 推进调用成功返回却不动(模拟权威层条件对不上)
-	liveGames  int  // 淘汰赛正在打或在局间换阵的对局数
-	liveErr    error
 	advancedAt []uint64
-}
-
-func (f *fakeTournamentStageStore) CountLiveTournamentKnockoutGames(context.Context, uint32) (int, error) {
-	return f.liveGames, f.liveErr
 }
 
 func (f *fakeTournamentStageStore) LoadTournamentOverview(context.Context, uint64, bool) (*matchpb.GetTournamentOverviewResponse, error) {
@@ -135,31 +130,19 @@ func TestGmAdvanceTournamentStageReportsAdvanceFailures(t *testing.T) {
 	require.Equal(t, matchpb.TournamentStage_TOURNAMENT_STAGE_KNOCKOUT, resp.GetSeason().GetStage())
 }
 
-// 淘汰赛还有对局在打或在局间换阵:不拨钟,回「对局未就绪」和现状;读不到对局数回内部错误。别的阶段不问对局数。
-func TestGmAdvanceTournamentStageWaitsForLiveKnockoutGames(t *testing.T) {
-	in := &matchpb.GmAdvanceTournamentStageRequest{SeasonId: 6, ExpectedStage: matchpb.TournamentStage_TOURNAMENT_STAGE_KNOCKOUT}
+// 还有对局已就绪或在打:权威层在切阶段的事务里拒绝,这里回「对局未就绪」和现状;海选、淘汰赛一样。落定以后再推照常走一步。
+func TestGmAdvanceTournamentStageWaitsForGamesInFlight(t *testing.T) {
+	for _, stage := range []matchpb.TournamentStage{matchpb.TournamentStage_TOURNAMENT_STAGE_QUALIFIER, matchpb.TournamentStage_TOURNAMENT_STAGE_KNOCKOUT} {
+		in := &matchpb.GmAdvanceTournamentStageRequest{SeasonId: 6, ExpectedStage: stage}
+		store := &fakeTournamentStageStore{season: gmTestSeason(6, stage), advanceErr: fmt.Errorf("advance: %w", authority.ErrTournamentGamesInFlight)}
+		resp := advanceTournamentStageByGm(context.Background(), store, noTournamentIDs, 7, in)
+		require.Equal(t, constants.ErrTournamentMatchNotReady, resp.GetErrorMessage().GetId(), "%s", stage)
+		require.Equal(t, stage, resp.GetSeason().GetStage())
 
-	store := &fakeTournamentStageStore{season: gmTestSeason(6, matchpb.TournamentStage_TOURNAMENT_STAGE_KNOCKOUT), liveGames: 1}
-	resp := advanceTournamentStageByGm(context.Background(), store, noTournamentIDs, 7, in)
-	require.Equal(t, constants.ErrTournamentMatchNotReady, resp.GetErrorMessage().GetId())
-	require.Equal(t, matchpb.TournamentStage_TOURNAMENT_STAGE_KNOCKOUT, resp.GetSeason().GetStage())
-	require.Empty(t, store.advancedAt)
-
-	store.liveGames, store.liveErr = 0, errors.New("tidb unavailable")
-	resp = advanceTournamentStageByGm(context.Background(), store, noTournamentIDs, 7, in)
-	require.Equal(t, constants.ErrInternal, resp.GetErrorMessage().GetId())
-	require.Empty(t, store.advancedAt)
-
-	store.liveErr = nil
-	resp = advanceTournamentStageByGm(context.Background(), store, noTournamentIDs, 7, in)
-	require.Zero(t, resp.GetErrorMessage().GetId())
-	require.Equal(t, matchpb.TournamentStage_TOURNAMENT_STAGE_SETTLED, resp.GetSeason().GetStage())
-	require.Equal(t, []uint64{3_000}, store.advancedAt)
-
-	// 别的阶段有在打的对局也照推(海选截止时还在打的海选对局,结果照常记进海选战绩,与实时推进一致)。
-	qualifier := &fakeTournamentStageStore{season: gmTestSeason(6, matchpb.TournamentStage_TOURNAMENT_STAGE_QUALIFIER), liveGames: 3}
-	resp = advanceTournamentStageByGm(context.Background(), qualifier, noTournamentIDs, 7,
-		&matchpb.GmAdvanceTournamentStageRequest{SeasonId: 6, ExpectedStage: matchpb.TournamentStage_TOURNAMENT_STAGE_QUALIFIER})
-	require.Zero(t, resp.GetErrorMessage().GetId())
-	require.Equal(t, matchpb.TournamentStage_TOURNAMENT_STAGE_KNOCKOUT, resp.GetSeason().GetStage())
+		store.advanceErr = nil
+		resp = advanceTournamentStageByGm(context.Background(), store, noTournamentIDs, 7, in)
+		require.Zero(t, resp.GetErrorMessage().GetId(), "%s", stage)
+		require.NotEqual(t, stage, resp.GetSeason().GetStage())
+		require.Len(t, store.advancedAt, 2, "第一次被拒也调用了推进,拒绝发生在权威层")
+	}
 }

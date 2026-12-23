@@ -335,6 +335,14 @@ struct FCfgSkillRow : public FTableRowBase
 	UPROPERTY(BlueprintReadOnly, Category = "Config|Skill")
 	int32 clone_pool_mask = 0;
 
+	/** 对人战伤害百分比（docs/planning/balance-round4-rules-20261221.md）：只在对人战（非打怪）乘到本技能的直接伤害与按属性折算的持续伤害上； 0 = 不调整（按 100%），其余按百分比结算，如 70 = 七成、200 = 两倍。打怪、首领与野怪的数值不受影响。 */
+	UPROPERTY(BlueprintReadOnly, Category = "Config|Skill")
+	int32 pvp_damage_pct = 0;
+
+	/** 宝宝施放时的对人战效果数值百分比(docs/planning/balance-round4-rules-20261221.md):人宠共用的原型可以按各自目标规则配不同参数, 宝宝辅助只作用单体(技能规划第 19 条),对人战里每目标数值可以高于人物版。只在对人战乘到宝宝施放本技能时按配置数值结算的 治疗、护盾、持续伤害、回蓝等效果上,直接伤害不在内;0 = 不调整(按 100%),如 300 = 三倍。人物施放、打怪与首领都不受影响。 */
+	UPROPERTY(BlueprintReadOnly, Category = "Config|Skill")
+	int32 pet_pvp_value_pct = 0;
+
 	UPROPERTY(BlueprintReadOnly, Category = "Config|Skill")
 	TArray<FCfgSkillRequiredItem> required_item;
 

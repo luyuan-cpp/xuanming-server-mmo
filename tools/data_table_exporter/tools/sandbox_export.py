@@ -225,14 +225,15 @@ def compare(sandbox_gen: Path, repo_gen: Path, limit: int = 30) -> int:
 # ---------------------------------------------------------------------------
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="沙盒导表 + 产物对拍(对仓库只读)")
+    ap = argparse.ArgumentParser(
+        description="Export the tables into a sandbox and compare the outputs (read-only for the repository).")
     ap.add_argument("--out", required=True,
-                    help="沙盒目录。相对路径按当前工作目录解析")
-    ap.add_argument("--compare", action="store_true", help="跑完后与仓内 generated/ 比对")
+                    help="sandbox directory; a relative path is resolved against the current working directory")
+    ap.add_argument("--compare", action="store_true", help="after the run, compare with generated/ in the repository")
     ap.add_argument("--against", default=None,
-                    help="改为与另一个沙盒目录比对(给出该目录,不是它下面的 generated/)")
-    ap.add_argument("--protoc", default=None, help="protoc 路径,缺省用仓内自带的那个")
-    ap.add_argument("--skip-run", action="store_true", help="不跑导表,只比对已有产物")
+                    help="compare with another sandbox directory instead (give that directory, not the generated/ under it)")
+    ap.add_argument("--protoc", default=None, help="path to protoc; defaults to the one bundled in the repository")
+    ap.add_argument("--skip-run", action="store_true", help="do not export; only compare the existing outputs")
     args = ap.parse_args(argv)
 
     out_dir = Path(args.out).resolve()

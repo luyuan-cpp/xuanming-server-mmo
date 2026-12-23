@@ -115,7 +115,11 @@ type FriendRequestRecord struct {
 	UpdatedMs uint64 `protobuf:"varint,5,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
 	// 唯一号源 data_service 的 friend_request 号段。历史 pending=0 由服务在同一容量守卫内
 	// 按需补号；补号保留请求时刻，已有非零代次不轮换。0 永远不能被客户端接受或拒绝。
-	RequestId     uint64 `protobuf:"varint,6,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	RequestId uint64 `protobuf:"varint,6,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	// 后台分工片号 = from_player_id % 64(workshard.Shards)。只由 AddFriendRequest 的 upsert 在插入时写,一行的发起方不变,
+	// 所以之后不再改;只给清理的索引打头。清理只读自己负责的片,这一列写错的行会归到别的片去清,不会删错
+	// (逐行删仍按主键点锁并复核终态与截止点)。
+	WorkShard     uint32 `protobuf:"varint,7,opt,name=work_shard,json=workShard,proto3" json:"work_shard,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -188,6 +192,13 @@ func (x *FriendRequestRecord) GetUpdatedMs() uint64 {
 func (x *FriendRequestRecord) GetRequestId() uint64 {
 	if x != nil {
 		return x.RequestId
+	}
+	return 0
+}
+
+func (x *FriendRequestRecord) GetWorkShard() uint32 {
+	if x != nil {
+		return x.WorkShard
 	}
 	return 0
 }
@@ -338,7 +349,7 @@ const file_proto_friend_friend_table_proto_rawDesc = "" +
 	"\x10FriendEdgeRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12(\n" +
 	"\x10friend_player_id\x18\x02 \x01(\x04R\x0efriendPlayerId\x12\x19\n" +
-	"\bsince_ms\x18\x03 \x01(\x04R\asinceMs:?\x8a\x92\xf4\x01\x06friend\x92\x92\xf4\x01\x1aplayer_id,friend_player_idڒ\xf4\x01\x10friend_player_id\"\xc5\x02\n" +
+	"\bsince_ms\x18\x03 \x01(\x04R\asinceMs:?\x8a\x92\xf4\x01\x06friend\x92\x92\xf4\x01\x1aplayer_id,friend_player_idڒ\xf4\x01\x10friend_player_id\"\xef\x02\n" +
 	"\x13FriendRequestRecord\x12$\n" +
 	"\x0efrom_player_id\x18\x01 \x01(\x04R\ffromPlayerId\x12 \n" +
 	"\fto_player_id\x18\x02 \x01(\x04R\n" +
@@ -348,7 +359,9 @@ const file_proto_friend_friend_table_proto_rawDesc = "" +
 	"\n" +
 	"updated_ms\x18\x05 \x01(\x04R\tupdatedMs\x12\x1d\n" +
 	"\n" +
-	"request_id\x18\x06 \x01(\x04R\trequestId:h\x8a\x92\xf4\x01\x0efriend_request\x92\x92\xf4\x01\x1bfrom_player_id,to_player_idڒ\xf4\x010to_player_id,status;status,updated_ms;request_id\"\xb5\x01\n" +
+	"request_id\x18\x06 \x01(\x04R\trequestId\x12\x1d\n" +
+	"\n" +
+	"work_shard\x18\a \x01(\rR\tworkShard:s\x8a\x92\xf4\x01\x0efriend_request\x92\x92\xf4\x01\x1bfrom_player_id,to_player_idڒ\xf4\x01;to_player_id,status;work_shard,status,updated_ms;request_id\"\xb5\x01\n" +
 	"\x14FriendCapacityRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12!\n" +
 	"\ffriend_count\x18\x02 \x01(\rR\vfriendCount\x12\x1d\n" +

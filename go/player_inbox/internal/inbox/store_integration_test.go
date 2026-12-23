@@ -326,6 +326,7 @@ func openIntegration(t *testing.T) *itEnv {
 	for _, stmt := range []string{
 		"DROP TABLE IF EXISTS role_fence",
 		"DROP TABLE IF EXISTS player_inbox_gift_refund",
+		"DROP TABLE IF EXISTS player_inbox_gift_ledger",
 		"DROP TABLE IF EXISTS player_inbox_audit",
 		"DROP TABLE IF EXISTS player_inbox_item",
 		"DROP TABLE IF EXISTS player_inbox_stream",
@@ -1508,6 +1509,11 @@ func TestIntegrationScanGauges(t *testing.T) {
 	edge.NotifyOverdueBeforeMs = testNowMs + 2_999
 	if g, err := e.store.ScanGauges(itCtx(t), now, edge); err != nil || g.NotifyBacklog != 0 {
 		t.Fatalf("截止早于流行最后一次写入时不算积压: %+v %v", g, err)
+	}
+	// 每条语句各有上限:A 的两条 PENDING 只数到搁得最久的那条(没投递过的第二条),告警口径另读,照样看得到第一条。
+	sc, err := e.store.scanShardGauges(itCtx(t), RowShard(pa), cut, 1)
+	if err != nil || sc.openItems != 1 || sc.deliveredUnacked != 1 || sc.maxDeliveryCount != 2 {
+		t.Fatalf("上限为 1 时的分片读数 = %+v %v", sc, err)
 	}
 }
 

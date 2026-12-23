@@ -60,6 +60,8 @@ type Store struct {
 	rankedNameLookup RankedNameLookup
 	// featuredCache 为全服论剑「问道名局」Top 5 热门流派提供 5 秒单飞进程内缓存，防止大厅并发读打爆 TiDB。
 	featuredCache rankedFeaturedCache
+	// tournamentTallies 是群仙问道赛总览与积分榜上助威数、预测人数、已报名队数的副本内一秒缓存(见 tournament_scale.go)。
+	tournamentTallies tournamentTallyCache
 }
 
 // BindRankedNameLookup 在启动时注入论剑榜首昵称解析器；之后只读。
@@ -721,6 +723,9 @@ func (s *Store) claimTx(ctx context.Context, tx *sql.Tx, f *pb.MatchFormationRec
 			return e
 		}
 	}
+	if f.RankedSeasonId != 0 {
+		return trackRankedFormationTx(ctx, tx, f.BattleId, f.RankedSeasonId) // 放在最后:成局闸只占到提交(ranked_rollover.go)
+	}
 	return nil
 }
 
@@ -955,6 +960,8 @@ func scanFormation(s scanner) (*pb.MatchFormationRecord, error) {
 
 // retry_at_ms 同时是工作租约的代次和截止时间，只有当前代次才能提交状态。
 // 租约不续期：所有备战/建房准入期限不超过本代次；失联后须到期才能恢复。
+// 开打成功（state 4）之后不再有租约，这一列改记到期终局恢复下次访问这一局的时刻：finish 排在权威截止加宽限，等证据时再往后排，
+// COMPLETE 落库后是 terminalOutcomeNoRetryMs。沿 (state,retry_at_ms) 的扫描因此只读得到此刻该办的局。
 var ErrWorkLease = errors.New("formation work lease expired or held by another replica")
 
 const WorkLeaseMs uint64 = 120000
@@ -977,10 +984,38 @@ func awaitsExpiredOutcome(f *pb.MatchFormationRecord, nowMs uint64) bool {
 
 const expiredOutcomeSQL = "(LENGTH(create_request)>0 AND deadline_ms>0 AND deadline_ms<=CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 AS UNSIGNED))"
 
-// expiredInFlightSQL 圈出「已过权威截止加终局宽限、仍在途(state 2/3/4)、带持久 Create 原件、COMPLETE 调度字段尚未退休」的成局
-// (表别名 f),按顺序绑定两个参数:terminalOutcomeNoRetryMs、TiDB 时刻减 terminalOutcomeGraceMs。人工处置的列表
+// expiredInFlightSQL 圈出「已过权威截止加终局宽限、仍在途(state 2/3/4)、带持久 Create 原件、排期已到」的成局
+// (表别名 f),按顺序绑定两个参数:TiDB 时刻、TiDB 时刻减 terminalOutcomeGraceMs。人工处置的列表
 // (ListStrandedFormations)与巡检计数(CountStrandedExpiredFormations)共用这一条,两边口径一致(2026-11-06)。
-const expiredInFlightSQL = "f.state IN(2,3,4) AND f.retry_at_ms<? AND f.deadline_ms>0 AND f.deadline_ms<=? AND LENGTH(f.create_request)>0"
+// 排期已到(retry_at_ms 不晚于此刻,2026-12-18)让索引 (state,retry_at_ms) 只读此刻该办的局。原先的条件是「COMPLETE 还没退休」
+// (retry_at_ms < terminalOutcomeNoRetryMs),每次都要读过全部在打的局、再逐行回表看截止。还在打的局排在截止加宽限
+// (Store.finish),两个条件一起把它们挡在索引范围之外。已过截止加宽限、排期却没到的只有两种,都不是此刻要人处置的:
+// 工作租约没到期(至多再过一个 WorkLeaseMs),自动路径正等下次取证(至多 deadlineHeldPatienceMs)。
+const expiredInFlightSQL = "f.state IN(2,3,4) AND f.retry_at_ms<=? AND f.deadline_ms>0 AND f.deadline_ms<=? AND LENGTH(f.create_request)>0"
+
+// dueFormationAuditRows 是巡检的两个计数(CountStrandedExpiredFormations、CountOverdueDeadlineAborts)每个状态最多看的局数。
+// 排期已到的局平时接近 0,恢复停过一阵之后会积到几十万:每个副本每分钟都读完它们的话,读数自己先超时,还和恢复抢同一个库。
+const dueFormationAuditRows = 1000
+
+// dueFormationIDs 取排期已到的在途成局里最早到期的一批,每个状态至多 dueFormationAuditRows 局。只读索引 (state,retry_at_ms),不回表。
+func (s *Store) dueFormationIDs(ctx context.Context, stamp uint64) ([]uint64, error) {
+	const head = "(SELECT battle_id FROM match_formation WHERE state=? AND retry_at_ms<=? ORDER BY retry_at_ms LIMIT ?)"
+	rows, err := s.DB.QueryContext(ctx, head+" UNION ALL "+head+" UNION ALL "+head,
+		2, stamp, dueFormationAuditRows, 3, stamp, dueFormationAuditRows, 4, stamp, dueFormationAuditRows)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var ids []uint64
+	for rows.Next() {
+		var id uint64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	return ids, rows.Err()
+}
 
 // CountStrandedExpiredFormations 数过了截止、到期终局恢复却裁决不了的成局（2026-10-22 评审补，social-match-battle#0）：
 // expiredInFlightSQL 圈出的成局里，不满足到期恢复候选形状 recoverableOutcomeShapeSQL 的（终局协议不是 1、能力证据缺失、
@@ -988,7 +1023,9 @@ const expiredInFlightSQL = "f.state IN(2,3,4) AND f.retry_at_ms<? AND f.deadline
 // 它们领不到租约、不进 Pending、也不会被到期恢复选中，票据静默停在 state 2/3/4，所以由巡检单独报数。
 // 2026-11-06 与人工处置列表对齐口径：补上 state 4（已开局的同类局同样没有出口）与非 v1 成局（原先 expiredOutcomeSQL 只认 v1，
 // 它们根本不在计数里）；截止加终局宽限之后才算（与列表、到期恢复同一分界），COMPLETE 已退休的不算。
-// 只读，只给报数用，不参与任何释放判定；处置见 cross-zone-matchmaking.md §13.3。
+// 2026-12-18 起只数排期已到的（见 expiredInFlightSQL）：工作租约还没到期的局等租约到期才数进来，至多晚一个 WorkLeaseMs。
+// 只读，只给报数用，不参与任何释放判定；处置见 cross-zone-matchmaking.md §13.3。只看 dueFormationIDs 取出的那一批（2026-12-22）：
+// 这类局没人改它们的排期，一直排在最前面；积压超过一批时这个数是下界。
 // 形状合格但 Create 正文与成局字段对不上（original_mismatch）的一类 SQL 判不出，不计入：到期恢复每次访问时计
 // global_flow_total{stage="recover",outcome="original_mismatch"}，列表里单列一类。
 func (s *Store) CountStrandedExpiredFormations(ctx context.Context) (uint64, error) {
@@ -999,8 +1036,13 @@ func (s *Store) CountStrandedExpiredFormations(ctx context.Context) (uint64, err
 	if stamp < terminalOutcomeGraceMs {
 		return 0, nil
 	}
+	ids, err := s.dueFormationIDs(ctx, stamp)
+	if err != nil || len(ids) == 0 {
+		return 0, err
+	}
 	var stranded uint64
-	err = s.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM match_formation f WHERE "+expiredInFlightSQL+" AND NOT ("+recoverableOutcomeShapeSQL+")", terminalOutcomeNoRetryMs, stamp-terminalOutcomeGraceMs).Scan(&stranded)
+	err = s.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM match_formation f WHERE "+expiredInFlightSQL+" AND NOT ("+recoverableOutcomeShapeSQL+") AND f.battle_id IN("+sqlPlaceholders(len(ids))+")",
+		uint64Args([]any{stamp, stamp - terminalOutcomeGraceMs}, ids)...).Scan(&stranded)
 	return stranded, err
 }
 
@@ -1259,15 +1301,19 @@ func (s *Store) finish(ctx context.Context, work *pb.MatchFormationRecord, succe
 	if e != nil {
 		return e
 	}
-	state, ticketState := uint32(5), uint32(4)
+	state, ticketState, retryAt := uint32(5), uint32(4), f.RetryAtMs
 	if success {
 		state = 4
 		ticketState = 3
+		// 开打成功:权威截止加宽限之前这一局没有终局可恢复,把到期恢复下次访问它的时刻直接排到那时(2026-12-18)。
+		// 原先留着工作租约的值,两分钟内就过期,此后到期恢复的每一页、每分钟的两条巡检都要沿 (state,retry_at_ms) 读过全部在打的局。
+		// 租约到此为止:state 4 不再发租约(AcquireWork),持租者之后的提交也被 checkWork 按 state 拒掉。
+		retryAt = saturatingAddMs(f.DeadlineMs, terminalOutcomeGraceMs)
 	}
 	if !success && f.RequeueOnFailure {
 		ticketState = 1
 	}
-	if _, e = tx.ExecContext(ctx, "UPDATE match_formation SET state=? WHERE battle_id=?", state, id); e != nil {
+	if _, e = tx.ExecContext(ctx, "UPDATE match_formation SET state=?,retry_at_ms=? WHERE battle_id=?", state, retryAt, id); e != nil {
 		return e
 	}
 	culprit := make(map[uint64]bool, len(culprits))
@@ -1287,6 +1333,15 @@ func (s *Store) finish(ctx context.Context, work *pb.MatchFormationRecord, succe
 			}
 		}
 		if _, e = tx.ExecContext(ctx, "UPDATE match_authority_ticket SET state=?,formation_id=?,selected_region=?,not_before_ms=? WHERE player_id=? AND ticket=? AND formation_id=?", memberState, formationID, region, notBefore, m.PlayerId, m.Ticket, id); e != nil {
+			return e
+		}
+	}
+	if !success {
+		// 群仙问道赛这一局发房前失败:对局在同一事务里退回可重开的状态,确定缺席的一方撤掉就绪(tournament_launch.go)。
+		if e = s.releaseTournamentBattleTx(ctx, tx, f, tournamentLaunchFailed, culprits, n); e != nil {
+			return e
+		}
+		if e = settleRankedBattleTx(ctx, tx, id, f.RankedSeasonId, nil); e != nil {
 			return e
 		}
 	}

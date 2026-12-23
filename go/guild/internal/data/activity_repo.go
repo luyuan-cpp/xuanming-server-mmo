@@ -21,7 +21,8 @@ package data
 //
 //	G(guild_id) FOR UPDATE → M(G,p) 主键点锁(FORCE INDEX (PRIMARY))→ [Q(p, GUILD_CREDIT) 缺行则在事务内建]
 //	→ Q(p, GUILD_CREDIT) FOR UPDATE(有物品奖励时由 AllocateSeq 锁,否则 sqlLockSeqGuard)→ [插 O 新行]
-//	→ C(p, ACTIVITY, activity_id, 游戏日) 带上限 upsert → P(G, activity_id, 帮会期键) upsert → P 主键点锁读回
+//	→ C(p, ACTIVITY, activity_id, 游戏日) 带上限 upsert → P(G, activity_id, 帮会期键) upsert
+//	→ [这一期是新插的行:P 普通读同活动的旧期 → 主键升序逐行点删] → P 主键点锁读回
 //	→ 对本事务已持有行的再写:G.funds、P 的锁存 / 资金标记、M 的帮贡。
 //
 // 解散(guild_manage_repo.go 的 DisbandGuild 调 deleteGuildActivityProgress、deleteGuildTrialBattles):
@@ -35,7 +36,7 @@ package data
 //	→ Q(合格者, GUILD_CREDIT) 按 player_id 升序:缺行在事务内建、再 sqlLockSeqGuard 点锁 —— **碰 O 之前锁完全部 Q**
 //	→ [C 普通读:各人该游戏日已用次数,定得奖名单]
 //	→ O:得奖者升序逐人插新行(AllocateSeq 再锁的是已持有的 Q 行;未决已满者不插、记入待入队名单)
-//	→ C:得奖者升序带上限 upsert → P upsert → P 主键点锁读回
+//	→ C:得奖者升序带上限 upsert → P upsert(新插的行同样顺手清旧期)→ P 主键点锁读回
 //	→ 对本事务已持有行的再写:G.funds、P 的胜场计数、M 的帮贡
 //	→ T:缺行则插入终态行;有行则主键点锁 → 完整主键点改 → W:待入队名单升序插新行。
 //
@@ -64,6 +65,7 @@ package data
 //     聚簇主键的重复键检查只加**记录锁**(LOCK_X | LOCK_REC_NOT_GAP),不锁间隙、不跨到相邻行;本表除主键外没有任何
 //     二级索引(更没有二级唯一键,guild_db.proto),插新行也只在聚簇记录上留隐式锁 —— 别帮在相邻主键上插行时的插入意向锁
 //     不受影响。结论不变:落在 P 上的等待只可能单向(本事务此后只再写已持有的行、不再新取锁),不成环。
+//     开新一期时顺手删旧期(upsertActivityProgress)也只碰同一帮的 P 行,由同一条不变量挡住。
 //  6. P 之后对 G / M 的写都是本事务已持有行的再写,不是新的取锁位置;funds、帮贡两列不在任何二级索引里,
 //     两条 UPDATE 都是完整主键等值、新值由锁内读到的旧值在 Go 里算好(溢出在 Go 里判,不靠 SQL 的无符号减法)。
 //
@@ -112,6 +114,7 @@ import (
 
 	"shared/assetop"
 	tablepb "shared/generated/pb/table"
+	"shared/workshard"
 
 	"guild/internal/activity"
 )
@@ -170,7 +173,7 @@ const (
 )
 
 // 进度表 P 的语句。锁定 / 写语句一律完整主键 (guild_id, activity_id, period_key) 等值(§12.2 第 2 条);
-// 按 guild_id 前缀找行的只有两条普通读(视图读、解散候选读),不带锁定子句。
+// 按主键前缀找行的只有普通读(视图读、解散与清旧期的候选读),不带锁定子句。
 const (
 	// sqlUpsertLanternProgress:灯会给本档期进度 +1,行不存在就建成 1。不先"锁不存在的行再插"(01-storage §2.1 规则 3):
 	// 同一帮的 P 写者都已在 G 行锁上串行(文件头第 5 条),upsert 一条语句就够。
@@ -202,10 +205,18 @@ const (
 	sqlSelectActivityProgressKeysOfGuild = "SELECT activity_id, period_key FROM " + guildActivityProgressTable +
 		" WHERE guild_id = ? ORDER BY activity_id, period_key"
 
+	// sqlSelectExpiredActivityProgressKeys:清旧期的候选普通读(两个条件的理由见 deleteExpiredActivityProgress),随后同样逐行点删。
+	sqlSelectExpiredActivityProgressKeys = "SELECT activity_id, period_key FROM " + guildActivityProgressTable +
+		" WHERE guild_id = ? AND activity_id = ? AND period_key < ? AND updated_ms < ? ORDER BY period_key LIMIT ?"
+
 	// sqlDeleteActivityProgress:完整主键等值点删,不带复核条件(TiDB 走点写快路径,同 sqlDeleteApplication,不另加点锁)。
 	sqlDeleteActivityProgress = "DELETE FROM " + guildActivityProgressTable +
 		" WHERE guild_id = ? AND activity_id = ? AND period_key = ?"
 )
+
+// activityProgressCleanupRows 是开新一期时最多顺手清几行旧期。平时一次只到期一两行;
+// 封顶是为了旧行攒多时不拖长玩家这笔事务,剩下的下一期接着清。
+const activityProgressCleanupRows = 10
 
 // 视图读(06 §6.8 第 3 / 7 步)。counter_kind / stream / status / kind 一律绑生成常量,不写数字字面量(90 part2 §3 末行)。
 const (
@@ -450,8 +461,8 @@ func (r *ActivityRepo) participate(ctx context.Context, in ActivityTxInput, typ 
 		if typ == activity.TypeReunion {
 			progressUpsert = sqlEnsureReunionProgress
 		}
-		if _, err := tx.ExecContext(ctx, progressUpsert, in.GuildID, key.ActivityID, key.PeriodKey, in.NowMs, in.NowMs); err != nil {
-			return fmt.Errorf("upsert %s (%d,%d,%d): %w", guildActivityProgressTable, in.GuildID, key.ActivityID, key.PeriodKey, err)
+		if err := upsertActivityProgress(ctx, tx, progressUpsert, in.GuildID, key, in.NowMs); err != nil {
+			return err
 		}
 		progress, found, err := scanActivityProgress(tx.QueryRowContext(ctx, sqlLockActivityProgress,
 			in.GuildID, key.ActivityID, key.PeriodKey))
@@ -600,41 +611,76 @@ func scanActivityProgress(row *sql.Row) (activity.Progress, bool, error) {
 	return progress, true, nil
 }
 
+// upsertActivityProgress 写一期的进度行(query 是 sqlUpsertLanternProgress 或 sqlEnsureReunionProgress)。
+// 这一行是本次新插的(这一期的第一笔)时,顺手清同一活动的旧期:进度行只在开新一期时变多,清理挂在这里就够,
+// 不另开后台任务,也不用给 period_key 建二级索引。
+//
+// 前置:调用方已持有该帮 guild 行 FOR UPDATE。先锁当期、再删更早的期,同表内不是主键升序;
+// 同帮的 P 行没有第二个持锁者(文件头第 5 条),所以不会互等。
+func upsertActivityProgress(ctx context.Context, tx *sql.Tx, query string, guildID uint64, key ProgressKey, nowMs uint64) error {
+	result, err := tx.ExecContext(ctx, query, guildID, key.ActivityID, key.PeriodKey, nowMs, nowMs)
+	if err != nil {
+		return fmt.Errorf("upsert %s (%d,%d,%d): %w", guildActivityProgressTable, guildID, key.ActivityID, key.PeriodKey, err)
+	}
+	affected, err := result.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("upsert %s (%d,%d,%d): read rows affected: %w", guildActivityProgressTable, guildID, key.ActivityID, key.PeriodKey, err)
+	}
+	if affected != 1 { // 1 = 新插入;命中已有行是 2,值没变是 0(ClientFoundRows=false)
+		return nil
+	}
+	return deleteExpiredActivityProgress(ctx, tx, guildID, key, nowMs)
+}
+
+// deleteExpiredActivityProgress 清同一帮、同一活动里比 current 更早的旧期进度行,一次最多 activityProgressCleanupRows 行。
+//
+// 两个条件缺一不可:
+//   - 期键比 current 小。有档期的活动整个档期都用开始那天的键(activity.GuildPeriodKey),进行中的那一期键可能很老,
+//     单看日期会把它删掉,资金就会再发一次。
+//   - 已有 minCounterCleanupAge(8 天)没人写过。迟到的历练结算还会写开战那天的行,清早了当天的胜场从 0 重数、帮会资金多发。
+//     还能发奖的局(trialCounterPeriodWritable)开战那一整天都在 8 天之内,那天的行不会早于这个界限。
+func deleteExpiredActivityProgress(ctx context.Context, tx *sql.Tx, guildID uint64, current ProgressKey, nowMs uint64) error {
+	return deleteActivityProgressRows(ctx, tx, guildID, sqlSelectExpiredActivityProgressKeys,
+		guildID, current.ActivityID, current.PeriodKey, int64(nowMs)-minCounterCleanupAge.Milliseconds(), activityProgressCleanupRows)
+}
+
 // ── 解散(X-14) ───────────────────────────────────────────────
 
-// deleteGuildActivityProgress 删本帮全部活动进度行,由 DisbandGuild 在提前截止之后、删 guild 行之前调用。
+// deleteGuildActivityProgress 删本帮全部活动进度行,由 disbandLockedGuild 在提前截止之后、删 guild 行之前调用
+// (前台解散与删角收尾的单人帮解散共用)。
 //
-// 前置:调用方已持有该帮 guild 行 FOR UPDATE,且锁序更靠前的表(S / M / A / O)都已做完 —— 本函数之后只剩删 guild 行。
+// 前置:调用方已持有该帮 guild 行 FOR UPDATE,且锁序更靠前的表(S / M / A / O)都已做完。
 //
-// 普通读候选 → 主键升序逐行点删(§12.2 第 2 条),不写 `DELETE … WHERE guild_id = ?`:前缀范围删的锁集随执行计划变
-// (MySQL 走 PRIMARY 前缀还是全扫、TiDB 语句末尾并行锁哪些 key),逐行完整主键等值删的锁集只由这里的循环决定。
 // 候选集完整:P 行的插入者(点灯 / 团圆,B6b 的历练结算)都先锁同一帮的 guild 行,解散持有它直到提交;
-// RC 下候选读发生在拿到 guild 行锁之后,看得见此前已提交的全部行。同一把锁下没人能并发删它们,
-// 点删影响 0 行不会发生;真出现也只说明行已不在,不作错误。
-// 行数量级(**未经测量,是已登记的风险**):v1 不清理旧期(06 §6.14),本帮的进度行只增不减 —— 常开开发行按游戏日各一行,
-// 正式档期每届一行,B6b 的历练进度按游戏日各一行(正式环境也逐日增长),每帮每天至多 3 行,所以解散要删的行数随帮会
-// 存在的天数线性增长(上限约每年千行量级),每行一次候选读项加一条点删往返。同一个 txBudgetDisband(guild_manage_repo.go)
-// 还要容纳全员 S / M 的点锁与点删、申请删除、提前截止,"远在预算之内"在不清理旧期时没有依据。
-// 上线前要在真库回归里测"满员帮 + N 天进度行"(N 至少取预期的最长帮会寿命)的解散 p99,再定预算或提前做 v1.1 旧期清理
-// (按 period_key 删已不可能再被写的旧期,需给本表补 period_key 索引,见 guild_db.proto 本表注释)。
-// 超预算的后果是解散整事务回滚、玩家看到"繁忙请重试"且重试也一样 —— 不丢数据,但帮会解散不掉。
+// RC 下候选读发生在拿到 guild 行锁之后,看得见此前已提交的全部行。
+//
+// 行数有上界,与帮会存在的天数无关:旧期在开新一期时已清掉(upsertActivityProgress),每个活动至多留十来行。
+// 所以逐行删得完,不会超出前台解散的 txBudgetDisband 或删角收尾一轮的 2 秒。
 func deleteGuildActivityProgress(ctx context.Context, tx *sql.Tx, guildID uint64) error {
-	keys, err := readActivityProgressKeys(ctx, tx, guildID)
+	return deleteActivityProgressRows(ctx, tx, guildID, sqlSelectActivityProgressKeysOfGuild, guildID)
+}
+
+// deleteActivityProgressRows 普通读出 query 选中的进度行,再按主键升序逐行点删(§12.2 第 2 条)。
+// 不写 `DELETE … WHERE guild_id = ?`:前缀范围删的锁集随执行计划变(MySQL 走 PRIMARY 前缀还是全扫、TiDB 语句末尾并行锁
+// 哪些 key),逐行完整主键等值删的锁集只由这里的循环决定。调用方持有该帮 guild 行锁,没人能并发删这些行;
+// 点删影响 0 行真出现也只说明行已不在,不作错误。
+func deleteActivityProgressRows(ctx context.Context, tx *sql.Tx, guildID uint64, query string, args ...any) error {
+	keys, err := readActivityProgressKeys(ctx, tx, guildID, query, args...)
 	if err != nil {
 		return err
 	}
 	for _, key := range keys {
 		if _, err := tx.ExecContext(ctx, sqlDeleteActivityProgress, guildID, key.ActivityID, key.PeriodKey); err != nil {
-			return fmt.Errorf("delete %s (%d,%d,%d) of disbanded guild: %w", guildActivityProgressTable, guildID, key.ActivityID, key.PeriodKey, err)
+			return fmt.Errorf("delete %s (%d,%d,%d): %w", guildActivityProgressTable, guildID, key.ActivityID, key.PeriodKey, err)
 		}
 	}
 	return nil
 }
 
-// readActivityProgressKeys 普通读本帮全部进度行的主键尾 (activity_id, period_key),按主键升序,读完即关游标
-// (同一个 *sql.Tx 只有一条连接,游标没关就发下一条语句会被驱动拒绝)。
-func readActivityProgressKeys(ctx context.Context, tx *sql.Tx, guildID uint64) ([]ProgressKey, error) {
-	rows, err := tx.QueryContext(ctx, sqlSelectActivityProgressKeysOfGuild, guildID)
+// readActivityProgressKeys 普通读出 query 选中的进度行的主键尾 (activity_id, period_key),按主键升序,读完即关游标
+// (同一个 *sql.Tx 只有一条连接,游标没关就发下一条语句会被驱动拒绝)。guildID 只进错误信息。
+func readActivityProgressKeys(ctx context.Context, tx *sql.Tx, guildID uint64, query string, args ...any) ([]ProgressKey, error) {
+	rows, err := tx.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("read %s keys of guild %d: %w", guildActivityProgressTable, guildID, err)
 	}
@@ -890,24 +936,26 @@ const (
 
 	// sqlInsertTrialBattle:普通 INSERT,不是 upsert。同帮的插入者都在 G 上串行、且先用普通读确认过缺行;
 	// 撞键(1062)只可能来自带着别的 guild_id 的事件抢先插了同一 battle_id,那要报出来,不能被 ON DUPLICATE 吞掉。
-	sqlInsertTrialBattle = "INSERT INTO " + guildTrialBattleTable + " (" + trialBattleColumns + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+	// 列清单之后多写一列片号(workShardColumn);它只写不读,所以不在 trialBattleColumns 里。
+	sqlInsertTrialBattle = "INSERT INTO " + guildTrialBattleTable + " (" + trialBattleColumns + ", " + workShardColumn + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
 
 	// sqlSetTrialBattleState:状态迁移(→ SETTLED / → EXPIRED)。state 在 idx_0 / idx_1 里,取锁顺序是"聚簇记录 → 两条二级项";
 	// 没有任何语句经这两条二级索引加锁(按它们找行的都是普通读)。每次迁移 state 必变,RowsAffected 恒为 1。
 	sqlSetTrialBattleState = "UPDATE " + guildTrialBattleTable +
 		" SET state = ?, settle_result = ?, rewarded_count = ?, settled_ms = ? WHERE battle_id = ?"
 
-	// sqlSelectOverdueTrialBattles:巡检候选(普通读,走 idx_1 (state, created_ms))。
-	sqlSelectOverdueTrialBattles = "SELECT battle_id, guild_id, created_ms FROM " + guildTrialBattleTable +
-		" WHERE state = ? AND created_ms < ? ORDER BY created_ms, battle_id LIMIT ?"
-
 	// sqlSelectStartedTrialBattlesOfGuild:解散的候选普通读(走 idx_0 (guild_id, state);行数 = 本帮在途对局数,与历史行数无关)。
 	sqlSelectStartedTrialBattlesOfGuild = "SELECT battle_id FROM " + guildTrialBattleTable +
 		" WHERE guild_id = ? AND state = ? ORDER BY battle_id"
 
-	// sqlDeleteTrialBattle:完整主键等值点删,不带复核条件(同 sqlDeleteActivityProgress)。
+	// sqlDeleteTrialBattle:完整主键等值点删,不带复核条件(TiDB 走点写快路径,同 sqlDeleteApplication,不另加点锁)。
 	sqlDeleteTrialBattle = "DELETE FROM " + guildTrialBattleTable + " WHERE battle_id = ?"
 )
+
+// sqlSelectOverdueTrialBattles:巡检候选(普通读,走 idx_1 (work_shard, state, created_ms))。片号全列(everyWorkShard),
+// 跨片的先后由 ORDER BY 排。实参:片号……、state、截止时刻、limit。
+var sqlSelectOverdueTrialBattles = "SELECT battle_id, guild_id, created_ms FROM " + guildTrialBattleTable +
+	" WHERE " + everyWorkShard.SQL() + " AND state = ? AND created_ms < ? ORDER BY created_ms, battle_id LIMIT ?"
 
 // 待入队物品表 W 的语句。
 const (
@@ -1044,7 +1092,7 @@ func writeTrialBattleState(ctx context.Context, tx *sql.Tx, battle TrialBattleKe
 	if !gate.exists {
 		if _, err := tx.ExecContext(ctx, sqlInsertTrialBattle,
 			battle.BattleID, battle.GuildID, battle.ActivityID, battle.PeriodKey, battle.GuildPeriodKey, battle.InitiatorPlayerID,
-			int32(to), int32(result), rewardedCount, createdMs, settledMs, battle.LaunchRequestID); err != nil {
+			int32(to), int32(result), rewardedCount, createdMs, settledMs, battle.LaunchRequestID, workshard.ShardOf(battle.BattleID)); err != nil {
 			return fmt.Errorf("insert %s %d (guild %d): %w", guildTrialBattleTable, battle.BattleID, battle.GuildID, err)
 		}
 		return nil
@@ -1593,8 +1641,8 @@ func grantTrialFunds(ctx context.Context, tx *sql.Tx, battle TrialBattleKey, row
 		return false, 0, nil
 	}
 	guildID, activityID, periodKey := battle.GuildID, battle.ActivityID, battle.GuildPeriodKey
-	if _, err := tx.ExecContext(ctx, sqlEnsureReunionProgress, guildID, activityID, periodKey, nowMs, nowMs); err != nil {
-		return false, 0, fmt.Errorf("ensure %s (%d,%d,%d): %w", guildActivityProgressTable, guildID, activityID, periodKey, err)
+	if err := upsertActivityProgress(ctx, tx, sqlEnsureReunionProgress, guildID, ProgressKey{ActivityID: activityID, PeriodKey: periodKey}, nowMs); err != nil {
+		return false, 0, err
 	}
 	progress, found, err := scanActivityProgress(tx.QueryRowContext(ctx, sqlLockActivityProgress, guildID, activityID, periodKey))
 	if err != nil {
@@ -1970,8 +2018,9 @@ func (r *ActivityRepo) OwedRewardCounts(ctx context.Context, playerID uint64) (m
 //   - 视图判"battle:lock 指向的那一局是否仍是 STARTED"(06 §6.8 第 6 步);
 //   - 结算入口的终态预读(logic.SettleTrialResult):读到 SETTLED 就当重复结果,不再开事务。
 //     这依赖"SETTLED 行不可变"—— 写 T 的五条路径里,readTrialGate 见到 SETTLED 一律回 errTrialAlreadySettled,
-//     解散只删 STARTED 行(deleteGuildTrialBattles)。将来若新增会改 / 删 SETTLED 行的路径(保留期清理、重放工具),
-//     要回头确认这次预读仍然成立:读到 SETTLED 之后行被删掉无妨(那一局照样是"已有定论")。
+//     解散只删 STARTED 行(deleteGuildTrialBattles)。保留期清理会删 SETTLED 行(TrialLobbyRepo.PurgeEndedTrials):读到之后被删掉
+//     无妨,那一局照样是"已有定论";读不到时,这么旧的结果在消费入口就拒收了(ResultPastReplayWindow)。
+//     将来若新增会改 SETTLED 行的路径(重放工具),要回头确认这次预读仍然成立。
 //
 // 不持锁读到的"不是 SETTLED"不能当结论用(随时可能过期),权威判定仍是持着 G 行锁的 readTrialGate(文件头第 10 条)。
 func (r *ActivityRepo) TrialBattle(ctx context.Context, battleID uint64) (TrialBattleRow, bool, error) {
@@ -2007,8 +2056,8 @@ func (r *ActivityRepo) ListOverdueTrialBattles(ctx context.Context, createdBefor
 	}
 	ctx, cancel := context.WithTimeout(ctx, activityReadBudget)
 	defer cancel()
-	rows, err := r.db.QueryContext(ctx, sqlSelectOverdueTrialBattles,
-		int32(pb.GuildTrialBattleState_GUILD_TRIAL_BATTLE_STATE_STARTED), createdBeforeMs, limit)
+	rows, err := r.db.QueryContext(ctx, sqlSelectOverdueTrialBattles, slices.Concat(everyWorkShard.Args(),
+		[]any{int32(pb.GuildTrialBattleState_GUILD_TRIAL_BATTLE_STATE_STARTED), createdBeforeMs, limit})...)
 	if err != nil {
 		return nil, fmt.Errorf("list overdue %s: %w", guildTrialBattleTable, err)
 	}
@@ -2072,10 +2121,9 @@ func (r *ActivityRepo) TrialRosterMembers(ctx context.Context, guildID uint64, p
 //
 // 为什么必须删在途行:T 的写者都先锁 guild 行(文件头第 10 条),帮会行一删,这些行就再也没人能写 ——
 // 既结算不了(回 GuildGone)也判不了过期,会永远停在 STARTED,卡在巡检器 `state = STARTED ORDER BY created_ms` 扫描的队头。
-// 为什么**不**删已结算 / 已判过期的行:v1 不清理历练行,它们随帮会寿命线性增长(活跃的满员帮一天可上百行);
-// 在解散事务的子预算(txBudgetDisband)里逐行点删全部历史,老帮会将每次都超预算、永远解散不掉。在途行数有上界
-// (一人同时至多在一局里,不超过成员数),与历史长短无关。留下的行此后不可变,不在任何扫描里,只占存储;
-// 06 §6.41 I12"解散删历练行"按此收窄为"删在途行",旧行的清理留给 v1.1 的保留期任务。
+// 为什么**不**删已结算 / 已判过期的行:它们留满保留期才由后台随大厅整组清(TrialLobbyRepo.PurgeEndedTrials),活跃的满员帮
+// 一天可上百行,手里随时有几个月的;在解散事务的子预算(txBudgetDisband)里逐行点删,这样的帮每次都超预算、永远解散不掉。
+// 在途行数有上界(一人同时至多在一局里,不超过成员数),与历史长短无关。06 §6.41 I12"解散删历练行"按此收窄为"删在途行"。
 //
 // 普通读候选(idx_0 (guild_id, state))→ 主键升序逐行点删(§12.2 第 2 条),不写 `DELETE … WHERE guild_id = ?`。
 // 候选集完整:T 行的插入者与把行改成 / 改离 STARTED 的写者都先锁同一帮的 guild 行,解散持有它直到提交;

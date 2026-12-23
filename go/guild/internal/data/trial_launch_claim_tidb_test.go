@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	matchpb "proto/match"
+	"shared/workshard"
 
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
@@ -70,6 +71,10 @@ func TestTiDBTrialLaunchClaimWaitsForLaunchWindowAndClaimsOnce(t *testing.T) {
 	ctx, db, activities, battle, lobby := prepareTrialLaunchForClaim(t, requestID, battleID)
 	_, prepared, err := activities.TrialLaunch(ctx, requestID)
 	require.NoError(t, err)
+	// 到期索引以片号列打头(2026-12-22):Prepare 写下的 work_shard 必须是 request_id % 64,漏写的行全落在第 0 片。
+	var shard int
+	require.NoError(t, db.QueryRowContext(ctx, "SELECT work_shard FROM guild_trial_launch WHERE request_id=?", requestID).Scan(&shard))
+	require.Equal(t, workshard.ShardOf(requestID), shard)
 
 	// 首次检查时刻落在开局许可窗口之后,与开局截止同为 SQL 时钟。
 	first := readTrialLaunchSchedule(t, ctx, db, requestID)

@@ -22,6 +22,11 @@ import (
 const testNamespace = "mmorpg-zone-test"
 
 func gameServerObject(name, podIP string, capacity int64, entries ...string) *unstructured.Unstructured {
+	return gameServerInZone(name, podIP, "1", capacity, entries...)
+}
+
+// gameServerInZone 按部署模板的样子打标签:mmorpg.io/zone 是 zone 名字,zone id 在 ZoneIDLabelKey。
+func gameServerInZone(name, podIP, zoneID string, capacity int64, entries ...string) *unstructured.Unstructured {
 	values := make([]any, 0, len(entries))
 	for _, entry := range entries {
 		values = append(values, entry)
@@ -32,7 +37,7 @@ func gameServerObject(name, podIP string, capacity int64, entries ...string) *un
 		"metadata": map[string]any{
 			"name":      name,
 			"namespace": testNamespace,
-			"labels":    map[string]any{"mmorpg.io/zone": "1"},
+			"labels":    map[string]any{"mmorpg.io/zone": "zone-name-" + zoneID, ZoneIDLabelKey: zoneID},
 		},
 		"status": map[string]any{
 			"state":     "Allocated",
@@ -134,6 +139,10 @@ func TestK8sAllocator_AllocateAddsTheEntryAndVerifiesIt(t *testing.T) {
 	selectors, _, err := unstructured.NestedSlice(seen.Object, "spec", "selectors")
 	require.NoError(t, err)
 	require.Len(t, selectors, 2, "先 Allocated 后 Ready")
+	matchLabels, _, err := unstructured.NestedStringMap(selectors[0].(map[string]any), "matchLabels")
+	require.NoError(t, err)
+	require.Equal(t, "1", matchLabels[ZoneIDLabelKey], "按 zone id 标签选")
+	require.NotContains(t, matchLabels, "mmorpg.io/zone", "mmorpg.io/zone 上是 zone 名字,拿 zone id 去配一台都选不中")
 	minAvailable, found, err := unstructured.NestedInt64(selectors[0].(map[string]any), "lists", RoomListName, "minAvailable")
 	require.NoError(t, err)
 	require.True(t, found)
@@ -168,5 +177,34 @@ func TestK8sAllocator_AllocateChecksTheGameServerWhenTheResponseHasNoLists(t *te
 func TestK8sAllocator_HighDensityAllocationNeedsAnEntry(t *testing.T) {
 	a, _ := newTestAllocator(true)
 	_, err := a.Allocate(context.Background(), AllocationRequest{Namespace: testNamespace, ZoneLabel: "1", RoleLabel: "instance"})
+	require.Error(t, err)
+}
+
+// 列表按 zone id 标签选:别的 zone 的不列,PodIP 与状态照原样带回。
+func TestK8sAllocator_ListSelectsByZoneIDLabel(t *testing.T) {
+	a, _ := newTestAllocator(false,
+		gameServerInZone("gs-1", "10.0.0.8", "1", 0),
+		gameServerInZone("gs-2", "10.0.0.9", "2", 0))
+	servers, err := a.ListGameServerRooms(context.Background(), testNamespace, "1")
+	require.NoError(t, err)
+	require.Len(t, servers, 1)
+	require.Equal(t, "gs-1", servers[0].Name)
+	require.Equal(t, "10.0.0.8", servers[0].PodIP)
+	require.Equal(t, "Allocated", servers[0].State)
+}
+
+// 带着续页令牌回来的是半份列表:整份按失败处理,不能把没列出的当成不存在。
+func TestK8sAllocator_ListRejectsAPartialPage(t *testing.T) {
+	a, client := newTestAllocator(false, gameServerObject("gs-1", "10.0.0.8", 0))
+	client.PrependReactor("list", "gameservers", func(clienttesting.Action) (bool, runtime.Object, error) {
+		page := &unstructured.UnstructuredList{Object: map[string]any{
+			"apiVersion": "agones.dev/v1",
+			"kind":       "GameServerList",
+			"metadata":   map[string]any{"continue": "next-page"},
+		}}
+		page.Items = []unstructured.Unstructured{*gameServerObject("gs-1", "10.0.0.8", 0)}
+		return true, page, nil
+	})
+	_, err := a.ListGameServerRooms(context.Background(), testNamespace, "1")
 	require.Error(t, err)
 }

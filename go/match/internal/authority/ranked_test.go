@@ -2,6 +2,7 @@ package authority
 
 import (
 	"context"
+	"database/sql"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -151,6 +152,7 @@ func TestRankedV6RivalryAndFeaturedBuildHelpers(t *testing.T) {
 	require.Equal(t, uint32(0), r1.Wins)
 	require.Equal(t, uint32(1), r1.Losses)
 	require.Equal(t, uint32(2), r1.LastOutcome)
+	require.Equal(t, uint32(1), r1.DecidedBattles)
 	require.True(t, isRivalryRevengeTarget(r1))
 
 	r2 := nextRivalryRecord(1, 101, 201, "", r1, false, true, 8802, 2000)
@@ -158,7 +160,11 @@ func TestRankedV6RivalryAndFeaturedBuildHelpers(t *testing.T) {
 	require.Equal(t, uint32(1), r2.Wins)
 	require.Equal(t, uint32(1), r2.Losses)
 	require.Equal(t, uint32(1), r2.LastOutcome)
+	require.Equal(t, uint32(2), r2.DecidedBattles)
 	require.False(t, isRivalryRevengeTarget(r2))
+	r3 := nextRivalryRecord(1, 101, 201, "", r2, true, false, 8803, 3000)
+	require.Equal(t, uint32(1), r3.Draws)
+	require.Equal(t, uint32(2), r3.DecidedBattles, "平局不算分出胜负")
 
 	// 流派归一键规范化：乱序、重复、超 4 招与零值归一化，保证同套配招聚合到同一行。
 	keyA, csvA, normA := canonicalBuildKey(101, 3, []uint32{10018, 10002, 10018, 0, 10041, 10021, 10055})
@@ -242,8 +248,8 @@ func TestRankedFeaturedCacheSingleFlightAndSeasonInvalidation(t *testing.T) {
 	require.Equal(t, int32(4), fetches.Load())
 }
 
-func TestCollectFeaturedBuildDeltaDeterministicAggregation(t *testing.T) {
-	deltas := make(map[string]*featuredBuildMatchDelta)
+func TestCollectFeaturedBuildAggregatesOneBattle(t *testing.T) {
+	builds := make(map[string]*pb.MatchRankedFeaturedBuildRecord)
 	stWinnerHigh := &battlepb.BattleSettlementData{
 		PlayerDisplayName: "高段甲",
 		FinalSeasonSealId: 101,
@@ -262,19 +268,37 @@ func TestCollectFeaturedBuildDeltaDeterministicAggregation(t *testing.T) {
 		StarterPetTableId: 18,
 		CoreSkillIds:      []uint32{1001, 1002},
 	}
-	collectFeaturedBuildDelta(deltas, 152000, 200, stWinnerHigh, 175000, true)
-	collectFeaturedBuildDelta(deltas, 152000, 100, stWinnerTieLowerID, 175000, true)
-	collectFeaturedBuildDelta(deltas, 152000, 300, stLoser, 180000, false)
+	collectFeaturedBuild(builds, 152000, 200, stWinnerHigh, 175000, true)
+	collectFeaturedBuild(builds, 152000, 100, stWinnerTieLowerID, 175000, true)
+	collectFeaturedBuild(builds, 152000, 300, stLoser, 180000, false)
 
-	require.Len(t, deltas, 1, "同局乱序同套配招必须合并为单个 build_key 避免重复加锁")
-	d := deltas["101:18:1001,1002"]
-	require.NotNil(t, d)
-	require.Equal(t, uint32(3), d.appearances)
-	require.Equal(t, uint32(2), d.wins)
-	require.Equal(t, uint32(2), d.highTierWins)
-	require.True(t, d.hasWinner)
-	require.Equal(t, uint64(100), d.bestWinnerPlayerID, "同分胜者按较小 player_id 确定性决胜")
-	require.Equal(t, "同分乙", d.bestWinnerName)
+	list := featuredBuildsOfBattle(builds, 9001, 3, 12, 5000)
+	require.Len(t, list, 1, "同局乱序同套配招必须合并成一个流派")
+	b := list[0]
+	require.Equal(t, "101:18:1001,1002", b.BuildKey)
+	require.Equal(t, uint32(3), b.Appearances)
+	require.Equal(t, uint32(2), b.Wins)
+	require.Equal(t, uint32(2), b.HighTierWins)
+	require.Equal(t, uint64(100), b.FeaturedPlayerId, "同分胜者按较小 player_id 确定性决胜;败者分再高也不当代表")
+	require.Equal(t, "同分乙", b.FeaturedPlayerName)
+	require.Equal(t, uint64(9001), b.FeaturedBattleId)
+}
+
+// 一批合并几局同一个新流派:计数一局不漏;代表战报取分数最高、确有正文的那一局,正文引用数跟着换。
+func TestFoldFeaturedBuildsCountsEveryBattleAndPinsTheBestReport(t *testing.T) {
+	delta := func(battleID uint64, rating int64) *pb.MatchRankedFeaturedBuildRecord {
+		return &pb.MatchRankedFeaturedBuildRecord{SeasonId: 7, BuildKeyHigh: 1, BuildKeyLow: 2, BuildKey: "101:18:1001", Appearances: 2, Wins: 1,
+			FeaturedBattleId: battleID, FeaturedPlayerId: battleID + 1, FeaturedRatingCenti: rating}
+	}
+	totals := map[featuredBuildID]*pb.MatchRankedFeaturedBuildRecord{}
+	refs := foldFeaturedBuilds(totals, []*pb.MatchRankedFeaturedBuildRecord{delta(10, 160000), delta(20, 170000), delta(30, 190000), delta(40, 165000)},
+		map[uint64]bool{10: true, 20: true, 40: true}) // 30 没有战报正文
+	total := totals[featuredBuildID{seasonID: 7, keyHigh: 1, keyLow: 2}]
+	require.Equal(t, uint32(8), total.Appearances)
+	require.Equal(t, uint32(4), total.Wins)
+	require.Equal(t, uint64(20), total.FeaturedBattleId)
+	require.Equal(t, uint64(21), total.FeaturedPlayerId)
+	require.Equal(t, map[uint64]int64{10: 0, 20: 1}, refs)
 }
 
 func TestIsEligibleRankedRematchFormation(t *testing.T) {
@@ -310,33 +334,45 @@ func TestIsEligibleRankedRematchFormation(t *testing.T) {
 	require.False(t, isEligibleRankedRematchFormation(team2v2, 101, 202), "非 1V1 不得发起 1V1 不服再战")
 }
 
-func TestRankedTiDBFeaturedBuildUpsertAndReadback(t *testing.T) {
+// 三局同一个全新流派,一批只并两局:同一批里首次出现的两局、隔一批的第三局都要计上;并完的局销掉待了结行,再并一遍什么都不变。
+func TestRankedTiDBFeaturedBuildsMergeAcrossBatches(t *testing.T) {
 	s := testStore(t)
 	ctx := context.Background()
-	deltas := make(map[string]*featuredBuildMatchDelta)
-	collectFeaturedBuildDelta(deltas, 152000, 101, &battlepb.BattleSettlementData{
-		PlayerDisplayName: "问道甲",
-		FinalSeasonSealId: 101,
-		StarterPetTableId: 18,
-		CoreSkillIds:      []uint32{1002, 1001},
-	}, 160000, true)
-
-	// 连续两轮事务落库，覆盖整数复合主键 INSERT 与 ON DUPLICATE KEY UPDATE 及读回列对齐。
-	for i := 0; i < 2; i++ {
-		tx, err := s.DB.BeginTx(ctx, nil)
-		require.NoError(t, err)
-		require.NoError(t, applyFeaturedBuildDeltasTx(ctx, tx, 7, uint64(9001+i), 1, 8, uint64(1000+i), deltas))
-		require.NoError(t, tx.Commit())
+	defer func(n int) { featuredBuildMergeBattles = n }(featuredBuildMergeBattles)
+	featuredBuildMergeBattles = 2
+	_, err := s.EnsureActiveSeason(ctx)
+	require.NoError(t, err)
+	for i, rating := range []int64{160000, 170000, 165000} {
+		battleID := uint64(9001 + i)
+		builds := make(map[string]*pb.MatchRankedFeaturedBuildRecord)
+		collectFeaturedBuild(builds, 152000, 101, &battlepb.BattleSettlementData{
+			PlayerDisplayName: "问道甲",
+			FinalSeasonSealId: 101,
+			StarterPetTableId: 18,
+			CoreSkillIds:      []uint32{1002, 1001},
+		}, rating, true)
+		insertPendingFixture(t, s, "match_battle_report", &pb.MatchBattleReportRecord{BattleId: battleID, RefCount: 1})
+		commitRanked(t, s, func(tx *sql.Tx) error {
+			return settleRankedBattleTx(ctx, tx, battleID, 1, featuredBuildsOfBattle(builds, battleID, 1, 8, uint64(1000+i)))
+		})
 	}
 
-	got, err := loadTopFeaturedBuildsQuery(ctx, s.DB, 7, 5)
-	require.NoError(t, err)
-	require.Len(t, got, 1)
-	require.Equal(t, "101:18:1001,1002", got[0].BuildKey)
-	require.Equal(t, uint32(2), got[0].Appearances)
-	require.Equal(t, uint32(2), got[0].Wins)
-	require.Equal(t, uint32(2), got[0].HighTierWins)
-	require.Equal(t, []uint32{1001, 1002}, got[0].CoreSkillIds)
+	for round := 0; round < 2; round++ {
+		require.NoError(t, s.mergeFeaturedBuilds(ctx))
+		require.Zero(t, countRows(t, s, "SELECT COUNT(*) FROM match_ranked_unsettled"))
+		got, err := loadTopFeaturedBuildsQuery(ctx, s.DB, 1, 5)
+		require.NoError(t, err)
+		require.Len(t, got, 1)
+		require.Equal(t, "101:18:1001,1002", got[0].BuildKey)
+		require.Equal(t, uint32(3), got[0].Appearances)
+		require.Equal(t, uint32(3), got[0].Wins)
+		require.Equal(t, uint32(3), got[0].HighTierWins)
+		require.Equal(t, []uint32{1001, 1002}, got[0].CoreSkillIds)
+		require.Equal(t, uint64(9002), got[0].FeaturedBattleId, "代表战报取分数最高的一局")
+		for battleID, refs := range map[uint64]int{9001: 1, 9002: 2, 9003: 1} {
+			require.Equal(t, refs, countRows(t, s, "SELECT ref_count FROM match_battle_report WHERE battle_id=?", battleID), "battle=%d", battleID)
+		}
+	}
 }
 
 // 论剑大厅的读在带写者围栏的池上走一遍:不带往季历史、带往季历史各一次。
@@ -354,4 +390,26 @@ func TestRankedTiDBLoadProfileOnFencedWriterPool(t *testing.T) {
 		require.Equal(t, uint32(1), resp.GetCurrentProgress().GetSeasonId(), "includeHistory=%v", includeHistory)
 		require.NotNil(t, resp.GetSelectedPresets(), "includeHistory=%v", includeHistory)
 	}
+}
+
+// 大厅宿敌榜:先看分出胜负的场数,再看最近交手;别的赛季、别人的账不算。
+func TestRankedTiDBTopRivalsByDecidedBattles(t *testing.T) {
+	s := testStore(t)
+	for _, rec := range []*pb.MatchRankedRivalryRecord{
+		{SeasonId: 1, PlayerId: 11, OpponentId: 21, Wins: 1, Losses: 1, DecidedBattles: 2, UpdatedMs: 30},
+		{SeasonId: 1, PlayerId: 11, OpponentId: 22, Wins: 3, Losses: 1, DecidedBattles: 4, UpdatedMs: 10},
+		{SeasonId: 1, PlayerId: 11, OpponentId: 23, Losses: 2, DecidedBattles: 2, UpdatedMs: 40},
+		{SeasonId: 1, PlayerId: 11, OpponentId: 24, Draws: 9, UpdatedMs: 50},
+		{SeasonId: 2, PlayerId: 11, OpponentId: 25, Wins: 9, DecidedBattles: 9, UpdatedMs: 60},
+		{SeasonId: 1, PlayerId: 12, OpponentId: 26, Wins: 9, DecidedBattles: 9, UpdatedMs: 60},
+	} {
+		insertPendingFixture(t, s, "match_ranked_rivalry", rec)
+	}
+	rivals, err := loadTopRivals(t.Context(), s.DB, 1, 11, 3)
+	require.NoError(t, err)
+	var opponents []uint64
+	for _, rival := range rivals {
+		opponents = append(opponents, rival.OpponentId)
+	}
+	require.Equal(t, []uint64{22, 23, 21}, opponents)
 }

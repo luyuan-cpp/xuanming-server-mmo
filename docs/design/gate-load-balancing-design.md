@@ -107,7 +107,7 @@ scene_manager 跨 zone 重定向共用；Java 版 `game-discovery` 的 `GatePick
   容量记账」相矛盾。现在 `candidatesFromNodes` 只给候选打 `GateCandidate.Draining` 标记（`loginqueue.MarkDrainingGates`），不剔除。
 - 规则收一处：两份先行剔除（login、scene_manager 各一份）合并进 `gatepick`，四处挑法同一口径。
 
-- **停写**：gate 的事件循环卡住时，每 10s 的上报定时器不走了，etcd 租约却可能还在续，记录要等租约到期（NodeTTL，默认 180s）
+- **停写**：gate 的事件循环卡住时，每 10s 的上报定时器不走了，etcd 租约却可能还在续，记录要等租约到期（NodeTTL，60s，2026-12-22 前 180s）
   才消失，这期间它一直在候选里吸人（容量模型 A0-7 的「黑洞」）。镜像给每台 gate 记 etcd 的 ModRevision 和本进程第一次
   看到这个 ModRevision 的时刻（`node_cache.go` 的 `changedAt`）。gate 每次上报都是一次新的 Put，值不变 ModRevision 也前进；
   超过 `nodeDataStaleAfter`（即 `gatepick.StaleAfter`，三个上报周期，30s）没变，就在 `NodeWatcher.Nodes` 的结果里标 `WatchedNode.Stale`。

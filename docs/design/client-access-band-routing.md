@@ -173,7 +173,7 @@ K1–K2 已另开后台任务"gate 补 x-caller 签名与断线通知可靠性"�
 | F28 | 生成的 C++ gRPC 客户端用 message_id 做完成队列 tag，在 switch 里分派，不索引注册表 | 【码】`cpp/generated/grpc_client/client_rpc_router/client_rpc_router_grpc_client.cpp:86,99` | ROUTER 段号不需要进 C++ 注册表 |
 | F29 | (2026-10-16 订正:已随 gRPC 传输第 3 批失效 —— 实体上不再有 CompletionQueue,节点摘除时 node.cpp 先摘 `MuduoGrpcChannelPtr`,`~Channel` 以 UNAVAILABLE 投递在途回调;阶段 0g 不再是在途记账的前提,见 grpc-muduo-transport.md §14、client-request-ordering.md §4.5)节点摘除默认宽限 0：`ExecuteNodeRemoval` 在 queueInLoop 里 DestroyEntity，实体上的 CompletionQueue、stub、Channel 一起析构；全仓没有 CQ 的 Shutdown 或排空。结果是在途调用永无回调，call 对象在 object_pool 里泄漏，客户端只能等超时 | 【码】`cpp/libs/engine/core/node/system/node/node.cpp:1310-1311,1327-1393`、`cpp/generated/grpc_client/grpc_init_client.cpp:358-365,438`、`client_rpc_router_grpc_client.cpp:28,58`、`bin/etc/base_deploy_config.yaml:12` | 阶段 0g 修，是在途记账正确的前提 |
 | F30 | gate 链接的 `-lrpc` 和 `-lgrpc_client` 是全节点共享的；`InitGrpcNode` 按节点类型初始化全部 Go 服务客户端；`main.cpp:26` include 了 scene_manager 的 pb 却没使用；`SendMessageToPlayerOnGrpcNode` 全仓无调用方 | 【码】`cpp/nodes/gate/CMakeLists.txt:104,107`、`grpc_init_client.cpp:436-476`、`cpp/libs/engine/core/network/player_message_utils.cpp:270-300` | 按节点生成（D55） |
-| F31 | MessageLimiter 表 68 行，主键是裸数字：47 行 Go 号（guild 21、team 12、friend 10、trade 4），21 行 scene 号；id=68 指向内部方法 `ScenePlayerSyncSyncAttribute30Frames`，id=119 已因发号漂移改绑过一次 | 【码】`data/schema/messagelimiter_table.proto:12-21`、`generated/tables/messagelimiter.json` | 表键改为方法名（D64） |
+| F31 | MessageLimiter 表 68 行，主键是裸数字：47 行 Go 号（guild 21、team 12、friend 10、trade 4），21 行 scene 号；id=68 指向内部方法 `ScenePlayerSyncSyncAttribute30Frames`，id=119 已因发号漂移改绑过一次（2026-12-22：又有六行错位，已改正；68 号已删；每行加了只给人看的 `message_name` 列，由单测逐行核对名字与号，见 [smoke-only-defect-gates.md](smoke-only-defect-gates.md)「第六轮」第 7 条） | 【码】`data/schema/messagelimiter_table.proto:12-21`、`generated/tables/messagelimiter.json` | 表键改为方法名（D64） |
 | F32 | `message_id.txt` 有跨仓消费者：客户端仓的 `tools/gen_messageids.ps1` 直接读它，为没有生成桩的服务取号 | 【文】`docs/design/team-system.md:2192`、`player-pet.md:247`、`friend-client-spec-20260920.md:150-159` | 切换批次要同步客户端仓（§9 授权） |
 
 ### 9. 决策
@@ -193,7 +193,7 @@ K1–K2 已另开后台任务"gate 补 x-caller 签名与断线通知可靠性"�
 | D61 | 删除直连模式是切换的硬前置：K8s 先翻到路由模式并跑通 battle-smoke，再删直连路径和模式开关本身。同时修订 D-12「C++ 默认值和单测一字不改」 | Login 搬进 ROUTER 段后，直连模式连登录都做不了 |
 | D62 | 安全前置顺序定死：NetworkPolicy → gate 到路由服的认证 → 路由服剥离并代签 `x-caller-*` → metadata 透传收窄为显式清单 | 否则路由服会变成签名预言机；也解决 K1 |
 | D63 | 版本信号：gate 的 `NodeInfo.message_axis_version` 加上路由服的 `client_rpc_router_route_table_info{axis_version, table_hash}`，发布门禁机械核对 | 切换后能识别混进来的旧镜像 |
-| D64 | MessageLimiter 表键改为方法全名（或者加 `message_ref` 选项，导表时对照生成的方法清单校验）；47 行 Go 号删除，Go 方法的逐方法限流归各业务服务 | F31；消息号引用也纳入号轴自检 |
+| D64 | MessageLimiter 表键改为方法全名（或者加 `message_ref` 选项，导表时对照生成的方法清单校验）；47 行 Go 号删除，Go 方法的逐方法限流归各业务服务 | F31；消息号引用也纳入号轴自检。2026-12-22 先落了其中的核对部分：表里已经有方法名（`message_name`，不导出），号与名对不上 CI 就红；「以名为键」仍按本条做 |
 
 ### 10. 消息号数轴
 
@@ -272,7 +272,7 @@ NODE 大区也在同一批里按 extent 重新发号（D52）。这样"legacy"�
 5. 与 `git show HEAD:proto/message_id_state.json` 比较，只增不减：已发出的号不改主人，删除的方法留墓碑。
 6. 标了客户端服务的方法缺 visibility 就报错；每个 hook 恰好对应一个 GATE_ORIGIN 方法。
 7. 生成的 GM 集合必须等于 VIS_GM_DEV 集合，单测断言，并与 `gate_gm_client_messages.h` 核对，或者直接改成由生成物提供。
-8. 导表器校验 MessageLimiter 等表里引用的方法名都存在，且是客户端可调的 NODE 方法（D64）。
+8. 导表器校验 MessageLimiter 等表里引用的方法名都存在，且是客户端可调的 NODE 方法（D64）。（MessageLimiter 这张表 2026-12-22 起已有单测 `tools/scripts/tests/test_xlsx_message_limiter_ids.py` 查这两件事，改成导表器校验时把它换掉。）
 
 ### 11. 生成器改造
 
@@ -503,7 +503,7 @@ NODE 大区也在同一批里按 extent 重新发号（D52）。这样"legacy"�
 5. login：Disconnect 改用 metadata 的 session_id（§14）。
 6. 全部 Go 服务重新生成、重新编译（推送常量随号变化）。robot 重新生成并刷新 vendor；路由服测试 `forwardlogic_test.go:231-253` 按新表结构重写。
 7. 客户端仓（需 §9 授权）：Unity 桩的数字字面量、`MessageIds.cs`、`tools/gen_messageids.ps1` 改读 state。
-8. MessageLimiter：schema 改为方法名作键（或加 `message_ref`），删掉 47 行 Go 号，第 68 行人工定夺，重新导出（D64）。
+8. MessageLimiter：schema 改为方法名作键（或加 `message_ref`），删掉 47 行 Go 号，第 68 行人工定夺，重新导出（D64）。（第 68 行 2026-12-22 已删：它是服务器推给客户端的消息，不经这个限流器。方法名直接取表里的 `message_name`。）
 9. 数据：Kafka offset reset（队列里的 PushToPlayer 带着旧号）、Redis 与 etcd 清空（AGENTS §6.2 已有流程）。切换前先 grep 一遍，确认没有别的持久化存了消息号。
 10. 文档：§20 的漂移清单。
 11. 发布门禁：核对所有 gate 的 `message_axis_version` 与路由服的 `route_table_info` 一致。

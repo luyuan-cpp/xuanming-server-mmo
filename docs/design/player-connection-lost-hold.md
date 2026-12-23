@@ -97,6 +97,7 @@ scene 主动踢人(34)时,scene 自己先销毁实体,之后到达的 `DISCONNEC
 - 跨节点交接不会发起(`HasLiveGateSession`;例外是服务器替离线托管中的角色发起的交接,重发改为托管落点,§4.2);
 - 跨场景的队伍跟随不带 gate 去切(`player_team.cpp` 换场景分支的 `HasLiveSession`):普通保留中的留在原场景,离线托管中的改发托管落点(§4.2);同一场景里由服务器驱动的跟随不看会话,照常带着它走,只是不给它发跟随推送([team-follow-server-trail.md](team-follow-server-trail.md) §3.6,`team_follow_system.cpp` 的 `HasLiveGateSession`);
 - 排空、疏散对普通保留中的角色只存盘不改派(`EnqueueRelocateTicket`);离线托管中的另发托管票据,按托管落点改派到别的节点(§4.3);
+- 不会被拉进新的一局回合制战斗:备战按「没有活会话」回 1006,match 判他(或他所在的整队)出局,其余人回队首(2026-12-13 补,[turn-based-battle-server.md](turn-based-battle-server.md) §23.5)。原先 `CurrentGateSessionId` 只把 0 当没有会话,保留中的会话号 `kInvalidSessionId` 被当成活的:冻结、落开局原件之后 battle 才因路由缺 gate 实例拒绝开局,全队冻到 SQL 终局才解开。断线之前已经开打的那一局照常推进(下面「保留期间」);
 - 推送不再发往 gate。
 
 登录身份组件留着,是因为租约到期的会话结束释放要按它判断「实体是不是还绑着这次登录」(`location-release-binding.md` §13)。
@@ -138,6 +139,7 @@ scene 主动踢人(34)时,scene 自己先销毁实体,之后到达的 `DISCONNEC
   1 秒扫描每 15 秒(按玩家号错开)替他重新走一遍跟随检查(`PlayerTeamSystem::OnOfflineHostingHeartbeat`,2026-11-11),
   相当于在线客户端没被驱动时隔几秒重新声明一次跟随,补上漏掉的信号(team-follow-server-trail.md §3.7)。
 - **结束**:新会话接回(§5,与普通保留同一判据)、月卡到期或确认不了(上面)、被别的退出取代(租约到期的会话结束释放、停机、交易封存)。
+  结束时给托管收获简报封口(`AfkPassSystem::OnHostingEnded`:盖结束时刻、置待确认,由 `GetAfkPass` 下发)。月卡到期退出在 `ExpireConnectionLostHolds` 里封;玩家登录进来在 `EnterScene` 第 0.6 步封(2026-12-11 从接回保留里挪出来,2026-12-13 挪到采纳代次之后),不看有没有保留可接:排空的退出先摘了保留又被这次入场取消,或者托管中节点停过、玩家从库里载入,都没有保留可接,只在接回保留时封的话这份简报永远不弹,还会并进下一次托管。保留还在(断开那次登录迟到的路由)与托管落点不封:托管没结束。必须排在采纳代次之后:从库里载入的实体在那之前代次是 0、不可改(`player_mutability::IsPlayerMutable`),封口请求的那一笔存盘会被静默丢掉。边界:节点崩溃或停机之后从库里载入时,结束时刻记的是这次登录的时刻,显示的托管时长可能偏长。不采纳:退出时就封口(排空改派 §4.3、托管归位 §4.5 都会在别的节点接着托管,退出时托管还没结束)。单测:`cross_zone_test` 的 `HostedPlacementReentry.RecapIsSealedWhenAClientLogsInEvenWithoutAHold`、`RecapSealedForALoadedCharacterRequestsItsSave`。
 - **未成年人**(2026-11-26):托管不越过当天的截止时刻。会话记录带 `minor_play_deadline_ms`(login 进游戏时写),player_locator 给月卡玩家续租时不超过
   离截止时刻的剩余时间,到点不再续租,走上一条的「租约到期的会话结束释放」。scene 这一侧不用知道年龄:它收到 LeaveScene 就退出。
   见[实名与防沉迷](real-name-anti-addiction.md) §5.4。
@@ -447,6 +449,7 @@ EnterScene 直接丢下这条落点),被"打断"的退出照常收尾,所以进�
      - 会话号与断开的不同,算接回。
      - 会话号相同而请求的登录代次比断开时大,也算接回。gate 停机时先让在线角色都进保留,它以同一 node_id 起来后会话序号从头发,新登录可能恰好拿回断开的那个号。2026-11-06 之前只比会话号,这种新登录摘不掉保留:入场本身完整,但 25 秒后保留到期,正在玩的玩家被按断线退出。
      - 断开的那次登录迟到的进场(号相同、代次不大于断开时,或没带代次)、没有会话的进场,都不算接回。
+   - 第 0.6 步(采纳代次之后)给离线托管收获简报封口,不看有没有接回保留(§4.1「结束」)。
    - 第 1 步绑定新会话、记登录身份。
    - 第 3 步按「换会话」把入场画面重发给新客户端(审计 §9.1 的修复):入场通知、自身的创建通知,以及他当前看得见的全部目标
      (`PlayerSceneSystem::HandleEnterScene` 的 `EntryClient::kNew` → `AoiSystem::ResendVisibleTargets`,正在走的目标随后补一条移动)。
@@ -527,6 +530,8 @@ Java 版待做,已登记在 Java 仓 `PARITY.md`。Java 目前断链清退玩家
 不退掉任何节点上正在托管他的实体。
 
 2026-11-06 核对 §5 第 3 步的判据修正时看过 Java 版,没有同类问题,没有改 Java 仓:Java gate 发进场前先让旧场景放掉旧玩家,scene 每次进场都重新加载、新建实例并完整入场(`game-scene` 的 `SceneWorld.onPlayerEnter` / `finishPlayerLoaded`),不复用实体,也就没有「按已摘掉的快照会话判换会话」这一步。Java 做断线保留的接回时若改成复用实体,要用 §5 的两条判据:换会话按登录身份判(会话号或登录代次变了),不能比已摘掉的会话;接回保留也比登录代次,不能只比会话号。
+
+2026-12-18:托管收获简报在登录时封口(§4.1「结束」)、保留与离线托管中的角色不进新的一局回合制战斗(§4):Java 版待做,登记在 Java 仓 `PARITY.md` 2026-12-18 一节。Java 的 `AfkPassService.onHostingEnded` 只在接回保留(`SceneWorld.resumeConnectionLostHold`)和保留到期退出时调用,登录时没有保留可接就不封;`PlayerBattleService.prepare` 只看有没有路由。
 
 ## 10. 验证(Gemini)
 

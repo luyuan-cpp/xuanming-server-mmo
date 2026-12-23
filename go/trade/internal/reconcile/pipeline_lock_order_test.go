@@ -114,7 +114,7 @@ func (c *lockOrderConn) QueryContext(_ context.Context, query string, _ []driver
 
 	case strings.HasPrefix(query, "SELECT seq FROM "+data.AssetOpTableName):
 		return &lockOrderRows{cols: []string{"seq"}}, nil // 零未决行,I5 守卫不拒
-	case query == "SELECT `op_id` FROM "+data.AssetOpTableName+" WHERE `op_id` = ? FOR UPDATE":
+	case query == "SELECT `op_id` FROM "+data.AssetOpTableName+" WHERE `op_id` = ? AND `player_id` = ? FOR UPDATE":
 		return &lockOrderRows{cols: []string{"op_id"}, data: [][]driver.Value{{int64(1)}}}, nil
 	}
 	return nil, fmt.Errorf("录制驱动遇到未预期的查询: %s", query)
@@ -191,7 +191,7 @@ func enqueueStatements(t *testing.T, script *lockOrderScript) []string {
 		t.Fatalf("未看到outbox插入后业务事务提交\n%s", strings.Join(all, "\n"))
 	}
 	tail := all[commit+1:]
-	lock := "SELECT `op_id` FROM " + data.AssetOpTableName + " WHERE `op_id` = ? FOR UPDATE"
+	lock := "SELECT `op_id` FROM " + data.AssetOpTableName + " WHERE `op_id` = ? AND `player_id` = ? FOR UPDATE"
 	if len(tail) != 4 || tail[0] != stmtBegin || tail[1] != lock || !strings.HasPrefix(tail[2], "UPDATE "+data.AssetOpTableName+" SET ") || tail[3] != stmtCommit {
 		t.Fatalf("提交后重排必须独立事务先锁op主键再CAS并提交\n%s", strings.Join(all, "\n"))
 	}

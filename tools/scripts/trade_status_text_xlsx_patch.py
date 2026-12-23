@@ -20,9 +20,7 @@ patch_additions 也给 jubaozhai_pay_launch_text_xlsx_patch.py 用，patch_updat
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -30,6 +28,7 @@ try:
     import openpyxl
 except ImportError as exc:  # pragma: no cover
     sys.exit(f"openpyxl is required: {exc}")
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 LOC_DIR = REPO_ROOT / "data" / "localization"
@@ -89,24 +88,6 @@ def header_index(ws, filename: str) -> dict[str, int]:
 
 def load_ledger() -> dict[str, str]:
     return json.loads(LEDGER.read_text(encoding="utf-8"))["ids"]
-
-
-def file_digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def save_unless_changed(wb, path: Path, loaded_digest: str) -> None:
-    """先写同目录的临时文件并落盘，再原子替换。直接往原文件上写，写到一半断电就只剩空壳（2026-12-12 UiText_WorldAndCore.xlsx 因此只剩 22 字节）。"""
-    temp = path.with_name(path.name + ".tmp")
-    try:
-        wb.save(temp)
-        with temp.open("r+b") as f:
-            os.fsync(f.fileno())
-        if file_digest(path) != loaded_digest:
-            sys.exit(f"{path.name} was changed by another process after this script loaded it; nothing was written, rerun this script")
-        os.replace(temp, path)
-    finally:
-        temp.unlink(missing_ok=True)
 
 
 def patch_additions(ledger: dict[str, str], additions: list[tuple[int, str, str, str, str]], dry_run: bool) -> None:

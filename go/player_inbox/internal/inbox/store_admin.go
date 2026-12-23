@@ -48,7 +48,7 @@ func (s *Store) Void(ctx context.Context, p VoidParams, ledgers LedgerReader) (*
 	// 好友赠礼域也不许运维作废(2026-12-05):退款条目作废了,送礼方的灵石就回不来;到账条目的退款只在消费方确认拒收 / 跳过
 	// 和删角收尾两处产出(退款发件表,gift_refund.go),运维作废不走那两处,礼没送到也没人退(docs/design/fair-monetization-v2-asset-seams.md §2.3)。
 	// 删角不再被赠礼与 Battle 条目挡住(RolePending 删角时不看这两个域,2026-12-07),所以拒绝作废的代价只剩毒消息要修代码。
-	// 撤回条目在 GM 处置域,作废它只是不撤,不丢钱,不在此列。
+	// 撤回条目 2026-12-21 起也在赠礼域:作废了外观就收不回来(同一礼单号的收据永久,不能重投),一并拒绝。
 	if p.Domain == inboxpb.PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_BATTLE_SETTLEMENT ||
 		p.Domain == inboxpb.PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_COSMETIC_GIFT {
 		resp.ErrorMessage = tipOf(constants.ErrItemStateConflict)

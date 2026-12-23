@@ -69,7 +69,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 {% for item in sheetnames %}
 	if ({{ item }}Table == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[{{ item }}] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[{{ item }}] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!{{ item }}Table->LoadFromDir(InConfigDir, Error))
@@ -91,19 +91,19 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (bAllOk)
 	{
-		UE_LOG(LogConfigTable, Log, TEXT("全部 %d 张配置表装载完成(第 %d 代): %s"), TableCount, LoadVersion, *InConfigDir);
+		UE_LOG(LogConfigTable, Log, TEXT("Loaded all %d config tables (generation %d): %s"), TableCount, LoadVersion, *InConfigDir);
 	}
 	else if (bAnySwapped)
 	{
 		// 失败的表留在旧一代 —— 这里是「部分新、部分旧」,不是一个一致的截面。
 		// LoadVersion 照样 +1:混代恰恰是缓存最需要被通知的情形。
 		UE_LOG(LogConfigTable, Error,
-			TEXT("配置表装载有失败项,表集合处于混代状态(失效版本号已 +1 到 %d): %s"), LoadVersion, *InConfigDir);
+			TEXT("Some config tables failed to load; the table set now mixes generations (LoadVersion is now %d): %s"), LoadVersion, *InConfigDir);
 	}
 	else
 	{
 		// 一张都没换代:没有任何东西过期,版本号不动。
-		UE_LOG(LogConfigTable, Error, TEXT("配置表全部装载失败,表集合原封不动(仍为第 %d 代): %s"), LoadVersion, *InConfigDir);
+		UE_LOG(LogConfigTable, Error, TEXT("Every config table failed to load; the table set is unchanged (still generation %d): %s"), LoadVersion, *InConfigDir);
 	}
 	return bAllOk;
 }
@@ -118,12 +118,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if ({{ item }}Table == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[{{ item }}] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[{{ item }}] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(U{{ item }}Table::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[{{ item }}] 取不到 %s"), U{{ item }}Table::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[{{ item }}] the text provider did not return %s"), U{{ item }}Table::FileName());
 		bAllOk = false;
 	}
 	else if (!{{ item }}Table->LoadFromJson(JsonText, Error))
@@ -145,16 +145,16 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	}
 	if (bAllOk)
 	{
-		UE_LOG(LogConfigTable, Log, TEXT("全部 %d 张配置表装载完成(第 %d 代,provider)"), TableCount, LoadVersion);
+		UE_LOG(LogConfigTable, Log, TEXT("Loaded all %d config tables (generation %d, provider)"), TableCount, LoadVersion);
 	}
 	else if (bAnySwapped)
 	{
 		UE_LOG(LogConfigTable, Error,
-			TEXT("配置表装载有失败项,表集合处于混代状态(失效版本号已 +1 到 %d,provider)"), LoadVersion);
+			TEXT("Some config tables failed to load; the table set now mixes generations (LoadVersion is now %d, provider)"), LoadVersion);
 	}
 	else
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("配置表全部装载失败,表集合原封不动(仍为第 %d 代,provider)"), LoadVersion);
+		UE_LOG(LogConfigTable, Error, TEXT("Every config table failed to load; the table set is unchanged (still generation %d, provider)"), LoadVersion);
 	}
 	return bAllOk;
 }
@@ -163,7 +163,7 @@ bool UConfigSubsystem::ReloadAll()
 {
 	if (ConfigDir.IsEmpty())
 	{
-		UE_LOG(LogConfigTable, Warning, TEXT("ReloadAll 前没有成功的 LoadAll(ConfigDir),无处可重装"));
+		UE_LOG(LogConfigTable, Warning, TEXT("ReloadAll has no directory to reload from: the last load was not LoadAll(ConfigDir)"));
 		return false;
 	}
 	// 拷一份再传:LoadAll 会写回 ConfigDir,直接把成员按 const& 传进去是自赋值。

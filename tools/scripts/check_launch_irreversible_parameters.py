@@ -181,6 +181,51 @@ REGISTRY: list[tuple] = [
     # owner 权威三张表由运维重放建表语句,不经上面两处连接:语句显式写聚簇,scene_manager 启动时核布局
     ('1.11', 'go/shared/ownerauthority/ownerauthority.go', r'PRIMARY KEY \([a-z_]+\) /\*T!\[clustered_index\] CLUSTERED \*/', 3),
     ('1.11', 'go/shared/ownerauthority/ownerauthority.go', r'authoritysql\.RequireClusteredPrimaryKeys\(ctx, db, schema, ownerTables\)'),
+    # 每个逻辑库的迁移最后在 TiDB 上整库核一遍,有一张表不是聚簇迁移就失败:
+    # 共享入口 EnsureCatalogSchema 一处;data_service 的目录库、流水库不走它,自己调两处(表齐全跳过时、新建完之后);
+    # writer_authority prepare-schema 的业务表建在共享入口之后,建完再调一处
+    ('1.11', 'go/shared/authoritysql/catalog.go', r'return RequireEveryTableClustered\(ctx, db, schema\)'),
+    ('1.11', 'go/data_service/internal/store/schema.go', r'authoritysql\.RequireEveryTableClustered\(ctx, (?:t\.)?db, t\.schema\)', 2),
+    ('1.11', 'go/data_service/cmd/writer_authority/main.go', r'return authoritysql\.RequireEveryTableClustered\(ctx, db, schema\)'),
+    # 1.12 match 热表分区数:等于后台分工片数。分区声明、九张表的分区列、建表子句、漂移检查、迁移白名单各钉一处
+    ('1.12', 'go/match/internal/authority/work_owner.go', r'^const WorkShards = 64\b'),
+    ('1.12', 'go/match/internal/authority/table_placement.go', r'schemamigrate\.HashPartition\{Column: column, Count: WorkShards\}'),
+    ('1.12', 'go/match/internal/authority/table_placement.go', r'^\t"(?:match|team)_[a-z_]+": +"(?:player|battle|owner|actor|team)_id",$', 9),
+    ('1.12', 'go/schemamigrate/plan.go', r'PARTITION BY HASH\(%s\) PARTITIONS %d \*/'),
+    ('1.12', 'go/schemamigrate/plan.go', r'Kind: FindingPartitionLayoutMismatch, Table: t\.name'),
+    ('1.12', 'go/shared/authoritysql/statement.go', r'"T! PARTITION BY HASH\(`(?:PLAYER|BATTLE|OWNER|ACTOR|TEAM)_ID`\) PARTITIONS 64"', 5),
+    # 1.13 邮件、帮会、交易库按玩家分区的六张表:分区数就是共享的分工片数。片数、三份分区清单、三处分区列、三处分区声明、
+    # 三张资产指令表的主键(分区列必须在主键里,聚簇主键建表后改不了)、迁移白名单各钉一处
+    ('1.13', 'go/shared/workshard/workshard.go', r'^const Shards = 64\b'),
+    ('1.13', 'go/mail/internal/data/table_placement.go', r'^var hashPartitionedTables = \[\]string\{"mail_asset_op", "mail_state"\}$'),
+    ('1.13', 'go/guild/internal/data/table_placement.go',
+     r'^var hashPartitionedTables = \[\]string\{"guild_asset_op", "guild_client_request", "guild_daily_counter"\}$'),
+    ('1.13', 'go/trade/internal/data/table_placement.go', r'^var hashPartitionedTables = \[\]string\{AssetOpTableName\}$'),
+    ('1.13', 'go/mail/internal/data/table_placement.go', r'^const hashPartitionColumn = "player_id"$'),
+    ('1.13', 'go/mail/internal/data/table_placement.go', r'schemamigrate\.HashPartition\{Column: hashPartitionColumn, Count: workshard\.Shards\}'),
+    ('1.13', 'go/guild/internal/data/table_placement.go', r'^const hashPartitionColumn = "player_id"$'),
+    ('1.13', 'go/guild/internal/data/table_placement.go', r'schemamigrate\.HashPartition\{Column: hashPartitionColumn, Count: workshard\.Shards\}'),
+    ('1.13', 'go/trade/internal/data/table_placement.go', r'^const hashPartitionColumn = "player_id"$'),
+    ('1.13', 'go/trade/internal/data/table_placement.go', r'schemamigrate\.HashPartition\{Column: hashPartitionColumn, Count: workshard\.Shards\}'),
+    ('1.13', 'proto/mail/mail_table.proto', r'^  option \(OptionPrimaryKey\) = "op_id,player_id";$'),
+    ('1.13', 'proto/guild/guild_db.proto', r'^  option\(OptionPrimaryKey\) = "op_id,player_id";$'),
+    ('1.13', 'proto/trade/trade_table.proto', r'^  option\(OptionPrimaryKey\) = "op_id,player_id";$'),
+    ('1.13', 'go/shared/authoritysql/statement.go', r'"T! PARTITION BY HASH\(`PLAYER_ID`\) PARTITIONS 64"'),
+    # 1.13 补登(2026-12-21):好友申请表、交易合同表分不了区,把片号存成一列放在后台索引最前面。
+    # 两处写片号的语句都用 workshard.ShardOf;片数改小,存量行里超出范围的片号没有副本认领
+    ('1.13', 'go/friend/internal/data/friend_repo.go', r'workshard\.ShardOf\(fromPlayerID\)'),
+    ('1.13', 'go/trade/internal/data/commerce_repo.go', r'workshard\.ShardOf\(v\.CommerceId\)'),
+    # 2026-12-22 再补:帮会历练两张、追杀令、邮件(两处发件)、支付两张,同一个做法
+    ('1.13', 'go/guild/internal/data/activity_repo.go', r'workshard\.ShardOf\(battle\.BattleID\)'),
+    ('1.13', 'go/guild/internal/data/trial_launch_repo.go', r'workshard\.ShardOf\(requestID\)'),
+    ('1.13', 'go/guild/internal/data/war_repo.go', r'workshard\.ShardOf\(rec\.BountyId\)'),
+    ('1.13', 'go/mail/internal/data/repo.go', r'workshard\.ShardOf\(id\)'),
+    ('1.13', 'go/mail/internal/data/campaign.go', r'workshard\.ShardOf\(id\)'),
+    ('1.13', 'go/payment/internal/data/repo.go', r'workshard\.ShardOf\(rec\.(?:OrderLo|TxnLo)\)', 2),
+    # 同日又补:历练大厅、帮战对局行、生死状入账闸门,给到期清理用
+    ('1.13', 'go/guild/internal/data/trial_lobby_sql.go', r'workshard\.ShardOf\(id\)'),
+    ('1.13', 'go/guild/internal/data/war_repo.go', r'workshard\.ShardOf\(rec\.BattleId\)'),
+    ('1.13', 'go/guild/internal/data/jianghu_grudge_repo.go', r'workshard\.ShardOf\(ev\.GetBattleId\(\)\)'),
     # 4.x 每次部署必须照传的参数
     ('4.1', _DEPLOY, r'if \(\[int\]\$Requested -gt 63\) \{'),
     ('4.1', _DEPLOY, r"if \(\[int\]\$Requested -eq 0 -and \$ReleaseProfileName -ne 'dev'\) \{"),

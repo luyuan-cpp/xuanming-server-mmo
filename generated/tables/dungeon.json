@@ -11,6 +11,7 @@
     2
    ],
    "round_limit": 0,
+   "scale_by_entry_level": 0,
    "scene_id": 17,
    "time_limit": 1800
   },
@@ -25,6 +26,7 @@
     7
    ],
    "round_limit": 0,
+   "scale_by_entry_level": 0,
    "scene_id": 18,
    "time_limit": 3600
   },
@@ -40,6 +42,7 @@
     16
    ],
    "round_limit": 0,
+   "scale_by_entry_level": 0,
    "scene_id": 19,
    "time_limit": 1800
   },
@@ -50,10 +53,11 @@
    "id": 4,
    "max_team_size": 1,
    "monster": [
-    1,
-    2
+    17,
+    18
    ],
    "round_limit": 0,
+   "scale_by_entry_level": 0,
    "scene_id": 1,
    "time_limit": 1800
   },
@@ -64,6 +68,7 @@
    "id": 5,
    "max_team_size": 5,
    "round_limit": 20,
+   "scale_by_entry_level": 0,
    "scene_id": 17,
    "time_limit": 720
   },
@@ -78,6 +83,7 @@
     102
    ],
    "round_limit": 12,
+   "scale_by_entry_level": 1,
    "scene_id": 17,
    "time_limit": 720
   },
@@ -92,6 +98,7 @@
     102
    ],
    "round_limit": 15,
+   "scale_by_entry_level": 1,
    "scene_id": 17,
    "time_limit": 720
   },
@@ -106,6 +113,7 @@
     103
    ],
    "round_limit": 12,
+   "scale_by_entry_level": 1,
    "scene_id": 17,
    "time_limit": 720
   },
@@ -120,6 +128,7 @@
     103
    ],
    "round_limit": 15,
+   "scale_by_entry_level": 1,
    "scene_id": 17,
    "time_limit": 720
   },
@@ -134,6 +143,7 @@
     105
    ],
    "round_limit": 12,
+   "scale_by_entry_level": 1,
    "scene_id": 17,
    "time_limit": 720
   },
@@ -148,6 +158,7 @@
     105
    ],
    "round_limit": 15,
+   "scale_by_entry_level": 1,
    "scene_id": 17,
    "time_limit": 720
   },
@@ -162,6 +173,7 @@
     107
    ],
    "round_limit": 12,
+   "scale_by_entry_level": 1,
    "scene_id": 17,
    "time_limit": 720
   },
@@ -176,6 +188,7 @@
     107
    ],
    "round_limit": 15,
+   "scale_by_entry_level": 1,
    "scene_id": 17,
    "time_limit": 720
   },
@@ -186,10 +199,11 @@
    "id": 109,
    "max_team_size": 5,
    "monster": [
-    101,
-    102
+    117,
+    118
    ],
    "round_limit": 8,
+   "scale_by_entry_level": 1,
    "scene_id": 17,
    "time_limit": 720
   },
@@ -200,6 +214,7 @@
    "id": 110,
    "max_team_size": 5,
    "round_limit": 16,
+   "scale_by_entry_level": 0,
    "scene_id": 17,
    "time_limit": 720
   },
@@ -213,6 +228,7 @@
     108
    ],
    "round_limit": 12,
+   "scale_by_entry_level": 0,
    "scene_id": 17,
    "time_limit": 600
   },
@@ -228,6 +244,7 @@
     103
    ],
    "round_limit": 15,
+   "scale_by_entry_level": 1,
    "scene_id": 17,
    "time_limit": 720
   },
@@ -243,6 +260,7 @@
     203
    ],
    "round_limit": 15,
+   "scale_by_entry_level": 1,
    "scene_id": 9000,
    "time_limit": 900
   },
@@ -258,6 +276,7 @@
     206
    ],
    "round_limit": 15,
+   "scale_by_entry_level": 1,
    "scene_id": 23007,
    "time_limit": 900
   },
@@ -273,6 +292,7 @@
     209
    ],
    "round_limit": 15,
+   "scale_by_entry_level": 1,
    "scene_id": 34,
    "time_limit": 900
   },
@@ -288,6 +308,7 @@
     213
    ],
    "round_limit": 15,
+   "scale_by_entry_level": 1,
    "scene_id": 9000,
    "time_limit": 900
   },
@@ -303,6 +324,7 @@
     216
    ],
    "round_limit": 15,
+   "scale_by_entry_level": 1,
    "scene_id": 23007,
    "time_limit": 900
   },
@@ -318,6 +340,7 @@
     219
    ],
    "round_limit": 15,
+   "scale_by_entry_level": 1,
    "scene_id": 34,
    "time_limit": 900
   },
@@ -331,6 +354,7 @@
     301
    ],
    "round_limit": 8,
+   "scale_by_entry_level": 0,
    "scene_id": 1,
    "time_limit": 600
   },
@@ -346,6 +370,7 @@
     304
    ],
    "round_limit": 8,
+   "scale_by_entry_level": 0,
    "scene_id": 1,
    "time_limit": 600
   },
@@ -360,6 +385,7 @@
     312
    ],
    "round_limit": 5,
+   "scale_by_entry_level": 0,
    "scene_id": 1,
    "time_limit": 600
   },
@@ -374,6 +400,7 @@
     314
    ],
    "round_limit": 5,
+   "scale_by_entry_level": 0,
    "scene_id": 1,
    "time_limit": 600
   },
@@ -388,6 +415,7 @@
     316
    ],
    "round_limit": 5,
+   "scale_by_entry_level": 0,
    "scene_id": 1,
    "time_limit": 600
   },
@@ -401,6 +429,7 @@
     321
    ],
    "round_limit": 10,
+   "scale_by_entry_level": 0,
    "scene_id": 1,
    "time_limit": 600
   },
@@ -414,6 +443,7 @@
     322
    ],
    "round_limit": 10,
+   "scale_by_entry_level": 0,
    "scene_id": 1,
    "time_limit": 600
   },
@@ -427,6 +457,7 @@
     323
    ],
    "round_limit": 10,
+   "scale_by_entry_level": 0,
    "scene_id": 1,
    "time_limit": 600
   },
@@ -441,6 +472,7 @@
     112
    ],
    "round_limit": 12,
+   "scale_by_entry_level": 1,
    "scene_id": 9000,
    "time_limit": 720
   },
@@ -455,6 +487,7 @@
     114
    ],
    "round_limit": 12,
+   "scale_by_entry_level": 1,
    "scene_id": 34,
    "time_limit": 720
   },
@@ -469,6 +502,7 @@
     116
    ],
    "round_limit": 12,
+   "scale_by_entry_level": 1,
    "scene_id": 23007,
    "time_limit": 720
   },
@@ -482,6 +516,7 @@
     311
    ],
    "round_limit": 6,
+   "scale_by_entry_level": 0,
    "scene_id": 17,
    "time_limit": 600
   },
@@ -492,6 +527,7 @@
    "id": 116,
    "max_team_size": 5,
    "round_limit": 16,
+   "scale_by_entry_level": 0,
    "scene_id": 17,
    "time_limit": 720
   },
@@ -502,6 +538,7 @@
    "id": 117,
    "max_team_size": 5,
    "round_limit": 16,
+   "scale_by_entry_level": 0,
    "scene_id": 17,
    "time_limit": 720
   },
@@ -512,6 +549,7 @@
    "id": 118,
    "max_team_size": 5,
    "round_limit": 12,
+   "scale_by_entry_level": 0,
    "scene_id": 17,
    "time_limit": 720
   },
@@ -525,6 +563,7 @@
     401
    ],
    "round_limit": 0,
+   "scale_by_entry_level": 0,
    "scene_id": 9000,
    "time_limit": 1800
   },
@@ -538,6 +577,7 @@
     402
    ],
    "round_limit": 0,
+   "scale_by_entry_level": 0,
    "scene_id": 34,
    "time_limit": 1800
   },
@@ -551,6 +591,7 @@
     403
    ],
    "round_limit": 0,
+   "scale_by_entry_level": 0,
    "scene_id": 23007,
    "time_limit": 1800
   }

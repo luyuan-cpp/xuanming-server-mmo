@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"match/internal/authority"
 	"match/internal/svc"
 	battlepb "proto/battle"
 	matchpb "proto/match"
@@ -63,6 +64,24 @@ func TestBuildCustomDuelFreePresetContextUnrated(t *testing.T) {
 	require.Equal(t, uint64(2002), ctx.Members[1].PlayerId)
 	require.Equal(t, uint32(103), ctx.Members[1].Presets.CharacterPresetId)
 	require.Equal(t, uint32(201), ctx.Members[1].Presets.PetPresetId)
+}
+
+// 切磋坊每侧 1 人:支援预设(守心 103、护主 203,RankedPreset.min_pvp_team_size = 3)不提供,哪一边选了都拒;
+// 都不选时兜底到默认预设,默认预设 1V1 可用(docs/planning/balance-round3-rules-20261221.md 第 5 项)。
+func TestBuildCustomDuelFreePresetContextRejectsSupportPresetsIn1v1(t *testing.T) {
+	s := &svc.ServiceContext{Authority: &authority.Store{}}
+	picked := &battlepb.CustomDuelRules{UseFreePreset: true, ChallengerCharacterPresetId: 102, ChallengerPetPresetId: 202}
+	_, err := buildCustomDuelFreePresetContext(s, 1001, 2002, picked, 103, 201)
+	require.ErrorIs(t, err, authority.ErrRankedPresetInvalid, "responder picked 103")
+	_, err = buildCustomDuelFreePresetContext(s, 1001, 2002, &battlepb.CustomDuelRules{UseFreePreset: true, ChallengerPetPresetId: 203}, 0, 0)
+	require.ErrorIs(t, err, authority.ErrRankedPresetInvalid, "challenger picked 203")
+
+	ctx, err := buildCustomDuelFreePresetContext(s, 1001, 2002, &battlepb.CustomDuelRules{UseFreePreset: true}, 0, 0)
+	require.NoError(t, err)
+	for _, m := range ctx.GetMembers() {
+		require.Equal(t, uint32(101), m.GetPresets().GetCharacterPresetId())
+		require.Equal(t, uint32(201), m.GetPresets().GetPetPresetId())
+	}
 }
 
 func TestRankedV7LiveSpectateVisibilitySummaryAndRematchTTL(t *testing.T) {

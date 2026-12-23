@@ -65,9 +65,9 @@ var guildExpectedGuildTotal = metric.NewCounterVec(&metric.CounterVecOpts{
 	Namespace: "guild",
 	Subsystem: "manage",
 	Name:      "expected_guild_total",
-	Help: "带 expected_guild_id 的五个写 RPC(leave / disband / kick / transfer / set_role)的栅栏计数。" +
-		"absent = 客户端没带(旧客户端,按服务端查到的帮会执行);mismatch = 操作者此刻不在预期帮会,已拒绝、未写。" +
-		"absent 降到 0 之前,超时后晚到的旧请求仍可能作用到玩家的新帮会。",
+	Help: "Fence results of the five write RPCs that carry expected_guild_id (leave|disband|kick|transfer|set_role), by method and outcome. " +
+		"absent = the client did not send it (old client; the guild the server finds is used); mismatch = the operator is not in the expected guild right now, so the request was refused and nothing was written. " +
+		"Until absent drops to 0, an old request arriving late after a timeout can still act on the player's new guild.",
 	Labels: []string{"method", "outcome"},
 })
 

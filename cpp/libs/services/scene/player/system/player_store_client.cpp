@@ -1146,8 +1146,24 @@ void PlayerStoreClient::ReleaseHeldForClaim(Guid playerId, bool claimRefused)
     {
         return;
     }
+    if (claimRefused)
+    {
+        DropSaveHeldForClaim(playerId);
+        return;
+    }
     it->second.pendingHeldForClaim = false;
-    if (claimRefused && it->second.pending.has_value())
+    Advance(playerId);
+}
+
+void PlayerStoreClient::DropSaveHeldForClaim(Guid playerId)
+{
+    const auto it = states.find(playerId);
+    if (it == states.end() || !it->second.pendingHeldForClaim)
+    {
+        return;
+    }
+    it->second.pendingHeldForClaim = false;
+    if (it->second.pending.has_value())
     {
         Pending dropped = std::move(*it->second.pending);
         it->second.pending.reset();

@@ -311,7 +311,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 
 	if (ActivityScheduleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[ActivitySchedule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[ActivitySchedule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!ActivityScheduleTable->LoadFromDir(InConfigDir, Error))
@@ -325,7 +325,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (ActivityVitalityRewardTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[ActivityVitalityReward] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[ActivityVitalityReward] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!ActivityVitalityRewardTable->LoadFromDir(InConfigDir, Error))
@@ -339,7 +339,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (ActivityVitalityRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[ActivityVitalityRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[ActivityVitalityRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!ActivityVitalityRuleTable->LoadFromDir(InConfigDir, Error))
@@ -353,7 +353,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (ActorActionCombatStateTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[ActorActionCombatState] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[ActorActionCombatState] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!ActorActionCombatStateTable->LoadFromDir(InConfigDir, Error))
@@ -367,7 +367,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (ActorActionStateTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[ActorActionState] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[ActorActionState] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!ActorActionStateTable->LoadFromDir(InConfigDir, Error))
@@ -381,7 +381,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (AfkPassRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AfkPassRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[AfkPassRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!AfkPassRuleTable->LoadFromDir(InConfigDir, Error))
@@ -395,7 +395,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (AppearanceRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AppearanceRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[AppearanceRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!AppearanceRuleTable->LoadFromDir(InConfigDir, Error))
@@ -409,7 +409,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (AppearanceSeriesTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AppearanceSeries] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[AppearanceSeries] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!AppearanceSeriesTable->LoadFromDir(InConfigDir, Error))
@@ -423,7 +423,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (AttributeAllocRatioTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AttributeAllocRatio] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[AttributeAllocRatio] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!AttributeAllocRatioTable->LoadFromDir(InConfigDir, Error))
@@ -437,7 +437,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (AttributeAutoPlanTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AttributeAutoPlan] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[AttributeAutoPlan] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!AttributeAutoPlanTable->LoadFromDir(InConfigDir, Error))
@@ -451,7 +451,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (AttributeDimensionTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AttributeDimension] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[AttributeDimension] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!AttributeDimensionTable->LoadFromDir(InConfigDir, Error))
@@ -465,7 +465,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (AttributePoolTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AttributePool] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[AttributePool] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!AttributePoolTable->LoadFromDir(InConfigDir, Error))
@@ -479,7 +479,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (AttributeRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AttributeRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[AttributeRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!AttributeRuleTable->LoadFromDir(InConfigDir, Error))
@@ -493,7 +493,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (BaseSceneTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[BaseScene] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[BaseScene] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!BaseSceneTable->LoadFromDir(InConfigDir, Error))
@@ -507,7 +507,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (BattleProgressionRewardTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[BattleProgressionReward] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[BattleProgressionReward] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!BattleProgressionRewardTable->LoadFromDir(InConfigDir, Error))
@@ -521,7 +521,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (BattleProgressionRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[BattleProgressionRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[BattleProgressionRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!BattleProgressionRuleTable->LoadFromDir(InConfigDir, Error))
@@ -535,7 +535,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (BuffTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Buff] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Buff] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!BuffTable->LoadFromDir(InConfigDir, Error))
@@ -549,7 +549,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (CharacterAppearanceTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[CharacterAppearance] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[CharacterAppearance] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!CharacterAppearanceTable->LoadFromDir(InConfigDir, Error))
@@ -563,7 +563,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (ClassTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Class] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Class] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!ClassTable->LoadFromDir(InConfigDir, Error))
@@ -577,7 +577,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (ConditionTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Condition] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Condition] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!ConditionTable->LoadFromDir(InConfigDir, Error))
@@ -591,7 +591,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (CooldownTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Cooldown] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Cooldown] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!CooldownTable->LoadFromDir(InConfigDir, Error))
@@ -605,7 +605,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (CosmeticShowcaseTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[CosmeticShowcase] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[CosmeticShowcase] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!CosmeticShowcaseTable->LoadFromDir(InConfigDir, Error))
@@ -619,7 +619,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (DungeonTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Dungeon] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Dungeon] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!DungeonTable->LoadFromDir(InConfigDir, Error))
@@ -633,7 +633,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (EquipAffixPoolTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipAffixPool] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipAffixPool] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!EquipAffixPoolTable->LoadFromDir(InConfigDir, Error))
@@ -647,7 +647,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (EquipAffixQualityTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipAffixQuality] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipAffixQuality] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!EquipAffixQualityTable->LoadFromDir(InConfigDir, Error))
@@ -661,7 +661,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (EquipAffixRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipAffixRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipAffixRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!EquipAffixRuleTable->LoadFromDir(InConfigDir, Error))
@@ -675,7 +675,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (EquipArtifactTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipArtifact] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipArtifact] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!EquipArtifactTable->LoadFromDir(InConfigDir, Error))
@@ -689,7 +689,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (EquipAttributeTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipAttribute] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipAttribute] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!EquipAttributeTable->LoadFromDir(InConfigDir, Error))
@@ -703,7 +703,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (EquipAttributeCapTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipAttributeCap] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipAttributeCap] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!EquipAttributeCapTable->LoadFromDir(InConfigDir, Error))
@@ -717,7 +717,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (EquipEnhanceTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipEnhance] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipEnhance] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!EquipEnhanceTable->LoadFromDir(InConfigDir, Error))
@@ -731,7 +731,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (EquipGemTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipGem] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipGem] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!EquipGemTable->LoadFromDir(InConfigDir, Error))
@@ -745,7 +745,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (EquipGemSocketTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipGemSocket] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipGemSocket] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!EquipGemSocketTable->LoadFromDir(InConfigDir, Error))
@@ -759,7 +759,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (EquipSlotTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipSlot] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipSlot] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!EquipSlotTable->LoadFromDir(InConfigDir, Error))
@@ -773,7 +773,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (EquipV1AffixTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipV1Affix] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipV1Affix] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!EquipV1AffixTable->LoadFromDir(InConfigDir, Error))
@@ -787,7 +787,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (FestivalBeastActivityTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[FestivalBeastActivity] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[FestivalBeastActivity] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!FestivalBeastActivityTable->LoadFromDir(InConfigDir, Error))
@@ -801,7 +801,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (FestivalBeastTierTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[FestivalBeastTier] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[FestivalBeastTier] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!FestivalBeastTierTable->LoadFromDir(InConfigDir, Error))
@@ -815,7 +815,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (GlobalVariableTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GlobalVariable] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[GlobalVariable] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!GlobalVariableTable->LoadFromDir(InConfigDir, Error))
@@ -829,7 +829,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (GuildActivityTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildActivity] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildActivity] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!GuildActivityTable->LoadFromDir(InConfigDir, Error))
@@ -843,7 +843,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (GuildDonateTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildDonate] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildDonate] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!GuildDonateTable->LoadFromDir(InConfigDir, Error))
@@ -857,7 +857,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (GuildLevelTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildLevel] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildLevel] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!GuildLevelTable->LoadFromDir(InConfigDir, Error))
@@ -871,7 +871,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (GuildRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!GuildRuleTable->LoadFromDir(InConfigDir, Error))
@@ -885,7 +885,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (GuildShopTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildShop] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildShop] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!GuildShopTable->LoadFromDir(InConfigDir, Error))
@@ -899,7 +899,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (GuildWarMilestoneTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildWarMilestone] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildWarMilestone] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!GuildWarMilestoneTable->LoadFromDir(InConfigDir, Error))
@@ -913,7 +913,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (GuildWarRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildWarRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildWarRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!GuildWarRuleTable->LoadFromDir(InConfigDir, Error))
@@ -927,7 +927,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (ItemTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Item] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Item] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!ItemTable->LoadFromDir(InConfigDir, Error))
@@ -941,7 +941,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (JianghuRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[JianghuRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[JianghuRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!JianghuRuleTable->LoadFromDir(InConfigDir, Error))
@@ -955,7 +955,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (MessageLimiterTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[MessageLimiter] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[MessageLimiter] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!MessageLimiterTable->LoadFromDir(InConfigDir, Error))
@@ -969,7 +969,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (MirrorTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Mirror] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Mirror] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!MirrorTable->LoadFromDir(InConfigDir, Error))
@@ -983,7 +983,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (MissionTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Mission] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Mission] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!MissionTable->LoadFromDir(InConfigDir, Error))
@@ -997,7 +997,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (MonsterTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Monster] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Monster] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!MonsterTable->LoadFromDir(InConfigDir, Error))
@@ -1011,7 +1011,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (MysteryMerchantGoodsTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[MysteryMerchantGoods] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[MysteryMerchantGoods] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!MysteryMerchantGoodsTable->LoadFromDir(InConfigDir, Error))
@@ -1025,7 +1025,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (MysteryMerchantRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[MysteryMerchantRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[MysteryMerchantRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!MysteryMerchantRuleTable->LoadFromDir(InConfigDir, Error))
@@ -1039,7 +1039,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (MysteryMerchantSpotTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[MysteryMerchantSpot] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[MysteryMerchantSpot] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!MysteryMerchantSpotTable->LoadFromDir(InConfigDir, Error))
@@ -1053,7 +1053,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (PetTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Pet] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Pet] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!PetTable->LoadFromDir(InConfigDir, Error))
@@ -1067,7 +1067,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (PetCosmeticTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[PetCosmetic] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[PetCosmetic] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!PetCosmeticTable->LoadFromDir(InConfigDir, Error))
@@ -1081,7 +1081,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (PetEntryTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[PetEntry] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[PetEntry] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!PetEntryTable->LoadFromDir(InConfigDir, Error))
@@ -1095,7 +1095,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (PetRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[PetRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[PetRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!PetRuleTable->LoadFromDir(InConfigDir, Error))
@@ -1109,7 +1109,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (PetTierTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[PetTier] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[PetTier] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!PetTierTable->LoadFromDir(InConfigDir, Error))
@@ -1123,7 +1123,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (PlayModeTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[PlayMode] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[PlayMode] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!PlayModeTable->LoadFromDir(InConfigDir, Error))
@@ -1137,7 +1137,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (PlayerLevelExpTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[PlayerLevelExp] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[PlayerLevelExp] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!PlayerLevelExpTable->LoadFromDir(InConfigDir, Error))
@@ -1151,7 +1151,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (RankedPresetTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[RankedPreset] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[RankedPreset] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!RankedPresetTable->LoadFromDir(InConfigDir, Error))
@@ -1165,7 +1165,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (RankedRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[RankedRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[RankedRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!RankedRuleTable->LoadFromDir(InConfigDir, Error))
@@ -1179,7 +1179,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (RewardTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Reward] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Reward] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!RewardTable->LoadFromDir(InConfigDir, Error))
@@ -1193,7 +1193,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (RewardedAdSlotTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[RewardedAdSlot] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[RewardedAdSlot] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!RewardedAdSlotTable->LoadFromDir(InConfigDir, Error))
@@ -1207,7 +1207,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (RoleNameRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[RoleNameRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[RoleNameRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!RoleNameRuleTable->LoadFromDir(InConfigDir, Error))
@@ -1221,7 +1221,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (SeasonRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SeasonRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[SeasonRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!SeasonRuleTable->LoadFromDir(InConfigDir, Error))
@@ -1235,7 +1235,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (SeasonSealTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SeasonSeal] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[SeasonSeal] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!SeasonSealTable->LoadFromDir(InConfigDir, Error))
@@ -1249,7 +1249,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (SkillTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Skill] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Skill] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!SkillTable->LoadFromDir(InConfigDir, Error))
@@ -1263,7 +1263,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (SkillPermissionTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SkillPermission] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[SkillPermission] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!SkillPermissionTable->LoadFromDir(InConfigDir, Error))
@@ -1277,7 +1277,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (SkillScrollCraftTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SkillScrollCraft] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[SkillScrollCraft] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!SkillScrollCraftTable->LoadFromDir(InConfigDir, Error))
@@ -1291,7 +1291,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (SkillVfxCosmeticTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SkillVfxCosmetic] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[SkillVfxCosmetic] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!SkillVfxCosmeticTable->LoadFromDir(InConfigDir, Error))
@@ -1305,7 +1305,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (SpiritShopGoodsTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SpiritShopGoods] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[SpiritShopGoods] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!SpiritShopGoodsTable->LoadFromDir(InConfigDir, Error))
@@ -1319,7 +1319,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (SpiritShopLimitGroupTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SpiritShopLimitGroup] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[SpiritShopLimitGroup] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!SpiritShopLimitGroupTable->LoadFromDir(InConfigDir, Error))
@@ -1333,7 +1333,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (TestTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Test] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Test] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TestTable->LoadFromDir(InConfigDir, Error))
@@ -1347,7 +1347,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (TestMultiKeyTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TestMultiKey] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[TestMultiKey] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TestMultiKeyTable->LoadFromDir(InConfigDir, Error))
@@ -1361,7 +1361,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (TournamentRewardTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TournamentReward] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[TournamentReward] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TournamentRewardTable->LoadFromDir(InConfigDir, Error))
@@ -1375,7 +1375,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (TournamentRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TournamentRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[TournamentRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TournamentRuleTable->LoadFromDir(InConfigDir, Error))
@@ -1389,7 +1389,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (TravelPassSeasonTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TravelPassSeason] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[TravelPassSeason] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TravelPassSeasonTable->LoadFromDir(InConfigDir, Error))
@@ -1403,7 +1403,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (TravelPassTierTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TravelPassTier] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[TravelPassTier] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TravelPassTierTable->LoadFromDir(InConfigDir, Error))
@@ -1417,7 +1417,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (TrialJournalEntryTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TrialJournalEntry] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[TrialJournalEntry] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TrialJournalEntryTable->LoadFromDir(InConfigDir, Error))
@@ -1431,7 +1431,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (TrialJournalMilestoneTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TrialJournalMilestone] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[TrialJournalMilestone] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TrialJournalMilestoneTable->LoadFromDir(InConfigDir, Error))
@@ -1445,7 +1445,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (TrialJournalSealTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TrialJournalSeal] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[TrialJournalSeal] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TrialJournalSealTable->LoadFromDir(InConfigDir, Error))
@@ -1459,7 +1459,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (WorldTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[World] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[World] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!WorldTable->LoadFromDir(InConfigDir, Error))
@@ -1473,7 +1473,7 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (ZoneGroupTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[ZoneGroup] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[ZoneGroup] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!ZoneGroupTable->LoadFromDir(InConfigDir, Error))
@@ -1494,19 +1494,19 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	}
 	if (bAllOk)
 	{
-		UE_LOG(LogConfigTable, Log, TEXT("全部 %d 张配置表装载完成(第 %d 代): %s"), TableCount, LoadVersion, *InConfigDir);
+		UE_LOG(LogConfigTable, Log, TEXT("Loaded all %d config tables (generation %d): %s"), TableCount, LoadVersion, *InConfigDir);
 	}
 	else if (bAnySwapped)
 	{
 		// 失败的表留在旧一代 —— 这里是「部分新、部分旧」,不是一个一致的截面。
 		// LoadVersion 照样 +1:混代恰恰是缓存最需要被通知的情形。
 		UE_LOG(LogConfigTable, Error,
-			TEXT("配置表装载有失败项,表集合处于混代状态(失效版本号已 +1 到 %d): %s"), LoadVersion, *InConfigDir);
+			TEXT("Some config tables failed to load; the table set now mixes generations (LoadVersion is now %d): %s"), LoadVersion, *InConfigDir);
 	}
 	else
 	{
 		// 一张都没换代:没有任何东西过期,版本号不动。
-		UE_LOG(LogConfigTable, Error, TEXT("配置表全部装载失败,表集合原封不动(仍为第 %d 代): %s"), LoadVersion, *InConfigDir);
+		UE_LOG(LogConfigTable, Error, TEXT("Every config table failed to load; the table set is unchanged (still generation %d): %s"), LoadVersion, *InConfigDir);
 	}
 	return bAllOk;
 }
@@ -1521,12 +1521,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (ActivityScheduleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[ActivitySchedule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[ActivitySchedule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UActivityScheduleTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[ActivitySchedule] 取不到 %s"), UActivityScheduleTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[ActivitySchedule] the text provider did not return %s"), UActivityScheduleTable::FileName());
 		bAllOk = false;
 	}
 	else if (!ActivityScheduleTable->LoadFromJson(JsonText, Error))
@@ -1541,12 +1541,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (ActivityVitalityRewardTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[ActivityVitalityReward] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[ActivityVitalityReward] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UActivityVitalityRewardTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[ActivityVitalityReward] 取不到 %s"), UActivityVitalityRewardTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[ActivityVitalityReward] the text provider did not return %s"), UActivityVitalityRewardTable::FileName());
 		bAllOk = false;
 	}
 	else if (!ActivityVitalityRewardTable->LoadFromJson(JsonText, Error))
@@ -1561,12 +1561,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (ActivityVitalityRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[ActivityVitalityRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[ActivityVitalityRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UActivityVitalityRuleTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[ActivityVitalityRule] 取不到 %s"), UActivityVitalityRuleTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[ActivityVitalityRule] the text provider did not return %s"), UActivityVitalityRuleTable::FileName());
 		bAllOk = false;
 	}
 	else if (!ActivityVitalityRuleTable->LoadFromJson(JsonText, Error))
@@ -1581,12 +1581,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (ActorActionCombatStateTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[ActorActionCombatState] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[ActorActionCombatState] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UActorActionCombatStateTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[ActorActionCombatState] 取不到 %s"), UActorActionCombatStateTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[ActorActionCombatState] the text provider did not return %s"), UActorActionCombatStateTable::FileName());
 		bAllOk = false;
 	}
 	else if (!ActorActionCombatStateTable->LoadFromJson(JsonText, Error))
@@ -1601,12 +1601,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (ActorActionStateTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[ActorActionState] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[ActorActionState] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UActorActionStateTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[ActorActionState] 取不到 %s"), UActorActionStateTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[ActorActionState] the text provider did not return %s"), UActorActionStateTable::FileName());
 		bAllOk = false;
 	}
 	else if (!ActorActionStateTable->LoadFromJson(JsonText, Error))
@@ -1621,12 +1621,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (AfkPassRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AfkPassRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[AfkPassRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UAfkPassRuleTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AfkPassRule] 取不到 %s"), UAfkPassRuleTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[AfkPassRule] the text provider did not return %s"), UAfkPassRuleTable::FileName());
 		bAllOk = false;
 	}
 	else if (!AfkPassRuleTable->LoadFromJson(JsonText, Error))
@@ -1641,12 +1641,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (AppearanceRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AppearanceRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[AppearanceRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UAppearanceRuleTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AppearanceRule] 取不到 %s"), UAppearanceRuleTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[AppearanceRule] the text provider did not return %s"), UAppearanceRuleTable::FileName());
 		bAllOk = false;
 	}
 	else if (!AppearanceRuleTable->LoadFromJson(JsonText, Error))
@@ -1661,12 +1661,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (AppearanceSeriesTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AppearanceSeries] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[AppearanceSeries] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UAppearanceSeriesTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AppearanceSeries] 取不到 %s"), UAppearanceSeriesTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[AppearanceSeries] the text provider did not return %s"), UAppearanceSeriesTable::FileName());
 		bAllOk = false;
 	}
 	else if (!AppearanceSeriesTable->LoadFromJson(JsonText, Error))
@@ -1681,12 +1681,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (AttributeAllocRatioTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AttributeAllocRatio] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[AttributeAllocRatio] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UAttributeAllocRatioTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AttributeAllocRatio] 取不到 %s"), UAttributeAllocRatioTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[AttributeAllocRatio] the text provider did not return %s"), UAttributeAllocRatioTable::FileName());
 		bAllOk = false;
 	}
 	else if (!AttributeAllocRatioTable->LoadFromJson(JsonText, Error))
@@ -1701,12 +1701,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (AttributeAutoPlanTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AttributeAutoPlan] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[AttributeAutoPlan] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UAttributeAutoPlanTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AttributeAutoPlan] 取不到 %s"), UAttributeAutoPlanTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[AttributeAutoPlan] the text provider did not return %s"), UAttributeAutoPlanTable::FileName());
 		bAllOk = false;
 	}
 	else if (!AttributeAutoPlanTable->LoadFromJson(JsonText, Error))
@@ -1721,12 +1721,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (AttributeDimensionTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AttributeDimension] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[AttributeDimension] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UAttributeDimensionTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AttributeDimension] 取不到 %s"), UAttributeDimensionTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[AttributeDimension] the text provider did not return %s"), UAttributeDimensionTable::FileName());
 		bAllOk = false;
 	}
 	else if (!AttributeDimensionTable->LoadFromJson(JsonText, Error))
@@ -1741,12 +1741,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (AttributePoolTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AttributePool] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[AttributePool] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UAttributePoolTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AttributePool] 取不到 %s"), UAttributePoolTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[AttributePool] the text provider did not return %s"), UAttributePoolTable::FileName());
 		bAllOk = false;
 	}
 	else if (!AttributePoolTable->LoadFromJson(JsonText, Error))
@@ -1761,12 +1761,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (AttributeRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AttributeRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[AttributeRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UAttributeRuleTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[AttributeRule] 取不到 %s"), UAttributeRuleTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[AttributeRule] the text provider did not return %s"), UAttributeRuleTable::FileName());
 		bAllOk = false;
 	}
 	else if (!AttributeRuleTable->LoadFromJson(JsonText, Error))
@@ -1781,12 +1781,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (BaseSceneTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[BaseScene] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[BaseScene] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UBaseSceneTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[BaseScene] 取不到 %s"), UBaseSceneTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[BaseScene] the text provider did not return %s"), UBaseSceneTable::FileName());
 		bAllOk = false;
 	}
 	else if (!BaseSceneTable->LoadFromJson(JsonText, Error))
@@ -1801,12 +1801,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (BattleProgressionRewardTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[BattleProgressionReward] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[BattleProgressionReward] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UBattleProgressionRewardTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[BattleProgressionReward] 取不到 %s"), UBattleProgressionRewardTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[BattleProgressionReward] the text provider did not return %s"), UBattleProgressionRewardTable::FileName());
 		bAllOk = false;
 	}
 	else if (!BattleProgressionRewardTable->LoadFromJson(JsonText, Error))
@@ -1821,12 +1821,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (BattleProgressionRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[BattleProgressionRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[BattleProgressionRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UBattleProgressionRuleTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[BattleProgressionRule] 取不到 %s"), UBattleProgressionRuleTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[BattleProgressionRule] the text provider did not return %s"), UBattleProgressionRuleTable::FileName());
 		bAllOk = false;
 	}
 	else if (!BattleProgressionRuleTable->LoadFromJson(JsonText, Error))
@@ -1841,12 +1841,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (BuffTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Buff] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Buff] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UBuffTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Buff] 取不到 %s"), UBuffTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[Buff] the text provider did not return %s"), UBuffTable::FileName());
 		bAllOk = false;
 	}
 	else if (!BuffTable->LoadFromJson(JsonText, Error))
@@ -1861,12 +1861,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (CharacterAppearanceTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[CharacterAppearance] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[CharacterAppearance] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UCharacterAppearanceTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[CharacterAppearance] 取不到 %s"), UCharacterAppearanceTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[CharacterAppearance] the text provider did not return %s"), UCharacterAppearanceTable::FileName());
 		bAllOk = false;
 	}
 	else if (!CharacterAppearanceTable->LoadFromJson(JsonText, Error))
@@ -1881,12 +1881,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (ClassTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Class] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Class] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UClassTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Class] 取不到 %s"), UClassTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[Class] the text provider did not return %s"), UClassTable::FileName());
 		bAllOk = false;
 	}
 	else if (!ClassTable->LoadFromJson(JsonText, Error))
@@ -1901,12 +1901,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (ConditionTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Condition] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Condition] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UConditionTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Condition] 取不到 %s"), UConditionTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[Condition] the text provider did not return %s"), UConditionTable::FileName());
 		bAllOk = false;
 	}
 	else if (!ConditionTable->LoadFromJson(JsonText, Error))
@@ -1921,12 +1921,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (CooldownTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Cooldown] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Cooldown] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UCooldownTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Cooldown] 取不到 %s"), UCooldownTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[Cooldown] the text provider did not return %s"), UCooldownTable::FileName());
 		bAllOk = false;
 	}
 	else if (!CooldownTable->LoadFromJson(JsonText, Error))
@@ -1941,12 +1941,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (CosmeticShowcaseTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[CosmeticShowcase] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[CosmeticShowcase] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UCosmeticShowcaseTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[CosmeticShowcase] 取不到 %s"), UCosmeticShowcaseTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[CosmeticShowcase] the text provider did not return %s"), UCosmeticShowcaseTable::FileName());
 		bAllOk = false;
 	}
 	else if (!CosmeticShowcaseTable->LoadFromJson(JsonText, Error))
@@ -1961,12 +1961,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (DungeonTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Dungeon] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Dungeon] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UDungeonTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Dungeon] 取不到 %s"), UDungeonTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[Dungeon] the text provider did not return %s"), UDungeonTable::FileName());
 		bAllOk = false;
 	}
 	else if (!DungeonTable->LoadFromJson(JsonText, Error))
@@ -1981,12 +1981,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (EquipAffixPoolTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipAffixPool] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipAffixPool] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UEquipAffixPoolTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipAffixPool] 取不到 %s"), UEquipAffixPoolTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipAffixPool] the text provider did not return %s"), UEquipAffixPoolTable::FileName());
 		bAllOk = false;
 	}
 	else if (!EquipAffixPoolTable->LoadFromJson(JsonText, Error))
@@ -2001,12 +2001,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (EquipAffixQualityTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipAffixQuality] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipAffixQuality] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UEquipAffixQualityTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipAffixQuality] 取不到 %s"), UEquipAffixQualityTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipAffixQuality] the text provider did not return %s"), UEquipAffixQualityTable::FileName());
 		bAllOk = false;
 	}
 	else if (!EquipAffixQualityTable->LoadFromJson(JsonText, Error))
@@ -2021,12 +2021,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (EquipAffixRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipAffixRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipAffixRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UEquipAffixRuleTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipAffixRule] 取不到 %s"), UEquipAffixRuleTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipAffixRule] the text provider did not return %s"), UEquipAffixRuleTable::FileName());
 		bAllOk = false;
 	}
 	else if (!EquipAffixRuleTable->LoadFromJson(JsonText, Error))
@@ -2041,12 +2041,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (EquipArtifactTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipArtifact] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipArtifact] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UEquipArtifactTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipArtifact] 取不到 %s"), UEquipArtifactTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipArtifact] the text provider did not return %s"), UEquipArtifactTable::FileName());
 		bAllOk = false;
 	}
 	else if (!EquipArtifactTable->LoadFromJson(JsonText, Error))
@@ -2061,12 +2061,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (EquipAttributeTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipAttribute] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipAttribute] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UEquipAttributeTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipAttribute] 取不到 %s"), UEquipAttributeTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipAttribute] the text provider did not return %s"), UEquipAttributeTable::FileName());
 		bAllOk = false;
 	}
 	else if (!EquipAttributeTable->LoadFromJson(JsonText, Error))
@@ -2081,12 +2081,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (EquipAttributeCapTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipAttributeCap] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipAttributeCap] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UEquipAttributeCapTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipAttributeCap] 取不到 %s"), UEquipAttributeCapTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipAttributeCap] the text provider did not return %s"), UEquipAttributeCapTable::FileName());
 		bAllOk = false;
 	}
 	else if (!EquipAttributeCapTable->LoadFromJson(JsonText, Error))
@@ -2101,12 +2101,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (EquipEnhanceTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipEnhance] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipEnhance] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UEquipEnhanceTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipEnhance] 取不到 %s"), UEquipEnhanceTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipEnhance] the text provider did not return %s"), UEquipEnhanceTable::FileName());
 		bAllOk = false;
 	}
 	else if (!EquipEnhanceTable->LoadFromJson(JsonText, Error))
@@ -2121,12 +2121,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (EquipGemTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipGem] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipGem] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UEquipGemTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipGem] 取不到 %s"), UEquipGemTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipGem] the text provider did not return %s"), UEquipGemTable::FileName());
 		bAllOk = false;
 	}
 	else if (!EquipGemTable->LoadFromJson(JsonText, Error))
@@ -2141,12 +2141,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (EquipGemSocketTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipGemSocket] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipGemSocket] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UEquipGemSocketTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipGemSocket] 取不到 %s"), UEquipGemSocketTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipGemSocket] the text provider did not return %s"), UEquipGemSocketTable::FileName());
 		bAllOk = false;
 	}
 	else if (!EquipGemSocketTable->LoadFromJson(JsonText, Error))
@@ -2161,12 +2161,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (EquipSlotTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipSlot] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipSlot] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UEquipSlotTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipSlot] 取不到 %s"), UEquipSlotTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipSlot] the text provider did not return %s"), UEquipSlotTable::FileName());
 		bAllOk = false;
 	}
 	else if (!EquipSlotTable->LoadFromJson(JsonText, Error))
@@ -2181,12 +2181,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (EquipV1AffixTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipV1Affix] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipV1Affix] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UEquipV1AffixTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[EquipV1Affix] 取不到 %s"), UEquipV1AffixTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[EquipV1Affix] the text provider did not return %s"), UEquipV1AffixTable::FileName());
 		bAllOk = false;
 	}
 	else if (!EquipV1AffixTable->LoadFromJson(JsonText, Error))
@@ -2201,12 +2201,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (FestivalBeastActivityTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[FestivalBeastActivity] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[FestivalBeastActivity] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UFestivalBeastActivityTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[FestivalBeastActivity] 取不到 %s"), UFestivalBeastActivityTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[FestivalBeastActivity] the text provider did not return %s"), UFestivalBeastActivityTable::FileName());
 		bAllOk = false;
 	}
 	else if (!FestivalBeastActivityTable->LoadFromJson(JsonText, Error))
@@ -2221,12 +2221,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (FestivalBeastTierTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[FestivalBeastTier] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[FestivalBeastTier] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UFestivalBeastTierTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[FestivalBeastTier] 取不到 %s"), UFestivalBeastTierTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[FestivalBeastTier] the text provider did not return %s"), UFestivalBeastTierTable::FileName());
 		bAllOk = false;
 	}
 	else if (!FestivalBeastTierTable->LoadFromJson(JsonText, Error))
@@ -2241,12 +2241,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (GlobalVariableTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GlobalVariable] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[GlobalVariable] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UGlobalVariableTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GlobalVariable] 取不到 %s"), UGlobalVariableTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[GlobalVariable] the text provider did not return %s"), UGlobalVariableTable::FileName());
 		bAllOk = false;
 	}
 	else if (!GlobalVariableTable->LoadFromJson(JsonText, Error))
@@ -2261,12 +2261,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (GuildActivityTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildActivity] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildActivity] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UGuildActivityTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildActivity] 取不到 %s"), UGuildActivityTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildActivity] the text provider did not return %s"), UGuildActivityTable::FileName());
 		bAllOk = false;
 	}
 	else if (!GuildActivityTable->LoadFromJson(JsonText, Error))
@@ -2281,12 +2281,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (GuildDonateTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildDonate] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildDonate] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UGuildDonateTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildDonate] 取不到 %s"), UGuildDonateTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildDonate] the text provider did not return %s"), UGuildDonateTable::FileName());
 		bAllOk = false;
 	}
 	else if (!GuildDonateTable->LoadFromJson(JsonText, Error))
@@ -2301,12 +2301,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (GuildLevelTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildLevel] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildLevel] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UGuildLevelTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildLevel] 取不到 %s"), UGuildLevelTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildLevel] the text provider did not return %s"), UGuildLevelTable::FileName());
 		bAllOk = false;
 	}
 	else if (!GuildLevelTable->LoadFromJson(JsonText, Error))
@@ -2321,12 +2321,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (GuildRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UGuildRuleTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildRule] 取不到 %s"), UGuildRuleTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildRule] the text provider did not return %s"), UGuildRuleTable::FileName());
 		bAllOk = false;
 	}
 	else if (!GuildRuleTable->LoadFromJson(JsonText, Error))
@@ -2341,12 +2341,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (GuildShopTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildShop] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildShop] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UGuildShopTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildShop] 取不到 %s"), UGuildShopTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildShop] the text provider did not return %s"), UGuildShopTable::FileName());
 		bAllOk = false;
 	}
 	else if (!GuildShopTable->LoadFromJson(JsonText, Error))
@@ -2361,12 +2361,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (GuildWarMilestoneTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildWarMilestone] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildWarMilestone] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UGuildWarMilestoneTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildWarMilestone] 取不到 %s"), UGuildWarMilestoneTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildWarMilestone] the text provider did not return %s"), UGuildWarMilestoneTable::FileName());
 		bAllOk = false;
 	}
 	else if (!GuildWarMilestoneTable->LoadFromJson(JsonText, Error))
@@ -2381,12 +2381,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (GuildWarRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildWarRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildWarRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UGuildWarRuleTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[GuildWarRule] 取不到 %s"), UGuildWarRuleTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildWarRule] the text provider did not return %s"), UGuildWarRuleTable::FileName());
 		bAllOk = false;
 	}
 	else if (!GuildWarRuleTable->LoadFromJson(JsonText, Error))
@@ -2401,12 +2401,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (ItemTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Item] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Item] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UItemTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Item] 取不到 %s"), UItemTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[Item] the text provider did not return %s"), UItemTable::FileName());
 		bAllOk = false;
 	}
 	else if (!ItemTable->LoadFromJson(JsonText, Error))
@@ -2421,12 +2421,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (JianghuRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[JianghuRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[JianghuRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UJianghuRuleTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[JianghuRule] 取不到 %s"), UJianghuRuleTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[JianghuRule] the text provider did not return %s"), UJianghuRuleTable::FileName());
 		bAllOk = false;
 	}
 	else if (!JianghuRuleTable->LoadFromJson(JsonText, Error))
@@ -2441,12 +2441,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (MessageLimiterTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[MessageLimiter] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[MessageLimiter] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UMessageLimiterTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[MessageLimiter] 取不到 %s"), UMessageLimiterTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[MessageLimiter] the text provider did not return %s"), UMessageLimiterTable::FileName());
 		bAllOk = false;
 	}
 	else if (!MessageLimiterTable->LoadFromJson(JsonText, Error))
@@ -2461,12 +2461,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (MirrorTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Mirror] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Mirror] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UMirrorTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Mirror] 取不到 %s"), UMirrorTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[Mirror] the text provider did not return %s"), UMirrorTable::FileName());
 		bAllOk = false;
 	}
 	else if (!MirrorTable->LoadFromJson(JsonText, Error))
@@ -2481,12 +2481,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (MissionTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Mission] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Mission] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UMissionTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Mission] 取不到 %s"), UMissionTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[Mission] the text provider did not return %s"), UMissionTable::FileName());
 		bAllOk = false;
 	}
 	else if (!MissionTable->LoadFromJson(JsonText, Error))
@@ -2501,12 +2501,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (MonsterTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Monster] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Monster] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UMonsterTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Monster] 取不到 %s"), UMonsterTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[Monster] the text provider did not return %s"), UMonsterTable::FileName());
 		bAllOk = false;
 	}
 	else if (!MonsterTable->LoadFromJson(JsonText, Error))
@@ -2521,12 +2521,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (MysteryMerchantGoodsTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[MysteryMerchantGoods] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[MysteryMerchantGoods] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UMysteryMerchantGoodsTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[MysteryMerchantGoods] 取不到 %s"), UMysteryMerchantGoodsTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[MysteryMerchantGoods] the text provider did not return %s"), UMysteryMerchantGoodsTable::FileName());
 		bAllOk = false;
 	}
 	else if (!MysteryMerchantGoodsTable->LoadFromJson(JsonText, Error))
@@ -2541,12 +2541,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (MysteryMerchantRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[MysteryMerchantRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[MysteryMerchantRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UMysteryMerchantRuleTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[MysteryMerchantRule] 取不到 %s"), UMysteryMerchantRuleTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[MysteryMerchantRule] the text provider did not return %s"), UMysteryMerchantRuleTable::FileName());
 		bAllOk = false;
 	}
 	else if (!MysteryMerchantRuleTable->LoadFromJson(JsonText, Error))
@@ -2561,12 +2561,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (MysteryMerchantSpotTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[MysteryMerchantSpot] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[MysteryMerchantSpot] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UMysteryMerchantSpotTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[MysteryMerchantSpot] 取不到 %s"), UMysteryMerchantSpotTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[MysteryMerchantSpot] the text provider did not return %s"), UMysteryMerchantSpotTable::FileName());
 		bAllOk = false;
 	}
 	else if (!MysteryMerchantSpotTable->LoadFromJson(JsonText, Error))
@@ -2581,12 +2581,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (PetTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Pet] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Pet] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UPetTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Pet] 取不到 %s"), UPetTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[Pet] the text provider did not return %s"), UPetTable::FileName());
 		bAllOk = false;
 	}
 	else if (!PetTable->LoadFromJson(JsonText, Error))
@@ -2601,12 +2601,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (PetCosmeticTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[PetCosmetic] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[PetCosmetic] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UPetCosmeticTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[PetCosmetic] 取不到 %s"), UPetCosmeticTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[PetCosmetic] the text provider did not return %s"), UPetCosmeticTable::FileName());
 		bAllOk = false;
 	}
 	else if (!PetCosmeticTable->LoadFromJson(JsonText, Error))
@@ -2621,12 +2621,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (PetEntryTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[PetEntry] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[PetEntry] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UPetEntryTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[PetEntry] 取不到 %s"), UPetEntryTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[PetEntry] the text provider did not return %s"), UPetEntryTable::FileName());
 		bAllOk = false;
 	}
 	else if (!PetEntryTable->LoadFromJson(JsonText, Error))
@@ -2641,12 +2641,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (PetRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[PetRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[PetRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UPetRuleTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[PetRule] 取不到 %s"), UPetRuleTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[PetRule] the text provider did not return %s"), UPetRuleTable::FileName());
 		bAllOk = false;
 	}
 	else if (!PetRuleTable->LoadFromJson(JsonText, Error))
@@ -2661,12 +2661,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (PetTierTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[PetTier] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[PetTier] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UPetTierTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[PetTier] 取不到 %s"), UPetTierTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[PetTier] the text provider did not return %s"), UPetTierTable::FileName());
 		bAllOk = false;
 	}
 	else if (!PetTierTable->LoadFromJson(JsonText, Error))
@@ -2681,12 +2681,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (PlayModeTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[PlayMode] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[PlayMode] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UPlayModeTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[PlayMode] 取不到 %s"), UPlayModeTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[PlayMode] the text provider did not return %s"), UPlayModeTable::FileName());
 		bAllOk = false;
 	}
 	else if (!PlayModeTable->LoadFromJson(JsonText, Error))
@@ -2701,12 +2701,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (PlayerLevelExpTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[PlayerLevelExp] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[PlayerLevelExp] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UPlayerLevelExpTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[PlayerLevelExp] 取不到 %s"), UPlayerLevelExpTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[PlayerLevelExp] the text provider did not return %s"), UPlayerLevelExpTable::FileName());
 		bAllOk = false;
 	}
 	else if (!PlayerLevelExpTable->LoadFromJson(JsonText, Error))
@@ -2721,12 +2721,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (RankedPresetTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[RankedPreset] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[RankedPreset] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(URankedPresetTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[RankedPreset] 取不到 %s"), URankedPresetTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[RankedPreset] the text provider did not return %s"), URankedPresetTable::FileName());
 		bAllOk = false;
 	}
 	else if (!RankedPresetTable->LoadFromJson(JsonText, Error))
@@ -2741,12 +2741,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (RankedRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[RankedRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[RankedRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(URankedRuleTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[RankedRule] 取不到 %s"), URankedRuleTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[RankedRule] the text provider did not return %s"), URankedRuleTable::FileName());
 		bAllOk = false;
 	}
 	else if (!RankedRuleTable->LoadFromJson(JsonText, Error))
@@ -2761,12 +2761,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (RewardTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Reward] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Reward] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(URewardTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Reward] 取不到 %s"), URewardTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[Reward] the text provider did not return %s"), URewardTable::FileName());
 		bAllOk = false;
 	}
 	else if (!RewardTable->LoadFromJson(JsonText, Error))
@@ -2781,12 +2781,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (RewardedAdSlotTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[RewardedAdSlot] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[RewardedAdSlot] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(URewardedAdSlotTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[RewardedAdSlot] 取不到 %s"), URewardedAdSlotTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[RewardedAdSlot] the text provider did not return %s"), URewardedAdSlotTable::FileName());
 		bAllOk = false;
 	}
 	else if (!RewardedAdSlotTable->LoadFromJson(JsonText, Error))
@@ -2801,12 +2801,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (RoleNameRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[RoleNameRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[RoleNameRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(URoleNameRuleTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[RoleNameRule] 取不到 %s"), URoleNameRuleTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[RoleNameRule] the text provider did not return %s"), URoleNameRuleTable::FileName());
 		bAllOk = false;
 	}
 	else if (!RoleNameRuleTable->LoadFromJson(JsonText, Error))
@@ -2821,12 +2821,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (SeasonRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SeasonRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[SeasonRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(USeasonRuleTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SeasonRule] 取不到 %s"), USeasonRuleTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[SeasonRule] the text provider did not return %s"), USeasonRuleTable::FileName());
 		bAllOk = false;
 	}
 	else if (!SeasonRuleTable->LoadFromJson(JsonText, Error))
@@ -2841,12 +2841,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (SeasonSealTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SeasonSeal] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[SeasonSeal] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(USeasonSealTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SeasonSeal] 取不到 %s"), USeasonSealTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[SeasonSeal] the text provider did not return %s"), USeasonSealTable::FileName());
 		bAllOk = false;
 	}
 	else if (!SeasonSealTable->LoadFromJson(JsonText, Error))
@@ -2861,12 +2861,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (SkillTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Skill] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Skill] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(USkillTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Skill] 取不到 %s"), USkillTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[Skill] the text provider did not return %s"), USkillTable::FileName());
 		bAllOk = false;
 	}
 	else if (!SkillTable->LoadFromJson(JsonText, Error))
@@ -2881,12 +2881,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (SkillPermissionTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SkillPermission] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[SkillPermission] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(USkillPermissionTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SkillPermission] 取不到 %s"), USkillPermissionTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[SkillPermission] the text provider did not return %s"), USkillPermissionTable::FileName());
 		bAllOk = false;
 	}
 	else if (!SkillPermissionTable->LoadFromJson(JsonText, Error))
@@ -2901,12 +2901,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (SkillScrollCraftTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SkillScrollCraft] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[SkillScrollCraft] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(USkillScrollCraftTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SkillScrollCraft] 取不到 %s"), USkillScrollCraftTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[SkillScrollCraft] the text provider did not return %s"), USkillScrollCraftTable::FileName());
 		bAllOk = false;
 	}
 	else if (!SkillScrollCraftTable->LoadFromJson(JsonText, Error))
@@ -2921,12 +2921,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (SkillVfxCosmeticTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SkillVfxCosmetic] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[SkillVfxCosmetic] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(USkillVfxCosmeticTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SkillVfxCosmetic] 取不到 %s"), USkillVfxCosmeticTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[SkillVfxCosmetic] the text provider did not return %s"), USkillVfxCosmeticTable::FileName());
 		bAllOk = false;
 	}
 	else if (!SkillVfxCosmeticTable->LoadFromJson(JsonText, Error))
@@ -2941,12 +2941,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (SpiritShopGoodsTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SpiritShopGoods] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[SpiritShopGoods] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(USpiritShopGoodsTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SpiritShopGoods] 取不到 %s"), USpiritShopGoodsTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[SpiritShopGoods] the text provider did not return %s"), USpiritShopGoodsTable::FileName());
 		bAllOk = false;
 	}
 	else if (!SpiritShopGoodsTable->LoadFromJson(JsonText, Error))
@@ -2961,12 +2961,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (SpiritShopLimitGroupTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SpiritShopLimitGroup] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[SpiritShopLimitGroup] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(USpiritShopLimitGroupTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[SpiritShopLimitGroup] 取不到 %s"), USpiritShopLimitGroupTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[SpiritShopLimitGroup] the text provider did not return %s"), USpiritShopLimitGroupTable::FileName());
 		bAllOk = false;
 	}
 	else if (!SpiritShopLimitGroupTable->LoadFromJson(JsonText, Error))
@@ -2981,12 +2981,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (TestTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Test] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[Test] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UTestTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[Test] 取不到 %s"), UTestTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[Test] the text provider did not return %s"), UTestTable::FileName());
 		bAllOk = false;
 	}
 	else if (!TestTable->LoadFromJson(JsonText, Error))
@@ -3001,12 +3001,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (TestMultiKeyTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TestMultiKey] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[TestMultiKey] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UTestMultiKeyTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TestMultiKey] 取不到 %s"), UTestMultiKeyTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[TestMultiKey] the text provider did not return %s"), UTestMultiKeyTable::FileName());
 		bAllOk = false;
 	}
 	else if (!TestMultiKeyTable->LoadFromJson(JsonText, Error))
@@ -3021,12 +3021,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (TournamentRewardTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TournamentReward] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[TournamentReward] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UTournamentRewardTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TournamentReward] 取不到 %s"), UTournamentRewardTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[TournamentReward] the text provider did not return %s"), UTournamentRewardTable::FileName());
 		bAllOk = false;
 	}
 	else if (!TournamentRewardTable->LoadFromJson(JsonText, Error))
@@ -3041,12 +3041,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (TournamentRuleTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TournamentRule] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[TournamentRule] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UTournamentRuleTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TournamentRule] 取不到 %s"), UTournamentRuleTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[TournamentRule] the text provider did not return %s"), UTournamentRuleTable::FileName());
 		bAllOk = false;
 	}
 	else if (!TournamentRuleTable->LoadFromJson(JsonText, Error))
@@ -3061,12 +3061,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (TravelPassSeasonTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TravelPassSeason] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[TravelPassSeason] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UTravelPassSeasonTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TravelPassSeason] 取不到 %s"), UTravelPassSeasonTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[TravelPassSeason] the text provider did not return %s"), UTravelPassSeasonTable::FileName());
 		bAllOk = false;
 	}
 	else if (!TravelPassSeasonTable->LoadFromJson(JsonText, Error))
@@ -3081,12 +3081,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (TravelPassTierTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TravelPassTier] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[TravelPassTier] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UTravelPassTierTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TravelPassTier] 取不到 %s"), UTravelPassTierTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[TravelPassTier] the text provider did not return %s"), UTravelPassTierTable::FileName());
 		bAllOk = false;
 	}
 	else if (!TravelPassTierTable->LoadFromJson(JsonText, Error))
@@ -3101,12 +3101,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (TrialJournalEntryTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TrialJournalEntry] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[TrialJournalEntry] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UTrialJournalEntryTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TrialJournalEntry] 取不到 %s"), UTrialJournalEntryTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[TrialJournalEntry] the text provider did not return %s"), UTrialJournalEntryTable::FileName());
 		bAllOk = false;
 	}
 	else if (!TrialJournalEntryTable->LoadFromJson(JsonText, Error))
@@ -3121,12 +3121,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (TrialJournalMilestoneTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TrialJournalMilestone] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[TrialJournalMilestone] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UTrialJournalMilestoneTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TrialJournalMilestone] 取不到 %s"), UTrialJournalMilestoneTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[TrialJournalMilestone] the text provider did not return %s"), UTrialJournalMilestoneTable::FileName());
 		bAllOk = false;
 	}
 	else if (!TrialJournalMilestoneTable->LoadFromJson(JsonText, Error))
@@ -3141,12 +3141,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (TrialJournalSealTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TrialJournalSeal] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[TrialJournalSeal] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UTrialJournalSealTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[TrialJournalSeal] 取不到 %s"), UTrialJournalSealTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[TrialJournalSeal] the text provider did not return %s"), UTrialJournalSealTable::FileName());
 		bAllOk = false;
 	}
 	else if (!TrialJournalSealTable->LoadFromJson(JsonText, Error))
@@ -3161,12 +3161,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (WorldTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[World] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[World] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UWorldTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[World] 取不到 %s"), UWorldTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[World] the text provider did not return %s"), UWorldTable::FileName());
 		bAllOk = false;
 	}
 	else if (!WorldTable->LoadFromJson(JsonText, Error))
@@ -3181,12 +3181,12 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	JsonText.Reset();
 	if (ZoneGroupTable == nullptr)
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[ZoneGroup] 管理器未创建"));
+		UE_LOG(LogConfigTable, Error, TEXT("[ZoneGroup] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!TextProvider(UZoneGroupTable::FileName(), JsonText))
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("[ZoneGroup] 取不到 %s"), UZoneGroupTable::FileName());
+		UE_LOG(LogConfigTable, Error, TEXT("[ZoneGroup] the text provider did not return %s"), UZoneGroupTable::FileName());
 		bAllOk = false;
 	}
 	else if (!ZoneGroupTable->LoadFromJson(JsonText, Error))
@@ -3207,16 +3207,16 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 	}
 	if (bAllOk)
 	{
-		UE_LOG(LogConfigTable, Log, TEXT("全部 %d 张配置表装载完成(第 %d 代,provider)"), TableCount, LoadVersion);
+		UE_LOG(LogConfigTable, Log, TEXT("Loaded all %d config tables (generation %d, provider)"), TableCount, LoadVersion);
 	}
 	else if (bAnySwapped)
 	{
 		UE_LOG(LogConfigTable, Error,
-			TEXT("配置表装载有失败项,表集合处于混代状态(失效版本号已 +1 到 %d,provider)"), LoadVersion);
+			TEXT("Some config tables failed to load; the table set now mixes generations (LoadVersion is now %d, provider)"), LoadVersion);
 	}
 	else
 	{
-		UE_LOG(LogConfigTable, Error, TEXT("配置表全部装载失败,表集合原封不动(仍为第 %d 代,provider)"), LoadVersion);
+		UE_LOG(LogConfigTable, Error, TEXT("Every config table failed to load; the table set is unchanged (still generation %d, provider)"), LoadVersion);
 	}
 	return bAllOk;
 }
@@ -3225,7 +3225,7 @@ bool UConfigSubsystem::ReloadAll()
 {
 	if (ConfigDir.IsEmpty())
 	{
-		UE_LOG(LogConfigTable, Warning, TEXT("ReloadAll 前没有成功的 LoadAll(ConfigDir),无处可重装"));
+		UE_LOG(LogConfigTable, Warning, TEXT("ReloadAll has no directory to reload from: the last load was not LoadAll(ConfigDir)"));
 		return false;
 	}
 	// 拷一份再传:LoadAll 会写回 ConfigDir,直接把成员按 const& 传进去是自赋值。

@@ -26,8 +26,10 @@ message MailOutboxCurrency {
 // 一封待寄的邮件。
 message MailOutboxEntry {
   uint64 request_id = 1;                    // 邮件的幂等键(sender_kind = battle);发号器的流水号(txlog 段),全服唯一
-  uint32 source = 2;                        // MailOutboxSource(mail_outbox_rules.h):1 = 战斗结算两包都放不下，2 = 名匠代打净分成
-  uint64 source_id = 3;                     // 来源的号:战斗结算 = battle_id，代打分成 = client_request_id(只进日志与对账)
+  // MailOutboxSource(mail_outbox_rules.h):1 = 战斗结算两包都放不下，2 = 名匠代打净分成，
+  // 3 / 4 / 5 = 好友赠礼的收回 / 收到 / 退款通知信(只有标题正文、不带附件,docs/design/fair-monetization-v2-asset-seams.md §7.13)
+  uint32 source = 2;
+  uint64 source_id = 3;                     // 来源的号:战斗结算 = battle_id，代打分成 = client_request_id，赠礼通知信 = 礼单号(只进日志与对账)
   string title = 4;
   string body = 5;
   repeated MailOutboxItem items = 6;        // 按 config_id 升序、互不重复、count > 0;一封至多 16 种、合计至多 4096 件(邮件附件的上限)

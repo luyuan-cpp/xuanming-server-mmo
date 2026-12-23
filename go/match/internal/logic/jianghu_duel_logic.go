@@ -339,7 +339,7 @@ func (l *JianghuLogic) ConfirmJianghuDuelMember(in *matchpb.ConfirmJianghuDuelMe
 		finalTargets     []*matchpb.JianghuDuelMemberView
 		finalExpected    uint32
 	)
-	updated, err := store.MutateJianghuDuelInvite(l.ctx, in.GetDuelInviteId(), func(rec *matchpb.MatchJianghuDuelInvitationRecord, checkTargetBusy func(uint64, uint64) (bool, error)) (bool, error) {
+	updated, err := store.MutateJianghuDuelInvite(l.ctx, in.GetDuelInviteId(), func(rec *matchpb.MatchJianghuDuelInvitationRecord, tx authority.JianghuInviteTx) (bool, error) {
 		state := matchpb.JianghuDuelInviteState(rec.State)
 		if state != matchpb.JianghuDuelInviteState_JIANGHU_DUEL_INVITE_STATE_AWAITING_CHALLENGER_TEAM &&
 			state != matchpb.JianghuDuelInviteState_JIANGHU_DUEL_INVITE_STATE_AWAITING_TARGET_TEAM {
@@ -381,7 +381,11 @@ func (l *JianghuLogic) ConfirmJianghuDuelMember(in *matchpb.ConfirmJianghuDuelMe
 			pushToAll, pushReason = true, "member_declined"
 			return true, nil
 		}
-		if !l.verifyRosterUnchanged(store, activeCaptain, memberIDsOf(activeSide)) {
+		unchanged, rosterErr := jianghuRosterUnchanged(tx, activeCaptain, memberIDsOf(activeSide))
+		if rosterErr != nil {
+			return false, rosterErr
+		}
+		if !unchanged {
 			rec.State = uint32(matchpb.JianghuDuelInviteState_JIANGHU_DUEL_INVITE_STATE_ABORTED)
 			tipCode = constants.ErrJianghuTeamChangedAborted
 			pushToAll, pushReason = true, "team_changed"
@@ -410,7 +414,7 @@ func (l *JianghuLogic) ConfirmJianghuDuelMember(in *matchpb.ConfirmJianghuDuelMe
 		}
 
 		if state == matchpb.JianghuDuelInviteState_JIANGHU_DUEL_INVITE_STATE_AWAITING_CHALLENGER_TEAM {
-			busy, bErr := checkTargetBusy(rec.TargetCaptainId, nowMs)
+			busy, bErr := tx.TargetBusy(rec.TargetCaptainId, nowMs)
 			if bErr != nil {
 				return false, bErr
 			}
@@ -429,7 +433,11 @@ func (l *JianghuLogic) ConfirmJianghuDuelMember(in *matchpb.ConfirmJianghuDuelMe
 		}
 
 		// AWAITING_TARGET_TEAM 全员确认完毕：先核发起方名册未变，落盘最终确认态后由 finalizeMatchFromInvite 原子抢占 MATCHED 开局。
-		if !l.verifyRosterUnchanged(store, rec.ChallengerCaptainId, memberIDsOf(challengers)) {
+		unchanged, rosterErr = jianghuRosterUnchanged(tx, rec.ChallengerCaptainId, memberIDsOf(challengers))
+		if rosterErr != nil {
+			return false, rosterErr
+		}
+		if !unchanged {
 			rec.State = uint32(matchpb.JianghuDuelInviteState_JIANGHU_DUEL_INVITE_STATE_ABORTED)
 			tipCode = constants.ErrJianghuTeamChangedAborted
 			pushToAll, pushReason = true, "team_changed"
@@ -485,7 +493,7 @@ func (l *JianghuLogic) RespondJianghuDuelInvite(in *matchpb.RespondJianghuDuelIn
 		finalChallengers []*matchpb.JianghuDuelMemberView
 		finalTargets     []*matchpb.JianghuDuelMemberView
 	)
-	updated, err := store.MutateJianghuDuelInvite(l.ctx, in.GetDuelInviteId(), func(rec *matchpb.MatchJianghuDuelInvitationRecord, _ func(uint64, uint64) (bool, error)) (bool, error) {
+	updated, err := store.MutateJianghuDuelInvite(l.ctx, in.GetDuelInviteId(), func(rec *matchpb.MatchJianghuDuelInvitationRecord, tx authority.JianghuInviteTx) (bool, error) {
 		if rec.TargetCaptainId != callerID {
 			tipCode = constants.ErrJianghuNotInviteParticipant
 			return false, nil
@@ -512,8 +520,14 @@ func (l *JianghuLogic) RespondJianghuDuelInvite(in *matchpb.RespondJianghuDuelIn
 			pushToAll, pushReason = true, "declined"
 			return true, nil
 		}
-		if !l.verifyRosterUnchanged(store, rec.ChallengerCaptainId, memberIDsOf(challengers)) ||
-			!l.verifyRosterUnchanged(store, rec.TargetCaptainId, memberIDsOf(targets)) {
+		unchanged, rosterErr := jianghuRosterUnchanged(tx, rec.ChallengerCaptainId, memberIDsOf(challengers))
+		if rosterErr == nil && unchanged {
+			unchanged, rosterErr = jianghuRosterUnchanged(tx, rec.TargetCaptainId, memberIDsOf(targets))
+		}
+		if rosterErr != nil {
+			return false, rosterErr
+		}
+		if !unchanged {
 			rec.State = uint32(matchpb.JianghuDuelInviteState_JIANGHU_DUEL_INVITE_STATE_ABORTED)
 			tipCode = constants.ErrJianghuTeamChangedAborted
 			pushToAll, pushReason = true, "team_changed"
@@ -595,11 +609,13 @@ func (l *JianghuLogic) ListJianghuGrudges(in *matchpb.ListJianghuGrudgesRequest)
 	}
 	nowMs := jianghuNowMsFn()
 	queryIDs := []uint64{callerID}
-	if teamID, _, teamMembers, tErr := store.LoadTeamMemberIDs(l.ctx, callerID); tErr == nil && teamID != 0 {
-		for _, pid := range teamMembers {
-			if pid != 0 && pid != callerID {
-				queryIDs = append(queryIDs, pid)
-			}
+	_, _, teamMembers, err := store.LoadTeamMemberIDs(l.ctx, callerID)
+	if err != nil {
+		return &matchpb.ListJianghuGrudgesResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy)}, nil
+	}
+	for _, pid := range teamMembers {
+		if pid != callerID {
+			queryIDs = append(queryIDs, pid)
 		}
 	}
 	seenInvites := make(map[uint64]struct{})
@@ -694,7 +710,7 @@ func (l *JianghuLogic) finalizeMatchFromInvite(
 
 	// 先在 SQL FOR UPDATE 锁内原子抢占 MATCHED 终态，确认独占成功后再调用 launchJianghuBattleFn，彻底杜绝并发拒战/超时与已发房竞态。
 	claimed := false
-	claimedRec, mErr := store.MutateJianghuDuelInvite(l.ctx, rec.DuelInviteId, func(cur *matchpb.MatchJianghuDuelInvitationRecord, _ func(uint64, uint64) (bool, error)) (bool, error) {
+	claimedRec, mErr := store.MutateJianghuDuelInvite(l.ctx, rec.DuelInviteId, func(cur *matchpb.MatchJianghuDuelInvitationRecord, _ authority.JianghuInviteTx) (bool, error) {
 		if cur.State != expectedState {
 			return false, nil
 		}
@@ -709,7 +725,10 @@ func (l *JianghuLogic) finalizeMatchFromInvite(
 		claimed = true
 		return true, nil
 	})
-	if mErr != nil || !claimed {
+	if mErr != nil {
+		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: mapJianghuStoreError(mErr)}, nil
+	}
+	if !claimed {
 		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(constants.ErrJianghuInvitePendingOrExpired)}, nil
 	}
 
@@ -794,7 +813,7 @@ func (l *JianghuLogic) resolveAuthoritativeSide(store authority.JianghuStore, ca
 		l.Errorf("[jianghu] LoadTeamMemberIDs failed captain=%d: %v", captainID, err)
 		return nil, constants.ErrJianghuServiceBusy
 	}
-	if teamID != 0 && leaderID != 0 && leaderID != captainID {
+	if leaderID != captainID {
 		return nil, constants.ErrJianghuNotInviteParticipant
 	}
 	normAuth, ok := authority.NormalizeJianghuTeamIDs(captainID, authMembers)
@@ -818,15 +837,10 @@ func (l *JianghuLogic) resolveAuthoritativeSide(store authority.JianghuStore, ca
 	return normAuth, 0
 }
 
-func (l *JianghuLogic) verifyRosterUnchanged(store authority.JianghuStore, captainID uint64, expected []uint64) bool {
-	teamID, leaderID, authMembers, err := store.LoadTeamMemberIDs(l.ctx, captainID)
-	if err != nil {
-		return false
-	}
-	if len(expected) == 1 {
-		return teamID == 0 || (samePlayerSet(expected, authMembers) && (leaderID == 0 || leaderID == captainID))
-	}
-	return teamID != 0 && (leaderID == 0 || leaderID == captainID) && samePlayerSet(expected, authMembers)
+// jianghuRosterUnchanged 核队长还是他、人还是下战书时那几个;没有队伍的人就是他自己一个。读失败回错误,不能当成「队伍变了」把战书作废。
+func jianghuRosterUnchanged(tx authority.JianghuInviteTx, captainID uint64, expected []uint64) (bool, error) {
+	_, leaderID, members, err := tx.TeamMembers(captainID)
+	return err == nil && leaderID == captainID && samePlayerSet(expected, members), err
 }
 
 func (l *JianghuLogic) checkSceneEligibility(

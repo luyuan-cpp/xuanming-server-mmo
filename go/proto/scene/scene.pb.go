@@ -1073,6 +1073,105 @@ func (x *CheckJianghuDuelEligibilityResponse) GetPayerSilverFeePending() bool {
 	return false
 }
 
+// 帮战守旗阵登记时抓拍本人当前养成(guild -> scene gRPC 控制面;docs/planning/guild-play-v2-implementation-plan.md
+// 「守旗阵按成员真实养成登记」)。只读:不冻结、不写战斗锁、不建道具预留。入口检查与 PrepareBattle 同口径。
+type CaptureGarrisonSnapshotRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PlayerId      uint64                 `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CaptureGarrisonSnapshotRequest) Reset() {
+	*x = CaptureGarrisonSnapshotRequest{}
+	mi := &file_proto_scene_scene_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CaptureGarrisonSnapshotRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CaptureGarrisonSnapshotRequest) ProtoMessage() {}
+
+func (x *CaptureGarrisonSnapshotRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_scene_scene_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CaptureGarrisonSnapshotRequest.ProtoReflect.Descriptor instead.
+func (*CaptureGarrisonSnapshotRequest) Descriptor() ([]byte, []int) {
+	return file_proto_scene_scene_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *CaptureGarrisonSnapshotRequest) GetPlayerId() uint64 {
+	if x != nil {
+		return x.PlayerId
+	}
+	return 0
+}
+
+type CaptureGarrisonSnapshotResponse struct {
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	ErrorMessage *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"` // 玩家不在本节点 / 会话不在线 / 角色已封存等拒绝原因;成功时不填
+	// 只有养成:满血满蓝,不带路由、参战 buff、战斗道具、捕捉格与配表指纹;ai_controlled = true、team_index = 1。
+	Snapshot      *battle.BattlePlayerSnapshot `protobuf:"bytes,2,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CaptureGarrisonSnapshotResponse) Reset() {
+	*x = CaptureGarrisonSnapshotResponse{}
+	mi := &file_proto_scene_scene_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CaptureGarrisonSnapshotResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CaptureGarrisonSnapshotResponse) ProtoMessage() {}
+
+func (x *CaptureGarrisonSnapshotResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_scene_scene_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CaptureGarrisonSnapshotResponse.ProtoReflect.Descriptor instead.
+func (*CaptureGarrisonSnapshotResponse) Descriptor() ([]byte, []int) {
+	return file_proto_scene_scene_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *CaptureGarrisonSnapshotResponse) GetErrorMessage() *base.TipInfoMessage {
+	if x != nil {
+		return x.ErrorMessage
+	}
+	return nil
+}
+
+func (x *CaptureGarrisonSnapshotResponse) GetSnapshot() *battle.BattlePlayerSnapshot {
+	if x != nil {
+		return x.Snapshot
+	}
+	return nil
+}
+
 type PrepareBattleResponse struct {
 	state                   protoimpl.MessageState       `protogen:"open.v1"`
 	ErrorMessage            *base.TipInfoMessage         `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`                                       // 玩家不在/已在战斗等拒绝原因
@@ -1085,7 +1184,7 @@ type PrepareBattleResponse struct {
 
 func (x *PrepareBattleResponse) Reset() {
 	*x = PrepareBattleResponse{}
-	mi := &file_proto_scene_scene_proto_msgTypes[14]
+	mi := &file_proto_scene_scene_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1097,7 +1196,7 @@ func (x *PrepareBattleResponse) String() string {
 func (*PrepareBattleResponse) ProtoMessage() {}
 
 func (x *PrepareBattleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_scene_scene_proto_msgTypes[14]
+	mi := &file_proto_scene_scene_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1110,7 +1209,7 @@ func (x *PrepareBattleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PrepareBattleResponse.ProtoReflect.Descriptor instead.
 func (*PrepareBattleResponse) Descriptor() ([]byte, []int) {
-	return file_proto_scene_scene_proto_rawDescGZIP(), []int{14}
+	return file_proto_scene_scene_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *PrepareBattleResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -1154,7 +1253,7 @@ type CancelBattlePrepareRequest struct {
 
 func (x *CancelBattlePrepareRequest) Reset() {
 	*x = CancelBattlePrepareRequest{}
-	mi := &file_proto_scene_scene_proto_msgTypes[15]
+	mi := &file_proto_scene_scene_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1166,7 +1265,7 @@ func (x *CancelBattlePrepareRequest) String() string {
 func (*CancelBattlePrepareRequest) ProtoMessage() {}
 
 func (x *CancelBattlePrepareRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_scene_scene_proto_msgTypes[15]
+	mi := &file_proto_scene_scene_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1179,7 +1278,7 @@ func (x *CancelBattlePrepareRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelBattlePrepareRequest.ProtoReflect.Descriptor instead.
 func (*CancelBattlePrepareRequest) Descriptor() ([]byte, []int) {
-	return file_proto_scene_scene_proto_rawDescGZIP(), []int{15}
+	return file_proto_scene_scene_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *CancelBattlePrepareRequest) GetPlayerId() uint64 {
@@ -1214,7 +1313,7 @@ type SealAccountRoleTradeRequest struct {
 
 func (x *SealAccountRoleTradeRequest) Reset() {
 	*x = SealAccountRoleTradeRequest{}
-	mi := &file_proto_scene_scene_proto_msgTypes[16]
+	mi := &file_proto_scene_scene_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1226,7 +1325,7 @@ func (x *SealAccountRoleTradeRequest) String() string {
 func (*SealAccountRoleTradeRequest) ProtoMessage() {}
 
 func (x *SealAccountRoleTradeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_scene_scene_proto_msgTypes[16]
+	mi := &file_proto_scene_scene_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1239,7 +1338,7 @@ func (x *SealAccountRoleTradeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SealAccountRoleTradeRequest.ProtoReflect.Descriptor instead.
 func (*SealAccountRoleTradeRequest) Descriptor() ([]byte, []int) {
-	return file_proto_scene_scene_proto_rawDescGZIP(), []int{16}
+	return file_proto_scene_scene_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *SealAccountRoleTradeRequest) GetSeal() *base.RoleTradeSeal {
@@ -1348,7 +1447,12 @@ const file_proto_scene_scene_proto_rawDesc = "" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x128\n" +
 	"\aplayers\x18\x02 \x03(\v2\x1e.JianghuPlayerEligibilityEntryR\aplayers\x127\n" +
 	"\x18payer_has_sufficient_fee\x18\x03 \x01(\bR\x15payerHasSufficientFee\x127\n" +
-	"\x18payer_silver_fee_pending\x18\x04 \x01(\bR\x15payerSilverFeePending\"\xea\x01\n" +
+	"\x18payer_silver_fee_pending\x18\x04 \x01(\bR\x15payerSilverFeePending\"=\n" +
+	"\x1eCaptureGarrisonSnapshotRequest\x12\x1b\n" +
+	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\"\x8a\x01\n" +
+	"\x1fCaptureGarrisonSnapshotResponse\x124\n" +
+	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x121\n" +
+	"\bsnapshot\x18\x02 \x01(\v2\x15.BattlePlayerSnapshotR\bsnapshot\"\xea\x01\n" +
 	"\x15PrepareBattleResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x121\n" +
 	"\bsnapshot\x18\x02 \x01(\v2\x15.BattlePlayerSnapshotR\bsnapshot\x12+\n" +
@@ -1388,7 +1492,7 @@ func file_proto_scene_scene_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_scene_scene_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_proto_scene_scene_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_proto_scene_scene_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_proto_scene_scene_proto_goTypes = []any{
 	(ClientMessageDispatchVerdict)(0),           // 0: ClientMessageDispatchVerdict
 	(*PlayerEnterGameNodeRequest)(nil),          // 1: PlayerEnterGameNodeRequest
@@ -1405,62 +1509,66 @@ var file_proto_scene_scene_proto_goTypes = []any{
 	(*CheckJianghuDuelEligibilityRequest)(nil),  // 12: CheckJianghuDuelEligibilityRequest
 	(*JianghuPlayerEligibilityEntry)(nil),       // 13: JianghuPlayerEligibilityEntry
 	(*CheckJianghuDuelEligibilityResponse)(nil), // 14: CheckJianghuDuelEligibilityResponse
-	(*PrepareBattleResponse)(nil),               // 15: PrepareBattleResponse
-	(*CancelBattlePrepareRequest)(nil),          // 16: CancelBattlePrepareRequest
-	(*SealAccountRoleTradeRequest)(nil),         // 17: SealAccountRoleTradeRequest
-	(*base.MessageContent)(nil),                 // 18: MessageContent
-	(*base.NetworkAddress)(nil),                 // 19: NetworkAddress
-	(*SceneInfoComp)(nil),                       // 20: SceneInfoComp
-	(*battle.RankedMatchContext)(nil),           // 21: RankedMatchContext
-	(*battle.BattleActivityContext)(nil),        // 22: BattleActivityContext
-	(*battle.CustomDuelRules)(nil),              // 23: CustomDuelRules
-	(*base.TipInfoMessage)(nil),                 // 24: TipInfoMessage
-	(*battle.BattlePlayerSnapshot)(nil),         // 25: BattlePlayerSnapshot
-	(*base.RoleTradeSeal)(nil),                  // 26: common.base.RoleTradeSeal
-	(*base.ServiceCallAuth)(nil),                // 27: common.base.ServiceCallAuth
-	(*base.NodeHandshakeRequest)(nil),           // 28: NodeHandshakeRequest
-	(*base.Empty)(nil),                          // 29: Empty
-	(*base.NodeHandshakeResponse)(nil),          // 30: NodeHandshakeResponse
+	(*CaptureGarrisonSnapshotRequest)(nil),      // 15: CaptureGarrisonSnapshotRequest
+	(*CaptureGarrisonSnapshotResponse)(nil),     // 16: CaptureGarrisonSnapshotResponse
+	(*PrepareBattleResponse)(nil),               // 17: PrepareBattleResponse
+	(*CancelBattlePrepareRequest)(nil),          // 18: CancelBattlePrepareRequest
+	(*SealAccountRoleTradeRequest)(nil),         // 19: SealAccountRoleTradeRequest
+	(*base.MessageContent)(nil),                 // 20: MessageContent
+	(*base.NetworkAddress)(nil),                 // 21: NetworkAddress
+	(*SceneInfoComp)(nil),                       // 22: SceneInfoComp
+	(*battle.RankedMatchContext)(nil),           // 23: RankedMatchContext
+	(*battle.BattleActivityContext)(nil),        // 24: BattleActivityContext
+	(*battle.CustomDuelRules)(nil),              // 25: CustomDuelRules
+	(*base.TipInfoMessage)(nil),                 // 26: TipInfoMessage
+	(*battle.BattlePlayerSnapshot)(nil),         // 27: BattlePlayerSnapshot
+	(*base.RoleTradeSeal)(nil),                  // 28: common.base.RoleTradeSeal
+	(*base.ServiceCallAuth)(nil),                // 29: common.base.ServiceCallAuth
+	(*base.NodeHandshakeRequest)(nil),           // 30: NodeHandshakeRequest
+	(*base.Empty)(nil),                          // 31: Empty
+	(*base.NodeHandshakeResponse)(nil),          // 32: NodeHandshakeResponse
 }
 var file_proto_scene_scene_proto_depIdxs = []int32{
-	18, // 0: ProcessClientPlayerMessageRequest.message_content:type_name -> MessageContent
-	18, // 1: ProcessClientPlayerMessageResponse.message_content:type_name -> MessageContent
+	20, // 0: ProcessClientPlayerMessageRequest.message_content:type_name -> MessageContent
+	20, // 1: ProcessClientPlayerMessageResponse.message_content:type_name -> MessageContent
 	0,  // 2: ProcessClientPlayerMessageResponse.dispatch_verdict:type_name -> ClientMessageDispatchVerdict
-	19, // 3: GameNodeConnectRequest.rpc_client:type_name -> NetworkAddress
-	20, // 4: CreateSceneResponse.scene_info:type_name -> SceneInfoComp
-	21, // 5: PrepareBattleRequest.ranked_context:type_name -> RankedMatchContext
-	22, // 6: PrepareBattleRequest.activity_context:type_name -> BattleActivityContext
-	23, // 7: PrepareBattleRequest.custom_duel_rules:type_name -> CustomDuelRules
+	21, // 3: GameNodeConnectRequest.rpc_client:type_name -> NetworkAddress
+	22, // 4: CreateSceneResponse.scene_info:type_name -> SceneInfoComp
+	23, // 5: PrepareBattleRequest.ranked_context:type_name -> RankedMatchContext
+	24, // 6: PrepareBattleRequest.activity_context:type_name -> BattleActivityContext
+	25, // 7: PrepareBattleRequest.custom_duel_rules:type_name -> CustomDuelRules
 	11, // 8: PrepareBattleRequest.jianghu_duel_fee:type_name -> JianghuDuelPrepareFee
-	24, // 9: CheckJianghuDuelEligibilityResponse.error_message:type_name -> TipInfoMessage
+	26, // 9: CheckJianghuDuelEligibilityResponse.error_message:type_name -> TipInfoMessage
 	13, // 10: CheckJianghuDuelEligibilityResponse.players:type_name -> JianghuPlayerEligibilityEntry
-	24, // 11: PrepareBattleResponse.error_message:type_name -> TipInfoMessage
-	25, // 12: PrepareBattleResponse.snapshot:type_name -> BattlePlayerSnapshot
-	26, // 13: SealAccountRoleTradeRequest.seal:type_name -> common.base.RoleTradeSeal
-	27, // 14: SealAccountRoleTradeRequest.auth:type_name -> common.base.ServiceCallAuth
-	1,  // 15: Scene.PlayerEnterGameNode:input_type -> PlayerEnterGameNodeRequest
-	2,  // 16: Scene.ProcessClientPlayerMessage:input_type -> ProcessClientPlayerMessageRequest
-	6,  // 17: Scene.UpdateSessionDetail:input_type -> RegisterPlayerSessionRequest
-	7,  // 18: Scene.CreateScene:input_type -> CreateSceneRequest
-	9,  // 19: Scene.DestroyScene:input_type -> DestroySceneRequest
-	10, // 20: Scene.PrepareBattle:input_type -> PrepareBattleRequest
-	16, // 21: Scene.CancelBattlePrepare:input_type -> CancelBattlePrepareRequest
-	28, // 22: Scene.NodeHandshake:input_type -> NodeHandshakeRequest
-	12, // 23: Scene.CheckJianghuDuelEligibility:input_type -> CheckJianghuDuelEligibilityRequest
-	29, // 24: Scene.PlayerEnterGameNode:output_type -> Empty
-	3,  // 25: Scene.ProcessClientPlayerMessage:output_type -> ProcessClientPlayerMessageResponse
-	29, // 26: Scene.UpdateSessionDetail:output_type -> Empty
-	8,  // 27: Scene.CreateScene:output_type -> CreateSceneResponse
-	29, // 28: Scene.DestroyScene:output_type -> Empty
-	15, // 29: Scene.PrepareBattle:output_type -> PrepareBattleResponse
-	29, // 30: Scene.CancelBattlePrepare:output_type -> Empty
-	30, // 31: Scene.NodeHandshake:output_type -> NodeHandshakeResponse
-	14, // 32: Scene.CheckJianghuDuelEligibility:output_type -> CheckJianghuDuelEligibilityResponse
-	24, // [24:33] is the sub-list for method output_type
-	15, // [15:24] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	26, // 11: CaptureGarrisonSnapshotResponse.error_message:type_name -> TipInfoMessage
+	27, // 12: CaptureGarrisonSnapshotResponse.snapshot:type_name -> BattlePlayerSnapshot
+	26, // 13: PrepareBattleResponse.error_message:type_name -> TipInfoMessage
+	27, // 14: PrepareBattleResponse.snapshot:type_name -> BattlePlayerSnapshot
+	28, // 15: SealAccountRoleTradeRequest.seal:type_name -> common.base.RoleTradeSeal
+	29, // 16: SealAccountRoleTradeRequest.auth:type_name -> common.base.ServiceCallAuth
+	1,  // 17: Scene.PlayerEnterGameNode:input_type -> PlayerEnterGameNodeRequest
+	2,  // 18: Scene.ProcessClientPlayerMessage:input_type -> ProcessClientPlayerMessageRequest
+	6,  // 19: Scene.UpdateSessionDetail:input_type -> RegisterPlayerSessionRequest
+	7,  // 20: Scene.CreateScene:input_type -> CreateSceneRequest
+	9,  // 21: Scene.DestroyScene:input_type -> DestroySceneRequest
+	10, // 22: Scene.PrepareBattle:input_type -> PrepareBattleRequest
+	18, // 23: Scene.CancelBattlePrepare:input_type -> CancelBattlePrepareRequest
+	30, // 24: Scene.NodeHandshake:input_type -> NodeHandshakeRequest
+	12, // 25: Scene.CheckJianghuDuelEligibility:input_type -> CheckJianghuDuelEligibilityRequest
+	31, // 26: Scene.PlayerEnterGameNode:output_type -> Empty
+	3,  // 27: Scene.ProcessClientPlayerMessage:output_type -> ProcessClientPlayerMessageResponse
+	31, // 28: Scene.UpdateSessionDetail:output_type -> Empty
+	8,  // 29: Scene.CreateScene:output_type -> CreateSceneResponse
+	31, // 30: Scene.DestroyScene:output_type -> Empty
+	17, // 31: Scene.PrepareBattle:output_type -> PrepareBattleResponse
+	31, // 32: Scene.CancelBattlePrepare:output_type -> Empty
+	32, // 33: Scene.NodeHandshake:output_type -> NodeHandshakeResponse
+	14, // 34: Scene.CheckJianghuDuelEligibility:output_type -> CheckJianghuDuelEligibilityResponse
+	26, // [26:35] is the sub-list for method output_type
+	17, // [17:26] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_proto_scene_scene_proto_init() }
@@ -1475,7 +1583,7 @@ func file_proto_scene_scene_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_scene_scene_proto_rawDesc), len(file_proto_scene_scene_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   17,
+			NumMessages:   19,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

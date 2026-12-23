@@ -29,7 +29,7 @@ const (
 
 // PlayerProfile 是防刷/等级门槛与权威排面外观所需的玩家基础档案(由 data_service 提供并带短 TTL 缓存)。
 type PlayerProfile struct {
-	Level            uint32
+	Level            *uint32 // 已落盘的等级。nil = 这一次没读到,不是 0 级
 	AccountCreatedMs uint64
 	BubbleSkinId     uint32
 	ShareCardSkinId  uint32
@@ -82,13 +82,15 @@ func newProfileCache(ttl time.Duration, maxEntries int, now func() time.Duration
 	}
 }
 
-func (c *profileCache) get(ctx context.Context, reader ProfileReader, playerID uint64) (PlayerProfile, error) {
+// get 读一名玩家的档案。没带等级的档案(存档库当时读不到)也缓存,但只给不看等级的检查用;
+// 要看等级的每次重读,存档库一恢复,下一条消息就能判。
+func (c *profileCache) get(ctx context.Context, reader ProfileReader, playerID uint64, needLevel bool) (PlayerProfile, error) {
 	if c == nil || reader == nil {
 		return PlayerProfile{}, nil
 	}
 	started := c.now()
 	c.mu.Lock()
-	if ent, ok := c.entries[playerID]; ok && started < ent.expiry {
+	if ent, ok := c.entries[playerID]; ok && started < ent.expiry && (ent.profile.Level != nil || !needLevel) {
 		c.mu.Unlock()
 		return ent.profile, nil
 	}
@@ -114,11 +116,29 @@ func (s *Store) loadPlayerProfile(ctx context.Context, actor uint64, peer uint64
 	if (!needLevel && !needAge) || s.profiles == nil {
 		return PlayerProfile{}, false, nil
 	}
-	profile, err := s.profileCache.get(ctx, s.profiles, actor)
+	profile, err := s.profileCache.get(ctx, s.profiles, actor, needLevel)
 	if err != nil {
 		return PlayerProfile{}, true, err
 	}
 	return profile, true, nil
+}
+
+// errPlayerLevelUnreadable:世界频道要判等级,而等级这一次没读到。
+var errPlayerLevelUnreadable = errors.New("player level cannot be read now")
+
+// worldLevelTip 判世界频道的等级门槛,0 = 放行。
+// 等级没读到回错误,让玩家稍后重发:说成「等级不足」的话,满级玩家会以为自己被限制了,而等级不足是正常拒绝,没人会去查。
+func (s *Store) worldLevelTip(peer uint64, profile PlayerProfile, hasProfile bool) (uint32, error) {
+	if peer != 0 || s.rules.WorldMinLevel <= 0 || !hasProfile {
+		return 0, nil
+	}
+	if profile.Level == nil {
+		return 0, errPlayerLevelUnreadable
+	}
+	if int(*profile.Level) < s.rules.WorldMinLevel {
+		return constants.ErrLevelTooLow, nil
+	}
+	return 0, nil
 }
 
 // normalizeSpamHash 忽略空白、标点、全角/小写差异计算归一化内容摘要(用于跨副本重复刷屏判定)。

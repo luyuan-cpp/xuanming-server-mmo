@@ -243,8 +243,8 @@ func TestEconomyCandidateReadsTakeNoLocks(t *testing.T) {
 	candidateReads := map[string]string{
 		"accelerate candidates":     sqlSelectAccelerateCandidatesHead + placeholders(2) + sqlSelectAccelerateCandidatesTail,
 		"emblem unlock candidates":  sqlSelectEmblemUnlockAccelerateCandidates,
-		"sqlListCleanupTerminalOps": sqlListCleanupTerminalOps,
-		"sqlListCleanupCounters":    sqlListCleanupCounters,
+		"sqlListCleanupTerminalOps": sqlListCleanupTerminalOps.query(workshard.Filter{}, false),
+		"sqlListCleanupCounters":    sqlListCleanupCounters.query(workshard.Filter{}, false),
 		// ensureSeqRowTx 的前置读:它在成员行锁之下只判存在,带锁定子句只会重复取锁(AllocateSeq 随后就锁这一行),
 		// TiDB 下还会去锁不存在的 key。
 		"sqlSeqRowExists": sqlSeqRowExists,
@@ -279,15 +279,16 @@ func TestEconomyCandidateReadsTakeNoLocks(t *testing.T) {
 	}
 
 	// 点改 / 点删的定位必须是完整主键等值(复核条件可以另带)。
-	assert.Contains(t, sqlAccelerateOpDeadline, "WHERE `op_id` = ? AND")
-	assert.Contains(t, sqlCleanupTerminalOp, "WHERE `op_id` = ? AND")
+	assert.Contains(t, sqlAccelerateOpDeadline, "WHERE `op_id` = ? AND `player_id` = ? AND")
+	assert.Contains(t, sqlCleanupTerminalOp, "WHERE `op_id` = ? AND `player_id` = ? AND")
 	assert.Contains(t, sqlCleanupCounter, "player_id = ? AND counter_kind = ? AND ref_id = ? AND period_key = ? AND")
 
 	// op 行写前的点锁(C5 / V1:清理、提前截止、终结、重排、毒行共用)、计数行清理点锁(C5)与退款分支的 seq 行守卫(C6)
 	// **只许**是完整主键等值 + FOR UPDATE,不许带任何复核条件:TiDB 只有这种形状才走 Point_Get 快路径("PRIMARY key → 行 key"),
 	// 与退款 / 预留同序;带上条件就可能改走语句末尾整批并行加锁,又回到"各持一半"。复核条件留在随后的点改 / 点删里。
 	// 这几条不能放进上面 candidateReads 的 map。"写之前必先点锁"的调用顺序由 point_lock_order_test.go 静态钉住。
-	assert.Equal(t, "SELECT `op_id` FROM "+guildAssetOpTable+" WHERE `op_id` = ? FOR UPDATE", sqlLockAssetOp)
+	// op 行的主键是 (op_id, player_id)(2026-12-18):少写 player_id 就成了 64 个分区上的主键前缀范围读,不再是点锁。
+	assert.Equal(t, "SELECT `op_id` FROM "+guildAssetOpTable+" WHERE `op_id` = ? AND `player_id` = ? FOR UPDATE", sqlLockAssetOp)
 	assert.True(t, strings.HasSuffix(sqlLockCleanupCounter,
 		"player_id = ? AND counter_kind = ? AND ref_id = ? AND period_key = ? FOR UPDATE"), sqlLockCleanupCounter)
 	assert.True(t, strings.HasSuffix(sqlLockSeqGuard, "WHERE `player_id` = ? AND `stream` = ? FOR UPDATE"), sqlLockSeqGuard)
@@ -297,44 +298,56 @@ func TestEconomyCandidateReadsTakeNoLocks(t *testing.T) {
 }
 
 // TestListDueQueryPutsShardFilterBeforeLimit:到期扫描两段的分片条件(缺口清单第 25 条)都接在 WHERE 末尾、
-// ORDER BY / LIMIT 之前,片号只走占位符;零值条件是恒真 1=1,与分片前的语句等价。纯字符串,不连库。
+// ORDER BY / LIMIT 之前,片号只走占位符;零值条件是恒真 1=1,与分片前的语句等价。
+// 表按 player_id 分区之后(2026-12-18)来源还要只列本副本负责的分区,并回完整主键;MySQL 档不分区,不带这个子句。纯字符串,不连库。
 func TestListDueQueryPutsShardFilterBeforeLimit(t *testing.T) {
 	const kind = "guild-assetop"
 	owned := workshard.SQLFilter(func(key string) bool { return key == workshard.ShardKey(kind, 5) }, kind, "player_id")
-	for name, head := range map[string]string{"fresh": sqlListDueFreshHead, "aged": sqlListDueAgedHead} {
-		query := listDueQuery(head, owned)
+	for name, segment := range map[string]shardedRead{"fresh": sqlListDueFresh, "aged": sqlListDueAged} {
+		query := segment.query(owned, true)
+		assert.True(t, strings.HasPrefix(query, "SELECT `op_id`, `player_id` FROM "+guildAssetOpTable+" PARTITION (p5) WHERE "),
+			"%s 段只读本副本负责的分区,并回完整主键:%s", name, query)
 		assert.True(t, strings.HasSuffix(query, " AND MOD(player_id,64) IN(?) ORDER BY `next_attempt_ms` ASC, `op_id` ASC LIMIT ?"),
 			"%s 段的分片条件必须在 ORDER BY / LIMIT 之前:%s", name, query)
 		assert.Equal(t, 6, strings.Count(query, "?"), "%s 段:4 个到期条件 + 1 个片号 + LIMIT", name)
-		assert.True(t, strings.HasSuffix(listDueQuery(head, workshard.Filter{}), " AND 1=1 ORDER BY `next_attempt_ms` ASC, `op_id` ASC LIMIT ?"),
+		assert.NotContains(t, segment.query(owned, false), "PARTITION", "%s 段:MySQL 档不分区,不带分区子句", name)
+		unsharded := segment.query(workshard.Filter{}, true)
+		assert.True(t, strings.HasSuffix(unsharded, " AND 1=1 ORDER BY `next_attempt_ms` ASC, `op_id` ASC LIMIT ?"),
 			"%s 段:零值条件不过滤", name)
+		assert.NotContains(t, unsharded, "PARTITION", "%s 段:零值条件不分工,读全部分区", name)
 		assert.NotContains(t, strings.ToUpper(query), "FOR UPDATE", "%s 段是候选读,必须是普通读", name)
 	}
-	assert.Contains(t, sqlListDueFreshHead, "`attempts` < ? AND ")
-	assert.Contains(t, sqlListDueAgedHead, "`attempts` >= ? AND ")
+	assert.Contains(t, sqlListDueFresh.where, "`attempts` < ?")
+	assert.Contains(t, sqlListDueAged.where, "`attempts` >= ?")
 }
 
 // TestCleanupCandidateQueriesPutShardFilterBeforeLimit:终态清理按片分工(缺口清单第 25 条第二批)。三条候选读的分片条件都在
-// ORDER BY / LIMIT 之前;零值条件拼出来的就是不分片的常量(TestEconomyCandidateReadsTakeNoLocks 查的那一份);
-// 实参按占位符顺序:原有条件、片号、LIMIT。纯函数,不连库。
+// ORDER BY / LIMIT 之前;零值条件拼出来的是不分片的那一条(TestEconomyCandidateReadsTakeNoLocks 查的就是它);
+// 实参按占位符顺序:原有条件、片号、LIMIT。三张表都按 player_id 分区(2026-12-18),来源只列本副本负责的分区。纯函数,不连库。
 func TestCleanupCandidateQueriesPutShardFilterBeforeLimit(t *testing.T) {
 	owned := workshard.SQLFilter(func(key string) bool {
 		return key == workshard.ShardKey(CleanupWorkKind, 9) || key == workshard.ShardKey(CleanupWorkKind, 2)
 	}, CleanupWorkKind, "player_id")
 	for name, q := range map[string]struct {
-		head, tail, unsharded string
-		before                int
+		read   shardedRead
+		before int
 	}{
-		"terminal ops":    {sqlListCleanupTerminalOpsHead, sqlListCleanupTerminalOpsTail, sqlListCleanupTerminalOps, 5},
-		"client requests": {sqlListCleanupClientRequestsHead, sqlListCleanupClientRequestsTail, sqlListCleanupClientRequests, 1},
-		"counters":        {sqlListCleanupCountersHead, sqlListCleanupCountersTail, sqlListCleanupCounters, 2},
+		"terminal ops":    {sqlListCleanupTerminalOps, 5},
+		"client requests": {sqlListCleanupClientRequests, 1},
+		"counters":        {sqlListCleanupCounters, 2},
 	} {
-		query := cleanupCandidateQuery(q.head, owned, q.tail)
-		assert.True(t, strings.HasSuffix(query, " AND MOD(player_id,64) IN(?,?)"+q.tail), "%s:分片条件必须在 ORDER BY / LIMIT 之前:%s", name, query)
+		query := q.read.query(owned, true)
+		assert.Contains(t, query, " FROM "+q.read.table+" PARTITION (p2,p9) WHERE ", "%s:只读本副本负责的分区:%s", name, query)
+		assert.True(t, strings.HasSuffix(query, " AND MOD(player_id,64) IN(?,?)"+q.read.tail), "%s:分片条件必须在 ORDER BY / LIMIT 之前:%s", name, query)
 		assert.Equal(t, q.before+2+1, strings.Count(query, "?"), "%s:原有条件 + 2 个片号 + LIMIT", name)
-		assert.Equal(t, q.unsharded, cleanupCandidateQuery(q.head, workshard.Filter{}, q.tail), "%s:零值条件就是不分片的那一份", name)
-		assert.Contains(t, q.unsharded, " AND 1=1 ORDER BY ", "%s", name)
+		assert.NotContains(t, q.read.query(owned, false), "PARTITION", "%s:MySQL 档不分区,不带分区子句", name)
+		unsharded := q.read.query(workshard.Filter{}, true)
+		assert.Contains(t, unsharded, " AND 1=1 ORDER BY ", "%s:零值条件不过滤", name)
+		assert.NotContains(t, unsharded, "PARTITION", "%s:零值条件不分工,读全部分区", name)
 	}
+	assert.Contains(t, hashPartitionedTables, sqlListCleanupTerminalOps.table)
+	assert.Contains(t, hashPartitionedTables, sqlListCleanupClientRequests.table)
+	assert.Contains(t, hashPartitionedTables, sqlListCleanupCounters.table)
 	assert.Equal(t, []any{"a", "b", 2, 9, cleanupBatchSize}, cleanupArgs(owned, "a", "b"), "原有条件、升序片号、LIMIT")
 	assert.Equal(t, []any{"a", cleanupBatchSize}, cleanupArgs(workshard.Filter{}, "a"), "零值条件没有片号实参")
 	assert.NotEqual(t, CleanupWorkKind, "guild-assetop", "清理与重投的类别键不同名")
@@ -543,7 +556,7 @@ func econCounterUsed(t *testing.T, f econFixture, playerID uint64, kind pb.Guild
 // econRecord 读一整行(含 AssetOpRow 不暴露的 durable / lease / resolved_by 等列)。
 func econRecord(t *testing.T, f econFixture, opID uint64) *pb.GuildAssetOpRecord {
 	t.Helper()
-	rec, found, err := f.store.getRecord(f.ctx, opID)
+	rec, found, err := f.store.getRecord(f.ctx, econKey(t, f, opID))
 	require.NoError(t, err)
 	require.True(t, found, "op %d 应当存在", opID)
 	return rec
@@ -551,9 +564,35 @@ func econRecord(t *testing.T, f econFixture, opID uint64) *pb.GuildAssetOpRecord
 
 func econOpExists(t *testing.T, f econFixture, opID uint64) bool {
 	t.Helper()
-	_, found, err := f.store.getRecord(f.ctx, opID)
+	_, found, err := f.store.ownerOfOp(f.ctx, opID)
 	require.NoError(t, err)
 	return found
+}
+
+// econKey 给只写了 op_id 的用例凑出完整主键(行必须存在):主键是 (op_id, player_id),仓库按主键的入口两列都要。
+func econKey(t *testing.T, f econFixture, opID uint64) assetop.OpKey {
+	t.Helper()
+	key, found, err := f.store.ownerOfOp(f.ctx, opID)
+	require.NoError(t, err)
+	require.True(t, found, "op %d 应当存在", opID)
+	return key
+}
+
+// opKeys 把同一个玩家名下的一串 op_id 拼成主键列表,给候选读的断言用。
+func opKeys(player uint64, opIDs ...uint64) []assetop.OpKey {
+	keys := make([]assetop.OpKey, 0, len(opIDs))
+	for _, opID := range opIDs {
+		keys = append(keys, assetop.OpKey{OpID: opID, PlayerID: player})
+	}
+	return keys
+}
+
+// econOnTiDB 报告夹具连的是不是 TiDB:只有 TiDB 档按哈希分区建表,带 PARTITION 子句的形状只能在它上面跑。
+func econOnTiDB(t *testing.T, f econFixture) bool {
+	t.Helper()
+	var version string
+	require.NoError(t, f.db.QueryRowContext(f.ctx, "SELECT VERSION()").Scan(&version))
+	return strings.Contains(version, "TiDB")
 }
 
 // econInsertOp 直接插一行指令(走生产的 INSERT 语句与参数顺序),用来造 ListDue / 清理 / 排序要的各种状态。
@@ -869,11 +908,11 @@ func TestReserveDonation_WritesPendingRowAndOccupiesCount(t *testing.T) {
 	require.Len(t, pending, 1)
 	assert.Equal(t, in.OpID, pending[0].OpID)
 
-	state, found, err := f.econ.OpState(f.ctx, in.OpID)
+	state, found, err := f.econ.OpState(f.ctx, assetop.OpKey{OpID: in.OpID, PlayerID: donor})
 	require.NoError(t, err)
 	require.True(t, found)
 	assert.Equal(t, pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_PENDING, state.Status)
-	_, found, err = f.econ.OpState(f.ctx, 1)
+	_, found, err = f.econ.OpState(f.ctx, assetop.OpKey{OpID: 1, PlayerID: donor})
 	require.NoError(t, err)
 	assert.False(t, found)
 }
@@ -1307,15 +1346,15 @@ func TestListDue_FreshRowsFirst(t *testing.T) {
 
 	ids, err := f.store.ListDue(f.ctx, testNowMs, 2)
 	require.NoError(t, err)
-	assert.Equal(t, []uint64{201, 202}, ids, "新行满额时老行一条都不取")
+	assert.Equal(t, opKeys(player, 201, 202), ids, "新行满额时老行一条都不取;回的是完整主键")
 
 	ids, err = f.store.ListDue(f.ctx, testNowMs, 4)
 	require.NoError(t, err)
-	assert.Equal(t, []uint64{201, 202, 101, 102}, ids, "第二段只补缺口,新行排在前面")
+	assert.Equal(t, opKeys(player, 201, 202, 101, 102), ids, "第二段只补缺口,新行排在前面")
 
 	ids, err = f.store.ListDue(f.ctx, testNowMs, 100)
 	require.NoError(t, err)
-	assert.Equal(t, []uint64{201, 202, 101, 102, 103}, ids)
+	assert.Equal(t, opKeys(player, 201, 202, 101, 102, 103), ids)
 }
 
 // TestListDue_OwnedShardsOnly:分片条件(缺口清单第 25 条,片号 = player_id % 64)在两段里都生效、都在 LIMIT 之前:
@@ -1342,15 +1381,25 @@ func TestListDue_OwnedShardsOnly(t *testing.T) {
 	owned := workshard.SQLFilter(func(key string) bool { return key == workshard.ShardKey(kind, workshard.ShardOf(mine)) }, kind, "player_id")
 	ids, err := f.store.ListDueOwned(f.ctx, testNowMs, 1, owned)
 	require.NoError(t, err)
-	assert.Equal(t, []uint64{601}, ids, "别的片更早到期的行不占本副本的名额")
+	assert.Equal(t, opKeys(mine, 601), ids, "别的片更早到期的行不占本副本的名额")
 
 	ids, err = f.store.ListDueOwned(f.ctx, testNowMs, 10, owned)
 	require.NoError(t, err)
-	assert.Equal(t, []uint64{601, 602}, ids, "老行那一段同样只取本副本的片")
+	assert.Equal(t, opKeys(mine, 601, 602), ids, "老行那一段同样只取本副本的片")
+	if econOnTiDB(t, f) {
+		// 分区表上再跑一遍带 PARTITION 子句的形状(生产的 TiDB 档就是它):只列本副本的分区,结果不变。
+		f.store.ConfigureHashPartitions(true)
+		ids, err = f.store.ListDueOwned(f.ctx, testNowMs, 10, owned)
+		require.NoError(t, err)
+		assert.Equal(t, opKeys(mine, 601, 602), ids, "来源只列本副本负责的分区,结果与不列时相同")
+		f.store.ConfigureHashPartitions(false)
+	}
 
 	ids, err = f.store.ListDueOwned(f.ctx, testNowMs, 10, workshard.Filter{})
 	require.NoError(t, err)
-	assert.Equal(t, []uint64{501, 601, 502, 602}, ids, "零值条件:全部片,新行在前")
+	assert.Equal(t, []assetop.OpKey{
+		{OpID: 501, PlayerID: other}, {OpID: 601, PlayerID: mine}, {OpID: 502, PlayerID: other}, {OpID: 602, PlayerID: mine},
+	}, ids, "零值条件:全部片,新行在前")
 	all, err := f.store.ListDue(f.ctx, testNowMs, 10)
 	require.NoError(t, err)
 	assert.Equal(t, ids, all, "ListDue 就是不带条件的 ListDueOwned")
@@ -1371,7 +1420,7 @@ func TestClaim_ReturnsFullOpAndHoldsLease(t *testing.T) {
 	econInsertOp(t, f, rec)
 
 	const token uint64 = 0xabc1
-	op, claimed, err := f.store.Claim(f.ctx, 401, testNowMs, testNowMs+econLeaseMs, testNowMs+3_600_000, token)
+	op, claimed, err := f.store.Claim(f.ctx, econKey(t, f, 401), testNowMs, testNowMs+econLeaseMs, testNowMs+3_600_000, token)
 	require.NoError(t, err)
 	require.True(t, claimed)
 	assert.Equal(t, uint64(401), op.OpID)
@@ -1392,7 +1441,7 @@ func TestClaim_ReturnsFullOpAndHoldsLease(t *testing.T) {
 	assert.Equal(t, testNowMs+econLeaseMs, stored.GetLeaseUntilMs())
 	assert.Equal(t, token, stored.GetLeaseToken())
 
-	_, claimed, err = f.store.Claim(f.ctx, 401, testNowMs+1, testNowMs+1+econLeaseMs, testNowMs+3_600_000, 0xabc2)
+	_, claimed, err = f.store.Claim(f.ctx, econKey(t, f, 401), testNowMs+1, testNowMs+1+econLeaseMs, testNowMs+3_600_000, 0xabc2)
 	require.NoError(t, err)
 	assert.False(t, claimed, "租约期内另一个副本领不到")
 }
@@ -1411,7 +1460,7 @@ func TestClaim_PoisonRowIsDeferred(t *testing.T) {
 
 	const poisonUntil = testNowMs + 3_600_000
 	for _, opID := range []uint64{501, 502} {
-		_, claimed, err := f.store.Claim(f.ctx, opID, testNowMs, testNowMs+econLeaseMs, poisonUntil, 0x77)
+		_, claimed, err := f.store.Claim(f.ctx, econKey(t, f, opID), testNowMs, testNowMs+econLeaseMs, poisonUntil, 0x77)
 		assert.ErrorIs(t, err, assetop.ErrPoisonRow, "op %d", opID)
 		assert.False(t, claimed)
 
@@ -1438,7 +1487,7 @@ func TestClaim_PoisonRowIsDeferred(t *testing.T) {
 	resolved.LastOutcome = uint32(assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_RETRY)
 	econInsertOp(t, f, resolved)
 
-	f.store.markPoison(f.ctx, 503, token, testNowMs, poisonUntil)
+	f.store.markPoison(f.ctx, econKey(t, f, 503), token, testNowMs, poisonUntil)
 	stored := econRecord(t, f, 503)
 	assert.Equal(t, pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_ABORTED, stored.GetStatus())
 	assert.Equal(t, resolvedAt, stored.GetNextAttemptMs(), "终态行的 next_attempt_ms 必须仍是终结时刻")
@@ -1453,7 +1502,7 @@ func TestClaimThenReschedule_LeaseLost(t *testing.T) {
 	const player uint64 = 8601
 	econInsertOp(t, f, econShopRecord(t, 601, player, testNowMs-100_000, 1))
 
-	op, claimed, err := f.store.Claim(f.ctx, 601, testNowMs, testNowMs+econLeaseMs, testNowMs+3_600_000, 0xa1)
+	op, claimed, err := f.store.Claim(f.ctx, econKey(t, f, 601), testNowMs, testNowMs+econLeaseMs, testNowMs+3_600_000, 0xa1)
 	require.NoError(t, err)
 	require.True(t, claimed)
 
@@ -1872,7 +1921,7 @@ func TestResolveManuallyIfQuiet_MissesAfterAClaim(t *testing.T) {
 	require.True(t, found)
 	witness := assetop.QuietWitness{LeaseUntilMs: read.LeaseUntilMs, LastSendMs: read.LastSendMs, Attempts: read.Attempts}
 
-	_, claimed, err := f.store.Claim(f.ctx, 451, testNowMs, testNowMs+econLeaseMs, testNowMs+3_600_000, 0xbeef)
+	_, claimed, err := f.store.Claim(f.ctx, econKey(t, f, 451), testNowMs, testNowMs+econLeaseMs, testNowMs+3_600_000, 0xbeef)
 	require.NoError(t, err)
 	require.True(t, claimed)
 
@@ -1899,7 +1948,7 @@ func TestResolveManuallyIfQuiet_KeepsTheLastSceneAnswer(t *testing.T) {
 	f := openEconomyFixture(t)
 	const player uint64 = 8592
 	econInsertOp(t, f, econShopRecord(t, 452, player, testNowMs-100_000, 9))
-	_, claimed, err := f.store.Claim(f.ctx, 452, testNowMs, testNowMs+econLeaseMs, testNowMs+3_600_000, 0xcafe)
+	_, claimed, err := f.store.Claim(f.ctx, econKey(t, f, 452), testNowMs, testNowMs+econLeaseMs, testNowMs+3_600_000, 0xcafe)
 	require.NoError(t, err)
 	require.True(t, claimed)
 	answer := assetop.Result{Outcome: assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_UNKNOWN, Reason: assetop.ReasonBagFull, Durable: true}
@@ -1928,7 +1977,7 @@ func TestResolveManuallyIfQuiet_MissesWhenOnlyAttemptsMoved(t *testing.T) {
 	const player uint64 = 8593
 	notHere := assetop.Result{Outcome: assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_NOT_HERE, Local: true}
 	econInsertOp(t, f, econShopRecord(t, 453, player, testNowMs-100_000, 9))
-	_, claimed, err := f.store.Claim(f.ctx, 453, testNowMs, testNowMs+econLeaseMs, testNowMs+3_600_000, 0xd00d)
+	_, claimed, err := f.store.Claim(f.ctx, econKey(t, f, 453), testNowMs, testNowMs+econLeaseMs, testNowMs+3_600_000, 0xd00d)
 	require.NoError(t, err)
 	require.True(t, claimed)
 	require.NoError(t, f.store.Reschedule(f.ctx, assetop.Op{OpID: 453, PlayerID: player, LeaseToken: 0xd00d}, testNowMs+60_000, notHere, testNowMs+1))
@@ -1936,7 +1985,7 @@ func TestResolveManuallyIfQuiet_MissesWhenOnlyAttemptsMoved(t *testing.T) {
 	require.NoError(t, err)
 	witness := assetop.QuietWitness{LeaseUntilMs: read.LeaseUntilMs, LastSendMs: read.LastSendMs, Attempts: read.Attempts}
 
-	_, claimed, err = f.store.Claim(f.ctx, 453, testNowMs+10, testNowMs+10+econLeaseMs, testNowMs+3_600_000, 0xd00e)
+	_, claimed, err = f.store.Claim(f.ctx, econKey(t, f, 453), testNowMs+10, testNowMs+10+econLeaseMs, testNowMs+3_600_000, 0xd00e)
 	require.NoError(t, err)
 	require.True(t, claimed)
 	require.NoError(t, f.store.Reschedule(f.ctx, assetop.Op{OpID: 453, PlayerID: player, LeaseToken: 0xd00e}, testNowMs+120_000, notHere, testNowMs+11))
@@ -2795,7 +2844,7 @@ func TestEconomyLockOrder_BackgroundCASQueuesBehindPessimisticWriter(t *testing.
 		{
 			name: "markPoison", opID: 9_995_002, seq: 2,
 			run: func(op assetop.Op) error {
-				f.store.markPoison(f.ctx, op.OpID, op.LeaseToken, testNowMs+2, testNowMs+3_600_000)
+				f.store.markPoison(f.ctx, op.Key(), op.LeaseToken, testNowMs+2, testNowMs+3_600_000)
 				return nil
 			},
 			check: func(t *testing.T, rec *pb.GuildAssetOpRecord) {
@@ -2816,11 +2865,11 @@ func TestEconomyLockOrder_BackgroundCASQueuesBehindPessimisticWriter(t *testing.
 			require.NoError(t, err)
 			defer writer.Rollback() // 下面已提交时是空操作
 			// 与生产的 accelerateDonationDeadlines 同序:先主键点锁,再带复核条件点改(这里要拿到影响行数,所以不直接调它)。
-			found, err := lockRowExists(f.ctx, writer, sqlLockAssetOp, tc.opID)
+			found, err := lockRowExists(f.ctx, writer, sqlLockAssetOp, tc.opID, player)
 			require.NoError(t, err)
 			require.True(t, found, "夹具行必须存在")
 			res, err := writer.ExecContext(f.ctx, sqlAccelerateOpDeadline,
-				acceleratedAt, acceleratedAt, acceleratedAt, tc.opID, PendingStatus(), acceleratedAt)
+				acceleratedAt, acceleratedAt, acceleratedAt, tc.opID, player, PendingStatus(), acceleratedAt)
 			require.NoError(t, err)
 			n, err := res.RowsAffected()
 			require.NoError(t, err)

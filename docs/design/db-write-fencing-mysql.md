@@ -796,7 +796,7 @@ F-4（§1.2）按这张表理解：缓存单调，但可能落后。不采用「
 - 同一玩家、同一 epoch 内，后发出的存盘必须拿到更大的 save_seq。
 - **实体会在同一 epoch 内销毁重建**：同落点重连不铸造 epoch（`go/scene_manager/internal/logic/owner_epoch.go:41-46`），而实体可能已被清掉后重新加载（PL:3623-3628）。次数没有上界 [C]。
 - **Redis 父键不是「已发出 DBTask」的上界**：DBTask 在 `Save()` 入队之后立刻发出，不等 Redis 应答（PL:3683-3741）；Redis 那次写可能还在排队、被后一次存盘顶替、或被 CAS 拒掉 [C]。
-- **scene 进程重启后 epoch 不一定推进**：新进程可能复用同一个 node_id，而 location 仍指向它时走「不铸造」分支（`enterscenelogic.go:514-517`、:643）[C]。这条时序在真实部署下是否可达没有核实。node_id 取最小空闲号、不绑主机，新进程可以落在另一台主机；但崩溃后旧的 node_id 占位键要等 etcd 租约过期（`NodeTTLSeconds`，权威值 180 秒，`bin/etc/base_deploy_config.yaml`）才能被复用，所以「同一个 node_id 的新进程」与旧进程之间至少隔着分钟级的停机 [C]。
+- **scene 进程重启后 epoch 不一定推进**：新进程可能复用同一个 node_id，而 location 仍指向它时走「不铸造」分支（`enterscenelogic.go:514-517`、:643）[C]。这条时序在真实部署下是否可达没有核实。node_id 取最小空闲号、不绑主机，新进程可以落在另一台主机；但崩溃后旧的 node_id 占位键要等 etcd 租约过期（`NodeTTLSeconds`，权威值 180 秒，`bin/etc/base_deploy_config.yaml`）才能被复用，所以「同一个 node_id 的新进程」与旧进程之间至少隔着分钟级的停机 [C]。（2026-12-22 订正：租约现在是 60 秒，同一台机器上的死进程几秒内就被撤掉登记，这段间隔不能再当前提；本节的旧方案 2026-10-30 起已停用，现行写权按进程实例号区分，不靠它。）
 - **dev 旁路**：`AllowUnsafeCrossNodeHandoff=true` 时跨节点交接无标记放行、不铸造，`ReleasePlayer` 异步派发，新旧两个进程同持一个 epoch 并各自发号，序号先后只靠两台主机的墙钟（`enterscenelogic.go` 的旁路分支）[C]。本地 `scene_manager_service.yaml` 开着它，代码默认 `false`。单机 dev 下两个进程读同一个墙钟，序号先后就是发号先后；只有多主机误开旁路才依赖主机间偏差。只允许单机 dev。
 - 今天这条路径按 broker 分配的 offset 定序，与时钟无关。发号不能把「时钟回拨」变成新的静默丢盘（附录 B2）。
 
@@ -879,7 +879,7 @@ dbTask.set_save_seq(ownerEpoch == 0 ? 0 : saveSeq)   // 两张子表共用同一
 1. scene 进程崩溃，崩溃前有存盘的 DBTask 已发出但 Redis 那次写没落地；
 2. 同一个 node_id 的新进程接回这名玩家，且 scene_manager 走了不铸造分支；
 3. 播种的两路来源都看不到崩溃前已发出的最大序号：父键没丢（父键是旧快照）；或父键丢了，但那笔 DBTask 还没落库（在 Kafka 或 ready 里；L-04 之后存储不可用期间它会一直留在 ready）；或子表缓存里的围栏偏低（§6.3）。v0.2 把「父键丢了走冷路径」写成安全侧，不成立；
-4. 新进程发号时的墙钟早于旧进程最后一次发号的时刻：同机时钟回拨，或新进程落在另一台时钟更慢的主机。量级：崩溃后 node_id 要等 etcd 租约（180 秒）过期才能复用（§7.1），停机时长的下限是分钟级，所以需要的回拨或主机间偏差也在分钟级，属于运维故障，不是几秒偏差就能触发。
+4. 新进程发号时的墙钟早于旧进程最后一次发号的时刻：同机时钟回拨，或新进程落在另一台时钟更慢的主机。量级：崩溃后 node_id 要等 etcd 租约（180 秒）过期才能复用（§7.1；2026-12-22 注：这段间隔已经没有了，同机的 C++ 节点几秒就撤掉死进程的登记，见 [cross-zone-scene-travel.md](cross-zone-scene-travel.md) §11.9；本文这套围栏也早已停用，写权现在按代次加进程实例判），停机时长的下限是分钟级，所以需要的回拨或主机间偏差也在分钟级，属于运维故障，不是几秒偏差就能触发。
 
 另有一条 dev 旁路：`AllowUnsafeCrossNodeHandoff=true` 时新旧两个进程同持一个 epoch 并各自发号，先后只靠墙钟（§7.1）。只允许单机 dev。
 
@@ -1203,7 +1203,7 @@ F-5（§1.2）的成立条件就是上表第 2、5 行：没有旧二进制，�
   - `robot/vendor/proto/db/db_task.pb.go`（1 个，在途那次生成后仍没有 `save_seq`，本批必须出现）；
   - `generated/proto/_unified/proto/`、`generated/proto/db/proto/`、`generated/proto/login/proto/`、`generated/robot/proto/` 四处各自的 `common/database/player_cache.proto`、`db/db_task.proto` 副本（8 个；`generated/robot/proto/db/db_task.proto` 在途那次也没有 `save_seq`）。
 - 通过标准：上述 15 个文件里 `save_seq` / `last_save_seq` 都存在且注释是 §3.1 / §3.3 的定稿；`git diff` 里没有这 15 个之外、由本批引起的变化（工作区里其他会话的在途生成物先用 `git diff --stat` 记下基线，再对比）。`cpp/generated/proto/db/db_task.grpc.pb.{cc,h}` 不应变化，变化即停下。加字段不产生新文件，CMakeLists 与 vcxproj 不用改 [C]。
-- 生成器路径上的三份陈旧 `mysql_database_table.sql`（`go/db/model/`、`go/login/model/`、`go/player_locator/`）本批不碰；生成时若被改动就还原，去留另开小任务（§14 第 6 条）。
+- 生成器路径上的三份陈旧 `mysql_database_table.sql`（`go/db/model/`、`go/login/model/`、`go/player_locator/`）本批不碰；生成时若被改动就还原，去留另开小任务（§14 第 6 条）。〔2026-12-18 更正：三份已删除。没有代码、脚本或镜像读它们，里面还把早已不是表的 `player_database` 写成表。生成器不会把它们写回来：`GenerateMergedTableSQL` 用 `HasGrpcService(meta.Source)` 挑输出目录，而 `meta.Source` 已是绝对路径，再和仓库根拼一次之后对不上任何域，这一步现在一个文件也不写（`go/` 下别的服务也都没有这份文件）。生成器这段代码与配置项 `model_sql_extension` 没有动。〕
 
 **2. Go 单测**（不依赖外部服务；工作目录 `go/db`）
 
@@ -1243,7 +1243,7 @@ go test ./internal/kafka/... ./internal/logic/pkg/proto_sql/... ./internal/confi
 
 **3. 真库集成**（新增，环境变量门控；工作目录 `go/db`）
 
-- 用 **go/db 业务池自己的连接配置**（`newServiceMysqlConfig`，含 L-04 的超时与会话级锁等待）连库。proto2mysql 的真库用例强制开了 `InterpolateParams`，走的是客户端内插；go/db 不开，走服务端预处理。库的用例没有覆盖 go/db 实际的参数绑定路径 [C]。
+- 用 **go/db 业务池自己的连接配置**（`newServiceMysqlConfig`，含 L-04 的超时与会话级锁等待）连库。proto2mysql 的真库用例强制开了 `InterpolateParams`，走的是客户端内插；go/db 不开，走服务端预处理。库的用例没有覆盖 go/db 实际的参数绑定路径 [C]。（2026-12-22 修订：go/db 的业务池也开了 `InterpolateParams`，每条语句少一次准备、一次关闭，见 [smoke-only-defect-gates.md](smoke-only-defect-gates.md)「第六轮」第 2 条。参数绑定路径现在两边相同，这一条理由不再成立；仍然要用业务池自己的配置连库，因为超时、会话锁等待和隔离级别只有它带着。）
 - 夹具沿用在途 `player_row_fence_integration_test.go` 的做法：`ASSET_FENCE_TEST_DSN`（不带库名的 DSN）门控，每次建一个随机名的一次性库、结束时 DROP，不碰已有 zone / 玩家库；`ASSET_FENCE_REQUIRE_TIDB=1` 时要求后端是 TiDB。连接参数要换成 go/db 业务池自己的 `newServiceMysqlConfig`（见上一条），含 §4.8 的隔离级别。
 - 场景：两个连接池、20 路并发乱序写同一玩家，最终值是最大围栏；同版本重放得到 `equal`（含空子消息往返，§4.4）；**并发首写**（两个事务同时写不存在的行：一方 inserted，另一方撞 1062 后重读再判，没有 1213 死锁）；`legacy` 写过之后围栏不变；class-2 两步；class-3 在有围栏的行上被拒；非围栏表在两种模式下照常落库；会话隔离级别探测返回 READ-COMMITTED；`db_fence_rejected_bytes_total` 按 outcome 计数。在途的两个用例（拒绝迟到与冲突写、并发串行化）按此改写，「同版本不同载荷失败」的断言删除。
 - 过渡实现与 `SaveConditional` 两条路径跑同一组场景；`v0.3.0` 发布之前只跑过渡实现。
@@ -1359,7 +1359,7 @@ v0.4 按「合并在途实现 + 补审修订」重列。归属一列：**本线*
 | 3 | Redis 分片的 hash tag（交接 §5 第 16 项）| **已定（2026-10-14）**：以按 player_id 分片为准。本批不受影响；瓶颈文档 §6.5 修订时要把 §6.4 的约束（令牌发布脚本的锁、缓存、证据三键同 tag）与 §5.5 的约束（排序锁、游标、已落库 epoch 三键同 tag）算进去 |
 | 4 | 缺省模式与切换方式（§8.2、§8.3）| **已定（2026-10-16，负责人授权按最标准取推荐项）**：缺省 `legacy`，按 1a → 1c → 1b 逐 zone 切 `dual`，再按门禁开 `EpochOverride`。在途实现没有模式开关，按本条补上 |
 | 5 | 计数器抬升入口放哪（§9.1）| **已定（2026-10-16，负责人授权按最标准取推荐项）**：独立的 `go/db/cmd/epoch_raise`；工具自己收齐全部来源（落点库围栏、`applied_epoch`、收件箱经 `PlayerInboxAdmin.GetSummary` 取 `max_fence_epoch`、资产证据里的 epoch），任一来源读不到默认拒绝；`-floor` 只作补充入口；默认只演练，`-confirm` 才写；同步改 ownerepoch 的写入方契约 |
-| 6 | proto 重新生成的做法（§11 第 1 步）| **已定（2026-10-16，负责人授权按最标准取推荐项）**：`proto-gen-run -ConfigPath tools/proto_generator/protogen/etc/proto_gen.no-unity.yaml`（需要时先 `proto-gen-build`）；AGENTS.md §4.1 已于 2026-10-15 订正，本文 §11 第 1 步同步。三份陈旧 `mysql_database_table.sql` 本批不碰，另开小任务决定去留 |
+| 6 | proto 重新生成的做法（§11 第 1 步）| **已定（2026-10-16，负责人授权按最标准取推荐项）**：`proto-gen-run -ConfigPath tools/proto_generator/protogen/etc/proto_gen.no-unity.yaml`（需要时先 `proto-gen-build`）；AGENTS.md §4.1 已于 2026-10-15 订正，本文 §11 第 1 步同步。三份陈旧 `mysql_database_table.sql` 本批不碰，另开小任务决定去留〔2026-12-18 更正：三份已删除〕 |
 | 7 | epoch 铸造的持久下限（§9.1）| **已定（2026-10-16，负责人授权按最标准取推荐项）**：铸造带墙钟下限，新 epoch = `max(当前 + 1, 当前毫秒)`；归 scene_manager / 跨 zone 归属线单独立项，不阻塞 Stage 1b，做完之前按探测加 `epoch-raise` 运行 |
 | 8 | 是否让 scene_manager 在进程换代时必定铸造 epoch（§7.4）| **已定（2026-10-16，负责人授权按最标准取推荐项）**：直接做。`PlayerLocation` 记录节点实例身份，实例变了按「持有者已换」铸造，要求正面证据并继续走再入屏障；归跨 zone 归属 / scene_manager 线；多主机环境切 `dual` 的前置，单机 dev 不要求。class-2 第二步被放行路径利用的条件（同 epoch 内生产者版本变化，§5.2）随本条关闭 |
 | 9 | Stage 1b 的前置（§8.3）| **已定**：L-04 第 1 批先合入（2026-10-14）；**L-04 第 2 批死信工具（已定，2026-10-16，负责人授权按最标准取推荐项）**：做，归 go/db 存盘管线线，排在其 R2、R3 之后、本线 Stage 1b 之前；重新入队写进 ④ 之后的共享收件箱并走 WAITAOF；`cmd/retry_requeue` 不能替代 |

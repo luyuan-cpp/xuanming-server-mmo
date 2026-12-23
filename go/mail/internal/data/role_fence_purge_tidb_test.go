@@ -15,10 +15,11 @@ import (
 	mailpb "proto/mail"
 	rfpb "proto/role_fence"
 	"shared/rolefence"
+	"shared/rolefence/fencetest"
 	"shared/serviceauth"
 )
 
-// mailPurge 走真的 PurgeRemovedRole:鉴权、按版本合并墓碑、锁副本、清理,同一个事务。
+// mailPurge 走真的 PurgeRemovedRole:鉴权、按版本合并墓碑、锁副本、清理,每批一个事务。
 func mailPurge(t *testing.T, ctx context.Context, db *sql.DB, state *rfpb.RoleFenceState) {
 	t.Helper()
 	server, err := rolefence.NewParticipantServer(db, RolePending, RolePurge, mailFenceCoordinatorSecret)
@@ -165,4 +166,46 @@ func TestTiDBMailSendRechecksRecipientUnderLock(t *testing.T) {
 	if err = lockLiveRecipient(ctx, tx, 9); err != nil {
 		t.Fatalf("在役或没有副本行的角色照常投: %v", err)
 	}
+}
+
+// 个人邮件加状态行可以有上千条:每批只删一张表的一批,先邮件、后状态、最后邮箱行,一次调用全删掉。
+func TestTiDBMailPurgeRemovedRoleWorksInBatches(t *testing.T) {
+	ctx, db, _ := mailFixture(t)
+	const removed, mails = uint64(7), rolefence.PurgeBatchStatements + 1
+	fencetest.InsertRows(t, ctx, db, "mail_box", "player_id,created_ms", 1, func(uint64) []any { return []any{removed, 1} })
+	fencetest.InsertRows(t, ctx, db, "mail_message", "mail_id,owner_player_id,kind,sender_kind,request_id", mails, func(i uint64) []any {
+		return []any{9000 + i, removed, uint32(mailpb.MailKind_MAIL_KIND_PERSONAL), 3, 9000 + i}
+	})
+	fencetest.InsertRows(t, ctx, db, "mail_state", "player_id,mail_id", mails, func(i uint64) []any { return []any{removed, 9000 + i} })
+	requireRows := func(step string, messages, states, boxes int) {
+		t.Helper()
+		for _, check := range []struct {
+			query string
+			want  int
+		}{
+			{"SELECT COUNT(*) FROM mail_message WHERE owner_player_id=7", messages},
+			{"SELECT COUNT(*) FROM mail_state WHERE player_id=7", states},
+			{"SELECT COUNT(*) FROM mail_box WHERE player_id=7", boxes},
+		} {
+			if got := mailCount(t, ctx, db, check.query); got != check.want {
+				t.Fatalf("%s:%s = %d,应为 %d", step, check.query, got, check.want)
+			}
+		}
+	}
+
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback()
+	more, err := RolePurge(ctx, tx, removed)
+	if err != nil || !more {
+		t.Fatalf("邮件超过一批,应回还有剩: more=%v err=%v", more, err)
+	}
+	if err = tx.Commit(); err != nil {
+		t.Fatal(err)
+	}
+	requireRows("第一批之后", 1, mails, 1)
+	mailPurge(t, ctx, db, &rfpb.RoleFenceState{PlayerId: removed, OwnerRevision: 2, Version: 2, HomeZone: 1})
+	requireRows("清完之后", 0, 0, 0)
 }

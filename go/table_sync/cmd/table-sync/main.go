@@ -186,7 +186,7 @@ func main() {
 		log.Printf("[table-sync] WARN: S3 endpoint not set; only empty pointer lines can be served")
 	}
 
-	etcdCli, err := clientv3.New(etcdwatch.WithKeepAlive(clientv3.Config{
+	etcdCli, err := clientv3.New(etcdwatch.WithFailover(clientv3.Config{
 		Endpoints:   cfg.EtcdEndpoints,
 		DialTimeout: etcdOpTimeout,
 	}))

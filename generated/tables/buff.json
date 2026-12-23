@@ -852,7 +852,7 @@
    "tick_on_apply": 0
   },
   {
-   "application_chance": 0.65,
+   "application_chance": 0.52,
    "battle_op": 13,
    "duration_rounds": 1,
    "id": 100230,
@@ -1218,7 +1218,7 @@
    "level": 1,
    "max_layer": 1,
    "modifier_stat": 8,
-   "ratio": 0.15
+   "ratio": 0.4
   },
   {
    "battle_op": 6,
@@ -1250,7 +1250,7 @@
    "max_layer": 1,
    "per_round_limit": 1,
    "ratio": 1.0,
-   "trigger_chance": 0.2,
+   "trigger_chance": 0.1,
    "trigger_event": 3
   },
   {
@@ -1309,7 +1309,7 @@
    "max_layer": 1,
    "per_round_limit": 1,
    "ratio": 1.0,
-   "trigger_chance": 0.2,
+   "trigger_chance": 0.1,
    "trigger_event": 3
   },
   {
@@ -1394,7 +1394,7 @@
    "level": 1,
    "max_layer": 1,
    "modifier_stat": 16,
-   "ratio": -0.2,
+   "ratio": -0.06,
    "refresh_policy": 1,
    "require_living_caster": 1,
    "tag": {
@@ -1478,7 +1478,7 @@
    "id": 150030,
    "level": 1,
    "max_layer": 1,
-   "per_level": 14.0,
+   "per_level": 23.0,
    "refresh_policy": 2,
    "tag": {
     "Buff": true
@@ -1767,7 +1767,7 @@
    "level": 1,
    "max_layer": 1,
    "modifier_stat": 19,
-   "ratio": 0.22,
+   "ratio": 0.15,
    "tag": {
     "Passive": true
    }
@@ -1791,7 +1791,7 @@
    "level": 1,
    "max_layer": 1,
    "modifier_stat": 18,
-   "ratio": 0.22,
+   "ratio": 0.15,
    "tag": {
     "Passive": true
    }
@@ -1874,7 +1874,7 @@
    "id": 141010,
    "level": 1,
    "max_layer": 1,
-   "ratio": 0.06,
+   "ratio": 0.02,
    "refresh_policy": 1,
    "stack_limit": 5,
    "tag": {
@@ -2060,7 +2060,7 @@
    "id": 151030,
    "level": 1,
    "max_layer": 1,
-   "per_level": 17.0,
+   "per_level": 28.0,
    "refresh_policy": 2,
    "tag": {
     "Buff": true,
@@ -2122,7 +2122,7 @@
    "id": 152030,
    "level": 1,
    "max_layer": 1,
-   "per_level": 14.0,
+   "per_level": 23.0,
    "refresh_policy": 2,
    "tag": {
     "Buff": true,
@@ -2236,7 +2236,7 @@
    "id": 153040,
    "level": 1,
    "max_layer": 1,
-   "per_level": 13.0,
+   "per_level": 21.0,
    "refresh_policy": 2,
    "tag": {
     "Buff": true,
@@ -2365,7 +2365,7 @@
    "id": 155030,
    "level": 1,
    "max_layer": 1,
-   "per_level": 15.0,
+   "per_level": 25.0,
    "refresh_policy": 2,
    "tag": {
     "Buff": true,
@@ -2460,7 +2460,7 @@
    "id": 156030,
    "level": 1,
    "max_layer": 1,
-   "per_level": 22.0,
+   "per_level": 36.0,
    "refresh_policy": 2,
    "tag": {
     "Buff": true,
@@ -2533,7 +2533,7 @@
    "id": 157040,
    "level": 1,
    "max_layer": 1,
-   "per_level": 14.0,
+   "per_level": 23.0,
    "refresh_policy": 2,
    "tag": {
     "Buff": true,
@@ -2606,7 +2606,7 @@
    "id": 158030,
    "level": 1,
    "max_layer": 1,
-   "per_level": 14.0,
+   "per_level": 23.0,
    "refresh_policy": 2,
    "tag": {
     "Buff": true,
@@ -2695,7 +2695,7 @@
    "id": 159030,
    "level": 1,
    "max_layer": 1,
-   "per_level": 14.0,
+   "per_level": 23.0,
    "refresh_policy": 2,
    "tag": {
     "Buff": true,
@@ -2885,7 +2885,7 @@
    "id": 160110,
    "level": 1,
    "max_layer": 1,
-   "per_level": 12.0,
+   "per_level": 5.0,
    "ratio": 0.0,
    "refresh_policy": 2,
    "tag": {
@@ -2902,7 +2902,7 @@
    "level": 1,
    "max_layer": 1,
    "modifier_stat": 16,
-   "ratio": -0.08,
+   "ratio": -0.03,
    "refresh_policy": 1,
    "tag": {
     "Buff": true

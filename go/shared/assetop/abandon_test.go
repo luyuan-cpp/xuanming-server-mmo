@@ -38,14 +38,14 @@ type abandonStore struct {
 	released  []Op
 }
 
-func (s *abandonStore) ListAbandonCandidates(_ context.Context, createdBeforeMs, afterOpID uint64, limit int) ([]uint64, error) {
+func (s *abandonStore) ListAbandonCandidates(_ context.Context, createdBeforeMs, afterOpID uint64, limit int) ([]OpKey, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.listCalls = append(s.listCalls, abandonListCall{createdBeforeMs: createdBeforeMs, afterOpID: afterOpID, limit: limit})
 	if s.candidatesErr != nil {
 		return nil, s.candidatesErr
 	}
-	return append([]uint64(nil), s.candidates...), nil
+	return s.keysLocked(s.candidates), nil
 }
 
 func (s *abandonStore) Abandon(_ context.Context, op Op, _ uint64) error {
@@ -371,13 +371,13 @@ func TestAbandonOnceCursorPages(t *testing.T) {
 func TestNextAbandonCursor(t *testing.T) {
 	cases := []struct {
 		name  string
-		ids   []uint64
+		ids   []OpKey
 		batch int
 		want  uint64
 	}{
 		{"空页从头开始", nil, 200, 0},
-		{"不满一页从头开始", []uint64{5, 9}, 3, 0},
-		{"满页取最大 op_id(不依赖返回顺序)", []uint64{3, 9, 5}, 3, 9},
+		{"不满一页从头开始", []OpKey{{OpID: 5}, {OpID: 9}}, 3, 0},
+		{"满页取最大 op_id(不依赖返回顺序,也不看玩家号)", []OpKey{{OpID: 3, PlayerID: 70}, {OpID: 9, PlayerID: 1}, {OpID: 5, PlayerID: 90}}, 3, 9},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

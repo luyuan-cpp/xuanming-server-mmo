@@ -23,6 +23,8 @@ import (
 //
 // 能设禁止合并的依据:条目行与审计行从不删除;流行只在删角清除时删(role_fence_purge.go),零散、不按键序,删不空一个 Region。
 // 礼物退款表(player_inbox_gift_refund)是先插后删的队列,不切也不设。
+// 赠礼台账(player_inbox_gift_ledger)只在付费赠礼到账时写一行,量远小于战斗结算、不在开服热路径上,也不切
+// (fair-monetization-v2-asset-seams.md §7.2);写入量真上来时按上面的写法加进 presplitMessages。
 //
 // 索引清单从表的 proto 选项读,不在这里另抄一份:手册里手抄的那份漏过后加的索引,序号也写错过。
 // 索引名是 proto2mysql 的命名(proto2mysql.go 的 indexNameFor / uniqueKeyName):

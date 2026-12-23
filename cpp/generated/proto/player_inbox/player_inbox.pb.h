@@ -71,6 +71,8 @@ enum PlayerInboxFenceVerdict : int;
 extern const uint32_t PlayerInboxFenceVerdict_internal_data_[];
 enum PlayerInboxFinalizer : int;
 extern const uint32_t PlayerInboxFinalizer_internal_data_[];
+enum PlayerInboxGiftRevokeState : int;
+extern const uint32_t PlayerInboxGiftRevokeState_internal_data_[];
 enum PlayerInboxItemState : int;
 extern const uint32_t PlayerInboxItemState_internal_data_[];
 enum PlayerInboxMessageType : int;
@@ -112,6 +114,22 @@ extern BattleSettlementInboxResponseGlobalsTypeInternal BattleSettlementInboxRes
 extern const ::google::protobuf::internal::ClassDataFull BattleSettlementInboxResponse_class_data_;
 #else
 extern const BattleSettlementInboxResponseGlobalsTypeInternal BattleSettlementInboxResponse_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+class CosmeticGiftCreditInboxRequest;
+struct CosmeticGiftCreditInboxRequestGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern CosmeticGiftCreditInboxRequestGlobalsTypeInternal CosmeticGiftCreditInboxRequest_globals_;
+extern const ::google::protobuf::internal::ClassDataFull CosmeticGiftCreditInboxRequest_class_data_;
+#else
+extern const CosmeticGiftCreditInboxRequestGlobalsTypeInternal CosmeticGiftCreditInboxRequest_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+class CosmeticGiftCreditInboxResponse;
+struct CosmeticGiftCreditInboxResponseGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern CosmeticGiftCreditInboxResponseGlobalsTypeInternal CosmeticGiftCreditInboxResponse_globals_;
+extern const ::google::protobuf::internal::ClassDataFull CosmeticGiftCreditInboxResponse_class_data_;
+#else
+extern const CosmeticGiftCreditInboxResponseGlobalsTypeInternal CosmeticGiftCreditInboxResponse_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 class CosmeticGiftCreditPayload;
 struct CosmeticGiftCreditPayloadGlobalsTypeInternal;
@@ -239,6 +257,9 @@ template <>
 internal::EnumTraitsT<::player_inbox::PlayerInboxFinalizer_internal_data_>
     internal::EnumTraitsImpl::value<::player_inbox::PlayerInboxFinalizer>;
 template <>
+internal::EnumTraitsT<::player_inbox::PlayerInboxGiftRevokeState_internal_data_>
+    internal::EnumTraitsImpl::value<::player_inbox::PlayerInboxGiftRevokeState>;
+template <>
 internal::EnumTraitsT<::player_inbox::PlayerInboxItemState_internal_data_>
     internal::EnumTraitsImpl::value<::player_inbox::PlayerInboxItemState>;
 template <>
@@ -303,6 +324,7 @@ enum PlayerInboxProducerKind : int {
   PLAYER_INBOX_PRODUCER_MATCH = 2,
   PLAYER_INBOX_PRODUCER_SCENE = 3,
   PLAYER_INBOX_PRODUCER_INBOX_GIFT_REFUND = 4,
+  PLAYER_INBOX_PRODUCER_INBOX_GIFT_REVOKE = 5,
   PlayerInboxProducerKind_INT_MIN_SENTINEL_DO_NOT_USE_ =
       ::std::numeric_limits<::int32_t>::min(),
   PlayerInboxProducerKind_INT_MAX_SENTINEL_DO_NOT_USE_ =
@@ -313,11 +335,11 @@ extern const uint32_t PlayerInboxProducerKind_internal_data_[];
 inline constexpr PlayerInboxProducerKind PlayerInboxProducerKind_MIN =
     static_cast<PlayerInboxProducerKind>(0);
 inline constexpr PlayerInboxProducerKind PlayerInboxProducerKind_MAX =
-    static_cast<PlayerInboxProducerKind>(4);
+    static_cast<PlayerInboxProducerKind>(5);
 [[nodiscard]] inline bool PlayerInboxProducerKind_IsValid(int value) {
-  return 0 <= value && value <= 4;
+  return 0 <= value && value <= 5;
 }
-inline constexpr int PlayerInboxProducerKind_ARRAYSIZE = 4 + 1;
+inline constexpr int PlayerInboxProducerKind_ARRAYSIZE = 5 + 1;
 [[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
 PlayerInboxProducerKind_descriptor();
 [[nodiscard]] inline auto ProtobufInternalGetEnumDescriptor(PlayerInboxProducerKind) {
@@ -332,7 +354,7 @@ template <typename T>
 }
 template <>
 [[nodiscard]] inline const ::std::string& PlayerInboxProducerKind_Name(PlayerInboxProducerKind value) {
-  return ::google::protobuf::internal::NameOfDenseEnum<PlayerInboxProducerKind_descriptor, 0, 4>(
+  return ::google::protobuf::internal::NameOfDenseEnum<PlayerInboxProducerKind_descriptor, 0, 5>(
       static_cast<int>(value));
 }
 [[nodiscard]] inline bool PlayerInboxProducerKind_Parse(
@@ -472,6 +494,49 @@ template <>
 [[nodiscard]] inline bool PlayerInboxItemState_Parse(
     ::absl::string_view name, PlayerInboxItemState* PROTOBUF_NONNULL value) {
   return ::google::protobuf::internal::ParseNamedEnum<PlayerInboxItemState>(PlayerInboxItemState_descriptor(), name,
+                                           value);
+}
+enum PlayerInboxGiftRevokeState : int {
+  PLAYER_INBOX_GIFT_REVOKE_NONE = 0,
+  PLAYER_INBOX_GIFT_REVOKE_REQUESTED = 1,
+  PLAYER_INBOX_GIFT_REVOKE_ISSUED = 2,
+  PLAYER_INBOX_GIFT_REVOKE_NOT_NEEDED = 3,
+  PLAYER_INBOX_GIFT_REVOKE_MANUAL = 4,
+  PlayerInboxGiftRevokeState_INT_MIN_SENTINEL_DO_NOT_USE_ =
+      ::std::numeric_limits<::int32_t>::min(),
+  PlayerInboxGiftRevokeState_INT_MAX_SENTINEL_DO_NOT_USE_ =
+      ::std::numeric_limits<::int32_t>::max(),
+};
+
+extern const uint32_t PlayerInboxGiftRevokeState_internal_data_[];
+inline constexpr PlayerInboxGiftRevokeState PlayerInboxGiftRevokeState_MIN =
+    static_cast<PlayerInboxGiftRevokeState>(0);
+inline constexpr PlayerInboxGiftRevokeState PlayerInboxGiftRevokeState_MAX =
+    static_cast<PlayerInboxGiftRevokeState>(4);
+[[nodiscard]] inline bool PlayerInboxGiftRevokeState_IsValid(int value) {
+  return 0 <= value && value <= 4;
+}
+inline constexpr int PlayerInboxGiftRevokeState_ARRAYSIZE = 4 + 1;
+[[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
+PlayerInboxGiftRevokeState_descriptor();
+[[nodiscard]] inline auto ProtobufInternalGetEnumDescriptor(PlayerInboxGiftRevokeState) {
+  return PlayerInboxGiftRevokeState_descriptor();
+}
+template <typename T>
+[[nodiscard]] const ::std::string& PlayerInboxGiftRevokeState_Name(T value) {
+  static_assert(::std::is_same<T, PlayerInboxGiftRevokeState>::value ||
+                    ::std::is_integral<T>::value,
+                "Incorrect type passed to PlayerInboxGiftRevokeState_Name().");
+  return PlayerInboxGiftRevokeState_Name(static_cast<PlayerInboxGiftRevokeState>(value));
+}
+template <>
+[[nodiscard]] inline const ::std::string& PlayerInboxGiftRevokeState_Name(PlayerInboxGiftRevokeState value) {
+  return ::google::protobuf::internal::NameOfDenseEnum<PlayerInboxGiftRevokeState_descriptor, 0, 4>(
+      static_cast<int>(value));
+}
+[[nodiscard]] inline bool PlayerInboxGiftRevokeState_Parse(
+    ::absl::string_view name, PlayerInboxGiftRevokeState* PROTOBUF_NONNULL value) {
+  return ::google::protobuf::internal::ParseNamedEnum<PlayerInboxGiftRevokeState>(PlayerInboxGiftRevokeState_descriptor(), name,
                                            value);
 }
 enum PlayerInboxDirective : int {
@@ -1038,7 +1103,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerInboxItem final : public ::go
   [[nodiscard]] static const PlayerInboxItem& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<PlayerInboxItem>(&PlayerInboxItem_globals_);
   }
-  static constexpr int kIndexInFileMessages = 11;
+  static constexpr int kIndexInFileMessages = 13;
   friend void swap(PlayerInboxItem& a, PlayerInboxItem& b) { a.Swap(&b); }
   inline void Swap(PlayerInboxItem* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -1541,7 +1606,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerInboxDecisionReport final : p
   [[nodiscard]] static const PlayerInboxDecisionReport& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<PlayerInboxDecisionReport>(&PlayerInboxDecisionReport_globals_);
   }
-  static constexpr int kIndexInFileMessages = 13;
+  static constexpr int kIndexInFileMessages = 15;
   friend void swap(PlayerInboxDecisionReport& a, PlayerInboxDecisionReport& b) { a.Swap(&b); }
   inline void Swap(PlayerInboxDecisionReport* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -1778,7 +1843,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerInboxAckItem final : public :
   [[nodiscard]] static const PlayerInboxAckItem& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<PlayerInboxAckItem>(&PlayerInboxAckItem_globals_);
   }
-  static constexpr int kIndexInFileMessages = 15;
+  static constexpr int kIndexInFileMessages = 17;
   friend void swap(PlayerInboxAckItem& a, PlayerInboxAckItem& b) { a.Swap(&b); }
   inline void Swap(PlayerInboxAckItem* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -3460,7 +3525,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED FetchPlayerInboxResponse final : pu
   [[nodiscard]] static const FetchPlayerInboxResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<FetchPlayerInboxResponse>(&FetchPlayerInboxResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 12;
+  static constexpr int kIndexInFileMessages = 14;
   friend void swap(FetchPlayerInboxResponse& a, FetchPlayerInboxResponse& b) { a.Swap(&b); }
   inline void Swap(FetchPlayerInboxResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -3750,7 +3815,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED FetchPlayerInboxRequest final : pub
   [[nodiscard]] static const FetchPlayerInboxRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<FetchPlayerInboxRequest>(&FetchPlayerInboxRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 10;
+  static constexpr int kIndexInFileMessages = 12;
   friend void swap(FetchPlayerInboxRequest& a, FetchPlayerInboxRequest& b) { a.Swap(&b); }
   inline void Swap(FetchPlayerInboxRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -4003,6 +4068,556 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED FetchPlayerInboxRequest final : pub
 };
 // -------------------------------------------------------------------
 
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CosmeticGiftCreditInboxResponse final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:player_inbox.CosmeticGiftCreditInboxResponse) */ {
+ public:
+  inline CosmeticGiftCreditInboxResponse() : CosmeticGiftCreditInboxResponse(nullptr) {}
+  ~CosmeticGiftCreditInboxResponse() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(CosmeticGiftCreditInboxResponse* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(CosmeticGiftCreditInboxResponse));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr CosmeticGiftCreditInboxResponse(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline CosmeticGiftCreditInboxResponse(const CosmeticGiftCreditInboxResponse& from) : CosmeticGiftCreditInboxResponse(nullptr, from) {}
+  inline CosmeticGiftCreditInboxResponse(CosmeticGiftCreditInboxResponse&& from) noexcept : CosmeticGiftCreditInboxResponse(nullptr, ::std::move(from)) {}
+  inline CosmeticGiftCreditInboxResponse& operator=(const CosmeticGiftCreditInboxResponse& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline CosmeticGiftCreditInboxResponse& operator=(CosmeticGiftCreditInboxResponse&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const CosmeticGiftCreditInboxResponse& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<CosmeticGiftCreditInboxResponse>(&CosmeticGiftCreditInboxResponse_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 9;
+  friend void swap(CosmeticGiftCreditInboxResponse& a, CosmeticGiftCreditInboxResponse& b) { a.Swap(&b); }
+  inline void Swap(CosmeticGiftCreditInboxResponse* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(CosmeticGiftCreditInboxResponse* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] CosmeticGiftCreditInboxResponse* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<CosmeticGiftCreditInboxResponse>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const CosmeticGiftCreditInboxResponse& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const CosmeticGiftCreditInboxResponse& from) { CosmeticGiftCreditInboxResponse::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(CosmeticGiftCreditInboxResponse* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "player_inbox.CosmeticGiftCreditInboxResponse"; }
+
+  explicit CosmeticGiftCreditInboxResponse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  CosmeticGiftCreditInboxResponse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const CosmeticGiftCreditInboxResponse& from);
+  CosmeticGiftCreditInboxResponse(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, CosmeticGiftCreditInboxResponse&& from) noexcept
+      : CosmeticGiftCreditInboxResponse(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kRequestDigestFieldNumber = 7,
+    kErrorMessageFieldNumber = 1,
+    kAuthFieldNumber = 8,
+    kRecipientPlayerIdFieldNumber = 2,
+    kGiftIdFieldNumber = 3,
+    kSeqFieldNumber = 4,
+    kCreatedFieldNumber = 5,
+    kStateFieldNumber = 6,
+  };
+  // string request_digest = 7;
+  void clear_request_digest() ;
+  [[nodiscard]] const ::std::string& request_digest() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_request_digest(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_request_digest();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_request_digest();
+  void set_allocated_request_digest(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_request_digest() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_request_digest(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_request_digest();
+
+  public:
+  // .TipInfoMessage error_message = 1;
+  [[nodiscard]] bool has_error_message()
+      const;
+  void clear_error_message() ;
+  [[nodiscard]] const ::TipInfoMessage& error_message() const;
+  [[nodiscard]] ::TipInfoMessage* PROTOBUF_NULLABLE release_error_message();
+  ::TipInfoMessage* PROTOBUF_NONNULL mutable_error_message();
+  void set_allocated_error_message(::TipInfoMessage* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_error_message(::TipInfoMessage* PROTOBUF_NULLABLE value);
+  ::TipInfoMessage* PROTOBUF_NULLABLE unsafe_arena_release_error_message();
+
+  private:
+  const ::TipInfoMessage& _internal_error_message() const;
+  ::TipInfoMessage* PROTOBUF_NONNULL _internal_mutable_error_message();
+
+  public:
+  // .common.base.ServiceCallAuth auth = 8;
+  [[nodiscard]] bool has_auth()
+      const;
+  void clear_auth() ;
+  [[nodiscard]] const ::common::base::ServiceCallAuth& auth() const;
+  [[nodiscard]] ::common::base::ServiceCallAuth* PROTOBUF_NULLABLE release_auth();
+  ::common::base::ServiceCallAuth* PROTOBUF_NONNULL mutable_auth();
+  void set_allocated_auth(::common::base::ServiceCallAuth* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_auth(::common::base::ServiceCallAuth* PROTOBUF_NULLABLE value);
+  ::common::base::ServiceCallAuth* PROTOBUF_NULLABLE unsafe_arena_release_auth();
+
+  private:
+  const ::common::base::ServiceCallAuth& _internal_auth() const;
+  ::common::base::ServiceCallAuth* PROTOBUF_NONNULL _internal_mutable_auth();
+
+  public:
+  // uint64 recipient_player_id = 2;
+  void clear_recipient_player_id() ;
+  [[nodiscard]] ::uint64_t recipient_player_id() const;
+  void set_recipient_player_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_recipient_player_id() const;
+  void _internal_set_recipient_player_id(::uint64_t value);
+
+  public:
+  // uint64 gift_id = 3;
+  void clear_gift_id() ;
+  [[nodiscard]] ::uint64_t gift_id() const;
+  void set_gift_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_gift_id() const;
+  void _internal_set_gift_id(::uint64_t value);
+
+  public:
+  // uint64 seq = 4;
+  void clear_seq() ;
+  [[nodiscard]] ::uint64_t seq() const;
+  void set_seq(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_seq() const;
+  void _internal_set_seq(::uint64_t value);
+
+  public:
+  // bool created = 5;
+  void clear_created() ;
+  [[nodiscard]] bool created() const;
+  void set_created(bool value);
+
+  private:
+  bool _internal_created() const;
+  void _internal_set_created(bool value);
+
+  public:
+  // .player_inbox.PlayerInboxItemState state = 6;
+  void clear_state() ;
+  [[nodiscard]] ::player_inbox::PlayerInboxItemState state() const;
+  void set_state(::player_inbox::PlayerInboxItemState value);
+
+  private:
+  ::player_inbox::PlayerInboxItemState _internal_state() const;
+  void _internal_set_state(::player_inbox::PlayerInboxItemState value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:player_inbox.CosmeticGiftCreditInboxResponse)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<3, 8,
+                          2, 75,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const CosmeticGiftCreditInboxResponse& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::internal::ArenaStringPtr request_digest_;
+    ::TipInfoMessage* PROTOBUF_NULLABLE error_message_;
+    ::common::base::ServiceCallAuth* PROTOBUF_NULLABLE auth_;
+    ::uint64_t recipient_player_id_;
+    ::uint64_t gift_id_;
+    ::uint64_t seq_;
+    bool created_;
+    int state_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fplayer_5finbox_2fplayer_5finbox_2eproto;
+};
+// -------------------------------------------------------------------
+
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CosmeticGiftCreditInboxRequest final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:player_inbox.CosmeticGiftCreditInboxRequest) */ {
+ public:
+  inline CosmeticGiftCreditInboxRequest() : CosmeticGiftCreditInboxRequest(nullptr) {}
+  ~CosmeticGiftCreditInboxRequest() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(CosmeticGiftCreditInboxRequest* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(CosmeticGiftCreditInboxRequest));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr CosmeticGiftCreditInboxRequest(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline CosmeticGiftCreditInboxRequest(const CosmeticGiftCreditInboxRequest& from) : CosmeticGiftCreditInboxRequest(nullptr, from) {}
+  inline CosmeticGiftCreditInboxRequest(CosmeticGiftCreditInboxRequest&& from) noexcept : CosmeticGiftCreditInboxRequest(nullptr, ::std::move(from)) {}
+  inline CosmeticGiftCreditInboxRequest& operator=(const CosmeticGiftCreditInboxRequest& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline CosmeticGiftCreditInboxRequest& operator=(CosmeticGiftCreditInboxRequest&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const CosmeticGiftCreditInboxRequest& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<CosmeticGiftCreditInboxRequest>(&CosmeticGiftCreditInboxRequest_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 8;
+  friend void swap(CosmeticGiftCreditInboxRequest& a, CosmeticGiftCreditInboxRequest& b) { a.Swap(&b); }
+  inline void Swap(CosmeticGiftCreditInboxRequest* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(CosmeticGiftCreditInboxRequest* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] CosmeticGiftCreditInboxRequest* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<CosmeticGiftCreditInboxRequest>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const CosmeticGiftCreditInboxRequest& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const CosmeticGiftCreditInboxRequest& from) { CosmeticGiftCreditInboxRequest::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(CosmeticGiftCreditInboxRequest* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "player_inbox.CosmeticGiftCreditInboxRequest"; }
+
+  explicit CosmeticGiftCreditInboxRequest(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  CosmeticGiftCreditInboxRequest(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const CosmeticGiftCreditInboxRequest& from);
+  CosmeticGiftCreditInboxRequest(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, CosmeticGiftCreditInboxRequest&& from) noexcept
+      : CosmeticGiftCreditInboxRequest(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kCreditPayloadFieldNumber = 3,
+    kAuthFieldNumber = 4,
+    kRecipientPlayerIdFieldNumber = 1,
+    kIssuedAtMsFieldNumber = 2,
+  };
+  // bytes credit_payload = 3;
+  void clear_credit_payload() ;
+  [[nodiscard]] const ::std::string& credit_payload() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_credit_payload(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_credit_payload();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_credit_payload();
+  void set_allocated_credit_payload(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_credit_payload() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_credit_payload(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_credit_payload();
+
+  public:
+  // .common.base.ServiceCallAuth auth = 4;
+  [[nodiscard]] bool has_auth()
+      const;
+  void clear_auth() ;
+  [[nodiscard]] const ::common::base::ServiceCallAuth& auth() const;
+  [[nodiscard]] ::common::base::ServiceCallAuth* PROTOBUF_NULLABLE release_auth();
+  ::common::base::ServiceCallAuth* PROTOBUF_NONNULL mutable_auth();
+  void set_allocated_auth(::common::base::ServiceCallAuth* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_auth(::common::base::ServiceCallAuth* PROTOBUF_NULLABLE value);
+  ::common::base::ServiceCallAuth* PROTOBUF_NULLABLE unsafe_arena_release_auth();
+
+  private:
+  const ::common::base::ServiceCallAuth& _internal_auth() const;
+  ::common::base::ServiceCallAuth* PROTOBUF_NONNULL _internal_mutable_auth();
+
+  public:
+  // uint64 recipient_player_id = 1;
+  void clear_recipient_player_id() ;
+  [[nodiscard]] ::uint64_t recipient_player_id() const;
+  void set_recipient_player_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_recipient_player_id() const;
+  void _internal_set_recipient_player_id(::uint64_t value);
+
+  public:
+  // uint64 issued_at_ms = 2;
+  void clear_issued_at_ms() ;
+  [[nodiscard]] ::uint64_t issued_at_ms() const;
+  void set_issued_at_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_issued_at_ms() const;
+  void _internal_set_issued_at_ms(::uint64_t value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:player_inbox.CosmeticGiftCreditInboxRequest)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<2, 4,
+                          1, 0,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const CosmeticGiftCreditInboxRequest& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::internal::ArenaStringPtr credit_payload_;
+    ::common::base::ServiceCallAuth* PROTOBUF_NULLABLE auth_;
+    ::uint64_t recipient_player_id_;
+    ::uint64_t issued_at_ms_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fplayer_5finbox_2fplayer_5finbox_2eproto;
+};
+// -------------------------------------------------------------------
+
 class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleSettlementInboxResponse final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:player_inbox.BattleSettlementInboxResponse) */ {
  public:
@@ -4059,7 +4674,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleSettlementInboxResponse final
   [[nodiscard]] static const BattleSettlementInboxResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattleSettlementInboxResponse>(&BattleSettlementInboxResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 9;
+  static constexpr int kIndexInFileMessages = 11;
   friend void swap(BattleSettlementInboxResponse& a, BattleSettlementInboxResponse& b) { a.Swap(&b); }
   inline void Swap(BattleSettlementInboxResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -4366,7 +4981,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleSettlementInboxRequest final 
   [[nodiscard]] static const BattleSettlementInboxRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattleSettlementInboxRequest>(&BattleSettlementInboxRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 8;
+  static constexpr int kIndexInFileMessages = 10;
   friend void swap(BattleSettlementInboxRequest& a, BattleSettlementInboxRequest& b) { a.Swap(&b); }
   inline void Swap(BattleSettlementInboxRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -4655,7 +5270,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED AckPlayerInboxResponse final : publ
   [[nodiscard]] static const AckPlayerInboxResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<AckPlayerInboxResponse>(&AckPlayerInboxResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 16;
+  static constexpr int kIndexInFileMessages = 18;
   friend void swap(AckPlayerInboxResponse& a, AckPlayerInboxResponse& b) { a.Swap(&b); }
   inline void Swap(AckPlayerInboxResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -4933,7 +5548,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED AckPlayerInboxRequest final : publi
   [[nodiscard]] static const AckPlayerInboxRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<AckPlayerInboxRequest>(&AckPlayerInboxRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 14;
+  static constexpr int kIndexInFileMessages = 16;
   friend void swap(AckPlayerInboxRequest& a, AckPlayerInboxRequest& b) { a.Swap(&b); }
   inline void Swap(AckPlayerInboxRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -6272,6 +6887,589 @@ inline void CosmeticGiftRevokePayload::set_allocated_reason(::std::string* PROTO
     _impl_.reason_.Set("", GetArena());
   }
   // @@protoc_insertion_point(field_set_allocated:player_inbox.CosmeticGiftRevokePayload.reason)
+}
+
+// -------------------------------------------------------------------
+
+// CosmeticGiftCreditInboxRequest
+
+// uint64 recipient_player_id = 1;
+inline void CosmeticGiftCreditInboxRequest::clear_recipient_player_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.recipient_player_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline ::uint64_t CosmeticGiftCreditInboxRequest::recipient_player_id() const {
+  // @@protoc_insertion_point(field_get:player_inbox.CosmeticGiftCreditInboxRequest.recipient_player_id)
+  return _internal_recipient_player_id();
+}
+inline void CosmeticGiftCreditInboxRequest::set_recipient_player_id(::uint64_t value) {
+  _internal_set_recipient_player_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  // @@protoc_insertion_point(field_set:player_inbox.CosmeticGiftCreditInboxRequest.recipient_player_id)
+}
+inline ::uint64_t CosmeticGiftCreditInboxRequest::_internal_recipient_player_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.recipient_player_id_;
+}
+inline void CosmeticGiftCreditInboxRequest::_internal_set_recipient_player_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.recipient_player_id_ = value;
+}
+
+// uint64 issued_at_ms = 2;
+inline void CosmeticGiftCreditInboxRequest::clear_issued_at_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.issued_at_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline ::uint64_t CosmeticGiftCreditInboxRequest::issued_at_ms() const {
+  // @@protoc_insertion_point(field_get:player_inbox.CosmeticGiftCreditInboxRequest.issued_at_ms)
+  return _internal_issued_at_ms();
+}
+inline void CosmeticGiftCreditInboxRequest::set_issued_at_ms(::uint64_t value) {
+  _internal_set_issued_at_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  // @@protoc_insertion_point(field_set:player_inbox.CosmeticGiftCreditInboxRequest.issued_at_ms)
+}
+inline ::uint64_t CosmeticGiftCreditInboxRequest::_internal_issued_at_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.issued_at_ms_;
+}
+inline void CosmeticGiftCreditInboxRequest::_internal_set_issued_at_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.issued_at_ms_ = value;
+}
+
+// bytes credit_payload = 3;
+inline void CosmeticGiftCreditInboxRequest::clear_credit_payload() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.credit_payload_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline const ::std::string& CosmeticGiftCreditInboxRequest::credit_payload() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:player_inbox.CosmeticGiftCreditInboxRequest.credit_payload)
+  return _internal_credit_payload();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void CosmeticGiftCreditInboxRequest::set_credit_payload(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  _impl_.credit_payload_.SetBytes(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:player_inbox.CosmeticGiftCreditInboxRequest.credit_payload)
+}
+inline ::std::string* PROTOBUF_NONNULL CosmeticGiftCreditInboxRequest::mutable_credit_payload()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::std::string* _s = _internal_mutable_credit_payload();
+  // @@protoc_insertion_point(field_mutable:player_inbox.CosmeticGiftCreditInboxRequest.credit_payload)
+  return _s;
+}
+inline const ::std::string& CosmeticGiftCreditInboxRequest::_internal_credit_payload() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.credit_payload_.Get();
+}
+inline void CosmeticGiftCreditInboxRequest::_internal_set_credit_payload(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.credit_payload_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL CosmeticGiftCreditInboxRequest::_internal_mutable_credit_payload() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.credit_payload_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE CosmeticGiftCreditInboxRequest::release_credit_payload() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:player_inbox.CosmeticGiftCreditInboxRequest.credit_payload)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  auto* released = _impl_.credit_payload_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.credit_payload_.Set("", GetArena());
+  }
+  return released;
+}
+inline void CosmeticGiftCreditInboxRequest::set_allocated_credit_payload(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  }
+  _impl_.credit_payload_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.credit_payload_.IsDefault()) {
+    _impl_.credit_payload_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:player_inbox.CosmeticGiftCreditInboxRequest.credit_payload)
+}
+
+// .common.base.ServiceCallAuth auth = 4;
+inline bool CosmeticGiftCreditInboxRequest::has_auth() const {
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000002U);
+  PROTOBUF_ASSUME(!value || _impl_.auth_ != nullptr);
+  return value;
+}
+inline const ::common::base::ServiceCallAuth& CosmeticGiftCreditInboxRequest::_internal_auth() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::common::base::ServiceCallAuth* p = _impl_.auth_;
+  return p != nullptr ? *p : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::common::base::ServiceCallAuth>(&::common::base::ServiceCallAuth_globals_);
+}
+inline const ::common::base::ServiceCallAuth& CosmeticGiftCreditInboxRequest::auth() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:player_inbox.CosmeticGiftCreditInboxRequest.auth)
+  return _internal_auth();
+}
+inline void CosmeticGiftCreditInboxRequest::unsafe_arena_set_allocated_auth(
+    ::common::base::ServiceCallAuth* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.auth_);
+  }
+  _impl_.auth_ = reinterpret_cast<::common::base::ServiceCallAuth*>(value);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:player_inbox.CosmeticGiftCreditInboxRequest.auth)
+}
+inline ::common::base::ServiceCallAuth* PROTOBUF_NULLABLE CosmeticGiftCreditInboxRequest::release_auth() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ::common::base::ServiceCallAuth* released = _impl_.auth_;
+  _impl_.auth_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::common::base::ServiceCallAuth* PROTOBUF_NULLABLE CosmeticGiftCreditInboxRequest::unsafe_arena_release_auth() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:player_inbox.CosmeticGiftCreditInboxRequest.auth)
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ::common::base::ServiceCallAuth* temp = _impl_.auth_;
+  _impl_.auth_ = nullptr;
+  return temp;
+}
+inline ::common::base::ServiceCallAuth* PROTOBUF_NONNULL CosmeticGiftCreditInboxRequest::_internal_mutable_auth() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.auth_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::common::base::ServiceCallAuth>(GetArena());
+    _impl_.auth_ = reinterpret_cast<::common::base::ServiceCallAuth*>(p);
+  }
+  return _impl_.auth_;
+}
+inline ::common::base::ServiceCallAuth* PROTOBUF_NONNULL CosmeticGiftCreditInboxRequest::mutable_auth()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ::common::base::ServiceCallAuth* _msg = _internal_mutable_auth();
+  // @@protoc_insertion_point(field_mutable:player_inbox.CosmeticGiftCreditInboxRequest.auth)
+  return _msg;
+}
+inline void CosmeticGiftCreditInboxRequest::set_allocated_auth(::common::base::ServiceCallAuth* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.auth_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = reinterpret_cast<::google::protobuf::Message*>(value)->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  }
+
+  _impl_.auth_ = reinterpret_cast<::common::base::ServiceCallAuth*>(value);
+  // @@protoc_insertion_point(field_set_allocated:player_inbox.CosmeticGiftCreditInboxRequest.auth)
+}
+
+// -------------------------------------------------------------------
+
+// CosmeticGiftCreditInboxResponse
+
+// .TipInfoMessage error_message = 1;
+inline bool CosmeticGiftCreditInboxResponse::has_error_message() const {
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000002U);
+  PROTOBUF_ASSUME(!value || _impl_.error_message_ != nullptr);
+  return value;
+}
+inline const ::TipInfoMessage& CosmeticGiftCreditInboxResponse::_internal_error_message() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::TipInfoMessage* p = _impl_.error_message_;
+  return p != nullptr ? *p : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::TipInfoMessage>(&::TipInfoMessage_globals_);
+}
+inline const ::TipInfoMessage& CosmeticGiftCreditInboxResponse::error_message() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:player_inbox.CosmeticGiftCreditInboxResponse.error_message)
+  return _internal_error_message();
+}
+inline void CosmeticGiftCreditInboxResponse::unsafe_arena_set_allocated_error_message(
+    ::TipInfoMessage* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.error_message_);
+  }
+  _impl_.error_message_ = reinterpret_cast<::TipInfoMessage*>(value);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:player_inbox.CosmeticGiftCreditInboxResponse.error_message)
+}
+inline ::TipInfoMessage* PROTOBUF_NULLABLE CosmeticGiftCreditInboxResponse::release_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ::TipInfoMessage* released = _impl_.error_message_;
+  _impl_.error_message_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::TipInfoMessage* PROTOBUF_NULLABLE CosmeticGiftCreditInboxResponse::unsafe_arena_release_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:player_inbox.CosmeticGiftCreditInboxResponse.error_message)
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ::TipInfoMessage* temp = _impl_.error_message_;
+  _impl_.error_message_ = nullptr;
+  return temp;
+}
+inline ::TipInfoMessage* PROTOBUF_NONNULL CosmeticGiftCreditInboxResponse::_internal_mutable_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.error_message_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::TipInfoMessage>(GetArena());
+    _impl_.error_message_ = reinterpret_cast<::TipInfoMessage*>(p);
+  }
+  return _impl_.error_message_;
+}
+inline ::TipInfoMessage* PROTOBUF_NONNULL CosmeticGiftCreditInboxResponse::mutable_error_message()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ::TipInfoMessage* _msg = _internal_mutable_error_message();
+  // @@protoc_insertion_point(field_mutable:player_inbox.CosmeticGiftCreditInboxResponse.error_message)
+  return _msg;
+}
+inline void CosmeticGiftCreditInboxResponse::set_allocated_error_message(::TipInfoMessage* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.error_message_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = reinterpret_cast<::google::protobuf::Message*>(value)->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  }
+
+  _impl_.error_message_ = reinterpret_cast<::TipInfoMessage*>(value);
+  // @@protoc_insertion_point(field_set_allocated:player_inbox.CosmeticGiftCreditInboxResponse.error_message)
+}
+
+// uint64 recipient_player_id = 2;
+inline void CosmeticGiftCreditInboxResponse::clear_recipient_player_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.recipient_player_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline ::uint64_t CosmeticGiftCreditInboxResponse::recipient_player_id() const {
+  // @@protoc_insertion_point(field_get:player_inbox.CosmeticGiftCreditInboxResponse.recipient_player_id)
+  return _internal_recipient_player_id();
+}
+inline void CosmeticGiftCreditInboxResponse::set_recipient_player_id(::uint64_t value) {
+  _internal_set_recipient_player_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  // @@protoc_insertion_point(field_set:player_inbox.CosmeticGiftCreditInboxResponse.recipient_player_id)
+}
+inline ::uint64_t CosmeticGiftCreditInboxResponse::_internal_recipient_player_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.recipient_player_id_;
+}
+inline void CosmeticGiftCreditInboxResponse::_internal_set_recipient_player_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.recipient_player_id_ = value;
+}
+
+// uint64 gift_id = 3;
+inline void CosmeticGiftCreditInboxResponse::clear_gift_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gift_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline ::uint64_t CosmeticGiftCreditInboxResponse::gift_id() const {
+  // @@protoc_insertion_point(field_get:player_inbox.CosmeticGiftCreditInboxResponse.gift_id)
+  return _internal_gift_id();
+}
+inline void CosmeticGiftCreditInboxResponse::set_gift_id(::uint64_t value) {
+  _internal_set_gift_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  // @@protoc_insertion_point(field_set:player_inbox.CosmeticGiftCreditInboxResponse.gift_id)
+}
+inline ::uint64_t CosmeticGiftCreditInboxResponse::_internal_gift_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.gift_id_;
+}
+inline void CosmeticGiftCreditInboxResponse::_internal_set_gift_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gift_id_ = value;
+}
+
+// uint64 seq = 4;
+inline void CosmeticGiftCreditInboxResponse::clear_seq() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.seq_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+}
+inline ::uint64_t CosmeticGiftCreditInboxResponse::seq() const {
+  // @@protoc_insertion_point(field_get:player_inbox.CosmeticGiftCreditInboxResponse.seq)
+  return _internal_seq();
+}
+inline void CosmeticGiftCreditInboxResponse::set_seq(::uint64_t value) {
+  _internal_set_seq(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  // @@protoc_insertion_point(field_set:player_inbox.CosmeticGiftCreditInboxResponse.seq)
+}
+inline ::uint64_t CosmeticGiftCreditInboxResponse::_internal_seq() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.seq_;
+}
+inline void CosmeticGiftCreditInboxResponse::_internal_set_seq(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.seq_ = value;
+}
+
+// bool created = 5;
+inline void CosmeticGiftCreditInboxResponse::clear_created() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.created_ = false;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+}
+inline bool CosmeticGiftCreditInboxResponse::created() const {
+  // @@protoc_insertion_point(field_get:player_inbox.CosmeticGiftCreditInboxResponse.created)
+  return _internal_created();
+}
+inline void CosmeticGiftCreditInboxResponse::set_created(bool value) {
+  _internal_set_created(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  // @@protoc_insertion_point(field_set:player_inbox.CosmeticGiftCreditInboxResponse.created)
+}
+inline bool CosmeticGiftCreditInboxResponse::_internal_created() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.created_;
+}
+inline void CosmeticGiftCreditInboxResponse::_internal_set_created(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.created_ = value;
+}
+
+// .player_inbox.PlayerInboxItemState state = 6;
+inline void CosmeticGiftCreditInboxResponse::clear_state() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.state_ = 0;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+}
+inline ::player_inbox::PlayerInboxItemState CosmeticGiftCreditInboxResponse::state() const {
+  // @@protoc_insertion_point(field_get:player_inbox.CosmeticGiftCreditInboxResponse.state)
+  return _internal_state();
+}
+inline void CosmeticGiftCreditInboxResponse::set_state(::player_inbox::PlayerInboxItemState value) {
+  _internal_set_state(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  // @@protoc_insertion_point(field_set:player_inbox.CosmeticGiftCreditInboxResponse.state)
+}
+inline ::player_inbox::PlayerInboxItemState CosmeticGiftCreditInboxResponse::_internal_state() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::player_inbox::PlayerInboxItemState>(_impl_.state_);
+}
+inline void CosmeticGiftCreditInboxResponse::_internal_set_state(::player_inbox::PlayerInboxItemState value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.state_ = value;
+}
+
+// string request_digest = 7;
+inline void CosmeticGiftCreditInboxResponse::clear_request_digest() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.request_digest_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline const ::std::string& CosmeticGiftCreditInboxResponse::request_digest() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:player_inbox.CosmeticGiftCreditInboxResponse.request_digest)
+  return _internal_request_digest();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void CosmeticGiftCreditInboxResponse::set_request_digest(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  _impl_.request_digest_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:player_inbox.CosmeticGiftCreditInboxResponse.request_digest)
+}
+inline ::std::string* PROTOBUF_NONNULL CosmeticGiftCreditInboxResponse::mutable_request_digest()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::std::string* _s = _internal_mutable_request_digest();
+  // @@protoc_insertion_point(field_mutable:player_inbox.CosmeticGiftCreditInboxResponse.request_digest)
+  return _s;
+}
+inline const ::std::string& CosmeticGiftCreditInboxResponse::_internal_request_digest() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.request_digest_.Get();
+}
+inline void CosmeticGiftCreditInboxResponse::_internal_set_request_digest(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.request_digest_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL CosmeticGiftCreditInboxResponse::_internal_mutable_request_digest() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.request_digest_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE CosmeticGiftCreditInboxResponse::release_request_digest() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:player_inbox.CosmeticGiftCreditInboxResponse.request_digest)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  auto* released = _impl_.request_digest_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.request_digest_.Set("", GetArena());
+  }
+  return released;
+}
+inline void CosmeticGiftCreditInboxResponse::set_allocated_request_digest(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  }
+  _impl_.request_digest_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.request_digest_.IsDefault()) {
+    _impl_.request_digest_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:player_inbox.CosmeticGiftCreditInboxResponse.request_digest)
+}
+
+// .common.base.ServiceCallAuth auth = 8;
+inline bool CosmeticGiftCreditInboxResponse::has_auth() const {
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000004U);
+  PROTOBUF_ASSUME(!value || _impl_.auth_ != nullptr);
+  return value;
+}
+inline const ::common::base::ServiceCallAuth& CosmeticGiftCreditInboxResponse::_internal_auth() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::common::base::ServiceCallAuth* p = _impl_.auth_;
+  return p != nullptr ? *p : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::common::base::ServiceCallAuth>(&::common::base::ServiceCallAuth_globals_);
+}
+inline const ::common::base::ServiceCallAuth& CosmeticGiftCreditInboxResponse::auth() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:player_inbox.CosmeticGiftCreditInboxResponse.auth)
+  return _internal_auth();
+}
+inline void CosmeticGiftCreditInboxResponse::unsafe_arena_set_allocated_auth(
+    ::common::base::ServiceCallAuth* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.auth_);
+  }
+  _impl_.auth_ = reinterpret_cast<::common::base::ServiceCallAuth*>(value);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:player_inbox.CosmeticGiftCreditInboxResponse.auth)
+}
+inline ::common::base::ServiceCallAuth* PROTOBUF_NULLABLE CosmeticGiftCreditInboxResponse::release_auth() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ::common::base::ServiceCallAuth* released = _impl_.auth_;
+  _impl_.auth_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::common::base::ServiceCallAuth* PROTOBUF_NULLABLE CosmeticGiftCreditInboxResponse::unsafe_arena_release_auth() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:player_inbox.CosmeticGiftCreditInboxResponse.auth)
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ::common::base::ServiceCallAuth* temp = _impl_.auth_;
+  _impl_.auth_ = nullptr;
+  return temp;
+}
+inline ::common::base::ServiceCallAuth* PROTOBUF_NONNULL CosmeticGiftCreditInboxResponse::_internal_mutable_auth() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.auth_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::common::base::ServiceCallAuth>(GetArena());
+    _impl_.auth_ = reinterpret_cast<::common::base::ServiceCallAuth*>(p);
+  }
+  return _impl_.auth_;
+}
+inline ::common::base::ServiceCallAuth* PROTOBUF_NONNULL CosmeticGiftCreditInboxResponse::mutable_auth()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ::common::base::ServiceCallAuth* _msg = _internal_mutable_auth();
+  // @@protoc_insertion_point(field_mutable:player_inbox.CosmeticGiftCreditInboxResponse.auth)
+  return _msg;
+}
+inline void CosmeticGiftCreditInboxResponse::set_allocated_auth(::common::base::ServiceCallAuth* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.auth_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = reinterpret_cast<::google::protobuf::Message*>(value)->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  }
+
+  _impl_.auth_ = reinterpret_cast<::common::base::ServiceCallAuth*>(value);
+  // @@protoc_insertion_point(field_set_allocated:player_inbox.CosmeticGiftCreditInboxResponse.auth)
 }
 
 // -------------------------------------------------------------------
@@ -8704,6 +9902,12 @@ struct is_proto_enum<::player_inbox::PlayerInboxItemState> : std::true_type {};
 template <>
 inline const EnumDescriptor* PROTOBUF_NONNULL GetEnumDescriptor<::player_inbox::PlayerInboxItemState>() {
   return ::player_inbox::PlayerInboxItemState_descriptor();
+}
+template <>
+struct is_proto_enum<::player_inbox::PlayerInboxGiftRevokeState> : std::true_type {};
+template <>
+inline const EnumDescriptor* PROTOBUF_NONNULL GetEnumDescriptor<::player_inbox::PlayerInboxGiftRevokeState>() {
+  return ::player_inbox::PlayerInboxGiftRevokeState_descriptor();
 }
 template <>
 struct is_proto_enum<::player_inbox::PlayerInboxDirective> : std::true_type {};

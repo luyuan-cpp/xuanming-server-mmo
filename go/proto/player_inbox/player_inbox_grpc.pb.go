@@ -19,10 +19,11 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	PlayerInbox_FetchItems_FullMethodName              = "/player_inbox.PlayerInbox/FetchItems"
-	PlayerInbox_AckItems_FullMethodName                = "/player_inbox.PlayerInbox/AckItems"
-	PlayerInbox_EnqueueBattleSettlement_FullMethodName = "/player_inbox.PlayerInbox/EnqueueBattleSettlement"
-	PlayerInbox_LookupBattleSettlement_FullMethodName  = "/player_inbox.PlayerInbox/LookupBattleSettlement"
+	PlayerInbox_FetchItems_FullMethodName                = "/player_inbox.PlayerInbox/FetchItems"
+	PlayerInbox_AckItems_FullMethodName                  = "/player_inbox.PlayerInbox/AckItems"
+	PlayerInbox_EnqueueBattleSettlement_FullMethodName   = "/player_inbox.PlayerInbox/EnqueueBattleSettlement"
+	PlayerInbox_LookupBattleSettlement_FullMethodName    = "/player_inbox.PlayerInbox/LookupBattleSettlement"
+	PlayerInbox_EnqueueCosmeticGiftCredit_FullMethodName = "/player_inbox.PlayerInbox/EnqueueCosmeticGiftCredit"
 )
 
 // PlayerInboxClient is the client API for PlayerInbox service.
@@ -35,6 +36,10 @@ type PlayerInboxClient interface {
 	AckItems(ctx context.Context, in *AckPlayerInboxRequest, opts ...grpc.CallOption) (*AckPlayerInboxResponse, error)
 	EnqueueBattleSettlement(ctx context.Context, in *BattleSettlementInboxRequest, opts ...grpc.CallOption) (*BattleSettlementInboxResponse, error)
 	LookupBattleSettlement(ctx context.Context, in *BattleSettlementInboxRequest, opts ...grpc.CallOption) (*BattleSettlementInboxResponse, error)
+	// 送礼方所在的 scene 把一张已落盘的好友赠礼入账投给受赠方(docs/design/fair-monetization-v2-asset-seams.md §2.5 第 1 条)。
+	// 生产方 SCENE、请求号 = 载荷里的礼单号;用 scene 签名(与 FetchItems / AckItems 同一把密钥),回执由收件箱签名。
+	// 做不出结论时不带回执:受赠方这一次核不过(冻结、目录读不到)回 Aborted,库故障、超时回 Unavailable,scene 都按结局未知重投。
+	EnqueueCosmeticGiftCredit(ctx context.Context, in *CosmeticGiftCreditInboxRequest, opts ...grpc.CallOption) (*CosmeticGiftCreditInboxResponse, error)
 }
 
 type playerInboxClient struct {
@@ -85,6 +90,16 @@ func (c *playerInboxClient) LookupBattleSettlement(ctx context.Context, in *Batt
 	return out, nil
 }
 
+func (c *playerInboxClient) EnqueueCosmeticGiftCredit(ctx context.Context, in *CosmeticGiftCreditInboxRequest, opts ...grpc.CallOption) (*CosmeticGiftCreditInboxResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CosmeticGiftCreditInboxResponse)
+	err := c.cc.Invoke(ctx, PlayerInbox_EnqueueCosmeticGiftCredit_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PlayerInboxServer is the server API for PlayerInbox service.
 // All implementations must embed UnimplementedPlayerInboxServer
 // for forward compatibility.
@@ -95,6 +110,10 @@ type PlayerInboxServer interface {
 	AckItems(context.Context, *AckPlayerInboxRequest) (*AckPlayerInboxResponse, error)
 	EnqueueBattleSettlement(context.Context, *BattleSettlementInboxRequest) (*BattleSettlementInboxResponse, error)
 	LookupBattleSettlement(context.Context, *BattleSettlementInboxRequest) (*BattleSettlementInboxResponse, error)
+	// 送礼方所在的 scene 把一张已落盘的好友赠礼入账投给受赠方(docs/design/fair-monetization-v2-asset-seams.md §2.5 第 1 条)。
+	// 生产方 SCENE、请求号 = 载荷里的礼单号;用 scene 签名(与 FetchItems / AckItems 同一把密钥),回执由收件箱签名。
+	// 做不出结论时不带回执:受赠方这一次核不过(冻结、目录读不到)回 Aborted,库故障、超时回 Unavailable,scene 都按结局未知重投。
+	EnqueueCosmeticGiftCredit(context.Context, *CosmeticGiftCreditInboxRequest) (*CosmeticGiftCreditInboxResponse, error)
 	mustEmbedUnimplementedPlayerInboxServer()
 }
 
@@ -116,6 +135,9 @@ func (UnimplementedPlayerInboxServer) EnqueueBattleSettlement(context.Context, *
 }
 func (UnimplementedPlayerInboxServer) LookupBattleSettlement(context.Context, *BattleSettlementInboxRequest) (*BattleSettlementInboxResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method LookupBattleSettlement not implemented")
+}
+func (UnimplementedPlayerInboxServer) EnqueueCosmeticGiftCredit(context.Context, *CosmeticGiftCreditInboxRequest) (*CosmeticGiftCreditInboxResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method EnqueueCosmeticGiftCredit not implemented")
 }
 func (UnimplementedPlayerInboxServer) mustEmbedUnimplementedPlayerInboxServer() {}
 func (UnimplementedPlayerInboxServer) testEmbeddedByValue()                     {}
@@ -210,6 +232,24 @@ func _PlayerInbox_LookupBattleSettlement_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PlayerInbox_EnqueueCosmeticGiftCredit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CosmeticGiftCreditInboxRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PlayerInboxServer).EnqueueCosmeticGiftCredit(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PlayerInbox_EnqueueCosmeticGiftCredit_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PlayerInboxServer).EnqueueCosmeticGiftCredit(ctx, req.(*CosmeticGiftCreditInboxRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PlayerInbox_ServiceDesc is the grpc.ServiceDesc for PlayerInbox service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -232,6 +272,10 @@ var PlayerInbox_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "LookupBattleSettlement",
 			Handler:    _PlayerInbox_LookupBattleSettlement_Handler,
+		},
+		{
+			MethodName: "EnqueueCosmeticGiftCredit",
+			Handler:    _PlayerInbox_EnqueueCosmeticGiftCredit_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

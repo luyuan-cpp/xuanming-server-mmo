@@ -7490,7 +7490,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetPlayerChannelIdentityResponse fi
   void _internal_set_retry(bool value);
 
   public:
-  // uint32 player_level = 6;
+  // optional uint32 player_level = 6;
+  [[nodiscard]] bool has_player_level()
+      const;
   void clear_player_level() ;
   [[nodiscard]] ::uint32_t player_level() const;
   void set_player_level(::uint32_t value);
@@ -39638,7 +39640,11 @@ inline void GetPlayerChannelIdentityResponse::_internal_set_account_created_ms(:
   _impl_.account_created_ms_ = value;
 }
 
-// uint32 player_level = 6;
+// optional uint32 player_level = 6;
+inline bool GetPlayerChannelIdentityResponse::has_player_level() const {
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000020U);
+  return value;
+}
 inline void GetPlayerChannelIdentityResponse::clear_player_level() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.player_level_ = 0u;

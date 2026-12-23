@@ -1,6 +1,6 @@
 package server
 
-// 两个甲级运维写方法的双人复核核对(docs/design/admin-identity-and-dual-control.md §5.5、§5.7):
+// 甲级运维写方法(GmSanctionPlayer、VoidItem、RevokeCosmeticGifts 的发起)的双人复核核对(docs/design/admin-identity-and-dual-control.md §5.5、§5.7):
 // 口令拦截器之后、任何读库写库与判重之前核批准记录;被拒的请求不碰存储,文本不回显请求内容;
 // 不带记录只在 PlayerInbox.AdminAllowUnapproved 打开时受理,每次计数;批准号与批准人进审计行。
 
@@ -36,13 +36,19 @@ func sanctionWith(approval *base.AdminApproval) *inboxpb.GmSanctionPlayerRequest
 	return req
 }
 
+// revokeWith 是带指定批准记录的撤回发起(request_id = 7001,操作人 inboxProposer)。
+func revokeWith(approval *base.AdminApproval) *inboxpb.RevokeCosmeticGiftsRequest {
+	return &inboxpb.RevokeCosmeticGiftsRequest{SenderPlayerId: 42, IssuedSinceMs: 1, ExpectedPlanDigest: "plan", RequestId: 7001,
+		Reason: "工单 #88 渠道拒付", Operator: inboxProposer, Approval: approval}
+}
+
 // voidWith 是带指定批准记录的普通作废(操作人 inboxProposer)。
 func voidWith(approval *base.AdminApproval) *inboxpb.VoidPlayerInboxItemRequest {
 	return &inboxpb.VoidPlayerInboxItemRequest{PlayerId: 42, Domain: gmDomain, Seq: 3,
 		Reason: inboxpb.PlayerInboxVoidReason_PLAYER_INBOX_VOID_QUARANTINED, Operator: inboxProposer, Note: "poison", Approval: approval}
 }
 
-// unapprovedCount 读 player_inbox_admin_unapproved_command_total{method}。Register 进程内只生效一次,预建了两个方法的序列;
+// unapprovedCount 读 player_inbox_admin_unapproved_command_total{method}。Register 进程内只生效一次,预建了要求批准的各方法的序列;
 // 断言一律取增量,不依赖别的用例打过的点。
 func unapprovedCount(t *testing.T, method string) float64 {
 	t.Helper()
@@ -67,7 +73,7 @@ func unapprovedCount(t *testing.T, method string) float64 {
 	return 0
 }
 
-// 不带记录、发起人不是操作人、请求号不是批准号(只有 GmSanctionPlayer 有请求号)都拒绝:PermissionDenied、不碰存储、不计数。
+// 不带记录、发起人不是操作人、请求号不是批准号(GmSanctionPlayer 与撤回发起有请求号)都拒绝:PermissionDenied、不碰存储、不计数。
 func TestAdminWritesRequireDualControlApproval(t *testing.T) {
 	cases := map[string]struct {
 		method string
@@ -91,6 +97,14 @@ func TestAdminWritesRequireDualControlApproval(t *testing.T) {
 		}},
 		"VoidItem/发起人不是操作人": {metrics.AdminMethodVoidItem, func(f *adminFixture) error {
 			_, err := f.server.VoidItem(peerCtx(), voidWith(inboxApproval("5001", "ops_mallory")))
+			return err
+		}},
+		"RevokeCosmeticGifts/不带批准记录": {metrics.AdminMethodRevokeCosmeticGifts, func(f *adminFixture) error {
+			_, err := f.server.RevokeCosmeticGifts(peerCtx(), revokeWith(nil))
+			return err
+		}},
+		"RevokeCosmeticGifts/请求号不是批准号": {metrics.AdminMethodRevokeCosmeticGifts, func(f *adminFixture) error {
+			_, err := f.server.RevokeCosmeticGifts(peerCtx(), revokeWith(inboxApproval("7002", inboxProposer)))
 			return err
 		}},
 	}
@@ -135,6 +149,33 @@ func TestAdminWritesPassWithAValidApprovalAndRecordIt(t *testing.T) {
 	}
 	if p := f.store.voidParams; p.ApprovalID != "5001" || p.Approver != inboxApprover || p.Operator != inboxProposer {
 		t.Fatalf("VoidParams = %+v,批准号与批准人要交给存储层写审计", p)
+	}
+
+	revoke, err := f.server.RevokeCosmeticGifts(peerCtx(), revokeWith(inboxApproval("7001", inboxProposer)))
+	if err != nil || revoke.GetNewlyRequested() != 1 {
+		t.Fatalf("RevokeCosmeticGifts = %+v, %v", revoke, err)
+	}
+	if p := f.store.revokeParams; p.RequestID != 7001 || p.Approver != inboxApprover || p.Operator != inboxProposer || p.DryRun ||
+		p.ExpectedPlan != "plan" || p.SenderPlayerID != 42 || p.IssuedSinceMs != 1 || p.PeerAddr != adminTestPeer {
+		t.Fatalf("RevokeGiftsParams = %+v,请求字段、批准人与对端地址要交给存储层记进台账", p)
+	}
+}
+
+// 撤回礼单的演练只读:不带批准记录也受理、不计入不带记录的受理,参数原样交给存储层。
+func TestAdminRevokeDryRunNeedsNoApproval(t *testing.T) {
+	f := newAdminFixture(t)
+	before := unapprovedCount(t, metrics.AdminMethodRevokeCosmeticGifts)
+	resp, err := f.server.RevokeCosmeticGifts(peerCtx(), &inboxpb.RevokeCosmeticGiftsRequest{SenderPlayerId: 42, IssuedSinceMs: 5,
+		IssuedUntilMs: 9, GiftIds: []uint64{11, 12}, DryRun: true})
+	if err != nil || resp.GetPlanDigest() != "plan" {
+		t.Fatalf("演练 = %+v, %v", resp, err)
+	}
+	if p := f.store.revokeParams; !p.DryRun || p.SenderPlayerID != 42 || p.IssuedSinceMs != 5 || p.IssuedUntilMs != 9 || len(p.GiftIDs) != 2 ||
+		p.Approver != "" || !f.store.sawDeadline["RevokeGifts"] {
+		t.Fatalf("RevokeGiftsParams = %+v", p)
+	}
+	if got := unapprovedCount(t, metrics.AdminMethodRevokeCosmeticGifts); got != before {
+		t.Errorf("演练计入了不带记录的受理: %v → %v", before, got)
 	}
 }
 

@@ -27,7 +27,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import openpyxl  # noqa: E402
 
-from trade_status_text_xlsx_patch import LOC_DIR, file_digest, header_index, load_ledger, save_unless_changed  # noqa: E402  写表机制
+from trade_status_text_xlsx_patch import LOC_DIR, header_index, load_ledger  # noqa: E402
+from xlsx_atomic_save import file_digest, save_unless_changed  # noqa: E402  写表机制
 
 # 工作簿 -> 新条目可用的 ID 段（首尾都含）。303951..304000、405357..405400 让给同时在加文案的 client_composed_text_xlsx_patch.py；
 # 留空号无害：导表器只要求 ID 不重复、不改绑。UiText.xlsx 只加 COMMON_*，所以只用第一个千号段。
@@ -173,6 +174,14 @@ ADDITIONS: list[tuple[str, str, str, str]] = [
     ("UI_GAMEPLAY_1250", "通{0}", "To {0}", "UI/Ugui/Gameplay/CityTravelWindow.Regions.cs"),
     ("UI_GAMEPLAY_1251", "前往{0}", "Go to {0}", "UI/Ugui/Gameplay/CityTravelWindow.cs"),
     ("UI_GAMEPLAY_1252", "选择{0}", "Select {0}", "UI/Ugui/Gameplay/EquipmentWindow.Crafting.cs"),
+    # 世界地图城市预览弹窗（2026-12-18 改版后新写死的文字）
+    ("UI_GAMEPLAY_1253", "连通邻城 · 点击切换预览", "Connected Cities · Tap to Preview", "UI/Ugui/Gameplay/CityTravelWindow.Regions.cs"),
+    ("UI_GAMEPLAY_1254", "距归元城 {0} 跳", "Stops from Guiyuan City: {0}", "UI/Ugui/Gameplay/CityTravelWindow.Regions.cs"),
+    ("UI_GAMEPLAY_1255", "中州主城枢纽", "Central Plains Hub", "UI/Ugui/Gameplay/CityTravelWindow.Regions.cs"),
+    ("UI_GAMEPLAY_1256", "北", "North", "UI/Ugui/Gameplay/CityTravelWindow.Regions.cs 出口方位"),
+    ("UI_GAMEPLAY_1257", "南", "South", "UI/Ugui/Gameplay/CityTravelWindow.Regions.cs 出口方位"),
+    ("UI_GAMEPLAY_1258", "东", "East", "UI/Ugui/Gameplay/CityTravelWindow.Regions.cs 出口方位"),
+    ("UI_GAMEPLAY_1259", "西", "West", "UI/Ugui/Gameplay/CityTravelWindow.Regions.cs 出口方位"),
     ("WORLD_TIANYONG_0040", "出口无缝流转 · {0}", "Through the exit · {0}", "World/Tianyong/ScenePortalRuntimePresenter.cs"),
     ("WORLD_TIANYONG_0041", "当前场景尚未就绪。", "The current scene isn't ready yet.", "World/Tianyong/ScenePortalRuntimePresenter.cs"),
     ("WORLD_TIANYONG_0042", "主角控制器尚未就绪。", "Your character isn't ready yet.", "World/Tianyong/ScenePortalRuntimePresenter.cs"),

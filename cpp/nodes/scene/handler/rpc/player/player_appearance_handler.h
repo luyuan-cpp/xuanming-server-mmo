@@ -56,6 +56,9 @@ public:
     static void SendCosmeticGift(entt::entity player,
         const ::SendCosmeticGiftRequest* request,
         ::SendCosmeticGiftResponse* response);
+    static void NotifyCosmeticGiftSendResult(entt::entity player,
+        const ::CosmeticGiftSendResultNotify* request,
+        ::Empty* response);
 
     void CallMethod(const ::google::protobuf::MethodDescriptor* method,
         entt::entity player,
@@ -182,6 +185,13 @@ public:
             SendCosmeticGift(player,
                 static_cast<const ::SendCosmeticGiftRequest*>(request),
                 static_cast<::SendCosmeticGiftResponse*>(response));
+			}
+            break;
+        case 14:
+			{
+            NotifyCosmeticGiftSendResult(player,
+                static_cast<const ::CosmeticGiftSendResultNotify*>(request),
+                static_cast<::Empty*>(response));
 			}
             break;
         default:

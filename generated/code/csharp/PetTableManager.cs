@@ -70,6 +70,7 @@ namespace MmorpgClient.Table
             public readonly Dictionary<uint, IReadOnlyList<PetTable>> IdxAptitudeMin;
             public readonly Dictionary<uint, IReadOnlyList<PetTable>> IdxAptitudeMax;
             public readonly Dictionary<uint, IReadOnlyList<PetTable>> IdxSkill;
+            public readonly Dictionary<uint, IReadOnlyList<PetTable>> IdxAutoPlanId;
 
             public Snapshot(PetTableData container, int capacity)
             {
@@ -79,6 +80,7 @@ namespace MmorpgClient.Table
                 IdxAptitudeMin = new Dictionary<uint, IReadOnlyList<PetTable>>();
                 IdxAptitudeMax = new Dictionary<uint, IReadOnlyList<PetTable>>();
                 IdxSkill = new Dictionary<uint, IReadOnlyList<PetTable>>();
+                IdxAutoPlanId = new Dictionary<uint, IReadOnlyList<PetTable>>();
             }
         }
 
@@ -140,12 +142,14 @@ namespace MmorpgClient.Table
                 {
                     Index(snap.IdxSkill, skillElems[j], row);
                 }
+                Index(snap.IdxAutoPlanId, row.AutoPlanId, row);
             }
 
             // 索引建完了,把所有桶从可变 List 冻成数组 —— 冻之前它们是可以被强转回 List 改掉的。
             Freeze(snap.IdxAptitudeMin);
             Freeze(snap.IdxAptitudeMax);
             Freeze(snap.IdxSkill);
+            Freeze(snap.IdxAutoPlanId);
 
             // 原子换快照：到这一行为止读线程看到的都是上一代，之后看到的都是完整的新一代。
             _snapshot = snap;
@@ -209,6 +213,14 @@ namespace MmorpgClient.Table
             return Bucket(snap.IdxSkill, key);
         }
 
+        /// <summary>Secondary index lookup on auto_plan_id; 未命中返回空集合。</summary>
+        public IReadOnlyList<PetTable> GetByAutoPlanId(uint key)
+        {
+            Snapshot snap = _snapshot;
+            return Bucket(snap.IdxAutoPlanId, key);
+        }
+        // FK: auto_plan_id → AttributeAutoPlan.id
+
         // ---- Exists ----
 
         public bool Exists(uint id)
@@ -242,6 +254,12 @@ namespace MmorpgClient.Table
         {
             Snapshot snap = _snapshot;
             return Bucket(snap.IdxSkill, key).Count;
+        }
+
+        public int CountByAutoPlanIdIndex(uint key)
+        {
+            Snapshot snap = _snapshot;
+            return Bucket(snap.IdxAutoPlanId, key).Count;
         }
 
         // ---- FindByIds (IN) ----

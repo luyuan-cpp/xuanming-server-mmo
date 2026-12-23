@@ -115,7 +115,7 @@ column -ts, "${RESULTS_CSV}" 2>/dev/null || cat "${RESULTS_CSV}"
 cat <<'EOF'
 
 Next steps:
-  - Append a row to docs/stress/stress-test-2026-05-http-login.md §二
+  - Append a row to section 2 of docs/stress/stress-test-2026-05-http-login.md
     (new column: env=Linux-staging vs the existing Windows-dev row).
   - If avg_login climbs above ~150ms or max above ~1s in any tier,
     that's the first cliff: capture cpp gate %CPU, ListenOverflows,

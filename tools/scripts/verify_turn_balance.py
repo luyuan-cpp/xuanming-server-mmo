@@ -149,7 +149,7 @@ class Balance:
         items = self.tables["item"].values()
         return [max(rows, key=lambda r: (r["equip_level"], -r["id"])) for kind in (11, 12, 13, 14)
                 if (rows := [r for r in items if r.get("equip_kind") == kind and r.get("equip_level", 0) <= level
-                             and r.get("equip_class", 0) in (0, class_id)])]
+                             and r.get("equip_class", 0) in (0, class_id) and r.get("equip_profile", 0) == 0])]
 
     def effect(self, attr_id: int, value: int) -> dict[str, float]:
         row = self.tables["equipattribute"][attr_id]
@@ -282,7 +282,8 @@ def verify(args) -> dict:
 
     # 逐条检查本脚本消费的外键，坏表必须在数值计算前暴露。
     for row in balance.tables["dungeon"].values():
-        check(all(i in balance.tables["monster"] for i in row["monster"]), "dungeon_monster_reference", dungeon=row["id"])
+        # 导出 JSON 省略空数组:对人副本没有怪物,也就没有 monster 键
+        check(all(i in balance.tables["monster"] for i in row.get("monster", [])), "dungeon_monster_reference", dungeon=row["id"])
     for row in balance.tables["equipaffixpool"].values():
         check(row["attr_id"] in balance.tables["equipattribute"], "equipment_attribute_reference", row=row["id"])
     for row in balance.tables["equipattributecap"].values():
@@ -310,21 +311,22 @@ def verify(args) -> dict:
 
     # 十级一档的新装备是本次数值方案的明确契约。缺档不会阻止后面的旧表诊断，
     # 因此这里单独累计失败；不得让缺档的旧输入提前退出而失去数值对比。
+    # 每档按 Item.equip_profile 各一件：0 = 随机词条的普通装备，1 = 固定词条的定制装备，两套基础属性项相同。
     equipment_tiers = []
-    for kind in (11, 12, 13, 14):
+    for profile, kind in ((p, k) for p in (0, 1) for k in (11, 12, 13, 14)):
         tier_ids = {}
         for level in (1, 10, 20, 30, 40, 50, 60, 70, 80):
             rows = [r for r in balance.tables["item"].values() if r.get("equip_kind") == kind
-                    and r.get("equip_level") == level and r.get("equip_class", 0) == 0]
-            check(len(rows) == 1, "equipment_tier_unique_and_complete", kind=kind, level=level, count=len(rows))
+                    and r.get("equip_level") == level and r.get("equip_class", 0) == 0 and r.get("equip_profile", 0) == profile]
+            check(len(rows) == 1, "equipment_tier_unique_and_complete", profile=profile, kind=kind, level=level, count=len(rows))
             if len(rows) == 1:
                 row = rows[0]
                 attrs = [r["base_attr_id"] for r in row.get("base_attr", [])]
                 expected = {11: [1], 12: [8], 13: [8], 14: [8, 11]}[kind]
-                check(sorted(attrs) == expected and len(attrs) == len(set(attrs)),
-                      "equipment_tier_base_attributes", kind=kind, level=level, item=row["id"], attributes=attrs)
+                check(sorted(attrs) == expected and len(attrs) == len(set(attrs)), "equipment_tier_base_attributes",
+                      profile=profile, kind=kind, level=level, item=row["id"], attributes=attrs)
                 tier_ids[level] = row["id"]
-        equipment_tiers.append({"kind": kind, "level_to_item": tier_ids})
+        equipment_tiers.append({"profile": profile, "kind": kind, "level_to_item": tier_ids})
 
     minimum_point_gain = math.inf
     for class_id in range(1, 5):
@@ -503,14 +505,14 @@ def verify(args) -> dict:
             intro_classes.append(row)
 
     return {"ok": not failures, "checks": checks, "failures": failures,
-            "scope": "实际导出 JSON 的独立数值设计验收；非 C++、真实进程链、随机性或联机验收",
-            "assumptions": {"skill_training": "所有已解锁职业技能练至角色等级许可最高重",
-                            "ordinary_gear": "各部位可穿最高等级档基础；最多两条互异蓝词条取50%上限且不低于下限；无粉黄强化宝石",
-                            "pvp_hits": "同职业同标准加点，对等满血靶；仅计算无暴击普攻或首主动重复命中次数，非完整对战回合；1级裸装为独立教学基线",
-                            "pve": "实际副本整组按玩家数重复；三关主基准为破军，教学/早期关另查四职业标准加点；速度序、集中首个存活敌方、仅普攻，无暴击宠物技能道具；30级首领裸装仅作装备差距参照",
-                            "rank_comparison": "固定相同角色属性及最高重被动，只比较主动技能1重与当前等级许可最高重；非修习全过程模拟",
-                            "typical_hp": "同等级同装备档四职业标准方案气血上限的算术平均；治疗报告为不计溢出的理论单奶量",
-                            "excluded": "随机连击/反击/反震、状态与冷却轮转、部分治疗溢出、经验经济、客户端"},
+            "scope": "independent numeric design check of the exported JSON tables; not a check of the C++ code, the real process chain, randomness or online play",
+            "assumptions": {"skill_training": "every unlocked class skill is trained to the highest rank the character level allows",
+                            "ordinary_gear": "each slot wears the highest-tier base item it can; at most two different blue affixes at 50% of the upper bound and not below the lower bound; no pink or yellow affixes, enhancement or gems",
+                            "pvp_hits": "same class and same standard point allocation against an equal target at full health; counts only repeated non-critical hits of the basic attack or the first active skill, not full battle rounds; level 1 without gear is a separate tutorial baseline",
+                            "pve": "real dungeon groups, repeated by player count; the main baseline for the three stages is class 1, and the tutorial and early stages also check the standard allocation of all four classes; speed order, focus on the first living enemy, basic attacks only, no critical hits, pets, skills or items; the level 30 boss without gear is only a reference for the gear gap",
+                            "rank_comparison": "same character attributes and highest-rank passives; compares only rank 1 of an active skill with the highest rank the current level allows; not a simulation of the whole training process",
+                            "typical_hp": "arithmetic mean of the maximum health of the four classes' standard builds at the same level and gear tier; the healing report is the theoretical single-heal amount, ignoring overheal",
+                            "excluded": "random combo / counterattack / damage reflection, status and cooldown rotation, partial overheal, experience and economy, the client"},
             "stat_order": STATS, "states_checked": all_states, "minimum_point_gain": minimum_point_gain,
             "minimum_build_tradeoffs": {k: round(v, 4) for k, v in tradeoffs.items()},
             "ordinary_affix_to_full_allocation_max": affix_ratios, "growth": growth,
@@ -534,7 +536,8 @@ def main() -> int:
     parser.add_argument("--max-affix-allocation-ratio", type=float, default=0.75)
     parser.add_argument("--max-heal-damage-ratio", type=float, default=2.5)
     parser.add_argument("--min-pvp-hits", type=int, default=2)
-    parser.add_argument("--max-pvp-hits", type=int, default=30)
+    # 30 下是 kPvpDamageScale = 0.3 时定的;第四轮降到 0.25,同一节奏折算为 30 × 0.3 / 0.25 = 36 下
+    parser.add_argument("--max-pvp-hits", type=int, default=36)
     parser.add_argument("--max-intro-bare-pvp-hits", type=int, default=45)
     parser.add_argument("--max-pve-rounds", type=int, default=40)
     args = parser.parse_args()
@@ -546,7 +549,7 @@ def main() -> int:
             raise ValueError("预算参数必须为有限非负数，命中次数及回合数必须为正整数")
         report = verify(args)
     except (ValueError, KeyError, TypeError, OSError, ZeroDivisionError, SyntaxError) as exc:
-        report = {"ok": False, "error": str(exc), "scope": "数值设计镜像输入或计算失败"}
+        report = {"ok": False, "error": str(exc), "scope": "the numeric design mirror failed to read its input or to compute"}
     encoded = json.dumps(report, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

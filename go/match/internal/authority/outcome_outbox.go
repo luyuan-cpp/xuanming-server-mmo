@@ -181,17 +181,25 @@ func (s *Store) dueOutcomeResults(ctx context.Context, stamp uint64, limit int) 
 	return out, rows.Err()
 }
 
-// dueSettlementSources 读本副本负责的、已到期的个人行:首投(inbox_seq=0)至多 firstLimit 行,等待 APPLIED(inbox_seq>0)
+// 未销账(dispatch_state=1)的个人行按 inbox_state 分成两类,与「inbox_seq 是否为 0」总是一致(两列由同一条语句写):
+// 还没入箱的等首投,已入箱的等玩家 APPLIED。查询按 inbox_state 分,因为扫描索引是 (dispatch_state, inbox_state, next_retry_ms, …):
+// 等待行会随离线玩家一直攒着,按不在索引里的 inbox_seq 分,首投页就得先把已到期的等待行逐行回表翻过去。
+const (
+	settlementNotInInbox     = uint32(inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_UNSPECIFIED)
+	settlementWaitingInInbox = uint32(inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_PENDING)
+)
+
+// dueSettlementSources 读本副本负责的、已到期的个人行:首投(还没入箱)至多 firstLimit 行,等待 APPLIED(已入箱)
 // 至多 waitingLimit 行,两页分开读,首投在前。片号 = player_id,两页用同一轮算出的同一个条件;player_id 在扫描索引里。
 func (s *Store) dueSettlementSources(ctx context.Context, stamp uint64, firstLimit, waitingLimit int) ([]*pb.MatchBattleSettlementSourceRecord, error) {
 	source, owned, shardArgs := s.WorkShardScan(workOutcomeSettlement, "match_battle_settlement_source")
 	var out []*pb.MatchBattleSettlementSourceRecord
 	for _, page := range []struct {
-		seqCondition string
-		limit        int
-	}{{"=0", firstLimit}, {">0", waitingLimit}} {
-		args := append(append([]any{stamp}, shardArgs...), page.limit)
-		rows, err := s.DB.QueryContext(ctx, "SELECT battle_id,player_id,settlement_proto,payload_digest,owner_account,owner_revision,issued_at_ms,inbox_seq,next_retry_ms FROM "+source+" WHERE dispatch_state=1 AND inbox_seq"+page.seqCondition+" AND next_retry_ms<=? AND "+owned+" ORDER BY next_retry_ms,battle_id,player_id LIMIT ?", args...)
+		inboxState uint32
+		limit      int
+	}{{settlementNotInInbox, firstLimit}, {settlementWaitingInInbox, waitingLimit}} {
+		args := append(append([]any{page.inboxState, stamp}, shardArgs...), page.limit)
+		rows, err := s.DB.QueryContext(ctx, "SELECT battle_id,player_id,settlement_proto,payload_digest,owner_account,owner_revision,issued_at_ms,inbox_seq,next_retry_ms FROM "+source+" WHERE dispatch_state=1 AND inbox_state=? AND next_retry_ms<=? AND "+owned+" ORDER BY next_retry_ms,battle_id,player_id LIMIT ?", args...)
 		if err != nil {
 			return nil, err
 		}
@@ -396,34 +404,44 @@ func (s *Store) SettlementLookupDue(ctx context.Context, ticket *pb.MatchAuthori
 // OutcomeOutboxBacklog 是终局发件箱三类待投行的积压读数。只读,只给 gauge;不参与任何投递或释放判定。
 type OutcomeOutboxBacklog struct {
 	Result  OutboxBacklog // decision=COMPLETE、结果还没发到 Kafka
-	First   OutboxBacklog // 个人结算还没入箱(dispatch_state=1、inbox_seq=0)
-	Waiting OutboxBacklog // 已入箱、等玩家 APPLIED(dispatch_state=1、inbox_seq>0);离线玩家会长期停在这里
+	First   OutboxBacklog // 个人结算还没入箱(settlementNotInInbox)
+	Waiting OutboxBacklog // 已入箱、等玩家 APPLIED(settlementWaitingInInbox);离线玩家会长期停在这里
 }
 
-// OutboxBacklog 是一类待投行的条数与最老一行的年龄。
+// OutboxBacklog 是一类待投行的条数与最老一行的年龄,只看最该先投的 outcomeOutboxBacklogRows 行。
 type OutboxBacklog struct {
-	Rows             uint64
+	Rows             uint64  // 到 outcomeOutboxBacklogRows 为止,到顶说明不止这么多
 	OldestAgeSeconds float64 // 最老一行自归档(archived_ms)到 SQL 当前时刻的秒数;没有积压为 0
 }
 
-// ReadOutcomeOutboxBacklog 用 COUNT / MIN 读三类积压。由每分钟的巡检调用(logic/global_expired_audit.go);
-// 每个副本各读一份,看板按 max() 聚合。
+// outcomeOutboxBacklogRows 是积压读数每一类最多看的行数。这里每分钟、每个副本都读一次,而等玩家上线的那一类只会越攒越多,
+// 不能每次都读完;积压越重越要靠这份读数,也不能让它越重越慢。
+const outcomeOutboxBacklogRows = 10_000
+
+// ReadOutcomeOutboxBacklog 读三类积压的条数与最老年龄。由每分钟的巡检调用(logic/global_expired_audit.go);
+// 每个副本各读一份,看板按 max() 聚合。每一类沿自己的投递扫描索引取最该先投的 outcomeOutboxBacklogRows 行;
+// 实际行数超过它时,条数停在这个数、年龄是下界。
 func (s *Store) ReadOutcomeOutboxBacklog(ctx context.Context) (OutcomeOutboxBacklog, error) {
 	stamp, err := s.Now(ctx)
 	if err != nil {
 		return OutcomeOutboxBacklog{}, err
 	}
 	var out OutcomeOutboxBacklog
+	const (
+		results     = "SELECT archived_ms FROM match_battle_completion WHERE decision=1 AND result_published=0 ORDER BY next_retry_ms,battle_id LIMIT ?"
+		settlements = "SELECT archived_ms FROM match_battle_settlement_source WHERE dispatch_state=1 AND inbox_state=? ORDER BY next_retry_ms,battle_id,player_id LIMIT ?"
+	)
 	for _, q := range []struct {
-		into  *OutboxBacklog
-		query string
+		into *OutboxBacklog
+		head string
+		args []any
 	}{
-		{&out.Result, "SELECT COUNT(*),COALESCE(MIN(archived_ms),0) FROM match_battle_completion WHERE decision=1 AND result_published=0"},
-		{&out.First, "SELECT COUNT(*),COALESCE(MIN(archived_ms),0) FROM match_battle_settlement_source WHERE dispatch_state=1 AND inbox_seq=0"},
-		{&out.Waiting, "SELECT COUNT(*),COALESCE(MIN(archived_ms),0) FROM match_battle_settlement_source WHERE dispatch_state=1 AND inbox_seq>0"},
+		{&out.Result, results, []any{outcomeOutboxBacklogRows}},
+		{&out.First, settlements, []any{settlementNotInInbox, outcomeOutboxBacklogRows}},
+		{&out.Waiting, settlements, []any{settlementWaitingInInbox, outcomeOutboxBacklogRows}},
 	} {
 		var oldest uint64
-		if err := s.DB.QueryRowContext(ctx, q.query).Scan(&q.into.Rows, &oldest); err != nil {
+		if err := s.DB.QueryRowContext(ctx, "SELECT COUNT(*),COALESCE(MIN(archived_ms),0) FROM ("+q.head+") AS head", q.args...).Scan(&q.into.Rows, &oldest); err != nil {
 			return OutcomeOutboxBacklog{}, err
 		}
 		if q.into.Rows > 0 && stamp > oldest {

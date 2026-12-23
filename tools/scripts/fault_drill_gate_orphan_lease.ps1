@@ -11,7 +11,7 @@
       1. hold 腿登录进场;
       2. 强杀网关,hold 腿不发下线直接退出(客户端随网关一起没了),场景服上留着这名玩家的实体;
       3. 立刻重跑 start_game.ps1 补起网关;
-      4. 等 player_locator 的清扫器把孤儿会话转成断线保活(死网关的注册过期后连续两拍见不到它,最长约 5 分钟);
+      4. 等 player_locator 的清扫器把孤儿会话转成断线保活(死网关的注册消失后连续两拍见不到它:通常 1~2 分钟,注册要等租约过期时最长约 3 分钟);
       5. enter-once 腿登录待命(不发 EnterGame);
       6. 盯 player_locator 的清理日志:它开始处理这条到期租约的那一刻放行 EnterGame。不是从第 4 步数 30 秒——
          清理器在租约到期后 0~16 秒才轮到它,数秒卡不准;
@@ -21,8 +21,8 @@
             1 = 期望被违反、等待超时或环境没备好;
             2 = EnterGame 没落在清理窗口里(login 没有那条等待日志),不算通过。
     结果行的 cleanup_window_s 是「清理中」持续了多久:约 2 秒是正常,30 秒以上说明租约清理没有按 scene_manager 给的重试提示
-    提前重试(go/player_locator/internal/logic/leasemonitor.go 的 scheduleHolderReleaseRetry),login 的等待盖不住。
-    前置:这套服已经用 tools/scripts/start_game.ps1 起好。只面向本机回环环境,全程约 6~8 分钟。
+    提前重试(go/player_locator/internal/logic/leasemonitor.go 的 scheduleCleanupRetry),login 的等待盖不住。
+    前置:这套服已经用 tools/scripts/start_game.ps1 起好。只面向本机回环环境,全程约 3~4 分钟(旧注册要等租约过期时约 5 分钟)。
 .EXAMPLE
     pwsh -NoProfile -File tools/scripts/fault_drill_gate_orphan_lease.ps1
 #>
@@ -32,8 +32,8 @@ param(
     [string]$Account = 'robot_9962',
     # 演练哪个区;0 = 这套服开着的第一个区。
     [int]$Zone = 0,
-    # 杀网关之后,最多等多久清扫器把孤儿会话转成断线保活:注册租约 180 秒 + 清扫两拍 120 秒 + 余量。
-    [int]$OrphanTimeoutSeconds = 360,
+    # 杀网关之后,最多等多久清扫器把孤儿会话转成断线保活:注册租约 60 秒 + 清扫两拍 120 秒 + 余量。
+    [int]$OrphanTimeoutSeconds = 240,
     # 现场目录;默认 run/logs/fault-drill/gate-orphan-lease-<时刻>。
     [string]$OutDir = '',
     # 不重新编译 robot.exe(它必须已经认识 fault-drill 模式)。

@@ -21,13 +21,12 @@ func AcquireTrialOccupancy(ctx context.Context, s *svc.ServiceContext, in *pb.Ac
 	if !guildCallVerified(ctx, s, pb.MatchInternal_AcquireTrialOccupancy_FullMethodName, in) {
 		return &pb.AcquireTrialOccupancyResponse{Reject: pb.TrialOccupancyReject_TRIAL_OCCUPANCY_REJECT_DENIED}, nil
 	}
-	var offender uint64
-	var err error
+	players := make([]uint64, 0, len(in.GetRoster()))
 	for _, role := range in.GetRoster() {
-		if _, err = releaseFinishedTicket(ctx, s, role.GetPlayerId()); err != nil {
-			break
-		}
+		players = append(players, role.GetPlayerId())
 	}
+	var offender uint64
+	_, err := releaseFinishedTickets(ctx, s, players...)
 	if err == nil {
 		offender, err = s.Authority.AcquireTrialOccupancy(ctx, in.GetOwnerId(), in.GetRoster(), in.GetTtlMs())
 	}

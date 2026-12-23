@@ -86,9 +86,10 @@ func openIntegrationDB(t *testing.T) (*sql.DB, *ListingRepo) {
 		require.NoError(t, err, stmt)
 	}
 	report, err := schemamigrate.Up(ctx, db, schemamigrate.Options{
-		Database: dbName,
-		Tables:   Tables(),
-		Logf:     t.Logf,
+		Database:       dbName,
+		Tables:         Tables(),
+		HashPartitions: HashPartitions(),
+		Logf:           t.Logf,
 	})
 	require.NoError(t, err)
 	require.Empty(t, report.Manual, "新建库不应出现需人工项")
@@ -143,9 +144,12 @@ func TestListingRepoIntegration(t *testing.T) {
 	}
 
 	t.Run("寄售列表含 LOCKED、不含公示 / 过期 / 已售,默认新上架在前", func(t *testing.T) {
-		total, err := repo.CountListings(ctx, onSale)
+		total, err := repo.CountListings(ctx, onSale, 2000)
 		require.NoError(t, err)
 		assert.Equal(t, uint64(3), total)
+		total, err = repo.CountListings(ctx, onSale, 2)
+		require.NoError(t, err)
+		assert.Equal(t, uint64(2), total, "数到上限就停")
 		recs, err := repo.QueryListings(ctx, onSale, 0, 20)
 		require.NoError(t, err)
 		assert.Equal(t, []uint64{103, 102, 101}, ids(recs))

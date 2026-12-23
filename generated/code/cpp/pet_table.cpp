@@ -58,6 +58,7 @@ bool PetTableManager::ParseSnapshotFromDir(
         for (const auto& elem : row_data.skill()) {
             snap->skillIndex.emplace(elem, &row_data);
         }
+        snap->autoPlanIdIndex[row_data.auto_plan_id()].push_back(&row_data);
     }
 
     out = std::move(snap);

@@ -23,7 +23,7 @@
    - 若作者后续修改已发布残局的题面配置，版本号 `spec_revision` 递增并强制退回 `DRAFT`，必须重新自证通关方可再次发布（杜绝“简单局骗发布后偷改无解死局”）。
 3. **大厅榜单、攻关与一键分享**：
    - 残局坊主界面支持 4 个视角页签：**精选热门**（按赞数/通关热度）、**最新奇局**（按发布时间）、**烧脑难关**（按低通关率筛选，至少 3 次尝试入榜防噪）、**我的残局**（本人草稿/已发布/已通关）。
-   - 顶部展示个人纯粹荣誉档案：累计破局数、创作获赞数与对应荣誉称谓（`初窥门径 1题` / `弈棋能手 5题` / `破局国手 15题` / `万象奇师 30题`），**零战力属性、零每日打卡**。
+   - 顶部展示个人纯粹荣誉档案：累计破局数、创作获赞数与对应荣誉称谓（`初试棋局 1题` / `妙手破局 5题` / `破局国手 15题` / `奇局宗师 30题`；出题也能上档：发布 1 道到第 2 档，获赞 5 到第 3 档，发布 3 道且获赞 20 到第 4 档），**零战力属性、零每日打卡**。（2026-12-18 修订：原写「初窥门径 / 弈棋能手 / 破局国手 / 万象奇师」，与上线实现不一致。实现是服务端 `puzzle.DeriveHonor` 只下发档位 1–4，客户端按档位取本地化称谓，没上档显示「残局初窥」。见 [本地化设计](../design/localization-ui-text-system.md) §8.4。）
    - 挑战成功自动记录个人首次通关、最快回合数，刷新全服最小回合纪录（展示保持者名），并解锁**点赞该题**（非作者本人且已通关，每人每题限 1 次幂等）。
    - 支持**一键查看作者标准解录像**（复用现有战斗回放播放器），卡关时可看思路复盘学习。
    - 支持**一键发聊天分享卡片 `#PUZ:<puzzle_id>#`**（零聊天库改造，完全沿用试炼志 V3 `#TJC:<card_id>#` 链路），帮会/好友/世界频道内直接展示卡片并一键「挑战残局」或「看标准解」。
@@ -70,7 +70,7 @@
   - `uint32 player_initial_debuff_kind = 8`（`0=无, 1=减攻[100031], 2=破防[130051], 3=玄毒[100190]`）
   - `repeated TacticalPuzzleEnemySpec enemies = 9`（`1..3` 项）
   - `TournamentLeylineElement leyline_element = 10`（**V1.5 零新图加深**：`0=无, 1=金锐, 2=木息, 3=水润, 4=火炽, 5=土厚`，直接复用现役五行灵脉与土厚开局护盾机制）
-  - `uint32 banned_skill_id = 11`（**V1.5 零新图加深**：`0=不禁招`，非 0 时必须属于所选 `character_preset_id`/`pet_preset_id` 的 4 技能白名单，开局写入 `banned_skill_ids` 强制禁招）
+  - `uint32 banned_skill_id = 11`（**V1.5 零新图加深**：`0=不禁招`，非 0 时必须是所选 `character_preset_id`/`pet_preset_id` 带着的技能（2026-12-22 起查 `RankedPreset` 表，不再各端手抄名单），开局写入 `banned_skill_ids` 强制禁招）
 - `TacticalPuzzleBattleContext`：
   - `uint64 puzzle_id = 1`
   - `uint32 spec_revision = 2`
@@ -108,7 +108,7 @@
 - `16072 kMatchPuzzleSolutionReplayNotFound`：该残局的标准解录像暂不可用
 
 ### 2.3 设计模式与工程约束应用
-- **策略/规范校验器（Specification Pattern）**：将残局题面合法性规则抽为纯函数校验器（Go `puzzle/spec.go`、Java `TacticalPuzzleSpecValidator`、C++ `tactical_puzzle_rules.h`、Unity `TacticalPuzzleModel`），四端使用完全一致的白名单常量与边界检查，消除多处散落 `if` 分支。
+- **策略/规范校验器（Specification Pattern）**：将残局题面合法性规则抽为纯函数校验器（Go `puzzle/spec.go`、Java `TacticalPuzzleSpecValidator`、C++ `tactical_puzzle_rules.h`、Unity `TacticalPuzzleModel`），四端的边界检查一致（2026-12-22：可禁技能不再写成常量，Go 与 Unity 查 `RankedPreset` 表，C++ 查本局快照里实际带的技能；Java 版待改），消除多处散落 `if` 分支。
 - **确定性场景装配（Builder / Snapshot Pattern）**：`TurnBattleEngine` 中把残局开局装配收敛到独立纯辅助函数 `ApplyTacticalPuzzleSetup`，仅在 `request.has_tactical_puzzle_context()` 时生效，与常规 PVE/PVP 初始化零耦合。
 - **跨模块 Actor / 单向数据流**：客户端严格拆分为 `TacticalPuzzleClient`（通信与限流）、`TacticalPuzzleModel`（纯 C# 无 `UnityEngine` 依赖，承载校验/筛选/聊天卡片解析 `#PUZ:<id>#`/荣誉称谓推导）、`TacticalPuzzleWindow` + `TacticalPuzzleUiRoot`（uGUI 视图与对称退订）。
 
@@ -134,11 +134,12 @@
 | **3. 暴力刷赞 / 小号自赞** | 作者自赞或未通关连点点赞刷榜 | `LikeTacticalPuzzle` 强验 `player_id != author_player_id` 且 `(puzzle_id, player_id)` 存在 `cleared=true` 记录；同 `(puzzle_id, player_id)` 主键幂等 |
 | **4. 违规标题 / 刷库灌水** | 标题夹带广告/违禁词，或脚本建上万题撑爆库 | 标题/提示全部强制走 `ContentGuard`（不可用直接拒收）；每人上限 10 题（锁 `author_player_id` 角色护栏事务计数）；`MessageLimiter.xlsx` 限频 |
 | **5. 录像表膨胀** | 10 万次普通挑战全录回放塞满 `match_battle_report` | `battle_replay_policy` 仅对 `is_author_verify == true` 开启 `record_replay = true`；普通挑战者局 `record_replay = false` |
-| **6. 删角残留孤儿数据/泄漏引用** | 作者删角后残局与录像引用长期残留 | `RoleFencePurge` 同事务删除该作者全部残局及所有个人通关/点赞行，并按 `battle_id` 升序调用 `releaseBattleReportsTx` 释放 `ref_count` |
+| **6. 删角残留孤儿数据/泄漏引用** | 作者删角后残局与录像引用长期残留 | `RoleFencePurge` 先分批删掉通关/点赞行，都删完的那个事务里再删该作者全部残局，并按 `battle_id` 升序调用 `releaseBattleReportsTx` 释放 `ref_count`（2026-12-22 修订：原来全在一个事务里，热门残局上万行通关记录会超时、永远删不完。作者自己删残局同样分批，没删完的先退回草稿，再点一次接着删。[account-deletion.md](../design/account-deletion.md) §6.1） |
 | **7. 超回合卡死 / 非法参数** | 伪造 `round_limit=999`、`hp_pct=0`、`monster_table_id=101`(高奖励首领) | 四端共用白名单强校验：`round_limit∈[1,6]`、`hp_pct∈[10,100]`、`monster_table_id∈[311,316]`（0 掉落/0 经验）、`enemies∈[1,3]`；引擎与 Scene 双重隔离零资产写回 |
 | **8. 回合耗尽错判平局/胜利** | `round_limit` 打满后敌方仍存活却被当成通关 | 残局模式回合耗尽仍有存活敌人时权威判 `BATTLE_OUTCOME_SIDE_B_WIN`（攻关失败），仅全灭敌方判 `SIDE_A_WIN` |
 | **9. 单人无宠开局崩溃** | `pet_preset_id == 0` 时 `Scene` 误按必选宠拒开局 | `Scene`（C++/Java）在 `tactical_puzzle` 模式下允许 `pet_preset_id == 0` 跳过宠物生成，仅填充人物预设快照 |
 | **10. 小游戏/App 双形态崩溃** | 客户端用线程/阻塞 IO 或未退订事件 | Unity 客户端纯主线程单向数据流、`OnDisable/OnDestroy` 对称退订、动态文本关 `richText`、预留右上小游戏胶囊避让与 ≥44px 触控热区 |
+| **11. 预设换招后，旧残局禁了预设里已经没有的技能** | 不是攻击：2026-12-22 换了 `102/103/203` 的技能，以前存下的残局可能还禁着旧技能 | 开局时 `ValidateSpec` 返回 `ErrPuzzleSpecInvalid`，C++ 再挡一道；作者重新选禁招保存即可。不自动下架，见 [battle-balance-round4-engine.md](../design/battle-balance-round4-engine.md) §2.3 |
 
 ---
 

@@ -188,6 +188,11 @@ message GateTokenPayload {
 message ClientTokenVerifyRequest {
   bytes payload = 1;     // serialized GateTokenPayload
   bytes signature = 2;   // HMAC-SHA256(secret, payload) — 32 raw bytes
+  // 客户端自报的设备标识:平台给的设备号;平台不给时是客户端生成并存在本机的随机号。gate 只算它的摘要放进
+  // SessionDetails.client_device_digest,原文不出 gate、不落库、不进日志。空 = 客户端没报。
+  // 不放进签名载荷:它本来就是客户端自己说的,签了名也不更可信。改过的客户端能报任何值,只能用来认没有伪装的换设备
+  // (docs/design/jubaozhai-market.md §15.13)。
+  string device_id = 3;
 }
 
 // Gate responds after verifying the token.

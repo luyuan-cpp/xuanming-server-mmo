@@ -183,8 +183,8 @@ func openMergedZoneCopies(c config.Config) (*clientv3.Client, *mergedzonecopy.Et
 	if c.Etcd.HasAccount() {
 		cfg.Username, cfg.Password = c.Etcd.User, c.Etcd.Pass
 	}
-	// keepalive:半开连接尽快换成员重连,不至于每一拍都等满时限(etcdwatch 包注释)。
-	client, err := clientv3.New(etcdwatch.WithKeepAlive(cfg))
+	// WithFailover:连着的 etcd 成员坏了会换一个,不至于每一拍都等满时限(etcdwatch 包注释)。
+	client, err := clientv3.New(etcdwatch.WithFailover(cfg))
 	if err != nil {
 		return nil, nil, fmt.Errorf("create the etcd client for the merged zone copy: %w", err)
 	}

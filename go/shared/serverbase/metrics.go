@@ -25,7 +25,7 @@ var (
 	inbandFaultTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Subsystem: metricSubsystem,
 		Name:      "inband_fault_total",
-		Help:      "响应体里的业务码判定为服务端内部故障的次数。source: error_code | tip_info。",
+		Help:      "Responses whose in-body business code was judged an internal server fault, by source (error_code|tip_info).",
 	}, []string{"method", "source", "code"})
 
 	// inbandRejectTotal 统计正常业务拒绝。刻意**不带 code**:
@@ -33,7 +33,7 @@ var (
 	inbandRejectTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Subsystem: metricSubsystem,
 		Name:      "inband_reject_total",
-		Help:      "响应体里的业务码判定为正常业务拒绝的次数(不告警,仅用于看比例)。",
+		Help:      "Responses whose in-body business code was judged a normal business rejection (no alert; only for watching the ratio).",
 	}, []string{"method", "source"})
 
 	// inbandUnknownCodeTotal 统计"码不在已知码表范围内"。恒 0 是健康态;
@@ -41,7 +41,7 @@ var (
 	inbandUnknownCodeTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Subsystem: metricSubsystem,
 		Name:      "inband_unknown_code_total",
-		Help:      "响应体里的业务码超出已知码表范围的次数(码表漂移信号,正常应恒 0)。",
+		Help:      "Responses whose in-body business code falls outside the known code table ranges (a code table drift signal; should stay at 0).",
 	}, []string{"method", "source"})
 
 	// rpcDurationSeconds 是统一的 RPC 耗时直方图。
@@ -50,7 +50,7 @@ var (
 	rpcDurationSeconds = prometheus.NewHistogramVec(prometheus.HistogramOpts{
 		Subsystem: metricSubsystem,
 		Name:      "duration_seconds",
-		Help:      "gRPC 服务端处理耗时。status: ok | biz_reject | fault | unknown_code | transport_error。",
+		Help:      "gRPC server handling time, by status (ok|biz_reject|fault|unknown_code|transport_error).",
 		Buckets:   rpcDurationBuckets,
 	}, []string{"method", "status"})
 

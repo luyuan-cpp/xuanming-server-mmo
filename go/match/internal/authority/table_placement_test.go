@@ -16,7 +16,7 @@ import (
 )
 
 // 两张落位清单照今天的 proto 核对。给清单里的表加减索引、改主键时这里会红:
-//   - 分区列要在主键里、表不能有唯一键,TiDB 才收这条建表语句;
+//   - 分区列要在主键里,表有唯一键的话唯一键也要含它,TiDB 才收这条建表语句;
 //   - 预切的表,主键和每条索引都要以打散 ID 打头。新加的索引以状态、时间或类型打头时不是补一行的事,要改成哈希分区。
 func TestHotTablePlacementMatchesTableProtos(t *testing.T) {
 	type tableKeys struct {
@@ -41,7 +41,9 @@ func TestHotTablePlacementMatchesTableProtos(t *testing.T) {
 		keys, found := tables[table]
 		require.True(t, found, "%s 不在本库的表清单里", table)
 		require.Contains(t, strings.Split(keys.primary, ","), column, "%s 的分区列不在主键里", table)
-		require.Empty(t, keys.unique, "%s 有唯一键,不能按 %s 分区", table, column)
+		if keys.unique != "" {
+			require.Contains(t, strings.Split(keys.unique, ","), column, "%s 的唯一键不含分区列", table)
+		}
 	}
 
 	scatteredIDs := []string{"player_id", "battle_id", "actor_id", "invitee_id", "applicant_id"}
@@ -56,10 +58,17 @@ func TestHotTablePlacementMatchesTableProtos(t *testing.T) {
 			indexes = append(indexes, authoritysql.SplitIndex{Name: fmt.Sprintf("idx_%s_%d", placed.table, i), Columns: len(strings.Split(columns, ","))})
 		}
 		require.Equal(t, indexes, placed.indexes, "%s 的二级索引", placed.table)
+		leading := scatteredIDs
+		if placed.shards > 0 {
+			leading = []string{"shard_id", "stripe_id"}
+			require.Zero(t, placed.shards%16, "%s 的片数要能切成 16 段", placed.table)
+			require.Len(t, shardCuts(placed.shards), 15)
+		}
 		for _, columns := range append([]string{keys.primary}, keys.indexes...) {
-			require.Contains(t, scatteredIDs, strings.Split(columns, ",")[0], "%s 的键 (%s) 不以打散 ID 打头", placed.table, columns)
+			require.Contains(t, leading, strings.Split(columns, ",")[0], "%s 的键 (%s) 打头的列不对", placed.table, columns)
 		}
 	}
+	require.Equal(t, []uint64{4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60}, shardCuts(64))
 }
 
 // 生产布局在真 TiDB 上走一遍:设表属性与预切可以重复执行;九张分区表的分区号都等于片号,本副本只读到自己那一片的行。

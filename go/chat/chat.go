@@ -52,8 +52,8 @@ import (
 
 var configFile = flag.String("f", "etc/chat.yaml", "the config file")
 
-var showVersion = flag.Bool("version", false, "打印版本信息并退出")
-var migrate = flag.Bool("migrate", false, "仅迁移聊天SQL原件表，不启动RPC或缓存")
+var showVersion = flag.Bool("version", false, "print version and exit")
+var migrate = flag.Bool("migrate", false, "only migrate the chat SQL original tables, then exit without starting RPC or the cache")
 
 // nodeType 本服务的节点类型。ChatNodeService=9 早已在 node.proto 里,proto 不改(契约 §9)。
 const nodeType = base.ENodeType_ChatNodeService
@@ -66,10 +66,10 @@ const (
 	registerTimeout = 45 * time.Second
 )
 
-var maintenancePlan = flag.String("maintenance-drain-plan", "", "正式 typed 排空 runtime 原件")
-var maintenanceDir = flag.String("maintenance-drain-dir", "", "私有排空原件目录")
-var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "runtime 原文件 SHA256")
-var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "同一 boot 接收排空请求的私有目录")
+var maintenancePlan = flag.String("maintenance-drain-plan", "", "path to the formal typed maintenance drain runtime manifest")
+var maintenanceDir = flag.String("maintenance-drain-dir", "", "private directory holding the drain originals")
+var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "SHA256 of the runtime manifest file")
+var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "private directory where this boot receives drain requests")
 
 func main() {
 	flag.Parse()

@@ -12,6 +12,7 @@ import (
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
 )
 
 type fakeChannelIdentities struct {
@@ -24,6 +25,8 @@ type fakeChannelIdentities struct {
 	// 最近一次读是按哪个角色 / 哪个账号查的。
 	byPlayer  uint64
 	byAccount string
+	// 读了几次存档库(等级与聊天外观)。
+	chatProfiles int
 }
 
 func (f *fakeChannelIdentities) UpsertChannelIdentity(_ context.Context, account, channel, openID string) error {
@@ -37,6 +40,11 @@ func (f *fakeChannelIdentities) UpsertChannelIdentity(_ context.Context, account
 func (f *fakeChannelIdentities) ChannelIdentityOfPlayer(_ context.Context, player uint64) (*dspb.GetPlayerChannelIdentityResponse, error) {
 	f.byPlayer, f.byAccount = player, ""
 	return f.read()
+}
+
+func (f *fakeChannelIdentities) ChatProfileOfPlayer(ctx context.Context, player uint64) (*dspb.GetPlayerChannelIdentityResponse, error) {
+	f.chatProfiles++
+	return f.ChannelIdentityOfPlayer(ctx, player)
 }
 
 func (f *fakeChannelIdentities) ChannelIdentityOfAccount(_ context.Context, account string) (*dspb.GetPlayerChannelIdentityResponse, error) {
@@ -85,6 +93,35 @@ func guardLookup(t *testing.T, in *dspb.GetPlayerChannelIdentityRequest) *dspb.G
 	return in
 }
 
+// chatLookup 是 chat 签好名的一次查询。
+func chatLookup(t *testing.T, in *dspb.GetPlayerChannelIdentityRequest) *dspb.GetPlayerChannelIdentityRequest {
+	t.Helper()
+	if err := accountdirectory.SignChannelIdentityRequest(in, accountdirectory.ChatCaller, channelIdentityChatSecret); err != nil {
+		t.Fatal(err)
+	}
+	return in
+}
+
+// 等级与聊天外观要读存档库,只有 chat 按角色查时读。content_guard 用不到,一个慢的存档库不能拖住送检。
+func TestGetPlayerChannelIdentityReadsTheStorageOnlyForChat(t *testing.T) {
+	ci := &fakeChannelIdentities{reply: &dspb.GetPlayerChannelIdentityResponse{Found: true, Account: "wx_u1"}}
+	srv := channelIdentityServer(t, ci)
+	for _, tc := range []struct {
+		name string
+		in   *dspb.GetPlayerChannelIdentityRequest
+		want int
+	}{
+		{"content_guard by player", guardLookup(t, &dspb.GetPlayerChannelIdentityRequest{PlayerId: 42}), 0},
+		{"chat by account", chatLookup(t, &dspb.GetPlayerChannelIdentityRequest{Account: "wx_u1"}), 0},
+		{"chat by player", chatLookup(t, &dspb.GetPlayerChannelIdentityRequest{PlayerId: 42}), 1},
+	} {
+		ci.chatProfiles = 0
+		if out, err := srv.GetPlayerChannelIdentity(context.Background(), tc.in); err != nil || !out.GetFound() || ci.chatProfiles != tc.want {
+			t.Fatalf("%s: out=%v err=%v storage reads=%d want %d", tc.name, out, err, ci.chatProfiles, tc.want)
+		}
+	}
+}
+
 // 应答里有账号与平台 openid:没有证明、证明是别的调用方的、用错密钥的一律拒绝,只有 content_guard 与 chat 能读。
 func TestGetPlayerChannelIdentityRequiresContentGuardOrChatProof(t *testing.T) {
 	ci := &fakeChannelIdentities{reply: &dspb.GetPlayerChannelIdentityResponse{Found: true, Account: "wx_u1", OpenId: "oid_1"}}
@@ -101,11 +138,10 @@ func TestGetPlayerChannelIdentityRequiresContentGuardOrChatProof(t *testing.T) {
 			t.Fatalf("%s: want PermissionDenied, got %v", name, err)
 		}
 	}
-	byChat := &dspb.GetPlayerChannelIdentityRequest{PlayerId: 42}
-	if err := accountdirectory.SignChannelIdentityRequest(byChat, accountdirectory.ChatCaller, channelIdentityChatSecret); err != nil {
-		t.Fatal(err)
-	}
-	for name, in := range map[string]*dspb.GetPlayerChannelIdentityRequest{"chat": byChat, "content_guard": guardLookup(t, &dspb.GetPlayerChannelIdentityRequest{PlayerId: 42})} {
+	for name, in := range map[string]*dspb.GetPlayerChannelIdentityRequest{
+		"chat":          chatLookup(t, &dspb.GetPlayerChannelIdentityRequest{PlayerId: 42}),
+		"content_guard": guardLookup(t, &dspb.GetPlayerChannelIdentityRequest{PlayerId: 42}),
+	} {
 		if out, err := srv.GetPlayerChannelIdentity(context.Background(), in); err != nil || out.GetOpenId() != "oid_1" {
 			t.Fatalf("%s: want the identity, got out=%v err=%v", name, out, err)
 		}
@@ -170,12 +206,12 @@ func TestGetPlayerChannelIdentityReturnsProfileAndRetryOnTransientError(t *testi
 			Channel:          "douyin_minigame",
 			OpenId:           "dy_oid_2",
 			AccountCreatedMs: 1700000000000,
-			PlayerLevel:      25,
+			PlayerLevel:      proto.Uint32(25),
 		},
 	}
 	srv := channelIdentityServer(t, ci)
 
-	out, err := srv.GetPlayerChannelIdentity(context.Background(), guardLookup(t, &dspb.GetPlayerChannelIdentityRequest{PlayerId: 42}))
+	out, err := srv.GetPlayerChannelIdentity(context.Background(), chatLookup(t, &dspb.GetPlayerChannelIdentityRequest{PlayerId: 42}))
 	if err != nil || !out.GetFound() || out.GetChannel() != "douyin_minigame" || out.GetPlayerLevel() != 25 {
 		t.Fatalf("unexpected response: out=%v err=%v", out, err)
 	}

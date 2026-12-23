@@ -599,6 +599,21 @@ TEST(TurnBattleEngineTest, SilenceBlocksGeneralSkillButAllowsBasicAttack) {
     EXPECT_TRUE(engine.SubmitAction(kPlayerA, MakeAction(BATTLE_ACTION_ATTACK, kMonsterId)));
 }
 
+// 许可格没填(0)按坏表拒绝:原样返回 0,客户端会当成功。
+TEST(TurnBattleEngineTest, SilenceRejectsEmptyPermissionCellAsBadTable) {
+    auto provider = MakeProvider();
+    provider->AddSkillPermission(turnbattle::kCombatStateSilence).set_skill_type(1, 0);  // 1 = 普通施放
+    TurnBattleEngine engine(provider);
+    auto request = MakeRequest(9011, turnbattle::kMatchModePveSolo, 1);
+    AddPlayer(request, kPlayerA, 0, 1000, 1000, 0, 100, 0, 120);
+    ASSERT_TRUE(engine.Initialize(request));
+    ASSERT_TRUE(turnbattle::TurnBattleEngineDeathTestAccess::AddBuff(
+        engine, kPlayerA, kBuffSilence, kMonsterId));
+
+    EXPECT_EQ(kInvalidTableData,
+              engine.ValidateAction(kPlayerA, MakeAction(BATTLE_ACTION_SKILL, kMonsterId, kSkillDamage)));
+}
+
 // ---------------------------------------------------------------------------
 // 胜负边界
 // ---------------------------------------------------------------------------
@@ -835,7 +850,7 @@ TEST(TurnBattleEngineTest, AutoActorCountsAsReadyAndActsWithDefaultAttack) {
 
     // 未提交且未挂机:不就绪;开挂机后无需提交即就绪(提前结算的判据)
     EXPECT_FALSE(engine.AllPlayersReady());
-    ASSERT_EQ(engine.SetActorAuto(kPlayerA, true), 0u);
+    ASSERT_EQ(engine.SetActorAuto(kPlayerA, true), kSuccess);
     EXPECT_TRUE(engine.AllPlayersReady());
 
     // 结算走默认普攻代打:玩家速度 120 > 怪物默认 60,首事件是玩家对怪的普攻
@@ -846,7 +861,7 @@ TEST(TurnBattleEngineTest, AutoActorCountsAsReadyAndActsWithDefaultAttack) {
     EXPECT_EQ(result.events(0).target_id(), kMonsterId);
 
     // 关闭挂机:回到待提交状态
-    ASSERT_EQ(engine.SetActorAuto(kPlayerA, false), 0u);
+    ASSERT_EQ(engine.SetActorAuto(kPlayerA, false), kSuccess);
     EXPECT_FALSE(engine.AllPlayersReady());
 }
 
@@ -866,7 +881,7 @@ TEST(TurnBattleEngineTest, SetActorAutoRejectsMonsterDeadAndFledActors) {
         TurnBattleEngine engine(MakeProvider());
         auto request = MakeRequest(9022, 3 /* PVP */, 1);
         AddPlayer(request, kPlayerA, 0, 500, 500, 0, 100, 0, 120);
-        AddPlayer(request, kPlayerB, 1, 250, 250, 0, 0, 0, 60);  // 无甲、250 血:PVP 下 nuke 1000 × kPvpDamageScale(0.3) = 300,仍一击可杀
+        AddPlayer(request, kPlayerB, 1, 200, 200, 0, 0, 0, 60);  // 无甲、200 血:PVP 下 nuke 1000 × kPvpDamageScale(0.25) = 250,仍一击可杀
         AddPlayer(request, kPlayerC, 1, 500, 500, 0, 100, 0, 60);
         ASSERT_TRUE(engine.Initialize(request));
 
@@ -878,7 +893,7 @@ TEST(TurnBattleEngineTest, SetActorAutoRejectsMonsterDeadAndFledActors) {
         ASSERT_EQ(engine.Outcome(), BATTLE_OUTCOME_ONGOING);
         EXPECT_EQ(engine.SetActorAuto(kPlayerB, true),
                   static_cast<uint32_t>(kThisEntityIsInvalid));
-        EXPECT_EQ(engine.SetActorAuto(kPlayerC, true), 0u);
+        EXPECT_EQ(engine.SetActorAuto(kPlayerC, true), kSuccess);
     }
 
     // 已逃玩家:逃跑成功率随种子,扫种子找一局"A 首回合逃跑成功、B 仍在场"
@@ -920,7 +935,7 @@ TEST(TurnBattleEngineTest, AutoModeMatchesManualDefaultAttackEventStream) {
         AddPlayer(request, kPlayerA, 0, 1000, 1000, 4, 100, 50, 120);
         EXPECT_TRUE(engine.Initialize(request));
         if (useAuto) {
-            EXPECT_EQ(engine.SetActorAuto(kPlayerA, true), 0u);
+            EXPECT_EQ(engine.SetActorAuto(kPlayerA, true), kSuccess);
         }
 
         std::string stream;
@@ -952,7 +967,7 @@ TEST(TurnBattleEngineTest, SnapshotMarksAutoActorAndExcludesFromPending) {
     ASSERT_EQ(engine.BuildStateSnapshot().pending_actor_ids_size(), 2);
 
     // A 开挂机:快照携带 is_auto,待行动名单只剩手动的 B
-    ASSERT_EQ(engine.SetActorAuto(kPlayerA, true), 0u);
+    ASSERT_EQ(engine.SetActorAuto(kPlayerA, true), kSuccess);
     auto state = engine.BuildStateSnapshot();
     const auto* autoActor = FindStateActor(state, kPlayerA);
     ASSERT_NE(autoActor, nullptr);
@@ -964,7 +979,7 @@ TEST(TurnBattleEngineTest, SnapshotMarksAutoActorAndExcludesFromPending) {
     EXPECT_EQ(state.pending_actor_ids(0), kPlayerB);
 
     // 关闭挂机:重回待行动名单
-    ASSERT_EQ(engine.SetActorAuto(kPlayerA, false), 0u);
+    ASSERT_EQ(engine.SetActorAuto(kPlayerA, false), kSuccess);
     state = engine.BuildStateSnapshot();
     EXPECT_EQ(state.pending_actor_ids_size(), 2);
 }
@@ -1377,8 +1392,8 @@ TEST(TurnBattleEngineTest, PvpDirectDamageIsScaled) {
     const auto* damageEvent = FindFirstEvent(result, BATTLE_EVENT_DAMAGE);
     ASSERT_NE(damageEvent, nullptr);
     EXPECT_EQ(damageEvent->source_id(), kPlayerA);  // A 速度快,先出手
-    // 31 * 0.3 = 9.3 → 向上取整 10;PVE 口径(不乘系数)是 31(2026-09-14 系数 0.2 → 0.3)
-    EXPECT_EQ(damageEvent->value(), 10u);
+    // 31 * 0.25 = 7.75 → 向上取整 8;PVE 口径(不乘系数)是 31(2026-09-14 系数 0.2 → 0.3,2026-12-21 第四轮 0.3 → 0.25)
+    EXPECT_EQ(damageEvent->value(), 8u);
 }
 
 // 技能按 SkillTable.damage_type 选攻击:物理技能吃物伤、法伤不混入;attack_multiplier 放大攻击那部分
@@ -1921,7 +1936,7 @@ TEST(TurnBattleEngineTest, PetIsNotControllableByClient) {
 
     // 对宝宝提交行动不落账(SubmitAction 只收 PLAYER),也不能给它开关自动战斗
     EXPECT_FALSE(engine.SubmitAction(petActorId, MakeAction(BATTLE_ACTION_DEFEND)));
-    EXPECT_NE(engine.SetActorAuto(petActorId, false), 0u);
+    EXPECT_NE(engine.SetActorAuto(petActorId, false), kSuccess);
 
     const auto state = engine.BuildStateSnapshot();
     const auto* petActor = FindPetActor(state, kPetA);
@@ -2118,6 +2133,9 @@ TEST(TurnBattleEngineTest, PetFinalStateGoesIntoOwnerSettlement) {
     EXPECT_EQ(settlement.pets(0).pet_id(), kPetA);
     EXPECT_LE(settlement.pets(0).health(), 400u);
     EXPECT_FALSE(settlement.pets(0).is_dead());
+    // 群仙问道赛判平按剩余气血百分比决胜,分母取结算里的气血上限。
+    EXPECT_EQ(settlement.max_health(), 1000u);
+    EXPECT_EQ(settlement.pets(0).max_health(), 400u);
 }
 
 // ---------------------------------------------------------------------------
@@ -2816,9 +2834,9 @@ TEST(TurnBattleEngineTest, PassiveSkillIsNotCastableAndNotListedOnActor) {
 //     力量 4 普攻 = 14 × 0.98485 ≈ 13.79 → 14,必杀 ≈ 27.58 → 28;
 //     再叠物伤 50 = 64 × 0.98485 ≈ 63.03 → 64,连击段 ≈ 31.52 → 32;
 //     50 点技能 = 70 × 0.98485 ≈ 68.94 → 69,必杀 ≈ 137.88 → 138。
-//   PVP 双方无甲无防(受伤比例 1,再乘 kPvpDamageScale 0.3),力量 0:
-//     物伤 1004 普攻 = 1014 × 0.3 = 304.2 → 305,连击段 152.1 → 153;物伤 504 普攻 = 154.2 → 155;
-//     物伤 1001 普攻 = 1011 × 0.3 = 303.3 → 304。
+//   PVP 双方无甲无防(受伤比例 1,再乘 kPvpDamageScale 0.25),力量 0:
+//     物伤 1004 普攻 = 1014 × 0.25 = 253.5 → 254,连击段 126.75 → 127;物伤 504 普攻 = 128.5 → 129;
+//     物伤 1001 普攻 = 1011 × 0.25 = 252.75 → 253。
 // ---------------------------------------------------------------------------
 
 namespace {
@@ -3018,24 +3036,24 @@ TEST(TurnBattleEngineTest, CombatResistAppliesToMatchingDamageTypeOnly) {
         return hits.empty() ? 0 : hits[0]->value();
     };
 
-    // 对照组:无抗性,1011 × 0.3 = 303.3 → 304
-    EXPECT_EQ(hitDamage(0, 0, 0, false), 304u);
-    EXPECT_EQ(hitDamage(0, 0, 0, true), 304u);
+    // 对照组:无抗性,1011 × 0.25 = 252.75 → 253
+    EXPECT_EQ(hitDamage(0, 0, 0, false), 253u);
+    EXPECT_EQ(hitDamage(0, 0, 0, true), 253u);
 
-    // 抗物理 30:普攻 1011 × 0.7 × 0.3 = 212.31 → 213;法术技能不受影响
-    EXPECT_EQ(hitDamage(0, 30, 0, false), 213u);
-    EXPECT_EQ(hitDamage(0, 30, 0, true), 304u);
+    // 抗物理 30:普攻 1011 × 0.7 × 0.25 = 176.925 → 177;法术技能不受影响
+    EXPECT_EQ(hitDamage(0, 30, 0, false), 177u);
+    EXPECT_EQ(hitDamage(0, 30, 0, true), 253u);
 
-    // 抗法术 30:法术技能 → 213;普攻不受影响
-    EXPECT_EQ(hitDamage(0, 0, 30, false), 304u);
-    EXPECT_EQ(hitDamage(0, 0, 30, true), 213u);
+    // 抗法术 30:法术技能 → 177;普攻不受影响
+    EXPECT_EQ(hitDamage(0, 0, 30, false), 253u);
+    EXPECT_EQ(hitDamage(0, 0, 30, true), 177u);
 
-    // 叠在基础抗性上:10 + 30 = 40 → 1011 × 0.6 × 0.3 = 181.98 → 182
-    EXPECT_EQ(hitDamage(10, 30, 0, false), 182u);
-    EXPECT_EQ(hitDamage(10, 0, 30, true), 182u);
+    // 叠在基础抗性上:10 + 30 = 40 → 1011 × 0.6 × 0.25 = 151.65 → 152
+    EXPECT_EQ(hitDamage(10, 30, 0, false), 152u);
+    EXPECT_EQ(hitDamage(10, 0, 30, true), 152u);
 
-    // 与护甲 / 防御共用 60% 常驻减伤封顶(D7):抗物理 90 也只减六成,1011 × 0.4 × 0.3 = 121.32 → 122
-    EXPECT_EQ(hitDamage(0, 90, 0, false), 122u);
+    // 与护甲 / 防御共用 60% 常驻减伤封顶(D7):抗物理 90 也只减六成,1011 × 0.4 × 0.25 = 101.1 → 102
+    EXPECT_EQ(hitDamage(0, 90, 0, false), 102u);
 }
 
 // ---- 连击 ----
@@ -3143,7 +3161,7 @@ TEST(TurnBattleEngineTest, CombatReflectRateReturnsHalfOfDealtDamageToAttacker) 
 
     const auto result = ResolveDuelRound(engine, MakeAction(BATTLE_ACTION_ATTACK, kPlayerB));
 
-    // 事件流:ATTACK(A→B) DAMAGE(A→B 305) DAMAGE(B→A 反震 153) DEFEND(B)
+    // 事件流:ATTACK(A→B) DAMAGE(A→B 254) DAMAGE(B→A 反震 127) DEFEND(B)
     ASSERT_EQ(result.events_size(), 4);
     const auto& attackEvent = result.events(0);
     const auto& damageEvent = result.events(1);
@@ -3153,16 +3171,16 @@ TEST(TurnBattleEngineTest, CombatReflectRateReturnsHalfOfDealtDamageToAttacker) 
     EXPECT_EQ(damageEvent.source_id(), kPlayerA);
     EXPECT_EQ(damageEvent.target_id(), kPlayerB);
     EXPECT_EQ(damageEvent.hit_kind(), BATTLE_HIT_NORMAL);
-    EXPECT_EQ(damageEvent.value(), 305u);
+    EXPECT_EQ(damageEvent.value(), 254u);
 
     EXPECT_EQ(reflectEvent.event_type(), BATTLE_EVENT_DAMAGE);
     EXPECT_EQ(reflectEvent.source_id(), kPlayerB);  // 受击者
     EXPECT_EQ(reflectEvent.target_id(), kPlayerA);  // 出手者
     EXPECT_EQ(reflectEvent.hit_kind(), BATTLE_HIT_REFLECT);
-    EXPECT_EQ(reflectEvent.value(), 153u);          // ceil(305 × 50%)
+    EXPECT_EQ(reflectEvent.value(), 127u);          // ceil(254 × 50%)
     EXPECT_EQ(reflectEvent.value(), (damageEvent.value() + 1) / 2);
     EXPECT_FALSE(reflectEvent.is_critical());
-    EXPECT_EQ(reflectEvent.target_health_after(), 1000u - 153u);  // 填的是出手者的气血
+    EXPECT_EQ(reflectEvent.target_health_after(), 1000u - 127u);  // 填的是出手者的气血
     EXPECT_EQ(reflectEvent.group_id(), damageEvent.group_id());
     EXPECT_EQ(result.events(3).event_type(), BATTLE_EVENT_DEFEND);
 
@@ -3170,8 +3188,8 @@ TEST(TurnBattleEngineTest, CombatReflectRateReturnsHalfOfDealtDamageToAttacker) 
     const auto* defenderState = FindStateActor(result.state(), kPlayerB);
     ASSERT_NE(attackerState, nullptr);
     ASSERT_NE(defenderState, nullptr);
-    EXPECT_EQ(attackerState->attributes().health(), 1000u - 153u);
-    EXPECT_EQ(defenderState->attributes().health(), 1000u - 305u);
+    EXPECT_EQ(attackerState->attributes().health(), 1000u - 127u);
+    EXPECT_EQ(defenderState->attributes().health(), 1000u - 254u);
 }
 
 TEST(TurnBattleEngineTest, CombatReflectAlsoTriggersOnComboHit) {
@@ -3187,23 +3205,23 @@ TEST(TurnBattleEngineTest, CombatReflectAlsoTriggersOnComboHit) {
     const auto result = ResolveDuelRound(engine, MakeAction(BATTLE_ACTION_ATTACK, kPlayerB));
 
     // 每段固定顺序 落伤害 → 反震 → 连击续段:
-    // ATTACK, DAMAGE(首段 305), DAMAGE(反震 153), DAMAGE(连击 153), DAMAGE(反震 77), DEFEND
+    // ATTACK, DAMAGE(首段 254), DAMAGE(反震 127), DAMAGE(连击 127), DAMAGE(反震 64), DEFEND
     ASSERT_EQ(result.events_size(), 6);
     EXPECT_EQ(result.events(1).hit_kind(), BATTLE_HIT_NORMAL);
-    EXPECT_EQ(result.events(1).value(), 305u);
+    EXPECT_EQ(result.events(1).value(), 254u);
     EXPECT_EQ(result.events(2).hit_kind(), BATTLE_HIT_REFLECT);
-    EXPECT_EQ(result.events(2).value(), 153u);
+    EXPECT_EQ(result.events(2).value(), 127u);
     EXPECT_EQ(result.events(2).hit_index(), 0u);
     EXPECT_EQ(result.events(3).hit_kind(), BATTLE_HIT_COMBO);
     EXPECT_EQ(result.events(3).source_id(), kPlayerA);
-    EXPECT_EQ(result.events(3).value(), 153u);  // 152.1 → 153
+    EXPECT_EQ(result.events(3).value(), 127u);  // 126.75 → 127
     EXPECT_EQ(result.events(3).hit_index(), 1u);
     EXPECT_EQ(result.events(4).hit_kind(), BATTLE_HIT_REFLECT);
     EXPECT_EQ(result.events(4).source_id(), kPlayerB);
     EXPECT_EQ(result.events(4).target_id(), kPlayerA);
-    EXPECT_EQ(result.events(4).value(), 77u);  // ceil(153 × 50%)
+    EXPECT_EQ(result.events(4).value(), 64u);  // ceil(127 × 50%)
     EXPECT_EQ(result.events(4).hit_index(), 1u);
-    EXPECT_EQ(result.events(4).target_health_after(), 1000u - 153u - 77u);
+    EXPECT_EQ(result.events(4).target_health_after(), 1000u - 127u - 64u);
     for (int index = 0; index < 5; ++index) {
         EXPECT_EQ(result.events(index).group_id(), result.events(0).group_id());
     }
@@ -3212,7 +3230,7 @@ TEST(TurnBattleEngineTest, CombatReflectAlsoTriggersOnComboHit) {
 TEST(TurnBattleEngineTest, CombatReflectKillingAttackerEndsItsActionAndDecidesOutcome) {
     TurnBattleEngine engine(MakeProvider());
     auto request = MakeRequest(9522, kMatchModePvp, 1);
-    // A 只有 100 血:打出 305,反震 153 夹到 100,自己被弹死。
+    // A 只有 100 血:打出 254,反震 127 夹到 100,自己被弹死。
     // A 还带着 100% 连击、B 还带着 100% 反击 —— 出手者一死,这两样都不该再发生
     auto* attacker = AddPlayer(request, kPlayerA, 0, 100, 100, 0, 0, 0, 120);
     attacker->set_physical_attack(1004);
@@ -3230,10 +3248,10 @@ TEST(TurnBattleEngineTest, CombatReflectKillingAttackerEndsItsActionAndDecidesOu
     ASSERT_EQ(result.events_size(), 4);
     EXPECT_EQ(result.events(0).event_type(), BATTLE_EVENT_ATTACK);
     EXPECT_EQ(result.events(1).event_type(), BATTLE_EVENT_DAMAGE);
-    EXPECT_EQ(result.events(1).value(), 305u);
+    EXPECT_EQ(result.events(1).value(), 254u);
     EXPECT_EQ(result.events(2).event_type(), BATTLE_EVENT_DAMAGE);
     EXPECT_EQ(result.events(2).hit_kind(), BATTLE_HIT_REFLECT);
-    EXPECT_EQ(result.events(2).value(), 100u);  // 不超过出手者当前气血
+    EXPECT_EQ(result.events(2).value(), 100u);  // 反震 127 不超过出手者当前气血 100
     EXPECT_EQ(result.events(2).target_health_after(), 0u);
     EXPECT_EQ(result.events(3).event_type(), BATTLE_EVENT_DEATH);
     EXPECT_EQ(result.events(3).target_id(), kPlayerA);
@@ -3349,7 +3367,7 @@ TEST(TurnBattleEngineTest, CombatCounterRateStrikesBackOnceInItsOwnGroup) {
     EXPECT_EQ(damageEvent.event_type(), BATTLE_EVENT_DAMAGE);
     EXPECT_EQ(damageEvent.source_id(), kPlayerA);
     EXPECT_EQ(damageEvent.hit_kind(), BATTLE_HIT_NORMAL);
-    EXPECT_EQ(damageEvent.value(), 305u);
+    EXPECT_EQ(damageEvent.value(), 254u);
 
     EXPECT_EQ(counterAttack.event_type(), BATTLE_EVENT_ATTACK);
     EXPECT_EQ(counterAttack.source_id(), kPlayerB);
@@ -3359,8 +3377,8 @@ TEST(TurnBattleEngineTest, CombatCounterRateStrikesBackOnceInItsOwnGroup) {
     EXPECT_EQ(counterDamage.source_id(), kPlayerB);
     EXPECT_EQ(counterDamage.target_id(), kPlayerA);
     EXPECT_EQ(counterDamage.hit_kind(), BATTLE_HIT_COUNTER);
-    EXPECT_EQ(counterDamage.value(), 155u);  // 按普攻公式:514 × 0.3 = 154.2 → 155,不打折
-    EXPECT_EQ(counterDamage.target_health_after(), 1000u - 155u);
+    EXPECT_EQ(counterDamage.value(), 129u);  // 按普攻公式:514 × 0.25 = 128.5 → 129,不打折
+    EXPECT_EQ(counterDamage.target_health_after(), 1000u - 129u);
     EXPECT_EQ(result.events(4).event_type(), BATTLE_EVENT_DEFEND);
 
     // 分拍:出手一组、反击另起一组(非 0、hit_index 归 0)、B 自己的行动又是新的一组
@@ -3461,7 +3479,7 @@ TEST(TurnBattleEngineTest, CombatCounterDoesNotTriggerOnSkill) {
 TEST(TurnBattleEngineTest, CombatCounterKillingAttackerGoesThroughDeathHandling) {
     TurnBattleEngine engine(MakeProvider());
     auto request = MakeRequest(9534, kMatchModePvp, 1);
-    AddPlayer(request, kPlayerA, 0, 50, 50, 0, 0, 0, 120);  // 反击 155 点足以打死
+    AddPlayer(request, kPlayerA, 0, 50, 50, 0, 0, 0, 120);  // 反击 129 点足以打死
     auto* defender = AddPlayer(request, kPlayerB, 1, 1000, 1000, 0, 0, 0, 60);
     defender->set_physical_attack(504);
     defender->mutable_combat()->set_counter_rate(100);
@@ -3866,8 +3884,8 @@ TEST(TurnBattleEngineTest, CombatAllZeroEventsCarryOnlyPreEquipmentFields) {
     expectedDamage.set_event_type(BATTLE_EVENT_DAMAGE);
     expectedDamage.set_source_id(kPlayerA);
     expectedDamage.set_target_id(kPlayerB);
-    expectedDamage.set_value(305);  // 1014 × 0.3 = 304.2 → 305
-    expectedDamage.set_target_health_after(1000 - 305);
+    expectedDamage.set_value(254);  // 1014 × 0.25 = 253.5 → 254
+    expectedDamage.set_target_health_after(1000 - 254);
     expectedDamage.set_group_id(1);
     EXPECT_EQ(result.events(1).SerializeAsString(), expectedDamage.SerializeAsString());
 
@@ -4134,7 +4152,7 @@ ReplaySizeReport MeasureAutoBattleReplay(const uint64_t battleId, const int play
         return report;
     }
     for (const auto& player : request.players()) {
-        EXPECT_EQ(0u, engine.SetActorAuto(player.player_id(), true));
+        EXPECT_EQ(kSuccess, engine.SetActorAuto(player.player_id(), true));
     }
     auto start = engine.BuildStateSnapshot();
     start.set_battle_id(battleId);
@@ -4343,7 +4361,7 @@ TEST(TurnBattleEngineTest, TournamentV2LeylinesAndSnapshotPropagation) {
     EXPECT_GT(baseDmg, 0u);
     EXPECT_GT(metalDmg, baseDmg);
     EXPECT_GT(fireDmg, metalDmg);
-    // 土厚灵脉首回合 8% 气血护盾(800)完整吸收了 1000 攻的普攻伤害(约 288 点), 实际掉血为 0 且剩余护盾下降
+    // 土厚灵脉首回合 8% 气血护盾(800)完整吸收了 1000 攻的普攻伤害(约 240 点), 实际掉血为 0 且剩余护盾下降
     EXPECT_EQ(earthDmg, 0u);
     EXPECT_LT(earthShieldAfter, 800u);
     EXPECT_GT(earthShieldAfter, 0u);
@@ -4521,13 +4539,13 @@ TEST(TurnBattleEngineTest, SkillCloneGlobalSetMirrorsStatsVotesAndRefreshesRepla
     EXPECT_EQ(b0->magic_attack(), 500u);
 
     // 非法提名（非池内 10015 / 重复项 / 超 4 槽）均被拒
-    EXPECT_NE(engine.UpdateBattlePrep(kPlayerA, 0, 0, false, nullptr, false, {}, false, 0, true, {10015}), 0u);
-    EXPECT_NE(engine.UpdateBattlePrep(kPlayerA, 0, 0, false, nullptr, false, {}, false, 0, true, {10006, 10006}), 0u);
-    EXPECT_NE(engine.UpdateBattlePrep(kPlayerA, 0, 0, false, nullptr, false, {}, false, 0, true, {10002, 10006, 10008, 10039, 10010}), 0u);
+    EXPECT_NE(engine.UpdateBattlePrep(kPlayerA, 0, 0, false, nullptr, false, {}, false, 0, true, {10015}), kSuccess);
+    EXPECT_NE(engine.UpdateBattlePrep(kPlayerA, 0, 0, false, nullptr, false, {}, false, 0, true, {10006, 10006}), kSuccess);
+    EXPECT_NE(engine.UpdateBattlePrep(kPlayerA, 0, 0, false, nullptr, false, {}, false, 0, true, {10002, 10006, 10008, 10039, 10010}), kSuccess);
 
     // 双方故意只投纯治疗/护盾（0 伤害技），验证亮牌自动补保底输出 10002 + 保底回蓝 10015
-    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerA, 0, 0, true, nullptr, false, {}, false, 0, true, {10010}), 0u);
-    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerB, 0, 0, true, nullptr, false, {}, false, 0, true, {10040}), 0u);
+    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerA, 0, 0, true, nullptr, false, {}, false, 0, true, {10010}), kSuccess);
+    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerB, 0, 0, true, nullptr, false, {}, false, 0, true, {10040}), kSuccess);
     EXPECT_TRUE(engine.AllPrepPlayersReady());
     ASSERT_TRUE(engine.FinalizePrepPhase());
 
@@ -4571,7 +4589,7 @@ TEST(TurnBattleEngineTest, SkillCloneTeamSplitHidesEnemyVotesAndMergesBothTeams)
     EXPECT_TRUE(engine.IsInPrepPhase());
 
     // A 队暗投 [10039, 10010]，B 队视角绝不可看到 A 队提名
-    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerA, 0, 0, false, nullptr, false, {}, false, 0, true, {10039, 10010}), 0u);
+    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerA, 0, 0, false, nullptr, false, {}, false, 0, true, {10039, 10010}), kSuccess);
     BattleStateS2C bView;
     engine.FillPrepStateForViewer(bView, kPlayerB, 123456);
     EXPECT_EQ(bView.prep_state().skill_clone_rule(), SKILL_CLONE_TEAM_SPLIT);
@@ -4581,8 +4599,8 @@ TEST(TurnBattleEngineTest, SkillCloneTeamSplitHidesEnemyVotesAndMergesBothTeams)
     EXPECT_TRUE(bView.prep_state().team_effective_clone_skill_ids().empty());
 
     // B 队暗投 [10008, 10010]（与 A 队 10010 撞车），亮牌去重合并为 3 招
-    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerB, 0, 0, true, nullptr, false, {}, false, 0, true, {10008, 10010}), 0u);
-    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerA, 0, 0, true), 0u);
+    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerB, 0, 0, true, nullptr, false, {}, false, 0, true, {10008, 10010}), kSuccess);
+    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerA, 0, 0, true), kSuccess);
     ASSERT_TRUE(engine.FinalizePrepPhase());
 
     const auto state = engine.BuildStateSnapshot();
@@ -4618,10 +4636,10 @@ TEST(TurnBattleEngineTest, SkillCloneSingleSkillFiltersPoolCompressesCooldownAnd
     EXPECT_EQ(engine.MaxRounds(), 12u);
 
     // 纯治疗 10010 不在极限单技池，提名必须被拒
-    EXPECT_NE(engine.UpdateBattlePrep(kPlayerA, 0, 0, false, nullptr, false, {}, false, 0, true, {10010}), 0u);
+    EXPECT_NE(engine.UpdateBattlePrep(kPlayerA, 0, 0, false, nullptr, false, {}, false, 0, true, {10010}), kSuccess);
     // 双方均投 10039 天崩裂岳（原 CD=4、原蓝耗 20% = 200）
-    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerA, 0, 0, true, nullptr, false, {}, false, 0, true, {10039}), 0u);
-    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerB, 0, 0, true, nullptr, false, {}, false, 0, true, {10039}), 0u);
+    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerA, 0, 0, true, nullptr, false, {}, false, 0, true, {10039}), kSuccess);
+    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerB, 0, 0, true, nullptr, false, {}, false, 0, true, {10039}), kSuccess);
     ASSERT_TRUE(engine.FinalizePrepPhase());
 
     // 第 1 回合双方放 10039：验证半蓝耗（200 -> 100）与急律冷却（存 2 -> 回合末减 1 剩 1，而非 3）

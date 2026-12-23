@@ -220,7 +220,7 @@ SELECT o.op_id, o.player_id, o.guild_id, o.stream, o.kind, o.status,
 **游标为什么按 `op_id` 而不按索引序,以及代价**:
 
 - 给定的游标只有一个 `after_op_id`。idx_0 的列序是 `(status, next_attempt_ms)`(90:119),InnoDB / TiDB 的二级索引末尾隐含主键,实际是 `(status, next_attempt_ms, op_id)`。要"既走索引序又稳定"需要复合游标 `(status, next_attempt_ms, op_id)`,**单个 `after_op_id` 表达不了**——只按 `next_attempt_ms` 排、用 `op_id` 当游标会在同毫秒多行时丢行或重行。
-- 所以定为:**谓词走 idx_0 的范围扫描收窄,排序按主键 `op_id`,接受一次 filesort**。`op_id` 唯一、不可变、与终结先后无关,所以翻页**稳定**(已返回的行不会因为别的行被终结而移位)。
+- 所以定为:**谓词走 idx_0 的范围扫描收窄,排序按主键 `op_id`,接受一次 filesort**(2026-12-19 起主键是 `(op_id, player_id)`,`op_id` 是它的第一列;`op_id` 全库唯一从此靠发号器,不靠主键,见[逻辑库水平扩展](../horizontal-scale-logical-db.md) §8.7)。`op_id` 唯一、不可变、与终结先后无关,所以翻页**稳定**(已返回的行不会因为别的行被终结而移位)。
 - filesort 的规模有界:一次调用至多 100 个玩家 × `since` 之后的终态行;回档是罕见的运维操作,不在任何热路径上。
 - **不写 `FORCE INDEX`**。玩家数少、时间窗长时,优化器可能改走 idx_2(`player_id` 前缀,90:119-120),两条路结果相同,那种形状下 idx_2 反而更省。验收标准**只有一条**:`EXPLAIN` 的 `key ∈ {idx_guild_asset_op_0, idx_guild_asset_op_2}`(§7.10.3 步 7)。"`type` 不为 `ALL`"**不够**——走 PRIMARY 的范围扫描 `type` 是 `range`,照样过得了那条标准。与 90:191 "走 idx_0" 的差异记入 §7.12-偏差 2。
   - **已知风险与预写退路(未实测,属优化器已知倾向)**:MySQL 对"`ORDER BY` 主键 + 小 `LIMIT`"有 `prefer_ordering_index` 倾向,可能改走 PRIMARY 顺序扫描、逐行过滤。回档检查的常态恰好是"零命中",此时 PRIMARY 要扫完 `op_id > after` 的全表才返回 → 单次调用超时 → `CheckFailed` → 所有回档被拒(方向安全,但闸的"通过"分支不可用)。若步 7 的 `EXPLAIN` 选了 PRIMARY:在 `FROM guild_asset_op o` 后加 `USE INDEX (idx_guild_asset_op_0, idx_guild_asset_op_2)`(MySQL 与 TiDB 都支持该写法;给两个候选,仍由优化器二选一),重跑步 7,并在偏差 2 补记"已加索引提示"。不预先加:没有 EXPLAIN 证据之前加提示是未经测量的优化(AGENTS §11.3)。
@@ -600,7 +600,7 @@ GuildCheckBudgetSeconds int64 `json:",default=120"`    // 只罩检查阶段
 | 写后复查发现新分歧 / 复查失败 | `increase(…{result=~"post_write_.*"}[10m]) > 0` | `[Rollback][GuildDivergence] post-write` | **紧急** |
 | 回档因 guild 不可达被拒 | `increase(…{result=~"unavailable|budget"}[10m]) > 0` | `guild check unavailable` | 警告 |
 | 回档因保留期不可证明被拒 | `increase(…{result="retention"}[10m]) > 0` | `[Rollback][GuildDivergence] unprovable rejected` | 通知 |
-| 有人带会话调内部 RPC(客户端探测) | —(见下) | `拒绝客户端调用内部方法` + `GuildInternal`(`session.go:104` 现成的 ERROR 行) | 警告 |
+| 有人带会话调内部 RPC(客户端探测) | —(见下) | `Rejecting client call to non-client method` + `GuildInternal`(`go/shared/roleidentity/session.go` 现成的 ERROR 行) | 警告 |
 
 - 上表前四行的 `increase > 0` 依赖 §7.9.1 的启动预置,否则第一次不响。
 - 第五行**只用日志关键字**。前稿引用的"grpcstats 上的 PermissionDenied 计数"不存在:`go/shared/grpcstats/collector.go:1-13、31-38` 只统计每方法的次数 / 字节 / 延迟并周期性打日志,没有 gRPC code 维度,也不出 Prometheus 指标。go-zero 自带的 `rpc_server_requests_code_total{method,code}`(guild 已配 Prometheus,`guild.yaml:133-136`)可作补充,指标名**未能确认**(未读 go-zero 的 prometheus 拦截器),落码时核对后再写表达式。

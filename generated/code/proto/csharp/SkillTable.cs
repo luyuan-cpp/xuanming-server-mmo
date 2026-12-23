@@ -27,7 +27,7 @@ public static partial class SkillTableReflection {
           "dWUYAiABKAQiWQoWU2tpbGxyZXF1aXJlZF9yZXNvdXJjZRIeChZyZXF1aXJl",
           "ZF9yZXNvdXJjZV90eXBlGAEgASgNEh8KF3JlcXVpcmVkX3Jlc291cmNlX3Zh",
           "bHVlGAIgASgNIkoKElNraWxsY29zdF9yZXNvdXJjZRIYChBjb3N0X3Jlc291",
-          "cmNlX2lkGAEgASgNEhoKEmNvc3RfcmVzb3VyY2VfY29zdBgCIAEoDSLMCwoK",
+          "cmNlX2lkGAEgASgNEhoKEmNvc3RfcmVzb3VyY2VfY29zdBgCIAEoDSL/CwoK",
           "U2tpbGxUYWJsZRIKCgJpZBgBIAEoDRISCgpza2lsbF90eXBlGAIgAygNEhYK",
           "DnRhcmdldGluZ19tb2RlGAMgAygNEhYKDnJlcXVpcmVfdGFyZ2V0GAQgASgN",
           "EhUKDXRhcmdldF9zdGF0dXMYBSABKA0SEgoKY2FzdF9wb2ludBgGIAEoARIV",
@@ -57,20 +57,21 @@ public static partial class SkillTableReflection {
           "ASgNEhEKCXNlYXNvbl9pZBg6IAEoDRIRCglzY3JvbGxfaWQYOyABKA0SEwoL",
           "cmFyaXR5X3RpZXIYPCABKA0SHwoXc2Vjb25kYXJ5X3RhcmdldF9wb2xpY3kY",
           "PSABKA0SFwoPZXhjbHVzaXZlX2dyb3VwGD4gASgNEhkKEWJhbl9wb29sX2Nh",
-          "dGVnb3J5GD8gASgNEhcKD2Nsb25lX3Bvb2xfbWFzaxhAIAEoDRIqCg1yZXF1",
-          "aXJlZF9pdGVtGBUgAygLMhMuU2tpbGxyZXF1aXJlZF9pdGVtEjIKEXJlcXVp",
-          "cmVkX3Jlc291cmNlGBYgAygLMhcuU2tpbGxyZXF1aXJlZF9yZXNvdXJjZRIq",
-          "Cg1jb3N0X3Jlc291cmNlGBcgAygLMhMuU2tpbGxjb3N0X3Jlc291cmNlIisK",
-          "DlNraWxsVGFibGVEYXRhEhkKBGRhdGEYASADKAsyCy5Ta2lsbFRhYmxlQjwK",
-          "DmNvbS5nYW1lLnRhYmxlQhRTa2lsbFRhYmxlT3V0ZXJDbGFzc1ABWhJnZW5l",
-          "cmF0ZWQvcGIvdGFibGViBnByb3RvMw=="));
+          "dGVnb3J5GD8gASgNEhcKD2Nsb25lX3Bvb2xfbWFzaxhAIAEoDRIWCg5wdnBf",
+          "ZGFtYWdlX3BjdBhBIAEoDRIZChFwZXRfcHZwX3ZhbHVlX3BjdBhCIAEoDRIq",
+          "Cg1yZXF1aXJlZF9pdGVtGBUgAygLMhMuU2tpbGxyZXF1aXJlZF9pdGVtEjIK",
+          "EXJlcXVpcmVkX3Jlc291cmNlGBYgAygLMhcuU2tpbGxyZXF1aXJlZF9yZXNv",
+          "dXJjZRIqCg1jb3N0X3Jlc291cmNlGBcgAygLMhMuU2tpbGxjb3N0X3Jlc291",
+          "cmNlIisKDlNraWxsVGFibGVEYXRhEhkKBGRhdGEYASADKAsyCy5Ta2lsbFRh",
+          "YmxlQjwKDmNvbS5nYW1lLnRhYmxlQhRTa2lsbFRhYmxlT3V0ZXJDbGFzc1AB",
+          "WhJnZW5lcmF0ZWQvcGIvdGFibGViBnByb3RvMw=="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
           new pbr::GeneratedClrTypeInfo(typeof(global::Skillrequired_item), global::Skillrequired_item.Parser, new[]{ "RequiredItemType", "RequiredItemValue" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::Skillrequired_resource), global::Skillrequired_resource.Parser, new[]{ "RequiredResourceType", "RequiredResourceValue" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::Skillcost_resource), global::Skillcost_resource.Parser, new[]{ "CostResourceId", "CostResourceCost" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::SkillTable), global::SkillTable.Parser, new[]{ "Id", "SkillType", "TargetingMode", "RequireTarget", "TargetStatus", "CastPoint", "RecoveryTime", "Immediate", "Effect", "ChannelThink", "ChannelFinish", "ThinkInterval", "ChannelTime", "Range", "MaxRange", "MinRange", "SelfStatus", "RequiredStatus", "CooldownId", "Damage", "DamageType", "AttackMultiplier", "ClassId", "Name", "Description", "IconKey", "UnlockLevel", "MaxRank", "TargetTeam", "MaxTargets", "ManaPercent", "CooldownRounds", "HealMultiplier", "HealPerLevel", "ExecuteHealThreshold", "ExecuteHealBonus", "RestoreManaPercent", "DispelCount", "Initiative", "PassiveStat", "PassivePercent", "BuffPercent", "BattleModel", "CasterMask", "AbilityKind", "PetMaxTargets", "InitEffect", "PrototypeCode", "MaxBattleUses", "HealthCostMode", "ActionTags", "AllowDeadTarget", "ForbidCopy", "SeasonId", "ScrollId", "RarityTier", "SecondaryTargetPolicy", "ExclusiveGroup", "BanPoolCategory", "ClonePoolMask", "RequiredItem", "RequiredResource", "CostResource" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::SkillTable), global::SkillTable.Parser, new[]{ "Id", "SkillType", "TargetingMode", "RequireTarget", "TargetStatus", "CastPoint", "RecoveryTime", "Immediate", "Effect", "ChannelThink", "ChannelFinish", "ThinkInterval", "ChannelTime", "Range", "MaxRange", "MinRange", "SelfStatus", "RequiredStatus", "CooldownId", "Damage", "DamageType", "AttackMultiplier", "ClassId", "Name", "Description", "IconKey", "UnlockLevel", "MaxRank", "TargetTeam", "MaxTargets", "ManaPercent", "CooldownRounds", "HealMultiplier", "HealPerLevel", "ExecuteHealThreshold", "ExecuteHealBonus", "RestoreManaPercent", "DispelCount", "Initiative", "PassiveStat", "PassivePercent", "BuffPercent", "BattleModel", "CasterMask", "AbilityKind", "PetMaxTargets", "InitEffect", "PrototypeCode", "MaxBattleUses", "HealthCostMode", "ActionTags", "AllowDeadTarget", "ForbidCopy", "SeasonId", "ScrollId", "RarityTier", "SecondaryTargetPolicy", "ExclusiveGroup", "BanPoolCategory", "ClonePoolMask", "PvpDamagePct", "PetPvpValuePct", "RequiredItem", "RequiredResource", "CostResource" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::SkillTableData), global::SkillTableData.Parser, new[]{ "Data" }, null, null, null, null)
         }));
   }
@@ -878,6 +879,8 @@ public sealed partial class SkillTable : pb::IMessage<SkillTable>
     exclusiveGroup_ = other.exclusiveGroup_;
     banPoolCategory_ = other.banPoolCategory_;
     clonePoolMask_ = other.clonePoolMask_;
+    pvpDamagePct_ = other.pvpDamagePct_;
+    petPvpValuePct_ = other.petPvpValuePct_;
     requiredItem_ = other.requiredItem_.Clone();
     requiredResource_ = other.requiredResource_.Clone();
     costResource_ = other.costResource_.Clone();
@@ -1606,6 +1609,30 @@ public sealed partial class SkillTable : pb::IMessage<SkillTable>
     }
   }
 
+  /// <summary>Field number for the "pvp_damage_pct" field.</summary>
+  public const int PvpDamagePctFieldNumber = 65;
+  private uint pvpDamagePct_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public uint PvpDamagePct {
+    get { return pvpDamagePct_; }
+    set {
+      pvpDamagePct_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "pet_pvp_value_pct" field.</summary>
+  public const int PetPvpValuePctFieldNumber = 66;
+  private uint petPvpValuePct_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public uint PetPvpValuePct {
+    get { return petPvpValuePct_; }
+    set {
+      petPvpValuePct_ = value;
+    }
+  }
+
   /// <summary>Field number for the "required_item" field.</summary>
   public const int RequiredItemFieldNumber = 21;
   private static readonly pb::FieldCodec<global::Skillrequired_item> _repeated_requiredItem_codec
@@ -1714,6 +1741,8 @@ public sealed partial class SkillTable : pb::IMessage<SkillTable>
     if (ExclusiveGroup != other.ExclusiveGroup) return false;
     if (BanPoolCategory != other.BanPoolCategory) return false;
     if (ClonePoolMask != other.ClonePoolMask) return false;
+    if (PvpDamagePct != other.PvpDamagePct) return false;
+    if (PetPvpValuePct != other.PetPvpValuePct) return false;
     if(!requiredItem_.Equals(other.requiredItem_)) return false;
     if(!requiredResource_.Equals(other.requiredResource_)) return false;
     if(!costResource_.Equals(other.costResource_)) return false;
@@ -1784,6 +1813,8 @@ public sealed partial class SkillTable : pb::IMessage<SkillTable>
     if (ExclusiveGroup != 0) hash ^= ExclusiveGroup.GetHashCode();
     if (BanPoolCategory != 0) hash ^= BanPoolCategory.GetHashCode();
     if (ClonePoolMask != 0) hash ^= ClonePoolMask.GetHashCode();
+    if (PvpDamagePct != 0) hash ^= PvpDamagePct.GetHashCode();
+    if (PetPvpValuePct != 0) hash ^= PetPvpValuePct.GetHashCode();
     hash ^= requiredItem_.GetHashCode();
     hash ^= requiredResource_.GetHashCode();
     hash ^= costResource_.GetHashCode();
@@ -2036,6 +2067,14 @@ public sealed partial class SkillTable : pb::IMessage<SkillTable>
       output.WriteRawTag(128, 4);
       output.WriteUInt32(ClonePoolMask);
     }
+    if (PvpDamagePct != 0) {
+      output.WriteRawTag(136, 4);
+      output.WriteUInt32(PvpDamagePct);
+    }
+    if (PetPvpValuePct != 0) {
+      output.WriteRawTag(144, 4);
+      output.WriteUInt32(PetPvpValuePct);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -2277,6 +2316,14 @@ public sealed partial class SkillTable : pb::IMessage<SkillTable>
       output.WriteRawTag(128, 4);
       output.WriteUInt32(ClonePoolMask);
     }
+    if (PvpDamagePct != 0) {
+      output.WriteRawTag(136, 4);
+      output.WriteUInt32(PvpDamagePct);
+    }
+    if (PetPvpValuePct != 0) {
+      output.WriteRawTag(144, 4);
+      output.WriteUInt32(PetPvpValuePct);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -2458,6 +2505,12 @@ public sealed partial class SkillTable : pb::IMessage<SkillTable>
     }
     if (ClonePoolMask != 0) {
       size += 2 + pb::CodedOutputStream.ComputeUInt32Size(ClonePoolMask);
+    }
+    if (PvpDamagePct != 0) {
+      size += 2 + pb::CodedOutputStream.ComputeUInt32Size(PvpDamagePct);
+    }
+    if (PetPvpValuePct != 0) {
+      size += 2 + pb::CodedOutputStream.ComputeUInt32Size(PetPvpValuePct);
     }
     size += requiredItem_.CalculateSize(_repeated_requiredItem_codec);
     size += requiredResource_.CalculateSize(_repeated_requiredResource_codec);
@@ -2645,6 +2698,12 @@ public sealed partial class SkillTable : pb::IMessage<SkillTable>
     }
     if (other.ClonePoolMask != 0) {
       ClonePoolMask = other.ClonePoolMask;
+    }
+    if (other.PvpDamagePct != 0) {
+      PvpDamagePct = other.PvpDamagePct;
+    }
+    if (other.PetPvpValuePct != 0) {
+      PetPvpValuePct = other.PetPvpValuePct;
     }
     requiredItem_.Add(other.requiredItem_);
     requiredResource_.Add(other.requiredResource_);
@@ -2924,6 +2983,14 @@ public sealed partial class SkillTable : pb::IMessage<SkillTable>
           ClonePoolMask = input.ReadUInt32();
           break;
         }
+        case 520: {
+          PvpDamagePct = input.ReadUInt32();
+          break;
+        }
+        case 528: {
+          PetPvpValuePct = input.ReadUInt32();
+          break;
+        }
       }
     }
   #endif
@@ -3197,6 +3264,14 @@ public sealed partial class SkillTable : pb::IMessage<SkillTable>
         }
         case 512: {
           ClonePoolMask = input.ReadUInt32();
+          break;
+        }
+        case 520: {
+          PvpDamagePct = input.ReadUInt32();
+          break;
+        }
+        case 528: {
+          PetPvpValuePct = input.ReadUInt32();
           break;
         }
       }

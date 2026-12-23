@@ -20,9 +20,10 @@ import (
 // SchemaMigrationsTable 是版本台账表名,与 go/db 相同。
 const SchemaMigrationsTable = "schema_migrations"
 
-// writerGateTables 是每个逻辑库自带的写者闸门表(shared/authoritysql.EnsureCatalogSchema 建,本 module 不许 import shared)。
+// sharedTables 是 shared 往每个逻辑库里建的表(本 module 不许 import shared,只能把表名抄在这里):
+// 写者闸门表由 authoritysql.EnsureCatalogSchema 建,角色护栏副本由 rolefence.EnsureSchema 建。
 // 它们不在服务的 proto 表清单里,不算多余表。
-var writerGateTables = map[string]bool{
+var sharedTables = map[string]bool{
 	"route_meta":                     true,
 	"writer_registry":                true,
 	"writer_slot":                    true,
@@ -31,6 +32,7 @@ var writerGateTables = map[string]bool{
 	"sql_writer_freeze_ticket":       true,
 	"sql_writer_maintenance_receipt": true,
 	"db_move_sentinel":               true, // 搬库的哨兵表,和闸门表一起建
+	"role_fence":                     true, // rolefence.TableName
 }
 
 // BaselineVersion 是「按表清单建全套表」这条迁移的固定版本号,与 go/db 相同。
@@ -83,7 +85,12 @@ type tableSpec struct {
 	columns    []columnSpec
 	primaryKey []string
 	indexes    []string // 普通索引名(proto2mysql 命名为 idx_<表名>_<序号>)
-	uniqueKey  string   // 唯一键名(uk_<表名>);没有则为空
+	uniqueKey  string   // 唯一键名(uk_<表名>);没有则为空。proto2mysql 一张表至多生成一条唯一键
+	// uniqueKeyColumns 是唯一键的列:setHashPartitions 判「唯一键含不含分区列」、漂移检查比对库里的列都用它。
+	uniqueKeyColumns []string
+	// indexColumns 是每条普通索引的列,按声明顺序,键为索引名。索引名只是序号,漂移检查除了比名字还要比列
+	// (FindingIndexColumnsMismatch)。
+	indexColumns map[string][]string
 	// nonclusteredPK 表示 proto 声明了 OptionTiDBNonclusteredPK。不声明就是聚簇(TiDB 的默认,本仓的表一律聚簇)。
 	nonclusteredPK bool
 	// partition 是 TiDB 上的哈希分区,由 setHashPartitions 填;零值表示不分区。
@@ -199,7 +206,7 @@ func buildTable(msg proto.Message) (tableSpec, error) {
 		}
 		spec.columns = append(spec.columns, columnSpec{name: col, definition: def})
 	}
-	spec.primaryKey, spec.indexes, spec.uniqueKey = parseKeys(lines)
+	spec.primaryKey, spec.indexes, spec.indexColumns, spec.uniqueKey, spec.uniqueKeyColumns = parseKeys(lines)
 	spec.nonclusteredPK = strings.Contains(ddl, tidbNonclusteredAnnotation)
 
 	if len(spec.primaryKey) == 0 {
@@ -219,7 +226,11 @@ func buildTable(msg proto.Message) (tableSpec, error) {
 }
 
 // setHashPartitions 把 Options.HashPartitions 并进建表语句。子句写成 TiDB 的可执行注释,MySQL 当普通注释跳过,
-// 所以建表之前不用先认出是哪一种库。声明写错(表不在清单里、分区列不在主键里、表带唯一键)在碰库之前就报。
+// 所以建表之前不用先认出是哪一种库。声明写错(表不在清单里、分区列不在主键里、唯一键不含分区列)在碰库之前就报。
+//
+// 主键和唯一键都得含分区列,是 TiDB 的硬约束:唯一性靠索引判,分区表的索引是每个分区各一棵(本地索引),
+// 键里没有分区列的话,同一个键值可以落进两个分区而互不相见。全局索引能绕开,但聚簇主键不能是全局的,本仓也不用它。
+// 2026-12-18 之前这里直接拒绝带唯一键的表,那是比 TiDB 更严的规矩,资产指令表(唯一键以 player_id 打头)因此分不了区。
 func (s *schema) setHashPartitions(partitions map[string]HashPartition) error {
 	applied := 0
 	for i := range s.tables {
@@ -228,9 +239,13 @@ func (s *schema) setHashPartitions(partitions map[string]HashPartition) error {
 		if !ok {
 			continue
 		}
-		if p.Count < 2 || t.uniqueKey != "" || !slices.Contains(t.primaryKey, p.Column) {
-			return fmt.Errorf("schemamigrate: table %s cannot be hash-partitioned by %q into %d: the column must be part of PRIMARY KEY (%s), the table must not have a unique key (found %q) and at least 2 partitions are required",
-				t.name, p.Column, p.Count, strings.Join(t.primaryKey, ","), t.uniqueKey)
+		if p.Count < 2 || !slices.Contains(t.primaryKey, p.Column) {
+			return fmt.Errorf("schemamigrate: table %s cannot be hash-partitioned by %q into %d: the column must be part of PRIMARY KEY (%s) and at least 2 partitions are required",
+				t.name, p.Column, p.Count, strings.Join(t.primaryKey, ","))
+		}
+		if t.uniqueKey != "" && !slices.Contains(t.uniqueKeyColumns, p.Column) {
+			return fmt.Errorf("schemamigrate: table %s cannot be hash-partitioned by %q: unique key %s (%s) does not contain the partitioning column, so it could not stay unique across partitions",
+				t.name, p.Column, t.uniqueKey, strings.Join(t.uniqueKeyColumns, ","))
 		}
 		t.partition = p
 		t.createSQL += fmt.Sprintf(" /*T! PARTITION BY HASH(%s) PARTITIONS %d */", quoteIdent(p.Column), p.Count)
@@ -301,8 +316,9 @@ func columnDefinition(lines []string, column string) (string, bool) {
 	return "", false
 }
 
-// parseKeys 从建表语句里解出主键列、普通索引名与唯一键名。
-func parseKeys(lines []string) (primaryKey []string, indexes []string, uniqueKey string) {
+// parseKeys 从建表语句里解出主键列、普通索引名与各自的列、唯一键名与唯一键的列。
+func parseKeys(lines []string) (primaryKey []string, indexes []string, indexColumns map[string][]string, uniqueKey string, uniqueKeyColumns []string) {
+	indexColumns = map[string][]string{}
 	for _, line := range lines {
 		switch {
 		case strings.HasPrefix(line, "  PRIMARY KEY ("):
@@ -311,16 +327,28 @@ func parseKeys(lines []string) (primaryKey []string, indexes []string, uniqueKey
 				primaryKey = append(primaryKey, m[1])
 			}
 		case strings.HasPrefix(line, "  INDEX `"):
-			if m := backtickNameRe.FindStringSubmatch(line); m != nil {
-				indexes = append(indexes, m[1])
+			// 形如 "  INDEX `idx_t_0` (`a`,`b`(191)),":第一个反引号名是索引名,其余是列。
+			var name string
+			for i, m := range backtickNameRe.FindAllStringSubmatch(line, -1) {
+				if i == 0 {
+					name = m[1]
+					indexes = append(indexes, name)
+					continue
+				}
+				indexColumns[name] = append(indexColumns[name], m[1])
 			}
 		case strings.HasPrefix(line, "  UNIQUE KEY `"):
-			if m := backtickNameRe.FindStringSubmatch(line); m != nil {
-				uniqueKey = m[1]
+			// 形如 "  UNIQUE KEY `uk_t` (`a`,`b`(191)),":第一个反引号名是键名,其余是列(前缀长度不带反引号)。
+			for i, m := range backtickNameRe.FindAllStringSubmatch(line, -1) {
+				if i == 0 {
+					uniqueKey = m[1]
+					continue
+				}
+				uniqueKeyColumns = append(uniqueKeyColumns, m[1])
 			}
 		}
 	}
-	return primaryKey, indexes, uniqueKey
+	return primaryKey, indexes, indexColumns, uniqueKey, uniqueKeyColumns
 }
 
 // baseline 生成 version=1 的建表基线:全部是 CREATE TABLE IF NOT EXISTS,对已存在的表是幂等的。
@@ -362,6 +390,22 @@ type driftResult struct {
 func (r *driftResult) record(f Finding, format string, args ...any) {
 	f.Message = fmt.Sprintf(format, args...)
 	r.findings = append(r.findings, f)
+}
+
+// recordIndexColumnsMismatch 在库里这条索引(或唯一键)的列与 proto 声明的不一样时记一项;列名不分大小写,次序要一致。
+//
+// 索引名只是序号(idx_<表名>_<序号>),唯一键名只跟表名走:proto 里把一条索引原位换掉,或者删掉排在前面的一条,
+// 没重建的库里同名的那条还是旧的列。只比名字的话这种库照常通过检查,读它的语句却用不上索引,该删的索引也还留着
+// (2026-12-21,好友申请表与交易合同表原位换索引时查出)。
+func (r *driftResult) recordIndexColumnsMismatch(table, index string, liveColumns, declared []string) {
+	if slices.EqualFunc(liveColumns, declared, strings.EqualFold) {
+		return
+	}
+	r.record(Finding{Kind: FindingIndexColumnsMismatch, Table: table, Index: index},
+		"index columns mismatch: table %s index %s is on (%s) in the database, proto declares (%s); "+
+			"index names only carry a position, so editing the index list leaves the old index in place under the same name; "+
+			"drop and recreate the index, or the table",
+		table, index, strings.Join(liveColumns, ","), strings.Join(declared, ","))
 }
 
 // drift 比对真实库结构与 proto 期望,产出可执行语句与报告项。
@@ -439,23 +483,29 @@ func (s *schema) drift(live liveSchema, o driftOptions) driftResult {
 				t.name, lt.partitionLayout, want)
 		}
 		for _, idx := range t.indexes {
-			if _, ok := lt.indexes[idx]; !ok {
+			liveColumns, ok := lt.indexes[idx]
+			if !ok {
 				res.record(Finding{Kind: FindingMissingIndex, Table: t.name, Index: idx},
 					"missing index (not created automatically): table %s lacks index %s declared in proto", t.name, idx)
+				continue
 			}
+			res.recordIndexColumnsMismatch(t.name, idx, liveColumns, t.indexColumns[idx])
 		}
 		if t.uniqueKey != "" {
-			if _, ok := lt.indexes[t.uniqueKey]; !ok {
+			liveColumns, ok := lt.indexes[t.uniqueKey]
+			if !ok {
 				res.record(Finding{Kind: FindingMissingUniqueKey, Table: t.name, Index: t.uniqueKey},
 					"missing unique key: table %s lacks unique key %s declared in proto; "+
 						"deduplication no longer holds, create it manually (deduplicate rows first if any are duplicated)",
 					t.name, t.uniqueKey)
+			} else {
+				res.recordIndexColumnsMismatch(t.name, t.uniqueKey, liveColumns, t.uniqueKeyColumns)
 			}
 		}
 	}
 
 	for _, name := range live.tableNames() {
-		if name == SchemaMigrationsTable || writerGateTables[name] {
+		if name == SchemaMigrationsTable || sharedTables[name] {
 			continue
 		}
 		if _, ok := declared[name]; !ok {
@@ -486,7 +536,8 @@ type liveTable struct {
 	columns     map[string]string // 列名 → COLUMN_TYPE(含长度与 unsigned)
 	columnOrder []string          // 按 ORDINAL_POSITION
 	primaryKey  []string          // 按 SEQ_IN_INDEX
-	indexes     map[string]struct{}
+	// indexes 是索引名(含 PRIMARY 与唯一键)→ 列,按 SEQ_IN_INDEX;函数索引的那一列没有列名,记成空串。
+	indexes map[string][]string
 	// primaryKeyLayout 是 TiDB 的 TIDB_PK_TYPE(CLUSTERED / NONCLUSTERED)。MySQL 没有这个概念,留空,漂移检查不比。
 	primaryKeyLayout string
 	// partitionLayout 是 TiDB 上的分区方式(notPartitioned 或 partitionLayoutOf 的结果)。MySQL 上不分区,留空,漂移检查不比。
@@ -500,7 +551,7 @@ type liveSchema map[string]*liveTable
 func (l liveSchema) addColumn(table, column, columnType string) {
 	t, ok := l[table]
 	if !ok {
-		t = &liveTable{columns: map[string]string{}, indexes: map[string]struct{}{}}
+		t = &liveTable{columns: map[string]string{}, indexes: map[string][]string{}}
 		l[table] = t
 	}
 	if _, dup := t.columns[column]; !dup {
@@ -515,7 +566,7 @@ func (l liveSchema) addIndexColumn(table, index, column string) {
 	if !ok {
 		return
 	}
-	t.indexes[index] = struct{}{}
+	t.indexes[index] = append(t.indexes[index], column)
 	if index == "PRIMARY" && column != "" {
 		t.primaryKey = append(t.primaryKey, column)
 	}

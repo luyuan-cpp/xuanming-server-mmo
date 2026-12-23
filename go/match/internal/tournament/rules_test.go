@@ -1,9 +1,12 @@
 package tournament
 
 import (
+	"sort"
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
 	battlepb "proto/battle"
 	matchpb "proto/match"
 	tablepb "shared/generated/pb/table"
@@ -54,18 +57,37 @@ func TestKnockoutBracketSizeAndSeeding(t *testing.T) {
 	require.Equal(t, uint32(2), RankForEliminatedRound(2, 1))
 }
 
-func TestSortStandingsAndDrawTieBreaker(t *testing.T) {
-	entries := []StandingEntry{
-		{SquadID: 30, QualifierPoints: 9, QualifierWins: 3, QualifierDraws: 0, RegisteredMs: 200},
-		{SquadID: 10, QualifierPoints: 9, QualifierWins: 3, QualifierDraws: 0, RegisteredMs: 100},
-		{SquadID: 20, QualifierPoints: 10, QualifierWins: 3, QualifierDraws: 1, RegisteredMs: 300},
-		{SquadID: 40, QualifierPoints: 9, QualifierWins: 2, QualifierDraws: 3, RegisteredMs: 50},
+// standingsCase 是一支队的海选战绩,standingsOrder 用。
+type standingsCase struct {
+	squadID             uint64
+	points, wins, draws uint32
+	registeredMs        uint64
+}
+
+// standingsOrder 按 StandingsKey 升序、同键按战队 ID 升序排(积分榜翻页、排对阵树、定名次顺着索引读的就是这个顺序),回战队 ID。
+func standingsOrder(registrationStartMs uint64, squads ...standingsCase) []uint64 {
+	sort.Slice(squads, func(i, j int) bool {
+		ki := StandingsKey(squads[i].points, squads[i].wins, squads[i].draws, squads[i].registeredMs, registrationStartMs)
+		kj := StandingsKey(squads[j].points, squads[j].wins, squads[j].draws, squads[j].registeredMs, registrationStartMs)
+		if ki != kj {
+			return ki < kj
+		}
+		return squads[i].squadID < squads[j].squadID
+	})
+	ids := make([]uint64, len(squads))
+	for i, sq := range squads {
+		ids[i] = sq.squadID
 	}
-	SortStandings(entries)
-	require.Equal(t, uint64(20), entries[0].SquadID)
-	require.Equal(t, uint64(10), entries[1].SquadID)
-	require.Equal(t, uint64(30), entries[2].SquadID)
-	require.Equal(t, uint64(40), entries[3].SquadID)
+	return ids
+}
+
+func TestStandingsOrderAndDrawTieBreaker(t *testing.T) {
+	require.Equal(t, []uint64{20, 10, 30, 40}, standingsOrder(0,
+		standingsCase{squadID: 30, points: 9, wins: 3, draws: 0, registeredMs: 200},
+		standingsCase{squadID: 10, points: 9, wins: 3, draws: 0, registeredMs: 100},
+		standingsCase{squadID: 20, points: 10, wins: 3, draws: 1, registeredMs: 300},
+		standingsCase{squadID: 40, points: 9, wins: 2, draws: 3, registeredMs: 50},
+	))
 
 	// 存活人数多胜
 	require.Equal(t, 1, ResolveKnockoutDrawWinner(
@@ -262,6 +284,18 @@ func TestRewardMailTextIsTableTokenAndBuildRejectsEmptyText(t *testing.T) {
 	require.ErrorContains(t, err, "must not be empty")
 }
 
+// 奖励档位视图只下发档位 ID、码和数值,档位说明由客户端按 tier_id 查 TournamentReward 表(本地化设计第八节)。
+// 兜底目录的表行带着中文,视图里出现一个汉字,就是又有人把表里的文字抄进了应答。
+func TestRewardTierViewsCarryNoDisplayText(t *testing.T) {
+	views := DefaultFallback().RewardTierViews()
+	require.NotEmpty(t, views)
+	for _, view := range views {
+		raw, err := protojson.Marshal(view)
+		require.NoError(t, err)
+		require.NotRegexp(t, `\p{Han}`, string(raw), "tier %d", view.GetTierId())
+	}
+}
+
 // 不足 2 队不办淘汰赛:孤队没有名次,只按完赛场次拿参与保底,不能拿冠军档(策划 V1 2.2「M < 2」)。
 func TestFinalRankWithoutKnockout(t *testing.T) {
 	require.Equal(t, uint32(0), FinalRankWithoutKnockout(0, 1), "全季只有 1 支队:不排名次")
@@ -274,4 +308,81 @@ func TestFinalRankWithoutKnockout(t *testing.T) {
 	require.NotNil(t, floor)
 	require.Equal(t, uint32(matchpb.TournamentRewardTierKind_TOURNAMENT_REWARD_TIER_PARTICIPANT), floor.GetTierKind(),
 		"孤队完赛达标:只拿参与保底")
+}
+
+// 名次序键的每一级:积分 → 胜场 → 平局 → 报名早晚 → 战队 ID。积分超过 255 按 255 算(配置加载已挡住),报名时刻早于报名开始按 0 算。
+func TestStandingsKeyOrder(t *testing.T) {
+	const regStart = uint64(1_800_000_000_000)
+	require.Equal(t, []uint64{8, 1, 6, 3, 9, 4, 7, 2, 5}, standingsOrder(regStart,
+		standingsCase{squadID: 9, points: 9, wins: 3, draws: 0, registeredMs: regStart + 5_000},
+		standingsCase{squadID: 3, points: 9, wins: 3, draws: 0, registeredMs: regStart + 5_000},
+		standingsCase{squadID: 7, points: 9, wins: 2, draws: 3, registeredMs: regStart + 1},
+		standingsCase{squadID: 1, points: 10, wins: 3, draws: 1, registeredMs: regStart + 900_000},
+		standingsCase{squadID: 4, points: 9, wins: 2, draws: 3, registeredMs: regStart},
+		standingsCase{squadID: 5, points: 0, wins: 0, draws: 0, registeredMs: regStart + 42*86_400_000},
+		standingsCase{squadID: 2, points: 0, wins: 0, draws: 0, registeredMs: regStart - 1},
+		standingsCase{squadID: 8, points: 300, wins: 0, draws: 0, registeredMs: regStart + 2},
+		standingsCase{squadID: 6, points: 9, wins: 3, draws: 0, registeredMs: regStart + 4_999},
+	))
+}
+
+// 竞猜榜键升序(同键按玩家 ID)必须等于:积分降序 → 命中场次降序 → 最后一次命中早的在前 → 玩家 ID 升序。
+func TestPredictionBoardKeyOrdersTheBoard(t *testing.T) {
+	const regStart = uint64(1_800_000_000_000)
+	type predictor struct {
+		playerID     uint64
+		points, hits uint32
+		lastHitMs    uint64
+	}
+	list := []predictor{
+		{playerID: 5, points: 6, hits: 2, lastHitMs: regStart + 9_000},
+		{playerID: 2, points: 6, hits: 2, lastHitMs: regStart + 9_000},
+		{playerID: 9, points: 6, hits: 3, lastHitMs: regStart + 20_000},
+		{playerID: 1, points: 0, hits: 0},
+		{playerID: 7, points: 7, hits: 1, lastHitMs: regStart + 50_000},
+		{playerID: 3, points: 6, hits: 2, lastHitMs: regStart + 8_000},
+		{playerID: 4, points: 0, hits: 0},
+	}
+	want := append([]predictor(nil), list...)
+	sort.Slice(want, func(i, j int) bool {
+		a, b := want[i], want[j]
+		if a.points != b.points {
+			return a.points > b.points
+		}
+		if a.hits != b.hits {
+			return a.hits > b.hits
+		}
+		if a.lastHitMs != b.lastHitMs {
+			return a.lastHitMs < b.lastHitMs
+		}
+		return a.playerID < b.playerID
+	})
+	got := append([]predictor(nil), list...)
+	sort.Slice(got, func(i, j int) bool {
+		ki := PredictionBoardKey(got[i].points, got[i].hits, got[i].lastHitMs, regStart)
+		kj := PredictionBoardKey(got[j].points, got[j].hits, got[j].lastHitMs, regStart)
+		if ki != kj {
+			return ki < kj
+		}
+		return got[i].playerID < got[j].playerID
+	})
+	for i := range want {
+		require.Equal(t, want[i].playerID, got[i].playerID, "第 %d 名", i+1)
+	}
+}
+
+// 海选打满场次的最高积分超过 255 时拒绝加载:名次序键里积分只占 8 位,超了会把不同战绩编成同一个键。
+func TestBuildRejectsQualifierPointsThatOverflowTheStandingsKey(t *testing.T) {
+	base := DefaultFallback()
+	rewards := make([]*tablepb.TournamentRewardTable, 0, len(base.rewardsByID))
+	for _, r := range base.rewardsByID {
+		rewards = append(rewards, r)
+	}
+	rule := proto.Clone(base.Rule()).(*tablepb.TournamentRuleTable)
+	rule.QualifierMaxMatches, rule.QualifierWinPoints = 85, 3
+	_, err := Build(rule, rewards)
+	require.NoError(t, err, "85 场 × 3 分 = 255 正好放得下")
+	rule.QualifierMaxMatches = 86
+	_, err = Build(rule, rewards)
+	require.Error(t, err, "86 场 × 3 分 = 258 放不下")
 }

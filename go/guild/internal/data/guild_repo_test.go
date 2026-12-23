@@ -154,7 +154,7 @@ func resetGuildSchemaViaMigrate(t *testing.T, ctx context.Context, db *sql.DB) {
 		_, err := db.ExecContext(ctx, "DROP TABLE IF EXISTS `"+table+"`")
 		require.NoError(t, err, table)
 	}
-	report, err := schemamigrate.Up(ctx, db, schemamigrate.Options{Database: dbName, Tables: Tables(), Logf: t.Logf})
+	report, err := schemamigrate.Up(ctx, db, schemamigrate.Options{Database: dbName, Tables: Tables(), HashPartitions: HashPartitions(), Logf: t.Logf})
 	require.NoError(t, err)
 	require.Empty(t, report.Manual, "新建库不应出现需人工项")
 }

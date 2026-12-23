@@ -375,7 +375,7 @@ A 的 `pkg/` 里有四件**文件头自陈「抽自 mmorpg」**,它们是 B 的�
    - 库名断言自带实现,不复用 `dbguard`:它是 go/db 的 internal 包,语义也是按 ZoneId 推导。
 4. **入口与执行时机**
    - 入口是服务自己二进制上的 `-migrate` flag,形状照 data_service,和服务同一个镜像。
-   - `-migrate` 调用 `go/schemamigrate`,退出码:0 成功(含「多余列」WARN);1 失败;3 锁忙;4 需人工(类型漂移、缺主键、表清单异常)。
+   - `-migrate` 调用 `go/schemamigrate`,退出码:0 成功(含「多余列」WARN);1 失败;3 锁忙;4 需人工(类型漂移、缺主键、表清单异常)。〔2026-12-18 补:需人工项还包括 TiDB 上主键布局、分区布局与声明不符;业务表有需人工项时迁移入口停在那一步,不再接着跑闸门表、护栏表和预切,见文末「D-14 修订(2026-12-18)」。〕
    - dev 档:启动期允许 `Schema.AutoMigrate=true`,有锁保护,多副本并发安全。〔2026-12-11 更正:已不成立。常驻进程一律不发 DDL,`Schema.AutoMigrate=true` 直接拒启;dev 档 ConfigMap 里同样是 false,表同样由 `<svc>-migrate` Job 建,只是 dev 默认不等 Job 完成(带 `-WaitReady` 才等,match 恒等)。〕
    - staging/prod 档:
      - 固定 `false`;
@@ -871,3 +871,127 @@ A 的 `pkg/` 里有四件**文件头自陈「抽自 mmorpg」**,它们是 B 的�
 5. 编译与单测交 Gemini,命令与「红了怎么办」见 `docs/PROGRESS.md` 同日条目。
 
 **Java 版**:Java 的 data、friend、guild、inbox、mail、match、rank、team、trade 九个模块仍在常驻启动时建表或同步表结构;收件箱还在启动时整表核对行分片。对齐 D-14 的待办记在 Java 仓 `PARITY.md` 同日两条与本仓 `docs/notes/todo_zh.md` 第 299 条。(同日更正:最初只列了 trade、guild、match。)
+
+## D-14 修订(2026-12-18)迁移入口:**业务表有需人工项就停在那一步;热表的哈希分区由服务声明、迁移时核;建表连接的单条语句限时 2 分钟**
+
+(12-11 到 12-18 分几次落码,合在这里写。`go/schemamigrate`、`go/shared/authoritysql` 与 match 的部分已在 main,CI「Go 全模块门禁」编译过、不连库的单测跑过;七个服务入口的改动 12-18 写完,**未编译**。)
+
+**问题**
+
+`-migrate` 建完业务表之后还要接着跑几步:闸门表(`authoritysql.EnsureCatalogSchema`)、护栏表(`rolefence.EnsureSchema`)、预切或表属性。`schemamigrate.Up` 发现需人工项(列类型漂移、主键布局不符、分区布局不符等)时不返回错误,只在报告里列出来,由调用方按 `ExitCode` 退 4。八个服务的入口原先不看报告就往下跑:
+
+- 后面的步骤在结构不对的库上报错,进程以 1 退出,日志最后一条是那一步的报错,真正的原因(「这张表的布局不对,要人工处理」)被盖住。
+- 后面的步骤有的会改库(设表属性、发 `SPLIT`),不该在布局不对时执行。
+
+退出码 1 和 4 在发布流程里都中断发布(第 4 条),区别是给人看的:4 是「去看报告、按手册处理」,1 是「迁移自己坏了」。
+
+**决定**
+
+1. **`schemamigrate.UpThen(ctx, db, opts, then)`**:先 `Up`;出错,或者报告里有需人工项,就原样返回,`then` 不执行;干净才执行 `then`。八个服务的迁移入口都把后续步骤放进 `then`:match(12-13),friend、guild、trade、player_inbox、mail、rank、payment(12-18)。各服务里不再有直接调 `schemamigrate.Up` 的非测试代码。单测 `TestUpThenStopsAtManualItems`。
+2. **热表的哈希分区由服务在 `Options.HashPartitions` 里声明**(表名 → 分区列与分区数)。proto2mysql 表达不了分区,所以不进 proto。建表时把 `/*T! PARTITION BY HASH(列) PARTITIONS n */` 接在建表语句后面,MySQL 当注释跳过。声明写错(表不在清单里、列不在主键里、表带唯一键、分区数小于 2)在碰库之前报错。
+3. **漂移检查多一项分区布局**:TiDB 上读 `information_schema.PARTITIONS`,和声明不符记 `FindingPartitionLayoutMismatch`,归入需人工项(退出码 4;常驻启动的 `Plan` 不干净,拒绝启动)。`CREATE TABLE IF NOT EXISTS` 不会给已有的表补分区,上线前的处理是删表重建。目前只有 match 声明了分区(九张表,见[逻辑库水平扩展](./horizontal-scale-logical-db.md) §8.7)。
+4. **建表连接的单条语句限时 2 分钟**(`go/shared/authoritysql/pool.go` 的 `ioTimeoutOf`):持迁移权限的连接池,socket 读写超时是 2 分钟,其余连接仍是 5 秒。64 个分区的建表、`SPLIT`、设表属性在 TiDB 上要等 Region 调度,5 秒不够。`-migrate` 整体仍然不限时(12-11 的决定不变);这里限的是单条语句等回包的时间,防的是连接断了却一直挂着。
+
+**否决的做法**
+
+- **改 `ExitCode`,让「有需人工项」排在「出错」前面**:问题不在退出码的先后,而在后续步骤已经对着结构不对的库执行过了。
+- **八个入口各写一遍「报告里有需人工项就返回」**:同一条规则抄八份,新服务照着旧入口抄时最容易漏。放进 `UpThen` 之后,入口里写不出「不看报告就往下跑」。
+- **go/db 的 `cmd/migrate` 也照改**:不改。它的退出码 4 是另一个契约,意思是「迁移成功、有漂移待看、部署继续」,不是「停下」。chat 的 `Migrate` 和 data_service 的建表走各自手写的 DDL,没有需人工项这个概念,也不涉及。
+
+**更正**:`docs/PROGRESS.md` 2026-12-11「预切窗口收尾复核」一条写过这六个入口「不改」,理由是 1 和 4 都中断发布、输出里先打印 `MANUAL` 再打印报错。那条作废,以本段为准:它没算上「后续步骤不该在布局不对的库上执行」这一条。
+
+**收件箱**:`player_inbox -migrate` 的预切(`inbox.PresplitTiDB`)也在 `then` 里,排在最后。按旧布局建的库停在 `primary key layout mismatch`、退出码 4,不会走到预切([收件箱手册](../ops/player-inbox-runbook.md) §12)。
+
+**Java 版**:迁移入口的同一条规则、匹配热表的分区与到期恢复的排期,记在 Java 仓 `PARITY.md` 2026-12-18 的条目。
+
+## D-14 补充(2026-12-18)缺 proto 声明的普通索引:走 `schemamigrate` 的八个服务一律拒启,`-migrate` 以 4 退出
+
+(当天落码,未编译、未跑 Go 测试;编译、单测与真库核对交 Gemini 与 CI,命令见 `docs/PROGRESS.md` 同日条目。)
+
+**问题**
+
+`schemamigrate` 对已存在的表只补列,不补建 proto 新声明的普通索引。它记一条 Warning(类别 `FindingMissingIndex`),这条 Warning 不进 `Report.Clean()`,也不进退出码。服务带着缺索引的表起来,依赖它的查询和后台扫描退化成整表或整片扫描,全程没有一条报错,只能从慢查询日志里看出来。
+
+friend、guild、mail、rank、trade、payment 六个服务早已把它升级成阻断。重读代码时发现另外两个没有跟上:
+
+- **player_inbox**:启动只按列核一条索引(`inbox.CheckAuthorityIndexes`,核 `(shard,player_id,state)`)。另外三条没人核:提醒补发的 `(shard,notify_due_ms)`、对账终结窗口的 `(shard,state,updated_ms)`、赠礼退款的 `(shard,next_attempt_ms)`。`-migrate` 缺索引照样以 0 退出。核到缺那一条时,报错让人先跑迁移,而迁移并不补建索引。
+- **match**:启动和迁移后核一份手写清单(`CheckCandidateIndexes`),只覆盖撮合与保留期清理的扫描。`proto/match/match_authority.proto` 里有 22 张表声明的索引不在清单上,例如结算重试的 `match_battle_settlement_source(dispatch_state,next_retry_ms,battle_id,player_id)`、占用的 `match_role_occupancy(owner_kind,owner_id,player_id)`,以及赛事、残局坊、战斗剧本各表。
+
+**规则(现行)**
+
+走 `schemamigrate` 的八个服务(friend、guild、mail、rank、trade、payment、player_inbox、match)口径相同:
+
+- 常驻启动的只读核对里,报告有缺普通索引项就拒启。
+- `-migrate` 本身没出错、也没有别的需人工项时,缺索引把退出码从 0 升成 4。迁移已经失败(1)或锁忙(3)时不改退出码。
+- 判断按报告项的结构化类别(`Report.MissingIndexes()`),不匹配告警文案。
+- 报错列出缺的是哪张表的哪条索引。补救是手工 `ALTER TABLE <表> ADD INDEX <索引名> (<列>)`,开发库也可以删库重建。报错不让人去跑 `-migrate`,因为它不补建索引。
+
+**改动**
+
+- `go/player_inbox/player_inbox.go`:新增 `missingIndexError`;`ensureSchema` 末尾和 `runMigration` 各接一处。单测 `TestMissingIndexIsBlocking`。
+- `go/match/internal/authority/schema.go`:新增 `missingIndexError`;`requireCurrentSchema` 末尾接一处,`Migrate` 把它记成需人工项。`TestAuthoritySchemaRequiresCleanPlan` 加一条用例。
+- 两个服务原有的按列核对(`CheckAuthorityIndexes`、`CheckCandidateIndexes`)照留:它们按列认索引,`schemamigrate` 按名字比对,索引名对、列不对的库只有前者认得出。 〔2026-12-22 更正:后半句只在 12-18 当时成立。12-21 起 `schemamigrate` 也比列(`FindingIndexColumnsMismatch`,进需人工项,见下一节「D-14 再补充(2026-12-21)」),索引名对、列不对的库它也认得出;这两处按列核对照留,只是多一道。〕
+
+**对现有环境的影响**
+
+表是在某条索引写进 proto 之前建的开发库,这两个服务现在会拒启,`-migrate` 以 4 退出。项目未上线,开发库按报错补索引或删库重建即可。全新的库不受影响:索引随 `CREATE TABLE` 一起建出。
+
+TiDB 上 player_inbox 有一处差别:`-migrate` 的预切(`inbox.PresplitTiDB`)按 proto 声明的索引名发 `SPLIT`,排在这条判断之前。流表、条目表缺索引时预切先失败,进程以 1 退出,日志是 `pre-split mmorpg_player_inbox.<表>`([收件箱手册](../ops/player-inbox-runbook.md) §12「不对的时候」第一条)。退款表不预切,缺索引时以 4 退出。两种退出码都中断发布。
+
+**没采用的做法**
+
+- **把缺索引在 `schemamigrate` 里直接归成需人工项**:八个服务就不用各接一处。没有这样做,因为 `UpThen` 遇到需人工项会停在建业务表那一步,闸门表和护栏表不再建,这会改变八个入口的行为和各自的单测;缺索引只影响性能,不该挡住后面几步。
+- **删掉两个服务的按列核对,只留按名字的**:不删,理由见「改动」第三条。
+- **缺索引只告警、靠慢查询告警发现**:否决。纯 AI 开发没有人盯慢查询日志,发布当场拦下才有人处理。
+
+**谁来跑、红了怎么办**
+
+- 单测随 CI「Go 全模块门禁」在每次推送后自动跑。红了把第一条失败的用例名和报错交回 Claude Code。
+- 真库核对交 Gemini,在本批代码提交之前跑一次。在 MySQL 开发库上执行 `ALTER TABLE player_inbox_gift_refund DROP INDEX idx_player_inbox_gift_refund_0`,再跑 `player_inbox -f etc/player_inbox.yaml -migrate`:应以 4 退出并点名这条索引,直接启动应拒启。match 同理,删掉 `match_role_occupancy` 上 `(owner_kind,owner_id,player_id)` 那条索引再跑 `match -f <配置> -migrate`。跑完把索引补回,或删库重建。
+- 部署时迁移 Job 以 4 退出:按报错补索引,重跑 Job。
+
+**Java 版**:Java 的收件箱与匹配模块没有这条核对,记在 Java 仓 `PARITY.md` 2026-12-18 的条目(待做)。
+
+## D-14 再补充(2026-12-21)同名索引的列与 proto 不符:`schemamigrate` 记成需人工项
+
+(当天落码,未编译、未跑 Go 测试;命令见 `docs/PROGRESS.md` 同日条目。)
+
+**问题**
+
+上一条只管「proto 声明的索引名,库里没有」。`schemamigrate` 比对索引只看名字,而索引名是位置序号(`idx_<表名>_<序号>`,唯一键是 `uk_<表名>`)。在 proto 里把一条索引原位换成别的列,或者删掉排在前面的一条(后面的名字整体前移),没重建的库里每个名字都还在,只是列是旧的:迁移以 0 退出,服务照常启动,读新索引的语句用不上索引,该删的索引也还留着,全程没有一条报错。上一条「改动」第三条已经写到「索引名对、列不对的库只有前者认得出」,当时没有补上。
+
+2026-12-21 好友申请表、交易合同表原位换索引(把后台扫描的索引改成片号列打头,[逻辑库水平扩展](./horizontal-scale-logical-db.md) §8.7)时撞上:旧库不重建的话,换掉的热索引原样留着,新写的扫描条件退成读整张表。12-19 删掉的三条没有读者的索引是同一种情况。
+
+**规则(现行)**
+
+- `schemamigrate` 从建表语句里解出每条普通索引和唯一键的列,和 `information_schema.STATISTICS` 按 `SEQ_IN_INDEX` 读到的逐列比。列名不分大小写,次序要一致。
+- 对不上记 `FindingIndexColumnsMismatch`,**进需人工项**:`-migrate` 以 4 退出,常驻进程的只读核对拒启。报错写出库里的列和 proto 声明的列。
+- 本包不自动重建索引。补救:手工先 `ALTER TABLE <表> DROP INDEX <索引名>`,再 `ALTER TABLE <表> ADD INDEX <索引名> (<声明的列>)`(分两条:TiDB 不许一条 `ALTER` 里对同一条索引操作两次);开发库删库重建。
+- 八个走 `schemamigrate` 的服务不用各接一处:需人工项本来就都拦。
+
+**为什么它直接进需人工项,缺索引却是各服务自己升级**
+
+缺索引那条当时没有在包里归成需人工项,是为了不改八个迁移入口已有的行为(`UpThen` 遇到需人工项不再往下建闸门表和护栏表)。列不符是以前完全不报的新情况,没有既有行为可保;它只会出现在旧库上(全新的库,索引随建表语句一起建出,列和声明一致),这种库的闸门表和护栏表通常早已建过(没建过的,处理完这一项再迁移一次就建出来);而且唯一键的列对不上是去重约束不在代码以为的那几列上,不只是慢。所以直接按 `needsManual` 的默认(漏归类宁可多拦)处理。
+
+**对现有环境的影响**
+
+以前改过索引清单又没重建的开发库,这八个服务现在会拒启,`-migrate` 以 4 退出。这是查出了真问题。项目未上线,删库重建;全新的库不受影响。
+
+**改动**
+
+- `go/schemamigrate/plan.go`:`parseKeys` 多解出每条索引的列;库里的索引从「名字集合」改成「名字到列」;漂移里加 `recordIndexColumnsMismatch`。
+- `go/schemamigrate/schemamigrate.go`:新类别 `FindingIndexColumnsMismatch`(排在最后,原有类别的数值不变)。
+- 单测 `TestDriftReportsIndexesWhoseColumnsDiffer`;两个测试替身(`liveMatching`、假库的 `STATISTICS` 结果)改成给真实的列,原来给的是占位的假列名。
+- 真库集成用例 `go/schemamigrate/integration_test.go` 加第 5c 步:把一条索引按相反的列序重建,核对报列不符、退出码 4;换回后退出码 0。
+
+**没验证的**
+
+- 没编译、没运行。
+- 真 TiDB、真 MySQL 上 `STATISTICS` 给出的列与建表语句逐条一致这一点没有实测(带前缀长度的字符串列、分区表的本地索引尤其要看)。对不上的话,全新的库第一次 `-migrate` 就会报列不符,不会藏到以后。
+
+**谁来跑、红了怎么办**
+
+- 单测随 CI「Go 全模块门禁」跑。红了把第一条失败的用例名和报错交回 Claude Code。
+- 真库核对交 Gemini,在本批代码提交之前跑一次:全新的库上各服务 `-migrate` 以 0 退出(证明没有误报);再在开发库上先执行 `ALTER TABLE friend_request DROP INDEX idx_friend_request_1`,再执行 `ALTER TABLE friend_request ADD INDEX idx_friend_request_1 (status, updated_ms)`,跑 `friend -migrate`,应以 4 退出并写出两边的列,直接启动应拒启。`go/schemamigrate` 的真库集成用例(`integration_test.go` 第 5c 步,门控变量 `SCHEMAMIGRATE_TEST_MYSQL_DSN`,只能指向一次性库)也走这条路。跳过不算通过。
+
+**Java 版**:Java 的各模块没有这条核对,记在 Java 仓 `PARITY.md` 2026-12-21 的条目(待做)。

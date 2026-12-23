@@ -237,7 +237,7 @@ void SceneSceneClientPlayerHandler::TravelToZone(entt::entity player,const ::Tra
 	// 未成 = 随后收到 SendTipToClient(kZoneTravel*)且已解冻。拒绝码直接写本次应答。
 	if (const uint32_t tip = PlayerLifecycleSystem::RequestZoneTravel(player, request->target_zone_id(),
 																	  request->scene_config_id());
-		tip != PlayerLifecycleSystem::kTravelAccepted)
+		tip != kSuccess)
 	{
 		response->mutable_error_message()->set_id(tip);
 	}

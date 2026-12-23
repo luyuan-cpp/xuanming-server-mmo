@@ -45,7 +45,7 @@ static void RankedPresetTableAuditJsonKeys(const TSharedPtr<FJsonObject>& RowObj
 		if (RowStruct->FindPropertyByName(FName(*Pair.Key)) == nullptr)
 		{
 			UE_LOG(LogConfigTable, Warning,
-				TEXT("[RankedPreset] rankedpreset.json 里的键 '%s' 在 FCfgRankedPresetRow 中没有对应 UPROPERTY,这一列被静默丢弃。导表器与 UE 产物不同代?"),
+				TEXT("[RankedPreset] rankedpreset.json key '%s' has no matching UPROPERTY in FCfgRankedPresetRow; the column is silently dropped. Are the exported table and the UE code from different generations?"),
 				*Pair.Key);
 		}
 	}
@@ -76,8 +76,8 @@ static void RankedPresetTableCheckNarrowedValue(const TSharedPtr<FJsonValue>& Va
 	if (Number < 0.0 || Number > MaxValue)
 	{
 		UE_LOG(LogConfigTable, Error,
-			TEXT("[RankedPreset] rankedpreset.json data[%d] 的列 '%s'(proto %s)值 %.0f 超出 UE 侧承接类型的范围 [0, %.0f];")
-			TEXT("UE 这门把无符号整数收窄成有符号(见 CfgRankedPresetRow.h),这个值会读成负数或被截断。改用 int64 列或把值调小。"),
+			TEXT("[RankedPreset] rankedpreset.json data[%d] column '%s' (proto %s) value %.0f is outside the range [0, %.0f] of the UE type that holds it; ")
+			TEXT("UE narrows unsigned integers to signed ones (see CfgRankedPresetRow.h), so the value reads back negative or truncated. Use an int64 column or a smaller value."),
 			RowIndex, ColumnName, SourceType, Number, MaxValue);
 	}
 }
@@ -115,6 +115,7 @@ static void RankedPresetTableCheckNarrowedRow(const TSharedPtr<FJsonObject>& Row
 	RankedPresetTableCheckNarrowedField(RowObject, TEXT("weight_str"), TEXT("weight_str"), RowIndex, 2147483647.0, TEXT("uint32"));
 	RankedPresetTableCheckNarrowedField(RowObject, TEXT("weight_agi"), TEXT("weight_agi"), RowIndex, 2147483647.0, TEXT("uint32"));
 	RankedPresetTableCheckNarrowedField(RowObject, TEXT("sort"), TEXT("sort"), RowIndex, 2147483647.0, TEXT("uint32"));
+	RankedPresetTableCheckNarrowedField(RowObject, TEXT("min_pvp_team_size"), TEXT("min_pvp_team_size"), RowIndex, 2147483647.0, TEXT("uint32"));
 	RankedPresetTableCheckNarrowedField(RowObject, TEXT("skill_ids"), TEXT("skill_ids[]"), RowIndex, 2147483647.0, TEXT("uint32"));
 	RankedPresetTableCheckNarrowedField(RowObject, TEXT("pet_entry_ids"), TEXT("pet_entry_ids[]"), RowIndex, 2147483647.0, TEXT("uint32"));
 	RankedPresetTableCheckNarrowedField(RowObject, TEXT("pet_entry_points"), TEXT("pet_entry_points[]"), RowIndex, 2147483647.0, TEXT("uint32"));
@@ -126,7 +127,7 @@ bool URankedPresetTable::LoadFromJson(const FString& JsonText, FString& OutError
 	const TSharedRef<TJsonReader<TCHAR>> Reader = TJsonReaderFactory<TCHAR>::Create(JsonText);
 	if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid())
 	{
-		OutError = FString::Printf(TEXT("[RankedPreset] %s 不是合法 JSON: %s"), TEXT("rankedpreset.json"), *Reader->GetErrorMessage());
+		OutError = FString::Printf(TEXT("[RankedPreset] %s is not valid JSON: %s"), TEXT("rankedpreset.json"), *Reader->GetErrorMessage());
 		return false;
 	}
 
@@ -134,7 +135,7 @@ bool URankedPresetTable::LoadFromJson(const FString& JsonText, FString& OutError
 	const TSharedPtr<FJsonValue>* DataField = Root->Values.Find(TEXT("data"));
 	if (DataField == nullptr || !DataField->IsValid() || (*DataField)->Type != EJson::Array)
 	{
-		OutError = TEXT("[RankedPreset] rankedpreset.json 顶层缺少数组字段 \"data\"");
+		OutError = TEXT("[RankedPreset] rankedpreset.json has no top-level array field \"data\"");
 		return false;
 	}
 	const TArray<TSharedPtr<FJsonValue>>& DataArray = (*DataField)->AsArray();
@@ -149,7 +150,7 @@ bool URankedPresetTable::LoadFromJson(const FString& JsonText, FString& OutError
 		const TSharedPtr<FJsonValue>& Element = DataArray[RowIndex];
 		if (!Element.IsValid() || Element->Type != EJson::Object)
 		{
-			OutError = FString::Printf(TEXT("[RankedPreset] data[%d] 不是对象"), RowIndex);
+			OutError = FString::Printf(TEXT("[RankedPreset] data[%d] is not an object"), RowIndex);
 			return false;
 		}
 		const TSharedPtr<FJsonObject>& RowObject = Element->AsObject();
@@ -167,7 +168,7 @@ bool URankedPresetTable::LoadFromJson(const FString& JsonText, FString& OutError
 		// FCfgRankedPresetRow 的字段名是 snake_case —— 见 CfgRankedPresetRow.h 的文件头。
 		if (!FJsonObjectConverter::JsonObjectToUStruct<FCfgRankedPresetRow>(RowObject.ToSharedRef(), &Row, 0, 0))
 		{
-			OutError = FString::Printf(TEXT("[RankedPreset] data[%d] 转 FCfgRankedPresetRow 失败"), RowIndex);
+			OutError = FString::Printf(TEXT("[RankedPreset] failed to convert data[%d] to FCfgRankedPresetRow"), RowIndex);
 			return false;
 		}
 		NewSnapshot->Rows.Add(MoveTemp(Row));
@@ -177,7 +178,7 @@ bool URankedPresetTable::LoadFromJson(const FString& JsonText, FString& OutError
 
 	// 原子换代:旧快照在最后一个 PinSnapshot() 持有者放手时析构。
 	Snapshot = NewSnapshot;
-	UE_LOG(LogConfigTable, Log, TEXT("[RankedPreset] 装载 %d 行"), NewSnapshot->Rows.Num());
+	UE_LOG(LogConfigTable, Log, TEXT("[RankedPreset] loaded %d rows"), NewSnapshot->Rows.Num());
 	return true;
 }
 
@@ -187,7 +188,7 @@ bool URankedPresetTable::LoadFromDir(const FString& ConfigDir, FString& OutError
 	FString JsonText;
 	if (!FFileHelper::LoadFileToString(JsonText, *Path))
 	{
-		OutError = FString::Printf(TEXT("[RankedPreset] 读不到配置文件: %s"), *Path);
+		OutError = FString::Printf(TEXT("[RankedPreset] failed to read config file: %s"), *Path);
 		return false;
 	}
 	return LoadFromJson(JsonText, OutError);
@@ -204,7 +205,7 @@ void URankedPresetTable::BuildIndices(FSnapshot& Snap)
 		if (int32* Existing = Snap.IdIndex.Find(Row.id))
 		{
 			UE_LOG(LogConfigTable, Error,
-				TEXT("[RankedPreset] id=%s 重复(行 %d 与行 %d);这张表没有标 (cfg_multi),后一行会覆盖前一行"),
+				TEXT("[RankedPreset] duplicate id=%s (rows %d and %d); the table is not marked (cfg_multi), so the later row overwrites the earlier one"),
 				*LexToString(Row.id), *Existing, RowIndex);
 		}
 		Snap.IdIndex.Add(Row.id, RowIndex);
@@ -253,7 +254,7 @@ const FCfgRankedPresetRow* URankedPresetTable::FindById(int32 Id) const
 	const FCfgRankedPresetRow* Row = FindByIdSilent(Id);
 	if (Row == nullptr)
 	{
-		UE_LOG(LogConfigTable, Warning, TEXT("[RankedPreset] 查不到 id=%s"), *LexToString(Id));
+		UE_LOG(LogConfigTable, Warning, TEXT("[RankedPreset] id=%s not found"), *LexToString(Id));
 	}
 	return Row;
 }

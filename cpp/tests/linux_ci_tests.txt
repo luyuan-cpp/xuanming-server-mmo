@@ -1,0 +1,39 @@
+# 在 Linux CI（.github/workflows/cpp-build-ci.yml 的 compile-nodes）上编译并运行的 gtest 工程。
+# 每行两列：工程目录（在 cpp/tests 下；也是产物名，须与 vcxproj 的 ProjectName 相同）、点名的一组用例。
+# 没有 vcxproj、CMakeLists.txt 是手写的工程写三列：产物名、点名的一组用例、工程目录（一个工程可以产出多个程序）。
+# 这类工程按 Debug 加 ASan/UBSan 单独编。
+# 点名那组用例没出现在输出里，CI 判红，防止用例从工程里掉了还显示绿。
+# 再接一个工程只改这里（工程目录里要有生成的 CMakeLists.txt）。清单放在 cpp/tests/ 下：
+# Dockerfile 的 builder 阶段不拷这个目录，改清单只重编测试，不重编节点。
+# 设计见 docs/design/cpp-linux-unit-test-ci.md 第 9 节。
+turn_battle_engine_test   ModernSkillCatalogTest
+buff_test                 BuffListLifecycleTest
+client_endpoint_test      ClientEndpointResolve
+cool_down_time_test       CoolDownTimeMillisecondUtilTest
+ecs_context_test          EcsContextTest
+message_limiter_test      MessageLimiterTest
+node_sequence_test        NodeCompositeIdTest
+proto_field_checker_test  ProtoFieldCheckerTest
+readfile2string_test      File2StringTest
+reward_test               RewardClaimSystemTest
+snow_flake_test           SnowFlakeTest
+time_meter_test           TimeMeterUtilTest
+time_util_test            TimeUtilTest
+timer_destroy_test        TimerDestroyTest
+timer_queue_unit_test     TimerQueueTest
+agones_lifecycle_test     AgonesLifecycleTest
+aoi_delivery_test         AoiDeliveryTest
+aoi_test                  AoiVisibilityTest
+configuration_table_test  ConfigTableTest
+kafka_command_test        ValidateCommandTarget
+missions_test             MissionsComp
+player_landing_test       ParseSyncDigestFields
+skill_test                SkillUtilTest
+bag_test                  PersistRoundTripTest
+cross_zone_test           PlayerHandoffGate
+currency_test             AssetOpSystemTest
+muduo_grpc_test           ServerLoopbackTest
+routing_identity_test     SceneRouteEntry
+rpc_controller_test       RedisCommandRouteTest
+redis_lifecycle_test        RedisManagerEventBatch   redis_lifecycle_test
+timer_queue_lifecycle_test  TimerTaskRegressionTest  redis_lifecycle_test

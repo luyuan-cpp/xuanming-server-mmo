@@ -78,19 +78,19 @@ func run(args []string, getenv func(string) string, out, errOut io.Writer) int {
 		fmt.Fprint(errOut, usageText)
 		fs.PrintDefaults()
 	}
-	target := fs.String("target", "127.0.0.1:50900", "直连MailAdmin地址")
-	secretEnv := fs.String("secret-env", "MAIL_PRODUCER_SECRET_ADMIN", "admin签名密钥的环境变量名，禁止传密钥值")
-	file := fs.String("file", "", "现役请求proto JSON文件；冻结名单操作必须提供")
-	to := fs.Uint64("to", 0, "个人收件人ID")
-	title := fs.String("title", "", "标题")
-	body := fs.String("body", "", "正文")
-	requestID := fs.Uint64("request-id", 0, "重试必须使用首次请求号")
-	expire := fs.Uint64("expire-ms", 0, "重试必须使用首次过期时刻")
-	days := fs.Int("expire-days", 7, "未填expire-ms时的有效天数")
-	timeout := fs.Duration("timeout", 10*time.Second, "本次调用预算")
+	target := fs.String("target", "127.0.0.1:50900", "MailAdmin gRPC address to dial directly (host:port)")
+	secretEnv := fs.String("secret-env", "MAIL_PRODUCER_SECRET_ADMIN", "name of the environment variable holding the admin signing secret; never pass the secret value itself")
+	file := fs.String("file", "", "request as proto JSON in the current protocol; required for import and seal on a frozen recipient manifest")
+	to := fs.Uint64("to", 0, "recipient player ID of a personal mail")
+	title := fs.String("title", "", "mail title")
+	body := fs.String("body", "", "mail body")
+	requestID := fs.Uint64("request-id", 0, "request ID; a retry must reuse the one from the first attempt")
+	expire := fs.Uint64("expire-ms", 0, "expiry time (Unix ms); a retry must reuse the one from the first attempt")
+	days := fs.Int("expire-days", 7, "days until expiry when -expire-ms is not given")
+	timeout := fs.Duration("timeout", 10*time.Second, "call timeout")
 	var currency, item multiFlag
-	fs.Var(&currency, "currency", "type:amount，可重复")
-	fs.Var(&item, "item", "config_id:count，可重复")
+	fs.Var(&currency, "currency", "type:amount, may be repeated")
+	fs.Var(&item, "item", "config_id:count, may be repeated")
 	if err := fs.Parse(args[1:]); err != nil {
 		return exitUsage
 	}

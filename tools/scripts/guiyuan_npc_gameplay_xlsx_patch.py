@@ -14,6 +14,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 import openpyxl
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = REPO_ROOT / "data"
@@ -74,6 +75,7 @@ PLAYMODE_ROWS = [
 
 def append_missing_rows(filename: str, expected_headers: tuple[str, ...], rows: list[tuple]) -> int:
     path = DATA_DIR / filename
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     if len(wb.sheetnames) != 1:
         sys.exit(f"{filename}: expected 1 sheet, got {wb.sheetnames}")
@@ -101,7 +103,7 @@ def append_missing_rows(filename: str, expected_headers: tuple[str, ...], rows: 
         added += 1
 
     if added > 0:
-        wb.save(path)
+        save_unless_changed(wb, path, loaded_digest)
     wb.close()
     print(f"[guiyuan_npc_gameplay_xlsx_patch] {filename}: added={added}, total_target={len(rows)}")
     return added
@@ -109,6 +111,7 @@ def append_missing_rows(filename: str, expected_headers: tuple[str, ...], rows: 
 
 def sanitize_appearance_legacy_map_names() -> int:
     path = DATA_DIR / "CharacterAppearance.xlsx"
+    loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.active
     changed = 0
@@ -119,7 +122,7 @@ def sanitize_appearance_legacy_map_names() -> int:
                 ws.cell(r, c, val.replace("八仙岛", "八景岛"))
                 changed += 1
     if changed > 0:
-        wb.save(path)
+        save_unless_changed(wb, path, loaded_digest)
     wb.close()
     print(f"[guiyuan_npc_gameplay_xlsx_patch] CharacterAppearance.xlsx: sanitized_cells={changed}")
     return changed

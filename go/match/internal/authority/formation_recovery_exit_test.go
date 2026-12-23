@@ -326,11 +326,16 @@ func TestFormationExitTiDBStrandedExpiredFormationsAreCounted(t *testing.T) {
 	}
 	count, err := s.CountStrandedExpiredFormations(ctx)
 	require.NoError(t, err)
-	require.EqualValues(t, 1, count, "只有过截止且形状不合格的那一局")
+	require.Zero(t, count, "工作租约都还没到期：持租的 worker 可能还在推进，排期到了才算")
 
-	// 两局租约都到期：形状合格的一局由到期恢复收尾；不合格的一局领不到租约、也不会被到期恢复选中，仍然计入。
-	expireWorkLease(t, s, recoverable)
-	expireWorkLease(t, s, stranded)
+	// 三局租约都到期：只数过截止且形状不合格的那一局。形状合格的一局由到期恢复收尾；不合格的一局领不到租约、
+	// 也不会被到期恢复选中，仍然计入；没过截止的一局不算。
+	for _, id := range []uint64{recoverable, stranded, notExpired} {
+		expireWorkLease(t, s, id)
+	}
+	count, err = s.CountStrandedExpiredFormations(ctx)
+	require.NoError(t, err)
+	require.EqualValues(t, 1, count, "只有过截止且形状不合格的那一局")
 	_, err = s.AcquireWork(ctx, stranded)
 	require.ErrorIs(t, err, ErrAwaitingExpiredOutcome)
 	_, _, err = s.RecoverExpiredOutcomes(ctx, 0, 0)

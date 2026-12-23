@@ -492,6 +492,67 @@ void PlayerMailOutboxSystem::CommitPreparedProxyFee(entt::entity buyer, const Pr
 									  nowMs);
 }
 
+PlayerMailOutboxSystem::NoticePrepare PlayerMailOutboxSystem::PrepareNotice(entt::entity recipient,
+																			const MailOutboxSource source,
+																			const uint64_t sourceId, std::string title,
+																			std::string body, PreparedNotice& out)
+{
+	out = PreparedNotice{};
+	const uint64_t recipientId = tlsEcs.GetPlayerId(recipient);
+	const std::string sourceName = mail_outbox_rules::MailOutboxSourceName(static_cast<uint32_t>(source));
+	if (!IsSenderConfigured())
+	{
+		LOG_WARN << "[MailOutbox] Notice skipped: mail sender is not configured, source=" << sourceName
+				 << " player_id=" << recipientId << " source_id=" << sourceId;
+		return NoticePrepare::kSkip;
+	}
+	const auto* outbox = tlsEcs.actorRegistry.try_get<PlayerMailOutboxComp>(recipient);
+	if (outbox == nullptr)
+	{
+		LOG_ERROR << "[MailOutbox] Notice skipped: persisted PlayerMailOutboxComp missing, source=" << sourceName
+				  << " player_id=" << recipientId << " source_id=" << sourceId;
+		return NoticePrepare::kSkip;
+	}
+	if (static_cast<std::size_t>(outbox->entries_size()) >= mail_outbox_rules::kMaxEntriesForNotice)
+	{
+		LOG_WARN << "[MailOutbox] metric=mail_outbox_full source=" << sourceName << " player_id=" << recipientId
+				 << " source_id=" << sourceId << " queued=" << outbox->entries_size()
+				 << " limit=" << mail_outbox_rules::kMaxEntriesForNotice
+				 << " (the change goes ahead without the notice)";
+		return NoticePrepare::kSkip;
+	}
+	Guid requestId = kInvalidGuid;
+	if (!tlsGuidSegmentRegistry.Get(GuidKind::kTxLog).TryNext(requestId) || requestId == kInvalidGuid || requestId == 0)
+	{
+		LOG_WARN << "[MailOutbox] metric=mail_outbox_request_id_shortage source=" << sourceName
+				 << " player_id=" << recipientId << " source_id=" << sourceId;
+		return NoticePrepare::kDefer;
+	}
+	out = PreparedNotice{requestId, source, sourceId, std::move(title), std::move(body)};
+	return NoticePrepare::kReady;
+}
+
+void PlayerMailOutboxSystem::CommitPreparedNotice(entt::entity recipient, const PreparedNotice& prepared,
+												  const uint64_t nowMs)
+{
+	if (prepared.requestId == 0)
+	{
+		return;
+	}
+	auto* outbox = tlsEcs.actorRegistry.try_get<PlayerMailOutboxComp>(recipient);
+	if (outbox == nullptr)
+	{
+		// 走不到:PrepareNotice 同一帧核过组件在。信里说的那笔改动已经生效,只少一封通知信。
+		LOG_ERROR << "[MailOutbox] PlayerMailOutboxComp vanished between prepare and commit, player_id="
+				  << tlsEcs.GetPlayerId(recipient) << " request_id=" << prepared.requestId
+				  << " source=" << mail_outbox_rules::MailOutboxSourceName(static_cast<uint32_t>(prepared.source))
+				  << " source_id=" << prepared.sourceId << " (the notice is not sent)";
+		return;
+	}
+	mail_outbox_rules::Append(*outbox, prepared.requestId, prepared.source, prepared.sourceId, prepared.title,
+							  prepared.body, {}, nowMs);
+}
+
 void PlayerMailOutboxSystem::Tick()
 {
 	TickAt(Deps().nowMs());

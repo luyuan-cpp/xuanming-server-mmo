@@ -323,9 +323,12 @@ Kafka:
 - 断言稳定的英文片段,片段要点名对象和状态,不断言整句。例如 `schema_gen is ahead`、`storage_id is invalid`、`maintenance operations need an absolute -maintenance-request path`。
 - 反向断言要确认片段只出现在目标错误里。`TestRuntimeEnvironmentRejectsControlNamesAndOversizedRosterBeforeReading` 断言「白名单内的变量不被白名单门禁拒绝」:两条白名单拒绝都含 `allowlist`,同一路径上的其他错误都不含。
 - 断言片段不能同时出现在 usage 文本里。原来的 `票据` 断言因为 usage 含 `<票据ID>`,不管报的是什么错都能通过;改成 `ticket ID` 后只匹配错误本身。
+  - 2026-12-18 修订:usage 改成英文后含 `<ticket ID>`,这条断言又会被 usage 带过,已改为 `need the formal ticket ID`。同一文件 `routetoolcli/cli_test.go` 里另有 13 条断言只断 flag 名(`-zones`、`-storages`、`dry-run`、`reason` 等),这些名字本来就写在 usage 里。已改成只出现在报错里的片段,例如 `missing -zones`、`-zones=0`、`not defined: -reason`;空项那条不能断 `-zones=1,`(usage 里有 `-zones=1,2`),改断 `has an empty item`。见 [go-error-text-english.md](go-error-text-english.md) §13.6。
 
 ### 守卫看不到的间接字面量
-守卫只查直接写在构造调用里的字面量。作为参数传进去、再经 `%s` 拼进错误的字面量它看不到,例如 `lookupSnapshotIDByGuid` 的 reason(原文「退路形态撞 1062」「写入语句判定这个 guid 已存在」,已改成英文)。核对方法:用分词把非测试、非生成代码里所有含中文的字符串字面量列出来(跳过注释和 rune 字面量),逐条看它流向哪里。2026-12-08 列出 62 条,只剩 flag 帮助、`用法:` 常量、`schema.go` 的两处 DDL 列注释和 storetest 的 `t.Fatal`,都在守卫划定的范围外。
+> 2026-12-22 更正:本小节写的是 12-08 时的情况。现在 `go/` 各服务注释以外的中文字面量由 `tools/scripts/tests/test_go_no_display_text_to_client.py` 逐文件登记,先存进参数再拼进错误的也会报出来,不用再按下面的办法人工列([go-error-text-english.md](go-error-text-english.md) §13.10)。
+
+守卫只查直接写在构造调用里的字面量。作为参数传进去、再经 `%s` 拼进错误的字面量它看不到,例如 `lookupSnapshotIDByGuid` 的 reason(原文「退路形态撞 1062」「写入语句判定这个 guid 已存在」,已改成英文)。核对方法:用分词把非测试、非生成代码里所有含中文的字符串字面量列出来(跳过注释和 rune 字面量),逐条看它流向哪里。2026-12-08 列出 62 条,只剩 flag 帮助、`用法:` 常量、`schema.go` 的两处 DDL 列注释和 storetest 的 `t.Fatal`,都在守卫划定的范围外。2026-12-18 修订:flag 帮助和用法说明已纳入守卫并改成英文([go-error-text-english.md](go-error-text-english.md) §13.6),现在只剩 DDL 列注释和 storetest 的 `t.Fatal` 两类。
 
 ### 验证时别把「跳过」当成「通过」
 `TestTiDBRoleAdmissionSQLProofRejectsRouteAndSchemaFailures` 等 TiDB 用例读 `ACCOUNT_DIRECTORY_TEST_DSN`,没配就跳过;设 `ACCOUNT_DIRECTORY_REQUIRE_TIDB=1` 后,缺 DSN 才会判失败。TiDB GUID 用例同理:读 `DATA_SERVICE_GUID_TIDB_DSN`,要求 `DATA_SERVICE_GUID_MODE=dev`、`DATA_SERVICE_GUID_DEDICATED=1`,设 `DATA_SERVICE_GUID_REQUIRE_TIDB=1` 后缺 DSN 判失败。验收这类改动要带上 REQUIRE 变量,否则一次 PASS 可能只是全部跳过。

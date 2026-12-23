@@ -14,6 +14,7 @@
 #include "muduo/base/Logging.h"
 #include "metrics/metrics_registry.h"
 #include "session/manager/session_manager.h"
+#include "scene_node_loss.h"
 #include "scene_route_helper.h"
 #include "handler/rpc/client_session_handler.h"
 #include "gate_codec.h"
@@ -24,6 +25,7 @@
 #include "proto/common/base/common.pb.h"
 #include "rpc/service_metadata/scene_service_metadata.h"
 #include "rpc/service_metadata/client_player_common_service_metadata.h"
+#include "table/proto/tip/common_error_tip.pb.h"
 #include "table/proto/tip/scene_error_tip.pb.h"
 #include "thread_context/node_context_manager.h"
 #include "network/rpc_client.h"
@@ -41,6 +43,9 @@ using gate_scene_entry::Clock;
 // 扫描 find 不到欠账就把索引项删掉,不需要断线回调来配合。thread_local:只由 gate 主 EventLoop 线程读写。
 thread_local std::unordered_set<SessionId> tlsSessionsWithPendingEntry;
 
+// 场景服没了、正在等改派路由的会话(scene_node_loss.h),由同一个 250ms 扫描收尾。
+thread_local gate_scene_node_loss::StrandedSessionQueue tlsStrandedSessions;
+
 // 进程累计值,不以 player_id 做任何维度。两个读者读同一份:30s 一行的 [SceneEntry] 汇总,与 /metrics 的
 // gate_scene_entry_*(gate_scene_entry::CollectMetrics,2026-11-27 起;key 都取 VisitSceneEntryCounters)。
 struct SceneEntryCounters
@@ -51,6 +56,7 @@ struct SceneEntryCounters
     uint64_t superseded{0};    // 欠账未结清时被新路由决策整体替换
     uint64_t sessionClosed{0}; // 客户端连接已不可用或会话已消失,欠账随之撤销
     uint64_t playerChanged{0}; // 欠账属于另一名角色,撤销(不踢线)
+    uint64_t sceneLostClosed{0}; // 场景服没了、宽限内没等到新路由,推 1003 并关了连接(不踢线)
 
     bool operator==(const SceneEntryCounters &) const = default;
 };
@@ -68,6 +74,7 @@ void VisitSceneEntryCounters(const SceneEntryCounters &c, Emit &&emit)
     emit("superseded", c.superseded);
     emit("session_closed", c.sessionClosed);
     emit("player_changed", c.playerChanged);
+    emit("scene_lost_closed", c.sceneLostClosed);
 }
 thread_local std::size_t tlsLastSummaryPending{0};
 thread_local Clock::time_point tlsNextSummaryAt{};
@@ -215,6 +222,25 @@ void GiveUpSceneEntry(const SessionId sessionId, SessionInfo &session, const Clo
 
     // shutdown 只关写端,等发送缓冲排空后才真正 shutdownWrite,不走 handleClose,所以不会在本调用栈里
     // erase 会话;forceCloseWithDelay 是 muduo 的弱回调,兜住不配合挥手的客户端。
+    conn->shutdown();
+    conn->forceCloseWithDelay(gate_scene_entry::kGiveUpForceCloseDelaySeconds);
+}
+
+// 场景服没了、宽限内没等到新路由的会话:推 1003、关连接。不发踢线(34):客户端收到踢线不自动重连,只断线才会自己重连
+// 回来。1003 就是这几秒里它每个操作收到的那个码(「服务不可用」)。不会 erase 会话,理由同 GiveUpSceneEntry。
+void CloseStrandedSession(const SessionId sessionId, SessionInfo &session)
+{
+    const auto conn = session.conn.lock();
+    if (!conn || !conn->connected())
+    {
+        return;
+    }
+    ++tlsCounters.sceneLostClosed;
+    // 每个会话一条、不采样:这是玩家被断开的唯一服务端证据。量级等于那台场景服上的在线人数。
+    LOG_WARN << "[SceneEntry] scene node is gone and no new route arrived, closing the connection so the client reconnects:"
+             << " session_id=" << sessionId << " player_id=" << session.playerId
+             << " scene_node_id=" << session.lastSceneRoute.nodeId << " scene_id=" << session.sceneId;
+    GateClientSessionHandler::SendTipToClient(conn, kServiceUnavailable);
     conn->shutdown();
     conn->forceCloseWithDelay(gate_scene_entry::kGiveUpForceCloseDelaySeconds);
 }
@@ -418,9 +444,15 @@ void OnClientEnterGame(const SessionId sessionId, SessionInfo &session)
     gate_scene_route::NoteEnterGameRequested(session);
 }
 
+void OnSceneNodeLost(const SessionId sessionId, const SessionInfo &session, const Clock::time_point now)
+{
+    tlsStrandedSessions.Note(sessionId, session, now);
+}
+
 void RetryDueSceneEntries(const Clock::time_point now)
 {
     MaybeLogSummary(now);
+    tlsStrandedSessions.CloseDue(tlsSessionManager.sessions(), now, &CloseStrandedSession);
     if (tlsSessionsWithPendingEntry.empty())
     {
         return;
@@ -453,7 +485,8 @@ void CollectMetrics(prometheus_text::Writer &writer)
     writer.BeginFamily("gate_scene_entry_events_total",
                        "Scene entry forwarding retries on this gate since process start, by event (same keys as the "
                        "[SceneEntry] summary log line): deferred (first attempt not sent), recovered, gave_up (pushed 3023 "
-                       "and kicked), superseded, session_closed, player_changed.",
+                       "and kicked), superseded, session_closed, player_changed, scene_lost_closed (its scene node "
+                       "disappeared and no new route arrived: pushed 1003 and closed, the client reconnects).",
                        prometheus_text::MetricType::kCounter);
     VisitSceneEntryCounters(tlsCounters, [&writer](std::string_view key, uint64_t value) { writer.Sample({{"event", key}}, value); });
     writer.BeginFamily("gate_scene_entry_pending_sessions",

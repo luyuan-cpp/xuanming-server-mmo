@@ -73,6 +73,26 @@ func TestLeaseMonitor_HandlesClaimsConcurrently(t *testing.T) {
 	}
 }
 
+// 叫醒的 slot 里到期的人比一批的认领名额多时,也要全部处理完:叫醒已经从通道里取出来了,漏掉的没有人再提醒。
+func TestLeaseMonitor_WokenSlotsAreProcessedPastTheBatchBudget(t *testing.T) {
+	sc, mr, fake := scanTestSetup(t)
+	crowded := pidsInSameSlot(21041, 3)
+	crowdedSlot := redisslot.PlayerSlot(crowded[0])
+	other := uint64(21042)
+	for redisslot.PlayerSlot(other) == crowdedSlot {
+		other++
+	}
+	for _, pid := range append(slices.Clone(crowded), other) {
+		scanTestDisconnect(t, sc, pid)
+	}
+	m := scanTestMonitor(sc, fixedSlots(nil), LeaseMonitorParams{BatchSize: 2}, time.Now().Add(5*time.Second))
+
+	m.processWokenSlots(context.Background(), []uint16{crowdedSlot, redisslot.PlayerSlot(other)})
+
+	assert.Len(t, fake.leaveCalls(), 4, "名额是 2,同一个 slot 里的第 3 个人和排在后面的 slot 都不能漏")
+	assert.Empty(t, leaseMembers(t, mr))
+}
+
 // 叫醒积压时一次取完排着队的,至多一批;超出一批的留给下一次。
 func TestLeaseMonitor_WokenSlotsDrainUpToABatch(t *testing.T) {
 	sc, _, _ := scanTestSetup(t)

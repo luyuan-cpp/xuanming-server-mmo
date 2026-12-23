@@ -128,7 +128,7 @@ func resetEconomyFlowSchema(t *testing.T, ctx context.Context, db *sql.DB) {
 		_, err := db.ExecContext(ctx, "DROP TABLE IF EXISTS `"+name+"`")
 		require.NoError(t, err, name)
 	}
-	report, err := schemamigrate.Up(ctx, db, schemamigrate.Options{Database: dbName, Tables: data.Tables(), Logf: t.Logf})
+	report, err := schemamigrate.Up(ctx, db, schemamigrate.Options{Database: dbName, Tables: data.Tables(), HashPartitions: data.HashPartitions(), Logf: t.Logf})
 	require.NoError(t, err)
 	require.Empty(t, report.Manual, "新建库不应出现需人工项")
 }

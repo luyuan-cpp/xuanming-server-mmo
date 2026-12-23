@@ -167,7 +167,7 @@ $LogArchiveDir = Join-Path $LogDir ("archive\" + (Get-PreviousRunLogArchiveStamp
 #   Entry       main .go file (used by `go run` and `go build`)
 #   Port        base ListenOn port (instance #i listens on Port + (i-1)*PortStride)
 #   Desc        human-readable description
-#   ConfigFlag  command-line flag the entry uses to override the config path (e.g. -f, -loginService)
+#   ConfigFlag  command-line flag the entry uses to override the config path (every Go service uses -f)
 #   ConfigFile  default config file path relative to the service Dir
 #   AllowMultiInstance  $false to forbid -Counts > 1 (no service needs it today; db became multi-instance safe in 2026-10)
 #   Tier        startup ordering bucket. Lower tiers are launched and (softly)
@@ -203,7 +203,7 @@ $ServiceCatalogue = [ordered]@{
     # ranges (49728-49927, 50000-50171, 51573-51872) and below 60300 used by
     # scene_manager, so zones 1-4 each get a clean 1000-port slot.
     player_locator  = @{ Dir = "player_locator";  Entry = "player_locator.go";        Port = 53200; Desc = "Player Locator (Redis cache)";    ConfigFlag = "-f";            ConfigFile = "etc/player_locator.yaml";        AllowMultiInstance = $true;  Tier = 2 }
-    login           = @{ Dir = "login";           Entry = "login.go";                 Port = 53000; Desc = "Login (gRPC + etcd)";            ConfigFlag = "-loginService"; ConfigFile = "etc/login.yaml";                 AllowMultiInstance = $true;  Tier = 3 }
+    login           = @{ Dir = "login";           Entry = "login.go";                 Port = 53000; Desc = "Login (gRPC + etcd)";            ConfigFlag = "-f";            ConfigFile = "etc/login.yaml";                 AllowMultiInstance = $true;  Tier = 3 }
     scene_manager   = @{ Dir = "scene_manager";   Entry = "scene_manager_service.go"; Port = 60300; Desc = "Scene Manager (Kafka + Redis)";    ConfigFlag = "-f";            ConfigFile = "etc/scene_manager_service.yaml"; AllowMultiInstance = $true;  Tier = 1 }
     # 回合制战斗匹配/切磋编排(docs/design/turn-based-battle-server.md §5.4)。
     # 50500 位于已观测的 Windows 保留区间(50000-50171)与 51573-51872 之间,安全;与 etc yaml ListenOn 保持一致。
@@ -439,7 +439,7 @@ function Get-InstancePort([hashtable]$Info, [int]$Index) {
 }
 
 function ConvertTo-ShiftedPrometheusConfig {
-    param([Parameter(Mandatory)][string]$Content, [int]$PortOffset)
+    param([Parameter(Mandatory)][string]$Content, [int]$PortOffset, [string]$Label = 'metrics', [hashtable]$ReservedPorts = @{})
     $headers = [regex]::Matches($Content, '(?m)^Prometheus:[ \t]*(?:#.*)?\r?$')
     if ($headers.Count -eq 0) { return $Content }
     if ($headers.Count -ne 1) { throw 'Prometheus配置段重复，拒绝猜测监控端口。' }
@@ -454,14 +454,17 @@ function ConvertTo-ShiftedPrometheusConfig {
     if ($basePort -eq 0) { return $Content } # 0表示未启用，不能被区偏移意外开启。
     $port = $basePort + [long]$PortOffset
     if ($basePort -gt 65535 -or $port -lt 1 -or $port -gt 65535) { throw 'Prometheus派生端口越界。' }
+    $port = Resolve-BindablePort -Port $port -Label $Label -ReservedPorts $ReservedPorts -Relocatable
     $adjusted = $pattern.Replace($block, { param($m) "$($m.Groups['lead'].Value)$port$($m.Groups['tail'].Value)" }, 1)
     return $Content.Substring(0, $start) + $adjusted + $Content.Substring($start + $length)
 }
 
+# -Relocatable 给监控端口用:没有别的服务来连它,占用时也往后挪,不拦起服。2026-12-18 第二区 login 的 10101(9101+1000)
+# 落在保留区间里,那时监控端口不走这里,进程照常起来,只在日志里打一行 bind 失败,那个实例整轮没有指标。
 function Resolve-BindablePort {
-    param([int]$Port, [string]$Label, [hashtable]$ReservedPorts = @{})
+    param([int]$Port, [string]$Label, [hashtable]$ReservedPorts = @{}, [switch]$Relocatable)
     if ($Port -lt 1 -or $Port -gt 65535) { throw "[port] $Label : 无效端口 $Port" }
-    $relocate = Test-PortExcluded $Port
+    $relocate = $Relocatable -or (Test-PortExcluded $Port)
     $listeners = $null
     for ($p = $Port; $p -le [Math]::Min(65535, $Port + 2000); $p++) {
         if (Test-PortExcluded $p) { continue }
@@ -476,7 +479,9 @@ function Resolve-BindablePort {
             throw "[port] $Label : 原始端口 $Port 已占用 (计划=$($ReservedPorts[$p]), PID=$($owners -join ',')); 请核对实例或配置,不会终止占用进程。"
         }
         $ReservedPorts[$p] = $Label
-        if ($p -ne $Port) {
+        if ($p -ne $Port -and $Relocatable) {
+            Write-Warning "[port] $Label : $Port is reserved by Windows or already in use; serving /metrics on $p instead (scrapers pointed at $Port will not find this instance)"
+        } elseif ($p -ne $Port) {
             Write-Warning "[port] $Label : $Port is reserved (Windows excluded range or local Redis Cluster 7000-7005); using $p (derived yaml; peers discover via etcd and are unaffected)"
         }
         return $p
@@ -749,8 +754,9 @@ function Resolve-InstanceConfig {
     $baseYaml  = Join-Path $svcDir $Info.ConfigFile
     $useLocalMySQL = $LocalMySQL -and $Name -in @('db', 'match')
     $zoneShift = Get-ZonePortOffset
+    $instanceKey = Get-InstanceKey -Name $Name -Index $Index -Total $Total
     $port      = Get-InstancePort -Info $Info -Index $Index
-    $port      = Resolve-BindablePort $port (Get-InstanceKey -Name $Name -Index $Index -Total $Total) $ReservedPorts
+    $port      = Resolve-BindablePort $port $instanceKey $ReservedPorts
 	$globalTiDBOverride = [string][Environment]::GetEnvironmentVariable('MMORPG_GLOBAL_AUTHORITY_TIDB_HOST','Process')
 	$rewriteGlobalTiDB = $Name -in @('data_service','db','match') -and -not [string]::IsNullOrWhiteSpace($globalTiDBOverride)
     # chat 的 SQL 权威形状在派生 / 计划阶段就核,坏配置在起任何进程之前拒绝;启动时 Start-ServiceInstance 再带 -RequireDsn 核 DSN。
@@ -816,7 +822,7 @@ function Resolve-InstanceConfig {
         $content = $metricsRegex.Replace(
             $content,
             { param($m)
-                $metricsPort = [int]$m.Groups['port'].Value + $zoneShift + ($Index - 1) * $PortStride
+                $metricsPort = Resolve-BindablePort -Port ([int]$m.Groups['port'].Value + $zoneShift + ($Index - 1) * $PortStride) -Label "$instanceKey metrics" -ReservedPorts $ReservedPorts -Relocatable
                 "$($m.Groups['lead'].Value)$($m.Groups['host'].Value):$metricsPort$($m.Groups['tail'].Value)"
             },
             1
@@ -824,7 +830,7 @@ function Resolve-InstanceConfig {
     }
 
     # go-zero使用嵌套Prometheus.Port；和顶层监控地址使用同一个区/副本偏移。
-    $content = ConvertTo-ShiftedPrometheusConfig -Content $content -PortOffset ($zoneShift + ($Index - 1) * $PortStride)
+    $content = ConvertTo-ShiftedPrometheusConfig -Content $content -PortOffset ($zoneShift + ($Index - 1) * $PortStride) -Label "$instanceKey metrics" -ReservedPorts $ReservedPorts
 
     # Rewrite first ZoneId entry (handles both top-level 'ZoneId: N' and the
     # nested 'Node:\n  ZoneId: N' shape used by login/guild/player_locator).

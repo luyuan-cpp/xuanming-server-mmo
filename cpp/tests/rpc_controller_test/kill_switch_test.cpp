@@ -402,6 +402,11 @@ public:
         done(std::nullopt);
     }
     void LeaseRevoke(const etcdserverpb::LeaseRevokeRequest &) override { ++unexpectedWrites; }
+    void LeaseTimeToLive(const etcdserverpb::LeaseTimeToLiveRequest &,
+                         EtcdRegistrationCompletion<etcdserverpb::LeaseTimeToLiveResponse> done) override
+    {
+        done(std::nullopt);
+    }
     void WatchWrite(const etcdserverpb::WatchRequest &request) override { watches.push_back(request); }
     void KeepAliveWrite(const etcdserverpb::LeaseKeepAliveRequest &) override { ++unexpectedWrites; }
     void Shutdown() override { *shutdown = true; }

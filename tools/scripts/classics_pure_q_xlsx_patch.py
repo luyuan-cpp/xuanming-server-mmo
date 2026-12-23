@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 import openpyxl
+from xlsx_atomic_save import file_digest, save_unless_changed
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = REPO_ROOT / "data"
@@ -404,6 +405,7 @@ NEW_PET_COSMETIC_ROWS = [
 
 
 def patch_workbook(xlsx_path: Path, expected_cols: int, new_rows: list[list], dry_run: bool) -> int:
+    loaded_digest = file_digest(xlsx_path)
     wb = openpyxl.load_workbook(xlsx_path)
     ws = wb.active
     existing_ids: dict[int, int] = {}
@@ -424,7 +426,7 @@ def patch_workbook(xlsx_path: Path, expected_cols: int, new_rows: list[list], dr
 
     print(f"{xlsx_path.name}: existing={len(existing_ids)}, added={added}, dry_run={dry_run}")
     if added > 0 and not dry_run:
-        wb.save(xlsx_path)
+        save_unless_changed(wb, xlsx_path, loaded_digest)
     return added
 
 

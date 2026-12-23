@@ -62,6 +62,12 @@ const (
 	// trialSweepLeaseMargin:巡检租约比巡检间隔短多少。租约不主动释放,必须在下一轮开始前自然到期,
 	// 否则持有者自己下一轮也抢不到。
 	trialSweepLeaseMargin = 5 * time.Second
+	// trialLobbyExpiryBatch:一轮最多收多少个确认或开局超时的大厅。过期的大厅占着每个成员的位置,别人邀请他会答「正忙」,要收得快。
+	trialLobbyExpiryBatch = 32
+	// trialPurgeBatch:一轮最多清多少次结束满保留期的历练,没清完的下一轮接着清。
+	trialPurgeBatch = 50
+	// trialLobbyRoundBudget:上面两步每轮各自的预算。一批正常一秒上下做完,到了预算多半是库慢了。
+	trialLobbyRoundBudget = 5 * time.Second
 )
 
 // TrialBackgroundConf 是两个后台循环的节律,由 guild.go 从 config.ActivityConf 的四个方法换算后给出。
@@ -109,8 +115,6 @@ func (l *GuildLogic) StartTrialBackground(c TrialBackgroundConf) (stop func(), e
 	ctx, cancel := context.WithCancel(context.Background())
 	owed := &owedRewardLoop{d: d}
 	launches := newTrialLaunchRecovery(l)
-	var lobbyCursor uint64 // 仅本循环访问；失败也推进，防离线大厅占住队头。
-	var unpreparedCursor uint64
 	// 帮战追杀令到期收尾(r2-gw#2)的游标与轮数、帮战待入账行转换(r2-gw#5 / #6)的游标,仅本循环访问。
 	var bountyCursor data.BountyExpiryCursor
 	bountyEvery, bountyRound := warBountyExpiryEveryRounds(c.OwedInterval), 0
@@ -133,8 +137,9 @@ func (l *GuildLogic) StartTrialBackground(c TrialBackgroundConf) (stop func(), e
 				if stats.failed != 0 && c.RelayAdmission != nil {
 					c.RelayAdmission.Hold()
 				}
-				// 终态追杀令过了保留期按批删(r2-gw#7),同一节拍;只是清理,失败不 Hold。
+				// 终态追杀令过了保留期按批删(r2-gw#7),同一节拍;只是清理,失败不 Hold。帮战与生死状的结算去重行同理。
 				l.purgeTerminalGuildWarBounties(ctx)
+				l.purgeSettledWarRows(ctx)
 			}
 			// 帮战待入账行(r2-gw#5 / #6)与历练待入队物品同一节拍转换:收不了的人那一笔晚到,不跳过。
 			var warOwed warCreditOwedStats
@@ -151,24 +156,15 @@ func (l *GuildLogic) StartTrialBackground(c TrialBackgroundConf) (stop func(), e
 			}
 			l.reportEmblemRefundOwedBacklog(ctx)
 			if d.Lobby != nil {
-				budget, cancel := context.WithTimeout(ctx, 2*time.Second)
-				next, err := d.Lobby.ExpirePendingSQL(budget, lobbyCursor)
-				lobbyCursor = next
-				if err != nil {
+				budget, cancel := context.WithTimeout(ctx, trialLobbyRoundBudget)
+				if _, err := d.Lobby.ExpireDueLobbies(budget, trialLobbyExpiryBatch); err != nil {
 					if c.RelayAdmission != nil {
 						c.RelayAdmission.Hold()
 					}
-					logx.Errorf("[GuildTrial] SQL pending lobby recovery failed: %v", err)
+					logx.Errorf("[GuildTrial] expire overdue trial lobbies failed, will retry on a later round: %v", err)
 				}
-				next, err = d.Lobby.ExpireUnpreparedSQL(budget, unpreparedCursor)
-				unpreparedCursor = next
 				cancel()
-				if err != nil {
-					if c.RelayAdmission != nil {
-						c.RelayAdmission.Hold()
-					}
-					logx.Errorf("[GuildTrial] SQL unprepared lobby recovery failed: %v", err)
-				}
+				l.purgeEndedTrials(ctx, d.Lobby)
 			}
 			if err := launches.round(ctx); err != nil && c.RelayAdmission != nil {
 				c.RelayAdmission.Hold()
@@ -189,6 +185,19 @@ func (l *GuildLogic) StartTrialBackground(c TrialBackgroundConf) (stop func(), e
 		cancel()
 		wg.Wait()
 	}, nil
+}
+
+// purgeEndedTrials 清一批结束满保留期的历练(大厅、开局原件、对局行整组)。只是清理:失败只记日志,不 Hold 排空。
+func (l *GuildLogic) purgeEndedTrials(ctx context.Context, lobbies *data.TrialLobbyRepo) {
+	budget, cancel := context.WithTimeout(ctx, trialLobbyRoundBudget)
+	defer cancel()
+	purged, err := lobbies.PurgeEndedTrials(budget, trialPurgeBatch)
+	if err != nil && ctx.Err() == nil {
+		logx.Errorf("[GuildTrial] purge ended trials failed after purging %d, will retry on a later round: %v", purged, err)
+	}
+	if purged > 0 {
+		logx.Infof("[GuildTrial] purged %d ended trials past retention", purged)
+	}
 }
 
 // foldMergedZoneRanks 把已合走区的旧榜并进最终区(data.GuildRepo.FoldMergedZoneRanks)。合服之后到折叠完成之前,

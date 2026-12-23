@@ -6,7 +6,7 @@ if ($LASTEXITCODE -ne 0) {
     throw '无法确定仓库根目录。'
 }
 
-Write-Host ">>> 按 gitlink 同步子模块: $taskRepoRoot" -ForegroundColor Cyan
+Write-Host ">>> Syncing submodules to their gitlink commits: $taskRepoRoot" -ForegroundColor Cyan
 git -C $taskRepoRoot submodule sync --recursive
 if ($LASTEXITCODE -ne 0) {
     throw '同步子模块地址失败，未开始检出。'
@@ -17,4 +17,4 @@ if ($LASTEXITCODE -ne 0) {
     throw '按 gitlink 初始化或检出子模块失败；请保留错误输出和本地修改。'
 }
 
-Write-Host '>>> 子模块已按父仓记录的提交检出。' -ForegroundColor Green
+Write-Host '>>> Submodules are checked out at the commits recorded by the parent repository.' -ForegroundColor Green

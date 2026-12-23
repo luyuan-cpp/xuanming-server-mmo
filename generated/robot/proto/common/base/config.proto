@@ -217,4 +217,14 @@ message GameConfig {
     // **整段或单键缺失时加载器显式取默认**:standalone、种子 127.0.0.1:6379、不认证(同 Go 各服务 ControlRedis 的缺省);
     // 口令可被环境变量 CONTROL_REDIS_PASSWORD 覆盖。
     RedisClusterConfig control_redis = 12;
+
+    // 好友外观赠礼的区服发行开关(策划 M-8;docs/design/fair-monetization-v2-asset-seams.md §6.11),只有 scene 读。yaml 键名 cosmetic_gift。
+    // 缺段、缺键都是 false = 本区不收送礼请求、客户端不显示赠礼入口:无版号的区漏配也不会开。
+    // K8s 的 node-config 按区写明取值(zones 配置的 cosmeticGiftSendEnabled,缺省关;all-up 与 zone-up 都从那里取),
+    // 不从 bin/etc/game_config.yaml 复制;那份文件里的值只管本机开发。
+    message CosmeticGiftConfig {
+        bool send_enabled = 1;
+    }
+
+    CosmeticGiftConfig cosmetic_gift = 13;
 }

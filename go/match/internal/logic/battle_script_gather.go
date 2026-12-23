@@ -61,8 +61,10 @@ func choiceOfRecord(row *matchpb.MatchBattleScriptLoadoutRecord) battlescript.Ch
 
 // resolveTeamScripts 解析这一局每一方的剧本(docs/design/battle-script.md §5.2),按值冻结进建房原件 team_scripts。
 // teams 与 f.Members 同下标(gatherTeamAssignment 的输出);PVE 的怪物方是 1 队。
+// garrison 是帮战攻旗局的守旗阵托管快照(不在 f.Members 里),按槽位顺序进 1 队,置顶的那位当选用者:
+// 用他自己为这一模式选用的剧本,没选用就用官方绑定(guild-play-v2.md「守旗阵」)。其余模式传 nil。
 // 原件随后整份落库,恢复重放用的就是这一份:剧本只在成局第一次 gather 时解析一次。
-func resolveTeamScripts(svcCtx *svc.ServiceContext, f *matchpb.MatchFormationRecord, teams []uint32) []*battlepb.BattleTeamScript {
+func resolveTeamScripts(svcCtx *svc.ServiceContext, f *matchpb.MatchFormationRecord, teams []uint32, garrison []*battlepb.BattlePlayerSnapshot) []*battlepb.BattleTeamScript {
 	scripts := svcCtx.ActiveBattleScripts()
 	if svcCtx == nil || scripts == nil {
 		return nil
@@ -83,6 +85,9 @@ func resolveTeamScripts(svcCtx *svc.ServiceContext, f *matchpb.MatchFormationRec
 		}
 		side := &sides[teams[i]]
 		side.Members = append(side.Members, battlescript.Member{PlayerID: member.GetPlayerId(), Captain: member.GetCaptain()})
+	}
+	for i, guard := range garrison {
+		sides[1].Members = append(sides[1].Members, battlescript.Member{PlayerID: guard.GetPlayerId(), Captain: i == 0})
 	}
 	pve := battlescript.IsPveMatchMode(f.Mode)
 	var out []*battlepb.BattleTeamScript

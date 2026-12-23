@@ -30,7 +30,7 @@
 | 断线 | Disconnect 删除 | 会话摘除 | 无连接 |
 | gate 进程重启 | 旧键没人续租，最长一个寿命后过期（键含旧 UUID，新连接用不上） | 新进程新 UUID，新连接新代次，没有任何旧身份 | 客户端重新取票 → Login（token 有效即可）→ 对原角色 EnterGame；仅凭 player_id 不能恢复。旧会话由 player_locator 的 gate 清扫回收 |
 
-客户端自动重连已在客户端实现（`mmorpg-client` 的 `Assets/Scripts/Game/GameClient.Reconnect.cs`），服务端契约不变：重新登录走的是现有 `ReplaceLogin / LOGIN_RECONNECT` 判定。流程是在游戏中断线后，20 秒总期限内：令牌将到期先用 refresh token 换新（不保存、不重放密码）→ 向网关重新分配 gate 并领新票据 → 连新 gate 验票 → 用访问令牌 Login → 对原角色 EnterGame → 等 NotifyEnterScene；不重新选角。2026-11-11 起期限内对「还没连上新 gate」的暂时故障退避重试（0.5 秒起翻倍、封顶 4 秒、±20% 抖动）：网关暂时连不上，或返回限流 / 内部错误 / 区暂不可用，分到已停的 gate（gate 崩溃后旧注册过期前），验票前断线或超时。票据被拒、排队、区不存在，以及新 gate 接受票据之后登录或进场被拒（令牌失效、被顶号、角色不能进）都是确定结论，立即交回选服流程，不和服务端对抗。被踢线或显式登出不触发自动重连。
+客户端自动重连已在客户端实现（`mmorpg-client` 的 `Assets/Scripts/Game/GameClient.Reconnect.cs`），服务端契约不变：重新登录走的是现有 `ReplaceLogin / LOGIN_RECONNECT` 判定。流程是在游戏中断线后，20 秒期限内连上一个新 gate（2026-12-22 起期限只管到验票通过；之后登录、进场按各自原有的超时，见 [scene-node-loss-player-recovery.md](scene-node-loss-player-recovery.md) §2.3）：令牌将到期先用 refresh token 换新（不保存、不重放密码）→ 向网关重新分配 gate 并领新票据 → 连新 gate 验票 → 用访问令牌 Login → 对原角色 EnterGame → 等 NotifyEnterScene；不重新选角。2026-11-11 起期限内对「还没连上新 gate」的暂时故障退避重试（0.5 秒起翻倍、封顶 4 秒、±20% 抖动）：网关暂时连不上，或返回限流 / 内部错误 / 区暂不可用，分到已停的 gate（gate 崩溃后旧注册过期前），验票前断线或超时。票据被拒、排队、区不存在，以及新 gate 接受票据之后登录或进场被拒（令牌失效、被顶号、角色不能进）都是确定结论，立即交回选服流程，不和服务端对抗。被踢线或显式登出不触发自动重连。
 
 ## 3. 签名契约（v2，2026-11-11 起；未编译）
 

@@ -6,11 +6,11 @@ import "github.com/prometheus/client_golang/prometheus"
 var (
 	battleScriptResolveTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Subsystem: subsystem, Name: "battle_script_resolve_total",
-		Help: "建房时每一方的剧本解析结局:side = player / monster;outcome = chosen_official / chosen_player / bound / none / fell_back。fell_back 表示选用没用上(读库失败、剧本失效、配表变了),已退回官方绑定或不带剧本。",
+		Help: "Battle script resolution for each side when creating a battle room, by side (player|monster) and outcome (chosen_official|chosen_player|bound|none|fell_back). fell_back means the selected script could not be used (database read failed, script invalidated or tables changed) and the side fell back to the official binding or to no script.",
 	}, []string{"side", "outcome"})
 	battleScriptRequestTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Subsystem: subsystem, Name: "battle_script_request_total",
-		Help: "剧本接口的结局:rpc = list / submit / delete / loadout / review_list / review;result = ok / rejected / denied / error。",
+		Help: "Battle script RPC results by rpc (list|submit|delete|loadout|review_list|review) and result (ok|rejected|denied|error).",
 	}, []string{"rpc", "result"})
 	// battleScriptReviewPurgedTotal 保留期清理删除的审核流水行数(battle-script.md §6.4)。
 	battleScriptReviewPurgedTotal = prometheus.NewCounter(prometheus.CounterOpts{

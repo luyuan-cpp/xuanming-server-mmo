@@ -139,7 +139,7 @@ func TestRequestReceiptTiDBPurgeDeletesClosedTeamLaunchWithItsRolesAndIntent(t *
 		kept       bool
 	}{
 		{1, 5, 1000, false},
-		{2, 4, 1000, true}, // 已建房、等终局
+		{2, 3, 1000, true}, // 成局中:没关单的不删
 		{3, 5, now, true},  // 保留期内
 	}
 	const actor = uint64(41)

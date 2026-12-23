@@ -11,15 +11,16 @@ package main
 //	S2 两队队员登录,每队 battle_team_size 人。
 //	S3 GM 把队员升到参赛等级。
 //	S4 两队各自建队、邀请、入队、排阵、锁定报名(等级落盘前回等级不足,隔几秒重发)。
-//	S5 观众给甲队助威。
+//	S5 总览说还收助威(cheer_window_open),观众给甲队助威。
 //	S6 GM 推进到海选。
 //	S7 两队打 participation_min_matches 场海选(保底完赛场次):甲队队长挂单、乙队队长配对成局,
 //	   六人直连、锁定战前变阵、自动战斗打到终局,再等 match 把这一场记进两队战绩。
-//	S8 GM 推进到淘汰赛:两强决赛(规则表开了四强起 BO3,决赛是 BO3)。
+//	S8 GM 推进到淘汰赛:两强决赛(规则表开了四强起 BO3,决赛是 BO3)。还没开打,总览仍说收助威。
 //	S9 观众预测甲队赢决赛。
-//	S10 逐局打决赛,直到决出胜负。开局的路径各走一遍:第 1 局两队队长就绪开打;第 2 局谁都不点,等局间换阵
+//	S10 逐局打决赛,直到决出胜负。第 1 局开打前观众喝一次彩、在观战交流里说一句,再各拉一次,冷却里的第二次喝彩被拒。
+//	    开局的路径各走一遍:第 1 局两队队长就绪开打;第 2 局谁都不点,等局间换阵
 //	    (规则表 intermission_seconds,默认 60 秒)到点由 match 的赛季驱动自动开(TakeDueIntermissionLaunches),
-//	    期间全员续地域探测;打到第 3 局时两队队长在局间就绪,提前开打。
+//	    期间全员续地域探测;打到第 3 局时两队队长在局间就绪,提前开打。决赛打完,总览说不再收助威(淘汰赛有一局开打就不收)。
 //	S11 等 match 的赛季驱动(5 秒一拍)结算:冠军队名次 1、亚军队名次 2。
 //	S12 队员与观众领奖:冠军队领冠军档、亚军队领亚军档、观众领助威档,带附件的都发成邮件(mail_id 非 0)。
 //	S13 观众读神机问道榜:决赛那条预测已按冠军结算。只有一场可猜,到不了竞猜纪念礼的命中门槛(规则表 2 场),所以不断言这一档。
@@ -70,6 +71,9 @@ const (
 var (
 	tipTournamentStageClosed   = uint32(tiptable.MatchError_kMatchTournamentStageClosed)
 	tipTournamentMatchNotReady = uint32(tiptable.MatchError_kMatchTournamentMatchNotReady)
+	// 观战喝彩还在冷却(每人每场 5 秒一次)。
+	tipTournamentSpectateCheerCooldown = uint32(tiptable.MatchError_kMatchTournamentSpectateCheerCooldown)
+	// tipTeamMemberNotReady 复用 team_smoke_scenario.go 中的同包声明（TeamError_kTeamMemberNotReady）。
 	// MATCH_RUN_MODE 不是 dev / test 时,match 拒绝 GM 指令回的码(go/match/internal/logic/tournament_gm_logic.go)。
 	tipTournamentGmRefused = uint32(tiptable.CommonError_kFeatureUnavailable)
 )
@@ -96,10 +100,10 @@ func tournamentSmokeGmOutcome(from *match.TournamentSeasonView, tip uint32, now 
 		return nil, fmt.Errorf("GmAdvanceTournamentStage was refused with tip=%d: match runs GM client RPCs only when MATCH_RUN_MODE is dev or test "+
 			"(tools/scripts/start_game.ps1 sets it; the match log has a \"[match] GM client RPCs allowed=\" line at startup)", tip)
 	case tip == tipTournamentMatchNotReady:
-		// GM 不越过还在打或在 BO3 局间换阵的淘汰赛对局(CountLiveTournamentKnockoutGames)。打到淘汰赛中途失败的那一轮会留下一局。
-		return nil, fmt.Errorf("GmAdvanceTournamentStage(season=%d stage=%s) returned tip=%d: a knockout game of this season is still in battle "+
-			"or in a BO3 intermission and the GM does not skip past a live game; an earlier run that stopped mid-knockout leaves one behind. "+
-			"Wait for that battle to end or wipe the local database (the game is not live), then rerun",
+		// 还有海选或淘汰赛对局已就绪或在打时,match 在切阶段的事务里拒绝(authority.ErrTournamentGamesInFlight)。
+		return nil, fmt.Errorf("GmAdvanceTournamentStage(season=%d stage=%s) returned tip=%d: a game of this season is ready or still in battle "+
+			"and the stage does not change until it lands; a battle left by an earlier run lands when it ends, or when match aborts it at its "+
+			"authority deadline and puts the match back to replayable. Wait and rerun, or wipe the local database (the game is not live)",
 			from.GetSeasonId(), from.GetStage(), tip)
 	default:
 		return nil, fmt.Errorf("GmAdvanceTournamentStage(season=%d stage=%s) returned tip=%d with season=%d stage=%s; "+
@@ -161,6 +165,43 @@ func tournamentSmokeFight(bot *teamSmokeBot, since int, battleId uint64) error {
 	}
 	_, err = bot.finishBattleOn(direct, since, battleId)
 	return err
+}
+
+// tournamentSmokeSpectate 让观众在还没打完的 battleID 里喝一次彩、说一句话,再各拉一次。
+// 两条路的状态都在 match 私有 Redis:喝彩由一段 Lua 成批写进这一场的槽,冷却键在玩家自己的槽。单测只跑过 miniredis,
+// 真 Redis Cluster 上脚本能不能执行、键有没有跨槽,只有这一步能看出来。
+func tournamentSmokeSpectate(run *tournamentSmokeRun, step string, fan *teamSmokeBot, battleID uint64) {
+	cheer := &match.SendTournamentSpectateCheerRequest{BattleId: battleID, PhraseId: 1}
+	sent := &match.SendTournamentSpectateCheerResponse{}
+	run.expectSuccess(step, fan, "SendTournamentSpectateCheer", game.MatchServiceSendTournamentSpectateCheerMessageId, cheer, sent)
+	secondTip := run.request(step, fan, "SendTournamentSpectateCheer", game.MatchServiceSendTournamentSpectateCheerMessageId, cheer,
+		&match.SendTournamentSpectateCheerResponse{})
+	pulled := &match.GetTournamentSpectateCheerResponse{}
+	run.expectSuccess(step, fan, "GetTournamentSpectateCheer", game.MatchServiceGetTournamentSpectateCheerMessageId,
+		&match.GetTournamentSpectateCheerRequest{BattleId: battleID}, pulled)
+	// 这一局只有这一个观众:头一次之后人气恰好是 1,冷却里的第二次被拒、不计数,拉到的还是 1。
+	if sent.GetCountA() != 1 || len(sent.GetRecentCheers()) != 1 || secondTip != tipTournamentSpectateCheerCooldown ||
+		pulled.GetCountA() != 1 || len(pulled.GetRecentCheers()) != 1 {
+		run.fail(step, "spectate cheers of battle_id=%d: the first answered count_a=%d recent=%d, the second within the cooldown answered tip=%d, "+
+			"the pull answered count_a=%d recent=%d; want 1 and 1, tip %d, 1 and 1", battleID, sent.GetCountA(), len(sent.GetRecentCheers()),
+			secondTip, pulled.GetCountA(), len(pulled.GetRecentCheers()), tipTournamentSpectateCheerCooldown)
+	}
+
+	said := &match.SendBattleSpectateChatResponse{}
+	if tip := run.request(step, fan, "SendBattleSpectateChat", game.MatchServiceSendBattleSpectateChatMessageId,
+		&match.SendBattleSpectateChatRequest{BattleId: battleID, Content: "甲队加油"}, said); tip != 0 {
+		run.fail(step, "SendBattleSpectateChat to battle_id=%d returned tip=%d; match logs internal failures as \"[spectate_chat]\"", battleID, tip)
+	}
+	heard := &match.PullBattleSpectateChatResponse{}
+	if tip := run.request(step, fan, "PullBattleSpectateChat", game.MatchServicePullBattleSpectateChatMessageId,
+		&match.PullBattleSpectateChatRequest{BattleId: battleID}, heard); tip != 0 {
+		run.fail(step, "PullBattleSpectateChat of battle_id=%d returned tip=%d; match logs internal failures as \"[spectate_chat]\"", battleID, tip)
+	}
+	if said.GetMessage().GetSeq() == 0 || len(heard.GetMessages()) != 1 || heard.GetMessages()[0].GetSeq() != said.GetMessage().GetSeq() {
+		run.fail(step, "spectate chat of battle_id=%d: sent seq=%d but the pull answered enabled=%v with %d messages, want exactly that one",
+			battleID, said.GetMessage().GetSeq(), heard.GetEnabled(), len(heard.GetMessages()))
+	}
+	run.pass(step, "battle_id=%d: one cheer counted, the second refused by the cooldown, one chat message delivered", battleID)
 }
 
 // tournamentSmokeClaimError 核对一次领奖的回包(纯函数):恰好领到本季 want 这几档各一条,状态已领取;
@@ -281,6 +322,11 @@ func RunTournamentSeasonSmoke(cfg *config.Config) {
 	pass("S4-register", "squad A=%d and squad B=%d registered with %d members each", squadAID, squadBID, teamSize)
 
 	// ---- S5:观众给甲队助威 ----
+	// 客户端只按总览的 cheer_window_open 显示助威按钮(D28),所以先核对它,三个分支各在 S5、S8、S10 核一次。
+	if !overview("S5-cheer", fan).GetCurrentSeason().GetCheerWindowOpen() {
+		fail("S5-cheer", "the overview says cheer_window_open=false during registration, so the client hides the cheer button; "+
+			"match computes it in tournamentCheerWindowOpenTx")
+	}
 	cheered := &match.CheerTournamentSquadResponse{}
 	expectSuccess("S5-cheer", fan, "CheerTournamentSquad", game.MatchServiceCheerTournamentSquadMessageId,
 		&match.CheerTournamentSquadRequest{SquadId: squadAID}, cheered)
@@ -323,7 +369,7 @@ func RunTournamentSeasonSmoke(cfg *config.Config) {
 			}
 			if time.Now().After(deadline) {
 				fail(step, "match %d is still state=%s game=%d %s after the intermission was due; match auto-launches it on the 5-second "+
-					"season tick, look for \"[tournament] auto-launch BO3 game failed\" in the match log", matchID, active.GetState(),
+					"season tick, look for \"[tournament] driver intermission\" in the match log", matchID, active.GetState(),
 					active.GetCurrentGameIndex(), budget)
 			}
 			if time.Now().After(nextProbe) {
@@ -370,7 +416,12 @@ func RunTournamentSeasonSmoke(cfg *config.Config) {
 	if season.GetKnockoutTeamCount() != 2 {
 		fail("S8-knockout", "knockout_team_count=%d, want 2 (the two registered squads make a final)", season.GetKnockoutTeamCount())
 	}
-	final := overview("S8-knockout", captainA).GetMyActiveMatch()
+	knockout := overview("S8-knockout", captainA)
+	if !knockout.GetCurrentSeason().GetCheerWindowOpen() {
+		fail("S8-knockout", "the overview says cheer_window_open=false before any knockout match started; "+
+			"cheering stays open until the first knockout match starts (tournamentCheerWindowOpenTx in match)")
+	}
+	final := knockout.GetMyActiveMatch()
 	sides := map[uint64]bool{final.GetSquadAId(): true, final.GetSquadBId(): true}
 	if final.GetMatchId() == 0 || final.GetPhase() != match.TournamentMatchPhase_TOURNAMENT_MATCH_PHASE_KNOCKOUT || !sides[squadAID] || !sides[squadBID] {
 		fail("S8-knockout", "squad A's active match is match_id=%d phase=%s squads %d vs %d, want the knockout final between %d and %d",
@@ -402,6 +453,10 @@ func RunTournamentSeasonSmoke(cfg *config.Config) {
 		} else {
 			battleID, marks = launch(step, final.GetMatchId())
 		}
+		if gameNo == 1 {
+			// 必须在 fight 之前:打完以后观战交流就关了。
+			tournamentSmokeSpectate(run, "S10-spectate", fan, battleID)
+		}
 		fight(step, battleID, marks)
 		finalGames = gameNo
 		// 这一局记进比分后,对局要么进入局间换阵(下一局序号 gameNo+1),要么决出胜负、不再是活跃对局。
@@ -426,6 +481,10 @@ func RunTournamentSeasonSmoke(cfg *config.Config) {
 	}
 	if !decided {
 		fail("S10-final", "final match %d is not decided after %d games (best_of=%d)", final.GetMatchId(), finalGames, bestOf)
+	}
+	if overview("S10-final", fan).GetCurrentSeason().GetCheerWindowOpen() {
+		fail("S10-final", "the overview still says cheer_window_open=true after the knockout final was played, so the client keeps "+
+			"showing the cheer button; match closes cheering once any knockout match starts (tournamentCheerWindowOpenTx)")
 	}
 
 	// ---- S11:等赛季结算 ----

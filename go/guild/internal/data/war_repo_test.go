@@ -25,6 +25,7 @@ import (
 	"shared/assetop"
 	"shared/currencytype"
 	"shared/gameday"
+	"shared/workshard"
 
 	"guild/internal/constants"
 	"guild/internal/war"
@@ -406,6 +407,10 @@ func TestPostBountyEscrowFinalizeSettlesTheBounty(t *testing.T) {
 			require.True(t, hasOp)
 			require.Equal(t, pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_ESCROW, row.Kind)
 			require.Equal(t, uint32(pb.GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_ESCROW_PENDING), rec.GetStatus())
+			// 到期索引以片号列打头(2026-12-22):发单写下的 work_shard 必须是 bounty_id % 64,漏写的行全落在第 0 片。
+			var shard int
+			require.NoError(t, f.db.QueryRowContext(f.ctx, "SELECT work_shard FROM guild_war_bounty WHERE bounty_id=?", rec.GetBountyId()).Scan(&shard))
+			require.Equal(t, workshard.ShardOf(rec.GetBountyId()), shard)
 
 			finalized, err := f.store.Finalize(f.ctx, assetop.Op{OpID: escrowOpID, PlayerID: warTestIssuer}, tc.status, tc.res, finalNowMs)
 			require.NoError(t, err)
@@ -890,6 +895,45 @@ func TestSettleWarBattle_StalePlayerStateBasisConflicts(t *testing.T) {
 	assert.Equal(t, 1, warBattleRows(t, f, 5302))
 }
 
+// 输方全员没拿到战功(逃跑 / 没过防挂机门槛)时,第 5 步原先不锁这一方帮的本周行,第 6 步给这一方的人改功臣榜却是整行写回:
+// 别的事务(另一局结算加帮会战功、领分红加分红池)先持着这一行、后提交,它加的数就被这次写回的旧值盖掉。
+// 现在第 5 步对两方帮的本周行都先锁住(2026-12-18 复核)。摆法:另一个事务先改这一行不提交,结算卡在这一行上,再放行。
+func TestSettleWarBattle_LoserWithoutMeritKeepsConcurrentProgressWrites(t *testing.T) {
+	f := openWarFixture(t)
+	// 目标是本帮本周头号功臣(个人周战功 50);帮会战功 100,分红池 3。
+	mustExec(t, f.ctx, f.db,
+		"INSERT INTO guild_war_weekly_progress (guild_id,week_key,guild_merit,dividend_pool_count,mvp1_player_id,mvp1_merit,mvp2_player_id,mvp2_merit,first_win_player1_id,first_win_player2_id,first_win_at_ms,updated_ms) VALUES (?,?,100,3,?,50,0,0,0,0,0,?)",
+		warTestTargetGuild, warTestWeekKey, warTestTarget, testNowMs)
+	mustExec(t, f.ctx, f.db,
+		"INSERT INTO guild_war_player_state (player_id,zone_id,peace_mode,peace_ready_at_ms,open_challenge,protect_until_ms,streak_count,streak_distinct_count,streak_last_opponent_id,weekly_week_key,weekly_merit,milestone_claimed_mask,dividend_claimed_count,bounty_protect_until_ms,last_garrison_refresh_ms,last_track_ms,updated_ms) VALUES (?,?,0,0,0,0,0,0,0,?,50,0,0,0,0,0,?)",
+		warTestTarget, warTestZone, warTestWeekKey, testNowMs)
+
+	// 并发写者:持着目标帮的本周行,加了 30 帮会战功、2 份分红,还没提交。
+	other, err := f.db.BeginTx(f.ctx, nil)
+	require.NoError(t, err)
+	defer func() { _ = other.Rollback() }()
+	_, err = other.ExecContext(f.ctx,
+		"UPDATE guild_war_weekly_progress SET guild_merit = guild_merit + 30, dividend_pool_count = dividend_pool_count + 2 WHERE guild_id = ? AND week_key = ?",
+		warTestTargetGuild, warTestWeekKey)
+	require.NoError(t, err)
+
+	// 本局猎手胜,目标一方没有战功(DefenderMeritAdd = 0)、也没赢。
+	done := lockOrderGo(func() error {
+		_, sErr := f.war.SettleWarBattle(f.ctx, warPlainInput(5351, pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_FIELD_ROAD, true))
+		return sErr
+	})
+	lockOrderAwaitLockWaits(f.ctx, f.db, 1, 500*time.Millisecond)
+	require.NoError(t, other.Commit())
+	require.NoError(t, <-done)
+
+	prog, err := f.war.GetWeeklyProgress(f.ctx, warTestTargetGuild, warTestWeekKey)
+	require.NoError(t, err)
+	assert.Equal(t, uint64(130), prog.GetGuildMerit(), "并发事务加的帮会战功不能被功臣榜的整行写回盖掉")
+	assert.Equal(t, uint32(5), prog.GetDividendPoolCount(), "并发事务加的分红池同理")
+	assert.Equal(t, warTestTarget, prog.GetMvp1PlayerId(), "功臣榜照常写回")
+	assert.Equal(t, 1, warBattleRows(t, f, 5351))
+}
+
 // 宿敌约战比分在结算事务里计入(第 9b 步):胜场与两方帮本局实际入账的周战功。约战已收官、或本局结束时已过约战结束时刻,
 // 回冲突、整笔不写(调用方重算成非约战局)。
 func TestSettleWarBattle_FeudScoreCountsInTheSettlementTransaction(t *testing.T) {
@@ -1003,4 +1047,144 @@ func TestListRecentWarBattlesForDiminishing(t *testing.T) {
 	rows, err = f.war.ListRecentSiegesOnGarrison(f.ctx, warTestHunterGuild, 0, 1, since)
 	require.NoError(t, err)
 	assert.Equal(t, []uint64{testNowMs - 400}, finishedTimes(rows))
+}
+
+// ── 守旗阵按成员真实养成登记(docs/planning/guild-play-v2-implementation-plan.md「守旗阵按成员真实养成登记」) ──
+
+const warTestGarrisonGuild uint64 = 9400
+
+// openGarrisonFixture 在 warFixture 之上建一个四人帮:帮主 9401、长老 9402、成员 9403 与 9404。
+func openGarrisonFixture(t *testing.T) warFixture {
+	t.Helper()
+	f := openWarFixture(t)
+	seedManagedGuild(t, f.ctx, f.db, warTestGarrisonGuild, warTestZone, 1, 30, 9401,
+		map[uint64]uint32{9402: constants.RoleOfficer, 9403: constants.RoleMember, 9404: constants.RoleMember})
+	return f
+}
+
+// warGarrisonRec 是 logic 按 scene 抓拍填好的一行(这里只关心展示列与载荷原样落库)。
+func warGarrisonRec(playerID uint64, level uint32) *pb.GuildWarGarrisonRecord {
+	return &pb.GuildWarGarrisonRecord{PlayerId: playerID, PlayerName: "guard", Level: level, SnapshotPayload: []byte{0x08, 0x01}}
+}
+
+func warRegisterGarrison(t *testing.T, f warFixture, playerID, nowMs uint64, maxSlots uint32) ([]*pb.GuildWarGarrisonRecord, uint64, error) {
+	t.Helper()
+	return f.war.RegisterGarrison(f.ctx, warTestGarrisonGuild, playerID, warTestZone, warTestWeekKey, warGarrisonRec(playerID, 60), nowMs, maxSlots, 60)
+}
+
+// warGarrisonLayout 把槽位列表写成 [槽号, 玩家号] 对,断言顺序与槽号用。
+func warGarrisonLayout(slots []*pb.GuildWarGarrisonRecord) [][2]uint64 {
+	out := make([][2]uint64, 0, len(slots))
+	for _, s := range slots {
+		out = append(out, [2]uint64{uint64(s.GetSlotIndex()), s.GetPlayerId()})
+	}
+	return out
+}
+
+// 置顶只在已占用的槽号之间轮换:目标先挪到临时槽号 0,前面的槽从后往前各后移一格,目标最后放进最小槽号。不连库。
+func TestGarrisonPromoteMovesRotateOnlyTheOccupiedSlots(t *testing.T) {
+	slots := []*pb.GuildWarGarrisonRecord{{SlotIndex: 1, PlayerId: 11}, {SlotIndex: 3, PlayerId: 33}, {SlotIndex: 4, PlayerId: 44}}
+	assert.Equal(t, []garrisonSlotMove{{from: 4, to: 0}, {from: 3, to: 4}, {from: 1, to: 3}, {from: 0, to: 1}}, garrisonPromoteMoves(slots, 2))
+	assert.Equal(t, []garrisonSlotMove{{from: 3, to: 0}, {from: 1, to: 3}, {from: 0, to: 1}}, garrisonPromoteMoves(slots, 1))
+	assert.Equal(t, uint32(2), firstFreeGarrisonSlot(slots, 5))
+	assert.Zero(t, firstFreeGarrisonSlot(slots[:1], 1))
+	assert.Equal(t, uint32(3), garrisonSlotOf(slots, 33))
+	assert.Zero(t, garrisonSlotOf(slots, 99))
+}
+
+// 登记按空槽依次占位、刷新留在原槽;冷却按本人上一次登记判,先下阵再登记也绕不开(原写法只在已有槽位时判);满员回 ErrWarGarrisonFull。
+func TestRegisterGarrison_SlotsCooldownAndFull(t *testing.T) {
+	f := openGarrisonFixture(t)
+	_, next, err := warRegisterGarrison(t, f, 9401, testNowMs, 5)
+	require.NoError(t, err)
+	assert.Equal(t, testNowMs+60_000, next)
+	_, _, err = warRegisterGarrison(t, f, 9403, testNowMs, 5)
+	require.NoError(t, err)
+	slots, _, err := warRegisterGarrison(t, f, 9404, testNowMs, 5)
+	require.NoError(t, err)
+	assert.Equal(t, [][2]uint64{{1, 9401}, {2, 9403}, {3, 9404}}, warGarrisonLayout(slots))
+	assert.Empty(t, slots[0].GetSnapshotPayload(), "登记应答只带展示列")
+
+	_, _, err = warRegisterGarrison(t, f, 9401, testNowMs+59_000, 5)
+	require.ErrorIs(t, err, ErrWarGarrisonCooldown)
+	_, err = f.war.WithdrawGarrison(f.ctx, warTestGarrisonGuild, 9401, 9401)
+	require.NoError(t, err)
+	_, _, err = warRegisterGarrison(t, f, 9401, testNowMs+59_000, 5)
+	require.ErrorIs(t, err, ErrWarGarrisonCooldown, "先下阵再登记照样受冷却")
+	slots, _, err = warRegisterGarrison(t, f, 9401, testNowMs+60_000, 5)
+	require.NoError(t, err)
+	assert.Equal(t, [][2]uint64{{1, 9401}, {2, 9403}, {3, 9404}}, warGarrisonLayout(slots), "下阵空出的 1 号槽由他重新占回")
+
+	slots, _, err = f.war.RegisterGarrison(f.ctx, warTestGarrisonGuild, 9403, warTestZone, warTestWeekKey,
+		warGarrisonRec(9403, 61), testNowMs+60_000, 5, 60)
+	require.NoError(t, err)
+	assert.Equal(t, [][2]uint64{{1, 9401}, {2, 9403}, {3, 9404}}, warGarrisonLayout(slots), "刷新留在原槽")
+	assert.Equal(t, uint32(61), slots[1].GetLevel(), "展示列跟着新快照走")
+	stored, err := f.war.ListGarrisonSnapshots(f.ctx, warTestGarrisonGuild)
+	require.NoError(t, err)
+	require.Len(t, stored, 3)
+	assert.Equal(t, []byte{0x08, 0x01}, stored[1].GetSnapshotPayload(), "开局读得到载荷")
+
+	_, _, err = warRegisterGarrison(t, f, 9402, testNowMs, 3)
+	require.ErrorIs(t, err, ErrWarGarrisonFull)
+	_, _, err = f.war.RegisterGarrison(f.ctx, warTestGarrisonGuild, warTestHunter, warTestZone, warTestWeekKey,
+		warGarrisonRec(warTestHunter, 60), testNowMs, 5, 60)
+	require.ErrorIs(t, err, ErrNotGuildMember, "别帮的人登记不进来")
+}
+
+// 撤下他人与置顶只认锁住的成员行里的帮主 / 长老;本人随时可下自己的阵;目标没有槽位或已在最前按幂等成功处理。
+func TestWithdrawAndPromoteGarrison_RolesAndOrder(t *testing.T) {
+	f := openGarrisonFixture(t)
+	for _, player := range []uint64{9401, 9403, 9404} {
+		_, _, err := warRegisterGarrison(t, f, player, testNowMs, 5)
+		require.NoError(t, err)
+	}
+	_, err := f.war.WithdrawGarrison(f.ctx, warTestGarrisonGuild, 9403, 9404)
+	require.ErrorIs(t, err, ErrRankTooLow, "成员不能撤下别人")
+	_, err = f.war.PromoteGarrison(f.ctx, warTestGarrisonGuild, 9403, 9403)
+	require.ErrorIs(t, err, ErrRankTooLow, "成员不能置顶,自己的也不行")
+	_, err = f.war.PromoteGarrison(f.ctx, warTestGarrisonGuild, 9402, warTestHunter)
+	require.ErrorIs(t, err, ErrTargetNotMember)
+
+	slots, err := f.war.PromoteGarrison(f.ctx, warTestGarrisonGuild, 9402, 9404)
+	require.NoError(t, err)
+	assert.Equal(t, [][2]uint64{{1, 9404}, {2, 9401}, {3, 9403}}, warGarrisonLayout(slots), "长老把 3 号槽置顶,其余按原顺序后移")
+	slots, err = f.war.PromoteGarrison(f.ctx, warTestGarrisonGuild, 9401, 9404)
+	require.NoError(t, err)
+	assert.Equal(t, [][2]uint64{{1, 9404}, {2, 9401}, {3, 9403}}, warGarrisonLayout(slots), "已在最前不动")
+	slots, err = f.war.PromoteGarrison(f.ctx, warTestGarrisonGuild, 9401, 9402)
+	require.NoError(t, err)
+	assert.Len(t, slots, 3, "目标没有槽位不动")
+
+	slots, err = f.war.WithdrawGarrison(f.ctx, warTestGarrisonGuild, 9402, 9401)
+	require.NoError(t, err)
+	assert.Equal(t, [][2]uint64{{1, 9404}, {3, 9403}}, warGarrisonLayout(slots), "长老撤下帮主,空槽留在原处")
+	slots, err = f.war.PromoteGarrison(f.ctx, warTestGarrisonGuild, 9401, 9403)
+	require.NoError(t, err)
+	assert.Equal(t, [][2]uint64{{1, 9403}, {3, 9404}}, warGarrisonLayout(slots), "只在已占用的槽号之间轮换")
+	for i := 0; i < 2; i++ {
+		slots, err = f.war.WithdrawGarrison(f.ctx, warTestGarrisonGuild, 9403, 9403)
+		require.NoError(t, err)
+		assert.Equal(t, [][2]uint64{{3, 9404}}, warGarrisonLayout(slots), "本人下阵,重复下阵幂等")
+	}
+}
+
+// 踢人、退帮在删成员行的同一事务里删他的守旗阵槽位(原先是提交之后另跑一条删除、错误被丢弃);别人的槽位不动。
+func TestKickAndLeaveRemoveTheGarrisonSlotInTheSameTransaction(t *testing.T) {
+	f := openGarrisonFixture(t)
+	for _, player := range []uint64{9401, 9403, 9404} {
+		_, _, err := warRegisterGarrison(t, f, player, testNowMs, 5)
+		require.NoError(t, err)
+	}
+	_, err := f.repo.KickMember(f.ctx, warTestGarrisonGuild, 9401, 9403, testNowMs+10)
+	require.NoError(t, err)
+	_, err = f.repo.LeaveGuild(f.ctx, warTestGarrisonGuild, 9404, testNowMs+20)
+	require.NoError(t, err)
+
+	slots, err := f.war.ListGarrisonSlots(f.ctx, warTestGarrisonGuild)
+	require.NoError(t, err)
+	assert.Equal(t, [][2]uint64{{1, 9401}}, warGarrisonLayout(slots))
+	var left int
+	require.NoError(t, f.db.QueryRowContext(f.ctx, "SELECT COUNT(*) FROM guild_war_garrison WHERE player_id IN (?,?)", 9403, 9404).Scan(&left))
+	assert.Zero(t, left, "被踢、退帮的人在任何帮都没有守旗槽")
 }

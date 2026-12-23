@@ -1,6 +1,8 @@
 # match 按池撮合的告警(docs/design/global-match-hierarchical-pools.md §5、§14),后台循环的活性(组 match.loop-liveness,
-# docs/design/assetop-redelivery-sharding-20261110.md §14.10),以及保留期清理的失败与逾期(组 match.retention,
-# docs/design/battle-script.md §6.4)。安装方式与 rank / mail 相同:
+# docs/design/assetop-redelivery-sharding-20261110.md §14.10),保留期清理的失败与逾期(组 match.retention,
+# docs/design/battle-script.md §6.4),论剑排位换季卡住(组 match.ranked-season,
+# docs/design/ranked-play-production-architecture.md §2.5),以及事务死锁(组 match.transaction,
+# docs/design/horizontal-scale-logical-db.md §8.7)。安装方式与 rank / mail 相同:
 #   kubectl apply -n observability -f deploy/k8s/match-alerts.yaml
 # 抓取前提:集群里要有按注解抓取 match 指标端口(9170,go/match/etc 下服务配置的 MetricsListenAddr)的 job 或 PodMonitor;
 # 本文件里以 match 加下划线开头的词都会被契约测试当成指标名核对,注释里不要写这种形状的文件名。
@@ -94,6 +96,60 @@ spec:
               或循环意外退出(序列停在退出的那一刻)。撮合与投榜按片分工,停住的副本名下的撮合段、投榜片没人做,
               这些段的排队不成局、排名不更新,别的副本照常推进。先按点位名查这个 Pod 的日志(goroutine_panic 事件带栈),
               再看它连的库与 Redis;查不出就重启这个 Pod,它的片会换到别的副本。
+
+    # 论剑排位换季卡住(2026-12-22,docs/design/ranked-play-production-architecture.md §2.5)。负责换季的那个副本每 5 秒报两个逾期秒数,
+    # 别的副本报 0,所以取最大。原先换季没有任何告警:卡在哪一步都只有玩家先发现排位打不了。
+    - name: match.ranked-season
+      interval: 60s
+      rules:
+        # 赛季到期到新赛季开出来之间排位关着,正常只等到期前成局的最后一局打完。最坏一局:战斗时长上限 1 小时、备战 2 分钟、
+        # 终局宽限 1 分钟、截止作废取证最多再等 12 分钟,合计 75 分钟;门槛取 90 分钟,等最后一局不会响。
+        - alert: MatchRankedSeasonNotOpened
+          expr: |
+            max(match_ranked_season_overdue_seconds{part="open_next_season"}) > 5400
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "论剑排位赛季到期 90 分钟还没开出新赛季,全服排位关着"
+            description: >-
+              当前赛季已经到期 {{ $value | printf "%.0f" }} 秒。先看最新一季(season_id 最大的一行)的 rollover_stage 停在哪一步:
+              1 还有本季的局没了结(match 库的排位待了结表里还有这一季的行,按对局号查那一局为什么没有终局,或评分入账、流派合并为什么一直失败),
+              或还有旧季的票没关完(match_authority_ticket 里 state=1、入队时刻早于赛季结束的排位票;各副本按 player_id 分片关,看负责那一片的副本的日志);
+              2~3 投榜没停住或没投完(看 match.rank_publish 点位和 rank 服务);4 封榜被 rank 拒绝或连不上 rank;0 或 5 看下面这条日志。
+              负责的副本每轮失败都打 `ranked season maintenance failed`,后面带的是哪一段、什么错。
+
+        # 旧季的名次与荣誉在后台分批发,新赛季已经开着,不挡玩家。五千万人参赛约 7 小时发完,超过一天就是卡住了。
+        - alert: MatchRankedSeasonNotFinished
+          expr: |
+            max(match_ranked_season_overdue_seconds{part="finish_old_season"}) > 86400
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "论剑排位上一赛季结束一天了,名次与荣誉还没发完"
+            description: >-
+              上一赛季已经到期 {{ $value | printf "%.0f" }} 秒还是结算中,玩家看不到上季榜首,没拿到上季徽章与称号。看那一季的 rollover_stage
+              (6 正在排名次、7 正在发荣誉、8 正在释放名局战报)和同一行的翻页游标:游标还在走就是人多,等它做完;不走就按
+              负责副本的日志 `ranked season maintenance failed` 查错。每一批与游标同事务提交,修好以后自己从断点接着做,不会重发。
+
+    # 事务死锁(2026-12-22)。死锁的事务会整笔重做一次(go/match/internal/authority 的 Store.Fenced),返回值和玩家那边都看不出来,
+    # 只有这里看得见。加锁顺序是约定好的,正常一次都没有。
+    - name: match.transaction
+      interval: 60s
+      rules:
+        - alert: MatchTransactionDeadlock
+          expr: |
+            sum(increase(match_tx_rolled_back_total{cause="1213"}[1h])) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "match 的事务死锁:有两处加锁顺序相反"
+            description: >-
+              过去一小时死锁约 {{ $value | printf "%.0f" }} 次。被回滚的一方已经整笔重做,数据不会错;代价是那次请求变慢,两次都撞上就会失败。
+              在 match 日志里搜 `transaction was rolled back by a conflict`,caller 字段是发起那笔事务的代码位置;再按
+              docs/design/horizontal-scale-logical-db.md §8.7 找出反着加锁的另一笔,把两边改成同一个顺序。不要靠加重做次数扛着。
 
     # 保留期清理(到期删除)的失败与逾期(2026-11-20,docs/design/battle-script.md §6.4)。四个清理循环各一分钟一轮、每个 stable 副本
     # 各跑各的:观战意图(purge="spectator_intent")、剧本审核流水(purge="battle_script_review")、已发布终局原件的清空

@@ -74,7 +74,9 @@ redis.call('SET', KEYS[1], ARGV[1])
 return 1
 `
 
-func lookupCurrentRole(ctx context.Context, sc *svc.ServiceContext, player uint64) (*dspb.AccountRoleOwnership, error) {
+// lookupRole 强读角色目录,拿到的一定是在册角色的当前归属。目录里没有这名角色(已永久移除,或者目录库被清空)时回 NotFound,
+// 与「这会儿读不到」(Unavailable)分开:前者重试多少次都一样。
+func lookupRole(ctx context.Context, sc *svc.ServiceContext, player uint64) (*dspb.AccountRoleOwnership, error) {
 	if sc.RoleDirectory == nil {
 		return nil, status.Error(codes.Unavailable, "the read-only role directory dependency is not ready")
 	}
@@ -82,13 +84,25 @@ func lookupCurrentRole(ctx context.Context, sc *svc.ServiceContext, player uint6
 	lookupStart := time.Now()
 	role, err := sc.RoleDirectory.Lookup(ctx, player)
 	metrics.ObserveEnterSceneStage(0, metrics.EnterSceneStageRoleLookup, time.Since(lookupStart))
+	if status.Code(err) == codes.NotFound {
+		return nil, status.Error(codes.NotFound, "the role directory has no such role")
+	}
 	if err != nil {
 		return nil, status.Error(codes.Unavailable, "role directory strong read failed")
 	}
-	if role == nil || role.Role == nil || role.Role.PlayerId != player || role.Account == "" || role.OwnerRevision == 0 || role.TradeListingId != 0 {
-		return nil, status.Error(codes.FailedPrecondition, "the role's current ownership cannot be used for scene placement")
+	if role == nil || role.Role == nil || role.Role.PlayerId != player || role.Account == "" || role.OwnerRevision == 0 {
+		return nil, status.Error(codes.FailedPrecondition, "the role directory answered with an unusable ownership record")
 	}
 	return role, nil
+}
+
+// lookupPlaceableRole 是进场用的 lookupRole:还要求角色此刻能进场,挂牌出售的不能。离场不要用它,见 LeaveScene。
+func lookupPlaceableRole(ctx context.Context, sc *svc.ServiceContext, player uint64) (*dspb.AccountRoleOwnership, error) {
+	role, err := lookupRole(ctx, sc, player)
+	if err == nil && role.TradeListingId != 0 {
+		return nil, status.Error(codes.FailedPrecondition, "the role's current ownership cannot be used for scene placement")
+	}
+	return role, err
 }
 
 func observeCurrentRevision(sc *svc.ServiceContext, player, revision uint64) error {

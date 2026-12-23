@@ -316,8 +316,8 @@ func newRecallChannel(c config.Config, recall *store.RecallStore, assets PlayerS
 		etcdConf.Username = c.Etcd.User
 		etcdConf.Password = c.Etcd.Pass
 	}
-	// keepalive:场景节点镜像的 watch 不会因为半开连接静默停住(etcdwatch 包注释)。
-	ch.etcd, err = clientv3.New(etcdwatch.WithKeepAlive(etcdConf))
+	// WithFailover:连着的 etcd 成员坏了会换一个,场景节点镜像的 watch 不会静默停住(etcdwatch 包注释)。
+	ch.etcd, err = clientv3.New(etcdwatch.WithFailover(etcdConf))
 	if err != nil {
 		return nil, fmt.Errorf("etcd client: %w", err)
 	}

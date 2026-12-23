@@ -192,12 +192,12 @@ func (s *countingAssetStore) count() int {
 	return s.calls
 }
 
-func (s *countingAssetStore) ListDue(context.Context, uint64, int) ([]uint64, error) {
+func (s *countingAssetStore) ListDue(context.Context, uint64, int) ([]assetop.OpKey, error) {
 	s.touch()
 	return nil, nil
 }
 
-func (s *countingAssetStore) Claim(context.Context, uint64, uint64, uint64, uint64, uint64) (assetop.Op, bool, error) {
+func (s *countingAssetStore) Claim(context.Context, assetop.OpKey, uint64, uint64, uint64, uint64) (assetop.Op, bool, error) {
 	s.touch()
 	return assetop.Op{}, false, nil
 }

@@ -216,7 +216,7 @@ message MatchFormationMember {
 message MatchFormationRecord {
   option (OptionTableName) = "match_formation";
   option (OptionPrimaryKey) = "battle_id";
-  option (OptionIndex) = "state,retry_at_ms;ranked_season_id,state,battle_id";
+  option (OptionIndex) = "state,retry_at_ms";
   uint64 battle_id = 1;
   string operation_id = 2;
   uint32 state = 3; // 1待备战、2已持久化创建请求、3结果未知、4成功、5已安全中止。
@@ -246,7 +246,7 @@ message MatchFormationRecord {
   string release_track = 23;
   // 论剑排位在成局提交点冻结的完整 RankedMatchContext(赛季/规则版本/规模/指纹/全员预设);非排位为空。
   bytes ranked_context = 24;
-  // 论剑排位赛季编号(索引列,供换季排空查询本季已接纳对局;非排位为 0)。
+  // 论剑排位赛季编号;非排位为 0。本季还有没有没了结的局查 match_ranked_unsettled,不按它扫本表:对局行只增不删。
   uint32 ranked_season_id = 25;
   // 锦标赛 V2 在成局提交点冻结的 TournamentBattleContext(BO3 局分与五行灵脉);非锦标赛为空。
   bytes tournament_context = 26;
@@ -374,11 +374,13 @@ message MatchBattleCompletionRecord {
 
 // 与整局原件同一事务登记；稳定身份为battle_id+player_id，行一直保留作收据。
 // 落到终态(dispatch_state 2/3)时同一条语句清空settlement_proto，只留payload_digest(2026-12-09容量审计「外围表清理」)。
+// 第一条索引给终局发件箱按到期先后取行。inbox_state 排在时间前面(2026-12-22):还没入箱的(0)与已入箱等玩家上线的(PENDING)
+// 各成一段,离线玩家攒下的等待行再多,首投那一页也不用先翻过它们(docs/design/horizontal-scale-logical-db.md §8.7)。
 // 第二条索引给过户的挂起判定按玩家找在途的个人结算(match RoleFencePending,2026-12-07);缺了就在冻结事务里全表扫描。
 message MatchBattleSettlementSourceRecord {
   option (OptionTableName) = "match_battle_settlement_source";
   option (OptionPrimaryKey) = "battle_id,player_id";
-  option (OptionIndex) = "dispatch_state,next_retry_ms,battle_id,player_id;player_id,dispatch_state,battle_id";
+  option (OptionIndex) = "dispatch_state,inbox_state,next_retry_ms,battle_id,player_id;player_id,dispatch_state,battle_id";
   uint64 battle_id = 1;
   uint64 player_id = 2;
   bytes settlement_proto = 3;
@@ -512,15 +514,47 @@ message MatchRankedSeasonRecord {
   uint64 source_epoch = 5;          // match_rank_source / match_rank_outbox 的 source_epoch(=season_id)
   uint32 rule_version = 6;
   uint32 state = 7;                 // RankedSeasonState: 1 ACTIVE / 2 SETTLING / 3 CLOSED
-  uint32 rollover_stage = 8;        // 0 NONE / 1 ADMISSION_STOPPED / 2 FORMATIONS_DRAINED / 3 RATINGS_DRAINED / 4 RANK_STOPPED / 5 RANK_DRAINED / 6 BOARD_SEALED / 7 HONORS_SNAPSHOT / 8 DONE
+  // 换季做到哪一步,值是已经做完的事(go/match/internal/authority/ranked_rollover.go):
+  // 停排段 1 ADMISSION_STOPPED / 2 BATTLES_SETTLED / 3 RANK_STOPPED / 4 RANK_DRAINED / 5 BOARD_SEALED / 6 NEXT_SEASON_OPENED;
+  // 收尾段(新赛季已经开着,后台分批做)7 STANDINGS_KEYED / 8 HONORS_GRANTED / 9 DONE(同时 state=CLOSED)。0 = 还没开始。
+  uint32 rollover_stage = 8;
   uint64 start_ms = 9;              // [start_ms, end_ms) 左闭右开 UTC 毫秒
   uint64 end_ms = 10;
   uint64 rank_board_id = 11;
   uint64 expected_rank_cursor = 12; // StopRankSource 返回的本季各片游标之和
-  uint64 champion_player_id = 13;   // 封榜第 1 且终分达到无双的玩家;空缺为 0
+  uint64 champion_player_id = 13;   // 最终名次第 1 且终分达到无双的玩家;空缺为 0
   string champion_name = 14;
   int64 champion_rating_centi = 15;
   uint64 updated_ms = 16;
+  // 收尾段当前这一步翻到哪一行,与那一批的改动同事务推进,换步清零:排名次 (0, 玩家 ID)、发荣誉 (standing_key, 玩家 ID)、
+  // 释放名局引用 (build_key_high, build_key_low)。
+  uint64 rollover_cursor_high = 17;
+  uint64 rollover_cursor_low = 18;
+  uint64 ranked_player_count = 19;  // 最终名次已经发到第几名;收尾完成后就是本季上榜人数
+}
+
+// 本季还没了结的排位局,一局一行:成局时与对局行同事务插入;作废、发房前失败时删掉;评分入账时写进本局的名局流派汇总
+// (没有可汇总的就直接删),并进 match_ranked_featured_build 之后再删。换季要等本季一行不剩,读的行数只随在途对局数,不随历史。
+// 主键是打散的对局 ID,写入均匀(go/match/internal/authority/table_placement.go 预切)。
+message MatchRankedUnsettledRecord {
+  option (OptionTableName) = "match_ranked_unsettled";
+  option (OptionPrimaryKey) = "battle_id";
+  uint64 battle_id = 1;
+  uint32 season_id = 2;
+  bytes featured_builds = 3; // 确定性序列化 MatchRankedFeaturedBuildList;评分入账以前为空
+}
+
+message MatchRankedFeaturedBuildList {
+  repeated MatchRankedFeaturedBuildRecord builds = 1;
+}
+
+// 排位成局闸:256 条,成局锁对局 ID 取模的那一条、核对本季没停招再提交;停招一次改全部条,要等在途的成局提交完才改得到。
+// 停招提交之后不会再有旧季的局冒出来,「本季还有没有没了结的局」才查得准。条号打头,按条号预切成 16 段(table_placement.go)。
+message MatchRankedAdmissionGateRecord {
+  option (OptionTableName) = "match_ranked_admission_gate";
+  option (OptionPrimaryKey) = "stripe_id";
+  uint32 stripe_id = 1;
+  uint32 closed_season_id = 2; // 已停招的最大赛季编号;不大于它的赛季不能再成局
 }
 
 // 玩家排位默认预设与展示权益佩戴偏好。
@@ -529,17 +563,18 @@ message MatchRankedPlayerPrefsRecord {
   option (OptionPrimaryKey) = "player_id";
   uint64 player_id = 1;
   uint32 character_preset_id = 2; // 默认 101 破阵
-  uint32 pet_preset_id = 3;       // 默认 203 护主
+  uint32 pet_preset_id = 3;       // 默认 201 破甲（RankedRule.default_pet_preset_id）
   uint32 rule_version = 4;
   bytes cosmetic_loadout = 5;     // 确定性序列化 RankedCosmeticLoadout
   uint64 updated_ms = 6;
 }
 
-// 玩家单赛季进度(亮段/有效场次/胜负平/最高段位/封榜名次)。跨季新季不继承本表行,Elo 仍在 match_rating 继承。
+// 玩家单赛季进度(亮段/有效场次/胜负平/最高段位/最终名次)。跨季新季不继承本表行,Elo 仍在 match_rating 继承。
+// 第二条索引给换季发荣誉时按名次顺读:赛季进行中 standing_key 恒为 0,打一局不用改这条索引。
 message MatchRankedPlayerSeasonRecord {
   option (OptionTableName) = "match_ranked_player_season";
   option (OptionPrimaryKey) = "season_id,player_id";
-  option (OptionIndex) = "player_id,season_id";
+  option (OptionIndex) = "player_id,season_id;season_id,standing_key,player_id";
   uint32 season_id = 1;
   uint64 player_id = 2;
   bool qualified = 3;
@@ -557,6 +592,8 @@ message MatchRankedPlayerSeasonRecord {
   uint64 updated_ms = 15;
   uint32 current_win_streak = 16;
   uint32 best_win_streak = 17;
+  uint64 rank_achieved_ms = 18; // 当前分数的达成时刻(首次亮段记亮段时刻),与投榜的 achieved_ms 同值;同分先达成者名次靠前
+  uint64 standing_key = 19;     // 名次排序键,越小名次越前;换季时才算出来(rankedStandingKey),没亮过段的一直是 0
 }
 
 // 玩家排位展示权益账(主键去重,跨季永久留存)。
@@ -572,6 +609,7 @@ message MatchRankedRewardRecord {
 }
 
 // 单局排位权威结算摘要(与 ApplyRating / commitAbortTx 同一事务提交,供结算屏与重登查询)。
+// 只有刚打完的那一局有人读:本人下一局入账时顺手删他 30 天前的(ranked.go 的 trimRankedBattlesTx)。
 message MatchRankedBattleRecord {
   option (OptionTableName) = "match_ranked_battle";
   option (OptionPrimaryKey) = "battle_id,player_id";
@@ -587,7 +625,7 @@ message MatchRankedBattleRecord {
 message MatchRankedRivalryRecord {
   option (OptionTableName) = "match_ranked_rivalry";
   option (OptionPrimaryKey) = "season_id,player_id,opponent_id";
-  option (OptionIndex) = "season_id,player_id,updated_ms";
+  option (OptionIndex) = "season_id,player_id,decided_battles,updated_ms";
   uint32 season_id = 1;
   uint64 player_id = 2;
   uint64 opponent_id = 3;
@@ -598,14 +636,17 @@ message MatchRankedRivalryRecord {
   uint32 last_outcome = 8; // 1 胜 / 2 负 / 3 平
   uint64 last_battle_id = 9;
   uint64 updated_ms = 10;
+  uint32 decided_battles = 11; // wins + losses，写行时一起算好；大厅宿敌榜按它排序，存一列才能进索引
 }
 
-// 论剑 V6 问道名局高段热门流派汇总表（按 (season_id, build_key) 幂等汇聚；整数复合主键符合 D-14，唯一键兜底精确去重，featured_battle_id 建索引供公开回放鉴权）。
+// 论剑 V6 问道名局高段热门流派汇总表（一个流派一行；整数复合主键符合 D-14，唯一键兜底精确去重，featured_battle_id 建索引供公开回放鉴权，
+// featured_player_id 建索引供删角清展示名）。评分入账只把本局的增量写进 match_ranked_unsettled，由后台成批并进来：最热门的流派几乎每局都出现，
+// 每局都来改它那一行，全服的评分入账就在这一行上排队。
 message MatchRankedFeaturedBuildRecord {
   option (OptionTableName) = "match_ranked_featured_build";
   option (OptionPrimaryKey) = "season_id,build_key_high,build_key_low";
   option (OptionUniqueKey) = "season_id,build_key";
-  option (OptionIndex) = "season_id,high_tier_wins,wins,featured_rating_centi;featured_battle_id";
+  option (OptionIndex) = "season_id,high_tier_wins,wins,featured_rating_centi;featured_battle_id;featured_player_id";
   uint32 season_id = 1;
   string build_key = 2;
   uint32 season_seal_id = 3;
@@ -662,6 +703,11 @@ message MatchTournamentSeasonRecord {
   string final_mvp_player_name = 26;  // V3: 总决赛 MVP 角色名
   uint32 final_mvp_score = 27;        // V3: 总决赛 MVP 综合战功分
   uint32 champion_honor_bits = 28;    // V4: 冠军战队赛季荣耀铭牌位图
+  // 以下三列是切阶段以后驱动分批扫尾的进度(docs/design/smoke-only-defect-gates.md 第 7 节 B「锦标赛按 DAU 1 亿复审」):整季可能上百万支队,
+  // 不能在一个事务里改完;每批事务锁赛季行读进度、处理一批、写回进度,崩了从库里的进度接着做。
+  uint32 knockout_ranked_count = 29;    // 切淘汰赛以后已排到第几名(对阵树的种子也算在内),下一支达标队的名次是它加一
+  uint32 settle_step = 30;              // 结算进行到哪一步:0 未开始 / 1 成员名次奖 / 2 助威纪念礼 / 3 神机竞猜礼
+  uint64 settle_cursor_player_id = 31;  // 当前一步已处理到的玩家 ID(按玩家 ID 升序翻页)
 }
 
 message MatchTournamentChampionMembersBlob {
@@ -669,11 +715,13 @@ message MatchTournamentChampionMembersBlob {
 }
 
 // 全服报名战队(主键 squad_id 由 BattleIDGen 永久发号;同赛季归一化名唯一)。
+// 第一条索引按海选名次序排(standings_key):积分榜翻页、切淘汰赛排对阵树与逐批定名次都顺着它读,不读整季;
+// 第二条给淘汰赛期以后按最终名次列榜、结算找四强。
 message MatchTournamentSquadRecord {
   option (OptionTableName) = "match_tournament_squad";
   option (OptionPrimaryKey) = "squad_id";
   option (OptionUniqueKey) = "season_id,name_norm";
-  option (OptionIndex) = "season_id,state,qualifier_points,squad_id;season_id,final_rank,squad_id";
+  option (OptionIndex) = "season_id,state,standings_key,squad_id;season_id,final_rank,squad_id";
   uint64 squad_id = 1;
   uint32 season_id = 2;
   string name = 3;
@@ -688,11 +736,15 @@ message MatchTournamentSquadRecord {
   uint32 qualifier_draws = 12;
   uint32 seed_rank = 13;
   uint32 final_rank = 14;
-  uint32 cheer_count = 15;
+  reserved 15;            // 原 cheer_count:助威数改记在 match_tournament_tally 的分片里(热门队的战队行不再是热点),2026-12-21 删
+  reserved "cheer_count";
   uint64 registered_ms = 16;
   uint64 updated_ms = 17;
   uint32 emblem_id = 18;  // V3: 官方预设道家队徽(1..8)
   uint32 honor_bits = 19; // V4: 战队赛季荣耀铭牌位图(bit 0..5)
+  // 海选名次序的升序键(tournament.StandingsKey:积分、胜场、平局取反,再接报名时刻);报名与每次海选结果同一条语句里改。
+  // 没报名的队(草稿、作废)不用它,积分榜只按已报名的状态读。
+  uint64 standings_key = 20;
 }
 
 // 战队成员名册(主键 (season_id, player_id) 物理保证一人一季仅隶属一支战队)。
@@ -728,10 +780,12 @@ message MatchTournamentInviteRecord {
 }
 
 // 赛程对局表(海选约战配对 + 淘汰赛对阵树)。
+// (season_id, squad_a_id, …)、(season_id, squad_b_id, …) 给按队找对局用(备战、热身、海选同一对的交手次数):队伍可能在 A 位也可能在 B 位,
+// 两边各查一次(tournament_launch.go lockSquadTournamentMatchTx),不必在整季同状态的对局里扫(docs/design/smoke-only-defect-gates.md 第 7 节 B「第四轮补齐」)。
 message MatchTournamentMatchRecord {
   option (OptionTableName) = "match_tournament_match";
   option (OptionPrimaryKey) = "match_id";
-  option (OptionIndex) = "season_id,phase,round_index,slot_index;battle_id;season_id,phase,state,match_id";
+  option (OptionIndex) = "season_id,phase,round_index,slot_index;battle_id;season_id,phase,state,match_id;season_id,squad_a_id,squad_b_id;season_id,squad_b_id,squad_a_id;mvp_player_id";
   uint64 match_id = 1;
   uint32 season_id = 2;
   uint32 phase = 3;          // TournamentMatchPhase
@@ -760,7 +814,7 @@ message MatchTournamentMatchRecord {
   string leyline_sequence = 26;         // V2: 逗号分隔灵脉序号如 "1,4,2"
   uint64 intermission_deadline_ms = 27; // V2: BO3 局间换阵截止时刻(Unix 毫秒)
   bool is_third_place = 28;             // V3: true=四强季军争夺战(铜牌战)
-  uint64 mvp_player_id = 29;            // V3: 本场问鼎之星(MVP)玩家 ID
+  uint64 mvp_player_id = 29;            // V3: 本场问鼎之星(MVP)玩家 ID;删角收尾按它的索引找到他拿过 MVP 的对局、清掉名字
   string mvp_player_name = 30;          // V3: 本场 MVP 角色名
   uint64 mvp_squad_id = 31;             // V3: 本场 MVP 所属战队 ID
   uint32 mvp_score = 32;                // V3: 本场 MVP 综合战功分
@@ -828,10 +882,12 @@ message MatchTournamentRewardRecord {
 }
 
 // V3: 淘汰赛免费神机竞猜表(主键 (season_id, player_id, match_id) 物理保证一人一场一票,零消费零押注)。
+// 第一条索引给驱动分批结算一场的预测(只扫这场还待结算的行,结算完的行改了 result_state 就离开这个范围);
+// 第二条给按玩家数命中(竞猜榜快照、结算发竞猜礼)。两边人数不在这张表上数,记在 match_tournament_tally。
 message MatchTournamentPredictionRecord {
   option (OptionTableName) = "match_tournament_prediction";
   option (OptionPrimaryKey) = "season_id,player_id,match_id";
-  option (OptionIndex) = "season_id,match_id,predicted_squad_id;season_id,result_state,player_id";
+  option (OptionIndex) = "season_id,match_id,result_state;season_id,result_state,player_id";
   uint32 season_id = 1;
   uint64 player_id = 2;
   uint64 match_id = 3;
@@ -843,6 +899,53 @@ message MatchTournamentPredictionRecord {
   uint32 earned_points = 9;
   uint64 created_ms = 10;
   uint64 updated_ms = 11;
+}
+
+// 锦标赛分片计数:助威数、预测两边人数、已报名队数。每次加一只落在「玩家 ID 取模」的那一片上,读时把各片求和:
+// 热门战队的助威、一场决赛的预测都不再挤在一行上,也不再锁战队行、对局行去挡队长备战与开局。
+// 计数与它对应的助威、预测、报名在同一个事务里改,和明细行严格一致。
+// 片号打头:表小、写得集中,按片号预切成 16 段、禁止合并(match/internal/authority/table_placement.go),写入分到 16 个 Region。
+message MatchTournamentTallyRecord {
+  option (OptionTableName) = "match_tournament_tally";
+  option (OptionPrimaryKey) = "shard_id,season_id,tally_kind,subject_id";
+  uint32 season_id = 1;
+  uint32 tally_kind = 2;  // 1 助威(subject=squad_id) / 2 预测 A 方(subject=match_id) / 3 预测 B 方(subject=match_id) / 4 已报名队数(subject=season_id)
+  uint64 subject_id = 3;
+  uint32 shard_id = 4;    // 0..63,取发起者玩家 ID 模 64;同一玩家改投时减与加落在同一片,片内计数不会为负
+  int64 tally_count = 5;
+  uint64 updated_ms = 6;
+}
+
+// 锦标赛闸:每季每种 256 条锁条,闸行第一次用到时插上、之后不删。必须是真实存在的行:本库读已提交,TiDB 的 SELECT … FOR UPDATE
+// 只锁查得到的行,行不存在时什么都没锁住(2026-12-22 修正,原来以为点查会锁住不存在的键)。两种闸:
+//   1 海选配对闸:海选配对、登记或刷新海选与热身等待单先锁按战队 ID 取模的一条、再读赛季阶段;切淘汰赛先锁全部再翻阶段。
+//   2 观赛闸:助威、预测先锁按玩家 ID 取模的一条、再读赛季阶段与结算进度;结算开工先锁全部再翻结算进度。
+// 翻的一方提交以前在做的都做完了(它等它们),之后来的读到新状态就不做,不必去锁全部已报名队或全部观众。
+// 条号打头,按条号预切成 16 段、禁止合并(table_placement.go),锁请求分到 16 个 Region。
+message MatchTournamentGateRecord {
+  option (OptionTableName) = "match_tournament_gate";
+  option (OptionPrimaryKey) = "stripe_id,season_id,gate_kind";
+  uint32 season_id = 1;
+  uint32 gate_kind = 2;
+  uint32 stripe_id = 3;
+}
+
+// V3 神机问道榜:每位预测过的玩家一行。预测时(预测场数)与驱动分批结算一场预测时(命中、积分)同一事务里改,
+// 查榜按 board_key 升序读前 50 行(tournament.PredictionBoardKey:积分、命中场次取反,再接最后一次命中的对局落定时刻),
+// 不再每次把整季的预测聚合一遍。我的名次只在前 50 名里数,之外记 0(客户端显示未上榜)。
+message MatchTournamentPredictorRecord {
+  option (OptionTableName) = "match_tournament_predictor";
+  option (OptionPrimaryKey) = "season_id,player_id";
+  option (OptionIndex) = "season_id,board_key,player_id";
+  uint32 season_id = 1;
+  uint64 player_id = 2;
+  string player_name = 3;
+  uint32 total_predictions = 4;
+  uint32 hit_count = 5;
+  uint32 total_points = 6;
+  uint64 last_hit_ms = 7;   // 最后一次命中的对局落定时刻(不是结算批次的时刻);同积分同命中先到者在前
+  uint64 board_key = 8;
+  uint64 updated_ms = 9;
 }
 
 // ---- 江湖恩怨与天墉生死状一期权威表(docs/design/battle-jianghu-grudge-duel-bounty-v1.md) ----

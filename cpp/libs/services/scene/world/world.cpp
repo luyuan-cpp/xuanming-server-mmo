@@ -7,6 +7,7 @@
 #include "actor/attribute/system/actor_state_attribute_sync.h"
 #include "combat/buff/system/buff.h"
 #include "combat/engagement/system/combat_engagement.h"
+#include "combat/skill/system/skill.h"
 #include "core/constants/fps.h"
 #include "spatial/system/aoi.h"
 #include "spatial/system/aoi_load.h"
@@ -78,6 +79,8 @@ void World::Update()
             BuffSystem::Update(fixedDeltaTime);
             // 脱战计时:到时的交手关系结束,撤销双方的战斗关注。
             CombatEngagementSystem::Update(fixedDeltaTime);
+            // 交手和施法都结束的,离开「战斗」状态;不离开的话,放过一次技能就再也不能跟随。
+            SkillSystem::LeaveFinishedCombat();
 
             // Attribute calculation must run last (depends on state changes above)
             ActorAttributeCalculatorSystem::Update();

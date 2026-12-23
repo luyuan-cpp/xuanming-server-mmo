@@ -20,6 +20,7 @@ type petSnapshot struct {
 	idxAptitudeMin map[uint32][]*pb.PetTable
 	idxAptitudeMax map[uint32][]*pb.PetTable
 	idxSkill       map[uint32][]*pb.PetTable
+	idxAutoPlanId  map[uint32][]*pb.PetTable
 }
 
 type PetTableManager struct {
@@ -43,6 +44,7 @@ func NewPetTableManager() *PetTableManager {
 		idxAptitudeMin: make(map[uint32][]*pb.PetTable),
 		idxAptitudeMax: make(map[uint32][]*pb.PetTable),
 		idxSkill:       make(map[uint32][]*pb.PetTable),
+		idxAutoPlanId:  make(map[uint32][]*pb.PetTable),
 	})
 	return m
 }
@@ -90,6 +92,7 @@ func (m *PetTableManager) loadSnapshot(configDir string, useBinary bool) (*petSn
 		idxAptitudeMin: make(map[uint32][]*pb.PetTable),
 		idxAptitudeMax: make(map[uint32][]*pb.PetTable),
 		idxSkill:       make(map[uint32][]*pb.PetTable),
+		idxAutoPlanId:  make(map[uint32][]*pb.PetTable),
 	}
 
 	for _, row := range container.Data {
@@ -103,6 +106,7 @@ func (m *PetTableManager) loadSnapshot(configDir string, useBinary bool) (*petSn
 		for _, elem := range row.Skill {
 			snap.idxSkill[elem] = append(snap.idxSkill[elem], row)
 		}
+		snap.idxAutoPlanId[row.AutoPlanId] = append(snap.idxAutoPlanId[row.AutoPlanId], row)
 	}
 
 	snap.data = container.Data
@@ -135,6 +139,11 @@ func (m *PetTableManager) FindBySkillIndex(key uint32) []*pb.PetTable {
 	return snap.idxSkill[key]
 }
 
+func (m *PetTableManager) GetByAutoPlanId(key uint32) []*pb.PetTable {
+	snap := m.snap.Load()
+	return snap.idxAutoPlanId[key]
+}
+
 // ---- Exists ----
 
 func (m *PetTableManager) Exists(id uint32) bool {
@@ -163,6 +172,11 @@ func (m *PetTableManager) CountByAptitudeMaxIndex(key uint32) int {
 func (m *PetTableManager) CountBySkillIndex(key uint32) int {
 	snap := m.snap.Load()
 	return len(snap.idxSkill[key])
+}
+
+func (m *PetTableManager) CountByAutoPlanIdIndex(key uint32) int {
+	snap := m.snap.Load()
+	return len(snap.idxAutoPlanId[key])
 }
 
 // ---- FindByIds (IN) ----
@@ -210,5 +224,7 @@ func (m *PetTableManager) First(pred func(*pb.PetTable) bool) (*pb.PetTable, boo
 	}
 	return nil, false
 }
+
+// FK: auto_plan_id → AttributeAutoPlan.id
 
 // ---- Composite Key ----

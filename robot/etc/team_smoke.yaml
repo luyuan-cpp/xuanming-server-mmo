@@ -57,6 +57,9 @@ team_smoke:
   battle_config_id: 1 # S7/S8/X2 开战用的 DungeonTable id,必须是 PlayMode 表里开放的 PVE_TEAM 模板
   # 换图候选(BaseScene id):S6 取第一个与 A、B 当前地图都不同的,X2 取第一个与 A 当前地图不同的。
   # 至少 3 个互不相同的值,保证无论两人停在哪张图都选得出来。
-  follow_scene_config_ids: [2, 3, 1]
+  # 必须是世界表(generated/tables/world.json)里还在的地图:删地图时同步改这里,契约测试
+  # tools/scripts/tests/smoke_gate.tests.ps1「场景配置」会拦。原来的 2、3 号图在 2026-12-16 前后的地图清理里删掉了,
+  # scene_manager 对删掉的图回 no available channel,S6 一直等不到进场通知。
+  follow_scene_config_ids: [15, 34, 1]
 
 auth_type: "password"

@@ -1,4 +1,5 @@
-// Package server 是 player_inbox 的 gRPC 适配层:PlayerInbox(scene 调 Fetch / Ack)与 PlayerInboxAdmin(运维)。
+// Package server 是 player_inbox 的 gRPC 适配层:PlayerInbox(scene 调 Fetch / Ack 与好友赠礼入账,Match 调 Battle 结算)
+// 与 PlayerInboxAdmin(运维)。
 // 只做「套整请求预算 → 调 inbox / logic → 故障折成 in-band kPlayerInboxStoreUnavailable」,不含业务判定。
 //
 // 错误码规定(设计 §1.4):所有响应只用 TipInfoMessage error_message,不带 uint32 error_code;
@@ -40,8 +41,31 @@ type PlayerInboxServer struct {
 	inboxpb.UnimplementedPlayerInboxServer
 	store    ConsumerStore
 	budget   time.Duration
-	verifier *serviceauth.Verifier
+	scene    SceneCaller
 	producer MatchProducer
+}
+
+// SceneCaller 是 scene 调用面的验签与回执签名材料。FetchItems、AckItems 与 EnqueueCosmeticGiftCredit 都由 scene 用
+// 同一把密钥(accountdirectory.SceneSecretEnv)按方法签名;赠礼入账的回执也用它签,调用方名 "inbox"
+// (scene 据回执退不退灵石,回执必须验得了真)。零值 = 未装配:这三个方法回 Unavailable。
+type SceneCaller struct {
+	verifier *serviceauth.Verifier
+	secret   string
+}
+
+// NewSceneCaller 用 scene 密钥原文构造。缺失或去掉首尾空白后不足 32 字节返回错误。
+func NewSceneCaller(rawSecret string) (SceneCaller, error) {
+	secret := strings.TrimSpace(rawSecret)
+	verifier, err := serviceauth.New(map[string]string{"scene": secret})
+	if err != nil {
+		return SceneCaller{}, errors.New("inbox: the scene admission signing secret is missing or shorter than 32 bytes")
+	}
+	return SceneCaller{verifier: verifier, secret: secret}, nil
+}
+
+// NewSceneCallerFromEnv 从环境变量读 scene 密钥(装配层用,缺失即拒启:没有它收件箱对 scene 毫无用处)。
+func NewSceneCallerFromEnv() (SceneCaller, error) {
+	return NewSceneCaller(os.Getenv(accountdirectory.SceneSecretEnv))
 }
 
 // MatchProducerSecretEnv 是 Match 结算生产面(EnqueueBattleSettlement / LookupBattleSettlement)签名密钥的环境变量名。
@@ -70,26 +94,18 @@ func (p MatchProducer) Ready() bool { return p.verifier != nil }
 
 // NewPlayerInboxServer。budget 是整请求 I/O 预算(config.RequestBudget,= Timeout − 回包余量);
 // producer 为零值时 Battle 结算两个方法回 Unavailable(装配层 resolveMatchProducer 已据此打日志并把 gauge 置 0)。
-func NewPlayerInboxServer(store ConsumerStore, budget time.Duration, verifier *serviceauth.Verifier, producer MatchProducer) *PlayerInboxServer {
-	return &PlayerInboxServer{store: store, budget: budget, verifier: verifier, producer: producer}
-}
-
-func NewConsumerVerifier() (*serviceauth.Verifier, error) {
-	verifier, err := serviceauth.New(map[string]string{"scene": strings.TrimSpace(os.Getenv(accountdirectory.SceneSecretEnv))})
-	if err != nil {
-		return nil, errors.New("inbox: the scene admission signing secret is missing or shorter than 32 bytes")
-	}
-	return verifier, nil
+func NewPlayerInboxServer(store ConsumerStore, budget time.Duration, scene SceneCaller, producer MatchProducer) *PlayerInboxServer {
+	return &PlayerInboxServer{store: store, budget: budget, scene: scene, producer: producer}
 }
 
 func (s *PlayerInboxServer) authorize(ctx context.Context, method string, request proto.Message) error {
 	if md, ok := metadata.FromIncomingContext(ctx); ok && len(md.Get("x-session-detail-bin")) != 0 {
-		return status.Error(codes.PermissionDenied, "inbox consumption is only allowed for internal scene calls")
+		return status.Error(codes.PermissionDenied, "this inbox method only accepts internal scene calls")
 	}
-	if s.verifier == nil {
-		return status.Error(codes.Unavailable, "the inbox consumption signature verifier is not configured")
+	if s.scene.verifier == nil {
+		return status.Error(codes.Unavailable, "the scene signature verifier of the inbox is not configured")
 	}
-	caller, err := s.verifier.Verify(ctx, method, request)
+	caller, err := s.scene.verifier.Verify(ctx, method, request)
 	if err != nil || caller != "scene" {
 		return status.Error(codes.PermissionDenied, "invalid scene proof for the inbox")
 	}
@@ -226,6 +242,47 @@ func (s *PlayerInboxServer) battleSettlement(ctx context.Context, in *inboxpb.Ba
 	resp.RequestDigest = digest
 	if err = serviceauth.Sign(method+"/reply", resp, "inbox", s.producer.secret, uint64(time.Now().UnixMilli())); err != nil {
 		return nil, status.Error(codes.Unavailable, "cannot sign the settlement receipt")
+	}
+	return resp, nil
+}
+
+type giftCreditStore interface {
+	EnqueueCosmeticGiftCredit(context.Context, *inboxpb.CosmeticGiftCreditInboxRequest) (*inboxpb.CosmeticGiftCreditInboxResponse, error)
+}
+
+// EnqueueCosmeticGiftCredit 是送礼方所在的 scene 投好友赠礼入账的入口
+// (docs/design/fair-monetization-v2-asset-seams.md §2.5 第 1 条):验 scene 签名 → 套整请求预算入箱 → 回执绑定请求摘要并签名。
+// 业务结局在回执的 error_message 里。做不出结论时回 gRPC 错误、不带回执:角色这一次核不过(冻结、目录读不到)回 Aborted,
+// 存储故障与超时回 Unavailable。scene 对两种一视同仁,当结局未知、退避重投(§2.3「结局映射」),同一张礼单最多入箱一次。
+func (s *PlayerInboxServer) EnqueueCosmeticGiftCredit(ctx context.Context, in *inboxpb.CosmeticGiftCreditInboxRequest) (*inboxpb.CosmeticGiftCreditInboxResponse, error) {
+	method := inboxpb.PlayerInbox_EnqueueCosmeticGiftCredit_FullMethodName
+	if err := s.authorize(ctx, method, in); err != nil {
+		return nil, err
+	}
+	store, ok := s.store.(giftCreditStore)
+	if !ok {
+		return nil, status.Error(codes.Unavailable, "the gift credit store is not configured")
+	}
+	digest, err := serviceauth.Digest(in)
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "cannot digest the gift credit request")
+	}
+	call, cancel := withBudget(ctx, s.budget)
+	defer cancel()
+	resp, err := store.EnqueueCosmeticGiftCredit(call, in)
+	if tip := roleNotVerified(err); tip != nil {
+		logx.WithContext(ctx).Infof("[player_inbox] EnqueueCosmeticGiftCredit role not verified recipient=%d: %v", in.GetRecipientPlayerId(), err)
+		// 受赠方挂着寄售、在过户、在删角时平时就会走到。事务没开或已回滚,没有结局未知的写,所以回 Aborted:
+		// 回 Unavailable 会被 PublicationAdmission 当成结局未知,排空证明从此 Hold(horizontal-scale-logical-db.md §3.6)。
+		return nil, status.Error(codes.Aborted, "the recipient role cannot be verified right now")
+	}
+	if err != nil || resp == nil {
+		logx.WithContext(ctx).Errorf("[player_inbox] EnqueueCosmeticGiftCredit failed recipient=%d: %v", in.GetRecipientPlayerId(), err)
+		return nil, status.Error(codes.Unavailable, "the gift credit outcome is not confirmed yet")
+	}
+	resp.RequestDigest = digest
+	if err = serviceauth.Sign(method+"/reply", resp, "inbox", s.scene.secret, uint64(time.Now().UnixMilli())); err != nil {
+		return nil, status.Error(codes.Unavailable, "cannot sign the gift credit receipt")
 	}
 	return resp, nil
 }

@@ -34,6 +34,7 @@ const (
 	SceneNodeGrpc_AssetAckReceipt_FullMethodName             = "/scene_node.SceneNodeGrpc/AssetAckReceipt"
 	SceneNodeGrpc_GmExecutePlayerCommand_FullMethodName      = "/scene_node.SceneNodeGrpc/GmExecutePlayerCommand"
 	SceneNodeGrpc_CheckJianghuDuelEligibility_FullMethodName = "/scene_node.SceneNodeGrpc/CheckJianghuDuelEligibility"
+	SceneNodeGrpc_CaptureGarrisonSnapshot_FullMethodName     = "/scene_node.SceneNodeGrpc/CaptureGarrisonSnapshot"
 )
 
 // SceneNodeGrpcClient is the client API for SceneNodeGrpc service.
@@ -80,6 +81,8 @@ type SceneNodeGrpcClient interface {
 	GmExecutePlayerCommand(ctx context.Context, in *GmExecutePlayerCommandRequest, opts ...grpc.CallOption) (*GmExecutePlayerCommandResponse, error)
 	// 天墉生死状发起前资格与资费预检（match -> scene gRPC 控制面，检查闭关免战开关与普通/金帖资费余额，无副作用）。
 	CheckJianghuDuelEligibility(ctx context.Context, in *scene.CheckJianghuDuelEligibilityRequest, opts ...grpc.CallOption) (*scene.CheckJianghuDuelEligibilityResponse, error)
+	// 帮战守旗阵登记:抓拍本人当前养成的战斗快照(guild -> scene gRPC 控制面,只读,不冻结、不写战斗锁)。
+	CaptureGarrisonSnapshot(ctx context.Context, in *scene.CaptureGarrisonSnapshotRequest, opts ...grpc.CallOption) (*scene.CaptureGarrisonSnapshotResponse, error)
 }
 
 type sceneNodeGrpcClient struct {
@@ -210,6 +213,16 @@ func (c *sceneNodeGrpcClient) CheckJianghuDuelEligibility(ctx context.Context, i
 	return out, nil
 }
 
+func (c *sceneNodeGrpcClient) CaptureGarrisonSnapshot(ctx context.Context, in *scene.CaptureGarrisonSnapshotRequest, opts ...grpc.CallOption) (*scene.CaptureGarrisonSnapshotResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(scene.CaptureGarrisonSnapshotResponse)
+	err := c.cc.Invoke(ctx, SceneNodeGrpc_CaptureGarrisonSnapshot_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SceneNodeGrpcServer is the server API for SceneNodeGrpc service.
 // All implementations must embed UnimplementedSceneNodeGrpcServer
 // for forward compatibility.
@@ -254,6 +267,8 @@ type SceneNodeGrpcServer interface {
 	GmExecutePlayerCommand(context.Context, *GmExecutePlayerCommandRequest) (*GmExecutePlayerCommandResponse, error)
 	// 天墉生死状发起前资格与资费预检（match -> scene gRPC 控制面，检查闭关免战开关与普通/金帖资费余额，无副作用）。
 	CheckJianghuDuelEligibility(context.Context, *scene.CheckJianghuDuelEligibilityRequest) (*scene.CheckJianghuDuelEligibilityResponse, error)
+	// 帮战守旗阵登记:抓拍本人当前养成的战斗快照(guild -> scene gRPC 控制面,只读,不冻结、不写战斗锁)。
+	CaptureGarrisonSnapshot(context.Context, *scene.CaptureGarrisonSnapshotRequest) (*scene.CaptureGarrisonSnapshotResponse, error)
 	mustEmbedUnimplementedSceneNodeGrpcServer()
 }
 
@@ -299,6 +314,9 @@ func (UnimplementedSceneNodeGrpcServer) GmExecutePlayerCommand(context.Context, 
 }
 func (UnimplementedSceneNodeGrpcServer) CheckJianghuDuelEligibility(context.Context, *scene.CheckJianghuDuelEligibilityRequest) (*scene.CheckJianghuDuelEligibilityResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CheckJianghuDuelEligibility not implemented")
+}
+func (UnimplementedSceneNodeGrpcServer) CaptureGarrisonSnapshot(context.Context, *scene.CaptureGarrisonSnapshotRequest) (*scene.CaptureGarrisonSnapshotResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CaptureGarrisonSnapshot not implemented")
 }
 func (UnimplementedSceneNodeGrpcServer) mustEmbedUnimplementedSceneNodeGrpcServer() {}
 func (UnimplementedSceneNodeGrpcServer) testEmbeddedByValue()                       {}
@@ -537,6 +555,24 @@ func _SceneNodeGrpc_CheckJianghuDuelEligibility_Handler(srv interface{}, ctx con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _SceneNodeGrpc_CaptureGarrisonSnapshot_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(scene.CaptureGarrisonSnapshotRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SceneNodeGrpcServer).CaptureGarrisonSnapshot(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SceneNodeGrpc_CaptureGarrisonSnapshot_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SceneNodeGrpcServer).CaptureGarrisonSnapshot(ctx, req.(*scene.CaptureGarrisonSnapshotRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // SceneNodeGrpc_ServiceDesc is the grpc.ServiceDesc for SceneNodeGrpc service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -591,6 +627,10 @@ var SceneNodeGrpc_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CheckJianghuDuelEligibility",
 			Handler:    _SceneNodeGrpc_CheckJianghuDuelEligibility_Handler,
+		},
+		{
+			MethodName: "CaptureGarrisonSnapshot",
+			Handler:    _SceneNodeGrpc_CaptureGarrisonSnapshot_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

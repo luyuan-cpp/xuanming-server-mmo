@@ -306,6 +306,10 @@ type ChatSmokeConfig struct {
 	// (0 会被 server-list 自动选区顶掉,两人可能落进同一 zone)。
 	ZoneA uint32 `yaml:"zone_a"`
 	ZoneB uint32 `yaml:"zone_b"`
+
+	// WorldSenderLevel 是机器人 A 发世界频道消息之前要先升到的等级,0 = 不升。
+	// 填 chat 的世界频道发言等级(go/chat/etc/chat.yaml 的 WorldMinLevel):新号 1 级,等级不够时 chat 回 kChatLevelTooLow。
+	WorldSenderLevel uint32 `yaml:"world_sender_level"`
 }
 
 // GuildSmokeConfig 配置 "guild-smoke" 模式(docs/design/guild-zone-client-access.md §6)。
@@ -1109,10 +1113,10 @@ func (c *Config) validate() error {
 		return err
 	}
 	switch c.Mode {
-	case "", "stress", "login-test", "currency-crash-snapshot", "currency-topup", "battle-smoke", "attribute-smoke", "pet-smoke", "pet-acquisition-smoke", "equip-smoke", "equip-forge-smoke", "chat-smoke", "guild-smoke", "trade-smoke", "team-smoke", "team-follow-smoke", "afk-pass-follow-smoke", "team-backfill-smoke", "pvp-team-smoke", "travel-smoke", "friend-smoke", "mail-smoke", "rank-smoke", "channel-smoke", "ordering-smoke", "sync-smoke", "features-smoke", "merchant-smoke", "mall-arrival-smoke", "heartbeat-idle-smoke", "gate-migrate-smoke", "ranked-tournament-read-smoke", "tournament-registration-smoke", "tournament-season-smoke", "tournament-bracket-smoke", "tactical-puzzle-smoke", "fault-drill", "equip-forge-topup", "asset-arrival-prepare":
+	case "", "stress", "login-test", "currency-crash-snapshot", "currency-topup", "battle-smoke", "attribute-smoke", "pet-smoke", "pet-acquisition-smoke", "equip-smoke", "equip-forge-smoke", "chat-smoke", "guild-smoke", "trade-smoke", "team-smoke", "team-follow-smoke", "afk-pass-follow-smoke", "team-backfill-smoke", "pvp-team-smoke", "travel-smoke", "friend-smoke", "mail-smoke", "rank-smoke", "channel-smoke", "ordering-smoke", "sync-smoke", "features-smoke", "merchant-smoke", "mall-arrival-smoke", "heartbeat-idle-smoke", "gate-migrate-smoke", "ranked-tournament-read-smoke", "tournament-registration-smoke", "tournament-season-smoke", "tournament-bracket-smoke", "tactical-puzzle-smoke", "craft-proxy-smoke", "fault-drill", "equip-forge-topup", "asset-arrival-prepare":
 		// valid
 	default:
-		return fmt.Errorf("unknown mode %q (expected stress, login-test, currency-crash-snapshot, currency-topup, battle-smoke, attribute-smoke, pet-smoke, pet-acquisition-smoke, equip-smoke, equip-forge-smoke, chat-smoke, guild-smoke, trade-smoke, team-smoke, team-follow-smoke, afk-pass-follow-smoke, team-backfill-smoke, pvp-team-smoke, travel-smoke, friend-smoke, mail-smoke, rank-smoke, channel-smoke, ordering-smoke, sync-smoke, features-smoke, merchant-smoke, mall-arrival-smoke, heartbeat-idle-smoke, gate-migrate-smoke, ranked-tournament-read-smoke, tournament-registration-smoke, tournament-season-smoke, tournament-bracket-smoke, tactical-puzzle-smoke, fault-drill, equip-forge-topup, or asset-arrival-prepare)", c.Mode)
+		return fmt.Errorf("unknown mode %q (expected stress, login-test, currency-crash-snapshot, currency-topup, battle-smoke, attribute-smoke, pet-smoke, pet-acquisition-smoke, equip-smoke, equip-forge-smoke, chat-smoke, guild-smoke, trade-smoke, team-smoke, team-follow-smoke, afk-pass-follow-smoke, team-backfill-smoke, pvp-team-smoke, travel-smoke, friend-smoke, mail-smoke, rank-smoke, channel-smoke, ordering-smoke, sync-smoke, features-smoke, merchant-smoke, mall-arrival-smoke, heartbeat-idle-smoke, gate-migrate-smoke, ranked-tournament-read-smoke, tournament-registration-smoke, tournament-season-smoke, tournament-bracket-smoke, tactical-puzzle-smoke, craft-proxy-smoke, fault-drill, equip-forge-topup, or asset-arrival-prepare)", c.Mode)
 	}
 	if c.Mode == "asset-arrival-prepare" {
 		return c.ValidateAssetArrivalPrepare()

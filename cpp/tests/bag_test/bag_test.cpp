@@ -35,6 +35,8 @@
 #include "table/code/petrule_table.h"
 #include "table/code/attributepool_table.h"
 #include "table/code/attributedimension_table.h"
+#include "table/code/attributeautoplan_table.h"
+#include "services/scene/battle/system/ranked_preset_rules.h"
 #include "proto/common/component/player_pet_comp.pb.h"
 #include "proto/common/component/actor_comp.pb.h"
 #include "proto/common/database/mysql_database_table.pb.h"
@@ -2842,6 +2844,103 @@ TEST_F(PetTradeAssetTest, RestoreReportsSlotFullSoCallerCanRetry)
 
     EXPECT_EQ(kPetSlotFull, PetSystem::RestorePetFromSnapshot(player, snapshot));
     EXPECT_EQ(static_cast<int>(maxPets), Comp().pets_size());
+}
+
+// ---------------------------------------------------------------------------
+// 自动加点按宝宝种类取方案(Pet.auto_plan_id,docs/planning/balance-round3-rules-20261221.md 第 6 项)。
+// 原来所有宝宝都用 class_id=0 的通用方案(力 3 体 2 敏 1、不投灵力),而各种类自带的伤害技是法术群攻,
+// 按推荐加点的宝宝法攻为 0。方案、维度全从表里取,表里换编号时用例跟着走。
+// ---------------------------------------------------------------------------
+class PetAutoAllocateTest : public PetTradeAssetTest
+{
+protected:
+    void SetUp() override
+    {
+        PetTradeAssetTest::SetUp();
+        AttributeAutoPlanTableManager::Instance().Load();
+    }
+};
+
+TEST_F(PetAutoAllocateTest, SuggestionFollowsTheSpeciesPlan)
+{
+    const auto *species = PetTableManager::Instance().FindByIdSilent(petTableId).first;
+    ASSERT_NE(nullptr, species);
+    ASSERT_NE(0u, species->auto_plan_id()) << "种类要配自动加点方案,否则退回不投灵力的通用方案";
+    const auto *plan = AttributeAutoPlanTableManager::Instance().FindByIdSilent(species->auto_plan_id()).first;
+    ASSERT_NE(nullptr, plan);
+    ASSERT_EQ(poolId, plan->pool_id()) << "种类的方案必须是宝宝池的行";
+    ASSERT_GT(plan->dimension_size(), 0);
+
+    auto &pet = PushPet(900101, 30);
+    pet.mutable_allocated()->clear();
+    std::map<uint32_t, uint32_t> suggested;
+    ASSERT_EQ(kSuccess, PetSystem::AutoAllocate(player, 900101, suggested));
+
+    // 方案里权重最高的维度拿到最多的点;方案外的维度一点不加
+    uint32_t topDimension = 0;
+    uint32_t topWeight = 0;
+    std::set<uint32_t> planned;
+    for (int i = 0; i < plan->dimension_size(); ++i)
+    {
+        const uint32_t weight = i < plan->weight_size() ? plan->weight(i) : 1u;
+        planned.insert(plan->dimension(i));
+        if (weight > topWeight)
+        {
+            topWeight = weight;
+            topDimension = plan->dimension(i);
+        }
+    }
+    ASSERT_TRUE(suggested.contains(topDimension));
+    const uint32_t topPoints = suggested.at(topDimension);
+    EXPECT_GT(topPoints, 0u);
+    for (const auto &[dimension, points] : suggested)
+    {
+        if (!planned.contains(dimension))
+        {
+            EXPECT_EQ(0u, points) << "dimension " << dimension << " is not in the species plan";
+        }
+        else
+        {
+            EXPECT_GE(topPoints, points) << "dimension " << dimension;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 论剑支援预设按人数开放(docs/planning/balance-round3-rules-20261221.md 第 5 项):守心 103、护主 203
+// 只在每侧 3 人及以上的对人局提供,打怪(0)不限;默认预设 1V1 可用,场景的配表门禁据此放行。
+// ---------------------------------------------------------------------------
+TEST(RankedPresetAvailabilityTest, SupportPresetsOnlyInTeamsOfThreeOrMore)
+{
+    RankedRuleTableManager::Instance().Load();
+    RankedPresetTableManager::Instance().Load();
+    DungeonTableManager::Instance().Load();
+    ClassTableManager::Instance().Load();
+    AttributePoolTableManager::Instance().Load();
+    AttributeDimensionTableManager::Instance().Load();
+    PetRuleTableManager::Instance().Load();
+    SkillTableManager::Instance().Load();
+    PetTableManager::Instance().Load();
+    PetEntryTableManager::Instance().Load();
+    ASSERT_TRUE(rankedpreset::ValidateTables());
+
+    const auto *rule = RankedRuleTableManager::Instance().FindByIdSilent(rankedpreset::kRuleRowId).first;
+    ASSERT_NE(nullptr, rule);
+    for (const uint32_t id : {rule->default_character_preset_id(), rule->default_pet_preset_id()})
+    {
+        const auto *preset = RankedPresetTableManager::Instance().FindByIdSilent(id).first;
+        ASSERT_NE(nullptr, preset);
+        EXPECT_TRUE(rankedpreset::IsAvailableForPvpTeamSize(*preset, 1)) << "default preset " << id;
+    }
+    for (const uint32_t id : {103u, 203u})
+    {
+        const auto *preset = RankedPresetTableManager::Instance().FindByIdSilent(id).first;
+        ASSERT_NE(nullptr, preset);
+        EXPECT_FALSE(rankedpreset::IsAvailableForPvpTeamSize(*preset, 1)) << id;
+        EXPECT_FALSE(rankedpreset::IsAvailableForPvpTeamSize(*preset, 2)) << id;
+        EXPECT_TRUE(rankedpreset::IsAvailableForPvpTeamSize(*preset, 3)) << id;
+        EXPECT_TRUE(rankedpreset::IsAvailableForPvpTeamSize(*preset, 0)) << id;
+    }
 }
 
 // ── 通用客户端:双 buffer / 单飞 / 校验 / 退避 ─────────────────────────────

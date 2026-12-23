@@ -28,7 +28,7 @@ message RankedRuleTable {
   uint32 competitive_level = 5;
   // 默认人物预设(FK -> RankedPreset.id,首测=101 破阵)
   uint32 default_character_preset_id = 6;
-  // 默认宝宝预设(FK -> RankedPreset.id,首测=203 护主)
+  // 默认宝宝预设(FK -> RankedPreset.id,201 破甲;默认值必须是 1V1 也能选的,组队专属的 203 护主不行)
   uint32 default_pet_preset_id = 7;
   // 单赛季持续天数(首测=56 即 8 周)
   uint32 season_duration_days = 8;

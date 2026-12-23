@@ -22,7 +22,7 @@ public static partial class PetTableReflection {
   static PetTableReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "Cg9wZXRfdGFibGUucHJvdG8imQMKCFBldFRhYmxlEgoKAmlkGAEgASgNEgwK",
+          "Cg9wZXRfdGFibGUucHJvdG8irwMKCFBldFRhYmxlEgoKAmlkGAEgASgNEgwK",
           "BG5hbWUYAiABKAkSDAoEZGVzYxgDIAEoCRIQCghtb2RlbF9pZBgEIAEoDRIP",
           "CgdxdWFsaXR5GAUgASgNEhQKDHVubG9ja19sZXZlbBgGIAEoDRIRCglsZXZl",
           "bF9jYXAYByABKA0SEwoLaW5pdF9oZWFsdGgYCCABKAQSEQoJaW5pdF9tYW5h",
@@ -31,13 +31,14 @@ public static partial class PetTableReflection {
           "aG9wX3ByaWNlX2dvbGQYDiABKAQSGAoQYWNxdWlzaXRpb25fdGllchgPIAEo",
           "DRIYChBjdWx0aXZhdGlvbl90aWVyGBAgASgNEhcKD3RyYW5zZmVyX3BvbGlj",
           "eRgRIAEoDRIcChRleGNsdXNpdmVfZ2lmdF9zbG90cxgSIAEoDRIeChZmaXhl",
-          "ZF9pbml0aWFsX2FwdGl0dWRlGBMgASgIIicKDFBldFRhYmxlRGF0YRIXCgRk",
-          "YXRhGAEgAygLMgkuUGV0VGFibGVCOgoOY29tLmdhbWUudGFibGVCElBldFRh",
-          "YmxlT3V0ZXJDbGFzc1ABWhJnZW5lcmF0ZWQvcGIvdGFibGViBnByb3RvMw=="));
+          "ZF9pbml0aWFsX2FwdGl0dWRlGBMgASgIEhQKDGF1dG9fcGxhbl9pZBgUIAEo",
+          "DSInCgxQZXRUYWJsZURhdGESFwoEZGF0YRgBIAMoCzIJLlBldFRhYmxlQjoK",
+          "DmNvbS5nYW1lLnRhYmxlQhJQZXRUYWJsZU91dGVyQ2xhc3NQAVoSZ2VuZXJh",
+          "dGVkL3BiL3RhYmxlYgZwcm90bzM="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::PetTable), global::PetTable.Parser, new[]{ "Id", "Name", "Desc", "ModelId", "Quality", "UnlockLevel", "LevelCap", "InitHealth", "InitMana", "InitSpeed", "AptitudeMin", "AptitudeMax", "Skill", "ShopPriceGold", "AcquisitionTier", "CultivationTier", "TransferPolicy", "ExclusiveGiftSlots", "FixedInitialAptitude" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::PetTable), global::PetTable.Parser, new[]{ "Id", "Name", "Desc", "ModelId", "Quality", "UnlockLevel", "LevelCap", "InitHealth", "InitMana", "InitSpeed", "AptitudeMin", "AptitudeMax", "Skill", "ShopPriceGold", "AcquisitionTier", "CultivationTier", "TransferPolicy", "ExclusiveGiftSlots", "FixedInitialAptitude", "AutoPlanId" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::PetTableData), global::PetTableData.Parser, new[]{ "Data" }, null, null, null, null)
         }));
   }
@@ -99,6 +100,7 @@ public sealed partial class PetTable : pb::IMessage<PetTable>
     transferPolicy_ = other.transferPolicy_;
     exclusiveGiftSlots_ = other.exclusiveGiftSlots_;
     fixedInitialAptitude_ = other.fixedInitialAptitude_;
+    autoPlanId_ = other.autoPlanId_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -333,6 +335,18 @@ public sealed partial class PetTable : pb::IMessage<PetTable>
     }
   }
 
+  /// <summary>Field number for the "auto_plan_id" field.</summary>
+  public const int AutoPlanIdFieldNumber = 20;
+  private uint autoPlanId_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public uint AutoPlanId {
+    get { return autoPlanId_; }
+    set {
+      autoPlanId_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -367,6 +381,7 @@ public sealed partial class PetTable : pb::IMessage<PetTable>
     if (TransferPolicy != other.TransferPolicy) return false;
     if (ExclusiveGiftSlots != other.ExclusiveGiftSlots) return false;
     if (FixedInitialAptitude != other.FixedInitialAptitude) return false;
+    if (AutoPlanId != other.AutoPlanId) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -393,6 +408,7 @@ public sealed partial class PetTable : pb::IMessage<PetTable>
     if (TransferPolicy != 0) hash ^= TransferPolicy.GetHashCode();
     if (ExclusiveGiftSlots != 0) hash ^= ExclusiveGiftSlots.GetHashCode();
     if (FixedInitialAptitude != false) hash ^= FixedInitialAptitude.GetHashCode();
+    if (AutoPlanId != 0) hash ^= AutoPlanId.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -478,6 +494,10 @@ public sealed partial class PetTable : pb::IMessage<PetTable>
       output.WriteRawTag(152, 1);
       output.WriteBool(FixedInitialAptitude);
     }
+    if (AutoPlanId != 0) {
+      output.WriteRawTag(160, 1);
+      output.WriteUInt32(AutoPlanId);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -555,6 +575,10 @@ public sealed partial class PetTable : pb::IMessage<PetTable>
       output.WriteRawTag(152, 1);
       output.WriteBool(FixedInitialAptitude);
     }
+    if (AutoPlanId != 0) {
+      output.WriteRawTag(160, 1);
+      output.WriteUInt32(AutoPlanId);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -615,6 +639,9 @@ public sealed partial class PetTable : pb::IMessage<PetTable>
     }
     if (FixedInitialAptitude != false) {
       size += 2 + 1;
+    }
+    if (AutoPlanId != 0) {
+      size += 2 + pb::CodedOutputStream.ComputeUInt32Size(AutoPlanId);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -678,6 +705,9 @@ public sealed partial class PetTable : pb::IMessage<PetTable>
     }
     if (other.FixedInitialAptitude != false) {
       FixedInitialAptitude = other.FixedInitialAptitude;
+    }
+    if (other.AutoPlanId != 0) {
+      AutoPlanId = other.AutoPlanId;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -777,6 +807,10 @@ public sealed partial class PetTable : pb::IMessage<PetTable>
           FixedInitialAptitude = input.ReadBool();
           break;
         }
+        case 160: {
+          AutoPlanId = input.ReadUInt32();
+          break;
+        }
       }
     }
   #endif
@@ -873,6 +907,10 @@ public sealed partial class PetTable : pb::IMessage<PetTable>
         }
         case 152: {
           FixedInitialAptitude = input.ReadBool();
+          break;
+        }
+        case 160: {
+          AutoPlanId = input.ReadUInt32();
           break;
         }
       }

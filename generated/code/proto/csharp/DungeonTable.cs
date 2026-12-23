@@ -22,18 +22,19 @@ public static partial class DungeonTableReflection {
   static DungeonTableReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "ChNkdW5nZW9uX3RhYmxlLnByb3RvIsUBCgxEdW5nZW9uVGFibGUSCgoCaWQY",
+          "ChNkdW5nZW9uX3RhYmxlLnByb3RvIuMBCgxEdW5nZW9uVGFibGUSCgoCaWQY",
           "ASABKA0SEAoIc2NlbmVfaWQYAiABKA0SFQoNbWF4X3RlYW1fc2l6ZRgDIAEo",
           "DRISCgp0aW1lX2xpbWl0GAQgASgNEg8KB21vbnN0ZXIYBSADKA0SGQoRYWxs",
           "b3dfcGV0X2NhcHR1cmUYBiABKA0SFwoPYm9zc190cmlhbF9raW5kGAcgASgN",
-          "EhIKCmRpZmZpY3VsdHkYCCABKA0SEwoLcm91bmRfbGltaXQYCSABKA0iLwoQ",
-          "RHVuZ2VvblRhYmxlRGF0YRIbCgRkYXRhGAEgAygLMg0uRHVuZ2VvblRhYmxl",
-          "Qj4KDmNvbS5nYW1lLnRhYmxlQhZEdW5nZW9uVGFibGVPdXRlckNsYXNzUAFa",
-          "EmdlbmVyYXRlZC9wYi90YWJsZWIGcHJvdG8z"));
+          "EhIKCmRpZmZpY3VsdHkYCCABKA0SEwoLcm91bmRfbGltaXQYCSABKA0SHAoU",
+          "c2NhbGVfYnlfZW50cnlfbGV2ZWwYCiABKA0iLwoQRHVuZ2VvblRhYmxlRGF0",
+          "YRIbCgRkYXRhGAEgAygLMg0uRHVuZ2VvblRhYmxlQj4KDmNvbS5nYW1lLnRh",
+          "YmxlQhZEdW5nZW9uVGFibGVPdXRlckNsYXNzUAFaEmdlbmVyYXRlZC9wYi90",
+          "YWJsZWIGcHJvdG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::DungeonTable), global::DungeonTable.Parser, new[]{ "Id", "SceneId", "MaxTeamSize", "TimeLimit", "Monster", "AllowPetCapture", "BossTrialKind", "Difficulty", "RoundLimit" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::DungeonTable), global::DungeonTable.Parser, new[]{ "Id", "SceneId", "MaxTeamSize", "TimeLimit", "Monster", "AllowPetCapture", "BossTrialKind", "Difficulty", "RoundLimit", "ScaleByEntryLevel" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::DungeonTableData), global::DungeonTableData.Parser, new[]{ "Data" }, null, null, null, null)
         }));
   }
@@ -85,6 +86,7 @@ public sealed partial class DungeonTable : pb::IMessage<DungeonTable>
     bossTrialKind_ = other.bossTrialKind_;
     difficulty_ = other.difficulty_;
     roundLimit_ = other.roundLimit_;
+    scaleByEntryLevel_ = other.scaleByEntryLevel_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -201,6 +203,18 @@ public sealed partial class DungeonTable : pb::IMessage<DungeonTable>
     }
   }
 
+  /// <summary>Field number for the "scale_by_entry_level" field.</summary>
+  public const int ScaleByEntryLevelFieldNumber = 10;
+  private uint scaleByEntryLevel_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public uint ScaleByEntryLevel {
+    get { return scaleByEntryLevel_; }
+    set {
+      scaleByEntryLevel_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -225,6 +239,7 @@ public sealed partial class DungeonTable : pb::IMessage<DungeonTable>
     if (BossTrialKind != other.BossTrialKind) return false;
     if (Difficulty != other.Difficulty) return false;
     if (RoundLimit != other.RoundLimit) return false;
+    if (ScaleByEntryLevel != other.ScaleByEntryLevel) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -241,6 +256,7 @@ public sealed partial class DungeonTable : pb::IMessage<DungeonTable>
     if (BossTrialKind != 0) hash ^= BossTrialKind.GetHashCode();
     if (Difficulty != 0) hash ^= Difficulty.GetHashCode();
     if (RoundLimit != 0) hash ^= RoundLimit.GetHashCode();
+    if (ScaleByEntryLevel != 0) hash ^= ScaleByEntryLevel.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -292,6 +308,10 @@ public sealed partial class DungeonTable : pb::IMessage<DungeonTable>
       output.WriteRawTag(72);
       output.WriteUInt32(RoundLimit);
     }
+    if (ScaleByEntryLevel != 0) {
+      output.WriteRawTag(80);
+      output.WriteUInt32(ScaleByEntryLevel);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -335,6 +355,10 @@ public sealed partial class DungeonTable : pb::IMessage<DungeonTable>
       output.WriteRawTag(72);
       output.WriteUInt32(RoundLimit);
     }
+    if (ScaleByEntryLevel != 0) {
+      output.WriteRawTag(80);
+      output.WriteUInt32(ScaleByEntryLevel);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -369,6 +393,9 @@ public sealed partial class DungeonTable : pb::IMessage<DungeonTable>
     }
     if (RoundLimit != 0) {
       size += 1 + pb::CodedOutputStream.ComputeUInt32Size(RoundLimit);
+    }
+    if (ScaleByEntryLevel != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeUInt32Size(ScaleByEntryLevel);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -406,6 +433,9 @@ public sealed partial class DungeonTable : pb::IMessage<DungeonTable>
     }
     if (other.RoundLimit != 0) {
       RoundLimit = other.RoundLimit;
+    }
+    if (other.ScaleByEntryLevel != 0) {
+      ScaleByEntryLevel = other.ScaleByEntryLevel;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -463,6 +493,10 @@ public sealed partial class DungeonTable : pb::IMessage<DungeonTable>
           RoundLimit = input.ReadUInt32();
           break;
         }
+        case 80: {
+          ScaleByEntryLevel = input.ReadUInt32();
+          break;
+        }
       }
     }
   #endif
@@ -517,6 +551,10 @@ public sealed partial class DungeonTable : pb::IMessage<DungeonTable>
         }
         case 72: {
           RoundLimit = input.ReadUInt32();
+          break;
+        }
+        case 80: {
+          ScaleByEntryLevel = input.ReadUInt32();
           break;
         }
       }

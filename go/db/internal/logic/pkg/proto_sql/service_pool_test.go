@@ -42,6 +42,9 @@ func TestNewServiceMysqlConfig_SetsTimeoutsAndSessionWaits(t *testing.T) {
 	if got := cfg.Params["sql_mode"]; got != "'STRICT_TRANS_TABLES'" {
 		t.Fatalf("sql_mode = %q, the strict session mode must be kept", got)
 	}
+	if !cfg.InterpolateParams {
+		t.Fatal("InterpolateParams is off: every parameterised statement costs PREPARE + EXECUTE + CLOSE instead of one round trip")
+	}
 }
 
 // 负数表示不设:驱动不加超时,也不发对应的会话变量(例如 TiDB 不接受 lock_wait_timeout 时写 -1)。

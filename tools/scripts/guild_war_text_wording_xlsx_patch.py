@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""帮战战报文案的用词统一（docs/design/localization-ui-text-system.md §八，2026-12-11）。
+"""帮战战报文案的用词统一（docs/design/localization-ui-text-system.md 第十一节 11.4，2026-12-11）。
 
 帮战战报原先由服务端拼好中文整句下发，现在只发 ID 和数字，句子由客户端按 GAME_GUILD_0318..0328 拼。
 1. UiText_Game.xlsx：这批文案的英文有几处与表里已有的说法不一致，统一成

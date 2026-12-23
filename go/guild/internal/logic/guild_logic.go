@@ -488,9 +488,6 @@ func (l *GuildLogic) LeaveGuild(ctx context.Context, req *pb.LeaveGuildRequest) 
 	if tip, err := l.mapWriteErr(ctx, who.playerID, guildID, guildID, err); err != nil || tip != nil {
 		return &pb.LeaveGuildResponse{ErrorMessage: tip}, err
 	}
-	if l.war != nil && l.war.Repo != nil {
-		_ = l.war.Repo.RemovePlayerGarrison(ctx, who.playerID)
-	}
 	// 快照已不含退帮者,所以"剩余全体"就是收件人;他自己拿的是这次响应,不必再推。
 	l.notify(ctx, pb.GuildChangeKind_GUILD_CHANGE_KIND_MEMBER_LEFT, guildID, who.playerID, who.playerID, membersExcept(res.Guild))
 	// 摘要要把退帮者本人算进去(他的 GetPlayerGuild 从"在帮"变成"未入帮")。

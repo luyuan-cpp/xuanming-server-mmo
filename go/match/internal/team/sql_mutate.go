@@ -63,11 +63,9 @@ func (s *sqlTeamStore) mutate(ctx context.Context, store *Store, bind Binding, o
 }
 
 func (s *sqlTeamStore) mutateOnce(ctx context.Context, store *Store, bind Binding, op Op) (*MutateResult, error) {
-	if op.Kind != OpRefresh {
-		action, ok := ctx.Value(sqlActionKey{}).(*sqlAction)
-		if !ok || action.method != uint32(op.Kind) || action.actor.GetPlayerId() != op.Caller {
-			return nil, errors.New("team: roster write is missing a stable original operation intent")
-		}
+	action, _ := ctx.Value(sqlActionKey{}).(*sqlAction)
+	if op.Kind != OpRefresh && (action == nil || action.method != uint32(op.Kind) || action.actor.GetPlayerId() != op.Caller) {
+		return nil, errors.New("team: roster write is missing a stable original operation intent")
 	}
 	for attempt := 0; attempt < CommitRetries; attempt++ {
 		observed, err := loadSQLTeam(ctx, s.authority.DB, bind.teamId, false)
@@ -93,6 +91,10 @@ func (s *sqlTeamStore) mutateOnce(ctx context.Context, store *Store, bind Bindin
 		}
 		if err = tx.Commit(); err != nil {
 			return nil, err // 原UUID回执与业务在同tx；未知结果只能原请求查询/重试。
+		}
+		if result.receipt != nil {
+			// 提交成功才算有回执:sqlAction 看到它非空就按成功回给玩家,提前记上,提交失败或死锁回滚后玩家收到的就是没落库的「成功」。
+			action.committedResponse = result.receipt
 		}
 		result.Conflicts = attempt
 		return result, nil
@@ -189,7 +191,7 @@ func (s *sqlTeamStore) mutateTx(ctx context.Context, tx *sql.Tx, bind Binding, o
 		}
 	}
 	response := sqlMutationResponse(bind.playerId, op.Kind, result)
-	if err = writeSQLAction(ctx, tx, action, response, stamp); err != nil {
+	if result.receipt, err = writeSQLAction(ctx, tx, action, response, stamp); err != nil {
 		return nil, false, err
 	}
 	return result, false, nil

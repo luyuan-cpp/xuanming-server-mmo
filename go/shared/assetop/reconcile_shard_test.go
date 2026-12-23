@@ -34,14 +34,14 @@ func newOwnedDueStore(ops ...Op) *ownedDueStore {
 	return &ownedDueStore{wakeStore: wake}
 }
 
-func (s *ownedDueStore) ListDue(ctx context.Context, nowMs uint64, limit int) ([]uint64, error) {
+func (s *ownedDueStore) ListDue(ctx context.Context, nowMs uint64, limit int) ([]OpKey, error) {
 	s.recMu.Lock()
 	s.dueCalls++
 	s.recMu.Unlock()
 	return s.fakeStore.ListDue(ctx, nowMs, limit)
 }
 
-func (s *ownedDueStore) ListDueOwned(ctx context.Context, nowMs uint64, limit int, owned workshard.Filter) ([]uint64, error) {
+func (s *ownedDueStore) ListDueOwned(ctx context.Context, nowMs uint64, limit int, owned workshard.Filter) ([]OpKey, error) {
 	s.recMu.Lock()
 	s.owned = append(s.owned, owned)
 	s.recMu.Unlock()

@@ -58,3 +58,7 @@ constexpr uint32_t SceneAppearanceClientPlayerNotifyCityCelebrationIndex = 12;
 constexpr uint32_t SceneAppearanceClientPlayerSendCosmeticGiftMessageId = 597;
 constexpr uint32_t SceneAppearanceClientPlayerSendCosmeticGiftIndex = 13;
 #define SceneAppearanceClientPlayerSendCosmeticGiftMethod  ::SceneAppearanceClientPlayer_Stub::descriptor()->method(13)
+
+constexpr uint32_t SceneAppearanceClientPlayerNotifyCosmeticGiftSendResultMessageId = 609;
+constexpr uint32_t SceneAppearanceClientPlayerNotifyCosmeticGiftSendResultIndex = 14;
+#define SceneAppearanceClientPlayerNotifyCosmeticGiftSendResultMethod  ::SceneAppearanceClientPlayer_Stub::descriptor()->method(14)

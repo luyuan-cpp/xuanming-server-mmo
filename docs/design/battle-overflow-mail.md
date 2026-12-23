@@ -57,7 +57,7 @@
 | 写入与寄送 | `PlayerMailOutboxSystem`（`player_mail_outbox.{h,cpp}`）。对外依赖收在 `Dependencies` 一个结构里（发不发得出、发一封、是否已落盘、请求存盘、时钟），单测整体替换 |
 | 接线 | `PlayerBattleSystem::ApplySettlementToEntity` 把去处接到待寄队列；scene 启动时挂 1 秒定时器，三条停机路径取消 |
 
-一封邮件的附件上限与邮件服务相同（`go/shared/mailgrant.Bundle`）：至多 16 种、合计 4096 件。超出就分成多封，同一种装不下把余量拆到下一封。待寄队列至多 32 条。
+一封邮件的附件上限与邮件服务相同（`go/shared/mailgrant.Bundle`）：至多 16 种、合计 4096 件。超出就分成多封，同一种装不下把余量拆到下一封。待寄队列至多 32 条；没有附件的通知信（现有赠礼的三种）只在不到 16 条时才收，挤不掉带东西的信（2026-12-22，[fair-monetization-v2-asset-seams.md](fair-monetization-v2-asset-seams.md) §7.13）。
 
 ## 5. 寄送规则
 
@@ -72,7 +72,7 @@
 
 ## 6. 接不住时回到整笔延后
 
-下面三种情况 `accept` 不接，结算与以前一样整笔延后、零副作用，延后原因照旧带 `kBagItemNotStacked`，玩家从临时格取回后收件箱照样提前重试：
+下面三种情况 `accept` 不接，结算与以前一样整笔延后、零副作用，延后原因照旧带 `kBagInsufficientBagSpace`（2026-12-11 前叫 `kBagItemNotStacked`，见 [tip-code-axis.md](./tip-code-axis.md) §2.11），玩家从临时格取回后收件箱照样提前重试：
 
 - **没配发件密钥。** 没有部署 mail 的环境（Docker 调试栈）。欠下一笔永远寄不出去的物品不如不欠。scene 启动时打一行 WARN 说明这个功能关着。
 - **待寄队列满。** 邮件长期寄不出去才会攒到 32 条。
@@ -113,7 +113,7 @@ mail 是弱依赖：不进 scene 的启动闸，发现不到只让条目按退�
 | `metric=mail_outbox_send_failed` | WARN | 没寄到，会重试（邮箱满、邮件不可达、结果未知）。连续失败的第 1 次和之后每 8 次一行 |
 | `metric=mail_outbox_send_lost` | WARN | 在途超过调用期限没回 |
 | `metric=mail_outbox_stuck` | ERROR | 重试不会变的失败：没配密钥（`reason=no_secret`）、本地签名失败（`reason=sign_failed`）、条目形状不合法（`reason=invalid_entry`），第 1 次和之后每 8 次一行，封顶后约 8 分钟一行；验签被拒（`reason=signature_rejected`，两边密钥不同或时钟相差超过 5 分钟），邮件判附件无效、请求冲突或参数错（`reason=mail_rejected`）：这两类每次重试都打一行，重试间隔封顶 5 分钟。物品欠在队列里，要人处理。两种节拍都保证 10 分钟窗口里看得到 |
-| `metric=mail_outbox_full` | WARN | 待寄队列满，这一局回到整笔延后 |
+| `metric=mail_outbox_full` | WARN | 待寄队列满，这一局回到整笔延后；带 `source=cosmetic_gift_…` 的是待寄已有 16 条、少寄一封赠礼通知，别的照做 |
 | `metric=mail_outbox_request_id_shortage` | WARN | 请求号暂时取不到 |
 | `metric=mail_outbox_invalid` | ERROR | 加载时发现条目不合法；原样携带、照样尝试寄 |
 

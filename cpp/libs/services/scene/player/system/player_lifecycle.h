@@ -302,7 +302,7 @@ namespace player_store_refused_stats
 //
 // 为什么需要:生产配置(scene_manager AllowUnsafeCrossNodeHandoff=false)下每一次跨节点换图都走
 // 这条链,它是常规路径而不是异常路径。只有逐条日志的话,压测时「交接未成率」「冻结时长」无从统计,
-// 看门狗反复重挂也只能靠翻 ERROR 日志发现。与 owner_epoch_stats 分开:那三个值应恒 0、非 0 才打
+// 归属反复核实不了也只能靠翻 ERROR 日志发现。与 owner_epoch_stats 分开:那三个值应恒 0、非 0 才打
 // WARN;这里的值平时就非 0,混进同一行会让那条 WARN 每 30s 必出、失去告警意义。
 //
 //   started                进入交接(已冻结、已发起存盘)的次数
@@ -314,8 +314,9 @@ namespace player_store_refused_stats
 //   exit_wins              交接在途时玩家退出,交接作废(退出优先)
 //   save_watchdog_fired    交接存盘 30s 没落地,看门狗解冻(同时计入 aborted)
 //   reply_watchdog_fired   EnterScene 应答 30s 没到,看门狗去核实归属
-//   verify_rearmed         核实归属或 B4 / B5 撤销后恢复时 Redis 不可用 / 结果未知,保持冻结并重挂看门狗。
-//                          持续增长 = zone Redis 持续不可用 / 半开;单个玩家最迟在冻结上限(70s)被处置,
+//   verify_deferred        核实归属或 B4 / B5 撤销后恢复没能当场得到结果(Redis 未连接 / 命令没发出 / 空应答或 ERROR),
+//                          保持冻结,由 1s 冻结扫描重做。趋势类计数:同一玩家每次没有结果都计一次;Redis 断着时扫描不重做,
+//                          也不计。持续增长 = 玩家域 Redis 在报错;单个玩家最迟在冻结上限(70s)被处置,
 //                          看 freeze_cap_reached / mark_sent_destroyed(唯一例外见 destroy_deferred_unsettled_save)
 //   frozen_ms_total        走到终态(granted / resolved_in_place / aborted / mark_sent_destroyed)的交接累计冻结毫秒数;
 //   frozen_ms_max          平均冻结时长 = frozen_ms_total / (granted + resolved_in_place + aborted + mark_sent_destroyed),
@@ -388,7 +389,7 @@ namespace travel_handoff_stats
 		std::atomic<uint64_t> exitWins{0};
 		std::atomic<uint64_t> saveWatchdogFired{0};
 		std::atomic<uint64_t> replyWatchdogFired{0};
-		std::atomic<uint64_t> verifyRearmed{0};
+		std::atomic<uint64_t> verifyDeferred{0};
 		std::atomic<uint64_t> frozenMsTotal{0};
 		std::atomic<uint64_t> frozenMsMax{0};
 		std::atomic<uint64_t> withdrawDeferred{0};
@@ -443,7 +444,7 @@ namespace travel_handoff_stats
 		uint64_t exitWins{0};
 		uint64_t saveWatchdogFired{0};
 		uint64_t replyWatchdogFired{0};
-		uint64_t verifyRearmed{0};
+		uint64_t verifyDeferred{0};
 		uint64_t frozenMsTotal{0};
 		uint64_t frozenMsMax{0};
 		uint64_t withdrawDeferred{0};
@@ -481,7 +482,7 @@ namespace travel_handoff_stats
 		snapshot.exitWins = counters.exitWins.load(std::memory_order_relaxed);
 		snapshot.saveWatchdogFired = counters.saveWatchdogFired.load(std::memory_order_relaxed);
 		snapshot.replyWatchdogFired = counters.replyWatchdogFired.load(std::memory_order_relaxed);
-		snapshot.verifyRearmed = counters.verifyRearmed.load(std::memory_order_relaxed);
+		snapshot.verifyDeferred = counters.verifyDeferred.load(std::memory_order_relaxed);
 		snapshot.frozenMsTotal = counters.frozenMsTotal.load(std::memory_order_relaxed);
 		snapshot.frozenMsMax = counters.frozenMsMax.load(std::memory_order_relaxed);
 		snapshot.withdrawDeferred = counters.withdrawDeferred.load(std::memory_order_relaxed);
@@ -533,7 +534,7 @@ namespace travel_handoff_stats
 		{"exit_wins", &Snapshot::exitWins, FieldKind::kEvent},
 		{"save_watchdog_fired", &Snapshot::saveWatchdogFired, FieldKind::kEvent},
 		{"reply_watchdog_fired", &Snapshot::replyWatchdogFired, FieldKind::kEvent},
-		{"verify_rearmed", &Snapshot::verifyRearmed, FieldKind::kEvent},
+		{"verify_deferred", &Snapshot::verifyDeferred, FieldKind::kEvent},
 		{"frozen_ms_total", &Snapshot::frozenMsTotal, FieldKind::kFrozenMsTotal},
 		{"frozen_ms_max", &Snapshot::frozenMsMax, FieldKind::kFrozenMsMax},
 		{"withdraw_deferred", &Snapshot::withdrawDeferred, FieldKind::kEvent},
@@ -885,10 +886,9 @@ namespace player_exit
 // 替代原来的 bool replyWasSuccess —— 一个布尔分不清"显式失败""没收到应答""EnterScene 根本没发出去"
 // "协议异常",而它们在"epoch 已变"时该不该让客户端断线重登答案不同(见 ShouldResetClientOnGrant)。
 // 不许在"没能当场裁决"之后翻成 kNoReply:否则 kSucceeded(同 zone)会补一条假的失败 tip,
-// kAnomalous / kMarkWriteUnknown 会被当成"没收到应答"踢线。两道保证缺一不可:
-//   1. ResolveTravelOutcome 入口把非 kNoReply 的证据记到交接组件上,之后任何一次裁决(包括首次挂的、
-//      从不取消的 kNoReply 看门狗先到期)都用 EffectiveEvidence 取记下的那条;
-//   2. 看门狗重挂时原样透传当前证据(没有首次看门狗的 kMarkWriteUnknown 靠这一条)。
+// kAnomalous / kMarkWriteUnknown 会被当成"没收到应答"踢线。所以 ResolveTravelOutcome 入口把非 kNoReply 的证据记到
+// 交接组件上,之后任何一次裁决(1s 冻结扫描的重做、从不取消的应答看门狗,带进来的都是 kNoReply)都用 EffectiveEvidence
+// 取记下的那条。
 //
 // 底层类型 uint8_t 数的是证据种类数(现 5 种)。纯内存使用,不进协议、不落库。kCount 固定为最后一项。
 namespace travel_outcome
@@ -923,8 +923,8 @@ namespace travel_outcome
 	}
 
 	// 裁决时实际采用的证据。交接组件上记下的证据(应答 / 路由落点带来的,见
-	// PlayerTravelHandoffComp.recordedEvidence)优先于调用方这次带进来的证据:首次挂的 kNoReply 看门狗
-	// 从不取消,它会在"应答已到、但 Redis 不可用没能裁决"之后先到期,不能让它把真实证据盖成超时。
+	// PlayerTravelHandoffComp.recordedEvidence)优先于调用方这次带进来的证据:应答已到、但 Redis 不可用没能裁决之后,
+	// 1s 冻结扫描的重做与从不取消的应答看门狗带进来的都是 kNoReply,不能让它们把真实证据盖成超时。
 	// 记下的底层值越界(不该发生)视同没记,退回调用方证据。参数拆开传,单测不必构造组件。
 	constexpr Evidence EffectiveEvidence(bool hasRecorded, uint8_t recorded, Evidence incoming)
 	{
@@ -1274,6 +1274,11 @@ public:
 	// 「载入中」处理这条会话的消息:ExitGame 擦预登记(取消这次入场),其余稍后重投;不能按陈旧会话擦掉它的映射。只读。
 	static bool IsReuseEntryPendingForSession(Guid playerId, SessionId sessionId);
 
+	// 换了客户端来复用本节点上的实体,复用之前的认领还没有结论(HandleEnterGameNode 第 4 步)。实体与待入场条目只在这个窗口里并存:
+	// 别的入场在实体在时不登记待入场条目,载入只在擦掉条目之后才建实体。窗口里实体的存盘被拒、退出收尾都留给认领的结论;
+	// 换图、交接不起(IsSceneChangeBusy);备战回故障码(PlayerBattleSystem::PrepareBattle:他正在重新登录,不是他不在)。只读。
+	static bool IsReuseClaimPending(Guid playerId);
+
 	// 只在 SessionMap[sessionId] 此刻映射到 playerId 时才擦,返回是否擦了(设计 §5.6)。gate 以同一 node_id 重启后
 	// 会话序号从头发,同号会话可能已属于别的玩家;按自己快照里的旧号无条件擦,擦掉的是别人的在线映射。
 	// SessionMap 的擦除点(RemovePlayerSession、EnterScene 换会话、覆盖待入场上下文、三条载入放弃路径)一律走它。
@@ -1526,10 +1531,6 @@ public:
 	// ── 归属交接:源端释放链(CZ-5)──────────────────────────────────────────────
 	// 跨 zone 传送与同 zone 跨节点换图共用同一条链,区别只有目标 zone 是不是本 zone。
 
-	// StartTravelHandoff / RequestZoneTravel 的"已受理"返回值。不用 kSuccess:那是 tip 轴上的一个
-	// 非 0 码,而这里的返回值会被原样当成 tip id 回给客户端,客户端 / robot 按 id != 0 判拒绝。
-	static constexpr uint32_t kTravelAccepted = 0;
-
 	// scene_manager.EnterScene 的"暂拒"码:玩家已有位置记录、这次要换到别的节点,但源 scene 还没为
 	// 当前归属代际写出落盘标记。对普通换图来说它不是错误,而是"请先存盘并出示标记再来" ——
 	// HandleSceneChangeEnterSceneReply 据此起同 zone 交接。
@@ -1636,7 +1637,9 @@ public:
 
 	// 客户端 RPC SceneSceneClientPlayer.TravelToZone 的系统层入口(CZ-7),handler 只委托到这里。
 	// 校验 CZ-6(战斗 / 备战在途、组队在途不可传送)与参数,通过后调 StartTravelHandoff。
-	// 返回 kTravelAccepted = 已受理(玩家已冻结、存盘已发起),**不代表已到达**。受理之后客户端只会看到三种结局之一:
+	// 在不在队伍里只认为这条请求现读的组队权威(TeamRosterForRequest,由入口装好):调用方没装、或者读不到权威,
+	// 一律回 kZoneTravelTargetBusy,不按缓存的 TeamId 放行。
+	// 返回 kSuccess = 已受理(玩家已冻结、存盘已发起),**不代表已到达**。受理之后客户端只会看到三种结局之一:
 	//   * 到达:随后收到 RedirectToGate;
 	//   * 未成、原地恢复:随后收到 SendTipToClient,且已解冻(owner_epoch 没动;或 scene_manager 推路由失败、已把归属
 	//     单调回滚到本节点并留下本次回执,本节点采纳回滚后的 epoch —— 两种都是玩家仍在本节点);
@@ -1647,7 +1650,7 @@ public:
 	//     没有 scene_manager,或取证读到本次回滚回执却交叉校验不成立(ConcludeHandoffAfterMarkSent)。
 	//     冻结满 70s 时标记没发出也一样 tip + 34 + 不存盘销毁(有未落定的存盘先等它落定):交接资格的撤销没确认,不能解冻。
 	//     所以受理之后服务端最迟约 71s 一定给出结论。
-	// 非 0 = 拒绝的 tip id,未改任何状态。
+	// 其余 = 拒绝的 tip id,未改任何状态。
 	// 目标 zone 是否真的存在由 scene_manager 判(C++ 侧没有 zone 表):不存在时走"受理后未成"。
 	// sceneConfigId:0 = 由目标 zone 挑默认大世界;非 0 必须是 World 表登记的世界图,否则同步拒绝
 	// (kEnterSceneSceneNotFound)。这张图在目标 zone 开没开只有 scene_manager 知道:没开时同样走
@@ -1670,7 +1673,7 @@ public:
 	// 落地后由 BeginTravelHandoff 接手。调用方:RequestZoneTravel(跨 zone),以及
 	// HandleSceneChangeEnterSceneReply 收到 18 时(同 zone 跨节点换图,targetZoneId = 本 zone;玩家自己换图按 kPlayer,
 	// 组队跟随按 kServer)。
-	// 返回 kTravelAccepted = 已进入交接;非 0 = tip id,且未改任何状态(kServer 的调用方只记日志,不推给客户端)。
+	// 返回 kSuccess = 已进入交接;其余 = 拒绝的 tip id,且未改任何状态(kServer 的调用方只记日志,不推给客户端)。
 	// 自带一份最小校验(实体有效 / 未在退出 / 不在等复用认领 / 未在交接 / 不在战斗 / 会话活着 —— kServer 时离线托管中也算 —— /
 	// 有可达的 scene_manager):18 到达时
 	// 离发请求已经隔了一个往返,玩家可能刚进备战或刚断线,不能只信发请求那一刻的检查。scene_manager 预检的理由:
@@ -1685,7 +1688,8 @@ public:
 	// 以及旧版 scene_manager 不回显时仍按 player_id 对应答。详见 PlayerSceneChangeInFlightComp。
 	// 该玩家有一份作废交接的撤销还没确认时同样为真(按 player_id 判,见 handoff_mark_withdraw.h):入场登记之上的
 	// 第二道,旧标记万一还带着当前 owner_epoch 活着,这时发跨节点 EnterScene 会免存盘过门。
-	// 换了客户端的复用正在等认领(HandleEnterGameNode 第 4 步)同样为真:认领一成就按那次路由重新落场景,备战也在此列。
+	// 换了客户端的复用正在等认领(IsReuseClaimPending)同样为真:认领一成就按那次路由重新落场景。备战也不放进来,
+	// 但它先单独判这个窗口、回故障码。
 	// 镜像 CreateScene 在途(PlayerMirrorCreateInFlightComp,同一 TTL 内)同样为真:镜像随后会自动进场,
 	// 与它同时在途的换图 / 传送 / 跟随会让玩家被搬两次。闸只读;新普通换图、交接、退出提交或权威落点成功
 	// 会摘掉旧镜像令牌,永久撤销其自动进场资格,不受随后 UTC 恢复影响。
@@ -1705,7 +1709,9 @@ public:
 	// 骨架没有给退出开例外),冻结满 travel_freeze_cap::kFreezeCap 的按 travel_freeze_cap::DecideFreezeCap 处置 ——
 	// 两支都不解冻:handoff 标记没发出 → 有未落定的存盘先等它落定,然后 tip + 踢线 34 + 不存盘销毁(交接资格的
 	// 撤销没确认);已发出 → ConcludeHandoffAfterMarkSent(tip + 踢线 34 + 不存盘销毁)。先收集、后处置(处置会改 registry)。
-	// 没到上限的,撤销结果未知就按已固定的同一候选重放(travel_freeze_cap::ShouldReplayRevocation → AbortTravelHandoff)。
+	// 没到上限的,撤销结果未知就按已固定的同一候选重放(travel_freeze_cap::ShouldReplayRevocation → AbortTravelHandoff);
+	// 核实或恢复没有结果就再核实一次(verifyRetryReason → ResolveTravelOutcome,Redis 连着才试)。同一玩家同一时刻只有一条
+	// 撤销或恢复在途,先重放撤销,后重做核实。
 	// 由本文件的 1s 定时器(player_lifecycle.cpp 的 EnsureTravelFreezeCapTimer,第一次发起交接时挂上)与单测调用,
 	// now 显式传入(单调时钟,AGENTS §11.2 显式依赖)。不是 per-tick 路径:平时只有 0 到几个交接实体。
 	static void EnforceTravelFreezeCaps(travel_freeze_cap::Clock::time_point now);
@@ -1809,6 +1815,7 @@ public:
 	// 请求 EnterScene(ZoneId=目标, SceneId, SceneConfId) → 应答经 DispatchEnterSceneReply 按号分到
 	// HandleTravelEnterSceneReply。
 	// 幂等:requestedAtMs 已非 0(交接已发起)则直接返回,不重复写标记、不重复请求。
+	// 交接已在中止(AbortTravelHandoff 已固定撤销候选 cancelFence)也直接返回:只等撤销确认后解冻,迟到的存盘不再发布标记。
 	// 失败分支按"handoff 标记的 SET 发没发出去"分两类(travel_freeze_cap::IsHandoffMarkSent):
 	//   * SET 发出之前(冻结已超过 35s 晚发窗口 / 无 epoch / Redis 断连 / 命令没发出去),以及 SET 收到 ERROR 应答
 	//     (确定没写,只处置同一代交接,见 HandleTravelMarkWriteRejected)→ 一律 AbortTravelHandoff 解冻回 tip,不悬挂;
@@ -2068,7 +2075,7 @@ private:
 
 	// 撤回本节点写下的 handoff 标记 "{markEpoch}:{requestedAtMs}" 并撤销这次交接的资格,只用于"退出优先"作废交接的两处
 	// (HandlePlayerAsyncSaved 与 FinishExitAfterPersist;在线的 AbortTravelHandoff 另走自己的撤销,确认之前保持冻结)。
-	// 先登记进待撤回表,再发撤销脚本(handoff_mark_withdraw.h kLuaDelIfEqual);只有拿到 Redis 的整数应答才销账。
+	// 先登记进待撤回表,再发撤销脚本(handoff_sql_barrier::kRevokeFenceLua);只有拿到 Redis 的整数应答才销账。
 	// Redis 不通 / 命令没发出去 / 应答丢失或报错:首发 LOG_ERROR + withdraw_deferred,条目留表,由
 	// RetryPendingHandoffWithdrawals 重试到确认为止 —— 没有截止,表不设上限、不拒收也不淘汰;期间 IsSceneChangeBusy
 	// 对该玩家返回 true。site 只进日志,标明是哪个撤回点。
@@ -2083,7 +2090,7 @@ private:
 	//     才解冻;Redis 不通 / 应答未知 / 回 0 都保持冻结,不以 TTL 推断撤销成功。结果未知的由 1s 冻结扫描
 	//     (EnforceTravelFreezeCaps)按同一候选重放(脚本对已落地的同一候选幂等回 1);回 0 = 明确拒绝,记
 	//     cancellationRefused、不再重放。冻结满上限仍未确认就按"标记未发出 / 已发出"两支收口、不存盘销毁
-	//     (ExpireTravelFreeze 不再经这里解冻);
+	//     (ExpireTravelFreeze 不再经这里解冻)。撤销候选一经固定就是定局,BeginTravelHandoff 不会再为这次交接发布标记;
 	//   * ResumeTravelAfterRevocation 回 1 之后(判定表 B4 epoch 未变 / B5 采纳回滚回执):取证脚本已删掉本族标记、
 	//     把原 H 换成 R,恢复脚本又换回新 H,回调里清 markEpoch 再调用这里。
 	// PublishAndEnterTravel 已不再调用它(那里 SET 已 OK,走 ConcludeHandoffAfterMarkSent)。已无交接意图时幂等 no-op。
@@ -2095,8 +2102,8 @@ private:
 	// 判定表 B4 / B5 的唯一恢复口:把取证脚本换成的 R 经 kResumeFenceLua 换回新 H(targetEpoch 只认原 epoch 或已交叉核过的
 	// 回滚 epoch,location 整字节 CAS)。候选在第一次发出前固定在交接组件上(resumeFence),之后只重放同一候选。
 	// 回 1 → 采纳 epoch 与新 H、清 markEpoch、AbortTravelHandoff 解冻(B5 再强制存盘一次);回 0 = 明确拒绝,保持冻结到上限;
-	// Redis 未连接 / 命令没发出 / 空应答或 ERROR = 结果未知,保持冻结、计 verify_rearmed 并重挂应答看门狗,到期经
-	// ResolveTravelOutcome 重发(与取证的 B2 同一口径)。
+	// Redis 未连接 / 命令没发出 / 空应答或 ERROR = 结果未知,保持冻结、计 verify_deferred,由 1s 冻结扫描经
+	// ResolveTravelOutcome 重发(与取证的 B2 同一口径)。撤销或恢复还在途时不并发,也记下来等扫描再核实。
     static void ResumeTravelAfterRevocation(Guid playerId, uint64_t requestedAtMs, uint64_t targetEpoch,
         const std::string& originalLocation, const std::string& reason, travel_outcome::Evidence evidence);
 
@@ -2108,12 +2115,12 @@ private:
 	// 结论由 travel_outcome::ClassifyOwnership 给出;SET 发出后**只有两种正向证据能解冻**,其余一律不存盘销毁:
 	//   B2  Redis 未连接 / 命令发不出 / 脚本 ERROR(键型或资格记录写坏;只读副本、MISCONF、min-replicas、OOM 时撤资格那一处
 	//       写被拒、脚本中止,什么也没写)/ 应答形状不对
-	//       → 判不清:保持冻结,带原证据重挂应答看门狗,终局交给冻结硬上限(ConcludeHandoffAfterMarkSent)。
+	//       → 判不清:保持冻结,由 1s 冻结扫描重做(证据已记在组件上),终局交给冻结硬上限(ConcludeHandoffAfterMarkSent)。
 	//       解冻一个可能已被放行的玩家 = 同一名玩家在两处同时活着;销毁也没意义(重登同样要读 Redis)。
 	//   B4  kUnchanged        epoch == 缓存值 → 正向证据一:ResumeTravelAfterRevocation 按原 epoch 把 R 换回新 H,回 1 之后
 	//                         清 markEpoch(脚本已删本族标记,不再登记撤回 —— 否则撤回应答之前 Redis 一断,IsSceneChangeBusy
 	//                         会把玩家一直挡到撤回确认)、AbortTravelHandoff 解冻(kSucceeded 静默,其余回失败 tip)。
-	//                         恢复结果未知同 B2:保持冻结、重挂看门狗重发。
+	//                         恢复结果未知同 B2:保持冻结,由 1s 冻结扫描重发。
 	//   B5  kRolledBackToSelf 回执 == 本次标记原文、markEpoch == 缓存值、epoch ≥ markEpoch+2 且 == location.owner_epoch、
 	//                         location 指回本节点本 zone → 正向证据二:先确认能形成完整存盘记录,再经 ResumeTravelAfterRevocation
 	//                         按回滚 epoch 换回新 H,回 1 之后采纳 epoch → 清 markEpoch → rolled_back_adopted +1
@@ -2239,16 +2246,13 @@ private:
 												 PlayerSceneChangeInFlightComp target,
 												 const ::scene_manager::EnterSceneResponse& resp);
 
-	// EnterScene 应答看门狗:一次性定时器,到期时若同一代(requestedAtMs 相同)的交接仍在途,
-	// 带着挂载时给的证据与原因走 ResolveTravelOutcome。PublishAndEnterTravel 首次挂载传 kNoReply;
-	// ResolveTravelOutcome 因 Redis 不可用重挂时传**当前**证据,不在重挂时翻成超时。
-	// 首次挂的看门狗不取消、总是先于重挂的到期:它带进去的 kNoReply 会被交接组件上记下的应答证据覆盖
-	// (travel_outcome::EffectiveEvidence),所以重挂那个随后多半是代际不符的 no-op,这是预期行为。
-	// 只按值捕获 playerId + 代际 + 证据 + 原因文本,回调里按 id 回查实体(§11.7)。
+	// EnterScene 应答看门狗:一次性定时器,PublishAndEnterTravel 发出 EnterScene 时挂一次,到期时若同一代(requestedAtMs
+	// 相同)的交接仍在途,以 kNoReply 走 ResolveTravelOutcome。不取消:应答已到而没能裁决时它照样到期,带进去的 kNoReply
+	// 会被交接组件上记下的应答证据覆盖(travel_outcome::EffectiveEvidence)。核实没有结果时不重挂它,由 1s 冻结扫描重做。
+	// 只按值捕获 playerId + 代际 + 原资格,回调里按 id 回查实体(§11.7)。
 	// 预算 travel_freeze_cap::kReplyBudget(30s):muduo 定时器唤醒(已按单调时钟到期),仍按单调截止时刻复核 —— 提前 1s 以上醒来
 	// 就按剩余时间重挂(计 watchdog_early_fire),容差 1s 以内直接执行。重挂次数不封顶,整段冻结由冻结硬上限封顶。
-	static void ArmTravelReplyWatchdog(Guid playerId, uint64_t requestedAtMs, travel_outcome::Evidence evidence,
-									   std::string reason);
+	static void ArmTravelReplyWatchdog(Guid playerId, uint64_t requestedAtMs);
 
 	// 存盘阶段看门狗:覆盖"已冻结、存盘在途、交接还没发起(requestedAtMs == 0)"这一段 ——
 	// 应答看门狗要到 EnterScene 发出才挂,Redis 长时间不可用时本看门狗是这一段的主兜底;它没能按时触发时
