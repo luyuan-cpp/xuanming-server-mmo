@@ -29,7 +29,6 @@
 | `docs/design/guild-play-v2.md` | `docs/planning/guild-play-v2.md` |
 | `docs/design/long-term-progression-v1.md` | `docs/planning/long-term-progression-v1.md` |
 | `docs/design/long-term-progression-v2.md` | `docs/planning/long-term-progression-v2.md` |
-| `docs/design/pet-memory-minigame-v1.md` | `docs/planning/pet-memory-minigame-v1.md` |
 | `docs/design/player-leveling-and-battle-economy-v1.md` | `docs/planning/player-leveling-and-battle-economy-v1.md` |
 | `docs/design/project-vision.md` | `docs/planning/project-vision.md` |
 | `docs/design/ranked-play-v2-overhaul.md` | `docs/planning/ranked-play-v2-overhaul.md` |
@@ -76,7 +75,6 @@
 | `docs/design/guild-play-v2.md` | [guild-play-v2.md](guild-play-v2.md) (`docs/planning/guild-play-v2.md`) | 帮会玩法 V2 · 全天无匹配帮战、野外任意异帮直打、江湖追杀令与三灵脉争夺 |
 | `docs/design/long-term-progression-v1.md` | [long-term-progression-v1.md](long-term-progression-v1.md) (`docs/planning/long-term-progression-v1.md`) | 《五行奇谈》长期养成首发规格 · 试炼手记 |
 | `docs/design/long-term-progression-v2.md` | [long-term-progression-v2.md](long-term-progression-v2.md) (`docs/planning/long-term-progression-v2.md`) | 《五行奇谈》长期养成与「五行试炼志」玩法优化设计（V2.1 终版） |
-| `docs/design/pet-memory-minigame-v1.md` | [pet-memory-minigame-v1.md](pet-memory-minigame-v1.md) (`docs/planning/pet-memory-minigame-v1.md`) | 灵宠翻牌 V1 设计与双机交接 |
 | `docs/design/player-leveling-and-battle-economy-v1.md` | [player-leveling-and-battle-economy-v1.md](player-leveling-and-battle-economy-v1.md) (`docs/planning/player-leveling-and-battle-economy-v1.md`) | 《五行奇谈》G1：角色平滑升级曲线与全玩法经验/银两产出闭环设计（V1） |
 | `docs/design/project-vision.md` | [project-vision.md](project-vision.md) (`docs/planning/project-vision.md`) | 项目设定 |
 | `docs/design/ranked-play-season-ui-candidate.md` | [ranked-play-season-ui-candidate.md](ranked-play-season-ui-candidate.md) (`docs/planning/ranked-play-season-ui-candidate.md`) | 论剑排位首发 V1 实施规格 |

@@ -42,7 +42,7 @@ PLANNING_RULES = [
         "ranked-play-*", "season-*", "guild-play-*",
     ]),
     ("长期养成、外观收藏与大世界玩法", [
-        "long-term-progression-*", "pet-memory-minigame-*",
+        "long-term-progression-*",
         "character-appearance-switch.md", "character-background-collection-*",
         "wardrobe-*", "world-map-play-*",
     ]),

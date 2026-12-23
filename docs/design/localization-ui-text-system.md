@@ -814,7 +814,7 @@ message LocalePack {
 
 - 固定标签（`label.text = UiText.Get(id)` 赋一次值）：`UiLocalizationStore.SwitchActivePackBytes` 换包时返回「旧快照里的文字对象 → 新语种文字」对照表，`ClientLocalizationBootstrap` 用它把场景里全部 `TMP_Text`（含隐藏的）就地换掉。UI 文案、tip、配置表文字三类都在内：`TableLocalizationApplier` 把配置表行的字段直接赋成语言包里的字符串对象，表文字也认得出。
 - **按对象认，不按内容认。** `COMMON_CLOSE` 和 `UI_CORELOOP_0378` 的中文都是「关闭」，英文一个是 Close、一个是 Off；按内容查只能对上其中一条。按对象查，每个标签换成的正是它当初取的那一条。代码里内容相同的字面量、拼出来的字符串都不是同一个对象，不会被误换。首次加载返回空表：屏上还没有旧语种文字。
-- 拼接、带参数、或缓存了文字副本的，不在对照表里，由宿主订阅 `UiText.LanguageChanged` 重画：主界面 HUD、队伍条、任务卡、切线面板、组队窗口、NPC 名牌、庆典头顶字；技能书快照就地换成新语种的技能名、描述后通知界面（`SkillBookClient`；它读的 Skill 表此时已换好，`TableLocalizationApplier` 在启动时先订阅）；宠物翻牌重新解析资源包（`PetFlipUiRoot`，测试注入的资源包不动）。
+- 拼接、带参数、或缓存了文字副本的，不在对照表里，由宿主订阅 `UiText.LanguageChanged` 重画：主界面 HUD、队伍条、任务卡、切线面板、组队窗口、NPC 名牌、庆典头顶字；技能书快照就地换成新语种的技能名、描述后通知界面（`SkillBookClient`；它读的 Skill 表此时已换好，`TableLocalizationApplier` 在启动时先订阅）。
 - 登记在 `CityPanelRegistry` 的城内全屏窗口不用订阅：语言只在设置面板和登录选服两处切，设置面板打开时会关掉其余全部窗口，所以切语种时它们一定关着，重新打开时整体重画即可。
 - `LocalizedTmpText`（挂在标签上各自订阅）不再使用：统一替换覆盖了它的用途，也不用逐个挂。
 

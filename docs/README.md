@@ -134,7 +134,6 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [character-background-collection-design.md](planning/character-background-collection-design.md) — 《五行奇谈》人物志与角色收藏设计
 - [long-term-progression-v1.md](planning/long-term-progression-v1.md) — 《五行奇谈》长期养成首发规格 · 试炼手记
 - [long-term-progression-v2.md](planning/long-term-progression-v2.md) — 《五行奇谈》长期养成与「五行试炼志」玩法优化设计（V2.1 终版）
-- [pet-memory-minigame-v1.md](planning/pet-memory-minigame-v1.md) — 灵宠翻牌 V1 设计与双机交接
 - [wardrobe-pet-morph-and-skill-vfx-v1.md](planning/wardrobe-pet-morph-and-skill-vfx-v1.md) — 衣柜扩展：灵宠幻化与技能特效 V1 设计
 - [world-map-play-v1.md](planning/world-map-play-v1.md) — 《五行奇谈》地图顺手拾取首版：野外主动捡，战斗优先
 - [world-map-play-v2.md](planning/world-map-play-v2.md) — 《五行奇谈》世界地图生态、双层潮汐聚人与低人口在场感设计（V2）
