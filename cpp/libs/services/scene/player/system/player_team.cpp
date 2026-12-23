@@ -4,9 +4,8 @@
 #include "core/system/scene_task_scope.h"
 #include "engine/core/type_define/player_guid_comp.h"
 
-// 固定的 Cobalt 运行时已编入 third_party 静态库，由两套工程统一链接。
-#define BOOST_COBALT_NO_LIB 1
-#include <boost/cobalt/task.hpp>
+#include <boost/asio/awaitable.hpp>
+#include <boost/asio/this_coro.hpp>
 #include <hiredis/hiredis.h>
 
 #include <array>
@@ -80,7 +79,6 @@ static_assert(kTeamRegroupDistance < kMaxViewRadius,
 namespace
 {
 	namespace asio = boost::asio;
-	namespace cobalt = boost::cobalt;
 	using muduo::net::EventLoop;
 
 	// 一次 GET 的自有结果。NIL、空串、ERROR、意外类型、空回复与未接纳各自分开;本地停止不在这里,由等待体交 nullopt。
@@ -104,7 +102,7 @@ namespace
 	}
 
 	// 跟随的一次 GET 接到公共等待体:提交返回 REDIS_OK 才承诺回调,否则记 kRejected;提交栈里同步到达的回复
-	// 走 Cobalt 的即时完成协议,提交返回之后才继续业务;正常回复在 Redis 回调栈上当场恢复,保留与其它 Redis 命令的先后。
+	// 走延迟同栈交付,提交返回之后才继续业务;正常回复在 Redis 回调栈上当场恢复,保留与其它 Redis 命令的先后。
 	// 键只借用到提交返回(RedisGet 的约定),所以按值放进提交闭包。
 	auto AwaitFollowGet(EventLoop& loop, const PlayerTeamFollowScope::RedisGet& get, std::string key)
 	{
@@ -406,7 +404,7 @@ struct PlayerTeamFollowScope::State
 		return false;
 	}
 
-	static cobalt::task<void> FollowLeaderAsync(std::shared_ptr<State> state, entt::entity player, uint64_t playerId, uint64_t leaderId);
+	static loop_async::Task<void> FollowLeaderAsync(std::shared_ptr<State> state, entt::entity player, uint64_t playerId, uint64_t leaderId);
 };
 
 thread_local std::weak_ptr<PlayerTeamFollowScope::State> PlayerTeamFollowScope::current;
@@ -838,7 +836,7 @@ void PlayerTeamSystem::CheckFollowLeader(entt::entity player, uint64_t leaderId)
 	PlayerTeamFollowScope::Start(player, GuidOf(player), leaderId);
 }
 
-cobalt::task<void> PlayerTeamFollowScope::State::FollowLeaderAsync(std::shared_ptr<State> state,
+loop_async::Task<void> PlayerTeamFollowScope::State::FollowLeaderAsync(std::shared_ptr<State> state,
 	entt::entity player, uint64_t playerId, uint64_t leaderId)
 {
 	auto& loop = state->loop;
@@ -852,7 +850,7 @@ cobalt::task<void> PlayerTeamFollowScope::State::FollowLeaderAsync(std::shared_p
 	const auto lock = co_await AwaitFollowGet(loop, state->get, BattleLockKey(playerId));
 	loop.assertInLoopThread();
 	// nullopt 是本地停止;拿到结果之后也可能被同步代码重入停止,下一次等待前先查取消状态。
-	if (!lock || (co_await cobalt::this_coro::cancelled) != asio::cancellation_type::none || !IsSamePlayer(player, playerId))
+	if (!lock || (co_await asio::this_coro::cancellation_state).cancelled() != asio::cancellation_type::none || !IsSamePlayer(player, playerId))
 	{
 		co_return;
 	}
@@ -875,7 +873,7 @@ cobalt::task<void> PlayerTeamFollowScope::State::FollowLeaderAsync(std::shared_p
 
 	const auto location = co_await AwaitFollowGet(loop, state->get, player_ownership::LocationRedisKey(leaderId));
 	loop.assertInLoopThread();
-	if (!location || (co_await cobalt::this_coro::cancelled) != asio::cancellation_type::none || !IsSamePlayer(player, playerId))
+	if (!location || (co_await asio::this_coro::cancellation_state).cancelled() != asio::cancellation_type::none || !IsSamePlayer(player, playerId))
 	{
 		co_return;
 	}

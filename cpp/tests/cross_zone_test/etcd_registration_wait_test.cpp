@@ -4,7 +4,7 @@
 #include "core/node/system/etcd/etcd_registration_wait.h"
 #include "core/node/system/etcd/etcd_service.h"
 
-#include <boost/cobalt/task.hpp>
+#include <boost/asio/awaitable.hpp>
 #include <cstdio>
 #include <limits>
 #include <string>
@@ -75,7 +75,7 @@ namespace
 using Reply = std::optional<int>;
 using Completion = std::function<void(Reply)>;
 
-boost::cobalt::task<void> AwaitEtcdRetry(EventLoop& loop, int& committed)
+loop_async::Task<void> AwaitEtcdRetry(EventLoop& loop, int& committed)
 {
 	TimerTaskComp timer;
 	Completion old;
@@ -98,7 +98,7 @@ boost::cobalt::task<void> AwaitEtcdRetry(EventLoop& loop, int& committed)
 	loop.quit();
 }
 
-boost::cobalt::task<void> AwaitEtcdStop(EventLoop& loop, Completion& saved, int& delivered)
+loop_async::Task<void> AwaitEtcdStop(EventLoop& loop, Completion& saved, int& delivered)
 {
 	TimerTaskComp timer;
 	auto result = co_await etcd_registration::AwaitReply<int>(loop, timer, 1.0, [&](Completion done) {
@@ -232,12 +232,12 @@ void RouteEtcdLogToStderr()
 // 时长非法时 TimerTaskComp::RunAfter 拒绝排定时器,与本线程没有 EventLoop 是同一条失败路径。
 constexpr double kUnarmableSeconds = std::numeric_limits<double>::infinity();
 
-boost::cobalt::task<void> AwaitWithUnarmableBudget(EventLoop& loop, TimerTaskComp& timer)
+loop_async::Task<void> AwaitWithUnarmableBudget(EventLoop& loop, TimerTaskComp& timer)
 {
 	(void)co_await etcd_registration::AwaitReply<int>(loop, timer, kUnarmableSeconds, [](Completion) {});
 }
 
-boost::cobalt::task<void> DelayWithUnarmableBackoff(EventLoop& loop, TimerTaskComp& timer)
+loop_async::Task<void> DelayWithUnarmableBackoff(EventLoop& loop, TimerTaskComp& timer)
 {
 	(void)co_await etcd_registration::Delay(loop, timer, kUnarmableSeconds);
 }

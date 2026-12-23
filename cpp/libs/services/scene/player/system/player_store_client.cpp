@@ -2,7 +2,7 @@
 #include "core/async/coroutine_callback.h"
 #include "core/system/scene_task_scope.h"
 
-#include <boost/cobalt/task.hpp>
+#include <boost/asio/awaitable.hpp>
 
 #include <algorithm>
 #include <cstdlib>
@@ -501,7 +501,7 @@ void PlayerStoreClient::Attempt(Guid playerId, State &state)
     (void)SceneTaskScope::TryStartDurable(RunSaveAttempt(lifetime, playerId, attemptGen), "PlayerStoreSave");
 }
 
-boost::cobalt::task<void> PlayerStoreClient::RunSaveAttempt(std::weak_ptr<Lifetime> original, Guid playerId, uint64_t attemptGen)
+loop_async::Task<void> PlayerStoreClient::RunSaveAttempt(std::weak_ptr<Lifetime> original, Guid playerId, uint64_t attemptGen)
 {
     using Result = AttemptResult<playerstore::SavePlayerResponse>;
     auto submit = [&](auto done) {
@@ -950,7 +950,7 @@ void PlayerStoreClient::AttemptClaim(Guid playerId, Claim &claim)
         RunClaimAttempt(lifetime, playerId, attemptGen, std::move(*request)), "PlayerStoreClaim");
 }
 
-boost::cobalt::task<void> PlayerStoreClient::RunClaimAttempt(std::weak_ptr<Lifetime> original, Guid playerId,
+loop_async::Task<void> PlayerStoreClient::RunClaimAttempt(std::weak_ptr<Lifetime> original, Guid playerId,
     uint64_t attemptGen, playerstore::LoadAndClaimRequest request)
 {
     using Result = AttemptResult<playerstore::LoadAndClaimResponse>;

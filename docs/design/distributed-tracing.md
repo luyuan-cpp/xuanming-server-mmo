@@ -111,7 +111,7 @@ C++ 的业务逻辑跑在 muduo 的 EventLoop 线程上，一个线程交替处�
 | RPC0 回包、超时回调 | 已做：发起时捕获 `call.trace`，`Deliver` 里恢复 | 不变 |
 | gRPC 客户端完成回调 | 无 | 出站钩子包一层完成回调（§5.3） |
 | Kafka 消费（poll 线程 → loop 线程） | 无 | `Work` 带上解析出的上下文，`Run` 时接续（§5.4） |
-| 协程（`LoopTaskScope` + boost.cobalt） | 第 3 批已做：`AwaitCallback` 挂起时记下、完成时装回；执行器的投递分支用 `Bind` | 见 §5.6。协程里经 `AwaitCallback` 等的 Redis、etcd 回包因此也接得上 |
+| 协程（`LoopTaskScope` + `boost::asio::awaitable`） | 第 3 批已做（2026-12-23 由 Cobalt 迁至纯 Boost.Asio `awaitable`）：`AwaitCallback` 挂起时记下、完成时装回；执行器的投递分支用 `Bind` | 见 §5.6。协程里经 `AwaitCallback` 等的 Redis、etcd 回包因此也接得上 |
 | 业务直接调用的一次性 `queueInLoop` / `runAfter` | `Bind` 已有（第 3 批） | 要续上就用 `tracing::Bind(fn)` 包一层；不包就是无上下文（安全，只是查不到） |
 | 周期定时器 `runEvery` | — | **永不捕获**：不然发起它的那个请求的 trace，会挂在之后每一次 tick 上 |
 | 不经协程的 Redis 回包（muduo contrib `Hiredis`） | 2026-11-12 已做：`RedisClusterClient` 在提交处用 `tracing::Bind` 包回调，玩家域与控制集群句柄的全部命令（约 25 处调用点）不用改；它的回调出口有应答派发、同 slot 后一条的上线、Shutdown 与预算耗尽的本地收尾，都经同一个对象，所以只包一处。控制域随「Redis 全上 Cluster」也改走 `RedisClusterClient`（`tlsControlRedis`），原先直接调 Hiredis 的分线目录读（`player_scene.cpp`）与资产唤醒（`player_landing.cpp`）一并覆盖，调用点那层 `Bind` 随之去掉；2026-11-19 核对，业务代码里已没有直接调 Hiredis 的调用点。周期任务（如神秘商人的刷新）提交时本来没有 trace，回调里也就没有 | 新代码一律经 `tlsPlayerRedis` / `tlsControlRedis` 发命令，不直接调 Hiredis。用例见 §11 |

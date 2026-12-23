@@ -5,7 +5,8 @@
 #include <deque>
 #include <unordered_set>
 #include "core/async/coroutine_callback.h"
-#include <boost/cobalt/task.hpp>
+#include <boost/asio/awaitable.hpp>
+#include <boost/asio/this_coro.hpp>
 #include "core/system/scene_task_scope.h"
 #include "engine/core/metrics/prometheus_text.h" // WritePlayerExitMetrics
 #include "engine/core/utils/registry/actor_log.h"
@@ -1435,7 +1436,7 @@ namespace
 	};
 
 	// 读资格、复核本地持有、空行释放、条件写凭证。在排空时继续完成，未知结果不重试。
-	boost::cobalt::task<void> WriteSessionEndedCredentialAsync(Guid playerId, uint64_t expectedOwnerEpoch)
+	loop_async::Task<void> WriteSessionEndedCredentialAsync(Guid playerId, uint64_t expectedOwnerEpoch)
 	{
 		auto& loop = *muduo::net::EventLoop::getEventLoopOfCurrentThread();
 		const std::string handoffFenceKey = player_ownership::HandoffFenceRedisKey(playerId);
@@ -1455,7 +1456,7 @@ namespace
 					},
 					"HGET %b handoff_fence", handoffFenceKey.data(), handoffFenceKey.size());
 			}, {});
-		if (!qualification || (co_await boost::cobalt::this_coro::cancelled) != boost::asio::cancellation_type::none)
+		if (!qualification || (co_await boost::asio::this_coro::cancellation_state).cancelled() != boost::asio::cancellation_type::none)
 			co_return;
 		if (!qualification->accepted)
 		{
@@ -1478,7 +1479,7 @@ namespace
 					});
 				return true;
 			}, {});
-		if (!release || (co_await boost::cobalt::this_coro::cancelled) != boost::asio::cancellation_type::none)
+		if (!release || (co_await boost::asio::this_coro::cancellation_state).cancelled() != boost::asio::cancellation_type::none)
 			co_return;
 		if (!release->ok || !DetachedReleaseSettled(release->result))
 		{
@@ -5149,7 +5150,7 @@ bool PlayerLifecycleSystem::DispatchEmergencyRelocate(Guid playerId, bool earlie
 	return true;
 }
 
-boost::cobalt::task<void> PlayerLifecycleSystem::PublishAndDispatchRelocate(RelocateMarkAttempt attempt)
+loop_async::Task<void> PlayerLifecycleSystem::PublishAndDispatchRelocate(RelocateMarkAttempt attempt)
 {
 	auto& loop = *muduo::net::EventLoop::getEventLoopOfCurrentThread();
 	const auto playerId = attempt.playerId;
@@ -5185,7 +5186,7 @@ boost::cobalt::task<void> PlayerLifecycleSystem::PublishAndDispatchRelocate(Relo
 				attempt.markValue.c_str(), player_ownership::kHandoffMarkTtlSec,
 				attempt.holderFence.data(), attempt.holderFence.size(), attempt.publishedFence.data(), attempt.publishedFence.size());
 		}, {});
-	if (!reply || (co_await boost::cobalt::this_coro::cancelled) != boost::asio::cancellation_type::none)
+	if (!reply || (co_await boost::asio::this_coro::cancellation_state).cancelled() != boost::asio::cancellation_type::none)
 		co_return;
 
 	relocate_confirm::MarkWrite markWrite = relocate_confirm::MarkWrite::kFailed;
@@ -5219,7 +5220,7 @@ boost::cobalt::task<void> PlayerLifecycleSystem::PublishAndDispatchRelocate(Relo
 			correlationId = TrackRelocateDispatch(playerId, seq, attempt.ticket, markWrite, CopyEnterSceneCompletion(std::move(done)));
 			return correlationId != 0;
 		}, {});
-	if (!enter || correlationId == 0 || (co_await boost::cobalt::this_coro::cancelled) != boost::asio::cancellation_type::none)
+	if (!enter || correlationId == 0 || (co_await boost::asio::this_coro::cancellation_state).cancelled() != boost::asio::cancellation_type::none)
 		co_return;
 	CompleteCorrelatedEnterScene(playerId, correlationId, enter->outcome, enter->reply ? &*enter->reply : nullptr);
 }
@@ -7639,7 +7640,7 @@ void PlayerLifecycleSystem::BeginTravelHandoff(Guid playerId)
 	}
 }
 
-boost::cobalt::task<void> PlayerLifecycleSystem::PublishAndEnterTravel(TravelMarkAttempt attempt)
+loop_async::Task<void> PlayerLifecycleSystem::PublishAndEnterTravel(TravelMarkAttempt attempt)
 {
 	auto& loop = *muduo::net::EventLoop::getEventLoopOfCurrentThread();
 	const auto playerId = attempt.playerId;
@@ -7691,7 +7692,7 @@ boost::cobalt::task<void> PlayerLifecycleSystem::PublishAndEnterTravel(TravelMar
 			tlsEcs.actorRegistry.get<PlayerTravelHandoffComp>(attempt.player).markEpoch = attempt.ownerEpoch;
 			return true;
 		}, {});
-	if (!reply || (co_await boost::cobalt::this_coro::cancelled) != boost::asio::cancellation_type::none)
+	if (!reply || (co_await boost::asio::this_coro::cancellation_state).cancelled() != boost::asio::cancellation_type::none)
 		co_return;
 
 	{
@@ -7810,7 +7811,7 @@ boost::cobalt::task<void> PlayerLifecycleSystem::PublishAndEnterTravel(TravelMar
 					 << " corr=" << correlationId;
 			return true;
 		}, {});
-	if (!enter || (co_await boost::cobalt::this_coro::cancelled) != boost::asio::cancellation_type::none)
+	if (!enter || (co_await boost::asio::this_coro::cancellation_state).cancelled() != boost::asio::cancellation_type::none)
 		co_return;
 	// 看门狗、退出与晚路由仍可先收尾。统一分发按原关联号裁决本次应答。
 	CompleteCorrelatedEnterScene(playerId, correlationId, enter->outcome, enter->reply ? &*enter->reply : nullptr);

@@ -2,7 +2,8 @@
 ///<<< BEGIN WRITING YOUR CODE
 #include "infra/agones/agones_gameserver_lifecycle.h"
 #include "engine/core/async/coroutine_callback.h"
-#include <boost/cobalt/task.hpp>
+#include <boost/asio/awaitable.hpp>
+#include <boost/asio/this_coro.hpp>
 #include "logic/battle_room_manager.h"
 #include "muduo/base/Logging.h"
 #include "network/node_utils.h"   // GetNodeInfo:QueryBattleCreation 预检读本节点已算好的可分配状态
@@ -30,7 +31,7 @@ bool AdmissionOpen(const std::weak_ptr<battle_admission::AdmissionGate>& gate)
     return admission != nullptr && admission->Phase() == battle_admission::AdmissionPhase::kOpen;
 }
 
-boost::cobalt::task<void> CreateBattleWithPermit(muduo::net::EventLoop& loop,
+loop_async::Task<void> CreateBattleWithPermit(muduo::net::EventLoop& loop,
     std::shared_ptr<GrpcUnaryCall<::CreateBattleRequest, ::CreateBattleResponse>> call,
     std::weak_ptr<battle_admission::AdmissionGate> gate)
 {
@@ -43,7 +44,7 @@ boost::cobalt::task<void> CreateBattleWithPermit(muduo::net::EventLoop& loop,
         }, nullptr);
     // 三种拒绝都回 UNAVAILABLE battle_not_allocatable(match 换节点重试一次),日志按原因分开记,与改造前的回调一致。
     const auto battleId = call->Request().battle_id();
-    if (!permit || (co_await boost::cobalt::this_coro::cancelled) != boost::asio::cancellation_type::none)
+    if (!permit || (co_await boost::asio::this_coro::cancellation_state).cancelled() != boost::asio::cancellation_type::none)
     {
         // CloseAdmission 关闸时停掉了等许可的任务:停机已开始。
         LOG_WARN << "CreateBattle rejected: admission closed while awaiting allocation permission, battle_id=" << battleId

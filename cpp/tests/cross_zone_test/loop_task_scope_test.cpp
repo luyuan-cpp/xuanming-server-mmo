@@ -12,8 +12,9 @@
 #include "core/system/scene_task_scope.h"
 #include "thread_context/trace_context_tls.h"
 #include "muduo/base/Logging.h"
+#include <boost/asio/awaitable.hpp>
 #include <boost/asio/error.hpp>
-#include <boost/cobalt/task.hpp>
+#include <boost/asio/this_coro.hpp>
 #include <boost/system/system_error.hpp>
 
 namespace
@@ -21,7 +22,7 @@ namespace
 using Reply = std::function<void(int)>;
 using Submit = std::function<bool(Reply)>;
 
-boost::cobalt::task<void> ReadTwice(muduo::net::EventLoop& loop, Submit submit,
+loop_async::Task<void> ReadTwice(muduo::net::EventLoop& loop, Submit submit,
     std::vector<int>& events, std::vector<std::thread::id>& threads)
 {
     threads.push_back(std::this_thread::get_id());
@@ -49,12 +50,12 @@ struct Permit
 };
 using PermitReply = std::function<void(std::unique_ptr<Permit>)>;
 
-boost::cobalt::task<void> UsePermit(muduo::net::EventLoop& loop,
+loop_async::Task<void> UsePermit(muduo::net::EventLoop& loop,
     std::function<bool(PermitReply)> submit, int& actions)
 {
     auto result = co_await loop_async::AwaitCallback<std::unique_ptr<Permit>>(loop, std::move(submit), nullptr);
     if (!result || !*result ||
-        (co_await boost::cobalt::this_coro::cancelled) != boost::asio::cancellation_type::none) co_return;
+        (co_await boost::asio::this_coro::cancellation_state).cancelled() != boost::asio::cancellation_type::none) co_return;
     ++actions;
 }
 
@@ -221,7 +222,7 @@ TEST(LoopTaskScope, SceneShutdownSeparatesGameplayFromDurableDrain)
 
 // 链路追踪(docs/design/distributed-tracing.md §5.6):协程挂起时记下 trace,完成回调里装回。
 // 回包可能在另一条 trace 里到达,也可能像 Redis、etcd 回包那样根本没有 trace;协程都应回到自己的 trace。
-boost::cobalt::task<void> RecordTracesAroundAwait(muduo::net::EventLoop& loop, Submit submit,
+loop_async::Task<void> RecordTracesAroundAwait(muduo::net::EventLoop& loop, Submit submit,
     std::vector<tracing::TraceContext>& seen)
 {
     seen.push_back(tracing::Current());
@@ -297,7 +298,7 @@ TEST(LoopTaskScope, StoppedCoroutineFinishesOnItsOwnTrace)
     Drain(loop);
 }
 
-// 拿到真实结果之后被重入停止，再 co_await：Cobalt 在挂起前抛 operation_aborted，第二次提交不会发生，
+// 拿到真实结果之后被重入停止，再 co_await：Asio awaitable 在挂起前抛 operation_aborted，第二次提交不会发生，
 // 抛点之后的代码也不执行。根完成把它当作停止的正常结局，只记警告；误判成故障的话，LOG_FATAL 会让整个测试进程中止。
 TEST(LoopTaskScope, AwaitAfterReentrantStopEndsTaskWithoutRunningLaterCode)
 {
@@ -318,7 +319,7 @@ TEST(LoopTaskScope, AwaitAfterReentrantStopEndsTaskWithoutRunningLaterCode)
 }
 
 #if GTEST_HAS_DEATH_TEST
-boost::cobalt::task<void> ThrowAfterReply(muduo::net::EventLoop& loop, Submit submit, std::exception_ptr failure)
+loop_async::Task<void> ThrowAfterReply(muduo::net::EventLoop& loop, Submit submit, std::exception_ptr failure)
 {
     const auto reply = co_await loop_async::AwaitCallback<int>(loop, submit, -1);
     (void)reply;

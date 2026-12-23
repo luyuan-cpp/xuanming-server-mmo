@@ -2,7 +2,8 @@
 ///<<< BEGIN WRITING YOUR CODE
 #include "infra/agones/agones_gameserver_lifecycle.h"
 #include "engine/core/async/coroutine_callback.h"
-#include <boost/cobalt/task.hpp>
+#include <boost/asio/awaitable.hpp>
+#include <boost/asio/this_coro.hpp>
 #include "proto/scene/scene_info.pb.h"
 #include "proto/common/component/player_network_comp.pb.h"
 #include "type_alias/player_session_type_alias.h"
@@ -39,7 +40,7 @@ namespace
 constexpr char kSceneNodeShuttingDownMessage[] = "scene_node_shutting_down";
 // 请求的 zone 不是本节点的(SceneLifecycle::AdmitsCreateZone)时的拒绝文案,同样不是跨语言契约。
 constexpr char kSceneZoneMismatchMessage[] = "scene_zone_mismatch";
-boost::cobalt::task<void> CreateSceneWithPermit(muduo::net::EventLoop& loop,
+loop_async::Task<void> CreateSceneWithPermit(muduo::net::EventLoop& loop,
     std::shared_ptr<GrpcUnaryCall<::CreateSceneRequest, ::CreateSceneResponse>> call)
 {
     using Permit = agones::GameServerLifecycle::AllocationPermit;
@@ -51,7 +52,7 @@ boost::cobalt::task<void> CreateSceneWithPermit(muduo::net::EventLoop& loop,
         }, nullptr);
     // 三种拒绝都回 UNAVAILABLE,SceneManager 收到任何错误都回滚改派;日志按原因分开记,与改造前的回调一致。
     const auto sceneId = call->Request().scene_id();
-    if (!permit || (co_await boost::cobalt::this_coro::cancelled) != boost::asio::cancellation_type::none)
+    if (!permit || (co_await boost::asio::this_coro::cancellation_state).cancelled() != boost::asio::cancellation_type::none)
     {
         // CloseCreationAdmission 停掉了等许可的任务:维护 P1、普通停机、身份冲突或计划排空已开始。
         LOG_WARN << "[gRPC] CreateScene rejected while waiting for permit: creation admission closed, scene_id=" << sceneId;

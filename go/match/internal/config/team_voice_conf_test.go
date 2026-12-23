@@ -76,3 +76,32 @@ func TestValidateTeamVoiceRejectsInsecureProdURLAndBadDouyinAppID(t *testing.T) 
 		t.Fatalf("expected 24-char Douyin AppID rejection, got %v", err)
 	}
 }
+
+func TestResolveTeamVoiceDevEnvOverrideOnlyInDevMode(t *testing.T) {
+	env := spectateEnv(map[string]string{
+		"TEAM_VOICE_ENABLED":            "true",
+		"TEAM_VOICE_ROOM_SALT":          "local-dev-voice-salt-0123456789",
+		"TEAM_VOICE_LIVEKIT_SERVER_URL": "ws://127.0.0.1:7880",
+		"TEAM_VOICE_LIVEKIT_HTTP_URL":   "http://127.0.0.1:7880",
+		"TEAM_VOICE_LIVEKIT_API_KEY":    "devkey",
+		"TEAM_VOICE_LIVEKIT_API_SECRET": "secret",
+	})
+
+	var devCfg Config
+	devCfg.Mode = "dev"
+	if err := devCfg.ResolveTeamVoiceSecrets(env); err != nil {
+		t.Fatalf("dev env override failed: %v", err)
+	}
+	if !devCfg.Team.Voice.AnyProviderUsable() || !devCfg.Team.Voice.LiveKit.Usable() {
+		t.Fatal("expected dev env override to enable LiveKit voice")
+	}
+
+	var proCfg Config
+	proCfg.Mode = "pro"
+	if err := proCfg.ResolveTeamVoiceSecrets(env); err != nil {
+		t.Fatalf("pro mode must ignore dev env override: %v", err)
+	}
+	if proCfg.Team.Voice.Enabled || proCfg.Team.Voice.AnyProviderUsable() {
+		t.Fatal("pro mode must remain fail-closed when YAML Enabled=false")
+	}
+}

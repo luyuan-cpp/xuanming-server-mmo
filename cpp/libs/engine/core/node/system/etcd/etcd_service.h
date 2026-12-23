@@ -138,7 +138,7 @@ private:
 
     void RequestNodeLease();
     void ConfigureRegistration(muduo::net::EventLoop& loop, RegistrationIo io);
-    boost::cobalt::task<void> RegisterAsync(muduo::net::EventLoop& loop);
+    loop_async::Task<void> RegisterAsync(muduo::net::EventLoop& loop);
     void SetRegistrationMode(RegistrationMode mode, const char* reason);
     const char* RegistrationModeName(RegistrationMode mode) const;
 

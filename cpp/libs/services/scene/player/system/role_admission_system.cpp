@@ -3,7 +3,7 @@
 #include "core/async/coroutine_callback.h"
 #include "core/system/scene_task_scope.h"
 
-#include <boost/cobalt/task.hpp>
+#include <boost/asio/awaitable.hpp>
 
 #include <algorithm>
 #include <chrono>
@@ -129,7 +129,6 @@ void ArmTimer() {
         loop->runEvery(0.5, [original] { if (Owns(original)) RoleAdmissionSystem::Tick(); });
     }
 }
-namespace cobalt = boost::cobalt;
 using muduo::net::EventLoop;
 using loop_async::AwaitCallback;
 
@@ -225,7 +224,7 @@ void CancelPendingFence(Guid playerId) {
     }
     if (!sent) { role.fenceRevokeInFlight = false; --role.callbacks; }
 }
-cobalt::task<void> RegisterFenceAttempt(Guid playerId) {
+loop_async::Task<void> RegisterFenceAttempt(Guid playerId) {
     const std::weak_ptr<RoleAdmissionState> original = state;
     uint64_t generation;
     std::string candidate;
@@ -354,7 +353,7 @@ cobalt::task<void> RegisterFenceAttempt(Guid playerId) {
     Activate(playerId, role.context);
 }
 
-cobalt::task<void> RegisterAdmissionAttempt(Guid playerId) {
+loop_async::Task<void> RegisterAdmissionAttempt(Guid playerId) {
     const std::weak_ptr<RoleAdmissionState> original = state;
     data_service::RegisterRoleAdmissionRequest request;
     uint64_t generation;

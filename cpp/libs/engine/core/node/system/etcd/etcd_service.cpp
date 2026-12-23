@@ -2,7 +2,7 @@
 #include "etcd_helper.h"
 #include "etcd_manager.h"
 #include "etcd_registration_wait.h"
-#include <boost/cobalt/task.hpp>
+#include <boost/asio/awaitable.hpp>
 #include "node/system/discovery/discovery_resync_policy.h"
 #include "node/system/discovery/service_discovery_manager.h"
 #include <algorithm>
@@ -533,7 +533,7 @@ void EtcdService::RequestNodeLease()
 	if (!registrationTasks->Start(RegisterAsync(loop), "[EtcdRegistration]")) registrationRunning = false;
 }
 
-boost::cobalt::task<void> EtcdService::RegisterAsync(muduo::net::EventLoop& loop)
+loop_async::Task<void> EtcdService::RegisterAsync(muduo::net::EventLoop& loop)
 {
 	// 注册任务与 EtcdService 同寿命。跨异步边界只交出本次等待的完成函数。
 	struct RunningGuard

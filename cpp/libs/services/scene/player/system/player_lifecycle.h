@@ -35,7 +35,7 @@
 #include "services/scene/player/system/hosted_placement_retry.h"
 
 namespace scene_manager { class EnterSceneRequest; class EnterSceneResponse; }
-namespace boost::cobalt { template<class T> struct task; }
+#include "engine/core/async/loop_task_scope.h"
 namespace storage { class PlayerLocation; }
 namespace prometheus_text { class Writer; }
 // 按值传给 PlayerLifecycleSystem::HandleSceneChangeEnterSceneReply;定义在 player/comp/player_ownership_comp.h。
@@ -1985,7 +1985,7 @@ private:
 	static uint64_t TrackRelocateDispatch(Guid playerId, uint64_t seq, const EmergencyRelocateTicket &ticket,
 										 relocate_confirm::MarkWrite markWrite, EnterSceneDone done = {});
 	struct RelocateMarkAttempt;
-	static boost::cobalt::task<void> PublishAndDispatchRelocate(RelocateMarkAttempt attempt);
+	static loop_async::Task<void> PublishAndDispatchRelocate(RelocateMarkAttempt attempt);
 
 	// 抄改派票据 + 推进退出流程。整节点疏散与单场景排空共用。
 	// 返回 true 表示他会被改派:玩家有活着的 gate 会话(在线票据),或正离线托管中(OfflineHostedIdentity,托管票据,
@@ -2209,7 +2209,7 @@ private:
 
 	// 持久存盘已有成功证据后，发布本代标记并等待本次 EnterScene。看门狗与归属核实仍由交接状态机裁决。
 	struct TravelMarkAttempt;
-	static boost::cobalt::task<void> PublishAndEnterTravel(TravelMarkAttempt attempt);
+	static loop_async::Task<void> PublishAndEnterTravel(TravelMarkAttempt attempt);
 
 	// 交接的 EnterScene 应答(DispatchEnterSceneReply 分到 kTravelHandoff / kLegacyTravelHandoff 才会进来,
 	// 调用时实体有效、交接组件在)。

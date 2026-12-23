@@ -17,7 +17,7 @@
 #include "player/system/player_store_projection.h"
 #include "proto/player_store/player_store.pb.h"
 
-namespace boost::cobalt { template<class T> struct task; }
+#include "engine/core/async/loop_task_scope.h"
 
 enum class PlayerStoreSaveStatus : uint8_t
 {
@@ -372,8 +372,8 @@ private:
         std::optional<std::reference_wrapper<PlayerStoreClient>> owner;
     };
     static PlayerStoreClient* ResolveOwner(const std::weak_ptr<Lifetime>& original);
-    static boost::cobalt::task<void> RunSaveAttempt(std::weak_ptr<Lifetime> original, Guid playerId, uint64_t attemptGen);
-    static boost::cobalt::task<void> RunClaimAttempt(std::weak_ptr<Lifetime> original, Guid playerId,
+    static loop_async::Task<void> RunSaveAttempt(std::weak_ptr<Lifetime> original, Guid playerId, uint64_t attemptGen);
+    static loop_async::Task<void> RunClaimAttempt(std::weak_ptr<Lifetime> original, Guid playerId,
         uint64_t attemptGen, playerstore::LoadAndClaimRequest request);
 
     std::shared_ptr<Lifetime> lifetime;

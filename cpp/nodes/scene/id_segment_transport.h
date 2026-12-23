@@ -16,7 +16,7 @@
 #include "modules/id_segment/guid_segment_registry.h"
 #include "muduo/base/Logging.h"
 #include "proto/data_service/data_service.pb.h"
-#include <boost/cobalt/task.hpp>
+#include <boost/asio/awaitable.hpp>
 
 namespace id_segment_detail
 {
@@ -121,7 +121,7 @@ public:
 private:
     RequestTable& TableOf(GuidKind kind) { return requests[static_cast<std::size_t>(kind)]; }
 
-    boost::cobalt::task<void> FetchAsync(Fetcher fetcher, Request request, GuidKind kind, uint64_t requestSequence)
+    loop_async::Task<void> FetchAsync(Fetcher fetcher, Request request, GuidKind kind, uint64_t requestSequence)
     {
         auto result = co_await loop_async::AwaitCallback<FetchResult>(loop->get(), [&fetcher, &request](auto done) {
             fetcher(request, std::move(done));

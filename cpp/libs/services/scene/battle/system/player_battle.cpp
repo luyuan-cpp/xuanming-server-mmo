@@ -22,7 +22,7 @@
 #include "battle_lock_rules.h"
 #include "engine/core/async/coroutine_callback.h"
 #include "core/system/scene_task_scope.h"
-#include <boost/cobalt/task.hpp>
+#include <boost/asio/awaitable.hpp>
 // 本人近期战斗结果的列表规则(docs/design/battle-result-recovery.md §4.2)。
 #include "battle_result_history.h"
 // FIGHTING 冻结到期之后续冻还是解冻(纯判定)与 match 的 SQL 终局只读查询(turn-battle-gap-closure.md §11)。
@@ -801,7 +801,7 @@ namespace
 	// 维护 P1、普通停机、身份冲突之后,备战(gRPC 保留到 P3)和确认补发(Kafka)仍会到达。这时不写锁、不续期,
 	// 玩家在别的节点重登就重建不出冻结,match 排队也看不到这一局,落进 player_battle.h「冻结何时算到期」一节说的资产复制。
 	// 改造前的回调链在这些窗口里照常发送。只有拆除前的 StopAll 才结束本地等待,已经发出的 Lua 不撤回。
-	boost::cobalt::task<void> RunLockWrites(muduo::net::EventLoop& loop, const char* op,
+	loop_async::Task<void> RunLockWrites(muduo::net::EventLoop& loop, const char* op,
 		uint64_t playerId, uint64_t battleId, uint64_t deadlineMs, uint64_t ttlSec, std::string payload)
 	{
 		const bool renew = op == kLockOpRenew;

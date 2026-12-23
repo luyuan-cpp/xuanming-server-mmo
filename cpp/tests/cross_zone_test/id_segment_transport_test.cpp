@@ -10,7 +10,7 @@
 #include "../../nodes/scene/id_segment_request_table.h"
 #include "../../nodes/scene/id_segment_transport.h"
 
-#include <boost/cobalt/task.hpp>
+#include <boost/asio/awaitable.hpp>
 
 namespace
 {
@@ -24,7 +24,7 @@ struct FetchProbe
 	int submissions = 0;
 };
 
-boost::cobalt::task<void> AwaitFakeFetch(EventLoop& loop, FetchProbe& probe, uint64_t sequence)
+loop_async::Task<void> AwaitFakeFetch(EventLoop& loop, FetchProbe& probe, uint64_t sequence)
 {
 	auto lo = co_await loop_async::AwaitCallback<uint64_t>(loop, [&probe](auto done) {
 		probe.pending = std::move(done);

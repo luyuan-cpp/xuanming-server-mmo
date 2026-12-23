@@ -1,8 +1,7 @@
 #include "scene_task_scope.h"
 #include "engine/core/async/loop_task_scope.h"
 
-#define BOOST_COBALT_NO_LIB 1
-#include <boost/cobalt/task.hpp>
+#include <boost/asio/awaitable.hpp>
 #include <cassert>
 #include "muduo/net/EventLoop.h"
 
@@ -48,13 +47,13 @@ bool SceneTaskScope::IsDurableAccepting()
     return state && state->durable.IsAccepting();
 }
 
-bool SceneTaskScope::TryStart(boost::cobalt::task<void> task, const char* name)
+bool SceneTaskScope::TryStart(loop_async::Task<void> task, const char* name)
 {
     const auto state = current.lock();
     return state && state->gameplay.Start(std::move(task), name);
 }
 
-bool SceneTaskScope::TryStartDurable(boost::cobalt::task<void> task, const char* name)
+bool SceneTaskScope::TryStartDurable(loop_async::Task<void> task, const char* name)
 {
     const auto state = current.lock();
     return state && state->durable.Start(std::move(task), name);

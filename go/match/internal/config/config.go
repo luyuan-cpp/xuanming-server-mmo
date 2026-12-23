@@ -793,7 +793,35 @@ func (c *Config) validateTeamVoice() error {
 }
 
 // ResolveTeamVoiceSecrets 从环境变量填充组队语音各渠道密钥(K8s Secret 注入),填完复核校验。
+// 本地 dev/test 模式下，当 YAML 保持默认关闭（Enabled: false）时，允许通过 TEAM_VOICE_ENABLED=true 及配套 TEAM_VOICE_* 环境变量
+// 临时拉起本机联调（与 Java/Python 同口径），不改动 match_service.yaml 也不影响生产/K8s fail-closed 契约。
 func (c *Config) ResolveTeamVoiceSecrets(lookup func(string) (string, bool)) error {
+	if lookup != nil && (c.Mode == service.DevMode || c.Mode == service.TestMode) && !c.Team.Voice.Enabled {
+		if raw, ok := lookup("TEAM_VOICE_ENABLED"); ok {
+			v := strings.ToLower(strings.TrimSpace(raw))
+			if v == "true" || v == "1" {
+				c.Team.Voice.Enabled = true
+				fillDevVoiceEnv := func(envName string, dst *string) {
+					if strings.TrimSpace(*dst) != "" {
+						return
+					}
+					if val, exists := lookup(envName); exists && strings.TrimSpace(val) != "" {
+						*dst = strings.TrimSpace(val)
+					}
+				}
+				fillDevVoiceEnv("TEAM_VOICE_ROOM_PREFIX", &c.Team.Voice.RoomPrefix)
+				fillDevVoiceEnv("TEAM_VOICE_ROOM_SALT", &c.Team.Voice.RoomSalt)
+				fillDevVoiceEnv("TEAM_VOICE_LIVEKIT_SERVER_URL", &c.Team.Voice.LiveKit.ServerURL)
+				fillDevVoiceEnv("TEAM_VOICE_LIVEKIT_HTTP_URL", &c.Team.Voice.LiveKit.HttpURL)
+				fillDevVoiceEnv("TEAM_VOICE_LIVEKIT_API_KEY", &c.Team.Voice.LiveKit.ApiKey)
+				fillDevVoiceEnv("TEAM_VOICE_LIVEKIT_API_SECRET", &c.Team.Voice.LiveKit.ApiSecret)
+				fillDevVoiceEnv("TEAM_VOICE_WECHAT_APP_ID", &c.Team.Voice.Wechat.AppID)
+				fillDevVoiceEnv("TEAM_VOICE_WECHAT_APP_SECRET", &c.Team.Voice.Wechat.AppSecret)
+				fillDevVoiceEnv("TEAM_VOICE_DOUYIN_RTC_APP_ID", &c.Team.Voice.Douyin.AppID)
+				fillDevVoiceEnv("TEAM_VOICE_DOUYIN_RTC_APP_KEY", &c.Team.Voice.Douyin.AppKey)
+			}
+		}
+	}
 	if err := secretenv.Fill("Team.Voice.RoomSaltEnv", c.Team.Voice.RoomSaltEnv, lookup,
 		secretenv.Target{Field: "Team.Voice.RoomSalt", Value: &c.Team.Voice.RoomSalt}); err != nil {
 		return err

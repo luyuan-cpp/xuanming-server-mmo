@@ -1017,16 +1017,16 @@ ClientPlayerTeam.StartTeamMatch(battle_config_id, expected_team_id)
 
 #### C++ 协程工具链核实与标准 task 迁移（2026-11-05）
 
-第一批只涉及 `CheckFollowLeader` 到 `ReadLeaderLocationForFollow` 的两次异步 Redis GET。最初因两套工具链缺标准执行库而暂缓，随后负责人选择用标准 C++ 协程语法搭配仓库锁定的 Boost.Cobalt 实施。以下工具链门禁留给日后迁移标准 `task` 时使用。
+第一批只涉及 `CheckFollowLeader` 到 `ReadLeaderLocationForFollow` 的两次异步 Redis GET。最初因两套工具链缺标准执行库而暂缓，随后先以仓库锁定的 Boost.Cobalt 实施，并于 2026-12-23 统一迁为纯 header-only `boost::asio::awaitable<T>`（对外经 `loop_async::Task<T>` 别名暴露，已移除 Boost.Cobalt 源码编译与镜像接线）。以下工具链门禁留给日后迁移 C++26 标准 `std::execution::task` 时使用。
 
 - Windows 的 VS 2026 `v145` 工程已用 `/std:c++latest`。实测默认 MSVC 14.51 和本机已有的 14.52 都缺 `std::execution::task` 与 `schedule`、`connect`、`start`、`get_stop_token`。Linux 固定 Debug SDK 的 GCC 13.4.0 / libstdc++ 13 在 C++23 下同样缺这些接口，也不识别 `-std=c++26`。两边的 `std::stop_source`、`std::stop_callback` 编译和运行探针均通过。[C++ 工作草案](https://eel.is/c++draft/exec.task) · [MSVC STL 实现跟踪](https://github.com/microsoft/STL/issues/4768)
-- [ ] **TODO（C++26 发布后）**：Windows 和 Linux 的正式工具链都支持 `std::execution::task` 后，把节点协程任务迁移到标准 `task`。先实际编译并运行接入 muduo EventLoop 的探针，验证同 loop 启动与恢复、等待期间 loop 可推进、回包顺序及本地取消。迁移后重跑跟随、镜像进场、角色授权、交接、战斗锁、会话释放、存盘/认领、疏散改派、etcd 注册、号段、创建许可，以及 AOI 与 Redis 回归。持久排空必须区分本地停止与远端写入终态。确认 Cobalt 已无使用者后，移除其编译和镜像接线。
+- [ ] **TODO（C++26 发布后）**：Windows 和 Linux 的正式工具链都支持 `std::execution::task` 后，把节点协程任务沿 `loop_async::Task<T>` / `LoopTaskScope` / `AwaitCallback` 迁移到标准 `task`。先实际编译并运行接入 muduo EventLoop 的探针，验证同 loop 启动与恢复、等待期间 loop 可推进、回包顺序及本地取消。迁移后重跑跟随、镜像进场、角色授权、交接、战斗锁、会话释放、存盘/认领、疏散改派、etcd 注册、号段、创建许可、PVE 慢脑，以及 AOI 与 Redis 回归。持久排空必须区分本地停止与远端写入终态。
 
 #### 第一批 C++ 跟随协程
 
 成员读取使用当前的 SQL 权威接缝。Scene 从 `TeamNodeService.rpc` 发现 Match 同端口提供的 `TeamAuthority`，核对原入场身份及签名后才发起跟随。该连接属于启动弱依赖。本地配置与 K8s `node-config` 都登记此前缀。启用 K8s 网络策略时，Match 的 gRPC 口允许三类 Scene 工作负载发起此调用。
 
-`CheckFollowLeader` 仍是发起一次检查的入口。Scene 的 `SceneTaskScope` 在所属 loop 启动 Cobalt `task<void>`，由 `FollowLeaderAsync` 顺序读取本人战斗锁和队长位置。两个玩家键分属各自 slot，只有第一跳明确收到 NIL 才发第二跳。每次完成后核对原实体句柄和 `player_id`，第二次完成后重查战斗、交接、换图在途和会话。跨等待只携带身份值及已取得的自有结果。队伍 SQL 权威查询、签名、入场身份、成员应用规则仍由原入口处理。
+`CheckFollowLeader` 仍是发起一次检查的入口。Scene 的 `SceneTaskScope` 在所属 loop 启动 `loop_async::Task<void>`（当前为 `boost::asio::awaitable<void>`），由 `FollowLeaderAsync` 顺序读取本人战斗锁和队长位置。两个玩家键分属各自 slot，只有第一跳明确收到 NIL 才发第二跳。每次完成后核对原实体句柄和 `player_id`，第二次完成后重查战斗、交接、换图在途和会话。跨等待只携带身份值及已取得的自有结果。队伍 SQL 权威查询、签名、入场身份、成员应用规则仍由原入口处理。
 
 GET 继续调用 `tlsPlayerRedis.command`。结果区分字符串（含空串）、NIL、Redis 错误、未接纳、空回复和本地停止，另保留意外回复类型供战斗锁守卫诊断。借用的 `redisReply` 在回调返回前按长度复制，Redis 层沿用现有重试、背压及关闭规则。提交中重入的结果暂存到提交返回后再交付，正常回包在同一个 Redis 回调栈恢复。停机取消本地等待，已发出的命令仍由 Redis 层收尾。迟到回复只持等待状态的弱引用。执行与停机见 [Scene 线程模型](scene-node-threading-model.md)。
 

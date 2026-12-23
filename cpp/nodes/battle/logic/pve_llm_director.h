@@ -27,7 +27,7 @@ class Writer;
 // 架构定位:
 // 1. 仅面向 OpenAI 兼容 Chat Completions 接口(本地免费 Ollama http://127.0.0.1:11434/v1/chat/completions
 //    或云端免费额度 https://.../v1/chat/completions)。
-// 2. 借助 LoopTaskScope + loop_async::AwaitCallback(C++20 Cobalt 协程)在主 muduo EventLoop 异步发起
+// 2. 借助 LoopTaskScope + loop_async::AwaitCallback(C++20 Boost.Asio awaitable 协程)在主 muduo EventLoop 异步发起
 //    非阻塞 HTTP/HTTPS 请求,不新建任何工作线程。
 // 3. 绝不做微操:只把脱敏战术摘要发给慢脑,只接收限幅权重补丁 + 宏观姿态 + 战术喊话;
 //    回调恢复时由调用方核对房间存活、回合/阶段 epoch,超时/429/解析失败/熔断全部无感降级到本地快脑。

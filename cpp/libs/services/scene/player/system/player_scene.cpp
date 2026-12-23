@@ -6,8 +6,8 @@
 #include "type_alias/player_session_type_alias.h"
 #include "actor/actor_net_id.h"
 
-#define BOOST_COBALT_NO_LIB 1
-#include <boost/cobalt/task.hpp>
+#include <boost/asio/awaitable.hpp>
+#include <boost/asio/this_coro.hpp>
 
 #include "muduo/base/Logging.h"
 #include "muduo/net/EventLoop.h"
@@ -62,7 +62,6 @@ thread_local uint64_t tlsMirrorCreateTokenSeq = 0;
 thread_local uint64_t tlsEntrySnapshotResends = 0;
 
 namespace asio = boost::asio;
-namespace cobalt = boost::cobalt;
 using muduo::net::EventLoop;
 
 struct MirrorCreateResult
@@ -88,7 +87,7 @@ auto AwaitMirrorCreate(EventLoop& loop, entt::entity node, const ::scene_manager
 		}, MirrorCreateResult{GrpcCallOutcome{kGrpcStatusUnavailable, "mirror create not submitted"}, std::nullopt});
 }
 
-cobalt::task<void> CreateMirrorAndEnter(entt::entity player, entt::entity manager,
+loop_async::Task<void> CreateMirrorAndEnter(entt::entity player, entt::entity manager,
 	::scene_manager::CreateSceneRequest request, PlayerSceneSystem::MirrorCreateSubmit submit);
 
 // 分线目录在控制集群里(scene_manager 写,键带本 zone 的 {ctl:<z>},docs/design/redis-cluster-all-domains-20261110.md §4.2)。
@@ -511,7 +510,7 @@ bool PlayerSceneSystem::RequestEnterMirrorScene(entt::entity player, uint32_t mi
 
 namespace
 {
-cobalt::task<void> CreateMirrorAndEnter(entt::entity originalPlayer, entt::entity manager,
+loop_async::Task<void> CreateMirrorAndEnter(entt::entity originalPlayer, entt::entity manager,
 	::scene_manager::CreateSceneRequest request, PlayerSceneSystem::MirrorCreateSubmit submit)
 {
 	auto& loop = *EventLoop::getEventLoopOfCurrentThread();
@@ -529,7 +528,7 @@ cobalt::task<void> CreateMirrorAndEnter(entt::entity originalPlayer, entt::entit
 
 	const auto result = co_await AwaitMirrorCreate(loop, manager, request, submit);
 	loop.assertInLoopThread();
-	if (!result || (co_await cobalt::this_coro::cancelled) != asio::cancellation_type::none)
+	if (!result || (co_await asio::this_coro::cancellation_state).cancelled() != asio::cancellation_type::none)
 	{
 		const auto* inFlight = tlsEcs.actorRegistry.try_get<PlayerMirrorCreateInFlightComp>(originalPlayer);
 		if (inFlight != nullptr && inFlight->token == token)

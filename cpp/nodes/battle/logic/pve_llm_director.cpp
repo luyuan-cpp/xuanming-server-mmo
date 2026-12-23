@@ -1,7 +1,6 @@
 #include "logic/pve_llm_director.h"
 
-#define BOOST_COBALT_NO_LIB 1
-#include <boost/cobalt/task.hpp>
+#include <boost/asio/awaitable.hpp>
 
 #include <algorithm>
 #include <array>
@@ -1044,7 +1043,7 @@ struct InflightReleaseGuard
     }
 };
 
-boost::cobalt::task<void> RunSlowBrainAdviceTask(
+loop_async::Task<void> RunSlowBrainAdviceTask(
     muduo::net::EventLoop& loop,
     std::weak_ptr<PveLlmDirector> weakDirector,
     std::shared_ptr<SlowBrainTransport> transport,
