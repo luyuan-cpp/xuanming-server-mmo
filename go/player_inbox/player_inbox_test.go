@@ -213,8 +213,8 @@ func TestEnsureSchema(t *testing.T) {
 	if err := ensureSchema(context.Background(), nil, auto, plan.run); err == nil || plan.calls != 0 {
 		t.Fatalf("AutoMigrate=true 必须在 plan 前拒绝: err=%v plan=%d", err, plan.calls)
 	}
-	if opts := schemaOptions(); opts.Database != data.DatabaseName || len(opts.Tables) != 4 {
-		t.Fatalf("迁移选项 = %+v,应断言独占库并包含四张表(收件箱三张 + 赠礼退款)", opts)
+	if opts := schemaOptions(); opts.Database != data.DatabaseName || len(opts.Tables) != 5 {
+		t.Fatalf("迁移选项 = %+v,应断言独占库并包含五张表(收件箱三张 + 赠礼退款 + 赠礼账本)", opts)
 	}
 	plan = &fakeSchemaRunner{report: schemamigrate.Report{Manual: []string{"type drift"}}}
 	if err := ensureSchema(context.Background(), nil, planOnly, plan.run); err == nil || plan.calls != 1 {

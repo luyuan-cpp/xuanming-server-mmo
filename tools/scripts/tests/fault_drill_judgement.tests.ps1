@@ -1,4 +1,4 @@
-#requires -Version 7
+﻿#requires -Version 7
 <#
 .SYNOPSIS
     故障演练脚本(tools/scripts/fault_drill_*.ps1)判定逻辑的契约测试:喂样例日志与机器人结果,不起服、不杀进程。
@@ -154,9 +154,9 @@ try {
                     '[FaultPoint] armed: crash_before_create_battle_reply -- this process exits on purpose when the point is reached (fault drill only)',
                     '[FaultPoint] crash_before_create_battle_reply fired: battle_id=9001; exiting the process now to simulate a crash')))
         Assert-Equal 'cpp-check-failed,cpp-absl-fatal-log,cpp-muduo-fatal' (($cppRed | ForEach-Object { ($_ -split ':')[0] }) -join ',') 'abseil 的致命行同时命中两条;故障点的开启行与触发行不判红'
-        Assert-True (@(Get-FaultDrillRedRule -LogKind go | Where-Object Id -eq 'go-dependency-refused').Count -eq 0) -Because '只去掉拒连这一条'
-        $sharedGo = @(Get-SmokeGateLogRedRules | Where-Object { $_.LogKind -eq 'go' -and $_.Id -ne 'go-dependency-refused' } | ForEach-Object Id)
-        Assert-Equal ($sharedGo -join ',') ((Get-FaultDrillRedRule -LogKind go | ForEach-Object Id) -join ',') '其余规则与一键冒烟门禁逐条一致'
+        Assert-True (@(Get-FaultDrillRedRule -LogKind go | Where-Object { $_.Id -eq 'go-dependency-refused' -or $_.UnclaimedOnly }).Count -eq 0) -Because '去掉拒连与兜底错误级规则'
+        $sharedGo = @(Get-SmokeGateLogRedRules | Where-Object { $_.LogKind -eq 'go' -and $_.Id -ne 'go-dependency-refused' -and -not $_.UnclaimedOnly } | ForEach-Object Id)
+        Assert-Equal ($sharedGo -join ',') ((Get-FaultDrillRedRule -LogKind go | ForEach-Object Id) -join ',') '其余确定性规则与一键冒烟门禁逐条一致'
     }
     Test-Case '在临时环境里执行:设的变量只在执行期间生效,$null 表示删掉,出错也还原' {
         $names = @('MMORPG_FAULT_DRILL_TEST_SET', 'MMORPG_FAULT_DRILL_TEST_REMOVED', 'MMORPG_FAULT_DRILL_TEST_NEW')

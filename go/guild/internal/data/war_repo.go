@@ -964,7 +964,7 @@ func (r *WarRepo) PostBounty(ctx context.Context, in PostBountyInput) (*pb.Guild
 }
 
 // guildWarBountyColumns 是 guild_war_bounty 全部列的读取顺序,与 scanBountyRow 一一对应(全部读路径共用,加列只改这两处)。
-const guildWarBountyColumns = "`bounty_id`,`zone_id`,`issuer_player_id`,`issuer_guild_id`,`target_player_id`,`target_guild_id`,`tier`,`escrow_silver`,`public_board`,`status`,`escrow_op_id`,`counter_kills`,`last_counter_attacker_id`,`hunter_player_id`,`created_at_ms`,`expires_at_ms`,`resolved_at_ms`,`escrow_guild_funds`"
+const guildWarBountyColumns = "`bounty_id`,`zone_id`,`issuer_player_id`,`issuer_guild_id`,`target_player_id`,`target_guild_id`,`tier`,`escrow_silver`,`public_board`,`status`,`escrow_op_id`,`counter_kills`,`last_counter_attacker_id`,`hunter_player_id`,`created_at_ms`,`expires_at_ms`,`resolved_at_ms`,`escrow_guild_funds`,`work_shard`"
 
 // scanBountyRow 按 guildWarBountyColumns 的列序扫一行;没有行返回 (nil, nil)。
 func scanBountyRow(scan func(dest ...any) error) (*pb.GuildWarBountyRecord, error) {
@@ -972,7 +972,7 @@ func scanBountyRow(scan func(dest ...any) error) (*pb.GuildWarBountyRecord, erro
 	err := scan(&rec.BountyId, &rec.ZoneId, &rec.IssuerPlayerId, &rec.IssuerGuildId, &rec.TargetPlayerId,
 		&rec.TargetGuildId, &rec.Tier, &rec.EscrowSilver, &rec.PublicBoard, &rec.Status, &rec.EscrowOpId,
 		&rec.CounterKills, &rec.LastCounterAttackerId, &rec.HunterPlayerId, &rec.CreatedAtMs, &rec.ExpiresAtMs, &rec.ResolvedAtMs,
-		&rec.EscrowGuildFunds)
+		&rec.EscrowGuildFunds, &rec.WorkShard)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

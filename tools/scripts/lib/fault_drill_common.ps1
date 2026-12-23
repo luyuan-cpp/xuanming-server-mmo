@@ -1,4 +1,4 @@
-#requires -Version 7
+﻿#requires -Version 7
 <#
 .SYNOPSIS
     故障演练脚本共用:判定函数(纯函数)与运行期辅助。
@@ -155,11 +155,12 @@ function Format-FaultDrillExcerpt {
     $Text.Substring(0, $Limit) + '...'
 }
 
-# 演练的判红规则:一键冒烟门禁的规则(按日志类别:cpp = gate / scene / battle,go = Go 服务),只去掉「依赖拒绝连接」一条:
-# 演练本来就在杀进程,别的服务连它被拒是预期的症状;真正的后果(作废晚了、进不了场)由各场景的判定去抓。
+# 演练的判红规则:一键冒烟门禁的规则(按日志类别:cpp = gate / scene / battle,go = Go 服务),去掉「依赖拒绝连接」与
+# 兜底的通用错误级别规则(UnclaimedOnly):演练本来就在杀进程,别的服务连它被拒、超时与预期错误日志都是正常症状;
+# 真正的后果(作废晚了、进不了场)由各场景的判定去抓。
 function Get-FaultDrillRedRule {
     param([Parameter(Mandatory)][ValidateSet('cpp', 'go')][string]$LogKind)
-    @(Get-SmokeGateLogRedRules | Where-Object { $_.LogKind -eq $LogKind -and $_.Id -ne 'go-dependency-refused' })
+    @(Get-SmokeGateLogRedRules | Where-Object { $_.LogKind -eq $LogKind -and $_.Id -ne 'go-dependency-refused' -and -not $_.UnclaimedOnly })
 }
 
 # 通用判红:事件的原始行逐条套规则(区分大小写),白名单只免掉它绑定的那条规则,与 Find-SmokeGateLogRedLines 同一判法。

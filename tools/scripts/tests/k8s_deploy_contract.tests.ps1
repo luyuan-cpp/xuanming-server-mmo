@@ -2771,7 +2771,7 @@ Test-Case "负向:prod 档位传 latest 镜像必须被拒并说明回滚失效�
     $run = Invoke-DeployDryRun -Arguments $args2 -Env $ProdEnv
 
     Assert-True -Condition ($run.ExitCode -ne 0) -Because "prod 不许可变 tag"
-    Assert-Match -Text $run.Output -Pattern '可变 tag' -Because "错误文本要点出可变 tag"
+    Assert-Match -Text $run.Output -Pattern 'is mutable' -Because "错误文本要点出可变 tag"
     Assert-Match -Text $run.Output -Pattern 'rollout undo' -Because "错误文本要说清后果是回滚失效"
 }
 
@@ -6201,8 +6201,12 @@ Test-Case 'match-alerts.yaml:PrometheusRule 形状;规则引用的 match_* 指�
     $subsystem = [regex]::Match($sources, '(?m)^const subsystem = "(?<s>[a-z_]+)"')
     Assert-True -Condition ($subsystem.Success -and $subsystem.Groups['s'].Value -ceq 'match') -Because '指标前缀必须与实际注册源一致'
     $registered = @([regex]::Matches($sources, 'Name:\s*"(?<n>[a-z0-9_]+)"') | ForEach-Object { 'match_' + $_.Groups['n'].Value })
-    # 直方图在规则里以 _bucket / _sum / _count 出现,注册名不带后缀。
-    $referenced = @([regex]::Matches($alerts, '\bmatch_[a-z0-9_]+') | ForEach-Object { $_.Value -replace '_(bucket|sum|count)$', '' } | Sort-Object -Unique)
+    $ruleCount = [regex]::Matches($alerts, '(?m)^\s+- alert: ').Count
+    Assert-Equal -Expected 10 -Actual $ruleCount -Because '规则名单:MatchPoolsUnowned / MatchPoolRoundSlow / MatchPoolNoBattleNode / MatchPoolGatherSlotsFull / MatchBackgroundLoopStalled / MatchRankedSeasonNotOpened / MatchRankedSeasonNotFinished / MatchTransactionDeadlock / MatchRetentionPurgeFailing / MatchRetentionBehind(后台循环活性、排位换季、保留期清理的形状与阈值在 loop_liveness_alerts_contract.tests.ps1)'
+    # 只扫每条规则的 expr 段,不把 description 里的 SQL 表名(如 match_authority_ticket)误当成指标名;直方图在规则里以 _bucket / _sum / _count 出现,注册名不带后缀。
+    $exprBlocks = @([regex]::Matches($alerts, '(?ms)^          expr: \|\n(?<e>.*?)(?=^          for:)') | ForEach-Object { $_.Groups['e'].Value })
+    Assert-Equal -Expected $ruleCount -Actual $exprBlocks.Count -Because '每条规则都要能抽出 expr: | 段(否则说明缩进或字段顺序变了)'
+    $referenced = @($exprBlocks | ForEach-Object { [regex]::Matches($_, '\bmatch_[a-z0-9_]+') } | ForEach-Object { $_.Value -replace '_(bucket|sum|count)$', '' } | Sort-Object -Unique)
     Assert-True -Condition ($referenced.Count -ge 1) -Because '告警必须实际引用 match 指标'
     foreach ($name in $referenced) {
         Assert-True -Condition ($registered -contains $name) -Because "告警指标 $name 必须由 go/match/internal/metrics 注册"
@@ -6211,8 +6215,6 @@ Test-Case 'match-alerts.yaml:PrometheusRule 形状;规则引用的 match_* 指�
     foreach ($outcome in @([regex]::Matches($alerts, 'outcome="(?<o>[a-z_]+)"') | ForEach-Object { $_.Groups['o'].Value } | Sort-Object -Unique)) {
         Assert-Match -Text $poolGo -Pattern ('(?m)^\s*PoolClaim\w+\s*=\s*"{0}"' -f [regex]::Escape($outcome)) -Because "outcome=$outcome 必须是 pool.go 的成局结果常量"
     }
-    $ruleCount = [regex]::Matches($alerts, '(?m)^\s+- alert: ').Count
-    Assert-Equal -Expected 10 -Actual $ruleCount -Because '规则名单:MatchPoolsUnowned / MatchPoolRoundSlow / MatchPoolNoBattleNode / MatchPoolGatherSlotsFull / MatchBackgroundLoopStalled / MatchRankedSeasonNotOpened / MatchRankedSeasonNotFinished / MatchTransactionDeadlock / MatchRetentionPurgeFailing / MatchRetentionBehind(后台循环活性、排位换季、保留期清理的形状与阈值在 loop_liveness_alerts_contract.tests.ps1)'
     foreach ($field in @('for:', 'severity:', 'summary:', 'description:')) {
         Assert-Equal -Expected $ruleCount -Actual ([regex]::Matches($alerts, ('(?m)^\s+{0}' -f [regex]::Escape($field))).Count) -Because "每条规则都要有 $field"
     }

@@ -69,7 +69,7 @@ func TestTiDBInboxCandidatesCoverEveryVisibleMail(t *testing.T) {
 	mustExec("UPDATE mail_message SET expire_ms=1 WHERE mail_id IN (?,?)", expired, claiming)
 	mustExec("UPDATE mail_state SET claim_state=2 WHERE player_id=? AND mail_id=?", player, claiming)
 	deleted := mustSend("rank", personalKind, personal(5, player))
-	if _, _, err := r.Read(ctx, player, deleted); err != nil {
+	if _, err := r.Read(ctx, player, deleted); err != nil {
 		t.Fatal(err)
 	}
 	mustExec("UPDATE mail_state SET deleted_ms=1 WHERE player_id=? AND mail_id=?", player, deleted)
