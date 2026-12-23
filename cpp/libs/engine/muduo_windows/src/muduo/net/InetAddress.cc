@@ -90,14 +90,15 @@ InetAddress::InetAddress(StringArg ip, uint16_t portArg, bool ipv6)
 
 string InetAddress::toIpPort() const
 {
-  char buf[64] = "";
+  // Windows ws2tcpip defines INET6_ADDRSTRLEN as 65; 64 trips assert(size >= INET6_ADDRSTRLEN).
+  char buf[128] = "";
   sockets::toIpPort(buf, sizeof buf, getSockAddr());
   return buf;
 }
 
 string InetAddress::toIp() const
 {
-  char buf[64] = "";
+  char buf[128] = "";
   sockets::toIp(buf, sizeof buf, getSockAddr());
   return buf;
 }

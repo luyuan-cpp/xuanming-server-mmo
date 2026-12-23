@@ -119,7 +119,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;ENTT_ID_TYPE=uint64_t;_TCHAR_DEFINED;UNICODE;_SILENCE_ALL_CXX23_DEPRECATION_WARNINGS;YAML_CPP_STATIC_DEFINE;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>../../../third_party/boringssl/install_vs2026_dbg/include/;../../../third_party/;../../../third_party/boost/;../../../third_party/zlib/;../../../third_party/redis/;../../../third_party/muduo/;../../../third_party/muduo/contrib/windows/include/;../../../third_party/redis/deps/;../../../third_party/abseil-cpp/;../../../third_party/ue5navmesh/Public;../../../third_party/spdlog/include/;../../../third_party/hexagons_grids/;../../../third_party/protobuf/src/;../../../third_party/xxhash/;../../../third_party/yaml-cpp/include/;../../../third_party/librdkafka/src-cpp/;../../libs/;../../libs/engine/;../../libs/services/scene/;../../generated/;../../libs/engine/core/;../../libs/engine/modules/;../../libs/engine/config/;./;../../libs/engine/infra/;../../../third_party/googletest/googletest/include/;../../../third_party/googletest/googlemock/include/</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../../../third_party/boringssl/install_vs2026_dbg/include/;../../../third_party/;../../../third_party/boost/;../../../third_party/zlib/;../../../third_party/redis/;../../../third_party/muduo/;../../../third_party/muduo/contrib/windows/include/;../../../third_party/redis/deps/;../../../third_party/abseil-cpp/;../../../third_party/ue5navmesh/Public;../../../third_party/spdlog/include/;../../../third_party/hexagons_grids/;../../../third_party/protobuf/src/;../../../third_party/xxhash/;../../../third_party/yaml-cpp/include/;../../../third_party/librdkafka/src-cpp/;../../libs/;../../libs/engine/;../../libs/services/gate/;../../libs/services/scene/;../../generated/;../../libs/engine/core/;../../libs/engine/modules/;../../libs/engine/config/;./;../../libs/engine/infra/;../../../third_party/googletest/googletest/include/;../../../third_party/googletest/googlemock/include/</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpplatest</LanguageStandard>
       <DisableSpecificWarnings>4819;4244;4018;4267;4819;</DisableSpecificWarnings>
       <LanguageStandard_C>stdclatest</LanguageStandard_C>
@@ -146,7 +146,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;WIN32;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;ENTT_ID_TYPE=uint64_t;_TCHAR_DEFINED;UNICODE;_SILENCE_ALL_CXX23_DEPRECATION_WARNINGS;YAML_CPP_STATIC_DEFINE;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>../../../third_party/;../../../third_party/boost/;../../../third_party/zlib/;../../../third_party/redis/;../../../third_party/muduo/;../../../third_party/muduo/contrib/windows/include/;../../../third_party/redis/deps/;../../../third_party/abseil-cpp/;../../../third_party/ue5navmesh/Public;../../../third_party/spdlog/include/;../../../third_party/hexagons_grids/;../../../third_party/protobuf/src/;../../../third_party/xxhash/;../../../third_party/yaml-cpp/include/;../../../third_party/librdkafka/src-cpp/;../../libs/;../../libs/engine/;../../libs/services/scene/;../../generated/;../../libs/engine/core/;../../libs/engine/modules/;../../libs/engine/config/;./;../../libs/engine/infra/;../../../third_party/googletest/googletest/include/;../../../third_party/googletest/googlemock/include/</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../../../third_party/;../../../third_party/boost/;../../../third_party/zlib/;../../../third_party/redis/;../../../third_party/muduo/;../../../third_party/muduo/contrib/windows/include/;../../../third_party/redis/deps/;../../../third_party/abseil-cpp/;../../../third_party/ue5navmesh/Public;../../../third_party/spdlog/include/;../../../third_party/hexagons_grids/;../../../third_party/protobuf/src/;../../../third_party/xxhash/;../../../third_party/yaml-cpp/include/;../../../third_party/librdkafka/src-cpp/;../../libs/;../../libs/engine/;../../libs/services/gate/;../../libs/services/scene/;../../generated/;../../libs/engine/core/;../../libs/engine/modules/;../../libs/engine/config/;./;../../libs/engine/infra/;../../../third_party/googletest/googletest/include/;../../../third_party/googletest/googlemock/include/</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpplatest</LanguageStandard>
       <AdditionalOptions>/utf-8 /bigobj %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
@@ -293,6 +293,11 @@
     <ClCompile Include="client_scene_lane_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
       <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <ObjectFileName>$(IntDir)gate_scene_lane\</ObjectFileName>
+    </ClCompile>
+    <!-- gate 进场转发补发指标(handler/event/scene_entry_dispatch.h):client_scene_lane_test.cpp 校验 CollectMetrics 导出。 -->
+    <ClCompile Include="../../nodes/gate/handler/event/scene_entry_dispatch.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_scene_entry\</ObjectFileName>
     </ClCompile>
     <!-- 排空迁移遇上 lane 不空的会话:只测 Classify,被测源码随上面 drain_migration 那组编进来。 -->
     <ClCompile Include="drain_migration_lane_busy_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">

@@ -2173,6 +2173,7 @@ TEST_F(PlayerInboxSystemTest, ExitFinishThenRelandingAcksWithoutPayingAgain)
     PlayerInboxSystem::OnFetchReply(kTestPlayerId, g_transportDomain, fetch.correlation_id(), FetchReplyFor(fetch, {item}));
     ASSERT_EQ(5u, CurrencySystem::GetBalance(player, kCurrencyGold));
     MarkExiting(player);
+    const CurrencyComp persistedCurrency = tlsEcs.actorRegistry.get<CurrencyComp>(player);
     CompleteFakeSave(player);
     const PlayerAllData persisted = *tlsEcs.actorRegistry.get<PlayerLastPersistedSnapshotComp>(player).snapshot;
     PlayerStoreDirectTestAccess::FinishExit(kTestPlayerId);
@@ -2180,7 +2181,7 @@ TEST_F(PlayerInboxSystemTest, ExitFinishThenRelandingAcksWithoutPayingAgain)
     ASSERT_EQ(1u, g_sentAcks.size()) << "快照已提交:销毁之前补发一次";
 
     player = CreateLoadedPlayer(kEpoch + 1, persisted.player_database_data().inbox_ledger());
-    tlsEcs.actorRegistry.get<CurrencyComp>(player).CopyFrom(persisted.player_database_data().currency());
+    tlsEcs.actorRegistry.get<CurrencyComp>(player).CopyFrom(persistedCurrency);
     auto& reloaded = tlsEcs.actorRegistry.emplace<BaseAttributesComp>(player);
     reloaded.set_health(80); reloaded.set_mana(30);
     auto& reloadedDerived = tlsEcs.actorRegistry.emplace<DerivedAttributesComp>(player);

@@ -269,8 +269,9 @@ entt::entity CreatePlayerWithStockedBags(uint32_t playerSeed)
     bags.bags[kWarehouse].SetCapacityForRestore(100);
     bags.bags[kWarehouse].InsertItemForRestore(200ULL + playerSeed, 2001, 50, 0);
 
-    // kEquipment (2): 2 items in different slots.
-    bags.bags[kEquipment].SetCapacityForRestore(10);
+    // kEquipment (2): 2 items in different slots. Capacity must be >= MinimumEquipmentCapacity()
+    // (11) so Unmarshal does not clamp it upward as a legacy save.
+    bags.bags[kEquipment].SetCapacityForRestore(16);
     bags.bags[kEquipment].InsertItemForRestore(300ULL + playerSeed, 3001, 1, 0);
     bags.bags[kEquipment].InsertItemForRestore(301ULL + playerSeed, 3002, 1, 5);
 

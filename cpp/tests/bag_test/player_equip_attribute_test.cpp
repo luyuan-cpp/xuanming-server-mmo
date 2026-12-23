@@ -60,6 +60,7 @@
 #include "proto/common/component/player_item_hold_comp.pb.h"
 #include "proto/common/component/player_mail_outbox_comp.pb.h"
 #include "proto/common/component/player_mystery_merchant_comp.pb.h"
+#include "proto/common/component/player_network_comp.pb.h"
 #include "proto/common/component/player_battle_result_comp.pb.h"
 #include "proto/common/component/client_request_ledger_comp.pb.h"
 #include "proto/common/component/currency_comp.pb.h"
@@ -692,13 +693,11 @@ bool ArmItemSegment(uint64_t lo, uint64_t hi)
 	return client.IsReady();
 }
 
-// 夹具里的玩家没有会话组件(PlayerSessionSnapshotComp),PlayerAttributeSystem::PushPanel 走到
-// SendToPlayerClient 时留下一条 WARN 就返回 —— 本测试进程里没有 gate 连接可以收包,这条 WARN
-// 是「推过一次面板」唯一看得见的痕迹。照 cross_zone_test.cpp 数 WARN 条数的做法:临时接管 muduo 的
-// 日志出口,数这句原文出现了几次(muduo 的 WARN 不受日志级别开关影响)。原文在
-// engine/core/network/client_message_sender.cpp;那边改了措辞,用到探针的用例会红在各自开头的校准断言上
-// (直接推一次必须恰好数到 1),而不是把「没推」和「数不到」混为一谈。
-const char *const kPanelPushTrace = "Player node info not found for player entity";
+// 夹具在探针校准时给玩家挂上无对应 Gate 的会话快照(PlayerSessionSnapshotComp),PlayerAttributeSystem::PushPanel 走到
+// SendToPlayerClient 时会因找不到 Gate 留下一条 ERROR 就返回 —— 本测试进程里没有 gate 连接可以收包,这条日志
+// 是「推过一次面板」唯一看得见的痕迹。原文在 engine/core/network/client_message_sender.cpp;那边改了措辞,
+// 用到探针的用例会红在各自开头的校准断言上(直接推一次必须恰好数到 1),而不是把「没推」和「数不到」混为一谈。
+const char *const kPanelPushTrace = "Gate session not found for player with session ID";
 int gPanelPushTraces = 0;
 
 void WriteLogToStdout(const char *msg, int len)
@@ -1281,14 +1280,15 @@ protected:
 		editable.set_fail_level_loss(failLevelLoss);
 	}
 
-	// 探针校准:直接推一次面板必须恰好数到 1(见 PanelPushProbe 的说明),然后清零。
+	// 探针校准:挂上一个本地找不到 Gate 的会话快照后,直接推一次面板必须恰好数到 1(见 PanelPushProbe 的说明),然后清零。
 	static void CalibrateProbe(PanelPushProbe &probe, entt::entity entity)
 	{
+		tlsEcs.actorRegistry.get_or_emplace<PlayerSessionSnapshotComp>(entity).set_gate_session_id(1);
 		probe.Reset();
 		PlayerAttributeSystem::PushPanel(entity);
 		ASSERT_EQ(1, probe.Count())
-			<< "a direct PushPanel did not leave exactly one countable trace: the WARN text in "
-			   "client_message_sender.cpp changed, or the fixture player gained a session component";
+			<< "a direct PushPanel did not leave exactly one countable trace: the ERROR text in "
+			   "client_message_sender.cpp changed, or a matching Gate node was registered";
 		probe.Reset();
 	}
 

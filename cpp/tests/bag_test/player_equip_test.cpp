@@ -2302,7 +2302,7 @@ TEST_F(PlayerEquipTest, DescribeCombatStatReadsTheAttributeRow)
 	}
 }
 
-// 同一项战斗属性有多行时取 sort 最小的;没有任何行时返回空名。
+// 同一项战斗属性有多行时取 sort 最小的;没有任何行时 attributeId 为 0。
 TEST_F(PlayerEquipTest, DescribeCombatStatPrefersTheLowestSortAndReportsMissingRows)
 {
 	const auto *magicResist = AttrRowOrNull(kAttrMagicResist);
@@ -2310,20 +2310,19 @@ TEST_F(PlayerEquipTest, DescribeCombatStatPrefersTheLowestSortAndReportsMissingR
 	ASSERT_NE(nullptr, magicResist) << kExportFirst;
 	ASSERT_NE(nullptr, physicalResist) << kExportFirst;
 	ASSERT_GT(magicResist->sort(), 1u);
-	const std::string physicalName = physicalResist->name();
-	ASSERT_NE(magicResist->name(), physicalName);
+	ASSERT_NE(magicResist->id(), physicalResist->id());
 
 	// 把「抗物理」那一行改成也指向抗法术,并且排在前面。
 	Editable(physicalResist).set_effect_param(magicResist->effect_param());
 	Editable(physicalResist).set_sort(magicResist->sort() - 1);
 
 	const auto preferred = PlayerEquipSystem::DescribeCombatStat(equiprules::CombatStat::kMagicResist);
-	EXPECT_EQ(physicalName, preferred.name);
+	EXPECT_EQ(physicalResist->id(), preferred.attributeId);
 	EXPECT_EQ(magicResist->sort() - 1, preferred.sort);
 
 	// 抗物理现在一行都没有了。
 	const auto missing = PlayerEquipSystem::DescribeCombatStat(equiprules::CombatStat::kPhysicalResist);
-	EXPECT_TRUE(missing.name.empty());
+	EXPECT_EQ(0u, missing.attributeId);
 	EXPECT_EQ(0u, missing.sort);
 }
 

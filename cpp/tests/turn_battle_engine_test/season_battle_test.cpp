@@ -1495,9 +1495,11 @@ TEST_F(SeasonBattleTest, PetPvpValuePctScalesPetCastInPvpOnly) {
     ASSERT_TRUE(engine.Initialize(request));
     const uint64_t heroPet = PetActorOf(engine.BuildStateSnapshot(), kHero);
     ASSERT_NE(heroPet, 0u);
-    ASSERT_TRUE(engine.SubmitAction(kHero, Command(BATTLE_ACTION_SKILL, kHero, 8962)));
-    ASSERT_TRUE(engine.SubmitActorAction(kHero, heroPet, Command(BATTLE_ACTION_SKILL, kHero, 8962)));
-    engine.SubmitAction(kEnemy, Command(BATTLE_ACTION_DEFEND));
+    ASSERT_EQ(engine.ValidateAction(kHero, Command(BATTLE_ACTION_SKILL, kHero, 8962)), kSuccess);
+    engine.SubmitAction(kHero, Command(BATTLE_ACTION_SKILL, kHero, 8962));
+    ASSERT_EQ(engine.ValidateActorAction(kHero, heroPet, Command(BATTLE_ACTION_SKILL, kHero, 8962)), kSuccess);
+    engine.SubmitActorAction(kHero, heroPet, Command(BATTLE_ACTION_SKILL, kHero, 8962));
+    ASSERT_TRUE(engine.SubmitAction(kEnemy, Command(BATTLE_ACTION_DEFEND)));
     const auto turn = engine.ResolveCurrentRound();
     const uint64_t heroHeal = HealDealt(turn, kHero, kHero);
     ASSERT_GT(heroHeal, 0u);

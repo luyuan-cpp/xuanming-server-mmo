@@ -640,7 +640,7 @@ TEST(CurrencyTest, PlayerStoreDirectPathSourceContract)
 
     // 重连取消退出之后写一笔清掉 released,这一笔要带本次路由的代次。
     const auto cancelled = source.find("const bool exitCancelled = tlsEcs.actorRegistry.any_of<UnregisterPlayer>(player);");
-    const auto adopted = source.find("ownerEpoch.handoffFence = ctx.handoffFence;");
+    const auto adopted = source.find("ownerEpoch.epoch = std::max(ownerEpoch.epoch, ctx.ownerEpoch);");
     const auto cleared = source.find("if (exitCancelled)");
     ASSERT_NE(std::string::npos, cleared);
     EXPECT_LT(cancelled, adopted);

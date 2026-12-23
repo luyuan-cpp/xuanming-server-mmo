@@ -31,12 +31,14 @@
 #include "handler/event/scene_entry_dispatch.h"
 #include "handler/rpc/client_request_lane.h"
 #include "handler/rpc/client_scene_lane.h"
+#include "handler/rpc/client_session_handler.h"
 #include "metrics/prometheus_text.h"
 #include "network/rpc_status.h"
 #include "proto/common/base/message.pb.h"
 #include "proto/common/base/node.pb.h"
 #include "proto/scene/scene.pb.h"
 #include "session/manager/session_manager.h"
+#include "spectate/gate_spectate_client.h"
 
 namespace
 {
@@ -711,3 +713,15 @@ namespace
 		EXPECT_NE(text.find("# TYPE gate_scene_entry_pending_sessions gauge\n"), std::string::npos) << text;
 	}
 } // namespace
+
+// scene_entry_dispatch.cpp 直接编入本测试以覆盖 CollectMetrics；其非指标路径依赖的三个 gate 节点入口在单测里以空桩满足链接。
+void GateClientSessionHandler::SendTipToClient(const muduo::net::TcpConnectionPtr &, uint32_t) {}
+bool GateClientSessionHandler::NotifySceneExitGame(SessionId, const SessionInfo &, ExitGameReason, uint32_t &sceneNodeId)
+{
+	sceneNodeId = 0;
+	return false;
+}
+namespace gate_spectate
+{
+	void OnSessionClosed(SessionId) {}
+} // namespace gate_spectate

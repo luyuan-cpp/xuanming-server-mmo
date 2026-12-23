@@ -16,6 +16,11 @@
 #include "table/code/tip/tip_faults.h"
 #include "thread_context/ecs_context.h"
 
+// Windows SDK 的同名宏会改写 protobuf 反射方法名,此处隔离宏污染。
+#ifdef GetMessage
+#undef GetMessage
+#endif
+
 namespace
 {
 	// (方法, 故障码) -> 次数。取值有界:方法是登记过的客户端方法,码是 Tip.xlsx 标了 fault 的码。

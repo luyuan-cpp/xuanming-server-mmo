@@ -975,6 +975,11 @@ uint32_t BagService::RemoveItemsByGuid(
 	// 资产 RPC 入口层;下沉到 BagService,战斗结算自己的扣物就会被自己拦住,结算
 	// 永久卡死。局中不许寄售这条业务规则由调用方(交易会话的资产 RPC 入口)负责。
 
+	// ── reserve:纯预检,零副作用。先校验批次本身是否合法(重复/缺失/可叠加),
+	// 避免把重复 guid 误算成两份而错判为战斗预留(kAssetInBattle 导致无限重试)。
+	std::vector<DestroyedInstance> removable;
+	RETURN_ON_ERROR(bag.ReserveForBatchRemove(guids, &removable));
+
 	// ── 物品数量预留:这批实例会动到被预留占住的数量就整批拒,一件不扣(bag_service.h「物品数量预留」)──
 	// 只看数量、不看 InBattleComp,所以不碰上面那条红线。预留在结算或作废之后才释放,这是会自己消失的条件:
 	// 回 RETRY 类的 kAssetInBattle,资产通道据此重投;回 REJECTED 类会把玩家的寄售永久拒掉。
@@ -984,10 +989,6 @@ uint32_t BagService::RemoveItemsByGuid(
 				 << " player=" << bag.PlayerGuid() << " guids=" << guids.size() << " correlation_id=" << correlationId;
 		return kAssetInBattle;
 	}
-
-	// ── reserve:纯预检,零副作用。过了这一关,下面的销毁不会再失败 ─────────
-	std::vector<DestroyedInstance> removable;
-	RETURN_ON_ERROR(bag.ReserveForBatchRemove(guids, &removable));
 
 	// ── commit:逐个销毁实例 + 当场落流水 ────────────────────────────────
 	// 销毁一件就记一件,而不是全部销毁完再统一记:万一中途真的失败了(预检已经

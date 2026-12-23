@@ -1296,7 +1296,8 @@ TEST(PlayerStoreClientTest, ClaimRefusalDoesNotSeed)
     EXPECT_EQ(PlayerStoreClient::SubmitResult::kNotSeeded, client.Submit(kPlayer, Rows("h"), {}, nullptr));
 }
 
-// 响应里的 kind 不认识:不能播一份残缺的基准,否则后面的脏判断全错。
+// 响应里出现非数据行(PLAYER_STORE_KIND_OWNER=0):不能播一份残缺的基准,否则后面的脏判断全错。
+// (更高版本的未知 kind=99 归 IsNewerKind 跳过,由 ClaimLeavesRowsOfNewerKindsUntouched 覆盖。)
 TEST(PlayerStoreClientTest, ClaimWithUnknownKindHasNoConclusion)
 {
     Fixture f;
@@ -1305,7 +1306,7 @@ TEST(PlayerStoreClientTest, ClaimWithUnknownKindHasNoConclusion)
     playerstore::LoadAndClaimResponse response;
     response.set_result(playerstore::LOAD_AND_CLAIM_CLAIMED);
     response.set_owner_epoch(kEpoch);
-    response.add_rows()->set_kind(static_cast<playerstore::PlayerStoreKind>(99));
+    response.add_rows()->set_kind(playerstore::PLAYER_STORE_KIND_OWNER);
     f.ReplyClaimWith(response);
     ASSERT_EQ(1u, f.claimed.size());
     EXPECT_FALSE(f.claimed.front().second.has_value());

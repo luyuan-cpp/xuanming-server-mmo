@@ -678,6 +678,9 @@ protected:
         auto *mailItem = mailEntry->add_items();
         mailItem->set_config_id(3);
         mailItem->set_count(1);
+        auto *mailCurrency = mailEntry->add_currencies();
+        mailCurrency->set_currency_type(1);
+        mailCurrency->set_amount(10);
 
         // 技能冷却与下线保留的 Buff(realtime-cooldown-buff-persistence.md),覆盖三个可携带类型
         // (CooldownTimeListComp / CooldownTimeComp / SavedBuffComp)。冷却组件原样挂上、存盘原样拷回,

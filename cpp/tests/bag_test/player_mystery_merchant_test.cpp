@@ -615,9 +615,8 @@ TEST_F(PlayerMysteryMerchantTest, InfoOnTheMerchantLineCarriesTheShelf)
 	EXPECT_EQ(row->limit_count(), stack->limit_count());
 	EXPECT_EQ(0u, stack->bought_count());
 	EXPECT_EQ(static_cast<uint32_t>(kCurrencyGold), stack->currency_type());
-	// 展示名:商品表有就用商品表的,否则用物品表的。
+	// 展示名已按本地化口径由客户端凭 goods_id / item_config_id 查表，协议不再下发 name。
 	const auto *item = ItemRowOrNull(row->item_id());
-	EXPECT_EQ(row->name().empty() ? item->name() : row->name(), stack->name());
 	EXPECT_EQ(item->icon_key(), stack->icon_key());
 
 	const auto *unique = FindGoods(info, uniqueGoods);

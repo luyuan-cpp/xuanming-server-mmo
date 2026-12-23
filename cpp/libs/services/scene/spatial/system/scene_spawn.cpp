@@ -113,6 +113,13 @@ bool SceneSpawnSystem::EnsureValidEnterLocation(
 		relocated = true;
 		reason = "map changed";
 	}
+	else if (IsUnsetLocation(transform->location()))
+	{
+		// 新角从未落位(0,0,0):即使地图导航覆盖原点也一律落到出生点,不留在地图边角。
+		accepted = ResolveSpawnOnMesh(nav, sceneConfigId);
+		relocated = true;
+		reason = nav != nullptr ? "unset (0,0,0)" : "unset (0,0,0), scene has no navmesh";
+	}
 	else if (nav != nullptr)
 	{
 		Location snapped;
@@ -125,15 +132,8 @@ bool SceneSpawnSystem::EnsureValidEnterLocation(
 		{
 			accepted = ResolveSpawnOnMesh(nav, sceneConfigId);
 			relocated = true;
-			reason = IsUnsetLocation(transform->location()) ? "unset (0,0,0)" : "off navmesh";
+			reason = "off navmesh";
 		}
-	}
-	else if (IsUnsetLocation(transform->location()))
-	{
-		// 场景无导航(fail-open)时无法判合法性,只修"从未落位"的默认值。
-		accepted = ResolveSpawnOnMesh(nullptr, sceneConfigId);
-		relocated = true;
-		reason = "unset (0,0,0), scene has no navmesh";
 	}
 
 	WriteLocation(*transform->mutable_location(), accepted);

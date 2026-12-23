@@ -92,6 +92,7 @@ set(SOURCE_FILES
     ../../nodes/gate/handler/rpc/client_scene_lane.cpp
     ../../nodes/gate/tests/scene_lane_test.cpp
     client_scene_lane_test.cpp
+    ../../nodes/gate/handler/event/scene_entry_dispatch.cpp
     drain_migration_lane_busy_test.cpp
     ../../nodes/gate/handler/gate_redirect_delivery.cpp
     ../../nodes/gate/tests/gate_redirect_delivery_test.cpp

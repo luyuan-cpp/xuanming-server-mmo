@@ -701,6 +701,7 @@ TEST_F(RoleAdmissionTest, ReadmissionRejectedAfterSqlConfirmRetiresTheOlderHolde
     ASSERT_NO_FATAL_FAILURE(Enter());
     ASSERT_NO_FATAL_FAILURE(CompleteRegister(0));
     ASSERT_EQ(1u, activated.size());
+    ASSERT_EQ(1u, fenceWrites);
     const auto older = registers[0].identity().generation();
     AddEntity();
     delayFence = true;
@@ -715,7 +716,7 @@ TEST_F(RoleAdmissionTest, ReadmissionRejectedAfterSqlConfirmRetiresTheOlderHolde
     now += 16s;
     fenceReads[0]();
     EXPECT_EQ(1u, rejections);
-    EXPECT_EQ(0u, fenceWrites) << "到期之后不再发 CAS";
+    EXPECT_EQ(1u, fenceWrites) << "到期之后不再发新的 CAS";
     EXPECT_EQ(1u, revokedCandidates.size()) << "已固定 prior,按首次 prior 撤销候选";
     ASSERT_EQ(1u, retired.size());
     EXPECT_EQ(newer, retired[0]);

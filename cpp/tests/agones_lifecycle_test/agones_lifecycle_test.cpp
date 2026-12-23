@@ -303,7 +303,10 @@ TEST(AgonesLifecycleTest, ReadyKeepsRetryingPastMaxAttemptsAndStaysFailClosedUnt
 
 	// sidecar 恢复后进入 Ready。
 	ASSERT_TRUE(h.lifecycle.WaitForState(agones::LifecycleState::Ready, 5000ms));
-	EXPECT_EQ(kFailures + 1, h.sidecar->CallCount("/ready")); // 全部失败 + 1 次成功
+	// 全部失败 + 首次 Ready 成功(kFailures + 1);若 worker 已同步把上面超时遗留的 allocate 收口归还 Ready,会多 1 次 /ready。
+	const int readyCalls = h.sidecar->CallCount("/ready");
+	EXPECT_GE(readyCalls, kFailures + 1);
+	EXPECT_LE(readyCalls, kFailures + 2);
 }
 
 // 第一个 Scene 之前必须 Allocate,而且只 Allocate 一次。

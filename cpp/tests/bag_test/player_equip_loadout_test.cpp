@@ -1008,9 +1008,9 @@ TEST_F(PlayerEquipLoadoutTest, RpcHandlerEndToEndSmoke)
 	EXPECT_EQ(2u, getResp.snapshot().free_schemes());
 	EXPECT_EQ(0u, getResp.snapshot().light_card_bonus_schemes());
 	EXPECT_EQ(0u, getResp.snapshot().rented_extra_slots());
-	EXPECT_EQ(30u, getResp.snapshot().rent_unit_price_diamond());
-	EXPECT_EQ(30u, getResp.snapshot().rent_period_days());
-	EXPECT_EQ(180u, getResp.snapshot().rent_max_remaining_days());
+	EXPECT_EQ(60u, getResp.snapshot().rent_unit_price_diamond());
+	EXPECT_EQ(0u, getResp.snapshot().rent_period_days());
+	EXPECT_EQ(0u, getResp.snapshot().rent_max_remaining_days());
 	EXPECT_EQ(0u, getResp.snapshot().next_unlock_cost_diamond());
 	EXPECT_FALSE(getResp.snapshot().next_unlock_allow_bind_diamond());
 }

@@ -153,13 +153,13 @@ namespace cosmetic_gift_remote
 				const uint32_t tip = reply != nullptr ? reply->error_message().id() : 0u;
 				if (verdict.alarm)
 				{
-					LOG_ERROR << "[PlayerAppearance] metric=cosmetic_gift_credit_reply_alarm reason=" << verdict.reason
+					LOG_ERROR << "[PlayerAppearance] metric=cosmetic_gift_credit_reply_alarm reason=" << std::string(verdict.reason)
 							  << " target_id=" << targetPlayerId << " gift_id=" << giftId << " tip=" << tip
 							  << " (treated as outcome unknown; nothing is refunded)";
 				}
 				else if (verdict.outcome == Outcome::kOutcomeUnknown)
 				{
-					LOG_INFO << "[PlayerAppearance] gift credit outcome unknown: reason=" << verdict.reason
+					LOG_INFO << "[PlayerAppearance] gift credit outcome unknown: reason=" << std::string(verdict.reason)
 							 << " target_id=" << targetPlayerId << " gift_id=" << giftId << " grpc_code=" << outcome.code
 							 << " tip=" << tip << " message=" << outcome.message;
 				}

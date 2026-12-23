@@ -439,7 +439,15 @@ TEST_F(EquipmentV1BattleTest, ControlledSkippedDefendDoesNotTriggerGourds) {
     EXPECT_EQ(Uses(result.state(), kSelf, 71), 0u); EXPECT_EQ(Uses(result.state(), kSelf, 72), 0u);
 }
 TEST_F(EquipmentV1BattleTest, PurityWorksOnGroupSecondaryTargetAndOnlyFirstLegalControlInAction) {
+    // 对人战每侧满 kPvpTeamActionControlMinPlayersPerSide(3) 人时群控才可作用到副目标。
+    for (const uint64_t id : {uint64_t{103}, uint64_t{203}}) {
+        auto* extra = request.add_players();
+        *extra = Player(id < 200 ? kAlly : kOtherEnemy);
+        extra->set_player_id(id);
+    }
+    Player(kOtherEnemy).mutable_base_attributes()->set_health(5000);
     auto& skill = Skill(905, BattleEffectOp::Control, 1, 2); Learn(kSelf, 905);
+    skill.set_secondary_target_policy(static_cast<uint32_t>(turnbattle::SecondaryTargetPolicy::LowestHealthValue));
     data->AddBuff(9050).set_state_kind(1); data->AddBuff(9050).set_application_chance(.01);
     skill.add_effect(9051); auto& second = data->AddBuff(9051);
     second.set_battle_op(static_cast<uint32_t>(BattleEffectOp::Control)); second.set_state_kind(2); second.set_application_chance(.01);

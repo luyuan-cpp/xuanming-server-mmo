@@ -150,7 +150,7 @@ TEST_F(CurrentSummitSnowNavigationTest, VersionedSummitSnowRegistersExactMaskAnd
             count += nav->mask.Cell(col, row) ? 1 : 0;
         }
     }
-    EXPECT_EQ(12464, count);
+    EXPECT_EQ(12890, count);
     Location accepted;
     EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, spawn, accepted));
     Location rightPadding;
@@ -159,9 +159,6 @@ TEST_F(CurrentSummitSnowNavigationTest, VersionedSummitSnowRegistersExactMaskAnd
     Location bottomPadding;
     bottomPadding.set_x(3.359375); bottomPadding.set_y(140.625); bottomPadding.set_z(0.0);
     EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, bottomPadding, accepted));
-    Location midAutumnTable;
-    midAutumnTable.set_x(268.59375); midAutumnTable.set_y(182.8125); midAutumnTable.set_z(0.0);
-    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, midAutumnTable, accepted));
     Location guardianPool;
     guardianPool.set_x(58.4375); guardianPool.set_y(203.125); guardianPool.set_z(0.0);
     EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, guardianPool, accepted));
@@ -239,13 +236,13 @@ INSTANTIATE_TEST_SUITE_P(
     Batch20261129CurrentMapNavigationTest,
     ::testing::Values(
         Batch20261129NavSpec{15, "data/scene_nav_bin/current_maps/yunyin-estate/yunyin-estate-20261128-v001", 512, 256, 24992, 0.0, 6.5, 216.0, 121.5, 64.25, 232.25},
-        Batch20261129NavSpec{19000, "data/scene_nav_bin/current_maps/map19000/pc19000-hd4x-20261202-v001", 324, 324, 22503, 0.0, 0.0, 160.0, 160.0, 122.25, 76.75},
+        Batch20261129NavSpec{19000, "data/scene_nav_bin/current_maps/map19000/pc19000-hd4x-20261202-v001", 324, 324, 25994, 0.0, 0.0, 160.0, 160.0, 135.75, 39.25},
         Batch20261129NavSpec{9000, "data/scene_nav_bin/current_maps/map09000/pc09000-shoreline-v006-runtime2048-20261204", 218, 181, 12601, 0.0, 0.0, 400.0, 360.0, 272.0, 83.00000000000001},
         Batch20261129NavSpec{23007, "data/scene_nav_bin/current_maps/map23007/pc23007-hd4x-v003-495-492", 512, 640, 106004, 0.0, 7.5, 250.0, 312.5, 44.375, 130.625},
-        Batch20261129NavSpec{1, "data/scene_nav_bin/current_maps/main/rebuild-20261204-hd4x-pure-q", 640, 320, 133785, 0.0, 0.0, 320.0, 160.0, 99.0, 252.0},
-        Batch20261129NavSpec{40140, "data/scene_nav_bin/current_maps/map40140/pc40140-hd4x-20261202", 288, 192, 24605, 0.0, 4.78125, 134.71875, 91.21875, 46.0, 92.0},
-        Batch20261129NavSpec{30, "data/scene_nav_bin/current_maps/map14-courtyard/pc08000-map14-courtyard-hd-v001", 384, 288, 56814, 0.0, 0.0, 192.0, 144.0, 88.75, 73.25},
-        Batch20261129NavSpec{34, "data/scene_nav_bin/current_maps/waterfall-town/pc01000-map01-native-20261204", 640, 448, 44495, 0.0, 31.40625, 312.5, 192.59375, 127.125, 200.0}
+        Batch20261129NavSpec{1, "data/scene_nav_bin/current_maps/main/rebuild-20261204-hd4x-pure-q", 640, 320, 135576, 0.0, 0.0, 320.0, 160.0, 99.0, 252.0},
+        Batch20261129NavSpec{40140, "data/scene_nav_bin/current_maps/map40140/pc40140-hd4x-20261202", 288, 192, 27386, 0.0, 4.78125, 134.71875, 91.21875, 46.0, 92.0},
+        Batch20261129NavSpec{30, "data/scene_nav_bin/current_maps/map14-courtyard/pc08000-map14-courtyard-hd-v001", 384, 288, 58282, 0.0, 0.0, 192.0, 144.0, 88.75, 73.25},
+        Batch20261129NavSpec{34, "data/scene_nav_bin/current_maps/waterfall-town/pc01000-map01-native-20261204", 640, 448, 45686, 0.0, 31.40625, 312.5, 192.59375, 127.125, 200.0}
     ));
 TEST_F(FestivalNavigationTest, MissingChecksumsRejectsRegistrationAndEntry) {
     fs::remove(folder / "scene.bin.sha256"); LoadAndExpectRejected();

@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <google/protobuf/util/message_differencer.h>
 #include "services/scene/core/system/scene_task_scope.h"
 #include "muduo/net/EventLoop.h"
 #include "engine/core/type_define/player_guid_comp.h"
@@ -322,8 +323,9 @@ protected:
         tlsEcs.actorRegistry.emplace<DerivedAttributesComp>(player).set_max_health(100);
         tlsEcs.actorRegistry.emplace<CurrencyComp>(player);
         tlsEcs.actorRegistry.emplace<PlayerCurrencyComp>(player);
-        // 近期战斗结果是持久组件,生产里由加载创建;结算缺它整笔 DEFER(battle-result-recovery.md §4.3)。
+        // 近期战斗结果与赛季进度均属持久组件,生产里由加载创建;激活赛季期间结算缺 PlayerSeasonComp 会整笔 DEFER。
         tlsEcs.actorRegistry.emplace<PlayerBattleResultComp>(player);
+        tlsEcs.actorRegistry.emplace<PlayerSeasonComp>(player);
         ASSERT_TRUE(tlsEcs.playerList.emplace(kPlayerId, player).second);
     }
     void TearDown() override {
@@ -464,8 +466,9 @@ protected:
         derived.set_max_mana(50);
         tlsEcs.actorRegistry.emplace<CurrencyComp>(player);
         tlsEcs.actorRegistry.emplace<PlayerCurrencyComp>(player);
-        // 近期战斗结果是持久组件,生产里由加载创建;结算缺它整笔 DEFER(battle-result-recovery.md §4.3)。
+        // 近期战斗结果与赛季进度均属持久组件,生产里由加载创建;激活赛季期间结算缺 PlayerSeasonComp 会整笔 DEFER。
         tlsEcs.actorRegistry.emplace<PlayerBattleResultComp>(player);
+        tlsEcs.actorRegistry.emplace<PlayerSeasonComp>(player);
         ASSERT_EQ(kSuccess, PlayerMissionSystem::Initialize(player));
         // 规则入口接取受控任务;正式可达性由独立的真实任务4无sink用例验证。
         auto& missions = tlsEcs.actorRegistry.get<MissionsContainerComp>(player).map.at(0);
@@ -4496,7 +4499,8 @@ TEST_F(PlayerBattleCaptureSettlementTest, PersistedInboxReplayDoesNotMintCapture
     PlayerInboxSystem::OnPlayerLanded(player); PlayerInboxSystem::Tick();
     ASSERT_EQ(2u, gCompositionInboxFetches.size());
     RespondWithBattleSettlement(gCompositionInboxFetches.back(), playerId, settlement, 10);
-    EXPECT_EQ(persistedPets.SerializeAsString(), Pets().SerializeAsString());
+    // PlayerPetComp 含 map 字段，拷贝后 SerializeAsString 顺序不保证，用 MessageDifferencer 逐字段比对。
+    EXPECT_TRUE(google::protobuf::util::MessageDifferencer::Equals(persistedPets, Pets()));
     EXPECT_EQ(0u, CurrencySystem::GetBalance(player, kCurrencyGold));
     EXPECT_EQ(0u, KillProgress());
 }

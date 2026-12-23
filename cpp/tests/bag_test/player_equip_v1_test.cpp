@@ -612,9 +612,9 @@ TEST_F(PlayerEquipV1Test, ShoesKeepSpeedAtEveryLevelAndPreviewMatchesAppliedDefe
 {
     ASSERT_EQ(kSuccess, Inventory().PutInstance(V1Instance(kEquipmentGuid, kV1Shoes)));
     ASSERT_EQ(kSuccess, PlayerEquipSystem::Equip(player, kEquipmentGuid, 6u));
-    // +1..+10 需 75 百炼石，+11..+15 一发命中需 119 百炼石 + 277 绑定天工淬灵符。
-    ASSERT_NO_FATAL_FAILURE(StockStones(194));
-    ASSERT_NO_FATAL_FAILURE(StockBoundItems(277, kV1RefineTalisman));
+    // +1..+10 需 75 百炼石，+11..+15 一发命中需 19 百炼石 + 377 绑定天工淬灵符（与上方 95:5 双材一致）。
+    ASSERT_NO_FATAL_FAILURE(StockStones(94));
+    ASSERT_NO_FATAL_FAILURE(StockBoundItems(377, kV1RefineTalisman));
     // 让 +11..+15 一发命中，验证满级 +15 鞋防御放大 +25%（607）而速度恒为 328。
     PlayerEquipSystem::SetRandomSourceForTest([](uint64_t) { return uint64_t{0}; });
     for (uint32_t level = 0; level <= 15; ++level)

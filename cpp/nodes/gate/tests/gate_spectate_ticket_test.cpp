@@ -76,7 +76,7 @@ TEST(SpectateTicket, ValidTicketReturnsItsPayload)
 TEST(SpectateTicket, CrossLanguageVectorVerifies)
 {
 	const std::string secret = "spectate-cross-language-vector-secret-0123456789";
-	const std::string payloadBytes("i (", 11);
+	const std::string payloadBytes("\x08\x01\x10\x02\x1a\x01i\x20\x03\x28\x04", 11);
 	const std::string expectedSignature = "81e49d087e684b9df52c0c7bde47b88afce761af48f37b8dda6bdc3f01c2b0d8";
 	EXPECT_EQ(token_security::HmacSha256Hex(secret, payloadBytes), expectedSignature);
 

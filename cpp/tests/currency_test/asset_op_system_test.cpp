@@ -871,6 +871,8 @@ TEST_F(AssetOpSystemTest, TamperedP2FieldsFailAuthNotRecorded)
 	EXPECT_EQ(70u, Gold());
 }
 
+uint64_t AssetOpMetricSample(const std::string& series);
+
 // 本节点 Item 表里查不到的配置是版本错位,不是坏包(2026-11-11,混版本持久字段保护设计 §13 第 10 条):表行只增不删
 // (cfg_ids_permanent,导表器守住),查不到只可能是更新版本或尚未热更到本节点的行。回 RETRY + kFeatureUnavailable,
 // 不记账、不存盘;原先记终态拒绝会让对侧白白退款、交易转人工。配置号 0 在任何版本上都不合法,照旧记终态拒绝。
@@ -1525,7 +1527,8 @@ TEST_F(AssetOpSystemTest, UncommittedOrStaleEpochSnapshotNeverReportsDurable)
 	EXPECT_EQ(ASSET_OP_OUTCOME_APPLIED, debitResp.outcome());
 	EXPECT_TRUE(debitResp.durable());
 
-	// 4) AckReceipt 同样校验快照提交代次
+	// 4) AckReceipt 同样校验快照提交代次:先未绑定提交证据、再旧代次、最后当前代次提交。
+	CaptureLedgerSnapshot(player, /*ownerEpoch=*/0, /*saveSeq=*/0);
 	SignForTest("ack_receipt", tradeReq, "trade");
 	::AssetOpResponse ackResp;
 	PlayerAssetOpSystem::AckReceipt(tradeReq, ackResp);
@@ -1658,13 +1661,27 @@ TEST_F(AssetOpSystemTest, FiveFullIdentityWindowsDoNotConsumeSnapshotBudgetOrBlo
 		ledger.set_stream_epoch(kTestEpoch);
 		ledger.set_watermark(watermark);
 		ledger.set_max_seq(watermark + kAssetOpWindowBits);
-		for (int word = 0; word < kAssetOpWindowWords; ++word) ledger.set_seen_bits(word, max);
+		for (int word = 0; word < kAssetOpWindowWords; ++word)
+		{
+			ledger.set_seen_bits(word, max);
+			if (kind == ASSET_OP_STREAM_TRADE_DEBIT) ledger.set_applied_bits(word, max);
+		}
 		for (uint64_t offset = 1; offset <= kAssetOpWindowBits; ++offset)
 		{
 			auto* receipt = ledger.add_receipts();
 			receipt->set_seq(watermark + offset);
 			receipt->set_correlation_id(max);
 			receipt->set_request_digest(std::string(32, 'd'));
+			// 窗口缩到 256 位后 5 满窗身份摘要约 75KB;额外给 4 条托管快照各塞 ~56KB(总快照 ~224KB <= 256KB),
+			// 使总账本 > kAssetOpMaxPlayerReceiptBytes,证明身份摘要不挤占快照预算也不阻挡淘汰。
+			if (kind == ASSET_OP_STREAM_TRADE_DEBIT && offset <= 4)
+			{
+				for (int j = 0; j < 4; ++j)
+				{
+					auto* snapItem = receipt->mutable_snapshot()->add_items();
+					snapItem->set_instance_proto(std::string(14 * 1024, 'x'));
+				}
+			}
 		}
 	}
 	ASSERT_GT(comp.ByteSizeLong(), kAssetOpMaxPlayerReceiptBytes);
