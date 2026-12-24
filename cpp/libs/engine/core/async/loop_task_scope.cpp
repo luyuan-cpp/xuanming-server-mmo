@@ -29,15 +29,15 @@ namespace
 	struct SceneExecutor
 	{
 		std::reference_wrapper<EventLoop> loop;
-		std::reference_wrapper<asio::execution_context> context;
+		std::shared_ptr<asio::execution_context> context;
 		bool allowInline = true;
 
 		bool operator==(const SceneExecutor& other) const noexcept
 		{
-			return &loop.get() == &other.loop.get() && &context.get() == &other.context.get() &&
+			return &loop.get() == &other.loop.get() && context == other.context &&
 				allowInline == other.allowInline;
 		}
-		asio::execution_context& query(asio::execution::context_t) const noexcept { return context.get(); }
+		asio::execution_context& query(asio::execution::context_t) const noexcept { return *context; }
 		asio::execution::blocking_t query(asio::execution::blocking_t) const noexcept
 		{
 			if (allowInline) return asio::execution::blocking.possibly;
@@ -49,10 +49,17 @@ namespace
 		template<class Work>
 		void execute(Work&& work) const
 		{
-			if (allowInline && loop.get().isInLoopThread())
+			if (loop.get().isInLoopThread())
 			{
-				std::forward<Work>(work)();
-				return;
+				// EventLoop 析构函数在销毁 pendingFunctors_ 前已清空 t_loopInThisThread：
+				// 此时 ~awaitable_thread() 经 post 投递的收尾任务不得再 queueInLoop（会重入改写正在析构的 vector），
+				// 直接返回让 work 在当前帧析构即可安全释放协程帧。
+				if (EventLoop::getEventLoopOfCurrentThread() != &loop.get()) return;
+				if (allowInline)
+				{
+					std::forward<Work>(work)();
+					return;
+				}
 			}
 			// muduo 的 Functor 可拷贝，Asio 的完成对象可能只可移动。
 			auto pending = std::make_shared<std::decay_t<Work>>(std::forward<Work>(work));
@@ -96,14 +103,17 @@ namespace
 struct LoopTaskScope::State
 {
 	EventLoop& loop;
-	asio::execution_context context;
+	std::shared_ptr<asio::execution_context> context;
 	asio::any_io_executor executor;
 	std::unordered_set<std::shared_ptr<asio::cancellation_signal>> active;
 	bool stopped = false;
 	// Stop 发过本地取消。Close 只封准入、不取消，所以单独记：operation_aborted 只在发过取消之后才算停止的结局。
 	bool cancelled = false;
 
-	explicit State(EventLoop& loop) : loop(loop), executor(SceneExecutor{loop, context}) {}
+	explicit State(EventLoop& loop)
+		: loop(loop),
+		  context(std::make_shared<asio::execution_context>()),
+		  executor(SceneExecutor{loop, context}) {}
 };
 
 LoopTaskScope::LoopTaskScope(EventLoop& loop) : state(std::make_shared<State>(loop))

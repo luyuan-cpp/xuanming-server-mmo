@@ -25,6 +25,11 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #pragma comment(lib, "ws2_32.lib")
+#else
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <unistd.h>
 #endif
 
 #include <algorithm>
@@ -106,28 +111,41 @@ uint64_t Load(const std::atomic<uint64_t>& counter)
     return counter.load(std::memory_order_relaxed);
 }
 
+#ifdef _WIN32
+using RawSocket = SOCKET;
+constexpr RawSocket kNoSocket = INVALID_SOCKET;
+using SockLen = int;
+void CloseRawSocket(RawSocket s) { ::closesocket(s); }
+#else
+using RawSocket = int;
+constexpr RawSocket kNoSocket = -1;
+using SockLen = socklen_t;
+void CloseRawSocket(RawSocket s) { ::close(s); }
+#endif
+
 // 一次借出 count 个互不相同的空闲回环端口:所有 socket 同时持有到最后才关,保证端口两两不同。
 std::vector<uint16_t> FindFreeLoopbackPorts(std::size_t count)
 {
-    std::vector<SOCKET> sockets;
+    std::vector<RawSocket> sockets;
     std::vector<uint16_t> ports;
     for (std::size_t i = 0; i < count; ++i)
     {
-        const SOCKET s = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-        EXPECT_NE(s, INVALID_SOCKET);
+        const RawSocket s = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+        EXPECT_NE(s, kNoSocket);
+        if (s == kNoSocket) continue;
         sockaddr_in addr{};
         addr.sin_family = AF_INET;
         addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
         addr.sin_port = 0;
         EXPECT_EQ(::bind(s, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)), 0);
-        int len = sizeof(addr);
+        SockLen len = sizeof(addr);
         EXPECT_EQ(::getsockname(s, reinterpret_cast<sockaddr*>(&addr), &len), 0);
         ports.push_back(ntohs(addr.sin_port));
         sockets.push_back(s);
     }
-    for (const SOCKET s : sockets)
+    for (const RawSocket s : sockets)
     {
-        ::closesocket(s);
+        CloseRawSocket(s);
     }
     return ports;
 }

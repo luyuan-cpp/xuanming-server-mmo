@@ -193,7 +193,7 @@ try {
     Test-Case '契约:tools/scripts 里把子进程输出重定向到文件的 Start-Process,要么紧挨着先归档,要么登记了为什么冲不掉旧日志' {
         # 重定向会截断同名文件。写固定文件名的启动脚本必须在 Start-Process 的上一条语句归档同一对文件;
         # 写进每次运行各自目录的登记在下表。新增一处两边都不沾的重定向,会红在这里。
-        $archiveFirst = @('go_services.ps1', 'cpp_nodes.ps1')
+        $archiveFirst = @('go_services.ps1', 'cpp_nodes.ps1', 'dev_livekit_voice.ps1')
         $freshPathEachRun = @{
             'start_game.ps1'                 = '每次启动一个 run/logs/game-launcher/<启动标识>/ 目录'
             'currency_crash_window.ps1'      = '每次尝试一个文件名,落在调用方给的输出目录'

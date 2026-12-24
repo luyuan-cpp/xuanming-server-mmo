@@ -19,9 +19,11 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'lib/previous_run_log_archive.ps1')
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $pidFile = Join-Path $repoRoot 'run\pids\livekit-dev.pid'
 $logDir = Join-Path $repoRoot 'run\logs'
+$LogArchiveDir = Join-Path $logDir (Join-Path 'archive' (Get-PreviousRunLogArchiveStamp))
 $binExe = Join-Path $repoRoot 'run\bin\livekit-server.exe'
 
 if ($Stop) {
@@ -55,6 +57,8 @@ if (-not (Test-LiveKitReady)) {
         $stdout = Join-Path $logDir 'livekit-dev.stdout.log'
         $stderr = Join-Path $logDir 'livekit-dev.stderr.log'
         Write-Host "Starting native LiveKit ($binExe) ..."
+        # 重定向会截断同名文件:紧挨着 Start-Process 先把上一轮的挪走(契约见 tests/previous_run_log_archive.tests.ps1)。
+        Move-PreviousRunLog -LogFile $stdout, $stderr -ArchiveDir $LogArchiveDir
         $p = Start-Process -FilePath $binExe -ArgumentList @('--dev', '--bind', '0.0.0.0', '--node-ip', $NodeIp) `
             -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru -WindowStyle Hidden
         Set-Content -Path $pidFile -Value $p.Id -Encoding ascii

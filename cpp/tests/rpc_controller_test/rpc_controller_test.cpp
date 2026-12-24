@@ -22,6 +22,11 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #pragma comment(lib, "ws2_32.lib")
+#else
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <unistd.h>
 #endif
 
 #include <atomic>
@@ -53,20 +58,33 @@ using namespace std::chrono_literals;
 namespace
 {
 
+#ifdef _WIN32
+using RawSocket = SOCKET;
+constexpr RawSocket kNoSocket = INVALID_SOCKET;
+using SockLen = int;
+void CloseRawSocket(RawSocket s) { ::closesocket(s); }
+#else
+using RawSocket = int;
+constexpr RawSocket kNoSocket = -1;
+using SockLen = socklen_t;
+void CloseRawSocket(RawSocket s) { ::close(s); }
+#endif
+
 // 向 OS 借一个空闲回环端口。muduo 的 TcpServer 不暴露实际绑定端口,只能这样拿。
 uint16_t FindFreeLoopbackPort()
 {
-    const SOCKET s = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-    EXPECT_NE(s, INVALID_SOCKET);
+    const RawSocket s = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    EXPECT_NE(s, kNoSocket);
+    if (s == kNoSocket) return 0;
     sockaddr_in addr{};
     addr.sin_family = AF_INET;
     addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     addr.sin_port = 0;
     EXPECT_EQ(::bind(s, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)), 0);
-    int len = sizeof(addr);
+    SockLen len = sizeof(addr);
     EXPECT_EQ(::getsockname(s, reinterpret_cast<sockaddr*>(&addr), &len), 0);
     const uint16_t port = ntohs(addr.sin_port);
-    ::closesocket(s);
+    CloseRawSocket(s);
     return port;
 }
 

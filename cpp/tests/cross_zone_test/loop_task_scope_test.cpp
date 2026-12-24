@@ -318,6 +318,22 @@ TEST(LoopTaskScope, AwaitAfterReentrantStopEndsTaskWithoutRunningLaterCode)
     Drain(loop);
 }
 
+// 同步拒绝的任务会经 Asio co_spawn_post 往 EventLoop::pendingFunctors_ 排入收尾项；
+// 未排空 loop 直接析构 EventLoop 时，~awaitable_thread() 触发的 post 不得再重入 queueInLoop 改写正在析构的 vector。
+TEST(LoopTaskScope, DestroyingEventLoopWithUndrainedSynchronousCompletionsDoesNotCrash)
+{
+    std::vector<int> events;
+    std::vector<std::thread::id> threads;
+    {
+        muduo::net::EventLoop loop;
+        LoopTaskScope tasks(loop);
+        ASSERT_TRUE(tasks.Start(ReadTwice(loop, [](Reply) { return false; }, events, threads), "undrained-reject-1"));
+        ASSERT_TRUE(tasks.Start(ReadTwice(loop, [](Reply) { return false; }, events, threads), "undrained-reject-2"));
+        ASSERT_TRUE(tasks.Start(ReadTwice(loop, [](Reply) { return false; }, events, threads), "undrained-reject-3"));
+    }
+    EXPECT_EQ(events, (std::vector<int>{0, -1, 0, -1, 0, -1}));
+}
+
 #if GTEST_HAS_DEATH_TEST
 loop_async::Task<void> ThrowAfterReply(muduo::net::EventLoop& loop, Submit submit, std::exception_ptr failure)
 {

@@ -32,6 +32,11 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #pragma comment(lib, "ws2_32.lib")
+#else
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <unistd.h>
 #endif
 
 #include <atomic>
@@ -91,19 +96,32 @@ namespace
 
 constexpr uint32_t kSceneNodeType = static_cast<uint32_t>(common::base::SceneNodeService);
 
+#ifdef _WIN32
+using RawSocket = SOCKET;
+constexpr RawSocket kNoSocket = INVALID_SOCKET;
+using SockLen = int;
+void CloseRawSocket(RawSocket s) { ::closesocket(s); }
+#else
+using RawSocket = int;
+constexpr RawSocket kNoSocket = -1;
+using SockLen = socklen_t;
+void CloseRawSocket(RawSocket s) { ::close(s); }
+#endif
+
 uint16_t FindFreeLoopbackPort()
 {
-    const SOCKET s = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-    EXPECT_NE(s, INVALID_SOCKET);
+    const RawSocket s = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    EXPECT_NE(s, kNoSocket);
+    if (s == kNoSocket) return 0;
     sockaddr_in addr{};
     addr.sin_family = AF_INET;
     addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     addr.sin_port = 0;
     EXPECT_EQ(::bind(s, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)), 0);
-    int len = sizeof(addr);
+    SockLen len = sizeof(addr);
     EXPECT_EQ(::getsockname(s, reinterpret_cast<sockaddr*>(&addr), &len), 0);
     const uint16_t port = ntohs(addr.sin_port);
-    ::closesocket(s);
+    CloseRawSocket(s);
     return port;
 }
 
@@ -829,7 +847,7 @@ TEST_F(RpcClientLoopback, RepeatedTcpNodeConnectionKeepsIdentityClientAndBusines
     const auto info = [&] {
         auto node = HandshakeNode(common::base::SceneNodeService, "stable-scene-instance");
         node.mutable_endpoint()->set_ip(serverAddr.toIp());
-        node.mutable_endpoint()->set_port(serverAddr.port());
+        node.mutable_endpoint()->set_port(ntohs(serverAddr.portNetEndian()));
         return node;
     }();
     entt::entity node = entt::null;

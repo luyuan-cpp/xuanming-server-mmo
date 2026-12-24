@@ -669,7 +669,7 @@ TEST_F(PlayerTrialJournalSystemTest, BoundTrialRewardsStackIntoBoundSlotAndAreRe
     const Guid boundArtifactGuid = redeemResp.created_item_id();
 
     // 2) 接入真实 PlayerAssetOpSystem::Debit（聚宝斋寄售 TX_AUCTION_SELL）校验绑定拦截
-    constexpr std::string_view kTestSecret = "trial-journal-bound-debit-secret-0123456789";
+    static constexpr std::string_view kTestSecret = "trial-journal-bound-debit-secret-0123456789";
     tlsEcs.actorRegistry.emplace<PlayerAssetOpLedgerComp>(player);
     tlsEcs.actorRegistry.emplace<CurrencyComp>(player);
     tlsEcs.actorRegistry.emplace<PlayerCurrencyComp>(player);
