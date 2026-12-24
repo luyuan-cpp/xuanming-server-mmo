@@ -219,7 +219,7 @@ ALLOWED = {
         DISPATCHER_MEMBER_LIFETIME,
     ),
     ("cpp/nodes/battle/logic/battle_room_manager.cpp", "RunAfter", "lambda[this, battleId]"): (
-        3,
+        4,
         "BattleRoomManager 持有各房间及其 TimerTaskComp,房间随管理器同寿命销毁并自动取消定时器",
     ),
     ("cpp/nodes/battle/logic/battle_room_manager.cpp", "RunEvery", "lambda[this, battleId]"): (

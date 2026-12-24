@@ -891,6 +891,12 @@ bool TurnBattleEngine::InitPlayers(const CreateBattleRequest& request) {
             // 守旗阵 AI 托管守擂快照：全程自动出手，不阻塞手动指令收集，不写个人结算表。
             actor.set_is_auto(true);
             aiControlledPlayers.insert(snapshot.player_id());
+        } else if (snapshot.offline_hosted()) {
+            // 挂机月卡离线托管:没有客户端来开自动,开局就托管;算进房 + 显式自动,参战判定与结算同在线玩家。
+            // 不进 aiControlledPlayers:重连后 SetActorAuto 可取消(afk-offline-hosted-battle.md §3)。
+            actor.set_is_auto(true);
+            explicitAutoPlayers.insert(snapshot.player_id());
+            enteredPlayers.insert(snapshot.player_id());
         }
         actors.emplace_back(std::move(actor));
 
@@ -973,7 +979,7 @@ bool TurnBattleEngine::BuildPetActor(const BattlePlayerSnapshot& snapshot, const
         actor.add_skill_table_ids(skillTableId);
     }
     // 守旗阵托管快照的灵宠没有真人出指令:一直托管出手,否则全员就绪每回合都要等它到超时。
-    if (!actor.skill_ranks().empty() && !snapshot.ai_controlled()) actor.set_is_auto(false);
+    if (!actor.skill_ranks().empty() && !snapshot.ai_controlled() && !snapshot.offline_hosted()) actor.set_is_auto(false);
     return true;
 }
 
@@ -6992,8 +6998,9 @@ BattleStateS2C TurnBattleEngine::BuildStateSnapshot() const {
     state.set_round_index(roundIndex);
     state.set_outcome(outcome);
     state.set_spectate_chat_enabled(createRequest.spectate_chat_enabled());
-    // 引擎无时钟:action_deadline_ms 由 battle 节点按房间 timer 回填
+    // 引擎无时钟:action_deadline_ms / action_window_start_ms 由 battle 节点按房间 timer 回填
     state.set_action_deadline_ms(0);
+    state.set_action_window_start_ms(0);
 
     for (const auto& actor : actors) {
         auto* visible = state.add_actors();
@@ -7136,6 +7143,193 @@ BattleStateS2C TurnBattleEngine::BuildStateSnapshot() const {
         }
     }
     return state;
+}
+
+uint64_t TurnBattleEngine::EstimateTurnPlaybackMs(const ::TurnResultS2C& result) {
+    if (result.events().empty()) {
+        return 0;
+    }
+
+    // 与客户端 TurnPlan.cs 1.0x 拍表逐条同构(无裸指针成员,遵守 AGENTS §11.5):
+    // 普攻 900ms、技能 1450ms(含弹道/特效尾帧;同拍多段命中按 120ms 错拍放宽)、死亡 1200ms(尾段 600ms 重叠)、
+    // 周期 BuffTick 250ms、防御/道具/逃跑/捕捉/孤立受击 600ms、孤立治疗 800ms、孤立 Buff/复活/护盾/首领机制 500ms、孤立蓝耗 300ms。
+    enum class BeatKind : uint8_t { Attack, Cast, Item, Death, Other };
+    struct PlaybackBeat {
+        BeatKind kind = BeatKind::Other;
+        uint64_t actorId = 0;
+        uint32_t groupId = 0;
+        uint64_t durationMs = 0;
+        uint64_t overlapNextMs = 0;
+        std::map<uint64_t, uint32_t> targetSegments;
+    };
+
+    bool anyGroup = false;
+    for (const auto& ev : result.events()) {
+        if (ev.group_id() != 0) {
+            anyGroup = true;
+            break;
+        }
+    }
+
+    std::vector<PlaybackBeat> beats;
+    beats.reserve(static_cast<std::size_t>(result.events_size()));
+    std::optional<std::size_t> currentIdx;
+    std::vector<uint64_t> pendingDeaths;
+
+    const auto flushDeaths = [&]() {
+        for (const uint64_t victim : pendingDeaths) {
+            beats.push_back(PlaybackBeat{BeatKind::Death, victim, 0, 1200, 600, {}});
+        }
+        pendingDeaths.clear();
+    };
+
+    for (const auto& ev : result.events()) {
+        switch (ev.event_type()) {
+        case BATTLE_EVENT_ATTACK:
+        case BATTLE_EVENT_SKILL: {
+            flushDeaths();
+            const bool isSkill = ev.event_type() == BATTLE_EVENT_SKILL;
+            beats.push_back(PlaybackBeat{
+                isSkill ? BeatKind::Cast : BeatKind::Attack,
+                ev.source_id(),
+                ev.group_id(),
+                isSkill ? uint64_t{1450} : uint64_t{900},
+                0,
+                {}});
+            currentIdx = beats.size() - 1;
+            break;
+        }
+        case BATTLE_EVENT_DAMAGE:
+        case BATTLE_EVENT_MISS:
+        case BATTLE_EVENT_BLOCK: {
+            const bool canMerge = currentIdx.has_value() &&
+                (anyGroup
+                     ? (ev.group_id() != 0 && ev.group_id() == beats[*currentIdx].groupId)
+                     : (beats[*currentIdx].kind == BeatKind::Attack || beats[*currentIdx].kind == BeatKind::Cast));
+            if (!canMerge) {
+                flushDeaths();
+                beats.push_back(PlaybackBeat{BeatKind::Other, ev.source_id(), ev.group_id(), 600, 0, {}});
+                currentIdx = beats.size() - 1;
+            }
+            auto& cur = beats[*currentIdx];
+            const uint32_t seg = cur.targetSegments[ev.target_id()]++;
+            const uint64_t hitTailMs = (cur.kind == BeatKind::Cast ? uint64_t{850} : uint64_t{550}) +
+                                       static_cast<uint64_t>(seg) * 120 + 280;
+            if (hitTailMs > cur.durationMs) {
+                cur.durationMs = hitTailMs;
+            }
+            break;
+        }
+        case BATTLE_EVENT_REVIVE:
+        case BATTLE_EVENT_MAX_HEALTH:
+        case BATTLE_EVENT_PET_RETREAT:
+        case BATTLE_EVENT_SHIELD: {
+            flushDeaths();
+            if (!beats.empty() && beats.back().kind == BeatKind::Death) {
+                beats.back().overlapNextMs = 0;
+            }
+            if (ev.event_type() == BATTLE_EVENT_REVIVE) {
+                for (std::size_t d = beats.size(); d > 0; --d) {
+                    if (beats[d - 1].kind == BeatKind::Death && beats[d - 1].actorId == ev.target_id()) {
+                        beats[d - 1].overlapNextMs = 0;
+                        break;
+                    }
+                }
+            }
+            PlaybackBeat beat{BeatKind::Other, ev.source_id(), ev.group_id(), 500, 0, {}};
+            beat.targetSegments.try_emplace(ev.target_id(), 1u);
+            beats.push_back(std::move(beat));
+            currentIdx.reset();
+            break;
+        }
+        case BATTLE_EVENT_HEAL:
+        case BATTLE_EVENT_BUFF_ADD:
+        case BATTLE_EVENT_BUFF_REMOVE: {
+            const bool canMerge = currentIdx.has_value() &&
+                (anyGroup
+                     ? (ev.group_id() != 0 && ev.group_id() == beats[*currentIdx].groupId)
+                     : ((beats[*currentIdx].kind == BeatKind::Attack ||
+                         beats[*currentIdx].kind == BeatKind::Cast ||
+                         beats[*currentIdx].kind == BeatKind::Item) &&
+                        (ev.source_id() == 0 || ev.source_id() == beats[*currentIdx].actorId)));
+            if (canMerge) {
+                beats[*currentIdx].targetSegments.try_emplace(ev.target_id(), 1u);
+            } else {
+                flushDeaths();
+                const uint64_t dur = ev.event_type() == BATTLE_EVENT_HEAL ? uint64_t{800} : uint64_t{500};
+                PlaybackBeat beat{BeatKind::Other, ev.source_id(), ev.group_id(), dur, 0, {}};
+                beat.targetSegments.try_emplace(ev.target_id(), 1u);
+                beats.push_back(std::move(beat));
+                currentIdx = beats.size() - 1;
+            }
+            break;
+        }
+        case BATTLE_EVENT_MANA: {
+            if (!currentIdx.has_value()) {
+                flushDeaths();
+                beats.push_back(PlaybackBeat{BeatKind::Other, ev.source_id(), ev.group_id(), 300, 0, {}});
+                currentIdx.reset();
+            }
+            break;
+        }
+        case BATTLE_EVENT_BUFF_TICK: {
+            flushDeaths();
+            beats.push_back(PlaybackBeat{BeatKind::Other, ev.source_id(), ev.group_id(), 250, 0, {}});
+            currentIdx.reset();
+            break;
+        }
+        case BATTLE_EVENT_DEATH: {
+            const uint64_t who = ev.target_id() != 0 ? ev.target_id() : ev.source_id();
+            const bool canDefer = currentIdx.has_value() && who != 0 &&
+                (!anyGroup || (ev.group_id() != 0 && ev.group_id() == beats[*currentIdx].groupId)) &&
+                beats[*currentIdx].targetSegments.find(who) != beats[*currentIdx].targetSegments.end();
+            if (canDefer) {
+                pendingDeaths.push_back(who);
+            } else {
+                flushDeaths();
+                beats.push_back(PlaybackBeat{BeatKind::Death, who, 0, 1200, 600, {}});
+                currentIdx.reset();
+            }
+            break;
+        }
+        case BATTLE_EVENT_DEFEND:
+        case BATTLE_EVENT_FLEE:
+        case BATTLE_EVENT_CAPTURE: {
+            flushDeaths();
+            beats.push_back(PlaybackBeat{BeatKind::Other, ev.source_id(), ev.group_id(), 600, 0, {}});
+            currentIdx.reset();
+            break;
+        }
+        case BATTLE_EVENT_ITEM: {
+            flushDeaths();
+            beats.push_back(PlaybackBeat{BeatKind::Item, ev.source_id(), ev.group_id(), 600, 0, {}});
+            currentIdx = beats.size() - 1;
+            break;
+        }
+        case BATTLE_EVENT_BOSS_MECHANIC: {
+            flushDeaths();
+            beats.push_back(PlaybackBeat{BeatKind::Other, ev.source_id(), ev.group_id(), 500, 0, {}});
+            currentIdx.reset();
+            break;
+        }
+        default:
+            break;
+        }
+    }
+    flushDeaths();
+    if (beats.empty()) {
+        return 0;
+    }
+
+    uint64_t totalMs = 0;
+    for (std::size_t i = 0; i < beats.size(); ++i) {
+        uint64_t eff = beats[i].durationMs;
+        if (i + 1 < beats.size() && beats[i].overlapNextMs < eff) {
+            eff -= beats[i].overlapNextMs;
+        }
+        totalMs += eff;
+    }
+    return totalMs + 150;
 }
 
 void TurnBattleEngine::StripEngineOnlyState(BattleStateS2C& state) {

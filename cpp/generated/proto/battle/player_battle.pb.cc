@@ -3593,11 +3593,11 @@ constexpr SetAutoBattleResponse::ParseTableT_ SetAutoBattleResponse::InternalGen
     {
       PROTOBUF_FIELD_OFFSET(SetAutoBattleResponse, _impl_._has_bits_),
       0, // no _extensions_
-      1, 0,  // max_field_number, fast_idx_mask
+      3, 24,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967294,  // skipmap
+      4294967288,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      1,  // num_field_entries
+      3,  // num_field_entries
       1,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -3607,15 +3607,28 @@ constexpr SetAutoBattleResponse::ParseTableT_ SetAutoBattleResponse::InternalGen
       ::_pbi::TcParser::GetTable<::SetAutoBattleResponse>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
+      {::_pbi::TcParser::MiniParse, {}},
       // .TipInfoMessage error_message = 1;
       {::_pbi::TcParser::FastMtS1,
        {10, 0, 0,
         PROTOBUF_FIELD_OFFSET(SetAutoBattleResponse, _impl_.error_message_)}},
+      // uint64 action_deadline_ms = 2;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SetAutoBattleResponse, _impl_.action_deadline_ms_), 1>(),
+       {16, 1, 0,
+        PROTOBUF_FIELD_OFFSET(SetAutoBattleResponse, _impl_.action_deadline_ms_)}},
+      // uint64 action_window_start_ms = 3;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SetAutoBattleResponse, _impl_.action_window_start_ms_), 2>(),
+       {24, 2, 0,
+        PROTOBUF_FIELD_OFFSET(SetAutoBattleResponse, _impl_.action_window_start_ms_)}},
     }}, {{
       65535, 65535
     }}, {{
       // .TipInfoMessage error_message = 1;
       {PROTOBUF_FIELD_OFFSET(SetAutoBattleResponse, _impl_.error_message_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      // uint64 action_deadline_ms = 2;
+      {PROTOBUF_FIELD_OFFSET(SetAutoBattleResponse, _impl_.action_deadline_ms_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 action_window_start_ms = 3;
+      {PROTOBUF_FIELD_OFFSET(SetAutoBattleResponse, _impl_.action_window_start_ms_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -3634,7 +3647,9 @@ inline constexpr SetAutoBattleResponse::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        error_message_{nullptr} {}
+        error_message_{nullptr},
+        action_deadline_ms_{::uint64_t{0u}},
+        action_window_start_ms_{::uint64_t{0u}} {}
 
 template <typename>
 constexpr SetAutoBattleResponse::SetAutoBattleResponse(::_pbi::ConstantInitialized,
@@ -4525,11 +4540,11 @@ constexpr BattleStateS2C::ParseTableT_ BattleStateS2C::InternalGenerateParseTabl
     {
       PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_._has_bits_),
       0, // no _extensions_
-      51, 248,  // max_field_number, fast_idx_mask
+      52, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
       0,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      51,  // num_field_entries
+      52,  // num_field_entries
       12,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -4667,7 +4682,7 @@ constexpr BattleStateS2C::ParseTableT_ BattleStateS2C::InternalGenerateParseTabl
     }}, {{
       33, 0, 2,
       0, 32,
-      65528, 48,
+      65520, 48,
       65535, 65535
     }}, {{
       // uint64 battle_id = 1;
@@ -4765,13 +4780,15 @@ constexpr BattleStateS2C::ParseTableT_ BattleStateS2C::InternalGenerateParseTabl
       // bool spectate_chat_enabled = 47;
       {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.spectate_chat_enabled_), _Internal::kHasBitsOffset + 46, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // .SkillCloneRuleKind skill_clone_rule = 48;
-      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.skill_clone_rule_), _Internal::kHasBitsOffset + 50, 0, (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
+      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.skill_clone_rule_), _Internal::kHasBitsOffset + 51, 0, (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
       // repeated uint32 cloned_skill_ids = 49;
       {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.cloned_skill_ids_), _Internal::kHasBitsOffset + 37, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
       // repeated uint32 team_a_cloned_skill_ids = 50;
       {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.team_a_cloned_skill_ids_), _Internal::kHasBitsOffset + 38, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
       // repeated uint32 team_b_cloned_skill_ids = 51;
       {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.team_b_cloned_skill_ids_), _Internal::kHasBitsOffset + 39, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
+      // uint64 action_window_start_ms = 52;
+      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.action_window_start_ms_), _Internal::kHasBitsOffset + 50, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -4959,6 +4976,7 @@ inline constexpr BattleStateS2C::Impl_::Impl_(
         trial_vow_mask_{0u},
         team_a_protected_skill_id_{0u},
         team_b_protected_skill_id_{0u},
+        action_window_start_ms_{::uint64_t{0u}},
         skill_clone_rule_{static_cast< ::SkillCloneRuleKind >(0)} {}
 
 template <typename>
@@ -6193,7 +6211,7 @@ const ::uint32_t
         0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_._has_bits_),
-        54, // hasbit index offset
+        55, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.battle_id_),
         PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.round_index_),
         PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.actors_),
@@ -6245,6 +6263,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.cloned_skill_ids_),
         PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.team_a_cloned_skill_ids_),
         PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.team_b_cloned_skill_ids_),
+        PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.action_window_start_ms_),
         10,
         11,
         0,
@@ -6292,10 +6311,11 @@ const ::uint32_t
         49,
         36,
         46,
-        50,
+        51,
         37,
         38,
         39,
+        50,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::BattleStartS2C, _impl_._has_bits_),
         5, // hasbit index offset
@@ -6455,9 +6475,13 @@ const ::uint32_t
         1,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SetAutoBattleResponse, _impl_._has_bits_),
-        4, // hasbit index offset
+        6, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::SetAutoBattleResponse, _impl_.error_message_),
+        PROTOBUF_FIELD_OFFSET(::SetAutoBattleResponse, _impl_.action_deadline_ms_),
+        PROTOBUF_FIELD_OFFSET(::SetAutoBattleResponse, _impl_.action_window_start_ms_),
         0,
+        1,
+        2,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SurrenderBattleRequest, _impl_._has_bits_),
         5, // hasbit index offset
@@ -6655,37 +6679,37 @@ static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::BattleTelegraphEntry)},
         {21, sizeof(::BattleStateS2C)},
-        {126, sizeof(::BattleStartS2C)},
-        {133, sizeof(::TurnResultS2C)},
-        {148, sizeof(::FestivalBeastSettlementSummary)},
-        {171, sizeof(::BattleEndS2C)},
-        {224, sizeof(::BattleReconnectS2C)},
-        {229, sizeof(::SpectateStateS2C)},
-        {236, sizeof(::SpectateEndS2C)},
-        {245, sizeof(::SubmitBattleActionRequest)},
-        {256, sizeof(::SubmitBattleActionResponse)},
-        {261, sizeof(::GetBattleStateRequest)},
-        {266, sizeof(::StopWatchBattleRequest)},
-        {271, sizeof(::StopWatchBattleResponse)},
-        {276, sizeof(::SetAutoBattleRequest)},
-        {283, sizeof(::SetAutoBattleResponse)},
-        {288, sizeof(::SurrenderBattleRequest)},
-        {295, sizeof(::SurrenderBattleResponse)},
-        {302, sizeof(::SurrenderVoteS2C)},
-        {309, sizeof(::UpdateBattlePrepRequest)},
-        {332, sizeof(::UpdateBattlePrepResponse)},
-        {339, sizeof(::BattlePrepUpdateS2C)},
-        {346, sizeof(::SendBattlePingRequest)},
-        {355, sizeof(::SendBattlePingResponse)},
-        {362, sizeof(::BattlePingS2C)},
-        {369, sizeof(::BattleTicketPayload)},
-        {386, sizeof(::BattleTokenVerifyRequest)},
-        {393, sizeof(::BattleTokenVerifyResponse)},
-        {406, sizeof(::BattleAssignedS2C)},
-        {425, sizeof(::RequestBattleTicketRequest)},
-        {430, sizeof(::RequestBattleTicketResponse)},
-        {437, sizeof(::BattleReplay)},
-        {468, sizeof(::BattleReplayEnvelope)},
+        {128, sizeof(::BattleStartS2C)},
+        {135, sizeof(::TurnResultS2C)},
+        {150, sizeof(::FestivalBeastSettlementSummary)},
+        {173, sizeof(::BattleEndS2C)},
+        {226, sizeof(::BattleReconnectS2C)},
+        {231, sizeof(::SpectateStateS2C)},
+        {238, sizeof(::SpectateEndS2C)},
+        {247, sizeof(::SubmitBattleActionRequest)},
+        {258, sizeof(::SubmitBattleActionResponse)},
+        {263, sizeof(::GetBattleStateRequest)},
+        {268, sizeof(::StopWatchBattleRequest)},
+        {273, sizeof(::StopWatchBattleResponse)},
+        {278, sizeof(::SetAutoBattleRequest)},
+        {285, sizeof(::SetAutoBattleResponse)},
+        {294, sizeof(::SurrenderBattleRequest)},
+        {301, sizeof(::SurrenderBattleResponse)},
+        {308, sizeof(::SurrenderVoteS2C)},
+        {315, sizeof(::UpdateBattlePrepRequest)},
+        {338, sizeof(::UpdateBattlePrepResponse)},
+        {345, sizeof(::BattlePrepUpdateS2C)},
+        {352, sizeof(::SendBattlePingRequest)},
+        {361, sizeof(::SendBattlePingResponse)},
+        {368, sizeof(::BattlePingS2C)},
+        {375, sizeof(::BattleTicketPayload)},
+        {392, sizeof(::BattleTokenVerifyRequest)},
+        {399, sizeof(::BattleTokenVerifyResponse)},
+        {412, sizeof(::BattleAssignedS2C)},
+        {431, sizeof(::RequestBattleTicketRequest)},
+        {436, sizeof(::RequestBattleTicketResponse)},
+        {443, sizeof(::BattleReplay)},
+        {474, sizeof(::BattleReplayEnvelope)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -6734,7 +6758,7 @@ const char descriptor_table_protodef_proto_2fbattle_2fplayer_5fbattle_2eproto[] 
     "e_round\030\003 \001(\r\022\023\n\013intent_kind\030\004 \001(\r\022\016\n\006st"
     "atus\030\005 \001(\r\022\r\n\005label\030\006 \001(\t\022\027\n\017telegraph_r"
     "ound\030\007 \001(\r\022\025\n\rstate_version\030\010 \001(\004\022\030\n\020tar"
-    "get_actor_ids\030\t \003(\004\"\336\r\n\016BattleStateS2C\022\021"
+    "get_actor_ids\030\t \003(\004\"\376\r\n\016BattleStateS2C\022\021"
     "\n\tbattle_id\030\001 \001(\004\022\023\n\013round_index\030\002 \001(\r\022!"
     "\n\006actors\030\003 \003(\0132\021.BattleActorState\022\032\n\022act"
     "ion_deadline_ms\030\004 \001(\004\022 \n\007outcome\030\005 \001(\0162\017"
@@ -6778,159 +6802,161 @@ const char descriptor_table_protodef_proto_2fbattle_2fplayer_5fbattle_2eproto[] 
     "\010\022-\n\020skill_clone_rule\0300 \001(\0162\023.SkillClone"
     "RuleKind\022\030\n\020cloned_skill_ids\0301 \003(\r\022\037\n\027te"
     "am_a_cloned_skill_ids\0302 \003(\r\022\037\n\027team_b_cl"
-    "oned_skill_ids\0303 \003(\r\"C\n\016BattleStartS2C\022\021"
-    "\n\tbattle_id\030\001 \001(\004\022\036\n\005state\030\002 \001(\0132\017.Battl"
-    "eStateS2C\"\303\001\n\rTurnResultS2C\022\021\n\tbattle_id"
-    "\030\001 \001(\004\022\023\n\013round_index\030\002 \001(\r\022 \n\006events\030\003 "
-    "\003(\0132\020.BattleEventItem\022\036\n\005state\030\004 \001(\0132\017.B"
-    "attleStateS2C\022\024\n\014action_order\030\005 \003(\004\0222\n\023r"
-    "esolved_telegraphs\030\006 \003(\0132\025.BattleTelegra"
-    "phEntry\"\307\002\n\036FestivalBeastSettlementSumma"
-    "ry\022\034\n\024activity_instance_id\030\001 \001(\r\022\027\n\017rewa"
-    "rd_identity\030\002 \001(\t\022\023\n\013wins_before\030\003 \001(\r\022\022"
-    "\n\nwins_after\030\004 \001(\r\022\025\n\rrequired_wins\030\005 \001("
-    "\r\022\026\n\016newly_eligible\030\006 \001(\010\022\034\n\024material_un"
-    "its_added\030\007 \001(\r\022%\n\035material_tradable_uni"
-    "ts_added\030\010 \001(\r\022&\n\036material_available_uni"
-    "ts_after\030\t \001(\004\022)\n!material_earnable_rema"
-    "ining_after\030\n \001(\r\"\254\006\n\014BattleEndS2C\022\021\n\tba"
-    "ttle_id\030\001 \001(\004\022 \n\007outcome\030\002 \001(\0162\017.eBattle"
-    "Outcome\022)\n\nsettlement\030\003 \001(\0132\025.BattleSett"
-    "lementData\022\024\n\014items_mailed\030\004 \001(\010\022#\n\033mate"
-    "rial_credit_units_added\030\005 \001(\r\022\021\n\tseason_"
-    "id\030\006 \001(\r\022%\n\035material_tradable_units_adde"
-    "d\030\007 \001(\r\022$\n\034material_pvp_loss_ineligible\030"
-    "\010 \001(\010\022B\n\031festival_beast_settlement\030\t \001(\013"
-    "2\037.FestivalBeastSettlementSummary\022 \n\030sea"
-    "son_seal_points_added\030\n \001(\r\022\"\n\032season_se"
-    "al_progress_after\030\013 \001(\r\022\036\n\026season_seal_m"
-    "ax_points\030\014 \001(\r\022#\n\033season_honor_newly_un"
-    "locked\030\r \001(\010\022\024\n\014level_before\030\016 \001(\r\022\023\n\013le"
-    "vel_after\030\017 \001(\r\022\020\n\010exp_gain\030\020 \001(\004\022\023\n\013sil"
-    "ver_gain\030\021 \001(\004\022\027\n\017total_exp_after\030\022 \001(\004\022"
-    "\034\n\024next_level_total_exp\030\023 \001(\004\022 \n\030battle_"
-    "silver_diminished\030\024 \001(\010\022\035\n\025retro_honor_s"
-    "eason_id\030\025 \001(\r\022 \n\030retro_honor_points_add"
-    "ed\030\026 \001(\r\022\"\n\032retro_honor_progress_after\030\027"
-    " \001(\r\022\036\n\026retro_honor_max_points\030\030 \001(\r\022\"\n\032"
-    "retro_honor_newly_unlocked\030\031 \001(\010\"\'\n\022Batt"
-    "leReconnectS2C\022\021\n\tbattle_id\030\001 \001(\004\"J\n\020Spe"
-    "ctateStateS2C\022\036\n\005state\030\001 \001(\0132\017.BattleSta"
-    "teS2C\022\026\n\016observer_count\030\002 \001(\r\"j\n\016Spectat"
-    "eEndS2C\022\021\n\tbattle_id\030\001 \001(\004\022 \n\007outcome\030\002 "
-    "\001(\0162\017.eBattleOutcome\022#\n\006reason\030\003 \001(\0162\023.e"
-    "SpectateEndReason\"t\n\031SubmitBattleActionR"
-    "equest\022\021\n\tbattle_id\030\001 \001(\004\022\035\n\006action\030\002 \001("
-    "\0132\r.BattleAction\022\020\n\010actor_id\030\003 \001(\004\022\023\n\013ro"
-    "und_index\030\004 \001(\r\"D\n\032SubmitBattleActionRes"
-    "ponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMe"
-    "ssage\"*\n\025GetBattleStateRequest\022\021\n\tbattle"
-    "_id\030\001 \001(\004\"+\n\026StopWatchBattleRequest\022\021\n\tb"
-    "attle_id\030\001 \001(\004\"A\n\027StopWatchBattleRespons"
-    "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
-    "e\":\n\024SetAutoBattleRequest\022\021\n\tbattle_id\030\001"
-    " \001(\004\022\017\n\007enabled\030\002 \001(\010\"\?\n\025SetAutoBattleRe"
-    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
-    "essage\":\n\026SurrenderBattleRequest\022\021\n\tbatt"
-    "le_id\030\001 \001(\004\022\r\n\005agree\030\002 \001(\010\"p\n\027SurrenderB"
-    "attleResponse\022&\n\rerror_message\030\001 \001(\0132\017.T"
-    "ipInfoMessage\022-\n\nvote_state\030\002 \001(\0132\031.Batt"
-    "leSurrenderVoteState\"T\n\020SurrenderVoteS2C"
-    "\022\021\n\tbattle_id\030\001 \001(\004\022-\n\nvote_state\030\002 \001(\0132"
-    "\031.BattleSurrenderVoteState\"\232\002\n\027UpdateBat"
-    "tlePrepRequest\022\021\n\tbattle_id\030\001 \001(\004\022\030\n\020sel"
-    "ected_seal_id\030\002 \001(\r\022\027\n\017selected_pet_id\030\003"
-    " \001(\004\022\r\n\005ready\030\004 \001(\010\022\034\n\024update_banned_ski"
-    "lls\030\005 \001(\010\022\030\n\020banned_skill_ids\030\006 \003(\r\022\036\n\026u"
-    "pdate_protected_skill\030\007 \001(\010\022\032\n\022protected"
-    "_skill_id\030\010 \001(\r\022\034\n\024update_cloned_skills\030"
-    "\t \001(\010\022\030\n\020cloned_skill_ids\030\n \003(\r\"h\n\030Updat"
-    "eBattlePrepResponse\022&\n\rerror_message\030\001 \001"
-    "(\0132\017.TipInfoMessage\022$\n\nprep_state\030\002 \001(\0132"
-    "\020.BattlePrepState\"N\n\023BattlePrepUpdateS2C"
-    "\022\021\n\tbattle_id\030\001 \001(\004\022$\n\nprep_state\030\002 \001(\0132"
-    "\020.BattlePrepState\"b\n\025SendBattlePingReque"
-    "st\022\021\n\tbattle_id\030\001 \001(\004\022\027\n\017target_actor_id"
-    "\030\002 \001(\004\022\035\n\004kind\030\003 \001(\0162\017.BattlePingKind\"c\n"
-    "\026SendBattlePingResponse\022&\n\rerror_message"
-    "\030\001 \001(\0132\017.TipInfoMessage\022!\n\004ping\030\002 \001(\0132\023."
-    "BattleTacticalPing\"E\n\rBattlePingS2C\022\021\n\tb"
-    "attle_id\030\001 \001(\004\022!\n\004ping\030\002 \001(\0132\023.BattleTac"
-    "ticalPing\"\307\001\n\023BattleTicketPayload\022\021\n\tbat"
-    "tle_id\030\001 \001(\004\022\021\n\tplayer_id\030\002 \001(\004\022\026\n\016battl"
-    "e_node_id\030\003 \001(\r\022\032\n\022battle_instance_id\030\004 "
-    "\001(\t\022\024\n\014expire_at_ms\030\005 \001(\004\022 \n\004role\030\006 \001(\0162"
-    "\022.eBattleTicketRole\022\036\n\026spectator_operati"
-    "on_id\030\007 \001(\t\">\n\030BattleTokenVerifyRequest\022"
-    "\017\n\007payload\030\001 \001(\014\022\021\n\tsignature\030\002 \001(\014\"\213\001\n\031"
-    "BattleTokenVerifyResponse\022\017\n\007success\030\001 \001"
-    "(\010\022\r\n\005error\030\002 \001(\t\022\021\n\tbattle_id\030\003 \001(\004\022\035\n\025"
-    "heartbeat_interval_ms\030\004 \001(\r\022\034\n\024heartbeat"
-    "_timeout_ms\030\005 \001(\r\"\272\001\n\021BattleAssignedS2C\022"
-    "\021\n\tbattle_id\030\001 \001(\004\022\014\n\004host\030\002 \001(\t\022\014\n\004port"
-    "\030\003 \001(\r\022\025\n\rtoken_payload\030\004 \001(\014\022\027\n\017token_s"
-    "ignature\030\005 \001(\014\022\024\n\014expire_at_ms\030\006 \001(\004\022 \n\004"
-    "role\030\007 \001(\0162\022.eBattleTicketRole\022\016\n\006ws_url"
-    "\030\010 \001(\t\"/\n\032RequestBattleTicketRequest\022\021\n\t"
-    "battle_id\030\001 \001(\004\"m\n\033RequestBattleTicketRe"
-    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
-    "essage\022&\n\nassignment\030\002 \001(\0132\022.BattleAssig"
-    "nedS2C\"\255\003\n\014BattleReplay\022\021\n\tbattle_id\030\001 \001"
-    "(\004\022\022\n\nmatch_mode\030\002 \001(\r\022\030\n\020battle_config_"
-    "id\030\003 \001(\r\022\025\n\rstarted_at_ms\030\004 \001(\004\022\026\n\016finis"
-    "hed_at_ms\030\005 \001(\004\022 \n\007outcome\030\006 \001(\0162\017.eBatt"
-    "leOutcome\022+\n\nend_reason\030\007 \001(\0162\027.eBattleR"
-    "eplayEndReason\022\024\n\014total_rounds\030\010 \001(\r\022\031\n\021"
-    "table_fingerprint\030\t \001(\t\022$\n\013start_state\030\n"
-    " \001(\0132\017.BattleStateS2C\022\036\n\006rounds\030\013 \003(\0132\016."
-    "TurnResultS2C\022$\n\013final_state\030\014 \001(\0132\017.Bat"
-    "tleStateS2C\022\021\n\ttruncated\030\r \001(\010\022.\n\014actor_"
-    "builds\030\016 \003(\0132\030.BattleActorBuildSummary\"v"
-    "\n\024BattleReplayEnvelope\022\026\n\016format_version"
-    "\030\001 \001(\r\022\"\n\005codec\030\002 \001(\0162\023.eBattleReplayCod"
-    "ec\022\021\n\traw_bytes\030\003 \001(\r\022\017\n\007payload\030\004 \001(\014*\246"
-    "\001\n\022eSpectateEndReason\022\025\n\021SPECTATE_END_NO"
-    "NE\020\000\022 \n\034SPECTATE_END_BATTLE_FINISHED\020\001\022\037"
-    "\n\033SPECTATE_END_BATTLE_ABORTED\020\002\022\030\n\024SPECT"
-    "ATE_END_REMOVED\020\003\022\034\n\030SPECTATE_END_SOURCE"
-    "_LOST\020\004*u\n\021eBattleTicketRole\022\033\n\027BATTLE_T"
-    "ICKET_ROLE_NONE\020\000\022\"\n\036BATTLE_TICKET_ROLE_"
-    "PARTICIPANT\020\001\022\037\n\033BATTLE_TICKET_ROLE_OBSE"
-    "RVER\020\002*P\n\022eBattleReplayCodec\022\034\n\030BATTLE_R"
-    "EPLAY_CODEC_NONE\020\000\022\034\n\030BATTLE_REPLAY_CODE"
-    "C_GZIP\020\001*\200\001\n\026eBattleReplayEndReason\022!\n\035B"
-    "ATTLE_REPLAY_END_UNSPECIFIED\020\000\022\036\n\032BATTLE"
-    "_REPLAY_END_FINISHED\020\001\022#\n\037BATTLE_REPLAY_"
-    "END_DEADLINE_DRAW\020\0022\342\010\n\022BattleClientPlay"
-    "er\022M\n\022SubmitBattleAction\022\032.SubmitBattleA"
-    "ctionRequest\032\033.SubmitBattleActionRespons"
-    "e\0229\n\016GetBattleState\022\026.GetBattleStateRequ"
-    "est\032\017.BattleStateS2C\0223\n\021NotifyBattleStar"
-    "t\022\017.BattleStartS2C\032\006.Empty\"\005\210\231\310\001\002\0221\n\020Not"
-    "ifyTurnResult\022\016.TurnResultS2C\032\006.Empty\"\005\210"
-    "\231\310\001\002\022/\n\017NotifyBattleEnd\022\r.BattleEndS2C\032\006"
-    ".Empty\"\005\210\231\310\001\002\022;\n\025NotifyBattleReconnect\022\023"
-    ".BattleReconnectS2C\032\006.Empty\"\005\210\231\310\001\002\022D\n\017St"
-    "opWatchBattle\022\027.StopWatchBattleRequest\032\030"
-    ".StopWatchBattleResponse\022>\n\rSetAutoBattl"
-    "e\022\025.SetAutoBattleRequest\032\026.SetAutoBattle"
-    "Response\0227\n\023NotifySpectateState\022\021.Specta"
-    "teStateS2C\032\006.Empty\"\005\210\231\310\001\002\0229\n\030NotifySpect"
-    "ateTurnResult\022\016.TurnResultS2C\032\006.Empty\"\005\210"
-    "\231\310\001\002\0223\n\021NotifySpectateEnd\022\017.SpectateEndS"
-    "2C\032\006.Empty\"\005\210\231\310\001\002\0229\n\024NotifyBattleAssigne"
-    "d\022\022.BattleAssignedS2C\032\006.Empty\"\005\210\231\310\001\002\022D\n\017"
-    "SurrenderBattle\022\027.SurrenderBattleRequest"
-    "\032\030.SurrenderBattleResponse\0227\n\023NotifySurr"
-    "enderVote\022\021.SurrenderVoteS2C\032\006.Empty\"\005\210\231"
-    "\310\001\002\022G\n\020UpdateBattlePrep\022\030.UpdateBattlePr"
-    "epRequest\032\031.UpdateBattlePrepResponse\022=\n\026"
-    "NotifyBattlePrepUpdate\022\024.BattlePrepUpdat"
-    "eS2C\032\006.Empty\"\005\210\231\310\001\002\022A\n\016SendBattlePing\022\026."
-    "SendBattlePingRequest\032\027.SendBattlePingRe"
-    "sponse\0221\n\020NotifyBattlePing\022\016.BattlePingS"
-    "2C\032\006.Empty\"\005\210\231\310\001\002\032\005\210\250\303\001\001B\014Z\006battle\230\324a\036b\006"
-    "proto3"
+    "oned_skill_ids\0303 \003(\r\022\036\n\026action_window_st"
+    "art_ms\0304 \001(\004\"C\n\016BattleStartS2C\022\021\n\tbattle"
+    "_id\030\001 \001(\004\022\036\n\005state\030\002 \001(\0132\017.BattleStateS2"
+    "C\"\303\001\n\rTurnResultS2C\022\021\n\tbattle_id\030\001 \001(\004\022\023"
+    "\n\013round_index\030\002 \001(\r\022 \n\006events\030\003 \003(\0132\020.Ba"
+    "ttleEventItem\022\036\n\005state\030\004 \001(\0132\017.BattleSta"
+    "teS2C\022\024\n\014action_order\030\005 \003(\004\0222\n\023resolved_"
+    "telegraphs\030\006 \003(\0132\025.BattleTelegraphEntry\""
+    "\307\002\n\036FestivalBeastSettlementSummary\022\034\n\024ac"
+    "tivity_instance_id\030\001 \001(\r\022\027\n\017reward_ident"
+    "ity\030\002 \001(\t\022\023\n\013wins_before\030\003 \001(\r\022\022\n\nwins_a"
+    "fter\030\004 \001(\r\022\025\n\rrequired_wins\030\005 \001(\r\022\026\n\016new"
+    "ly_eligible\030\006 \001(\010\022\034\n\024material_units_adde"
+    "d\030\007 \001(\r\022%\n\035material_tradable_units_added"
+    "\030\010 \001(\r\022&\n\036material_available_units_after"
+    "\030\t \001(\004\022)\n!material_earnable_remaining_af"
+    "ter\030\n \001(\r\"\254\006\n\014BattleEndS2C\022\021\n\tbattle_id\030"
+    "\001 \001(\004\022 \n\007outcome\030\002 \001(\0162\017.eBattleOutcome\022"
+    ")\n\nsettlement\030\003 \001(\0132\025.BattleSettlementDa"
+    "ta\022\024\n\014items_mailed\030\004 \001(\010\022#\n\033material_cre"
+    "dit_units_added\030\005 \001(\r\022\021\n\tseason_id\030\006 \001(\r"
+    "\022%\n\035material_tradable_units_added\030\007 \001(\r\022"
+    "$\n\034material_pvp_loss_ineligible\030\010 \001(\010\022B\n"
+    "\031festival_beast_settlement\030\t \001(\0132\037.Festi"
+    "valBeastSettlementSummary\022 \n\030season_seal"
+    "_points_added\030\n \001(\r\022\"\n\032season_seal_progr"
+    "ess_after\030\013 \001(\r\022\036\n\026season_seal_max_point"
+    "s\030\014 \001(\r\022#\n\033season_honor_newly_unlocked\030\r"
+    " \001(\010\022\024\n\014level_before\030\016 \001(\r\022\023\n\013level_afte"
+    "r\030\017 \001(\r\022\020\n\010exp_gain\030\020 \001(\004\022\023\n\013silver_gain"
+    "\030\021 \001(\004\022\027\n\017total_exp_after\030\022 \001(\004\022\034\n\024next_"
+    "level_total_exp\030\023 \001(\004\022 \n\030battle_silver_d"
+    "iminished\030\024 \001(\010\022\035\n\025retro_honor_season_id"
+    "\030\025 \001(\r\022 \n\030retro_honor_points_added\030\026 \001(\r"
+    "\022\"\n\032retro_honor_progress_after\030\027 \001(\r\022\036\n\026"
+    "retro_honor_max_points\030\030 \001(\r\022\"\n\032retro_ho"
+    "nor_newly_unlocked\030\031 \001(\010\"\'\n\022BattleReconn"
+    "ectS2C\022\021\n\tbattle_id\030\001 \001(\004\"J\n\020SpectateSta"
+    "teS2C\022\036\n\005state\030\001 \001(\0132\017.BattleStateS2C\022\026\n"
+    "\016observer_count\030\002 \001(\r\"j\n\016SpectateEndS2C\022"
+    "\021\n\tbattle_id\030\001 \001(\004\022 \n\007outcome\030\002 \001(\0162\017.eB"
+    "attleOutcome\022#\n\006reason\030\003 \001(\0162\023.eSpectate"
+    "EndReason\"t\n\031SubmitBattleActionRequest\022\021"
+    "\n\tbattle_id\030\001 \001(\004\022\035\n\006action\030\002 \001(\0132\r.Batt"
+    "leAction\022\020\n\010actor_id\030\003 \001(\004\022\023\n\013round_inde"
+    "x\030\004 \001(\r\"D\n\032SubmitBattleActionResponse\022&\n"
+    "\rerror_message\030\001 \001(\0132\017.TipInfoMessage\"*\n"
+    "\025GetBattleStateRequest\022\021\n\tbattle_id\030\001 \001("
+    "\004\"+\n\026StopWatchBattleRequest\022\021\n\tbattle_id"
+    "\030\001 \001(\004\"A\n\027StopWatchBattleResponse\022&\n\rerr"
+    "or_message\030\001 \001(\0132\017.TipInfoMessage\":\n\024Set"
+    "AutoBattleRequest\022\021\n\tbattle_id\030\001 \001(\004\022\017\n\007"
+    "enabled\030\002 \001(\010\"{\n\025SetAutoBattleResponse\022&"
+    "\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022\032"
+    "\n\022action_deadline_ms\030\002 \001(\004\022\036\n\026action_win"
+    "dow_start_ms\030\003 \001(\004\":\n\026SurrenderBattleReq"
+    "uest\022\021\n\tbattle_id\030\001 \001(\004\022\r\n\005agree\030\002 \001(\010\"p"
+    "\n\027SurrenderBattleResponse\022&\n\rerror_messa"
+    "ge\030\001 \001(\0132\017.TipInfoMessage\022-\n\nvote_state\030"
+    "\002 \001(\0132\031.BattleSurrenderVoteState\"T\n\020Surr"
+    "enderVoteS2C\022\021\n\tbattle_id\030\001 \001(\004\022-\n\nvote_"
+    "state\030\002 \001(\0132\031.BattleSurrenderVoteState\"\232"
+    "\002\n\027UpdateBattlePrepRequest\022\021\n\tbattle_id\030"
+    "\001 \001(\004\022\030\n\020selected_seal_id\030\002 \001(\r\022\027\n\017selec"
+    "ted_pet_id\030\003 \001(\004\022\r\n\005ready\030\004 \001(\010\022\034\n\024updat"
+    "e_banned_skills\030\005 \001(\010\022\030\n\020banned_skill_id"
+    "s\030\006 \003(\r\022\036\n\026update_protected_skill\030\007 \001(\010\022"
+    "\032\n\022protected_skill_id\030\010 \001(\r\022\034\n\024update_cl"
+    "oned_skills\030\t \001(\010\022\030\n\020cloned_skill_ids\030\n "
+    "\003(\r\"h\n\030UpdateBattlePrepResponse\022&\n\rerror"
+    "_message\030\001 \001(\0132\017.TipInfoMessage\022$\n\nprep_"
+    "state\030\002 \001(\0132\020.BattlePrepState\"N\n\023BattleP"
+    "repUpdateS2C\022\021\n\tbattle_id\030\001 \001(\004\022$\n\nprep_"
+    "state\030\002 \001(\0132\020.BattlePrepState\"b\n\025SendBat"
+    "tlePingRequest\022\021\n\tbattle_id\030\001 \001(\004\022\027\n\017tar"
+    "get_actor_id\030\002 \001(\004\022\035\n\004kind\030\003 \001(\0162\017.Battl"
+    "ePingKind\"c\n\026SendBattlePingResponse\022&\n\re"
+    "rror_message\030\001 \001(\0132\017.TipInfoMessage\022!\n\004p"
+    "ing\030\002 \001(\0132\023.BattleTacticalPing\"E\n\rBattle"
+    "PingS2C\022\021\n\tbattle_id\030\001 \001(\004\022!\n\004ping\030\002 \001(\013"
+    "2\023.BattleTacticalPing\"\307\001\n\023BattleTicketPa"
+    "yload\022\021\n\tbattle_id\030\001 \001(\004\022\021\n\tplayer_id\030\002 "
+    "\001(\004\022\026\n\016battle_node_id\030\003 \001(\r\022\032\n\022battle_in"
+    "stance_id\030\004 \001(\t\022\024\n\014expire_at_ms\030\005 \001(\004\022 \n"
+    "\004role\030\006 \001(\0162\022.eBattleTicketRole\022\036\n\026spect"
+    "ator_operation_id\030\007 \001(\t\">\n\030BattleTokenVe"
+    "rifyRequest\022\017\n\007payload\030\001 \001(\014\022\021\n\tsignatur"
+    "e\030\002 \001(\014\"\213\001\n\031BattleTokenVerifyResponse\022\017\n"
+    "\007success\030\001 \001(\010\022\r\n\005error\030\002 \001(\t\022\021\n\tbattle_"
+    "id\030\003 \001(\004\022\035\n\025heartbeat_interval_ms\030\004 \001(\r\022"
+    "\034\n\024heartbeat_timeout_ms\030\005 \001(\r\"\272\001\n\021Battle"
+    "AssignedS2C\022\021\n\tbattle_id\030\001 \001(\004\022\014\n\004host\030\002"
+    " \001(\t\022\014\n\004port\030\003 \001(\r\022\025\n\rtoken_payload\030\004 \001("
+    "\014\022\027\n\017token_signature\030\005 \001(\014\022\024\n\014expire_at_"
+    "ms\030\006 \001(\004\022 \n\004role\030\007 \001(\0162\022.eBattleTicketRo"
+    "le\022\016\n\006ws_url\030\010 \001(\t\"/\n\032RequestBattleTicke"
+    "tRequest\022\021\n\tbattle_id\030\001 \001(\004\"m\n\033RequestBa"
+    "ttleTicketResponse\022&\n\rerror_message\030\001 \001("
+    "\0132\017.TipInfoMessage\022&\n\nassignment\030\002 \001(\0132\022"
+    ".BattleAssignedS2C\"\255\003\n\014BattleReplay\022\021\n\tb"
+    "attle_id\030\001 \001(\004\022\022\n\nmatch_mode\030\002 \001(\r\022\030\n\020ba"
+    "ttle_config_id\030\003 \001(\r\022\025\n\rstarted_at_ms\030\004 "
+    "\001(\004\022\026\n\016finished_at_ms\030\005 \001(\004\022 \n\007outcome\030\006"
+    " \001(\0162\017.eBattleOutcome\022+\n\nend_reason\030\007 \001("
+    "\0162\027.eBattleReplayEndReason\022\024\n\014total_roun"
+    "ds\030\010 \001(\r\022\031\n\021table_fingerprint\030\t \001(\t\022$\n\013s"
+    "tart_state\030\n \001(\0132\017.BattleStateS2C\022\036\n\006rou"
+    "nds\030\013 \003(\0132\016.TurnResultS2C\022$\n\013final_state"
+    "\030\014 \001(\0132\017.BattleStateS2C\022\021\n\ttruncated\030\r \001"
+    "(\010\022.\n\014actor_builds\030\016 \003(\0132\030.BattleActorBu"
+    "ildSummary\"v\n\024BattleReplayEnvelope\022\026\n\016fo"
+    "rmat_version\030\001 \001(\r\022\"\n\005codec\030\002 \001(\0162\023.eBat"
+    "tleReplayCodec\022\021\n\traw_bytes\030\003 \001(\r\022\017\n\007pay"
+    "load\030\004 \001(\014*\246\001\n\022eSpectateEndReason\022\025\n\021SPE"
+    "CTATE_END_NONE\020\000\022 \n\034SPECTATE_END_BATTLE_"
+    "FINISHED\020\001\022\037\n\033SPECTATE_END_BATTLE_ABORTE"
+    "D\020\002\022\030\n\024SPECTATE_END_REMOVED\020\003\022\034\n\030SPECTAT"
+    "E_END_SOURCE_LOST\020\004*u\n\021eBattleTicketRole"
+    "\022\033\n\027BATTLE_TICKET_ROLE_NONE\020\000\022\"\n\036BATTLE_"
+    "TICKET_ROLE_PARTICIPANT\020\001\022\037\n\033BATTLE_TICK"
+    "ET_ROLE_OBSERVER\020\002*P\n\022eBattleReplayCodec"
+    "\022\034\n\030BATTLE_REPLAY_CODEC_NONE\020\000\022\034\n\030BATTLE"
+    "_REPLAY_CODEC_GZIP\020\001*\200\001\n\026eBattleReplayEn"
+    "dReason\022!\n\035BATTLE_REPLAY_END_UNSPECIFIED"
+    "\020\000\022\036\n\032BATTLE_REPLAY_END_FINISHED\020\001\022#\n\037BA"
+    "TTLE_REPLAY_END_DEADLINE_DRAW\020\0022\342\010\n\022Batt"
+    "leClientPlayer\022M\n\022SubmitBattleAction\022\032.S"
+    "ubmitBattleActionRequest\032\033.SubmitBattleA"
+    "ctionResponse\0229\n\016GetBattleState\022\026.GetBat"
+    "tleStateRequest\032\017.BattleStateS2C\0223\n\021Noti"
+    "fyBattleStart\022\017.BattleStartS2C\032\006.Empty\"\005"
+    "\210\231\310\001\002\0221\n\020NotifyTurnResult\022\016.TurnResultS2"
+    "C\032\006.Empty\"\005\210\231\310\001\002\022/\n\017NotifyBattleEnd\022\r.Ba"
+    "ttleEndS2C\032\006.Empty\"\005\210\231\310\001\002\022;\n\025NotifyBattl"
+    "eReconnect\022\023.BattleReconnectS2C\032\006.Empty\""
+    "\005\210\231\310\001\002\022D\n\017StopWatchBattle\022\027.StopWatchBat"
+    "tleRequest\032\030.StopWatchBattleResponse\022>\n\r"
+    "SetAutoBattle\022\025.SetAutoBattleRequest\032\026.S"
+    "etAutoBattleResponse\0227\n\023NotifySpectateSt"
+    "ate\022\021.SpectateStateS2C\032\006.Empty\"\005\210\231\310\001\002\0229\n"
+    "\030NotifySpectateTurnResult\022\016.TurnResultS2"
+    "C\032\006.Empty\"\005\210\231\310\001\002\0223\n\021NotifySpectateEnd\022\017."
+    "SpectateEndS2C\032\006.Empty\"\005\210\231\310\001\002\0229\n\024NotifyB"
+    "attleAssigned\022\022.BattleAssignedS2C\032\006.Empt"
+    "y\"\005\210\231\310\001\002\022D\n\017SurrenderBattle\022\027.SurrenderB"
+    "attleRequest\032\030.SurrenderBattleResponse\0227"
+    "\n\023NotifySurrenderVote\022\021.SurrenderVoteS2C"
+    "\032\006.Empty\"\005\210\231\310\001\002\022G\n\020UpdateBattlePrep\022\030.Up"
+    "dateBattlePrepRequest\032\031.UpdateBattlePrep"
+    "Response\022=\n\026NotifyBattlePrepUpdate\022\024.Bat"
+    "tlePrepUpdateS2C\032\006.Empty\"\005\210\231\310\001\002\022A\n\016SendB"
+    "attlePing\022\026.SendBattlePingRequest\032\027.Send"
+    "BattlePingResponse\0221\n\020NotifyBattlePing\022\016"
+    ".BattlePingS2C\032\006.Empty\"\005\210\231\310\001\002\032\005\210\250\303\001\001B\014Z\006"
+    "battle\230\324a\036b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fbattle_2fplayer_5fbattle_2eproto_deps[4] = {
@@ -6943,7 +6969,7 @@ static ::absl::once_flag descriptor_table_proto_2fbattle_2fplayer_5fbattle_2epro
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fbattle_2fplayer_5fbattle_2eproto = {
     false,
     false,
-    8206,
+    8298,
     descriptor_table_protodef_proto_2fbattle_2fplayer_5fbattle_2eproto,
     "proto/battle/player_battle.proto",
     &descriptor_table_proto_2fbattle_2fplayer_5fbattle_2eproto_once,
@@ -7886,7 +7912,7 @@ PROTOBUF_NOINLINE void BattleStateS2C::Clear() {
         reinterpret_cast<char*>(&_impl_.trial_vow_mask_) -
         reinterpret_cast<char*>(&_impl_.season_weekly_affix_id_)) + sizeof(_impl_.trial_vow_mask_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000f0000U)) {
     ::memset(&_impl_.team_a_protected_skill_id_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.skill_clone_rule_) -
         reinterpret_cast<char*>(&_impl_.team_a_protected_skill_id_)) + sizeof(_impl_.skill_clone_rule_));
@@ -8363,7 +8389,7 @@ PROTOBUF_NOINLINE void BattleStateS2C::Clear() {
   }
 
   // .SkillCloneRuleKind skill_clone_rule = 48;
-  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
     if (this_._internal_skill_clone_rule() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteEnumToArray(
@@ -8401,6 +8427,15 @@ PROTOBUF_NOINLINE void BattleStateS2C::Clear() {
         target = stream->WriteUInt32Packed(
             51, this_._internal_team_b_cloned_skill_ids(), byte_size, target);
       }
+    }
+  }
+
+  // uint64 action_window_start_ms = 52;
+  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (this_._internal_action_window_start_ms() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          52, this_._internal_action_window_start_ms(), target);
     }
   }
 
@@ -8764,7 +8799,7 @@ PROTOBUF_NOINLINE void BattleStateS2C::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000f0000U)) {
     // uint32 team_a_protected_skill_id = 44;
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_team_a_protected_skill_id() != 0) {
@@ -8779,8 +8814,15 @@ PROTOBUF_NOINLINE void BattleStateS2C::Clear() {
                                         this_._internal_team_b_protected_skill_id());
       }
     }
-    // .SkillCloneRuleKind skill_clone_rule = 48;
+    // uint64 action_window_start_ms = 52;
     if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+      if (this_._internal_action_window_start_ms() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
+                                        this_._internal_action_window_start_ms());
+      }
+    }
+    // .SkillCloneRuleKind skill_clone_rule = 48;
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (this_._internal_skill_clone_rule() != 0) {
         total_size += 2 +
                       ::_pbi::WireFormatLite::EnumSize(this_._internal_skill_clone_rule());
@@ -9060,7 +9102,7 @@ void BattleStateS2C::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000f0000U)) {
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (from._internal_team_a_protected_skill_id() != 0) {
         _this->_impl_.team_a_protected_skill_id_ = from._impl_.team_a_protected_skill_id_;
@@ -9072,6 +9114,11 @@ void BattleStateS2C::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+      if (from._internal_action_window_start_ms() != 0) {
+        _this->_impl_.action_window_start_ms_ = from._impl_.action_window_start_ms_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (from._internal_skill_clone_rule() != 0) {
         _this->_impl_.skill_clone_rule_ = from._impl_.skill_clone_rule_;
       }
@@ -13054,6 +13101,13 @@ SetAutoBattleResponse::SetAutoBattleResponse(
   _impl_.error_message_ = (CheckHasBit(cached_has_bits, 0x00000001U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.error_message_)
                 : nullptr;
+  ::memcpy(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, action_deadline_ms_),
+           reinterpret_cast<const char*>(&from._impl_) +
+               offsetof(Impl_, action_deadline_ms_),
+           offsetof(Impl_, action_window_start_ms_) -
+               offsetof(Impl_, action_deadline_ms_) +
+               sizeof(Impl_::action_window_start_ms_));
 
   // @@protoc_insertion_point(copy_constructor:SetAutoBattleResponse)
 }
@@ -13064,7 +13118,12 @@ PROTOBUF_NDEBUG_INLINE SetAutoBattleResponse::Impl_::Impl_(
 
 inline void SetAutoBattleResponse::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
-  _impl_.error_message_ = {};
+  ::memset(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, error_message_),
+           0,
+           offsetof(Impl_, action_window_start_ms_) -
+               offsetof(Impl_, error_message_) +
+               sizeof(Impl_::action_window_start_ms_));
 }
 SetAutoBattleResponse::~SetAutoBattleResponse() {
   // @@protoc_insertion_point(destructor:SetAutoBattleResponse)
@@ -13119,6 +13178,11 @@ PROTOBUF_NOINLINE void SetAutoBattleResponse::Clear() {
     ABSL_DCHECK(_impl_.error_message_ != nullptr);
     _impl_.error_message_->Clear();
   }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000006U)) {
+    ::memset(&_impl_.action_deadline_ms_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.action_window_start_ms_) -
+        reinterpret_cast<char*>(&_impl_.action_deadline_ms_)) + sizeof(_impl_.action_window_start_ms_));
+  }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -13149,6 +13213,24 @@ PROTOBUF_NOINLINE void SetAutoBattleResponse::Clear() {
         stream);
   }
 
+  // uint64 action_deadline_ms = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (this_._internal_action_deadline_ms() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          2, this_._internal_action_deadline_ms(), target);
+    }
+  }
+
+  // uint64 action_window_start_ms = 3;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (this_._internal_action_window_start_ms() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          3, this_._internal_action_window_start_ms(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -13172,12 +13254,27 @@ PROTOBUF_NOINLINE void SetAutoBattleResponse::Clear() {
   // Prevent compiler warnings about cached_has_bits being unused
   (void)cached_has_bits;
 
-   {
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     // .TipInfoMessage error_message = 1;
-    cached_has_bits = this_._impl_._has_bits_[0];
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       total_size += 1 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.error_message_);
+    }
+    // uint64 action_deadline_ms = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (this_._internal_action_deadline_ms() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_action_deadline_ms());
+      }
+    }
+    // uint64 action_window_start_ms = 3;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (this_._internal_action_window_start_ms() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_action_window_start_ms());
+      }
     }
   }
   return this_.MaybeComputeUnknownFieldsSize(total_size,
@@ -13198,12 +13295,24 @@ void SetAutoBattleResponse::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    ABSL_DCHECK(from._impl_.error_message_ != nullptr);
-    if (_this->_impl_.error_message_ == nullptr) {
-      _this->_impl_.error_message_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.error_message_);
-    } else {
-      _this->_impl_.error_message_->MergeFrom(*from._impl_.error_message_);
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      ABSL_DCHECK(from._impl_.error_message_ != nullptr);
+      if (_this->_impl_.error_message_ == nullptr) {
+        _this->_impl_.error_message_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.error_message_);
+      } else {
+        _this->_impl_.error_message_->MergeFrom(*from._impl_.error_message_);
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (from._internal_action_deadline_ms() != 0) {
+        _this->_impl_.action_deadline_ms_ = from._impl_.action_deadline_ms_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (from._internal_action_window_start_ms() != 0) {
+        _this->_impl_.action_window_start_ms_ = from._impl_.action_window_start_ms_;
+      }
     }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
@@ -13223,7 +13332,12 @@ void SetAutoBattleResponse::InternalSwap(SetAutoBattleResponse* PROTOBUF_RESTRIC
   using ::std::swap;
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  swap(_impl_.error_message_, other->_impl_.error_message_);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(SetAutoBattleResponse, _impl_.action_window_start_ms_)
+      + sizeof(SetAutoBattleResponse::_impl_.action_window_start_ms_)
+      - PROTOBUF_FIELD_OFFSET(SetAutoBattleResponse, _impl_.error_message_)>(
+          reinterpret_cast<char*>(&_impl_.error_message_),
+          reinterpret_cast<char*>(&other->_impl_.error_message_));
 }
 
 ::google::protobuf::Metadata SetAutoBattleResponse::GetMetadata() const {

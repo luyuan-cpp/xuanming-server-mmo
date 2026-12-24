@@ -1869,6 +1869,8 @@ void PlayerBattleSystem::PrepareBattle(const ::PrepareBattleRequest& request, ::
 	{
 		*response.mutable_snapshot()->mutable_tower_context() = std::move(towerCtx);
 	}
+	// 挂机月卡离线托管参战(afk-offline-hosted-battle.md):放不放行只由 match 判,这里按托管状态如实标记,battle 开局即托管出手
+	response.mutable_snapshot()->set_offline_hosted(PlayerLifecycleSystem::OfflineHostedIdentity(player).has_value());
 	if (!effectiveFreePreset && isolateBattleTempState)
 	{
 		IsolateSnapshotFromFieldState(*response.mutable_snapshot());

@@ -1259,8 +1259,14 @@ type BattlePlayerSnapshot struct {
 	FormationSkinId uint32 `protobuf:"varint,35,opt,name=formation_skin_id,json=formationSkinId,proto3" json:"formation_skin_id,omitempty"`
 	// 玩家权威穿戴的擂台/会武入场与胜利演出横幅 ID（CosmeticShowcase.id, slot_kind=2; 0=默认，纯视觉零数值）。
 	EntranceVictorySkinId uint32 `protobuf:"varint,36,opt,name=entrance_victory_skin_id,json=entranceVictorySkinId,proto3" json:"entrance_victory_skin_id,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// true = 挂机月卡离线托管中的真人(docs/design/afk-offline-hosted-battle.md):开局即托管出手(连带灵宠)、算有效参战、照常个人结算。
+	// 由 scene 在 PrepareBattle 按托管状态如实填写;放不放行只由 match 判。与 ai_controlled 不同:重连后可随时取消自动。
+	OfflineHosted bool `protobuf:"varint,37,opt,name=offline_hosted,json=offlineHosted,proto3" json:"offline_hosted,omitempty"`
+	// 中途断线转托管:本场放行离线托管(match 按 afk-offline-hosted-battle.md §4 判)时,match 盖上挂机月卡到期时刻(Unix 毫秒;0 = 不托管)。
+	// battle 在这名参战者战斗直连断开、且此刻未到期时,替他开自动。scene 不填、填了也被 match 覆盖。
+	AfkHostingUntilMs uint64 `protobuf:"varint,38,opt,name=afk_hosting_until_ms,json=afkHostingUntilMs,proto3" json:"afk_hosting_until_ms,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *BattlePlayerSnapshot) Reset() {
@@ -1541,6 +1547,20 @@ func (x *BattlePlayerSnapshot) GetFormationSkinId() uint32 {
 func (x *BattlePlayerSnapshot) GetEntranceVictorySkinId() uint32 {
 	if x != nil {
 		return x.EntranceVictorySkinId
+	}
+	return 0
+}
+
+func (x *BattlePlayerSnapshot) GetOfflineHosted() bool {
+	if x != nil {
+		return x.OfflineHosted
+	}
+	return false
+}
+
+func (x *BattlePlayerSnapshot) GetAfkHostingUntilMs() uint64 {
+	if x != nil {
+		return x.AfkHostingUntilMs
 	}
 	return 0
 }
@@ -6500,7 +6520,7 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\x17_outgoing_heal_snapshot\"K\n" +
 	"\x0fBattleItemEntry\x12\"\n" +
 	"\ritem_table_id\x18\x01 \x01(\rR\vitemTableId\x12\x14\n" +
-	"\x05count\x18\x02 \x01(\x04R\x05count\"\xe5\r\n" +
+	"\x05count\x18\x02 \x01(\x04R\x05count\"\xbd\x0e\n" +
 	"\x14BattlePlayerSnapshot\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x1f\n" +
 	"\vplayer_name\x18\x02 \x01(\tR\n" +
@@ -6542,7 +6562,9 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\x16minor_play_deadline_ms\x18! \x01(\x04R\x13minorPlayDeadlineMs\x12F\n" +
 	"\x12spectate_chat_pref\x18\" \x01(\x0e2\x18.eSpectateChatPreferenceR\x10spectateChatPref\x12*\n" +
 	"\x11formation_skin_id\x18# \x01(\rR\x0fformationSkinId\x127\n" +
-	"\x18entrance_victory_skin_id\x18$ \x01(\rR\x15entranceVictorySkinId\x1a=\n" +
+	"\x18entrance_victory_skin_id\x18$ \x01(\rR\x15entranceVictorySkinId\x12%\n" +
+	"\x0eoffline_hosted\x18% \x01(\bR\rofflineHosted\x12/\n" +
+	"\x14afk_hosting_until_ms\x18& \x01(\x04R\x11afkHostingUntilMs\x1a=\n" +
 	"\x0fSkillRanksEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\rR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\x1aC\n" +

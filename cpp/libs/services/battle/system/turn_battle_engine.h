@@ -268,11 +268,15 @@ public:
         return SplitMix64(seed ^ SplitMix64(static_cast<uint64_t>(roundIdx)) ^ SplitMix64(actorId));
     }
 
-    // 重连补拉的全量状态。action_deadline_ms 引擎不填(引擎无时钟),
+    // 重连补拉的全量状态。action_deadline_ms / action_window_start_ms 引擎不填(引擎无时钟),
     // 由 battle 节点按房间 timer 回填。
     // 注意:这是"全知"版本,含全员冷却与全员战斗类属性(combat)。下发给客户端前必须由节点按收信人裁剪
     // (BattleRoomManager::RedactStateForViewer),否则对手/观众能直接读到别人的冷却与装备概率。
     BattleStateS2C BuildStateSnapshot() const;
+
+    // 按客户端 TurnPlan 1.0x 拍表同构估算本回合攻击演出时长(毫秒;空事件为 0)。
+    // 房间据此把「本回合攻击演出时间」与「下一回合 25s/18s 手动或 3s 自动指令收集时间」拆成前后两段独立时间。
+    static uint64_t EstimateTurnPlaybackMs(const ::TurnResultS2C& result);
 
     // 下发前清洗:把只供引擎判定用、任何客户端都不该看到的字段从一份出站状态里剔掉。
     // 目前只有 BattleActorState.combat(装备带来的必杀 / 连击 / 反击 / 反震 / 抗性概率):

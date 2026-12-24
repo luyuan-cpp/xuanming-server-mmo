@@ -442,6 +442,10 @@ type TeamConf struct {
 	// 直接构造 Config 的测试取到的零值与缺省一致。
 	FillQueueDisabled bool `json:",default=false"`
 
+	// OfflineHostedPvp:挂机月卡离线托管的队员能否跟队进 PVP(docs/design/afk-offline-hosted-battle.md §4)。
+	// 默认 false:离线托管只放行 PVE 组队非首领;后期人少时置 true,开之前先评估排位积分公平。只影响开战预检。
+	OfflineHostedPvp bool `json:",default=false"`
+
 	// Voice:组队实时语音多端签发与撤权配置(docs/design/team-voice-channel.md)。
 	// 首审默认 Enabled=false(fail-closed,TeamView.voice_supported=false),开启后按端分流签发。
 	Voice TeamVoiceConf

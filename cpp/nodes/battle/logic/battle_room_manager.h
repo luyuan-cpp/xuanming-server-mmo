@@ -508,8 +508,9 @@ private:
         TimerTaskComp prepTimer;       // 论剑 V3 战前 15 秒明牌变阵窗口
         TimerTaskComp roundTimer;      // 回合 action_deadline
         TimerTaskComp battleTimer;     // 整场 deadline_ms(强制收尾,防房间泄漏)
-        uint64_t prepDeadlineMs = 0;   // 战前变阵截止(Unix 毫秒，非变阵期为 0)
-        uint64_t actionDeadlineMs = 0; // 当前回合行动截止(Unix 毫秒,GetBattleState 回填)
+        uint64_t prepDeadlineMs = 0;      // 战前变阵截止(Unix 毫秒，非变阵期为 0)
+        uint64_t actionWindowStartMs = 0; // 本回合指令收集起算时刻(Unix 毫秒；now < 本值时仍在上一回合攻击演出阶段)
+        uint64_t actionDeadlineMs = 0;    // 当前回合指令收集截止(Unix 毫秒,GetBattleState 回填)
         uint64_t deadlineMs = 0;       // 整场作废期限(与 battleTimer 同值;补发确认事件时带给 scene)
         bool recordReplay = false;     // CreateBattleRequest.record_replay 冻结标志（变阵期延迟至亮牌后创建录制器）
         uint64_t createdAtMs = 0;      // CreateBattleRequest.created_at_ms 冻结时间戳
@@ -537,6 +538,9 @@ private:
             bool ended = false;
         };
         std::map<uint64_t, MinorPlayLimit> minorPlayLimits;
+        // 中途断线转托管(afk-offline-hosted-battle.md §3):参战者 → 挂机月卡到期时刻(match 盖章,只收本场放行托管的人)。
+        // 建房写入、整场不变;直连断开时未到期就替他开自动(HostDisconnectedPlayer)。
+        std::map<uint64_t, uint64_t> afkHostingUntilMs;
         // 只挂「还没到点的人里最早的直连服务截止时刻」的一次性定时器。回调只捕获 WeakSelf() 与 battleId
         // (AGENTS.md §11.7),随房间析构取消。没有未成年人的房间不挂。
         TimerTaskComp minorPlayDeadlineTimer;
@@ -588,8 +592,13 @@ private:
     void ArmPrepTimer(BattleRoom &room);
     void FinalizeBattlePrep(uint64_t battleId);
 
-    // 装填下一回合行动收集窗口并记录截止时间。
-    void ArmRoundTimer(BattleRoom &room);
+    // 装填下一回合:playbackMs 为刚结算回合的 1.0x 攻击演出时长(开局首回合传 0),
+    // 指令收集窗口(手动 25s/18s 或全自动 3s)从 now + playbackMs 独立起算。
+    void ArmRoundTimer(BattleRoom &room, uint64_t playbackMs = 0);
+    // 回合内自动状态翻转(未立即结算)时重算指令收集窗口:若仍在播攻击动画则保持 actionWindowStartMs 不变。
+    void RearmCommandWindow(BattleRoom &room, uint64_t nowMs);
+    // 挂机月卡的参战者直连断开:本场放行托管且月卡未到期就替他开自动;由此全员就绪时按挂机间隔重装回合 timer(不在断连回调里同步结算)。
+    void HostDisconnectedPlayer(BattleRoom &room, uint64_t playerId);
 
     // 若节点启用了异步 LLM 慢脑导演且房间满足频控条件,则异步发起一次不阻塞回合循环的战术建议。
     void MaybeRequestSlowBrainAdvice(BattleRoom &room);

@@ -120,6 +120,12 @@ message BattlePlayerSnapshot {
   uint32 formation_skin_id = 35;
   // 玩家权威穿戴的擂台/会武入场与胜利演出横幅 ID（CosmeticShowcase.id, slot_kind=2; 0=默认，纯视觉零数值）。
   uint32 entrance_victory_skin_id = 36;
+  // true = 挂机月卡离线托管中的真人(docs/design/afk-offline-hosted-battle.md):开局即托管出手(连带灵宠)、算有效参战、照常个人结算。
+  // 由 scene 在 PrepareBattle 按托管状态如实填写;放不放行只由 match 判。与 ai_controlled 不同:重连后可随时取消自动。
+  bool offline_hosted = 37;
+  // 中途断线转托管:本场放行离线托管(match 按 afk-offline-hosted-battle.md §4 判)时,match 盖上挂机月卡到期时刻(Unix 毫秒;0 = 不托管)。
+  // battle 在这名参战者战斗直连断开、且此刻未到期时,替他开自动。scene 不填、填了也被 match 覆盖。
+  uint64 afk_hosting_until_ms = 38;
 }
 
 // ---- 宝宝战斗快照:与主人同队、独立行动的战斗单位(设计文档 player-pet.md §5)----

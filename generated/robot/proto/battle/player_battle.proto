@@ -95,6 +95,9 @@ message BattleStateS2C {
   repeated uint32 cloned_skill_ids = 49;               // 技能克隆亮牌后最终全员共享核心克隆技能（升序去重，不含保底太虚澄心；观战/重连/回放全可见）
   repeated uint32 team_a_cloned_skill_ids = 50;        // 暗弈共池（子模式2）：A 队暗投胜出的克隆技能（0..2；其他子模式留空）
   repeated uint32 team_b_cloned_skill_ids = 51;        // 暗弈共池（子模式2）：B 队暗投胜出的克隆技能（0..2；其他子模式留空）
+  // 本回合指令收集窗口的正式起算时刻（Unix 毫秒；开局首回合即开局时刻，第 2 回合起为上一回合攻击演出结束时刻；终局与回放为 0）。
+  // 攻击演出期间（now < action_window_start_ms）单独计时、不倒扣指令时间；action_deadline_ms = action_window_start_ms + 指令窗口（手动 25s/18s，全自动 3s）。
+  uint64 action_window_start_ms = 52;
 }
 
 message BattleStartS2C {
@@ -226,6 +229,8 @@ message SetAutoBattleRequest {
 
 message SetAutoBattleResponse {
   TipInfoMessage error_message = 1;
+  uint64 action_deadline_ms = 2;      // 成功时回填房间最新指令收集截止（Unix 毫秒；立即结算终局时为 0）
+  uint64 action_window_start_ms = 3;  // 成功时回填房间本回合指令收集起算时刻（Unix 毫秒）
 }
 
 // PVP 延迟投降 / 投降投票表态(参战者;经直连发到 battle 节点，第 5 回合起开放)。

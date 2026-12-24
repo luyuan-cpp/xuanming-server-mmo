@@ -984,6 +984,31 @@ TEST(TurnBattleEngineTest, SnapshotMarksAutoActorAndExcludesFromPending) {
     EXPECT_EQ(state.pending_actor_ids_size(), 2);
 }
 
+// 挂机月卡离线托管(afk-offline-hosted-battle.md §3):没客户端也开局即托管、算有效参战;重连后可取消。
+TEST(TurnBattleEngineTest, OfflineHostedSnapshotStartsAutoAndCountsAsParticipation) {
+    TurnBattleEngine engine(MakeProvider());
+    auto request = MakeRequest(9026, 3, 1);
+    AddPlayer(request, kPlayerA, 0, 500, 500, 0, 100, 0, 120)->set_offline_hosted(true);
+    AddPlayer(request, kPlayerB, 1, 500, 500, 0, 100, 0, 60);
+    ASSERT_TRUE(engine.Initialize(request));
+
+    auto state = engine.BuildStateSnapshot();
+    const auto* hosted = FindStateActor(state, kPlayerA);
+    ASSERT_NE(hosted, nullptr);
+    EXPECT_TRUE(hosted->is_auto()) << "开局即托管,不等客户端开自动";
+    ASSERT_EQ(state.pending_actor_ids_size(), 1);
+    EXPECT_EQ(state.pending_actor_ids(0), kPlayerB);
+
+    engine.SubmitAction(kPlayerB, MakeAction(BATTLE_ACTION_DEFEND, 0));
+    engine.ResolveCurrentRound();
+    const auto fact = engine.BuildParticipationFact(kPlayerA);
+    EXPECT_TRUE(fact.entered_room());
+    EXPECT_TRUE(fact.explicit_auto_enabled());
+    EXPECT_TRUE(engine.DidPlayerParticipate(kPlayerA)) << "托管参战照常算参战、照常结算";
+
+    ASSERT_EQ(engine.SetActorAuto(kPlayerA, false), kSuccess) << "不是 ai_controlled:重连后可取消";
+}
+
 // ---------------------------------------------------------------------------
 // 二期:队伍人数上限(设计文档 §11 D14)
 // ---------------------------------------------------------------------------
@@ -1125,6 +1150,38 @@ TEST(TurnBattleEngineTest, AutoRoundIntervalScalesWithActedActorCount) {
         const double budgetSeconds = static_cast<double>(AutoRoundIntervalMsFor(actors)) / 1000.0 - 0.3;
         EXPECT_LE(0.9 * static_cast<double>(actors) / budgetSeconds, 6.0) << "actors=" << actors;
     }
+}
+
+// 攻击演出时长估算(问道式两段独立计时):与客户端 TurnPlan 1.0x 拍表同构,同 group 群攻/耗蓝并入一拍,死亡挂起并允许与下一拍重叠。
+TEST(TurnBattleEngineTest, EstimateTurnPlaybackMsMatchesTurnPlanBeats) {
+    TurnResultS2C empty;
+    EXPECT_EQ(TurnBattleEngine::EstimateTurnPlaybackMs(empty), 0u);
+
+    TurnResultS2C turn;
+    auto* atk = turn.add_events();
+    atk->set_event_type(BATTLE_EVENT_ATTACK);
+    atk->set_source_id(kPlayerA);
+    atk->set_target_id(kPlayerB);
+    atk->set_group_id(1);
+    auto* dmg = turn.add_events();
+    dmg->set_event_type(BATTLE_EVENT_DAMAGE);
+    dmg->set_source_id(kPlayerA);
+    dmg->set_target_id(kPlayerB);
+    dmg->set_group_id(1);
+    auto* die = turn.add_events();
+    die->set_event_type(BATTLE_EVENT_DEATH);
+    die->set_target_id(kPlayerB);
+    die->set_group_id(1);
+    auto* skill = turn.add_events();
+    skill->set_event_type(BATTLE_EVENT_SKILL);
+    skill->set_source_id(kPlayerA);
+    skill->set_group_id(2);
+    auto* mana = turn.add_events();
+    mana->set_event_type(BATTLE_EVENT_MANA);
+    mana->set_source_id(kPlayerA);
+    mana->set_group_id(2);
+    // 普攻 900 + 死亡(1200 - 重叠 600 = 600) + 技能(含并入耗蓝) 1450 + 收尾 150 = 3100ms
+    EXPECT_EQ(TurnBattleEngine::EstimateTurnPlaybackMs(turn), uint64_t{3100});
 }
 
 // 每人只数为 0 = 怪物组原样生成,人数不影响只数(数据供给接口的契约另一半)

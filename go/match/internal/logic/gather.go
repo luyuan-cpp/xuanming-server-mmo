@@ -11,6 +11,7 @@ import (
 	"match/internal/authority"
 	"match/internal/discovery"
 	"match/internal/metrics"
+	"match/internal/playercontract"
 	"match/internal/puzzle"
 	"match/internal/svc"
 
@@ -612,7 +613,26 @@ func preparePlayerFencedWithJianghuFee(svcCtx *svc.ServiceContext, playerId, bat
 	}
 	// 无条件按会话记录覆盖:scene 不知道年龄,它填的值(应为 0)不作数;成年人如实写 0。
 	resp.GetSnapshot().MinorPlayDeadlineMs = session.GetMinorPlayDeadlineMs()
+	stampOfflineHosting(svcCtx, resp.GetSnapshot(), matchMode, battleConfigId)
 	return endpoint, resp, nil
+}
+
+// stampOfflineHosting 离线托管只在 match 这一处放行(afk-offline-hosted-battle.md §3/§4):本场不放行就清掉 scene 的
+// offline_hosted(预检后才断线进托管的人不得在 PVP / 首领里托管);放行就盖上挂机月卡到期时刻,
+// battle 在他中途直连断开时据此开自动。月卡读不出来只影响中途托管,不拦开战。
+func stampOfflineHosting(svcCtx *svc.ServiceContext, snapshot *battlepb.BattlePlayerSnapshot, matchMode, battleConfigId uint32) {
+	snapshot.AfkHostingUntilMs = 0
+	if !playercontract.OfflineHostedAllowed(matchpb.MatchMode(matchMode), svcCtx.ActiveCatalog().BossTrialKind(battleConfigId),
+		svcCtx.Config.Team.OfflineHostedPvp) {
+		snapshot.OfflineHosted = false
+		return
+	}
+	until, err := playercontract.AfkPassExpiryMs(context.Background(), svcCtx, snapshot.GetPlayerId())
+	if err != nil {
+		logx.Errorf("[match] Failed to read AFK pass; mid-battle hosting disabled for this battle player=%d: %v", snapshot.GetPlayerId(), err)
+		return
+	}
+	snapshot.AfkHostingUntilMs = until
 }
 
 // prepareBattleRPC 调 scene 节点冻结玩家并抽快照(prepareBattleFn 的生产实现)。

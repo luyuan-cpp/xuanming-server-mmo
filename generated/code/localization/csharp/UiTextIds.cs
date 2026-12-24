@@ -15239,6 +15239,108 @@ namespace MmorpgClient.Localization
         /// <summary>全局同源 共 {0} 招</summary>
         public const uint UI_BATTLE_0541 = 405412u;
 
+        /// <summary>战斗道具</summary>
+        public const uint UI_BATTLE_0542 = 405464u;
+
+        /// <summary>当前行动：{0}</summary>
+        public const uint UI_BATTLE_0543 = 405465u;
+
+        /// <summary>可用道具 {0} 种</summary>
+        public const uint UI_BATTLE_0544 = 405466u;
+
+        /// <summary>适用：友方角色 / 友方灵宠</summary>
+        public const uint UI_BATTLE_0545 = 405467u;
+
+        /// <summary>本场用药：不限次</summary>
+        public const uint UI_BATTLE_0546 = 405468u;
+
+        /// <summary>PVP 本场余次：{0} / {1}</summary>
+        public const uint UI_BATTLE_0547 = 405469u;
+
+        /// <summary>回血</summary>
+        public const uint UI_BATTLE_0548 = 405470u;
+
+        /// <summary>回蓝</summary>
+        public const uint UI_BATTLE_0549 = 405471u;
+
+        /// <summary>双补</summary>
+        public const uint UI_BATTLE_0550 = 405472u;
+
+        /// <summary>仅展示本场可用道具 · 战中消耗于战后结算，未用原样留存</summary>
+        public const uint UI_BATTLE_0551 = 405473u;
+
+        /// <summary>回血丹药</summary>
+        public const uint UI_BATTLE_0552 = 405474u;
+
+        /// <summary>回蓝丹药</summary>
+        public const uint UI_BATTLE_0553 = 405475u;
+
+        /// <summary>双补丹药</summary>
+        public const uint UI_BATTLE_0554 = 405476u;
+
+        /// <summary>恢复气血 +{0}</summary>
+        public const uint UI_BATTLE_0555 = 405477u;
+
+        /// <summary>恢复法力 +{0}</summary>
+        public const uint UI_BATTLE_0556 = 405478u;
+
+        /// <summary>剩余 {0}</summary>
+        public const uint UI_BATTLE_0557 = 405479u;
+
+        /// <summary>对象：友方角色 / 友方灵宠</summary>
+        public const uint UI_BATTLE_0558 = 405480u;
+
+        /// <summary>选择友方目标</summary>
+        public const uint UI_BATTLE_0559 = 405481u;
+
+        /// <summary>角色 / 灵宠皆可用</summary>
+        public const uint UI_BATTLE_0560 = 405482u;
+
+        /// <summary>队友</summary>
+        public const uint UI_BATTLE_0561 = 405483u;
+
+        /// <summary>战场点选</summary>
+        public const uint UI_BATTLE_0562 = 405484u;
+
+        /// <summary>确认使用</summary>
+        public const uint UI_BATTLE_0563 = 405485u;
+
+        /// <summary>当前行囊暂无战斗可用道具 战前可于药铺或市集备好丹药</summary>
+        public const uint UI_BATTLE_0564 = 405486u;
+
+        /// <summary>未选中道具</summary>
+        public const uint UI_BATTLE_0565 = 405487u;
+
+        /// <summary>选定道具后可对友方角色或灵宠使用</summary>
+        public const uint UI_BATTLE_0566 = 405488u;
+
+        /// <summary>当前分类暂无可用道具</summary>
+        public const uint UI_BATTLE_0567 = 405489u;
+
+        /// <summary>请为【{0}】选择友方角色或灵宠</summary>
+        public const uint UI_BATTLE_0568 = 405490u;
+
+        /// <summary>本场活动战斗禁用道具</summary>
+        public const uint UI_BATTLE_0569 = 405491u;
+
+        /// <summary>金疮丹</summary>
+        public const uint UI_BATTLE_0570 = 405492u;
+
+        /// <summary>凝气露</summary>
+        public const uint UI_BATTLE_0571 = 405493u;
+
+        /// <summary>培元丹</summary>
+        public const uint UI_BATTLE_0572 = 405494u;
+
+        /// <summary>道门常备疗伤灵丹，临阵服之立补气血。</summary>
+        public const uint UI_BATTLE_0573 = 405495u;
+
+        /// <summary>清灵聚气之露，临阵服之立复法力。</summary>
+        public const uint UI_BATTLE_0574 = 405496u;
+
+        /// <summary>调和阴阳之灵丹，临阵服之兼补气血与法力。</summary>
+        public const uint UI_BATTLE_0575 = 405497u;
+
 
         // ── Ui_CoreLoop ──
 

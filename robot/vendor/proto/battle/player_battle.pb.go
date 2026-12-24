@@ -396,8 +396,11 @@ type BattleStateS2C struct {
 	ClonedSkillIds               []uint32                     `protobuf:"varint,49,rep,packed,name=cloned_skill_ids,json=clonedSkillIds,proto3" json:"cloned_skill_ids,omitempty"`                                        // 技能克隆亮牌后最终全员共享核心克隆技能（升序去重，不含保底太虚澄心；观战/重连/回放全可见）
 	TeamAClonedSkillIds          []uint32                     `protobuf:"varint,50,rep,packed,name=team_a_cloned_skill_ids,json=teamAClonedSkillIds,proto3" json:"team_a_cloned_skill_ids,omitempty"`                     // 暗弈共池（子模式2）：A 队暗投胜出的克隆技能（0..2；其他子模式留空）
 	TeamBClonedSkillIds          []uint32                     `protobuf:"varint,51,rep,packed,name=team_b_cloned_skill_ids,json=teamBClonedSkillIds,proto3" json:"team_b_cloned_skill_ids,omitempty"`                     // 暗弈共池（子模式2）：B 队暗投胜出的克隆技能（0..2；其他子模式留空）
-	unknownFields                protoimpl.UnknownFields
-	sizeCache                    protoimpl.SizeCache
+	// 本回合指令收集窗口的正式起算时刻（Unix 毫秒；开局首回合即开局时刻，第 2 回合起为上一回合攻击演出结束时刻；终局与回放为 0）。
+	// 攻击演出期间（now < action_window_start_ms）单独计时、不倒扣指令时间；action_deadline_ms = action_window_start_ms + 指令窗口（手动 25s/18s，全自动 3s）。
+	ActionWindowStartMs uint64 `protobuf:"varint,52,opt,name=action_window_start_ms,json=actionWindowStartMs,proto3" json:"action_window_start_ms,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *BattleStateS2C) Reset() {
@@ -785,6 +788,13 @@ func (x *BattleStateS2C) GetTeamBClonedSkillIds() []uint32 {
 		return x.TeamBClonedSkillIds
 	}
 	return nil
+}
+
+func (x *BattleStateS2C) GetActionWindowStartMs() uint64 {
+	if x != nil {
+		return x.ActionWindowStartMs
+	}
+	return 0
 }
 
 type BattleStartS2C struct {
@@ -1746,10 +1756,12 @@ func (x *SetAutoBattleRequest) GetEnabled() bool {
 }
 
 type SetAutoBattleResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ErrorMessage  *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	ErrorMessage        *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	ActionDeadlineMs    uint64                 `protobuf:"varint,2,opt,name=action_deadline_ms,json=actionDeadlineMs,proto3" json:"action_deadline_ms,omitempty"`            // 成功时回填房间最新指令收集截止（Unix 毫秒；立即结算终局时为 0）
+	ActionWindowStartMs uint64                 `protobuf:"varint,3,opt,name=action_window_start_ms,json=actionWindowStartMs,proto3" json:"action_window_start_ms,omitempty"` // 成功时回填房间本回合指令收集起算时刻（Unix 毫秒）
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *SetAutoBattleResponse) Reset() {
@@ -1787,6 +1799,20 @@ func (x *SetAutoBattleResponse) GetErrorMessage() *base.TipInfoMessage {
 		return x.ErrorMessage
 	}
 	return nil
+}
+
+func (x *SetAutoBattleResponse) GetActionDeadlineMs() uint64 {
+	if x != nil {
+		return x.ActionDeadlineMs
+	}
+	return 0
+}
+
+func (x *SetAutoBattleResponse) GetActionWindowStartMs() uint64 {
+	if x != nil {
+		return x.ActionWindowStartMs
+	}
+	return 0
 }
 
 // PVP 延迟投降 / 投降投票表态(参战者;经直连发到 battle 节点，第 5 回合起开放)。
@@ -3006,7 +3032,7 @@ const file_proto_battle_player_battle_proto_rawDesc = "" +
 	"\x05label\x18\x06 \x01(\tR\x05label\x12'\n" +
 	"\x0ftelegraph_round\x18\a \x01(\rR\x0etelegraphRound\x12#\n" +
 	"\rstate_version\x18\b \x01(\x04R\fstateVersion\x12(\n" +
-	"\x10target_actor_ids\x18\t \x03(\x04R\x0etargetActorIds\"\xf2\x14\n" +
+	"\x10target_actor_ids\x18\t \x03(\x04R\x0etargetActorIds\"\xa7\x15\n" +
 	"\x0eBattleStateS2C\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x1f\n" +
 	"\vround_index\x18\x02 \x01(\rR\n" +
@@ -3067,7 +3093,8 @@ const file_proto_battle_player_battle_proto_rawDesc = "" +
 	"\x10skill_clone_rule\x180 \x01(\x0e2\x13.SkillCloneRuleKindR\x0eskillCloneRule\x12(\n" +
 	"\x10cloned_skill_ids\x181 \x03(\rR\x0eclonedSkillIds\x124\n" +
 	"\x17team_a_cloned_skill_ids\x182 \x03(\rR\x13teamAClonedSkillIds\x124\n" +
-	"\x17team_b_cloned_skill_ids\x183 \x03(\rR\x13teamBClonedSkillIds\"T\n" +
+	"\x17team_b_cloned_skill_ids\x183 \x03(\rR\x13teamBClonedSkillIds\x123\n" +
+	"\x16action_window_start_ms\x184 \x01(\x04R\x13actionWindowStartMs\"T\n" +
 	"\x0eBattleStartS2C\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12%\n" +
 	"\x05state\x18\x02 \x01(\v2\x0f.BattleStateS2CR\x05state\"\x89\x02\n" +
@@ -3150,9 +3177,11 @@ const file_proto_battle_player_battle_proto_rawDesc = "" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\"M\n" +
 	"\x14SetAutoBattleRequest\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x18\n" +
-	"\aenabled\x18\x02 \x01(\bR\aenabled\"M\n" +
+	"\aenabled\x18\x02 \x01(\bR\aenabled\"\xb0\x01\n" +
 	"\x15SetAutoBattleResponse\x124\n" +
-	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\"K\n" +
+	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12,\n" +
+	"\x12action_deadline_ms\x18\x02 \x01(\x04R\x10actionDeadlineMs\x123\n" +
+	"\x16action_window_start_ms\x18\x03 \x01(\x04R\x13actionWindowStartMs\"K\n" +
 	"\x16SurrenderBattleRequest\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x14\n" +
 	"\x05agree\x18\x02 \x01(\bR\x05agree\"\x89\x01\n" +

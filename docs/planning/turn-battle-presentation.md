@@ -117,18 +117,19 @@ BattleScreen(已有):改为只负责命令环/回合计时/目标选择;单位�
   - 实机:`DevAutoPilot -shotDir`(开局/每回合/终局 + 0.3s 定时)+ `tools/run_crosszone_pair.ps1 -ShotDir`,真实跨区 1v1 对局 163 帧/侧,
     22 套角色精灵按 actor_id 稳定选图生效(与右上头像同哈希)。
   - 已知余项(minor):cast 脚底光晕贴画布底边被硬切;源立绘裁在 850 框内;怪物命中帧 index 4 vs 客户端默认 HitFrame 3;命令环右下安全边距;角色卡等级文字被裁。
-## 6.1 行动窗口 vs 演出时长(跨端契约,2026-09-03 定)
+## 6.1 行动窗口 vs 演出时长(跨端契约,2026-12-24 负责人修订为问道式两段独立计时)
 
-服务端 `BattleRoomManager::ArmRoundTimer` 的行动收集窗口 = `kRoundDurationMs`(手动局)或 `kAutoRoundIntervalMs = 2000ms` 起(全员自动,D13;2026-10-10 起出手单位超过 8 个时按每单位 250ms 放宽,见 pve-team-size-matching.md §2.2),
-`action_deadline_ms` 随 `BattleStartS2C` / `TurnResultS2C` 下发。**这个窗口不含客户端演出时长** —— 一回合多目标群攻的演出可能 4~6s,
-远超自动局 2s 的节奏。
+每回合严格拆为前后两段独立时间,攻击演出绝不偷吃下一回合的 25 秒指令收集时间:
 
-**契约(客户端负责压缩,服务端不改;2026-10-10 补:服务端只按出手单位数放宽全自动间隔,压缩与跳过的判定仍在客户端)**:
-- 客户端按 `PlaybackBudget` 计算预算 `budget = action_deadline_ms − now − 输入余量`(手动 2.5s / 自动·观战 0.3s),
-  取 `speed = clamp(plan.TotalSeconds / budget, 基础倍率(自动 1.5), 6x)`;`budget < 0.6s` 或 6x 仍塞不下 → 直接 `Skip()` 跳到终态。
-- `action_deadline_ms == 0`(无窗口)或 `State.Outcome` 已终局时,完整播放不压缩(末回合与结算要看清)。
-- 因此**服务端可以放心按固定窗口推进**,客户端永远不会因为演出没播完而错过提交;代价是高倍率下动作观感被压缩。
-- 若将来要让演出"播得完整",服务端可考虑 `windowMs += f(events.size())`,属产品节奏决策,不在本轮范围。
+1. **攻击演出阶段 `[now, action_window_start_ms)`**:
+   - 服务端 `ResolveRound` 按与客户端 `TurnPlan` 1.0x 拍表同构的 `TurnBattleEngine::EstimateTurnPlaybackMs` 算出本回合攻击演出时长 `playbackMs`,令下一回合指令起算时刻 `action_window_start_ms = now + playbackMs`(开局第 1 回合无上一回合演出,`playbackMs = 0`)。
+   - 客户端在攻击演出期间全程按 **1.0 倍正常速度**完整播放(手动与自动同速,组队画面完全同步,不强压 6 倍速、不跳过动画;仅后台挂起导致整回合连同指令窗口均已过期时才追帧跳过),顶部隐藏指令倒计时环。
+   - 攻击演出期间点击「自动 / 取消自动」立即切换状态并更新下一阶段窗口,但**绝不提前结算掐断当前攻击动画**。
+2. **指令收集阶段 `[action_window_start_ms, action_deadline_ms)`**:
+   - 攻击演出结束后才正式起算指令倒计时:`action_deadline_ms = action_window_start_ms + commandWindowMs`。
+   - 有人需手动出招时 `commandWindowMs = 25000ms`(首领试炼 `18000ms`),保证每次播完动画后玩家都有完整的 25 秒 / 18 秒操作时间;
+   - 全员自动时 `commandWindowMs = kAutoCommandWindowMs = 3000ms`(问道式 3→2→1 自动倒计时缓冲,看清血量后仍可点取消自动切回完整 25 秒手动窗口,不取消则 3 秒到点自动出招)。
+   - `SetAutoBattleResponse` 直接回填最新的 `action_window_start_ms` 与 `action_deadline_ms`,客户端零额外往返即时刷新顶部计时环。
 ## 7. 与二期并行线的关系
 
 - 服务端 §2 的 proto 增量在 `phase2-cpp-scene-battle` 线完成后再改(避免与其同时改 battle 引擎/regen)。

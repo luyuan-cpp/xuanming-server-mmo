@@ -8,6 +8,7 @@ import (
 	"match/internal/authority"
 	"match/internal/catalog"
 	"match/internal/constants"
+	"match/internal/playercontract"
 
 	matchpb "proto/match"
 	teampb "proto/team"
@@ -104,7 +105,9 @@ func (s *Service) StartTeamMatch(ctx context.Context, caller uint64, in *teampb.
 				return s.matchReject(ctx, caller, ErrRankedPresetInvalid, 0, &snap)
 			}
 		}
-		code, culprit := s.preflightMatch(ctx, roster)
+		allowHosted := playercontract.OfflineHostedAllowed(mode, s.svcCtx.ActiveCatalog().BossTrialKind(in.BattleConfigId),
+			s.svcCtx.Config.Team.OfflineHostedPvp)
+		code, culprit := s.preflightMatch(ctx, roster, caller, allowHosted)
 		if code != 0 {
 			return s.matchReject(ctx, caller, code, culprit, &snap)
 		}

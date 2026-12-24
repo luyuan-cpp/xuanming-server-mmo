@@ -10,6 +10,7 @@ import (
 	"match/internal/authority"
 	"match/internal/metrics"
 	"match/internal/pkg/ctxkeys"
+	"match/internal/playercontract"
 	"match/internal/svc"
 	battlepb "proto/battle"
 	pb "proto/match"
@@ -86,8 +87,10 @@ func (l *StartActivityBattleLogic) startGlobalActivity(in *pb.StartActivityBattl
 		}
 		return &pb.StartActivityBattleResponse{BattleId: old.BattleId, FormationState: old.State, AdmittedAtMs: old.CreatedMs}, nil
 	}
-	for _, pid := range in.MemberPlayerIds {
-		reject := l.precheckMember(pid)
+	allowHosted := playercontract.OfflineHostedAllowed(pb.MatchMode_MATCH_MODE_PVE_TEAM,
+		l.svcCtx.ActiveCatalog().BossTrialKind(in.BattleConfigId), l.svcCtx.Config.Team.OfflineHostedPvp)
+	for i, pid := range in.MemberPlayerIds {
+		reject := l.precheckMember(pid, allowHosted && i > 0) // 发起人(名单首位)必须在线
 		if reject != pb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_NONE {
 			return l.reject(kind, reject, pid), nil
 		}
@@ -134,7 +137,7 @@ func (l *StartActivityBattleLogic) startFestivalBeastActivity(in *pb.StartActivi
 		}
 		return &pb.StartActivityBattleResponse{BattleId: old.BattleId, FormationState: old.State, AdmittedAtMs: old.CreatedMs}, nil
 	}
-	if reject := l.precheckMember(in.MemberPlayerIds[0]); reject != pb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_NONE {
+	if reject := l.precheckMember(in.MemberPlayerIds[0], false); reject != pb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_NONE {
 		return l.reject(kind, reject, in.MemberPlayerIds[0]), nil
 	}
 	f, e := reserveGlobalDirect(l.ctx, l.svcCtx, key, payload, pb.MatchMode_MATCH_MODE_PVE_SOLO, in.BattleConfigId, in.MemberPlayerIds, directOptions{activityContext: in.ActivityContext})

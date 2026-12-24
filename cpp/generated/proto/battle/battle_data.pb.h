@@ -14735,9 +14735,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePlayerSnapshot final : public
     kGenderFieldNumber = 19,
     kPetCaptureSlotsFieldNumber = 22,
     kActiveSeasonIdFieldNumber = 24,
-    kAiControlledFieldNumber = 25,
     kFormationIdFieldNumber = 28,
     kSeasonWeeklyAffixIdFieldNumber = 30,
+    kAiControlledFieldNumber = 25,
+    kOfflineHostedFieldNumber = 37,
     kSkillRanksFieldNumber = 21,
     kEquippedSkillVfxFieldNumber = 31,
     kMinorPlayDeadlineMsFieldNumber = 33,
@@ -14745,6 +14746,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePlayerSnapshot final : public
     kSpectateChatPrefFieldNumber = 34,
     kFormationSkinIdFieldNumber = 35,
     kEntranceVictorySkinIdFieldNumber = 36,
+    kAfkHostingUntilMsFieldNumber = 38,
   };
   // repeated uint32 skill_table_ids = 7;
   [[nodiscard]] int skill_table_ids_size()
@@ -15116,16 +15118,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePlayerSnapshot final : public
   void _internal_set_active_season_id(::uint32_t value);
 
   public:
-  // bool ai_controlled = 25;
-  void clear_ai_controlled() ;
-  [[nodiscard]] bool ai_controlled() const;
-  void set_ai_controlled(bool value);
-
-  private:
-  bool _internal_ai_controlled() const;
-  void _internal_set_ai_controlled(bool value);
-
-  public:
   // uint32 formation_id = 28;
   void clear_formation_id() ;
   [[nodiscard]] ::uint32_t formation_id() const;
@@ -15144,6 +15136,26 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePlayerSnapshot final : public
   private:
   ::uint32_t _internal_season_weekly_affix_id() const;
   void _internal_set_season_weekly_affix_id(::uint32_t value);
+
+  public:
+  // bool ai_controlled = 25;
+  void clear_ai_controlled() ;
+  [[nodiscard]] bool ai_controlled() const;
+  void set_ai_controlled(bool value);
+
+  private:
+  bool _internal_ai_controlled() const;
+  void _internal_set_ai_controlled(bool value);
+
+  public:
+  // bool offline_hosted = 37;
+  void clear_offline_hosted() ;
+  [[nodiscard]] bool offline_hosted() const;
+  void set_offline_hosted(bool value);
+
+  private:
+  bool _internal_offline_hosted() const;
+  void _internal_set_offline_hosted(bool value);
 
   public:
   // map<uint32, uint32> skill_ranks = 21;
@@ -15228,11 +15240,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePlayerSnapshot final : public
   void _internal_set_entrance_victory_skin_id(::uint32_t value);
 
   public:
+  // uint64 afk_hosting_until_ms = 38;
+  void clear_afk_hosting_until_ms() ;
+  [[nodiscard]] ::uint64_t afk_hosting_until_ms() const;
+  void set_afk_hosting_until_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_afk_hosting_until_ms() const;
+  void _internal_set_afk_hosting_until_ms(::uint64_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:BattlePlayerSnapshot)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 36,
+      ::google::protobuf::internal::TcParseTable<5, 38,
                           12, 102,
                           7>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -15288,9 +15310,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePlayerSnapshot final : public
     ::uint32_t gender_;
     ::uint32_t pet_capture_slots_;
     ::uint32_t active_season_id_;
-    bool ai_controlled_;
     ::uint32_t formation_id_;
     ::uint32_t season_weekly_affix_id_;
+    bool ai_controlled_;
+    bool offline_hosted_;
     ::google::protobuf::internal::MapField<BattlePlayerSnapshot_SkillRanksEntry_DoNotUse, ::uint32_t, ::uint32_t> skill_ranks_;
     ::google::protobuf::internal::MapField<BattlePlayerSnapshot_EquippedSkillVfxEntry_DoNotUse, ::uint32_t, ::uint32_t> equipped_skill_vfx_;
     ::uint64_t minor_play_deadline_ms_;
@@ -15298,6 +15321,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePlayerSnapshot final : public
     int spectate_chat_pref_;
     ::uint32_t formation_skin_id_;
     ::uint32_t entrance_victory_skin_id_;
+    ::uint64_t afk_hosting_until_ms_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -17966,7 +17990,7 @@ inline int BattlePlayerSnapshot::skill_ranks_size() const {
 inline void BattlePlayerSnapshot::clear_skill_ranks() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.skill_ranks_.Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x20000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x40000000U);
 }
 inline const ::google::protobuf::Map<::uint32_t, ::uint32_t>& BattlePlayerSnapshot::_internal_skill_ranks() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
@@ -17982,7 +18006,7 @@ inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL BattleP
 }
 inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL BattlePlayerSnapshot::mutable_skill_ranks()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x20000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x40000000U);
   // @@protoc_insertion_point(field_mutable_map:BattlePlayerSnapshot.skill_ranks)
   return _internal_mutable_skill_ranks();
 }
@@ -18132,7 +18156,7 @@ inline void BattlePlayerSnapshot::_internal_set_active_season_id(::uint32_t valu
 inline void BattlePlayerSnapshot::clear_ai_controlled() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ai_controlled_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x04000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x10000000U);
 }
 inline bool BattlePlayerSnapshot::ai_controlled() const {
   // @@protoc_insertion_point(field_get:BattlePlayerSnapshot.ai_controlled)
@@ -18140,7 +18164,7 @@ inline bool BattlePlayerSnapshot::ai_controlled() const {
 }
 inline void BattlePlayerSnapshot::set_ai_controlled(bool value) {
   _internal_set_ai_controlled(value);
-  SetHasBit(_impl_._has_bits_[0], 0x04000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x10000000U);
   // @@protoc_insertion_point(field_set:BattlePlayerSnapshot.ai_controlled)
 }
 inline bool BattlePlayerSnapshot::_internal_ai_controlled() const {
@@ -18261,7 +18285,7 @@ BattlePlayerSnapshot::_internal_mutable_available_season_seals() {
 inline void BattlePlayerSnapshot::clear_formation_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.formation_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x08000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x04000000U);
 }
 inline ::uint32_t BattlePlayerSnapshot::formation_id() const {
   // @@protoc_insertion_point(field_get:BattlePlayerSnapshot.formation_id)
@@ -18269,7 +18293,7 @@ inline ::uint32_t BattlePlayerSnapshot::formation_id() const {
 }
 inline void BattlePlayerSnapshot::set_formation_id(::uint32_t value) {
   _internal_set_formation_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x08000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x04000000U);
   // @@protoc_insertion_point(field_set:BattlePlayerSnapshot.formation_id)
 }
 inline ::uint32_t BattlePlayerSnapshot::_internal_formation_id() const {
@@ -18383,7 +18407,7 @@ inline void BattlePlayerSnapshot::set_allocated_tower_context(::WuxingTowerBattl
 inline void BattlePlayerSnapshot::clear_season_weekly_affix_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.season_weekly_affix_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x10000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x08000000U);
 }
 inline ::uint32_t BattlePlayerSnapshot::season_weekly_affix_id() const {
   // @@protoc_insertion_point(field_get:BattlePlayerSnapshot.season_weekly_affix_id)
@@ -18391,7 +18415,7 @@ inline ::uint32_t BattlePlayerSnapshot::season_weekly_affix_id() const {
 }
 inline void BattlePlayerSnapshot::set_season_weekly_affix_id(::uint32_t value) {
   _internal_set_season_weekly_affix_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x10000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x08000000U);
   // @@protoc_insertion_point(field_set:BattlePlayerSnapshot.season_weekly_affix_id)
 }
 inline ::uint32_t BattlePlayerSnapshot::_internal_season_weekly_affix_id() const {
@@ -18413,7 +18437,7 @@ inline int BattlePlayerSnapshot::equipped_skill_vfx_size() const {
 inline void BattlePlayerSnapshot::clear_equipped_skill_vfx() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.equipped_skill_vfx_.Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x40000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x80000000U);
 }
 inline const ::google::protobuf::Map<::uint32_t, ::uint32_t>& BattlePlayerSnapshot::_internal_equipped_skill_vfx() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
@@ -18429,7 +18453,7 @@ inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL BattleP
 }
 inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL BattlePlayerSnapshot::mutable_equipped_skill_vfx()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x40000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x80000000U);
   // @@protoc_insertion_point(field_mutable_map:BattlePlayerSnapshot.equipped_skill_vfx)
   return _internal_mutable_equipped_skill_vfx();
 }
@@ -18438,7 +18462,7 @@ inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL BattleP
 inline void BattlePlayerSnapshot::clear_is_team_captain() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.is_team_captain_ = false;
-  ClearHasBit(_impl_._has_bits_[1], 0x00000001U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000002U);
 }
 inline bool BattlePlayerSnapshot::is_team_captain() const {
   // @@protoc_insertion_point(field_get:BattlePlayerSnapshot.is_team_captain)
@@ -18446,7 +18470,7 @@ inline bool BattlePlayerSnapshot::is_team_captain() const {
 }
 inline void BattlePlayerSnapshot::set_is_team_captain(bool value) {
   _internal_set_is_team_captain(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000001U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000002U);
   // @@protoc_insertion_point(field_set:BattlePlayerSnapshot.is_team_captain)
 }
 inline bool BattlePlayerSnapshot::_internal_is_team_captain() const {
@@ -18462,7 +18486,7 @@ inline void BattlePlayerSnapshot::_internal_set_is_team_captain(bool value) {
 inline void BattlePlayerSnapshot::clear_minor_play_deadline_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.minor_play_deadline_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x80000000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000001U);
 }
 inline ::uint64_t BattlePlayerSnapshot::minor_play_deadline_ms() const {
   // @@protoc_insertion_point(field_get:BattlePlayerSnapshot.minor_play_deadline_ms)
@@ -18470,7 +18494,7 @@ inline ::uint64_t BattlePlayerSnapshot::minor_play_deadline_ms() const {
 }
 inline void BattlePlayerSnapshot::set_minor_play_deadline_ms(::uint64_t value) {
   _internal_set_minor_play_deadline_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x80000000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000001U);
   // @@protoc_insertion_point(field_set:BattlePlayerSnapshot.minor_play_deadline_ms)
 }
 inline ::uint64_t BattlePlayerSnapshot::_internal_minor_play_deadline_ms() const {
@@ -18486,7 +18510,7 @@ inline void BattlePlayerSnapshot::_internal_set_minor_play_deadline_ms(::uint64_
 inline void BattlePlayerSnapshot::clear_spectate_chat_pref() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.spectate_chat_pref_ = 0;
-  ClearHasBit(_impl_._has_bits_[1], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000004U);
 }
 inline ::eSpectateChatPreference BattlePlayerSnapshot::spectate_chat_pref() const {
   // @@protoc_insertion_point(field_get:BattlePlayerSnapshot.spectate_chat_pref)
@@ -18494,7 +18518,7 @@ inline ::eSpectateChatPreference BattlePlayerSnapshot::spectate_chat_pref() cons
 }
 inline void BattlePlayerSnapshot::set_spectate_chat_pref(::eSpectateChatPreference value) {
   _internal_set_spectate_chat_pref(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000004U);
   // @@protoc_insertion_point(field_set:BattlePlayerSnapshot.spectate_chat_pref)
 }
 inline ::eSpectateChatPreference BattlePlayerSnapshot::_internal_spectate_chat_pref() const {
@@ -18510,7 +18534,7 @@ inline void BattlePlayerSnapshot::_internal_set_spectate_chat_pref(::eSpectateCh
 inline void BattlePlayerSnapshot::clear_formation_skin_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.formation_skin_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000008U);
 }
 inline ::uint32_t BattlePlayerSnapshot::formation_skin_id() const {
   // @@protoc_insertion_point(field_get:BattlePlayerSnapshot.formation_skin_id)
@@ -18518,7 +18542,7 @@ inline ::uint32_t BattlePlayerSnapshot::formation_skin_id() const {
 }
 inline void BattlePlayerSnapshot::set_formation_skin_id(::uint32_t value) {
   _internal_set_formation_skin_id(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000008U);
   // @@protoc_insertion_point(field_set:BattlePlayerSnapshot.formation_skin_id)
 }
 inline ::uint32_t BattlePlayerSnapshot::_internal_formation_skin_id() const {
@@ -18534,7 +18558,7 @@ inline void BattlePlayerSnapshot::_internal_set_formation_skin_id(::uint32_t val
 inline void BattlePlayerSnapshot::clear_entrance_victory_skin_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.entrance_victory_skin_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000010U);
 }
 inline ::uint32_t BattlePlayerSnapshot::entrance_victory_skin_id() const {
   // @@protoc_insertion_point(field_get:BattlePlayerSnapshot.entrance_victory_skin_id)
@@ -18542,7 +18566,7 @@ inline ::uint32_t BattlePlayerSnapshot::entrance_victory_skin_id() const {
 }
 inline void BattlePlayerSnapshot::set_entrance_victory_skin_id(::uint32_t value) {
   _internal_set_entrance_victory_skin_id(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000010U);
   // @@protoc_insertion_point(field_set:BattlePlayerSnapshot.entrance_victory_skin_id)
 }
 inline ::uint32_t BattlePlayerSnapshot::_internal_entrance_victory_skin_id() const {
@@ -18552,6 +18576,54 @@ inline ::uint32_t BattlePlayerSnapshot::_internal_entrance_victory_skin_id() con
 inline void BattlePlayerSnapshot::_internal_set_entrance_victory_skin_id(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.entrance_victory_skin_id_ = value;
+}
+
+// bool offline_hosted = 37;
+inline void BattlePlayerSnapshot::clear_offline_hosted() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.offline_hosted_ = false;
+  ClearHasBit(_impl_._has_bits_[0], 0x20000000U);
+}
+inline bool BattlePlayerSnapshot::offline_hosted() const {
+  // @@protoc_insertion_point(field_get:BattlePlayerSnapshot.offline_hosted)
+  return _internal_offline_hosted();
+}
+inline void BattlePlayerSnapshot::set_offline_hosted(bool value) {
+  _internal_set_offline_hosted(value);
+  SetHasBit(_impl_._has_bits_[0], 0x20000000U);
+  // @@protoc_insertion_point(field_set:BattlePlayerSnapshot.offline_hosted)
+}
+inline bool BattlePlayerSnapshot::_internal_offline_hosted() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.offline_hosted_;
+}
+inline void BattlePlayerSnapshot::_internal_set_offline_hosted(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.offline_hosted_ = value;
+}
+
+// uint64 afk_hosting_until_ms = 38;
+inline void BattlePlayerSnapshot::clear_afk_hosting_until_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.afk_hosting_until_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[1], 0x00000020U);
+}
+inline ::uint64_t BattlePlayerSnapshot::afk_hosting_until_ms() const {
+  // @@protoc_insertion_point(field_get:BattlePlayerSnapshot.afk_hosting_until_ms)
+  return _internal_afk_hosting_until_ms();
+}
+inline void BattlePlayerSnapshot::set_afk_hosting_until_ms(::uint64_t value) {
+  _internal_set_afk_hosting_until_ms(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00000020U);
+  // @@protoc_insertion_point(field_set:BattlePlayerSnapshot.afk_hosting_until_ms)
+}
+inline ::uint64_t BattlePlayerSnapshot::_internal_afk_hosting_until_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.afk_hosting_until_ms_;
+}
+inline void BattlePlayerSnapshot::_internal_set_afk_hosting_until_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.afk_hosting_until_ms_ = value;
 }
 
 // -------------------------------------------------------------------

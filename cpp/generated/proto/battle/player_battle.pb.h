@@ -5715,6 +5715,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SetAutoBattleResponse final : publi
   // accessors -------------------------------------------------------
   enum : int {
     kErrorMessageFieldNumber = 1,
+    kActionDeadlineMsFieldNumber = 2,
+    kActionWindowStartMsFieldNumber = 3,
   };
   // .TipInfoMessage error_message = 1;
   [[nodiscard]] bool has_error_message()
@@ -5732,11 +5734,31 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SetAutoBattleResponse final : publi
   ::TipInfoMessage* PROTOBUF_NONNULL _internal_mutable_error_message();
 
   public:
+  // uint64 action_deadline_ms = 2;
+  void clear_action_deadline_ms() ;
+  [[nodiscard]] ::uint64_t action_deadline_ms() const;
+  void set_action_deadline_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_action_deadline_ms() const;
+  void _internal_set_action_deadline_ms(::uint64_t value);
+
+  public:
+  // uint64 action_window_start_ms = 3;
+  void clear_action_window_start_ms() ;
+  [[nodiscard]] ::uint64_t action_window_start_ms() const;
+  void set_action_window_start_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_action_window_start_ms() const;
+  void _internal_set_action_window_start_ms(::uint64_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:SetAutoBattleResponse)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<0, 1,
+      ::google::protobuf::internal::TcParseTable<2, 3,
                           1, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -5766,6 +5788,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SetAutoBattleResponse final : publi
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::TipInfoMessage* PROTOBUF_NULLABLE error_message_;
+    ::uint64_t action_deadline_ms_;
+    ::uint64_t action_window_start_ms_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -7084,6 +7108,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleStateS2C final : public ::goo
     kTrialVowMaskFieldNumber = 42,
     kTeamAProtectedSkillIdFieldNumber = 44,
     kTeamBProtectedSkillIdFieldNumber = 45,
+    kActionWindowStartMsFieldNumber = 52,
     kSkillCloneRuleFieldNumber = 48,
   };
   // repeated .BattleActorState actors = 3;
@@ -7768,6 +7793,16 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleStateS2C final : public ::goo
   void _internal_set_team_b_protected_skill_id(::uint32_t value);
 
   public:
+  // uint64 action_window_start_ms = 52;
+  void clear_action_window_start_ms() ;
+  [[nodiscard]] ::uint64_t action_window_start_ms() const;
+  void set_action_window_start_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_action_window_start_ms() const;
+  void _internal_set_action_window_start_ms(::uint64_t value);
+
+  public:
   // .SkillCloneRuleKind skill_clone_rule = 48;
   void clear_skill_clone_rule() ;
   [[nodiscard]] ::SkillCloneRuleKind skill_clone_rule() const;
@@ -7782,7 +7817,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleStateS2C final : public ::goo
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 51,
+      ::google::protobuf::internal::TcParseTable<5, 52,
                           12, 0,
                           9>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -7869,6 +7904,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleStateS2C final : public ::goo
     ::uint32_t trial_vow_mask_;
     ::uint32_t team_a_protected_skill_id_;
     ::uint32_t team_b_protected_skill_id_;
+    ::uint64_t action_window_start_ms_;
     int skill_clone_rule_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -11661,7 +11697,7 @@ inline void BattleStateS2C::_internal_set_spectate_chat_enabled(bool value) {
 inline void BattleStateS2C::clear_skill_clone_rule() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.skill_clone_rule_ = 0;
-  ClearHasBit(_impl_._has_bits_[1], 0x00040000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00080000U);
 }
 inline ::SkillCloneRuleKind BattleStateS2C::skill_clone_rule() const {
   // @@protoc_insertion_point(field_get:BattleStateS2C.skill_clone_rule)
@@ -11669,7 +11705,7 @@ inline ::SkillCloneRuleKind BattleStateS2C::skill_clone_rule() const {
 }
 inline void BattleStateS2C::set_skill_clone_rule(::SkillCloneRuleKind value) {
   _internal_set_skill_clone_rule(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00040000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00080000U);
   // @@protoc_insertion_point(field_set:BattleStateS2C.skill_clone_rule)
 }
 inline ::SkillCloneRuleKind BattleStateS2C::_internal_skill_clone_rule() const {
@@ -11832,6 +11868,30 @@ inline ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL
 BattleStateS2C::_internal_mutable_team_b_cloned_skill_ids() {
   ::google::protobuf::internal::TSanRead(&_impl_);
   return &_impl_.team_b_cloned_skill_ids_;
+}
+
+// uint64 action_window_start_ms = 52;
+inline void BattleStateS2C::clear_action_window_start_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.action_window_start_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[1], 0x00040000U);
+}
+inline ::uint64_t BattleStateS2C::action_window_start_ms() const {
+  // @@protoc_insertion_point(field_get:BattleStateS2C.action_window_start_ms)
+  return _internal_action_window_start_ms();
+}
+inline void BattleStateS2C::set_action_window_start_ms(::uint64_t value) {
+  _internal_set_action_window_start_ms(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00040000U);
+  // @@protoc_insertion_point(field_set:BattleStateS2C.action_window_start_ms)
+}
+inline ::uint64_t BattleStateS2C::_internal_action_window_start_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.action_window_start_ms_;
+}
+inline void BattleStateS2C::_internal_set_action_window_start_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.action_window_start_ms_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -14093,6 +14153,54 @@ inline void SetAutoBattleResponse::set_allocated_error_message(::TipInfoMessage*
 
   _impl_.error_message_ = reinterpret_cast<::TipInfoMessage*>(value);
   // @@protoc_insertion_point(field_set_allocated:SetAutoBattleResponse.error_message)
+}
+
+// uint64 action_deadline_ms = 2;
+inline void SetAutoBattleResponse::clear_action_deadline_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.action_deadline_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline ::uint64_t SetAutoBattleResponse::action_deadline_ms() const {
+  // @@protoc_insertion_point(field_get:SetAutoBattleResponse.action_deadline_ms)
+  return _internal_action_deadline_ms();
+}
+inline void SetAutoBattleResponse::set_action_deadline_ms(::uint64_t value) {
+  _internal_set_action_deadline_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_set:SetAutoBattleResponse.action_deadline_ms)
+}
+inline ::uint64_t SetAutoBattleResponse::_internal_action_deadline_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.action_deadline_ms_;
+}
+inline void SetAutoBattleResponse::_internal_set_action_deadline_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.action_deadline_ms_ = value;
+}
+
+// uint64 action_window_start_ms = 3;
+inline void SetAutoBattleResponse::clear_action_window_start_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.action_window_start_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline ::uint64_t SetAutoBattleResponse::action_window_start_ms() const {
+  // @@protoc_insertion_point(field_get:SetAutoBattleResponse.action_window_start_ms)
+  return _internal_action_window_start_ms();
+}
+inline void SetAutoBattleResponse::set_action_window_start_ms(::uint64_t value) {
+  _internal_set_action_window_start_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  // @@protoc_insertion_point(field_set:SetAutoBattleResponse.action_window_start_ms)
+}
+inline ::uint64_t SetAutoBattleResponse::_internal_action_window_start_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.action_window_start_ms_;
+}
+inline void SetAutoBattleResponse::_internal_set_action_window_start_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.action_window_start_ms_ = value;
 }
 
 // -------------------------------------------------------------------

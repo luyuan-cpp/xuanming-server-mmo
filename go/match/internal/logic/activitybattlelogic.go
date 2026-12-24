@@ -152,15 +152,25 @@ func validateStartActivityBattle(in *matchpb.StartActivityBattleRequest) string 
 // precheckMember 一名成员的只读预检(§6.18.2 第 3 步),返回 NONE 表示通过。
 // 顺序固定:会话 → 战斗锁 → 位置 → 在途票据。战斗已结算的票在这里按需释放(同 JoinQueue),其余在途票拒绝。
 // Redis 或 SQL 故障一律 INTERNAL(fail-closed);放票做不成不算故障,那张票照旧按在途拒绝。提交点仍由 SQL 事务复核占用。
-func (l *StartActivityBattleLogic) precheckMember(pid uint64) matchpb.ActivityBattleReject {
+// allowHosted:放行挂机月卡离线托管的成员(afk-offline-hosted-battle.md §4),调用方只对非发起人的 PVE 非首领传 true。
+func (l *StartActivityBattleLogic) precheckMember(pid uint64, allowHosted bool) matchpb.ActivityBattleReject {
 	session, err := playercontract.LoadSession(l.ctx, l.svcCtx, pid)
 	if err != nil {
 		l.Errorf("[match] Activity battle precheck failed to read session player=%d: %v", pid, err)
 		return matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_INTERNAL
 	}
 	if !playercontract.IsSessionOnline(session) {
-		l.Infof("[match] Activity battle precheck: member offline player=%d", pid)
-		return matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_MEMBER_OFFLINE
+		hosted := false
+		if allowHosted {
+			if hosted, err = playercontract.IsOfflineHosted(l.ctx, l.svcCtx, pid, session); err != nil {
+				l.Errorf("[match] Activity battle precheck failed to read AFK pass player=%d: %v", pid, err)
+				return matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_INTERNAL
+			}
+		}
+		if !hosted {
+			l.Infof("[match] Activity battle precheck: member offline player=%d", pid)
+			return matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_MEMBER_OFFLINE
+		}
 	}
 
 	locked, err := playercontract.IsBattleLocked(l.ctx, l.svcCtx, pid)

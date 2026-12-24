@@ -383,7 +383,8 @@ func (s *Service) recallTeamMembers(ctx context.Context, caller uint64, in *team
 // preflightMatch 逐成员只读预检(§E.1 第 5 步,按 roster 顺序,fail-closed)。
 // 返回 (tip, parameters[0])。顺序固定为会话 → 战斗锁 → 位置 → 票据,与 JoinQueue 同序。
 // 位置只判「人在不在场景」:它的 zone 是物理节点,不是归属,开战原件记的归属在 createLaunch 的路由锁内读。
-func (s *Service) preflightMatch(ctx context.Context, roster []uint64) (uint32, uint64) {
+// allowHosted:这场战斗放行挂机月卡离线托管的队员(afk-offline-hosted-battle.md §4);发起人 caller 自己必须在线。
+func (s *Service) preflightMatch(ctx context.Context, roster []uint64, caller uint64, allowHosted bool) (uint32, uint64) {
 	log := logx.WithContext(ctx)
 	for _, pid := range roster {
 		session, err := playercontract.LoadSession(ctx, s.svcCtx, pid)
@@ -392,7 +393,16 @@ func (s *Service) preflightMatch(ctx context.Context, roster []uint64) (uint32, 
 			return ErrInternal, 0
 		}
 		if !playercontract.IsSessionOnline(session) {
-			return ErrMemberOffline, pid
+			hosted := false
+			if allowHosted && pid != caller {
+				if hosted, err = playercontract.IsOfflineHosted(ctx, s.svcCtx, pid, session); err != nil {
+					log.Errorf("[team] Battle start precheck failed to read AFK pass player=%d: %v", pid, err)
+					return ErrInternal, 0
+				}
+			}
+			if !hosted {
+				return ErrMemberOffline, pid
+			}
 		}
 		locked, err := playercontract.IsBattleLocked(ctx, s.svcCtx, pid)
 		if err != nil {

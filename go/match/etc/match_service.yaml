@@ -189,6 +189,8 @@ RatingToleranceMaxWaitSeconds: 90
 Team:
   AllowCrossZone: false
   FillQueueDisabled: false
+  # 挂机月卡离线托管队员能否跟队进 PVP(docs/design/afk-offline-hosted-battle.md §4)。默认 false:只放行 PVE 组队非首领。
+  OfflineHostedPvp: false
   # 组队实时语音分端签发（docs/design/team-voice-channel.md）：首审与默认构建严格关闭（Enabled: false）。
   # 开启时按目标端配置对应密钥环境变量，密钥绝不写进本文件：
   #   Voice:

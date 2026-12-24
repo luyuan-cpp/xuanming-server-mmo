@@ -6,6 +6,7 @@ package team
 import (
 	"context"
 	"errors"
+	"strconv"
 	"sync"
 	"testing"
 	"time"
@@ -18,6 +19,7 @@ import (
 	plpb "proto/player_locator"
 	smpb "proto/scene_manager"
 	teampb "proto/team"
+	"shared/redisslot"
 
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
@@ -328,7 +330,7 @@ func TestPreflightMatch(t *testing.T) {
 			h.addPlayers(roster...)
 			tc.setup(h)
 
-			code, param := h.service.preflightMatch(context.Background(), roster)
+			code, param := h.service.preflightMatch(context.Background(), roster, 101, false)
 			require.Equal(t, tc.code, code)
 			require.Equal(t, tc.param, param)
 		})
@@ -336,7 +338,52 @@ func TestPreflightMatch(t *testing.T) {
 
 	h := newServiceHarness(t)
 	h.addPlayers(roster...)
-	code, param := h.service.preflightMatch(context.Background(), roster)
+	code, param := h.service.preflightMatch(context.Background(), roster, 101, false)
 	require.Zero(t, code)
 	require.Zero(t, param)
+}
+
+// 挂机月卡离线托管的队员:本场放行且月卡未到期才过;发起人(队长)自己必须在线(afk-offline-hosted-battle.md §4)。
+func TestPreflightMatchOfflineHosted(t *testing.T) {
+	roster := []uint64{101, 102, 103}
+	disconnect := func(h *serviceHarness, pid uint64, passExpiry time.Duration) {
+		raw, err := proto.Marshal(&plpb.PlayerSession{PlayerId: pid, State: plpb.PlayerSessionState_SESSION_STATE_DISCONNECTING})
+		require.NoError(h.t, err)
+		require.NoError(h.t, h.mr.Set(playercontract.SessionKey(pid), string(raw)))
+		if passExpiry != 0 {
+			require.NoError(h.t, h.mr.Set(redisslot.AfkPassKey(pid), strconv.FormatInt(time.Now().Add(passExpiry).Unix(), 10)))
+		}
+	}
+	cases := []struct {
+		name        string
+		pid         uint64
+		passExpiry  time.Duration
+		allowHosted bool
+		code        uint32
+		param       uint64
+	}{
+		{name: "队员托管且本场放行", pid: 102, passExpiry: time.Hour, allowHosted: true},
+		{name: "本场不放行(PVP/首领)", pid: 102, passExpiry: time.Hour, code: ErrMemberOffline, param: 102},
+		{name: "月卡已到期", pid: 102, passExpiry: -time.Minute, allowHosted: true, code: ErrMemberOffline, param: 102},
+		{name: "队长自己托管不算", pid: 101, passExpiry: time.Hour, allowHosted: true, code: ErrMemberOffline, param: 101},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newServiceHarness(t)
+			h.addPlayers(roster...)
+			disconnect(h, tc.pid, tc.passExpiry)
+
+			code, param := h.service.preflightMatch(context.Background(), roster, 101, tc.allowHosted)
+			require.Equal(t, tc.code, code)
+			require.Equal(t, tc.param, param)
+		})
+	}
+}
+
+func TestOfflineHostedAllowed(t *testing.T) {
+	require.True(t, playercontract.OfflineHostedAllowed(matchpb.MatchMode_MATCH_MODE_PVE_TEAM, 0, false), "PVE 组队非首领放行")
+	require.False(t, playercontract.OfflineHostedAllowed(matchpb.MatchMode_MATCH_MODE_PVE_TEAM, 1, true), "首领一律不放")
+	require.False(t, playercontract.OfflineHostedAllowed(matchpb.MatchMode_MATCH_MODE_PVE_SOLO, 0, true), "单人没有队长带")
+	require.False(t, playercontract.OfflineHostedAllowed(matchpb.MatchMode_MATCH_MODE_PVP_TEAM, 0, false), "PVP 默认不放")
+	require.True(t, playercontract.OfflineHostedAllowed(matchpb.MatchMode_MATCH_MODE_PVP_TEAM, 0, true), "PVP 开关打开后放行")
 }

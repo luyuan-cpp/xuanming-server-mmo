@@ -28,9 +28,11 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 
 	"match/internal/svc"
 
+	matchpb "proto/match"
 	plpb "proto/player_locator"
 	smpb "proto/scene_manager"
 
@@ -99,6 +101,47 @@ func getContractKey(ctx context.Context, svcCtx *svc.ServiceContext, key string)
 // 不弹挑战窗、不推组队邀请。nil 视为不在线。
 func IsSessionOnline(session *plpb.PlayerSession) bool {
 	return session != nil && session.State == plpb.PlayerSessionState_SESSION_STATE_ONLINE
+}
+
+// IsOfflineHosted 判定挂机月卡离线托管:会话断线等重连(托管期间 player_locator 按月卡续租,键一直在)且
+// player:afk_pass:{id} 投影未到期(docs/design/afk-offline-hosted-battle.md)。权威在 scene 的 OfflineHostedIdentity,
+// 这里只是开战预检;Redis 读失败返回 error,调用方 fail-closed。
+func IsOfflineHosted(ctx context.Context, svcCtx *svc.ServiceContext, playerId uint64, session *plpb.PlayerSession) (bool, error) {
+	if session == nil || session.State != plpb.PlayerSessionState_SESSION_STATE_DISCONNECTING {
+		return false, nil
+	}
+	expiryMs, err := AfkPassExpiryMs(ctx, svcCtx, playerId)
+	return expiryMs > uint64(time.Now().UnixMilli()), err
+}
+
+// AfkPassExpiryMs 读挂机月卡到期时刻(Unix 毫秒;0 = 没有月卡或值坏了,与 player_locator afkPassState 同口径)。
+// 投影 player:afk_pass:{id} 由 scene 按已提交的存档写(秒)。Redis 读失败返回 error。
+func AfkPassExpiryMs(ctx context.Context, svcCtx *svc.ServiceContext, playerId uint64) (uint64, error) {
+	raw, err := getContractKey(ctx, svcCtx, redisslot.AfkPassKey(playerId))
+	if err != nil || raw == "" {
+		return 0, err
+	}
+	expiry, err := strconv.ParseUint(strings.TrimSpace(raw), 10, 64)
+	if err != nil {
+		return 0, nil
+	}
+	return expiry * 1000, nil
+}
+
+// OfflineHostedAllowed 离线托管队员能不能跟队开这场战(afk-offline-hosted-battle.md §4):首领(boss_trial_kind != 0)一律不放;
+// PVE 组队放行;单人 PVE 没有队长带,不放;其余(PVP)看配置 Team.OfflineHostedPvp。
+func OfflineHostedAllowed(mode matchpb.MatchMode, bossTrialKind uint32, pvpEnabled bool) bool {
+	if bossTrialKind != 0 {
+		return false
+	}
+	switch mode {
+	case matchpb.MatchMode_MATCH_MODE_PVE_TEAM:
+		return true
+	case matchpb.MatchMode_MATCH_MODE_PVE_SOLO, matchpb.MatchMode_MATCH_MODE_UNSPECIFIED:
+		return false
+	default:
+		return pvpEnabled
+	}
 }
 
 // LoadLocation 读 player:{id}:location。键不存在返回 (nil, nil):玩家不在线或还没进场。

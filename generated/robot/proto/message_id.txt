@@ -494,8 +494,8 @@
 493=GuildServiceGetGuildWarBattleResult
 494=GuildServiceNotifyGuildWarAlert
 495=MatchInternalStartGuildWarBattle
-496=TradeAdminRecordSellerEnvironment
-497=TradeAdminRecordSellerViolation
+496=reserved:TradeAdminRecordSellerEnvironment
+497=reserved:TradeAdminRecordSellerViolation
 498=DataServiceSyncAccountStage1Tradable
 499=GuildServiceInspectFieldWarTargets
 500=ScenePetClientPlayerSwitchPetEntryPreset

@@ -6,6 +6,7 @@ package logic
 
 import (
 	"context"
+	"strconv"
 	"testing"
 	"time"
 
@@ -18,6 +19,7 @@ import (
 	base "proto/common/base"
 	matchpb "proto/match"
 	plpb "proto/player_locator"
+	"shared/redisslot"
 	"shared/serviceauth"
 
 	"github.com/alicebob/miniredis/v2"
@@ -246,7 +248,36 @@ func TestActivityPrecheckMember(t *testing.T) {
 			setPlayerLocation(t, mr, player, 1)
 			c.setup(t, mr)
 
-			got := NewStartActivityBattleLogic(context.Background(), svcCtx).precheckMember(player)
+			got := NewStartActivityBattleLogic(context.Background(), svcCtx).precheckMember(player, false)
+
+			require.Equal(t, c.reject, got)
+		})
+	}
+
+	// 挂机月卡离线托管:只有调用方放行(allowHosted)且月卡未到期才过会话这一步(afk-offline-hosted-battle.md §4)。
+	// 都挂上战斗锁:过了会话就停在战斗锁(IN_BATTLE),不走到读 SQL 的票据那一步。
+	hostedCases := []struct {
+		name        string
+		passExpiry  time.Duration // 0 = 没有月卡键
+		allowHosted bool
+		reject      matchpb.ActivityBattleReject
+	}{
+		{"托管且放行", time.Hour, true, matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_MEMBER_IN_BATTLE},
+		{"托管但本场不放行", time.Hour, false, matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_MEMBER_OFFLINE},
+		{"月卡已到期", -time.Minute, true, matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_MEMBER_OFFLINE},
+		{"没有月卡", 0, true, matchpb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_MEMBER_OFFLINE},
+	}
+	for _, c := range hostedCases {
+		t.Run(c.name, func(t *testing.T) {
+			svcCtx, mr := newTestSvcCtx(t)
+			setPlayerLocation(t, mr, player, 1)
+			setDisconnecting(t, mr)
+			require.NoError(t, mr.Set(playercontract.BattleLockKey(player), "1"))
+			if c.passExpiry != 0 {
+				require.NoError(t, mr.Set(redisslot.AfkPassKey(player), strconv.FormatInt(time.Now().Add(c.passExpiry).Unix(), 10)))
+			}
+
+			got := NewStartActivityBattleLogic(context.Background(), svcCtx).precheckMember(player, c.allowHosted)
 
 			require.Equal(t, c.reject, got)
 		})

@@ -299,6 +299,11 @@ inline constexpr uint32_t kMaxBattleTeamSize = 5;
 // (观众/客户端跟得上),也不傻等行动窗口(D13)。实际间隔见 AutoRoundIntervalMsFor
 inline constexpr uint64_t kAutoRoundIntervalMs = 2000;
 
+// 问道式两段独立计时(2026-12-24 负责人定):每回合「攻击演出时间」与「指令收集时间」彻底分离。
+// 全员自动时,上一回合 1.0x 攻击演出(EstimateTurnPlaybackMs)播完后,指令收集阶段留 3 秒自动倒计时缓冲(3→2→1),
+// 玩家看清血量后仍可点取消自动切回 25s/18s 手动窗口;不取消则 3 秒到点自动出招。
+inline constexpr uint64_t kAutoCommandWindowMs = 3000;
+
 // 全自动间隔按刚结算那一回合出手的单位数放宽(pve-team-size-matching.md §2.2)。客户端要在这个窗口里
 // 把那一回合演完:每个出手单位约 0.9s、压缩上限 6 倍、收尾余量 0.3s(客户端 PlaybackBudget),
 // 固定 2000ms 只容得下约 11 个单位;PVE 按人数放大后一局最多 5 人 + 5 宠 + 10 怪,不放宽的话

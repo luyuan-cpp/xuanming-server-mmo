@@ -707,6 +707,10 @@ void BattleRoomManager::HandleCreateBattle(const ::CreateBattleRequest &request,
             {
                 room->minorPlayLimits[snapshot.player_id()].deadlineMs = snapshot.minor_play_deadline_ms();
             }
+            if (snapshot.afk_hosting_until_ms() != 0)
+            {
+                room->afkHostingUntilMs[snapshot.player_id()] = snapshot.afk_hosting_until_ms();
+            }
         }
         ::BattleActorBuildSummary summary;
         summary.set_player_id(snapshot.player_id());
@@ -820,7 +824,8 @@ void BattleRoomManager::HandleCreateBattle(const ::CreateBattleRequest &request,
     start.set_battle_id(battleId);
     *start.mutable_state() = roomPtr->engine.BuildStateSnapshot();
     start.mutable_state()->set_battle_id(battleId);
-    // 引擎无时钟,行动截止由节点按房间 timer 回填
+    // 引擎无时钟,指令起算与截止由节点按房间 timer 回填
+    start.mutable_state()->set_action_window_start_ms(roomPtr->actionWindowStartMs);
     start.mutable_state()->set_action_deadline_ms(roomPtr->actionDeadlineMs);
 
     // 战报回放(battle-report-replay.md BR-8):原件让录才录;变阵期延后到 FinalizeBattlePrep 亮牌后再录起点。
@@ -1021,7 +1026,8 @@ void BattleRoomManager::HandleGetBattleState(const ::SessionDetails &sessionDeta
 
     response = room->pendingVisibleState ? *room->pendingVisibleState : room->engine.BuildStateSnapshot();
     response.set_battle_id(room->battleId);
-    // 引擎无时钟,行动截止由节点回填
+    // 引擎无时钟,指令起算与截止由节点回填
+    response.set_action_window_start_ms(room->actionWindowStartMs);
     response.set_action_deadline_ms(room->actionDeadlineMs);
     // 补拉路径同样要脱敏 + 带本人道具余量(D39:收缩后客户端丢帧只能靠这条补,
     // 只改广播不改这里,重连一次就把对手冷却全看见了)
@@ -1442,13 +1448,33 @@ void BattleRoomManager::HandleSetAutoBattle(const ::SessionDetails &sessionDetai
         return;
     }
 
-    // 仅当本次置位把房间从"未就绪"翻到"全员就绪"时才立即结算(与 SubmitBattleAction
-    // 的 allReady 分支同一条路径,ResolveRound 内部先取消回合 timer,不会双重结算);
-    // 装填时已全员就绪的房间(全自动)节奏由已按 AutoRoundIntervalMsFor(下限 kAutoRoundIntervalMs,
-    // 随出手单位数放宽)装填的 roundTimer 负责,重复置位不触发立即结算,防止客户端以包速率重发击穿 D13 节奏。
+    // 问道式两段独立计时(2026-12-24):
+    // 1) 已在指令收集阶段(nowMs >= actionWindowStartMs)且本次置位触发"未就绪 -> 全员就绪":立即结算;
+    // 2) 仍在播上一回合攻击动画(nowMs < actionWindowStartMs)时点开启自动:绝不提前结算掐断当前攻击动画,
+    //    改为等本回合攻击播完后再走 3 秒自动倒计时(kAutoCommandWindowMs);
+    // 3) 取消自动把房间从"全员就绪"翻回"未就绪":重装 25s/18s 手动窗口(攻击中仍从演出结束时刻起算)。
+    const uint64_t nowMs = TimeSystem::NowMillisecondsUTC();
+    const uint64_t targetBattleId = room->battleId;
     if (request.enabled() && !wasAllReady && room->engine.AllPlayersReady())
     {
-        ResolveRound(room->battleId);
+        if (nowMs >= room->actionWindowStartMs)
+        {
+            ResolveRound(targetBattleId);
+            room = FindRoom(targetBattleId);
+        }
+        else
+        {
+            RearmCommandWindow(*room, nowMs);
+        }
+    }
+    else if (!request.enabled() && wasAllReady && !room->engine.AllPlayersReady())
+    {
+        RearmCommandWindow(*room, nowMs);
+    }
+    if (room != nullptr && !TerminalPending(*room))
+    {
+        response.set_action_window_start_ms(room->actionWindowStartMs);
+        response.set_action_deadline_ms(room->actionDeadlineMs);
     }
 }
 
@@ -1716,6 +1742,7 @@ void BattleRoomManager::FinalizeBattlePrep(const uint64_t battleId)
     start.set_battle_id(battleId);
     *start.mutable_state() = room->engine.BuildStateSnapshot();
     start.mutable_state()->set_battle_id(battleId);
+    start.mutable_state()->set_action_window_start_ms(room->actionWindowStartMs);
     start.mutable_state()->set_action_deadline_ms(room->actionDeadlineMs);
 
     if (room->recordReplay && !room->replay)
@@ -1754,25 +1781,43 @@ void BattleRoomManager::FinalizeBattlePrep(const uint64_t battleId)
              << " action_deadline_ms=" << room->actionDeadlineMs;
 }
 
-void BattleRoomManager::ArmRoundTimer(BattleRoom &room)
+void BattleRoomManager::ArmRoundTimer(BattleRoom &room, const uint64_t playbackMs)
 {
-    // 手动行动收集窗口为 25 秒,不影响技能/buff 的时间→回合换算。
-    // 全自动例外(D13):装填时 AllPlayersReady() 已为真说明全部存活玩家都挂机,
-    // 本窗口内不会再有任何提交把回合"提前"结算,整窗等待纯属空转拖慢节奏;
-    // 又不能立即结算(同步递归刷回合,观众/客户端表现跟不上),
-    // 故改用 kAutoRoundIntervalMs 固定节奏推进。
-    // 全自动间隔随刚结算那一回合的出手单位数放宽(AutoRoundIntervalMsFor):固定 2000ms 时单位一多,
-    // 客户端 6 倍速也演不完,会把整回合演出跳过。开局首次装填 LastActionOrder 为空 → 仍是下限 2000ms。
+    // 问道式两段独立计时(2026-12-24 负责人定):
+    //   1) 攻击演出阶段 [nowMs, nowMs + playbackMs):按本回合实际事件 1.0x 拍时长独立计时,不扣下一回合指令时间;
+    //   2) 指令收集阶段 [actionWindowStartMs, actionDeadlineMs):手动 25s(首领试炼 18s),全员自动留 3s 自动倒计时缓冲。
+    const uint64_t nowMs = TimeSystem::NowMillisecondsUTC();
     const uint64_t manualWindowMs = room.engine.IsBossTrialBattle()
                                         ? turnbattle::kBossTrialActionTimeoutMs
                                         : turnbattle::kActionTimeoutMs;
-    const uint64_t windowMs = room.engine.AllPlayersReady()
-                                  ? turnbattle::AutoRoundIntervalMsFor(room.engine.LastActionOrder().size())
-                                  : manualWindowMs;
-    room.actionDeadlineMs = TimeSystem::NowMillisecondsUTC() + windowMs;
+    const uint64_t commandWindowMs = room.engine.AllPlayersReady()
+                                         ? turnbattle::kAutoCommandWindowMs
+                                         : manualWindowMs;
+    room.actionWindowStartMs = nowMs + playbackMs;
+    room.actionDeadlineMs = room.actionWindowStartMs + commandWindowMs;
+    const uint64_t totalWaitMs = playbackMs + commandWindowMs;
     const auto battleId = room.battleId;
     // timer 回调按 battle_id 重查房间:房间可能在窗口内被销毁,不能捕获裸指针
-    room.roundTimer.RunAfter(static_cast<double>(windowMs) / 1000.0,
+    room.roundTimer.RunAfter(static_cast<double>(totalWaitMs) / 1000.0,
+                             [this, battleId]
+                             { ResolveRound(battleId); });
+}
+
+void BattleRoomManager::RearmCommandWindow(BattleRoom &room, const uint64_t nowMs)
+{
+    const uint64_t baseStartMs = std::max(nowMs, room.actionWindowStartMs);
+    const uint64_t manualWindowMs = room.engine.IsBossTrialBattle()
+                                        ? turnbattle::kBossTrialActionTimeoutMs
+                                        : turnbattle::kActionTimeoutMs;
+    const uint64_t commandWindowMs = room.engine.AllPlayersReady()
+                                         ? turnbattle::kAutoCommandWindowMs
+                                         : manualWindowMs;
+    room.actionWindowStartMs = baseStartMs;
+    room.actionDeadlineMs = baseStartMs + commandWindowMs;
+    const uint64_t waitMs = room.actionDeadlineMs - nowMs;
+    const auto battleId = room.battleId;
+    room.roundTimer.Cancel();
+    room.roundTimer.RunAfter(static_cast<double>(waitMs) / 1000.0,
                              [this, battleId]
                              { ResolveRound(battleId); });
 }
@@ -1844,13 +1889,17 @@ void BattleRoomManager::ResolveRound(const uint64_t battleId)
 
     if (outcome == ::BATTLE_OUTCOME_ONGOING)
     {
-        // 先装填下一回合,让本次广播携带新的行动截止
-        ArmRoundTimer(*room);
+        // 本回合攻击演出单独计时,下一回合指令收集从演出结束后独立起算
+        ArmRoundTimer(*room, turnbattle::TurnBattleEngine::EstimateTurnPlaybackMs(result));
         MaybeRequestSlowBrainAdvice(*room);
+        result.mutable_state()->set_action_window_start_ms(room->actionWindowStartMs);
         result.mutable_state()->set_action_deadline_ms(room->actionDeadlineMs);
     }
     else
     {
+        room->actionWindowStartMs = 0;
+        room->actionDeadlineMs = 0;
+        result.mutable_state()->set_action_window_start_ms(0);
         result.mutable_state()->set_action_deadline_ms(0);
     }
     result.set_battle_id(battleId);
@@ -2016,8 +2065,11 @@ void BattleRoomManager::BeginResultCommit(BattleRoom& room, const ::eBattleOutco
     if (TerminalPending(room)) return;
     room.prepTimer.Cancel(); room.prepDeadlineMs = 0;
     room.roundTimer.Cancel(); room.battleTimer.Cancel(); room.confirmResendTimer.Cancel();
+    room.actionWindowStartMs = 0;
     room.actionDeadlineMs = 0;
-    visibleBefore.set_battle_id(room.battleId); visibleBefore.set_action_deadline_ms(0);
+    visibleBefore.set_battle_id(room.battleId);
+    visibleBefore.set_action_window_start_ms(0);
+    visibleBefore.set_action_deadline_ms(0);
     room.pendingVisibleState = std::move(visibleBefore);
     room.pendingFinalTurn = std::move(finalTurn); room.pendingSpectateReason = reason;
     room.outcomePending = true;
@@ -2342,6 +2394,7 @@ void BattleRoomManager::FillSelfItems(const BattleRoom &room, ::BattleStateS2C &
     *state.mutable_state() = room.pendingVisibleState ? *room.pendingVisibleState : room.engine.BuildStateSnapshot();
     state.mutable_state()->set_battle_id(room.battleId);
     // 引擎无时钟,行动截止由节点按房间 timer 回填(与参战者首帧同口径)
+    state.mutable_state()->set_action_window_start_ms(room.actionWindowStartMs);
     state.mutable_state()->set_action_deadline_ms(room.actionDeadlineMs);
     // 观众视角:全员冷却剔除,不带任何人的道具余量(G7)
     RedactStateForViewer(*state.mutable_state(), 0);
@@ -3059,6 +3112,31 @@ void BattleRoomManager::DetachDirectConnection(const uint64_t battleId, const ui
         {
             StartObserverSeatGrace(*room, playerId, true);
         }
+        else if (room->routingByPlayer.count(playerId) != 0)
+        {
+            HostDisconnectedPlayer(*room, playerId);
+        }
+    }
+}
+
+void BattleRoomManager::HostDisconnectedPlayer(BattleRoom &room, const uint64_t playerId)
+{
+    const auto it = room.afkHostingUntilMs.find(playerId);
+    if (it == room.afkHostingUntilMs.end() || TimeSystem::NowMillisecondsUTC() >= it->second || TerminalPending(room))
+    {
+        return;
+    }
+    const bool wasAllReady = room.engine.AllPlayersReady();
+    // 已阵亡 / 已逃 / 变阵期 / 已是托管:引擎内自有判定,置不上就算了
+    if (room.engine.SetActorAuto(playerId, true) != kSuccess)
+    {
+        return;
+    }
+    LOG_INFO << "Battle player disconnected with an active AFK pass; switched to auto: battle_id=" << room.battleId
+             << " player_id=" << playerId;
+    if (!wasAllReady && room.engine.AllPlayersReady())
+    {
+        RearmCommandWindow(room, TimeSystem::NowMillisecondsUTC());
     }
 }
 

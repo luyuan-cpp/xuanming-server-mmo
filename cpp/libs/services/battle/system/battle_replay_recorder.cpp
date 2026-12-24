@@ -20,6 +20,7 @@ constexpr int kDeflateMemLevel = 8;
 void ClearLiveOnlyFields(::BattleStateS2C& state)
 {
     state.set_action_deadline_ms(0);
+    state.set_action_window_start_ms(0);
     state.clear_pending_actor_ids();
 }
 

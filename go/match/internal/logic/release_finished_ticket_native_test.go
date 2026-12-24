@@ -98,7 +98,7 @@ func TestFinishedTicketTiDBIsReleasedAtEveryEntry(t *testing.T) {
 			if free {
 				want = pb.ActivityBattleReject_ACTIVITY_BATTLE_REJECT_NONE
 			}
-			require.Equal(t, want, NewStartActivityBattleLogic(ctx, f.svcCtx).precheckMember(player))
+			require.Equal(t, want, NewStartActivityBattleLogic(ctx, f.svcCtx).precheckMember(player, false))
 		}},
 		{"帮战开局预检", func(t *testing.T, player uint64, free bool) {
 			setPlayerLocation(t, f.mr, player, 1)
