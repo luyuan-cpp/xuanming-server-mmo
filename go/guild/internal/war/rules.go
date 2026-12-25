@@ -3,6 +3,7 @@
 package war
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"sort"
@@ -68,6 +69,7 @@ const (
 	StreakBroadcastMin             uint32 = 5 // 达成 5/8 连胜或终结 >=5 连胜触发全帮/战区捷报
 	DefaultDividendSilverPerShare  uint64 = 1500
 	DefaultDividendContribPerShare uint64 = 40
+	DefaultDividendFundsPerShare   uint64 = 600 // 每产出一份分红,占领帮的帮会资金同时加这么多
 )
 
 // guild_war_battle.bounty_outcome_tag:结算页横幅报哪一项额外奖励(0 无)。同局几项都有时后写的盖前面:破旗首功盖终结连胜,
@@ -158,7 +160,7 @@ type LeylineInfo struct {
 var AllLeylines = []LeylineInfo{
 	{ID: 1, SceneConfigID: 9000, GuardianBattleConfigID: 401},
 	{ID: 2, SceneConfigID: 34, GuardianBattleConfigID: 402},
-	{ID: 3, SceneConfigID: 23007, GuardianBattleConfigID: 403},
+	{ID: 3, SceneConfigID: 30, GuardianBattleConfigID: 403},
 }
 
 func LeylineByID(id uint32) (LeylineInfo, bool) {
@@ -187,6 +189,45 @@ func IsSafeZoneScene(sceneConfigID uint32) bool {
 func GoldLeylineForHour(nowMs uint64) (leylineID uint32, endsAtMs uint64) {
 	hour := nowMs / 3_600_000
 	return uint32(hour%3) + 1, (hour + 1) * 3_600_000
+}
+
+// DividendRule 是灵脉分红的几个数:守满多久产出一份、一帮和一人每周的份数上限、领取要的本周个人战功。
+type DividendRule struct {
+	IntervalSec      uint32
+	GuildWeeklyCap   uint32
+	PlayerWeeklyCap  uint32
+	MinPersonalMerit uint64
+}
+
+// DividendRuleOf 取配表里的分红数值,没填的用默认值(rule 为 nil 同样回默认值)。
+func DividendRuleOf(rule *tablepb.GuildWarRuleTable) DividendRule {
+	return DividendRule{
+		IntervalSec:      cmp.Or(rule.GetDividendIntervalSec(), DefaultDividendIntervalSec),
+		GuildWeeklyCap:   cmp.Or(rule.GetDividendGuildWeeklyCap(), DefaultDividendGuildWeeklyCap),
+		PlayerWeeklyCap:  cmp.Or(rule.GetDividendPlayerWeeklyCap(), DefaultDividendPlayerWeeklyCap),
+		MinPersonalMerit: cmp.Or(rule.GetDividendMinPersonalMerit(), DefaultDividendMinMerit),
+	}
+}
+
+// IntervalMs 是守满一份分红要的毫秒数。
+func (r DividendRule) IntervalMs() uint64 { return uint64(r.IntervalSec) * 1000 }
+
+// FullIntervals 是从 lastDividendAtMs(上一份分红算到的时刻)到 nowMs 又守满了几个周期。
+func (r DividendRule) FullIntervals(lastDividendAtMs, nowMs uint64) uint64 {
+	if nowMs <= lastDividendAtMs {
+		return 0
+	}
+	return (nowMs - lastDividendAtMs) / r.IntervalMs()
+}
+
+// Claimable 是某人此刻能领几份:本帮本周已产出的份数以个人上限封顶,减去他本周领过的;本周个人战功没到门槛为 0。
+// 总览显示与领取事务共用。
+func (r DividendRule) Claimable(producedThisWeek, claimedThisWeek uint32, weeklyMerit uint64) uint32 {
+	limit := min(producedThisWeek, r.PlayerWeeklyCap)
+	if weeklyMerit < r.MinPersonalMerit || limit <= claimedThisWeek {
+		return 0
+	}
+	return limit - claimedThisWeek
 }
 
 // IsRivalryActive 两帮同周交战达 5 场或互发过追杀令即成宿敌。
@@ -244,9 +285,17 @@ func FeudSettleAtMs(endsAtMs uint64) uint64 {
 	return endsAtMs + uint64(FeudSettleGraceSec)*1000
 }
 
-// ShouldBroadcastStreakAlert 达成 5/8 连胜或终结 >=5 连胜时推送非阻断捷报。
-func ShouldBroadcastStreakAlert(newStreak uint32, endedLoserStreak uint32) bool {
-	return newStreak == 5 || newStreak == 8 || endedLoserStreak >= StreakBroadcastMin
+// StreakAlert 定这一局的连胜捷报报什么,count 为 0 = 不播。终结了对方挂着悬赏的 5 连胜以上,报被终结的场数和赏银;
+// 否则胜者这一局刚涨到 5 或 8 连胜,报他的新场数、不带赏银。客户端按有没有赏银念「终结」还是「达成」,两种不能混着填。
+// grownStreak 是胜者这一局涨到的场数,没涨(半小时内又赢同一个人、打守旗阵)为 0;bountySilver 是终结连胜的赏银,没人领得到为 0。
+func StreakAlert(grownStreak, endedStreak uint32, bountySilver uint64) (count uint32, silver uint64) {
+	switch {
+	case endedStreak >= StreakBroadcastMin && bountySilver > 0:
+		return endedStreak, bountySilver
+	case grownStreak == 5 || grownStreak == 8:
+		return grownStreak, 0
+	}
+	return 0, 0
 }
 
 // ScaleReward 确定性整数倍率计算（先递减，再乘金脉/宿敌加成）。
@@ -337,7 +386,7 @@ func BountyHuntable(b *pb.GuildWarBountyRecord, zoneID uint32, hunterGuildID uin
 }
 
 // BountyFacts 是结算第 7 步判定一张追杀令去向要用的本局事实。全部取自结算消息与开战时服务端冻结的上下文,
-// 没有一项是客户端能改的值(r2-gw#1)。追杀局的防守方就是目标本人,所以 TargetID 取防守方真人首人。
+// 没有一项是客户端能改的值(r2-gw#1)。追杀局里目标是防守方首人(队友可以一起上),所以 TargetID 取防守方真人首人。
 type BountyFacts struct {
 	WarBattleKind   pb.GuildWarBattleKind
 	ZoneID          uint32
@@ -385,10 +434,18 @@ func CounterKillTearOf(rule *tablepb.GuildWarRuleTable) uint32 {
 	return DefaultBountyCounterKillTear
 }
 
+// LeylineMaxBannerHPOf 是大旗的满旗势:配表填了用配表,否则用默认值。
+func LeylineMaxBannerHPOf(rule *tablepb.GuildWarRuleTable) uint32 {
+	if rule.GetLeylineMaxBannerHp() > 0 {
+		return rule.GetLeylineMaxBannerHp()
+	}
+	return DefaultLeylineMaxBannerHP
+}
+
 // ResolveBounty 按追杀令行与本局事实给出去向(r2-gw#1 / r2-gw#2)。结算事务先按普通读调一次定计划、在锁序末尾锁住追杀令行
 // 再调一次,两次结果不同就说明中间被别的结算或到期收尾改过,整笔重算。
 //
-// 只有「追杀局 + 同区 + 有接单资格 + ACTIVE 未过期 + 防守方就是目标」才动追杀令:
+// 只有「追杀局 + 同区 + 有接单资格 + ACTIVE 未过期 + 防守方首人就是目标」才动追杀令:
 //   - 猎手胜:销单,托管全给猎手,另发追杀成功奖励(BountyHuntBonus);
 //   - 目标胜且这名追兵与上一名反杀的不是同一人:反杀数 +1,目标拿反杀奖励(BountyCounterKillBonus);到撕单数则撕单 ——
 //     托管的一半(向下取整)也给目标,其余退发布者:银两档退扣税后托管的另一半银两;公费档的赏金池是系统配给的、不是谁出的,
@@ -562,7 +619,7 @@ func ApplyBannerImpact(
 	isLivePvp bool,
 	isGoldLeyline bool,
 ) BannerDelta {
-	maxHP := DefaultLeylineMaxBannerHP
+	maxHP := LeylineMaxBannerHPOf(rule)
 	initHP := DefaultLeylineCaptureInitHP
 	shieldSec := DefaultLeylineShieldSec
 	pvpDmg := DefaultPvpWinBannerDamage
@@ -570,9 +627,6 @@ func ApplyBannerImpact(
 	siegeDmg := DefaultSiegeWinBannerDamage
 	goldBps := DefaultGoldLeylineBps
 	if rule != nil {
-		if rule.GetLeylineMaxBannerHp() > 0 {
-			maxHP = rule.GetLeylineMaxBannerHp()
-		}
 		if rule.GetLeylineCaptureInitHp() > 0 {
 			initHP = rule.GetLeylineCaptureInitHp()
 		}

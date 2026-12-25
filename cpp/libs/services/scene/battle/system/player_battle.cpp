@@ -1134,8 +1134,10 @@ namespace
 	// 必须在冻结之前拒掉:battle 对路由不全的名单拒绝整局 CreateBattle(出站防僵尸靠 gate 实例,AGENTS §7 不变量 2),
 	// 那时开局原件已经落库,全队要等 SQL 终局才解冻。两种缺法回的码不同,match 只对非故障码定罪
 	// (go/match/internal/logic/gather.go 的 errPrepareRejected):
-	//   - 没有活会话(已断线、断线保留或离线托管中):玩家自己不在,回业务码,他(或他所在的整队)出局,其余人回队;
+	//   - 没有活会话(已断线、断线保留):玩家自己不在,回业务码,他(或他所在的整队)出局,其余人回队;
 	//   - 有活会话但不知道在哪个 gate 进程上:服务发现的问题,回故障码,谁也不怪。
+	// 例外是离线托管中的人:他本来就没有大厅连接,gate 路由三项留空、照常返回 true(afk-offline-hosted-battle.md §3)。
+	// battle 只对 offline_hosted 的快照放行空 gate 路由;本场不许托管时由 match 在落开局原件之前让他出局。
 	struct GateRoute
 	{
 		uint32_t sessionId = 0;
@@ -1148,6 +1150,10 @@ namespace
 		out.sessionId = CurrentGateSessionId(player);
 		if (out.sessionId == 0)
 		{
+			if (PlayerLifecycleSystem::OfflineHostedIdentity(player).has_value())
+			{
+				return true;
+			}
 			LOG_WARN << "[PlayerBattle] Snapshot creation refused: player has no live client session, player_id="
 					 << tlsEcs.GetPlayerId(player);
 			errorTipId = kFeatureUnavailable;
@@ -1539,12 +1545,19 @@ namespace
 		snapshot.clear_items();
 		snapshot.set_pet_capture_slots(0);
 	}
+
+	// 首领试炼、护卫救援与切磋(带不带自定义规则都算):满血满蓝、不带道具入场,战后也不写回场外血蓝与宝宝。备战与结算共用这一个判据。
+	// 只写一头会变成残血进去、满血出来,阵亡还白送一次回满。经验、掉落与击杀任务照常结算,所以不并进结算里的整局隔离分支。
+	bool LeavesFieldVitalsAlone(uint32_t matchMode, uint32_t bossTrialKind)
+	{
+		return matchMode == match::MATCH_MODE_PVP_CHALLENGE || turnbattle::IsBossTrialOrRescueKind(bossTrialKind);
+	}
 } // namespace
 
 bool PlayerBattleSystem::IsWorldTideActiveOnScene(uint64_t nowUnixSec, uint32_t sceneConfigId)
 {
-	// shortcut: uses default tide schedule [9000,23007,34]/3600s/2400s, read WorldMapOverview snapshot if ops customizes tide schedule
-	constexpr std::array<uint32_t, 3> kTideCandidates = {9000u, 23007u, 34u};
+	// shortcut: uses default tide schedule [9000,30,34]/3600s/2400s, read WorldMapOverview snapshot if ops customizes tide schedule
+	constexpr std::array<uint32_t, 3> kTideCandidates = {9000u, 30u, 34u};
 	constexpr uint64_t kTideIntervalSec = 3600ull;
 	constexpr uint64_t kTideDurationSec = 2400ull;
 	if (sceneConfigId == 0u || (nowUnixSec % kTideIntervalSec) >= kTideDurationSec)
@@ -1679,7 +1692,6 @@ void PlayerBattleSystem::PrepareBattle(const ::PrepareBattleRequest& request, ::
 	}
 	const uint32_t bossTrialKind = dungeonRow != nullptr ? dungeonRow->boss_trial_kind() : turnbattle::kBossTrialKindNone;
 	const bool isBossTrial = turnbattle::IsBossTrialKind(bossTrialKind);
-	const bool isGuardRescue = bossTrialKind == turnbattle::kBossTrialKindGuardianRescue;
 	const bool isNpcIsolatedEncounter = turnbattle::IsNpcIsolatedEncounterKind(bossTrialKind);
 	// 归元城原创 NPC 场景玩法（演武试招木桩=9、回合残局=10、人物奇谈=11）场景与预设准入硬校验：
 	//   1) 必须身处配置绑定的归元城安全区（scene_id），防野外原地开城内演武/奇谈；
@@ -1717,7 +1729,7 @@ void PlayerBattleSystem::PrepareBattle(const ::PrepareBattleRequest& request, ::
 			return;
 		}
 	}
-	// 卷四·三境明雷野外首领试炼（boss_trial_kind 12..14）：玩家必须身处对应野外图（观海长堤9000 / 瀑布镇34 / 听涛渔寨23007），防原地跨图偷开。
+	// 卷四·三境明雷野外首领试炼（boss_trial_kind 12..14）：玩家必须身处对应野外图（观海长堤9000 / 瀑布镇34 / 古庙庭院30），防原地跨图偷开。
 	if (turnbattle::IsWildBossTrialKind(bossTrialKind) && dungeonRow != nullptr && dungeonRow->scene_id() > 1u)
 	{
 		uint32_t currentSceneConfigId = 0;
@@ -1746,7 +1758,6 @@ void PlayerBattleSystem::PrepareBattle(const ::PrepareBattleRequest& request, ::
 	const bool isGuildWar = request.match_mode() == turnbattle::kMatchModeGuildWarPvp ||
 							request.match_mode() == turnbattle::kMatchModeGuildWarSiege;
 	const bool isWuxingTower = request.is_wuxing_tower();
-	const bool isCustomDuel = request.has_custom_duel_rules();
 	const bool isJianghuDuel =
 		request.match_mode() == static_cast<uint32_t>(match::MATCH_MODE_JIANGHU_DUEL);
 
@@ -1805,9 +1816,10 @@ void PlayerBattleSystem::PrepareBattle(const ::PrepareBattleRequest& request, ::
 		return;
 	}
 
-	// 免费预设娱乐场、正式人宠会武、首领试炼、瑞兽迎春、五行幻境爬塔、道友切磋坊、帮会帮战、天墉生死状与归元城演武/残局/奇谈均以局内满血蓝无耗材快照入场（不改局外永久血蓝）。
+	// 免费预设娱乐场、正式人宠会武、首领试炼、护卫救援、瑞兽迎春、五行幻境爬塔、切磋、帮会帮战、天墉生死状与归元城演武/残局/奇谈均以局内满血蓝无耗材快照入场（不改局外永久血蓝）。
 	const bool isolateBattleTempState =
-		useFreePreset || isFormalRanked || isBossTrial || isGuardRescue || isFestivalBeast || isWuxingTower || isCustomDuel || isGuildWar || isJianghuDuel || isNpcIsolatedEncounter;
+		useFreePreset || isFormalRanked || LeavesFieldVitalsAlone(request.match_mode(), bossTrialKind) ||
+		isFestivalBeast || isWuxingTower || isGuildWar || isJianghuDuel || isNpcIsolatedEncounter;
 	if (!isolateBattleTempState)
 	{
 		if (const auto* attrs = tlsEcs.actorRegistry.try_get<BaseAttributesComp>(player);
@@ -1869,8 +1881,9 @@ void PlayerBattleSystem::PrepareBattle(const ::PrepareBattleRequest& request, ::
 	{
 		*response.mutable_snapshot()->mutable_tower_context() = std::move(towerCtx);
 	}
-	// 挂机月卡离线托管参战(afk-offline-hosted-battle.md):放不放行只由 match 判,这里按托管状态如实标记,battle 开局即托管出手
-	response.mutable_snapshot()->set_offline_hosted(PlayerLifecycleSystem::OfflineHostedIdentity(player).has_value());
+	// 挂机月卡离线托管参战(afk-offline-hosted-battle.md):放不放行只由 match 判,这里如实标记,battle 开局即托管出手。
+	// 没有大厅会话还能组出快照的只有托管中的人(ResolveGateRoute),按路由标记:与快照里的空 gate 路由永远同真同假。
+	response.mutable_snapshot()->set_offline_hosted(response.snapshot().routing().session_id() == 0);
 	if (!effectiveFreePreset && isolateBattleTempState)
 	{
 		IsolateSnapshotFromFieldState(*response.mutable_snapshot());
@@ -1971,7 +1984,7 @@ void PlayerBattleSystem::PrepareBattle(const ::PrepareBattleRequest& request, ::
 	// 备战即停步:从这一刻起 MovementSystem 不再积分他的位移,客户端的移动上报也一律丢弃。
 	// 速度留着的话,旁人按最后一条移动一直外推(spatial/system/actor_motion.h 的 kNotIntegratedByMovement)。
 	MovementSystem::HaltMotion(player);
-	// 记下写进快照 routing 的会话号(BuildBattleSnapshot 已保证非 0),ConfirmBattle 据此判断
+	// 记下写进快照 routing 的会话号(离线托管中的人是 0,他一接回来就算换过会话),ConfirmBattle 据此判断
 	// 备战期间是否换过会话。emplace_or_replace:正常不会残留(随 RemoveInBattleComp 摘),防御性覆盖。
 	tlsEcs.actorRegistry.emplace_or_replace<BattlePrepareSessionComp>(
 		player, BattlePrepareSessionComp{response.snapshot().routing().session_id()});
@@ -2031,6 +2044,13 @@ void PlayerBattleSystem::CaptureGarrisonSnapshot(const ::CaptureGarrisonSnapshot
 		LOG_WARN << "[PlayerBattle] Garrison snapshot refused: player is leaving this node, player_id=" << playerId
 				 << " client_gone=" << clientGone;
 		response.mutable_error_message()->set_id(clientGone ? kFeatureUnavailable : kEntityIsNull);
+		return;
+	}
+	// 守旗阵只收在线本人的阵容:离线托管中的人能跟队参战(ResolveGateRoute 放行),这里仍按不在线拒绝。
+	if (CurrentGateSessionId(player) == 0)
+	{
+		LOG_WARN << "[PlayerBattle] Garrison snapshot refused: player has no live client session, player_id=" << playerId;
+		response.mutable_error_message()->set_id(kFeatureUnavailable);
 		return;
 	}
 
@@ -3204,9 +3224,12 @@ bool PlayerBattleSystem::ApplySettlementToEntity(entt::entity player, const ::Ba
             accountStage1TradableUsed) != kSuccess) return false;
     } else if (ledgerValid) {
         // 非达标局（例如 PVP 挂机未满足 3 回合/2 手动/有效贡献）同样记录 pvpLossIneligible 提示，不改动账本。
+        // 只取这一个提示：五行幻境胜局按 PVE 也能评出份数，但一份都不入账，写进战果就是显示没到手的材料。
         ClientRequestLedgerComp unusedCandidate;
+        PlayerEquipmentMaterialRewardSystem::BattleCreditDelta evaluated;
         (void)PlayerEquipmentMaterialRewardSystem::PrepareBattleCredit(*existingLedger, settlement,
-            settlementNowMs, unusedCandidate, &materialCreditDelta);
+            settlementNowMs, unusedCandidate, &evaluated);
+        materialCreditDelta.pvpLossIneligible = evaluated.pvpLossIneligible;
     }
 
     // G1：统一计算本局角色经验与银两周软上限候选（同时服务隔离模式与常规模式，帮战 V2 银两恒为 0）。
@@ -3673,35 +3696,39 @@ bool PlayerBattleSystem::ApplySettlementToEntity(entt::entity player, const ::Ba
     }
     baseAttributes = tlsEcs.actorRegistry.try_get<BaseAttributesComp>(player); // 初始化回调后不持旧storage地址。
 
-    // HP/MP 终值回写(引擎输出已按快照上限饱和,这里再按派生上限夹一次,防御引擎侧越界)
-    const auto& derived = tlsEcs.actorRegistry.get<DerivedAttributesComp>(player);
-    uint64_t health = settlement.health();
-    if (derived.max_health() > 0)
+    const bool writesFieldVitals = !LeavesFieldVitalsAlone(settlement.match_mode(), settlement.boss_trial_kind());
+    if (writesFieldVitals)
     {
-        health = std::min<uint64_t>(health, derived.max_health());
+        // HP/MP 终值回写(引擎输出已按快照上限饱和,这里再按派生上限夹一次,防御引擎侧越界)
+        const auto& derived = tlsEcs.actorRegistry.get<DerivedAttributesComp>(player);
+        uint64_t health = settlement.health();
+        if (derived.max_health() > 0)
+        {
+            health = std::min<uint64_t>(health, derived.max_health());
+        }
+        baseAttributes->set_health(health);
+        uint64_t mana = settlement.mana();
+        if (derived.max_mana() > 0)
+        {
+            mana = std::min<uint64_t>(mana, derived.max_mana());
+        }
+        baseAttributes->set_mana(mana);
+        // 阵亡基础复活(与登录加载同一规则,产品完整死亡/复活流程未定前的基线):
+        // 不复活的话 0 血玩家会再次排队、被快照进新局、引擎开局即判负(2026-09-02 冒烟实测,
+        // 离线期间的结算在登录后才应用时也走这里,登录时的复活判定早已跑完、拦不住)。
+        if (settlement.is_dead() || health == 0)
+        {
+            // 回满到玩家真实上限(属性加点算出的 DerivedAttributesComp)。
+            // 只回 ClassTable 的 1 级初值会把等级/加点成长吞掉(20 级 max_health 约 1100,初值 500)。
+            ReviveBaseAttributesIfDead(*baseAttributes,
+                derived.max_health(), derived.max_mana());
+            LOG_INFO << "[PlayerBattle] Basic revival after death in settlement: player_id=" << playerId
+                     << " battle_id=" << battleId
+                     << " health=" << baseAttributes->health() << " mana=" << baseAttributes->mana();
+        }
+        ActorAttributeCalculatorSystem::MarkAttributeForUpdate(player, kHealth);
+        ActorAttributeCalculatorSystem::MarkAttributeForUpdate(player, kEnergy);
     }
-    baseAttributes->set_health(health);
-    uint64_t mana = settlement.mana();
-    if (derived.max_mana() > 0)
-    {
-        mana = std::min<uint64_t>(mana, derived.max_mana());
-    }
-    baseAttributes->set_mana(mana);
-    // 阵亡基础复活(与登录加载同一规则,产品完整死亡/复活流程未定前的基线):
-    // 不复活的话 0 血玩家会再次排队、被快照进新局、引擎开局即判负(2026-09-02 冒烟实测,
-    // 离线期间的结算在登录后才应用时也走这里,登录时的复活判定早已跑完、拦不住)。
-    if (settlement.is_dead() || health == 0)
-    {
-        // 回满到玩家真实上限(属性加点算出的 DerivedAttributesComp)。
-        // 只回 ClassTable 的 1 级初值会把等级/加点成长吞掉(20 级 max_health 约 1100,初值 500)。
-        ReviveBaseAttributesIfDead(*baseAttributes,
-            derived.max_health(), derived.max_mana());
-        LOG_INFO << "[PlayerBattle] Basic revival after death in settlement: player_id=" << playerId
-                 << " battle_id=" << battleId
-                 << " health=" << baseAttributes->health() << " mana=" << baseAttributes->mana();
-    }
-    ActorAttributeCalculatorSystem::MarkAttributeForUpdate(player, kHealth);
-    ActorAttributeCalculatorSystem::MarkAttributeForUpdate(player, kEnergy);
     if (seasonPointsIncreased)
     {
         PlayerAttributeSystem::Recalculate(player, PlayerAttributeSystem::RecalcReason::kEquipmentChanged);
@@ -3713,7 +3740,7 @@ bool PlayerBattleSystem::ApplySettlementToEntity(entt::entity player, const ::Ba
     // 出战宝宝的终值回写(阵亡宝宝在 PetSystem 内回满,理由见那里的注释)。
     // 回写完必须推一次列表:玩家战后打开宝宝面板看到的应该是战后血量,
     // 不推的话面板会一直停在战前那份(设计文档 player-pet.md §4 承诺的推送时机)。
-    if (settlement.pets_size() > 0)
+    if (writesFieldVitals && settlement.pets_size() > 0)
     {
         for (const auto& petSettlement : settlement.pets())
         {

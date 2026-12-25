@@ -277,7 +277,7 @@
    ],
    "round_limit": 15,
    "scale_by_entry_level": 1,
-   "scene_id": 23007,
+   "scene_id": 30,
    "time_limit": 900
   },
   {
@@ -325,7 +325,7 @@
    ],
    "round_limit": 15,
    "scale_by_entry_level": 1,
-   "scene_id": 23007,
+   "scene_id": 30,
    "time_limit": 900
   },
   {
@@ -503,7 +503,7 @@
    ],
    "round_limit": 12,
    "scale_by_entry_level": 1,
-   "scene_id": 23007,
+   "scene_id": 30,
    "time_limit": 720
   },
   {
@@ -592,7 +592,7 @@
    ],
    "round_limit": 0,
    "scale_by_entry_level": 0,
-   "scene_id": 23007,
+   "scene_id": 30,
    "time_limit": 1800
   }
  ]

@@ -26,9 +26,9 @@ namespace fs = std::filesystem;
 
 class FestivalNavigationTest : public testing::Test {
 protected:
-    virtual uint32_t SceneId() const { return 23007; }
+    virtual uint32_t SceneId() const { return 30; }
     virtual std::string MapPath() const {
-        return "data/scene_nav_bin/current_maps/map23007/pc23007-hd4x-v003-495-492";
+        return "data/scene_nav_bin/current_maps/map14-courtyard/pc08000-map14-courtyard-hd-v001";
     }
     virtual fs::path SourceFolder() const {
         return fs::path(GetDataRootDir()) / MapPath();
@@ -236,9 +236,7 @@ INSTANTIATE_TEST_SUITE_P(
     Batch20261129CurrentMapNavigationTest,
     ::testing::Values(
         Batch20261129NavSpec{15, "data/scene_nav_bin/current_maps/yunyin-estate/yunyin-estate-20261128-v001", 512, 256, 24992, 0.0, 6.5, 216.0, 121.5, 64.25, 232.25},
-        Batch20261129NavSpec{19000, "data/scene_nav_bin/current_maps/map19000/pc19000-hd4x-20261202-v001", 324, 324, 25994, 0.0, 0.0, 160.0, 160.0, 135.75, 39.25},
         Batch20261129NavSpec{9000, "data/scene_nav_bin/current_maps/map09000/pc09000-shoreline-v006-runtime2048-20261204", 218, 181, 12601, 0.0, 0.0, 400.0, 360.0, 272.0, 83.00000000000001},
-        Batch20261129NavSpec{23007, "data/scene_nav_bin/current_maps/map23007/pc23007-hd4x-v003-495-492", 512, 640, 106004, 0.0, 7.5, 250.0, 312.5, 44.375, 130.625},
         Batch20261129NavSpec{1, "data/scene_nav_bin/current_maps/main/rebuild-20261204-hd4x-pure-q", 640, 320, 135576, 0.0, 0.0, 320.0, 160.0, 99.0, 252.0},
         Batch20261129NavSpec{40140, "data/scene_nav_bin/current_maps/map40140/pc40140-hd4x-20261202", 288, 192, 27386, 0.0, 4.78125, 134.71875, 91.21875, 46.0, 92.0},
         Batch20261129NavSpec{30, "data/scene_nav_bin/current_maps/map14-courtyard/pc08000-map14-courtyard-hd-v001", 384, 288, 58282, 0.0, 0.0, 192.0, 144.0, 88.75, 73.25},
@@ -261,7 +259,7 @@ protected:
     uint32_t SceneId() const override { return 26000; }
     std::string MapPath() const override { return "data/scene_nav_bin/authored_maps/26000"; }
     fs::path SourceFolder() const override {
-        return fs::path(GetDataRootDir()) / "data/scene_nav_bin/current_maps/map23007/pc23007-hd4x-v003-495-492";
+        return fs::path(GetDataRootDir()) / "data/scene_nav_bin/current_maps/map14-courtyard/pc08000-map14-courtyard-hd-v001";
     }
     void SetUp() override {
         FestivalNavigationTest::SetUp();

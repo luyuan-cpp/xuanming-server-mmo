@@ -255,9 +255,9 @@
   {
    "chapter_id": 4,
    "chapter_name": "卷四 · 三境明雷",
-   "desc": "听涛渔寨明雷首领：每 2 回合交替「涨潮（首领承伤 -25%）」与「退潮（首领承伤 +20%）」，蓄势抢退潮收官。",
+   "desc": "古庙庭院明雷首领：每 2 回合交替「涨潮（首领承伤 -25%）」与「退潮（首领承伤 +20%）」，蓄势抢退潮收官。",
    "difficulty": 1,
-   "display_name": "听涛渔寨·涨退潮",
+   "display_name": "古庙庭院·涨退潮",
    "enabled": true,
    "icon_key": "UI/TrialJournal/wild_tide",
    "id": 403,

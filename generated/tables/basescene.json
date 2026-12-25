@@ -57,24 +57,10 @@
    "spawn_z": 0.0
   },
   {
-   "id": 19000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map19000/pc19000-hd4x-20261202-v001/scene.bin",
-   "spawn_x": 87.75,
-   "spawn_y": 75.25,
-   "spawn_z": 0.0
-  },
-  {
    "id": 9000,
    "nav_bin_file": "data/scene_nav_bin/current_maps/map09000/pc09000-shoreline-v006-runtime2048-20261204/scene.bin",
    "spawn_x": 85.0,
    "spawn_y": 172.0,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 23007,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map23007/pc23007-hd4x-v003-495-492/scene.bin",
-   "spawn_x": 75.625,
-   "spawn_y": 108.75,
    "spawn_z": 0.0
   },
   {

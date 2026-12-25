@@ -3191,7 +3191,7 @@ TEST_F(PlayerBattleSettlementTest, PrepareWildPetHabitatRequiresMatchingWildScen
         EXPECT_EQ(resp.error_message().id(), kRefusedAtSnapshot);
     }
 
-    // 灵潮珍兽潮副本表项与确定性灵潮窗口判定([9000,23007,34], 3600s 周期 / 2400s 激活)。
+    // 灵潮珍兽潮副本表项与确定性灵潮窗口判定([9000,30,34], 3600s 周期 / 2400s 激活)。
     const auto* tideHabitat = DungeonTableManager::Instance().FindByIdSilent(212).first;
     ASSERT_NE(tideHabitat, nullptr);
     EXPECT_EQ(tideHabitat->allow_pet_capture(), 1u);
@@ -3199,13 +3199,79 @@ TEST_F(PlayerBattleSettlementTest, PrepareWildPetHabitatRequiresMatchingWildScen
     EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(0ull, 9000u));
     EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(2399ull, 9000u));
     EXPECT_FALSE(PlayerBattleSystem::IsWorldTideActiveOnScene(2400ull, 9000u));
-    EXPECT_FALSE(PlayerBattleSystem::IsWorldTideActiveOnScene(100ull, 23007u));
-    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(3600ull, 23007u));
+    EXPECT_FALSE(PlayerBattleSystem::IsWorldTideActiveOnScene(100ull, 30u));
+    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(3600ull, 30u));
     EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(7200ull, 34u));
     EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(10800ull, 9000u));
 
     tlsEcs.actorRegistry.remove<SceneEntityComp>(player);
     tlsEcs.sceneRegistry.destroy(scene);
+}
+
+// 切磋一律满血满蓝入场,不看带没带自定义规则(wuxing-gameplay-expansions-v1.md 模块 C):场外 0 血也不拦。其余对人局 0 血照旧拒绝。
+// 修复前只认自定义规则:不带规则的切磋按场外血蓝和道具入场。
+TEST_F(PlayerBattleSettlementTest, PrepareChallengeIgnoresFieldVitalsWithOrWithoutCustomRules) {
+    tlsEcs.actorRegistry.get<BaseAttributesComp>(player).set_health(0);
+    const auto prepare = [&](match::MatchMode mode, bool customRules) {
+        auto request = MakePrepareRequest(playerId, 813);
+        request.set_match_mode(mode);
+        if (customRules) request.mutable_custom_duel_rules();
+        PrepareBattleResponse response;
+        PlayerBattleSystem::PrepareBattle(request, response);
+        return response.error_message().id();
+    };
+    EXPECT_EQ(prepare(match::MATCH_MODE_PVP_CHALLENGE, false), kRefusedAtSnapshot);
+    EXPECT_EQ(prepare(match::MATCH_MODE_PVP_CHALLENGE, true), kRefusedAtSnapshot);
+    EXPECT_EQ(prepare(match::MATCH_MODE_1V1, false), static_cast<uint32_t>(kFeatureUnavailable));
+}
+
+// 首领试炼与切磋满血满蓝入场,战后也不动场外血蓝与宝宝(boss-trial-planning-ui.md §6.1);掉落与击杀任务照常。
+// 修复前局内终值照写回来:残血的人打一场就满血出来,阵亡还白送一次回满。
+TEST_F(PlayerBattleSettlementTest, BossTrialAndChallengeLeaveFieldVitalsAlone) {
+    PetTableManager::Instance().Load();
+    AttributePoolTableManager::Instance().Load();
+    ASSERT_GT(PetTableManager::Instance().FindAll().data_size(), 0);
+    auto& pets = tlsEcs.actorRegistry.emplace<PlayerPetComp>(player);
+    auto* pet = pets.add_pets();
+    pet->set_pet_id(911);
+    pet->set_pet_table_id(PetTableManager::Instance().FindAll().data(0).id());
+    pet->set_health(17);
+    const auto petsBefore = pets.SerializeAsString();
+    auto& vitals = tlsEcs.actorRegistry.get<BaseAttributesComp>(player);
+    vitals.set_health(37);
+    vitals.set_mana(9);
+    settlement.add_pets()->set_pet_id(911); // 局内阵亡
+    settlement.set_health(0);
+    settlement.set_mana(0);
+    settlement.set_is_dead(true);
+
+    const std::pair<uint32_t, uint32_t> modeAndTrialKind[] = {
+        {match::MATCH_MODE_UNSPECIFIED, turnbattle::kBossTrialKindBreakRejuv},
+        {match::MATCH_MODE_UNSPECIFIED, turnbattle::kBossTrialKindBreakDualGuard},
+        {match::MATCH_MODE_UNSPECIFIED, turnbattle::kBossTrialKindGuardianRescue},
+        {match::MATCH_MODE_PVP_CHALLENGE, 0u},
+    };
+    uint64_t battles = 0;
+    for (const auto& [mode, trialKind] : modeAndTrialKind) {
+        settlement.set_battle_id(settlement.battle_id() + 1);
+        settlement.set_match_mode(mode);
+        settlement.set_boss_trial_kind(trialKind);
+        ASSERT_TRUE(PlayerBattleSettlementTestAccess::Apply(player, settlement));
+        ++battles;
+        EXPECT_EQ(37u, tlsEcs.actorRegistry.get<BaseAttributesComp>(player).health()) << mode << "/" << trialKind;
+        EXPECT_EQ(9u, tlsEcs.actorRegistry.get<BaseAttributesComp>(player).mana()) << mode << "/" << trialKind;
+        EXPECT_EQ(petsBefore, tlsEcs.actorRegistry.get<PlayerPetComp>(player).SerializeAsString()) << mode << "/" << trialKind;
+        EXPECT_EQ(12u * battles, CurrencySystem::GetBalance(player, kCurrencyGold)) << "收益照常入账";
+        EXPECT_EQ(2u * battles, KillProgress()) << "击杀任务照常推进";
+    }
+
+    // 对照:普通对局照旧写回,阵亡按基础复活回满。
+    settlement.set_battle_id(settlement.battle_id() + 1);
+    settlement.set_match_mode(match::MATCH_MODE_UNSPECIFIED);
+    settlement.set_boss_trial_kind(0);
+    ASSERT_TRUE(PlayerBattleSettlementTestAccess::Apply(player, settlement));
+    EXPECT_EQ(100u, tlsEcs.actorRegistry.get<BaseAttributesComp>(player).health());
+    EXPECT_NE(petsBefore, tlsEcs.actorRegistry.get<PlayerPetComp>(player).SerializeAsString());
 }
 
 // 归元城原创 NPC 玩法（演武试招木桩=9、回合残局=10、人物奇谈=11）：
@@ -3752,6 +3818,7 @@ TEST(BattleLockContract, WriteLandsLockAndCtxTogetherAndResendIsIdempotent) {
 #include "proto/common/component/player_jianghu_comp.pb.h"  // 普通战书待退银两标记:备战扣款时写下的终局复核时刻
 #include "engine/core/type_define/player_login_identity_comp.h"  // 会话所在的 gate 进程
 #include "services/scene/player/comp/player_key_progress_save_comp.h"  // 预扣银两请求 1 秒内落盘的节流标记
+#include "services/scene/player/system/connection_lost_hold.h"  // 离线托管中的人没有大厅会话也能参战
 #include "table/code/jianghurule_table.h"  // 普通战书的银两价钱与玩法开关
 
 namespace {
@@ -3766,6 +3833,15 @@ void BindSnapshotSession(entt::entity player) {
     auto& identity = registry.emplace<PlayerLoginIdentityComp>(player);
     identity.sessionId = kSnapshotLevelSessionId;
     identity.gateInstanceId = kSnapshotGateInstance;
+}
+
+// 断线保留并且已确认挂机月卡:离线托管中(PlayerLifecycleSystem::OfflineHostedIdentity 有值)。会话由调用方先摘掉。
+void HostOffline(entt::entity player) {
+    PlayerConnectionLostComp held{connection_lost_hold::Clock::now(), kSnapshotLevelSessionId, /*loginGeneration=*/41u};
+    held.hostingStarted = true;
+    held.afkPass = connection_lost_hold::AfkPass::kActive;
+    held.afkPassExpiresAtSec = TimeSystem::NowSecondsUTC() + 3600;
+    tlsEcs.actorRegistry.emplace_or_replace<PlayerConnectionLostComp>(player, held);
 }
 
 // 快照等级 = playerlevel::CappedLevel(存储等级):超上限按上限,0 按 1;LevelComp 的存储值原样携带,升回新版本后恢复。
@@ -3933,6 +4009,12 @@ TEST_F(PlayerBattleSettlementTest, GarrisonSnapshotKeepsOnlyTheBuildAndChangesNo
     PlayerBattleSystem::CaptureGarrisonSnapshot(request, offlineResponse);
     EXPECT_EQ(kFeatureUnavailable, offlineResponse.error_message().id()) << "没有活会话";
     EXPECT_FALSE(offlineResponse.has_snapshot());
+
+    HostOffline(player);
+    CaptureGarrisonSnapshotResponse hostedResponse;
+    PlayerBattleSystem::CaptureGarrisonSnapshot(request, hostedResponse);
+    EXPECT_EQ(kFeatureUnavailable, hostedResponse.error_message().id()) << "离线托管能参战,守旗阵仍只收在线本人";
+    EXPECT_FALSE(hostedResponse.has_snapshot());
 }
 
 // 匹配成局时没有活会话的人要在挂冻结、占道具、扣银两之前就拒掉:放进去的话 battle 会拒绝整局建房,而开局原件已经落库,
@@ -3962,7 +4044,7 @@ TEST_F(PlayerBattleSettlementTest, PrepareRefusesAMemberWithoutAUsableClientSess
         EXPECT_FALSE(registry.any_of<InBattleComp>(player));
     };
 
-    session.set_gate_session_id(kInvalidSessionId); // 断线保留、离线托管中:实体在,会话已摘
+    session.set_gate_session_id(kInvalidSessionId); // 断线保留:实体在,会话已摘
     expectRefused(prepare(811), kFeatureUnavailable);
 
     session.set_gate_session_id(kSnapshotLevelSessionId);
@@ -3974,6 +4056,43 @@ TEST_F(PlayerBattleSettlementTest, PrepareRefusesAMemberWithoutAUsableClientSess
     const auto prepared = prepare(813);
     EXPECT_EQ(0u, prepared.error_message().id());
     EXPECT_EQ(kSnapshotGateInstance, prepared.snapshot().routing().gate_instance_id());
+    EXPECT_FALSE(prepared.snapshot().offline_hosted());
+    EXPECT_TRUE(registry.any_of<InBattleComp>(player));
+}
+
+// 离线托管中的队员没有大厅会话,但要跟着在线队长参战(afk-offline-hosted-battle.md):gate 路由三项留空、标上 offline_hosted,
+// scene 路由照填。修复前这里与断线一样回业务码,匹配预检放行了也开不了战。月卡过期就不再算托管,回到断线口径。
+TEST_F(PlayerBattleSettlementTest, PrepareAdmitsAnOfflineHostedMemberWithAnEmptyGateRoute) {
+    auto& registry = tlsEcs.actorRegistry;
+    registry.emplace<LevelComp>(player).set_level(10);
+    registry.emplace<PlayerUint32Comp>(player);
+    registry.emplace<PlayerProfileComp>(player);
+    registry.emplace<PlayerSkillListComp>(player);
+    registry.emplace<PlayerPetComp>(player);
+    auto& bags = registry.emplace<PlayerBagsComp>(player);
+    for (auto& bag : bags.bags) bag.SetPlayerGuid(Guid{playerId});
+    BindSnapshotSession(player);
+    registry.get<PlayerSessionSnapshotComp>(player).set_gate_session_id(kInvalidSessionId);
+    HostOffline(player);
+    auto& held = registry.get<PlayerConnectionLostComp>(player);
+    ScopedLockScriptRecorder recorder; // 备战成功会走到写锁:不连 Redis
+
+    held.afkPassExpiresAtSec = TimeSystem::NowSecondsUTC();
+    PrepareBattleResponse expired;
+    PlayerBattleSystem::PrepareBattle(MakePrepareRequest(playerId, 821), expired);
+    EXPECT_EQ(kFeatureUnavailable, expired.error_message().id());
+    EXPECT_FALSE(registry.any_of<InBattleComp>(player));
+
+    HostOffline(player);
+    PrepareBattleResponse hosted;
+    PlayerBattleSystem::PrepareBattle(MakePrepareRequest(playerId, 822), hosted);
+    ASSERT_EQ(0u, hosted.error_message().id());
+    EXPECT_TRUE(hosted.snapshot().offline_hosted());
+    const auto& routing = hosted.snapshot().routing();
+    EXPECT_EQ(0u, routing.session_id());
+    EXPECT_EQ(0u, routing.gate_node_id());
+    EXPECT_TRUE(routing.gate_instance_id().empty());
+    EXPECT_EQ(GetNodeInfo().node_uuid(), routing.scene_instance_id());
     EXPECT_TRUE(registry.any_of<InBattleComp>(player));
 }
 
@@ -4709,6 +4828,50 @@ TEST_F(PlayerBattleProgressionTest, GuildWarGrantsExpOnlyWithZeroSilver) {
     ASSERT_TRUE(PlayerBattleSettlementTestAccess::Apply(player, settlement));
     EXPECT_EQ(1300u, tlsEcs.actorRegistry.get<LevelComp>(player).total_exp());
     EXPECT_EQ(0u, CurrencySystem::GetBalance(player, kCurrencyGold));
+}
+
+// 万法同源（技能克隆）公共场的奖励与物法易势 5V5 同一口径：胜局和达标负局都有经验、银两。
+TEST_F(PlayerBattleProgressionTest, SkillCloneGrantsExpAndSilverLikePolarity) {
+    settlement.set_match_mode(match::MATCH_MODE_SKILL_CLONE);
+    settlement.set_use_free_preset(true);
+    settlement.set_battle_id(8251);
+    settlement.set_outcome(BATTLE_OUTCOME_SIDE_A_WIN);
+    ASSERT_TRUE(PlayerBattleSettlementTestAccess::Apply(player, settlement));
+    EXPECT_EQ(1300u, tlsEcs.actorRegistry.get<LevelComp>(player).total_exp());
+    EXPECT_EQ(1000u, CurrencySystem::GetBalance(player, kCurrencyGold));
+
+    settlement.set_battle_id(8252);
+    settlement.set_outcome(BATTLE_OUTCOME_SIDE_B_WIN);
+    ASSERT_TRUE(PlayerBattleSettlementTestAccess::Apply(player, settlement));
+    EXPECT_EQ(1300u + 800u, tlsEcs.actorRegistry.get<LevelComp>(player).total_exp());
+    EXPECT_EQ(1000u + 500u, CurrencySystem::GetBalance(player, kCurrencyGold));
+}
+
+// 少一行奖励，结算不会报错，只是那种局白打；表校验必须在启动和热更时拦下来。
+TEST_F(PlayerBattleProgressionTest, TableValidationRejectsAModeWithoutItsRewardRow) {
+    auto withoutSkillCloneLoss = std::make_shared<BattleProgressionRewardTableManager::Snapshot>();
+    for (const auto& row : BattleProgressionRewardTableManager::Instance().FindAll().data()) {
+        if (row.match_mode() == match::MATCH_MODE_SKILL_CLONE &&
+            row.outcome_tier() == battleprogression::kOutcomeTierQualifiedNonWin) {
+            continue;
+        }
+        *withoutSkillCloneLoss->data.add_data() = row;
+    }
+    BattleProgressionRewardTableManager::Instance().InstallSnapshot(withoutSkillCloneLoss);
+    EXPECT_FALSE(PlayerAttributeSystem::ValidateProgressionTables());
+}
+
+// 五行幻境胜局按 PVE 能评出材料份数，但一份都不入账，战果里也就不能写，否则结算横幅会显示没到手的材料。
+TEST_F(PlayerBattleProgressionTest, WuxingTowerWinRecordsNoMaterialUnitsBecauseNoneAreCredited) {
+    settlement.set_battle_id(8261);
+    settlement.set_match_mode(match::MATCH_MODE_PVE_SOLO);
+    settlement.set_outcome(BATTLE_OUTCOME_SIDE_A_WIN);
+    settlement.mutable_tower_settlement()->set_floor(1);
+    ASSERT_TRUE(PlayerBattleSettlementTestAccess::Apply(player, settlement));
+    EXPECT_EQ(1000u, tlsEcs.actorRegistry.get<LevelComp>(player).total_exp());
+    EXPECT_EQ(0u, tlsEcs.actorRegistry.get<ClientRequestLedgerComp>(player).material_reward().available_units());
+    ASSERT_EQ(1, Results().entries_size());
+    EXPECT_EQ(0u, Results().entries(0).material_credit_units_added());
 }
 
 TEST_F(PlayerBattleProgressionTest, WeeklySilverCapSplitsAcrossSoftCapAndClampsAtHardCapWhileExpFull) {

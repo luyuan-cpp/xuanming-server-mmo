@@ -69,15 +69,15 @@ TEST_F(SceneSpawnTest, EveryConfiguredSceneHasNavigationAndAnExactSpawn) {
 TEST_F(SceneSpawnTest, ThreeDestinationsUseDistinctGeometry) {
     auto& nav = SceneNavManager::Instance();
     ASSERT_NE(nullptr, nav.Get(1));
-    ASSERT_NE(nullptr, nav.Get(23007));
+    ASSERT_NE(nullptr, nav.Get(30));
     ASSERT_NE(nullptr, nav.Get(34));
-    EXPECT_NE(nav.Get(1), nav.Get(23007));
+    EXPECT_NE(nav.Get(1), nav.Get(30));
     EXPECT_NE(nav.Get(1), nav.Get(34));
-    EXPECT_NE(nav.Get(23007), nav.Get(34));
+    EXPECT_NE(nav.Get(30), nav.Get(34));
 }
 
 TEST_F(SceneSpawnTest, UnsetAndInvalidSavedLocationsUseEachDestinationSpawn) {
-    for (const uint32_t id : {1u, 23007u, 34u}) {
+    for (const uint32_t id : {1u, 30u, 34u}) {
         SCOPED_TRACE(id);
         SelectScene(id);
         const auto expected = SceneSpawnSystem::DefaultSpawnFor(id);
@@ -91,7 +91,7 @@ TEST_F(SceneSpawnTest, UnsetAndInvalidSavedLocationsUseEachDestinationSpawn) {
 }
 
 TEST_F(SceneSpawnTest, ReentryPreservesLegalPositionWhileMapTravelUsesDestinationSpawn) {
-    for (const uint32_t id : {1u, 23007u, 34u}) {
+    for (const uint32_t id : {1u, 30u, 34u}) {
         SCOPED_TRACE(id);
         SelectScene(id);
         const auto spawn = SceneSpawnSystem::DefaultSpawnFor(id);
@@ -183,18 +183,10 @@ TEST_F(SceneSpawnTest, Batch20261129LoadedMapsRouteAllLandmarksBlockObstaclesAnd
          {{18.25, 64.25}, {32.25, 64.75}, {72.0, 53.25}, {89.25, 69.75}, {86.25, 110.25}, {98.25, 118.25}, {91.25, 156.25}, {28.25, 150.25}, {50.25, 180.25}, {82.25, 196.25}},
          {{58.25, 54.25}, {82.25, 53.25}, {96.25, 68.25}, {32.25, 79.0}, {100.25, 156.25}, {92.25, 184.25}, {64.25, 232.25}, {2.25, 120.25}},
          {58.25, 54.25}},
-        {19000, 87.75, 75.25,
-         {{117.75, 46.25}, {84.75, 32.25}, {96.75, 126.75}, {45.25, 133.75}},
-         {{135.75, 39.25}, {127.75, 99.25}, {115.25, 124.25}, {34.75, 78.25}},
-         {34.75, 78.25}},
         {9000, 85.0, 172.00000000000003,
          {{100.0, 12.000000000000002}, {16.500000000000025, 168.50000000000003}, {7.999999999999988, 393.0}, {273.0, 253.5}, {288.0, 269.0}, {303.0, 275.0}},
          {{272.0, 83.00000000000001}, {233.5, 108.0}, {143.0, 81.5}, {207.0, 219.0}, {190.0, 150.0}},
          {190.0, 150.0}},
-        {23007, 75.625, 108.75,
-         {{88.125, 58.125}, {51.875, 90.0}, {30.625, 200.0}, {116.875, 72.5}, {198.125, 43.75}, {264.375, 81.25}},
-         {{20.0, 37.5}, {20.0, 218.75}, {44.375, 130.625}, {110.0, 40.0}, {210.0, 87.5}},
-         {44.375, 130.625}},
         {1, 64.0, 150.0,
          {{132.5, 35.0}, {103.75, 40.0}, {96.0, 208.0}, {140.625, 273.75}, {70.625, 65.0}, {28.0, 240.0}, {21.0, 266.0}, {11.0, 131.0}, {20.0, 29.0}, {70.0, 252.0}},
          {{96.0, 56.0}, {48.0, 32.0}, {103.75, 140.0}, {122.5, 208.0}, {120.0, 240.0}, {76.0, 95.0}, {99.0, 252.0}, {24.0, 53.125}},

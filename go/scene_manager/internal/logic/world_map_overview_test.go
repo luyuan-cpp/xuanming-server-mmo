@@ -139,8 +139,8 @@ func TestWorldTideAndDailyHotspot_Deterministic(t *testing.T) {
 
 func TestPublishWorldChannelDirectoriesForZone_PublishesWorldMapOverview(t *testing.T) {
 	sc, mr := newTestSvcCtxWithWorldScenes(t)
-	// 准备 World 表：1(主城)、9000(观海长堤)、23007(听涛渔寨)、34(瀑布镇)、15(云隐仙府，不在默认开放总览)。
-	t.Cleanup(SetWorldConfIdsForTest([]uint64{1, 9000, 23007, 34, 15}))
+	// 准备 World 表：1(主城)、9000(观海长堤)、30(古庙庭院)、34(瀑布镇)、15(云隐仙府，不在默认开放总览)。
+	t.Cleanup(SetWorldConfIdsForTest([]uint64{1, 9000, 30, 34, 15}))
 	mr.ZAdd(nodeLoadKey(testZoneId), 0, "10")
 
 	seedMap := func(confID uint64, sceneID uint64, players int) {
@@ -150,11 +150,11 @@ func TestPublishWorldChannelDirectoriesForZone_PublishesWorldMapOverview(t *test
 			seedSceneMembers(mr, sceneID, players)
 		}
 	}
-	seedMap(1, 10001, 10)    // >=8 -> CROWDED
-	seedMap(9000, 60001, 3)  // 1..7 -> ACTIVE
-	seedMap(23007, 30001, 2) // 1..7 -> ACTIVE（默认开放野外图）
-	seedMap(34, 40001, 0)    // 0 -> QUIET
-	seedMap(15, 100001, 20)  // 不在 OpenWorldMapIds [1,34,9000,23007]，不应进入总览
+	seedMap(1, 10001, 10)   // >=8 -> CROWDED
+	seedMap(9000, 60001, 3) // 1..7 -> ACTIVE
+	seedMap(30, 30001, 2)   // 1..7 -> ACTIVE（默认开放野外图）
+	seedMap(34, 40001, 0)   // 0 -> QUIET
+	seedMap(15, 100001, 20) // 不在 OpenWorldMapIds [1,30,34,9000]，不应进入总览
 
 	now := time.Unix(2*3600+600, 0).UTC() // roundIndex=2 -> candidates[2]=34 灵潮激活中
 	// 放一名在场的神秘商人到地图 34。
@@ -186,26 +186,26 @@ func TestPublishWorldChannelDirectoriesForZone_PublishesWorldMapOverview(t *test
 	assert.Equal(t, uint64(40001), overview.GetTide().GetRecommendedSceneId())
 	assert.Equal(t, uint32(1), overview.GetTide().GetRecommendedChannelNo())
 
-	// 仅包含开放图 [1, 34, 9000, 23007]，不含非默认总览图 15；协议约定按 scene_config_id 升序下发，与配置里的先后无关。
+	// 仅包含开放图 [1, 30, 34, 9000]，不含非默认总览图 15；协议约定按 scene_config_id 升序下发，与配置里的先后无关。
 	require.Len(t, overview.GetMaps(), 4)
 	assert.Equal(t, uint32(1), overview.GetMaps()[0].GetSceneConfigId())
 	assert.Equal(t, scenepb.WorldMapHeatLevel_WORLD_MAP_HEAT_LEVEL_CROWDED, overview.GetMaps()[0].GetHeatLevel())
 	assert.Equal(t, uint32(10), overview.GetMaps()[0].GetTotalPlayerCount())
 	assert.False(t, overview.GetMaps()[0].GetIsTideMap())
 
-	assert.Equal(t, uint32(34), overview.GetMaps()[1].GetSceneConfigId())
-	assert.Equal(t, scenepb.WorldMapHeatLevel_WORLD_MAP_HEAT_LEVEL_QUIET, overview.GetMaps()[1].GetHeatLevel())
-	assert.True(t, overview.GetMaps()[1].GetIsTideMap())
-	assert.True(t, overview.GetMaps()[1].GetHasMysteryMerchant())
-	assert.Equal(t, uint64(40001), overview.GetMaps()[1].GetRecommendedSceneId())
+	assert.Equal(t, uint32(30), overview.GetMaps()[1].GetSceneConfigId())
+	assert.Equal(t, scenepb.WorldMapHeatLevel_WORLD_MAP_HEAT_LEVEL_ACTIVE, overview.GetMaps()[1].GetHeatLevel())
+	assert.False(t, overview.GetMaps()[1].GetIsTideMap())
 
-	assert.Equal(t, uint32(9000), overview.GetMaps()[2].GetSceneConfigId())
-	assert.Equal(t, scenepb.WorldMapHeatLevel_WORLD_MAP_HEAT_LEVEL_ACTIVE, overview.GetMaps()[2].GetHeatLevel())
-	assert.False(t, overview.GetMaps()[2].GetHasMysteryMerchant())
+	assert.Equal(t, uint32(34), overview.GetMaps()[2].GetSceneConfigId())
+	assert.Equal(t, scenepb.WorldMapHeatLevel_WORLD_MAP_HEAT_LEVEL_QUIET, overview.GetMaps()[2].GetHeatLevel())
+	assert.True(t, overview.GetMaps()[2].GetIsTideMap())
+	assert.True(t, overview.GetMaps()[2].GetHasMysteryMerchant())
+	assert.Equal(t, uint64(40001), overview.GetMaps()[2].GetRecommendedSceneId())
 
-	assert.Equal(t, uint32(23007), overview.GetMaps()[3].GetSceneConfigId())
+	assert.Equal(t, uint32(9000), overview.GetMaps()[3].GetSceneConfigId())
 	assert.Equal(t, scenepb.WorldMapHeatLevel_WORLD_MAP_HEAT_LEVEL_ACTIVE, overview.GetMaps()[3].GetHeatLevel())
-	assert.False(t, overview.GetMaps()[3].GetIsTideMap())
+	assert.False(t, overview.GetMaps()[3].GetHasMysteryMerchant())
 }
 
 func TestPickMerchantChannelWithTideBias(t *testing.T) {

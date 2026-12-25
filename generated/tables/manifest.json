@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "schema_digest": "6a578cdcd421283b",
-  "version": 177,
-  "content_digest": "0112e5e7491f12b9f3d5d812ef157d2100ae2572a7ccb3ed8e4842e2683a54a1",
-  "generated_at": "2026-12-23T01:02:01Z",
+  "version": 178,
+  "content_digest": "50034fac74f8800e22b9977603d9bdcb3ef19ac503e330c5ccc720655d0afb1f",
+  "generated_at": "2026-12-25T10:21:43Z",
   "source_rev": {
-    "commit": "a242bbbf0f68cd1a0fb5eee177c5861c59c3f8fe",
+    "commit": "1b3848507225a219ff9912f470d57f6137da92d2",
     "data_dirty": true
   },
   "table_count": 84,
@@ -339,24 +339,24 @@
       "name": "BaseScene",
       "hot_reload": false,
       "ids_permanent": false,
-      "rows": 14,
+      "rows": 12,
       "source": {
         "file": "BaseScene.xlsx",
-        "size": 5628,
-        "sha256": "a4b5131780246385c4943d9167a2e85a1e8721eed307585aaa4651a660bed811"
+        "size": 5534,
+        "sha256": "d3c9cc1eaa7250556646621548ff334b9da6235596be529a7bc836ee87787b2a"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "basescene.json",
-          "size": 2415,
-          "sha256": "68867db1e61d0626c70d9666c72be67d5305055378e1c78ba6e4b290e1ad52bd"
+          "size": 2044,
+          "sha256": "07979c23c5b0b077c4dd8886a1024291cc6a6b79b1b9841a7abb003df0a27298"
         },
         {
           "kind": "binary",
           "file": "basescene.pb",
-          "size": 1256,
-          "sha256": "e209fee0612ada346399fcfb6190aec9d1ae187ff78440064578dd784a55e49d"
+          "size": 1051,
+          "sha256": "4848ded49ccd92f43d4b0412b00ad10d9ed3dbc8bbf5efaeee6d8a5dff030621"
         }
       ]
     },
@@ -364,24 +364,24 @@
       "name": "BattleProgressionReward",
       "hot_reload": true,
       "ids_permanent": false,
-      "rows": 20,
+      "rows": 22,
       "source": {
         "file": "BattleProgressionReward.xlsx",
-        "size": 5659,
-        "sha256": "dd4c08703ce7a4e492d1917e2891b5b485ae5eeffad9dec794e60ba20fe6d5e8"
+        "size": 5736,
+        "sha256": "5e872af3ab4880d93b79d93b189f93014a9b924d60ce40b2cdf3c6e401745945"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "battleprogressionreward.json",
-          "size": 2544,
-          "sha256": "b633bcf3d18a312ac49ad857982cba2d22e2e7f0ca648e552049e8548b48e15d"
+          "size": 2800,
+          "sha256": "4a4e84dcc04abd671939423d05093e26fd3f72afadfe44ecaf18d2f85852270c"
         },
         {
           "kind": "binary",
           "file": "battleprogressionreward.pb",
-          "size": 279,
-          "sha256": "2c497d742070aae9d194e83c599e1273dd5ad3f0046214ed7036d9d03ebdb276"
+          "size": 307,
+          "sha256": "4088374207c9fa8245f1443749b871027ff81f44f6ff8823392daaa164da4838"
         }
       ]
     },
@@ -464,24 +464,24 @@
       "name": "Class",
       "hot_reload": false,
       "ids_permanent": false,
-      "rows": 9,
+      "rows": 4,
       "source": {
         "file": "Class.xlsx",
-        "size": 5415,
-        "sha256": "1057552b163dff70b76ae93ed9a3b3b3a58213dba410318ea9d0867f8d45a0ea"
+        "size": 5472,
+        "sha256": "965b6eb7d99963202a7a08492c8b18542d63b5e66328521605773460ad71a425"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "class.json",
-          "size": 2019,
-          "sha256": "1afead7271dad93e85afdb455d247e410f66ecc1670a0d18271551ba54219bce"
+          "size": 904,
+          "sha256": "8b4a8d47a3934c4934e9a69102868acfd983a68e664b7d94b8c4fc04b5a6c4b6"
         },
         {
           "kind": "binary",
           "file": "class.pb",
-          "size": 238,
-          "sha256": "c1a05fb66799893e0046037bcf7a12859cfb8fbf676db9f2fdba0f91ddbb26e2"
+          "size": 108,
+          "sha256": "cf353ed4ae8bfd0ef1b94c456c2eaed18cd74f8357d02d726b90e1da4c92669d"
         }
       ]
     },
@@ -567,21 +567,21 @@
       "rows": 41,
       "source": {
         "file": "Dungeon.xlsx",
-        "size": 7175,
-        "sha256": "f29588a834a5c7bb92f84ecb7d8bbe74106c2a28918e7e7a805c99a2298427f7"
+        "size": 7178,
+        "sha256": "ffb399ae9c83cda74c9f9fb7433414c7725c592d02b682d17bec9330f98bb588"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "dungeon.json",
-          "size": 10025,
-          "sha256": "bff2b7fb50f9ef20a36d183ea7aa8676b53cb952ac779ea1fef467f698c906ed"
+          "size": 10013,
+          "sha256": "c43a230c46d7723c343598108aae005e212c6331480474a55686e4c97afb215d"
         },
         {
           "kind": "binary",
           "file": "dungeon.pb",
-          "size": 880,
-          "sha256": "e03c4c6446fe4e454dddcc4f1ce30696c426beb10fe3d9533f2476e9d75522d9"
+          "size": 872,
+          "sha256": "0057a0c147d6bbab7959d0a4e6c11bbe5134749f12494fcfdfe3c0c97a29e7b4"
         }
       ]
     },
@@ -1317,21 +1317,21 @@
       "rows": 15,
       "source": {
         "file": "MysteryMerchantSpot.xlsx",
-        "size": 5957,
-        "sha256": "a8d790547835b3ddbd447177941c19e8b7b779a4b18cbe0c22806e73f9a743bf"
+        "size": 5964,
+        "sha256": "49c39cdd30c5f466d4fdde7041e81bd40f8f8df0c9760cf284db6e09a9b6da6a"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "mysterymerchantspot.json",
-          "size": 2241,
-          "sha256": "2d6f48dfd142bba71ca490b0e1e379244c8aff4e135beaeba7efd1dba952ba1d"
+          "size": 2234,
+          "sha256": "3f06ef0c41963e9a8b3e5c330b427125cd63e6d2d6b4e989c58b7754b5ba51f3"
         },
         {
           "kind": "binary",
           "file": "mysterymerchantspot.pb",
-          "size": 1049,
-          "sha256": "0de1d27578d2aa662fbc7604b04f3414161339a736dda277df2ec403b5753b77"
+          "size": 1053,
+          "sha256": "bcdb925d05a6a70db6c74380eae49b13c823ea8b2f0de4864c31737be7c92520"
         }
       ]
     },
@@ -1992,21 +1992,21 @@
       "rows": 42,
       "source": {
         "file": "TrialJournalEntry.xlsx",
-        "size": 10536,
-        "sha256": "c1d8726af54d96bdd386b753ea0dfc87eb1d4afb2d3b065ed612e65cf616f441"
+        "size": 10535,
+        "sha256": "d4a159083b4bab065e60a8e597406ff3364ec5d4caf2e2646657283b10a4236b"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "trialjournalentry.json",
           "size": 25470,
-          "sha256": "52d7765c042c72673d61ece3f3997417d1bb6f247aef65e4db15240913f823ed"
+          "sha256": "63eff88e76580e47fcf9ca7deb762f86835627108ff51daa7c1df3fbdeb31169"
         },
         {
           "kind": "binary",
           "file": "trialjournalentry.pb",
           "size": 12706,
-          "sha256": "cf1e4942992dcbfc648cb73fde61b1892124deacb87803b0ad2115ca753931f1"
+          "sha256": "8ea26c5837dc5717c8784a81f9c7c50178b2000a6e3b43bf30051b0314eeb0cb"
         }
       ]
     },
@@ -2017,21 +2017,21 @@
       "rows": 31,
       "source": {
         "file": "TrialJournalMilestone.xlsx",
-        "size": 11067,
-        "sha256": "ad2ae64a224daa67f4440363785f1595033eb7208cbf32bfedcd702c5082a799"
+        "size": 11066,
+        "sha256": "9273797875aee4cb5a1469e60d7a348509a7ae462e5f6675d567ff81a176f6c5"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "trialjournalmilestone.json",
           "size": 19349,
-          "sha256": "ab3d61ad3a5451896f8158888e1bf811de97b30446ee96817601f25f662aeaaf"
+          "sha256": "52e4922aa0274ac6c6cbdee922b027f911a3c7c52b00e7698914c1a407b0fb04"
         },
         {
           "kind": "binary",
           "file": "trialjournalmilestone.pb",
           "size": 10079,
-          "sha256": "e5578d77adb62635a57912403c6fb3d6ac47dfba6728f19cd0fd3a824fbacb30"
+          "sha256": "a7f82d61a1c2f61ba0a5eec2d5d7e5bcbacc97ff90a1b457ca99dfa292f6e177"
         }
       ]
     },
@@ -2042,21 +2042,21 @@
       "rows": 96,
       "source": {
         "file": "TrialJournalSeal.xlsx",
-        "size": 10295,
-        "sha256": "04389bfe914de5f2a7c111fe9fb9a3b0235b69a0aaafb16cdb30085b5d0d7266"
+        "size": 10294,
+        "sha256": "97f77541e74c2b04438e9512b6f6865e8b92b2304d0e13a6b2ac0c2ced13dabb"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "trialjournalseal.json",
           "size": 24742,
-          "sha256": "54c1efe825a97b688510a03738be183288d9edd3931e2f6fd5015e53cebc6318"
+          "sha256": "0c9a67f13615fce23669ec92071947d4c2a74449d6c3a92351204b87771fbc4e"
         },
         {
           "kind": "binary",
           "file": "trialjournalseal.pb",
           "size": 10380,
-          "sha256": "57d8e199c027be3c8744d8ba6683deb1f2663b21f45ce7b60e8bb7d7dd363901"
+          "sha256": "226dde843bf01e4f39154fb484bde0fa8240962e08e9450b28d524add22e03b0"
         }
       ]
     },
@@ -2064,24 +2064,24 @@
       "name": "World",
       "hot_reload": false,
       "ids_permanent": false,
-      "rows": 9,
+      "rows": 7,
       "source": {
         "file": "World.xlsx",
-        "size": 5026,
-        "sha256": "80ad7cc1bf4494fbdc965ebb8f0b7ee842109755f2db309edd7c27ed26913375"
+        "size": 5001,
+        "sha256": "34b50ee78167867284577da51b0d7d3ab23aba5d8f773296cc3f8c80e677b75e"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "world.json",
-          "size": 402,
-          "sha256": "4f6e588b6732b9a8f79bf530074423a31e84ee7c16f6b5e89fa2fd597a5cedc0"
+          "size": 310,
+          "sha256": "466b4c1a26b02db463002f498b34db9f8ce2f5b9bf0bdbb60e24a701d9615a2d"
         },
         {
           "kind": "binary",
           "file": "world.pb",
-          "size": 72,
-          "sha256": "95a8aa4bb2004c5da9da3865951966db3ac0371949bd0ce25646c33b1f2aa3cb"
+          "size": 52,
+          "sha256": "856a8e4483a4165561c2648974cf099f1323c8df6667e7482e1edb19ea33b58c"
         }
       ]
     },
