@@ -20,6 +20,10 @@ inline constexpr uint64_t kRoundDurationMs = 6000;
 inline constexpr uint64_t kActionTimeoutMs = 25000;
 // 首领试炼 V2 手动指令窗收紧至 18 秒，减少多人干等（boss-trial-planning-ui.md §3.1）。
 inline constexpr uint64_t kBossTrialActionTimeoutMs = 18000;
+// 「本回合战斗」阶段的长度 = 出手次数(TurnBattleEngine::LastActedCount)× 本值;客户端把这段时间平均分给每次出手来播。
+inline constexpr uint64_t kFightMsPerAct = 1500;
+// 「回合结束」阶段:看清血量、播中毒流血这类回合末结算,之后才开始收集下一回合的指令。
+inline constexpr uint64_t kRoundEndMs = 3000;
 // 论剑 V3 战前 15 秒明牌变阵窗口（仅正式自养论剑与赛季锦标赛开启，全员锁定或到期立即进第 1 回合）。
 inline constexpr uint64_t kTacticalPrepTimeoutMs = 15000;
 inline constexpr uint32_t kTacticalPrepDurationSeconds = 15;
@@ -64,12 +68,10 @@ inline constexpr uint32_t kMatchModeSkillClone = 13;
 // 天墉生死状默认 30 回合上限（打满双方均存活权威判平）。
 inline constexpr uint32_t kJianghuDuelDefaultMaxRounds = 30;
 
-// 帮会全天帮战 V2（docs/design/guild-play-v2.md）：
-// 第 12 回合起启用「决胜煞气」：每层增伤 +15%、疗盾 -15%（下限 20%），20 回合打满判平。
+// 帮会全天帮战 V2（docs/planning/guild-play-v2.md §2.2）：20 回合打满判平；「决胜煞气」每层增伤 +15%、疗盾 -15%（下限 20%），
+// 第几回合起由 GuildWarRule.frenzy_start_round 定，开战时冻结进 GuildWarBattleContext。
 inline constexpr uint32_t kGuildWarDefaultMaxRounds = 20;
-inline constexpr uint32_t kGuildWarEscalationStartRound = 12;
-inline constexpr uint32_t kGuildWarEscalationDamageStepPct = 15;
-inline constexpr uint32_t kGuildWarEscalationSupportStepPct = 15;
+inline constexpr uint32_t kGuildWarEscalationStepPct = 15;
 
 // 论剑 / 竞技 PVP V2 体验规则（docs/design/ranked-play-v2-overhaul.md）：
 // 1. 主目标凝锋：竞技 PVP 人物多目标直伤技在目标不足上限时，显式主目标伤害 +20%（恢复 1V1/残局集火博弈）；
@@ -79,8 +81,7 @@ inline constexpr uint64_t kPvpPrimaryFocusNum = 120;
 inline constexpr uint64_t kPvpPrimaryFocusDen = 100;
 inline constexpr uint32_t kPvpEscalationMinMaxRounds = 10;
 inline constexpr uint32_t kPvpEscalationLeadRounds = 7;
-inline constexpr uint32_t kPvpEscalationDamageStepPct = 10;
-inline constexpr uint32_t kPvpEscalationSupportStepPct = 10;
+inline constexpr uint32_t kPvpEscalationStepPct = 10;
 inline constexpr uint32_t kPvpEscalationSupportFloorPct = 20;
 inline constexpr uint32_t kPvpSurrenderUnlockRound = 5;
 inline constexpr uint32_t kPvpSurrenderRejectCooldownRounds = 3;
@@ -293,30 +294,6 @@ inline constexpr uint64_t kPolarityDamageDen = 100;
 // match 侧凑单人数同步收口 min(配置值, 5),双侧强制;Dungeon 表存在 max_team_size=10
 // 的历史行,以本常量为准,不改表重导
 inline constexpr uint32_t kMaxBattleTeamSize = 5;
-
-// 全自动房间(全体存活玩家均挂机)的回合推进间隔**下限**:装填回合时 AllPlayersReady()
-// 立即为真的房间,节点回合 timer 不等整个行动窗口——既不空转刷回合
-// (观众/客户端跟得上),也不傻等行动窗口(D13)。实际间隔见 AutoRoundIntervalMsFor
-inline constexpr uint64_t kAutoRoundIntervalMs = 2000;
-
-// 问道式两段独立计时(2026-12-24 负责人定):每回合「攻击演出时间」与「指令收集时间」彻底分离。
-// 全员自动时,上一回合 1.0x 攻击演出(EstimateTurnPlaybackMs)播完后,指令收集阶段留 3 秒自动倒计时缓冲(3→2→1),
-// 玩家看清血量后仍可点取消自动切回 25s/18s 手动窗口;不取消则 3 秒到点自动出招。
-inline constexpr uint64_t kAutoCommandWindowMs = 3000;
-
-// 全自动间隔按刚结算那一回合出手的单位数放宽(pve-team-size-matching.md §2.2)。客户端要在这个窗口里
-// 把那一回合演完:每个出手单位约 0.9s、压缩上限 6 倍、收尾余量 0.3s(客户端 PlaybackBudget),
-// 固定 2000ms 只容得下约 11 个单位;PVE 按人数放大后一局最多 5 人 + 5 宠 + 10 怪,不放宽的话
-// 客户端会把整回合演出跳过。每单位 250ms:8 个单位以内仍是 2000ms(既有节奏不变),
-// 15 个 3750ms,20 个 5000ms
-inline constexpr uint64_t kAutoRoundPerActorMs = 250;
-
-// actedActorCount = 刚结算那一回合排定出手的单位数(TurnBattleEngine::LastActionOrder().size());
-// 开局首次装填还没有回合可演,传 0 即得下限
-constexpr uint64_t AutoRoundIntervalMsFor(std::size_t actedActorCount) {
-    const uint64_t scaledMs = static_cast<uint64_t>(actedActorCount) * kAutoRoundPerActorMs;
-    return scaledMs > kAutoRoundIntervalMs ? scaledMs : kAutoRoundIntervalMs;
-}
 
 // ---- 技能类型位号(镜像 cpp/libs/services/scene/combat/skill/constants/skill.h 的 eSkillType) ----
 // SkillTable.skill_type 存的是位号(0..5),SkillPermission.skill_type 列按位号平铺

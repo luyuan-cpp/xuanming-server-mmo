@@ -1701,10 +1701,10 @@ void GateClientSessionHandler::DispatchTokenVerify(const muduo::net::TcpConnecti
 
 void GateClientSessionHandler::OnNodeRemoveEventHandler(const OnNodeRemoveEvent &pb)
 {
-	// 路由服节点摘除不需要在这里处理路由 lane:Node 先摘掉实体上的 MuduoGrpcChannelPtr,~Channel 把其上的在途调用
-	// 以 UNAVAILABLE 经 queueInLoop 排进下一轮,再触发本事件、DestroyEntity。那些失败回调经 rpc_reply_bridge 交给
-	// gate_lane::OnRouterCallFailed 认领(恰好一次)、回 1003、放行同一会话的下一条;放行时 PickRouter 要求实体
-	// 挂着通道,不会再选中被摘节点。这里清会话上记着的目标节点;场景服没了的会话另外登记,等不到改派就关连接让客户端重连。
+	// 路由服节点摘除不需要在这里处理路由 lane:Node 先摘掉实体上的 MuduoGrpcChannelPtr,其上的在途调用照常等结果
+	// (NodeConnector::ReleaseGrpcChannel),成功或失败都经 rpc_reply_bridge 交给 gate_lane 认领(恰好一次)、回给客户端、
+	// 放行同一会话的下一条;放行时 PickRouter 要求实体挂着通道,不会再选中被摘节点。
+	// 这里清会话上记着的目标节点;场景服没了的会话另外登记,等不到改派就关连接让客户端重连。
 	const auto now = gate_scene_entry::Clock::now();
 	std::size_t sessionsWithoutScene = 0;
 	for (auto &[sessionId, session] : tlsSessionManager.sessions())

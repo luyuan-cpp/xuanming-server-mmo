@@ -91,17 +91,27 @@ inline bool IsValidWeeklyAffixId(uint32_t affixId) {
     return affixId >= 1u && affixId <= kWeeklyAffixCount;
 }
 
-// 计算当前权威赛季周次（1 起）：有明确开季/开届时间时按 7 天递增；首测常开（startsAtMs == 0）对齐 UTC+8 周一 05:00。
+inline constexpr uint64_t kMsPerWeek = 7ULL * kMsPerDay;
+// 1970-01-01 00:00 UTC 是 UTC+8 的周四 08:00，距它之前最近的周一 05:00（UTC+8）是 3 天零 3 小时。
+inline constexpr uint64_t kMonday05Utc8ToEpochMs = (3ULL * 24ULL + 3ULL) * 3600ULL * 1000ULL;
+
+// 自然周的周次（1 起），每周一 05:00（UTC+8）换周。五行幻境的本周统计与周榜、首测常开赛季的周次都用它；
+// Java 版 SeasonRules 与 Go 版 data_service（删角时按周次摘榜）是同一个算法，三处钉同一组边界用例。
+constexpr uint32_t WeekIndexAt(uint64_t nowMs) {
+    return static_cast<uint32_t>((nowMs + kMonday05Utc8ToEpochMs) / kMsPerWeek) + 1u;
+}
+
+// 本周已经过去多少秒（0 起，不到 604800）。
+constexpr uint32_t SecondsIntoWeek(uint64_t nowMs) {
+    return static_cast<uint32_t>(((nowMs + kMonday05Utc8ToEpochMs) % kMsPerWeek) / 1000ULL);
+}
+
+// 计算当前权威赛季周次（1 起）：有明确开季/开届时间时按 7 天递增；首测常开（startsAtMs == 0）按自然周。
 inline uint32_t ComputeSeasonWeekIndex(uint64_t startsAtMs, uint64_t nowMs) {
-    constexpr uint64_t kMsPerWeek = 7ULL * 24ULL * 3600ULL * 1000ULL;
-    if (startsAtMs > 0) {
-        if (nowMs <= startsAtMs) {
-            return 1u;
-        }
-        return static_cast<uint32_t>((nowMs - startsAtMs) / kMsPerWeek) + 1u;
+    if (startsAtMs == 0) {
+        return WeekIndexAt(nowMs);
     }
-    constexpr uint64_t kMonday05CstOffsetMs = (3ULL * 24ULL - 3ULL) * 3600ULL * 1000ULL;
-    return static_cast<uint32_t>((nowMs + kMonday05CstOffsetMs) / kMsPerWeek) + 1u;
+    return nowMs <= startsAtMs ? 1u : static_cast<uint32_t>((nowMs - startsAtMs) / kMsPerWeek) + 1u;
 }
 
 // 由赛季/届号与周次确定性轮换全员对称周词缀（1..4）；任一为 0 返回 0。

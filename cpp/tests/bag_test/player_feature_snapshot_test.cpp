@@ -21,6 +21,7 @@
 #include "table/code/mission_table.h"
 #include "table/proto/tip/common_error_tip.pb.h"
 #include "thread_context/ecs_context.h"
+#include "../mission_sample_tables.h"
 
 namespace {
 
@@ -38,10 +39,7 @@ protected:
         for (auto& bag : bags.bags) bag.SetPlayerGuid(Guid{424200});
         return bags;
     }
-    void LoadMissions() {
-        MissionTableManager::Instance().Load();
-        ConditionTableManager::Instance().Load();
-    }
+    void LoadMissions() { mission_samples::Install(); }
     entt::entity player{entt::null};
 };
 
@@ -170,7 +168,6 @@ TEST_F(PlayerFeatureSnapshotTest, MissionCatalogueForLoadedEmptyStateListsAllCon
         EXPECT_TRUE(mission.configured());
         EXPECT_EQ(PLAYER_MISSION_NOT_ACCEPTED, mission.status());
         EXPECT_FALSE(mission.can_claim());
-        EXPECT_TRUE(mission.name().empty());
     }
 }
 

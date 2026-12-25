@@ -156,7 +156,7 @@
 
 ### 3.3 部署
 
-- `db.yaml`:2 副本、显式 `RollingUpdate`(maxSurge 1 / maxUnavailable 0)、preferred 反亲和、同文件 PDB、`terminationGracePeriodSeconds: 45`。
+- `db.yaml`:2 副本、显式 `RollingUpdate`(maxSurge 1 / maxUnavailable 0)、preferred 反亲和、同文件 PDB、`terminationGracePeriodSeconds: 45`(2026-12-24 改为 60,算法见 [scene-node-planned-drain.md](scene-node-planned-drain.md) §9「停机顺序」)。
 - 本机 `go_services.ps1`:db 的 `AllowMultiInstance` 放开(默认仍起 1 个,`-Counts db=N` 可多开)。
 
 ### 3.4 限制与未做
@@ -476,7 +476,7 @@ data_service 侧要配 `GuildInternalRpc`、NetworkPolicy 收口内部 RPC、首
 | `guild:assetop:maintenance:leader` | 全服 | 日对账只读 PENDING、刷 gauge；每小时最多自动放弃 200 行。重投 Tick 每个副本都跑，不归这把锁管 | 异常积压 | 保持 |
 | `trade:assetop:maintenance:leader` | 全服 | 同上，只放弃 TRADE_DEBIT；`AssetOp.Enabled` 现为 false | 异常积压 | 保持 |
 | `player_inbox:maintenance:leader` 下的补发、gauge | 全服 | 补发只扫到期未通知的行；gauge 是两条聚合查询；没有清理循环（原来空转的那个 2026-11-12 已删，条目行永久保留） | 近零、异常、在途量 | 保持 |
-| 同一把锁下的定时对账 | 全服 | 每小时读 24 小时内由消费方终结的行，每轮最多 2000 名玩家，超出就截断 | 业务量（战斗结算也进对账） | **改分片**（11-06 已落码，未编译）：64 个逻辑片用 HRW 分给 etcd 里注册的 stable 副本（与 match 的 poolowner 同法），每个副本只对账自己的分片，gauge 按本副本的分片求和，告警仍取 max() > 0。做法见[收件箱设计](player-inbox-service.md) §9.3「分片归属」 |
+| 同一把锁下的定时对账 | 全服 | 每小时读 24 小时内由消费方终结的行，每轮最多 2000 名玩家，超出就截断 | 业务量（战斗结算也进对账） | **改分片**（11-06 已落码，未编译）：64 个逻辑片用 HRW 分给 etcd 里注册的 stable 副本（与 match 的 poolowner 同法），每个副本只对账自己的分片，gauge 按本副本的分片求和，告警仍取 max() > 0。做法见[收件箱设计](player-inbox-service.md) §9.3「分片归属」。（2026-12-24 修订：定时对账已删，改成玩家换归属后头一次拉取时当场核对，跟着拉取一起随副本扩。64 片归属留着，现在给终态载荷置空用，见收件箱设计 §9.1、§9.3） |
 | `player_locator:session_reconciler:leader` 下的写者检查 | 全服 | 每 60 秒一次 etcd 只读 Txn | 节点数 | 保持 |
 | 同一把锁下的补建与日审计 | 全服 | 全键 SCAN 加逐 slot SSCAN，限速 200 页/秒 | 在线会话数；2000 万在线时一遍约 19 小时（[会话索引设计](player-locator-gate-session-index.md) §7） | **改分片**（11-10 已落码，未编译）：玩家域是 Cluster 时复用死 gate 清扫的 256 段租约，每个副本逐 slot 用 `CLUSTER GETKEYSINSLOT` 列键补成员、清脏成员，进度按段记在控制域；leader 只发布一遍、等它做完，就绪与审计的判据不变。单实例玩家域（dev）仍由 leader 自己扫。做法见会话索引设计 §4.5。扫描限速 `ScanPagesPerSecond` 11-12 定为全服预算，各副本按持有的段数分摊（落码未编译）：加副本不加重玩家域 Redis 的负担，一遍的耗时由预算定，不再留给压测按副本数去调 |
 | `guild_rank:maintenance_lock` | 全服互斥，不在请求路径上 | 启动重建（stable 副本）与合服折叠（有源区旧键时）之间互斥；不续期 | 不随积分写入量增长：写分、建帮上榜、解散摘榜都不拿它 | **已改**（C3，负责人 11-10 要求现在就改，11-11 落码，未编译）：写分改成按 `score_version` 的条件写入，锁只留给重建与折叠，做法见表下 |
@@ -522,6 +522,6 @@ data_service 侧要配 `GuildInternalRpc`、NetworkPolicy 收口内部 RPC、首
 |---|---|---|---|
 | A | `mmorpg` 迁 TiDB（§6） | 实际约 20 个文件 | A1～A5 11-06～10 已落码，未编译 |
 | B | Loki 3 副本加外部 S3；dev 档可选单进程 SeaweedFS 做测试夹具 | 8 个文件 | 11-10 已落码，未编译 |
-| C | §9 的三处：player_inbox 对账分片（C1）、player_locator 补建与审计分片（C2）、guild 排行锁退出写分路径（C3，加分数版本号） | 10～15 个文件 | C1 11-06、C2 11-10、C3 11-11 已落码未编译；C3 做法见 §9 表下 |
+| C | §9 的三处：player_inbox 对账分片（C1）、player_locator 补建与审计分片（C2）、guild 排行锁退出写分路径（C3，加分数版本号） | 10～15 个文件 | C1 11-06、C2 11-10、C3 11-11 已落码未编译；C3 做法见 §9 表下。C1 的定时对账 2026-12-24 已删，见 §9 表里那一行 |
 
 `k8s_deploy.ps1` 和它的契约测试同时有发布轨道（批 2b）、控制面按 zone 化等会话在改。动之前先给对方发消息，每次改前重读要改的那一段。Java 版（0.1.0-SNAPSHOT）只在 `PARITY.md` 登记待做。

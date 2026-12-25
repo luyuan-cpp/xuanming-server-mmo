@@ -4,11 +4,9 @@ import (
 	"fmt"
 	"sync"
 
-	"shared/tracing"
-
 	"github.com/zeromicro/go-zero/core/logx"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
+	"shared/grpcclient"
 )
 
 // ConnCache 按 endpoint("ip:port")缓存到 scene 节点的 gRPC 连接。
@@ -18,7 +16,7 @@ import (
 // 为此专门写了 ResetNodeConnCacheForTest。实例化之后 t.Cleanup(cache.Close) 就够了。
 //
 // 生命周期:连接由 Watcher 的 onRemove 回调在节点下线 / 换端口时 Remove;
-// 进程退出前调用方负责 Close。grpc.NewClient 是惰性连接,建缓存本身不产生 I/O,
+// 进程退出前调用方负责 Close。grpcclient.NewConn 是惰性连接,建缓存本身不产生 I/O,
 // 所以这里不需要超时,也不需要 ctx。
 //
 // 线程安全:所有方法可并发调用。
@@ -32,8 +30,7 @@ func NewConnCache() *ConnCache {
 	return &ConnCache{conns: make(map[string]*grpc.ClientConn)}
 }
 
-// Dial 返回缓存的连接或新建一条。内网 overlay,insecure transport
-// (与 scene_manager defaultNodeDialer、match DialEndpoint 同口径)。
+// Dial 返回缓存的连接或新建一条。
 // 双检加锁:并发首拨只会有一条连接进缓存,多出来的那条立刻关掉。
 func (c *ConnCache) Dial(endpoint string) (*grpc.ClientConn, error) {
 	if endpoint == "" {
@@ -47,11 +44,9 @@ func (c *ConnCache) Dial(endpoint string) (*grpc.ClientConn, error) {
 		return conn, nil
 	}
 
-	// 裸客户端不经 zrpc,traceparent 由 shared/tracing 的拦截器写(docs/design/distributed-tracing.md §6.2)。
-	conn, err := grpc.NewClient(endpoint, grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithChainUnaryInterceptor(tracing.UnaryClientInterceptor()))
+	conn, err := grpcclient.NewConn(endpoint)
 	if err != nil {
-		return nil, fmt.Errorf("grpc dial %s: %w", endpoint, err)
+		return nil, err
 	}
 
 	c.mu.Lock()

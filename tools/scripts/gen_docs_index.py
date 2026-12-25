@@ -145,7 +145,7 @@ DESIGN_RULES = [
         "muduo-rpc-*", "player-handler-deferred-reply.md", "rpc-kill-switch.md",
         "hashed-timing-wheel.md",
         "distributed-tracing.md", "error-reporting.md", "traffic-statistics-design.md",
-        "thread-count-monitoring*", "no-single-node-*", "shared-redis-*",
+        "thread-count-monitoring*", "alert-reading-freshness.md", "no-single-node-*", "shared-redis-*",
         "connection-fanout-subsetting-*",
     ]),
     ("移植记录", ["xuanming-port-*"]),

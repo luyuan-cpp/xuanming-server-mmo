@@ -174,7 +174,7 @@ func sweepTerminalAssetOps(ctx context.Context, repo Sweeper, c Config, owned wo
 		dbguard.ReportPending(call, "mmorpg_mail", metrics.TableAssetOp, "rows", clampInt64(stats.Candidates))
 	}
 	if err != nil {
-		logx.Errorf("[mail] terminal asset op sweep failed mode=%s reason=%T", c.Mode, err)
+		logx.Errorf("[mail] terminal asset op sweep failed mode=%s reason=%v", c.Mode, err)
 	}
 	return err
 }
@@ -202,7 +202,7 @@ func sweepExpiredMails(ctx context.Context, repo Sweeper, c Config, owned worksh
 		}
 	}
 	if err != nil {
-		logx.Errorf("[mail] bounded sweep failed mode=%s reason=%T", c.Mode, err)
+		logx.Errorf("[mail] bounded sweep failed mode=%s reason=%v", c.Mode, err)
 	}
 	return err
 }

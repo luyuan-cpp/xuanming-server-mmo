@@ -9,6 +9,7 @@ import (
 	"shared/authoritysql"
 	"shared/drainproof"
 	"shared/etcdwatch"
+	"shared/grpcclient"
 	"shared/safego"
 	"strings"
 	"sync"
@@ -645,7 +646,7 @@ func NewDataServiceClient(c zrpc.RpcClientConf) dspb.DataServiceClient {
 		logx.Error("[match] DataServiceRpc.NonBlock=false is not allowed; forced to true (blocking connection would prevent match startup when data_service is unavailable)")
 		c.NonBlock = true
 	}
-	conn := zrpc.MustNewClient(dsclient.Conf(c))
+	conn := grpcclient.MustNewClient(dsclient.Conf(c))
 	return dspb.NewDataServiceClient(conn.Conn())
 }
 
@@ -654,7 +655,7 @@ func newOptionalFriendClient(c zrpc.RpcClientConf) friendpb.ClientPlayerFriendCl
 		return nil
 	}
 	c.NonBlock = true
-	return friendpb.NewClientPlayerFriendClient(zrpc.MustNewClient(c).Conn())
+	return friendpb.NewClientPlayerFriendClient(grpcclient.MustNewClient(c).Conn())
 }
 
 func newOptionalChatClient(c zrpc.RpcClientConf) chatpb.ClientPlayerChatClient {
@@ -662,7 +663,7 @@ func newOptionalChatClient(c zrpc.RpcClientConf) chatpb.ClientPlayerChatClient {
 		return nil
 	}
 	c.NonBlock = true
-	return chatpb.NewClientPlayerChatClient(zrpc.MustNewClient(c).Conn())
+	return chatpb.NewClientPlayerChatClient(grpcclient.MustNewClient(c).Conn())
 }
 
 func newOptionalGuildClient(c zrpc.RpcClientConf) guildpb.GuildServiceClient {
@@ -670,7 +671,7 @@ func newOptionalGuildClient(c zrpc.RpcClientConf) guildpb.GuildServiceClient {
 		return nil
 	}
 	c.NonBlock = true
-	return guildpb.NewGuildServiceClient(zrpc.MustNewClient(c).Conn())
+	return guildpb.NewGuildServiceClient(grpcclient.MustNewClient(c).Conn())
 }
 
 func newOptionalMailAdminClient(c zrpc.RpcClientConf) mailpb.MailAdminClient {
@@ -678,7 +679,7 @@ func newOptionalMailAdminClient(c zrpc.RpcClientConf) mailpb.MailAdminClient {
 		return nil
 	}
 	c.NonBlock = true
-	return mailpb.NewMailAdminClient(zrpc.MustNewClient(c).Conn())
+	return mailpb.NewMailAdminClient(grpcclient.MustNewClient(c).Conn())
 }
 
 // requireTournamentMail:锦标赛奖励的附件只经邮件发(群仙问道赛设计 V1 第七节,数据覆写审计 r2 第 4 轮)。

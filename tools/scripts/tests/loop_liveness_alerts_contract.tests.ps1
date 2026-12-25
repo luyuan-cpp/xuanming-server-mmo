@@ -6,7 +6,8 @@
 .DESCRIPTION
     每个循环各有一个「最近一次跑完一轮的时刻」gauge:资产指令重投(guild / trade / mail / data_service 回收共用 assetop)、
     GM 回收派发、mail 过期清理、guild / trade 终态清理、match 终局发件箱,以及 match 经 StartSourceLoop / StartRelayLoop
-    起的循环与投榜循环(一族 match_loop_last_run_unixtime,point 区分循环)。口径只有一份,在 go/shared/looplive:
+    起的循环与投榜循环(一族 match_loop_last_run_unixtime,point 区分循环)、player_inbox 经 every 起的循环
+    (一族 player_inbox_loop_last_run_unixtime)。口径只有一份,在 go/shared/looplive:
     循环起来时 Mark 一次;每一轮经 Round 跑 —— 正常返回(成败都算)才写时刻,panic 被 safego 兜住、不写、循环接着跑;
     循环有意停止时 Stop 删掉序列。告警按副本逐条判 time() - gauge > 阈值,不聚合。兜住的 panic 由 go-background-alerts.yaml
     的通用规则对全部 Go 服务的后台点位报。
@@ -93,6 +94,8 @@ $script:MatchRules = @(Get-AlertRules -GroupText (Get-AlertGroupText -Text $scri
 $script:BackgroundRules = @(Get-AlertRules -GroupText (Get-AlertGroupText -Text $script:BackgroundAlerts -Group 'go.background-panic'))
 $script:MatchPoolAlerts = Read-RepoText -RelativePath 'deploy/k8s/match-alerts.yaml'
 $script:MatchLoopRules = @(Get-AlertRules -GroupText (Get-AlertGroupText -Text $script:MatchPoolAlerts -Group 'match.loop-liveness'))
+$script:InboxAlerts = Read-RepoText -RelativePath 'deploy/k8s/player-inbox-alerts.yaml'
+$script:InboxLoopRules = @(Get-AlertRules -GroupText (Get-AlertGroupText -Text $script:InboxAlerts -Group 'player-inbox.loop-liveness'))
 
 # 各个活性 gauge:在哪个文件里怎么定义(到 Name 那一行为止的正则)、指标全名、循环在哪个文件、gauge 在循环里怎么称呼、
 # 每一轮的 safego 点位名(源码里的字面量所在文件与常量写法)。match 的一族里点位很多,点位名单在节拍用例里另行钉死。
@@ -132,25 +135,32 @@ $script:Loops = @(
            @{ Path = 'go/match/internal/svc/servicecontext.go'; Live = 'live'; Round = 'if !live\.Round\(point, func\(\) \{ round\(context\.WithoutCancel\(ctx\)\) \}\) \{\s*sc\.HoldRelay\(drainproof\.ErrHold\)' }
            @{ Path = 'go/match/internal/authority/rank_publisher.go'; Live = 'live'; Round = 'live\.Round\(rankPublishPoint, func\(\) \{' })
        Point = @{ Name = 'match.rank_publish'; Path = 'go/match/internal/authority/rank_publisher.go'; Pattern = 'const rankPublishPoint = "match\.rank_publish"' } }
+    @{ Metric = 'player_inbox_loop_last_run_unixtime'
+       Define = @{ Path = 'go/player_inbox/internal/metrics/metrics.go'; Pattern = 'LoopLive = looplive\.NewFamily\(prometheus\.GaugeOpts\{\s*Namespace:\s*namespace,\s*Name:\s*"loop_last_run_unixtime",' }
+       Sites = @(@{ Path = 'go/player_inbox/internal/inbox/loops.go'; Live = 'live'; Round = 'live\.Round\(point, func\(\) \{' })
+       Point = @{ Name = 'player_inbox.terminal_payload_clear'; Path = 'go/player_inbox/internal/inbox/loops.go'; Pattern = 'every\(ctx, &wg, "player_inbox\.terminal_payload_clear",' } }
 )
 
 Write-Host ''
 Write-Host '=== loop_liveness_alerts_contract ==='
 
-Test-Case '规则名单:asset-channel.loop-liveness 三条、mail 一条、match 发件箱一条、match 后台循环一条;停摆规则形状一致(warning、for 5m、按副本判)' {
+Test-Case '规则名单:asset-channel.loop-liveness 三条、mail 一条、match 发件箱一条、match 后台循环一条、收件箱一条;停摆规则形状一致(warning、for 5m、按副本判)' {
     Assert-Equal -Expected 'AssetOpRedeliveryLoopStalled,RecallDispatchLoopStalled,AssetOpCleanupLoopStalled' -Actual (($script:LivenessRules | ForEach-Object { $_.Name }) -join ',') -Because 'asset-channel.loop-liveness 组的规则名单钉死'
     Assert-Match -Text (Get-AlertGroupText -Text $script:AssetAlerts -Group 'asset-channel.loop-liveness') -Pattern '(?m)^      interval:[ ]*60s[ ]*$' -Because '与本文件其余组同一评估间隔'
     Assert-Equal -Expected 'MatchOutcomeOutboxLoopStalled' -Actual (($script:MatchRules | ForEach-Object { $_.Name }) -join ',') -Because 'match.outcome-outbox-liveness 组只有一条'
     Assert-Equal -Expected 'MatchBackgroundLoopStalled' -Actual (($script:MatchLoopRules | ForEach-Object { $_.Name }) -join ',') -Because 'match.loop-liveness 组只有一条:一族 gauge 一条规则,按点位逐条判'
     Assert-Match -Text (Get-AlertGroupText -Text $script:MatchPoolAlerts -Group 'match.loop-liveness') -Pattern '(?m)^      interval:[ ]*60s[ ]*$' -Because '与其余活性组同一评估间隔'
     Assert-StallRuleShape -Rule (Get-Rule -Rules $script:MatchLoopRules -Name 'MatchBackgroundLoopStalled') -Metrics @('match_loop_last_run_unixtime')
+    Assert-Equal -Expected 'PlayerInboxLoopStalled' -Actual (($script:InboxLoopRules | ForEach-Object { $_.Name }) -join ',') -Because 'player-inbox.loop-liveness 组只有一条:一族 gauge 一条规则,按点位逐条判'
+    Assert-Match -Text (Get-AlertGroupText -Text $script:InboxAlerts -Group 'player-inbox.loop-liveness') -Pattern '(?m)^      interval:[ ]*60s[ ]*$' -Because '与其余活性组同一评估间隔'
+    Assert-StallRuleShape -Rule (Get-Rule -Rules $script:InboxLoopRules -Name 'PlayerInboxLoopStalled') -Metrics @('player_inbox_loop_last_run_unixtime')
     Assert-StallRuleShape -Rule (Get-Rule -Rules $script:LivenessRules -Name 'AssetOpRedeliveryLoopStalled') -Metrics @('assetop_loop_last_run_unixtime')
     Assert-StallRuleShape -Rule (Get-Rule -Rules $script:LivenessRules -Name 'RecallDispatchLoopStalled') -Metrics @('data_service_recall_dispatch_last_run_unixtime')
     Assert-StallRuleShape -Rule (Get-Rule -Rules $script:LivenessRules -Name 'AssetOpCleanupLoopStalled') -Metrics @('guild_asset_cleanup_last_run_unixtime', 'trade_assetop_cleanup_last_run_unixtime')
     Assert-StallRuleShape -Rule (Get-Rule -Rules $script:MailRules -Name 'MailSweepStalled') -Metrics @('mail_sweep_last_run_unixtime')
     Assert-StallRuleShape -Rule (Get-Rule -Rules $script:MatchRules -Name 'MatchOutcomeOutboxLoopStalled') -Metrics @('match_outcome_outbox_last_run_unixtime')
     # 停摆规则判的 gauge 合起来正好是上表里的那些,一个不多一个不少。
-    $alerted = @($script:LivenessRules + $script:MailRules + $script:MatchRules + $script:MatchLoopRules | ForEach-Object { (Get-StallTerms -Expr (Get-RuleExpr -Body $_.Body)).Keys } | Sort-Object -Unique)
+    $alerted = @($script:LivenessRules + $script:MailRules + $script:MatchRules + $script:MatchLoopRules + $script:InboxLoopRules | ForEach-Object { (Get-StallTerms -Expr (Get-RuleExpr -Body $_.Body)).Keys } | Sort-Object -Unique)
     Assert-Equal -Expected (@($script:Loops | ForEach-Object { $_.Metric } | Sort-Object) -join ',') -Actual ($alerted -join ',') -Because '每个活性 gauge 各有一条停摆规则'
 }
 
@@ -167,6 +177,12 @@ Test-Case '活性口径只有一份(go/shared/looplive):GaugeVec 不预建序列
     $matchContext = Read-RepoText -RelativePath 'go/match/internal/svc/servicecontext.go'
     Assert-Equal -Expected 2 -Actual ([regex]::Matches($matchContext, 'live := metrics\.LoopLive\.For\(point\)').Count) -Because 'StartSourceLoop 与 StartRelayLoop 各从一族里取自己点位的那一条'
     Assert-Match -Text (Read-RepoText -RelativePath 'go/match/internal/authority/rank_publisher.go') -Pattern 'live := metrics\.LoopLive\.For\(rankPublishPoint\)' -Because '投榜循环用自己的点位名'
+    # 收件箱的一族:同一个 label 名,挂进 Register(),every 从一族里取自己点位的那一条。
+    $inboxMetrics = Read-RepoText -RelativePath 'go/player_inbox/internal/metrics/metrics.go'
+    Assert-Match -Text $inboxMetrics -Pattern '(?s)LoopLive = looplive\.NewFamily\(.*?\}, "point"\)' -Because '收件箱的一族按 point 区分循环'
+    Assert-Match -Text $inboxMetrics -Pattern '(?s)prometheus\.MustRegister\([^)]*LoopLive\.Collector\(\),' -Because '收件箱的一族要挂进 Register()'
+    Assert-Match -Text $inboxMetrics -Pattern '(?m)^const namespace = "player_inbox"' -Because '收件箱指标名前缀'
+    Assert-Match -Text (Read-RepoText -RelativePath 'go/player_inbox/internal/inbox/loops.go') -Pattern 'live := metrics\.LoopLive\.For\(point\)' -Because '收件箱的循环都经 every 起,各取自己点位的那一条'
     foreach ($loop in $script:Loops) {
         $source = Read-RepoText -RelativePath $loop.Define.Path
         Assert-Match -Text $source -Pattern $loop.Define.Pattern -Because "$($loop.Metric) 必须用 looplive 定义,名字与告警里的一致(改名后告警静默失效)"
@@ -356,6 +372,32 @@ Test-Case 'match 后台循环一族:点位名单钉死;每个调用点的间隔�
     Assert-True -Condition ($terms['match_loop_last_run_unixtime'] -ge 3 * $longestSec) -Because "match 后台循环阈值 $($terms['match_loop_last_run_unixtime']) 秒应不小于 3 × (最长间隔 + 最长一轮预算) = $(3 * $longestSec) 秒"
 }
 
+Test-Case '收件箱后台循环一族:每个 every 调用点的间隔都登记过;停摆阈值不小于 3 × (最长间隔 + 最长一轮预算)' {
+    $inboxLoops = Read-RepoText -RelativePath 'go/player_inbox/internal/inbox/loops.go'
+    $yaml = Read-RepoText -RelativePath 'go/player_inbox/etc/player_inbox.yaml'
+    $notify = [regex]::Match($yaml, '(?m)^\s+NotifyResendIntervalSeconds:\s*(?<n>\d+)\s*$')
+    $gauge = [regex]::Match($yaml, '(?m)^\s+GaugeIntervalSeconds:\s*(?<n>\d+)\s*$')
+    $clear = [regex]::Match($inboxLoops, 'payloadClearInterval = (?<n>\d+) \* time\.Minute')
+    $cap = [regex]::Match($inboxLoops, 'roundBudgetCap = (?<n>\d+) \* time\.Minute')
+    Assert-True -Condition ($notify.Success -and $gauge.Success -and $clear.Success -and $cap.Success) -Because '夹具前提:能读到两个配置间隔、置空间隔与单轮预算上限'
+    Assert-Match -Text $inboxLoops -Pattern 'context\.WithTimeout\(context\.WithoutCancel\(ctx\), min\(interval, roundBudgetCap\)\)' -Because '夹具前提:一轮的预算是 min(间隔, roundBudgetCap)'
+    $intervalSeconds = @{
+        'l.cfg.NotifyInterval' = [int]$notify.Groups['n'].Value
+        'l.cfg.GaugeInterval'  = [int]$gauge.Groups['n'].Value
+        'payloadClearInterval' = 60 * [int]$clear.Groups['n'].Value
+        'time.Hour'            = 3600
+    }
+    $calls = @([regex]::Matches($inboxLoops, 'every\(\w+, &wg, "(?<point>player_inbox\.[a-z_]+)", (?<interval>[^,]+),'))
+    Assert-Equal -Expected 'player_inbox.db_capacity_guard,player_inbox.gauges,player_inbox.gift_refund_relay,player_inbox.gift_revoke_relay,player_inbox.notify_resend,player_inbox.terminal_payload_clear' `
+        -Actual (@($calls | ForEach-Object { $_.Groups['point'].Value } | Sort-Object) -join ',') -Because '点位名单(label 值是这些常量,不放实体 id);新加循环要在这里登记,并核对它的间隔'
+    foreach ($call in $calls) {
+        Assert-True -Condition ($intervalSeconds.ContainsKey($call.Groups['interval'].Value)) -Because "$($call.Groups['point'].Value) 的间隔写法 $($call.Groups['interval'].Value) 没登记:先核对停摆阈值,再登记"
+    }
+    $longestSec = ($intervalSeconds.Values | Measure-Object -Maximum).Maximum + 60 * [int]$cap.Groups['n'].Value
+    $terms = Get-StallTerms -Expr (Get-RuleExpr -Body (Get-Rule -Rules $script:InboxLoopRules -Name 'PlayerInboxLoopStalled').Body)
+    Assert-True -Condition ($terms['player_inbox_loop_last_run_unixtime'] -ge 3 * $longestSec) -Because "停摆阈值应不小于 3 × (最长间隔 + 最长一轮预算) = $(3 * $longestSec) 秒"
+}
+
 Test-Case 'match 保留期清理:四个清理的结局都交给共用的一处计数,搬库冻结不计;失败门槛是一个副本一小时轮数的一半;逾期按最老一行的时刻判;一轮最坏预算不超过 30 秒' {
     $rules = @(Get-AlertRules -GroupText (Get-AlertGroupText -Text $script:MatchPoolAlerts -Group 'match.retention'))
     Assert-Equal -Expected 'MatchRetentionPurgeFailing,MatchRetentionBehind' -Actual (($rules | ForEach-Object { $_.Name }) -join ',') -Because 'match.retention 组:失败一条、逾期一条'
@@ -430,7 +472,7 @@ Test-Case '活性与 panic 告警名在 deploy/k8s 的全部告警文件里各�
     $all = @(Get-ChildItem -LiteralPath (Join-Path $script:RepoRoot 'deploy/k8s') -Filter '*-alerts.yaml' -File | ForEach-Object {
             ([IO.File]::ReadAllText($_.FullName)) -replace "`r`n", "`n"
         } | ForEach-Object { [regex]::Matches($_, '(?m)^\s+- alert:[ ]*(\S+)[ ]*$') } | ForEach-Object { $_.Groups[1].Value })
-    foreach ($name in @('ChatPlatformRecheckLagging', 'AssetOpRedeliveryLoopStalled', 'RecallDispatchLoopStalled', 'AssetOpCleanupLoopStalled', 'MailSweepStalled', 'MatchOutcomeOutboxLoopStalled', 'MatchBackgroundLoopStalled', 'MatchRankedSeasonNotOpened', 'MatchRankedSeasonNotFinished', 'GoBackgroundPanicRecovered')) {
+    foreach ($name in @('ChatPlatformRecheckLagging', 'AssetOpRedeliveryLoopStalled', 'RecallDispatchLoopStalled', 'AssetOpCleanupLoopStalled', 'MailSweepStalled', 'MatchOutcomeOutboxLoopStalled', 'MatchBackgroundLoopStalled', 'MatchRankedSeasonNotOpened', 'MatchRankedSeasonNotFinished', 'PlayerInboxLoopStalled', 'GaugeReadingStale', 'GoBackgroundLoopStalled', 'GoBackgroundPanicRecovered')) {
         Assert-Equal -Expected 1 -Actual (@($all | Where-Object { $_ -ceq $name })).Count -Because "$name 在 Alertmanager 里按 alertname 分组,重名会互相掩盖"
     }
 }

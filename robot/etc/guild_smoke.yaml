@@ -71,6 +71,12 @@
 #   没打完的对局的 battle:lock(结算后释放,期间开战回 [in_battle, …])。
 #   trial: false = 只跑 S1–S8,并期望历练卡片为"未开放";被测 guild 没配历练依赖(上面的 e)时用它。
 #   trial 必须与 guild 的部署一致,不一致时在 S1 失败并说明原因。
+#
+# 帮战段(war: true,robot/guild_war_smoke.go,W0–W6):活动段之后由 war_accounts 的两名帮主在 zone_a 各建一个帮,
+# 跑 约战 → 点选 → 挂牌直打(自动打完)→ 结算 → 江湖恩怨录。通过打印 GUILD_SMOKE_WAR_OK;失败打印 GUILD_SMOKE_WAR_FAIL step=Wx reason=…。
+#   额外前置:robot_9220 / 9221 首次在 zone_a 建角;guild 的部署同上面历练的 e(开战经 MatchRpc,结果走同一个消费组);
+#   战斗端口可达同 h;scene 为 dev 运行模式、GM 客户端消息放行(用 GM 升到参战等级 15)。
+#   帮会每次新建、约战的头几局不递减,同一天可以反复跑,门禁也用这两个固定账号。
 
 gateway_addr: "http://127.0.0.1:8081" # Gateway HTTP endpoint(/api/assign-gate)
 zone_id: 1 # 本模式不用此字段选区(A/B 登 guild_smoke.zone_a,C 登 zone_b)
@@ -94,5 +100,7 @@ guild_smoke:
   activities: true # 活动段(灯会 / 团圆,S1–S8)
   activity_accounts: [robot_9216, robot_9217, robot_9218, robot_9219] # 帮主 A、成员 B / C / D;必须四个且互不相同
   trial: true # 同道历练段(S9–S15);guild 没配历练依赖(MatchRpc / 历练结果消费)时改 false
+  war: true # 帮战段(W0–W6);guild 没配历练依赖时同样改 false
+  war_accounts: [robot_9220, robot_9221] # 攻方帮主、守方帮主;必须两个且不同
 
 auth_type: "password"

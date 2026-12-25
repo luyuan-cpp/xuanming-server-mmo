@@ -78,6 +78,9 @@ func TestWithFailoverKeepsExplicitValues(t *testing.T) {
 	if got.DialKeepAliveTime != KeepAliveTime || got.DialKeepAliveTimeout != KeepAliveTimeout || got.AutoSyncInterval != MemberSyncInterval {
 		t.Fatalf("没配时补默认值: %v / %v / %v", got.DialKeepAliveTime, got.DialKeepAliveTimeout, got.AutoSyncInterval)
 	}
+	if len(got.DialOptions) != 1 {
+		t.Fatalf("要带上重连间隔的封顶,否则 etcd 停几分钟再回来时最长还要等 144 秒才重连: %d 个拨号选项", len(got.DialOptions))
+	}
 	explicit := WithFailover(clientv3.Config{DialKeepAliveTime: 30 * time.Second, DialKeepAliveTimeout: 7 * time.Second, AutoSyncInterval: time.Minute})
 	if explicit.DialKeepAliveTime != 30*time.Second || explicit.DialKeepAliveTimeout != 7*time.Second || explicit.AutoSyncInterval != time.Minute {
 		t.Fatalf("显式配置不能被覆盖: %v / %v / %v", explicit.DialKeepAliveTime, explicit.DialKeepAliveTimeout, explicit.AutoSyncInterval)
@@ -90,13 +93,15 @@ func TestWithKeepAliveNeverSyncsMembers(t *testing.T) {
 		t.Fatalf("集群外的工具只开 keepalive,同步成员会换成它解析不了的地址: %v / %v / %v",
 			got.DialKeepAliveTime, got.DialKeepAliveTimeout, got.AutoSyncInterval)
 	}
+	if len(got.DialOptions) != 1 {
+		t.Fatalf("集群外的工具同样要封顶重连间隔: %d 个拨号选项", len(got.DialOptions))
+	}
 }
 
 // 常驻进程建 etcd 客户端漏了 WithFailover 不报错,要等某个 etcd 成员坏掉、连着它的进程一直不恢复才看得出来;
 // 集群外跑的工具用了它也不报错,要等一次操作超过 30 秒才断。所以扫 go/ 与 tools/ 下的非测试源码,例外连同理由登记在这里。
 func TestEtcdClientsUseWithFailover(t *testing.T) {
 	exempt := map[string]string{
-		"go/login/internal/logic/pkg/etcd/client.go":      "同样的三个值直接写在配置里",
 		"go/content_guard/cmd/lexicon/main.go":            "命令行工具,做完一件事就退出",
 		"go/data_service/internal/idissuer/etcd_store.go": "登记处不能同步成员地址,见 newEtcdRegistryAt",
 		"go/shared/dbplacement/placement.go":              "Dial 给集群外跑的 tools/dbmove 与一次性读用,常驻的 Watcher 自己建",

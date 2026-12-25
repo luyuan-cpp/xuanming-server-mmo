@@ -218,6 +218,7 @@ engine 侧的追踪实现在 `cpp/libs/engine/core/network/grpc_trace_hooks.{h,c
 ### 6.2 要补的（2026-11-11 接完，11-12 补上 HTTP 出站）
 
 1. **新包 `go/shared/tracing`**（第 4 批已建，`grpc.go` 与 `grpc_test.go`），把传播相关的代码收在一处：
+   - （2026-12-24：全仓的 gRPC 客户端已统一经 `shared/grpcclient` 建，下面几处的拦截器改由 `grpcclient.NewConn` 统一带，不用各自挂。直接用 `grpc.NewClient` 会被 `usage_guard_test.go` 拦下，`cmd/` 下的运维工具除外。）
    - `UnaryClientInterceptor()`：给裸 `grpc.NewClient` 用。它开一个 client span，按全局传播器写 metadata，做法照 go-zero zrpc 客户端的 tracing 拦截器（那份在 go-zero 的 internal 包里，引用不了）：先用 `metadata.FromOutgoingContext` 取出已有的出站 metadata 再追加，所以 callerauth 已经写好的签名头原样保留。拦截器在调用方建好 ctx 之后才执行，不会被签名那一步的整体替换冲掉。要接的 5 处都已接：
      - `go/scene_manager/internal/logic/scene_node_client.go`（第 4 批）
      - `go/shared/scenenode/conn.go`（第 4 批）

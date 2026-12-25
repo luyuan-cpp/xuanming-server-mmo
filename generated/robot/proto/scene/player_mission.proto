@@ -16,23 +16,26 @@ enum PlayerMissionStatus {
 }
 
 message MissionObjectiveInfo {
+  // 原 description：展示文字由客户端按 condition_id 查本地 Condition 表（docs/design/localization-ui-text-system.md §九），2026-12-25 删除，不复用。
+  reserved 7;
+  reserved "description";
   uint32 objective_index = 1; // 显式目标序号，同 condition_id 可出现多次。
   uint32 condition_id = 2;
   uint32 category = 3;
   uint32 progress = 4;
   uint32 target = 5;
   bool completed = 6;
-  string description = 7; // 配置没有文案时为空，不伪造 NPC/地图坐标。
 }
 
 message PlayerMissionInfo {
+  // 原 name/description：展示文字由客户端按 mission_id 查本地 Mission 表（docs/design/localization-ui-text-system.md §九），2026-12-25 删除，不复用。
+  reserved 6, 7;
+  reserved "name", "description";
   uint32 mission_id = 1;
   uint32 scope = 2;
   uint32 mission_type = 3;
   uint32 mission_sub_type = 4;
   PlayerMissionStatus status = 5;
-  string name = 6;
-  string description = 7;
   repeated MissionObjectiveInfo objectives = 8;
   uint32 reward_id = 9;
   bool auto_reward = 10;

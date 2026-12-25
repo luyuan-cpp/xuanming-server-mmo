@@ -10,6 +10,7 @@ import (
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/logx"
+	"github.com/zeromicro/go-zero/core/proc"
 	"github.com/zeromicro/go-zero/core/service"
 	"github.com/zeromicro/go-zero/zrpc"
 	"google.golang.org/grpc"
@@ -27,6 +28,7 @@ import (
 	"shared/grpckeepalive"
 	"shared/grpcstats"
 	"shared/killswitch"
+	sharedregistry "shared/noderegistry"
 	"shared/safego"
 	"shared/serverbase"
 	"shared/shutdownbudget"
@@ -59,23 +61,21 @@ func main() {
 	svcCtx := svc.NewServiceContext(config.AppConfig)
 	defer svcCtx.Stop()
 
-	// Register node with etcd
+	// 备好本进程的 etcd 身份:uuid 与 etcd 客户端从这里起就能用,登记进 etcd 要等 gRPC 端口开始接客(本函数末尾)。
 	host, port, err := splitHostPort(config.AppConfig.ListenOn)
 	if err != nil {
 		logx.Must(fmt.Errorf("parse listen address: %w", err))
 	}
 
 	// 能力键与 NodeInfo 同一个注册事务、同一个租约:对账 leader 据此判断有没有不维护 gate 会话索引的旧版写者
-	// (docs/design/player-locator-gate-session-index.md §6)。注册在 s.Start() 之前完成,本进程处理任何
-	// 写 RPC 之前能力键已经存在。
-	n, err := node.NewNode(nodeType, host, port, node.WithLeaseBoundMarkers(logic.GateSessionIndexCapabilityPrefix))
+	// (docs/design/player-locator-gate-session-index.md §6)。谁能在 etcd 里找到本进程,就一定同时看得到能力键。
+	// 写进 NodeInfo 的是对外地址而不是监听地址:K8s 上 ListenOn 是 0.0.0.0,别的 Pod 拨不通。
+	n, err := node.NewNode(nodeType, sharedregistry.AdvertisedHost(host), port, config.AppConfig.Etcd.Key,
+		node.WithLeaseBoundMarkers(logic.GateSessionIndexCapabilityPrefix))
 	if err != nil {
 		logx.Must(fmt.Errorf("create node: %w", err))
 	}
 	defer n.Close()
-
-	n.KeepAlive()
-	logx.Infof("Node registered: id=%d uuid=%s", n.Info.NodeId, n.Info.NodeUuid)
 
 	// Start background lease monitor
 	//
@@ -92,7 +92,7 @@ func main() {
 	// 复用 node 的 etcd 客户端,不另开第二条连接 —— 连的是同一个集群。
 	// Start 非阻塞:客户端为 nil、etcd 连不上、前缀下没有 key,一律放行(fail-open),
 	// 因此这里既不需要判错也不需要 logx.Must。
-	// NodeTypes:认 type/PlayerLocatorNodeService/ 下的规则;本进程的 uuid 上面注册时已经拿到
+	// NodeTypes:认 type/PlayerLocatorNodeService/ 下的规则;本进程的 uuid 上面 NewNode 时已经定下
 	// (docs/design/rpc-kill-switch.md §5)。
 	ks := killswitch.New(killswitch.Config{
 		Prefix:    config.AppConfig.KillSwitchPrefix,
@@ -118,6 +118,7 @@ func main() {
 	})
 
 	// Start gRPC server
+	config.AppConfig.Etcd.Key = "" // 非空时 go-zero 会自己再登记一份,见 shared/noderegistry 包注释「服务地址」
 	s := zrpc.MustNewServer(config.AppConfig.RpcServerConf, func(grpcServer *grpc.Server) {
 		pb.RegisterPlayerLocatorServer(grpcServer, server.NewPlayerLocatorServer(svcCtx))
 		if config.AppConfig.Mode == service.DevMode || config.AppConfig.Mode == service.TestMode {
@@ -145,6 +146,19 @@ func main() {
 		})
 	})
 
+	// 先起 gRPC,再注册:调用方一看到节点就会拨,端口还没 accept 时注册等于公布一个会拒连的节点。
+	// Start 阻塞到服务退出,所以放后台 goroutine;刻意用裸 go:Start 在监听失败时 panic,那就应该让进程死掉。
+	serveDone := make(chan struct{})
+	go func() {
+		defer close(serveDone)
+		s.Start()
+	}()
+	if err := n.Register(config.AppConfig.ListenOn); err != nil {
+		logx.Must(fmt.Errorf("register player_locator node in etcd: %w", err))
+	}
+	proc.AddWrapUpListener(n.Deregister) // 停机信号一到先注销,再过 1 秒 go-zero 才让 gRPC 停止接客
+	logx.Infof("Node registered: id=%d uuid=%s", n.Info.NodeId, n.Info.NodeUuid)
+
 	fmt.Println("\n=============================================================")
 	fmt.Println("  PLAYER_LOCATOR SERVICE STARTED SUCCESSFULLY")
 	fmt.Println("=============================================================")
@@ -157,7 +171,7 @@ func main() {
 	fmt.Printf("  kafka:       %v\n", config.AppConfig.Kafka.Brokers)
 	fmt.Printf("  redis:       %s\n", config.AppConfig.EffectiveControlRedis().Describe())
 	fmt.Println("=============================================================")
-	s.Start()
+	<-serveDone
 }
 
 // buildUnaryInterceptors 组装本服务的一元拦截器链。

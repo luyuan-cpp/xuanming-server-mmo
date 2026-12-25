@@ -672,6 +672,16 @@ class YamlTest(unittest.TestCase):
         )
         self.assertEqual([7], [line for line, _ in sinks(self.REL, src)])
 
+    def test_message_of_a_required_compose_variable_is_reported(self):
+        # 变量没配时 docker compose 把 ${VAR:?说明} 的说明打到标准错误;${VAR:-缺省值} 是数据。
+        src = (
+            f"      A: ${{A:?{ZH}}}\n"
+            f"      - ${{B?{ZH}}}/etc:/etc:ro\n"
+            f"      C: ${{C:?run prepare first}}  # {ZH}\n"
+            f"      D: ${{D:-{ZH}}}\n"
+        )
+        self.assertEqual([1, 2], [line for line, _ in sinks("deploy/demo/compose.yml", src)])
+
 
 class AllowlistTest(unittest.TestCase):
     def test_matching_entry_suppresses_and_unused_entry_is_stale(self):

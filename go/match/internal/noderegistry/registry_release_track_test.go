@@ -12,7 +12,7 @@ import (
 // 故意传 nil client:校验若排到任何 etcd 调用之后,这里会空指针 panic,而不是返回错误。
 func TestRegisterRejectsInvalidReleaseTrackBeforeEtcd(t *testing.T) {
 	t.Setenv(releasetrack.EnvVar, "beta")
-	reg, err := Register(nil, uint32(base.ENodeType_MatchNodeService), 1, "127.0.0.1", 9170, 30)
+	reg, err := Register(nil, uint32(base.ENodeType_MatchNodeService), 1, "127.0.0.1", 9170, 30, "")
 	if err == nil {
 		t.Fatalf("Register with %s=beta: want error, got registration %+v", releasetrack.EnvVar, reg)
 	}

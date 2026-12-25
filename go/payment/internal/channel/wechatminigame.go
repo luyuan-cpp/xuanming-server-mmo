@@ -20,7 +20,6 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	paymentpb "proto/payment"
@@ -57,21 +56,12 @@ type WechatMinigameConfig struct {
 	Now            func() time.Time
 }
 
-type wechatMiniTokenFetch struct {
-	done  chan struct{}
-	token string
-	err   error
-}
-
 type WechatMinigame struct {
 	cfg     WechatMinigameConfig
 	sealKey []byte // 会话密钥落库前的加密密钥,由 AppSecret 派生
 	aesKey  []byte // 消息推送解密密钥;明文模式为空
 
-	tokenMu       sync.Mutex
-	accessToken   string
-	tokenExpiry   time.Time
-	tokenInflight *wechatMiniTokenFetch
+	tokens accessTokenCache // 接口调用凭据(稳定版:多副本同时取拿到的是同一个,不会互相挤掉)
 }
 
 func NewWechatMinigame(cfg WechatMinigameConfig) (*WechatMinigame, error) {
@@ -96,6 +86,7 @@ func NewWechatMinigame(cfg WechatMinigameConfig) (*WechatMinigame, error) {
 		cfg.Now = time.Now
 	}
 	w := &WechatMinigame{cfg: cfg}
+	w.tokens.now, w.tokens.source = cfg.Now, w.fetchToken
 	seal := sha256.Sum256([]byte("payment:wechat-minigame:session-key-seal:v1\n" + cfg.AppSecret))
 	w.sealKey = seal[:]
 	if cfg.EncodingAESKey != "" {
@@ -250,59 +241,7 @@ func (w *WechatMinigame) unseal(sealed string) (string, error) {
 	return string(plain), nil
 }
 
-// token 是接口调用凭据(稳定版:多副本同时取拿到的是同一个,不会互相挤掉),过期前 5 分钟换新。
-// 锁不跨外网 HTTP,同批并发未命中合并为一次拉取,等待方仍响应自身 ctx.Done()。
-func (w *WechatMinigame) token(ctx context.Context) (string, error) {
-	now := w.cfg.Now()
-	w.tokenMu.Lock()
-	if w.accessToken != "" && now.Before(w.tokenExpiry.Add(-5*time.Minute)) {
-		tok := w.accessToken
-		w.tokenMu.Unlock()
-		return tok, nil
-	}
-	if inflight := w.tokenInflight; inflight != nil {
-		w.tokenMu.Unlock()
-		select {
-		case <-inflight.done:
-			return inflight.token, inflight.err
-		case <-ctx.Done():
-			return "", ctx.Err()
-		}
-	}
-	inflight := &wechatMiniTokenFetch{done: make(chan struct{})}
-	w.tokenInflight = inflight
-	w.tokenMu.Unlock()
-
-	fetchCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
-	tok, expiry, err := w.fetchToken(fetchCtx)
-	cancel()
-
-	w.tokenMu.Lock()
-	w.tokenInflight = nil
-	if err == nil {
-		w.accessToken, w.tokenExpiry = tok, expiry
-	}
-	inflight.token, inflight.err = tok, err
-	close(inflight.done)
-	w.tokenMu.Unlock()
-	if err != nil {
-		return "", err
-	}
-	if ctx.Err() != nil {
-		return "", ctx.Err()
-	}
-	return tok, nil
-}
-
-func (w *WechatMinigame) invalidateToken(bad string) {
-	w.tokenMu.Lock()
-	if w.accessToken == bad {
-		w.accessToken = ""
-		w.tokenExpiry = time.Time{}
-	}
-	w.tokenMu.Unlock()
-}
-
+// fetchToken 换一个接口调用凭据;缓存与合并在 accessTokenCache。
 func (w *WechatMinigame) fetchToken(ctx context.Context) (string, time.Time, error) {
 	now := w.cfg.Now()
 	body, err := json.Marshal(map[string]string{"grant_type": "client_credential", "appid": w.cfg.AppID, "secret": w.cfg.AppSecret})
@@ -351,7 +290,7 @@ func (w *WechatMinigame) Query(ctx context.Context, req QueryRequest) (QueryResu
 	}
 	const uri = "/wxa/game/queryorderinfo"
 	for attempt := 0; attempt < 2; attempt++ {
-		token, err := w.token(ctx)
+		token, err := w.tokens.get(ctx)
 		if err != nil {
 			return QueryResult{}, err
 		}
@@ -383,7 +322,7 @@ func (w *WechatMinigame) Query(ctx context.Context, req QueryRequest) (QueryResu
 			return QueryResult{}, errors.New("payment channel: wechat_minigame query answer is not readable")
 		}
 		if (out.ErrCode == 40001 || out.ErrCode == 42001) && attempt == 0 {
-			w.invalidateToken(token)
+			w.tokens.invalidate(token)
 			continue
 		}
 		switch {

@@ -25,6 +25,10 @@ import (
 //     长于 match-results 的 Kafka 保留期(7 天,kafka/result_consumer.go);一局过了 30 天还没结算,guild 把它记成 POISON
 //     (trial_background.go recoverTrialResult),不会按空结果结算。
 //
+// 成局行里还有四份冻结的开局上下文(ranked_context、tournament_context、jianghu_duel_context、tactical_puzzle_context),
+// 带着队员与战队的名字。它们成局时写入,建房时原样抄进建房原件,之后只有终局提交还读(作废摘要、残局结算),终局落定就没有读者了,
+// 和建房原件同一条语句一起清(2026-12-25)。
+//
 // 保留期外按局处置:
 //   - COMPLETE 且可签发约战帖的局(trialCardEligibleFor:PVE 胜局里有带试炼志条目的胜者)两份原件都保留;这类局只有
 //     1~5 名成员,原件小;
@@ -117,7 +121,7 @@ func (s *Store) ClearPublishedCompletionPayloads(ctx context.Context, retention 
 		next = CompletionPayloadCursor{Decision: pb.BattleOutcomeDecision_BATTLE_OUTCOME_DECISION_ABORT}
 	}
 	// 先清建房原件,再处置终局行:终局行一处置就离开扫描区间,反过来写、中途失败会把建房原件永远留下。
-	if err = s.clearFormationCreateRequests(ctx, clearIDs); err != nil {
+	if err = s.clearFormationOriginals(ctx, clearIDs); err != nil {
 		return after, 0, err
 	}
 	cleared, err := s.settleCompletionPayloads(ctx, decision, "raw_payload='',next_retry_ms=0", clearIDs, cutoff)
@@ -140,13 +144,13 @@ func trialCardEligibleForAnyone(event *kafkapb.BattleResultEvent) bool {
 	return false
 }
 
-// clearFormationCreateRequests 清空 ids 这些局在成局表里的建房原件;ids 为空不发语句。只动终局已落定的成局(条件同
+// clearFormationOriginals 清空 ids 这些局在成局表里的建房原件与冻结的开局上下文;ids 为空不发语句。只动终局已落定的成局(条件同
 // FormationOutcomeDecided):新终局与成局落定在同一事务里提交,到保留期还没落定的只会是等人工处置的异常局,原件留给排查。
-func (s *Store) clearFormationCreateRequests(ctx context.Context, ids []any) error {
+func (s *Store) clearFormationOriginals(ctx context.Context, ids []any) error {
 	if len(ids) == 0 {
 		return nil
 	}
-	_, err := s.DB.ExecContext(ctx, "UPDATE match_formation SET create_request='' WHERE battle_id IN ("+battleIDPlaceholders(len(ids))+
+	_, err := s.DB.ExecContext(ctx, "UPDATE match_formation SET create_request='',ranked_context='',tournament_context='',jianghu_duel_context='',tactical_puzzle_context='' WHERE battle_id IN ("+battleIDPlaceholders(len(ids))+
 		") AND (state=5 OR (state=4 AND retry_at_ms=?))", append(append([]any{}, ids...), terminalOutcomeNoRetryMs)...)
 	return err
 }

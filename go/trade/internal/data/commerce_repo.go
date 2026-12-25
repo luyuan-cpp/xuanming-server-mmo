@@ -402,10 +402,11 @@ func Workflow(v *tradepb.TradeCommerceRecord) (*tradepb.TradeCommerceWorkflow, e
 // (理由见 AssetOpRepo.ListDueOwned)。翻页游标仍只用 op_id(全局唯一)。
 // 走 (receipt_ack_pending, op_id, player_id) 索引(2026-12-21 加):只读待确认的行,各分区按索引顺序读、归并。
 // 以前没有这条索引,每一轮都从游标沿主键读到表尾再滤出待确认的,读量跟着整张表的行数走。
-// receipt_ack_pending=1 只由 Finalize 在置 status=2、durable=1 的同一个事务里写上,所以后两个条件只是回表后的复核。
+// receipt_ack_pending=1 只由 saveEscrowSnapshot 在置 status=2 的同一个事务里写上,所以 status 条件只是回表后的复核。
+// 不看 durable:人工终结刻意不置它,而那一行的原件同样已经在库里,scene 那份照样要请它释放。
 func (r *CommerceRepo) AckDue(ctx context.Context, afterOpID uint64, limit int, owned workshard.Filter) ([]assetop.Op, error) {
 	args := append([]any{afterOpID}, owned.Args()...)
-	rows, err := r.DB.QueryContext(ctx, "SELECT op_id,player_id,stream,stream_epoch,seq,tx_type,payload FROM "+owned.From(AssetOpTableName, hashPartitionColumn, r.Ops != nil && r.Ops.partitioned)+" WHERE receipt_ack_pending=1 AND status=2 AND durable=1 AND op_id>? AND "+owned.SQL()+" ORDER BY op_id LIMIT ?", append(args, limit)...)
+	rows, err := r.DB.QueryContext(ctx, "SELECT op_id,player_id,stream,stream_epoch,seq,tx_type,payload FROM "+owned.From(AssetOpTableName, hashPartitionColumn, r.Ops != nil && r.Ops.partitioned)+" WHERE receipt_ack_pending=1 AND status=2 AND op_id>? AND "+owned.SQL()+" ORDER BY op_id LIMIT ?", append(args, limit)...)
 	if err != nil {
 		return nil, err
 	}
@@ -427,6 +428,6 @@ func (r *CommerceRepo) AckDue(ctx context.Context, afterOpID uint64, limit int, 
 	return out, rows.Err()
 }
 func (r *CommerceRepo) Acked(ctx context.Context, key assetop.OpKey) error {
-	_, err := r.DB.ExecContext(ctx, "UPDATE trade_asset_op SET receipt_ack_pending=0 WHERE op_id=? AND player_id=? AND status=2 AND durable=1", key.OpID, key.PlayerID)
+	_, err := r.DB.ExecContext(ctx, "UPDATE trade_asset_op SET receipt_ack_pending=0 WHERE op_id=? AND player_id=? AND status=2", key.OpID, key.PlayerID)
 	return err
 }

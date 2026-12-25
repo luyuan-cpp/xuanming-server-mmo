@@ -73,7 +73,7 @@ func TestIntegrationInboxPurgeRemovedRoleDeidentifiesItemsDeletesStreamsKeepsAud
 				t.Fatalf("第 %d 次清理之后条目仍带个人内容: %+v", round, kept)
 			}
 			if kept.UpdatedMs != was.UpdatedMs {
-				t.Fatalf("去标识不改 updated_ms,免得对账把旧行重新读进窗口: %d -> %d", was.UpdatedMs, kept.UpdatedMs)
+				t.Fatalf("去标识不改 updated_ms,它是终结时刻: %d -> %d", was.UpdatedMs, kept.UpdatedMs)
 			}
 		}
 		if got := count(streamTable, removed); got != 0 {

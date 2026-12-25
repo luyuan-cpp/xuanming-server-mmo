@@ -47,22 +47,6 @@ func tiDBEngineWithInstall(t *testing.T) (*Engine, *sql.DB) {
 		}
 		t.Skip("未配置隔离TiDB")
 	}
-	return openEngineFixture(t, dsn, true)
-}
-
-// openEngineDB 在 dsn 指向的实例上新建随机库、按 proto 建表并装配 Engine;用例结束删库。
-// requireTiDB=false 给一次性 MySQL 用(tick_isolation_db_test.go 的 realDBEngine):会话仍固定 RC,只是不设 TiDB 专用变量。
-func openEngineDB(t *testing.T, dsn string, requireTiDB bool) *Engine {
-	t.Helper()
-	e, _ := openEngineFixture(t, dsn, requireTiDB)
-	return e
-}
-
-func openEngineFixture(t *testing.T, dsn string, requireTiDB bool) (*Engine, *sql.DB) {
-	t.Helper()
-	if !requireTiDB {
-		t.Fatal("全球writer真实fixture必须使用已核TiDB资格，不能将MySQL冒充TiDB")
-	}
 	raw := make([]byte, 10)
 	_, err := rand.Read(raw)
 	require.NoError(t, err)

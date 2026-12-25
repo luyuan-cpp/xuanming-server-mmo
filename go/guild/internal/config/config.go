@@ -106,6 +106,9 @@ type Config struct {
 	// 灯会、团圆不受影响。match 是弱依赖:svc 建客户端时强制 NonBlock,match 没起时 guild 照常起服,
 	// 开战回 tip kGuildTrialServiceBusy(不是 gRPC 错误,否则客户端进重连隔离)。
 	MatchRpc zrpc.RpcClientConf `json:"MatchRpc,optional"`
+	// FriendRpc 是好友服务的 gRPC 客户端:发追杀令之前查双方是不是好友(logic/war_roster.go areFriends)。
+	// friend 不写 Etcd.Key(D-13),直连。没配或连不上时只是发不了追杀令(回 kGuildWarServiceBusy),别的都照常。
+	FriendRpc zrpc.RpcClientConf `json:"FriendRpc,optional"`
 
 	// Activity 是帮会活动后台任务的节律与历练结果消费配置,见 ActivityConf。
 	Activity ActivityConf `json:"Activity,optional"`

@@ -111,7 +111,7 @@ namespace
 
 	TEST(RedisCommandRouteTest, SingleKeyCommandsRouteByFirstArgument)
 	{
-		const std::string_view names[] = {"GET", "SET", "HGET", "HSET", "HMGET", "HGETALL", "ZADD", "ZRANGE", "ZREM", "EXPIRE", "get", "hGetAll"};
+		const std::string_view names[] = {"GET", "SET", "HGET", "HSET", "HSETNX", "HDEL", "HINCRBY", "HMGET", "HGETALL", "ZADD", "ZRANGE", "ZREM", "EXPIRE", "get", "hGetAll"};
 		for (const std::string_view name : names)
 		{
 			const std::string formatted = Resp({name, "plain:key", "other:argument"});

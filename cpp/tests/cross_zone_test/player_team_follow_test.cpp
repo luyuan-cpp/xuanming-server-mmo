@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <deque>
@@ -905,6 +906,28 @@ TEST_F(TeamFollowDriveTest, DrivenFollowerFacesItsWalkingDirectionInDegrees)
     EXPECT_NEAR(follower.rotation().z(), 90.0, 1e-6) << "偏航 90 度,不是弧度 π/2";
     EXPECT_EQ(follower.rotation().x(), 0.0);
     EXPECT_EQ(follower.rotation().y(), 0.0);
+}
+
+// 雁行的左翼在右拐弯的外侧:写进 Transform 的位置不横跳,广播给观察者的速度也就不超过追赶上限。
+TEST_F(TeamFollowDriveTest, EchelonFlankTurnsTheCornerWithinTheCatchUpSpeed)
+{
+    TeamFollowSystem::RememberFormationStyle(leader, TeamFollowStyle::kEchelon);
+    WalkLeader(9.0);
+    auto& registry = tlsEcs.actorRegistry;
+    auto& leaderLocation = *registry.get<Transform>(leader).mutable_location();
+    const auto& location = registry.get<Transform>(follower).location();
+    for (int tick = 0; tick < 80; ++tick) // 在 x = 9 拐向 -y,走 36 米
+    {
+        const double x = location.x();
+        const double y = location.y();
+        leaderLocation.set_y(leaderLocation.y() - 0.45);
+        TeamFollowSystem::Update(0.05);
+        EXPECT_LE(std::hypot(location.x() - x, location.y() - y), kTeamFollowCatchUpSpeed * 0.05 + 1e-9);
+        const auto& velocity = registry.get<Velocity>(follower);
+        EXPECT_LE(std::hypot(velocity.x(), velocity.y()), kTeamFollowCatchUpSpeed + 1e-6);
+    }
+    EXPECT_NEAR(location.x(), 11.0, 1e-6) << "沿 -y 走时左手边是 +x";
+    EXPECT_NEAR(location.y(), -36.0 + kTeamFollowSpacing, 1e-6);
 }
 
 TEST_F(TeamFollowDriveTest, FollowerInBattleWaitsAndCatchesUpAfterwards)

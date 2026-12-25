@@ -162,6 +162,7 @@ extern thread_local RedisClusterClient tlsPlayerRedis;
 
 // 控制集群句柄(docs/design/redis-cluster-all-domains-20261110.md §4.2、§5.2;game_config.yaml 的 control_redis):
 // 键策略 kMultiKeyOnly + KeyDomain::kControl,单键可以不带 tag,带 tag 只能是登记过的控制族,多键必须同一个 tag,
-// 玩家域的 tag 当场拒绝。用它的只有四处:分线目录 GET、神秘商人 HGET、场景归属对账 MGET(都带本 zone 的 {ctl:<z>}),
+// 玩家域的 tag 当场拒绝。用它的有:分线目录 GET、神秘商人 HGET、场景归属对账 MGET、五行幻境周榜 EVAL(带 {wr:<周次>})、代工摊位目录与口碑台账
+// (HSET / HSETNX / HDEL / HGET / HGETALL / HINCRBY / EVAL,都带某个 zone 的 {ctl:<z>}),
 // 资产待办唤醒 SPUBLISH(分片频道 assetop:wake:{aw:<k>})。
 extern thread_local RedisClusterClient tlsControlRedis;

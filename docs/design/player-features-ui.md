@@ -42,7 +42,7 @@
 
 已加载玩家的任务列表恒返回 state_persistent=true；缺 MissionsContainerComp 时任务与活动列表返回 kServiceUnavailable，不补建存档或伪装成空目录。can_accept/can_claim 由当前任务状态与 CheckAccept/CheckClaim 的只读校验共同决定，冻结或条件不满足时为 false；读取本身不接取或发奖。配置目前没有展示名称、描述、NPC 和地图位置，响应留空，客户端不编造导航目标。
 
-活动只展示现有 type=2 的任务配置；当前为 15、16、17。PlayerActivityScheduleSystem 填写 starts_at_ms/ends_at_ms 与开放状态，只有 status=OPEN 且任务接取校验通过才令 can_participate=true；无排期时为 UNSCHEDULED 且不可参与。活动皮肤可使用春节、元宵、中秋装饰，但美术不决定线上排期。排期遵循 `activity_maintenance_auto_shift.md` 的基线/生效时间契约，不能用客户端时钟自行开放。
+活动只展示现有 type=2 的任务配置；当前为 15、16、17。〔2026-12-25 更正：这三条是开发期样例，已连同任务 1～17 一起退役。目前没有 type=2 的任务，排期表是空表，活动页显示空状态；新任务见 `docs/planning/mission-and-reward-content-v1.md`〕PlayerActivityScheduleSystem 填写 starts_at_ms/ends_at_ms 与开放状态，只有 status=OPEN 且任务接取校验通过才令 can_participate=true；无排期时为 UNSCHEDULED 且不可参与。活动皮肤可使用春节、元宵、中秋装饰，但美术不决定线上排期。排期遵循 `activity_maintenance_auto_shift.md` 的基线/生效时间契约，不能用客户端时钟自行开放。
 
 ## 生成、构建和验证
 
@@ -80,7 +80,7 @@
 
 领奖通过现有 BagService 一次预检并发放真实 RewardTable 道具，流水类型为 TX_QUEST_REWARD；容量不足、冻结、禁获、号段未就绪等失败保留待领取状态。自动奖励也使用同一入口，失败可转手工领取。一个击杀事实只推进当前顺序目标；战斗胜利结算携带真实有序击杀事实，scene 消费后推进任务。结算重复触发的保护与实际测试结果另行补记。
 
-新增正式 ActivitySchedule 表（data/schema/activityschedule_table.proto 与 data/ActivitySchedule.xlsx），以任务 id 为外键，enabled 与 UTC 毫秒基线起止时间控制 [start,end) 开放区间。服务端是开放状态事实源，客户端统一标注北京时间 UTC+8。春节、元宵、中秋对应的现有任务 15/16/17 暂为 disabled、0/0，显示“未排期”；用户未给正式日期，不自动开放。维护顺延是后续运营策略，本轮绝对时间排期不假装实现自动顺延。
+新增正式 ActivitySchedule 表（data/schema/activityschedule_table.proto 与 data/ActivitySchedule.xlsx），以任务 id 为外键，enabled 与 UTC 毫秒基线起止时间控制 [start,end) 开放区间。服务端是开放状态事实源，客户端统一标注北京时间 UTC+8。春节、元宵、中秋对应的现有任务 15/16/17 暂为 disabled、0/0，显示“未排期”；用户未给正式日期，不自动开放〔2026-12-25 更正：三条已退役，见上文「活动只展示现有 type=2 的任务配置」一段〕。维护顺延是后续运营策略，本轮绝对时间排期不假装实现自动顺延。
 
 原生 uGUI 已增加接取、领奖、参与及查看任务操作，按服务端能力和忙碌状态控制按钮。写请求使旧列表回包失效，断线/换角按连接世代隔离；成功领奖刷新背包，失败保留有效快照并显示错误。视觉沿用现有 Q 版道家玉绿、米白金边与节庆资源。新增视觉状态仍是编辑器夹具，不能替代真实账号验收。
 
@@ -97,7 +97,7 @@ Unity 官方 MCP 完成 96/96 EditMode 回归，0 失败、0 跳过；两种尺�
 
 用户另明确授权结算修复与相关本地服务更新后，gate、scene、battle、db 四项候选经构建/测试证据与哈希校验，已完成旧程序备份和安装。安装脚本首次使用空备份参数在 File.Replace 调用前失败，尚未替换任何程序；修为明确备份路径后安装成功。安装凭据位于 service-binary-backup-20260911T1334565070031Z-8669fae61af64b2cbf183a8aa0308397/installation-receipt.json。标准启动器后续运行结果单独追加，不把安装通过等同于启动或真实账号验证通过。
 
-features-smoke 现支持显式 battle_config_id=1 的完整单人验收链，要求 scope=0、accept_mission_id=12、claim_mission_id=12、verify_relogin=true；仅选已有角色，不自动建角、不调用 GM、不固定账号。真实 PVE 胜利后轮询服务端任务可领取状态，再验证领奖、重复拒绝及重登；默认 battle_config_id=0 明确跳过战斗。新增专用回包 waiter 和纯内存测试已通过，机器人已重新构建，但截至本节未使用账号登录。节庆任务 15/16/17 仍没有正式日期，保持未排期/不可参与；正常保存重登有测试覆盖，不承诺领奖回包前已同步落盘或崩溃零丢失。
+features-smoke 现支持显式 battle_config_id=1 的完整单人验收链，要求 scope=0、accept_mission_id=12、claim_mission_id=12、verify_relogin=true〔2026-12-25 更正：任务 12 已退役，两个编号都改为 18〕；仅选已有角色，不自动建角、不调用 GM、不固定账号。真实 PVE 胜利后轮询服务端任务可领取状态，再验证领奖、重复拒绝及重登；默认 battle_config_id=0 明确跳过战斗。新增专用回包 waiter 和纯内存测试已通过，机器人已重新构建，但截至本节未使用账号登录。节庆任务 15/16/17 仍没有正式日期，保持未排期/不可参与；正常保存重登有测试覆盖，不承诺领奖回包前已同步落盘或崩溃零丢失。
 
 完整证据：E:/work/tmp/features-completion-20260911；客户端证据：E:/work/mmorpg-client/.codex-artifacts/gameplay-ui-20260911〔2026-12-08 更正：`E:/work/mmorpg-client` 指客户端仓 `luhailong-cpp/mmorpg-client` 当时的本机检出（AGENTS §9 按 GitHub 地址定位，不写死盘符）〕。三页预览为该客户端目录的 three-pages-preview.jpg。
 ### 本地启动配置收尾
@@ -121,7 +121,7 @@ features-smoke 现支持显式 battle_config_id=1 的完整单人验收链，要
 
 本节是本轮实现合同；前文测试和部署仅证明当时版本。本轮不部署、不清数据，不把配表中的三项任务变成美术图的六项日常。现有任务仍为 scope=0，不可重复接取，因此次数明确为“每角色一次”的完成位 0/1，不用任务目标 progress 伪造每日完成次数。
 
-`ActivitySchedule` 追加不可复用的 `definition_key`、配置修订、分类、展示字段和活跃贡献。现有任务 15/16/17 仅配置稳定身份 `activity.mission.<id>.initial` 和修订 1；排期仍 disabled/0/0，分类仍未配置，贡献为 0。复用数值活动 ID 时必须更换内容身份；已完成任务 ID 的重用不受任务域支持。收藏以角色与内容身份隔离，由客户端偏好保存，不影响权威资格。
+`ActivitySchedule` 追加不可复用的 `definition_key`、配置修订、分类、展示字段和活跃贡献。现有任务 15/16/17〔2026-12-25 更正：已退役〕仅配置稳定身份 `activity.mission.<id>.initial` 和修订 1；排期仍 disabled/0/0，分类仍未配置，贡献为 0。复用数值活动 ID 时必须更换内容身份；已完成任务 ID 的重用不受任务域支持。收藏以角色与内容身份隔离，由客户端偏好保存，不影响权威资格。
 
 目录奖励由现有 Reward 表的真实物品和 Item 元数据展开，重复物品聚合，装备由正式 `equip_kind>0` 判定，其余为道具。Reward 表不承载经验、道行或货币语义，这些筛选不会凭名称或图标猜出结果；绑定说明缺失保持空。入口只下发实际已支持的任务入口与 scope，客户端仍调用原任务接取/查看入口，不生成地图坐标或假传送。排期错误保留真实目录 ID 和不可参与原因，不能发布 id=0 的伪卡。
 

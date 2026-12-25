@@ -176,14 +176,12 @@ class RebuildAllTests(unittest.TestCase):
         self.assertEqual(self.baseline['composeInput'], 'resolved-new-images')
 
     def test_retained_login_template_checks_only_effective_login_inputs(self):
-        import ipaddress
         source = {'ListenOn': '127.0.0.1:53000', 'Mode': 'test',
                   'DataServiceRpc': {'Endpoints': ['data-service:9000']}}
-        options = SimpleNamespace(output=str(self.state), subnet='172.30.0.0/24')
+        options = SimpleNamespace(output=str(self.state))
         directory = self.state / 'config'
         directory.mkdir()
-        expected = prepare.render_go_runtime_template('login', copy.deepcopy(source),
-                                                       ipaddress.ip_network(options.subnet))
+        expected = prepare.render_go_runtime_template('login', copy.deepcopy(source))
         prepare.write_yaml(directory / 'login.yaml', expected)
         reader = self.mock(prepare, 'load_yaml', side_effect=lambda _: copy.deepcopy(source))
         self.mock(prepare, 'container_addresses', side_effect=lambda value: value)

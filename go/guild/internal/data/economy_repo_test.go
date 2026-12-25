@@ -185,7 +185,7 @@ func TestReserveRejectsMalformedInputBeforeTouchingStorage(t *testing.T) {
 
 	good := DonationReserve{
 		OpID: 1, PlayerID: 2, GuildID: 3, DonateID: 1, MinGuildLevel: 1, ContributionGain: 10, FundsGain: 1000,
-		DailyLimit: 5, PeriodKey: 20260921, DeadlineMs: testNowMs + 600_000, LeaseUntilMs: testNowMs + 10_000,
+		WeeklyLimit: 5, PeriodKey: 202639, DeadlineMs: testNowMs + 600_000, LeaseUntilMs: testNowMs + 10_000,
 		LeaseToken: 7, NowMs: testNowMs, Payload: []byte{0x08},
 	}
 	breakers := []struct {
@@ -195,7 +195,7 @@ func TestReserveRejectsMalformedInputBeforeTouchingStorage(t *testing.T) {
 		{"op_id 为 0", func(in *DonationReserve) { in.OpID = 0 }},
 		{"lease token 为 0", func(in *DonationReserve) { in.LeaseToken = 0 }},
 		{"payload 为空", func(in *DonationReserve) { in.Payload = nil }},
-		{"每日上限为 0", func(in *DonationReserve) { in.DailyLimit = 0 }},
+		{"每周上限为 0", func(in *DonationReserve) { in.WeeklyLimit = 0 }},
 		{"截止为 0 即永不中止", func(in *DonationReserve) { in.DeadlineMs = 0 }},
 		{"租约不晚于 now", func(in *DonationReserve) { in.LeaseUntilMs = in.NowMs }},
 		{"周期键为 0", func(in *DonationReserve) { in.PeriodKey = 0 }},
@@ -436,8 +436,11 @@ const (
 	econDayMs      uint64 = 24 * 3_600_000
 )
 
-// econDayKey 是 testNowMs 所在的游戏日键。
-var econDayKey = gameday.DayKey(time.UnixMilli(int64(testNowMs)))
+// econDayKey / econWeekKey 是 testNowMs 所在的游戏日键与游戏周键:捐献按周计数,商店样例按日限购。
+var (
+	econDayKey  = gameday.DayKey(time.UnixMilli(int64(testNowMs)))
+	econWeekKey = gameday.WeekKey(time.UnixMilli(int64(testNowMs)))
+)
 
 // econGuildLevels 逐行抄自 generated/tables/guildlevel.json(2026-09-21 实值):data 包不加载配表,
 // 升级用例的期望值(1→2 扣 20000、上限 35)就以这份为准;配表改了这里要同步。
@@ -491,13 +494,13 @@ func econShopPayload(t *testing.T, itemID, count uint32) []byte {
 	return payload
 }
 
-// econDonation 造一笔"银两小捐"(GuildDonate 第 1 行的数值):扣 10000、帮贡 10、资金 1000、每日 5 次。
+// econDonation 造一笔捐献样例:扣 10000、帮贡 10、资金 1000、每周 5 次。
 func econDonation(t *testing.T, opID, playerID, guildID, now uint64) DonationReserve {
 	t.Helper()
 	return DonationReserve{
 		OpID: opID, PlayerID: playerID, GuildID: guildID,
-		DonateID: 1, MinGuildLevel: 1, ContributionGain: 10, FundsGain: 1000, DailyLimit: 5,
-		PeriodKey: econDayKey, DeadlineMs: now + econDeadlineMs, LeaseUntilMs: now + econLeaseMs,
+		DonateID: 1, MinGuildLevel: 1, ContributionGain: 10, FundsGain: 1000, WeeklyLimit: 5,
+		PeriodKey: econWeekKey, DeadlineMs: now + econDeadlineMs, LeaseUntilMs: now + econLeaseMs,
 		LeaseToken: opID | 1<<62, NowMs: now, Payload: econDonatePayload(t, 10000),
 	}
 }
@@ -830,7 +833,7 @@ func econDonateRecord(opID, playerID, guildID, epoch, seq uint64, payload []byte
 		Seq: seq, GuildId: guildID, Kind: pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_DONATE,
 		Status:        pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_PENDING,
 		NextAttemptMs: testNowMs + econLeaseMs, DeadlineMs: testNowMs + econDeadlineMs, Payload: payload,
-		RefId: 1, RefCount: 1, PeriodKey: econDayKey, ContributionDelta: 10, FundsDelta: 1000,
+		RefId: 1, RefCount: 1, PeriodKey: econWeekKey, ContributionDelta: 10, FundsDelta: 1000,
 		CreatedMs: testNowMs, UpdatedMs: testNowMs,
 		TxType: uint32(rollbackpb.TransactionType_TX_GUILD_DONATE), StreamEpoch: epoch,
 	}
@@ -856,7 +859,7 @@ func econNextSeq(t *testing.T, f econFixture, playerID uint64, stream assetpb.As
 
 // ── T-D 捐献预留 ─────────────────────────────────────────────
 
-// TestReserveDonation_WritesPendingRowAndOccupiesCount:成功路径写满 29 列、占一次今日次数,
+// TestReserveDonation_WritesPendingRowAndOccupiesCount:成功路径写满 29 列、占一次本周次数,
 // 可空的三列写成空值而不是 NULL。
 // last_send_ms = created_ms(LastSendMs 契约第 1 条)由 asset_store_landing_test.go 的 TestReserve_WritesLastSendMsAsCreatedMs 钉住。
 func TestReserveDonation_WritesPendingRowAndOccupiesCount(t *testing.T) {
@@ -886,7 +889,7 @@ func TestReserveDonation_WritesPendingRowAndOccupiesCount(t *testing.T) {
 	assert.Equal(t, in.LeaseToken, rec.GetLeaseToken())
 	assert.Equal(t, uint32(rollbackpb.TransactionType_TX_GUILD_DONATE), rec.GetTxType())
 	assert.Equal(t, in.Payload, rec.GetPayload())
-	assert.Equal(t, econDayKey, rec.GetPeriodKey())
+	assert.Equal(t, econWeekKey, rec.GetPeriodKey())
 	assert.Equal(t, uint32(1), rec.GetRefId())
 	assert.Equal(t, uint32(1), rec.GetRefCount())
 	assert.Equal(t, uint64(10), rec.GetContributionDelta())
@@ -899,7 +902,7 @@ func TestReserveDonation_WritesPendingRowAndOccupiesCount(t *testing.T) {
 		Scan(&payloadNull, &resolvedByNull, &resolveReasonNull))
 	assert.False(t, payloadNull || resolvedByNull || resolveReasonNull, "三个可空列必须显式写值,不能留 NULL")
 
-	usage, err := f.econ.DonateUsage(f.ctx, donor, econDayKey)
+	usage, err := f.econ.DonateUsage(f.ctx, donor, econWeekKey)
 	require.NoError(t, err)
 	assert.Equal(t, map[uint32]uint32{1: 1}, usage)
 
@@ -929,12 +932,12 @@ func TestReserveDonation_LimitReachedRollsBack(t *testing.T) {
 	seedManagedGuild(t, f.ctx, f.db, guildID, 2, 1, 50, leader, map[uint64]uint32{donor: constants.RoleMember})
 
 	first := econDonation(t, 9_510_001, donor, guildID, testNowMs)
-	first.DailyLimit = 1
+	first.WeeklyLimit = 1
 	_, err := f.econ.ReserveDonation(f.ctx, first)
 	require.NoError(t, err)
 
 	second := econDonation(t, 9_510_002, donor, guildID, testNowMs+1)
-	second.DailyLimit = 1
+	second.WeeklyLimit = 1
 	_, err = f.econ.ReserveDonation(f.ctx, second)
 	assert.ErrorIs(t, err, ErrDonateLimit)
 
@@ -944,7 +947,7 @@ func TestReserveDonation_LimitReachedRollsBack(t *testing.T) {
 		"SELECT next_seq FROM guild_player_op_seq WHERE player_id=? AND stream=?",
 		donor, uint32(assetpb.AssetOpStream_ASSET_OP_STREAM_GUILD_DEBIT)).Scan(&nextSeq))
 	assert.Equal(t, uint64(2), nextSeq, "seq 不许因为被拒的那一笔前进")
-	used, _ := econCounterUsed(t, f, donor, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econDayKey)
+	used, _ := econCounterUsed(t, f, donor, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econWeekKey)
 	assert.Equal(t, uint32(1), used)
 }
 
@@ -975,7 +978,7 @@ func TestReserveDonation_Rejections(t *testing.T) {
 	var ops int
 	require.NoError(t, f.db.QueryRowContext(f.ctx, "SELECT COUNT(*) FROM guild_asset_op").Scan(&ops))
 	assert.Zero(t, ops, "被拒的预留不能留下指令行")
-	_, found := econCounterUsed(t, f, donor, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econDayKey)
+	_, found := econCounterUsed(t, f, donor, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econWeekKey)
 	assert.False(t, found, "被拒的预留不能占次数")
 }
 
@@ -993,25 +996,25 @@ func TestReserveDonation_TooManyPending(t *testing.T) {
 	maxPending := assetop.DefaultLimits.MaxPending
 	for i := uint32(0); i < maxPending; i++ {
 		in := econDonation(t, 9_530_000+uint64(i), donor, guildID, testNowMs+uint64(i))
-		in.DailyLimit = 100
+		in.WeeklyLimit = 100
 		_, err := f.econ.ReserveDonation(f.ctx, in)
 		require.NoError(t, err, "第 %d 笔", i+1)
 	}
 	over := econDonation(t, 9_539_999, donor, guildID, testNowMs+1000)
-	over.DailyLimit = 100
+	over.WeeklyLimit = 100
 	_, err := f.econ.ReserveDonation(f.ctx, over)
 	assert.ErrorIs(t, err, assetop.ErrTooManyPending)
 	assert.False(t, econOpExists(t, f, over.OpID))
-	used, _ := econCounterUsed(t, f, donor, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econDayKey)
+	used, _ := econCounterUsed(t, f, donor, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econWeekKey)
 	assert.Equal(t, maxPending, used, "被守卫拒绝的那笔不占次数")
 }
 
-// TestReserveDonation_ConcurrentSamePlayerHonorsDailyLimit(05 §5.39 ①):同一玩家 10 路并发捐献、每日上限 5,
-// 恰好 5 路成功、拿到的 seq 恰为 {1..5},其余一律被每日上限拒绝。
+// TestReserveDonation_ConcurrentSamePlayerHonorsWeeklyLimit(05 §5.39 ①):同一玩家 10 路并发捐献、每周上限 5,
+// 恰好 5 路成功、拿到的 seq 恰为 {1..5},其余一律被每周上限拒绝。
 //
 // 它钉的是"本人成员行锁把同一玩家的预留串行化":次数 upsert 与 seq 分配都在这把锁之后,并发者看到的永远是
 // 前一个已提交的结果 —— 若串行化失效,会出现超卖(>5 成功)或 seq 空洞(被拒那笔把 seq 推进了)。
-func TestReserveDonation_ConcurrentSamePlayerHonorsDailyLimit(t *testing.T) {
+func TestReserveDonation_ConcurrentSamePlayerHonorsWeeklyLimit(t *testing.T) {
 	f := openEconomyFixture(t)
 	const (
 		guildID uint64 = 7911
@@ -1026,7 +1029,7 @@ func TestReserveDonation_ConcurrentSamePlayerHonorsDailyLimit(t *testing.T) {
 	inputs := make([]DonationReserve, workers)
 	for i := range inputs {
 		inputs[i] = econDonation(t, opBase+uint64(i), donor, guildID, testNowMs)
-		inputs[i].DailyLimit = limit
+		inputs[i].WeeklyLimit = limit
 	}
 	results := make([]Reserved, workers)
 	fns := make([]func() error, workers)
@@ -1045,11 +1048,11 @@ func TestReserveDonation_ConcurrentSamePlayerHonorsDailyLimit(t *testing.T) {
 			seqs = append(seqs, results[i].Seq)
 			continue
 		}
-		assert.ErrorIs(t, err, ErrDonateLimit, "第 %d 路:超额的只能被每日上限拒绝,不能是写冲突或内部错误", i)
+		assert.ErrorIs(t, err, ErrDonateLimit, "第 %d 路:超额的只能被每周上限拒绝,不能是写冲突或内部错误", i)
 	}
 	slices.Sort(seqs)
 	assert.Equal(t, []uint64{1, 2, 3, 4, 5}, seqs, "恰好 5 路成功,seq 连续无空洞")
-	used, _ := econCounterUsed(t, f, donor, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econDayKey)
+	used, _ := econCounterUsed(t, f, donor, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econWeekKey)
 	assert.Equal(t, limit, used)
 	assert.Equal(t, 5, econOpCountInRange(t, f, opBase, opBase+workers-1), "被拒的预留不能留下指令行")
 	assert.Equal(t, uint64(6), econNextSeq(t, f, donor, assetpb.AssetOpStream_ASSET_OP_STREAM_GUILD_DEBIT),
@@ -1582,7 +1585,7 @@ func TestFinalize_DonateAppliedCreditsFundsAndContribution(t *testing.T) {
 	assert.False(t, again, "第二次终结 CAS 落空")
 	assert.Equal(t, uint64(1000), econFunds(t, f, guildID), "对侧账只记一次")
 	assert.Len(t, pushed, 1, "只有本次终结才推送")
-	used, _ := econCounterUsed(t, f, donor, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econDayKey)
+	used, _ := econCounterUsed(t, f, donor, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econWeekKey)
 	assert.Equal(t, uint32(1), used, "APPLIED 保留次数")
 }
 
@@ -1642,9 +1645,9 @@ func TestFinalize_DonateAppliedMemberGoneCreditsFundsOnly(t *testing.T) {
 	assert.Zero(t, leaderTotal, "帮贡不能错记到别人头上")
 }
 
-// TestFinalize_DonateRejectedOrAbortedRefundsDailyCount:REJECTED / ABORTED 退回今日次数;
+// TestFinalize_DonateRejectedOrAbortedRefundsWeeklyCount:REJECTED / ABORTED 退回本周次数;
 // reason_tip_id 只在 REJECTED 时写 scene 的原因码(ABORTED 写 0);资金不动。
-func TestFinalize_DonateRejectedOrAbortedRefundsDailyCount(t *testing.T) {
+func TestFinalize_DonateRejectedOrAbortedRefundsWeeklyCount(t *testing.T) {
 	f := openEconomyFixture(t)
 	const (
 		guildID uint64 = 7641
@@ -1661,7 +1664,7 @@ func TestFinalize_DonateRejectedOrAbortedRefundsDailyCount(t *testing.T) {
 		testNowMs+10)
 	require.NoError(t, err)
 	require.True(t, finalized)
-	used, _ := econCounterUsed(t, f, donor, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econDayKey)
+	used, _ := econCounterUsed(t, f, donor, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econWeekKey)
 	assert.Zero(t, used, "REJECTED 退回次数")
 	rec := econRecord(t, f, rejected.OpID)
 	assert.Equal(t, pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_REJECTED, rec.GetStatus())
@@ -1674,7 +1677,7 @@ func TestFinalize_DonateRejectedOrAbortedRefundsDailyCount(t *testing.T) {
 		assetop.Result{Outcome: assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_REJECTED, Durable: true}, testNowMs+30)
 	require.NoError(t, err)
 	require.True(t, finalized)
-	used, _ = econCounterUsed(t, f, donor, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econDayKey)
+	used, _ = econCounterUsed(t, f, donor, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econWeekKey)
 	assert.Zero(t, used, "ABORTED 退回次数")
 	assert.Zero(t, econRecord(t, f, aborted.OpID).GetReasonTipId(), "ABORTED 的 reason_tip_id 写 0")
 	assert.Zero(t, econFunds(t, f, guildID), "被拒 / 中止的捐献不记资金")
@@ -1716,7 +1719,7 @@ func TestFinalize_AppliedPartialOnlyCAS(t *testing.T) {
 	assert.Equal(t, uint64(700), balance, "部分发放不退帮贡")
 	shopUsed, _ := econCounterUsed(t, f, player, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_SHOP, 101, econDayKey)
 	assert.Equal(t, uint32(2), shopUsed, "部分发放不退限购")
-	donateUsed, _ := econCounterUsed(t, f, player, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econDayKey)
+	donateUsed, _ := econCounterUsed(t, f, player, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econWeekKey)
 	assert.Equal(t, uint32(1), donateUsed, "部分发放不退次数")
 	assert.Zero(t, econFunds(t, f, guildID), "部分发放不记资金")
 }
@@ -2047,7 +2050,7 @@ func TestAccelerate_LeaveKickDisbandPullDeadlineToNow(t *testing.T) {
 		Seq: 100, GuildId: other, Kind: pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_DONATE,
 		Status:        pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_PENDING,
 		NextAttemptMs: testNowMs + 30_000, DeadlineMs: testNowMs + econDeadlineMs, Payload: econDonatePayload(t, 100),
-		RefId: 1, RefCount: 1, PeriodKey: econDayKey, CreatedMs: testNowMs, UpdatedMs: testNowMs,
+		RefId: 1, RefCount: 1, PeriodKey: econWeekKey, CreatedMs: testNowMs, UpdatedMs: testNowMs,
 		TxType: uint32(rollbackpb.TransactionType_TX_GUILD_DONATE), StreamEpoch: testNowMs,
 	}
 	econInsertOp(t, f, foreign)
@@ -2352,7 +2355,7 @@ func TestEconomyLockOrder_ReserveDonationVersusFinalizeRejected(t *testing.T) {
 	inputs := make([]DonationReserve, rounds)
 	for i := range inputs {
 		inputs[i] = econDonation(t, opBase+uint64(i), donor, guildID, testNowMs+uint64(i))
-		inputs[i].DailyLimit = 1000
+		inputs[i].WeeklyLimit = 1000
 	}
 	rejected := econRejectedResult()
 
@@ -2397,7 +2400,7 @@ func TestEconomyLockOrder_ReserveDonationVersusFinalizeRejected(t *testing.T) {
 		"SELECT COUNT(*) FROM guild_asset_op WHERE player_id=? AND status=?",
 		donor, int32(pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_REJECTED)).Scan(&rejectedRows))
 	assert.Equal(t, rounds, rejectedRows, "每一笔都被终结成 REJECTED")
-	used, _ := econCounterUsed(t, f, donor, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econDayKey)
+	used, _ := econCounterUsed(t, f, donor, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econWeekKey)
 	assert.Zero(t, used, "REJECTED 全额退次数")
 	assert.Equal(t, uint64(rounds+1), econNextSeq(t, f, donor, assetpb.AssetOpStream_ASSET_OP_STREAM_GUILD_DEBIT))
 	watch.assertNone(t, ctx, "捐献预留 ‖ 终结 REJECTED")
@@ -2452,7 +2455,7 @@ func TestEconomyLockOrder_LeaveVersusCleanupVersusFinalize(t *testing.T) {
 		}
 		first := econDonation(t, opBase+2*round, donor, guildID, now)
 		second := econDonation(t, opBase+2*round+1, donor, guildID, now+1)
-		first.DailyLimit, second.DailyLimit = 10_000, 10_000
+		first.WeeklyLimit, second.WeeklyLimit = 10_000, 10_000
 		reservedFirst, err := f.econ.ReserveDonation(ctx, first)
 		require.NoError(t, err, "第 %d 轮第一笔预留", round)
 		_, err = f.econ.ReserveDonation(ctx, second)
@@ -2647,7 +2650,7 @@ func TestEconomyLockOrder_ReserveVersusCleanupSameStream(t *testing.T) {
 	for round := uint64(0); round < rounds; round++ {
 		now := testNowMs + round*roundStepMs
 		donation := econDonation(t, opBase+2*round, player, guildID, now)
-		donation.DailyLimit = 10_000
+		donation.WeeklyLimit = 10_000
 		shop := econShopOrder(t, opBase+2*round+1, player, guildID, 1, 30, 0, now)
 
 		oldLo := oldOpBase + round*oldPerRound
@@ -2724,7 +2727,7 @@ func TestEconomyLockOrder_MemberLockBlocksReserveDonation(t *testing.T) {
 	require.Error(t, err, "持成员锁期间的捐献预留必须被挡住,不能先插进一行")
 	assertErrorIn(t, err, ErrNotGuildMember, ErrWriteConflict)
 	assert.False(t, econOpExists(t, f, opID), "被挡住的预留不能留下指令行")
-	_, found := econCounterUsed(t, f, donor, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econDayKey)
+	_, found := econCounterUsed(t, f, donor, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econWeekKey)
 	assert.False(t, found, "被挡住的预留不能占次数")
 }
 
@@ -2764,7 +2767,7 @@ func TestEconomyLockOrder_LeaveVersusReserveDonationCandidateComplete(t *testing
 			seedMemberRow(t, ctx, f.db, guildID, donor, constants.RoleMember) // 上一轮离帮了,重新入帮
 		}
 		in := econDonation(t, opBase+round, donor, guildID, now)
-		in.DailyLimit = 10_000
+		in.WeeklyLimit = 10_000
 
 		errs := econRunTogether(
 			func() error { _, err := f.econ.ReserveDonation(ctx, in); return err },

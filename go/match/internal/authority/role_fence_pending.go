@@ -23,7 +23,7 @@ const (
 // 有 COMPLETE 终局。票在建房成功时就置 3(store.go finish),只看 state 分不出还在打还是打完了,所以两个条件都要。
 //
 // 这一局他本人的结算只改他自己的存档,冷静期他进不了游戏,结算永远执行不了,票就永远等不到 APPLIED 释放。
-// 墓碑之后各自看墓碑收尾、不互相等:收件箱作废他的条目(player_inbox RolePurge),match 收尾释放他的票(RoleFencePurge),
+// 墓碑之后各自看墓碑收尾、不互相等:收件箱作废他的条目(player_inbox RolePurge),match 收尾删掉他的票(RoleFencePurge),
 // 发件箱查到作废或「角色已删除」就销账(outcome_outbox.go)。
 // 整队不用例外:建房成功就关单(FinishTeamLaunchTx),没关的整队都还没建好房,删角照样等它落定。
 // 还在打的局照旧挡住;过户(非删角令牌)照旧挡住:结算属于原主人,要先执行。NULL、未知状态一律挡住。

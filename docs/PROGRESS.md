@@ -14781,13 +14781,13 @@ cd go/shared; $env:KAFKA_COMMAND_TOPIC_PARTITIONS='abc'; go test -count=1 ./kafk
 - **文档**：主文档 §25；第三轮工程文档的控制施加链；幻境 V2（奇策口径表，602 的「随机」改成固定取站位最前）、试炼誓约、核心循环、论剑四份策划文档。另外更正了 12-18「tip 码清理收尾」给 Gemini 的第 3 步：同步配表到 Python 版时漏写了重新生成描述符。
 - **只读检查**（Claude）：六条 C++ 静态守卫（裸指针成员、异步回调捕获、悬空临时对象、成功码、工程清单、线程来源）、文档路径检查、换行符与空字节检查都通过。
 - **平衡仿真不受影响**：`tools/balance_sim/battle_engine.py` 本来就只有一套伤害结算，顺序与现在的 C++ 一致（先过护盾、再按气血封顶，渐盛对所有伤害都乘）。第三、四轮的数值结论是照它算的，改完之后 C++ 反而更贴近仿真。
-- **没验证的**：没编译，没跑单测。
+- **没验证的**：当时没编译，没跑单测。（12-24 补记：12-23 随 `9637643df` 入库，主分支 CI「C++ 构建门禁」在 `1b3848507` 上编译并跑过单测，通过。）
 - **交给 Gemini**（按顺序；红了把第一条报错原文交回 Claude Code，不要改用例绕过）：
   1. 在本仓根目录跑 `pwsh tools/scripts/run_cpp_tests.ps1 -Build -Filter turn_battle_engine -LogDir build/verification/battle-two-paths-20261222`。预期 0 失败，上面十三条都在通过名单里。
   2. 编译服务：`msbuild game.sln /m:1 /p:Configuration=Debug /p:Platform=x64`，预期 0 错误。
   3. 第四轮调表窗口在同几个文件里也有没提交的改动，要一起编译、放在同一次提交里。
 - **Java 版**：留 TODO，登记在 `docs/notes/todo_zh.md` 末尾一条和 Java 仓 `PARITY.md` 顶部。
-- **Python 版**：由移植窗口同日跟上，另记一条。
+- **Python 版**：12-22～12-24 跟上，见 Python 仓移植文档「基线外的专题对齐」。（12-24 更正：原来写的是移植窗口同日跟上，实际是这个窗口后来补的。）
 - **提交状态**：未执行 `git commit` / `git push`，没开分支。
 
 ## 2026-12-22 Claude：读量要有上界——随积压、历史、人数一起涨的读逐处封顶（十处，含排位换季重做）；「锁不存在的行等于没锁」十一处改成真排队；注销清单补齐三处漏删；卖家信用接上来源登记与违约登记（异地换机清 0 从没生效过）；两条规则和清单都做成静态守卫（未生成协议、未编译、未运行，待 Gemini；Opus 5.6）
@@ -15386,3 +15386,794 @@ TiDB 读已提交下，`SELECT … FOR UPDATE` 查不到行时什么都没锁。
   - 客户端仓：`TacticalPuzzleModels.cs`、`TrialJournalModels.cs`、`RankedModels.cs`、`SkillBookModels.cs`、`BattleArtCatalog.cs` 与三份单测。
   - 工具：`tools/balance_sim/`（含 `out/simulation_results.json`）、`tools/scripts/battle_balance_round{2,3,4}_xlsx_patch.py`、`tools/scripts/verify_turn_balance.py`、`tools/scripts/skill_player_description_xlsx_patch.py`、`.github/workflows/balance-checks.yml`。
   - 文档：上面三份，`docs/planning/` 与 `docs/design/` 里写着旧值的几份就地更正，`docs/notes/todo_zh.md`、`docs/PROGRESS.md`（本条）。
+
+## 2026-12-24 Claude：堵住两个绕开战斗平衡的口子——没开放的职业能拿调试技能、改过的客户端能在主城打人；合规审计按现表复核
+
+- **来由**：第四轮平衡收尾，逐条回看 12-10 审计留下的 5 条「必须处理」。「职业 5～9 挂着调试技能」往下追，真能被利用；接着核对施法入口，又查出第二个。负责人要求「查出的问题现在修」。
+- **问题一：没开放的职业建得出来，还带着调试技能**。建角只查 `Class` 表里有没有这个职业，5～9 号没做却在表里，初始技能是 1 号调试技能；C++ 又规定「本职业没有职业技能时，旧技能照常能用」。改过的客户端选 5 号，进战斗就有基础伤害 `100 × 等级` 的技能（门派技能是 10）。同一套属性下，一次伤害约是门派基础技的 2.2 倍，对人约 2.4 倍。
+- **问题二：主城里能打别的玩家**。实时施法只校验「同场景、没冻结、不在战斗里」，而场景里现在能选的目标只有别的玩家；门派技能走这条路没有冷却、不耗蓝、不乘对人系数。正式客户端没有入口，改过的客户端能把人打到 0 血。0 血进不了野外和普通副本，要重新登录才恢复。
+- **改法**（完整分析、没采纳的方案、以后加职业和开放实时对战的顺序，见[职业技能设计](design/class-skills.md) §3.3、§3.4）：
+  - 表：`Class` 删掉 5～9 号行，建角直接被拒。
+  - 代码：旧占位技能（1～14）对任何职业都不生效；发初始技能前先判本职业能不能用；客户端的实时施法不能选别的玩家（`PlayerSkillSystem::IsSceneCastTargetAllowed`），自己和 NPC 照旧。
+  - 检查：`verify_turn_balance.py` 加 `class_seed_skills_belong_to_class`，每个职业的初始技能必须是本职业的。它在 CI「战斗数值校验」里每次推送自动跑。
+  - 机器人：登录冒烟的 `SkillCast` 和压测里的施法改成对自己放。以前随机挑一个看得见的实体，现在挑到别人会被拒。
+- **审计复核**：84 张表从 72 通过 / 7 提醒 / 5 必须处理，变成 75 / 7 / 2。怪物「强度倒挂」是误报：原来按编号前后比，把没有副本用的怪也算进去，已改成按副本比。剩下两条要负责人定内容：17 个任务的奖励都是占位数据；`SpiritShopGoods 401`（2027-02-05 开卖）要不要算进首套材料的共享限额。逐条见[平衡报告](planning/balance-simulation-90pt-report-20261210.md) 0.18。
+- **仿真**：全量复跑 305,620 局，胜率、回合数与 12-22 逐位相同，各流派胜率差仍都在 8% 以内。
+- **值得照搬的做法**：
+  - 表被当成白名单用时，没做完的内容就不要进表。留一行占位再写备注，备注拦不住客户端。
+  - 「没有新的就用旧的」这种兜底分支，要写清谁会走到。这次就是给没人走的路留了门。
+  - 客户端入口不只查「我有没有这个技能」，还要查「我能不能对他用」。
+  - 审计按真实引用关系比，不按编号比。
+- **水平扩展**：没有新状态、线程或 RPC，新增的判断只看本进程的配表和实体，加减副本不受影响。
+- **只读检查**（Claude，12-24 本机）：
+  - `verify_turn_balance.py`：在现在的导出表上正好红 5 项（职业 5～9），说明新检查抓得住；叠上 xlsx 现值后 11,406 项零失败。
+  - 仿真器 22 条用例逐条直接调用，全部通过。其中审计那条原来喂的假数据对不上新规则，已跟着改。
+  - C++ 五份守卫、`check_go_format.py`、`check_log_text_english.py`、`check_docs_repo_paths.py`、文档索引、`git diff --check` 通过；两份补丁脚本重跑都是 0 改动。
+- **交给 Gemini**（谁跑：Gemini；何时：提交之前，按顺序；红了把第一条报错原文交回 Claude Code，不要改表、改用例绕过）：
+  1. 导表：仓库根目录 `dev.bat gen`。**一定要在提交之前做**：现在的导出表里还有职业 5～9，带着它推送，CI「战斗数值校验」会红。导完跑 `python -X utf8 tools/scripts/verify_turn_balance.py`，应输出 `"ok":true`；再跑 `python -X utf8 tools/balance_sim/test_balance_sim.py`，最后一行应为 `ALL BALANCE_SIM UNIT TESTS PASSED`。
+  2. C++：`pwsh -File tools/scripts/run_cpp_tests.ps1 -Build -Filter skill_test -LogDir build/verification/class-seed-20261224`，再把 `-Filter` 换成 `bag_test`、`turn_battle_engine`、`cross_zone_test` 各跑一次，预期 0 失败；然后 `msbuild game.sln /m:1 /p:Configuration=Debug /p:Platform=x64`，预期 0 错误。
+  3. 机器人：`robot` 目录下 `go build ./...`、`go test ./logic/... -count=1`；服务起来后跑一遍 `login-test`，`SkillCast` 应通过。
+  4. 客户端（`mmorpg-client` 目录）：`tools/sync_tables.ps1`，把删了行的 `Class` 表同步过去。
+- **没验证的**：没导表、没编译、没跑 C++ / Go / 客户端的测试。
+- **Java 版与 Python 版**：两版有同样的两个口子，要改的位置登记在 `docs/notes/todo_zh.md`「没开放的职业拿不到调试技能、实时施法不能选别的玩家」。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。工作区里还有别的窗口没提交的改动。本条改动：
+  - C++：`cpp/libs/services/scene/player/system/` 的 `player_skill.cpp`、`player_skill.h`；`cpp/nodes/scene/handler/rpc/player/player_skill_handler.cpp`；`cpp/tests/skill_test/` 的 `player_skill_book_test.cpp`、`skill_test.cpp`。
+  - 机器人：`robot/login_test_scenarios.go`、`robot/logic/ai/robot_ai.go`。
+  - 表：`data/Class.xlsx`、`data/schema/class_table.proto`（只改注释）。
+  - 工具：`tools/balance_sim/` 的 `compliance_audit.py`、`test_balance_sim.py`、`out/simulation_results.json`；`tools/scripts/` 的 `battle_balance_round3_xlsx_patch.py`、`battle_balance_round4_xlsx_patch.py`、`verify_turn_balance.py`。
+  - 文档：`docs/design/` 的 `class-skills.md`、`player-attribute-allocation.md`、`battle-balance-round4-engine.md`、`mmo-massive-world-cell-direction.md`；`docs/planning/` 的 `balance-round4-rules-20261221.md`、`balance-simulation-90pt-report-20261210.md`；`docs/notes/todo_zh.md`、`docs/PROGRESS.md`（本条）。
+
+## 2026-12-24 Claude：核对 Python 版战斗时查出 C++ 的七处，当天改完——易势、队伍阵法、唤灵宝宝、战报看配装、场外血蓝、游历手记、离线托管入场；Python 版战斗逐个函数对完（C++ / Go / Python / 文档；未提交、未编译、未跑单测，待 Gemini；Opus 5.6）
+
+- **来由**：12-22 Python 版补完战斗规则后，再把它对着 C++ 逐个函数核。Python 查出成批算法偏差，C++ 自己也有七处和策划文档不符。负责人要求「查出的问题现在修」。
+- **玩家原来会碰到的**（C++）：
+  - 物法易势的「法势」回合不加成，也没有横幅。
+  - 1 号位没布阵，全队却用上了后面队友的阵法。
+  - 主人开着自动，临阵唤上来的宝宝却在等下令，每回合拖到超时。
+  - 战报「看配装」和回放里打的对不上：变阵时换的印和宝宝、投票克隆的技能都没更新。
+  - 首领试炼、护卫救援、切磋残血进去满血出来，阵亡还白送一次回满；不带自定义规则的切磋按场外血蓝和道具入场。
+  - 娱乐场、帮战、普通对人局打多少局，游历手记都是 0 点。
+  - 挂机月卡离线托管的队员，匹配放行了，备战却拒绝，整队开不了战。
+- **原因、改法、以后怎么避免、用例清单**：[turn-based-battle-server.md](design/turn-based-battle-server.md) §25.6；离线托管入场在同文 §23.5 末。物法易势一处 12-23 已入库，CI 跑过。
+- **Python 版**：逐条清单在 Python 仓 `docs/design/python-full-service-port-plan.md`「基线外的专题对齐」。其中三处一碰就抛异常：主人先手唤灵而旧宝宝还没出手、论剑与锦标赛的变阵期、集群模式的帮会节点启动。后两处都是协议删了东西而 Python 还在用，C++ 和 Go 编译就会失败，Python 要运行到那一行才报；新增守卫 `tests/test_protocol_names.py` 挡这一类，随全量用例每次推送自动跑。
+- **没采用的做法**：
+  - 在引擎里认「场外血蓝不写回」：引擎不知道场外是多少，要多带一份入场前的血蓝；改在场景，备战和结算共用一个判据就够。
+  - 离线托管时把断开的旧会话写进路由：网关重启会复用会话号，判不出他换过会话，就不会推重连提示。
+- **水平扩展**：没有新状态、线程、RPC 或跨实例数据，加减副本不受影响。协议、配表、客户端都不用改。
+- **只读检查**（Claude）：C++ 裸指针成员与异步回调两份守卫、`check_commit_completeness.py`、`check_go_format.py`、`check_log_text_english.py`、`git diff --check` 通过；Python 新守卫的扫描逻辑直接调用过，源码里没有剩下的旧消息和旧字段。
+- **没验证的**：上面除易势外的 C++ 改动没编译、没跑单测；Go 没跑；Python 没跑 pytest。
+- **交给 Gemini**（按顺序；红了把第一条报错原文交回 Claude Code，不要改用例绕过）：
+  1. `pwsh -File tools/scripts/run_cpp_tests.ps1 -Build -Filter turn_battle_engine -LogDir build/verification/battle-parity-20261224`，再把 `-Filter` 换成 `bag_test`、`rpc_controller_test` 各跑一次，预期 0 失败。
+  2. `msbuild game.sln /m:1 /p:Configuration=Debug /p:Platform=x64`，预期 0 错误。
+  3. `go/match` 目录：`go test ./internal/logic/... ./internal/team/... ./internal/playercontract/... -count=1`。
+  4. Python 仓根目录：`.venv\Scripts\python.exe -m pytest -q`，应全绿。
+- **Java 版**：七处里五处已经一致，还差游历手记点数和匹配侧「本场不许托管就让他出局」，登记在 `docs/notes/todo_zh.md` 和 Java 仓 `PARITY.md` 文末。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。工作区里还有别的窗口没提交的改动。本条在 C++ 仓的改动：
+  - `cpp/libs/services/battle/system/` 的 `turn_battle_engine.cpp`、`turn_battle_engine.h`；`cpp/nodes/battle/logic/` 的 `battle_room_manager.cpp`、`battle_room_manager.h`；`cpp/libs/services/scene/battle/system/` 的 `player_battle.cpp`、`player_battle.h`；`cpp/libs/services/scene/player/system/player_travel_pass.cpp`。
+  - 用例：`cpp/tests/turn_battle_engine_test/` 的 `ranked_battle_test.cpp`、`season_battle_test.cpp`；`cpp/tests/bag_test/` 的 `player_battle_settlement_test.cpp`、`player_travel_pass_test.cpp`；`cpp/nodes/battle/tests/battle_observer_contract_test.cpp`。
+  - `go/match/internal/logic/` 的 `gather.go`、`offline_hosting_stamp_test.go`；`go/match/internal/config/config.go`（只改注释）。
+  - 文档：`docs/design/` 的 `turn-based-battle-server.md`、`afk-offline-hosted-battle.md`、`configurable-templates.md`；`docs/planning/` 的 `wuxing-gameplay-expansions-v1.md`、`activity-travel-pass-and-showcase-v1.md`；`docs/notes/todo_zh.md`、`docs/PROGRESS.md`。
+
+## 2026-12-25 Claude：把本窗口交付过的代码再审一遍——收件箱拉取不再随历史变慢，存档回退在玩家上线时当场查出，定时对账删掉；要连真库的 Go 用例收成一条命令并进 CI；告警读的数停更了也会报警（Go / 协议 / 部署 / 文档；未提交、未编译、未跑测试，待 Gemini；Opus 5.6 Max）
+
+- **来由**：负责人要求把交付过的收件箱、帮会、C++ 与客户端代码从头再审，查出的当场改、写进文档，不留到以后。C++ 和客户端没有再查出要改的代码；帮会只补了监控（第 7 条）。
+- **查出并改掉的**：
+  1. **收件箱拉取会越来越慢**。处理过的条目永久留着当收据，拉取却从头翻起：玩得越久，上线时翻得越多。现在只读还没处理的：索引加宽到五列，并在语句里用 `FORCE INDEX` 钉住。
+  2. **存档回退过，没人能及时知道**。原来每小时一轮的定时对账每轮最多核对 2000 名玩家，人一多就只是抽样，加副本也追不上。现在玩家换归属后头一次拉取时当场核对，存档比收件箱旧就报警（`PlayerInboxCursorBehind`），运维按手册逐人补发。定时对账和它的两个配置项、五个指标、五条告警都删了。
+  3. **一次读库抖动，会让这个副本再也给不出停服排空的证明**，要重启才恢复。出在清空到期载荷的循环，改成只有写失败才算。
+  4. **走不到的代码**：「归属号超前」的判定，和加锁前快速判定留下的指标标签，一起删掉；告警规则跟着改。
+  5. **要连真库的 Go 用例从来没有完整跑过**：没配地址就自己跳过，`go test` 照样是绿的。现在一张表登记全部用例，一条命令起一次性容器跑，CI 每次推送都跑。漏登记、有没登记的跳过、一条都没跑到，都判红。交易那六个用例文件原来一配上 MySQL 就直接失败，统一改走 TiDB。写 CI 门禁的窗口另数了一份清单（228 个文件、1352 条），逐个对过没有漏；守卫原来认不出「读变量和跳过分在两个函数里」的写法，也改好了。
+  6. **以前写给 Gemini 的三组真库命令作废**（收件箱、帮会护栏、帮会经济流），都漏了夹具变量，改用上面那条命令。
+  7. **告警会悄悄变瞎**。不少告警读的是后台循环隔一阵查一次库算出来的数。循环停了、没有副本当选、或者一直查库失败，数就停在 0 或旧值上，告警再也不响。先在收件箱撞见，随后把全部告警读的指标逐个对了一遍：收件箱、资产每日对账、支付、帮会、聊天、匹配、场景管理共 18 个这样漏着。现在每个数都登记「多久没算出来就算过期」，由一条通用告警 `GaugeReadingStale` 报；以后新加的告警漏了登记，守卫会红。
+  8. **对这一遍时顺手查出、当天一起改掉的**：
+     - 后台循环卡死没人知道：`safego.Loop` 早就在报「最近一次跑完一轮的时刻」，却没有规则读它。补 `GoBackgroundLoopStalled`；收件箱自己的循环补 `PlayerInboxLoopStalled`。
+     - 场景管理销毁空闲副本的循环，panic 一次就再也不跑，直到重启。改成只丢那一轮。
+     - 资产每日对账失败一次就等到明天，读它的告警跟着瞎一整天。改成 10 分钟后再试。
+     - 场景管理的两条停摆告警把所有区加在一起判，一个区停了会被别的区盖住。改成按区判。
+     - 登录排队没人放行、或同时有两个在放行，原来没有告警。补 `LoginQueueDispatcherNotExactlyOne`。
+     - 审计清理停住后，「逾期」告警跟着不响；审计发件箱一直读库失败，也没有告警。都补上。
+     - 匹配里过了截止却清不掉的局，会一直占着玩家的票，原来只有日志。补 `MatchFormationsStranded`、`MatchDeadlineAbortOverdue`。
+- **分析与设计**：[player-inbox-service.md](design/player-inbox-service.md) §4.2（索引）、§7.8（拉取步骤）、§9.3（存档回退）；[player-inbox-runbook.md](ops/player-inbox-runbook.md) §5、§10、§12（告警处置、逐人补发、重建索引）；[smoke-only-defect-gates.md](design/smoke-only-defect-gates.md) §7 D（真库用例）；[horizontal-scale-logical-db.md](design/horizontal-scale-logical-db.md) §8.7（通用规则）；[alert-reading-freshness.md](design/alert-reading-freshness.md)（告警读的数停更怎么发现：读数一览、处置、取舍）。
+- **值得照搬的做法**：
+  - 一个人的数据对不对，在用到它的那一刻查，不定时扫全服。那时两边的数据都在手上，活跟着上线的人走，加副本就一起扩。
+  - 历史要永久留着的表，「还没处理的」要有自己的索引，还要在语句里钉住。不钉住时数据库按平均条数估，对历史最长的那几个人可能挑错；挑错不报错，只会慢。
+  - 「没配环境就跳过」的用例要登记，没登记的跳过算红，否则永远没人发现它没跑过。
+  - 告警读的数要是后台循环算出来的，得有人看着它多久没更新了。能写成时刻的就报时刻，让规则拿当前时间去减，停更之后它自己会变老，不用另配东西。
+  - 每个区各选各的领导者时，「停了」「没人当选」这类告警要按区判。全加在一起，只要还有一个区正常，别的区停了就看不出来。
+- **没采用的做法**：
+  - 给定时对账加并发、按副本分片：每轮要读的人数跟着战斗局数涨，怎么加都还是抽样。
+  - 存档回退后自动重投：要不要补、补多少，得看这次回档是怎么回的，机器看不到；重投还等于推翻自己的收据。
+  - 每个服务各写一条「停更」告警：十几条长得一样，新加的数照样会漏。
+- **水平扩展**：存档核对在拉取的同一个事务里做，只读这名玩家水位之上的一小段，没有新状态、线程或 RPC，收件箱加副本就一起扩。64 片的归属只留给清空到期载荷，每个副本清自己那几片。停更监控只写进程里的两个数，不查库、不加锁，加减副本不用改配置。
+- **只读检查**（Claude，12-25 本机，全部通过）：`check_go_format.py`、`check_commit_completeness.py`、`check_log_text_english.py`、`check_docs_repo_paths.py`、`gen_docs_index.py --check`、`check_sql_read_bounds_and_row_locks.py`、`check_account_deletion_inventory.py`、`check_hot_tail_indexes.py`；C++ 裸指针成员与异步回调两份守卫；`test_go_real_db_suites.py`、`test_python_tests_run_in_ci.py`、`alert_reading_freshness_test.py`（故意弄坏 8 种，每种都变红）。六个契约测试只做了语法检查，并用 Python 把新加的断言对着文件重放过一遍，没有真跑。真库脚本要用的容器，除 TiDB 外的六种都起停过一遍（本机没有 TiDB 镜像）。
+- **没验证的**：没生成协议、没编译、没跑任何 Go 测试；「数据库可能改走主键」是按代价模型推的，没有实测；新工作流还没在 GitHub 上跑过。
+- **交给 Gemini**（提交之前，按顺序；红了把第一条报错原文交回 Claude Code，不要改用例、不要加跳过）：
+  1. 仓库根 `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`。表的索引改了，不先生成，下面第 2 步的 `TestPresplitPlanMatchesTableProtos` 和 `TestForceStateIndexNamesTheStateIndex` 会红。
+  2. `go/player_inbox` 目录：`go build ./...`、`go vet ./...`、`go vet -tags integration ./...`、`go test ./... -count=1`。
+  3. `go/shared`、`go/guild`、`go/trade`、`go/payment`、`go/chat`、`go/match`、`go/scene_manager`、`go/data_service`、`go/mail`、`go/client_rpc_router` 各跑 `go build ./...`、`go vet ./...`、`go test ./... -count=1`；`go/guild` 另加 `go vet -tags integration ./...`。
+  4. 真库用例：先停本机开发环境（它占着 2379 端口），拉镜像 `pingcap/tidb:v8.5.5`；仓库根跑 `python tools/scripts/go_real_db_tests.py go/player_inbox go/guild go/trade`，再不带模块名全部跑一遍。第一次跑有红是正常的：很多用例从没真正跑过，红的就是要修的。
+  5. 契约测试，都在 `tools/scripts/tests/`，逐个 `pwsh -File` 跑：`player_inbox_alerts_contract.tests.ps1`、`k8s_deploy_contract.tests.ps1`、`loop_liveness_alerts_contract.tests.ps1`、`gate_pick_alerts_contract.tests.ps1`、`redis_player_cluster_contract.tests.ps1`、`audit_outbox_alerts_contract.tests.ps1`。
+  6. 建过表的开发库：清库，或者按运维手册 §12 重建 `idx_player_inbox_item_1`；不做的话收件箱服务会拒绝启动。
+- **Java 版**：未做，已按它现在的代码写成待办：Java 仓 `PARITY.md` 的「2026-12-25 收件箱」「2026-12-25 告警读的数停更了也要报」两条，和 `docs/notes/todo_zh.md`；正在改 `game-inbox` 的窗口已通知。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。工作区里还有别的窗口没提交的改动。本条改动：
+  - 协议：`proto/player_inbox/` 的 `player_inbox_table.proto`（索引）、`player_inbox.proto`、`player_inbox_admin.proto`，`proto/data_service/data_service.proto`（后三个只改注释）。
+  - 收件箱：`go/player_inbox/` 的 `internal/inbox/`、`internal/metrics/`、`internal/config/`、`internal/constants/`、`internal/svc/`、`internal/server/`、`internal/shardowner/`，`etc/player_inbox.yaml`、`go.mod`（注释）、`player_inbox.go`（只有注释；同文件的注册与关停改动是别的窗口的）。
+  - 交易用例：`go/trade/internal/commerce/` 的 `engine_tidb_test.go`、`tick_isolation_db_test.go`、`delivery_order_db_test.go`、`manual_db_test.go`、`player_reads_db_test.go`、`reference_price_test.go`。
+  - 真库用例：`tools/scripts/go_real_db_tests.py`、`tools/scripts/tests/test_go_real_db_suites.py`、`.github/workflows/go-real-db-tests.yml`。
+  - 停更监控：新包 `go/shared/gaugefresh/`；`go/shared/safego/`、`go/shared/assetop/`；`go/payment/internal/core/workers.go`；`go/guild/internal/logic/` 的 `activity_metrics.go`、`trial_background.go`、`guild_emblem_refund.go`、`war_logic.go`；`go/chat/internal/` 下两个 `platform_recheck.go`；`go/match/internal/` 的 `metrics/outcome.go`、`metrics/ranked_season.go`、`authority/ranked_rollover.go`、`logic/ranked_season.go`、`logic/matcher.go`；`go/scene_manager/internal/logic/` 的 `agones_reconcile.go`、`scene_teardown_job.go`、`instance_lifecycle.go`；`go/data_service/internal/` 的 `metrics/metrics.go`、`store/audit_retention.go`；以及各自的单测。其中几个文件同时有别的窗口的改动。
+  - 部署：`deploy/k8s/` 的 `player-inbox-alerts.yaml`、`go-background-alerts.yaml`、`match-alerts.yaml`、`scene-manager-alerts.yaml`、`login-alerts.yaml`、`audit-outbox-alerts.yaml`、`data-service-audit-alerts.yaml`、`README.md`，`tools/scripts/k8s_deploy.ps1`。C++ 只改了 `player_inbox_system.cpp` 的一处注释。
+  - 契约与守卫：第 5 步列的六个契约测试，新守卫 `tools/scripts/tests/alert_reading_freshness_test.py`，`tools/scripts/gen_docs_index.py`（给新文档归类）。
+  - 文档：上面四份，加 `docs/design/` 的 `no-single-node-horizontal-scaling-20261001.md`、`xuanming-port-decisions-20260910.md`、`jubaozhai-market.md`、`guild-phase2/92-handoff.md`，`docs/rules/` 的 `ai-workflow.md`、`cpp-runtime-and-build.md`，`tools/scripts/README.md`、`docs/notes/todo_zh.md`、`docs/PROGRESS.md`（本条）；停更监控这一批另改了 `docs/design/` 的 `player-audit-outbox.md`、`audit-pipeline-horizontal-scale-20261106.md`、`assetop-redelivery-sharding-20261110.md`、`landing-recovery-sync-digest.md`、`cross-zone-matchmaking.md`、`agones-scene-node-high-density.md`、`scene-creation-architecture.md`、`redis-player-store-cluster.md`、`login-queue-2026-05.md`、`rename-and-content-safety.md`、`cross-repo-port-comparison-20261123.md`，`docs/ops/` 的 `match-formation-manual-abort-runbook.md`、`scene-node-role-split.md`、`login-queue-stress-runbook.md`。
+
+## 2026-12-25 Claude：拿 12-24 依赖停了两个多小时的日志倒查，补齐重连、地址登记、停机顺序、登录等待和登出清理（C++ / Go / Java 网关 / 部署 / 脚本 / 文档；未提交、未编译、未跑单测，待 Gemini；Opus 5.6）
+
+- **来由**：负责人要求「查出的问题现在修，按最标准的定」。12-24 18:10:56 本机的 etcd、Redis、Kafka、MySQL 一起停了，到 20:26 整机重启都没有回来。这是第一份「依赖长时间不在」的真实日志，顺着它把恢复过程读了一遍。
+- **玩家原来会碰到的**：
+  - 依赖停几分钟再回来，登录、存盘、组队最长还要再失败两分多钟。
+  - 每次滚动更新 Go 服务，都有一小批请求当场失败，或者做完了却收不到应答。
+  - 单独重启 scene_manager 或 player_locator 时，正在点「进入游戏」的人回到选区界面，要再点一次。
+  - 登出时 player_locator 正好崩溃，这名玩家的位置没有人清，副本人数一直多一个，空副本不销毁。
+  - K8s 上 scene_manager、player_locator 登记的地址是 `0.0.0.0`，scene 照着去找 scene_manager，连到的是自己。
+- **怎么改的**（R21～R26 是总览文档里的编号）：
+  1. **断线重连最多隔 5 秒**（R21）。gRPC 的缺省值会翻到 120 秒。Go 的全部客户端、etcd 客户端、C++ 的业务连接三处同值；Go 建 gRPC 客户端只剩一个入口 `go/shared/grpcclient`。读不到服务名单、或者读到空名单时，已有的连接照用。本仓的 Java 网关调登录服也补上了同一条。
+  2. **服务地址跟节点登记写在一起**（R22）：同一笔事务、同一个 60 秒租约，端口接得了客才写。原来由 go-zero 写，租约只有 10 秒。
+  3. **停机先注销，等 1 秒，再关门，然后收尾后台任务和连接池**（R23）。原来 16 个 Go 服务里 15 个的顺序是反的。db 另外补上「等在途的存盘做完」。
+  4. **实例从名单上消失，只是不再选它**，在途的请求等到结果再关连接（R24）。C++ 节点、路由服、match 三处。
+  5. **「登记哪个 IP」收成一个函数**，不可达的地址拒绝登记；两份清单补 `POD_IP`；部署契约测试扫描全部 Go 清单，漏了就红（R25）。
+  6. **登录服替玩家等依赖起来**（R26）：进场链的两次调用等连上了再发，不在客户端重试。
+  7. **登出时「删会话」和「登记清理任务」放进同一段 Redis 脚本**，中间崩溃也有人补做。
+- **分析、取值依据、没采用的方案**：前六条在 [infra-reconnect-overview.md](design/infra-reconnect-overview.md) §4.2，第七条在 [location-release-binding.md](design/location-release-binding.md) §21。规则并进了总览的 §1.4、§1.5、§1.6、§1.11。经过写进[事故报告](ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md) §7.14 和教训 16～19。
+- **值得照着做的**：
+  - 登记着的时候，端口必须接得了客。启动时先监听后登记、停机时先注销后关门，都从这一句推出来。
+  - 发现只回答「有哪些实例」，连接自己判断「还活不活」。两件事混在一起，etcd 一出事，活着的服务之间也会断。
+  - 做一件不可逆的事、再登记后续，中间一定有缺口：放进同一个原子操作，或者先登记再做。
+  - 同一条规则抄到十个地方，一定有几处漏掉，而且不报错。能收成一个函数就收，收不成的写一个扫全仓的测试守着。
+  - 接一个库，先查四个缺省值：断开之后多久重连、多久发现对端死了、租约多长、停机时先停什么。
+- **水平扩展**：登记、发现、连接都是每个进程各管各的，不用跨实例协调，加减副本不改代码。一个客户端最多连 32 个实例，连接总数不随「客户端数 × 实例数」涨。登出的补做任务在 Redis Cluster 里按玩家分片，哪个副本领到哪个副本做。
+- **12-22 那批的结论**（今天核对）：提交 `1b3848507` 的 CI 全绿，「C++ 构建门禁」日志里 `EtcdTransportRedialTest` 4 条、`SceneNodeLoss` 3 条、`EtcdRegistrationWaitTest` 6 条确实执行并通过。本机 12-23 05:46 到 12-24 08:27 那一轮，15 次进场都是第一次就进去，没有 `code=17`、没有 3023。相关文档里「未编译」的说法已就地补注。
+- **只读检查**（Claude，都通过）：`check_log_text_english.py`、`check_go_format.py`、`check_docs_repo_paths.py`、`check_commit_completeness.py`、`gen_docs_index.py --check`、`git diff --check`；C++ 的裸指针成员、异步回调、线程来源、悬垂临时、CMake 清单、gRPC 依赖边界与只选 READY 七份守卫。另外跑了离线的 `gm_rpc_startup_test.py`（20 条）。
+- **没验证的**：本条全部代码没编译、没跑单测。「恢复要多久」来自读 grpc-go、grpc-java、etcd 客户端和 go-zero 的源码与缺省值，不是实测。
+- **交给 Gemini**（按顺序；红了把第一条报错原文交回 Claude Code，不要改用例绕过）：
+  1. Go：`go/` 下每个模块 `go build ./...`、`go vet ./...`、`go test ./... -count=1`。先跑 `shared`、`client_rpc_router`、`match`、`login`、`player_locator`、`scene_manager`、`db`、`guild`。
+  2. Go 集成用例，要本机 etcd（`docker compose -f deploy/docker-compose.yml up -d etcd`）：`go/shared` 下 `go test -count=1 -tags=integration ./noderegistry/...`，`go/guild` 下 `go test -count=1 -tags=integration ./internal/node/...`；`go/scene_manager` 下 `go test -count=1 -tags=integration ./internal/noderegistry/...`。
+  3. C++：`pwsh -File tools/scripts/run_cpp_tests.ps1 -Build -Filter rpc_controller_test -LogDir build/verification/reconnect-20261225`，再换 `muduo_grpc_test`、`cross_zone_test` 各跑一次；然后 `msbuild game.sln /m:1 /p:Configuration=Debug /p:Platform=x64`。
+  4. Java 网关：`cd java`，`mvn -B -pl gateway_node -am test`，新用例是 `LoginRpcClientRetryTest.reconnectBrokenChannelsSkipsTheRemainingBackoff`。
+  5. 脚本：`pwsh -NoProfile -File tools/scripts/tests/k8s_deploy_contract.tests.ps1`、`pwsh -NoProfile -File tools/scripts/tests/smoke_gate.tests.ps1`、`python tools/scripts/tests/rebuild_all_docker_debug_test.py`、`python tools/scripts/tests/gm_rpc_startup_test.py`。
+  6. 重建调试镜像和配置（`tools/scripts/rebuild_all_docker_debug.py`，两样要一起更新），起全套冒烟。有 GM 桥部署凭据的机器重新部署一次桥。
+  7. 演练：总览 §5 里标 R21～R26 的 6 行，最要紧的是「停 etcd 10 分钟再启动，从启动那一刻计时」。
+  - 谁来看：第 1、3、4、5 步推送后 CI 也会跑（「Go 全模块门禁」「C++ 构建门禁」「Login Path Tests」「部署配置契约测试」「脚本单测（Python）」），推送的人要回来看这次提交的结果。第 2、6、7 步只有 Gemini 手动跑，没有别的地方会替它发现。
+- **Java 版**：留 TODO，登记在 `docs/notes/todo_zh.md` 文末和 Java 仓 `PARITY.md` 文末。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。工作区里还有别的窗口没提交的改动。本条改动：
+  - C++：`cpp/libs/engine/muduo_grpc/channel.h`；`cpp/libs/engine/core/network/node_utils.cpp`；`cpp/libs/engine/core/node/system/etcd/muduo_etcd_transport.cpp`；`cpp/libs/engine/core/node/system/node/` 的 `muduo_grpc_channel_slot.h`、`node.cpp`、`node.h`、`node_connector.cpp`、`node_connector.h`；`cpp/nodes/gate/` 的 `main.cpp` 与 `handler/rpc/` 三个文件（只改注释）；`cpp/tests/rpc_controller_test/grpc_client_loopback_test.cpp`。
+  - Go 公共包：`go/shared/` 的 `grpcclient/`（新）、`noderegistry/`、`etcdwatch/`、`grpckeepalive/`、`domainhost/`、`shutdownbudget/`、`scenenode/conn.go`、`contentguard/contentguard.go`。
+  - Go 服务：16 个服务的入口与建客户端的地方；`go/db/stop_serving_test.go`（新）；`go/client_rpc_router/client_rpc_router_service_test.go`（删，内容并进 `noderegistry` 的用例）；`go/login/internal/logic/` 的进场链；`go/player_locator/internal/logic/` 的登出清理。
+  - Java 网关：`java/gateway_node` 的 `LoginRpcClient.java`、`LoginRpcClientRetryTest.java`。
+  - 部署与脚本：`deploy/k8s/manifests/go-svc/` 9 份清单；`deploy/gm-admin/rpc-bridge.py`；`tools/scripts/` 的 `prepare_docker_debug.py`、`rebuild_all_docker_debug.py`、`k8s_deploy.ps1`（两行注释）、`lib/smoke_gate.ps1` 与 `tests/` 下四份用例。
+  - 文档：`deploy/k8s/README.md`；`docs/design/` 的 `infra-reconnect-overview.md`、`location-release-binding.md`、`scene-node-planned-drain.md`、`player-audit-outbox.md`、`client-request-ordering.md`、`connection-fanout-subsetting-20261106.md`、`client-access-band-routing.md`、`no-single-node-horizontal-scaling-20261001.md`、`grpc-muduo-transport.md`、`player-locator-gate-session-index.md`、`scene-enter-chain-residuals.md`、`scene-node-loss-player-recovery.md`、`cross-zone-scene-travel.md`、`distributed-tracing.md`、`smoke-only-defect-gates.md`、`team-system.md`、`release-track-gray-canary.md`；`docs/ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md`；`docs/notes/todo_zh.md`、`docs/PROGRESS.md`（本条）。
+
+## 2026-12-25 Claude：灵脉分红从来没发出去过——改成到点自动入账；连同周进度被清零、面板数字变 0、捷报播错，帮战 14 处当天改完（Go / 协议 / 文档；未提交、未编译、未跑测试，待 Gemini；Opus 5.6）
+
+- **来由**：拿 Python 版帮战逐个函数对 Go 版时查出来的。Go 版是标准，它错了两版一起错，所以先改 Go。
+- **玩家原来会碰到的**：
+  - 占着灵脉，分红一直是「可领 0 份」，按钮是灰的；帮会资金也从来没因为占灵脉涨过。
+  - 刚抢下灵脉的帮能领走别人守出来的一整周份数。
+  - 周日打完、周一才结算的一局，会清掉这一周的战功和领取记录，宝箱、分红能再领一遍。
+  - 切一下免战，面板上的今日领赏次数和两个冷却变成 0；金脉是自家的时候，一键开战打不了；连胜捷报会重播、报错场数。
+  - 合服之后，源区来的人不在挂牌名单和连胜榜上，源区发的追杀令没人看得到；占着源区灵脉的帮却能一直领分红，谁也抢不走。
+- **怎么改的**：14 条问题、设计、漏洞分析和没选的做法都在[帮战实施计划](planning/guild-play-v2-implementation-plan.md)「灵脉分红改成后台入账」一节，策划口径改在 [guild-play-v2.md](planning/guild-play-v2.md) §2.3 第 4 层。要点：
+  1. 分红由后台约每分钟补一轮，守满一小时就有一份，同时给帮会资金 +600；领取只管领。
+  2. 灵脉换主人之前先给原主人结清，新主人从占领那一刻重新起算。
+  3. 上周晚到的对局不动本周的任何数。
+  4. 「我的姿态」和「分红」各由一个函数拼，总览和操作回包共用。
+  5. 按区查连并进来的原始区一起查，追杀令按最终区比；源区的灵脉结清之后收回。
+- **值得照着做的**：
+  - 到点就该有的东西，由后台按时钟补，不挂在玩家的点击上。挂在点击上，就得回答「没人点怎么办」。
+  - 时钟记在被占的东西上，只进不退：不用流水、不用选主、不用分布式锁，同一段时间最多结一次。
+  - 按周期存的行，判断写成「更旧才清」，不写成「不同就清」。
+  - 客户端整块替换的数据，服务端只留一个地方拼。
+  - 提交之后要用的数由事务带出来，不要回头再读：读到的可能是下一局的。
+  - 存下来的区号是历史，不是现状。合服不改老数据，每一处按区查、按区比都要先过映射；新加按区的表，先想清楚合服之后这些行归谁。
+- **水平扩展**：没有主副本，每个 `guild` 副本都跑同一轮，由灵脉行锁和时钟决定谁算到。领取不再锁全帮公用的两行，一个帮一起领也不排队。
+- **只读检查**（Claude，都通过）：`check_go_format.py`、`check_log_text_english.py`、`check_sql_read_bounds_and_row_locks.py`、`check_commit_completeness.py`、`check_docs_repo_paths.py`、`gen_docs_index.py --check`、`git diff --check`。
+- **没验证的**：没编译，新老用例一条都没跑过。
+- **交给 Gemini**（按顺序；红了把第一条报错原文交回 Claude Code，不要改用例绕过）：
+  1. 仓库根 `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`。灵脉表删了两列，不先生成，`TestGuildWarRowColumnsCoverEveryProtoField` 会红。
+  2. `go/guild` 目录：`go build ./...`、`go vet ./...`、`go vet -tags integration ./...`、`go test ./... -count=1`。
+  3. 仓库根 `python tools/scripts/go_real_db_tests.py go/guild`。没有真库时连库的用例会跳过，跳过不算通过。
+  4. 冒烟：先打赢一场活人局（本周战功满 15），占一座灵脉，把 `guild_war_leyline.last_dividend_at_ms` 往前拨 2 小时，一分多钟之后看帮会资金 +1,200、面板可领 2 份；领取后银两 +3,000、帮贡 +80。
+  - 谁来看：第 2、3 步推送后 CI 也会跑（「Go 全模块门禁」「Go 真库用例」），推送的人回来看这次提交的结果；第 1、4 步只有 Gemini 手动跑。
+- **客户端**：不用改，协议没有新字段。
+- **Java 版**：待做，写在 Java 仓 `PARITY.md` 文末「2026-12-25 灵脉分红」和 `docs/notes/todo_zh.md`。**Python 版**：接着改，另记一条。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。工作区里还有别的窗口没提交的改动，`war_repo.go`、`war_logic.go`、`rules.go` 里也有。本条改动：
+  - `proto/guild/guild_db.proto`（`GuildWarLeylineRecord` 一条消息）。
+  - `go/guild/internal/war/`：`rules.go`、`rules_test.go`；`go/guild/internal/data/`：`war_repo.go`、`tables.go`（注释）、`war_dividend_test.go`（新）；`go/guild/internal/logic/`：`war_logic.go`、`trial_background.go`、`war_siege_shown_test.go`（新）、`war_dividend_integration_test.go`（新）。
+  - 文档：上面两份、本文、`docs/notes/todo_zh.md`，Java 仓 `PARITY.md`。
+
+## 2026-12-25 Claude：Python 版接通全天帮战、公平局预设与赛后入账；帮战口径跟上 Go 当天的改正（只改 Python 仓；未提交，待 Gemini 跑全量；Opus 5.6）
+
+- **来由**：12-22 移植战斗规则时，发现 Python 版有几块玩法「代码在、没人调用」。负责人要求查出的问题当场修，这一条把它们做完。
+- **玩家原来会碰到的**：
+  - 全天帮战点了开战不会真的开局，打完也没人结算：银两、帮贡、战功、灵脉归属、追杀令都不动。
+  - 切磋坊公平局和论剑，用的是玩家自己的等级、属性和技能，不是统一预设。
+  - 天梯分、论剑分、江湖生死状的恩怨录，打完不入账。
+  - 一个人能同时进两局：切磋、帮战、历练、生死状、残局坊开局时，都不查他是不是已经在打。
+- **改了什么**（做法、要配的开关和密钥、和 Go 基线不同的地方，见 Python 仓 `docs/design/python-full-service-port-plan.md`「基线外的专题对齐」2026-12-22～12-25 一条）：
+  - 全天帮战从开战、结算、发奖到推送都接上了，单进程和集群都接。守旗阵改成登记成员的真实养成。
+  - 成局时冻结双方选的预设，场景照预设出战斗快照。
+  - 匹配服先占住全员再建房，打完入了账才放开；同一个请求号只开一局。
+  - 终局结果先入账，再标记为已发布；中途崩了能重来，按战斗号判重。其中天梯和论剑的入账由对齐窗口写，本窗口核对过口径。
+  - 上一条「灵脉分红从来没发出去过」里 Go 的 14 处，按工作区 12-25 00:59 的代码逐条对过，两版口径一致。顺带还对齐了四处：切回和平（在主城立刻生效，正在打不许）、追踪先查到位置再扣冷却、约战只能约同区的帮、下了线的人不占挂牌名单。
+- **值得照着做的**：
+  - 判断一块玩法做没做完，要从客户端消息一路跟到落库。类和单测都在、生产代码没人调用，对玩家来说就是没有。这次四块都是这样漏的，清单上却写着「已补齐」。
+  - 「查不到」和「没有」要分开。查战斗锁失败当成「没在打」，玩家打到一半就能切成和平，一出战斗没人能还手；要报错让他重试。
+  - 判断「算完到写入之间有没有被别人改过」，整行比，不要挑几列比。原来只比连胜和保护期，先打完的平局后到时这两样都不动，递减就少算一场。
+- **Python 版还要跟的**：Go 帮战正在补 `docs/planning/guild-play-v2.md` §2.1 里一直没实现的规则：带队开战、15 级参战、隔空点名只限挂牌的人、谁能发追杀令，以及随带队而来的递减口径和首人判定。协议也多了 `MatchInternal.ReadPlayerTeams`。这些都还没提交，Python 按基线 `1b3848507` 移植，没有它们。等 Go 提交后，先用 Python 仓的 `tools/sync_from_cpp.py` 同步协议，再跟着改。
+- **水平扩展**：帮会服和匹配服都可以多开副本，状态全在库里。一局由 `guild_war_battle` 的主键保证只结算一次；结果由一个消费组分给各副本；灵脉、追杀令、周进度按固定次序加行锁；分红每个副本都跑，由灵脉行上的时钟决定谁算到；踢馆警报的 60 秒限制、开局占用和请求号也都在库里判，换一个副本收到也一样。
+- **只读检查**（Claude，都通过）：
+  - 改过的 70 个文件：按 Python 3.13 语法解析，换行符、空字节、行尾空白、结尾换行。
+  - 218 个用例文件都能导入；帮会、匹配和场景备战这几处 667 个协议消息与数据行的字段名都对；本条的文件和已提交的版本比，没有新增没用到的导入或变量。
+  - 帮战 12 张表里 11 张的列与协议一致；`guild_war_leyline` 少的两列是跟着 Go 删的，等 Go 提交、协议同步过去就一致。帮会库 30 张、匹配库 61 张表都有建表语句。配表与本仓提交 `1b3848507` 的导出逐文件相同（171 个文件，version 177）。
+  - 单进程的服务能装配起来，帮战要的存储、位置、匹配服、资产指令、推送都接上了。
+  - 本仓 `check_docs_repo_paths.py`、`gen_docs_index.py --check`。
+- **别的窗口跑过的用例**（对齐窗口在工作区副本上跑的，本机 Windows、Python 3.14；本窗口没有跑 pytest）：
+  - 12-25 00:00 全量：2031 过、26 红、15 跳过。红的是战斗引擎 14 条、交易 4 条、匹配排队 4 条、运维 4 条，都不是本条的用例。
+  - 12-25 00:28 匹配相关 37 个文件：392 过、0 红。本条新写的 `test_guild_war.py`、`test_direct_battles.py`、`test_fair_match_presets.py` 都在里面。
+- **没验证的**：
+  - 上面两轮跑完之后，帮战又改了一轮（分红、捷报、切姿态、追踪、约战、合服、晚到的平局），牵连 `src/xuanming/guild/` 下 8 个文件、`config/guild_schema.sql` 和帮战用例。改完一次都没跑过，新加的用例只对着代码推过一遍。
+  - 真的 MySQL、Redis、Kafka、etcd，集群形态的帮战整条链，Linux 上的 Python 3.13，客户端实际点一遍。SQL 只在 SQLite 替身上跑过。
+- **交给 Gemini**（红了把第一条报错原文交回 Claude Code，不要改用例绕过）：
+  1. 12-22 那条里的第 1、2 步（导表、手工复制配表、重新生成描述符）**不用做了**：对齐窗口已经把 Python 仓的配表、协议、描述符同步到提交 `1b3848507`。以后 C++ 仓的表或协议再变，在 Python 仓跑 `tools/sync_from_cpp.py`，不要手工复制。
+  2. 到 Python 仓根目录先跑本条的用例：`.venv\Scripts\python.exe -m pytest tests/test_guild_war.py tests/test_guild_sql_on_sqlite.py tests/test_guild_cluster.py tests/test_cpp_0f9b_guild_war_trade_data.py tests/test_cpp_da97_retire_jianghu_guild_trade.py tests/test_direct_battles.py tests/test_fair_match_presets.py tests/test_match_outbox.py tests/test_protocol_names.py -q`。
+  3. 等对齐窗口和战斗窗口都收尾，再跑全量 `.venv\Scripts\python.exe -m pytest -q`，应全绿。
+  4. 本机或测试环境有旧的帮会库、匹配库时，先跑一次 `schemamigrate` 补表补列；还没上线，清库重建也行。常驻进程启动时只核对、不建表，缺表就起不来。`guild_war_leyline` 少掉的两列在旧库里留着不影响。
+  5. 负责人同意提交时，Python 仓里各窗口的改动放在同一次提交，只提交一部分 CI 一定会红。推送的人回来看 Actions 的「Python 单测」，预期转绿。
+- **Java 版**：没有动。帮战要跟的几处由上一条登记在 Java 仓 `PARITY.md`「2026-12-25 灵脉分红」。
+- **待勾**：`docs/notes/todo_zh.md`「帮战守旗阵按成员真实养成登记」的 Python 一项已经做完。本窗口约定不改 C++ 仓别的文件，请发起本任务的窗口勾掉。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。C++ 仓除本条外没有改动。本条改动都在 Python 仓，多数文件里还有对齐窗口的改动：
+  - `src/xuanming/guild/`：`war.py` 重写；新文件 `war_rules.py`、`war_rows.py`、`war_repo.py`、`war_settlement.py`、`war_world.py`；小改 `store.py`、`sql_store.py`、`service.py`、`model.py`、`errors.py`、`trials.py`。
+  - `src/xuanming/match/`：`match_service.py`、`model.py`、`ranked.py`、`tactical_puzzle.py`、`gather.py`、`store.py`、`sql_store.py`、`outbox.py`、`errors.py`、`team_service.py`、`node.py`。
+  - 场景与装配：新文件 `data/ranked_presets.py`、`nodes/scene_ranked_presets.py`；`nodes/scene_battle.py`、`scene_trial_journal.py`、`local_services.py`；`runtime.py`。
+  - 配置与部署：`config/guild_schema.sql`、`match_schema.sql`、`cluster.example.toml`；`deploy/docker-compose.yml`、`deploy/k8s/services.yaml`、`deploy/README.md`。
+  - 用例：新文件 `guild_war_harness.py`、`test_guild_war.py`、`test_direct_battles.py`、`test_fair_match_presets.py`；改了 `test_guild_sql_on_sqlite.py`、`test_cpp_0f9b_guild_war_trade_data.py`、`test_cpp_60b0_jianghu_guild_match.py`、`test_cpp_6b4a_scene_guild_dataservice.py`、`test_cpp_da97_retire_jianghu_guild_trade.py`、`test_p0_match_guild_fixes.py`。
+  - `docs/design/python-full-service-port-plan.md`。
+
+## 2026-12-25 Claude：Python 版帮战补一处——帮会解散时了结没打完的约战；合服与晚到的平局各补用例；更正上一条 Python 记录里赛后入账的归属（只改 Python 仓；未提交、未跑，待 Gemini；Opus 5.6）
+
+- **来由**：上一条 Python 记录写完后，Go 帮战 01:06～01:14 又改了几处。按工作区代码逐条对过，Python 只缺这一处。
+- **改了什么**：
+  - 帮会解散时，没打完的约战当场了结：没应的战书作废；正在打的算对手赢，并通知对手；已经到点、只等结果的不动，照常按比分收官。原来什么都不做，对手最长 2 小时 10 分钟发不了也接不了新战书。
+  - 最后一名成员删角引起的解散走同一段，但不发通知，和 Go 一样。
+- **核过、不用改的**：发战书前先给两帮到点的约战收官并通知；刚离帮、同时有人在改、未到账的奖励太多，都回提示码，不报错。
+- **用例**：
+  - 新增 `tests/test_guild_war.py` 的 `test_disbanding_closes_the_open_feud_and_frees_the_other_guild`，它也会换成 SQL 存储再跑一遍；新增 `tests/test_guild_service.py` 的 `test_disbanding_mid_feud_tells_the_other_guild_it_is_over`。
+  - 合服那条加了「合服前开的追杀局，合服后打完照样结单」；晚到的平局那条加了「切回和平的冷却不往回拨」。
+- **更正上一条 Python 记录**：天梯、论剑、生死状恩怨录的赛后入账，以及「终局结果先入账，再标记为已发布」，都是对齐窗口写的。本窗口在 `src/xuanming/match/outbox.py` 里只做了一件事：再开局时，当场放掉已经入账的上一局。
+- **只读检查**（Claude，都通过）：上一条 Python 记录里的几项重跑了一遍，这次是 219 个用例文件能导入、682 个字段名都对。
+- **没验证的**：这次的代码和用例一次都没跑过，只对着代码推过。
+- **交给 Gemini**：步骤照上一条 Python 记录；第 2 步那条命令里再加一个文件 `tests/test_guild_service.py`。
+- **Java 版**：没有动。
+- **提交状态**：未执行 `git commit` / `git push`。改动都在 Python 仓：`src/xuanming/guild/` 的 `store.py`、`service.py`、`war.py`、`war_rules.py`、`model.py`，上面两个用例文件，和 `docs/design/python-full-service-port-plan.md`。
+
+## 2026-12-25 Claude：帮会解散时了结没打完的约战，收官横幅不再漏播（代码、用例、文档已写完，未提交，待 Gemini 编译跑测；Opus 5.6）
+
+- **来由**：拿 Go 的帮战规则对 Python 版时，在 Go 里查出三处。做法、漏洞分析和没选的做法，写在 `docs/planning/guild-play-v2-implementation-plan.md` 文末「灵脉分红改成后台入账」一节（问题表 15～17）。
+- **玩家原来会碰到的**：
+  - 约战打到一半对方解散了帮会，自己的帮最长还要等 2 小时 10 分钟，才能再发、再接战书。
+  - 上一场约战打完了，谁也没看到收官横幅：被「发战书」顺手收掉的那些不播。
+  - 应战时碰上并发写，看到的是「服务器内部错误」。
+- **现在**：
+  - 解散那一笔事务里一起了结：没应的战书作废；正在打的算对手赢，当场播收官；已经到点、只等最后几局结果的不动，照旧按比分收。
+  - 谁把约战写成终局，谁播，只播一次。
+  - 应战走统一的写事务入口，撞上并发写会自己重跑，再不行就提示「稍后再试」。
+- **值得照着做的**：一个东西解散或删除时，要把「别人那边因为它而占着的位置」也一起放掉。只收自己名下的，对手就被一个不存在的帮会占住。
+- **顺带**：参战名单规则把几句旧口径改掉了（递减不再只看双方首人），策划和实施计划里原来的说法已就地标明。
+- **没验证**：没有编译，没有跑任何用例。只过了只读检查：Go 格式、SQL 读上界与行锁、日志英文、文档路径。
+- **交给 Gemini**：和上一条「灵脉分红从来没发出去过」同一套命令，先生成协议再编译跑测。只想先看这三处，在 `go/guild` 目录：
+  1. `go test ./internal/data -run "TestRespondFeud|TestDisbandGuild_ClosesItsOpenFeud" -count=1 -v`（要真库；没有真库会跳过，跳过不算通过）。
+  2. `go test -tags integration ./internal/logic -run TestWarFeudIntegration -count=1 -v`。
+  - 红了把第一条报错原文交回 Claude Code，不要改用例绕过。
+- **客户端**：不用改。协议只改了两句注释。
+- **Java 版**：待做，写在 Java 仓 `PARITY.md`「2026-12-25 灵脉分红」一节第 11、12 条。**Python 版**：发战书时的播报本来就对；解散时了结约战正在补。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。本条改动：
+  - `go/guild/internal/data/`：`war_repo.go`、`guild_manage_repo.go`、`role_fence_purge.go`、`tables.go`（注释）、`war_feud_issue_test.go`。
+  - `go/guild/internal/logic/`：`guild_logic.go`、`war_logic.go`、`war_feud_integration_test.go`（新）。
+  - `proto/guild/guild.proto`、`proto/guild/guild_db.proto`（各一句注释）。
+  - 文档：上面那份、`docs/planning/guild-play-v2.md`、`docs/notes/todo_zh.md`、本文，Java 仓 `PARITY.md`。
+
+## 2026-12-25 Claude：真跑一天查出十条语句从来没发出去过——帮战打完不结算、战书下不出去；读失败当成「没有」、帮战参战规则没人执行、观海长堤没有帮战界面，一起当天改完（Go / 协议 / 客户端 / 机器人 / Python / 守卫 / 部署 / 文档；未提交、未生成协议、未编译、未跑测试，待 Gemini；Opus 5.6）
+
+- **来由**：负责人要求查出的问题当场修。拿 12-24 本机全服跑了一天的日志倒查：匹配有两项对账每分钟各失败一次，一共 1,100 行。12-22「独立复核」那一条把这批代码读过一遍，没看出来；那条里「四、读过、没查出问题的」不能再当依据。
+- **玩家原来会碰到的**：
+  - 两个帮之间的帮战打完不结算：没有奖励，灵脉旗势不动，约战不计分。战书下不出去。
+  - 江湖恩怨录打不开。开着资产通道的环境里，「我的订单」也打不开。
+  - 帮战面板空着几块，看不到报错。
+  - 在观海长堤看不到帮战界面，也点不了人。
+  - 1 级号能被拉进帮战；从面板上能隔空点任何在线的人；灵脉上每开一局都响一次警报。
+  - 已经退过的 Google 订单会被判成退款失败。
+  - 刚被移出帮会的人去领宝箱、领分红，会被当成断线。
+- **怎么改的**：问题、原因、改法、没选的做法都在[冒烟门禁](design/smoke-only-defect-gates.md)第七轮。通用规则写进[水平扩展](design/horizontal-scale-logical-db.md) §8.7「失败的读不当成没有」「人人轮询的读」两节。参战名单怎么定，在[帮战实施计划](planning/guild-play-v2-implementation-plan.md)「参战名单规则」，策划口径在 [guild-play-v2.md](planning/guild-play-v2.md) §2.1。要点：
+  1. 业务连接池的校验不认以左括号开头的查询，改成认。新守卫把 `go/` 下写死的 1,867 条语句逐条喂给同一个校验函数，有一条被拒就红。
+  2. 读不到就报错重来，不当成「没有」。SQL 守卫加了规则五，看住丢掉的读错误。
+  3. 附近的人、帮战总览改成一批读齐，读的时候不写库；客户端名单没变就不重问。
+  4. 野外地图只留一份清单，灵脉再搬图不会漏改。
+  5. 参战规则都落到代码：等级、隔空点人、同区、带队开战、谁能发追杀令、切回免战、踢馆警报 60 秒一次。
+  6. 帮会冒烟加了一段真打的帮战。
+- **值得照着做的**：
+  - 语句和校验都在一个仓库里，写完先拿校验过一遍，不要等真跑。真库用例要走业务用的那个连接入口，用普通连接证明不了业务发得出去。
+  - 「没有」和「没读到」是两个答案。宁可整个请求失败，也不给一半是空的面板：空的看不出是坏了，也没有人会来报。
+  - 想知道一套玩法有没有漏做，从三样反着查：配置列谁在读、表列谁在写、提示码谁在发。查不到人的就是没做。
+- **水平扩展**：没有新的进程内状态，加减副本不受影响。踢馆警报由灵脉行上一条带条件的更新决定谁发，多副本也只响一次；队伍和好友关系现读现用；参战名单冻结在开局请求里，结算不回头读队伍。
+- **定下来的取舍**：帮会服不知道玩家站在图上哪里，灵脉战区只能按整张图算。所以在三座灵脉所在的图上，五个人可以打一个人；「最多比对方多一个人」管的是别的野外。
+- **只读检查**（Claude，12-25 最后的状态，都通过）：`check_go_format.py`、`check_log_text_english.py`、`check_sql_read_bounds_and_row_locks.py` 及其 15 条单测、`check_commit_completeness.py`、`check_hot_tail_indexes.py`、`check_launch_irreversible_parameters.py`、`check_account_deletion_inventory.py`、`check_docs_repo_paths.py`、`gen_docs_index.py --check`、`git diff --check`；`smoke_gate.tests.ps1` 23 条；部署契约挑了和帮会、好友接线有关的 9 条，全量 396 条没有跑（本机太慢，推送后 CI 会跑）。
+- **实跑过的用例**：只有 Python 版改的两处，相关 8 条通过。
+- **没验证的**：Go、客户端、机器人都没编译，没跑测试，没真跑冒烟。批量读省下的往返是数代码数出来的，没有压测。
+- **交给 Gemini**：命令、预期、红了怎么分，都在第七轮第 9 条，按顺序跑；红了把第一条报错原文交回 Claude Code，不要改用例绕过。先生成协议：在那之前 `go/guild`、`go/match` 编译不过。收件箱那一轮换了索引，建过表的开发库要先清库。
+  - 谁来看：编译、单测、真库用例、部署契约、SQL 守卫，推送后 CI 也会跑（「Go 全模块门禁」「Go 真库用例」「部署配置契约测试」「读量上界与先查再插守卫」），推送的人回来看这次提交的结果。生成协议、客户端编译和 EditMode、冒烟门禁只有 Gemini 手动跑。
+- **客户端**：协议没有加减字段，改的是界面和提示，要重新编译。
+- **Python 版**：两处读错误已改。还差两件，都转给了「Python 版跟上四张战斗表的改动」窗口：帮战的参战规则；生死状的拉黑、免战与资费、同帮三项检查没有接到正式进程，没接就当作通过。
+- **Java 版**：待做，写在 Java 仓 `PARITY.md` 文末「2026-12-24 帮战参战名单规则」一条。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。多数文件里还叠着别的窗口的改动。本条改动：
+  - `go/shared/authoritysql/`：`statement.go`、`tx_outcome.go`、`statement_guard_test.go`（新）、`statement_test.go`、`tx_outcome_test.go`、`revalidate_test.go`。
+  - `go/guild/`：`internal/logic/` 的 `war_roster.go`（新）、`war_logic.go`、`war_roster_test.go`（新）、`war_reads_test.go`（新）、`war_start_integration_test.go`、`war_logic_test.go`、`war_reward_view_test.go`；`internal/data/` 的 `war_repo.go`、`guild_manage_repo.go`、`role_trade_guard.go`、`war_repo_test.go`、`war_overview_test.go`、`role_identity_tidb_test.go`；`internal/war/rules.go`；`internal/config/` 两个文件；`internal/svc/servicecontext.go`、`guild.go`、`etc/guild.yaml`。
+  - `go/match/`：`internal/logic/` 的 `player_teams.go`（新）、`player_teams_test.go`（新）、`jianghu_duel_logic.go`、`jianghu_duel_logic_test.go`、`tournamentlogic.go`、`tournament_level_gate_test.go`；`internal/authority/` 的 `rank_publisher.go`、`ranked_rollover.go`、`rating_test.go`、`jianghu_duel.go`；`internal/server/matchinternalserver.go`；`internal/team/` 的 `sql_recovery.go`、`sql_store_integration_test.go`；`match_service_internal_guard_test.go`。`go/payment/internal/channel/` 的 `google.go`、`google_test.go`。
+  - `proto/`：`match/match_internal.proto`；`battle/battle_data.proto`、`guild/guild.proto`、`friend/friend.proto` 只改注释。
+  - `robot/`：`guild_war_smoke.go`（新）、`guild_activity_smoke.go`、`guild_smoke_scenario.go`、`README.md`、`config/config.go`、`config/guild_smoke_test.go`（新）、`etc/guild_smoke.yaml`。
+  - `tools/scripts/`：`k8s_deploy.ps1`、`lib/smoke_gate.ps1`、`check_sql_read_bounds_and_row_locks.py`、`log_text_english_allowlist.txt`、`README.md`，`tests/` 的 `k8s_deploy_contract.tests.ps1`、`smoke_gate.tests.ps1`、`test_sql_read_bounds_and_row_locks.py`；`.github/workflows/sql-read-bounds-and-row-locks.yml`（注释）。
+  - 文档：上面四份、本文、`docs/ops/k8s-open-server-runbook.md`、`docs/design/guild-phase2/90-consistency.md`、`deploy/k8s/README.md`、Java 仓 `PARITY.md`。
+  - 客户端仓：`Assets/Scripts/Game/Guild/` 的 `GuildWarClient.cs`、`GuildWarModels.cs`；`Assets/Scripts/UI/Ugui/Guild/` 的 `GuildUiRoot.cs`、`GuildWarFieldHud.cs`、`GuildWarLeylineWorldBanner.cs`、`GuildWarWindow.cs`；`Assets/Tests/EditMode/Guild/GuildWarClientAndUiTests.cs`。
+  - Python 仓：`src/xuanming/match/jianghu.py`、`src/xuanming/payment/channels_store.py`、`tests/test_match_invitations.py`、`tests/test_payment_channels.py`。
+
+## 2026-12-25 Claude：帮战「决胜煞气」改表不生效、界面显示错，一起改好；顺手删掉没人用的旧自动间隔（协议 / C++ / Go / 客户端 / 文案 / Python；未提交，待 Gemini 生成协议后编译跑测；Opus 5.6）
+
+- **来由**：拿 C++、Go 的常量逐个和 Python 比，查到帮战那几个写死的数；再反查配表列，发现起算回合那一列没有人读。
+- **原来会碰到的**：
+  - 策划改 `GuildWarRule.frenzy_start_round`，打起来没有变化：三个服务端都写死第 12 回合。
+  - 帮战角标写「伤害 +10%」，实际 +15%：客户端按论剑的数自己算。
+  - Python 版的帮战按第 13 回合起、每层 10% 打。
+- **现在**：起算回合由帮会服开战时抄进开局请求，引擎照它算；每层多少由引擎随战斗状态发给客户端。规则、漏洞分析、没选的做法见 `docs/planning/guild-play-v2-implementation-plan.md` 文末「决胜煞气」一节。
+- **值得照着做的**：
+  - 进行中的一局要用的规则，开局时抄进请求。改表热更、重连、崩溃重建，都不会让同一局前后不一样。
+  - 界面上的数由算结果的那一方给，客户端不再写一份公式。
+  - 配表每加一列，要能说出谁在读它。
+- **顺手删掉**：`AutoRoundIntervalMsFor` 和它的两个常量。12-24 改成两段计时之后没有人调用，只剩一条用例在测它；三份设计文档里的旧说法已就地标明。
+- **Python 版**：帮战开局没带帮战上下文就拒绝，没填回合上限时按 20 回合，不装局外道具，煞气按上面的规则。另改正两处和 C++、Go 对不上的上限：表包 256 MiB → 64 MiB，赛季补分货币类型 3 → 2。
+- **水平扩展**：没有新增跨进程状态，加减副本不受影响。
+- **没验证**：没有编译，没有跑任何用例，没有实机看。只过了只读检查：C++ 裸指针与异步捕获两条门禁、Go 格式、日志英文、Python 静态比对；文案表改前改后逐格比过，只动了 400638 一行。
+- **交给 Gemini**：步骤和预期在上面那一节第 7 条，按顺序跑，先生成协议。红了把第一条报错原文交回 Claude Code，不要改用例绕过。
+- **Java 版**：待做，写在 Java 仓 `PARITY.md`「2026-12-25 灵脉分红」一节第 14 条。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。本条改动：
+  - `proto/battle/battle_data.proto`、`proto/battle/player_battle.proto`、`data/schema/guildwarrule_table.proto`（注释）、`data/localization/UiText_Ui.xlsx`。
+  - `cpp/libs/services/battle/`：`constants/turn_battle_constants.h`、`system/turn_battle_engine.h`、`system/turn_battle_engine.cpp`；`cpp/tests/turn_battle_engine_test/` 的 `ranked_battle_test.cpp`、`turn_battle_engine_test.cpp`。
+  - `go/guild/internal/logic/`：`war_logic.go`、`war_frenzy_integration_test.go`（新）。
+  - 客户端仓：`Assets/Scripts/Game/Battle/BattleClient.cs`、`Assets/Scripts/UI/Ugui/CoreLoop/BattleCoreHudOverlay.cs`、`Assets/Tests/EditMode/Battle/BattleClientAutoBattleTests.cs`。
+  - Python 仓：`src/xuanming/nodes/` 的 `battle.py`、`battle_dropin_effects.py`、`scene_season.py`、`scene_attributes.py`；`src/xuanming/ops/table_sync.py`；`tests/test_cpp_wt_battle_rules.py`。
+  - 文档：`docs/planning/` 的 `guild-play-v2.md`、`guild-play-v2-implementation-plan.md`、`ranked-play-v2-overhaul.md`、`battle-round-flow-and-auto-command-v1.md`（只改两个字段号）；`docs/design/` 的 `turn-based-battle-server.md`、`pve-team-size-matching.md`、`battle-report-replay.md`；`docs/notes/todo_zh.md`、本文、Java 仓 `PARITY.md`。
+
+## 2026-12-25 Claude：技能克隆公共场打完没有经验和银两、五行幻境战果显示没到手的材料，都改好；Python 场景补上漏跑的三道启动校验（表 / C++ / Python；未提交，待 Gemini 先导表再编译跑测；Opus 5.6）
+
+- **来由**：把 C++ 的战斗结算和 Python 版逐段对着看，发现两版给技能克隆的奖励不一样，才查到 C++ 这边是漏配。
+- **原来会碰到的**：
+  - 技能克隆的公共匹配场，赢了输了都没有经验和银两。策划写的是和物法易势同一口径，但奖励表里没有这个模式的行，结算查不到行也不报错。
+  - 五行幻境赢一层，战果横幅写「+10 材料」，背包和额度里都没有。这个玩法本来就不发材料，是战果多写了一笔。
+- **现在**：
+  - 奖励表补两行：胜 1300 经验 1000 银两，达标平负 800 经验 500 银两。
+  - 会发奖励的模式少一行，场景就拒绝启动、拒绝热更。以后加新模式忘了配表，一起服就会知道，不用等玩家来问。
+  - 五行幻境的战果不再写材料份数。
+- **Python 版**：同样两处的奖励本来就对。顺着查到它的场景启动时，装备表、论剑预设、单局奖励这三道校验一直没有跑（C++ 有），现在都接上了；拿仓里现有的配表过了一遍，三道都没有报问题。
+- **水平扩展**：没有新增跨进程状态，加减副本不受影响。
+- **没验证**：没有导表、编译，没有跑任何用例。
+- **交给 Gemini**，按顺序：
+  1. `dev.bat gen` 导表。`generated/tables/battleprogressionreward.json` 应该从 20 行变成 22 行。
+  2. `run_cpp_tests.ps1 -Build -Filter bag_test`。新用例三条：`SkillCloneGrantsExpAndSilverLikePolarity`、`TableValidationRejectsAModeWithoutItsRewardRow`、`WuxingTowerWinRecordsNoMaterialUnitsBecauseNoneAreCredited`。
+  3. Python 仓跑 `pytest -q tests/test_scene_startup_tables.py tests/test_cpp_1212_scene_loadouts_progression.py`。
+  - 不先导表就起新编出来的场景，它会报 `BattleProgressionReward row missing: match_mode=13` 并退出。这是有意的，导完表就好。
+- **Java 版**：待做，写在 Java 仓 `PARITY.md` 文末「技能克隆公共场」一节。五行幻境那一处 Java 本来就对。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。本条改动：
+  - `data/BattleProgressionReward.xlsx`。
+  - `cpp/libs/services/scene/player/system/` 的 `battle_progression_rules.h`、`player_attribute.cpp`；`cpp/libs/services/scene/battle/system/player_battle.cpp`；`cpp/tests/bag_test/player_battle_settlement_test.cpp`。
+  - Python 仓：`src/xuanming/nodes/` 的 `scene_equip_tables.py`（新）、`scene_attributes.py`、`battle_settlement.py`、`scene_assets.py`、`scene_ranked_presets.py`；`src/xuanming/runtime.py`；`tests/` 的 `test_scene_startup_tables.py`（新）、`test_cpp_1212_scene_loadouts_progression.py`。
+  - 文档：`docs/planning/` 的 `player-leveling-and-battle-economy-v1.md`、`battle-skill-clone-mode-v1.md`；`docs/design/config-table-hot-reload.md`；`docs/notes/todo_zh.md`、本文、Java 仓 `PARITY.md`。
+
+## 2026-12-25 Claude：新赛季头一局，高分段的论剑没有禁招、也不能观摩，改成按真实评分判；Python 匹配服补上开服前的配表校验（Go / Python；未提交，待 Gemini 跑测；Opus 5.6）
+
+- **来由**：把 Go 匹配服和 Python 版逐段对着看，三个版本在这一处写法相同，都错了。
+- **原来会碰到的**：评分是跨季沿用的，但判断「够不够禁招门槛」「能不能公开观摩」时，看的是本季战绩行上的分；本季还没打过的人没有这一行，就当他是 1500。于是：
+  - 新赛季头一局，两边都是 1700 分，也没有禁招；房里只要有一个人本季还没打过，全房都没有。
+  - 这样的局不进「擂台直播」；就算进了，列表上写的也是 1500 分。
+- **现在**：两道门槛和列表上的分，都用各人入队时的评分快照，就是撮合用的那一份。本季战绩行只用来读连胜。
+- **为什么用快照**：撮合、成局复核、禁招门槛看同一份分数，不会出现「按 1700 撮合、按 1500 判门槛」；成局事务里也少读一列。
+- **Python 版**另外改了三处：
+  - 论剑大厅说 1 到 5 人都开放，实际只开 1V1 和 3V3，玩家选 2V2 会被拒。现在读玩法入口表。
+  - 匹配服读到坏表会悄悄换成内置默认值接着跑，Go 是拒绝启动。现在开服前查玩法入口、秘境条目、大区段、论剑规则和预设，有一处不合法就不起，并把问题一次报全（`match/table_checks.py`）。预设那部分场景和匹配服共用一份（`data/ranked_presets.py`）。
+  - 单进程模式只有 1 号图，灵脉所在的三张野外图走不过去。现在 `World` 表里的 9 张图各建一条分线。
+- **水平扩展**：没有新增跨进程状态，加减副本不受影响。
+- **没验证**：没有编译，没有跑任何用例。Python 的配表校验拿仓里现有的配表过了一遍，没有报问题。
+- **交给 Gemini**：
+  1. `go/match`：`go vet ./...`、`go test ./...`；真库 `python tools/scripts/go_real_db_tests.py go/match`，新用例是 `TestRankedTiDBGatesUseTheRatingCarriedIntoTheSeason`。
+  2. Python 仓：`pytest -q tests/test_ranked_rollover.py tests/test_match_startup_tables.py tests/test_scene_startup_tables.py tests/test_fair_match_presets.py tests/test_local_full_service_hub.py tests/test_cpp_2f0e_battle_scene_match_parity.py`。
+- **Java 版**：待做，写在 Java 仓 `PARITY.md` 文末「新赛季头一局」一节。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。本条改动：
+  - `go/match/internal/authority/` 的 `ranked.go`、`ranked_rollover_test.go`。
+  - Python 仓：`src/xuanming/match/` 的 `ranked_ledger.py`、`ranked.py`、`table_checks.py`（新）、`node.py`；`src/xuanming/data/ranked_presets.py`；`src/xuanming/nodes/` 的 `scene_ranked_presets.py`、`local_services.py`；`src/xuanming/runtime.py`；`tests/` 的 `test_match_startup_tables.py`（新）、`test_ranked_rollover.py`、`test_local_full_service_hub.py`、`test_cpp_2f0e_battle_scene_match_parity.py`；`docs/` 的 `design/python-full-service-port-plan.md`、`rules/runtime-modes-and-startup.md`。
+  - 文档：`docs/planning/` 的 `battle-prep-skill-ban-v1.md`、`ranked-play-v6-v7-rivalry-builds-live-rematch.md`；`docs/notes/todo_zh.md`、本文、Java 仓 `PARITY.md`。
+
+## 2026-12-25 Claude：注销清理发几条语句不再跟着赛季数涨——开服多年也注销得掉（Go / 文档；未提交、未编译、未运行，待 Gemini；Opus 5.6 Max）
+
+- **来由**：主会话登记数据覆盖与回档审计时查到，问道赛的清理按全服的赛季一季一季做，而赛季只增不删。12-22 写的「开五年也就两百多条，不用分批」只算了五年，结论是错的。
+- **原来会碰到的**：没参加过的季也要 4 条语句，参加过的约 7 条，全在最后那个事务里。56 天一季，每季都参加的角色大约开服 5～7 年后、从没参加过的大约 8～11 年后，这个事务会超过一轮的 2 秒，整个回滚，下一轮还是一样多，账号永远注销不掉。论剑宿敌也是逐季各查一次。年数按「每条语句 5 毫秒」估，没有实测。
+- **现在**（为什么这样选、否决了什么，见 [account-deletion.md](design/account-deletion.md) §6.1 末尾「发几条语句不能跟着赛季数涨」）：
+  1. 全部赛季号放进一条语句，数据库按主键一季一次点查。没参加过的季不再各发几条。论剑宿敌一起改。
+  2. 他在队里的赛季要逐季做，归到 12-22 的分批框架：从旧到新一批 33 季，清过就提交。
+  3. 清赛季的一批最多约 215 条语句，最后一批最多约 150 条，都和开了几季没有关系。
+- **复读时查出的一处，已改**：清成员行和清对局行分成两个事务以后，中间有空档。决赛正好这时落定，会把旧的 MVP 名字从对局行抄回已经清过的赛季行。最后一批先按他的编号把所有赛季行再清一遍，再清对局行。
+- **没有动的**：没加表、索引、后台任务，协议和配表没改；各副本之间不共享进度，加减副本不用改东西。
+- **值得照搬的做法**：
+  1. 判断「行数有限、不用分批」时，按配表能配出来的最大值算，不按现在配的算；先问一句那张表会不会一直长。
+  2. 「语句数不随某样东西涨」可以不连库守住：录下发出去的语句，让读全服表的查询先回 1 行、再回 1000 行，两次的条数必须一样。
+- **用例**（都没运行）：
+  - `TestRoleFencePurgeStatementsDoNotGrowWithSeasonCount`（不连库）：1 季和 1000 季，整次收尾发的语句数一样。
+  - `TestPurgeTiDBRemovedRoleClearsTournamentSeasonsInBatches`（真库）：36 季分两批清完，夺冠的名册、空档里抄回来的名字、没有名字的当前季都清到，别人的行不动。
+  - `TestPurgeTiDBFindsSeasonRowsByPrimaryKey`（真库）：带全部赛季的五条语句，执行计划里不许还剩「按玩家号过滤」。
+  - 按两步改过：`TestTournamentTiDBPurgeHandsTheSquadOver`、`TestTournamentTiDBPurgeTakesTheSeasonBeforeMatches`、`TestTournamentTiDBResultWaitsForTheMvpsPurge`。
+- **只读检查**：`check_go_format.py`、`check_commit_completeness.py`、`check_sql_read_bounds_and_row_locks.py`、`check_log_text_english.py`、`check_account_deletion_inventory.py`、`check_hot_tail_indexes.py`、`check_docs_repo_paths.py`、`gen_docs_index.py --check`、`test_go_real_db_suites.py` 都通过。
+- **Gemini 待做**（红了把第一条报错原文交回 Claude Code，不要改断言）：
+  1. 不连库，在 `go/match`：`go vet ./internal/authority`，再 `go test ./internal/authority -run "TestRoleFencePurgeStatementsDoNotGrowWithSeasonCount|TestTournamentPlayerWritesLockTheFenceFirst" -count=1`。
+  2. 连库，在仓库根：`python tools/scripts/go_real_db_tests.py go/match --run "TestPurgeTiDB|TestTournamentTiDBPurge|TestTournamentTiDBResultWaitsForTheMvpsPurge"`。应当通过 10 条，把每条后面的秒数交回来。
+  3. 量一批要多久。上面的脚本不显示通过的用例自己打的日志，所以要另起一个一次性 TiDB，直接跑（PowerShell，仓库根）：
+     - `. tools/scripts/sql_fixture_env.ps1 -Backend tidb -Endpoint 127.0.0.1:<端口> -ReceiptDir <固定盘上的绝对路径>`
+     - `$env:MATCH_IT_TIDB = '127.0.0.1:<端口>'`，`$env:MATCH_IT_REQUIRE_TIDB = '1'`
+     - 在 `go/match`：`go test ./internal/authority -run TestPurgeTiDBRemovedRoleClearsTournamentSeasonsInBatches -v -count=1`，把带 `took` 的两行交回来。第一行是 33 季一批的用时，超过 1 秒就交回 Claude 调小，不要自己改。
+  - 谁来看：第 1、2 步推送后 CI 也会跑（「Go 全模块门禁」「Go 真库用例」），推送的人回来看这次提交的结果；第 3 步只有 Gemini 手动跑。
+- **另外两版**：Java 仓 `PARITY.md`「注销清理分批做」一条补了第 6 点。Python 版的问道赛和论剑宿敌同样逐季发语句，这次没改。两件都记进了 `docs/notes/todo_zh.md`。
+- **没验证的**：没编译、没运行；一批的真实耗时没量过，执行计划没在真库上看过。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。本条改动：
+  - `go/match/internal/authority/`：`tournament_purge.go`、`role_fence_purge.go`；`tactical_puzzle.go` 只跟着改函数名，`tournament.go`、`tournament_launch.go` 只改注释；用例 `role_fence_purge_test.go`（新文件，提交时别漏）、`role_fence_purge_native_test.go`、`tournament_fence_test.go`。
+  - `go/shared/rolefence/participant.go` 只加注释。
+  - 文档：`docs/design/` 的 `account-deletion.md`、`smoke-only-defect-gates.md`，`docs/notes/todo_zh.md`，本文；Java 仓 `PARITY.md`。
+
+## 2026-12-25 Claude：Python 版帮战补齐参战名单规则——带队开战、15 级参战、隔空点名、谁能发追杀令，结算按开战名单认首人（只改 Python 仓；未提交、未跑，等协议同步后由 Gemini 跑；Opus 5.6）
+
+- **来由**：「真跑一天查出十条语句从来没发出去过」那一条写着 Python 版还差两件，帮战的参战规则是其中一件。规则照 `docs/planning/guild-play-v2-implementation-plan.md`「参战名单规则」，按 Go 工作区 12-25 01:33 的代码逐条对过。
+- **玩家原来会碰到的**（Python 版）：
+  - 没到 15 级的号能被点进帮战。
+  - 组着队开战，上场的还是一对一。
+  - 他没赢过本帮，也能对他发追杀令；好友之间能互挂，赏金等于拿来倒银两。
+  - 换一个人当队长，就能绕过「反复打同一个人，收益递减」。
+  - 帮战配表有几种改坏的填法（旗势上限填 0、里程碑断号），帮会服照样起来。
+- **现在**（做法见 Python 仓 `docs/design/python-full-service-port-plan.md`「参战名单规则」「等协议同步」两条）：
+  - 谁能被点、双方各上哪几个人、谁能被发追杀令，由同一组纯函数判，开战、总览、点人面板、仇敌录共用。
+  - 双方名单连同次序写进开战请求，结算按它认首人；递减看交手最多的那一对，提交前核对全部参战者。
+  - 队伍、等级、好友没读到，就回「服务繁忙」，不当成「没组队」「够等级」「不是好友」。
+  - 狂暴起算回合随开战请求带给战斗服；配表校验和 Go 一样严。
+  - 匹配服加一个只读接口 `ReadPlayerTeams`，只有帮会服能调。
+- **协议同步之前，Python 版的帮战开不了局**，一律回「服务繁忙」：它现在的协议里还没有 `ReadPlayerTeams`。
+- **值得照着做的**：
+  - 代码先写好、协议后到的新接口，注册时先看协议里有没有它。写死的话整个匹配服起不来，不相干的用例跟着一起红，反而看不出真正的原因。
+  - 名单、次序、规则值这些整局要用的东西，开局时写进请求，结算不回头去问：打完再问，队伍早散了。
+- **水平扩展**：没有新增跨进程状态，加减副本不受影响。进程里只记「到过等级门槛的人」，一小时过期，丢了就再问一次；发追杀令的职位和账号，在写单子的那个事务里核。
+- **只读检查**（Claude，都通过）：
+  - 改过的 75 个文件：按 Python 3.13 语法解析，换行符、空字节、行尾空白、结尾换行；本批文件没有新增没用到的导入或变量。
+  - 222 个用例文件都能导入；帮战相关用例里 707 处调用，参数和真实签名都对得上。
+  - 695 个协议消息与数据行的字段名，只有 3 处不对，都是还没同步的 `ReadPlayerTeams`。
+  - 单进程的服务能装配起来；本仓 `check_docs_repo_paths.py`、`gen_docs_index.py --check`。
+- **没验证的**：代码和用例一次都没跑过，只对着代码推过。真的 MySQL、Redis、etcd，集群里帮会服问匹配服和好友服这两条路，客户端实际点一遍，都没试过。
+- **交给 Gemini**，按顺序（红了把第一条报错原文交回 Claude Code，不要改用例绕过）：
+  1. C++ 仓先照前面几条生成协议、导表并提交。下一步的脚本只取已提交的内容。
+  2. Python 仓根目录：`.venv\Scripts\python.exe tools\sync_from_cpp.py`。
+  3. `.venv\Scripts\python.exe -m pytest tests/test_protocol_names.py tests/test_guild_war.py tests/test_guild_war_roster.py tests/test_guild_sql_on_sqlite.py tests/test_guild_cluster.py tests/test_guild_service.py tests/test_cpp_0f9b_guild_war_trade_data.py tests/test_cpp_wt_ranked_pet_guild_rules.py tests/test_direct_battles.py -q`，应全绿。
+  4. 全量 `.venv\Scripts\python.exe -m pytest -q`。
+  - 不等同步先跑第 3 步也可以，应当正好红 6 条，名字列在上面那份文档的「等协议同步」里；多红一条都算问题。
+  - 推送次序：先同步协议，再推 Python 仓，不然 CI「Python 单测」会红这 6 条。推送的人回来看这次提交的结果。
+  - 同步并转绿之后告诉 Claude Code，删掉两处临时判断（`match/player_teams.py` 的「协议里没有就不注册」，`guild/war.py` 的「字段没有就不填」）。
+- **还差的另一件**：生死状的拉黑、免战与资费、同帮三项检查，这里没有做，`match/` 归「Python 与 Java 服务器 C++ 功能对齐」窗口。写这一条时，工作区里已经有人在接（`match/jianghu_remote.py`），还没接完。
+- **待改的旧说法**：`docs/planning/guild-play-v2-implementation-plan.md`「Java 版与 Python 版」和 `docs/design/smoke-only-defect-gates.md` 第七轮还写着 Python 版没有参战规则。本窗口约定不改 C++ 仓别的文件，请发起本任务的窗口改。
+- **Java 版**：没有动，待做的登记在 Java 仓 `PARITY.md` 文末「2026-12-24 帮战参战名单规则」。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。C++ 仓除本条外没有改动。本条改动都在 Python 仓：
+  - `src/xuanming/guild/`：新文件 `war_roster.py`、`war_lookups.py`；改了 `war.py`、`war_settlement.py`、`war_rules.py`、`war_repo.py`、`war_world.py`、`store.py`、`sql_store.py`、`model.py`、`errors.py`、`trials.py`、`node.py`。
+  - `src/xuanming/match/`：新文件 `player_teams.py`；`match_service.py` 只加一行导入、一行注册。`src/xuanming/nodes/local_services.py`。
+  - 用例：新文件 `test_guild_war_roster.py`；改了 `guild_war_harness.py`、`test_guild_war.py`、`test_guild_sql_on_sqlite.py`、`test_guild_cluster.py`、`test_cpp_0f9b_guild_war_trade_data.py`、`test_cpp_wt_ranked_pet_guild_rules.py`。
+  - `docs/design/python-full-service-port-plan.md`。
+
+## 2026-12-25 Claude：复核注销清理那一条——清理本身没问题；赛季中途注销的人，结算还会给他写奖励，队长也可能交给已注销的人，都改好（Go / 守卫 / 文档；未提交、未编译、未运行，待 Gemini；Opus 5.6 Max）
+
+- **来由**：上面「注销清理发几条语句不再跟着赛季数涨」那一条的第二人复核。只读代码推，没有运行。
+- **那次改动的结论**：成立，没有要改的。
+  - 照代码重数：清赛季的一批最多 213 条语句，最后一批最多 146 条，和报的「约 215」「约 150」对得上。
+  - 停在两批之间再接着做、同一批重做：不会漏清，也不会做错。清过的季名字已经空了，不会再选中；没有名字的当前季由最后一批补做。
+  - 加锁的先后：本人的护栏行 → 赛季 → 战队 → 其余，和问道赛别的事务一样。
+  - 三条新用例测的就是它们说的那件事。「按主键点查」那条只造了 3 季、表几乎是空的，能看出走没走主键，看不出要多久；耗时靠那一条里的第 3 步量。
+  - 论剑宿敌那处改动成立。
+- **顺着「清完以后还有谁会再写」往外查，查出三处，当天改好**（为什么这样选、否决了什么，见 [account-deletion.md](design/account-deletion.md) §6.2「赛季中途注销的人,结算不再给他发奖」）：
+  1. 注销以后名册上还有他这一行，赛季结算照着发奖，又给他写一行奖励。没有人能领，也没有人再删，和注销清单里的「奖励：删」对不上。原来按「7 天冷静期远长于结算」接受，可是一季 56 天，中途注销的人都会碰到。现在每批先挑出已注销的，跳过。
+  2. 发助威礼、竞猜礼时没有锁住那一批行。那个人正好在注销，结算会照着已经删掉的行再写一条奖励。现在先锁住再发。
+  3. 注销交队长时，拿名字空不空当作注销了没有。入队时没查到名字的人也是空的，队长可能交给已经注销的人，这支队就没人能按开始。现在看护栏副本。
+- **原来担心、核过不会发生的**：
+  - 战果隔很久才入账（消费停过，或消费位点被往回拨），不会把 MVP 的旧名字写回去：名字是从成员行读的，收尾已经清空，写进去的是「#编号」。文档里「可能写回」那句已改。
+  - 开局时回填名册不会晚于清理。
+- **查到了但没有在这里改的**：论剑战果（`ranked.go` 的 `ApplyRankedRating`）和生死状恩怨（`jianghu_grudge.go` 的 `ApplyJianghuDuelBattleResult`）入账时都不看人是不是已经注销。从没入过账的旧战果，要是在他注销以后才由人工重放，会给他重建评分行、恩怨行，也会把他的名字写回对手的名单。两处要用同一个做法改，而 `ranked.go` 有别的窗口没提交的改动，所以转给派这次复核的窗口安排。（同日已改，见后面「人注销以后战果才入账的」那条；连同第二人复核查出的 `rating.go`。这里说的「人工重放」也不准：这个消费组没有死信，会迟到是因为消费停过或位点被往回拨。）
+- **水平扩展**：没加表、索引、后台任务和配置。名次奖每 500 人多一条按主键的点查；加减副本不用改东西。
+- **值得照搬的做法**：
+  1. 清理做对了还不够，要再问一句「清完以后还有谁会写」。凡是按名单成批发东西的，都要看名单上的人还在不在。
+  2. 「人还在不在」只认护栏副本里的墓碑，不拿名字空、行不在这类旁证来猜。
+- **用例**（都没运行）：
+  - `TestTournamentTiDBSettlementSkipsRemovedMembers`（真库，新）：两队六人、一人中途注销，结算只写五条奖励。
+  - `TestTournamentTiDBSettlementWaitsForSpectatorPurges`（真库，新）：助威的人、竞猜的人的收尾都删完了、还没提交，结算要等，之后不给他们发；没注销的人两份都有。
+  - `TestTournamentTiDBPurgeHandsTheSquadOver`（真库，加了一步）：排在前面的队友已注销，还在的那名没有名字，队长要交给还在的人。
+  - 加锁的两条语句登记进了 `check_sql_read_bounds_and_row_locks.py`，以后去掉锁，这项检查会红，CI 每次提交都跑。
+- **只读检查**：`check_go_format.py`、`check_commit_completeness.py`、`check_sql_read_bounds_and_row_locks.py`、`check_log_text_english.py`、`check_account_deletion_inventory.py`、`check_hot_tail_indexes.py`、`check_docs_repo_paths.py`、`gen_docs_index.py --check`、`test_go_real_db_suites.py`、`test_sql_read_bounds_and_row_locks.py` 都通过。
+- **Gemini 待做**（红了把第一条报错原文交回 Claude Code，不要改断言）：
+  1. 不连库，在 `go/match`：`go vet ./internal/authority`，再 `go test ./internal/authority -run "TestRoleFencePurgeStatementsDoNotGrowWithSeasonCount|TestTournamentPlayerWritesLockTheFenceFirst" -count=1`。
+  2. 连库，在仓库根：`python tools/scripts/go_real_db_tests.py go/match --run "TestPurgeTiDB|TestTournamentTiDBPurge|TestTournamentTiDBResultWaitsForTheMvpsPurge|TestTournamentTiDBSettlement|TestTournamentAdvance|TestTournamentOverdue|TestTournamentSettle"`。应当通过 19 条：那一条第 2 步的 10 条、这次新加的 2 条、结算的老用例 7 条。跑了这一步，那一条的第 2 步就不用再跑；它的第 3 步（量一批要多久）还是要做。
+  - 推送以后 CI「Go 全模块门禁」「Go 真库用例」也会跑，推送的人回来看这次提交的结果。
+- **另外两版**：Java 和 Python 现在三处都和改之前的 Go 一样。Java 记在 Java 仓 `PARITY.md`「注销清理分批做」第 7 点，两版都记在 `docs/notes/todo_zh.md`。
+- **没验证的**：没编译、没运行。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。本条改动：
+  - `go/match/internal/authority/`：`tournament_scale.go`、`tournament_purge.go`、`role_fence_purge.go`，`tournament_launch.go` 只改注释；用例 `tournament_fence_test.go`。
+  - `tools/scripts/check_sql_read_bounds_and_row_locks.py`：只加登记。
+  - 文档：`docs/design/` 的 `account-deletion.md`、`smoke-only-defect-gates.md`，`docs/planning/season-team-tournament-v1.md`，`docs/notes/todo_zh.md`，本文；Java 仓 `PARITY.md`。
+
+## 2026-12-25 Claude：第二人复核「赛季中途注销的人，结算不再给他发奖」——三处改动都成立；另查出 1V1、5V5 的评分入账也不看人是否已注销（只改文档；未提交；Opus 5.6 Max）
+
+- **来由**：上面「复核注销清理那一条」当天改了三处（结算跳过已注销的人、发助威礼和竞猜礼先锁行、交队长看墓碑），再由第二个人核一遍。只读代码推，没有运行。
+- **结论**：三处都成立，没有要改的代码。文档补了一条原来没写明的前提：结算「等到锁就看得到墓碑」，靠的是连接固定读已提交；换成可重复读就会漏人。核过哪些，见 [account-deletion.md](design/account-deletion.md) §6.2 那一节末尾。
+- **多查出一处**：`go/match/internal/authority/rating.go` 的 `ApplyRating`。
+  - 1V1、5V5，以及没带赛季的组队 PVP 都走它（`go/match/internal/logic/rating.go`）。它入账时给两队每个人插评分行，不看人是否已注销。旧战果在他注销以后才由人工重放，就会重建他的 `match_rating` 行。
+  - 那一条「查到了但没有在这里改的」只写了论剑和生死状两处，漏了它。三处是同一个问题，已告诉改那两处的窗口；写这一条时它已经在改 `rating.go`，结果看它那一条。这里没有动代码，免得两边同时改 match。
+- **值得照搬的做法**：查「清完以后还有谁会写」，要按表查，不要按功能想。把收尾会删的每张表的写入口全列出来，逐个看它写之前锁没锁本人的护栏行。按功能一个个想，就漏了这一处。
+- **只读检查**：`check_docs_repo_paths.py`、`gen_docs_index.py --check`、`check_go_format.py`、`check_commit_completeness.py`、`check_sql_read_bounds_and_row_locks.py`、`check_log_text_english.py`、`check_account_deletion_inventory.py` 都通过。
+- **Gemini 待做**：没有新增，三处改动的编译和用例仍按「复核注销清理那一条」的步骤跑。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。本条只改 `docs/design/account-deletion.md` 和本文。
+
+## 2026-12-25 Claude：人注销以后战果才入账的，不再给他写行、也不留他的名字——论剑、1V1 与 5V5、生死状、问道名局四处；下生死战书和应战也拦（Go / 守卫 / 文档；未提交、未编译、未运行，待 Gemini；Opus 5.6 Max）
+
+- **来由**：上面「复核注销清理那一条」查到论剑和生死状两处入账不看人是不是已经注销，当时没改，派复核的窗口今天交回来改。第二人复核又查出 `rating.go` 一处，这次自己查到问道名局一处，四处一起改。改的时候还看到下生死战书和应战也有同样的空子，报给派活的窗口，同日交回来接着改。
+- **原来会碰到的**：一局打完，终局先提交；加减分、记恩怨由消费者从 Kafka 读到结果以后另做，平时隔几秒。删角只等终局，不等这一步。消费停过很久，或者消费位点被往回拨，入账就会落到他注销以后。收尾早就跑完了，入账又给他建出评分、赛季、奖励、恩怨这些行，再也没有人删；他的名字也写回对手的记录里，生死状还会播到世界频道。
+- **现在**（为什么这样选、护栏行锁多久、否决了什么，见 [account-deletion.md](design/account-deletion.md) §6.2「迟到的战果」）：
+  1. 论剑、1V1 与 5V5、生死状三处入账，事务第一步都按玩家编号从小到大锁住参战者的护栏行，挑出已经注销的（`role_identity.go` 的 `lockRoleFences`）。收尾每一批也先锁这一行，所以只有两种先后：入账先提交，收尾把刚写的一起删掉；收尾先提交，入账看得到他已注销。
+  2. 注销的人什么行都不写，也不上榜。对手照常加减分、记胜负和雪耻，只是不写他的名字；给对手算分时，他按默认的 1500 分算。同一局再来一次，还是判重复。
+  3. 生死状有一方注销了，就不往世界频道播报。
+  4. 问道名局的后台合并，写汇总表之前先看代表玩家有没有注销，注销了就把名字留空。
+  5. 下生死战书和应战（`jianghu_duel.go` 的 `CreateJianghuDuelInvite`、`MutateJianghuDuelInvite`），写之前也先锁双方队长的护栏行，有一方已注销就拒绝，一行都不写。
+     - 下战书用的是普通切磋那个函数（`captureChallengeOriginals`），没有照搬战果那个。对方可能从来没排过队，匹配服里没有他的护栏行，锁一行不存在的等于没锁；这个函数会先从目录把行补上再锁。应战用战果那个：下战书时两人的行都锁过，不会缺。
+     - 原来拿当日计数行当锁，要给对方插一行空的。现在护栏行就够用，那一行不插了。「同时只挂一张」、冷却、每日次数三条规矩不变。
+     - 下战书在锁之前先不加锁看一眼，冷却没过、对方已经挂着一张的当场拒绝；锁住以后再查一次，以那次为准。对方的护栏行也管着他自己的排队、组队，一群人同时约他，不能都去排这一行。普通切磋也是这样。
+     - 拒绝时提示「战书已过期」，不落到标了故障的「服务繁忙」。
+- **动了 `role_fence_purge.go`，请第二人复核接着看**：只动清问道名局汇总表名字那一步。
+  - 先多锁一行最新的赛季行。后台合并每一批本来就先锁它，两边靠它排出先后。
+  - 从释放战报引用之后挪到了之前，加锁次序才和合并一样；原来是反的，两边可能互等。
+  - 别的没动，`tournament_*.go` 一个都没动。
+- **请第二人复核一起看的加锁次序**：
+  - 三处入账：护栏行（编号从小到大）→ 去重行 → 计分分片 → 评分行 → 其余。
+  - 下战书：双方护栏行 → 发起人的当日计数行 → 战书和冷却行。应战：双方护栏行 → 战书；原来是战书 → 对方的计数行。
+  - 当天早些时候那个函数叫 `lockResultFences`，应战也用它以后改叫 `lockRoleFences`，只改名字，行为没变。
+- **一起核过、没有问题的**：guild 也读这些战果。帮战结算本来就先锁全部入账目标的护栏行，注销的什么都不写；历练没结算完会挡住注销。发追杀令（`PostBounty`）别的窗口已经改成先锁发布人和目标的护栏行，`account-deletion.md` 里那句旧说法跟着改了。
+- **水平扩展**：没加表、索引、配置和后台任务，协议没改，加减副本不用改东西。每笔入账每人多一条按主键的点锁。下成一张战书 10 条语句，原来 7 到 11 条，约不了的查 1 到 2 条就拒绝；应战多 3 条按主键的点读、点锁。几个人同时注销，清名局往后的那一段要一个接一个做，玩家的请求不受影响。
+- **值得照搬的做法**：
+  1. 「冷静期有 7 天，撞不上」不能当理由。冷静期能配成 0，消费停多久也没有上限；要让两边锁同一行，排出先后。
+  2. 要和一个后台作业排先后，就锁它每一批开头先锁的那一行，不要去锁它要处理的每一行。名局这一处当天先写成逐局锁，合并停得越久要锁的越多，一轮 2 秒做不完就注销不掉，复读时改掉了。
+  3. 拿护栏行当锁之前先问一句：这个人在本库一定有这一行吗？第一次碰到他的入口（下战书、发邀请）要先补上再锁；成局锁过全员以后的事务才可以当它一定在。
+  4. 能锁护栏行，就不要给那个人插一行空的来当锁。那一行也是他的个人数据，注销清完还可能又被插回来。
+  5. 锁别人的护栏行之前，先不加锁看一眼能不能当场拒绝。那一行管着他自己的全部写入，一群人去排，他自己就动不了。
+- **用例**（都没运行）：
+  - `late_result_test.go`（真库，新文件，5 条）：论剑、1V1、生死状各一条，看注销的人在各张表里都没有行、对手照常入账、名字都是空的、同一局再来判重复；收尾还没提交时入账要等；名局合并也要等收尾提交，并进去不带他的名字。
+  - `jianghu_removed_captain_test.go`（不连库，新文件，2 条）：有一方注销了就不播报；下战书、应战被拒时回的不是故障码。
+  - `jianghu_duel_test.go`（真库，加 2 条、改 1 条）：
+    - `TestJianghuTiDBRemovedCaptainWritesNothing`：应战要等收尾提交、之后被拒；双方里谁注销了战书都下不成，表里没有新行。
+    - `TestJianghuTiDBTwoChallengersAtOnceLeaveOneInvite`：两个人同时约同一个人，只成一张。
+    - `TestJianghuTiDBTargetCaptainHoldsOnePendingInvite`（改）：占着的锁从计数行换成护栏行，断言没动；加了一步，他手上已经挂着一张时，再约他的人不等锁、当场被拒。
+- **只读检查**：`check_go_format.py`、`check_commit_completeness.py`、`check_sql_read_bounds_and_row_locks.py`、`check_log_text_english.py`、`check_account_deletion_inventory.py`、`check_hot_tail_indexes.py`、`check_docs_repo_paths.py`、`gen_docs_index.py --check`、`test_go_real_db_suites.py`、`test_sql_read_bounds_and_row_locks.py` 都通过。
+- **Gemini 待做**（红了把第一条报错原文交回 Claude Code，不要改断言）：
+  1. 不连库，在 `go/match`：
+     - `go vet ./internal/authority ./internal/logic`
+     - `go test ./internal/logic -run "TestJianghuDuel_" -count=1 -v`，应当通过 10 条。
+     - `go test ./internal/authority -run "TestRoleFencePurgeStatementsDoNotGrowWithSeasonCount" -count=1`
+  2. 连库，在仓库根：`python tools/scripts/go_real_db_tests.py go/match --run "TestLate|TestPurgeTiDB|TestRatingTiDB|TestGrudge|TestRankedTiDBEveryExitSettlesItsBattle|TestRankedTiDBFeaturedBuilds|TestWorkTiDBRankPublisher|TestTiDBRatingRankMailChain|TestJianghuTiDB"`。应当有 32 行 `pass`：这次新加的 7 条，受影响的老用例 25 条。最后一行报的总数会多几条，那是把子用例也算进去了。
+  - 推送以后 CI「Go 全模块门禁」「Go 真库用例」也会跑，推送的人回来看这次提交的结果。
+- **另外两版**：Java 和 Python 现在都和改之前的 Go 一样，只登记了待办。Java 记在 Java 仓 `PARITY.md`「注销清理分批做」第 8 点，两版都记在 `docs/notes/todo_zh.md`。
+- **没验证的**：没编译、没运行。护栏行锁多久只数了语句条数（论剑 5 对 5 一笔约 190 条），没有实测。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。本条改动：
+  - `go/match/internal/authority/`：`role_identity.go`、`jianghu_grudge.go`、`jianghu_duel.go`、`rating.go`、`ranked.go`、`role_fence_purge.go`；`go/match/internal/logic/jianghu_duel_logic.go`。`ranked.go`、`jianghu_duel.go`、`jianghu_duel_logic.go` 里还有别的窗口没提交的改动，没碰。
+  - `tools/scripts/check_sql_read_bounds_and_row_locks.py`：下战书那条登记换了函数名和理由，条数没变。
+  - 用例 `go/match/internal/authority/jianghu_duel_test.go`。
+  - 用例 `go/match/internal/authority/late_result_test.go`、`go/match/internal/logic/jianghu_removed_captain_test.go` 是新文件，提交时别漏。
+  - 文档：`docs/design/` 的 `account-deletion.md`、`horizontal-scale-logical-db.md`、`ranked-play-production-architecture.md`、`global-match-hierarchical-pools.md`，`docs/planning/battle-jianghu-grudge-duel-bounty-v1.md`，`docs/notes/todo_zh.md`，本文；Java 仓 `PARITY.md`。
+
+## 2026-12-25 Claude：第二人复核「人注销以后战果才入账的」——各处都成立；论剑入账的宿敌行改成一条语句读、一条语句写，5 对 5 从约 190 条语句减到约 90 条（Go / 守卫 / 文档；未提交、未编译、未运行，待 Gemini；Opus 5.6 Max）
+
+- **来由**：上一条改了三处战果入账、问道名局合并、下生死战书和应战，派活的窗口请第二人复核，查出的问题当场改。
+- **结论**：
+  - 加锁先后不会互等。
+  - 注销的人不会再被写行，也不会留下名字；同一局重放照样判重复。
+  - 「战书已过期」这句提示合适：普通切磋碰到同样的情况，提示的也是「挑战已过期」。
+  - 用例测的就是它们说的事。条数数得对：不连库 10 条，连库 32 条。
+  - 改了一处：论剑入账锁人锁得太久。
+- **改了什么**（`go/match/internal/authority/ranked.go`）：
+  1. 每对对手两边各有一行宿敌。原来逐行去锁、再逐行去写，5 对 5 要 100 条语句。上一条让入账从头锁着 10 个人的护栏行，他们这段时间排队、组队都要等，这 100 条就成了最大的一块。现在一条语句读完、一条语句写完（`loadRivalryRecordsTx`、`writeRivalryRecordsTx`）。每边 n 人，一笔从 4n² + 16n + 8 条变成 16n + 10 条。
+  2. 成局那一步读宿敌也是逐行，5 对 5 有 50 条，同样锁着全员的护栏行。改用同一个读函数。
+  3. 读的时候不再加锁。改这些行的只有战果入账和删角收尾，动手之前都要锁其中一人的护栏行；入账和成局手里已经有全员的。
+  4. 写是一条语句锁许多行，理由登记在 `tools/scripts/check_sql_read_bounds_and_row_locks.py`，加了一条。
+- **核过、不用改的**（理由写在 [account-deletion.md](design/account-deletion.md) §6.2「第二人复核」）：
+  - 下战书时当场补的护栏行不会补成活人。
+  - 目录一时读不到时，战书确定没写，拦截器会改回可重试的状态，不算故障。
+  - 名局合并靠最新的赛季行排先后，这个前提成立，TiDB 和 MySQL 上都一样。
+  - 清名局那一步挪前以后，多挡住的只有后台作业。
+- **水平扩展**：没加表、索引、配置和后台任务，协议没改，加减副本不用改东西。
+- **值得照搬的做法**：
+  1. 一笔事务要从头锁着一群人，先数它有几条语句。跟着人数平方涨的先并成一条，跟着人数直线涨的可以留着。
+  2. 父行（这里是护栏行）已经锁住了，下面的行普通读就行，不用再逐行 `FOR UPDATE`。前提有两个：改这些行的每一处都先锁同一个父行；连接是读已提交。
+- **用例**（没运行）：`ranked_test.go` 新加 `TestRankedTiDBTeamBattleKeepsEveryRivalry`（真库）。3 对 3 打两局，18 行每行一胜一负；成局读出来的也是这 18 行；零回合的局照样入账。原来的真库用例都是 1 对 1，照不到一次读写多行。
+- **只读检查**：`check_go_format.py`、`check_commit_completeness.py`、`check_sql_read_bounds_and_row_locks.py`、`check_log_text_english.py`、`check_account_deletion_inventory.py`、`check_hot_tail_indexes.py`、`check_docs_repo_paths.py`、`gen_docs_index.py --check`、`test_go_real_db_suites.py`、`test_sql_read_bounds_and_row_locks.py` 都通过。
+- **Gemini 待做**（红了把第一条报错原文交回 Claude Code，不要改断言）：
+  1. 不连库的照上一条第 1 步跑，条数不变。
+  2. 上一条第 2 步的命令换成这一条，论剑的真库用例全带上，因为成局也改了：`python tools/scripts/go_real_db_tests.py go/match --run "TestLate|TestPurgeTiDB|TestRatingTiDB|TestGrudge|TestRankedTiDB|TestWorkTiDBRankPublisher|TestTiDBRatingRankMailChain|TestJianghuTiDB"`。应当有 39 行 `pass`。
+- **另外两版**：Java 入账、成局都是逐行读写宿敌；Python 入账逐行锁着读，成局已经是一条语句。都记在 `docs/notes/todo_zh.md` 原来那两条待办里，Java 另记在 `PARITY.md`「注销清理分批做」第 8 点。
+- **没验证的**：没编译、没运行。只数了语句条数，没有实测快了多少。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。本条改动：`go/match/internal/authority/` 的 `ranked.go`、`ranked_test.go`；`tools/scripts/check_sql_read_bounds_and_row_locks.py`；文档 `docs/design/` 的 `account-deletion.md`、`ranked-play-production-architecture.md`，`docs/notes/todo_zh.md`，本文；Java 仓 `PARITY.md`。`ranked.go` 里成局冻结那一段是别的窗口没提交的改动，没碰。
+
+## 2026-12-25 Claude：复核论剑宿敌行「一条语句读、一条语句写」——五处都成立，逻辑没改；补了执行计划用例，改掉三处不准的说法（Go 用例 / 文档；未提交、未编译、未运行，待 Gemini；Opus 5.6 Max）
+
+- **来由**：上一条把论剑入账的宿敌行从逐行读写改成一条语句读完、一条语句写完，派活的窗口请另一个窗口复核这一处，查出问题当场改。
+- **结论**（只读代码推的）：
+  1. 读的时候不加锁，成立。全仓写这张表的只有战果入账和删角收尾，第一步都锁护栏行；换季、投榜、合服和运维工具都不碰。入账读宿敌之前还锁住了没注销的人各自的评分行，多一道。
+  2. 成局读宿敌只有一处，在全员护栏行锁住之后。能走到那里的入口，开的都是读已提交的事务，读到的就是最新的。
+  3. 写进去的值对。同一个人在名单里出现两次会先报错，所以一批里没有重复的一对。没交过手的从 0 算起、插入；交过手的按刚读到的数加一。
+  4. 三列的 `IN` 走主键：TiDB 8.5 源码和 MySQL 8.0 文档都对得上，这张表也没有分区。
+  5. 3 对 3 的用例测的就是它说的事。连库应有 39 行 `pass`，数得对；每笔 16n + 10 条语句也对。
+- **改了什么**：
+  1. 真库用例 `TestPurgeTiDBFindsSeasonRowsByPrimaryKey` 多核三条语句的执行计划：按完整主键一次读、改、删多行宿敌。入账每局都要这样读，用不上主键就要扫一遍全服的宿敌，原来没有用例看着。另加一条对照，保证它真能认出「没走主键」。
+  2. `ranked.go` 里 `sqlRows` 的注释：它也用来拼 `IN` 列表，原来只说是多行插入用的。
+  3. [论剑架构](design/ranked-play-production-architecture.md) §2.4 还写着大厅在只读事务里读，2026-12-10 起就不开事务了；§2.6 还写着删角逐赛季、逐对手发语句，现在是一批一条。两处都就地改准，注明原来的做法。
+  4. Java 待办里「不用加锁」的理由不对，已改准（Java 仓 `PARITY.md`「注销清理分批做」第 8 点、`docs/notes/todo_zh.md`）。Java 删角是把角色行删掉，删掉以后锁不住谁，收尾和入账不排队。账不会算错，但注销的对手只能写空名：照抄 Go 沿用读出来的旧名字，会把收尾刚清掉的名字又写回去。Java 现在的代码写的就是空名，改成一条语句时别改掉。
+- **值得照搬的做法**：上一条说「父行锁住了，下面的行普通读就行」。搬到别处之前再多看一条：父行会不会被删。行删掉以后锁不住谁，两边就排不了队。留墓碑行的（Go、Python）可以照搬，删行的（Java）要另外想清楚。
+- **水平扩展**：没加表、索引、配置和后台任务，协议没改，加减副本不用改东西。
+- **只读检查**：`check_go_format.py`、`check_commit_completeness.py`、`check_sql_read_bounds_and_row_locks.py`、`check_log_text_english.py`、`check_account_deletion_inventory.py`、`check_hot_tail_indexes.py`、`check_docs_repo_paths.py`、`gen_docs_index.py --check`、`test_go_real_db_suites.py`、`test_sql_read_bounds_and_row_locks.py` 都通过。
+- **Gemini 待做**（红了把第一条报错原文交回 Claude Code，不要改断言）：命令和条数都不变，照上一条的两步跑，连库仍是 39 行 `pass`。执行计划那条红了，报错里带着整条语句，一起交回。
+- **另外两版**：Java 见上面第 4 点，「匹配、论剑、残局与生死状」那个窗口正在改 `RankedStore.java`，这里没碰 Java 代码。Python 的护栏行也留墓碑，照 Go 做就行，待办没改。
+- **没验证的**：没编译、没运行，执行计划没在真库上看过。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。本条改动：`go/match/internal/authority/` 的 `role_fence_purge_native_test.go`、`ranked.go`（只有一行注释）；文档 `docs/design/` 的 `account-deletion.md`、`ranked-play-production-architecture.md`，`docs/notes/todo_zh.md`，本文；Java 仓 `PARITY.md`。`ranked.go` 里别的改动是其他窗口的，没碰。
+
+## 2026-12-25 Claude：日志与错误文案守卫不再留盲区；CI 从来不跑的测试接了进去，顺带补齐两个编不过的运维工具的依赖清单（12-22～12-24 做的，今天补记；前两轮已提交、CI 全绿，第三轮未提交、未编译、未运行；Opus 5.6）
+
+### 一、日志与错误文案（设计 `docs/design/go-error-text-english.md` §13.9～§13.11）
+
+- **为什么做**：守卫报 0 条，只说明它扫到的文件里「直接写在输出调用里的文字」是英文。先存进变量再打印的、由别的函数转手打印的、守卫不认识的输出写法、按名字整个跳过的文件，它都看不到；留给评审核对也靠不住。
+- **三轮共查出 342 行中文输出，当天改完**：
+  - 第一轮（12-22）：19 个文件 109 行（Python 45，Shell 与 PowerShell 34，UE 配表模板 22，C++ 8）。
+  - 第二轮（12-22）：6 个部署脚本 115 行，多数是在 `tools/scripts/lib/` 里拼好、由另一个脚本打印的诊断；同步改了 7 个测试文件的断言。
+  - 第三轮（12-24）：`deploy/debug/compose.game.yml` 118 处。变量没配时，docker compose 会把 `${变量:?说明}` 里的说明打到标准错误，前两轮没想到工具会替我们打印。改成直接点名要跑的脚本，渲染出的配置前后完全相同。
+- **守卫现在怎么查**（`tools/scripts/check_log_text_english.py`，CI 每次提交都跑）：
+  - 中文剩得少的语言（C++、Shell、批处理、`go/` 各服务以外的 Go、GM 后台以外的 Java），注释以外的中文一律报，数据逐条登记，共 21 条。`go/` 各服务由 `test_go_no_display_text_to_client.py` 同样登记。
+  - 剩得多的（Python、PowerShell、YAML 等），只报会打印出来的。PowerShell 跨函数、跨脚本追；YAML 含 compose 必填变量的说明。
+- **拿真实日志核对过**：下载 `1b3848507` 的 CI 作业日志，带日志级别又带中文的行只有测试自己塞的数据。
+- **引用旧日志原文的文档**：13 份 35 处改成现在的英文原文。手册不改，照着搜日志什么也搜不到，容易误判成「没有出错」。
+- **影响**：GM Scene 提升回执记着 `compose.game.yml` 的 SHA-256，这次改动后旧回执作废，正在用的机器要用 `deploy/gm-admin/scene-deploy.py` 重新生成一次；本机没有生效中的回执。
+
+### 二、CI 从来不跑的测试（设计 `docs/design/smoke-only-defect-gates.md` §7 A「CI 从来不跑的测试」）
+
+- **查出来的**：63 个 Python 测试文件里有 23 个、`tools/` 与 `deploy/` 下的 7 个 Go 模块、带构建标签的 373 条 Go 用例（45 个文件）、5 个 Java 模块，从来没有 workflow 跑过，也没人知道。
+- **绿了不等于跑过**：另有约 980 条 Go 用例（183 个文件）不带标签，没配连接串就自己跳过。CI 一个连接串都没配，它们全部跳过，作业照样是绿的。让真库用例真正跑起来由另一个窗口做完了，见同一份设计的 D 节和上面 12-25「把本窗口交付过的代码再审一遍」那条。
+- **已经造成的后果**：`tools/data_consistency_check` 从 11-13、合服工具 `tools/merge_zone` 从 11-27 起整个模块编不过。两份依赖清单已补齐；11-27 两条「合服映射的 etcd 副本第二批」里让 Gemini 先跑 `go mod tidy` 的那一步不用再做。
+- **接进去的**：
+  - Go 门禁的模块发现扩到 `tools/`、`deploy/`；每个模块多一步，把带标签的测试编一遍，不运行。
+  - 新 workflow「脚本单测（Python）」收了 18 个文件，另外 2 个接进现成的作业。`tools/scripts/tests` 下的 `*_test.py` 按通配收，别的窗口今天新写的 `alert_reading_freshness_test.py` 已经自动进来。
+  - 新守卫 `tools/scripts/tests/test_python_tests_run_in_ci.py`：以后新写的 Python 测试没接进 CI 就报红。
+- **没有编译、没有跑这些测试**（AGENTS §10.1）。用只读脚本核对了包、函数、字段、参数个数和依赖清单，并拿 CI 天天编过的代码当对照组；类型不匹配这类错看不出来。
+
+### 三、教训
+
+- 说「CI 会兜底」之前，先查 CI 到底跑没跑它；作业是绿的也不算，要看用例有没有被跳过。
+- 豁免的理由要查证，不能看目录名。`tools/archived/setup_dependencies.sh` 一直被当成不再使用的脚本，其实每次构建 Linux 镜像都要跑它。
+- 「输出里不应出现某句中文」这种否定断言，文案改成英文后永远成立，什么也拦不住；改文案要正向、否定一起搜。
+- 判断一条断言过没过期，只能和源码里的字符串比，不能连注释一起比。
+
+### 四、状态与待办
+
+- **只读检查**（12-25 重跑，全部通过）：日志英文守卫全仓 0 条，单测 52 条；新守卫 2 条；`test_go_no_display_text_to_client.py` 5 条；`check_docs_repo_paths.py`、`check_commit_completeness.py`、`check_go_format.py`、`gen_docs_index.py --check`；23 个 workflow 都能解析。
+- **推送后要看的**：「Go 全模块门禁」（新增 6 个模块判红，protogen 在观察窗口里只跑不判红）、「脚本单测（Python）」（新）、「C++ 构建门禁」、「导表器单元测试」。这些测试是第一次在 CI 上跑，红了多半是真问题，处理办法见设计里的表。
+- **仍待 Gemini**：5 个改表脚本各跑一次 `--dry-run`；`verify_schema_parity.py`；各工具的 `-h`；login 冒烟并看一次 `/metrics`；留有 `cpp-toolchain.json` 的机器跑一次 `refresh_docker_cpp_sdk.py`。
+- **Java**：5 个模块的测试进 CI、Java 版（`luyuan-java/xuanming-server-mmo`）同口径改文案，都是 TODO。
+- **提交状态**：文案前两轮已随 `9637643df` 提交；第三轮与 CI 接入在 main 的工作区，未执行 `git commit` / `git push`，没开分支。本条未提交的改动：
+  - CI：`.github/workflows/` 的 `go-modules-ci.yml`、`python-script-tests.yml`（新）、`cpp-build-ci.yml`、`exporter-tests.yml`。
+  - 依赖清单：`tools/data_consistency_check/go.sum`、`tools/merge_zone/go.mod`。
+  - 文案与守卫：`deploy/debug/compose.game.yml`，`tools/scripts/check_log_text_english.py`，`tools/scripts/tests/` 的 `test_log_text_english.py`、`test_python_tests_run_in_ci.py`（新），`tools/scripts/README.md` 里讲 Python 测试要进 CI 的那一行。
+  - 文档：`docs/design/` 的 `go-error-text-english.md`、`merged-zone-etcd-copy.md`、`smoke-only-defect-gates.md`（只有「CI 从来不跑的测试」一节），本文。
+
+## 2026-12-25 Claude：换队时改队友标签不再漏掉七格之外的人——按已有的关注关系找人，不按格子找（C++ / 用例 / 文档；未提交、未编译、未运行，待 Gemini；Opus 5.6 Max）
+
+- **来由**：12-22「Python 版的视野和组队跟随间距对齐 C++、Java」那一条顺带查出的，当时提成了任务卡，这次修掉。
+- **原来的问题**：换队时 `PlayerTeamSystem::RefreshTeammateAoi` 只在玩家本格和六个邻格里找人。超过 100 米才出视野，七格只保证覆盖 50 米，所以相距 50～100 米、仍互相可见的人可能已在七格之外，他们的队友标签改不到。之后走近也补不上，要出了视野再进来才对。只影响关注表满了以后先挤掉谁：新队友会被当成普通人挤掉，已经离队的人还占着队友优先。
+- **怎么改的**（`player_team_aoi.cpp`）：
+  - 改成遍历两张关注索引：我关注的、关注我的，各改一个方向。两边关系不对称时也不会漏。
+  - 不再用格子，这个文件少了四个头文件，没有新依赖，`aoi_test` 仍然只链接它这一个 `.obj`。
+  - 生产里改 `TeamId` 的只有 `ApplyMembership` 一处，它本来就调这个函数，调用方不用动。
+- **用例**（`aoi_test`，没运行）：新加 `AoiTeammateRefreshTest.RefreshReachesVisibleActorsOutsideTheSevenCells`。一人在 (40, 0)，另一人从 (80, 0) 走到 (120, 0)，相距 80 米；换队后两个方向都变成队友，离队后都变回来。
+  - 按格子公式算过：(40, 0) 和 (120, 0) 的格子距离是 2，邻格只到 1，原来的代码找不到对方，这条会红。
+  - 原有 6 条逐条推过，新写法下都成立。
+- **文档**：[组队系统](design/team-system.md) §F.4 改成现在的做法，写明为什么不能按格子找、为什么不能只看自己的表；§I.4 的用例表加一行；评审记录 S-8 里的旧做法就地标明已改。§F.4 里标成「现状」的那段其实是改之前的状态，提到的 mock 也已经删了，都标清楚了。
+- **水平扩展**：只动一个场景线程里的内存，没有新配置、新表、新协议，加减副本不用改东西。
+- **只读检查**：`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 各 13 条，`test_cpp_dangling_temporaries.py`、`test_cpp_generated_cmakelists_in_sync.py` 各 5 条，`check_log_text_english.py`、`check_docs_repo_paths.py`、`gen_docs_index.py --check`、`git diff --check` 都通过。
+- **没验证的**：没编译，没跑用例，没开客户端看。
+- **Gemini 待做**（红了把第一条报错原文交回 Claude Code，不要改断言）。先编库再跑测试：`run_cpp_tests.ps1 -Build` 不重编库，顺序反了，测试链接的是旧的 `scene.lib`，新用例一定红。
+  1. `msbuild game.sln /m:1 /p:Configuration=Debug /p:Platform=x64`，预期 0 错误。scene 库和 scene 节点都在里面。
+  2. `pwsh -File tools/scripts/run_cpp_tests.ps1 -Build -Filter aoi_test -LogDir build/verification/teammate-aoi-20261225`，预期 0 失败，其中 `AoiTeammateRefreshTest` 有 7 条。
+  3. 推送之后看 CI「C++ 构建门禁」：`aoi_test` 在 `cpp/tests/linux_ci_tests.txt` 里，Linux 上会编译并跑它的全部用例，新加的这条也在内。
+- **另外两版**：Python 12-22 已经改成按关系找。Java 的权重是用的时候现算的，没有这个问题，不用动。客户端和协议不用动。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。本条改动：`cpp/libs/services/scene/player/system/` 的 `player_team_aoi.cpp`、`player_team.h`（只改注释）；`cpp/tests/aoi_test/aoi_system_test.cpp`；文档 `docs/design/team-system.md`、本文。`team-system.md` 里讲 `advertisedHost` 的那一处是别的窗口没提交的改动，没碰。
+
+## 2026-12-25 Claude：复核 12-21「战斗之外成功码一律回 kSuccess」——改动都已随 12-23 提交入库；补一处：gate 错误信封不再可能带成功码（C++ 网关 / 用例 / 文档；未编译、未跑单测，待 CI 与 Gemini；Opus 5.5）
+
+接 12-21 同题条目与 12-22「tip 成功码收尾」。负责人要求逐项核查服务端、客户端、用例是否写完，查出的隐患当场修。约定见 `docs/design/tip-code-axis.md` §2.14。
+
+- **核对结果**：
+  - 12-21 的 C++ 改动（`player_skill.cpp`、`player_pet.cpp`、gate 换角闸一条链、两处 routing 用例、守卫更名）都已随 12-23 `9637643df` 入库，内容没被后来的提交改坏。这几个文件在工作区里现有的差异是别的窗口的（技能可用性、节点摘除注释），与成功码无关。
+  - 守卫 `test_cpp_tip_success_code.py` 9 条全过（12-22 已扩到查调用方、应答收尾、具名 0 与配置表格子）。
+  - 客户端不用改：成功应答照旧不带 `error_message`，gate 信封格式不变。
+  - Java：12-18、12-21 两条待办（战斗引擎四个函数；`ClassSkillService`、`SkillCraftService` 的 `checkWritable`）Java 工作区里已经改了（未提交），正由「Java 收尾：场景代工、灵宠与提示码」会话收尾。本条没碰 Java 代码，`PARITY.md` 与 `docs/notes/todo_zh.md` 里这两条的状态留给它改。
+  - Python：不用改（12-22 已更正）。
+- **查出并修好的一处（C++ gate）**：
+  - 12-21 在 `login_admission.h` 写了「误写成 0 也按拒绝处理(fail-closed)」，只说对了一半。lane 与直连模式确实不转发，但会把钩子回的 0 原样写进错误信封。客户端按 `tip != 0` 判失败（`mmorpg-client` `OutstandingCalls.cs`），会把这个没执行的请求当成功；换成 EnterGame，就是卡在等进场景的推送。
+  - 现在 `gate_lane::SendEnvelope` 先过新加的 `RejectionEnvelopeTip`：误传的 0 或 `kSuccess` 换成 `kServiceUnavailable`（确定未执行，可重试），并逐次记 ERROR（调用方缺陷，冒烟里没人认领即判红），其余原样。28 处调用方里只有两处（lane 发出钩子、直连模式）传的是算出来的码，都已由守卫第 1 条挡住回 0；这一层让信封的含义不再依赖每个调用方都写对。
+  - 没采用：只改注释承认缺口（负责人要求隐患当场修）；在两个调用处各自判（以后新加的调用方还会漏）。
+  - 新用例，`routing_identity_test`（Linux CI 第三批已接）：
+    - `ClientRequestLane.BeforeSendReturningZeroIsRejectedNotSent`：钩子回 0 时不发出、不跑发出后钩子、计 `rejected_before_send`；
+    - `ClientRequestLaneEnvelope.RejectionEnvelopeNeverCarriesASuccessTip`。
+  - Java（`ClientDispatcher.envelopeError`、`failRequest`）与 Python（`protocol.content(error=...)`）的错误信封调用方全传具名常量，不用改，已登记进 Java 仓 `PARITY.md` 12-21 一节。
+- **只读检查（Claude，12-25）**：通过的有 `test_cpp_tip_success_code.py` 9 条、`test_cpp_no_raw_pointer_member.py` 13 条、`test_cpp_async_callback_capture.py` 13 条，以及 `check_log_text_english.py`。改过的文件全是 LF。没编译，没跑 gtest。
+- **交给 Gemini**（红了保留第一条错误原文交回 Claude Code；跳过不算通过）：
+  1. `msbuild game.sln /m:1 /p:Configuration=Debug /p:Platform=x64`（gate 重编）。
+  2. `pwsh -File tools/scripts/run_cpp_tests.ps1 -Build -Filter routing_identity_test`，重点看上面两条新用例、`ClientRequestLane.*` 与 `GateClientEntryAdmission*`。
+  3. 推送后看 CI「C++ 构建门禁」的 Linux 单测一步。
+- **顺带看到、不在本条范围**：Python 仓 `src/xuanming/nodes/gate_direct.py` 第 96 行 `RuntimeError("Login 节点不可用")` 是中文异常文案，会进日志，留给 Python 版的会话改。
+- **提交状态**：未 `git commit` / `git push`，没开分支。本条改动：
+  - 本仓：`cpp/nodes/gate/handler/rpc/client_request_lane.h`、`client_request_lane.cpp`、`login_admission.h`，`cpp/tests/routing_identity_test/client_request_lane_test.cpp`，`docs/design/tip-code-axis.md`（§2.14）、`client-request-ordering.md`，`docs/PROGRESS.md`（本条）。
+  - Java 仓：`PARITY.md`（12-21 一节加一行）。
+
+## 2026-12-25 Claude：Python 版队长切跑图阵型生效了——雁行、五行站得开，走着切当场就变（只改 Python 仓；未提交、未跑 pytest、未联机，待 Gemini；Opus 5.6）
+
+- **来由**：12-22「Python 版的视野和组队跟随间距对齐 C++、Java」那一条顺带查出的。组队服早就收下 `SetTeamFormation` 并广播给全队，但场景没有读，队员一直走一列。这次照 C++ 补上，规则没有改。
+- **三种阵型的站位**（和 C++、Java 一样。四名队员依次排列；横移以队长行进方向为准，正数在右边）：
+
+  | 阵型 | 落后队长（米） | 横移（米） |
+  |---|---|---|
+  | 0 长蛇纵队 | 3、6、9、12 | 0 |
+  | 1 雁行两翼 | 3、3、6、6 | −2、+2、−3.6、+3.6 |
+  | 2 五行聚阵 | 2.55、2.55、5.1、7.65 | −2.4、+2.4、0、0 |
+
+- **怎么改的**（Python 仓 `src/xuanming/nodes/`）：
+  - `team_follow_formation.py`：加上阵型和横移。翼位走不到就把横移减半，还不行就站回队长走过的路上。换阵型、出窄道时一步步挪过去，前进和横移各按追赶速度封顶。不认识的阵型值按长蛇走。
+  - `scene_team.py`：阵型跟着组队资料一起读进来。队形只认队长自己读到的那一份，免得队员读到旧资料，把新阵型盖回去。队伍正在走时，队长那边一刷新就换。
+  - 写法比 C++ 省了两处重复判断，结果一样；只有目标点离墙不到 0.1 毫米时才可能不同。
+- **C++ 里跟着阵型变的环节逐个对过，Python 都跟上了**：
+  - 停步：横移没挪完不算停。
+  - 赶上和补位：名次一变，前后和左右都要挪。
+  - 直接放进槽位（落后超过 24 米，或者加入时离得远）：落在自己的翼位，不是路中间。
+  - 广播：速度按实际位移算，横移也算在内；多久发一次的规则没变。
+  - 队长瞬移后重建队形：阵型照旧。
+  - 严格位图的地图上走不到翼位：退回队长走过的路上再试一次，不脱队。
+- **用例**（没运行；期望坐标另写草稿脚本照 C++ 的公式算过，对得上，脚本没有入库）：
+  - `tests/test_team_follow_formation.py` 新加 6 个，共 9 条：三种阵型和不认识的取值各站在哪；走着从雁行切到五行；窄道里收拢、出来再站开；有人离队后补位并停住；落后太多直接放进翼位；队长原路折返后左右对调。
+  - `tests/test_scene_team.py` 新加 `test_team_formation_reaches_the_scene_and_switches_while_walking`：组队资料里的阵型传到场景，走着切下一步就变；上面说的退回路上、远处加入、重建队形也都在这条里。
+  - 原有断言一条没改。
+- **只读检查**：四个文件语法检查通过，`git diff --check` 通过，全是 LF；别的窗口在这几个文件里没提交的改动都还在。
+- **没验证的**：用例一条没跑，没联机，没开客户端看。也没压测：雁行和五行每步要给侧翼队员多做 1～4 次「能不能直着走过去」的判断，站着不动时也做。
+- **Gemini 待做**（在 Python 仓根目录；红了把第一条报错原文交回 Claude Code，不要改用例绕过）。12-22 那条说要先补齐四张配表，现在 84 张表的文件都和 `manifest.json` 对得上，不用再等。
+  1. `.venv\Scripts\python.exe -m pytest tests/test_team_follow_formation.py tests/test_scene_team.py tests/test_scene_required_navigation.py -q`，预期 25 条全绿。
+  2. `.venv\Scripts\python.exe -m pytest tests/test_scene_afk.py tests/test_scene_connection_hold.py -q`，预期 11 条全绿；过了再跑全量 `.venv\Scripts\python.exe -m pytest -q`。
+  3. 开客户端看一次：队长站着、走着各把三种阵型轮换一遍，再带队过一段窄道、急停一次。队员应该自己挪到位，不被瞬移，也不穿墙。
+- **顺带查出、没有在这次做的**：
+  - **三版都有**：队长拐弯时，侧翼队员两三步内就被甩到弯的另一侧。横移的大小每步有上限，方向没有。直角弯按 9 米/秒、每秒 20 步算，雁行最外侧的人一步最多挪 3.24 米，五行 2.27 米，长蛇始终是 0.45 米。已提成任务卡，等负责人点开。
+  - **Python**：队长一步跳出 4 米以上会重建队形，这时 `SceneTeam._place` 丢掉了队员原来的广播状态。正在走的队员重建后如果正好不用动，旁人收不到停步，客户端会让他照原速多滑，最多 1 秒。C++ 的 `PlaceMember` 专门沿用了原状态，Python 没跟上。改动很小，等负责人定。
+- **Java、客户端、协议**：不用动。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。除本条外，改动都在 Python 仓：`src/xuanming/nodes/` 的 `team_follow_formation.py`、`scene_team.py`，`tests/` 的 `test_team_follow_formation.py`、`test_scene_team.py`。这四个文件里还有 12-22 那条等没提交的改动，提交时会一起带上。
+
+## 2026-12-25 Claude：Python 版重建跟随队形时不再漏发停步广播（接同日「Python 版队长切跑图阵型生效了」；只改 Python 仓；未提交、未跑 pytest、未联机，待 Gemini；Opus 5.6）
+
+- **来由**：同日「Python 版队长切跑图阵型生效了」那一条顺带查出的第二件，当时写的是等负责人定，负责人当天定了现在补。
+- **原来的问题**：队长一步跳出 4 米以上会重建队形，`SceneTeam._place` 这时给每名队员换了一份新的广播状态，忘了他上一条广播还是「在走」。有两种情况旁人收不到停步，客户端会让他照原速多滑，最多 1 秒：
+  - 队长正好跳到他身边，他不用再走；
+  - 队长跳得远，他该瞬移过去却被导航拒绝，脱队站住。
+- **怎么改的**（`src/xuanming/nodes/scene_team.py`）：重建时沿用原来的状态，瞬移成功后才清掉。C++ 的 `PlaceMember` 和 Java 的 `placeMember` 本来就是这样，两版不用动。
+- **用例**（没运行）：`tests/test_scene_team.py` 新加 `test_member_stopped_by_a_formation_rebuild_still_announces_the_stop`，上面两种情况各走一遍，队长应当先后收到「在走」和「停了」。照代码推过，改之前只收得到「在走」，这条会红。原有断言没改。
+- **只读检查**：两个文件语法检查通过，`git diff --check` 通过，全是 LF。
+- **Gemini 待做**：命令和同日那一条一样。`tests/test_scene_team.py` 多了一条，所以那边第 1 步的预期从 25 条变成 26 条。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。除本条外只改了 Python 仓的 `src/xuanming/nodes/scene_team.py` 和 `tests/test_scene_team.py`，里面还有同日那一条和更早的没提交的改动。

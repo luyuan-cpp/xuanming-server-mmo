@@ -4,7 +4,7 @@
 // 本包是 shared/noderegistry 的薄适配层(docs/design/infra-reconnect-overview.md R3、R4,2026-11-19 迁移):
 // node_id 的 CAS 分配、租约、keepalive、失租重注册(退避带抖动、可被 Close 打断)、按 uuid 条件注销与注册层指标
 // 全部由 shared 实现,语义以 shared 为准(见其包注释「与既有副本的关系」)。这里只做四件事:
-//   - 保留 player_locator 的调用面(NewNode / KeepAlive / EtcdClient / Close / Info),并持有注册用的 etcd 客户端;
+//   - 把「备好身份」和「登记」分成两步(NewNode / Register):uuid 与 etcd 客户端在启动早期就要用,登记却要等端口开始接客;
 //   - 按本服务的字段填法生成 NodeInfo(BuildValue 回调);
 //   - 把 WithLeaseBoundMarkers 收集的前缀交给 shared 的 Spec.LeaseBoundMarkers:能力键与 NodeInfo 同一笔注册事务、
 //     同一个租约,首注册、重夺原号、换号三条路径都带上(docs/design/player-locator-gate-session-index.md §6);
@@ -31,14 +31,18 @@ import (
 	"shared/releasetrack"
 )
 
-// Node 是一次成功注册的句柄,只能由 NewNode 构造。
+// registerTimeout 是 Register 的总时限:等端口开始接客,加上 etcd 里分号、写键。
+const registerTimeout = 45 * time.Second
+
+// Node 是本进程在 etcd 里的身份与登记,只能由 NewNode 构造。
 type Node struct {
-	// Info 是注册成功那一刻写进 etcd 的 NodeInfo 快照,NodeId / NodeUuid 已回填 shared 分到的值。NodeUuid 进程内
-	// 不变,是选主锁值、分片成员值与能力键的身份;NodeId 换号后不更新(shared 会记一行 node_id changed)。调用方只读。
+	// Info 是写进 etcd 的 NodeInfo,调用方只读。NodeUuid 从 NewNode 起就有,进程内不变,是选主锁值、分片成员值与能力键的
+	// 身份;NodeId 要 Register 成功才有,换号后不更新(shared 会记一行 node_id changed)。
 	Info *proto_common.NodeInfo
 
 	client *clientv3.Client
-	reg    *sharedregistry.Registration
+	spec   sharedregistry.Spec
+	reg    *sharedregistry.Registration // nil = 还没登记
 }
 
 // Option 是 NewNode 的可选项。
@@ -61,12 +65,13 @@ func rpcPrefix(nodeType uint32) string {
 	return proto_common.ENodeType_name[int32(nodeType)] + ".rpc"
 }
 
-// NewNode 注册本进程并返回句柄;返回的句柄尚未续租,调用方随后必须 KeepAlive()。
+// NewNode 备好本进程的身份与 etcd 客户端,不往 etcd 写任何东西;端口开始接客之后再调 Register。
+// serviceKey 是 yaml 里的服务名(Etcd.Key),可为空。
 //
 // 发布轨道在第一步读,不靠入口传参:取值非法时在碰 etcd 之前就返回错误,进程随之拒启;漏写轨道的 canary 进程会被
-// 当成 stable(与 shared/noderegistry 同一理由)。其余校验以 shared 为准:ZoneId、port 为 0、LeaseTTL ≤ 0、
-// 标记前缀为空或重复都拒注册,etcd 里不留任何东西。
-func NewNode(nodeType uint32, ip string, port uint32, opts ...Option) (*Node, error) {
+// 当成 stable(与 shared/noderegistry 同一理由)。其余校验以 shared 为准,在 Register 时做:ZoneId、port 为 0、
+// LeaseTTL ≤ 0、标记前缀为空或重复都拒绝登记,etcd 里不留任何东西。
+func NewNode(nodeType uint32, ip string, port uint32, serviceKey string, opts ...Option) (*Node, error) {
 	track, err := releasetrack.FromEnv()
 	if err != nil {
 		return nil, fmt.Errorf("release track: %w", err)
@@ -88,26 +93,38 @@ func NewNode(nodeType uint32, ip string, port uint32, opts ...Option) (*Node, er
 	}
 
 	template := newNodeInfo(nodeType, cfg.Node.ZoneId, ip, port, track)
-	reg, err := sharedregistry.Register(context.Background(), client, sharedregistry.Spec{
-		Prefix:            rpcPrefix(nodeType),
-		NodeType:          nodeType,
-		ZoneId:            cfg.Node.ZoneId,
-		LeaseTTL:          cfg.Node.LeaseTTL,
-		BuildValue:        nodeInfoValueBuilder(template),
-		OnReclaimFailed:   sharedregistry.ReallocateNewID,
-		LeaseBoundMarkers: o.markerPrefixes,
-	})
-	if err != nil {
-		_ = client.Close()
-		return nil, err
-	}
-	info := proto.Clone(template).(*proto_common.NodeInfo)
-	info.NodeId = reg.NodeID()
-	info.NodeUuid = reg.NodeUUID
-	return &Node{Info: info, client: client, reg: reg}, nil
+	return &Node{
+		Info:   proto.Clone(template).(*proto_common.NodeInfo),
+		client: client,
+		spec: sharedregistry.Spec{
+			Prefix:            rpcPrefix(nodeType),
+			NodeType:          nodeType,
+			ZoneId:            cfg.Node.ZoneId,
+			LeaseTTL:          cfg.Node.LeaseTTL,
+			NodeUUID:          template.NodeUuid,
+			BuildValue:        nodeInfoValueBuilder(template),
+			ServiceKey:        serviceKey,
+			OnReclaimFailed:   sharedregistry.ReallocateNewID,
+			LeaseBoundMarkers: o.markerPrefixes,
+		},
+	}, nil
 }
 
-// newNodeInfo 构造本进程写进 etcd 的 NodeInfo 模板,node_id 与 node_uuid 由 shared 分配后经 BuildValue 写入。
+// Register 等 listenOn(本服务的 ListenOn)开始接客之后把本进程写进 etcd,并开始续租;失租后按 shared 的语义重注册:
+// 先 CAS 重夺原 node_id,原号已归别的实例就换新号,能力键随新租约一起重写。只调一次。
+func (n *Node) Register(listenOn string) error {
+	ctx, cancel := context.WithTimeout(context.Background(), registerTimeout)
+	defer cancel()
+	reg, err := sharedregistry.RegisterAfterListening(ctx, n.client, listenOn, registerTimeout, n.spec)
+	if err != nil {
+		return err
+	}
+	reg.KeepAlive()
+	n.reg, n.Info.NodeId = reg, reg.NodeID()
+	return nil
+}
+
+// newNodeInfo 构造本进程写进 etcd 的 NodeInfo 模板,node_id 由 shared 分配后经 BuildValue 写入。
 // 抽成函数是为了单测不连 etcd 就能核对轨道;换号重注册时以同一个模板重建注册值,轨道不会丢。
 // GrpcEndpoint 与 Endpoint 同值:shared 拒绝 grpcEndpoint 端口为 0 的注册值,路由服也只从它选 gRPC 目标。
 func newNodeInfo(nodeType, zoneId uint32, ip string, port uint32, track releasetrack.Track) *proto_common.NodeInfo {
@@ -138,12 +155,6 @@ func nodeInfoValueBuilder(template *proto_common.NodeInfo) func(nodeID uint32, n
 	}
 }
 
-// KeepAlive 启动后台续租;失租后按 shared 的语义重注册:先 CAS 重夺原 node_id,原号已归别的实例就换新号,
-// 能力键随新租约一起重写。幂等,Close 之后调用无效果。
-func (n *Node) KeepAlive() {
-	n.reg.KeepAlive()
-}
-
 // EtcdClient 暴露本节点注册用的 etcd 客户端,供同进程内其他需要 etcd 的组件复用(shared/killswitch 的规则 watch、
 // 会话对账的集群视图)。
 //
@@ -158,9 +169,17 @@ func (n *Node) EtcdClient() *clientv3.Client {
 	return n.client
 }
 
-// Close 停止续租,分配键仍归本实例(uuid 相同)时删除双 key,再撤销租约(能力键随之消失;shared 自带时限),
-// 最后关闭 etcd 客户端。先删 NodeInfo 再撤租约,中间只会出现「有能力键没 NodeInfo」,对账 leader 不会把它判成旧写者。
+// Deregister 停止续租,分配键仍归本实例(uuid 相同)时删除双 key,再撤销租约(能力键随之消失;shared 自带时限)。
+// 先删 NodeInfo 再撤租约,中间只会出现「有能力键没 NodeInfo」,对账 leader 不会把它判成旧写者。
+// 必须先于 gRPC 停止接客:先从发现里消失,在途请求还能处理完。可以重复调用,没登记过时什么也不做。
+func (n *Node) Deregister() {
+	if n.reg != nil {
+		n.reg.Close()
+	}
+}
+
+// Close 注销并关闭 etcd 客户端。
 func (n *Node) Close() error {
-	n.reg.Close()
+	n.Deregister()
 	return n.client.Close()
 }

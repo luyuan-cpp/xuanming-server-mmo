@@ -85,7 +85,6 @@ BattleSettlementData MakeBattleSettlement(uint32_t matchMode, eBattleOutcome out
 	s.set_total_rounds(totalRounds);
 	s.set_manual_action_rounds(manualRounds);
 	s.set_effective_combat_contribution(contribution);
-	s.set_participated(true);
 	s.set_fled(fled);
 	return s;
 }
@@ -256,6 +255,36 @@ TEST_F(PlayerTravelPassTest, BattleCreditNormalHardPvpAndAntiAfk)
 							comp, MakeBattleSettlement(match::MATCH_MODE_PVE_SOLO, BATTLE_OUTCOME_SIDE_A_WIN, 1, 5, 5, true, true),
 							kNowMs, candidate, increased));
 	EXPECT_FALSE(increased);
+}
+
+// participated 只有正式排位才填:娱乐与帮战局不能因为它恒为 false 就一点不给;帮战胜局按普通 PVE 那档。
+// 修复前这些对局不论胜负都是 0 点。
+TEST_F(PlayerTravelPassTest, UnrankedPvpAndGuildWarCreditWithoutTheRankedParticipationFlag)
+{
+	const auto &comp = tlsEcs.actorRegistry.get<PlayerTravelPassComp>(player_);
+	const auto pointsFor = [&](uint32_t matchMode, eBattleOutcome outcome, bool ranked, bool participated) {
+		auto settlement = MakeBattleSettlement(matchMode, outcome, 0, 4, 2, true);
+		settlement.set_competitive_ranked(ranked);
+		settlement.set_participated(participated);
+		PlayerTravelPassComp candidate;
+		bool increased = false;
+		EXPECT_EQ(kSuccess, PlayerTravelPassSystem::PrepareBattleCredit(comp, settlement, kNowMs, candidate, increased));
+		return increased ? travel_pass_rules::FindSeason(candidate, 1)->progress_points() : 0u;
+	};
+	constexpr auto kWin = BATTLE_OUTCOME_SIDE_A_WIN;
+	constexpr auto kLoss = BATTLE_OUTCOME_SIDE_B_WIN;
+	for (const uint32_t mode : {match::MATCH_MODE_POLARITY_5V5, match::MATCH_MODE_SKILL_CLONE, match::MATCH_MODE_5V5})
+	{
+		EXPECT_EQ(30u, pointsFor(mode, kWin, false, false)) << "mode=" << mode;
+		EXPECT_EQ(15u, pointsFor(mode, kLoss, false, false)) << "mode=" << mode;
+	}
+	for (const uint32_t mode : {match::MATCH_MODE_GUILD_WAR_PVP, match::MATCH_MODE_GUILD_WAR_SIEGE})
+	{
+		EXPECT_EQ(20u, pointsFor(mode, kWin, false, false)) << "mode=" << mode;
+		EXPECT_EQ(15u, pointsFor(mode, kLoss, false, false)) << "mode=" << mode;
+	}
+	EXPECT_EQ(30u, pointsFor(match::MATCH_MODE_PVP_TEAM, kWin, true, true));
+	EXPECT_EQ(0u, pointsFor(match::MATCH_MODE_PVP_TEAM, kWin, true, false)) << "排位没有有效参与,赢了也不给";
 }
 
 TEST_F(PlayerTravelPassTest, PlayFirstBuyLaterAtomicBoundClaimsAndCosmetics)

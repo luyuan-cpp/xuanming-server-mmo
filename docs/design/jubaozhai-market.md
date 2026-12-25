@@ -454,7 +454,7 @@ TRADE_DEBIT,只把 `item_uuids` 换成该玩家的其它装备再发出去,这�
   - `go/trade/internal/commerce/tick_isolation_test.go`：失败分类、退避有界且带抖动。
   - `go/trade/internal/data/commerce_leg_outcome_test.go`：终局判定不看来源；枚举里每个终态都必须被合同认作终局。
 - 真库：`go/trade/internal/commerce/tick_isolation_db_test.go`。
-  - 门控：`COMMERCE_TEST_MYSQL_DSN` + `COMMERCE_REQUIRE_MYSQL=1`，或沿用 `COMMERCE_TEST_DSN` + `COMMERCE_REQUIRE_TIDB=1`。
+  - 跑法：`python tools/scripts/go_real_db_tests.py go/trade`（起一次性 TiDB）。2026-12-24 修订：删掉了 `COMMERCE_TEST_MYSQL_DSN` 那一支，换用写者资格夹具之后它一配上就直接判失败，从来跑不通。
   - 覆盖：
     - 队头 `ErrTooManyPending` 不挡其余合同，被推迟且推迟期内不重试，积压消化后照常推进；
     - 坏数据隔离且不再被 `Due` 取到；

@@ -12,7 +12,7 @@ import (
 	"data_service/internal/config"
 	"data_service/internal/metrics"
 	rfpb "proto/role_fence"
-	"shared/grpckeepalive"
+	"shared/grpcclient"
 	"shared/rolefence"
 	"shared/safego"
 	"shared/serviceauth"
@@ -117,8 +117,8 @@ func dial(p config.RoleFenceParticipantConfig) (zrpc.Client, error) {
 	c.Endpoints, c.Etcd = p.Endpoints, p.Etcd
 	c.NonBlock = true
 	// K8s 上参与者都是 Service 地址,整条连接落在一个 Pod 上:keepalive 让对端整机消失后的半开连接
-	// 在一次调用后 20 秒内断开重连,否则冻结一直不可达、过户删角被挡约 15 分钟(shared/grpckeepalive)。
-	return zrpc.NewClient(c, zrpc.WithDialOption(grpckeepalive.DialOption()))
+	// 在一次调用后 10 秒内断开重连,否则冻结一直不可达、过户删角被挡约 15 分钟(shared/grpcclient)。
+	return grpcclient.NewClient(c)
 }
 
 func (c *Coordinator) sign(method string, in proto.Message) error {

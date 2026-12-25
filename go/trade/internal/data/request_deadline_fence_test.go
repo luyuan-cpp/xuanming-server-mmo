@@ -17,12 +17,15 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"errors"
+	"io"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	tradepb "proto/trade"
+	"shared/rolefence"
 )
 
 // deadlineRecorder 录下每条到达驱动的语句。默认(零值)一律报错;事务用例(newTxRecorder)打开 BEGIN,
@@ -32,6 +35,8 @@ type deadlineRecorder struct {
 	stmts []string
 	// exec 为 nil 时写语句一律报错;非 nil 时由它决定写语句的结果(参数是去掉多余空白的语句)。
 	exec func(query string) (driver.Result, error)
+	// fenceAccount 是本人护栏副本行上的账号,空串就是注销留下的墓碑。锁这一行的查询录成 lockFenceStmt,别的查询一律报错。
+	fenceAccount string
 	// beginOK 为 false 时 BEGIN 一律报错(截止栅栏用例的默认)。
 	beginOK bool
 	// isolation 是最近一次 BEGIN 请求的隔离级别。
@@ -42,8 +47,11 @@ type deadlineRecorder struct {
 }
 
 func newTxRecorder() *deadlineRecorder {
-	return &deadlineRecorder{beginOK: true, txEnded: make(chan string, 4)}
+	return &deadlineRecorder{fenceAccount: "account-1002", beginOK: true, txEnded: make(chan string, 4)}
 }
+
+// lockFenceStmt 是录制里「锁本人的护栏副本行」那条查询的代号(语句本身是 rolefence 的私有常量)。
+const lockFenceStmt = "LOCK role_fence"
 
 func (r *deadlineRecorder) record(stmt string) {
 	r.mu.Lock()
@@ -125,8 +133,31 @@ func (c deadlineConn) ExecContext(_ context.Context, query string, _ []driver.Na
 }
 
 func (c deadlineConn) QueryContext(_ context.Context, query string, _ []driver.NamedValue) (driver.Rows, error) {
+	if c.r.beginOK && strings.Contains(query, "FROM "+rolefence.TableName) && strings.HasSuffix(query, "FOR UPDATE") {
+		c.r.record(lockFenceStmt)
+		return &fenceRow{account: c.r.fenceAccount}, nil
+	}
 	c.r.record(query)
 	return nil, errDeadlineDriver
+}
+
+// fenceRow 是护栏副本的一行:列序与 rolefence 的读取语句一致。
+type fenceRow struct {
+	account string
+	done    bool
+}
+
+func (r *fenceRow) Columns() []string {
+	return []string{"account", "owner_revision", "freeze_token", "freeze_final", "version", "home_zone"}
+}
+func (r *fenceRow) Close() error { return nil }
+func (r *fenceRow) Next(dest []driver.Value) error {
+	if r.done {
+		return io.EOF
+	}
+	r.done = true
+	dest[0], dest[1], dest[2], dest[3], dest[4], dest[5] = []byte(r.account), int64(1), int64(0), false, int64(1), int64(1)
+	return nil
 }
 
 type deadlineTx struct{ r *deadlineRecorder }
@@ -168,24 +199,54 @@ func TestFavoriteWritesAfterRequestDeadlineSendNoStatement(t *testing.T) {
 	}
 }
 
-// favoriteWriteCases 是收藏的两条写:每条都必须是 execFavoriteWriteTx 里的单语句事务。
-var favoriteWriteCases = []struct {
+// favoriteWriteCase 是收藏的一条写:必须在 execFavoriteWriteTx 的事务里。
+type favoriteWriteCase struct {
 	name string
-	sql  string
-	call func(ctx context.Context, repo *ListingRepo) error
-}{
-	{"InsertFavorite", insertFavoriteSQL, func(ctx context.Context, repo *ListingRepo) error {
+	// before 是写语句之前、同一事务里要先发的语句。
+	before []string
+	sql    string
+	call   func(ctx context.Context, repo *ListingRepo) error
+}
+
+// tx 是这条写该发出的全部语句,以 end(COMMIT / ROLLBACK)收尾。
+func (c favoriteWriteCase) tx(end string) []string {
+	return append(append([]string{"BEGIN"}, c.before...), c.sql, end)
+}
+
+var favoriteWriteCases = []favoriteWriteCase{
+	{"InsertFavorite", []string{lockFenceStmt}, insertFavoriteSQL, func(ctx context.Context, repo *ListingRepo) error {
 		return repo.InsertFavorite(ctx, &tradepb.TradeFavoriteRecord{PlayerId: 1002, ListingId: 11, CreatedMs: 1})
 	}},
-	{"DeleteFavorite", deleteFavoriteSQL, func(ctx context.Context, repo *ListingRepo) error {
+	{"DeleteFavorite", nil, deleteFavoriteSQL, func(ctx context.Context, repo *ListingRepo) error {
 		return repo.DeleteFavorite(ctx, 1002, 11)
 	}},
+}
+
+// 角色已经注销(护栏副本是墓碑):收藏不写,整笔回滚。入口预检之后才注销的迟到请求靠它挡住,
+// 否则这条收藏会写在删角收尾的删除之后,再也没人删(docs/design/account-deletion.md §6.2)。
+func TestInsertFavoriteRefusesRemovedRole(t *testing.T) {
+	rec := newTxRecorder()
+	rec.fenceAccount = ""
+	db := sql.OpenDB(deadlineConnector{r: rec})
+	t.Cleanup(func() { _ = db.Close() })
+
+	err := NewListingRepo(db, time.Minute).InsertFavorite(context.Background(), &tradepb.TradeFavoriteRecord{PlayerId: 1002, ListingId: 11, CreatedMs: 1})
+
+	if !errors.Is(err, rolefence.ErrRejected) {
+		t.Fatalf("已注销的角色必须拒绝,实际 err=%v", err)
+	}
+	if ended := rec.awaitTxEnd(t); ended != "ROLLBACK" {
+		t.Fatalf("拒绝之后必须回滚,实际以 %s 结束", ended)
+	}
+	if got, want := rec.recorded(), []string{"BEGIN", lockFenceStmt, "ROLLBACK"}; !slices.Equal(got, want) {
+		t.Fatalf("墓碑之后不得有写语句到达驱动,也不重试:期望 %v,实际 %v", want, got)
+	}
 }
 
 // 截止落在收藏写语句执行期间(典型是这条语句正排在这一行的锁后面)。
 //
 // 自动提交时 go-sql-driver 在 ctx 结束时只断开连接、不发 KILL QUERY,服务端拿到锁后照样执行并提交,晚于 gate
-// 放行的下一条落地(DeleteFavorite 原先就是这样)。单语句事务里截止之后不得发 COMMIT,事务以回滚收场。
+// 放行的下一条落地(DeleteFavorite 原先就是这样)。显式事务里截止之后不得发 COMMIT,事务以回滚收场。
 // 两种驱动表现都覆盖:语句执行中 ctx 结束、驱动断开连接回 ctx 错误(go-sql-driver 的实际行为);
 // 或语句恰好在截止那一刻执行完、驱动照常回结果。
 // 退回自动提交(r.db.ExecContext)时,录到的第一条不是 BEGIN、也不会有 ROLLBACK,用例确定判红。
@@ -223,22 +284,20 @@ func TestFavoriteWriteRunningPastDeadlineDoesNotCommit(t *testing.T) {
 				if !errors.Is(err, context.Canceled) {
 					t.Fatalf("截止之后必须如实报错(logic 定性 kServiceUnavailable),实际 err=%v", err)
 				}
-				// BEGIN 与写语句在方法返回之前同步录下;COMMIT 只可能由被测方法自己同步发出,所以此刻没有就永远没有。
-				sent := rec.recorded()
-				if len(sent) < 2 || sent[0] != "BEGIN" || sent[1] != write.sql {
-					t.Fatalf("写语句必须在显式事务里(BEGIN 在前),不能自动提交;实际发出 %v", sent)
+				// BEGIN 到写语句为止都在方法返回之前同步录下;COMMIT 只可能由被测方法自己同步发出,所以此刻没有就永远没有。
+				sent, want := rec.recorded(), write.tx("ROLLBACK")
+				if body := want[:len(want)-1]; len(sent) < len(body) || !slices.Equal(sent[:len(body)], body) {
+					t.Fatalf("写语句必须在显式事务里(BEGIN 在前),不能自动提交;期望以 %v 开头,实际发出 %v", body, sent)
 				}
-				for _, stmt := range sent {
-					if stmt == "COMMIT" {
-						t.Fatalf("截止之后不得提交,实际发出 %v", sent)
-					}
+				if slices.Contains(sent, "COMMIT") {
+					t.Fatalf("截止之后不得提交,实际发出 %v", sent)
 				}
 				if ended := rec.awaitTxEnd(t); ended != "ROLLBACK" {
 					t.Fatalf("跑过截止的事务必须回滚,实际以 %s 结束", ended)
 				}
 				// ctx 错误不可重试:只有一次尝试,不得重开事务。
-				if got := rec.recorded(); len(got) != 3 || got[2] != "ROLLBACK" {
-					t.Fatalf("期望恰好 BEGIN → 写语句 → ROLLBACK,实际 %v", got)
+				if got := rec.recorded(); !slices.Equal(got, want) {
+					t.Fatalf("期望恰好 %v,实际 %v", want, got)
 				}
 				if iso := rec.beginIsolation(); iso != driver.IsolationLevel(sql.LevelReadCommitted) {
 					t.Fatalf("收藏写事务的隔离级别必须是 RC(WithTxRetry 默认),实际 %v", iso)
@@ -248,7 +307,7 @@ func TestFavoriteWriteRunningPastDeadlineDoesNotCommit(t *testing.T) {
 	}
 }
 
-// 正常路径:截止之前跑完,恰好一次 BEGIN → 写语句 → COMMIT,不回滚、不重试。
+// 正常路径:截止之前跑完,恰好一次事务并提交,不回滚、不重试;收藏在写之前先锁本人的护栏行。
 func TestFavoriteWriteWithinDeadlineCommitsOnce(t *testing.T) {
 	for _, write := range favoriteWriteCases {
 		t.Run(write.name, func(t *testing.T) {
@@ -270,8 +329,8 @@ func TestFavoriteWriteWithinDeadlineCommitsOnce(t *testing.T) {
 			if ended := rec.awaitTxEnd(t); ended != "COMMIT" {
 				t.Fatalf("期望提交,实际以 %s 结束", ended)
 			}
-			if got := rec.recorded(); len(got) != 3 || got[0] != "BEGIN" || got[1] != write.sql || got[2] != "COMMIT" {
-				t.Fatalf("期望恰好 BEGIN → 写语句 → COMMIT,实际 %v", got)
+			if got, want := rec.recorded(), write.tx("COMMIT"); !slices.Equal(got, want) {
+				t.Fatalf("期望恰好 %v,实际 %v", want, got)
 			}
 			if iso := rec.beginIsolation(); iso != driver.IsolationLevel(sql.LevelReadCommitted) {
 				t.Fatalf("收藏写事务的隔离级别必须是 RC(WithTxRetry 默认),实际 %v", iso)

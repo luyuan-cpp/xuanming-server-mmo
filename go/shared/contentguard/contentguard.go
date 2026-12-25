@@ -19,11 +19,12 @@ import (
 	"github.com/zeromicro/go-zero/zrpc"
 
 	cgpb "proto/content_guard"
+	"shared/grpcclient"
 )
 
 // Conf 是调用端的配置,各服务挂在自己配置的 ContentGuard 段下。
 type Conf struct {
-	// Rpc 是内容安全服务的 zrpc 客户端配置,按 go-zero 的发现键找(Etcd.Key: contentguard.rpc);
+	// Rpc 是内容安全服务的 zrpc 客户端配置,按服务名找(Etcd.Key: contentguard.rpc);
 	// 建议 NonBlock: true,内容安全服务晚起不挡本服务启动。三种目标(Etcd / Endpoints / Target)都没写 = 没配。
 	Rpc zrpc.RpcClientConf `json:",optional"`
 	// Optional 为真时内容安全是可有可无的:没配目标、或服务不可达时不送检,原样放行并打 ERROR。只许本机开发这样写。
@@ -143,7 +144,7 @@ func New(service string, conf Conf, options ...zrpc.ClientOption) (*Client, erro
 	if conf.Optional {
 		logx.Errorf("[contentguard] %s runs with ContentGuard.Optional: true: player text passes unchecked whenever the content guard is unreachable (local development only)", service)
 	}
-	rpc, err := zrpc.NewClient(conf.Rpc, options...)
+	rpc, err := grpcclient.NewClient(conf.Rpc, options...)
 	if err != nil {
 		return nil, err
 	}

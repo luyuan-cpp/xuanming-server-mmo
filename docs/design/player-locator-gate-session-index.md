@@ -64,7 +64,7 @@ etcd:`/mmorpg/capability/player_locator/gate_session_index/v2/<node_uuid>`,KV,�
 | SetDisconnecting | setDisconnecting(经 `transitionToDisconnecting`) | SREM 旧 |
 | 清扫转换 | 同上(与 SetDisconnecting 同一个提交点) | SREM 旧 |
 | MarkOffline | deleteSessionIfUnchanged | SREM 旧 |
-| claim / pin / commitLeaseExpiry / rearm / renew / ack / enqueueOfflineCleanup | 不改 | 它们只处理 DISCONNECTING 或已删的会话,本来就不在索引里(handleLeaseExpiry 在 commit 前已在 Go 侧校验 State==DISCONNECTING)。**不要往这些脚本里补 SREM** |
+| claim / pin / commitLeaseExpiry / rearm / renew / ack / settleOfflineCleanup(2026-12-24 前是 enqueueOfflineCleanup) | 不改 | 它们只处理 DISCONNECTING 或已删的会话,本来就不在索引里(handleLeaseExpiry 在 commit 前已在 Go 侧校验 State==DISCONNECTING)。**不要往这些脚本里补 SREM** |
 
 **SREM 之后这把键空了,就把 gate 移出本 slot 的登记集**(`redis.pcall`,只为省内存,不是不变量,不能把脚本打断在写入之后)。不收紧的话,一个长寿 gate 迟早碰遍 16384 个 slot,登记集膨胀到 gate 数 × 16384,清扫每拍都要读一遍。
 

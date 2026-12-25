@@ -324,6 +324,7 @@ private:
 	friend class PlayerBattleFreezeHoldTestAccess; // 冻结到期续冻的单测(cpp/tests/bag_test/battle_freeze_hold_test.cpp)
 	// 组 BattlePlayerSnapshot(属性/等级/技能/参战 buff/道具副本/路由信息/配表指纹)。
 	// 失败时把拒绝原因写进 errorTipId 并返回 false(缺基础属性等已加载组件 / 没有活会话 / gate 实例未知)。
+	// 离线托管中的人没有活会话也成功,gate 路由三项留空(afk-offline-hosted-battle.md)。
 	static bool BuildBattleSnapshot(entt::entity player, ::BattlePlayerSnapshot& snapshot, uint32_t& errorTipId);
 
 	// 把结算终值落到玩家实体。true = 整笔已应用;false = 整笔零副作用,调用方按 DEFER 处理。

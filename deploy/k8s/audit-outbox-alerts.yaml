@@ -17,7 +17,8 @@
 #   - 转发按 (存档库, 片) 分给本地域全部 stable go/db(跨 zone),所以 go/db 的转发类规则在全集群上聚合,不按 namespace 分;
 #     活性规则按副本逐条判,不聚合(一个副本停住时别的副本照常推进,聚合会把它盖住)。
 #   - db_audit_outbox_oldest_pending_age_seconds 是各副本最近一轮在自己负责的单位里看到的最老未投记录的年龄,健康时一拍(1 秒)之内;
-#     没起转发的副本恒报 0,所以转发全停时年龄规则看不见,由 AuditOutboxRelayDisabled 与 AuditOutboxUnitsUnowned 补上。
+#     没起转发的副本恒报 0,所以转发全停时年龄规则看不见,由 AuditOutboxRelayDisabled 与 AuditOutboxUnitsUnowned 补上;
+#     读不到的存档库也不计入年龄(读数照样是 0),由 AuditOutboxRelayStoreFailing 补上(2026-12-25)。
 #   - 阈值已定(2026-11-12),压测出基线后可调;依据写在各条规则上面。
 #   - 审计 topic 换代时用 k8s_deploy.ps1 -AuditOutboxRelay paused 暂停转发(docs/ops/audit-topic-generation-bump-runbook.md §2.2),
 #     暂停期间年龄类规则与 AuditOutboxRelayDisabled 会响:按手册先在 Alertmanager 静默这几条,恢复转发之后解除。
@@ -75,6 +76,25 @@ spec:
               最老一条还没投出的 {{ $labels.kind }} 已经等了 {{ $value | printf "%.0f" }} 秒。数据仍在存档库的发件箱里、不丢,
               恢复之后按写入时间顺序排空;在排空之前不要发起 GM 回收(它按流水汇总应扣金额,会少扣这段时间的改动)。先按 AuditOutboxForwardingLagging
               的步骤找卡在哪一步(Kafka / 存档库 / 个别行),再看存档库里发件箱的大小。暂停转发期间这条同样是预期的,按手册静默。
+            runbook_url: docs/design/player-audit-outbox.md
+
+        # 读或删某个存档库的发件箱持续失败(2026-12-25):这个库的行一条都投不出去,而它的积压年龄也读不到,上面两条年龄规则
+        # 看见的是别的库的 0。坏掉的库一轮计一次:缺省一拍 1 秒,5 分钟里几十到几百次;两轮之间最长时(IntervalMs 取上限 30 秒、
+        # 一轮又做满约 65 秒)也有约 3 次,所以判 > 2 次。零星超时由 for 10m 滤掉。改 passBudget 或 IntervalMs 上限时一起核。
+        # 写者闸门冻结(搬库)不计失败,冻结过久由 WriterGateFrozenTooLong 报。
+        - alert: AuditOutboxRelayStoreFailing
+          expr: |
+            sum by (stage) (increase(db_audit_outbox_relay_errors_total{stage=~"read|delete"}[5m])) > 2
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "审计转发对某个存档库的 {{ $labels.stage }} 一直失败,5 分钟约 {{ $value | printf \"%.0f\" }} 次"
+            description: >-
+              转发循环连不上某个存档库,或在它上面读、删发件箱一直出错(stage=read 含打开连接与取锁)。这个库的审计记录留在发件箱里、不丢,
+              但一条都没投出去,而且它的积压年龄读不到:此刻 AuditOutboxForwardingLagging / Stalled 不响不代表没有积压。
+              go/db 日志搜 `[audit_outbox] Relay`,里面有存档库编号与错误;按它查那个存档库是否可用、连接池是否打满。
+              恢复之前不要发起 GM 回收(按流水汇总应扣金额,会少扣这段时间的改动)。
             runbook_url: docs/design/player-audit-outbox.md
 
         # 跳过 = 存档照常提交、这一条审计记录没写进发件箱(设计 §6.3),健康时恒 0,出现就报。

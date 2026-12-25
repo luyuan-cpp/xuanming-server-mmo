@@ -25,6 +25,7 @@ message EquipGem
 {
 	uint32 socket = 1;	// 孔位号(0 起)。显式字段,repeated 下标不承载语义(AGENTS §11.6)
 	uint32 gem_config_id = 2;	// 宝石的 Item 表 id(= EquipGem 表主键)
+	bool bound = 3;	// 嵌入时扣的是不是绑定宝石。取下时发回同样绑定态的一颗,绑定宝石不会经装备变成可交易的
 }
 
 // 装备实例数据。只有装备实例才有这一段。
@@ -51,6 +52,9 @@ message EquipInstanceData
 	string crafter_name = 6;       // 宗师打造/打磨出满值极品时烙印的永久署名，只存玩家名（0 战力加成）。
 	uint64 crafter_player_id = 7;  // 宗师玩家 ID；非 0 = 有署名（名字可能取不到，客户端按它显示占位）。
 	uint32 crafter_title_id = 8;   // 署名时佩戴的名匠雅号 ID（0 = 没戴，1..6）；客户端按它与 crafter_name 拼「雅号·名字」。
+	// true = 原本可交易、后来才转成绑定的装备。太虚解封符只解这一类,解开后清掉(docs/planning/equipment-economy-charter.md §2.4)。
+	// 一出生就绑定的(绑定材料打造、礼包、试炼志法宝)恒为 false,永远解不开,否则一张符就把绑定产出变成可交易的。
+	bool bound_from_tradable = 9;
 }
 
 // 封卷道籍实例数据（将书架内未绑定常规技能书封卷入包后携带，供背包/集市/面对面流通与开卷回书架）。

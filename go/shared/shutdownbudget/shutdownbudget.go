@@ -1,7 +1,7 @@
 // Package shutdownbudget 让 go-zero 的停机强退时限盖住在途请求(docs/design/scene-node-planned-drain.md §9「Go 服务停机时限」)。
 //
 // go-zero 收到 SIGTERM 之后分三步:
-//  1. 立刻跑 wrap-up 监听器(从 etcd 注销,调用方不再把新请求发过来);
+//  1. 立刻跑 wrap-up 监听器(各服务 main 用 proc.AddWrapUpListener 挂上的注销,调用方不再把新请求发过来);
 //  2. 等 WrapUpTime,再跑 shutdown 监听器(gRPC GracefulStop:不接新请求,等在途请求结束);
 //  3. 从收到信号起满 WaitTime,不管还有没有在途请求都强杀进程。
 //

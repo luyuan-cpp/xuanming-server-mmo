@@ -75,7 +75,7 @@
 
 #### A → B 新增落地（`xuanming-server-mmo-cpp`）
 - **A10 `go/content_guard` 三项反绕过加固**：移植 `xuanming-server/pkg/namecheck` 的**西里尔/希腊视觉同形字折叠**（`textnorm.go`，刻意保留数字不破坏 `contact` 引流检测）、**连续叠字绕过折叠扫描**（`wordlist/matcher.go`，破 `管理理员`/`加微微微信`/`笨笨蛋`/`aavv`，词库不折叠保双字母词语义）与 **Zalgo 连续组合记号上限（`>2` 拒收）**（`engine/engine.go`）；20 条共享向量全过。
-- **A11 `go/shared/safego` 后台循环存活心跳指标**：合入 `xuanming-server/pkg/safego/liveness.go` 能力（`safego_loop_last_round_unix{point}` + `TouchLoop`），全仓 `safego.Loop` 自动获得后台静默卡死可观测性。
+- **A11 `go/shared/safego` 后台循环存活心跳指标**：合入 `xuanming-server/pkg/safego/liveness.go` 能力（`safego_loop_last_round_unix{point}` + `TouchLoop`），全仓 `safego.Loop` 自动获得后台静默卡死可观测性。读它的告警 `GoBackgroundLoopStalled` 2026-12-25 才补上（[alert-reading-freshness.md](alert-reading-freshness.md)）。
 
 ### 2.3 Tier 3 大架构级待拍板候选清单
 

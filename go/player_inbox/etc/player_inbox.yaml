@@ -84,7 +84,7 @@ ControlRedis:
   PoolSizePerNode: 20
 
 # 玩家域 Redis(docs/design/redis-player-store-cluster.md §5.7、§5.8):
-#   player:{id}:owner_epoch —— 围栏上界 R(IB-8);
+#   player:{id}:owner_epoch —— 只给 STALE 拒绝分类:是迟到的旧归属,还是计数器倒退(设计 §7.8);
 #   player:{id}:location    —— 在线提醒定位玩家所在 scene 节点。
 # 不写 Addrs = 指向上面的 ControlRedis。集群部署写种子地址并打开 Cluster:
 #   Addrs: [127.0.0.1:7000, 127.0.0.1:7001, 127.0.0.1:7002]
@@ -138,17 +138,14 @@ PlayerInbox:
   # 开了到账而缺退款或撤回,被拒收的赠礼退不回去、付款被撤销的赠礼收不回来,所以 config.ParseEnqueueTypes 拒启。
   EnqueueTypes: [PLAYER_INBOX_MSG_BATTLE_SETTLEMENT, PLAYER_INBOX_MSG_COSMETIC_GIFT_CREDIT, PLAYER_INBOX_MSG_COSMETIC_GIFT_REFUND, PLAYER_INBOX_MSG_COSMETIC_GIFT_REVOKE]
   # 条目行全部永久保留(终态行是 request 的永久收据,设计 §9.1),不删。原来的 TerminalRetentionDays、
-  # SweepIntervalSeconds 两项 2026-11-12 随空转的清理循环删除;旧配置里还留着也能启动(go-zero 忽略未知键)。
+  # SweepIntervalSeconds 两项 2026-11-12 随空转的清理循环删除,ReconcileIntervalMinutes、ReconcileWindowHours 两项 2026-12-24
+  # 随定时对账删除(设计 §9.3);旧配置里还留着也能启动(go-zero 忽略未知键)。
   # 终态行终结满 TerminalPayloadRetentionDays 天后只把载荷置空(收据、内容摘要、原归属照留),0 = 不置空。
   # 按分片分给每个副本,10 分钟一轮(docs/design/player-data-capacity-and-slimming-audit.md「收件箱终态载荷」)。
   TerminalPayloadRetentionDays: 14
   # 提醒补发循环 30 秒一轮(设计 §6.3)。
   NotifyResendIntervalSeconds: 30
   GaugeIntervalSeconds: 60
-  # 对账(设计 §9.3):每小时一轮,看最近 24 小时内由消费方终结的行。0 = 不跑。
-  # 窗口必须覆盖至少两轮间隔(窗口小时 × 60 ≥ 2 × 间隔分钟,config.Validate 拒启);当选后第一轮 1–5 分钟内起跑。
-  ReconcileIntervalMinutes: 60
-  ReconcileWindowHours: 24
 
 # 链路追踪阶段三(docs/design/distributed-tracing.md §10.3):go-zero 把 span 经 OTLP/gRPC 送本机 Alloy
 # (deploy/docker-compose.observability.yml,dev.bat obs 起),Alloy 尾部采样后存进 Tempo。Name 与 Loki 的 service 标签同值。

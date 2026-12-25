@@ -3,8 +3,7 @@ package commerce
 // player_reads_db_test.go —— 「读量要有上界」这一批改动的真库用例
 // (2026-12-22,docs/design/horizontal-scale-logical-db.md §8.7):按玩家翻历史、当天流出额、盘口深度。
 //
-// 跑法同 tick_isolation_db_test.go 文件头(COMMERCE_TEST_DSN + COMMERCE_REQUIRE_TIDB=1);
-// 没设时 Skip —— Skip 不代表通过,验收要在 -v 里看到 PASS。
+// 跑法同 tick_isolation_db_test.go 文件头。
 
 import (
 	"context"
@@ -35,7 +34,7 @@ func insertContract(t *testing.T, e *Engine, r *tradepb.TradeCommerceRecord, w *
 // 交易历史:买卖两侧各翻各的索引再归并,跨页不重不漏,按建单时刻排;官方商城单和别人的合同不在里面。
 // 买家后来才出现的合同,落库之后进入他的历史,位置仍是建单时刻。
 func TestRealDBPlayerHistoryPagesBothSidesInTimeOrder(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	const me, other = uint64(11), uint64(12)
 	insert := func(id uint64, kind uint32, seller, buyer, createdMs uint64) *tradepb.TradeCommerceRecord {
@@ -80,7 +79,7 @@ func TestRealDBPlayerHistoryPagesBothSidesInTimeOrder(t *testing.T) {
 
 // 当天流出额只加当天建的当面交易,买卖两侧都算。
 func TestRealDBDailyOutflowCountsOnlyTodaysTrades(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	const me, dayStart = uint64(11), uint64(1_000_000)
 	gold := func(amount uint64) *tradepb.TradeAssetSelection {
 		return &tradepb.TradeAssetSelection{CurrencyType: currencytype.Gold, CurrencyAmount: amount}
@@ -105,7 +104,7 @@ func TestRealDBDailyOutflowCountsOnlyTodaysTrades(t *testing.T) {
 // 盘口深度:按价位汇总剩余量,卖盘低价在前、买盘高价在前;托管中、满额、别的物品的单不算。
 // 挂单多于上限时只读最优的那些,读到的价位照样准。
 func TestRealDBMarketDepthSumsTheBestOrdersPerPrice(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	const item, currency = uint32(10), uint32(1)
 	nextID := uint64(920)
 	order := func(side, itemID uint32, unitPrice uint64, quantity, filled uint32, stage string) {

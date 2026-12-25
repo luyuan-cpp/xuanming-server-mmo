@@ -14,7 +14,9 @@ message ClassTable {
   option (cfg_source_file) = "Class.xlsx";
   option (cfg_primary_key) = "id";
 
+  // 登录服建角只认这张表里有的职业(createplayerlogic.go),所以没做完的职业不要加行:加了就能被改过的客户端选中。
   uint32 id = 1;
+  // 初始技能,只能填本职业的技能(Skill.class_id 等于本行 id),verify_turn_balance.py 核对。
   repeated uint32 skill = 2 [(cfg_slots) = 3];
   // 初始属性。字段号抄自 generated/code/proto/class_table.proto,纯追加,1/2 号未动。
   uint64 init_health = 3;

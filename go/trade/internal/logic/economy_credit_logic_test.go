@@ -9,7 +9,9 @@ import (
 	base "proto/common/base"
 	dspb "proto/data_service"
 	tradepb "proto/trade"
+	"shared/accountdirectory"
 	"shared/currencytype"
+	"shared/generated/pb/table"
 	"shared/roleidentity"
 	"trade/internal/commerce"
 	"trade/internal/config"
@@ -27,7 +29,7 @@ func (s stubLogicOwnership) Lookup(_ context.Context, playerID uint64) (*dspb.Ac
 	if owned, ok := s.owners[playerID]; ok {
 		return owned, nil
 	}
-	return nil, commerce.ErrMissing
+	return nil, accountdirectory.ErrMissing // 与真客户端(accountdirectory.TradeClient)查不到时一致
 }
 
 type stubLogicRefPrice struct {
@@ -114,6 +116,9 @@ func TestEconomyCreditLogicGetSellerCreditMarketP50AndQuota(t *testing.T) {
 	require.EqualValues(t, 1, creditResp.Profile.ViolationCount)
 	require.Equal(t, string(commerce.SellerRiskTierRestricted), creditResp.Profile.RiskTier)
 	require.Zero(t, creditResp.Profile.ListingLimit, "别人能挂几单不给看")
+	unknown, err := logic.GetSellerCredit(&tradepb.GetSellerCreditRequest{SellerPlayerId: 7999})
+	require.NoError(t, err)
+	require.EqualValues(t, table.TradeError_kTradeCounterpartyUnknown, unknown.GetErrorMessage().GetId(), "查不存在的角色是给错了号,不是服务端故障")
 	own, err := NewJubaozhaiLogic(clientSessionCtx(7001), deps).GetSellerCredit(&tradepb.GetSellerCreditRequest{})
 	require.NoError(t, err)
 	require.EqualValues(t, commerce.GuardedSellerListingLimit, own.Profile.ListingLimit, "自己看得到降到了几单")

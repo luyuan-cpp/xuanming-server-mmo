@@ -97,6 +97,14 @@ extern const ::google::protobuf::internal::ClassDataFull WuxingTowerCompState_cl
 #else
 extern const WuxingTowerCompStateGlobalsTypeInternal WuxingTowerCompState_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
+class WuxingTowerWeeklyBest;
+struct WuxingTowerWeeklyBestGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern WuxingTowerWeeklyBestGlobalsTypeInternal WuxingTowerWeeklyBest_globals_;
+extern const ::google::protobuf::internal::ClassDataFull WuxingTowerWeeklyBest_class_data_;
+#else
+extern const WuxingTowerWeeklyBestGlobalsTypeInternal WuxingTowerWeeklyBest_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
 namespace google {
 namespace protobuf {
 }  // namespace protobuf
@@ -108,31 +116,31 @@ namespace protobuf {
 
 // -------------------------------------------------------------------
 
-class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerCompState final : public ::google::protobuf::Message
-/* @@protoc_insertion_point(class_definition:WuxingTowerCompState) */ {
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerWeeklyBest final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:WuxingTowerWeeklyBest) */ {
  public:
-  inline WuxingTowerCompState() : WuxingTowerCompState(nullptr) {}
-  ~WuxingTowerCompState() PROTOBUF_FINAL;
+  inline WuxingTowerWeeklyBest() : WuxingTowerWeeklyBest(nullptr) {}
+  ~WuxingTowerWeeklyBest() PROTOBUF_FINAL;
 
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-  void operator delete(WuxingTowerCompState* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+  void operator delete(WuxingTowerWeeklyBest* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
     SharedDtor(*msg);
-    ::google::protobuf::internal::SizedDelete(msg, sizeof(WuxingTowerCompState));
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(WuxingTowerWeeklyBest));
   }
 #endif
 
   template <typename = void>
-  explicit constexpr WuxingTowerCompState(::google::protobuf::internal::ConstantInitialized,
+  explicit constexpr WuxingTowerWeeklyBest(::google::protobuf::internal::ConstantInitialized,
                            const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
                                class_data);
 
-  inline WuxingTowerCompState(const WuxingTowerCompState& from) : WuxingTowerCompState(nullptr, from) {}
-  inline WuxingTowerCompState(WuxingTowerCompState&& from) noexcept : WuxingTowerCompState(nullptr, ::std::move(from)) {}
-  inline WuxingTowerCompState& operator=(const WuxingTowerCompState& from) {
+  inline WuxingTowerWeeklyBest(const WuxingTowerWeeklyBest& from) : WuxingTowerWeeklyBest(nullptr, from) {}
+  inline WuxingTowerWeeklyBest(WuxingTowerWeeklyBest&& from) noexcept : WuxingTowerWeeklyBest(nullptr, ::std::move(from)) {}
+  inline WuxingTowerWeeklyBest& operator=(const WuxingTowerWeeklyBest& from) {
     CopyFrom(from);
     return *this;
   }
-  inline WuxingTowerCompState& operator=(WuxingTowerCompState&& from) noexcept {
+  inline WuxingTowerWeeklyBest& operator=(WuxingTowerWeeklyBest&& from) noexcept {
     if (this == &from) return *this;
     if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
       InternalSwap(&from);
@@ -161,12 +169,12 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerCompState final : public
   [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
     return default_instance().GetMetadata().reflection;
   }
-  [[nodiscard]] static const WuxingTowerCompState& default_instance() {
-    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<WuxingTowerCompState>(&WuxingTowerCompState_globals_);
+  [[nodiscard]] static const WuxingTowerWeeklyBest& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<WuxingTowerWeeklyBest>(&WuxingTowerWeeklyBest_globals_);
   }
   static constexpr int kIndexInFileMessages = 1;
-  friend void swap(WuxingTowerCompState& a, WuxingTowerCompState& b) { a.Swap(&b); }
-  inline void Swap(WuxingTowerCompState* PROTOBUF_NONNULL other) {
+  friend void swap(WuxingTowerWeeklyBest& a, WuxingTowerWeeklyBest& b) { a.Swap(&b); }
+  inline void Swap(WuxingTowerWeeklyBest* PROTOBUF_NONNULL other) {
     if (other == this) return;
     if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
       InternalSwap(other);
@@ -174,7 +182,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerCompState final : public
       ::google::protobuf::internal::GenericSwap(this, other);
     }
   }
-  void UnsafeArenaSwap(WuxingTowerCompState* PROTOBUF_NONNULL other) {
+  void UnsafeArenaSwap(WuxingTowerWeeklyBest* PROTOBUF_NONNULL other) {
     if (other == this) return;
     ABSL_DCHECK(GetArena() == other->GetArena());
     InternalSwap(other);
@@ -182,14 +190,14 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerCompState final : public
 
   // implements Message ----------------------------------------------
 
-  [[nodiscard]] WuxingTowerCompState* PROTOBUF_NONNULL
+  [[nodiscard]] WuxingTowerWeeklyBest* PROTOBUF_NONNULL
   New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
-    return ::google::protobuf::Message::DefaultConstruct<WuxingTowerCompState>(arena);
+    return ::google::protobuf::Message::DefaultConstruct<WuxingTowerWeeklyBest>(arena);
   }
   using ::google::protobuf::Message::CopyFrom;
-  void CopyFrom(const WuxingTowerCompState& from);
+  void CopyFrom(const WuxingTowerWeeklyBest& from);
   using ::google::protobuf::Message::MergeFrom;
-  void MergeFrom(const WuxingTowerCompState& from) { WuxingTowerCompState::MergeImpl(*this, from); }
+  void MergeFrom(const WuxingTowerWeeklyBest& from) { WuxingTowerWeeklyBest::MergeImpl(*this, from); }
 
   private:
   static void MergeImpl(::google::protobuf::MessageLite& to_msg,
@@ -227,17 +235,17 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerCompState final : public
   private:
   void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
   static void SharedDtor(MessageLite& self);
-  void InternalSwap(WuxingTowerCompState* PROTOBUF_NONNULL other);
+  void InternalSwap(WuxingTowerWeeklyBest* PROTOBUF_NONNULL other);
  private:
   template <typename T>
   friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
-  static ::absl::string_view FullMessageName() { return "WuxingTowerCompState"; }
+  static ::absl::string_view FullMessageName() { return "WuxingTowerWeeklyBest"; }
 
-  explicit WuxingTowerCompState(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
-  WuxingTowerCompState(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const WuxingTowerCompState& from);
-  WuxingTowerCompState(
-      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, WuxingTowerCompState&& from) noexcept
-      : WuxingTowerCompState(arena) {
+  explicit WuxingTowerWeeklyBest(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  WuxingTowerWeeklyBest(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const WuxingTowerWeeklyBest& from);
+  WuxingTowerWeeklyBest(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, WuxingTowerWeeklyBest&& from) noexcept
+      : WuxingTowerWeeklyBest(arena) {
     *this = ::std::move(from);
   }
   const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
@@ -256,307 +264,77 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerCompState final : public
 
   // accessors -------------------------------------------------------
   enum : int {
-    kActiveSigilIdsFieldNumber = 6,
-    kPendingOfferSigilIdsFieldNumber = 7,
-    kWeekKeyFieldNumber = 1,
-    kCurrentFloorFieldNumber = 4,
-    kRunIdFieldNumber = 3,
-    kRunTotalRoundsFieldNumber = 5,
-    kWeeklyClearedMaskFieldNumber = 8,
-    kRunActiveFieldNumber = 2,
-    kUseFreePresetFieldNumber = 14,
-    kWeeklyBestFloorFieldNumber = 9,
-    kRevisionFieldNumber = 11,
-    kWeeklyBestRoundsFieldNumber = 10,
-    kRunWeekKeyFieldNumber = 12,
-    kRealmVersionFieldNumber = 13,
-    kCharacterPresetIdFieldNumber = 15,
-    kPetPresetIdFieldNumber = 16,
-    kCurrentNodeKindFieldNumber = 17,
-    kPendingEventKindFieldNumber = 18,
-    kEventRerollCountFieldNumber = 19,
-    kBestRoundsSelfFieldNumber = 20,
-    kBestRoundsPresetFieldNumber = 21,
-    kWeeklyBestFloorPresetFieldNumber = 22,
-    kWeeklyBestRoundsPresetFieldNumber = 23,
-    kAdRerollUsedRunIdFieldNumber = 25,
-    kRouteChoiceMaskFieldNumber = 24,
+    kSigilIdsFieldNumber = 5,
+    kFloorFieldNumber = 1,
+    kTotalRoundsFieldNumber = 2,
+    kAchievedMsFieldNumber = 3,
+    kFormationIdFieldNumber = 4,
   };
-  // repeated uint32 active_sigil_ids = 6;
-  [[nodiscard]] int active_sigil_ids_size()
+  // repeated uint32 sigil_ids = 5;
+  [[nodiscard]] int sigil_ids_size()
       const;
   private:
-  int _internal_active_sigil_ids_size() const;
+  int _internal_sigil_ids_size() const;
 
   public:
-  void clear_active_sigil_ids() ;
-  [[nodiscard]] ::uint32_t active_sigil_ids(int index) const;
-  void set_active_sigil_ids(int index, ::uint32_t value);
-  void add_active_sigil_ids(::uint32_t value);
-  [[nodiscard]] const ::google::protobuf::RepeatedField<::uint32_t>& active_sigil_ids()
+  void clear_sigil_ids() ;
+  [[nodiscard]] ::uint32_t sigil_ids(int index) const;
+  void set_sigil_ids(int index, ::uint32_t value);
+  void add_sigil_ids(::uint32_t value);
+  [[nodiscard]] const ::google::protobuf::RepeatedField<::uint32_t>& sigil_ids()
       const;
-  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL mutable_active_sigil_ids();
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL mutable_sigil_ids();
 
   private:
-  const ::google::protobuf::RepeatedField<::uint32_t>& _internal_active_sigil_ids() const;
-  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_active_sigil_ids();
+  const ::google::protobuf::RepeatedField<::uint32_t>& _internal_sigil_ids() const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_sigil_ids();
 
   public:
-  // repeated uint32 pending_offer_sigil_ids = 7;
-  [[nodiscard]] int pending_offer_sigil_ids_size()
-      const;
-  private:
-  int _internal_pending_offer_sigil_ids_size() const;
-
-  public:
-  void clear_pending_offer_sigil_ids() ;
-  [[nodiscard]] ::uint32_t pending_offer_sigil_ids(int index) const;
-  void set_pending_offer_sigil_ids(int index, ::uint32_t value);
-  void add_pending_offer_sigil_ids(::uint32_t value);
-  [[nodiscard]] const ::google::protobuf::RepeatedField<::uint32_t>& pending_offer_sigil_ids()
-      const;
-  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL mutable_pending_offer_sigil_ids();
+  // uint32 floor = 1;
+  void clear_floor() ;
+  [[nodiscard]] ::uint32_t floor() const;
+  void set_floor(::uint32_t value);
 
   private:
-  const ::google::protobuf::RepeatedField<::uint32_t>& _internal_pending_offer_sigil_ids() const;
-  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_pending_offer_sigil_ids();
+  ::uint32_t _internal_floor() const;
+  void _internal_set_floor(::uint32_t value);
 
   public:
-  // uint32 week_key = 1;
-  void clear_week_key() ;
-  [[nodiscard]] ::uint32_t week_key() const;
-  void set_week_key(::uint32_t value);
+  // uint32 total_rounds = 2;
+  void clear_total_rounds() ;
+  [[nodiscard]] ::uint32_t total_rounds() const;
+  void set_total_rounds(::uint32_t value);
 
   private:
-  ::uint32_t _internal_week_key() const;
-  void _internal_set_week_key(::uint32_t value);
+  ::uint32_t _internal_total_rounds() const;
+  void _internal_set_total_rounds(::uint32_t value);
 
   public:
-  // uint32 current_floor = 4;
-  void clear_current_floor() ;
-  [[nodiscard]] ::uint32_t current_floor() const;
-  void set_current_floor(::uint32_t value);
+  // uint64 achieved_ms = 3;
+  void clear_achieved_ms() ;
+  [[nodiscard]] ::uint64_t achieved_ms() const;
+  void set_achieved_ms(::uint64_t value);
 
   private:
-  ::uint32_t _internal_current_floor() const;
-  void _internal_set_current_floor(::uint32_t value);
+  ::uint64_t _internal_achieved_ms() const;
+  void _internal_set_achieved_ms(::uint64_t value);
 
   public:
-  // uint64 run_id = 3;
-  void clear_run_id() ;
-  [[nodiscard]] ::uint64_t run_id() const;
-  void set_run_id(::uint64_t value);
+  // uint32 formation_id = 4;
+  void clear_formation_id() ;
+  [[nodiscard]] ::uint32_t formation_id() const;
+  void set_formation_id(::uint32_t value);
 
   private:
-  ::uint64_t _internal_run_id() const;
-  void _internal_set_run_id(::uint64_t value);
+  ::uint32_t _internal_formation_id() const;
+  void _internal_set_formation_id(::uint32_t value);
 
   public:
-  // uint32 run_total_rounds = 5;
-  void clear_run_total_rounds() ;
-  [[nodiscard]] ::uint32_t run_total_rounds() const;
-  void set_run_total_rounds(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_run_total_rounds() const;
-  void _internal_set_run_total_rounds(::uint32_t value);
-
-  public:
-  // uint32 weekly_cleared_mask = 8;
-  void clear_weekly_cleared_mask() ;
-  [[nodiscard]] ::uint32_t weekly_cleared_mask() const;
-  void set_weekly_cleared_mask(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_weekly_cleared_mask() const;
-  void _internal_set_weekly_cleared_mask(::uint32_t value);
-
-  public:
-  // bool run_active = 2;
-  void clear_run_active() ;
-  [[nodiscard]] bool run_active() const;
-  void set_run_active(bool value);
-
-  private:
-  bool _internal_run_active() const;
-  void _internal_set_run_active(bool value);
-
-  public:
-  // bool use_free_preset = 14;
-  void clear_use_free_preset() ;
-  [[nodiscard]] bool use_free_preset() const;
-  void set_use_free_preset(bool value);
-
-  private:
-  bool _internal_use_free_preset() const;
-  void _internal_set_use_free_preset(bool value);
-
-  public:
-  // uint32 weekly_best_floor = 9;
-  void clear_weekly_best_floor() ;
-  [[nodiscard]] ::uint32_t weekly_best_floor() const;
-  void set_weekly_best_floor(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_weekly_best_floor() const;
-  void _internal_set_weekly_best_floor(::uint32_t value);
-
-  public:
-  // uint64 revision = 11;
-  void clear_revision() ;
-  [[nodiscard]] ::uint64_t revision() const;
-  void set_revision(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_revision() const;
-  void _internal_set_revision(::uint64_t value);
-
-  public:
-  // uint32 weekly_best_rounds = 10;
-  void clear_weekly_best_rounds() ;
-  [[nodiscard]] ::uint32_t weekly_best_rounds() const;
-  void set_weekly_best_rounds(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_weekly_best_rounds() const;
-  void _internal_set_weekly_best_rounds(::uint32_t value);
-
-  public:
-  // uint32 run_week_key = 12;
-  void clear_run_week_key() ;
-  [[nodiscard]] ::uint32_t run_week_key() const;
-  void set_run_week_key(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_run_week_key() const;
-  void _internal_set_run_week_key(::uint32_t value);
-
-  public:
-  // uint32 realm_version = 13;
-  void clear_realm_version() ;
-  [[nodiscard]] ::uint32_t realm_version() const;
-  void set_realm_version(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_realm_version() const;
-  void _internal_set_realm_version(::uint32_t value);
-
-  public:
-  // uint32 character_preset_id = 15;
-  void clear_character_preset_id() ;
-  [[nodiscard]] ::uint32_t character_preset_id() const;
-  void set_character_preset_id(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_character_preset_id() const;
-  void _internal_set_character_preset_id(::uint32_t value);
-
-  public:
-  // uint32 pet_preset_id = 16;
-  void clear_pet_preset_id() ;
-  [[nodiscard]] ::uint32_t pet_preset_id() const;
-  void set_pet_preset_id(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_pet_preset_id() const;
-  void _internal_set_pet_preset_id(::uint32_t value);
-
-  public:
-  // uint32 current_node_kind = 17;
-  void clear_current_node_kind() ;
-  [[nodiscard]] ::uint32_t current_node_kind() const;
-  void set_current_node_kind(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_current_node_kind() const;
-  void _internal_set_current_node_kind(::uint32_t value);
-
-  public:
-  // uint32 pending_event_kind = 18;
-  void clear_pending_event_kind() ;
-  [[nodiscard]] ::uint32_t pending_event_kind() const;
-  void set_pending_event_kind(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_pending_event_kind() const;
-  void _internal_set_pending_event_kind(::uint32_t value);
-
-  public:
-  // uint32 event_reroll_count = 19;
-  void clear_event_reroll_count() ;
-  [[nodiscard]] ::uint32_t event_reroll_count() const;
-  void set_event_reroll_count(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_event_reroll_count() const;
-  void _internal_set_event_reroll_count(::uint32_t value);
-
-  public:
-  // uint32 best_rounds_self = 20;
-  void clear_best_rounds_self() ;
-  [[nodiscard]] ::uint32_t best_rounds_self() const;
-  void set_best_rounds_self(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_best_rounds_self() const;
-  void _internal_set_best_rounds_self(::uint32_t value);
-
-  public:
-  // uint32 best_rounds_preset = 21;
-  void clear_best_rounds_preset() ;
-  [[nodiscard]] ::uint32_t best_rounds_preset() const;
-  void set_best_rounds_preset(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_best_rounds_preset() const;
-  void _internal_set_best_rounds_preset(::uint32_t value);
-
-  public:
-  // uint32 weekly_best_floor_preset = 22;
-  void clear_weekly_best_floor_preset() ;
-  [[nodiscard]] ::uint32_t weekly_best_floor_preset() const;
-  void set_weekly_best_floor_preset(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_weekly_best_floor_preset() const;
-  void _internal_set_weekly_best_floor_preset(::uint32_t value);
-
-  public:
-  // uint32 weekly_best_rounds_preset = 23;
-  void clear_weekly_best_rounds_preset() ;
-  [[nodiscard]] ::uint32_t weekly_best_rounds_preset() const;
-  void set_weekly_best_rounds_preset(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_weekly_best_rounds_preset() const;
-  void _internal_set_weekly_best_rounds_preset(::uint32_t value);
-
-  public:
-  // uint64 ad_reroll_used_run_id = 25;
-  void clear_ad_reroll_used_run_id() ;
-  [[nodiscard]] ::uint64_t ad_reroll_used_run_id() const;
-  void set_ad_reroll_used_run_id(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_ad_reroll_used_run_id() const;
-  void _internal_set_ad_reroll_used_run_id(::uint64_t value);
-
-  public:
-  // uint32 route_choice_mask = 24;
-  void clear_route_choice_mask() ;
-  [[nodiscard]] ::uint32_t route_choice_mask() const;
-  void set_route_choice_mask(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_route_choice_mask() const;
-  void _internal_set_route_choice_mask(::uint32_t value);
-
-  public:
-  // @@protoc_insertion_point(class_scope:WuxingTowerCompState)
+  // @@protoc_insertion_point(class_scope:WuxingTowerWeeklyBest)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 25,
+      ::google::protobuf::internal::TcParseTable<3, 5,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -582,36 +360,15 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerCompState final : public
     inline explicit Impl_(
         ::google::protobuf::internal::InternalVisibility visibility,
         ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-        const WuxingTowerCompState& from_msg);
+        const WuxingTowerWeeklyBest& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::RepeatedField<::uint32_t> active_sigil_ids_;
-    ::google::protobuf::internal::CachedSize _active_sigil_ids_cached_byte_size_;
-    ::google::protobuf::RepeatedField<::uint32_t> pending_offer_sigil_ids_;
-    ::google::protobuf::internal::CachedSize _pending_offer_sigil_ids_cached_byte_size_;
-    ::uint32_t week_key_;
-    ::uint32_t current_floor_;
-    ::uint64_t run_id_;
-    ::uint32_t run_total_rounds_;
-    ::uint32_t weekly_cleared_mask_;
-    bool run_active_;
-    bool use_free_preset_;
-    ::uint32_t weekly_best_floor_;
-    ::uint64_t revision_;
-    ::uint32_t weekly_best_rounds_;
-    ::uint32_t run_week_key_;
-    ::uint32_t realm_version_;
-    ::uint32_t character_preset_id_;
-    ::uint32_t pet_preset_id_;
-    ::uint32_t current_node_kind_;
-    ::uint32_t pending_event_kind_;
-    ::uint32_t event_reroll_count_;
-    ::uint32_t best_rounds_self_;
-    ::uint32_t best_rounds_preset_;
-    ::uint32_t weekly_best_floor_preset_;
-    ::uint32_t weekly_best_rounds_preset_;
-    ::uint64_t ad_reroll_used_run_id_;
-    ::uint32_t route_choice_mask_;
+    ::google::protobuf::RepeatedField<::uint32_t> sigil_ids_;
+    ::google::protobuf::internal::CachedSize _sigil_ids_cached_byte_size_;
+    ::uint32_t floor_;
+    ::uint32_t total_rounds_;
+    ::uint64_t achieved_ms_;
+    ::uint32_t formation_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -675,7 +432,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SavedBattleBuildBookmark final : pu
   [[nodiscard]] static const SavedBattleBuildBookmark& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<SavedBattleBuildBookmark>(&SavedBattleBuildBookmark_globals_);
   }
-  static constexpr int kIndexInFileMessages = 2;
+  static constexpr int kIndexInFileMessages = 3;
   friend void swap(SavedBattleBuildBookmark& a, SavedBattleBuildBookmark& b) { a.Swap(&b); }
   inline void Swap(SavedBattleBuildBookmark* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -1335,6 +1092,517 @@ class PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerSeasonComp_RetroHonorProgressE
 };
 // -------------------------------------------------------------------
 
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerCompState final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:WuxingTowerCompState) */ {
+ public:
+  inline WuxingTowerCompState() : WuxingTowerCompState(nullptr) {}
+  ~WuxingTowerCompState() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(WuxingTowerCompState* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(WuxingTowerCompState));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr WuxingTowerCompState(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline WuxingTowerCompState(const WuxingTowerCompState& from) : WuxingTowerCompState(nullptr, from) {}
+  inline WuxingTowerCompState(WuxingTowerCompState&& from) noexcept : WuxingTowerCompState(nullptr, ::std::move(from)) {}
+  inline WuxingTowerCompState& operator=(const WuxingTowerCompState& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline WuxingTowerCompState& operator=(WuxingTowerCompState&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const WuxingTowerCompState& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<WuxingTowerCompState>(&WuxingTowerCompState_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 2;
+  friend void swap(WuxingTowerCompState& a, WuxingTowerCompState& b) { a.Swap(&b); }
+  inline void Swap(WuxingTowerCompState* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(WuxingTowerCompState* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] WuxingTowerCompState* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<WuxingTowerCompState>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const WuxingTowerCompState& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const WuxingTowerCompState& from) { WuxingTowerCompState::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(WuxingTowerCompState* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "WuxingTowerCompState"; }
+
+  explicit WuxingTowerCompState(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  WuxingTowerCompState(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const WuxingTowerCompState& from);
+  WuxingTowerCompState(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, WuxingTowerCompState&& from) noexcept
+      : WuxingTowerCompState(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kActiveSigilIdsFieldNumber = 6,
+    kPendingOfferSigilIdsFieldNumber = 7,
+    kWeeklyBestSelfFieldNumber = 27,
+    kWeeklyBestPresetFieldNumber = 28,
+    kWeekKeyFieldNumber = 1,
+    kCurrentFloorFieldNumber = 4,
+    kRunIdFieldNumber = 3,
+    kRunTotalRoundsFieldNumber = 5,
+    kWeeklyClearedMaskFieldNumber = 8,
+    kRunActiveFieldNumber = 2,
+    kUseFreePresetFieldNumber = 14,
+    kRunWeekKeyFieldNumber = 12,
+    kRevisionFieldNumber = 11,
+    kRealmVersionFieldNumber = 13,
+    kCharacterPresetIdFieldNumber = 15,
+    kPetPresetIdFieldNumber = 16,
+    kCurrentNodeKindFieldNumber = 17,
+    kPendingEventKindFieldNumber = 18,
+    kEventRerollCountFieldNumber = 19,
+    kBestRoundsSelfFieldNumber = 20,
+    kBestRoundsPresetFieldNumber = 21,
+    kAdRerollUsedRunIdFieldNumber = 25,
+    kRunSeedFieldNumber = 26,
+    kRouteChoiceMaskFieldNumber = 24,
+  };
+  // repeated uint32 active_sigil_ids = 6;
+  [[nodiscard]] int active_sigil_ids_size()
+      const;
+  private:
+  int _internal_active_sigil_ids_size() const;
+
+  public:
+  void clear_active_sigil_ids() ;
+  [[nodiscard]] ::uint32_t active_sigil_ids(int index) const;
+  void set_active_sigil_ids(int index, ::uint32_t value);
+  void add_active_sigil_ids(::uint32_t value);
+  [[nodiscard]] const ::google::protobuf::RepeatedField<::uint32_t>& active_sigil_ids()
+      const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL mutable_active_sigil_ids();
+
+  private:
+  const ::google::protobuf::RepeatedField<::uint32_t>& _internal_active_sigil_ids() const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_active_sigil_ids();
+
+  public:
+  // repeated uint32 pending_offer_sigil_ids = 7;
+  [[nodiscard]] int pending_offer_sigil_ids_size()
+      const;
+  private:
+  int _internal_pending_offer_sigil_ids_size() const;
+
+  public:
+  void clear_pending_offer_sigil_ids() ;
+  [[nodiscard]] ::uint32_t pending_offer_sigil_ids(int index) const;
+  void set_pending_offer_sigil_ids(int index, ::uint32_t value);
+  void add_pending_offer_sigil_ids(::uint32_t value);
+  [[nodiscard]] const ::google::protobuf::RepeatedField<::uint32_t>& pending_offer_sigil_ids()
+      const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL mutable_pending_offer_sigil_ids();
+
+  private:
+  const ::google::protobuf::RepeatedField<::uint32_t>& _internal_pending_offer_sigil_ids() const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_pending_offer_sigil_ids();
+
+  public:
+  // .WuxingTowerWeeklyBest weekly_best_self = 27;
+  [[nodiscard]] bool has_weekly_best_self()
+      const;
+  void clear_weekly_best_self() ;
+  [[nodiscard]] const ::WuxingTowerWeeklyBest& weekly_best_self() const;
+  [[nodiscard]] ::WuxingTowerWeeklyBest* PROTOBUF_NULLABLE release_weekly_best_self();
+  ::WuxingTowerWeeklyBest* PROTOBUF_NONNULL mutable_weekly_best_self();
+  void set_allocated_weekly_best_self(::WuxingTowerWeeklyBest* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_weekly_best_self(::WuxingTowerWeeklyBest* PROTOBUF_NULLABLE value);
+  ::WuxingTowerWeeklyBest* PROTOBUF_NULLABLE unsafe_arena_release_weekly_best_self();
+
+  private:
+  const ::WuxingTowerWeeklyBest& _internal_weekly_best_self() const;
+  ::WuxingTowerWeeklyBest* PROTOBUF_NONNULL _internal_mutable_weekly_best_self();
+
+  public:
+  // .WuxingTowerWeeklyBest weekly_best_preset = 28;
+  [[nodiscard]] bool has_weekly_best_preset()
+      const;
+  void clear_weekly_best_preset() ;
+  [[nodiscard]] const ::WuxingTowerWeeklyBest& weekly_best_preset() const;
+  [[nodiscard]] ::WuxingTowerWeeklyBest* PROTOBUF_NULLABLE release_weekly_best_preset();
+  ::WuxingTowerWeeklyBest* PROTOBUF_NONNULL mutable_weekly_best_preset();
+  void set_allocated_weekly_best_preset(::WuxingTowerWeeklyBest* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_weekly_best_preset(::WuxingTowerWeeklyBest* PROTOBUF_NULLABLE value);
+  ::WuxingTowerWeeklyBest* PROTOBUF_NULLABLE unsafe_arena_release_weekly_best_preset();
+
+  private:
+  const ::WuxingTowerWeeklyBest& _internal_weekly_best_preset() const;
+  ::WuxingTowerWeeklyBest* PROTOBUF_NONNULL _internal_mutable_weekly_best_preset();
+
+  public:
+  // uint32 week_key = 1;
+  void clear_week_key() ;
+  [[nodiscard]] ::uint32_t week_key() const;
+  void set_week_key(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_week_key() const;
+  void _internal_set_week_key(::uint32_t value);
+
+  public:
+  // uint32 current_floor = 4;
+  void clear_current_floor() ;
+  [[nodiscard]] ::uint32_t current_floor() const;
+  void set_current_floor(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_current_floor() const;
+  void _internal_set_current_floor(::uint32_t value);
+
+  public:
+  // uint64 run_id = 3;
+  void clear_run_id() ;
+  [[nodiscard]] ::uint64_t run_id() const;
+  void set_run_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_run_id() const;
+  void _internal_set_run_id(::uint64_t value);
+
+  public:
+  // uint32 run_total_rounds = 5;
+  void clear_run_total_rounds() ;
+  [[nodiscard]] ::uint32_t run_total_rounds() const;
+  void set_run_total_rounds(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_run_total_rounds() const;
+  void _internal_set_run_total_rounds(::uint32_t value);
+
+  public:
+  // uint32 weekly_cleared_mask = 8;
+  void clear_weekly_cleared_mask() ;
+  [[nodiscard]] ::uint32_t weekly_cleared_mask() const;
+  void set_weekly_cleared_mask(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_weekly_cleared_mask() const;
+  void _internal_set_weekly_cleared_mask(::uint32_t value);
+
+  public:
+  // bool run_active = 2;
+  void clear_run_active() ;
+  [[nodiscard]] bool run_active() const;
+  void set_run_active(bool value);
+
+  private:
+  bool _internal_run_active() const;
+  void _internal_set_run_active(bool value);
+
+  public:
+  // bool use_free_preset = 14;
+  void clear_use_free_preset() ;
+  [[nodiscard]] bool use_free_preset() const;
+  void set_use_free_preset(bool value);
+
+  private:
+  bool _internal_use_free_preset() const;
+  void _internal_set_use_free_preset(bool value);
+
+  public:
+  // uint32 run_week_key = 12;
+  void clear_run_week_key() ;
+  [[nodiscard]] ::uint32_t run_week_key() const;
+  void set_run_week_key(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_run_week_key() const;
+  void _internal_set_run_week_key(::uint32_t value);
+
+  public:
+  // uint64 revision = 11;
+  void clear_revision() ;
+  [[nodiscard]] ::uint64_t revision() const;
+  void set_revision(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_revision() const;
+  void _internal_set_revision(::uint64_t value);
+
+  public:
+  // uint32 realm_version = 13;
+  void clear_realm_version() ;
+  [[nodiscard]] ::uint32_t realm_version() const;
+  void set_realm_version(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_realm_version() const;
+  void _internal_set_realm_version(::uint32_t value);
+
+  public:
+  // uint32 character_preset_id = 15;
+  void clear_character_preset_id() ;
+  [[nodiscard]] ::uint32_t character_preset_id() const;
+  void set_character_preset_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_character_preset_id() const;
+  void _internal_set_character_preset_id(::uint32_t value);
+
+  public:
+  // uint32 pet_preset_id = 16;
+  void clear_pet_preset_id() ;
+  [[nodiscard]] ::uint32_t pet_preset_id() const;
+  void set_pet_preset_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_pet_preset_id() const;
+  void _internal_set_pet_preset_id(::uint32_t value);
+
+  public:
+  // uint32 current_node_kind = 17;
+  void clear_current_node_kind() ;
+  [[nodiscard]] ::uint32_t current_node_kind() const;
+  void set_current_node_kind(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_current_node_kind() const;
+  void _internal_set_current_node_kind(::uint32_t value);
+
+  public:
+  // uint32 pending_event_kind = 18;
+  void clear_pending_event_kind() ;
+  [[nodiscard]] ::uint32_t pending_event_kind() const;
+  void set_pending_event_kind(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_pending_event_kind() const;
+  void _internal_set_pending_event_kind(::uint32_t value);
+
+  public:
+  // uint32 event_reroll_count = 19;
+  void clear_event_reroll_count() ;
+  [[nodiscard]] ::uint32_t event_reroll_count() const;
+  void set_event_reroll_count(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_event_reroll_count() const;
+  void _internal_set_event_reroll_count(::uint32_t value);
+
+  public:
+  // uint32 best_rounds_self = 20;
+  void clear_best_rounds_self() ;
+  [[nodiscard]] ::uint32_t best_rounds_self() const;
+  void set_best_rounds_self(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_best_rounds_self() const;
+  void _internal_set_best_rounds_self(::uint32_t value);
+
+  public:
+  // uint32 best_rounds_preset = 21;
+  void clear_best_rounds_preset() ;
+  [[nodiscard]] ::uint32_t best_rounds_preset() const;
+  void set_best_rounds_preset(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_best_rounds_preset() const;
+  void _internal_set_best_rounds_preset(::uint32_t value);
+
+  public:
+  // uint64 ad_reroll_used_run_id = 25;
+  void clear_ad_reroll_used_run_id() ;
+  [[nodiscard]] ::uint64_t ad_reroll_used_run_id() const;
+  void set_ad_reroll_used_run_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_ad_reroll_used_run_id() const;
+  void _internal_set_ad_reroll_used_run_id(::uint64_t value);
+
+  public:
+  // uint64 run_seed = 26;
+  void clear_run_seed() ;
+  [[nodiscard]] ::uint64_t run_seed() const;
+  void set_run_seed(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_run_seed() const;
+  void _internal_set_run_seed(::uint64_t value);
+
+  public:
+  // uint32 route_choice_mask = 24;
+  void clear_route_choice_mask() ;
+  [[nodiscard]] ::uint32_t route_choice_mask() const;
+  void set_route_choice_mask(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_route_choice_mask() const;
+  void _internal_set_route_choice_mask(::uint32_t value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:WuxingTowerCompState)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<5, 24,
+                          2, 0,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const WuxingTowerCompState& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::RepeatedField<::uint32_t> active_sigil_ids_;
+    ::google::protobuf::internal::CachedSize _active_sigil_ids_cached_byte_size_;
+    ::google::protobuf::RepeatedField<::uint32_t> pending_offer_sigil_ids_;
+    ::google::protobuf::internal::CachedSize _pending_offer_sigil_ids_cached_byte_size_;
+    ::WuxingTowerWeeklyBest* PROTOBUF_NULLABLE weekly_best_self_;
+    ::WuxingTowerWeeklyBest* PROTOBUF_NULLABLE weekly_best_preset_;
+    ::uint32_t week_key_;
+    ::uint32_t current_floor_;
+    ::uint64_t run_id_;
+    ::uint32_t run_total_rounds_;
+    ::uint32_t weekly_cleared_mask_;
+    bool run_active_;
+    bool use_free_preset_;
+    ::uint32_t run_week_key_;
+    ::uint64_t revision_;
+    ::uint32_t realm_version_;
+    ::uint32_t character_preset_id_;
+    ::uint32_t pet_preset_id_;
+    ::uint32_t current_node_kind_;
+    ::uint32_t pending_event_kind_;
+    ::uint32_t event_reroll_count_;
+    ::uint32_t best_rounds_self_;
+    ::uint32_t best_rounds_preset_;
+    ::uint64_t ad_reroll_used_run_id_;
+    ::uint64_t run_seed_;
+    ::uint32_t route_choice_mask_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fcommon_2fcomponent_2fplayer_5fseason_5fcomp_2eproto;
+};
+// -------------------------------------------------------------------
+
 class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerSeasonComp final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:PlayerSeasonComp) */ {
  public:
@@ -1391,7 +1659,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerSeasonComp final : public ::g
   [[nodiscard]] static const PlayerSeasonComp& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<PlayerSeasonComp>(&PlayerSeasonComp_globals_);
   }
-  static constexpr int kIndexInFileMessages = 4;
+  static constexpr int kIndexInFileMessages = 5;
   friend void swap(PlayerSeasonComp& a, PlayerSeasonComp& b) { a.Swap(&b); }
   inline void Swap(PlayerSeasonComp* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -1850,13 +2118,164 @@ inline void PlayerSeasonSealRecord::_internal_set_last_term(::uint32_t value) {
 
 // -------------------------------------------------------------------
 
+// WuxingTowerWeeklyBest
+
+// uint32 floor = 1;
+inline void WuxingTowerWeeklyBest::clear_floor() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.floor_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline ::uint32_t WuxingTowerWeeklyBest::floor() const {
+  // @@protoc_insertion_point(field_get:WuxingTowerWeeklyBest.floor)
+  return _internal_floor();
+}
+inline void WuxingTowerWeeklyBest::set_floor(::uint32_t value) {
+  _internal_set_floor(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_set:WuxingTowerWeeklyBest.floor)
+}
+inline ::uint32_t WuxingTowerWeeklyBest::_internal_floor() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.floor_;
+}
+inline void WuxingTowerWeeklyBest::_internal_set_floor(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.floor_ = value;
+}
+
+// uint32 total_rounds = 2;
+inline void WuxingTowerWeeklyBest::clear_total_rounds() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.total_rounds_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline ::uint32_t WuxingTowerWeeklyBest::total_rounds() const {
+  // @@protoc_insertion_point(field_get:WuxingTowerWeeklyBest.total_rounds)
+  return _internal_total_rounds();
+}
+inline void WuxingTowerWeeklyBest::set_total_rounds(::uint32_t value) {
+  _internal_set_total_rounds(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  // @@protoc_insertion_point(field_set:WuxingTowerWeeklyBest.total_rounds)
+}
+inline ::uint32_t WuxingTowerWeeklyBest::_internal_total_rounds() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.total_rounds_;
+}
+inline void WuxingTowerWeeklyBest::_internal_set_total_rounds(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.total_rounds_ = value;
+}
+
+// uint64 achieved_ms = 3;
+inline void WuxingTowerWeeklyBest::clear_achieved_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.achieved_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline ::uint64_t WuxingTowerWeeklyBest::achieved_ms() const {
+  // @@protoc_insertion_point(field_get:WuxingTowerWeeklyBest.achieved_ms)
+  return _internal_achieved_ms();
+}
+inline void WuxingTowerWeeklyBest::set_achieved_ms(::uint64_t value) {
+  _internal_set_achieved_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  // @@protoc_insertion_point(field_set:WuxingTowerWeeklyBest.achieved_ms)
+}
+inline ::uint64_t WuxingTowerWeeklyBest::_internal_achieved_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.achieved_ms_;
+}
+inline void WuxingTowerWeeklyBest::_internal_set_achieved_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.achieved_ms_ = value;
+}
+
+// uint32 formation_id = 4;
+inline void WuxingTowerWeeklyBest::clear_formation_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.formation_id_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline ::uint32_t WuxingTowerWeeklyBest::formation_id() const {
+  // @@protoc_insertion_point(field_get:WuxingTowerWeeklyBest.formation_id)
+  return _internal_formation_id();
+}
+inline void WuxingTowerWeeklyBest::set_formation_id(::uint32_t value) {
+  _internal_set_formation_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  // @@protoc_insertion_point(field_set:WuxingTowerWeeklyBest.formation_id)
+}
+inline ::uint32_t WuxingTowerWeeklyBest::_internal_formation_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.formation_id_;
+}
+inline void WuxingTowerWeeklyBest::_internal_set_formation_id(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.formation_id_ = value;
+}
+
+// repeated uint32 sigil_ids = 5;
+inline int WuxingTowerWeeklyBest::_internal_sigil_ids_size() const {
+  return _internal_sigil_ids().size();
+}
+inline int WuxingTowerWeeklyBest::sigil_ids_size() const {
+  return _internal_sigil_ids_size();
+}
+inline void WuxingTowerWeeklyBest::clear_sigil_ids() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.sigil_ids_.Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline ::uint32_t WuxingTowerWeeklyBest::sigil_ids(int index) const {
+  // @@protoc_insertion_point(field_get:WuxingTowerWeeklyBest.sigil_ids)
+  return _internal_sigil_ids().Get(index);
+}
+inline void WuxingTowerWeeklyBest::set_sigil_ids(int index, ::uint32_t value) {
+  _internal_mutable_sigil_ids()->Set(index, value);
+  // @@protoc_insertion_point(field_set:WuxingTowerWeeklyBest.sigil_ids)
+}
+inline void WuxingTowerWeeklyBest::add_sigil_ids(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _internal_mutable_sigil_ids()
+      ->InternalAddWithArena<const ::google::protobuf::MessageLite*>(
+          internal_visibility(), this, value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  // @@protoc_insertion_point(field_add:WuxingTowerWeeklyBest.sigil_ids)
+}
+inline const ::google::protobuf::RepeatedField<::uint32_t>& WuxingTowerWeeklyBest::sigil_ids() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:WuxingTowerWeeklyBest.sigil_ids)
+  return _internal_sigil_ids();
+}
+inline ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL WuxingTowerWeeklyBest::mutable_sigil_ids()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  // @@protoc_insertion_point(field_mutable_list:WuxingTowerWeeklyBest.sigil_ids)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_sigil_ids();
+}
+inline const ::google::protobuf::RepeatedField<::uint32_t>&
+WuxingTowerWeeklyBest::_internal_sigil_ids() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.sigil_ids_;
+}
+inline ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL
+WuxingTowerWeeklyBest::_internal_mutable_sigil_ids() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.sigil_ids_;
+}
+
+// -------------------------------------------------------------------
+
 // WuxingTowerCompState
 
 // uint32 week_key = 1;
 inline void WuxingTowerCompState::clear_week_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.week_key_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t WuxingTowerCompState::week_key() const {
   // @@protoc_insertion_point(field_get:WuxingTowerCompState.week_key)
@@ -1864,7 +2283,7 @@ inline ::uint32_t WuxingTowerCompState::week_key() const {
 }
 inline void WuxingTowerCompState::set_week_key(::uint32_t value) {
   _internal_set_week_key(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:WuxingTowerCompState.week_key)
 }
 inline ::uint32_t WuxingTowerCompState::_internal_week_key() const {
@@ -1880,7 +2299,7 @@ inline void WuxingTowerCompState::_internal_set_week_key(::uint32_t value) {
 inline void WuxingTowerCompState::clear_run_active() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.run_active_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline bool WuxingTowerCompState::run_active() const {
   // @@protoc_insertion_point(field_get:WuxingTowerCompState.run_active)
@@ -1888,7 +2307,7 @@ inline bool WuxingTowerCompState::run_active() const {
 }
 inline void WuxingTowerCompState::set_run_active(bool value) {
   _internal_set_run_active(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:WuxingTowerCompState.run_active)
 }
 inline bool WuxingTowerCompState::_internal_run_active() const {
@@ -1904,7 +2323,7 @@ inline void WuxingTowerCompState::_internal_set_run_active(bool value) {
 inline void WuxingTowerCompState::clear_run_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.run_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint64_t WuxingTowerCompState::run_id() const {
   // @@protoc_insertion_point(field_get:WuxingTowerCompState.run_id)
@@ -1912,7 +2331,7 @@ inline ::uint64_t WuxingTowerCompState::run_id() const {
 }
 inline void WuxingTowerCompState::set_run_id(::uint64_t value) {
   _internal_set_run_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:WuxingTowerCompState.run_id)
 }
 inline ::uint64_t WuxingTowerCompState::_internal_run_id() const {
@@ -1928,7 +2347,7 @@ inline void WuxingTowerCompState::_internal_set_run_id(::uint64_t value) {
 inline void WuxingTowerCompState::clear_current_floor() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.current_floor_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t WuxingTowerCompState::current_floor() const {
   // @@protoc_insertion_point(field_get:WuxingTowerCompState.current_floor)
@@ -1936,7 +2355,7 @@ inline ::uint32_t WuxingTowerCompState::current_floor() const {
 }
 inline void WuxingTowerCompState::set_current_floor(::uint32_t value) {
   _internal_set_current_floor(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:WuxingTowerCompState.current_floor)
 }
 inline ::uint32_t WuxingTowerCompState::_internal_current_floor() const {
@@ -1952,7 +2371,7 @@ inline void WuxingTowerCompState::_internal_set_current_floor(::uint32_t value) 
 inline void WuxingTowerCompState::clear_run_total_rounds() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.run_total_rounds_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t WuxingTowerCompState::run_total_rounds() const {
   // @@protoc_insertion_point(field_get:WuxingTowerCompState.run_total_rounds)
@@ -1960,7 +2379,7 @@ inline ::uint32_t WuxingTowerCompState::run_total_rounds() const {
 }
 inline void WuxingTowerCompState::set_run_total_rounds(::uint32_t value) {
   _internal_set_run_total_rounds(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:WuxingTowerCompState.run_total_rounds)
 }
 inline ::uint32_t WuxingTowerCompState::_internal_run_total_rounds() const {
@@ -2078,7 +2497,7 @@ WuxingTowerCompState::_internal_mutable_pending_offer_sigil_ids() {
 inline void WuxingTowerCompState::clear_weekly_cleared_mask() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.weekly_cleared_mask_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t WuxingTowerCompState::weekly_cleared_mask() const {
   // @@protoc_insertion_point(field_get:WuxingTowerCompState.weekly_cleared_mask)
@@ -2086,7 +2505,7 @@ inline ::uint32_t WuxingTowerCompState::weekly_cleared_mask() const {
 }
 inline void WuxingTowerCompState::set_weekly_cleared_mask(::uint32_t value) {
   _internal_set_weekly_cleared_mask(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:WuxingTowerCompState.weekly_cleared_mask)
 }
 inline ::uint32_t WuxingTowerCompState::_internal_weekly_cleared_mask() const {
@@ -2098,59 +2517,11 @@ inline void WuxingTowerCompState::_internal_set_weekly_cleared_mask(::uint32_t v
   _impl_.weekly_cleared_mask_ = value;
 }
 
-// uint32 weekly_best_floor = 9;
-inline void WuxingTowerCompState::clear_weekly_best_floor() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.weekly_best_floor_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
-}
-inline ::uint32_t WuxingTowerCompState::weekly_best_floor() const {
-  // @@protoc_insertion_point(field_get:WuxingTowerCompState.weekly_best_floor)
-  return _internal_weekly_best_floor();
-}
-inline void WuxingTowerCompState::set_weekly_best_floor(::uint32_t value) {
-  _internal_set_weekly_best_floor(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
-  // @@protoc_insertion_point(field_set:WuxingTowerCompState.weekly_best_floor)
-}
-inline ::uint32_t WuxingTowerCompState::_internal_weekly_best_floor() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.weekly_best_floor_;
-}
-inline void WuxingTowerCompState::_internal_set_weekly_best_floor(::uint32_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.weekly_best_floor_ = value;
-}
-
-// uint32 weekly_best_rounds = 10;
-inline void WuxingTowerCompState::clear_weekly_best_rounds() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.weekly_best_rounds_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
-}
-inline ::uint32_t WuxingTowerCompState::weekly_best_rounds() const {
-  // @@protoc_insertion_point(field_get:WuxingTowerCompState.weekly_best_rounds)
-  return _internal_weekly_best_rounds();
-}
-inline void WuxingTowerCompState::set_weekly_best_rounds(::uint32_t value) {
-  _internal_set_weekly_best_rounds(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
-  // @@protoc_insertion_point(field_set:WuxingTowerCompState.weekly_best_rounds)
-}
-inline ::uint32_t WuxingTowerCompState::_internal_weekly_best_rounds() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.weekly_best_rounds_;
-}
-inline void WuxingTowerCompState::_internal_set_weekly_best_rounds(::uint32_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.weekly_best_rounds_ = value;
-}
-
 // uint64 revision = 11;
 inline void WuxingTowerCompState::clear_revision() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.revision_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint64_t WuxingTowerCompState::revision() const {
   // @@protoc_insertion_point(field_get:WuxingTowerCompState.revision)
@@ -2158,7 +2529,7 @@ inline ::uint64_t WuxingTowerCompState::revision() const {
 }
 inline void WuxingTowerCompState::set_revision(::uint64_t value) {
   _internal_set_revision(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:WuxingTowerCompState.revision)
 }
 inline ::uint64_t WuxingTowerCompState::_internal_revision() const {
@@ -2174,7 +2545,7 @@ inline void WuxingTowerCompState::_internal_set_revision(::uint64_t value) {
 inline void WuxingTowerCompState::clear_run_week_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.run_week_key_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint32_t WuxingTowerCompState::run_week_key() const {
   // @@protoc_insertion_point(field_get:WuxingTowerCompState.run_week_key)
@@ -2182,7 +2553,7 @@ inline ::uint32_t WuxingTowerCompState::run_week_key() const {
 }
 inline void WuxingTowerCompState::set_run_week_key(::uint32_t value) {
   _internal_set_run_week_key(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:WuxingTowerCompState.run_week_key)
 }
 inline ::uint32_t WuxingTowerCompState::_internal_run_week_key() const {
@@ -2222,7 +2593,7 @@ inline void WuxingTowerCompState::_internal_set_realm_version(::uint32_t value) 
 inline void WuxingTowerCompState::clear_use_free_preset() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.use_free_preset_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline bool WuxingTowerCompState::use_free_preset() const {
   // @@protoc_insertion_point(field_get:WuxingTowerCompState.use_free_preset)
@@ -2230,7 +2601,7 @@ inline bool WuxingTowerCompState::use_free_preset() const {
 }
 inline void WuxingTowerCompState::set_use_free_preset(bool value) {
   _internal_set_use_free_preset(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:WuxingTowerCompState.use_free_preset)
 }
 inline bool WuxingTowerCompState::_internal_use_free_preset() const {
@@ -2410,59 +2781,11 @@ inline void WuxingTowerCompState::_internal_set_best_rounds_preset(::uint32_t va
   _impl_.best_rounds_preset_ = value;
 }
 
-// uint32 weekly_best_floor_preset = 22;
-inline void WuxingTowerCompState::clear_weekly_best_floor_preset() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.weekly_best_floor_preset_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
-}
-inline ::uint32_t WuxingTowerCompState::weekly_best_floor_preset() const {
-  // @@protoc_insertion_point(field_get:WuxingTowerCompState.weekly_best_floor_preset)
-  return _internal_weekly_best_floor_preset();
-}
-inline void WuxingTowerCompState::set_weekly_best_floor_preset(::uint32_t value) {
-  _internal_set_weekly_best_floor_preset(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
-  // @@protoc_insertion_point(field_set:WuxingTowerCompState.weekly_best_floor_preset)
-}
-inline ::uint32_t WuxingTowerCompState::_internal_weekly_best_floor_preset() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.weekly_best_floor_preset_;
-}
-inline void WuxingTowerCompState::_internal_set_weekly_best_floor_preset(::uint32_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.weekly_best_floor_preset_ = value;
-}
-
-// uint32 weekly_best_rounds_preset = 23;
-inline void WuxingTowerCompState::clear_weekly_best_rounds_preset() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.weekly_best_rounds_preset_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
-}
-inline ::uint32_t WuxingTowerCompState::weekly_best_rounds_preset() const {
-  // @@protoc_insertion_point(field_get:WuxingTowerCompState.weekly_best_rounds_preset)
-  return _internal_weekly_best_rounds_preset();
-}
-inline void WuxingTowerCompState::set_weekly_best_rounds_preset(::uint32_t value) {
-  _internal_set_weekly_best_rounds_preset(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
-  // @@protoc_insertion_point(field_set:WuxingTowerCompState.weekly_best_rounds_preset)
-}
-inline ::uint32_t WuxingTowerCompState::_internal_weekly_best_rounds_preset() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.weekly_best_rounds_preset_;
-}
-inline void WuxingTowerCompState::_internal_set_weekly_best_rounds_preset(::uint32_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.weekly_best_rounds_preset_ = value;
-}
-
 // uint32 route_choice_mask = 24;
 inline void WuxingTowerCompState::clear_route_choice_mask() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.route_choice_mask_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
 }
 inline ::uint32_t WuxingTowerCompState::route_choice_mask() const {
   // @@protoc_insertion_point(field_get:WuxingTowerCompState.route_choice_mask)
@@ -2470,7 +2793,7 @@ inline ::uint32_t WuxingTowerCompState::route_choice_mask() const {
 }
 inline void WuxingTowerCompState::set_route_choice_mask(::uint32_t value) {
   _internal_set_route_choice_mask(value);
-  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
   // @@protoc_insertion_point(field_set:WuxingTowerCompState.route_choice_mask)
 }
 inline ::uint32_t WuxingTowerCompState::_internal_route_choice_mask() const {
@@ -2486,7 +2809,7 @@ inline void WuxingTowerCompState::_internal_set_route_choice_mask(::uint32_t val
 inline void WuxingTowerCompState::clear_ad_reroll_used_run_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ad_reroll_used_run_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
 }
 inline ::uint64_t WuxingTowerCompState::ad_reroll_used_run_id() const {
   // @@protoc_insertion_point(field_get:WuxingTowerCompState.ad_reroll_used_run_id)
@@ -2494,7 +2817,7 @@ inline ::uint64_t WuxingTowerCompState::ad_reroll_used_run_id() const {
 }
 inline void WuxingTowerCompState::set_ad_reroll_used_run_id(::uint64_t value) {
   _internal_set_ad_reroll_used_run_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
   // @@protoc_insertion_point(field_set:WuxingTowerCompState.ad_reroll_used_run_id)
 }
 inline ::uint64_t WuxingTowerCompState::_internal_ad_reroll_used_run_id() const {
@@ -2504,6 +2827,226 @@ inline ::uint64_t WuxingTowerCompState::_internal_ad_reroll_used_run_id() const 
 inline void WuxingTowerCompState::_internal_set_ad_reroll_used_run_id(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ad_reroll_used_run_id_ = value;
+}
+
+// uint64 run_seed = 26;
+inline void WuxingTowerCompState::clear_run_seed() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.run_seed_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
+}
+inline ::uint64_t WuxingTowerCompState::run_seed() const {
+  // @@protoc_insertion_point(field_get:WuxingTowerCompState.run_seed)
+  return _internal_run_seed();
+}
+inline void WuxingTowerCompState::set_run_seed(::uint64_t value) {
+  _internal_set_run_seed(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
+  // @@protoc_insertion_point(field_set:WuxingTowerCompState.run_seed)
+}
+inline ::uint64_t WuxingTowerCompState::_internal_run_seed() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.run_seed_;
+}
+inline void WuxingTowerCompState::_internal_set_run_seed(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.run_seed_ = value;
+}
+
+// .WuxingTowerWeeklyBest weekly_best_self = 27;
+inline bool WuxingTowerCompState::has_weekly_best_self() const {
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000004U);
+  PROTOBUF_ASSUME(!value || _impl_.weekly_best_self_ != nullptr);
+  return value;
+}
+inline void WuxingTowerCompState::clear_weekly_best_self() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.weekly_best_self_ != nullptr) _impl_.weekly_best_self_->Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline const ::WuxingTowerWeeklyBest& WuxingTowerCompState::_internal_weekly_best_self() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::WuxingTowerWeeklyBest* p = _impl_.weekly_best_self_;
+  return p != nullptr ? *p : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::WuxingTowerWeeklyBest>(&::WuxingTowerWeeklyBest_globals_);
+}
+inline const ::WuxingTowerWeeklyBest& WuxingTowerCompState::weekly_best_self() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:WuxingTowerCompState.weekly_best_self)
+  return _internal_weekly_best_self();
+}
+inline void WuxingTowerCompState::unsafe_arena_set_allocated_weekly_best_self(
+    ::WuxingTowerWeeklyBest* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.weekly_best_self_);
+  }
+  _impl_.weekly_best_self_ = reinterpret_cast<::WuxingTowerWeeklyBest*>(value);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:WuxingTowerCompState.weekly_best_self)
+}
+inline ::WuxingTowerWeeklyBest* PROTOBUF_NULLABLE WuxingTowerCompState::release_weekly_best_self() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ::WuxingTowerWeeklyBest* released = _impl_.weekly_best_self_;
+  _impl_.weekly_best_self_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::WuxingTowerWeeklyBest* PROTOBUF_NULLABLE WuxingTowerCompState::unsafe_arena_release_weekly_best_self() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:WuxingTowerCompState.weekly_best_self)
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ::WuxingTowerWeeklyBest* temp = _impl_.weekly_best_self_;
+  _impl_.weekly_best_self_ = nullptr;
+  return temp;
+}
+inline ::WuxingTowerWeeklyBest* PROTOBUF_NONNULL WuxingTowerCompState::_internal_mutable_weekly_best_self() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.weekly_best_self_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::WuxingTowerWeeklyBest>(GetArena());
+    _impl_.weekly_best_self_ = reinterpret_cast<::WuxingTowerWeeklyBest*>(p);
+  }
+  return _impl_.weekly_best_self_;
+}
+inline ::WuxingTowerWeeklyBest* PROTOBUF_NONNULL WuxingTowerCompState::mutable_weekly_best_self()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ::WuxingTowerWeeklyBest* _msg = _internal_mutable_weekly_best_self();
+  // @@protoc_insertion_point(field_mutable:WuxingTowerCompState.weekly_best_self)
+  return _msg;
+}
+inline void WuxingTowerCompState::set_allocated_weekly_best_self(::WuxingTowerWeeklyBest* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.weekly_best_self_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = value->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  }
+
+  _impl_.weekly_best_self_ = reinterpret_cast<::WuxingTowerWeeklyBest*>(value);
+  // @@protoc_insertion_point(field_set_allocated:WuxingTowerCompState.weekly_best_self)
+}
+
+// .WuxingTowerWeeklyBest weekly_best_preset = 28;
+inline bool WuxingTowerCompState::has_weekly_best_preset() const {
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000008U);
+  PROTOBUF_ASSUME(!value || _impl_.weekly_best_preset_ != nullptr);
+  return value;
+}
+inline void WuxingTowerCompState::clear_weekly_best_preset() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.weekly_best_preset_ != nullptr) _impl_.weekly_best_preset_->Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline const ::WuxingTowerWeeklyBest& WuxingTowerCompState::_internal_weekly_best_preset() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::WuxingTowerWeeklyBest* p = _impl_.weekly_best_preset_;
+  return p != nullptr ? *p : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::WuxingTowerWeeklyBest>(&::WuxingTowerWeeklyBest_globals_);
+}
+inline const ::WuxingTowerWeeklyBest& WuxingTowerCompState::weekly_best_preset() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:WuxingTowerCompState.weekly_best_preset)
+  return _internal_weekly_best_preset();
+}
+inline void WuxingTowerCompState::unsafe_arena_set_allocated_weekly_best_preset(
+    ::WuxingTowerWeeklyBest* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.weekly_best_preset_);
+  }
+  _impl_.weekly_best_preset_ = reinterpret_cast<::WuxingTowerWeeklyBest*>(value);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:WuxingTowerCompState.weekly_best_preset)
+}
+inline ::WuxingTowerWeeklyBest* PROTOBUF_NULLABLE WuxingTowerCompState::release_weekly_best_preset() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ::WuxingTowerWeeklyBest* released = _impl_.weekly_best_preset_;
+  _impl_.weekly_best_preset_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::WuxingTowerWeeklyBest* PROTOBUF_NULLABLE WuxingTowerCompState::unsafe_arena_release_weekly_best_preset() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:WuxingTowerCompState.weekly_best_preset)
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ::WuxingTowerWeeklyBest* temp = _impl_.weekly_best_preset_;
+  _impl_.weekly_best_preset_ = nullptr;
+  return temp;
+}
+inline ::WuxingTowerWeeklyBest* PROTOBUF_NONNULL WuxingTowerCompState::_internal_mutable_weekly_best_preset() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.weekly_best_preset_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::WuxingTowerWeeklyBest>(GetArena());
+    _impl_.weekly_best_preset_ = reinterpret_cast<::WuxingTowerWeeklyBest*>(p);
+  }
+  return _impl_.weekly_best_preset_;
+}
+inline ::WuxingTowerWeeklyBest* PROTOBUF_NONNULL WuxingTowerCompState::mutable_weekly_best_preset()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ::WuxingTowerWeeklyBest* _msg = _internal_mutable_weekly_best_preset();
+  // @@protoc_insertion_point(field_mutable:WuxingTowerCompState.weekly_best_preset)
+  return _msg;
+}
+inline void WuxingTowerCompState::set_allocated_weekly_best_preset(::WuxingTowerWeeklyBest* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.weekly_best_preset_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = value->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  }
+
+  _impl_.weekly_best_preset_ = reinterpret_cast<::WuxingTowerWeeklyBest*>(value);
+  // @@protoc_insertion_point(field_set_allocated:WuxingTowerCompState.weekly_best_preset)
 }
 
 // -------------------------------------------------------------------

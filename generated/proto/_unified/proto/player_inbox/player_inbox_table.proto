@@ -54,7 +54,9 @@ message player_inbox_item_row {
   option(OptionTableName) = "player_inbox_item";
   option(OptionPrimaryKey) = "shard,player_id,domain,seq";
   option(OptionUniqueKey) = "shard,player_id,producer_kind,request_id";  // 全表唯一的 UNIQUE = 幂等键(IB-2)
-  option(OptionIndex) = "shard,state,updated_ms;shard,player_id,state";    // 对账的终结窗口(RecentlyFinalized)；角色首锁内挂起域查询
+  // 索引 0:终态载荷置空与扫描型 gauge 按分片取行;索引 1:Fetch 按 seq 取某个域还没终结的条目,也供角色的挂起核验。
+  // domain,seq 要写全:终态行永久留着、一直增长,少了它们取还没终结的条目就得翻完这名玩家的全部历史。
+  option(OptionIndex) = "shard,state,updated_ms;shard,player_id,state,domain,seq";
 
   uint32 shard = 1;
   uint64 player_id = 2;

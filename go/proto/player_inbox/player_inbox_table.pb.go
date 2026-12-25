@@ -948,7 +948,7 @@ const file_proto_player_inbox_player_inbox_table_proto_rawDesc = "" +
 	"\n" +
 	"created_ms\x18\b \x01(\x04R\tcreatedMs\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\t \x01(\x04R\tupdatedMs:K\x8a\x92\xf4\x01\x13player_inbox_stream\x92\x92\xf4\x01\x16shard,player_id,domainڒ\xf4\x01\x13shard,notify_due_ms\"\xd8\a\n" +
+	"updated_ms\x18\t \x01(\x04R\tupdatedMs:K\x8a\x92\xf4\x01\x13player_inbox_stream\x92\x92\xf4\x01\x16shard,player_id,domainڒ\xf4\x01\x13shard,notify_due_ms\"\xe3\a\n" +
 	"\x15player_inbox_item_row\x12\x14\n" +
 	"\x05shard\x18\x01 \x01(\rR\x05shard\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x16\n" +
@@ -980,7 +980,7 @@ const file_proto_player_inbox_player_inbox_table_proto_rawDesc = "" +
 	"\roperator_name\x18\x16 \x01(\tR\foperatorName\x12\x12\n" +
 	"\x04note\x18\x17 \x01(\tR\x04note\x12#\n" +
 	"\rowner_account\x18\x18 \x01(\tR\fownerAccount\x12%\n" +
-	"\x0eowner_revision\x18\x19 \x01(\x04R\rownerRevision:\x93\x01\x8a\x92\xf4\x01\x11player_inbox_item\x92\x92\xf4\x01\x1ashard,player_id,domain,seqڒ\xf4\x01,shard,state,updated_ms;shard,player_id,state\xe2\x92\xf4\x01(shard,player_id,producer_kind,request_id\"\xc7\x03\n" +
+	"\x0eowner_revision\x18\x19 \x01(\x04R\rownerRevision:\x9e\x01\x8a\x92\xf4\x01\x11player_inbox_item\x92\x92\xf4\x01\x1ashard,player_id,domain,seqڒ\xf4\x017shard,state,updated_ms;shard,player_id,state,domain,seq\xe2\x92\xf4\x01(shard,player_id,producer_kind,request_id\"\xc7\x03\n" +
 	"\x1cplayer_inbox_gift_refund_row\x12\x14\n" +
 	"\x05shard\x18\x01 \x01(\rR\x05shard\x12(\n" +
 	"\x10sender_player_id\x18\x02 \x01(\x04R\x0esenderPlayerId\x12\x17\n" +

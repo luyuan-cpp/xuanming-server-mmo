@@ -812,7 +812,7 @@ func clientRequestMismatch(hit data.ClientRequestHit, kind pb.GuildAssetOpKind, 
 
 // ── 捐献(05 §5.25)────────────────────────────────────────────
 
-// DonateToGuild:发起一笔捐献。流程:幂等键查首次结果 → 前置 → 配表与缓存预判 → 发号 → 预留事务(建 PENDING 行、占今日次数、
+// DonateToGuild:发起一笔捐献。流程:幂等键查首次结果 → 前置 → 配表与缓存预判 → 发号 → 预留事务(建 PENDING 行、占本周次数、
 // 写去重记录)→ 同步投递一次 → 回读状态装配视图(幂等包装见 withClientRequest)。
 func (l *GuildLogic) DonateToGuild(ctx context.Context, req *pb.DonateToGuildRequest) (*pb.DonateToGuildResponse, error) {
 	resp, result, err := l.donateToGuild(ctx, req)
@@ -911,7 +911,7 @@ func (l *GuildLogic) donateOnce(ctx context.Context, eco *EconomyDeps, req *pb.D
 		MinGuildLevel:    row.GetMinGuildLevel(),
 		ContributionGain: row.GetContributionGain(),
 		FundsGain:        row.GetFundsGain(),
-		DailyLimit:       row.GetDailyLimit(),
+		WeeklyLimit:      row.GetWeeklyLimit(),
 		PeriodKey:        gameday.WeekKey(start),
 		DeadlineMs:       deadlineMs,
 		LeaseUntilMs:     startMs + durationMs(eco.Lease),
@@ -930,7 +930,7 @@ func (l *GuildLogic) donateOnce(ctx context.Context, eco *EconomyDeps, req *pb.D
 		}
 		return &pb.DonateToGuildResponse{ErrorMessage: rejectTip}, result, nil
 	}
-	// 预留已提交:捐献页的待结算列表与今日次数变了。紧接着的同步投递若当场终结,OnAssetFinalized 会再 bump 一次,
+	// 预留已提交:捐献页的待结算列表与本周次数变了。紧接着的同步投递若当场终结,OnAssetFinalized 会再 bump 一次,
 	// 两次都只是"去拉一次"的提示;这一次不能省 —— scene 不可达时行停在 PENDING,终结可能在玩家下线之后才发生。
 	// 不带 GUILD:预留只占次数、建 PENDING 行,资金与帮贡要等 APPLIED 终结才入账(那时 OnAssetFinalized 带 GUILD)。
 	l.bumpSync([]uint64{playerID}, scenepb.SyncDomain_SYNC_DOMAIN_GUILD_ECONOMY)
@@ -1253,7 +1253,7 @@ func (l *GuildLogic) refundedBalance(ctx context.Context, eco *EconomyDeps, guil
 
 // ── 两个读 RPC(05 §5.28)────────────────────────
 
-// GetGuildDonateOptions:捐献页。客户端不加载配表,选项与今日用量只能由服务端下发(契约偏差 2)。
+// GetGuildDonateOptions:捐献页。客户端不加载配表,选项与本周用量只能由服务端下发(契约偏差 2)。
 func (l *GuildLogic) GetGuildDonateOptions(ctx context.Context, req *pb.GetGuildDonateOptionsRequest) (*pb.GetGuildDonateOptionsResponse, error) {
 	resp, result, err := l.getGuildDonateOptions(ctx, req)
 	guildEconomyRequestsTotal.Inc(economyRPCDonateOptions, result)
@@ -1305,7 +1305,7 @@ func (l *GuildLogic) getGuildDonateOptions(ctx context.Context, _ *pb.GetGuildDo
 	resp := &pb.GetGuildDonateOptionsResponse{
 		ContributionTotal:   total,
 		ContributionBalance: balance,
-		NextDailyResetMs:    uint64(gameday.NextWeeklyReset(now).UnixMilli()),
+		NextWeeklyResetMs:   uint64(gameday.NextWeeklyReset(now).UnixMilli()),
 	}
 	for _, row := range sortedDonateRows() {
 		resp.Options = append(resp.Options, &pb.GuildDonateOptionView{
@@ -1314,8 +1314,8 @@ func (l *GuildLogic) getGuildDonateOptions(ctx context.Context, _ *pb.GetGuildDo
 			CostAmount:       row.GetCostAmount(),
 			ContributionGain: row.GetContributionGain(),
 			FundsGain:        row.GetFundsGain(),
-			DailyLimit:       row.GetDailyLimit(),
-			UsedToday:        usage[row.GetId()],
+			WeeklyLimit:      row.GetWeeklyLimit(),
+			UsedThisWeek:     usage[row.GetId()],
 			MinGuildLevel:    row.GetMinGuildLevel(),
 			Unlocked:         g.Level >= row.GetMinGuildLevel(),
 		})

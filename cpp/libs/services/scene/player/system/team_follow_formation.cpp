@@ -59,6 +59,18 @@ namespace
 		}
 		return LerpNode(a, b, t);
 	}
+
+	// 从 from 朝 to 走一步,水平距离不超过 maxStep;够得着就到 to。
+	FollowPoint StepToward(const FollowPoint& from, const FollowPoint& to, const double maxStep)
+	{
+		const double distance = FollowHorizontalDistance(from, to);
+		if (distance <= maxStep)
+		{
+			return to;
+		}
+		const double t = maxStep / distance;
+		return FollowPoint{from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t, from.z + (to.z - from.z) * t};
+	}
 } // namespace
 
 // ---------------------------------------------------------------------------
@@ -380,13 +392,9 @@ double TeamFollowFormation::SlotOdo(const std::size_t rank) const
 }
 
 FollowPoint TeamFollowFormation::ResolveSlotPoint(const double odo, const double desiredLateral,
-	const TeamFollowTrail::WalkableCheck& walkable, double* const appliedLateral) const
+	const TeamFollowTrail::WalkableCheck& walkable) const
 {
 	const FollowPoint base = trail.PointAt(odo);
-	if (appliedLateral != nullptr)
-	{
-		*appliedLateral = 0.0;
-	}
 	if (std::abs(desiredLateral) < 1e-4 || trail.Length() < kTrailMinStep)
 	{
 		return base;
@@ -411,10 +419,6 @@ FollowPoint TeamFollowFormation::ResolveSlotPoint(const double odo, const double
 		const FollowPoint candidate{base.x + rx * offset, base.y + ry * offset, base.z};
 		if (!walkable || walkable(base, candidate))
 		{
-			if (appliedLateral != nullptr)
-			{
-				*appliedLateral = offset;
-			}
 			return candidate;
 		}
 	}
@@ -422,10 +426,20 @@ FollowPoint TeamFollowFormation::ResolveSlotPoint(const double odo, const double
 	return base;
 }
 
-FollowPoint TeamFollowFormation::SlotPosition(const std::size_t rank, const TeamFollowTrail::WalkableCheck& walkable,
-	double* const appliedLateral) const
+void TeamFollowFormation::StandAt(TeamFollowMember& member, const double odo, const FollowPoint& position) const
 {
-	return ResolveSlotPoint(SlotOdo(rank), TargetLateral(rank), walkable, appliedLateral);
+	member.cursorOdo = odo;
+	member.offTrailPosition = position == trail.PointAt(odo) ? std::nullopt : std::optional(position);
+}
+
+FollowPoint TeamFollowFormation::PlaceInSlot(TeamFollowMember& member, const std::size_t rank,
+	const TeamFollowTrail::WalkableCheck& walkable) const
+{
+	const double slot = SlotOdo(rank);
+	const FollowPoint position = ResolveSlotPoint(slot, TargetLateral(rank), walkable);
+	StandAt(member, slot, position);
+	member.needsPlacement = false;
+	return position;
 }
 
 double TeamFollowFormation::ProtectOdo() const
@@ -468,6 +482,57 @@ void TeamFollowFormation::TrimTailForNewcomer(const std::size_t rank)
 	trail.TrimTailTo(trimTo);
 }
 
+TeamFollowStep TeamFollowFormation::WalkMember(TeamFollowMember& member, const std::size_t rank, const double maxStep,
+	const TeamFollowTrail::WalkableCheck& walkable) const
+{
+	TeamFollowStep step;
+	step.playerId = member.playerId;
+
+	// 只进不退:在槽位上或比槽位靠前(队长往回走了)时原地等。
+	const double slot = SlotOdo(rank);
+	const double next = member.cursorOdo < slot ? std::min(slot, member.cursorOdo + maxStep) : member.cursorOdo;
+	const FollowPoint trailNow = trail.PointAt(member.cursorOdo);
+	const FollowPoint trailNext = trail.PointAt(next);
+	const FollowPoint slotPoint = ResolveSlotPoint(next, TargetLateral(rank), walkable);
+	if (!member.offTrailPosition && slotPoint == trailNext)
+	{
+		// 人在路上,槽位也在路上(长蛇、窄道里):沿路走,移动距离按里程算。
+		step.position = trailNext;
+		step.moved = next - member.cursorOdo;
+		member.cursorOdo = next;
+		return step;
+	}
+
+	const FollowPoint from = member.offTrailPosition.value_or(trailNow);
+	// 队长拐弯会把弯内侧的槽位甩到队员身后:原地等它过来,不倒着走。里程没推进时(队长停了)不等,直接走到位。
+	const bool slotBehind = (slotPoint.x - from.x) * (trailNext.x - trailNow.x) +
+		(slotPoint.y - from.y) * (trailNext.y - trailNow.y) < 0.0;
+	step.position = slotBehind ? from : StepToward(from, slotPoint, maxStep);
+
+	// 两条线都要走得通:这一步本身,以及从路上到新位置那条线(下一步退回路上要靠它;到槽位点的已经验过)。
+	const auto clear = [&walkable](const FollowPoint& start, const FollowPoint& end) {
+		return !walkable || walkable(start, end);
+	};
+	if ((step.position == from || clear(from, step.position)) &&
+		(step.position == slotPoint || clear(trailNext, step.position)))
+	{
+		StandAt(member, next, step.position);
+	}
+	else if (!member.offTrailPosition)
+	{
+		step.position = trailNext; // 本来就在路上:继续沿路走
+		member.cursorOdo = next;
+	}
+	else
+	{
+		step.position = StepToward(from, trailNow, maxStep); // 沿验过的那条线退回路上,里程先不动
+		StandAt(member, member.cursorOdo, step.position);
+	}
+	const double moved = FollowHorizontalDistance(from, step.position);
+	step.moved = moved > 1e-4 ? moved : 0.0;
+	return step;
+}
+
 void TeamFollowFormation::Tick(const FollowPoint& leader, const double deltaSeconds,
 	const TeamFollowTrail::WalkableCheck& walkable, std::vector<TeamFollowStep>& out)
 {
@@ -500,44 +565,13 @@ void TeamFollowFormation::Tick(const FollowPoint& leader, const double deltaSeco
 
 		if (member.needsPlacement || slot - member.cursorOdo > kTeamFollowMaxLag)
 		{
-			member.cursorOdo = slot;
-			member.needsPlacement = false;
-			double appliedLateral = 0.0;
-			step.trailPosition = trail.PointAt(slot);
-			step.position = ResolveSlotPoint(slot, TargetLateral(rank), walkable, &appliedLateral);
-			member.lateralOffset = appliedLateral;
+			step.position = PlaceInSlot(member, rank, walkable);
 			step.placed = true;
 			out.push_back(step);
 			continue;
 		}
 
-		// 只进不退:在槽位上或比槽位靠前(队长往回走了)时原地等。
-		const double next = member.cursorOdo < slot ? std::min(slot, member.cursorOdo + maxStep) : member.cursorOdo;
-		const double odoAdvance = next - member.cursorOdo;
-		member.cursorOdo = next;
-		step.trailPosition = trail.PointAt(next);
-
-		// 目标侧移经导航安全校验后再平滑收敛:切换阵型或进出窄道时平滑滑动,不突兀瞬移。
-		double safeTargetLateral = 0.0;
-		const FollowPoint safeTargetPoint = ResolveSlotPoint(next, TargetLateral(rank), walkable, &safeTargetLateral);
-		const double lateralDiff = safeTargetLateral - member.lateralOffset;
-		const double desiredNextLateral = std::abs(lateralDiff) <= maxStep
-			? safeTargetLateral
-			: member.lateralOffset + std::copysign(maxStep, lateralDiff);
-		double appliedLateral = 0.0;
-		FollowPoint resolved = ResolveSlotPoint(next, desiredNextLateral, walkable, &appliedLateral);
-		// 若平滑过渡中间点撞墙,直接退到已验过的目标侧移(保证不悬停在障碍侧)。
-		if (std::abs(appliedLateral - desiredNextLateral) > 1e-4 &&
-			std::abs(desiredNextLateral - safeTargetLateral) > 1e-4)
-		{
-			resolved = safeTargetPoint;
-			appliedLateral = safeTargetLateral;
-		}
-		const double lateralMoved = std::abs(appliedLateral - member.lateralOffset);
-		member.lateralOffset = appliedLateral;
-		step.moved = (odoAdvance > 0.0 || lateralMoved > 1e-4) ? std::hypot(odoAdvance, lateralMoved) : 0.0;
-		step.position = resolved;
-		out.push_back(step);
+		out.push_back(WalkMember(member, rank, maxStep, walkable));
 	}
 
 	trail.PruneBefore(KeepOdo());

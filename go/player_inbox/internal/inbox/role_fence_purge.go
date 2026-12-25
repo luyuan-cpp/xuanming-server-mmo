@@ -22,8 +22,8 @@ const rolePurgeItemsPerBatch = rolefence.PurgeBatchStatements / 2
 // (producer_kind, request_id)、seq、摘要与终态留着,入箱据此照常回 DUPLICATE(Store.resultForRemovedRole)。
 // 与 match_rating_applied、guild_jianghu_grudge_applied 同一口径:按请求记「只入账一次」的收据不随删角删除。Match 在墓碑之后重投
 // Battle 结算原件时也凭它答复(Store.resultForRemovedRole、lookupBattleForRemovedRole)。
-// 这两个域之外的条目走到这里都已终结:删角的准备阶段被它们挡住(RolePending),冻结之后又进不来新条目。去标识不改 updated_ms,
-// 对账按终结时刻取行,不会因为去标识把旧行重新读进窗口。
+// 这两个域之外的条目走到这里都已终结:删角的准备阶段被它们挡住(RolePending),冻结之后又进不来新条目。去标识不改 updated_ms:
+// 它是终结时刻,整库回档时按它圈受影响的玩家(runbook §9),改了会把旧行圈进来。
 //
 // 收据永久留着,玩得越久越多,所以每次只清一批,没清完回 true(rolefence.PurgeFunc):先分批作废,全作废完才分批去标识(退款要读载荷);
 // 去标识只挑还有个人内容的行,清过的不再选中。流行在第一批就删,之后没有人再读他的流。
@@ -65,11 +65,11 @@ func RolePurge(ctx context.Context, tx *sql.Tx, player uint64) (bool, error) {
 //     执行过只是确认丢了的也一样:改过的存档随角色删除。Match 发件箱再查这条收据看到 VOIDED 就销账、不再投(match outcome_outbox.go)。
 //
 // 删角准备放行的正是这些条目(RolePending,removalVoidedItemSQL),这里是它们唯一的终点。必须排在去标识之前:赠礼退款要读到载荷。
-// 普通读 + 按主键条件写:持着墓碑的副本行锁,别的事务写不到这些还没终结的条目。对账只核消费方终结的行,不读这些行。
+// 普通读 + 按主键条件写:持着墓碑的副本行锁,别的事务写不到这些还没终结的条目。
 // 一次终结一批,回还有没有剩;每条的作废和它的退款总在同一个事务里。
 func voidOpenItemsOfRemovedRole(ctx context.Context, tx *sql.Tx, shard uint32, player uint64) (bool, error) {
 	pending := uint32(inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_PENDING)
-	rows, err := tx.QueryContext(ctx, "SELECT "+itemColumns+" FROM "+itemTable+
+	rows, err := tx.QueryContext(ctx, "SELECT "+itemColumns+" FROM "+itemTable+forceStateIndex+
 		" WHERE `shard` = ? AND `player_id` = ? AND "+removalVoidedItemSQL+" LIMIT ?", shard, player, rolePurgeItemsPerBatch)
 	if err != nil {
 		return false, fmt.Errorf("inbox: read open items of removed player %d: %w", player, err)

@@ -79,13 +79,24 @@ func requestOp(req *assetpb.AssetOpRequest) Op {
 // 只有已应用 / 已拒绝且收据对得上时 ok=true;partial 是账本里的部分发放标记(行上粘性的 last_reason 由调用方另看)。
 // 给人工终结工具用:人工判 applied / aborted 的证据只能是它,不能是 scene 流水(没流水证明不了没应用,理由见 manual_evidence.go)。
 func CommittedOutcomeOf(ledger *componentpb.PlayerAssetOpLedgerComp, op Op) (assetpb.AssetOpOutcome, bool, bool) {
+	res := committedResultOf(ledger, op)
+	return res.Outcome, res.Partial, res.Outcome != assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_UNKNOWN
+}
+
+// CommittedEscrowOf 取 op 这一条实例扣出的托管原件(装备、宝宝的整份数据),来自同一份已提交收据。不是实例扣出,
+// 或 CommittedOutcomeOf 判不出「已应用」时回 nil。人工判 applied 要把它和终局一起写进业务库(ManualResolution.Snapshot)。
+func CommittedEscrowOf(ledger *componentpb.PlayerAssetOpLedgerComp, op Op) *assetpb.AssetSnapshot {
+	if !escrowsInstances(op) {
+		return nil
+	}
+	return committedResultOf(ledger, op).Snapshot
+}
+
+// committedResultOf 判不出结局时回 UNKNOWN 的零值结果。
+func committedResultOf(ledger *componentpb.PlayerAssetOpLedgerComp, op Op) Result {
 	outcome, partial, reason := ClassifyPersisted(ledger, op.Stream, op.StreamEpoch, op.Seq)
 	if outcome != assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_APPLIED && outcome != assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_REJECTED {
-		return assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_UNKNOWN, false, false
+		return Result{Outcome: assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_UNKNOWN}
 	}
-	res := resultWithReceipt(ledger, op, Result{Outcome: outcome, Reason: reason, Durable: true, SQLCommitted: true, Partial: partial})
-	if res.Outcome == assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_UNKNOWN {
-		return assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_UNKNOWN, false, false
-	}
-	return res.Outcome, res.Partial, true
+	return resultWithReceipt(ledger, op, Result{Outcome: outcome, Reason: reason, Durable: true, SQLCommitted: true, Partial: partial})
 }

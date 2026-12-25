@@ -28,6 +28,7 @@ import (
 	"shared/drainproof"
 	"shared/dsclient"
 	"shared/etcdwatch"
+	"shared/grpcclient"
 	"shared/kafkacmd"
 	"shared/leader"
 	"shared/playerredis"
@@ -89,20 +90,20 @@ type ServiceContext struct {
 	Kafka *kafka.Writer
 	// SceneNodes 是 SceneNodeService.rpc/ 前缀的节点镜像。
 	SceneNodes *scenenode.Watcher
-	// DataService 玩家存在校验与对账读账本。
+	// DataService 玩家存在校验与读已落盘账本。
 	DataService dspb.DataServiceClient
 
 	Registry *inbox.Registry
 	Store    *inbox.Store
-	// Ledgers 是对账读已落盘账本的适配器(运维 ReconcilePlayer 与定时对账共用)。
+	// Ledgers 是读已落盘账本的适配器(运维 ReconcilePlayer 与 VoidItem 强制模式共用)。
 	Ledgers inbox.LedgerReader
 	// ItemGainBlocks 是运维 GetItemGainBlocks 读已落盘物品获取封禁表的适配器(设计 §2.2)。
 	ItemGainBlocks inbox.ItemGainBlockReader
 	Loops          *inbox.Loops
-	// ShardOwners 是定时对账与终态载荷置空的分片归属(本服务 stable 副本的成员表);两者都关掉时为 nil。
+	// ShardOwners 是终态载荷置空的分片归属(本服务 stable 副本的成员表);不置空时为 nil。
 	ShardOwners *shardowner.Tracker
 
-	// nodeUUID 是本进程在 etcd 注册用的 node_uuid,入口注册成功后经 SetNodeUUID 写入;之前为空,本副本不负责任何对账分片。
+	// nodeUUID 是本进程在 etcd 注册用的 node_uuid,入口注册成功后经 SetNodeUUID 写入;之前为空,本副本不负责任何分片。
 	nodeUUID atomic.Value // string
 
 	// dataServiceConn 是 DataService 底下的 gRPC 连接，须晚于真实 RELAY 前沿闭合才能关闭。
@@ -162,7 +163,7 @@ func productionDeps() externalDeps {
 		openPlayerRedis:  openPlayerRedis,
 		openDataService: func(c zrpc.RpcClientConf) (*grpc.ClientConn, error) {
 			// 不用 MustNewClient:它在配置错误时直接退出进程,跳过本函数「返回错误、关闭已建资源」的契约。
-			cli, err := zrpc.NewClient(dsclient.Conf(c))
+			cli, err := grpcclient.NewClient(dsclient.Conf(c))
 			if err != nil {
 				return nil, err
 			}
@@ -359,7 +360,7 @@ func newServiceContextWithAdmission(c config.Config, deps externalDeps, writer a
 
 	elector := leader.New(leader.NewUniversalStore(sc.ControlRedis), MaintenanceLeaderKey, leader.Options{ID: leaderID()})
 	loopCfg := loopConfigFrom(c.PlayerInbox)
-	sc.Loops, err = inbox.NewLoops(sc.Store, sc.Ledgers, loopCfg, elector.Run, time.Now)
+	sc.Loops, err = inbox.NewLoops(sc.Store, loopCfg, elector.Run, time.Now)
 	if err != nil {
 		return nil, fmt.Errorf("player_inbox: build maintenance loops: %w", err)
 	}
@@ -373,9 +374,9 @@ func newServiceContextWithAdmission(c config.Config, deps externalDeps, writer a
 		{name: "player_inbox.scenenode.watcher", run: func(ctx context.Context) { sc.SceneNodes.Run(ctx, sc.Etcd) }},
 		{name: "player_inbox.maintenance", run: sc.Loops.Run},
 	}
-	// 定时对账与终态载荷置空按分片分给 stable 副本(docs/design/no-single-node-horizontal-scaling-20261001.md §9):成员表来自
+	// 终态载荷置空按分片分给 stable 副本(docs/design/no-single-node-horizontal-scaling-20261001.md §9):成员表来自
 	// 本服务在 etcd 的注册,本进程的 node_uuid 由入口注册成功后经 SetNodeUUID 写入,在那之前本副本不负责任何分片。
-	if loopCfg.ReconcileInterval > 0 || loopCfg.TerminalPayloadRetention > 0 {
+	if loopCfg.TerminalPayloadRetention > 0 {
 		track, err := releasetrack.FromEnv()
 		if err != nil {
 			return nil, fmt.Errorf("player_inbox: release track: %w", err)
@@ -428,8 +429,6 @@ func loopConfigFrom(p config.PlayerInboxConf) inbox.LoopConfig {
 	return inbox.LoopConfig{
 		NotifyInterval:           time.Duration(p.NotifyResendIntervalSeconds) * time.Second,
 		GaugeInterval:            time.Duration(p.GaugeIntervalSeconds) * time.Second,
-		ReconcileInterval:        time.Duration(p.ReconcileIntervalMinutes) * time.Minute,
-		ReconcileWindow:          time.Duration(p.ReconcileWindowHours) * time.Hour,
 		TerminalPayloadRetention: time.Duration(p.TerminalPayloadRetentionDays) * 24 * time.Hour,
 	}
 }
@@ -442,10 +441,8 @@ func leaderID() string {
 	return "player_inbox"
 }
 
-// Start 起后台任务:scene 节点镜像与后台循环(选主 → 任期内跑循环)。ctx 取消即退出。
-// 重复调用只生效一次;Stop 之后再 Start 不起任何任务。
 // SetNodeUUID 记下本进程在 etcd 注册用的 node_uuid。入口在注册成功后调用一次;换 node_id 重注册时 uuid 不变
-// (shared/noderegistry),不需要再调。在那之前对账分片成员表不认自己,本副本不负责任何分片。
+// (shared/noderegistry),不需要再调。在那之前分片成员表不认自己,本副本不负责任何分片。
 func (sc *ServiceContext) SetNodeUUID(uuid string) { sc.nodeUUID.Store(uuid) }
 
 // selfNodeUUID 返回 SetNodeUUID 记下的 node_uuid,还没记时为空串。
@@ -454,6 +451,8 @@ func (sc *ServiceContext) selfNodeUUID() string {
 	return uuid
 }
 
+// Start 起后台任务:scene 节点镜像与后台循环(选主 → 任期内跑循环)。ctx 取消即退出。
+// 重复调用只生效一次;Stop 之后再 Start 不起任何任务。
 func (sc *ServiceContext) Start(ctx context.Context) {
 	sc.startOnce.Do(func() {
 		sc.mu.Lock()

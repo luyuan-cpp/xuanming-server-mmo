@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.springframework.beans.factory.support.StaticListableBeanFactory;
 
-/** 每例独立随机库；commerce.it.tidb显式启用真实TiDB，默认只证明H2事务契约。 */
+/** 每例独立随机库；平时在H2上跑，由 tools/scripts/java_real_db_tests.py 在真TiDB上再跑一遍。 */
 class RmbConsignmentStoreTest {
     @Test void 买家修订随原购买冻结_同账号ABA不能重绑原请求_历史仍归原账号() {
         try (var f = new Fixture()) {

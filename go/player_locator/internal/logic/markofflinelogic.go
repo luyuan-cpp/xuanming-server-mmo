@@ -1,6 +1,7 @@
 package logic
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -14,6 +15,10 @@ import (
 	common "proto/common/base"
 	pb "proto/player_locator"
 )
+
+// offlineCleanupTakeover:登出时登记的场景清理,过多久还没做完就由 LeaseMonitor 接手。比同步那次 LeaveScene 的时限
+// (SceneManagerRpc 3 秒)长,平时都由同步那次做完;两边撞上也无妨,LeaveScene 按会话身份幂等。
+const offlineCleanupTakeover = 10 * time.Second
 
 type MarkOfflineLogic struct {
 	ctx    context.Context
@@ -85,10 +90,15 @@ func (l *MarkOfflineLogic) MarkOffline(in *pb.MarkOfflineRequest) (*common.Empty
 		return &common.Empty{}, nil
 	}
 
+	cleanup, err := offlineCleanupPayload(current)
+	if err != nil {
+		return nil, fmt.Errorf("marshal scene cleanup of player %d: %w", playerID, err)
+	}
+
 	// Lua 比较完整 protobuf 原始字节后才删除。该字节包含已经在上面核对过的
 	// session_id/session_version，因此比只比较这两个字段更强：二次 GET 到 Lua
 	// 执行之间任何会话变化都会让 CAS 失败。
-	deleted, err := deleteSessionIfUnchanged(l.ctx, l.svcCtx, playerID, data, current)
+	deleted, err := deleteSessionIfUnchanged(l.ctx, l.svcCtx, playerID, data, current, cleanup, time.Now().Add(offlineCleanupTakeover))
 	if err != nil {
 		return nil, err
 	}
@@ -109,70 +119,51 @@ func (l *MarkOfflineLogic) MarkOffline(in *pb.MarkOfflineRequest) (*common.Empty
 	//
 	// 会话结束不等于持有 scene 已停笔:scene_manager 只在拿到「持有者已释放」证据后才删 location,拿不到就回
 	// errHolderReleasePending,这里转入清理通道重试,location 最终仍会被删(docs/design/location-release-binding.md §5)。
-	l.notifySceneManagerLeaveOrEnqueue(playerID, current)
+	l.leaveSceneOrRetryLater(playerID, current, cleanup)
 	return &common.Empty{}, nil
 }
 
-// notifySceneManagerLeaveOrEnqueue 先同步调 LeaveScene(快路径);失败则把
-// 会话快照(改成 DISCONNECTING 态)入租约 ready 队列,交 LeaseMonitor 的
-// at-least-once 机制重试 —— 与断线路径共用同一条清理通道,不能只打日志吞掉。
-func (l *MarkOfflineLogic) notifySceneManagerLeaveOrEnqueue(
-	playerID uint64,
-	session *pb.PlayerSession,
-) {
-	leaveErr := notifySceneManagerLeave(l.ctx, l.svcCtx, session)
-	if leaveErr == nil {
-		return
-	}
-	readyAt := time.Now()
-	if errors.Is(leaveErr, errHolderReleasePending) {
+// offlineCleanupPayload 是登出清理任务的载荷:被删会话的快照,由 LeaseMonitor 按断线租约到期处理。
+//
+// 状态必须是 DISCONNECTING:LeaseMonitor 对别的状态按"历史残留"直接 ack 丢弃。原字节是 ONLINE 态,不能直接用。
+//
+// gate 两项清空:这是正常登出的清理,玩家的连接多半还在(LeaveGame 不断 TCP,停在选角界面)。LeaseMonitor 处理到期
+// 条目时会给 gate_id 指向的 gate 发 PlayerLeaseExpired,gate 对仍连着的同号会话直接 forceClose —— 登出的人会被踢下线
+// (sendLeaseExpiredToGate 对空 gate_id 不发)。
+func offlineCleanupPayload(session *pb.PlayerSession) ([]byte, error) {
+	snapshot := proto.Clone(session).(*pb.PlayerSession)
+	snapshot.State = pb.PlayerSessionState_SESSION_STATE_DISCONNECTING
+	snapshot.GateId = ""
+	snapshot.GateInstanceId = ""
+	return proto.Marshal(snapshot)
+}
+
+// leaveSceneOrRetryLater 先同步调一次 LeaveScene(快路径):做完就撤掉删会话时登记的清理任务,没做完就把它改排到合适的时刻,
+// 交 LeaseMonitor 的 at-least-once 机制重试,与断线路径共用同一条清理通道。
+// 这里任何一步失败、或者进程此刻死掉,任务都还在原来的时刻(offlineCleanupTakeover)等着,到点照样有人做。
+func (l *MarkOfflineLogic) leaveSceneOrRetryLater(playerID uint64, session *pb.PlayerSession, cleanup []byte) {
+	var retryAt time.Time // 零值 = 已做完
+	switch leaveErr := notifySceneManagerLeave(l.ctx, l.svcCtx, session); {
+	case leaveErr == nil:
+	case errors.Is(leaveErr, errHolderReleasePending):
 		// 不是故障:location 的持有节点还没把当前代状态落盘释放(docs/design/location-release-binding.md §3.4)。
 		// gate 收到 LeaveGame 时已代发 ExitGame、scene_manager 也已请持有节点释放;首拍按 scene_manager 随错误给的重试提示排
 		// (刚开始等时是 2 秒),让 A1′ 标记先落地,第一次重试大概率就能删掉 location;没有提示时延后 holderReleaseFirstRetryDelay。
 		// 之后每一次都按 scene_manager 的提示(leasemonitor.go 的 scheduleCleanupRetry)。
-		delay := holderReleaseRetryAfter(leaveErr)
-		if delay == 0 {
-			delay = holderReleaseFirstRetryDelay
-		}
-		readyAt = readyAt.Add(delay)
-		l.Infof("MarkOffline: location holder has not released player %d yet, enqueueing cleanup retry in %s: %v",
+		delay := cmp.Or(holderReleaseRetryAfter(leaveErr), holderReleaseFirstRetryDelay)
+		retryAt = time.Now().Add(delay)
+		l.Infof("MarkOffline: location holder has not released player %d yet, retrying the scene cleanup in %s: %v",
 			playerID, delay, leaveErr)
-	} else {
-		l.Errorf("MarkOffline: LeaveScene failed for player %d, enqueueing for lease-monitor retry: %v",
-			playerID, leaveErr)
+	default:
+		retryAt = time.Now()
+		l.Errorf("MarkOffline: LeaveScene failed for player %d, the lease monitor retries it now: %v", playerID, leaveErr)
 	}
-
-	// 入队的快照必须是 DISCONNECTING 态:LeaseMonitor 对 State!=DISCONNECTING
-	// 的条目按"历史残留"直接 ack 丢弃。原字节是 ONLINE 态,不能直接用。
-	//
-	// gate 两项清空:这是正常登出的清理,玩家的连接多半还在(LeaveGame 不断 TCP,停在选角界面)。LeaseMonitor 处理到期
-	// 条目时会给 gate_id 指向的 gate 发 PlayerLeaseExpired,gate 对仍连着的同号会话直接 forceClose —— 登出的人会被踢下线。
-	// 以前只有 LeaveScene 同步失败才入队,这个缺陷少见;现在"等持有者释放"是常态,必须清掉(sendLeaseExpiredToGate
-	// 对空 gate_id 不发)。
-	retrySession := proto.Clone(session).(*pb.PlayerSession)
-	retrySession.State = pb.PlayerSessionState_SESSION_STATE_DISCONNECTING
-	retrySession.GateId = ""
-	retrySession.GateInstanceId = ""
-	retryBytes, err := proto.Marshal(retrySession)
-	if err != nil {
-		l.Errorf("MarkOffline: marshal retry session for player %d failed, scene cleanup LOST: %v",
-			playerID, err)
+	if err := settleOfflineCleanup(l.ctx, l.svcCtx, playerID, cleanup, retryAt); err != nil {
+		l.Errorf("MarkOffline: rescheduling the scene cleanup of player %d failed, the lease monitor takes it over %s after the logout instead: %v",
+			playerID, offlineCleanupTakeover, err)
 		return
 	}
-
-	enqueued, err := enqueueOfflineCleanup(l.ctx, l.svcCtx, playerID, retryBytes, readyAt)
-	if err != nil {
-		// 双重失败(LeaveScene RPC + Redis 入队都挂):此时只剩日志可依赖。
-		// 位置残留的后果与修复手段见 docs/PROGRESS.md 2026-08-09 节。
-		l.Errorf("MarkOffline: enqueue cleanup retry for player %d failed, scene cleanup LOST: %v",
-			playerID, err)
-		return
+	if !retryAt.IsZero() {
+		wakeLeaseMonitorAt(l.svcCtx, playerID, retryAt)
 	}
-	if !enqueued {
-		// 玩家已瞬间重登(会话键重新出现):新登录的 EnterScene 会改写位置,
-		// 旧清理不再需要。
-		l.Infof("MarkOffline: player %d re-logged in before cleanup enqueue; skip", playerID)
-		return
-	}
-	wakeLeaseMonitorAt(l.svcCtx, playerID, readyAt)
 }

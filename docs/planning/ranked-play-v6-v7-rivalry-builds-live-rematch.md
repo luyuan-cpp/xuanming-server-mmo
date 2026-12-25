@@ -42,7 +42,7 @@
 ## 3. V7 玩法设计：高段擂台直播 + 1V1 战后不服再战
 
 ### 3.1 高段排位实时围观（擂台直播）
-1. **开放条件**：仅正式自养排位（`MATCH_MODE_PVP_TEAM`、`!use_free_preset`）且对局最高分达到青锋及以上（`peak_rating_centi >= TierQingfengCenti`，默认 `152000`）时，成局冻结 `allow_public_spectate = true` 与 `peak_rating_centi`，建房冻结 `ESpectateVisibility = PUBLIC`。低段位、免费预设娱乐场、活动局继续 fail-closed 私密。
+1. **开放条件**：仅正式自养排位（`MATCH_MODE_PVP_TEAM`、`!use_free_preset`）且对局最高分达到青锋及以上（`peak_rating_centi >= TierQingfengCenti`，默认 `152000`；分数取各人入队时的评分快照，与禁招门槛同一份）时，成局冻结 `allow_public_spectate = true` 与 `peak_rating_centi`，建房冻结 `ESpectateVisibility = PUBLIC`。低段位、免费预设娱乐场、活动局继续 fail-closed 私密。
 2. **复用既有分级观战体系（零新 RPC）**：复用既有 `ListWatchableBattles`、`WatchBattle` 与 L0/L1/L2 分级观战网关，并在 `BattleWatchSummary` 透传 `ranked_team_size` 与 `ranked_peak_rating_centi`。
 3. **大厅入口**：在抽屉「问道名局」页签顶部挂载「擂台直播」横幅，支持「换一场」「刷新」「实时围观」，按分段降序展示当前激战中的高段排位局。
 

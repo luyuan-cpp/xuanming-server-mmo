@@ -152,7 +152,7 @@ message MatchJoinIntentRecord {
 message MatchDirectIntentRecord {
   option (OptionTableName) = "match_direct_intent";
   option (OptionPrimaryKey) = "kind,owner_id,request_high,request_low";
-  // 第二条索引给 kind=1 / 8 终态行的保留期清理翻页用（go/match/internal/authority/request_receipt_purge.go）。
+  // 第二条索引给 kind=1 / 6 / 8 终态行的保留期清理翻页用（go/match/internal/authority/request_receipt_purge.go）。
   option (OptionIndex) = "exit_prepared,cancelled,battle_id,kind,owner_id,request_high,request_low;kind,created_ms,owner_id,request_high,request_low";
   // 意图类型,一种开局入口一个号,不复用:1玩家本人发起(整队、五行幻境与试炼誓约单人开局)、2帮会活动、3挑战(切磋)、4群仙问道赛、
   // 5瑞兽迎春、6帮战、7天墉生死状、8万象残局坊。号与「由谁发起」的规则定在 go/match/internal/authority/direct_admission.go。
@@ -168,8 +168,8 @@ message MatchDirectIntentRecord {
   repeated MatchSpectatorRecord spectator_exits = 10;
   bool exit_prepared = 11;
   bytes start_original = 12; // MatchDirectStartOriginal；待提交时不能用当前资料替换。
-  // 意图行第一次落库的时刻（match 库时钟），之后不改。只有 request_id 由客户端发的两种（kind=1、8）的终态行按它过保留期删；
-  // 其余类型的原件由发起它的业务持有、可能很久之后重放，不删。0 = 加列之前写的行，不删。
+  // 意图行第一次落库的时刻（match 库时钟），之后不改。只有没有人会再重放的三种（kind=1、8 由客户端发 request_id，kind=6 帮战每次
+  // 开战现发）的终态行按它过保留期删；其余类型的原件由发起它的业务持有、可能很久之后重放，不删。0 = 加列之前写的行，不删。
   uint64 created_ms = 13;
 }
 message MatchDirectStartOriginal {
@@ -260,6 +260,8 @@ message MatchFormationRecord {
   uint32 trial_vow_mask = 30;
   // 万象残局坊在成局提交点冻结的 TacticalPuzzleBattleContext 字节载荷（非残局坊为空）。
   bytes tactical_puzzle_context = 31;
+  // 以弱胜强 V1 自愿压面板「束修破境」档位（0=常规，1..3）。
+  uint32 trial_restraint_tier = 32;
 }
 message MatchPreparedEndpoint {
   uint64 player_id = 1;
@@ -1096,4 +1098,66 @@ message MatchTacticalPuzzleClearRecord {
   bool liked = 6;
   uint64 first_cleared_ms = 7;
   uint64 updated_ms = 8;
+}
+
+// 以弱胜强 V1：试炼志每关《全服最低修为破关解法录》权威表（每关仅保留 Top 5 单人最低修为胜局，一人一关至多占一席，与 match_battle_report.ref_count 联动钉住录像）。
+message MatchTrialUnderdogSolutionRecord {
+  option (OptionTableName) = "match_trial_underdog_solution";
+  option (OptionPrimaryKey) = "journal_entry_id,player_id";
+  option (OptionIndex) = "journal_entry_id,entry_power_score,total_rounds,player_id;battle_id;player_id";
+
+  uint32 journal_entry_id = 1;
+  uint64 player_id = 2;
+  string player_name = 3;
+  uint64 battle_id = 4;
+  uint32 entry_power_score = 5;
+  uint32 restraint_tier = 6;
+  uint32 vow_mask = 7;
+  uint32 total_rounds = 8;
+  uint32 formation_id = 9;
+  string core_skill_ids = 10;       // 逗号分隔核心主动技能表 ID（最多 4 招）
+  string artifact_effect_ids = 11;  // 逗号分隔法宝效果 ID（最多 2 件）
+  uint32 season_seal_id = 12;
+  uint32 pet_table_id = 13;
+  uint64 achieved_ms = 14;
+}
+
+// 以弱胜强 V1：论剑每季「以弱胜强神局」榜权威表（每季仅保留 Top 10 满 8 槽装备、携宠、打满>=4回合且跨>=12%修为反杀的真局，钉住 ref_count 公开回放）。
+message MatchRankedUnderdogBattleRecord {
+  option (OptionTableName) = "match_ranked_underdog_battle";
+  option (OptionPrimaryKey) = "season_id,battle_id";
+  option (OptionIndex) = "season_id,underdog_deficit_pct,winner_rating_centi,battle_id;winner_player_id";
+
+  uint32 season_id = 1;
+  uint64 battle_id = 2;
+  uint64 winner_player_id = 3;
+  string winner_player_name = 4;
+  int64 winner_rating_centi = 5;
+  uint32 team_size = 6;
+  uint32 total_rounds = 7;
+  uint32 entry_power_score = 8;
+  uint32 opponent_avg_power_score = 9;
+  uint32 underdog_deficit_pct = 10;
+  uint32 formation_id = 11;
+  uint32 season_seal_id = 12;
+  uint32 starter_pet_table_id = 13;
+  string core_skill_ids = 14;
+  uint64 achieved_ms = 15;
+}
+
+// 小游戏分享直达 V1：通用战报回放分享帖权威存储（覆盖论剑反杀、1V1切磋、生死状及常规试炼，每人最多 10 张 FIFO，14 天有效，钉住 ref_count）。
+message MatchSharedBattleReportRecord {
+  option (OptionTableName) = "match_shared_battle_report";
+  option (OptionPrimaryKey) = "share_id";
+  option (OptionIndex) = "owner_player_id,created_ms,share_id;battle_id";
+
+  uint64 share_id = 1;
+  uint64 owner_player_id = 2;
+  uint64 battle_id = 3;
+  uint32 match_mode = 4;
+  uint32 underdog_deficit_pct = 5;
+  uint32 total_rounds = 6;
+  uint64 created_ms = 7;
+  uint64 expires_ms = 8;
+  bytes card_view = 9; // 确定性序列化 BattleShareCardView
 }

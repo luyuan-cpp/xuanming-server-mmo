@@ -41,7 +41,6 @@ import (
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/logx"
-	"github.com/zeromicro/go-zero/core/netx"
 	"github.com/zeromicro/go-zero/core/proc"
 	"github.com/zeromicro/go-zero/core/service"
 	"github.com/zeromicro/go-zero/zrpc"
@@ -175,6 +174,8 @@ func runChat(c config.Config) (runErr error) {
 
 	var serverSlot lifecycle.ServerSlot
 	shutdown := &lifecycle.Shutdown{
+		// 注册成功之前没有可注销的,只关入口;注册成功后换成「注销,再关入口」。
+		Unregister:    root.CloseAdmission,
 		DrainTimeout:  lifecycle.DrainTimeout,
 		FinishTimeout: lifecycle.FinishTimeout,
 		CloseAndReport: func() error {
@@ -187,7 +188,6 @@ func runChat(c config.Config) (runErr error) {
 		FinishFramework: proc.Shutdown,
 	}
 	defer func() {
-		root.CloseAdmission()
 		stopSignals() // 启动失败也从这里启动同一个24s退出硬截止。
 		shutdown.Server = serverSlot.TakeForShutdown()
 		runErr = errors.Join(runErr, shutdown.Stop())
@@ -241,9 +241,9 @@ func runChat(c config.Config) (runErr error) {
 	case err := <-serveErr:
 		return fmt.Errorf("chat listener not ready: %v", err)
 	}
-	advertiseHost := advertisedHost(listenHost)
+	advertiseHost := noderegistry.AdvertisedHost(listenHost)
 	regCtx, regCancel := context.WithTimeout(ctx, registerTimeout)
-	nr, err := noderegistry.RegisterAfterListening(regCtx, svcCtx.Etcd, dialAddress(listenHost, port), listenProbeTimeout,
+	nr, err := noderegistry.RegisterAfterListening(regCtx, svcCtx.Etcd, c.ListenOn, listenProbeTimeout,
 		noderegistry.Spec{
 			// Prefix 由枚举名派生,不手写(契约 §2):"ChatNodeService.rpc"。
 			Prefix:     base.ENodeType_name[int32(nodeType)] + ".rpc",
@@ -265,7 +265,8 @@ func runChat(c config.Config) (runErr error) {
 		}
 		return fmt.Errorf("register chat node in etcd: %w", err)
 	}
-	shutdown.Unregister = nr.Close
+	// 先从发现里消失,再关入口:还登记着就拒绝请求,路由服会一直挑中本副本、一直挨拒。
+	shutdown.Unregister = func() { nr.CloseAndSettle(); root.CloseAdmission() }
 	nr.KeepAlive()
 	ks.AddInstance(nr.NodeUUID) // 认 instance/<本进程 uuid>/ 下的热关停规则
 	// 世界频道平台补审:和 RPC 同时开始写聊天库,停机准入关门后自己停(svc/platform_recheck.go)。
@@ -363,40 +364,4 @@ func nodeInfoValueBuilder(zoneId uint32, host string, port uint32, launchTime ui
 		}
 		return protojson.Marshal(info)
 	}
-}
-
-// dialAddress 是注册前"探端口"用的拨号地址:监听 0.0.0.0 / :: 时本机只能拨 loopback
-// (Windows 上拨 0.0.0.0 直接失败)。与写进 NodeInfo 的对外地址是两回事,见 advertisedHost。
-func dialAddress(listenHost string, port uint32) string {
-	host := listenHost
-	if isUnspecifiedHost(host) {
-		host = "127.0.0.1"
-	}
-	return net.JoinHostPort(host, strconv.FormatUint(uint64(port), 10))
-}
-
-// isUnspecifiedHost:""、0.0.0.0、:: 这类"监听所有网卡"的 host,不能原样写进 NodeInfo。
-func isUnspecifiedHost(host string) bool {
-	if host == "" {
-		return true
-	}
-	ip := net.ParseIP(host)
-	return ip != nil && ip.IsUnspecified()
-}
-
-// advertisedHost 决定写进 NodeInfo 的 IP(与 go/data_service/data_service.go advertisedHost 同一口径):
-//  1. POD_IP 环境变量(K8s Downward API)优先 —— 容器里 ListenOn 恒为 0.0.0.0,别的 Pod 连不上;
-//  2. 否则 ListenOn 写了具体 host 就用它(本地 127.0.0.1:50700);
-//  3. 否则取本机第一个非 loopback IP;拿不到退回 127.0.0.1(至少本机的路由服还连得上)。
-func advertisedHost(listenHost string) string {
-	if podIP := os.Getenv("POD_IP"); podIP != "" {
-		return podIP
-	}
-	if !isUnspecifiedHost(listenHost) {
-		return listenHost
-	}
-	if ip := netx.InternalIp(); ip != "" {
-		return ip
-	}
-	return "127.0.0.1"
 }

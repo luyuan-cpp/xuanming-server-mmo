@@ -46,7 +46,7 @@ func globalJoin(l *JoinQueueLogic, in *pb.JoinQueueRequest, required uint32) (*p
 	if binding == "" || in.RequestId == "" || len(in.RequestId) > 64 || in.NetworkPlanId == "" {
 		return &pb.JoinQueueResponse{ErrorCode: constants.ErrProbeRequired, ErrorMessage: tipErr(constants.ErrProbeRequired)}, nil
 	}
-	if in.GetIsWuxingTower() || in.GetTrialVowMask() != 0 {
+	if in.GetIsWuxingTower() || in.GetTrialVowMask() != 0 || in.GetTrialRestraintTier() != 0 {
 		reqHigh := binary.BigEndian.Uint64(parsed[:8])
 		reqLow := binary.BigEndian.Uint64(parsed[8:])
 		key := &pb.MatchDirectIntentRecord{Kind: 1, OwnerId: d.PlayerId, RequestHigh: reqHigh, RequestLow: reqLow}
@@ -59,8 +59,9 @@ func globalJoin(l *JoinQueueLogic, in *pb.JoinQueueRequest, required uint32) (*p
 			directMode = pb.MatchMode_MATCH_MODE_PVE_SOLO
 		}
 		f, derr := reserveGlobalDirect(l.ctx, l.svcCtx, key, payload, directMode, in.BattleConfigId, []uint64{d.PlayerId}, directOptions{
-			isWuxingTower: in.GetIsWuxingTower(),
-			trialVowMask:  in.GetTrialVowMask(),
+			isWuxingTower:      in.GetIsWuxingTower(),
+			trialVowMask:       in.GetTrialVowMask(),
+			trialRestraintTier: in.GetTrialRestraintTier(),
 		})
 		if derr != nil {
 			return joinRejection(derr, "trial_direct"), nil
@@ -187,6 +188,8 @@ type directOptions struct {
 	isWuxingTower bool
 	// trialVowMask 非 0:五行试炼志 V3 自选试炼誓约位图（bit 0..3）。
 	trialVowMask uint32
+	// trialRestraintTier 非 0:以弱胜强 V1 自愿压面板「束修破境」档位（1..3）。
+	trialRestraintTier uint32
 	// jianghuDuelContext 非空:天墉生死状一期开局上下文。成局时由 freezeJianghuCaptainOwners 补上双方队长归属修订号再写进成局原件,
 	// 建房时原件里的这份原样放进 CreateBattleRequest;本字段传入的对象不改(它的确定性序列化是点名成局意图的幂等载荷)。
 	jianghuDuelContext *battlepb.JianghuDuelBattleContext
@@ -304,6 +307,7 @@ func buildGlobalDirect(ctx context.Context, s *svc.ServiceContext, mode pb.Match
 	}
 	f.IsWuxingTower = opts.isWuxingTower
 	f.TrialVowMask = opts.trialVowMask
+	f.TrialRestraintTier = opts.trialRestraintTier
 	if opts.jianghuDuelContext != nil {
 		var frozen *battlepb.JianghuDuelBattleContext
 		if frozen, e = freezeJianghuCaptainOwners(opts.jianghuDuelContext, profiles); e != nil {

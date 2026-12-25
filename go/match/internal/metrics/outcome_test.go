@@ -6,6 +6,8 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 	dto "github.com/prometheus/client_model/go"
+
+	"shared/gaugefresh"
 )
 
 func gaugeValue(t *testing.T, g prometheus.Gauge) float64 {
@@ -35,6 +37,13 @@ func TestOutcomeMetricsRegisteredAndWritten(t *testing.T) {
 	}
 	if got := gaugeValue(t, outcomeOutboxOldestAge.WithLabelValues("waiting")); got != 86400 {
 		t.Fatalf("waiting oldest = %v, want 86400", got)
+	}
+	SetGlobalDeadlineAbortOverdue(2, 90)
+	// 每写一次就记下刷新时刻:巡检一直读失败时不会再写,时刻停住,GaugeReadingStale 才看得见。
+	for _, reading := range []gaugefresh.Reading{StrandedFormationsReading, OutcomeOutboxBacklogReading, DeadlineAbortOverdueReading} {
+		if reading.LastSuccessUnix() == 0 {
+			t.Errorf("%s 写过之后没有记下刷新时刻", reading)
+		}
 	}
 	before := counterVecValue(outcomeOutboxDeliveryTotal, "first", "pending")
 	ObserveOutcomeOutboxDelivery("first", "pending")

@@ -371,7 +371,7 @@ robot battle 动作、匹配负载均衡、Excel 回合列(替代 kRoundDuration
 | # | 决策 | 理由 |
 |---|------|------|
 | D12 | **自动战斗是服务端状态**:`SetAutoBattle` 落在引擎 `BattleActorState.is_auto`;auto 单位在 `AllPlayersReady()` 中视为已就绪,`ResolveCurrentRound()` 的默认行动路径替他出手(2026-11-01 起先选职业主动技能,选不出才普攻随机存活敌人,class-skills.md §6.5) | 挂机玩家掉线/切后台照打;引擎确定性不受影响(选招不消费随机数,普攻本来就走引擎 RNG);状态进快照,重连/观战免费可见 |
-| D13 | **全自动房间按固定节奏推进**:装填回合时若 `AllPlayersReady()` 立即为真(全员挂机),回合 timer 改用 `kAutoRoundIntervalMs = 2000` 而非整个行动窗口(2026-10-10 更正:2000ms 是下限,出手单位超过 8 个时按每单位 250ms 放宽,`AutoRoundIntervalMsFor`,见 pve-team-size-matching.md §2.2) | 既不空转刷回合(观众/客户端跟得上),也不傻等手动的 25s 行动窗口(2026-10-29) |
+| D13 | **全自动房间按固定节奏推进**:装填回合时若 `AllPlayersReady()` 立即为真(全员挂机),回合 timer 改用 `kAutoRoundIntervalMs = 2000` 而非整个行动窗口(2026-10-10 更正:2000ms 是下限,出手单位超过 8 个时按每单位 250ms 放宽,`AutoRoundIntervalMsFor`,见 pve-team-size-matching.md §2.2。**2026-12-24 起不再这样算**:先按上一回合的演出时长等客户端播完,再留 `kAutoCommandWindowMs = 3000`,见 turn-battle-presentation.md §6.1;前面两个常量和这个函数 2026-12-25 已删) | 既不空转刷回合(观众/客户端跟得上),也不傻等手动的 25s 行动窗口(2026-10-29) |
 | D14 | **队伍上限 5 双侧强制**:引擎 `Initialize` 校验每队玩家 ≤ `kMaxBattleTeamSize = 5`(超限拒绝建房);match 侧 PVE_TEAM 人数上限按 `min(配置值, 5)` 收口(2026-10-09 起配置值是人数**上限**,凑满人数 = 请求的 `team_size`,见 pve-team-size-matching.md §3) | 产品口径"队伍上限五个人";Dungeon 表存在 max_team_size=10 的历史行,代码收口比改表重导安全 |
 | D15 | **5v5 PVP 启用既有枚举**:`MATCH_MODE_5V5` 走 FIFO 凑 10 人,弹出序前 5 人 team 0、后 5 人 team 1 | 复用 matcher/gather 全部管线,只改 requiredPlayers/teamIndexFor 两个开关点 |
 | D16 | **跑图不遇怪是既定架构,明文化**:场景内没有怪物实体、没有任何移动/碰撞触发战斗的逻辑;PVE 进战斗只有两条路——JoinQueue 匹配(solo 即配/组队凑单)与场景点名切磋。移动链路(MoveStart/MoveSync/导航裁决)与战斗系统零耦合,今后加"场景可见怪物"也必须走"点击怪物 → match 入口",禁止随机遇怪 | 用户产品决策(2026-08-31):跑路不遇怪 |
@@ -394,7 +394,7 @@ robot battle 动作、匹配负载均衡、Excel 回合列(替代 kRoundDuration
 ### 11.3 触点清单
 
 - 引擎:`SetActorAuto` / `AllPlayersReady` 跳过 auto / `BuildStateSnapshot.pending_actor_ids`
-  排除 auto / `Initialize` 队伍人数校验;常量 `kMaxBattleTeamSize=5`、`kAutoRoundIntervalMs=2000`
+  排除 auto / `Initialize` 队伍人数校验;常量 `kMaxBattleTeamSize=5`、`kAutoRoundIntervalMs=2000`(后者 2026-12-25 已删,见 D13)
   进 `constants/turn_battle_constants.h`;
 - battle 节点:`HandleSetAutoBattle`(手写 BattleClientPlayerGrpcImpl 新方法)+
   `ArmRoundTimer` 全自动检测(D13);
@@ -1288,7 +1288,7 @@ battle-transport-decision.md §6 和 D37 要删的东西全部还在,也都参�
    4. team-smoke(路由模式):`.\robot.exe -c etc/team_smoke.yaml` → `TEAM_SMOKE_OK`,每场(含 S8)都有 `[team-smoke] battle direct-connect delivery`
       且 `turn_results>=1`。
    5. features-smoke:用 `mode: features-smoke` 的配置选一个已有账号 / 角色,`features_smoke` 段配 `battle_config_id: 1`、
-      `accept_mission_id: 12`、`claim_mission_id: 12`、`verify_relogin: true` → `FEATURES_BATTLE_OK` 与 `FEATURES_SMOKE_OK`。
+      `accept_mission_id: 18`、`claim_mission_id: 18`、`verify_relogin: true` → `FEATURES_BATTLE_OK` 与 `FEATURES_SMOKE_OK`。
    6. K8s 路由模式 battle-smoke 的事后补验(D65)由用户指定环境后执行,判据同第 1 条。
 10. **Unity 实机**(第 9 步绿之后,在客户端仓):`pwsh -File tools/build_crosszone_player.ps1 -UnityExe "C:\Program Files\Unity\Hub\Editor\6000.6.0f1\Editor\Unity.exe"`
     重出播放器。**必须显式传 `-UnityExe`**:脚本默认值指向 6000.5.8f1(`build_crosszone_player.ps1:16`),而工程是 6000.6.0f1
@@ -1382,7 +1382,7 @@ battle-transport-decision.md §6 和 D37 要删的东西全部还在,也都参�
 
 **统一口径**:备战拒收时回什么码,决定 match 怪不怪他(`gather.go` 的 `errPrepareRejected`:业务码定罪,故障码谁也不怪、全员回队首)。
 
-- 没有活客户端 = 他自己不在(掉线、断线保留、离线托管、断线之后正在退出)→ 业务码 1006(`kFeatureUnavailable`),他(或他所在的整队)出局,其余人回队首。
+- 没有活客户端 = 他自己不在(掉线、断线保留、断线之后正在退出;离线托管从 2026-12-24 起除外,见本节末)→ 业务码 1006(`kFeatureUnavailable`),他(或他所在的整队)出局,其余人回队首。
 - 有活客户端、是服务器这边一时接不住 → 故障码,谁也不怪,下一轮再来:不知道 gate 实例回 1003(`kServiceUnavailable`);服务器在把他搬到别的节点、排空回 1004(`kEntityIsNull`);正在重新登录、认领还没结论回 1004。新载入还没建出实体时回的本来就是 1004,与此同口径。
 
 **改法**(`cpp/libs/services/scene/battle/system/player_battle.cpp`):
@@ -1400,14 +1400,24 @@ battle-transport-decision.md §6 和 D37 要删的东西全部还在,也都参�
 
 - 掉线的成员回 `kSessionNotFound` / `kEntityIsNull`(故障码):谁也不怪,有他的队一直凑局、一直失败。
 - 在 match 的 gather 里要求会话记录是 ONLINE:会话记录会滞后(月卡玩家掉线后保持 DISCONNECTING 数小时),两处规则会各走各的。
-- 让 battle 接受缺 gate 实例的名单:破坏防僵尸不变量(AGENTS §7 第 2 条,定向命令必带目标实例)。
-- 让离线的成员按自动行动开新的一局:备战会替不在场的人占道具、扣银两,输赢也由自动行动定。断线之前已经开打的那一局照常推进,那是他自己进的。
+- 让 battle 接受缺 gate 实例的名单:破坏防僵尸不变量(AGENTS §7 第 2 条,定向命令必带目标实例)。(2026-12-24 只对离线托管的人放行,见本节末:不发命令,不变量不受影响。)
+- 让离线的成员按自动行动开新的一局:备战会替不在场的人占道具、扣银两,输赢也由自动行动定。断线之前已经开打的那一局照常推进,那是他自己进的。(2026-12-24 起挂机月卡的离线托管是例外:负责人定的权益,只放行跟着在线队长的 PVE 组队。)
 
 **代价与边界**:
 
 - 刚掉线几秒的成员丢掉这张票,要自己重新排。
 - PrepareBattle 与 CreateBattle 之间掉线的,仍按旧路由开局,之后按自动行动推进(§3.2 照旧)。
 - 普通保留结束后(25~30 秒)约 5 秒内实体已不在,scene 回 1004,全员回队首。
+
+**2026-12-24 修订:离线托管的人能参战**(规则见 [挂机月卡离线托管参战](./afk-offline-hosted-battle.md);未编译、未跑单测,待 Gemini)
+
+- 问题:离线托管参战落地时,match 预检放行了托管中的队员,scene 备战却仍按本节「没有活会话」回 1006,整队开不了战。
+- scene:`ResolveGateRoute` 对托管中的人返回成功,gate 路由三项(会话号、gate 节点号、gate 实例)留空;`offline_hosted` 按「快照里没有会话号」标,与空路由永远同真同假。
+  普通断线保留照旧回 1006。守旗阵抓拍(`CaptureGarrisonSnapshot`)不跟着放宽,仍只收在线本人。
+- battle:建房校验只对 `offline_hosted` 的快照放行空 gate 路由,scene 路由谁都不能缺;对他不发大厅公告。不发命令,就没有「定向命令缺目标实例」的问题。
+- match:本场不许托管(PVP、首领、单人)而 scene 说他托管中(预检之后才断线),在落开局原件之前按 `errPrepareRejected` 让他出局。放进原件的话 battle 会拒绝整局建房,全队冻到 SQL 终局。
+- 他重连回来:备战时记下的会话号是 0,与新会话一定不同,`ConfirmBattle` 或进场钩子照常推重连提示。
+- 没选的做法:把断开的那条旧会话写进路由。gate 重启会复用会话号,他用同号接回来时 `ConfirmBattle` 判不出换过会话,就不推重连提示;旧 gate 实例没记下、进程也不在时还会回 1003,全队反复开不了战。
 - 重新登录的窗口通常是一次 TiDB 往返;存档库长时间不通时一直回 1004,有他的单一直凑不成,与存档库不通时其余玩法同一处境。
 
 **单测**(`cpp/tests/bag_test/player_battle_settlement_test.cpp`):`PrepareRefusesAMemberWithoutAUsableClientSession`(保留中回 1006、gate 实例未知回 1003,都齐了照常放行)、`PrepareRejectedWhileLeavingThisNode`(客户端已断 / 服务器在搬两种)、`PrepareDuringAReloginClaimIsNotBlamedOnThePlayer`(2026-12-18,含旧客户端留下退出标志的情形)。
@@ -1470,7 +1480,7 @@ battle 在表加载完成后读取文件一次，支持 `BATTLE_REWARD_CONFIG_PA
 
 用户明确本轮暂不处理独立 Java 玩法服务器，仅完成当前 C++/Go 服务端与客户端。验证结果在本次 `docs/PROGRESS.md` 条目及 `build/verification/battle-rewards-20261023/` 记录。
 
-## 25. 直接伤害只有一条结算路径，两条技能路径共用同一套规则（2026-12-22；未编译、未跑单测，待 Gemini）
+## 25. 直接伤害只有一条结算路径，两条技能路径共用同一套规则（2026-12-22 改完，12-23 入库，主分支 CI 编译并跑过单测）
 
 ### 25.1 问题
 
@@ -1598,4 +1608,39 @@ battle 在表加载完成后读取文件一次，支持 `BATTLE_REWARD_CONFIG_PA
 - 对玩家的数值影响集中在两处：竞技后段旧技能和职业技能变疼（补上本来就该有的渐盛加成）；幻境 3 水的冷却从减半变成少 1 回合，是削弱，回蓝则变多。
 - 平衡仿真（`tools/balance_sim/battle_engine.py`）本来就只有一套伤害结算，顺序与现在的 C++ 一致，第三、四轮的数值结论不用重跑。
 - 协议、配表、客户端都不用改：`absorbed` 客户端早就会显示，剩余回合和抵抗事件都由服务端下发。
-- Java 版的差异登记在 [todo_zh.md](../notes/todo_zh.md)「战斗直伤一条路径与幻境奇策口径」一条；Python 版由同日的移植窗口跟上，记在 Python 仓的移植文档里。
+- Java 版的差异登记在 [todo_zh.md](../notes/todo_zh.md)「战斗直伤一条路径与幻境奇策口径」一条；Python 版 12-22～12-24 跟上，见 Python 仓移植文档「基线外的专题对齐」。
+
+### 25.6 核对 Python 版战斗时查出的七处（2026-12-24）
+
+把 Python 版的战斗对着 C++ 逐个函数核，反过来查出 C++ 有七处和策划文档不符，当天改完。物法易势一处 12-23 已入库，主分支 CI 跑过单测；其余六处未编译、未跑单测，待 Gemini。
+
+| 规则 | 玩家看到的 | 原因 | 现在 |
+|---|---|---|---|
+| 物法易势 | 「法势」的回合不加成，也没有横幅 | 直接拿伤害类型当「势」存，法术是 0，和「没有易势」分不开 | 存 1（物势）、2（法势），算伤害时再由伤害类型换算 |
+| 队伍阵法（[策划](../planning/wuxing-gameplay-expansions-v1.md)模块 A：取 1 号位） | 1 号位没布阵，全队却用上了后面队友的阵法 | 取名单里第一个不是 0 的 | 只认每队名单里最先的那名玩家，他没布阵全队就没有 |
+| 临阵唤上来的宝宝 | 主人开着自动，新宝宝却在等下令，每回合都拖到超时；离线托管的主人回来取消自动之后，又指挥不了新宝宝 | 自动状态抄自开局快照 | 会放技能的新宝宝跟主人此刻的自动状态走，与 `SetActorAuto` 同口径 |
+| 战报「看配装」 | 变阵时换过的印和宝宝、投票克隆的技能、守旗阵里没上场的宝宝，和回放里打的对不上 | 建房时照抄入场快照 | 建房只记身份；印、宝宝、技能在录第一帧之前由 `RefreshReplayActorBuilds` 按局内单位填。宝宝只填玩家起的名，没起就留空，由客户端按种类查 |
+| 首领试炼、护卫救援、切磋的场外气血和法力 | 残血进去满血出来，阵亡还白送一次回满；不带自定义规则的切磋按场外的血蓝和道具入场 | 入场给满血，结算照样写回；两头各写一份条件，对不上 | 备战与结算共用 `LeavesFieldVitalsAlone`（`player_battle.cpp`）：满血满蓝、不带道具入场，战后不写回血蓝和宝宝。经验、掉落、击杀任务照常 |
+| 游历手记点数（[策划](../planning/activity-travel-pass-and-showcase-v1.md) §2.3） | 娱乐场、帮战和普通对人局打多少局都是 0 点 | 拿 `participated` 拦所有对人局，而它只有正式排位才填 | 只在正式排位看 `participated`；帮战胜局改按普通 PVE 那档 20 点（原来写成 30），平局负局 15 点 |
+| 离线托管的人参战 | 匹配放行了，备战却拒绝，整队开不了战 | 托管的人没有大厅连接，备战要求有 | 见 §23.5 末 |
+
+以后写规则照这三条来：
+
+- **同一个条件两个地方要用，就写成一个函数两处调。** 场外血蓝那处是入场和出场各写一份，加玩法时只改了一头。
+- **只在部分玩法里填的字段，读它之前先判玩法。** 否则别的玩法读到的永远是默认值。`participated` 只有正式排位填，`manual_action_rounds`、`effective_combat_contribution` 只有对人局填。
+- **0 已经表示「没有」时，不要再让它表示某个具体的值。** 伤害类型里法术是 0，不能直接当「现在是什么势」来存。
+
+影响面：状态都在一局战斗的内存里，或在玩家所在的场景节点上，没有新的跨实例数据，加减副本不受影响。协议、配表、客户端都不用改。
+
+用例：
+
+| 文件 | 用例 |
+|---|---|
+| `cpp/tests/turn_battle_engine_test/season_battle_test.cpp` | `PolarityRotationBoostsEachDamageTypeInItsOwnPhase`、`TeamFormationComesFromTheFirstMemberOnly` |
+| `cpp/tests/turn_battle_engine_test/ranked_battle_test.cpp` | `MidBattleSummonedPetFollowsOwnerAutoSwitch`；看配装的断言加在 `TacticalPrepFormalRankedSwapSealAndPetPrivacyAndLockIn` |
+| `cpp/tests/bag_test/player_battle_settlement_test.cpp` | `PrepareChallengeIgnoresFieldVitalsWithOrWithoutCustomRules`、`BossTrialAndChallengeLeaveFieldVitalsAlone`、`PrepareAdmitsAnOfflineHostedMemberWithAnEmptyGateRoute` |
+| `cpp/tests/bag_test/player_travel_pass_test.cpp` | `UnrankedPvpAndGuildWarCreditWithoutTheRankedParticipationFlag` |
+| `cpp/nodes/battle/tests/battle_observer_contract_test.cpp` | `OnlyAnOfflineHostedPlayerMayLackAGateRoute` |
+| `go/match/internal/logic/offline_hosting_stamp_test.go` | 改了旧用例：本场不许托管时让他出局，不再只清标记 |
+
+都在 CI 里：C++ 的随「C++ 构建门禁」、Go 的随「Go 全模块门禁」，每次推送和 PR 都跑。红了把第一条报错原文交回 Claude Code，不要改用例绕过。

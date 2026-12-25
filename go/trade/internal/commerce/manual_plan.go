@@ -142,12 +142,17 @@ func planReissue(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflo
 	return nil
 }
 
-// reissuable 报告转人工的原因是不是「可重发腿」:最终发放腿(deliver / return 阶段)、人民币寄售退回腿,或官方订单付款修订扣回/补发腿。
+// reissuable 报告转人工的原因是不是「可重发腿」:最终发放腿(deliver / return 阶段)、求购单没退到账的书(wanted_fill)、
+// 人民币寄售退回腿,或官方订单付款修订扣回/补发腿。
 // 补发之后回到原阶段,原阶段的判定沿 currentLeg / officialHeld 找到新腿。
 func reissuable(q *tradepb.TradeCommerceQuarantine) bool {
 	switch q.GetReason() {
 	case manualReasonFinalCredit:
-		return q.GetStage() == "deliver" || q.GetStage() == "return" || q.GetStage() == "rmb_delivery"
+		switch q.GetStage() {
+		case "deliver", "return", "rmb_delivery", stageWantedFill:
+			return true
+		}
+		return false
 	case manualReasonRmbReturn:
 		return true
 	case manualReasonPaymentReversal:

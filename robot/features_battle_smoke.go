@@ -17,14 +17,14 @@ import (
 	"robot/pkg"
 )
 
-// 只开放当前明确验收的 PVE1、任务12链；所有变更选项在连接账号之前校验。
+// 只开放当前明确验收的 PVE1 与引路线第一环(任务 18,打败一只灵狐)；所有变更选项在连接账号之前校验。
 func validateFeatureBattleOptions(options config.FeaturesSmokeConfig) error {
 	if options.BattleConfigID == 0 {
 		return nil
 	}
-	if options.BattleConfigID != 1 || options.Scope != 0 || options.AcceptMissionID != 12 ||
-		options.ClaimMissionID != 12 || !options.VerifyRelogin {
-		return fmt.Errorf("battle_config_id requires PVE1, scope=0, accept_mission_id=12, claim_mission_id=12 and verify_relogin=true")
+	if options.BattleConfigID != 1 || options.Scope != 0 || options.AcceptMissionID != 18 ||
+		options.ClaimMissionID != 18 || !options.VerifyRelogin {
+		return fmt.Errorf("battle_config_id requires PVE1, scope=0, accept_mission_id=18, claim_mission_id=18 and verify_relogin=true")
 	}
 	return nil
 }
@@ -131,9 +131,24 @@ func (s *featureSmokeSession) runFeatureBattle(cfg *config.Config) error {
 		return err
 	}
 	defer direct.Close()
-	if _, err := s.callDirect(direct, game.BattleClientPlayerSetAutoBattleMessageId,
-		&battle.SetAutoBattleRequest{BattleId: battleID, Enabled: true}); err != nil {
-		return err
+	// 自动指令(docs/planning/battle-round-flow-and-auto-command-v1.md):带上一场留下的普攻,battle 存下并回给本人;
+	// 取消即删;最后不带指令再开,由系统选技能打完。PVE1 的两只怪一回合打不完,前两步不会撞上终局。
+	basicAttack := []*battle.BattleAutoCommand{{
+		ActorType: battle.EBattleActorType_BATTLE_ACTOR_TYPE_PLAYER,
+		Action:    &battle.BattleAction{ActionType: battle.EBattleActionType_BATTLE_ACTION_ATTACK},
+	}}
+	for _, request := range []*battle.SetAutoBattleRequest{
+		{BattleId: battleID, Enabled: true, CarriedCommands: basicAttack},
+		{BattleId: battleID, Enabled: false},
+		{BattleId: battleID, Enabled: true},
+	} {
+		reply, err := s.callDirect(direct, game.BattleClientPlayerSetAutoBattleMessageId, request)
+		if err != nil {
+			return err
+		}
+		if saved := reply.(*battle.SetAutoBattleResponse).GetAutoCommands(); len(saved) != len(request.CarriedCommands) {
+			return fmt.Errorf("feature battle saved %d auto commands after enabled=%t, want %d", len(saved), request.Enabled, len(request.CarriedCommands))
+		}
 	}
 	endContext, cancelEnd := context.WithTimeout(context.Background(), battleSmokeEndTimeout)
 	body, err = waitFeatureBattleResponse(endContext, s.player, s.done, cursor, game.BattleClientPlayerNotifyBattleEndMessageId)

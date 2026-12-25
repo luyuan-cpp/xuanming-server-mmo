@@ -463,7 +463,8 @@ no node counters, but the cascade, the source's mirror-set SREM and the Agones r
   `Claimed`;剩余成员与镜像源、镜像标记都取快照。
 - **观测**:`scene_manager_scene_teardown_jobs_total{zone_id, kind, outcome=completed|recovered|deferred}`;
   `scene_manager_scene_teardown_oldest_pending_seconds{zone_id}`(只有领导者发布,跟随者归零),告警
-  `SceneManagerSceneTeardownStuck`(> 600s 持续 10 分钟)。日志前缀 `[SceneTeardown]`。
+  `SceneManagerSceneTeardownStuck`(> 600s 持续 10 分钟)。扫描停住或读不到 Redis 时这个数停更,由 `GaugeReadingStale` 报(2026-12-25,
+  [alert-reading-freshness.md](alert-reading-freshness.md))。日志前缀 `[SceneTeardown]`。
 - **别的路径怎么收**:Agones 名额漏还的其余来源(占了名额之后、登记之前崩溃,改派转移后删旧条目失败,登记结局未知)
   由 Agones rooms 对账逐条收(`agones-scene-node-high-density.md` §13.5,2026-11-10)。C++ 节点在 DestroyScene 之后才
   处理完一个在途的 CreateScene(回滚的那次补发早到)时实体仍会留下,scene_manager 这边收不了;由节点侧的归属对账收
@@ -1098,7 +1099,7 @@ fullSync 拿到 etcd 快照之后、换掉注册表镜像 `knownNodes` 之前,�
   空缺约一个锁 TTL 加一拍,`WorldNodeSaturated` / `LoadScoreDispersionLow` 的 for 计时会在换主时清零;
 - `nodes_by_role`:领导者发布全部 zone,跟随者只发布本 `ZoneId`,都给本 `ZoneId` 补 0;看板改为 `max by`;
 - 新告警(阈值已定(2026-11-12),压测出基线后可调):`SceneManagerLoadRefreshStalled`(刷新停摆 / 没有领导者;窗口 2 分钟 + for 5 分钟,
-  远大于锁 TTL 30 秒的正常换主)、`SceneManagerLoadRefreshFailing`
+  远大于锁 TTL 30 秒的正常换主;2026-12-25 起按 namespace 判,每个 zone 各选各的领导者,全局求和看不出单个区停了)、`SceneManagerLoadRefreshFailing`
   (`read_failed|write_failed`;`registry_failed` 已于 2026-11-05 随 zone 登记集合删除,规则也只匹配这两种)、`SceneManagerLoadRefreshSlow`
   (p99 > 2s:一拍 5 秒,刷新超过四成就挤占下一拍)、`SceneManagerLoadRefreshNodeErrors`
   (`load_refresh_node_errors_total` 持续增长 30 分钟,覆盖只记 `partial` 的个别节点长期读不到)。见 `deploy/k8s/scene-manager-alerts.yaml`

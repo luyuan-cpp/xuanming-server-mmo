@@ -4,6 +4,7 @@
 >
 > 配套总纲：
 > - **官方 95:5 与「时间保值」战略升级总纲（2026-12-07 拍板，最高经济口径）**：[economy-95to5-time-value-v1.md](economy-95to5-time-value-v1.md)
+> - **回合制「以弱胜强」四大策略爽点与候选玩法总纲（2026-12-24 录入）**：[battle-underdog-counterplay-and-solutions-v1.md](battle-underdog-counterplay-and-solutions-v1.md)
 > - 经济、稳物价与防骗安全总纲：[equipment-economy-charter.md](equipment-economy-charter.md)
 > - 装备品相、率土式永久制书与轻量化手艺总纲：[equipment-quality-and-skill-crafting-v1.md](equipment-quality-and-skill-crafting-v1.md)
 > - 核心战斗与“有空就玩”循环：[core-gameplay-loop.md](core-gameplay-loop.md)
@@ -17,6 +18,7 @@
 
 1. **好玩优先，绝不把核心乐趣拿去当交易税源。**
    - 设计玩法时先看玩家能做什么有意思的选择（如人物技能槽 + 装备词条/法宝 + 宝宝配合）。
+   - **锚定回合制「以弱胜强」四大策略爽点，严禁全放数值碾压（2026-12-24 录入）**：回合制玩家最爱看、最爱玩、最爱晒的核心爽点是 **「低战力反杀、阵容克制、神搭配、卡关解法」**——所有 PVE 关卡与 PVP 对抗必须留足靠机制破招（碎盾崩势、断疗反噬、化劲破绽、卡速解控、反戈借力）、战前临场变阵与人宠技能/法宝/阵法化学反应越级破局的空间，绝不允许把关卡设计成“只翻倍堆血攻、战力不够就必败”的纯数值检定墙，也绝不允许高配面板无脑自动平推一切机制（一切克制与神搭配严格源自免费同上限的技能/法宝/灵宠/五行阵法机制联动，严守下文红线 3 禁止付费抽卡与易容形象固定组合羁绊；详规与落地玩法矩阵见 [battle-underdog-counterplay-and-solutions-v1.md](battle-underdog-counterplay-and-solutions-v1.md)）。
    - 换流派、试新搭配必须轻快、低门槛，绝不用“高额重铸成本 / 拆装血亏”卡死玩家尝试新套路。
 
 2. **真不肝，严禁设计成「像上班」的玩法，且防“变相多开变肝”（负责人 2026-11-26 强制强化）。**

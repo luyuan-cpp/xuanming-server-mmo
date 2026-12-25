@@ -28,7 +28,21 @@ import (
 
 type stubMatchInternalForWar struct {
 	matchpb.MatchInternalClient
-	captured *matchpb.StartGuildWarBattleRequest
+	captured  *matchpb.StartGuildWarBattleRequest
+	teams     map[uint64]*matchpb.PlayerTeam
+	teamsErr  error
+	teamsRead *matchpb.ReadPlayerTeamsRequest
+}
+
+func (s *stubMatchInternalForWar) ReadPlayerTeams(_ context.Context, in *matchpb.ReadPlayerTeamsRequest, _ ...grpc.CallOption) (*matchpb.ReadPlayerTeamsResponse, error) {
+	s.teamsRead = proto.Clone(in).(*matchpb.ReadPlayerTeamsRequest)
+	resp := &matchpb.ReadPlayerTeamsResponse{Teams: map[uint64]*matchpb.PlayerTeam{}}
+	for _, id := range in.GetPlayerIds() {
+		if team := s.teams[id]; team != nil {
+			resp.Teams[id] = team
+		}
+	}
+	return resp, s.teamsErr
 }
 
 func (s *stubMatchInternalForWar) StartGuildWarBattle(_ context.Context, in *matchpb.StartGuildWarBattleRequest, _ ...grpc.CallOption) (*matchpb.StartGuildWarBattleResponse, error) {
@@ -66,6 +80,11 @@ func TestGuildWarSignedStarterSignsAndPreservesPayload(t *testing.T) {
 	verifier, err := serviceauth.New(map[string]string{"guild": secret})
 	require.NoError(t, err)
 	_, err = verifier.Verify(context.Background(), matchpb.MatchInternal_StartGuildWarBattle_FullMethodName, stub.captured)
+	require.NoError(t, err)
+
+	_, err = starter.ReadPlayerTeams(context.Background(), &matchpb.ReadPlayerTeamsRequest{PlayerIds: []uint64{101, 202}})
+	require.NoError(t, err)
+	_, err = verifier.Verify(context.Background(), matchpb.MatchInternal_ReadPlayerTeams_FullMethodName, stub.teamsRead)
 	require.NoError(t, err)
 }
 
@@ -137,6 +156,7 @@ func TestClientWarTargetHintsTrustsOnlyTheFieldOfItsOwnKind(t *testing.T) {
 		{pb.GuildWarTargetKind_GUILD_WAR_TARGET_KIND_LIVE_PLAYER, 0, 0},
 		{pb.GuildWarTargetKind_GUILD_WAR_TARGET_KIND_FIELD_PLAYER, 0, 0},
 		{pb.GuildWarTargetKind_GUILD_WAR_TARGET_KIND_QUICK_AUTO, 0, 0},
+		{pb.GuildWarTargetKind_GUILD_WAR_TARGET_KIND_FEUD_OPPONENT, 0, 0},
 		{pb.GuildWarTargetKind_GUILD_WAR_TARGET_KIND_UNSPECIFIED, 0, 0},
 	}
 	for _, tc := range cases {

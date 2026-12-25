@@ -103,7 +103,7 @@ struct FCfgGuildWarRuleRow : public FTableRowBase
 	UPROPERTY(BlueprintReadOnly, Category = "Config|GuildWarRule")
 	int32 garrison_refresh_cooldown_sec = 0;
 
-	/** 帮战第几回合起启用决胜煞气(复接 escalation_stacks) */
+	/** 帮战第几回合起启用决胜煞气(开战时冻结进这一局;0 或超过 20 回合上限=不启用) */
 	UPROPERTY(BlueprintReadOnly, Category = "Config|GuildWarRule")
 	int32 frenzy_start_round = 0;
 

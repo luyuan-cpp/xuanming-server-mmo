@@ -69,16 +69,16 @@ func plainDMLStatement(query string) bool {
 	}
 }
 
-// leadingKeyword 返回语句的首个关键字(大写)。跳过空白与注释:`#`、`-- `、`/* */`(含优化器提示 `/*+ */`),
-// 与 statement.go 里 validatePermissionStatement 读语句的那段循环同一口径。以下情况返回空串:
+// leadingKeyword 返回语句的首个关键字(大写)。跳过空白、注释(`#`、`-- `、`/* */`,含优化器提示 `/*+ */`)和左括号:
+// (SELECT …) UNION ALL (SELECT …) 是查询。判只读(statement.go 的 validatePermissionStatement)也用它。以下情况返回空串:
 //   - 注释没闭合;
-//   - 首个非注释字符不是字母,或关键字后面紧跟标识符字符(SELECTX 不是 SELECT,与 validateStatementEnvelope 的词边界一致);
+//   - 首个字符不是字母,或关键字后面紧跟标识符字符(SELECTX 不是 SELECT,与 validateStatementEnvelope 的词边界一致);
 //   - 关键字之前出现可执行注释(`/*!`、`/*T!`、`/*M!`):服务端会执行里面的内容,不能当空白跳过。
 //     运行池的词法包络本来就拒绝这种写法,这里再挡一次,免得本函数被单独调用时把注释里的 DDL 当成空白。
 func leadingKeyword(query string) string {
 	for i := 0; i < len(query); {
 		ch := query[i]
-		if sqlSpace(ch) {
+		if sqlSpace(ch) || ch == '(' {
 			i++
 			continue
 		}

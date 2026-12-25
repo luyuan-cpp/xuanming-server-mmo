@@ -82,6 +82,7 @@ $script:ExpectedGroups = [ordered]@{
     'db.audit-outbox'          = [ordered]@{
         'AuditOutboxForwardingLagging' = @('warning', '5m')
         'AuditOutboxForwardingStalled' = @('critical', '5m')
+        'AuditOutboxRelayStoreFailing' = @('warning', '10m')
         'AuditOutboxRecordsSkipped'    = @('warning', '0m')
         'AuditOutboxRelayDisabled'     = @('critical', '10m')
         'AuditOutboxUnitsUnowned'      = @('warning', '5m')
@@ -153,6 +154,13 @@ Test-Case '转发类规则:年龄按 kind 取最大、两级阈值;跳过按 inc
     $stalled = Get-RuleExpr -Body (Get-Rule -Rules $rules -Name 'AuditOutboxForwardingStalled').Body
     Assert-Equal -Expected 'max by (kind) (db_audit_outbox_oldest_pending_age_seconds) > 300' -Actual $lagging -Because 'warning:最老未投记录超过 5 分钟(设计 §9)'
     Assert-Equal -Expected 'max by (kind) (db_audit_outbox_oldest_pending_age_seconds) > 1800' -Actual $stalled -Because 'critical:超过 30 分钟(设计 §9)'
+    # 读不到的存档库不计入年龄(读数照样是 0),只能靠失败计数看出来。stage 取值是代码里的常量,起服时预置为 0。
+    Assert-Equal -Expected 'sum by (stage) (increase(db_audit_outbox_relay_errors_total{stage=~"read|delete"}[5m])) > 2' `
+        -Actual (Get-RuleExpr -Body (Get-Rule -Rules $rules -Name 'AuditOutboxRelayStoreFailing').Body) -Because '读、删存档库持续失败;produce 失败时积压年龄照样读得到,由上面两条报'
+    foreach ($stage in @('Read', 'Delete')) {
+        Assert-Match -Text $script:GoMetrics -Pattern ('(?m)^\s*AuditRelayStage{0}\s*=\s*"{1}"' -f $stage, $stage.ToLowerInvariant()) -Because "stage=$($stage.ToLowerInvariant()) 是代码里的取值"
+    }
+    Assert-Match -Text $script:GoMetrics -Pattern 'auditOutboxRelayErrors\.WithLabelValues\(stage\)\.Add\(0\)' -Because '失败计数按 stage 预置为 0'
     $skipped = Get-RuleExpr -Body (Get-Rule -Rules $rules -Name 'AuditOutboxRecordsSkipped').Body
     Assert-Equal -Expected 'sum by (namespace, reason) (increase(db_audit_outbox_records_skipped_total[10m])) > 0' -Actual $skipped -Because '跳过健康时恒 0,出现就报;按 zone 与原因分'
     Assert-Equal -Expected 'max(db_audit_outbox_relay_enabled) == 0' -Actual (Get-RuleExpr -Body (Get-Rule -Rules $rules -Name 'AuditOutboxRelayDisabled').Body) `

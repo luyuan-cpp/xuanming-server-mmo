@@ -1326,9 +1326,11 @@ type JoinQueueRequest struct {
 	IsWuxingTower bool `protobuf:"varint,13,opt,name=is_wuxing_tower,json=isWuxingTower,proto3" json:"is_wuxing_tower,omitempty"`
 	// 五行试炼志 V3 自选试炼誓约位图（bit0 禁控 / bit1 单宝 / bit2 无宠 / bit3 紧缩回合，有效值 0..0x0F）。
 	// 仅允许常驻试炼志 PVE 首领副本单人直开；其余模式非 0 一律拒绝。
-	TrialVowMask  uint32 `protobuf:"varint,14,opt,name=trial_vow_mask,json=trialVowMask,proto3" json:"trial_vow_mask,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	TrialVowMask uint32 `protobuf:"varint,14,opt,name=trial_vow_mask,json=trialVowMask,proto3" json:"trial_vow_mask,omitempty"`
+	// 以弱胜强 V1 自愿压面板「束修破境」档位（0=常规100%，1=85%，2=70%，3=55%）；仅允许试炼志 PVE 首领单人直开携带。
+	TrialRestraintTier uint32 `protobuf:"varint,15,opt,name=trial_restraint_tier,json=trialRestraintTier,proto3" json:"trial_restraint_tier,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *JoinQueueRequest) Reset() {
@@ -1456,6 +1458,13 @@ func (x *JoinQueueRequest) GetIsWuxingTower() bool {
 func (x *JoinQueueRequest) GetTrialVowMask() uint32 {
 	if x != nil {
 		return x.TrialVowMask
+	}
+	return 0
+}
+
+func (x *JoinQueueRequest) GetTrialRestraintTier() uint32 {
+	if x != nil {
+		return x.TrialRestraintTier
 	}
 	return 0
 }
@@ -1772,13 +1781,14 @@ func (x *GetQueueStatusResponse) GetSeasonId() uint32 {
 }
 
 type ChallengePlayerRequest struct {
-	state          protoimpl.MessageState  `protogen:"open.v1"`
-	PlayerId       uint64                  `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`                     // 发起者(权威身份以 session metadata 为准)
-	TargetPlayerId uint64                  `protobuf:"varint,2,opt,name=target_player_id,json=targetPlayerId,proto3" json:"target_player_id,omitempty"` // 被挑战者(客户端从场景 AOI 拿到)
-	BattleConfigId uint32                  `protobuf:"varint,3,opt,name=battle_config_id,json=battleConfigId,proto3" json:"battle_config_id,omitempty"` // PK 规则/场地配置(0 = 默认切磋规则)
-	CustomRules    *battle.CustomDuelRules `protobuf:"bytes,4,opt,name=custom_rules,json=customRules,proto3" json:"custom_rules,omitempty"`             // 道友切磋坊自定义规则（可空=默认真养成私密切磋）
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state           protoimpl.MessageState  `protogen:"open.v1"`
+	PlayerId        uint64                  `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`                        // 发起者(权威身份以 session metadata 为准)
+	TargetPlayerId  uint64                  `protobuf:"varint,2,opt,name=target_player_id,json=targetPlayerId,proto3" json:"target_player_id,omitempty"`    // 被挑战者(客户端从场景 AOI 拿到)
+	BattleConfigId  uint32                  `protobuf:"varint,3,opt,name=battle_config_id,json=battleConfigId,proto3" json:"battle_config_id,omitempty"`    // PK 规则/场地配置(0 = 默认切磋规则)
+	CustomRules     *battle.CustomDuelRules `protobuf:"bytes,4,opt,name=custom_rules,json=customRules,proto3" json:"custom_rules,omitempty"`                // 道友切磋坊自定义规则（可空=默认真养成私密切磋）
+	OpenShareTicket bool                    `protobuf:"varint,5,opt,name=open_share_ticket,json=openShareTicket,proto3" json:"open_share_ticket,omitempty"` // true = 生成不限特定目标、10 分钟有效期的开放式 1V1 好友切磋分享票（target_player_id 须为 0）
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *ChallengePlayerRequest) Reset() {
@@ -1837,6 +1847,13 @@ func (x *ChallengePlayerRequest) GetCustomRules() *battle.CustomDuelRules {
 		return x.CustomRules
 	}
 	return nil
+}
+
+func (x *ChallengePlayerRequest) GetOpenShareTicket() bool {
+	if x != nil {
+		return x.OpenShareTicket
+	}
+	return false
 }
 
 type ChallengePlayerResponse struct {
@@ -2013,15 +2030,16 @@ func (x *RespondChallengeResponse) GetErrorMessage() *base.TipInfoMessage {
 
 // 推给被挑战者的弹窗
 type ChallengeInviteS2C struct {
-	state          protoimpl.MessageState  `protogen:"open.v1"`
-	ChallengeId    uint64                  `protobuf:"varint,1,opt,name=challenge_id,json=challengeId,proto3" json:"challenge_id,omitempty"`
-	ChallengerId   uint64                  `protobuf:"varint,2,opt,name=challenger_id,json=challengerId,proto3" json:"challenger_id,omitempty"`
-	ChallengerName string                  `protobuf:"bytes,3,opt,name=challenger_name,json=challengerName,proto3" json:"challenger_name,omitempty"`
-	BattleConfigId uint32                  `protobuf:"varint,4,opt,name=battle_config_id,json=battleConfigId,proto3" json:"battle_config_id,omitempty"`
-	ExpiresAtMs    uint64                  `protobuf:"varint,5,opt,name=expires_at_ms,json=expiresAtMs,proto3" json:"expires_at_ms,omitempty"` // Unix 毫秒,过期客户端自动收起弹窗
-	CustomRules    *battle.CustomDuelRules `protobuf:"bytes,6,opt,name=custom_rules,json=customRules,proto3" json:"custom_rules,omitempty"`    // 发起者勾选的自定义切磋规则（弹窗明示给应战者）
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state           protoimpl.MessageState  `protogen:"open.v1"`
+	ChallengeId     uint64                  `protobuf:"varint,1,opt,name=challenge_id,json=challengeId,proto3" json:"challenge_id,omitempty"`
+	ChallengerId    uint64                  `protobuf:"varint,2,opt,name=challenger_id,json=challengerId,proto3" json:"challenger_id,omitempty"`
+	ChallengerName  string                  `protobuf:"bytes,3,opt,name=challenger_name,json=challengerName,proto3" json:"challenger_name,omitempty"`
+	BattleConfigId  uint32                  `protobuf:"varint,4,opt,name=battle_config_id,json=battleConfigId,proto3" json:"battle_config_id,omitempty"`
+	ExpiresAtMs     uint64                  `protobuf:"varint,5,opt,name=expires_at_ms,json=expiresAtMs,proto3" json:"expires_at_ms,omitempty"`             // Unix 毫秒,过期客户端自动收起弹窗
+	CustomRules     *battle.CustomDuelRules `protobuf:"bytes,6,opt,name=custom_rules,json=customRules,proto3" json:"custom_rules,omitempty"`                // 发起者勾选的自定义切磋规则（弹窗明示给应战者）
+	OpenShareTicket bool                    `protobuf:"varint,7,opt,name=open_share_ticket,json=openShareTicket,proto3" json:"open_share_ticket,omitempty"` // true = 来自微信/抖音分享或切磋口令的开放式 1V1 约战票
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *ChallengeInviteS2C) Reset() {
@@ -2094,6 +2112,13 @@ func (x *ChallengeInviteS2C) GetCustomRules() *battle.CustomDuelRules {
 		return x.CustomRules
 	}
 	return nil
+}
+
+func (x *ChallengeInviteS2C) GetOpenShareTicket() bool {
+	if x != nil {
+		return x.OpenShareTicket
+	}
+	return false
 }
 
 // 推给发起者(以及拒绝时推给双方)的结果
@@ -4414,12 +4439,15 @@ type RankedBattleSettlementView struct {
 	SettledAtMs             uint64                     `protobuf:"varint,18,opt,name=settled_at_ms,json=settledAtMs,proto3" json:"settled_at_ms,omitempty"`
 	CharacterPresetId       uint32                     `protobuf:"varint,19,opt,name=character_preset_id,json=characterPresetId,proto3" json:"character_preset_id,omitempty"`
 	PetPresetId             uint32                     `protobuf:"varint,20,opt,name=pet_preset_id,json=petPresetId,proto3" json:"pet_preset_id,omitempty"`
-	WinStreakAfter          uint32                     `protobuf:"varint,21,opt,name=win_streak_after,json=winStreakAfter,proto3" json:"win_streak_after,omitempty"`                  // 本局结算后的当前连胜数
-	EndedOpponentStreak     uint32                     `protobuf:"varint,22,opt,name=ended_opponent_streak,json=endedOpponentStreak,proto3" json:"ended_opponent_streak,omitempty"`   // 若本方获胜并终结了 >=3 连胜对手，记录被终结的最高连胜数（否则 0）
-	RevengedRival           bool                       `protobuf:"varint,23,opt,name=revenged_rival,json=revengedRival,proto3" json:"revenged_rival,omitempty"`                       // 论剑 V6：本局是否触发「雪耻复仇」荣誉印章
-	RevengedOpponentName    string                     `protobuf:"bytes,24,opt,name=revenged_opponent_name,json=revengedOpponentName,proto3" json:"revenged_opponent_name,omitempty"` // 论剑 V6：雪耻复仇对手名
-	RevengedWinsAfter       uint32                     `protobuf:"varint,25,opt,name=revenged_wins_after,json=revengedWinsAfter,proto3" json:"revenged_wins_after,omitempty"`         // 论剑 V6：含本局后的对阵胜场
-	RevengedLossesAfter     uint32                     `protobuf:"varint,26,opt,name=revenged_losses_after,json=revengedLossesAfter,proto3" json:"revenged_losses_after,omitempty"`   // 论剑 V6：含本局后的对阵负场
+	WinStreakAfter          uint32                     `protobuf:"varint,21,opt,name=win_streak_after,json=winStreakAfter,proto3" json:"win_streak_after,omitempty"`                        // 本局结算后的当前连胜数
+	EndedOpponentStreak     uint32                     `protobuf:"varint,22,opt,name=ended_opponent_streak,json=endedOpponentStreak,proto3" json:"ended_opponent_streak,omitempty"`         // 若本方获胜并终结了 >=3 连胜对手，记录被终结的最高连胜数（否则 0）
+	RevengedRival           bool                       `protobuf:"varint,23,opt,name=revenged_rival,json=revengedRival,proto3" json:"revenged_rival,omitempty"`                             // 论剑 V6：本局是否触发「雪耻复仇」荣誉印章
+	RevengedOpponentName    string                     `protobuf:"bytes,24,opt,name=revenged_opponent_name,json=revengedOpponentName,proto3" json:"revenged_opponent_name,omitempty"`       // 论剑 V6：雪耻复仇对手名
+	RevengedWinsAfter       uint32                     `protobuf:"varint,25,opt,name=revenged_wins_after,json=revengedWinsAfter,proto3" json:"revenged_wins_after,omitempty"`               // 论剑 V6：含本局后的对阵胜场
+	RevengedLossesAfter     uint32                     `protobuf:"varint,26,opt,name=revenged_losses_after,json=revengedLossesAfter,proto3" json:"revenged_losses_after,omitempty"`         // 论剑 V6：含本局后的对阵负场
+	EntryPowerScore         uint32                     `protobuf:"varint,27,opt,name=entry_power_score,json=entryPowerScore,proto3" json:"entry_power_score,omitempty"`                     // 以弱胜强 V1：本人入场修为分
+	OpponentAvgPowerScore   uint32                     `protobuf:"varint,28,opt,name=opponent_avg_power_score,json=opponentAvgPowerScore,proto3" json:"opponent_avg_power_score,omitempty"` // 以弱胜强 V1：敌方平均入场修为分
+	UnderdogDeficitPct      uint32                     `protobuf:"varint,29,opt,name=underdog_deficit_pct,json=underdogDeficitPct,proto3" json:"underdog_deficit_pct,omitempty"`            // 以弱胜强 V1：跨修为反杀幅度百分比（>=12 触发逆鳞反杀金印）
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
 }
@@ -4632,6 +4660,27 @@ func (x *RankedBattleSettlementView) GetRevengedWinsAfter() uint32 {
 func (x *RankedBattleSettlementView) GetRevengedLossesAfter() uint32 {
 	if x != nil {
 		return x.RevengedLossesAfter
+	}
+	return 0
+}
+
+func (x *RankedBattleSettlementView) GetEntryPowerScore() uint32 {
+	if x != nil {
+		return x.EntryPowerScore
+	}
+	return 0
+}
+
+func (x *RankedBattleSettlementView) GetOpponentAvgPowerScore() uint32 {
+	if x != nil {
+		return x.OpponentAvgPowerScore
+	}
+	return 0
+}
+
+func (x *RankedBattleSettlementView) GetUnderdogDeficitPct() uint32 {
+	if x != nil {
+		return x.UnderdogDeficitPct
 	}
 	return 0
 }
@@ -4942,8 +4991,9 @@ type GetRankedProfileResponse struct {
 	History         []*RankedPlayerSeasonSummary  `protobuf:"bytes,8,rep,name=history,proto3" json:"history,omitempty"`                            // 往季记录(season_id 降序)
 	PastSeasons     []*RankedSeasonInfo           `protobuf:"bytes,9,rep,name=past_seasons,json=pastSeasons,proto3" json:"past_seasons,omitempty"` // 往季赛季摘要(含封榜/榜首题名)
 	ServerTimeMs    uint64                        `protobuf:"varint,10,opt,name=server_time_ms,json=serverTimeMs,proto3" json:"server_time_ms,omitempty"`
-	FeaturedBuilds  []*RankedFeaturedBuildView    `protobuf:"bytes,11,rep,name=featured_builds,json=featuredBuilds,proto3" json:"featured_builds,omitempty"` // 论剑 V6：本季问道名局高段热门流派（Top 5）
-	TopRivals       []*RankedRivalrySummary       `protobuf:"bytes,12,rep,name=top_rivals,json=topRivals,proto3" json:"top_rivals,omitempty"`                // 论剑 V6：本人本季宿敌恩怨账本（Top 8）
+	FeaturedBuilds  []*RankedFeaturedBuildView    `protobuf:"bytes,11,rep,name=featured_builds,json=featuredBuilds,proto3" json:"featured_builds,omitempty"`    // 论剑 V6：本季问道名局高段热门流派（Top 5）
+	TopRivals       []*RankedRivalrySummary       `protobuf:"bytes,12,rep,name=top_rivals,json=topRivals,proto3" json:"top_rivals,omitempty"`                   // 论剑 V6：本人本季宿敌恩怨账本（Top 8）
+	UnderdogBattles []*RankedUnderdogBattleView   `protobuf:"bytes,13,rep,name=underdog_battles,json=underdogBattles,proto3" json:"underdog_battles,omitempty"` // 以弱胜强 V1：本季问道名局「以弱胜强神局」榜（Top 10）
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -5058,6 +5108,13 @@ func (x *GetRankedProfileResponse) GetFeaturedBuilds() []*RankedFeaturedBuildVie
 func (x *GetRankedProfileResponse) GetTopRivals() []*RankedRivalrySummary {
 	if x != nil {
 		return x.TopRivals
+	}
+	return nil
+}
+
+func (x *GetRankedProfileResponse) GetUnderdogBattles() []*RankedUnderdogBattleView {
+	if x != nil {
+		return x.UnderdogBattles
 	}
 	return nil
 }
@@ -10543,6 +10600,8 @@ type TrialChallengeCardView struct {
 	HasReplay         bool                   `protobuf:"varint,13,opt,name=has_replay,json=hasReplay,proto3" json:"has_replay,omitempty"`
 	CreatedMs         uint64                 `protobuf:"varint,14,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`
 	ExpiresMs         uint64                 `protobuf:"varint,15,opt,name=expires_ms,json=expiresMs,proto3" json:"expires_ms,omitempty"`
+	RestraintTier     uint32                 `protobuf:"varint,16,opt,name=restraint_tier,json=restraintTier,proto3" json:"restraint_tier,omitempty"`
+	EntryPowerScore   uint32                 `protobuf:"varint,17,opt,name=entry_power_score,json=entryPowerScore,proto3" json:"entry_power_score,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -10678,6 +10737,20 @@ func (x *TrialChallengeCardView) GetCreatedMs() uint64 {
 func (x *TrialChallengeCardView) GetExpiresMs() uint64 {
 	if x != nil {
 		return x.ExpiresMs
+	}
+	return 0
+}
+
+func (x *TrialChallengeCardView) GetRestraintTier() uint32 {
+	if x != nil {
+		return x.RestraintTier
+	}
+	return 0
+}
+
+func (x *TrialChallengeCardView) GetEntryPowerScore() uint32 {
+	if x != nil {
+		return x.EntryPowerScore
 	}
 	return 0
 }
@@ -12398,11 +12471,983 @@ func (x *PullBattleSpectateChatResponse) GetServerTimeMs() uint64 {
 	return 0
 }
 
+type TrialUnderdogSolutionView struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	JournalEntryId    uint32                 `protobuf:"varint,1,opt,name=journal_entry_id,json=journalEntryId,proto3" json:"journal_entry_id,omitempty"`
+	PlayerId          uint64                 `protobuf:"varint,2,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
+	PlayerName        string                 `protobuf:"bytes,3,opt,name=player_name,json=playerName,proto3" json:"player_name,omitempty"`
+	BattleId          uint64                 `protobuf:"varint,4,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
+	EntryPowerScore   uint32                 `protobuf:"varint,5,opt,name=entry_power_score,json=entryPowerScore,proto3" json:"entry_power_score,omitempty"`
+	RestraintTier     uint32                 `protobuf:"varint,6,opt,name=restraint_tier,json=restraintTier,proto3" json:"restraint_tier,omitempty"`
+	VowMask           uint32                 `protobuf:"varint,7,opt,name=vow_mask,json=vowMask,proto3" json:"vow_mask,omitempty"`
+	TotalRounds       uint32                 `protobuf:"varint,8,opt,name=total_rounds,json=totalRounds,proto3" json:"total_rounds,omitempty"`
+	FormationId       uint32                 `protobuf:"varint,9,opt,name=formation_id,json=formationId,proto3" json:"formation_id,omitempty"`
+	CoreSkillIds      []uint32               `protobuf:"varint,10,rep,packed,name=core_skill_ids,json=coreSkillIds,proto3" json:"core_skill_ids,omitempty"`
+	ArtifactEffectIds []uint32               `protobuf:"varint,11,rep,packed,name=artifact_effect_ids,json=artifactEffectIds,proto3" json:"artifact_effect_ids,omitempty"`
+	SeasonSealId      uint32                 `protobuf:"varint,12,opt,name=season_seal_id,json=seasonSealId,proto3" json:"season_seal_id,omitempty"`
+	PetTableId        uint32                 `protobuf:"varint,13,opt,name=pet_table_id,json=petTableId,proto3" json:"pet_table_id,omitempty"`
+	AchievedMs        uint64                 `protobuf:"varint,14,opt,name=achieved_ms,json=achievedMs,proto3" json:"achieved_ms,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *TrialUnderdogSolutionView) Reset() {
+	*x = TrialUnderdogSolutionView{}
+	mi := &file_proto_match_match_service_proto_msgTypes[147]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TrialUnderdogSolutionView) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TrialUnderdogSolutionView) ProtoMessage() {}
+
+func (x *TrialUnderdogSolutionView) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_service_proto_msgTypes[147]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TrialUnderdogSolutionView.ProtoReflect.Descriptor instead.
+func (*TrialUnderdogSolutionView) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{147}
+}
+
+func (x *TrialUnderdogSolutionView) GetJournalEntryId() uint32 {
+	if x != nil {
+		return x.JournalEntryId
+	}
+	return 0
+}
+
+func (x *TrialUnderdogSolutionView) GetPlayerId() uint64 {
+	if x != nil {
+		return x.PlayerId
+	}
+	return 0
+}
+
+func (x *TrialUnderdogSolutionView) GetPlayerName() string {
+	if x != nil {
+		return x.PlayerName
+	}
+	return ""
+}
+
+func (x *TrialUnderdogSolutionView) GetBattleId() uint64 {
+	if x != nil {
+		return x.BattleId
+	}
+	return 0
+}
+
+func (x *TrialUnderdogSolutionView) GetEntryPowerScore() uint32 {
+	if x != nil {
+		return x.EntryPowerScore
+	}
+	return 0
+}
+
+func (x *TrialUnderdogSolutionView) GetRestraintTier() uint32 {
+	if x != nil {
+		return x.RestraintTier
+	}
+	return 0
+}
+
+func (x *TrialUnderdogSolutionView) GetVowMask() uint32 {
+	if x != nil {
+		return x.VowMask
+	}
+	return 0
+}
+
+func (x *TrialUnderdogSolutionView) GetTotalRounds() uint32 {
+	if x != nil {
+		return x.TotalRounds
+	}
+	return 0
+}
+
+func (x *TrialUnderdogSolutionView) GetFormationId() uint32 {
+	if x != nil {
+		return x.FormationId
+	}
+	return 0
+}
+
+func (x *TrialUnderdogSolutionView) GetCoreSkillIds() []uint32 {
+	if x != nil {
+		return x.CoreSkillIds
+	}
+	return nil
+}
+
+func (x *TrialUnderdogSolutionView) GetArtifactEffectIds() []uint32 {
+	if x != nil {
+		return x.ArtifactEffectIds
+	}
+	return nil
+}
+
+func (x *TrialUnderdogSolutionView) GetSeasonSealId() uint32 {
+	if x != nil {
+		return x.SeasonSealId
+	}
+	return 0
+}
+
+func (x *TrialUnderdogSolutionView) GetPetTableId() uint32 {
+	if x != nil {
+		return x.PetTableId
+	}
+	return 0
+}
+
+func (x *TrialUnderdogSolutionView) GetAchievedMs() uint64 {
+	if x != nil {
+		return x.AchievedMs
+	}
+	return 0
+}
+
+type ListTrialUnderdogSolutionsRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	JournalEntryId uint32                 `protobuf:"varint,1,opt,name=journal_entry_id,json=journalEntryId,proto3" json:"journal_entry_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *ListTrialUnderdogSolutionsRequest) Reset() {
+	*x = ListTrialUnderdogSolutionsRequest{}
+	mi := &file_proto_match_match_service_proto_msgTypes[148]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListTrialUnderdogSolutionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListTrialUnderdogSolutionsRequest) ProtoMessage() {}
+
+func (x *ListTrialUnderdogSolutionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_service_proto_msgTypes[148]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListTrialUnderdogSolutionsRequest.ProtoReflect.Descriptor instead.
+func (*ListTrialUnderdogSolutionsRequest) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{148}
+}
+
+func (x *ListTrialUnderdogSolutionsRequest) GetJournalEntryId() uint32 {
+	if x != nil {
+		return x.JournalEntryId
+	}
+	return 0
+}
+
+type ListTrialUnderdogSolutionsResponse struct {
+	state          protoimpl.MessageState       `protogen:"open.v1"`
+	ErrorMessage   *base.TipInfoMessage         `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	JournalEntryId uint32                       `protobuf:"varint,2,opt,name=journal_entry_id,json=journalEntryId,proto3" json:"journal_entry_id,omitempty"`
+	Solutions      []*TrialUnderdogSolutionView `protobuf:"bytes,3,rep,name=solutions,proto3" json:"solutions,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *ListTrialUnderdogSolutionsResponse) Reset() {
+	*x = ListTrialUnderdogSolutionsResponse{}
+	mi := &file_proto_match_match_service_proto_msgTypes[149]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListTrialUnderdogSolutionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListTrialUnderdogSolutionsResponse) ProtoMessage() {}
+
+func (x *ListTrialUnderdogSolutionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_service_proto_msgTypes[149]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListTrialUnderdogSolutionsResponse.ProtoReflect.Descriptor instead.
+func (*ListTrialUnderdogSolutionsResponse) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{149}
+}
+
+func (x *ListTrialUnderdogSolutionsResponse) GetErrorMessage() *base.TipInfoMessage {
+	if x != nil {
+		return x.ErrorMessage
+	}
+	return nil
+}
+
+func (x *ListTrialUnderdogSolutionsResponse) GetJournalEntryId() uint32 {
+	if x != nil {
+		return x.JournalEntryId
+	}
+	return 0
+}
+
+func (x *ListTrialUnderdogSolutionsResponse) GetSolutions() []*TrialUnderdogSolutionView {
+	if x != nil {
+		return x.Solutions
+	}
+	return nil
+}
+
+type RankedUnderdogBattleView struct {
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	BattleId              uint64                 `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
+	WinnerPlayerId        uint64                 `protobuf:"varint,2,opt,name=winner_player_id,json=winnerPlayerId,proto3" json:"winner_player_id,omitempty"`
+	WinnerPlayerName      string                 `protobuf:"bytes,3,opt,name=winner_player_name,json=winnerPlayerName,proto3" json:"winner_player_name,omitempty"`
+	WinnerRatingCenti     int64                  `protobuf:"varint,4,opt,name=winner_rating_centi,json=winnerRatingCenti,proto3" json:"winner_rating_centi,omitempty"`
+	TeamSize              uint32                 `protobuf:"varint,5,opt,name=team_size,json=teamSize,proto3" json:"team_size,omitempty"`
+	TotalRounds           uint32                 `protobuf:"varint,6,opt,name=total_rounds,json=totalRounds,proto3" json:"total_rounds,omitempty"`
+	EntryPowerScore       uint32                 `protobuf:"varint,7,opt,name=entry_power_score,json=entryPowerScore,proto3" json:"entry_power_score,omitempty"`
+	OpponentAvgPowerScore uint32                 `protobuf:"varint,8,opt,name=opponent_avg_power_score,json=opponentAvgPowerScore,proto3" json:"opponent_avg_power_score,omitempty"`
+	UnderdogDeficitPct    uint32                 `protobuf:"varint,9,opt,name=underdog_deficit_pct,json=underdogDeficitPct,proto3" json:"underdog_deficit_pct,omitempty"`
+	FormationId           uint32                 `protobuf:"varint,10,opt,name=formation_id,json=formationId,proto3" json:"formation_id,omitempty"`
+	SeasonSealId          uint32                 `protobuf:"varint,11,opt,name=season_seal_id,json=seasonSealId,proto3" json:"season_seal_id,omitempty"`
+	StarterPetTableId     uint32                 `protobuf:"varint,12,opt,name=starter_pet_table_id,json=starterPetTableId,proto3" json:"starter_pet_table_id,omitempty"`
+	CoreSkillIds          []uint32               `protobuf:"varint,13,rep,packed,name=core_skill_ids,json=coreSkillIds,proto3" json:"core_skill_ids,omitempty"`
+	AchievedMs            uint64                 `protobuf:"varint,14,opt,name=achieved_ms,json=achievedMs,proto3" json:"achieved_ms,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *RankedUnderdogBattleView) Reset() {
+	*x = RankedUnderdogBattleView{}
+	mi := &file_proto_match_match_service_proto_msgTypes[150]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RankedUnderdogBattleView) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RankedUnderdogBattleView) ProtoMessage() {}
+
+func (x *RankedUnderdogBattleView) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_service_proto_msgTypes[150]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RankedUnderdogBattleView.ProtoReflect.Descriptor instead.
+func (*RankedUnderdogBattleView) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{150}
+}
+
+func (x *RankedUnderdogBattleView) GetBattleId() uint64 {
+	if x != nil {
+		return x.BattleId
+	}
+	return 0
+}
+
+func (x *RankedUnderdogBattleView) GetWinnerPlayerId() uint64 {
+	if x != nil {
+		return x.WinnerPlayerId
+	}
+	return 0
+}
+
+func (x *RankedUnderdogBattleView) GetWinnerPlayerName() string {
+	if x != nil {
+		return x.WinnerPlayerName
+	}
+	return ""
+}
+
+func (x *RankedUnderdogBattleView) GetWinnerRatingCenti() int64 {
+	if x != nil {
+		return x.WinnerRatingCenti
+	}
+	return 0
+}
+
+func (x *RankedUnderdogBattleView) GetTeamSize() uint32 {
+	if x != nil {
+		return x.TeamSize
+	}
+	return 0
+}
+
+func (x *RankedUnderdogBattleView) GetTotalRounds() uint32 {
+	if x != nil {
+		return x.TotalRounds
+	}
+	return 0
+}
+
+func (x *RankedUnderdogBattleView) GetEntryPowerScore() uint32 {
+	if x != nil {
+		return x.EntryPowerScore
+	}
+	return 0
+}
+
+func (x *RankedUnderdogBattleView) GetOpponentAvgPowerScore() uint32 {
+	if x != nil {
+		return x.OpponentAvgPowerScore
+	}
+	return 0
+}
+
+func (x *RankedUnderdogBattleView) GetUnderdogDeficitPct() uint32 {
+	if x != nil {
+		return x.UnderdogDeficitPct
+	}
+	return 0
+}
+
+func (x *RankedUnderdogBattleView) GetFormationId() uint32 {
+	if x != nil {
+		return x.FormationId
+	}
+	return 0
+}
+
+func (x *RankedUnderdogBattleView) GetSeasonSealId() uint32 {
+	if x != nil {
+		return x.SeasonSealId
+	}
+	return 0
+}
+
+func (x *RankedUnderdogBattleView) GetStarterPetTableId() uint32 {
+	if x != nil {
+		return x.StarterPetTableId
+	}
+	return 0
+}
+
+func (x *RankedUnderdogBattleView) GetCoreSkillIds() []uint32 {
+	if x != nil {
+		return x.CoreSkillIds
+	}
+	return nil
+}
+
+func (x *RankedUnderdogBattleView) GetAchievedMs() uint64 {
+	if x != nil {
+		return x.AchievedMs
+	}
+	return 0
+}
+
+type BattleShareCardView struct {
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	ShareId               uint64                 `protobuf:"varint,1,opt,name=share_id,json=shareId,proto3" json:"share_id,omitempty"`
+	OwnerPlayerId         uint64                 `protobuf:"varint,2,opt,name=owner_player_id,json=ownerPlayerId,proto3" json:"owner_player_id,omitempty"`
+	OwnerName             string                 `protobuf:"bytes,3,opt,name=owner_name,json=ownerName,proto3" json:"owner_name,omitempty"`
+	BattleId              uint64                 `protobuf:"varint,4,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
+	Mode                  MatchMode              `protobuf:"varint,5,opt,name=mode,proto3,enum=match.MatchMode" json:"mode,omitempty"`
+	BattleConfigId        uint32                 `protobuf:"varint,6,opt,name=battle_config_id,json=battleConfigId,proto3" json:"battle_config_id,omitempty"`
+	Outcome               battle.EBattleOutcome  `protobuf:"varint,7,opt,name=outcome,proto3,enum=EBattleOutcome" json:"outcome,omitempty"`
+	OwnerTeamIndex        uint32                 `protobuf:"varint,8,opt,name=owner_team_index,json=ownerTeamIndex,proto3" json:"owner_team_index,omitempty"`
+	TotalRounds           uint32                 `protobuf:"varint,9,opt,name=total_rounds,json=totalRounds,proto3" json:"total_rounds,omitempty"`
+	EntryPowerScore       uint32                 `protobuf:"varint,10,opt,name=entry_power_score,json=entryPowerScore,proto3" json:"entry_power_score,omitempty"`
+	OpponentAvgPowerScore uint32                 `protobuf:"varint,11,opt,name=opponent_avg_power_score,json=opponentAvgPowerScore,proto3" json:"opponent_avg_power_score,omitempty"`
+	UnderdogDeficitPct    uint32                 `protobuf:"varint,12,opt,name=underdog_deficit_pct,json=underdogDeficitPct,proto3" json:"underdog_deficit_pct,omitempty"`
+	JournalEntryId        uint32                 `protobuf:"varint,13,opt,name=journal_entry_id,json=journalEntryId,proto3" json:"journal_entry_id,omitempty"`
+	VowMask               uint32                 `protobuf:"varint,14,opt,name=vow_mask,json=vowMask,proto3" json:"vow_mask,omitempty"`
+	RestraintTier         uint32                 `protobuf:"varint,15,opt,name=restraint_tier,json=restraintTier,proto3" json:"restraint_tier,omitempty"`
+	HasReplay             bool                   `protobuf:"varint,16,opt,name=has_replay,json=hasReplay,proto3" json:"has_replay,omitempty"`
+	CreatedMs             uint64                 `protobuf:"varint,17,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`
+	ExpiresMs             uint64                 `protobuf:"varint,18,opt,name=expires_ms,json=expiresMs,proto3" json:"expires_ms,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *BattleShareCardView) Reset() {
+	*x = BattleShareCardView{}
+	mi := &file_proto_match_match_service_proto_msgTypes[151]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BattleShareCardView) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BattleShareCardView) ProtoMessage() {}
+
+func (x *BattleShareCardView) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_service_proto_msgTypes[151]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BattleShareCardView.ProtoReflect.Descriptor instead.
+func (*BattleShareCardView) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{151}
+}
+
+func (x *BattleShareCardView) GetShareId() uint64 {
+	if x != nil {
+		return x.ShareId
+	}
+	return 0
+}
+
+func (x *BattleShareCardView) GetOwnerPlayerId() uint64 {
+	if x != nil {
+		return x.OwnerPlayerId
+	}
+	return 0
+}
+
+func (x *BattleShareCardView) GetOwnerName() string {
+	if x != nil {
+		return x.OwnerName
+	}
+	return ""
+}
+
+func (x *BattleShareCardView) GetBattleId() uint64 {
+	if x != nil {
+		return x.BattleId
+	}
+	return 0
+}
+
+func (x *BattleShareCardView) GetMode() MatchMode {
+	if x != nil {
+		return x.Mode
+	}
+	return MatchMode_MATCH_MODE_UNSPECIFIED
+}
+
+func (x *BattleShareCardView) GetBattleConfigId() uint32 {
+	if x != nil {
+		return x.BattleConfigId
+	}
+	return 0
+}
+
+func (x *BattleShareCardView) GetOutcome() battle.EBattleOutcome {
+	if x != nil {
+		return x.Outcome
+	}
+	return battle.EBattleOutcome(0)
+}
+
+func (x *BattleShareCardView) GetOwnerTeamIndex() uint32 {
+	if x != nil {
+		return x.OwnerTeamIndex
+	}
+	return 0
+}
+
+func (x *BattleShareCardView) GetTotalRounds() uint32 {
+	if x != nil {
+		return x.TotalRounds
+	}
+	return 0
+}
+
+func (x *BattleShareCardView) GetEntryPowerScore() uint32 {
+	if x != nil {
+		return x.EntryPowerScore
+	}
+	return 0
+}
+
+func (x *BattleShareCardView) GetOpponentAvgPowerScore() uint32 {
+	if x != nil {
+		return x.OpponentAvgPowerScore
+	}
+	return 0
+}
+
+func (x *BattleShareCardView) GetUnderdogDeficitPct() uint32 {
+	if x != nil {
+		return x.UnderdogDeficitPct
+	}
+	return 0
+}
+
+func (x *BattleShareCardView) GetJournalEntryId() uint32 {
+	if x != nil {
+		return x.JournalEntryId
+	}
+	return 0
+}
+
+func (x *BattleShareCardView) GetVowMask() uint32 {
+	if x != nil {
+		return x.VowMask
+	}
+	return 0
+}
+
+func (x *BattleShareCardView) GetRestraintTier() uint32 {
+	if x != nil {
+		return x.RestraintTier
+	}
+	return 0
+}
+
+func (x *BattleShareCardView) GetHasReplay() bool {
+	if x != nil {
+		return x.HasReplay
+	}
+	return false
+}
+
+func (x *BattleShareCardView) GetCreatedMs() uint64 {
+	if x != nil {
+		return x.CreatedMs
+	}
+	return 0
+}
+
+func (x *BattleShareCardView) GetExpiresMs() uint64 {
+	if x != nil {
+		return x.ExpiresMs
+	}
+	return 0
+}
+
+type CreateBattleShareCardRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	BattleId      uint64                 `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateBattleShareCardRequest) Reset() {
+	*x = CreateBattleShareCardRequest{}
+	mi := &file_proto_match_match_service_proto_msgTypes[152]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateBattleShareCardRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateBattleShareCardRequest) ProtoMessage() {}
+
+func (x *CreateBattleShareCardRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_service_proto_msgTypes[152]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateBattleShareCardRequest.ProtoReflect.Descriptor instead.
+func (*CreateBattleShareCardRequest) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{152}
+}
+
+func (x *CreateBattleShareCardRequest) GetBattleId() uint64 {
+	if x != nil {
+		return x.BattleId
+	}
+	return 0
+}
+
+type CreateBattleShareCardResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ErrorMessage  *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	Card          *BattleShareCardView   `protobuf:"bytes,2,opt,name=card,proto3" json:"card,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateBattleShareCardResponse) Reset() {
+	*x = CreateBattleShareCardResponse{}
+	mi := &file_proto_match_match_service_proto_msgTypes[153]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateBattleShareCardResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateBattleShareCardResponse) ProtoMessage() {}
+
+func (x *CreateBattleShareCardResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_service_proto_msgTypes[153]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateBattleShareCardResponse.ProtoReflect.Descriptor instead.
+func (*CreateBattleShareCardResponse) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{153}
+}
+
+func (x *CreateBattleShareCardResponse) GetErrorMessage() *base.TipInfoMessage {
+	if x != nil {
+		return x.ErrorMessage
+	}
+	return nil
+}
+
+func (x *CreateBattleShareCardResponse) GetCard() *BattleShareCardView {
+	if x != nil {
+		return x.Card
+	}
+	return nil
+}
+
+type GetBattleShareCardRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ShareId       uint64                 `protobuf:"varint,1,opt,name=share_id,json=shareId,proto3" json:"share_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetBattleShareCardRequest) Reset() {
+	*x = GetBattleShareCardRequest{}
+	mi := &file_proto_match_match_service_proto_msgTypes[154]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetBattleShareCardRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetBattleShareCardRequest) ProtoMessage() {}
+
+func (x *GetBattleShareCardRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_service_proto_msgTypes[154]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetBattleShareCardRequest.ProtoReflect.Descriptor instead.
+func (*GetBattleShareCardRequest) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{154}
+}
+
+func (x *GetBattleShareCardRequest) GetShareId() uint64 {
+	if x != nil {
+		return x.ShareId
+	}
+	return 0
+}
+
+type GetBattleShareCardResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ErrorMessage  *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	Card          *BattleShareCardView   `protobuf:"bytes,2,opt,name=card,proto3" json:"card,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetBattleShareCardResponse) Reset() {
+	*x = GetBattleShareCardResponse{}
+	mi := &file_proto_match_match_service_proto_msgTypes[155]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetBattleShareCardResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetBattleShareCardResponse) ProtoMessage() {}
+
+func (x *GetBattleShareCardResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_service_proto_msgTypes[155]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetBattleShareCardResponse.ProtoReflect.Descriptor instead.
+func (*GetBattleShareCardResponse) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{155}
+}
+
+func (x *GetBattleShareCardResponse) GetErrorMessage() *base.TipInfoMessage {
+	if x != nil {
+		return x.ErrorMessage
+	}
+	return nil
+}
+
+func (x *GetBattleShareCardResponse) GetCard() *BattleShareCardView {
+	if x != nil {
+		return x.Card
+	}
+	return nil
+}
+
+type GetSharedBattleReplayRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ShareId       uint64                 `protobuf:"varint,1,opt,name=share_id,json=shareId,proto3" json:"share_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSharedBattleReplayRequest) Reset() {
+	*x = GetSharedBattleReplayRequest{}
+	mi := &file_proto_match_match_service_proto_msgTypes[156]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSharedBattleReplayRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSharedBattleReplayRequest) ProtoMessage() {}
+
+func (x *GetSharedBattleReplayRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_service_proto_msgTypes[156]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSharedBattleReplayRequest.ProtoReflect.Descriptor instead.
+func (*GetSharedBattleReplayRequest) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{156}
+}
+
+func (x *GetSharedBattleReplayRequest) GetShareId() uint64 {
+	if x != nil {
+		return x.ShareId
+	}
+	return 0
+}
+
+type GetSharedBattleReplayResponse struct {
+	state         protoimpl.MessageState       `protogen:"open.v1"`
+	ErrorMessage  *base.TipInfoMessage         `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	Replay        *battle.BattleReplayEnvelope `protobuf:"bytes,2,opt,name=replay,proto3" json:"replay,omitempty"`
+	Card          *BattleShareCardView         `protobuf:"bytes,3,opt,name=card,proto3" json:"card,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSharedBattleReplayResponse) Reset() {
+	*x = GetSharedBattleReplayResponse{}
+	mi := &file_proto_match_match_service_proto_msgTypes[157]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSharedBattleReplayResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSharedBattleReplayResponse) ProtoMessage() {}
+
+func (x *GetSharedBattleReplayResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_service_proto_msgTypes[157]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSharedBattleReplayResponse.ProtoReflect.Descriptor instead.
+func (*GetSharedBattleReplayResponse) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{157}
+}
+
+func (x *GetSharedBattleReplayResponse) GetErrorMessage() *base.TipInfoMessage {
+	if x != nil {
+		return x.ErrorMessage
+	}
+	return nil
+}
+
+func (x *GetSharedBattleReplayResponse) GetReplay() *battle.BattleReplayEnvelope {
+	if x != nil {
+		return x.Replay
+	}
+	return nil
+}
+
+func (x *GetSharedBattleReplayResponse) GetCard() *BattleShareCardView {
+	if x != nil {
+		return x.Card
+	}
+	return nil
+}
+
+type GetOpenChallengeInviteRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ChallengeId   uint64                 `protobuf:"varint,1,opt,name=challenge_id,json=challengeId,proto3" json:"challenge_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetOpenChallengeInviteRequest) Reset() {
+	*x = GetOpenChallengeInviteRequest{}
+	mi := &file_proto_match_match_service_proto_msgTypes[158]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetOpenChallengeInviteRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetOpenChallengeInviteRequest) ProtoMessage() {}
+
+func (x *GetOpenChallengeInviteRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_service_proto_msgTypes[158]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetOpenChallengeInviteRequest.ProtoReflect.Descriptor instead.
+func (*GetOpenChallengeInviteRequest) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{158}
+}
+
+func (x *GetOpenChallengeInviteRequest) GetChallengeId() uint64 {
+	if x != nil {
+		return x.ChallengeId
+	}
+	return 0
+}
+
+type GetOpenChallengeInviteResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ErrorMessage  *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	Invite        *ChallengeInviteS2C    `protobuf:"bytes,2,opt,name=invite,proto3" json:"invite,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetOpenChallengeInviteResponse) Reset() {
+	*x = GetOpenChallengeInviteResponse{}
+	mi := &file_proto_match_match_service_proto_msgTypes[159]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetOpenChallengeInviteResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetOpenChallengeInviteResponse) ProtoMessage() {}
+
+func (x *GetOpenChallengeInviteResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_service_proto_msgTypes[159]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetOpenChallengeInviteResponse.ProtoReflect.Descriptor instead.
+func (*GetOpenChallengeInviteResponse) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{159}
+}
+
+func (x *GetOpenChallengeInviteResponse) GetErrorMessage() *base.TipInfoMessage {
+	if x != nil {
+		return x.ErrorMessage
+	}
+	return nil
+}
+
+func (x *GetOpenChallengeInviteResponse) GetInvite() *ChallengeInviteS2C {
+	if x != nil {
+		return x.Invite
+	}
+	return nil
+}
+
 var File_proto_match_match_service_proto protoreflect.FileDescriptor
 
 const file_proto_match_match_service_proto_rawDesc = "" +
 	"\n" +
-	"\x1fproto/match/match_service.proto\x12\x05match\x1a\x1bproto/db/proto_option.proto\x1a\x1dproto/common/base/empty.proto\x1a\x1bproto/common/base/tip.proto\x1a proto/battle/player_battle.proto\x1a\x1eproto/battle/battle_data.proto\x1a proto/battle/battle_script.proto\x1a\x1fproto/match/match_network.proto\"\xa0\x04\n" +
+	"\x1fproto/match/match_service.proto\x12\x05match\x1a\x1bproto/db/proto_option.proto\x1a\x1dproto/common/base/empty.proto\x1a\x1bproto/common/base/tip.proto\x1a proto/battle/player_battle.proto\x1a\x1eproto/battle/battle_data.proto\x1a proto/battle/battle_script.proto\x1a\x1fproto/match/match_network.proto\"\xd2\x04\n" +
 	"\x10JoinQueueRequest\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12$\n" +
 	"\x04mode\x18\x02 \x01(\x0e2\x10.match.MatchModeR\x04mode\x12\"\n" +
@@ -12419,7 +13464,8 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\rpet_preset_id\x18\v \x01(\rR\vpetPresetId\x12.\n" +
 	"\x13ranked_rule_version\x18\f \x01(\rR\x11rankedRuleVersion\x12&\n" +
 	"\x0fis_wuxing_tower\x18\r \x01(\bR\risWuxingTower\x12$\n" +
-	"\x0etrial_vow_mask\x18\x0e \x01(\rR\ftrialVowMask\"\x8b\x01\n" +
+	"\x0etrial_vow_mask\x18\x0e \x01(\rR\ftrialVowMask\x120\n" +
+	"\x14trial_restraint_tier\x18\x0f \x01(\rR\x12trialRestraintTier\"\x8b\x01\n" +
 	"\x11JoinQueueResponse\x12\x1d\n" +
 	"\n" +
 	"error_code\x18\x01 \x01(\rR\terrorCode\x12!\n" +
@@ -12447,12 +13493,13 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\x15current_rating_spread\x18\n" +
 	" \x01(\rR\x13currentRatingSpread\x12\x1b\n" +
 	"\tteam_size\x18\v \x01(\rR\bteamSize\x12\x1b\n" +
-	"\tseason_id\x18\f \x01(\rR\bseasonId\"\xbe\x01\n" +
+	"\tseason_id\x18\f \x01(\rR\bseasonId\"\xea\x01\n" +
 	"\x16ChallengePlayerRequest\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12(\n" +
 	"\x10target_player_id\x18\x02 \x01(\x04R\x0etargetPlayerId\x12(\n" +
 	"\x10battle_config_id\x18\x03 \x01(\rR\x0ebattleConfigId\x123\n" +
-	"\fcustom_rules\x18\x04 \x01(\v2\x10.CustomDuelRulesR\vcustomRules\"r\n" +
+	"\fcustom_rules\x18\x04 \x01(\v2\x10.CustomDuelRulesR\vcustomRules\x12*\n" +
+	"\x11open_share_ticket\x18\x05 \x01(\bR\x0fopenShareTicket\"r\n" +
 	"\x17ChallengePlayerResponse\x12!\n" +
 	"\fchallenge_id\x18\x01 \x01(\x04R\vchallengeId\x124\n" +
 	"\rerror_message\x18\x02 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\"\xeb\x01\n" +
@@ -12463,14 +13510,15 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\x1dresponder_character_preset_id\x18\x04 \x01(\rR\x1aresponderCharacterPresetId\x125\n" +
 	"\x17responder_pet_preset_id\x18\x05 \x01(\rR\x14responderPetPresetId\"P\n" +
 	"\x18RespondChallengeResponse\x124\n" +
-	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\"\x88\x02\n" +
+	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\"\xb4\x02\n" +
 	"\x12ChallengeInviteS2C\x12!\n" +
 	"\fchallenge_id\x18\x01 \x01(\x04R\vchallengeId\x12#\n" +
 	"\rchallenger_id\x18\x02 \x01(\x04R\fchallengerId\x12'\n" +
 	"\x0fchallenger_name\x18\x03 \x01(\tR\x0echallengerName\x12(\n" +
 	"\x10battle_config_id\x18\x04 \x01(\rR\x0ebattleConfigId\x12\"\n" +
 	"\rexpires_at_ms\x18\x05 \x01(\x04R\vexpiresAtMs\x123\n" +
-	"\fcustom_rules\x18\x06 \x01(\v2\x10.CustomDuelRulesR\vcustomRules\"v\n" +
+	"\fcustom_rules\x18\x06 \x01(\v2\x10.CustomDuelRulesR\vcustomRules\x12*\n" +
+	"\x11open_share_ticket\x18\a \x01(\bR\x0fopenShareTicket\"v\n" +
 	"\x12ChallengeResultS2C\x12!\n" +
 	"\fchallenge_id\x18\x01 \x01(\x04R\vchallengeId\x12\x1a\n" +
 	"\baccepted\x18\x02 \x01(\bR\baccepted\x12!\n" +
@@ -12668,7 +13716,8 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"final_rank\x18\x0e \x01(\x04R\tfinalRank\x12)\n" +
 	"\x10champion_awarded\x18\x0f \x01(\bR\x0fchampionAwarded\x12,\n" +
 	"\x12current_win_streak\x18\x10 \x01(\rR\x10currentWinStreak\x12&\n" +
-	"\x0fbest_win_streak\x18\x11 \x01(\rR\rbestWinStreak\"\xa2\t\n" +
+	"\x0fbest_win_streak\x18\x11 \x01(\rR\rbestWinStreak\"\xb9\n" +
+	"\n" +
 	"\x1aRankedBattleSettlementView\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x1b\n" +
 	"\tseason_id\x18\x02 \x01(\rR\bseasonId\x12\x1b\n" +
@@ -12698,7 +13747,10 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\x0erevenged_rival\x18\x17 \x01(\bR\rrevengedRival\x124\n" +
 	"\x16revenged_opponent_name\x18\x18 \x01(\tR\x14revengedOpponentName\x12.\n" +
 	"\x13revenged_wins_after\x18\x19 \x01(\rR\x11revengedWinsAfter\x122\n" +
-	"\x15revenged_losses_after\x18\x1a \x01(\rR\x13revengedLossesAfter\"\x86\x02\n" +
+	"\x15revenged_losses_after\x18\x1a \x01(\rR\x13revengedLossesAfter\x12*\n" +
+	"\x11entry_power_score\x18\x1b \x01(\rR\x0fentryPowerScore\x127\n" +
+	"\x18opponent_avg_power_score\x18\x1c \x01(\rR\x15opponentAvgPowerScore\x120\n" +
+	"\x14underdog_deficit_pct\x18\x1d \x01(\rR\x12underdogDeficitPct\"\x86\x02\n" +
 	"\x14RankedRivalrySummary\x12\x1f\n" +
 	"\vopponent_id\x18\x01 \x01(\x04R\n" +
 	"opponentId\x12#\n" +
@@ -12728,7 +13780,7 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\n" +
 	"updated_ms\x18\x0e \x01(\x04R\tupdatedMs\"B\n" +
 	"\x17GetRankedProfileRequest\x12'\n" +
-	"\x0finclude_history\x18\x01 \x01(\bR\x0eincludeHistory\"\x83\x06\n" +
+	"\x0finclude_history\x18\x01 \x01(\bR\x0eincludeHistory\"\xcf\x06\n" +
 	"\x18GetRankedProfileResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12>\n" +
 	"\x0ecurrent_season\x18\x02 \x01(\v2\x17.match.RankedSeasonInfoR\rcurrentSeason\x12K\n" +
@@ -12743,7 +13795,8 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	" \x01(\x04R\fserverTimeMs\x12G\n" +
 	"\x0ffeatured_builds\x18\v \x03(\v2\x1e.match.RankedFeaturedBuildViewR\x0efeaturedBuilds\x12:\n" +
 	"\n" +
-	"top_rivals\x18\f \x03(\v2\x1b.match.RankedRivalrySummaryR\ttopRivals\"\x90\x01\n" +
+	"top_rivals\x18\f \x03(\v2\x1b.match.RankedRivalrySummaryR\ttopRivals\x12J\n" +
+	"\x10underdog_battles\x18\r \x03(\v2\x1f.match.RankedUnderdogBattleViewR\x0funderdogBattles\"\x90\x01\n" +
 	"\x17SaveRankedPresetRequest\x12.\n" +
 	"\x13character_preset_id\x18\x01 \x01(\rR\x11characterPresetId\x12\"\n" +
 	"\rpet_preset_id\x18\x02 \x01(\rR\vpetPresetId\x12!\n" +
@@ -13225,7 +14278,7 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\x14JianghuDuelStatusS2C\x124\n" +
 	"\x06invite\x18\x01 \x01(\v2\x1c.match.JianghuDuelInviteViewR\x06invite\x12\x1f\n" +
 	"\vreason_code\x18\x02 \x01(\tR\n" +
-	"reasonCode\"\x9f\x04\n" +
+	"reasonCode\"\xf2\x04\n" +
 	"\x16TrialChallengeCardView\x12\x17\n" +
 	"\acard_id\x18\x01 \x01(\x04R\x06cardId\x12&\n" +
 	"\x0fowner_player_id\x18\x02 \x01(\x04R\rownerPlayerId\x12\x1d\n" +
@@ -13248,7 +14301,9 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\n" +
 	"created_ms\x18\x0e \x01(\x04R\tcreatedMs\x12\x1d\n" +
 	"\n" +
-	"expires_ms\x18\x0f \x01(\x04R\texpiresMs\">\n" +
+	"expires_ms\x18\x0f \x01(\x04R\texpiresMs\x12%\n" +
+	"\x0erestraint_tier\x18\x10 \x01(\rR\rrestraintTier\x12*\n" +
+	"\x11entry_power_score\x18\x11 \x01(\rR\x0fentryPowerScore\">\n" +
 	"\x1fCreateTrialChallengeCardRequest\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\"\x8b\x01\n" +
 	" CreateTrialChallengeCardResponse\x124\n" +
@@ -13383,7 +14438,94 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\n" +
 	"latest_seq\x18\x06 \x01(\x04R\tlatestSeq\x12<\n" +
 	"\bmessages\x18\a \x03(\v2 .match.BattleSpectateChatMessageR\bmessages\x12$\n" +
-	"\x0eserver_time_ms\x18\b \x01(\x04R\fserverTimeMs*\x82\x03\n" +
+	"\x0eserver_time_ms\x18\b \x01(\x04R\fserverTimeMs\"\x93\x04\n" +
+	"\x19TrialUnderdogSolutionView\x12(\n" +
+	"\x10journal_entry_id\x18\x01 \x01(\rR\x0ejournalEntryId\x12\x1b\n" +
+	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x1f\n" +
+	"\vplayer_name\x18\x03 \x01(\tR\n" +
+	"playerName\x12\x1b\n" +
+	"\tbattle_id\x18\x04 \x01(\x04R\bbattleId\x12*\n" +
+	"\x11entry_power_score\x18\x05 \x01(\rR\x0fentryPowerScore\x12%\n" +
+	"\x0erestraint_tier\x18\x06 \x01(\rR\rrestraintTier\x12\x19\n" +
+	"\bvow_mask\x18\a \x01(\rR\avowMask\x12!\n" +
+	"\ftotal_rounds\x18\b \x01(\rR\vtotalRounds\x12!\n" +
+	"\fformation_id\x18\t \x01(\rR\vformationId\x12$\n" +
+	"\x0ecore_skill_ids\x18\n" +
+	" \x03(\rR\fcoreSkillIds\x12.\n" +
+	"\x13artifact_effect_ids\x18\v \x03(\rR\x11artifactEffectIds\x12$\n" +
+	"\x0eseason_seal_id\x18\f \x01(\rR\fseasonSealId\x12 \n" +
+	"\fpet_table_id\x18\r \x01(\rR\n" +
+	"petTableId\x12\x1f\n" +
+	"\vachieved_ms\x18\x0e \x01(\x04R\n" +
+	"achievedMs\"M\n" +
+	"!ListTrialUnderdogSolutionsRequest\x12(\n" +
+	"\x10journal_entry_id\x18\x01 \x01(\rR\x0ejournalEntryId\"\xc4\x01\n" +
+	"\"ListTrialUnderdogSolutionsResponse\x124\n" +
+	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12(\n" +
+	"\x10journal_entry_id\x18\x02 \x01(\rR\x0ejournalEntryId\x12>\n" +
+	"\tsolutions\x18\x03 \x03(\v2 .match.TrialUnderdogSolutionViewR\tsolutions\"\xd7\x04\n" +
+	"\x18RankedUnderdogBattleView\x12\x1b\n" +
+	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12(\n" +
+	"\x10winner_player_id\x18\x02 \x01(\x04R\x0ewinnerPlayerId\x12,\n" +
+	"\x12winner_player_name\x18\x03 \x01(\tR\x10winnerPlayerName\x12.\n" +
+	"\x13winner_rating_centi\x18\x04 \x01(\x03R\x11winnerRatingCenti\x12\x1b\n" +
+	"\tteam_size\x18\x05 \x01(\rR\bteamSize\x12!\n" +
+	"\ftotal_rounds\x18\x06 \x01(\rR\vtotalRounds\x12*\n" +
+	"\x11entry_power_score\x18\a \x01(\rR\x0fentryPowerScore\x127\n" +
+	"\x18opponent_avg_power_score\x18\b \x01(\rR\x15opponentAvgPowerScore\x120\n" +
+	"\x14underdog_deficit_pct\x18\t \x01(\rR\x12underdogDeficitPct\x12!\n" +
+	"\fformation_id\x18\n" +
+	" \x01(\rR\vformationId\x12$\n" +
+	"\x0eseason_seal_id\x18\v \x01(\rR\fseasonSealId\x12/\n" +
+	"\x14starter_pet_table_id\x18\f \x01(\rR\x11starterPetTableId\x12$\n" +
+	"\x0ecore_skill_ids\x18\r \x03(\rR\fcoreSkillIds\x12\x1f\n" +
+	"\vachieved_ms\x18\x0e \x01(\x04R\n" +
+	"achievedMs\"\xbc\x05\n" +
+	"\x13BattleShareCardView\x12\x19\n" +
+	"\bshare_id\x18\x01 \x01(\x04R\ashareId\x12&\n" +
+	"\x0fowner_player_id\x18\x02 \x01(\x04R\rownerPlayerId\x12\x1d\n" +
+	"\n" +
+	"owner_name\x18\x03 \x01(\tR\townerName\x12\x1b\n" +
+	"\tbattle_id\x18\x04 \x01(\x04R\bbattleId\x12$\n" +
+	"\x04mode\x18\x05 \x01(\x0e2\x10.match.MatchModeR\x04mode\x12(\n" +
+	"\x10battle_config_id\x18\x06 \x01(\rR\x0ebattleConfigId\x12)\n" +
+	"\aoutcome\x18\a \x01(\x0e2\x0f.eBattleOutcomeR\aoutcome\x12(\n" +
+	"\x10owner_team_index\x18\b \x01(\rR\x0eownerTeamIndex\x12!\n" +
+	"\ftotal_rounds\x18\t \x01(\rR\vtotalRounds\x12*\n" +
+	"\x11entry_power_score\x18\n" +
+	" \x01(\rR\x0fentryPowerScore\x127\n" +
+	"\x18opponent_avg_power_score\x18\v \x01(\rR\x15opponentAvgPowerScore\x120\n" +
+	"\x14underdog_deficit_pct\x18\f \x01(\rR\x12underdogDeficitPct\x12(\n" +
+	"\x10journal_entry_id\x18\r \x01(\rR\x0ejournalEntryId\x12\x19\n" +
+	"\bvow_mask\x18\x0e \x01(\rR\avowMask\x12%\n" +
+	"\x0erestraint_tier\x18\x0f \x01(\rR\rrestraintTier\x12\x1d\n" +
+	"\n" +
+	"has_replay\x18\x10 \x01(\bR\thasReplay\x12\x1d\n" +
+	"\n" +
+	"created_ms\x18\x11 \x01(\x04R\tcreatedMs\x12\x1d\n" +
+	"\n" +
+	"expires_ms\x18\x12 \x01(\x04R\texpiresMs\";\n" +
+	"\x1cCreateBattleShareCardRequest\x12\x1b\n" +
+	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\"\x85\x01\n" +
+	"\x1dCreateBattleShareCardResponse\x124\n" +
+	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12.\n" +
+	"\x04card\x18\x02 \x01(\v2\x1a.match.BattleShareCardViewR\x04card\"6\n" +
+	"\x19GetBattleShareCardRequest\x12\x19\n" +
+	"\bshare_id\x18\x01 \x01(\x04R\ashareId\"\x82\x01\n" +
+	"\x1aGetBattleShareCardResponse\x124\n" +
+	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12.\n" +
+	"\x04card\x18\x02 \x01(\v2\x1a.match.BattleShareCardViewR\x04card\"9\n" +
+	"\x1cGetSharedBattleReplayRequest\x12\x19\n" +
+	"\bshare_id\x18\x01 \x01(\x04R\ashareId\"\xb4\x01\n" +
+	"\x1dGetSharedBattleReplayResponse\x124\n" +
+	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12-\n" +
+	"\x06replay\x18\x02 \x01(\v2\x15.BattleReplayEnvelopeR\x06replay\x12.\n" +
+	"\x04card\x18\x03 \x01(\v2\x1a.match.BattleShareCardViewR\x04card\"B\n" +
+	"\x1dGetOpenChallengeInviteRequest\x12!\n" +
+	"\fchallenge_id\x18\x01 \x01(\x04R\vchallengeId\"\x89\x01\n" +
+	"\x1eGetOpenChallengeInviteResponse\x124\n" +
+	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x121\n" +
+	"\x06invite\x18\x02 \x01(\v2\x19.match.ChallengeInviteS2CR\x06invite*\x82\x03\n" +
 	"\tMatchMode\x12\x1a\n" +
 	"\x16MATCH_MODE_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eMATCH_MODE_5V5\x10\x01\x12\x12\n" +
@@ -13535,7 +14677,7 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\x16BattleSpectateChatRole\x12)\n" +
 	"%BATTLE_SPECTATE_CHAT_ROLE_UNSPECIFIED\x10\x00\x12)\n" +
 	"%BATTLE_SPECTATE_CHAT_ROLE_PARTICIPANT\x10\x01\x12'\n" +
-	"#BATTLE_SPECTATE_CHAT_ROLE_SPECTATOR\x10\x022\xc8.\n" +
+	"#BATTLE_SPECTATE_CHAT_ROLE_SPECTATOR\x10\x022\xcf2\n" +
 	"\fMatchService\x12^\n" +
 	"\x13GetNetworkProbePlan\x12!.match.GetNetworkProbePlanRequest\x1a\".match.GetNetworkProbePlanResponse\"\x00\x12[\n" +
 	"\x12CommitNetworkProbe\x12 .match.CommitNetworkProbeRequest\x1a!.match.CommitNetworkProbeResponse\"\x00\x12@\n" +
@@ -13597,7 +14739,12 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\x12LikeTacticalPuzzle\x12 .match.LikeTacticalPuzzleRequest\x1a!.match.LikeTacticalPuzzleResponse\"\x00\x12\x82\x01\n" +
 	"\x1fGetTacticalPuzzleSolutionReplay\x12-.match.GetTacticalPuzzleSolutionReplayRequest\x1a..match.GetTacticalPuzzleSolutionReplayResponse\"\x00\x12g\n" +
 	"\x16SendBattleSpectateChat\x12$.match.SendBattleSpectateChatRequest\x1a%.match.SendBattleSpectateChatResponse\"\x00\x12g\n" +
-	"\x16PullBattleSpectateChat\x12$.match.PullBattleSpectateChatRequest\x1a%.match.PullBattleSpectateChatResponse\"\x00\x1a\x05\x88\xa8\xc3\x01\x01B\x11\x98\xd4a\x15Z\vproto/matchb\x06proto3"
+	"\x16PullBattleSpectateChat\x12$.match.PullBattleSpectateChatRequest\x1a%.match.PullBattleSpectateChatResponse\"\x00\x12s\n" +
+	"\x1aListTrialUnderdogSolutions\x12(.match.ListTrialUnderdogSolutionsRequest\x1a).match.ListTrialUnderdogSolutionsResponse\"\x00\x12d\n" +
+	"\x15CreateBattleShareCard\x12#.match.CreateBattleShareCardRequest\x1a$.match.CreateBattleShareCardResponse\"\x00\x12[\n" +
+	"\x12GetBattleShareCard\x12 .match.GetBattleShareCardRequest\x1a!.match.GetBattleShareCardResponse\"\x00\x12d\n" +
+	"\x15GetSharedBattleReplay\x12#.match.GetSharedBattleReplayRequest\x1a$.match.GetSharedBattleReplayResponse\"\x00\x12g\n" +
+	"\x16GetOpenChallengeInvite\x12$.match.GetOpenChallengeInviteRequest\x1a%.match.GetOpenChallengeInviteResponse\"\x00\x1a\x05\x88\xa8\xc3\x01\x01B\x11\x98\xd4a\x15Z\vproto/matchb\x06proto3"
 
 var (
 	file_proto_match_match_service_proto_rawDescOnce sync.Once
@@ -13612,7 +14759,7 @@ func file_proto_match_match_service_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_match_match_service_proto_enumTypes = make([]protoimpl.EnumInfo, 22)
-var file_proto_match_match_service_proto_msgTypes = make([]protoimpl.MessageInfo, 147)
+var file_proto_match_match_service_proto_msgTypes = make([]protoimpl.MessageInfo, 160)
 var file_proto_match_match_service_proto_goTypes = []any{
 	(MatchMode)(0),                                  // 0: match.MatchMode
 	(QueueState)(0),                                 // 1: match.QueueState
@@ -13783,76 +14930,89 @@ var file_proto_match_match_service_proto_goTypes = []any{
 	(*SendBattleSpectateChatResponse)(nil),          // 166: match.SendBattleSpectateChatResponse
 	(*PullBattleSpectateChatRequest)(nil),           // 167: match.PullBattleSpectateChatRequest
 	(*PullBattleSpectateChatResponse)(nil),          // 168: match.PullBattleSpectateChatResponse
-	(*base.TipInfoMessage)(nil),                     // 169: TipInfoMessage
-	(*battle.CustomDuelRules)(nil),                  // 170: CustomDuelRules
-	(battle.ESpectateVisibility)(0),                 // 171: eSpectateVisibility
-	(battle.ESpectateTier)(0),                       // 172: eSpectateTier
-	(battle.EBattleOutcome)(0),                      // 173: eBattleOutcome
-	(*battle.BattleReplayEnvelope)(nil),             // 174: BattleReplayEnvelope
-	(*battle.BattleScript)(nil),                     // 175: BattleScript
-	(battle.EBattleScriptOrigin)(0),                 // 176: eBattleScriptOrigin
-	(*battle.RankedPresetSelection)(nil),            // 177: RankedPresetSelection
-	(battle.TournamentLeylineElement)(0),            // 178: TournamentLeylineElement
-	(*battle.TacticalPuzzleSpec)(nil),               // 179: TacticalPuzzleSpec
-	(*GetNetworkProbePlanRequest)(nil),              // 180: match.GetNetworkProbePlanRequest
-	(*CommitNetworkProbeRequest)(nil),               // 181: match.CommitNetworkProbeRequest
-	(*battle.RequestBattleTicketRequest)(nil),       // 182: RequestBattleTicketRequest
-	(*GetNetworkProbePlanResponse)(nil),             // 183: match.GetNetworkProbePlanResponse
-	(*CommitNetworkProbeResponse)(nil),              // 184: match.CommitNetworkProbeResponse
-	(*base.Empty)(nil),                              // 185: Empty
-	(*battle.RequestBattleTicketResponse)(nil),      // 186: RequestBattleTicketResponse
+	(*TrialUnderdogSolutionView)(nil),               // 169: match.TrialUnderdogSolutionView
+	(*ListTrialUnderdogSolutionsRequest)(nil),       // 170: match.ListTrialUnderdogSolutionsRequest
+	(*ListTrialUnderdogSolutionsResponse)(nil),      // 171: match.ListTrialUnderdogSolutionsResponse
+	(*RankedUnderdogBattleView)(nil),                // 172: match.RankedUnderdogBattleView
+	(*BattleShareCardView)(nil),                     // 173: match.BattleShareCardView
+	(*CreateBattleShareCardRequest)(nil),            // 174: match.CreateBattleShareCardRequest
+	(*CreateBattleShareCardResponse)(nil),           // 175: match.CreateBattleShareCardResponse
+	(*GetBattleShareCardRequest)(nil),               // 176: match.GetBattleShareCardRequest
+	(*GetBattleShareCardResponse)(nil),              // 177: match.GetBattleShareCardResponse
+	(*GetSharedBattleReplayRequest)(nil),            // 178: match.GetSharedBattleReplayRequest
+	(*GetSharedBattleReplayResponse)(nil),           // 179: match.GetSharedBattleReplayResponse
+	(*GetOpenChallengeInviteRequest)(nil),           // 180: match.GetOpenChallengeInviteRequest
+	(*GetOpenChallengeInviteResponse)(nil),          // 181: match.GetOpenChallengeInviteResponse
+	(*base.TipInfoMessage)(nil),                     // 182: TipInfoMessage
+	(*battle.CustomDuelRules)(nil),                  // 183: CustomDuelRules
+	(battle.ESpectateVisibility)(0),                 // 184: eSpectateVisibility
+	(battle.ESpectateTier)(0),                       // 185: eSpectateTier
+	(battle.EBattleOutcome)(0),                      // 186: eBattleOutcome
+	(*battle.BattleReplayEnvelope)(nil),             // 187: BattleReplayEnvelope
+	(*battle.BattleScript)(nil),                     // 188: BattleScript
+	(battle.EBattleScriptOrigin)(0),                 // 189: eBattleScriptOrigin
+	(*battle.RankedPresetSelection)(nil),            // 190: RankedPresetSelection
+	(battle.TournamentLeylineElement)(0),            // 191: TournamentLeylineElement
+	(*battle.TacticalPuzzleSpec)(nil),               // 192: TacticalPuzzleSpec
+	(*GetNetworkProbePlanRequest)(nil),              // 193: match.GetNetworkProbePlanRequest
+	(*CommitNetworkProbeRequest)(nil),               // 194: match.CommitNetworkProbeRequest
+	(*battle.RequestBattleTicketRequest)(nil),       // 195: RequestBattleTicketRequest
+	(*GetNetworkProbePlanResponse)(nil),             // 196: match.GetNetworkProbePlanResponse
+	(*CommitNetworkProbeResponse)(nil),              // 197: match.CommitNetworkProbeResponse
+	(*base.Empty)(nil),                              // 198: Empty
+	(*battle.RequestBattleTicketResponse)(nil),      // 199: RequestBattleTicketResponse
 }
 var file_proto_match_match_service_proto_depIdxs = []int32{
 	0,   // 0: match.JoinQueueRequest.mode:type_name -> match.MatchMode
-	169, // 1: match.JoinQueueResponse.error_message:type_name -> TipInfoMessage
+	182, // 1: match.JoinQueueResponse.error_message:type_name -> TipInfoMessage
 	1,   // 2: match.GetQueueStatusResponse.state:type_name -> match.QueueState
-	170, // 3: match.ChallengePlayerRequest.custom_rules:type_name -> CustomDuelRules
-	169, // 4: match.ChallengePlayerResponse.error_message:type_name -> TipInfoMessage
-	169, // 5: match.RespondChallengeResponse.error_message:type_name -> TipInfoMessage
-	170, // 6: match.ChallengeInviteS2C.custom_rules:type_name -> CustomDuelRules
-	169, // 7: match.WatchBattleResponse.error_message:type_name -> TipInfoMessage
+	183, // 3: match.ChallengePlayerRequest.custom_rules:type_name -> CustomDuelRules
+	182, // 4: match.ChallengePlayerResponse.error_message:type_name -> TipInfoMessage
+	182, // 5: match.RespondChallengeResponse.error_message:type_name -> TipInfoMessage
+	183, // 6: match.ChallengeInviteS2C.custom_rules:type_name -> CustomDuelRules
+	182, // 7: match.WatchBattleResponse.error_message:type_name -> TipInfoMessage
 	2,   // 8: match.WatchBattleResponse.delivery:type_name -> match.eSpectateDelivery
 	37,  // 9: match.ListWatchableBattlesResponse.battles:type_name -> match.BattleWatchSummary
 	0,   // 10: match.BattleWatchSummary.mode:type_name -> match.MatchMode
 	37,  // 11: match.SpectateBattleRecord.summary:type_name -> match.BattleWatchSummary
-	171, // 12: match.SpectateBattleRecord.visibility:type_name -> eSpectateVisibility
-	172, // 13: match.SpectateBattleRecord.tier:type_name -> eSpectateTier
+	184, // 12: match.SpectateBattleRecord.visibility:type_name -> eSpectateVisibility
+	185, // 13: match.SpectateBattleRecord.tier:type_name -> eSpectateTier
 	0,   // 14: match.MatchResult.mode:type_name -> match.MatchMode
 	40,  // 15: match.MatchResult.teams:type_name -> match.MatchTeam
 	0,   // 16: match.BattleReportSummary.mode:type_name -> match.MatchMode
-	173, // 17: match.BattleReportSummary.outcome:type_name -> eBattleOutcome
+	186, // 17: match.BattleReportSummary.outcome:type_name -> eBattleOutcome
 	41,  // 18: match.BattleReportSummary.members:type_name -> match.BattleReportMember
-	169, // 19: match.ListBattleReportsResponse.error_message:type_name -> TipInfoMessage
+	182, // 19: match.ListBattleReportsResponse.error_message:type_name -> TipInfoMessage
 	42,  // 20: match.ListBattleReportsResponse.reports:type_name -> match.BattleReportSummary
-	169, // 21: match.GetBattleReportResponse.error_message:type_name -> TipInfoMessage
-	174, // 22: match.GetBattleReportResponse.replay:type_name -> BattleReplayEnvelope
-	175, // 23: match.PlayerBattleScriptView.content:type_name -> BattleScript
+	182, // 21: match.GetBattleReportResponse.error_message:type_name -> TipInfoMessage
+	187, // 22: match.GetBattleReportResponse.replay:type_name -> BattleReplayEnvelope
+	188, // 23: match.PlayerBattleScriptView.content:type_name -> BattleScript
 	3,   // 24: match.PlayerBattleScriptView.review_state:type_name -> match.BattleScriptReviewState
-	176, // 25: match.BattleScriptLoadoutEntry.origin:type_name -> eBattleScriptOrigin
-	169, // 26: match.ListBattleScriptsResponse.error_message:type_name -> TipInfoMessage
-	175, // 27: match.ListBattleScriptsResponse.official_scripts:type_name -> BattleScript
+	189, // 25: match.BattleScriptLoadoutEntry.origin:type_name -> eBattleScriptOrigin
+	182, // 26: match.ListBattleScriptsResponse.error_message:type_name -> TipInfoMessage
+	188, // 27: match.ListBattleScriptsResponse.official_scripts:type_name -> BattleScript
 	47,  // 28: match.ListBattleScriptsResponse.my_scripts:type_name -> match.PlayerBattleScriptView
 	48,  // 29: match.ListBattleScriptsResponse.loadout:type_name -> match.BattleScriptLoadoutEntry
-	175, // 30: match.SubmitBattleScriptRequest.script:type_name -> BattleScript
-	169, // 31: match.SubmitBattleScriptResponse.error_message:type_name -> TipInfoMessage
+	188, // 30: match.SubmitBattleScriptRequest.script:type_name -> BattleScript
+	182, // 31: match.SubmitBattleScriptResponse.error_message:type_name -> TipInfoMessage
 	47,  // 32: match.SubmitBattleScriptResponse.script:type_name -> match.PlayerBattleScriptView
-	169, // 33: match.DeleteBattleScriptResponse.error_message:type_name -> TipInfoMessage
+	182, // 33: match.DeleteBattleScriptResponse.error_message:type_name -> TipInfoMessage
 	48,  // 34: match.SetBattleScriptLoadoutRequest.entry:type_name -> match.BattleScriptLoadoutEntry
-	169, // 35: match.SetBattleScriptLoadoutResponse.error_message:type_name -> TipInfoMessage
+	182, // 35: match.SetBattleScriptLoadoutResponse.error_message:type_name -> TipInfoMessage
 	48,  // 36: match.SetBattleScriptLoadoutResponse.loadout:type_name -> match.BattleScriptLoadoutEntry
 	6,   // 37: match.RankedRewardEntitlement.kind:type_name -> match.RankedRewardKind
 	5,   // 38: match.RankedSeasonInfo.state:type_name -> match.RankedSeasonState
 	4,   // 39: match.RankedPlayerSeasonSummary.current_tier:type_name -> match.RankedTier
 	4,   // 40: match.RankedPlayerSeasonSummary.peak_tier:type_name -> match.RankedTier
 	7,   // 41: match.RankedBattleSettlementView.status:type_name -> match.RankedMatchRatingStatus
-	173, // 42: match.RankedBattleSettlementView.outcome:type_name -> eBattleOutcome
+	186, // 42: match.RankedBattleSettlementView.outcome:type_name -> eBattleOutcome
 	4,   // 43: match.RankedBattleSettlementView.tier_before:type_name -> match.RankedTier
 	4,   // 44: match.RankedBattleSettlementView.tier_after:type_name -> match.RankedTier
 	58,  // 45: match.RankedBattleSettlementView.newly_unlocked_rewards:type_name -> match.RankedRewardEntitlement
-	169, // 46: match.GetRankedProfileResponse.error_message:type_name -> TipInfoMessage
+	182, // 46: match.GetRankedProfileResponse.error_message:type_name -> TipInfoMessage
 	60,  // 47: match.GetRankedProfileResponse.current_season:type_name -> match.RankedSeasonInfo
 	61,  // 48: match.GetRankedProfileResponse.current_progress:type_name -> match.RankedPlayerSeasonSummary
-	177, // 49: match.GetRankedProfileResponse.selected_presets:type_name -> RankedPresetSelection
+	190, // 49: match.GetRankedProfileResponse.selected_presets:type_name -> RankedPresetSelection
 	59,  // 50: match.GetRankedProfileResponse.cosmetic_loadout:type_name -> match.RankedCosmeticLoadout
 	57,  // 51: match.GetRankedProfileResponse.presets:type_name -> match.RankedPresetView
 	58,  // 52: match.GetRankedProfileResponse.entitlements:type_name -> match.RankedRewardEntitlement
@@ -13860,257 +15020,281 @@ var file_proto_match_match_service_proto_depIdxs = []int32{
 	60,  // 54: match.GetRankedProfileResponse.past_seasons:type_name -> match.RankedSeasonInfo
 	64,  // 55: match.GetRankedProfileResponse.featured_builds:type_name -> match.RankedFeaturedBuildView
 	63,  // 56: match.GetRankedProfileResponse.top_rivals:type_name -> match.RankedRivalrySummary
-	169, // 57: match.SaveRankedPresetResponse.error_message:type_name -> TipInfoMessage
-	177, // 58: match.SaveRankedPresetResponse.selected_presets:type_name -> RankedPresetSelection
-	59,  // 59: match.UpdateRankedCosmeticRequest.loadout:type_name -> match.RankedCosmeticLoadout
-	169, // 60: match.UpdateRankedCosmeticResponse.error_message:type_name -> TipInfoMessage
-	59,  // 61: match.UpdateRankedCosmeticResponse.loadout:type_name -> match.RankedCosmeticLoadout
-	169, // 62: match.GetRankedBattleResultResponse.error_message:type_name -> TipInfoMessage
-	62,  // 63: match.GetRankedBattleResultResponse.result:type_name -> match.RankedBattleSettlementView
-	8,   // 64: match.TournamentSeasonView.stage:type_name -> match.TournamentStage
-	74,  // 65: match.TournamentSeasonView.champion_members:type_name -> match.TournamentMemberView
-	10,  // 66: match.TournamentMemberView.role:type_name -> match.TournamentMemberRole
-	9,   // 67: match.TournamentSquadView.state:type_name -> match.TournamentSquadState
-	74,  // 68: match.TournamentSquadView.members:type_name -> match.TournamentMemberView
-	11,  // 69: match.TournamentMatchView.phase:type_name -> match.TournamentMatchPhase
-	13,  // 70: match.TournamentMatchView.state:type_name -> match.TournamentMatchState
-	173, // 71: match.TournamentMatchView.outcome:type_name -> eBattleOutcome
-	178, // 72: match.TournamentMatchView.current_leyline_element:type_name -> TournamentLeylineElement
-	178, // 73: match.TournamentMatchView.leyline_sequence:type_name -> TournamentLeylineElement
-	178, // 74: match.TournamentMatchView.banned_leyline_a:type_name -> TournamentLeylineElement
-	178, // 75: match.TournamentMatchView.banned_leyline_b:type_name -> TournamentLeylineElement
-	14,  // 76: match.TournamentRewardTierView.tier_kind:type_name -> match.TournamentRewardTierKind
-	78,  // 77: match.TournamentRewardTierView.items:type_name -> match.TournamentRewardItem
-	14,  // 78: match.TournamentPlayerRewardView.tier_kind:type_name -> match.TournamentRewardTierKind
-	78,  // 79: match.TournamentPlayerRewardView.items:type_name -> match.TournamentRewardItem
-	15,  // 80: match.TournamentPlayerRewardView.delivery_state:type_name -> match.TournamentRewardDeliveryState
-	169, // 81: match.GetTournamentOverviewResponse.error_message:type_name -> TipInfoMessage
-	73,  // 82: match.GetTournamentOverviewResponse.current_season:type_name -> match.TournamentSeasonView
-	75,  // 83: match.GetTournamentOverviewResponse.my_squad:type_name -> match.TournamentSquadView
-	76,  // 84: match.GetTournamentOverviewResponse.pending_invites:type_name -> match.TournamentInviteView
-	77,  // 85: match.GetTournamentOverviewResponse.my_active_match:type_name -> match.TournamentMatchView
-	77,  // 86: match.GetTournamentOverviewResponse.featured_matches:type_name -> match.TournamentMatchView
-	79,  // 87: match.GetTournamentOverviewResponse.reward_tiers:type_name -> match.TournamentRewardTierView
-	80,  // 88: match.GetTournamentOverviewResponse.my_rewards:type_name -> match.TournamentPlayerRewardView
-	73,  // 89: match.GetTournamentOverviewResponse.hall_of_fame:type_name -> match.TournamentSeasonView
-	169, // 90: match.CreateTournamentSquadResponse.error_message:type_name -> TipInfoMessage
-	75,  // 91: match.CreateTournamentSquadResponse.squad:type_name -> match.TournamentSquadView
-	169, // 92: match.InviteTournamentMemberResponse.error_message:type_name -> TipInfoMessage
-	76,  // 93: match.InviteTournamentMemberResponse.invite:type_name -> match.TournamentInviteView
-	169, // 94: match.RespondTournamentInviteResponse.error_message:type_name -> TipInfoMessage
-	75,  // 95: match.RespondTournamentInviteResponse.squad:type_name -> match.TournamentSquadView
-	169, // 96: match.LeaveTournamentSquadResponse.error_message:type_name -> TipInfoMessage
-	75,  // 97: match.LeaveTournamentSquadResponse.squad:type_name -> match.TournamentSquadView
-	169, // 98: match.UpdateTournamentLineupResponse.error_message:type_name -> TipInfoMessage
-	75,  // 99: match.UpdateTournamentLineupResponse.squad:type_name -> match.TournamentSquadView
-	169, // 100: match.RegisterTournamentSquadResponse.error_message:type_name -> TipInfoMessage
-	75,  // 101: match.RegisterTournamentSquadResponse.squad:type_name -> match.TournamentSquadView
-	169, // 102: match.ListTournamentStandingsResponse.error_message:type_name -> TipInfoMessage
-	73,  // 103: match.ListTournamentStandingsResponse.season:type_name -> match.TournamentSeasonView
-	75,  // 104: match.ListTournamentStandingsResponse.standings:type_name -> match.TournamentSquadView
-	75,  // 105: match.ListTournamentStandingsResponse.my_squad:type_name -> match.TournamentSquadView
-	77,  // 106: match.ListTournamentStandingsResponse.knockout_bracket:type_name -> match.TournamentMatchView
-	169, // 107: match.StartTournamentMatchResponse.error_message:type_name -> TipInfoMessage
-	77,  // 108: match.StartTournamentMatchResponse.match:type_name -> match.TournamentMatchView
-	169, // 109: match.CheerTournamentSquadResponse.error_message:type_name -> TipInfoMessage
-	169, // 110: match.ClaimTournamentRewardResponse.error_message:type_name -> TipInfoMessage
-	80,  // 111: match.ClaimTournamentRewardResponse.claimed_rewards:type_name -> match.TournamentPlayerRewardView
-	169, // 112: match.SendTournamentSpectateCheerResponse.error_message:type_name -> TipInfoMessage
-	103, // 113: match.SendTournamentSpectateCheerResponse.recent_cheers:type_name -> match.TournamentSpectateCheerItem
-	169, // 114: match.GetTournamentSpectateCheerResponse.error_message:type_name -> TipInfoMessage
-	103, // 115: match.GetTournamentSpectateCheerResponse.recent_cheers:type_name -> match.TournamentSpectateCheerItem
-	169, // 116: match.UpdateTournamentSquadEmblemResponse.error_message:type_name -> TipInfoMessage
-	75,  // 117: match.UpdateTournamentSquadEmblemResponse.squad:type_name -> match.TournamentSquadView
-	178, // 118: match.StartTournamentWarmupRequest.leyline_element:type_name -> TournamentLeylineElement
-	169, // 119: match.StartTournamentWarmupResponse.error_message:type_name -> TipInfoMessage
-	77,  // 120: match.StartTournamentWarmupResponse.match:type_name -> match.TournamentMatchView
-	169, // 121: match.PredictTournamentMatchResponse.error_message:type_name -> TipInfoMessage
-	169, // 122: match.GetTournamentPredictionBoardResponse.error_message:type_name -> TipInfoMessage
-	114, // 123: match.GetTournamentPredictionBoardResponse.my_predictions:type_name -> match.TournamentPredictionEntryView
-	115, // 124: match.GetTournamentPredictionBoardResponse.top_predictors:type_name -> match.TournamentPredictionRankEntry
-	178, // 125: match.BanTournamentLeylineRequest.leyline_element:type_name -> TournamentLeylineElement
-	169, // 126: match.BanTournamentLeylineResponse.error_message:type_name -> TipInfoMessage
-	77,  // 127: match.BanTournamentLeylineResponse.match:type_name -> match.TournamentMatchView
-	16,  // 128: match.TournamentHighlightEntry.tag:type_name -> match.TournamentHighlightTag
-	77,  // 129: match.TournamentHighlightEntry.match:type_name -> match.TournamentMatchView
-	169, // 130: match.GetTournamentHighlightsResponse.error_message:type_name -> TipInfoMessage
-	120, // 131: match.GetTournamentHighlightsResponse.highlights:type_name -> match.TournamentHighlightEntry
-	8,   // 132: match.GmAdvanceTournamentStageRequest.expected_stage:type_name -> match.TournamentStage
-	169, // 133: match.GmAdvanceTournamentStageResponse.error_message:type_name -> TipInfoMessage
-	73,  // 134: match.GmAdvanceTournamentStageResponse.season:type_name -> match.TournamentSeasonView
-	17,  // 135: match.JianghuDuelInviteView.writ_tier:type_name -> match.JianghuWritTier
-	18,  // 136: match.JianghuDuelInviteView.state:type_name -> match.JianghuDuelInviteState
-	125, // 137: match.JianghuDuelInviteView.challenger_members:type_name -> match.JianghuDuelMemberView
-	125, // 138: match.JianghuDuelInviteView.target_members:type_name -> match.JianghuDuelMemberView
-	17,  // 139: match.CreateJianghuDuelInviteRequest.writ_tier:type_name -> match.JianghuWritTier
-	169, // 140: match.CreateJianghuDuelInviteResponse.error_message:type_name -> TipInfoMessage
-	126, // 141: match.CreateJianghuDuelInviteResponse.invite:type_name -> match.JianghuDuelInviteView
-	169, // 142: match.ConfirmJianghuDuelMemberResponse.error_message:type_name -> TipInfoMessage
-	126, // 143: match.ConfirmJianghuDuelMemberResponse.invite:type_name -> match.JianghuDuelInviteView
-	169, // 144: match.RespondJianghuDuelInviteResponse.error_message:type_name -> TipInfoMessage
-	126, // 145: match.RespondJianghuDuelInviteResponse.invite:type_name -> match.JianghuDuelInviteView
-	17,  // 146: match.JianghuGrudgeBattleLogEntry.writ_tier:type_name -> match.JianghuWritTier
-	133, // 147: match.JianghuGrudgeEntry.recent_logs:type_name -> match.JianghuGrudgeBattleLogEntry
-	169, // 148: match.ListJianghuGrudgesResponse.error_message:type_name -> TipInfoMessage
-	134, // 149: match.ListJianghuGrudgesResponse.grudges:type_name -> match.JianghuGrudgeEntry
-	126, // 150: match.ListJianghuGrudgesResponse.active_invites:type_name -> match.JianghuDuelInviteView
-	169, // 151: match.DismissJianghuGrudgeResponse.error_message:type_name -> TipInfoMessage
-	126, // 152: match.JianghuDuelInviteS2C.invite:type_name -> match.JianghuDuelInviteView
-	126, // 153: match.JianghuDuelStatusS2C.invite:type_name -> match.JianghuDuelInviteView
-	169, // 154: match.CreateTrialChallengeCardResponse.error_message:type_name -> TipInfoMessage
-	141, // 155: match.CreateTrialChallengeCardResponse.card:type_name -> match.TrialChallengeCardView
-	169, // 156: match.GetTrialChallengeCardResponse.error_message:type_name -> TipInfoMessage
-	141, // 157: match.GetTrialChallengeCardResponse.card:type_name -> match.TrialChallengeCardView
-	169, // 158: match.GetSharedTrialReplayResponse.error_message:type_name -> TipInfoMessage
-	174, // 159: match.GetSharedTrialReplayResponse.replay:type_name -> BattleReplayEnvelope
-	19,  // 160: match.TacticalPuzzleSummaryView.state:type_name -> match.TacticalPuzzleState
-	179, // 161: match.TacticalPuzzleSummaryView.spec:type_name -> TacticalPuzzleSpec
-	20,  // 162: match.ListTacticalPuzzlesRequest.tab:type_name -> match.TacticalPuzzleListTab
-	169, // 163: match.ListTacticalPuzzlesResponse.error_message:type_name -> TipInfoMessage
-	148, // 164: match.ListTacticalPuzzlesResponse.puzzles:type_name -> match.TacticalPuzzleSummaryView
-	149, // 165: match.ListTacticalPuzzlesResponse.profile:type_name -> match.TacticalPuzzleProfileView
-	169, // 166: match.GetTacticalPuzzleResponse.error_message:type_name -> TipInfoMessage
-	148, // 167: match.GetTacticalPuzzleResponse.puzzle:type_name -> match.TacticalPuzzleSummaryView
-	179, // 168: match.SaveTacticalPuzzleDraftRequest.spec:type_name -> TacticalPuzzleSpec
-	169, // 169: match.SaveTacticalPuzzleDraftResponse.error_message:type_name -> TipInfoMessage
-	148, // 170: match.SaveTacticalPuzzleDraftResponse.puzzle:type_name -> match.TacticalPuzzleSummaryView
-	169, // 171: match.DeleteTacticalPuzzleResponse.error_message:type_name -> TipInfoMessage
-	169, // 172: match.StartTacticalPuzzleBattleResponse.error_message:type_name -> TipInfoMessage
-	169, // 173: match.LikeTacticalPuzzleResponse.error_message:type_name -> TipInfoMessage
-	169, // 174: match.GetTacticalPuzzleSolutionReplayResponse.error_message:type_name -> TipInfoMessage
-	174, // 175: match.GetTacticalPuzzleSolutionReplayResponse.replay:type_name -> BattleReplayEnvelope
-	21,  // 176: match.BattleSpectateChatMessage.role:type_name -> match.BattleSpectateChatRole
-	169, // 177: match.SendBattleSpectateChatResponse.error_message:type_name -> TipInfoMessage
-	164, // 178: match.SendBattleSpectateChatResponse.message:type_name -> match.BattleSpectateChatMessage
-	169, // 179: match.PullBattleSpectateChatResponse.error_message:type_name -> TipInfoMessage
-	164, // 180: match.PullBattleSpectateChatResponse.messages:type_name -> match.BattleSpectateChatMessage
-	180, // 181: match.MatchService.GetNetworkProbePlan:input_type -> match.GetNetworkProbePlanRequest
-	181, // 182: match.MatchService.CommitNetworkProbe:input_type -> match.CommitNetworkProbeRequest
-	22,  // 183: match.MatchService.JoinQueue:input_type -> match.JoinQueueRequest
-	24,  // 184: match.MatchService.CancelQueue:input_type -> match.CancelQueueRequest
-	25,  // 185: match.MatchService.GetQueueStatus:input_type -> match.GetQueueStatusRequest
-	27,  // 186: match.MatchService.ChallengePlayer:input_type -> match.ChallengePlayerRequest
-	29,  // 187: match.MatchService.RespondChallenge:input_type -> match.RespondChallengeRequest
-	31,  // 188: match.MatchService.NotifyChallengeInvite:input_type -> match.ChallengeInviteS2C
-	32,  // 189: match.MatchService.NotifyChallengeResult:input_type -> match.ChallengeResultS2C
-	33,  // 190: match.MatchService.WatchBattle:input_type -> match.WatchBattleRequest
-	182, // 191: match.MatchService.RequestBattleTicket:input_type -> RequestBattleTicketRequest
-	35,  // 192: match.MatchService.ListWatchableBattles:input_type -> match.ListWatchableBattlesRequest
-	43,  // 193: match.MatchService.ListBattleReports:input_type -> match.ListBattleReportsRequest
-	45,  // 194: match.MatchService.GetBattleReport:input_type -> match.GetBattleReportRequest
-	49,  // 195: match.MatchService.ListBattleScripts:input_type -> match.ListBattleScriptsRequest
-	51,  // 196: match.MatchService.SubmitBattleScript:input_type -> match.SubmitBattleScriptRequest
-	53,  // 197: match.MatchService.DeleteBattleScript:input_type -> match.DeleteBattleScriptRequest
-	55,  // 198: match.MatchService.SetBattleScriptLoadout:input_type -> match.SetBattleScriptLoadoutRequest
-	65,  // 199: match.MatchService.GetRankedProfile:input_type -> match.GetRankedProfileRequest
-	67,  // 200: match.MatchService.SaveRankedPreset:input_type -> match.SaveRankedPresetRequest
-	69,  // 201: match.MatchService.UpdateRankedCosmetic:input_type -> match.UpdateRankedCosmeticRequest
-	71,  // 202: match.MatchService.GetRankedBattleResult:input_type -> match.GetRankedBattleResultRequest
-	81,  // 203: match.MatchService.GetTournamentOverview:input_type -> match.GetTournamentOverviewRequest
-	83,  // 204: match.MatchService.CreateTournamentSquad:input_type -> match.CreateTournamentSquadRequest
-	85,  // 205: match.MatchService.InviteTournamentMember:input_type -> match.InviteTournamentMemberRequest
-	87,  // 206: match.MatchService.RespondTournamentInvite:input_type -> match.RespondTournamentInviteRequest
-	89,  // 207: match.MatchService.LeaveTournamentSquad:input_type -> match.LeaveTournamentSquadRequest
-	91,  // 208: match.MatchService.UpdateTournamentLineup:input_type -> match.UpdateTournamentLineupRequest
-	93,  // 209: match.MatchService.RegisterTournamentSquad:input_type -> match.RegisterTournamentSquadRequest
-	95,  // 210: match.MatchService.ListTournamentStandings:input_type -> match.ListTournamentStandingsRequest
-	97,  // 211: match.MatchService.StartTournamentMatch:input_type -> match.StartTournamentMatchRequest
-	99,  // 212: match.MatchService.CheerTournamentSquad:input_type -> match.CheerTournamentSquadRequest
-	101, // 213: match.MatchService.ClaimTournamentReward:input_type -> match.ClaimTournamentRewardRequest
-	104, // 214: match.MatchService.SendTournamentSpectateCheer:input_type -> match.SendTournamentSpectateCheerRequest
-	106, // 215: match.MatchService.GetTournamentSpectateCheer:input_type -> match.GetTournamentSpectateCheerRequest
-	108, // 216: match.MatchService.UpdateTournamentSquadEmblem:input_type -> match.UpdateTournamentSquadEmblemRequest
-	110, // 217: match.MatchService.StartTournamentWarmup:input_type -> match.StartTournamentWarmupRequest
-	112, // 218: match.MatchService.PredictTournamentMatch:input_type -> match.PredictTournamentMatchRequest
-	116, // 219: match.MatchService.GetTournamentPredictionBoard:input_type -> match.GetTournamentPredictionBoardRequest
-	118, // 220: match.MatchService.BanTournamentLeyline:input_type -> match.BanTournamentLeylineRequest
-	121, // 221: match.MatchService.GetTournamentHighlights:input_type -> match.GetTournamentHighlightsRequest
-	123, // 222: match.MatchService.GmAdvanceTournamentStage:input_type -> match.GmAdvanceTournamentStageRequest
-	127, // 223: match.MatchService.CreateJianghuDuelInvite:input_type -> match.CreateJianghuDuelInviteRequest
-	129, // 224: match.MatchService.ConfirmJianghuDuelMember:input_type -> match.ConfirmJianghuDuelMemberRequest
-	131, // 225: match.MatchService.RespondJianghuDuelInvite:input_type -> match.RespondJianghuDuelInviteRequest
-	135, // 226: match.MatchService.ListJianghuGrudges:input_type -> match.ListJianghuGrudgesRequest
-	137, // 227: match.MatchService.DismissJianghuGrudge:input_type -> match.DismissJianghuGrudgeRequest
-	139, // 228: match.MatchService.NotifyJianghuDuelInvite:input_type -> match.JianghuDuelInviteS2C
-	140, // 229: match.MatchService.NotifyJianghuDuelStatus:input_type -> match.JianghuDuelStatusS2C
-	142, // 230: match.MatchService.CreateTrialChallengeCard:input_type -> match.CreateTrialChallengeCardRequest
-	144, // 231: match.MatchService.GetTrialChallengeCard:input_type -> match.GetTrialChallengeCardRequest
-	146, // 232: match.MatchService.GetSharedTrialReplay:input_type -> match.GetSharedTrialReplayRequest
-	150, // 233: match.MatchService.ListTacticalPuzzles:input_type -> match.ListTacticalPuzzlesRequest
-	152, // 234: match.MatchService.GetTacticalPuzzle:input_type -> match.GetTacticalPuzzleRequest
-	154, // 235: match.MatchService.SaveTacticalPuzzleDraft:input_type -> match.SaveTacticalPuzzleDraftRequest
-	156, // 236: match.MatchService.DeleteTacticalPuzzle:input_type -> match.DeleteTacticalPuzzleRequest
-	158, // 237: match.MatchService.StartTacticalPuzzleBattle:input_type -> match.StartTacticalPuzzleBattleRequest
-	160, // 238: match.MatchService.LikeTacticalPuzzle:input_type -> match.LikeTacticalPuzzleRequest
-	162, // 239: match.MatchService.GetTacticalPuzzleSolutionReplay:input_type -> match.GetTacticalPuzzleSolutionReplayRequest
-	165, // 240: match.MatchService.SendBattleSpectateChat:input_type -> match.SendBattleSpectateChatRequest
-	167, // 241: match.MatchService.PullBattleSpectateChat:input_type -> match.PullBattleSpectateChatRequest
-	183, // 242: match.MatchService.GetNetworkProbePlan:output_type -> match.GetNetworkProbePlanResponse
-	184, // 243: match.MatchService.CommitNetworkProbe:output_type -> match.CommitNetworkProbeResponse
-	23,  // 244: match.MatchService.JoinQueue:output_type -> match.JoinQueueResponse
-	185, // 245: match.MatchService.CancelQueue:output_type -> Empty
-	26,  // 246: match.MatchService.GetQueueStatus:output_type -> match.GetQueueStatusResponse
-	28,  // 247: match.MatchService.ChallengePlayer:output_type -> match.ChallengePlayerResponse
-	30,  // 248: match.MatchService.RespondChallenge:output_type -> match.RespondChallengeResponse
-	185, // 249: match.MatchService.NotifyChallengeInvite:output_type -> Empty
-	185, // 250: match.MatchService.NotifyChallengeResult:output_type -> Empty
-	34,  // 251: match.MatchService.WatchBattle:output_type -> match.WatchBattleResponse
-	186, // 252: match.MatchService.RequestBattleTicket:output_type -> RequestBattleTicketResponse
-	36,  // 253: match.MatchService.ListWatchableBattles:output_type -> match.ListWatchableBattlesResponse
-	44,  // 254: match.MatchService.ListBattleReports:output_type -> match.ListBattleReportsResponse
-	46,  // 255: match.MatchService.GetBattleReport:output_type -> match.GetBattleReportResponse
-	50,  // 256: match.MatchService.ListBattleScripts:output_type -> match.ListBattleScriptsResponse
-	52,  // 257: match.MatchService.SubmitBattleScript:output_type -> match.SubmitBattleScriptResponse
-	54,  // 258: match.MatchService.DeleteBattleScript:output_type -> match.DeleteBattleScriptResponse
-	56,  // 259: match.MatchService.SetBattleScriptLoadout:output_type -> match.SetBattleScriptLoadoutResponse
-	66,  // 260: match.MatchService.GetRankedProfile:output_type -> match.GetRankedProfileResponse
-	68,  // 261: match.MatchService.SaveRankedPreset:output_type -> match.SaveRankedPresetResponse
-	70,  // 262: match.MatchService.UpdateRankedCosmetic:output_type -> match.UpdateRankedCosmeticResponse
-	72,  // 263: match.MatchService.GetRankedBattleResult:output_type -> match.GetRankedBattleResultResponse
-	82,  // 264: match.MatchService.GetTournamentOverview:output_type -> match.GetTournamentOverviewResponse
-	84,  // 265: match.MatchService.CreateTournamentSquad:output_type -> match.CreateTournamentSquadResponse
-	86,  // 266: match.MatchService.InviteTournamentMember:output_type -> match.InviteTournamentMemberResponse
-	88,  // 267: match.MatchService.RespondTournamentInvite:output_type -> match.RespondTournamentInviteResponse
-	90,  // 268: match.MatchService.LeaveTournamentSquad:output_type -> match.LeaveTournamentSquadResponse
-	92,  // 269: match.MatchService.UpdateTournamentLineup:output_type -> match.UpdateTournamentLineupResponse
-	94,  // 270: match.MatchService.RegisterTournamentSquad:output_type -> match.RegisterTournamentSquadResponse
-	96,  // 271: match.MatchService.ListTournamentStandings:output_type -> match.ListTournamentStandingsResponse
-	98,  // 272: match.MatchService.StartTournamentMatch:output_type -> match.StartTournamentMatchResponse
-	100, // 273: match.MatchService.CheerTournamentSquad:output_type -> match.CheerTournamentSquadResponse
-	102, // 274: match.MatchService.ClaimTournamentReward:output_type -> match.ClaimTournamentRewardResponse
-	105, // 275: match.MatchService.SendTournamentSpectateCheer:output_type -> match.SendTournamentSpectateCheerResponse
-	107, // 276: match.MatchService.GetTournamentSpectateCheer:output_type -> match.GetTournamentSpectateCheerResponse
-	109, // 277: match.MatchService.UpdateTournamentSquadEmblem:output_type -> match.UpdateTournamentSquadEmblemResponse
-	111, // 278: match.MatchService.StartTournamentWarmup:output_type -> match.StartTournamentWarmupResponse
-	113, // 279: match.MatchService.PredictTournamentMatch:output_type -> match.PredictTournamentMatchResponse
-	117, // 280: match.MatchService.GetTournamentPredictionBoard:output_type -> match.GetTournamentPredictionBoardResponse
-	119, // 281: match.MatchService.BanTournamentLeyline:output_type -> match.BanTournamentLeylineResponse
-	122, // 282: match.MatchService.GetTournamentHighlights:output_type -> match.GetTournamentHighlightsResponse
-	124, // 283: match.MatchService.GmAdvanceTournamentStage:output_type -> match.GmAdvanceTournamentStageResponse
-	128, // 284: match.MatchService.CreateJianghuDuelInvite:output_type -> match.CreateJianghuDuelInviteResponse
-	130, // 285: match.MatchService.ConfirmJianghuDuelMember:output_type -> match.ConfirmJianghuDuelMemberResponse
-	132, // 286: match.MatchService.RespondJianghuDuelInvite:output_type -> match.RespondJianghuDuelInviteResponse
-	136, // 287: match.MatchService.ListJianghuGrudges:output_type -> match.ListJianghuGrudgesResponse
-	138, // 288: match.MatchService.DismissJianghuGrudge:output_type -> match.DismissJianghuGrudgeResponse
-	185, // 289: match.MatchService.NotifyJianghuDuelInvite:output_type -> Empty
-	185, // 290: match.MatchService.NotifyJianghuDuelStatus:output_type -> Empty
-	143, // 291: match.MatchService.CreateTrialChallengeCard:output_type -> match.CreateTrialChallengeCardResponse
-	145, // 292: match.MatchService.GetTrialChallengeCard:output_type -> match.GetTrialChallengeCardResponse
-	147, // 293: match.MatchService.GetSharedTrialReplay:output_type -> match.GetSharedTrialReplayResponse
-	151, // 294: match.MatchService.ListTacticalPuzzles:output_type -> match.ListTacticalPuzzlesResponse
-	153, // 295: match.MatchService.GetTacticalPuzzle:output_type -> match.GetTacticalPuzzleResponse
-	155, // 296: match.MatchService.SaveTacticalPuzzleDraft:output_type -> match.SaveTacticalPuzzleDraftResponse
-	157, // 297: match.MatchService.DeleteTacticalPuzzle:output_type -> match.DeleteTacticalPuzzleResponse
-	159, // 298: match.MatchService.StartTacticalPuzzleBattle:output_type -> match.StartTacticalPuzzleBattleResponse
-	161, // 299: match.MatchService.LikeTacticalPuzzle:output_type -> match.LikeTacticalPuzzleResponse
-	163, // 300: match.MatchService.GetTacticalPuzzleSolutionReplay:output_type -> match.GetTacticalPuzzleSolutionReplayResponse
-	166, // 301: match.MatchService.SendBattleSpectateChat:output_type -> match.SendBattleSpectateChatResponse
-	168, // 302: match.MatchService.PullBattleSpectateChat:output_type -> match.PullBattleSpectateChatResponse
-	242, // [242:303] is the sub-list for method output_type
-	181, // [181:242] is the sub-list for method input_type
-	181, // [181:181] is the sub-list for extension type_name
-	181, // [181:181] is the sub-list for extension extendee
-	0,   // [0:181] is the sub-list for field type_name
+	172, // 57: match.GetRankedProfileResponse.underdog_battles:type_name -> match.RankedUnderdogBattleView
+	182, // 58: match.SaveRankedPresetResponse.error_message:type_name -> TipInfoMessage
+	190, // 59: match.SaveRankedPresetResponse.selected_presets:type_name -> RankedPresetSelection
+	59,  // 60: match.UpdateRankedCosmeticRequest.loadout:type_name -> match.RankedCosmeticLoadout
+	182, // 61: match.UpdateRankedCosmeticResponse.error_message:type_name -> TipInfoMessage
+	59,  // 62: match.UpdateRankedCosmeticResponse.loadout:type_name -> match.RankedCosmeticLoadout
+	182, // 63: match.GetRankedBattleResultResponse.error_message:type_name -> TipInfoMessage
+	62,  // 64: match.GetRankedBattleResultResponse.result:type_name -> match.RankedBattleSettlementView
+	8,   // 65: match.TournamentSeasonView.stage:type_name -> match.TournamentStage
+	74,  // 66: match.TournamentSeasonView.champion_members:type_name -> match.TournamentMemberView
+	10,  // 67: match.TournamentMemberView.role:type_name -> match.TournamentMemberRole
+	9,   // 68: match.TournamentSquadView.state:type_name -> match.TournamentSquadState
+	74,  // 69: match.TournamentSquadView.members:type_name -> match.TournamentMemberView
+	11,  // 70: match.TournamentMatchView.phase:type_name -> match.TournamentMatchPhase
+	13,  // 71: match.TournamentMatchView.state:type_name -> match.TournamentMatchState
+	186, // 72: match.TournamentMatchView.outcome:type_name -> eBattleOutcome
+	191, // 73: match.TournamentMatchView.current_leyline_element:type_name -> TournamentLeylineElement
+	191, // 74: match.TournamentMatchView.leyline_sequence:type_name -> TournamentLeylineElement
+	191, // 75: match.TournamentMatchView.banned_leyline_a:type_name -> TournamentLeylineElement
+	191, // 76: match.TournamentMatchView.banned_leyline_b:type_name -> TournamentLeylineElement
+	14,  // 77: match.TournamentRewardTierView.tier_kind:type_name -> match.TournamentRewardTierKind
+	78,  // 78: match.TournamentRewardTierView.items:type_name -> match.TournamentRewardItem
+	14,  // 79: match.TournamentPlayerRewardView.tier_kind:type_name -> match.TournamentRewardTierKind
+	78,  // 80: match.TournamentPlayerRewardView.items:type_name -> match.TournamentRewardItem
+	15,  // 81: match.TournamentPlayerRewardView.delivery_state:type_name -> match.TournamentRewardDeliveryState
+	182, // 82: match.GetTournamentOverviewResponse.error_message:type_name -> TipInfoMessage
+	73,  // 83: match.GetTournamentOverviewResponse.current_season:type_name -> match.TournamentSeasonView
+	75,  // 84: match.GetTournamentOverviewResponse.my_squad:type_name -> match.TournamentSquadView
+	76,  // 85: match.GetTournamentOverviewResponse.pending_invites:type_name -> match.TournamentInviteView
+	77,  // 86: match.GetTournamentOverviewResponse.my_active_match:type_name -> match.TournamentMatchView
+	77,  // 87: match.GetTournamentOverviewResponse.featured_matches:type_name -> match.TournamentMatchView
+	79,  // 88: match.GetTournamentOverviewResponse.reward_tiers:type_name -> match.TournamentRewardTierView
+	80,  // 89: match.GetTournamentOverviewResponse.my_rewards:type_name -> match.TournamentPlayerRewardView
+	73,  // 90: match.GetTournamentOverviewResponse.hall_of_fame:type_name -> match.TournamentSeasonView
+	182, // 91: match.CreateTournamentSquadResponse.error_message:type_name -> TipInfoMessage
+	75,  // 92: match.CreateTournamentSquadResponse.squad:type_name -> match.TournamentSquadView
+	182, // 93: match.InviteTournamentMemberResponse.error_message:type_name -> TipInfoMessage
+	76,  // 94: match.InviteTournamentMemberResponse.invite:type_name -> match.TournamentInviteView
+	182, // 95: match.RespondTournamentInviteResponse.error_message:type_name -> TipInfoMessage
+	75,  // 96: match.RespondTournamentInviteResponse.squad:type_name -> match.TournamentSquadView
+	182, // 97: match.LeaveTournamentSquadResponse.error_message:type_name -> TipInfoMessage
+	75,  // 98: match.LeaveTournamentSquadResponse.squad:type_name -> match.TournamentSquadView
+	182, // 99: match.UpdateTournamentLineupResponse.error_message:type_name -> TipInfoMessage
+	75,  // 100: match.UpdateTournamentLineupResponse.squad:type_name -> match.TournamentSquadView
+	182, // 101: match.RegisterTournamentSquadResponse.error_message:type_name -> TipInfoMessage
+	75,  // 102: match.RegisterTournamentSquadResponse.squad:type_name -> match.TournamentSquadView
+	182, // 103: match.ListTournamentStandingsResponse.error_message:type_name -> TipInfoMessage
+	73,  // 104: match.ListTournamentStandingsResponse.season:type_name -> match.TournamentSeasonView
+	75,  // 105: match.ListTournamentStandingsResponse.standings:type_name -> match.TournamentSquadView
+	75,  // 106: match.ListTournamentStandingsResponse.my_squad:type_name -> match.TournamentSquadView
+	77,  // 107: match.ListTournamentStandingsResponse.knockout_bracket:type_name -> match.TournamentMatchView
+	182, // 108: match.StartTournamentMatchResponse.error_message:type_name -> TipInfoMessage
+	77,  // 109: match.StartTournamentMatchResponse.match:type_name -> match.TournamentMatchView
+	182, // 110: match.CheerTournamentSquadResponse.error_message:type_name -> TipInfoMessage
+	182, // 111: match.ClaimTournamentRewardResponse.error_message:type_name -> TipInfoMessage
+	80,  // 112: match.ClaimTournamentRewardResponse.claimed_rewards:type_name -> match.TournamentPlayerRewardView
+	182, // 113: match.SendTournamentSpectateCheerResponse.error_message:type_name -> TipInfoMessage
+	103, // 114: match.SendTournamentSpectateCheerResponse.recent_cheers:type_name -> match.TournamentSpectateCheerItem
+	182, // 115: match.GetTournamentSpectateCheerResponse.error_message:type_name -> TipInfoMessage
+	103, // 116: match.GetTournamentSpectateCheerResponse.recent_cheers:type_name -> match.TournamentSpectateCheerItem
+	182, // 117: match.UpdateTournamentSquadEmblemResponse.error_message:type_name -> TipInfoMessage
+	75,  // 118: match.UpdateTournamentSquadEmblemResponse.squad:type_name -> match.TournamentSquadView
+	191, // 119: match.StartTournamentWarmupRequest.leyline_element:type_name -> TournamentLeylineElement
+	182, // 120: match.StartTournamentWarmupResponse.error_message:type_name -> TipInfoMessage
+	77,  // 121: match.StartTournamentWarmupResponse.match:type_name -> match.TournamentMatchView
+	182, // 122: match.PredictTournamentMatchResponse.error_message:type_name -> TipInfoMessage
+	182, // 123: match.GetTournamentPredictionBoardResponse.error_message:type_name -> TipInfoMessage
+	114, // 124: match.GetTournamentPredictionBoardResponse.my_predictions:type_name -> match.TournamentPredictionEntryView
+	115, // 125: match.GetTournamentPredictionBoardResponse.top_predictors:type_name -> match.TournamentPredictionRankEntry
+	191, // 126: match.BanTournamentLeylineRequest.leyline_element:type_name -> TournamentLeylineElement
+	182, // 127: match.BanTournamentLeylineResponse.error_message:type_name -> TipInfoMessage
+	77,  // 128: match.BanTournamentLeylineResponse.match:type_name -> match.TournamentMatchView
+	16,  // 129: match.TournamentHighlightEntry.tag:type_name -> match.TournamentHighlightTag
+	77,  // 130: match.TournamentHighlightEntry.match:type_name -> match.TournamentMatchView
+	182, // 131: match.GetTournamentHighlightsResponse.error_message:type_name -> TipInfoMessage
+	120, // 132: match.GetTournamentHighlightsResponse.highlights:type_name -> match.TournamentHighlightEntry
+	8,   // 133: match.GmAdvanceTournamentStageRequest.expected_stage:type_name -> match.TournamentStage
+	182, // 134: match.GmAdvanceTournamentStageResponse.error_message:type_name -> TipInfoMessage
+	73,  // 135: match.GmAdvanceTournamentStageResponse.season:type_name -> match.TournamentSeasonView
+	17,  // 136: match.JianghuDuelInviteView.writ_tier:type_name -> match.JianghuWritTier
+	18,  // 137: match.JianghuDuelInviteView.state:type_name -> match.JianghuDuelInviteState
+	125, // 138: match.JianghuDuelInviteView.challenger_members:type_name -> match.JianghuDuelMemberView
+	125, // 139: match.JianghuDuelInviteView.target_members:type_name -> match.JianghuDuelMemberView
+	17,  // 140: match.CreateJianghuDuelInviteRequest.writ_tier:type_name -> match.JianghuWritTier
+	182, // 141: match.CreateJianghuDuelInviteResponse.error_message:type_name -> TipInfoMessage
+	126, // 142: match.CreateJianghuDuelInviteResponse.invite:type_name -> match.JianghuDuelInviteView
+	182, // 143: match.ConfirmJianghuDuelMemberResponse.error_message:type_name -> TipInfoMessage
+	126, // 144: match.ConfirmJianghuDuelMemberResponse.invite:type_name -> match.JianghuDuelInviteView
+	182, // 145: match.RespondJianghuDuelInviteResponse.error_message:type_name -> TipInfoMessage
+	126, // 146: match.RespondJianghuDuelInviteResponse.invite:type_name -> match.JianghuDuelInviteView
+	17,  // 147: match.JianghuGrudgeBattleLogEntry.writ_tier:type_name -> match.JianghuWritTier
+	133, // 148: match.JianghuGrudgeEntry.recent_logs:type_name -> match.JianghuGrudgeBattleLogEntry
+	182, // 149: match.ListJianghuGrudgesResponse.error_message:type_name -> TipInfoMessage
+	134, // 150: match.ListJianghuGrudgesResponse.grudges:type_name -> match.JianghuGrudgeEntry
+	126, // 151: match.ListJianghuGrudgesResponse.active_invites:type_name -> match.JianghuDuelInviteView
+	182, // 152: match.DismissJianghuGrudgeResponse.error_message:type_name -> TipInfoMessage
+	126, // 153: match.JianghuDuelInviteS2C.invite:type_name -> match.JianghuDuelInviteView
+	126, // 154: match.JianghuDuelStatusS2C.invite:type_name -> match.JianghuDuelInviteView
+	182, // 155: match.CreateTrialChallengeCardResponse.error_message:type_name -> TipInfoMessage
+	141, // 156: match.CreateTrialChallengeCardResponse.card:type_name -> match.TrialChallengeCardView
+	182, // 157: match.GetTrialChallengeCardResponse.error_message:type_name -> TipInfoMessage
+	141, // 158: match.GetTrialChallengeCardResponse.card:type_name -> match.TrialChallengeCardView
+	182, // 159: match.GetSharedTrialReplayResponse.error_message:type_name -> TipInfoMessage
+	187, // 160: match.GetSharedTrialReplayResponse.replay:type_name -> BattleReplayEnvelope
+	19,  // 161: match.TacticalPuzzleSummaryView.state:type_name -> match.TacticalPuzzleState
+	192, // 162: match.TacticalPuzzleSummaryView.spec:type_name -> TacticalPuzzleSpec
+	20,  // 163: match.ListTacticalPuzzlesRequest.tab:type_name -> match.TacticalPuzzleListTab
+	182, // 164: match.ListTacticalPuzzlesResponse.error_message:type_name -> TipInfoMessage
+	148, // 165: match.ListTacticalPuzzlesResponse.puzzles:type_name -> match.TacticalPuzzleSummaryView
+	149, // 166: match.ListTacticalPuzzlesResponse.profile:type_name -> match.TacticalPuzzleProfileView
+	182, // 167: match.GetTacticalPuzzleResponse.error_message:type_name -> TipInfoMessage
+	148, // 168: match.GetTacticalPuzzleResponse.puzzle:type_name -> match.TacticalPuzzleSummaryView
+	192, // 169: match.SaveTacticalPuzzleDraftRequest.spec:type_name -> TacticalPuzzleSpec
+	182, // 170: match.SaveTacticalPuzzleDraftResponse.error_message:type_name -> TipInfoMessage
+	148, // 171: match.SaveTacticalPuzzleDraftResponse.puzzle:type_name -> match.TacticalPuzzleSummaryView
+	182, // 172: match.DeleteTacticalPuzzleResponse.error_message:type_name -> TipInfoMessage
+	182, // 173: match.StartTacticalPuzzleBattleResponse.error_message:type_name -> TipInfoMessage
+	182, // 174: match.LikeTacticalPuzzleResponse.error_message:type_name -> TipInfoMessage
+	182, // 175: match.GetTacticalPuzzleSolutionReplayResponse.error_message:type_name -> TipInfoMessage
+	187, // 176: match.GetTacticalPuzzleSolutionReplayResponse.replay:type_name -> BattleReplayEnvelope
+	21,  // 177: match.BattleSpectateChatMessage.role:type_name -> match.BattleSpectateChatRole
+	182, // 178: match.SendBattleSpectateChatResponse.error_message:type_name -> TipInfoMessage
+	164, // 179: match.SendBattleSpectateChatResponse.message:type_name -> match.BattleSpectateChatMessage
+	182, // 180: match.PullBattleSpectateChatResponse.error_message:type_name -> TipInfoMessage
+	164, // 181: match.PullBattleSpectateChatResponse.messages:type_name -> match.BattleSpectateChatMessage
+	182, // 182: match.ListTrialUnderdogSolutionsResponse.error_message:type_name -> TipInfoMessage
+	169, // 183: match.ListTrialUnderdogSolutionsResponse.solutions:type_name -> match.TrialUnderdogSolutionView
+	0,   // 184: match.BattleShareCardView.mode:type_name -> match.MatchMode
+	186, // 185: match.BattleShareCardView.outcome:type_name -> eBattleOutcome
+	182, // 186: match.CreateBattleShareCardResponse.error_message:type_name -> TipInfoMessage
+	173, // 187: match.CreateBattleShareCardResponse.card:type_name -> match.BattleShareCardView
+	182, // 188: match.GetBattleShareCardResponse.error_message:type_name -> TipInfoMessage
+	173, // 189: match.GetBattleShareCardResponse.card:type_name -> match.BattleShareCardView
+	182, // 190: match.GetSharedBattleReplayResponse.error_message:type_name -> TipInfoMessage
+	187, // 191: match.GetSharedBattleReplayResponse.replay:type_name -> BattleReplayEnvelope
+	173, // 192: match.GetSharedBattleReplayResponse.card:type_name -> match.BattleShareCardView
+	182, // 193: match.GetOpenChallengeInviteResponse.error_message:type_name -> TipInfoMessage
+	31,  // 194: match.GetOpenChallengeInviteResponse.invite:type_name -> match.ChallengeInviteS2C
+	193, // 195: match.MatchService.GetNetworkProbePlan:input_type -> match.GetNetworkProbePlanRequest
+	194, // 196: match.MatchService.CommitNetworkProbe:input_type -> match.CommitNetworkProbeRequest
+	22,  // 197: match.MatchService.JoinQueue:input_type -> match.JoinQueueRequest
+	24,  // 198: match.MatchService.CancelQueue:input_type -> match.CancelQueueRequest
+	25,  // 199: match.MatchService.GetQueueStatus:input_type -> match.GetQueueStatusRequest
+	27,  // 200: match.MatchService.ChallengePlayer:input_type -> match.ChallengePlayerRequest
+	29,  // 201: match.MatchService.RespondChallenge:input_type -> match.RespondChallengeRequest
+	31,  // 202: match.MatchService.NotifyChallengeInvite:input_type -> match.ChallengeInviteS2C
+	32,  // 203: match.MatchService.NotifyChallengeResult:input_type -> match.ChallengeResultS2C
+	33,  // 204: match.MatchService.WatchBattle:input_type -> match.WatchBattleRequest
+	195, // 205: match.MatchService.RequestBattleTicket:input_type -> RequestBattleTicketRequest
+	35,  // 206: match.MatchService.ListWatchableBattles:input_type -> match.ListWatchableBattlesRequest
+	43,  // 207: match.MatchService.ListBattleReports:input_type -> match.ListBattleReportsRequest
+	45,  // 208: match.MatchService.GetBattleReport:input_type -> match.GetBattleReportRequest
+	49,  // 209: match.MatchService.ListBattleScripts:input_type -> match.ListBattleScriptsRequest
+	51,  // 210: match.MatchService.SubmitBattleScript:input_type -> match.SubmitBattleScriptRequest
+	53,  // 211: match.MatchService.DeleteBattleScript:input_type -> match.DeleteBattleScriptRequest
+	55,  // 212: match.MatchService.SetBattleScriptLoadout:input_type -> match.SetBattleScriptLoadoutRequest
+	65,  // 213: match.MatchService.GetRankedProfile:input_type -> match.GetRankedProfileRequest
+	67,  // 214: match.MatchService.SaveRankedPreset:input_type -> match.SaveRankedPresetRequest
+	69,  // 215: match.MatchService.UpdateRankedCosmetic:input_type -> match.UpdateRankedCosmeticRequest
+	71,  // 216: match.MatchService.GetRankedBattleResult:input_type -> match.GetRankedBattleResultRequest
+	81,  // 217: match.MatchService.GetTournamentOverview:input_type -> match.GetTournamentOverviewRequest
+	83,  // 218: match.MatchService.CreateTournamentSquad:input_type -> match.CreateTournamentSquadRequest
+	85,  // 219: match.MatchService.InviteTournamentMember:input_type -> match.InviteTournamentMemberRequest
+	87,  // 220: match.MatchService.RespondTournamentInvite:input_type -> match.RespondTournamentInviteRequest
+	89,  // 221: match.MatchService.LeaveTournamentSquad:input_type -> match.LeaveTournamentSquadRequest
+	91,  // 222: match.MatchService.UpdateTournamentLineup:input_type -> match.UpdateTournamentLineupRequest
+	93,  // 223: match.MatchService.RegisterTournamentSquad:input_type -> match.RegisterTournamentSquadRequest
+	95,  // 224: match.MatchService.ListTournamentStandings:input_type -> match.ListTournamentStandingsRequest
+	97,  // 225: match.MatchService.StartTournamentMatch:input_type -> match.StartTournamentMatchRequest
+	99,  // 226: match.MatchService.CheerTournamentSquad:input_type -> match.CheerTournamentSquadRequest
+	101, // 227: match.MatchService.ClaimTournamentReward:input_type -> match.ClaimTournamentRewardRequest
+	104, // 228: match.MatchService.SendTournamentSpectateCheer:input_type -> match.SendTournamentSpectateCheerRequest
+	106, // 229: match.MatchService.GetTournamentSpectateCheer:input_type -> match.GetTournamentSpectateCheerRequest
+	108, // 230: match.MatchService.UpdateTournamentSquadEmblem:input_type -> match.UpdateTournamentSquadEmblemRequest
+	110, // 231: match.MatchService.StartTournamentWarmup:input_type -> match.StartTournamentWarmupRequest
+	112, // 232: match.MatchService.PredictTournamentMatch:input_type -> match.PredictTournamentMatchRequest
+	116, // 233: match.MatchService.GetTournamentPredictionBoard:input_type -> match.GetTournamentPredictionBoardRequest
+	118, // 234: match.MatchService.BanTournamentLeyline:input_type -> match.BanTournamentLeylineRequest
+	121, // 235: match.MatchService.GetTournamentHighlights:input_type -> match.GetTournamentHighlightsRequest
+	123, // 236: match.MatchService.GmAdvanceTournamentStage:input_type -> match.GmAdvanceTournamentStageRequest
+	127, // 237: match.MatchService.CreateJianghuDuelInvite:input_type -> match.CreateJianghuDuelInviteRequest
+	129, // 238: match.MatchService.ConfirmJianghuDuelMember:input_type -> match.ConfirmJianghuDuelMemberRequest
+	131, // 239: match.MatchService.RespondJianghuDuelInvite:input_type -> match.RespondJianghuDuelInviteRequest
+	135, // 240: match.MatchService.ListJianghuGrudges:input_type -> match.ListJianghuGrudgesRequest
+	137, // 241: match.MatchService.DismissJianghuGrudge:input_type -> match.DismissJianghuGrudgeRequest
+	139, // 242: match.MatchService.NotifyJianghuDuelInvite:input_type -> match.JianghuDuelInviteS2C
+	140, // 243: match.MatchService.NotifyJianghuDuelStatus:input_type -> match.JianghuDuelStatusS2C
+	142, // 244: match.MatchService.CreateTrialChallengeCard:input_type -> match.CreateTrialChallengeCardRequest
+	144, // 245: match.MatchService.GetTrialChallengeCard:input_type -> match.GetTrialChallengeCardRequest
+	146, // 246: match.MatchService.GetSharedTrialReplay:input_type -> match.GetSharedTrialReplayRequest
+	150, // 247: match.MatchService.ListTacticalPuzzles:input_type -> match.ListTacticalPuzzlesRequest
+	152, // 248: match.MatchService.GetTacticalPuzzle:input_type -> match.GetTacticalPuzzleRequest
+	154, // 249: match.MatchService.SaveTacticalPuzzleDraft:input_type -> match.SaveTacticalPuzzleDraftRequest
+	156, // 250: match.MatchService.DeleteTacticalPuzzle:input_type -> match.DeleteTacticalPuzzleRequest
+	158, // 251: match.MatchService.StartTacticalPuzzleBattle:input_type -> match.StartTacticalPuzzleBattleRequest
+	160, // 252: match.MatchService.LikeTacticalPuzzle:input_type -> match.LikeTacticalPuzzleRequest
+	162, // 253: match.MatchService.GetTacticalPuzzleSolutionReplay:input_type -> match.GetTacticalPuzzleSolutionReplayRequest
+	165, // 254: match.MatchService.SendBattleSpectateChat:input_type -> match.SendBattleSpectateChatRequest
+	167, // 255: match.MatchService.PullBattleSpectateChat:input_type -> match.PullBattleSpectateChatRequest
+	170, // 256: match.MatchService.ListTrialUnderdogSolutions:input_type -> match.ListTrialUnderdogSolutionsRequest
+	174, // 257: match.MatchService.CreateBattleShareCard:input_type -> match.CreateBattleShareCardRequest
+	176, // 258: match.MatchService.GetBattleShareCard:input_type -> match.GetBattleShareCardRequest
+	178, // 259: match.MatchService.GetSharedBattleReplay:input_type -> match.GetSharedBattleReplayRequest
+	180, // 260: match.MatchService.GetOpenChallengeInvite:input_type -> match.GetOpenChallengeInviteRequest
+	196, // 261: match.MatchService.GetNetworkProbePlan:output_type -> match.GetNetworkProbePlanResponse
+	197, // 262: match.MatchService.CommitNetworkProbe:output_type -> match.CommitNetworkProbeResponse
+	23,  // 263: match.MatchService.JoinQueue:output_type -> match.JoinQueueResponse
+	198, // 264: match.MatchService.CancelQueue:output_type -> Empty
+	26,  // 265: match.MatchService.GetQueueStatus:output_type -> match.GetQueueStatusResponse
+	28,  // 266: match.MatchService.ChallengePlayer:output_type -> match.ChallengePlayerResponse
+	30,  // 267: match.MatchService.RespondChallenge:output_type -> match.RespondChallengeResponse
+	198, // 268: match.MatchService.NotifyChallengeInvite:output_type -> Empty
+	198, // 269: match.MatchService.NotifyChallengeResult:output_type -> Empty
+	34,  // 270: match.MatchService.WatchBattle:output_type -> match.WatchBattleResponse
+	199, // 271: match.MatchService.RequestBattleTicket:output_type -> RequestBattleTicketResponse
+	36,  // 272: match.MatchService.ListWatchableBattles:output_type -> match.ListWatchableBattlesResponse
+	44,  // 273: match.MatchService.ListBattleReports:output_type -> match.ListBattleReportsResponse
+	46,  // 274: match.MatchService.GetBattleReport:output_type -> match.GetBattleReportResponse
+	50,  // 275: match.MatchService.ListBattleScripts:output_type -> match.ListBattleScriptsResponse
+	52,  // 276: match.MatchService.SubmitBattleScript:output_type -> match.SubmitBattleScriptResponse
+	54,  // 277: match.MatchService.DeleteBattleScript:output_type -> match.DeleteBattleScriptResponse
+	56,  // 278: match.MatchService.SetBattleScriptLoadout:output_type -> match.SetBattleScriptLoadoutResponse
+	66,  // 279: match.MatchService.GetRankedProfile:output_type -> match.GetRankedProfileResponse
+	68,  // 280: match.MatchService.SaveRankedPreset:output_type -> match.SaveRankedPresetResponse
+	70,  // 281: match.MatchService.UpdateRankedCosmetic:output_type -> match.UpdateRankedCosmeticResponse
+	72,  // 282: match.MatchService.GetRankedBattleResult:output_type -> match.GetRankedBattleResultResponse
+	82,  // 283: match.MatchService.GetTournamentOverview:output_type -> match.GetTournamentOverviewResponse
+	84,  // 284: match.MatchService.CreateTournamentSquad:output_type -> match.CreateTournamentSquadResponse
+	86,  // 285: match.MatchService.InviteTournamentMember:output_type -> match.InviteTournamentMemberResponse
+	88,  // 286: match.MatchService.RespondTournamentInvite:output_type -> match.RespondTournamentInviteResponse
+	90,  // 287: match.MatchService.LeaveTournamentSquad:output_type -> match.LeaveTournamentSquadResponse
+	92,  // 288: match.MatchService.UpdateTournamentLineup:output_type -> match.UpdateTournamentLineupResponse
+	94,  // 289: match.MatchService.RegisterTournamentSquad:output_type -> match.RegisterTournamentSquadResponse
+	96,  // 290: match.MatchService.ListTournamentStandings:output_type -> match.ListTournamentStandingsResponse
+	98,  // 291: match.MatchService.StartTournamentMatch:output_type -> match.StartTournamentMatchResponse
+	100, // 292: match.MatchService.CheerTournamentSquad:output_type -> match.CheerTournamentSquadResponse
+	102, // 293: match.MatchService.ClaimTournamentReward:output_type -> match.ClaimTournamentRewardResponse
+	105, // 294: match.MatchService.SendTournamentSpectateCheer:output_type -> match.SendTournamentSpectateCheerResponse
+	107, // 295: match.MatchService.GetTournamentSpectateCheer:output_type -> match.GetTournamentSpectateCheerResponse
+	109, // 296: match.MatchService.UpdateTournamentSquadEmblem:output_type -> match.UpdateTournamentSquadEmblemResponse
+	111, // 297: match.MatchService.StartTournamentWarmup:output_type -> match.StartTournamentWarmupResponse
+	113, // 298: match.MatchService.PredictTournamentMatch:output_type -> match.PredictTournamentMatchResponse
+	117, // 299: match.MatchService.GetTournamentPredictionBoard:output_type -> match.GetTournamentPredictionBoardResponse
+	119, // 300: match.MatchService.BanTournamentLeyline:output_type -> match.BanTournamentLeylineResponse
+	122, // 301: match.MatchService.GetTournamentHighlights:output_type -> match.GetTournamentHighlightsResponse
+	124, // 302: match.MatchService.GmAdvanceTournamentStage:output_type -> match.GmAdvanceTournamentStageResponse
+	128, // 303: match.MatchService.CreateJianghuDuelInvite:output_type -> match.CreateJianghuDuelInviteResponse
+	130, // 304: match.MatchService.ConfirmJianghuDuelMember:output_type -> match.ConfirmJianghuDuelMemberResponse
+	132, // 305: match.MatchService.RespondJianghuDuelInvite:output_type -> match.RespondJianghuDuelInviteResponse
+	136, // 306: match.MatchService.ListJianghuGrudges:output_type -> match.ListJianghuGrudgesResponse
+	138, // 307: match.MatchService.DismissJianghuGrudge:output_type -> match.DismissJianghuGrudgeResponse
+	198, // 308: match.MatchService.NotifyJianghuDuelInvite:output_type -> Empty
+	198, // 309: match.MatchService.NotifyJianghuDuelStatus:output_type -> Empty
+	143, // 310: match.MatchService.CreateTrialChallengeCard:output_type -> match.CreateTrialChallengeCardResponse
+	145, // 311: match.MatchService.GetTrialChallengeCard:output_type -> match.GetTrialChallengeCardResponse
+	147, // 312: match.MatchService.GetSharedTrialReplay:output_type -> match.GetSharedTrialReplayResponse
+	151, // 313: match.MatchService.ListTacticalPuzzles:output_type -> match.ListTacticalPuzzlesResponse
+	153, // 314: match.MatchService.GetTacticalPuzzle:output_type -> match.GetTacticalPuzzleResponse
+	155, // 315: match.MatchService.SaveTacticalPuzzleDraft:output_type -> match.SaveTacticalPuzzleDraftResponse
+	157, // 316: match.MatchService.DeleteTacticalPuzzle:output_type -> match.DeleteTacticalPuzzleResponse
+	159, // 317: match.MatchService.StartTacticalPuzzleBattle:output_type -> match.StartTacticalPuzzleBattleResponse
+	161, // 318: match.MatchService.LikeTacticalPuzzle:output_type -> match.LikeTacticalPuzzleResponse
+	163, // 319: match.MatchService.GetTacticalPuzzleSolutionReplay:output_type -> match.GetTacticalPuzzleSolutionReplayResponse
+	166, // 320: match.MatchService.SendBattleSpectateChat:output_type -> match.SendBattleSpectateChatResponse
+	168, // 321: match.MatchService.PullBattleSpectateChat:output_type -> match.PullBattleSpectateChatResponse
+	171, // 322: match.MatchService.ListTrialUnderdogSolutions:output_type -> match.ListTrialUnderdogSolutionsResponse
+	175, // 323: match.MatchService.CreateBattleShareCard:output_type -> match.CreateBattleShareCardResponse
+	177, // 324: match.MatchService.GetBattleShareCard:output_type -> match.GetBattleShareCardResponse
+	179, // 325: match.MatchService.GetSharedBattleReplay:output_type -> match.GetSharedBattleReplayResponse
+	181, // 326: match.MatchService.GetOpenChallengeInvite:output_type -> match.GetOpenChallengeInviteResponse
+	261, // [261:327] is the sub-list for method output_type
+	195, // [195:261] is the sub-list for method input_type
+	195, // [195:195] is the sub-list for extension type_name
+	195, // [195:195] is the sub-list for extension extendee
+	0,   // [0:195] is the sub-list for field type_name
 }
 
 func init() { file_proto_match_match_service_proto_init() }
@@ -14125,7 +15309,7 @@ func file_proto_match_match_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_match_match_service_proto_rawDesc), len(file_proto_match_match_service_proto_rawDesc)),
 			NumEnums:      22,
-			NumMessages:   147,
+			NumMessages:   160,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

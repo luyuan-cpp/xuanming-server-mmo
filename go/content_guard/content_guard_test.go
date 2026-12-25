@@ -21,18 +21,7 @@ func TestParseListenOn(t *testing.T) {
 	if host != "127.0.0.1" || port != 50250 {
 		t.Fatalf("parseListenOn = %q, %d", host, port)
 	}
-	if host, port = parseListenOn("0.0.0.0:1"); !isUnspecifiedHost(host) || port != 1 {
-		t.Fatalf("0.0.0.0 must be treated as unspecified: %q, %d", host, port)
-	}
-}
-
-func TestAdvertisedHostPrefersPodIP(t *testing.T) {
-	t.Setenv("POD_IP", "10.1.2.3")
-	if got := advertisedHost("0.0.0.0"); got != "10.1.2.3" {
-		t.Fatalf("advertisedHost = %q, want the POD_IP", got)
-	}
-	t.Setenv("POD_IP", "")
-	if got := advertisedHost("127.0.0.1"); got != "127.0.0.1" {
-		t.Fatalf("advertisedHost = %q, want the listen host", got)
+	if host, port = parseListenOn("0.0.0.0:1"); host != "0.0.0.0" || port != 1 {
+		t.Fatalf("parseListenOn = %q, %d", host, port)
 	}
 }

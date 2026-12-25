@@ -185,7 +185,7 @@ type DataServiceClient interface {
 	GetPlayerAssetOpLedger(ctx context.Context, in *GetPlayerAssetOpLedgerRequest, opts ...grpc.CallOption) (*GetPlayerAssetOpLedgerResponse, error)
 	// ── 玩家收件箱:已落盘账本只读 ──────────────────────────────
 	// 读同一行的 inbox_ledger 子字段,读法与错误语义照 GetPlayerAssetOpLedger。
-	// 调用方是 go/player_inbox 的对账(定时作业与运维 ReconcilePlayer),不是 scene。
+	// 调用方是 go/player_inbox 的运维对账 ReconcilePlayer 与 VoidItem 强制作废,不是 scene。
 	// 设计见 docs/design/player-inbox-service.md §5.1、§9.3。
 	GetPlayerInboxLedger(ctx context.Context, in *GetPlayerInboxLedgerRequest, opts ...grpc.CallOption) (*GetPlayerInboxLedgerResponse, error)
 	// ── 单玩家物品获取封禁:已落盘封禁表只读 ──────────────────────────
@@ -825,7 +825,7 @@ type DataServiceServer interface {
 	GetPlayerAssetOpLedger(context.Context, *GetPlayerAssetOpLedgerRequest) (*GetPlayerAssetOpLedgerResponse, error)
 	// ── 玩家收件箱:已落盘账本只读 ──────────────────────────────
 	// 读同一行的 inbox_ledger 子字段,读法与错误语义照 GetPlayerAssetOpLedger。
-	// 调用方是 go/player_inbox 的对账(定时作业与运维 ReconcilePlayer),不是 scene。
+	// 调用方是 go/player_inbox 的运维对账 ReconcilePlayer 与 VoidItem 强制作废,不是 scene。
 	// 设计见 docs/design/player-inbox-service.md §5.1、§9.3。
 	GetPlayerInboxLedger(context.Context, *GetPlayerInboxLedgerRequest) (*GetPlayerInboxLedgerResponse, error)
 	// ── 单玩家物品获取封禁:已落盘封禁表只读 ──────────────────────────

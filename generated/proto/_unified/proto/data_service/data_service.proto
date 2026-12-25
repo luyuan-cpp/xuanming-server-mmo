@@ -135,7 +135,7 @@ service DataService {
 
   // ── 玩家收件箱:已落盘账本只读 ──────────────────────────────
   // 读同一行的 inbox_ledger 子字段,读法与错误语义照 GetPlayerAssetOpLedger。
-  // 调用方是 go/player_inbox 的对账(定时作业与运维 ReconcilePlayer),不是 scene。
+  // 调用方是 go/player_inbox 的运维对账 ReconcilePlayer 与 VoidItem 强制作废,不是 scene。
   // 设计见 docs/design/player-inbox-service.md §5.1、§9.3。
   rpc GetPlayerInboxLedger(GetPlayerInboxLedgerRequest) returns (GetPlayerInboxLedgerResponse) {}
 

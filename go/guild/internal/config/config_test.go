@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -946,6 +947,17 @@ func TestEtcYamlTrialBlock(t *testing.T) {
 	}
 	if !regexp.MustCompile(`(?m)^\s*GroupID:\s*guild-trial\s*(#.*)?$`).Match(raw) {
 		t.Error("etc/guild.yaml 的 GroupID 必须写成不带引号的 `GroupID: guild-trial`:带引号会被 go_services.ps1 -Zone 加上 _zN 后缀")
+	}
+}
+
+// TestEtcYamlFriendRpc:dev 配置接上了好友服务。段名拼错时它静默保持零值,本地谁都发不出追杀令。
+func TestEtcYamlFriendRpc(t *testing.T) {
+	var c Config
+	if err := loadEtcWithAuthorityForTest(t, &c); err != nil {
+		t.Fatalf("加载 etc/guild.yaml 失败: %v", err)
+	}
+	if !slices.Equal(c.FriendRpc.Endpoints, []string{"127.0.0.1:50400"}) || !c.FriendRpc.NonBlock || c.FriendRpc.Timeout != 1500 {
+		t.Errorf("etc/guild.yaml 的 FriendRpc 应直连本机 friend(50400)、NonBlock、1500ms,得到 %+v", c.FriendRpc)
 	}
 }
 

@@ -42,6 +42,7 @@ import (
 	tradepb "proto/trade"
 
 	"schemamigrate"
+	"shared/rolefence"
 
 	"github.com/go-sql-driver/mysql"
 	"github.com/stretchr/testify/assert"
@@ -80,6 +81,7 @@ func openIntegrationDB(t *testing.T) (*sql.DB, *ListingRepo) {
 	for _, stmt := range []string{
 		"DROP TABLE IF EXISTS trade_favorite",
 		"DROP TABLE IF EXISTS trade_listing",
+		"DROP TABLE IF EXISTS role_fence",
 		"DROP TABLE IF EXISTS schema_migrations",
 	} {
 		_, err := db.ExecContext(ctx, stmt)
@@ -93,6 +95,8 @@ func openIntegrationDB(t *testing.T) (*sql.DB, *ListingRepo) {
 	})
 	require.NoError(t, err)
 	require.Empty(t, report.Manual, "新建库不应出现需人工项")
+	// 收藏的写事务先锁本人的护栏副本行。
+	require.NoError(t, rolefence.EnsureSchema(ctx, db))
 
 	return db, NewListingRepo(db, 5*time.Second)
 }

@@ -291,6 +291,7 @@ message SyncDigestS2C {
 
 - 指标：`assetop_pending_rows{service,stream,class}`（gauge）、`assetop_pending_class_oldest_age_seconds{service,stream,class}`（gauge，按类拆分）。原有的 `assetop_pending_oldest_age_seconds{service,stream}` 保留不动；同一个指标名不能有两套 label，所以按类拆分的 gauge 必须用新名字。
 - guild 与 trade 都运行；多副本时用 `go/shared/leader` 选一个副本执行，其余副本不报这组 gauge。
+- 没做成的一轮 10 分钟后再试，不等到明天（2026-12-25）：一天才算一次，一次超时会让读这两组 gauge 的告警瞎一整天。没人当选、或一直算不出来，由 `GaugeReadingStale{reading="guild.asset_op_audit"}`、`{reading="trade.asset_op_audit"}` 报（[alert-reading-freshness.md](alert-reading-freshness.md)）。
 
 ### 6.3 自动放弃（ABANDONED）
 
@@ -307,7 +308,7 @@ message SyncDigestS2C {
    - 未见 → 进入第 6 步。
    - 读失败 → 本轮跳过，释放租约。
 6. 以 `(op_id, status=PENDING, lease_token)` 为条件，在一个事务里终结为 `ABANDONED`，并做对侧账：
-   - `GUILD_DEBIT`（捐献）：同 ABORTED，退回当日捐献次数，资金与帮贡不入账。
+   - `GUILD_DEBIT`（捐献）：同 ABORTED，退回本周捐献次数，资金与帮贡不入账。
    - `GUILD_CREDIT` 的商店兑换：同 REJECTED，退回帮贡、退回限购占用（`used_count`）。
    - `GUILD_CREDIT` 的活动发奖、历练奖励：没有可退的东西，奖励作废，审计行留痕。
    - trade：对侧账尚未实现（P3 TODO）[C]，v1 只终结并留痕。

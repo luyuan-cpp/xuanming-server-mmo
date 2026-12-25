@@ -41,18 +41,6 @@ const (
 	googleCertsMinRefetch = time.Minute
 )
 
-type googleCertsFetch struct {
-	done chan struct{}
-	keys map[string]*rsa.PublicKey
-	err  error
-}
-
-type googleTokenFetch struct {
-	done  chan struct{}
-	token string
-	err   error
-}
-
 type GoogleConfig struct {
 	PackageName                 string
 	ClientEmail                 string          // 服务账号邮箱(服务账号 JSON 的 client_email)
@@ -67,16 +55,13 @@ type GoogleConfig struct {
 type Google struct {
 	cfg GoogleConfig
 
-	tokenMu       sync.Mutex
-	accessToken   string
-	tokenExpiry   time.Time
-	tokenInflight *googleTokenFetch
+	tokens accessTokenCache // androidpublisher 的访问令牌
 
+	certFetches    sharedFetch[map[string]*rsa.PublicKey]
 	certsMu        sync.Mutex
-	certs          map[string]*rsa.PublicKey
+	certs          map[string]*rsa.PublicKey // 整份替换,不原地改
 	certsExpiry    time.Time
 	certsFetchedAt time.Time
-	certsInflight  *googleCertsFetch
 }
 
 func NewGoogle(cfg GoogleConfig) (*Google, error) {
@@ -101,7 +86,9 @@ func NewGoogle(cfg GoogleConfig) (*Google, error) {
 	if cfg.Now == nil {
 		cfg.Now = time.Now
 	}
-	return &Google{cfg: cfg}, nil
+	g := &Google{cfg: cfg}
+	g.tokens.now, g.tokens.source = cfg.Now, g.fetchToken
+	return g, nil
 }
 
 func (g *Google) ID() paymentpb.PayChannel { return paymentpb.PayChannel_PAY_CHANNEL_GOOGLE }
@@ -139,59 +126,7 @@ func (g *Google) Query(context.Context, QueryRequest) (QueryResult, error) {
 
 func (g *Google) Close(context.Context, string) error { return nil }
 
-// token 是 androidpublisher 的访问令牌,过期前 5 分钟换新。
-// 锁不跨外网 HTTP,同批并发未命中合并为一次拉取,等待方仍响应自身 ctx.Done(),避免单次慢请求阻塞全副本 RPC。
-func (g *Google) token(ctx context.Context) (string, error) {
-	now := g.cfg.Now()
-	g.tokenMu.Lock()
-	if g.accessToken != "" && now.Before(g.tokenExpiry.Add(-5*time.Minute)) {
-		tok := g.accessToken
-		g.tokenMu.Unlock()
-		return tok, nil
-	}
-	if inflight := g.tokenInflight; inflight != nil {
-		g.tokenMu.Unlock()
-		select {
-		case <-inflight.done:
-			return inflight.token, inflight.err
-		case <-ctx.Done():
-			return "", ctx.Err()
-		}
-	}
-	inflight := &googleTokenFetch{done: make(chan struct{})}
-	g.tokenInflight = inflight
-	g.tokenMu.Unlock()
-
-	fetchCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
-	tok, expiry, err := g.fetchToken(fetchCtx)
-	cancel()
-
-	g.tokenMu.Lock()
-	g.tokenInflight = nil
-	if err == nil {
-		g.accessToken, g.tokenExpiry = tok, expiry
-	}
-	inflight.token, inflight.err = tok, err
-	close(inflight.done)
-	g.tokenMu.Unlock()
-	if err != nil {
-		return "", err
-	}
-	if ctx.Err() != nil {
-		return "", ctx.Err()
-	}
-	return tok, nil
-}
-
-func (g *Google) invalidateToken(bad string) {
-	g.tokenMu.Lock()
-	if g.accessToken == bad {
-		g.accessToken = ""
-		g.tokenExpiry = time.Time{}
-	}
-	g.tokenMu.Unlock()
-}
-
+// fetchToken 用服务账号换一个 androidpublisher 的访问令牌;缓存与合并在 accessTokenCache。
 func (g *Google) fetchToken(ctx context.Context) (string, time.Time, error) {
 	now := g.cfg.Now()
 	assertion, err := jwtSign(map[string]string{"alg": "RS256", "typ": "JWT"},
@@ -230,7 +165,7 @@ func (g *Google) fetchToken(ctx context.Context) (string, time.Time, error) {
 
 func (g *Google) api(ctx context.Context, method, path string, body []byte) (int, []byte, error) {
 	for attempt := 0; attempt < 2; attempt++ {
-		token, err := g.token(ctx)
+		token, err := g.tokens.get(ctx)
 		if err != nil {
 			return 0, nil, err
 		}
@@ -253,7 +188,7 @@ func (g *Google) api(ctx context.Context, method, path string, body []byte) (int
 			return 0, nil, err
 		}
 		if response.StatusCode == http.StatusUnauthorized && attempt == 0 {
-			g.invalidateToken(token)
+			g.tokens.invalidate(token)
 			continue
 		}
 		return response.StatusCode, raw, nil
@@ -299,11 +234,16 @@ func (g *Google) purchase(ctx context.Context, purchaseToken string) (*googlePur
 	return &out, status, nil
 }
 
+// googleRejectsToken:Google 明确不认这个购买令牌,不是一时查不通。
+func googleRejectsToken(status int) bool {
+	return status == http.StatusNotFound || status == http.StatusBadRequest || status == http.StatusGone
+}
+
 // Verify 按购买令牌向 Google Play 核实。令牌查不到(4xx)按不该记账处理,不消耗,三天后 Google 自动退款。
 func (g *Google) Verify(ctx context.Context, receipt Receipt) (QueryResult, error) {
 	bought, status, err := g.purchase(ctx, receipt.PurchaseToken)
 	if err != nil {
-		if status == http.StatusNotFound || status == http.StatusBadRequest || status == http.StatusGone {
+		if googleRejectsToken(status) {
 			return QueryResult{State: TradeClosed}, nil
 		}
 		return QueryResult{}, err
@@ -364,14 +304,19 @@ func (g *Google) Finalize(ctx context.Context, productID, purchaseToken string) 
 
 // Refund 按渠道订单号退款(revoke=false:消耗型商品的扣回由本服务经商城负责,不交给 Google 收回权益)。
 // 退款接口不按我们的退款单号去重:发起前先查购买状态,已经整笔退掉就沿用,不再发起。
+// 一时查不通就回错,由调用方稍后重试:已经退过的单再发起会被拒,被拒要转人工处理,而钱其实已经退了。
 func (g *Google) Refund(ctx context.Context, req RefundRequest) (RefundResult, error) {
 	if req.ChannelOrderID == "" {
 		return RefundResult{State: RefundFailed, Detail: "NO_ORDER_ID"}, nil // 测试购买没有订单号,只能在 Play 管理中心处理
 	}
-	if bought, _, err := g.purchase(ctx, req.ChannelToken); err == nil && bought.PurchaseStateContext.PurchaseState == "CANCELLED" {
+	bought, status, err := g.purchase(ctx, req.ChannelToken)
+	if err != nil && !googleRejectsToken(status) {
+		return RefundResult{}, err
+	}
+	if err == nil && bought.PurchaseStateContext.PurchaseState == "CANCELLED" {
 		return RefundResult{State: RefundSucceeded, RefundID: req.OutRefundNo, At: g.cfg.Now()}, nil
 	}
-	status, _, err := g.api(ctx, http.MethodPost, "/orders/"+url.PathEscape(req.ChannelOrderID)+":refund?revoke=false", nil)
+	status, _, err = g.api(ctx, http.MethodPost, "/orders/"+url.PathEscape(req.ChannelOrderID)+":refund?revoke=false", nil)
 	if err != nil {
 		return RefundResult{}, err
 	}
@@ -443,58 +388,29 @@ func (g *Google) verifyPushToken(ctx context.Context, authorization string) erro
 // 包装 ErrTempUnavailable,回调入口按 retry 记账并让 Pub/Sub 重投,不算成 ErrBadSignature。
 var errGoogleCerts = fmt.Errorf("%w: google OIDC certificates are unavailable", ErrTempUnavailable)
 
-// certKey 取 Google 的 OIDC 签名公钥。缓存一小时；锁不跨外网 HTTP，同批并发未命中合并为一次拉取；
-// 距上次成功拉取未满 googleCertsMinRefetch（1 分钟）遇到未知 kid 直接回 nil，防止未认证随机 kid 触发 JWKS 刷新 DoS。
+// certKey 取 Google 的 OIDC 签名公钥。缓存一小时;同时未命中的合并为一次拉取,各按自己的 ctx 等(sharedFetch)。
+// 距上次成功拉取未满 googleCertsMinRefetch(1 分钟)遇到未知 kid 直接回 nil,防止未认证随机 kid 触发 JWKS 刷新 DoS。
 // 重拉之后仍然没有这个 kid 的回 nil(不算错):令牌不是 Google 现在的密钥签的。
 func (g *Google) certKey(ctx context.Context, kid string) (*rsa.PublicKey, error) {
-	now := g.cfg.Now()
-	g.certsMu.Lock()
-	if now.Before(g.certsExpiry) {
-		if key, ok := g.certs[kid]; ok {
-			g.certsMu.Unlock()
-			return key, nil
+	keys, err := g.certFetches.get(ctx, func() (map[string]*rsa.PublicKey, bool) {
+		g.certsMu.Lock()
+		defer g.certsMu.Unlock()
+		now := g.cfg.Now()
+		_, known := g.certs[kid]
+		return g.certs, now.Before(g.certsExpiry) && (known || now.Sub(g.certsFetchedAt) < googleCertsMinRefetch)
+	}, func(ctx context.Context) (map[string]*rsa.PublicKey, error) {
+		keys, err := g.fetchCerts(ctx)
+		if err != nil {
+			return nil, err
 		}
-		if !g.certsFetchedAt.IsZero() && now.Sub(g.certsFetchedAt) < googleCertsMinRefetch {
-			g.certsMu.Unlock()
-			return nil, nil
-		}
-	}
-	if inflight := g.certsInflight; inflight != nil {
+		g.certsMu.Lock()
+		g.certs, g.certsFetchedAt = keys, g.cfg.Now()
+		g.certsExpiry = g.certsFetchedAt.Add(time.Hour)
 		g.certsMu.Unlock()
-		select {
-		case <-inflight.done:
-			if inflight.err != nil {
-				return nil, inflight.err
-			}
-			return inflight.keys[kid], nil
-		case <-ctx.Done():
-			return nil, ctx.Err()
-		}
-	}
-	inflight := &googleCertsFetch{done: make(chan struct{})}
-	g.certsInflight = inflight
-	g.certsMu.Unlock()
-
-	fetchCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
-	keys, err := g.fetchCerts(fetchCtx)
-	cancel()
-	g.certsMu.Lock()
-	g.certsInflight = nil
-	if err == nil {
-		fetchedAt := g.cfg.Now()
-		g.certs = keys
-		g.certsFetchedAt = fetchedAt
-		g.certsExpiry = fetchedAt.Add(time.Hour)
-	}
-	inflight.keys, inflight.err = keys, err
-	close(inflight.done)
-	g.certsMu.Unlock()
-
+		return keys, nil
+	})
 	if err != nil {
 		return nil, err
-	}
-	if ctx.Err() != nil {
-		return nil, ctx.Err()
 	}
 	return keys[kid], nil
 }

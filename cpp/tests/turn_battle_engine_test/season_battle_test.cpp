@@ -1110,6 +1110,20 @@ TEST_F(SeasonBattleTest, BossTrialV2BarrierShatterAndVenomParryTriggerExposed) {
 
 // ---- 五行阵法 × 人宠相生合击 × 五行幻境周常爬塔 × 道友切磋坊 × 战报配装摘要 ----
 
+// 组队取 1 号位的阵法(wuxing-gameplay-expansions-v1.md 模块 A)。修复前 1 号位没布阵时会往后找第一个布了阵的队友。
+TEST_F(SeasonBattleTest, TeamFormationComesFromTheFirstMemberOnly) {
+    BattlePlayerSnapshot teammate = Player(kHero);
+    teammate.set_player_id(kHero + 1);
+    teammate.set_formation_id(2);
+    *request.add_players() = teammate;
+    for (const uint32_t leadFormation : {0u, 1u}) {
+        Player(kHero).set_formation_id(leadFormation);
+        TurnBattleEngine engine(data);
+        ASSERT_TRUE(engine.Initialize(request));
+        EXPECT_EQ(leadFormation, engine.BuildStateSnapshot().team_a_formation_id());
+    }
+}
+
 TEST_F(SeasonBattleTest, WuxingFormationCounterAndHumanPetSynergy) {
     // 1. 天覆阵(1, 人物速度+1% / 直伤+5%, 克地载阵+5%) vs 地载阵(2, 开局4%盾 / 减伤-7%)
     Player(kHero).set_formation_id(1);

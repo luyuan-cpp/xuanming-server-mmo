@@ -25,6 +25,8 @@ BattleReplayHeader Header()
     state.set_battle_id(9001);
     state.set_round_index(roundIndex);
     state.set_action_deadline_ms(1700000006000ull); // 实时字段:回放里必须清零
+    state.set_round_end_start_ms(1700000003000ull);
+    state.set_server_time_ms(1700000000000ull);
     state.add_pending_actor_ids(11);                 // 实时字段:回放里必须清空
     for (uint64_t id : {11ull, 22ull})
     {
@@ -116,6 +118,8 @@ TEST(BattleReplayRecorder, FreezeRoundTripsHeaderStartAndRounds)
         const auto& round = replay.rounds(i);
         EXPECT_EQ(static_cast<uint32_t>(i + 1), round.round_index());
         EXPECT_EQ(0u, round.state().action_deadline_ms()) << "实时字段已清";
+        EXPECT_EQ(0u, round.state().round_end_start_ms()) << "实时字段已清";
+        EXPECT_EQ(0u, round.state().server_time_ms()) << "实时字段已清";
         EXPECT_EQ(0, round.state().pending_actor_ids_size()) << "实时字段已清";
         ASSERT_EQ(1, round.events_size());
         EXPECT_EQ(Round(i + 1).events(0).SerializeAsString(), round.events(0).SerializeAsString()) << "事件逐字段相同";

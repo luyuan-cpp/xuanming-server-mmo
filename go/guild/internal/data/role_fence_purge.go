@@ -270,11 +270,12 @@ func handOverGuild(ctx context.Context, tx *sql.Tx, guildID, player, successor u
 // disbandSoloGuild 帮主是帮里最后一个人:按 DisbandGuild 的同一段解散。lockAllMembers 缺状态行即拒,老成员可能从没建过这一行;
 // 他已是墓碑,能给他建行的入口都在他的副本上被拒,所以破例在事务里补(行已在时是空操作),随后与其余个人数据一起删掉。
 // 删角收尾只跑在装配了角色护栏的参与者服务里,等同 DisbandGuild 的 r.fence != nil。
+// 判给对手的约战只写结果、不播收官:他在冷静期里上不了线,这时还有约战在打,只可能是别的长老刚发完或应完就离帮。
 func disbandSoloGuild(ctx context.Context, tx *sql.Tx, guildID, player, now uint64) error {
 	if _, err := tx.ExecContext(ctx, sqlEnsurePlayerState, player, now); err != nil {
 		return fmt.Errorf("ensure guild player state %d before disbanding guild %d: %w", player, guildID, err)
 	}
-	_, err := disbandLockedGuild(ctx, tx, guildID, now, true)
+	_, _, err := disbandLockedGuild(ctx, tx, guildID, now, true)
 	return err
 }
 

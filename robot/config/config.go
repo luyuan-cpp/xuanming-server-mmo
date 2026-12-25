@@ -343,6 +343,12 @@ type GuildSmokeConfig struct {
 	// 它必须与被测 guild 的部署一致:配表行启用之外,历练还要 guild 配了 MatchRpc 与历练结果消费
 	// (Activity.TrialResult.Enabled + Kafka.Brokers)才算开放;两边不一致时冒烟在 S1 失败并说明原因。
 	Trial bool `yaml:"trial"`
+
+	// War 打开帮战段(robot/guild_war_smoke.go):活动段之后由 WarAccounts 的两名帮主在 zone_a 各建一个帮,
+	// 走一遍约战、点选、挂牌直打、结算与江湖恩怨录。guild 的部署要求与 Trial 相同。
+	War bool `yaml:"war"`
+	// WarAccounts 依次是攻方帮主与守方帮主,必须恰好两个且不同,首次在 zone_a 建角;缺省 robot_9220 / robot_9221(号段见 90-consistency Y-09)。
+	WarAccounts []string `yaml:"war_accounts"`
 }
 
 // 经济段的缺省账号。与管理段(9201–9203、9211–9213)错开,两段同时跑时账号不会撞车。
@@ -359,6 +365,27 @@ const guildActivityAccountCount = 4
 // 调用方拿到之后一改,下一次取到的"缺省值"就不是缺省值了。
 func defaultGuildActivityAccounts() []string {
 	return []string{"robot_9216", "robot_9217", "robot_9218", "robot_9219"}
+}
+
+// guildWarAccountCount 是帮战段的账号数:攻守两方各一名帮主。
+const guildWarAccountCount = 2
+
+// checkSmokeAccounts 校验一段冒烟的账号清单:恰好 want 个、都不为空、互不相同。key 是它在 yaml 里的键名。
+func checkSmokeAccounts(key string, accounts []string, want int) error {
+	if len(accounts) != want {
+		return fmt.Errorf("%s must list exactly %d accounts, got %d", key, want, len(accounts))
+	}
+	seen := make(map[string]struct{}, len(accounts))
+	for i, account := range accounts {
+		if account == "" {
+			return fmt.Errorf("%s[%d] is empty", key, i)
+		}
+		if _, dup := seen[account]; dup {
+			return fmt.Errorf("%s must be distinct (%q appears twice)", key, account)
+		}
+		seen[account] = struct{}{}
+	}
+	return nil
 }
 
 func (c *GuildSmokeConfig) validate() error {
@@ -380,19 +407,16 @@ func (c *GuildSmokeConfig) validate() error {
 		if len(c.ActivityAccounts) == 0 {
 			c.ActivityAccounts = defaultGuildActivityAccounts()
 		}
-		if len(c.ActivityAccounts) != guildActivityAccountCount {
-			return fmt.Errorf("activity_accounts must list exactly %d accounts (leader first), got %d",
-				guildActivityAccountCount, len(c.ActivityAccounts))
+		if err := checkSmokeAccounts("activity_accounts", c.ActivityAccounts, guildActivityAccountCount); err != nil {
+			return err
 		}
-		seen := make(map[string]struct{}, len(c.ActivityAccounts))
-		for i, account := range c.ActivityAccounts {
-			if account == "" {
-				return fmt.Errorf("activity_accounts[%d] is empty", i)
-			}
-			if _, dup := seen[account]; dup {
-				return fmt.Errorf("activity_accounts must be distinct (%q appears twice)", account)
-			}
-			seen[account] = struct{}{}
+	}
+	if c.War {
+		if len(c.WarAccounts) == 0 {
+			c.WarAccounts = []string{"robot_9220", "robot_9221"}
+		}
+		if err := checkSmokeAccounts("war_accounts", c.WarAccounts, guildWarAccountCount); err != nil {
+			return err
 		}
 	}
 	// 历练段是活动段的后半程(同一个帮会、同四个账号),单开它没有东西可跑;明确拒绝好过悄悄不跑。

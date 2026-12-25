@@ -87,7 +87,7 @@ func TestLeaseExpiry_LeaveSceneCarriesSessionIdentity(t *testing.T) {
 	assert.NotContains(t, processing, "17002", "副作用全部成功后 claim 应已 ack")
 }
 
-// MarkOffline 的同步 LeaveScene 失败后入租约队列:入队的快照经 proto.Clone 保留代次,LeaseMonitor 重试时
+// MarkOffline 的同步 LeaveScene 失败后由租约队列重试:登记的快照经 proto.Clone 保留代次,LeaseMonitor 重试时
 // 发出的 LeaveScene 仍带被删会话的身份。
 func TestMarkOffline_EnqueuedRetryPreservesGeneration(t *testing.T) {
 	const (

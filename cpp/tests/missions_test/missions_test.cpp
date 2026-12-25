@@ -21,6 +21,7 @@
 #include "proto/common/component/mission_comp.pb.h"
 #include "modules/mission/mission_events.h"
 #include <thread_context/ecs_context.h>
+#include "../mission_sample_tables.h"
 #include "../test_config_helper.h"
 
 // ---------------------------------------------------------------------------
@@ -520,10 +521,8 @@ int main(int argc, char **argv)
 		return 1;
 	}
 
-	ConditionTableManager::Instance().Load();
-	MissionTableManager::Instance().Load();
-    // 自动接续现在走正式接取门禁，奖励与物品表也必须可用。
-    RewardTableManager::Instance().Load();
+	mission_samples::Install();
+    // 自动接续走正式接取门禁，物品、副本和怪物表也必须可用。
     ItemTableManager::Instance().Load();
     DungeonTableManager::Instance().Load();
     MonsterTableManager::Instance().Load();

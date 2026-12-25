@@ -56,13 +56,15 @@ enum class ConnectivityState : uint8_t
 
 const char *ConnectivityStateName(ConnectivityState state);
 
-// gRPC doc/connection-backoff.md 的默认值。
+// 断开之后的重连退避:1 秒起、每次乘 1.6、抖 ±20% 是 gRPC doc/connection-backoff.md 的默认值,封顶取 5 秒(gRPC 默认 120 秒)。
+// 默认值是给公网上大量客户端用的:集群内的依赖停了几分钟再回来,按它还要再等两分多钟才去连,这段时间的调用都当场失败。
+// 与 Go 侧 go/shared/grpckeepalive 的 maxReconnectDelay 同值。
 struct BackoffOptions
 {
     std::chrono::milliseconds initial{1000};
     double multiplier{1.6};
     double jitter{0.2};
-    std::chrono::milliseconds max{120000};
+    std::chrono::milliseconds max{5000};
 };
 
 class MaintenanceState {

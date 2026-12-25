@@ -48,6 +48,7 @@
 #include "muduo/net/EventLoop.h"
 #include "muduo/net/TimerId.h"
 #include "network/node_utils.h"
+#include "node/system/node/node_connector.h"
 #include "thread_context/node_context_manager.h"
 #include "muduo_grpc/channel.h"
 #include "muduo_grpc/method_table.h"
@@ -223,6 +224,8 @@ protected:
         service.heldAfterBusinessStarted.clear();
         // 通道先走:~Channel 把在途调用以 UNAVAILABLE 排进队列,连接断开后服务端摘表。
         registry.clear();
+        // 有的用例把通道挂在线程的节点表上;断言失败提前返回时也要在 loop 析构之前放掉。
+        tlsNodeContextManager.Clear();
         channel.reset();
         RunLoopFor(300ms);
         // loop 外析构 Server(server.h 的前置条件),再转 loop 让它排进的 forceClose / connectDestroyed 跑完。
@@ -535,6 +538,60 @@ TEST_F(GrpcClientLoopbackTest, PerCallDoneCompletesUnavailableAfterChannelIsRemo
     EXPECT_FALSE(rejected->hadReply);
     EXPECT_EQ(*successfulCalls, 0);
     EXPECT_EQ(*failedCalls, 2);
+}
+
+// 对端停机是先从注册里消失、再把手上的请求做完:摘下节点的通道之后,在途调用要拿到真实应答,不能当场失败;
+// 应答都到了,通道才自己关掉。
+TEST_F(GrpcClientLoopbackTest, ReleasedChannelDeliversInFlightRepliesThenCloses)
+{
+    const auto type = common::base::SceneManagerNodeService;
+    auto &nodes = tlsNodeContextManager.GetRegistry(type);
+    const auto node = nodes.create();
+    nodes.emplace<NodeInfo>(node).set_node_type(type);
+    const std::weak_ptr<muduo_grpc::Channel> weakChannel = channel;
+    registry.remove<MuduoGrpcChannelPtr>(nodeEntity);
+    nodes.emplace<MuduoGrpcChannelPtr>(node, std::move(channel));
+
+    service.mode = LoopbackDataService::Mode::kHoldBeforeBusiness;
+    const auto observed = std::make_shared<Observed>();
+    GetPlayerHomeZoneRequest request;
+    request.set_player_id(46);
+    data_service::SendDataServiceGetPlayerHomeZone(
+        nodes, node, request,
+        [observed](const GrpcCallOutcome &outcome, const GetPlayerHomeZoneResponse *reply)
+        {
+            ++observed->calls;
+            observed->code = outcome.code;
+            observed->message = outcome.message;
+            observed->homeZoneId = reply != nullptr ? reply->home_zone_id() : 0;
+        });
+    ASSERT_TRUE(RunLoopUntil([&] { return service.heldBeforeBusiness.size() == 1; }, kLiveness));
+
+    NodeConnector::ReleaseGrpcChannel(type, node);
+    EXPECT_FALSE(HasUsableGrpcClient(nodes, node)) << "摘下之后不能再被选中";
+    RunLoopFor(50ms);
+    EXPECT_EQ(observed->calls, 0) << "对端从注册里消失,不等于在途调用失败";
+    EXPECT_FALSE(weakChannel.expired());
+
+    service.heldBeforeBusiness.front()->Proceed();
+    ASSERT_TRUE(RunLoopUntil([&] { return observed->calls > 0 && weakChannel.expired(); }, kLiveness))
+        << "应答到了之后通道要自己关掉";
+    EXPECT_EQ(observed->calls, 1);
+    EXPECT_EQ(observed->code, kGrpcStatusOk) << observed->message;
+    EXPECT_EQ(observed->homeZoneId, 47u);
+}
+
+// 没有在途调用时当场关,不留一条没人用的连接。
+TEST_F(GrpcClientLoopbackTest, ReleasedIdleChannelClosesImmediately)
+{
+    const auto type = common::base::SceneManagerNodeService;
+    auto &nodes = tlsNodeContextManager.GetRegistry(type);
+    const auto node = nodes.create();
+    const std::weak_ptr<muduo_grpc::Channel> weakChannel = channel;
+    registry.remove<MuduoGrpcChannelPtr>(nodeEntity);
+    nodes.emplace<MuduoGrpcChannelPtr>(node, std::move(channel));
+    NodeConnector::ReleaseGrpcChannel(type, node);
+    EXPECT_TRUE(weakChannel.expired());
 }
 
 // 合并保留:直接调用生产适配层,而非只给纯 Pick 喂候选。

@@ -22,9 +22,9 @@ import (
 // legalDonates 是 GuildDonate.xlsx 的默认 3 行(05 §5.10)。
 func legalDonates() []*tablepb.GuildDonateTable {
 	return []*tablepb.GuildDonateTable{
-		{Id: 1, Name: "银两小捐", CurrencyType: 0, CostAmount: 10000, ContributionGain: 10, FundsGain: 1000, DailyLimit: 5, MinGuildLevel: 1},
-		{Id: 2, Name: "银两大捐", CurrencyType: 0, CostAmount: 100000, ContributionGain: 120, FundsGain: 12000, DailyLimit: 2, MinGuildLevel: 1},
-		{Id: 3, Name: "灵石捐献", CurrencyType: 1, CostAmount: 100, ContributionGain: 200, FundsGain: 20000, DailyLimit: 1, MinGuildLevel: 1},
+		{Id: 1, Name: "银两小捐", CurrencyType: 0, CostAmount: 10000, ContributionGain: 10, FundsGain: 1000, WeeklyLimit: 5, MinGuildLevel: 1},
+		{Id: 2, Name: "银两大捐", CurrencyType: 0, CostAmount: 100000, ContributionGain: 120, FundsGain: 12000, WeeklyLimit: 2, MinGuildLevel: 1},
+		{Id: 3, Name: "灵石捐献", CurrencyType: 1, CostAmount: 100, ContributionGain: 200, FundsGain: 20000, WeeklyLimit: 1, MinGuildLevel: 1},
 	}
 }
 
@@ -101,12 +101,12 @@ func TestValidateEconomyTablesRejects(t *testing.T) {
 		{"两项收益都为 0", func(e *economyTables) {
 			e.donates[0].ContributionGain, e.donates[0].FundsGain = 0, 0
 		}, "contribution_gain"},
-		{"每日次数为 0", func(e *economyTables) { e.donates[0].DailyLimit = 0 }, "daily_limit"},
+		{"每周次数为 0", func(e *economyTables) { e.donates[0].WeeklyLimit = 0 }, "weekly_limit"},
 		{"捐献等级为 0", func(e *economyTables) { e.donates[0].MinGuildLevel = 0 }, "min_guild_level"},
 		{"捐献等级超过最高级", func(e *economyTables) { e.donates[0].MinGuildLevel = 11 }, "min_guild_level"},
 		{"同一货币三行", func(e *economyTables) {
 			e.donates = append(e.donates, &tablepb.GuildDonateTable{
-				Id: 4, CurrencyType: 0, CostAmount: 1, ContributionGain: 1, DailyLimit: 1, MinGuildLevel: 1,
+				Id: 4, CurrencyType: 0, CostAmount: 1, ContributionGain: 1, WeeklyLimit: 1, MinGuildLevel: 1,
 			})
 		}, "currency_type=0"},
 

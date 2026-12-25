@@ -67,17 +67,16 @@ func userTimeoutAfterOneCall(t *testing.T, opts ...grpc.DialOption) int {
 	return timeoutMs
 }
 
-// 修复前 match→rank、rank→mail、data_service→角色护栏参与者的拨号都是这样:没有 TCP_USER_TIMEOUT,
-// 对端整机消失后已发出的数据一直重传,连接要约 15 分钟才断。
+// 不带连接层选项的拨号没有 TCP_USER_TIMEOUT,对端整机消失后已发出的数据一直重传,连接要约 15 分钟才断。
 func TestWithoutKeepaliveUnacknowledgedDataIsNotBounded(t *testing.T) {
 	if got := userTimeoutAfterOneCall(t); got != 0 {
 		t.Fatalf("TCP_USER_TIMEOUT = %dms without keepalive, want 0 (kernel retransmission default)", got)
 	}
 }
 
-// 带上 DialOption,grpc 把 TCP_USER_TIMEOUT 设成 ackTimeout:半开连接在一次调用之后 ackTimeout 内断开重连。
-func TestDialOptionBoundsUnacknowledgedDataByAckTimeout(t *testing.T) {
-	if got, want := userTimeoutAfterOneCall(t, DialOption()), int(ackTimeout/time.Millisecond); got != want {
+// 带上 DialOptions,grpc 把 TCP_USER_TIMEOUT 设成 ackTimeout:半开连接在一次调用之后 ackTimeout 内断开重连。
+func TestDialOptionsBoundUnacknowledgedDataByAckTimeout(t *testing.T) {
+	if got, want := userTimeoutAfterOneCall(t, DialOptions()...), int(ackTimeout/time.Millisecond); got != want {
 		t.Fatalf("TCP_USER_TIMEOUT = %dms, want %dms", got, want)
 	}
 }

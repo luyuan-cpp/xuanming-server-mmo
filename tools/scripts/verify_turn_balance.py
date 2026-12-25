@@ -290,8 +290,12 @@ def verify(args) -> dict:
         check(row["attr_id"] in balance.tables["equipattribute"] and 1 <= row["min_value"] <= row["cap"], "equipment_cap", row=row["id"])
     for row in balance.tables["attributeautoplan"].values():
         check(all(i in balance.tables["attributedimension"] and balance.tables["attributedimension"][i]["pool_id"] == row["pool_id"] for i in row["dimension"]), "allocation_plan_reference", row=row["id"])
+    # 建角只核对职业在不在 Class 表里，所以表里的每个职业都要有自己的初始技能，且只能是本职业的技能：
+    # 2026-12-24 查出没开放的 5～9 号职业配着调试技能 1 号，改过的客户端选得中
     for cls in balance.tables["class"].values():
-        check(all(i in balance.tables["skill"] for i in cls.get("skill", [])), "class_skill_reference", class_id=cls["id"])
+        seeds = [i for i in cls.get("skill", []) if i]
+        check(bool(seeds) and all(balance.tables["skill"].get(i, {}).get("class_id") == cls["id"] for i in seeds),
+              "class_seed_skills_belong_to_class", class_id=cls["id"], seeds=seeds)
     for row in balance.tables["attributeallocratio"].values():
         check(row["dimension_id"] in balance.dimensions and row.get("class_id", 0) in (0, *balance.tables["class"]),
               "allocation_ratio_reference", row=row["id"])

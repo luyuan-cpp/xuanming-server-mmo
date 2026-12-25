@@ -29,16 +29,11 @@ func NextSeq(nextSeq, nowMs uint64) (uint64, error) {
 	return max(nextSeq, nowMs<<seqClockShift, 1), nil
 }
 
-// RaiseNextSeq 处理 CursorAhead(设计 §7.8 Fetch 第 2 步):消费方账本水位 ≥ next_seq 说明收件箱库被恢复过,
+// RaiseNextSeq 处理 CursorAhead(设计 §7.8 Fetch 第 3 步):消费方账本水位 ≥ next_seq 说明收件箱库被恢复过,
 // 把 next_seq 抬到水位之上,只升不降。返回抬升后的值与是否发生了抬升。
 func RaiseNextSeq(nextSeq, consumerDecidedThrough uint64) (uint64, bool) {
 	if consumerDecidedThrough < nextSeq {
 		return nextSeq, false
 	}
 	return consumerDecidedThrough + 1, true
-}
-
-// IsCursorAhead 报告消费方水位是否已经领先流的 next_seq(即 RaiseNextSeq 会抬号)。
-func IsCursorAhead(nextSeq, consumerDecidedThrough uint64) bool {
-	return consumerDecidedThrough >= nextSeq
 }

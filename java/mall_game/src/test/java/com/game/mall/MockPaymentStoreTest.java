@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
-/** 每例自有随机库；显式commerce.it.tidb时沿用Fixture的loopback:4000随机TiDB库，未配置时只证明H2契约。 */
+/** 每例自有随机库；平时在H2上跑，由 tools/scripts/java_real_db_tests.py 在真TiDB上再跑一遍。 */
 class MockPaymentStoreTest {
     private static final Clock CLOCK = Clock.fixed(Instant.ofEpochMilli(1_760_000_000_000L), ZoneOffset.UTC);
 
@@ -291,7 +291,7 @@ class MockPaymentStoreTest {
 
     @Test void 扫描存储错误不伪装成功且未知项游标不前移() {
         try (var f = fixture()) {
-            f.jdbc.execute("DROP TABLE commerce_mock_transaction");
+            f.ddl("DROP TABLE commerce_mock_transaction");
             var result = worker(f).reconcile();
             assertEquals(0, result.attempted()); assertEquals(0, result.succeeded()); assertEquals(0, result.failed());
             assertEquals(2, result.scanFailures()); assertTrue(result.unavailable());
@@ -305,9 +305,9 @@ class MockPaymentStoreTest {
             var grant = f.jdbc.queryForMap("SELECT * FROM commerce_order_grant WHERE order_sn=?", order.orderId());
             // 本例尚无退款数据，退回V3形状；不操作任何既有共享库。退款待办取2026-11-05起按交易键识别的列形状，
             // 只去掉V4补的扫描索引：本例验的是V4的DDL，更早的按订单号布局已不再就地升级(见 java/README.md)。
-            f.jdbc.execute("DROP TABLE commerce_mock_transaction");
-            f.jdbc.execute("DROP TABLE commerce_refund_intent");
-            f.jdbc.execute("CREATE TABLE commerce_refund_intent(channel VARBINARY(32) NOT NULL,transaction_id VARBINARY(128) NOT NULL,"
+            f.ddl("DROP TABLE commerce_mock_transaction");
+            f.ddl("DROP TABLE commerce_refund_intent");
+            f.ddl("CREATE TABLE commerce_refund_intent(channel VARBINARY(32) NOT NULL,transaction_id VARBINARY(128) NOT NULL,"
                 + "order_sn VARCHAR(36) NOT NULL,source VARCHAR(24) NOT NULL,status VARCHAR(24) NOT NULL,close_reason VARCHAR(64) NULL,PRIMARY KEY(channel,transaction_id))");
             assertThrows(Exception.class, () -> SchemaVerifier.verify(f.jdbc, f.source));
             f.migrate("db/migration/V4__mock_payment.sql");

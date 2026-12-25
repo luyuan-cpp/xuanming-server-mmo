@@ -310,13 +310,13 @@ func (ai *RobotAI) castSkill() {
 	x := ai.posX + rand.Float64()*20 - 10
 	z := ai.posZ + rand.Float64()*20 - 10
 
-	// Pick a target entity (self or nearby). Server requires target_id > 0.
+	// 只能对自己放:场景实时施法不收别的玩家(C++ PlayerSkillSystem::IsSceneCastTargetAllowed)。
 	var targetID uint64
 	if ai.player != nil {
-		targetID = ai.player.GetRandomEntity()
+		targetID = ai.player.GetEntityID()
 	}
 	if targetID == 0 {
-		ai.recordBehavior(ActionCastSkill, start, false, "no visible target entity")
+		ai.recordBehavior(ActionCastSkill, start, false, "own entity not received yet")
 		return
 	}
 

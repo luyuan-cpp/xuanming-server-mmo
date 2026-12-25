@@ -134,7 +134,8 @@ inline bool HasBoundRole(const SessionInfo &session)
 // 会话没有绑定角色时不解析请求体、一律放行,由 login 判定。
 // 放行用 kSuccess,不用 0 也不用 std::optional(2026-12-21 定):tip 码全仓单轴(AGENTS.md §7 第 4 条),返回 tip 码的函数成功一律回
 // kSuccess;结果经 LoginTransitionRejectTip 原样作为 lane 发出钩子 BeforeSendFn 的返回值,同一约定一路到底;0 不再表示放行,
-// 误写成 0 也按拒绝处理(fail-closed)。
+// 误写成 0 也按拒绝处理(fail-closed):不转发,信封里的 0 由 gate_lane::SendEnvelope 换成 kServiceUnavailable 并记 error
+// (客户端把 0 当成功,2026-12-25 补)。
 inline uint32_t EnterGameRoleSwitchRejectTip(const SessionInfo &session, const std::string &requestBody)
 {
 	if (!HasBoundRole(session))

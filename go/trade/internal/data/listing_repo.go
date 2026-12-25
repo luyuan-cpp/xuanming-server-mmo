@@ -12,6 +12,7 @@ import (
 	tradepb "proto/trade"
 	"shared/assetop"
 	"shared/authoritysql"
+	"shared/rolefence"
 )
 
 // ErrListingNotFound 表示 GetListing 查无此行。与存储故障区分:前者是业务拒绝,后者是 fault。
@@ -65,6 +66,7 @@ type ListingStore interface {
 	FavoriteExists(ctx context.Context, playerID, listingID uint64) (bool, error)
 	CountFavorites(ctx context.Context, playerID uint64) (uint64, error)
 	// InsertFavorite 幂等:重复收藏不报错,也不刷新原收藏时间(ODKU 的 no-op 更新,不是 INSERT IGNORE,见实现)。
+	// 角色已经注销时不写,回错误。
 	InsertFavorite(ctx context.Context, rec *tradepb.TradeFavoriteRecord) error
 	// DeleteFavorite 幂等:行不存在也不报错。
 	DeleteFavorite(ctx context.Context, playerID, listingID uint64) error
@@ -291,9 +293,14 @@ func (r *ListingRepo) CountFavorites(ctx context.Context, playerID uint64) (uint
 const insertFavoriteSQL = "INSERT INTO trade_favorite (`player_id`, `listing_id`, `created_ms`) VALUES (?, ?, ?)" +
 	" ON DUPLICATE KEY UPDATE `created_ms` = `created_ms`"
 
-// InsertFavorite 收藏,幂等。
+// InsertFavorite 收藏,幂等。角色已经注销就不写。
 //
-// 这一条语句包在 assetop.WithTxRetry 的单语句 RC 事务里,只为复用它的有界重试与可取消退避。
+// 写之前在同一事务里先锁本人的护栏副本行,是墓碑就拒绝(2026-12-25)。入口的归属预检不加锁(commerce.VerifyOriginalOwner),
+// 预检过后角色才注销、请求迟到的话,收藏会写在删角收尾(commerce.RolePurge)的删除之后,再也没人删。两边锁同一行就只剩两种次序:
+// 收藏先提交,随后被收尾删掉;收尾先提交,这里看到墓碑(docs/design/account-deletion.md §6.2)。
+// 没有副本行照常写:预检确认归属时已经把副本补上,生产上到这里不会缺行。
+//
+// 写语句包在 assetop.WithTxRetry 的 RC 事务里,另一个好处是复用它的有界重试与可取消退避。
 // ODKU 已经消掉了删除标记记录上的 S→X 环(见 insertFavoriteSQL,也就是手册三会话例说的那种);剩下的 1213
 // 只可能来自两类 InnoDB 固有情形,SQL 层去不掉,与本服务的锁序无关:
 //   - purge 在排队期间清掉了删除标记记录;
@@ -304,12 +311,23 @@ const insertFavoriteSQL = "INSERT INTO trade_favorite (`player_id`, `listing_id`
 // 收敛:被牺牲方整条回滚后重跑,记录要么已被胜者插入(走 no-op 更新),要么仍不存在(普通插入);只有再次撞上
 // "同键插入 + 回滚 / purge"才会再成环,而每成一次环都有一方完成。重试有上限(txRetryAttempts)、带抖动退避、
 // 受 opTimeout 与 ctx 约束;极端同键风暴下重试用尽则返回错误,不会挂住。语句幂等,重跑安全;
-// 不重试的话玩家看到的是一次"服务不可用"。代价是多两次 BEGIN / COMMIT 往返,收藏是低频操作。
+// 不重试的话玩家看到的是一次"服务不可用"。代价是多 BEGIN / 锁护栏行 / COMMIT 三次往返,收藏是低频操作。
 // 事务还承担"截止之后不提交",见 execFavoriteWriteTx。
 func (r *ListingRepo) InsertFavorite(ctx context.Context, rec *tradepb.TradeFavoriteRecord) error {
 	ctx, cancel := r.bounded(ctx)
 	defer cancel()
-	if err := r.execFavoriteWriteTx(ctx, insertFavoriteSQL, rec.GetPlayerId(), rec.GetListingId(), rec.GetCreatedMs()); err != nil {
+	err := r.execFavoriteWriteTx(ctx, func(tx *sql.Tx) error {
+		fence, err := rolefence.Lock(ctx, tx, rec.GetPlayerId())
+		if err != nil && !errors.Is(err, rolefence.ErrMissing) {
+			return err
+		}
+		if err == nil && fence.Account == "" {
+			return rolefence.ErrRejected
+		}
+		_, err = tx.ExecContext(ctx, insertFavoriteSQL, rec.GetPlayerId(), rec.GetListingId(), rec.GetCreatedMs())
+		return err
+	})
+	if err != nil {
 		return fmt.Errorf("insert trade_favorite: %w", err)
 	}
 	return nil
@@ -321,18 +339,23 @@ const deleteFavoriteSQL = "DELETE FROM trade_favorite WHERE `player_id` = ? AND 
 
 // DeleteFavorite 取消收藏,幂等(行不存在也不报错)。
 //
-// 与 InsertFavorite 同样包在单语句 RC 事务里(execFavoriteWriteTx):原先是自动提交,请求截止之后仍可能落地,
+// 与 InsertFavorite 同样包在 RC 事务里(execFavoriteWriteTx):原先是自动提交,请求截止之后仍可能落地,
 // 理由见 execFavoriteWriteTx。主键等值 DELETE 在 RC 下删不到行时不加锁,删到时只锁这一行,事务不改变锁形状。
+// 不锁护栏行:删只会让收藏变少,角色注销前后落地都一样。
 func (r *ListingRepo) DeleteFavorite(ctx context.Context, playerID, listingID uint64) error {
 	ctx, cancel := r.bounded(ctx)
 	defer cancel()
-	if err := r.execFavoriteWriteTx(ctx, deleteFavoriteSQL, playerID, listingID); err != nil {
+	err := r.execFavoriteWriteTx(ctx, func(tx *sql.Tx) error {
+		_, err := tx.ExecContext(ctx, deleteFavoriteSQL, playerID, listingID)
+		return err
+	})
+	if err != nil {
 		return fmt.Errorf("delete trade_favorite: %w", err)
 	}
 	return nil
 }
 
-// execFavoriteWriteTx 把一条收藏写语句放进 assetop.WithTxRetry 的单语句 RC 事务,提交前复核 ctx。
+// execFavoriteWriteTx 把一次收藏写放进 assetop.WithTxRetry 的 RC 事务,提交前复核 ctx。
 //
 // 为什么收藏的两条写都不许自动提交(客户端请求按会话保序,docs/design/client-request-ordering.md §6.1):
 // 请求截止时 go-sql-driver 只断开连接、不发 KILL QUERY。自动提交的语句若正排在这一行的锁后面,服务端会一直等到
@@ -346,9 +369,9 @@ func (r *ListingRepo) DeleteFavorite(ctx context.Context, playerID, listingID ui
 // 提交前显式查 ctx,而不只靠 Tx.Commit 自己的检查:ctx 一结束 database/sql 会在后台异步回滚,那之后 Commit 回的是
 // sql.ErrTxDone 而不是 ctx 错误,storeFault 的日志里就看不出是截止。ctx 错误不在 IsRetryableTxError 之列,
 // 不会触发重试;重试的每次尝试之前 WithTxRetry 也先看 ctx。
-func (r *ListingRepo) execFavoriteWriteTx(ctx context.Context, query string, args ...any) error {
+func (r *ListingRepo) execFavoriteWriteTx(ctx context.Context, write func(tx *sql.Tx) error) error {
 	return assetop.WithTxRetry(ctx, r.db, txRetryAttempts, authoritysql.IsRetryableTxError, func(tx *sql.Tx) error {
-		if _, err := tx.ExecContext(ctx, query, args...); err != nil {
+		if err := write(tx); err != nil {
 			return err
 		}
 		return ctx.Err()

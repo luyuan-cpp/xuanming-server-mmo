@@ -57,7 +57,8 @@ func TestPlainDMLStatement(t *testing.T) {
 		{"MySQL 可执行注释", "/*!50000 ALTER TABLE t ENGINE=InnoDB */ SELECT 1", "", false},
 		{"TiDB 可执行注释", "/*T![clustered_index] */ SELECT 1", "", false},
 		{"双横线后没有空白不是注释", "--SELECT 1", "", false},
-		{"以括号开头", "(SELECT 1)", "", false},
+		{"括号里的查询", "(SELECT n FROM t LIMIT 1) UNION ALL (SELECT n FROM u LIMIT 1)", "SELECT", true},
+		{"括号里不是语句", "(1)", "", false},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

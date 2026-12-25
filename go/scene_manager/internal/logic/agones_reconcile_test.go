@@ -244,6 +244,10 @@ func TestAgonesReconcile_SkipsTheRoundWhenListingFails(t *testing.T) {
 	require.Equal(t, 0, ReconcileAgonesRoomsForZone(context.Background(), sc, testZoneId))
 	assert.Equal(t, []string{orphan}, alloc.entriesOf("gs-1"))
 	assert.Len(t, agonesHoldsOf(t, sc, testZoneId), 1, "过期的在途占用也不动")
+
+	alloc.listErr = nil
+	ReconcileAgonesRoomsForZone(context.Background(), sc, testZoneId)
+	assert.NotZero(t, agonesCounterDriftReading.LastSuccessUnix(), "对完一轮要记下刷新时刻,否则一直列不出来没人知道")
 }
 
 // 条目格式:scene_id 在前,对账才能从条目找到记录;每次占用各不相同。

@@ -86,7 +86,6 @@ type MissionObjectiveInfo struct {
 	Progress       uint32                 `protobuf:"varint,4,opt,name=progress,proto3" json:"progress,omitempty"`
 	Target         uint32                 `protobuf:"varint,5,opt,name=target,proto3" json:"target,omitempty"`
 	Completed      bool                   `protobuf:"varint,6,opt,name=completed,proto3" json:"completed,omitempty"`
-	Description    string                 `protobuf:"bytes,7,opt,name=description,proto3" json:"description,omitempty"` // 配置没有文案时为空，不伪造 NPC/地图坐标。
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -163,13 +162,6 @@ func (x *MissionObjectiveInfo) GetCompleted() bool {
 	return false
 }
 
-func (x *MissionObjectiveInfo) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
-}
-
 type PlayerMissionInfo struct {
 	state             protoimpl.MessageState  `protogen:"open.v1"`
 	MissionId         uint32                  `protobuf:"varint,1,opt,name=mission_id,json=missionId,proto3" json:"mission_id,omitempty"`
@@ -177,8 +169,6 @@ type PlayerMissionInfo struct {
 	MissionType       uint32                  `protobuf:"varint,3,opt,name=mission_type,json=missionType,proto3" json:"mission_type,omitempty"`
 	MissionSubType    uint32                  `protobuf:"varint,4,opt,name=mission_sub_type,json=missionSubType,proto3" json:"mission_sub_type,omitempty"`
 	Status            PlayerMissionStatus     `protobuf:"varint,5,opt,name=status,proto3,enum=PlayerMissionStatus" json:"status,omitempty"`
-	Name              string                  `protobuf:"bytes,6,opt,name=name,proto3" json:"name,omitempty"`
-	Description       string                  `protobuf:"bytes,7,opt,name=description,proto3" json:"description,omitempty"`
 	Objectives        []*MissionObjectiveInfo `protobuf:"bytes,8,rep,name=objectives,proto3" json:"objectives,omitempty"`
 	RewardId          uint32                  `protobuf:"varint,9,opt,name=reward_id,json=rewardId,proto3" json:"reward_id,omitempty"`
 	AutoReward        bool                    `protobuf:"varint,10,opt,name=auto_reward,json=autoReward,proto3" json:"auto_reward,omitempty"`
@@ -253,20 +243,6 @@ func (x *PlayerMissionInfo) GetStatus() PlayerMissionStatus {
 		return x.Status
 	}
 	return PlayerMissionStatus_PLAYER_MISSION_NOT_ACCEPTED
-}
-
-func (x *PlayerMissionInfo) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *PlayerMissionInfo) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
 }
 
 func (x *PlayerMissionInfo) GetObjectives() []*MissionObjectiveInfo {
@@ -470,24 +446,21 @@ var File_proto_scene_player_mission_proto protoreflect.FileDescriptor
 
 const file_proto_scene_player_mission_proto_rawDesc = "" +
 	"\n" +
-	" proto/scene/player_mission.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/common/base/tip.proto\"\xf2\x01\n" +
+	" proto/scene/player_mission.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/common/base/tip.proto\"\xe3\x01\n" +
 	"\x14MissionObjectiveInfo\x12'\n" +
 	"\x0fobjective_index\x18\x01 \x01(\rR\x0eobjectiveIndex\x12!\n" +
 	"\fcondition_id\x18\x02 \x01(\rR\vconditionId\x12\x1a\n" +
 	"\bcategory\x18\x03 \x01(\rR\bcategory\x12\x1a\n" +
 	"\bprogress\x18\x04 \x01(\rR\bprogress\x12\x16\n" +
 	"\x06target\x18\x05 \x01(\rR\x06target\x12\x1c\n" +
-	"\tcompleted\x18\x06 \x01(\bR\tcompleted\x12 \n" +
-	"\vdescription\x18\a \x01(\tR\vdescription\"\xf9\x03\n" +
+	"\tcompleted\x18\x06 \x01(\bR\tcompletedJ\x04\b\a\x10\bR\vdescription\"\xe2\x03\n" +
 	"\x11PlayerMissionInfo\x12\x1d\n" +
 	"\n" +
 	"mission_id\x18\x01 \x01(\rR\tmissionId\x12\x14\n" +
 	"\x05scope\x18\x02 \x01(\rR\x05scope\x12!\n" +
 	"\fmission_type\x18\x03 \x01(\rR\vmissionType\x12(\n" +
 	"\x10mission_sub_type\x18\x04 \x01(\rR\x0emissionSubType\x12,\n" +
-	"\x06status\x18\x05 \x01(\x0e2\x14.PlayerMissionStatusR\x06status\x12\x12\n" +
-	"\x04name\x18\x06 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\a \x01(\tR\vdescription\x125\n" +
+	"\x06status\x18\x05 \x01(\x0e2\x14.PlayerMissionStatusR\x06status\x125\n" +
 	"\n" +
 	"objectives\x18\b \x03(\v2\x15.MissionObjectiveInfoR\n" +
 	"objectives\x12\x1b\n" +
@@ -501,7 +474,7 @@ const file_proto_scene_player_mission_proto_rawDesc = "" +
 	"\x12unavailable_reason\x18\r \x01(\tR\x11unavailableReason\x12\x1e\n" +
 	"\n" +
 	"configured\x18\x0e \x01(\bR\n" +
-	"configured\"\x17\n" +
+	"configuredJ\x04\b\x06\x10\aJ\x04\b\a\x10\bR\x04nameR\vdescription\"\x17\n" +
 	"\x15GetMissionListRequest\"K\n" +
 	"\x14MissionActionRequest\x12\x14\n" +
 	"\x05scope\x18\x01 \x01(\rR\x05scope\x12\x1d\n" +

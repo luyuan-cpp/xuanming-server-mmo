@@ -16,11 +16,11 @@ import (
 )
 
 const (
-	fetchPathFast   = "fast"
-	fetchPathLocked = "locked"
-
 	// ackLabelSettledUnknown:以 UNKNOWN 收尾为 SETTLED_UNKNOWN 的那一类 FINALIZED,单列一个 result 标签。
 	ackLabelSettledUnknown = "finalized_settled_unknown"
+
+	// cursorBehindSeqLimit:CursorBehind 的 ERROR 最多列这么多个条目号,够定位丢的是哪一段;全部清单用 ReconcilePlayer 查。
+	cursorBehindSeqLimit = 32
 )
 
 func tipOf(code uint32) *base.TipInfoMessage {
@@ -30,22 +30,20 @@ func tipOf(code uint32) *base.TipInfoMessage {
 	return &base.TipInfoMessage{Id: code}
 }
 
-// fenceRejectTip 是围栏拒绝结局对应的 tip(STALE / EPOCH_REQUIRED / EPOCH_AHEAD;其余为 0)。
+// fenceRejectTip 是围栏拒绝结局对应的 tip(STALE / EPOCH_REQUIRED;其余为 0)。
 func fenceRejectTip(v inboxpb.PlayerInboxFenceVerdict) uint32 {
 	switch v {
 	case inboxpb.PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_STALE:
 		return constants.ErrStaleOwner
 	case inboxpb.PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_EPOCH_REQUIRED:
 		return constants.ErrEpochRequired
-	case inboxpb.PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_EPOCH_AHEAD:
-		return constants.ErrEpochAhead
 	default:
 		return 0
 	}
 }
 
-// readEpochBound 在事务外读一次 R。失败 = 故障(kPlayerInboxStoreUnavailable),不改任何状态。
-func (s *Store) readEpochBound(ctx context.Context, playerID uint64) (uint64, error) {
+// readRedisEpoch 在事务外读一次 R(核心 Redis 里的 owner_epoch),只给 STALE 分类用。
+func (s *Store) readRedisEpoch(ctx context.Context, playerID uint64) (uint64, error) {
 	readCtx, cancel := context.WithTimeout(ctx, constants.OwnerEpochReadTimeout)
 	defer cancel()
 	r, err := s.epochs.OwnerEpoch(readCtx, playerID)
@@ -67,7 +65,7 @@ func (s *Store) reportFenceReject(ctx context.Context, rpc string, v inboxpb.Pla
 	switch v {
 	case inboxpb.PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_STALE:
 		kind := StaleUnclassified
-		if r, err := s.readEpochBound(ctx, playerID); err == nil {
+		if r, err := s.readRedisEpoch(ctx, playerID); err == nil {
 			kind = ClassifyStale(req, r)
 		}
 		if kind == StaleFenceRegressed {
@@ -80,11 +78,6 @@ func (s *Store) reportFenceReject(ctx context.Context, rpc string, v inboxpb.Pla
 		}
 		log.Infof("[player_inbox] %s STALE (%s) player=%d domain=%d req_epoch=%d fence=%d peer=%s scene_node_id=%d",
 			rpc, kind, playerID, domain, req, fence, peerAddr, sceneNodeID)
-	case inboxpb.PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_EPOCH_AHEAD:
-		metrics.IncEpochAhead()
-		log.Errorf("[player_inbox] %s EPOCH_AHEAD player=%d domain=%d req_epoch=%d fence=%d peer=%s scene_node_id=%d: "+
-			"request epoch exceeds core Redis owner_epoch (defect or forgery); no state changed",
-			rpc, playerID, domain, req, fence, peerAddr, sceneNodeID)
 	case inboxpb.PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_EPOCH_REQUIRED:
 		log.Errorf("[player_inbox] %s EPOCH_REQUIRED player=%d domain=%d peer=%s scene_node_id=%d: owner_epoch=0 rejected (fail-closed)",
 			rpc, playerID, domain, peerAddr, sceneNodeID)
@@ -93,6 +86,7 @@ func (s *Store) reportFenceReject(ctx context.Context, rpc string, v inboxpb.Pla
 
 // Fetch先在事务外向目录核完整已登记入场，再在副本行锁内核归属修订、读stream并按seq投递。空流也不能绕过原件授权。
 // SQL stream高水位只升；Redis仅参与诊断。CursorAhead仍只抬next_seq，不重放旧业务效果。
+// 新归属头一次拉取时顺带核对他加载的存档有没有丢掉已确认的结局(checksCursorBehind),只报警、不重放。
 func (s *Store) Fetch(ctx context.Context, req *inboxpb.FetchPlayerInboxRequest) (*inboxpb.FetchPlayerInboxResponse, error) {
 	resp := &inboxpb.FetchPlayerInboxResponse{
 		PlayerId: req.GetPlayerId(), Domain: req.GetDomain(), CorrelationId: req.GetCorrelationId(),
@@ -108,7 +102,7 @@ func (s *Store) Fetch(ctx context.Context, req *inboxpb.FetchPlayerInboxRequest)
 		resp.Fence = inboxpb.PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_EPOCH_REQUIRED
 		resp.ErrorMessage = tipOf(constants.ErrEpochRequired)
 		s.reportFenceReject(ctx, "Fetch", resp.Fence, req.GetPlayerId(), domain, reqEpoch, 0, req.GetSceneNodeId())
-		metrics.ObserveFetch(dl, FenceLabel(resp.Fence), fetchPathFast)
+		metrics.ObserveFetch(dl, FenceLabel(resp.Fence))
 		return resp, nil
 	}
 
@@ -125,7 +119,6 @@ func (s *Store) Fetch(ctx context.Context, req *inboxpb.FetchPlayerInboxRequest)
 		return nil, err
 	}
 
-	// ── 加锁路径 ──
 	maxItems := clampFetchItems(req.GetMaxItems(), constants.FetchDefaultItems, constants.FetchMaxItems)
 	var (
 		verdict     inboxpb.PlayerInboxFenceVerdict
@@ -134,12 +127,12 @@ func (s *Store) Fetch(ctx context.Context, req *inboxpb.FetchPlayerInboxRequest)
 		hasMore     bool
 		cursorAhead bool
 		raisedTo    uint64
-		scanBound   uint64
-		scanWhole   bool
+		// lostSeqs 不随事务重试清空:终结不会反悔,查到一次就作数;提交结局未知时重试会判 MATCH、不再查,清空就漏报了。
+		lostSeqs []uint64
 	)
 	err := s.withPlayerTx(ctx, playerID, func(tx *sql.Tx, original *dspb.AccountRoleOwnership) error {
-		verdict, lockedFence, items, hasMore, cursorAhead, raisedTo, scanBound, scanWhole =
-			inboxpb.PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_UNSPECIFIED, 0, nil, false, false, 0, 0, false
+		verdict, lockedFence, items, hasMore, cursorAhead, raisedTo =
+			inboxpb.PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_UNSPECIFIED, 0, nil, false, false, 0
 		if err := requireAdmissionOriginal(req.GetAdmission(), original); err != nil {
 			return err
 		}
@@ -155,8 +148,7 @@ func (s *Store) Fetch(ctx context.Context, req *inboxpb.FetchPlayerInboxRequest)
 			return nil
 		}
 		lockedFence = st.GetFenceEpoch()
-		// 完整SQL入场原件已经授权该E；Redis只供诊断，不允许历史Redis快照重写授权上界。
-		verdict = DecideFence(reqEpoch, lockedFence, reqEpoch)
+		verdict = DecideFence(reqEpoch, lockedFence)
 		if !FenceAllows(verdict) {
 			return nil // 不写任何东西
 		}
@@ -164,14 +156,17 @@ func (s *Store) Fetch(ctx context.Context, req *inboxpb.FetchPlayerInboxRequest)
 		nowMs := s.nowMs()
 		nextSeq, raised := RaiseNextSeq(st.GetNextSeq(), decidedThrough)
 		cursorAhead, raisedTo = raised, nextSeq
+		if checksCursorBehind(verdict, nextSeq, decidedThrough) {
+			if lostSeqs, err = ackedSeqsAbove(ctx, tx, shard, playerID, domain, decidedThrough); err != nil {
+				return err
+			}
+		}
 
-		pending, err := queryItems(ctx, tx, "SELECT "+itemColumns+" FROM "+itemTable+
-			" WHERE `shard` = ? AND `player_id` = ? AND `domain` = ? AND `state` = ? ORDER BY `seq` ASC LIMIT ?",
+		pending, err := queryItems(ctx, tx, pendingItemsSQL,
 			shard, playerID, uint32(domain), uint32(inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_PENDING), maxItems+1)
 		if err != nil {
 			return fmt.Errorf("inbox: scan pending player=%d domain=%d: %w", playerID, domain, err)
 		}
-		scanBound, scanWhole = fetchScanBound(pending, maxItems+1)
 		pending, hasMore = splitPage(pending, maxItems)
 		for _, row := range pending {
 			if err = requireItemOriginal(row, original); err != nil {
@@ -203,31 +198,31 @@ func (s *Store) Fetch(ctx context.Context, req *inboxpb.FetchPlayerInboxRequest)
 		}
 		return nil
 	})
+	log := logx.WithContext(ctx)
+	// 排在错误判断之前:提交结局未知时也要报(见 lostSeqs)。
+	if len(lostSeqs) > 0 {
+		metrics.IncCursorBehind()
+		log.Errorf("[player_inbox] CursorBehind player=%d domain=%d consumer_decided_through=%d owner_epoch=%d scene_node_id=%d acked_seqs=%v: "+
+			"the save this owner loaded lost outcomes the inbox already finalized (save restored to an earlier point, or data lost); "+
+			"these items are final and are never delivered again, run ReconcilePlayer and re-issue by hand, see docs/ops/player-inbox-runbook.md section 10",
+			playerID, domain, decidedThrough, reqEpoch, req.GetSceneNodeId(), lostSeqs)
+	}
 	if err != nil {
 		return nil, err
 	}
 
 	resp.Fence = verdict
+	metrics.ObserveFetch(dl, FenceLabel(verdict))
 	if verdict == inboxpb.PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_NO_STREAM {
-		metrics.ObserveFetch(dl, FenceLabel(verdict), fetchPathFast)
 		return resp, nil
 	}
 	if !FenceAllows(verdict) {
 		resp.ErrorMessage = tipOf(fenceRejectTip(verdict))
 		s.reportFenceReject(ctx, "Fetch", verdict, playerID, domain, reqEpoch, lockedFence, req.GetSceneNodeId())
-		metrics.ObserveFetch(dl, FenceLabel(verdict), fetchPathLocked)
 		return resp, nil
 	}
 	resp.Items = items
 	resp.HasMore = hasMore
-	metrics.ObserveFetch(dl, FenceLabel(verdict), fetchPathLocked)
-	log := logx.WithContext(ctx)
-	// 扫描行数在提交之后单独数(只读、不持锁);失败只少一个样本,不影响本次投递。
-	if scanned, err := s.countScannedRows(ctx, shard, playerID, domain, scanBound, scanWhole); err != nil {
-		log.Infof("[player_inbox] fetch_scanned_rows sample skipped player=%d domain=%d: %v", playerID, domain, err)
-	} else {
-		metrics.ObserveFetchScanned(scanned)
-	}
 	if cursorAhead {
 		metrics.IncCursorAhead()
 		log.Errorf("[player_inbox] CursorAhead player=%d domain=%d consumer_decided_through=%d raised next_seq to %d: "+
@@ -277,21 +272,26 @@ func deliveredItem(row *inboxpb.PlayerInboxItemRow) *inboxpb.PlayerInboxItem {
 	return it
 }
 
-// countScannedRows 数锁路径 PENDING 扫描实际走过的行(范围见 fetchScanBound):主键前缀 + seq ≤ bound,
-// whole 时整条流。只走主键索引、不回表,是设计 §4.2「超出数百行就加 (shard,player_id,domain,state,seq) 索引」的依据。
-func (s *Store) countScannedRows(ctx context.Context, shard uint32, playerID uint64, domain inboxpb.PlayerInboxDomain,
-	bound uint64, whole bool) (int, error) {
-	query := "SELECT COUNT(*) FROM " + itemTable + " WHERE `shard` = ? AND `player_id` = ? AND `domain` = ?"
-	args := []any{shard, playerID, uint32(domain)}
-	if !whole {
-		query += " AND `seq` <= ?"
-		args = append(args, bound)
+// ackedSeqsAbove 按升序回水位之上已由消费方确认终结的条目号,最多 cursorBehindSeqLimit 个;存档没回退过时回空(checksCursorBehind)。
+// 只读水位之上的一段主键:平时那里只有还没执行的条目(不超过该域的未决上限)和运维作废的条目,与这名玩家的历史长度无关。
+func ackedSeqsAbove(ctx context.Context, tx *sql.Tx, shard uint32, playerID uint64, domain inboxpb.PlayerInboxDomain, decidedThrough uint64) ([]uint64, error) {
+	rows, err := tx.QueryContext(ctx, "SELECT `seq` FROM "+itemTable+
+		" WHERE `shard` = ? AND `player_id` = ? AND `domain` = ? AND `seq` > ? AND `finalized_by` = ? ORDER BY `seq` ASC LIMIT ?",
+		shard, playerID, uint32(domain), decidedThrough,
+		uint32(inboxpb.PlayerInboxFinalizer_PLAYER_INBOX_FINALIZER_CONSUMER), cursorBehindSeqLimit)
+	if err != nil {
+		return nil, fmt.Errorf("inbox: read acked items above the watermark player=%d domain=%d: %w", playerID, domain, err)
 	}
-	var n int
-	if err := s.db.QueryRowContext(ctx, query, args...).Scan(&n); err != nil {
-		return 0, fmt.Errorf("inbox: count scanned rows player=%d domain=%d: %w", playerID, domain, err)
+	defer rows.Close()
+	var seqs []uint64
+	for rows.Next() {
+		var seq uint64
+		if err := rows.Scan(&seq); err != nil {
+			return nil, err
+		}
+		seqs = append(seqs, seq)
 	}
-	return n, nil
+	return seqs, rows.Err()
 }
 
 // Ack先在事务外向目录核完整原入场，再在副本行锁内核归属修订与条目owner，登记消费方已落盘结局。
@@ -360,7 +360,7 @@ func (s *Store) Ack(ctx context.Context, req *inboxpb.AckPlayerInboxRequest) (*i
 			return nil
 		}
 		lockedFence = st.GetFenceEpoch()
-		verdict = DecideFence(reqEpoch, lockedFence, reqEpoch)
+		verdict = DecideFence(reqEpoch, lockedFence)
 		if !FenceAllows(verdict) {
 			return nil
 		}

@@ -17,8 +17,7 @@ inline constexpr uint32_t kElementFire  = 4u;
 inline constexpr uint32_t kElementEarth = 5u;
 
 inline constexpr uint32_t kMaxFormationId = 5u;
-inline constexpr uint32_t kTowerMaxFloors = 10u;
-inline constexpr uint32_t kRealmV2Version = 2u;
+inline constexpr uint32_t kRealmV2Version = 2u; // 玩法规则版本：开局写进存档与开战请求，场景和引擎都只认这一个
 inline constexpr uint32_t kRealmV2MaxNodes = 6u;
 inline constexpr uint32_t kRealmV2ResonanceThreshold = 3u;
 inline constexpr uint32_t kTowerOfferCount = 3u;
@@ -26,7 +25,6 @@ inline constexpr uint32_t kMaxSavedBuildBookmarks = 12u;
 inline constexpr uint32_t kSynergyIntervalRounds = 3u;
 inline constexpr uint32_t kSynergyBonusPct = 10u;
 inline constexpr uint32_t kFormationCounterBonusPct = 5u;
-inline constexpr uint64_t kFireCritBurnCapPerHit = 1500ULL;
 
 // 五行幻境 V2 节点类型与非战斗事件枚举（与 player_season_comp.proto / player_season.proto 严格对齐）。
 inline constexpr uint32_t kRealmNodeNeedBranch = 0u; // 第 2 / 4 关待选分岔
@@ -43,7 +41,7 @@ inline constexpr uint32_t kRealmEventRest      = 2u;
 inline constexpr uint32_t kRealmBranchElite    = 1u; // 左路：精英强敌
 inline constexpr uint32_t kRealmBranchSpecial  = 2u; // 右路：奇遇事件 / 秘境休整
 
-// 五行幻境 V2 15 枚机制改造型五行奇策 ID（5 行 × 3 档，号段 601..643，与 V1 101..503 物理隔离）。
+// 五行幻境 V2 15 枚机制改造型五行奇策 ID（5 行 × 3 档，号段 601..643）。
 inline constexpr uint32_t kBoonMetalBreakRefund   = 601u; // 金·凡：破盾返还 50% 法力并追加 60% 斩击
 inline constexpr uint32_t kBoonMetalCritSplash    = 602u; // 金·灵：暴击向另一名存活敌方（固定取站位最前的）溅射 40% 实伤
 inline constexpr uint32_t kBoonMetalFirstPierce   = 603u; // 金·仙：每回合己方首次直击无视 35% 防御（+35% 穿透增伤）
@@ -148,99 +146,10 @@ constexpr uint32_t FormationCounterBonusPct(uint32_t attackerFormationId, uint32
         : 0u;
 }
 
-// ---- 五行幻境·15 枚局内五行符印（仅本轮爬塔生效，出塔清空） ----
-struct WuxingTowerSigilDef {
-    uint32_t id = 0u;
-    uint32_t element = kElementNone;
-    uint32_t rarity = 1u; // 1=凡品, 2=灵品, 3=仙品
-    uint32_t damagePct = 0u;
-    uint32_t critPct = 0u;
-    uint32_t critDamagePct = 0u;
-    uint32_t shieldBreakBonusPct = 0u;
-    uint32_t healShieldPct = 0u;
-    uint32_t petDamagePct = 0u;
-    uint32_t roundHpRegenPct = 0u;
-    uint32_t roundManaRegenPct = 0u;
-    uint32_t controlResistPct = 0u;
-    uint32_t onHitManaRegenPct = 0u;
-    uint32_t damageTakenReducePct = 0u;
-    uint32_t first3RoundsDamagePct = 0u;
-    uint32_t singleTargetDamagePct = 0u;
-    uint32_t critBurnMaxHpPct = 0u;
-    uint32_t openingShieldPct = 0u;
-    uint32_t reflectPct = 0u;
-};
-
-inline constexpr std::array<WuxingTowerSigilDef, 15> kTowerSigils = {{
-    // 金系（101..103）
-    {101u, kElementMetal, 1u,  8u,  0u,  0u,  0u,  0u,  0u, 0u,  0u,  0u, 0u,  0u,  0u,  0u, 0u,  0u,  0u},
-    {102u, kElementMetal, 2u,  0u, 12u,  0u, 25u,  0u,  0u, 0u,  0u,  0u, 0u,  0u,  0u,  0u, 0u,  0u,  0u},
-    {103u, kElementMetal, 3u, 14u,  0u, 20u,  0u,  0u,  0u, 0u,  0u,  0u, 0u,  0u,  0u,  0u, 0u,  0u,  0u},
-    // 木系（201..203）
-    {201u, kElementWood,  1u,  0u,  0u,  0u,  0u, 12u,  0u, 0u,  0u,  0u, 0u,  0u,  0u,  0u, 0u,  0u,  0u},
-    {202u, kElementWood,  2u,  0u,  0u,  0u,  0u,  0u, 18u, 0u,  0u,  0u, 0u,  0u,  0u,  0u, 0u,  0u,  0u},
-    {203u, kElementWood,  3u,  0u,  0u,  0u,  0u,  0u, 22u, 5u,  0u,  0u, 0u,  0u,  0u,  0u, 0u,  0u,  0u},
-    // 水系（301..303）
-    {301u, kElementWater, 1u,  0u,  0u,  0u,  0u,  0u,  0u, 0u,  8u,  0u, 0u,  0u,  0u,  0u, 0u,  0u,  0u},
-    {302u, kElementWater, 2u,  0u,  0u,  0u,  0u,  0u,  0u, 0u,  0u, 15u, 4u,  0u,  0u,  0u, 0u,  0u,  0u},
-    {303u, kElementWater, 3u,  0u,  0u,  0u,  0u,  0u,  0u, 0u, 10u, 20u, 0u,  8u,  0u,  0u, 0u,  0u,  0u},
-    // 火系（401..403）
-    {401u, kElementFire,  1u,  0u,  0u,  0u,  0u,  0u,  0u, 0u,  0u,  0u, 0u,  0u, 14u,  0u, 0u,  0u,  0u},
-    {402u, kElementFire,  2u,  0u,  0u,  0u,  0u,  0u,  0u, 0u,  0u,  0u, 0u,  0u,  0u, 12u, 0u,  0u,  0u},
-    {403u, kElementFire,  3u, 16u,  0u,  0u,  0u,  0u,  0u, 0u,  0u,  0u, 0u,  0u,  0u,  0u, 3u,  0u,  0u},
-    // 土系（501..503）
-    {501u, kElementEarth, 1u,  0u,  0u,  0u,  0u,  0u,  0u, 0u,  0u,  0u, 0u,  0u,  0u,  0u, 0u, 12u,  0u},
-    {502u, kElementEarth, 2u,  0u,  0u,  0u,  0u,  0u,  0u, 0u,  0u,  0u, 0u,  0u,  0u,  0u, 0u,  0u, 12u},
-    {503u, kElementEarth, 3u,  0u,  0u,  0u,  0u,  0u,  0u, 0u,  0u,  0u, 0u, 12u,  0u,  0u, 0u, 20u, 15u},
-}};
-
-constexpr WuxingTowerSigilDef FindTowerSigil(uint32_t sigilId) {
-    for (const auto& def : kTowerSigils) {
-        if (def.id == sigilId) return def;
-    }
-    return WuxingTowerSigilDef{};
-}
-
-constexpr bool IsValidTowerSigilId(uint32_t sigilId) {
-    return FindTowerSigil(sigilId).id != 0u;
-}
-
-// 层数映射到既有稳定首领试炼普通副本（零改 Excel 表，复用已验证怪物与预告机制）。
-constexpr uint32_t TowerFloorDungeonId(uint32_t floor) {
-    switch (floor) {
-    case 1u: return 101u;
-    case 2u: return 103u;
-    case 3u: return 105u;
-    case 4u: return 107u;
-    case 5u: return 103u;
-    case 6u: return 101u;
-    case 7u: return 105u;
-    case 8u: return 107u;
-    case 9u: return 103u;
-    case 10u: return 107u;
-    default: return 101u;
-    }
-}
-
+// 每关的环境五行（灵脉）：按周次与关数轮换，全服同周同关相同。
 constexpr uint32_t TowerFloorLeylineElement(uint32_t weekKey, uint32_t floor) {
-    const uint32_t clamped = (floor >= 1u && floor <= kTowerMaxFloors) ? floor : 1u;
+    const uint32_t clamped = (floor >= 1u && floor <= kRealmV2MaxNodes) ? floor : 1u;
     return ((weekKey + clamped - 1u) % 5u) + 1u;
-}
-
-constexpr uint32_t TowerMonsterHealthPct(uint32_t floor) {
-    const uint32_t f = (floor >= 1u && floor <= kTowerMaxFloors) ? floor : 1u;
-    uint32_t pct = 85u + (f - 1u) * 8u;
-    if (f == 5u) pct += 10u;
-    if (f == 10u) pct += 20u;
-    return pct;
-}
-
-constexpr uint32_t TowerMonsterAttackPct(uint32_t floor) {
-    const uint32_t f = (floor >= 1u && floor <= kTowerMaxFloors) ? floor : 1u;
-    uint32_t pct = 85u + (f - 1u) * 5u;
-    if (f == 5u) pct += 6u;
-    if (f == 10u) pct += 12u;
-    return pct;
 }
 
 inline uint64_t MixSeed(uint64_t x) {
@@ -248,40 +157,6 @@ inline uint64_t MixSeed(uint64_t x) {
     x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ULL;
     x = (x ^ (x >> 27)) * 0x94D049BB133111EBULL;
     return x ^ (x >> 31);
-}
-
-// 确定性抽取 3 枚不重复、未持有的局内五行符印；层数越高越容易出现灵品/仙品。
-inline std::vector<uint32_t> RollTowerSigilOffer(uint32_t weekKey, uint64_t runId, uint32_t clearedFloor,
-                                                 const std::vector<uint32_t>& ownedSigils) {
-    std::vector<uint32_t> pool;
-    pool.reserve(kTowerSigils.size());
-    for (const auto& def : kTowerSigils) {
-        if (std::find(ownedSigils.begin(), ownedSigils.end(), def.id) != ownedSigils.end()) {
-            continue;
-        }
-        // 前 3 层只抽凡/灵品保持构筑曲线平滑；第 4 层起开放仙品。
-        if (clearedFloor <= 3u && def.rarity >= 3u) {
-            continue;
-        }
-        pool.push_back(def.id);
-    }
-    if (pool.size() < kTowerOfferCount) {
-        pool.clear();
-        for (const auto& def : kTowerSigils) {
-            if (std::find(ownedSigils.begin(), ownedSigils.end(), def.id) == ownedSigils.end()) {
-                pool.push_back(def.id);
-            }
-        }
-    }
-    std::vector<uint32_t> offers;
-    uint64_t state = MixSeed((static_cast<uint64_t>(weekKey) << 32) ^ MixSeed(runId) ^ (static_cast<uint64_t>(clearedFloor) * 0x517CC1B727220A95ULL));
-    while (!pool.empty() && offers.size() < kTowerOfferCount) {
-        state = MixSeed(state);
-        const std::size_t idx = static_cast<std::size_t>(state % pool.size());
-        offers.push_back(pool[idx]);
-        pool.erase(pool.begin() + static_cast<std::ptrdiff_t>(idx));
-    }
-    return offers;
 }
 
 // 自定义切磋回合上限白名单：0=默认；允许 8/12/20 回合，其余拒绝防畸形房间。
@@ -325,10 +200,6 @@ constexpr WuxingRealmBoonDef FindRealmBoon(uint32_t boonId) {
 
 constexpr bool IsValidRealmBoonId(uint32_t boonId) {
     return FindRealmBoon(boonId).id != 0u;
-}
-
-constexpr bool IsValidTowerOrBoonId(uint32_t id) {
-    return IsValidTowerSigilId(id) || IsValidRealmBoonId(id);
 }
 
 constexpr uint32_t RealmBoonBit(uint32_t boonId) {
@@ -455,20 +326,21 @@ constexpr uint32_t RealmMonsterAttackPct(uint32_t nodeIndex, uint32_t nodeKind) 
     return pct;
 }
 
-// 确定性抽取 3 枚未持有的 V2 五行奇策：
+// 抽 3 枚奇策候选。同一组入参永远抽出同一组结果：候选跟着本轮的随机种子走，断线重连、崩溃重放都不会变。
+// - excluded 是不许再出现的奇策：已持有的；看广告换一批时还有眼前这三枚；
 // - 精英战保底至少 1 枚灵/仙品；
-// - preferredElement 非 0 时（休整「同源寻策」），保底优先塞入至多 2 枚该五行未持有奇策助玩家凑 3 同系共鸣。
-inline std::vector<uint32_t> RollRealmBoonOffer(uint32_t weekKey, uint64_t runId, uint32_t nodeIndex,
+// - preferredElement 非 0 时（休整「同源寻策」），保底优先塞入至多 2 枚该五行的奇策，助玩家凑 3 同系共鸣。
+inline std::vector<uint32_t> RollRealmBoonOffer(uint64_t runSeed, uint32_t nodeIndex,
                                                 uint32_t nodeKind, uint32_t rerollCount,
-                                                const std::vector<uint32_t>& owned,
+                                                const std::vector<uint32_t>& excluded,
                                                 uint32_t preferredElement = kElementNone) {
-    auto isOwned = [&](uint32_t id) {
-        return std::find(owned.begin(), owned.end(), id) != owned.end();
+    auto isExcluded = [&](uint32_t id) {
+        return std::find(excluded.begin(), excluded.end(), id) != excluded.end();
     };
     std::vector<uint32_t> offers;
     std::vector<uint32_t> pool;
     uint64_t state = MixSeed(
-        (static_cast<uint64_t>(weekKey) << 32) ^ MixSeed(runId) ^
+        MixSeed(runSeed) ^
         (static_cast<uint64_t>(nodeIndex) * 0x517CC1B727220A95ULL) ^
         (static_cast<uint64_t>(nodeKind) * 0x94D049BB133111EBULL) ^
         (static_cast<uint64_t>(rerollCount + 1u) * 0xBF58476D1CE4E5B9ULL));
@@ -490,7 +362,7 @@ inline std::vector<uint32_t> RollRealmBoonOffer(uint32_t weekKey, uint64_t runId
     if (preferredElement >= 1u && preferredElement <= 5u) {
         std::vector<uint32_t> elemPool;
         for (const auto& def : kRealmBoons) {
-            if (def.element == preferredElement && !isOwned(def.id)) {
+            if (def.element == preferredElement && !isExcluded(def.id)) {
                 elemPool.push_back(def.id);
             }
         }
@@ -499,14 +371,14 @@ inline std::vector<uint32_t> RollRealmBoonOffer(uint32_t weekKey, uint64_t runId
     if (nodeKind == kRealmNodeElite && offers.size() < kTowerOfferCount) {
         std::vector<uint32_t> highPool;
         for (const auto& def : kRealmBoons) {
-            if (def.rarity >= 2u && !isOwned(def.id)) {
+            if (def.rarity >= 2u && !isExcluded(def.id)) {
                 highPool.push_back(def.id);
             }
         }
         pickFrom(highPool, 2u);
     }
     for (const auto& def : kRealmBoons) {
-        if (isOwned(def.id)) {
+        if (isExcluded(def.id)) {
             continue;
         }
         if (nodeIndex <= 1u && nodeKind == kRealmNodeNormal && def.rarity >= 3u) {
@@ -518,7 +390,7 @@ inline std::vector<uint32_t> RollRealmBoonOffer(uint32_t weekKey, uint64_t runId
     if (offers.size() < kTowerOfferCount) {
         std::vector<uint32_t> fallback;
         for (const auto& def : kRealmBoons) {
-            if (!isOwned(def.id)) {
+            if (!isExcluded(def.id)) {
                 fallback.push_back(def.id);
             }
         }
@@ -527,8 +399,8 @@ inline std::vector<uint32_t> RollRealmBoonOffer(uint32_t weekKey, uint64_t runId
     return offers;
 }
 
-// 第 2 关奇遇「道缘寻策」：确定性发放 1 枚未持有灵品奇策（无未持有灵品时回退任意未持有奇策）。
-inline uint32_t RollRealmEncounterBoon(uint32_t weekKey, uint64_t runId, const std::vector<uint32_t>& owned) {
+// 直接赠 1 枚未持有的灵品奇策（灵品都有了就在其余未持有的里抽）：第 2 关奇遇「道缘寻策」、第 4 关休整没有可升品的奇策时用。
+inline uint32_t RollRealmEncounterBoon(uint64_t runSeed, const std::vector<uint32_t>& owned) {
     auto isOwned = [&](uint32_t id) {
         return std::find(owned.begin(), owned.end(), id) != owned.end();
     };
@@ -548,7 +420,7 @@ inline uint32_t RollRealmEncounterBoon(uint32_t weekKey, uint64_t runId, const s
     if (pool.empty()) {
         return 0u;
     }
-    const uint64_t h = MixSeed((static_cast<uint64_t>(weekKey) << 32) ^ MixSeed(runId) ^ 0xA0761D6478BD642FULL);
+    const uint64_t h = MixSeed(MixSeed(runSeed) ^ 0xA0761D6478BD642FULL);
     return pool[static_cast<std::size_t>(h % pool.size())];
 }
 

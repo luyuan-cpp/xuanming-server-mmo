@@ -160,10 +160,10 @@ public:
 
 	// ---- AOI ----
 
-	// 玩家 TeamId 变化后修正队友 AOI 优先级(§F.4)。遍历 player 当前格及邻格的全部实体,
+	// 玩家 TeamId 变化后修正队友 AOI 优先级(§F.4)。按已有的关注关系找人(player 关注的、关注 player 的),不按格子找;
 	// 两个方向分别修正:同队 -> 升到 kTeammate;不同队且条目是 kTeammate -> 降回 kNormal。
 	// 某一侧条目不存在就什么都不做(下次进入视野时 DetermineAoiPriority 按当前 TeamId 判定)。
-	// 实现在 player_team_aoi.cpp:它只依赖 ECS + InterestSystem + GridSystem,
+	// 实现在 player_team_aoi.cpp:它只依赖 ECS + InterestSystem,
 	// 单独成一个编译单元,aoi_test 链接它时不会被连带拉进 Redis/gRPC/战斗依赖。
 	static void RefreshTeammateAoi(entt::entity player);
 

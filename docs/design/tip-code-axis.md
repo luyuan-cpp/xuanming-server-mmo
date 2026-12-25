@@ -354,7 +354,7 @@ message 的取法没有变：上游只填 tip 码、没有参数文案时，通�
 
 改法：`make_config` 用 `_lang_config` 把三门语言的所有输出目录都指进 `tmp_path`；gRPC 扫描目录指向一个不存在的目录，扫描就是空操作。`test_tip_axis.py` 里为这件事单独设的两处覆盖和说明随之删掉。这和 §6.2 第 4 条修 `schema_dir` 是同一类问题：测试绕过 `load_config` 直接构造配置时，凡是缺省为 `Path()` 的目录都要显式指进 `tmp_path`。
 
-### 2.14 成功码只有一个（2026-12-18 ～ 12-22）
+### 2.14 成功码只有一个（2026-12-18 ～ 12-25）
 
 **起因**：C++ 里返回 tip 码的函数有两种成功值并存。绝大多数回 `kSuccess`（1000），战斗引擎四个（`SetActorAuto`、`SubmitSurrenderVote`、`UpdateBattlePrep`、`SubmitBattlePing`）、场景技能一个（`CheckSkillWritable`）、gate 换角闸一条链（`EnterGameRoleSwitchRejectTip` → `LoginTransitionRejectTip` → 路由 lane 的发出钩子）、跨服旅行两个（`StartTravelHandoff`，`RequestZoneTravel` 转发它的结果）回 0；技能修习的四个应答收尾 lambda 也按 0 判成功。12-10 新写的投降用例按 `kSuccess` 断言，实际回 0，12-15 接进 CI 才发现。
 
@@ -390,6 +390,8 @@ message 的取法没有变：上游只填 tip 码、没有参数文案时，通�
 **配置表格子这条路（12-22 补）**：表里的 tip 格子会直接当返回值用，没填就是 0，导表器允许 0（表示不引用任何码）。场景这边有三处没判：技能权限（`CanUseSkillInCurrentState`）、行为互斥、战斗状态互斥。填漏一格，技能没放出来，应答里的错误码 id 却是 0，客户端当成功。战斗引擎和 Java、Python 版早就按坏表拒绝。
 
 「互斥」行的 tip 填 `kSuccess` 是另一种坑：C++ 会拦住动作、不进目标状态，却返回成功；Java、Python 版当放行。现在三版同一口径，C++ 的两张互斥表共用一处归一化 `StateMutexMatrix::SetTableRule`，没填的行装载时打 ERROR、照样拦住。当前表里两种行都没有，是先补上。没有放到导表期去拦：「允许」「打断」行的 tip 本来就不用，导表器按列查引用，分不出哪一行必须填。
+
+**gate 错误信封这条路（12-25 补）**：路由 lane 与直连模式把发出钩子的拒绝码原样写进错误信封（`gate_lane::SendEnvelope`）。钩子误回 0 时请求确实不转发，但信封里的 0 会被客户端当成功（`mmorpg-client` `OutstandingCalls.cs`：`tip != 0` 才算失败），玩家看到「成功了」却什么也没发生，比报错更难查。现在 `SendEnvelope` 先过 `RejectionEnvelopeTip`：误传的 0 或 `kSuccess` 换成 `kServiceUnavailable`（确定未执行，可重试），并逐次记 ERROR（调用方缺陷，冒烟里没人认领即判红）。别的调用方都传具名错误码，守卫第 1 条也已挡住钩子回 0；这一层是出进程前的最后一道，信封的含义从此不依赖每个调用方都写对。用例 `routing_identity_test` 的 `ClientRequestLane.BeforeSendReturningZeroIsRejectedNotSent`、`ClientRequestLaneEnvelope.RejectionEnvelopeNeverCarriesASuccessTip`。Java（`ClientDispatcher.envelopeError`、`failRequest`）与 Python（`protocol.content(error=...)`）的错误信封调用方全传具名常量，没有算出来的码，不用改。
 
 `MessageLimiter.tip_message` 也存 tip 码，但没有代码读它（限流固定回 `kRateLimitExceeded`），149 行里 146 行填的是 1000。谁以后直接返回它，超限就成了成功，下面第 4 条会判红。
 

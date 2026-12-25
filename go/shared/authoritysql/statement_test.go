@@ -111,6 +111,11 @@ func TestRuntimeStatementEnvelope(t *testing.T) {
 		{"好友TiDB提示", "SELECT /*+ MAX_EXECUTION_TIME(1000) INL_JOIN(f@qb_f) */ id FROM t", true},
 		{"好友MySQL提示", "SELECT /*+ SEMIJOIN(FIRSTMATCH) */ id FROM t", true},
 		{"查询块提示", "SELECT /*+ QB_NAME(qb_fof) */ id FROM t", true},
+		{"括号里的查询", "(SELECT id FROM t WHERE a=? ORDER BY id LIMIT ?) UNION ALL (SELECT id FROM t WHERE b=? ORDER BY id LIMIT ?) ORDER BY id LIMIT ?", true},
+		{"两层括号", "( /* 说明 */ (SELECT 1))", true},
+		{"只有括号", "((", false},
+		{"括号里的更新", "(UPDATE t SET n=1)", false},
+		{"括号后多语句", "(SELECT 1); COMMIT", false},
 		{"空白", "\t\r\n", false},
 		{"只有注释", "/* 空 */", false},
 		{"重复尾分号", "SELECT 1;;", false},
@@ -146,6 +151,21 @@ func TestRuntimeStatementEnvelope(t *testing.T) {
 				t.Fatalf("allowed=%v, err=%v", tc.allowed, err)
 			}
 		})
+	}
+}
+
+// 写者池上事务外的读只过读闸门,写要开事务占写者槽(driver.go 的 queryLocked),两者靠这里分:带括号的查询和不带括号的一样是读。
+func TestReaderClassification(t *testing.T) {
+	for query, isRead := range map[string]bool{
+		"SELECT 1": true,
+		"(SELECT id FROM t WHERE a=?) UNION ALL (SELECT id FROM t WHERE b=?)": true,
+		"/* 说明 */ SHOW TABLES":                 true,
+		"WITH x AS (SELECT 1) SELECT * FROM x": false, // WITH 后面也可能是 UPDATE / DELETE,一律按写
+		"UPDATE t SET n=1":                     false,
+	} {
+		if got := validatePermissionStatement(query, permissionReader) == nil; got != isRead {
+			t.Errorf("%s: 判成只读=%t,应为 %t", query, got, isRead)
+		}
 	}
 }
 

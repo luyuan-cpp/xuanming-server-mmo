@@ -35,6 +35,7 @@ import (
 	"shared/grpckeepalive"
 	"shared/grpcstats"
 	"shared/killswitch"
+	sharedregistry "shared/noderegistry"
 	"shared/safego"
 	"shared/serverbase"
 	"shared/tracing"
@@ -42,7 +43,6 @@ import (
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/discov"
 	"github.com/zeromicro/go-zero/core/logx"
-	"github.com/zeromicro/go-zero/core/netx"
 	"github.com/zeromicro/go-zero/core/proc"
 	"github.com/zeromicro/go-zero/core/service"
 	"github.com/zeromicro/go-zero/zrpc"
@@ -201,9 +201,6 @@ const nodeRegisterEtcdDialTimeout = 5 * time.Second
 // 没有"已监听"回调,只能从旁边拨一下端口;监听失败 zrpc 自己会 panic,这个上限只是兜底,
 // 到点仍拨不通同样 panic —— 不能让一个"永远没注册"的 data_service 装作健康跑下去。
 const nodeRegisterListenWait = 30 * time.Second
-
-// nodeRegisterListenPoll:上面那个等待循环的拨号间隔。
-const nodeRegisterListenPoll = 100 * time.Millisecond
 
 func main() {
 	flag.Parse()
@@ -399,6 +396,7 @@ func runDataService(c config.Config) (runErr error) {
 	var stopRPC func(context.Context) error
 	var controlDone chan struct{}
 	stopAuxiliary := func(context.Context) error { return nil }
+	leaveDiscovery := func(context.Context) error { return nil } // 注册起来之后才有实现
 	closeRelay := func(ctx context.Context) error {
 		relayMu.Lock()
 		defer relayMu.Unlock()
@@ -440,6 +438,9 @@ func runDataService(c config.Config) (runErr error) {
 			return finalErr
 		}
 		finalized = true
+		// 先从发现里消失,再关入口:还登记着就拒绝请求,调用方会一直挑中本副本、一直挨拒。
+		// 这里不看结果:同一个结果由下面 closeRelay 里的 stopAuxiliary 上报。
+		_ = leaveDiscovery(ctx)
 		root.CloseAdmission()
 		svcCtx.RelayIngress.CloseAdmission()
 		kafkaOwner.BeginDrain()
@@ -507,6 +508,8 @@ func runDataService(c config.Config) (runErr error) {
 	// 目录各片与存档库可落在不同集群,一个集群失联且流量占比过三分之一时,按方法的熔断会把同一方法上指向健康库的调用
 	// 也挡掉(docs/design/data-service-breaker-per-logical-db.md §1、§5.1)。Shedding 与 Timeout 不动。
 	c.Middlewares.Breaker = false
+	serviceKey := c.Etcd.Key
+	c.Etcd.Key = "" // 非空时 go-zero 会自己再登记一份,见 shared/noderegistry 包注释「服务地址」
 	s := zrpc.MustNewServer(c.RpcServerConf, func(grpcServer *grpc.Server) {
 		rpcServerMu.Lock()
 		rpcServer = grpcServer
@@ -573,25 +576,25 @@ func runDataService(c config.Config) (runErr error) {
 		ErrorCodeClassifier: dataServiceFaultClassifier(),
 	}))
 
-	// ── C++ 约定的 etcd 注册(DataServiceNodeService.rpc)──────────────
-	// go-zero 只写自己的 dataservice.rpc 键,C++ 看不见;scene 靠本注册发现 data_service
-	// 并调 AllocateIdSegment 领 item / txlog / snapshot 号段,发现不到就永远过不了
+	// ── etcd 注册 ──────────────
+	// 一次写两样:C++ 约定的 NodeInfo(DataServiceNodeService.rpc),和 Go 调用方按服务名找的地址(dataservice.rpc)。
+	// scene 靠前者发现 data_service 并调 AllocateIdSegment 领 item / txlog / snapshot 号段,发现不到就永远过不了
 	// DependencyGate。所以这条注册**必须成功**:失败 = 启动致命(panic,与 scene_manager
 	// 同一语义),不能让一个"C++ 找不到"的 data_service 装作健康跑下去。
 	//
-	// 与 scene_manager 只差时序:那边在 Start() 之前注册;这里等端口真正 accept 之后才写
-	// key —— C++ 一看到 NodeInfo 就会拨,先注册后监听会让它吃一次 connection refused。
+	// 等端口真正 accept 之后才写 key:调用方一看到就会拨,先注册后监听会让它吃一次 connection refused。
 	// zrpc.Start() 阻塞在 Serve 里且没有"已监听"回调,所以放一条 goroutine 旁路拨端口。
 	//
 	// etcd 客户端刻意不与 killswitch 共用:那把的契约是 fail-open(nil 合法、永不 panic),
 	// 这把的契约恰好相反(建不出来就拒启)。两把 defer 的 LIFO 顺序保证先注销再关客户端。
 	regCli := mustNewNodeRegistryEtcdClient(c.Etcd)
 	// 注册拿到 node_uuid 之后,回收重投的成员表才认得出本副本(缺口清单第 25 条);此前成员表若已有别的副本,本副本一片都不做。
-	registrar := startNodeRegistration(c, regCli, func(nodeUUID string) {
+	registrar := startNodeRegistration(c, regCli, serviceKey, func(nodeUUID string) {
 		svcCtx.BindRecallWorkMember(nodeUUID)
 		ks.AddInstance(nodeUUID) // 认 instance/<本进程 uuid>/ 下的热关停规则
 		svcCtx.MarkServing()     // 端口已经能接受连接、节点已注册:/readyz 才可能回就绪
 	})
+	leaveDiscovery = registrar.closeAndReport
 	stopAuxiliary = func(ctx context.Context) error {
 		ksCancel()
 		result := registrar.closeAndReport(ctx)
@@ -1014,7 +1017,7 @@ func (s *kafkaStartup) PreparedFrontier(ctx context.Context, runtime *drainproof
 // etcd 客户端。**返回 nil 是合法结果**,调用方直接把 nil 传给
 // killswitch.Start 即可(它会打一条 Info 后全部放行)。
 //
-// 为什么不复用 go-zero 服务注册内部那个客户端:go-zero 没把它暴露出来。
+// 为什么不和节点注册共用一个客户端:那边建不出来就拒绝启动,这边建不出来照常启动。
 //
 // 为什么任何失败都只记日志不 panic:fail-open 是 killswitch 的铁律 ——
 // 管控组件自身故障绝不能拖垮业务。data_service 是玩家权威数据的读写入口,
@@ -1077,7 +1080,7 @@ func mustNewNodeRegistryEtcdClient(cfg discov.EtcdConf) *clientv3.Client {
 // 注册跑在 goroutine 里(要等端口 accept),关停可能先于注册完成:closed 标记让
 // 晚到的注册结果当场注销,不会留下一把要等满 LeaseTTL 才过期的孤儿 key。
 type nodeRegistrar struct {
-	host string // 写进 NodeInfo 的对外 IP(见 advertisedEndpoint)
+	host string // 写进 NodeInfo 的对外 IP(shared/noderegistry AdvertisedHost)
 	port uint32
 
 	mu        sync.Mutex
@@ -1135,12 +1138,7 @@ func (r *nodeRegistrar) closeAndReport(ctx context.Context) error {
 			r.mu.Unlock()
 			r.closeErr = startErr
 			if nr != nil {
-				if owner, ok := any(nr).(interface{ CloseAndReport(context.Context) error }); ok {
-					r.closeErr = errors.Join(r.closeErr, owner.CloseAndReport(context.Background()))
-				} else {
-					// Close 内注销错误保留原日志；控制面晚完成不能重开已永久关闭的业务门禁。
-					nr.Close()
-				}
+				nr.CloseAndSettle() // 注销失败只记日志:键随租约到期消失
 			}
 		}()
 	})
@@ -1153,21 +1151,13 @@ func (r *nodeRegistrar) closeAndReport(ctx context.Context) error {
 }
 
 // startNodeRegistration 起一条 goroutine:等本进程的 gRPC 端口 accept,再按 C++ 约定注册
-// DataServiceNodeService 的 NodeInfo 并开始 keepalive。失败交还 main 做真实收尾并拒绝启动。
+// DataServiceNodeService 的 NodeInfo(serviceKey 下的地址随它一起登记)并开始 keepalive。失败交还 main 做真实收尾并拒绝启动。
 // onRegistered 可为 nil;注册成功后在注册 goroutine 上收到本进程的 node_uuid(进程内不变),不要在里面阻塞。
 // 生产接的是回收重投的成员表(svc.ServiceContext.BindRecallWorkMember,缺口清单第 25 条)。
-func startNodeRegistration(c config.Config, cli *clientv3.Client, onRegistered func(nodeUUID string)) *nodeRegistrar {
+func startNodeRegistration(c config.Config, cli *clientv3.Client, serviceKey string, onRegistered func(nodeUUID string)) *nodeRegistrar {
 	listenHost, port := parseListenOn(c.ListenOn)
 	ctx, cancel := context.WithCancel(context.Background())
-	r := &nodeRegistrar{host: advertisedHost(listenHost), port: port, cancel: cancel, done: make(chan struct{}), failed: make(chan error, 1)}
-
-	// 拨号地址与对外地址是两回事:0.0.0.0 监听时本机只能拨 loopback,而 NodeInfo 里
-	// 必须写别的 Pod / 进程连得上的 IP。
-	dialHost := listenHost
-	if isUnspecifiedHost(dialHost) {
-		dialHost = "127.0.0.1"
-	}
-	dialAddr := net.JoinHostPort(dialHost, strconv.FormatUint(uint64(port), 10))
+	r := &nodeRegistrar{host: sharedregistry.AdvertisedHost(listenHost), port: port, cancel: cancel, done: make(chan struct{}), failed: make(chan error, 1)}
 
 	// 不把注册失败吞成健康；panic 与显式错误都交给 main 结束本次服务。
 	go func() {
@@ -1177,13 +1167,13 @@ func startNodeRegistration(c config.Config, cli *clientv3.Client, onRegistered f
 				r.fail(fmt.Errorf("the node registration owner panicked: %v", recovered))
 			}
 		}()
-		if err := waitForListeningContext(ctx, dialAddr, nodeRegisterListenWait); err != nil {
+		if err := sharedregistry.WaitForListening(ctx, c.ListenOn, nodeRegisterListenWait); err != nil {
 			if ctx.Err() == nil {
 				r.fail(fmt.Errorf("the data_service listening port is not ready, cannot register: %w", err))
 			}
 			return
 		}
-		nr, err := noderegistry.Register(cli, uint32(base.ENodeType_DataServiceNodeService), c.ZoneId, r.host, port, c.LeaseTTL)
+		nr, err := noderegistry.Register(cli, uint32(base.ENodeType_DataServiceNodeService), c.ZoneId, r.host, port, c.LeaseTTL, serviceKey)
 		if err != nil {
 			r.fail(fmt.Errorf("DataService node registration failed: %w", err))
 			return
@@ -1199,32 +1189,6 @@ func startNodeRegistration(c config.Config, cli *clientv3.Client, onRegistered f
 	return r
 }
 
-// waitForListening 反复拨 addr 直到连上(随即关掉)或超时;返回最后一次拨号错误。
-func waitForListening(addr string, timeout time.Duration) error {
-	return waitForListeningContext(context.Background(), addr, timeout)
-}
-func waitForListeningContext(parent context.Context, addr string, timeout time.Duration) error {
-	ctx, cancel := context.WithTimeout(parent, timeout)
-	defer cancel()
-	dialer := net.Dialer{Timeout: nodeRegisterListenPoll * 5}
-	for {
-		conn, err := dialer.DialContext(ctx, "tcp", addr)
-		if err == nil {
-			return conn.Close()
-		}
-		if ctx.Err() != nil {
-			return errors.Join(err, ctx.Err())
-		}
-		timer := time.NewTimer(nodeRegisterListenPoll)
-		select {
-		case <-ctx.Done():
-			timer.Stop()
-			return errors.Join(err, ctx.Err())
-		case <-timer.C:
-		}
-	}
-}
-
 // parseListenOn 把 "host:port" 拆开(与 scene_manager 的同名函数同一职责,这里用
 // net.SplitHostPort 以正确处理 "[::]:9000")。port 解析失败是配置错误,直接 panic。
 func parseListenOn(listenOn string) (string, uint32) {
@@ -1237,35 +1201,6 @@ func parseListenOn(listenOn string) (string, uint32) {
 		panic("data_service: ListenOn port is not a valid port: " + strconv.Quote(listenOn))
 	}
 	return host, uint32(port)
-}
-
-// isUnspecifiedHost:""、0.0.0.0、:: 这类"监听所有网卡"的 host,不能原样写进 NodeInfo。
-func isUnspecifiedHost(host string) bool {
-	if host == "" {
-		return true
-	}
-	ip := net.ParseIP(host)
-	return ip != nil && ip.IsUnspecified()
-}
-
-// advertisedHost 决定写进 NodeInfo 的 IP:
-//  1. POD_IP 环境变量(K8s Downward API,manifests/go-svc/data-service.yaml 注入)优先,
-//     与 go/login/login.go 同一约定 —— 容器里 ListenOn 恒为 0.0.0.0,其它 Pod 连不上它;
-//  2. 否则 ListenOn 里写了具体 host 就用它;
-//  3. 否则(本地 dev 的 0.0.0.0)取本机第一个非 loopback IP,与 go-zero 给 dataservice.rpc
-//     键取值的 figureOutListenOn 同一口径;拿不到(没有非 loopback 网卡)退回 127.0.0.1 ——
-//     至少本机 C++ 还连得上,而不是写一个 Windows 上根本拨不通的 0.0.0.0。
-func advertisedHost(listenHost string) string {
-	if podIP := os.Getenv("POD_IP"); podIP != "" {
-		return podIP
-	}
-	if !isUnspecifiedHost(listenHost) {
-		return listenHost
-	}
-	if ip := netx.InternalIp(); ip != "" {
-		return ip
-	}
-	return "127.0.0.1"
 }
 
 func dataServiceRelayMethods() map[string]bool {

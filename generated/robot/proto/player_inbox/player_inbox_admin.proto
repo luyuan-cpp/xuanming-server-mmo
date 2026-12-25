@@ -203,7 +203,7 @@ message VoidPlayerInboxItemResponse {
 
 enum PlayerInboxReconcileDiffKind {
   PLAYER_INBOX_RECONCILE_DIFF_UNSPECIFIED = 0;
-  // 收件箱已由消费方终结,已落盘账本里却没有它的结局:可能回档或 Redis 丢数据。三种形态都报这一个值
+  // 收件箱已由消费方终结,已落盘账本里却没有它的结局:存档回退过。三种形态都报这一个值
   // (服务端日志的 gap= 区分):账本水位没到这个 seq;水位已过、seq 落在最近结局环该覆盖的范围内
   // (环不满 32 条,或 seq 不早于环头)却查无此 seq —— 丢掉的结局被之后的条目掩盖;环里同 seq 记的是
   // 另一条(request_id / msg_type 不同)或另一个结局。SETTLED_UNKNOWN 只比水位;管理员终结的行不比对。

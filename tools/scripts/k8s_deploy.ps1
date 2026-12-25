@@ -311,7 +311,7 @@
 	# 路由服不在就过不了依赖门,登录 / 匹配 / 聊天全部 no_target;对一个没有路由服的旧 infra 只跑 zone-up 同理。
 	# 路由服部署链:go_svc_image.ps1 镜像、$GoSvcCatalogue 条目、New-GoSvcConfigMapYaml 的 client-rpc-router case、
 	# manifests/go-svc/client-rpc-router.yaml(注入 POD_IP)、node-config service_discovery_prefixes 的
-	# ClientRpcRouterNodeService.rpc;路由服按 POD_IP 通告对外地址(client_rpc_router_service.go advertisedHost)。
+	# ClientRpcRouterNodeService.rpc;路由服按 POD_IP 通告对外地址(shared/noderegistry AdvertisedHost)。
 	# 回退到 "0" = chat 及所有只承诺路由模式的服务同时不可达,回退前先 killswitch 关这些方法并公告(D-12)。
 	# 回退态不粘滞:本值每次部署都原样重写进 gate env,脚本不从集群读回旧值。以 "0" 回退运行的 zone,之后每一次
 	# 重新部署(日常 zone-up / release-zone、合服后的 zone-up,以及经 dev_tools.ps1 /
@@ -989,6 +989,7 @@ $script:AssetOpSecrets = @{}
 #   chat:client-rpc-router、match(ChatRpc,江湖生死状的全服系统播报 PublishSystemWorldNotice;2026-11-26 补)。世界频道的广播走 Kafka,不经这个口。
 #          chat 的两个服务端方法:系统播报 PublishSystemWorldNotice 靠这张名单只让 match 拨进来;运维撤回 RetractWorldChat 另要运维口令。
 #   friend:client-rpc-router、data-service(RoleFence 参与者接口)、match(FriendRpc,下战书前查拉黑与好友关系;2026-11-26 补)、
+#          guild(FriendRpc,发追杀令前查双方是不是好友;2026-12-25 补)、
 #          Scene(好友外观赠礼扣款之前查 7 天互为好友与拉黑,ClientPlayerFriend.BatchCheckSocialRelations;2026-12-21 补,
 #          docs/design/fair-monetization-v2-asset-seams.md §2.5)。
 #   trade:client-rpc-router、data-service(RoleFence 参与者接口)。trade → scene 的资产通道是 trade 往外拨,不经这个口。
@@ -1012,7 +1013,7 @@ $script:GrpcAllowLists = [ordered]@{
 	match  = [pscustomobject]@{ PolicyName = 'match-grpc-allowlist'; TargetApps = @('match'); AllowedApps = @('client-rpc-router', 'guild', 'gate', 'data-service', 'scene', 'scene-world', 'scene-instance', 'battle', 'gm-admin') }
 	login  = [pscustomobject]@{ PolicyName = 'login-grpc-allowlist'; TargetApps = @('login'); AllowedApps = @('gate', 'client-rpc-router', 'gateway', 'gm-admin') }
 	chat   = [pscustomobject]@{ PolicyName = 'chat-grpc-allowlist'; TargetApps = @('chat'); AllowedApps = @('client-rpc-router', 'match') }
-	friend = [pscustomobject]@{ PolicyName = 'friend-grpc-allowlist'; TargetApps = @('friend'); AllowedApps = @('client-rpc-router', 'data-service', 'match', 'scene', 'scene-world', 'scene-instance') }
+	friend = [pscustomobject]@{ PolicyName = 'friend-grpc-allowlist'; TargetApps = @('friend'); AllowedApps = @('client-rpc-router', 'data-service', 'match', 'guild', 'scene', 'scene-world', 'scene-instance') }
 	trade  = [pscustomobject]@{ PolicyName = 'trade-grpc-allowlist'; TargetApps = @('trade'); AllowedApps = @('client-rpc-router', 'data-service', 'gm-admin') }
 	mail   = [pscustomobject]@{ PolicyName = 'mail-grpc-allowlist'; TargetApps = @('mail'); AllowedApps = @('client-rpc-router', 'data-service', 'rank', 'match', 'scene', 'scene-world', 'scene-instance', 'gm-admin') }
 	rank   = [pscustomobject]@{ PolicyName = 'rank-grpc-allowlist'; TargetApps = @('rank'); AllowedApps = @('client-rpc-router', 'match', 'gm-admin') }
@@ -5813,7 +5814,7 @@ $GoSvcCatalogue = @{
 	# 全局池(node_util.cpp IsGlobalPoolNodeType 含 ClientRpcRouter),与 match / chat 同放 infra namespace。
 	# 端口 50600 与 go/client_rpc_router/etc/client_rpc_router.yaml、go_services.ps1 一致;metrics 9200。
 	# manifest 在 deploy/k8s/manifests/go-svc/client-rpc-router.yaml(照 match.yaml:replicas 2 + podAntiAffinity + PDB,
-	# 50600/9200,注入 POD_IP);路由服写进 NodeInfo 的是 POD_IP 而不是 ListenOn 的 0.0.0.0(client_rpc_router_service.go advertisedHost)。
+	# 50600/9200,注入 POD_IP);路由服写进 NodeInfo 的是 POD_IP 而不是 ListenOn 的 0.0.0.0(shared/noderegistry AdvertisedHost)。
 	# gate 是否只连路由服由 -GateRouterMode 决定:默认 "1" 下它是 gate 唯一的 gRPC 目标、依赖门等它就绪;以 "0" 回退时 gate 不连它。
 	# StartsBeforeZones:gate 的依赖门要等它,它自己启动不读全局库、不调 data_service,所以必须也可以排在 zone 之前。
 	"client-rpc-router" = @{ ConfigMap = "go-svc-client-rpc-router-config"; Manifest = "client-rpc-router.yaml"; Port = 50600; ConfigFlag = "-f"; ConfigFile = "client_rpc_router.yaml"; ImageName = "mmorpg-client-rpc-router"; Global = $true; StartsBeforeZones = $true }
@@ -12421,6 +12422,13 @@ Prometheus:
 		$block = $block -replace '(?m)^      -.*$', "      - `"etcd.${InfraNamespace}:2379`""
 		$blocks.Add($block)
 	}
+	# 发追杀令前查好友关系。friend 不写 Etcd.Key(D-13),直连同 namespace 的 Service;漏了这一段,谁都发不出追杀令。
+	$blocks.Add(@"
+FriendRpc:
+  Endpoints: [friend.${InfraNamespace}:50400]
+  Timeout: $(Get-AuthoritativeScalar -RelativePath $source -KeyPath 'FriendRpc.Timeout')
+  NonBlock: true
+"@)
 	# 帮会名与公告送检。
 	$blocks.Add((New-ContentGuardClientYaml -RelativePath $source))
 	foreach ($key in @('Cache', 'IdSegment', 'AssetOp', 'Activity', 'KillSwitchPrefix')) {
@@ -13041,11 +13049,11 @@ function New-GoSvcConfigMapYaml {
 	$playerInboxEnqueueTypesLines    = ''
 	# 顶层 Middlewares 段(评审 L12):整段从服务 yaml 复制,只在生成 player-inbox 自己的 ConfigMap 时取。
 	$playerInboxMiddlewaresBlock     = ''
-	# PlayerInbox 段里的后台循环参数(提醒补发 / gauge / 对账,设计 §6.3、§9):逐键镜像服务 yaml,一项都不漏 ——
+	# PlayerInbox 段里的后台循环参数(提醒补发 / gauge / 终态载荷置空,设计 §6.3、§9):逐键镜像服务 yaml,一项都不漏 ——
 	# Go 侧对缺席的键回填默认值,模板漏一项不会报错,现象是「集群里跑的是默认值」。键名与 go/player_inbox/internal/config 逐字一致。
 	# 终态行是永久收据、不删,原来的 TerminalRetentionDays、SweepIntervalSeconds 两键 2026-11-12 已删;
 	# TerminalPayloadRetentionDays(2026-12-09)只把过了保留期的终态行载荷置空。
-	$playerInboxLoopKeys = @('NotifyResendIntervalSeconds', 'GaugeIntervalSeconds', 'ReconcileIntervalMinutes', 'ReconcileWindowHours', 'TerminalPayloadRetentionDays')
+	$playerInboxLoopKeys = @('NotifyResendIntervalSeconds', 'GaugeIntervalSeconds', 'TerminalPayloadRetentionDays')
 	$playerInboxLoopLines            = ''
 	# 非 dev 档的固定值(理由同 trade:不能带着 dev 调试入口上线;表只由 player-inbox-migrate Job 建)。
 	$playerInboxMode                 = 'pro'

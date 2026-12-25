@@ -14,6 +14,14 @@ func TestParamsStayWithinServerDefaultEnforcement(t *testing.T) {
 	}
 }
 
+// 封顶漏了就回到 grpc 缺省的 120 秒;WithConnectParams 不写 MinConnectTimeout 就是 0。
+func TestReconnectIsCappedAtFiveSeconds(t *testing.T) {
+	p := reconnectParams()
+	if p.Backoff.MaxDelay != 5*time.Second || p.MinConnectTimeout != 5*time.Second || p.Backoff.BaseDelay <= 0 {
+		t.Fatalf("unexpected reconnect parameters: %+v", p)
+	}
+}
+
 func TestServerParamsDefaultsAndOverrides(t *testing.T) {
 	d := serverParams(0, 0)
 	if d.MaxConnectionAge != DefaultMaxConnectionAge || d.MaxConnectionAgeGrace != DefaultMaxConnectionAgeGrace {

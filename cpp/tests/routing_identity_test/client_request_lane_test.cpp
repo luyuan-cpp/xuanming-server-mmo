@@ -279,6 +279,27 @@ namespace
 		EXPECT_TRUE(Session().routerLane.Idle());
 	}
 
+	// 发出前钩子误回 0 也不发出:放行只认 kSuccess,0 按拒绝处理(2026-12-21 约定)。
+	TEST_F(ClientRequestLane, BeforeSendReturningZeroIsRejectedNotSent)
+	{
+		Router().rejectMessageId = ClientPlayerLoginEnterGameMessageId;
+		Router().rejectTip = 0;
+		Receive(1, ClientPlayerLoginEnterGameMessageId);
+		EXPECT_TRUE(Router().sent.empty());
+		EXPECT_TRUE(Router().afterSend.empty());
+		EXPECT_EQ(GetCounters().rejectedBeforeSend, 1u);
+		EXPECT_TRUE(Session().routerLane.Idle());
+	}
+
+	// 错误信封不带成功码:客户端把 id 为 0 当成功,误传的 0 与 kSuccess 换成 kServiceUnavailable,其余原样。
+	TEST(ClientRequestLaneEnvelope, RejectionEnvelopeNeverCarriesASuccessTip)
+	{
+		EXPECT_EQ(gate_lane::RejectionEnvelopeTip(0), static_cast<uint32_t>(kServiceUnavailable));
+		EXPECT_EQ(gate_lane::RejectionEnvelopeTip(kSuccess), static_cast<uint32_t>(kServiceUnavailable));
+		EXPECT_EQ(gate_lane::RejectionEnvelopeTip(kLoginInProgress), static_cast<uint32_t>(kLoginInProgress));
+		EXPECT_EQ(gate_lane::RejectionEnvelopeTip(kServiceUnavailable), static_cast<uint32_t>(kServiceUnavailable));
+	}
+
 	// 计数经 /metrics 导出为 gate_router_lane_*(2026-11-27 起):event 标签与 [lane] 汇总行同一份 key,值就是 GetCounters 那一份;
 	// 没发生过的事件也以 0 导出。标签不带会话号与玩家号(AGENTS.md §9)。
 	TEST_F(ClientRequestLane, CountersAreExportedAsPrometheusMetrics)

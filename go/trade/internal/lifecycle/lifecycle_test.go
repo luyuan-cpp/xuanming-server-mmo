@@ -335,7 +335,7 @@ func TestServerSlotOwnership(t *testing.T) {
 // 正常收尾预算必须落在硬截止内;硬截止必须留在 K8s 30s 宽限期扣掉 5s preStop 之内。
 func TestShutdownBudgetsFitHardTimeout(t *testing.T) {
 	// shared/noderegistry.Close 最坏:等 keepalive 退出 5s + 删 key Txn 5s + Revoke 5s。
-	const unregisterWorstCase = 15 * time.Second
+	const unregisterWorstCase = 16 * time.Second
 	if total := unregisterWorstCase + DrainTimeout + FinishTimeout; total >= HardTimeout {
 		t.Fatalf("注销 + 排空 + 框架收尾 = %v,必须小于 HardTimeout %v", total, HardTimeout)
 	}

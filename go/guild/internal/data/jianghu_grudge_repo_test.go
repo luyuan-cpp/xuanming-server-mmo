@@ -60,6 +60,15 @@ func TestRecordJianghuDuelResultStaysIdempotentAfterRecordTrimmed(t *testing.T) 
 	require.NoError(t, err)
 	require.False(t, applied, "redelivery while the record row is still on the wall")
 
+	// 两个帮各记各的视角:「我方队长」是本帮出战的那一位。墙上只有角色 ID,没有名字。
+	for guildID, want := range map[uint64][2]uint64{7101: {1001, 2001}, 7102: {2001, 1001}} {
+		_, records, wallErr := repo.GetGuildJianghuGrudgeWall(ctx, guildID)
+		require.NoError(t, wallErr)
+		require.Len(t, records, 1)
+		require.Equal(t, first, records[0].GetBattleId())
+		require.Equal(t, want, [2]uint64{records[0].GetOurCaptainId(), records[0].GetRivalCaptainId()}, "guild %d", guildID)
+	}
+
 	for i := uint64(1); i <= MaxGuildJianghuWallRecords+1; i++ {
 		applied, err = repo.RecordJianghuDuelResult(ctx, guildDuelEvent(first+i, 1_000+i*1_000))
 		require.NoError(t, err)

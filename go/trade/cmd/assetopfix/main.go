@@ -4,7 +4,7 @@
 //
 // 为什么需要它:scene 对某个 seq 回 UNKNOWN(窗口已过 / 信封非法)时,重投循环走 Alert、反复重排、永不终结,
 // 合同停在这条腿上,以前只能手改 SQL。合同推进只看 status,下一轮 Tick 按终局继续:aborted 走与 scene 判拒同一条补偿;
-// 实例扣款判 applied 时没有托管原件,合同隔离为 Manual。
+// 实例扣款(装备、宝宝)判 applied 时,工具从同一份已提交收据取出托管原件,和终局一起写进这一行,合同照常往下走。
 //
 // 证据只认已提交账本(判据在 go/shared/assetop/manual_evidence.go,trade 与 guild 共用一份):判 applied / aborted 之前,
 // 工具先经 data_service.GetPlayerAssetOpLedger 读这名玩家已提交的资产账本(player_store,写权行和账本出自同一次读),
@@ -270,6 +270,15 @@ func judge(snapshot assetop.StoreLedger, r *tradepb.TradeAssetOpRecord, nowMs ui
 	return assetop.JudgeManual(snapshot, manualRowOf(r, op), nowMs, quietGap)
 }
 
+// escrowOf 是判 applied 的实例扣款要一起写进库的托管原件,取自判定用的同一份账本;不是实例扣款、没扣走的回 nil。
+func escrowOf(snapshot assetop.StoreLedger, r *tradepb.TradeAssetOpRecord) *assetpb.AssetSnapshot {
+	op, err := data.OpFromRecord(r, 0)
+	if err != nil {
+		return nil // 还原不出请求的行在 judge 就判了证据不足,走不到终结
+	}
+	return assetop.CommittedEscrowOf(snapshot.Ledger, op)
+}
+
 // manualRowOf 是判定与终结 CAS 用到的行上事实。只取见证(Witness / Matches)时 op 传零值:见证不看请求。
 func manualRowOf(r *tradepb.TradeAssetOpRecord, op assetop.Op) assetop.ManualRow {
 	return assetop.ManualRow{Op: op, LastReason: r.GetLastReason(), LeaseUntilMs: r.GetLeaseUntilMs(), LastSendMs: r.GetLastSendMs(),
@@ -438,7 +447,7 @@ func parseResolve(args []string, stderr io.Writer) (resolveOptions, bool) {
 		fmt.Fprintln(stderr, "Missing -operator: manual finalization must record the operator")
 		return resolveOptions{}, false
 	}
-	// 操作人按 %s 进审计行:带换行 / 控制字符就能伪造出第二条 [AssetOpManual],所以直接拒绝。
+	// 操作人进审计行与 resolved_by 列:带换行 / 控制字符的直接拒绝(审计行另按 %q 打,空格与引号也不会冒充别的字段)。
 	// 长度上限(64 / 191)由 assetop.ResolveManually 统一校验,这里不再抄一份。
 	if hasControl(o.operator) {
 		fmt.Fprintln(stderr, "-operator must not contain newlines or control characters")
@@ -516,12 +525,13 @@ func runResolve(ctx context.Context, deps toolDeps, o resolveOptions, stdout, st
 			Final:    o.final,
 			Operator: o.operator,
 			Reason:   o.reason,
+			Snapshot: escrowOf(snapshot, row),
 		}, nil, time.Now)
 	}
 
 	// 审计行无论成败都打(ERROR 级确保进日志检索),并原样打到 stdout 供贴进运维工单。
 	// 末尾带证据与 force:凭什么判的、跳过了哪条前置,事后追责必须看得到。
-	audit := fmt.Sprintf("[AssetOpManual] operator=%s op_id=%d player_id=%d stream=%d seq=%d kind=%d ref_id=%d as=%s reason=%q evidence=%s evidence_source=player_store finalized=%v force=%v",
+	audit := fmt.Sprintf("[AssetOpManual] operator=%q op_id=%d player_id=%d stream=%d seq=%d kind=%d ref_id=%d as=%s reason=%q evidence=%s evidence_source=player_store finalized=%v force=%v",
 		o.operator, row.GetOpId(), row.GetPlayerId(), row.GetStream(), row.GetSeq(), row.GetKind(), row.GetRefId(), o.as, o.reason, v, finalized, o.force)
 	logx.Error(audit)
 	fmt.Fprintln(stdout, audit)
@@ -604,12 +614,12 @@ func printChecklist(w io.Writer, r *tradepb.TradeAssetOpRecord, v assetop.Manual
 	fmt.Fprintf(w, "  0. Confirm scene actually returned UNKNOWN: the player's scene node is reachable and recent loop logs in Loki still report "+
 		"\"[AssetOp] Scene returned UNKNOWN; not finalizing op_id=%d\". A contract in Manual with this debit still PENDING waits for the Abort; do not finalize it\n", r.GetOpId())
 	fmt.Fprintf(w, "  1. Check trade [AssetOp] logs in Loki: op_id=%d / corr=%d (included in every delivery, reschedule, and warning)\n", r.GetOpId(), r.GetOpId())
-	fmt.Fprintf(w, "  2. transaction_log rows with correlation_id=%d are only leads, not evidence: since 2026-11-05 scene emits them after the save "+
-		"that contains the change commits, but a send can still fail after the commit, so a missing row does not prove it was not applied; "+
-		"rows from before 2026-11-05 were emitted before the commit and do not prove it was committed. The conclusion comes from the committed ledger above.\n", r.GetOpId())
+	fmt.Fprintf(w, "  2. transaction_log rows with correlation_id=%d are only leads, not evidence: since 2026-11-11 scene writes them to the audit outbox "+
+		"in the same transaction as the save, so a row shows the change was committed; but the relay can lag and scene can drop individual records, "+
+		"so a missing row does not prove it was not applied. The conclusion comes from the committed ledger above.\n", r.GetOpId())
 	fmt.Fprintf(w, "  3. Conclusion supported by the evidence: -as %s\n", v.AllowedAs())
 	if r.GetStream() == uint32(assetpb.AssetOpStream_ASSET_OP_STREAM_TRADE_DEBIT) {
-		fmt.Fprintln(w, "  This row is an escrow debit: applied = the asset left the player and is held by the contract (an instance debit then goes to Manual because no escrow snapshot exists); aborted = the contract compensates as if scene had rejected it")
+		fmt.Fprintln(w, "  This row is an escrow debit: applied = the asset left the player and is held by the contract (for equipment and pets the original from the committed receipt is stored with it, so the contract goes on); aborted = the contract compensates as if scene had rejected it")
 	} else {
 		fmt.Fprintln(w, "  This row is a delivery: applied = the player received the asset; aborted = the asset stays in contract escrow and the contract handles it as a failed leg")
 	}

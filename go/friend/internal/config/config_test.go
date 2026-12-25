@@ -483,7 +483,7 @@ func TestIsRelaxedMode(t *testing.T) {
 	}
 }
 
-// TestListenHostPort 钉住 friend.go 的 advertisedHost 依赖的解析行为:
+// TestListenHostPort 钉住 shared/noderegistry 的 AdvertisedHost 依赖的解析行为:
 // 通配地址必须能被解析出空 / :: 的 host(那时才轮到 POD_IP / InternalIp 兜底),
 // 而不是解析失败导致注册时把 "0.0.0.0:50400" 原样通告给路由服(路由服拨不通)。
 func TestListenHostPort(t *testing.T) {

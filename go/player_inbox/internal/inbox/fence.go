@@ -6,28 +6,20 @@ import (
 
 // owner_epoch 围栏(设计 §7.8、IB-8)。
 //
-// req == 0 时拒绝(收件箱没有历史包袱,fail-closed,与资产通道一致);有核心 Redis 上界 R。
+//	| 条件         | 结局           | 动作                                       |
+//	| req == 0     | EPOCH_REQUIRED | 拒绝,不改任何状态(fail-closed,同资产通道) |
+//	| req < fence  | STALE          | 拒绝,不投递、不终结(另按 R 分类)          |
+//	| req == fence | MATCH          | 放行                                       |
+//	| fence == 0   | FIRST          | fence = req                                |
+//	| req > fence  | ADVANCE        | fence = req                                |
 //
-//	| 条件                       | 结局           | 动作                                   |
-//	| req == 0                   | EPOCH_REQUIRED | 拒绝,不改任何状态                      |
-//	| req < fence                | STALE          | 拒绝,不投递、不终结(另按 R 分类)      |
-//	| req == fence               | MATCH          | 放行                                   |
-//	| req > fence 且 req > R     | EPOCH_AHEAD    | 拒绝并告警,不改状态(只会来自缺陷或伪造)|
-//	| fence == 0 且 req ≤ R      | FIRST          | fence = req                            |
-//	| fence < req ≤ R            | ADVANCE        | fence = req                            |
-//
-// R 的读取约定(调用方负责,见 Store):只在快照读到的 req > fence 时,才在**事务外**读一次 R。
-// epoch 只增不减,所以「先读 R、后在锁内判定并写」做上界判定没有竞态:锁内看到的 fence 只会更大,
-// R 在读之后也只会更大。判定与写入在同一个事务、持有流行行锁期间完成,不依赖 RowsAffected。
+// 这里不核 req 的上界:Fetch、Ack 先向目录核完整的入场原件(VerifyAdmission),登记过的 epoch 才走得到围栏,
+// 缺陷或伪造的超前 epoch 在那里就被拒了。所以本服务不产生 EPOCH_AHEAD,它的枚举值和 tip 码只留在契约里。
+// R 是核心 Redis 里的 owner_epoch,只在判了 STALE 之后读一次,用来分类(ClassifyStale)。
+// 判定与写入在同一个事务、持有流行行锁期间完成,不依赖 RowsAffected。
 
-// NeedsEpochBound 报告判定是否需要核心 Redis 上界 R:只有 req > fence(且 req 非 0)时才需要。
-func NeedsEpochBound(req, fence uint64) bool {
-	return req != 0 && req > fence
-}
-
-// DecideFence 是围栏判定纯函数。r 只在 NeedsEpochBound(req, fence) 为真时有意义;
-// 调用方在不需要 R 时可传任意值(此时结果与 r 无关)。
-func DecideFence(req, fence, r uint64) inboxpb.PlayerInboxFenceVerdict {
+// DecideFence 是围栏判定纯函数。
+func DecideFence(req, fence uint64) inboxpb.PlayerInboxFenceVerdict {
 	switch {
 	case req == 0:
 		return inboxpb.PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_EPOCH_REQUIRED
@@ -35,8 +27,6 @@ func DecideFence(req, fence, r uint64) inboxpb.PlayerInboxFenceVerdict {
 		return inboxpb.PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_STALE
 	case req == fence:
 		return inboxpb.PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_MATCH
-	case req > r:
-		return inboxpb.PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_EPOCH_AHEAD
 	case fence == 0:
 		return inboxpb.PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_FIRST
 	default:

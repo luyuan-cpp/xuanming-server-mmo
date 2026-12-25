@@ -8,11 +8,11 @@ import (
 	"github.com/redis/go-redis/v9"
 	kafkago "github.com/segmentio/kafka-go"
 	"github.com/zeromicro/go-zero/core/logx"
-	"github.com/zeromicro/go-zero/zrpc"
 
 	"player_locator/internal/config"
 	smpb "proto/scene_manager"
 	"shared/clusterredis"
+	"shared/grpcclient"
 	"shared/kafkacmd"
 	"shared/playerredis"
 )
@@ -94,7 +94,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	var smClient smpb.SceneManagerClient
 	var zoneManagers *zoneSceneManagers
 	if len(c.SceneManagerRpc.Etcd.Hosts) > 0 {
-		cli := zrpc.MustNewClient(c.SceneManagerRpc)
+		cli := grpcclient.MustNewClient(c.SceneManagerRpc)
 		smClient = smpb.NewSceneManagerClient(cli.Conn())
 		zoneManagers = newZoneSceneManagers(c.SceneManagerRpc, c.Node.ZoneId)
 	}

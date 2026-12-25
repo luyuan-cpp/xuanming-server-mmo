@@ -318,12 +318,12 @@ func TestGoogleVerifyMapsPurchaseStatesAndProtectsToken(t *testing.T) {
 	}
 }
 
-// Finalize 与 Refund:已消耗的重复 consume 视为成功;无 orderId 转人工;已 CANCELLED 直接沿用退款成功。
+// Finalize 与 Refund:已消耗的重复 consume 视为成功;无 orderId 转人工;已 CANCELLED 直接沿用退款成功;查不通时不发起退款。
 func TestGoogleFinalizeAndRefund(t *testing.T) {
 	ctx := context.Background()
 	calls := &callLog{}
 	consumeStatus := http.StatusNoContent
-	purchaseState, consumeState := "PURCHASED", "CONSUMPTION_STATE_CONSUMED"
+	purchaseStatus, purchaseState, consumeState := http.StatusOK, "PURCHASED", "CONSUMPTION_STATE_CONSUMED"
 	refundStatus := http.StatusNoContent
 	gs := startGoogle(t, func(w http.ResponseWriter, r *http.Request) {
 		calls.add(r.Method + " " + r.URL.RequestURI())
@@ -331,6 +331,7 @@ func TestGoogleFinalizeAndRefund(t *testing.T) {
 		case strings.HasSuffix(r.URL.Path, ":consume"):
 			w.WriteHeader(consumeStatus)
 		case strings.Contains(r.URL.Path, "/purchases/productsv2/tokens/"):
+			w.WriteHeader(purchaseStatus)
 			_, _ = io.WriteString(w, googlePurchaseJSON(purchaseState, consumeState, 1, 1, false))
 		case strings.Contains(r.URL.Path, ":refund"):
 			w.WriteHeader(refundStatus)
@@ -369,6 +370,16 @@ func TestGoogleFinalizeAndRefund(t *testing.T) {
 	ref, err = gs.channel.Refund(ctx, RefundRequest{OutRefundNo: "rf-2", ChannelToken: googlePurchaseToken, ChannelOrderID: googleOrderID})
 	if err != nil || ref.State != RefundSucceeded || ref.RefundID != "rf-2" {
 		t.Fatalf("Refund already cancelled = %+v, %v", ref, err)
+	}
+	// 购买状态一时查不通(503):回错等重试,不发起退款;Google 不认令牌(404)才照旧发起。
+	refundCall := "POST /androidpublisher/v3/applications/" + googlePackage + "/orders/" + googleOrderID + ":refund?revoke=false"
+	for status, wantCalls := range map[int]int{http.StatusServiceUnavailable: 0, http.StatusNotFound: 1} {
+		purchaseStatus = status
+		before := calls.count(refundCall)
+		_, err = gs.channel.Refund(ctx, RefundRequest{OutRefundNo: "rf-3", ChannelToken: googlePurchaseToken, ChannelOrderID: googleOrderID})
+		if got := calls.count(refundCall) - before; got != wantCalls || (err == nil) != (wantCalls == 1) {
+			t.Fatalf("purchase answered %d: %d refund calls, err %v, want %d calls", status, got, err, wantCalls)
+		}
 	}
 }
 

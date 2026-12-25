@@ -2,8 +2,8 @@
 // "DataServiceNodeService.rpc/zone/{zoneId}/node_type/{nodeType}/node_id/{nodeId}",
 // 值是 protojson 序列化的 NodeInfo。
 //
-// 为什么 data_service 需要这一层:go-zero 只往 etcd 写自己的 `dataservice.rpc` 发现键,
-// C++ 侧(cpp/libs/engine/core/node/system/etcd)只认上面那种 NodeInfo 路径。scene 经
+// 为什么 data_service 需要这一层:Go 调用方按服务名找的是 `dataservice.rpc/…` 下的地址,
+// C++ 侧(cpp/libs/engine/core/node/system/etcd)只认上面那种 NodeInfo 路径,两者由 shared 一起登记。scene 经
 // 这条路径发现 data_service 并调 AllocateIdSegment 领 item / txlog / snapshot 号段
 // (docs/design/node-id-overhaul-plan-20260908.md §6.4 Phase 5),发现不到就永远过不了
 // DependencyGate。DataServiceNodeService **不是** zone-scoped 节点类型(C++ 发现侧只有
@@ -12,7 +12,7 @@
 // 本包是 shared/noderegistry 的薄适配层(docs/design/infra-reconnect-overview.md R3、R4):
 // node_id 的 CAS 分配、租约、keepalive、失租重注册、按 uuid 条件注销全部由 shared 实现,
 // 语义以 shared 为准(见其包注释「与既有副本的关系」)。这里只做三件事:
-//   - 保留本服务既有的调用面(Register / KeepAlive / Close / Info),调用方不用改;
+//   - 保留本服务的调用面(Register / KeepAlive / CloseAndSettle / Info);
 //   - 按本服务的字段填法生成 NodeInfo(BuildValue 回调);
 //   - 在碰 etcd 之前读发布轨道,取值非法就返回带环境变量名的错误。
 //
@@ -62,8 +62,11 @@ func rpcPrefix(nodeType uint32) string {
 // canary 进程会被当成 stable、接到 stable 的流量,所以不留这个口子。shared 会再读同一个环境变量,
 // 并要求注册值里的轨道与它一致。
 //
+// serviceKey 是 yaml 里的 Etcd.Key:Go 调用方按它找本服务的地址,随 NodeInfo 一起登记,空 = 不登记地址
+// (见 shared/noderegistry 包注释「服务地址」)。
+//
 // 其余校验以 shared 为准:ZoneId 为 0、port 为 0、ttl ≤ 0 都拒注册,etcd 里不留任何东西。
-func Register(cli *clientv3.Client, nodeType, zoneId uint32, ip string, port uint32, ttl int64) (*NodeRegistration, error) {
+func Register(cli *clientv3.Client, nodeType, zoneId uint32, ip string, port uint32, ttl int64, serviceKey string) (*NodeRegistration, error) {
 	track, err := releasetrack.FromEnv()
 	if err != nil {
 		return nil, fmt.Errorf("release track: %w", err)
@@ -75,6 +78,7 @@ func Register(cli *clientv3.Client, nodeType, zoneId uint32, ip string, port uin
 		NodeType:        nodeType,
 		ZoneId:          zoneId,
 		LeaseTTL:        ttl,
+		ServiceKey:      serviceKey,
 		BuildValue:      nodeInfoValueBuilder(template),
 		OnReclaimFailed: sharedregistry.ReallocateNewID,
 		OnNodeIDChanged: func(oldID, newID uint32) {
@@ -127,13 +131,12 @@ func nodeInfoValueBuilder(template *base.NodeInfo) func(nodeID uint32, nodeUUID 
 }
 
 // KeepAlive 启动后台续租;失租后按 shared 的语义重注册:先 CAS 重夺原 node_id,原号已归别的实例就换新号。
-// 幂等,Close 之后调用无效果。
+// 幂等,CloseAndSettle 之后调用无效果。
 func (nr *NodeRegistration) KeepAlive() {
 	nr.reg.KeepAlive()
 }
 
-// Close 停止续租,分配键仍归本实例(uuid 相同)时删除双 key,再 Revoke 租约。幂等。
-// 必须先于 gRPC Stop 调用:先从发现里消失,在途请求还能处理完。
-func (nr *NodeRegistration) Close() {
-	nr.reg.Close()
+// CloseAndSettle 注销,再留出让调用方看到的时间;返回之后才能关入口、停 gRPC(见 shared/noderegistry 包注释「使用顺序」)。
+func (nr *NodeRegistration) CloseAndSettle() {
+	nr.reg.CloseAndSettle()
 }

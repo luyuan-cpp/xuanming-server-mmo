@@ -183,7 +183,7 @@ func (s *Store) Void(ctx context.Context, p VoidParams, ledgers LedgerReader) (*
 // forceVoid 是 VoidItem 的强制模式(设计 §7.9,mode=FORCE_MISMATCH):终结一条被 scene 回放核对判 MISMATCH、
 // 因而永久停用该域的已投递行。普通模式对已投递的行只能挂指令,而 scene 先做回放核对、后看指令,挂了也解不开。
 //
-//  1. 事务外经 ledgers 读该玩家**已落盘**的账本(不在持有行锁时等 data_service / Redis,设计 §10)。
+//  1. 事务外经 ledgers 读该玩家**已落盘**的账本(不在持有行锁时等 data_service,设计 §10)。
 //     读失败返回 error(适配层折成 kPlayerInboxStoreUnavailable,可重试),不改任何状态。
 //  2. 开事务锁流行,按主键复读行,decideForceVoidLocked 判定。证明成立才以「仍 PENDING、已投递、request_id 不变」
 //     为条件改 VOIDED(finalized_by=ADMIN、void_reason=请求的原因),open_count−1,同事务写审计
@@ -191,7 +191,7 @@ func (s *Store) Void(ctx context.Context, p VoidParams, ledgers LedgerReader) (*
 //
 // 先读账本、后在锁内判定没有竞态:账本水位只升不降,环里某个 seq 的结局写定后不再改(只会被挤出环);
 // 证明成立时消费方对本行只会判 MISMATCH,这期间无论再投递多少次都不会执行它。唯一的例外是「已落盘账本本身回退」
-// (Redis 丢数据),与资产通道一样在保证边界之外(设计 §7.10)。
+// (存档库回档),与资产通道一样在保证边界之外(设计 §7.10)。
 //
 // 终态行重复调用回 kPlayerInboxItemStateConflict(与普通模式一致);是否已强制终结,按 LookupByRequest 看
 // state=VOIDED、finalized_by=ADMIN 且 delivery_count>0(普通模式直接作废的行 delivery_count 恒为 0)。
@@ -343,7 +343,7 @@ func (s *Store) Summary(ctx context.Context, playerID uint64) (*inboxpb.GetPlaye
 	aggs := map[uint32]pendingAggregate{}
 	arows, err := s.db.QueryContext(ctx, "SELECT `domain`,"+
 		" COALESCE(SUM(CASE WHEN `delivery_count` > 0 THEN 1 ELSE 0 END), 0), COALESCE(MIN(`created_ms`), 0)"+
-		" FROM "+itemTable+" WHERE `shard` = ? AND `player_id` = ? AND `state` = ? GROUP BY `domain`",
+		" FROM "+itemTable+forceStateIndex+" WHERE `shard` = ? AND `player_id` = ? AND `state` = ? GROUP BY `domain`",
 		shard, playerID, uint32(inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_PENDING))
 	if err != nil {
 		return nil, fmt.Errorf("inbox: summary aggregates player=%d: %w", playerID, err)
@@ -380,16 +380,15 @@ func (s *Store) List(ctx context.Context, req *inboxpb.ListPlayerInboxItemsReque
 		return resp, nil
 	}
 	limit := clampFetchItems(req.GetLimit(), constants.ListDefaultLimit, constants.ListMaxLimit)
-	query := "SELECT " + itemColumns + " FROM " + itemTable +
-		" WHERE `shard` = ? AND `player_id` = ? AND `domain` = ? AND `seq` > ?"
 	args := []any{RowShard(req.GetPlayerId()), req.GetPlayerId(), uint32(req.GetDomain()), req.GetAfterSeq()}
+	from, byState := itemTable, ""
 	if st := req.GetState(); st != inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_UNSPECIFIED {
-		query += " AND `state` = ?"
+		from, byState = itemTable+forceStateIndex, " AND `state` = ?"
 		args = append(args, uint32(st))
 	}
-	query += " ORDER BY `seq` ASC LIMIT ?"
 	args = append(args, limit+1)
-	rows, err := queryItems(ctx, s.db, query, args...)
+	rows, err := queryItems(ctx, s.db, "SELECT "+itemColumns+" FROM "+from+
+		" WHERE `shard` = ? AND `player_id` = ? AND `domain` = ? AND `seq` > ?"+byState+" ORDER BY `seq` ASC LIMIT ?", args...)
 	if err != nil {
 		return nil, fmt.Errorf("inbox: list items player=%d: %w", req.GetPlayerId(), err)
 	}

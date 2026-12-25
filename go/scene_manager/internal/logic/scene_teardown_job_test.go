@@ -416,6 +416,7 @@ func TestSceneTeardown_OldestPendingGaugeTracksTheBacklog(t *testing.T) {
 	require.Equal(t, 1, sweepSceneTeardownJobs(ctx, sc, claimTestZone, pastLease()))
 	sweepSceneTeardownJobs(ctx, sc, claimTestZone, pastLease())
 	require.Zero(t, teardownOldestPendingForTest(t), "没有待办时为 0")
+	require.NotZero(t, sceneTeardownOldestReading.LastSuccessUnix(), "读到了就记下刷新时刻,没有待办的那一拍也算")
 }
 
 // mustTeardownClaimedAt 读待办集合里这条任务的分数(认领时刻,Unix 秒)。

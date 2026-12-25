@@ -171,7 +171,7 @@ spec:
                 secretKeyRef: {name: domain-service-secrets, key: role-fence-db, optional: false}
             - name: GOLANG_PROTOBUF_REGISTRATION_CONFLICT
               value: warn
-            # C++ 约定注册(DataServiceNodeService.rpc)写进 NodeInfo 的对外 IP(data_service.go advertisedHost):
+            # C++ 约定注册(DataServiceNodeService.rpc)写进 NodeInfo 的对外 IP(shared/noderegistry AdvertisedHost):
             # ListenOn 是 0.0.0.0,其它 Pod 连不上它,必须写 Pod 自己的 IP;与 login.yaml 同一写法。
             - name: POD_IP
               valueFrom:

@@ -113,6 +113,7 @@ func (s *Store) observeOverdueSeasons(ctx context.Context) error {
 		return err
 	}
 	metrics.SetRankedSeasonOverdue(openNext, finishOld)
+	metrics.RankedSeasonOverdueReading.Refreshed()
 	return nil
 }
 
@@ -351,11 +352,13 @@ func (s *Store) ensureSeasonRankBoard(ctx context.Context, cur *pb.MatchRankedSe
 		return 0, fmt.Errorf("ranked: OpenRankGeneration rejected for season=%d tip=%d", cur.SeasonId, resp.GetErrorMessage().GetId())
 	}
 	boardID := resp.GetBoardId()
-	_, err = s.DB.ExecContext(ctx, "UPDATE match_ranked_season SET rank_board_id=? WHERE season_id=? AND rank_board_id=0", boardID, cur.SeasonId)
-	if err != nil {
+	// 赛季行最后写:它有了榜号,下一轮就不再进来,没写成的来源片会一直没有榜。
+	if _, err = s.DB.ExecContext(ctx, "UPDATE match_rank_source SET board_id=? WHERE source_epoch=? AND mode=? AND board_id=0", boardID, epoch, uint32(pb.MatchMode_MATCH_MODE_PVP_TEAM)); err != nil {
 		return 0, err
 	}
-	_, _ = s.DB.ExecContext(ctx, "UPDATE match_rank_source SET board_id=? WHERE source_epoch=? AND mode=? AND board_id=0", boardID, epoch, uint32(pb.MatchMode_MATCH_MODE_PVP_TEAM))
+	if _, err = s.DB.ExecContext(ctx, "UPDATE match_ranked_season SET rank_board_id=? WHERE season_id=? AND rank_board_id=0", boardID, cur.SeasonId); err != nil {
+		return 0, err
+	}
 	return boardID, nil
 }
 
@@ -702,6 +705,12 @@ func (s *Store) rolloverReleaseReplays(ctx context.Context, season *pb.MatchRank
 	})
 	if err != nil || more {
 		return more, err
+	}
+	_, err = s.rolloverPage(ctx, season.SeasonId, RolloverStageHonorsGranted, func(tx *sql.Tx, _ *rolloverProgress) (bool, error) {
+		return false, releaseSeasonUnderdogReplaysTx(ctx, tx, season.SeasonId)
+	})
+	if err != nil {
+		return false, err
 	}
 	res, err := s.DB.ExecContext(ctx, "UPDATE match_ranked_season SET state=?,rollover_stage=?,updated_ms="+fenceNowMsSQL+" WHERE season_id=? AND rollover_stage=?",
 		uint32(pb.RankedSeasonState_RANKED_SEASON_STATE_CLOSED), RolloverStageDone, season.SeasonId, RolloverStageHonorsGranted)

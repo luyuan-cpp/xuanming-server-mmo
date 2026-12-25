@@ -11,6 +11,7 @@ import (
 	"shared/rolefence"
 	"shared/rolefence/fencetest"
 	"shared/serviceauth"
+	"trade/internal/data"
 
 	"github.com/stretchr/testify/require"
 )
@@ -66,6 +67,13 @@ func TestTiDBRolePurgeDeletesFavoritesAndKeepsTradeRecords(t *testing.T) {
 		require.NoError(t, err)
 		require.Empty(t, fence.Account, "副本已合并成墓碑")
 	}
+
+	// 注销前发出、收尾之后才落库的收藏:真库上也写不进去,别人的照常。
+	favorites := data.NewListingRepo(db, 5*time.Second)
+	err = favorites.InsertFavorite(context.Background(), &tradepb.TradeFavoriteRecord{PlayerId: 11, ListingId: 503, CreatedMs: 2})
+	require.ErrorIs(t, err, rolefence.ErrRejected)
+	require.Zero(t, count("SELECT COUNT(*) FROM trade_favorite WHERE player_id=11"))
+	require.NoError(t, favorites.InsertFavorite(context.Background(), &tradepb.TradeFavoriteRecord{PlayerId: 12, ListingId: 503, CreatedMs: 2}))
 }
 
 // 评价一单一条、越积越多:超过一批时分几批抹(只挑还没抹过的),一次调用抹完;评分与订单号都留着。

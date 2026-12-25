@@ -1016,8 +1016,8 @@ type MatchDirectIntentRecord struct {
 	SpectatorExits []*MatchSpectatorRecord `protobuf:"bytes,10,rep,name=spectator_exits,json=spectatorExits,proto3" json:"spectator_exits,omitempty"`
 	ExitPrepared   bool                    `protobuf:"varint,11,opt,name=exit_prepared,json=exitPrepared,proto3" json:"exit_prepared,omitempty"`
 	StartOriginal  []byte                  `protobuf:"bytes,12,opt,name=start_original,json=startOriginal,proto3" json:"start_original,omitempty"` // MatchDirectStartOriginal；待提交时不能用当前资料替换。
-	// 意图行第一次落库的时刻（match 库时钟），之后不改。只有 request_id 由客户端发的两种（kind=1、8）的终态行按它过保留期删；
-	// 其余类型的原件由发起它的业务持有、可能很久之后重放，不删。0 = 加列之前写的行，不删。
+	// 意图行第一次落库的时刻（match 库时钟），之后不改。八种的终态行都按它过保留期删，逐种为什么能删见 request_receipt_purge.go
+	// 文件头。0 = 加列之前写的行，不删。
 	CreatedMs     uint64 `protobuf:"varint,13,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1505,8 +1505,10 @@ type MatchFormationRecord struct {
 	TrialVowMask uint32 `protobuf:"varint,30,opt,name=trial_vow_mask,json=trialVowMask,proto3" json:"trial_vow_mask,omitempty"`
 	// 万象残局坊在成局提交点冻结的 TacticalPuzzleBattleContext 字节载荷（非残局坊为空）。
 	TacticalPuzzleContext []byte `protobuf:"bytes,31,opt,name=tactical_puzzle_context,json=tacticalPuzzleContext,proto3" json:"tactical_puzzle_context,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// 以弱胜强 V1 自愿压面板「束修破境」档位（0=常规，1..3）。
+	TrialRestraintTier uint32 `protobuf:"varint,32,opt,name=trial_restraint_tier,json=trialRestraintTier,proto3" json:"trial_restraint_tier,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *MatchFormationRecord) Reset() {
@@ -1754,6 +1756,13 @@ func (x *MatchFormationRecord) GetTacticalPuzzleContext() []byte {
 		return x.TacticalPuzzleContext
 	}
 	return nil
+}
+
+func (x *MatchFormationRecord) GetTrialRestraintTier() uint32 {
+	if x != nil {
+		return x.TrialRestraintTier
+	}
+	return 0
 }
 
 type MatchPreparedEndpoint struct {
@@ -7001,6 +7010,421 @@ func (x *MatchTacticalPuzzleClearRecord) GetUpdatedMs() uint64 {
 	return 0
 }
 
+// 以弱胜强 V1：试炼志每关《全服最低修为破关解法录》权威表（每关仅保留 Top 5 单人最低修为胜局，一人一关至多占一席，与 match_battle_report.ref_count 联动钉住录像）。
+type MatchTrialUnderdogSolutionRecord struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	JournalEntryId    uint32                 `protobuf:"varint,1,opt,name=journal_entry_id,json=journalEntryId,proto3" json:"journal_entry_id,omitempty"`
+	PlayerId          uint64                 `protobuf:"varint,2,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
+	PlayerName        string                 `protobuf:"bytes,3,opt,name=player_name,json=playerName,proto3" json:"player_name,omitempty"`
+	BattleId          uint64                 `protobuf:"varint,4,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
+	EntryPowerScore   uint32                 `protobuf:"varint,5,opt,name=entry_power_score,json=entryPowerScore,proto3" json:"entry_power_score,omitempty"`
+	RestraintTier     uint32                 `protobuf:"varint,6,opt,name=restraint_tier,json=restraintTier,proto3" json:"restraint_tier,omitempty"`
+	VowMask           uint32                 `protobuf:"varint,7,opt,name=vow_mask,json=vowMask,proto3" json:"vow_mask,omitempty"`
+	TotalRounds       uint32                 `protobuf:"varint,8,opt,name=total_rounds,json=totalRounds,proto3" json:"total_rounds,omitempty"`
+	FormationId       uint32                 `protobuf:"varint,9,opt,name=formation_id,json=formationId,proto3" json:"formation_id,omitempty"`
+	CoreSkillIds      string                 `protobuf:"bytes,10,opt,name=core_skill_ids,json=coreSkillIds,proto3" json:"core_skill_ids,omitempty"`                // 逗号分隔核心主动技能表 ID（最多 4 招）
+	ArtifactEffectIds string                 `protobuf:"bytes,11,opt,name=artifact_effect_ids,json=artifactEffectIds,proto3" json:"artifact_effect_ids,omitempty"` // 逗号分隔法宝效果 ID（最多 2 件）
+	SeasonSealId      uint32                 `protobuf:"varint,12,opt,name=season_seal_id,json=seasonSealId,proto3" json:"season_seal_id,omitempty"`
+	PetTableId        uint32                 `protobuf:"varint,13,opt,name=pet_table_id,json=petTableId,proto3" json:"pet_table_id,omitempty"`
+	AchievedMs        uint64                 `protobuf:"varint,14,opt,name=achieved_ms,json=achievedMs,proto3" json:"achieved_ms,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *MatchTrialUnderdogSolutionRecord) Reset() {
+	*x = MatchTrialUnderdogSolutionRecord{}
+	mi := &file_proto_match_match_authority_proto_msgTypes[59]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MatchTrialUnderdogSolutionRecord) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MatchTrialUnderdogSolutionRecord) ProtoMessage() {}
+
+func (x *MatchTrialUnderdogSolutionRecord) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_authority_proto_msgTypes[59]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MatchTrialUnderdogSolutionRecord.ProtoReflect.Descriptor instead.
+func (*MatchTrialUnderdogSolutionRecord) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{59}
+}
+
+func (x *MatchTrialUnderdogSolutionRecord) GetJournalEntryId() uint32 {
+	if x != nil {
+		return x.JournalEntryId
+	}
+	return 0
+}
+
+func (x *MatchTrialUnderdogSolutionRecord) GetPlayerId() uint64 {
+	if x != nil {
+		return x.PlayerId
+	}
+	return 0
+}
+
+func (x *MatchTrialUnderdogSolutionRecord) GetPlayerName() string {
+	if x != nil {
+		return x.PlayerName
+	}
+	return ""
+}
+
+func (x *MatchTrialUnderdogSolutionRecord) GetBattleId() uint64 {
+	if x != nil {
+		return x.BattleId
+	}
+	return 0
+}
+
+func (x *MatchTrialUnderdogSolutionRecord) GetEntryPowerScore() uint32 {
+	if x != nil {
+		return x.EntryPowerScore
+	}
+	return 0
+}
+
+func (x *MatchTrialUnderdogSolutionRecord) GetRestraintTier() uint32 {
+	if x != nil {
+		return x.RestraintTier
+	}
+	return 0
+}
+
+func (x *MatchTrialUnderdogSolutionRecord) GetVowMask() uint32 {
+	if x != nil {
+		return x.VowMask
+	}
+	return 0
+}
+
+func (x *MatchTrialUnderdogSolutionRecord) GetTotalRounds() uint32 {
+	if x != nil {
+		return x.TotalRounds
+	}
+	return 0
+}
+
+func (x *MatchTrialUnderdogSolutionRecord) GetFormationId() uint32 {
+	if x != nil {
+		return x.FormationId
+	}
+	return 0
+}
+
+func (x *MatchTrialUnderdogSolutionRecord) GetCoreSkillIds() string {
+	if x != nil {
+		return x.CoreSkillIds
+	}
+	return ""
+}
+
+func (x *MatchTrialUnderdogSolutionRecord) GetArtifactEffectIds() string {
+	if x != nil {
+		return x.ArtifactEffectIds
+	}
+	return ""
+}
+
+func (x *MatchTrialUnderdogSolutionRecord) GetSeasonSealId() uint32 {
+	if x != nil {
+		return x.SeasonSealId
+	}
+	return 0
+}
+
+func (x *MatchTrialUnderdogSolutionRecord) GetPetTableId() uint32 {
+	if x != nil {
+		return x.PetTableId
+	}
+	return 0
+}
+
+func (x *MatchTrialUnderdogSolutionRecord) GetAchievedMs() uint64 {
+	if x != nil {
+		return x.AchievedMs
+	}
+	return 0
+}
+
+// 以弱胜强 V1：论剑每季「以弱胜强神局」榜权威表（每季仅保留 Top 10 满 8 槽装备、携宠、打满>=4回合且跨>=12%修为反杀的真局，钉住 ref_count 公开回放）。
+type MatchRankedUnderdogBattleRecord struct {
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	SeasonId              uint32                 `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
+	BattleId              uint64                 `protobuf:"varint,2,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
+	WinnerPlayerId        uint64                 `protobuf:"varint,3,opt,name=winner_player_id,json=winnerPlayerId,proto3" json:"winner_player_id,omitempty"`
+	WinnerPlayerName      string                 `protobuf:"bytes,4,opt,name=winner_player_name,json=winnerPlayerName,proto3" json:"winner_player_name,omitempty"`
+	WinnerRatingCenti     int64                  `protobuf:"varint,5,opt,name=winner_rating_centi,json=winnerRatingCenti,proto3" json:"winner_rating_centi,omitempty"`
+	TeamSize              uint32                 `protobuf:"varint,6,opt,name=team_size,json=teamSize,proto3" json:"team_size,omitempty"`
+	TotalRounds           uint32                 `protobuf:"varint,7,opt,name=total_rounds,json=totalRounds,proto3" json:"total_rounds,omitempty"`
+	EntryPowerScore       uint32                 `protobuf:"varint,8,opt,name=entry_power_score,json=entryPowerScore,proto3" json:"entry_power_score,omitempty"`
+	OpponentAvgPowerScore uint32                 `protobuf:"varint,9,opt,name=opponent_avg_power_score,json=opponentAvgPowerScore,proto3" json:"opponent_avg_power_score,omitempty"`
+	UnderdogDeficitPct    uint32                 `protobuf:"varint,10,opt,name=underdog_deficit_pct,json=underdogDeficitPct,proto3" json:"underdog_deficit_pct,omitempty"`
+	FormationId           uint32                 `protobuf:"varint,11,opt,name=formation_id,json=formationId,proto3" json:"formation_id,omitempty"`
+	SeasonSealId          uint32                 `protobuf:"varint,12,opt,name=season_seal_id,json=seasonSealId,proto3" json:"season_seal_id,omitempty"`
+	StarterPetTableId     uint32                 `protobuf:"varint,13,opt,name=starter_pet_table_id,json=starterPetTableId,proto3" json:"starter_pet_table_id,omitempty"`
+	CoreSkillIds          string                 `protobuf:"bytes,14,opt,name=core_skill_ids,json=coreSkillIds,proto3" json:"core_skill_ids,omitempty"`
+	AchievedMs            uint64                 `protobuf:"varint,15,opt,name=achieved_ms,json=achievedMs,proto3" json:"achieved_ms,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *MatchRankedUnderdogBattleRecord) Reset() {
+	*x = MatchRankedUnderdogBattleRecord{}
+	mi := &file_proto_match_match_authority_proto_msgTypes[60]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MatchRankedUnderdogBattleRecord) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MatchRankedUnderdogBattleRecord) ProtoMessage() {}
+
+func (x *MatchRankedUnderdogBattleRecord) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_authority_proto_msgTypes[60]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MatchRankedUnderdogBattleRecord.ProtoReflect.Descriptor instead.
+func (*MatchRankedUnderdogBattleRecord) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{60}
+}
+
+func (x *MatchRankedUnderdogBattleRecord) GetSeasonId() uint32 {
+	if x != nil {
+		return x.SeasonId
+	}
+	return 0
+}
+
+func (x *MatchRankedUnderdogBattleRecord) GetBattleId() uint64 {
+	if x != nil {
+		return x.BattleId
+	}
+	return 0
+}
+
+func (x *MatchRankedUnderdogBattleRecord) GetWinnerPlayerId() uint64 {
+	if x != nil {
+		return x.WinnerPlayerId
+	}
+	return 0
+}
+
+func (x *MatchRankedUnderdogBattleRecord) GetWinnerPlayerName() string {
+	if x != nil {
+		return x.WinnerPlayerName
+	}
+	return ""
+}
+
+func (x *MatchRankedUnderdogBattleRecord) GetWinnerRatingCenti() int64 {
+	if x != nil {
+		return x.WinnerRatingCenti
+	}
+	return 0
+}
+
+func (x *MatchRankedUnderdogBattleRecord) GetTeamSize() uint32 {
+	if x != nil {
+		return x.TeamSize
+	}
+	return 0
+}
+
+func (x *MatchRankedUnderdogBattleRecord) GetTotalRounds() uint32 {
+	if x != nil {
+		return x.TotalRounds
+	}
+	return 0
+}
+
+func (x *MatchRankedUnderdogBattleRecord) GetEntryPowerScore() uint32 {
+	if x != nil {
+		return x.EntryPowerScore
+	}
+	return 0
+}
+
+func (x *MatchRankedUnderdogBattleRecord) GetOpponentAvgPowerScore() uint32 {
+	if x != nil {
+		return x.OpponentAvgPowerScore
+	}
+	return 0
+}
+
+func (x *MatchRankedUnderdogBattleRecord) GetUnderdogDeficitPct() uint32 {
+	if x != nil {
+		return x.UnderdogDeficitPct
+	}
+	return 0
+}
+
+func (x *MatchRankedUnderdogBattleRecord) GetFormationId() uint32 {
+	if x != nil {
+		return x.FormationId
+	}
+	return 0
+}
+
+func (x *MatchRankedUnderdogBattleRecord) GetSeasonSealId() uint32 {
+	if x != nil {
+		return x.SeasonSealId
+	}
+	return 0
+}
+
+func (x *MatchRankedUnderdogBattleRecord) GetStarterPetTableId() uint32 {
+	if x != nil {
+		return x.StarterPetTableId
+	}
+	return 0
+}
+
+func (x *MatchRankedUnderdogBattleRecord) GetCoreSkillIds() string {
+	if x != nil {
+		return x.CoreSkillIds
+	}
+	return ""
+}
+
+func (x *MatchRankedUnderdogBattleRecord) GetAchievedMs() uint64 {
+	if x != nil {
+		return x.AchievedMs
+	}
+	return 0
+}
+
+// 小游戏分享直达 V1：通用战报回放分享帖权威存储（覆盖论剑反杀、1V1切磋、生死状及常规试炼，每人最多 10 张 FIFO，14 天有效，钉住 ref_count）。
+type MatchSharedBattleReportRecord struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	ShareId            uint64                 `protobuf:"varint,1,opt,name=share_id,json=shareId,proto3" json:"share_id,omitempty"`
+	OwnerPlayerId      uint64                 `protobuf:"varint,2,opt,name=owner_player_id,json=ownerPlayerId,proto3" json:"owner_player_id,omitempty"`
+	BattleId           uint64                 `protobuf:"varint,3,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
+	MatchMode          uint32                 `protobuf:"varint,4,opt,name=match_mode,json=matchMode,proto3" json:"match_mode,omitempty"`
+	UnderdogDeficitPct uint32                 `protobuf:"varint,5,opt,name=underdog_deficit_pct,json=underdogDeficitPct,proto3" json:"underdog_deficit_pct,omitempty"`
+	TotalRounds        uint32                 `protobuf:"varint,6,opt,name=total_rounds,json=totalRounds,proto3" json:"total_rounds,omitempty"`
+	CreatedMs          uint64                 `protobuf:"varint,7,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`
+	ExpiresMs          uint64                 `protobuf:"varint,8,opt,name=expires_ms,json=expiresMs,proto3" json:"expires_ms,omitempty"`
+	CardView           []byte                 `protobuf:"bytes,9,opt,name=card_view,json=cardView,proto3" json:"card_view,omitempty"` // 确定性序列化 BattleShareCardView
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *MatchSharedBattleReportRecord) Reset() {
+	*x = MatchSharedBattleReportRecord{}
+	mi := &file_proto_match_match_authority_proto_msgTypes[61]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MatchSharedBattleReportRecord) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MatchSharedBattleReportRecord) ProtoMessage() {}
+
+func (x *MatchSharedBattleReportRecord) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_authority_proto_msgTypes[61]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MatchSharedBattleReportRecord.ProtoReflect.Descriptor instead.
+func (*MatchSharedBattleReportRecord) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{61}
+}
+
+func (x *MatchSharedBattleReportRecord) GetShareId() uint64 {
+	if x != nil {
+		return x.ShareId
+	}
+	return 0
+}
+
+func (x *MatchSharedBattleReportRecord) GetOwnerPlayerId() uint64 {
+	if x != nil {
+		return x.OwnerPlayerId
+	}
+	return 0
+}
+
+func (x *MatchSharedBattleReportRecord) GetBattleId() uint64 {
+	if x != nil {
+		return x.BattleId
+	}
+	return 0
+}
+
+func (x *MatchSharedBattleReportRecord) GetMatchMode() uint32 {
+	if x != nil {
+		return x.MatchMode
+	}
+	return 0
+}
+
+func (x *MatchSharedBattleReportRecord) GetUnderdogDeficitPct() uint32 {
+	if x != nil {
+		return x.UnderdogDeficitPct
+	}
+	return 0
+}
+
+func (x *MatchSharedBattleReportRecord) GetTotalRounds() uint32 {
+	if x != nil {
+		return x.TotalRounds
+	}
+	return 0
+}
+
+func (x *MatchSharedBattleReportRecord) GetCreatedMs() uint64 {
+	if x != nil {
+		return x.CreatedMs
+	}
+	return 0
+}
+
+func (x *MatchSharedBattleReportRecord) GetExpiresMs() uint64 {
+	if x != nil {
+		return x.ExpiresMs
+	}
+	return 0
+}
+
+func (x *MatchSharedBattleReportRecord) GetCardView() []byte {
+	if x != nil {
+		return x.CardView
+	}
+	return nil
+}
+
 var File_proto_match_match_authority_proto protoreflect.FileDescriptor
 
 const file_proto_match_match_authority_proto_rawDesc = "" +
@@ -7152,7 +7576,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x06ticket\x18\x02 \x01(\tR\x06ticket\x12\x1d\n" +
 	"\n" +
 	"team_index\x18\x03 \x01(\rR\tteamIndex\x12\x18\n" +
-	"\acaptain\x18\x04 \x01(\bR\acaptain\"\x88\v\n" +
+	"\acaptain\x18\x04 \x01(\bR\acaptain\"\xba\v\n" +
 	"\x14MatchFormationRecord\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12!\n" +
 	"\foperation_id\x18\x02 \x01(\tR\voperationId\x12\x14\n" +
@@ -7187,7 +7611,8 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x0fis_wuxing_tower\x18\x1c \x01(\bR\risWuxingTower\x120\n" +
 	"\x14jianghu_duel_context\x18\x1d \x01(\fR\x12jianghuDuelContext\x12$\n" +
 	"\x0etrial_vow_mask\x18\x1e \x01(\rR\ftrialVowMask\x126\n" +
-	"\x17tactical_puzzle_context\x18\x1f \x01(\fR\x15tacticalPuzzleContext:8\x8a\x92\xf4\x01\x0fmatch_formation\x92\x92\xf4\x01\tbattle_idڒ\xf4\x01\x11state,retry_at_ms\"P\n" +
+	"\x17tactical_puzzle_context\x18\x1f \x01(\fR\x15tacticalPuzzleContext\x120\n" +
+	"\x14trial_restraint_tier\x18  \x01(\rR\x12trialRestraintTier:8\x8a\x92\xf4\x01\x0fmatch_formation\x92\x92\xf4\x01\tbattle_idڒ\xf4\x01\x11state,retry_at_ms\"P\n" +
 	"\x15MatchPreparedEndpoint\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x1a\n" +
 	"\bendpoint\x18\x02 \x01(\tR\bendpoint\"\xec\x01\n" +
@@ -7777,7 +8202,57 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x05liked\x18\x06 \x01(\bR\x05liked\x12(\n" +
 	"\x10first_cleared_ms\x18\a \x01(\x04R\x0efirstClearedMs\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\b \x01(\x04R\tupdatedMs:c\x8a\x92\xf4\x01\x1bmatch_tactical_puzzle_clear\x92\x92\xf4\x01\x13puzzle_id,player_idڒ\xf4\x01&player_id,cleared,updated_ms,puzzle_id*\xcc\x03\n" +
+	"updated_ms\x18\b \x01(\x04R\tupdatedMs:c\x8a\x92\xf4\x01\x1bmatch_tactical_puzzle_clear\x92\x92\xf4\x01\x13puzzle_id,player_idڒ\xf4\x01&player_id,cleared,updated_ms,puzzle_id\"\xb0\x05\n" +
+	" MatchTrialUnderdogSolutionRecord\x12(\n" +
+	"\x10journal_entry_id\x18\x01 \x01(\rR\x0ejournalEntryId\x12\x1b\n" +
+	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x1f\n" +
+	"\vplayer_name\x18\x03 \x01(\tR\n" +
+	"playerName\x12\x1b\n" +
+	"\tbattle_id\x18\x04 \x01(\x04R\bbattleId\x12*\n" +
+	"\x11entry_power_score\x18\x05 \x01(\rR\x0fentryPowerScore\x12%\n" +
+	"\x0erestraint_tier\x18\x06 \x01(\rR\rrestraintTier\x12\x19\n" +
+	"\bvow_mask\x18\a \x01(\rR\avowMask\x12!\n" +
+	"\ftotal_rounds\x18\b \x01(\rR\vtotalRounds\x12!\n" +
+	"\fformation_id\x18\t \x01(\rR\vformationId\x12$\n" +
+	"\x0ecore_skill_ids\x18\n" +
+	" \x01(\tR\fcoreSkillIds\x12.\n" +
+	"\x13artifact_effect_ids\x18\v \x01(\tR\x11artifactEffectIds\x12$\n" +
+	"\x0eseason_seal_id\x18\f \x01(\rR\fseasonSealId\x12 \n" +
+	"\fpet_table_id\x18\r \x01(\rR\n" +
+	"petTableId\x12\x1f\n" +
+	"\vachieved_ms\x18\x0e \x01(\x04R\n" +
+	"achievedMs:\x93\x01\x8a\x92\xf4\x01\x1dmatch_trial_underdog_solution\x92\x92\xf4\x01\x1ajournal_entry_id,player_idڒ\xf4\x01Mjournal_entry_id,entry_power_score,total_rounds,player_id;battle_id;player_id\"\x89\x06\n" +
+	"\x1fMatchRankedUnderdogBattleRecord\x12\x1b\n" +
+	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1b\n" +
+	"\tbattle_id\x18\x02 \x01(\x04R\bbattleId\x12(\n" +
+	"\x10winner_player_id\x18\x03 \x01(\x04R\x0ewinnerPlayerId\x12,\n" +
+	"\x12winner_player_name\x18\x04 \x01(\tR\x10winnerPlayerName\x12.\n" +
+	"\x13winner_rating_centi\x18\x05 \x01(\x03R\x11winnerRatingCenti\x12\x1b\n" +
+	"\tteam_size\x18\x06 \x01(\rR\bteamSize\x12!\n" +
+	"\ftotal_rounds\x18\a \x01(\rR\vtotalRounds\x12*\n" +
+	"\x11entry_power_score\x18\b \x01(\rR\x0fentryPowerScore\x127\n" +
+	"\x18opponent_avg_power_score\x18\t \x01(\rR\x15opponentAvgPowerScore\x120\n" +
+	"\x14underdog_deficit_pct\x18\n" +
+	" \x01(\rR\x12underdogDeficitPct\x12!\n" +
+	"\fformation_id\x18\v \x01(\rR\vformationId\x12$\n" +
+	"\x0eseason_seal_id\x18\f \x01(\rR\fseasonSealId\x12/\n" +
+	"\x14starter_pet_table_id\x18\r \x01(\rR\x11starterPetTableId\x12$\n" +
+	"\x0ecore_skill_ids\x18\x0e \x01(\tR\fcoreSkillIds\x12\x1f\n" +
+	"\vachieved_ms\x18\x0f \x01(\x04R\n" +
+	"achievedMs:\x8b\x01\x8a\x92\xf4\x01\x1cmatch_ranked_underdog_battle\x92\x92\xf4\x01\x13season_id,battle_idڒ\xf4\x01Mseason_id,underdog_deficit_pct,winner_rating_centi,battle_id;winner_player_id\"\xae\x03\n" +
+	"\x1dMatchSharedBattleReportRecord\x12\x19\n" +
+	"\bshare_id\x18\x01 \x01(\x04R\ashareId\x12&\n" +
+	"\x0fowner_player_id\x18\x02 \x01(\x04R\rownerPlayerId\x12\x1b\n" +
+	"\tbattle_id\x18\x03 \x01(\x04R\bbattleId\x12\x1d\n" +
+	"\n" +
+	"match_mode\x18\x04 \x01(\rR\tmatchMode\x120\n" +
+	"\x14underdog_deficit_pct\x18\x05 \x01(\rR\x12underdogDeficitPct\x12!\n" +
+	"\ftotal_rounds\x18\x06 \x01(\rR\vtotalRounds\x12\x1d\n" +
+	"\n" +
+	"created_ms\x18\a \x01(\x04R\tcreatedMs\x12\x1d\n" +
+	"\n" +
+	"expires_ms\x18\b \x01(\x04R\texpiresMs\x12\x1b\n" +
+	"\tcard_view\x18\t \x01(\fR\bcardView:^\x8a\x92\xf4\x01\x1amatch_shared_battle_report\x92\x92\xf4\x01\bshare_idڒ\xf4\x01-owner_player_id,created_ms,share_id;battle_id*\xcc\x03\n" +
 	"\x1fMatchBattleCompletionSourceKind\x12.\n" +
 	"*MATCH_BATTLE_COMPLETION_SOURCE_UNSPECIFIED\x10\x00\x12(\n" +
 	"$MATCH_BATTLE_COMPLETION_SOURCE_KAFKA\x10\x01\x12-\n" +
@@ -7801,7 +8276,7 @@ func file_proto_match_match_authority_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_match_match_authority_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_proto_match_match_authority_proto_msgTypes = make([]protoimpl.MessageInfo, 59)
+var file_proto_match_match_authority_proto_msgTypes = make([]protoimpl.MessageInfo, 62)
 var file_proto_match_match_authority_proto_goTypes = []any{
 	(MatchBattleCompletionSourceKind)(0),       // 0: match.MatchBattleCompletionSourceKind
 	(*MatchNetworkProfile)(nil),                // 1: match.MatchNetworkProfile
@@ -7863,22 +8338,25 @@ var file_proto_match_match_authority_proto_goTypes = []any{
 	(*MatchTrialChallengeCardRecord)(nil),      // 57: match.MatchTrialChallengeCardRecord
 	(*MatchTacticalPuzzleRecord)(nil),          // 58: match.MatchTacticalPuzzleRecord
 	(*MatchTacticalPuzzleClearRecord)(nil),     // 59: match.MatchTacticalPuzzleClearRecord
-	(*NetworkProbeReceipt)(nil),                // 60: match.NetworkProbeReceipt
-	(BattleOutcomeDecision)(0),                 // 61: match.BattleOutcomeDecision
-	(StrandedFormationMode)(0),                 // 62: match.StrandedFormationMode
-	(StrandedFormationClass)(0),                // 63: match.StrandedFormationClass
+	(*MatchTrialUnderdogSolutionRecord)(nil),   // 60: match.MatchTrialUnderdogSolutionRecord
+	(*MatchRankedUnderdogBattleRecord)(nil),    // 61: match.MatchRankedUnderdogBattleRecord
+	(*MatchSharedBattleReportRecord)(nil),      // 62: match.MatchSharedBattleReportRecord
+	(*NetworkProbeReceipt)(nil),                // 63: match.NetworkProbeReceipt
+	(BattleOutcomeDecision)(0),                 // 64: match.BattleOutcomeDecision
+	(StrandedFormationMode)(0),                 // 65: match.StrandedFormationMode
+	(StrandedFormationClass)(0),                // 66: match.StrandedFormationClass
 }
 var file_proto_match_match_authority_proto_depIdxs = []int32{
-	60, // 0: match.MatchNetworkProfile.receipts:type_name -> match.NetworkProbeReceipt
+	63, // 0: match.MatchNetworkProfile.receipts:type_name -> match.NetworkProbeReceipt
 	2,  // 1: match.MatchDirectIntentRecord.spectator_exits:type_name -> match.MatchSpectatorRecord
 	14, // 2: match.MatchDirectStartOriginal.formation:type_name -> match.MatchFormationRecord
 	6,  // 3: match.MatchDirectStartOriginal.tickets:type_name -> match.MatchAuthorityTicketRecord
 	13, // 4: match.MatchFormationRecord.members:type_name -> match.MatchFormationMember
 	15, // 5: match.MatchFormationRecord.prepared:type_name -> match.MatchPreparedEndpoint
-	61, // 6: match.MatchBattleCompletionRecord.decision:type_name -> match.BattleOutcomeDecision
+	64, // 6: match.MatchBattleCompletionRecord.decision:type_name -> match.BattleOutcomeDecision
 	0,  // 7: match.MatchBattleCompletionRecord.source_kind:type_name -> match.MatchBattleCompletionSourceKind
-	62, // 8: match.MatchManualResolutionRecord.action:type_name -> match.StrandedFormationMode
-	63, // 9: match.MatchManualResolutionRecord.formation_class:type_name -> match.StrandedFormationClass
+	65, // 8: match.MatchManualResolutionRecord.action:type_name -> match.StrandedFormationMode
+	66, // 9: match.MatchManualResolutionRecord.formation_class:type_name -> match.StrandedFormationClass
 	6,  // 10: match.MatchManualResolutionRecord.tickets_before:type_name -> match.MatchAuthorityTicketRecord
 	38, // 11: match.MatchRankedFeaturedBuildList.builds:type_name -> match.MatchRankedFeaturedBuildRecord
 	42, // 12: match.MatchTournamentChampionMembersBlob.members:type_name -> match.MatchTournamentMemberRecord
@@ -7902,7 +8380,7 @@ func file_proto_match_match_authority_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_match_match_authority_proto_rawDesc), len(file_proto_match_match_authority_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   59,
+			NumMessages:   62,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

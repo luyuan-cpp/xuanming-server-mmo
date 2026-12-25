@@ -19,6 +19,7 @@ import (
 	paymentpb "proto/payment"
 	"shared/authoritysql"
 	"shared/drainproof"
+	"shared/gaugefresh"
 )
 
 // Run 跑后台任务直到 ctx 取消:到点查单与关单、推进商城(付款与修订)、执行商城的退款待办、渠道收尾、补拉渠道历史。
@@ -40,6 +41,8 @@ func (s *Service) Run(ctx context.Context, relay *drainproof.Session) {
 			tick(ctx)
 		}
 	}
+	mallPendingReading.Expect(10 * oldestPendingInterval)
+	finalizePendingReading.Expect(10 * oldestPendingInterval)
 	wg.Add(6)
 	go loop(s.opts.Interval, nil, func(c context.Context) { s.sweepIntents(c, relay) })
 	go loop(s.opts.Interval, s.kick, func(c context.Context) { s.pushMall(c, relay) })
@@ -53,18 +56,26 @@ func (s *Service) Run(ctx context.Context, relay *drainproof.Session) {
 // oldestPendingInterval 是两个「最老未完成」指标的采样间隔。
 const oldestPendingInterval = 30 * time.Second
 
-// observeOldestPending 更新两个「最老未完成」指标,各用各的期限;读不到就保留上一次的值,只打日志。
+// 两个「最老未完成」指标的新鲜度。读不到时指标停在旧值(刚起来是 0)上,PaymentMallSyncStalled、PaymentFinalizeStalled 不会响,
+// 由 GaugeReadingStale 报(docs/design/alert-reading-freshness.md)。
+const (
+	mallPendingReading     gaugefresh.Reading = "payment.mall_oldest_pending"
+	finalizePendingReading gaugefresh.Reading = "payment.finalize_oldest_pending"
+)
+
+// observeOldestPending 更新两个「最老未完成」指标,各用各的期限;读不到就保留上一次的值、不记刷新时刻,打日志。
 //
 // 单独一个循环,不放进推进循环:2026-12-22 之前它和到点扫描共用一个 2 秒期限,又要把未完成的行全读一遍,商城故障久了积压几十万笔,
 // 光算指标就用完期限,到点扫描跟着超时返回,一笔都推不动,积压再也消不下去。
 func (s *Service) observeOldestPending(ctx context.Context) {
 	for _, pending := range []struct {
-		what   string
-		oldest func(context.Context) (uint64, error)
-		gauge  prometheus.Gauge
+		what    string
+		oldest  func(context.Context) (uint64, error)
+		gauge   prometheus.Gauge
+		reading gaugefresh.Reading
 	}{
-		{"the mall", s.store.OldestMallPendingMs, mallOldestPending},
-		{"channel finalization", s.store.OldestFinalizePendingMs, finalizeOldestPending},
+		{"the mall", s.store.OldestMallPendingMs, mallOldestPending, mallPendingReading},
+		{"channel finalization", s.store.OldestFinalizePendingMs, finalizeOldestPending, finalizePendingReading},
 	} {
 		read, cancel := context.WithTimeout(ctx, 10*time.Second)
 		created, err := pending.oldest(read)
@@ -78,6 +89,7 @@ func (s *Service) observeOldestPending(ctx context.Context) {
 			waited = float64(nowMs-created) / 1000
 		}
 		pending.gauge.Set(waited)
+		pending.reading.Refreshed()
 	}
 }
 
@@ -592,7 +604,7 @@ func (s *Service) finalizeOne(parent context.Context, txn *paymentpb.PaymentTxnR
 	observeCall(ch.Name(), "finalize", err)
 	if err != nil {
 		var call *channel.CallError
-		if errors.As(err, &call) && (call.Status == 400 || call.Status == 404 || call.Status == 410) {
+		if errors.As(err, &call) && call.RejectsPurchase() {
 			logx.WithContext(ctx).Errorf("[payment] Channel %s permanently rejected finalizing transaction ...%s (http %d); stopping retries", ch.Name(), tail(txn.TransactionId), call.Status)
 			return s.store.SaveFinalize(ctx, txn, lease, data.FinalizeFailed, 0, nowMs)
 		}

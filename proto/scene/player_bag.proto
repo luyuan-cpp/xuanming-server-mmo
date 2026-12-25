@@ -121,6 +121,9 @@ message BagItemInfo {
   uint64 crafter_player_id = 27;  // 宗师玩家 ID；非 0 = 有署名
   SealedSkillBookInfo sealed_skill_book = 28; // 3414 封卷道籍：封存的技能书展示数据（非封卷为空）
   uint32 crafter_title_id = 29;   // 署名时佩戴的名匠雅号 ID（0 = 没戴，1..6）；客户端按它与 crafter_name 拼「雅号·名字」
+  // 装备:true = 原本可交易、后来才绑定,能用太虚解封符解封;bound = true 而它是 false 的一出生就绑定,解不开。
+  // 它是 true 时升档手续费只收流通银两(升上去的档位解封后还在,不能用绑定银两付)。
+  bool bound_from_tradable = 30;
 }
 
 message BagSlotInfo {

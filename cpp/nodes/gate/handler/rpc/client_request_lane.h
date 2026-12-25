@@ -3,8 +3,8 @@
 // gate 路由 lane 的装配层(docs/design/client-request-ordering.md §4)。
 //
 // 职责:同一会话经路由服转发的 gRPC 类请求,按收包顺序单飞。上一条观察到完成之后才发下一条;
-// 完成有三个来源:成功回包 / gRPC 失败回调 / 本地截止到期。路由服节点摘除不再是单独的来源:node.cpp 先摘
-// MuduoGrpcChannelPtr,~Channel 把在途调用以 UNAVAILABLE 排进下一轮,走的就是失败回调。不同会话之间互不影响,
+// 完成有三个来源:成功回包 / gRPC 失败回调 / 本地截止到期。路由服节点摘除不是单独的来源:摘除时在途调用照常等结果
+// (NodeConnector::ReleaseGrpcChannel),仍落在这三个来源里。不同会话之间互不影响,
 // 路由服与业务服保持无状态、随机分配(client-rpc-router.md D29 不变)。
 //
 // 只在路由模式(GATE_CLIENT_RPC_ROUTER=1)、只对 PROTOCOL_GRPC 消息启用(O2):
@@ -63,8 +63,13 @@ uint64_t NextIncarnation();
 
 // 带请求 id 与原消息号的错误信封(与路由服的拒绝信封同形,客户端按 id 对上请求)。连接已释放就不发。
 // 路由 lane 与 scene 的 TCP(RPC0)回包路径共用(docs/design/muduo-rpc-channel.md §8.1)。
-// 只能在 gate 的 EventLoop 线程上调用(会话表是 thread_local)。
+// 只能在 gate 的 EventLoop 线程上调用(会话表是 thread_local)。tipId 先经 RejectionEnvelopeTip 再写进信封。
 void SendEnvelope(SessionInfo &session, uint64_t clientRequestId, uint32_t messageId, uint32_t tipId);
+
+// 错误信封实际带的 tip 码。信封一律表示「确定未执行」,不能带成功:客户端把 id 为 0 当成功
+// (mmorpg-client OutstandingCalls.cs),1000 也说不出拒绝原因。调用方误传 0 或 kSuccess(发出前钩子写错返回值之类的
+// 缺陷)时换成 kServiceUnavailable,其余原样。
+uint32_t RejectionEnvelopeTip(uint32_t tipId);
 
 // 按 session_id 找会话并核对会话代次:session_id 被新连接复用之后,旧会话迟到的完成不得落到新会话上(F47)。
 // 代次不符计入 [lane] 汇总里的 incarnation_mismatch —— 该计数同时包含路由 lane 与 TCP(RPC0)回包两条路径,
@@ -117,9 +122,8 @@ bool OnRouterReply(const SessionDetails &echoed, const ::google::protobuf::Messa
 
 // 失败桥:sent 是本次发出时的 SessionDetails。语义同 OnRouterReply;认领成功时回带请求 id 的 1003
 // (结果未知:下游可能已经执行,有副作用的请求靠业务侧栅栏与幂等兜底)。
-// 路由服节点摘除也走这里:node.cpp 先 remove<MuduoGrpcChannelPtr>(~Channel 把在途调用以 UNAVAILABLE 排进下一轮),
-// 再触发 OnNodeRemoveEvent、DestroyEntity;下一轮失败回调到达时被摘实体已销毁,放行下一条时 PickRouter
-// 要求实体挂着通道,不会再选中它。
+// 路由服节点摘除之后才到的完成也走这里或成功桥:那时被摘实体已销毁,放行下一条时 PickRouter 要求实体挂着通道,
+// 不会再选中它。
 bool OnRouterCallFailed(const SessionDetails &sent);
 
 // 主动过期扫描(GateRuntimeContext 上的 TimerTaskComp 驱动,回调不捕获对象)。顺带每 30s 打一行 [lane] 汇总。
@@ -143,7 +147,7 @@ struct LaneCounters
 	uint64_t admitted{0};
 	uint64_t sent{0};
 	uint64_t replied{0};
-	uint64_t failed{0}; // 含路由服节点摘除:~Channel 以 UNAVAILABLE 完成在途调用,走同一失败回调
+	uint64_t failed{0};
 	uint64_t expired{0};
 	uint64_t expiredInQueue{0};
 	uint64_t noRouter{0};

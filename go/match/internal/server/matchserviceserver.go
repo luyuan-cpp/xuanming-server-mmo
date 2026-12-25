@@ -316,3 +316,25 @@ func (s *MatchServiceServer) SendBattleSpectateChat(ctx context.Context, in *mat
 func (s *MatchServiceServer) PullBattleSpectateChat(ctx context.Context, in *matchpb.PullBattleSpectateChatRequest) (*matchpb.PullBattleSpectateChatResponse, error) {
 	return logic.NewSpectateChatLogic(ctx, s.svcCtx).PullBattleSpectateChat(in)
 }
+
+// ---- 以弱胜强 V1 & 小游戏分享直达 ----
+
+func (s *MatchServiceServer) ListTrialUnderdogSolutions(ctx context.Context, in *matchpb.ListTrialUnderdogSolutionsRequest) (*matchpb.ListTrialUnderdogSolutionsResponse, error) {
+	return logic.NewUnderdogAndShareLogic(ctx, s.svcCtx).ListTrialUnderdogSolutions(in)
+}
+
+func (s *MatchServiceServer) CreateBattleShareCard(ctx context.Context, in *matchpb.CreateBattleShareCardRequest) (*matchpb.CreateBattleShareCardResponse, error) {
+	return logic.NewUnderdogAndShareLogic(ctx, s.svcCtx).CreateBattleShareCard(in)
+}
+
+func (s *MatchServiceServer) GetBattleShareCard(ctx context.Context, in *matchpb.GetBattleShareCardRequest) (*matchpb.GetBattleShareCardResponse, error) {
+	return logic.NewUnderdogAndShareLogic(ctx, s.svcCtx).GetBattleShareCard(in)
+}
+
+func (s *MatchServiceServer) GetSharedBattleReplay(ctx context.Context, in *matchpb.GetSharedBattleReplayRequest) (*matchpb.GetSharedBattleReplayResponse, error) {
+	return logic.NewUnderdogAndShareLogic(ctx, s.svcCtx).GetSharedBattleReplay(in)
+}
+
+func (s *MatchServiceServer) GetOpenChallengeInvite(ctx context.Context, in *matchpb.GetOpenChallengeInviteRequest) (*matchpb.GetOpenChallengeInviteResponse, error) {
+	return logic.NewUnderdogAndShareLogic(ctx, s.svcCtx).GetOpenChallengeInvite(in)
+}

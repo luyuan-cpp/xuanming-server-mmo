@@ -751,7 +751,7 @@ func newResolveScriptedRepo(t *testing.T, fake *resolveScriptedMySQL) (*data.Gui
 
 // TestAssetChannelDisabledRefusesBeforeMinting:资产通道关闭(Loop 为 nil,裁决 D)时捐献 / 兑换
 // 在发号与建行之前就回 kGuildAssetPending,且不带订单视图。没有签名器就无法同步投递,
-// 建出来的行只会卡在 PENDING、占着玩家的今日次数。
+// 建出来的行只会卡在 PENDING、占着玩家的本周次数。
 func TestAssetChannelDisabledRefusesBeforeMinting(t *testing.T) {
 	repo, mr := newCacheOnlyRepo(t)
 	seedGuild(t, mr, data.GuildData{GuildID: 9, ZoneID: 2, Level: 10, Members: []data.MemberData{
@@ -854,7 +854,7 @@ func TestEconomyTipMapping(t *testing.T) {
 		wantResult string
 	}{
 		{"帮会等级不足(捐献与商店共用)", data.ErrGuildLevelTooLow, constants.ErrShopLevelTooLow, resultLevel},
-		{"今日次数用完", data.ErrDonateLimit, constants.ErrDonateLimit, resultLimit},
+		{"本周次数用完", data.ErrDonateLimit, constants.ErrDonateLimit, resultLimit},
 		{"限购已满", data.ErrShopLimit, constants.ErrShopLimit, resultLimit},
 		{"帮贡不足", data.ErrContributionInsufficient, constants.ErrContributionInsufficient, resultInsufficient},
 		{"已满级", data.ErrGuildMaxLevel, constants.ErrMaxLevel, resultLevel},

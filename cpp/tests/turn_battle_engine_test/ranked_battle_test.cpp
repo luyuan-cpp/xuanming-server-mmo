@@ -6,6 +6,7 @@
 #include <initializer_list>
 #include <map>
 #include <memory>
+#include <utility>
 
 #include "memory_battle_data_provider.h"
 #include "system/turn_battle_engine.h"
@@ -564,6 +565,7 @@ TEST(RankedBattleTest, SuddenDeathEscalationBoostsDamageAndReducesHealAndShieldF
     const auto s13 = engine.BuildStateSnapshot();
     EXPECT_EQ(s13.round_index(), 13u);
     EXPECT_EQ(s13.escalation_stacks(), 1u);
+    EXPECT_EQ(s13.escalation_step_pct(), 10u);
 
     engine.SubmitAction(101, healAct);
     engine.SubmitAction(201, Attack(101));
@@ -815,7 +817,7 @@ TEST(RankedBattleTest, TacticalPrepFormalRankedSwapSealAndPetPrivacyAndLockIn) {
     *p2->mutable_equipment_effects()->mutable_season_seal() = seal101;
     *p2->add_available_season_seals() = seal101;
     *p2->add_available_season_seals() = seal103;
-    *p2->add_pets() = makePet(6001, 201, 18, "绯耳灵", 3200, 280);
+    *p2->add_pets() = makePet(6001, 201, 18, "", 3200, 280);
 
     TurnBattleEngine engine(data);
     ASSERT_TRUE(engine.Initialize(req));
@@ -901,6 +903,19 @@ TEST(RankedBattleTest, TacticalPrepFormalRankedSwapSealAndPetPrivacyAndLockIn) {
     }
     EXPECT_TRUE(found101);
     EXPECT_TRUE(foundSwappedPet);
+
+    // 战报「看配装」跟着亮牌后的阵容走。修复前它停在入场快照:换上的印和灵宠与回放第一帧对不上。
+    std::vector<BattleActorBuildSummary> builds(2);
+    builds[0].set_player_id(101);
+    builds[1].set_player_id(201);
+    engine.RefreshReplayActorBuilds(builds);
+    EXPECT_EQ(builds[0].season_seal_id(), 103u);
+    EXPECT_EQ(builds[0].active_pet_table_id(), 12u);
+    EXPECT_EQ(builds[0].active_pet_name(), "苍嶂麟");
+    EXPECT_EQ(builds[0].active_pet_element(), turnbattle::wuxing::ElementOfPet(12));
+    EXPECT_EQ(builds[1].season_seal_id(), 101u);
+    EXPECT_EQ(builds[1].active_pet_table_id(), 18u);
+    EXPECT_TRUE(builds[1].active_pet_name().empty()) << "没起名的灵宠留空,客户端按种类显示";
 
     // 亮牌后第 1 回合正常接收指令并结算。
     EXPECT_EQ(engine.ValidateAction(101, Attack(201)), kSuccess);
@@ -1358,6 +1373,72 @@ TEST(RankedBattleTest, MidBattleSummonPetDisabledInFreePresetAndPreservedWhenStu
     EXPECT_EQ(engine.SummonPetRemaining(101), 1u);
 }
 
+// 带技能的新宠跟主人此刻的自动状态走。修复前只看开局快照:提交唤灵之后又开了自动,新宠停在等主人下令,
+// 之后每回合都要等到超时;离线托管的主人回来接手后唤出的新宠仍是自动,指挥不了。
+TEST(RankedBattleTest, MidBattleSummonedPetFollowsOwnerAutoSwitch) {
+    constexpr uint32_t kPetSkill = 9301;
+    for (const auto& [offlineHosted, ownerIsAuto] :
+         {std::pair{false, true}, std::pair{false, false}, std::pair{true, true}, std::pair{true, false}}) {
+        SCOPED_TRACE(::testing::Message() << "offlineHosted=" << offlineHosted << " ownerIsAuto=" << ownerIsAuto);
+        auto data = std::make_shared<MemoryBattleDataProvider>();
+        auto& dungeon = data->AddDungeon(5);
+        dungeon.set_id(5);
+        dungeon.set_round_limit(20);
+        dungeon.set_time_limit(720);
+        dungeon.set_max_team_size(5);
+        data->AddPet(12);
+        auto& skill = data->AddSkill(kPetSkill);
+        skill.set_battle_model(1);
+        skill.set_caster_mask(2);
+        skill.set_unlock_level(1);
+        skill.set_max_rank(10);
+
+        auto req = MakeRanked1v1Request(99504, 5);
+        req.set_match_mode(7);
+        req.mutable_ranked_context()->set_use_free_preset(false);
+        for (auto& player : *req.mutable_players()) player.clear_pets();
+        req.mutable_players(0)->set_offline_hosted(offlineHosted);
+        const auto fillPet = [](BattlePetSnapshot& pet, uint64_t petId) {
+            pet.set_pet_id(petId);
+            pet.set_owner_player_id(101);
+            pet.set_pet_table_id(12);
+            pet.set_level(30);
+            pet.set_max_health(4000);
+            pet.mutable_base_attributes()->set_health(4000);
+            pet.mutable_base_attributes()->set_speed(60);
+        };
+        fillPet(*req.mutable_players(0)->add_pets(), 7001);
+        auto& standby = *req.mutable_players(0)->add_standby_pets();
+        fillPet(standby, 7002);
+        (*standby.mutable_skill_ranks())[kPetSkill] = 1;
+
+        TurnBattleEngine engine(data);
+        ASSERT_TRUE(engine.Initialize(req));
+        ASSERT_TRUE(engine.FinalizePrepPhase());
+        engine.SubmitAction(101, Defend());
+        engine.SubmitAction(201, Defend());
+        engine.ResolveCurrentRound();
+
+        BattleAction summon;
+        summon.set_action_type(BATTLE_ACTION_SUMMON_PET);
+        summon.set_summon_pet_id(7002);
+        ASSERT_EQ(engine.ValidateAction(101, summon), kSuccess);
+        engine.SubmitAction(101, summon);
+        ASSERT_EQ(engine.SetActorAuto(101, ownerIsAuto), kSuccess);
+        engine.SubmitAction(201, Defend());
+        const auto round2 = engine.ResolveCurrentRound();
+
+        uint32_t summonedPets = 0;
+        for (const auto& actor : round2.state().actors()) {
+            if (actor.actor_type() != BATTLE_ACTOR_TYPE_PET || actor.pet_id() != 7002u) continue;
+            ++summonedPets;
+            EXPECT_EQ(ownerIsAuto, actor.is_auto());
+        }
+        EXPECT_EQ(1u, summonedPets);
+        EXPECT_EQ(ownerIsAuto, engine.SubmitAction(201, Defend())) << "主人自动时只等对手;手动时还要等主人和新宠";
+    }
+}
+
 TEST(GuildWarBattleTest, AiDefenderAutoActsAndRound12EscalationDrawsAtMaxRounds) {
     auto data = std::make_shared<MemoryBattleDataProvider>();
     auto& dungeon = data->AddDungeon(1);
@@ -1378,6 +1459,7 @@ TEST(GuildWarBattleTest, AiDefenderAutoActsAndRound12EscalationDrawsAtMaxRounds)
     gw->set_leyline_id(2);
     gw->set_attacker_guild_id(100);
     gw->set_defender_guild_id(200);
+    gw->set_frenzy_start_round(12);
 
     auto* p1 = req.add_players();
     p1->set_player_id(1001);
@@ -1415,7 +1497,7 @@ TEST(GuildWarBattleTest, AiDefenderAutoActsAndRound12EscalationDrawsAtMaxRounds)
     EXPECT_TRUE(engine.IsAiControlledPlayer(2001));
     EXPECT_FALSE(engine.IsAiControlledPlayer(1001));
     EXPECT_TRUE(engine.SelfItems(1001).empty());
-    EXPECT_EQ(engine.EscalationStartRound(), turnbattle::kGuildWarEscalationStartRound);
+    EXPECT_EQ(engine.EscalationStartRound(), 12u);
     EXPECT_NE(engine.ValidateAction(2001, Defend()), kSuccess);
     EXPECT_NE(engine.SetActorAuto(2001, false), kSuccess);
 
@@ -1432,11 +1514,18 @@ TEST(GuildWarBattleTest, AiDefenderAutoActsAndRound12EscalationDrawsAtMaxRounds)
             EXPECT_EQ(engine.EscalationStacks(), 3u);
             EXPECT_EQ(engine.EscalationDamagePct(), 145u);
             EXPECT_EQ(engine.EscalationSupportPct(), 55u);
+            EXPECT_EQ(engine.BuildStateSnapshot().escalation_step_pct(), 15u);
         }
         EXPECT_TRUE(engine.SubmitAction(1001, Defend()));
         engine.ResolveCurrentRound();
     }
     EXPECT_EQ(engine.Outcome(), BATTLE_OUTCOME_DRAW);
+
+    // 起算回合只认开战时冻结的配表值，0 = 本局不启用。
+    gw->clear_frenzy_start_round();
+    TurnBattleEngine withoutFrenzy(data);
+    ASSERT_TRUE(withoutFrenzy.Initialize(req));
+    EXPECT_EQ(withoutFrenzy.EscalationStartRound(), 0u);
 }
 
 TEST(GuildWarBattleTest, RejectsMissingGuildWarActivityContext) {

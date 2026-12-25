@@ -51,14 +51,12 @@ var adminTokenEnvPattern = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
 
 // 后台循环参数的合法区间。
 const (
-	minGaugeIntervalSeconds  = 5
-	maxGaugeIntervalSeconds  = 3600
-	minNotifyResendSeconds   = 5
-	maxNotifyResendSeconds   = 600
-	minReconcileIntervalMins = 5
-	maxReconcileIntervalMins = 7 * 24 * 60
-	minReconcileWindowHours  = 1
-	maxReconcileWindowHours  = 7 * 24
+	minGaugeIntervalSeconds = 5
+	// 上限 10 分钟:读这些 gauge 的规则按「持续几分钟」判,刷新得更慢就判不出来;当选后的第一次刷新也要赶在
+	// GaugeReadingStale 的 15 分钟之内,否则每次发版都误报。
+	maxGaugeIntervalSeconds = 600
+	minNotifyResendSeconds  = 5
+	maxNotifyResendSeconds  = 600
 	// 终态载荷保留天数的合法区间(0 = 不置空,单独判)。
 	minTerminalPayloadRetentionDays = 1
 	maxTerminalPayloadRetentionDays = 3650
@@ -91,7 +89,7 @@ type Config struct {
 	// Schema:建表策略,见 SchemaConf.AutoMigrate。整段可缺失。
 	Schema SchemaConf `json:",optional"`
 
-	// ControlRedis:控制集群(shared/clusterredis),只放维护选主锁 player_inbox:maintenance:leader(补发提醒 / gauge / 对账只在领导者上跑)。
+	// ControlRedis:控制集群(shared/clusterredis),只放维护选主锁 player_inbox:maintenance:leader(补发提醒 / 赠礼退款与撤回 / gauge 只在领导者上跑)。
 	// 单键、不带 tag。没写 PlayerRedis.Addrs 时玩家键也在这一实例上,所以 Validate 拒绝空 Addrs。
 	ControlRedis clusterredis.Config `json:",optional"`
 
@@ -103,14 +101,14 @@ type Config struct {
 	// PlayerRedis:玩家域 Redis(docs/design/redis-player-store-cluster.md §5.7、§5.8),只读两类东西:
 	//   - player:{id}:owner_epoch:仅STALE分类诊断，不是消费授权上界；
 	//   - player:{id}:location:在线提醒定位玩家所在 scene 节点。
-	// 指错实例的表现是 R 永远是 0(所有 Fetch 判 EPOCH_AHEAD)、提醒永远发不出。
+	// 指错实例的表现是读到的 owner_epoch 永远是 0(迟到的旧归属请求全被误报成 fence_regressed)、提醒永远发不出。
 	// 读取走 EffectivePlayerRedis():没写 Addrs 时指向 ControlRedis 那一个实例,开发环境不用改。
 	PlayerRedis playerredis.Config `json:",optional"`
 
 	// Kafka:在线提醒写 scene-cmd_g<N>(kafkacmd 寻址)。只是提醒,丢了由落地拉取与在线兜底补上。
 	Kafka KafkaConf `json:"Kafka"`
 
-	// DataServiceRpc:玩家存在校验(GetPlayerHomeZone)、对账读已落盘账本(GetPlayerInboxLedger)、
+	// DataServiceRpc:玩家存在校验(GetPlayerHomeZone)、运维 ReconcilePlayer 与强制作废读已落盘账本(GetPlayerInboxLedger)、
 	// 运维 GetItemGainBlocks 读已落盘物品获取封禁表(GetPlayerItemGainBlock)。
 	// 写 Key: dataservice.rpc 不违反 D-13(data_service 按 zone 部署,先例 go/trade/etc/trade.yaml)。
 	DataServiceRpc zrpc.RpcClientConf `json:"DataServiceRpc"`
@@ -145,23 +143,16 @@ type PlayerInboxConf struct {
 	EnqueueTypes []string `json:",optional"`
 
 	// 原来的 TerminalRetentionDays、SweepIntervalSeconds 两项已删除(2026-11-12,数据覆写审计 r2-doc#2):终态行是永久收据,
-	// 不删(设计 §9.1)。旧配置里还写着这两个键也能启动,go-zero 把它们当未知键忽略。
+	// 不删(设计 §9.1)。ReconcileIntervalMinutes、ReconcileWindowHours 两项 2026-12-24 随定时对账删除(设计 §9.3)。
+	// 旧配置里还写着这几个键也能启动,go-zero 把它们当未知键忽略。
 	// NotifyResendIntervalSeconds:提醒补发循环的间隔(设计 §6.3:30 秒一轮)。
 	NotifyResendIntervalSeconds int `json:",default=30"`
 	// GaugeIntervalSeconds:扫描型 gauge 的刷新间隔(设计 §9.4,只由领导者产出)。
 	GaugeIntervalSeconds int `json:",default=60"`
-	// ReconcileIntervalMinutes:对账作业间隔(设计 §9.3:每小时一轮)。0 = 不跑。
-	// 当选领导者后第一轮只等 1–5 分钟(随机),之后按本间隔跑。
-	ReconcileIntervalMinutes int `json:",default=60"`
-	// ReconcileWindowHours:对账只看最近这么多小时内由消费方终结的行(设计 §9.3:24 小时)。
-	// 必须覆盖至少两轮间隔(ReconcileWindowHours×60 ≥ 2×ReconcileIntervalMinutes),见 Validate。
-	// 轮次持续被截断时,每片至多隔 16 轮才读完一次(inbox.reconcileFullCycleRounds,评审 R1):窗口不足 16 个间隔时
-	// 有的分片可能整个窗口都轮不到(此时每轮截断都打 ERROR)。默认 24 小时 / 60 分钟 = 24 轮。
-	ReconcileWindowHours int `json:",default=24"`
 	// TerminalPayloadRetentionDays:终态条目(APPLIED / REJECTED / VOIDED)终结满这么多天后把载荷置空,0 = 不置空
 	// (2026-12-09,docs/design/player-data-capacity-and-slimming-audit.md「收件箱终态载荷」)。行、唯一收据、content_sha256、原归属永久保留(设计 §9.1,IB-2 / IB-9),
 	// 重投与 Battle 收据查询只核内容摘要。14 天盖住客服受理窗口,更早的掉落明细查 transaction_log。
-	// 按分片分给每个副本跑(与对账同一份归属),每 10 分钟一轮。
+	// 按分片分给每个副本跑(internal/shardowner),每 10 分钟一轮。
 	TerminalPayloadRetentionDays int `json:",default=14"`
 }
 
@@ -378,7 +369,7 @@ func (c *Config) Validate() error {
 	}
 
 	if len(c.ControlRedis.Addrs) == 0 {
-		return errors.New("ControlRedis.Addrs must not be empty: the leader lock lives there, and without PlayerRedis.Addrs the fence upper bound read of player:{id}:owner_epoch " +
+		return errors.New("ControlRedis.Addrs must not be empty: the leader lock lives there, and without PlayerRedis.Addrs the STALE classification read of player:{id}:owner_epoch " +
 			"and the online notification read of player:{id}:location go there too (the same instance as C++ scene)")
 	}
 	if err := c.ControlRedis.ValidateSection(); err != nil {
@@ -401,7 +392,7 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("Kafka.WriteTimeoutMs must be positive, got %d", c.Kafka.WriteTimeoutMs)
 	}
 	if !HasRpcTarget(c.DataServiceRpc) {
-		return errors.New("DataServiceRpc must set one of Etcd.Key / Endpoints / Target: player existence checks and reconciliation both depend on data_service")
+		return errors.New("DataServiceRpc must set one of Etcd.Key / Endpoints / Target: player existence checks and persisted ledger reads both depend on data_service")
 	}
 
 	p := c.PlayerInbox
@@ -429,23 +420,6 @@ func (c *Config) Validate() error {
 	if p.GaugeIntervalSeconds < minGaugeIntervalSeconds || p.GaugeIntervalSeconds > maxGaugeIntervalSeconds {
 		return fmt.Errorf("PlayerInbox.GaugeIntervalSeconds (%d) must be within [%d, %d]",
 			p.GaugeIntervalSeconds, minGaugeIntervalSeconds, maxGaugeIntervalSeconds)
-	}
-	if p.ReconcileIntervalMinutes != 0 {
-		if p.ReconcileIntervalMinutes < minReconcileIntervalMins || p.ReconcileIntervalMinutes > maxReconcileIntervalMins {
-			return fmt.Errorf("PlayerInbox.ReconcileIntervalMinutes (%d) must be 0 (disabled) or within [%d, %d]",
-				p.ReconcileIntervalMinutes, minReconcileIntervalMins, maxReconcileIntervalMins)
-		}
-		if p.ReconcileWindowHours < minReconcileWindowHours || p.ReconcileWindowHours > maxReconcileWindowHours {
-			return fmt.Errorf("PlayerInbox.ReconcileWindowHours (%d) must be within [%d, %d]",
-				p.ReconcileWindowHours, minReconcileWindowHours, maxReconcileWindowHours)
-		}
-		if p.ReconcileWindowHours*60 < 2*p.ReconcileIntervalMinutes {
-			// 窗口短于一个间隔时,两轮之间终结的行可能一轮都没被核对就滑出窗口;要求两倍,
-			// 是给一轮失败 / 超时 / 易主留余量 —— 每一行至少有两次被核对的机会(评审 L4)。
-			return fmt.Errorf("PlayerInbox.ReconcileWindowHours (%d hours) must cover at least two reconcile intervals"+
-				" (%d×60 ≥ 2×%d minutes): otherwise one failed round or a leader change lets terminal rows slide out of the window without ever being checked",
-				p.ReconcileWindowHours, p.ReconcileWindowHours, p.ReconcileIntervalMinutes)
-		}
 	}
 	if d := p.TerminalPayloadRetentionDays; d != 0 && (d < minTerminalPayloadRetentionDays || d > maxTerminalPayloadRetentionDays) {
 		return fmt.Errorf("PlayerInbox.TerminalPayloadRetentionDays (%d) must be 0 (disabled) or within [%d, %d]",

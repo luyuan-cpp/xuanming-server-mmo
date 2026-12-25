@@ -1,10 +1,13 @@
 package assetop
 
 import (
+	"time"
+
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
 
 	assetpb "proto/common/asset"
+	"shared/gaugefresh"
 	"shared/looplive"
 )
 
@@ -59,6 +62,11 @@ type Metrics struct {
 	// (asset-channel-alerts.yaml 的 asset-channel.loop-liveness 组)按副本逐条判它停住多久:分片之后停住的副本名下的片没人扫,
 	// 而 assetop_owned_shards 之和仍是 64。
 	loopLive *looplive.Gauge
+
+	// auditReading 是日对账写的两组按类 gauge(pendingRows、pendingClassOldestAge)的新鲜度(2026-12-25):缺省一天才算一次,
+	// 而且只有当选的副本在算。没人当选、或每次都数不出来时它们没有序列或停在旧值上,读它们的告警(AssetOpOnlineRetryStuck、
+	// AssetOpAlertClassRows)从此不响,由 GaugeReadingStale 报(docs/design/alert-reading-freshness.md)。
+	auditReading gaugefresh.Reading
 }
 
 // NewMetrics 在 reg 上注册本包的全部指标。
@@ -203,6 +211,7 @@ func newMetrics(reg prometheus.Registerer, service string) *Metrics {
 				"The series exists only while the loop runs; a value that stops advancing means the loop is stuck.",
 			ConstLabels: labels,
 		}),
+		auditReading: gaugefresh.Reading(service + ".asset_op_audit"),
 	}
 }
 
@@ -433,6 +442,22 @@ func (m *Metrics) resetPendingClass() {
 	}
 	m.pendingRows.Reset()
 	m.pendingClassOldestAge.Reset()
+}
+
+// expectAudit 登记日对账最迟多久算出来一次,会跑日对账的每个副本都登记(没当选的也登记)。
+func (m *Metrics) expectAudit(maxAge time.Duration) {
+	if m == nil {
+		return
+	}
+	m.auditReading.Expect(maxAge)
+}
+
+// auditRefreshed 记下日对账刚算成功了一轮。
+func (m *Metrics) auditRefreshed() {
+	if m == nil {
+		return
+	}
+	m.auditReading.Refreshed()
 }
 
 func (m *Metrics) incAbandoned(stream assetpb.AssetOpStream) {

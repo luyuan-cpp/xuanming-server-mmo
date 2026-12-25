@@ -188,8 +188,13 @@ type PlayerBattleResult struct {
 	RetroHonorProgressAfter uint32 `protobuf:"varint,52,opt,name=retro_honor_progress_after,json=retroHonorProgressAfter,proto3" json:"retro_honor_progress_after,omitempty"`
 	RetroHonorMaxPoints     uint32 `protobuf:"varint,53,opt,name=retro_honor_max_points,json=retroHonorMaxPoints,proto3" json:"retro_honor_max_points,omitempty"`
 	RetroHonorNewlyUnlocked bool   `protobuf:"varint,54,opt,name=retro_honor_newly_unlocked,json=retroHonorNewlyUnlocked,proto3" json:"retro_honor_newly_unlocked,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	// 以弱胜强 V1：断线补弹与现场结算同口径保留束修档位与跨修为反杀标尺。
+	TrialRestraintTier    uint32 `protobuf:"varint,55,opt,name=trial_restraint_tier,json=trialRestraintTier,proto3" json:"trial_restraint_tier,omitempty"`
+	EntryPowerScore       uint32 `protobuf:"varint,56,opt,name=entry_power_score,json=entryPowerScore,proto3" json:"entry_power_score,omitempty"`
+	OpponentAvgPowerScore uint32 `protobuf:"varint,57,opt,name=opponent_avg_power_score,json=opponentAvgPowerScore,proto3" json:"opponent_avg_power_score,omitempty"`
+	UnderdogDeficitPct    uint32 `protobuf:"varint,58,opt,name=underdog_deficit_pct,json=underdogDeficitPct,proto3" json:"underdog_deficit_pct,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *PlayerBattleResult) Reset() {
@@ -586,6 +591,34 @@ func (x *PlayerBattleResult) GetRetroHonorNewlyUnlocked() bool {
 	return false
 }
 
+func (x *PlayerBattleResult) GetTrialRestraintTier() uint32 {
+	if x != nil {
+		return x.TrialRestraintTier
+	}
+	return 0
+}
+
+func (x *PlayerBattleResult) GetEntryPowerScore() uint32 {
+	if x != nil {
+		return x.EntryPowerScore
+	}
+	return 0
+}
+
+func (x *PlayerBattleResult) GetOpponentAvgPowerScore() uint32 {
+	if x != nil {
+		return x.OpponentAvgPowerScore
+	}
+	return 0
+}
+
+func (x *PlayerBattleResult) GetUnderdogDeficitPct() uint32 {
+	if x != nil {
+		return x.UnderdogDeficitPct
+	}
+	return 0
+}
+
 type PlayerBattleResultComp struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	LastResultSeq uint64                 `protobuf:"varint,1,opt,name=last_result_seq,json=lastResultSeq,proto3" json:"last_result_seq,omitempty"` // 发过的最大 result_seq,只增不减(淘汰旧条目不回退)
@@ -648,7 +681,7 @@ const file_proto_common_component_player_battle_result_comp_proto_rawDesc = "" +
 	"\x06amount\x18\x02 \x01(\x04R\x06amount\"R\n" +
 	"\x16PlayerBattleResultItem\x12\"\n" +
 	"\ritem_table_id\x18\x01 \x01(\rR\vitemTableId\x12\x14\n" +
-	"\x05count\x18\x02 \x01(\x04R\x05count\"\xe7\x13\n" +
+	"\x05count\x18\x02 \x01(\x04R\x05count\"\xb0\x15\n" +
 	"\x12PlayerBattleResult\x12\x1d\n" +
 	"\n" +
 	"result_seq\x18\x01 \x01(\x04R\tresultSeq\x12\x1b\n" +
@@ -708,7 +741,11 @@ const file_proto_common_component_player_battle_result_comp_proto_rawDesc = "" +
 	"\x18retro_honor_points_added\x183 \x01(\rR\x15retroHonorPointsAdded\x12;\n" +
 	"\x1aretro_honor_progress_after\x184 \x01(\rR\x17retroHonorProgressAfter\x123\n" +
 	"\x16retro_honor_max_points\x185 \x01(\rR\x13retroHonorMaxPoints\x12;\n" +
-	"\x1aretro_honor_newly_unlocked\x186 \x01(\bR\x17retroHonorNewlyUnlockedJ\x04\b,\x10-J\x04\b-\x10.R\x19battle_silver_weekly_usedR\x1dbattle_silver_weekly_soft_cap\"o\n" +
+	"\x1aretro_honor_newly_unlocked\x186 \x01(\bR\x17retroHonorNewlyUnlocked\x120\n" +
+	"\x14trial_restraint_tier\x187 \x01(\rR\x12trialRestraintTier\x12*\n" +
+	"\x11entry_power_score\x188 \x01(\rR\x0fentryPowerScore\x127\n" +
+	"\x18opponent_avg_power_score\x189 \x01(\rR\x15opponentAvgPowerScore\x120\n" +
+	"\x14underdog_deficit_pct\x18: \x01(\rR\x12underdogDeficitPctJ\x04\b,\x10-J\x04\b-\x10.R\x19battle_silver_weekly_usedR\x1dbattle_silver_weekly_soft_cap\"o\n" +
 	"\x16PlayerBattleResultComp\x12&\n" +
 	"\x0flast_result_seq\x18\x01 \x01(\x04R\rlastResultSeq\x12-\n" +
 	"\aentries\x18\x02 \x03(\v2\x13.PlayerBattleResultR\aentriesB\x18Z\x16proto/common/componentb\x06proto3"

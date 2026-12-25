@@ -56,7 +56,7 @@
    - 叠加公式：当 `roundIndex >= startRound` 时，`escalation_stacks = roundIndex - startRound + 1`：
      - 所有直接伤害与持续伤害（非资源自耗）额外乘 `1.0 + 0.10 * stacks`（每层 +10%）；普攻、旧技能、职业技能、配置化技能都算（2026-12-22 补齐：双方都没有配置化状态和装备效果时，旧技能与职业技能原来漏乘，见 [turn-based-battle-server.md](../design/turn-based-battle-server.md) §25）；
      - 所有治疗与新增有限容量护盾（非复活起始血）额外乘 `max(0.20, 1.0 - 0.10 * stacks)`（每层 -10%，最低保留 20%）。
-   - 状态透传：`BattleStateS2C` 追加 `round_limit = 21`、`escalation_stacks = 22`、`escalation_start_round = 23`，重连与观战逐帧确定性还原。
+   - 状态透传：`BattleStateS2C` 追加 `round_limit = 21`、`escalation_stacks = 22`、`escalation_start_round = 23`，重连与观战逐帧确定性还原。每层的百分点 2026-12-25 起也由服务端给（`escalation_step_pct = 53`）：帮战是 15，客户端按 10 自己算会显示错。
 
 ### 2.3 段位锚点校准、云章荣誉留存与 6 胜里程碑
 

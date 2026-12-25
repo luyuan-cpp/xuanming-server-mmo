@@ -26,6 +26,8 @@ import (
 const (
 	platformRecheckInterval = time.Second
 	platformRecheckBatch    = 16
+	// 一秒一拍、一批最长几秒:五分钟里一次都没认领成功,积压等了多久就算读不到了。
+	platformRecheckLagMaxAge = 5 * time.Minute
 	// 送检和撤回各用各的时限:共用一个的话,送检等满之后留给撤回落库的时间不到半秒,平台判了违规却撤不掉。
 	platformRecheckCheckTimeout   = 4 * time.Second
 	platformRecheckRetractTimeout = 3 * time.Second
@@ -45,6 +47,7 @@ func (sc *ServiceContext) StartPlatformRecheck(ctx context.Context) {
 	if sc.Authority == nil || sc.RootAdmission == nil || sc.platformChecker() == nil {
 		return
 	}
+	authority.PlatformRecheckLagReading.Expect(platformRecheckLagMaxAge)
 	safego.Go("chat.world_platform_recheck", func() {
 		ticker := time.NewTicker(platformRecheckInterval)
 		defer ticker.Stop()

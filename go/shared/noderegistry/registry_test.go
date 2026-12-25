@@ -179,6 +179,9 @@ func TestValidateValue(t *testing.T) {
 		{"endpoint missing", func(m map[string]any) { delete(m, "endpoint") }},
 		{"grpcEndpoint.port zero", func(m map[string]any) { m["grpcEndpoint"] = map[string]any{"ip": "127.0.0.1"} }},
 		{"grpcEndpoint missing", func(m map[string]any) { delete(m, "grpcEndpoint") }},
+		{"endpoint.ip is the listen-everywhere address", func(m map[string]any) { m["endpoint"] = map[string]any{"ip": "0.0.0.0", "port": 50700} }},
+		{"grpcEndpoint.ip is the listen-everywhere address", func(m map[string]any) { m["grpcEndpoint"] = map[string]any{"ip": "::", "port": 50700} }},
+		{"grpcEndpoint.ip missing", func(m map[string]any) { m["grpcEndpoint"] = map[string]any{"port": 50700} }},
 		{"protocolType missing", func(m map[string]any) { delete(m, "protocolType") }},
 		{"protocolType null", func(m map[string]any) { m["protocolType"] = nil }},
 		{"protocolType other name", func(m map[string]any) { m["protocolType"] = "PROTOCOL_TCP" }},
@@ -229,12 +232,48 @@ func TestSpecValidate(t *testing.T) {
 		{"lease ttl negative", func(s *Spec) { s.LeaseTTL = -1 }},
 		{"nil BuildValue", func(s *Spec) { s.BuildValue = nil }},
 		{"unknown policy", func(s *Spec) { s.OnReclaimFailed = ReclaimPolicy(2) }},
+		{"service key with slash", func(s *Spec) { s.ServiceKey = "chat.rpc/x" }},
+		{"service key inside the NodeInfo subtree", func(s *Spec) { s.ServiceKey = unitPrefix }},
 	}
 	for _, c := range cases {
 		s := unitSpec()
 		c.mutate(&s)
 		if err := s.validate(); !errors.Is(err, errInvalidSpec) {
 			t.Errorf("%s: want errInvalidSpec, got %v", c.name, err)
+		}
+	}
+}
+
+// 服务地址与双 key 同一笔写、同一个租约,地址取自 NodeInfo 的 grpcEndpoint。
+func TestRegistrationPutsCarryTheServiceAddress(t *testing.T) {
+	spec := unitSpec()
+	spec.ServiceKey = "chat.rpc"
+	r := newRegistration(nil, spec, unitUUID, releasetrack.Stable)
+	defer r.cancel()
+	puts := r.registrationPuts(7, string(mustJSON(t, goodInfo())), clientv3.LeaseID(0x42))
+	if len(puts) != 3 {
+		t.Fatalf("registrationPuts returned %d ops, want the two node keys and the address", len(puts))
+	}
+	if key, address := string(puts[2].KeyBytes()), string(puts[2].ValueBytes()); key != "chat.rpc/"+unitUUID || address != "127.0.0.1:50700" {
+		t.Fatalf("address key %q = %q, want chat.rpc/%s = 127.0.0.1:50700", key, address, unitUUID)
+	}
+}
+
+// 写进 NodeInfo 的地址:POD_IP 优先,其次 ListenOn 的具体地址;监听所有网卡时不能原样写出去。
+func TestAdvertisedHost(t *testing.T) {
+	t.Setenv("POD_IP", "10.1.2.3")
+	for _, listen := range []string{"0.0.0.0", "127.0.0.1"} {
+		if got := AdvertisedHost(listen); got != "10.1.2.3" {
+			t.Fatalf("AdvertisedHost(%q) = %q, want POD_IP", listen, got)
+		}
+	}
+	t.Setenv("POD_IP", "")
+	if got := AdvertisedHost("127.0.0.1"); got != "127.0.0.1" {
+		t.Fatalf("AdvertisedHost(127.0.0.1) = %q, want the listen host", got)
+	}
+	for _, listen := range []string{"", "0.0.0.0", "::"} {
+		if got := AdvertisedHost(listen); isUnspecifiedHost(got) {
+			t.Fatalf("AdvertisedHost(%q) = %q, no other machine can connect to it", listen, got)
 		}
 	}
 }

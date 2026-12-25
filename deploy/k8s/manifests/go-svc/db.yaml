@@ -118,7 +118,7 @@ spec:
               value: "PLACEHOLDER_SQL_WRITER_PHYSICAL_SHA256"
             - name: GOLANG_PROTOBUF_REGISTRATION_CONFLICT
               value: warn
-            # C++ 约定注册写进 NodeInfo 的对外 IP(go/db/player_store_wiring.go advertisedHost):ListenOn 是 0.0.0.0,其它 Pod 连不上它,必须写 Pod 自己的 IP。与 data-service.yaml 同一写法。
+            # C++ 约定注册写进 NodeInfo 的对外 IP(shared/noderegistry AdvertisedHost):ListenOn 是 0.0.0.0,其它 Pod 连不上它,必须写 Pod 自己的 IP。与 data-service.yaml 同一写法。
             - name: POD_IP
               valueFrom:
                 fieldRef:
@@ -162,9 +162,10 @@ spec:
             limits:
               cpu: 500m
               memory: 512Mi
-      # 停机预算:preStop 5s + 停止接新请求后等在途存盘返回(受 MethodTimeouts 12s 约束,常态毫秒级)。
-      # 超出 45s 的部分由 SIGKILL 截断,也不丢:scene 拿到的是结果未知,按 player_store 的版本判定重试。
-      terminationGracePeriodSeconds: 45
+      # 停机预算(go/db/db.go stopServing):preStop 5s + 注销 1s(etcd 不应答时最多 16s)+ 等在途存盘做完,最多 13s(MethodTimeouts 12s 加 1s)
+      # + 停审计发件箱转发,最多 20s。全撞上最坏是 54s,常态 7 秒左右。
+      # 超出 60s 的部分由 SIGKILL 截断,也不丢:scene 拿到的是结果未知,按 player_store 的版本判定重试。
+      terminationGracePeriodSeconds: 60
       volumes:
         - name: sql-writer-request
           secret: {secretName: PLACEHOLDER_SQL_WRITER_REQUEST_SECRET, defaultMode: 288}

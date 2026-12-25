@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/redis/go-redis/v9"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -125,8 +126,8 @@ func idempotencyKey(playerID uint64, requestID string) string {
 // ---- I/O functions (delegate to player_locator gRPC) ----
 
 // GetSession retrieves the player session from player_locator. Returns nil if not found.
-func GetSession(ctx context.Context, plClient plpb.PlayerLocatorClient, playerID uint64) (*PlayerSession, error) {
-	resp, err := plClient.GetSession(ctx, &plpb.GetSessionRequest{PlayerId: playerID})
+func GetSession(ctx context.Context, plClient plpb.PlayerLocatorClient, playerID uint64, opts ...grpc.CallOption) (*PlayerSession, error) {
+	resp, err := plClient.GetSession(ctx, &plpb.GetSessionRequest{PlayerId: playerID}, opts...)
 	if err != nil {
 		return nil, fmt.Errorf("player_locator GetSession: %w", err)
 	}

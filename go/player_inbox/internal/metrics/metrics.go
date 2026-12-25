@@ -1,6 +1,6 @@
 // Package metrics 是 player_inbox 的 Prometheus 指标(docs/design/player-inbox-service.md §9.4)。
 //
-// 前缀统一 player_inbox_;label 只用有限枚举(type / domain / fence / path / result / reason),
+// 前缀统一 player_inbox_;label 只用有限枚举(type / domain / fence / result / reason / path / point),
 // **绝不用 player_id**(AGENTS §9:高基数会爆),player_id 只进日志。
 //
 // 计数器每个副本各报一份;扫描型 gauge 只由领导者产出(避免多副本重复上报被放大),
@@ -22,9 +22,16 @@ import (
 	"github.com/prometheus/client_golang/prometheus/collectors"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"github.com/zeromicro/go-zero/core/logx"
+
+	"shared/gaugefresh"
+	"shared/looplive"
 )
 
 const namespace = "player_inbox"
+
+// ScanGaugesReading 是扫描型 gauge 的新鲜度(docs/design/alert-reading-freshness.md)。没有领导者、扫描停住或每次都失败时,它们停在 0 或旧值,
+// 读它们的「卡住」告警从此不响,由 GaugeReadingStale 报。inbox 的 Loops.Run 登记,扫成一次记一次时刻;卸任归零不算刷新。
+const ScanGaugesReading gaugefresh.Reading = "player_inbox.scan_gauges"
 
 var (
 	enqueueTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
@@ -34,8 +41,8 @@ var (
 
 	fetchTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Namespace: namespace, Name: "fetch_total",
-		Help: "FetchItems calls by domain, fence verdict and path (fast = unlocked snapshot read, locked = stream row FOR UPDATE).",
-	}, []string{"domain", "fence", "path"})
+		Help: "FetchItems calls by domain and fence verdict.",
+	}, []string{"domain", "fence"})
 
 	ackTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Namespace: namespace, Name: "ack_total",
@@ -87,61 +94,32 @@ var (
 		Help: "Fetch saw consumer ledger watermark >= stream next_seq (inbox DB restored); next_seq was raised. Critical.",
 	})
 
+	// cursorBehindTotal 与 cursorAheadTotal 相反:那边是收件箱库回退了,这边是玩家存档回退了。按次计,每次换归属至多一次。
+	cursorBehindTotal = prometheus.NewCounter(prometheus.CounterOpts{
+		Namespace: namespace, Name: "cursor_behind_total",
+		Help: "First Fetch of a new owner found items above its consumer ledger watermark that the inbox already finalized on the consumer's ack " +
+			"(the player save was restored to an earlier point or lost data); the items are not delivered again. Critical.",
+	})
+
 	fenceRegressedTotal = prometheus.NewCounter(prometheus.CounterOpts{
 		Namespace: namespace, Name: "fence_regressed_total",
 		Help: "STALE verdicts classified as owner_epoch counter regression in core Redis. Critical: run epoch-raise, never reset the fence.",
 	})
 
-	epochAheadTotal = prometheus.NewCounter(prometheus.CounterOpts{
-		Namespace: namespace, Name: "epoch_ahead_total",
-		Help: "Requests whose owner_epoch exceeded the core Redis value (defect or forgery). Critical.",
-	})
+	// payloadClearOwnedShards 只有开着终态载荷置空的副本才有序列;全部 stable 副本加起来应为 64,低于 64 = 有片没人清。
+	payloadClearOwnedShards = prometheus.NewGaugeVec(prometheus.GaugeOpts{
+		Namespace: namespace, Name: "payload_clear_owned_shards",
+		Help: "Shards (of 64) whose terminal payloads this replica clears, under rendezvous hashing over the stable replicas registered in etcd. " +
+			"Absent when payload clearing is disabled; summed over replicas it should be 64.",
+	}, nil)
 
-	// reconcileInconsistentRows 取代了原来的 reconcile_mismatch_total 计数器(评审 L11):同一处不一致只要还在
-	// 24h 窗口里,每轮都会再被发现一次,累加进计数器会让 critical 告警挂满约 25 小时。它是「当前」读数。
-	// 2026-11-06 起每个 stable 副本只对账自己负责的分片(internal/shardowner),读数 = 本副本负责的各分片最近一次
-	// 对账读数之和(inbox.reconcileTally,评审 R1):截断的轮次只覆盖一部分分片,没读到的分片沿用上次读数,
-	// 所以不一致的行不会因为它的分片本轮没轮到就从 gauge 里消失;分片改归别的副本时,本副本把它的读数清掉。
-	reconcileInconsistentRows = prometheus.NewGauge(prometheus.GaugeOpts{
-		Namespace: namespace, Name: "reconcile_inconsistent_rows",
-		Help: "Consumer-finalized rows in the reconcile window whose outcome the persisted ledger does not hold " +
-			"(beyond the watermark, missing from the recent ring, or a different item/outcome at that seq): " +
-			"sum over the shards this replica owns of each shard's latest reading (truncated rounds keep the readings " +
-			"of shards they did not reach; partially checked shards never go down). Per replica; any replica above 0 " +
-			"is a finding, so alert on max() > 0. A level, not an event count. Critical.",
-	})
-
-	// reconcileOwnedShards 是本副本此刻负责对账的分片数。全部 stable 副本加起来应为 64;成员表短暂不一致时会多或少几片。
-	reconcileOwnedShards = prometheus.NewGauge(prometheus.GaugeOpts{
-		Namespace: namespace, Name: "reconcile_owned_shards",
-		Help: "Reconcile shards (of 64) owned by this replica under rendezvous hashing over the stable replicas " +
-			"registered in etcd. Summed over replicas it should be 64; canary replicas own none.",
-	})
-
-	reconcileTruncatedTotal = prometheus.NewCounter(prometheus.CounterOpts{
-		Namespace: namespace, Name: "reconcile_truncated_total",
-		Help: "Reconcile rounds that did not cover the whole window (a shard hit the per-shard row limit or the round hit " +
-			"the player limit); the ERROR log says where it stopped and how many shards were left.",
-	})
-
-	reconcileRoundsTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: namespace, Name: "reconcile_rounds_total",
-		Help: "Reconcile rounds by result (ok|error|timeout), leader-only. Rounds cancelled by losing leadership or shutdown are not counted.",
-	}, []string{"result"})
-
-	reconcileReadTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: namespace, Name: "reconcile_ledger_read_total",
-		Help: "Reconcile ledger reads by result (found|absent|error|invalid); absent = unknown, not alerted; " +
-			"invalid = structurally broken ledger, cannot be used as evidence.",
-	}, []string{"result"})
-
-	// fetchScannedRows 是设计 §4.2 量级假设的触发指标:锁路径的 PENDING 扫描走「主键范围 + state 过滤」,
-	// 数的是数据库实际走过的行(含被过滤掉的终态行),不是返回的条数(返回最多 17 条,数它永远触发不了加索引)。
-	fetchScannedRows = prometheus.NewHistogram(prometheus.HistogramOpts{
-		Namespace: namespace, Name: "fetch_scanned_rows",
-		Help:    "Item rows walked by the locked Fetch PENDING scan (primary-key range up to the last row read, terminal rows included); sustained values in the hundreds mean the (shard,player_id,domain,state,seq) index is due.",
-		Buckets: []float64{0, 1, 2, 4, 8, 17, 32, 64, 128, 256, 512, 1024},
-	})
+	// LoopLive 是后台循环的活性,inbox 的 every 起的每个循环一条(口径在 shared/looplive)。停住的循环自己不会报错:
+	// 按分片置空载荷的副本停住了,它那几片没人清,payload_clear_owned_shards 却照旧。告警 PlayerInboxLoopStalled。
+	LoopLive = looplive.NewFamily(prometheus.GaugeOpts{
+		Namespace: namespace, Name: "loop_last_run_unixtime",
+		Help: "Unix time at the end of the last finished round of each background loop, by point (failed rounds included; a panicking round is not), " +
+			"also written when the loop starts. The series exists only while the loop runs on this replica.",
+	}, "point")
 
 	// 已投递未确认的告警口径(delivered_unacked / delivered_unacked_oldest_seconds / max_delivery_count)只算最后一次投递
 	// 在最近 24 小时内的行(评审 M4):GM 处置后紧接着封号踢下线,实体销毁时 ackQueue 跟着丢,这一行就永远已投递未确认;
@@ -220,10 +198,7 @@ func ObserveAdminUnapprovedCommand(method string) {
 func ObserveEnqueue(typeLabel, result string) { enqueueTotal.WithLabelValues(typeLabel, result).Inc() }
 
 // ObserveFetch 记一次 Fetch。
-func ObserveFetch(domain, fence, path string) { fetchTotal.WithLabelValues(domain, fence, path).Inc() }
-
-// ObserveFetchScanned 记锁路径一次读出的行数。
-func ObserveFetchScanned(rows int) { fetchScannedRows.Observe(float64(rows)) }
+func ObserveFetch(domain, fence string) { fetchTotal.WithLabelValues(domain, fence).Inc() }
 
 // ObserveAck 记一条 Ack 结果(或整次请求的围栏拒绝)。
 func ObserveAck(domain, result string) { ackTotal.WithLabelValues(domain, result).Inc() }
@@ -275,34 +250,13 @@ func ObserveGiftItemRejectedByScene(typeLabel string) {
 	giftItemRejectedBySceneTotal.WithLabelValues(typeLabel).Inc()
 }
 
-// IncCursorAhead / IncFenceRegressed / IncEpochAhead 是 critical 级计数。
+// IncCursorAhead / IncCursorBehind / IncFenceRegressed 是 critical 级计数。
 func IncCursorAhead()    { cursorAheadTotal.Inc() }
+func IncCursorBehind()   { cursorBehindTotal.Inc() }
 func IncFenceRegressed() { fenceRegressedTotal.Inc() }
-func IncEpochAhead()     { epochAheadTotal.Inc() }
 
-// ObserveReconcileRead 记一次对账读账本的结果。
-func ObserveReconcileRead(result string) { reconcileReadTotal.WithLabelValues(result).Inc() }
-
-// reconcileRoundResults 是 reconcile_rounds_total{result} 的全部取值(Register 预建零值序列)。
-var reconcileRoundResults = []string{"ok", "error", "timeout"}
-
-// ObserveReconcileRound 记一轮对账的结果(ok|error|timeout)。
-func ObserveReconcileRound(result string) { reconcileRoundsTotal.WithLabelValues(result).Inc() }
-
-// IncReconcileTruncated 记一轮没有覆盖完整个窗口的对账。
-func IncReconcileTruncated() { reconcileTruncatedTotal.Inc() }
-
-// SetReconcileInconsistent 写入本副本当前的不一致行数(本副本负责的各分片最近一次读数之和,critical 告警按 max() > 0 取它)。
-func SetReconcileInconsistent(n int) { reconcileInconsistentRows.Set(float64(max(n, 0))) }
-
-// ResetReconcileInconsistent 在对账循环退出时把本副本的不一致行数与负责的分片数归零。
-func ResetReconcileInconsistent() {
-	reconcileInconsistentRows.Set(0)
-	reconcileOwnedShards.Set(0)
-}
-
-// SetReconcileOwnedShards 写入本副本此刻负责对账的分片数。
-func SetReconcileOwnedShards(n int) { reconcileOwnedShards.Set(float64(max(n, 0))) }
+// SetPayloadClearOwnedShards 写入本副本此刻负责置空终态载荷的分片数。
+func SetPayloadClearOwnedShards(n int) { payloadClearOwnedShards.WithLabelValues().Set(float64(n)) }
 
 // ScanGauges 是一次扫描型 gauge 的结果。DeliveredUnacked / DeliveredUnackedOldestSeconds / MaxDeliveryCount 只算
 // 最后投递在最近 24 小时内的行;更早的已投递未确认行只计入 DeliveredUnackedStale(评审 M4)。
@@ -344,9 +298,7 @@ func Register(db *sql.DB) {
 	registerOnce.Do(func() {
 		prometheus.MustRegister(
 			enqueueTotal, fetchTotal, ackTotal, voidTotal, notifyTotal, giftRefundRelayTotal, giftRevokeRelayTotal, giftItemRejectedBySceneTotal,
-			cursorAheadTotal, fenceRegressedTotal, epochAheadTotal,
-			reconcileInconsistentRows, reconcileOwnedShards, reconcileTruncatedTotal, reconcileRoundsTotal, reconcileReadTotal,
-			fetchScannedRows,
+			cursorAheadTotal, cursorBehindTotal, fenceRegressedTotal, payloadClearOwnedShards, LoopLive.Collector(),
 			deliveredUnacked, deliveredUnackedStale, deliveredUnackedOldestSeconds, openItems, oldestOpenAgeSeconds,
 			maxDeliveryCount, notifyBacklog, battleProducerReady, adminUnapprovedCommandTotal,
 		)
@@ -366,12 +318,6 @@ func Register(db *sql.DB) {
 		}
 		for _, t := range []string{GiftItemRefund, GiftItemRevoke} {
 			giftItemRejectedBySceneTotal.WithLabelValues(t)
-		}
-		for _, r := range []string{"found", "absent", "error", "invalid"} {
-			reconcileReadTotal.WithLabelValues(r)
-		}
-		for _, r := range reconcileRoundResults {
-			reconcileRoundsTotal.WithLabelValues(r)
 		}
 		// 第一次受理就从 1 起的序列,increase() 看不到这一次;零值序列让告警从第一条起就响。
 		for _, m := range []string{AdminMethodGmSanctionPlayer, AdminMethodVoidItem, AdminMethodRevokeCosmeticGifts} {

@@ -9,8 +9,6 @@ import (
 	"context"
 	"flag"
 	"fmt"
-	"net"
-	"os"
 	"strings"
 	"time"
 
@@ -32,7 +30,7 @@ import (
 	"shared/shutdownbudget"
 
 	"github.com/zeromicro/go-zero/core/conf"
-	"github.com/zeromicro/go-zero/core/netx"
+	"github.com/zeromicro/go-zero/core/proc"
 	"github.com/zeromicro/go-zero/core/service"
 	"github.com/zeromicro/go-zero/zrpc"
 	"google.golang.org/grpc"
@@ -83,6 +81,8 @@ func main() {
 	// 热关停(docs/design/rpc-kill-switch.md):非阻塞;连不上 etcd 就是全放行。规则按转发的目标方法判(forwardlogic.go)。
 	svcCtx.KillSwitch.Start(ctx, svcCtx.Etcd)
 
+	serviceKey := c.Etcd.Key
+	c.Etcd.Key = "" // 非空时 go-zero 会自己再登记一份,见 shared/noderegistry 包注释「服务地址」
 	s := zrpc.MustNewServer(c.RpcServerConf, func(grpcServer *grpc.Server) {
 		pb.RegisterClientRpcRouterServer(grpcServer, server.NewClientRpcRouterServer(svcCtx))
 
@@ -116,20 +116,22 @@ func main() {
 	// 照 C++ NodeInfo 约定注册进 etcd(PROTOCOL_GRPC),gate 按
 	// ClientRpcRouterNodeService.rpc/ 前缀发现本服务。
 	// 写进 NodeInfo 的是**对外地址**而不是监听地址:K8s 上 ListenOn 恒为 0.0.0.0,原样注册的话
-	// gate 拿到 0.0.0.0 拨不通(本地 ListenOn=127.0.0.1 不受影响)。口径与 chat / data_service 的 advertisedHost 一致。
+	// gate 拿到 0.0.0.0 拨不通(本地 ListenOn=127.0.0.1 不受影响)。
 	listenHost, port := parseListenOn(c.ListenOn)
 	nr, err := noderegistry.Register(
 		svcCtx.Etcd,
 		uint32(base.ENodeType_ClientRpcRouterNodeService),
 		c.ZoneId,
-		advertisedHost(listenHost), port,
+		sharedregistry.AdvertisedHost(listenHost), port,
 		c.LeaseTTL,
 		releaseTrack,
+		serviceKey,
 	)
 	if err != nil {
 		panic("failed to register ClientRpcRouter node in etcd: " + err.Error())
 	}
 	nr.KeepAlive()
+	proc.AddWrapUpListener(nr.Close) // 停机信号一到先注销,再过 1 秒 go-zero 才让 gRPC 停止接客
 	defer nr.Close()
 	// 有了 node_uuid 才知道本路由服在同轨道路由服里的名次;注册之后立即设好,gate 经 etcd 发现本实例之后接到的每个请求都按子集挑全服池目标。
 	// 重新注册(失租)沿用同一个 node_uuid,这里只设一次。
@@ -171,30 +173,4 @@ func parseListenOn(listenOn string) (string, uint32) {
 		fmt.Sscanf(parts[1], "%d", &port)
 	}
 	return host, port
-}
-
-// isUnspecifiedHost:""、0.0.0.0、:: 这类"监听所有网卡"的 host,不能原样写进 NodeInfo。
-func isUnspecifiedHost(host string) bool {
-	if host == "" {
-		return true
-	}
-	ip := net.ParseIP(host)
-	return ip != nil && ip.IsUnspecified()
-}
-
-// advertisedHost 决定写进 NodeInfo 的 IP(与 go/chat/chat.go、go/data_service/data_service.go 同一口径):
-//  1. POD_IP 环境变量(K8s Downward API,manifests/go-svc/client-rpc-router.yaml 注入)优先;
-//  2. 否则 ListenOn 写了具体 host 就用它(本地 127.0.0.1:50600);
-//  3. 否则取本机第一个非 loopback IP;拿不到退回 127.0.0.1(至少本机的 gate 还连得上)。
-func advertisedHost(listenHost string) string {
-	if podIP := os.Getenv("POD_IP"); podIP != "" {
-		return podIP
-	}
-	if !isUnspecifiedHost(listenHost) {
-		return listenHost
-	}
-	if ip := netx.InternalIp(); ip != "" {
-		return ip
-	}
-	return "127.0.0.1"
 }

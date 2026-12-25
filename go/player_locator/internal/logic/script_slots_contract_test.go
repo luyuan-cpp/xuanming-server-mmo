@@ -41,7 +41,7 @@ func TestScriptKeysShareThePlayerSlot(t *testing.T) {
 			"commitLeaseExpiry / rearm":    sessionLifecycleKeys(pid),
 			"ackLeaseClaim":                ackLeaseClaimKeys(pid),
 			"renewLeaseClaims":             renewLeaseClaimsKeys(slot),
-			"enqueueOfflineCleanup":        enqueueOfflineCleanupKeys(pid),
+			"settleOfflineCleanup":         settleOfflineCleanupKeys(pid),
 			"pruneGateIndexMember":         pruneGateIndexMemberKeys(pid, gate),
 			"releaseGateIndexIfEmpty":      releaseGateIndexKeys(gateSlot{slot: slot, gate: gate}),
 			"repairGateIndexMember":        repairGateIndexMemberKeys(pid, gate),
@@ -138,7 +138,7 @@ func TestEveryPlayerDomainEvalStaysInOneSlot(t *testing.T) {
 	require.Equal(t, 1, committed)
 	require.NoError(t, ackLeaseClaim(ctx, sc, claims[0]))
 
-	// 登出:删会话,LeaveScene 失败入队。
+	// 登出:删会话并登记清理任务,LeaveScene 失败后改排。
 	const logoutID = uint64(9002)
 	fake := &fakeSceneManagerClient{}
 	fake.setLeaveErr(errors.New("scene manager unavailable"))
@@ -180,7 +180,7 @@ func TestEveryPlayerDomainEvalStaysInOneSlot(t *testing.T) {
 		"ackLeaseClaim":                ackLeaseClaimScript,
 		"renewLeaseClaims":             renewLeaseClaimsScript,
 		"rearmLeaseClaim":              rearmLeaseClaimScript,
-		"enqueueOfflineCleanup":        enqueueOfflineCleanupScript,
+		"settleOfflineCleanup":         settleOfflineCleanupScript,
 		"pruneGateIndexMember":         pruneGateIndexMemberScript,
 		"releaseGateIndexIfEmpty":      releaseGateIndexIfEmptyScript,
 		"repairGateIndexMember":        repairGateIndexMemberScript,

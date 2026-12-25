@@ -118,7 +118,7 @@
 |---|---|
 | GuildRule(单行 id=1) | application_expire_hours、max_pending_applications_per_player、max_pending_applications_per_guild、asset_op_deadline_seconds、asset_op_retry_base_ms、reunion_min_online_members(兜底) |
 | GuildLevel(id=等级) | max_members、max_officers、upgrade_cost_funds(uint64,0=满级) |
-| GuildDonate(id) | name、currency_type、cost_amount(uint64)、contribution_gain(uint64)、funds_gain(uint64)、daily_limit、min_guild_level |
+| GuildDonate(id) | name、currency_type、cost_amount(uint64)、contribution_gain(uint64)、funds_gain(uint64)、weekly_limit(UTC+8 周一 05:00 切周;2026-12-25 由 daily_limit 改名)、min_guild_level |
 | GuildShop(id) | name、category(1 修行补给/2 帮会珍藏/3 节庆好礼)、item_id [fk Item]、item_count、cost_contribution(uint64)、required_guild_level、limit_period(0 不限/1 日/2 周)、limit_count |
 | GuildActivity(id) | name、type(1 灯会/2 团圆/3 历练)、enabled、start_at_ms、end_at_ms(uint64,0/0=常开,仅供开发)、min_guild_level、personal_contribution(uint64)、guild_funds(uint64)、guild_threshold、reward_id [fk Reward,0=无]、dungeon_id [fk Dungeon,0=无]、team_size_min、team_size_max、daily_limit |
 

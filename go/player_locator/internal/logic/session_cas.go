@@ -47,7 +47,7 @@ const (
 //     登记集膨胀到 gate 数 × 16384,清扫每拍都要读一遍。这一步只为省内存,不是不变量,所以用 pcall:
 //     Redis 不回滚报错前的写入,不能让它把脚本打断在写入之后。
 //  5. 写入顺序:可能因键类型不对而报错的簿记排在前面,会话字节最后写。报错时会话原样,调用方照常按失败处理。
-//  6. commitLeaseExpiry / rearm / claim / renew / ack / enqueue 这几段**刻意不碰索引**:它们只处理
+//  6. commitLeaseExpiry / rearm / claim / renew / ack / settle 这几段**刻意不碰索引**:它们只处理
 //     DISCONNECTING 或已删的会话(handleLeaseExpiry 在 commit 前已在 Go 侧校验 State==DISCONNECTING),
 //     这些会话本来就不在索引里。不要往这些脚本里补 SREM —— 那会让索引维护散落到不需要它的路径上。
 //
@@ -118,22 +118,20 @@ end
 return 1
 `)
 
-// KEYS 见 deleteSessionKeys;ARGV[1]=mode,ARGV[2]=expected,ARGV[3]=成员,ARGV[4]=被删会话的 gate 或 ""。
+// 登出:删会话,同时把清理场景位置的任务登记进租约队列。两件事必须在同一段脚本里:分两步写,进程死在中间、或者调用方的期限恰好
+// 用完,位置和副本人数就没有人清了。
+// KEYS 见 deleteSessionKeys;ARGV[1]=expected,ARGV[2]=成员,ARGV[3]=被删会话的 gate 或 "",ARGV[4]=任务最早被领走的时刻
+// (unix 秒),ARGV[5]=任务的载荷。
 var deleteSessionIfUnchangedScript = redis.NewScript(`
-local current = redis.call("GET", KEYS[1])
-if ARGV[1] == "missing" then
-    if current then return 0 end
-else
-    if (not current) or current ~= ARGV[2] then return 0 end
-end
+if redis.call("GET", KEYS[1]) ~= ARGV[1] then return 0 end
 
-redis.call("ZREM", KEYS[2], ARGV[3])
-redis.call("ZREM", KEYS[3], ARGV[3])
-redis.call("HDEL", KEYS[4], ARGV[3])
-redis.call("HDEL", KEYS[5], ARGV[3])
-if ARGV[4] ~= "" then
-    redis.call("SREM", KEYS[7], ARGV[3])
-    if redis.call("SCARD", KEYS[7]) == 0 then redis.pcall("SREM", KEYS[6], ARGV[4]) end
+redis.call("ZREM", KEYS[3], ARGV[2])
+redis.call("HDEL", KEYS[4], ARGV[2])
+redis.call("ZADD", KEYS[2], ARGV[4], ARGV[2])
+redis.call("HSET", KEYS[5], ARGV[2], ARGV[5])
+if ARGV[3] ~= "" then
+    redis.call("SREM", KEYS[7], ARGV[2])
+    if redis.call("SCARD", KEYS[7]) == 0 then redis.pcall("SREM", KEYS[6], ARGV[3]) end
 end
 redis.call("DEL", KEYS[1])
 return 1
@@ -171,7 +169,7 @@ return result
 `)
 
 // pinLeaseClaimPayloadScript 把这次 claim 要用的会话字节钉进 claim_payloads:会话还在就取它(覆盖旧值),
-// 不在就用已经钉过的那份(上一轮 commit 已删会话、或 MarkOffline 入队的快照)。令牌已失效(认领之后被 Reconnect /
+// 不在就用已经钉过的那份(上一轮 commit 已删会话、或 MarkOffline 登记的快照)。令牌已失效(认领之后被 Reconnect /
 // SetSession / SetDisconnecting 撤销)时返回 nil,调用方丢弃这个 claim。
 // KEYS 见 pinLeaseClaimPayloadKeys;ARGV[1]=成员,ARGV[2]=令牌。
 var pinLeaseClaimPayloadScript = redis.NewScript(`
@@ -256,18 +254,18 @@ type leaseClaim struct {
 	payload  []byte
 }
 
-// enqueueOfflineCleanupScript 给"会话已 CAS 删除、但 SceneManager.LeaveScene
-// 同步调用失败"的正常登出路径提供持久重试通道:把(改成 DISCONNECTING 态的)
-// 会话快照写进 claim payload 哈希并加入 ready ZSET,复用 LeaseMonitor 既有的
-// at-least-once 机制驱动重试。
-//
-// 守卫:会话键已经重新出现(玩家瞬间重登)时放弃入队 —— 钉载荷时会优先读
-// 活会话,旧清理会被 State=ONLINE 分支安全丢弃,而新登录的
-// EnterScene 自会改写位置;此时入队只会白白触发一次 SetSession fail-closed。
-var enqueueOfflineCleanupScript = redis.NewScript(`
-if redis.call("GET", KEYS[1]) then return 0 end
-redis.call("ZADD", KEYS[2], ARGV[1], ARGV[2])
-redis.call("HSET", KEYS[3], ARGV[2], ARGV[3])
+// settleOfflineCleanupScript 在登出那次同步 LeaveScene 有了结果之后处理登记着的清理任务:做完了撤掉,没做完改排到合适的时刻。
+// 任务已被 LeaseMonitor 领走(不在 ready),或者载荷不是这一份(早已做完,玩家又登录过)时什么都不碰:
+// 迟到的收尾不能动新会话的断线租约。
+// KEYS 见 settleOfflineCleanupKeys;ARGV[1]=成员,ARGV[2]=载荷,ARGV[3]=改排到的时刻(unix 秒),"" = 已做完。
+var settleOfflineCleanupScript = redis.NewScript(`
+if redis.call("HGET", KEYS[2], ARGV[1]) ~= ARGV[2] or not redis.call("ZSCORE", KEYS[1], ARGV[1]) then return 0 end
+if ARGV[3] ~= "" then
+    redis.call("ZADD", KEYS[1], ARGV[3], ARGV[1])
+else
+    redis.call("ZREM", KEYS[1], ARGV[1])
+    redis.call("HDEL", KEYS[2], ARGV[1])
+end
 return 1
 `)
 
@@ -321,29 +319,32 @@ func renewLeaseClaimsKeys(slot uint16) []string {
 	return []string{lease.processing, lease.claimTokens}
 }
 
-func enqueueOfflineCleanupKeys(playerID uint64) []string {
+func settleOfflineCleanupKeys(playerID uint64) []string {
 	lease := leaseKeysForPlayer(playerID)
-	return []string{sessionKey(playerID), lease.ready, lease.claimPayloads}
+	return []string{lease.ready, lease.claimPayloads}
 }
 
-// readyAt 是这条清理最早被 LeaseMonitor 领走的时刻(ready ZSET 的分数,unix 秒)。等持有者释放时由调用方延后
-// (docs/design/location-release-binding.md §3.4),其余情形传 time.Now()。
-func enqueueOfflineCleanup(
+// settleOfflineCleanup:retryAt 为零值表示清理已做完,撤掉任务;否则把任务改排到那一刻(等持有者释放时由调用方延后,
+// docs/design/location-release-binding.md §3.4)。payload 是删会话时登记的那一份。
+func settleOfflineCleanup(
 	ctx context.Context,
 	svcCtx *svc.ServiceContext,
 	playerID uint64,
 	payload []byte,
-	readyAt time.Time,
-) (bool, error) {
-	result, err := enqueueOfflineCleanupScript.Run(
+	retryAt time.Time,
+) error {
+	score := ""
+	if !retryAt.IsZero() {
+		score = strconv.FormatInt(retryAt.Unix(), 10)
+	}
+	return settleOfflineCleanupScript.Run(
 		ctx,
 		svcCtx.PlayerRedis,
-		enqueueOfflineCleanupKeys(playerID),
-		readyAt.Unix(),
+		settleOfflineCleanupKeys(playerID),
 		strconv.FormatUint(playerID, 10),
 		payload,
-	).Int()
-	return result == 1, err
+		score,
+	).Err()
 }
 
 // replaceSessionAndCancelLease 以整字节 CAS 写入会话并撤销 lease 簿记,同一段 Lua 内维护 gate 索引。
@@ -406,28 +407,27 @@ func transitionToDisconnecting(
 	return swapped == 1, err
 }
 
-// deleteSessionIfUnchanged 整字节 CAS 删除会话及其簿记;current 是 expected 字节解出的会话(missing 模式下为 nil),
-// 只用来推导要摘除的索引成员。
+// deleteSessionIfUnchanged 整字节 CAS 删除会话及其簿记,并登记清理场景位置的任务:cleanup 是任务载荷,cleanupAt 是 LeaseMonitor
+// 最早领走它的时刻。current 是 expected 字节解出的会话,只用来推导要摘除的索引成员。
 func deleteSessionIfUnchanged(
 	ctx context.Context,
 	svcCtx *svc.ServiceContext,
 	playerID uint64,
 	expected []byte,
 	current *pb.PlayerSession,
+	cleanup []byte,
+	cleanupAt time.Time,
 ) (bool, error) {
-	mode := "present"
-	if expected == nil {
-		mode = "missing"
-	}
 	gate := indexedGate(current)
 	result, err := deleteSessionIfUnchangedScript.Run(
 		ctx,
 		svcCtx.PlayerRedis,
 		deleteSessionKeys(playerID, gate),
-		mode,
 		expected,
 		strconv.FormatUint(playerID, 10),
 		gate,
+		cleanupAt.Unix(),
+		cleanup,
 	).Int()
 	return result == 1, err
 }

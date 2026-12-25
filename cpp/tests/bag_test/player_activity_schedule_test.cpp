@@ -9,6 +9,7 @@
 #include "table/code/activityschedule_table.h"
 #include "table/code/mission_table.h"
 #include "table/proto/tip/common_error_tip.pb.h"
+#include "../mission_sample_tables.h"
 
 namespace {
 
@@ -172,10 +173,9 @@ TEST_F(PlayerActivityScheduleTest, RejectClearsPriorOpenSnapshot)
     EXPECT_FALSE(out.unavailable_reason().empty());
 }
 
-TEST(PlayerActivityScheduleProductionTableTest, ExistingActivitiesStayDisabledAndNoOtherMissionCanEnter)
+TEST(PlayerActivityScheduleSampleTableTest, DisabledActivitiesStayClosedAndNoOtherMissionCanEnter)
 {
-    MissionTableManager::Instance().Load();
-    ActivityScheduleTableManager::Instance().Load();
+    mission_samples::Install();
     for (uint32_t missionId : {15u, 16u, 17u})
     {
         PlayerActivityInfo out;

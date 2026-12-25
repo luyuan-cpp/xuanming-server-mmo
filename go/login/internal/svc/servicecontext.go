@@ -8,6 +8,7 @@ import (
 	"os"
 	pb "proto/common/database"
 	"shared/drainproof"
+	"shared/grpcclient"
 	"strconv"
 	"sync"
 	"sync/atomic"
@@ -16,7 +17,6 @@ import (
 	"github.com/panjf2000/ants/v2"
 	"github.com/redis/go-redis/v9"
 	"github.com/zeromicro/go-zero/core/logx"
-	"github.com/zeromicro/go-zero/zrpc"
 	clientv3 "go.etcd.io/etcd/client/v3"
 
 	"login/internal/config"
@@ -231,13 +231,13 @@ func NewServiceContext() *ServiceContext {
 	}
 
 	// Initialize player_locator gRPC client (discovered via etcd)
-	plConn := zrpc.MustNewClient(config.AppConfig.PlayerLocatorRpc)
+	plConn := grpcclient.MustNewClient(config.AppConfig.PlayerLocatorRpc)
 	plClient := plpb.NewPlayerLocatorClient(plConn.Conn())
 
 	// Initialize scene_manager gRPC client (discovered via etcd)
 	logx.Infof("[config-debug] SceneManagerRpc.Timeout=%d, PlayerLocatorRpc.Timeout=%d, ServerTimeout=%d",
 		config.AppConfig.SceneManagerRpc.Timeout, config.AppConfig.PlayerLocatorRpc.Timeout, config.AppConfig.Timeout)
-	smConn := zrpc.MustNewClient(config.AppConfig.SceneManagerRpc)
+	smConn := grpcclient.MustNewClient(config.AppConfig.SceneManagerRpc)
 	smClient := smpb.NewSceneManagerClient(smConn.Conn())
 
 	// Initialize GateWatcher for gate node discovery (load balancing)

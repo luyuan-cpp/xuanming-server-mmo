@@ -63,7 +63,6 @@ import (
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/logx"
-	"github.com/zeromicro/go-zero/core/netx"
 	"github.com/zeromicro/go-zero/core/proc"
 	"github.com/zeromicro/go-zero/zrpc"
 	"google.golang.org/grpc"
@@ -195,6 +194,8 @@ func runFriend(c config.Config) (runErr error) {
 	stopKillSwitch := func() {}
 	var serverSlot lifecycle.ServerSlot
 	shutdown := &lifecycle.Shutdown{
+		// 注册成功之前没有可注销的,只关入口;注册成功后换成「注销,再关入口」。
+		Unregister:    root.CloseAdmission,
 		DrainTimeout:  lifecycle.DrainTimeout,
 		FinishTimeout: lifecycle.FinishTimeout,
 		// killswitch watch 与注销共用 svcCtx 的 etcd 客户端,必须在 svcCtx.Stop 关连接之前停。
@@ -208,7 +209,6 @@ func runFriend(c config.Config) (runErr error) {
 	}
 	defer func() {
 		stopSignals() // 启动失败时也从这里触发同一个 24s 硬截止
-		root.CloseAdmission()
 		shutdown.Server = serverSlot.TakeForShutdown()
 		if err := shutdown.Stop(); err != nil {
 			logx.Errorf("[friend] Shutdown cleanup exceeded its budget: %v", err)
@@ -342,9 +342,9 @@ func runFriend(c config.Config) (runErr error) {
 		return fmt.Errorf("friend gRPC listener is not ready: %v", err)
 	}
 
-	advertiseHost := advertisedHost(listenHost)
+	advertiseHost := noderegistry.AdvertisedHost(listenHost)
 	regCtx, regCancel := context.WithTimeout(ctx, registerTimeout)
-	nr, err := noderegistry.RegisterAfterListening(regCtx, svcCtx.Etcd, dialAddress(listenHost, port), listenProbeTimeout,
+	nr, err := noderegistry.RegisterAfterListening(regCtx, svcCtx.Etcd, c.ListenOn, listenProbeTimeout,
 		noderegistry.Spec{
 			// Prefix 由枚举名派生,不手写(契约 §2):"FriendNodeService.rpc"。
 			Prefix:     base.ENodeType_name[int32(nodeType)] + ".rpc",
@@ -367,7 +367,8 @@ func runFriend(c config.Config) (runErr error) {
 		}
 		return fmt.Errorf("friend node registration in etcd failed: %w", err)
 	}
-	shutdown.Unregister = nr.Close
+	// 先从发现里消失,再关入口:还登记着就拒绝请求,路由服会一直挑中本副本、一直挨拒。
+	shutdown.Unregister = func() { nr.CloseAndSettle(); root.CloseAdmission() }
 	nr.KeepAlive()
 	ks.AddInstance(nr.NodeUUID) // 认 instance/<本进程 uuid>/ 下的热关停规则
 	// 注册之后才知道本副本在成员表里的身份;NodeUUID 进程内不变,失租换 node_id 重注册也不变。
@@ -683,38 +684,4 @@ func nodeInfoValueBuilder(zoneId uint32, host string, port uint32, launchTime ui
 		}
 		return protojson.Marshal(info)
 	}
-}
-
-// dialAddress 是注册前"探端口"用的拨号地址:监听 0.0.0.0 / :: 时本机只能拨 loopback。
-func dialAddress(listenHost string, port uint32) string {
-	host := listenHost
-	if isUnspecifiedHost(host) {
-		host = "127.0.0.1"
-	}
-	return net.JoinHostPort(host, strconv.FormatUint(uint64(port), 10))
-}
-
-// isUnspecifiedHost:""、0.0.0.0、:: 这类"监听所有网卡"的 host,不能原样写进 NodeInfo。
-func isUnspecifiedHost(host string) bool {
-	if host == "" {
-		return true
-	}
-	ip := net.ParseIP(host)
-	return ip != nil && ip.IsUnspecified()
-}
-
-// advertisedHost 决定写进 NodeInfo 的 IP(与 chat.go / trade.go advertisedHost 同一口径):
-// POD_IP 优先 → ListenOn 的具体 host → 本机第一个非 loopback IP → 127.0.0.1。
-// 顺序颠倒的后果:K8s 里通告了 Pod 内看到的 0.0.0.0 / 节点 IP,路由服拨到别的副本上。
-func advertisedHost(listenHost string) string {
-	if podIP := os.Getenv("POD_IP"); podIP != "" {
-		return podIP
-	}
-	if !isUnspecifiedHost(listenHost) {
-		return listenHost
-	}
-	if ip := netx.InternalIp(); ip != "" {
-		return ip
-	}
-	return "127.0.0.1"
 }

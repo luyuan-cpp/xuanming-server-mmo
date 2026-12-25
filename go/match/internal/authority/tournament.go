@@ -627,7 +627,7 @@ func (s *Store) CreateTournamentSquad(ctx context.Context, playerID uint64, play
 			return err
 		}
 		defer tx.Rollback()
-		// 本文件里玩家的每一笔写入都先锁本人的护栏副本,一直持有到提交:注销先立墓碑再清他的数据(purgeTournamentTx),
+		// 本文件里玩家的每一笔写入都先锁本人的护栏副本,一直持有到提交:注销先立墓碑再清他的数据(tournament_purge.go),
 		// 只在入口核一遍归属的话,核过之后才提交的那一笔会给已注销的人又留下一行。
 		if err = s.lockActor(ctx, tx, playerID); err != nil {
 			return err
@@ -2131,7 +2131,7 @@ func (s *Store) ApplyTournamentBattleResult(ctx context.Context, event *kafkapb.
 			if mvp.TeamIndex != 0 {
 				mvpSquad = m.SquadBId
 			}
-			// 锁住成员行再读名字:注销清理先清成员行上的名字、再清对局行上的(purgeTournamentTx)。不锁的话读到的可能是它还没提交的旧名字,
+			// 锁住成员行再读名字:注销清理先清成员行上的名字、再清对局行上的(tournament_purge.go)。不锁的话读到的可能是它还没提交的旧名字,
 			// 而它又看不见这里还没提交的 MVP,已注销的人的名字就留在对局上了。
 			var mvpName string
 			if err := tx.QueryRowContext(ctx, "SELECT player_name FROM match_tournament_member WHERE season_id=? AND player_id=? FOR UPDATE", m.SeasonId, mvp.PlayerID).Scan(&mvpName); err != nil && !errors.Is(err, sql.ErrNoRows) {

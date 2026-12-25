@@ -54,8 +54,8 @@
               [Console]::Error.WriteLine 这一组打印的文字:直接写在语句里的(含括号内跨行、反引号续行、
               "..." | Write-Host),以及先存进变量、对象属性、列表,或由函数返回、当参数传入,后来才打印的
               (2026-12-22 起)。从输出语句往回追到写死的文字为止,所有脚本一起追,见 _PsTextFlow。
-  YAML        工作流与部署清单里内嵌脚本的 echo / printf / Write-* 所在行(2026-12-22 起);写进
-              $GITHUB_STEP_SUMMARY 的不算。
+  YAML        工作流与部署清单里内嵌脚本的 echo / printf / Write-* 所在行(2026-12-22 起),写进
+              $GITHUB_STEP_SUMMARY 的不算;compose 必填变量 ${VAR:?说明} 的说明(2026-12-24 起)。
 
 不在范围(沿用 946ffd216 与 2026-11-10 的口径,这些可以是中文):
   注释与文档字符串(argparse 的 description=__doc__ 复用的是文档字符串,同样不算);C++ / Java 的 throw、
@@ -65,8 +65,8 @@
   Help 2026-12-18 起在范围内,见上。
 
 还看不到的:Python 里由别的文件的函数 return 过来再打印的、经过类方法的、放在字典里由 json.dumps 整份打出来的;
-  GO_OUTPUT_CALLS_ONLY 的两个生成器与 GM 后台里,先存进变量再打印的。2026-12-22 逐条查过,现有代码里都没有;新代码
-  评审时照 §2 口径核对,口径、实例与普查的办法见 docs/design/go-error-text-english.md §4 与 §13。
+  GO_OUTPUT_CALLS_ONLY 的两个生成器、GM 后台与 YAML 内嵌脚本里,先存进变量再打印的。2026-12-24 逐条查过,现有代码里
+  都没有;新代码评审时照 §2 口径核对,口径、实例与普查的办法见 docs/design/go-error-text-english.md §4 与 §13。
 
 例外登记:tools/scripts/log_text_english_allowlist.txt,一行一条「路径<TAB>源码行里的一段原文<TAB>原因」,
 按路径 + 原文子串匹配(行号会漂移,不按行号)。没有命中任何发现的登记项同样判红,防止清单只增不减。
@@ -1575,7 +1575,8 @@ def scan_powershell(sources: dict[str, str]) -> list[Finding]:
 # ─────────────────────────────────────────────────────────────────────────────
 
 BATCH_COMMENT = re.compile(r'(?i)(?:^|&)\s*@?(?:rem\b|::).*')
-YAML_OUTPUT = re.compile(r'(^|[\s;&|({`])(echo|printf|Write-(?:Host|Output|Warning|Error|Verbose|Information))(\s|$)')
+YAML_OUTPUT = re.compile(r'(^|[\s;&|({`])(echo|printf|Write-(?:Host|Output|Warning|Error|Verbose|Information))(\s|$)'
+                         r'|\$\{\w+:?\?')  # compose 的 ${VAR:?说明}:变量没配时 docker compose 把说明打到标准错误
 YAML_TEMPLATE = re.compile(r'\{\{.*?\}\}')  # {{ $value | printf "%.0f" }} 是告警与 Helm 模板,不是命令
 
 
@@ -1607,8 +1608,8 @@ def scan_batch(rel: str, src: str) -> list[Finding]:
 
 
 def scan_yaml(rel: str, src: str) -> list[Finding]:
-    """内嵌脚本里 echo / printf / Write-* 所在行。写进 $GITHUB_STEP_SUMMARY 的不算,整组重定向的
-    { echo ...; } >> "$GITHUB_STEP_SUMMARY" 也不算。"""
+    """内嵌脚本里 echo / printf / Write-* 所在行,与 compose 的 ${VAR:?说明} 所在行。写进 $GITHUB_STEP_SUMMARY 的
+    不算,整组重定向的 { echo ...; } >> "$GITHUB_STEP_SUMMARY" 也不算。"""
     findings: list[Finding] = []
     groups: list[int] = []      # 每层花括号开始时 findings 有几条
     for no, raw in enumerate(src.split('\n'), start=1):
@@ -1621,7 +1622,7 @@ def scan_yaml(rel: str, src: str) -> list[Finding]:
         if code.endswith('{'):
             groups.append(len(findings))
         if not summary and CJK.search(code) and YAML_OUTPUT.search(code):
-            findings.append(Finding(rel, no, 'yaml', 'echo/printf', raw))
+            findings.append(Finding(rel, no, 'yaml', 'echo/printf/${VAR:?}', raw))
     return findings
 
 

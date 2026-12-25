@@ -70,6 +70,13 @@ CallSeq NextCallSeq()
 // 带请求 id 与原消息号的错误信封(与路由服的拒绝信封同形,客户端按 id 对上请求)。连接已释放就不发。
 void SendEnvelope(SessionInfo &session, uint64_t clientRequestId, uint32_t messageId, uint32_t tipId)
 {
+	const uint32_t envelopeTip = RejectionEnvelopeTip(tipId);
+	if (envelopeTip != tipId)
+	{
+		// 调用方缺陷,不是客户端行为:每次都记、不采样,冒烟里没人认领的 error 判红。
+		LOG_ERROR << "[envelope] Rejection envelope was given a success tip; sending kServiceUnavailable instead"
+				  << " tip_id=" << tipId << " message_id=" << messageId;
+	}
 	const auto conn = session.conn.lock();
 	if (!conn)
 	{
@@ -78,8 +85,13 @@ void SendEnvelope(SessionInfo &session, uint64_t clientRequestId, uint32_t messa
 	MessageContent envelope;
 	envelope.set_id(clientRequestId);
 	envelope.set_message_id(messageId);
-	envelope.mutable_error_message()->set_id(tipId);
+	envelope.mutable_error_message()->set_id(envelopeTip);
 	GetGateCodec().send(conn, envelope);
+}
+
+uint32_t RejectionEnvelopeTip(uint32_t tipId)
+{
+	return tipId == 0 || tipId == kSuccess ? static_cast<uint32_t>(kServiceUnavailable) : tipId;
 }
 
 // 按 session_id 找会话并核对会话代次:session_id 被新连接复用之后,旧会话迟到的完成不得落到新会话上(F47)。

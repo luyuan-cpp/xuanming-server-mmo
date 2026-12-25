@@ -126,6 +126,10 @@ message BattlePlayerSnapshot {
   // 中途断线转托管:本场放行离线托管(match 按 afk-offline-hosted-battle.md §4 判)时,match 盖上挂机月卡到期时刻(Unix 毫秒;0 = 不托管)。
   // battle 在这名参战者战斗直连断开、且此刻未到期时,替他开自动。scene 不填、填了也被 match 覆盖。
   uint64 afk_hosting_until_ms = 38;
+  // 玩家开局实际穿戴的正式 8 槽装备件数（槽位 3..10，0..8；由 scene 在 PrepareBattle 权威统计，供论剑以弱胜强名局榜防裸奔假赛核验）。
+  uint32 worn_formal_equip_count = 39;
+  // 玩家开局客观入场修为基准分（由 scene 按角色等级白板底线夹取后现算，不含束修折算；主城不设战力榜，仅作以弱胜强反杀与最低修为破关标尺）。
+  uint32 entry_power_score = 40;
 }
 
 // ---- 宝宝战斗快照:与主人同队、独立行动的战斗单位(设计文档 player-pet.md §5)----
@@ -203,7 +207,7 @@ message BattleActorState {
   repeated uint32 skill_table_ids = 13;
   uint32 monster_table_id = 14;     // 仅怪物有效(MonsterTable id)
   map<uint32, uint32> skill_cooldown_rounds = 15; // skill_table_id -> 剩余冷却回合
-  bool is_auto = 16;                // 自动战斗(挂机):回合内视为已就绪,结算时按默认行动出手
+  bool is_auto = 16;                // 自动战斗(挂机):回合内视为已就绪,结算时照保存的自动指令出手,没有就由系统选
   uint32 formation_slot = 17;       // 阵位 0-9:0-4 前排(左→右),5-9 后排;演出站位用,不参与判定
   uint64 physical_attack = 18;      // 物伤(来自快照;怪物 0)
   uint64 magic_attack = 19;         // 法伤(来自快照;怪物 0)
@@ -469,6 +473,7 @@ enum BattleHighlightKind {
   BATTLE_HIGHLIGHT_SAVIOR_SUPPORT = 3;   // 仁心济世
   BATTLE_HIGHLIGHT_IRON_GUARD = 4;       // 铁壁护主
   BATTLE_HIGHLIGHT_CLUTCH_COMEBACK = 5;  // 绝境翻盘
+  BATTLE_HIGHLIGHT_UNDERDOG_REVERSAL = 6;// 以弱胜强（跨 >=12% 平均修为反杀）
 }
 
 // ---- 胜负 ----
@@ -601,6 +606,14 @@ message BattleSettlementData {
   TacticalPuzzleBattleContext tactical_puzzle_context = 57;
   // 战后气血上限:群仙问道赛淘汰赛判平按剩余气血百分比决胜,用它当分母;scene 不回写。
   uint64 max_health = 58;
+  // 以弱胜强 V1：本人当局生效入场修为分（含束修折算，纯复盘与最低修为榜标尺，0 Elo / 0 经济影响）。
+  uint32 entry_power_score = 59;
+  // 以弱胜强 V1：真养成 PVP 敌方阵营平均入场修为分（PVE 或免费预设局为 0）。
+  uint32 opponent_avg_power_score = 60;
+  // 以弱胜强 V1：本方获胜且平均修为低于敌方时的反杀跨度百分比（floor((opp - self) * 100 / opp)，未获胜或未低过敌方为 0）。
+  uint32 underdog_deficit_pct = 61;
+  // 以弱胜强 V1：本人开局穿戴的正式 8 槽装备件数（0..8，供论剑反杀名局榜防裸奔假赛核验）。
+  uint32 worn_formal_equip_count = 62;
 }
 
 // ---- 出战宝宝的结算数据(随主人的 BattleSettlementData 一起回 scene)----
@@ -632,12 +645,12 @@ message GuildWarBattleContext {
   uint32 leyline_id = 4;                     // 关联灵脉 ID(1..3,所在地图见 guild war.AllLeylines;纯野外路遇无关联为 0)
   uint32 war_battle_kind = 5;                // 1界面真人/2守旗踢馆/3野外路遇/4灵脉现场/5追杀结单
   uint64 bounty_id = 6;                      // 关联追杀令 ID(非追杀局为 0)
-  uint32 week_key = 7;                       // 开战时 ISO 周键(gameday.WeekKey)
-  repeated uint64 attacker_player_ids = 8;   // 攻方真人角色 ID 列表
-  repeated uint64 defender_player_ids = 9;   // 守方真人或守旗快照角色 ID 列表
+  reserved 7, 12;                            // 曾是开战周键与开战时刻,三版都没人填、没人读;结算按打完的时刻算周
+  repeated uint64 attacker_player_ids = 8;   // 开战时的攻方真人名单,发起人排第一。结果事件里的名单按角色号升序,谁是首人只看这里
+  repeated uint64 defender_player_ids = 9;   // 开战时的守方真人名单,被点的人排第一;打守旗阵时为空
   bool gold_leyline_bonus = 10;              // 开战时该灵脉是否为当小时 1.5x 金脉
   bool rivalry_bonus = 11;                   // 开战时双方帮会是否为本周宿敌(+20%)
-  uint64 started_at_ms = 12;                 // 开战时刻 Unix 毫秒
+  uint32 frenzy_start_round = 13;            // 第几回合起「决胜煞气」:开战时的 GuildWarRule.frenzy_start_round,0 = 本局不启用
 }
 
 // 瑞兽迎春开局冻结上下文（由 scene 组装、match 时间窗校验后随成局原件持久化并透传至 PrepareBattle / CreateBattle / Settlement）。
@@ -750,6 +763,7 @@ message TrialBattleContext {
   uint32 guard_monster_table_id = 4; // 可选：回春/护势等特殊护卫怪物表 ID（0 = 任意非首领怪物）
   uint32 guard_stance_buff_id = 5;   // 可选：护势护卫状态 Buff 表 ID（0 = 任意敌方增益驱散均视为有效驱散）
   uint32 challenge_vow_mask = 6;     // 五行试炼志 V3：开局冻结的自选限制誓约位掩码（bit0禁控 bit1单宝 bit2无宠 bit3紧缩回合，0=常规）
+  uint32 restraint_tier = 7;         // 以弱胜强 V1：自愿压面板「束修破境」档位（0=常规100%，1=一重85%，2=二重70%，3=三重55%）
 }
 
 message BattleTrialJournalFacts {
@@ -782,6 +796,12 @@ message BattleTrialJournalFacts {
   bool self_cast_season_skill = 27;            // 五行试炼志 V4：本人本场直接施放过当季免费赛季技能
   bool self_triggered_season_resonance = 28;   // 五行试炼志 V4：本人本场触发过任意当季 R1..R8 技印共鸣
   uint32 self_season_resonance_mask = 29;      // 五行试炼志 V4：本人本场触发过的技印共鸣位掩码（bit = resonance_kind - 1）
+  uint32 restraint_tier = 30;                  // 以弱胜强 V1：本局生效的束修破境档位（0..3）
+  uint32 entry_power_score = 31;               // 以弱胜强 V1：本人本局生效的客观入场修为分（含束修折算）
+  uint64 boss_max_health = 32;                 // 以弱胜强 V1：首领最大气血上限（供战败破招诊断核验回春抬血占比 >= 15%）
+  bool died_to_unparried_cleave = 33;          // 以弱胜强 V1：己方是否有单位在未防御且无护盾保护下被慢速重劈直接击倒
+  bool hit_by_unbroken_barrier_blast = 34;     // 以弱胜强 V1：灵障首领蓄盾期护盾未被击碎而释放满额强法重击命中己方
+  uint32 ally_controlled_turns = 35;           // 以弱胜强 V1：己方因控制异常累计被跳过行动的回合次数
 }
 
 // ---- 全服赛季战队锦标赛《群仙问道赛》V2：BO3 与五行灵脉阵眼开局冻结上下文(docs/design/season-team-tournament-v2.md) ----

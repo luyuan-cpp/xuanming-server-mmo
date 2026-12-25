@@ -190,31 +190,20 @@ def audit_all_84_tables(bundle: TableBundle) -> dict[str, Any]:
             "Mission(1..17) 与 GuildActivity(2..3) 仍引用 Reward 1..7，需替换为真实绑定银两/经验/悟道残页等正式掉落条目",
         )
 
-    # Class.xlsx placeholder rows 5..9
+    # Class.skill 的初始技能必须是本职业的：建角只核对职业在不在表里，配成调试占位技能（Skill 1..14）就等于发给玩家。
+    # Skill 1..14 的行本身不算问题：只有实时施法流程的单测用它们，C++ 对任何职业都不启用（player_skill.cpp IsActiveFor）
+    skill_by_id = bundle.by_id("Skill")
     for r in bundle.rows("Class"):
-        if list(r.get("skill") or []) == [1, 1, 1]:
+        seeds = [int(s) for s in (r.get("skill") or []) if s]
+        if not seeds or any(int(skill_by_id.get(s, {}).get("class_id", 0) or 0) != int(r["id"]) for s in seeds):
             add_finding(
                 "Class",
                 r["id"],
                 "PLACEHOLDER_DATA",
                 "HIGH",
                 "skill",
-                "[1, 1, 1]",
-                f"职业 {r['id']} 仍配置测试技能 [1,1,1]（Skill#1 为 100*level 调试技能）；若暂未开放第5~9职业，建议禁用/移除或改为占位 0",
-            )
-
-    # Skill.xlsx legacy dev rows 1..14
-    for s in bundle.rows("Skill"):
-        sid = int(s["id"])
-        if 1 <= sid <= 14:
-            add_finding(
-                "Skill",
-                sid,
-                "PLACEHOLDER_DATA",
-                "HIGH",
-                "damage",
-                f"damage={s.get('damage')}",
-                "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）",
+                str(seeds),
+                f"职业 {r['id']} 的初始技能不是本职业的技能；没做完的职业不要留在 Class 表里，改过的客户端能选中它建角",
             )
 
     # EquipEnhance legacy rows 1..12 vs V1 1001..1015
@@ -230,18 +219,23 @@ def audit_all_84_tables(bundle: TableBundle) -> dict[str, Any]:
             "建议标注废弃或校验运行时不会向玩家掉落/开放 equip_profile=0 装备强化入口",
         )
 
-    # Monster non-monotonic & ceiling check
-    m_by_id = bundle.by_id("Monster")
-    if 10 in m_by_id and 11 in m_by_id and int(m_by_id[11]["strength"]) < int(m_by_id[10]["strength"]):
-        add_finding(
-            "Monster",
-            "11..12, 16",
-            "CURVE_REGRESSION",
-            "HIGH",
-            "strength",
-            f"M10 str={m_by_id[10]['strength']} -> M11 str={m_by_id[11]['strength']}, M12 str={m_by_id[12]['strength']}, M15 str={m_by_id[15]['strength']} -> M16 boss str={m_by_id[16]['strength']}",
-            "Dungeon 3 (M11,12,16) 怪物攻击力/强度出现倒挂断崖，且 M15/16 封顶仅约 Lv45 水平，导致 Lv60-85 玩家进经典本一刀秒",
-        )
+    # 经典副本 1 → 2 → 3 逐本变强：后一本最弱的怪，力量不该低于前一本最强的怪。
+    # 只看副本真在用的怪：按怪物编号比会把没有副本用的 10、15 号算进来，误报 3 号副本倒挂；强度合不合适由仿真的打怪场景量
+    m_by_id, d_by_id = bundle.by_id("Monster"), bundle.by_id("Dungeon")
+    strongest = 0
+    for did in (1, 2, 3):
+        strengths = [int(m_by_id[m]["strength"]) for m in (d_by_id.get(did, {}).get("monster") or []) if m]
+        if strengths and min(strengths) < strongest:
+            add_finding(
+                "Monster",
+                f"Dungeon {did}",
+                "CURVE_REGRESSION",
+                "HIGH",
+                "strength",
+                f"Dungeon {did} strengths={strengths}, strongest monster of the previous dungeon={strongest}",
+                "经典副本后一本的怪比前一本弱，调 Monster.strength 让三本逐本变强",
+            )
+        strongest = max([strongest, *strengths])
 
     # Test / TestMultiKey in production data/
     for test_tbl in ("Test", "TestMultiKey"):

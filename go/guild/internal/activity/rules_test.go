@@ -462,7 +462,7 @@ func TestBuildRewardBundleHonorsSceneTotalGrantLimit(t *testing.T) {
 	}
 }
 
-// 锁住"代码读的列"与"导表产物"没有脱节:Reward 1 两槽物品 1×2 → 单项物品 1×4。
+// 锁住"代码读的列"与"导表产物"没有脱节:正式表每一行都展得出非空奖励包。
 // 只 Load 这一张表、用新建的管理器实例:不改全局快照;table.LoadTables 任何一张表缺文件都是 log.Fatalf。
 // 前置:导表器已跑过(generated/tables/reward.json 存在)。
 func TestBuildRewardBundleFromGeneratedTable(t *testing.T) {
@@ -470,9 +470,12 @@ func TestBuildRewardBundleFromGeneratedTable(t *testing.T) {
 	m := table.NewRewardTableManager()
 	require.NoError(t, m.Load(tableDir, false), "加载 %s/reward.json 失败(先跑导表器)", tableDir)
 
-	b, err := buildRewardBundle(1, m.FindById)
-	require.NoError(t, err)
-	assert.Equal(t, [][2]uint32{{1, 4}}, itemsOf(b))
+	require.NotEmpty(t, m.FindAll())
+	for _, row := range m.FindAll() {
+		b, err := buildRewardBundle(row.GetId(), m.FindById)
+		require.NoError(t, err)
+		assert.NotEmpty(t, itemsOf(b), "Reward[%d]", row.GetId())
+	}
 }
 
 func TestRewardItems(t *testing.T) {

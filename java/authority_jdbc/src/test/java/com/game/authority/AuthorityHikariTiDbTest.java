@@ -5,8 +5,13 @@ import com.zaxxer.hikari.HikariDataSource;
 import java.sql.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
-/** 真实受限perboot主体与预先由schema/operator准备的隔离库；不把H2/宽权限root当成I3证据。 */
+/**
+ * 真实受限perboot主体与预先由schema/operator准备的隔离库；不把H2/宽权限root当成I3证据。
+ * 没给隔离库就跳过。真跑它的有两处，都把跳过判成失败：tools/scripts/java_real_db_tests.py 和本机出镜像的 build_docker_java_debug.py。
+ */
+@EnabledIfEnvironmentVariable(named="MMORPG_AUTHORITY_IT_JDBC_URL",matches=".+")
 class AuthorityHikariTiDbTest {
     private static String env(String name){String value=System.getenv(name);if(value==null||value.isBlank())throw new IllegalStateException("缺少真实fixture环境："+name);return value;}
     @Test void realHikariKeepsProtectedStandardLoopAndDatabaseLeastPrivilege()throws Exception{

@@ -24,14 +24,14 @@ func TestFeatureBattleIsExplicitAndInvalidOptionsStopBeforeConnecting(t *testing
 	if err := validateFeatureBattleOptions(config.FeaturesSmokeConfig{}); err != nil {
 		t.Fatal(err)
 	}
-	valid := config.FeaturesSmokeConfig{Account: "selected", BattleConfigID: 1, AcceptMissionID: 12, ClaimMissionID: 12, VerifyRelogin: true}
+	valid := config.FeaturesSmokeConfig{Account: "selected", BattleConfigID: 1, AcceptMissionID: 18, ClaimMissionID: 18, VerifyRelogin: true}
 	if err := validateFeatureBattleOptions(valid); err != nil {
 		t.Fatal(err)
 	}
 	for _, mutate := range []func(*config.FeaturesSmokeConfig){
 		func(o *config.FeaturesSmokeConfig) { o.BattleConfigID = 2 },
 		func(o *config.FeaturesSmokeConfig) { o.AcceptMissionID = 0 },
-		func(o *config.FeaturesSmokeConfig) { o.ClaimMissionID = 13 },
+		func(o *config.FeaturesSmokeConfig) { o.ClaimMissionID = 19 },
 		func(o *config.FeaturesSmokeConfig) { o.Scope = 1 },
 		func(o *config.FeaturesSmokeConfig) { o.VerifyRelogin = false },
 	} {
@@ -196,9 +196,9 @@ func TestFeatureBattleWaitsForServerClaimableStateWithoutLocalProgress(t *testin
 	calls := 0
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
-	list, err := waitFeatureMissionClaimable(ctx, 0, 12, func() (*scene.GetMissionListResponse, error) {
+	list, err := waitFeatureMissionClaimable(ctx, 0, 18, func() (*scene.GetMissionListResponse, error) {
 		calls++
-		return &scene.GetMissionListResponse{Missions: []*scene.PlayerMissionInfo{{MissionId: 12,
+		return &scene.GetMissionListResponse{Missions: []*scene.PlayerMissionInfo{{MissionId: 18,
 			Status: scene.PlayerMissionStatus_PLAYER_MISSION_ACTIVE, CanClaim: calls == 2}}}, nil
 	})
 	if err != nil || calls != 2 || !list.Missions[0].CanClaim {
@@ -206,7 +206,7 @@ func TestFeatureBattleWaitsForServerClaimableStateWithoutLocalProgress(t *testin
 	}
 	cancelled, stop := context.WithCancel(context.Background())
 	stop()
-	if _, err := waitFeatureMissionClaimable(cancelled, 0, 12, func() (*scene.GetMissionListResponse, error) {
+	if _, err := waitFeatureMissionClaimable(cancelled, 0, 18, func() (*scene.GetMissionListResponse, error) {
 		t.Fatal("cancelled poll invoked read")
 		return nil, nil
 	}); err == nil {

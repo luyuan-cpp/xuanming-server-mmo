@@ -363,7 +363,7 @@ friend（会话、父快照、同步摘要）、guild（会话、位置、战斗
 - **预算**：每轮最多读 `MembersPerRound`（缺省 2000）个成员的 location、发 `ScansPerRound`（缺省 512）条 SSCAN，间隔 `IntervalSeconds`（缺省 10s），用完就停，下一轮接着走。遍历位置只在进程内存里，换领导者从头开始。小集合（intset / listpack）SSCAN 一次回完、可能超过预算，余下的成员留在内存里下一轮接着核，不丢。走完一遍约 成员总数 ÷ 2000 × 10s：100 万在线（每人两个集合）约 2.8 小时。
 - **判据**：`MGetBySlot` 读 location，按 `locationOverlap` 判是否指向这个集合。指向就不动；不指向就走 `removeSceneMember`（第 3 条：SREM 之后再读一次，指向这里就加回去）。location 写坏、读 location 失败都不动，不把「不知道」当成「不指向」。成员不是合法 player_id 时直接 SREM，并打 Error。
 - **与在途请求的交错**：预占还没落点时被摘掉是安全的，落点提交之后会再 SADD（第 2 条），预占期间人数少算一个。
-- **指标**：`scene_manager_scene_member_reconcile_members_total{outcome=ok|removed|skipped|malformed|error}`、`scene_manager_scene_member_reconcile_passes_total`。`removed` 长期不为 0 说明 scene_manager 经常在进场中途崩溃，或有摘成员的路径漏了。没加告警（`deploy/` 不在这批）。
+- **指标**：`scene_manager_scene_member_reconcile_members_total{outcome=ok|removed|skipped|malformed|error}`、`scene_manager_scene_member_reconcile_passes_total`。`removed` 长期不为 0 说明 scene_manager 经常在进场中途崩溃，或有摘成员的路径漏了。没加告警（`deploy/` 不在这批）。（告警 2026-10-31 已补：`deploy/k8s/scene-manager-alerts.yaml` 组 `scene-manager.scene-member-reconcile`；「没有走完一遍」那条 2026-12-25 起按 namespace 判，每个 zone 各有一个领导者。）
 
 ### 5.11 战斗结算
 

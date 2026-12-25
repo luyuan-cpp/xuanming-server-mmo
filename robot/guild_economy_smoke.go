@@ -2,21 +2,21 @@ package main
 
 // guild-smoke 的经济段(帮会二期 B5c,设计 docs/design/guild-phase2/05-economy.md §5.40):
 // 帮主 A(robot_9214)与成员 B(robot_9215)都在 zone_a,走一遍 捐献 → 升级 → 兑换,
-// 断言帮会资金、个人帮贡、每日捐献次数,以及 scene 上的银两与背包物品。
+// 断言帮会资金、个人帮贡、每周捐献次数,以及 scene 上的银两与背包物品。
 // 由 RunGuildSmoke 在 GUILD_SMOKE_OK 之后调用(guild_smoke.economy=true),账号与管理段错开(90-consistency Y-09)。
 //
-// 数值按 2026-11-26 重做后的配表:捐献只有一档(10,000 银两 → 20 帮贡、2,000 资金、每天 3 次),
+// 数值按 2026-11-26 重做后的配表:捐献只有一档(10,000 银两 → 20 帮贡、2,000 资金、每周 3 次),
 // 1 级升 2 级要 5,000 资金,商店 17 件。2026-12-21 之前这一段还按旧的三档捐献写,改表之后必定红在第 2 步(档位数对不上)。
 //
-// 两种模式。捐献次数按玩家、按游戏日(UTC+8 05:00 切日)记,解散帮会清不掉,所以同一游戏日只能完整跑一次:
+// 两种模式。捐献次数按玩家、按游戏周(UTC+8 周一 05:00 切周)记,解散帮会清不掉,所以同一游戏周只能完整跑一次:
 //
-//	full     —— A 今天没捐过:GM 发钱 → 捐满三次 → 升级 → 兑换,全量断言数值;
-//	degraded —— 同一游戏日重跑(或 full 中途失败后重跑):只跑不依赖今日次数的拒绝类断言。
+//	full     —— A 本周没捐过:GM 发钱 → 捐满三次 → 升级 → 兑换,全量断言数值;
+//	degraded —— 同一游戏周重跑(或 full 中途失败后重跑):只跑不依赖本周次数的拒绝类断言。
 //
 // 共同步骤:
 //
 //	1. A、B 撤掉遗留申请、离开任何帮会;A 建帮(Lv.1、资金 0、上限 30),B 申请、A 审批通过;
-//	2. A 读捐献页(1 个选项、没有结算中)与商店(17 件),按今日捐献次数判模式,打印 economy mode=…;
+//	2. A 读捐献页(1 个选项、没有结算中)与商店(17 件),按本周捐献次数判模式,打印 economy mode=…;
 //	3. 读 B 的背包,银两够捐一次就 GM 扣到 0(第 8 步要 B 余额不足)。
 //
 // full:
@@ -25,7 +25,7 @@ package main
 //	5. A 连捐三次,每次之后资金 +2,000、累计 / 可用帮贡 +20,捐完资金 6,000、帮贡 60(结算中就轮询捐献页,至多 10 秒);
 //	6. A 第四次捐 → kGuildDonateLimit,资金不变;
 //	7. A 的银两 = 初值 + 50,000 − 30,000;
-//	8. B 捐献 → kGuildCurrencyInsufficient、视图 REJECTED;B 的捐献页里今日用量仍为 0,最近结果是货币不足;
+//	8. B 捐献 → kGuildCurrencyInsufficient、视图 REJECTED;B 的捐献页里本周用量仍为 0,最近结果是货币不足;
 //	9. B 升级 → kGuildRankTooLow 且回包带帮会;A 升级 → Lv.2、资金 1,000、上限 35;A 带旧等级再升一次 → 受理、仍是 Lv.2 / 1,000;
 //	10. A 读商店 → 103 已解锁、104 未解锁、可用帮贡 60、202 单次最多 1 份;
 //	11. A 兑换 101 → 可用帮贡 30,背包物品 15 数量 +5;
@@ -34,13 +34,13 @@ package main
 //
 // degraded:
 //
-//	4'. A 今日捐献已用满 3 次 → 再捐 → kGuildDonateLimit;否则打印 SKIP(捐了会给帮会加钱,打乱第 6' 步);
+//	4'. A 本周捐献已用满 3 次 → 再捐 → kGuildDonateLimit;否则打印 SKIP(捐了会给帮会加钱,打乱第 6' 步);
 //	5'. 同 full 第 8 步;
 //	6'. B 升级 → kGuildRankTooLow;A 升级 → kGuildFundsInsufficient,回包帮会资金为 0;
 //	7'. A 读商店 → 可用帮贡 0;同 full 第 12 步三条;
 //	8'. 打印 GUILD_ECONOMY_SMOKE_OK mode=degraded …,A 解散。
 //
-// 这条冒烟不测「买到周期限购上限再买被拒」:现行数值一个游戏日最多挣 60 帮贡,2 级帮会能买的限购商品最便宜的
+// 这条冒烟不测「买到周期限购上限再买被拒」:现行数值一个游戏周最多挣 60 帮贡,2 级帮会能买的限购商品最便宜的
 // 是 105 重铸砂(120 帮贡),一份都买不起,走不到上限。那条路由 go/guild/internal/data/economy_repo_test.go 的
 // TestReserveShopOrder_DebitsContributionAndOccupiesLimit 守着。
 //
@@ -76,7 +76,7 @@ const (
 	econDonateCost        uint64 = 10000 // 银两
 	econDonateGain        uint64 = 20    // 帮贡
 	econDonateFunds       uint64 = 2000  // 帮会资金
-	econDonateDailyLimit  uint32 = 3
+	econDonateWeeklyLimit uint32 = 3
 	econDonateOptionCount        = 1
 
 	econLevel1UpgradeCost uint64 = 5000 // GuildLevel[1].upgrade_cost_funds
@@ -188,7 +188,7 @@ func runGuildEconomySmoke(cfg *config.Config, stats *metrics.Stats) {
 	if len(shop.GetGoods()) != econShopGoodsCount {
 		fail("2-shop", "Shop has %d products, expected %d (default GuildShop rows)", len(shop.GetGoods()), econShopGoodsCount)
 	}
-	donateUsed := econOption(options, econDonateID).GetUsedToday()
+	donateUsed := econOption(options, econDonateID).GetUsedThisWeek()
 	mode := "degraded"
 	if donateUsed == 0 {
 		mode = "full"
@@ -222,9 +222,9 @@ func runGuildEconomyFull(a, b *guildSmokeBot, guildID uint64, fail econFail) {
 	silver0 := econCurrency(before, econCurrencySilver)
 	econGmAdd(a, fail, "4-gm-silver", econCurrencySilver, econGmSilver)
 
-	// ---- 步骤 5:捐满每日次数,每次核对资金与帮贡 ----
+	// ---- 步骤 5:捐满每周次数,每次核对资金与帮贡 ----
 	var funds, balance uint64
-	for i := uint32(1); i <= econDonateDailyLimit; i++ {
+	for i := uint32(1); i <= econDonateWeeklyLimit; i++ {
 		// 同一消息号连发:每次之间退火,别让 gate 的写类限流(5 次 / 秒)把回包吞掉。
 		time.Sleep(guildSmokeSameIdCooldown)
 		econDonateApplied(a, econDonateID, fail, fmt.Sprintf("5-donate-%d", i))
@@ -233,15 +233,15 @@ func runGuildEconomyFull(a, b *guildSmokeBot, guildID uint64, fail econFail) {
 		econCheckGuild(a, fail, fmt.Sprintf("5-funds-%d", i), 1, funds, balance, balance)
 	}
 
-	// ---- 步骤 6:再捐一次撞每日上限,资金不变 ----
+	// ---- 步骤 6:再捐一次撞每周上限,资金不变 ----
 	time.Sleep(guildSmokeSameIdCooldown)
 	if tip, _ := econDonate(a, econDonateID, fail, "6-limit"); tip != tipGuildDonateLimit {
-		fail("6-limit", "Donation number %d returned tip=%d, expected kGuildDonateLimit(%d)", econDonateDailyLimit+1, tip, tipGuildDonateLimit)
+		fail("6-limit", "Donation number %d returned tip=%d, expected kGuildDonateLimit(%d)", econDonateWeeklyLimit+1, tip, tipGuildDonateLimit)
 	}
 	econCheckGuild(a, fail, "6-limit-funds", 1, funds, balance, balance)
 
 	// ---- 步骤 7:核对银两 ----
-	spent := uint64(econDonateDailyLimit) * econDonateCost
+	spent := uint64(econDonateWeeklyLimit) * econDonateCost
 	wantSilver := silver0 + econGmSilver - spent
 	if got := econCurrency(econBag(a, fail, "7-bag"), econCurrencySilver); got != wantSilver {
 		fail("7-silver", "A silver=%d, expected initial %d + %d - %d = %d", got, silver0, econGmSilver, spent, wantSilver)
@@ -298,13 +298,13 @@ func runGuildEconomyFull(a, b *guildSmokeBot, guildID uint64, fail econFail) {
 }
 
 func runGuildEconomyDegraded(a, b *guildSmokeBot, guildID uint64, donateUsed uint32, fail econFail) {
-	// ---- 步骤 4':只有今日捐献已用满时才断言上限;否则一捐就会给帮会加钱,打乱第 6' 步 ----
-	if donateUsed == econDonateDailyLimit {
+	// ---- 步骤 4':只有本周捐献已用满时才断言上限;否则一捐就会给帮会加钱,打乱第 6' 步 ----
+	if donateUsed == econDonateWeeklyLimit {
 		if tip, _ := econDonate(a, econDonateID, fail, "4'-limit"); tip != tipGuildDonateLimit {
-			fail("4'-limit", "Donations used today=%d; another donation returned tip=%d, expected kGuildDonateLimit(%d)", donateUsed, tip, tipGuildDonateLimit)
+			fail("4'-limit", "Donations used this week=%d; another donation returned tip=%d, expected kGuildDonateLimit(%d)", donateUsed, tip, tipGuildDonateLimit)
 		}
 	} else {
-		zap.L().Info(fmt.Sprintf("[guild-smoke] SKIP step4' used_today=%d", donateUsed))
+		zap.L().Info(fmt.Sprintf("[guild-smoke] SKIP step4' used_this_week=%d", donateUsed))
 	}
 
 	// ---- 步骤 5':B 余额不足(与 full 第 8 步相同,可重复) ----
@@ -345,8 +345,8 @@ func econMemberCannotAfford(b *guildSmokeBot, fail econFail, step string) {
 			tip, donation.GetStatus(), tipGuildCurrencyInsufficient)
 	}
 	options := econDonateOptions(b, fail, step+"-options")
-	if used := econOption(options, econDonateID).GetUsedToday(); used != 0 {
-		fail(step+"-options", "After rejection B donation usage today=%d, expected 0 (REJECTED must refund the usage count)", used)
+	if used := econOption(options, econDonateID).GetUsedThisWeek(); used != 0 {
+		fail(step+"-options", "After rejection B donation usage this week=%d, expected 0 (REJECTED must refund the usage count)", used)
 	}
 	recent := options.GetRecentResults()
 	if len(recent) == 0 || recent[0].GetStatus() != guildpb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_REJECTED ||

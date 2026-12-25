@@ -63,6 +63,7 @@
 #include "table/code/petrule_table.h"
 #include "table/code/skill_table.h"
 #include "thread_context/ecs_context.h"
+#include "../mission_sample_tables.h"
 
 // Windows SDK 的同名宏会改写 protobuf 反射方法名，此处隔离宏污染。
 #ifdef GetMessage
@@ -310,8 +311,7 @@ protected:
     {
         tlsIdGeneratorManager.SetNodeId(95);
         actor_net_id::Install(tlsEcs.actorRegistry);
-        MissionTableManager::Instance().Load();
-        ConditionTableManager::Instance().Load();
+        mission_samples::Install();
         ClassTableManager::Instance().Load();
         AttributePoolTableManager::Instance().Load();
         AttributeDimensionTableManager::Instance().Load();

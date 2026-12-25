@@ -4,14 +4,14 @@
 # 无状态:不连数据库 / Redis / Kafka,只连 etcd(读词库、注册、热关停)。
 # 开了外部平台审核(k8s_deploy.ps1 -ContentGuardWeChatAppId / -ContentGuardDouyinAppId,设计 §6.5)时另连 data-service(按玩家查渠道与 openid),
 # 并出集群调平台的 HTTPS 接口:集群若限制出站,要放行 api.weixin.qq.com、developer.toutiao.com 的 443。
-# 调用方是收玩家文字的服务:login / guild / chat 按 go-zero 的发现键 contentguard.rpc 找,
+# 调用方是收玩家文字的服务:login / guild / chat 按服务名 contentguard.rpc 找,
 # scene 按 NodeInfo 前缀 ContentGuardNodeService.rpc 找;客户端到不了它(路由服的路由表里没有这个服务)。
 # k8s_deploy.ps1 的 $GoSvcCatalogue 里该条目标了 Global = $true,zone-up 会跳过它。
 # ConfigMap go-svc-content-guard-config 由脚本生成。
 #
 # 词库在 etcd,用 go/content_guard/cmd/lexicon 发布。staging / prod 的 ConfigMap 里 RequireLexicon 为 true:
 # 没加载到词库的副本 /healthz 回 503,就绪探针不过、不接流量。所以**首次部署前要先发布词库**,否则滚动发布停在就绪检查上。
-# 对外地址:写进 NodeInfo 的 IP 优先取下面注入的 POD_IP(content_guard.go advertisedHost),不能原样写 ListenOn 的 0.0.0.0。
+# 对外地址:写进 NodeInfo 的 IP 优先取下面注入的 POD_IP(shared/noderegistry AdvertisedHost),不能原样写 ListenOn 的 0.0.0.0。
 apiVersion: v1
 kind: Service
 metadata:
@@ -73,7 +73,7 @@ spec:
           env:
             - name: GOLANG_PROTOBUF_REGISTRATION_CONFLICT
               value: warn
-            # 写进 NodeInfo 的对外 IP(content_guard.go advertisedHost 优先读它)
+            # 写进 NodeInfo 的对外 IP(shared/noderegistry AdvertisedHost 优先读它)
             - name: POD_IP
               valueFrom:
                 fieldRef:

@@ -8,7 +8,7 @@ import (
 	"os"
 	"os/signal"
 	"shared/drainproof"
-	"shared/grpckeepalive"
+	"shared/grpcclient"
 	"shared/serverbase"
 	"strings"
 	"sync"
@@ -269,8 +269,8 @@ func run(c config, migrate bool) (runErr error) {
 	if err != nil {
 		return fmt.Errorf("create role fence participant: %w", err)
 	}
-	// guild 经 K8s Service 直连:对端整机掉电时,keepalive 让连接在一次调用后 20 秒内断开重连(shared/grpckeepalive)。
-	guildRPC, err := zrpc.NewClient(c.GuildRpc, zrpc.WithDialOption(grpckeepalive.DialOption()))
+	// guild 经 K8s Service 直连:对端整机掉电时,keepalive 让连接在一次调用后 10 秒内断开重连(shared/grpcclient)。
+	guildRPC, err := grpcclient.NewClient(c.GuildRpc)
 	if err != nil {
 		return fmt.Errorf("create guild client: %w", err)
 	}

@@ -59,7 +59,8 @@ def upstreams():
         registry = json.loads(startup.run(startup.DOCKER + ['exec', 'xuanming-debug-current-etcd-1',
             'etcdctl', 'get', registry_key + '/', '--prefix', '--write-out=json']))
         endpoints = [base64.b64decode(item['value']).decode('utf-8') for item in registry.get('kvs', [])]
-        startup.require(endpoints == [endpoint], 'GM RPC registry must identify the exact existing upstream')
+        # 崩溃后原地重启时，旧登记要到租约到期（最多 60 秒）才消失，其间同一个地址有两条。
+        startup.require(set(endpoints) == {endpoint}, 'GM RPC registry must identify the exact existing upstream')
         result[service] = {'name': name, 'id': row['Id'], 'imageId': row['Image'],
             'signature': startup.signature(row), 'state': startup.state(row), 'endpoint': endpoint}
     return result

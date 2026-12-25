@@ -116,11 +116,11 @@ constexpr WuxingTowerLeaderboardEntry::ParseTableT_ WuxingTowerLeaderboardEntry:
     {
       PROTOBUF_FIELD_OFFSET(WuxingTowerLeaderboardEntry, _impl_._has_bits_),
       0, // no _extensions_
-      9, 120,  // max_field_number, fast_idx_mask
+      10, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294966784,  // skipmap
+      4294966272,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      9,  // num_field_entries
+      10,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -167,7 +167,10 @@ constexpr WuxingTowerLeaderboardEntry::ParseTableT_ WuxingTowerLeaderboardEntry:
       {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(WuxingTowerLeaderboardEntry, _impl_.resonance_element_), 8>(),
        {72, 8, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerLeaderboardEntry, _impl_.resonance_element_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint64 achieved_ms = 10;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(WuxingTowerLeaderboardEntry, _impl_.achieved_ms_), 9>(),
+       {80, 9, 0,
+        PROTOBUF_FIELD_OFFSET(WuxingTowerLeaderboardEntry, _impl_.achieved_ms_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -194,6 +197,8 @@ constexpr WuxingTowerLeaderboardEntry::ParseTableT_ WuxingTowerLeaderboardEntry:
       {PROTOBUF_FIELD_OFFSET(WuxingTowerLeaderboardEntry, _impl_.use_free_preset_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 resonance_element = 9;
       {PROTOBUF_FIELD_OFFSET(WuxingTowerLeaderboardEntry, _impl_.resonance_element_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint64 achieved_ms = 10;
+      {PROTOBUF_FIELD_OFFSET(WuxingTowerLeaderboardEntry, _impl_.achieved_ms_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
@@ -224,7 +229,8 @@ inline constexpr WuxingTowerLeaderboardEntry::Impl_::Impl_(
         best_rounds_{0u},
         formation_id_{0u},
         use_free_preset_{false},
-        resonance_element_{0u} {}
+        resonance_element_{0u},
+        achieved_ms_{::uint64_t{0u}} {}
 
 template <typename>
 constexpr WuxingTowerLeaderboardEntry::WuxingTowerLeaderboardEntry(::_pbi::ConstantInitialized,
@@ -3306,11 +3312,11 @@ constexpr WuxingTowerStateSnapshot::ParseTableT_ WuxingTowerStateSnapshot::Inter
     {
       PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_._has_bits_),
       0, // no _extensions_
-      29, 248,  // max_field_number, fast_idx_mask
+      30, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      3758096384,  // skipmap
+      3221225472,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      29,  // num_field_entries
+      30,  // num_field_entries
       2,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -3326,8 +3332,8 @@ constexpr WuxingTowerStateSnapshot::ParseTableT_ WuxingTowerStateSnapshot::Inter
        {8, 4, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.week_key_)}},
       // bool run_active = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(WuxingTowerStateSnapshot, _impl_.run_active_), 11>(),
-       {16, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(WuxingTowerStateSnapshot, _impl_.run_active_), 16>(),
+       {16, 16, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.run_active_)}},
       // uint64 run_id = 3;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(WuxingTowerStateSnapshot, _impl_.run_id_), 6>(),
@@ -3362,20 +3368,20 @@ constexpr WuxingTowerStateSnapshot::ParseTableT_ WuxingTowerStateSnapshot::Inter
        {82, 1, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.pending_offer_sigil_ids_)}},
       // uint32 weekly_cleared_mask = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(WuxingTowerStateSnapshot, _impl_.weekly_cleared_mask_), 13>(),
-       {88, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(WuxingTowerStateSnapshot, _impl_.weekly_cleared_mask_), 11>(),
+       {88, 11, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.weekly_cleared_mask_)}},
       // uint32 weekly_best_floor = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(WuxingTowerStateSnapshot, _impl_.weekly_best_floor_), 14>(),
-       {96, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(WuxingTowerStateSnapshot, _impl_.weekly_best_floor_), 12>(),
+       {96, 12, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.weekly_best_floor_)}},
       // uint32 weekly_best_rounds = 13;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(WuxingTowerStateSnapshot, _impl_.weekly_best_rounds_), 15>(),
-       {104, 15, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(WuxingTowerStateSnapshot, _impl_.weekly_best_rounds_), 14>(),
+       {104, 14, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.weekly_best_rounds_)}},
       // uint64 revision = 14;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(WuxingTowerStateSnapshot, _impl_.revision_), 16>(),
-       {112, 16, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(WuxingTowerStateSnapshot, _impl_.revision_), 13>(),
+       {112, 13, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.revision_)}},
       // repeated .WuxingTowerLeaderboardEntry weekly_leaderboard = 15;
       {::_pbi::TcParser::FastMtR1,
@@ -3383,61 +3389,64 @@ constexpr WuxingTowerStateSnapshot::ParseTableT_ WuxingTowerStateSnapshot::Inter
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.weekly_leaderboard_)}},
       // uint32 run_week_key = 16;
       {::_pbi::TcParser::FastV32S2,
-       {384, 17, 0,
+       {384, 15, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.run_week_key_)}},
       // uint32 realm_version = 17;
       {::_pbi::TcParser::FastV32S2,
-       {392, 18, 0,
+       {392, 19, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.realm_version_)}},
       // bool use_free_preset = 18;
       {::_pbi::TcParser::FastV8S2,
-       {400, 12, 0,
+       {400, 17, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.use_free_preset_)}},
       // uint32 character_preset_id = 19;
       {::_pbi::TcParser::FastV32S2,
-       {408, 19, 0,
+       {408, 20, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.character_preset_id_)}},
       // uint32 pet_preset_id = 20;
       {::_pbi::TcParser::FastV32S2,
-       {416, 20, 0,
+       {416, 21, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.pet_preset_id_)}},
       // uint32 current_node_kind = 21;
       {::_pbi::TcParser::FastV32S2,
-       {424, 21, 0,
+       {424, 22, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.current_node_kind_)}},
       // uint32 pending_event_kind = 22;
       {::_pbi::TcParser::FastV32S2,
-       {432, 22, 0,
+       {432, 23, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.pending_event_kind_)}},
       // uint32 active_resonance_element = 23;
       {::_pbi::TcParser::FastV32S2,
-       {440, 23, 0,
+       {440, 24, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.active_resonance_element_)}},
       // uint32 route_choice_mask = 24;
       {::_pbi::TcParser::FastV32S2,
-       {448, 24, 0,
+       {448, 25, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.route_choice_mask_)}},
       // uint32 best_rounds_self = 25;
       {::_pbi::TcParser::FastV32S2,
-       {456, 25, 0,
+       {456, 26, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.best_rounds_self_)}},
       // uint32 best_rounds_preset = 26;
       {::_pbi::TcParser::FastV32S2,
-       {464, 26, 0,
+       {464, 27, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.best_rounds_preset_)}},
       // uint32 weekly_best_floor_preset = 27;
       {::_pbi::TcParser::FastV32S2,
-       {472, 27, 0,
+       {472, 28, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.weekly_best_floor_preset_)}},
       // uint32 weekly_best_rounds_preset = 28;
       {::_pbi::TcParser::FastV32S2,
-       {480, 28, 0,
+       {480, 29, 0,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.weekly_best_rounds_preset_)}},
       // repeated .WuxingTowerLeaderboardEntry weekly_leaderboard_preset = 29;
       {::_pbi::TcParser::FastMtR2,
        {490, 3, 1,
         PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.weekly_leaderboard_preset_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // bool ad_reroll_used = 30;
+      {::_pbi::TcParser::FastV8S2,
+       {496, 18, 0,
+        PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.ad_reroll_used_)}},
       {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
@@ -3445,7 +3454,7 @@ constexpr WuxingTowerStateSnapshot::ParseTableT_ WuxingTowerStateSnapshot::Inter
       // uint32 week_key = 1;
       {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.week_key_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool run_active = 2;
-      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.run_active_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.run_active_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint64 run_id = 3;
       {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.run_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 current_floor = 4;
@@ -3463,43 +3472,45 @@ constexpr WuxingTowerStateSnapshot::ParseTableT_ WuxingTowerStateSnapshot::Inter
       // repeated uint32 pending_offer_sigil_ids = 10;
       {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.pending_offer_sigil_ids_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
       // uint32 weekly_cleared_mask = 11;
-      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.weekly_cleared_mask_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.weekly_cleared_mask_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 weekly_best_floor = 12;
-      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.weekly_best_floor_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.weekly_best_floor_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 weekly_best_rounds = 13;
-      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.weekly_best_rounds_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.weekly_best_rounds_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 revision = 14;
-      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.revision_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.revision_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // repeated .WuxingTowerLeaderboardEntry weekly_leaderboard = 15;
       {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.weekly_leaderboard_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // uint32 run_week_key = 16;
-      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.run_week_key_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.run_week_key_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 realm_version = 17;
-      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.realm_version_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.realm_version_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool use_free_preset = 18;
-      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.use_free_preset_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.use_free_preset_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 character_preset_id = 19;
-      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.character_preset_id_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.character_preset_id_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 pet_preset_id = 20;
-      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.pet_preset_id_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.pet_preset_id_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 current_node_kind = 21;
-      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.current_node_kind_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.current_node_kind_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 pending_event_kind = 22;
-      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.pending_event_kind_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.pending_event_kind_), _Internal::kHasBitsOffset + 23, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 active_resonance_element = 23;
-      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.active_resonance_element_), _Internal::kHasBitsOffset + 23, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.active_resonance_element_), _Internal::kHasBitsOffset + 24, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 route_choice_mask = 24;
-      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.route_choice_mask_), _Internal::kHasBitsOffset + 24, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.route_choice_mask_), _Internal::kHasBitsOffset + 25, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 best_rounds_self = 25;
-      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.best_rounds_self_), _Internal::kHasBitsOffset + 25, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.best_rounds_self_), _Internal::kHasBitsOffset + 26, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 best_rounds_preset = 26;
-      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.best_rounds_preset_), _Internal::kHasBitsOffset + 26, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.best_rounds_preset_), _Internal::kHasBitsOffset + 27, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 weekly_best_floor_preset = 27;
-      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.weekly_best_floor_preset_), _Internal::kHasBitsOffset + 27, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.weekly_best_floor_preset_), _Internal::kHasBitsOffset + 28, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 weekly_best_rounds_preset = 28;
-      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.weekly_best_rounds_preset_), _Internal::kHasBitsOffset + 28, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.weekly_best_rounds_preset_), _Internal::kHasBitsOffset + 29, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated .WuxingTowerLeaderboardEntry weekly_leaderboard_preset = 29;
       {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.weekly_leaderboard_preset_), _Internal::kHasBitsOffset + 3, 1, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
+      // bool ad_reroll_used = 30;
+      {PROTOBUF_FIELD_OFFSET(WuxingTowerStateSnapshot, _impl_.ad_reroll_used_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -3552,13 +3563,14 @@ inline constexpr WuxingTowerStateSnapshot::Impl_::Impl_(
         current_floor_dungeon_id_{0u},
         current_floor_leyline_element_{0u},
         run_total_rounds_{0u},
-        run_active_{false},
-        use_free_preset_{false},
         weekly_cleared_mask_{0u},
         weekly_best_floor_{0u},
-        weekly_best_rounds_{0u},
         revision_{::uint64_t{0u}},
+        weekly_best_rounds_{0u},
         run_week_key_{0u},
+        run_active_{false},
+        use_free_preset_{false},
+        ad_reroll_used_{false},
         realm_version_{0u},
         character_preset_id_{0u},
         pet_preset_id_{0u},
@@ -6781,7 +6793,7 @@ const ::uint32_t
         1,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::WuxingTowerLeaderboardEntry, _impl_._has_bits_),
-        12, // hasbit index offset
+        13, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::WuxingTowerLeaderboardEntry, _impl_.rank_),
         PROTOBUF_FIELD_OFFSET(::WuxingTowerLeaderboardEntry, _impl_.player_id_),
         PROTOBUF_FIELD_OFFSET(::WuxingTowerLeaderboardEntry, _impl_.player_name_),
@@ -6791,6 +6803,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::WuxingTowerLeaderboardEntry, _impl_.sigil_ids_),
         PROTOBUF_FIELD_OFFSET(::WuxingTowerLeaderboardEntry, _impl_.use_free_preset_),
         PROTOBUF_FIELD_OFFSET(::WuxingTowerLeaderboardEntry, _impl_.resonance_element_),
+        PROTOBUF_FIELD_OFFSET(::WuxingTowerLeaderboardEntry, _impl_.achieved_ms_),
         3,
         2,
         1,
@@ -6800,9 +6813,10 @@ const ::uint32_t
         0,
         7,
         8,
+        9,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::WuxingTowerStateSnapshot, _impl_._has_bits_),
-        32, // hasbit index offset
+        33, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::WuxingTowerStateSnapshot, _impl_.week_key_),
         PROTOBUF_FIELD_OFFSET(::WuxingTowerStateSnapshot, _impl_.run_active_),
         PROTOBUF_FIELD_OFFSET(::WuxingTowerStateSnapshot, _impl_.run_id_),
@@ -6832,8 +6846,9 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::WuxingTowerStateSnapshot, _impl_.weekly_best_floor_preset_),
         PROTOBUF_FIELD_OFFSET(::WuxingTowerStateSnapshot, _impl_.weekly_best_rounds_preset_),
         PROTOBUF_FIELD_OFFSET(::WuxingTowerStateSnapshot, _impl_.weekly_leaderboard_preset_),
+        PROTOBUF_FIELD_OFFSET(::WuxingTowerStateSnapshot, _impl_.ad_reroll_used_),
         4,
-        11,
+        16,
         6,
         5,
         7,
@@ -6842,15 +6857,14 @@ const ::uint32_t
         10,
         0,
         1,
-        13,
-        14,
-        15,
-        16,
-        2,
-        17,
-        18,
+        11,
         12,
+        14,
+        13,
+        2,
+        15,
         19,
+        17,
         20,
         21,
         22,
@@ -6860,7 +6874,9 @@ const ::uint32_t
         26,
         27,
         28,
+        29,
         3,
+        18,
         0x000, // bitmap
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::GetWuxingTowerStateResponse, _impl_._has_bits_),
@@ -7068,33 +7084,33 @@ static const ::_pbi::MigrationSchema
         {200, sizeof(::EquipWuxingFormationRequest)},
         {205, sizeof(::EquipWuxingFormationResponse)},
         {214, sizeof(::WuxingTowerLeaderboardEntry)},
-        {235, sizeof(::WuxingTowerStateSnapshot)},
-        {296, sizeof(::GetWuxingTowerStateRequest)},
-        {297, sizeof(::GetWuxingTowerStateResponse)},
-        {304, sizeof(::StartWuxingTowerRunRequest)},
-        {313, sizeof(::StartWuxingTowerRunResponse)},
-        {320, sizeof(::PickWuxingTowerSigilRequest)},
-        {327, sizeof(::PickWuxingTowerSigilResponse)},
-        {334, sizeof(::AbandonWuxingTowerRunRequest)},
-        {339, sizeof(::AbandonWuxingTowerRunResponse)},
-        {346, sizeof(::ChooseWuxingRealmBranchRequest)},
-        {353, sizeof(::ChooseWuxingRealmBranchResponse)},
-        {360, sizeof(::ResolveWuxingRealmEventRequest)},
-        {369, sizeof(::ResolveWuxingRealmEventResponse)},
-        {378, sizeof(::SaveBattleBuildBookmarkRequest)},
-        {383, sizeof(::SaveBattleBuildBookmarkResponse)},
-        {392, sizeof(::DeleteBattleBuildBookmarkRequest)},
-        {397, sizeof(::DeleteBattleBuildBookmarkResponse)},
-        {404, sizeof(::GetSeasonStateRequest)},
-        {405, sizeof(::GetSeasonStateResponse)},
-        {412, sizeof(::EquipSeasonSealRequest)},
-        {419, sizeof(::EquipSeasonSealResponse)},
-        {426, sizeof(::CatchupSeasonSealRequest)},
-        {439, sizeof(::CatchupSeasonSealResponse)},
-        {452, sizeof(::SetRetroHonorTargetRequest)},
-        {457, sizeof(::SetRetroHonorTargetResponse)},
-        {464, sizeof(::ExpandSavedBuildSlotsRequest)},
-        {473, sizeof(::ExpandSavedBuildSlotsResponse)},
+        {237, sizeof(::WuxingTowerStateSnapshot)},
+        {300, sizeof(::GetWuxingTowerStateRequest)},
+        {301, sizeof(::GetWuxingTowerStateResponse)},
+        {308, sizeof(::StartWuxingTowerRunRequest)},
+        {317, sizeof(::StartWuxingTowerRunResponse)},
+        {324, sizeof(::PickWuxingTowerSigilRequest)},
+        {331, sizeof(::PickWuxingTowerSigilResponse)},
+        {338, sizeof(::AbandonWuxingTowerRunRequest)},
+        {343, sizeof(::AbandonWuxingTowerRunResponse)},
+        {350, sizeof(::ChooseWuxingRealmBranchRequest)},
+        {357, sizeof(::ChooseWuxingRealmBranchResponse)},
+        {364, sizeof(::ResolveWuxingRealmEventRequest)},
+        {373, sizeof(::ResolveWuxingRealmEventResponse)},
+        {382, sizeof(::SaveBattleBuildBookmarkRequest)},
+        {387, sizeof(::SaveBattleBuildBookmarkResponse)},
+        {396, sizeof(::DeleteBattleBuildBookmarkRequest)},
+        {401, sizeof(::DeleteBattleBuildBookmarkResponse)},
+        {408, sizeof(::GetSeasonStateRequest)},
+        {409, sizeof(::GetSeasonStateResponse)},
+        {416, sizeof(::EquipSeasonSealRequest)},
+        {423, sizeof(::EquipSeasonSealResponse)},
+        {430, sizeof(::CatchupSeasonSealRequest)},
+        {443, sizeof(::CatchupSeasonSealResponse)},
+        {456, sizeof(::SetRetroHonorTargetRequest)},
+        {461, sizeof(::SetRetroHonorTargetResponse)},
+        {468, sizeof(::ExpandSavedBuildSlotsRequest)},
+        {477, sizeof(::ExpandSavedBuildSlotsResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -7211,134 +7227,135 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5fseason_2eproto[] A
     "quipWuxingFormationResponse\022&\n\rerror_mes"
     "sage\030\001 \001(\0132\017.TipInfoMessage\022\035\n\025equipped_"
     "formation_id\030\002 \001(\r\022#\n\005state\030\003 \001(\0132\024.Seas"
-    "onStateSnapshot\"\331\001\n\033WuxingTowerLeaderboa"
+    "onStateSnapshot\"\356\001\n\033WuxingTowerLeaderboa"
     "rdEntry\022\014\n\004rank\030\001 \001(\r\022\021\n\tplayer_id\030\002 \001(\004"
     "\022\023\n\013player_name\030\003 \001(\t\022\022\n\nbest_floor\030\004 \001("
     "\r\022\023\n\013best_rounds\030\005 \001(\r\022\024\n\014formation_id\030\006"
     " \001(\r\022\021\n\tsigil_ids\030\007 \003(\r\022\027\n\017use_free_pres"
-    "et\030\010 \001(\010\022\031\n\021resonance_element\030\t \001(\r\"\343\006\n\030"
-    "WuxingTowerStateSnapshot\022\020\n\010week_key\030\001 \001"
-    "(\r\022\022\n\nrun_active\030\002 \001(\010\022\016\n\006run_id\030\003 \001(\004\022\025"
-    "\n\rcurrent_floor\030\004 \001(\r\022\022\n\nmax_floors\030\005 \001("
-    "\r\022 \n\030current_floor_dungeon_id\030\006 \001(\r\022%\n\035c"
-    "urrent_floor_leyline_element\030\007 \001(\r\022\030\n\020ru"
-    "n_total_rounds\030\010 \001(\r\022\030\n\020active_sigil_ids"
-    "\030\t \003(\r\022\037\n\027pending_offer_sigil_ids\030\n \003(\r\022"
-    "\033\n\023weekly_cleared_mask\030\013 \001(\r\022\031\n\021weekly_b"
-    "est_floor\030\014 \001(\r\022\032\n\022weekly_best_rounds\030\r "
-    "\001(\r\022\020\n\010revision\030\016 \001(\004\0228\n\022weekly_leaderbo"
-    "ard\030\017 \003(\0132\034.WuxingTowerLeaderboardEntry\022"
-    "\024\n\014run_week_key\030\020 \001(\r\022\025\n\rrealm_version\030\021"
-    " \001(\r\022\027\n\017use_free_preset\030\022 \001(\010\022\033\n\023charact"
-    "er_preset_id\030\023 \001(\r\022\025\n\rpet_preset_id\030\024 \001("
-    "\r\022\031\n\021current_node_kind\030\025 \001(\r\022\032\n\022pending_"
-    "event_kind\030\026 \001(\r\022 \n\030active_resonance_ele"
-    "ment\030\027 \001(\r\022\031\n\021route_choice_mask\030\030 \001(\r\022\030\n"
-    "\020best_rounds_self\030\031 \001(\r\022\032\n\022best_rounds_p"
-    "reset\030\032 \001(\r\022 \n\030weekly_best_floor_preset\030"
-    "\033 \001(\r\022!\n\031weekly_best_rounds_preset\030\034 \001(\r"
-    "\022\?\n\031weekly_leaderboard_preset\030\035 \003(\0132\034.Wu"
-    "xingTowerLeaderboardEntry\"\034\n\032GetWuxingTo"
-    "werStateRequest\"o\n\033GetWuxingTowerStateRe"
+    "et\030\010 \001(\010\022\031\n\021resonance_element\030\t \001(\r\022\023\n\013a"
+    "chieved_ms\030\n \001(\004\"\373\006\n\030WuxingTowerStateSna"
+    "pshot\022\020\n\010week_key\030\001 \001(\r\022\022\n\nrun_active\030\002 "
+    "\001(\010\022\016\n\006run_id\030\003 \001(\004\022\025\n\rcurrent_floor\030\004 \001"
+    "(\r\022\022\n\nmax_floors\030\005 \001(\r\022 \n\030current_floor_"
+    "dungeon_id\030\006 \001(\r\022%\n\035current_floor_leylin"
+    "e_element\030\007 \001(\r\022\030\n\020run_total_rounds\030\010 \001("
+    "\r\022\030\n\020active_sigil_ids\030\t \003(\r\022\037\n\027pending_o"
+    "ffer_sigil_ids\030\n \003(\r\022\033\n\023weekly_cleared_m"
+    "ask\030\013 \001(\r\022\031\n\021weekly_best_floor\030\014 \001(\r\022\032\n\022"
+    "weekly_best_rounds\030\r \001(\r\022\020\n\010revision\030\016 \001"
+    "(\004\0228\n\022weekly_leaderboard\030\017 \003(\0132\034.WuxingT"
+    "owerLeaderboardEntry\022\024\n\014run_week_key\030\020 \001"
+    "(\r\022\025\n\rrealm_version\030\021 \001(\r\022\027\n\017use_free_pr"
+    "eset\030\022 \001(\010\022\033\n\023character_preset_id\030\023 \001(\r\022"
+    "\025\n\rpet_preset_id\030\024 \001(\r\022\031\n\021current_node_k"
+    "ind\030\025 \001(\r\022\032\n\022pending_event_kind\030\026 \001(\r\022 \n"
+    "\030active_resonance_element\030\027 \001(\r\022\031\n\021route"
+    "_choice_mask\030\030 \001(\r\022\030\n\020best_rounds_self\030\031"
+    " \001(\r\022\032\n\022best_rounds_preset\030\032 \001(\r\022 \n\030week"
+    "ly_best_floor_preset\030\033 \001(\r\022!\n\031weekly_bes"
+    "t_rounds_preset\030\034 \001(\r\022\?\n\031weekly_leaderbo"
+    "ard_preset\030\035 \003(\0132\034.WuxingTowerLeaderboar"
+    "dEntry\022\026\n\016ad_reroll_used\030\036 \001(\010\"\034\n\032GetWux"
+    "ingTowerStateRequest\"o\n\033GetWuxingTowerSt"
+    "ateResponse\022&\n\rerror_message\030\001 \001(\0132\017.Tip"
+    "InfoMessage\022(\n\005state\030\002 \001(\0132\031.WuxingTower"
+    "StateSnapshot\"i\n\032StartWuxingTowerRunRequ"
+    "est\022\027\n\017use_free_preset\030\001 \001(\010\022\033\n\023characte"
+    "r_preset_id\030\002 \001(\r\022\025\n\rpet_preset_id\030\003 \001(\r"
+    "\"o\n\033StartWuxingTowerRunResponse\022&\n\rerror"
+    "_message\030\001 \001(\0132\017.TipInfoMessage\022(\n\005state"
+    "\030\002 \001(\0132\031.WuxingTowerStateSnapshot\"H\n\033Pic"
+    "kWuxingTowerSigilRequest\022\027\n\017expected_run"
+    "_id\030\001 \001(\004\022\020\n\010sigil_id\030\002 \001(\r\"p\n\034PickWuxin"
+    "gTowerSigilResponse\022&\n\rerror_message\030\001 \001"
+    "(\0132\017.TipInfoMessage\022(\n\005state\030\002 \001(\0132\031.Wux"
+    "ingTowerStateSnapshot\"7\n\034AbandonWuxingTo"
+    "werRunRequest\022\027\n\017expected_run_id\030\001 \001(\004\"q"
+    "\n\035AbandonWuxingTowerRunResponse\022&\n\rerror"
+    "_message\030\001 \001(\0132\017.TipInfoMessage\022(\n\005state"
+    "\030\002 \001(\0132\031.WuxingTowerStateSnapshot\"I\n\036Cho"
+    "oseWuxingRealmBranchRequest\022\027\n\017expected_"
+    "run_id\030\001 \001(\004\022\016\n\006branch\030\002 \001(\r\"s\n\037ChooseWu"
+    "xingRealmBranchResponse\022&\n\rerror_message"
+    "\030\001 \001(\0132\017.TipInfoMessage\022(\n\005state\030\002 \001(\0132\031"
+    ".WuxingTowerStateSnapshot\"g\n\036ResolveWuxi"
+    "ngRealmEventRequest\022\027\n\017expected_run_id\030\001"
+    " \001(\004\022\024\n\014option_index\030\002 \001(\r\022\026\n\016target_boo"
+    "n_id\030\003 \001(\r\"\214\001\n\037ResolveWuxingRealmEventRe"
     "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
     "essage\022(\n\005state\030\002 \001(\0132\031.WuxingTowerState"
-    "Snapshot\"i\n\032StartWuxingTowerRunRequest\022\027"
-    "\n\017use_free_preset\030\001 \001(\010\022\033\n\023character_pre"
-    "set_id\030\002 \001(\r\022\025\n\rpet_preset_id\030\003 \001(\r\"o\n\033S"
-    "tartWuxingTowerRunResponse\022&\n\rerror_mess"
-    "age\030\001 \001(\0132\017.TipInfoMessage\022(\n\005state\030\002 \001("
-    "\0132\031.WuxingTowerStateSnapshot\"H\n\033PickWuxi"
-    "ngTowerSigilRequest\022\027\n\017expected_run_id\030\001"
-    " \001(\004\022\020\n\010sigil_id\030\002 \001(\r\"p\n\034PickWuxingTowe"
-    "rSigilResponse\022&\n\rerror_message\030\001 \001(\0132\017."
-    "TipInfoMessage\022(\n\005state\030\002 \001(\0132\031.WuxingTo"
-    "werStateSnapshot\"7\n\034AbandonWuxingTowerRu"
-    "nRequest\022\027\n\017expected_run_id\030\001 \001(\004\"q\n\035Aba"
-    "ndonWuxingTowerRunResponse\022&\n\rerror_mess"
-    "age\030\001 \001(\0132\017.TipInfoMessage\022(\n\005state\030\002 \001("
-    "\0132\031.WuxingTowerStateSnapshot\"I\n\036ChooseWu"
-    "xingRealmBranchRequest\022\027\n\017expected_run_i"
-    "d\030\001 \001(\004\022\016\n\006branch\030\002 \001(\r\"s\n\037ChooseWuxingR"
-    "ealmBranchResponse\022&\n\rerror_message\030\001 \001("
-    "\0132\017.TipInfoMessage\022(\n\005state\030\002 \001(\0132\031.Wuxi"
-    "ngTowerStateSnapshot\"g\n\036ResolveWuxingRea"
-    "lmEventRequest\022\027\n\017expected_run_id\030\001 \001(\004\022"
-    "\024\n\014option_index\030\002 \001(\r\022\026\n\016target_boon_id\030"
-    "\003 \001(\r\"\214\001\n\037ResolveWuxingRealmEventRespons"
-    "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
-    "e\022(\n\005state\030\002 \001(\0132\031.WuxingTowerStateSnaps"
-    "hot\022\027\n\017granted_boon_id\030\003 \001(\r\"Q\n\036SaveBatt"
-    "leBuildBookmarkRequest\022/\n\010bookmark\030\001 \001(\013"
-    "2\035.SavedBattleBuildBookmarkView\"\255\001\n\037Save"
+    "Snapshot\022\027\n\017granted_boon_id\030\003 \001(\r\"Q\n\036Sav"
+    "eBattleBuildBookmarkRequest\022/\n\010bookmark\030"
+    "\001 \001(\0132\035.SavedBattleBuildBookmarkView\"\255\001\n"
+    "\037SaveBattleBuildBookmarkResponse\022&\n\rerro"
+    "r_message\030\001 \001(\0132\017.TipInfoMessage\022,\n\005save"
+    "d\030\002 \001(\0132\035.SavedBattleBuildBookmarkView\0224"
+    "\n\rall_bookmarks\030\003 \003(\0132\035.SavedBattleBuild"
+    "BookmarkView\"7\n DeleteBattleBuildBookmar"
+    "kRequest\022\023\n\013bookmark_id\030\001 \001(\004\"\201\001\n!Delete"
     "BattleBuildBookmarkResponse\022&\n\rerror_mes"
-    "sage\030\001 \001(\0132\017.TipInfoMessage\022,\n\005saved\030\002 \001"
-    "(\0132\035.SavedBattleBuildBookmarkView\0224\n\rall"
-    "_bookmarks\030\003 \003(\0132\035.SavedBattleBuildBookm"
-    "arkView\"7\n DeleteBattleBuildBookmarkRequ"
-    "est\022\023\n\013bookmark_id\030\001 \001(\004\"\201\001\n!DeleteBattl"
-    "eBuildBookmarkResponse\022&\n\rerror_message\030"
-    "\001 \001(\0132\017.TipInfoMessage\0224\n\rall_bookmarks\030"
-    "\002 \003(\0132\035.SavedBattleBuildBookmarkView\"\027\n\025"
-    "GetSeasonStateRequest\"e\n\026GetSeasonStateR"
-    "esponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfo"
-    "Message\022#\n\005state\030\002 \001(\0132\024.SeasonStateSnap"
-    "shot\"<\n\026EquipSeasonSealRequest\022\021\n\tseason"
-    "_id\030\001 \001(\r\022\017\n\007seal_id\030\002 \001(\r\"f\n\027EquipSeaso"
-    "nSealResponse\022&\n\rerror_message\030\001 \001(\0132\017.T"
-    "ipInfoMessage\022#\n\005state\030\002 \001(\0132\024.SeasonSta"
-    "teSnapshot\"\235\001\n\030CatchupSeasonSealRequest\022"
-    "\031\n\021client_request_id\030\001 \001(\004\022\021\n\tseason_id\030"
-    "\002 \001(\r\022\025\n\rpoints_to_buy\030\003 \001(\r\022\036\n\026expected"
-    "_currency_type\030\004 \001(\r\022\034\n\024expected_total_p"
-    "rice\030\005 \001(\004\"\250\001\n\031CatchupSeasonSealResponse"
-    "\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage"
-    "\022#\n\005state\030\002 \001(\0132\024.SeasonStateSnapshot\022\020\n"
-    "\010replayed\030\003 \001(\010\022\024\n\014added_points\030\004 \001(\r\022\026\n"
-    "\016spent_currency\030\005 \001(\004\"/\n\032SetRetroHonorTa"
-    "rgetRequest\022\021\n\tseason_id\030\001 \001(\r\"j\n\033SetRet"
-    "roHonorTargetResponse\022&\n\rerror_message\030\001"
-    " \001(\0132\017.TipInfoMessage\022#\n\005state\030\002 \001(\0132\024.S"
-    "easonStateSnapshot\"t\n\034ExpandSavedBuildSl"
-    "otsRequest\022\031\n\021client_request_id\030\001 \001(\004\022\031\n"
-    "\021expected_capacity\030\002 \001(\r\022\036\n\026expected_pri"
-    "ce_diamond\030\003 \001(\004\"\332\001\n\035ExpandSavedBuildSlo"
-    "tsResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipI"
-    "nfoMessage\022\020\n\010replayed\030\002 \001(\010\022\024\n\014new_capa"
-    "city\030\003 \001(\r\022\024\n\014max_capacity\030\004 \001(\r\022\025\n\rspen"
-    "t_diamond\030\005 \001(\004\022\027\n\017diamond_balance\030\006 \001(\004"
-    "\022#\n\005state\030\007 \001(\0132\024.SeasonStateSnapshot2\310\t"
-    "\n\027SceneSeasonClientPlayer\022A\n\016GetSeasonSt"
-    "ate\022\026.GetSeasonStateRequest\032\027.GetSeasonS"
-    "tateResponse\022D\n\017EquipSeasonSeal\022\027.EquipS"
-    "easonSealRequest\032\030.EquipSeasonSealRespon"
-    "se\022J\n\021CatchupSeasonSeal\022\031.CatchupSeasonS"
-    "ealRequest\032\032.CatchupSeasonSealResponse\022S"
-    "\n\024EquipWuxingFormation\022\034.EquipWuxingForm"
-    "ationRequest\032\035.EquipWuxingFormationRespo"
-    "nse\022P\n\023GetWuxingTowerState\022\033.GetWuxingTo"
-    "werStateRequest\032\034.GetWuxingTowerStateRes"
-    "ponse\022P\n\023StartWuxingTowerRun\022\033.StartWuxi"
-    "ngTowerRunRequest\032\034.StartWuxingTowerRunR"
-    "esponse\022S\n\024PickWuxingTowerSigil\022\034.PickWu"
-    "xingTowerSigilRequest\032\035.PickWuxingTowerS"
-    "igilResponse\022V\n\025AbandonWuxingTowerRun\022\035."
-    "AbandonWuxingTowerRunRequest\032\036.AbandonWu"
-    "xingTowerRunResponse\022\\\n\027SaveBattleBuildB"
-    "ookmark\022\037.SaveBattleBuildBookmarkRequest"
-    "\032 .SaveBattleBuildBookmarkResponse\022b\n\031De"
-    "leteBattleBuildBookmark\022!.DeleteBattleBu"
-    "ildBookmarkRequest\032\".DeleteBattleBuildBo"
-    "okmarkResponse\022P\n\023SetRetroHonorTarget\022\033."
-    "SetRetroHonorTargetRequest\032\034.SetRetroHon"
-    "orTargetResponse\022\\\n\027ChooseWuxingRealmBra"
-    "nch\022\037.ChooseWuxingRealmBranchRequest\032 .C"
-    "hooseWuxingRealmBranchResponse\022\\\n\027Resolv"
-    "eWuxingRealmEvent\022\037.ResolveWuxingRealmEv"
-    "entRequest\032 .ResolveWuxingRealmEventResp"
-    "onse\022V\n\025ExpandSavedBuildSlots\022\035.ExpandSa"
-    "vedBuildSlotsRequest\032\036.ExpandSavedBuildS"
-    "lotsResponse\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230\324a\003"
-    "b\006proto3"
+    "sage\030\001 \001(\0132\017.TipInfoMessage\0224\n\rall_bookm"
+    "arks\030\002 \003(\0132\035.SavedBattleBuildBookmarkVie"
+    "w\"\027\n\025GetSeasonStateRequest\"e\n\026GetSeasonS"
+    "tateResponse\022&\n\rerror_message\030\001 \001(\0132\017.Ti"
+    "pInfoMessage\022#\n\005state\030\002 \001(\0132\024.SeasonStat"
+    "eSnapshot\"<\n\026EquipSeasonSealRequest\022\021\n\ts"
+    "eason_id\030\001 \001(\r\022\017\n\007seal_id\030\002 \001(\r\"f\n\027Equip"
+    "SeasonSealResponse\022&\n\rerror_message\030\001 \001("
+    "\0132\017.TipInfoMessage\022#\n\005state\030\002 \001(\0132\024.Seas"
+    "onStateSnapshot\"\235\001\n\030CatchupSeasonSealReq"
+    "uest\022\031\n\021client_request_id\030\001 \001(\004\022\021\n\tseaso"
+    "n_id\030\002 \001(\r\022\025\n\rpoints_to_buy\030\003 \001(\r\022\036\n\026exp"
+    "ected_currency_type\030\004 \001(\r\022\034\n\024expected_to"
+    "tal_price\030\005 \001(\004\"\250\001\n\031CatchupSeasonSealRes"
+    "ponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMe"
+    "ssage\022#\n\005state\030\002 \001(\0132\024.SeasonStateSnapsh"
+    "ot\022\020\n\010replayed\030\003 \001(\010\022\024\n\014added_points\030\004 \001"
+    "(\r\022\026\n\016spent_currency\030\005 \001(\004\"/\n\032SetRetroHo"
+    "norTargetRequest\022\021\n\tseason_id\030\001 \001(\r\"j\n\033S"
+    "etRetroHonorTargetResponse\022&\n\rerror_mess"
+    "age\030\001 \001(\0132\017.TipInfoMessage\022#\n\005state\030\002 \001("
+    "\0132\024.SeasonStateSnapshot\"t\n\034ExpandSavedBu"
+    "ildSlotsRequest\022\031\n\021client_request_id\030\001 \001"
+    "(\004\022\031\n\021expected_capacity\030\002 \001(\r\022\036\n\026expecte"
+    "d_price_diamond\030\003 \001(\004\"\332\001\n\035ExpandSavedBui"
+    "ldSlotsResponse\022&\n\rerror_message\030\001 \001(\0132\017"
+    ".TipInfoMessage\022\020\n\010replayed\030\002 \001(\010\022\024\n\014new"
+    "_capacity\030\003 \001(\r\022\024\n\014max_capacity\030\004 \001(\r\022\025\n"
+    "\rspent_diamond\030\005 \001(\004\022\027\n\017diamond_balance\030"
+    "\006 \001(\004\022#\n\005state\030\007 \001(\0132\024.SeasonStateSnapsh"
+    "ot2\310\t\n\027SceneSeasonClientPlayer\022A\n\016GetSea"
+    "sonState\022\026.GetSeasonStateRequest\032\027.GetSe"
+    "asonStateResponse\022D\n\017EquipSeasonSeal\022\027.E"
+    "quipSeasonSealRequest\032\030.EquipSeasonSealR"
+    "esponse\022J\n\021CatchupSeasonSeal\022\031.CatchupSe"
+    "asonSealRequest\032\032.CatchupSeasonSealRespo"
+    "nse\022S\n\024EquipWuxingFormation\022\034.EquipWuxin"
+    "gFormationRequest\032\035.EquipWuxingFormation"
+    "Response\022P\n\023GetWuxingTowerState\022\033.GetWux"
+    "ingTowerStateRequest\032\034.GetWuxingTowerSta"
+    "teResponse\022P\n\023StartWuxingTowerRun\022\033.Star"
+    "tWuxingTowerRunRequest\032\034.StartWuxingTowe"
+    "rRunResponse\022S\n\024PickWuxingTowerSigil\022\034.P"
+    "ickWuxingTowerSigilRequest\032\035.PickWuxingT"
+    "owerSigilResponse\022V\n\025AbandonWuxingTowerR"
+    "un\022\035.AbandonWuxingTowerRunRequest\032\036.Aban"
+    "donWuxingTowerRunResponse\022\\\n\027SaveBattleB"
+    "uildBookmark\022\037.SaveBattleBuildBookmarkRe"
+    "quest\032 .SaveBattleBuildBookmarkResponse\022"
+    "b\n\031DeleteBattleBuildBookmark\022!.DeleteBat"
+    "tleBuildBookmarkRequest\032\".DeleteBattleBu"
+    "ildBookmarkResponse\022P\n\023SetRetroHonorTarg"
+    "et\022\033.SetRetroHonorTargetRequest\032\034.SetRet"
+    "roHonorTargetResponse\022\\\n\027ChooseWuxingRea"
+    "lmBranch\022\037.ChooseWuxingRealmBranchReques"
+    "t\032 .ChooseWuxingRealmBranchResponse\022\\\n\027R"
+    "esolveWuxingRealmEvent\022\037.ResolveWuxingRe"
+    "almEventRequest\032 .ResolveWuxingRealmEven"
+    "tResponse\022V\n\025ExpandSavedBuildSlots\022\035.Exp"
+    "andSavedBuildSlotsRequest\032\036.ExpandSavedB"
+    "uildSlotsResponse\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200\001"
+    "\001\230\324a\003b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_2fplayer_5fseason_2eproto_deps[2] = {
@@ -7349,7 +7366,7 @@ static ::absl::once_flag descriptor_table_proto_2fscene_2fplayer_5fseason_2eprot
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5fseason_2eproto = {
     false,
     false,
-    8048,
+    8093,
     descriptor_table_protodef_proto_2fscene_2fplayer_5fseason_2eproto,
     "proto/scene/player_season.proto",
     &descriptor_table_proto_2fscene_2fplayer_5fseason_2eproto_once,
@@ -11354,9 +11371,9 @@ WuxingTowerLeaderboardEntry::WuxingTowerLeaderboardEntry(
                offsetof(Impl_, player_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, player_id_),
-           offsetof(Impl_, resonance_element_) -
+           offsetof(Impl_, achieved_ms_) -
                offsetof(Impl_, player_id_) +
-               sizeof(Impl_::resonance_element_));
+               sizeof(Impl_::achieved_ms_));
 
   // @@protoc_insertion_point(copy_constructor:WuxingTowerLeaderboardEntry)
 }
@@ -11377,9 +11394,9 @@ inline void WuxingTowerLeaderboardEntry::SharedCtor(::_pb::Arena* PROTOBUF_NULLA
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, player_id_),
            0,
-           offsetof(Impl_, resonance_element_) -
+           offsetof(Impl_, achieved_ms_) -
                offsetof(Impl_, player_id_) +
-               sizeof(Impl_::resonance_element_));
+               sizeof(Impl_::achieved_ms_));
 }
 WuxingTowerLeaderboardEntry::~WuxingTowerLeaderboardEntry() {
   // @@protoc_insertion_point(destructor:WuxingTowerLeaderboardEntry)
@@ -11443,7 +11460,11 @@ PROTOBUF_NOINLINE void WuxingTowerLeaderboardEntry::Clear() {
         reinterpret_cast<char*>(&_impl_.use_free_preset_) -
         reinterpret_cast<char*>(&_impl_.player_id_)) + sizeof(_impl_.use_free_preset_));
   }
-  _impl_.resonance_element_ = 0u;
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+    ::memset(&_impl_.resonance_element_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.achieved_ms_) -
+        reinterpret_cast<char*>(&_impl_.resonance_element_)) + sizeof(_impl_.achieved_ms_));
+  }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -11551,6 +11572,15 @@ PROTOBUF_NOINLINE void WuxingTowerLeaderboardEntry::Clear() {
     }
   }
 
+  // uint64 achieved_ms = 10;
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (this_._internal_achieved_ms() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          10, this_._internal_achieved_ms(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -11633,12 +11663,19 @@ PROTOBUF_NOINLINE void WuxingTowerLeaderboardEntry::Clear() {
       }
     }
   }
-   {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
     // uint32 resonance_element = 9;
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_resonance_element() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_resonance_element());
+      }
+    }
+    // uint64 achieved_ms = 10;
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+      if (this_._internal_achieved_ms() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_achieved_ms());
       }
     }
   }
@@ -11703,9 +11740,16 @@ void WuxingTowerLeaderboardEntry::MergeImpl(::google::protobuf::MessageLite& to_
       }
     }
   }
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-    if (from._internal_resonance_element() != 0) {
-      _this->_impl_.resonance_element_ = from._impl_.resonance_element_;
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (from._internal_resonance_element() != 0) {
+        _this->_impl_.resonance_element_ = from._impl_.resonance_element_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+      if (from._internal_achieved_ms() != 0) {
+        _this->_impl_.achieved_ms_ = from._impl_.achieved_ms_;
+      }
     }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
@@ -11730,8 +11774,8 @@ void WuxingTowerLeaderboardEntry::InternalSwap(WuxingTowerLeaderboardEntry* PROT
   _impl_.sigil_ids_.InternalSwap(&other->_impl_.sigil_ids_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.player_name_, &other->_impl_.player_name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(WuxingTowerLeaderboardEntry, _impl_.resonance_element_)
-      + sizeof(WuxingTowerLeaderboardEntry::_impl_.resonance_element_)
+      PROTOBUF_FIELD_OFFSET(WuxingTowerLeaderboardEntry, _impl_.achieved_ms_)
+      + sizeof(WuxingTowerLeaderboardEntry::_impl_.achieved_ms_)
       - PROTOBUF_FIELD_OFFSET(WuxingTowerLeaderboardEntry, _impl_.player_id_)>(
           reinterpret_cast<char*>(&_impl_.player_id_),
           reinterpret_cast<char*>(&other->_impl_.player_id_));
@@ -11917,18 +11961,18 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
   }
   if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     ::memset(&_impl_.current_floor_dungeon_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.weekly_best_rounds_) -
-        reinterpret_cast<char*>(&_impl_.current_floor_dungeon_id_)) + sizeof(_impl_.weekly_best_rounds_));
+        reinterpret_cast<char*>(&_impl_.run_week_key_) -
+        reinterpret_cast<char*>(&_impl_.current_floor_dungeon_id_)) + sizeof(_impl_.run_week_key_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
-    ::memset(&_impl_.revision_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.active_resonance_element_) -
-        reinterpret_cast<char*>(&_impl_.revision_)) + sizeof(_impl_.active_resonance_element_));
+    ::memset(&_impl_.run_active_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.pending_event_kind_) -
+        reinterpret_cast<char*>(&_impl_.run_active_)) + sizeof(_impl_.pending_event_kind_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x1f000000U)) {
-    ::memset(&_impl_.route_choice_mask_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x3f000000U)) {
+    ::memset(&_impl_.active_resonance_element_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.weekly_best_rounds_preset_) -
-        reinterpret_cast<char*>(&_impl_.route_choice_mask_)) + sizeof(_impl_.weekly_best_rounds_preset_));
+        reinterpret_cast<char*>(&_impl_.active_resonance_element_)) + sizeof(_impl_.weekly_best_rounds_preset_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -11963,7 +12007,7 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
   }
 
   // bool run_active = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
     if (this_._internal_run_active() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -12048,7 +12092,7 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
   }
 
   // uint32 weekly_cleared_mask = 11;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_weekly_cleared_mask() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12057,7 +12101,7 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
   }
 
   // uint32 weekly_best_floor = 12;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (this_._internal_weekly_best_floor() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12066,7 +12110,7 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
   }
 
   // uint32 weekly_best_rounds = 13;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
     if (this_._internal_weekly_best_rounds() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12075,7 +12119,7 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
   }
 
   // uint64 revision = 14;
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
     if (this_._internal_revision() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -12097,7 +12141,7 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
   }
 
   // uint32 run_week_key = 16;
-  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
     if (this_._internal_run_week_key() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12106,7 +12150,7 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
   }
 
   // uint32 realm_version = 17;
-  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
     if (this_._internal_realm_version() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12115,7 +12159,7 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
   }
 
   // bool use_free_preset = 18;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
     if (this_._internal_use_free_preset() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -12124,7 +12168,7 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
   }
 
   // uint32 character_preset_id = 19;
-  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
     if (this_._internal_character_preset_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12133,7 +12177,7 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
   }
 
   // uint32 pet_preset_id = 20;
-  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
     if (this_._internal_pet_preset_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12142,7 +12186,7 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
   }
 
   // uint32 current_node_kind = 21;
-  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
     if (this_._internal_current_node_kind() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12151,7 +12195,7 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
   }
 
   // uint32 pending_event_kind = 22;
-  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
     if (this_._internal_pending_event_kind() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12160,7 +12204,7 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
   }
 
   // uint32 active_resonance_element = 23;
-  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
     if (this_._internal_active_resonance_element() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12169,7 +12213,7 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
   }
 
   // uint32 route_choice_mask = 24;
-  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x02000000U)) {
     if (this_._internal_route_choice_mask() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12178,7 +12222,7 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
   }
 
   // uint32 best_rounds_self = 25;
-  if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x04000000U)) {
     if (this_._internal_best_rounds_self() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12187,7 +12231,7 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
   }
 
   // uint32 best_rounds_preset = 26;
-  if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x08000000U)) {
     if (this_._internal_best_rounds_preset() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12196,7 +12240,7 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
   }
 
   // uint32 weekly_best_floor_preset = 27;
-  if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x10000000U)) {
     if (this_._internal_weekly_best_floor_preset() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12205,7 +12249,7 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
   }
 
   // uint32 weekly_best_rounds_preset = 28;
-  if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x20000000U)) {
     if (this_._internal_weekly_best_rounds_preset() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12223,6 +12267,15 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
           ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
               29, repfield, repfield.GetCachedSize(),
               target, stream);
+    }
+  }
+
+  // bool ad_reroll_used = 30;
+  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (this_._internal_ad_reroll_used() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteBoolToArray(
+          30, this_._internal_ad_reroll_used(), target);
     }
   }
 
@@ -12331,129 +12384,135 @@ PROTOBUF_NOINLINE void WuxingTowerStateSnapshot::Clear() {
             this_._internal_run_total_rounds());
       }
     }
-    // bool run_active = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
-      if (this_._internal_run_active() != 0) {
-        total_size += 2;
-      }
-    }
-    // bool use_free_preset = 18;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
-      if (this_._internal_use_free_preset() != 0) {
-        total_size += 3;
-      }
-    }
     // uint32 weekly_cleared_mask = 11;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_weekly_cleared_mask() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_weekly_cleared_mask());
       }
     }
     // uint32 weekly_best_floor = 12;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (this_._internal_weekly_best_floor() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_weekly_best_floor());
       }
     }
-    // uint32 weekly_best_rounds = 13;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
-      if (this_._internal_weekly_best_rounds() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
-            this_._internal_weekly_best_rounds());
-      }
-    }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     // uint64 revision = 14;
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_revision() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_revision());
       }
     }
+    // uint32 weekly_best_rounds = 13;
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+      if (this_._internal_weekly_best_rounds() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_weekly_best_rounds());
+      }
+    }
     // uint32 run_week_key = 16;
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (this_._internal_run_week_key() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_run_week_key());
       }
     }
-    // uint32 realm_version = 17;
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
+    // bool run_active = 2;
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+      if (this_._internal_run_active() != 0) {
+        total_size += 2;
+      }
+    }
+    // bool use_free_preset = 18;
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+      if (this_._internal_use_free_preset() != 0) {
+        total_size += 3;
+      }
+    }
+    // bool ad_reroll_used = 30;
     if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+      if (this_._internal_ad_reroll_used() != 0) {
+        total_size += 3;
+      }
+    }
+    // uint32 realm_version = 17;
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (this_._internal_realm_version() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_realm_version());
       }
     }
     // uint32 character_preset_id = 19;
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (this_._internal_character_preset_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_character_preset_id());
       }
     }
     // uint32 pet_preset_id = 20;
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
       if (this_._internal_pet_preset_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_pet_preset_id());
       }
     }
     // uint32 current_node_kind = 21;
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
       if (this_._internal_current_node_kind() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_current_node_kind());
       }
     }
     // uint32 pending_event_kind = 22;
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
       if (this_._internal_pending_event_kind() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_pending_event_kind());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x3f000000U)) {
     // uint32 active_resonance_element = 23;
-    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (this_._internal_active_resonance_element() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_active_resonance_element());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x1f000000U)) {
     // uint32 route_choice_mask = 24;
-    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
       if (this_._internal_route_choice_mask() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_route_choice_mask());
       }
     }
     // uint32 best_rounds_self = 25;
-    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
       if (this_._internal_best_rounds_self() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_best_rounds_self());
       }
     }
     // uint32 best_rounds_preset = 26;
-    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
       if (this_._internal_best_rounds_preset() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_best_rounds_preset());
       }
     }
     // uint32 weekly_best_floor_preset = 27;
-    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
       if (this_._internal_weekly_best_floor_preset() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_weekly_best_floor_preset());
       }
     }
     // uint32 weekly_best_rounds_preset = 28;
-    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
       if (this_._internal_weekly_best_rounds_preset() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_weekly_best_rounds_preset());
@@ -12533,95 +12592,100 @@ void WuxingTowerStateSnapshot::MergeImpl(::google::protobuf::MessageLite& to_msg
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000800U)) {
-      if (from._internal_run_active() != 0) {
-        _this->_impl_.run_active_ = from._impl_.run_active_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
-      if (from._internal_use_free_preset() != 0) {
-        _this->_impl_.use_free_preset_ = from._impl_.use_free_preset_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (from._internal_weekly_cleared_mask() != 0) {
         _this->_impl_.weekly_cleared_mask_ = from._impl_.weekly_cleared_mask_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (from._internal_weekly_best_floor() != 0) {
         _this->_impl_.weekly_best_floor_ = from._impl_.weekly_best_floor_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+      if (from._internal_revision() != 0) {
+        _this->_impl_.revision_ = from._impl_.revision_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (from._internal_weekly_best_rounds() != 0) {
         _this->_impl_.weekly_best_rounds_ = from._impl_.weekly_best_rounds_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+      if (from._internal_run_week_key() != 0) {
+        _this->_impl_.run_week_key_ = from._impl_.run_week_key_;
       }
     }
   }
   if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
-      if (from._internal_revision() != 0) {
-        _this->_impl_.revision_ = from._impl_.revision_;
+      if (from._internal_run_active() != 0) {
+        _this->_impl_.run_active_ = from._impl_.run_active_;
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00020000U)) {
-      if (from._internal_run_week_key() != 0) {
-        _this->_impl_.run_week_key_ = from._impl_.run_week_key_;
+      if (from._internal_use_free_preset() != 0) {
+        _this->_impl_.use_free_preset_ = from._impl_.use_free_preset_;
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+      if (from._internal_ad_reroll_used() != 0) {
+        _this->_impl_.ad_reroll_used_ = from._impl_.ad_reroll_used_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (from._internal_realm_version() != 0) {
         _this->_impl_.realm_version_ = from._impl_.realm_version_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (from._internal_character_preset_id() != 0) {
         _this->_impl_.character_preset_id_ = from._impl_.character_preset_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
       if (from._internal_pet_preset_id() != 0) {
         _this->_impl_.pet_preset_id_ = from._impl_.pet_preset_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
       if (from._internal_current_node_kind() != 0) {
         _this->_impl_.current_node_kind_ = from._impl_.current_node_kind_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
       if (from._internal_pending_event_kind() != 0) {
         _this->_impl_.pending_event_kind_ = from._impl_.pending_event_kind_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x3f000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (from._internal_active_resonance_element() != 0) {
         _this->_impl_.active_resonance_element_ = from._impl_.active_resonance_element_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x1f000000U)) {
-    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
       if (from._internal_route_choice_mask() != 0) {
         _this->_impl_.route_choice_mask_ = from._impl_.route_choice_mask_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
       if (from._internal_best_rounds_self() != 0) {
         _this->_impl_.best_rounds_self_ = from._impl_.best_rounds_self_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
       if (from._internal_best_rounds_preset() != 0) {
         _this->_impl_.best_rounds_preset_ = from._impl_.best_rounds_preset_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
       if (from._internal_weekly_best_floor_preset() != 0) {
         _this->_impl_.weekly_best_floor_preset_ = from._impl_.weekly_best_floor_preset_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
       if (from._internal_weekly_best_rounds_preset() != 0) {
         _this->_impl_.weekly_best_rounds_preset_ = from._impl_.weekly_best_rounds_preset_;
       }

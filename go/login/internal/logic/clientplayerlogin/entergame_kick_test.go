@@ -116,17 +116,19 @@ type kickLocator struct {
 	mu                sync.Mutex
 	getSessionCalls   int
 	getSessionCtxs    []kickCtxObservation
+	getSessionOpts    [][]grpc.CallOption
 	setSessions       []*plpb.SetSessionRequest
 	reconnects        []*plpb.ReconnectRequest
 	disconnecting     []*plpb.SetDisconnectingRequest
 	disconnectingCtxs []kickCtxObservation
 }
 
-func (f *kickLocator) GetSession(ctx context.Context, _ *plpb.GetSessionRequest, _ ...grpc.CallOption) (*plpb.GetSessionResponse, error) {
+func (f *kickLocator) GetSession(ctx context.Context, _ *plpb.GetSessionRequest, opts ...grpc.CallOption) (*plpb.GetSessionResponse, error) {
 	f.events.add("GetSession")
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.getSessionCtxs = append(f.getSessionCtxs, observeKickCtx(ctx))
+	f.getSessionOpts = append(f.getSessionOpts, opts)
 	idx := f.getSessionCalls
 	f.getSessionCalls++
 	if len(f.getSessionReplies) == 0 {

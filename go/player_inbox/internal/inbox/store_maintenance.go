@@ -109,7 +109,7 @@ func (s *Store) DeferNotifyDue(ctx context.Context, playerID uint64, domain inbo
 
 // ── 终态载荷置空(2026-12-09,docs/design/player-data-capacity-and-slimming-audit.md「收件箱终态载荷」)──
 //
-// 终态行(APPLIED / REJECTED / VOIDED)不会再被投递,也不会被改回 PENDING(运维写入只动 PENDING,对账只读),载荷只剩
+// 终态行(APPLIED / REJECTED / VOIDED)不会再被投递,也不会被改回 PENDING(运维写入只动 PENDING),载荷只剩
 // 客诉与排查用;过了保留期就置空。行、唯一收据、content_sha256、原归属都留着(IB-2 / IB-9 照旧):重投判重与 Battle 收据
 // 查询只核内容摘要(它覆盖类型、签发时刻与载荷),不读载荷,与删角收尾去标识之后同一口径(RolePurge)。
 
@@ -142,7 +142,8 @@ func (s *Store) OldestTerminalUpdatedMs(ctx context.Context, shard uint32) (olde
 
 // ClearTerminalPayloads 把一个分片里 updated_ms ∈ [fromMs, toMs) 的终态行载荷置空,最多 limit 行,回实际改了几行。
 // 已置空的行由 WHERE 里「payload 不是空串」的条件跳过:幂等,成员表短暂不一致时两个副本清同一片只是各改各的行。
-// 不改 updated_ms(对账按它取「最近终结」的行);不过角色护栏:删角收尾清空过的行这里不再改,正好同时写到他的几行时见 RolePurge。
+// 不改 updated_ms(终结时刻:置空自己的游标和整库回档时圈受影响的玩家都按它取行);
+// 不过角色护栏:删角收尾清空过的行这里不再改,正好同时写到他的几行时见 RolePurge。
 func (s *Store) ClearTerminalPayloads(ctx context.Context, shard uint32, fromMs, toMs uint64, limit int) (int64, error) {
 	args := append([]any{[]byte{}, shard}, terminalItemStateArgs...)
 	args = append(args, fromMs, toMs, limit)
@@ -226,9 +227,8 @@ func (s *Store) scanShardGauges(ctx context.Context, shard uint32, cut GaugeCuto
 	return sc, nil
 }
 
-// FinalizedRef 是对账要核对的一条条目行:对账谓词 reconcileDiff / finalizedLedgerGap 用到的列,外加翻页游标要的 updated_ms。
-// 定时对账由 RecentlyFinalized 读出(只读消费方终结的行);ReconcilePlayer 由 forEachPlayerItemsPage 读出(这名玩家的全部行,
-// 含 PENDING)。两处都只读这几列(queryFinalizedRefs)。
+// FinalizedRef 是 ReconcilePlayer 要核对的一条条目行,只有判定(reconcileDiff / finalizedLedgerGap)用到的列。
+// 由 forEachPlayerItemsPage 读出这名玩家的全部行,含 PENDING。
 type FinalizedRef struct {
 	PlayerID      uint64
 	Domain        inboxpb.PlayerInboxDomain
@@ -238,44 +238,11 @@ type FinalizedRef struct {
 	MsgType       inboxpb.PlayerInboxMessageType
 	OutcomeReason uint32
 	FinalizedBy   inboxpb.PlayerInboxFinalizer
-	UpdatedMs     uint64
 }
 
-const finalizedRefColumns = "`player_id`, `domain`, `seq`, `state`, `request_id`, `msg_type`, `outcome_reason`, `finalized_by`, `updated_ms`"
+const finalizedRefColumns = "`player_id`, `domain`, `seq`, `state`, `request_id`, `msg_type`, `outcome_reason`, `finalized_by`"
 
-// RecentlyFinalized 读一个分片里 updated_ms ≥ sinceMs、由消费方终结的终态行的一页,最多 limit 条(设计 §9.3)。
-//
-// 按 (updated_ms, player_id, domain, seq) **降序**、键集翻页:before 为 nil 从最新的一行读起,否则只读严格排在
-// before 之后(更旧)的行。后三项即主键,同一分片内全序唯一,翻页不重不漏;终态行的 updated_ms 终结之后不再变。
-// 降序的理由:单片读满上限时被截掉的是最老的那部分 —— 它们在更早的轮次里已经作为「最新」被核对过,
-// 而刚终结的行(新丢的数据)每一轮都最先被核对。
-//
-// 必须有 ORDER BY(评审 M5):没有它,LIMIT 截下的是索引 (shard, state, updated_ms) 上 state 最小的那一段
-// (APPLIED),REJECTED / VOIDED 会被挤掉。ORDER BY 横跨 state IN (…) 的四个值,索引给不出这个序,
-// 数据库要对窗口内该片的终态行排一次序;GM 域量很小(设计 §9.3),可以接受。
-// 游标条件写成展开式而不是行比较 `(a, b, …) < (?, ?, …)`:MySQL 对行比较不做范围优化(同 guild activity_repo)。
-func (s *Store) RecentlyFinalized(ctx context.Context, shard uint32, sinceMs uint64, before *FinalizedRef, limit int) ([]FinalizedRef, error) {
-	query := "SELECT " + finalizedRefColumns + " FROM " + itemTable +
-		" WHERE `shard` = ? AND `state` IN " + terminalStatesSQL + " AND `updated_ms` >= ? AND `finalized_by` = ?"
-	args := []any{shard, sinceMs, uint32(inboxpb.PlayerInboxFinalizer_PLAYER_INBOX_FINALIZER_CONSUMER)}
-	if before != nil {
-		query += " AND (`updated_ms` < ? OR (`updated_ms` = ? AND (`player_id` < ? OR (`player_id` = ? AND" +
-			" (`domain` < ? OR (`domain` = ? AND `seq` < ?))))))"
-		args = append(args, before.UpdatedMs, before.UpdatedMs, before.PlayerID, before.PlayerID,
-			uint32(before.Domain), uint32(before.Domain), before.Seq)
-	}
-	query += " ORDER BY `updated_ms` DESC, `player_id` DESC, `domain` DESC, `seq` DESC LIMIT ?"
-	args = append(args, limit)
-
-	refs, err := s.queryFinalizedRefs(ctx, query, args...)
-	if err != nil {
-		return nil, fmt.Errorf("inbox: scan finalized shard=%d: %w", shard, err)
-	}
-	return refs, nil
-}
-
-// queryFinalizedRefs 执行一条按 finalizedRefColumns 选列的查询,把每行扫成 FinalizedRef。
-// 定时对账(RecentlyFinalized)与单人对账(forEachPlayerItemsPage)共用:对账只判这几列,不读载荷与摘要。
+// queryFinalizedRefs 执行一条按 finalizedRefColumns 选列的查询,把每行扫成 FinalizedRef。不读载荷与摘要。
 func (s *Store) queryFinalizedRefs(ctx context.Context, query string, args ...any) ([]FinalizedRef, error) {
 	rows, err := s.db.QueryContext(ctx, query, args...)
 	if err != nil {
@@ -286,8 +253,7 @@ func (s *Store) queryFinalizedRefs(ctx context.Context, query string, args ...an
 	for rows.Next() {
 		var f FinalizedRef
 		var domain, state, msgType, finalizedBy uint32
-		if err := rows.Scan(&f.PlayerID, &domain, &f.Seq, &state, &f.RequestID, &msgType, &f.OutcomeReason,
-			&finalizedBy, &f.UpdatedMs); err != nil {
+		if err := rows.Scan(&f.PlayerID, &domain, &f.Seq, &state, &f.RequestID, &msgType, &f.OutcomeReason, &finalizedBy); err != nil {
 			return nil, err
 		}
 		f.Domain, f.State = inboxpb.PlayerInboxDomain(domain), inboxpb.PlayerInboxItemState(state)

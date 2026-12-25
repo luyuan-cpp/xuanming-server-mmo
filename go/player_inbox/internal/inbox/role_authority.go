@@ -47,7 +47,7 @@ func NewFenceRoleAuthority(db *sql.DB, states rolefence.StateReader, admissions 
 	return &FenceRoleAuthority{guard: rolefence.NewGuard(db, states), admissions: admissions}, nil
 }
 
-// 永久终态历史不能让每次挂起核验退化为扫描全部历史；旧表缺索引须先执行正规迁移。
+// 永久终态历史不能让每次拉取和挂起核验退化为扫描全部历史；旧表缺索引须先执行正规迁移。
 func CheckAuthorityIndexes(ctx context.Context, db *sql.DB) error {
 	rows, err := db.QueryContext(ctx, "SELECT index_name,column_name FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name='player_inbox_item' ORDER BY index_name,seq_in_index")
 	if err != nil {
@@ -66,11 +66,11 @@ func CheckAuthorityIndexes(ctx context.Context, db *sql.DB) error {
 		return err
 	}
 	for _, columns := range indexes {
-		if strings.Join(columns, ",") == "shard,player_id,state" {
+		if strings.Join(columns, ",") == "shard,player_id,state,domain,seq" {
 			return nil
 		}
 	}
-	return errors.New("inbox: the (shard,player_id,state) pending index is missing; run the migration plan before accepting traffic")
+	return errors.New("inbox: the (shard,player_id,state,domain,seq) pending index is missing; run the migration plan before accepting traffic")
 }
 
 func (s *FenceRoleAuthority) RunTx(ctx context.Context, action func() error) error {
@@ -161,11 +161,16 @@ func giftReceiptOfEarlierOwner(row *inboxpb.PlayerInboxItemRow, original *dspb.A
 		row.GetPlayerId() == original.GetRole().GetPlayerId() && row.GetOwnerRevision() != 0 && row.GetOwnerRevision() < original.GetOwnerRevision()
 }
 
+// foreignOpenItemSQL 找一条没终结、又不属于当前归属的条目;状态缺失或不认识的也算。
+var foreignOpenItemSQL = "SELECT `seq` FROM " + itemTable + forceStateIndex +
+	" WHERE `shard`=? AND `player_id`=? AND (`state` IS NULL OR `state` NOT IN " + terminalStatesSQL + ")" +
+	" AND (`state` IS NULL OR `state`<>? OR `owner_account` IS NULL OR BINARY `owner_account`<>? OR `owner_revision` IS NULL OR `owner_revision`<>?) LIMIT 1"
+
 // 持有同P后普通读足以与新增/消费/封存互斥，不在二级索引上追加反向行锁。
 // 所有未终局条目都必须属于同一持久原账号；缺原件、未知状态一律保留护栏。
 func requirePendingOriginalsTx(ctx context.Context, tx *sql.Tx, original *dspb.AccountRoleOwnership) error {
 	var seq uint64
-	err := tx.QueryRowContext(ctx, "SELECT `seq` FROM "+itemTable+" WHERE `shard`=? AND `player_id`=? AND (`state` IS NULL OR `state` NOT IN "+terminalStatesSQL+") AND (`state` IS NULL OR `state`<>? OR `owner_account` IS NULL OR BINARY `owner_account`<>? OR `owner_revision` IS NULL OR `owner_revision`<>?) LIMIT 1",
+	err := tx.QueryRowContext(ctx, foreignOpenItemSQL,
 		RowShard(original.GetRole().GetPlayerId()), original.GetRole().GetPlayerId(), uint32(inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_PENDING), []byte(original.GetAccount()), original.GetOwnerRevision()).Scan(&seq)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil
@@ -207,7 +212,7 @@ const (
 func RolePending(ctx context.Context, tx *sql.Tx, state *rfpb.RoleFenceState) (string, error) {
 	shard, player := RowShard(state.PlayerId), state.PlayerId
 	removal := rolefence.IsRemovalToken(state.FreezeToken)
-	query := "SELECT player_id FROM " + itemTable + " WHERE shard=? AND player_id=? AND (state IS NULL OR state NOT IN " + terminalStatesSQL + ")"
+	query := "SELECT player_id FROM " + itemTable + forceStateIndex + " WHERE shard=? AND player_id=? AND (state IS NULL OR state NOT IN " + terminalStatesSQL + ")"
 	args := []any{shard, player}
 	if removal {
 		// state、domain 有一个是 NULL,removalVoidedItemSQL 就没有确定的真假,这样的行照旧挡住。

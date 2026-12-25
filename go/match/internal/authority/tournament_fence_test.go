@@ -5,6 +5,7 @@ package authority
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"go/ast"
 	"go/parser"
@@ -18,6 +19,8 @@ import (
 	battlepb "proto/battle"
 	kafkapb "proto/contracts/kafka"
 	pb "proto/match"
+	rfpb "proto/role_fence"
+	"shared/rolefence"
 	"shared/rolefence/fencetest"
 )
 
@@ -115,18 +118,33 @@ func TestTournamentTiDBInviteChecksTheInviteeAndTheCap(t *testing.T) {
 	require.ErrorIs(t, err, ErrOriginalPlayer)
 }
 
-// purgeTournamentTestPlayer 走注销收尾里锦标赛的那一步(RoleFencePurge 在同一个事务里还清别的表)。
+// purgeTournamentTestPlayer 走注销收尾里锦标赛的两步(RoleFencePurge 还清别的表),一批一个事务,清完为止。
+// 和真的收尾一样,每一批先把墓碑合并进护栏副本。
 func purgeTournamentTestPlayer(s *Store, player uint64) error {
-	ctx := context.Background()
-	tx, err := s.DB.BeginTx(ctx, nil)
-	if err != nil {
-		return err
+	batch := func() (bool, error) {
+		ctx := context.Background()
+		tx, err := s.DB.BeginTx(ctx, nil)
+		if err != nil {
+			return false, err
+		}
+		defer tx.Rollback()
+		if _, err = rolefence.Apply(ctx, tx, &rfpb.RoleFenceState{PlayerId: player, OwnerRevision: 1, Version: 1, HomeZone: 1}); err != nil {
+			return false, err
+		}
+		more, err := purgeTournamentSeasonsTx(ctx, tx, player)
+		if err == nil && !more {
+			more, err = purgeTournamentTx(ctx, tx, player)
+		}
+		if err != nil {
+			return false, err
+		}
+		return more, tx.Commit()
 	}
-	defer tx.Rollback()
-	if err = purgeTournamentTx(ctx, tx, player); err != nil {
-		return err
+	for {
+		if more, err := batch(); err != nil || !more {
+			return err
+		}
 	}
-	return tx.Commit()
 }
 
 // 注销交接:草稿队按退队处理,腾出名额,走光了就解散、放出队名;已报名的队名单不动,走的是队长就把队长交给还在的队友。
@@ -153,6 +171,9 @@ func TestTournamentTiDBPurgeHandsTheSquadOver(t *testing.T) {
 	require.NoError(t, err, "解散的队把队名放出来了")
 
 	registerTournamentTestSquad(t, s, 953, 9530)
+	// 9532 入队时没查到名字。还在不在看的是护栏副本,不是名字空不空,不然队长就交给了同样没有名字的 9531。
+	_, err = s.DB.ExecContext(ctx, "UPDATE match_tournament_member SET player_name='' WHERE player_id=9532")
+	require.NoError(t, err)
 	require.NoError(t, purgeTournamentTestPlayer(s, 9531))
 	require.NoError(t, purgeTournamentTestPlayer(s, 9530))
 	require.Equal(t, uint64(9532), squadRow(953).GetCaptainPlayerId(), "9531 排在前面但也注销了,交给还在的 9532")
@@ -170,6 +191,9 @@ func TestTournamentTiDBPurgeTakesTheSeasonBeforeMatches(t *testing.T) {
 	const mvp = uint64(9550)
 	final, season, _ := tournamentTestFinal(t, s, 954, mvp, 9_950_000)
 	_, err := s.DB.ExecContext(ctx, "UPDATE match_tournament_match SET mvp_player_id=?,mvp_player_name='队长' WHERE match_id=?", mvp, final.GetMatchId())
+	require.NoError(t, err)
+	// 成员行上的名字先清掉,分批清赛季的那一步(purgeTournamentSeasonsTx)就没有事做,等赛季行的是要改对局行的这一步(purgeTournamentTx)。
+	_, err = s.DB.ExecContext(ctx, "UPDATE match_tournament_member SET player_name='' WHERE player_id=?", mvp)
 	require.NoError(t, err)
 
 	tx, err := s.DB.BeginTx(ctx, nil)
@@ -205,7 +229,9 @@ func TestTournamentTiDBResultWaitsForTheMvpsPurge(t *testing.T) {
 	tx, err := s.DB.BeginTx(ctx, nil)
 	require.NoError(t, err)
 	defer tx.Rollback()
-	require.NoError(t, purgeTournamentTx(ctx, tx, mvp))
+	more, err := purgeTournamentSeasonsTx(ctx, tx, mvp)
+	require.NoError(t, err)
+	require.True(t, more)
 	applied := make(chan error, 1)
 	go func() {
 		_, err := s.ApplyTournamentBattleResult(ctx, &kafkapb.BattleResultEvent{BattleId: battleID, Outcome: battlepb.EBattleOutcome_BATTLE_OUTCOME_SIDE_A_WIN,
@@ -220,4 +246,56 @@ func TestTournamentTiDBResultWaitsForTheMvpsPurge(t *testing.T) {
 	require.NoError(t, tx.Commit())
 	require.NoError(t, <-applied)
 	require.Equal(t, fmt.Sprintf("#%d", mvp), tournamentTestMatch(t, s, spec.MatchID).GetMvpPlayerName())
+}
+
+// 赛季中途注销的人还留在名册上,结算不能再给他发名次奖:没有人能领,他的收尾已经做完,那一行就一直留在库里。队友照发。
+func TestTournamentTiDBSettlementSkipsRemovedMembers(t *testing.T) {
+	s := testStore(t)
+	const removed = uint64(9581)
+	_, season, ids := tournamentTestFinal(t, s, 960, 9580, 9_970_000)
+	require.NoError(t, purgeTournamentTestPlayer(s, removed))
+	require.NoError(t, s.AdvanceTournamentSeason(context.Background(), season.GetSettleStartMs(), ids))
+	require.Equal(t, pb.TournamentStage_TOURNAMENT_STAGE_SETTLED, tournamentTestSeason(t, s, 9580).GetStage())
+	require.Zero(t, countRows(t, s, "SELECT COUNT(*) FROM match_tournament_reward WHERE player_id=?", removed))
+	require.Equal(t, 5, countRows(t, s, "SELECT COUNT(*) FROM match_tournament_reward"), "两队六人,其余五人照发")
+}
+
+// 结算发助威礼、竞猜礼时,那个人正好在注销:收尾删了他的助威行、竞猜者行,还没提交。结算要等它,看到行没了就不发。
+// 不等的话,照着它已经删掉的行又写进一条奖励,而收尾删奖励时还看不见这一条,就一直留在库里。
+func TestTournamentTiDBSettlementWaitsForSpectatorPurges(t *testing.T) {
+	s := testStore(t)
+	setTournamentTestBatches(t, tournamentSweepBatchSize) // 要等两次收尾,只放宽一拍的时间预算
+	ctx := context.Background()
+	const cheerer, predictor, stays = uint64(9601), uint64(9602), uint64(9603)
+	final, season, ids := tournamentTestFinal(t, s, 970, 9610, 9_980_000)
+	for _, player := range []uint64{cheerer, stays} {
+		insertPendingFixture(t, s, "match_tournament_cheer", &pb.MatchTournamentCheerRecord{SeasonId: season.GetSeasonId(), PlayerId: player, SquadId: final.GetSquadAId()})
+	}
+	for _, player := range []uint64{predictor, stays} {
+		insertPendingFixture(t, s, "match_tournament_predictor", &pb.MatchTournamentPredictorRecord{SeasonId: season.GetSeasonId(), PlayerId: player, HitCount: s.TournamentCatalog().Rule().GetPredictionRewardMinHits()})
+	}
+
+	var purges []*sql.Tx // 结算先发助威礼、再发竞猜礼,依次在这两笔收尾上等
+	for _, player := range []uint64{cheerer, predictor} {
+		tx, err := s.DB.BeginTx(ctx, nil)
+		require.NoError(t, err)
+		defer tx.Rollback()
+		more, err := purgeTournamentTx(ctx, tx, player)
+		require.NoError(t, err)
+		require.False(t, more)
+		purges = append(purges, tx)
+	}
+	settled := make(chan error, 1)
+	go func() { settled <- s.AdvanceTournamentSeason(ctx, season.GetSettleStartMs(), ids) }()
+	for _, purge := range purges {
+		select {
+		case err := <-settled:
+			t.Fatalf("收尾还没提交,结算就做完了: %v", err)
+		case <-time.After(500 * time.Millisecond):
+		}
+		require.NoError(t, purge.Commit())
+	}
+	require.NoError(t, <-settled)
+	require.Zero(t, countRows(t, s, "SELECT COUNT(*) FROM match_tournament_reward WHERE player_id IN(?,?)", cheerer, predictor))
+	require.Equal(t, 2, countRows(t, s, "SELECT COUNT(*) FROM match_tournament_reward WHERE player_id=?", stays), "没注销的人两份都有")
 }

@@ -351,6 +351,14 @@ func TestTiDBConcurrentClaimRequiresSQLCommitAndProtectsPending(t *testing.T) {
 	if err != nil || !ok {
 		t.Fatalf("后台实际领取: %v %v", ok, err)
 	}
+	// 结局有了、落盘证据还没有:重排把结局留在行上,下一次领取带回来,循环据此退避。
+	if err = r.Reschedule(ctx, op, now, assetop.Result{Outcome: assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_APPLIED}, now); err != nil {
+		t.Fatalf("等落盘重排: %v", err)
+	}
+	op, ok, err = r.ClaimOp(ctx, op.Key(), now, now+10000, now+3600000, 124)
+	if err != nil || !ok || op.Attempts != 1 || op.LastOutcome != assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_APPLIED {
+		t.Fatalf("重排之后再领取: %v %v %+v", ok, err, op)
+	}
 	response := assetop.Result{Outcome: assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_APPLIED, Durable: true}
 	if _, err = r.Finalize(ctx, op, assetop.StatusApplied, response, now); err == nil {
 		t.Fatal("Redis-only durable不能终结邮件")

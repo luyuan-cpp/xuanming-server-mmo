@@ -17,10 +17,19 @@
 # 抓取前提:各 Go 服务的指标端口已有 ServiceMonitor / PodMonitor(或按注解抓取的 job),与各服务自己的告警文件相同。
 # 没有任何 panic 时这个指标没有序列,规则既不触发也不报错。
 #
+# 不 panic、但卡在某一轮里不动的循环也是静的(2026-12-25 补):safego.Loop 起的循环每跑完一轮写一次 safego_loop_last_round_unix{point},
+# 由 GoBackgroundLoopStalled 报。按片分工的循环有各自的停摆规则(见上),不重复。
+#
 # 另有一条看后台队列的积压:chat_world_platform_recheck_lag_seconds 是世界频道还没有平台结论的最早一条消息等了多久
 # (go/chat/internal/authority/platform_recheck.go;docs/design/rename-and-content-safety.md §7.3)。
 #
-# 契约测试:tools/scripts/tests/loop_liveness_alerts_contract.tests.ps1(指标名、label、式子的形状)。
+# 还有一条看「告警读的数是不是停更了」(2026-12-25;docs/design/alert-reading-freshness.md):有些告警直接读后台循环定期查库算出来的
+# gauge,循环停了、没有副本当选、或每次查库都失败时,gauge 停在旧值上,那条告警从此不响。这样的读数由 go/shared/gaugefresh 报两个数:
+# 最近一次算成功的时刻、多久没算出来就算读不到;GaugeReadingStale 拿两者比,接进来的读数都由它看着,不用各写一条。
+# 服务整个没被抓到时两个数都没有序列,它不响:那是上面的抓取前提,由 up 类告警管。
+#
+# 契约测试:tools/scripts/tests/loop_liveness_alerts_contract.tests.ps1(前两条的指标名、label、式子的形状);
+# tools/scripts/tests/alert_reading_freshness_test.py(后两条的式子、每个读数既登记又记时刻、每条告警直接读的 gauge 停更了谁会知道)。
 #
 # 安装(与其余告警文件相同,手工 apply):
 #   kubectl apply -n observability -f deploy/k8s/go-background-alerts.yaml
@@ -56,6 +65,25 @@ spec:
               每一次都意味着那一轮做到一半、结局未知;走排空门禁的后台循环此时已经把这个进程的排空证明打成 HOLD。
               按日志事件 goroutine_panic 与点位名找到栈,修掉根因(多半是一行解释不了的数据或一处没判空),再重启这个 Pod。
               同一个循环反复 panic 时对应的停摆规则会跟着响。告警在这个 Pod 重启之前一直在。
+    - name: go.loop-liveness
+      interval: 60s
+      rules:
+        # 正常返回的一轮才写时刻,panic 的不写;循环正常退出时删掉序列。按副本、按循环逐条判,不聚合:别的副本照常推进会盖住停住的那个。
+        # 阈值按各循环自己的节拍算:三拍,再给一轮留半小时(已知最长的一轮是场景拆除的扫描:最多接手 100 条、每条 10 秒封顶,约 17 分钟)。
+        - alert: GoBackgroundLoopStalled
+          expr: |
+            time() - safego_loop_last_round_unix > 3 * safego_loop_interval_seconds + 1800
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.pod }} 的后台循环 {{ $labels.point }} 停住了"
+            description: >-
+              最近一次跑完一轮是 {{ $value | printf "%.0f" }} 秒之前。要么卡在某一轮里(多半是一次没有期限的外部调用),要么每一轮都 panic
+              (看 safego_panic_total 同一个 point 与日志事件 goroutine_panic 的栈)。point 是代码里写死的点位名,按它搜到循环。
+              scene_manager 的几个循环只有本区的领导者真正干活:停住的若是它,领导权还在它手里,别的副本不会接手,这件事就没人做。
+              先留下这个副本的 goroutine 栈,再重启它。
+            runbook_url: docs/design/alert-reading-freshness.md
     - name: go.background-backlog
       interval: 60s
       rules:
@@ -72,3 +100,25 @@ spec:
               一条消息最多试 3 次、约一分钟就该有结局,更久说明待办进得比做得快,这期间违规消息会多留一会儿。
               先看内容安全服务与外部平台是不是慢或不可用(ContentGuardPlatformFailing);都正常就是 chat 副本做不过来,加副本。
               待办都在库里,不会丢;积压消掉告警自己恢复。
+    - name: go.gauge-freshness
+      interval: 60s
+      rules:
+        # 两边都按 (namespace, reading) 取各副本的最大值:有一个副本算得出来就是新鲜的,没当选的副本一直报 0 不影响;没有副本当选也会响。
+        # 进程起来时报 0 而不是当前时刻,否则每次发版都把计时清零,一天才算一次的读数永远报不出来;
+        # for 15m 盖住起来之后的第一次刷新(首轮最迟的是帮会巡检与收件箱扫描:间隔上限都是 600 秒,起来之后隔不到一个间隔就跑第一轮)。
+        - alert: GaugeReadingStale
+          expr: |
+            time() - max by (namespace, reading) (gauge_refresh_last_success_unixtime)
+              > on (namespace, reading)
+            max by (namespace, reading) (gauge_refresh_max_age_seconds)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }} 的读数 {{ $labels.reading }} 停更,直接读它的告警此刻看不见真实情况"
+            description: >-
+              已经 {{ $value | printf "%.0f" }} 秒没有任何副本算出这个数(17 亿多秒表示现有的副本起来之后一次都没算成功过)。
+              它停在旧值或 0 上,读它的告警不响不代表没事。哪个读数由哪个循环算、哪条告警在读,见手册的「读数一览」。
+              排查顺序:那个服务的副本在不在、有没有副本当选;当选副本的日志里那个循环报的是什么错(多半是查库失败或超时);
+              循环卡在某一轮里时对应的停摆规则会一起响。算出一次就自己恢复。整服停机维护期间响是预期的。
+            runbook_url: docs/design/alert-reading-freshness.md

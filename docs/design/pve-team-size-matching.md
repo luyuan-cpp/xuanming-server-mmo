@@ -83,6 +83,10 @@ virtual uint32_t GetDungeonMonstersPerPlayer(uint32_t dungeonTableId) const = 0;
 
 ### 2.2 全自动回合间隔随单位数放宽
 
+> **2026-12-24 已被「两段独立计时」取代**(turn-battle-presentation.md §6.1):全自动局先等上一回合按 1.0 倍速演完,
+> 再留 3 秒(`kAutoCommandWindowMs`),不再按单位数算间隔,也不再压缩演出。下面的算式和 `AutoRoundIntervalMsFor`、
+> `kAutoRoundIntervalMs`、`kAutoRoundPerActorMs` 以及对应用例 2026-12-25 已从代码里删掉,本节只作历史记录。
+
 全员挂机的房间不等 6 秒行动窗口,按固定间隔推进(D13,原先恒为 `kAutoRoundIntervalMs = 2000`)。客户端要在这个间隔里
 把刚结算的那一回合演完:每个出手单位约 0.9 秒、压缩上限 6 倍、收尾余量 0.3 秒(`PlaybackBudget`),演不完就整回合跳过
 (只剩血条跳变)。固定 2 秒只容得下约 11 个单位;按人数放大后一局最多 5 人 + 5 宠 + 10 怪 = 20 个单位,
@@ -310,7 +314,7 @@ msbuild <工程> /m:1 /p:Configuration=Debug /p:Platform=x64
 
 | exe | 过滤器 | 通过标准 |
 |---|---|---|
-| `turn_battle_engine_test.exe` | `TurnBattleEngineTest.Pve*:TurnBattleEngineTest.AutoRoundInterval*` | 8 条:`PveMonsterCountFollowsTeamSize`、`PveWholeGroupPerPlayerRepeatsGroupForEachPlayer`、`PveActivityBattleKeepsMonsterGroupUnscaled`、`PveMonsterGroupStaysFixedWhenMonstersPerPlayerIsZero`、`PveMonsterCountIgnoresPets`、`PveScaledMonsterCountCapsAtTwoFormationRows`、`PveScaledMonstersAllCountTowardRewards`、`AutoRoundIntervalScalesWithActedActorCount` |
+| `turn_battle_engine_test.exe` | `TurnBattleEngineTest.Pve*` | 7 条:`PveMonsterCountFollowsTeamSize`、`PveWholeGroupPerPlayerRepeatsGroupForEachPlayer`、`PveActivityBattleKeepsMonsterGroupUnscaled`、`PveMonsterGroupStaysFixedWhenMonstersPerPlayerIsZero`、`PveMonsterCountIgnoresPets`、`PveScaledMonsterCountCapsAtTwoFormationRows`、`PveScaledMonstersAllCountTowardRewards`(原第 8 条 `AutoRoundIntervalScalesWithActedActorCount` 2026-12-25 随 §2.2 删除) |
 | 同上 | `TableBattleDataProviderTest.*` | 全绿,含新增 `EveryPlayerFacesOneWholeMonsterGroup`(需要能定位 `bin/etc`) |
 | 同上 | 不带过滤 | **既有用例一条都不该变红** —— 单测替身缺省不放大,既有用例的怪物只数与改动前相同;有变红说明缺省路径被动到了 |
 

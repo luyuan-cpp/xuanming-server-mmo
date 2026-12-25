@@ -92,6 +92,7 @@
 #include "services/scene/battle/system/battle_lock_rules.h"
 #include "services/scene/battle/system/player_battle.h"
 #include "services/scene/battle/system/battle_freeze_hold_rules.h" // 夹具注入的终局查询回答(TerminalAnswer)
+#include "../mission_sample_tables.h"
 // 本人近期战斗结果(docs/design/battle-result-recovery.md):持久组件、列表规则与客户端协议。
 #include "proto/common/component/player_battle_result_comp.pb.h"
 #include "proto/scene/player_battle_result.pb.h"
@@ -299,9 +300,7 @@ bool ArmSettlementMissionItemSegment(uint64_t lo = 100000, uint64_t hi = 200000)
 class PlayerMissionWithoutSinkTest : public testing::Test {
 protected:
     void SetUp() override {
-        MissionTableManager::Instance().Load();
-        ConditionTableManager::Instance().Load();
-        RewardTableManager::Instance().Load();
+        mission_samples::Install();
         ItemTableManager::Instance().Load();
         DungeonTableManager::Instance().Load();
         MonsterTableManager::Instance().Load();
@@ -366,8 +365,7 @@ TEST_F(PlayerMissionWithoutSinkTest, BattleKillCompletesAndAutoGrantsWithoutAnyD
 class ScopedSettlementMissionRows {
 public:
     bool Install() {
-        MissionTableManager::Instance().Load();
-        ConditionTableManager::Instance().Load();
+        mission_samples::Install();
         auto* mission = const_cast<MissionTable*>(MissionTableManager::Instance().FindByIdSilent(4).first);
         auto* first = const_cast<ConditionTable*>(ConditionTableManager::Instance().FindByIdSilent(1).first);
         auto* second = const_cast<ConditionTable*>(ConditionTableManager::Instance().FindByIdSilent(2).first);
@@ -1098,9 +1096,6 @@ protected:
     void SetUp() override {
         PlayerBattleSettlementTest::SetUp();
         ItemTableManager::Instance().Load();
-        // 定向运行结算用例时也要装配任务奖励表，不能依赖其他夹具先加载。
-        RewardTableManager::Instance().Load();
-        ASSERT_GT(RewardTableManager::Instance().Count(), 0u);
         auto& bags = tlsEcs.actorRegistry.emplace<PlayerBagsComp>(player);
         for (auto& bag : bags.bags) bag.SetPlayerGuid(Guid{playerId});
         bags.bags[kInventory].ExpandCapacity(20);

@@ -45,7 +45,7 @@
 ### 1.2 活动
 
 - [C] **两套互不相通的模型**：
-  - scene（C++）：活动 = `mission_type == 2` 的任务行 + `ActivitySchedule` 一个绝对时间窗 `[start, end)`（UTC 毫秒，不自动顺延）。进度存在 `player_database.mission_component`，完成位永久有效，没有日 / 周重置。活动 15/16/17 都未排期。
+  - scene（C++）：活动 = `mission_type == 2` 的任务行 + `ActivitySchedule` 一个绝对时间窗 `[start, end)`（UTC 毫秒，不自动顺延）。进度存在 `player_database.mission_component`，完成位永久有效，没有日 / 周重置。原来的样例活动 15/16/17 已于 2026-12-25 退役，排期表目前是空表。
   - go/guild：`GuildActivity.type` 取 1/2/3，每个 type 一个专用 RPC 和事务；个人次数按游戏日（UTC+8 05:00）计，帮会进度按档期计。
 - [C] `mission_type == 2` 魔法数散在 `player_activity_schedule.cpp`、`player_mission.cpp`、`player_feature_snapshot.cpp` 多处。
 - [C] 条件事件源只有杀怪 / 升级 / 完成任务三类（`PlayerMissionSystem` 的 `HasProgressSource` 白名单）；限时条件（`valid_duration ≠ 0`）直接拒绝；奖励只有物品、没有货币。
@@ -204,7 +204,7 @@ int32  design_note    = 9002 [(cfg_owner) = "designer"];
 
 - v1 只做**个人维度**，跑在 C++ scene 和 Java game-scene。
 - 帮会活动（`GuildActivity.type` 1/2/3）保持现有 Go switch 不动，等出现第 4 种帮会活动再迁（YAGNI）。
-- 现有"任务型活动"（`mission_type == 2` + `ActivitySchedule`）保留，与新活动并存，`GetActivityList` 合并输出两者；之后再把活动 15/16/17 迁成新模型并退掉魔法数。
+- 现有"任务型活动"（`mission_type == 2` + `ActivitySchedule`）保留，与新活动并存，`GetActivityList` 合并输出两者；之后再把任务型活动迁成新模型并退掉魔法数（样例活动 15/16/17 已于 2026-12-25 退役，不用迁）。
 
 ### 5.2 表结构（示意）
 
@@ -812,6 +812,8 @@ message PlayerTemplateAuditRecord {          // 运维操作审计，与状态�
 | F11 | 事后兜底 | AnomalyDetector / GainBlock | CUSTOM 局的任何收益本身就是异常，接告警 |
 
 **顺带记录一个现存问题**：现在任何对局（切磋、PVE 都算）结算时，只要阵亡或 HP 归零就满血满蓝复活（`ApplySettlementToEntity` 里通用的阵亡基础复活，不分局类型；宝宝见 `player_pet.cpp` 的 `PetSystem::ApplyBattleSettlement`）。CUSTOM 局如果走现行结算，同样会「送死回满」。CUSTOM 局能把伤害开到 2 倍，若沿用切磋结算，"送死回满"会更快——这也是 CUSTOM 定为"无损"的理由之一。普通切磋的这一行为是否属于缺陷，另行判断。
+
+**2026-12-24 更正**：切磋、首领试炼、护卫救援已改成满血满蓝入场、战后不写回，不再有「送死回满」；还走阵亡基础复活的只剩普通 PVE 和普通对人局。见 [turn-based-battle-server.md](turn-based-battle-server.md) §25.6。
 
 **策略对普通对局的影响**：不改变任何发奖规则；`UseItem` 照常消耗玩家道具（玩家自己的选择，复制来的默认关闭），PVP 次数上限照常由 `CheckItemUse` 管住；策略产生不了手动做不到的行动；挂机刷 PVE 的强度会提高，属于反外挂范畴 [I]。其他滥用：用 CUSTOM 局长时间挂 `battle:lock` 躲避别的玩法，由 match deadline 约束；小号互刷胜场零收益。
 

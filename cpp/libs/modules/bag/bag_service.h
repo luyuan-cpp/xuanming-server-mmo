@@ -240,6 +240,9 @@ public:
 	//   * 只读配置表,不读写任何玩家或号段状态。
 	[[nodiscard]] static uint64_t MaxNewInstancesFor(const ItemCountMap &itemsToAdd);
 
+	// 系统发放的奖励(任务、活跃)展开成绑定入包的批次,交给下面这个 AddItems:只供自用,不进流通。按配置号升序。
+	[[nodiscard]] static std::vector<InitItemParam> BoundItems(const ItemCountMap &items);
+
 	// Orchestrated batch AddItems carrying full ItemComp per piece
 	//   (mail attachments mixing equipment + stackable items): preserves
 	//   each piece's preassigned guid / attributes.

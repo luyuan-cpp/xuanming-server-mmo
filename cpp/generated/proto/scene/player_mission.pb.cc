@@ -54,11 +54,11 @@ constexpr MissionObjectiveInfo::ParseTableT_ MissionObjectiveInfo::InternalGener
     {
       PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_._has_bits_),
       0, // no _extensions_
-      7, 56,  // max_field_number, fast_idx_mask
+      6, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967168,  // skipmap
+      4294967232,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      7,  // num_field_entries
+      6,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -70,56 +70,48 @@ constexpr MissionObjectiveInfo::ParseTableT_ MissionObjectiveInfo::InternalGener
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 objective_index = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionObjectiveInfo, _impl_.objective_index_), 1>(),
-       {8, 1, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionObjectiveInfo, _impl_.objective_index_), 0>(),
+       {8, 0, 0,
         PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.objective_index_)}},
       // uint32 condition_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionObjectiveInfo, _impl_.condition_id_), 2>(),
-       {16, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionObjectiveInfo, _impl_.condition_id_), 1>(),
+       {16, 1, 0,
         PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.condition_id_)}},
       // uint32 category = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionObjectiveInfo, _impl_.category_), 3>(),
-       {24, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionObjectiveInfo, _impl_.category_), 2>(),
+       {24, 2, 0,
         PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.category_)}},
       // uint32 progress = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionObjectiveInfo, _impl_.progress_), 4>(),
-       {32, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionObjectiveInfo, _impl_.progress_), 3>(),
+       {32, 3, 0,
         PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.progress_)}},
       // uint32 target = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionObjectiveInfo, _impl_.target_), 5>(),
-       {40, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionObjectiveInfo, _impl_.target_), 4>(),
+       {40, 4, 0,
         PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.target_)}},
       // bool completed = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(MissionObjectiveInfo, _impl_.completed_), 6>(),
-       {48, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(MissionObjectiveInfo, _impl_.completed_), 5>(),
+       {48, 5, 0,
         PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.completed_)}},
-      // string description = 7;
-      {::_pbi::TcParser::FastUS1,
-       {58, 0, 0,
-        PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.description_)}},
+      {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 objective_index = 1;
-      {PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.objective_index_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.objective_index_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 condition_id = 2;
-      {PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.condition_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.condition_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 category = 3;
-      {PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.category_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.category_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 progress = 4;
-      {PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.progress_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.progress_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 target = 5;
-      {PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.target_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.target_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool completed = 6;
-      {PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.completed_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
-      // string description = 7;
-      {PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.description_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.completed_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
     }},
     // no aux_entries
     {{
-      "\24\0\0\0\0\0\0\13"
-      "MissionObjectiveInfo"
-      "description"
     }},
   };
 }
@@ -129,9 +121,6 @@ inline constexpr MissionObjectiveInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        description_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         objective_index_{0u},
         condition_id_{0u},
         category_{0u},
@@ -155,7 +144,7 @@ inline void* PROTOBUF_NONNULL MissionObjectiveInfo::PlacementNew_(
   return ::new (mem) MissionObjectiveInfo(arena);
 }
 constexpr auto MissionObjectiveInfo::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(MissionObjectiveInfo), alignof(MissionObjectiveInfo));
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(MissionObjectiveInfo), alignof(MissionObjectiveInfo));
 }
 constexpr auto MissionObjectiveInfo::InternalGenerateClassData_(
     const MessageLite& prototype,
@@ -517,9 +506,9 @@ constexpr PlayerMissionInfo::ParseTableT_ PlayerMissionInfo::InternalGeneratePar
       0, // no _extensions_
       14, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294950912,  // skipmap
+      4294951008,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      14,  // num_field_entries
+      12,  // num_field_entries
       1,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -531,93 +520,83 @@ constexpr PlayerMissionInfo::ParseTableT_ PlayerMissionInfo::InternalGeneratePar
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 mission_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerMissionInfo, _impl_.mission_id_), 4>(),
-       {8, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerMissionInfo, _impl_.mission_id_), 2>(),
+       {8, 2, 0,
         PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.mission_id_)}},
       // uint32 scope = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerMissionInfo, _impl_.scope_), 5>(),
-       {16, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerMissionInfo, _impl_.scope_), 3>(),
+       {16, 3, 0,
         PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.scope_)}},
       // uint32 mission_type = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerMissionInfo, _impl_.mission_type_), 6>(),
-       {24, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerMissionInfo, _impl_.mission_type_), 4>(),
+       {24, 4, 0,
         PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.mission_type_)}},
       // uint32 mission_sub_type = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerMissionInfo, _impl_.mission_sub_type_), 7>(),
-       {32, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerMissionInfo, _impl_.mission_sub_type_), 5>(),
+       {32, 5, 0,
         PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.mission_sub_type_)}},
       // .PlayerMissionStatus status = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerMissionInfo, _impl_.status_), 8>(),
-       {40, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerMissionInfo, _impl_.status_), 6>(),
+       {40, 6, 0,
         PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.status_)}},
-      // string name = 6;
-      {::_pbi::TcParser::FastUS1,
-       {50, 1, 0,
-        PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.name_)}},
-      // string description = 7;
-      {::_pbi::TcParser::FastUS1,
-       {58, 2, 0,
-        PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.description_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // repeated .MissionObjectiveInfo objectives = 8;
       {::_pbi::TcParser::FastMtR1,
        {66, 0, 0,
         PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.objectives_)}},
       // uint32 reward_id = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerMissionInfo, _impl_.reward_id_), 9>(),
-       {72, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerMissionInfo, _impl_.reward_id_), 7>(),
+       {72, 7, 0,
         PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.reward_id_)}},
       // bool auto_reward = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(PlayerMissionInfo, _impl_.auto_reward_), 10>(),
-       {80, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(PlayerMissionInfo, _impl_.auto_reward_), 8>(),
+       {80, 8, 0,
         PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.auto_reward_)}},
       // bool can_accept = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(PlayerMissionInfo, _impl_.can_accept_), 11>(),
-       {88, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(PlayerMissionInfo, _impl_.can_accept_), 9>(),
+       {88, 9, 0,
         PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.can_accept_)}},
       // bool can_claim = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(PlayerMissionInfo, _impl_.can_claim_), 12>(),
-       {96, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(PlayerMissionInfo, _impl_.can_claim_), 10>(),
+       {96, 10, 0,
         PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.can_claim_)}},
       // string unavailable_reason = 13;
       {::_pbi::TcParser::FastUS1,
-       {106, 3, 0,
+       {106, 1, 0,
         PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.unavailable_reason_)}},
       // bool configured = 14;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(PlayerMissionInfo, _impl_.configured_), 13>(),
-       {112, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(PlayerMissionInfo, _impl_.configured_), 11>(),
+       {112, 11, 0,
         PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.configured_)}},
       {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 mission_id = 1;
-      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.mission_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.mission_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 scope = 2;
-      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.scope_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.scope_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 mission_type = 3;
-      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.mission_type_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.mission_type_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 mission_sub_type = 4;
-      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.mission_sub_type_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.mission_sub_type_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // .PlayerMissionStatus status = 5;
-      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.status_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
-      // string name = 6;
-      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.name_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string description = 7;
-      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.description_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.status_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
       // repeated .MissionObjectiveInfo objectives = 8;
       {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.objectives_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // uint32 reward_id = 9;
-      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.reward_id_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.reward_id_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool auto_reward = 10;
-      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.auto_reward_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.auto_reward_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool can_accept = 11;
-      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.can_accept_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.can_accept_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool can_claim = 12;
-      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.can_claim_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.can_claim_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // string unavailable_reason = 13;
-      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.unavailable_reason_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.unavailable_reason_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // bool configured = 14;
-      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.configured_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.configured_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -627,10 +606,8 @@ constexpr PlayerMissionInfo::ParseTableT_ PlayerMissionInfo::InternalGeneratePar
         #endif
     }},
     {{
-      "\21\0\0\0\0\0\4\13\0\0\0\0\0\22\0\0"
+      "\21\0\0\0\0\0\0\0\0\0\0\22\0\0\0\0"
       "PlayerMissionInfo"
-      "name"
-      "description"
       "unavailable_reason"
     }},
   };
@@ -646,12 +623,6 @@ inline constexpr PlayerMissionInfo::Impl_::Impl_(
             PROTOBUF_FIELD_OFFSET(::PlayerMissionInfo, _impl_.objectives_)>()
          }
         ,
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        description_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         unavailable_reason_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
@@ -938,31 +909,27 @@ const ::uint32_t
         protodesc_cold) = {
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::MissionObjectiveInfo, _impl_._has_bits_),
-        10, // hasbit index offset
+        9, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::MissionObjectiveInfo, _impl_.objective_index_),
         PROTOBUF_FIELD_OFFSET(::MissionObjectiveInfo, _impl_.condition_id_),
         PROTOBUF_FIELD_OFFSET(::MissionObjectiveInfo, _impl_.category_),
         PROTOBUF_FIELD_OFFSET(::MissionObjectiveInfo, _impl_.progress_),
         PROTOBUF_FIELD_OFFSET(::MissionObjectiveInfo, _impl_.target_),
         PROTOBUF_FIELD_OFFSET(::MissionObjectiveInfo, _impl_.completed_),
-        PROTOBUF_FIELD_OFFSET(::MissionObjectiveInfo, _impl_.description_),
+        0,
         1,
         2,
         3,
         4,
         5,
-        6,
-        0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PlayerMissionInfo, _impl_._has_bits_),
-        17, // hasbit index offset
+        15, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::PlayerMissionInfo, _impl_.mission_id_),
         PROTOBUF_FIELD_OFFSET(::PlayerMissionInfo, _impl_.scope_),
         PROTOBUF_FIELD_OFFSET(::PlayerMissionInfo, _impl_.mission_type_),
         PROTOBUF_FIELD_OFFSET(::PlayerMissionInfo, _impl_.mission_sub_type_),
         PROTOBUF_FIELD_OFFSET(::PlayerMissionInfo, _impl_.status_),
-        PROTOBUF_FIELD_OFFSET(::PlayerMissionInfo, _impl_.name_),
-        PROTOBUF_FIELD_OFFSET(::PlayerMissionInfo, _impl_.description_),
         PROTOBUF_FIELD_OFFSET(::PlayerMissionInfo, _impl_.objectives_),
         PROTOBUF_FIELD_OFFSET(::PlayerMissionInfo, _impl_.reward_id_),
         PROTOBUF_FIELD_OFFSET(::PlayerMissionInfo, _impl_.auto_reward_),
@@ -970,20 +937,18 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::PlayerMissionInfo, _impl_.can_claim_),
         PROTOBUF_FIELD_OFFSET(::PlayerMissionInfo, _impl_.unavailable_reason_),
         PROTOBUF_FIELD_OFFSET(::PlayerMissionInfo, _impl_.configured_),
+        2,
+        3,
         4,
         5,
         6,
+        0,
         7,
         8,
-        1,
-        2,
-        0,
         9,
         10,
+        1,
         11,
-        12,
-        3,
-        13,
         0x000, // bitmap
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::MissionActionRequest, _impl_._has_bits_),
@@ -1006,10 +971,10 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::MissionObjectiveInfo)},
-        {17, sizeof(::PlayerMissionInfo)},
-        {48, sizeof(::GetMissionListRequest)},
-        {49, sizeof(::MissionActionRequest)},
-        {56, sizeof(::GetMissionListResponse)},
+        {15, sizeof(::PlayerMissionInfo)},
+        {42, sizeof(::GetMissionListRequest)},
+        {43, sizeof(::MissionActionRequest)},
+        {50, sizeof(::GetMissionListResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -1023,36 +988,36 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5fmission_2eproto[] 
     protodesc_cold) = {
     "\n proto/scene/player_mission.proto\032\033prot"
     "o/db/proto_option.proto\032\033proto/common/ba"
-    "se/tip.proto\"\241\001\n\024MissionObjectiveInfo\022\027\n"
+    "se/tip.proto\"\237\001\n\024MissionObjectiveInfo\022\027\n"
     "\017objective_index\030\001 \001(\r\022\024\n\014condition_id\030\002"
     " \001(\r\022\020\n\010category\030\003 \001(\r\022\020\n\010progress\030\004 \001(\r"
-    "\022\016\n\006target\030\005 \001(\r\022\021\n\tcompleted\030\006 \001(\010\022\023\n\013d"
-    "escription\030\007 \001(\t\"\331\002\n\021PlayerMissionInfo\022\022"
-    "\n\nmission_id\030\001 \001(\r\022\r\n\005scope\030\002 \001(\r\022\024\n\014mis"
-    "sion_type\030\003 \001(\r\022\030\n\020mission_sub_type\030\004 \001("
-    "\r\022$\n\006status\030\005 \001(\0162\024.PlayerMissionStatus\022"
-    "\014\n\004name\030\006 \001(\t\022\023\n\013description\030\007 \001(\t\022)\n\nob"
-    "jectives\030\010 \003(\0132\025.MissionObjectiveInfo\022\021\n"
-    "\treward_id\030\t \001(\r\022\023\n\013auto_reward\030\n \001(\010\022\022\n"
-    "\ncan_accept\030\013 \001(\010\022\021\n\tcan_claim\030\014 \001(\010\022\032\n\022"
-    "unavailable_reason\030\r \001(\t\022\022\n\nconfigured\030\016"
-    " \001(\010\"\027\n\025GetMissionListRequest\"9\n\024Mission"
-    "ActionRequest\022\r\n\005scope\030\001 \001(\r\022\022\n\nmission_"
-    "id\030\002 \001(\r\"\200\001\n\026GetMissionListResponse\022&\n\re"
-    "rror_message\030\001 \001(\0132\017.TipInfoMessage\022$\n\010m"
-    "issions\030\002 \003(\0132\022.PlayerMissionInfo\022\030\n\020sta"
-    "te_persistent\030\003 \001(\010*\250\001\n\023PlayerMissionSta"
-    "tus\022\037\n\033PLAYER_MISSION_NOT_ACCEPTED\020\000\022\031\n\025"
-    "PLAYER_MISSION_ACTIVE\020\001\022\034\n\030PLAYER_MISSIO"
-    "N_COMPLETED\020\002\022\034\n\030PLAYER_MISSION_CLAIMABL"
-    "E\020\003\022\031\n\025PLAYER_MISSION_FAILED\020\0042\360\001\n\030Scene"
-    "MissionClientPlayer\022A\n\016GetMissionList\022\026."
-    "GetMissionListRequest\032\027.GetMissionListRe"
-    "sponse\022\?\n\rAcceptMission\022\025.MissionActionR"
-    "equest\032\027.GetMissionListResponse\022D\n\022Claim"
-    "MissionReward\022\025.MissionActionRequest\032\027.G"
-    "etMissionListResponse\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005sce"
-    "ne\200\001\001\230\324a\003b\006proto3"
+    "\022\016\n\006target\030\005 \001(\r\022\021\n\tcompleted\030\006 \001(\010J\004\010\007\020"
+    "\010R\013description\"\325\002\n\021PlayerMissionInfo\022\022\n\n"
+    "mission_id\030\001 \001(\r\022\r\n\005scope\030\002 \001(\r\022\024\n\014missi"
+    "on_type\030\003 \001(\r\022\030\n\020mission_sub_type\030\004 \001(\r\022"
+    "$\n\006status\030\005 \001(\0162\024.PlayerMissionStatus\022)\n"
+    "\nobjectives\030\010 \003(\0132\025.MissionObjectiveInfo"
+    "\022\021\n\treward_id\030\t \001(\r\022\023\n\013auto_reward\030\n \001(\010"
+    "\022\022\n\ncan_accept\030\013 \001(\010\022\021\n\tcan_claim\030\014 \001(\010\022"
+    "\032\n\022unavailable_reason\030\r \001(\t\022\022\n\nconfigure"
+    "d\030\016 \001(\010J\004\010\006\020\007J\004\010\007\020\010R\004nameR\013description\"\027"
+    "\n\025GetMissionListRequest\"9\n\024MissionAction"
+    "Request\022\r\n\005scope\030\001 \001(\r\022\022\n\nmission_id\030\002 \001"
+    "(\r\"\200\001\n\026GetMissionListResponse\022&\n\rerror_m"
+    "essage\030\001 \001(\0132\017.TipInfoMessage\022$\n\010mission"
+    "s\030\002 \003(\0132\022.PlayerMissionInfo\022\030\n\020state_per"
+    "sistent\030\003 \001(\010*\250\001\n\023PlayerMissionStatus\022\037\n"
+    "\033PLAYER_MISSION_NOT_ACCEPTED\020\000\022\031\n\025PLAYER"
+    "_MISSION_ACTIVE\020\001\022\034\n\030PLAYER_MISSION_COMP"
+    "LETED\020\002\022\034\n\030PLAYER_MISSION_CLAIMABLE\020\003\022\031\n"
+    "\025PLAYER_MISSION_FAILED\020\0042\360\001\n\030SceneMissio"
+    "nClientPlayer\022A\n\016GetMissionList\022\026.GetMis"
+    "sionListRequest\032\027.GetMissionListResponse"
+    "\022\?\n\rAcceptMission\022\025.MissionActionRequest"
+    "\032\027.GetMissionListResponse\022D\n\022ClaimMissio"
+    "nReward\022\025.MissionActionRequest\032\027.GetMiss"
+    "ionListResponse\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230"
+    "\324a\003b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_2fplayer_5fmission_2eproto_deps[2] = {
@@ -1063,7 +1028,7 @@ static ::absl::once_flag descriptor_table_proto_2fscene_2fplayer_5fmission_2epro
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5fmission_2eproto = {
     false,
     false,
-    1257,
+    1251,
     descriptor_table_protodef_proto_2fscene_2fplayer_5fmission_2eproto,
     "proto/scene/player_mission.proto",
     &descriptor_table_proto_2fscene_2fplayer_5fmission_2eproto_once,
@@ -1094,43 +1059,21 @@ MissionObjectiveInfo::MissionObjectiveInfo(::google::protobuf::Arena* PROTOBUF_N
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:MissionObjectiveInfo)
 }
-PROTOBUF_NDEBUG_INLINE MissionObjectiveInfo::Impl_::Impl_(
-    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
-    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-    [[maybe_unused]] const ::MissionObjectiveInfo& from_msg)
-      : _has_bits_{from._has_bits_},
-        _cached_size_{0},
-        description_(arena, from.description_) {}
-
 MissionObjectiveInfo::MissionObjectiveInfo(
-    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
-    const MissionObjectiveInfo& from)
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const MissionObjectiveInfo& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(arena, MissionObjectiveInfo_get_class_data()) {
-
+    : ::google::protobuf::Message(arena, MissionObjectiveInfo_get_class_data()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(arena) {
+    : ::google::protobuf::Message(arena),
 #endif  // PROTOBUF_CUSTOM_VTABLE
-  MissionObjectiveInfo* const _this = this;
-  (void)_this;
+      _impl_(from._impl_) {
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
-  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
-  ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, objective_index_),
-           reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, objective_index_),
-           offsetof(Impl_, completed_) -
-               offsetof(Impl_, objective_index_) +
-               sizeof(Impl_::completed_));
-
-  // @@protoc_insertion_point(copy_constructor:MissionObjectiveInfo)
 }
 PROTOBUF_NDEBUG_INLINE MissionObjectiveInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0},
-        description_(arena) {}
+      : _cached_size_{0} {}
 
 inline void MissionObjectiveInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -1152,7 +1095,6 @@ inline void MissionObjectiveInfo::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.description_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -1190,10 +1132,7 @@ PROTOBUF_NOINLINE void MissionObjectiveInfo::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    _impl_.description_.ClearNonDefaultToEmpty();
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000007eU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
     ::memset(&_impl_.objective_index_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.completed_) -
         reinterpret_cast<char*>(&_impl_.objective_index_)) + sizeof(_impl_.completed_));
@@ -1222,7 +1161,7 @@ PROTOBUF_NOINLINE void MissionObjectiveInfo::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 objective_index = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (this_._internal_objective_index() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -1231,7 +1170,7 @@ PROTOBUF_NOINLINE void MissionObjectiveInfo::Clear() {
   }
 
   // uint32 condition_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_condition_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -1240,7 +1179,7 @@ PROTOBUF_NOINLINE void MissionObjectiveInfo::Clear() {
   }
 
   // uint32 category = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_category() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -1249,7 +1188,7 @@ PROTOBUF_NOINLINE void MissionObjectiveInfo::Clear() {
   }
 
   // uint32 progress = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_progress() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -1258,7 +1197,7 @@ PROTOBUF_NOINLINE void MissionObjectiveInfo::Clear() {
   }
 
   // uint32 target = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_target() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -1267,21 +1206,11 @@ PROTOBUF_NOINLINE void MissionObjectiveInfo::Clear() {
   }
 
   // bool completed = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_completed() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
           6, this_._internal_completed(), target);
-    }
-  }
-
-  // string description = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_description().empty()) {
-      const ::std::string& _s = this_._internal_description();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "MissionObjectiveInfo.description");
-      target = stream->WriteStringMaybeAliased(7, _s, target);
     }
   }
 
@@ -1310,51 +1239,44 @@ PROTOBUF_NOINLINE void MissionObjectiveInfo::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
-    // string description = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_description().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_description());
-      }
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
     // uint32 objective_index = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_objective_index() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_objective_index());
       }
     }
     // uint32 condition_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_condition_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_condition_id());
       }
     }
     // uint32 category = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_category() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_category());
       }
     }
     // uint32 progress = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_progress() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_progress());
       }
     }
     // uint32 target = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_target() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_target());
       }
     }
     // bool completed = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_completed() != 0) {
         total_size += 2;
       }
@@ -1377,42 +1299,33 @@ void MissionObjectiveInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_description().empty()) {
-        _this->_internal_set_description(from._internal_description());
-      } else {
-        if (_this->_impl_.description_.IsDefault()) {
-          _this->_internal_set_description("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_objective_index() != 0) {
         _this->_impl_.objective_index_ = from._impl_.objective_index_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_condition_id() != 0) {
         _this->_impl_.condition_id_ = from._impl_.condition_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_category() != 0) {
         _this->_impl_.category_ = from._impl_.category_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_progress() != 0) {
         _this->_impl_.progress_ = from._impl_.progress_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_target() != 0) {
         _this->_impl_.target_ = from._impl_.target_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_completed() != 0) {
         _this->_impl_.completed_ = from._impl_.completed_;
       }
@@ -1433,11 +1346,8 @@ void MissionObjectiveInfo::CopyFrom(const MissionObjectiveInfo& from) {
 
 void MissionObjectiveInfo::InternalSwap(MissionObjectiveInfo* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.description_, &other->_impl_.description_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(MissionObjectiveInfo, _impl_.completed_)
       + sizeof(MissionObjectiveInfo::_impl_.completed_)
@@ -1473,8 +1383,6 @@ PROTOBUF_NDEBUG_INLINE PlayerMissionInfo::Impl_::Impl_(
           , from.objectives_
         }
         ,
-        name_(arena, from.name_),
-        description_(arena, from.description_),
         unavailable_reason_(arena, from.unavailable_reason_) {}
 
 PlayerMissionInfo::PlayerMissionInfo(
@@ -1510,8 +1418,6 @@ PROTOBUF_NDEBUG_INLINE PlayerMissionInfo::Impl_::Impl_(
             PROTOBUF_FIELD_OFFSET(::PlayerMissionInfo, _impl_.objectives_)>()
          }
         ,
-        name_(arena),
-        description_(arena),
         unavailable_reason_(arena) {}
 
 inline void PlayerMissionInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
@@ -1534,8 +1440,6 @@ inline void PlayerMissionInfo::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
-  this_._impl_.description_.Destroy();
   this_._impl_.unavailable_reason_.Destroy();
   this_._impl_.~Impl_();
 }
@@ -1574,29 +1478,23 @@ PROTOBUF_NOINLINE void PlayerMissionInfo::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _impl_.objectives_.Clear();
     }
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      _impl_.description_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       _impl_.unavailable_reason_.ClearNonDefaultToEmpty();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000f0U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000fcU)) {
     ::memset(&_impl_.mission_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.mission_sub_type_) -
-        reinterpret_cast<char*>(&_impl_.mission_id_)) + sizeof(_impl_.mission_sub_type_));
+        reinterpret_cast<char*>(&_impl_.reward_id_) -
+        reinterpret_cast<char*>(&_impl_.mission_id_)) + sizeof(_impl_.reward_id_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
-    ::memset(&_impl_.status_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
+    ::memset(&_impl_.auto_reward_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.configured_) -
-        reinterpret_cast<char*>(&_impl_.status_)) + sizeof(_impl_.configured_));
+        reinterpret_cast<char*>(&_impl_.auto_reward_)) + sizeof(_impl_.configured_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -1622,7 +1520,7 @@ PROTOBUF_NOINLINE void PlayerMissionInfo::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 mission_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_mission_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -1631,7 +1529,7 @@ PROTOBUF_NOINLINE void PlayerMissionInfo::Clear() {
   }
 
   // uint32 scope = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_scope() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -1640,7 +1538,7 @@ PROTOBUF_NOINLINE void PlayerMissionInfo::Clear() {
   }
 
   // uint32 mission_type = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_mission_type() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -1649,7 +1547,7 @@ PROTOBUF_NOINLINE void PlayerMissionInfo::Clear() {
   }
 
   // uint32 mission_sub_type = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_mission_sub_type() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -1658,31 +1556,11 @@ PROTOBUF_NOINLINE void PlayerMissionInfo::Clear() {
   }
 
   // .PlayerMissionStatus status = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_status() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteEnumToArray(
           5, this_._internal_status(), target);
-    }
-  }
-
-  // string name = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "PlayerMissionInfo.name");
-      target = stream->WriteStringMaybeAliased(6, _s, target);
-    }
-  }
-
-  // string description = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-    if (!this_._internal_description().empty()) {
-      const ::std::string& _s = this_._internal_description();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "PlayerMissionInfo.description");
-      target = stream->WriteStringMaybeAliased(7, _s, target);
     }
   }
 
@@ -1700,7 +1578,7 @@ PROTOBUF_NOINLINE void PlayerMissionInfo::Clear() {
   }
 
   // uint32 reward_id = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_reward_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -1709,7 +1587,7 @@ PROTOBUF_NOINLINE void PlayerMissionInfo::Clear() {
   }
 
   // bool auto_reward = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_auto_reward() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -1718,7 +1596,7 @@ PROTOBUF_NOINLINE void PlayerMissionInfo::Clear() {
   }
 
   // bool can_accept = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_can_accept() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -1727,7 +1605,7 @@ PROTOBUF_NOINLINE void PlayerMissionInfo::Clear() {
   }
 
   // bool can_claim = 12;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_can_claim() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -1736,7 +1614,7 @@ PROTOBUF_NOINLINE void PlayerMissionInfo::Clear() {
   }
 
   // string unavailable_reason = 13;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (!this_._internal_unavailable_reason().empty()) {
       const ::std::string& _s = this_._internal_unavailable_reason();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -1746,7 +1624,7 @@ PROTOBUF_NOINLINE void PlayerMissionInfo::Clear() {
   }
 
   // bool configured = 14;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_configured() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -1787,91 +1665,77 @@ PROTOBUF_NOINLINE void PlayerMissionInfo::Clear() {
         total_size += ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
       }
     }
-    // string name = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-    // string description = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (!this_._internal_description().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_description());
-      }
-    }
     // string unavailable_reason = 13;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!this_._internal_unavailable_reason().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_unavailable_reason());
       }
     }
     // uint32 mission_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_mission_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_mission_id());
       }
     }
     // uint32 scope = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_scope() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_scope());
       }
     }
     // uint32 mission_type = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_mission_type() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_mission_type());
       }
     }
     // uint32 mission_sub_type = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_mission_sub_type() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_mission_sub_type());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
     // .PlayerMissionStatus status = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_status() != 0) {
         total_size += 1 +
                       ::_pbi::WireFormatLite::EnumSize(this_._internal_status());
       }
     }
     // uint32 reward_id = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_reward_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_reward_id());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
     // bool auto_reward = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_auto_reward() != 0) {
         total_size += 2;
       }
     }
     // bool can_accept = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_can_accept() != 0) {
         total_size += 2;
       }
     }
     // bool can_claim = 12;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_can_claim() != 0) {
         total_size += 2;
       }
     }
     // bool configured = 14;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_configured() != 0) {
         total_size += 2;
       }
@@ -1902,24 +1766,6 @@ void PlayerMissionInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
           from._internal_objectives());
     }
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (!from._internal_description().empty()) {
-        _this->_internal_set_description(from._internal_description());
-      } else {
-        if (_this->_impl_.description_.IsDefault()) {
-          _this->_internal_set_description("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (!from._internal_unavailable_reason().empty()) {
         _this->_internal_set_unavailable_reason(from._internal_unavailable_reason());
       } else {
@@ -1928,54 +1774,54 @@ void PlayerMissionInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_mission_id() != 0) {
         _this->_impl_.mission_id_ = from._impl_.mission_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_scope() != 0) {
         _this->_impl_.scope_ = from._impl_.scope_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_mission_type() != 0) {
         _this->_impl_.mission_type_ = from._impl_.mission_type_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_mission_sub_type() != 0) {
         _this->_impl_.mission_sub_type_ = from._impl_.mission_sub_type_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_status() != 0) {
         _this->_impl_.status_ = from._impl_.status_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_reward_id() != 0) {
         _this->_impl_.reward_id_ = from._impl_.reward_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_auto_reward() != 0) {
         _this->_impl_.auto_reward_ = from._impl_.auto_reward_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_can_accept() != 0) {
         _this->_impl_.can_accept_ = from._impl_.can_accept_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_can_claim() != 0) {
         _this->_impl_.can_claim_ = from._impl_.can_claim_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_configured() != 0) {
         _this->_impl_.configured_ = from._impl_.configured_;
       }
@@ -2001,8 +1847,6 @@ void PlayerMissionInfo::InternalSwap(PlayerMissionInfo* PROTOBUF_RESTRICT PROTOB
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   _impl_.objectives_.InternalSwap(&other->_impl_.objectives_);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.description_, &other->_impl_.description_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.unavailable_reason_, &other->_impl_.unavailable_reason_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(PlayerMissionInfo, _impl_.configured_)

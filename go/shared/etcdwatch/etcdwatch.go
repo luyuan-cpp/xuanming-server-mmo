@@ -18,16 +18,20 @@ import (
 	"time"
 
 	clientv3 "go.etcd.io/etcd/client/v3"
+	"google.golang.org/grpc"
+
+	"shared/grpckeepalive"
 )
 
 const (
 	// KeepAliveTime / KeepAliveTimeout 是 etcd 客户端的 gRPC keepalive:有活跃流(watch、租约续约)时每 10s 探一次,
-	// 5s 没有应答就判连接已死、换成员重连。与 login 的 etcd 客户端(login/internal/logic/pkg/etcd/client.go)同值。
-	// PermitWithoutStream 保持缺省 false:空闲连接不探,不会被服务端按 too_many_pings 断开。
+	// 5s 没有应答就判连接已死、换成员重连。不开的话,成员所在机器失联留下的半开连接要等 TCP 重传超时(约 15 分钟)才被发现。
+	// 10s 不低于 grpc-go 客户端下限,也高于 etcd 服务端缺省的 --grpc-keepalive-min-time(5s);PermitWithoutStream 保持
+	// 缺省 false,空闲连接不探,所以不会被服务端按 too_many_pings 断开。
 	KeepAliveTime    = 10 * time.Second
 	KeepAliveTimeout = 5 * time.Second
 
-	// MemberSyncInterval 是 etcd 客户端多久从集群取一次成员地址,与 login 同值。K8s 上配置里只有一个 Service 地址,
+	// MemberSyncInterval 是 etcd 客户端多久从集群取一次成员地址。K8s 上配置里只有一个 Service 地址,
 	// 客户端一直用同一条连接:连着的成员失去 leader 或卡住时连接并不断,watch 与续约重建后还在这个成员上。
 	// 取到全部成员之后,clientv3 按轮询选连接,重建就会落到健康的成员上。
 	MemberSyncInterval = 30 * time.Second
@@ -38,7 +42,8 @@ const (
 	ResyncInterval = 5 * time.Minute
 )
 
-// WithKeepAlive 只让客户端发现半开连接,地址表不动。给在集群外面跑的命令行工具用(tools/dbmove、tools/merge_zone,运维经隧道或
+// WithKeepAlive 让客户端发现半开连接,并在断开之后最多隔 5 秒重连一次(grpckeepalive.ReconnectOption:缺省要等最多 144 秒,
+// etcd 停几分钟再回来时,租约和镜像都等不起);地址表不动。给在集群外面跑的命令行工具用(tools/dbmove、tools/merge_zone,运维经隧道或
 // kubectl port-forward 连 etcd):成员通告的是集群内部域名,同步之后客户端改用它们,运维的机器上解析不了,工具跑到一半就连不上
 // etcd。集群内的常驻服务用 WithFailover。调用方显式配置过的不覆盖。
 func WithKeepAlive(cfg clientv3.Config) clientv3.Config {
@@ -48,6 +53,8 @@ func WithKeepAlive(cfg clientv3.Config) clientv3.Config {
 	if cfg.DialKeepAliveTimeout == 0 {
 		cfg.DialKeepAliveTimeout = KeepAliveTimeout
 	}
+	// 排在最前:调用方自己给的拨号选项在后面,同一项以调用方为准。
+	cfg.DialOptions = append([]grpc.DialOption{grpckeepalive.ReconnectOption()}, cfg.DialOptions...)
 	return cfg
 }
 

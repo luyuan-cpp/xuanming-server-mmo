@@ -328,7 +328,7 @@ func TestAdminServerPassesThroughAndWires(t *testing.T) {
 		t.Errorf("ReconcilePlayer = %+v, %v", rec, err)
 	}
 	if f.store.ledgersSeen != f.ledgers {
-		t.Error("ReconcilePlayer 必须把装配层的账本读取器交给存储层(运维对账与定时对账共用同一个)")
+		t.Error("ReconcilePlayer 必须把装配层的账本读取器交给存储层")
 	}
 
 	blocks, err := f.server.GetItemGainBlocks(ctx, &inboxpb.GetPlayerItemGainBlocksRequest{PlayerId: 42})

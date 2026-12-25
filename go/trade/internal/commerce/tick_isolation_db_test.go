@@ -2,10 +2,8 @@ package commerce
 
 // tick_isolation_db_test.go —— 第一轮审计 §2.5 go-asset-services#0 / #1 的真库回归(2026-10-20)。
 //
-// 跑法(二选一;每例新建随机库、结束删库,只能指向一次性实例,账号要能 CREATE / DROP DATABASE):
-//   - 一次性 MySQL:COMMERCE_TEST_MYSQL_DSN='root:<密码>@tcp(127.0.0.1:<端口>)/'  COMMERCE_REQUIRE_MYSQL=1
-//   - 一次性 TiDB :COMMERCE_TEST_DSN=...(与 engine_tidb_test.go 同一门控)     COMMERCE_REQUIRE_TIDB=1
-// 两个 DSN 都设时用 MySQL。都没设时整组 Skip —— Skip 不代表通过,验收必须带 REQUIRE 开关并在 -v 里逐条看到 PASS。
+// 跑法:仓库根 python tools/scripts/go_real_db_tests.py go/trade。它起一次性 TiDB,每例新建随机库、结束删库。
+// 直接 go test 而没配 COMMERCE_TEST_DSN 时整组 Skip —— Skip 不代表通过。
 // 资产终局由夹具或生产写路径(Claim → Abandon、ResolveManually)直接落在 outbox 上,验证的是交易 SQL 状态机,
 // 不冒充 scene 端到端。
 //
@@ -18,7 +16,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"os"
 	"slices"
 	"strings"
 	"sync"
@@ -39,18 +36,6 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
 )
-
-// realDBEngine 给本文件的用例选一个真库:优先一次性 MySQL,否则沿用 TiDB 门控(tiDBEngine)。
-func realDBEngine(t *testing.T) *Engine {
-	t.Helper()
-	if dsn := os.Getenv("COMMERCE_TEST_MYSQL_DSN"); dsn != "" {
-		return openEngineDB(t, dsn, false)
-	}
-	if os.Getenv("COMMERCE_REQUIRE_MYSQL") == "1" {
-		t.Fatal("缺少 COMMERCE_TEST_MYSQL_DSN")
-	}
-	return tiDBEngine(t)
-}
 
 // testClock 是可拨动的引擎时钟(Engine.Now):推迟到期只靠拨钟,不睡墙钟。
 // 库侧的 CURRENT_TIMESTAMP(截止判定)仍是真时钟,用例里的截止时间都留足一小时,拨钟两分钟不跨越它。
@@ -154,7 +139,7 @@ func abandonOp(t *testing.T, e *Engine, opID uint64) {
 // 审计 #0 的原始触发:队头合同撞上 ErrTooManyPending(对方离线攒满 16 条未决)。
 // 修复前 Tick 在这一行整轮返回、updated_ms 不变,后面的合同每一轮都轮不到。
 func TestRealDBTickFailingHeadRowDoesNotBlockOthers(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	clock := newTestClock()
 	e.Now = clock.Now
 	fillPendingDebits(t, e, 11, int(assetop.DefaultLimits.MaxPending))
@@ -198,7 +183,7 @@ func TestRealDBTickFailingHeadRowDoesNotBlockOthers(t *testing.T) {
 
 // 合同自身数据坏了(解不开 / plan 判错)是确定性失败:隔离为 Manual 并移出 Due,不按暂时失败无限重试,也不挡其余合同。
 func TestRealDBTickQuarantinesCorruptContracts(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	now := e.now()
 	garbage := []byte{0xff, 0xff, 0xff} // 不完整的 varint,proto 必解不开
@@ -243,7 +228,7 @@ func TestRealDBTickQuarantinesCorruptContracts(t *testing.T) {
 // 修复前合同永远停在 pay,卖家托管的资产被扣作人质;现在放弃 = scene 从未扣过买家,寄售重新开放,
 // 之后到期下架只退回卖家一次,买家不收任何"退款"。
 func TestRealDBAbandonedBuyerDebitReleasesSellerEscrowOnce(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	offer := consignment(t, e, 11, "abandon-offer-01")
 	tick(t, e)
@@ -291,7 +276,7 @@ func TestRealDBAbandonedBuyerDebitReleasesSellerEscrowOnce(t *testing.T) {
 
 // 人工终结同样不置 durable。修复前人工终结过的腿能不能被合同读到,取决于它此前某次重排有没有恰好写过 durable=1。
 func TestRealDBManuallyResolvedLegsAdvanceContracts(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	resolve := func(opID uint64, final assetop.Status) {
 		t.Helper()
@@ -339,10 +324,10 @@ func TestRealDBManuallyResolvedLegsAdvanceContracts(t *testing.T) {
 	require.Zero(t, opCount(t, e, 52, 4))
 }
 
-// 人工判定"实例扣款已成功"时 outbox 行没有托管原件(ResolveManually 不写 escrow_snapshot;自动路径缺原件根本不终结)。
+// 人工判定"实例扣款已成功"却没带托管原件(ManualResolution.Snapshot 为空;自动路径缺原件根本不终结)。
 // 合同必须在记下结局时就隔离为人工,不能先上架、等买家付了款才在发货时撞错,把第二个玩家的钱也压进人工单。
 func TestRealDBManualAppliedInstanceDebitWithoutOriginalIsQuarantined(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	e.Policy.AllowInstances = true
 	offer, err := e.CreateConsignment(ctx, 81, &tradepb.CreateConsignmentRequest{ClientRequestId: "manual-instance-01",
@@ -368,10 +353,46 @@ func TestRealDBManualAppliedInstanceDebitWithoutOriginalIsQuarantined(t *testing
 	require.ErrorIs(t, err, ErrConflict, "隔离后的寄售不接受购买")
 }
 
+// 带着原件的人工终结(assetopfix 从已提交收据里取)照常上架;scene 账本里那份原件要排进释放名单,放掉之后不再排。
+// 原件占着玩家的收据额度(每人 256 KiB),没人请 scene 释放,他之后托管装备会被一直拒。
+func TestRealDBManualAppliedInstanceDebitWithOriginalGoesOnSaleAndReleasesReceipt(t *testing.T) {
+	e := tiDBEngine(t)
+	ctx := context.Background()
+	e.Policy.AllowInstances = true
+	offer, err := e.CreateConsignment(ctx, 83, &tradepb.CreateConsignmentRequest{ClientRequestId: "manual-instance-02",
+		Assets: &tradepb.TradeAssetSelection{ItemUuids: []uint64{78}}, CurrencyType: 1, Price: 50, DurationMs: 3_600_000})
+	require.NoError(t, err)
+	tick(t, e)
+	_, w := state(t, e, offer.CommerceId)
+	debit := leg(w, "seller_debit")
+	require.NotNil(t, debit)
+	original := &assetpb.AssetSnapshot{Items: []*assetpb.AssetItemInstance{
+		{ItemUuid: 78, ConfigId: 10, StackSize: 1, InstanceProto: []byte{0x08, 0x01, 0xf8, 0x7f, 0x03}}}}
+	ok, err := assetop.ResolveManually(ctx, e.Repo.Ops, assetop.ManualResolution{
+		OpID: debit.OpId, Final: assetop.StatusApplied, Operator: "ops-regression", Reason: "committed receipt says applied", Snapshot: original,
+	}, nil, time.Now)
+	require.NoError(t, err)
+	require.True(t, ok)
+
+	tick(t, e)
+	_, w = state(t, e, offer.CommerceId)
+	require.Equal(t, "open", w.Stage)
+	require.True(t, proto.Equal(original, leg(w, "seller_debit").Snapshot), "合同要带着原件,发货和退回都靠它")
+
+	due, err := e.Repo.AckDue(ctx, 0, 10, workshard.Filter{})
+	require.NoError(t, err)
+	require.Len(t, due, 1)
+	require.Equal(t, debit.OpId, due[0].OpID)
+	require.NoError(t, e.Repo.Acked(ctx, assetop.OpKey{OpID: debit.OpId, PlayerID: 83}))
+	due, err = e.Repo.AckDue(ctx, 0, 10, workshard.Filter{})
+	require.NoError(t, err)
+	require.Empty(t, due)
+}
+
 // bid_ready 的出价还没被拍品接受,拍品不引用它。拍品行缺失(或解不开)时这条出价按不合格原币退回,
 // 不能像以前那样每轮返回错误、冻结的钱永远退不回来;退款腿只建一次。
 func TestRealDBReadyBidWithMissingLotIsRefundedOnce(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	now := e.now()
 	sel := &tradepb.TradeAssetSelection{CurrencyType: 1, CurrencyAmount: 60}
@@ -401,7 +422,7 @@ func TestRealDBReadyBidWithMissingLotIsRefundedOnce(t *testing.T) {
 // 持有中的竞价在拍品结算前无事可做。修复前它的 updated_ms 不变、每轮都排在 Due 队头,
 // 有出价的在拍拍品数一到 Due 上限,Due 就只回这些行,拍品自己也推进不了。
 func TestRealDBHeldBidWaitsOutsideDueHead(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	lot, err := e.CreateLot(ctx, 11, &tradepb.CreateAuctionLotRequest{ClientRequestId: "held-lot-0001",
 		Assets: &tradepb.TradeAssetSelection{Items: map[uint32]uint32{10: 1}}, CurrencyType: 1, OpeningPrice: 50, MinimumIncrement: 5, DurationMs: 3_600_000})
@@ -480,7 +501,7 @@ func (emptyLedger) ReadSQLCommittedLedger(context.Context, uint64) (*componentpb
 
 // 离线卖家的收据 ACK 一直 done=false。修复前每轮都从表头取同样的 100 条,后面的 ACK 永远轮不到。
 func TestRealDBReceiptAckPagesPastStuckHead(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	applier := &recordingApplier{}
 	e.Applier = applier
@@ -538,7 +559,7 @@ func (r dependencyFailureAckLedger) ReadSQLCommittedLedger(context.Context, uint
 }
 
 func TestRealDBReceiptAckReportsDependencyErrorsWithoutBlockingPages(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	rpcFailure := errors.New("测试收据RPC不可用")
 	sqlFailure := errors.New("测试SQL账本不可用")
@@ -578,7 +599,7 @@ func TestRealDBReceiptAckReportsDependencyErrorsWithoutBlockingPages(t *testing.
 // 一行收据 ACK 的 payload 解不开时,修复前 AckDue 整页报错、游标停在它前面,全服收据 ACK 停摆。
 // 现在跳过这一行,同页其余 ACK 照常尝试,Tick 不报错;坏行原样留在表里等人工(不清 receipt_ack_pending)。
 func TestRealDBReceiptAckSkipsUndecodablePayload(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	applier := &recordingApplier{}
 	e.Applier = applier
@@ -632,7 +653,7 @@ func (s stallingRoles) Lock(ctx context.Context, tx *sql.Tx, expects ...rolefenc
 // 复核 must_fix:单行子预算以前固定 5s,比 svc 给的 3s 还长,卡住的队头与父 ctx 同时到期,
 // Tick 直接返回、不推迟它,下一秒它又排在队头吃满整轮 —— 依赖卡多久,全服合同推进就停多久。
 func TestRealDBTickStalledHeadRowIsCutBeforeTheRoundBudget(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	clock := newTestClock()
 	e.Now = clock.Now
 	head := consignment(t, e, 91, "stalled-head-01")
@@ -666,7 +687,7 @@ func TestRealDBTickStalledHeadRowIsCutBeforeTheRoundBudget(t *testing.T) {
 // 这时推迟也要这把锁,同样拿不到 —— 这一行下一轮仍在队头,但每轮只花它自己的子预算与推迟预算,
 // 同一轮其余合同照常推进;锁一放开它就照常推进。
 func TestRealDBTickLockedHeadRowDoesNotStarveTheRound(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	clock := newTestClock()
 	e.Now = clock.Now
 	ctx := context.Background()
@@ -702,7 +723,7 @@ func TestRealDBTickLockedHeadRowDoesNotStarveTheRound(t *testing.T) {
 
 // Due 之后行被别的写者推进过:拿 Due 读到的旧版本去推迟或隔离都必须落空,不改 updated_ms、status 与 stage(不旧盖新)。
 func TestRealDBStaleObservationNeitherDefersNorQuarantines(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	offer := consignment(t, e, 101, "stale-defer-01")
 	stale, err := e.Repo.Get(ctx, offer.CommerceId) // Due 读到的那一版
@@ -726,7 +747,7 @@ func TestRealDBStaleObservationNeitherDefersNorQuarantines(t *testing.T) {
 // 复核 should_fix:隔离以前只改合同行,在途的托管扣款照常投递,隔离之后还会继续把资产扣进人工单。
 // 现在隔离与玩家取消同一写法:把合同名下仍待办的托管扣款截止提前到现在,由资产通道用同一个 seq 改发 Abort 定论。
 func TestRealDBQuarantineExpiresInFlightEscrowDebits(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	offer := consignment(t, e, 102, "quarantine-inflight-01")
 	tick(t, e)
@@ -769,7 +790,7 @@ func TestRealDBQuarantineExpiresInFlightEscrowDebits(t *testing.T) {
 // 指标上与存储抖动分不开;现在按分钟级复查。换主、删角不可逆,2026-11-11 起当场转人工(owner_changed),
 // 见 manual_db_test.go 的 TestRealDBOwnerChangeQuarantinesAndRedirectRebinds。
 func TestRealDBFrozenRoleBacksOffForMinutes(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	clock := newTestClock()
 	e.Now = clock.Now
 	offer := consignment(t, e, 104, "role-conflict-01")
@@ -811,7 +832,7 @@ func (r racingRoles) Lock(ctx context.Context, tx *sql.Tx, expects ...rolefence.
 // 复核 should_fix:乐观冲突以前按暂时失败推迟 10 秒。拍品临近截止时,这会把一条已冻结的有效高价出价拖过截止、
 // 变成退款,改变拍卖结果。现在乐观冲突不推迟,下一轮按新状态立即重试。
 func TestRealDBBidRaceIsRetriedNextRoundNotDeferred(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	clock := newTestClock()
 	e.Now = clock.Now
 	ctx := context.Background()
@@ -852,7 +873,7 @@ func TestRealDBBidRaceIsRetriedNextRoundNotDeferred(t *testing.T) {
 // 复核 should_fix:拍品自己缺原归属身份时,以前被隔离为人工的是这条 bid_ready 出价,冻结的钱一起进了人工单。
 // 现在拍品不可接受出价(缺身份 / workflow 解不开)一律按不合格原币退款;坏拍品由它自己那一行隔离。
 func TestRealDBReadyBidOnUnusableLotIsRefunded(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	now := e.now()
 	insert := func(r *tradepb.TradeCommerceRecord) {
@@ -900,7 +921,7 @@ func TestRealDBReadyBidOnUnusableLotIsRefunded(t *testing.T) {
 // 复核 should_fix:对手单自己坏了时,以前报错的是 taker,taker 每轮打一条 ERROR,坏单停在最优价位上挡住整个盘口。
 // 现在坏对手单在撮合事务里被隔离、移出盘口,taker 不报错,下一轮按次优价照常成交。
 func TestRealDBUntradableCounterpartyIsTakenOffTheBook(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	open := func(player uint64, side tradepb.MarketOrderSide, price uint64) uint64 {
 		t.Helper()
@@ -913,23 +934,35 @@ func TestRealDBUntradableCounterpartyIsTakenOffTheBook(t *testing.T) {
 		return r.CommerceId
 	}
 	good := open(41, 1, 55)
-	// 盘口最优的买单缺原归属身份(存量数据)。updated_ms 放在将来:它不在 Due 里,只有撮合会碰到它。
+	// 盘口最优的两张买单各坏一处(存量数据):缺原归属身份、缺托管扣出腿。updated_ms 放在将来:它们不在 Due 里,只有撮合会碰到。
 	now := e.now()
 	sel := &tradepb.TradeAssetSelection{CurrencyType: 1, CurrencyAmount: 60}
-	raw, err := proto.MarshalOptions{Deterministic: true}.Marshal(&tradepb.TradeCommerceWorkflow{Stage: "market_open", SellerAssets: sel,
-		Legs: []*tradepb.TradeCommerceLeg{{Role: "seller_debit", PlayerId: 43, Stream: 3, Bundle: Bundle(sel), OpId: 626262, Outcome: 2}}})
-	require.NoError(t, err)
-	bad := &tradepb.TradeCommerceRecord{CommerceId: 900301, RequestKey: "book-without-identity", RequestDigest: []byte{9}, Kind: 4, Status: Escrowing,
-		SellerPlayerId: 43, MarketId: 1, ItemConfigId: 10, Side: 1, UnitPrice: 60, Quantity: 1, CurrencyType: 1,
-		CreatedMs: now - 10_000, UpdatedMs: now + 3_600_000, Version: 1, WorkflowProto: raw}
-	require.NoError(t, e.Repo.Tx(ctx, func(tx *sql.Tx) error { return e.Repo.Insert(ctx, tx, bad) }))
+	bad := map[uint64]*tradepb.TradeCommerceWorkflow{
+		900301: {Legs: []*tradepb.TradeCommerceLeg{{Role: "seller_debit", PlayerId: 43, Stream: 3, Bundle: Bundle(sel), OpId: 626262, Outcome: 2}}},
+		900302: {SellerIdentity: &tradepb.TradeRoleIdentity{Account: "account-43", OwnerRevision: 1}},
+	}
+	for id, w := range bad {
+		w.Stage, w.SellerAssets = "market_open", sel
+		raw, err := proto.MarshalOptions{Deterministic: true}.Marshal(w)
+		require.NoError(t, err)
+		r := &tradepb.TradeCommerceRecord{CommerceId: id, RequestKey: fmt.Sprintf("book-broken-%d", id), RequestDigest: []byte{9}, Kind: 4, Status: Escrowing,
+			SellerPlayerId: 43, MarketId: 1, ItemConfigId: 10, Side: 1, UnitPrice: 60, Quantity: 1, CurrencyType: 1,
+			CreatedMs: now - 10_000, UpdatedMs: now + 3_600_000, Version: 1, WorkflowProto: raw}
+		require.NoError(t, e.Repo.Tx(ctx, func(tx *sql.Tx) error { return e.Repo.Insert(ctx, tx, r) }))
+	}
 	sell := open(42, 2, 50)
 
-	require.NoError(t, e.matchMarket(ctx, sell), "对手单坏了不算 taker 的失败")
-	br, bw := state(t, e, bad.CommerceId)
-	require.Equal(t, Manual, br.Status, "坏对手单移出盘口")
-	require.Equal(t, "manual", bw.Stage)
-	require.Zero(t, br.FilledQuantity, "坏对手单没有成交")
+	for range bad {
+		require.NoError(t, e.matchMarket(ctx, sell), "对手单坏了不算 taker 的失败")
+	}
+	for id := range bad {
+		br, bw := state(t, e, id)
+		require.Equal(t, Manual, br.Status, "坏对手单移出盘口")
+		require.Equal(t, "manual", bw.Stage)
+		require.Zero(t, br.FilledQuantity, "坏对手单没有成交")
+	}
+	sr, _ := state(t, e, sell)
+	require.NotEqual(t, Manual, sr.Status, "吃单没有问题,不跟着转人工")
 
 	require.NoError(t, e.matchMarket(ctx, sell))
 	var child uint64
@@ -940,7 +973,7 @@ func TestRealDBUntradableCounterpartyIsTakenOffTheBook(t *testing.T) {
 // 两个副本同时对同一个库跑 Tick(生产就是这样:每个副本的 trade.commerce.reconcile 都推进同一张合同表)。
 // 推进、放弃补偿、到期退回都只能各做一次:扣款 seq 不重发,退回卖家的 credit 只建一次,买家不收任何退款。
 func TestRealDBTwoReplicasTickingTogetherCompensateOnce(t *testing.T) {
-	a := realDBEngine(t)
+	a := tiDBEngine(t)
 	clock := newTestClock()
 	a.Now = clock.Now
 	b := *a // 同一个库、同一套号源(op_id / 合同号不撞)、同一个时钟,各自的 ACK 游标:等同两个副本
@@ -1031,7 +1064,7 @@ func TestRealDBTwoReplicasTickingTogetherCompensateOnce(t *testing.T) {
 // 版本与 workflow 原样,下次到期排到挂单截止。修复前每轮都 Save,版本每秒加一,买家按刚读到的版本下单会撞乐观冲突,
 // 这些行还每轮排回队尾、挤占新成交。买家下单照常立刻到期。
 func TestRealDBIdleListingIsNotResavedEveryRound(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	clock := newTestClock()
 	e.Now = clock.Now
 	offer := consignment(t, e, 131, "idle-listing-01")
@@ -1065,7 +1098,7 @@ func TestRealDBIdleListingIsNotResavedEveryRound(t *testing.T) {
 // 缺口清单第 16 条:两个副本按片分工(commerce_id % 64),各自的 Due 只取自己负责的片,合起来不漏不重。
 // 分工只省重复劳动:两个副本万一同推一片,仍由合同行锁与版本条件保证只推进一次(上一例)。
 func TestRealDBDueSplitsByShardAcrossReplicas(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	var ids []uint64
 	for p := uint64(141); p <= 156; p++ {
 		ids = append(ids, consignment(t, e, p, fmt.Sprintf("shard-offer-%d", p)).CommerceId)
@@ -1086,7 +1119,7 @@ func TestRealDBDueSplitsByShardAcrossReplicas(t *testing.T) {
 // 资产指令终结一侧在提交之后唤醒它(这里走生产的自动放弃路径),合同立刻到期,不用等兜底。
 // 修复前在途合同每秒都被重存一次;离线玩家的腿可能几小时不终结。
 func TestRealDBInFlightLegWaitsForFinalizationWake(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	clock := newTestClock()
 	e.Now = clock.Now
 	offer := consignment(t, e, 161, "inflight-wake-01")

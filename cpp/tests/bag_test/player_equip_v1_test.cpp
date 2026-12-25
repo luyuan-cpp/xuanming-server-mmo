@@ -528,6 +528,29 @@ TEST_F(PlayerEquipV1Test, TopLevelElevenUsesProbabilityWithHardPityNoDowngradeAn
     EXPECT_EQ(1960u, Bonus(equiprules::DerivedStat::kMagicAttack));
 }
 
+// 确认用绑定料之后装备反正要转绑:两种材料都先扣绑定堆,可交易的百炼石给玩家留着。
+TEST_F(PlayerEquipV1Test, ConfirmedEnhanceSpendsBoundStacksOfEveryMaterialFirst)
+{
+    auto weapon = V1Instance(kEquipmentGuid, kV1Weapon, 10);
+    weapon.set_bound(false);
+    ASSERT_EQ(kSuccess, Inventory().PutInstance(weapon));
+    ASSERT_NO_FATAL_FAILURE(StockStones(5));
+    ASSERT_NO_FATAL_FAILURE(StockBoundItems(5, kV1Stone));
+    ASSERT_NO_FATAL_FAILURE(StockBoundItems(29, kV1RefineTalisman));
+    PlayerEquipSystem::SetRandomSourceForTest([](uint64_t bound) { return bound - 1; });
+
+    PlayerEquipSystem::EnhanceOutcome outcome;
+    ASSERT_EQ(kSuccess, PlayerEquipSystem::Enhance(player, kEquipmentGuid, 10, outcome, 0u, /*allowBoundMaterials=*/true));
+
+    EXPECT_EQ(5u, BagService::RemovableTradableCount(player, Inventory(), kV1Stone));
+    EXPECT_EQ(9u, Inventory().GetTotalItemCount(kV1Stone));
+    EXPECT_EQ(0u, Inventory().GetTotalItemCount(kV1RefineTalisman));
+    const auto* enhanced = Inventory().GetItemCompByGuid(kEquipmentGuid);
+    ASSERT_NE(nullptr, enhanced);
+    EXPECT_TRUE(enhanced->bound());
+    EXPECT_TRUE(enhanced->equip().bound_from_tradable());
+}
+
 TEST_F(PlayerEquipV1Test, TopLevelElevenCanSucceedEarlyAndResetPity)
 {
     auto item = V1Instance(kEquipmentGuid, kV1Weapon, 10);

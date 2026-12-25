@@ -105,6 +105,8 @@
 
 // 时间->回合换算与回合常量的权威定义在回合引擎库(scene 可以依赖 battle 常量,反向禁止)。
 #include "services/battle/constants/turn_battle_constants.h"
+#include "services/battle/system/underdog_power_rules.h"
+#include "player/system/equip_loadout_rules.h"
 #include "table/code/dungeon_table.h"
 // 战斗配表指纹(七张战斗表确定性序列化 sha256,随快照携带给 match/battle 比对)。
 #include "services/battle/data/battle_table_fingerprint.h"
@@ -1260,6 +1262,40 @@ bool PlayerBattleSystem::BuildBattleSnapshot(entt::entity player, ::BattlePlayer
 	if (::BattlePetSnapshot petSnapshot; PetSystem::BuildBattleSnapshot(player, petSnapshot))
 	{
 		*snapshot.add_pets() = petSnapshot;
+	}
+
+	// —— 以弱胜强 V1：统计正式 8 槽实际穿戴件数与等级底线夹取后的客观入场修为基准分 ——
+	{
+		const auto& equipBag = registry.get<PlayerBagsComp>(player).bags[kEquipment];
+		uint32_t wornFormalCount = 0u;
+		for (const uint32_t slot : equiploadout::kFormalSlots)
+		{
+			if (equipBag.Layout().At(slot) != kInvalidGuid)
+			{
+				++wornFormalCount;
+			}
+		}
+		snapshot.set_worn_formal_equip_count(wornFormalCount);
+
+		underdog::ActorPowerInputs actorInputs;
+		actorInputs.level = snapshot.level();
+		actorInputs.maxHealth = snapshot.max_health();
+		actorInputs.physicalAttack = snapshot.physical_attack();
+		actorInputs.magicAttack = snapshot.magic_attack();
+		actorInputs.defense = snapshot.defense();
+		actorInputs.speed = snapshot.base_attributes().speed();
+		underdog::PetPowerInputs petInputs;
+		if (!snapshot.pets().empty())
+		{
+			const auto& p0 = snapshot.pets(0);
+			petInputs.present = true;
+			petInputs.maxHealth = p0.max_health() > 0 ? p0.max_health() : p0.base_attributes().health();
+			petInputs.physicalAttack = p0.physical_attack();
+			petInputs.magicAttack = p0.magic_attack();
+			petInputs.defense = p0.defense();
+			petInputs.speed = p0.base_attributes().speed();
+		}
+		snapshot.set_entry_power_score(underdog::ComputeUnrestrainedEntryPower(actorInputs, petInputs));
 	}
 
 	// —— 技能列表:只带回合制真能施放的(G6)+ 职业技能生效等级(class-skills.md §6.1)——
@@ -2790,6 +2826,13 @@ PlayerBattleResult BuildBattleResult(const ::BattleSettlementData& settlement, c
     entry.set_battle_config_id(settlement.battle_config_id());
     entry.set_settled_at_ms(settledAtMs);
     entry.set_exp_gain(settlement.exp_gain());
+    entry.set_entry_power_score(settlement.entry_power_score());
+    entry.set_opponent_avg_power_score(settlement.opponent_avg_power_score());
+    entry.set_underdog_deficit_pct(settlement.underdog_deficit_pct());
+    if (settlement.has_trial_facts())
+    {
+        entry.set_trial_restraint_tier(settlement.trial_facts().restraint_tier());
+    }
     for (const auto& [type, amount] : currencyGains) // std::map:按币种升序
     {
         if (amount == 0) continue;

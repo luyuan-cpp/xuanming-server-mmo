@@ -103,7 +103,7 @@ func isolateNodeType(t *testing.T, cli *clientv3.Client) uint32 {
 // register 经公开的 Register 注册,并登记 Close(Close 幂等,用例里提前 Close 也没关系)。
 func register(t *testing.T, cli *clientv3.Client, nodeType, zoneID uint32) *NodeRegistration {
 	t.Helper()
-	nr, err := Register(cli, nodeType, zoneID, testIP, testPort, testLeaseTTL)
+	nr, err := Register(cli, nodeType, zoneID, testIP, testPort, testLeaseTTL, "")
 	if err != nil {
 		t.Fatalf("Register(node_type=%d zone=%d): %v", nodeType, zoneID, err)
 	}
@@ -401,7 +401,7 @@ func TestRegister_ConcurrentAcrossZonesGetsUniqueIDs(t *testing.T) {
 			wg.Add(1)
 			go func() {
 				defer wg.Done()
-				nr, err := Register(cli, nt, zone, testIP, testPort, leaseTTL)
+				nr, err := Register(cli, nt, zone, testIP, testPort, leaseTTL, "")
 				if err != nil {
 					errCh <- fmt.Errorf("zone=%d: %w", zone, err)
 					return

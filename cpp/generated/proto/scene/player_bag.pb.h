@@ -10772,6 +10772,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BagItemInfo final : public ::google
     kEnhancePityCountFieldNumber = 24,
     kCrafterPlayerIdFieldNumber = 27,
     kBoundFieldNumber = 25,
+    kBoundFromTradableFieldNumber = 30,
     kCrafterTitleIdFieldNumber = 29,
   };
   // repeated .EquipAttrLineInfo base_attrs = 12;
@@ -11102,6 +11103,16 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BagItemInfo final : public ::google
   void _internal_set_bound(bool value);
 
   public:
+  // bool bound_from_tradable = 30;
+  void clear_bound_from_tradable() ;
+  [[nodiscard]] bool bound_from_tradable() const;
+  void set_bound_from_tradable(bool value);
+
+  private:
+  bool _internal_bound_from_tradable() const;
+  void _internal_set_bound_from_tradable(bool value);
+
+  public:
   // uint32 crafter_title_id = 29;
   void clear_crafter_title_id() ;
   [[nodiscard]] ::uint32_t crafter_title_id() const;
@@ -11116,7 +11127,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BagItemInfo final : public ::google
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 26,
+      ::google::protobuf::internal::TcParseTable<5, 27,
                           8, 64,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -11170,6 +11181,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BagItemInfo final : public ::google
     ::uint32_t enhance_pity_count_;
     ::uint64_t crafter_player_id_;
     bool bound_;
+    bool bound_from_tradable_;
     ::uint32_t crafter_title_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -20751,7 +20763,7 @@ inline void BagItemInfo::set_allocated_sealed_skill_book(::SealedSkillBookInfo* 
 inline void BagItemInfo::clear_crafter_title_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.crafter_title_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x02000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x04000000U);
 }
 inline ::uint32_t BagItemInfo::crafter_title_id() const {
   // @@protoc_insertion_point(field_get:BagItemInfo.crafter_title_id)
@@ -20759,7 +20771,7 @@ inline ::uint32_t BagItemInfo::crafter_title_id() const {
 }
 inline void BagItemInfo::set_crafter_title_id(::uint32_t value) {
   _internal_set_crafter_title_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x02000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x04000000U);
   // @@protoc_insertion_point(field_set:BagItemInfo.crafter_title_id)
 }
 inline ::uint32_t BagItemInfo::_internal_crafter_title_id() const {
@@ -20769,6 +20781,30 @@ inline ::uint32_t BagItemInfo::_internal_crafter_title_id() const {
 inline void BagItemInfo::_internal_set_crafter_title_id(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.crafter_title_id_ = value;
+}
+
+// bool bound_from_tradable = 30;
+inline void BagItemInfo::clear_bound_from_tradable() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.bound_from_tradable_ = false;
+  ClearHasBit(_impl_._has_bits_[0], 0x02000000U);
+}
+inline bool BagItemInfo::bound_from_tradable() const {
+  // @@protoc_insertion_point(field_get:BagItemInfo.bound_from_tradable)
+  return _internal_bound_from_tradable();
+}
+inline void BagItemInfo::set_bound_from_tradable(bool value) {
+  _internal_set_bound_from_tradable(value);
+  SetHasBit(_impl_._has_bits_[0], 0x02000000U);
+  // @@protoc_insertion_point(field_set:BagItemInfo.bound_from_tradable)
+}
+inline bool BagItemInfo::_internal_bound_from_tradable() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.bound_from_tradable_;
+}
+inline void BagItemInfo::_internal_set_bound_from_tradable(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.bound_from_tradable_ = value;
 }
 
 // -------------------------------------------------------------------

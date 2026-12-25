@@ -4,8 +4,10 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 
 	"shared/assetop"
+	"shared/authoritysql"
 	"shared/workshard"
 )
 
@@ -76,6 +78,12 @@ type boundSQL struct {
 	args  []any
 }
 
+// sweepCandidate 是候选读回的一封邮件。
+type sweepCandidate struct {
+	id, owner uint64
+	kind      uint32
+}
+
 // sweepDeleteSQL 给删一封邮件的三条语句,依次是:点锁复核、删状态行(至多 remaining 行)、删邮件行。
 //   - owner 非 0 是个人邮件:派生表都带 player_id = owner,只读收件人那一个分区(理由见 sweepEligiblePersonal);
 //   - owner 为 0 是广播邮件:派生行散在全部分区,按 mail_id 读遍各分区(理由见 sweepEligible)。
@@ -111,13 +119,9 @@ func (r *Repo) Sweep(ctx context.Context, cutoff uint64, limit int, deleteRows b
 	if e != nil {
 		return report, e
 	}
-	type candidate struct {
-		id, owner uint64
-		kind      uint32
-	}
-	var candidates []candidate
+	var candidates []sweepCandidate
 	for rows.Next() {
-		var c candidate
+		var c sweepCandidate
 		if e = rows.Scan(&c.id, &c.kind, &c.owner); e != nil {
 			rows.Close()
 			return report, e
@@ -143,63 +147,91 @@ func (r *Repo) Sweep(ctx context.Context, cutoff uint64, limit int, deleteRows b
 		return report, nil
 	}
 	remaining := limit
-	for _, c := range candidates {
+	err = sweepEach(ctx, candidates, func(c sweepCandidate) error {
 		if remaining == 0 {
-			break
+			return nil
 		}
-		tx, e := r.db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelReadCommitted})
-		if e != nil {
-			return report, e
+		states, removed, err := r.sweepMessage(ctx, c, cutoff, remaining)
+		if err != nil {
+			return fmt.Errorf("sweep mail_id=%d: %w", c.id, err)
 		}
-		recheck, deleteStates, deleteMessage := sweepDeleteSQL(c.id, c.owner, cutoff, remaining)
-		var locked uint64
-		e = tx.QueryRowContext(ctx, recheck.query, recheck.args...).Scan(&locked)
-		if errors.Is(e, sql.ErrNoRows) {
-			_ = tx.Rollback()
-			continue
-		}
-		if e != nil {
-			_ = tx.Rollback()
-			return report, e
-		}
-		// 保留期至少一天，已过期请求不再能创建新的领取；仍在途和人工状态在同一事务重新复核。
-		deletedStates, e := tx.ExecContext(ctx, deleteStates.query, deleteStates.args...)
-		if e != nil {
-			_ = tx.Rollback()
-			return report, e
-		}
-		n, e := deletedStates.RowsAffected()
-		if e != nil {
-			_ = tx.Rollback()
-			return report, e
-		}
-		used := int(n)
-		var removed int64
-		if used < remaining {
-			result, e := tx.ExecContext(ctx, deleteMessage.query, deleteMessage.args...)
-			if e != nil {
-				_ = tx.Rollback()
-				return report, e
-			}
-			removed, e = result.RowsAffected()
-			if e != nil {
-				_ = tx.Rollback()
-				return report, e
-			}
-			used += int(removed)
-		}
-		if e = tx.Commit(); e != nil {
-			return report, e
-		}
-		remaining -= used
-		report.SystemState.Deleted += uint64(n)
+		remaining -= int(states + removed)
+		report.SystemState.Deleted += uint64(states)
 		if c.kind == 1 {
 			report.Personal.Deleted += uint64(removed)
 		} else {
 			report.System.Deleted += uint64(removed)
 		}
+		return nil
+	})
+	return report, err
+}
+
+// sweepEach 逐条清理。一条删不掉不挡后面的:候选读不排先后,同一批候选下一轮多半还是它们,停在坏的那条,它后面的就一直没人清。
+// 闸门冻结、预算用完(ctx 结束)时停下,接着试也是同样的结果。
+//
+// 只回第一个错误(带上失败条数),不 Join:先有一条删除结局不明、后来才冻结的一轮,回出去的必须是前者 ——
+// 调用方按 authoritysql.IsWriterFrozen 判「这一轮确定没写」,被冻结盖住就漏打排空 HOLD。
+func sweepEach[T any](ctx context.Context, candidates []T, sweep func(T) error) error {
+	var first error
+	failed := 0
+	for _, candidate := range candidates {
+		err := sweep(candidate)
+		if err == nil {
+			continue
+		}
+		failed++
+		if first == nil {
+			first = err
+		}
+		if ctx.Err() != nil || authoritysql.IsWriterFrozen(err) {
+			break
+		}
 	}
-	return report, nil
+	if failed > 1 {
+		return fmt.Errorf("%d candidates failed, first: %w", failed, first)
+	}
+	return first
+}
+
+// sweepMessage 在一个事务里删一封邮件的状态行(至多 remaining 行)和邮件行,返回各删了几行。
+// 点锁复核落空(已被别的副本删掉,或又变得不可删)回 0。
+func (r *Repo) sweepMessage(ctx context.Context, c sweepCandidate, cutoff uint64, remaining int) (states, removed int64, err error) {
+	tx, err := r.db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelReadCommitted})
+	if err != nil {
+		return 0, 0, err
+	}
+	defer func() { _ = tx.Rollback() }() // 提交之后是空操作
+	recheck, deleteStates, deleteMessage := sweepDeleteSQL(c.id, c.owner, cutoff, remaining)
+	var locked uint64
+	err = tx.QueryRowContext(ctx, recheck.query, recheck.args...).Scan(&locked)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, 0, nil
+	}
+	if err != nil {
+		return 0, 0, err
+	}
+	// 保留期至少一天，已过期请求不再能创建新的领取；仍在途和人工状态在同一事务重新复核。
+	if states, err = execRows(ctx, tx, deleteStates); err != nil {
+		return 0, 0, err
+	}
+	if int(states) < remaining {
+		if removed, err = execRows(ctx, tx, deleteMessage); err != nil {
+			return 0, 0, err
+		}
+	}
+	if err = tx.Commit(); err != nil {
+		return 0, 0, err
+	}
+	return states, removed, nil
+}
+
+func execRows(ctx context.Context, tx *sql.Tx, statement boundSQL) (int64, error) {
+	result, err := tx.ExecContext(ctx, statement.query, statement.args...)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }
 
 // assetOpSweepCandidateQuery 读 owned 那些片里可删的终态资产指令,片条件在 LIMIT 之前。实参顺序:cutoff、片号……、limit。
@@ -239,16 +271,17 @@ func (r *Repo) SweepTerminalAssetOps(ctx context.Context, cutoff uint64, limit i
 	if !deleteRows {
 		return stats, nil
 	}
-	for _, key := range keys {
+	err = sweepEach(ctx, keys, func(key assetop.OpKey) error {
 		result, err := r.db.ExecContext(ctx, "DELETE FROM mail_asset_op WHERE op_id=? AND player_id=? AND status IN (2,3,5) AND next_attempt_ms<?", key.OpID, key.PlayerID, cutoff)
 		if err != nil {
-			return stats, err
+			return fmt.Errorf("sweep op_id=%d: %w", key.OpID, err)
 		}
 		n, err := result.RowsAffected()
 		if err != nil {
-			return stats, err
+			return fmt.Errorf("sweep op_id=%d: %w", key.OpID, err)
 		}
 		stats.Deleted += uint64(n)
-	}
-	return stats, nil
+		return nil
+	})
+	return stats, err
 }

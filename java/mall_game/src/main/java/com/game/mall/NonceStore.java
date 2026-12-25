@@ -16,6 +16,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 @DependsOn("commerceSchemaReady")
 public class NonceStore {
     private static final Logger LOG = LoggerFactory.getLogger(NonceStore.class);
+    /** 一批删几行,与两条 pruneExpiredSql 里的 LIMIT 同值。 */
+    static final int PRUNE_BATCH = 500;
     private final JdbcTemplate jdbc;
     private final String nowSql;
     private final String pruneExpiredSql;
@@ -50,11 +52,11 @@ public class NonceStore {
         catch (DuplicateKeyException replay) { throw new CommerceException(409, "签名请求已使用，请以新 nonce 重试原业务请求号"); }
     }
 
-    /** 定时分批清理过期 nonce，避免热路径鉴权承担跨副本锁等待。 */
+    /** 定时分批清理过期 nonce，避免热路径鉴权承担跨副本锁等待。一批清满就接着清，最多 20 批：只清一批时每秒 50 行，签名请求多过它表就一直涨。 */
     @Scheduled(fixedDelay = 10_000, initialDelay = 10_000)
     void runPruneExpired() {
         try {
-            pruneExpired();
+            for (int batch = 0; batch < 20 && pruneExpired() == PRUNE_BATCH; batch++) { }
         } catch (RuntimeException failed) {
             LOG.warn("scheduled nonce cleanup failed: type={}", failed.getClass().getSimpleName());
         }

@@ -125,6 +125,9 @@ func Tables() []proto.Message {
 		// 帮会全天帮战 V2(docs/design/guild-play-v2.md):锁序位置 13..19(单调追加在 guild_name_hold 之后)。
 		// 灵脉(13)的不变量:**把灵脉判给某帮(owner_guild_id 写成 G)的写者都先持 G 的 guild 行锁** —— 写者只有帮战结算破旗,
 		// 它第 1 步锁攻方帮会行。解散事务据此在持 G 期间普通读出的本帮灵脉就是全集(war_repo.go 的 releaseGuildWarHoldingsTx)。
+		// 另外三个写者都不改主人:分红入账(AccrueLeylineDividend:持主人的 G → 点锁本行核对主人、推分红时钟 → 周进度 15)、
+		// 踢馆警报(ClaimSiegeAlert:只改无索引列的单句,自动提交)、补建缺的行(EnsureZoneLeylines:INSERT IGNORE)。
+		// 收回合服源区的灵脉(ReleaseLeyline)只把主人清零,条件里带着原主人的单句、自动提交,不用持 G:少一座不影响上面的全集。
 		&pb.GuildWarLeylineRecord{},
 		// 守旗阵(14)的不变量:**本表任一行的写者都先持该行 guild_id 的 guild 行锁**。写者:登记 / 下阵 / 置顶(war_repo.go 的
 		// RegisterGarrison / WithdrawGarrison / PromoteGarrison:G → M → 本表)、踢人与退帮(guild_manage_repo.go:G → S → M → A → O
@@ -139,8 +142,9 @@ func Tables() []proto.Message {
 		// 江湖恩怨·帮派生死状恩怨墙(docs/design/battle-jianghu-grudge-duel-bounty-v1.md §2.2):锁序位置 20..21(单调追加在全序末尾)。
 		&pb.GuildJianghuRivalSummaryRecord{},
 		&pb.GuildJianghuGrudgeRecord{},
-		// 帮会全天帮战 V2.5 · 宿敌约战战书:锁序位置 22(单调追加在全序末尾)。写者三类:发起 / 应答各是独立短事务;帮战结算第 9b 步
-		// 在写完对局与宿敌(18、19)之后点锁本行、复核仍在进行再计比分;惰性收官是以读到的比分为条件的单行 UPDATE(不取别的锁)。
+		// 帮会全天帮战 V2.5 · 宿敌约战战书:锁序位置 22(单调追加在全序末尾)。写者四类:发起(先按帮会号升序锁两帮的 G)/ 应答各是独立
+		// 短事务;帮战结算第 9b 步在写完对局与宿敌(18、19)之后点锁本行、复核仍在进行再计比分;解散在守旗阵(14)之后点锁本帮没打完的
+		// 那封并了结(closeFeudsOfDisbandedGuildTx);惰性收官是以读到的比分为条件的单行 UPDATE(不取别的锁)。
 		&pb.GuildWarFeudRecord{},
 		// 帮派恩怨墙入账闸门:锁序位置 23(单调追加在全序末尾)。入账事务写完 20、21 之后最后插本表,不回头取靠前的表;
 		// 一局一行,是恩怨墙唯一的去重键(数据覆写审计 r2 第 4 轮 r2-jh#3);满保留期才由后台逐行点删(settled_retention.go)。

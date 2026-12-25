@@ -169,7 +169,7 @@ func (t *PendingTally) Counts() []ClassCount {
 // gauge 会停在旧值上一直告警。Store 回了不在 Streams 里的流(配置漏写)也照样报出来,不吞;
 // 这类组合记在 auditExtra 里,下一轮没再出现时同样置 0。逐个置 0 而不是先 Reset 再全量置值:
 // Reset 与重新置值之间被抓取到的空序列会让 `for: 30m` 的告警重新计时。
-// Store 没实现 PendingClassCounter 时只打一次 INFO 并返回 nil;计数失败时 gauge 保持上一轮的值。
+// Store 没实现 PendingClassCounter 时只打一次 INFO 并返回 nil;计数失败时 gauge 保持上一轮的值,刷新时刻也不动(Metrics.auditReading)。
 // 并发调用按 auditMu 串行。
 func (l *Loop) AuditOnce(ctx context.Context, nowMs uint64) error {
 	counter, ok := l.store.(PendingClassCounter)
@@ -228,6 +228,7 @@ func (l *Loop) AuditOnce(ctx context.Context, nowMs uint64) error {
 		}
 	}
 	l.auditExtra = extra
+	l.metrics.auditRefreshed()
 
 	logx.Infof("[AssetOp] Pending audit: online_retry=%d(oldest %.0fs) offline=%d(oldest %.0fs) alert=%d(oldest %.0fs) abandon_candidate=%d(oldest %.0fs)",
 		totals[PendingOnlineRetry].Rows, msToSeconds(totals[PendingOnlineRetry].OldestAgeMs),

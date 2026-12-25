@@ -524,7 +524,7 @@ func TestEnsureSeqRowsCreatesAllMissingKeysInOneShortTx(t *testing.T) {
 // 建行(事务 A)与分配(事务 B)都是。
 //
 // 这条钉的是本服务对多把玩家 seq 行锁的确定性全序:行建出之后所有分配都只走普通读 + 玩家行 FOR UPDATE。
-// P3 的交付要在同一个事务里给买家 CREDIT 和卖家 CREDIT,两笔交易若以相反顺序锁两条都已存在的玩家行就直接成环,
+// 一次合同推进可以在同一个事务里给两个玩家发腿,两笔交易若以相反顺序锁两条都已存在的玩家行就直接成环,
 // 这条用例是唯一看着它的机制。
 //
 // 入参刻意乱序 + 带重复,断言:语句里出现的 (player, stream) 严格升序、无重复。
@@ -633,7 +633,7 @@ func TestAllocateSeqsTxRequiresTx(t *testing.T) {
 // **绝不就地补行**。
 //
 // 这条守的是 2026-09-29 拆短事务时新增的那条缝:如果这里退化成"读不到就自己建",业务事务就会在
-// 已经可能持有业务行锁(P3 的 trade_listing / trade_order)之后去插 seq 行,业务回滚还会把它一起带走,
+// 已经持有业务行锁(角色护栏、合同行)之后去插 seq 行,业务回滚还会把它一起带走,
 // 而且只在"有人删了 seq 行"这种罕见前提下才复现,几乎不可能被压测撞到。
 // 顺带断言"一把 X 都还没拿":确认读全部做完才开始 FOR UPDATE,失败时锁集为空,重试代价最小。
 func TestAllocateSeqsTxFailsClosedWhenRowVanished(t *testing.T) {
@@ -665,9 +665,8 @@ func TestAllocateSeqsTxFailsClosedWhenRowVanished(t *testing.T) {
 //	[事务 B] BEGIN → 确认读 → 玩家 seq 行 FOR UPDATE → 未决行普通读 → 推进 next_seq → 插 outbox 行
 //
 // 这正是 asset_op_repo.go "seq 行的建行"一节写下的全序在 seq 与 outbox 两张表上的那一段。
-// reconcile.Pipeline.EnqueueEscrowDebit 是产品调用点,它的端到端语句顺序由
-// internal/reconcile/pipeline_lock_order_test.go 单独看住 —— 本用例只证 data 层这两个方法
-// 各自发什么、按什么顺序发。
+// 本用例只证 data 层这两个方法各自发什么、按什么顺序发。生产调用点是 commerce.Engine.advance,那边由
+// commerce 的 TestSeqRowsAreCreatedOutsideTheContractTransaction 守着。
 //
 // 顺序一旦反过来(先 AllocateSeqsTx 再 EnsureSeqRows),缺行时确认读落空、上架必失败(响亮)。
 func TestEscrowTransactionLockOrder(t *testing.T) {

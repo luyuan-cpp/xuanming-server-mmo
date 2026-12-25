@@ -1234,6 +1234,33 @@ TEST_F(AoiTeammateRefreshTest, AsymmetricEntryIsFixedFromTheOtherSide)
     EXPECT_FALSE(IsInAoiList(me, other));
 }
 
+// 先互相可见,再走到七格之外、仍没超过离开半径(100 m):换队、离队都要改到两个方向。按格子找人会漏掉他们。
+TEST_F(AoiTeammateRefreshTest, RefreshReachesVisibleActorsOutsideTheSevenCells)
+{
+    auto stayer = SpawnAt(40, 0);
+    auto walker = SpawnAt(80, 0);
+    SetTeam(stayer, 42);
+    SetTeam(walker, 7);
+
+    AoiSystem::Update(0.0);
+    tlsEcs.actorRegistry.get<Transform>(walker).mutable_location()->set_x(120);
+    AoiSystem::Update(0.0);
+    ASSERT_GT(hex_distance(tlsEcs.actorRegistry.get<Hex>(stayer), tlsEcs.actorRegistry.get<Hex>(walker)), 1)
+        << "前置条件:两人不在彼此的本格加六邻格里";
+    ASSERT_TRUE(IsInAoiList(stayer, walker));
+    ASSERT_TRUE(IsInAoiList(walker, stayer));
+
+    SetTeam(walker, 42);
+    PlayerTeamSystem::RefreshTeammateAoi(walker);
+    EXPECT_EQ(PriorityOf(stayer, walker), AoiPriority::kTeammate);
+    EXPECT_EQ(PriorityOf(walker, stayer), AoiPriority::kTeammate);
+
+    SetTeam(walker, 0);
+    PlayerTeamSystem::RefreshTeammateAoi(walker);
+    EXPECT_EQ(PriorityOf(stayer, walker), AoiPriority::kNormal);
+    EXPECT_EQ(PriorityOf(walker, stayer), AoiPriority::kNormal);
+}
+
 // 还没进过 AOI 格子(没有 Hex)的实体:静默返回,不崩溃。
 TEST_F(AoiTeammateRefreshTest, EntityWithoutGridPositionIsNoOp)
 {

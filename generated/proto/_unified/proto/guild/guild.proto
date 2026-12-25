@@ -683,6 +683,7 @@ enum GuildWarTargetKind {
   GUILD_WAR_TARGET_KIND_LEYLINE_GARRISON = 3; // 攻打指定灵脉守旗阵或无主灵脉守卫
   GUILD_WAR_TARGET_KIND_BOUNTY = 4;           // 追杀榜直打挂牌中的追杀目标
   GUILD_WAR_TARGET_KIND_FIELD_PLAYER = 5;     // 野外三图现场点选任意异帮玩家直打
+  GUILD_WAR_TARGET_KIND_FEUD_OPPONENT = 6;    // 约战直打:只打正在约战的那个帮,先打他们挂牌的人,没有就攻他们占着的灵脉,都没有就不开
 }
 
 enum GuildWarBattleKind {
@@ -731,7 +732,7 @@ enum GuildWarFeudStatus {
   GUILD_WAR_FEUD_STATUS_ACTIVE = 2;             // 2 小时宿敌约战激战中
   GUILD_WAR_FEUD_STATUS_FINISHED = 3;           // 约战已收官结算
   GUILD_WAR_FEUD_STATUS_DECLINED = 4;           // 对方婉拒或发起方撤回
-  GUILD_WAR_FEUD_STATUS_EXPIRED = 5;            // 应战窗超时流局
+  GUILD_WAR_FEUD_STATUS_EXPIRED = 5;            // 应战窗超时流局，或应战前有一方解散
 }
 
 message GuildWarFeudView {
@@ -842,7 +843,7 @@ message GuildWarLiveTargetView {
   // 原 level / pet_name:帮会服没有便宜的来源,一直发的是 0 和空串,界面显示成「Lv.0 出战:」(docs/design/localization-ui-text-system.md §八),2026-12-11 删除,不复用。
   reserved 5, 6;
   reserved "level", "pet_name";
-  uint32 party_size = 7;
+  uint32 party_size = 7;            // 他那一队的人数,没组队是 1;0 = 没读到(队伍在 match 那边,读不到不拦整页)
   uint32 streak = 8;
   bool   in_battle = 9;
   uint64 battle_id = 10;
@@ -981,7 +982,9 @@ message StartGuildWarBattleRequest {
   uint32 leyline_id = 2;
   uint64 target_player_id = 3;
   uint64 bounty_id = 4;
-  uint64 client_request_id = 5;
+  // 原 client_request_id:它是全帮共用的判重键,客户端各编各的号会撞,撞上的人开不了战。开战请求号改由服务端每次现发,2026-12-25 删除。
+  reserved 5;
+  reserved "client_request_id";
 }
 message StartGuildWarBattleResponse {
   TipInfoMessage error_message = 1;
@@ -991,9 +994,12 @@ message StartGuildWarBattleResponse {
   uint64 offender_battle_id = 5;   // 目标刚入战时返回其 battle_id 供一键观战
 }
 
+// 领战功宝箱、领分红、发追杀令、下约战书原来各带一个 client_request_id,服务端从来不读:重复点由服务端按自己的记录挡
+// (领过没有、他身上有没有单、上一封战书结束没有)。2026-12-25 删除。
 message ClaimGuildWarMilestoneRequest {
   uint32 milestone_id = 1;
-  uint64 client_request_id = 2;
+  reserved 2;
+  reserved "client_request_id";
 }
 message ClaimGuildWarMilestoneResponse {
   TipInfoMessage error_message = 1;
@@ -1002,7 +1008,8 @@ message ClaimGuildWarMilestoneResponse {
 }
 
 message ClaimGuildWarDividendRequest {
-  uint64 client_request_id = 1;
+  reserved 1;
+  reserved "client_request_id";
 }
 message ClaimGuildWarDividendResponse {
   TipInfoMessage error_message = 1;
@@ -1015,7 +1022,8 @@ message PostGuildWarBountyRequest {
   uint64 target_player_id = 1;
   GuildWarBountyTier tier = 2;
   bool   public_board = 3;
-  uint64 client_request_id = 4;
+  reserved 4;
+  reserved "client_request_id";
 }
 message PostGuildWarBountyResponse {
   TipInfoMessage error_message = 1;
@@ -1043,7 +1051,7 @@ message GetGuildWarBattleResultResponse {
   bool   settled = 2;
   uint64 battle_id = 3;
   GuildWarBattleKind war_battle_kind = 4;
-  uint32 outcome = 5;
+  uint32 outcome = 5;              // 1 进攻方胜 / 2 防守方胜 / 3 平。查看者站哪边看本局 BattleEndS2C 的 player_team_index(0 攻 1 守)
   uint32 rounds = 6;
   // 7 / 8 / 9 原为 660 装备材料三项(material_units_added / material_tradable_added / material_pvp_loss_ineligible)。
   // 材料由 scene 结算(EvaluateBattle),guild 拿不到,这三项从来没填过;结算页改取本局 BattleEndS2C 的同名事实。
@@ -1107,7 +1115,8 @@ message GuildWarAlertS2C {
 
 message IssueGuildWarFeudRequest {
   uint64 target_guild_id = 1;
-  uint64 client_request_id = 2;
+  reserved 2;
+  reserved "client_request_id";
 }
 message IssueGuildWarFeudResponse {
   TipInfoMessage error_message = 1;

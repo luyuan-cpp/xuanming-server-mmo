@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-r"""Go 服务里四类只在规模或并发上来之后才出事的 SQL 写法。做法与逐处结论见
-docs/design/horizontal-scale-logical-db.md §8.7「读量要有上界」「锁不存在的行等于没锁」「一条语句改一批行」「两个列的 OR 要拆开查」。
+r"""Go 服务里五类只在规模、并发或故障上来之后才出事的读写库写法。做法与逐处结论见
+docs/design/horizontal-scale-logical-db.md §8.7「读量要有上界」「锁不存在的行等于没锁」「一条语句改一批行」「两个列的 OR 要拆开查」「失败的读不当成没有」。
 
-为什么有这个脚本:四类写法编译能过、单机测试也能过。第一、四类等积压或人数上来才超时,第二、三类要两笔事务恰好同时到才写坏数据或者死锁,
-规则光写在文档里,下一个写代码的人(多半是 AI)不会记得。本脚本不编译、不连库,只读 go/ 下非测试代码里的 SQL 文本。
+为什么有这个脚本:五类写法编译能过、单机测试也能过。第一、四类等积压或人数上来才超时,第二、三类要两笔事务恰好同时到才写坏数据或者死锁,
+第五类要等到某一次读写真的失败。规则光写在文档里,下一个写代码的人(多半是 AI)不会记得。本脚本不编译、不连库,只读 go/ 下非测试代码的文本。
 
 规则一 聚合读要有上界:COUNT / SUM / MIN / MAX / SELECT DISTINCT 没有 LIMIT,又没有按一个实体的键等值取行,读的行数就随全服规模、积压或历史涨。
   放在玩家请求里会拖慢请求;放在周期指标里,积压越多读得越慢,把同一循环里的正事也拖停。DISTINCT 回的行再少,也要先把范围里的行都读一遍。
@@ -20,13 +20,19 @@ docs/design/horizontal-scale-logical-db.md §8.7「读量要有上界」「锁�
 规则四 「在 A 列或在 B 列」不写成 a=? OR b=?:一个人可能是攻方也可能是守方、是买方也可能是卖方,两边各有一条索引。写成一条 OR,
   一条索引只管得到其中一支;能不能把两条索引合起来用要看优化器和版本,没合上就按前面的公共条件(一季、一个区)整段读。
   改法:两边各查一次再合起来(UNION ALL 各带自己的 ORDER BY 与 LIMIT,或者两条语句);要加锁的读分成两条语句。
+规则五 库、Redis、别的服务回的错误不许扔:x, _ := repo.Read(ctx, ...),或者 if x, err := repo.Read(ctx, ...); err == nil { ... } 后面没有 else。
+  扔掉以后「没读到」和「没有」分不开:该拦的没拦,没写成的当成写成了,整块页面空着也没人报错。2026-12-24 查出的例子:
+  读赛季行失败一次,这一季的来源片就绑到错的榜上、再也不改;帮战总览有四条语句一直发不出去,却只表现为没有数据。
+  改法:把错误返回去;只影响展示、不该让整个请求失败的,记一条日志。
 
-说得出理由可以留着的,登记在 JUDGED_AGGREGATES / JUDGED_INSERTS / JUDGED_BATCH_LOCKS / JUDGED_EITHER_COLUMN;
+说得出理由可以留着的,登记在 JUDGED_AGGREGATES / JUDGED_INSERTS / JUDGED_BATCH_LOCKS / JUDGED_EITHER_COLUMN / JUDGED_DROPPED_ERRORS;
 登记了、扫描时却对不上的也红,免得理由留在已经改掉的代码上。
 
 查不到的:按实体键等值、但这个键名下行数没有上界的读(例如一名玩家的全部历史),以及要排序取前几条、却没有索引直接给出这个顺序的读;
 读与插分在两个函数里的;没写 LIMIT 也没有一串键、按二级索引改多行或锁多行的;SQL 写在函数外的常量里(只影响规则二)、或整段由变量拼出来的;
-OR 的几支里有一支比的是常量(例如 public_board=1),那不是按键取行,不算规则四。
+OR 的几支里有一支比的是常量(例如 public_board=1),那不是按键取行,不算规则四;
+规则五只认第一个参数是 ctx、又从名字看得出是存储或客户端的调用,不认:函数自己没有 error 返回值、在里面把错误吞掉的,
+连赋值都没有的调用,赋给外面声明的 err 的。
 
 谁跑:CI 每次提交(.github/workflows/sql-read-bounds-and-row-locks.yml);改了 Go 里 SQL 的人在本机先跑一次,几秒。
 红了怎么办:先按上面的改法改;确实不用改的才登记,理由写清上界从哪来、靠哪一行真实存在的行(哪个唯一键)排队、或者为什么没有别人逐行锁这批行(撞上了由谁整笔重做)。
@@ -104,10 +110,10 @@ JUDGED_INSERTS: dict[tuple[str, str, str], str] = {
     ('go/mail/internal/data/repo.go', 'Send', 'mail_state'): '只给个人邮件插,收件人的邮箱行已经锁着',
     ('go/match/internal/authority/battle_script.go', 'submitBattleScriptOnce', 'match_battle_script'): _ACTOR,
     ('go/match/internal/authority/battle_script.go', 'setBattleScriptLoadoutOnce', 'match_battle_script_loadout'): _ACTOR,
+    ('go/match/internal/authority/challenge.go', 'CreateOpenChallengeWithRules', 'match_challenge_invitation'): _ACTOR,
     ('go/match/internal/authority/challenge.go', 'createChallengeOnce', 'match_challenge_invitation'): '先锁双方的角色护栏行',
     ('go/match/internal/authority/challenge.go', 'decideChallengeOnce', 'match_direct_intent'): '先锁双方的角色护栏行,再锁战帖行',
-    ('go/match/internal/authority/jianghu_duel.go', 'CreateJianghuDuelInvite', 'match_jianghu_duel_cooldown'):
-        '先锁双方队长的当日计数行,没有就先插上(lockJianghuCaptainTx)',
+    ('go/match/internal/authority/jianghu_duel.go', 'createJianghuDuelInviteOnce', 'match_jianghu_duel_cooldown'): '先锁双方的角色护栏行',
     ('go/match/internal/authority/join_prepare.go', 'prepareJoinOnce', 'match_join_intent'): _ACTOR,
     ('go/match/internal/authority/policy.go', 'EnsureGlobalPolicy', 'match_global_policy'): _SEED,
     ('go/match/internal/authority/ranked.go', 'ensureActiveSeasonTx', 'match_ranked_season'):
@@ -117,6 +123,8 @@ JUDGED_INSERTS: dict[tuple[str, str, str], str] = {
     ('go/match/internal/authority/ranked_rollover.go', 'rolloverKeyStandings', 'match_ranked_player_season'):
         '不是补行:用多行 upsert 成批改刚锁住的那些行',
     ('go/match/internal/authority/ranked_rollover.go', 'rolloverGrantHonors', 'match_ranked_player_season'): '同上',
+    ('go/match/internal/authority/ranked_underdog.go', 'recordRankedUnderdogBattleTx', 'match_ranked_underdog_battle'): '先锁这一季的赛季行',
+    ('go/match/internal/authority/shared_battle_report.go', 'createBattleShareCardTx', 'match_shared_battle_report'): _ACTOR,
     ('go/match/internal/authority/store.go', 'cancelIntentOnce', 'match_join_intent'): _ACTOR,
     ('go/match/internal/authority/tactical_puzzle.go', 'SaveTacticalPuzzleDraft', 'match_tactical_puzzle'): _ACTOR,
     ('go/match/internal/authority/tactical_puzzle.go', 'recordTacticalPuzzleBattleCompletionTx', 'match_tactical_puzzle_clear'): '先锁残局行',
@@ -174,6 +182,8 @@ JUDGED_BATCH_LOCKS: dict[tuple[str, str], str] = {
     ('go/match/internal/authority/ranked.go', 'DELETE FROM match_ranked_unsettled WHERE battle_id IN('): _HELD,
     ('go/match/internal/authority/ranked.go', 'INSERT INTO match_ranked_featured_build'):
         _HELD + ';第一次出现的只有合并会插,同一时刻只有一笔合并',
+    ('go/match/internal/authority/ranked.go', 'INSERT INTO match_ranked_rivalry'):
+        '先锁参战者的角色护栏行;改这些行的只有战果入账和删角清理,都要先锁其中一人的护栏行',
     ('go/match/internal/authority/ranked_rollover.go', 'INSERT INTO match_ranked_admission_gate'): '先锁赛季行;成局一笔只锁自己那一条闸',
     ('go/match/internal/authority/ranked_rollover.go', 'INSERT INTO match_ranked_player_season(season_id,player_id,standing_key)'): _HELD,
     ('go/match/internal/authority/ranked_rollover.go', 'INSERT INTO match_ranked_player_season(season_id,player_id,final_rank'): _HELD,
@@ -206,8 +216,11 @@ JUDGED_BATCH_LOCKS: dict[tuple[str, str], str] = {
         '应邀入队的事务会把他手里的几张一起改;撞上时输的一方整笔重做',
     ('go/match/internal/authority/tournament_scale.go', 'UPDATE match_tournament_prediction SET result_state=?'): _HELD,
     ('go/match/internal/authority/tournament_scale.go', 'INSERT INTO match_tournament_predictor'): _HELD,
-    ('go/match/internal/authority/tournament_scale.go', 'UPDATE match_tournament_cheer SET rewarded=1'):
-        '先锁赛季行;结算开工以后不再收助威,没有别人写这些行',
+    ('go/match/internal/authority/tournament_scale.go', 'SELECT player_id,squad_id FROM match_tournament_cheer'):
+        '先锁赛季行;结算开工以后不再收助威,会撞上的只有删角收尾,它一笔只锁那个人自己的一行',
+    ('go/match/internal/authority/tournament_scale.go', 'UPDATE match_tournament_cheer SET rewarded=1'): _HELD,
+    ('go/match/internal/authority/tournament_scale.go', 'SELECT player_id,hit_count FROM match_tournament_predictor'):
+        '先锁赛季行;走到这一步时各场竞猜都已结算完,会撞上的只有删角收尾,它一笔只锁那个人自己的一行',
     ('go/match/internal/authority/tournament_scale.go', 'SELECT squad_id,member_count FROM match_tournament_squad'):
         '先锁赛季行;报名截止以后没有别的事务改草稿队,海选配对只锁已报名的队',
     ('go/match/internal/authority/tournament_scale.go', 'SELECT squad_id,qualifier_played FROM match_tournament_squad'):
@@ -240,6 +253,32 @@ JUDGED_EITHER_COLUMN: dict[tuple[str, str], str] = {
     ('go/trade/internal/commerce/seller_credit_sql.go', 'recent WHERE counted_for_score=1'): '里层按卖家只取最近若干条,外层在这几条里再筛',
 }
 
+_EACH_COMMAND = '一批命令一次发出,紧接着逐条看各自的错误'
+
+# (文件, 代码片段) -> 为什么这个错误可以不管。
+JUDGED_DROPPED_ERRORS: dict[tuple[str, str], str] = {
+    ('go/login/internal/logic/pkg/loginqueue/queue.go', 'q.rdb.HMGet(ctx, metaKey(zoneID, queueID)'):
+        '票已经签好,读不到不让这次取走作废:占位保持原来的时限,少记一次等待时长',
+    ('go/login/internal/logic/pkg/loginqueue/queue.go', 'pipe.Exec(ctx)'): _EACH_COMMAND,
+    ('go/match/internal/logic/gather.go', 'svcCtx.Authority.Unknown(ctx, f)'): '只是提前标成结局未知;没标上,工作租约到期后恢复循环照样接手',
+    ('go/match/internal/logic/global_match.go', 'store.RecordBattleAdopted(ctx, f, q.TargetInstanceId'): '没记成就不结案,恢复循环按原局再问一次',
+    ('go/match/internal/logic/global_match.go', 'store.Finish(ctx, f, true)'): '没结成的局还在,恢复循环按原局再问一次',
+    ('go/match/internal/logic/start_guild_war_battle.go', 'l.svcCtx.Authority.Ticket(l.ctx, pid)'):
+        '开战已经失败,这里只为说清是谁还在战斗里;读不到就按内部错误回',
+    ('go/match/internal/spectatechat/hub.go', 'h.redis.'): '战斗已经结束,只是提前关掉观战聊天;没写成的键按原来的存活时间过期',
+    ('go/payment/internal/core/service.go', 's.store.Intent(ctx, intent.OrderHi, intent.OrderLo)'):
+        '款已经记完账;重读不到就回记账前那一份,客户端再查一次就是新的',
+    ('go/player_locator/internal/logic/gate_session_index.go', 'rdb.Pipelined('): _EACH_COMMAND,
+    ('go/player_locator/internal/logic/hosted_resume.go', 'svcCtx.PlayerRedis.Pipelined('): _EACH_COMMAND,
+    ('go/player_locator/internal/logic/leasemonitor.go', 'rdb.Pipelined('): _EACH_COMMAND,
+    ('go/player_locator/internal/logic/slot_shard.go', 's.rdb.Pipelined('): _EACH_COMMAND,
+    ('go/table_sync/cmd/table-sync/main.go', 's.etcd.Revoke('): '退出时提前撤租约,撤不掉的到期自己失效',
+    ('go/trade/internal/commerce/engine.go', 'e.Repo.ByRequest(ctx, r.RequestKey)'):
+        '插入已经失败,这里只查是不是同一请求先插成了;读不到就回插入的那个错误',
+    ('go/trade/internal/commerce/mall.go', 'm.Engine.Repo.ByRequest(ctx, key)'):
+        '只为省一次发号;读不到就往下插,请求号的唯一键挡住重复,撞上了在 engine.go 里再查',
+}
+
 _TOKEN = re.compile(r'//[^\n]*|/\*.*?\*/|`[^`]*`|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|[A-Za-z_]\w*|\S', re.DOTALL)
 _AGGREGATE = re.compile(r'\b(?:COUNT|SUM|MIN|MAX)\s*\(|\bSELECT\s+DISTINCT\b', re.IGNORECASE)
 _READ = re.compile(r'\W*(?:(?:SELECT|WITH)\b.*\bFROM\b|FROM\b)', re.IGNORECASE)
@@ -256,6 +295,9 @@ _BATCH_LOCK = re.compile(r'\W*(?:(?:UPDATE|DELETE)\b.*(?:\bLIMIT\b|(?:\bid|_id|\
                          r'|SELECT\b(?!.*\bLIMIT\s+1\b).*(?:\bLIMIT\b|\bIN\s*\(\s*[?{]).*\bFOR\s+UPDATE\b)', re.IGNORECASE)
 _KEY_CONDITION = re.compile(r'[()]|\b(?:OR|WHERE|ON|HAVING|ORDER|GROUP|LIMIT|UNION)\b|(\w+)\s*(?:=\s*\?|IN\s*(?=\(\s*(?:\?|\{)))', re.IGNORECASE)
 _LOCK_ROW_CALL = re.compile(r'\blockRowTx\(\s*ctx,\s*tx,\s*$')
+# 一行赋值:最后一个返回值写成 _ 或 err,右边是存储或客户端的方法,第一个参数是 ctx。
+_STORE_CALL = re.compile(r'^(\t*)(?:\} else )?(?:if )?(?:[\w.]+, )*(_|\w*[eE]rr|e) :?= (?:\w+\.)*\w*(?:[Rr]epo|[Ss]tore|[Aa]uthority|DB|db|[Tt]x|[Cc]onn'
+                         r'|[Rr]edis|[Pp]ipe|[Ee]tcd|[Cc]lient)\.\w+\(\s*(?:\w+\.)?\w*[cC]tx\b[^\n]*', re.MULTILINE)
 
 
 def statements(source: str):
@@ -354,8 +396,21 @@ def read_then_insert(source: str):
             inserted.add(key)
 
 
-def check(root: Path, aggregates: dict[tuple[str, str], str], inserts: dict[tuple[str, str, str], str],
-          batches: dict[tuple[str, str], str], either_columns: dict[tuple[str, str], str]) -> list[str]:
+def dropped_errors(source: str):
+    """把存储或客户端回的错误扔掉的地方:(位置, 那一行)。写成 _ 的都算;if x, err := ...; err == nil { 只在后面没有 else 时算。"""
+    for match in _STORE_CALL.finditer(source):
+        indent, name, line = match.group(1), match.group(2), match.group(0)
+        if name != '_':
+            if not re.search(rf':= .*; {name} == nil\b.*\{{$', line):
+                continue
+            closing = re.compile(rf'^{indent}\}}.*', re.MULTILINE).search(source, match.end())
+            if closing and 'else' in closing.group(0):
+                continue
+        yield match.start(), line.strip()
+
+
+def check(root: Path, aggregates: dict[tuple[str, str], str], inserts: dict[tuple[str, str, str], str], batches: dict[tuple[str, str], str],
+          either_columns: dict[tuple[str, str], str], dropped: dict[tuple[str, str], str]) -> list[str]:
     """返回全部问题(英文,一条一行);空表 = 干净。"""
     problems: list[str] = []
     seen: set[tuple[str, ...]] = set()
@@ -366,20 +421,20 @@ def check(root: Path, aggregates: dict[tuple[str, str], str], inserts: dict[tupl
                 or path.name.endswith(('_test.go', '.pb.go')):
             continue
         source, name = path.read_text(encoding='utf-8'), relative.as_posix()
+        found = [(start, line, dropped, 'the error is thrown away, so a failed call looks the same as "nothing there"')
+                 for start, line in dropped_errors(source)]
         for marker, violates, registered, complaint in (
                 (_AGGREGATE, unbounded, aggregates, 'aggregate read without an upper bound'),
                 (_MAY_LOCK_MANY, _BATCH_LOCK.match, batches, 'one statement locks many rows in an order nobody chose'),
                 (_OR, either_column, either_columns, 'rows looked up by either of two columns; one index serves only one side of the OR')):
-            if not marker.search(source):
-                continue
-            for _, start, sql in statements(source):
-                if not violates(sql):
-                    continue
-                judged = [key for key in registered if key[0] == name and key[1] in sql]
-                seen.update(judged)
-                if not judged:
-                    line = source.count('\n', 0, start) + 1
-                    problems.append(f'{name}:{line}: {complaint}: {sql.strip()[:200]}')
+            if marker.search(source):
+                found += [(start, sql, registered, complaint) for _, start, sql in statements(source) if violates(sql)]
+        for start, text, registered, complaint in found:
+            judged = [key for key in registered if key[0] == name and key[1] in text]
+            seen.update(judged)
+            if not judged:
+                line = source.count('\n', 0, start) + 1
+                problems.append(f'{name}:{line}: {complaint}: {text.strip()[:200]}')
         if 'INSERT' in source:
             for function, table, start in read_then_insert(source):
                 key = (name, function, table)
@@ -388,28 +443,29 @@ def check(root: Path, aggregates: dict[tuple[str, str], str], inserts: dict[tupl
                     line = source.count('\n', 0, start) + 1
                     problems.append(f'{name}:{line}: {function} reads {table} and then inserts into it; two transactions can both find '
                                     'no row, and FOR UPDATE does not lock a missing row under READ COMMITTED')
-    for key in [*aggregates, *inserts, *batches, *either_columns]:
+    for key in [*aggregates, *inserts, *batches, *either_columns, *dropped]:
         if key not in seen:
             problems.append(f'stale registration, nothing matches it any more: {key}')
     return problems
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description='Check Go SQL for unbounded aggregate reads, check-then-insert without a queue, '
-                                                 'statements that lock many rows, and lookups by either of two columns.')
+    parser = argparse.ArgumentParser(description='Check Go code for unbounded aggregate reads, check-then-insert without a queue, '
+                                                 'statements that lock many rows, lookups by either of two columns, and store errors thrown away.')
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[2], help='repository root')
     root = parser.parse_args().root
     if not (root / 'go').is_dir():
         print(f'no go/ directory under {root}', file=sys.stderr)
         return 2
-    problems = check(root, JUDGED_AGGREGATES, JUDGED_INSERTS, JUDGED_BATCH_LOCKS, JUDGED_EITHER_COLUMN)
+    problems = check(root, JUDGED_AGGREGATES, JUDGED_INSERTS, JUDGED_BATCH_LOCKS, JUDGED_EITHER_COLUMN, JUDGED_DROPPED_ERRORS)
     for problem in problems:
         print(problem)
     if problems:
         print(f'{len(problems)} problem(s). How to fix: see the header of this script and {DESIGN} section 8.7.')
         return 1
     print(f'OK: {len(JUDGED_AGGREGATES)} judged aggregate reads, {len(JUDGED_INSERTS)} judged check-then-insert functions, '
-          f'{len(JUDGED_BATCH_LOCKS)} judged many-row locks, {len(JUDGED_EITHER_COLUMN)} judged either-column lookups.')
+          f'{len(JUDGED_BATCH_LOCKS)} judged many-row locks, {len(JUDGED_EITHER_COLUMN)} judged either-column lookups, '
+          f'{len(JUDGED_DROPPED_ERRORS)} judged dropped errors.')
     return 0
 
 

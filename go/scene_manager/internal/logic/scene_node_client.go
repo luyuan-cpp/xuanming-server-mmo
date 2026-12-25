@@ -13,13 +13,13 @@ import (
 
 	"scene_manager/internal/metrics"
 	"scene_manager/internal/svc"
+	"shared/grpcclient"
 	"shared/safego"
 	"shared/tracing"
 
 	"github.com/zeromicro/go-zero/core/logx"
 	clientv3 "go.etcd.io/etcd/client/v3"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 )
 
 // nodeConnCache caches gRPC connections to C++ scene nodes, keyed by
@@ -33,14 +33,11 @@ var (
 // nodeDialer builds a gRPC ClientConn for the given endpoint. Swappable so
 // integration tests can point the whole RPC pipeline at a bufconn-backed
 // fake SceneNode server without standing up TCP listeners. Production
-// callers never touch this; the default is grpc.NewClient over insecure
-// transport (scene manager ↔ scene node is on an internal overlay).
+// callers never touch this.
 var nodeDialer = defaultNodeDialer
 
 func defaultNodeDialer(_ context.Context, endpoint string) (*grpc.ClientConn, error) {
-	// 裸客户端不经 zrpc,traceparent 由 shared/tracing 的拦截器写(docs/design/distributed-tracing.md §6.2)。
-	return grpc.NewClient(endpoint, grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithChainUnaryInterceptor(tracing.UnaryClientInterceptor()))
+	return grpcclient.NewConn(endpoint)
 }
 
 // SetNodeDialerForTest installs a custom dialer and returns a restore func.

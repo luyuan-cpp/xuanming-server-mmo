@@ -239,11 +239,11 @@ constexpr EquipGem::ParseTableT_ EquipGem::InternalGenerateParseTable_(const ::_
     {
       PROTOBUF_FIELD_OFFSET(EquipGem, _impl_._has_bits_),
       0, // no _extensions_
-      2, 8,  // max_field_number, fast_idx_mask
+      3, 24,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967292,  // skipmap
+      4294967288,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      2,  // num_field_entries
+      3,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -253,14 +253,19 @@ constexpr EquipGem::ParseTableT_ EquipGem::InternalGenerateParseTable_(const ::_
       ::_pbi::TcParser::GetTable<::EquipGem>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      // uint32 gem_config_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipGem, _impl_.gem_config_id_), 1>(),
-       {16, 1, 0,
-        PROTOBUF_FIELD_OFFSET(EquipGem, _impl_.gem_config_id_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 socket = 1;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipGem, _impl_.socket_), 0>(),
        {8, 0, 0,
         PROTOBUF_FIELD_OFFSET(EquipGem, _impl_.socket_)}},
+      // uint32 gem_config_id = 2;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipGem, _impl_.gem_config_id_), 1>(),
+       {16, 1, 0,
+        PROTOBUF_FIELD_OFFSET(EquipGem, _impl_.gem_config_id_)}},
+      // bool bound = 3;
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(EquipGem, _impl_.bound_), 2>(),
+       {24, 2, 0,
+        PROTOBUF_FIELD_OFFSET(EquipGem, _impl_.bound_)}},
     }}, {{
       65535, 65535
     }}, {{
@@ -268,6 +273,8 @@ constexpr EquipGem::ParseTableT_ EquipGem::InternalGenerateParseTable_(const ::_
       {PROTOBUF_FIELD_OFFSET(EquipGem, _impl_.socket_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 gem_config_id = 2;
       {PROTOBUF_FIELD_OFFSET(EquipGem, _impl_.gem_config_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // bool bound = 3;
+      {PROTOBUF_FIELD_OFFSET(EquipGem, _impl_.bound_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
     }},
     // no aux_entries
     {{
@@ -281,7 +288,8 @@ inline constexpr EquipGem::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
         socket_{0u},
-        gem_config_id_{0u} {}
+        gem_config_id_{0u},
+        bound_{false} {}
 
 template <typename>
 constexpr EquipGem::EquipGem(::_pbi::ConstantInitialized,
@@ -711,11 +719,11 @@ constexpr EquipInstanceData::ParseTableT_ EquipInstanceData::InternalGeneratePar
     {
       PROTOBUF_FIELD_OFFSET(EquipInstanceData, _impl_._has_bits_),
       0, // no _extensions_
-      8, 56,  // max_field_number, fast_idx_mask
+      9, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967040,  // skipmap
+      4294966784,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      8,  // num_field_entries
+      9,  // num_field_entries
       3,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -725,10 +733,7 @@ constexpr EquipInstanceData::ParseTableT_ EquipInstanceData::InternalGeneratePar
       ::_pbi::TcParser::GetTable<::EquipInstanceData>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      // uint32 crafter_title_id = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipInstanceData, _impl_.crafter_title_id_), 7>(),
-       {64, 7, 0,
-        PROTOBUF_FIELD_OFFSET(EquipInstanceData, _impl_.crafter_title_id_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // repeated .EquipAffix affixes = 1;
       {::_pbi::TcParser::FastMtR1,
        {10, 0, 0,
@@ -757,6 +762,20 @@ constexpr EquipInstanceData::ParseTableT_ EquipInstanceData::InternalGeneratePar
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipInstanceData, _impl_.crafter_player_id_), 6>(),
        {56, 6, 0,
         PROTOBUF_FIELD_OFFSET(EquipInstanceData, _impl_.crafter_player_id_)}},
+      // uint32 crafter_title_id = 8;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipInstanceData, _impl_.crafter_title_id_), 7>(),
+       {64, 7, 0,
+        PROTOBUF_FIELD_OFFSET(EquipInstanceData, _impl_.crafter_title_id_)}},
+      // bool bound_from_tradable = 9;
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(EquipInstanceData, _impl_.bound_from_tradable_), 8>(),
+       {72, 8, 0,
+        PROTOBUF_FIELD_OFFSET(EquipInstanceData, _impl_.bound_from_tradable_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
@@ -776,6 +795,8 @@ constexpr EquipInstanceData::ParseTableT_ EquipInstanceData::InternalGeneratePar
       {PROTOBUF_FIELD_OFFSET(EquipInstanceData, _impl_.crafter_player_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 crafter_title_id = 8;
       {PROTOBUF_FIELD_OFFSET(EquipInstanceData, _impl_.crafter_title_id_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // bool bound_from_tradable = 9;
+      {PROTOBUF_FIELD_OFFSET(EquipInstanceData, _impl_.bound_from_tradable_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -828,7 +849,8 @@ inline constexpr EquipInstanceData::Impl_::Impl_(
         enhance_level_{0u},
         enhance_pity_count_{0u},
         crafter_player_id_{::uint64_t{0u}},
-        crafter_title_id_{0u} {}
+        crafter_title_id_{0u},
+        bound_from_tradable_{false} {}
 
 template <typename>
 constexpr EquipInstanceData::EquipInstanceData(::_pbi::ConstantInitialized,
@@ -1137,11 +1159,13 @@ const ::uint32_t
         3,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipGem, _impl_._has_bits_),
-        5, // hasbit index offset
+        6, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::EquipGem, _impl_.socket_),
         PROTOBUF_FIELD_OFFSET(::EquipGem, _impl_.gem_config_id_),
+        PROTOBUF_FIELD_OFFSET(::EquipGem, _impl_.bound_),
         0,
         1,
+        2,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipFixedAffix, _impl_._has_bits_),
         7, // hasbit index offset
@@ -1155,7 +1179,7 @@ const ::uint32_t
         3,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipInstanceData, _impl_._has_bits_),
-        11, // hasbit index offset
+        12, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::EquipInstanceData, _impl_.affixes_),
         PROTOBUF_FIELD_OFFSET(::EquipInstanceData, _impl_.enhance_level_),
         PROTOBUF_FIELD_OFFSET(::EquipInstanceData, _impl_.gems_),
@@ -1164,6 +1188,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::EquipInstanceData, _impl_.crafter_name_),
         PROTOBUF_FIELD_OFFSET(::EquipInstanceData, _impl_.crafter_player_id_),
         PROTOBUF_FIELD_OFFSET(::EquipInstanceData, _impl_.crafter_title_id_),
+        PROTOBUF_FIELD_OFFSET(::EquipInstanceData, _impl_.bound_from_tradable_),
         0,
         4,
         1,
@@ -1172,6 +1197,7 @@ const ::uint32_t
         3,
         6,
         7,
+        8,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SealedSkillBookData, _impl_._has_bits_),
         9, // hasbit index offset
@@ -1210,10 +1236,10 @@ static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::EquipAffix)},
         {11, sizeof(::EquipGem)},
-        {18, sizeof(::EquipFixedAffix)},
-        {29, sizeof(::EquipInstanceData)},
-        {48, sizeof(::SealedSkillBookData)},
-        {63, sizeof(::ItemComp)},
+        {20, sizeof(::EquipFixedAffix)},
+        {31, sizeof(::EquipInstanceData)},
+        {52, sizeof(::SealedSkillBookData)},
+        {67, sizeof(::ItemComp)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -1228,33 +1254,34 @@ const char descriptor_table_protodef_proto_2fcommon_2fcomponent_2fitem_5fbase_5f
     protodesc_cold) = {
     "\n+proto/common/component/item_base_comp."
     "proto\"G\n\nEquipAffix\022\017\n\007attr_id\030\001 \001(\r\022\014\n\004"
-    "tier\030\002 \001(\r\022\r\n\005value\030\003 \001(\r\022\013\n\003seq\030\004 \001(\r\"1"
+    "tier\030\002 \001(\r\022\r\n\005value\030\003 \001(\r\022\013\n\003seq\030\004 \001(\r\"@"
     "\n\010EquipGem\022\016\n\006socket\030\001 \001(\r\022\025\n\rgem_config"
-    "_id\030\002 \001(\r\"b\n\017EquipFixedAffix\022\014\n\004slot\030\001 \001"
-    "(\r\022\020\n\010affix_id\030\002 \001(\r\022\024\n\014quality_tier\030\003 \001"
-    "(\r\022\031\n\021polish_pity_count\030\004 \001(\r\"\361\001\n\021EquipI"
-    "nstanceData\022\034\n\007affixes\030\001 \003(\0132\013.EquipAffi"
-    "x\022\025\n\renhance_level\030\002 \001(\r\022\027\n\004gems\030\003 \003(\0132\t"
-    ".EquipGem\022\'\n\rfixed_affixes\030\004 \003(\0132\020.Equip"
-    "FixedAffix\022\032\n\022enhance_pity_count\030\005 \001(\r\022\024"
-    "\n\014crafter_name\030\006 \001(\t\022\031\n\021crafter_player_i"
-    "d\030\007 \001(\004\022\030\n\020crafter_title_id\030\010 \001(\r\"\240\001\n\023Se"
-    "aledSkillBookData\022\026\n\016skill_table_id\030\001 \001("
-    "\r\022\021\n\tscroll_id\030\002 \001(\r\022\023\n\013rarity_tier\030\003 \001("
-    "\r\022\024\n\014crafter_name\030\004 \001(\t\022\031\n\021crafter_playe"
-    "r_id\030\005 \001(\004\022\030\n\020crafter_title_id\030\006 \001(\r\"\264\001\n"
-    "\010ItemComp\022\017\n\007item_id\030\001 \001(\004\022\021\n\tconfig_id\030"
-    "\002 \001(\r\022\014\n\004size\030\003 \001(\r\022\023\n\013acquire_seq\030\004 \001(\004"
-    "\022!\n\005equip\030\005 \001(\0132\022.EquipInstanceData\022\r\n\005b"
-    "ound\030\006 \001(\010\022/\n\021sealed_skill_book\030\007 \001(\0132\024."
-    "SealedSkillBookDataB\022Z\020common/componentb"
-    "\006proto3"
+    "_id\030\002 \001(\r\022\r\n\005bound\030\003 \001(\010\"b\n\017EquipFixedAf"
+    "fix\022\014\n\004slot\030\001 \001(\r\022\020\n\010affix_id\030\002 \001(\r\022\024\n\014q"
+    "uality_tier\030\003 \001(\r\022\031\n\021polish_pity_count\030\004"
+    " \001(\r\"\216\002\n\021EquipInstanceData\022\034\n\007affixes\030\001 "
+    "\003(\0132\013.EquipAffix\022\025\n\renhance_level\030\002 \001(\r\022"
+    "\027\n\004gems\030\003 \003(\0132\t.EquipGem\022\'\n\rfixed_affixe"
+    "s\030\004 \003(\0132\020.EquipFixedAffix\022\032\n\022enhance_pit"
+    "y_count\030\005 \001(\r\022\024\n\014crafter_name\030\006 \001(\t\022\031\n\021c"
+    "rafter_player_id\030\007 \001(\004\022\030\n\020crafter_title_"
+    "id\030\010 \001(\r\022\033\n\023bound_from_tradable\030\t \001(\010\"\240\001"
+    "\n\023SealedSkillBookData\022\026\n\016skill_table_id\030"
+    "\001 \001(\r\022\021\n\tscroll_id\030\002 \001(\r\022\023\n\013rarity_tier\030"
+    "\003 \001(\r\022\024\n\014crafter_name\030\004 \001(\t\022\031\n\021crafter_p"
+    "layer_id\030\005 \001(\004\022\030\n\020crafter_title_id\030\006 \001(\r"
+    "\"\264\001\n\010ItemComp\022\017\n\007item_id\030\001 \001(\004\022\021\n\tconfig"
+    "_id\030\002 \001(\r\022\014\n\004size\030\003 \001(\r\022\023\n\013acquire_seq\030\004"
+    " \001(\004\022!\n\005equip\030\005 \001(\0132\022.EquipInstanceData\022"
+    "\r\n\005bound\030\006 \001(\010\022/\n\021sealed_skill_book\030\007 \001("
+    "\0132\024.SealedSkillBookDataB\022Z\020common/compon"
+    "entb\006proto3"
 };
 static ::absl::once_flag descriptor_table_proto_2fcommon_2fcomponent_2fitem_5fbase_5fcomp_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fcommon_2fcomponent_2fitem_5fbase_5fcomp_2eproto = {
     false,
     false,
-    887,
+    931,
     descriptor_table_protodef_proto_2fcommon_2fcomponent_2fitem_5fbase_5fcomp_2eproto,
     "proto/common/component/item_base_comp.proto",
     &descriptor_table_proto_2fcommon_2fcomponent_2fitem_5fbase_5fcomp_2eproto_once,
@@ -1569,9 +1596,9 @@ inline void EquipGem::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, socket_),
            0,
-           offsetof(Impl_, gem_config_id_) -
+           offsetof(Impl_, bound_) -
                offsetof(Impl_, socket_) +
-               sizeof(Impl_::gem_config_id_));
+               sizeof(Impl_::bound_));
 }
 EquipGem::~EquipGem() {
   // @@protoc_insertion_point(destructor:EquipGem)
@@ -1621,10 +1648,10 @@ PROTOBUF_NOINLINE void EquipGem::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     ::memset(&_impl_.socket_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.gem_config_id_) -
-        reinterpret_cast<char*>(&_impl_.socket_)) + sizeof(_impl_.gem_config_id_));
+        reinterpret_cast<char*>(&_impl_.bound_) -
+        reinterpret_cast<char*>(&_impl_.socket_)) + sizeof(_impl_.bound_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -1667,6 +1694,15 @@ PROTOBUF_NOINLINE void EquipGem::Clear() {
     }
   }
 
+  // bool bound = 3;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (this_._internal_bound() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteBoolToArray(
+          3, this_._internal_bound(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -1692,7 +1728,7 @@ PROTOBUF_NOINLINE void EquipGem::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     // uint32 socket = 1;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_socket() != 0) {
@@ -1705,6 +1741,12 @@ PROTOBUF_NOINLINE void EquipGem::Clear() {
       if (this_._internal_gem_config_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_gem_config_id());
+      }
+    }
+    // bool bound = 3;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (this_._internal_bound() != 0) {
+        total_size += 2;
       }
     }
   }
@@ -1725,7 +1767,7 @@ void EquipGem::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (from._internal_socket() != 0) {
         _this->_impl_.socket_ = from._impl_.socket_;
@@ -1734,6 +1776,11 @@ void EquipGem::MergeImpl(::google::protobuf::MessageLite& to_msg,
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_gem_config_id() != 0) {
         _this->_impl_.gem_config_id_ = from._impl_.gem_config_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (from._internal_bound() != 0) {
+        _this->_impl_.bound_ = from._impl_.bound_;
       }
     }
   }
@@ -1755,8 +1802,8 @@ void EquipGem::InternalSwap(EquipGem* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) 
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(EquipGem, _impl_.gem_config_id_)
-      + sizeof(EquipGem::_impl_.gem_config_id_)
+      PROTOBUF_FIELD_OFFSET(EquipGem, _impl_.bound_)
+      + sizeof(EquipGem::_impl_.bound_)
       - PROTOBUF_FIELD_OFFSET(EquipGem, _impl_.socket_)>(
           reinterpret_cast<char*>(&_impl_.socket_),
           reinterpret_cast<char*>(&other->_impl_.socket_));
@@ -2093,9 +2140,9 @@ EquipInstanceData::EquipInstanceData(
                offsetof(Impl_, enhance_level_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, enhance_level_),
-           offsetof(Impl_, crafter_title_id_) -
+           offsetof(Impl_, bound_from_tradable_) -
                offsetof(Impl_, enhance_level_) +
-               sizeof(Impl_::crafter_title_id_));
+               sizeof(Impl_::bound_from_tradable_));
 
   // @@protoc_insertion_point(copy_constructor:EquipInstanceData)
 }
@@ -2125,9 +2172,9 @@ inline void EquipInstanceData::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena)
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, enhance_level_),
            0,
-           offsetof(Impl_, crafter_title_id_) -
+           offsetof(Impl_, bound_from_tradable_) -
                offsetof(Impl_, enhance_level_) +
-               sizeof(Impl_::crafter_title_id_));
+               sizeof(Impl_::bound_from_tradable_));
 }
 EquipInstanceData::~EquipInstanceData() {
   // @@protoc_insertion_point(destructor:EquipInstanceData)
@@ -2197,6 +2244,7 @@ PROTOBUF_NOINLINE void EquipInstanceData::Clear() {
         reinterpret_cast<char*>(&_impl_.crafter_title_id_) -
         reinterpret_cast<char*>(&_impl_.enhance_level_)) + sizeof(_impl_.crafter_title_id_));
   }
+  _impl_.bound_from_tradable_ = false;
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -2305,6 +2353,15 @@ PROTOBUF_NOINLINE void EquipInstanceData::Clear() {
     }
   }
 
+  // bool bound_from_tradable = 9;
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (this_._internal_bound_from_tradable() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteBoolToArray(
+          9, this_._internal_bound_from_tradable(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -2388,6 +2445,14 @@ PROTOBUF_NOINLINE void EquipInstanceData::Clear() {
       }
     }
   }
+   {
+    // bool bound_from_tradable = 9;
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (this_._internal_bound_from_tradable() != 0) {
+        total_size += 2;
+      }
+    }
+  }
   return this_.MaybeComputeUnknownFieldsSize(total_size,
                                              &this_._impl_._cached_size_);
 }
@@ -2452,6 +2517,11 @@ void EquipInstanceData::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (from._internal_bound_from_tradable() != 0) {
+      _this->_impl_.bound_from_tradable_ = from._impl_.bound_from_tradable_;
+    }
+  }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
@@ -2476,8 +2546,8 @@ void EquipInstanceData::InternalSwap(EquipInstanceData* PROTOBUF_RESTRICT PROTOB
   _impl_.fixed_affixes_.InternalSwap(&other->_impl_.fixed_affixes_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.crafter_name_, &other->_impl_.crafter_name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(EquipInstanceData, _impl_.crafter_title_id_)
-      + sizeof(EquipInstanceData::_impl_.crafter_title_id_)
+      PROTOBUF_FIELD_OFFSET(EquipInstanceData, _impl_.bound_from_tradable_)
+      + sizeof(EquipInstanceData::_impl_.bound_from_tradable_)
       - PROTOBUF_FIELD_OFFSET(EquipInstanceData, _impl_.enhance_level_)>(
           reinterpret_cast<char*>(&_impl_.enhance_level_),
           reinterpret_cast<char*>(&other->_impl_.enhance_level_));

@@ -78,7 +78,7 @@ func TestViewWarBattleResultGivesEachViewerOnlyWhatTheyGot(t *testing.T) {
 	assert.Equal(t, uint64(80), got.Contribution)
 }
 
-// 递减按本局两名首人在近期对局里的出现次数算:同对手看两人分处两方(谁攻谁守都算),守旗阵看攻方名单里有没有他。
+// 递减按近期对局里最常见的一对对手(谁攻谁守都算)、来得最多的一名攻方算;同队的人各打各的,不会加在一起。
 func TestCountBattlesForDiminishing(t *testing.T) {
 	battle := func(attackers, defenders []uint64) *pb.GuildWarBattleRecord {
 		payload, err := json.Marshal(warBattleSummary{AttackerIDs: attackers, DefenderIDs: defenders})
@@ -93,10 +93,11 @@ func TestCountBattlesForDiminishing(t *testing.T) {
 		battle([]uint64{1}, nil),            // 守旗阵:守方是 AI
 		{SummaryPayload: []byte("{bad")},    // 摘要解析不了的不算
 	}
-	assert.Equal(t, uint32(2), countBattlesBetween(battles, 1, 3))
-	assert.Equal(t, uint32(2), countBattlesBetween(battles, 3, 1))
-	assert.Zero(t, countBattlesBetween(battles, 1, 5))
-	assert.Equal(t, uint32(3), countBattlesWithAttacker(battles, 1))
-	assert.Equal(t, uint32(2), countBattlesWithAttacker(battles, 2))
-	assert.Zero(t, countBattlesWithAttacker(battles, 4), "只当过守方")
+	assert.Equal(t, uint32(2), mostRepeatedPairing(battles, []uint64{1}, []uint64{3}))
+	assert.Equal(t, uint32(2), mostRepeatedPairing(battles, []uint64{3}, []uint64{1}))
+	assert.Zero(t, mostRepeatedPairing(battles, []uint64{1}, []uint64{5}))
+	assert.Equal(t, uint32(2), mostRepeatedPairing(battles, []uint64{1, 2}, []uint64{3, 4}), "1-3、2-3 各两场,1-4 一场,不是五场")
+	assert.Equal(t, uint32(3), mostSiegesByOneAttacker(battles, []uint64{1}))
+	assert.Equal(t, uint32(3), mostSiegesByOneAttacker(battles, []uint64{2, 1}))
+	assert.Zero(t, mostSiegesByOneAttacker(battles, []uint64{4}), "只当过守方")
 }

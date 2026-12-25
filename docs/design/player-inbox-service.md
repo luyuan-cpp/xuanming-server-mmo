@@ -6,6 +6,7 @@
 > - **验证（2026-10-18）**：Go 服务单测与真库集成已有通过证据；data_service / merge_zone 检查、14 个 Go 服务历史构建、C++ 全解 Debug|x64 编译及 promtool 18 条规则通过。九项部署脚本均通过，8 个计数套件合计 539/539，另有 lobby 渲染通过（交接 §3 第 2 条）。
 > - **后续验收**：用户已通知 360 加好信任；`-race`、C++ 运行测试、迁移与七场景冒烟交续验聊天串行执行，本线尚无最终回执。Java 收件箱仍待实现（§12）。Go 构建之后共享模块锁被其他会话调整，旧构建只代表执行时输入，复用由续验线核验。
 > - **2026-11-05 单玩家物品获取封禁**（交接（原 `docs/handoff/aoi-and-player-safeguards-20261104.md`，已清理，见 `ccf2840b2`） §2）：GM 域新增 `GM_BLOCK_ITEM_GAIN` / `GM_UNBLOCK_ITEM_GAIN`，效果落 `player_database.item_gain_block`（字段 24），各物品获得入口共用 `GainBlockService::IsItemGainBlocked`（§2.2「单玩家物品获取封禁」）。源码已改，**未生成协议、未编译、未测试**，待 Gemini 验证。
+> - **2026-12-24 存档回退改在拉取时当场核对**（§9.3、§7.8）：玩家换归属后头一次拉取，收件箱当场核对他加载的存档有没有丢掉已确认的结局，丢了就报警（`CursorBehind`）；每小时一轮的定时对账连同它的两个配置项、五个指标、五条告警删除。同批：拉取改走覆盖到 `seq` 的索引，只读还没终结的条目；`fetch_total` 去掉 `path` 标签；服务端不再产生 `EPOCH_AHEAD`。源码已改，**未生成协议、未编译、未运行**。
 > **版本历史**：v0.1 综合稿；v0.2 对抗评审修订（consistency / repo-fit / ops 三份评审的逐条处置见文末「评审记录」）；v1.0 用户拍板定稿（相对 v0.2 的改动见附录 D）；2026-10-17 按落码与评审修复订正（附录 F）。
 >
 > **与 [reliable-player-inbox-20261014.md](reliable-player-inbox-20261014.md) 的关系**
@@ -15,7 +16,7 @@
 >
 > **与 [landing-recovery-sync-digest.md](landing-recovery-sync-digest.md) v1.0 的关系**
 > - 该文 §3.3 把收件箱列为摘要的待接入域。本稿 v1 **不接摘要**（D4 已拍板），触发方式改为以下三种（另有战斗解冻时的立即重查、背包腾位后的定向提前重试，共五个入口，见 §7.3）：
->   - 落地时无条件拉一次。无流时，这只是一次不加锁的主键点读。
+>   - 落地时无条件拉一次。从没入过箱的玩家也走同一条路：核入场原件、锁本库角色护栏，看到没有流就结束（§7.8；2026-12-24 订正，原文写「只是一次不加锁的主键点读」）。
 >   - 在线时靠 Kafka 定向提醒。
 >   - 另加有界兜底。
 > - 将来若要接摘要，接法届时另行拍板，收件箱不另造摘要。v0.2 比较过的两种接法存档在 §7.14：乙用不下发客户端的内部字段；丙即按该文 §3.3 追加 `SyncDomain`，会泄露待执行的处置，v0.2 判为不推荐。
@@ -63,7 +64,7 @@ item原唯一行改为永久收据，正常终态仍精确为APPLIED/REJECTED/VO
    - **重复投递**：按 (seq, request_id, 类型) 三项核对一致后，回放原来的结局。不一致就 fail-closed。
 4. **围栏**：
    - 流行上记录 owner_epoch 的高水位。判定和写入在同一个事务里完成。
-   - 推进围栏之前先读核心 Redis 里当前的 owner_epoch，请求带来的值不得超过它（IB-8）。
+   - 推进围栏之前先向目录核完整的入场原件，只有登记过的 owner_epoch 才走得到围栏（IB-8；2026-10-21 起，取代原来「先读核心 Redis 做上界」）。
    - Redis 计数器倒退时，按围栏文档 §9.1 的 `epoch-raise` 处置。不提供归零接口（§7.8）。
 5. **已投递的条目，服务端不单方面终结**。取消只下发作废指令，由消费方裁决（IB-5）。v1 取消人工补发：要改主意，就用新的 request_id 重新下处置（§7.9）。
    - **唯一例外是强制模式**：经消费方已落盘的账本证明这一条从未执行时，由管理员终结为 VOIDED（`finalized_by=ADMIN`），同事务写审计。它只用来解开 scene 回放核对判 MISMATCH 之后的停用（§7.9）。
@@ -75,7 +76,7 @@ item原唯一行改为永久收据，正常终态仍精确为APPLIED/REJECTED/VO
    - 背包腾位时（人物背包或临时格腾出位置的成功操作，经 `BagService` 的腾位通知；2026-11-12 起，之前只有临时格取回），执行器因背包放不下而延后的域提前到下一个 tick 重试（2026-11-06）。
 7. **安全**：
    - 运维接口用独立的 `PlayerInbox.AdminToken`，由 k8s Secret 常驻，不与回档口令共用。
-   - Fetch / Ack 不做调用方签名，靠围栏上界加告警防错。威胁模型见 §1.6，备选见 D6。
+   - Fetch / Ack 只认 scene 的签名（2026-10-21 起，签名绑定整份请求），再加入场原件、request_id 核对与告警。威胁模型见 §1.6。
 8. **上线**：先扩展、后收缩。
    - 所有 scene 先以 `consumer_enabled=false` 上线：认识新字段、原样回写，但不消费。这个版本就是回滚下限。
    - 然后打开消费，最后打开入箱（§11.7）。
@@ -97,7 +98,7 @@ item原唯一行改为永久收据，正常终态仍精确为APPLIED/REJECTED/VO
 | 按固定的 player_id 和目标域保存待办，等目标消费者就绪后恰好处理一次 | 业务规则（能不能执行、怎么执行），由各域的执行器决定 |
 | 入箱分级（只收持久类）、幂等、容量上限、玩家存在校验 | 消费端去重的最终依据：它在消费方账本里，与业务效果同一次落盘 |
 | 分配 seq、记录投递、owner_epoch 围栏、登记结局 | 余额和物品的增减，归资产通道 |
-| 作废指令、在线提醒与补发、对账、指标 | 玩家能看到的信件归邮件；「需要刷新」的信号归 playersync；保留期清理不做：条目行是永久收据（§9.1） |
+| 作废指令、在线提醒与补发、存档回退的发现与单人对账、指标 | 玩家能看到的信件归邮件；「需要刷新」的信号归 playersync；保留期清理不做：条目行是永久收据（§9.1） |
 
 ### 1.2 与现有渠道的关系
 
@@ -145,6 +146,7 @@ item原唯一行改为永久收据，正常终态仍精确为APPLIED/REJECTED/VO
   - 只存在 Redis 的 `player:{id}:owner_epoch`，由 scene_manager 铸造。
   - 登出时删除 location（`leavescenelogic.go:33-48`）。之后补种走不到，键丢失时下一次进场从 1 开始（`enterscenelogic.go:623-650`；`db-write-fencing-mysql.md` §9.1 场景表）。
 - 关系【提议】：收件箱围栏的上界和倒退处置都以它为准（§7.8）。
+- 2026-10-21 起上界不再看它，改核目录里登记过的入场原件；收件箱只在判了 STALE 之后读它一次，用来分类（§7.8）。
 
 ### 1.3 现有渠道为什么不够，以及与「不再新建第三套通用投递器」的关系
 
@@ -203,7 +205,7 @@ D3 已于 2026-10-15 拍板：独立进程 `go/player_inbox`，按 D-14 独占�
 
 **运维鉴权**：本服务自己校验 `AdminToken`，写法照 `authorizeAdmin`（`dataserviceserver.go:189`）。
 
-**核心 Redis、Kafka、scene 节点镜像、data_service 客户端**：在本服务配置里新增。Redis 用于围栏上界和读 location，Kafka 和节点镜像用于在线提醒；`DataServiceRpc`（go-zero 客户端，`Key: dataservice.rpc`，照 `go/trade/etc/trade.yaml:71-75`）用于玩家存在校验和对账读账本。
+**核心 Redis、Kafka、scene 节点镜像、data_service 客户端**：在本服务配置里新增。Redis 用于 STALE 分类和读 location，Kafka 和节点镜像用于在线提醒；`DataServiceRpc`（go-zero 客户端，`Key: dataservice.rpc`，照 `go/trade/etc/trade.yaml:71-75`）用于玩家存在校验、核入场原件，以及单人对账和强制作废时读账本。
 
 **故障域与负载**：落地拉取在 S3 约每秒 0.56 万到 2.2 万次（§7.3），压在本服务上，与号段（scene DependencyGate 的条件，`main.cpp:350-352`）隔离。
 
@@ -232,7 +234,7 @@ D3 已于 2026-10-15 拍板：独立进程 `go/player_inbox`，按 D-14 独占�
 | IB-5 | 服务端不单方面终结已经投递过的条目。**强制模式例外**：经消费方已落盘账本证明从未执行时，由管理员终结为 VOIDED（`finalized_by=ADMIN`），带审计 | 已投递的行只能挂作废指令，由消费方裁决。强制模式（`VoidItem` 的 `mode=FORCE_MISMATCH`）先读已落盘账本，证明该域水位已过这个 seq、环里同 seq 是另一个 request_id、环里也没有本行的 request_id，才在流行锁下终结，同事务写审计 `FORCE_VOID`（§7.9） |
 | IB-6 | 同一条流的提交顺序等于 seq 顺序，seq 严格递增，全局库恢复后也不复用 | seq 分配和 Fetch 都在流行的 `FOR UPDATE` 锁下进行；seq 取 `max(next_seq, now_ms << 12)` |
 | IB-7 | 收件箱不可用时，不阻断玩家进场和正常游戏 | 不加进 DependencyGate；失败只退避 |
-| IB-8 | 围栏只升，且一次请求能推到的值不超过核心 Redis 里当前的 owner_epoch | FIRST / ADVANCE 之前读 Redis 做上界判定；不提供归零接口 |
+| IB-8 | 围栏只升，且只能推到目录登记过的 owner_epoch | FIRST / ADVANCE 之前向目录核完整的入场原件（`VerifyAdmission`），没登记过的 epoch 在那里就被拒；不提供归零接口（2026-10-21 起；原来是读核心 Redis 做上界） |
 | IB-9 | 消费方回放一条重复投递的结局之前，必须确认它与账本里记的是同一条 | 比对 seq、request_id、msg_type；Ack 也带 request_id，服务端再核对一次 |
 
 和 actor 邮箱的类比：每个 (player, domain) 是一个有序邮箱，同一时刻只有 owner scene 一个消费者。投递是「至少一次」，消费方用账本去重，最终效果等同「恰好一次」。
@@ -244,14 +246,14 @@ D3 已于 2026-10-15 拍板：独立进程 `go/player_inbox`，按 D-14 独占�
 - 它和 data_service 守回档 RPC 的 `AdminToken` 不同：后者按设计只在维护窗口临时下发（`go/data_service/internal/config/config.go:26-43`），而 GM 处置是常态业务，所以本口令经 k8s Secret 常驻注入。
 - 审计同时记录调用方自报的 `operator` 和对端地址。注释里写着地址是唯一不可伪造的部分（`dataserviceserver.go:213`）。
 
-**scene 面**：Fetch 和 Ack。v1 按集群内网可信处理。
-- 【事实】核心 Redis 不发 AUTH（`shared-redis-split-by-purpose.md:41`），data_service 的 `DeletePlayerData` 也没有鉴权（`dataserviceserver.go:254`）。能伪造 Fetch / Ack 的进程，本来就能直接改玩家存档。
-- 所以 v1 的措施防的是「出错」，不是「恶意」：
-  - 围栏上界（IB-8）：防止一次错误的大 epoch 把流永久锁死。
-  - Ack 要求 request_id 一致、行已经投递过。
-  - 异常结果告警。
-- **接受的残余风险**：伪造一条 Ack，能把一条处置登记为「已执行」，而它实际没有生效（IB-4 规定不再翻转）。这种情况由每小时对账发现（§9.3），限于账本水位以内、最近结局环覆盖得到的范围。
-- 要做调用方签名的备选方案见 D6。
+**scene 面**：Fetch 和 Ack。（2026-12-24 按现行代码重写；原文是「v1 按集群内网可信处理、不做签名」，2026-10-21 起不成立。）
+- **三道核对**，任一道不过就不碰条目：
+  - scene 的签名，绑定方法名和整份请求；带玩家会话元数据的调用一律拒绝。密钥缺失时服务拒启。
+  - 完整的入场原件（IB-8）：一个错误的大 epoch 走不到围栏，不会把流永久锁死。
+  - Ack 要求 request_id 一致、行已经投递过；异常结果告警。
+- **接受的残余风险**：拿到 scene 密钥的进程（或有缺陷的 scene）发一条假 Ack，能把一条处置登记为「已执行」，而它实际没有生效（IB-4 规定不再翻转）。发现得了多少：
+  - 玩家下次换归属时，存档水位还没越过这一条：头一次拉取当场报 `CursorBehind`（§9.3）。
+  - 同一次归属里，水位已被后面的条目推过去：没有自动检查，要对这名玩家跑一次 `ReconcilePlayer`，看环里缺不缺这一条。
 
 ---
 
@@ -442,7 +444,7 @@ message player_inbox_item_row {
   option(OptionTableName)  = "player_inbox_item";
   option(OptionPrimaryKey) = "shard,player_id,domain,seq";
   option(OptionUniqueKey)  = "shard,player_id,producer_kind,request_id"; // 全表唯一的 UNIQUE = 幂等键
-  option(OptionIndex)      = "shard,state,updated_ms";                    // 对账 / 运维列表
+  option(OptionIndex)      = "shard,state,updated_ms;shard,player_id,state,domain,seq"; // 0:按分片取行(载荷置空、扫描型 gauge) 1:取没终结的条目(Fetch、挂起核验)
   option(OptionTiDBNonclusteredPK)  = true;
   option(OptionTiDBShardRowIDBits)  = 4;
   option(OptionTiDBPreSplitRegions) = 4;
@@ -542,7 +544,14 @@ message player_inbox_audit {
         - 一次性核对加标记表：为一个已经不会出现的情况多一张表、多一段代码。
         - 按行数阈值跳过：是启发式，不是标准做法。
 - **没有 CHECK 约束**：TiDB 默认不执行 CHECK。shard 的一致性靠四样东西保证：唯一的计算函数、按分片扫描时的读出断言、启动时的整库核对、单测。（2026-12-11 修订：整库核对已删，剩下三样，见上面「启动核对」一条。）
-- **量级假设**：原先按「单条流在保留期内不超过数百行」设计；终态行改为永久保留之后（§9.1），单条流的行数会随对局数一直增长。Fetch 用主键范围扫描，再按 `state=PENDING` 过滤。如果指标 `player_inbox_fetch_scanned_rows` 显示超出，再加普通索引 `(shard,player_id,domain,state,seq)`。
+- **量级假设**：原先按「单条流在保留期内不超过数百行」设计；终态行改为永久保留之后（§9.1），单条流的行数会随对局数一直增长。
+- **拉取走索引 1 `(shard, player_id, state, domain, seq)`，只读还没终结的条目**（2026-12-24）。原来按主键从头扫，再按 `state=PENDING` 过滤：老玩家每次落地都要把自己的全部历史翻一遍，玩得越久登录越慢；当时留了 `player_inbox_fetch_scanned_rows` 直方图，打算「看到超出再加索引」。
+  - 不等指标：读量随历史增长，按设计就是错的（[horizontal-scale-logical-db.md](horizontal-scale-logical-db.md) §8.7「按玩家的读不能随他的历史增长」），数据涨上来再补索引，代价是在大表上做一次在线变更。直方图一起删，它要回答的问题没有了。
+  - 索引是在原来的 `(shard, player_id, state)` 后面补 `domain, seq`，不是新加一条：前三列照旧供挂起核验用，两件事共用一条索引，写入不多一份开销。
+  - 后两列要显式写进索引。InnoDB 会自动把主键的剩余列接在二级索引后面，TiDB 对复合聚簇主键不做这个推断，不写就要回表排序。
+  - **语句里钉住这条索引**（`forceStateIndex`，2026-12-25 补），不交给优化器挑。主键也以同一名玩家打头，也给得出 seq 次序，又不用回表；带 `LIMIT` 时优化器按「翻几行就能凑够」估，可能选主键（按代价模型推的，没有实测）。可是平时一条未终结的都没有，选了主键就要把这名玩家的历史翻到底。凡是取一名玩家某种状态的条目都带上：拉取、归属核对（每次拉取、确认、入箱都跑）、过户与删角前的挂起核验、删角收尾、运维的概况、封禁单和按状态翻条目。`FORCE INDEX` 在 MySQL 和 TiDB 上写法一样。
+  - 索引名只是 `OptionIndex` 里的位次，`TestForceStateIndexNamesTheStateIndex` 核对它指的是哪几列；真库用例 `TestIntegrationOpenItemReadsNeverScanHistory` 看执行计划，扫描范围要收到 `state` 上。
+  - 已经建过表的开发库要重建这条索引，步骤见 [运维手册](../ops/player-inbox-runbook.md) §12。索引名没变、列变了，迁移只报不改：`-migrate` 以 4 退出，常驻启动拒启（`schemamigrate` 2026-12-21 起逐列比）。
 
 ### 4.3 条目状态机
 
@@ -657,7 +666,7 @@ enum PlayerInboxOutcome { PLAYER_INBOX_OUTCOME_UNSPECIFIED = 0; PLAYER_INBOX_OUT
   PLAYER_INBOX_OUTCOME_SKIPPED = 3; PLAYER_INBOX_OUTCOME_UNKNOWN = 4; }
 enum PlayerInboxFenceVerdict { PLAYER_INBOX_FENCE_UNSPECIFIED = 0; PLAYER_INBOX_FENCE_NO_STREAM = 1; PLAYER_INBOX_FENCE_FIRST = 2;
   PLAYER_INBOX_FENCE_MATCH = 3; PLAYER_INBOX_FENCE_ADVANCE = 4; PLAYER_INBOX_FENCE_STALE = 5;
-  PLAYER_INBOX_FENCE_EPOCH_REQUIRED = 6; PLAYER_INBOX_FENCE_EPOCH_AHEAD = 7; }
+  PLAYER_INBOX_FENCE_EPOCH_REQUIRED = 6; PLAYER_INBOX_FENCE_EPOCH_AHEAD = 7; }   // EPOCH_AHEAD 服务端不再产生(§7.8)
 enum PlayerInboxAckResult { PLAYER_INBOX_ACK_UNSPECIFIED = 0; PLAYER_INBOX_ACK_FINALIZED = 1; PLAYER_INBOX_ACK_ALREADY_SAME = 2;
   PLAYER_INBOX_ACK_CONFLICT = 3; PLAYER_INBOX_ACK_UNKNOWN_SEQ = 4; PLAYER_INBOX_ACK_NOT_DELIVERED = 5;
   PLAYER_INBOX_ACK_SKIP_NOT_REQUESTED = 6; PLAYER_INBOX_ACK_MISMATCH = 7; }
@@ -719,7 +728,7 @@ message PlayerInboxNotifyEvent {
 }  // 只是提醒;scene 收到后安排一次检查
 ```
 
-**对账辅助**：在 `proto/data_service/data_service.proto` 新增 `GetPlayerInboxLedger`。它读已落盘的 `inbox_ledger`，读法照 `GetPlayerAssetOpLedger`（`dataserviceserver.go:683`、`asset_op_ledger_logic.go`）。
+**对账辅助**（调用方是 `ReconcilePlayer` 与强制作废）：在 `proto/data_service/data_service.proto` 新增 `GetPlayerInboxLedger`。它读已落盘的 `inbox_ledger`，读法照 `GetPlayerAssetOpLedger`（`dataserviceserver.go:683`、`asset_op_ledger_logic.go`）。
 
 **运维查询辅助**（2026-11-06）：同一文件新增 `GetPlayerItemGainBlock(player_id) → {found, PlayerItemGainBlockComp block}`，读资料行里已落盘的 `item_gain_block`，形状与错误口径同 `GetPlayerInboxLedger`；只有 `PlayerInboxAdmin.GetItemGainBlocks` 调它（§2.2「运维查询」）。
 
@@ -796,7 +805,7 @@ v0.1 里的三个接口删掉了：
 |---|---|---|
 | `kPlayerInboxDisabled` / `kPlayerInboxUnknownType` / `kPlayerInboxPlayerNotFound` | 空 | 入箱前置拒绝 |
 | `kPlayerInboxPayloadInvalid` / `kPlayerInboxPayloadTooLarge` / `kPlayerInboxTextTooLong` / `kPlayerInboxIssuedOutOfWindow` / `kPlayerInboxFull` / `kPlayerInboxIdempotencyConflict` | 空 | 入箱校验 |
-| `kPlayerInboxStaleOwner` / `kPlayerInboxEpochRequired` / `kPlayerInboxEpochAhead` | 空 | 围栏（后两个同时告警） |
+| `kPlayerInboxStaleOwner` / `kPlayerInboxEpochRequired` / `kPlayerInboxEpochAhead` | 空 | 围栏。`kPlayerInboxEpochAhead` 服务端不再返回（§7.8），码留着：上线契约里的码不回收 |
 | `kPlayerInboxItemNotFound` / `kPlayerInboxItemStateConflict` | 空 | 运维接口 |
 | `kPlayerInboxStoreUnavailable` | **1** | 服务端故障：库或核心 Redis 不可用 |
 | `kPlayerInboxRoleRemoved`（2026-12-05 追加，29015） | 空 | 入箱与 Battle 结算查询：角色已删除，而且没收过这条请求，永远进不来（§6.2「已删除的角色」；Battle 结算 2026-12-07 起） |
@@ -1017,10 +1026,10 @@ func (s *Store) Enqueue(ctx context.Context, p EnqueueParams, inTx func(*sql.Tx,
 
 | 来源 | S1（100 万在线） | S3（1000 万在线） | 落点 |
 |---|---|---|---|
-| 落地拉取 ≈ E + λ_x | 556 ~ 2,223 次/秒 | 5,556 ~ 22,223 次/秒 | 收件箱服务。多数玩家没有流，只是一次不加锁的主键点读（§7.8） |
+| 落地拉取 ≈ E + λ_x | 556 ~ 2,223 次/秒 | 5,556 ~ 22,223 次/秒 | 收件箱服务与它的库，外加目录核一次入场原件（事务外）。每次一个小事务，只锁这名玩家自己的行；没有流的玩家不碰流行和条目行（§7.8）。服务加副本、库按 `shard` 前缀分散，两边都能横向扩（2026-12-24 订正，原文写「只是一次不加锁的主键点读」） |
 | 在线兜底 ≈ PCU / 1800 | 556 次/秒 | 5,556 次/秒 | 同上 |
 | 在线提醒 | = 入箱量 | = 入箱量 | Kafka scene-cmd；相对其现有约 4.4 万条/秒（`:218`）可以忽略 |
-| 核心 Redis | 只在 FIRST / ADVANCE / STALE 时读一次 owner_epoch（每次归属变化至多一次），加上提醒时读 location | 同左 | 远小于 1 万次/秒 |
+| 核心 Redis | 只在判了 STALE 之后读一次 owner_epoch 做分类，加上提醒时读 location（2026-10-21 起；原来 FIRST / ADVANCE 也读） | 同左 | 远小于 1 万次/秒 |
 
 【推断】v0.1 每 60 秒轮询一次摘要，会在核心 Redis 上压出 S1 约 2 万、S3 约 20 万次/秒的 HMGET，而核心 Redis 单主的参照能力只有约 10 万次/秒（`:89`）。v0.2 把这部分负载移到了可以水平扩展的收件箱服务和 TiDB 上。
 
@@ -1067,7 +1076,7 @@ func (s *Store) Enqueue(ctx context.Context, p EnqueueParams, inTx func(*sql.Tx,
    - **gRPC 返回 UNIMPLEMENTED**（收件箱还是旧版本）：长退避 10 分钟，记 INFO，不计为故障。
    - **gRPC 返回 UNAVAILABLE / DEADLINE**：按 1 秒到 60 秒退避。
    - **STALE**：记 ERROR `metric=inbox_stale_owner`，退避 60 秒。
-   - **EPOCH_REQUIRED / EPOCH_AHEAD**：属于缺陷或伪造，记 ERROR，halt。
+   - **EPOCH_REQUIRED / EPOCH_AHEAD**：属于缺陷，记 ERROR，halt。服务端已不再产生 EPOCH_AHEAD（§7.8），scene 的处理照留：它是契约里的合法取值。
    - **回包带 tip**（服务端故障，例如 `kPlayerInboxStoreUnavailable`）：按 1 秒到 60 秒退避，不计协议异常。`kInvalidParameter` 目前也按这一条退避（交接 §6.4 小取舍第 11 条），没有改成停用。
    - **NO_STREAM 或没有条目**：本轮结束。
    - **批次不合法**（seq 不严格递增等）：halt（`batch_malformed`）。
@@ -1147,40 +1156,43 @@ func (s *Store) Enqueue(ctx context.Context, p EnqueueParams, inTx func(*sql.Tx,
 
 ### 7.8 owner_epoch 围栏
 
-判定写成纯函数 `DecideFence(req, fence, redisEpoch)`，放在 `internal/inbox/fence.go`，可以单测。规则照 go/db 的 `checkOwnerEpoch`（`go/db/internal/kafka/key_ordered_consumer.go:609-645`），差别有两处：`req==0` 时拒绝；增加 Redis 上界。
+> **2026-12-24 按现行代码重写**：原文的 `R` 上界判定与不加锁的快路径，2026-10-21 起已由「事务外核入场原件 + 事务内锁角色护栏」取代，当时没有改到这里。同批删掉了代码里已经走不到的 EPOCH_AHEAD 分支。
+
+判定写成纯函数 `DecideFence(req, fence)`，放在 `internal/inbox/fence.go`，可以单测。规则照 go/db 的 `checkOwnerEpoch`（`go/db/internal/kafka/key_ordered_consumer.go:609-645`），差别是 `req==0` 时拒绝。
 
 | 条件 | 结局 | 动作 |
 |---|---|---|
 | `req == 0` | EPOCH_REQUIRED | 拒绝，不改任何状态。收件箱没有历史包袱，按 fail-closed 处理，与资产通道一致（`asset_op_system.cpp:150-157`） |
-| `req > fence` 且 `req > R` | EPOCH_AHEAD | 拒绝并告警，不改状态（IB-8）。只会来自缺陷或伪造 |
-| `fence == 0` 且 `req ≤ R` | FIRST | `fence = req` |
+| `fence == 0` | FIRST | `fence = req` |
 | `req == fence` | MATCH | 放行 |
-| `fence < req ≤ R` | ADVANCE | `fence = req`，此后旧 epoch 的请求一律判 STALE |
-| `req < fence` | STALE | 拒绝，不投递、不终结。返回前再读一次 R，用来分类：`R ≤ req` 记为 `fence_regressed`（计数器倒退，critical，见 §8 #14）；否则记为 `zombie`。原稿写的是 `R == req`；`R < req` 表示核心 Redis 的值比一个仍在请求的旧 owner 还小，同样只可能是计数器倒退，代码（`ClassifyStale`）一并归入 `fence_regressed` |
+| `req > fence` | ADVANCE | `fence = req`，此后旧 epoch 的请求一律判 STALE |
+| `req < fence` | STALE | 拒绝，不投递、不终结。返回前读一次 R（核心 Redis 里的 owner_epoch），用来分类：`R ≤ req` 记为 `fence_regressed`（计数器倒退，critical，见 §8 #14）；否则记为 `zombie`。原稿写的是 `R == req`；`R < req` 表示核心 Redis 的值比一个仍在请求的旧 owner 还小，同样只可能是计数器倒退，代码（`ClassifyStale`）一并归入 `fence_regressed` |
 
-**R 的读取**：R 是核心 Redis 里 `player:{id}:owner_epoch` 的当前值，解析用 `go/shared/ownerepoch`。
-- 只在快照读到的 `req > fence` 时，才在**事务外**读一次 R。
-- epoch 只增不减，所以「先读 R、后在锁内写」做上界判定没有竞态：锁内看到的 fence 只会更大，而 R 在读之后只会更大。
-- R 读失败，返回 `kPlayerInboxStoreUnavailable`，不改任何状态。
-- 判定和写入在**同一个事务、持有流行行锁的期间**完成，不依赖 RowsAffected。
+**为什么没有 EPOCH_AHEAD 了**：`req` 太大只会来自缺陷或伪造。
+- 原来靠「`req > R` 就拒绝并告警」挡住它，R 是核心 Redis 的当前值。现在 Fetch、Ack 开事务之前先向目录核完整的入场原件，没登记过的 epoch 在那里就被拒了，走不到 `DecideFence`。登记是 TiDB 里的原件，比 Redis 的当前值更硬。
+- 那时回 `kPlayerInboxStaleOwner`、围栏结局留空，收件箱记 INFO `role not verified`（带 `player`、`epoch`、`scene_node_id`），scene 退避重试。
+- 枚举值、tip 码和 scene 侧的处理都留着：上线契约里的取值不回收。
+
+判定和写入在**同一个事务、持有流行行锁的期间**完成，不依赖 RowsAffected。R 只在判了 STALE 之后读，读失败记 `unclassified`，不改变 STALE 本身。
 
 **Fetch**（RC）：
-0. **快路径（不加锁）**：普通读流行。
-   - 流行不存在：返回 NO_STREAM。这是绝大多数玩家的路径，结束。
-   - `open_count == 0`，且没有 CursorAhead（见第 2 步）：按快照计算围栏结局，直接返回空，**不写任何东西**。
-   - 不写围栏是安全的。围栏保护的是「投递」和「确认」，而这两者都走下面的加锁路径。僵尸 scene 即使拿到条目，它的存盘也会被 Redis 的 Lua CAS 拒绝（`redis_client.h:42`；2026-10-20 注：行号已漂移，以常量 `kSaveIfGuardLuaScript` 为准），效果不会落盘，也就无法确认。
-1. 否则开事务，对流行执行 `FOR UPDATE`，调 `DecideFence`。结局是 STALE、EPOCH_REQUIRED 或 EPOCH_AHEAD 时，回滚并返回。
-2. **CursorAhead**：如果 `consumer_decided_through ≥ next_seq`，说明全局库被恢复过。处理是：
+0. **核入场原件**（事务外）：向目录核这名玩家、这个 owner_epoch 的完整登记。核不过就返回，什么都不写。
+1. 开事务，锁本库的角色护栏行，核归属修订与请求一致；再核这名玩家还没终结的条目都属于当前主人。
+2. 对流行执行 `FOR UPDATE`。流行不存在就返回 NO_STREAM，绝大多数玩家到这里结束。存在就调 `DecideFence`，结局是 STALE 时不写任何东西，返回。
+3. **CursorAhead**（收件箱库比存档旧）：如果 `consumer_decided_through ≥ next_seq`，说明收件箱库被恢复过。处理是：
    - 记 `player_inbox_cursor_ahead_total` 并告警；
    - 在同一个事务里执行 `next_seq = max(next_seq, consumer_decided_through+1)`，只升不降；
    - 然后照常投递。
    - 有了这一步，即使时钟偏慢，此后的新 seq 也一定在消费方水位之上。恢复回来、水位以下的旧行，由 IB-9 的回放核对处理。
-3. 普通读出 PENDING 行：主键范围扫描，按 seq 升序，`LIMIT max+1`。
-4. 对每一条返回的行，用主键做条件更新：`delivery_count+1`、`last_delivered_epoch`、`last_delivered_ms`，条件是 `state=PENDING`。
-5. 如果结局是 FIRST 或 ADVANCE，写回 `fence_epoch`。
-6. 提交。
+4. **CursorBehind**（存档比收件箱旧，2026-12-24）：结局是 FIRST 或 ADVANCE、且 `next_seq > consumer_decided_through + 1` 时，读水位之上由消费方确认终结的条目号，最多 32 个。有就说明存档丢了已确认的结局：记 `player_inbox_cursor_behind_total`，打带 `player_id` 与条目号的 ERROR。只报警，不重放，照常投递。理由与不误报的论证见 §9.3。
+5. 普通读出 PENDING 行：钉住索引 1，按 seq 升序，`LIMIT max+1`（§4.2「量级假设」）。
+6. 对每一条返回的行，用主键做条件更新：`delivery_count+1`、`last_delivered_epoch`、`last_delivered_ms`，条件是 `state=PENDING`。
+7. 结局是 FIRST 或 ADVANCE 时写回 `fence_epoch`；第 3 步抬过 `next_seq` 的一并写回。
+8. 提交。
 
-**Ack**（RC）：锁流行，调 `DecideFence`（同样的 R 规则），然后按 seq 升序逐条处理（下表），更新时用主键条件写。最后写回 `open_count`，需要时写回 `fence_epoch`，提交。
+**为什么没有「不加锁的快路径」了**：原设计让没有流的玩家只做一次普通读。现在归属必须在同一个事务里、持着护栏行锁判定（文首 2026-10-21 一节），空流、空箱也不例外；否则归属正在变更时，旧 owner 也能拿到「没有条目」的答复。代价是每次落地一个小事务，锁的都是这名玩家自己的行，玩家之间不互相等。
+
+**Ack**（RC）：同样先核入场原件、锁角色护栏，再锁流行，调 `DecideFence`，然后按 seq 升序逐条处理（下表），更新时用主键条件写。最后写回 `open_count`，需要时写回 `fence_epoch`，提交。
 
 | 行的现状 | 报告 | 结果 |
 |---|---|---|
@@ -1235,12 +1247,12 @@ func (s *Store) Enqueue(ctx context.Context, p EnqueueParams, inTx func(*sql.Tx,
   - 目标 scene 还没拉过：围栏仍是旧 epoch，判 MATCH，照常接受。
   - 目标 scene 已经拉过：判 STALE。目标加载的存档里已经带着账本，它会自己补确认。
 - **源 scene 已经应用、但没落盘就失去归属**：新 epoch 铸造、目标节点用它认领（`LoadAndClaim` 抬写权行代次）之后，旧 scene 的存盘会被 TiDB 写权行拒绝（`STALE_OWNER` / `NOT_HOLDER`，见 [player-save-direct-commit.md](player-save-direct-commit.md)）。玩家存档已不在 Redis，不再有 Redis Lua CAS 这一层。它的效果随实体一起消失，由新 owner 重做一次，所以只生效一次。
-- **目标 scene**：落地钩子判定为新落地、并且通过前置闸之后才开始拉。它带的 epoch 更大，会把围栏推上去（不超过 R）。
+- **目标 scene**：落地钩子判定为新落地、并且通过前置闸之后才开始拉。它带的 epoch 更大，会把围栏推上去；头一次拉取时顺带核对存档有没有回退过（§9.3）。
 
 保证的边界是 TiDB 提交，与资产通道相同：收件箱「已落盘」读的是 `PlayerLastPersistedSnapshotComp`，这份快照只在 go/db `Save` 回 COMMITTED / EQUAL（`player_store` 的 TiDB 事务已提交）之后才换上，所以账本结局进了这份快照就是已提交。2026-10-31 起玩家存档只存 TiDB，没有「Redis 落盘、MySQL 回写」两段，原先的 Redis 丢数据回退风险（评审 M7）不再成立。
 
 **残余风险：整库按时间点恢复（PITR）到更早时刻**（评审 M7 的现行形态）：
-- **机制**：Ack 之后若把存档库回档到更早的时刻，账本与效果一起回退，而服务端行已是终态、不会再投（§8 #15），玩家少拿一笔。对账只能发现水位以内、环覆盖范围以内的这类丢失（§9.3）。
+- **机制**：Ack 之后若把存档库回档到更早的时刻，账本与效果一起回退，而服务端行已是终态、不会再投（§8 #15），玩家少拿一笔。怎么发现（§9.3）：他下次落地头一次拉取时当场报 `CursorBehind`；一直不上线的，回档之后用一条 SQL 按时刻圈出来。
 - **处置口径**：与资产通道同级，按 [mysql-backup-pitr-runbook.md](../ops/mysql-backup-pitr-runbook.md) §4.1a「只回档存档库」一段处理：回档点之后已提交的收件箱、公会、交易的资产结果，在发起方已终局而存档里没有了，这批玩家要核账；能全库一起回档（§4.0）就不要只回存档库。
 - **强制终结的取证**：`GetPlayerInboxLedger` 读的是已提交的玩家存档账本；终结之后若存档回档，账本回退而回退前 scene 已拿到这一行，就可能出现执行了却记为 VOIDED，Ack 会报 CONFLICT 告警（IB-4 不翻转）。同样走上面的核账。
 - **证据消息**：proto 里仍有 `PlayerAssetSQLCommit`（只带 `player_id`、`owner_epoch`、`save_seq` 与资产账本，不含 `inbox_ledger`），scene 判 durable 不再依赖它。收件箱不需要为此扩展证据：账本本来就在同一份已提交的存档里。
@@ -1299,7 +1311,7 @@ v1 不接版本摘要（D4 已拍板）。只有当落地拉取的负载超出�
 | 12 | 收件箱库或服务不可用 | GM 收到同步失败；scene 的 Fetch 和 Ack 退避；玩法不受影响（IB-7） | 只是延迟 |
 | 13 | 滚动升级的版本错位 | 收件箱旧版本：Fetch 返回 UNIMPLEMENTED，scene 长退避。scene 旧版本：`consumer_enabled` 默认关。新类型先于 scene 支持被启用：scene 遇到未知类型停在队头并告警，不记 REJECTED；运维给它挂 VOID 即可解开（kNew+VOID 不查执行器，§7.6）。部署顺序见 §11.7 | 只是延迟，不产生错误终态 |
 | 14 | Redis 里的 owner_epoch 倒退（备份恢复、AOF 或主从丢尾、键被删；`db-write-fencing-mysql.md` §9.1 场景表） | 新 owner 的 epoch 小于收件箱围栏，判 STALE，分类为 `fence_regressed`（critical）。按 §9.1 定真源、踢下线、`epoch-raise`，收件箱的 `max_fence_epoch` 在取最大值的来源里（C4）。不归零 | 可恢复，不被僵尸重新毒化 |
-| 15 | 已确认之后 Redis 玩家数据丢失（AOF 丢最后 1 秒） | 账本和效果一起回退，服务端行已是终态，不会再投。**每小时对账作业**按环内空洞判定发现并告警（§9.3），人工补发。确认依据仍是 Redis 落盘，见 §7.10 的残余风险 | **水位以内、环覆盖范围以内的丢失可发现**（含之后的条目把水位推过去、掩盖了丢失的情形）；早于满环头的仍无从核对。需要人工处理 |
+| 15 | 已确认之后玩家存档回到更早的时刻（存档库按时间点恢复；2026-12-24 改写，原文是「Redis 玩家数据丢失、每小时对账发现」，存档 2026-10-31 起只在 TiDB） | 账本和效果一起回退，服务端行已是终态，不会再投。玩家换归属后头一次拉取时**当场核对**，丢了就报 `PlayerInboxCursorBehind`（critical，§9.3），人工补发 | **上线的玩家一个不漏**：账本水位之上只要有他确认过的条目就报。还没上线的，用 §9.3 的 SQL 主动圈出来。需要人工处理 |
 | 16 | 玩家回档 | 同上，账本随数据回退。回档预检对比快照账本的 `decided_through` 和收件箱里已终结的 APPLIED 行，列出差异；需要显式接受并写明原因，事后人工补发（D7）。【事实】单人回档的栅栏未接线，目前一律返回 NotImplemented（`rollback_logic.go:60-70`），所以预检与回档接线同批实现 | 不会悄悄发生 |
 | 17 | 合服 | 收件箱按全局唯一的 player_id 存，不需要重映射。新字段必须在各 zone 都完成迁移（合服按列名拷贝，`tools/merge_zone/player_rows.go:352`）；`tools/merge_zone/audit_resources.go:338` 加一条只读审计 | 不受影响 |
 | 18 | 收件箱库按备份恢复 | 恢复之后的新 seq 带时间下界，一定大于恢复前已分配的号。消费方水位领先 `next_seq` 时，由 CursorAhead 告警并抬号。恢复回来、已被消费方处理过的旧行，按 IB-9 核对后回放或以 UNKNOWN 收尾；核对不一致就 MISMATCH 停用，经账本证明后用 VoidItem 强制模式解卡（§7.9）。恢复窗口内丢失的条目，对照运维侧工单记录和 scene 的 `[PlayerInbox] applied` 日志人工核对后重下；不能按原 request_id 直接重放 | 不跳号、不重复；丢失项需人工处理 |
@@ -1307,7 +1319,7 @@ v1 不接版本摘要（D4 已拍板）。只有当落地拉取的负载超出�
 | 20 | GM 作废与消费方执行同时发生 | 已投递的行只挂作废指令，以消费方的裁决为准 | 状态与效果一致 |
 | 21 | scene 或 go/db 降到不认识新字段的版本 | scene 旧版本按组件重建存档（`player_database_loader.cpp:140-163`），会丢掉新字段；go/db 旧版本按主键只更新已知列，账本列会停在旧值（违反 IB-3）。再升级回来，已应用、未确认的 `ATTACH_DEBT` 会被重复执行。**回滚下限** = 认识新字段的版本（§11.7）。低于下限的降级按 runbook 先关入箱和消费，对已投递、未确认的行挂 `VOID(QUARANTINED)`，升级回来之后逐条按存档核对 | 有回滚下限，破坏性降级有前置步骤 |
 | 22 | player_id 输错或玩家不存在 | 入箱前查归属区映射，返回 `kPlayerInboxPlayerNotFound` | 不留永远 PENDING 的行 |
-| 23 | 内网伪造 Fetch / Ack | 超大 epoch 判 EPOCH_AHEAD，不改状态；request_id 不一致判 MISMATCH；伪造的「已执行」由每小时对账发现（§1.6） | 不会锁死；残余风险可发现 |
+| 23 | 内网伪造 Fetch / Ack | 没有 scene 签名直接拒绝；没登记过的 epoch 在核入场原件时被拒，不改状态；request_id 不一致判 MISMATCH；拿到密钥的伪造「已执行」，玩家下次落地时水位还没越过它就会报 `CursorBehind`，越过了要跑 `ReconcilePlayer`（§1.6） | 不会锁死；残余风险部分可自动发现 |
 | 24 | 消费端关、入箱开（例行发布把开关写回 false、检出旧 commit 重跑 zone-up、先开了入箱，或有人只开了入箱） | 两个开关都只认 git 跟踪的 yaml；部署脚本写前门禁拒绝「消费关而白名单非空」：比当前检出的两份 yaml，非 DryRun 时再读另一侧线上的 ConfigMap，除非显式 `-AllowPlayerInboxConsumerOff`（§3.3）。漏网（ConfigMap 与进程不一致、绕过脚本、用旧脚本部署）时 scene 导出 `scene_player_inbox_consumer_enabled = 0`、`ScenePlayerInboxConsumerDisabled` 按 zone 亮起（2026-11-27 起，此前只有每 5 分钟一行的 WARN `metric=inbox_consumer_disabled`），收件箱侧「入箱在涨、锁路径 Fetch 不涨」也会亮（§9.4），后者会被别的 zone 的投递盖住 | 发布前被拦下；漏网可发现，逐 zone 看 scene 指标 |
 | 25 | scene 回放核对判 MISMATCH（环里同 seq 是另一个 request_id） | 该域停用，什么都不确认；每次落地都会再次停用。运维 `ReconcilePlayer` 确认后用 VoidItem 强制模式终结这一行（§7.9） | 经账本证明后可解卡 |
 
@@ -1324,17 +1336,17 @@ v1 不接版本摘要（D4 已拍板）。只有当落地拉取的负载超出�
 - **容量**：条目行随两类入箱永久增长。
   - GM 处置：每条处置一行。
   - 战斗结算：每局全球对局给每名成员一行，这是增长的大头。
-  - Fetch、挂起护栏都走 `(shard, player_id, state)` 索引，行数增长不影响它们的正确性。单玩家对账 `ReconcilePlayer` 按 (domain, seq) 主键键集翻页读完这名玩家的全部行（每页 1000 行，`store_maintenance.go` 的 `forEachPlayerItemsPage`），结果完整；耗时随行数线性增长，读不完回错误，不回部分结果（2026-11-12 起；原先一次最多读 5000 行，老玩家超过这个数时只做部分核对）。
+  - Fetch、挂起护栏都走 `(shard, player_id, state, domain, seq)` 索引，只读还没终结的条目，历史多长都不多读一行（§4.2「量级假设」）。单玩家对账 `ReconcilePlayer` 按 (domain, seq) 主键键集翻页读完这名玩家的全部行（每页 1000 行，`store_maintenance.go` 的 `forEachPlayerItemsPage`），结果完整；耗时随行数线性增长，读不完回错误，不回部分结果（2026-11-12 起；原先一次最多读 5000 行，老玩家超过这个数时只做部分核对）。
 - 将来要归档，必须保留同一唯一键、原摘要和原 owner 墓碑，不能恢复有限 TTL 的去重（§1 第 48 行）。
 - **终态行过了保留期只把载荷置空**（2026-12-09，[容量审计](player-data-capacity-and-slimming-audit.md)「收件箱终态载荷」）：
   - **为什么**：战斗结算每局给每名成员一行、载荷 1.5~16 KiB，终态之后载荷只剩客诉与排查用，却永久占盘，是本库增长的大头。
   - **做什么**：终态（APPLIED / REJECTED / VOIDED）且 `updated_ms` 早于 `now − TerminalPayloadRetentionDays`（默认 14 天，0 = 不置空）
     的行，`payload` 置成空串。行、唯一键、seq、`content_sha256`、终态、原归属、`updated_ms` 都不动，仍是永久收据。
-  - **为什么安全**：终态行不会再被投递，也不会改回 PENDING（运维写入只动 PENDING，对账只读、只读收据列）；赠礼退款在终结那一笔
+  - **为什么安全**：终态行不会再被投递，也不会改回 PENDING（运维写入只动 PENDING）；赠礼退款在终结那一笔
     事务里就读完了载荷。重投判重本来就只核摘要（`resultForExisting`）；Battle 收据查询原来对活角色还比载荷原文，现在与
     已删除角色同一口径只核摘要（摘要覆盖类型、签发时刻与载荷，SHA-256 抗碰撞，比原文等价）。运维视图看到的载荷是空的，
     更早的掉落明细查 `transaction_log`（保留 180 天）。
-  - **怎么跑（可水平扩展）**：按分片分给每个 stable 副本，与对账共用同一份 HRW 归属（`Loops.Ownership`），每 10 分钟一轮，
+  - **怎么跑（可水平扩展）**：按分片分给每个 stable 副本（`Loops.Ownership`，见下一条「分片归属」），每 10 分钟一轮，
     写归 RELAY 排空入口。每片在内存里记一个游标（之下的终态行都已置空），从游标起按 `updated_ms` 一天一窗
     `UPDATE … SET payload = '' WHERE shard = ? AND state IN (终态) AND updated_ms ∈ [窗) AND payload <> '' LIMIT 500`
     清到截止点：一窗改满一批就原窗重来，没改满才前移游标。单条语句只碰一天的终结量，与历史总长无关；幂等，
@@ -1342,93 +1354,132 @@ v1 不接版本摘要（D4 已拍板）。只有当落地拉取的负载超出�
   - **重启之后**：游标为 0 时从这片最早的终态行起（每个终态一条 `ORDER BY updated_ms LIMIT 1`，只读索引头），
     已置空的行重走一遍只读不改、不漏行；每片每轮至多 100 窗，一年的历史几轮追上。
   - **结局未知**：离轮次截止不足 30 秒不发新语句（不会被轮次超时截断）；写失败打 HOLD（与邮件过期清理同口径），
-    写者冻结是确定没写，不打。置空量计在 `db_retention_deleted{db="mmorpg_player_inbox", table="player_inbox_item"}`（单位 payloads）。
-- **删角之后也不删收据**（2026-12-05）：删角收尾 `RolePurge` 原来连条目行一起删，生产方在墓碑之后重投就分不清「收过」与「没收过」。现在只删流行，条目行去标识后保留：清空载荷、操作者、备注与原账号，留唯一键、seq、摘要与终态；`updated_ms` 不改，对账不会把旧行重新读进窗口。依据与 match 的 `match_rating_applied`、guild 的 `guild_jianghu_grudge_applied` 相同：按请求记「只入账一次」的收据不随删角删除（[account-deletion.md](account-deletion.md) §6.2）。走到收尾时赠礼域与 Battle 结算域之外的条目都已终结（删角准备阶段被它们挡住）；这两个域还在 PENDING 的由收尾先作废（`finalized_by = ROLE_REMOVAL`），赠礼到账记退款，再去标识（§6.2「好友赠礼退款发件表」「已完赛、只等结算的 Battle 条目不挡删角」，2026-12-07）。运维视图里这些行的载荷为空。
+    写者冻结是确定没写，不打；定起点的读失败没有写，也不打（2026-12-25 改正：原来读失败也打，HOLD 到进程退出都不清零，
+    一次读抖动就让这个副本之后给不出排空证明）。置空量计在 `db_retention_deleted{db="mmorpg_player_inbox", table="player_inbox_item"}`（单位 payloads）。
+  - **分片归属**（2026-11-06，[消除单节点总纲](no-single-node-horizontal-scaling-20261001.md) §9；2026-12-24 从 §9.3 移到这里，用它的只剩载荷置空）：
+    - 64 个分片用最高随机权重哈希（HRW）分给 stable 副本，成员表来自 etcd 里本服务的注册；canary 副本不负责任何分片（[发布轨道](release-track-gray-canary.md) §2.5）。`internal/shardowner.Owner` 把片号转成十进制键，委托 `shared/workshard.Owner`，与 match、trade 共用一份打分：`SHA-256(成员 + NUL 字节 + 键)` 的前 8 字节按大端序取 `uint64`，最高者负责，同分取字典序较小的成员。
+    - 不用取模：增减一个副本，取模会让几乎所有分片换主，HRW 只动该动的那几片。
+    - 成员表第一次全量读完之前、或本进程还没注册时，本副本这一轮什么都不做；之后 watch 断开重连期间沿用上一次的成员表。
+    - 归属只是分工，不承担正确性：成员表短暂不一致时，两个副本清同一片只是各改各的行，没人清的一片下一轮补上。
+    - `player_inbox_payload_clear_owned_shards` 是每个副本负责的分片数，加起来应为 64。持续 30 分钟不到 64 就告警（`PlayerInboxPayloadClearShardsUnowned`）：没人负责的那几片不会报错，只会让库一直涨。
+- **删角之后也不删收据**（2026-12-05）：删角收尾 `RolePurge` 原来连条目行一起删，生产方在墓碑之后重投就分不清「收过」与「没收过」。现在只删流行，条目行去标识后保留：清空载荷、操作者、备注与原账号，留唯一键、seq、摘要与终态；`updated_ms` 不改，它就是终结时刻：载荷置空的游标、整库回档之后圈人（§9.3）都按它取行。依据与 match 的 `match_rating_applied`、guild 的 `guild_jianghu_grudge_applied` 相同：按请求记「只入账一次」的收据不随删角删除（[account-deletion.md](account-deletion.md) §6.2）。走到收尾时赠礼域与 Battle 结算域之外的条目都已终结（删角准备阶段被它们挡住）；这两个域还在 PENDING 的由收尾先作废（`finalized_by = ROLE_REMOVAL`），赠礼到账记退款，再去标识（§6.2「好友赠礼退款发件表」「已完赛、只等结算的 Battle 条目不挡删角」，2026-12-07）。运维视图里这些行的载荷为空。
 
 ### 9.2 过期
 
 v1 的类型都不允许过期，也没有过期列，这里不做任何处理。将来某个类型需要过期时，再追加列，处置同作废指令：从未投递的直接改 VOIDED，已投递的挂指令。
 
-### 9.3 对账
+### 9.3 存档回退的发现与单人对账
 
-**定时作业**（第 4 批；2026-11-06 起按分片分给每个 stable 副本，见下文「分片归属」；评审 M5、M6、L4、L11 与复核 R1 修订，以 `reconcile.go` / `loops.go` / `internal/shardowner` 为准）：
+> **2026-12-24 整节重写**（Claude，Opus 5.6 Max；源码已改，未生成协议、未编译、未运行）。原来是「每小时一轮的定时对账」，为什么删见本节后半。原文用 `git show 1b3848507:docs/design/player-inbox-service.md` 查。
 
-*分片归属*（2026-11-06，[消除单节点总纲](no-single-node-horizontal-scaling-20261001.md) §9）：
-- 对账的活随业务量增长（战斗结算也进对账），原来只在维护领导者上跑，同一时刻只有一个副本在干，加副本扩不了吞吐。现在每个副本只对账自己负责的分片，各有一份每轮预算，总吞吐随副本数增长；补发、扫描型 gauge 仍只在领导者上跑（没有清理循环，§9.1）。
-- 64 个分片用最高随机权重哈希（HRW）分给 stable 副本。`internal/shardowner.Owner` 把片号转为十进制键，委托 `shared/workshard.Owner`；与 match、trade 共用打分实现：`SHA-256(成员 + NUL 字节 + 键)` 的前 8 字节按大端序取 `uint64`，分数最高者负责，同分取字典序较小的成员。成员表来自 etcd 里本服务的注册（`PlayerInboxNodeService.rpc/` 前缀，按 node_uuid 区分进程），只算 stable 轨道；canary 副本不负责任何分片（[发布轨道](release-track-gray-canary.md) §2.5）。
-- 2026-11-06 将 FNV-1a 打分替换为上述摘要，修复短数字分片键扩散不足导致的归属集中。算法切换本身会重新分配分片；项目尚未上线，归属不写入持久数据，本次无需数据迁移。固定新算法后，增成员只把部分分片交给新成员，减成员只重分配原属该成员的分片。固定样本的分散回归不代表任意成员集合、任意键都能均匀分配。
-- 成员表完成第一次全量读之前、或本进程还没注册时，本副本整轮不读。之后 watch 断开重连期间沿用上一次的成员表。
-- 归属只是分工，不承担正确性：对账只读，成员表短暂不一致时两个副本可能同时读同一片，或一片这一轮没人读，下一轮补上。
-- 不一致行数 gauge 由各副本按自己负责的分片上报，一片改归别的副本时本副本清掉它的读数；告警取 `max() > 0`。`player_inbox_reconcile_owned_shards` 是每个副本负责的分片数，全部副本加起来应为 64。
+**要发现什么**：玩家确认过的条目，服务端已经终结，不会再投。如果他的存档后来回到更早的时刻，效果没了，条目也不会再来，他就少拿一笔。这种事只能靠人补，前提是有人知道。
 
-*节拍与配置*：
-- 每 `ReconcileIntervalMinutes`（默认 60，0 = 不跑）一轮，只看最近 `ReconcileWindowHours`（默认 24）小时内由消费方终结的行。
-- `config.Validate` 在对账开启时要求 `窗口 × 60 ≥ 2 × 间隔`，否则拒启：窗口不足两轮，一轮失败或易主就会有行一次都没核对就滑出窗口。`inbox.NewLoops` 同样兜底。
-- 进程启动后第一轮在 1–5 分钟内随机起跑（`reconcileFirstDelay = 1 分钟 + [0, 4 分钟) 抖动`，不超过一个间隔），不再等满一个间隔。
+**做法：玩家换归属后头一次拉取时，当场核对**（`checksCursorBehind`、`ackedSeqsAbove`）。
+- 请求里本来就带着他加载的存档水位 `consumer_decided_through`。收件箱在同一个事务里看一眼：水位之上，有没有由消费方确认终结的条目。有，就是存档回退过。
+- 命中时：`player_inbox_cursor_behind_total` 加 1，告警 `PlayerInboxCursorBehind`（critical），并打一行 ERROR `CursorBehind`，带 `player`、`domain`、水位、`owner_epoch`、`scene_node_id` 和最多 32 个条目号。条目照常投递，不拦玩家进游戏。
+- 和 `CursorAhead` 正好相反：那边是收件箱库比存档旧，这边是存档比收件箱旧。两边都在拉取时发现，不另起作业。
 
-*一轮怎么扫*：
-- **起始分片步长轮转**：墙钟落在第 `k = nowMs / intervalMs` 个间隔，起点是本副本负责的 n 片里下标为 `k × 4 % n` 的那一片（负责全部 64 片时就是 `k × 4 % 64`），不依赖内存状态。步长 4 = 每轮玩家上限 2000 ÷ 单片行上限 500：一片至多收 500 名新玩家，所以起点之后的前 4 片每轮必定读完；相邻轮次首尾相接，**连续 ⌈n / 4⌉ ≤ 16 轮必然把本副本负责的分片各读完一遍**，不论截断多严重。
-- 从起点在本副本负责的分片里环形扫描，逐片按键集翻页读（`ORDER BY updated_ms DESC, player_id DESC, domain DESC, seq DESC`，每页 100 行），最新的行先核对。
-- **上限**：单片一轮最多 500 行，读满后再探一行，确有剩余才算这一片截断，然后继续下一片；新出现的玩家数到 2000 名时整轮停在当前分片。
-- **截断留痕**：触到任一上限，`player_inbox_reconcile_truncated_total` 每轮加 1，并打一行 ERROR，写明起始分片、已扫几片、哪些分片读满、停在哪片、还剩几片。窗口不足 16 个间隔且本轮截断时，另打一条 ERROR（这种配置没有覆盖保证）。被单片上限截掉的是一片里最老的行，只要这一片持续有更新的行顶着，它们就一直核对不到。
-- **读账本**：按玩家经 data_service 的 `GetPlayerInboxLedger` 读已落盘账本，有界并发 8 路（`reconcileLedgerReadConcurrency`），每次带 `LedgerReadTimeout`。单次读 panic 只丢那一名玩家，结果按下标放回，判定和日志的顺序确定。
+**为什么不会误报**：下面四件事合起来，水位之上就不该有他确认过的条目。
+1. 只在围栏判 FIRST / ADVANCE 时核对，这时的水位就是刚加载的存档里的水位。
+2. scene 只在结局落盘之后才确认（IB-3），所以确认过的条目一定在某一份已落盘的水位之内。
+3. 新归属加载的是旧归属最后一次提交成功的存档；旧归属之后再存盘，会被写权行拒绝（§7.10）。
+4. 新建的实体先拉取、后确认：确认队列是空的，头一个请求一定是 Fetch。实体没换、只有 epoch 变了的，账本还在内存里，只比落盘的新、不会旧。
 
-*判定：环内空洞谓词* `finalizedLedgerGap`（`decide.go`；定时对账与 `ReconcilePlayer` 共用，评审 M6）。原来只比水位：seq=a 已 APPLIED，随后 Redis 丢尾、水位回到 a−1，之后 b(>a) 一执行水位就越过 a，丢失被掩盖。现在按顺序判：
+运维作废的条目不算（`finalized_by = ADMIN`）：那不是消费方的结局。
+
+**代价**：水位追平 `next_seq` 时一行都不读，这是绝大多数情况。没追平时，读水位之上的一段主键：那里平时只有还没执行的条目（不超过该域的未决上限）和运维作废的条目，与玩家的历史长度无关。它跟着拉取走，收件箱加副本就一起扩了，没有单独要扩的东西。
+
+**两个容易忽略的点**：
+- 事务重试时**不清空**已经查到的条目号。提交结果未知时，重试会判 MATCH、不再核对，清空就漏报了。终结不会反悔，查到一次就作数。
+- 同一名玩家可能报不止一次：水位没越过那些条目之前，他每换一次归属都会再报。新条目的号一定更大，处理完下一条新条目，水位就越过去了。
+
+**整库回档之后，主动把人圈出来**：没上线的玩家要等下次落地才报。回档是人做的，回到哪个时刻是知道的，所以直接用一条 SQL 圈，不用等。逐片（0..63）执行，走索引 0：
+
+```sql
+SELECT player_id, domain, COUNT(*) FROM player_inbox_item
+ WHERE shard = ? AND state IN (2, 3, 4, 5) AND finalized_by = 1 AND updated_ms >= ?
+ GROUP BY player_id, domain;
+```
+
+`state` 是四个终态，`finalized_by = 1` 是消费方确认，`updated_ms` 填回档到的时刻往前几分钟（盖住各机器的时钟差）。这份名单只会多、不会少：确认总在落盘之后，回档时刻之前落盘、之后才确认的也会圈进来。名单上的人逐个跑 `ReconcilePlayer` 得到准确的结果。
+
+**发现之后怎么补**：人工补发，不自动重投。
+- 终结不翻转（IB-4）：重投等于让服务端推翻自己的收据。
+- 要不要补、补多少，取决于这次回档怎么回的：别的库是不是一起回了，运维是不是已经统一补偿过。机器看不到这些（D7）。
+- 单人回档（§8 #16）做出来之后，被回档的玩家下次上线也会报一次。这是对的：预检列出、运维接受的就是这些条目。
+
+#### 单人对账 `ReconcilePlayer`
+
+运维手工入口：读一名玩家已落盘的账本（data_service 的 `GetPlayerInboxLedger`），和他的全部条目逐条比，报告两类差异：
+- `FINAL_NOT_IN_LEDGER`：收件箱已由消费方终结，账本里却没有它的结局。三种形态都报这一个值，收件箱 ERROR 日志 `Reconcile mismatch` 的 `gap=` 区分。
+- `PENDING_BUT_DECIDED`：收件箱还是 PENDING，账本却已经处理过：确认丢了而且玩家一直离线，或 scene 判了 MISMATCH（§7.9 强制模式的入口）。
+
+判定是「环内空洞谓词」`finalizedLedgerGap`（`decide.go`，评审 M6），不能只比水位：某一条丢了之后，水位可能又被后面的条目推过去。按顺序判：
 1. 非终态的行，以及不是由消费方终结的行（管理员作废、强制终结的行都属此类）：不比。强制终结的行按构造恰好是「环里同 seq 是另一条」的形状，不能报成不一致。
 2. `seq > decided_through`：`beyond_watermark`。四种终态都比，含 SETTLED_UNKNOWN。
 3. SETTLED_UNKNOWN：到此为止，不再往下比。
 4. 环满 32 条且 seq 早于环头：已挤出环，无从核对，不报。
 5. 其余必须在环里按 seq 找到同一条：查不到报 `missing_in_ring`；查到但 request_id、msg_type 或结局不同报 `ring_mismatch`。结局比对 VOIDED 对 SKIPPED，REJECTED 另比原因码。
 - 环不满 32 条说明从没裁剪过，所以「首次处置就丢」也能抓到。
-- Go 常量 `ledgerRecentCapacity = 32` 必须与 C++ `kRecentCapacity` 同值，测试 `TestLedgerRecentCapacityMatchesConsumer` 从 `player_inbox_rules.h` 抽数比对；Java 版落码时同样对齐。
+- Go 常量 `ledgerRecentCapacity = 32` 必须与 C++ `kRecentCapacity` 同值，测试 `TestLedgerRecentCapacityMatchesConsumer` 从 `player_inbox_rules.h` 抽数比对；Java 是 `InboxLedgerRules.RECENT_CAPACITY`。
 
-*结果与读数*：
-- 每处不一致写一行带 player_id 的 ERROR（player_id 只进日志），带 `gap=` 与 `ring_len=`。
-- 读不到存档计 `reconcile_ledger_read_total{result="absent"}`，结论未知，不告警；读失败计 `error`。
-- **账本不合法**（与 scene `ValidateLedger` 同口径，含环超过 32 条；另加 request_id 非 0，scene 不查这一项）计 `result="invalid"` 并打 ERROR，**不判「无差异」**，结论按未知处理。只有 request_id 为 0 这一项不合法时，scene 不判账本损坏、不打 `inbox_ledger_invalid`，同 seq 的行再投递时表现为 `inbox_replay_mismatch`。
-- 当前不一致数是 gauge `player_inbox_reconcile_inconsistent_rows`（评审 L11，取代原来会重复累加的 `reconcile_mismatch_total`）：本任期 64 片各自最近一次读数之和。读完的分片用本轮值覆盖，只核对了一部分的分片取较大值，没读到的分片沿用旧值；卸任时归零，易主后从 0 重建，最多 16 轮。
-- 它是读数不是事件数：处置之后要等那一行滑出窗口、所在分片再被读完一次，读数才会下降，critical 告警约持续 24h + 2h。豁免表没做，需要时在 Alertmanager 静默。
-- 每轮结果计 `player_inbox_reconcile_rounds_total{result=ok|error|timeout}`；领导权丢失或关停造成的取消不计。
+读不到存档时回 `ledger_found = false`，结论是未知，不比对。账本结构不合法（与 scene `ValidateLedger` 同口径，含环超过 32 条；另加 request_id 非 0，scene 不查这一项）时回 `kPlayerInboxStoreUnavailable` 并打 ERROR：那份账本当不了证据，回一个空的差异列表会被读成「没有差异」。没有在回包里加 `ledger_invalid` 字段（交接 §6.4 小取舍第 6 条）；这个故障码带「可重试」的暗示，但重试不会好。
 
-**手工入口** `ReconcilePlayer`：按单个玩家比对，用同一个谓词，报告两类差异：
-- `FINAL_NOT_IN_LEDGER`：收件箱已由消费方终结，已落盘账本里却没有它的结局，可能是回档或 Redis 丢了数据。三种形态（越过水位、环内缺失、环里同 seq 是另一条）都报这一个值，服务端日志的 `gap=` 区分。
-- `PENDING_BUT_DECIDED`：收件箱还是 PENDING，但账本已经处理过：确认丢了而且玩家一直离线，或 scene 判了 MISMATCH（§7.9 强制模式的入口）。
-- 账本不合法时回 `kPlayerInboxStoreUnavailable` 并打 ERROR，没有在回包里加 `ledger_invalid` 字段（加字段是 proto 变更，交接 §6.4 小取舍第 6 条）。这个故障码带「可重试」的暗示，但重试不会好。
+#### 为什么删掉每小时的定时对账
+
+原来的做法：每片读最近 24 小时由消费方终结的行，逐名玩家经 data_service 读账本比对，按分片分给各副本。战斗结算进了收件箱之后，它就不成立了：
+- **看不过来，加机器也没用**。为了不拖垮库，单片每轮最多读 500 行，一共 64 片，全服每小时最多核对 32,000 条，这个数不随副本数变。而战斗结算是每局给每名成员一条。它只会永远处在「没核对完」，截断告警一直亮着，也就没人看了。把上限放开，等于每天把所有人的账本再读一遍，换来的还是同一个结论。
+- **越忙越贵**。取「最近终结的行」要横跨四个状态排序，索引给不出这个次序，每读一页都要把这一片 24 小时的终结行全部读出来排一遍。
+- **问错了时机**。存档只有在加载的那一刻才可能是旧的。平时一遍遍地查，查的都是没事的人。
+
+原来由它发现的事，现在各有去处：
+
+| 原来由定时对账发现 | 现在 |
+|---|---|
+| 玩家的存档回退 | 头一次拉取当场报，一个不漏。原来担心的「丢了之后又被后面的条目盖住」不会发生：核对在他处理任何新条目之前 |
+| 一直没上线的玩家 | 下次落地时报；整库回档用上面的 SQL 主动圈 |
+| 账本结构不合法 | scene 加载时就判坏：`ScenePlayerInboxLedgerInvalid`（§9.4.1） |
+| 水位已越过，环里缺了或对不上 | 只剩数据损坏和假确认（§1.6）两种来源。再投递时 scene 判 MISMATCH 停用（`ScenePlayerInboxReplayMismatch`）；不再投递的没有自动检查，怀疑哪名玩家就对他跑 `ReconcilePlayer` |
+
+**没有采纳的做法**：
+
+| 做法 | 原因 |
+|---|---|
+| 留着定时对账，只把上限调大 | 读量跟全服终结量走，见上 |
+| 由 scene 来查 | scene 只有自己加载的账本，不知道收件箱终结过什么 |
+| 每次拉取都查 | 一次归属之内账本在内存里，只升不降：头一次没丢，后面就不会丢，再查是白读 |
 
 ### 9.4 指标与告警
 
 前缀用 `player_inbox_`。label 只用有限枚举，**不用 player_id**。
 
-以 `go/player_inbox/internal/metrics/metrics.go` 为准（2026-10-17 订正）。
+以 `go/player_inbox/internal/metrics/metrics.go` 为准（2026-10-17 订正，2026-12-24 随 §9.3、§7.8 再订正）。
 
 - **计数器**（每个副本各报一份，告警一律 `sum()`）：
   - `player_inbox_enqueue_total{type,result}`
-  - `player_inbox_fetch_total{domain,fence,path}`，path 取 fast（不加锁的快照读）/ locked（锁路径，只有它投递条目）
+  - `player_inbox_fetch_total{domain,fence}`，fence 是围栏结局的小写名：first / match / advance 放行，只有它们投递条目；no_stream 是从没入过箱的玩家；stale / epoch_required 是拒绝。角色身份核不过、存储出错的拉取不计入
   - `player_inbox_ack_total{domain,result}`
   - `player_inbox_void_total{domain,reason,path}`，path 取 direct / directive / already / **force**（强制终结成功，§7.9）
   - `player_inbox_notify_total{result}`：落定 sent / offline / awaiting_placement / no_node；按退避重试 error / empty_uuid / nodes_unsynced / node_ambiguous / node_missing（§6.3）
-  - `player_inbox_cursor_ahead_total`
+  - `player_inbox_cursor_ahead_total`：收件箱库比存档旧（§7.8 第 3 步）
+  - `player_inbox_cursor_behind_total`：存档比收件箱旧（§9.3，2026-12-24）
   - `player_inbox_fence_regressed_total`
-  - `player_inbox_epoch_ahead_total`
-  - `player_inbox_reconcile_truncated_total`：对账轮次没覆盖完整个窗口（§9.3）
-  - `player_inbox_reconcile_rounds_total{result}`：ok / error / timeout
-  - `player_inbox_reconcile_ledger_read_total{result}`：found / absent / error / invalid
   - `player_inbox_gift_revoke_relay_total{result}`：好友赠礼撤回循环处理一行的结果（2026-12-21，§6.2「好友赠礼台账与撤回」）。投出的 delivered / duplicate，不用撤的 not_needed / recipient_removed，转人工的 credit_missing / credit_unknown / conflict，换签发时刻的 reissued，按退避重试的 waiting_credit / role_unverified / full / error / rejected。
   - `player_inbox_gift_item_rejected_by_scene_total{type}`：好友赠礼的退款（`cosmetic_gift_refund`）或撤回（`cosmetic_gift_revoke`）被消费方 scene 拒收的次数，Ack 终结成 REJECTED、事务提交之后才计（2026-12-22）。拒收是终局，不会重投；到账被拒收是正常业务，不计。
   - `player_inbox_gift_refund_relay_total{result}`：好友赠礼退款循环投一笔的结果。删行的 delivered / duplicate / sender_removed / conflict，换签发时刻的 reissued，按退避重试的 role_unverified / full / error / rejected（§6.2「好友赠礼退款发件表」，2026-12-07）
   - ~~`player_inbox_sweep_deleted_total`~~：已删（2026-11-12），没有清理循环（§9.1）。
-  - ~~`player_inbox_reconcile_mismatch_total`~~：已删（评审 L11），由下面的 gauge 取代。
-  - 启动时按封闭集合预置零值序列的只有 notify_total、reconcile_rounds_total、reconcile_ledger_read_total、gift_refund_relay_total、gift_revoke_relay_total 五组（最后一组 2026-12-21 加），2026-12-22 起加上 gift_item_rejected_by_scene_total，共六组；enqueue / fetch / ack / void 没有预置，引用它们的告警另带一支 `X unless X offset <窗口>`，接住「从无到 1」。
+  - ~~`player_inbox_epoch_ahead_total`~~、~~`player_inbox_fetch_scanned_rows`~~、~~`player_inbox_reconcile_*`~~（五个）：已删（2026-12-24），理由分别见 §7.8、§4.2、§9.3。
+  - 启动时按封闭集合预置零值序列的有五组：notify_total、gift_refund_relay_total、gift_revoke_relay_total、gift_item_rejected_by_scene_total、admin_unapproved_command_total（最后一组的告警在 `deploy/k8s/dual-control-alerts.yaml`）。enqueue / fetch / ack / void 没有预置，引用它们的告警另带一支 `X unless X offset <窗口>`，接住「从无到 1」。
 - **扫描型 gauge**（只由领导者产出，避免多个副本重复上报后被放大；告警和看板一律用 `max()` 聚合）：
-  - `player_inbox_reconcile_inconsistent_rows`：对账的当前不一致数，本任期各分片最近读数之和（§9.3）
   - `player_inbox_delivered_unacked`、`player_inbox_delivered_unacked_oldest_seconds`、`player_inbox_max_delivery_count`：**只算最后一次投递在最近 24 小时内的行**（评审 M4，`loops.go` 的 `deliveredStaleAfter`，代码常量不是配置键）
   - `player_inbox_delivered_unacked_stale`：最后一次投递早于 24 小时前的已投递未确认行，只进 info。典型原因是 GM 处置之后紧接着被踢下线、再没上线，`ackQueue` 随实体丢了
   - `player_inbox_open_items`
   - `player_inbox_oldest_open_age_seconds`
   - 读法（2026-12-22 改，`store_maintenance.go` 的 `scanShardGauges`）：每个分片三条语句，各自最多数 1000 行。告警口径的三项按 `updated_ms` 只读近 24 小时写过的 PENDING 行；未决数、最老未决时长、陈旧的已投递未确认数只在搁得最久的 1000 行里数，数值大时是下界。以前一条语句把一个分片的全部 PENDING 行读一遍：离线玩家的条目只涨不降，读得越来越慢，任何一片超时整轮又作废，告警读数会停在旧值上。理由与同类改动见 [horizontal-scale-logical-db.md](horizontal-scale-logical-db.md) §8.7「读量要有上界」
   - `player_inbox_notify_backlog`：`notify_due_ms` 非 0、且流行最后一次写入早于 5 分钟前的流，退避中的也计入（§6.3）
+  - 停更了怎么发现（2026-12-25）：没有领导者、或每次扫描都失败时，这些数停在 0 或旧值上，读它们的告警从此不响。领导者每扫成一次记一次时刻（`metrics.ScanGaugesReading`，公共包 `go/shared/gaugefresh`），超过期限由公共规则 `GaugeReadingStale{reading="player_inbox.scan_gauges"}` 报，见 [alert-reading-freshness.md](alert-reading-freshness.md)。`GaugeIntervalSeconds` 的上限同时从 3600 降到 600：一小时才刷新一次的数撑不起「持续几分钟就报」的规则，当选后的第一次刷新也要赶在公共规则的 15 分钟之内
 - **连接池**：client_golang 的 DBStatsCollector 导出 `go_sql_*{db_name="player_inbox"}`，不是 `mmorpg_sql_pool_*`，告警文件里单独写了一条池饱和规则。
-- **直方图**：`player_inbox_fetch_scanned_rows`，数的是锁路径实际走过的行（含被过滤掉的终态行），不是返回条数。
+- **每个副本各报一份的 gauge**：`player_inbox_payload_clear_owned_shards`，本副本负责置空载荷的分片数，全部副本加起来应为 64（§9.1「分片归属」）；关掉置空的副本没有这条序列。另有 `player_inbox_loop_last_run_unixtime{point}`（2026-12-25），本副本每个后台循环最近一次跑完一轮的时刻，停住了由 `PlayerInboxLoopStalled` 按副本、按循环报。
 - **scene 侧**（2026-11-27 起经 C++ 节点的 Prometheus 出口导出，`MMORPG_METRICS_PORT`；改法与理由见 §9.4.1）：
   - 指标（`PlayerInboxSystem::WriteMetrics`，`Initialize` 登记；每台 scene 报本节点的数，标签全是封闭名表，进程启动即以 0 导出）：
     - `scene_player_inbox_consumer_enabled`（gauge）：配置开关 `player_inbox.consumer_enabled`，1 开 0 关；
@@ -1448,30 +1499,33 @@ v1 的类型都不允许过期，也没有过期列，这里不做任何处理�
     - `metric=inbox_leave_ack result=sent|not_sent|not_durable|delivered_undecided|fetch_inflight|ack_inflight|decided_prefix_queued`（INFO，评审 M4、LC-2、LC-3）：离开时补发 Ack 的结果（§7.7）
     - 不会自愈的那几条，补打节拍由 `player_inbox_rules.h` 的 `static_assert` 钉在 10 分钟窗口（`kSceneLogAlertWindowMs`）之内：告警改读 gauge 之后，补打只为值班在告警的 10 分钟窗口里按 `player_id` 总能搜到一行。
 
-**告警**：`deploy/k8s/player-inbox-alerts.yaml`，安装步骤登记在 `deploy/k8s/README.md`。规则按五组写（收件箱服务的 correctness / stuck / reconcile / info，加上 scene 侧的 scene.player-inbox），表达式与阈值以该文件为准。
+**告警**：`deploy/k8s/player-inbox-alerts.yaml`，安装步骤登记在 `deploy/k8s/README.md`。规则按六组写（收件箱服务的 correctness / stuck / payload-clear / loop-liveness / info，加上 scene 侧的 scene.player-inbox），表达式与阈值以该文件为准。
 - **critical**：
-  - `fence_regressed`、`epoch_ahead` 速率 > 0；
+  - `fence_regressed` 速率 > 0；
   - Ack 结果出现 MISMATCH / CONFLICT / NOT_DELIVERED / SKIP_NOT_REQUESTED / UNKNOWN_SEQ；
-  - 对账出现不一致：`max(max_over_time(player_inbox_reconcile_inconsistent_rows[2h])) > 0`，`max_over_time` 跨过易主空档；
+  - 存档落后于收件箱已确认的结局（`PlayerInboxCursorBehind`，2026-12-24）：`cursor_behind_total` 增量 > 0，按运维手册 §10 处理；短时间内很多玩家一起报，多半是整库回档；
   - 出现 CursorAhead；
   - 好友赠礼退款同号冲突（`PlayerInboxGiftRefundConflict`，2026-12-07）：`gift_refund_relay_total{result="conflict"}` 增量 > 0，行已删，要人工核对两边记录。
   - 好友赠礼撤回转人工（`PlayerInboxGiftRevokeManual`，2026-12-21）：`gift_revoke_relay_total{result=~"credit_missing|credit_unknown|conflict"}` 增量 > 0，台账行已落成转人工，按运维手册 §5.5 核对。
   - 好友赠礼的退款或撤回被 scene 拒收（`PlayerInboxGiftItemRejectedByScene`，2026-12-22）：`gift_item_rejected_by_scene_total` 增量 > 0，按 type 分。退款被拒是灵石没回到送礼方，撤回被拒是外观还在受赠方身上，都不会重投，按运维手册 §5.4、§5.5 处理。
 - **warning**：
-  - **消费可能被关**（评审 H1）：6 小时内有新入箱（`enqueue_total{result="created"}`），而锁路径 Fetch（`fetch_total{path="locked"}`）一次都没有，持续 30 分钟。没写成「Fetch 增量 == 0」：fetch_total 没有预置，开关一直关着时这条序列根本不存在，`== 0` 得到空集、规则永远不触发。局限：目标玩家全部离线时也会亮；指标不分 zone，别的 zone 有投递会盖住，逐 zone 看 scene 侧的 `ScenePlayerInboxConsumerDisabled`；主防线是部署脚本的写前门禁（§3.3）。
+  - **消费可能被关**（评审 H1）：6 小时内有新入箱（`enqueue_total{result="created"}`），而放行的 Fetch（`fetch_total{fence=~"first|match|advance"}`）一次都没有，持续 30 分钟。没写成「Fetch 增量 == 0」：fetch_total 没有预置，开关一直关着时这条序列根本不存在，`== 0` 得到空集、规则永远不触发。局限：目标玩家全部离线时也会亮；指标不分 zone，别的 zone 有投递会盖住，逐 zone 看 scene 侧的 `ScenePlayerInboxConsumerDisabled`；主防线是部署脚本的写前门禁（§3.3）。
   - 已投递未确认最老超过 1 小时（`delivered_unacked_oldest_seconds`，只算近 24 小时的投递），这是真正的「卡住」信号；
   - `max_delivery_count ≥ 5`（同一口径）；
   - 提醒积压超过 5 分钟；
   - 出现 SETTLED_UNKNOWN；
-  - 对账存活：对账跑过、但最近 3 小时没有一轮 ok（3h = 3 × 默认间隔，写死在规则里，改间隔要同步改）；对账轮次 error / timeout；对账截断；对账读到不合法账本；
+  - 有分片没有副本负责置空载荷（`PlayerInboxPayloadClearShardsUnowned`，2026-12-24）：各副本负责的分片加起来不到 64，持续 30 分钟；
+  - 后台循环停住（`PlayerInboxLoopStalled`，2026-12-25）：某个副本的某个循环 4 小时没跑完一轮；
+  - 扫描型 gauge 停更（公共规则 `GaugeReadingStale`，在 `deploy/k8s/go-background-alerts.yaml`，两份文件要一起装）；
   - SQL 连接池饱和；
   - 好友赠礼撤回持续被拒收（`PlayerInboxGiftRevokeRejected`，2026-12-21）：`gift_revoke_relay_total{result="rejected"}` 15 分钟有增量并持续 15 分钟，多半是 `EnqueueTypes` 没开 `COSMETIC_GIFT_REVOKE` 或时钟差；行留着重试。
   - 好友赠礼退款持续被拒收（`PlayerInboxGiftRefundRejected`，2026-12-07）：`gift_refund_relay_total{result="rejected"}` 15 分钟有增量并持续 15 分钟，多半是 `EnqueueTypes` 没开 `COSMETIC_GIFT_REFUND` 或两边时钟差；行留着重试，钱不丢；
   - scene 侧（scene.player-inbox 组，2026-11-27 起由原来的 LogQL 值班查询改来，§9.4.1）：未知类型 `ScenePlayerInboxUnknownType`、域停用 `ScenePlayerInboxDomainHalted`（按 reason 分）、Ack 异常 `ScenePlayerInboxAckAnomaly`、账本无效 `ScenePlayerInboxLedgerInvalid`、注册表自检失败 `ScenePlayerInboxRegistryBroken`、消费开关关着 `ScenePlayerInboxConsumerDisabled`（按 namespace，一个 zone 一个 namespace）。回放不一致 `ScenePlayerInboxReplayMismatch` 按 critical。
 - **只进 info，不告警**：未决条目数、最老未决时长、`delivered_unacked_stale`、强制终结（`void_total{path="force"}`）、离开时补发 Ack 的残留结果（`scene_player_inbox_leave_ack_total`）、延后原因分布（`scene_player_inbox_deferral_starts_total`），后两条是告警文件头的 PromQL 看板查询。流失玩家的条目永远不会被消费，按它告警会一直亮着，淹没真正的卡住信号。
 - **守卫**：
-  - metrics 包的 `TestAlertRulesReferenceRegisteredMetrics` 读告警文件，核对其中每个 `player_inbox_` 开头的名字都已注册，指标改名而告警漏改就红。它只核对指标名，不核对 label 取值。scene 侧的指标以 `scene_player_inbox_` 开头，按词边界匹配的这条守卫不会误认。
+  - metrics 包的 `TestAlertRulesReferenceRegisteredMetrics` 读告警文件，核对其中每个 `player_inbox_` 开头的名字都已注册，指标改名而告警漏改就红。2026-12-24 起，选择器里用到的标签名也要是那个指标真有的：`fetch_total` 去掉 `path` 时，还按 `path` 筛的规则不会报错，只会永远不触发。标签取值仍不核对。scene 侧的指标以 `scene_player_inbox_` 开头，按词边界匹配的这条守卫不会误认。
   - `tools/scripts/tests/player_inbox_alerts_contract.tests.ps1` 对照 C++ 源码钉住 scene 侧：指标名与标签取值由 `WriteMetrics` 导出、枚举与名表同序、每种 `metric=inbox_*` 日志都有去处且计数紧跟日志、规则名单与式子、文件头不留已转换的 LogQL、runbook 的处置表列着每条规则。它的文件名以 `player_inbox_` 开头，不能写进告警文件（会被上一条守卫当成指标名），只登记在 runbook §15。
+  - `tools/scripts/tests/loop_liveness_alerts_contract.tests.ps1` 钉住 `PlayerInboxLoopStalled` 的式子、循环名单，以及阈值不小于 3 ×（最长间隔 + 最长一轮预算）；`tools/scripts/tests/alert_reading_freshness_test.py` 核对扫描读数既登记期限又记时刻。
 
 #### 9.4.1 scene 侧信号改走指标（2026-11-27）
 
@@ -1499,7 +1553,7 @@ v1 的类型都不允许过期，也没有过期列，这里不做任何处理�
 
 **几处取舍与理由**：
 - **逐玩家状态套 `max_over_time(...[10m])`**：原查询是「10 分钟里出现过就报」，玩家离开之后告警至少还亮 10 分钟；只看当前 gauge 的话，玩家一下线告警就熄，warning 级别等不到值班看。套 10 分钟窗口保留了原口径。节点级的两条（开关、自检）在进程存活期间一直是同一个值，不用窗口。
-- **残余**：停用或判坏之后实体活不到下一次抓取就销毁的，gauge 看不到；原 LogQL 靠停用那一刻的 ERROR 看得到。不为它再加「停用事件」计数：这种条目留在收件箱 PENDING，下次落地会再停；收件箱侧 `PlayerInboxDeliveredUnackedTooOld` / `PlayerInboxPoisonSuspect`（停用的条目已投递未确认）与 `PlayerInboxReconcileLedgerInvalid`（对账读到坏账本）会兜住；未知类型、回放不一致、Ack 异常三种停用另有逐次计数的规则。剩下只有缺陷类原因（epoch_required / epoch_ahead / batch_malformed / ledger_write）在极短会话里可能漏，代价可接受。
+- **残余**：停用或判坏之后实体活不到下一次抓取就销毁的，gauge 看不到；原 LogQL 靠停用那一刻的 ERROR 看得到。不为它再加「停用事件」计数：这种条目留在收件箱 PENDING，下次落地会再停；收件箱侧 `PlayerInboxDeliveredUnackedTooOld` / `PlayerInboxPoisonSuspect`（停用的条目已投递未确认）会兜住；未知类型、回放不一致、Ack 异常三种停用另有逐次计数的规则。账本判坏的从不拉取，收件箱侧看不到，等他下一次在线满一个抓取间隔才报（2026-12-25 补）。剩下只有缺陷类原因（epoch_required / epoch_ahead / batch_malformed / ledger_write）在极短会话里可能漏，代价可接受。
 - **计数带「新序列」一支**：计数进程一启动就以 0 导出，但新起的 scene 可能在第一次被抓取之前就计了数，首个样本已经不是 0，`increase()` 看不到这一跳；规则另带 `X unless X offset 10m`（与 battle-settlement-alerts.yaml 同一写法）。
 - **停用按 reason 分组**：reason 是封闭名表，低基数；带上它告警摘要就能直接写出原因，值班一眼分清 `version_skew`（混版本窗口，不要作废）和真正的缺陷，不用先翻日志。
 - **只导出不加规则**：`stale_owner`、`battle_duplicate_request` 原来就没有告警，没有既定阈值，加了只会乱响，先看趋势。
@@ -1538,7 +1592,7 @@ v1 的类型都不允许过期，也没有过期列，这里不做任何处理�
   - 写闸门在每笔写事务的最前面先锁本写者自己的一行 `writer_slot`（`go/shared/authoritysql/writer.go` 的 `lockSlot`），那时手里还没有别的锁，不影响上面的次序。
 - **Redis 读**：只在事务外进行，不在持有行锁时等待 Redis。
   - 核心 Redis 客户端开 `ContextTimeoutEnabled`，读写超时各 1 秒（代码常量），`PoolSize` 必须显式写正整数（现为 20，与 Redis 连接总账读同一个键）（评审 L7）。否则 500ms / 200ms 的调用预算管不住 socket 读，in-band 回故障的契约会被击穿。选主的 `FenceAfter` 门槛核对过，不用改。
-- **后台循环**：补发、扫描型 gauge 只在 `go/shared/leader` 选出的领导者上跑；对账按分片分给每个 stable 副本（§9.3「分片归属」）。
+- **后台循环**：补发、扫描型 gauge 只在 `go/shared/leader` 选出的领导者上跑；终态载荷置空按分片分给每个 stable 副本（§9.1「分片归属」）。
   - 没有清理循环：条目行永久保留（§9.1），原来空转的清理循环 2026-11-12 已删除。
   - 补发的每一步都是 CAS，领导者切换期间重叠执行也无害。
 - **关停顺序**：先取消各后台循环和领导者选举，有界等待它们退出，再关闭连接池。
@@ -1654,7 +1708,7 @@ v1 的类型都不允许过期，也没有过期列，这里不做任何处理�
 - `internal/config/{config.go, config_test.go}`：Validate 拒绝非空 Key，断言库名；`AdminToken` 为空则运维接口停用；`EnqueueTypes`、连接池、核心 Redis、Kafka、scene 节点镜像、`DataServiceRpc`（Validate 要求必配，照 `go/trade/internal/config/config.go:440-441` 的 `HasRpcTarget` 判定）。
 - `internal/svc/servicecontext.go`、`internal/data/tables.go`、`internal/lifecycle/{lifecycle.go, lifecycle_unix.go, lifecycle_windows.go}`、`internal/metrics/metrics.go`。
 - `internal/constants/{constants.go, constants_test.go}`。
-- `internal/inbox/`：`registry.go`、`fence.go`、`seq.go`、`shard.go`、`store.go`、`notify.go`、`loops.go`（补发、gauge、对账、领导者），以及各自的 `_test.go`，另加 `store_integration_test.go`。
+- `internal/inbox/`：`registry.go`、`fence.go`、`seq.go`、`shard.go`、`store.go`、`notify.go`、`loops.go`（补发、gauge、终态载荷置空、领导者），以及各自的 `_test.go`，另加 `store_integration_test.go`。
 - `internal/server/`：`player_inbox_server.go`、`player_inbox_admin_server.go`、`admin_auth.go`，以及测试。
 - `internal/logic/`：`gm_sanction_logic.go` 及测试。
 - `go.sum` 由 Gemini 跑 `go mod tidy` 生成。
@@ -1663,23 +1717,23 @@ v1 的类型都不允许过期，也没有过期列，这里不做任何处理�
 
 | 方面 | 必须覆盖的情形 |
 |---|---|
-| 围栏 | 七种结局，含 EPOCH_AHEAD；STALE 的两种分类；R 读失败不改状态 |
+| 围栏 | 五种判定结局（2026-12-24 起没有 EPOCH_AHEAD，§7.8），加没有流的 NO_STREAM；STALE 的两种分类；R 读失败不改状态 |
 | seq | `max(next_seq, now<<12)`；时钟回拨时同流仍单调；CursorAhead 抬号 |
 | 注册表 | 未知类型和非 DURABLE 被拒；自检失败拒绝启动 |
 | 入箱 | DUPLICATE、CONFLICT（含 issued_at 不同）、FULL、签发超窗、玩家不存在、字符串超长；**重试与原请求赛跑时拿到 DUPLICATE 而不是 FULL**；并发入箱时 seq 无空洞 |
-| Fetch | 快路径不加锁、不写；有条目时走锁路径 |
+| Fetch | 没有流、箱空、有条目三种都走同一条加锁路径；只读还没终结的条目；CursorAhead 抬号；CursorBehind 只在新归属头一次拉取时核对、只报警（2026-12-24，原文是「快路径不加锁」） |
 | Ack | 七种结果，含 MISMATCH；ADVANCE 之后旧 Ack 被拒 |
 | 作废 | 未投递直接 VOIDED，已投递挂指令 |
 | 后台循环 | 补发以 next_seq 做 CAS，覆盖「同一毫秒两次入箱」；只在领导者上执行；没有清理循环（§9.1） |
 | 重试 | 可重试判定覆盖 1213、1205、9007 |
 | 鉴权 | 口令为空时停用；口令错误返回 PermissionDenied |
 | 强制作废（评审 M1） | 只有 PROVEN 放行；回放、UNKNOWN 一类、环里出现本行 request_id、水位没到、读不到存档、账本不合法（含环超过 32 条）、从未投递一律拒绝，行不变、不写审计（`force_void_test.go`） |
-| 对账（M5 / M6 / L4 / L11） | 步长轮转连续 16 轮覆盖全部分片；截断计数；账本 8 路并发读；空洞谓词五类判定；不合法账本不判「无差异」；当选后首轮 1–5 分钟；Go 环容量常量与 C++ 头文件同值 |
+| 对账（M6；2026-12-24 起只剩单人入口，§9.3） | 空洞谓词五类判定；不合法账本不判「无差异」；读不全就回错误，不回部分结果；Go 环容量常量与 C++ 头文件同值 |
 | 分片（L5） | mix64 参考值；bwmarrin ID 在新公式下打散；旧公式的行被 `CheckRowShards` 点名、启动拒绝（2026-12-11 修订：整表核对已删，改为旧公式的行按玩家读不到、按分片扫描整片报错，见 §4.2） |
 | 提醒（L6） | 落定 / 退避两类结局；退避 30 秒起、封顶 30 分钟；`node_missing` 悬满 1 小时才落定；积压仍计入退避中的行 |
 | 审计（L9） | 内容列只取自条目行；审计行自足，摘要可由它自己的字段复算，不靠条目行也答得出「做了什么」（条目行永久保留，没有清理） |
-| 配置 | 挂欠款进白名单即拒启；对账窗口 ≥ 2 × 间隔；`Middlewares.Stat` 开着时 Fetch / Ack 必须列进 `IgnoreContentMethods`（评审 L12，不记请求体）；`ControlRedis.PoolSizePerNode` 必须为正 |
-| 告警守卫 | `TestAlertRulesReferenceRegisteredMetrics`：告警文件里的指标名都已注册 |
+| 配置 | 挂欠款进白名单即拒启；`Middlewares.Stat` 开着时 Fetch / Ack 必须列进 `IgnoreContentMethods`（评审 L12，不记请求体）；`ControlRedis.PoolSizePerNode` 必须为正 |
+| 告警守卫 | `TestAlertRulesReferenceRegisteredMetrics`：告警文件里的指标名都已注册，选择器里的标签名是那个指标真有的 |
 | 测试库守卫（L14） | 集成测试 DROP 之前库名必须命中 `^(player_inbox_it\|player_inbox_it_\d+_\d+)$` |
 
 **Gemini 命令**（在 `go/player_inbox` 目录下）：
@@ -1746,7 +1800,7 @@ v1 的类型都不允许过期，也没有过期列，这里不做任何处理�
   - 第 C 批（C1）补：node-config 的 `player_inbox` 段从 `bin/etc/game_config.yaml` 整段复制，`-PlayerInboxConsumer` 只核对；写前门禁 `Assert-PlayerInboxConsumerGate`（§3.3）；player-inbox 的 ConfigMap 从服务 yaml 整段复制顶层 `Middlewares` 段（评审 L12），`player-inbox-migrate` Job 挂同一个 ConfigMap。契约测试同步改。
 - `tools/merge_zone/audit_resources.go`：加一条只读审计。
 - TiDB 索引预切：照 `route_tool tidb-prepare` 增加一个子命令或独立命令。
-- `GetPlayerInboxLedger` 的 data_service 实现（logic、server 两个文件）及测试；对账作业接线。
+- `GetPlayerInboxLedger` 的 data_service 实现（logic、server 两个文件）及测试；对账作业接线（定时作业 2026-12-24 已删，§9.3）。
 - 回档预检：随回档栅栏接线同批做。
 - robot 的 GM 处置冒烟场景。
 
@@ -1765,7 +1819,7 @@ Gemini 跑 `pwsh -File tools/scripts/tests/*.tests.ps1` 里受影响的几个文
 
 **部署前置**（评审修复后的硬门禁，第 C 批落地之前不得部署这一版 Go）：
 - 部署脚本必须先于或同批于新版 Go：新版 `config.Validate` 要求 ConfigMap 带 `Middlewares.StatConf`，旧脚本渲染的 ConfigMap 会让服务和 `player-inbox-migrate` Job 都拒启（评审 L12，C1）。
-- 告警文件同批更新：旧的对账 critical 告警引用的 `reconcile_mismatch_total` 已删除，不改就永不触发（评审 L11，C2）。
+- 告警文件同批更新：旧的对账 critical 告警引用的 `reconcile_mismatch_total` 已删除，不改就永不触发（评审 L11，C2）。（2026-12-24：定时对账连同它的告警一起删了，§9.3；同一条道理对这次照样成立，告警文件与新版服务同批发。）
 - 按旧分片公式写过数据的库（只可能是开发库）先清空收件箱三张表，否则 `CheckRowShards` 拒启（§4.2）。（2026-12-11 修订：整表核对已删，「否则拒启」不再成立。TiDB 上这种库的表是 12-11 之前按非聚簇主键建的，过不了主键布局守卫；MySQL 开发库要自己清，见运维手册 §2.2。）
 
 按顺序执行：
@@ -1804,9 +1858,9 @@ Gemini 跑 `pwsh -File tools/scripts/tests/*.tests.ps1` 里受影响的几个文
   - game-scene 新增 `InboxHooks`，与 `BattleHooks.onEntered` 并列，挂在 `SceneWorld.java` 的进场处（调研定位约 `:1465`）。在线提醒用 Java 自己的推送通道。
   - 账本放在 `player_state`，与 wallet 同一条记录。
   - Java 的「已落盘」是带 `owner_epoch` 条件的 MySQL 提交成功（`PlayerMapper.java:63-80`），比 C++ 只到 Redis 更强。
-  - 围栏结局、Redis 上界、作废指令、游标、最近结局环、IB-9 回放核对、UNKNOWN 的确认规则，都与 C++ 逐条一致。
+  - 围栏结局、只认登记过的 owner_epoch（原写「Redis 上界」，2026-12-24 按 §7.8 改）、作废指令、游标、最近结局环、IB-9 回放核对、UNKNOWN 的确认规则，都与 C++ 逐条一致。
   - 评审修复后（2026-10-16 ~ 17）另要对齐：判定顺序「先分类、再看指令、最后查执行器」（§7.6）；回包时闸不过丢副本重拉、新落地先确认前缀、Ack 回 InvalidParameter 停用；离开时尽力补发 Ack；Ack 请求带 `scene_node_id`；`metric=` 日志键名。
-- **服务端对齐项**：VoidItem 强制模式与 `force_verdict`、审计表 10–15 列与 `FORCE_VOID`、`shard = mix64(player_id) % 64`、对账步长轮转与环内空洞谓词（环容量 32 三处同值）、提醒结局与退避（含 `node_missing` 1 小时落定）、v1 不开挂欠款、消费开关来自 git 配置并带写前门禁、指标名与 label 取值。
+- **服务端对齐项**：VoidItem 强制模式与 `force_verdict`、审计表 10–15 列与 `FORCE_VOID`、`shard = mix64(player_id) % 64`、拉取时核对存档回退（`CursorBehind`，取代定时对账，§9.3；Java 待做）与环内空洞谓词（环容量 32 三处同值）、提醒结局与退避（含 `node_missing` 1 小时落定）、v1 不开挂欠款、消费开关来自 git 配置并带写前门禁、指标名与 label 取值。
 - **行为对齐**：Java 7.2c 原计划用「离线编辑」实现欠款（Java `docs/porting/data-ops-spec.md:52,79`）。建议改走收件箱：不夺取归属、不踢在线玩家，与 C++ 保持一致（D13）。
 - **单玩家物品获取封禁**（2026-11-05，§2.2，Java 待做）：Java 版要同批对齐 GM 域的两个类型与载荷、玩家存档里的封禁表（与收件箱账本同一次提交）、各物品获得入口共用一个判定（全服 ∨ 本人，拒绝在扣款 / 扣材料 / 提交之前，混合批次整批拒绝、不改投临时格）、错误码 `kAssetBlocked`。这些是服务端内部契约，Java 按自己的惯用方式实现；共享的只有 tip 码（不新增）。
 - **契约**：
@@ -1839,8 +1893,8 @@ Gemini 跑 `pwsh -File tools/scripts/tests/*.tests.ps1` 里受影响的几个文
 
 | # | 决策 | 推荐 | 理由 / 备选 |
 |---|---|---|---|
-| D5 | 收件箱围栏的形态 | 硬拒绝 + Redis 上界 + 纳入 epoch-raise，不提供归零 | 符合已认可的「旧 scene 写入需要代际围栏」。备选：只告警不拒绝，靠 Redis CAS 加账本保证正确性，永不锁死，但失去对旧 scene 确认的约束 |
-| D6 | Fetch / Ack 是否做调用方签名 | v1 不签名，只做围栏上界、request_id 核对和告警，残余风险写明（§1.6） | 集群内网本来就能直接改存档（核心 Redis 无 AUTH）。备选：第 1 批就照 assetop 做 scene→收件箱 HMAC，多约 6 个文件，外加一把 scene 密钥的部署链 |
+| D5 | 收件箱围栏的形态 | 硬拒绝 + Redis 上界 + 纳入 epoch-raise，不提供归零<br>（2026-10-21 起上界改为目录里登记过的入场原件，§7.8） | 符合已认可的「旧 scene 写入需要代际围栏」。备选：只告警不拒绝，靠 Redis CAS 加账本保证正确性，永不锁死，但失去对旧 scene 确认的约束 |
+| D6 | Fetch / Ack 是否做调用方签名 | v1 不签名，只做围栏上界、request_id 核对和告警，残余风险写明（§1.6）<br>（2026-10-21 起改为必须带 scene 签名，缺密钥拒启） | 集群内网本来就能直接改存档（核心 Redis 无 AUTH）。备选：第 1 批就照 assetop 做 scene→收件箱 HMAC，多约 6 个文件，外加一把 scene 密钥的部署链 |
 | D7 | 回档口径 | 账本随回档回退。预检列出差异，需要显式接受；GM 类型人工补发；与回档栅栏同批实现 | 自动重放欠款可能重复处罚 |
 | D13 | Java 怎么跟进 | 契约随第 1 批同步；功能也走收件箱，欠款不再走离线编辑；在 C++ 第 3 批之后实现，PARITY 记「Java 待做」 | 保持「不踢人」的行为一致 |
 | D14 | 参数 | 每域 64 条；终态行永久保留（原定 30 天，2026-11-10 起改为永久收据，§9.1）；签发窗 7 天；在线兜底 30 分钟（0 表示关闭）；投递告警阈值 5；已投递未确认告警 1 小时；tip 段 base=29000；独立端口 50950 / :9270 | 请确认，或给出运营侧的数据 |
@@ -1885,7 +1939,7 @@ Gemini 跑 `pwsh -File tools/scripts/tests/*.tests.ps1` 里受影响的几个文
 | 甲 | 「提交序等于 seq 序」的论证（IB-6） | 保留，并加上时间下界 |
 | 甲 | 全局库恢复后 `next_seq` 跳号，加 CursorAhead 时 fail-closed | 被时间下界和 CursorAhead 抬号取代 |
 | 甲 | 类型级 `on_rollback` 字段 | 推迟：v1 只有 MANUAL 一种取值 |
-| 甲 | `DecideFence` 写成纯函数 | 保留，增加 Redis 上界 |
+| 甲 | `DecideFence` 写成纯函数 | 保留，增加 Redis 上界（后改为入场原件，§7.8） |
 | 甲 | Fetch 携带 `deferred_seq` | 删除（YAGNI） |
 | 甲 | 「保留期大于生产方重试期」的推导 | 保留，并把 issued_at 纳入内容摘要 |
 | 乙 | 已投递的行只能下发作废，由消费方裁决（IB-5） | 保留 |
@@ -1914,14 +1968,14 @@ Gemini 跑 `pwsh -File tools/scripts/tests/*.tests.ps1` 里受影响的几个文
 | correlation 改为节点级单调计数 | consistency #8 |
 | 字段号不再写死 18；补放行清单和迁移断言 | repo-fit #1 |
 | 显式注入可重试判定 1213 / 1205 / 9007 | repo-fit #5 |
-| 每小时对账作业 | repo-fit #7 |
+| 每小时对账作业（2026-12-24 已删，改为拉取时当场核对，§9.3） | repo-fit #7 |
 | 玩家存在校验 | repo-fit #8；ops #10 |
 | 删除 v1 没有调用方的字段和枚举；开关各只有一个来源 | repo-fit #10 |
 | 审计事务和鉴权的落点按形态分别写清 | repo-fit #11 |
 | 战斗解冻重查 | repo-fit #12 |
 | 独立的运维口令 | ops #2 |
 | 先扩展后收缩、回滚下限 | ops #3 |
-| Fetch 不加锁的快路径；索引预切 | ops #6 |
+| Fetch 不加锁的快路径（2026-10-21 起没有了，§7.8）；索引预切 | ops #6 |
 | 独立连接池和锁等待上限 | ops #7 |
 | `consumer_enabled`；UNIMPLEMENTED 长退避 | ops #8 |
 | 告警改为「已投递未确认」；gauge 只由领导者产出 | ops #10 |
@@ -1968,9 +2022,9 @@ Gemini 跑 `pwsh -File tools/scripts/tests/*.tests.ps1` 里受影响的几个文
 | 4 | playersync 已落码，接口和 Redis 句柄口径都不符 | **采纳** | 已按 `digest.go:20-22,111,133` 更正事实。D4 甲方案不用 Bumper；乙方案需要新增内部入口（C2）。核心 Redis 句柄在两种形态下都要新增配置 |
 | 5 | `DefaultTxRetryConfig` 不注入判定就一次都不重试 | **采纳** | 核实 `seq.go:266-267`，以及 data_service 现有判定不含 9007（`id_segment_store.go:243-249`，该文件 2026-10-30 已删）。改为显式注入并加单测 |
 | 6 | `notify_due_ms` 做 CAS 令牌有 ABA | **采纳** | 同 consistency #4 |
-| 7 | 「不会悄悄发生」没有机制撑住 | **采纳** | 新增每小时对账作业（领导者执行）和告警，失败矩阵 #15 的结论改为「可发现」 |
+| 7 | 「不会悄悄发生」没有机制撑住 | **采纳** | 新增每小时对账作业（领导者执行）和告警，失败矩阵 #15 的结论改为「可发现」。（2026-12-24 改为拉取时当场核对，§9.3） |
 | 8 | 没有覆盖玩家不存在和删号 | **采纳（部分）** | 入箱前做存在校验，新增 `kPlayerInboxPlayerNotFound`。删号部分未落码：核实 `DeletePlayerData` 只删 data_service 的遗留键、没有生产调用方，仓库目前没有删号流程；已写入后续候选，届时同批作废 |
-| 9 | ADVANCE 没有上界，Fetch / Ack 不鉴权 | **采纳** | 加 Redis 上界和 EPOCH_AHEAD；威胁模型写进 §1.6；是否签名列为 D6 |
+| 9 | ADVANCE 没有上界，Fetch / Ack 不鉴权 | **采纳** | 加 Redis 上界和 EPOCH_AHEAD；威胁模型写进 §1.6；是否签名列为 D6。（现行做法见 §7.8、§1.6：核入场原件加 scene 签名） |
 | 10 | 提前写入了 v1 没有调用方的字段和枚举，提示值进了持久记录 | **采纳** | 删除 merge_key、expires_at_ms、replaces_seq、GO_SERVICE、ROLLBACK_REPLAY/DROP、deferred_*、spec.enabled、drained_digest；开关各只有一个来源。分级枚举只保留 DURABLE，三级策略写在 §3.1 |
 | 11 | 审计同事务和复用 authorizeAdmin 都没有现成接口 | **采纳** | 核实 `snapshot_store.go:839` 和 `dataserviceserver.go:189`。寄宿形态新增 `InsertAuditLogTx`，并抽出参数化的鉴权函数；独立形态用自己的审计表和鉴权 |
 | 12 | 战斗中只能靠退避等待 | **采纳** | 核实 `player_battle.cpp:167-181` 已有解冻挂点；C1 加一行重查 |
@@ -2237,7 +2291,7 @@ P2 的积压缺口（都在 HEAD 上核过）：
 | §7.9 | 强制模式的证明、提交、拒绝条件与运维步骤 | M1、复核 R2 |
 | §7.10 | M7 残余风险：确认仍以 Redis 落盘为准，`PlayerAssetSQLCommit` 不含 `inbox_ledger`；强制终结同样依赖 Redis 账本 | M7 |
 | §8 | #7、#13、#15、#18、#19 订正；新增 #24（消费关、入箱开）、#25（MISMATCH 解卡） | H1、M1、M4、M6、L13 |
-| §9.3 | 对账节拍、步长轮转与 16 轮覆盖保证、截断计数、有界并发读、空洞谓词、不合法账本、分片读数 gauge | M5、M6、L4、L11、复核 R1 / R2 / R4 |
+| §9.3 | 对账节拍、步长轮转与 16 轮覆盖保证、截断计数、有界并发读、空洞谓词、不合法账本、分片读数 gauge（除空洞谓词与不合法账本外，2026-12-24 随定时对账删除） | M5、M6、L4、L11、复核 R1 / R2 / R4 |
 | §9.4 | 指标清单按 `metrics.go` 重写；24 小时窗口；告警分组与 H1 告警；scene 日志信号；告警守卫测试 | M4、L6、L11、L13、H1（C2） |
 | §10 | 核心 Redis 客户端超时与池大小 | L7 |
 | §11.1 | C1 补对方会话的三点与离开钩子；C4 按围栏 v0.4 订正 | C4、交接 §5 |

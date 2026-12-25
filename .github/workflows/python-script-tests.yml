@@ -1,0 +1,79 @@
+name: 脚本单测（Python）
+
+# 2026-12-24 起。PowerShell 测试由 deploy-config-tests.yml 扫目录收齐；Python 测试是各个 workflow 按名字点名的，
+# 结果有 23 个从来没有任何 CI 跑过。这里收齐其中 18 个：部署与调试脚本（起服、重建、GM 启动、Java 测试夹具）、
+# 生成后处理脚本、导航图交付脚本、GM 的 RPC 桥；两个分别接进了 cpp-build-ci.yml 与 exporter-tests.yml；
+# 剩下三个要先编出 navmesh_baker.exe，登记在 tools/scripts/tests/test_python_tests_run_in_ci.py。
+# 来龙去脉见 docs/design/smoke-only-defect-gates.md §7 A「CI 从来不跑的测试」。
+#
+# 为什么用 Windows：被测脚本是给本机 Docker Desktop 用的，文件锁（msvcrt）、结束进程（taskkill）、隐藏窗口都走 Windows 分支。
+# 全部离线：Docker、网络、子进程在用例里都是替身，不起容器。
+#
+# 红了：看失败用例的输出，把脚本或用例修到绿再提交；不要把用例挪出这里。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-script-tests:
+    name: 部署、调试与生成后处理脚本
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/data_table_exporter/requirements.txt
+
+      - name: 安装依赖（PyYAML 等）
+        id: deps
+        run: python -m pip install -r tools/data_table_exporter/requirements.txt
+
+      # 托管机的 TEMP 是短路径（C:\Users\RUNNER~1\...），resolve() 之后与原串对不上，按路径断言的用例会假红。
+      - name: 临时目录换成长路径
+        run: |
+          "TEMP=$env:RUNNER_TEMP", "TMP=$env:RUNNER_TEMP" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      # Java 镜像构建的用例按真实 import 关系收集源码，要读 protobuf 自带的 descriptor.proto；其他子模块都用不到。
+      - name: 拉取 protobuf 子模块
+        shell: bash
+        run: |
+          if ! git submodule update --init --depth 1 -- third_party/protobuf; then
+            echo "::warning::Shallow submodule clone failed; falling back to a full-depth fetch"
+            git submodule update --init -- third_party/protobuf
+          fi
+
+      # 下面几步互不依赖，各带一行 if：哪一步红了，其余照跑，job 仍判红。
+      - name: 每个 Python 测试文件都有 CI 在跑
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: python -X utf8 -B -m unittest discover -s tools/scripts/tests -p 'test_python_tests_run_in_ci.py' -v
+
+      - name: 部署与调试脚本
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: python -X utf8 -B -m unittest discover -s tools/scripts/tests -p '*_test.py' -v
+
+      - name: 生成后处理脚本
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: python -X utf8 -B -m unittest discover -s tools/scripts/tests -p 'test_mail_postgen.py' -v
+
+      - name: 导航图交付脚本
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        shell: bash
+        run: |
+          python -X utf8 -B -m unittest discover -s tools/navmesh_baker -p 'test_deploy_authored_local.py' -v
+          python -X utf8 -B -m unittest discover -s tools/navmesh_baker -p 'test_install_authored_maps.py' -v
+          python -X utf8 -B -m unittest discover -s tools/navmesh_baker -p 'test_refresh_authored_runtime_tables.py' -v
+
+      - name: GM 的 RPC 桥
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: python -X utf8 -B -m unittest discover -s deploy/gm-admin -p '*_test.py' -v

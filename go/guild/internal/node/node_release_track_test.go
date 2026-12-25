@@ -12,7 +12,7 @@ import (
 // 本用例不准备配置:校验若排到连 etcd 之后,返回的会是连接错误,错误里不会提到环境变量名。
 func TestNewNodeRejectsInvalidReleaseTrackBeforeEtcd(t *testing.T) {
 	t.Setenv(releasetrack.EnvVar, "beta")
-	n, err := NewNode(uint32(base.ENodeType_GuildNodeService), "127.0.0.1", 9190)
+	n, err := NewNode(uint32(base.ENodeType_GuildNodeService), "127.0.0.1", 9190, "")
 	if err == nil {
 		t.Fatalf("NewNode with %s=beta: want error, got node %+v", releasetrack.EnvVar, n)
 	}

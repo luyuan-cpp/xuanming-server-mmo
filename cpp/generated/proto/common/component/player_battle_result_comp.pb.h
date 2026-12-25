@@ -701,7 +701,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerBattleResult final : public :
     kFestivalWinsBeforeFieldNumber = 29,
     kFestivalWinsAfterFieldNumber = 30,
     kFestivalRequiredWinsFieldNumber = 31,
-    kRetroHonorMaxPointsFieldNumber = 53,
+    kUnderdogDeficitPctFieldNumber = 58,
     kMaterialAvailableUnitsAfterFieldNumber = 33,
     kMaterialEarnableRemainingAfterFieldNumber = 34,
     kSeasonSealPointsAddedFieldNumber = 35,
@@ -722,6 +722,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerBattleResult final : public :
     kTrialNewVowBestFieldNumber = 48,
     kRetroHonorNewlyUnlockedFieldNumber = 54,
     kRetroHonorProgressAfterFieldNumber = 52,
+    kRetroHonorMaxPointsFieldNumber = 53,
+    kTrialRestraintTierFieldNumber = 55,
+    kEntryPowerScoreFieldNumber = 56,
+    kOpponentAvgPowerScoreFieldNumber = 57,
   };
   // repeated .PlayerBattleResultCurrency currencies = 10;
   [[nodiscard]] int currencies_size()
@@ -1081,14 +1085,14 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerBattleResult final : public :
   void _internal_set_festival_required_wins(::uint32_t value);
 
   public:
-  // uint32 retro_honor_max_points = 53;
-  void clear_retro_honor_max_points() ;
-  [[nodiscard]] ::uint32_t retro_honor_max_points() const;
-  void set_retro_honor_max_points(::uint32_t value);
+  // uint32 underdog_deficit_pct = 58;
+  void clear_underdog_deficit_pct() ;
+  [[nodiscard]] ::uint32_t underdog_deficit_pct() const;
+  void set_underdog_deficit_pct(::uint32_t value);
 
   private:
-  ::uint32_t _internal_retro_honor_max_points() const;
-  void _internal_set_retro_honor_max_points(::uint32_t value);
+  ::uint32_t _internal_underdog_deficit_pct() const;
+  void _internal_set_underdog_deficit_pct(::uint32_t value);
 
   public:
   // uint64 material_available_units_after = 33;
@@ -1291,12 +1295,52 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerBattleResult final : public :
   void _internal_set_retro_honor_progress_after(::uint32_t value);
 
   public:
+  // uint32 retro_honor_max_points = 53;
+  void clear_retro_honor_max_points() ;
+  [[nodiscard]] ::uint32_t retro_honor_max_points() const;
+  void set_retro_honor_max_points(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_retro_honor_max_points() const;
+  void _internal_set_retro_honor_max_points(::uint32_t value);
+
+  public:
+  // uint32 trial_restraint_tier = 55;
+  void clear_trial_restraint_tier() ;
+  [[nodiscard]] ::uint32_t trial_restraint_tier() const;
+  void set_trial_restraint_tier(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_trial_restraint_tier() const;
+  void _internal_set_trial_restraint_tier(::uint32_t value);
+
+  public:
+  // uint32 entry_power_score = 56;
+  void clear_entry_power_score() ;
+  [[nodiscard]] ::uint32_t entry_power_score() const;
+  void set_entry_power_score(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_entry_power_score() const;
+  void _internal_set_entry_power_score(::uint32_t value);
+
+  public:
+  // uint32 opponent_avg_power_score = 57;
+  void clear_opponent_avg_power_score() ;
+  [[nodiscard]] ::uint32_t opponent_avg_power_score() const;
+  void set_opponent_avg_power_score(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_opponent_avg_power_score() const;
+  void _internal_set_opponent_avg_power_score(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:PlayerBattleResult)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 52,
-                          3, 99,
+      ::google::protobuf::internal::TcParseTable<5, 56,
+                          3, 107,
                           9>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1356,7 +1400,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerBattleResult final : public :
     ::uint32_t festival_wins_before_;
     ::uint32_t festival_wins_after_;
     ::uint32_t festival_required_wins_;
-    ::uint32_t retro_honor_max_points_;
+    ::uint32_t underdog_deficit_pct_;
     ::uint64_t material_available_units_after_;
     ::uint32_t material_earnable_remaining_after_;
     ::uint32_t season_seal_points_added_;
@@ -1377,6 +1421,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerBattleResult final : public :
     bool trial_new_vow_best_;
     bool retro_honor_newly_unlocked_;
     ::uint32_t retro_honor_progress_after_;
+    ::uint32_t retro_honor_max_points_;
+    ::uint32_t trial_restraint_tier_;
+    ::uint32_t entry_power_score_;
+    ::uint32_t opponent_avg_power_score_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -3091,7 +3139,7 @@ inline void PlayerBattleResult::_internal_set_retro_honor_progress_after(::uint3
 inline void PlayerBattleResult::clear_retro_honor_max_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.retro_honor_max_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x80000000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00100000U);
 }
 inline ::uint32_t PlayerBattleResult::retro_honor_max_points() const {
   // @@protoc_insertion_point(field_get:PlayerBattleResult.retro_honor_max_points)
@@ -3099,7 +3147,7 @@ inline ::uint32_t PlayerBattleResult::retro_honor_max_points() const {
 }
 inline void PlayerBattleResult::set_retro_honor_max_points(::uint32_t value) {
   _internal_set_retro_honor_max_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x80000000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00100000U);
   // @@protoc_insertion_point(field_set:PlayerBattleResult.retro_honor_max_points)
 }
 inline ::uint32_t PlayerBattleResult::_internal_retro_honor_max_points() const {
@@ -3133,6 +3181,102 @@ inline bool PlayerBattleResult::_internal_retro_honor_newly_unlocked() const {
 inline void PlayerBattleResult::_internal_set_retro_honor_newly_unlocked(bool value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.retro_honor_newly_unlocked_ = value;
+}
+
+// uint32 trial_restraint_tier = 55;
+inline void PlayerBattleResult::clear_trial_restraint_tier() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.trial_restraint_tier_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x00200000U);
+}
+inline ::uint32_t PlayerBattleResult::trial_restraint_tier() const {
+  // @@protoc_insertion_point(field_get:PlayerBattleResult.trial_restraint_tier)
+  return _internal_trial_restraint_tier();
+}
+inline void PlayerBattleResult::set_trial_restraint_tier(::uint32_t value) {
+  _internal_set_trial_restraint_tier(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00200000U);
+  // @@protoc_insertion_point(field_set:PlayerBattleResult.trial_restraint_tier)
+}
+inline ::uint32_t PlayerBattleResult::_internal_trial_restraint_tier() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.trial_restraint_tier_;
+}
+inline void PlayerBattleResult::_internal_set_trial_restraint_tier(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.trial_restraint_tier_ = value;
+}
+
+// uint32 entry_power_score = 56;
+inline void PlayerBattleResult::clear_entry_power_score() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.entry_power_score_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x00400000U);
+}
+inline ::uint32_t PlayerBattleResult::entry_power_score() const {
+  // @@protoc_insertion_point(field_get:PlayerBattleResult.entry_power_score)
+  return _internal_entry_power_score();
+}
+inline void PlayerBattleResult::set_entry_power_score(::uint32_t value) {
+  _internal_set_entry_power_score(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00400000U);
+  // @@protoc_insertion_point(field_set:PlayerBattleResult.entry_power_score)
+}
+inline ::uint32_t PlayerBattleResult::_internal_entry_power_score() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.entry_power_score_;
+}
+inline void PlayerBattleResult::_internal_set_entry_power_score(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.entry_power_score_ = value;
+}
+
+// uint32 opponent_avg_power_score = 57;
+inline void PlayerBattleResult::clear_opponent_avg_power_score() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.opponent_avg_power_score_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x00800000U);
+}
+inline ::uint32_t PlayerBattleResult::opponent_avg_power_score() const {
+  // @@protoc_insertion_point(field_get:PlayerBattleResult.opponent_avg_power_score)
+  return _internal_opponent_avg_power_score();
+}
+inline void PlayerBattleResult::set_opponent_avg_power_score(::uint32_t value) {
+  _internal_set_opponent_avg_power_score(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00800000U);
+  // @@protoc_insertion_point(field_set:PlayerBattleResult.opponent_avg_power_score)
+}
+inline ::uint32_t PlayerBattleResult::_internal_opponent_avg_power_score() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.opponent_avg_power_score_;
+}
+inline void PlayerBattleResult::_internal_set_opponent_avg_power_score(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.opponent_avg_power_score_ = value;
+}
+
+// uint32 underdog_deficit_pct = 58;
+inline void PlayerBattleResult::clear_underdog_deficit_pct() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.underdog_deficit_pct_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x80000000U);
+}
+inline ::uint32_t PlayerBattleResult::underdog_deficit_pct() const {
+  // @@protoc_insertion_point(field_get:PlayerBattleResult.underdog_deficit_pct)
+  return _internal_underdog_deficit_pct();
+}
+inline void PlayerBattleResult::set_underdog_deficit_pct(::uint32_t value) {
+  _internal_set_underdog_deficit_pct(value);
+  SetHasBit(_impl_._has_bits_[0], 0x80000000U);
+  // @@protoc_insertion_point(field_set:PlayerBattleResult.underdog_deficit_pct)
+}
+inline ::uint32_t PlayerBattleResult::_internal_underdog_deficit_pct() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.underdog_deficit_pct_;
+}
+inline void PlayerBattleResult::_internal_set_underdog_deficit_pct(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.underdog_deficit_pct_ = value;
 }
 
 // -------------------------------------------------------------------

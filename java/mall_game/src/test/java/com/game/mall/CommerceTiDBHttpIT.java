@@ -1,6 +1,6 @@
 package com.game.mall;
 
-import org.springframework.beans.factory.annotation.Value;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -10,34 +10,30 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
-/** 真TiDB继承全部HTTP业务断言；没有正规Schema/physical/I3/NORMAL前置即失败，不降级H2。 */
+/** 把全部 HTTP 业务用例在真 TiDB 上再跑一遍，不降级到 H2。由 tools/scripts/java_real_db_tests.py 跑，平时跳过。 */
+@EnabledIfEnvironmentVariable(named = OwnedTiDbFixture.COMMAND_ENV, matches = ".+")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @Import(CommerceTiDBHttpIT.NormalConfiguration.class)
 class CommerceTiDBHttpIT extends CommerceHttpFlowTest {
+    private static OwnedTiDbFixture database;
+
     @DynamicPropertySource
-    static synchronized void realDatabase(DynamicPropertyRegistry registry) throws java.io.IOException {
-        OwnedTiDbFixture.Owner owner = OwnedTiDbFixture.prepareHttp();
-        String url = owner.jdbcUrl(), user = owner.username(), password = owner.password();
+    static void realDatabase(DynamicPropertyRegistry registry) throws java.io.IOException {
+        database = new OwnedTiDbFixture();
         registry.add("test.mall.datasource", () -> "owned-normal");
-        registry.add("spring.datasource.url", () -> url);
-        registry.add("spring.datasource.username", () -> user);
-        registry.add("spring.datasource.password", () -> password);
-        // provider已按原schema.sql安装；Spring的NORMAL连接没有DDL权限。
+        registry.add("spring.datasource.url", database::jdbcUrl);
+        // 表已由 prepare-schema 建好；Spring 拿到的账号和线上一样，没有 DDL 权限。
         registry.add("spring.sql.init.mode", () -> "never");
         registry.add("commerce.run-mode", () -> "prod");
         registry.add("commerce.require-tidb", () -> "true");
-        registry.add("commerce.fixture.normal-context-file", owner::contextFile);
-        registry.add("commerce.fixture.normal-context-sha256", owner::contextSha256);
     }
 
     @TestConfiguration(proxyBeanMethods = false)
     @ConditionalOnProperty(name = "test.mall.datasource", havingValue = "owned-normal")
     static class NormalConfiguration {
         @Bean @Primary
-        DatabaseConfiguration.DataSourceFactory ownedNormalDataSourceFactory(
-                @Value("${commerce.fixture.normal-context-file}") String contextFile,
-                @Value("${commerce.fixture.normal-context-sha256}") String contextSha) {
-            return (source, props) -> OwnedTiDbFixture.openHttpDataSource(source, props, contextFile, contextSha);
+        DatabaseConfiguration.DataSourceFactory ownedNormalDataSourceFactory() {
+            return (source, props) -> database.openPool(source, props);
         }
     }
 }

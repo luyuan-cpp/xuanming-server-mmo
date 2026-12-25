@@ -1183,16 +1183,16 @@ func testSkillCast(host string, port int, account, password string, stats *metri
 	}()
 
 	_ = waitUntil(3*time.Second, func() bool {
-		return len(player.GetOwnedSkillIDs()) > 0 && player.GetRandomEntity() != 0
+		return len(player.GetOwnedSkillIDs()) > 0 && player.GetEntityID() != 0
 	})
 
 	skills := player.GetOwnedSkillIDs()
-	targetID := player.GetRandomEntity()
+	targetID := player.GetEntityID() // 只能对自己放:场景实时施法不收别的玩家(PlayerSkillSystem::IsSceneCastTargetAllowed)
 	if len(skills) == 0 {
 		return testResult{Elapsed: time.Since(start), Detail: "skill list is empty after entering scene"}
 	}
 	if targetID == 0 {
-		return testResult{Elapsed: time.Since(start), Detail: "no visible/self entity found for skill cast"}
+		return testResult{Elapsed: time.Since(start), Detail: "own entity not received for skill cast"}
 	}
 
 	// ReleaseSkill 的响应类型是 ReleaseSkillResponse(非 Empty),scene 总会回包并回显请求号,所以用 Call 等它自己的回包,

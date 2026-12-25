@@ -11,6 +11,7 @@ import (
 
 	"github.com/zeromicro/go-zero/core/logx"
 	"github.com/zeromicro/go-zero/zrpc"
+	"google.golang.org/grpc"
 )
 
 // scene_manager 约定为「可重试的瞬时拒绝,不是故障」的四个 EnterScene 拒绝码:状态过一会儿自己会变,上游用同一个请求重发即可。
@@ -112,8 +113,10 @@ func (l *EnterGameLogic) enterSceneAfterRechecks(ctx context.Context, state ente
 		// Stage observation: SceneManager.EnterScene RPC, one observation per send (waits between sends are not in it).
 		// This is the prime suspect under load — it routes through SceneManager → Scene AssignScene + Kafka.
 		// If err25 root cause is "async chain stalls", this histogram is where the long tail will appear.
+		// WaitForReady:scene_manager 正在重启、一条能用的连接都没有时,等它回来再发(至多 timeout),理由同
+		// commitEnterGameSession 的 GetSession。发出去之后断线照旧报错:那时它可能已经执行了一半。
 		enterSceneTimer := observeStage(applyEnterSceneSeconds)
-		resp, err := l.svcCtx.SceneManagerClient.EnterScene(ctx, req, zrpc.WithCallTimeout(timeout))
+		resp, err := l.svcCtx.SceneManagerClient.EnterScene(ctx, req, zrpc.WithCallTimeout(timeout), grpc.WaitForReady(true))
 		enterSceneTimer()
 		if err != nil {
 			logx.Errorf("SceneManager.EnterScene failed for player %d: %v", state.playerID, err)

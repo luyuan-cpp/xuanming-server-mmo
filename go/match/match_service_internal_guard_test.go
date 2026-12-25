@@ -64,6 +64,7 @@ func TestMatchServicesClassifiedByGeneratedClientSet(t *testing.T) {
 		matchpb.MatchInternal_CancelActivityBattle_FullMethodName,
 		matchpb.MatchInternal_ListStrandedFormations_FullMethodName,
 		matchpb.MatchInternal_ResolveStrandedFormation_FullMethodName,
+		matchpb.MatchInternal_ReadPlayerTeams_FullMethodName,
 		teampb.TeamAuthority_ReadMembership_FullMethodName,
 		rfpb.RoleFenceParticipant_PrepareRoleFreeze_FullMethodName,
 	} {
@@ -106,6 +107,7 @@ func TestMatchEntryRejectsClientCallToInternalServices(t *testing.T) {
 		matchpb.MatchInternal_StartActivityBattle_FullMethodName,
 		matchpb.MatchInternal_ListStrandedFormations_FullMethodName,
 		matchpb.MatchInternal_ResolveStrandedFormation_FullMethodName,
+		matchpb.MatchInternal_ReadPlayerTeams_FullMethodName,
 		teampb.TeamAuthority_ReadMembership_FullMethodName,
 		rfpb.RoleFenceParticipant_PrepareRoleFreeze_FullMethodName,
 	} {

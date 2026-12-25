@@ -1090,6 +1090,7 @@ type WuxingTowerLeaderboardEntry struct {
 	SigilIds         []uint32               `protobuf:"varint,7,rep,packed,name=sigil_ids,json=sigilIds,proto3" json:"sigil_ids,omitempty"`
 	UseFreePreset    bool                   `protobuf:"varint,8,opt,name=use_free_preset,json=useFreePreset,proto3" json:"use_free_preset,omitempty"`
 	ResonanceElement uint32                 `protobuf:"varint,9,opt,name=resonance_element,json=resonanceElement,proto3" json:"resonance_element,omitempty"`
+	AchievedMs       uint64                 `protobuf:"varint,10,opt,name=achieved_ms,json=achievedMs,proto3" json:"achieved_ms,omitempty"` // 达成时刻：关数与总回合都相同时，先达成的在前
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -1187,13 +1188,20 @@ func (x *WuxingTowerLeaderboardEntry) GetResonanceElement() uint32 {
 	return 0
 }
 
+func (x *WuxingTowerLeaderboardEntry) GetAchievedMs() uint64 {
+	if x != nil {
+		return x.AchievedMs
+	}
+	return 0
+}
+
 type WuxingTowerStateSnapshot struct {
 	state                      protoimpl.MessageState         `protogen:"open.v1"`
 	WeekKey                    uint32                         `protobuf:"varint,1,opt,name=week_key,json=weekKey,proto3" json:"week_key,omitempty"`
 	RunActive                  bool                           `protobuf:"varint,2,opt,name=run_active,json=runActive,proto3" json:"run_active,omitempty"`
 	RunId                      uint64                         `protobuf:"varint,3,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
-	CurrentFloor               uint32                         `protobuf:"varint,4,opt,name=current_floor,json=currentFloor,proto3" json:"current_floor,omitempty"`                                               // 当前待推进关（V2 为 1..6）
-	MaxFloors                  uint32                         `protobuf:"varint,5,opt,name=max_floors,json=maxFloors,proto3" json:"max_floors,omitempty"`                                                        // V2 为 6 关
+	CurrentFloor               uint32                         `protobuf:"varint,4,opt,name=current_floor,json=currentFloor,proto3" json:"current_floor,omitempty"`                                               // 当前待推进关（1..6）
+	MaxFloors                  uint32                         `protobuf:"varint,5,opt,name=max_floors,json=maxFloors,proto3" json:"max_floors,omitempty"`                                                        // 总关数（6）
 	CurrentFloorDungeonId      uint32                         `protobuf:"varint,6,opt,name=current_floor_dungeon_id,json=currentFloorDungeonId,proto3" json:"current_floor_dungeon_id,omitempty"`                // 当前战斗节点开战应传入的 PVE_SOLO battle_config_id
 	CurrentFloorLeylineElement uint32                         `protobuf:"varint,7,opt,name=current_floor_leyline_element,json=currentFloorLeylineElement,proto3" json:"current_floor_leyline_element,omitempty"` // 本关环境五行灵脉（1..5）
 	RunTotalRounds             uint32                         `protobuf:"varint,8,opt,name=run_total_rounds,json=runTotalRounds,proto3" json:"run_total_rounds,omitempty"`
@@ -1205,7 +1213,7 @@ type WuxingTowerStateSnapshot struct {
 	Revision                   uint64                         `protobuf:"varint,14,opt,name=revision,proto3" json:"revision,omitempty"`
 	WeeklyLeaderboard          []*WuxingTowerLeaderboardEntry `protobuf:"bytes,15,rep,name=weekly_leaderboard,json=weeklyLeaderboard,proto3" json:"weekly_leaderboard,omitempty"`
 	RunWeekKey                 uint32                         `protobuf:"varint,16,opt,name=run_week_key,json=runWeekKey,proto3" json:"run_week_key,omitempty"`                                       // 本轮开局周键（跨周保留在途轮次不清空）
-	RealmVersion               uint32                         `protobuf:"varint,17,opt,name=realm_version,json=realmVersion,proto3" json:"realm_version,omitempty"`                                   // 2=V2 6 关奇策秘境
+	RealmVersion               uint32                         `protobuf:"varint,17,opt,name=realm_version,json=realmVersion,proto3" json:"realm_version,omitempty"`                                   // 玩法规则版本（当前 2）
 	UseFreePreset              bool                           `protobuf:"varint,18,opt,name=use_free_preset,json=useFreePreset,proto3" json:"use_free_preset,omitempty"`                              // true=公平 3x3 试炼模式
 	CharacterPresetId          uint32                         `protobuf:"varint,19,opt,name=character_preset_id,json=characterPresetId,proto3" json:"character_preset_id,omitempty"`                  // 公平模式人物预设（101..103）
 	PetPresetId                uint32                         `protobuf:"varint,20,opt,name=pet_preset_id,json=petPresetId,proto3" json:"pet_preset_id,omitempty"`                                    // 公平模式灵宠预设（201..203）
@@ -1218,6 +1226,7 @@ type WuxingTowerStateSnapshot struct {
 	WeeklyBestFloorPreset      uint32                         `protobuf:"varint,27,opt,name=weekly_best_floor_preset,json=weeklyBestFloorPreset,proto3" json:"weekly_best_floor_preset,omitempty"`    // 本周公平试炼最高通关关数
 	WeeklyBestRoundsPreset     uint32                         `protobuf:"varint,28,opt,name=weekly_best_rounds_preset,json=weeklyBestRoundsPreset,proto3" json:"weekly_best_rounds_preset,omitempty"` // 本周公平试炼全通最速回合
 	WeeklyLeaderboardPreset    []*WuxingTowerLeaderboardEntry `protobuf:"bytes,29,rep,name=weekly_leaderboard_preset,json=weeklyLeaderboardPreset,proto3" json:"weekly_leaderboard_preset,omitempty"` // 本周公平试炼分榜 Top 20
+	AdRerollUsed               bool                           `protobuf:"varint,30,opt,name=ad_reroll_used,json=adRerollUsed,proto3" json:"ad_reroll_used,omitempty"`                                 // 本轮看广告换一批奇策的机会已用掉（每局 1 次）
 	unknownFields              protoimpl.UnknownFields
 	sizeCache                  protoimpl.SizeCache
 }
@@ -1453,6 +1462,13 @@ func (x *WuxingTowerStateSnapshot) GetWeeklyLeaderboardPreset() []*WuxingTowerLe
 		return x.WeeklyLeaderboardPreset
 	}
 	return nil
+}
+
+func (x *WuxingTowerStateSnapshot) GetAdRerollUsed() bool {
+	if x != nil {
+		return x.AdRerollUsed
+	}
+	return false
 }
 
 type GetWuxingTowerStateRequest struct {
@@ -3005,7 +3021,7 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\x1cEquipWuxingFormationResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x122\n" +
 	"\x15equipped_formation_id\x18\x02 \x01(\rR\x13equippedFormationId\x12*\n" +
-	"\x05state\x18\x03 \x01(\v2\x14.SeasonStateSnapshotR\x05state\"\xc4\x02\n" +
+	"\x05state\x18\x03 \x01(\v2\x14.SeasonStateSnapshotR\x05state\"\xe5\x02\n" +
 	"\x1bWuxingTowerLeaderboardEntry\x12\x12\n" +
 	"\x04rank\x18\x01 \x01(\rR\x04rank\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x1f\n" +
@@ -3018,7 +3034,10 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\fformation_id\x18\x06 \x01(\rR\vformationId\x12\x1b\n" +
 	"\tsigil_ids\x18\a \x03(\rR\bsigilIds\x12&\n" +
 	"\x0fuse_free_preset\x18\b \x01(\bR\ruseFreePreset\x12+\n" +
-	"\x11resonance_element\x18\t \x01(\rR\x10resonanceElement\"\xd2\n" +
+	"\x11resonance_element\x18\t \x01(\rR\x10resonanceElement\x12\x1f\n" +
+	"\vachieved_ms\x18\n" +
+	" \x01(\x04R\n" +
+	"achievedMs\"\xf8\n" +
 	"\n" +
 	"\x18WuxingTowerStateSnapshot\x12\x19\n" +
 	"\bweek_key\x18\x01 \x01(\rR\aweekKey\x12\x1d\n" +
@@ -3053,7 +3072,8 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\x12best_rounds_preset\x18\x1a \x01(\rR\x10bestRoundsPreset\x127\n" +
 	"\x18weekly_best_floor_preset\x18\x1b \x01(\rR\x15weeklyBestFloorPreset\x129\n" +
 	"\x19weekly_best_rounds_preset\x18\x1c \x01(\rR\x16weeklyBestRoundsPreset\x12X\n" +
-	"\x19weekly_leaderboard_preset\x18\x1d \x03(\v2\x1c.WuxingTowerLeaderboardEntryR\x17weeklyLeaderboardPreset\"\x1c\n" +
+	"\x19weekly_leaderboard_preset\x18\x1d \x03(\v2\x1c.WuxingTowerLeaderboardEntryR\x17weeklyLeaderboardPreset\x12$\n" +
+	"\x0ead_reroll_used\x18\x1e \x01(\bR\fadRerollUsed\"\x1c\n" +
 	"\x1aGetWuxingTowerStateRequest\"\x84\x01\n" +
 	"\x1bGetWuxingTowerStateResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12/\n" +

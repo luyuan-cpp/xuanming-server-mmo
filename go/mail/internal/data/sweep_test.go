@@ -4,6 +4,7 @@ package data
 // 的 SQL 层回归:纯函数钉住条件的位置与占位符;TiDB 用例(门控同 repo_integration_test.go 的 MAIL_RANK_TEST_TIDB)钉住真库效果。
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"strings"
@@ -12,8 +13,40 @@ import (
 
 	assetpb "proto/common/asset"
 	mailpb "proto/mail"
+	"shared/authoritysql"
 	"shared/workshard"
 )
+
+// 一条删不掉不挡后面的;闸门冻结、预算用完就停。只回第一个错误:先失败后冻结的一轮不能被判成「确定没写」。
+func TestSweepEachGoesPastOneBadCandidate(t *testing.T) {
+	broken, other := errors.New("broken row"), errors.New("other row")
+	cancelled, cancel := context.WithCancel(context.Background())
+	cancel()
+	for _, tc := range []struct {
+		name     string
+		ctx      context.Context
+		outcomes []error
+		visited  int
+		want     error
+		frozen   bool
+	}{
+		{"都删掉了", context.Background(), []error{nil, nil}, 2, nil, false},
+		{"中间一条坏的,后面照删", context.Background(), []error{nil, broken, nil}, 3, broken, false},
+		{"两条坏的,回第一条", context.Background(), []error{broken, other, nil}, 3, broken, false},
+		{"冻结就停,确定没写", context.Background(), []error{nil, authoritysql.ErrWriterFrozen, nil}, 2, authoritysql.ErrWriterFrozen, true},
+		{"先失败后冻结,不算确定没写", context.Background(), []error{broken, authoritysql.ErrWriterFrozen, nil}, 2, broken, false},
+		{"预算用完就停", cancelled, []error{broken, nil}, 1, broken, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			visited := 0
+			err := sweepEach(tc.ctx, tc.outcomes, func(outcome error) error { visited++; return outcome })
+			if visited != tc.visited || !errors.Is(err, tc.want) || authoritysql.IsWriterFrozen(err) != tc.frozen {
+				t.Fatalf("visited=%d err=%v frozen=%v, want visited=%d err=%v frozen=%v",
+					visited, err, authoritysql.IsWriterFrozen(err), tc.visited, tc.want, tc.frozen)
+			}
+		})
+	}
+}
 
 // 候选读与非法行计数都带片号列的条件(清理索引以它打头),放在 LIMIT 之前,都不排序(读够就停);占位符个数与 Sweep 传的实参一致
 // (候选读:cutoff、片号……、limit;计数:片号……、limit);零值条件不过滤;两条都是普通读。

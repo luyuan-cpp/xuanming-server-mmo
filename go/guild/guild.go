@@ -19,7 +19,7 @@ import (
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/logx"
-	"github.com/zeromicro/go-zero/core/netx"
+	"github.com/zeromicro/go-zero/core/proc"
 	"github.com/zeromicro/go-zero/core/service"
 	"github.com/zeromicro/go-zero/zrpc"
 	clientv3 "go.etcd.io/etcd/client/v3"
@@ -232,8 +232,7 @@ func main() {
 	if err := repo.ConfigureRoleFence(fenceStates, authoritysql.Backend(config.AppConfig.MySQL.Backend)); err != nil {
 		logx.Must(err)
 	}
-	// 角色护栏参与者要等 guildLogic 建好才装配(删角收尾提交后要推送),那时节点已经注册进 etcd;协调者密钥在这里先核一遍,
-	// 配置错的实例不注册。
+	// 角色护栏参与者要等 guildLogic 建好才装配(删角收尾提交后要推送);协调者密钥在这里先核一遍,配置错的实例早点退出。
 	if err := rolefence.ValidateCoordinatorSecret(os.Getenv(rolefence.CoordinatorSecretEnv)); err != nil {
 		logx.Must(fmt.Errorf("guild role fence participant: %w", err))
 	}
@@ -251,7 +250,7 @@ func main() {
 	}
 	logx.Infof("[guild] Database version %s meets minimum requirement (TiDB or MySQL 8.0.29+)", dbVersion)
 
-	// Register node with etcd
+	// 备好本进程的 etcd 身份:uuid 从这里起就能用,登记进 etcd 要等 gRPC 端口开始接客(本函数末尾)。
 	host, port, err := splitHostPort(config.AppConfig.ListenOn)
 	if err != nil {
 		logx.Must(fmt.Errorf("parse listen address: %w", err))
@@ -261,9 +260,7 @@ func main() {
 		logx.Must(err)
 	}
 
-	// 写进 NodeInfo 的是对外可拨的 IP,不是监听地址:K8s 上 ListenOn 是 0.0.0.0(监听所有网卡),原样写进去路由服拨不通
-	// (2026-10-16 补 K8s 清单时发现;本地 127.0.0.1 不受影响)。口径与 trade / chat / client_rpc_router 相同。
-	n, err := node.NewNode(nodeType, advertisedHost(host), port)
+	n, err := node.NewNode(nodeType, host, port, config.AppConfig.Etcd.Key)
 	if err != nil {
 		logx.Must(fmt.Errorf("create node: %w", err))
 	}
@@ -272,9 +269,6 @@ func main() {
 			n.Close()
 		}
 	}()
-
-	n.KeepAlive()
-	logx.Infof("Guild node registered: id=%d uuid=%s", n.Info.NodeId, n.Info.NodeUuid)
 
 	// 这个客户端给 killswitch 与场景节点镜像做 watch;WithFailover 让 watch 不会停在坏掉的 etcd 成员上(etcdwatch 包注释)。
 	// guild_id 与 op_id 只由发号器发(号段),guild 不申领 snowflake 槽位、不写水位,也没有失槽退出(2026-11-12 删)。
@@ -301,7 +295,7 @@ func main() {
 	// ⚠️ 这个 defer 必须写在 `defer etcdCli.Close()` 之后:defer 是后进先出,
 	// 先取消 watch 循环,再关 etcd 客户端,否则 watch 会撞上一个已经 Close 的 client。
 	defer ksCancel()
-	// NodeTypes:认 type/GuildNodeService/ 下的规则;本进程的 uuid 上面注册时已经拿到(docs/design/rpc-kill-switch.md §5)。
+	// NodeTypes:认 type/GuildNodeService/ 下的规则;本进程的 uuid 上面 NewNode 时已经定下(docs/design/rpc-kill-switch.md §5)。
 	ks := killswitch.New(killswitch.Config{
 		Prefix:    config.AppConfig.KillSwitchPrefix,
 		NodeTypes: []string{base.ENodeType_name[int32(nodeType)]},
@@ -384,7 +378,7 @@ func main() {
 		// 自动放弃另需 Loop.Ledger(上一行)。
 		assetPipe.AttachMaintenanceLeader(svcCtx.ControlRedis, n.Info.NodeUuid)
 		// 重投循环的到期扫描按玩家分片,分给本 zone 注册的 stable guild 副本(缺口清单第 25 条,
-		// docs/design/assetop-redelivery-sharding-20261110.md)。同样必须在 Start 之前;身份取上面注册拿到的 zone 与 uuid。
+		// docs/design/assetop-redelivery-sharding-20261110.md)。同样必须在 Start 之前;身份取上面 NewNode 定下的 zone 与 uuid,登记进 etcd 之前成员表里没有本副本,不负责任何片。
 		if err := assetPipe.AttachWorkShards(n.Info.ZoneId, n.Info.NodeUuid); err != nil {
 			logx.Must(fmt.Errorf("guild asset redelivery sharding: %w", err))
 		}
@@ -552,6 +546,8 @@ func main() {
 		OpIDs:        assetOpIDs,
 		BountyIDs:    guildIDs,
 		Match:        warMatch,
+		Display:      svcCtx.DataServiceClient,
+		Friends:      svcCtx.FriendClient,
 		PlayerRedis:  svcCtx.PlayerRedis,
 		ControlRedis: svcCtx.ControlRedis,
 		Now:          time.Now,
@@ -587,6 +583,7 @@ func main() {
 	}
 
 	// Start gRPC server
+	config.AppConfig.Etcd.Key = "" // 非空时 go-zero 会自己再登记一份,见 shared/noderegistry 包注释「服务地址」
 	serverRegistered := make(chan struct{})
 	s := zrpc.MustNewServer(config.AppConfig.RpcServerConf, func(grpcServer *grpc.Server) {
 		defer close(serverRegistered)
@@ -800,11 +797,25 @@ func main() {
 		shutdownComplete = true
 	}()
 	ownerReady = true
+
+	// 先起 gRPC,再注册:路由服一看到节点就会拨,端口还没 accept 时注册等于公布一个会拒连的节点。
+	// Start 阻塞到服务退出,所以放后台 goroutine;刻意用裸 go:Start 在监听失败时 panic,那就应该让进程死掉。
+	serveDone := make(chan struct{})
+	go func() {
+		defer close(serveDone)
+		s.Start()
+	}()
+	if err := n.Register(config.AppConfig.ListenOn); err != nil {
+		logx.Must(fmt.Errorf("register guild node in etcd: %w", err))
+	}
+	proc.AddWrapUpListener(n.Deregister) // 停机信号一到先注销,再过 1 秒 go-zero 才让 gRPC 停止接客
+	logx.Infof("Guild node registered: id=%d uuid=%s", n.Info.NodeId, n.Info.NodeUuid)
+
 	// 「STARTED SUCCESSFULLY」是 tools/scripts/go_services.ps1 判定就绪的关键字，不要改。
 	fmt.Println("\n=============================================================")
 	fmt.Println("  GUILD SERVICE STARTED SUCCESSFULLY")
 	fmt.Println("=============================================================")
-	s.Start()
+	<-serveDone
 }
 
 // startAssetOpCleanup 起终态资产指令 / 过期计数行的清理 goroutine(guild.asset_op_cleanup,§5.22),
@@ -1194,30 +1205,6 @@ func logReport(stage string, r schemamigrate.Report) {
 	for _, line := range reportLines(r) {
 		logx.Infof("[guild] %s%s", stage, line)
 	}
-}
-
-// isUnspecifiedHost:""、0.0.0.0、:: 这类"监听所有网卡"的 host,不能原样写进 NodeInfo。
-func isUnspecifiedHost(host string) bool {
-	if host == "" {
-		return true
-	}
-	ip := net.ParseIP(host)
-	return ip != nil && ip.IsUnspecified()
-}
-
-// advertisedHost 决定写进 NodeInfo 的 IP(与 go/trade、go/chat 的 advertisedHost 同一口径):
-// POD_IP 优先(K8s 清单经 downward API 注入)→ ListenOn 的具体 host → 本机第一个非 loopback IP → 127.0.0.1。
-func advertisedHost(listenHost string) string {
-	if podIP := os.Getenv("POD_IP"); podIP != "" {
-		return podIP
-	}
-	if !isUnspecifiedHost(listenHost) {
-		return listenHost
-	}
-	if ip := netx.InternalIp(); ip != "" {
-		return ip
-	}
-	return "127.0.0.1"
 }
 
 func splitHostPort(address string) (string, uint32, error) {

@@ -122,7 +122,7 @@ func Build(c config.Config, dial func(endpoint string) (*grpc.ClientConn, error)
 		targets[nodeType] = discovery.NewNodeWatcher(name, name+".rpc/",
 			metrics.SetTargets,
 			func(entry discovery.NodeEntry) {
-				discovery.RemoveEndpointConn(entry.Endpoint)
+				discovery.RemoveEndpointConn(entry.Endpoint, 2*c.ForwardTimeout())
 				breakers.Remove(entry.Endpoint)
 			})
 	}

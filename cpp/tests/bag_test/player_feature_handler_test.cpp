@@ -58,6 +58,7 @@
 #include "table/proto/tip/common_error_tip.pb.h"
 #include "table/proto/tip/pet_error_tip.pb.h"
 #include "thread_context/ecs_context.h"
+#include "../mission_sample_tables.h"
 
 namespace {
 // 比较两份 proto:map 字段的序列化顺序不保证,两个不同实例的 SerializeAsString 不能直接比
@@ -151,9 +152,7 @@ protected:
         return segment.IsReady();
     }
     void SetUp() override {
-        MissionTableManager::Instance().Load();
-        ConditionTableManager::Instance().Load();
-        RewardTableManager::Instance().Load();
+        mission_samples::Install();
         ItemTableManager::Instance().Load();
         DungeonTableManager::Instance().Load();
         MonsterTableManager::Instance().Load();

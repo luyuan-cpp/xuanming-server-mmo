@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 
 	"match/internal/metrics"
@@ -118,6 +119,33 @@ func lockOriginalFences(ctx context.Context, tx *sql.Tx, originals []*pb.MatchAu
 	}
 	_, err := rolefence.LockAll(ctx, tx, expects...)
 	return err
+}
+
+// lockRoleFences 按 player_id 升序锁住这些人的护栏副本行,先于本事务的一切业务行,回其中已经注销的。战果入账(ApplyRating、ApplyRankedRating、
+// ApplyJianghuDuelBattleResult)和生死战书的应答(MutateJianghuDuelInvite)第一步都调它:不给注销的人写任何行,写给对手的行里不留他的名字
+// (docs/design/account-deletion.md §6.2)。
+//
+// 战果平时几秒就入账,注销有冷静期,只有结果消费停了很久才会等到他注销以后。要持锁,不能只读一眼:他的收尾每一批也先锁这一行,
+// 所以要么等我们提交、把刚写的一起清掉,要么先提交、我们看得到墓碑。
+//
+// 只给「这些人的副本早就锁过」的事务用:没有副本行的锁不住,这里当作没注销。成局、下战书时都锁过,行又从不删除,所以不会缺。
+// 第一次碰到这个人的入口要用 rolefence.LockAll,缺行由 Fenced 补上再来(captureChallengeOriginals)。
+// 也不看冻结:冻结中的人照常入账、照常应答,写下的行随后的收尾会清;战书成局时还要核全员。
+func lockRoleFences(ctx context.Context, tx *sql.Tx, players []uint64) (map[uint64]bool, error) {
+	removed := map[uint64]bool{}
+	for _, player := range slices.Compact(slices.Sorted(slices.Values(players))) {
+		fence, err := rolefence.Lock(ctx, tx, player)
+		if errors.Is(err, rolefence.ErrMissing) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		if fence.Account == "" {
+			removed[player] = true
+		}
+	}
+	return removed, nil
 }
 
 // 角色P按uint64升序，先于所有匹配票/成局/意图行。测试只可显式注入独立目录替身。

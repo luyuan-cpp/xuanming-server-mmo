@@ -79,7 +79,7 @@ func (s *Store) DirectAdmission(ctx context.Context, key *pb.MatchDirectIntentRe
 }
 
 // DirectPayloadByBattle 按 (kind, battle_id) 读出已提交直接开局意图的确定性请求正文（如帮战守旗阵 AI 守擂快照）。
-// exit_prepared 两个取值都写上，只为用上以它打头的索引：不写就只剩主键的 kind 段可用，每局都要把这一种意图从头扫一遍，而帮战的意图从不清理。
+// exit_prepared 两个取值都写上，只为用上以它打头的索引：不写就只剩主键的 kind 段可用，每局都要把这一种意图从头扫一遍，而帮战的意图要留 30 天。
 func (s *Store) DirectPayloadByBattle(ctx context.Context, kind uint32, battleID uint64) ([]byte, error) {
 	if kind == 0 || battleID == 0 || s == nil || s.DB == nil {
 		return nil, nil
@@ -170,7 +170,7 @@ func (s *Store) prepareDirectAdmissionOnce(ctx context.Context, key *pb.MatchDir
 	if err != nil {
 		return nil, err
 	}
-	// TiDB 的缺行 FOR UPDATE 不提供主键占位；先在原 P 事务抢同一永久主键。
+	// TiDB 的缺行 FOR UPDATE 不提供主键占位；先在原 P 事务抢同一主键。
 	// 只将这条 INSERT 的重复主键交给锁内原件复核，截断、锁超时等错误仍返回。
 	if _, err = tx.ExecContext(ctx, "INSERT INTO match_direct_intent(kind,owner_id,request_high,request_low,payload,battle_id,cancelled,owner_account,owner_revision,created_ms) VALUES(?,?,?,?,?,0,0,?,?,"+fenceNowMsSQL+")", key.Kind, key.OwnerId, key.RequestHigh, key.RequestLow, payload, actor.OwnerAccount, actor.OwnerRevision); err != nil {
 		var duplicate *mysql.MySQLError
@@ -185,7 +185,7 @@ func (s *Store) prepareDirectAdmissionOnce(ctx context.Context, key *pb.MatchDir
 	if current == nil || !bytes.Equal(current.Payload, payload) {
 		return nil, ErrDirectConflict
 	}
-	// 永久取消只认同正文；墓碑不需要伪造已经准备过的 actor 绑定。
+	// 取消过的只认同正文；墓碑不需要伪造已经准备过的 actor 绑定。
 	if current.Cancelled {
 		return nil, ErrDirectCancelled
 	}

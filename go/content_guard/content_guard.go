@@ -5,7 +5,7 @@
 // 判定是纯内存计算,请求路径上不访问 etcd,etcd 不可用时继续用已加载的词库。
 //
 // 发现方式:
-//   - Go 调用方(login / guild / chat)按 go-zero 的 Etcd.Key(contentguard.rpc)找;
+//   - Go 调用方(login / guild / chat)按服务名(yaml 的 Etcd.Key,contentguard.rpc)找;
 //   - C++ scene 按 NodeInfo 前缀 ContentGuardNodeService.rpc 找。
 package main
 
@@ -13,7 +13,6 @@ import (
 	"context"
 	"flag"
 	"fmt"
-	"net"
 	"os"
 	"strings"
 	"time"
@@ -35,6 +34,7 @@ import (
 	"shared/clockcheck"
 	"shared/dsclient"
 	"shared/etcdwatch"
+	"shared/grpcclient"
 	"shared/grpckeepalive"
 	"shared/grpcstats"
 	"shared/killswitch"
@@ -45,7 +45,7 @@ import (
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/logx"
-	"github.com/zeromicro/go-zero/core/netx"
+	"github.com/zeromicro/go-zero/core/proc"
 	"github.com/zeromicro/go-zero/core/service"
 	"github.com/zeromicro/go-zero/zrpc"
 	clientv3 "go.etcd.io/etcd/client/v3"
@@ -107,7 +107,7 @@ func main() {
 				panic(fmt.Sprintf("content_guard: %s must be set (at least 32 bytes) when Platform.WeChat or Platform.Douyin is configured", accountdirectory.ContentGuardSecretEnv))
 			}
 		}
-		dsCli := zrpc.MustNewClient(dsclient.Conf(c.DataServiceRpc))
+		dsCli := grpcclient.MustNewClient(dsclient.Conf(c.DataServiceRpc))
 		dsRPC := dspb.NewDataServiceClient(dsCli.Conn())
 		lookup = platform.IdentityLookupFunc(func(callCtx context.Context, playerID uint64, account string) (platform.Identity, error) {
 			req := &dspb.GetPlayerChannelIdentityRequest{PlayerId: playerID, Account: account}
@@ -175,6 +175,8 @@ func main() {
 	})
 	kill.Start(ctx, etcdCli)
 
+	serviceKey := c.Etcd.Key
+	c.Etcd.Key = "" // 非空时 go-zero 会自己再登记一份,见 shared/noderegistry 包注释「服务地址」
 	s := zrpc.MustNewServer(c.RpcServerConf, func(grpcServer *grpc.Server) {
 		cgpb.RegisterContentGuardServer(grpcServer, handler)
 		if c.Mode == service.DevMode || c.Mode == service.TestMode {
@@ -198,13 +200,14 @@ func main() {
 
 	// 写进 NodeInfo 的是对外地址而不是监听地址:K8s 上 ListenOn 是 0.0.0.0,原样注册的话 scene 拨不通。
 	listenHost, port := parseListenOn(c.ListenOn)
-	advertise := advertisedHost(listenHost)
+	advertise := sharedregistry.AdvertisedHost(listenHost)
 	prefix := base.ENodeType_name[int32(nodeType)] + ".rpc" // 由枚举名派生,不手写
 	registration, err := sharedregistry.RegisterAfterListening(context.Background(), etcdCli, c.ListenOn, listenProbeTimeout, sharedregistry.Spec{
 		Prefix:          prefix,
 		NodeType:        uint32(nodeType),
 		ZoneId:          c.ZoneId,
 		LeaseTTL:        c.LeaseTTL,
+		ServiceKey:      serviceKey,
 		OnReclaimFailed: sharedregistry.ReallocateNewID, // 无状态,不以 node_id 派生任何持久身份,失租后换号即可
 		BuildValue: func(nodeID uint32, nodeUUID string) ([]byte, error) {
 			return protojson.Marshal(&base.NodeInfo{
@@ -223,6 +226,7 @@ func main() {
 		panic("content_guard: failed to register the node in etcd: " + err.Error())
 	}
 	registration.KeepAlive()
+	proc.AddWrapUpListener(registration.Close) // 停机信号一到先注销,再过 1 秒 go-zero 才让 gRPC 停止接客
 	defer registration.Close()
 	kill.AddInstance(registration.NodeUUID) // 认 instance/<本进程 uuid>/ 下的热关停规则
 
@@ -273,32 +277,6 @@ func parseListenOn(listenOn string) (string, uint32) {
 		fmt.Sscanf(parts[1], "%d", &port)
 	}
 	return host, port
-}
-
-// isUnspecifiedHost:""、0.0.0.0、:: 这类「监听所有网卡」的 host,不能原样写进 NodeInfo。
-func isUnspecifiedHost(host string) bool {
-	if host == "" {
-		return true
-	}
-	ip := net.ParseIP(host)
-	return ip != nil && ip.IsUnspecified()
-}
-
-// advertisedHost 决定写进 NodeInfo 的 IP(与路由服、chat、data_service 同一口径):
-//  1. POD_IP 环境变量(K8s Downward API 注入)优先;
-//  2. 否则 ListenOn 写了具体 host 就用它(本机 127.0.0.1);
-//  3. 否则取本机第一个非 loopback IP;拿不到退回 127.0.0.1。
-func advertisedHost(listenHost string) string {
-	if podIP := os.Getenv("POD_IP"); podIP != "" {
-		return podIP
-	}
-	if !isUnspecifiedHost(listenHost) {
-		return listenHost
-	}
-	if ip := netx.InternalIp(); ip != "" {
-		return ip
-	}
-	return "127.0.0.1"
 }
 
 // buildPlatformRouter 根据可选 Platform 配置组装外部平台审核路由器;未配置任何渠道时返回 nil(仅运行本地词库层)。

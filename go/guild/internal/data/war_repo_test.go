@@ -69,6 +69,13 @@ func warSilverBundle(silver uint64) ([]byte, error) {
 	return proto.Marshal(&assetpb.AssetBundle{Currencies: []*assetpb.CurrencyAmount{{CurrencyType: currencytype.Gold, Amount: silver}}})
 }
 
+// warSeedLeylines 建好本区全部灵脉行。
+func warSeedLeylines(t *testing.T, f warFixture) {
+	t.Helper()
+	_, err := f.war.EnsureZoneLeylines(f.ctx, warTestZone, testNowMs)
+	require.NoError(t, err)
+}
+
 // warSeedBounty 直接插一张追杀令(绕开 PostBounty 的预扣流程,夹具要的是「已经 ACTIVE」的行)。
 func warSeedBounty(t *testing.T, f warFixture, rec *pb.GuildWarBountyRecord) {
 	t.Helper()
@@ -423,10 +430,27 @@ func TestPostBountyEscrowFinalizeSettlesTheBounty(t *testing.T) {
 	}
 }
 
+// 替帮里发追杀令要长老以上:不是受害者本人的帮众、以及动公费的帮众都不行。
+func TestPostBounty_OnlyOfficersPostForTheGuild(t *testing.T) {
+	f := openWarFixture(t)
+	post := func(issuer uint64, needOfficer bool, tier pb.GuildWarBountyTier) error {
+		_, _, _, err := f.war.PostBounty(f.ctx, PostBountyInput{
+			NeedOfficer: needOfficer, BountyID: warTestBounty, ZoneID: warTestZone, WeekKey: warTestWeekKey, DayKey: econDayKey,
+			IssuerPlayerID: issuer, IssuerGuildID: warTestHunterGuild, TargetPlayerID: warTestTarget, TargetGuildID: warTestTargetGuild,
+			Tier: tier, PoolSilver: 4500, PublicBoard: true, TTLSec: 3600, NowMs: testNowMs,
+		})
+		return err
+	}
+	const normal, public = pb.GuildWarBountyTier_GUILD_WAR_BOUNTY_TIER_NORMAL_SILVER, pb.GuildWarBountyTier_GUILD_WAR_BOUNTY_TIER_GUILD_PUBLIC
+	require.ErrorIs(t, post(warTestHunter2, true, normal), ErrRankTooLow, "帮众替别人出头")
+	require.ErrorIs(t, post(warTestHunter2, false, public), ErrRankTooLow, "帮众动公费")
+	require.NoError(t, post(warTestHunter, true, normal), "帮主替帮里发")
+}
+
 // 灵脉快照(r2-gw#3):算 BannerDelta 之后、提交之前灵脉被另一场结算改过 → 回 ErrWarSettleStale,整笔不写;快照仍有效则照常落定。
 func TestSettleWarBattle_StaleLeylineSnapshotConflicts(t *testing.T) {
 	f := openWarFixture(t)
-	require.NoError(t, f.war.EnsureZoneLeylines(f.ctx, warTestZone, testNowMs))
+	warSeedLeylines(t, f)
 	mustExec(t, f.ctx, f.db, "UPDATE guild_war_leyline SET owner_guild_id=?, banner_hp=? WHERE zone_id=? AND leyline_id=?",
 		warTestTargetGuild, 500, warTestZone, 1)
 	d := war.ApplyBannerImpact(nil, testNowMs, warTestTargetGuild, 500, 0, warTestHunterGuild, false, false, true, true, false)
@@ -692,7 +716,7 @@ func TestPurgeTerminalBounties_DeletesOnlyOldTerminalRows(t *testing.T) {
 // 回 ErrWarSettleStale、整笔不写;按「攻方帮已不在」重算,破旗回归无主,灵脉不会判给一个不存在的帮。
 func TestSettleWarBattle_DisbandedAttackerCannotCaptureLeyline(t *testing.T) {
 	f := openWarFixture(t)
-	require.NoError(t, f.war.EnsureZoneLeylines(f.ctx, warTestZone, testNowMs))
+	warSeedLeylines(t, f)
 	mustExec(t, f.ctx, f.db, "UPDATE guild_war_leyline SET owner_guild_id=?, banner_hp=? WHERE zone_id=? AND leyline_id=?",
 		warTestTargetGuild, 1, warTestZone, 1)
 	planned := war.ApplyBannerImpact(nil, testNowMs, warTestTargetGuild, 1, 0, warTestHunterGuild, false, false, true, true, false)
@@ -729,7 +753,7 @@ func TestSettleWarBattle_DisbandedAttackerCannotCaptureLeyline(t *testing.T) {
 // 解散在同一事务里释放本帮灵脉、删本帮守旗快照(原先是提交之后另跑两条自动提交语句、错误被丢弃);别帮的灵脉与守旗不动。
 func TestDisbandGuild_ReleasesLeylineAndGarrisonInTheSameTransaction(t *testing.T) {
 	f := openWarFixture(t)
-	require.NoError(t, f.war.EnsureZoneLeylines(f.ctx, warTestZone, testNowMs))
+	warSeedLeylines(t, f)
 	mustExec(t, f.ctx, f.db, "UPDATE guild_war_leyline SET owner_guild_id=?, shield_until_ms=? WHERE zone_id=? AND leyline_id=?",
 		warTestHunterGuild, testNowMs+60_000, warTestZone, 2)
 	mustExec(t, f.ctx, f.db, "UPDATE guild_war_leyline SET owner_guild_id=? WHERE zone_id=? AND leyline_id=?", warTestTargetGuild, warTestZone, 1)

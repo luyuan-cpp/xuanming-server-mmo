@@ -27,6 +27,7 @@ java/mall_game/src/main/java/com/game/mall/HmacAuthentication.java	认证存储�
 robot/guild_activity_smoke.go	Name: "活动测"	帮会名
 robot/guild_economy_smoke.go	Name: "经济测"	帮会名
 robot/guild_smoke_scenario.go	:= "烟测	帮会名与帮会公告
+robot/guild_war_smoke.go	Name: "帮战测"	帮会名
 robot/guild_smoke_scenario.go	guildName + "二"	帮会名
 robot/guild_smoke_scenario.go	Announcement: "非成员不该能改"	帮会公告
 robot/ordering_smoke_groups.go	Name: "保序"	帮会名

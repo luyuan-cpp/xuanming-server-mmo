@@ -2297,6 +2297,163 @@ func (x *ResolveStrandedFormationResponse) GetAuditLine() string {
 	return ""
 }
 
+// ---- 一次读一批玩家的队伍(MatchInternal.ReadPlayerTeams) ----
+type ReadPlayerTeamsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PlayerIds     []uint64               `protobuf:"varint,1,rep,packed,name=player_ids,json=playerIds,proto3" json:"player_ids,omitempty"` // 1..64 人,非 0
+	Auth          *base.ServiceCallAuth  `protobuf:"bytes,2,opt,name=auth,proto3" json:"auth,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReadPlayerTeamsRequest) Reset() {
+	*x = ReadPlayerTeamsRequest{}
+	mi := &file_proto_match_match_internal_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReadPlayerTeamsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReadPlayerTeamsRequest) ProtoMessage() {}
+
+func (x *ReadPlayerTeamsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_internal_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReadPlayerTeamsRequest.ProtoReflect.Descriptor instead.
+func (*ReadPlayerTeamsRequest) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_internal_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *ReadPlayerTeamsRequest) GetPlayerIds() []uint64 {
+	if x != nil {
+		return x.PlayerIds
+	}
+	return nil
+}
+
+func (x *ReadPlayerTeamsRequest) GetAuth() *base.ServiceCallAuth {
+	if x != nil {
+		return x.Auth
+	}
+	return nil
+}
+
+type PlayerTeam struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	LeaderId      uint64                 `protobuf:"varint,1,opt,name=leader_id,json=leaderId,proto3" json:"leader_id,omitempty"`
+	MemberIds     []uint64               `protobuf:"varint,2,rep,packed,name=member_ids,json=memberIds,proto3" json:"member_ids,omitempty"` // 全体成员,含队长
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PlayerTeam) Reset() {
+	*x = PlayerTeam{}
+	mi := &file_proto_match_match_internal_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlayerTeam) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlayerTeam) ProtoMessage() {}
+
+func (x *PlayerTeam) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_internal_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlayerTeam.ProtoReflect.Descriptor instead.
+func (*PlayerTeam) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_internal_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *PlayerTeam) GetLeaderId() uint64 {
+	if x != nil {
+		return x.LeaderId
+	}
+	return 0
+}
+
+func (x *PlayerTeam) GetMemberIds() []uint64 {
+	if x != nil {
+		return x.MemberIds
+	}
+	return nil
+}
+
+type ReadPlayerTeamsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Reject        ActivityBattleReject   `protobuf:"varint,1,opt,name=reject,proto3,enum=match.ActivityBattleReject" json:"reject,omitempty"`                                         // 非 NONE = 没读成,调用方不能当成「没有队伍」
+	Teams         map[uint64]*PlayerTeam `protobuf:"bytes,2,rep,name=teams,proto3" json:"teams,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // 按请求里的 player_id 取;没有队伍的人不在里面
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReadPlayerTeamsResponse) Reset() {
+	*x = ReadPlayerTeamsResponse{}
+	mi := &file_proto_match_match_internal_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReadPlayerTeamsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReadPlayerTeamsResponse) ProtoMessage() {}
+
+func (x *ReadPlayerTeamsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_internal_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReadPlayerTeamsResponse.ProtoReflect.Descriptor instead.
+func (*ReadPlayerTeamsResponse) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_internal_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *ReadPlayerTeamsResponse) GetReject() ActivityBattleReject {
+	if x != nil {
+		return x.Reject
+	}
+	return ActivityBattleReject_ACTIVITY_BATTLE_REJECT_NONE
+}
+
+func (x *ReadPlayerTeamsResponse) GetTeams() map[uint64]*PlayerTeam {
+	if x != nil {
+		return x.Teams
+	}
+	return nil
+}
+
 // ---- 帮会全天帮战 V2 无匹配池直打(MatchInternal.StartGuildWarBattle) ----
 type StartGuildWarBattleRequest struct {
 	state               protoimpl.MessageState         `protogen:"open.v1"`
@@ -2315,7 +2472,7 @@ type StartGuildWarBattleRequest struct {
 
 func (x *StartGuildWarBattleRequest) Reset() {
 	*x = StartGuildWarBattleRequest{}
-	mi := &file_proto_match_match_internal_proto_msgTypes[23]
+	mi := &file_proto_match_match_internal_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2327,7 +2484,7 @@ func (x *StartGuildWarBattleRequest) String() string {
 func (*StartGuildWarBattleRequest) ProtoMessage() {}
 
 func (x *StartGuildWarBattleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_internal_proto_msgTypes[23]
+	mi := &file_proto_match_match_internal_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2340,7 +2497,7 @@ func (x *StartGuildWarBattleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartGuildWarBattleRequest.ProtoReflect.Descriptor instead.
 func (*StartGuildWarBattleRequest) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_internal_proto_rawDescGZIP(), []int{23}
+	return file_proto_match_match_internal_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *StartGuildWarBattleRequest) GetBattleConfigId() uint32 {
@@ -2412,7 +2569,7 @@ type StartGuildWarBattleResponse struct {
 
 func (x *StartGuildWarBattleResponse) Reset() {
 	*x = StartGuildWarBattleResponse{}
-	mi := &file_proto_match_match_internal_proto_msgTypes[24]
+	mi := &file_proto_match_match_internal_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2424,7 +2581,7 @@ func (x *StartGuildWarBattleResponse) String() string {
 func (*StartGuildWarBattleResponse) ProtoMessage() {}
 
 func (x *StartGuildWarBattleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_internal_proto_msgTypes[24]
+	mi := &file_proto_match_match_internal_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2437,7 +2594,7 @@ func (x *StartGuildWarBattleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartGuildWarBattleResponse.ProtoReflect.Descriptor instead.
 func (*StartGuildWarBattleResponse) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_internal_proto_rawDescGZIP(), []int{24}
+	return file_proto_match_match_internal_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *StartGuildWarBattleResponse) GetReject() ActivityBattleReject {
@@ -2485,7 +2642,7 @@ type ListPendingBattleScriptsRequest struct {
 
 func (x *ListPendingBattleScriptsRequest) Reset() {
 	*x = ListPendingBattleScriptsRequest{}
-	mi := &file_proto_match_match_internal_proto_msgTypes[25]
+	mi := &file_proto_match_match_internal_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2497,7 +2654,7 @@ func (x *ListPendingBattleScriptsRequest) String() string {
 func (*ListPendingBattleScriptsRequest) ProtoMessage() {}
 
 func (x *ListPendingBattleScriptsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_internal_proto_msgTypes[25]
+	mi := &file_proto_match_match_internal_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2510,7 +2667,7 @@ func (x *ListPendingBattleScriptsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPendingBattleScriptsRequest.ProtoReflect.Descriptor instead.
 func (*ListPendingBattleScriptsRequest) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_internal_proto_rawDescGZIP(), []int{25}
+	return file_proto_match_match_internal_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ListPendingBattleScriptsRequest) GetLimit() uint32 {
@@ -2541,7 +2698,7 @@ type PendingBattleScript struct {
 
 func (x *PendingBattleScript) Reset() {
 	*x = PendingBattleScript{}
-	mi := &file_proto_match_match_internal_proto_msgTypes[26]
+	mi := &file_proto_match_match_internal_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2553,7 +2710,7 @@ func (x *PendingBattleScript) String() string {
 func (*PendingBattleScript) ProtoMessage() {}
 
 func (x *PendingBattleScript) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_internal_proto_msgTypes[26]
+	mi := &file_proto_match_match_internal_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2566,7 +2723,7 @@ func (x *PendingBattleScript) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PendingBattleScript.ProtoReflect.Descriptor instead.
 func (*PendingBattleScript) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_internal_proto_rawDescGZIP(), []int{26}
+	return file_proto_match_match_internal_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *PendingBattleScript) GetScriptId() uint64 {
@@ -2621,7 +2778,7 @@ type ListPendingBattleScriptsResponse struct {
 
 func (x *ListPendingBattleScriptsResponse) Reset() {
 	*x = ListPendingBattleScriptsResponse{}
-	mi := &file_proto_match_match_internal_proto_msgTypes[27]
+	mi := &file_proto_match_match_internal_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2633,7 +2790,7 @@ func (x *ListPendingBattleScriptsResponse) String() string {
 func (*ListPendingBattleScriptsResponse) ProtoMessage() {}
 
 func (x *ListPendingBattleScriptsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_internal_proto_msgTypes[27]
+	mi := &file_proto_match_match_internal_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2646,7 +2803,7 @@ func (x *ListPendingBattleScriptsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPendingBattleScriptsResponse.ProtoReflect.Descriptor instead.
 func (*ListPendingBattleScriptsResponse) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_internal_proto_rawDescGZIP(), []int{27}
+	return file_proto_match_match_internal_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *ListPendingBattleScriptsResponse) GetReject() BattleScriptReviewReject {
@@ -2677,7 +2834,7 @@ type ReviewBattleScriptRequest struct {
 
 func (x *ReviewBattleScriptRequest) Reset() {
 	*x = ReviewBattleScriptRequest{}
-	mi := &file_proto_match_match_internal_proto_msgTypes[28]
+	mi := &file_proto_match_match_internal_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2689,7 +2846,7 @@ func (x *ReviewBattleScriptRequest) String() string {
 func (*ReviewBattleScriptRequest) ProtoMessage() {}
 
 func (x *ReviewBattleScriptRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_internal_proto_msgTypes[28]
+	mi := &file_proto_match_match_internal_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2702,7 +2859,7 @@ func (x *ReviewBattleScriptRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReviewBattleScriptRequest.ProtoReflect.Descriptor instead.
 func (*ReviewBattleScriptRequest) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_internal_proto_rawDescGZIP(), []int{28}
+	return file_proto_match_match_internal_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ReviewBattleScriptRequest) GetScriptId() uint64 {
@@ -2756,7 +2913,7 @@ type ReviewBattleScriptResponse struct {
 
 func (x *ReviewBattleScriptResponse) Reset() {
 	*x = ReviewBattleScriptResponse{}
-	mi := &file_proto_match_match_internal_proto_msgTypes[29]
+	mi := &file_proto_match_match_internal_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2768,7 +2925,7 @@ func (x *ReviewBattleScriptResponse) String() string {
 func (*ReviewBattleScriptResponse) ProtoMessage() {}
 
 func (x *ReviewBattleScriptResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_internal_proto_msgTypes[29]
+	mi := &file_proto_match_match_internal_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2781,7 +2938,7 @@ func (x *ReviewBattleScriptResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReviewBattleScriptResponse.ProtoReflect.Descriptor instead.
 func (*ReviewBattleScriptResponse) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_internal_proto_rawDescGZIP(), []int{29}
+	return file_proto_match_match_internal_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ReviewBattleScriptResponse) GetReject() BattleScriptReviewReject {
@@ -2949,7 +3106,23 @@ const file_proto_match_match_internal_proto_rawDesc = "" +
 	"\areplica\x18\x05 \x01(\tR\areplica\x12\x18\n" +
 	"\arefusal\x18\x06 \x01(\tR\arefusal\x12\x1d\n" +
 	"\n" +
-	"audit_line\x18\a \x01(\tR\tauditLine\"\xa4\x03\n" +
+	"audit_line\x18\a \x01(\tR\tauditLine\"i\n" +
+	"\x16ReadPlayerTeamsRequest\x12\x1d\n" +
+	"\n" +
+	"player_ids\x18\x01 \x03(\x04R\tplayerIds\x120\n" +
+	"\x04auth\x18\x02 \x01(\v2\x1c.common.base.ServiceCallAuthR\x04auth\"H\n" +
+	"\n" +
+	"PlayerTeam\x12\x1b\n" +
+	"\tleader_id\x18\x01 \x01(\x04R\bleaderId\x12\x1d\n" +
+	"\n" +
+	"member_ids\x18\x02 \x03(\x04R\tmemberIds\"\xdc\x01\n" +
+	"\x17ReadPlayerTeamsResponse\x123\n" +
+	"\x06reject\x18\x01 \x01(\x0e2\x1b.match.ActivityBattleRejectR\x06reject\x12?\n" +
+	"\x05teams\x18\x02 \x03(\v2).match.ReadPlayerTeamsResponse.TeamsEntryR\x05teams\x1aK\n" +
+	"\n" +
+	"TeamsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\x04R\x03key\x12'\n" +
+	"\x05value\x18\x02 \x01(\v2\x11.match.PlayerTeamR\x05value:\x028\x01\"\xa4\x03\n" +
 	"\x1aStartGuildWarBattleRequest\x12(\n" +
 	"\x10battle_config_id\x18\x01 \x01(\rR\x0ebattleConfigId\x12\x1d\n" +
 	"\n" +
@@ -3036,7 +3209,7 @@ const file_proto_match_match_internal_proto_rawDesc = "" +
 	"\"BATTLE_SCRIPT_REVIEW_REJECT_DENIED\x10\x01\x12'\n" +
 	"#BATTLE_SCRIPT_REVIEW_REJECT_INVALID\x10\x02\x12%\n" +
 	"!BATTLE_SCRIPT_REVIEW_REJECT_STALE\x10\x03\x12(\n" +
-	"$BATTLE_SCRIPT_REVIEW_REJECT_INTERNAL\x10\x042\x9a\n" +
+	"$BATTLE_SCRIPT_REVIEW_REJECT_INTERNAL\x10\x042\xec\n" +
 	"\n" +
 	"\rMatchInternal\x12\\\n" +
 	"\x13StartActivityBattle\x12!.match.StartActivityBattleRequest\x1a\".match.StartActivityBattleResponse\x12_\n" +
@@ -3051,7 +3224,8 @@ const file_proto_match_match_internal_proto_rawDesc = "" +
 	"\x18ResolveStrandedFormation\x12&.match.ResolveStrandedFormationRequest\x1a'.match.ResolveStrandedFormationResponse\x12k\n" +
 	"\x18ListPendingBattleScripts\x12&.match.ListPendingBattleScriptsRequest\x1a'.match.ListPendingBattleScriptsResponse\x12Y\n" +
 	"\x12ReviewBattleScript\x12 .match.ReviewBattleScriptRequest\x1a!.match.ReviewBattleScriptResponse\x12\\\n" +
-	"\x13StartGuildWarBattle\x12!.match.StartGuildWarBattleRequest\x1a\".match.StartGuildWarBattleResponseB\x14\x98\xd4a\x15Z\vproto/match\x80\x01\x00b\x06proto3"
+	"\x13StartGuildWarBattle\x12!.match.StartGuildWarBattleRequest\x1a\".match.StartGuildWarBattleResponse\x12P\n" +
+	"\x0fReadPlayerTeams\x12\x1d.match.ReadPlayerTeamsRequest\x1a\x1e.match.ReadPlayerTeamsResponseB\x14\x98\xd4a\x15Z\vproto/match\x80\x01\x00b\x06proto3"
 
 var (
 	file_proto_match_match_internal_proto_rawDescOnce sync.Once
@@ -3066,7 +3240,7 @@ func file_proto_match_match_internal_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_match_match_internal_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
-var file_proto_match_match_internal_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
+var file_proto_match_match_internal_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
 var file_proto_match_match_internal_proto_goTypes = []any{
 	(ActivityBattleReject)(0),                 // 0: match.ActivityBattleReject
 	(BattleOutcomeDecision)(0),                // 1: match.BattleOutcomeDecision
@@ -3099,98 +3273,108 @@ var file_proto_match_match_internal_proto_goTypes = []any{
 	(*ListStrandedFormationsResponse)(nil),    // 28: match.ListStrandedFormationsResponse
 	(*ResolveStrandedFormationRequest)(nil),   // 29: match.ResolveStrandedFormationRequest
 	(*ResolveStrandedFormationResponse)(nil),  // 30: match.ResolveStrandedFormationResponse
-	(*StartGuildWarBattleRequest)(nil),        // 31: match.StartGuildWarBattleRequest
-	(*StartGuildWarBattleResponse)(nil),       // 32: match.StartGuildWarBattleResponse
-	(*ListPendingBattleScriptsRequest)(nil),   // 33: match.ListPendingBattleScriptsRequest
-	(*PendingBattleScript)(nil),               // 34: match.PendingBattleScript
-	(*ListPendingBattleScriptsResponse)(nil),  // 35: match.ListPendingBattleScriptsResponse
-	(*ReviewBattleScriptRequest)(nil),         // 36: match.ReviewBattleScriptRequest
-	(*ReviewBattleScriptResponse)(nil),        // 37: match.ReviewBattleScriptResponse
-	(*battle.BattleActivityContext)(nil),      // 38: BattleActivityContext
-	(*base.ServiceCallAuth)(nil),              // 39: common.base.ServiceCallAuth
-	(*battle.BattleReplayEnvelope)(nil),       // 40: BattleReplayEnvelope
-	(battle.ESpectateTier)(0),                 // 41: eSpectateTier
-	(*base.AdminApproval)(nil),                // 42: common.base.AdminApproval
-	(*battle.BattlePlayerSnapshot)(nil),       // 43: BattlePlayerSnapshot
-	(*battle.BattleScript)(nil),               // 44: BattleScript
+	(*ReadPlayerTeamsRequest)(nil),            // 31: match.ReadPlayerTeamsRequest
+	(*PlayerTeam)(nil),                        // 32: match.PlayerTeam
+	(*ReadPlayerTeamsResponse)(nil),           // 33: match.ReadPlayerTeamsResponse
+	(*StartGuildWarBattleRequest)(nil),        // 34: match.StartGuildWarBattleRequest
+	(*StartGuildWarBattleResponse)(nil),       // 35: match.StartGuildWarBattleResponse
+	(*ListPendingBattleScriptsRequest)(nil),   // 36: match.ListPendingBattleScriptsRequest
+	(*PendingBattleScript)(nil),               // 37: match.PendingBattleScript
+	(*ListPendingBattleScriptsResponse)(nil),  // 38: match.ListPendingBattleScriptsResponse
+	(*ReviewBattleScriptRequest)(nil),         // 39: match.ReviewBattleScriptRequest
+	(*ReviewBattleScriptResponse)(nil),        // 40: match.ReviewBattleScriptResponse
+	nil,                                       // 41: match.ReadPlayerTeamsResponse.TeamsEntry
+	(*battle.BattleActivityContext)(nil),      // 42: BattleActivityContext
+	(*base.ServiceCallAuth)(nil),              // 43: common.base.ServiceCallAuth
+	(*battle.BattleReplayEnvelope)(nil),       // 44: BattleReplayEnvelope
+	(battle.ESpectateTier)(0),                 // 45: eSpectateTier
+	(*base.AdminApproval)(nil),                // 46: common.base.AdminApproval
+	(*battle.BattlePlayerSnapshot)(nil),       // 47: BattlePlayerSnapshot
+	(*battle.BattleScript)(nil),               // 48: BattleScript
 }
 var file_proto_match_match_internal_proto_depIdxs = []int32{
-	38, // 0: match.StartActivityBattleRequest.activity_context:type_name -> BattleActivityContext
-	39, // 1: match.StartActivityBattleRequest.auth:type_name -> common.base.ServiceCallAuth
+	42, // 0: match.StartActivityBattleRequest.activity_context:type_name -> BattleActivityContext
+	43, // 1: match.StartActivityBattleRequest.auth:type_name -> common.base.ServiceCallAuth
 	0,  // 2: match.StartActivityBattleResponse.reject:type_name -> match.ActivityBattleReject
 	8,  // 3: match.CancelActivityBattleRequest.original:type_name -> match.StartActivityBattleRequest
-	39, // 4: match.CancelActivityBattleRequest.auth:type_name -> common.base.ServiceCallAuth
-	39, // 5: match.CancelActivityBattleResponse.auth:type_name -> common.base.ServiceCallAuth
+	43, // 4: match.CancelActivityBattleRequest.auth:type_name -> common.base.ServiceCallAuth
+	43, // 5: match.CancelActivityBattleResponse.auth:type_name -> common.base.ServiceCallAuth
 	1,  // 6: match.CancelActivityBattleResponse.terminal_decision:type_name -> match.BattleOutcomeDecision
-	39, // 7: match.CommitBattleOutcomeRequest.auth:type_name -> common.base.ServiceCallAuth
-	40, // 8: match.CommitBattleOutcomeRequest.replay:type_name -> BattleReplayEnvelope
+	43, // 7: match.CommitBattleOutcomeRequest.auth:type_name -> common.base.ServiceCallAuth
+	44, // 8: match.CommitBattleOutcomeRequest.replay:type_name -> BattleReplayEnvelope
 	1,  // 9: match.CommitBattleOutcomeResponse.decision:type_name -> match.BattleOutcomeDecision
-	39, // 10: match.CommitBattleOutcomeResponse.auth:type_name -> common.base.ServiceCallAuth
-	39, // 11: match.SetSpectateFeaturedRequest.auth:type_name -> common.base.ServiceCallAuth
+	43, // 10: match.CommitBattleOutcomeResponse.auth:type_name -> common.base.ServiceCallAuth
+	43, // 11: match.SetSpectateFeaturedRequest.auth:type_name -> common.base.ServiceCallAuth
 	2,  // 12: match.SetSpectateFeaturedResponse.reject:type_name -> match.SpectateFeaturedReject
-	41, // 13: match.SetSpectateFeaturedResponse.tier:type_name -> eSpectateTier
+	45, // 13: match.SetSpectateFeaturedResponse.tier:type_name -> eSpectateTier
 	16, // 14: match.AcquireTrialOccupancyRequest.roster:type_name -> match.TrialOccupancyRole
-	39, // 15: match.AcquireTrialOccupancyRequest.auth:type_name -> common.base.ServiceCallAuth
+	43, // 15: match.AcquireTrialOccupancyRequest.auth:type_name -> common.base.ServiceCallAuth
 	3,  // 16: match.AcquireTrialOccupancyResponse.reject:type_name -> match.TrialOccupancyReject
-	39, // 17: match.ReleaseTrialOccupancyRequest.auth:type_name -> common.base.ServiceCallAuth
+	43, // 17: match.ReleaseTrialOccupancyRequest.auth:type_name -> common.base.ServiceCallAuth
 	3,  // 18: match.ReleaseTrialOccupancyResponse.reject:type_name -> match.TrialOccupancyReject
-	39, // 19: match.GetBattleCompletionRequest.auth:type_name -> common.base.ServiceCallAuth
+	43, // 19: match.GetBattleCompletionRequest.auth:type_name -> common.base.ServiceCallAuth
 	3,  // 20: match.GetBattleCompletionResponse.reject:type_name -> match.TrialOccupancyReject
 	1,  // 21: match.GetBattleCompletionResponse.decision:type_name -> match.BattleOutcomeDecision
-	39, // 22: match.GetBattleTerminalDecisionRequest.auth:type_name -> common.base.ServiceCallAuth
+	43, // 22: match.GetBattleTerminalDecisionRequest.auth:type_name -> common.base.ServiceCallAuth
 	1,  // 23: match.GetBattleTerminalDecisionResponse.decision:type_name -> match.BattleOutcomeDecision
-	39, // 24: match.GetBattleTerminalDecisionResponse.auth:type_name -> common.base.ServiceCallAuth
+	43, // 24: match.GetBattleTerminalDecisionResponse.auth:type_name -> common.base.ServiceCallAuth
 	4,  // 25: match.StrandedFormation.formation_class:type_name -> match.StrandedFormationClass
 	1,  // 26: match.StrandedFormation.terminal_decision:type_name -> match.BattleOutcomeDecision
 	25, // 27: match.StrandedFormation.tickets:type_name -> match.StrandedFormationTicket
-	39, // 28: match.ListStrandedFormationsRequest.auth:type_name -> common.base.ServiceCallAuth
+	43, // 28: match.ListStrandedFormationsRequest.auth:type_name -> common.base.ServiceCallAuth
 	26, // 29: match.ListStrandedFormationsResponse.formations:type_name -> match.StrandedFormation
 	5,  // 30: match.ResolveStrandedFormationRequest.mode:type_name -> match.StrandedFormationMode
-	39, // 31: match.ResolveStrandedFormationRequest.auth:type_name -> common.base.ServiceCallAuth
-	42, // 32: match.ResolveStrandedFormationRequest.approval:type_name -> common.base.AdminApproval
+	43, // 31: match.ResolveStrandedFormationRequest.auth:type_name -> common.base.ServiceCallAuth
+	46, // 32: match.ResolveStrandedFormationRequest.approval:type_name -> common.base.AdminApproval
 	6,  // 33: match.ResolveStrandedFormationResponse.verdict:type_name -> match.StrandedFormationVerdict
 	26, // 34: match.ResolveStrandedFormationResponse.formation:type_name -> match.StrandedFormation
-	43, // 35: match.StartGuildWarBattleRequest.ai_defender_snapshots:type_name -> BattlePlayerSnapshot
-	38, // 36: match.StartGuildWarBattleRequest.activity_context:type_name -> BattleActivityContext
-	39, // 37: match.StartGuildWarBattleRequest.auth:type_name -> common.base.ServiceCallAuth
-	0,  // 38: match.StartGuildWarBattleResponse.reject:type_name -> match.ActivityBattleReject
-	39, // 39: match.ListPendingBattleScriptsRequest.auth:type_name -> common.base.ServiceCallAuth
-	44, // 40: match.PendingBattleScript.content:type_name -> BattleScript
-	7,  // 41: match.ListPendingBattleScriptsResponse.reject:type_name -> match.BattleScriptReviewReject
-	34, // 42: match.ListPendingBattleScriptsResponse.scripts:type_name -> match.PendingBattleScript
-	39, // 43: match.ReviewBattleScriptRequest.auth:type_name -> common.base.ServiceCallAuth
-	7,  // 44: match.ReviewBattleScriptResponse.reject:type_name -> match.BattleScriptReviewReject
-	8,  // 45: match.MatchInternal.StartActivityBattle:input_type -> match.StartActivityBattleRequest
-	10, // 46: match.MatchInternal.CancelActivityBattle:input_type -> match.CancelActivityBattleRequest
-	12, // 47: match.MatchInternal.CommitBattleOutcome:input_type -> match.CommitBattleOutcomeRequest
-	14, // 48: match.MatchInternal.SetSpectateFeatured:input_type -> match.SetSpectateFeaturedRequest
-	17, // 49: match.MatchInternal.AcquireTrialOccupancy:input_type -> match.AcquireTrialOccupancyRequest
-	19, // 50: match.MatchInternal.ReleaseTrialOccupancy:input_type -> match.ReleaseTrialOccupancyRequest
-	21, // 51: match.MatchInternal.GetBattleCompletion:input_type -> match.GetBattleCompletionRequest
-	23, // 52: match.MatchInternal.GetBattleTerminalDecision:input_type -> match.GetBattleTerminalDecisionRequest
-	27, // 53: match.MatchInternal.ListStrandedFormations:input_type -> match.ListStrandedFormationsRequest
-	29, // 54: match.MatchInternal.ResolveStrandedFormation:input_type -> match.ResolveStrandedFormationRequest
-	33, // 55: match.MatchInternal.ListPendingBattleScripts:input_type -> match.ListPendingBattleScriptsRequest
-	36, // 56: match.MatchInternal.ReviewBattleScript:input_type -> match.ReviewBattleScriptRequest
-	31, // 57: match.MatchInternal.StartGuildWarBattle:input_type -> match.StartGuildWarBattleRequest
-	9,  // 58: match.MatchInternal.StartActivityBattle:output_type -> match.StartActivityBattleResponse
-	11, // 59: match.MatchInternal.CancelActivityBattle:output_type -> match.CancelActivityBattleResponse
-	13, // 60: match.MatchInternal.CommitBattleOutcome:output_type -> match.CommitBattleOutcomeResponse
-	15, // 61: match.MatchInternal.SetSpectateFeatured:output_type -> match.SetSpectateFeaturedResponse
-	18, // 62: match.MatchInternal.AcquireTrialOccupancy:output_type -> match.AcquireTrialOccupancyResponse
-	20, // 63: match.MatchInternal.ReleaseTrialOccupancy:output_type -> match.ReleaseTrialOccupancyResponse
-	22, // 64: match.MatchInternal.GetBattleCompletion:output_type -> match.GetBattleCompletionResponse
-	24, // 65: match.MatchInternal.GetBattleTerminalDecision:output_type -> match.GetBattleTerminalDecisionResponse
-	28, // 66: match.MatchInternal.ListStrandedFormations:output_type -> match.ListStrandedFormationsResponse
-	30, // 67: match.MatchInternal.ResolveStrandedFormation:output_type -> match.ResolveStrandedFormationResponse
-	35, // 68: match.MatchInternal.ListPendingBattleScripts:output_type -> match.ListPendingBattleScriptsResponse
-	37, // 69: match.MatchInternal.ReviewBattleScript:output_type -> match.ReviewBattleScriptResponse
-	32, // 70: match.MatchInternal.StartGuildWarBattle:output_type -> match.StartGuildWarBattleResponse
-	58, // [58:71] is the sub-list for method output_type
-	45, // [45:58] is the sub-list for method input_type
-	45, // [45:45] is the sub-list for extension type_name
-	45, // [45:45] is the sub-list for extension extendee
-	0,  // [0:45] is the sub-list for field type_name
+	43, // 35: match.ReadPlayerTeamsRequest.auth:type_name -> common.base.ServiceCallAuth
+	0,  // 36: match.ReadPlayerTeamsResponse.reject:type_name -> match.ActivityBattleReject
+	41, // 37: match.ReadPlayerTeamsResponse.teams:type_name -> match.ReadPlayerTeamsResponse.TeamsEntry
+	47, // 38: match.StartGuildWarBattleRequest.ai_defender_snapshots:type_name -> BattlePlayerSnapshot
+	42, // 39: match.StartGuildWarBattleRequest.activity_context:type_name -> BattleActivityContext
+	43, // 40: match.StartGuildWarBattleRequest.auth:type_name -> common.base.ServiceCallAuth
+	0,  // 41: match.StartGuildWarBattleResponse.reject:type_name -> match.ActivityBattleReject
+	43, // 42: match.ListPendingBattleScriptsRequest.auth:type_name -> common.base.ServiceCallAuth
+	48, // 43: match.PendingBattleScript.content:type_name -> BattleScript
+	7,  // 44: match.ListPendingBattleScriptsResponse.reject:type_name -> match.BattleScriptReviewReject
+	37, // 45: match.ListPendingBattleScriptsResponse.scripts:type_name -> match.PendingBattleScript
+	43, // 46: match.ReviewBattleScriptRequest.auth:type_name -> common.base.ServiceCallAuth
+	7,  // 47: match.ReviewBattleScriptResponse.reject:type_name -> match.BattleScriptReviewReject
+	32, // 48: match.ReadPlayerTeamsResponse.TeamsEntry.value:type_name -> match.PlayerTeam
+	8,  // 49: match.MatchInternal.StartActivityBattle:input_type -> match.StartActivityBattleRequest
+	10, // 50: match.MatchInternal.CancelActivityBattle:input_type -> match.CancelActivityBattleRequest
+	12, // 51: match.MatchInternal.CommitBattleOutcome:input_type -> match.CommitBattleOutcomeRequest
+	14, // 52: match.MatchInternal.SetSpectateFeatured:input_type -> match.SetSpectateFeaturedRequest
+	17, // 53: match.MatchInternal.AcquireTrialOccupancy:input_type -> match.AcquireTrialOccupancyRequest
+	19, // 54: match.MatchInternal.ReleaseTrialOccupancy:input_type -> match.ReleaseTrialOccupancyRequest
+	21, // 55: match.MatchInternal.GetBattleCompletion:input_type -> match.GetBattleCompletionRequest
+	23, // 56: match.MatchInternal.GetBattleTerminalDecision:input_type -> match.GetBattleTerminalDecisionRequest
+	27, // 57: match.MatchInternal.ListStrandedFormations:input_type -> match.ListStrandedFormationsRequest
+	29, // 58: match.MatchInternal.ResolveStrandedFormation:input_type -> match.ResolveStrandedFormationRequest
+	36, // 59: match.MatchInternal.ListPendingBattleScripts:input_type -> match.ListPendingBattleScriptsRequest
+	39, // 60: match.MatchInternal.ReviewBattleScript:input_type -> match.ReviewBattleScriptRequest
+	34, // 61: match.MatchInternal.StartGuildWarBattle:input_type -> match.StartGuildWarBattleRequest
+	31, // 62: match.MatchInternal.ReadPlayerTeams:input_type -> match.ReadPlayerTeamsRequest
+	9,  // 63: match.MatchInternal.StartActivityBattle:output_type -> match.StartActivityBattleResponse
+	11, // 64: match.MatchInternal.CancelActivityBattle:output_type -> match.CancelActivityBattleResponse
+	13, // 65: match.MatchInternal.CommitBattleOutcome:output_type -> match.CommitBattleOutcomeResponse
+	15, // 66: match.MatchInternal.SetSpectateFeatured:output_type -> match.SetSpectateFeaturedResponse
+	18, // 67: match.MatchInternal.AcquireTrialOccupancy:output_type -> match.AcquireTrialOccupancyResponse
+	20, // 68: match.MatchInternal.ReleaseTrialOccupancy:output_type -> match.ReleaseTrialOccupancyResponse
+	22, // 69: match.MatchInternal.GetBattleCompletion:output_type -> match.GetBattleCompletionResponse
+	24, // 70: match.MatchInternal.GetBattleTerminalDecision:output_type -> match.GetBattleTerminalDecisionResponse
+	28, // 71: match.MatchInternal.ListStrandedFormations:output_type -> match.ListStrandedFormationsResponse
+	30, // 72: match.MatchInternal.ResolveStrandedFormation:output_type -> match.ResolveStrandedFormationResponse
+	38, // 73: match.MatchInternal.ListPendingBattleScripts:output_type -> match.ListPendingBattleScriptsResponse
+	40, // 74: match.MatchInternal.ReviewBattleScript:output_type -> match.ReviewBattleScriptResponse
+	35, // 75: match.MatchInternal.StartGuildWarBattle:output_type -> match.StartGuildWarBattleResponse
+	33, // 76: match.MatchInternal.ReadPlayerTeams:output_type -> match.ReadPlayerTeamsResponse
+	63, // [63:77] is the sub-list for method output_type
+	49, // [49:63] is the sub-list for method input_type
+	49, // [49:49] is the sub-list for extension type_name
+	49, // [49:49] is the sub-list for extension extendee
+	0,  // [0:49] is the sub-list for field type_name
 }
 
 func init() { file_proto_match_match_internal_proto_init() }
@@ -3204,7 +3388,7 @@ func file_proto_match_match_internal_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_match_match_internal_proto_rawDesc), len(file_proto_match_match_internal_proto_rawDesc)),
 			NumEnums:      8,
-			NumMessages:   30,
+			NumMessages:   34,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

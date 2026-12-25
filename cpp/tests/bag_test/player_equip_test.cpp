@@ -3627,6 +3627,62 @@ TEST_F(PlayerEquipTest, InlayThenRemoveRestoresTheInstanceAndTheGemCount)
 	EXPECT_EQ(kSuccess, PlayerEquipSystem::InlayGem(player, kGuidA, kWeaponAttackSocket, kAttackGem));
 }
 
+// 绑定宝石不会经装备变成可交易的:可交易装备只嵌可交易宝石;绑定装备先用绑定的,嵌进去时是哪种,取下来还是哪种。
+TEST_F(PlayerEquipTest, BoundGemsNeverBecomeTradableThroughEquipment)
+{
+	const auto gems = [](Guid guid, uint32_t count, bool bound)
+	{
+		ItemComp stack = MakeInstance(guid, kAttackGem);
+		stack.set_size(count);
+		stack.set_bound(bound);
+		return stack;
+	};
+	const auto tradableGems = [this] { return Inventory().GetTotalTradableItemCount(kAttackGem); };
+	const auto gemRecord = [this](Guid itemId) { return Inventory().GetItemCompByGuid(itemId)->equip().gems(0); };
+	ItemComp boundWeapon = MakeRolledInstance(kGuidB, kWeaponL1);
+	boundWeapon.set_bound(true);
+	Inventory().RestoreItems({{MakeRolledInstance(kGuidA, kWeaponL1), 5}, {boundWeapon, 6}, {gems(kGuidGemA, 2, true), kGemPosA}});
+
+	// 可交易装备、只有绑定宝石:不嵌,什么都不动。
+	const ForgeState before = CaptureForge();
+	EXPECT_EQ(kEquipGemNotOwned, PlayerEquipSystem::InlayGem(player, kGuidA, kWeaponAttackSocket, kAttackGem));
+	ExpectForgeUnchanged(before);
+
+	// 两种都有:可交易装备用可交易的,取下来还是可交易的。
+	Inventory().InsertItemForRestore(kGuidGemB, kAttackGem, 1, kGemPosB);
+	ASSERT_EQ(kSuccess, PlayerEquipSystem::InlayGem(player, kGuidA, kWeaponAttackSocket, kAttackGem));
+	EXPECT_FALSE(gemRecord(kGuidA).bound());
+	EXPECT_EQ(0u, tradableGems());
+	EXPECT_EQ(2u, CountOf(kAttackGem));
+	ASSERT_EQ(kSuccess, PlayerEquipSystem::RemoveGem(player, kGuidA, kWeaponAttackSocket));
+	EXPECT_EQ(1u, tradableGems());
+
+	// 绑定装备先用绑定的,取下来还是绑定的。
+	ASSERT_EQ(kSuccess, PlayerEquipSystem::InlayGem(player, kGuidB, kWeaponAttackSocket, kAttackGem));
+	EXPECT_TRUE(gemRecord(kGuidB).bound());
+	EXPECT_EQ(1u, tradableGems());
+	ASSERT_EQ(kSuccess, PlayerEquipSystem::RemoveGem(player, kGuidB, kWeaponAttackSocket));
+	EXPECT_EQ(1u, tradableGems());
+	EXPECT_EQ(3u, CountOf(kAttackGem));
+}
+
+// 背包没有空格时,只有同种且同绑定态的堆才塞得下退回的宝石:剩一堆可交易的,绑定宝石取不下来,也不会并进去。
+TEST_F(PlayerEquipTest, RemovingABoundGemDoesNotMergeIntoATradableStack)
+{
+	ItemComp weapon = MakeRolledInstance(kGuidA, kWeaponL1);
+	AddGem(weapon, kWeaponAttackSocket, kAttackGem);
+	weapon.set_bound(true);
+	weapon.mutable_equip()->mutable_gems(0)->set_bound(true);
+	ASSERT_EQ(kSuccess, Equipment().PutInstance(weapon, kWeaponSlot));
+	PutStack(kGuidGemA, kAttackGem, 5, 0);
+	Inventory().SetCapacityForRestore(1);
+	ASSERT_TRUE(Inventory().IsFull());
+	const ForgeState before = CaptureForge();
+
+	EXPECT_EQ(kEquipGemBagFull, PlayerEquipSystem::RemoveGem(player, kGuidA, kWeaponAttackSocket));
+	ExpectForgeUnchanged(before);
+}
+
 TEST_F(PlayerEquipTest, RemoveGemInTheInventoryDoesNotRecalculateAttributes)
 {
 	ItemComp weapon = MakeRolledInstance(kGuidA, kWeaponL1);

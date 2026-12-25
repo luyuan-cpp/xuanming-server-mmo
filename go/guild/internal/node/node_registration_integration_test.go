@@ -11,6 +11,7 @@ package node
 import (
 	"context"
 	"encoding/json"
+	"net"
 	"testing"
 	"time"
 
@@ -45,8 +46,8 @@ func newTestClient(t *testing.T) *clientv3.Client {
 	return cli
 }
 
-// 直接读取 NewNode 发布的注册值，防止进程已监听、路由服却因缺少 grpcEndpoint 忽略节点。
-func TestNewNodePublishesGRPCEndpoint(t *testing.T) {
+// 直接读取 Register 发布的注册值，防止进程已监听、路由服却因缺少 grpcEndpoint 忽略节点。
+func TestRegisterPublishesGRPCEndpoint(t *testing.T) {
 	client := newTestClient(t)
 	t.Cleanup(func() { _ = client.Close() })
 
@@ -58,15 +59,28 @@ func TestNewNodePublishesGRPCEndpoint(t *testing.T) {
 	}
 	t.Cleanup(func() { config.AppConfig = previous })
 
-	n, err := NewNode(testNodeType, "127.0.0.1", 50300)
+	listener, err := net.Listen("tcp", "127.0.0.1:0") // Register 要先探到端口在接客
 	if err != nil {
-		t.Fatalf("注册测试节点: %v", err)
+		t.Fatalf("监听测试端口: %v", err)
+	}
+	t.Cleanup(func() { _ = listener.Close() })
+	port := uint32(listener.Addr().(*net.TCPAddr).Port)
+
+	n, err := NewNode(testNodeType, "127.0.0.1", port, "")
+	if err != nil {
+		t.Fatalf("备好测试节点: %v", err)
 	}
 	t.Cleanup(func() {
 		if err := n.Close(); err != nil {
 			t.Errorf("清理测试节点: %v", err)
 		}
 	})
+	if n.Info.NodeUuid == "" || n.Info.NodeId != 0 {
+		t.Fatalf("登记之前应当只有 uuid、没有 node_id,得到 (%d, %q)", n.Info.NodeId, n.Info.NodeUuid)
+	}
+	if err := n.Register(listener.Addr().String()); err != nil {
+		t.Fatalf("注册测试节点: %v", err)
+	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
@@ -92,8 +106,8 @@ func TestNewNodePublishesGRPCEndpoint(t *testing.T) {
 		t.Fatalf("解析已发布 NodeInfo: %v", err)
 	}
 	endpoint := published.GetGrpcEndpoint()
-	if endpoint.GetIp() != "127.0.0.1" || endpoint.GetPort() != 50300 {
-		t.Fatalf("已发布 gRPC 地址 = %s:%d，期望 127.0.0.1:50300", endpoint.GetIp(), endpoint.GetPort())
+	if endpoint.GetIp() != "127.0.0.1" || endpoint.GetPort() != port {
+		t.Fatalf("已发布 gRPC 地址 = %s:%d，期望 127.0.0.1:%d", endpoint.GetIp(), endpoint.GetPort(), port)
 	}
 	if published.GetProtocolType() != uint32(base.ENodeProtocolType_PROTOCOL_GRPC) {
 		t.Fatalf("已发布协议 = %d，期望 gRPC", published.GetProtocolType())

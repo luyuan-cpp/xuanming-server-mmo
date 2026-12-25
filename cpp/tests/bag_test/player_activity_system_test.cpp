@@ -24,6 +24,7 @@
 #include "table/proto/tip/common_error_tip.pb.h"
 #include "table/proto/tip/reward_error_tip.pb.h"
 #include "thread_context/ecs_context.h"
+#include "../mission_sample_tables.h"
 
 namespace {
 class TestActivityService : public SceneActivityClientPlayer {};
@@ -58,9 +59,7 @@ bool ArmActivitySegment(uint64_t lo = 100000, uint64_t hi = 200000) {
 class PlayerActivitySystemTest : public testing::Test {
 protected:
     void SetUp() override {
-        MissionTableManager::Instance().Load();
-        ActivityScheduleTableManager::Instance().Load();
-        RewardTableManager::Instance().Load();
+        mission_samples::Install();
         ItemTableManager::Instance().Load();
         ASSERT_TRUE(ArmActivitySegment());
         testRule.Clear(); testRule.set_id(47); testRule.set_enabled(true);
@@ -96,7 +95,7 @@ protected:
     uint32_t Count() {
         uint32_t count = 0;
         tlsEcs.actorRegistry.get<PlayerBagsComp>(player).bags[kInventory].ForEachItem(
-            [&](Guid, const ItemComp& item) { count += item.size(); });
+            [&](Guid, const ItemComp& item) { EXPECT_TRUE(item.bound()) << "活跃奖励只供自用"; count += item.size(); });
         return count;
     }
     uint32_t Claim(uint64_t nowMs = 1050) { return PlayerActivitySystem::Claim(player, nowMs, request, response); }

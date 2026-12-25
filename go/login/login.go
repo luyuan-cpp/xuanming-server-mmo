@@ -29,6 +29,7 @@ import (
 	"shared/grpckeepalive"
 	"shared/grpcstats"
 	"shared/killswitch"
+	sharedregistry "shared/noderegistry"
 	"shared/safego"
 	"shared/serverbase"
 	"shared/shutdownbudget"
@@ -41,6 +42,7 @@ import (
 	"context"
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/logx"
+	"github.com/zeromicro/go-zero/core/proc"
 	"github.com/zeromicro/go-zero/core/service"
 	"github.com/zeromicro/go-zero/zrpc"
 	clientv3 "go.etcd.io/etcd/client/v3"
@@ -214,28 +216,20 @@ func startGRPCServer(cfg config.Config, ctx *svc.ServiceContext) error {
 		return err
 	}
 
-	// In K8s, 0.0.0.0 is not routable from other pods — use POD_IP if available.
-	if podIP := os.Getenv("POD_IP"); podIP != "" && (host == "0.0.0.0" || host == "::") {
-		host = podIP
-	}
-
-	// Register node to etcd
-	loginNode := node.NewNode(uint32(nodeType), host, port, config.AppConfig.Node.LeaseTTL)
+	// 备好本进程的 etcd 身份:uuid 从这里起就能用,登记进 etcd 要等 gRPC 端口开始接客(startServer 末尾)。
+	// 写进去的是对外地址而不是监听地址:K8s 上 ListenOn 是 0.0.0.0,别的 Pod 拨不通。
+	loginNode := node.NewNode(uint32(nodeType), sharedregistry.AdvertisedHost(host), port, config.AppConfig.Node.LeaseTTL, cfg.Etcd.Key)
 	if loginNode == nil {
 		err = errors.New("failed to create node")
 		logx.Errorf("Failed to create node: %v", err)
 		return err
 	}
 
-	loginNode.KeepAlive()
-
 	defer func() {
 		if err := loginNode.Close(); err != nil {
 			logx.Errorf("Failed to close node: %v", err)
 		}
 	}()
-
-	logx.Infof("Login node registered: %+v", loginNode.Info.String())
 
 	// 这条 etcd 连接给热关停规则的 watch 用(newKillSwitch);复用 login 既有的 etcd 客户端工厂,不另拼一份配置。
 	// PlayerId 只由发号器发(svc/player_id_minter.go,data_service.AllocateIdSegment):login 不申领 snowflake 槽位、
@@ -248,7 +242,7 @@ func startGRPCServer(cfg config.Config, ctx *svc.ServiceContext) error {
 	defer etcdCli.Close()
 
 	// 热关停 watch 的生命周期:随本函数返回而结束。
-	// startServer 里的 server.Start() 是阻塞的,它返回就意味着服务在停,
+	// startServer 阻塞到 gRPC 服务停下才返回,它返回就意味着服务在停,
 	// watch goroutine 必须跟着退出。
 	//
 	// defer 是 LIFO,这一句注册在 etcdCli.Close()(上面)之后,所以停机时
@@ -259,8 +253,7 @@ func startGRPCServer(cfg config.Config, ctx *svc.ServiceContext) error {
 	// Start gRPC server
 	// etcdCli 直接复用上面建的那一个 —— login 到 etcd 只该有这一条业务连接,
 	// 再 New 一个既多一份 keepalive 心跳,也多一处会漏关的资源。
-	// 节点 uuid 给热关停认 instance/<uuid>/ 下的规则(docs/design/rpc-kill-switch.md §5)。
-	if err := startServer(ksCtx, cfg, ctx, etcdCli, loginNode.Info.NodeUuid); err != nil {
+	if err := startServer(ksCtx, cfg, ctx, etcdCli, loginNode); err != nil {
 		logx.Errorf("Failed to start gRPC server: %v", err)
 		return err
 	}
@@ -336,10 +329,11 @@ func newKillSwitch(watchCtx context.Context, cfg config.Config, cli *clientv3.Cl
 	return ks
 }
 
-// startServer configures and starts the gRPC server.
+// startServer 装配并启动 gRPC 服务,端口开始接客之后把 loginNode 登记进 etcd,阻塞到服务停下。
 func startServer(watchCtx context.Context, cfg config.Config, ctx *svc.ServiceContext,
-	etcdCli *clientv3.Client, nodeUUID string) error {
+	etcdCli *clientv3.Client, loginNode *node.Node) error {
 	rpclogging.ProtectCredentials(&cfg.RpcServerConf)
+	cfg.Etcd.Key = "" // 非空时 go-zero 会自己再登记一份,见 shared/noderegistry 包注释「服务地址」
 	server := zrpc.MustNewServer(cfg.RpcServerConf, func(grpcServer *grpc.Server) {
 		login_proto_login.RegisterClientPlayerLoginServer(grpcServer, loginserver.NewClientPlayerLoginServer(ctx))
 		login_proto_login.RegisterLoginAdminServer(grpcServer, loginadminserver.NewLoginAdminServer(ctx))
@@ -410,7 +404,8 @@ func startServer(watchCtx context.Context, cfg config.Config, ctx *svc.ServiceCo
 		defer done()
 		return handler(callCtx, req)
 	})
-	if ks := newKillSwitch(watchCtx, cfg, etcdCli, nodeUUID); ks != nil {
+	// 节点 uuid 给热关停认 instance/<uuid>/ 下的规则(docs/design/rpc-kill-switch.md §5)。
+	if ks := newKillSwitch(watchCtx, cfg, etcdCli, loginNode.Info.NodeUuid); ks != nil {
 		interceptors = append(interceptors, ks.UnaryServerInterceptor())
 	}
 	// LoginAdmin 的口令闸门排在身份闸门前面:身份闸门只校验带了身份声明的调用,挡不住运维接口。
@@ -436,7 +431,19 @@ func startServer(watchCtx context.Context, cfg config.Config, ctx *svc.ServiceCo
 
 	defer server.Stop()
 
-	// Start the gRPC server
+	// 先起 gRPC,再注册:gate 与 Java 网关一看到节点就会拨,端口还没 accept 时注册等于公布一个会拒连的节点。
+	// Start 阻塞到服务退出,所以放后台 goroutine;刻意用裸 go:Start 在监听失败时 panic,那就应该让进程死掉。
+	serveDone := make(chan struct{})
+	go func() {
+		defer close(serveDone)
+		server.Start()
+	}()
+	if err := loginNode.Register(cfg.ListenOn); err != nil {
+		return fmt.Errorf("register login node in etcd: %w", err)
+	}
+	proc.AddWrapUpListener(loginNode.Deregister) // 停机信号一到先注销,再过 1 秒 go-zero 才让 gRPC 停止接客
+	logx.Infof("Login node registered: %+v", loginNode.Info.String())
+
 	fmt.Println("\n=============================================================")
 	fmt.Println("  LOGIN SERVICE STARTED SUCCESSFULLY")
 	fmt.Println("=============================================================")
@@ -455,7 +462,7 @@ func startServer(watchCtx context.Context, cfg config.Config, ctx *svc.ServiceCo
 	fmt.Printf("  player redis: %s\n", playerRedisConf.Describe())
 	fmt.Printf("  login redis:  %s\n", loginRedisConf.Describe())
 	fmt.Println("=============================================================")
-	server.Start()
+	<-serveDone
 
 	return nil
 }

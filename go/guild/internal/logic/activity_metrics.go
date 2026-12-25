@@ -10,7 +10,13 @@ package logic
 // Prometheus.Host,go-zero 的指标开关是打开的(92-handoff §8.2);同一服务里两套注册方式并存,排障时会漏看一半。
 // 与 economy_logic.go 的 guild_economy_requests_total 同一写法。
 
-import "github.com/zeromicro/go-zero/core/metric"
+import (
+	"time"
+
+	"github.com/zeromicro/go-zero/core/metric"
+
+	"shared/gaugefresh"
+)
 
 // type label。all 只给读 RPC 用:GetGuildActivities 一次返回全部类型,拆不到某一种玩法上。
 const (
@@ -144,6 +150,18 @@ const (
 
 // trialOwedRowsGaugeCap:待入队积压 gauge 的计数上限(06 §6.32:超过只报上限,不为一个指标做全表扫描)。
 const trialOwedRowsGaugeCap = 10000
+
+// 告警直接读的四个积压 gauge 的新鲜度(docs/design/alert-reading-freshness.md)。都由后台循环查库算出来:读库失败时 gauge 停在旧值上,
+// 读它的告警不会响,由 GaugeReadingStale 报。StartTrialBackground 登记,算成功、gauge 写好之后记时刻。
+const (
+	trialOwedRowsReading        gaugefresh.Reading = "guild.trial_owed_rows"
+	trialResultOverdueReading   gaugefresh.Reading = "guild.trial_result_overdue"
+	warCreditOwedRowsReading    gaugefresh.Reading = "guild.war_credit_owed_rows"
+	emblemRefundOwedRowsReading gaugefresh.Reading = "guild.asset_emblem_refund_owed_rows"
+
+	// owedRowsMaxAge:三个积压行数跟着待入队循环走,间隔最长一分钟、一轮各步有自己的预算,十分钟里总该算成过一次。
+	owedRowsMaxAge = 10 * time.Minute
+)
 
 // guild_trial_launch_recovery_total 的 result 取值:launch 恢复器每认领一条原件、查一次的去向(2026-11-05 修复,r2-guild#1 评审)。
 const (

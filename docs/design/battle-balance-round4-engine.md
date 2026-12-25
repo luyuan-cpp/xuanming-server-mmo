@@ -108,6 +108,7 @@ C++ 不查表而看快照：快照就是这一局真正要用的技能，比再�
 - `tools/scripts/battle_balance_round4_xlsx_patch.py`：幂等，逐格核对旧值，既不是旧值也不是新值就停下、一处不写；写盘走 `xlsx_atomic_save`（临时文件、落盘、确认原表没被别人改过、再替换），存后读回核对。
 - 第三轮脚本的 `LATER_ROUND_CELLS` 登记了被第四轮改掉的格子，按顺序重跑两份脚本都是 0 改动。
 - `.github/workflows/balance-checks.yml`：每次推送和合并请求跑仿真器单测与 `verify_turn_balance.py`。红了怎么办写在文件头。
+- 2026-12-24 补：同一个补丁脚本删掉 `Class` 表没做完的 5～9 号行；`verify_turn_balance.py` 加一条 `class_seed_skills_belong_to_class`，每个职业的初始技能必须是本职业的。来历见 [class-skills.md](class-skills.md) §3.3。
 
 ## 三、思想分析
 
@@ -127,6 +128,8 @@ C++ 不查表而看快照：快照就是这一局真正要用的技能，比再�
 | 开着缩放的副本里加了一只血量很低的怪，1 级时乘 5% 变成 0 | 结果取 `max(1, …)` |
 | 有人给首领试炼以外的「困难」副本打开开关 | `battleDifficulty >= 2` 时同样乘困难倍数，行为与首领试炼一致；表里目前没有这样的副本 |
 | 5V5 的预设按「物势、法势都加 15%」标定，旧引擎做不到：它把法势存成 0，和「没有易势」是同一个值，那一半回合没有加成，也不出横幅 | 12-22 由另一个窗口修掉（`kPolarityPhysical`、`kPolarityMagic`，单测 `PolarityRotationBoostsEachDamageTypeInItsOwnPhase`）；仿真从一开始就是修好后的口径。这处修复、预设和表要同批发布 |
+| 引擎对「没有职业技能的职业」仍认旧占位技能，它基础伤害 `100 × 等级`、没有对人系数（12-24 查出） | 在 scene 侧断掉来源：`IsActiveFor` 不再放行旧占位技能，发种子前先判本职业能不能用。引擎不加过滤：宝宝与怪物也走同一条判定，引擎分不清来源（[class-skills.md](class-skills.md) §3.3） |
+| 客户端可以在场景里对别的玩家实时施法，对人规则一条都不经过（12-24 查出） | 客户端入口拒绝以别的玩家为目标：`PlayerSkillSystem::IsSceneCastTargetAllowed`（同上 §3.4） |
 | 仿真玩家和真人打法不同 | 平衡结论只在仿真玩家的打法下成立。上线后按真实胜率复核，边界写在策划文档第四节 |
 
 ## 五、步骤分析
@@ -161,4 +164,6 @@ C++ 不查表而看快照：快照就是这一局真正要用的技能，比再�
 | 客户端 `TacticalPuzzleClientTests.cs`、`TrialJournalClientTests.cs` | 可禁技能来自预设表；救援显示的怪物编号 |
 | 客户端 `SkillLoadoutDraftTests.cs` `ClassTemplatesMatchTheRecommendedAllocationTable` | 方案页四个门派的加点模板与 `AttributeAutoPlan` 表同值 |
 | `cpp/tests/skill_test/player_skill_book_test.cpp` `SupportPreviewUsesAuthoritativeLevelCurvePassiveAndModernDuration` | 悬壶济世的治疗加成改为 40%，面板预览 1200 → 1680 |
+| `player_skill_book_test.cpp` `LegacySkillsAreInactiveForEveryClass` | 旧占位技能对 0、1、5 号职业都不生效；没开放的职业拿不到初始技能（12-24） |
+| `skill_test.cpp` `SceneCastTargetAllowsAnyoneButAnotherPlayer` | 实时施法不能选别的玩家，自己与 NPC 可以（12-24） |
 | `tools/balance_sim/test_balance_sim.py`（22 条） | 与引擎逐条对齐，含物法易势轮换；锚点表、阵法、说明文字同值；四个门派在副本等级两头和首领试炼 1、7、9 级都过；九种免费预设组合都能过护卫救援；3v3 站位随机；与核数无关 |

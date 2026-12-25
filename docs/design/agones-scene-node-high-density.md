@@ -572,7 +572,7 @@ rooms 原来是一个 Counter,只有数,没有「这一份是谁的」。下面�
 - 指标:
   - `scene_manager_agones_rooms_reconciled_total{zone,action}`,action 取 `orphan_removed`、`hold_expired_removed`、`hold_canceled`、`missing_added`、`missing_no_capacity`、`rehomed`、`rehome_no_capacity`;
   - `scene_manager_agones_counter_drift{zone}` 改为「本轮结束时仍没收敛的条目与场景数」,降级的副本把自己发过的 zone 写回 0;
-  - 告警 `SceneManagerAgonesRoomsNotConverging`:持续 15 分钟大于 0。
+  - 告警 `SceneManagerAgonesRoomsNotConverging`:持续 15 分钟大于 0。一直列不出 GameServer 时这个数停更,由 `GaugeReadingStale` 报(2026-12-25,[alert-reading-freshness.md](alert-reading-freshness.md))。
 
 ### 13.6 部署
 

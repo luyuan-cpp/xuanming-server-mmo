@@ -235,6 +235,10 @@ func (s *Store) createTrialChallengeCardTx(
 	facts := mySettlement.GetTrialFacts()
 	artifacts := append([]uint32(nil), facts.GetUsedArtifactEffectIds()...)
 	sort.Slice(artifacts, func(i, j int) bool { return artifacts[i] < artifacts[j] })
+	entryPower := mySettlement.GetEntryPowerScore()
+	if entryPower == 0 {
+		entryPower = facts.GetEntryPowerScore()
+	}
 	view := &pb.TrialChallengeCardView{
 		CardId:            cardID,
 		OwnerPlayerId:     ownerPlayerID,
@@ -251,6 +255,8 @@ func (s *Store) createTrialChallengeCardTx(
 		HasReplay:         hasReplay,
 		CreatedMs:         nowMs,
 		ExpiresMs:         nowMs + TrialChallengeCardTTLMs,
+		RestraintTier:     facts.GetRestraintTier(),
+		EntryPowerScore:   entryPower,
 	}
 	viewBytes, err := proto.MarshalOptions{Deterministic: true}.Marshal(view)
 	if err != nil {

@@ -28,8 +28,8 @@ class CatalogAdminPolicyTest {
             var original = f.store.create("1", new CommerceApi.CreateOrder("migration-order-001", 1, 2, "测试账号", "1"));
             var grant = f.jdbc.queryForMap("SELECT * FROM commerce_order_grant WHERE order_sn=?", original.orderId());
             // 仅操作本例随机库：还原V2形状，实际执行发给部署的同一份升级SQL。
-            f.jdbc.execute("DROP TABLE commerce_admin_command");
-            f.jdbc.execute("ALTER TABLE pms_sku_stock DROP COLUMN catalog_revision");
+            f.ddl("DROP TABLE commerce_admin_command");
+            f.ddl("ALTER TABLE pms_sku_stock DROP COLUMN catalog_revision");
             assertThrows(Exception.class, () -> SchemaVerifier.verify(f.jdbc, f.source));
             f.migrate("db/migration/V3__catalog_admin.sql");
             SchemaVerifier.verify(f.jdbc, f.source);

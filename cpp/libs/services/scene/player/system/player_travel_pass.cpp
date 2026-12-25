@@ -665,9 +665,11 @@ namespace
 		case match::MATCH_MODE_PVP_TEAM:
 		case match::MATCH_MODE_POLARITY_5V5:
 		case match::MATCH_MODE_SKILL_CLONE:
+			return playerWon ? season.hardOrPvpWinPoints : season.pvpQualifiedOtherPoints;
 		case match::MATCH_MODE_GUILD_WAR_PVP:
 		case match::MATCH_MODE_GUILD_WAR_SIEGE:
-			return playerWon ? season.hardOrPvpWinPoints : season.pvpQualifiedOtherPoints;
+			// 帮战胜局与普通 PVE 同档(activity-travel-pass-and-showcase-v1.md §2.3)。
+			return playerWon ? season.pveWinPoints : season.pvpQualifiedOtherPoints;
 		default:
 			return 0u;
 		}
@@ -753,7 +755,8 @@ bool PlayerTravelPassSystem::IsEligibleBattle(const BattleSettlementData &settle
 	case match::MATCH_MODE_SKILL_CLONE:
 	case match::MATCH_MODE_GUILD_WAR_PVP:
 	case match::MATCH_MODE_GUILD_WAR_SIEGE:
-		if (!settlement.participated())
+		// participated 只有正式排位才填;娱乐、帮战和普通对人局恒为 false,拿它拦会让这些对局一点不给。
+		if (settlement.competitive_ranked() && !settlement.participated())
 		{
 			return false;
 		}

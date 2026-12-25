@@ -3,6 +3,7 @@ package team
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"match/internal/authority"
@@ -79,16 +80,20 @@ func (s *sqlTeamStore) endMatchOnce(ctx context.Context, observed *teampb.TeamLa
 
 // 可重建公平游标；某个成局UNKNOWN不占住后续条目。业务锁只依赖SQL确证，不依赖游标或TTL。
 func (s *Service) StartSQLMaintenance(ctx context.Context) {
-	// 三种恢复独立预算，持续新prepared或前列UNKNOWN不能饿死结案/到期清理。
-	start := func(state uint32, point string) {
-		cursor := authority.TeamLaunchCursor{}
+	// 每条恢复循环各自限频:一直失败时每 10 秒记一条。
+	warner := func(point string) func(error) {
 		var lastWarning time.Time
-		warn := func(err error) {
+		return func(err error) {
 			if err != nil && time.Since(lastWarning) >= 10*time.Second {
 				lastWarning = time.Now()
 				logx.Errorf("team SQL recovery failed phase=%s: %v", point, err)
 			}
 		}
+	}
+	// 三种恢复独立预算，持续新prepared或前列UNKNOWN不能饿死结案/到期清理。
+	start := func(state uint32, point string) {
+		cursor := authority.TeamLaunchCursor{}
+		warn := warner(point)
 		s.svcCtx.StartRelayLoop(ctx, point, 500*time.Millisecond, func(parent context.Context) {
 			call, cancel := context.WithTimeout(parent, 3*time.Second)
 			defer cancel()
@@ -143,20 +148,25 @@ func (s *Service) StartSQLMaintenance(ctx context.Context) {
 	start(2, "match.team.sql.queued")
 	start(3, "match.team.sql.forming")
 	var idleExpiry, idleTeam uint64
-	s.svcCtx.StartRelayLoop(ctx, "match.team.sql.idle", time.Second, func(parent context.Context) {
+	const idlePoint = "match.team.sql.idle"
+	warn := warner(idlePoint)
+	s.svcCtx.StartRelayLoop(ctx, idlePoint, time.Second, func(parent context.Context) {
 		call, cancel := context.WithTimeout(parent, 3*time.Second)
 		defer cancel()
-		idleExpiry, idleTeam = s.expireSQLTeams(call, idleExpiry, idleTeam)
+		var err error
+		idleExpiry, idleTeam, err = s.expireSQLTeams(call, idleExpiry, idleTeam)
+		warn(err)
 	})
 }
 
-func (s *Service) expireSQLTeams(ctx context.Context, afterExpiry, afterTeam uint64) (uint64, uint64) {
+// expireSQLTeams 解散一批闲置到期的队伍,返回扫到的位置。没解散成的不挡后面的,错误一并返回,下一圈再试。
+func (s *Service) expireSQLTeams(ctx context.Context, afterExpiry, afterTeam uint64) (uint64, uint64, error) {
 	// 只扫本副本负责的片(片号 = team_id,authority/work_owner.go):加副本就分摊,不再每个副本扫同一批到期队伍。
 	source, owned, shardArgs := s.svcCtx.Authority.TeamIdleWorkScan()
 	args := append([]any{afterExpiry, afterExpiry, afterTeam}, shardArgs...)
 	rows, err := s.svcCtx.Authority.DB.QueryContext(ctx, "SELECT team_id,idle_expires_ms FROM "+source+" WHERE state=1 AND idle_expires_ms<=CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 AS UNSIGNED) AND (idle_expires_ms>? OR (idle_expires_ms=? AND team_id>?)) AND "+owned+" ORDER BY idle_expires_ms,team_id LIMIT 16", args...)
 	if err != nil {
-		return afterExpiry, afterTeam
+		return afterExpiry, afterTeam, err
 	}
 	type idleTeam struct{ id, expiry uint64 }
 	var teams []idleTeam
@@ -167,14 +177,13 @@ func (s *Service) expireSQLTeams(ctx context.Context, afterExpiry, afterTeam uin
 		}
 		teams = append(teams, team)
 	}
-	readErr := rows.Err()
-	rows.Close()
-	if err != nil || readErr != nil {
-		return afterExpiry, afterTeam
+	if err = errors.Join(err, rows.Err(), rows.Close()); err != nil {
+		return afterExpiry, afterTeam, err
 	}
 	if len(teams) == 0 {
-		return 0, 0
+		return 0, 0, nil
 	}
+	var failed error
 	for _, team := range teams {
 		if ctx.Err() != nil {
 			break
@@ -182,11 +191,13 @@ func (s *Service) expireSQLTeams(ctx context.Context, afterExpiry, afterTeam uin
 		afterExpiry, afterTeam = team.expiry, team.id
 		commit, err := s.store.sql.expireIdle(ctx, team.id)
 		s.svcCtx.HoldRelay(err)
-		if err == nil && commit != nil {
+		if err != nil {
+			failed = errors.Join(failed, fmt.Errorf("expire idle team %d: %w", team.id, err))
+		} else if commit != nil {
 			s.publish(ctx, 0, []*CommitResult{commit})
 		}
 	}
-	return afterExpiry, afterTeam
+	return afterExpiry, afterTeam, failed
 }
 
 func (s *sqlTeamStore) expireIdle(ctx context.Context, teamID uint64) (commit *CommitResult, err error) {

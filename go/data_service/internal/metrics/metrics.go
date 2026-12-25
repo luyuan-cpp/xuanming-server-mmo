@@ -114,12 +114,13 @@ var (
 		Name:      "audit_retention_failures_total",
 		Help:      "Failed DELETE statements of the audit table retention loop.",
 	}, []string{"table"})
-	// auditRetentionOldestAgeSeconds、auditRetentionMaxAgeSeconds:每轮清理之后这张表现存最老一行的年龄与配置的保留期。
-	// 告警 DataServiceAuditRetentionBehind 比两者:清理跟不上时最老一行越来越老。table 只有两个值。
-	auditRetentionOldestAgeSeconds = prometheus.NewGaugeVec(prometheus.GaugeOpts{
+	// auditRetentionOldestUnixtime、auditRetentionMaxAgeSeconds:每轮清理之后这张表现存最老一行的时刻与配置的保留期。
+	// 告警 DataServiceAuditRetentionBehind 用 time() 减它:报时刻不报年龄,清理循环停了、一直读不到时它照样变老
+	// (与 match_retention_oldest_unixtime 同一口径)。table 只有两个值。
+	auditRetentionOldestUnixtime = prometheus.NewGaugeVec(prometheus.GaugeOpts{
 		Subsystem: subsystem,
-		Name:      "audit_retention_oldest_age_seconds",
-		Help:      "Age of the oldest row still in the audit table after the latest retention round (0 when the table is empty).",
+		Name:      "audit_retention_oldest_unixtime",
+		Help:      "Unix time of the oldest row still in the audit table after the latest retention round (the time of the read when the table is empty).",
 	}, []string{"table"})
 	auditRetentionMaxAgeSeconds = prometheus.NewGaugeVec(prometheus.GaugeOpts{
 		Subsystem: subsystem,
@@ -318,7 +319,7 @@ func register() {
 			kafkaConsumerUp, kafkaConsumerMessagesTotal,
 			kafkaConsumerFlushSeconds, kafkaConsumerBatchRows, kafkaConsumerMessageBytes,
 			kafkaConsumerLagMessages, kafkaConsumerLagMaxPartitionMessages, kafkaConsumerRetentionGapMessages, kafkaConsumerCommitStallSeconds,
-			auditRetentionDeletedRowsTotal, auditRetentionFailuresTotal, auditRetentionOldestAgeSeconds, auditRetentionMaxAgeSeconds,
+			auditRetentionDeletedRowsTotal, auditRetentionFailuresTotal, auditRetentionOldestUnixtime, auditRetentionMaxAgeSeconds,
 			kafkaConsumerLagProbeTotal, kafkaConsumerIsolationTotal,
 			idSegmentAllocateTotal,
 			idIssuerReserveTotal,
@@ -766,9 +767,9 @@ func ObserveAuditRetention(table string, deleted int64, failed bool) {
 	auditRetentionDeletedRowsTotal.WithLabelValues(table).Add(float64(deleted))
 }
 
-// SetAuditRetentionOldest 记一轮清理之后这张表现存最老一行的年龄与保留期(store.AuditRetentionOptions.ObserveOldest)。
-func SetAuditRetentionOldest(table string, maxAge, oldestAge time.Duration) {
+// SetAuditRetentionOldest 记一轮清理之后这张表现存最老一行的时刻与保留期(store.AuditRetentionOptions.ObserveOldest)。
+func SetAuditRetentionOldest(table string, maxAge time.Duration, oldest time.Time) {
 	register()
 	auditRetentionMaxAgeSeconds.WithLabelValues(table).Set(maxAge.Seconds())
-	auditRetentionOldestAgeSeconds.WithLabelValues(table).Set(oldestAge.Seconds())
+	auditRetentionOldestUnixtime.WithLabelValues(table).Set(float64(oldest.Unix()))
 }

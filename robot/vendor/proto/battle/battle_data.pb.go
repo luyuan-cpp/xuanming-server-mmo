@@ -521,12 +521,13 @@ func (BattlePingKind) EnumDescriptor() ([]byte, []int) {
 type BattleHighlightKind int32
 
 const (
-	BattleHighlightKind_BATTLE_HIGHLIGHT_NONE             BattleHighlightKind = 0
-	BattleHighlightKind_BATTLE_HIGHLIGHT_PRIMARY_FOCUS    BattleHighlightKind = 1 // 凝锋破核
-	BattleHighlightKind_BATTLE_HIGHLIGHT_TACTICAL_CONTROL BattleHighlightKind = 2 // 妙手控场
-	BattleHighlightKind_BATTLE_HIGHLIGHT_SAVIOR_SUPPORT   BattleHighlightKind = 3 // 仁心济世
-	BattleHighlightKind_BATTLE_HIGHLIGHT_IRON_GUARD       BattleHighlightKind = 4 // 铁壁护主
-	BattleHighlightKind_BATTLE_HIGHLIGHT_CLUTCH_COMEBACK  BattleHighlightKind = 5 // 绝境翻盘
+	BattleHighlightKind_BATTLE_HIGHLIGHT_NONE              BattleHighlightKind = 0
+	BattleHighlightKind_BATTLE_HIGHLIGHT_PRIMARY_FOCUS     BattleHighlightKind = 1 // 凝锋破核
+	BattleHighlightKind_BATTLE_HIGHLIGHT_TACTICAL_CONTROL  BattleHighlightKind = 2 // 妙手控场
+	BattleHighlightKind_BATTLE_HIGHLIGHT_SAVIOR_SUPPORT    BattleHighlightKind = 3 // 仁心济世
+	BattleHighlightKind_BATTLE_HIGHLIGHT_IRON_GUARD        BattleHighlightKind = 4 // 铁壁护主
+	BattleHighlightKind_BATTLE_HIGHLIGHT_CLUTCH_COMEBACK   BattleHighlightKind = 5 // 绝境翻盘
+	BattleHighlightKind_BATTLE_HIGHLIGHT_UNDERDOG_REVERSAL BattleHighlightKind = 6 // 以弱胜强（跨 >=12% 平均修为反杀）
 )
 
 // Enum value maps for BattleHighlightKind.
@@ -538,14 +539,16 @@ var (
 		3: "BATTLE_HIGHLIGHT_SAVIOR_SUPPORT",
 		4: "BATTLE_HIGHLIGHT_IRON_GUARD",
 		5: "BATTLE_HIGHLIGHT_CLUTCH_COMEBACK",
+		6: "BATTLE_HIGHLIGHT_UNDERDOG_REVERSAL",
 	}
 	BattleHighlightKind_value = map[string]int32{
-		"BATTLE_HIGHLIGHT_NONE":             0,
-		"BATTLE_HIGHLIGHT_PRIMARY_FOCUS":    1,
-		"BATTLE_HIGHLIGHT_TACTICAL_CONTROL": 2,
-		"BATTLE_HIGHLIGHT_SAVIOR_SUPPORT":   3,
-		"BATTLE_HIGHLIGHT_IRON_GUARD":       4,
-		"BATTLE_HIGHLIGHT_CLUTCH_COMEBACK":  5,
+		"BATTLE_HIGHLIGHT_NONE":              0,
+		"BATTLE_HIGHLIGHT_PRIMARY_FOCUS":     1,
+		"BATTLE_HIGHLIGHT_TACTICAL_CONTROL":  2,
+		"BATTLE_HIGHLIGHT_SAVIOR_SUPPORT":    3,
+		"BATTLE_HIGHLIGHT_IRON_GUARD":        4,
+		"BATTLE_HIGHLIGHT_CLUTCH_COMEBACK":   5,
+		"BATTLE_HIGHLIGHT_UNDERDOG_REVERSAL": 6,
 	}
 )
 
@@ -1265,8 +1268,12 @@ type BattlePlayerSnapshot struct {
 	// 中途断线转托管:本场放行离线托管(match 按 afk-offline-hosted-battle.md §4 判)时,match 盖上挂机月卡到期时刻(Unix 毫秒;0 = 不托管)。
 	// battle 在这名参战者战斗直连断开、且此刻未到期时,替他开自动。scene 不填、填了也被 match 覆盖。
 	AfkHostingUntilMs uint64 `protobuf:"varint,38,opt,name=afk_hosting_until_ms,json=afkHostingUntilMs,proto3" json:"afk_hosting_until_ms,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// 玩家开局实际穿戴的正式 8 槽装备件数（槽位 3..10，0..8；由 scene 在 PrepareBattle 权威统计，供论剑以弱胜强名局榜防裸奔假赛核验）。
+	WornFormalEquipCount uint32 `protobuf:"varint,39,opt,name=worn_formal_equip_count,json=wornFormalEquipCount,proto3" json:"worn_formal_equip_count,omitempty"`
+	// 玩家开局客观入场修为基准分（由 scene 按角色等级白板底线夹取后现算，不含束修折算；主城不设战力榜，仅作以弱胜强反杀与最低修为破关标尺）。
+	EntryPowerScore uint32 `protobuf:"varint,40,opt,name=entry_power_score,json=entryPowerScore,proto3" json:"entry_power_score,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *BattlePlayerSnapshot) Reset() {
@@ -1565,6 +1572,20 @@ func (x *BattlePlayerSnapshot) GetAfkHostingUntilMs() uint64 {
 	return 0
 }
 
+func (x *BattlePlayerSnapshot) GetWornFormalEquipCount() uint32 {
+	if x != nil {
+		return x.WornFormalEquipCount
+	}
+	return 0
+}
+
+func (x *BattlePlayerSnapshot) GetEntryPowerScore() uint32 {
+	if x != nil {
+		return x.EntryPowerScore
+	}
+	return 0
+}
+
 // ---- 宝宝战斗快照:与主人同队、独立行动的战斗单位(设计文档 player-pet.md §5)----
 // 属性口径与玩家快照逐项对齐:base_attributes 带 speed(出手序)与当前 HP/MP,
 // max_* 与物伤/法伤/防御来自 PetSystem 现算的二级属性。
@@ -1771,7 +1792,7 @@ type BattleActorState struct {
 	SkillTableIds       []uint32                      `protobuf:"varint,13,rep,packed,name=skill_table_ids,json=skillTableIds,proto3" json:"skill_table_ids,omitempty"`
 	MonsterTableId      uint32                        `protobuf:"varint,14,opt,name=monster_table_id,json=monsterTableId,proto3" json:"monster_table_id,omitempty"`                                                                                           // 仅怪物有效(MonsterTable id)
 	SkillCooldownRounds map[uint32]uint32             `protobuf:"bytes,15,rep,name=skill_cooldown_rounds,json=skillCooldownRounds,proto3" json:"skill_cooldown_rounds,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"` // skill_table_id -> 剩余冷却回合
-	IsAuto              bool                          `protobuf:"varint,16,opt,name=is_auto,json=isAuto,proto3" json:"is_auto,omitempty"`                                                                                                                     // 自动战斗(挂机):回合内视为已就绪,结算时按默认行动出手
+	IsAuto              bool                          `protobuf:"varint,16,opt,name=is_auto,json=isAuto,proto3" json:"is_auto,omitempty"`                                                                                                                     // 自动战斗(挂机):回合内视为已就绪,结算时照保存的自动指令出手,没有就由系统选
 	FormationSlot       uint32                        `protobuf:"varint,17,opt,name=formation_slot,json=formationSlot,proto3" json:"formation_slot,omitempty"`                                                                                                // 阵位 0-9:0-4 前排(左→右),5-9 后排;演出站位用,不参与判定
 	PhysicalAttack      uint64                        `protobuf:"varint,18,opt,name=physical_attack,json=physicalAttack,proto3" json:"physical_attack,omitempty"`                                                                                             // 物伤(来自快照;怪物 0)
 	MagicAttack         uint64                        `protobuf:"varint,19,opt,name=magic_attack,json=magicAttack,proto3" json:"magic_attack,omitempty"`                                                                                                      // 法伤(来自快照;怪物 0)
@@ -3729,9 +3750,17 @@ type BattleSettlementData struct {
 	// 万象残局坊冻结上下文回传（用于战后结算面板快速重开 / 看作者标准解 / 点赞 / 分享，非残局坊留空）。
 	TacticalPuzzleContext *TacticalPuzzleBattleContext `protobuf:"bytes,57,opt,name=tactical_puzzle_context,json=tacticalPuzzleContext,proto3" json:"tactical_puzzle_context,omitempty"`
 	// 战后气血上限:群仙问道赛淘汰赛判平按剩余气血百分比决胜,用它当分母;scene 不回写。
-	MaxHealth     uint64 `protobuf:"varint,58,opt,name=max_health,json=maxHealth,proto3" json:"max_health,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	MaxHealth uint64 `protobuf:"varint,58,opt,name=max_health,json=maxHealth,proto3" json:"max_health,omitempty"`
+	// 以弱胜强 V1：本人当局生效入场修为分（含束修折算，纯复盘与最低修为榜标尺，0 Elo / 0 经济影响）。
+	EntryPowerScore uint32 `protobuf:"varint,59,opt,name=entry_power_score,json=entryPowerScore,proto3" json:"entry_power_score,omitempty"`
+	// 以弱胜强 V1：真养成 PVP 敌方阵营平均入场修为分（PVE 或免费预设局为 0）。
+	OpponentAvgPowerScore uint32 `protobuf:"varint,60,opt,name=opponent_avg_power_score,json=opponentAvgPowerScore,proto3" json:"opponent_avg_power_score,omitempty"`
+	// 以弱胜强 V1：本方获胜且平均修为低于敌方时的反杀跨度百分比（floor((opp - self) * 100 / opp)，未获胜或未低过敌方为 0）。
+	UnderdogDeficitPct uint32 `protobuf:"varint,61,opt,name=underdog_deficit_pct,json=underdogDeficitPct,proto3" json:"underdog_deficit_pct,omitempty"`
+	// 以弱胜强 V1：本人开局穿戴的正式 8 槽装备件数（0..8，供论剑反杀名局榜防裸奔假赛核验）。
+	WornFormalEquipCount uint32 `protobuf:"varint,62,opt,name=worn_formal_equip_count,json=wornFormalEquipCount,proto3" json:"worn_formal_equip_count,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *BattleSettlementData) Reset() {
@@ -4170,6 +4199,34 @@ func (x *BattleSettlementData) GetMaxHealth() uint64 {
 	return 0
 }
 
+func (x *BattleSettlementData) GetEntryPowerScore() uint32 {
+	if x != nil {
+		return x.EntryPowerScore
+	}
+	return 0
+}
+
+func (x *BattleSettlementData) GetOpponentAvgPowerScore() uint32 {
+	if x != nil {
+		return x.OpponentAvgPowerScore
+	}
+	return 0
+}
+
+func (x *BattleSettlementData) GetUnderdogDeficitPct() uint32 {
+	if x != nil {
+		return x.UnderdogDeficitPct
+	}
+	return 0
+}
+
+func (x *BattleSettlementData) GetWornFormalEquipCount() uint32 {
+	if x != nil {
+		return x.WornFormalEquipCount
+	}
+	return 0
+}
+
 // ---- 出战宝宝的结算数据(随主人的 BattleSettlementData 一起回 scene)----
 type BattlePetSettlementData struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -4256,12 +4313,11 @@ type GuildWarBattleContext struct {
 	LeylineId         uint32                 `protobuf:"varint,4,opt,name=leyline_id,json=leylineId,proto3" json:"leyline_id,omitempty"`                                  // 关联灵脉 ID(1..3,所在地图见 guild war.AllLeylines;纯野外路遇无关联为 0)
 	WarBattleKind     uint32                 `protobuf:"varint,5,opt,name=war_battle_kind,json=warBattleKind,proto3" json:"war_battle_kind,omitempty"`                    // 1界面真人/2守旗踢馆/3野外路遇/4灵脉现场/5追杀结单
 	BountyId          uint64                 `protobuf:"varint,6,opt,name=bounty_id,json=bountyId,proto3" json:"bounty_id,omitempty"`                                     // 关联追杀令 ID(非追杀局为 0)
-	WeekKey           uint32                 `protobuf:"varint,7,opt,name=week_key,json=weekKey,proto3" json:"week_key,omitempty"`                                        // 开战时 ISO 周键(gameday.WeekKey)
-	AttackerPlayerIds []uint64               `protobuf:"varint,8,rep,packed,name=attacker_player_ids,json=attackerPlayerIds,proto3" json:"attacker_player_ids,omitempty"` // 攻方真人角色 ID 列表
-	DefenderPlayerIds []uint64               `protobuf:"varint,9,rep,packed,name=defender_player_ids,json=defenderPlayerIds,proto3" json:"defender_player_ids,omitempty"` // 守方真人或守旗快照角色 ID 列表
+	AttackerPlayerIds []uint64               `protobuf:"varint,8,rep,packed,name=attacker_player_ids,json=attackerPlayerIds,proto3" json:"attacker_player_ids,omitempty"` // 开战时的攻方真人名单,发起人排第一。结果事件里的名单按角色号升序,谁是首人只看这里
+	DefenderPlayerIds []uint64               `protobuf:"varint,9,rep,packed,name=defender_player_ids,json=defenderPlayerIds,proto3" json:"defender_player_ids,omitempty"` // 开战时的守方真人名单,被点的人排第一;打守旗阵时为空
 	GoldLeylineBonus  bool                   `protobuf:"varint,10,opt,name=gold_leyline_bonus,json=goldLeylineBonus,proto3" json:"gold_leyline_bonus,omitempty"`          // 开战时该灵脉是否为当小时 1.5x 金脉
 	RivalryBonus      bool                   `protobuf:"varint,11,opt,name=rivalry_bonus,json=rivalryBonus,proto3" json:"rivalry_bonus,omitempty"`                        // 开战时双方帮会是否为本周宿敌(+20%)
-	StartedAtMs       uint64                 `protobuf:"varint,12,opt,name=started_at_ms,json=startedAtMs,proto3" json:"started_at_ms,omitempty"`                         // 开战时刻 Unix 毫秒
+	FrenzyStartRound  uint32                 `protobuf:"varint,13,opt,name=frenzy_start_round,json=frenzyStartRound,proto3" json:"frenzy_start_round,omitempty"`          // 第几回合起「决胜煞气」:开战时的 GuildWarRule.frenzy_start_round,0 = 本局不启用
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -4338,13 +4394,6 @@ func (x *GuildWarBattleContext) GetBountyId() uint64 {
 	return 0
 }
 
-func (x *GuildWarBattleContext) GetWeekKey() uint32 {
-	if x != nil {
-		return x.WeekKey
-	}
-	return 0
-}
-
 func (x *GuildWarBattleContext) GetAttackerPlayerIds() []uint64 {
 	if x != nil {
 		return x.AttackerPlayerIds
@@ -4373,9 +4422,9 @@ func (x *GuildWarBattleContext) GetRivalryBonus() bool {
 	return false
 }
 
-func (x *GuildWarBattleContext) GetStartedAtMs() uint64 {
+func (x *GuildWarBattleContext) GetFrenzyStartRound() uint32 {
 	if x != nil {
-		return x.StartedAtMs
+		return x.FrenzyStartRound
 	}
 	return 0
 }
@@ -5057,6 +5106,7 @@ type TrialBattleContext struct {
 	GuardMonsterTableId uint32                 `protobuf:"varint,4,opt,name=guard_monster_table_id,json=guardMonsterTableId,proto3" json:"guard_monster_table_id,omitempty"` // 可选：回春/护势等特殊护卫怪物表 ID（0 = 任意非首领怪物）
 	GuardStanceBuffId   uint32                 `protobuf:"varint,5,opt,name=guard_stance_buff_id,json=guardStanceBuffId,proto3" json:"guard_stance_buff_id,omitempty"`       // 可选：护势护卫状态 Buff 表 ID（0 = 任意敌方增益驱散均视为有效驱散）
 	ChallengeVowMask    uint32                 `protobuf:"varint,6,opt,name=challenge_vow_mask,json=challengeVowMask,proto3" json:"challenge_vow_mask,omitempty"`            // 五行试炼志 V3：开局冻结的自选限制誓约位掩码（bit0禁控 bit1单宝 bit2无宠 bit3紧缩回合，0=常规）
+	RestraintTier       uint32                 `protobuf:"varint,7,opt,name=restraint_tier,json=restraintTier,proto3" json:"restraint_tier,omitempty"`                       // 以弱胜强 V1：自愿压面板「束修破境」档位（0=常规100%，1=一重85%，2=二重70%，3=三重55%）
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -5133,6 +5183,13 @@ func (x *TrialBattleContext) GetChallengeVowMask() uint32 {
 	return 0
 }
 
+func (x *TrialBattleContext) GetRestraintTier() uint32 {
+	if x != nil {
+		return x.RestraintTier
+	}
+	return 0
+}
+
 type BattleTrialJournalFacts struct {
 	state                                 protoimpl.MessageState `protogen:"open.v1"`
 	JournalEntryId                        uint32                 `protobuf:"varint,1,opt,name=journal_entry_id,json=journalEntryId,proto3" json:"journal_entry_id,omitempty"`
@@ -5164,6 +5221,12 @@ type BattleTrialJournalFacts struct {
 	SelfCastSeasonSkill                   bool                   `protobuf:"varint,27,opt,name=self_cast_season_skill,json=selfCastSeasonSkill,proto3" json:"self_cast_season_skill,omitempty"`                                                             // 五行试炼志 V4：本人本场直接施放过当季免费赛季技能
 	SelfTriggeredSeasonResonance          bool                   `protobuf:"varint,28,opt,name=self_triggered_season_resonance,json=selfTriggeredSeasonResonance,proto3" json:"self_triggered_season_resonance,omitempty"`                                  // 五行试炼志 V4：本人本场触发过任意当季 R1..R8 技印共鸣
 	SelfSeasonResonanceMask               uint32                 `protobuf:"varint,29,opt,name=self_season_resonance_mask,json=selfSeasonResonanceMask,proto3" json:"self_season_resonance_mask,omitempty"`                                                 // 五行试炼志 V4：本人本场触发过的技印共鸣位掩码（bit = resonance_kind - 1）
+	RestraintTier                         uint32                 `protobuf:"varint,30,opt,name=restraint_tier,json=restraintTier,proto3" json:"restraint_tier,omitempty"`                                                                                   // 以弱胜强 V1：本局生效的束修破境档位（0..3）
+	EntryPowerScore                       uint32                 `protobuf:"varint,31,opt,name=entry_power_score,json=entryPowerScore,proto3" json:"entry_power_score,omitempty"`                                                                           // 以弱胜强 V1：本人本局生效的客观入场修为分（含束修折算）
+	BossMaxHealth                         uint64                 `protobuf:"varint,32,opt,name=boss_max_health,json=bossMaxHealth,proto3" json:"boss_max_health,omitempty"`                                                                                 // 以弱胜强 V1：首领最大气血上限（供战败破招诊断核验回春抬血占比 >= 15%）
+	DiedToUnparriedCleave                 bool                   `protobuf:"varint,33,opt,name=died_to_unparried_cleave,json=diedToUnparriedCleave,proto3" json:"died_to_unparried_cleave,omitempty"`                                                       // 以弱胜强 V1：己方是否有单位在未防御且无护盾保护下被慢速重劈直接击倒
+	HitByUnbrokenBarrierBlast             bool                   `protobuf:"varint,34,opt,name=hit_by_unbroken_barrier_blast,json=hitByUnbrokenBarrierBlast,proto3" json:"hit_by_unbroken_barrier_blast,omitempty"`                                         // 以弱胜强 V1：灵障首领蓄盾期护盾未被击碎而释放满额强法重击命中己方
+	AllyControlledTurns                   uint32                 `protobuf:"varint,35,opt,name=ally_controlled_turns,json=allyControlledTurns,proto3" json:"ally_controlled_turns,omitempty"`                                                               // 以弱胜强 V1：己方因控制异常累计被跳过行动的回合次数
 	unknownFields                         protoimpl.UnknownFields
 	sizeCache                             protoimpl.SizeCache
 }
@@ -5397,6 +5460,48 @@ func (x *BattleTrialJournalFacts) GetSelfTriggeredSeasonResonance() bool {
 func (x *BattleTrialJournalFacts) GetSelfSeasonResonanceMask() uint32 {
 	if x != nil {
 		return x.SelfSeasonResonanceMask
+	}
+	return 0
+}
+
+func (x *BattleTrialJournalFacts) GetRestraintTier() uint32 {
+	if x != nil {
+		return x.RestraintTier
+	}
+	return 0
+}
+
+func (x *BattleTrialJournalFacts) GetEntryPowerScore() uint32 {
+	if x != nil {
+		return x.EntryPowerScore
+	}
+	return 0
+}
+
+func (x *BattleTrialJournalFacts) GetBossMaxHealth() uint64 {
+	if x != nil {
+		return x.BossMaxHealth
+	}
+	return 0
+}
+
+func (x *BattleTrialJournalFacts) GetDiedToUnparriedCleave() bool {
+	if x != nil {
+		return x.DiedToUnparriedCleave
+	}
+	return false
+}
+
+func (x *BattleTrialJournalFacts) GetHitByUnbrokenBarrierBlast() bool {
+	if x != nil {
+		return x.HitByUnbrokenBarrierBlast
+	}
+	return false
+}
+
+func (x *BattleTrialJournalFacts) GetAllyControlledTurns() uint32 {
+	if x != nil {
+		return x.AllyControlledTurns
 	}
 	return 0
 }
@@ -6520,7 +6625,7 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\x17_outgoing_heal_snapshot\"K\n" +
 	"\x0fBattleItemEntry\x12\"\n" +
 	"\ritem_table_id\x18\x01 \x01(\rR\vitemTableId\x12\x14\n" +
-	"\x05count\x18\x02 \x01(\x04R\x05count\"\xbd\x0e\n" +
+	"\x05count\x18\x02 \x01(\x04R\x05count\"\xa0\x0f\n" +
 	"\x14BattlePlayerSnapshot\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x1f\n" +
 	"\vplayer_name\x18\x02 \x01(\tR\n" +
@@ -6564,7 +6669,9 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\x11formation_skin_id\x18# \x01(\rR\x0fformationSkinId\x127\n" +
 	"\x18entrance_victory_skin_id\x18$ \x01(\rR\x15entranceVictorySkinId\x12%\n" +
 	"\x0eoffline_hosted\x18% \x01(\bR\rofflineHosted\x12/\n" +
-	"\x14afk_hosting_until_ms\x18& \x01(\x04R\x11afkHostingUntilMs\x1a=\n" +
+	"\x14afk_hosting_until_ms\x18& \x01(\x04R\x11afkHostingUntilMs\x125\n" +
+	"\x17worn_formal_equip_count\x18' \x01(\rR\x14wornFormalEquipCount\x12*\n" +
+	"\x11entry_power_score\x18( \x01(\rR\x0fentryPowerScore\x1a=\n" +
 	"\x0fSkillRanksEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\rR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\x1aC\n" +
@@ -6822,7 +6929,7 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"item_draws\x18\x05 \x01(\rR\titemDraws\x12:\n" +
 	"\frandom_items\x18\x06 \x03(\v2\x17.BattleRandomItemRewardR\vrandomItems\"F\n" +
 	"\x12BattleRewardConfig\x120\n" +
-	"\bprofiles\x18\x01 \x03(\v2\x14.BattleRewardProfileR\bprofiles\"\xa9\x15\n" +
+	"\bprofiles\x18\x01 \x03(\v2\x14.BattleRewardProfileR\bprofiles\"\xf7\x16\n" +
 	"\x14BattleSettlementData\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12)\n" +
@@ -6885,14 +6992,18 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\x15rematch_opponent_name\x188 \x01(\tR\x13rematchOpponentName\x12T\n" +
 	"\x17tactical_puzzle_context\x189 \x01(\v2\x1c.TacticalPuzzleBattleContextR\x15tacticalPuzzleContext\x12\x1d\n" +
 	"\n" +
-	"max_health\x18: \x01(\x04R\tmaxHealth\"\x94\x01\n" +
+	"max_health\x18: \x01(\x04R\tmaxHealth\x12*\n" +
+	"\x11entry_power_score\x18; \x01(\rR\x0fentryPowerScore\x127\n" +
+	"\x18opponent_avg_power_score\x18< \x01(\rR\x15opponentAvgPowerScore\x120\n" +
+	"\x14underdog_deficit_pct\x18= \x01(\rR\x12underdogDeficitPct\x125\n" +
+	"\x17worn_formal_equip_count\x18> \x01(\rR\x14wornFormalEquipCount\"\x94\x01\n" +
 	"\x17BattlePetSettlementData\x12\x15\n" +
 	"\x06pet_id\x18\x01 \x01(\x04R\x05petId\x12\x16\n" +
 	"\x06health\x18\x02 \x01(\x04R\x06health\x12\x12\n" +
 	"\x04mana\x18\x03 \x01(\x04R\x04mana\x12\x17\n" +
 	"\ais_dead\x18\x04 \x01(\bR\x06isDead\x12\x1d\n" +
 	"\n" +
-	"max_health\x18\x05 \x01(\x04R\tmaxHealth\"\xde\x03\n" +
+	"max_health\x18\x05 \x01(\x04R\tmaxHealth\"\xd9\x03\n" +
 	"\x15GuildWarBattleContext\x12\x17\n" +
 	"\azone_id\x18\x01 \x01(\rR\x06zoneId\x12*\n" +
 	"\x11attacker_guild_id\x18\x02 \x01(\x04R\x0fattackerGuildId\x12*\n" +
@@ -6900,14 +7011,13 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\n" +
 	"leyline_id\x18\x04 \x01(\rR\tleylineId\x12&\n" +
 	"\x0fwar_battle_kind\x18\x05 \x01(\rR\rwarBattleKind\x12\x1b\n" +
-	"\tbounty_id\x18\x06 \x01(\x04R\bbountyId\x12\x19\n" +
-	"\bweek_key\x18\a \x01(\rR\aweekKey\x12.\n" +
+	"\tbounty_id\x18\x06 \x01(\x04R\bbountyId\x12.\n" +
 	"\x13attacker_player_ids\x18\b \x03(\x04R\x11attackerPlayerIds\x12.\n" +
 	"\x13defender_player_ids\x18\t \x03(\x04R\x11defenderPlayerIds\x12,\n" +
 	"\x12gold_leyline_bonus\x18\n" +
 	" \x01(\bR\x10goldLeylineBonus\x12#\n" +
-	"\rrivalry_bonus\x18\v \x01(\bR\frivalryBonus\x12\"\n" +
-	"\rstarted_at_ms\x18\f \x01(\x04R\vstartedAtMs\"\xda\a\n" +
+	"\rrivalry_bonus\x18\v \x01(\bR\frivalryBonus\x12,\n" +
+	"\x12frenzy_start_round\x18\r \x01(\rR\x10frenzyStartRoundJ\x04\b\a\x10\bJ\x04\b\f\x10\r\"\xda\a\n" +
 	"\x1aFestivalBeastBattleContext\x120\n" +
 	"\x14activity_instance_id\x18\x01 \x01(\rR\x12activityInstanceId\x12'\n" +
 	"\x0fconfig_revision\x18\x02 \x01(\rR\x0econfigRevision\x12'\n" +
@@ -6979,14 +7089,15 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\fentered_room\x18\x02 \x01(\bR\venteredRoom\x124\n" +
 	"\x16manual_action_accepted\x18\x03 \x01(\bR\x14manualActionAccepted\x122\n" +
 	"\x15explicit_auto_enabled\x18\x04 \x01(\bR\x13explicitAutoEnabled\x122\n" +
-	"\x15no_action_opportunity\x18\x05 \x01(\bR\x13noActionOpportunity\"\x9d\x02\n" +
+	"\x15no_action_opportunity\x18\x05 \x01(\bR\x13noActionOpportunity\"\xc4\x02\n" +
 	"\x12TrialBattleContext\x12(\n" +
 	"\x10journal_entry_id\x18\x01 \x01(\rR\x0ejournalEntryId\x12,\n" +
 	"\x12trial_rule_version\x18\x02 \x01(\rR\x10trialRuleVersion\x12\x1b\n" +
 	"\tseason_id\x18\x03 \x01(\rR\bseasonId\x123\n" +
 	"\x16guard_monster_table_id\x18\x04 \x01(\rR\x13guardMonsterTableId\x12/\n" +
 	"\x14guard_stance_buff_id\x18\x05 \x01(\rR\x11guardStanceBuffId\x12,\n" +
-	"\x12challenge_vow_mask\x18\x06 \x01(\rR\x10challengeVowMask\"\xe6\f\n" +
+	"\x12challenge_vow_mask\x18\x06 \x01(\rR\x10challengeVowMask\x12%\n" +
+	"\x0erestraint_tier\x18\a \x01(\rR\rrestraintTier\"\x90\x0f\n" +
 	"\x17BattleTrialJournalFacts\x12(\n" +
 	"\x10journal_entry_id\x18\x01 \x01(\rR\x0ejournalEntryId\x12,\n" +
 	"\x12trial_rule_version\x18\x02 \x01(\rR\x10trialRuleVersion\x12.\n" +
@@ -7017,7 +7128,13 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\x12challenge_vow_mask\x18\x1a \x01(\rR\x10challengeVowMask\x123\n" +
 	"\x16self_cast_season_skill\x18\x1b \x01(\bR\x13selfCastSeasonSkill\x12E\n" +
 	"\x1fself_triggered_season_resonance\x18\x1c \x01(\bR\x1cselfTriggeredSeasonResonance\x12;\n" +
-	"\x1aself_season_resonance_mask\x18\x1d \x01(\rR\x17selfSeasonResonanceMask\"\xcc\x04\n" +
+	"\x1aself_season_resonance_mask\x18\x1d \x01(\rR\x17selfSeasonResonanceMask\x12%\n" +
+	"\x0erestraint_tier\x18\x1e \x01(\rR\rrestraintTier\x12*\n" +
+	"\x11entry_power_score\x18\x1f \x01(\rR\x0fentryPowerScore\x12&\n" +
+	"\x0fboss_max_health\x18  \x01(\x04R\rbossMaxHealth\x127\n" +
+	"\x18died_to_unparried_cleave\x18! \x01(\bR\x15diedToUnparriedCleave\x12@\n" +
+	"\x1dhit_by_unbroken_barrier_blast\x18\" \x01(\bR\x19hitByUnbrokenBarrierBlast\x122\n" +
+	"\x15ally_controlled_turns\x18# \x01(\rR\x13allyControlledTurns\"\xcc\x04\n" +
 	"\x17TournamentBattleContext\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x19\n" +
 	"\bmatch_id\x18\x02 \x01(\x04R\amatchId\x12\x17\n" +
@@ -7210,14 +7327,15 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\x11BATTLE_PING_FOCUS\x10\x01\x12\x17\n" +
 	"\x13BATTLE_PING_CONTROL\x10\x02\x12\x17\n" +
 	"\x13BATTLE_PING_PROTECT\x10\x03\x12\x16\n" +
-	"\x12BATTLE_PING_DISPEL\x10\x04*\xe7\x01\n" +
+	"\x12BATTLE_PING_DISPEL\x10\x04*\x8f\x02\n" +
 	"\x13BattleHighlightKind\x12\x19\n" +
 	"\x15BATTLE_HIGHLIGHT_NONE\x10\x00\x12\"\n" +
 	"\x1eBATTLE_HIGHLIGHT_PRIMARY_FOCUS\x10\x01\x12%\n" +
 	"!BATTLE_HIGHLIGHT_TACTICAL_CONTROL\x10\x02\x12#\n" +
 	"\x1fBATTLE_HIGHLIGHT_SAVIOR_SUPPORT\x10\x03\x12\x1f\n" +
 	"\x1bBATTLE_HIGHLIGHT_IRON_GUARD\x10\x04\x12$\n" +
-	" BATTLE_HIGHLIGHT_CLUTCH_COMEBACK\x10\x05*\x9c\x01\n" +
+	" BATTLE_HIGHLIGHT_CLUTCH_COMEBACK\x10\x05\x12&\n" +
+	"\"BATTLE_HIGHLIGHT_UNDERDOG_REVERSAL\x10\x06*\x9c\x01\n" +
 	"\x0eeBattleOutcome\x12\x1a\n" +
 	"\x16BATTLE_OUTCOME_ONGOING\x10\x00\x12\x1d\n" +
 	"\x19BATTLE_OUTCOME_SIDE_A_WIN\x10\x01\x12\x1d\n" +

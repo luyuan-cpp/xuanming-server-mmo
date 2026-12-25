@@ -20,14 +20,14 @@ import (
 type fakeGuildJianghuStore struct {
 	mu      sync.Mutex
 	rivals  map[[2]uint64]*pb.GuildJianghuRivalSummaryView
-	records map[uint64][]*pb.GuildJianghuGrudgeRecordView
+	records map[uint64][]*pb.GuildJianghuGrudgeRecord
 	seen    map[[2]uint64]bool
 }
 
 func newFakeGuildJianghuStore() *fakeGuildJianghuStore {
 	return &fakeGuildJianghuStore{
 		rivals:  make(map[[2]uint64]*pb.GuildJianghuRivalSummaryView),
-		records: make(map[uint64][]*pb.GuildJianghuGrudgeRecordView),
+		records: make(map[uint64][]*pb.GuildJianghuGrudgeRecord),
 		seen:    make(map[[2]uint64]bool),
 	}
 }
@@ -57,7 +57,7 @@ func (f *fakeGuildJianghuStore) RecordJianghuDuelResult(_ context.Context, ev *k
 	if f.seen[[2]uint64{d.GetSideAGuildId(), ev.GetBattleId()}] {
 		return false, nil
 	}
-	apply := func(gid, rid uint64, rname string, out uint32, ourCap, rivalCap string) {
+	apply := func(gid, rid uint64, rname string, out uint32, ourCaptainID, rivalCaptainID uint64) {
 		f.seen[[2]uint64{gid, ev.GetBattleId()}] = true
 		k := [2]uint64{gid, rid}
 		rv, ok := f.rivals[k]
@@ -75,30 +75,31 @@ func (f *fakeGuildJianghuStore) RecordJianghuDuelResult(_ context.Context, ev *k
 		case 3:
 			rv.Draws++
 		}
-		rec := &pb.GuildJianghuGrudgeRecordView{
-			BattleId:         ev.GetBattleId(),
-			RivalGuildId:     rid,
-			RivalGuildName:   rname,
-			OutcomeForGuild:  out,
-			WritTier:         d.GetWritTier(),
-			TeamSize:         d.GetTeamSize(),
-			TotalRounds:      ev.GetTotalRounds(),
-			OurCaptainName:   ourCap,
-			RivalCaptainName: rivalCap,
-			FinishedMs:       ev.GetFinishedAtMs(),
+		rec := &pb.GuildJianghuGrudgeRecord{
+			GuildId:         gid,
+			BattleId:        ev.GetBattleId(),
+			RivalGuildId:    rid,
+			RivalGuildName:  rname,
+			OutcomeForGuild: out,
+			WritTier:        d.GetWritTier(),
+			TeamSize:        d.GetTeamSize(),
+			TotalRounds:     ev.GetTotalRounds(),
+			OurCaptainId:    ourCaptainID,
+			RivalCaptainId:  rivalCaptainID,
+			FinishedMs:      ev.GetFinishedAtMs(),
 		}
-		list := append([]*pb.GuildJianghuGrudgeRecordView{rec}, f.records[gid]...)
+		list := append([]*pb.GuildJianghuGrudgeRecord{rec}, f.records[gid]...)
 		if len(list) > data.MaxGuildJianghuWallRecords {
 			list = list[:data.MaxGuildJianghuWallRecords]
 		}
 		f.records[gid] = list
 	}
-	apply(d.GetSideAGuildId(), d.GetSideBGuildId(), d.GetSideBGuildName(), outA, d.GetChallengerCaptainName(), d.GetTargetCaptainName())
-	apply(d.GetSideBGuildId(), d.GetSideAGuildId(), d.GetSideAGuildName(), outB, d.GetTargetCaptainName(), d.GetChallengerCaptainName())
+	apply(d.GetSideAGuildId(), d.GetSideBGuildId(), d.GetSideBGuildName(), outA, d.GetChallengerCaptainId(), d.GetTargetCaptainId())
+	apply(d.GetSideBGuildId(), d.GetSideAGuildId(), d.GetSideAGuildName(), outB, d.GetTargetCaptainId(), d.GetChallengerCaptainId())
 	return true, nil
 }
 
-func (f *fakeGuildJianghuStore) GetGuildJianghuGrudgeWall(_ context.Context, guildID uint64) ([]*pb.GuildJianghuRivalSummaryView, []*pb.GuildJianghuGrudgeRecordView, error) {
+func (f *fakeGuildJianghuStore) GetGuildJianghuGrudgeWall(_ context.Context, guildID uint64) ([]*pb.GuildJianghuRivalSummaryView, []*pb.GuildJianghuGrudgeRecord, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	var rivals []*pb.GuildJianghuRivalSummaryView
@@ -107,9 +108,9 @@ func (f *fakeGuildJianghuStore) GetGuildJianghuGrudgeWall(_ context.Context, gui
 			rivals = append(rivals, proto.Clone(v).(*pb.GuildJianghuRivalSummaryView))
 		}
 	}
-	var records []*pb.GuildJianghuGrudgeRecordView
+	var records []*pb.GuildJianghuGrudgeRecord
 	for _, r := range f.records[guildID] {
-		records = append(records, proto.Clone(r).(*pb.GuildJianghuGrudgeRecordView))
+		records = append(records, proto.Clone(r).(*pb.GuildJianghuGrudgeRecord))
 	}
 	return rivals, records, nil
 }
@@ -128,7 +129,9 @@ func TestGuildJianghuGrudgeWall_PureGuildRecordedIdempotentlyAndMemberScoped(t *
 	seedMembership(t, mr, 2001, 802)
 
 	store := newFakeGuildJianghuStore()
-	l := NewGuildLogic(repo, nil, nil, nil, WithJianghuGrudgeStore(store))
+	// 1001 打完之后改了名;2001 已注销,名字注册表里没有他。
+	names := &recordingPlayerNames{names: map[uint64]string{1001: "QingFengReborn"}}
+	l := NewGuildLogic(repo, nil, nil, nil, WithJianghuGrudgeStore(store), WithPlayerNames(names))
 
 	// 1. 纯两帮生死状入账，重复投递幂等。
 	ev := &kafkapb.BattleResultEvent{
@@ -175,6 +178,12 @@ func TestGuildJianghuGrudgeWall_PureGuildRecordedIdempotentlyAndMemberScoped(t *
 	require.Equal(t, uint32(1), w1.GetRivals()[0].GetWins())
 	require.Equal(t, uint32(0), w1.GetRivals()[0].GetLosses())
 	require.Len(t, w1.GetRecentRecords(), 1)
+	// 队长名读墙时现查:改名跟着变,注销的留空(客户端显示占位),结果事件里的旧名字不露面。
+	require.Equal(t, "QingFengReborn", w1.GetRecentRecords()[0].GetOurCaptainName())
+	require.Empty(t, w1.GetRecentRecords()[0].GetRivalCaptainName())
+	require.Equal(t, uint32(2), w1.GetRecentRecords()[0].GetWritTier(), "其余战绩字段原样带出")
+	require.Equal(t, uint32(7), w1.GetRecentRecords()[0].GetTotalRounds())
+	require.Equal(t, [][]uint64{{1001, 2001}}, names.batches, "整面墙只查一次名字")
 
 	// 4. 802 成员查询 -> 看到 0 胜 1 负
 	w2, err := l.GetGuildJianghuGrudgeWall(clientCtx(2001), &pb.GetGuildJianghuGrudgeWallRequest{})
@@ -184,6 +193,8 @@ func TestGuildJianghuGrudgeWall_PureGuildRecordedIdempotentlyAndMemberScoped(t *
 	require.Len(t, w2.GetRivals(), 1)
 	require.Equal(t, uint32(0), w2.GetRivals()[0].GetWins())
 	require.Equal(t, uint32(1), w2.GetRivals()[0].GetLosses())
+	require.Empty(t, w2.GetRecentRecords()[0].GetOurCaptainName())
+	require.Equal(t, "QingFengReborn", w2.GetRecentRecords()[0].GetRivalCaptainName())
 
 	// 5. 无会话内部调用被 PermissionDenied 拒绝
 	_, err = l.GetGuildJianghuGrudgeWall(context.Background(), &pb.GetGuildJianghuGrudgeWallRequest{})

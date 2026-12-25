@@ -301,7 +301,7 @@
     - 不涉及客户端契约。对账登记在 Java 仓 `PARITY.md`「2026-12-11 常驻进程不建表、只读查表限时」与「2026-12-11 收件箱删掉启动整表核对；补全常驻建表待办的模块清单」两条。
 - **配置表文字改为客户端按 ID 查表：Java 版与 Python 版对齐**（C++ 仓 2026-12-11 已做，规则见 [localization-ui-text-system.md](../design/localization-ui-text-system.md) 第九节）
     - [ ] **Java**：同步协议后，`SeasonService`、`AfkPassService`、`SkillCraftService`、`EquipmentCraftService`、`EquipmentDisplay`、`SpiritShopService`、`TrialJournalService` 等不再写已删除的文字字段；补写 `attribute_id`、`socket_config_id`、`crafter_title_id`、`proxy_master_player_id`、`proxy_master_title_id`；灵宠名只发自定义名并拦 `@@i18n:` 前缀；求购单的宗师署名只看 `crafter_player_id`。2026-12-13 又删了 `SeasonWeeklyAffixView` 的 `name`、`description`、`strategy_tip` 与 `SupportSkillPreview.scope`：`SeasonService` 的周词缀和 `game-battle-engine` 的 `SupportEffectRules` 不再写它们。
-    - [ ] **Python**：`nodes/scene_season.py`、`scene_equip_craft.py`、`scene_skill_craft.py`、`scene_assets.py`、`trade/commerce_engine.py` 同上；`scene_season.py` 的 `_WEEKLY_AFFIX_TEXT` 写的正是 12-13 删掉的三个周词缀字段，删掉；`scene_trial_journal.py` 的三条不可用原因是中文原文，客户端现在会显示出来，改发 `@@i18n:202208`、`202209`、`202210`。
+    - [x] **Python**：已改完（2026-12-25 逐处核过：场景、战斗、帮会、匹配、交易里读配置表文字的地方，只剩开服校验判空和 `@@i18n:` 令牌）。没跑 pytest。
 - **go/match 与帮会、交易服不再下发中文展示文字：Java 版对齐**（C++ 仓 2026-12-09～12-18 已做，规则与清单见 [localization-ui-text-system.md](../design/localization-ui-text-system.md) 第八节 8.1、8.11）
     - [ ] **Java `game-match`**：赛季名（`RankedStore`、`TournamentStore`）、残局称谓（`TacticalPuzzleSpecValidator`）、名局录标签（`TournamentRules`）不再下发文字，只发码；排位预设与奖励档位视图只发行 ID；兜底名「参战道友」「观战道友」「道友<ID>」改发空串（`SpectateChatService`、`TournamentSpectateCheerHub`、`JianghuDuelService`、`JianghuDuelStore`、`MatchFeatureConfiguration`），恩怨录空名不覆盖已知名字、缺名不播世界公告；领奖邮件发 `@@i18n:tbl:TournamentReward:<档位>:mail_title|mail_body` 令牌，表里缺字拒绝启动。
     - [ ] **Java 喝彩与观战**：喝彩的人气、冷却与近期队列搬进 Redis 各副本共用（键与 Lua 见第八节 8.5）；本局参战者不能发喝彩；观战房间事实每副本缓存 2 秒。
@@ -312,7 +312,7 @@
     - 整队建房成功就关单这一半 Java 本来就是这样做的，不用改。不涉及客户端契约。对账登记在 Java 仓 `PARITY.md`「2026-12-13 整队建房成功就关单；上一局的票在每个要空票的入口当场释放」。
 - **帮战守旗阵按成员真实养成登记：Java 版与 Python 版对齐**（C++ 仓 2026-12-18 已做，设计见 [guild-play-v2-implementation-plan.md](../planning/guild-play-v2-implementation-plan.md) 末节「守旗阵按成员真实养成登记」）
     - [ ] **Java**：场景节点加只读抓拍（契约同 `SceneNodeGrpc/CaptureGarrisonSnapshot`：满血满蓝，不带路由、参战 buff、道具、捕捉格、配表指纹）；`game-guild` 守旗登记在事务之外向场景抓拍本人快照，校验玩家号与 64 KiB 上限，三种操作与权限照 C++ 仓（只能登记本人、帮主长老撤下他人与置顶、其它取值回 `kGuildNoPermission`），冷却与有没有槽位无关，守旗阵写者先锁帮会行，踢人、退帮同一事务删他的槽位，开局读守旗失败不开局；`game-match` 组局时守方的赛季号与周词缀取进攻方这一刻、跨季赛季印不带、清路由道具指纹，守方剧本取置顶成员的选用；`game-battle-engine` 只对托管快照放宽装备与灵宠校验、守方灵宠一直托管；帮战找玩家所在分线的地图清单取灵脉表，不写死图号。
-    - [ ] **Python**：帮会、组局、引擎三处同上。
+    - [x] **Python**：帮会、组局、引擎三处同上（2026-12-25 补完，没跑用例）。
     - 客户端可见协议只改注释，场景控制面新增一个 RPC，客户端不用改。对账登记在 Java 仓 `PARITY.md`「2026-12-18 帮战守旗阵按成员真实养成登记」。
 - **战斗引擎返回 tip 码的函数成功一律回 kSuccess：Java 版对齐**（C++ 仓 2026-12-18 已做，见 `docs/PROGRESS.md` 同日条目；约定见 [tip-code-axis.md](../design/tip-code-axis.md) §2.14）
     - [ ] **Java**：`TurnBattleEngine.java` 的 `submitSurrenderVote`、`updateBattlePrep`、`submitBattlePing` 成功回 `ActionChecks.SUCCESS`，`BattleRoomServiceImpl.java` 三处 `errorTip() != 0` 改与 `SUCCESS` 比较，用例同改；`setActorAuto` 已是 1000。
@@ -335,7 +335,7 @@
     - [ ] **法攻增减益处处生效**：职业法术伤害、职业治疗、法术反击、法术追击、首领法术重击都读增减益后的法攻（C++ `EffectiveMagicAttack`），与物攻同口径。
     - [ ] **职业技能与新技能共用收尾**：直伤落到身上（掉血或被护盾整段接住）花掉「下一次物理/法术攻击」印记，掉了血触发「技能命中后」，治疗技能触发「施放治疗后」（C++ `FinishActiveSkillCast`）；普攻被护盾整段接住同样花印记。
     - [ ] **数据侧，只需核对**：引火毒爆 16006 拆成 160061（中毒）、160062（灼烧）两行，哪种在身引哪种；技能卷合成 16001～16007 补了禁选页签。两版读同一张表，导表后核对引擎对单标签催动与禁选页签的处理与 C++ 一致即可。
-    - Python 版同上（`nodes/battle.py`）。不涉及客户端契约。对账登记到 Java 仓 `PARITY.md`。
+    - [x] **Python**：12-22 已改，没跑 pytest；清单见 Python 仓移植文档「基线外的专题对齐」。不涉及客户端契约。对账登记到 Java 仓 `PARITY.md`。
 - **12-07 一批跨服务资产改动的独立复核：Java 版对齐**（C++ 仓 2026-12-18 已做，设计见 [fair-monetization-v2-asset-seams.md](../design/fair-monetization-v2-asset-seams.md) §5、[guild-play-v2-implementation-plan.md](../planning/guild-play-v2-implementation-plan.md)「灵脉易主与追杀令播报」§10）
     - [ ] **Java**：inbox 入箱判重，赠礼域见到修订号更早的收据按收据答（DUPLICATE 或冲突），不回「原主核不过」；只答不写。
     - [ ] **Java**：赠礼接线时结局映射照 §2.3 的表写：「玩家不存在」按结局未知并打 ERROR；送礼方采信「已过期」要等签发满 7 天加 1 小时。
@@ -350,9 +350,10 @@
     - [ ] **Java**：论剑预设按人数开放。读 `RankedPreset.min_pvp_team_size`，对人局每侧人数小于门槛的预设按 `kInvalidParameter` 拒绝，PvE 不限；规则指纹加 `,team=N`；默认宝宝预设回退 201、`rule_version` 3；表校验拒绝默认预设门槛大于 1；切磋坊公平模板 1V1 不提供 103、203。
     - [ ] **Java**：宝宝自动加点按 `Pet.auto_plan_id` 取宝宝池方案；行缺失或不是宝宝池的行时记错误日志并退回通用方案 4。
     - [ ] **数据侧，只需核对**：Monster 新增 17、18（抓宠本 D4）与 117、118（护卫救援），`101–103` 气血 ×2.6，Dungeon 4 与 109 换怪。两版读同一张表，导表后核对怪物生成与 C++ 一致。
-    - Python 版同上。客户端契约：三张表各多一列、Monster 多四行、`RankedRule` 的默认宝宝预设与规则版本变了；协议只改注释。对账登记到 Java 仓 `PARITY.md`。
+    - [x] **Python**：12-22 已改，没跑 pytest。客户端契约：三张表各多一列、Monster 多四行、`RankedRule` 的默认宝宝预设与规则版本变了；协议只改注释。对账登记到 Java 仓 `PARITY.md`。
 - **第四轮战斗规则与配表：Java 版与 Python 版对齐**（C++ 仓 2026-12-22 已做，规则与取舍见 [balance-round4-rules-20261221.md](../planning/balance-round4-rules-20261221.md)，代码位置见 [battle-balance-round4-engine.md](../design/battle-balance-round4-engine.md)）
-    - 12-22 中午两版都有窗口在移植，工作区里已有一部分。下面是定稿后的完整清单，逐条核对。当天上午抄过的有两处后来又改了：等级曲线补了 9 级锚点，护主预设 203 换了加点与条目。
+    - [x] **Python**：12-22～12-24 已照下面的清单改完，没跑 pytest。
+    - 12-22 中午两版都有窗口在移植，工作区里已有一部分。下面是定稿后的完整清单，Java 逐条核对。当天上午抄过的有两处后来又改了：等级曲线补了 9 级锚点，护主预设 203 换了加点与条目。
     - [ ] **对人战全局规则**：直接伤害系数 0.3 → 0.25；行动控制（状态 1～6）最多选 1 个目标，每侧都有 3 名及以上玩家时 2 个；放过一个控制技，自己其余的控制技一起进同样的冷却；命中率在夹取 5%～85%、乘控制递减之后再乘 0.8。打怪都不变（C++ `PvpActionControlTargetCap`、`ExecuteConfiguredSkill`、`EquipmentControlRoll`）。
     - [ ] **技能表两列**：`Skill.pvp_damage_pct` 乘本技能的直接伤害与按属性折算的持续伤害，镜像和复制放出来的同一技能也乘；`Skill.pet_pvp_value_pct` 乘宝宝施放的治疗、护盾、持续伤害与回蓝，不乘直接伤害。0 = 不调整，只在对人战生效（C++ `PvpSkillDamageFactor`、`PetPvpSkillValueFactor`）。
     - [ ] **怪物按入场等级缩放**：打开 `Dungeon.scale_by_entry_level` 的副本都缩放，不再限首领试炼；五行幻境照旧不叠加。锚点照 C++ `kEntryLevelScales` 的 10 个，含 1 级（气血 5%、力量 8%）与 9 级（50%、54%）。
@@ -361,6 +362,15 @@
     - [ ] **残局工坊禁招改查预设**，代码里不再抄名单：Java `TacticalPuzzleRules.isAllowedPresetSkill`（开局时按玩家快照的技能判）与 `TacticalPuzzleSpecValidator`（保存、发布时查 `RankedPreset` 表）还写着旧招式。Python 版已改。
     - [ ] **数据侧，只需核对**：两版读同一张表，导表后核对生成的怪物与技能和 C++ 一致。动过的有 `Skill`、`Buff`、`Monster`、`Dungeon`、`RankedPreset`、`RankedRule`、`AttributeAutoPlan`，格子清单见补丁脚本 `tools/scripts/battle_balance_round4_xlsx_patch.py`。
     - 客户端契约：协议没有新字段；`Skill` 表多两列，技能与阵法说明、预设内容和 `rule_version` 变了。对账登记到 Java 仓 `PARITY.md`。
+- **没开放的职业拿不到调试技能、实时施法不能选别的玩家：Java 版与 Python 版对齐**（C++ 仓 2026-12-24 已做，问题与做法见 [class-skills.md](../design/class-skills.md) §3.3、§3.4）
+    - [ ] **先同步 `Class` 表**：5～9 号行已删。两版建角都按这张表判职业在不在，同步之后就建不出来了。
+    - [ ] **旧占位技能（1～14）对任何职业都不生效**，发初始技能前先判本职业能不能用。
+        - Java：`ClassSkillCatalog.usable` 最后一行「本职业没有职业技能就放行」、`grantSeeds` 给旧占位技能记 0 重的分支。
+        - Python：2026-12-25 已改，没跑 pytest。
+    - [ ] **实时施法不能选别的玩家**，自己照旧。
+        - Java：`SkillService` 判目标那一段现在同场景的玩家都放行；`game-robot` 的 `SkillScenario` 是 A 对 B 施法，改成对自己。
+        - Python：2026-12-25 已改，没跑 pytest。同时补上一道漏掉的：回合模型的技能（`battle_model=1`）不能走场景实时施法，C++ 和 Java 早就拦了，Python 原来放行。
+    - 不涉及客户端契约。对账登记到 Java 仓 `PARITY.md`。
 - **战斗直伤一条路径与幻境奇策口径：Java 版对齐**（C++ 仓 2026-12-22 已做，问题、口径与做法见 [turn-based-battle-server.md](../design/turn-based-battle-server.md) §25）
     - [ ] **Java**：直接伤害一律走 `ConfiguredImpact.damage`，职业治疗一律走 `ConfiguredImpact.heal`。普攻、反震、旧技能（`TurnBattleEngine.java`）、职业技能（`ClassSkillExecution.java`）、首领重击（`EncounterMechanics.dealBossStrike`）里按 `configured.activeFor` / `hasEffects` 的分叉，连同 `applyLegacyDamage` 一起删掉。这样一次补齐三处：伤害事件带 `absorbed`；贡献和试炼直伤按「掉血 + 护盾吸收」算；职业技能也乘战意渐盛（现在只有普攻和旧技能乘）。先过护盾、再按当前气血封顶这一条，Java 本来就对。
     - [ ] **Java**：普攻首段没打掉气血（整段被护盾接住）就不再判连击、反击、反震。`resolveBasicAttackHit` 的简化分支现在一律回 true。
@@ -372,6 +382,11 @@
     - [ ] **Java**：幻境奇策 601～643 与五行共鸣的战斗效果还没做（见 `PARITY.md`「2026-11-27 五行幻境 V2」）。做的时候照 §25.3 的口径，不要照 C++ 12-22 之前的写法。
     - 誓约与切磋禁控在施加效果时判、控制命中记贡献：Java 已经是这样，不用改。
     - 不涉及客户端契约。对账登记到 Java 仓 `PARITY.md`。
+- **核对 Python 版战斗时查出的七处：Java 版还差两处**（C++ 仓与 Python 版 2026-12-24 已做，问题与做法见 [turn-based-battle-server.md](../design/turn-based-battle-server.md) §25.6）
+    - [ ] **Java**：游历手记（`TravelPassService`）只在正式排位看 `participated`。现在对所有对人局都看，而 Java 只在正式排位和免费预设局填它，帮战和普通对人局因此一点不给；帮战胜局按普通 PVE 那档 20 点，现在是 30。
+    - [ ] **Java**：匹配侧 `OfflineHostedRules.stamp`：本场不许托管、场景却说他托管中时，按不在线让他出局。现在只清掉标记照样开打，战斗节点会因为他没有大厅路由拒绝整局建房，全队都开不了。
+    - 其余五处 Java 已经一致：物法易势本来就对；队伍阵法、临阵唤灵的宝宝、战报看配装、场外血蓝，Java 工作区 12-24 已改。
+    - 不涉及客户端契约。对账登记在 Java 仓 `PARITY.md` 文末。
 - **场景进程没了玩家自动回来、清理通知失败尽快重试、etcd 成员坏了自动换走：Java 版对齐**（C++ 仓 2026-12-22 已做，设计见 [scene-node-loss-player-recovery.md](../design/scene-node-loss-player-recovery.md)）
     - [ ] **Java**：网关在场景链路断开时立刻关会话，补 3 秒宽限；宽限里收到新路由的留下。
     - [ ] **Java，先核对**：断线租约清理通知失败后多久重试（要短于 login 替玩家等的时间）；etcd 客户端连着的成员失去 leader 或卡住时会不会换走。
@@ -381,6 +396,13 @@
     - [ ] **Java**：匹配的注销清理、作者删自己的残局，改成一批一个事务。
     - [ ] **Java**：活动进度清旧期。写出新一期时顺手删同一帮、同一活动里 8 天没人写过的旧期，一次最多 10 行；表上先补 `updated_ms` 列。不清的话老帮会解散不掉（前台解散和帮主注销共用 `EconomyTxHooks.deleteGuildActivityProgress`，一行一条语句）。
     - [ ] **Java**：每帮待审申请的校验上限从 500 收到 200（`GuildTableRules.MAX_PENDING_PER_GUILD`），和 C++/Go 版一致。
+    - [ ] **Java**（C++ 仓 2026-12-25 已做，§6.1 末尾「发几条语句不能跟着赛季数涨」）：`TournamentPurge` 把他在队的赛季分批清，一批 33 季；最后一批按编号再清一遍总决赛 MVP 的名字。现在全在一个事务里，每季都参加的角色几年后就清不完。
+    - [x] **Python**（同上）：2026-12-25 已改，没跑 pytest。问道赛按他在队的赛季分批，一批 33 季；宿敌一条语句取 500 行，再按赛季分组删。
+    - [ ] **Java**（C++ 仓 2026-12-25 已做，§6.2「赛季中途注销的人，结算不再给他发奖」）：赛季结算跳过已注销的队员；发助威礼、竞猜礼时先锁住那一批行；注销交队长时看人还在不在，不看名字空不空。现在三处都和 C++ 改之前一样（`TournamentSeasons`、`TournamentPurge.handOver`）。
+    - [x] **Python**（同上）：2026-12-25 三处都已改，没跑 pytest。
+    - [ ] **Java**（C++ 仓 2026-12-25 已做，§6.2「迟到的战果」）：人已经注销、战果才入账的，不再给他写任何行，也不写他的名字；生死状有一方注销了就不播报。论剑、1V1 与 5V5 等、生死状三处入账现在都不看人还在不在（`RatingStore.applyOnce`、`RankedStore.recordBattleResultInTx`、`JdbcJianghuDuelStore.applyBattleResult`）。下生死战书和应战也要拦（`JdbcJianghuDuelStore` 的 `createInvite`、`mutateInvite`）：先锁双方队长的 `player` 行，有一方没有行就拒绝；`lockCaptain` 不再要，它会给对方插一行空的当日计数。论剑入账的宿敌行也一起改：现在逐对锁、逐对写（`RankedStore.readRivalryRowForUpdate`），5 对 5 要 100 条语句，这段时间 10 个人的 `player` 行都锁着；照 Go 版一条语句读完、一条语句写完，成局读宿敌（`appendRivalryEncounter`）也一样。有一处不能照抄：对手已经注销的一律写空名，不能沿用读出来的旧名字，原因见 `PARITY.md`。
+    - [x] **Python**（同上）：2026-12-25 已改，没跑 pytest：三处入账、问道名局合并、下生死战书和应战、宿敌行一条语句读完写完，都照 Go 版。
+      - 顺带改了一处基础的：匹配服里没有某个人的护栏行时，原来直接放行，现在先从目录补上再锁；目录读不到就回「服务不可用」。Go 版本来就这样。没有这一步，「先锁护栏行」对从没进过匹配的人等于没锁。设计见 Python 仓移植文档。
     - 不涉及客户端契约。对账登记在 Java 仓 `PARITY.md`「2026-12-22 注销清理分批做；没清完的名单要落库」。
 - **参赛等级读不到要说读不到、赛季视图下发三个玩法开关、限流表改到现号：Java 版对齐**（C++ 仓 2026-12-22 已做，设计见 [smoke-only-defect-gates.md](../design/smoke-only-defect-gates.md)「第六轮」第 7、8 条）
     - [ ] **Java**：锦标赛建队、应邀补参赛等级校验；读不到等级，或读回来没有这名玩家，都回服务内部错误，不当成 0 级。
@@ -389,3 +411,44 @@
     - [ ] **Java**：给聊天接上档案读取器（`JdbcChatStore.ProfileReader`，现在只有测试里有）。没接时世界频道的等级门槛和新号私聊限制都不生效。等级没读到要回「服务不可用」，不能当成 0 级；私聊只看建号时刻。口径见 [rename-and-content-safety.md](../design/rename-and-content-safety.md) §7.6。
     - [x] **Python**：12-22 已改。展示资料的等级原来写死成 0，现在从存档库读，没读到就留空，世界频道据此让玩家稍后再发。还差在真数据库上跑一条，命令在 [smoke-only-defect-gates.md](../design/smoke-only-defect-gates.md)「第六轮」第 11 条。
     - 涉及客户端契约（协议三个新字段）和配置表数据。对账登记在 Java 仓 `PARITY.md`「2026-12-22 参赛等级读不到要说读不到」。
+- **收件箱拉取不随历史变慢、存档回退在拉取时当场查、定时对账删掉：Java 版对齐**（C++ 仓 2026-12-25 已做，设计见 [player-inbox-service.md](../design/player-inbox-service.md) §4.2、§7.8、§9.3）
+    - [ ] **Java**：按玩家读没终结条目的六处，语句里钉住带状态的索引（协议同步后是五列）。
+    - [ ] **Java**：换归属后头一次拉取时核对存档水位，水位之上有他确认过的条目就计数并打 ERROR；只报警，不重投。
+    - [ ] **Java**：删掉定时对账的两条循环、线程池、两个配置和指标；按玩家的手工对账留着。
+    - [ ] **Java**：补一份收件箱告警规则，至少有存档落后、收件箱库落后、分片没人清空载荷三条。
+    - 不涉及客户端契约。对账登记在 Java 仓 `PARITY.md`「2026-12-25 收件箱」一条。
+- **告警读的数停更了也要报：Java 版对齐**（C++ 仓 2026-12-25 已做，设计见 [alert-reading-freshness.md](../design/alert-reading-freshness.md)）
+    - [ ] **Java**：后台循环查库算出来的数（匹配、聊天、帮会、邮件、支付、收件箱、审计发件箱），各登记「多久没算出来就算过期」，配一条通用告警。现在读库一直失败时数停在旧值上，没人知道。
+    - [ ] **Java**：加一个单测，告警直接读的数没登记「停更了谁会知道」就红。
+    - [ ] **Java**：登录排队没人放行要有告警，现在只报放行人数。
+    - 不涉及客户端契约。对账登记在 Java 仓 `PARITY.md`「2026-12-25 告警读的数停更了也要报」一条。
+- **断线重连、停机顺序、依赖重启、登出清理、登记地址：Java 版逐条核对**（C++ 仓 2026-12-25 已做，设计见 [infra-reconnect-overview.md](../design/infra-reconnect-overview.md) §4.2 与 [location-release-binding.md](../design/location-release-binding.md) §21）
+    - [ ] **Java，先核对**：滚动更新时，服务是不是先从注册中心摘掉、等在途调用做完、最后才关。关准入（例如 match 停凑单）排在摘掉之前的，要看这段时间新请求会不会被拒。
+    - [ ] **Java，先核对**：玩家点「进入游戏」时 scene-manager 正在重启，是替他等几秒，还是当场失败。网关的 `EnterFailure` 只管到场景节点那一段链路。
+    - [ ] **Java，先核对**：登出途中进程崩溃，会话没了、位置还在，谁来清、多久清。
+    - [ ] **Java**：`game.advertise-host` 缺省是 `127.0.0.1`。容器部署漏配 `GAME_ADVERTISE_HOST` 时，登记的就是它，别的机器会连到自己，而且没有报错。非本机部署时拒绝登记回环地址和 `0.0.0.0`。
+    - 不用做：重连间隔。Dubbo 固定 5 秒（`DubboReconnectParameters`），网关到场景节点 0.5～8 秒。
+    - 本仓的 Java 网关（`java/gateway_node`）不在此列，它调登录服的重连已随 C++ 仓改好。
+    - 不涉及客户端契约。对账登记在 Java 仓 `PARITY.md` 文末。
+- **灵脉分红到点自动入账、帮战周进度与面板数字：Java 版对齐**（C++ 仓 2026-12-25 已做，问题与做法见 [guild-play-v2-implementation-plan.md](../planning/guild-play-v2-implementation-plan.md)「灵脉分红改成后台入账」一节）
+    - [ ] **Java，最要紧**：分红由后台每分钟补一轮，每份同时给帮会资金 +600；`claimDividend` 只管领。现在没人领就不产出，面板永远是「可领 0 份」。
+    - [ ] **Java**：占领时分红时钟从那一刻重新起算；换主人之前先给原主人结清。
+    - [ ] **Java**：封顶之后时钟照样往前走，多守的时间不攒到下一周。灵脉行的 `dividend_week_key`、`weekly_dividend_count` 两列删掉。
+    - [ ] **Java**：总览补今日领赏次数、今日公费追杀张数、距每周重置的时间；切姿态、领分红的回包和总览用同一份视图。
+    - [ ] **Java**：「踢馆中」只认占领之后响的警报；一键开战时金脉是自家的就换一座；连胜捷报改用结算事务带出来的连胜数，按 Go 的 `war.StreakAlert` 定报什么。
+    - [ ] **Java**：合服之后，帮战的个人态、追杀令、灵脉三张表没人处理（合服作业只改 `player`、`guild`、`trade_listing`）；先打完的一局后结算，保护期和免战冷却不要往回拨。
+    - [ ] **Java**：解散帮会时了结没打完的约战（没应的作废，正在打的算对手赢并播收官）；发战书时顺手收掉的旧约战也要播收官。
+    - 上周晚到的对局不清本周的数：Java 已经是这样，不用改（`GuildWarStore.lockStateTx`）。
+    - 不涉及客户端契约。对账登记在 Java 仓 `PARITY.md` 文末。
+- **帮战「决胜煞气」从第几回合起由配表定，每层多少由服务端告诉客户端：Java 版对齐**（C++ 仓 2026-12-25 已做，问题与做法见 [guild-play-v2-implementation-plan.md](../planning/guild-play-v2-implementation-plan.md) 文末「决胜煞气」一节）
+    - [ ] **Java**：`game-guild` 开战时把 `GuildWarRule.frenzy_start_round` 填进 `GuildWarBattleContext`；`game-battle-engine` 起算回合改读这个值，删掉写死的 12；战斗状态填 `escalation_step_pct`。
+    - Python 版：引擎已改；帮会服开战时填这个字段，要等协议同步到 C++ 仓提交后的那一版。
+    - 改了客户端可见协议（战斗状态加一个字段），客户端已改。对账登记在 Java 仓 `PARITY.md`「2026-12-25 灵脉分红」一节第 14 条。
+- **技能克隆公共场打完没有经验和银两：Java 版对齐**（C++ 仓 2026-12-25 已补表、加校验，来由见 [player-leveling-and-battle-economy-v1.md](../planning/player-leveling-and-battle-economy-v1.md) 的 V13）
+    - [ ] **Java**：同步 `BattleProgressionReward` 表（多了第 21、22 行），`BattleProgressionTables.validate()` 加「会发奖励的模式缺行就拒绝启动」。先同步表再上校验，顺序反了场景起不来。
+    - Python 版：已改。配表同步之前先借物法易势的两行，奖励数一样；同步之后把 `load_mode_reward_rows` 里那一段删掉。
+    - 不涉及客户端契约。对账登记在 Java 仓 `PARITY.md` 文末。
+- **新赛季头一局，高分段的论剑没有禁招、也不能观摩：Java 版对齐**（C++ 仓 2026-12-25 已改 Go，来由见 [battle-prep-skill-ban-v1.md](../planning/battle-prep-skill-ban-v1.md) §3.1）
+    - [ ] **Java**：`game-match` 的 `RankedStore.buildRankedContext` 判禁招门槛、公开观摩和写最高分时，改用各人票上的评分快照（或 `readCarryOverRating`），本季战绩行只读连胜。
+    - Python 版：已改。
+    - 不涉及客户端契约。对账登记在 Java 仓 `PARITY.md` 文末。

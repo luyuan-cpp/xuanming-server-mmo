@@ -96,8 +96,8 @@ type TradeAssetOpKind int32
 const (
 	TradeAssetOpKind_TRADE_ASSET_OP_KIND_UNSPECIFIED    TradeAssetOpKind = 0
 	TradeAssetOpKind_TRADE_ASSET_OP_KIND_ESCROW_DEBIT   TradeAssetOpKind = 1 // 上架托管:从卖家身上扣出(TRADE_DEBIT 流)
-	TradeAssetOpKind_TRADE_ASSET_OP_KIND_DELIVER_CREDIT TradeAssetOpKind = 2 // 交付:发给买家(TRADE_CREDIT 流,P3)
-	TradeAssetOpKind_TRADE_ASSET_OP_KIND_RETURN_CREDIT  TradeAssetOpKind = 3 // 回退:下架 / 过期 / 托管失败退回卖家(TRADE_CREDIT 流,P3)
+	TradeAssetOpKind_TRADE_ASSET_OP_KIND_DELIVER_CREDIT TradeAssetOpKind = 2 // 发放:交付给买家、付款给卖家、退回托管(TRADE_CREDIT 流),合同引擎的发放腿都记这一种
+	TradeAssetOpKind_TRADE_ASSET_OP_KIND_RETURN_CREDIT  TradeAssetOpKind = 3 // 不再产生:退回与交付的区别看 tx_type(TX_AUCTION_RETURN)
 )
 
 // Enum value maps for TradeAssetOpKind.
@@ -156,7 +156,7 @@ const (
 	TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_APPLIED_PARTIAL TradeAssetOpStatus = 5 // 部分发放:不入账、不退款,转人工补偿(§4.33)
 	// 自动放弃(docs/design/landing-recovery-sync-digest.md §6.3):PENDING 超过 AbandonAfterDays、玩家无位置、
 	// 距最后一次可能的发送超过安全间隔、已落盘账本确认 scene 从未见过这个 seq。只能由 Abandoner.Abandon 写入。
-	// 对侧账尚未实现(P3,见 AssetOpRepo.Abandon 的 TODO),v1 只终结并留痕。库内状态,不是客户端契约。
+	// 交易合同引擎读到它按"没扣到"走补偿。库内状态,不是客户端契约。
 	TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_ABANDONED TradeAssetOpStatus = 6
 )
 

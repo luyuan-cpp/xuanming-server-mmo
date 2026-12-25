@@ -66,7 +66,7 @@ func (s *Store) Catalog() *catalog.Catalog {
 func (s *Store) Schedule() scope.Schedule { return s.schedule }
 
 // battleDeadlineMs 是成局期限：提交时刻 + 备战预算（一代工作租约）+ 模板战斗时长。
-// 模板没有时长时与旧的固定 300 秒一致（catalog.DefaultBattleSeconds + 120 秒）。
+// 模板没有时长时取 catalog.DefaultBattleSeconds。
 func (s *Store) battleDeadlineMs(nowMs uint64, configID uint32) uint64 {
 	return nowMs + WorkLeaseMs + uint64(s.Catalog().BattleSeconds(configID))*1000
 }

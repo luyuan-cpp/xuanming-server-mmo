@@ -14,6 +14,13 @@
 #include "thread_context/node_context_manager.h"
 #include "muduo_grpc/channel.h"
 #include "node/system/node/muduo_grpc_channel_slot.h"
+#include "time/comp/timer_task_comp.h"
+
+namespace
+{
+	// 还有在途调用的通道多久看一次是否空了。
+	constexpr double kDrainingChannelCheckSeconds = 1.0;
+}
 
 void NodeConnector::ConnectToNode(const NodeInfo &nodeInfo)
 {
@@ -106,6 +113,40 @@ void NodeConnector::ConnectToGrpcNode(const NodeInfo &nodeInfo)
 			 << ", Port: " << ep.port()
 			 << ", NodeType: " << nodeInfo.node_type()
 			 << ", Entity: " << entt::to_integral(createdId);
+}
+
+void NodeConnector::ReleaseGrpcChannel(const uint32_t nodeType, const entt::entity nodeEntity)
+{
+	auto &registry = tlsNodeContextManager.GetRegistry(nodeType);
+	const auto *slot = registry.try_get<MuduoGrpcChannelPtr>(nodeEntity);
+	if (slot == nullptr)
+	{
+		return;
+	}
+	MuduoGrpcChannelPtr channel = *slot;
+	registry.remove<MuduoGrpcChannelPtr>(nodeEntity);
+	if (!channel || channel->outstandingCalls() == 0)
+	{
+		return;
+	}
+	// Go 服务停机时先从注册里消失,再把手上的请求做完(go/shared/noderegistry「使用顺序」)。这里若当场析构通道,快要回来的应答
+	// 就成了 UNAVAILABLE,每次滚动重启都丢一批请求。所以把通道挪到一个没有 NodeInfo 的实体上,等它空下来再关:
+	//   - 选点只看带 NodeInfo 的实体,不会再挑中它;
+	//   - 停机清通道、判断「通道是否都空闲」都按通道组件遍历,仍然管得到它;
+	//   - 每个调用都有截止时间,所以它一定会空下来。对端其实是崩溃时,在途调用随连接断开或到截止时间失败,不会挂住。
+	LOG_INFO << "Keeping the gRPC channel of a removed node until its in-flight calls finish, node_type=" << nodeType
+			 << ", in_flight=" << channel->outstandingCalls();
+	const auto drainingEntity = registry.create();
+	registry.emplace<MuduoGrpcChannelPtr>(drainingEntity, std::move(channel));
+	registry.emplace<TimerTaskComp>(drainingEntity).RunEvery(kDrainingChannelCheckSeconds, [nodeType, drainingEntity]
+	{
+		auto &nodes = tlsNodeContextManager.GetRegistry(nodeType);
+		const auto *draining = nodes.try_get<MuduoGrpcChannelPtr>(drainingEntity);
+		if (draining == nullptr || !*draining || (*draining)->outstandingCalls() == 0)
+		{
+			nodes.destroy(drainingEntity);
+		}
+	});
 }
 
 void NodeConnector::ConnectToTcpNode(const NodeInfo &nodeInfo)

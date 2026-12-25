@@ -31,6 +31,7 @@
 #include "player/comp/player_frozen_comp.h"
 #include "modules/scene/comp/scene_comp.h"
 #include "proto/common/component/player_comp.pb.h"
+#include "proto/common/component/npc_comp.pb.h"
 #include "proto/common/component/actor_comp.pb.h"
 #include "proto/common/component/actor_attribute_state_comp.pb.h"
 #include "actor/action_state/constants/actor_state.h"
@@ -417,6 +418,20 @@ TEST_F(SkillUtilTest, ReleaseSkill_RejectsLocalEntityIntegerAndPreviousNetworkId
     EXPECT_EQ(kSkillInvalidTargetId, SkillSystem::ReleaseSkill(caster, &request));
     request = TargetedRequest(replacement);
     EXPECT_EQ(kSuccess, SkillSystem::ReleaseSkill(caster, &request));
+}
+
+// 客户端的实时施法不能选别的玩家;自己、NPC 和解析不出来的目标放行(后者由 SkillSystem 自己报错)。
+TEST_F(SkillUtilTest, SceneCastTargetAllowsAnyoneButAnotherPlayer) {
+    const auto scene = tlsEcs.sceneRegistry.create();
+    const auto caster = CreateLoadedPlayerInScene(scene);
+    const auto otherPlayer = CreateLoadedPlayerInScene(scene);
+    const auto npc = CreateSkillActor();
+    tlsEcs.actorRegistry.emplace<Npc>(npc);
+
+    EXPECT_FALSE(PlayerSkillSystem::IsSceneCastTargetAllowed(caster, otherPlayer));
+    EXPECT_TRUE(PlayerSkillSystem::IsSceneCastTargetAllowed(caster, caster));
+    EXPECT_TRUE(PlayerSkillSystem::IsSceneCastTargetAllowed(caster, npc));
+    EXPECT_TRUE(PlayerSkillSystem::IsSceneCastTargetAllowed(caster, entt::null));
 }
 
 // actorRegistry 由本节点所有场景共用：真实施法入口仍不能越过同场景约束。
@@ -1348,20 +1363,22 @@ TEST(PlayerSkillSystemTest, SanitizeSkillListKeepsUnknownSkillsInactiveAndRemove
     entt::entity player = CreateSkillActor();
     auto &skillList = tlsEcs.actorRegistry.get_or_emplace<PlayerSkillListComp>(player);
     // 已加载的玩家都有职业与等级(加载时挂上);缺了 HasSkill 按故障答"没有"(PlayerSkillBookTest 的缺组件用例)。
-    // 0 号职业没有职业技能,旧通用技能 1 号照常生效。
-    tlsEcs.actorRegistry.emplace<PlayerUint32Comp>(player);
+    constexpr uint32_t kKnownSkill = 1101; // 破军(1 号职业)初始主动,1 级解锁
+    tlsEcs.actorRegistry.emplace<PlayerUint32Comp>(player).set_class_(1);
     tlsEcs.actorRegistry.emplace<LevelComp>(player).set_level(1);
-    ASSERT_TRUE(SkillTableManager::Instance().Exists(1));
+    ASSERT_TRUE(SkillTableManager::Instance().Exists(kKnownSkill));
     ASSERT_FALSE(SkillTableManager::Instance().Exists(1001)) << "fixture: 1001 must be missing from SkillTable";
 
-    skillList.add_skill_list()->set_skill_table_id(1);
+    auto* knownSkill = skillList.add_skill_list();
+    knownSkill->set_skill_table_id(kKnownSkill);
+    knownSkill->set_rank(1);
     auto* unknownSkill = skillList.add_skill_list();
     unknownSkill->set_skill_table_id(1001);
     unknownSkill->set_rank(37); // 旧表未知的职业技能等级也不能归零
     unknownSkill->mutable_unknown_fields()->AddVarint(412346, 9);
     const std::string unknownBefore = unknownSkill->SerializeAsString();
     skillList.add_skill_list()->set_skill_table_id(0);
-    skillList.add_skill_list()->set_skill_table_id(1);
+    skillList.add_skill_list()->set_skill_table_id(kKnownSkill);
     skillList.add_skill_list()->set_skill_table_id(1001);
     skillList.mutable_unknown_fields()->AddVarint(412345, 5); // 新版本给组件本层加的字段
 
@@ -1370,12 +1387,12 @@ TEST(PlayerSkillSystemTest, SanitizeSkillListKeepsUnknownSkillsInactiveAndRemove
     ASSERT_EQ(1, skillList.unknown_fields().field_count()) << "整体替换时组件本层未知字段并回(设计 §4.2 L5)";
     EXPECT_EQ(412345, skillList.unknown_fields().field(0).number());
     ASSERT_EQ(skillList.skill_list_size(), 2) << "only 0 and duplicates are removed";
-    EXPECT_EQ(skillList.skill_list(0).skill_table_id(), 1);
+    EXPECT_EQ(skillList.skill_list(0).skill_table_id(), kKnownSkill);
     EXPECT_EQ(skillList.skill_list(1).skill_table_id(), 1001) << "unknown skill is kept, not deleted";
     EXPECT_EQ(unknownBefore, skillList.skill_list(1).SerializeAsString());
-    EXPECT_TRUE(PlayerSkillSystem::HasSkill(player, 1));
+    EXPECT_TRUE(PlayerSkillSystem::HasSkill(player, kKnownSkill));
     EXPECT_FALSE(PlayerSkillSystem::HasSkill(player, 1001)) << "kept but inactive";
-    EXPECT_TRUE(PlayerSkillSystem::IsConfiguredSkill(1));
+    EXPECT_TRUE(PlayerSkillSystem::IsConfiguredSkill(kKnownSkill));
     EXPECT_FALSE(PlayerSkillSystem::IsConfiguredSkill(1001));
     EXPECT_FALSE(PlayerSkillSystem::IsConfiguredSkill(0));
 }

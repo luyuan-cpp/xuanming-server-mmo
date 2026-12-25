@@ -40,8 +40,9 @@ func (s *TeamBattleStarter) ReserveSQLTeamMatch(ctx context.Context, launch *tea
 		tickets[member.Original.PlayerId] = member.Ticket
 	}
 	formation, group, err := buildGlobalDirect(ctx, s.svcCtx, matchpb.MatchMode_MATCH_MODE_PVE_TEAM, launch.ConfigId, roster, tickets, directOptions{
-		teamID:       launch.TeamId,
-		trialVowMask: data.GetOriginal().GetRequest().GetTrialVowMask(),
+		teamID:             launch.TeamId,
+		trialVowMask:       data.GetOriginal().GetRequest().GetTrialVowMask(),
+		trialRestraintTier: data.GetOriginal().GetRequest().GetTrialRestraintTier(),
 	})
 	if err != nil {
 		return nil, err

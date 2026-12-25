@@ -9,6 +9,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
@@ -16,10 +17,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** 仅显式 -Dtest=TiDbEnvironmentIT -Dcommerce.it.tidb=jdbc:mysql://127.0.0.1:24000 执行，不伪造数据库。 */
+/** 只在真 TiDB 上才有意义的检查，由 tools/scripts/java_real_db_tests.py 跑，平时跳过。 */
+@EnabledIfEnvironmentVariable(named = OwnedTiDbFixture.COMMAND_ENV, matches = ".+")
 class TiDbEnvironmentIT {
     @Test void realTidbHasVerifiedSchemaAndEveryPhysicalConnectionUsesStrongSessions() throws Exception {
-        assertNotNull(System.getProperty("commerce.it.tidb"), "此集成用例必须显式连接真实 TiDB");
         try (var f = new CommerceFixture()) {
             SchemaVerifier.verify(f.jdbc, f.source);
             DataSourceProperties properties = new DataSourceProperties();
@@ -53,7 +54,6 @@ class TiDbEnvironmentIT {
     }
     @ParameterizedTest @ValueSource(strings = {"weak", "snapshot"})
     void normalSessionsRejectWeakOrHistoricalSessionChanges(String setting) throws Exception {
-        assertNotNull(System.getProperty("commerce.it.tidb"));
         try (var f = new CommerceFixture()) {
             String snapshot = currentSnapshot(f);
             try (Connection connection = f.source.getConnection(); Statement statement = connection.createStatement()) {
@@ -131,7 +131,6 @@ class TiDbEnvironmentIT {
         org.mockito.Mockito.verify(connection).close();
     }
     @Test void sqlTsoNonceIsSharedCaseSensitiveAndRejectsExpiredSignatures() {
-        assertNotNull(System.getProperty("commerce.it.tidb"));
         try (var f = new CommerceFixture()) {
             NonceStore first = new NonceStore(f.jdbc, f.props, f.manager); NonceStore second = new NonceStore(f.jdbc, f.props, f.manager);
             long now = System.currentTimeMillis();

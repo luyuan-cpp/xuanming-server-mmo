@@ -318,6 +318,7 @@ namespace match{void SendMatchInternalResolveStrandedFormationErased(entt::regis
 namespace match{void SendMatchInternalListPendingBattleScriptsErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace match{void SendMatchInternalReviewBattleScriptErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace match{void SendMatchInternalStartGuildWarBattleErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
+namespace match{void SendMatchInternalReadPlayerTeamsErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace match{void SendMatchServiceGetNetworkProbePlanErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace match{void SendMatchServiceCommitNetworkProbeErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace match{void SendMatchServiceJoinQueueErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
@@ -379,6 +380,11 @@ namespace match{void SendMatchServiceLikeTacticalPuzzleErased(entt::registry& , 
 namespace match{void SendMatchServiceGetTacticalPuzzleSolutionReplayErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace match{void SendMatchServiceSendBattleSpectateChatErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace match{void SendMatchServicePullBattleSpectateChatErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
+namespace match{void SendMatchServiceListTrialUnderdogSolutionsErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
+namespace match{void SendMatchServiceCreateBattleShareCardErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
+namespace match{void SendMatchServiceGetBattleShareCardErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
+namespace match{void SendMatchServiceGetSharedBattleReplayErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
+namespace match{void SendMatchServiceGetOpenChallengeInviteErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace paymentpb{void SendClientPlayerPaymentListPayChannelsErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace paymentpb{void SendClientPlayerPaymentCreatePayIntentErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace paymentpb{void SendClientPlayerPaymentGetPayIntentErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
@@ -498,7 +504,7 @@ namespace trade{void SendTradeAdminResolveManualContractErased(entt::registry& ,
 // 容量以 rpc_event_registry.h 的 kMaxRpcMethodCount 为准;static_assert 把
 // "半途 regen 导致头文件容量落后于本轮 message id 数"的事故(2026-09-01,
 // InitMessageInfo 越界写导致节点启动断言)变成编译错误而不是运行期崩溃。
-static_assert(kMaxRpcMethodCount == 610,
+static_assert(kMaxRpcMethodCount == 616,
     "kMaxRpcMethodCount out of sync with this generation run - rerun the full proto generator");
 std::array<RpcMethodMeta, kMaxRpcMethodCount> gRpcMethodRegistry;
 
@@ -1573,6 +1579,11 @@ void InitMessageInfo()
         std::make_unique<::match::StartGuildWarBattleRequest>(),
         std::make_unique<::match::StartGuildWarBattleResponse>(),
         1, common::base::eNodeType::MatchNodeService, match::SendMatchInternalStartGuildWarBattleErased, "/match.MatchInternal/StartGuildWarBattle"};
+    gRpcMethodRegistry[MatchInternalReadPlayerTeamsMessageId] = RpcMethodMeta{
+        "MatchInternal", "ReadPlayerTeams",
+        std::make_unique<::match::ReadPlayerTeamsRequest>(),
+        std::make_unique<::match::ReadPlayerTeamsResponse>(),
+        1, common::base::eNodeType::MatchNodeService, match::SendMatchInternalReadPlayerTeamsErased, "/match.MatchInternal/ReadPlayerTeams"};
 
     // --- MatchService ---
     gRpcMethodRegistry[MatchServiceGetNetworkProbePlanMessageId] = RpcMethodMeta{
@@ -1880,6 +1891,31 @@ void InitMessageInfo()
         std::make_unique<::match::PullBattleSpectateChatRequest>(),
         std::make_unique<::match::PullBattleSpectateChatResponse>(),
         1, common::base::eNodeType::MatchNodeService, match::SendMatchServicePullBattleSpectateChatErased, "/match.MatchService/PullBattleSpectateChat"};
+    gRpcMethodRegistry[MatchServiceListTrialUnderdogSolutionsMessageId] = RpcMethodMeta{
+        "MatchService", "ListTrialUnderdogSolutions",
+        std::make_unique<::match::ListTrialUnderdogSolutionsRequest>(),
+        std::make_unique<::match::ListTrialUnderdogSolutionsResponse>(),
+        1, common::base::eNodeType::MatchNodeService, match::SendMatchServiceListTrialUnderdogSolutionsErased, "/match.MatchService/ListTrialUnderdogSolutions"};
+    gRpcMethodRegistry[MatchServiceCreateBattleShareCardMessageId] = RpcMethodMeta{
+        "MatchService", "CreateBattleShareCard",
+        std::make_unique<::match::CreateBattleShareCardRequest>(),
+        std::make_unique<::match::CreateBattleShareCardResponse>(),
+        1, common::base::eNodeType::MatchNodeService, match::SendMatchServiceCreateBattleShareCardErased, "/match.MatchService/CreateBattleShareCard"};
+    gRpcMethodRegistry[MatchServiceGetBattleShareCardMessageId] = RpcMethodMeta{
+        "MatchService", "GetBattleShareCard",
+        std::make_unique<::match::GetBattleShareCardRequest>(),
+        std::make_unique<::match::GetBattleShareCardResponse>(),
+        1, common::base::eNodeType::MatchNodeService, match::SendMatchServiceGetBattleShareCardErased, "/match.MatchService/GetBattleShareCard"};
+    gRpcMethodRegistry[MatchServiceGetSharedBattleReplayMessageId] = RpcMethodMeta{
+        "MatchService", "GetSharedBattleReplay",
+        std::make_unique<::match::GetSharedBattleReplayRequest>(),
+        std::make_unique<::match::GetSharedBattleReplayResponse>(),
+        1, common::base::eNodeType::MatchNodeService, match::SendMatchServiceGetSharedBattleReplayErased, "/match.MatchService/GetSharedBattleReplay"};
+    gRpcMethodRegistry[MatchServiceGetOpenChallengeInviteMessageId] = RpcMethodMeta{
+        "MatchService", "GetOpenChallengeInvite",
+        std::make_unique<::match::GetOpenChallengeInviteRequest>(),
+        std::make_unique<::match::GetOpenChallengeInviteResponse>(),
+        1, common::base::eNodeType::MatchNodeService, match::SendMatchServiceGetOpenChallengeInviteErased, "/match.MatchService/GetOpenChallengeInvite"};
 
     // --- ClientPlayerPayment ---
     gRpcMethodRegistry[ClientPlayerPaymentListPayChannelsMessageId] = RpcMethodMeta{
@@ -3590,6 +3626,11 @@ bool IsClientMessageId(uint32_t messageId)
 	case MatchServiceGetTacticalPuzzleSolutionReplayMessageId:
 	case MatchServiceSendBattleSpectateChatMessageId:
 	case MatchServicePullBattleSpectateChatMessageId:
+	case MatchServiceListTrialUnderdogSolutionsMessageId:
+	case MatchServiceCreateBattleShareCardMessageId:
+	case MatchServiceGetBattleShareCardMessageId:
+	case MatchServiceGetSharedBattleReplayMessageId:
+	case MatchServiceGetOpenChallengeInviteMessageId:
 	case ClientPlayerPaymentListPayChannelsMessageId:
 	case ClientPlayerPaymentCreatePayIntentMessageId:
 	case ClientPlayerPaymentGetPayIntentMessageId:

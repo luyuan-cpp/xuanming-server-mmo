@@ -54,3 +54,7 @@ constexpr uint32_t MatchInternalReviewBattleScriptIndex = 11;
 constexpr uint32_t MatchInternalStartGuildWarBattleMessageId = 495;
 constexpr uint32_t MatchInternalStartGuildWarBattleIndex = 12;
 #define MatchInternalStartGuildWarBattleMethod  ::MatchInternal_Stub::descriptor()->method(12)
+
+constexpr uint32_t MatchInternalReadPlayerTeamsMessageId = 610;
+constexpr uint32_t MatchInternalReadPlayerTeamsIndex = 13;
+#define MatchInternalReadPlayerTeamsMethod  ::MatchInternal_Stub::descriptor()->method(13)

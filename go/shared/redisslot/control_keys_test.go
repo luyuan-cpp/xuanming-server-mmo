@@ -41,6 +41,7 @@ func TestControlTagShapes(t *testing.T) {
 		ControlTag(ControlFamilyFriendRequestQuota, "42"):                    "{rq:42}",
 		ControlTag(ControlFamilyFriendDirectory, "42"):                       "{directory:42}",
 		ControlTag(ControlFamilyGuildApply, "42"):                            "{apply:42}",
+		ControlTag(ControlFamilyRealmBoard, "2969"):                          "{wr:2969}",
 	}
 	for got, want := range cases {
 		if got != want {
@@ -62,7 +63,7 @@ func TestControlTagShapes(t *testing.T) {
 }
 
 func TestIsControlTag(t *testing.T) {
-	yes := []string{"ctl:7", "q:0", "gm:12", "aw:63", "g:1", "pg:1", "gr:1", "pl:gix", "f:1", "rq:1", "directory:1", "apply:18446744073709551615", "ctl:7:extra"}
+	yes := []string{"ctl:7", "q:0", "gm:12", "aw:63", "g:1", "pg:1", "gr:1", "pl:gix", "f:1", "rq:1", "directory:1", "apply:18446744073709551615", "wr:2969", "ctl:7:extra"}
 	for _, tag := range yes {
 		if !IsControlTag(tag) {
 			t.Errorf("IsControlTag(%q) = false, want true", tag)

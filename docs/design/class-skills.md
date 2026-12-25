@@ -29,7 +29,7 @@
 | `data/schema/skill_table.proto` | 追加 26..46:`class_id` `name` `description` `icon_key` `category` `unlock_level` `max_rank` `target_team` `max_targets` `mana_percent` `cooldown_rounds` `heal_multiplier` `heal_per_level` `execute_heal_threshold` `execute_heal_bonus` `restore_mana_percent` `dispel_count` `initiative` `passive_stat` `passive_percent` `buff_percent`。`class_id = 0` 的老行不读这些列,行为不变。 |
 | `data/Skill.xlsx` | 追加 32 行。老列口径:主动 `skill_type = [1]`(普通施放),被动不填 `skill_type`(被动位号 0 会被导表器当空格丢掉,被动改由 `passive_stat` 非空判定);敌 / 友单体 `targeting_mode = [1]`;伤害技 `damage = "10"`;耗蓝不走 `cost_resource`(全 0),走 `mana_percent`;`cooldown_id = 0`(走 `cooldown_rounds`)。 |
 | `data/Buff.xlsx` | 追加 11103 / 11104 / 11203 / 11304 / 11403 / 11404:`buff_type` 标"改哪一项"(10 物伤、11 防御、13 速度),`no_caster = 1`、`max_layer = 1`、`duration = 12`(2 回合)、tag `ClassSkillBuff`(减益另带 `Debuff`)。**幅度不在 Buff 表**,在 `Skill.buff_percent`,施加时按技能等级算定写进局内 buff。 |
-| `data/Class.xlsx` | 职业 1~4 的 `skill` 种子改为 `[x01, x06]`;职业 5~9 不动(仍是旧通用技能 1)。 |
+| `data/Class.xlsx` | 职业 1~4 的 `skill` 种子改为 `[x01, x06]`;职业 5~9 不动(仍是旧通用技能 1)。<br>**2026-12-24 改**:职业 5~9 的行已删,原因见 §3.3。 |
 | `data/tip/Tip.xlsx` | `skill_error` 段追加 7007..7013:`SkillNotInClass` `SkillRankChanged` `SkillUpgradeCountInvalid` `SkillLevelNotEnough` `SkillMaxRankReached` `SkillGoldNotEnough` `SkillUpgradeBusy`。 |
 
 战斗配表指纹(`battle_table_fingerprint.cpp`)整表序列化 Skill / Buff,新列自动进指纹,scene / battle 两端表版本不一致仍会被开局拒绝,无需改代码。
@@ -67,10 +67,12 @@
   是本职业初始种子时加载期原地补到 1 重。来源可能是新版本把通用技能改成了职业技能。
 - 存储重数可能高于本版本 `max_rank`(新版本调大上限后写入,或本版本下调了上限):**原样携带、不压回**,
   按 `min(存储重数, RankLimit(角色等级))` 生效(`RankLimit` 不超过本版本 `max_rank`);修习停在满重、不扣钱(见 §8)。
-- 旧通用技能:不分等级,`rank` **读写都忽略**:存档里写着什么原样携带(加载不归零),技能书已拥有列表里的 `rank` 恒为 0,快照不带等级。
+- 旧占位技能(1~14,`class_id = 0`、`battle_model = 0`):**对任何职业都不生效**(2026-12-24 改,§3.3)。存档里已有的条目连同 `rank` 原样携带,
+  但 `HasSkill`、技能书、战斗快照都看不见。改之前是「本职业没有职业技能时照常能用」。
 - 生效等级 = `min(存档等级, RankLimit(角色等级))`:GM 降级 / 回档后不会带着超限等级进战斗,存档等级本身不动(钱花过)。
   角色等级按 `playerlevel::CappedLevel(LevelComp.level)` 算(0 按 1、超过 `kMaxLevel` 按上限),存储等级不改写。
-- `ReleaseSkill`(实时场景)拒绝职业被动;职业主动在场景里仍可按老实时流程施放(robot login-test 的施法用例依赖它)。
+- `ReleaseSkill`(实时场景)拒绝职业被动;职业主动在场景里仍可按老实时流程施放(robot login-test 的施法用例依赖它),
+  但目标不能是别的玩家(2026-12-24 改,§3.4)。
 
 ### 3.2 加载整理(`PlayerSkillSystem::InitializeOnLoad`)
 
@@ -83,17 +85,60 @@
   - 表里没有的 ID:保留但不生效,按混版本持久字段保护 §12 防止回退版本删掉新技能;
   - 职业技能 `rank = 0`(未学)、`rank > max_rank`(按上限生效)、旧通用技能写着的非 0 `rank`(忽略):都不改写;
   - 查不到表的数量与超上限重数的数量,每次加载汇总打一行 WARN;
-- **不生效但保留**:别的职业的职业技能(将来转职)、当前职业已有职业技能时的旧占位技能(旧 RegisterPlayer 遍历所有职业种子发下的 1 / 2 / 13)。
+- **不生效但保留**:别的职业的职业技能(将来转职)、旧占位技能(旧 RegisterPlayer 遍历所有职业种子发下的 1 / 2 / 13)。
   它们留在存档里,但 `HasSkill` / 技能书 / 战斗快照 / 被动全部看不见 —— 不静默删除玩家数据,转职 / 返还上线时再定处置。
 - 消费侧(`HasSkill`、`BuildSkillBook`、战斗快照、被动加成)各自按 `FindSkillRow` 查表,查不到即跳过,与 `IsConfiguredSkill` 同口径。
 
 补初始技能(`GrantInitialSkills`):种子不在列表里时追加 1 重;已有 `rank = 0` 的种子条目时**原地补到 1 重**(复用条目,位置与未知字段不动)。
+种子必须是本职业能用的技能,否则不发、打一行 WARN(2026-12-24 改,§3.3)。
 
 技能书已拥有列表(`ListSkillsResponse.skill_list`)是**显式投影**:只带 `skill_table_id`,职业技能再带存储重数;
 不 `CopyFrom` 存档条目,内部 `id` 与新版本加的未知字段不下发。目录(`catalog`)的 `rank` 是存储重数(`expected_rank` 的比较口径),
 高于本版本 `max_rank` 时 `next_rank_cost = 0`、阻断原因为满重。
 
 项目未上线(AGENTS 会话门禁),不做存档版本号与迁移脚本;上面的整理每次加载都跑,幂等。
+
+### 3.3 没开放的职业拿不到调试技能(2026-12-24)
+
+**问题**。`Class` 表是建角的唯一名单:登录服只查「表里有没有这个职业」(`createplayerlogic.go`)。职业 5~9 没有做,行却在表里,种子是旧占位技能 1。
+改过的客户端把职业填成 5 就能建出角色,而 C++ 又规定「本职业没有职业技能时,旧占位技能照常能用」。于是这个角色带着调试技能进战斗:
+基础伤害 `100 × 等级`(门派技能都是 10),只耗 40 点蓝、一回合冷却。同一套属性下,一次伤害约是门派基础技的 2.2 倍,对人约 2.4 倍
+(它不吃门派技能的对人战系数)。第四轮平衡只量四个门派,对它不成立。
+
+**为什么三处都改**。只改一处,另外两处以后还会放它进来:
+
+| 层 | 改法 | 挡住什么 |
+|---|---|---|
+| 表 | 删掉职业 5~9 的行(`battle_balance_round4_xlsx_patch.py`,执行前核对整行旧值) | 建角直接被拒,回参数错误 |
+| 代码 | 删掉「没有职业技能就用旧占位技能」这条分支(`player_skill.cpp` 的 `IsActiveFor`);发种子前先判本职业能不能用 | 表填错、或存档里是别的来源的职业号,也拿不到调试技能 |
+| 检查 | `verify_turn_balance.py` 的 `class_seed_skills_belong_to_class`:每个职业都要有种子,种子的 `class_id` 必须等于本职业 | 以后加职业填错种子,推送时 CI「战斗数值校验」就红 |
+
+**没采纳的做法**:
+- 只把 5~9 的种子清成 0(审计报告原来的建议):行还在,仍能建出一个没有任何职业技能的角色。
+- 给职业加「是否开放」开关:多一处要维护的状态。没做完的职业不进表,效果一样。
+- 在战斗引擎里过滤旧占位技能:引擎拿不到「为什么会有这个技能」,而且实时施法、技能书仍然认它。
+
+**旧占位技能的行为什么不删**。实时施法流程的单测(`skill_test.cpp`)用 1、2、3、4、13 号行当样本;现在没有任何玩家能激活它们。
+
+**以后加新职业**:先做完它的职业技能,再在 `Class` 表加行,种子填 `[x01, x06]` 这样的本职业技能。顺序反了,CI 会拦。
+已存档的职业 5~9 角色(只可能是本地测试号):基础属性按表里第一行算,没有职业技能;项目未上线,直接清库即可。
+
+### 3.4 场景里的实时施法不能选别的玩家(2026-12-24)
+
+**问题**。`ReleaseSkill` 以前只校验目标「在同一场景、没冻结、不在战斗里」。场景里现在没有可攻击的 NPC,唯一能选的目标就是别的玩家;
+职业主动走这条路时没有冷却(它们用的是回合冷却 `cooldown_rounds`)、不耗蓝、不乘对人系数。正式客户端没有调用入口,但改过的客户端可以在主城
+连续施法,把任何人的气血打到 0。气血会存盘,也会带进下一场普通战斗;0 血时进不了野外和普通副本,要重新登录才恢复。
+
+**做法**。客户端请求进来时先判目标:`PlayerSkillSystem::IsSceneCastTargetAllowed`,别的玩家一律拒绝(`kSkillInvalidTarget`),自己和 NPC 照旧。
+玩家之间只在回合制里交手(切磋、匹配)。判定放在客户端入口,不放进 `SkillSystem`:引擎内部的施法流程(怪物、以后的实时对战)不受影响。
+
+**没采纳的做法**:
+- 整个关掉 `ReleaseSkill`:robot 登录冒烟用它验证「施法进入战斗状态、脱战后要离开」,关掉就少一条回归。
+- 放行施法、落点时不扣血:别人会看见自己被打却没事,也照样能刷屏。
+
+**以后要开放实时对战**,先补齐敌我判定、安全区、对人系数、实时冷却与耗蓝,再改这一个函数。
+
+单测 `SkillUtilTest.SceneCastTargetAllowsAnyoneButAnotherPlayer`。robot 的两处施法改成对自己放。
 
 ## 4. 协议
 
@@ -124,7 +169,7 @@ scene 与 battle 共用,零 ECS / 零表依赖:
 ## 6. 战斗
 
 ### 6.1 快照与复核
-scene `PlayerSkillSystem::FillBattleSnapshot`:`skill_table_ids` 放能施放的(旧通用技能 + 生效的职业主动),`skill_ranks` 放全部生效职业技能等级。
+scene `PlayerSkillSystem::FillBattleSnapshot`:`skill_table_ids` 放能施放的(生效的职业主动与自由技能;2026-12-24 起不再有旧占位技能),`skill_ranks` 放全部生效技能等级。
 引擎 `InitPlayers` 再按同一规则复核(表里有、职业对、夹到等级上限,0 级丢掉),职业技能在 `skill_ranks` 里没有正等级就不算拥有;宝宝不收职业技能。
 
 ### 6.2 施放(`TurnBattleEngine::ExecuteClassSkill`)
@@ -240,5 +285,5 @@ NoRaw 静态检查因工具缺失跳过；未运行 scene 技能书测试与联�
 | 引擎 17 条(快照复核、宝宝不收、坏阵营、多目标一次扣蓝、等级系数伤害、友方目标与血量排序、群疗不复活、治疗加成 + 残血加成、增益两整回合、防御增益减伤、冷却、先手、减速次回合生效、回蓝封顶、驱散、沉默后友方作废 / 敌方降级、同种子确定性) | 同上 `ClassSkillEngineTest.*` |
 | 挂机选技 23 条(单体 / 群攻取舍、手动不被覆盖、过滤非法候选、蓝不够 / 沉默回落、冷却、不强于普攻不放、四档优先级、回蓝门槛、防御增益门槛与不重复、减速 / 加速要改变先后、同分决胜与不耗随机数、气血封顶、抗性分流、连击基线、物攻 0、无减益不驱散、PVE)。**未运行** | 同上 `AutoClassSkillEngineTest.*` |
 | 真表契约(32 行形状、增减益行、职业种子) | `table_battle_data_provider_test.cpp` `ClassSkillCatalogMatchesContentBaseline` |
-| scene 技能书 13 条(注册只发本职业、加载整理、5~9 职业保留旧技能、学习扣价、被动修习、10 次停在等级 / 余额、拒绝不扣钱、重放只扣一次、无钱 / 满重 / 等级不足、战斗 / 冻结窗口、快照、被动按生效等级) | `cpp/tests/skill_test/player_skill_book_test.cpp` |
+| scene 技能书 13 条(注册只发本职业、加载整理、旧占位技能对任何职业都不生效(12-24 前是「5~9 职业保留旧技能」)、学习扣价、被动修习、10 次停在等级 / 余额、拒绝不扣钱、重放只扣一次、无钱 / 满重 / 等级不足、战斗 / 冻结窗口、快照、被动按生效等级) | `cpp/tests/skill_test/player_skill_book_test.cpp` |
 | 既有 `PlayerSkillSystemTest.*`(SanitizeSkillList / EnsureInitialSkills 不补建组件) | `cpp/tests/skill_test/skill_test.cpp`(行为不变,需复跑) |

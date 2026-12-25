@@ -9,6 +9,8 @@
 > 2026-11-06 第二轮（负责人：「全部按优先级修」）：R1、R2、R3、R5、R8、R9、R10、R11、R12、R14、R16 和新发现的 R20 已落码，R4 复核后降为低危，未编译、未测试，待 Gemini 验证；R6、R7、R13 等要先定设计的留到下一批。逐条状态见 §4.1。下面 §0~§4 的现状描述保留第一轮核对时的原文。
 >
 > 2026-11-06 Codex 续验仅更新 R11：负责人确认全球 Match 坏结果应保留位点并告警，取代历史“跳过并提交”建议，见 §4.1 和 `cross-zone-matchmaking.md` §13.4。位点保护定向 4 条由红转绿；Match build、vet、完整普通测试通过（438 条顶层通过、178 条外部环境用例跳过）。不代表本文其余重连修复、真实故障演练或真 TiDB 专项已经通过。
+>
+> 2026-12-24 第三轮：当天本机的 etcd、Redis、Kafka、MySQL 一起停了 2 小时 15 分，拿这次的日志倒查 Go 侧的重连、服务登记、服务发现和停机顺序，查出 R21～R26 六条，都已改（未编译，待 Gemini 验证）。分析、设计、没采用的方案在 §4.2；规则已并进 §1.4、§1.5、§1.6、§1.11 和 §2。第一轮的现状描述里与此不符的，就地标了「2026-12-24」。
 
 ## 0. 结论
 
@@ -52,6 +54,8 @@
    - 对端在执行前拒绝，例如 gRPC `REFUSED_STREAM`，或驱动返回 `ErrBadConn`（database/sql 的约定：只在服务端不可能执行过时才返回它）；
    - 显式事务里 COMMIT 发出之前的任何失败（库会在会话结束时回滚未提交的事务）。
 3. **结局未知**：请求已写出后断线或超时、COMMIT 已发出后断线、Kafka 投递超时。非幂等操作不能原样重发，三选一：带幂等键重发；回读核对；把「结局未知」交给业务对账（客户端看到 tip 1003）。
+
+**等连上再发，不等于重发**（2026-12-24，R26）：对方正在重启、此刻一条可用的连接都没有时，调用当场失败，属于第 2 类。调用方已经在替玩家等、又不想自己写重试的，用 gRPC 自带的 `grpc.WaitForReady(true)`：等到连上，或者等到这次调用的截止时间。它只在请求发出之前等，发出之后断线照样当场失败，所以不会执行两遍。不要当成全局缺省：它把「确定没执行」的 `Unavailable` 变成「等到超时」的 `DeadlineExceeded`，靠前者决定要不要补偿的调用方会判错。
 
 断线瞬间在途的调用，一律按第 3 类处理。连接层只保证每个调用**恰好收到一次结局**，不替业务猜它执行没有。对应的实现：C++ `RpcChannel` 的 `kDisconnected` / `kChannelClosed`、hiredis 的空应答、muduo_grpc 的 `UNAVAILABLE`。
 
@@ -104,6 +108,8 @@
 
 注册身份的实现全仓只有 `go/shared/noderegistry` 一份（R3、R4，2026-11-19 收口）。各服务只写薄适配，只选一件事：原号被别人占了以后，是换新号继续服务（`ReallocateNewID`，缺省），还是退出、交给编排重启（`ExitProcess`，login 用它）。停机撤注册也要按身份条件删：键的值仍是本实例的 uuid 才删。否则失租后原号已被别的实例接管时，停机会删掉接管者的发现键；接管者不 watch 自己的键，会一直不可见。
 
+**服务地址跟着注册身份走**（2026-12-24，R22）：Go 服务之间按服务名找地址，读的是「服务名/实例 → ip:port」这批键（服务名就是 yaml 的 `Etcd.Key`，如 `dataservice.rpc`）。它们也由 `noderegistry` 写（`Spec.ServiceKey`），和 NodeInfo 在同一笔事务里、挂同一个 60 秒租约，不再用 go-zero 自带的登记。一个进程只有一份身份、一个租约、一个续约循环，「在 A 处看得到、在 B 处看不到」的中间状态没有了。
+
 Redis 里的锁和占位只能当协调提示：异步复制的主从切换会丢掉已确认的写。凭 Redis 锁做的变更，要么本身幂等，要么带 fencing token 到权威库做条件写。被保护的数据就在这把锁所在的 Redis 槽里时，还有一种更直接的围栏：写脚本在同一段里核对锁键的值仍是本任期写进去的那个（`leader.Elector.Token`），不等就一个键都不写。由存锁的那台 Redis 在写的那一刻判属主，不靠任何一方的时钟，也没有会倒退的计数；主从切换留下的是同一条复制流的前缀，新属主的写留下来了，它的加锁也一定留下来了。scene_manager 负载分刷新里会加成员的写走这一条（2026-11-12，`load_refresh.go` 的 `luaFencedLeaderZadd`）。
 
 ### 1.5 订阅与 watch 是提示，不是真相
@@ -114,6 +120,11 @@ Redis 里的锁和占位只能当协调提示：异步复制的主从切换会�
   - etcd 客户端的配置经 `etcdwatch.WithFailover`：开 gRPC keepalive（`DialKeepAliveTime`），用来发现半开连接；再每 30 秒同步一次成员列表，重建时才会落到别的成员上（2026-12-22 补，理由见 §1.6）；
   - 周期全量对账，或者「静默太久就重新同步」。
 - 断流后从 revision 续看、遇到 compaction 就全量重拉，这是发现层维持自身视图的职责，不算业务的重连钩子。
+- **读不到名单、或者读到一份空名单时，已有的连接照用**（2026-12-24，R21）：发现只回答「有哪些实例」，回答不了「现在连着的那个还活不活」，后者由连接自己判（keepalive、断线）。原来用的 go-zero 发现在名单变空时断开全部连接，etcd 一出事，还活着的服务之间也互相调不通。
+- **实例从名单里消失，不等于它手上的请求作废**（2026-12-24，R24）：对端停机是先注销、再把手上的请求做完，所以发现方只停止选它，不断开正在用的连接：
+  - Go 的服务间客户端：grpc-go 本来就这样，从名单里拿掉的连接等在途调用做完才关；
+  - 路由服、match 自己缓存的连接：摘下之后隔一段宽限再关（路由服是转发期限的两倍，match 是 30 秒）；
+  - C++ 节点：通道挪到一个不带 NodeInfo 的实体上，在途调用都有了结果再关（`NodeConnector::ReleaseGrpcChannel`）。
 - 视图重建只更新视图。由视图变化引出的业务动作（摘除、收尾、rebalance）由各自的定时节拍驱动并保持幂等，不挂在「watch 刚重建」上。
 - 消费方要不怕重复和乱序：处理幂等、按实体 key 有序、比较版本号或 epoch。
 
@@ -124,7 +135,12 @@ Redis 里的锁和占位只能当协调提示：异步复制的主从切换会�
   - Ping 失败只打一行日志就照常接单，到第一笔业务才出错；
   - 对端服务没起就退出：服务之间互相等，就成了冷启动时的连锁 CrashLoop（§4 R5）。
 - **地址要能重新解析**：重连时重新解析主机名或重新查发现，不要只在启动时解析一次（§4 R9）。
-- **先监听、后注册**：发现键一出现，别的服务就会按它连过来。Go 的 gRPC 服务先起 `Serve`，用 `noderegistry.WaitForListening` 确认端口能连上再注册；等不到就启动失败，不带着连不上的地址注册（scene_manager、client_rpc_router，R19）。
+- **先监听、后注册**：发现键一出现，别的服务就会按它连过来。Go 的 gRPC 服务先起 `Serve`，用 `noderegistry.WaitForListening` 确认端口能连上再注册；等不到就启动失败，不带着连不上的地址注册（scene_manager、client_rpc_router，R19）。**2026-12-24 补齐**：guild、login、player_locator 当时漏了，go-zero 自带的那份登记也一直是先登记后监听。现在 16 个常驻 Go 服务的两类键都在端口接受连接之后才写（R22）。
+- **先注销、后停止接客**（2026-12-24，R23）：和上一条是同一条规矩的另一头——登记着的时候，端口必须接得了客。停机的顺序固定是：注销 → 留 1 秒让调用方看到 → 关准入、停 gRPC（在途的做完）→ 关后台任务和连接池。
+  - 由 go-zero 停 gRPC 的服务，在 `proc.AddWrapUpListener` 里注销：它收到信号先跑这一步，固定再过 1 秒才停 gRPC；
+  - 自己掌握停机顺序的服务调 `CloseAndSettle`，它返回之后才能关准入；
+  - 关准入和停 gRPC 是一回事：还登记着就拒绝请求，调用方会一直挑中这个实例，每次都当场失败。
+- **写进登记的地址必须是别人连得到的**（2026-12-24，R25）：容器里监听的是 `0.0.0.0`，登记的要换成 Pod 的 IP。换算规则只有 `noderegistry.AdvertisedHost` 一份：`POD_IP` → 监听地址里写死的 host → 本机第一个内网 IP。登记时遇到 `0.0.0.0` 直接拒绝，进程起不来，不会带着一个谁也连不上的地址对外服务。
 - **配置契约在加载时校验，多填、漏填都拒启**：C++ 的 `Etcd.Hosts` 必须恰好一个地址，填负载均衡入口（K8s 上是 etcd 的 Service）。原来多填的静默不用，不填会解引用空列表（R19）。
   - 配置里只填这一个入口，成员健康由 Service 判断和摘除。**2026-12-22 订正**：原来写「客户端不自己轮换，否则与 Service 重复」，漏了一件事——Service 只管新连接，已经建立的连接它不会断。所连成员的磁盘卡住，或者它和另外两个断开、失去 leader，TCP 与 keepalive 都还通，客户端会一直留在坏成员上。补法分两种：
     - **C++ 节点**：10 秒没有一次成功的续约应答，或者普通请求连续失败 10 秒，就另拨一条连接。这时坏成员多半已被 Service 摘掉，新连接落到好的成员上（[grpc-muduo-transport.md](grpc-muduo-transport.md) §13.10）。
@@ -213,6 +229,12 @@ Redis 里的锁和占位只能当协调提示：异步复制的主从切换会�
   - 写 `go/shared/noderegistry` 的薄适配：`Spec` 填前缀、节点类型、zone、租约、`BuildValue`。策略只选一件：`OnReclaimFailed` 取 `ReallocateNewID` 还是 `ExitProcess`。
   - 随租约走的标记键用 `Spec.LeaseBoundMarkers`。
   - 注册用的 etcd 客户端经 `etcdwatch.WithFailover`（别的 etcd 客户端也一样；`TestEtcdClientsUseWithFailover` 扫全仓，漏了就红）。gRPC 服务先 `Serve`，`WaitForListening` 之后再注册。
+  - 有别的 Go 服务按服务名找它的（yaml 里有 `Etcd.Key`），建 zrpc server 之前把服务名取出来交给 `Spec.ServiceKey`，再清空 `Etcd.Key`（2026-12-24）。忘了清空，go-zero 会再登记一份 10 秒租约的，`usage_guard_test.go` 会红。
+  - 地址用 `noderegistry.AdvertisedHost` 算；K8s 清单注入 `POD_IP`，漏了部署契约测试会红（「每个常驻 Go 服务的清单都注入 POD_IP」）。
+  - 停机先注销：`proc.AddWrapUpListener(reg.Close)`，或者自己管停机顺序的调 `CloseAndSettle`。
+- **新写一个 gRPC 客户端**（2026-12-24）：
+  - 用 `shared/grpcclient`：按配置连服务用 `MustNewClient` / `NewClient`（用法与 zrpc 的同名函数一样），连一个已知节点用 `NewConn`。直接用 zrpc 或 grpc 建连，`usage_guard_test.go` 会红；`cmd/` 下的一次性工具除外。
+  - 自己缓存连接的，实例摘除时停止取用，过了在途调用的期限再关，不要当场关。
 - **新写会整笔重跑的事务**：
   - 判定用 `authoritysql.IsRetryableTxError`，循环用 `assetop.WithTxRetry`（自己提交的用 `assetop.RetryTx`）。业务独有的可重跑错误在判定外面并上（例：rank 的 `retryableTxError`）。
   - `fn` 每轮拿到全新事务，必须可整笔重跑，内存里的副作用自己复位。
@@ -233,7 +255,7 @@ Redis 里的锁和占位只能当协调提示：异步复制的主从切换会�
 | MySQL / TiDB | 连接池换掉坏连接；配建连、读、写三个超时；`ConnMaxLifetime` / `ConnMaxIdleTime` 短于链路上断开空闲连接的时间；新物理连接上重放会话初始化 | 只对可重试的错误整笔重试事务，且事务要幂等；COMMIT 结局未知时按幂等键或回读核对；提交点锁本库的 `role_fence` |
 | etcd | 续约；续不上约按 §1.4 处理，作为新的一代重新注册；watch 带 RequireLeader、keepalive 和周期对账；compaction 后全量重拉 | 只凭 etcd 摘除判定实例消失；不把「还连着 etcd」当成仍持有 |
 | Kafka | 消费组重新入组、rebalance、断线续读；生产者库内重试 | 处理幂等，处理完再提交 offset；坏消息记录后跳过，不卡住分区；关键消息不 fire-and-forget，失败要么返回给调用方，要么落 outbox |
-| 服务间 gRPC | 通道重连；按发现结果换实例；keepalive 参数与对端的强制策略一致。Go 调 Go 走 K8s Service 地址（不走 etcd 发现）的，一律带 `shared/grpckeepalive`：Time 5 分钟（不小于 grpc-go 服务端缺省的 MinTime，否则被 too_many_pings 踢断，R16 的教训），Timeout 20 秒。起作用的是 Timeout 换来的 TCP_USER_TIMEOUT：对端整机消失时，一次调用后 20 秒断开重连，不必等内核重传约 15 分钟。走 etcd 发现的，实例租约一过期，发现层就关掉连接 | 每次调用带截止；只对幂等方法重试，非幂等方法带幂等键 |
+| 服务间 gRPC | 通道重连；按发现结果换实例；keepalive 参数与对端的强制策略一致。Go 调 Go 走 K8s Service 地址（不走 etcd 发现）的，一律带 `shared/grpckeepalive`：Time 5 分钟（不小于 grpc-go 服务端缺省的 MinTime，否则被 too_many_pings 踢断，R16 的教训），Timeout 10 秒（2026-12-24 前是 20 秒）。起作用的是 Timeout 换来的 TCP_USER_TIMEOUT：对端整机消失时，一次调用后 10 秒断开重连，不必等内核重传约 15 分钟。**2026-12-24 起走不走 etcd 发现都一样**：全部客户端经 `shared/grpcclient`，带同一组 keepalive；断开之后的重连间隔封顶 5 秒（C++ 同值），不用 gRPC 缺省的 120 秒（R21） | 每次调用带截止；只对幂等方法重试，非幂等方法带幂等键 |
 | 节点链路 RPC0 | 建连、握手双向核对实例、置就绪、心跳判死 | 用链路前先查就绪；在途调用的结局按 §1.2 处理；丢掉的消息由进场待办、断线租约等业务协议兜底（[muduo-rpc-channel.md](muduo-rpc-channel.md) §8.3、§21） |
 
 ## 3. 现状（2026-11-06 工作区）
@@ -308,8 +330,8 @@ C++ 有三个 Redis 句柄：
 
 **gRPC 客户端**（muduo_grpc，用来调 Go 服务；`engine/muduo_grpc/channel.cpp`、`http2_transport.cpp`）
 
-- 地址只来自 etcd。对端从 etcd 摘除时就删掉通道，在途调用以 `UNAVAILABLE` 结束。
-- 断开后按需重连。`TRANSIENT_FAILURE` 期间新调用当场返回 `UNAVAILABLE`，退避 1s×1.6，封顶 120s。
+- 地址只来自 etcd。对端从 etcd 摘除时就删掉通道，在途调用以 `UNAVAILABLE` 结束。〔2026-12-24 改：摘除之后不再选它，在途调用等到各自的结果再关通道，R24〕
+- 断开后按需重连。`TRANSIENT_FAILURE` 期间新调用当场返回 `UNAVAILABLE`，退避 1s×1.6，封顶 120s〔2026-12-24 改为 5s，R21〕。
 - 每次调用必带截止（缺省 10s）。只在能证明对端没处理时，透明重试一次。
 - 截止到期而连接没有动静时发 PING，20s 收不到 ACK 就判连接已死。
 - 主要调用方：
@@ -373,6 +395,8 @@ C++ 有三个 Redis 句柄：
 | login 的 `pkg/etcd` + `pkg/node` | login | 拿到新租约后逐个 key 重新挂上；原号被占就退出进程 | 无条件删（R3） |
 | go-zero Publisher（`*.rpc` 键） | 所有 zrpc 服务 | 每 1s 重新注册一次 | — |
 
+〔2026-12-24：上表是第一轮的现状。前三行 2026-11-10、11-19 已收成 `shared/noderegistry` 一份；最后一行「每 1s 重新注册一次」只在它的 etcd 连接好着的时候成立，连接断开之后要等 gRPC 退避（最长 144 秒）才连得上，见 R22。现在四类键都由 `shared/noderegistry` 写。〕
+
 - **失租期间**：各实现都继续服务，按 §1.4 的第二种情况处理。永久 ID 的唯一性不靠租约：
   - `idissuer` 每次预留都按主、副、登记处的顺序对三份记录做 CAS，任何一步失败，整块作废；只发已经预留到手的块。fail-closed ✔
   - `snowflakealloc`（现在只有 scene_manager 的 scene_id 用它；login、guild 的槽位申领 2026-11-12 已删）失租时不停发，先用水位 revision 证明这段时间没人用过，再收回；确认被别人占用时才围栏并退出。
@@ -409,13 +433,13 @@ C++ 有三个 Redis 句柄：
 
 **服务间 gRPC**
 
-- **发现**：多数走 etcd 发现（go-zero resolver：遇到 compaction 重新 load，连接恢复就 reload）。mail、rank 的本地配置是直连地址。
+- **发现**：多数走 etcd 发现（go-zero resolver：遇到 compaction 重新 load，连接恢复就 reload）。mail、rank 的本地配置是直连地址。〔2026-12-24：resolver 换成 `shared/grpcclient` 自己的，读同一批键，R21〕
 - **NonBlock**：go-zero v1.10.0 的 `NonBlock` 缺省为 true，v1.9.2 缺省为 false。login 和 player_locator 用的是 v1.9.2。login 的 `DataServiceRpc` 已显式写了 `NonBlock: true`，`PlayerLocatorRpc`、`SceneManagerRpc` 没写（R5）。
 - **重试**：全仓没有 gRPC 层的重试，熔断器缺省打开。业务重试带幂等键：
   - EnterScene 按 request_id 去重；
   - ReleasePlayer 带 expected_owner_epoch；
   - 资产走 outbox 加 seq。
-- **keepalive**：全仓没有配 zrpc 客户端 keepalive。遇到半开连接时，每次调用都要耗满 Timeout 才失败。
+- **keepalive**：全仓没有配 zrpc 客户端 keepalive。遇到半开连接时，每次调用都要耗满 Timeout 才失败。〔2026-12-24：全部客户端都带了，R21〕
 
 ### 3.3 Java 网关（`java/gateway_node`）
 
@@ -430,11 +454,11 @@ C++ 有三个 Redis 句柄：
   - EVALSHA 遇到 NOSCRIPT 就带全文重试一次；
   - 出错时 fail-open 并计数。
 - **etcd**（`etcd/GateWatcher.java`、`grpc/LoginNodeDiscovery.java`、`service/ZoneHealthProbeService.java`）：
-  - 不 watch，也不持租约，每 5s 带超时轮询一次；
+  - 不 watch，也不持租约，每 5s 带超时轮询一次；〔2026-11-05 起改成「整段读一次 + watch」（`etcd/EtcdPrefixMirror.java`），11-11 起健康汇总按租约发布（`etcd/LeasedEtcdWriter.java`）；读的节拍仍是 5s〕
   - 查询失败时不清表，保留最近一次成功的路由；
   - 健康快照超过 15s 就返回 UNKNOWN，而不是「全区维护」；
   - 没有需要重建的连接级状态，天然合规。
-- **gRPC 调 login**：每次尝试单独计算截止（3s）。Login、AssignGate、QueryQueueStatus、RefreshToken 都有副作用，都不自动重试，失败直接上抛。
+- **gRPC 调 login**：每次尝试单独计算截止（3s）。Login、AssignGate、QueryQueueStatus、RefreshToken 都有副作用，都不自动重试，失败直接上抛。〔2026-12-25：断线的通道每 5s 重连一次，原来跟着 grpc-java 的缺省值翻到 120s，R21〕
 - **探针**：liveness 和 readiness 都不含外部依赖；K8s 上探针走独立的管理端口。
 - 缺口：R16（动态通道的空闲 ping）、R19（`etcd.dial-timeout-ms` 没有生效）。
 
@@ -465,6 +489,8 @@ C++ 有三个 Redis 句柄：
 | R18 | 低 | C++ 单实例 Redis；Go 的旧注册实现与 login 的重新注册 | 重连间隔固定，不带抖动；`time.Sleep` 不可打断；调用没有超时 | 退避加抖动，改用可取消的等待 |
 | R19 | 低 | 杂项 | • C++ etcd 只用 Hosts 的第一项；<br>• CLUSTER SLOTS 在途时没有自己的超时；<br>• C++ Kafka 启动拿不到元数据时，每个消费者要在 loop 线程上阻塞约 30s；<br>• Go 控制命令大多 acks=1；<br>• scene_manager、client_rpc_router 在开始监听之前就注册；<br>• Go 各句柄超时口径不一，部分带病启动；<br>• login 口令库不强制超时；<br>• Java 的 `etcd.dial-timeout-ms` 没传给客户端；<br>• 有过时注释：`node.cpp` 冲突关停处、`authoritysql/driver.go:14`、go/db `store_health.go` 指向已删的消费者 | 顺手修 |
 
+R20 见 §4.1 的表；R21～R26 是 2026-12-24 第三轮查出来的，见 §4.2。
+
 **已知残余（有意取舍，不算缺口）**
 
 - C++ 节点与 etcd 单边失联超过租约 TTL 时继续服务，被接管时最多丢掉最后一次补存（≤5s）之后的进度。要做到零丢失，只能冻结全部玩家，代价是一次 etcd 抖动就让整个节点停摆。
@@ -491,7 +517,7 @@ C++ 有三个 Redis 句柄：
 - **match 失联实例与接管实例同时撮合同一个池：不会重复开局。** 提交点先按 player_id 升序锁 `role_fence`，再锁票行复核状态，成局行与票状态在同一笔悲观事务里写；后到的一方读到提交后的值，整笔回滚（单排回 `ErrClaimStale`，整队回 `ErrMatchEntryOccupied`）。派 battle 要持工作租约，battle 按 battle_id 去重。
   - 顺带修了一个缺陷：撮合侧原来按白名单判「正常撞车」，`ErrMatchEntryOccupied` 不在白名单里，组队池每撞一次整队就记一次要人工处理的永久排空 HOLD。现在改成只在守卫判结局未知时才 HOLD（`logic.claimOutcomeUnknown`），这一类误报整类消失（[全服匹配分层](global-match-hierarchical-pools.md) §5.2.1 第 7 条）。
 - **mail、rank 的地址：没有写死单个实例。** client_rpc_router 与 C++ scene 走 etcd 发现。match→rank、rank→mail、data_service→mail、mail→guild 走 K8s Service 地址：普通重建没问题（虚拟 IP 不变），但这几条原来都没开 keepalive，对端整机掉电或网络分区后，半开连接要等内核重传超时（约 15 分钟）。
-  - 已修：新包 `shared/grpckeepalive`（Time 5 分钟、Timeout 20 秒，不触发对端缺省的 too_many_pings）接到这四处；rank 的 `MailRpc` 补 `NonBlock: true`（与 R5 同类，原来 mail 没起来时 rank 起不来）。
+  - 已修：新包 `shared/grpckeepalive`（Time 5 分钟、Timeout 20 秒〔2026-12-24 改为 10 秒〕，不触发对端缺省的 too_many_pings）接到这四处；rank 的 `MailRpc` 补 `NonBlock: true`（与 R5 同类，原来 mail 没起来时 rank 起不来）。
   - 每个调用方进程只有一条连接、固定落在一个副本上，这几条调用量小，不影响正确性，没改。
 
 ### 4.1 第二轮修复状态（2026-11-06，已落码，未编译、未测试，待 Gemini 验证）
@@ -519,6 +545,117 @@ C++ 有三个 Redis 句柄：
 | R19 | 已修（2026-11-11、11-19 两批逐项收口，未编译；其余子项核过不用改，理由在本行） | 已修：Java `etcd.dial-timeout-ms` 现在传给 jetcd 的 `connectTimeout`；`authoritysql/driver.go` 第 14 行的过时注释已改。2026-11-11（未编译）：拿 broker ACK 当提交点的两个 Go 写入器改 acks=all —— scene_manager 的路由 / 重定向命令、player_locator 的清理命令（集群按副本 3、min.insync.replicas 2 部署，acks=1 在 broker 滚动重启切 leader 时会截掉已 ACK 未复制的消息）；guild / friend / mail / match / player_inbox / chat 的写入器发的是提示（丢了靠拉取或 SQL 后台循环兜底），保持 acks=1，见 [scene 计划排空](scene-node-planned-drain.md) §9。其余照旧。<br>2026-11-12 剩下的还没做（这一轮的子代理因额度中断，没有落码）：<br>• C++：etcd 只用 Hosts 第一项；`CLUSTER SLOTS` 在途没有自己的超时；Kafka 启动拿不到元数据时每个消费者在 loop 线程上阻塞约 30s；`node.cpp` 冲突关停处的过时注释；<br>• Go：scene_manager、client_rpc_router 先注册后监听；各句柄超时口径不一、部分带病启动；login 口令库不强制超时；go/db `store_health.go` 指向已删的消费者；其余 Kafka 写入器的 acks 复核。<br>**2026-11-19（未编译）**：剩下的逐项收口（「接着做完服务器剩下的代码（缺口清单续）」会话；rank 的 `MailRpc` 加 `NonBlock`、mail→guild 拨号加 keepalive 由断线重连会话改）：<br>• C++ etcd 只用第一项：改成配置契约——`Etcd.Hosts` 必须恰好一个负载均衡地址（K8s 上本来就只渲染 etcd 的 Service），多填或不填在加载配置时拒启（原来多填的静默不用，不填会解引用空列表）；<br>• `CLUSTER SLOTS` 在途没有超时：刷新节拍加在途上限（缺省 5s，`RedisClusterOptions::topologyRefreshTimeout`）与代次，超时按失败计数并另起一次，迟到的应答按代次丢弃；<br>• Kafka 启动核对分区数阻塞主循环：原来每个消费者最多 5 ×（5s + 1s）= 30s（gate 4 个就是两分钟，超过节点链路 15s 判死），改成每个消费者 3s 预算、单次查询 1s，上一个消费者没查到时后面的只查一次；<br>• 过时注释：`node.cpp` 冲突关停的触发点、`OnTxnFailed`、重试定时器，`node.h` 的「fence 发号」；go/db `store_health.go` / `store_registry.go` / `db.go` 里指向已删的 Kafka 任务消费者的说法。**新发现**：存档库的运行期冷却（`ReportConnLost` / `CoolingDown`）随那条消费者一起没了调用方，`db_store_cooldown_stores` 恒为 0；同日定为整套删除（连同 `storeerr` 与这个指标，打开失败的冷却保留，依据见 [存储不可用设计稿](db-task-store-unavailable-deferral.md) 文首，未编译，验证见 PROGRESS 2026-11-19「go/db 删除存档库运行期冷却」）；<br>• Go：scene_manager、client_rpc_router 改成先起 gRPC、端口可连后再注册（新导出 `noderegistry.WaitForListening`）；login 口令库已走 `authoritysql` 的只读池（拨号 1s、读写有界），无需再改；各句柄超时口径不一、带病启动随「全部 Redis 上 Cluster」换句柄收掉，剩 match 的 `Redis` 段在第 6b-2 批；Kafka 写入器逐个核过：提交点的（scene_manager、player_locator、login、go/db 审计转发、match 结果、死信）都是 acks=all，其余发提示的保持 acks=1，无需再改。<br>验证命令见 `docs/PROGRESS.md` 2026-11-19「断线重连 R19」 |
 | R20 | 新发现，已修 | **中**。K8s 的 player-locator ConfigMap 没有 `SceneManagerRpc`，`SceneManagerClient` 为空，`notifySceneManagerLeave` 每次都回「SceneManager client is not configured」，清理任务永远重试不成。于是 muduo-rpc-channel.md §8.3 写的兜底（断线时没送到 scene 的 ExitGame，由断线租约 → LeaseMonitor → `SceneManager.LeaveScene` 收口）在 K8s 上不成立。已在 `tools/scripts/k8s_deploy.ps1` 的 player-locator 模板补上（键按 zone 加后缀，`NonBlock: true`，Timeout 3000 镜像仓库 yaml） |
 
+### 4.2 第三轮（2026-12-24）：按一次真实停机倒查，已改，未编译、未测试
+
+#### 需求与证据
+
+负责人的要求是「数据强一致、代码易懂、可水平扩展，查出的问题现在就改」。这一轮的起点是当天本机的一次真实停机：
+
+- 18:10:56 etcd、Redis、Kafka、MySQL 四个容器同时停了，到 20:26 整台机器重启为止没有再起来，前后 2 小时 15 分。
+- 全部 C++ 节点和 Go 服务都活着，没有一个退出。C++ 节点固定每 10 秒重试一次登记（gate 的日志里共 802 次），间隔不增长。
+- Go 服务重新登记的间隔越来越长：10、11、12、14、17、25、40 秒，之后一直在 34～46 秒之间（guild、login、scene_manager、match 四份日志一致）。C++ 那边不增长、Go 这边增长，差别就在重连间隔（R21）。
+- **没有恢复的证据**：依赖没有回来过。下面关于「恢复之后还要等多久」的数字来自读 grpc-go、etcd clientv3 和 go-zero 的源码，不是实测，§5 有对应的演练。
+
+顺着「etcd 回来之后，多久能重新登录」往下读，又读到停机顺序和登记地址的问题。
+
+#### 问题与修法
+
+| 编号 | 严重度 | 场景 → 后果 | 修法 |
+|---|---|---|---|
+| R21 | 高 | grpc-go 断线后的重连间隔从 1 秒涨到 120 秒（加抖动 144 秒），go-zero 自带的 etcd 客户端也用这个缺省值、而且没有 keepalive。依赖停几分钟再回来，Go 这边最长还要两分多钟才去连，期间登录、存盘、组队全部当场失败。go-zero 的发现在名单变空时还会断开全部连接，把活着的服务之间的调用一起打断。本仓的 Java 网关调 login 也是这样：grpc-java 的缺省值同样是 1 秒翻到 120 秒 | 重连间隔封顶 5 秒，单次建连 5 秒：Go 的 `grpckeepalive.ReconnectOption`、etcd 客户端的 `etcdwatch`、C++ 的 `BackoffOptions.max` 三处同值。新包 `shared/grpcclient` 是 Go 建 gRPC 客户端的唯一入口，自己从 etcd 读名单；读不到或读到空名单时，已有的连接照用。Java 网关每 5 秒让断线的通道马上重连一次（`LoginRpcClient.reconnectBrokenChannels`，grpc-java 只给了这个口子，没有「间隔封顶」的开关） |
+| R22 | 高 | Go 服务的地址键由 go-zero 登记：租约写死 10 秒，而它的 etcd 客户端断线之后最长要 144 秒才重新连上。etcd 停几分钟再起来，10 秒后全部服务的地址过期，最长空两分多钟才重新登记，期间按服务名找谁都找不到。它还在端口监听之前就写键。guild、login、player_locator 自己的 NodeInfo 登记也是先登记后监听 | 地址键改由 `shared/noderegistry` 写：与 NodeInfo 同一笔事务、同一个 60 秒租约，端口接受连接之后才写。重新登记的退避封顶从 30 秒降到 5 秒 |
+| R23 | 高 | 停机顺序反了，每次滚动更新都会丢请求。guild、login、player_locator、scene_manager、client_rpc_router、content_guard 等 gRPC 停完才注销；chat、friend、trade、player_inbox、mail、rank、payment、data_service、db 还登记着就先关了准入。16 个服务里只有 match 原来就是对的。这段时间调用方一直选得中它，请求当场被拒 | 统一成「注销 → 1 秒 → 关准入、停 gRPC → 后台任务 → 连接池」（§1.6）。db 另外补上「等在途的存盘做完」，原来是关了准入就退出；它的优雅退出时限从 45 秒改成 60 秒 |
+| R24 | 中 | 调用方一看到实例从 etcd 消失就断开连接（C++ 节点、路由服、match 的连接缓存）。R23 改对之后，对端恰恰是在注销之后才把手上的请求做完，这些应答全会丢 | 摘除之后只停止选它，在途调用等到结果再关（§1.5） |
+| R25 | 高 | scene_manager、player_locator 在 K8s 上把 `0.0.0.0` 当成自己的地址写进 NodeInfo，scene 照着去找 scene_manager，连到的是自己。根因：「登记哪个 IP」的规则在十个服务里各抄了一份，这两个没抄到，而且没有任何报错 | 规则收成 `noderegistry.AdvertisedHost` 一份；登记时拒绝不可达的地址；两份清单补 `POD_IP`；部署契约测试扫描全部 Go 清单，漏了就红 |
+| R26 | 中 | 单独重启 scene_manager 或 player_locator 时，login 的进场链一条可用连接都没有，当场失败；客户端的自动重连到这一步就结束，玩家回到选区界面，要再点一次 | 进场链的 `GetSession` 和 `EnterScene` 带 `grpc.WaitForReady(true)`：等到连上，或者到这次调用的截止时间（§1.2） |
+
+R25 只影响 K8s：本机监听的是 127.0.0.1，调试 compose 原来给这两个服务单独写死了容器 IP，都不受影响，所以一直没有暴露。
+
+同一轮还改了两处跟着发现方式走的东西：
+
+- 冒烟门禁有两条「允许出现」的规则匹配的是 go-zero 发现的报错原文。换掉发现之后原文变了，不改规则冒烟会红（`tools/scripts/lib/smoke_gate.ps1`，对应的必红样例一起补）。
+- GM 桥要求每个服务恰好登记一个地址。实例崩溃后原地重启时，旧登记还在、新登记已写，同一个地址会有两条，桥就起不来。改成「登记的地址只有这一个」（`deploy/gm-admin/rpc-bridge.py`）。
+
+#### 设计分析
+
+**分工**：
+
+| 谁 | 只管什么 | 实现 |
+|---|---|---|
+| 登记方 | 「我在哪、我还在」。一个进程一份身份、一个租约；端口能接客才登记，停止接客之前先注销 | `shared/noderegistry` |
+| 发现方 | 「有哪些实例」。只增减候选，不断开正在用的连接 | `shared/grpcclient`（Go 按服务名）、各 watcher（按 NodeInfo）、C++ `ServiceDiscoveryManager` |
+| 连接 | 「这条连接还活不活」。半开 10 秒内断，断开最多隔 5 秒重连 | `shared/grpckeepalive`、C++ `muduo_grpc` |
+| 调用方 | 「这一次调用怎么办」（§1.2） | 各服务 |
+
+原来 go-zero 把前三件混在一起：名单空了就断连接，登记的租约比连接的探活还短。
+
+**几个时间取值**：
+
+| 值 | 理由 |
+|---|---|
+| 重连间隔封顶 5 秒 | 120 秒是给公网上大量客户端防打爆用的。集群内一个服务最多几百条连接，5 秒一次对端承受得起；玩家能感觉到的恢复时间主要就是它 |
+| 单次建连 5 秒（缺省 20 秒） | 对端丢掉 SYN 时，一次建连要占满这个时间才轮到下一次，和重连间隔取同一个值才封得住 |
+| 地址键跟 60 秒租约（原来 10 秒） | etcd 重启或换主的十几秒里地址不过期。代价：实例崩溃后，它的地址最多多留 60 秒；grpc 只往连得上的连接上发，多留一条死地址不影响调用 |
+| 注销之后等 1 秒 | etcd 把「实例没了」推到各调用方通常几十毫秒。go-zero 自己的停机流程也固定是 1 秒，两种写法行为一致 |
+| 一个客户端最多连 32 个实例 | 与 go-zero 相同。连接总数不随「客户端数 × 实例数」涨。每个进程按自己的随机种子取固定的一批，名单变动时已取中的基本不变，不用整批换连接 |
+| match 的摘除宽限 30 秒、路由服两倍转发期限 | 都比这条连接上一次调用的最长期限长 |
+
+**水平扩展**：登记、发现、连接都是每个进程各管各的，不需要跨实例协调，加减副本不用改代码。需要分工的后台任务（扫描分片）照旧由 `shared/workshard` 按成员表算，成员表里没有自己就一片也不领。
+
+#### 思想分析
+
+- **两头对称的规矩只记一句**：登记着的时候，端口必须接得了客。启动时先监听后登记、停机时先注销后停，都从这一句推出来，以后遇到新的中间步骤（比如关准入）也能判断该放在哪一边。
+- **消失是「别再来了」，不是「都作废」**。注销和崩溃在 etcd 里看起来一样，发现方分不清，所以按较轻的那种处理：不再选它；至于在途的调用，对端真死了，连接断开或者截止时间会给出结局。
+- **同一条规则抄十份，一定有几份是错的，而且不会报错**（R25、R22 的「先监听后登记」都是这样漏的）。能收成一个函数就收；收不成的，用扫全仓的测试守：`usage_guard_test.go`、`TestEtcdClientsUseWithFailover`、「每个常驻 Go 服务的清单都注入 POD_IP」。
+- **库的缺省值是给别人的场景定的**。接一个库的时候，把「断开之后多久重连、多久发现对端死了、租约多长、停机时先停什么」四件事都查一遍，写进注释。
+
+#### 漏洞分析（改完之后还剩什么）
+
+| 情形 | 会怎样 | 为什么接受 |
+|---|---|---|
+| 实例崩溃（不是停机） | 它的地址最多多留 60 秒，跨机整机消失时一次调用最多等 10 秒才发现连接已死 | 连接断开之后不再选它。再缩短要么让正常的 etcd 抖动误摘实例，要么要额外的主动探活 |
+| 注销之后 1 秒内调用方还没看到（watch 恰好断开、正在重连） | 这个调用方会再选中它，请求当场失败一次 | watch 断开后 2 秒重读。要做到零失败只能等全部调用方确认，得维护一份「谁在看我」的名单，不值得 |
+| etcd 完全停着、同时有实例崩溃 | 名单不更新，但连接断了就不会再选它 | 这正是「发现」和「连接」分开的好处 |
+| etcd 停着时启动一个新进程 | 等待后退出，由编排重启 | 身份类硬依赖（§1.6） |
+| 请求已经发给 scene_manager，它这时崩溃 | 玩家收到一次进场失败，要再点一次 | 结局未知。当成临时错误重发也没用：60 秒内同一个请求号会被去重挡住 |
+| etcd 停了几分钟再回来，本仓的 Java 网关 | jetcd 用的也是 grpc-java 的缺省间隔，网关最多晚两分多钟才重新读到 etcd。期间照用上一次的 login 路由，玩家照常登录；区服列表不显示负载，新扩出来的 login 晚两分钟接到流量 | jetcd 0.8.5 没有开放重连间隔，也不把通道给出来。要改只能在连续失败之后重建客户端，所有用它的类都得跟着改，换来的只是列表上早两分钟显示负载 |
+| 旧镜像配新生成的调试配置 | scene_manager、player_locator 会登记 `0.0.0.0` | 只在调试 compose 里出现；配置和镜像要一起更新（重建脚本 `tools/scripts/rebuild_all_docker_debug.py` 本来就是一起做的） |
+
+#### 没采用的方案
+
+| 方案 | 不用的原因 |
+|---|---|
+| 改大 go-zero 的 `discov.TimeToLive` | 只解决租约短，解决不了它的 etcd 客户端没有 keepalive、重连间隔 120 秒、监听之前就登记 |
+| 启动时改写 grpc 的 `backoff.DefaultConfig`，或用 `go:linkname` 改 go-zero 的内部变量 | 靠包初始化顺序或者未导出的符号，升级一次库就悄悄失效 |
+| fork 一份 go-zero | 要一直跟上游合并，而要改的只有登记和发现这两小块 |
+| 另写一个登记器，自己一个租约 | 一个进程两份身份、两个租约，就会有「NodeInfo 在、地址不在」的中间状态 |
+| 换成 K8s Service 域名 | 按连接均衡，长连接会一直落在同一个副本上；本机和调试 compose 没有它，要维护两套 |
+| 把 Go 客户端改成读 NodeInfo 那批键 | 键的格式变了，配置、运维脚本、GM 工具都要改，新旧版本不能混跑 |
+| 发现方自己探活（拨一下端口再放进名单） | grpc 的均衡器已经只用连得上的连接，再探一遍是重复 |
+| 注销放进 `KeepAlive()` 里统一挂钩 | 看不出停机顺序，而顺序正是最容易错的地方；每个 main 写一行 `proc.AddWrapUpListener(...)` 更清楚 |
+| 先停 gRPC、停完再注销，靠调用方重试 | 非幂等的调用不能重试（§1.2），而且每次滚动更新都会有一批失败 |
+| 注销后的 1 秒靠 K8s 的 preStop | preStop 在收到停机信号之前跑，那时进程还登记着，等多久都没用 |
+| 给登录服的全部客户端开 `WaitForReady` | 创建角色靠 `Unavailable` 判断「确定没执行」来做补偿；分配网关那次尽力而为的查询会白等 4 秒 |
+| 登录服把 `Unavailable` 当临时错误重发 | 对端处理到一半崩溃时，重发会撞上 60 秒的去重占位，玩家等满 25 秒还是失败 |
+| 登录服等依赖都起来再登记 | 只管得了冷启动，管不了运行中单独重启一个依赖 |
+| 票据已被接受之后客户端再自动重试 | 登录的等待只放在服务端一处，两边都重试会成倍放大（§1.3） |
+| 给 Java 网关调 login 也开 `WaitForReady` | 网关一个请求占一条 Tomcat 线程。login 停着时大家一起等满 3 秒，每秒六七十个登录就占满缺省的 200 条线程，连区服列表都打不开；当场失败、让玩家重试反而稳 |
+| 降低 muduo `Connector` 的 30 秒重连上限、C++ 单次建连 20 秒 | 前者是第三方库的常量，节点链路自己有 0.5～8 秒的退避，走不到它；后者只影响对端丢 SYN 的情形，C++ 对端的地址来自 etcd、Pod 没了就摘除 |
+
+#### 步骤分析与执行步骤
+
+代码的改动顺序：重连间隔 → `grpcclient` 与 30 处调用点 → `noderegistry` 写地址键 → 16 个服务的登记与停机 → C++ 和路由服、match 的摘除语义 → 清单、契约测试、冒烟规则、GM 桥 → login 等待 → Java 网关的重连。
+
+交 Gemini 执行，每一步失败就停下来保留首个错误：
+
+1. `go/` 下全部模块 `go build ./...`、`go vet ./...`、`go test ./... -count=1`。重点看 `shared/grpcclient`、`shared/noderegistry`、`shared/etcdwatch`、`shared/grpckeepalive`、`client_rpc_router/internal/discovery`、`match/internal/discovery`、`db`、`login/internal/logic/clientplayerlogin`、`player_locator/internal/logic`。
+2. 起一个 etcd，跑带集成标签的用例：`shared/noderegistry`、`guild/internal/node`。
+3. 编译 C++ 三个节点和全部单测，跑 `rpc_controller_test`（新增 `ReleasedChannelDeliversInFlightRepliesThenCloses`、`ReleasedIdleChannelClosesImmediately`）、`muduo_grpc_test`。
+4. `pwsh -NoProfile -File tools/scripts/tests/k8s_deploy_contract.tests.ps1`、`smoke_gate.tests.ps1`；`python tools/scripts/tests/rebuild_all_docker_debug_test.py`、`gm_rpc_startup_test.py`。
+5. `java/` 下 `mvn -B -pl gateway_node -am test`，新增 `LoginRpcClientRetryTest.reconnectBrokenChannelsSkipsTheRemainingBackoff`。
+6. 调试镜像与配置一起重建，再冒烟；有 GM 桥部署凭据的机器重新部署一次桥。
+7. §5 里标 R21～R26 的演练。
+
 ## 5. 演练清单（尚未执行）
 
 按 [AGENTS.md](../../AGENTS.md) §10.1 交给 Gemini 在隔离环境执行；每条都要记录 Redis、TiDB、etcd 的版本与拓扑。
@@ -536,6 +673,12 @@ C++ 有三个 Redis 句柄：
 | Kafka 全停 6 分钟，期间产生交易流水 | 修复前记录丢失条数；修复后确认恢复后补齐 | R13 |
 | gate↔scene 网络断开 20s 后恢复 | 15–16s 内判死，然后重连、握手、Ready；不触发任何业务补发 | 节点链路 |
 | 单实例 Redis 重启 | C++ 在 3s 内重连，AUTH 成功后才放行业务；在途命令只收到一次空应答 | §3.1 |
+| 停掉 etcd 至少 10 分钟再启动，从启动那一刻计时 | 服务之间的调用一直正常（已有连接照用）；etcd 回来后 20 秒内全部服务重新登记，登录成功。修复前最长两分多钟 | R21、R22 |
+| 停掉 etcd 30 秒再启动 | 全程能登录，没有一个服务的地址键消失 | R22 |
+| 持续登录、进出场景的同时，逐个滚动重启 guild、client_rpc_router、db、data_service、friend | 没有一个请求因为重启失败；日志里先出现注销，再出现停止接客 | R23、R24 |
+| 杀掉一个 Go 服务进程，5 秒内在同一地址重新起来 | 地址键短时间内有两条，值相同；调用方 5 秒内恢复，不需要重启 | R21、R22 |
+| K8s（kind 即可）起全套，`etcdctl get --prefix scenemanagerservice.rpc/`、`playerlocator.rpc/` | 值是 Pod 的 IP，没有 `0.0.0.0` | R25 |
+| 玩家点进入游戏的同时，单独重启 scene_manager；再单独重启 player_locator | 玩家多等几秒后进场，不出现「进场失败」 | R26 |
 
 ## 6. 相关文档
 

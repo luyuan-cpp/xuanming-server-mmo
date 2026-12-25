@@ -90,6 +90,24 @@ func TestTournamentJoinEntriesCheckLevelFirst(t *testing.T) {
 	require.Equal(t, 2, lowLevel.calls)
 }
 
+// 成员行记下入队时所在的区,之后不再改。位置读不到就不入队,不能记成 0 区;没接库的权威层碰到就 panic。
+func TestTournamentJoinEntriesRefuseWhenTheZoneCannotBeRead(t *testing.T) {
+	svcCtx, mr := newTestSvcCtx(t)
+	svcCtx.Authority = &authority.Store{}
+	svcCtx.BattleIDGen = fixedTournamentSquadID(1)
+	svcCtx.DataServiceClient = &tournamentLevelClient{players: map[uint64]*dspb.PlayerDisplay{7: {Level: 15}}}
+	mr.SetError("ERR injected failure")
+	logic := NewTournamentLogic(ctxkeys.WithSessionDetails(context.Background(), &base.SessionDetails{SessionId: 1, PlayerId: 7}), svcCtx)
+
+	created, err := logic.CreateTournamentSquad(&matchpb.CreateTournamentSquadRequest{SquadName: "问道一队", EmblemId: 1})
+	require.NoError(t, err)
+	require.Equal(t, constants.ErrInternal, created.GetErrorMessage().GetId())
+
+	accepted, err := logic.RespondTournamentInvite(&matchpb.RespondTournamentInviteRequest{SquadId: 9, Accept: true})
+	require.NoError(t, err)
+	require.Equal(t, constants.ErrInternal, accepted.GetErrorMessage().GetId())
+}
+
 type fixedTournamentSquadID uint64
 
 func (id fixedTournamentSquadID) Generate() (uint64, error) { return uint64(id), nil }

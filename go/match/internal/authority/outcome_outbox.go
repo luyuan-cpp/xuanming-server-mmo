@@ -347,7 +347,7 @@ func (s *Store) publishOutcomeResult(ctx context.Context, r *pb.MatchBattleCompl
 
 // deliverSettlementSource 认领一行个人结算,首投 Enqueue 或到期 Lookup,按签名回执推进 inbox_seq / 状态与下次到期:
 // APPLIED 销账(dispatch_state=2),PENDING 按原签发时间退避(pendingSettlementDelayMs);
-// 角色已删除(settlementVoidedWithRole)销成 dispatch_state=3,不再投。票由他的删角收尾释放(RoleFencePurge),这里不碰票。
+// 角色已删除(settlementVoidedWithRole)销成 dispatch_state=3,不再投。票由他的删角收尾删掉(RoleFencePurge),这里不碰票。
 func (s *Store) deliverSettlementSource(ctx context.Context, r *pb.MatchBattleSettlementSourceRecord, stamp, lease uint64, client func(context.Context) (inboxpb.PlayerInboxClient, error), secret string) outboxRowResult {
 	claimed, err := s.claimOutboxRow(ctx, "UPDATE match_battle_settlement_source SET next_retry_ms=? WHERE battle_id=? AND player_id=? AND dispatch_state=1 AND next_retry_ms=?", lease, r.BattleId, r.PlayerId, r.NextRetryMs)
 	if err != nil {
@@ -375,8 +375,9 @@ func (s *Store) deliverSettlementSource(ctx context.Context, r *pb.MatchBattleSe
 	// 落到终态(2 已入账 / 3 随角色作废)时同一条语句清空个人原件,只留摘要与收据列(2026-12-09,
 	// docs/design/player-data-capacity-and-slimming-audit.md「外围表清理」):读原件的路径(本文件的到期投递、
 	// RefreshBattleSettlementReceipt)都限 dispatch_state=1,终态行再没有人读它;收件箱那份载荷与整局原件各有保留期。
+	// 账号也一起清(2026-12-25):它只在投递时用来核对收件人,而这一行一直留着;放票认的是归属修订号(ReleaseCompletedReady)。
 	clearOriginal := dispatch != 1
-	if _, err = s.DB.ExecContext(ctx, "UPDATE match_battle_settlement_source SET inbox_seq=?,inbox_state=?,dispatch_state=?,next_retry_ms=?,settlement_proto=IF(?,'',settlement_proto) WHERE battle_id=? AND player_id=? AND dispatch_state=1 AND next_retry_ms=? AND (inbox_seq=0 OR inbox_seq=?)", seq, uint32(state), dispatch, next, clearOriginal, r.BattleId, r.PlayerId, lease, seq); err != nil {
+	if _, err = s.DB.ExecContext(ctx, "UPDATE match_battle_settlement_source SET inbox_seq=?,inbox_state=?,dispatch_state=?,next_retry_ms=?,settlement_proto=IF(?,'',settlement_proto),owner_account=IF(?,'',owner_account) WHERE battle_id=? AND player_id=? AND dispatch_state=1 AND next_retry_ms=? AND (inbox_seq=0 OR inbox_seq=?)", seq, uint32(state), dispatch, next, clearOriginal, clearOriginal, r.BattleId, r.PlayerId, lease, seq); err != nil {
 		return outboxRowResult{outcome: OutboxStoreError, err: err, fatal: true}
 	}
 	return outboxRowResult{outcome: outcome}

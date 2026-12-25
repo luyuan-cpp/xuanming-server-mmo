@@ -513,6 +513,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerLeaderboardEntry final :
     kFormationIdFieldNumber = 6,
     kUseFreePresetFieldNumber = 8,
     kResonanceElementFieldNumber = 9,
+    kAchievedMsFieldNumber = 10,
   };
   // repeated uint32 sigil_ids = 7;
   [[nodiscard]] int sigil_ids_size()
@@ -619,11 +620,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerLeaderboardEntry final :
   void _internal_set_resonance_element(::uint32_t value);
 
   public:
+  // uint64 achieved_ms = 10;
+  void clear_achieved_ms() ;
+  [[nodiscard]] ::uint64_t achieved_ms() const;
+  void set_achieved_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_achieved_ms() const;
+  void _internal_set_achieved_ms(::uint64_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:WuxingTowerLeaderboardEntry)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 9,
+      ::google::protobuf::internal::TcParseTable<4, 10,
                           0, 55,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -662,6 +673,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerLeaderboardEntry final :
     ::uint32_t formation_id_;
     bool use_free_preset_;
     ::uint32_t resonance_element_;
+    ::uint64_t achieved_ms_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -5091,13 +5103,14 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerStateSnapshot final : pu
     kCurrentFloorDungeonIdFieldNumber = 6,
     kCurrentFloorLeylineElementFieldNumber = 7,
     kRunTotalRoundsFieldNumber = 8,
-    kRunActiveFieldNumber = 2,
-    kUseFreePresetFieldNumber = 18,
     kWeeklyClearedMaskFieldNumber = 11,
     kWeeklyBestFloorFieldNumber = 12,
-    kWeeklyBestRoundsFieldNumber = 13,
     kRevisionFieldNumber = 14,
+    kWeeklyBestRoundsFieldNumber = 13,
     kRunWeekKeyFieldNumber = 16,
+    kRunActiveFieldNumber = 2,
+    kUseFreePresetFieldNumber = 18,
+    kAdRerollUsedFieldNumber = 30,
     kRealmVersionFieldNumber = 17,
     kCharacterPresetIdFieldNumber = 19,
     kPetPresetIdFieldNumber = 20,
@@ -5262,26 +5275,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerStateSnapshot final : pu
   void _internal_set_run_total_rounds(::uint32_t value);
 
   public:
-  // bool run_active = 2;
-  void clear_run_active() ;
-  [[nodiscard]] bool run_active() const;
-  void set_run_active(bool value);
-
-  private:
-  bool _internal_run_active() const;
-  void _internal_set_run_active(bool value);
-
-  public:
-  // bool use_free_preset = 18;
-  void clear_use_free_preset() ;
-  [[nodiscard]] bool use_free_preset() const;
-  void set_use_free_preset(bool value);
-
-  private:
-  bool _internal_use_free_preset() const;
-  void _internal_set_use_free_preset(bool value);
-
-  public:
   // uint32 weekly_cleared_mask = 11;
   void clear_weekly_cleared_mask() ;
   [[nodiscard]] ::uint32_t weekly_cleared_mask() const;
@@ -5302,16 +5295,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerStateSnapshot final : pu
   void _internal_set_weekly_best_floor(::uint32_t value);
 
   public:
-  // uint32 weekly_best_rounds = 13;
-  void clear_weekly_best_rounds() ;
-  [[nodiscard]] ::uint32_t weekly_best_rounds() const;
-  void set_weekly_best_rounds(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_weekly_best_rounds() const;
-  void _internal_set_weekly_best_rounds(::uint32_t value);
-
-  public:
   // uint64 revision = 14;
   void clear_revision() ;
   [[nodiscard]] ::uint64_t revision() const;
@@ -5322,6 +5305,16 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerStateSnapshot final : pu
   void _internal_set_revision(::uint64_t value);
 
   public:
+  // uint32 weekly_best_rounds = 13;
+  void clear_weekly_best_rounds() ;
+  [[nodiscard]] ::uint32_t weekly_best_rounds() const;
+  void set_weekly_best_rounds(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_weekly_best_rounds() const;
+  void _internal_set_weekly_best_rounds(::uint32_t value);
+
+  public:
   // uint32 run_week_key = 16;
   void clear_run_week_key() ;
   [[nodiscard]] ::uint32_t run_week_key() const;
@@ -5330,6 +5323,36 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerStateSnapshot final : pu
   private:
   ::uint32_t _internal_run_week_key() const;
   void _internal_set_run_week_key(::uint32_t value);
+
+  public:
+  // bool run_active = 2;
+  void clear_run_active() ;
+  [[nodiscard]] bool run_active() const;
+  void set_run_active(bool value);
+
+  private:
+  bool _internal_run_active() const;
+  void _internal_set_run_active(bool value);
+
+  public:
+  // bool use_free_preset = 18;
+  void clear_use_free_preset() ;
+  [[nodiscard]] bool use_free_preset() const;
+  void set_use_free_preset(bool value);
+
+  private:
+  bool _internal_use_free_preset() const;
+  void _internal_set_use_free_preset(bool value);
+
+  public:
+  // bool ad_reroll_used = 30;
+  void clear_ad_reroll_used() ;
+  [[nodiscard]] bool ad_reroll_used() const;
+  void set_ad_reroll_used(bool value);
+
+  private:
+  bool _internal_ad_reroll_used() const;
+  void _internal_set_ad_reroll_used(bool value);
 
   public:
   // uint32 realm_version = 17;
@@ -5446,7 +5469,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerStateSnapshot final : pu
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 29,
+      ::google::protobuf::internal::TcParseTable<5, 30,
                           2, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -5488,13 +5511,14 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerStateSnapshot final : pu
     ::uint32_t current_floor_dungeon_id_;
     ::uint32_t current_floor_leyline_element_;
     ::uint32_t run_total_rounds_;
-    bool run_active_;
-    bool use_free_preset_;
     ::uint32_t weekly_cleared_mask_;
     ::uint32_t weekly_best_floor_;
-    ::uint32_t weekly_best_rounds_;
     ::uint64_t revision_;
+    ::uint32_t weekly_best_rounds_;
     ::uint32_t run_week_key_;
+    bool run_active_;
+    bool use_free_preset_;
+    bool ad_reroll_used_;
     ::uint32_t realm_version_;
     ::uint32_t character_preset_id_;
     ::uint32_t pet_preset_id_;
@@ -13266,6 +13290,30 @@ inline void WuxingTowerLeaderboardEntry::_internal_set_resonance_element(::uint3
   _impl_.resonance_element_ = value;
 }
 
+// uint64 achieved_ms = 10;
+inline void WuxingTowerLeaderboardEntry::clear_achieved_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.achieved_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+}
+inline ::uint64_t WuxingTowerLeaderboardEntry::achieved_ms() const {
+  // @@protoc_insertion_point(field_get:WuxingTowerLeaderboardEntry.achieved_ms)
+  return _internal_achieved_ms();
+}
+inline void WuxingTowerLeaderboardEntry::set_achieved_ms(::uint64_t value) {
+  _internal_set_achieved_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  // @@protoc_insertion_point(field_set:WuxingTowerLeaderboardEntry.achieved_ms)
+}
+inline ::uint64_t WuxingTowerLeaderboardEntry::_internal_achieved_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.achieved_ms_;
+}
+inline void WuxingTowerLeaderboardEntry::_internal_set_achieved_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.achieved_ms_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // WuxingTowerStateSnapshot
@@ -13298,7 +13346,7 @@ inline void WuxingTowerStateSnapshot::_internal_set_week_key(::uint32_t value) {
 inline void WuxingTowerStateSnapshot::clear_run_active() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.run_active_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
 }
 inline bool WuxingTowerStateSnapshot::run_active() const {
   // @@protoc_insertion_point(field_get:WuxingTowerStateSnapshot.run_active)
@@ -13306,7 +13354,7 @@ inline bool WuxingTowerStateSnapshot::run_active() const {
 }
 inline void WuxingTowerStateSnapshot::set_run_active(bool value) {
   _internal_set_run_active(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
   // @@protoc_insertion_point(field_set:WuxingTowerStateSnapshot.run_active)
 }
 inline bool WuxingTowerStateSnapshot::_internal_run_active() const {
@@ -13568,7 +13616,7 @@ WuxingTowerStateSnapshot::_internal_mutable_pending_offer_sigil_ids() {
 inline void WuxingTowerStateSnapshot::clear_weekly_cleared_mask() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.weekly_cleared_mask_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint32_t WuxingTowerStateSnapshot::weekly_cleared_mask() const {
   // @@protoc_insertion_point(field_get:WuxingTowerStateSnapshot.weekly_cleared_mask)
@@ -13576,7 +13624,7 @@ inline ::uint32_t WuxingTowerStateSnapshot::weekly_cleared_mask() const {
 }
 inline void WuxingTowerStateSnapshot::set_weekly_cleared_mask(::uint32_t value) {
   _internal_set_weekly_cleared_mask(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:WuxingTowerStateSnapshot.weekly_cleared_mask)
 }
 inline ::uint32_t WuxingTowerStateSnapshot::_internal_weekly_cleared_mask() const {
@@ -13592,7 +13640,7 @@ inline void WuxingTowerStateSnapshot::_internal_set_weekly_cleared_mask(::uint32
 inline void WuxingTowerStateSnapshot::clear_weekly_best_floor() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.weekly_best_floor_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint32_t WuxingTowerStateSnapshot::weekly_best_floor() const {
   // @@protoc_insertion_point(field_get:WuxingTowerStateSnapshot.weekly_best_floor)
@@ -13600,7 +13648,7 @@ inline ::uint32_t WuxingTowerStateSnapshot::weekly_best_floor() const {
 }
 inline void WuxingTowerStateSnapshot::set_weekly_best_floor(::uint32_t value) {
   _internal_set_weekly_best_floor(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:WuxingTowerStateSnapshot.weekly_best_floor)
 }
 inline ::uint32_t WuxingTowerStateSnapshot::_internal_weekly_best_floor() const {
@@ -13616,7 +13664,7 @@ inline void WuxingTowerStateSnapshot::_internal_set_weekly_best_floor(::uint32_t
 inline void WuxingTowerStateSnapshot::clear_weekly_best_rounds() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.weekly_best_rounds_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline ::uint32_t WuxingTowerStateSnapshot::weekly_best_rounds() const {
   // @@protoc_insertion_point(field_get:WuxingTowerStateSnapshot.weekly_best_rounds)
@@ -13624,7 +13672,7 @@ inline ::uint32_t WuxingTowerStateSnapshot::weekly_best_rounds() const {
 }
 inline void WuxingTowerStateSnapshot::set_weekly_best_rounds(::uint32_t value) {
   _internal_set_weekly_best_rounds(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:WuxingTowerStateSnapshot.weekly_best_rounds)
 }
 inline ::uint32_t WuxingTowerStateSnapshot::_internal_weekly_best_rounds() const {
@@ -13640,7 +13688,7 @@ inline void WuxingTowerStateSnapshot::_internal_set_weekly_best_rounds(::uint32_
 inline void WuxingTowerStateSnapshot::clear_revision() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.revision_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline ::uint64_t WuxingTowerStateSnapshot::revision() const {
   // @@protoc_insertion_point(field_get:WuxingTowerStateSnapshot.revision)
@@ -13648,7 +13696,7 @@ inline ::uint64_t WuxingTowerStateSnapshot::revision() const {
 }
 inline void WuxingTowerStateSnapshot::set_revision(::uint64_t value) {
   _internal_set_revision(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:WuxingTowerStateSnapshot.revision)
 }
 inline ::uint64_t WuxingTowerStateSnapshot::_internal_revision() const {
@@ -13719,7 +13767,7 @@ WuxingTowerStateSnapshot::_internal_mutable_weekly_leaderboard() {
 inline void WuxingTowerStateSnapshot::clear_run_week_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.run_week_key_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
 }
 inline ::uint32_t WuxingTowerStateSnapshot::run_week_key() const {
   // @@protoc_insertion_point(field_get:WuxingTowerStateSnapshot.run_week_key)
@@ -13727,7 +13775,7 @@ inline ::uint32_t WuxingTowerStateSnapshot::run_week_key() const {
 }
 inline void WuxingTowerStateSnapshot::set_run_week_key(::uint32_t value) {
   _internal_set_run_week_key(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
   // @@protoc_insertion_point(field_set:WuxingTowerStateSnapshot.run_week_key)
 }
 inline ::uint32_t WuxingTowerStateSnapshot::_internal_run_week_key() const {
@@ -13743,7 +13791,7 @@ inline void WuxingTowerStateSnapshot::_internal_set_run_week_key(::uint32_t valu
 inline void WuxingTowerStateSnapshot::clear_realm_version() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.realm_version_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
 }
 inline ::uint32_t WuxingTowerStateSnapshot::realm_version() const {
   // @@protoc_insertion_point(field_get:WuxingTowerStateSnapshot.realm_version)
@@ -13751,7 +13799,7 @@ inline ::uint32_t WuxingTowerStateSnapshot::realm_version() const {
 }
 inline void WuxingTowerStateSnapshot::set_realm_version(::uint32_t value) {
   _internal_set_realm_version(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
   // @@protoc_insertion_point(field_set:WuxingTowerStateSnapshot.realm_version)
 }
 inline ::uint32_t WuxingTowerStateSnapshot::_internal_realm_version() const {
@@ -13767,7 +13815,7 @@ inline void WuxingTowerStateSnapshot::_internal_set_realm_version(::uint32_t val
 inline void WuxingTowerStateSnapshot::clear_use_free_preset() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.use_free_preset_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
 }
 inline bool WuxingTowerStateSnapshot::use_free_preset() const {
   // @@protoc_insertion_point(field_get:WuxingTowerStateSnapshot.use_free_preset)
@@ -13775,7 +13823,7 @@ inline bool WuxingTowerStateSnapshot::use_free_preset() const {
 }
 inline void WuxingTowerStateSnapshot::set_use_free_preset(bool value) {
   _internal_set_use_free_preset(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
   // @@protoc_insertion_point(field_set:WuxingTowerStateSnapshot.use_free_preset)
 }
 inline bool WuxingTowerStateSnapshot::_internal_use_free_preset() const {
@@ -13791,7 +13839,7 @@ inline void WuxingTowerStateSnapshot::_internal_set_use_free_preset(bool value) 
 inline void WuxingTowerStateSnapshot::clear_character_preset_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.character_preset_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
 }
 inline ::uint32_t WuxingTowerStateSnapshot::character_preset_id() const {
   // @@protoc_insertion_point(field_get:WuxingTowerStateSnapshot.character_preset_id)
@@ -13799,7 +13847,7 @@ inline ::uint32_t WuxingTowerStateSnapshot::character_preset_id() const {
 }
 inline void WuxingTowerStateSnapshot::set_character_preset_id(::uint32_t value) {
   _internal_set_character_preset_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
   // @@protoc_insertion_point(field_set:WuxingTowerStateSnapshot.character_preset_id)
 }
 inline ::uint32_t WuxingTowerStateSnapshot::_internal_character_preset_id() const {
@@ -13815,7 +13863,7 @@ inline void WuxingTowerStateSnapshot::_internal_set_character_preset_id(::uint32
 inline void WuxingTowerStateSnapshot::clear_pet_preset_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pet_preset_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
 }
 inline ::uint32_t WuxingTowerStateSnapshot::pet_preset_id() const {
   // @@protoc_insertion_point(field_get:WuxingTowerStateSnapshot.pet_preset_id)
@@ -13823,7 +13871,7 @@ inline ::uint32_t WuxingTowerStateSnapshot::pet_preset_id() const {
 }
 inline void WuxingTowerStateSnapshot::set_pet_preset_id(::uint32_t value) {
   _internal_set_pet_preset_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
   // @@protoc_insertion_point(field_set:WuxingTowerStateSnapshot.pet_preset_id)
 }
 inline ::uint32_t WuxingTowerStateSnapshot::_internal_pet_preset_id() const {
@@ -13839,7 +13887,7 @@ inline void WuxingTowerStateSnapshot::_internal_set_pet_preset_id(::uint32_t val
 inline void WuxingTowerStateSnapshot::clear_current_node_kind() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.current_node_kind_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
 }
 inline ::uint32_t WuxingTowerStateSnapshot::current_node_kind() const {
   // @@protoc_insertion_point(field_get:WuxingTowerStateSnapshot.current_node_kind)
@@ -13847,7 +13895,7 @@ inline ::uint32_t WuxingTowerStateSnapshot::current_node_kind() const {
 }
 inline void WuxingTowerStateSnapshot::set_current_node_kind(::uint32_t value) {
   _internal_set_current_node_kind(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
   // @@protoc_insertion_point(field_set:WuxingTowerStateSnapshot.current_node_kind)
 }
 inline ::uint32_t WuxingTowerStateSnapshot::_internal_current_node_kind() const {
@@ -13863,7 +13911,7 @@ inline void WuxingTowerStateSnapshot::_internal_set_current_node_kind(::uint32_t
 inline void WuxingTowerStateSnapshot::clear_pending_event_kind() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pending_event_kind_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
 }
 inline ::uint32_t WuxingTowerStateSnapshot::pending_event_kind() const {
   // @@protoc_insertion_point(field_get:WuxingTowerStateSnapshot.pending_event_kind)
@@ -13871,7 +13919,7 @@ inline ::uint32_t WuxingTowerStateSnapshot::pending_event_kind() const {
 }
 inline void WuxingTowerStateSnapshot::set_pending_event_kind(::uint32_t value) {
   _internal_set_pending_event_kind(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
   // @@protoc_insertion_point(field_set:WuxingTowerStateSnapshot.pending_event_kind)
 }
 inline ::uint32_t WuxingTowerStateSnapshot::_internal_pending_event_kind() const {
@@ -13887,7 +13935,7 @@ inline void WuxingTowerStateSnapshot::_internal_set_pending_event_kind(::uint32_
 inline void WuxingTowerStateSnapshot::clear_active_resonance_element() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.active_resonance_element_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
 }
 inline ::uint32_t WuxingTowerStateSnapshot::active_resonance_element() const {
   // @@protoc_insertion_point(field_get:WuxingTowerStateSnapshot.active_resonance_element)
@@ -13895,7 +13943,7 @@ inline ::uint32_t WuxingTowerStateSnapshot::active_resonance_element() const {
 }
 inline void WuxingTowerStateSnapshot::set_active_resonance_element(::uint32_t value) {
   _internal_set_active_resonance_element(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
+  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
   // @@protoc_insertion_point(field_set:WuxingTowerStateSnapshot.active_resonance_element)
 }
 inline ::uint32_t WuxingTowerStateSnapshot::_internal_active_resonance_element() const {
@@ -13911,7 +13959,7 @@ inline void WuxingTowerStateSnapshot::_internal_set_active_resonance_element(::u
 inline void WuxingTowerStateSnapshot::clear_route_choice_mask() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.route_choice_mask_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x02000000U);
 }
 inline ::uint32_t WuxingTowerStateSnapshot::route_choice_mask() const {
   // @@protoc_insertion_point(field_get:WuxingTowerStateSnapshot.route_choice_mask)
@@ -13919,7 +13967,7 @@ inline ::uint32_t WuxingTowerStateSnapshot::route_choice_mask() const {
 }
 inline void WuxingTowerStateSnapshot::set_route_choice_mask(::uint32_t value) {
   _internal_set_route_choice_mask(value);
-  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x02000000U);
   // @@protoc_insertion_point(field_set:WuxingTowerStateSnapshot.route_choice_mask)
 }
 inline ::uint32_t WuxingTowerStateSnapshot::_internal_route_choice_mask() const {
@@ -13935,7 +13983,7 @@ inline void WuxingTowerStateSnapshot::_internal_set_route_choice_mask(::uint32_t
 inline void WuxingTowerStateSnapshot::clear_best_rounds_self() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.best_rounds_self_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x02000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x04000000U);
 }
 inline ::uint32_t WuxingTowerStateSnapshot::best_rounds_self() const {
   // @@protoc_insertion_point(field_get:WuxingTowerStateSnapshot.best_rounds_self)
@@ -13943,7 +13991,7 @@ inline ::uint32_t WuxingTowerStateSnapshot::best_rounds_self() const {
 }
 inline void WuxingTowerStateSnapshot::set_best_rounds_self(::uint32_t value) {
   _internal_set_best_rounds_self(value);
-  SetHasBit(_impl_._has_bits_[0], 0x02000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x04000000U);
   // @@protoc_insertion_point(field_set:WuxingTowerStateSnapshot.best_rounds_self)
 }
 inline ::uint32_t WuxingTowerStateSnapshot::_internal_best_rounds_self() const {
@@ -13959,7 +14007,7 @@ inline void WuxingTowerStateSnapshot::_internal_set_best_rounds_self(::uint32_t 
 inline void WuxingTowerStateSnapshot::clear_best_rounds_preset() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.best_rounds_preset_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x04000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x08000000U);
 }
 inline ::uint32_t WuxingTowerStateSnapshot::best_rounds_preset() const {
   // @@protoc_insertion_point(field_get:WuxingTowerStateSnapshot.best_rounds_preset)
@@ -13967,7 +14015,7 @@ inline ::uint32_t WuxingTowerStateSnapshot::best_rounds_preset() const {
 }
 inline void WuxingTowerStateSnapshot::set_best_rounds_preset(::uint32_t value) {
   _internal_set_best_rounds_preset(value);
-  SetHasBit(_impl_._has_bits_[0], 0x04000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x08000000U);
   // @@protoc_insertion_point(field_set:WuxingTowerStateSnapshot.best_rounds_preset)
 }
 inline ::uint32_t WuxingTowerStateSnapshot::_internal_best_rounds_preset() const {
@@ -13983,7 +14031,7 @@ inline void WuxingTowerStateSnapshot::_internal_set_best_rounds_preset(::uint32_
 inline void WuxingTowerStateSnapshot::clear_weekly_best_floor_preset() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.weekly_best_floor_preset_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x08000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x10000000U);
 }
 inline ::uint32_t WuxingTowerStateSnapshot::weekly_best_floor_preset() const {
   // @@protoc_insertion_point(field_get:WuxingTowerStateSnapshot.weekly_best_floor_preset)
@@ -13991,7 +14039,7 @@ inline ::uint32_t WuxingTowerStateSnapshot::weekly_best_floor_preset() const {
 }
 inline void WuxingTowerStateSnapshot::set_weekly_best_floor_preset(::uint32_t value) {
   _internal_set_weekly_best_floor_preset(value);
-  SetHasBit(_impl_._has_bits_[0], 0x08000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x10000000U);
   // @@protoc_insertion_point(field_set:WuxingTowerStateSnapshot.weekly_best_floor_preset)
 }
 inline ::uint32_t WuxingTowerStateSnapshot::_internal_weekly_best_floor_preset() const {
@@ -14007,7 +14055,7 @@ inline void WuxingTowerStateSnapshot::_internal_set_weekly_best_floor_preset(::u
 inline void WuxingTowerStateSnapshot::clear_weekly_best_rounds_preset() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.weekly_best_rounds_preset_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x10000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x20000000U);
 }
 inline ::uint32_t WuxingTowerStateSnapshot::weekly_best_rounds_preset() const {
   // @@protoc_insertion_point(field_get:WuxingTowerStateSnapshot.weekly_best_rounds_preset)
@@ -14015,7 +14063,7 @@ inline ::uint32_t WuxingTowerStateSnapshot::weekly_best_rounds_preset() const {
 }
 inline void WuxingTowerStateSnapshot::set_weekly_best_rounds_preset(::uint32_t value) {
   _internal_set_weekly_best_rounds_preset(value);
-  SetHasBit(_impl_._has_bits_[0], 0x10000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x20000000U);
   // @@protoc_insertion_point(field_set:WuxingTowerStateSnapshot.weekly_best_rounds_preset)
 }
 inline ::uint32_t WuxingTowerStateSnapshot::_internal_weekly_best_rounds_preset() const {
@@ -14080,6 +14128,30 @@ inline ::google::protobuf::RepeatedPtrField<::WuxingTowerLeaderboardEntry>* PROT
 WuxingTowerStateSnapshot::_internal_mutable_weekly_leaderboard_preset() {
   ::google::protobuf::internal::TSanRead(&_impl_);
   return &_impl_.weekly_leaderboard_preset_;
+}
+
+// bool ad_reroll_used = 30;
+inline void WuxingTowerStateSnapshot::clear_ad_reroll_used() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.ad_reroll_used_ = false;
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
+}
+inline bool WuxingTowerStateSnapshot::ad_reroll_used() const {
+  // @@protoc_insertion_point(field_get:WuxingTowerStateSnapshot.ad_reroll_used)
+  return _internal_ad_reroll_used();
+}
+inline void WuxingTowerStateSnapshot::set_ad_reroll_used(bool value) {
+  _internal_set_ad_reroll_used(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
+  // @@protoc_insertion_point(field_set:WuxingTowerStateSnapshot.ad_reroll_used)
+}
+inline bool WuxingTowerStateSnapshot::_internal_ad_reroll_used() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.ad_reroll_used_;
+}
+inline void WuxingTowerStateSnapshot::_internal_set_ad_reroll_used(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.ad_reroll_used_ = value;
 }
 
 // -------------------------------------------------------------------

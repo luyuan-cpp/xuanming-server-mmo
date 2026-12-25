@@ -39,12 +39,20 @@ message BattleTelegraphEntry {
   repeated uint64 target_actor_ids = 9; // 多目标点名列表（3～5人裂地双劈为2名目标；单目标同时填充 target_actor_id 与本字段）
 }
 
+// 一条自动指令:点「自动」时保存下来的当前指令,之后每回合照它出手,取消自动即删除
+// (docs/planning/battle-round-flow-and-auto-command-v1.md §三)。
+message BattleAutoCommand {
+  eBattleActorType actor_type = 1; // PLAYER = 角色本人,PET = 本人出战宝宝
+  uint64 pet_id = 2;               // 宝宝的永久编号(角色本人与免费预设的临时宠为 0)。局内 actor_id 每场都变,带到下一场只能认它
+  BattleAction action = 3;         // 只会是 ATTACK / SKILL / DEFEND
+}
+
 // ---- 战斗全量状态(开战下发 / 回合后同步 / 重连补拉,v1 全量同步免客户端预测) ----
 message BattleStateS2C {
   uint64 battle_id = 1;
   uint32 round_index = 2;                 // 当前回合序号,从 1 开始
   repeated BattleActorState actors = 3;
-  uint64 action_deadline_ms = 4;          // 本回合行动提交截止(Unix 毫秒)
+  uint64 action_deadline_ms = 4;          // 本回合收集指令截止(Unix 毫秒),见 54 上方的三段说明
   eBattleOutcome outcome = 5;
   repeated uint64 pending_actor_ids = 6;  // 尚未提交行动的单位
   // 收信人本人的剩余战斗道具(item_table_id → 剩余个数,按 id 升序)。
@@ -65,7 +73,7 @@ message BattleStateS2C {
   uint32 boss_trial_kind = 19;                  // 本局首领试炼类型(镜像 DungeonTable.boss_trial_kind)
   uint32 battle_difficulty = 20;                // 本局试炼难度档(0常规/1普通/2困难)
   uint32 round_limit = 21;                      // 本局权威逻辑回合上限（供 HUD 展示与决胜倒计时）
-  uint32 escalation_stacks = 22;                // 竞技 PVP 后期「战意渐盛」当前层数（0=未开启；每层伤+10%、疗盾-10%）
+  uint32 escalation_stacks = 22;                // 对人战后期「战意渐盛」（帮战叫「决胜煞气」）当前层数（0=未开启；每层幅度见 53）
   uint32 escalation_start_round = 23;           // 「战意渐盛」起算回合号（0=本模式不启用）
   uint32 surrender_unlock_round = 24;           // PVP 投降解锁回合号（0=不可投降，PVP 为 5）
   BattleSurrenderVoteState surrender_vote = 25; // 本队当前投降投票或冷却状态（对手与观众视角由节点清空）
@@ -95,9 +103,17 @@ message BattleStateS2C {
   repeated uint32 cloned_skill_ids = 49;               // 技能克隆亮牌后最终全员共享核心克隆技能（升序去重，不含保底太虚澄心；观战/重连/回放全可见）
   repeated uint32 team_a_cloned_skill_ids = 50;        // 暗弈共池（子模式2）：A 队暗投胜出的克隆技能（0..2；其他子模式留空）
   repeated uint32 team_b_cloned_skill_ids = 51;        // 暗弈共池（子模式2）：B 队暗投胜出的克隆技能（0..2；其他子模式留空）
-  // 本回合指令收集窗口的正式起算时刻（Unix 毫秒；开局首回合即开局时刻，第 2 回合起为上一回合攻击演出结束时刻；终局与回放为 0）。
-  // 攻击演出期间（now < action_window_start_ms）单独计时、不倒扣指令时间；action_deadline_ms = action_window_start_ms + 指令窗口（手动 25s/18s，全自动 3s）。
-  uint64 action_window_start_ms = 52;
+  uint64 action_window_start_ms = 52;                  // 本回合收集指令开始（Unix 毫秒），见 54 上方的三段说明
+  uint32 escalation_step_pct = 53;                     // 「战意渐盛」每层的百分点：增伤与疗盾削减同幅（帮战 15，其余 10；0=本模式不启用）
+  // 一回合三段（docs/planning/battle-round-flow-and-auto-command-v1.md）：上一回合的战斗演到 54，回合结束停到 52，收集指令到 4 为止。
+  // 三个时刻在上一回合结算时一次定死，开关自动、提前交指令都不改它们；指令齐了最早在 52 开打。第 1 回合前没有战斗，54 等于开局时刻。
+  // 分出胜负之后与回放里，4、52、54、55 全为 0。
+  uint64 round_end_start_ms = 54;
+  uint64 server_time_ms = 55;                          // 服务端发出这份状态的时刻（Unix 毫秒）；客户端倒计时以它为基准，不信本机时钟
+  // 收信人本人的自动指令（角色与宝宝各至多一条）。与 self_items 一样只在发给本人的那一份里填：别人看得到就等于知道他下一手出什么。
+  repeated BattleAutoCommand self_auto_commands = 56;
+  // 以弱胜强 V1：本局生效的试炼「束修破境」压面板档位（0=常规，1=85%，2=70%，3=55%；观战/重连/回放全可见）。
+  uint32 trial_restraint_tier = 57;
 }
 
 message BattleStartS2C {
@@ -112,6 +128,7 @@ message TurnResultS2C {
   BattleStateS2C state = 4;               // 结算后权威状态
   repeated uint64 action_order = 5;  // 本回合按速度排定的出手序(actor_id;含被跳过者),演出"行动预告条"用
   repeated BattleTelegraphEntry resolved_telegraphs = 6; // 本回合刚兑现或取消的预告终态（status=3/4/5）
+  uint32 round_end_event_begin = 7;  // events 从这个下标起属于「回合结束」（中毒、流血、增益到期等），之前的都是战斗
 }
 
 // 瑞兽迎春单局结算摘要（与 PlayerBattleResult 同源，供结算面板直接展示，UI 不自算）。
@@ -221,16 +238,20 @@ message StopWatchBattleResponse {
   TipInfoMessage error_message = 1;
 }
 
-// 自动战斗开关(参战者;开启后本人回合视为已就绪,由引擎按默认行动出手)
+// 自动战斗开关(参战者)。开启:把角色与宝宝本场最近一次手动下的普攻 / 技能 / 防御保存成自动指令,之后每回合视为已就绪、照它出手;
+// 没下过指令的由系统选技能。关闭:删除自动指令。已经有自动指令的单位不覆盖,重连后重发「开启」是安全的。
 message SetAutoBattleRequest {
   uint64 battle_id = 1;
   bool enabled = 2;
+  // 上一场留下的自动指令,开启时带上:本场还没下过指令的单位用它。服务端逐条校验,本单位不会的技能整条忽略,目标一律不认。
+  repeated BattleAutoCommand carried_commands = 3;
 }
 
 message SetAutoBattleResponse {
   TipInfoMessage error_message = 1;
-  uint64 action_deadline_ms = 2;      // 成功时回填房间最新指令收集截止（Unix 毫秒；立即结算终局时为 0）
-  uint64 action_window_start_ms = 3;  // 成功时回填房间本回合指令收集起算时刻（Unix 毫秒）
+  uint64 action_deadline_ms = 2;      // 成功时回填当前回合的收集指令截止（Unix 毫秒）；开关自动不会改它
+  uint64 action_window_start_ms = 3;  // 成功时回填当前回合的收集指令开始（Unix 毫秒）；开关自动不会改它
+  repeated BattleAutoCommand auto_commands = 4; // 成功时回填本人此刻的自动指令（关闭后为空），客户端据此马上更新按钮
 }
 
 // PVP 延迟投降 / 投降投票表态(参战者;经直连发到 battle 节点，第 5 回合起开放)。

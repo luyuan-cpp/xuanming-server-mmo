@@ -239,8 +239,12 @@ func (l *JianghuLogic) CreateJianghuDuelInvite(in *matchpb.CreateJianghuDuelInvi
 		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy)}, nil
 	}
 	names := l.resolveDisplayNames(append(append([]uint64(nil), sideA...), sideB...))
-	sideAGuildID, sideAGuildName := l.resolvePureGuild(sideA)
-	sideBGuildID, sideBGuildName := l.resolvePureGuild(sideB)
+	sideAGuildID, sideAGuildName, sideAErr := l.resolvePureGuild(sideA)
+	sideBGuildID, sideBGuildName, sideBErr := l.resolvePureGuild(sideB)
+	if err := errors.Join(sideAErr, sideBErr); err != nil {
+		l.Errorf("[jianghu] Resolve guilds of both sides failed caller=%d target=%d: %v", callerID, targetID, err)
+		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy)}, nil
+	}
 
 	challengerViews := make([]*matchpb.JianghuDuelMemberView, 0, len(sideA))
 	for _, pid := range sideA {
@@ -749,16 +753,23 @@ func (l *JianghuLogic) finalizeMatchFromInvite(
 	battleID, err := launchJianghuBattleFn(l.ctx, l.svcCtx, claimedRec, sideA, sideB, duelCtx)
 	if err != nil {
 		l.Errorf("[jianghu] Failed to launch jianghu duel formation invite=%d: %v", claimedRec.DuelInviteId, err)
-		_ = store.AbortMatchedJianghuDuelInvite(l.ctx, claimedRec.DuelInviteId)
+		if abortErr := store.AbortMatchedJianghuDuelInvite(l.ctx, claimedRec.DuelInviteId); abortErr != nil {
+			l.Errorf("[jianghu] Closing invite=%d failed, it stays matched without a battle: %v", claimedRec.DuelInviteId, abortErr)
+		}
 		claimedRec.State = uint32(matchpb.JianghuDuelInviteState_JIANGHU_DUEL_INVITE_STATE_ABORTED)
 		view := buildJianghuInviteView(claimedRec, nowMs)
 		l.pushStatusToAll(challengers, targets, view, "aborted")
 		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy), Invite: view}, nil
 	}
 	claimedRec.BattleId = battleID
-	_ = store.SetJianghuDuelInviteBattleID(l.ctx, claimedRec.DuelInviteId, battleID)
+	// 局已经开了,下面两笔没写成只记日志:战书上少一个局号,或当天少一次下帖次数。
+	if err := store.SetJianghuDuelInviteBattleID(l.ctx, claimedRec.DuelInviteId, battleID); err != nil {
+		l.Errorf("[jianghu] Recording battle=%d on invite=%d failed: %v", battleID, claimedRec.DuelInviteId, err)
+	}
 	// 成局不计入“每日未成局 20 次”防骚扰上限。
-	_ = store.DecrementDailyUnmatchedOnMatch(l.ctx, claimedRec.ChallengerCaptainId, nowMs)
+	if err := store.DecrementDailyUnmatchedOnMatch(l.ctx, claimedRec.ChallengerCaptainId, nowMs); err != nil {
+		l.Errorf("[jianghu] Giving back the daily invite count of captain=%d failed invite=%d: %v", claimedRec.ChallengerCaptainId, claimedRec.DuelInviteId, err)
+	}
 	view := buildJianghuInviteView(claimedRec, nowMs)
 	l.pushStatusToAll(challengers, targets, view, "matched")
 	return &matchpb.ConfirmJianghuDuelMemberResponse{Invite: view}, nil
@@ -940,9 +951,10 @@ func (l *JianghuLogic) resolveDisplayNames(ids []uint64) map[uint64]string {
 }
 
 // resolvePureGuild 校验一侧全员是否同属同一个帮会；仅当全员同帮时才返回非 0 guild_id。
-func (l *JianghuLogic) resolvePureGuild(members []uint64) (uint64, string) {
+// 查不出来返回错误:帮会冻结在战书里,帮派恩怨只按它记,当成「不是同帮小队」的话这一局永远算不到两帮头上。
+func (l *JianghuLogic) resolvePureGuild(members []uint64) (uint64, string, error) {
 	if l.svcCtx == nil || l.svcCtx.GuildClient == nil || len(members) == 0 {
-		return 0, ""
+		return 0, "", nil
 	}
 	var commonID uint64
 	var commonName string
@@ -950,18 +962,16 @@ func (l *JianghuLogic) resolvePureGuild(members []uint64) (uint64, string) {
 		qCtx, cancel := context.WithTimeout(l.ctx, time.Second)
 		resp, err := l.svcCtx.GuildClient.GetPlayerGuild(qCtx, &guildpb.GetPlayerGuildRequest{PlayerId: pid})
 		cancel()
-		if err != nil || resp.GetErrorMessage().GetId() != 0 || resp.GetGuild() == nil || resp.GetGuild().GetGuildId() == 0 {
-			return 0, ""
+		if err != nil {
+			return 0, "", fmt.Errorf("read guild of player %d: %w", pid, err)
 		}
-		gid := resp.GetGuild().GetGuildId()
-		if commonID == 0 {
-			commonID = gid
-			commonName = resp.GetGuild().GetName()
-		} else if commonID != gid {
-			return 0, ""
+		gid := resp.GetGuild().GetGuildId() // 没入帮时回的是提示码,没有帮会
+		if gid == 0 || (commonID != 0 && commonID != gid) {
+			return 0, "", nil
 		}
+		commonID, commonName = gid, resp.GetGuild().GetName()
 	}
-	return commonID, commonName
+	return commonID, commonName, nil
 }
 
 // callerOwnerRevision 取调用者本次会话的归属修订号,恩怨录的读与勾销按它选桶。
@@ -1062,7 +1072,8 @@ func mapJianghuStoreError(err error) *base.TipInfoMessage {
 		return tipErr(constants.ErrJianghuSameTargetCooldown)
 	case errors.Is(err, authority.ErrJianghuDailyInviteLimitReached):
 		return tipErr(constants.ErrJianghuDailyInviteLimitReached)
-	case errors.Is(err, authority.ErrJianghuInvitePending), errors.Is(err, authority.ErrJianghuInviteNotFound):
+	case errors.Is(err, authority.ErrJianghuInvitePending), errors.Is(err, authority.ErrJianghuInviteNotFound),
+		errors.Is(err, authority.ErrOriginalPlayer): // 有一方队长已注销、冻结或换主:正常的拒绝,不能落到标了故障的「服务繁忙」
 		return tipErr(constants.ErrJianghuInvitePendingOrExpired)
 	default:
 		return tipErr(constants.ErrJianghuServiceBusy)
@@ -1228,6 +1239,9 @@ func applyJianghuDuelResult(svcCtx *svc.ServiceContext, event *kafkapb.BattleRes
 	}
 	if !applied {
 		return ratingOutcomeDuplicate, nil
+	}
+	if summary == (authority.JianghuBattleGrudgeSummary{}) {
+		return ratingOutcomeApplied, nil // 有一方在入账之前就注销了:不播报,免得把他的名字又发到世界频道
 	}
 
 	// 战果系统模板播报 + 宿敌连胜/终结高光播报。

@@ -1446,7 +1446,7 @@ bool TurnBattleEngine::SubmitActorAction(uint64_t ownerPlayerId, uint64_t actorI
     if (!initialized || outcome != BATTLE_OUTCOME_ONGOING || ValidateActorAction(ownerPlayerId, actorId, action) != kSuccess) return false;
     pendingActions[actorId] = action;
     if (const auto* actor = FindActor(actorId); actor != nullptr) {
-        RecordManualActionForActor(*actor);
+        RecordManualActionForActor(*actor, action);
     }
     return AllPlayersReady();
 }

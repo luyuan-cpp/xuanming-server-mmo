@@ -7,8 +7,6 @@ import (
 	"os"
 	"strings"
 
-	"github.com/zeromicro/go-zero/zrpc"
-
 	"payment/internal/channel"
 	"payment/internal/config"
 	"payment/internal/core"
@@ -16,6 +14,7 @@ import (
 	paymentpb "proto/payment"
 	"shared/accountdirectory"
 	"shared/dsclient"
+	"shared/grpcclient"
 )
 
 // buildChannels 按配置装配开启的渠道。密钥只从配置点名的环境变量读;缺了、太短、带首尾空白都拒启,报错只点变量名。
@@ -237,7 +236,7 @@ func realNameClient(c config.Config) (core.RealNames, func(), error) {
 	if c.Payment.Compliance.MinorSpendingGate != config.MinorSpendingGateRealName {
 		return nil, func() {}, nil
 	}
-	client, err := zrpc.NewClient(dsclient.Conf(c.DataServiceRpc))
+	client, err := grpcclient.NewClient(dsclient.Conf(c.DataServiceRpc))
 	if err != nil {
 		return nil, nil, fmt.Errorf("connect data_service: %w", err)
 	}

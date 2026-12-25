@@ -28,6 +28,7 @@ import (
 	"shared/drainproof"
 	"shared/dsclient"
 	"shared/etcdwatch"
+	"shared/grpcclient"
 	"shared/idsegment"
 	"shared/kafkacmd"
 	"shared/kafkautil"
@@ -240,7 +241,7 @@ func NewServiceContextWithAdmission(c config.Config, writer authoritysql.WriterC
 func newDirectoryDataService(c config.Config) (dspb.DataServiceClient, *grpc.ClientConn) {
 	rpcConf := zrpc.RpcClientConf{Etcd: c.Etcd, Timeout: 1500, NonBlock: true}
 	rpcConf.Etcd.Key = "dataservice.rpc"
-	conn := zrpc.MustNewClient(dsclient.Conf(rpcConf)).Conn()
+	conn := grpcclient.MustNewClient(dsclient.Conf(rpcConf)).Conn()
 	return dspb.NewDataServiceClient(conn), conn
 }
 

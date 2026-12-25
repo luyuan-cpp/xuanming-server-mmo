@@ -7,11 +7,10 @@ import (
 	"net"
 	"os"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/zeromicro/go-zero/core/logx"
-	"github.com/zeromicro/go-zero/core/netx"
-	"github.com/zeromicro/go-zero/zrpc"
 	clientv3 "go.etcd.io/etcd/client/v3"
 	"google.golang.org/protobuf/encoding/protojson"
 
@@ -25,6 +24,7 @@ import (
 	"shared/dsclient"
 	"shared/etcdwatch"
 	"shared/generated/persistschema"
+	"shared/grpcclient"
 	"shared/noderegistry"
 )
 
@@ -73,7 +73,7 @@ func newStorageResolver(c *config.Config) (playerstore.StorageResolver, error) {
 	if c.DataServiceRpc.Etcd.Key == "" && len(c.DataServiceRpc.Endpoints) == 0 && c.DataServiceRpc.Target == "" {
 		return nil, fmt.Errorf("DataServiceRpc needs one of Etcd.Key, Endpoints or Target: go/db reads player placements through data_service")
 	}
-	client, err := zrpc.NewClient(dsclient.Conf(c.DataServiceRpc))
+	client, err := grpcclient.NewClient(dsclient.Conf(c.DataServiceRpc))
 	if err != nil {
 		return nil, fmt.Errorf("connect data_service: %w", err)
 	}
@@ -86,9 +86,11 @@ func newStorageResolver(c *config.Config) (playerstore.StorageResolver, error) {
 
 // registerPlayerStoreNode 写 C++ 约定的 etcd 注册:scene 靠它发现本 zone 的 go/db。
 // 等端口真正 accept 之后才写 key,C++ 一看到 NodeInfo 就会拨。
+// serviceKey 是 yaml 里的服务名(Etcd.Key),它下面的地址随 NodeInfo 一起登记。
 // 失败返回错误,调用方拒绝继续:scene 发现不到就存不了盘。
 // onRegistered 可为 nil;注册成功后收到本进程的 node_uuid(进程内不变),生产接热关停的 AddInstance。
-func registerPlayerStoreNode(c *config.Config, onRegistered func(nodeUUID string)) (func(), error) {
+// 返回的函数注销本节点,并等到调用方都看到了才返回;可以重复调用。
+func registerPlayerStoreNode(c *config.Config, serviceKey string, onRegistered func(nodeUUID string)) (func(), error) {
 	if len(c.Etcd.Hosts) == 0 {
 		return nil, fmt.Errorf("Etcd.Hosts is empty; scene discovers go/db through etcd")
 	}
@@ -111,19 +113,16 @@ func registerPlayerStoreNode(c *config.Config, onRegistered func(nodeUUID string
 		_ = cli.Close()
 		return nil, fmt.Errorf("parse ListenOn port %q: %w", portText, err)
 	}
-	dialHost := host
-	if isUnspecifiedHost(host) {
-		dialHost = "127.0.0.1"
-	}
 	regCtx, cancel := context.WithTimeout(context.Background(), playerStoreRegisterTimeout)
 	defer cancel()
-	registration, err := noderegistry.RegisterAfterListening(regCtx, cli, net.JoinHostPort(dialHost, portText), playerStoreListenProbeLimit,
+	registration, err := noderegistry.RegisterAfterListening(regCtx, cli, c.ListenOn, playerStoreListenProbeLimit,
 		noderegistry.Spec{
 			Prefix:          base.ENodeType_name[int32(playerStoreNodeType)] + ".rpc",
 			NodeType:        uint32(playerStoreNodeType),
 			ZoneId:          c.ZoneId,
 			LeaseTTL:        playerStoreLeaseTTL,
-			BuildValue:      playerStoreNodeInfo(c.ZoneId, advertisedHost(host), uint32(port), uint64(time.Now().Unix())),
+			BuildValue:      playerStoreNodeInfo(c.ZoneId, noderegistry.AdvertisedHost(host), uint32(port), uint64(time.Now().Unix())),
+			ServiceKey:      serviceKey,
 			OnReclaimFailed: noderegistry.ReallocateNewID,
 			OnNodeIDChanged: func(oldID, newID uint32) {
 				logx.Errorf("[player_store] could not reclaim node_id=%d after etcd lease loss; continuing with node_id=%d", oldID, newID)
@@ -138,10 +137,10 @@ func registerPlayerStoreNode(c *config.Config, onRegistered func(nodeUUID string
 	if onRegistered != nil {
 		onRegistered(registration.NodeUUID)
 	}
-	return func() {
-		registration.Close()
+	return sync.OnceFunc(func() {
+		registration.CloseAndSettle()
 		_ = cli.Close()
-	}, nil
+	}), nil
 }
 
 // playerStoreNodeTypeName 是本进程注册用的 eNodeType 枚举名(发现前缀、热关停的 type/ 范围都用它)。
@@ -164,27 +163,4 @@ func playerStoreNodeInfo(zoneID uint32, host string, port uint32, launchTime uin
 		}
 		return protojson.Marshal(info)
 	}
-}
-
-// isUnspecifiedHost:""、0.0.0.0、:: 这类「监听所有网卡」的 host,不能原样写进 NodeInfo。
-func isUnspecifiedHost(host string) bool {
-	if host == "" {
-		return true
-	}
-	ip := net.ParseIP(host)
-	return ip != nil && ip.IsUnspecified()
-}
-
-// advertisedHost 决定写进 NodeInfo 的 IP:POD_IP 优先,其次 ListenOn 的具体 host,最后本机内网地址。
-func advertisedHost(listenHost string) string {
-	if podIP := os.Getenv("POD_IP"); podIP != "" {
-		return podIP
-	}
-	if !isUnspecifiedHost(listenHost) {
-		return listenHost
-	}
-	if ip := netx.InternalIp(); ip != "" {
-		return ip
-	}
-	return "127.0.0.1"
 }

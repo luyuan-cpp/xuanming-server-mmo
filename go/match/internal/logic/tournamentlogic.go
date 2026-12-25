@@ -141,14 +141,10 @@ func tournamentLevelTip(ctx context.Context, client dspb.DataServiceClient, minL
 	return 0
 }
 
-func (l *TournamentLogic) lookupPlayerZone(pid uint64) uint32 {
-	if l.svcCtx == nil {
-		return 0
-	}
-	if loc, err := playercontract.LoadLocation(l.ctx, l.svcCtx, pid); err == nil && loc != nil {
-		return loc.GetZoneId()
-	}
-	return 0
+// lookupPlayerZone 取玩家此刻所在的区,入队时记进成员行、之后不再改;没有位置记录是 0,读不到回错误。
+func (l *TournamentLogic) lookupPlayerZone(pid uint64) (uint32, error) {
+	loc, err := playercontract.LoadLocation(l.ctx, l.svcCtx, pid)
+	return loc.GetZoneId(), err
 }
 
 func (l *TournamentLogic) GetTournamentOverview(in *matchpb.GetTournamentOverviewRequest) (*matchpb.GetTournamentOverviewResponse, error) {
@@ -192,8 +188,12 @@ func (l *TournamentLogic) CreateTournamentSquad(in *matchpb.CreateTournamentSqua
 		l.Errorf("[tournament] CreateTournamentSquad id generate failed player=%d: %v", playerID, err)
 		return &matchpb.CreateTournamentSquadResponse{ErrorMessage: tournamentTip(constants.ErrInternal)}, nil
 	}
+	zoneID, err := l.lookupPlayerZone(playerID)
+	if err != nil {
+		l.Errorf("[tournament] CreateTournamentSquad zone lookup failed player=%d: %v", playerID, err)
+		return &matchpb.CreateTournamentSquadResponse{ErrorMessage: tournamentTip(constants.ErrInternal)}, nil
+	}
 	playerName := challengePublicName(l.ctx, l.svcCtx, playerID)
-	zoneID := l.lookupPlayerZone(playerID)
 	squad, err := l.svcCtx.Authority.CreateTournamentSquad(l.ctx, playerID, playerName, zoneID, in.GetSquadName(), in.GetEmblemId(), squadID)
 	if err != nil {
 		code := tournamentErrorTip(err)
@@ -227,14 +227,19 @@ func (l *TournamentLogic) RespondTournamentInvite(in *matchpb.RespondTournamentI
 	if playerID == 0 || l.svcCtx == nil || l.svcCtx.Authority == nil {
 		return &matchpb.RespondTournamentInviteResponse{ErrorMessage: tournamentTip(constants.ErrInternal)}, nil
 	}
-	// 拒绝邀请不入队,不看等级。
+	// 拒绝邀请不入队,不看等级,也不用查在哪个区。
+	var zoneID uint32
 	if in.GetAccept() {
 		if tip := tournamentLevelTip(l.ctx, l.svcCtx.DataServiceClient, l.svcCtx.Authority.TournamentCatalog().Rule().GetMinLevel(), playerID); tip != 0 {
 			return &matchpb.RespondTournamentInviteResponse{ErrorMessage: tournamentTip(tip)}, nil
 		}
+		var err error
+		if zoneID, err = l.lookupPlayerZone(playerID); err != nil {
+			l.Errorf("[tournament] RespondTournamentInvite zone lookup failed player=%d squad=%d: %v", playerID, in.GetSquadId(), err)
+			return &matchpb.RespondTournamentInviteResponse{ErrorMessage: tournamentTip(constants.ErrInternal)}, nil
+		}
 	}
 	playerName := challengePublicName(l.ctx, l.svcCtx, playerID)
-	zoneID := l.lookupPlayerZone(playerID)
 	squad, err := l.svcCtx.Authority.RespondTournamentInvite(l.ctx, playerID, playerName, zoneID, in.GetSquadId(), in.GetAccept())
 	if err != nil {
 		code := tournamentErrorTip(err)

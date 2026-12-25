@@ -70,7 +70,7 @@
   - `PeriodWeekly = 2` → `WeekKey`（6 位 `YYYYWW >= 100000`）；
   - `PeriodLifetime = 3` → **`LifetimePeriodKey = 1`**（固定常量 `1`，严格小于 `weekKeyFloor = 100000` 与 `dayKeyFloor = 19700101`，绝不被 `counterCleanupCutoffs` 误清理；`ShopUsage` 查询改为 `period_key IN (dayKey, weekKey, 1)`，完美复用既有幂等占额与拒绝退回事务）。
 - **帮会四表目标数值**：
-  - `GuildDonate.xlsx`：仅保留 `id=1 随缘银两添香`（`currency_type=0, cost=10000, contrib=20, funds=2000, daily_limit=3` 对应**每周 3 次**），移除 `id=2`、`id=3`。服务端 `DonateToGuild` / `GetGuildDonateOptions` 统一改用 `WeekKey` 与 `NextWeeklyReset`。
+  - `GuildDonate.xlsx`：仅保留 `id=1 随缘银两添香`（`currency_type=0, cost=10000, contrib=20, funds=2000, daily_limit=3` 对应**每周 3 次**；〔2026-12-25 修订：列名已改为 `weekly_limit`，字段号不变〕），移除 `id=2`、`id=3`。服务端 `DonateToGuild` / `GetGuildDonateOptions` 统一改用 `WeekKey` 与 `NextWeeklyReset`。
   - `GuildActivity.xlsx`：`1/2/3` 全部设 `enabled=false`。
   - `GuildLevel.xlsx`：升级资金 `5000 / 12000 / 25000 / 45000 / 75000 / 115000 / 170000 / 240000 / 320000 / 0`。
   - `GuildShop.xlsx`：全部 5 项日限归零为不限购；`202/204/304/305/306` 改 `limit_period=3`（终身限购 `1/1/2/1/1`）；`104/105/205/206` 保持温和周限 `3/5/6/1`。

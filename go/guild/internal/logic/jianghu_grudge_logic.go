@@ -64,6 +64,32 @@ func (l *GuildLogic) GetGuildJianghuGrudgeWall(ctx context.Context, _ *pb.GetGui
 	return &pb.GetGuildJianghuGrudgeWallResponse{
 		GuildId:       guildID,
 		Rivals:        rivals,
-		RecentRecords: records,
+		RecentRecords: l.jianghuGrudgeRecordViews(ctx, records),
 	}, nil
+}
+
+// jianghuGrudgeRecordViews 把战绩行转成客户端看的样子,整面墙的队长名合成一次批量查询。
+// 名字不落库:队长注销之后名字注册表里没有他,这里自然取到空串(客户端显示「无名道友」),改名也立刻跟着变。
+func (l *GuildLogic) jianghuGrudgeRecordViews(ctx context.Context, records []*pb.GuildJianghuGrudgeRecord) []*pb.GuildJianghuGrudgeRecordView {
+	captains := make([]uint64, 0, len(records)*2)
+	for _, rec := range records {
+		captains = append(captains, rec.GetOurCaptainId(), rec.GetRivalCaptainId())
+	}
+	names := l.resolveNames(ctx, captains)
+	views := make([]*pb.GuildJianghuGrudgeRecordView, 0, len(records))
+	for _, rec := range records {
+		views = append(views, &pb.GuildJianghuGrudgeRecordView{
+			BattleId:         rec.GetBattleId(),
+			RivalGuildId:     rec.GetRivalGuildId(),
+			RivalGuildName:   rec.GetRivalGuildName(),
+			OutcomeForGuild:  rec.GetOutcomeForGuild(),
+			WritTier:         rec.GetWritTier(),
+			TeamSize:         rec.GetTeamSize(),
+			TotalRounds:      rec.GetTotalRounds(),
+			OurCaptainName:   names[rec.GetOurCaptainId()],
+			RivalCaptainName: names[rec.GetRivalCaptainId()],
+			FinishedMs:       rec.GetFinishedMs(),
+		})
+	}
+	return views
 }

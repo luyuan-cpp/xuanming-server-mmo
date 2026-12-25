@@ -80,7 +80,8 @@ func rankSourceShard(battle uint64) uint32 { return uint32(battle % rankSourceSh
 
 // ApplyRating 把整局评级、重复结果摘要、本模式本片连续投榜游标及 outbox 放在同一 SQL 提交点。
 // mode 是这局的计分模式(结果里的 match_mode):评分行、来源片、outbox 都按它分开,不同模式的对局互不锁对方的行。
-// 锁序：本局applied行→本模式本片来源行→(player_id升序, mode)评分行。结果未知重放同battle/digest，不会再加一局。
+// 锁序：参战者护栏副本行(player_id升序)→本局applied行→本模式本片来源行→(player_id升序, mode)评分行。结果未知重放同battle/digest，不会再加一局。
+// 结果迟到、已经注销的参战者不建评分行、不进投榜批次,对手照常加减分(lockRoleFences)。
 // 重复判定在停写检查之前:已入账的局停写之后迟到重放,照样回「重复」,不会卡住结果消费。
 // 本模式的投榜来源停写(StopRankSource,封榜中)之后的新局:评分照记、入账标记照写,只是这局不进榜——不写 outbox、
 // 不推进来源游标,StopRankSource 返回的封榜批次总数不变;回 applied=true,另计 match_rating_unpublished_total。
@@ -108,6 +109,12 @@ func (s *Store) ApplyRating(ctx context.Context, battle uint64, payload proto.Me
 		return false, e
 	}
 	defer tx.Rollback()
+	members := append(append([]uint64{}, teamA...), teamB...)
+	sort.Slice(members, func(i, j int) bool { return members[i] < members[j] })
+	removed, e := lockRoleFences(ctx, tx, members)
+	if e != nil {
+		return false, e
+	}
 	stamp, e := now(ctx, tx)
 	if e != nil {
 		return false, e
@@ -136,14 +143,16 @@ func (s *Store) ApplyRating(ctx context.Context, battle uint64, payload proto.Me
 	if e = tx.QueryRowContext(ctx, "SELECT produced_cursor,stopped FROM match_rank_source WHERE source_epoch=1 AND mode=? AND shard=? FOR UPDATE", mode, shard).Scan(&cursor, &stopped); e != nil {
 		return false, e
 	}
-	members := append(append([]uint64{}, teamA...), teamB...)
-	sort.Slice(members, func(i, j int) bool { return members[i] < members[j] })
 	ratings := map[uint64]int64{}
 	games := map[uint64]uint64{}
 	changedAt := map[uint64]uint64{}
 	for i, pid := range members {
 		if pid == 0 || i > 0 && members[i-1] == pid {
 			return false, errors.New("rating roster has empty or duplicate members")
+		}
+		if removed[pid] {
+			ratings[pid] = ratingrule.DefaultCenti // 他的评分行已随角色删掉,给对手算分按默认分
+			continue
 		}
 		if _, e = tx.ExecContext(ctx, "INSERT INTO match_rating(player_id,mode,rating_centi,games,updated_ms,score_changed_ms) VALUES(?,?,?,0,?,?) ON DUPLICATE KEY UPDATE player_id=player_id", pid, mode, ratingrule.DefaultCenti, stamp, stamp); e != nil {
 			return false, e
@@ -171,6 +180,9 @@ func (s *Store) ApplyRating(ctx context.Context, battle uint64, payload proto.Me
 	}
 	batch := &rankpb.SubmitRankScoresRequest{Generation: 1, SourceEpoch: 1, SourceShard: shard, SourceCursor: cursor + 1, RequestId: battle, Mode: rankpb.RankSubmitMode_RANK_SUBMIT_SET}
 	for _, pid := range members {
+		if removed[pid] {
+			continue
+		}
 		change := -delta
 		if sides[pid] {
 			change = delta
@@ -185,7 +197,7 @@ func (s *Store) ApplyRating(ctx context.Context, battle uint64, payload proto.Me
 		}
 		batch.Entries = append(batch.Entries, &rankpb.RankScoreInput{EntityId: pid, Score: next, AchievedMs: achieved, ScoreVersion: games[pid] + 1})
 	}
-	if !stopped {
+	if !stopped && len(batch.Entries) > 0 {
 		// 本模式本片的下一个投榜批次与评分同事务写进 outbox,来源游标连续推进。
 		var body []byte
 		if body, e = (proto.MarshalOptions{Deterministic: true}).Marshal(batch); e != nil {

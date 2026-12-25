@@ -159,6 +159,22 @@
    "match_mode": 99,
    "outcome_tier": 1,
    "silver_gain": 600
+  },
+  {
+   "difficulty": 0,
+   "exp_gain": 1300,
+   "id": 21,
+   "match_mode": 13,
+   "outcome_tier": 1,
+   "silver_gain": 1000
+  },
+  {
+   "difficulty": 0,
+   "exp_gain": 800,
+   "id": 22,
+   "match_mode": 13,
+   "outcome_tier": 2,
+   "silver_gain": 500
   }
  ]
 }

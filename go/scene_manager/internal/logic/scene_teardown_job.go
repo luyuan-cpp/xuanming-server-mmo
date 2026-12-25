@@ -11,6 +11,7 @@ import (
 
 	"scene_manager/internal/metrics"
 	"scene_manager/internal/svc"
+	"shared/gaugefresh"
 	"shared/safego"
 
 	"github.com/zeromicro/go-zero/core/logx"
@@ -61,6 +62,11 @@ const (
 	sceneTeardownSweepBatch = 100
 	// sceneTeardownJobTimeout 是扫描接手一个任务的预算:级联、DestroyScene、删 Agones 名额条目都在里面。
 	sceneTeardownJobTimeout = 10 * time.Second
+	// sceneTeardownOldestReading 是「最老一条拆除任务多久了」的新鲜度(docs/design/alert-reading-freshness.md):扫描循环停住或读不到
+	// Redis 时那个数停在旧值上,SceneManagerSceneTeardownStuck 不会响,由 GaugeReadingStale 报。
+	sceneTeardownOldestReading gaugefresh.Reading = "scene_manager.scene_teardown_oldest_pending"
+	// sceneTeardownOldestMaxAge:每拍开头读一次;一拍最多接手 100 条、每条 10 秒封顶,最慢约 17 分钟回到开头。
+	sceneTeardownOldestMaxAge = 20 * time.Minute
 )
 
 // sceneTeardownJobKey 是拆除任务 scene:{ctl:<z>}:<id>:teardown,与待办、场景的其余键同一个 zone 的 tag。
@@ -239,6 +245,7 @@ func loadSceneTeardownJob(svcCtx *svc.ServiceContext, zoneID uint32, sceneID uin
 func StartSceneTeardownSweeper(ctx context.Context, svcCtx *svc.ServiceContext) {
 	logx.Infof("[SceneTeardown] sweeper started: interval=%v lease=%v batch=%d",
 		sceneTeardownSweepInterval, sceneTeardownJobLease, sceneTeardownSweepBatch)
+	sceneTeardownOldestReading.Expect(sceneTeardownOldestMaxAge)
 	safego.Loop(ctx, SafePointSceneTeardownSweep, sceneTeardownSweepInterval, func(ctx context.Context) {
 		for _, zoneID := range orchestratedZones(svcCtx) {
 			if !isLeader() {
@@ -307,4 +314,5 @@ func observeOldestSceneTeardown(svcCtx *svc.ServiceContext, zoneID uint32, now t
 		age = max(now.Unix()-oldest[0].Score, 0)
 	}
 	metrics.SetSceneTeardownOldestPendingSeconds(zoneID, age)
+	sceneTeardownOldestReading.Refreshed()
 }

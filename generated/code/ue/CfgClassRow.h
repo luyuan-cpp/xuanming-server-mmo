@@ -55,9 +55,11 @@ struct FCfgClassRow : public FTableRowBase
 {
 	GENERATED_BODY()
 
+	/** 登录服建角只认这张表里有的职业(createplayerlogic.go),所以没做完的职业不要加行:加了就能被改过的客户端选中。 */
 	UPROPERTY(BlueprintReadOnly, Category = "Config|Class")
 	int32 id = 0;
 
+	/** 初始技能,只能填本职业的技能(Skill.class_id 等于本行 id),verify_turn_balance.py 核对。 */
 	UPROPERTY(BlueprintReadOnly, Category = "Config|Class")
 	TArray<int32> skill;
 

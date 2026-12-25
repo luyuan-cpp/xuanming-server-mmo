@@ -8,6 +8,7 @@ import (
 	"github.com/zeromicro/go-zero/zrpc"
 
 	smpb "proto/scene_manager"
+	"shared/grpcclient"
 )
 
 // 托管归位(docs/design/player-connection-lost-hold.md §4.5)要把 EnterScene 发给角色所在 zone 的 scene_manager。租约监视
@@ -53,7 +54,7 @@ func newZoneSceneManagers(conf zrpc.RpcClientConf, ownZone uint32) *zoneSceneMan
 // (go-zero 缺省阻塞拨号,拨不上直接返回错误)。连不上的请求由调用方当作这一次没发成,下一次续租再来。
 func dialSceneManager(conf zrpc.RpcClientConf) (smpb.SceneManagerClient, error) {
 	conf.NonBlock = true
-	cli, err := zrpc.NewClient(conf)
+	cli, err := grpcclient.NewClient(conf)
 	if err != nil {
 		return nil, err
 	}

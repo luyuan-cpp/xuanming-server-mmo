@@ -503,9 +503,10 @@ ItemComp* RefetchInitializedInstance(Bag& bag, Guid itemId) {
 // 落到容器层的不足分支(docs/design/mixed-version-persist-field-protection.md §4.4)。
 // 静默、只读:给「背包满」这类玩家随手能触发的常规拒绝做预检用,不让它走到容器层会打 ERROR + 调用栈的不足分支
 // (CheckSpaceFor 失败时同样走 PrintStackAndReturnError,不能拿来代替)。
-bool HasStackWithRoom(const Bag& bag, uint32_t configId, uint32_t maxStackSize) {
-	ItemComp incoming;  // 入包的那 1 颗:新发放的普通物品,只有 config
+bool HasStackWithRoom(const Bag& bag, uint32_t configId, uint32_t maxStackSize, bool bound) {
+	ItemComp incoming;  // 入包的那 1 颗:新发放的普通物品,只有 config 与绑定态
 	incoming.set_config_id(configId);
+	incoming.set_bound(bound);
 	bool found = false;
 	bag.ForEachItem([&found, &incoming, maxStackSize](Guid, const ItemComp& item) {
 		if (ItemStore::CanStack(item, incoming) && item.size() < maxStackSize) {
@@ -1493,8 +1494,8 @@ uint32_t PlayerEquipSystem::Enhance(entt::entity player, Guid itemId, uint32_t e
 	instance->mutable_equip()->set_enhance_level(newLevel);
 	instance->mutable_equip()->set_enhance_pity_count(roll.nextPityCount);
 	// 严格按实际扣除是否触及绑定堆传染（无论本手成败，只要耗了绑定石/绑定淬灵符进入保底/尝试就转绑定，绝不洗白也不误绑）。
-	if (!equipCurrentlyBound && consumedBound) {
-		instance->set_bound(true);
+	if (consumedBound) {
+		BindExistingItem(*instance);
 	}
 	// 14. 穿着的那件等级变了 → 加成变了(失败且不掉级时等级没变,不必重算)
 	if (worn && newLevel != currentLevel) {
@@ -1605,6 +1606,11 @@ uint32_t PlayerEquipSystem::InlayGem(entt::entity player, Guid itemId, uint32_t 
 	case BagService::RemovalVerdict::kCount:
 		return kEquipGemNotOwned;
 	}
+	//    可交易装备只嵌可交易宝石:嵌进绑定的,装备一卖,绑定宝石也跟着卖了。绑定装备两种都行,第 8 步记下扣的是哪一种。
+	const bool tradableOnly = !located.item->get().bound();
+	if (tradableOnly && BagService::RemovableTradableCount(player, inventory, gemConfigId) < 1) {
+		return kEquipGemNotOwned;
+	}
 	Bag& holder = located.bag->get();
 	const bool worn = located.worn;
 
@@ -1613,8 +1619,9 @@ uint32_t PlayerEquipSystem::InlayGem(entt::entity player, Guid itemId, uint32_t 
 	const std::string extra = "{\"socket\":" + std::to_string(socket) + "}";
 	ItemCountMap gemToConsume;
 	gemToConsume[gemConfigId] = 1;
-	if (const auto err =
-			BagService::RemoveItemsExact(player, inventory, gemToConsume, TX_EQUIP_INLAY, itemId, extra);
+	bool gemWasBound = false;
+	if (const auto err = BagService::RemoveItemsExact(player, inventory, gemToConsume, TX_EQUIP_INLAY, itemId, extra,
+													  tradableOnly, &gemWasBound);
 		err != kSuccess) {
 		LOG_ERROR << "[PlayerEquip] Inlay failed (gem deduction), nothing changed: player_id=" << tlsEcs.GetPlayerId(player) << " guid=" << itemId
 				  << " config=" << configId << " socket=" << socket << " gem_config=" << gemConfigId
@@ -1632,6 +1639,7 @@ uint32_t PlayerEquipSystem::InlayGem(entt::entity player, Guid itemId, uint32_t 
 	EquipGem* placed = instance->mutable_equip()->add_gems();
 	placed->set_socket(socket);
 	placed->set_gem_config_id(gemConfigId);
+	placed->set_bound(gemWasBound);
 	// 10.
 	if (worn) {
 		OnEquipmentChanged(player);
@@ -1670,6 +1678,7 @@ uint32_t PlayerEquipSystem::RemoveGem(entt::entity player, Guid itemId, uint32_t
 		return kEquipGemSocketEmpty;
 	}
 	const uint32_t gemConfigId = record->gem_config_id();
+	const bool gemBound = record->bound();  // 嵌进去时是哪种就退哪种
 	// 宝石的 Item 行必须还在、且不是装备,才退得回去。两种不满足都 fail-closed:宝石留在装备上,等表修好。
 	//   * 行被删:发放必然失败。在这里就拒,不留给第 5 步 —— 否则背包满的玩家会先收到「背包已满」,
 	//     腾出格子之后才发现根本退不了。
@@ -1684,7 +1693,8 @@ uint32_t PlayerEquipSystem::RemoveGem(entt::entity player, Guid itemId, uint32_t
 	}
 	// 4. 静默预检:没空格、也没有哪一堆同种宝石还塞得下 → 一定放不下。「背包满」是玩家随手能触发的常规拒绝,
 	//    不让它走到容器层会打 ERROR + 调用栈的预检。
-	if (inventory.IsSpaceInsufficient(1) && !HasStackWithRoom(inventory, gemConfigId, gemItemRow->max_stack_size())) {
+	if (inventory.IsSpaceInsufficient(1) &&
+		!HasStackWithRoom(inventory, gemConfigId, gemItemRow->max_stack_size(), gemBound)) {
 		return kEquipGemBagFull;
 	}
 	// 取的这颗此刻是否计入加成(宝石行 / 孔位定义 / 属性行已不在表里,或记录排在遍历上限之外,就是不计入)。
@@ -1699,9 +1709,11 @@ uint32_t PlayerEquipSystem::RemoveGem(entt::entity player, Guid itemId, uint32_t
 	// 5. 退 1 颗宝石。走正式发放入口:过发放封禁闸、写获得流水、计入异常获得统计。
 	//    这是一次 Insert:located.item / record 从这里起失效,下面只用已经抄出来的值。
 	const std::string extra = "{\"socket\":" + std::to_string(socket) + "}";
-	ItemCountMap refund;
-	refund[gemConfigId] = 1;
-	const auto addErr = BagService::AddItems(player, inventory, refund, TX_EQUIP_GEM_REMOVE, itemId, extra);
+	InitItemParam refund;  // 1 颗、不预设 guid
+	refund.itemPBComp.set_config_id(gemConfigId);
+	refund.itemPBComp.set_bound(gemBound);
+	const auto addErr = BagService::AddItems(player, inventory, std::vector<InitItemParam>{std::move(refund)},
+											 TX_EQUIP_GEM_REMOVE, itemId, extra);
 	if (addErr == kBagInsufficientBagSpace || addErr == kBagAddItemBagFull) {
 		return kEquipGemBagFull;  // 同种宝石的堆都满了、又没有空格
 	}
@@ -1787,6 +1799,7 @@ void PlayerEquipSystem::FillItemDisplay(const ItemComp& item, ::BagItemInfo& inf
 	info.set_icon_key(row->icon_key());
 	if (item.bound()) {
 		info.set_bound(true);
+		info.set_bound_from_tradable(item.equip().bound_from_tradable());
 	}
 	if (row->equip_kind() == 0) {
 		// 宝石物品:下发类型与它提供的属性(客户端靠它决定「这颗能嵌进哪些孔」)。

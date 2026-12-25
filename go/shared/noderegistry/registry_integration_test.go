@@ -373,6 +373,44 @@ func TestClose_LeavesKeysOfTheInstanceThatTookOverTheID(t *testing.T) {
 	assertHeldBy(t, cli, prefix, aID, b.NodeUUID, bLease)
 }
 
+// 服务地址跟着 NodeInfo 走:失租后一起重新写上,Close 一起删掉。身份由调用方给时用调用方的。
+func TestServiceAddressFollowsTheRegistration(t *testing.T) {
+	cli := newTestClient(t)
+	prefix := uniquePrefix()
+	cleanupPrefix(t, cli, prefix)
+
+	spec := itSpec(prefix)
+	spec.ServiceKey = "address-of-" + prefix
+	spec.NodeUUID = "chosen-by-the-caller"
+	r := register(t, cli, spec)
+	if r.NodeUUID != spec.NodeUUID {
+		t.Fatalf("NodeUUID = %q, want the caller's %q", r.NodeUUID, spec.NodeUUID)
+	}
+	addressLease := func() clientv3.LeaseID {
+		kvs := getKV(t, cli, spec.ServiceKey+"/"+spec.NodeUUID).Kvs
+		if len(kvs) != 1 || string(kvs[0].Value) != "127.0.0.1:50700" {
+			return 0
+		}
+		return clientv3.LeaseID(kvs[0].Lease)
+	}
+	oldLease, _, _, _, _ := r.snapshot()
+	if addressLease() != oldLease {
+		t.Fatalf("the address must be on the registration lease %x, got %x", int64(oldLease), int64(addressLease()))
+	}
+
+	r.KeepAlive()
+	revoke(t, cli, oldLease)
+	waitFor(t, 15*time.Second, "the address to come back on the new lease", func() bool {
+		lease, _, _, _, _ := r.snapshot()
+		return lease != oldLease && addressLease() == lease
+	})
+
+	r.Close()
+	if len(getKV(t, cli, spec.ServiceKey+"/"+spec.NodeUUID).Kvs) != 0 {
+		t.Fatal("Close must delete the address")
+	}
+}
+
 // Close 返回前必须等 keepalive goroutine 退出:否则它若正处在重注册提交点,commit() 里的 Revoke
 // 会被调用方紧接着关闭的 etcd client 打断,新租约上的双 key 在 LeaseTTL 内仍可被发现。
 func TestClose_WaitsForKeepAliveGoroutineToExit(t *testing.T) {

@@ -272,6 +272,18 @@ class Sheet:
         self.rows[rid] = row
         self.changes.append(f"add row id {rid} (copy of id {src}, {overrides})")
 
+    def delete_row(self, rid: int, old: list[object]) -> None:
+        """删一行：整行要与 old（第 1 列起，含槽位列）逐格相同；行已经不在就跳过。"""
+        if rid not in self.rows:
+            return
+        row = self.rows[rid]
+        current = [self.ws.cell(row=row, column=c).value for c in range(1, self.ws.max_column + 1)]
+        if len(current) != len(old) or any(not same(a, b) for a, b in zip(current, old)):
+            fail(f"{self.sheet}.xlsx id {rid} is {current}, expected {old}; someone changed it -- check before rerunning")
+        self.ws.delete_rows(row)
+        self.rows = {i: r - (r > row) for i, r in self.rows.items() if i != rid}
+        self.changes.append(f"delete row id {rid}")
+
     def add_column(self, column: str, desc: str, values: dict[int, int], default: int | None) -> None:
         expected = {rid: values.get(rid, default) for rid in self.rows}
         if column in self.header:

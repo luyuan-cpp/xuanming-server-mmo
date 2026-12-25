@@ -192,11 +192,12 @@ func serve(ctx context.Context, c Config, nodeType base.ENodeType, register func
 	var etcd *clientv3.Client
 	var healthy atomic.Bool
 	defer func() {
-		root.CloseAdmission()
 		healthy.Store(false)
+		// 先从发现里消失,再关入口:还登记着就拒绝请求,路由服会一直挑中本副本、一直挨拒。
 		if registration != nil {
-			registration.Close()
+			registration.CloseAndSettle()
 		}
+		root.CloseAdmission()
 		// 即使启动回调尚未来到，也标记关闭；晚到回调不得把入口重新打开。
 		serverMu.Lock()
 		stopping = true

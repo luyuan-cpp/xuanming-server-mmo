@@ -275,6 +275,40 @@ func TestProcessOneAwaitsDurable(t *testing.T) {
 	}
 }
 
+// 上一次也停在等落盘:证明不了的行按普通退避、封顶 MaxBackoff,不能每 500ms 投给 scene 一次。
+func TestProcessOneBacksOffWhenDurableProofNeverComes(t *testing.T) {
+	for _, c := range []struct {
+		name     string
+		last     assetpb.AssetOpOutcome
+		attempts uint32
+		min, max uint64
+	}{
+		{"上次是已应用", assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_APPLIED, 3, 6400, 9600},
+		{"上次是已拒绝", assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_REJECTED, 3, 6400, 9600},
+		{"一直证明不了就停在封顶", assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_APPLIED, 1000, 48000, 72000},
+		{"上次只是玩家忙,还算第一次等", assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_RETRY, 3, 500, 500},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			op := testOp(1)
+			op.LastOutcome, op.Attempts = c.last, c.attempts
+			store := newFakeStore(op)
+			applier := &fakeApplier{fn: func(RPC, *assetpb.AssetOpRequest) (Result, error) { return resultApplied(false), nil }}
+			loop, _ := newTestLoop(t, store, applier, nil)
+			loop.Ledger = &fakeLedger{}
+			if _, err := loop.ProcessOne(context.Background(), op); err != nil {
+				t.Fatalf("ProcessOne 出错: %v", err)
+			}
+			finalized, rescheduled := store.snapshot()
+			if len(finalized) != 0 || len(rescheduled) != 1 {
+				t.Fatalf("应当只重排一次,实际终结 %+v 重排 %+v", finalized, rescheduled)
+			}
+			if delay := rescheduled[0].NextMs - testNowMs; delay < c.min || delay > c.max {
+				t.Fatalf("隔了 %dms,应在 [%d, %d]", delay, c.min, c.max)
+			}
+		})
+	}
+}
+
 func TestProcessOneRetryUsesBackoff(t *testing.T) {
 	op := testOp(1)
 	op.Attempts = 3

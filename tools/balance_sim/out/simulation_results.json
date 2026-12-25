@@ -2212,9 +2212,9 @@
   "compliance": {
     "verdict_counts": {
       "total_tables": 84,
-      "pass": 72,
+      "pass": 75,
       "warn": 7,
-      "action_required": 5
+      "action_required": 2
     },
     "findings": [
       {
@@ -2299,177 +2299,6 @@
         "suggestion": "Mission(1..17) 与 GuildActivity(2..3) 仍引用 Reward 1..7，需替换为真实绑定银两/经验/悟道残页等正式掉落条目"
       },
       {
-        "table": "Class",
-        "row_id": 5,
-        "category": "PLACEHOLDER_DATA",
-        "severity": "HIGH",
-        "field": "skill",
-        "current": "[1, 1, 1]",
-        "suggestion": "职业 5 仍配置测试技能 [1,1,1]（Skill#1 为 100*level 调试技能）；若暂未开放第5~9职业，建议禁用/移除或改为占位 0"
-      },
-      {
-        "table": "Class",
-        "row_id": 6,
-        "category": "PLACEHOLDER_DATA",
-        "severity": "HIGH",
-        "field": "skill",
-        "current": "[1, 1, 1]",
-        "suggestion": "职业 6 仍配置测试技能 [1,1,1]（Skill#1 为 100*level 调试技能）；若暂未开放第5~9职业，建议禁用/移除或改为占位 0"
-      },
-      {
-        "table": "Class",
-        "row_id": 7,
-        "category": "PLACEHOLDER_DATA",
-        "severity": "HIGH",
-        "field": "skill",
-        "current": "[1, 1, 1]",
-        "suggestion": "职业 7 仍配置测试技能 [1,1,1]（Skill#1 为 100*level 调试技能）；若暂未开放第5~9职业，建议禁用/移除或改为占位 0"
-      },
-      {
-        "table": "Class",
-        "row_id": 8,
-        "category": "PLACEHOLDER_DATA",
-        "severity": "HIGH",
-        "field": "skill",
-        "current": "[1, 1, 1]",
-        "suggestion": "职业 8 仍配置测试技能 [1,1,1]（Skill#1 为 100*level 调试技能）；若暂未开放第5~9职业，建议禁用/移除或改为占位 0"
-      },
-      {
-        "table": "Class",
-        "row_id": 9,
-        "category": "PLACEHOLDER_DATA",
-        "severity": "HIGH",
-        "field": "skill",
-        "current": "[1, 1, 1]",
-        "suggestion": "职业 9 仍配置测试技能 [1,1,1]（Skill#1 为 100*level 调试技能）；若暂未开放第5~9职业，建议禁用/移除或改为占位 0"
-      },
-      {
-        "table": "Skill",
-        "row_id": 1,
-        "category": "PLACEHOLDER_DATA",
-        "severity": "HIGH",
-        "field": "damage",
-        "current": "damage=100*level",
-        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
-      },
-      {
-        "table": "Skill",
-        "row_id": 2,
-        "category": "PLACEHOLDER_DATA",
-        "severity": "HIGH",
-        "field": "damage",
-        "current": "damage=100*level",
-        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
-      },
-      {
-        "table": "Skill",
-        "row_id": 3,
-        "category": "PLACEHOLDER_DATA",
-        "severity": "HIGH",
-        "field": "damage",
-        "current": "damage=1000*level",
-        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
-      },
-      {
-        "table": "Skill",
-        "row_id": 4,
-        "category": "PLACEHOLDER_DATA",
-        "severity": "HIGH",
-        "field": "damage",
-        "current": "damage=10000*level",
-        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
-      },
-      {
-        "table": "Skill",
-        "row_id": 5,
-        "category": "PLACEHOLDER_DATA",
-        "severity": "HIGH",
-        "field": "damage",
-        "current": "damage=10000*level",
-        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
-      },
-      {
-        "table": "Skill",
-        "row_id": 6,
-        "category": "PLACEHOLDER_DATA",
-        "severity": "HIGH",
-        "field": "damage",
-        "current": "damage=100*level",
-        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
-      },
-      {
-        "table": "Skill",
-        "row_id": 7,
-        "category": "PLACEHOLDER_DATA",
-        "severity": "HIGH",
-        "field": "damage",
-        "current": "damage=1000*level",
-        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
-      },
-      {
-        "table": "Skill",
-        "row_id": 8,
-        "category": "PLACEHOLDER_DATA",
-        "severity": "HIGH",
-        "field": "damage",
-        "current": "damage=10000*level",
-        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
-      },
-      {
-        "table": "Skill",
-        "row_id": 9,
-        "category": "PLACEHOLDER_DATA",
-        "severity": "HIGH",
-        "field": "damage",
-        "current": "damage=100*level",
-        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
-      },
-      {
-        "table": "Skill",
-        "row_id": 10,
-        "category": "PLACEHOLDER_DATA",
-        "severity": "HIGH",
-        "field": "damage",
-        "current": "damage=1000*level",
-        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
-      },
-      {
-        "table": "Skill",
-        "row_id": 11,
-        "category": "PLACEHOLDER_DATA",
-        "severity": "HIGH",
-        "field": "damage",
-        "current": "damage=10000*level",
-        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
-      },
-      {
-        "table": "Skill",
-        "row_id": 12,
-        "category": "PLACEHOLDER_DATA",
-        "severity": "HIGH",
-        "field": "damage",
-        "current": "damage=10000*level",
-        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
-      },
-      {
-        "table": "Skill",
-        "row_id": 13,
-        "category": "PLACEHOLDER_DATA",
-        "severity": "HIGH",
-        "field": "damage",
-        "current": "damage=10000*level",
-        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
-      },
-      {
-        "table": "Skill",
-        "row_id": 14,
-        "category": "PLACEHOLDER_DATA",
-        "severity": "HIGH",
-        "field": "damage",
-        "current": "damage=10*level",
-        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
-      },
-      {
         "table": "EquipEnhance",
         "row_id": "1..12",
         "category": "LEGACY_DATA",
@@ -2477,15 +2306,6 @@
         "field": "profile_id=0 / material_id=2001",
         "current": "存在 12 条旧版高额耗银(1,000~100,000)强化行与 V1 行(1001..1015)混表",
         "suggestion": "建议标注废弃或校验运行时不会向玩家掉落/开放 equip_profile=0 装备强化入口"
-      },
-      {
-        "table": "Monster",
-        "row_id": "11..12, 16",
-        "category": "CURVE_REGRESSION",
-        "severity": "HIGH",
-        "field": "strength",
-        "current": "M10 str=280 -> M11 str=190, M12 str=210, M15 str=600 -> M16 boss str=320",
-        "suggestion": "Dungeon 3 (M11,12,16) 怪物攻击力/强度出现倒挂断崖，且 M15/16 封顶仅约 Lv45 水平，导致 Lv60-85 玩家进经典本一刀秒"
       },
       {
         "table": "Test",
@@ -2683,10 +2503,10 @@
         "table": "Class",
         "file": "Class.xlsx",
         "category": "COMBAT",
-        "data_rows": 9,
+        "data_rows": 4,
         "columns": 11,
-        "verdict": "FAIL_OR_ACTION_REQUIRED",
-        "finding_count": 5
+        "verdict": "PASS",
+        "finding_count": 0
       },
       {
         "table": "Condition",
@@ -2964,8 +2784,8 @@
         "category": "COMBAT",
         "data_rows": 70,
         "columns": 19,
-        "verdict": "FAIL_OR_ACTION_REQUIRED",
-        "finding_count": 1
+        "verdict": "PASS",
+        "finding_count": 0
       },
       {
         "table": "MysteryMerchantGoods",
@@ -3126,8 +2946,8 @@
         "category": "COMBAT",
         "data_rows": 192,
         "columns": 90,
-        "verdict": "FAIL_OR_ACTION_REQUIRED",
-        "finding_count": 14
+        "verdict": "PASS",
+        "finding_count": 0
       },
       {
         "table": "SkillPermission",

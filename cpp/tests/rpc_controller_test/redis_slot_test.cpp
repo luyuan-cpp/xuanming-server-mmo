@@ -123,6 +123,7 @@ namespace
 		EXPECT_EQ(redis_slot::ControlTag(ControlFamily::kFriendRequestQuota, "42"), "{rq:42}");
 		EXPECT_EQ(redis_slot::ControlTag(ControlFamily::kFriendDirectory, "42"), "{directory:42}");
 		EXPECT_EQ(redis_slot::ControlTag(ControlFamily::kGuildApply, "42"), "{apply:42}");
+		EXPECT_EQ(redis_slot::ControlTag(ControlFamily::kRealmBoard, "2969"), "{wr:2969}");
 
 		// tag 写在原来 zone 或实体号的位置,同一个 zone 的控制域键必然同槽。
 		const std::string tag = redis_slot::ZoneControlTag(ControlFamily::kSceneControl, 7);
@@ -132,7 +133,7 @@ namespace
 	TEST(RedisSlotTest, IsControlTagSeparatesTheTwoDomains)
 	{
 		const std::string_view control[] = {"ctl:7", "q:0", "gm:12", "aw:63", "g:1", "pg:1", "gr:1", "pl:gix", "f:1", "rq:1",
-			"directory:1", "apply:18446744073709551615", "ctl:7:extra"};
+			"directory:1", "apply:18446744073709551615", "wr:2969", "ctl:7:extra"};
 		for (const std::string_view tag : control)
 		{
 			EXPECT_TRUE(redis_slot::IsControlTag(tag)) << tag;

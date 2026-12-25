@@ -19,7 +19,7 @@ message MissionTable {
   uint32 id = 1 [(cfg_bit_index) = true];
   // condition表的id
   repeated uint32 condition_id = 2 [(cfg_slots) = 6, (cfg_gfk) = "Condition"];
-  // 1：主线，2：活动
+  // 1：主线，2：活动(要 ActivitySchedule 里同 id 的排期开着才能接)
   uint32 mission_type = 3;
   // 自定义：非特殊情况1
   uint32 mission_sub_type = 4;
@@ -31,4 +31,8 @@ message MissionTable {
   repeated uint32 next_mission_id = 8 [(cfg_slots) = 1];
   // 每个condition对应的目标数量(覆盖condition表默认值)
   repeated uint32 target_count = 9 [(cfg_slots) = 2];
+  // 任务名称
+  string name = 10;
+  // 任务说明
+  string description = 11;
 }

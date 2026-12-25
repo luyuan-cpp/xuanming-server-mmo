@@ -20,6 +20,8 @@ const (
 	rankedRematchMaxTTLSeconds = 15
 	// rankedRematchMaxWindowMs 限制「不服再战」只能在原 1V1 论剑终局后 10 分钟内发起，防止重放陈年旧局骚扰对手。
 	rankedRematchMaxWindowMs uint64 = 10 * 60 * 1000
+	// openChallengeShareTTLMs 开放式 1V1 好友切磋分享票有效期（10 分钟）。
+	openChallengeShareTTLMs uint64 = 10 * 60 * 1000
 )
 
 func challengeTTLSecondsFor(baseSeconds int, rules *battlepb.CustomDuelRules) int {
@@ -40,6 +42,35 @@ func (l *ChallengeLogic) createGlobalChallenge(in *pb.ChallengePlayerRequest, ch
 				rules.GetRematchSourceBattleId(), challenger, in.TargetPlayerId, err)
 			return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 		}
+	}
+	if in.GetOpenShareTicket() {
+		if rules := in.GetCustomRules(); rules != nil && rules.GetRematchSourceBattleId() != 0 {
+			return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrChallengeExpired)}, nil
+		}
+		locked, err := isPlayerBattleLocked(l.svcCtx, challenger)
+		if err != nil {
+			return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
+		}
+		if locked {
+			return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrChallengeSelfBusy)}, nil
+		}
+		id, err := l.svcCtx.BattleIDGen.Generate()
+		if err != nil {
+			return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
+		}
+		var rulesPayload []byte
+		if rules := in.GetCustomRules(); rules != nil {
+			rulesPayload, err = proto.MarshalOptions{Deterministic: true}.Marshal(rules)
+			if err != nil {
+				return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
+			}
+		}
+		invitation, err := l.svcCtx.Authority.CreateOpenChallengeWithRules(l.ctx, id, challenger, in.BattleConfigId, openChallengeShareTTLMs, rulesPayload)
+		if err != nil {
+			return l.globalChallengeCreateFailure(err), nil
+		}
+		metrics.ObserveChallenge("invite", "open_share_ok")
+		return &pb.ChallengePlayerResponse{ChallengeId: invitation.ChallengeId}, nil
 	}
 	for _, player := range []uint64{challenger, in.TargetPlayerId} {
 		locked, err := isPlayerBattleLocked(l.svcCtx, player)
@@ -96,7 +127,7 @@ func (l *ChallengeLogic) globalChallengeCreateFailure(err error) *pb.ChallengePl
 	switch {
 	case errors.Is(err, authority.ErrChallengePending):
 		return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrChallengePending)}
-	case errors.Is(err, authority.ErrOriginalPlayer):
+	case errors.Is(err, authority.ErrOriginalPlayer), errors.Is(err, authority.ErrChallengeExpired):
 		return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrChallengeExpired)}
 	case errors.Is(err, rolefence.ErrUnavailable):
 		return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrChallengeExpired)}
@@ -145,6 +176,16 @@ func (l *ChallengeLogic) globalChallengeFailure(err error) (*pb.RespondChallenge
 }
 
 func (l *ChallengeLogic) respondGlobalChallenge(in *pb.RespondChallengeRequest, responder uint64) (*pb.RespondChallengeResponse, error) {
+	if !in.Accept {
+		// 对尚未被认领的开放式分享票点「关闭/拒绝」仅本地收起预览，不把群聊共享约战票标成拒绝作废，以免其他群友点不开。
+		preview, pErr := l.svcCtx.Authority.PreviewChallengeInvite(l.ctx, in.ChallengeId, responder)
+		if pErr != nil && !errors.Is(pErr, authority.ErrChallengeExpired) && !errors.Is(pErr, authority.ErrChallengeNotTarget) {
+			return l.globalChallengeFailure(pErr)
+		}
+		if pErr == nil && preview.GetTargetPlayerId() == 0 {
+			return &pb.RespondChallengeResponse{}, nil
+		}
+	}
 	invitation, err := l.svcCtx.Authority.ChallengeForActor(l.ctx, in.ChallengeId, responder)
 	if err != nil {
 		return l.globalChallengeFailure(err)

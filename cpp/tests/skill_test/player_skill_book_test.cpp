@@ -152,7 +152,7 @@ protected:
 TEST_F(PlayerSkillBookTest, FreeCatalogIsSharedAcrossClassesAndLearningUsesTheServerRank)
 {
     const auto player = NewPlayer(1, 30, 100000);
-    const auto otherClass = NewPlayer(5, 30, 100000);
+    const auto otherClass = NewPlayer(2, 30, 100000);
     ListSkillsResponse first, second;
     ASSERT_EQ(PlayerSkillSystem::BuildSkillBook(player, first), kSuccess);
     ASSERT_EQ(PlayerSkillSystem::BuildSkillBook(otherClass, second), kSuccess);
@@ -295,7 +295,7 @@ TEST_F(PlayerSkillBookTest, RegisterPlayerSeedsOnlyCurrentClassInitialSkills) {
 }
 
 // 加载整理只剔除与版本无关的坏记录(ID 0、重复 ID 保留首条),其余原样携带(混版本设计 §12.1 D5 / D6):
-// 旧通用技能写着的 rank、超过本版本最高重的重数、别的职业技能、查不到表的技能都不改写,生效与否 / 生效几重
+// 旧占位技能写着的 rank、超过本版本最高重的重数、别的职业技能、查不到表的技能都不改写,生效与否 / 生效几重
 // 由读路径按本版本的表判定;rank 0 的本职业初始种子即"未学",原地补回 1 重、位置不变
 TEST_F(PlayerSkillBookTest, InitializeOnLoadDropsOnlyZeroAndDuplicateIdsAndCarriesTheRest) {
     const auto* hengGe = Row(kHengGeLieYue);
@@ -305,7 +305,7 @@ TEST_F(PlayerSkillBookTest, InitializeOnLoadDropsOnlyZeroAndDuplicateIdsAndCarri
     const uint32_t aboveMax = hengGe->max_rank() + 5;
 
     const auto player = NewPlayer(1, 30, 0);
-    Own(player, kLegacySkill, 5);          // 旧通用技能:rank 读写都忽略,原样携带
+    Own(player, kLegacySkill, 5);          // 旧占位技能:不生效,rank 原样携带
     Own(player, kXuanFuLuoYao, 3);         // 别的职业
     Own(player, kPoZhenJingFeng, 0);       // rank 0 的本职业初始种子:未学,原地补 1 重
     Own(player, kHengGeLieYue, aboveMax);  // 超过本版本最高重:不压回,按上限生效
@@ -356,18 +356,39 @@ TEST_F(PlayerSkillBookTest, InitializeOnLoadDropsOnlyZeroAndDuplicateIdsAndCarri
     EXPECT_EQ(settled, tlsEcs.actorRegistry.get<PlayerSkillListComp>(player).SerializeAsString());
 }
 
-// 还没有职业技能的职业(5..9)继续用旧通用技能
-TEST_F(PlayerSkillBookTest, ClassWithoutClassSkillsKeepsLegacySkills) {
-    const auto player = NewPlayer(5, 10, 0);
-    Own(player, 1, 0);
-    Own(player, 2, 0);
-    PlayerSkillSystem::InitializeOnLoad(player);
-    EXPECT_TRUE(PlayerSkillSystem::HasSkill(player, 1));
-    EXPECT_TRUE(PlayerSkillSystem::HasSkill(player, 2));
-    ListSkillsResponse book;
-    ASSERT_EQ(PlayerSkillSystem::BuildSkillBook(player, book), kSuccess);
-    EXPECT_GT(book.catalog_size(), 0);
-    EXPECT_EQ(book.skill_list().skill_list_size(), 2);
+// 旧占位技能是调试数值(固定伤害 100 × 等级),对任何职业都不生效:有职业技能的 1 号、表里没有的 5 号、0 号都一样。
+// 以前没有职业技能的职业会启用它们:改过的客户端建一个没开放的职业,就能拿 1 号技能打人(2026-12-24 修)。
+// 存档里已有的条目连同 rank 原样携带
+TEST_F(PlayerSkillBookTest, LegacySkillsAreInactiveForEveryClass) {
+    for (const uint32_t classId : {0u, 1u, 5u}) {
+        SCOPED_TRACE("class_id=" + std::to_string(classId));
+        const auto player = NewPlayer(classId, 30, 0);
+        Own(player, kLegacySkill, 7);
+        PlayerSkillSystem::InitializeOnLoad(player);
+
+        EXPECT_EQ(StoredRank(player, kLegacySkill), 7u);
+        EXPECT_EQ(OwnedIds(player).size(), classId == 1 ? 3u : 1u) << "只有 1 号职业补得到两个初始技能";
+        EXPECT_EQ(PlayerSkillSystem::CheckSkillUsable(player, kLegacySkill), static_cast<uint32_t>(kInvalidTableId));
+        EXPECT_EQ(PlayerSkillSystem::EffectiveRank(player, kLegacySkill), 0u);
+        EXPECT_FALSE(PlayerSkillSystem::IsSkillEquipped(player, kLegacySkill));
+
+        ListSkillsResponse book;
+        ASSERT_EQ(PlayerSkillSystem::BuildSkillBook(player, book), kSuccess);
+        EXPECT_GT(book.catalog_size(), 0);
+        for (const auto& skill : book.skill_list().skill_list()) {
+            EXPECT_NE(skill.skill_table_id(), kLegacySkill);
+        }
+        BattlePlayerSnapshot snapshot;
+        PlayerSkillSystem::FillBattleSnapshot(player, snapshot);
+        EXPECT_FALSE(snapshot.skill_ranks().contains(kLegacySkill));
+        for (const auto castable : snapshot.skill_table_ids()) {
+            EXPECT_NE(castable, kLegacySkill);
+        }
+    }
+
+    const auto unopenedClass = NewPlayer(5, 1, 0);
+    PlayerSkillSystem::EnsureInitialSkills(unopenedClass);
+    EXPECT_TRUE(OwnedIds(unopenedClass).empty()) << "没开放的职业一个技能也不发";
 }
 
 TEST_F(PlayerSkillBookTest, UpgradeLearnsSkillAndChargesExactCost) {
@@ -662,30 +683,6 @@ TEST_F(PlayerSkillBookTest, RankZeroClassSeedIsRegrantedInPlace) {
     EXPECT_EQ(settled, tlsEcs.actorRegistry.get<PlayerSkillListComp>(player).SerializeAsString()) << "幂等";
 }
 
-// 旧通用技能不分等级:存档里写着的 rank 原样携带(可能是新版本改了归属后写的),读路径全都忽略它 ——
-// 技能书回包里 rank 为 0,快照不带等级
-TEST_F(PlayerSkillBookTest, LegacySkillRankIsCarriedAndIgnored) {
-    const auto player = NewPlayer(5, 10, 0);  // 职业 5 还没有职业技能,种子是旧通用技能 1
-    Own(player, kLegacySkill, 7);
-
-    PlayerSkillSystem::InitializeOnLoad(player);
-
-    EXPECT_EQ(OwnedIds(player), (std::vector<uint32_t>{kLegacySkill}));
-    EXPECT_EQ(StoredRank(player, kLegacySkill), 7u);
-    EXPECT_TRUE(PlayerSkillSystem::HasSkill(player, kLegacySkill));
-    EXPECT_EQ(PlayerSkillSystem::EffectiveRank(player, kLegacySkill), 0u);
-
-    ListSkillsResponse book;
-    ASSERT_EQ(PlayerSkillSystem::BuildSkillBook(player, book), kSuccess);
-    ASSERT_EQ(book.skill_list().skill_list_size(), 1);
-    EXPECT_EQ(book.skill_list().skill_list(0).skill_table_id(), kLegacySkill);
-    EXPECT_EQ(book.skill_list().skill_list(0).rank(), 0u);
-
-    BattlePlayerSnapshot snapshot;
-    PlayerSkillSystem::FillBattleSnapshot(player, snapshot);
-    EXPECT_TRUE(snapshot.skill_ranks().empty());
-}
-
 // 已拥有列表是显式投影:存档条目上的内部 id 与新版本加的未知字段都不下发,存档条目本身不动
 TEST_F(PlayerSkillBookTest, OwnedListIsAnExplicitProjection) {
     constexpr uint64_t kStoredEntryId = (uint64_t{1} << 60) + 851;
@@ -776,21 +773,19 @@ TEST_F(PlayerSkillBookTest, MissingLevelComponentLeavesNoUsableSkillsAndGrantsNo
     EXPECT_FALSE(tlsEcs.actorRegistry.any_of<LevelComp>(fresh));
 }
 
-// 缺职业:不再按 0 号职业继续算 —— 0 号职业没有职业技能,旧通用技能会因此生效、进战斗快照
+// 缺职业:不按 0 号职业继续算 —— 那样本职业技能悄悄失效,回的是"没有这个技能",看不出是加载出了错
 TEST_F(PlayerSkillBookTest, MissingClassComponentLeavesNoUsableSkills) {
-    const auto player = NewPlayer(5, 10, 0);  // 5 号职业还没有职业技能,用旧通用技能
-    Own(player, kLegacySkill, 0);
-    Own(player, 2, 0);
-    ASSERT_TRUE(PlayerSkillSystem::HasSkill(player, kLegacySkill)) << "夹具前提:组件齐全时旧通用技能能用";
+    const auto player = NewPlayer(1, 10, 0);
+    Own(player, kPoZhenJingFeng, 1);
+    ASSERT_TRUE(PlayerSkillSystem::HasSkill(player, kPoZhenJingFeng)) << "夹具前提:组件齐全时能用";
     BattlePlayerSnapshot withClass;
     PlayerSkillSystem::FillBattleSnapshot(player, withClass);
-    ASSERT_GT(withClass.skill_table_ids_size(), 0) << "夹具前提:旧通用技能能进战斗快照";
+    ASSERT_GT(withClass.skill_table_ids_size(), 0) << "夹具前提:能进战斗快照";
     tlsEcs.actorRegistry.remove<PlayerUint32Comp>(player);
     const auto listBefore = tlsEcs.actorRegistry.get<PlayerSkillListComp>(player).SerializeAsString();
 
-    EXPECT_EQ(PlayerSkillSystem::CheckSkillUsable(player, kLegacySkill), static_cast<uint32_t>(kServiceUnavailable));
-    EXPECT_FALSE(PlayerSkillSystem::HasSkill(player, kLegacySkill));
-    EXPECT_FALSE(PlayerSkillSystem::HasSkill(player, 2));
+    EXPECT_EQ(PlayerSkillSystem::CheckSkillUsable(player, kPoZhenJingFeng), static_cast<uint32_t>(kServiceUnavailable));
+    EXPECT_FALSE(PlayerSkillSystem::HasSkill(player, kPoZhenJingFeng));
     BattlePlayerSnapshot snapshot;
     PlayerSkillSystem::FillBattleSnapshot(player, snapshot);
     EXPECT_EQ(snapshot.skill_table_ids_size(), 0);

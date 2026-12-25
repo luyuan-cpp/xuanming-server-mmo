@@ -64,6 +64,7 @@ import (
 	"schemamigrate"
 
 	"github.com/go-sql-driver/mysql"
+	"github.com/zeromicro/go-zero/core/logx/logtest"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -1029,8 +1030,8 @@ func TestIntegrationAckStaleAfterAdvance(t *testing.T) {
 	}
 }
 
-// TestIntegrationAckEpochBoundReadFailureChangesNothing:Ack 需要上界 R(req > fence)而 R 读失败时按故障返回,
-// 行与流都不改(设计 §7.8「R 读失败不改任何状态」,§11.4 验收)。
+// TestIntegrationAckRejectsUnregisteredAdmissionDespiteRedisFailure:入场原件不完整的 Ack 直接拒绝,行与流都不改;
+// 核对只看目录和 SQL,Redis 故障既不会放行它,也不会拦住登记过的 Ack(设计 §7.8)。
 func TestIntegrationAckRejectsUnregisteredAdmissionDespiteRedisFailure(t *testing.T) {
 	e := openIntegration(t)
 	const pid = uint64(4003)
@@ -1050,45 +1051,99 @@ func TestIntegrationAckRejectsUnregisteredAdmissionDespiteRedisFailure(t *testin
 		t.Fatal("不完整SQL原入场应拒绝(由服务层折成故障)")
 	}
 	if after := e.stream(t, pid); !proto.Equal(before, after) {
-		t.Fatalf("R 读失败不得改流行:before=%+v after=%+v", before, after)
+		t.Fatalf("被拒的 Ack 不得改流行:before=%+v after=%+v", before, after)
 	}
 	if it := e.item(t, pid, a); it.GetState() != uint32(statePending) {
-		t.Fatalf("R 读失败不得终结条目: %+v", it)
+		t.Fatalf("被拒的 Ack 不得终结条目: %+v", it)
 	}
-	// 不需要 R 的 MATCH 不受 Redis 故障影响。
+	// 登记过的 Ack 不读 Redis,照常终结。
 	if resp := e.ack(t, pid, 5, dec(a, outApplied, 0, 1)); resp.GetResults()[0].GetResult() != inboxpb.PlayerInboxAckResult_PLAYER_INBOX_ACK_FINALIZED {
-		t.Fatalf("MATCH 不读 R,应照常 FINALIZED: %+v", resp)
+		t.Fatalf("登记过的 Ack 应照常 FINALIZED: %+v", resp)
 	}
 }
 
-// TestIntegrationCountScannedRows 钉住 fetch_scanned_rows 数的是锁路径走过的行(设计 §4.2):
-// 终态行夹在 PENDING 行前面时也要数进去;读满 LIMIT 时只数到最后读出那一行。
-func TestIntegrationCountScannedRows(t *testing.T) {
+// TestIntegrationFetchReportsCursorBehind:新归属头一次拉取时,收件箱已按确认终结、他加载的存档水位却没到的条目要报出来(设计 §9.3)。
+// 只报警:终态不翻转、不重投。存档没回退、同一归属再拉、运维作废的条目都不报。
+func TestIntegrationFetchReportsCursorBehind(t *testing.T) {
 	e := openIntegration(t)
 	const pid = uint64(4004)
-	var seqs []uint64
-	for i := uint64(1); i <= 4; i++ {
-		seqs = append(seqs, e.mustEnqueue(t, pid, i).Seq)
+	a := e.mustEnqueue(t, pid, 1).Seq
+	b := e.mustEnqueue(t, pid, 2).Seq
+	c := e.mustEnqueue(t, pid, 3).Seq
+	e.fetch(t, pid, 5, 0, 2) // 投递 a、b
+	e.ack(t, pid, 5, dec(a, outApplied, 0, 1), dec(b, outApplied, 0, 2))
+	if resp, err := e.store.Void(itCtx(t), VoidParams{ // c 从未投递:运维直接作废,不是消费方终结的
+		PlayerID: pid, Domain: gmDomain, Seq: c, Reason: inboxpb.PlayerInboxVoidReason_PLAYER_INBOX_VOID_CANCELLED, Operator: "ops_it",
+	}, nil); err != nil || resp.GetState() != stateVoided {
+		t.Fatalf("直接作废 c: %+v %v", resp, err)
 	}
-	e.epochs.set(pid, 1)
-	e.fetch(t, pid, 1, 0, 2)
-	e.ack(t, pid, 1, dec(seqs[0], outApplied, 0, 1), dec(seqs[1], outApplied, 0, 2)) // 前两行终态,后两行 PENDING
-	ctx := itCtx(t)
-	shard := RowShard(pid)
 
-	if n, err := e.store.countScannedRows(ctx, shard, pid, gmDomain, 0, true); err != nil || n != 4 {
-		t.Fatalf("整条流 = %d (%v), want 4(含两条终态行)", n, err)
+	logs := logtest.NewCollector(t)
+	for _, tc := range []struct {
+		name                  string
+		epoch, decidedThrough uint64
+		want                  string // 报出的条目号;空 = 不报
+	}{
+		{"存档完好,水位之上只有运维作废的 c", 6, b, ""},
+		{"存档回退到只剩 a", 7, a, fmt.Sprintf("acked_seqs=[%d]:", b)},
+		{"同一归属再拉", 7, a, ""},
+		{"存档整份没了", 8, 0, fmt.Sprintf("acked_seqs=[%d %d]:", a, b)},
+	} {
+		logs.Reset()
+		if resp := e.fetch(t, pid, tc.epoch, tc.decidedThrough, 0); !FenceAllows(resp.GetFence()) || len(resp.GetItems()) != 0 {
+			t.Fatalf("%s: 应放行且不重投终态条目: %+v", tc.name, resp)
+		}
+		got := logs.String()
+		if reported := strings.Contains(got, "CursorBehind"); reported != (tc.want != "") || !strings.Contains(got, tc.want) {
+			t.Fatalf("%s: 日志 = %q, want %q", tc.name, got, tc.want)
+		}
 	}
-	if n, err := e.store.countScannedRows(ctx, shard, pid, gmDomain, seqs[2], false); err != nil || n != 3 {
-		t.Fatalf("到 seqs[2] 为止 = %d (%v), want 3", n, err)
+	for _, seq := range []uint64{a, b} {
+		if it := e.item(t, pid, seq); it.GetState() != uint32(stateApplied) {
+			t.Fatalf("终态不得翻转: %+v", it)
+		}
 	}
-	// 与 Fetch 的口径对上:LIMIT 2(max_items=1)读满时停在 seqs[3],走过 4 行;LIMIT 3 读不满 → 整条流。
-	resp := e.fetch(t, pid, 1, 0, 1)
-	if len(resp.GetItems()) != 1 || !resp.GetHasMore() || resp.GetItems()[0].GetSeq() != seqs[2] {
-		t.Fatalf("max_items=1 应只投递 seqs[2] 且 has_more: %+v", resp)
-	}
-	if n, err := e.store.countScannedRows(ctx, shard, pid, gmDomain, seqs[3], false); err != nil || n != 4 {
-		t.Fatalf("到 seqs[3] 为止 = %d (%v), want 4", n, err)
+}
+
+// TestIntegrationOpenItemReadsNeverScanHistory:终态行永久留着(设计 §9.1),而这两条读每次拉取、确认、入箱都要跑。看执行计划:
+// 走钉住的索引,TiDB 的扫描范围还要收到 state 上;范围里只有片号和玩家号,就是把他的历史翻了一遍。
+func TestIntegrationOpenItemReadsNeverScanHistory(t *testing.T) {
+	e := openIntegration(t)
+	const pid = uint64(4005)
+	shard, pending := RowShard(pid), uint32(statePending)
+	wholeHistory := fmt.Sprintf("range:[%d %d,%d %d]", shard, pid, shard, pid)
+	for name, read := range map[string]struct {
+		query string
+		args  []any
+	}{
+		"拉取":   {pendingItemsSQL, []any{shard, pid, uint32(gmDomain), pending, 17}},
+		"归属核对": {foreignOpenItemSQL, []any{shard, pid, pending, []byte("owner"), 1}},
+	} {
+		rows, err := e.db.QueryContext(itCtx(t), "EXPLAIN "+read.query, read.args...)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		columns, err := rows.Columns()
+		if err != nil {
+			t.Fatal(err)
+		}
+		cells, dest := make([]sql.NullString, len(columns)), make([]any, len(columns))
+		for i := range cells {
+			dest[i] = &cells[i]
+		}
+		var plan strings.Builder
+		for rows.Next() {
+			if err := rows.Scan(dest...); err != nil {
+				t.Fatal(err)
+			}
+			fmt.Fprintln(&plan, cells)
+		}
+		if err := errors.Join(rows.Err(), rows.Close()); err != nil {
+			t.Fatal(err)
+		}
+		if got := plan.String(); !strings.Contains(got, "idx_player_inbox_item_1") || strings.Contains(got, wholeHistory) {
+			t.Errorf("%s: 计划没有只读没终结的条目:\n%s", name, got)
+		}
 	}
 }
 
@@ -1644,6 +1699,10 @@ func TestIntegrationSummaryListLookup(t *testing.T) {
 	if err != nil || len(list.GetItems()) != 1 || list.GetHasMore() {
 		t.Fatalf("List 第二页: %+v %v", list, err)
 	}
+	list, err = e.store.List(ctx, &inboxpb.ListPlayerInboxItemsRequest{PlayerId: pid, Domain: gmDomain, State: statePending, Limit: 1})
+	if err != nil || len(list.GetItems()) != 1 || !list.GetHasMore() || list.GetItems()[0].GetSeq() != a {
+		t.Fatalf("List 按状态: %+v %v", list, err)
+	}
 
 	look, err := e.store.Lookup(ctx, &inboxpb.LookupPlayerInboxRequest{
 		PlayerId: pid, ProducerKind: inboxpb.PlayerInboxProducerKind_PLAYER_INBOX_PRODUCER_GM, RequestId: 1,
@@ -1672,14 +1731,17 @@ func (l itLedgers) ReadInboxLedger(context.Context, uint64) (*componentpb.Player
 	return l.ledger, l.found, nil
 }
 
-// TestIntegrationReconcile 钉住两个对账入口的读库一侧(判定谓词另见 TestFinalizedLedgerGap)。
+// TestIntegrationReconcile 钉住 ReconcilePlayer 的读库一侧(判定谓词另见 TestFinalizedLedgerGap)。
 // 收件箱:a、b 已 APPLIED,c 已投递未确认。账本一律是真实形状(水位 = 环尾,rcCursor):
 //   - b 的落盘丢了:环 [a]、水位 a → b 报 FINAL_NOT_IN_LEDGER;
 //   - c 已执行、确认丢了:环 [a, b, c] → c 报 PENDING_BUT_DECIDED;
 //   - b 的落盘丢了、之后 c 又执行(评审 M6):环 [a, c]、水位 c —— 只比水位会被掩盖,b 照样报 FINAL_NOT_IN_LEDGER;
-//   - 账本结构不合法(环超过 32 条)→ ReconcilePlayer 回 error,定时对账计 invalid,都不是「无差异」。
+//   - 账本结构不合法(环超过 32 条)→ 回 error,不是「无差异」。
+//
+// 是哪一种缺口只写在日志里(gap=),runbook §10.2 按它处置。
 func TestIntegrationReconcile(t *testing.T) {
 	e := openIntegration(t)
+	logs := logtest.NewCollector(t)
 	const pid = uint64(8001)
 	a := e.mustEnqueue(t, pid, 1).Seq
 	b := e.mustEnqueue(t, pid, 2).Seq
@@ -1710,6 +1772,9 @@ func TestIntegrationReconcile(t *testing.T) {
 	if d := diffsOf("b 的落盘丢了", lostB); len(d) != 1 || d[0].GetSeq() != b || d[0].GetKind() != final {
 		t.Fatalf("b 的落盘丢了: diffs = %+v", d)
 	}
+	if got := logs.String(); !strings.Contains(got, "Reconcile mismatch") || !strings.Contains(got, "gap=beyond_watermark") {
+		t.Fatalf("b 的落盘丢了: 日志应写明 gap=beyond_watermark: %s", got)
+	}
 	if d := diffsOf("确认丢了", ackLost); len(d) != 1 || d[0].GetSeq() != c || d[0].GetKind() != decided {
 		t.Fatalf("确认丢了: diffs = %+v", d)
 	}
@@ -1717,94 +1782,11 @@ func TestIntegrationReconcile(t *testing.T) {
 		d[1].GetSeq() != c || d[1].GetKind() != decided {
 		t.Fatalf("被 c 掩盖: diffs = %+v, want b FINAL_NOT_IN_LEDGER + c PENDING_BUT_DECIDED", d)
 	}
+	if got := logs.String(); !strings.Contains(got, "gap=missing_in_ring") {
+		t.Fatalf("被 c 掩盖: 日志应写明 gap=missing_in_ring: %s", got)
+	}
 	if resp, err := e.store.ReconcilePlayer(ctx, req, itLedgers{ledger: broken, found: true}); err == nil {
 		t.Fatalf("账本不合法应回 error(适配层折成 StoreUnavailable),不能回「无差异」: %+v", resp)
-	}
-
-	// 定时对账:同一个谓词,只核对消费方终结的 a、b。
-	start := RowShard(pid)
-	recent := func(name string, l LedgerReader, wantInconsistent int) {
-		t.Helper()
-		res, err := e.store.ReconcileShards(ctx, 0, ringOrder(start), l)
-		if err != nil || res.Inconsistent != wantInconsistent || res.PlayersPlanned != 1 || res.PlayersChecked != 1 || res.Truncated {
-			t.Fatalf("%s: ReconcileShards = %+v err=%v, want %d 处不一致、1 名玩家、未截断", name, res, err, wantInconsistent)
-		}
-	}
-	recent("b 的落盘丢了", itLedgers{ledger: lostB, found: true}, 1)
-	recent("被 c 掩盖", itLedgers{ledger: masked, found: true}, 1)
-	recent("a、b 都在环里", itLedgers{ledger: ackLost, found: true}, 0)
-	recent("读不到存档计 unknown", itLedgers{found: false}, 0)
-	recent("账本不合法计 invalid", itLedgers{ledger: broken, found: true}, 0)
-	recent("读失败计 error", itLedgers{err: errors.New("data_service down")}, 0)
-}
-
-// TestIntegrationRecentlyFinalizedOrder 钉住定时对账读终结行的 SQL(评审 M5):
-//   - 按 (updated_ms, player_id, domain, seq) 降序。回归:原 SQL 没有 ORDER BY,LIMIT 截下的是索引
-//     (shard, state, updated_ms) 上 state 最小的 APPLIED,更新的 REJECTED 被挤掉;
-//   - 键集游标逐页不重不漏;sinceMs 之前的行不读;管理员终结的行不读;对账要的列都读出来。
-func TestIntegrationRecentlyFinalizedOrder(t *testing.T) {
-	e := openIntegration(t)
-	const pid = uint64(8065) // 分片按 RowShard(pid) 算,不写死
-	a := e.mustEnqueue(t, pid, 1).Seq
-	b := e.mustEnqueue(t, pid, 2).Seq
-	c := e.mustEnqueue(t, pid, 3).Seq
-	d := e.mustEnqueue(t, pid, 4).Seq // 从未投递,管理员直接作废(finalized_by=ADMIN)
-	e.epochs.set(pid, 1)
-	e.fetch(t, pid, 1, 0, 3)                   // 投递 a、b、c
-	e.ack(t, pid, 1, dec(a, outApplied, 0, 1)) // a:updated_ms = T0
-	e.clock.advance(1_000)
-	e.ack(t, pid, 1, dec(b, outRejected, 7, 2), dec(c, outApplied, 0, 3)) // b、c:updated_ms = T0+1s
-	ctx := itCtx(t)
-	if resp, err := e.store.Void(ctx, VoidParams{
-		PlayerID: pid, Domain: gmDomain, Seq: d, Reason: inboxpb.PlayerInboxVoidReason_PLAYER_INBOX_VOID_QUARANTINED,
-		Operator: "ops_it", Note: "it", PeerAddr: "127.0.0.1:1",
-	}, nil); err != nil || resp.GetState() != stateVoided {
-		t.Fatalf("直接作废 d: %+v %v", resp, err)
-	}
-	shard := RowShard(pid)
-	page := func(sinceMs uint64, before *FinalizedRef, limit int) []FinalizedRef {
-		t.Helper()
-		refs, err := e.store.RecentlyFinalized(ctx, shard, sinceMs, before, limit)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return refs
-	}
-	seqs := func(refs []FinalizedRef) []uint64 {
-		out := make([]uint64, 0, len(refs))
-		for _, f := range refs {
-			out = append(out, f.Seq)
-		}
-		return out
-	}
-
-	all := page(0, nil, 10)
-	if got := seqs(all); len(got) != 3 || got[0] != c || got[1] != b || got[2] != a {
-		t.Fatalf("降序 = %v, want [c b a](同一毫秒按 seq 降序;管理员作废的 d 不读)", got)
-	}
-	if rb := all[1]; rb.State != stateRejected || rb.OutcomeReason != 7 || rb.RequestID != 2 || rb.MsgType != gmBlock ||
-		rb.FinalizedBy != byConsumer || rb.UpdatedMs != testNowMs+1_000 || rb.PlayerID != pid || rb.Domain != gmDomain {
-		t.Fatalf("b 的列: %+v", rb)
-	}
-	if got := seqs(page(0, nil, 2)); len(got) != 2 || got[0] != c || got[1] != b {
-		t.Fatalf("LIMIT 2 = %v, want [c b]:更新的 REJECTED 不得被更旧的 APPLIED 挤掉", got)
-	}
-	// 逐页翻:每页 1 行,游标是上一页最后一行。
-	var walked []uint64
-	var before *FinalizedRef
-	for i := 0; i < 5; i++ {
-		p := page(0, before, 1)
-		if len(p) == 0 {
-			break
-		}
-		walked = append(walked, p[0].Seq)
-		before = &p[0]
-	}
-	if len(walked) != 3 || walked[0] != c || walked[1] != b || walked[2] != a {
-		t.Fatalf("键集翻页 = %v, want [c b a]", walked)
-	}
-	if got := seqs(page(testNowMs+1, nil, 10)); len(got) != 2 || got[0] != c || got[1] != b {
-		t.Fatalf("sinceMs 之后 = %v, want [c b]", got)
 	}
 }
 

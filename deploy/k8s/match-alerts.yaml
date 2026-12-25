@@ -1,7 +1,8 @@
 # match 按池撮合的告警(docs/design/global-match-hierarchical-pools.md §5、§14),后台循环的活性(组 match.loop-liveness,
 # docs/design/assetop-redelivery-sharding-20261110.md §14.10),保留期清理的失败与逾期(组 match.retention,
 # docs/design/battle-script.md §6.4),论剑排位换季卡住(组 match.ranked-season,
-# docs/design/ranked-play-production-architecture.md §2.5),以及事务死锁(组 match.transaction,
+# docs/design/ranked-play-production-architecture.md §2.5),到期恢复清不掉的成局(组 match.formation-recovery,
+# docs/design/cross-zone-matchmaking.md §13.3),以及事务死锁(组 match.transaction,
 # docs/design/horizontal-scale-logical-db.md §8.7)。安装方式与 rank / mail 相同:
 #   kubectl apply -n observability -f deploy/k8s/match-alerts.yaml
 # 抓取前提:集群里要有按注解抓取 match 指标端口(9170,go/match/etc 下服务配置的 MetricsListenAddr)的 job 或 PodMonitor;
@@ -150,6 +151,40 @@ spec:
               过去一小时死锁约 {{ $value | printf "%.0f" }} 次。被回滚的一方已经整笔重做,数据不会错;代价是那次请求变慢,两次都撞上就会失败。
               在 match 日志里搜 `transaction was rolled back by a conflict`,caller 字段是发起那笔事务的代码位置;再按
               docs/design/horizontal-scale-logical-db.md §8.7 找出反着加锁的另一笔,把两边改成同一个顺序。不要靠加重做次数扛着。
+
+    # 过了截止时间、到期恢复却清不掉的成局(2026-12-25)。每个 stable 副本每分钟各数一遍同一个权威库,所以取最大值。
+    # 数不出来时这两个数停在旧值上、这里不响,由 go-background-alerts.yaml 的 GaugeReadingStale 报。
+    - name: match.formation-recovery
+      interval: 60s
+      rules:
+        # 候选形状不合格,自动恢复不选它们,不处置就永远在;for 10m 滤掉正好在落定途中的那几拍。
+        - alert: MatchFormationsStranded
+          expr: |
+            max(match_global_expired_stranded_formations) > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $value | printf \"%.0f\" }} 局过了截止时间却进不了自动恢复,玩家的票一直占着"
+            description: >-
+              这些成局的原件或能力证据有问题,自动恢复不会选它们:证据不足时程序不能猜着作废一局可能已经打完的对局。
+              处置之前,局里的玩家排不了新的队。按手册用 formationfix 列出来,逐局核对后处置。
+            runbook_url: docs/ops/match-formation-manual-abort-runbook.md
+
+        # 可以自动作废,但过了最晚落定时刻(截止后约 16 分钟)还没有终局。恢复跟得上时恒为 0,所以只留 5 分钟滤抖动。
+        - alert: MatchDeadlineAbortOverdue
+          expr: |
+            max(match_global_deadline_abort_overdue_formations) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $value | printf \"%.0f\" }} 局过了最晚落定时刻仍没有作废"
+            description: >-
+              到期恢复一拍清不完积压(加 match 副本,吞吐随副本数增长),或者 match、它的库长时间不可用。scene 可能已经按续冻上限解冻,
+              晚到的结算由战斗道具预留兜住。副本够、库也正常而数字不降,多半是过不了原件核对的局(match 日志与成局流水指标里叫
+              original_mismatch):它们永远不会自动落定,按手册用 formationfix 处置。
+            runbook_url: docs/ops/match-formation-manual-abort-runbook.md
 
     # 保留期清理(到期删除)的失败与逾期(2026-11-20,docs/design/battle-script.md §6.4)。四个清理循环各一分钟一轮、每个 stable 副本
     # 各跑各的:观战意图(purge="spectator_intent")、剧本审核流水(purge="battle_script_review")、已发布终局原件的清空

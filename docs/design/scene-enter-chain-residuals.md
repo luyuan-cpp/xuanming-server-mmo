@@ -397,7 +397,8 @@ C++ `cpp/tests/routing_identity_test/routing_identity_test.cpp`(已 include `ses
 1. LeaveGame 进入 login(leavegamelogic.go:51-52,注释写明**不拿玩家锁**)→ `deletePlayerSession`(session_lifecycle.go:46)
    → `sessionmanager.DeleteSession`(session_manager.go:157)。
 2. player_locator `MarkOffline`(markofflinelogic.go:39):比对 session_id + version(:65),整字节 CAS 删会话(:79),
-   然后同步调 `notifySceneManagerLeaveOrEnqueue`(:98 / :105)。
+   然后同步调 `notifySceneManagerLeaveOrEnqueue`(:98 / :105)。(2026-12-24 起函数名是 `leaveSceneOrRetryLater`,清理任务在删会话的
+   同一段脚本里就登记好了,见 [location-release-binding.md](location-release-binding.md) §21)
 3. `notifySceneManagerLeave`(leasemonitor.go:286):会话的 SceneId 恒为 0,所以由 `resolveSceneManagerSceneID`(:319-332)
    **现读** `player:{id}:location` 取 SceneId。发出的 `LeaveSceneRequest` 只带 PlayerId 与 SceneId(:304-307)。
 4. scene_manager `LeaveScene`(leavescenelogic.go:116):GET 原文 → 只比 SceneId → `luaDeletePlayerLocationIfUnchanged`(:33)。

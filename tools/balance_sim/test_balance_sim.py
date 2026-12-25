@@ -643,7 +643,8 @@ def test_compliance_audit_detects_anomalies() -> None:
     report = audit_all_84_tables(TableBundle(
         {**live.tables, "SpiritShopGoods": [goods], "Reward": [{"id": 1, "reward": [{"reward_item": 1}]}],
          "Class": [{"id": 5, "skill": [1, 1, 1]}], "GuildDonate": [{"id": 1, "daily_limit": 3}],
-         "Monster": [{"id": rid, "strength": 100 if rid == 11 else 200} for rid in (10, 11, 12, 15, 16)]},
+         "Dungeon": [{"id": did, "monster": [did]} for did in (1, 2, 3)],
+         "Monster": [{"id": 1, "strength": 100}, {"id": 2, "strength": 300}, {"id": 3, "strength": 200}]},
         {**live.raw_sheets, "GuildDonate": dataclasses.replace(donate, names=[*donate.names, "daily_limit"])}))
     assert report["verdict_counts"]["total_tables"] == len(live.raw_sheets)
     tables_flagged = {(f["table"], f["category"]) for f in report["findings"]}

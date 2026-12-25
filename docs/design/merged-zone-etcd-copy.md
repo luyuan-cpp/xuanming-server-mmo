@@ -1,7 +1,7 @@
 # 合服映射的 etcd 副本:目录第 0 片失联时 data_service 照样启动
 
 > **状态(2026-11-27,Claude Code)**:设计定稿,两批都已落码,**未编译、未运行**。验证命令见 `docs/PROGRESS.md` 2026-11-27 的两条:「合服映射的 etcd 副本」(第一批:data_service 读侧)、「合服映射的 etcd 副本第二批」(合服工具提交后发布、审计比对副本、共享包)。第二批按 PROGRESS 那一条的命令跑就覆盖第一批。
-> **提交情况**:两批的代码都已随负责人的快照提交 `bcea63be6`、`6b4ae7852` 进 main。`tools/merge_zone` 要先 `go mod tidy` 才编得过:go.mod 缺 etcd 的间接依赖,go.sum 已先并入 `go/shared/go.sum`。
+> **提交情况**:两批的代码都已随负责人的快照提交 `bcea63be6`、`6b4ae7852` 进 main。`tools/merge_zone/go.mod` 当时缺 10 行 etcd 间接依赖,整个模块编不过;12-24 已补上,不用再先跑 `go mod tidy`,这个模块也进了「Go 全模块门禁」(见 [CI 从来不跑的测试](smoke-only-defect-gates.md#ci-从来不跑的测试2026-12-24))。
 > **待办与换电脑接手**:见[交接单](../handoff/merged-zone-etcd-copy-handoff-20261127.md),包括 Gemini 验证、第二批独立复核、多实例演练,以及定案清单。
 > **来源**:[启动期故障隔离](data-service-startup-isolation.md) §10 的最后一个启动硬依赖:合服映射 `zone_merged_into` 只在目录第 0 片。
 > **证据口径**:静态阅读本仓代码(`go/data_service`、`go/shared/placement`、`go/shared/mergedzone`、`go/shared/dbplacement`、`tools/merge_zone`、`tools/scripts`、`deploy`),没有运行证据。
@@ -281,7 +281,7 @@ data_service(10):
 15. `tools/merge_zone/route_store.go`:`Committed`、记下第 0 片库名。
 16. `tools/merge_zone/merge_test.go`。
 17. `tools/merge_zone/merge_integration_test.go`:真库上核对发布的版本等于历史行数。
-18. `tools/merge_zone/go.mod`:加 etcd 客户端;它的间接依赖由 `go mod tidy` 补。
+18. `tools/merge_zone/go.mod`:加 etcd 客户端;它的间接依赖 12-24 补上(原定由 `go mod tidy` 补,一直没做)。
 19. `tools/merge_zone/go.sum`:先并入 `go/shared/go.sum` 的全部行(同一模块同一版本的校验和两边逐字相同,合并时核过没有冲突),`go mod tidy` 离线就能补齐、并删掉用不到的行,不用连 sum.golang.org。
 
 脚本与部署(5):

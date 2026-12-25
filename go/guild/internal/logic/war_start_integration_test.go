@@ -3,7 +3,7 @@
 package logic
 
 // 帮战开战入口 StartGuildWarBattle 走完整请求路径的回归用例(r2-gw#1,第 4 轮单 §7.1「剩余与取舍」第 1 条):
-// 真 MySQL(帮会、灵脉、追杀令表)+ miniredis(玩家位置与分线目录)+ 抓包的 match 替身。
+// 真 MySQL(帮会、灵脉、追杀令表)+ miniredis(玩家位置与分线目录)+ 抓包的 match 替身。总览与野外点选共用这套夹具,用例在文件末尾。
 //
 // 断言只看冻结进 match 开战请求的 GuildWar 上下文:结算按它动哪座灵脉的旗、结哪张追杀令,它就是 r2-gw#1 的落点。
 // 纯函数 clientWarTargetHints 的表格用例在 war_logic_test.go;这里钉的是各分支怎么用它 ——
@@ -12,12 +12,16 @@ package logic
 //   - 追杀榜直打只采信追杀令号,同样过 BountyHuntable,不合格的单整笔拒绝、不开局;
 //   - 打守旗阵只采信灵脉号,防守帮取灵脉此刻的主人。
 //
+// 谁能被点、谁一起上由 war_roster.go 判,表格用例在 war_roster_test.go;这里只验事实真的从库、Redis、match 与等级来源读到了。
+//
 // 运行:`go test -tags integration ./internal/logic -run TestWarStartIntegration -count=1 -v`,设 GUILD_TEST_MYSQL_DSN。
 // 库的用法与 economy_flow_integration_test.go 文件头一致:只借 DSN 的账号,每个用例自建一次性库、结束 DROP;DSN 为空时 Skip。
 
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"testing"
@@ -32,9 +36,13 @@ import (
 	"guild/internal/data"
 	"guild/internal/war"
 	battlepb "proto/battle"
+	friendpb "proto/friend"
 	pb "proto/guild"
+	matchpb "proto/match"
+	plpb "proto/player_locator"
 	scenepb "proto/scene"
 	smpb "proto/scene_manager"
+	tablepb "shared/generated/pb/table"
 	"shared/redisslot"
 )
 
@@ -56,18 +64,21 @@ const (
 	warStartQinglanSceneConf uint32 = 34
 	warStartForgedBountyID   uint64 = 990001
 	warStartHookedBountyID   uint64 = 990002
-	warStartClientRequestID  uint64 = 31001
 	warStartOffLeylineScene  uint64 = 41001
 	warStartQinglanSceneInst uint64 = 42001
 	warStartBountyLifetimeMs uint64 = 24 * 3600 * 1000
 )
 
 type warStartEnv struct {
-	db    *sql.DB
-	rdb   *goredis.Client
-	match *stubMatchInternalForWar
-	logic *GuildLogic
-	nowMs uint64
+	db      *sql.DB
+	redis   *miniredis.Miniredis
+	rdb     *goredis.Client
+	match   *stubMatchInternalForWar
+	levels  *stubWarLevels
+	friends *stubWarFriends
+	alerts  *recordingWarAlertNotifier
+	logic   *GuildLogic
+	nowMs   uint64
 }
 
 func newWarStartEnv(t *testing.T) *warStartEnv {
@@ -90,26 +101,35 @@ func newWarStartEnv(t *testing.T) *warStartEnv {
 	nowMs := uint64(now.UnixMilli())
 	minter := &sequenceMinter{}
 	minter.next.Store(950_000)
-	match := &stubMatchInternalForWar{}
-	l := NewGuildLogic(repo, nil, nil, &fakeHomeZones{zone: warStartZone},
+	env := &warStartEnv{
+		db: db, redis: mr, rdb: rdb, nowMs: nowMs,
+		match:   &stubMatchInternalForWar{},
+		levels:  &stubWarLevels{levels: map[uint64]uint32{}},
+		friends: &stubWarFriends{resp: &friendpb.BatchCheckSocialRelationsResponse{}},
+		alerts:  &recordingWarAlertNotifier{},
+	}
+	env.logic = NewGuildLogic(repo, nil, nil, &fakeHomeZones{zone: warStartZone}, WithNotifier(env.alerts),
 		WithWar(WarDeps{
 			Repo:         warRepo,
 			OpIDs:        minter,
-			Match:        match,
+			BountyIDs:    minter,
+			Match:        env.match,
+			Display:      env.levels,
+			Friends:      env.friends,
 			PlayerRedis:  rdb,
 			ControlRedis: rdb,
 			Now:          func() time.Time { return now },
 		}))
-
-	env := &warStartEnv{db: db, rdb: rdb, match: match, logic: l, nowMs: nowMs}
 	env.seedGuild(t, warStartAttackerG, warStartAttacker)
 	env.seedGuild(t, warStartDefenderG, warStartDefender)
 	env.seedGuild(t, warStartThirdG, warStartThird)
-	require.NoError(t, warRepo.EnsureZoneLeylines(context.Background(), warStartZone, nowMs))
+	_, err = warRepo.EnsureZoneLeylines(context.Background(), warStartZone, nowMs)
+	require.NoError(t, err)
+	env.placePlayer(t, warStartAttacker, 0, warStartOffLeylineScene) // 不在场景里的人开不了战;要站在别处的用例自己再放
 	return env
 }
 
-// seedGuild 直接写 MySQL:1 级帮会、只有帮主一人(写法同 economyFlowEnv.seedGuild)。
+// seedGuild 直接写 MySQL:1 级帮会、只有到了参战门槛的帮主一人(写法同 economyFlowEnv.seedGuild)。
 func (e *warStartEnv) seedGuild(t *testing.T, guildID, leaderID uint64) {
 	t.Helper()
 	ctx := context.Background()
@@ -119,10 +139,16 @@ func (e *warStartEnv) seedGuild(t *testing.T, guildID, leaderID uint64) {
 		VALUES (?, ?, ?, ?, ?, '', 1, 30, ?, 0, 0)`,
 		guildID, name, name, leaderID, constants.DefaultInitLevel, warStartZone)
 	require.NoError(t, err)
-	_, err = e.db.ExecContext(ctx, `INSERT INTO guild_member
+	e.seedMember(t, guildID, leaderID, constants.RoleLeader)
+}
+
+func (e *warStartEnv) seedMember(t *testing.T, guildID, playerID uint64, role uint32) {
+	t.Helper()
+	_, err := e.db.ExecContext(context.Background(), `INSERT INTO guild_member
 		(guild_id, player_id, role, join_time_ms, last_active_ms, contribution_total, contribution_balance)
-		VALUES (?, ?, ?, 1, 1, 0, 0)`, guildID, leaderID, constants.RoleLeader)
+		VALUES (?, ?, ?, 1, 1, 0, 0)`, guildID, playerID, role)
 	require.NoError(t, err)
+	e.levels.levels[playerID] = war.DefaultMinLevel
 }
 
 func (e *warStartEnv) setLeylineOwner(t *testing.T, leylineID uint32, ownerGuildID uint64) {
@@ -174,8 +200,7 @@ func (e *warStartEnv) activeBountyOnDefender(bountyID uint64, zoneID uint32, pub
 }
 
 // placePlayer 写玩家位置(scene_manager 的 location 键)。sceneConfigID 非 0 时把这条线登记进该图的分线目录;
-// 为 0 时不登记 —— resolvePlayerScene 只对照 warSceneConfigIDs(安全区主城与三座灵脉图)的目录,查不到就是「在线、地图未知」,即非灵脉、非安全区的野外。
-// 目录键的拼法照抄 war_logic.go 的 resolvePlayerScene(那边改了这里要跟)。
+// 为 0 时不登记 —— playerScenesOf 只对照 warSceneConfigIDs(安全区主城与三座灵脉图)的目录,查不到就是「在线、地图未知」,即非灵脉、非安全区的野外。
 func (e *warStartEnv) placePlayer(t *testing.T, playerID uint64, sceneConfigID uint32, sceneID uint64) {
 	t.Helper()
 	ctx := context.Background()
@@ -185,8 +210,7 @@ func (e *warStartEnv) placePlayer(t *testing.T, playerID uint64, sceneConfigID u
 	if sceneConfigID == 0 {
 		return
 	}
-	dirKey := fmt.Sprintf("world_channel_directory:%s:%d",
-		redisslot.ZoneControlTag(redisslot.ControlFamilySceneControl, warStartZone), sceneConfigID)
+	dirKey := channelDirectoryKey(warStartZone, sceneConfigID)
 	dir := &scenepb.SceneChannelDirectory{ZoneId: warStartZone, SceneConfigId: sceneConfigID}
 	if cur, getErr := e.rdb.Get(ctx, dirKey).Bytes(); getErr == nil {
 		require.NoError(t, proto.Unmarshal(cur, dir))
@@ -206,7 +230,6 @@ func (e *warStartEnv) placePlayer(t *testing.T, playerID uint64, sceneConfigID u
 func (e *warStartEnv) start(t *testing.T, req *pb.StartGuildWarBattleRequest) *pb.StartGuildWarBattleResponse {
 	t.Helper()
 	e.match.captured = nil
-	req.ClientRequestId = warStartClientRequestID
 	resp, err := e.logic.StartGuildWarBattle(clientCtx(warStartAttacker), req)
 	require.NoError(t, err)
 	return resp
@@ -218,6 +241,8 @@ func (e *warStartEnv) requireStarted(t *testing.T, resp *pb.StartGuildWarBattleR
 	require.Nil(t, resp.GetErrorMessage(), "开战应被受理")
 	require.NotNil(t, e.match.captured, "开战应送到 match")
 	require.Equal(t, uint64(778899), resp.GetBattleId())
+	require.NotZero(t, e.match.captured.GetRequestId(), "开战请求号由服务端现发")
+	require.Equal(t, e.match.captured.GetRequestId(), e.match.captured.GetActivityContext().GetLaunchRequestId())
 	gw := e.match.captured.GetActivityContext().GetGuildWar()
 	require.NotNil(t, gw)
 	require.Equal(t, warStartAttackerG, gw.GetAttackerGuildId())
@@ -280,6 +305,7 @@ func TestWarStartIntegrationLivePlayerDropsForgedBountyAndLeyline(t *testing.T) 
 		status:        pb.GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_ACTIVE,
 		expiresAtMs:   env.nowMs + warStartBountyLifetimeMs,
 	})
+	env.raiseChallenge(t, warStartDefender)
 
 	resp := env.start(t, &pb.StartGuildWarBattleRequest{
 		TargetKind:     pb.GuildWarTargetKind_GUILD_WAR_TARGET_KIND_LIVE_PLAYER,
@@ -310,6 +336,7 @@ func TestWarStartIntegrationLivePlayerAutoHooksOnlyHuntableBounties(t *testing.T
 		t.Run(tc.name, func(t *testing.T) {
 			env := newWarStartEnv(t)
 			env.seedBounty(t, env.activeBountyOnDefender(warStartHookedBountyID, tc.zoneID, tc.publicBoard))
+			env.raiseChallenge(t, warStartDefender)
 
 			resp := env.start(t, &pb.StartGuildWarBattleRequest{
 				TargetKind:     pb.GuildWarTargetKind_GUILD_WAR_TARGET_KIND_LIVE_PLAYER,
@@ -344,8 +371,9 @@ func TestWarStartIntegrationBountyKindTrustsOnlyAHuntableBounty(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			env := newWarStartEnv(t)
 			env.seedBounty(t, env.activeBountyOnDefender(warStartHookedBountyID, tc.zoneID, tc.publicBoard))
-			// 追杀榜直打要求目标在线且不在安全区:放在非灵脉野外。
+			// 目标没挂牌,也不在灵脉图上:要追到他身边(同一条分线、不在主城)才打得了。
 			env.placePlayer(t, warStartDefender, 0, warStartOffLeylineScene)
+			env.placePlayer(t, warStartAttacker, 0, warStartOffLeylineScene)
 
 			resp := env.start(t, &pb.StartGuildWarBattleRequest{
 				TargetKind: pb.GuildWarTargetKind_GUILD_WAR_TARGET_KIND_BOUNTY,
@@ -389,4 +417,278 @@ func TestWarStartIntegrationGarrisonTrustsOnlyTheLeyline(t *testing.T) {
 	meta, ok := war.LeylineByID(warStartLeylineBaxian)
 	require.True(t, ok)
 	require.Equal(t, meta.GuardianBattleConfigID, env.match.captured.GetBattleConfigId())
+}
+
+// seedPlayerState 写一名玩家的帮战个人态:挂牌与否、免战与否、连胜(按赢过两个不同的人算)、最近活跃时刻。
+func (e *warStartEnv) seedPlayerState(t *testing.T, playerID uint64, openChallenge, peaceMode, streak uint32, updatedMs uint64) {
+	t.Helper()
+	_, err := e.db.ExecContext(context.Background(),
+		"INSERT INTO `guild_war_player_state` (`player_id`,`zone_id`,`open_challenge`,`peace_mode`,`streak_count`,`streak_distinct_count`,`updated_ms`) VALUES (?,?,?,?,?,2,?)",
+		playerID, warStartZone, openChallenge, peaceMode, streak, updatedMs)
+	require.NoError(t, err)
+}
+
+// raiseChallenge 让 playerID 挂着迎战站在普通野外:从面板上隔空点得到他。
+func (e *warStartEnv) raiseChallenge(t *testing.T, playerID uint64) {
+	t.Helper()
+	e.seedPlayerState(t, playerID, 1, 0, 0, e.nowMs)
+	e.placePlayer(t, playerID, 0, warStartOffLeylineScene)
+}
+
+// 每次开战一个新号:号是 match 判重的持久键,同一个帮两次开战撞了号,后一次就开不了。发不出号不开局。
+func TestWarStartIntegrationMintsARequestIDPerStart(t *testing.T) {
+	env := newWarStartEnv(t)
+	siege := &pb.StartGuildWarBattleRequest{TargetKind: kindSiege, LeylineId: warStartLeylineBaxian}
+	env.requireStarted(t, env.start(t, siege))
+	first := env.match.captured.GetRequestId()
+	env.requireStarted(t, env.start(t, siege))
+	require.NotEqual(t, first, env.match.captured.GetRequestId())
+
+	for _, minter := range []IDMinter{nil, &countingMinter{err: errors.New("id issuer is down")}, &countingMinter{id: 0}} {
+		env.logic.war.OpIDs = minter
+		require.Equal(t, constants.ErrIDGenUnavailable, env.start(t, siege).GetErrorMessage().GetId())
+		require.Nil(t, env.match.captured)
+	}
+}
+
+// 自己正在打时说的是自己,也不带上那一局的号:带了,客户端会把它当成「目标正在打」弹出去观战。
+func TestWarStartIntegrationOwnBattleIsNotTheTargets(t *testing.T) {
+	env := newWarStartEnv(t)
+	require.NoError(t, env.redis.Set(redisslot.BattleLockKey(warStartAttacker), "5001"))
+	resp := env.start(t, &pb.StartGuildWarBattleRequest{TargetKind: kindSiege, LeylineId: warStartLeylineBaxian})
+	require.Equal(t, uint32(tablepb.MatchError_kMatchInBattle), resp.GetErrorMessage().GetId())
+	require.Zero(t, resp.GetOffenderBattleId())
+	require.Nil(t, env.match.captured)
+}
+
+// 约战直打只打正在约战的那个帮:先打他们挂牌的人,没有就攻他们占着的灵脉,都没有就不开局。
+// 第三方帮挂着牌、占着其余灵脉也不去打:那样的一局不计入约战。
+func TestWarStartIntegrationFeudDuelOnlyFightsTheOpponent(t *testing.T) {
+	env := newWarStartEnv(t)
+	env.logic.onlineResolver = NewOnlineStatusResolver(env.rdb)
+	for _, leyline := range war.AllLeylines {
+		env.setLeylineOwner(t, leyline.ID, warStartThirdG)
+	}
+	env.raiseChallenge(t, warStartThird)
+	writeSession(t, env.redis, warStartThird, plpb.PlayerSessionState_SESSION_STATE_ONLINE)
+	duel := &pb.StartGuildWarBattleRequest{TargetKind: kindFeud}
+	refused := func(want uint32) {
+		t.Helper()
+		require.Equal(t, want, env.start(t, duel).GetErrorMessage().GetId())
+		require.Nil(t, env.match.captured)
+	}
+
+	refused(constants.ErrWarFeudNotFound)
+	env.seedActiveFeud(t, 66601, warStartDefenderG, warStartAttackerG, env.nowMs+3_600_000)
+	refused(constants.ErrWarTargetOffline)
+
+	env.setLeylineOwner(t, warStartLeylineQinglan, warStartDefenderG)
+	gw := env.requireStarted(t, env.start(t, duel))
+	require.Equal(t, uint32(pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_GARRISON_SIEGE), gw.GetWarBattleKind())
+	require.Equal(t, warStartLeylineQinglan, gw.GetLeylineId())
+	require.Equal(t, warStartDefenderG, gw.GetDefenderGuildId())
+
+	env.raiseChallenge(t, warStartDefender)
+	writeSession(t, env.redis, warStartDefender, plpb.PlayerSessionState_SESSION_STATE_ONLINE)
+	gw = env.requireStarted(t, env.start(t, duel))
+	require.Equal(t, []uint64{warStartDefender}, env.match.captured.GetDefenderPlayerIds())
+	require.Equal(t, warStartDefenderG, gw.GetDefenderGuildId())
+
+	_, err := env.db.ExecContext(context.Background(), "UPDATE guild_war_feud SET ends_at_ms = ?", env.nowMs)
+	require.NoError(t, err)
+	refused(constants.ErrWarFeudNotFound)
+}
+
+// 两队人当面开战:双方在同一条分线上的队友一起上。名单连同次序送给 match,也冻结进开战上下文(结算按它认首人)。
+// 读不到队伍时不开局:按单人开,等于把对方一队人拆开打。
+func TestWarStartIntegrationPartiesFightTogether(t *testing.T) {
+	env := newWarStartEnv(t)
+	const ourMate, theirMate = uint64(8111), uint64(8112)
+	env.seedMember(t, warStartAttackerG, ourMate, constants.RoleMember)
+	env.seedMember(t, warStartDefenderG, theirMate, constants.RoleMember)
+	attackers, defenders := []uint64{warStartAttacker, ourMate}, []uint64{warStartDefender, theirMate}
+	for _, playerID := range append(attackers, defenders...) {
+		env.placePlayer(t, playerID, 0, warStartOffLeylineScene)
+	}
+	env.match.teams = map[uint64]*matchpb.PlayerTeam{
+		warStartAttacker: {LeaderId: warStartAttacker, MemberIds: []uint64{ourMate, warStartAttacker}},
+		warStartDefender: {LeaderId: theirMate, MemberIds: []uint64{theirMate, warStartDefender}},
+	}
+	field := &pb.StartGuildWarBattleRequest{
+		TargetKind: pb.GuildWarTargetKind_GUILD_WAR_TARGET_KIND_FIELD_PLAYER, TargetPlayerId: warStartDefender,
+	}
+
+	gw := env.requireStarted(t, env.start(t, field))
+	require.Equal(t, attackers, env.match.captured.GetAttackerPlayerIds(), "发起人在前")
+	require.Equal(t, defenders, env.match.captured.GetDefenderPlayerIds(), "被点的人在前,不管他是不是队长")
+	require.Equal(t, attackers, gw.GetAttackerPlayerIds())
+	require.Equal(t, defenders, gw.GetDefenderPlayerIds())
+
+	env.match.teamsErr = errors.New("match is down")
+	require.Equal(t, constants.ErrWarServiceBusy, env.start(t, field).GetErrorMessage().GetId())
+	require.Nil(t, env.match.captured)
+}
+
+// 踢馆警报只响给占领帮,一分钟里连开几局也只响一次,旗势是大旗此刻的百分比。
+func TestWarStartIntegrationSiegeAlertsTheOwnerOncePerMinute(t *testing.T) {
+	env := newWarStartEnv(t)
+	env.setLeylineOwner(t, warStartLeylineBaxian, warStartThirdG)
+	for range 2 {
+		env.requireStarted(t, env.start(t, &pb.StartGuildWarBattleRequest{
+			TargetKind: pb.GuildWarTargetKind_GUILD_WAR_TARGET_KIND_LEYLINE_GARRISON, LeylineId: warStartLeylineBaxian,
+		}))
+	}
+	require.Equal(t, [][]uint64{{warStartThird}}, env.alerts.recipients)
+	alert := env.alerts.alerts[0]
+	require.Equal(t, pb.GuildWarAlertKind_GUILD_WAR_ALERT_KIND_LEYLINE_UNDER_SIEGE, alert.GetKind())
+	require.Equal(t, "war-start-7101", alert.GetAttackerGuildName())
+	require.Equal(t, "war-start-7103", alert.GetDefenderGuildName())
+	require.Equal(t, war.DefaultLeylineCaptureInitHP*100/war.DefaultLeylineMaxBannerHP, alert.GetBannerHpPercent())
+}
+
+// 发追杀令要有过节:他近一天里赢过本帮。好友之间不行,问不到是不是好友也不行。
+func TestWarStartIntegrationBountyNeedsAGrievance(t *testing.T) {
+	env := newWarStartEnv(t)
+	post := func() uint32 {
+		resp, err := env.logic.PostGuildWarBounty(clientCtx(warStartAttacker), &pb.PostGuildWarBountyRequest{
+			TargetPlayerId: warStartDefender, Tier: pb.GuildWarBountyTier_GUILD_WAR_BOUNTY_TIER_NORMAL_SILVER, PublicBoard: true,
+		})
+		require.NoError(t, err)
+		return resp.GetErrorMessage().GetId()
+	}
+	require.Equal(t, constants.ErrWarBountyInvalidTarget, post(), "他没赢过本帮")
+
+	summary, err := json.Marshal(warBattleSummary{AttackerIDs: []uint64{warStartDefender}, DefenderIDs: []uint64{warStartAttacker}})
+	require.NoError(t, err)
+	_, err = env.db.ExecContext(context.Background(),
+		"INSERT INTO `guild_war_battle` (`battle_id`,`zone_id`,`war_battle_kind`,`attacker_guild_id`,`defender_guild_id`,`outcome`,`summary_payload`,`finished_at_ms`) VALUES (?,?,?,?,?,1,?,?)",
+		6001, warStartZone, uint32(pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_FIELD_ROAD), warStartDefenderG, warStartAttackerG, summary, env.nowMs-1000)
+	require.NoError(t, err)
+
+	env.friends.resp.AllAreFriends = true
+	require.Equal(t, constants.ErrWarBountyInvalidTarget, post(), "好友")
+	env.friends.err = errors.New("friend service is down")
+	require.Equal(t, constants.ErrWarServiceBusy, post())
+	env.friends.err, env.friends.resp.AllAreFriends = nil, false
+	require.Zero(t, post())
+	require.Equal(t, constants.ErrWarBountyAlreadyActive, post(), "他身上已经挂着一张")
+}
+
+// 切回和平免战:打着的时候不行;在主城立刻生效,在别处要等脱战满冷却。
+func TestWarStartIntegrationPeaceWaitsOutTheCooldownExceptInTheMainCity(t *testing.T) {
+	env := newWarStartEnv(t)
+	setPeace := func(on bool) uint32 {
+		resp, err := env.logic.SetGuildWarStance(clientCtx(warStartAttacker), &pb.SetGuildWarStanceRequest{SetPeaceMode: proto.Bool(on)})
+		require.NoError(t, err)
+		return resp.GetErrorMessage().GetId()
+	}
+	env.placePlayer(t, warStartAttacker, 0, warStartOffLeylineScene)
+	require.NoError(t, env.redis.Set(redisslot.BattleLockKey(warStartAttacker), "5001"))
+	require.Equal(t, constants.ErrWarPeaceCooldown, setPeace(true), "正在打")
+	env.redis.Del(redisslot.BattleLockKey(warStartAttacker))
+
+	require.Zero(t, setPeace(true))
+	require.Zero(t, setPeace(false), "开战意随时可以,从此刻起算冷却")
+	require.Equal(t, constants.ErrWarPeaceCooldown, setPeace(true))
+	env.placePlayer(t, warStartAttacker, war.SafeZoneSceneConfigID, 43001)
+	require.Zero(t, setPeace(true), "人在主城")
+}
+
+// 刚离帮的人去领分红:映射缓存还指着旧帮,事务里查不到他。要回「你不在帮会」,不是服务器内部错误;缓存顺手改对。
+func TestWarStartIntegrationClaimAfterLeavingSaysNotInGuild(t *testing.T) {
+	env := newWarStartEnv(t)
+	_, err := env.logic.GetGuildWarOverview(clientCtx(warStartAttacker), &pb.GetGuildWarOverviewRequest{}) // 先让映射进缓存
+	require.NoError(t, err)
+	_, err = env.db.ExecContext(context.Background(), "DELETE FROM guild_member WHERE player_id = ?", warStartAttacker)
+	require.NoError(t, err)
+
+	claimed, err := env.logic.ClaimGuildWarDividend(clientCtx(warStartAttacker), &pb.ClaimGuildWarDividendRequest{})
+	require.NoError(t, err)
+	require.Equal(t, constants.ErrNotInGuild, claimed.GetErrorMessage().GetId())
+	guildID, err := env.logic.repo.GetPlayerGuildID(context.Background(), warStartAttacker)
+	require.NoError(t, err)
+	require.Zero(t, guildID)
+}
+
+// 一键开战只找此刻在线的挂牌玩家:最近活跃的那个已经下线(挂牌标记还在),要跳过他打下一个。在线与否读不出来时整笔报错、不开局。
+func TestWarStartIntegrationQuickAutoSkipsOfflineChallengers(t *testing.T) {
+	env := newWarStartEnv(t)
+	env.logic.onlineResolver = NewOnlineStatusResolver(env.rdb)
+	env.seedPlayerState(t, warStartThird, 1, 0, 0, env.nowMs)
+	env.seedPlayerState(t, warStartDefender, 1, 0, 0, env.nowMs-1000)
+	env.placePlayer(t, warStartDefender, 0, warStartOffLeylineScene)
+	writeSession(t, env.redis, warStartDefender, plpb.PlayerSessionState_SESSION_STATE_ONLINE)
+	quickAuto := &pb.StartGuildWarBattleRequest{TargetKind: pb.GuildWarTargetKind_GUILD_WAR_TARGET_KIND_QUICK_AUTO}
+
+	gw := env.requireStarted(t, env.start(t, quickAuto))
+	require.Equal(t, []uint64{warStartDefender}, env.match.captured.GetDefenderPlayerIds())
+	require.Equal(t, warStartDefenderG, gw.GetDefenderGuildId())
+
+	require.NoError(t, env.redis.Set(playerSessionKey(warStartThird), "\x08")) // 解不开的会话
+	env.match.captured = nil
+	_, err := env.logic.StartGuildWarBattle(clientCtx(warStartAttacker), quickAuto)
+	require.Error(t, err)
+	require.Nil(t, env.match.captured, "不能当成没有活人、改去打守旗阵")
+}
+
+// 野外点选:附近每个人各归各的帮、姿态、战斗与追杀令;自己和 0 号不出现,没入帮的人不能打。
+func TestWarStartIntegrationInspectReadsEachNearbyPlayer(t *testing.T) {
+	env := newWarStartEnv(t)
+	const fighting, stranger = uint64(5001), uint64(8999)
+	env.seedBounty(t, env.activeBountyOnDefender(warStartHookedBountyID, warStartZone, 1))
+	env.seedPlayerState(t, warStartThird, 0, 1, 4, env.nowMs)
+	require.NoError(t, env.redis.Set(redisslot.BattleLockKey(warStartThird), fmt.Sprint(fighting)))
+
+	resp, err := env.logic.InspectFieldWarTargets(clientCtx(warStartAttacker),
+		&pb.InspectFieldWarTargetsRequest{PlayerIds: []uint64{0, warStartAttacker, warStartDefender, warStartThird, stranger}})
+	require.NoError(t, err)
+	require.Nil(t, resp.GetErrorMessage())
+	require.Len(t, resp.GetTargets(), 3)
+	for i, want := range []*pb.FieldWarTargetBrief{
+		{PlayerId: warStartDefender, GuildId: warStartDefenderG, GuildName: "war-start-7102", CanAttackNow: true,
+			ActiveBountyId: warStartHookedBountyID, ActiveBountyRewardSilver: 5000, ActiveBountyTier: pb.GuildWarBountyTier(1)},
+		{PlayerId: warStartThird, GuildId: warStartThirdG, GuildName: "war-start-7103", PeaceMode: true, Streak: 4, InBattle: true, BattleId: fighting},
+		{PlayerId: stranger},
+	} {
+		require.True(t, proto.Equal(want, resp.GetTargets()[i]), "want %v, got %v", want, resp.GetTargets()[i])
+	}
+}
+
+// 总览整页走一遍:每份名单都取得到、归到对的人和帮上。这套夹具的连接就是业务连接池,语句过不了校验器的话这里会报错。
+func TestWarStartIntegrationOverviewFillsEverySection(t *testing.T) {
+	env := newWarStartEnv(t)
+	env.setLeylineOwner(t, warStartLeylineQinglan, warStartThirdG)
+	env.placePlayer(t, warStartDefender, warStartQinglanSceneConf, warStartQinglanSceneInst)
+	env.seedBounty(t, env.activeBountyOnDefender(warStartHookedBountyID, warStartZone, 1))
+	env.seedPlayerState(t, warStartDefender, 1, 0, 0, env.nowMs)
+	env.seedPlayerState(t, warStartThird, 0, 0, 5, env.nowMs)
+
+	resp, err := env.logic.GetGuildWarOverview(clientCtx(warStartAttacker), &pb.GetGuildWarOverviewRequest{})
+	require.NoError(t, err)
+	require.Nil(t, resp.GetErrorMessage())
+
+	require.Len(t, resp.GetLeylines(), len(war.AllLeylines))
+	qinglan := resp.GetLeylines()[warStartLeylineQinglan-1]
+	require.Equal(t, "war-start-7103", qinglan.GetOwnerGuildName())
+	require.Equal(t, warStartQinglanSceneInst, qinglan.GetRecommendedSceneId())
+	require.Empty(t, resp.GetLeylines()[warStartLeylineBaxian-1].GetOwnerGuildName(), "无主灵脉")
+
+	require.Len(t, resp.GetLiveTargets(), 1)
+	challenger := resp.GetLiveTargets()[0]
+	require.Equal(t, warStartDefender, challenger.GetPlayerId())
+	require.Equal(t, "war-start-7102", challenger.GetGuildName())
+	require.Equal(t, warStartHookedBountyID, challenger.GetActiveBountyId())
+	require.EqualValues(t, 1, challenger.GetPartySize(), "没组队算一人")
+
+	require.Len(t, resp.GetStreakBounties(), 1)
+	require.Equal(t, warStartThird, resp.GetStreakBounties()[0].GetPlayerId())
+	require.Equal(t, "war-start-7103", resp.GetStreakBounties()[0].GetGuildName())
+
+	require.Len(t, resp.GetBounties(), 1)
+	bounty := resp.GetBounties()[0]
+	require.Equal(t, "war-start-7102", bounty.GetTargetGuildName())
+	require.Equal(t, "war-start-7103", bounty.GetIssuerGuildName())
+	require.True(t, bounty.GetTargetOnline())
+	require.True(t, bounty.GetCanDirectAttack())
+	require.Equal(t, warStartQinglanSceneConf, bounty.GetLastSceneConfigId())
 }

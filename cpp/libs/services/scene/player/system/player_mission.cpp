@@ -92,7 +92,8 @@ void ApplyFollowUps(entt::entity player, const MissionFollowUps& followUps) {
     for (const uint32_t missionId : followUps.chainAccept) {
         const auto result = PlayerMissionSystem::Accept(player, MissionListComp::kPlayerMission,
             missionId, TimeSystem::NowMillisecondsUTC());
-        if (result != kSuccess)
+        // 后面的环玩家可以先手动接:轮到接续时它已在进行或已完成是正常情况。
+        if (result != kSuccess && result != kMissionIdRepeated && result != kMissionAlreadyCompleted)
             LOG_WARN << "Mission chain accept rejected mission=" << missionId << " tip=" << result;
     }
     for (const uint32_t missionId : followUps.completed) {
@@ -264,8 +265,7 @@ uint32_t PlayerMissionSystem::ClaimReward(entt::entity player, uint32_t scope, u
     ItemCountMap items;
     if (const auto error = BuildRewardItems(row->reward_id(), items); error != kSuccess) return error;
     // 人物背包不淘汰存量物品；整批预检失败时不改包，也不消耗领取权。
-    const auto result = BagService::AddItems(player, bag,
-        items, TX_QUEST_REWARD);
+    const auto result = BagService::AddItems(player, bag, BagService::BoundItems(items), TX_QUEST_REWARD);
     if (result != kSuccess) return result;
     // scene EventLoop 内同步提交，无异步间隙；发奖成功后才消耗领取权。
     missions.ClearClaimable(missionId);

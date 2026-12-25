@@ -695,7 +695,7 @@ Test-Case "db 是多副本形态:2 副本滚动更新 + PDB + 反亲和" {
     Assert-NotMatch -Text $block -Pattern $WriterMaxSurgeKeyPattern -Because 'StatefulSet 没有 maxSurge;写了说明还按 Deployment 理解'
     Assert-Match -Text $block -Pattern 'podAntiAffinity' -Because '两个副本不该落在同一个节点上'
     Assert-Match -Text $block -Pattern '(?s)kind: PodDisruptionBudget.*?name: db-pdb.*?minAvailable: 1' -Because 'PDB 必须写在主 manifest 里,独立文件不会被 apply'
-    Assert-Match -Text $block -Pattern 'terminationGracePeriodSeconds: 45' -Because '停机要留出等在途存盘返回的时间(MethodTimeouts 12s)'
+    Assert-Match -Text $block -Pattern 'terminationGracePeriodSeconds: 60' -Because '停机要依次注销、等在途存盘返回(MethodTimeouts 12s)、停审计转发,最坏 54s(算法见 db.yaml)'
     Assert-Match -Text $block -Pattern '(?m)^  minReadySeconds: 20\s*$' -Because '新 Pod Ready 后观察 20s 再停旧 Pod,刚起来就崩的不算可用'
     Assert-NotMatch -Text $block -Pattern 'mmorpg\.io/db-consumer-group|mmorpg\.io/db-group-handoff-from|PLACEHOLDER_DB_' -Because 'go/db 没有 Kafka 消费组了,注解与占位都不该留'
     Assert-Match -Text $block -Pattern 'name: MMORPG_PLAYER_STORE_SECRET_SCENE\s+valueFrom:\s+secretKeyRef: \{name: domain-service-secrets, key: player-store-scene, optional: false\}' -Because '存盘接口是唯一路径,调用密钥缺失要在建 Pod 时就暴露'
@@ -5390,6 +5390,19 @@ function Get-TopLevelYamlBlockText {
     return ($out -join "`n")
 }
 
+Test-Case '每个常驻 Go 服务的清单都注入 POD_IP' {
+    # 背景(docs/design/infra-reconnect-overview.md R25):集群里 ListenOn 是 0.0.0.0,服务写进 etcd 的对外地址取自 POD_IP。
+    # 2026-12-24 查出 scene-manager 与 player-locator 漏了,登记的是 0.0.0.0,别的 Pod 拨到的是自己,而且没有任何报错。
+    # 逐份看文件、不逐个服务点名:以后新加的服务漏了,这里也会红。
+    $manifests = @(Get-ChildItem -LiteralPath (Join-Path (Get-RepoRoot) 'deploy/k8s/manifests/go-svc') -Filter '*.yaml' |
+        Where-Object { [IO.File]::ReadAllText($_.FullName) -cmatch 'name: grpc\b' })
+    Assert-True -Condition ($manifests.Count -ge 16) -Because "常驻 Go 服务有 16 个,只认出 $($manifests.Count) 份清单,是识别方法失效了"
+    $missing = @($manifests | Where-Object {
+        [IO.File]::ReadAllText($_.FullName) -cnotmatch 'name: POD_IP\s+valueFrom:\s+fieldRef:\s+(?:fieldPath: status\.podIP|\{fieldPath: status\.podIP\})'
+    } | ForEach-Object { $_.Name })
+    Assert-Equal -Expected '' -Actual ($missing -join ',') -Because '这些服务会把别人拨不通的地址写进 etcd'
+}
+
 Test-Case 'guild 部署形态:全局池 2 副本滚动 + PDB + 反亲和 + POD_IP;资产密钥默认不注入;迁移 Job 先于 Deployment' {
     Assert-Equal -Expected 0 -Actual $guildInfraRun.ExitCode -Because "带全局 Go 服务的 infra-up DryRun 必须成功。输出: $($guildInfraRun.Output)"
     $block = @(Get-ManifestBlocks -Output $guildInfraRun.Output | Where-Object {
@@ -5403,7 +5416,7 @@ Test-Case 'guild 部署形态:全局池 2 副本滚动 + PDB + 反亲和 + POD_I
     Assert-NotMatch -Text $block -Pattern $WriterMaxSurgeKeyPattern -Because 'StatefulSet 没有 maxSurge;写了说明还按 Deployment 理解'
     Assert-Match -Text $block -Pattern 'podAntiAffinity' -Because '两个副本不该落在同一个节点上'
     Assert-Match -Text $block -Pattern '(?s)kind: PodDisruptionBudget.*?name: guild-pdb.*?minAvailable: 1' -Because 'PDB 必须写在主 manifest 里'
-    Assert-Match -Text $block -Pattern 'name: POD_IP\s+valueFrom:\s+fieldRef:\s+(?:fieldPath: status\.podIP|\{fieldPath: status\.podIP\})' -Because 'ListenOn 是 0.0.0.0,注册进 etcd 的必须是 Pod IP(go/guild/guild.go advertisedHost)'
+    Assert-Match -Text $block -Pattern 'name: POD_IP\s+valueFrom:\s+fieldRef:\s+(?:fieldPath: status\.podIP|\{fieldPath: status\.podIP\})' -Because 'ListenOn 是 0.0.0.0,注册进 etcd 的必须是 Pod IP(go/guild/guild.go nodeAdvertiseHost)'
     Assert-NotMatch -Text $block -Pattern '(?m)^\s*- name: MMORPG_ASSET_OP_SECRET_GUILD' -Because '资产密钥只在 -AssetOps on 时由脚本注入(Add-GoSvcSecretEnv),manifest 不手写,默认关着不引用 Secret'
     Assert-Match -Text $block -Pattern '(?:containerPort: 9220\s+name: metrics|\{name: metrics,\s*containerPort: 9220\})' -Because 'metrics 端口与 ConfigMap 的 Prometheus.Port 一致'
     $jobIndex = $guildInfraRun.Output.IndexOf('name: guild-migrate')
@@ -5423,13 +5436,14 @@ Test-Case 'guild ConfigMap 镜像 go/guild/etc/guild.yaml;AssetOp / Activity 整
     $embedded = Get-ConfigMapEmbeddedText -Block $cm -FileName 'guild.yaml'
     $flat = ConvertTo-UnprefixedScalars -Scalars (ConvertTo-FlatManifest -Block $cm).Scalars -Prefix 'data.guild.yaml.'
     foreach ($key in @('Name', 'Timeout', 'ApplicationQuotaPerMinute', 'ControlRedis.PoolSizePerNode', 'MySQL.MaxOpenConn', 'MySQL.MaxIdleConn', 'Node.LeaseTTL',
-            'Cache.DefaultTTL', 'Cache.MaxMembers', 'DataServiceRpc.Timeout', 'MatchRpc.Timeout', 'IdSegment.Step', 'IdSegment.MinStep', 'IdSegment.MaxStep')) {
+            'Cache.DefaultTTL', 'Cache.MaxMembers', 'DataServiceRpc.Timeout', 'MatchRpc.Timeout', 'FriendRpc.Timeout', 'FriendRpc.NonBlock', 'IdSegment.Step', 'IdSegment.MinStep', 'IdSegment.MaxStep')) {
         Assert-Equal -Expected (Get-EtcValue -RelativePath 'go/guild/etc/guild.yaml' -KeyPath $key) -Actual ([string]$flat[$key]).Trim('"') -Because "ConfigMap 的 $key 必须等于服务 yaml(单一真相)"
     }
     $expectedAssetOp = (Get-TopLevelYamlBlockText -Text $guildYamlText -Key 'AssetOp') -replace '(?m)^  Enabled:.*$', '  Enabled: false'
     Assert-Equal -Expected $expectedAssetOp -Actual (Get-TopLevelYamlBlockText -Text $embedded -Key 'AssetOp') -Because 'AssetOp 整块原样搬运,只改第一层 Enabled(资产通道打开要先过 08 §8.3 的六条门禁)'
     Assert-Equal -Expected (Get-TopLevelYamlBlockText -Text $guildYamlText -Key 'Activity') -Actual (Get-TopLevelYamlBlockText -Text $embedded -Key 'Activity') -Because 'Activity 整块原样搬运'
     Assert-Equal -Expected (Get-EtcValue -RelativePath 'go/match/etc/match_service.yaml' -KeyPath 'ResultTopicPartitions') -Actual (Get-EtcValue -RelativePath 'go/guild/etc/guild.yaml' -KeyPath 'Activity.TrialResult.Partitions') -Because '历练结果分区数必须等于 match 的结果 topic 分区数,否则结算漏读分区'
+    Assert-Equal -Expected '[friend.contract-battle-infra:50400]' -Actual ([string]$flat['FriendRpc.Endpoints']) -Because '发追杀令前要查好友关系:friend 不写 Etcd.Key(D-13),直连 infra 的 Service;不能把本机 127.0.0.1 搬上集群'
     Assert-NotMatch -Text $embedded -Pattern '(?m)^Etcd\s*:' -Because 'guild 刻意不写 go-zero 的 Etcd 段(D-13),写了会被当成按 zone 切片的发现键'
     # 控制域(缺口第 34 条第 6b 批):dev 没开控制集群,ControlRedis 指向核心 redis.<infra>,与 scene 发布唤醒的是同一套 Redis。
     Assert-Equal -Expected 'redis.contract-battle-infra:6379' -Actual ([string]$flat['ControlRedis.Addrs[0]']).Trim('"') -Because 'ControlRedis 取控制端点(Get-ControlRedisEndpoint)'
@@ -6133,7 +6147,7 @@ Test-Case 'rank 部署形态:全局池 2 副本滚动 + PDB + 反亲和 + POD_IP
     Assert-NotMatch -Text $deploy -Pattern $WriterMaxSurgeKeyPattern -Because 'StatefulSet 没有 maxSurge;写了说明还按 Deployment 理解'
     Assert-Match -Text $deploy -Pattern 'podAntiAffinity' -Because '两个副本不该落在同一个节点上'
     Assert-Match -Text $pdb -Pattern '(?m)^  minAvailable: 1\s*$' -Because 'PDB 必须写在主 manifest 里,至少留一个副本'
-    Assert-Match -Text $deploy -Pattern 'name: POD_IP\s+valueFrom:\s+fieldRef:\s+(?:fieldPath: status\.podIP|\{fieldPath: status\.podIP\})' -Because 'ListenOn 是 0.0.0.0,注册进 etcd 的必须是 Pod IP(go/rank/rank.go advertisedHost)'
+    Assert-Match -Text $deploy -Pattern 'name: POD_IP\s+valueFrom:\s+fieldRef:\s+(?:fieldPath: status\.podIP|\{fieldPath: status\.podIP\})' -Because 'ListenOn 是 0.0.0.0,注册进 etcd 的必须是 Pod IP(go/shared/domainhost)'
     Assert-Match -Text $deploy -Pattern ('(?:containerPort: {0}\s+name: grpc|\{{name: grpc,\s*containerPort: {0}\}})' -f $rankGrpcPort) -Because 'gRPC 容器端口 == 服务 yaml 的 ListenOn'
     # 现役 domainhost 在 metrics HTTP 端口注册 /healthz，SQL/资源尚未就绪时不启动该入口。
     Assert-Match -Text $deploy -Pattern 'readinessProbe:\s+httpGet: \{path: /healthz, port: metrics\}' -Because 'readiness 必须检查现役服务的健康入口'
@@ -6202,7 +6216,7 @@ Test-Case 'match-alerts.yaml:PrometheusRule 形状;规则引用的 match_* 指�
     Assert-True -Condition ($subsystem.Success -and $subsystem.Groups['s'].Value -ceq 'match') -Because '指标前缀必须与实际注册源一致'
     $registered = @([regex]::Matches($sources, 'Name:\s*"(?<n>[a-z0-9_]+)"') | ForEach-Object { 'match_' + $_.Groups['n'].Value })
     $ruleCount = [regex]::Matches($alerts, '(?m)^\s+- alert: ').Count
-    Assert-Equal -Expected 10 -Actual $ruleCount -Because '规则名单:MatchPoolsUnowned / MatchPoolRoundSlow / MatchPoolNoBattleNode / MatchPoolGatherSlotsFull / MatchBackgroundLoopStalled / MatchRankedSeasonNotOpened / MatchRankedSeasonNotFinished / MatchTransactionDeadlock / MatchRetentionPurgeFailing / MatchRetentionBehind(后台循环活性、排位换季、保留期清理的形状与阈值在 loop_liveness_alerts_contract.tests.ps1)'
+    Assert-Equal -Expected 12 -Actual $ruleCount -Because '规则名单:MatchPoolsUnowned / MatchPoolRoundSlow / MatchPoolNoBattleNode / MatchPoolGatherSlotsFull / MatchBackgroundLoopStalled / MatchRankedSeasonNotOpened / MatchRankedSeasonNotFinished / MatchTransactionDeadlock / MatchFormationsStranded / MatchDeadlineAbortOverdue / MatchRetentionPurgeFailing / MatchRetentionBehind(后台循环活性、排位换季、保留期清理的形状与阈值在 loop_liveness_alerts_contract.tests.ps1)'
     # 只扫每条规则的 expr 段,不把 description 里的 SQL 表名(如 match_authority_ticket)误当成指标名;直方图在规则里以 _bucket / _sum / _count 出现,注册名不带后缀。
     $exprBlocks = @([regex]::Matches($alerts, '(?ms)^          expr: \|\n(?<e>.*?)(?=^          for:)') | ForEach-Object { $_.Groups['e'].Value })
     Assert-Equal -Expected $ruleCount -Actual $exprBlocks.Count -Because '每条规则都要能抽出 expr: | 段(否则说明缩进或字段顺序变了)'
@@ -6729,6 +6743,7 @@ Test-Case 'infra-up -AssetOps on:guild / trade 各自只拿自己那把密钥、
     $expectedTrade = (Get-TopLevelYamlBlockText -Text $tradeYamlTextForAssetOp -Key 'AssetOp') -replace '(?m)^  Enabled:.*$', '  Enabled: true'
     Assert-Equal -Expected (ConvertTo-NonBlankLines -Text $expectedTrade) -Actual (ConvertTo-NonBlankLines -Text (Get-TopLevelYamlBlockText -Text $tradeEmbedded -Key 'AssetOp')) -Because 'trade 打开:落地恢复与 Cleanup* 键连同 Enabled=true 一起进 ConfigMap(go/trade/etc/trade.yaml 注释)'
     Assert-Match -Text $tradeEmbedded -Pattern '(?m)^  SecretEnv: MMORPG_ASSET_OP_SECRET_TRADE\s*$' -Because 'SecretEnv 必须是部署侧注入的变量名'
+    Assert-Match -Text $tradeEmbedded -Pattern '(?m)^  Scope: global\s*$' -Because '资产通道打开时 Market.Scope 只能是 global,镜像出 zone 的话 trade 的 config.Validate 拒启'
     Assert-Match -Text $tradeEmbedded -Pattern '(?m)^  WantedSkillBook:\r?\n    Enabled: true\s*$' -Because '负责人 2026-11-27 定:资产通道打开时悬赏求书求购单一起打开(skill-book-wanted-order-trade-escrow.md §11.2 批 C)'
     Assert-Match -Text $tradeEmbedded -Pattern '(?m)^TableDir: /generated/tables\s*$' -Because '求购单读 Skill / SkillScrollCraft,TableDir 指镜像里的表目录'
     $policies = @(
@@ -6740,9 +6755,10 @@ Test-Case 'infra-up -AssetOps on:guild / trade 各自只拿自己那把密钥、
         # 其余收玩家会话身份的全局服务(docs/design/gate-online-identity.md §10.2)。friend / trade / mail 是角色护栏参与者,协调者 data-service 要进得来;
         # rank 给 mail 发榜单奖励,match 给 mail 投群仙问道赛领奖邮件,scene 在战斗掉落放不下时改投邮件;match 结算后向 rank 上报评分。
         # match 拨 friend(下战书前查拉黑与好友)、chat(全服系统播报)、guild(纯帮会对阵的帮派归属):江湖生死状一期,2026-11-26 补。
+        # guild 拨 friend:发追杀令之前查双方是不是好友(2026-12-25 补)。
         # scene 拨 friend:送好友外观赠礼之前查 7 天互为好友与拉黑(fair-monetization-v2-asset-seams.md §2.5;2026-12-21 补)。
         @{ Name = 'chat-grpc-allowlist'; Svc = 'chat'; Allowed = 'client-rpc-router,match,client-rpc-router-canary,match-canary'; Port = 50700 }
-        @{ Name = 'friend-grpc-allowlist'; Svc = 'friend'; Allowed = 'client-rpc-router,data-service,match,scene,scene-world,scene-instance,client-rpc-router-canary,match-canary'; Port = 50400 }
+        @{ Name = 'friend-grpc-allowlist'; Svc = 'friend'; Allowed = 'client-rpc-router,data-service,match,guild,scene,scene-world,scene-instance,client-rpc-router-canary,match-canary,guild-canary'; Port = 50400 }
         @{ Name = 'trade-grpc-allowlist'; Svc = 'trade'; Allowed = 'client-rpc-router,data-service,gm-admin,client-rpc-router-canary'; Port = 50800 }
         @{ Name = 'mail-grpc-allowlist'; Svc = 'mail'; Allowed = 'client-rpc-router,data-service,rank,match,scene,scene-world,scene-instance,gm-admin,client-rpc-router-canary,rank-canary,match-canary'; Port = 50900 }
         @{ Name = 'rank-grpc-allowlist'; Svc = 'rank'; Allowed = 'client-rpc-router,match,gm-admin,client-rpc-router-canary,match-canary'; Port = 51100 }

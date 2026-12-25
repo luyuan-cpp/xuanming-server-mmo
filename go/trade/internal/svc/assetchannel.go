@@ -258,7 +258,6 @@ func newAssetChannel(c config.Config, db *sql.DB, ds dspb.DataServiceClient, rol
 	pipeline, err := reconcile.New(reconcile.Deps{
 		Ops:     ops,
 		Caller:  ch.Caller,
-		OpIDs:   opIDs,
 		Metrics: assetMetrics,
 		// 落地恢复(docs/design/landing-recovery-sync-digest.md §6.4,与 guild 同口径):
 		//   - Ledger:在线 / 离线终结与自动放弃的证据来源,缺了 reconcile.New 拒绝构造;

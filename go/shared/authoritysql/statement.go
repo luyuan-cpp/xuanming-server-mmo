@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// 本文件是隔离候选，尚未编译或运行。它只校验运行池的词法包络，不改写 SQL。
+// 本文件只校验连接池收到的语句的词法包络，不改写 SQL。
 // 契约：调用方通过 driver.Tx 控制事务；运行池只接受单条数据语句。
 // 会话固定 STRICT_TRANS_TABLES，禁用 multiStatements、NO_BACKSLASH_ESCAPES、ANSI_QUOTES。
 // 数据库账号同时禁止 DDL、EXECUTE、FILE、TRIGGER 与 authority catalog 的写权限。
@@ -17,6 +17,7 @@ func validateRuntimeStatement(query string) error { return validateStatementEnve
 
 func validateStatementEnvelope(query string, allowDDL bool) error {
 	first := ""
+	parenthesized := false
 	terminated := false
 	for i := 0; i < len(query); {
 		ch := query[i]
@@ -101,6 +102,13 @@ func validateStatementEnvelope(query string, allowDDL bool) error {
 			continue
 		}
 		if first == "" {
+			// 查询可以整个包在括号里：(SELECT … LIMIT ?) UNION ALL (SELECT … LIMIT ?)。以左括号开头的只能是查询，
+			// 所以括号后面只认 SELECT，语句族没有放宽。
+			if ch == '(' {
+				parenthesized = true
+				i++
+				continue
+			}
 			start := i
 			for i < len(query) && asciiLetter(query[i]) {
 				i++
@@ -111,6 +119,9 @@ func validateStatementEnvelope(query string, allowDDL bool) error {
 			first = strings.ToUpper(query[start:i])
 			// 后续必须是词边界，不能把 SELECTxxx 当成 SELECT。
 			if i < len(query) && identifierByte(query[i]) {
+				return errUnsupportedStatement
+			}
+			if parenthesized && first != "SELECT" {
 				return errUnsupportedStatement
 			}
 			switch first {
@@ -238,35 +249,10 @@ func validatePermissionStatement(query string, kind permissionKind) error {
 	if kind != permissionReader {
 		return nil
 	}
-	for i := 0; i < len(query); {
-		if sqlSpace(query[i]) {
-			i++
-			continue
-		}
-		if query[i] == '#' || query[i] == '-' && i+2 < len(query) && query[i+1] == '-' && sqlSpace(query[i+2]) {
-			for i < len(query) && query[i] != '\n' && query[i] != '\r' {
-				i++
-			}
-			continue
-		}
-		if query[i] == '/' && i+1 < len(query) && query[i+1] == '*' {
-			n := strings.Index(query[i+2:], "*/")
-			if n < 0 {
-				return errUnsupportedStatement
-			}
-			i += n + 4
-			continue
-		}
-		start := i
-		for i < len(query) && asciiLetter(query[i]) {
-			i++
-		}
-		switch strings.ToUpper(query[start:i]) {
-		case "SELECT", "SHOW", "DESCRIBE", "DESC":
-			return nil
-		default:
-			return errUnsupportedStatement
-		}
+	switch leadingKeyword(query) {
+	case "SELECT", "SHOW", "DESCRIBE", "DESC":
+		return nil
+	default:
+		return errUnsupportedStatement
 	}
-	return errUnsupportedStatement
 }

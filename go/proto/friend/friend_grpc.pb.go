@@ -60,7 +60,8 @@ type ClientPlayerFriendClient interface {
 	// 所以服务端**必须**在会话拦截器的方法白名单里排除它:否则客户端可以直接
 	// 调这个方法伪造一条好友事件。服务端也不实现它(继承 Unimplemented)。
 	NotifyFriendEvent(ctx context.Context, in *FriendEventS2C, opts ...grpc.CallOption) (*base.Empty, error)
-	// 内部只读批量关系检查(供 match 生死状校验双队两两拉黑与好友关系;客户端不可调用)。
+	// 内部只读批量关系检查,客户端不可调用。调用方:match(下生死战书前查两队两两的拉黑与好友关系)、guild(发追杀令前查双方是不是好友)、
+	// C++ scene(送好友外观之前查满 7 天的好友关系)。
 	BatchCheckSocialRelations(ctx context.Context, in *BatchCheckSocialRelationsRequest, opts ...grpc.CallOption) (*BatchCheckSocialRelationsResponse, error)
 }
 
@@ -218,7 +219,8 @@ type ClientPlayerFriendServer interface {
 	// 所以服务端**必须**在会话拦截器的方法白名单里排除它:否则客户端可以直接
 	// 调这个方法伪造一条好友事件。服务端也不实现它(继承 Unimplemented)。
 	NotifyFriendEvent(context.Context, *FriendEventS2C) (*base.Empty, error)
-	// 内部只读批量关系检查(供 match 生死状校验双队两两拉黑与好友关系;客户端不可调用)。
+	// 内部只读批量关系检查,客户端不可调用。调用方:match(下生死战书前查两队两两的拉黑与好友关系)、guild(发追杀令前查双方是不是好友)、
+	// C++ scene(送好友外观之前查满 7 天的好友关系)。
 	BatchCheckSocialRelations(context.Context, *BatchCheckSocialRelationsRequest) (*BatchCheckSocialRelationsResponse, error)
 	mustEmbedUnimplementedClientPlayerFriendServer()
 }

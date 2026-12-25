@@ -52,7 +52,7 @@ def patch_guild_donate(dry_run: bool) -> None:
         "cost_amount": 10000,
         "contribution_gain": 20,
         "funds_gain": 2000,
-        "daily_limit": 3,
+        "weekly_limit": 3,
         "min_guild_level": 1,
     }
     changed = False

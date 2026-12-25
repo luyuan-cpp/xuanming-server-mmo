@@ -156,6 +156,8 @@ ItemComp MakeForgedOnlyInstance(Guid guid, uint32_t configId)
 	AddGem(item, /*socket=*/6, /*gemConfigId=*/kUnknownConfig);
 	AddGem(item, /*socket=*/2, /*gemConfigId=*/2301);
 	AddGem(item, /*socket=*/6, /*gemConfigId=*/2102); // 同一孔位的第二条(脏数据的形状)
+	item.mutable_equip()->mutable_gems(1)->set_bound(true);
+	item.mutable_equip()->set_bound_from_tradable(true);
 	return item;
 }
 
@@ -185,7 +187,9 @@ void ExpectSameEquip(const ItemComp &expected, const ItemComp &actual)
 		const auto &got = actual.equip().gems(i);
 		EXPECT_EQ(want.socket(), got.socket()) << "gem " << i;
 		EXPECT_EQ(want.gem_config_id(), got.gem_config_id()) << "gem " << i;
+		EXPECT_EQ(want.bound(), got.bound()) << "gem " << i;
 	}
+	EXPECT_EQ(expected.equip().bound_from_tradable(), actual.equip().bound_from_tradable());
 	EXPECT_EQ(expected.equip().SerializeAsString(), actual.equip().SerializeAsString())
 		<< "the equip section travels as a whole; a field this helper does not name was lost";
 }

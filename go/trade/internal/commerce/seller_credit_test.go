@@ -8,6 +8,7 @@ import (
 
 	dspb "proto/data_service"
 	tradepb "proto/trade"
+	"shared/accountdirectory"
 	"shared/rolefence"
 
 	"github.com/stretchr/testify/require"
@@ -20,7 +21,7 @@ type stubOwnershipLookup struct {
 func (s stubOwnershipLookup) Lookup(_ context.Context, playerID uint64) (*dspb.AccountRoleOwnership, error) {
 	owned, ok := s.owners[playerID]
 	if !ok {
-		return nil, ErrMissing
+		return nil, accountdirectory.ErrMissing // 与真客户端(accountdirectory.TradeClient)查不到时一致
 	}
 	return owned, nil
 }

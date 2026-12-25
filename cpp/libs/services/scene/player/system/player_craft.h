@@ -98,6 +98,8 @@ public:
     static void StartProxyStallDirectory(muduo::net::EventLoop* loop);
     static void StopProxyStallDirectory();
     static void SyncPlayerProxyStall(entt::entity player);
+    // 从存档建好实体并进了场景之后调:开着摊的宗师照实体发布一次。不能更早:归属区由进场写进实体,早了不知道该挂到哪个区。
+    static void OnPlayerLoaded(entt::entity player);
     static void RecordProxyOrderReputation(uint64_t masterPlayerId, uint32_t supremeDelta, uint32_t rareDelta,
                                            uint64_t netGoldEarned, const std::string& buyerName);
     // 宗师在线且可改时发起一次回账:从共享台账原子取走他的待回账再记进存档(r2-craft#4)。回 true = 已发起,
@@ -118,29 +120,35 @@ public:
     // 近 24 小时热榜:宗师 -> (单数, 极品数)。totals 为空 = 结果未知,保留旧镜像。
     using ProxyHotTotals = std::map<uint64_t, std::pair<uint32_t, uint32_t>>;
     using ProxyHotReadDone = std::function<void(std::optional<ProxyHotTotals> totals)>;
+    // zoneId 是台账所属的区:宗师的归属区(沿合服映射解析到最终区),不是节点所在区(设计稿 §9)。
     struct ProxyReputationLedger {
         // 一名宗师的一项待回账计数原子加 delta(HINCRBY);suffix 是 ":o" 这类字段后缀。
-        std::function<void(uint64_t masterId, const char* suffix, int64_t delta)> add;
+        std::function<void(uint32_t zoneId, uint64_t masterId, const char* suffix, int64_t delta)> add;
         // 给一名宗师 hourIndex 那个小时的热榜桶加单数与极品数(HINCRBY,并给桶续 25 小时过期)。
-        std::function<void(uint64_t masterId, uint64_t hourIndex, uint32_t orders, uint32_t supreme)> addHot;
+        std::function<void(uint32_t zoneId, uint64_t masterId, uint64_t hourIndex, uint32_t orders, uint32_t supreme)> addHot;
         // 读 newestHour 与之前 23 个小时的桶并按宗师求和(生产 = 一段同槽只读 Lua)。回 true 时 done 恰好调用一次;回 false = 没发出去。
-        std::function<bool(uint64_t newestHour, ProxyHotReadDone done)> readHot;
+        std::function<bool(uint32_t zoneId, uint64_t newestHour, ProxyHotReadDone done)> readHot;
         // 覆盖写最近一位买家名(HSET)。
-        std::function<void(uint64_t masterId, const std::string& buyerName)> setLastBuyer;
+        std::function<void(uint32_t zoneId, uint64_t masterId, const std::string& buyerName)> setLastBuyer;
         // 原子取走一名宗师的待回账(同一段脚本里读出并删除 o/s/r/g/b 五项)。回 true 时 done 恰好调用一次;回 false = 没发出去。
-        std::function<bool(uint64_t masterId, ProxyReputationTakeDone done)> take;
+        std::function<bool(uint32_t zoneId, uint64_t masterId, ProxyReputationTakeDone done)> take;
     };
     // 没填的成员用生产实现补齐,传 {} 全部恢复生产实现。生产代码不调用。
     static void SetProxyReputationLedgerForTest(ProxyReputationLedger ledger);
 
+    // 对一个区的摊位目录的一次写入。
+    struct ProxyStallWrite {
+        uint32_t zoneId{0};                    // 写哪个区的目录
+        uint64_t masterId{0};
+        std::optional<std::string> stallBytes; // 序列化好的 CraftProxyStallInfo;为空 = 删掉这名宗师的条目
+        bool onlyIfAbsent{false};              // 目录里已经有他就保持原样,同样算写下。只有合服搬源区目录时用(设计稿 §9.3)
+    };
     // 摊位目录的写出口(docs/design/craft-proxy-offline-and-support-enhance.md §7「目录的写入要确认」)。
-    // 生产 = 控制集群 Redis Hash ProxyStallDirectoryKey 的 HSET / HDEL;单测经 SetProxyStallDirectoryWriterForTest 换成内存实现。
-    // stallBytes 是序列化好的 CraftProxyStallInfo;为空 = 删掉这名宗师的条目。
+    // 生产 = 控制集群 Redis Hash ProxyStallDirectoryKey 的 HSET / HSETNX / HDEL;单测经 SetProxyStallDirectoryWriterForTest 换成内存实现。
     // 回 true 时 written 恰好调用一次:true = 确认写下了,false = 没写成或结果未知;回 false = 没发出去,written 不会被调用。
     // 没确认的发布由本系统记着、每个刷新周期重发,写出口自己不用重试。只在 scene loop 线程调用。
     using ProxyStallWriteDone = std::function<void(bool written)>;
-    using ProxyStallDirectoryWriter =
-        std::function<bool(uint64_t masterId, const std::optional<std::string>& stallBytes, ProxyStallWriteDone written)>;
+    using ProxyStallDirectoryWriter = std::function<bool(const ProxyStallWrite& write, ProxyStallWriteDone written)>;
 
     // 为一条代工请求现读目录里一名宗师的条目(docs/design/craft-proxy-offline-and-support-enhance.md §8「下单现读目录」)。
     // 入口(SceneHandler::ProcessClientPlayerMessage)在派发之前调,把结果装进 ProxyStallForRequest;下单只认那一份。
@@ -152,7 +160,7 @@ public:
     // 目录的单条读出口。生产 = 控制集群 Redis Hash ProxyStallDirectoryKey 的 HGET;单测经
     // SetProxyStallDirectoryReaderForTest 换成内存实现。回 true 时 answered 恰好调用一次(含义同上);
     // 回 false = 没发出去,answered 不会被调用。期限由 ReadProxyStallForRequest 管,读出口自己不用计时。
-    using ProxyStallDirectoryReader = std::function<bool(uint64_t masterId, ProxyStallReadDone answered)>;
+    using ProxyStallDirectoryReader = std::function<bool(uint32_t zoneId, uint64_t masterId, ProxyStallReadDone answered)>;
     // 传 {} 恢复生产实现;同时丢掉还在等的读。生产代码不调用。
     static void SetProxyStallDirectoryReaderForTest(ProxyStallDirectoryReader reader);
     // 传 {} 恢复生产实现;同时清掉还没确认的发布。生产代码不调用。
@@ -161,6 +169,13 @@ public:
     static void ApplyProxyStallDirectoryReadForTest(const std::vector<CraftProxyStallInfo>& stalls);
     // 单测:定时器每一拍开头做的事 —— 把还没确认的发布重发一遍。
     static void ResendUnconfirmedProxyStallPublishesForTest();
+    // 单测:定时器每一拍末尾做的事 —— 来做客的宗师逐个读归属区目录里他那一条,照实体对账(设计稿 §9.2)。
+    static void ReconcileVisitingProxyStallsForTest();
+    // 单测:照「读到了这份合服映射(源区 → 目标区)」换掉本节点的副本,不去搬源区的目录。映射解析不通时保持原样,回 false。
+    static bool SetMergedZonesForTest(const std::map<uint32_t, uint32_t>& mergedInto);
+    // 单测:照「源区目录里此刻是这些摊位、台账里这些宗师有待回账」把它们搬进最终区(设计稿 §9.3)。
+    static void FoldSourceZoneForTest(uint32_t sourceZoneId, const std::vector<CraftProxyStallInfo>& stalls,
+                                      const std::vector<uint64_t>& mastersWithPendingReputation);
     // 买家找 masterPlayerId 代工时按哪份摊位条款成交。宗师在本节点且可写:实体此刻的摊位;
     // 不在本节点:入口为这条请求现读的目录条目(ProxyStallForRequest),没读到就答 false,不看本节点的目录缓存。
     // 宗师所在节点写不进目录的那段时间,别的节点读到的仍是旧条目;留着它的前提是「代工不消耗宗师任何东西」

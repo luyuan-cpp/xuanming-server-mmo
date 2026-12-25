@@ -34,7 +34,7 @@ type JianghuBattleGrudgeSummary struct {
 // JianghuInviteTx 是 MutateJianghuDuelInvite 交给 mutate 的同事务读,mutate 里读库只能用它:事务已经占着一条连接,再向连接池要一条,
 // 同时确认的人一多,每笔事务都在等第二条连接,谁也提交不了。
 type JianghuInviteTx struct {
-	// TargetBusy 这名队长手上有没有别的待应答、待确认的战书。先锁他的计数行再查。
+	// TargetBusy 对方队长手上有没有别的待应答、待确认的战书。他的护栏行已经锁住,读到没有就真没有。
 	TargetBusy func(targetCaptainID, nowMs uint64) (bool, error)
 	// TeamMembers 同 JianghuStore.LoadTeamMemberIDs。
 	TeamMembers func(captainID uint64) (teamID uint64, leaderID uint64, members []uint64, err error)
@@ -42,6 +42,7 @@ type JianghuInviteTx struct {
 
 // JianghuStore 抽象江湖恩怨与天墉生死状的 SQL 权威读写，生产由 *Store 实现，单测可注入内存替身。
 type JianghuStore interface {
+	// CreateJianghuDuelInvite 与 MutateJianghuDuelInvite 在有一方队长已注销时回 ErrOriginalPlayer,什么都不写。
 	CreateJianghuDuelInvite(ctx context.Context, rec *pb.MatchJianghuDuelInvitationRecord, sameTargetCooldownMs uint64, dailyUnmatchedLimit uint32, nowMs uint64) (*pb.MatchJianghuDuelInvitationRecord, error)
 	GetJianghuDuelInvite(ctx context.Context, duelInviteID uint64) (*pb.MatchJianghuDuelInvitationRecord, error)
 	UpdateJianghuDuelInvite(ctx context.Context, rec *pb.MatchJianghuDuelInvitationRecord, expectedState uint32) (bool, error)
@@ -134,18 +135,7 @@ func scanJianghuInvite(s interface{ Scan(...any) error }) (*pb.MatchJianghuDuelI
 	return rec, nil
 }
 
-// lockJianghuCaptainTx 锁一名队长的当日计数行(target_player_id=0,没有就插上),读出计数。下战书、把战书转给对方队长之前都先锁它:
-// 每日次数、同目标冷却、「同时只挂一张」都是先查后写,查不到行时 FOR UPDATE 锁不住(lockRowTx),得有一行真的来排队。
-func lockJianghuCaptainTx(ctx context.Context, tx *sql.Tx, captainID uint64) (dayKey, dailyUnmatched uint32, err error) {
-	err = lockRowTx(ctx, tx,
-		"SELECT day_key,daily_unmatched_count FROM match_jianghu_duel_cooldown WHERE challenger_player_id=? AND target_player_id=0 FOR UPDATE",
-		"INSERT INTO match_jianghu_duel_cooldown(challenger_player_id,target_player_id) VALUES(?,0) ON DUPLICATE KEY UPDATE challenger_player_id=challenger_player_id",
-		[]any{captainID}, &dayKey, &dailyUnmatched)
-	return dayKey, dailyUnmatched, err
-}
-
-// jianghuTargetBusyTx 这名队长手上有没有别的待应答、待确认的战书。先锁他的计数行(lockJianghuCaptainTx)再调:
-// 进入这两个状态的写入都持那把锁,读到没有就真没有。
+// jianghuTargetBusyTx 这名队长手上有没有别的待应答、待确认的战书。锁住他的护栏行以后读到没有,才是真没有:进入这两个状态的写入都持那把锁。
 func jianghuTargetBusyTx(ctx context.Context, tx *sql.Tx, targetCaptainID, exceptInviteID, nowMs uint64) (bool, error) {
 	var inviteID uint64
 	err := tx.QueryRowContext(ctx,
@@ -157,60 +147,85 @@ func jianghuTargetBusyTx(ctx context.Context, tx *sql.Tx, targetCaptainID, excep
 	return err == nil, err
 }
 
+// checkJianghuTargetOpenTx 发起人现在能不能约这名目标:同目标冷却没过回 ErrJianghuSameTargetCooldown,对方手上已经挂着一张回 ErrJianghuInvitePending。
+func checkJianghuTargetOpenTx(ctx context.Context, tx *sql.Tx, rec *pb.MatchJianghuDuelInvitationRecord, nowMs uint64) error {
+	var cooldownUntilMs uint64
+	err := tx.QueryRowContext(ctx,
+		"SELECT cooldown_until_ms FROM match_jianghu_duel_cooldown WHERE challenger_player_id=? AND target_player_id=?",
+		rec.ChallengerCaptainId, rec.TargetCaptainId).Scan(&cooldownUntilMs)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return err
+	}
+	if cooldownUntilMs > nowMs {
+		return ErrJianghuSameTargetCooldown
+	}
+	busy, err := jianghuTargetBusyTx(ctx, tx, rec.TargetCaptainId, rec.DuelInviteId, nowMs)
+	if busy {
+		return ErrJianghuInvitePending
+	}
+	return err
+}
+
+// CreateJianghuDuelInvite 下一张战书。写之前按 player_id 升序锁双方队长的护栏副本行(captureChallengeOriginals,与普通切磋相同):
+//   - 有一方已注销或冻结、发起人已换主的,回 ErrOriginalPlayer,什么行都不写。他的收尾也先锁这一行,清完之后不会又写进来;
+//   - 每日次数、同目标冷却、「对方同时只挂一张」都是先查后写,也靠这两行排队:护栏行缺了由 Fenced 补上再来,锁的时候一定在。
 func (s *Store) CreateJianghuDuelInvite(
 	ctx context.Context,
 	rec *pb.MatchJianghuDuelInvitationRecord,
 	sameTargetCooldownMs uint64,
 	dailyUnmatchedLimit uint32,
 	nowMs uint64,
-) (*pb.MatchJianghuDuelInvitationRecord, error) {
+) (saved *pb.MatchJianghuDuelInvitationRecord, err error) {
 	if s == nil || s.DB == nil || rec == nil || rec.DuelInviteId == 0 {
 		return nil, errors.New("invalid jianghu duel invite store state")
 	}
+	err = s.Fenced(ctx, func() (e error) {
+		saved, e = s.createJianghuDuelInviteOnce(ctx, rec, sameTargetCooldownMs, dailyUnmatchedLimit, nowMs)
+		return e
+	})
+	return saved, err
+}
+
+func (s *Store) createJianghuDuelInviteOnce(
+	ctx context.Context,
+	rec *pb.MatchJianghuDuelInvitationRecord,
+	sameTargetCooldownMs uint64,
+	dailyUnmatchedLimit uint32,
+	nowMs uint64,
+) (*pb.MatchJianghuDuelInvitationRecord, error) {
 	tx, err := s.DB.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelReadCommitted})
 	if err != nil {
 		return nil, err
 	}
 	defer tx.Rollback()
 
-	// 0. 先锁双方队长,按 ID 升序:甲约乙、乙约甲同时到也不会互等。
-	var storedDay, dailyCount uint32
-	for _, captain := range []uint64{min(rec.ChallengerCaptainId, rec.TargetCaptainId), max(rec.ChallengerCaptainId, rec.TargetCaptainId)} {
-		day, count, lockErr := lockJianghuCaptainTx(ctx, tx, captain)
-		if lockErr != nil {
-			return nil, lockErr
-		}
-		if captain == rec.ChallengerCaptainId {
-			storedDay, dailyCount = day, count
-		}
+	// 1. 先不加锁看一眼,约不了的当场拒绝:很多人同时约一个人时,不让他们都去排他的护栏行,他自己的排队、组队也要锁那一行。
+	if err = checkJianghuTargetOpenTx(ctx, tx, rec, nowMs); err != nil {
+		return nil, err
 	}
 
-	// 1. 核验同一目标 5 分钟冷却行。
-	var cdUntil uint64
+	// 2. 锁双方队长的护栏行,再查一次同目标冷却和「对方同时只挂一张」,以这次为准。
+	if _, _, err = s.captureChallengeOriginals(ctx, tx, rec.ChallengerCaptainId, rec.TargetCaptainId); err != nil {
+		return nil, err
+	}
+	if err = checkJianghuTargetOpenTx(ctx, tx, rec, nowMs); err != nil {
+		return nil, err
+	}
+
+	// 3. 核验每日未成局总次数上限（target_player_id = 0 行）。要加锁读：成局后扣回次数的那条 UPDATE 不锁护栏行。
+	var storedDay, dailyCount uint32
 	err = tx.QueryRowContext(ctx,
-		"SELECT cooldown_until_ms FROM match_jianghu_duel_cooldown WHERE challenger_player_id=? AND target_player_id=?",
-		rec.ChallengerCaptainId, rec.TargetCaptainId).Scan(&cdUntil)
+		"SELECT day_key,daily_unmatched_count FROM match_jianghu_duel_cooldown WHERE challenger_player_id=? AND target_player_id=0 FOR UPDATE",
+		rec.ChallengerCaptainId).Scan(&storedDay, &dailyCount)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, err
 	}
-	if err == nil && cdUntil > nowMs {
-		return nil, ErrJianghuSameTargetCooldown
-	}
-
-	// 2. 核验每日未成局总次数上限（target_player_id = 0 行）。
 	dayKey := JianghuGameDayKey(nowMs)
 	if storedDay != dayKey {
 		dailyCount = 0
 	}
 	if dailyUnmatchedLimit > 0 && dailyCount >= dailyUnmatchedLimit {
 		return nil, ErrJianghuDailyInviteLimitReached
-	}
-
-	// 3. 同一目标队长同时仅挂一张待应答/待确认的生死状。
-	if busy, busyErr := jianghuTargetBusyTx(ctx, tx, rec.TargetCaptainId, rec.DuelInviteId, nowMs); busyErr != nil {
-		return nil, busyErr
-	} else if busy {
-		return nil, ErrJianghuInvitePending
 	}
 
 	membersPayload := rec.MembersPayload
@@ -242,6 +257,16 @@ func (s *Store) CreateJianghuDuelInvite(
 		 VALUES(?,0,0,?,?,?)
 		 ON DUPLICATE KEY UPDATE day_key=VALUES(day_key), daily_unmatched_count=VALUES(daily_unmatched_count), updated_ms=VALUES(updated_ms)`,
 		rec.ChallengerCaptainId, dayKey, dailyCount+1, nowMs); err != nil {
+		return nil, err
+	}
+
+	// 顺手删他自己的旧行:过期满保留期的战书,和早就过了的同目标冷却(每约过一个人留一行)。
+	if err = trimExpiredInvitesTx(ctx, tx, deleteSentDuelInvitesSQL, rec.ChallengerCaptainId, nowMs); err != nil {
+		return nil, err
+	}
+	if _, err = tx.ExecContext(ctx,
+		"DELETE FROM match_jianghu_duel_cooldown WHERE challenger_player_id=? AND target_player_id>0 AND cooldown_until_ms<? LIMIT ?",
+		rec.ChallengerCaptainId, nowMs, inviteTrimBatch); err != nil {
 		return nil, err
 	}
 
@@ -284,13 +309,18 @@ func (s *Store) UpdateJianghuDuelInvite(ctx context.Context, rec *pb.MatchJiangh
 	return n > 0, nil
 }
 
+// MutateJianghuDuelInvite 锁序:双方队长的护栏行(player_id 升序) → 战书。双方队长写下就不变,所以先普通读出来,好按这个次序锁。
 func (s *Store) MutateJianghuDuelInvite(
 	ctx context.Context,
 	duelInviteID uint64,
 	mutate func(rec *pb.MatchJianghuDuelInvitationRecord, tx JianghuInviteTx) (commit bool, err error),
 ) (*pb.MatchJianghuDuelInvitationRecord, error) {
-	if s == nil || s.DB == nil || duelInviteID == 0 || mutate == nil {
+	if mutate == nil {
 		return nil, ErrJianghuInviteNotFound
+	}
+	observed, err := s.GetJianghuDuelInvite(ctx, duelInviteID)
+	if err != nil {
+		return nil, err
 	}
 	tx, err := s.DB.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelReadCommitted})
 	if err != nil {
@@ -298,6 +328,13 @@ func (s *Store) MutateJianghuDuelInvite(
 	}
 	defer tx.Rollback()
 
+	removed, err := lockRoleFences(ctx, tx, []uint64{observed.ChallengerCaptainId, observed.TargetCaptainId})
+	if err != nil {
+		return nil, err
+	}
+	if len(removed) > 0 {
+		return nil, ErrOriginalPlayer
+	}
 	rec, err := scanJianghuInvite(tx.QueryRowContext(ctx,
 		"SELECT "+jianghuInviteColumns+" FROM match_jianghu_duel_invitation WHERE duel_invite_id=? FOR UPDATE",
 		duelInviteID))
@@ -308,12 +345,8 @@ func (s *Store) MutateJianghuDuelInvite(
 		return nil, err
 	}
 
-	// 锁序:战书 → 对方队长的计数行。下战书只锁队长、不锁已有的战书,两边不会互等。
 	reads := JianghuInviteTx{
 		TargetBusy: func(targetCaptainID, nowMs uint64) (bool, error) {
-			if _, _, lockErr := lockJianghuCaptainTx(ctx, tx, targetCaptainID); lockErr != nil {
-				return false, lockErr
-			}
 			return jianghuTargetBusyTx(ctx, tx, targetCaptainID, duelInviteID, nowMs)
 		},
 		TeamMembers: func(captainID uint64) (uint64, uint64, []uint64, error) {
@@ -435,10 +468,40 @@ func loadTeamMemberIDs(ctx context.Context, q interface {
 	if err != nil {
 		return 0, 0, nil, fmt.Errorf("load team of player %d: %w", captainID, err)
 	}
+	members := teamMemberIDs(data)
+	slices.Sort(members)
+	return teamID, data.GetRecord().GetLeaderId(), members, nil
+}
+
+func teamMemberIDs(data *teampb.TeamAuthorityData) []uint64 {
 	members := make([]uint64, 0, len(data.GetRecord().GetMembers()))
 	for _, member := range data.GetRecord().GetMembers() {
 		members = append(members, member.GetPlayerId())
 	}
-	slices.Sort(members)
-	return teamID, data.GetRecord().GetLeaderId(), members, nil
+	return members
+}
+
+// TeamsOfPlayers 一次读一批玩家此刻各自的队伍,没有队伍的人不在结果里。任何一支队伍的原件读不出来都整体报错。
+func (s *Store) TeamsOfPlayers(ctx context.Context, players []uint64) (map[uint64]*pb.PlayerTeam, error) {
+	rows, err := s.DB.QueryContext(ctx,
+		"SELECT m.player_id,t.payload FROM team_membership m JOIN team_authority t ON t.team_id=m.team_id AND t.state=1 WHERE m.player_id IN("+sqlPlaceholders(len(players))+")",
+		uint64Args(nil, players)...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	teams := make(map[uint64]*pb.PlayerTeam, len(players))
+	for rows.Next() {
+		var player uint64
+		var payload []byte
+		if err = rows.Scan(&player, &payload); err != nil {
+			return nil, err
+		}
+		data := &teampb.TeamAuthorityData{}
+		if err = proto.Unmarshal(payload, data); err != nil {
+			return nil, fmt.Errorf("load team of player %d: %w", player, err)
+		}
+		teams[player] = &pb.PlayerTeam{LeaderId: data.GetRecord().GetLeaderId(), MemberIds: teamMemberIDs(data)}
+	}
+	return teams, rows.Err()
 }

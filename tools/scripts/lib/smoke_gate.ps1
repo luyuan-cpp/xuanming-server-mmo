@@ -56,12 +56,14 @@ function Get-SmokeGateScenarioTimeoutSeconds {
         超时只为不让卡死的场景挂住门禁,是最后一道:场景每一步有自己的等待预算(一局战斗是开战 30 秒、变阵 40 秒、终局 120 秒),
         卡在某一步时多半先以 *_FAIL step=… 失败、说清卡在哪;被门禁杀掉时看场景输出里最后一行 PASS step=… 停在哪一步。
         锦标赛两个场景要真打 5 局战斗,整季冒烟还要等一次 60 秒的 BO3 局间换阵,正常 5~8 分钟,给 1200 秒:
-        是正常时长的两倍以上,容得下几局打满回合上限、等级落盘慢这类慢而健康的情形。其余场景沿用原来的 600 秒。
+        是正常时长的两倍以上,容得下几局打满回合上限、等级落盘慢这类慢而健康的情形。
+        帮会冒烟串着经济、活动、历练、帮战几段,要真打 2 局、再等一次等级落盘,给 900 秒。其余场景沿用原来的 600 秒。
     #>
     param([Parameter(Mandatory = $true)][string]$Config)
     switch ($Config) {
         'tournament_season_smoke.yaml' { return 1200 }
         'tournament_bracket_smoke.yaml' { return 1200 }
+        'guild_smoke.yaml' { return 900 }
         default { return 600 }
     }
 }
@@ -436,14 +438,15 @@ function Get-SmokeGateLogWhitelist {
             Id      = 'content-guard-not-started'
             RuleId  = 'go-error-level'
             # 只放行「一个实例都没登记」:内容审查起着却报错、超时,照样判红。
-            Pattern = '"content":"(?:\[contentguard\] \S+ runs with ContentGuard\.Optional: true: |\[contentguard\] check failed \(scene=\w+\), passing the text UNCHECKED because ContentGuard\.Optional is true: rpc error: code = Unavailable desc = last resolver error: produced zero addresses"|fail - \S+/content_guard\.ContentGuard/CheckText - .*rpc error: code = Unavailable desc = last resolver error: produced zero addresses")'
+            Pattern = '"content":"(?:\[contentguard\] \S+ runs with ContentGuard\.Optional: true: |\[contentguard\] check failed \(scene=\w+\), passing the text UNCHECKED because ContentGuard\.Optional is true: rpc error: code = Unavailable desc = last resolver error: resolve contentguard\.rpc/: no instance is registered in etcd"|fail - \S+/content_guard\.ContentGuard/CheckText - .*rpc error: code = Unavailable desc = last resolver error: resolve contentguard\.rpc/: no instance is registered in etcd")'
             Reason  = 'start_game.ps1 does not start the content guard and the local configs allow that (ContentGuard.Optional: true)'
         }
         [pscustomobject]@{
             Id      = 'rpc-target-not-registered-yet'
             RuleId  = 'go-error-level'
-            Pattern = '"caller":"internal/discovbuilder\.go:\d+","content":"bad resolver state"'
-            Reason  = 'go-zero built an RPC client before the target service registered in etcd; it picks the target up once registered, and calls to a target that never registers fail with their own error lines'
+            # 只放行「一个实例都没登记」(go/shared/grpcclient/discovery.go);读不到 etcd、watch 断了是另外两种原因,照样判红。
+            Pattern = '"content":"\[grpcclient\] \S+/ is unresolved, existing connections stay in use: no instance is registered in etcd"'
+            Reason  = 'an RPC client was built before the target service registered in etcd; it picks the target up once registered, and calls to a target that never registers fail with their own error lines'
         }
         [pscustomobject]@{
             Id      = 'scene-node-not-registered-yet'

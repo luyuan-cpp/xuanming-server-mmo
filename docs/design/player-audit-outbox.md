@@ -269,7 +269,7 @@ C++ 单测 `DefaultRequestLimitHoldsAFullAuditQueue` 核 scene 缺省的请求�
 ## 7. 转发循环(`go/db/internal/auditoutbox`)
 
 代码:`relay.go`(循环、游标、停放、分工、退避)、`sql.go`(探测、命名锁、读、续读、点查、删)、`kafka.go`(投递);装配在 `go/db/audit_outbox_wiring.go`,
-`go/db/db.go` 在 etcd 注册之后起、停机时先于注销停。目标:**多副本水平扩展,同一行不会被两个副本同时投,确认之前不删,所以不漏**。
+`go/db/db.go` 在 etcd 注册之后起、停机时在注销和存盘排空之后停(2026-12-24 改,§7.5;原来先于注销停)。目标:**多副本水平扩展,同一行不会被两个副本同时投,确认之前不删,所以不漏**。
 
 ### 7.1 分工与互斥
 
@@ -392,7 +392,9 @@ SELECT created_ms, player_id, record_id, payload FROM player_audit_outbox
 - **维护排空**:`db.go` 建一个 RELAY 会话(`auditRelayAdmission`),每个单位处理前 `Enter`、做完退出。`internal/drain` 先关 SOURCE(RPC 入口)、等在途 RPC,
   再关 RELAY、等在途的单位做完,之后才封写资格、关连接池。关了之后循环不再开始新的单位;投出去还没删的行留给接手的 boot 重投。排空结局不明(HOLD)时 RELAY 也一起关。
   单位处理到一半 panic 时 `Hold`:说不清写到哪一步,排空不能把这个 boot 当成干净收尾(与 assetop 相同)。
-- **停机**:停机时先停转发循环(等至多 20 秒,一批在途至多 5 秒投递加几条 SQL),再关 Kafka 写端,之后才注销 etcd、关连接池。
+- **停机**(2026-12-24 改):注销并等 1 秒让调用方看到 → 关存盘入口、等在途存盘做完(至多 13 秒)→ 停转发循环(等至多 20 秒,一批在途至多 5 秒投递加几条 SQL)→
+  关 Kafka 写端 → 关连接池。原来是先停转发、最后才注销:还登记着就不接存盘,scene 会一直挑中它、一直被拒。
+  先注销意味着别的副本马上接手它的片,而它手上那一批可能还没投完;两边撞在同一片上由命名锁互斥(§7.1),同一行不会投两遍。
 - **不起的情形**:canary 副本(发布轨道,不跑全局后台);没配 `AuditOutbox.Brokers`(本机没有 Kafka、或部署时 `-AuditOutboxRelay paused` 暂停转发,
   审计 topic 换代手册 §2.2)。都打日志、`db_audit_outbox_relay_enabled` 报 0;发件箱照常随存盘写入,只积不投、不丢,告警会响(§9)。
 
@@ -426,8 +428,8 @@ SELECT created_ms, player_id, record_id, payload FROM player_audit_outbox
 | `db_audit_outbox_records_written_total{kind}` | 随一笔已提交的存盘写进发件箱的条数(提交之后才计,结果未知的重试不重复计) |
 | `db_audit_outbox_records_skipped_total{reason}` | §6.3 跳过的条数,`reason` = `invalid` / `unknown_row_kind` / `too_large` / `undecodable`,启动时以 0 预置 |
 | `db_audit_outbox_forwarded_total{kind}` | 投出(acks=all)并删除的条数 |
-| `db_audit_outbox_relay_errors_total{stage}` | `read` / `produce` / `delete` 失败次数(闸门冻结不计)。`produce` 计投递调用整体失败,也计有行被逐行拒收的批(每批一次) |
-| `db_audit_outbox_oldest_pending_age_seconds{kind}` | 本副本负责的单位里,最近一轮探测到的最老未投记录的年龄,连同停放中的行(§7.4);没有积压为 0。各副本只报自己那部分,规则取 max |
+| `db_audit_outbox_relay_errors_total{stage}` | `read` / `produce` / `delete` 失败次数(闸门冻结不计)。`produce` 计投递调用整体失败,也计有行被逐行拒收的批(每批一次)。`read`、`delete` 一直失败由 `AuditOutboxRelayStoreFailing` 报 |
+| `db_audit_outbox_oldest_pending_age_seconds{kind}` | 本副本负责的单位里,最近一轮探测到的最老未投记录的年龄,连同停放中的行(§7.4);没有积压为 0。读不到的存档库不计入(读数照样是 0),由 `AuditOutboxRelayStoreFailing` 补上。各副本只报自己那部分,规则取 max |
 | `db_audit_outbox_parked_rows` | 本副本停放、等着单独重试的行数(各单位、两种记录合计,上限 65536,§7.4)。健康时 0;不为 0 = 有行被逐行拒收,别的行照投;到上限之后扫描退回排头阻塞。每轮写,循环退出时写 0 |
 | `db_audit_outbox_relay_enabled` | 本副本转发循环是否在跑(canary、没配 Kafka 为 0) |
 | `db_audit_outbox_relay_owned_units` / `db_audit_outbox_relay_units` | 本副本最近一轮负责的单位数 / 它知道的单位总数(存档库数 × 16),每轮写 |
@@ -451,11 +453,13 @@ scene 侧两个进程级计数,由 scene 的 Prometheus 出口导出(口径见 �
 | `AuditOutboxRelayDisabled` | `max(db_audit_outbox_relay_enabled) == 0`(stable 副本全部不在转发),for 10m | critical | 发件箱只积不投;部署 `-AuditOutboxRelay paused` 暂停转发时也会响,换代手册里写明预期。转发跨 zone 分工,不按 namespace 分 |
 | `AuditOutboxUnitsUnowned` | `sum(db_audit_outbox_relay_owned_units) < max(db_audit_outbox_relay_units)`,for 5m | warning | 有单位没人负责:某个 stable 副本登记在成员表里却没在转发(没配 Kafka、版本旧),它名下单位的积压年龄也没人报,上面的年龄规则看不见。成员表变化的几十秒里会短暂对不上,for 5m 滤掉。一个 Prometheus 只抓一个地域时成立 |
 | `AuditOutboxRelayLoopStalled` | `time() - db_audit_outbox_relay_last_run_unixtime > 600`,按副本判、不聚合,for 5m | warning | 两次写时刻的最长间隔 = 一轮最长(`passBudget` 30 秒 + 在途单位的两次探测、取锁、读、删各一条 5 秒语句 + 投一批 5 秒 + 放锁 5 秒 = 65 秒;已经开始的单位到点之后至多再做在途的这一批,停放行的重试算在内,§7.4)+ 两轮之间的最长等待(退避上限与 `IntervalMs` 上限,都是 30 秒)= 95 秒,阈值取它的 5 倍以上 |
+| `AuditOutboxRelayStoreFailing` | `sum by (stage) (increase(db_audit_outbox_relay_errors_total{stage=~"read\|delete"}[5m])) > 2`,for 10m | warning | 某个存档库一直读不了、或投完删不掉(2026-12-25 补):它的行投不出去,积压年龄又读不到,上面两条年龄规则看见的是别的库的 0。坏掉的库一轮计一次,最慢 95 秒一轮,5 分钟里约 3 次,所以判大于 2 |
 | `SceneAuditRecordsDropped` | `sum by (namespace, reason) (increase(scene_audit_outbox_records_dropped_total[10m])) > 0` | warning | 健康时恒 0;每计一次就是一笔改动没有审计记录 |
 | `SceneAuditStoreTooOld` | `sum by (namespace) (increase(scene_audit_outbox_store_too_old_total[10m])) > 0` | warning | 发布顺序错了(go/db 要先于 scene 升级,§10);记录不丢,go/db 升上来之后随下一笔写进发件箱 |
 
 改 `passBudget`、`statementTimeout`、`produceTimeout`、`backoffMax`(`relay.go`)、`releaseTimeout`(`sql.go`)或 `MaxAuditOutboxIntervalMs`(`config/audit_outbox.go`)时,
 同步改活性阈值:契约测试按源码里这些常量核「阈值不小于两次写时刻最长间隔的 5 倍」。
+`AuditOutboxRelayStoreFailing` 的门槛也是按最慢一轮多久算的,一起改;契约测试只钉住它现在的值。
 
 ## 10. 上线前的迁移与发布顺序
 

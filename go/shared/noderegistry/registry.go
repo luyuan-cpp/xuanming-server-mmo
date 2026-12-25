@@ -63,18 +63,42 @@
 // 前缀不得为空、不得重复(同一笔 Txn 里重复的键会被 etcd 拒绝),也不得落在 Prefix+"/" 之下:
 // 那棵子树由 C++ 与各发现方按 NodeInfo 解析,本包扫已占 node_id 时也整棵读它。
 //
+// # 服务地址(Spec.ServiceKey)
+//
+// Go 服务之间按 zrpc 配置里的服务名(yaml 的 Etcd.Key,如 dataservice.rpc)找对方,读的是「服务名/实例」→ "ip:port"
+// 这批键(shared/grpcclient)。它们由本包随 NodeInfo 一起写:同一笔 Txn、同一个租约。
+//
+// 不用 go-zero 自带的登记。它有三处不合用,又没有配置项可改:
+//   - 租约固定 10 秒:etcd 停 10 秒,全部服务的地址就没了;
+//   - 它的 etcd 客户端重连间隔会涨到 120 秒:etcd 回来之后,地址还要两分钟才重新写上;
+//   - 端口还没接客它就写了。
+//
+// 所以服务建 zrpc server 之前要先把服务名取出来交给本包,再清空(漏了有 shared/grpcclient 的守卫测试拦):
+//
+//	serviceKey := c.Etcd.Key
+//	c.Etcd.Key = "" // 非空时 go-zero 会自己再登记一份
+//
 // # 使用顺序
 //
+//	go server.Start()
 //	reg, err := noderegistry.RegisterAfterListening(ctx, cli, c.ListenOn, 30*time.Second, spec)
 //	reg.KeepAlive()
+//	proc.AddWrapUpListener(reg.Close) // 停机信号一到就注销;再过 1 秒 go-zero 才让 gRPC 停止接客
 //	...
-//	reg.Close()      // 先于 gRPC Stop:先从发现里消失,再停止接客
-//	server.Stop()
+//	reg.Close()                       // 不是收到信号而退出的,在这里注销
+//
+// 两头是同一条规矩:登记着的时候,端口必须接得了客。先登记后监听,别的进程会拨一个还没开的端口;先停 gRPC 后注销,
+// 别的进程会继续选中一个不再接客的实例,请求当场失败。注销时已经发出去的请求不受影响:Go 客户端、路由服和 C++ 节点
+// 看到实例没了,都等在途的调用结束才断连接。
+//
+// 自己掌握停机顺序的服务(chat、friend、trade、player_inbox、shared/domainhost 上的服务、db、data_service)不等 go-zero,
+// 收到信号先调 CloseAndSettle:注销,再留出同样的 1 秒;返回之后才能关入口、停 gRPC。还登记着就拒绝请求,和先停 gRPC
+// 是同一个错:调用方会一直挑中它。match 要先放弃撮合池归属再注销,也自己监听信号,gRPC 仍由 go-zero 停。
 //
 // # 指标与退避(metrics.go;infra-reconnect-overview.md §1.8、R17、R18)
 //
 // 失租次数、重注册成功 / 按原因的失败次数、换号次数和「此刻是否持有注册」的 gauge,label 只有
-// prefix 与失败原因这个固定集合。失租后的重注册按 1s 起、翻倍、封顶 30s 退避,每次等待抖 ±20%,
+// prefix 与失败原因这个固定集合。失租后的重注册按 1s 起、翻倍、封顶 5s 退避,每次等待抖 ±20%,
 // 等待可被 Close 立即打断;每轮 etcd 调用另有 reRegisterOpTimeout。
 //
 // # 并发模型
@@ -85,6 +109,7 @@
 package noderegistry
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -100,6 +125,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/zeromicro/go-zero/core/logx"
+	"github.com/zeromicro/go-zero/core/netx"
 	clientv3 "go.etcd.io/etcd/client/v3"
 
 	"shared/releasetrack"
@@ -152,6 +178,11 @@ type Spec struct {
 	// LeaseBoundMarkers 可选:每个前缀多写一个「前缀 + NodeUUID」键,与双 key 同一笔注册 Txn、同一个租约,
 	// 首次注册、失租后重夺原号、换号重新分配三条路径都带上。用途与对前缀的约束见包注释「租约绑定标记」。
 	LeaseBoundMarkers []string
+	// ServiceKey 可选:zrpc 配置里的服务名(yaml 的 Etcd.Key)。非空时多写一个「ServiceKey/NodeUUID」键,值是
+	// NodeInfo 的 gRPC 地址,按服务名找地址的 Go 客户端读它。见包注释「服务地址」。
+	ServiceKey string
+	// NodeUUID 可选:登记之前就要用到本进程身份的服务(选主、分片成员表)自己先生成一个传进来。空 = 本包生成。
+	NodeUUID string
 	// LogPrefix 可选,空则用 "[NodeRegistry <Prefix>]"。
 	LogPrefix string
 }
@@ -218,9 +249,14 @@ const (
 	reRegisterOpTimeout = 10 * time.Second // 每一轮重注册的 etcd 调用预算
 	closeTimeout        = 5 * time.Second
 	revokeTimeout       = 5 * time.Second
+	// watchSettle 是注销之后、停止接客之前留的时间:etcd 把「实例没了」推到各调用方通常只要几十毫秒,1 秒够宽。
+	// 与 go-zero 从收到停机信号到让 gRPC 停止接客之间固定的 1 秒相同。
+	watchSettle = time.Second
 	// backoffMin / backoffMax 是重注册退避的中值区间(逐轮翻倍、封顶),实际等待经 jittered 抖 ±20%。
+	// 封顶 5s 与连接层的重连间隔(shared/grpckeepalive)同值:etcd 停机再久,恢复之后十几秒内也要重新登记上;
+	// 原来封顶 30s,停机几分钟之后最长还要多等 36 秒,这段时间本服务在发现里是没有的。
 	backoffMin = time.Second
-	backoffMax = 30 * time.Second
+	backoffMax = 5 * time.Second
 
 	listenPoll        = 100 * time.Millisecond
 	listenDialTimeout = 500 * time.Millisecond
@@ -279,7 +315,7 @@ func Register(ctx context.Context, cli *clientv3.Client, spec Spec) (*Registrati
 		return nil, fmt.Errorf("noderegistry: etcd lease grant (prefix=%s): %w", spec.Prefix, err)
 	}
 
-	r := newRegistration(cli, spec, uuid.NewString(), track)
+	r := newRegistration(cli, spec, cmp.Or(spec.NodeUUID, uuid.NewString()), track)
 	id, value, err := r.allocate(opCtx, grant.ID)
 	if err != nil {
 		revokeLease(cli, grant.ID, r.logPrefix())
@@ -342,9 +378,9 @@ func (r *Registration) KeepAlive() {
 	})
 }
 
-// Close 停止续租,用一个 Txn 删除双 key,再 Revoke 租约。幂等。
+// Close 停止续租,用一个 Txn 删除双 key 与服务地址,再 Revoke 租约。幂等。
 //
-// 必须**先于** gRPC Stop 调用:先从发现里消失,在途请求还能被处理完。
+// 必须**先于** gRPC 停止接客,见包注释「使用顺序」。
 //
 // 删除带条件 Value(allocKey)==NodeUUID:本进程若曾失租且 id 已被别人接管(ExitProcess 策略
 // 退出前、或重注册尚未完成时),无条件删会把**别人的**发现键删掉。allocKey 仍是我们的 uuid 时,
@@ -382,12 +418,13 @@ func (r *Registration) Close() {
 		ctx, cancel := context.WithTimeout(context.Background(), closeTimeout)
 		defer cancel()
 
+		deletes := []clientv3.Op{clientv3.OpDelete(rpcKey), clientv3.OpDelete(allocKey)}
+		if r.spec.ServiceKey != "" {
+			deletes = append(deletes, clientv3.OpDelete(r.addressKey()))
+		}
 		resp, err := r.cli.Txn(ctx).
 			If(clientv3.Compare(clientv3.Value(allocKey), "=", r.NodeUUID)).
-			Then(
-				clientv3.OpDelete(rpcKey),
-				clientv3.OpDelete(allocKey),
-			).
+			Then(deletes...).
 			Commit()
 		switch {
 		case err != nil:
@@ -400,6 +437,13 @@ func (r *Registration) Close() {
 		}
 		logx.Infof("%s closed: node_id=%d uuid=%s", r.logPrefix(), id, r.NodeUUID)
 	})
+}
+
+// CloseAndSettle 注销,再等 watchSettle,让各调用方看到本实例已经不在。自己掌握停机顺序的服务用它,返回之后才能关入口、
+// 停 gRPC(见包注释「使用顺序」)。
+func (r *Registration) CloseAndSettle() {
+	r.Close()
+	time.Sleep(watchSettle)
 }
 
 // ---- 内部 ----------------------------------------------------------------------------
@@ -455,6 +499,8 @@ func (s Spec) validate() error {
 		return fmt.Errorf("%w: nil BuildValue", errInvalidSpec)
 	case s.OnReclaimFailed != ReallocateNewID && s.OnReclaimFailed != ExitProcess:
 		return fmt.Errorf("%w: unknown OnReclaimFailed %s", errInvalidSpec, s.OnReclaimFailed)
+	case strings.Contains(s.ServiceKey, "/") || s.ServiceKey == s.Prefix: // 等于 Prefix 会写进 NodeInfo 那棵子树
+		return fmt.Errorf("%w: ServiceKey %q must not contain '/' or equal Prefix", errInvalidSpec, s.ServiceKey)
 	}
 	return validateMarkerPrefixes(s.Prefix, s.LeaseBoundMarkers)
 }
@@ -487,16 +533,18 @@ type nodeInfoMirror struct {
 	NodeUuid string `json:"nodeUuid"`
 	ZoneId   uint32 `json:"zoneId"`
 	Endpoint struct {
+		Ip   string `json:"ip"`
 		Port uint32 `json:"port"`
 	} `json:"endpoint"`
 	GrpcEndpoint struct {
+		Ip   string `json:"ip"`
 		Port uint32 `json:"port"`
 	} `json:"grpcEndpoint"`
 	ProtocolType json.RawMessage `json:"protocolType"`
 }
 
 // validateValue 校验 BuildValue 产物。任何一项不符都拒注册:C++ / 路由服拿到一个 zone 错、
-// 端口为 0 或协议不对的 NodeInfo,会把流量路由到错处且没有任何报错(fail-closed)。
+// 地址连不上(0.0.0.0、端口 0)或协议不对的 NodeInfo,会把流量路由到错处且没有任何报错(fail-closed)。
 //
 // nodeType 与 nodeUuid 的相等校验比契约列出的"非空"更严:值里的 uuid 与 allocKey 的值
 // 不一致时,Kafka target_instance_id 防僵尸与 Close 的归属判断都会错位。
@@ -520,6 +568,9 @@ func validateValue(raw []byte, spec Spec, nodeID uint32, nodeUUID string) error 
 		return fmt.Errorf("%w: endpoint.port is 0", errInvalidValue)
 	case m.GrpcEndpoint.Port == 0:
 		return fmt.Errorf("%w: grpcEndpoint.port is 0", errInvalidValue)
+	case isUnspecifiedHost(m.Endpoint.Ip) || isUnspecifiedHost(m.GrpcEndpoint.Ip):
+		return fmt.Errorf("%w: endpoint.ip=%q grpcEndpoint.ip=%q, no other machine can connect to it; publish AdvertisedHost instead of the ListenOn host",
+			errInvalidValue, m.Endpoint.Ip, m.GrpcEndpoint.Ip)
 	case !isGRPCProtocol(m.ProtocolType):
 		return fmt.Errorf("%w: protocolType=%s, want %q or %d", errInvalidValue,
 			string(m.ProtocolType), protocolGRPCName, protocolGRPCNumber)
@@ -686,17 +737,30 @@ func markerKeysFor(prefixes []string, nodeUUID string) []string {
 	return keys
 }
 
-// registrationPuts 是把 node_id 注册到 lease 上要写的全部键:allocKey、rpcKey,再加各标记键,都挂同一个租约。
+// addressKey 是本实例的服务地址键(包注释「服务地址」),只在 Spec.ServiceKey 非空时用。NodeUUID 不变,它就不变。
+func (r *Registration) addressKey() string { return r.spec.ServiceKey + "/" + r.NodeUUID }
+
+// grpcAddress 取注册值里的 gRPC 地址 "ip:port"。value 是 buildValue 的产物,已经校验过,一定解析得出。
+func grpcAddress(value string) string {
+	var m nodeInfoMirror
+	_ = json.Unmarshal([]byte(value), &m)
+	return net.JoinHostPort(m.GrpcEndpoint.Ip, strconv.FormatUint(uint64(m.GrpcEndpoint.Port), 10))
+}
+
+// registrationPuts 是把 node_id 注册到 lease 上要写的全部键:allocKey、rpcKey,再加各标记键与服务地址,都挂同一个租约。
 // 首次注册与换号(claimNodeID)、重夺原号(reclaimNodeID)只从这里取 Put,三条路径写的因此是同一组键:
 // 哪条路径少写了标记,租约一换就会留下「有 NodeInfo、没有标记」的实例(见包注释「租约绑定标记」)。
 func (r *Registration) registrationPuts(id uint32, value string, lease clientv3.LeaseID) []clientv3.Op {
-	puts := make([]clientv3.Op, 0, 2+len(r.markerKeys))
+	puts := make([]clientv3.Op, 0, 3+len(r.markerKeys))
 	puts = append(puts,
 		clientv3.OpPut(AllocationKey(r.spec.Prefix, r.spec.NodeType, id), r.NodeUUID, clientv3.WithLease(lease)),
 		clientv3.OpPut(RpcPath(r.spec.Prefix, r.spec.ZoneId, r.spec.NodeType, id), value, clientv3.WithLease(lease)),
 	)
 	for _, key := range r.markerKeys {
 		puts = append(puts, clientv3.OpPut(key, markerValue, clientv3.WithLease(lease)))
+	}
+	if r.spec.ServiceKey != "" {
+		puts = append(puts, clientv3.OpPut(r.addressKey(), grpcAddress(value), clientv3.WithLease(lease)))
 	}
 	return puts
 }
@@ -968,6 +1032,26 @@ func revokeLease(cli *clientv3.Client, lease clientv3.LeaseID, logPrefix string)
 	}
 }
 
+// AdvertisedHost 决定写进 NodeInfo 的 IP。listenHost 是 ListenOn 的主机部分。
+//  1. 环境变量 POD_IP 优先:容器里 ListenOn 是 0.0.0.0(监听所有网卡),原样写进去别的机器连不上;
+//  2. 否则 ListenOn 写了具体地址就用它;
+//  3. 否则取本机第一个非 loopback IP,一个都没有就用 127.0.0.1。
+func AdvertisedHost(listenHost string) string {
+	if podIP := os.Getenv("POD_IP"); podIP != "" {
+		return podIP
+	}
+	if !isUnspecifiedHost(listenHost) {
+		return listenHost
+	}
+	return cmp.Or(netx.InternalIp(), "127.0.0.1")
+}
+
+// isUnspecifiedHost:空、0.0.0.0、:: 的意思是「监听所有网卡」,不是一个能连的地址。
+func isUnspecifiedHost(host string) bool {
+	ip := net.ParseIP(host)
+	return host == "" || ip != nil && ip.IsUnspecified()
+}
+
 // dialAddrForListen 把监听地址换成本机可拨的地址。
 func dialAddrForListen(listenAddr string) (string, error) {
 	host, port, err := net.SplitHostPort(listenAddr)
@@ -977,16 +1061,13 @@ func dialAddrForListen(listenAddr string) (string, error) {
 	if p, perr := strconv.ParseUint(port, 10, 16); perr != nil || p == 0 {
 		return "", fmt.Errorf("%w: listenAddr %q needs a fixed non-zero port", errInvalidSpec, listenAddr)
 	}
-	if host == "" {
-		host = "127.0.0.1"
-	} else if ip := net.ParseIP(host); ip != nil && ip.IsUnspecified() {
+	if isUnspecifiedHost(host) {
 		host = "127.0.0.1"
 	}
 	return net.JoinHostPort(host, port), nil
 }
 
 // waitForListening 反复拨 addr 直到连上(随即关掉)、超时或 ctx 结束;返回最后一次拨号错误。
-// 写法照 data_service.go waitForListening,多了 ctx 取消。
 func waitForListening(ctx context.Context, addr string, timeout time.Duration) error {
 	if timeout <= 0 {
 		return fmt.Errorf("%w: listen wait timeout must be > 0, got %v", errInvalidSpec, timeout)

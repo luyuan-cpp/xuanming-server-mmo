@@ -81,7 +81,7 @@ func (s *Store) pendingItemGainSanctions(ctx context.Context, playerID uint64) (
 		args = append(args, uint32(t))
 	}
 	args = append(args, limit+1)
-	rows, err := queryItems(ctx, s.db, "SELECT "+itemColumns+" FROM "+itemTable+
+	rows, err := queryItems(ctx, s.db, "SELECT "+itemColumns+" FROM "+itemTable+forceStateIndex+
 		" WHERE `shard` = ? AND `player_id` = ? AND `domain` = ? AND `state` = ? AND `msg_type` IN ("+
 		placeholders(len(itemGainSanctionTypes))+") ORDER BY `seq` ASC LIMIT ?", args...)
 	if err != nil {

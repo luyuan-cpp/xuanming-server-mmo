@@ -322,8 +322,13 @@ func runFormationGather(svcCtx *svc.ServiceContext, f *matchpb.MatchFormationRec
 	var trialCtx *battlepb.TrialBattleContext
 	if !f.IsWuxingTower {
 		trialCtx = svcCtx.ActiveCatalog().TrialContextFor(mode, f.ConfigId, activityContext, rankedCtx)
-		if trialCtx != nil && f.TrialVowMask != 0 {
-			trialCtx.ChallengeVowMask = f.TrialVowMask
+		if trialCtx != nil {
+			if f.TrialVowMask != 0 {
+				trialCtx.ChallengeVowMask = f.TrialVowMask
+			}
+			if f.TrialRestraintTier != 0 {
+				trialCtx.RestraintTier = f.TrialRestraintTier
+			}
 		}
 	}
 	spectateVisibility := spectateVisibilityForRankedBattle(mode, activityContext, customDuelRules, rankedCtx)
@@ -613,26 +618,32 @@ func preparePlayerFencedWithJianghuFee(svcCtx *svc.ServiceContext, playerId, bat
 	}
 	// 无条件按会话记录覆盖:scene 不知道年龄,它填的值(应为 0)不作数;成年人如实写 0。
 	resp.GetSnapshot().MinorPlayDeadlineMs = session.GetMinorPlayDeadlineMs()
-	stampOfflineHosting(svcCtx, resp.GetSnapshot(), matchMode, battleConfigId)
+	if err = stampOfflineHosting(svcCtx, resp.GetSnapshot(), matchMode, battleConfigId); err != nil {
+		return endpoint, nil, err
+	}
 	return endpoint, resp, nil
 }
 
-// stampOfflineHosting 离线托管只在 match 这一处放行(afk-offline-hosted-battle.md §3/§4):本场不放行就清掉 scene 的
-// offline_hosted(预检后才断线进托管的人不得在 PVP / 首领里托管);放行就盖上挂机月卡到期时刻,
-// battle 在他中途直连断开时据此开自动。月卡读不出来只影响中途托管,不拦开战。
-func stampOfflineHosting(svcCtx *svc.ServiceContext, snapshot *battlepb.BattlePlayerSnapshot, matchMode, battleConfigId uint32) {
+// stampOfflineHosting 离线托管只在 match 这一处放行(afk-offline-hosted-battle.md §3/§4)。
+// 本场不放行、scene 却说他托管中(预检之后才断线):与断线同口径定罪,他出局、其余人回队。必须在落开局原件之前拒:
+// 托管中的快照没有 gate 路由,放进原件 battle 会拒绝整局建房,全队要冻结到 SQL 终局。
+// 放行就盖上挂机月卡到期时刻,battle 在他中途直连断开时据此开自动。月卡读不出来只影响中途托管,不拦开战。
+func stampOfflineHosting(svcCtx *svc.ServiceContext, snapshot *battlepb.BattlePlayerSnapshot, matchMode, battleConfigId uint32) error {
 	snapshot.AfkHostingUntilMs = 0
 	if !playercontract.OfflineHostedAllowed(matchpb.MatchMode(matchMode), svcCtx.ActiveCatalog().BossTrialKind(battleConfigId),
 		svcCtx.Config.Team.OfflineHostedPvp) {
-		snapshot.OfflineHosted = false
-		return
+		if snapshot.GetOfflineHosted() {
+			return fmt.Errorf("player is hosted offline and this battle does not allow it: %w", errPrepareRejected)
+		}
+		return nil
 	}
 	until, err := playercontract.AfkPassExpiryMs(context.Background(), svcCtx, snapshot.GetPlayerId())
 	if err != nil {
 		logx.Errorf("[match] Failed to read AFK pass; mid-battle hosting disabled for this battle player=%d: %v", snapshot.GetPlayerId(), err)
-		return
+		return nil
 	}
 	snapshot.AfkHostingUntilMs = until
+	return nil
 }
 
 // prepareBattleRPC 调 scene 节点冻结玩家并抽快照(prepareBattleFn 的生产实现)。

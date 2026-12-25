@@ -91,8 +91,9 @@ func (s *Service) StartTeamMatch(ctx context.Context, caller uint64, in *teampb.
 		if mode != matchpb.MatchMode_MATCH_MODE_PVP_TEAM && size > uint32(len(snap.Record.Members)) && s.svcCtx.Config.Team.FillQueueDisabled {
 			return s.matchReject(ctx, caller, ErrDungeonNotOpen, 0, &snap)
 		}
-		if vowMask := in.GetTrialVowMask(); vowMask != 0 {
+		if vowMask, restraintTier := in.GetTrialVowMask(), in.GetTrialRestraintTier(); vowMask != 0 || restraintTier != 0 {
 			if !catalog.ValidTrialVowMask(vowMask) ||
+				!catalog.ValidTrialRestraintTier(restraintTier) ||
 				mode != matchpb.MatchMode_MATCH_MODE_PVE_TEAM ||
 				size != uint32(len(snap.Record.Members)) ||
 				!s.svcCtx.ActiveCatalog().SupportsTrialVows(in.BattleConfigId) {

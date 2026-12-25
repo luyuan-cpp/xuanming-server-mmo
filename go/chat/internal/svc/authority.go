@@ -15,10 +15,10 @@ import (
 	"shared/contentguard"
 	"shared/dbplacement"
 	"shared/dsclient"
+	"shared/grpcclient"
 	"shared/rolefence"
 
 	"github.com/zeromicro/go-zero/core/logx"
-	"github.com/zeromicro/go-zero/zrpc"
 	"google.golang.org/grpc"
 )
 
@@ -27,7 +27,7 @@ const RoleFenceCaller = "chat"
 
 // openDirectory 建 data_service 客户端、角色权威状态读取和账号档案读取。NonBlock:data_service 晚起时聊天照常起服。
 func openDirectory(c config.Config) (*grpc.ClientConn, rolefence.StateReader, authority.ProfileReader, error) {
-	client, err := zrpc.NewClient(dsclient.Conf(c.DataServiceRpc))
+	client, err := grpcclient.NewClient(dsclient.Conf(c.DataServiceRpc))
 	if err != nil {
 		return nil, nil, nil, fmt.Errorf("create chat directory client: %w", err)
 	}

@@ -505,7 +505,7 @@ sidecar：`table_sync_etcd_last_read_timestamp_seconds`、`table_sync_bundle_fet
 | `MysteryMerchantRule` | scene、scene_manager | 否，按行 1 现查 | scene 经 `Validate()` 校验后生效，报价核对兜底版本窗口 | 无（规则单行 id=1） |
 | `MysteryMerchantGoods` | scene、scene_manager | 否，按 id 现查 | `weight=0` 当轮即停售，报价四项核对兜底 | 限购记录仅跨当前一轮，勿在当轮改义已有 id |
 | `GuildShop` | go/guild | 否，按 id 现查 | `ValidateEconomyTablesIn` 整批校验通过后生效 | 限购计数按 goods_id 记账，停售改状态/不复用旧 id |
-| `GuildDonate` | go/guild | 否，按 id 现查 | `ValidateEconomyTablesIn` 整批校验通过后生效 | 仅记录当日捐献次数，不存行指针 |
+| `GuildDonate` | go/guild | 否，按 id 现查 | `ValidateEconomyTablesIn` 整批校验通过后生效 | 仅记录本周捐献次数，不存行指针 |
 | `Skill` | battle、scene、match | battle 每局绑定 `TableSet`；match 编译官方剧本 | battle 新开局按指纹绑定新套表，旧局不受影响；scene 刷新指纹；match 两阶段重编官方剧本 | 角色技能槽/装备词条按 `skill_id` 引用，勿删已有 id |
 | `Buff` | battle、scene、match | 同 `Skill` | 同 `Skill` | 战斗内瞬态；仅公式/剧本按 id 引用，勿删已有 id |
 | `Cooldown` | battle、scene | battle 每局绑定 `TableSet` | battle 新开局生效，scene 刷新指纹 | 无持久引用 |
@@ -522,7 +522,7 @@ sidecar：`table_sync_etcd_last_read_timestamp_seconds`、`table_sync_bundle_fet
 | `SpiritShopGoods`、`SpiritShopLimitGroup` | scene `player_spirit_shop` | 否 | `PlayerSpiritShopSystem::ValidateTables` |
 | `RewardedAdSlot` | scene `player_rewarded_ad` | 否 | `PlayerRewardedAdSystem::ValidateTables` |
 | `TravelPassSeason`、`TravelPassTier` | scene `player_travel_pass` | 否 | `PlayerTravelPassSystem::ValidateTables`（**11-26 才接进闸门**，之前只在提交后打日志，坏表能热更上线） |
-| `BattleProgressionReward`、`BattleProgressionRule`、`PlayerLevelExp` | scene `player_attribute` | 否 | `PlayerAttributeSystem::ValidateProgressionTables` |
+| `BattleProgressionReward`、`BattleProgressionRule`、`PlayerLevelExp` | scene `player_attribute` | 否 | `PlayerAttributeSystem::ValidateProgressionTables`（2026-12-25 起连「会发奖励的模式缺行」一起查） |
 | `FestivalBeastActivity`、`FestivalBeastTier` | scene `player_festival_beast` | 否 | 没有校验函数 |
 | `JianghuRule` | scene `player_jianghu`、match `jianghu_duel_logic` | 否，按行 1 现查，缺行用内置缺省值 | 没有校验函数 |
 | `GuildWarRule`、`GuildWarMilestone` | go/guild `war` | 否 | `war.ValidateTablesIn`（在候选表上校验） |

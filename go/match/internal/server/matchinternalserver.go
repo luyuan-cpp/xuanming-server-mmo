@@ -110,6 +110,11 @@ func (s *MatchInternalServer) ReviewBattleScript(ctx context.Context, in *matchp
 	return logic.NewBattleScriptReviewLogic(ctx, s.svcCtx).ReviewBattleScript(in)
 }
 
+// ReadPlayerTeams guild 定帮战参战名单时读双方各自的队伍(logic/player_teams.go)。
+func (s *MatchInternalServer) ReadPlayerTeams(ctx context.Context, in *matchpb.ReadPlayerTeamsRequest) (*matchpb.ReadPlayerTeamsResponse, error) {
+	return logic.ReadPlayerTeams(ctx, s.svcCtx, in)
+}
+
 // SetSpectateFeatured 运营把一场公开局标成 / 取消标成赛事局(battle-spectate-tiered-fanout.md §15.6)。
 func (s *MatchInternalServer) SetSpectateFeatured(ctx context.Context, in *matchpb.SetSpectateFeaturedRequest) (*matchpb.SetSpectateFeaturedResponse, error) {
 	return logic.NewSetSpectateFeaturedLogic(ctx, s.svcCtx).SetSpectateFeatured(in)

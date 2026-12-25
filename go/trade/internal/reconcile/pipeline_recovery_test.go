@@ -9,7 +9,6 @@ import (
 	"testing"
 	"time"
 
-	assetpb "proto/common/asset"
 	componentpb "proto/common/component"
 
 	"shared/assetop"
@@ -89,7 +88,7 @@ func TestLoopConfigCarriesRecovery(t *testing.T) {
 // 每小时、对账 24 小时)必须被 assetop.NewLoop 接受 —— 尤其要与 trade 自己的 Lease(10s)、MaxBackoff(60s)
 // 常量相容(安全间隔 ≥ Lease、停放间隔 ≥ MaxBackoff)。不相容的表现是开了通道就起不来。
 func TestNewAcceptsDefaultRecovery(t *testing.T) {
-	p, err := New(Deps{Ops: newTestRepo(t), Caller: newTestCaller(t), OpIDs: &fakeIDs{}, Ledger: fakeLedger{}, Recovery: defaultRecovery()})
+	p, err := New(Deps{Ops: newTestRepo(t), Caller: newTestCaller(t), Ledger: fakeLedger{}, Recovery: defaultRecovery()})
 	if err != nil {
 		t.Fatalf("默认落地恢复参数被拒: %v", err)
 	}
@@ -114,7 +113,7 @@ func TestNewRejectsRecoveryBeyondAssetopBounds(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			r := defaultRecovery()
 			tc.mutate(&r)
-			if _, err := New(Deps{Ops: newTestRepo(t), Caller: newTestCaller(t), OpIDs: &fakeIDs{}, Ledger: fakeLedger{}, Recovery: r}); err == nil {
+			if _, err := New(Deps{Ops: newTestRepo(t), Caller: newTestCaller(t), Ledger: fakeLedger{}, Recovery: r}); err == nil {
 				t.Fatalf("越界的 Recovery %+v 必须被拒绝", r)
 			}
 		})
@@ -124,7 +123,7 @@ func TestNewRejectsRecoveryBeyondAssetopBounds(t *testing.T) {
 // TestNewAttachesLedger:Ledger 是在线 / 离线终结与自动放弃的唯一证据来源,给了就必须挂上。
 func TestNewAttachesLedger(t *testing.T) {
 	ledger := fakeLedger{}
-	p, err := New(Deps{Ops: newTestRepo(t), Caller: newTestCaller(t), OpIDs: &fakeIDs{}, Ledger: ledger})
+	p, err := New(Deps{Ops: newTestRepo(t), Caller: newTestCaller(t), Ledger: ledger})
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
@@ -149,7 +148,7 @@ func TestNewRequiresSQLLedger(t *testing.T) {
 		{"DataServiceLedger", &assetop.DataServiceLedger{}, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			_, err := New(Deps{Ops: newTestRepo(t), Caller: newTestCaller(t), OpIDs: &fakeIDs{}, Ledger: tc.ledger})
+			_, err := New(Deps{Ops: newTestRepo(t), Caller: newTestCaller(t), Ledger: tc.ledger})
 			if (err == nil) != tc.ok {
 				t.Fatalf("New err=%v,期望通过=%t", err, tc.ok)
 			}
@@ -171,7 +170,7 @@ func TestMaintenanceEnabled(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			p, err := New(Deps{Ops: newTestRepo(t), Caller: newTestCaller(t), OpIDs: &fakeIDs{}, Ledger: fakeLedger{}, Recovery: tc.r})
+			p, err := New(Deps{Ops: newTestRepo(t), Caller: newTestCaller(t), Ledger: fakeLedger{}, Recovery: tc.r})
 			if err != nil {
 				t.Fatalf("New: %v", err)
 			}
@@ -186,7 +185,7 @@ func TestMaintenanceEnabled(t *testing.T) {
 	}
 }
 
-// TestNilPipelineRecoveryEntrypoints:唤醒与维护入口同样要能在 nil 管线上空调用(同 EnqueueEscrowDebit 的口径)。
+// TestNilPipelineRecoveryEntrypoints:唤醒与维护入口同样要能在 nil 管线上空调用。
 func TestNilPipelineRecoveryEntrypoints(t *testing.T) {
 	var p *Pipeline
 	if n, err := p.WakePlayer(context.Background(), 42); n != 0 || !errors.Is(err, ErrSignerMissing) {
@@ -198,7 +197,7 @@ func TestNilPipelineRecoveryEntrypoints(t *testing.T) {
 // TestRunMaintenanceReturnsOnCancel:RunMaintenance 阻塞到 ctx 结束;svc 以领导权 ctx 调它,卸任即返回、释放选主锁。
 // 只开对账、而仓库没有连接池时,首轮对账在 assetop 里各自 recover,不影响"ctx 一取消就返回"这件事。
 func TestRunMaintenanceReturnsOnCancel(t *testing.T) {
-	p := newTestPipeline(t, &fakeIDs{}) // Recovery 零值:对账与放弃都关,只剩等 ctx
+	p := newTestPipeline(t) // Recovery 零值:对账与放弃都关,只剩等 ctx
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
 	go func() {
@@ -217,7 +216,7 @@ func TestRunMaintenanceReturnsOnCancel(t *testing.T) {
 // scene 连接、共享 Redis 与 MySQL;Run 若自己另起 goroutine 立刻返回,wg 就等了个空,停机时落库会撞上已关的连接。
 // 仓库没有连接池,但循环第一轮要等满 Interval(2s)才开始,本用例在那之前就取消,不会碰库。
 func TestRunBlocksUntilCancel(t *testing.T) {
-	p := newTestPipeline(t, &fakeIDs{})
+	p := newTestPipeline(t)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	done := make(chan struct{})
@@ -236,24 +235,5 @@ func TestRunBlocksUntilCancel(t *testing.T) {
 	case <-done:
 	case <-time.After(time.Second):
 		t.Fatal("ctx 取消后 Run 没有返回")
-	}
-}
-
-// TestNewEscrowRecordWritesLastSendMs:LastSendMs 契约第 1 条 —— 插行即持租约、提交后的同步投递紧接着就可能发出,
-// 所以新行的 last_send_ms 必须不小于 created_ms(这里取同一时刻)。写 0 会让这一行在第一次被领取之前没有任何安全依据。
-func TestNewEscrowRecordWritesLastSendMs(t *testing.T) {
-	fixed := time.UnixMilli(1_760_000_000_000)
-	p, err := New(Deps{Ops: newTestRepo(t), Caller: newTestCaller(t), OpIDs: &fakeIDs{}, Ledger: fakeLedger{}, Now: func() time.Time { return fixed }})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	rec := p.newEscrowRecord(EscrowRequest{SellerPlayerID: 42, ListingID: 7, Bundle: validDebitBundle()},
-		1, assetop.Alloc{Epoch: 1, Seq: 1}, nil)
-	if rec.GetLastSendMs() == 0 || rec.GetLastSendMs() < rec.GetCreatedMs() {
-		t.Errorf("last_send_ms = %d, created_ms = %d:新行的 last_send_ms 必须不小于 created_ms",
-			rec.GetLastSendMs(), rec.GetCreatedMs())
-	}
-	if rec.GetStream() != uint32(assetpb.AssetOpStream_ASSET_OP_STREAM_TRADE_DEBIT) {
-		t.Errorf("托管行的流 = %d, want TRADE_DEBIT", rec.GetStream())
 	}
 }

@@ -66,7 +66,7 @@
 | 玩法模式 | 是否开启 3 Ban | 配置依据与冻结方式 | 变阵窗内容与时长 |
 |---|---|---|---|
 | **《群仙问道赛》**（`MATCH_MODE_SEASON_TOURNAMENT`：海选 / 淘汰 / 季军战 / 总决赛 / 3V3 热身约战） | **默认开启（每方 3 Ban）** | `TournamentRule.skill_ban_slots_per_team`（默认 `3`），由 `match` 冻结进 `TournamentBattleContext.skill_ban_slots_per_team`；BO3 **每小局独立重 Ban**，与 V4 赛前禁灵脉互补 | 3 Ban + 换赛季印 + 换首发宠，**25 秒**（全员锁定秒开） |
-| **正式《人宠会武》排位**（`MATCH_MODE_PVP_TEAM && season_id != 0 && !use_free_preset`） | **云章（1600）及以上默认开启（每方 3 Ban）** | `RankedRule.skill_ban_slots_per_team`（默认 `3`）与 `skill_ban_min_rating_centi`（默认 `160000`；改 `0` 即全段位开）；成局时房间内**全部真人最低分 ≥ 门槛**则 `match` 冻结 `RankedMatchContext.skill_ban_slots_per_team = 3`，否则 `0` | 开 Ban 局 **25 秒**；低段位未开 Ban 局保持原 V3 **15 秒** |
+| **正式《人宠会武》排位**（`MATCH_MODE_PVP_TEAM && season_id != 0 && !use_free_preset`） | **云章（1600）及以上默认开启（每方 3 Ban）** | `RankedRule.skill_ban_slots_per_team`（默认 `3`）与 `skill_ban_min_rating_centi`（默认 `160000`；改 `0` 即全段位开）；成局时房间内**全部真人最低分 ≥ 门槛**（分数取各人入队时的评分快照；评分跨季沿用，本季还没打过的人照旧分算，2026-12-25 改）则 `match` 冻结 `RankedMatchContext.skill_ban_slots_per_team = 3`，否则 `0` | 开 Ban 局 **25 秒**；低段位未开 Ban 局保持原 V3 **15 秒** |
 | **《道友切磋坊》**（`MATCH_MODE_PVP_CHALLENGE`，1V1）`【工程收敛定夺】` | **房主可选开关（0 或 3 Ban）** | `CustomDuelRules.skill_ban_slots_per_team`（白名单仅放行 `0` 或 `3`；**严禁与 `use_free_preset = true` 同时开启**）；3V3 赛前演练统一走锦标赛热身约战 | 仅 1V1 **25 秒纯 3 Ban**（不打包换印/换宠，零 `scene` 改动）；不开时不进变阵 |
 | PVE、首领试炼、五行幻境、瑞兽迎春、娱乐轮换预设、帮战 V2 | **永不开启** | `skill_ban_slots_per_team` 恒为 `0` | 零影响 |
 

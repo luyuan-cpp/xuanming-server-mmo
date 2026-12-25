@@ -217,6 +217,13 @@ MatchRpc:
   Middlewares:
     Breaker: false
 
+# 好友服务(go/friend):发追杀令之前查双方是不是好友,好友之间不能互挂追杀令对刷赏金。
+# friend 不写 Etcd.Key(D-13),直连它的 ListenOn。它没起时 guild 照常起服,只是发不了追杀令(回 GuildWarServiceBusy)。
+FriendRpc:
+  Endpoints: [127.0.0.1:50400]
+  Timeout: 1500
+  NonBlock: true
+
 # 历练的后台节律与对局结果消费。
 #   TrialResultOverdueSeconds:对局登记多久后仍无结果,巡检器经 MatchInternal.GetBattleCompletion 读 SQL 终局兜底。
 #   TrialAbandonSeconds:多久后仍无结果也无终局则判 EXPIRED(迟到的结果仍可结算);必须 ≥ 上一项 + 600,≤ 604800(7 天)。

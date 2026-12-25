@@ -194,6 +194,7 @@ namespace redis_slot
 		kFriendRequestQuota,  // 好友申请配额,身份是 player_id
 		kFriendDirectory,     // 好友目录配额,身份是 player_id
 		kGuildApply,          // 帮会申请配额,身份是 player_id
+		kRealmBoard,          // 五行幻境周榜的 ZSET 与条目 HASH,身份是周次;本人与公平两张榜同槽
 
 		kCount,
 	};
@@ -212,6 +213,7 @@ namespace redis_slot
 		"rq",
 		"directory",
 		"apply",
+		"wr",
 	};
 	static_assert(std::size(kControlFamilyPrefixes) == static_cast<std::size_t>(ControlFamily::kCount),
 		"every ControlFamily needs exactly one prefix");

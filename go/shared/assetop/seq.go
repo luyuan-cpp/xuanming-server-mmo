@@ -155,7 +155,7 @@ const pendingSeqQueryFormat = "SELECT seq FROM %s WHERE player_id = ? AND stream
 //
 // 为什么普通读在 RC 下仍然正确:
 //  1. 同一 (player, stream) 的分配者都先在 seq 行上 FOR UPDATE,彼此串行;
-//  2. PENDING 行只由持有 seq 行锁的分配者插入(trade EnqueueEscrowDebit、guild ReserveDonation /
+//  2. PENDING 行只由持有 seq 行锁的分配者插入(trade 的合同推进 commerce.Engine.advance、guild ReserveDonation /
 //     ReserveShopOrder),前一个分配者提交之前,后一个连 seq 行都拿不到;
 //  3. RC 下每条语句各取一份新快照,这条读发生在拿到 seq 行锁**之后**,前一个分配者已提交的
 //     PENDING 行一定看得见;

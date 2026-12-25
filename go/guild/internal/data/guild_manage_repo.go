@@ -66,6 +66,7 @@ import (
 	"shared/safego"
 
 	"guild/internal/constants"
+	pb "proto/guild"
 )
 
 // ── 事务基座(§6.2) ────────────────────────────────────────────
@@ -510,6 +511,8 @@ type DisbandResult struct {
 	ZoneID uint32
 	// MemberIDs 是解散前的全部成员,player_id 升序;既是推送收件人,也是要失效的映射键。
 	MemberIDs []uint64
+	// ForfeitedFeud 是随解散当场收官、判给对手的那场约战,没有为 nil;收官播报由 logic 发。
+	ForfeitedFeud *pb.GuildWarFeudRecord
 }
 
 // ApplicationRow:本人视角的一条申请(ListMyApplications)。
@@ -1074,6 +1077,68 @@ func placeholders(n int) string {
 		return ""
 	}
 	return strings.Repeat("?,", n-1) + "?"
+}
+
+// ── 一次查一批别人的帮会 ────────────────────────────────────────
+
+// PlayerGuild 是一名玩家所在的帮会。
+type PlayerGuild struct {
+	GuildID uint64
+	Name    string
+	ZoneID  uint32 // 建帮时的原始区,与别的区比较要走 SameZone
+}
+
+// GuildsOfPlayers 一次查一批玩家各在哪个帮,没入帮的不在结果里。附近玩家、挂牌名单这类「一次看很多别人」的地方用它:
+// 逐人走 ResolvePlayerGuild,每个人都要把整个帮会(含全部成员)读回来。直接读库,不经缓存。
+func (r *GuildRepo) GuildsOfPlayers(ctx context.Context, playerIDs []uint64) (map[uint64]PlayerGuild, error) {
+	guilds := make(map[uint64]PlayerGuild, len(playerIDs))
+	if len(playerIDs) == 0 {
+		return guilds, nil
+	}
+	rows, err := r.db.QueryContext(ctx,
+		`SELECT m.player_id, g.guild_id, g.name, g.zone_id FROM guild_member m JOIN guild g ON g.guild_id = m.guild_id WHERE m.player_id IN (`+placeholders(len(playerIDs))+`)`,
+		uint64Args(playerIDs)...)
+	if err != nil {
+		return nil, fmt.Errorf("read guilds of %d players: %w", len(playerIDs), err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var playerID uint64
+		var guild PlayerGuild
+		if err := rows.Scan(&playerID, &guild.GuildID, &guild.Name, &guild.ZoneID); err != nil {
+			return nil, err
+		}
+		guilds[playerID] = guild
+	}
+	return guilds, rows.Err()
+}
+
+// GuildNames 一次查一批帮会的名字;帮会号可以重复、可以为 0,查不到的不在结果里。IN 列表按 100 分块。
+func (r *GuildRepo) GuildNames(ctx context.Context, guildIDs []uint64) (map[uint64]string, error) {
+	names := make(map[uint64]string, len(guildIDs))
+	for batch := range slices.Chunk(slices.Compact(slices.Sorted(slices.Values(guildIDs))), 100) {
+		if err := r.addGuildNames(ctx, batch, names); err != nil {
+			return nil, fmt.Errorf("read names of %d guilds: %w", len(batch), err)
+		}
+	}
+	return names, nil
+}
+
+func (r *GuildRepo) addGuildNames(ctx context.Context, guildIDs []uint64, names map[uint64]string) error {
+	rows, err := r.db.QueryContext(ctx, `SELECT guild_id, name FROM guild WHERE guild_id IN (`+placeholders(len(guildIDs))+`)`, uint64Args(guildIDs)...)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var guildID uint64
+		var name string
+		if err := rows.Scan(&guildID, &name); err != nil {
+			return err
+		}
+		names[guildID] = name
+	}
+	return rows.Err()
 }
 
 // ── 申请行的"候选普通读 + 主键点删"(friend 审计 #2 / #3) ────────────
@@ -2135,7 +2200,8 @@ func (r *GuildRepo) ReviewApplication(ctx context.Context, guildID, actorID, app
 // guild_application(本帮的 + 成员们在别帮的,合并后主键升序逐行点删)→ guild_asset_op(提前截止)→
 // guild_activity_progress(B6a,本帮全部进度行主键升序逐行点删)→ guild_trial_battle(B6b,本帮 STARTED 行主键升序逐行点删)
 // → guild_war_leyline(本帮占着的灵脉,主键升序逐行点锁、复核主人后释放)→ guild_war_garrison(本帮守旗快照,主键升序逐行点删)
-// → guild(删行)。帮战两表原先在解散提交之后自动提交、错误被丢弃,见 war_repo.go 的 releaseGuildWarHoldingsTx。
+// → guild_war_feud(本帮没打完的约战,点锁、复核状态后了结)→ guild(删行)。帮战前两表原先在解散提交之后自动提交、错误被丢弃,
+// 见 war_repo.go 的 releaseGuildWarHoldingsTx;约战见同文件的 closeFeudsOfDisbandedGuildTx。
 //   - 删成员行紧跟在锁成员行之后、排在删申请之前(与踢人 / 退帮同一顺序;原先是"删申请 → 提前截止 → 删成员"):
 //     删成员行要对 uk_guild_member 的项取 X,那是 guild_member 表上的新锁,放在申请表之后就违反表间全序(契约 P1)。
 //     具体的环:审批通过 / 建帮给玩家 p 插成员行时,若 p 刚离过帮(uk 上留着删除标记项),查重会对"它后面的第一条 uk 项"
@@ -2187,11 +2253,10 @@ func (r *GuildRepo) DisbandGuild(ctx context.Context, guildID, actorID, now uint
 		}
 		res.ZoneID = guild.ZoneID
 
-		memberIDs, err := disbandLockedGuild(ctx, tx, guildID, now, r.fence != nil)
+		res.MemberIDs, res.ForfeitedFeud, err = disbandLockedGuild(ctx, tx, guildID, now, r.fence != nil)
 		if err != nil {
 			return err
 		}
-		res.MemberIDs = memberIDs
 
 		out = res
 		return nil
@@ -2205,82 +2270,88 @@ func (r *GuildRepo) DisbandGuild(ctx context.Context, guildID, actorID, now uint
 
 // disbandLockedGuild 是解散事务在锁住 guild 行、核完授权之后的全部写:锁全体成员并逐行删成员行 → 申请 →
 // 提前截止(未决捐献 + 在途徽记买断)→ 活动进度 → 在途历练对局 →(releaseLaunches 时)历练开局原件 → 帮战(释放灵脉、
-// 删守旗快照)→ 删 guild 行。
+// 删守旗快照、了结没打完的约战)→ 删 guild 行。
 // 锁序与每一步的理由见 DisbandGuild 函数头。
 // DisbandGuild 与删角收尾(帮主是帮里最后一个人,role_fence_purge.go)共用这一段。
 //
 // 前置:已持有该帮 guild 行锁;全体成员的状态行都已存在(lockAllMembers 缺行即拒)。
-// 返回解散前的全体成员,player_id 升序。releaseLaunches 对应调用方装配了角色护栏(DisbandGuild 的 r.fence != nil)。
-func disbandLockedGuild(ctx context.Context, tx *sql.Tx, guildID, now uint64, releaseLaunches bool) ([]uint64, error) {
+// 返回解散前的全体成员(player_id 升序)与随解散判给对手的那场约战(没有为 nil)。releaseLaunches 对应调用方装配了角色护栏
+// (DisbandGuild 的 r.fence != nil)。
+func disbandLockedGuild(ctx context.Context, tx *sql.Tx, guildID, now uint64, releaseLaunches bool) ([]uint64, *pb.GuildWarFeudRecord, error) {
 	memberIDs, err := lockAllMembers(ctx, tx, guildID)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	// 成员行已逐行锁住,紧接着逐行删(主键升序;为什么排在删申请之前见 DisbandGuild 函数头)。
 	for _, playerID := range memberIDs {
 		if err := execExactlyOneRow(ctx, tx, fmt.Sprintf("delete member %d of disbanded guild %d", playerID, guildID),
 			sqlDeleteMember, guildID, playerID); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 	}
 
 	// I3:本帮的待审申请,以及成员们在别的帮会留下的申请(不删会在解散后按 I1 复活),合成一个列表按主键升序删。
 	keys, err := applicationKeysOfGuild(ctx, tx, guildID)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	memberKeys, err := applicationKeysOfPlayers(ctx, tx, memberIDs)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if err := deleteApplicationRows(ctx, tx, append(keys, memberKeys...)); err != nil {
-		return nil, fmt.Errorf("delete applications of disbanded guild %d: %w", guildID, err)
+		return nil, nil, fmt.Errorf("delete applications of disbanded guild %d: %w", guildID, err)
 	}
 	// B5 提前截止:全体成员在本帮的未决捐献,加上本帮在途的徽记买断(r2-guild#3)。解散后帮会行不在了,捐献即便被 scene
 	// 扣成功也记不上资金(D2 计 orphan),买断的真实灵石扣到账也无处置解锁位,所以更要让它们尽快改发中止。
 	// 前提(候选集完整性,见 accelerateDonationDeadlines / accelerateDeadlinesOnDisband):全体成员行在上面锁住(已删,X 锁
 	// 持有到提交),捐献预留必须先锁成员行才会插 op 行;买断预留必须先锁 guild 行,而本事务一直持有它。
 	if err := accelerateDeadlinesOnDisband(ctx, tx, guildID, memberIDs, now); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	// B6a 帮会活动进度(X-14,锁序位置 8 = P):必须排在提前截止(O)之后、删 guild 行之前 —— 放到删申请 / 提前截止前面,
 	// 就成了持着 P 回头取 A / O,违反表间全序。普通读候选 → 主键升序逐行点删,理由与候选集完整性见 activity_repo.go。
 	// 计数行(按玩家)与 ACTIVITY_REWARD 指令行(物品属于玩家,解散后照常投递)都不删(06 §6.14)。
 	if err := deleteGuildActivityProgress(ctx, tx, guildID); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	// B6b 历练对局行(X-14,锁序位置 9 = T):排在删进度(P)之后、删 guild 行之前,理由同上一步。
 	// 只删本帮 STARTED 行:帮会行一删,就再没有路径能写它们(T 的写者都先锁 guild 行),留着会一直卡在巡检器的扫描队头。
 	if err := deleteGuildTrialBattles(ctx, tx, guildID); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if releaseLaunches {
 		if err := releaseGuildTrialLaunches(ctx, tx, guildID, now); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 	}
 	// 帮战(锁序位置 13 灵脉 → 14 守旗快照):释放本帮灵脉、删守旗快照,与删 guild 行同一事务(候选集完整性见函数注释)。
 	if err := releaseGuildWarHoldingsTx(ctx, tx, guildID, now); err != nil {
-		return nil, err
+		return nil, nil, err
+	}
+	// 约战(锁序位置 22):没打完的随解散了结,不让对手占着「已有约战」等到点。
+	forfeited, err := closeFeudsOfDisbandedGuildTx(ctx, tx, guildID, now)
+	if err != nil {
+		return nil, nil, err
 	}
 	// 0 行 = 这一瞬间帮会已经被别的事务解散了(我们持有的行锁本该挡住,
 	// 但库层面真发生时要给出**业务**答复而不是内部错误):回 ErrGuildGone,
 	// logic 层会映射成 kGuildNotFound。>1 行则是 WHERE 写错,属于必须暴露的内部错误。
 	result, err := tx.ExecContext(ctx, sqlDeleteGuild, guildID)
 	if err != nil {
-		return nil, fmt.Errorf("delete guild %d: %w", guildID, err)
+		return nil, nil, fmt.Errorf("delete guild %d: %w", guildID, err)
 	}
 	affected, err := result.RowsAffected()
 	if err != nil {
-		return nil, fmt.Errorf("delete guild %d: read rows affected: %w", guildID, err)
+		return nil, nil, fmt.Errorf("delete guild %d: read rows affected: %w", guildID, err)
 	}
 	switch {
 	case affected == 0:
-		return nil, ErrGuildGone
+		return nil, nil, ErrGuildGone
 	case affected > 1:
-		return nil, fmt.Errorf("delete guild %d: deleted %d rows", guildID, affected)
+		return nil, nil, fmt.Errorf("delete guild %d: deleted %d rows", guildID, affected)
 	}
-	return memberIDs, nil
+	return memberIDs, forfeited, nil
 }
 
 // disbandRefusal 区分解散被拒的两种原因:操作者仍是本帮成员、只是不是帮主 → ErrRankTooLow;操作者已不是本帮成员 → ErrNotGuildMember。

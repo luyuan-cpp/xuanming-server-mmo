@@ -1557,6 +1557,26 @@ bool PlayerAttributeSystem::ValidateProgressionTables() {
 			return false;
 		}
 	}
+	// 查不到奖励行时结算不报错，只是这一局经验、银两都是 0，玩家白打一场也没人知道，所以缺行在这里就拒绝。
+	const auto hasReward = [&rewards](uint32_t matchMode, uint32_t outcomeTier) {
+		if (battleprogression::FindModeReward(rewards, matchMode, /*difficulty=*/0, outcomeTier) != nullptr) {
+			return true;
+		}
+		LOG_ERROR << "[PlayerProgression] BattleProgressionReward row missing: match_mode=" << matchMode
+				  << " difficulty=0 outcome_tier=" << outcomeTier;
+		return false;
+	};
+	for (const uint32_t matchMode : battleprogression::kPvpProgressionModes) {
+		if (!hasReward(matchMode, battleprogression::kOutcomeTierWin) ||
+			!hasReward(matchMode, battleprogression::kOutcomeTierQualifiedNonWin)) {
+			return false;
+		}
+	}
+	for (const uint32_t matchMode : battleprogression::kWinOnlyProgressionModes) {
+		if (!hasReward(matchMode, battleprogression::kOutcomeTierWin)) {
+			return false;
+		}
+	}
 	battleprogression::WeeklySilverRule rule;
 	if (!LoadWeeklySilverRule(rule) || !battleprogression::ValidateWeeklySilverRule(rule)) {
 		LOG_ERROR << "[PlayerProgression] BattleProgressionRule table (id=1) missing or invalid";

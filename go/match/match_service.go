@@ -55,7 +55,6 @@ import (
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/discov"
 	"github.com/zeromicro/go-zero/core/logx"
-	"github.com/zeromicro/go-zero/core/netx"
 	"github.com/zeromicro/go-zero/core/service"
 	"github.com/zeromicro/go-zero/zrpc"
 	clientv3 "go.etcd.io/etcd/client/v3"
@@ -261,6 +260,8 @@ func main() {
 		logx.Infof("[match] release_track=%s: matcher, recovery, team maintenance and result consumer disabled (canary serves client RPCs only)", releaseTrack)
 	}
 
+	serviceKey := c.Etcd.Key
+	c.Etcd.Key = "" // 非空时 go-zero 会自己再登记一份,见 shared/noderegistry 包注释「服务地址」
 	s := zrpc.MustNewServer(c.RpcServerConf, func(grpcServer *grpc.Server) {
 		matchpb.RegisterMatchServiceServer(grpcServer, server.NewMatchServiceServer(svcCtx))
 		// 内部服务(帮会同道历练开局,guild-phase2 §6.18.3):只给 go/guild 调,调用方验 serviceauth;
@@ -347,8 +348,8 @@ func main() {
 	// C++ NodeInfo 约定注册进 etcd:路由服按 TeamNodeService.rpc 发现组队,gate 按 MatchNodeService.rpc
 	// 发现 match。写进 NodeInfo 的是对外地址(K8s 取 POD_IP),不是监听的 0.0.0.0。
 	listenHost, port := parseListenOn(c.ListenOn)
-	advertiseHost := advertisedHost(listenHost)
-	regs, err := registerNodes(svcCtx.Etcd, c, advertiseHost, port)
+	advertiseHost := sharedregistry.AdvertisedHost(listenHost)
+	regs, err := registerNodes(svcCtx.Etcd, c, advertiseHost, port, serviceKey)
 	if err != nil {
 		// §A.3 第 4 条:不用 logx.Must(直接 os.Exit,defer 不执行)。registerNodes 已把成功的那一次
 		// 注册 Close(发现 key 立刻消失),这里再排空号段、刷 Kafka、刷日志后退出。
@@ -455,20 +456,20 @@ func validateMigrationFlags(migrateOnly, allowModify bool) error {
 	return nil
 }
 
-// canaryRegistrationKeySuffix:canary 副本登记 go-zero 服务键要带的后缀。guild 按 stable 的键(配置里的 matchservice.rpc)
-// 发现 match 做内部调用;go-zero 按「键 + /」前缀发现,canary 登记在 <stable 键>.canary 下,guild 就发现不到它
+// canaryRegistrationKeySuffix:canary 副本登记服务地址用的服务名要带的后缀。guild 按 stable 的服务名(配置里的 matchservice.rpc)
+// 发现 match 做内部调用;查找按「服务名 + /」前缀,canary 登记在 <stable 服务名>.canary 下,guild 就发现不到它
 // (内部调用只走 stable,docs/design/release-track-gray-canary.md §2.5)。
 const canaryRegistrationKeySuffix = ".canary"
 
-// validateReleaseTrackRegistration:canary 副本登记了 go-zero 服务键(Etcd.Hosts 非空)时,键必须以 .canary 结尾,否则拒启。
-// 键来自 canary 自己的运行配置(boot 目录的 <ns>/match-canary 条目),配错的后果是 guild 的历练开战与占用落到新版本上,
-// 而且全程没有任何报错。stable 和不登记 go-zero 键的进程不受影响。
+// validateReleaseTrackRegistration:canary 副本的服务名(Etcd.Key)必须以 .canary 结尾,否则拒启(Etcd.Hosts 为空时不登记,不管)。
+// 服务名来自 canary 自己的运行配置(boot 目录的 <ns>/match-canary 条目),配错的后果是 guild 的历练开战与占用落到新版本上,
+// 而且全程没有任何报错。stable 不受影响。
 func validateReleaseTrackRegistration(track releasetrack.Track, etcd discov.EtcdConf) error {
 	if !track.IsCanary() || len(etcd.Hosts) == 0 {
 		return nil
 	}
 	if !strings.HasSuffix(etcd.Key, canaryRegistrationKeySuffix) {
-		return fmt.Errorf("release track canary: go-zero registration key %q must end with %q, otherwise guild's internal calls would reach the canary (release-track-gray-canary.md section 2.5)",
+		return fmt.Errorf("release track canary: service key Etcd.Key %q must end with %q, otherwise guild's internal calls would reach the canary (release-track-gray-canary.md section 2.5)",
 			etcd.Key, canaryRegistrationKeySuffix)
 	}
 	return nil
@@ -527,11 +528,11 @@ func (r *nodeRegistrations) Close() {
 //
 //  1. TeamNodeService:shared/noderegistry.RegisterAfterListening,先探端口,连不上就拒绝注册。
 //     失租策略 ReallocateNewID —— team 不以 node_id 派生任何持久身份或 per-node topic,换号安全;
-//  2. MatchNodeService:沿用 match 自己的 internal/noderegistry.Register(上一步已确认端口可连,
-//     不另探测;不迁 shared registry,避免顺手改变 match 的 node_id 失租语义)。
+//  2. MatchNodeService:经 match 自己的适配层 internal/noderegistry.Register(上一步已确认端口可连,不另探测)。
+//     serviceKey(yaml 的 Etcd.Key)跟着它登记:guild 按这个名字找 match 做内部调用。
 //
 // 任一步失败返回 error,且已成功的注册已被 Close(撤销租约,发现 key 立刻消失),调用方直接退出即可。
-func registerNodes(etcd *clientv3.Client, c config.Config, advertiseHost string, port uint32) (*nodeRegistrations, error) {
+func registerNodes(etcd *clientv3.Client, c config.Config, advertiseHost string, port uint32, serviceKey string) (*nodeRegistrations, error) {
 	regCtx, regCancel := context.WithTimeout(context.Background(), registerTimeout)
 	defer regCancel()
 
@@ -561,6 +562,7 @@ func registerNodes(etcd *clientv3.Client, c config.Config, advertiseHost string,
 		c.ZoneId,
 		advertiseHost, port,
 		c.LeaseTTL,
+		serviceKey,
 	)
 	if err != nil {
 		teamReg.Close()
@@ -599,31 +601,4 @@ func parseListenOn(listenOn string) (string, uint32) {
 		fmt.Sscanf(parts[1], "%d", &port)
 	}
 	return host, port
-}
-
-// isUnspecifiedHost:""、0.0.0.0、:: 这类"监听所有网卡"的 host,不能原样写进 NodeInfo。
-func isUnspecifiedHost(host string) bool {
-	if host == "" {
-		return true
-	}
-	ip := net.ParseIP(host)
-	return ip != nil && ip.IsUnspecified()
-}
-
-// advertisedHost 决定写进 NodeInfo 的 IP(照 go/chat/chat.go advertisedHost,§A.3 第 3 条):
-//  1. POD_IP 环境变量(K8s Downward API,deploy/k8s/manifests/go-svc/match.yaml 注入)优先 ——
-//     容器里 ListenOn 恒为 0.0.0.0,原样注册的话别的 Pod 连不上;
-//  2. 否则 ListenOn 写了具体 host 就用它(本地 127.0.0.1:50500);
-//  3. 否则取本机第一个非 loopback IP;拿不到退回 127.0.0.1(至少本机的路由服 / gate 还连得上)。
-func advertisedHost(listenHost string) string {
-	if podIP := os.Getenv("POD_IP"); podIP != "" {
-		return podIP
-	}
-	if !isUnspecifiedHost(listenHost) {
-		return listenHost
-	}
-	if ip := netx.InternalIp(); ip != "" {
-		return ip
-	}
-	return "127.0.0.1"
 }

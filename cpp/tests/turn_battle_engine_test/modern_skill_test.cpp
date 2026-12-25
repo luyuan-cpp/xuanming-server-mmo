@@ -360,6 +360,77 @@ TEST_F(ModernSkillCatalogTest, SkillRefillsWhenChosenTargetFallsBeforeItsTurnUnl
     }
 }
 
+// 自动指令的目标:给队友加血的每回合改给最残的人;付气血的技能不换目标,目标倒了就打普攻,也不带进下一场
+TEST_F(ModernSkillCatalogTest, SavedCommandHealsTheMostInjuredAllyAndNeverRetargetsHealthCostSkill) {
+    using AutoCommands = google::protobuf::RepeatedPtrField<BattleAutoCommand>;
+    const auto actOf = [](const TurnResultS2C& result, uint64_t source) {
+        for (const auto& event : result.events())
+            if (event.source_id() == source && (event.event_type() == BATTLE_EVENT_SKILL || event.event_type() == BATTLE_EVENT_ATTACK))
+                return event;
+        return BattleEventItem{};
+    };
+    auto request = Request(2, true);
+    request.mutable_players(0)->mutable_pets(0)->mutable_base_attributes()->set_health(1000);
+    request.mutable_players(2)->mutable_base_attributes()->set_health(1);
+    Learn(*request.mutable_players(0), Row(10010));
+    Learn(*request.mutable_players(0)->mutable_pets(0), Row(11013));
+    TurnBattleEngine engine(data);
+    ASSERT_TRUE(engine.Initialize(request));
+    const auto pet = PetActor(engine.BuildStateSnapshot(), kSelf);
+    DefendAllExcept(engine);
+    engine.SubmitAction(kAlly, Action(BATTLE_ACTION_ATTACK, kEnemy));
+    engine.SubmitAction(kSelf, Cast(10010, kAlly));  // 手动点的是半血的队友,宝宝只剩一成血
+    engine.SubmitAction(pet, Cast(11013, kEnemy));
+    ASSERT_EQ(engine.SetActorAuto(kSelf, true), kSuccess);
+    engine.SaveAutoCommands(kSelf, {});
+    const auto first = engine.ResolveCurrentRound();
+    ASSERT_TRUE(Actor(first.state(), kEnemy).is_dead());
+
+    AutoCommands saved;
+    engine.FillAutoCommands(kSelf, saved);
+    ASSERT_EQ(saved.size(), 2) << "角色与宝宝各存一条";
+    EXPECT_EQ(saved.Get(1).actor_type(), BATTLE_ACTOR_TYPE_PET);
+    EXPECT_EQ(saved.Get(1).pet_id(), kSelf + 1000);
+
+    engine.SubmitAction(kAlly, Action(BATTLE_ACTION_DEFEND));
+    engine.SubmitAction(kEnemy + 1, Action(BATTLE_ACTION_DEFEND));
+    const auto second = engine.ResolveCurrentRound();
+    const auto heal = actOf(second, kSelf);
+    EXPECT_EQ(heal.skill_table_id(), 10010u);
+    EXPECT_EQ(heal.target_id(), pet);
+    const auto petAct = actOf(second, pet);
+    EXPECT_EQ(petAct.event_type(), BATTLE_EVENT_ATTACK) << "舍命破灵的目标倒了:不替玩家另挑一个人付出气血";
+
+    TurnBattleEngine next(data);
+    ASSERT_TRUE(next.Initialize(request));
+    ASSERT_EQ(next.SetActorAuto(kSelf, true), kSuccess);
+    next.SaveAutoCommands(kSelf, saved);
+    AutoCommands carried;
+    next.FillAutoCommands(kSelf, carried);
+    ASSERT_EQ(carried.size(), 1);
+    EXPECT_EQ(carried.Get(0).action().skill_table_id(), 10010u);
+}
+
+// 角色倒下、宝宝还在场:宝宝仍归他指挥,自动照样能开能关
+TEST_F(ModernSkillCatalogTest, FallenCharacterCanStillToggleAutoForLivingPet) {
+    auto request = Request(2, true);
+    request.mutable_players(0)->mutable_base_attributes()->set_health(1);
+    request.mutable_players(2)->mutable_base_attributes()->set_speed(900);
+    Learn(*request.mutable_players(0)->mutable_pets(0), Row(10002));
+    TurnBattleEngine engine(data);
+    ASSERT_TRUE(engine.Initialize(request));
+    const auto pet = PetActor(engine.BuildStateSnapshot(), kSelf);
+    DefendAllExcept(engine);
+    engine.SubmitAction(kEnemy, Action(BATTLE_ACTION_ATTACK, kSelf));
+    const auto result = engine.ResolveCurrentRound();
+    ASSERT_TRUE(Actor(result.state(), kSelf).is_dead());
+    ASSERT_FALSE(Actor(result.state(), pet).is_dead());
+    EXPECT_EQ(engine.SetActorAuto(kSelf, true), kSuccess);
+    EXPECT_TRUE(Actor(engine.BuildStateSnapshot(), pet).is_auto());
+    EXPECT_EQ(engine.SetActorAuto(kSelf, false), kSuccess);
+    EXPECT_FALSE(Actor(engine.BuildStateSnapshot(), pet).is_auto());
+}
+
 TEST_F(ModernSkillCatalogTest, CharacterOnlySkillCannotBeSmuggledIntoPetSnapshot) {
     auto request = Request(2, true);
     Learn(*request.mutable_players(0)->mutable_pets(0), Row(10040));

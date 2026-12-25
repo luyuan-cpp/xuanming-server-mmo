@@ -145,7 +145,7 @@ flowchart LR
      - `TeamNodeService = 10` 见 `proto/common/base/node.proto:15`。
      - node_id 不派生任何持久身份，所以失租换号是安全的。
    - 再注册 MatchNodeService:继续用 match 自己的 `internal/noderegistry.Register`。上一步已经确认端口可连，这里不另写探测;也不迁到 shared registry,避免顺手改变 match 的 node_id 失租语义。
-   - 两者的 host 都换成 `advertisedHost(host)`。`advertisedHost` 照抄 `go/chat/chat.go:236-250`,优先读 POD_IP。这一步修掉 K8s 上把 `0.0.0.0` 原样注册进 NodeInfo 的问题(`match_service.go:116`、`:191-199`;K8s 模板 `ListenOn: 0.0.0.0:50500`,见 `tools/scripts/k8s_deploy.ps1:1904`)。
+   - 两者的 host 都换成 `advertisedHost(host)`。`advertisedHost` 照抄 `go/chat/chat.go:236-250`,优先读 POD_IP。〔2026-12-24:各服务的副本都删了,统一用 `noderegistry.AdvertisedHost`〕这一步修掉 K8s 上把 `0.0.0.0` 原样注册进 NodeInfo 的问题(`match_service.go:116`、`:191-199`;K8s 模板 `ListenOn: 0.0.0.0:50500`,见 `tools/scripts/k8s_deploy.ps1:1904`)。
 4. **注册失败的退出路径**:任一注册失败，先对已经成功的注册调 `Close()`(撤销租约，发现 key 立刻消失),再 `s.Stop()`、`logx.Close()`、`os.Exit(1)`。**不用 `logx.Must`**:它直接 `os.Exit`,defer 不执行，已写入的发现 key 要等 `LeaseTTL`(`match_service.yaml` 为 60s)才消失，这段时间路由服会持续把请求打到已退出的进程。HEAD 版 chat 就是这个写法(`git show HEAD:go/chat/chat.go` 第 122 行 `logx.Must`);工作区版 chat(未提交)已改成返回 error 并由 `lifecycle.Shutdown` 收尾(`go/chat/chat.go:190-196`),match 照"返回 error + 先 Close 已成功注册"的思路写，不照抄 HEAD 版。
 5. (2026-10-30 起 match 没有这段了,见 §C.3 的更正)snowflake 失租时的 fence/exit 逻辑(`:147-156`)保持不变，只在 `os.Exit(1)` 之前补上两个注册的 `Close()`,理由同上。
 6. `deploy/k8s/manifests/go-svc/match.yaml` 目前的 env 只有 `GOLANG_PROTOBUF_REGISTRATION_CONFLICT`(`:64-66`),需要照 `deploy/k8s/manifests/go-svc/chat.yaml:75` 加上 `POD_IP`。
@@ -1245,15 +1245,16 @@ match:`ReadMembership` 不留状态,任何副本都能答,按 CPU 加减副本�
 5. event_id 用生成的常量，不要照 `leasemonitor.go:218-220` 那样手写。
 
 ### F.4 AOI 队友优先
-- **现状**:只在进入视野时判定(`cpp/libs/services/scene/spatial/system/aoi.cpp:24-37`、`:112`、`:119`)。`AddAoiEntity` 对已有条目只升不降(`interest.cpp:87-95`)。`UpgradePriority` 在生产代码里没人调(`interest.cpp:145-160`)。没有从 kTeammate 降级的接口，`UnpinAoiEntity` 只处理 pinned(`interest.cpp:131-143`)。
+- **改之前的状态**(设计时写的,行号也是当时的):只在进入视野时判定(`cpp/libs/services/scene/spatial/system/aoi.cpp:24-37`、`:112`、`:119`)。`AddAoiEntity` 对已有条目只升不降(`interest.cpp:87-95`)。`UpgradePriority` 在生产代码里没人调(`interest.cpp:145-160`)。没有从 kTeammate 降级的接口，`UnpinAoiEntity` 只处理 pinned(`interest.cpp:131-143`)。
 - **生效条件**:双方都有 TeamId,且 team_id 非 0 并相等。它**只影响容量满时的淘汰顺序，不保证可见**(`interest.cpp:97-114`)。
-- **新增 `InterestSystem::DowngradePriority(watcher, target, from, to)`**:条目当前优先级等于 `from` 时才改成 `to`,不影响 kPinned。声明加在 `interest.h`,测试 mock `cpp/tests/aoi_test/interest_system_mock.cpp` 同步实现。
-- **`RefreshTeammateAoi(player, oldTid, newTid)`**:
-  - **遍历源不是自己的兴趣表**。兴趣条目可能不对称：对方表里有我、我表里没有对方(容量满被淘汰 `interest.cpp:105-114`,或 `CanSee` 单向，两个方向分别判 `aoi.cpp:111-121`)。只有 tid 变化的我会收到事件，若只遍历我的表，对方表中关于我的条目就永远得不到修正(入队时停在 kNormal,离队后残留 kTeammate,直到离开视野);`UpgradePriority` 找不到条目会静默返回(`interest.cpp:145-160`)。
-  - 改为照 `AoiSystem::BroadcastEntityLeave`(`aoi.cpp:244-260`)的遍历方式，取 player 当前格及邻格(`SceneGridListComp`)里的全部实体。对每个实体 o,用 `try_get<TeamId>` 读对方，**两个方向分别修正**:
-    - 我对它(`AoiListComp(player)` 里有 o):同队 → `UpgradePriority(player, o, kTeammate)`;不同队且条目是 kTeammate → `DowngradePriority(player, o, kTeammate, kNormal)`;
-    - 它对我(`AoiListComp(o)` 里有 player):同上，方向相反。
-  - 某一侧条目不存在就什么都不做，下次进入视野时 `DetermineAoiPriority`(`aoi.cpp:24-37`)会按当前 TeamId 判定。
+- **新增 `InterestSystem::DowngradePriority(watcher, target, from, to)`**:条目当前优先级等于 `from` 时才改成 `to`,不影响 kPinned。声明加在 `interest.h`,测试 mock `cpp/tests/aoi_test/interest_system_mock.cpp` 同步实现〔这份 mock 2026-12-22 已删〕。
+- **`RefreshTeammateAoi(player)`**(2026-12-25 改成按关注关系找人;此前取 player 当前格及六个邻格里的全部实体):
+  - **按已有的关注关系找人**,写法同 `aoi.cpp` 的 `DropDistantSpatialSources`。两张索引各管一个方向，**两个方向分别修正**:
+    - 我关注的(`AoiListComp(player)` 的每个条目 o):同队 → `UpgradePriority(player, o, kTeammate)`;不同队且标签是 kTeammate → `DowngradePriority(player, o, kTeammate, kNormal)`;
+    - 关注我的(反向索引 `AoiWatchersComp(player)` 的每个观察者 o):同上，方向相反。
+  - **为什么不能只看自己的兴趣表**。兴趣条目可能不对称：对方表里有我、我表里没有对方(容量满被淘汰，或 `CanSee` 单向)。只有 tid 变化的我会收到事件，若只遍历我的表，对方表中关于我的条目就永远得不到修正(入队时停在 kNormal,离队后残留 kTeammate,直到离开视野)。
+  - **为什么不能按格子找**。距离超过 100 m 才出视野，本格加六个邻格只保证覆盖 50 m(`spatial/constants/view.h`)。相距 50～100 m、仍互相可见的两人可能已在七格之外：一人在 (40, 0),另一人从 (80, 0) 走到 (120, 0),相距 80 m,格子距离是 2,邻格只到 1。按格子找会漏掉他们，之后走近也补不上(`TryAddSpatialSource` 遇到已有的空间来源直接返回),要出了视野再进来才对。结果是满表时新队友被当成普通人挤掉，已经离队的人还占着队友优先。
+  - 某一侧条目不存在就什么都不做，下次进入视野时 `DetermineAoiPriority` 会按当前 TeamId 判定。
 
 ### F.5 scene 侧不改的部分
 - `PrepareBattle` / `BuildBattleSnapshot` 不改:`team_index` 由 match 改写(`player_battle.cpp:543-544`)。
@@ -1551,6 +1552,7 @@ team 的 key 全在单实例上，票据也只用单 key 脚本，所以"minired
 | 离队 | 双向降为 kNormal;kPinned 条目不受影响 |
 | 换队 | 旧队友降级，新队友升级 |
 | 只有对方可见我(我的兴趣表已满、对方表里有我)时入队，再离队 | 对方表中关于我的条目先升到 kTeammate,再降回 kNormal(§F.4 双向遍历) |
+| 两人先互相可见，再走到七格之外、仍没超过离开半径，然后换队、离队 | 双向先升到 kTeammate,再降回 kNormal(§F.4 按关注关系找人，不按格子找) |
 | `ShouldApplyMembership` 纯函数 | 乱序、相等、没有组件、key 缺失(强制按 tid=0 清除)四种情况 |
 | `ParseTeamIndexReply` 纯函数(手工构造 `redisReply`) | nullptr / ERROR / 非 2 元素数组 → 未知;两个 NIL 元素 → 无队;STRING 元素 → 解析 tid、epoch;不对 NIL 元素读 `str` |
 
@@ -1733,7 +1735,7 @@ cd robot && go mod vendor && go build ./...
 | S-5 | minor | 跟随补检查挂在结算事件上，不覆盖取消/作废/reaper,丢弃事件时误触发 | **采纳** | `player_battle.cpp` 摘 InBattleComp 处:`:295`、`:366`(ClearBattleFreeze 内，调用点 `:750/:1285/:1295/:1540`)、`:1148`、`:1321`、`:1532`;`:1229-1237` battle_id 不匹配直接丢弃。评审给的 `:1328` 在工作区是 `:1321`(行号漂移) | §F.1 第 6 条;§F.2 "战斗冻结解除"行(`RemoveInBattleComp` 统一回调);§I.1 批 3 #7,`battle_event_handler.cpp` 不改;待核实清单删两项 |
 | S-6 | minor | 登录时"战斗中不跟随"碰巧依赖 hiredis 跳数 | **采纳** | `player_lifecycle.cpp:408` 先 HandleEnterScene、`:431` 后 OnPlayerEnterScene;`player_battle.cpp:1417-1431` GET 挂起结算 → RestoreBattleFreezeOnLogin,`:976` 在 EVAL 回调里 emplace | §F.2 `CheckFollowLeader` 一跳 `MGET location + battle:lock:{<self>}`,锁存在或读失败 fail-closed |
 | S-7 | minor | 幂等早退跳过第 5 步;扇出不排除宽限期旧会话;多跳回调只判 valid | **采纳** | `player_scene.cpp:195-202` 早退在第 5 步之前、`:51` 只判 valid;`player_lifecycle.cpp:290-301` 已有 SessionMap 活会话判法;`enterscenelogic.go` samePlacement 重连 | §F.2 调用点移到 `EnterScene` 第 3 步之后 + s2s 补调;多跳回调通用规则(`valid && GuidForLog==playerId`);CheckFollowLeader 会话校验 |
-| S-8 | minor | RefreshTeammateAoi 只遍历自己的兴趣表，不对称条目得不到修正 | **采纳** | `interest.cpp:105-114` 满容量淘汰;`:145-160` UpgradePriority 找不到条目直接 return;`aoi.cpp:111-121` 两个方向分别判 CanSee | §F.4 按当前格+邻格遍历、双向修正、新增 `DowngradePriority`;§I.4 不对称用例 |
+| S-8 | minor | RefreshTeammateAoi 只遍历自己的兴趣表，不对称条目得不到修正 | **采纳** | `interest.cpp:105-114` 满容量淘汰;`:145-160` UpgradePriority 找不到条目直接 return;`aoi.cpp:111-121` 两个方向分别判 CanSee | §F.4 按当前格+邻格遍历〔2026-12-25 改为按已有的关注关系找〕、双向修正、新增 `DowngradePriority`;§I.4 不对称用例 |
 | S-9 | minor | v1 gender 恒 0,客户端头像推导要求 Gender 1/2,永远"待同步" | **采纳** | `TeamWindow.cs:283-284` 条件、`:294` 待同步、`:347-348` 门派只看 ClassId | §G.2;§H.4 头像行;§B.1 字段注释;J-29(推荐 a:客户端放宽条件) |
 
 **统计**:27 条全部采纳，驳回 0。I-6 与 C-7 采纳的是问题本身，修复方案与评审建议不完全相同，理由已写在表中。

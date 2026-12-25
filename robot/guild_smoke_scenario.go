@@ -53,6 +53,9 @@ package main
 // (S9–S15:邀请房间 → 全员同意 → 开战 → 结算发奖 → 拒绝 / 离线 / 名单不合法)。通过打印
 // `GUILD_SMOKE_ACTIVITIES_OK guild_id=…`,失败打印 `GUILD_SMOKE_ACTIVITIES_FAIL step=Sx reason=…`(退出码同样是 1)。
 // 步骤见 guild_activity_smoke.go 文件头。
+//
+// 帮战段(guild_smoke.war=true 时):活动段之后由 robot_9220 / 9221 各建一个帮,跑 约战 → 点选 → 挂牌直打 → 结算 → 江湖恩怨录。
+// 通过打印 `GUILD_SMOKE_WAR_OK …`,失败打印 `GUILD_SMOKE_WAR_FAIL step=Wx reason=…`。步骤见 guild_war_smoke.go 文件头。
 
 import (
 	"context"
@@ -784,6 +787,9 @@ func RunGuildSmoke(cfg *config.Config) {
 	if sc.Activities {
 		runGuildActivitySmoke(cfg, stats)
 	}
+	if sc.War {
+		runGuildWarSmoke(cfg, stats)
+	}
 	_ = zap.L().Sync()
 }
 
@@ -1022,7 +1028,7 @@ func (b *guildSmokeBot) leaveAnyGuild() error {
 // 纯函数
 // ---------------------------------------------------------------------------
 
-// guildSmokeIsGuildMessage 列的是"请求 / 回包"成对的消息号,GuildService 的每个方法都要在这里。
+// guildSmokeIsGuildMessage 列的是"请求 / 回包"成对的消息号,本场景发的每个方法都要在这里。
 // 漏一个的表现是:那条回包掉进通用分发,只在日志里留一句"未知消息号",而发请求的地方
 // 一路等到超时才报错 —— 看起来像服务端没回,实际是回了没人认领。
 // NotifyGuildChanged 不在这里 —— 它只有下行、不成对,由 onMessage 单独解码留底。
@@ -1056,7 +1062,16 @@ func guildSmokeIsGuildMessage(messageId uint32) bool {
 		game.GuildServiceLightGuildLanternMessageId,
 		game.GuildServiceClaimGuildReunionMessageId,
 		game.GuildServiceStartGuildTrialMessageId,
-		game.GuildServiceRespondGuildTrialInviteMessageId:
+		game.GuildServiceRespondGuildTrialInviteMessageId,
+		// 帮战段:帮战本身的几个,和它读的江湖恩怨录(在 match)。
+		game.GuildServiceGetGuildWarOverviewMessageId,
+		game.GuildServiceSetGuildWarStanceMessageId,
+		game.GuildServiceStartGuildWarBattleMessageId,
+		game.GuildServiceGetGuildWarBattleResultMessageId,
+		game.GuildServiceInspectFieldWarTargetsMessageId,
+		game.GuildServiceIssueGuildWarFeudMessageId,
+		game.GuildServiceRespondGuildWarFeudMessageId,
+		game.MatchServiceListJianghuGrudgesMessageId:
 		return true
 	}
 	return false

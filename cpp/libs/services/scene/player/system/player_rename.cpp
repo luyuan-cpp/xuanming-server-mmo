@@ -21,6 +21,7 @@
 #include "player/system/player_lifecycle.h"
 #include "player/system/player_mutability.h"
 #include "player/system/player_rename_rules.h"
+#include "player/system/player_season.h"
 #include "proto/common/base/node.pb.h"
 #include "proto/common/component/player_comp.pb.h"
 #include "proto/common/component/player_item_hold_comp.pb.h"
@@ -267,6 +268,8 @@ namespace
 			profile->clear_rename_op();
 			tlsRuntimeOps.erase(playerId);
 			RequestSave(entity);
+			// 五行幻境周榜的条目里带着名字,换成新的;没有它也会在本人下次打开面板时补上。
+			PlayerSeasonSystem::RepublishRealmLeaderboards(entity, nowMs);
 
 			PlayerRenamedNotify notify;
 			notify.set_name(finalName);

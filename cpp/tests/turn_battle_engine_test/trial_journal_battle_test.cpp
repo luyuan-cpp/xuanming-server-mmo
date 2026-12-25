@@ -12,6 +12,7 @@
 #include "system/battle_script.h"
 #include "system/combat_damage_rules.h"
 #include "system/trial_journal_rules.h"
+#include "system/underdog_power_rules.h"
 #include "system/turn_battle_engine.h"
 
 namespace {
@@ -1212,4 +1213,128 @@ TEST_F(TrialJournalBattleTest, TacticalPuzzleWorkshopSetupScalingBuffsAndRoundLi
         static_cast<TournamentLeylineElement>(9));
     TurnBattleEngine badEngine5(data);
     EXPECT_FALSE(badEngine5.Initialize(badLeyline));
+}
+
+TEST_F(TrialJournalBattleTest, RestraintTierScalesStatsRescalesSettlementAndTracksDefeatDiagnosis) {
+    // 1. 等级底线夹取防裸奔：85 级裸身（1 血 1 攻）的入场修为绝不低于 85 级满槽白板底线。
+    underdog::ActorPowerInputs strippedLv85;
+    strippedLv85.level = 85u;
+    strippedLv85.maxHealth = 1ULL;
+    strippedLv85.physicalAttack = 1ULL;
+    const uint32_t strippedScore = underdog::ComputeUnrestrainedEntryPower(strippedLv85, {});
+    EXPECT_EQ(strippedScore, underdog::MinBaselinePowerForLevel(85u));
+
+    // 2. 束修三重（55%）压制面板并在胜局结算按比例还原气血，同时全入口首领试炼（journal_entry_id=0）也输出破招诊断事实。
+    auto& dungeon = data->AddDungeon(8811);
+    dungeon.Clear();
+    dungeon.set_id(8811);
+    dungeon.set_boss_trial_kind(4); // 慢速重劈首领
+    data->SetDungeonMonsters(8811, {9111});
+    data->AddBattleReward(8811, "");
+
+    auto& boss = data->AddMonster(9111);
+    boss.Clear();
+    boss.set_id(9111);
+    boss.set_is_boss(1);
+    boss.set_health(12000);
+    boss.set_speed(80);
+
+    CreateBattleRequest req;
+    req.set_battle_id(95001);
+    req.set_match_mode(turnbattle::kMatchModePveSolo);
+    req.set_battle_config_id(8811); // 破阵首领（慢速重劈）
+    req.set_seed(17);
+    req.mutable_trial_context()->set_journal_entry_id(101);
+    req.mutable_trial_context()->set_trial_rule_version(1);
+    req.mutable_trial_context()->set_restraint_tier(underdog::kRestraintTier3); // 55%
+
+    auto* p = req.add_players();
+    p->set_player_id(kHeroA);
+    p->set_player_name("束修行者");
+    p->set_team_index(0);
+    p->set_level(30);
+    p->set_max_health(10000);
+    p->set_max_mana(4000);
+    p->mutable_base_attributes()->set_health(10000);
+    p->mutable_base_attributes()->set_mana(4000);
+    p->mutable_base_attributes()->set_speed(360);
+    p->set_physical_attack(2000);
+    p->set_defense(1200);
+
+    TurnBattleEngine engine(data);
+    ASSERT_TRUE(engine.Initialize(req));
+    const auto startSnap = engine.BuildStateSnapshot();
+    EXPECT_EQ(startSnap.trial_restraint_tier(), underdog::kRestraintTier3);
+    const BattleActorState* heroState = nullptr;
+    for (const auto& a : startSnap.actors()) {
+        if (a.actor_id() == kHeroA) heroState = &a;
+    }
+    ASSERT_NE(heroState, nullptr);
+    EXPECT_EQ(heroState->max_health(), 5500u);
+    EXPECT_EQ(heroState->physical_attack(), 1100u);
+    EXPECT_EQ(heroState->attributes().speed(), 360u); // 速度保持不变，保留配速博弈
+
+    const auto preSettle = engine.BuildSettlement(kHeroA);
+    EXPECT_EQ(preSettle.max_health(), 10000u);
+    EXPECT_EQ(preSettle.health(), 10000u); // 满血按比例还原回场外上限
+    ASSERT_TRUE(preSettle.has_trial_facts());
+    EXPECT_EQ(preSettle.trial_facts().restraint_tier(), underdog::kRestraintTier3);
+    EXPECT_GT(preSettle.trial_facts().entry_power_score(), 0u);
+    EXPECT_GT(preSettle.trial_facts().boss_max_health(), 0u);
+
+    // 越界束修档位或 PVP 携带束修一律 fail-closed 拒绝。
+    CreateBattleRequest badTier = req;
+    badTier.mutable_trial_context()->set_restraint_tier(4u);
+    TurnBattleEngine badEngine(data);
+    EXPECT_FALSE(badEngine.Initialize(badTier));
+}
+
+TEST_F(TrialJournalBattleTest, UnderdogReversalHighlightAwardedWhenLowerPowerWinsFormalPvp) {
+    CreateBattleRequest req;
+    req.set_battle_id(95002);
+    req.set_match_mode(3); // 1V1 真养成 PVP
+    req.set_seed(31);
+
+    // A 方：低修为（约 5,000 分），但打出致命一击获胜
+    auto* low = req.add_players();
+    low->set_player_id(kHeroA);
+    low->set_player_name("逆鳞散人");
+    low->set_team_index(0);
+    low->set_level(40);
+    low->set_max_health(8000);
+    low->set_max_mana(2000);
+    low->mutable_base_attributes()->set_health(8000);
+    low->mutable_base_attributes()->set_mana(2000);
+    low->mutable_base_attributes()->set_speed(480);
+    low->set_physical_attack(1800);
+    low->set_defense(1200);
+    low->set_worn_formal_equip_count(8);
+
+    // B 方：高修为（约 8,500 分，入场残血以便 1 回合决出胜负验证结算徽记）
+    auto* high = req.add_players();
+    high->set_player_id(kHeroB);
+    high->set_player_name("满配宗师");
+    high->set_team_index(1);
+    high->set_level(40);
+    high->set_max_health(20000);
+    high->set_max_mana(4000);
+    high->mutable_base_attributes()->set_health(10);
+    high->mutable_base_attributes()->set_mana(4000);
+    high->mutable_base_attributes()->set_speed(240);
+    high->set_physical_attack(3000);
+    high->set_defense(1200);
+    high->set_worn_formal_equip_count(8);
+
+    TurnBattleEngine engine(data);
+    ASSERT_TRUE(engine.Initialize(req));
+    engine.SubmitAction(kHeroA, Command(BATTLE_ACTION_ATTACK, kHeroB));
+    engine.SubmitAction(kHeroB, Command(BATTLE_ACTION_DEFEND));
+    engine.ResolveCurrentRound();
+
+    ASSERT_EQ(engine.Outcome(), BATTLE_OUTCOME_SIDE_A_WIN);
+    const auto settleA = engine.BuildSettlement(kHeroA);
+    EXPECT_GE(settleA.underdog_deficit_pct(), underdog::kUnderdogReversalMinDeficitPct);
+    EXPECT_EQ(settleA.highlight_kind(), BATTLE_HIGHLIGHT_UNDERDOG_REVERSAL);
+    EXPECT_EQ(settleA.worn_formal_equip_count(), 8u);
+    EXPECT_GT(settleA.opponent_avg_power_score(), settleA.entry_power_score());
 }

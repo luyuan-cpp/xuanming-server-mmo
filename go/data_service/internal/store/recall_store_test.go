@@ -88,7 +88,8 @@ func TestScanRecallOp_RebuildsTheDeliveredRequest(t *testing.T) {
 	require.NoError(t, err)
 	row := func(raw []byte) recallOpScan {
 		return recallOpScan{uint64(9), uint32(assetpb.AssetOpStream_ASSET_OP_STREAM_GM_RECALL), uint64(3), uint64(1700), RecallTxType, raw,
-			uint32(4), uint64(0), uint32(27004), uint64(1000), uint64(2000), recallStatusPending, uint64(3000), uint64(4242)}
+			uint32(4), uint64(0), uint32(assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_APPLIED), uint32(27004), uint64(1000), uint64(2000),
+			recallStatusPending, uint64(3000), uint64(4242)}
 	}
 
 	state, err := scanRecallOp(row(payload), 77)
@@ -105,6 +106,7 @@ func TestScanRecallOp_RebuildsTheDeliveredRequest(t *testing.T) {
 	assert.Equal(t, RecallTxType, op.TxType)
 	assert.Equal(t, []uint64{1000, 2000}, []uint64{op.CreatedMs, op.LastSendMs})
 	assert.Equal(t, uint32(27004), op.LastReason)
+	assert.Equal(t, assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_APPLIED, op.LastOutcome, "一直等不到落盘证据时靠它退避")
 	assert.Zero(t, op.LeaseToken, "令牌只属于领取方")
 	assert.True(t, proto.Equal(recallOpForTest().Bundle, op.Bundle))
 

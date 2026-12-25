@@ -2,6 +2,7 @@ package authority
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"testing"
 
@@ -59,6 +60,19 @@ func (r *rankReceiver) OpenRankGeneration(_ context.Context, request *rankpb.Ope
 	r.opened[request.GetBoard().GetBoardType()] = proto.Clone(request).(*rankpb.OpenRankGenerationRequest)
 	return &rankpb.OpenRankGenerationResponse{BoardId: boardIDFor(request.GetBoard().GetBoardType())}, nil
 }
+
+// 赛季行读不到,这一轮就不开榜:当成「没有赛季行」会开出 period="all" 的榜,把这一季的来源片绑死在上面。连接池已关,不用数据库。
+func TestBindRankBoardWaitsWhenTheSeasonCannotBeRead(t *testing.T) {
+	db, err := sql.Open("mysql", "unused@tcp(127.0.0.1:1)/unused")
+	require.NoError(t, err)
+	require.NoError(t, db.Close())
+	receiver := &rankReceiver{}
+	mode := uint32(pb.MatchMode_MATCH_MODE_PVP_TEAM)
+	_, err = (&Store{DB: db}).bindRankBoard(context.Background(), receiver, "test-secret", 3, mode, []rankShardProgress{{epoch: 3, mode: mode}})
+	require.ErrorContains(t, err, "read the ranked season of epoch 3")
+	require.Empty(t, receiver.opened)
+}
+
 func (r *rankReceiver) SubmitRankScores(_ context.Context, request *rankpb.SubmitRankScoresRequest, _ ...grpc.CallOption) (*rankpb.SubmitRankScoresResponse, error) {
 	key := rankBatchKey{request.BoardId, request.SourceShard, request.SourceCursor}
 	if old := r.batches[key]; old != nil {

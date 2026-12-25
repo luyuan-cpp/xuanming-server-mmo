@@ -3,7 +3,7 @@
 // 断线重连宽限用例另在夹具的 loop_ 上起一对回环 TcpServer / TcpClient,只为拿真实的服务端侧连接
 // (见 LoopbackDirectConnection);仍不启动 BattleClientEdge,直连断开由用例直接调 DetachDirectConnection 模拟。
 // 观众帧编码一次的用例把一个不 Install 的 BattleClientEdge 借给管理器,只用它的出站分帧,在回环客户端侧收字节比对。
-// 观战中继 / 广播的用例把出口换成捕获函数(SetSpectateFrameSink),逐条核对 Kafka 记录;结算回合走 HandleSetAutoBattle,不等定时器。
+// 观战中继 / 广播的用例把出口换成捕获函数(SetSpectateFrameSink),逐条核对 Kafka 记录;结算回合由用例直接触发(DriveOneRound),不等定时器。
 #include <gtest/gtest.h>
 
 #include <atomic>
@@ -114,26 +114,32 @@ public:
             room->nextOutcomeAttempt = {};
         }
     }
-    // 当前回合的行动截止(ArmRoundTimer 装填时写);房间不存在返回 0。
-    static uint64_t ActionDeadlineOf(const uint64_t battleId) {
+    // 一回合的三个时刻(BeginNextRound 定死);房间不存在全是 0。
+    struct RoundTimes {
+        uint64_t roundEndStartMs = 0;
+        uint64_t actionWindowStartMs = 0;
+        uint64_t actionDeadlineMs = 0;
+        bool operator==(const RoundTimes&) const = default;
+    };
+    static RoundTimes RoundTimesOf(const uint64_t battleId) {
         const auto* room = BattleRoomManager::Instance().FindRoom(battleId);
-        return room == nullptr ? 0 : room->actionDeadlineMs;
+        if (room == nullptr) return {};
+        return {room->roundEndStartMs, room->actionWindowStartMs, room->actionDeadlineMs};
     }
-    // 当前回合的指令收集起算时刻(= 上一回合攻击演出结束时刻);房间不存在返回 0。
-    static uint64_t ActionWindowStartOf(const uint64_t battleId) {
-        const auto* room = BattleRoomManager::Instance().FindRoom(battleId);
-        return room == nullptr ? 0 : room->actionWindowStartMs;
+    // 把三个时刻整体拨早,不等真实的 6 秒 / 25 秒;之后任何一次 ScheduleNextRound 按拨过的时刻安排。
+    static void RewindRoundTimes(const uint64_t battleId, const uint64_t byMs) {
+        if (auto* room = BattleRoomManager::Instance().FindRoom(battleId); room != nullptr) {
+            room->roundEndStartMs -= byMs;
+            room->actionWindowStartMs -= byMs;
+            room->actionDeadlineMs -= byMs;
+        }
     }
+    // 结算一回合(生产由 roundTimer 触发)。
+    static void ResolveRound(const uint64_t battleId) { BattleRoomManager::Instance().ResolveRound(battleId); }
     // 当前逻辑回合号;房间不存在返回 0。
     static uint32_t CurrentRoundOf(const uint64_t battleId) {
         const auto* room = BattleRoomManager::Instance().FindRoom(battleId);
         return room == nullptr ? 0 : room->engine.CurrentRoundIndex();
-    }
-    // 单测快进跳过上一回合攻击演出阶段,直接进入本回合指令收集阶段。
-    static void FinishPlayback(const uint64_t battleId) {
-        if (auto* room = BattleRoomManager::Instance().FindRoom(battleId); room != nullptr) {
-            room->actionWindowStartMs = 0;
-        }
     }
     // 参战者直连断开的托管入口(生产由 DetachDirectConnection 调,用例不建真连接)。
     static void HostDisconnected(const uint64_t battleId, const uint64_t playerId) {
@@ -853,13 +859,41 @@ protected:
         ASSERT_EQ(0u, reply.error_message().id());
     }
 
-    // 结算一回合,不等定时器:先跳过上一回合攻击演出阶段,第二名参战者挂机,第一名切回手动再切自动,「未就绪 → 全员就绪」的翻转立即结算。
+    // 两人都开自动,直接结算一回合,不等定时器。
     // 夹具的 1000 气血几回合内打不死人(普攻基础伤害 10),房间保持 ONGOING。
     void DriveOneRound(const uint64_t battleId) {
-        BattleRoomManagerTestAccess::FinishPlayback(battleId);
         ASSERT_NO_FATAL_FAILURE(SetAuto(battleId, kSecondPlayer, true));
-        ASSERT_NO_FATAL_FAILURE(SetAuto(battleId, kFirstPlayer, false));
         ASSERT_NO_FATAL_FAILURE(SetAuto(battleId, kFirstPlayer, true));
+        BattleRoomManagerTestAccess::ResolveRound(battleId);
+    }
+
+    uint32_t SubmitDefend(const uint64_t battleId, const uint64_t playerId) {
+        SessionDetails session;
+        session.set_player_id(playerId);
+        SubmitBattleActionRequest request;
+        request.set_battle_id(battleId);
+        request.set_round_index(BattleRoomManagerTestAccess::CurrentRoundOf(battleId));
+        request.mutable_action()->set_action_type(::BATTLE_ACTION_DEFEND);
+        SubmitBattleActionResponse reply;
+        manager().HandleSubmitBattleAction(session, request, reply);
+        return reply.error_message().id();
+    }
+
+    BattleStateS2C StateSeenBy(const uint64_t battleId, const uint64_t playerId) {
+        SessionDetails session;
+        session.set_player_id(playerId);
+        GetBattleStateRequest request;
+        request.set_battle_id(battleId);
+        BattleStateS2C state;
+        manager().HandleGetBattleState(session, request, state);
+        return state;
+    }
+
+    // 驱动 loop 直到打到第 roundIndex 回合,活性上限内没到返回 false。
+    bool LoopUntilRound(const uint32_t roundIndex) {
+        return DriveLoopUntil(*loop, [this, roundIndex] {
+            return BattleRoomManagerTestAccess::CurrentRoundOf(battleId) == roundIndex;
+        });
     }
 
     // 取走至今捕获的观战帧。
@@ -1006,51 +1040,119 @@ TEST_F(BattleObserverContract, RoomAndEventCountersAreExportedAsMetrics) {
     EXPECT_TRUE(keyReady == 0 || keyReady == 1) << keyReady;
 }
 
-// 全自动房间里取消挂机:回合 timer 改按完整 25s 手动窗口重装(且不占用上一回合攻击演出时间),响应同步回填新截止。
-TEST_F(BattleObserverContract, CancelAutoInAllAutoRoomRearmsManualWindow) {
+// 一回合三段(docs/planning/battle-round-flow-and-auto-command-v1.md):战斗 = 真正出手次数 × 1.5 秒,回合结束 3 秒,收集指令 25 秒。
+// 三个时刻在结算时定死,开关自动不改它们。
+TEST_F(BattleObserverContract, RoundTimesAreFixedWhenTheRoundResolves) {
     ASSERT_NO_FATAL_FAILURE(Create());
-    ASSERT_NO_FATAL_FAILURE(SetAuto(battleId, kSecondPlayer, true));
-    ASSERT_NO_FATAL_FAILURE(SetAuto(battleId, kFirstPlayer, true)); // 第 1 回合已在指令收集期 → 立即结算进第 2 回合演出期
-    ASSERT_EQ(2u, BattleRoomManagerTestAccess::CurrentRoundOf(battleId));
+    const auto opening = BattleRoomManagerTestAccess::RoundTimesOf(battleId);
+    EXPECT_EQ(opening.actionWindowStartMs, opening.roundEndStartMs) << "第 1 回合前没有战斗,直接收集指令";
+    EXPECT_EQ(opening.actionDeadlineMs - opening.actionWindowStartMs, turnbattle::kActionTimeoutMs);
 
-    const uint64_t playbackEnd = BattleRoomManagerTestAccess::ActionWindowStartOf(battleId);
-    const uint64_t autoDeadline = BattleRoomManagerTestAccess::ActionDeadlineOf(battleId);
-    ASSERT_GT(playbackEnd, 0u);
-    EXPECT_EQ(autoDeadline - playbackEnd, turnbattle::kAutoCommandWindowMs)
-        << "全员自动时:本回合攻击演出结束后留 3 秒自动倒计时缓冲";
+    const uint64_t beforeMs = TimeSystem::NowMillisecondsUTC();
+    ASSERT_NO_FATAL_FAILURE(DriveOneRound(battleId));
+    const uint64_t afterMs = TimeSystem::NowMillisecondsUTC();
+    const auto times = BattleRoomManagerTestAccess::RoundTimesOf(battleId);
+    EXPECT_GE(times.roundEndStartMs, beforeMs + 2 * turnbattle::kFightMsPerAct) << "两人各出手一次";
+    EXPECT_LE(times.roundEndStartMs, afterMs + 2 * turnbattle::kFightMsPerAct);
+    EXPECT_EQ(times.actionWindowStartMs - times.roundEndStartMs, turnbattle::kRoundEndMs);
+    EXPECT_EQ(times.actionDeadlineMs - times.actionWindowStartMs, turnbattle::kActionTimeoutMs);
 
-    const auto cancelReply = SetAutoWithReply(battleId, kFirstPlayer, false);
-    ASSERT_EQ(0u, cancelReply.error_message().id());
-    const uint64_t manualDeadline = BattleRoomManagerTestAccess::ActionDeadlineOf(battleId);
-    EXPECT_EQ(manualDeadline - playbackEnd, turnbattle::kActionTimeoutMs)
-        << "取消自动后:本回合攻击演出结束后给足完整 25 秒手动指令收集时间";
-    EXPECT_EQ(cancelReply.action_window_start_ms(), playbackEnd);
-    EXPECT_EQ(cancelReply.action_deadline_ms(), manualDeadline);
+    for (const bool enabled : {false, true, false}) {
+        const auto reply = SetAutoWithReply(battleId, kFirstPlayer, enabled);
+        ASSERT_EQ(0u, reply.error_message().id());
+        EXPECT_EQ(times, BattleRoomManagerTestAccess::RoundTimesOf(battleId));
+        EXPECT_EQ(reply.action_window_start_ms(), times.actionWindowStartMs);
+        EXPECT_EQ(reply.action_deadline_ms(), times.actionDeadlineMs);
+    }
+    const auto state = StateSeenBy(battleId, kFirstPlayer);
+    EXPECT_EQ(state.round_end_start_ms(), times.roundEndStartMs);
+    EXPECT_EQ(state.action_window_start_ms(), times.actionWindowStartMs);
+    EXPECT_EQ(state.action_deadline_ms(), times.actionDeadlineMs);
+    EXPECT_GE(state.server_time_ms(), afterMs);
+}
 
-    // 攻击演出正在播放期间(now < actionWindowStartMs)重新点自动:绝不提前结算掐断当前攻击动画,改回演出结束后 3s 自动缓冲
-    const auto reAutoDuringPlayback = SetAutoWithReply(battleId, kFirstPlayer, true);
-    ASSERT_EQ(0u, reAutoDuringPlayback.error_message().id());
-    EXPECT_EQ(2u, BattleRoomManagerTestAccess::CurrentRoundOf(battleId))
-        << "攻击演出期间点自动不得提前结算掐断当前攻击";
-    EXPECT_EQ(reAutoDuringPlayback.action_deadline_ms() - playbackEnd, turnbattle::kAutoCommandWindowMs);
+// 定时只有一条规则:指令齐了就开打,但不早于收集阶段开始;没齐就等到截止。
+TEST_F(BattleObserverContract, FightStartsOnceAllCommandsAreInButNeverBeforeCollecting) {
+    ASSERT_NO_FATAL_FAILURE(Create());
+    ASSERT_EQ(0u, SubmitDefend(battleId, kFirstPlayer));
+    ASSERT_EQ(0u, SubmitDefend(battleId, kSecondPlayer));
+    EXPECT_EQ(1u, BattleRoomManagerTestAccess::CurrentRoundOf(battleId)) << "经定时器开打,不在请求里结算";
+    ASSERT_TRUE(LoopUntilRound(2)) << "收集阶段里指令齐了,不等 25 秒";
 
-    // 演出结束后(进入 3s 自动缓冲期)取消自动:给足完整 25s;再开自动则已在指令收集阶段,立即结算进第 3 回合
-    BattleRoomManagerTestAccess::FinishPlayback(battleId);
-    const auto cancelInCmd = SetAutoWithReply(battleId, kFirstPlayer, false);
-    ASSERT_EQ(0u, cancelInCmd.error_message().id());
-    const uint64_t cmdManualDeadline = BattleRoomManagerTestAccess::ActionDeadlineOf(battleId);
-    EXPECT_EQ(cmdManualDeadline - cancelInCmd.action_window_start_ms(), turnbattle::kActionTimeoutMs);
+    // 第 1 回合还在演(两次防御共 3 秒)就交第 2 回合的指令:照收,但不提前开打
+    ASSERT_EQ(0u, SubmitDefend(battleId, kFirstPlayer));
+    ASSERT_EQ(0u, SubmitDefend(battleId, kSecondPlayer));
+    const auto checkAt = std::chrono::steady_clock::now() + std::chrono::milliseconds(300);
+    ASSERT_TRUE(DriveLoopUntil(*loop, [checkAt] { return std::chrono::steady_clock::now() >= checkAt; }));
+    EXPECT_EQ(2u, BattleRoomManagerTestAccess::CurrentRoundOf(battleId));
 
-    ASSERT_NO_FATAL_FAILURE(SetAuto(battleId, kFirstPlayer, false)); // 已未就绪再取消:不重复重装
-    EXPECT_EQ(cmdManualDeadline, BattleRoomManagerTestAccess::ActionDeadlineOf(battleId));
-
+    BattleRoomManagerTestAccess::RewindRoundTimes(battleId, 2 * turnbattle::kFightMsPerAct + turnbattle::kRoundEndMs);
     ASSERT_NO_FATAL_FAILURE(SetAuto(battleId, kFirstPlayer, true));
-    EXPECT_EQ(3u, BattleRoomManagerTestAccess::CurrentRoundOf(battleId))
-        << "已在指令收集阶段点自动使全员就绪:立即结算";
+    ASSERT_TRUE(LoopUntilRound(3)) << "到了收集阶段,早交的指令生效";
+
+    // 第二人一直不交:等到截止,按超时出手
+    BattleRoomManagerTestAccess::RewindRoundTimes(
+        battleId, 2 * turnbattle::kFightMsPerAct + turnbattle::kRoundEndMs + turnbattle::kActionTimeoutMs);
+    ASSERT_NO_FATAL_FAILURE(SetAuto(battleId, kFirstPlayer, true));
+    ASSERT_TRUE(LoopUntilRound(4));
+}
+
+// 一开局就没人要下指令(全是离线托管):先停 3 秒,免得刚建好房就打完。
+TEST_F(BattleObserverContract, AllHostedRoomPausesBeforeTheFirstFight) {
+    auto creation = OriginalCreation();
+    for (auto& player : *creation.mutable_players()) player.set_offline_hosted(true);
+    CreateBattleResponse created;
+    manager().HandleCreateBattle(creation, created);
+    ASSERT_EQ(0u, created.error_message().id());
+    const auto times = BattleRoomManagerTestAccess::RoundTimesOf(battleId);
+    EXPECT_EQ(times.actionWindowStartMs - times.roundEndStartMs, turnbattle::kRoundEndMs);
+}
+
+// 点自动把当前指令存在服务器上,只告诉本人:对手与观众看到的状态里都没有(看得到就等于知道他下一手)。取消即删。
+TEST_F(BattleObserverContract, SavedAutoCommandIsVisibleToItsOwnerOnly) {
+    ASSERT_NO_FATAL_FAILURE(Create());
+    const auto observer = Original(kFirstOperation);
+    ASSERT_EQ(0u, AddError(observer));
+    ASSERT_EQ(0u, SubmitDefend(battleId, kFirstPlayer));
+    const auto enabled = SetAutoWithReply(battleId, kFirstPlayer, true);
+    ASSERT_EQ(1, enabled.auto_commands_size());
+    EXPECT_EQ(::BATTLE_ACTION_DEFEND, enabled.auto_commands(0).action().action_type());
+
+    EXPECT_EQ(1, StateSeenBy(battleId, kFirstPlayer).self_auto_commands_size()) << "断线重连补拉也带";
+    EXPECT_EQ(0, StateSeenBy(battleId, kSecondPlayer).self_auto_commands_size());
+    EXPECT_EQ(0, StateSeenBy(battleId, kObserver).self_auto_commands_size());
+
+    EXPECT_EQ(0, SetAutoWithReply(battleId, kFirstPlayer, false).auto_commands_size());
+    EXPECT_EQ(0, StateSeenBy(battleId, kFirstPlayer).self_auto_commands_size());
+}
+
+// 开战时离线托管的人没有大厅连接,gate 路由为空照样建房、开局即自动;别人缺 gate 路由、谁缺 scene 路由都整局拒绝。
+TEST_F(BattleObserverContract, OnlyAnOfflineHostedPlayerMayLackAGateRoute) {
+    auto creation = OriginalCreation();
+    auto* routing = creation.mutable_players(0)->mutable_routing();
+    routing->clear_session_id();
+    routing->clear_gate_node_id();
+    routing->clear_gate_instance_id();
+    const auto create = [&] {
+        CreateBattleResponse response;
+        manager().HandleCreateBattle(creation, response);
+        return response.error_message().id();
+    };
+    EXPECT_EQ(static_cast<uint32_t>(::kInvalidParameter), create()) << "不是托管的人必须有 gate 路由";
+
+    creation.mutable_players(0)->set_offline_hosted(true);
+    const std::string sceneInstance = routing->scene_instance_id();
+    routing->clear_scene_instance_id();
+    EXPECT_EQ(static_cast<uint32_t>(::kInvalidParameter), create()) << "托管的人也要靠 scene 路由收确认与解冻";
+
+    routing->set_scene_instance_id(sceneInstance);
+    ASSERT_EQ(0u, create());
+    EXPECT_TRUE(BattleRoomManagerTestAccess::IsAuto(battleId, kFirstPlayer));
+    EXPECT_FALSE(BattleRoomManagerTestAccess::IsAuto(battleId, kSecondPlayer));
 }
 
 // 中途断线转托管:本场放行托管(match 盖了月卡到期时刻)且未到期,直连断开就替他开自动;
-// 由此全员就绪时回合 timer 按挂机间隔重装,不再等 25 秒。到期 / 没盖章的人不托管。
+// 由此指令齐了就开打,不再等 25 秒。到期 / 没盖章的人不托管。
 TEST_F(BattleObserverContract, DisconnectedPlayerWithAfkPassSwitchesToAuto) {
     const uint64_t nowMs = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::system_clock::now().time_since_epoch()).count());
@@ -1065,13 +1167,15 @@ TEST_F(BattleObserverContract, DisconnectedPlayerWithAfkPassSwitchesToAuto) {
     EXPECT_FALSE(BattleRoomManagerTestAccess::IsAuto(battleId, kSecondPlayer)) << "月卡已到期:不托管";
 
     ASSERT_NO_FATAL_FAILURE(SetAuto(battleId, kSecondPlayer, true)); // 另一人自己开了自动,房间只差断线的这位
-    const uint64_t manualDeadline = BattleRoomManagerTestAccess::ActionDeadlineOf(battleId);
-    ASSERT_NE(0u, manualDeadline);
+    ASSERT_EQ(0u, SubmitDefend(battleId, kFirstPlayer)); // 他手动打了一回合,没点自动
+    ASSERT_TRUE(LoopUntilRound(2));
+    BattleRoomManagerTestAccess::RewindRoundTimes(battleId, 2 * turnbattle::kFightMsPerAct + turnbattle::kRoundEndMs);
 
     BattleRoomManagerTestAccess::HostDisconnected(battleId, kFirstPlayer);
     EXPECT_TRUE(BattleRoomManagerTestAccess::IsAuto(battleId, kFirstPlayer)) << "月卡有效:断线即托管";
-    EXPECT_LT(BattleRoomManagerTestAccess::ActionDeadlineOf(battleId), manualDeadline)
-        << "全员就绪后按挂机间隔重装,不再等手动窗口";
+    EXPECT_EQ(0, StateSeenBy(battleId, kFirstPlayer).self_auto_commands_size()) << "掉线托管不替他保存指令";
+    EXPECT_EQ(2u, BattleRoomManagerTestAccess::CurrentRoundOf(battleId)) << "不在断连回调里结算";
+    EXPECT_TRUE(LoopUntilRound(3)) << "指令齐了就开打";
 }
 
 // 登记后一直没建直连的席位:连接宽限内保持 ACTIVE(补签不延长宽限),宽限后被回收为 ABSENT;

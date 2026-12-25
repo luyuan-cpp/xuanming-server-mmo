@@ -146,6 +146,15 @@ const (
 
 	streamPK = "`shard` = ? AND `player_id` = ? AND `domain` = ?"
 	itemPK   = "`shard` = ? AND `player_id` = ? AND `domain` = ? AND `seq` = ?"
+
+	// forceStateIndex 写在 itemTable 后面,钉住 (shard, player_id, state, domain, seq) 这条索引。取一名玩家某种状态的条目一律带上它:
+	// 终态行永久留着,主键又以同一名玩家打头、也给得出 seq 次序,带 LIMIT 时优化器可能觉得走主键更便宜,那就要从他的第一条历史翻起。
+	// 索引名只是 OptionIndex 里的位次,TestForceStateIndexNamesTheStateIndex 核对它指的是哪几列。
+	forceStateIndex = " FORCE INDEX (`idx_player_inbox_item_1`)"
+
+	// pendingItemsSQL 按 seq 升序取一名玩家一个域里没终结的条目。
+	pendingItemsSQL = "SELECT " + itemColumns + " FROM " + itemTable + forceStateIndex +
+		" WHERE `shard` = ? AND `player_id` = ? AND `domain` = ? AND `state` = ? ORDER BY `seq` ASC LIMIT ?"
 )
 
 // VerifySchema verifies at startup that the five player_inbox tables and their core columns

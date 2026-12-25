@@ -16,11 +16,13 @@ namespace {
 constexpr int kGzipWindowBits = 15 + 16;
 constexpr int kDeflateMemLevel = 8;
 
-// 只对实时有用的字段:回放里没有「行动截止」和「还没出手的人」。
+// 只对实时有用的字段:回放里没有回合倒计时和「还没出手的人」。
 void ClearLiveOnlyFields(::BattleStateS2C& state)
 {
-    state.set_action_deadline_ms(0);
+    state.clear_round_end_start_ms();
     state.set_action_window_start_ms(0);
+    state.set_action_deadline_ms(0);
+    state.clear_server_time_ms();
     state.clear_pending_actor_ids();
 }
 

@@ -252,6 +252,7 @@ func assetOpOf(r AssetOpRow, bundle *assetpb.AssetBundle) assetop.Op {
 		Attempts:      r.Attempts,
 		DeadlineMs:    r.DeadlineMs,
 		LastReason:    r.LastReason,
+		LastOutcome:   assetpb.AssetOpOutcome(r.LastOutcome),
 		// 只有自动放弃读这两项(abandon.go 条件 1 的复核与条件 4)。
 		CreatedMs:  r.CreatedMs,
 		LastSendMs: r.LastSendMs,
@@ -593,8 +594,8 @@ type DonationReserve struct {
 	DonateID                    uint32
 	MinGuildLevel               uint32
 	ContributionGain, FundsGain uint64
-	DailyLimit                  uint32
-	PeriodKey                   uint32 // gameday.DayKey(start)
+	WeeklyLimit                 uint32
+	PeriodKey                   uint32 // gameday.WeekKey(start)
 	DeadlineMs                  uint64 // start + asset_op_deadline_seconds*1000
 	LeaseUntilMs                uint64 // start + Lease
 	LeaseToken                  uint64 // 非 0
@@ -608,7 +609,7 @@ type DonationReserve struct {
 type Reserved struct{ Seq, StreamEpoch uint64 }
 
 // validate 在碰库之前拒掉畸形输入。这些都是调用方的编程错误(不是玩家可触发的拒绝),回内部错误。
-// DailyLimit / DeadlineMs 为 0 尤其要拒:前者会让 upsert 永远判"达上限",后者在本表表示"永不中止"。
+// WeeklyLimit / DeadlineMs 为 0 尤其要拒:前者会让 upsert 永远判"达上限",后者在本表表示"永不中止"。
 func (in DonationReserve) validate() error {
 	switch {
 	case in.OpID == 0 || in.PlayerID == 0 || in.GuildID == 0:
@@ -618,9 +619,9 @@ func (in DonationReserve) validate() error {
 	case in.LeaseUntilMs <= in.NowMs || in.DeadlineMs <= in.NowMs:
 		return fmt.Errorf("reserve donation op %d: lease (%d) and deadline (%d) must be after now (%d)",
 			in.OpID, in.LeaseUntilMs, in.DeadlineMs, in.NowMs)
-	case in.DailyLimit == 0 || in.PeriodKey == 0:
-		return fmt.Errorf("reserve donation op %d: daily limit (%d) and period key (%d) must be non-zero",
-			in.OpID, in.DailyLimit, in.PeriodKey)
+	case in.WeeklyLimit == 0 || in.PeriodKey == 0:
+		return fmt.Errorf("reserve donation op %d: weekly limit (%d) and period key (%d) must be non-zero",
+			in.OpID, in.WeeklyLimit, in.PeriodKey)
 	case len(in.Payload) == 0:
 		return fmt.Errorf("reserve donation op %d: empty payload", in.OpID)
 	}
@@ -632,7 +633,7 @@ func (in DonationReserve) validate() error {
 // 事务 op=donate,锁序 guild(普通读)→ guild_member → seq(缺行先在事务内插)→ seq FOR UPDATE → op → counter
 // → guild_client_request:
 // 读帮会等级 → 等级门槛 → 锁本人成员行 → 复核去重记录(ClientRequestID 非 0 时)→
-// 按需建 seq 行(GUILD_DEBIT,ensureSeqRowTx)→ 分 seq → 写 PENDING 行(28 列全写)→ 占今日次数 → 写去重记录。
+// 按需建 seq 行(GUILD_DEBIT,ensureSeqRowTx)→ 分 seq → 写 PENDING 行(28 列全写)→ 占本周次数 → 写去重记录。
 // 错误语义:ErrGuildGone / ErrGuildLevelTooLow / ErrNotGuildMember / ErrClientRequestReplayed /
 // 包了 assetop.ErrTooManyPending 的错误(errors.Is 可判)/ ErrDonateLimit / ErrWriteConflict;其余为内部错误。
 // 任何拒绝都整体回滚:seq 不前进、行不落、次数不占、去重记录不写(首次建出的 seq 行也随之回滚,下次再建,纪元取那一次的时刻)。
@@ -701,7 +702,7 @@ func (r *EconomyRepo) ReserveDonation(ctx context.Context, in DonationReserve) (
 			return err
 		}
 		limited, err := upsertCounterWithLimit(ctx, tx, in.PlayerID, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE,
-			in.DonateID, in.PeriodKey, 1, in.DailyLimit, in.NowMs)
+			in.DonateID, in.PeriodKey, 1, in.WeeklyLimit, in.NowMs)
 		if err != nil {
 			return err
 		}
@@ -1077,12 +1078,12 @@ func selectMemberIDs(ctx context.Context, tx *sql.Tx, guildID uint64) ([]uint64,
 
 // ── 读(不加锁,1000ms 子预算)──────────────────────────────
 
-// DonateUsage 返回本人某游戏日各捐献选项已用次数:donate_id → used_count。没有计数行的选项不在 map 里(即 0 次)。
-func (r *EconomyRepo) DonateUsage(ctx context.Context, playerID uint64, dayKey uint32) (map[uint32]uint32, error) {
+// DonateUsage 返回本人某游戏周(gameday.WeekKey)各捐献选项已用次数:donate_id → used_count。没有计数行的选项不在 map 里(即 0 次)。
+func (r *EconomyRepo) DonateUsage(ctx context.Context, playerID uint64, weekKey uint32) (map[uint32]uint32, error) {
 	ctx, cancel := context.WithTimeout(ctx, economyReadBudget)
 	defer cancel()
 	rows, err := r.db.QueryContext(ctx, sqlSelectDonateUsage,
-		playerID, int32(pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE), dayKey)
+		playerID, int32(pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE), weekKey)
 	if err != nil {
 		return nil, fmt.Errorf("read donate usage of player %d: %w", playerID, err)
 	}

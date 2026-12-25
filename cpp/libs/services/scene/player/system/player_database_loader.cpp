@@ -13,7 +13,6 @@
 #include "services/scene/player/comp/player_persist_carry_comp.h"
 #include "player_skill.h"
 #include "player_attribute.h"
-#include "player_craft.h"
 #include "player_level_rules.h"
 #include "player_pet.h"
 #include "bag_marshal.h"
@@ -291,9 +290,6 @@ void PlayerDatabaseMessageFieldsUnmarshal(entt::entity player, const player_data
 	tlsEcs.actorRegistry.emplace<PlayerTrialJournalComp>(player, message.trial_journal_component());
 	// 装备品相/技能制书/手艺熟练度与代打摊位持久状态（字段 32）：旧存档缺失默认为空合法，唯一创建点。
 	tlsEcs.actorRegistry.emplace<PlayerCraftComp>(player, message.craft_component());
-	if (message.craft_component().proxy_stall_open()) {
-		PlayerCraftSystem::SyncPlayerProxyStall(player);
-	}
 	// 瑞兽迎春限时活动持久状态（字段 33）：旧存档缺失默认为空合法，唯一创建点。
 	tlsEcs.actorRegistry.emplace<PlayerFestivalBeastComp>(player, message.festival_beast_component());
 	// 官方灵石百宝阁个人与共享组限购记录（字段 34）：旧存档缺失默认为空合法，唯一创建点。

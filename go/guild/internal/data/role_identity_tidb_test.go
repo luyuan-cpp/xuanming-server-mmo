@@ -89,6 +89,31 @@ func guildRoleTiDBWithInstall(t *testing.T) (context.Context, *sql.DB, *sql.DB, 
 	return ctx, install, db, repo, activities
 }
 
+// 追杀令不能挂在自己另一个角色身上(赏金左手倒右手);目标正在过户时让发布人稍后再来,不按旧归属判。
+func TestTiDBPostBountyRefusesTheIssuersOwnAccount(t *testing.T) {
+	ctx, db, repo, _ := guildRoleTiDB(t)
+	warRepo, err := NewWarRepo(repo)
+	require.NoError(t, err)
+	seedManagedGuild(t, ctx, db, 44, 1, 1, 30, 11, nil)
+	for player, account := range map[uint64]string{11: "seller", 22: "seller", 33: "other"} {
+		fencetest.Seed(t, ctx, db, player, account, 1)
+	}
+	issuer, err := roleidentity.Capture(ctx, &dspb.AccountRoleOwnership{Account: "seller", OwnerRevision: 1, Role: &base.AccountSimplePlayer{PlayerId: 11}})
+	require.NoError(t, err)
+	post := func(target uint64) error {
+		_, _, _, err := warRepo.PostBounty(issuer, PostBountyInput{
+			BountyID: 9000 + target, ZoneID: 1, WeekKey: 1, DayKey: 1, IssuerPlayerID: 11, IssuerGuildID: 44, TargetPlayerID: target, TargetGuildID: 55,
+			Tier: pb.GuildWarBountyTier_GUILD_WAR_BOUNTY_TIER_NORMAL_SILVER, PoolSilver: 4500, TTLSec: 3600, NowMs: testNowMs,
+		})
+		return err
+	}
+	require.ErrorIs(t, post(22), ErrWarBountySameAccount)
+	fencetest.Update(t, ctx, db, 33, "other", 1, 9)
+	require.ErrorIs(t, post(33), ErrWriteConflict, "目标冻结中")
+	fencetest.Update(t, ctx, db, 33, "other", 1, 0)
+	require.NoError(t, post(33))
+}
+
 func TestTiDBGuildCommitRechecksActorAndTrialOriginalsAndRetainsFrozenOwed(t *testing.T) {
 	ctx, db, repo, activities := guildRoleTiDB(t)
 	seedManagedGuild(t, ctx, db, 44, 1, 1, 30, 11, map[uint64]uint32{22: 1})

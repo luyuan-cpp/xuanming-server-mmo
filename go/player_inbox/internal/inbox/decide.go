@@ -212,8 +212,8 @@ func clampFetchItems(requested uint32, def, maxItems int) int {
 // reconcileDiff 判定一条收件箱行与已落盘账本里该域游标之间的差异(设计 §9.3)。cursor 为 nil = 账本没有该域
 // (水位 0、环空;proto 的 getter 对 nil 安全)。
 //   - 收件箱仍 PENDING,但账本水位已过这个 seq → PENDING_BUT_DECIDED(确认丢了且玩家一直离线);
-//   - 收件箱已是消费方终结的终态,但账本里没有它的结局 → FINAL_NOT_IN_LEDGER(回档或 Redis 丢数据)。
-//     「没有」按 finalizedLedgerGap 判(与定时对账同一个谓词):水位没到这个 seq;或水位已过、seq 落在环该覆盖的
+//   - 收件箱已是消费方终结的终态,但账本里没有它的结局 → FINAL_NOT_IN_LEDGER(存档回退过)。
+//     「没有」按 finalizedLedgerGap 判:水位没到这个 seq;或水位已过、seq 落在环该覆盖的
 //     范围内却查无此 seq;或环里同 seq 记的是另一条 / 另一个结局 —— 后两种是丢掉的结局被之后的条目掩盖(评审 M6)。
 //
 // 管理员终结的行(finalized_by=ADMIN:从未投递直接作废,或经账本证明强制终结)不是消费方的结局,不比对。
@@ -250,13 +250,14 @@ func decideEnqueueLocked(existing *inboxpb.PlayerInboxItemRow, digest []byte, op
 
 // ── Fetch / Ack ──────────────────────────────────────────────────────────
 
-// fetchNeedsLock 判定 Fetch 要不要走加锁路径(设计 §7.8 Fetch 第 0 步):流上还有未终结条目,
-// 或消费方水位已领先 next_seq(CursorAhead,要在锁内抬号)。两者都不是就按快照回空,不写任何东西。
-func fetchNeedsLock(snap *inboxpb.PlayerInboxStream, consumerDecidedThrough uint64) bool {
-	return snap.GetOpenCount() > 0 || IsCursorAhead(snap.GetNextSeq(), consumerDecidedThrough)
+// checksCursorBehind 判定这次 Fetch 要不要核对 CursorBehind:消费方加载的存档落后于收件箱已确认的结局(设计 §9.3)。
+// 只在新归属头一次拉取(FIRST / ADVANCE)时查:这时的水位就是存档里的水位,而确认只在落盘之后才发,所以水位之上不该有消费方
+// 确认过的条目;有就是存档回退过。水位已追平 next_seq 说明上面没分配过号,不用读库。nextSeq 是 RaiseNextSeq 之后的值。
+func checksCursorBehind(v inboxpb.PlayerInboxFenceVerdict, nextSeq, consumerDecidedThrough uint64) bool {
+	return FenceWrites(v) && nextSeq > consumerDecidedThrough+1
 }
 
-// fetchStreamUpdate 是 Fetch 放行之后对流行的写回(设计 §7.8 Fetch 第 2、5 步):FIRST / ADVANCE 把 fence_epoch
+// fetchStreamUpdate 是 Fetch 放行之后对流行的写回(设计 §7.8 Fetch 第 3、7 步):FIRST / ADVANCE 把 fence_epoch
 // 写成请求的 epoch,CursorAhead 抬过的 next_seq 一并写回;两者都没有就不写(write=false,其余返回值无意义)。
 func fetchStreamUpdate(v inboxpb.PlayerInboxFenceVerdict, lockedFence, reqEpoch, nextSeq uint64, raised bool) (write bool, fence, next uint64) {
 	fence = lockedFence
@@ -277,19 +278,8 @@ func splitPage[T any](rows []T, limit int) (page []T, hasMore bool) {
 	return rows, false
 }
 
-// fetchScanBound 给出锁路径 PENDING 扫描实际走过的主键范围(player_inbox_fetch_scanned_rows 的口径,设计 §4.2)。
-// 扫描是「主键范围按 seq 升序 + state=PENDING 过滤 + LIMIT」:读满 LIMIT 时数据库停在最后读出那一行,
-// 走过的是 seq ≤ 它的全部行(含中间被过滤掉的终态行);没读满说明整条流都走过了(whole=true)。
-// read 是那条查询读出的全部行(含判断 has_more 的多读一行),limit 是查询的 LIMIT。
-func fetchScanBound(read []*inboxpb.PlayerInboxItemRow, limit int) (bound uint64, whole bool) {
-	if len(read) == 0 || len(read) < limit {
-		return 0, true
-	}
-	return read[len(read)-1].GetSeq(), false
-}
-
 // subtractOpenCount 从 open_count 里减去刚终结的条数。open_count 小于终结数只可能是缺陷:
-// 它只影响满箱判定与 Fetch 快路径,钳到 0 并报告 underflow,由调用方大声记录,不让整个事务失败。
+// 它只影响满箱判定,钳到 0 并报告 underflow,由调用方大声记录,不让整个事务失败。
 func subtractOpenCount(openCount, finalized uint32) (left uint32, underflow bool) {
 	if finalized > openCount {
 		return 0, true
@@ -359,8 +349,8 @@ func voidOutcomeOf(action voidAction, state inboxpb.PlayerInboxItemState) voidOu
 	}
 }
 
-// auditRowFor 组出要写的一整行审计(评审 L9)。条目终态行 30 天后物理删除、审计行永不删除,所以审计要能独自
-// 回答「做了什么」:
+// auditRowFor 组出要写的一整行审计(评审 L9)。条目终态行的载荷过了保留期就置空、角色删除时还会去标识,审计行永不改动,
+// 所以审计要能独自回答「做了什么」:
 //   - 身份(player_id / domain / seq)、动作、「谁、为什么」(operator / peer_addr / reason / created_ms)、
 //     双人复核批准记录(approval_id / approver)与 void_reason 取调用方 a;void_reason 取请求的原因而不是条目列 ——
 //     挂指令时条目列是在同一事务里刚改的,调用方手里的条目快照可能还是旧值;
@@ -508,7 +498,7 @@ func findCursor(ledger *componentpb.PlayerInboxLedgerComp, domain uint32) *compo
 	return nil
 }
 
-// validLedger 校验已落盘账本能不能当证据(强制作废的证明、两个对账入口共用),整份检查,
+// validLedger 校验已落盘账本能不能当证据(强制作废的证明与 ReconcilePlayer 共用),整份检查,
 // 与 C++ player_inbox_rules::ValidateLedger 逐条同口径:各域 domain 非 0 且唯一;每个域的环不超过
 // ledgerRecentCapacity 条;环 seq 非 0、严格升序、都不超过 decided_through,结局是可记账的 APPLIED / REJECTED / SKIPPED。
 // 另加一条 request_id 非 0:入箱拒收 request_id=0,环里出现 0 只可能是数据已坏,把它当成「另一个 request_id」
@@ -673,8 +663,8 @@ func notifyRetryDueMs(nowMs, pendingSinceMs uint64) uint64 {
 // ── 对账 ─────────────────────────────────────────────────────────────────
 
 // ledgerRecentCapacity 是消费方每域最近结局环的容量。**三处必须同值**:C++ player_inbox_rules.h 的
-// kRecentCapacity(32;RecordDecision 超出即挤掉最旧的,ValidateLedger 拒绝更长的环)、Java 版落码时的对应常量
-// (PARITY.md 收件箱一行,目前待做)、这里。对账靠它区分两种环:不满 = 从没裁剪过,每个记过账的结局都还在环里;
+// kRecentCapacity(32;RecordDecision 超出即挤掉最旧的,ValidateLedger 拒绝更长的环)、Java 版的
+// InboxLedgerRules.RECENT_CAPACITY、这里。对账靠它区分两种环:不满 = 从没裁剪过,每个记过账的结局都还在环里;
 // 满 = 更早的结局可能已被挤出,早于环头的 seq 无从核对。validLedger 拒绝超过它的环(同 C++ ValidateLedger)。
 // reconcile_test.go 的 TestLedgerRecentCapacityMatchesConsumer 从 C++ 头文件里读出 kRecentCapacity 逐值比对。
 const ledgerRecentCapacity = 32
@@ -685,7 +675,7 @@ type ledgerGap uint8
 const (
 	// gapNone:账本里有这一行的结局,或无从核对(已挤出满环、SETTLED_UNKNOWN、不是消费方终结的行)。
 	gapNone ledgerGap = iota
-	// gapBeyondWatermark:账本水位没到这个 seq(回档、Redis 丢尾)。
+	// gapBeyondWatermark:账本水位没到这个 seq(存档回退过)。
 	gapBeyondWatermark
 	// gapMissingInRing:水位已过,seq 落在环该覆盖的范围内,环里却查无此 seq —— 丢掉的结局被之后的条目掩盖(评审 M6)。
 	gapMissingInRing
@@ -706,7 +696,7 @@ func (g ledgerGap) String() string {
 	}
 }
 
-// finalizedLedgerGap 是两个对账入口(ReconcilePlayer 的 reconcileDiff、定时对账的 ledgerMismatches)共用的谓词:
+// finalizedLedgerGap 是 ReconcilePlayer 的判定谓词:
 // 一条收件箱行的结局在已落盘账本里有没有对应(设计 §9.3、评审 M6)。cursor 是账本里该域的游标(nil = 没有该域),
 // 账本须先过 validLedger(环按 seq 严格升序、≤ 32 条)。按顺序:
 //
@@ -785,23 +775,4 @@ func appendReconcileDiffs(diffs []*inboxpb.PlayerInboxReconcileDiff, ledger *com
 		})
 	}
 	return diffs
-}
-
-// ledgerMismatch 是定时对账发现的一处不一致:哪一行,缺口是哪一种(gap 只进日志)。
-type ledgerMismatch struct {
-	ref FinalizedRef
-	gap ledgerGap
-}
-
-// ledgerMismatches 是定时对账对一名玩家的判定(设计 §9.3):refs 是这名玩家最近由消费方终结的行,
-// 逐行按 finalizedLedgerGap 与账本里该域的游标比对(与 ReconcilePlayer 同一个谓词),返回有缺口的那些,顺序同 refs。
-// ledger 须已过 validLedger。
-func ledgerMismatches(refs []FinalizedRef, ledger *componentpb.PlayerInboxLedgerComp) []ledgerMismatch {
-	var out []ledgerMismatch
-	for _, f := range refs {
-		if gap := finalizedLedgerGap(f, findCursor(ledger, uint32(f.Domain))); gap != gapNone {
-			out = append(out, ledgerMismatch{ref: f, gap: gap})
-		}
-	}
-	return out
 }

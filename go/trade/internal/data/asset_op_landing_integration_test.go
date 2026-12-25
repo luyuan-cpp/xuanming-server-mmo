@@ -319,6 +319,7 @@ func TestReschedule_LastSendMsAdvancesOnlyWhenMaybeSent(t *testing.T) {
 
 	op = landingClaim(t, f, 811, itNow+10, 0xe2)
 	assert.Equal(t, itNow-5000, op.LastSendMs, "重排已清租约,下一次领取没有可折的旧租约")
+	assert.Equal(t, assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_NOT_HERE, op.LastOutcome, "上次的结局随领取带回:一直等不到落盘证据时靠它退避")
 	require.NoError(t, f.repo.Reschedule(f.ctx, op, itNow+1000, retry, itNow+20))
 	assert.Equal(t, itNow+20, landingRecord(t, f, 811).GetLastSendMs(), "Local=false(scene 回 RETRY):发过,推进到 now")
 
@@ -417,7 +418,7 @@ func TestReleaseLease_AndPoisonKeepLastSendMs(t *testing.T) {
 // ── 自动放弃 ─────────────────────────────────────────────────
 
 // TestListAbandonCandidates_PagesByOpIDDebitOnly:只给 PENDING、TRADE_DEBIT、创建**严格早于**截止的行,按 op_id 升序翻页。
-// CREDIT 行再老也不进候选(对侧账未落地,放弃交付会让买家钱货两空)。
+// CREDIT 行再老也不进候选(放弃发放会让收件人什么都拿不到,见 abandonableStream)。
 func TestListAbandonCandidates_PagesByOpIDDebitOnly(t *testing.T) {
 	f := openLandingFixture(t)
 	const player uint64 = 9781
@@ -509,7 +510,7 @@ func TestAbandon_LeaseLostLeavesRowUntouched(t *testing.T) {
 	assert.ErrorIs(t, f.repo.Abandon(f.ctx, assetop.Op{OpID: 1299, LeaseToken: 0x1a4, Stream: landingDebit}, itNow),
 		assetop.ErrLeaseLost, "行不存在")
 
-	// CREDIT 流:持着租约也不放弃(对侧账未落地),且不是"租约被接管"。
+	// CREDIT 流:持着租约也不放弃,且不是"租约被接管"。
 	landingInsert(t, f, landingRow(t, 1202, player, landingCredit, 1, nil))
 	creditOp := landingClaim(t, f, 1202, itNow, 0x1a5)
 	err := f.repo.Abandon(f.ctx, creditOp, itNow+1)

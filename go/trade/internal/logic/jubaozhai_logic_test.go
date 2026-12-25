@@ -5,6 +5,7 @@ package logic
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sort"
 	"strings"
 	"testing"
@@ -19,6 +20,7 @@ import (
 	base "proto/common/base"
 	tradepb "proto/trade"
 
+	"shared/accountdirectory"
 	"shared/generated/pb/table"
 	"shared/placement"
 	"shared/rolefence"
@@ -341,6 +343,7 @@ func TestCommerceCodeRoleFenceFailuresAreNotFaults(t *testing.T) {
 	}{
 		"目录读不到":  {errors.Join(rolefence.ErrUnavailable, errors.New("data_service down")), uint32(commerce.ErrConflict)},
 		"目录里没有":  {&rolefence.RoleNotFoundError{Players: []uint64{11}}, uint32(table.TradeError_kTradeCounterpartyUnknown)},
+		"查归属没有":  {fmt.Errorf("lookup: %w", accountdirectory.ErrMissing), uint32(table.TradeError_kTradeCounterpartyUnknown)},
 		"角色冲突照旧": {commerce.ErrConflict, uint32(commerce.ErrConflict)},
 	} {
 		t.Run(name, func(t *testing.T) {

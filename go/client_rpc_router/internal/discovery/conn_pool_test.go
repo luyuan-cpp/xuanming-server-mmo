@@ -67,20 +67,23 @@ func TestConnPoolClosesOnlyIdleConnections(t *testing.T) {
 	require.Equal(t, 1, dials["busy:1"])
 }
 
-// 节点下线:立即关闭并移除,不等空闲回收;移除不存在的 endpoint 什么也不做。
+// 节点下线:立即不再取用,宽限过了才关(在途转发的应答还要从这条连接上回来);移除不存在的 endpoint 什么也不做。
 func TestConnPoolRemove(t *testing.T) {
 	dials := map[string]int{}
 	pool := newTestPool(&fakeClock{}, dials)
-	conn, err := pool.get("chat:1")
+	draining, err := pool.get("chat:1")
 	require.NoError(t, err)
+	t.Cleanup(func() { _ = draining.Close() })
 
-	pool.remove("chat:1")
-	require.Equal(t, connectivity.Shutdown, conn.GetState())
-	pool.remove("chat:1")
-
+	pool.remove("chat:1", time.Hour)
+	require.NotEqual(t, connectivity.Shutdown, draining.GetState(), "宽限没过不能关")
+	pool.remove("chat:1", time.Hour)
 	_, remaining := pool.closeIdle(time.Hour)
 	require.Equal(t, 0, remaining)
-	_, err = pool.get("chat:1")
+
+	expired, err := pool.get("chat:1")
 	require.NoError(t, err)
 	require.Equal(t, 2, dials["chat:1"], "移除之后再取要重新拨号")
+	pool.remove("chat:1", 0)
+	require.Eventually(t, func() bool { return expired.GetState() == connectivity.Shutdown }, 5*time.Second, time.Millisecond)
 }

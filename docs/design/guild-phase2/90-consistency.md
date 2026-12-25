@@ -250,7 +250,7 @@ S6 `ActivityDeps` 删 `Notifier`(用 `l.notify`),`OpIDs` 类型改 `data.OpIDMin
 > 兜底名字的规则只有一份:`GuildWindow` 的静态方法 `MemberDisplayName(ulong playerId, string name)` 与 `MemberDisplayName(GuildMember)`。
 > 出处:`mmorpg-client/Assets/Scripts/UI/Ugui/Guild/GuildWindow.cs` 的 `RenderMemberToolbar`(代码注释写了原因)、`GuildUiArt.cs` 的 `Text`。未编译,EditMode 未跑。
 
-**Y-09 robot 账号与清理(次要)**。账号登记:B2c 9211–9213、B5c 9214–9215、B6a-cli 9216–9219、B4b 资产冒烟 9501(契约 §6 补一行"95xx 归资产通道冒烟")。S3 §3.20 端到端清理的 `DEL account:*` 追加 9211–9219、9501;S3 §3.21 `member-names` 失败文案追加 9211–9219。S5 默认值已是 9214/9215(S6 的提醒已满足)。
+**Y-09 robot 账号与清理(次要)**。账号登记:B2c 9211–9213、B5c 9214–9215、B6a-cli 9216–9219、帮战段 9220–9221(2026-12-24 加)、B4b 资产冒烟 9501(契约 §6 补一行"95xx 归资产通道冒烟")。S3 §3.20 端到端清理的 `DEL account:*` 追加 9211–9219、9501;S3 §3.21 `member-names` 失败文案追加 9211–9219。S5 默认值已是 9214/9215(S6 的提醒已满足)。
 
 **Y-10 robot vendor 规则冲突(重要)**。S3/S2 要求 `go mod vendor`,S4/S5 禁止擅自 vendor。统一:改了 robot 会 import 的 proto 或 shared 包的批次(B2s、B3a-1、B3a-2、B5a、B6a-srv、B6b-srv1)执行 `go mod vendor`,随后 `git status --short robot/vendor` 只允许出现本批 proto/shared 生成路径,出现他人路径即停;B4b(robot 不 import scenenode/assetop)不 vendor,编译报 inconsistent vendoring 就停。
 

@@ -42,7 +42,7 @@ type AdminServer struct {
 	allowUnapproved bool
 }
 
-// NewAdminServer。sanction 是 GM 处置的依赖;ledgers 是读已落盘账本的适配器(对账与 VoidItem 强制模式共用);
+// NewAdminServer。sanction 是 GM 处置的依赖;ledgers 是读已落盘账本的适配器(ReconcilePlayer 与 VoidItem 强制模式共用);
 // blocks 是读已落盘物品获取封禁表的适配器(GetItemGainBlocks);allowUnapproved 是 PlayerInbox.AdminAllowUnapproved。
 func NewAdminServer(store AdminStore, sanction logic.GmSanctionDeps, ledgers inbox.LedgerReader, blocks inbox.ItemGainBlockReader,
 	budget time.Duration, allowUnapproved bool) *AdminServer {

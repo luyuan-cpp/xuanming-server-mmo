@@ -121,6 +121,18 @@ func (l *GuildLogic) StartTrialBackground(c TrialBackgroundConf) (stop func(), e
 	var warOwedCursor data.WarCreditOwedCursor
 	// 帮徽买断待退款行(fair-monetization-v2-asset-seams.md §1.4)的游标,仅本循环访问。
 	var emblemRefundCursor data.EmblemRefundOwedCursor
+	// 本副本会去算的积压读数先登记(activity_metrics.go):没装配、不会算的不登记,否则 GaugeReadingStale 一直响。
+	trialOwedRowsReading.Expect(owedRowsMaxAge)
+	if l.war != nil && l.war.Repo != nil {
+		warCreditOwedRowsReading.Expect(owedRowsMaxAge)
+	}
+	if l.economy != nil && l.economy.Repo != nil {
+		emblemRefundOwedRowsReading.Expect(owedRowsMaxAge)
+	}
+	if d.Results != nil {
+		// 连着两轮没扫成、第三轮也过了还没结果,就算读不到;五分钟留给一轮本身。
+		trialResultOverdueReading.Expect(3*c.SweepInterval + 5*time.Minute)
+	}
 	var wg sync.WaitGroup
 	wg.Add(2)
 	safego.Go(trialOwedLoopPoint, func() {
@@ -140,6 +152,8 @@ func (l *GuildLogic) StartTrialBackground(c TrialBackgroundConf) (stop func(), e
 				// 终态追杀令过了保留期按批删(r2-gw#7),同一节拍;只是清理,失败不 Hold。帮战与生死状的结算去重行同理。
 				l.purgeTerminalGuildWarBounties(ctx)
 				l.purgeSettledWarRows(ctx)
+				// 灵脉守满一小时出一份分红,也按这个节拍结。
+				l.accrueDueLeylineDividends(ctx)
 			}
 			// 帮战待入账行(r2-gw#5 / #6)与历练待入队物品同一节拍转换:收不了的人那一笔晚到,不跳过。
 			var warOwed warCreditOwedStats
@@ -379,6 +393,7 @@ func (o *owedRewardLoop) reportBacklog(ctx context.Context) {
 		return
 	}
 	guildTrialOwedRows.Set(float64(n))
+	trialOwedRowsReading.Refreshed()
 }
 
 // ── 巡检器(06 §6.33)─────────────────────────────────────────
@@ -489,6 +504,7 @@ func (l *GuildLogic) trialSweepRound(ctx context.Context, d *ActivityDeps, c Tri
 		}
 	}
 	guildTrialResultOverdue.Set(float64(stats.overdue))
+	trialResultOverdueReading.Refreshed()
 	if stats.recovered > 0 || stats.expired > 0 || stats.overdue > 0 {
 		logx.Infof("[GuildTrial] sweep round: candidates=%d recovered=%d expired=%d overdue=%d", len(rows), stats.recovered, stats.expired, stats.overdue)
 	}

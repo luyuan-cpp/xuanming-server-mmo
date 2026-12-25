@@ -65,6 +65,10 @@ spec:
           env:
             - name: GOLANG_PROTOBUF_REGISTRATION_CONFLICT
               value: warn
+            # 写进 etcd 的对外地址(shared/noderegistry AdvertisedHost):ListenOn 是 0.0.0.0,原样写进去别的 Pod 拨不通。
+            - name: POD_IP
+              valueFrom:
+                fieldRef: {fieldPath: status.podIP}
           args: ["-f", "/app/etc/player_locator.yaml"]
           ports:
             - containerPort: 50100

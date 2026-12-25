@@ -307,7 +307,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MissionObjectiveInfo final : public
 
   // accessors -------------------------------------------------------
   enum : int {
-    kDescriptionFieldNumber = 7,
     kObjectiveIndexFieldNumber = 1,
     kConditionIdFieldNumber = 2,
     kCategoryFieldNumber = 3,
@@ -315,21 +314,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MissionObjectiveInfo final : public
     kTargetFieldNumber = 5,
     kCompletedFieldNumber = 6,
   };
-  // string description = 7;
-  void clear_description() ;
-  [[nodiscard]] const ::std::string& description() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_description(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_description();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_description();
-  void set_allocated_description(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_description() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_description(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_description();
-
-  public:
   // uint32 objective_index = 1;
   void clear_objective_index() ;
   [[nodiscard]] ::uint32_t objective_index() const;
@@ -394,8 +378,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MissionObjectiveInfo final : public
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 7,
-                          0, 40,
+      ::google::protobuf::internal::TcParseTable<3, 6,
+                          0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -423,7 +407,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MissionObjectiveInfo final : public
         const MissionObjectiveInfo& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr description_;
     ::uint32_t objective_index_;
     ::uint32_t condition_id_;
     ::uint32_t category_;
@@ -937,8 +920,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerMissionInfo final : public ::
   // accessors -------------------------------------------------------
   enum : int {
     kObjectivesFieldNumber = 8,
-    kNameFieldNumber = 6,
-    kDescriptionFieldNumber = 7,
     kUnavailableReasonFieldNumber = 13,
     kMissionIdFieldNumber = 1,
     kScopeFieldNumber = 2,
@@ -970,36 +951,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerMissionInfo final : public ::
   private:
   const ::google::protobuf::RepeatedPtrField<::MissionObjectiveInfo>& _internal_objectives() const;
   ::google::protobuf::RepeatedPtrField<::MissionObjectiveInfo>* PROTOBUF_NONNULL _internal_mutable_objectives();
-
-  public:
-  // string name = 6;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
-  // string description = 7;
-  void clear_description() ;
-  [[nodiscard]] const ::std::string& description() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_description(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_description();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_description();
-  void set_allocated_description(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_description() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_description(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_description();
 
   public:
   // string unavailable_reason = 13;
@@ -1121,8 +1072,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerMissionInfo final : public ::
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 14,
-                          1, 67,
+      ::google::protobuf::internal::TcParseTable<4, 12,
+                          1, 52,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1151,8 +1102,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerMissionInfo final : public ::
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::RepeatedPtrField< ::MissionObjectiveInfo > objectives_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
-    ::google::protobuf::internal::ArenaStringPtr description_;
     ::google::protobuf::internal::ArenaStringPtr unavailable_reason_;
     ::uint32_t mission_id_;
     ::uint32_t scope_;
@@ -1511,7 +1460,7 @@ class SceneMissionClientPlayer_Stub final : public SceneMissionClientPlayer {
 inline void MissionObjectiveInfo::clear_objective_index() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.objective_index_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline ::uint32_t MissionObjectiveInfo::objective_index() const {
   // @@protoc_insertion_point(field_get:MissionObjectiveInfo.objective_index)
@@ -1519,7 +1468,7 @@ inline ::uint32_t MissionObjectiveInfo::objective_index() const {
 }
 inline void MissionObjectiveInfo::set_objective_index(::uint32_t value) {
   _internal_set_objective_index(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   // @@protoc_insertion_point(field_set:MissionObjectiveInfo.objective_index)
 }
 inline ::uint32_t MissionObjectiveInfo::_internal_objective_index() const {
@@ -1535,7 +1484,7 @@ inline void MissionObjectiveInfo::_internal_set_objective_index(::uint32_t value
 inline void MissionObjectiveInfo::clear_condition_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.condition_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t MissionObjectiveInfo::condition_id() const {
   // @@protoc_insertion_point(field_get:MissionObjectiveInfo.condition_id)
@@ -1543,7 +1492,7 @@ inline ::uint32_t MissionObjectiveInfo::condition_id() const {
 }
 inline void MissionObjectiveInfo::set_condition_id(::uint32_t value) {
   _internal_set_condition_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:MissionObjectiveInfo.condition_id)
 }
 inline ::uint32_t MissionObjectiveInfo::_internal_condition_id() const {
@@ -1559,7 +1508,7 @@ inline void MissionObjectiveInfo::_internal_set_condition_id(::uint32_t value) {
 inline void MissionObjectiveInfo::clear_category() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.category_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t MissionObjectiveInfo::category() const {
   // @@protoc_insertion_point(field_get:MissionObjectiveInfo.category)
@@ -1567,7 +1516,7 @@ inline ::uint32_t MissionObjectiveInfo::category() const {
 }
 inline void MissionObjectiveInfo::set_category(::uint32_t value) {
   _internal_set_category(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:MissionObjectiveInfo.category)
 }
 inline ::uint32_t MissionObjectiveInfo::_internal_category() const {
@@ -1583,7 +1532,7 @@ inline void MissionObjectiveInfo::_internal_set_category(::uint32_t value) {
 inline void MissionObjectiveInfo::clear_progress() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.progress_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t MissionObjectiveInfo::progress() const {
   // @@protoc_insertion_point(field_get:MissionObjectiveInfo.progress)
@@ -1591,7 +1540,7 @@ inline ::uint32_t MissionObjectiveInfo::progress() const {
 }
 inline void MissionObjectiveInfo::set_progress(::uint32_t value) {
   _internal_set_progress(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:MissionObjectiveInfo.progress)
 }
 inline ::uint32_t MissionObjectiveInfo::_internal_progress() const {
@@ -1607,7 +1556,7 @@ inline void MissionObjectiveInfo::_internal_set_progress(::uint32_t value) {
 inline void MissionObjectiveInfo::clear_target() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.target_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t MissionObjectiveInfo::target() const {
   // @@protoc_insertion_point(field_get:MissionObjectiveInfo.target)
@@ -1615,7 +1564,7 @@ inline ::uint32_t MissionObjectiveInfo::target() const {
 }
 inline void MissionObjectiveInfo::set_target(::uint32_t value) {
   _internal_set_target(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:MissionObjectiveInfo.target)
 }
 inline ::uint32_t MissionObjectiveInfo::_internal_target() const {
@@ -1631,7 +1580,7 @@ inline void MissionObjectiveInfo::_internal_set_target(::uint32_t value) {
 inline void MissionObjectiveInfo::clear_completed() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.completed_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline bool MissionObjectiveInfo::completed() const {
   // @@protoc_insertion_point(field_get:MissionObjectiveInfo.completed)
@@ -1639,7 +1588,7 @@ inline bool MissionObjectiveInfo::completed() const {
 }
 inline void MissionObjectiveInfo::set_completed(bool value) {
   _internal_set_completed(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:MissionObjectiveInfo.completed)
 }
 inline bool MissionObjectiveInfo::_internal_completed() const {
@@ -1651,70 +1600,6 @@ inline void MissionObjectiveInfo::_internal_set_completed(bool value) {
   _impl_.completed_ = value;
 }
 
-// string description = 7;
-inline void MissionObjectiveInfo::clear_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& MissionObjectiveInfo::description() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:MissionObjectiveInfo.description)
-  return _internal_description();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void MissionObjectiveInfo::set_description(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.description_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:MissionObjectiveInfo.description)
-}
-inline ::std::string* PROTOBUF_NONNULL MissionObjectiveInfo::mutable_description()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_description();
-  // @@protoc_insertion_point(field_mutable:MissionObjectiveInfo.description)
-  return _s;
-}
-inline const ::std::string& MissionObjectiveInfo::_internal_description() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.description_.Get();
-}
-inline void MissionObjectiveInfo::_internal_set_description(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL MissionObjectiveInfo::_internal_mutable_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.description_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE MissionObjectiveInfo::release_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:MissionObjectiveInfo.description)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.description_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  return released;
-}
-inline void MissionObjectiveInfo::set_allocated_description(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.description_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.description_.IsDefault()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:MissionObjectiveInfo.description)
-}
-
 // -------------------------------------------------------------------
 
 // PlayerMissionInfo
@@ -1723,7 +1608,7 @@ inline void MissionObjectiveInfo::set_allocated_description(::std::string* PROTO
 inline void PlayerMissionInfo::clear_mission_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.mission_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t PlayerMissionInfo::mission_id() const {
   // @@protoc_insertion_point(field_get:PlayerMissionInfo.mission_id)
@@ -1731,7 +1616,7 @@ inline ::uint32_t PlayerMissionInfo::mission_id() const {
 }
 inline void PlayerMissionInfo::set_mission_id(::uint32_t value) {
   _internal_set_mission_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:PlayerMissionInfo.mission_id)
 }
 inline ::uint32_t PlayerMissionInfo::_internal_mission_id() const {
@@ -1747,7 +1632,7 @@ inline void PlayerMissionInfo::_internal_set_mission_id(::uint32_t value) {
 inline void PlayerMissionInfo::clear_scope() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.scope_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t PlayerMissionInfo::scope() const {
   // @@protoc_insertion_point(field_get:PlayerMissionInfo.scope)
@@ -1755,7 +1640,7 @@ inline ::uint32_t PlayerMissionInfo::scope() const {
 }
 inline void PlayerMissionInfo::set_scope(::uint32_t value) {
   _internal_set_scope(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:PlayerMissionInfo.scope)
 }
 inline ::uint32_t PlayerMissionInfo::_internal_scope() const {
@@ -1771,7 +1656,7 @@ inline void PlayerMissionInfo::_internal_set_scope(::uint32_t value) {
 inline void PlayerMissionInfo::clear_mission_type() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.mission_type_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t PlayerMissionInfo::mission_type() const {
   // @@protoc_insertion_point(field_get:PlayerMissionInfo.mission_type)
@@ -1779,7 +1664,7 @@ inline ::uint32_t PlayerMissionInfo::mission_type() const {
 }
 inline void PlayerMissionInfo::set_mission_type(::uint32_t value) {
   _internal_set_mission_type(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:PlayerMissionInfo.mission_type)
 }
 inline ::uint32_t PlayerMissionInfo::_internal_mission_type() const {
@@ -1795,7 +1680,7 @@ inline void PlayerMissionInfo::_internal_set_mission_type(::uint32_t value) {
 inline void PlayerMissionInfo::clear_mission_sub_type() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.mission_sub_type_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t PlayerMissionInfo::mission_sub_type() const {
   // @@protoc_insertion_point(field_get:PlayerMissionInfo.mission_sub_type)
@@ -1803,7 +1688,7 @@ inline ::uint32_t PlayerMissionInfo::mission_sub_type() const {
 }
 inline void PlayerMissionInfo::set_mission_sub_type(::uint32_t value) {
   _internal_set_mission_sub_type(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:PlayerMissionInfo.mission_sub_type)
 }
 inline ::uint32_t PlayerMissionInfo::_internal_mission_sub_type() const {
@@ -1819,7 +1704,7 @@ inline void PlayerMissionInfo::_internal_set_mission_sub_type(::uint32_t value) 
 inline void PlayerMissionInfo::clear_status() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.status_ = 0;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::PlayerMissionStatus PlayerMissionInfo::status() const {
   // @@protoc_insertion_point(field_get:PlayerMissionInfo.status)
@@ -1827,7 +1712,7 @@ inline ::PlayerMissionStatus PlayerMissionInfo::status() const {
 }
 inline void PlayerMissionInfo::set_status(::PlayerMissionStatus value) {
   _internal_set_status(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:PlayerMissionInfo.status)
 }
 inline ::PlayerMissionStatus PlayerMissionInfo::_internal_status() const {
@@ -1837,134 +1722,6 @@ inline ::PlayerMissionStatus PlayerMissionInfo::_internal_status() const {
 inline void PlayerMissionInfo::_internal_set_status(::PlayerMissionStatus value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.status_ = value;
-}
-
-// string name = 6;
-inline void PlayerMissionInfo::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& PlayerMissionInfo::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:PlayerMissionInfo.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void PlayerMissionInfo::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:PlayerMissionInfo.name)
-}
-inline ::std::string* PROTOBUF_NONNULL PlayerMissionInfo::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:PlayerMissionInfo.name)
-  return _s;
-}
-inline const ::std::string& PlayerMissionInfo::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void PlayerMissionInfo::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL PlayerMissionInfo::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE PlayerMissionInfo::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:PlayerMissionInfo.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void PlayerMissionInfo::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:PlayerMissionInfo.name)
-}
-
-// string description = 7;
-inline void PlayerMissionInfo::clear_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-}
-inline const ::std::string& PlayerMissionInfo::description() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:PlayerMissionInfo.description)
-  return _internal_description();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void PlayerMissionInfo::set_description(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  _impl_.description_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:PlayerMissionInfo.description)
-}
-inline ::std::string* PROTOBUF_NONNULL PlayerMissionInfo::mutable_description()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  ::std::string* _s = _internal_mutable_description();
-  // @@protoc_insertion_point(field_mutable:PlayerMissionInfo.description)
-  return _s;
-}
-inline const ::std::string& PlayerMissionInfo::_internal_description() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.description_.Get();
-}
-inline void PlayerMissionInfo::_internal_set_description(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL PlayerMissionInfo::_internal_mutable_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.description_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE PlayerMissionInfo::release_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:PlayerMissionInfo.description)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-  auto* released = _impl_.description_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  return released;
-}
-inline void PlayerMissionInfo::set_allocated_description(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-  }
-  _impl_.description_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.description_.IsDefault()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:PlayerMissionInfo.description)
 }
 
 // repeated .MissionObjectiveInfo objectives = 8;
@@ -2026,7 +1783,7 @@ PlayerMissionInfo::_internal_mutable_objectives() {
 inline void PlayerMissionInfo::clear_reward_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.reward_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t PlayerMissionInfo::reward_id() const {
   // @@protoc_insertion_point(field_get:PlayerMissionInfo.reward_id)
@@ -2034,7 +1791,7 @@ inline ::uint32_t PlayerMissionInfo::reward_id() const {
 }
 inline void PlayerMissionInfo::set_reward_id(::uint32_t value) {
   _internal_set_reward_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:PlayerMissionInfo.reward_id)
 }
 inline ::uint32_t PlayerMissionInfo::_internal_reward_id() const {
@@ -2050,7 +1807,7 @@ inline void PlayerMissionInfo::_internal_set_reward_id(::uint32_t value) {
 inline void PlayerMissionInfo::clear_auto_reward() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.auto_reward_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline bool PlayerMissionInfo::auto_reward() const {
   // @@protoc_insertion_point(field_get:PlayerMissionInfo.auto_reward)
@@ -2058,7 +1815,7 @@ inline bool PlayerMissionInfo::auto_reward() const {
 }
 inline void PlayerMissionInfo::set_auto_reward(bool value) {
   _internal_set_auto_reward(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:PlayerMissionInfo.auto_reward)
 }
 inline bool PlayerMissionInfo::_internal_auto_reward() const {
@@ -2074,7 +1831,7 @@ inline void PlayerMissionInfo::_internal_set_auto_reward(bool value) {
 inline void PlayerMissionInfo::clear_can_accept() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.can_accept_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline bool PlayerMissionInfo::can_accept() const {
   // @@protoc_insertion_point(field_get:PlayerMissionInfo.can_accept)
@@ -2082,7 +1839,7 @@ inline bool PlayerMissionInfo::can_accept() const {
 }
 inline void PlayerMissionInfo::set_can_accept(bool value) {
   _internal_set_can_accept(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:PlayerMissionInfo.can_accept)
 }
 inline bool PlayerMissionInfo::_internal_can_accept() const {
@@ -2098,7 +1855,7 @@ inline void PlayerMissionInfo::_internal_set_can_accept(bool value) {
 inline void PlayerMissionInfo::clear_can_claim() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.can_claim_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline bool PlayerMissionInfo::can_claim() const {
   // @@protoc_insertion_point(field_get:PlayerMissionInfo.can_claim)
@@ -2106,7 +1863,7 @@ inline bool PlayerMissionInfo::can_claim() const {
 }
 inline void PlayerMissionInfo::set_can_claim(bool value) {
   _internal_set_can_claim(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:PlayerMissionInfo.can_claim)
 }
 inline bool PlayerMissionInfo::_internal_can_claim() const {
@@ -2122,7 +1879,7 @@ inline void PlayerMissionInfo::_internal_set_can_claim(bool value) {
 inline void PlayerMissionInfo::clear_unavailable_reason() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.unavailable_reason_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline const ::std::string& PlayerMissionInfo::unavailable_reason() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -2132,13 +1889,13 @@ inline const ::std::string& PlayerMissionInfo::unavailable_reason() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void PlayerMissionInfo::set_unavailable_reason(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   _impl_.unavailable_reason_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:PlayerMissionInfo.unavailable_reason)
 }
 inline ::std::string* PROTOBUF_NONNULL PlayerMissionInfo::mutable_unavailable_reason()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   ::std::string* _s = _internal_mutable_unavailable_reason();
   // @@protoc_insertion_point(field_mutable:PlayerMissionInfo.unavailable_reason)
   return _s;
@@ -2158,10 +1915,10 @@ inline ::std::string* PROTOBUF_NONNULL PlayerMissionInfo::_internal_mutable_unav
 inline ::std::string* PROTOBUF_NULLABLE PlayerMissionInfo::release_unavailable_reason() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:PlayerMissionInfo.unavailable_reason)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   auto* released = _impl_.unavailable_reason_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.unavailable_reason_.Set("", GetArena());
@@ -2171,9 +1928,9 @@ inline ::std::string* PROTOBUF_NULLABLE PlayerMissionInfo::release_unavailable_r
 inline void PlayerMissionInfo::set_allocated_unavailable_reason(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   }
   _impl_.unavailable_reason_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.unavailable_reason_.IsDefault()) {
@@ -2186,7 +1943,7 @@ inline void PlayerMissionInfo::set_allocated_unavailable_reason(::std::string* P
 inline void PlayerMissionInfo::clear_configured() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.configured_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline bool PlayerMissionInfo::configured() const {
   // @@protoc_insertion_point(field_get:PlayerMissionInfo.configured)
@@ -2194,7 +1951,7 @@ inline bool PlayerMissionInfo::configured() const {
 }
 inline void PlayerMissionInfo::set_configured(bool value) {
   _internal_set_configured(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:PlayerMissionInfo.configured)
 }
 inline bool PlayerMissionInfo::_internal_configured() const {

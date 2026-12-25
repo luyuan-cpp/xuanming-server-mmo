@@ -99,10 +99,12 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [battle-jianghu-grudge-duel-bounty-v1.md](planning/battle-jianghu-grudge-duel-bounty-v1.md) — 《五行奇谈》江湖恩怨、擂台生死状与灵潮劫火悬赏设计（V1）
 - [battle-jianghu-grudge-duel-phase1-implementation-plan.md](planning/battle-jianghu-grudge-duel-phase1-implementation-plan.md) — 江湖恩怨与天墉生死状 · 一期（M1–M3）实施计划
 - [battle-prep-skill-ban-v1.md](planning/battle-prep-skill-ban-v1.md) — 《五行奇谈》战前技能禁选（每方 3 Ban · 方案 A）玩法与全端工程设计（V1）
+- [battle-round-flow-and-auto-command-v1.md](planning/battle-round-flow-and-auto-command-v1.md) — 《五行奇谈》战斗回合三阶段与自动指令设计（V1）
 - [battle-season-one-simple-design.md](planning/battle-season-one-simple-design.md) — 破阵之季 · 首季玩法与 Gemini 逻辑交接
 - [battle-skill-and-pet-cultivation-expansion.md](planning/battle-skill-and-pet-cultivation-expansion.md) — 战斗战法深度与宝宝养成全量扩展设计（扩展包 A+B+C+D）
 - [battle-skill-clone-mode-v1.md](planning/battle-skill-clone-mode-v1.md) — 《五行奇谈》「万法同源 · 技能克隆」公平竞技玩法与全端工程设计（V1）
 - [battle-spectate-chat-v1.md](planning/battle-spectate-chat-v1.md) — 《五行奇谈》局外人观战交流模式与个人禁交开关设计（V1）
+- [battle-underdog-counterplay-and-solutions-v1.md](planning/battle-underdog-counterplay-and-solutions-v1.md) — 《五行奇谈》回合制「以弱胜强」四大策略爽点与候选玩法策划方案（V1）
 - [boss-trial-planning-ui.md](planning/boss-trial-planning-ui.md) — 首领试炼：深度策略玩法 V2、UI 美术规格与双机交接
 - [boss-trial-weekly-wuxing-affix-v1.md](planning/boss-trial-weekly-wuxing-affix-v1.md) — 首领试炼「周常五行词缀」V1 设计文档
 - [turn-battle-presentation.md](planning/turn-battle-presentation.md) — 回合制战斗表现规格(问道 / 梦幻西游式演出)v1
@@ -147,6 +149,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [economy-95to5-time-value-v1.md](planning/economy-95to5-time-value-v1.md) — 《五行奇谈》「官方 95% : 玩家互通 5%」与「时间保值」战略升级策划与工程方案（V1）
 - [growing-passive-skills-v2.md](planning/growing-passive-skills-v2.md) — 率土式叠加成长战法 V2 扩展设计（《兵法叠势卷》6 项永久成长被动）
 - [guiyuan-city-npcs-and-character-play-v1.md](planning/guiyuan-city-npcs-and-character-play-v1.md) — 《五行奇谈》归元城全仓去问道化、8 位原创场景 NPC 与人物系统联动玩法设计（V1）
+- [mission-and-reward-content-v1.md](planning/mission-and-reward-content-v1.md) — 任务与奖励内容 V1
 - [rewarded-ad-compliance-and-economy-v1.md](planning/rewarded-ad-compliance-and-economy-v1.md) — 《五行奇谈》零拒审激励视频广告与绑定银两（双银两）合规创收策划方案（V1）
 - [tactical-puzzle-workshop-v1.md](planning/tactical-puzzle-workshop-v1.md) — 《五行奇谈》万象残局坊（UGC 玩家自创回合残局工坊）V1 策划与技术设计方案
 - [trial-journal-v3-wild-bosses-vows-replay-share.md](planning/trial-journal-v3-wild-bosses-vows-replay-share.md) — 《五行奇谈》五行试炼志 V3 扩展设计：卷四·三境明雷、试炼誓约与好友约战录像
@@ -428,6 +431,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 
 #### 基础设施与中间件
 
+- [alert-reading-freshness.md](design/alert-reading-freshness.md) — 告警读的数停更了，怎么发现
 - [connection-fanout-subsetting-20261106.md](design/connection-fanout-subsetting-20261106.md) — 连接与发现扇出:路由服确定性子集、每类节点只发现自己用到的(2026-11-06)
 - [distributed-tracing.md](design/distributed-tracing.md) — 分布式日志关联与链路追踪（todo.md #152）
 - [error-reporting.md](design/error-reporting.md) — Error Aggregation & Reporting — Design (todo.md #250)
@@ -501,6 +505,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [fair-monetization-v2-asset-seams.md](design/fair-monetization-v2-asset-seams.md) — 公平商业化 V2 的三处扣真实灵石接缝：帮徽买断、好友赠礼、Steam DLC
 - [go-error-text-english.md](design/go-error-text-english.md) — Go 错误值文案英文化：口径、改法与核查流程
 - [go-format-gate.md](design/go-format-gate.md) — Go 排版门禁（gofmt）
+- [growth-underdog-deeplink-and-coldstart-v1.md](design/growth-underdog-deeplink-and-coldstart-v1.md) — 拉新与防流失三大产品小闭环技术设计（V1）：以弱胜强 A+C · 小游戏分享直达 · 冷启动防鬼服
 - [guideng-market-scene9-and-map19003-nav-20261128.md](design/guideng-market-scene9-and-map19003-nav-20261128.md) — 桂灯集（`guideng-market` / 场景 9）、地图 19003（`map19003` / 场景 19003）与碧渊水宫 `v2` 四仓导航接入设计方案
 - [hd4x-batch-and-legacy-cleanup-20261203.md](design/hd4x-batch-and-legacy-cleanup-20261203.md) — 高清双节地图批次收口（28/16/8100/30/1007/15000/23/23007/4000）与四仓旧小尺寸像素地图清理设计
 - [hd4x-remaining8-and-new-scenes-20261204.md](design/hd4x-remaining8-and-new-scenes-20261204.md) — 剩余 8 张高清地图收口、新场景 `31`/`7000` 登记与全仓旧版清理设计（`v146`，共 55 张在线大世界地图）

@@ -32,8 +32,11 @@ const (
 	guildWarFeudTable           = "guild_war_feud"
 )
 
-// bountyPayoutCounterRefID:每日领赏计数行(WAR_BOUNTY_PAYOUT)只有一行,ref_id 固定为 1。
-const bountyPayoutCounterRefID uint32 = 1
+// 帮战的两种日计数各只有一行,ref_id 固定为 1:每日领赏(WAR_BOUNTY_PAYOUT,按玩家)、公费追杀令(WAR_PUBLIC_BOUNTY,按发单帮)。
+const (
+	bountyPayoutCounterRefID uint32 = 1
+	publicBountyCounterRefID uint32 = 1
+)
 
 var (
 	ErrWarPeaceCooldown     = errors.New("war: peace cooldown active")
@@ -44,6 +47,7 @@ var (
 	ErrWarDividendEmpty     = errors.New("war: no claimable dividend shares")
 	ErrWarBountyActive      = errors.New("war: target already has active bounty or immunity")
 	ErrWarBountyLimit       = errors.New("war: bounty daily limit reached")
+	ErrWarBountySameAccount = errors.New("war: bounty target belongs to the issuer's own account")
 	ErrWarTrackCooldown     = errors.New("war: track cooldown active")
 	ErrWarBattleAlreadyDone = errors.New("war: battle already settled")
 	ErrWarFeudCooldown      = errors.New("war: feud issue cooldown active")
@@ -73,35 +77,70 @@ func NewWarRepo(guilds *GuildRepo) (*WarRepo, error) {
 	return &WarRepo{guilds: guilds, db: guilds.db, seq: seq}, nil
 }
 
-// EnsureZoneLeylines 确保指定 zone 的 3 座灵脉行存在（幂等 INSERT IGNORE）。
-func (r *WarRepo) EnsureZoneLeylines(ctx context.Context, zoneID uint32, nowMs uint64) error {
-	if zoneID == 0 {
-		return nil
+// EnsureZoneLeylines 读出本区全部灵脉;缺行的先补建(幂等 INSERT IGNORE)再读一遍。
+// 灵脉行一个区只在头一回用到时建一次,之后都只是一次按主键前缀的读:总览是高频读,不能每次都去写结算要锁的那几行。
+func (r *WarRepo) EnsureZoneLeylines(ctx context.Context, zoneID uint32, nowMs uint64) ([]*pb.GuildWarLeylineRecord, error) {
+	leylines, err := r.ListLeylines(ctx, zoneID)
+	if err != nil || zoneID == 0 {
+		return leylines, err
 	}
+	built := false
 	for _, meta := range war.AllLeylines {
+		if slices.ContainsFunc(leylines, func(rec *pb.GuildWarLeylineRecord) bool { return rec.GetLeylineId() == meta.ID }) {
+			continue
+		}
+		built = true
 		if _, err := r.db.ExecContext(ctx,
-			"INSERT IGNORE INTO `"+guildWarLeylineTable+"` (`zone_id`,`leyline_id`,`owner_guild_id`,`banner_hp`,`shield_until_ms`,`captured_at_ms`,`last_dividend_at_ms`,`dividend_week_key`,`weekly_dividend_count`,`last_siege_alert_ms`,`updated_ms`) VALUES (?,?,0,?,0,0,?,0,0,0,?)",
+			"INSERT IGNORE INTO `"+guildWarLeylineTable+"` (`zone_id`,`leyline_id`,`owner_guild_id`,`banner_hp`,`shield_until_ms`,`captured_at_ms`,`last_dividend_at_ms`,`last_siege_alert_ms`,`updated_ms`) VALUES (?,?,0,?,0,0,?,0,?)",
 			zoneID, meta.ID, war.DefaultLeylineCaptureInitHP, nowMs, nowMs); err != nil {
-			return fmt.Errorf("ensure leyline zone=%d id=%d: %w", zoneID, meta.ID, err)
+			return nil, fmt.Errorf("ensure leyline zone=%d id=%d: %w", zoneID, meta.ID, err)
 		}
 	}
-	return nil
+	if !built {
+		return leylines, nil
+	}
+	return r.ListLeylines(ctx, zoneID)
 }
 
 func (r *WarRepo) ListLeylines(ctx context.Context, zoneID uint32) ([]*pb.GuildWarLeylineRecord, error) {
 	rows, err := r.db.QueryContext(ctx,
-		"SELECT `zone_id`,`leyline_id`,`owner_guild_id`,`banner_hp`,`shield_until_ms`,`captured_at_ms`,`last_dividend_at_ms`,`dividend_week_key`,`weekly_dividend_count`,`last_siege_alert_ms`,`updated_ms` FROM `"+guildWarLeylineTable+"` WHERE `zone_id` = ? ORDER BY `leyline_id` ASC",
-		zoneID)
+		"SELECT "+guildWarLeylineColumns+" FROM `"+guildWarLeylineTable+"` WHERE `zone_id` = ? ORDER BY `leyline_id` ASC", zoneID)
 	if err != nil {
 		return nil, err
 	}
+	return scanLeylines(rows)
+}
+
+// ListDueDividendLeylines 普通读有主、且分红时钟停在 lastDividendAtMost 或更早的灵脉,最久没结的在前,至多 limit 座。
+// 只给分红入账当候选,该结几份由 AccrueLeylineDividend 锁住那一行再算。全表一个区三行,按主人那条索引读有主的就够,不为时钟另建索引。
+func (r *WarRepo) ListDueDividendLeylines(ctx context.Context, lastDividendAtMost uint64, limit int) ([]*pb.GuildWarLeylineRecord, error) {
+	rows, err := r.db.QueryContext(ctx,
+		"SELECT "+guildWarLeylineColumns+" FROM `"+guildWarLeylineTable+"` WHERE `owner_guild_id` > 0 AND `last_dividend_at_ms` <= ? ORDER BY `last_dividend_at_ms` ASC LIMIT ?",
+		lastDividendAtMost, limit)
+	if err != nil {
+		return nil, err
+	}
+	return scanLeylines(rows)
+}
+
+// guildWarLeylineColumns 是灵脉行的全部列,次序与 scanLeyline 一致。
+const guildWarLeylineColumns = "`zone_id`,`leyline_id`,`owner_guild_id`,`banner_hp`,`shield_until_ms`,`captured_at_ms`,`last_dividend_at_ms`,`last_siege_alert_ms`,`updated_ms`"
+
+func scanLeyline(scan func(dest ...any) error) (*pb.GuildWarLeylineRecord, error) {
+	rec := &pb.GuildWarLeylineRecord{}
+	if err := scan(&rec.ZoneId, &rec.LeylineId, &rec.OwnerGuildId, &rec.BannerHp, &rec.ShieldUntilMs,
+		&rec.CapturedAtMs, &rec.LastDividendAtMs, &rec.LastSiegeAlertMs, &rec.UpdatedMs); err != nil {
+		return nil, err
+	}
+	return rec, nil
+}
+
+func scanLeylines(rows *sql.Rows) ([]*pb.GuildWarLeylineRecord, error) {
 	defer rows.Close()
 	var out []*pb.GuildWarLeylineRecord
 	for rows.Next() {
-		rec := &pb.GuildWarLeylineRecord{}
-		if err := rows.Scan(&rec.ZoneId, &rec.LeylineId, &rec.OwnerGuildId, &rec.BannerHp, &rec.ShieldUntilMs,
-			&rec.CapturedAtMs, &rec.LastDividendAtMs, &rec.DividendWeekKey, &rec.WeeklyDividendCount,
-			&rec.LastSiegeAlertMs, &rec.UpdatedMs); err != nil {
+		rec, err := scanLeyline(rows.Scan)
+		if err != nil {
 			return nil, err
 		}
 		out = append(out, rec)
@@ -136,6 +175,30 @@ func (r *WarRepo) ListGarrisonSnapshots(ctx context.Context, guildID uint64) ([]
 	return out, rows.Err()
 }
 
+// siegeAlertIntervalMs:同一座灵脉的踢馆警报最短隔多久推一次(guild-play-v2.md §2.1:60 秒)。
+const siegeAlertIntervalMs = 60_000
+
+// ClaimSiegeAlert 抢这座灵脉这一分钟的踢馆警报:guildID 正占着它、而且 60 秒内还没报过才抢得到,抢到的那次负责推送。
+// 条件写在 UPDATE 里,同一刻开打的几局只有一局抢到。bannerHP 是大旗此刻的旗势。
+func (r *WarRepo) ClaimSiegeAlert(ctx context.Context, zoneID, leylineID uint32, guildID, nowMs uint64) (bannerHP uint32, claimed bool, err error) {
+	const due = " WHERE `zone_id` = ? AND `leyline_id` = ? AND `owner_guild_id` = ? AND `last_siege_alert_ms` <= ?"
+	args := []any{zoneID, leylineID, guildID, nowMs - siegeAlertIntervalMs}
+	// 多数时候这一分钟已经报过:先普通读,不去和结算抢这一行的锁。
+	err = r.db.QueryRowContext(ctx, "SELECT `banner_hp` FROM `"+guildWarLeylineTable+"`"+due, args...).Scan(&bannerHP)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, false, nil
+	}
+	if err != nil {
+		return 0, false, err
+	}
+	res, err := r.db.ExecContext(ctx, "UPDATE `"+guildWarLeylineTable+"` SET `last_siege_alert_ms` = ?"+due, append([]any{nowMs}, args...)...)
+	if err != nil {
+		return 0, false, err
+	}
+	changed, err := res.RowsAffected()
+	return bannerHP, changed == 1, err
+}
+
 func (r *WarRepo) GetWeeklyProgress(ctx context.Context, guildID uint64, weekKey uint32) (*pb.GuildWarWeeklyProgressRecord, error) {
 	rec := &pb.GuildWarWeeklyProgressRecord{GuildId: guildID, WeekKey: weekKey}
 	err := r.db.QueryRowContext(ctx,
@@ -148,36 +211,53 @@ func (r *WarRepo) GetWeeklyProgress(ctx context.Context, guildID uint64, weekKey
 	return rec, err
 }
 
+// GetPlayerWarState 普通读某人的帮战状态,没有行按全 0 返回。
 func (r *WarRepo) GetPlayerWarState(ctx context.Context, playerID uint64, zoneID uint32, weekKey uint32) (*pb.GuildWarPlayerStateRecord, error) {
-	rec := &pb.GuildWarPlayerStateRecord{PlayerId: playerID, ZoneId: zoneID, WeeklyWeekKey: weekKey}
-	err := r.db.QueryRowContext(ctx,
-		"SELECT `zone_id`,`peace_mode`,`peace_ready_at_ms`,`open_challenge`,`protect_until_ms`,`streak_count`,`streak_distinct_count`,`streak_last_opponent_id`,`weekly_week_key`,`weekly_merit`,`milestone_claimed_mask`,`dividend_claimed_count`,`bounty_protect_until_ms`,`last_garrison_refresh_ms`,`last_track_ms`,`updated_ms` FROM `"+guildWarPlayerStateTable+"` WHERE `player_id` = ?",
-		playerID).Scan(&rec.ZoneId, &rec.PeaceMode, &rec.PeaceReadyAtMs, &rec.OpenChallenge, &rec.ProtectUntilMs,
-		&rec.StreakCount, &rec.StreakDistinctCount, &rec.StreakLastOpponentId, &rec.WeeklyWeekKey, &rec.WeeklyMerit,
-		&rec.MilestoneClaimedMask, &rec.DividendClaimedCount, &rec.BountyProtectUntilMs, &rec.LastGarrisonRefreshMs,
-		&rec.LastTrackMs, &rec.UpdatedMs)
-	if errors.Is(err, sql.ErrNoRows) {
-		return rec, nil
+	return readPlayerWarState(ctx, r.db, playerID, zoneID, weekKey)
+}
+
+// PlayerWarStances 按主键一次读一批玩家的和平免战、挂牌迎战、保护期、连胜与最后写入时刻,不带按周清零的那几列(周战功、宝箱、分红)。
+// 没有行的玩家不在结果里:他没开过免战和挂牌、也没有保护期和连胜,对 nil 记录取值正好就是这个默认姿态。
+func (r *WarRepo) PlayerWarStances(ctx context.Context, playerIDs []uint64) (map[uint64]*pb.GuildWarPlayerStateRecord, error) {
+	stances := make(map[uint64]*pb.GuildWarPlayerStateRecord, len(playerIDs))
+	if len(playerIDs) == 0 {
+		return stances, nil
 	}
+	rows, err := r.db.QueryContext(ctx,
+		"SELECT `player_id`,`peace_mode`,`open_challenge`,`protect_until_ms`,`streak_count`,`streak_distinct_count`,`streak_last_opponent_id`,`updated_ms` FROM `"+guildWarPlayerStateTable+"` WHERE `player_id` IN ("+placeholders(len(playerIDs))+")",
+		uint64Args(playerIDs)...)
 	if err != nil {
 		return nil, err
 	}
-	if rec.WeeklyWeekKey != weekKey {
-		rec.WeeklyWeekKey = weekKey
-		rec.WeeklyMerit = 0
-		rec.MilestoneClaimedMask = 0
-		rec.DividendClaimedCount = 0
+	defer rows.Close()
+	for rows.Next() {
+		rec := &pb.GuildWarPlayerStateRecord{}
+		if err := rows.Scan(&rec.PlayerId, &rec.PeaceMode, &rec.OpenChallenge, &rec.ProtectUntilMs,
+			&rec.StreakCount, &rec.StreakDistinctCount, &rec.StreakLastOpponentId, &rec.UpdatedMs); err != nil {
+			return nil, err
+		}
+		stances[rec.PlayerId] = rec
 	}
-	return rec, nil
+	return stances, rows.Err()
+}
+
+// zoneFilter 是按区查询的条件与参数。行上存的是写入时的区号,合服不改写它,所以要连并进来的原始区一起查(GuildRepo.ZoneMembers)。
+func (r *WarRepo) zoneFilter(zoneID uint32) (condition string, args []any) {
+	zones := r.guilds.ZoneMembers(zoneID)
+	for _, zone := range zones {
+		args = append(args, zone)
+	}
+	return "`zone_id` IN (" + placeholders(len(zones)) + ")", args
 }
 
 func (r *WarRepo) ListOpenChallengePlayers(ctx context.Context, zoneID uint32, limit int) ([]*pb.GuildWarPlayerStateRecord, error) {
 	if limit <= 0 || limit > 64 {
 		limit = 30
 	}
+	inZone, args := r.zoneFilter(zoneID)
 	rows, err := r.db.QueryContext(ctx,
-		"SELECT `player_id`,`zone_id`,`peace_mode`,`peace_ready_at_ms`,`open_challenge`,`protect_until_ms`,`streak_count`,`streak_distinct_count`,`weekly_merit` FROM `"+guildWarPlayerStateTable+"` WHERE `zone_id` = ? AND `open_challenge` = 1 AND `peace_mode` = 0 ORDER BY `updated_ms` DESC LIMIT ?",
-		zoneID, limit)
+		"SELECT `player_id`,`zone_id`,`peace_mode`,`peace_ready_at_ms`,`open_challenge`,`protect_until_ms`,`streak_count`,`streak_distinct_count`,`weekly_merit` FROM `"+guildWarPlayerStateTable+"` WHERE "+inZone+" AND `open_challenge` = 1 AND `peace_mode` = 0 ORDER BY `updated_ms` DESC LIMIT ?",
+		append(args, limit)...)
 	if err != nil {
 		return nil, err
 	}
@@ -198,9 +278,10 @@ func (r *WarRepo) ListStreakLeaders(ctx context.Context, zoneID uint32, limit in
 	if limit <= 0 || limit > 20 {
 		limit = 8
 	}
+	inZone, args := r.zoneFilter(zoneID)
 	rows, err := r.db.QueryContext(ctx,
-		"SELECT `player_id`,`zone_id`,`streak_count`,`streak_distinct_count` FROM `"+guildWarPlayerStateTable+"` WHERE `zone_id` = ? AND `streak_count` >= 3 AND `streak_distinct_count` >= 2 ORDER BY `streak_count` DESC, `updated_ms` DESC LIMIT ?",
-		zoneID, limit)
+		"SELECT `player_id`,`zone_id`,`streak_count`,`streak_distinct_count` FROM `"+guildWarPlayerStateTable+"` WHERE "+inZone+" AND `streak_count` >= 3 AND `streak_distinct_count` >= 2 ORDER BY `streak_count` DESC, `updated_ms` DESC LIMIT ?",
+		append(args, limit)...)
 	if err != nil {
 		return nil, err
 	}
@@ -216,15 +297,16 @@ func (r *WarRepo) ListStreakLeaders(ctx context.Context, zoneID uint32, limit in
 	return out, rows.Err()
 }
 
-func (r *WarRepo) UpsertPlayerStance(ctx context.Context, playerID uint64, zoneID uint32, weekKey uint32, peaceMode, openChallenge bool, nowMs uint64, cooldownSec uint32) (*pb.GuildWarPlayerStateRecord, error) {
+// UpsertPlayerStance 写本人的和平免战与挂牌迎战。inSafeZone = 他此刻在主城:切回和平不等脱战冷却。
+func (r *WarRepo) UpsertPlayerStance(ctx context.Context, playerID uint64, zoneID uint32, weekKey uint32, peaceMode, openChallenge, inSafeZone bool, nowMs uint64, cooldownSec uint32) (*pb.GuildWarPlayerStateRecord, error) {
 	var out *pb.GuildWarPlayerStateRecord
 	err := r.guilds.inTx(ctx, "war_set_stance", func(ctx context.Context, tx *sql.Tx) error {
-		cur, err := lockPlayerWarStateTx(ctx, tx, playerID, zoneID, weekKey, nowMs)
+		cur, err := lockPlayerWarStateTx(ctx, tx, playerID, zoneID, weekKey)
 		if err != nil {
 			return err
 		}
-		// 从战意(0)切回和平免战(1)需经过脱战 60s 冷却；和平免战开启时自动关闭挂牌迎战。
-		if peaceMode && cur.PeaceMode == 0 && nowMs < cur.PeaceReadyAtMs {
+		// 从战意(0)切回和平免战(1)需经过脱战 60s 冷却，回到主城立刻生效；和平免战开启时自动关闭挂牌迎战。
+		if peaceMode && cur.PeaceMode == 0 && !inSafeZone && nowMs < cur.PeaceReadyAtMs {
 			return ErrWarPeaceCooldown
 		}
 		if peaceMode {
@@ -297,7 +379,7 @@ func (r *WarRepo) RegisterGarrison(ctx context.Context, guildID, playerID uint64
 				return fmt.Errorf("insert garrison slot %d of player %d in guild %d: %w", slot, playerID, guildID, err)
 			}
 		}
-		pstate, err := lockPlayerWarStateTx(ctx, tx, playerID, zoneID, weekKey, nowMs)
+		pstate, err := lockPlayerWarStateTx(ctx, tx, playerID, zoneID, weekKey)
 		if err != nil {
 			return err
 		}
@@ -597,9 +679,12 @@ func (r *WarRepo) ClaimMilestone(ctx context.Context, in ClaimMilestoneInput) (A
 			createdOp = assetOpRowFrom(opRec)
 			hasAssetOp = true
 		}
-		pstate, err := lockPlayerWarStateTx(ctx, tx, in.PlayerID, in.ZoneID, in.WeekKey, in.NowMs)
+		pstate, err := lockPlayerWarStateTx(ctx, tx, in.PlayerID, in.ZoneID, in.WeekKey)
 		if err != nil {
 			return err
+		}
+		if pstate.WeeklyWeekKey != in.WeekKey {
+			return ErrWriteConflict // 请求跨过了周一重置:那一行已经是新一周的,这一次不领
 		}
 		if pstate.WeeklyMerit < in.MinPersonalMerit {
 			return ErrWarMilestoneLocked
@@ -627,35 +712,103 @@ func (r *WarRepo) ClaimMilestone(ctx context.Context, in ClaimMilestoneInput) (A
 	return createdOp, hasAssetOp, err
 }
 
+// AccrueLeylineDividend 给占领帮结一座灵脉的分红,返回产出的份数。每守满一个周期一份:记进本帮本周的分红池(成员按份来领),
+// 帮会资金同时加 war.DefaultDividendFundsPerShare。没守满、灵脉已经不归 ownerGuildID,都是 0。
+//
+// 分红时钟就是灵脉行上的 last_dividend_at_ms,锁住这一行现算现推:哪个副本都能来结,几个副本撞在一起、或撞上易主结算,同一段时间也只算一次。
+// 本周份数满了时钟照样往前走,多出来的不攒到下周(下周第一次结算会把整个上限一次补满)。
+// 锁序 guild(1)→ 灵脉(13)→ 周进度(15)。
+func (r *WarRepo) AccrueLeylineDividend(ctx context.Context, zoneID, leylineID uint32, ownerGuildID uint64, weekKey uint32, rule war.DividendRule, nowMs uint64) (uint32, error) {
+	var shares uint32
+	err := r.guilds.inTx(ctx, "war_accrue_dividend", func(ctx context.Context, tx *sql.Tx) error {
+		shares = 0
+		if ok, err := lockRowExists(ctx, tx, sqlLockGuildFunds, ownerGuildID); err != nil || !ok {
+			return err // 帮会解散了:解散事务已经放掉这座灵脉
+		}
+		var owner, lastDividendAtMs uint64
+		err := tx.QueryRowContext(ctx,
+			"SELECT `owner_guild_id`,`last_dividend_at_ms` FROM `"+guildWarLeylineTable+"` WHERE `zone_id` = ? AND `leyline_id` = ? FOR UPDATE",
+			zoneID, leylineID).Scan(&owner, &lastDividendAtMs)
+		if errors.Is(err, sql.ErrNoRows) || (err == nil && owner != ownerGuildID) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		intervals := rule.FullIntervals(lastDividendAtMs, nowMs)
+		if intervals == 0 {
+			return nil
+		}
+		if _, err := tx.ExecContext(ctx,
+			"UPDATE `"+guildWarLeylineTable+"` SET `last_dividend_at_ms` = ?, `updated_ms` = ? WHERE `zone_id` = ? AND `leyline_id` = ?",
+			lastDividendAtMs+intervals*rule.IntervalMs(), nowMs, zoneID, leylineID); err != nil {
+			return err
+		}
+		prog, err := loadWeeklyProgressTx(ctx, tx, ownerGuildID, weekKey, true)
+		if err != nil {
+			return err
+		}
+		if prog.DividendPoolCount >= rule.GuildWeeklyCap {
+			return nil
+		}
+		shares = uint32(min(intervals, uint64(rule.GuildWeeklyCap-prog.DividendPoolCount)))
+		prog.DividendPoolCount += shares
+		prog.UpdatedMs = nowMs
+		if err := saveWeeklyProgressTx(ctx, tx, prog); err != nil {
+			return err
+		}
+		_, err = tx.ExecContext(ctx, "UPDATE `guild` SET `funds` = `funds` + ? WHERE `guild_id` = ?",
+			uint64(shares)*war.DefaultDividendFundsPerShare, ownerGuildID)
+		return err
+	})
+	if err != nil {
+		return 0, err
+	}
+	if shares > 0 {
+		r.guilds.invalidateAfterCommit(ctx, "war_accrue_dividend", ownerGuildID)
+	}
+	return shares, nil
+}
+
+// ReleaseLeyline 放掉 ownerGuildID 占着的一座灵脉;主人已经换了就不动。
+func (r *WarRepo) ReleaseLeyline(ctx context.Context, zoneID, leylineID uint32, ownerGuildID, nowMs uint64) error {
+	_, err := r.db.ExecContext(ctx,
+		"UPDATE `"+guildWarLeylineTable+"` SET `owner_guild_id` = 0, `shield_until_ms` = 0, `updated_ms` = ? WHERE `zone_id` = ? AND `leyline_id` = ? AND `owner_guild_id` = ?",
+		nowMs, zoneID, leylineID, ownerGuildID)
+	return err
+}
+
 type ClaimDividendInput struct {
-	GuildID          uint64
-	PlayerID         uint64
-	ZoneID           uint32
-	WeekKey          uint32
-	MinPersonalMerit uint64
-	GuildWeeklyCap   uint32
-	PlayerWeeklyCap  uint32
-	IntervalSec      uint32
-	SilverPerShare   uint64
-	ContribPerShare  uint64
-	OpID             uint64
-	BuildBundle      func(silver uint64) ([]byte, error)
-	LeaseUntilMs     uint64
-	LeaseToken       uint64
-	NowMs            uint64
+	GuildID         uint64
+	PlayerID        uint64
+	ZoneID          uint32
+	WeekKey         uint32
+	Rule            war.DividendRule
+	SilverPerShare  uint64
+	ContribPerShare uint64
+	OpID            uint64
+	BuildBundle     func(silver uint64) ([]byte, error)
+	LeaseUntilMs    uint64
+	LeaseToken      uint64
+	NowMs           uint64
 }
 
 type ClaimDividendResult struct {
 	SharesClaimed uint32
-	SilverGain    uint64
-	ContribGain   uint64
 	Op            AssetOpRow
-	HasOp         bool
+	// 领完之后面板上的两个数:本帮本周已产出的份数、他本周领过的份数(含这一次)。
+	ProducedThisWeek uint32
+	ClaimedThisWeek  uint32
 }
 
+// ClaimDividend 把某人此刻能领的分红一次领完:银两走资产指令,帮贡同事务记账。份数由 AccrueLeylineDividend 产出,这里只领。
+//
+// 锁序 M → Q → O → 个人态。指令里要写银两数,而能领几份要看排在它后面的个人态,所以先普通读定下份数,锁住个人态之后再核一遍。
+// 分红池一周之内只增不减,普通读到的份数一定还在,不用去锁全帮共用的那一行。
 func (r *WarRepo) ClaimDividend(ctx context.Context, in ClaimDividendInput) (ClaimDividendResult, error) {
 	var res ClaimDividendResult
 	err := r.guilds.inTx(ctx, "war_claim_dividend", func(ctx context.Context, tx *sql.Tx) error {
+		res = ClaimDividendResult{}
 		ok, err := lockRowExists(ctx, tx, sqlLockMemberRole, in.GuildID, in.PlayerID)
 		if err != nil {
 			return err
@@ -663,138 +816,88 @@ func (r *WarRepo) ClaimDividend(ctx context.Context, in ClaimDividendInput) (Cla
 		if !ok {
 			return ErrNotGuildMember
 		}
-		// 先在锁序前预读估算可领份数，按需推进灵脉每小时分红（严格锁序：M -> Q -> O -> leyline -> weekly_progress -> player_state）。
-		// 注意：先锁 Q/O 后再锁 leyline -> weekly_progress -> player_state 保证锁序单调；如最终算出 0 份直接回滚不留脏 op。
-		var availShares uint32
-		if prog, err := loadWeeklyProgressTx(ctx, tx, in.GuildID, in.WeekKey, false); err == nil {
-			availShares = prog.DividendPoolCount
-		}
-		// 估算尚未结算进 weekly_progress 的整小时份数。
-		pendingHours := estimatePendingDividendSharesTx(ctx, tx, in.ZoneID, in.GuildID, in.WeekKey, in.IntervalSec, in.GuildWeeklyCap, in.NowMs)
-		estPool := availShares + pendingHours
-		if estPool > in.GuildWeeklyCap {
-			estPool = in.GuildWeeklyCap
-		}
-		pstatePreview, err := loadPlayerWarStatePlainTx(ctx, tx, in.PlayerID, in.ZoneID, in.WeekKey)
+		prog, err := loadWeeklyProgressTx(ctx, tx, in.GuildID, in.WeekKey, false)
 		if err != nil {
 			return err
 		}
-		if pstatePreview.WeeklyMerit < in.MinPersonalMerit {
+		before, err := readPlayerWarState(ctx, tx, in.PlayerID, in.ZoneID, in.WeekKey)
+		if err != nil {
+			return err
+		}
+		if before.WeeklyMerit < in.Rule.MinPersonalMerit {
 			return ErrWarMilestoneLocked
 		}
-		if pstatePreview.DividendClaimedCount >= in.PlayerWeeklyCap || pstatePreview.DividendClaimedCount >= estPool {
+		shares := in.Rule.Claimable(prog.DividendPoolCount, before.DividendClaimedCount, before.WeeklyMerit)
+		if shares == 0 {
 			return ErrWarDividendEmpty
 		}
-		claimable := estPool - pstatePreview.DividendClaimedCount
-		if pstatePreview.DividendClaimedCount+claimable > in.PlayerWeeklyCap {
-			claimable = in.PlayerWeeklyCap - pstatePreview.DividendClaimedCount
-		}
-
-		// 先按最终确定的份数预留资产指令（锁序 Q -> O），若锁住 leyline/progress 后实算与估算不同则回滚重试。
-		silverTotal := uint64(claimable) * in.SilverPerShare
-		if silverTotal > 0 && in.OpID != 0 && in.BuildBundle != nil {
-			bundleBytes, err := in.BuildBundle(silverTotal)
-			if err != nil {
-				return err
-			}
-			stream := assetpb.AssetOpStream_ASSET_OP_STREAM_GUILD_CREDIT
-			if err := ensureSeqRowTx(ctx, tx, in.PlayerID, stream, in.NowMs); err != nil {
-				return err
-			}
-			alloc, err := assetop.AllocateSeq(ctx, tx, r.seq, in.PlayerID, stream, assetop.DefaultLimits, in.NowMs)
-			if err != nil {
-				return err
-			}
-			opRec := &pb.GuildAssetOpRecord{
-				OpId:          in.OpID,
-				PlayerId:      in.PlayerID,
-				Stream:        uint32(stream),
-				Seq:           alloc.Seq,
-				GuildId:       in.GuildID,
-				Kind:          pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_WAR_REWARD,
-				Status:        pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_PENDING,
-				NextAttemptMs: in.LeaseUntilMs,
-				Payload:       bundleBytes,
-				RefId:         in.WeekKey,
-				RefCount:      claimable,
-				PeriodKey:     in.WeekKey,
-				CreatedMs:     in.NowMs,
-				UpdatedMs:     in.NowMs,
-				LeaseUntilMs:  in.LeaseUntilMs,
-				LeaseToken:    in.LeaseToken,
-				TxType:        uint32(rollbackpb.TransactionType_TX_GUILD_WAR_REWARD),
-				StreamEpoch:   alloc.Epoch,
-			}
-			if err := insertAssetOp(ctx, tx, opRec); err != nil {
-				return err
-			}
-			res.Op = assetOpRowFrom(opRec)
-			res.HasOp = true
-		}
-
-		added, err := accrueGuildDividendTx(ctx, tx, in.ZoneID, in.GuildID, in.WeekKey, in.IntervalSec, in.GuildWeeklyCap, in.NowMs)
+		bundle, err := in.BuildBundle(uint64(shares) * in.SilverPerShare)
 		if err != nil {
 			return err
 		}
-		prog, err := loadWeeklyProgressTx(ctx, tx, in.GuildID, in.WeekKey, true)
+		stream := assetpb.AssetOpStream_ASSET_OP_STREAM_GUILD_CREDIT
+		if err := ensureSeqRowTx(ctx, tx, in.PlayerID, stream, in.NowMs); err != nil {
+			return err
+		}
+		alloc, err := assetop.AllocateSeq(ctx, tx, r.seq, in.PlayerID, stream, assetop.DefaultLimits, in.NowMs)
 		if err != nil {
 			return err
 		}
-		if added > 0 {
-			prog.DividendPoolCount += added
-			if prog.DividendPoolCount > in.GuildWeeklyCap {
-				prog.DividendPoolCount = in.GuildWeeklyCap
-			}
-			prog.UpdatedMs = in.NowMs
-			if err := saveWeeklyProgressTx(ctx, tx, prog); err != nil {
-				return err
-			}
+		opRec := &pb.GuildAssetOpRecord{
+			OpId:          in.OpID,
+			PlayerId:      in.PlayerID,
+			Stream:        uint32(stream),
+			Seq:           alloc.Seq,
+			GuildId:       in.GuildID,
+			Kind:          pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_WAR_REWARD,
+			Status:        pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_PENDING,
+			NextAttemptMs: in.LeaseUntilMs,
+			Payload:       bundle,
+			RefId:         in.WeekKey,
+			RefCount:      shares,
+			PeriodKey:     in.WeekKey,
+			CreatedMs:     in.NowMs,
+			UpdatedMs:     in.NowMs,
+			LeaseUntilMs:  in.LeaseUntilMs,
+			LeaseToken:    in.LeaseToken,
+			TxType:        uint32(rollbackpb.TransactionType_TX_GUILD_WAR_REWARD),
+			StreamEpoch:   alloc.Epoch,
 		}
-		pstate, err := lockPlayerWarStateTx(ctx, tx, in.PlayerID, in.ZoneID, in.WeekKey, in.NowMs)
+		if err := insertAssetOp(ctx, tx, opRec); err != nil {
+			return err
+		}
+		pstate, err := lockPlayerWarStateTx(ctx, tx, in.PlayerID, in.ZoneID, in.WeekKey)
 		if err != nil {
 			return err
 		}
-		if pstate.WeeklyMerit < in.MinPersonalMerit {
-			return ErrWarMilestoneLocked
-		}
-		realClaimable := uint32(0)
-		if prog.DividendPoolCount > pstate.DividendClaimedCount && pstate.DividendClaimedCount < in.PlayerWeeklyCap {
-			realClaimable = prog.DividendPoolCount - pstate.DividendClaimedCount
-			if pstate.DividendClaimedCount+realClaimable > in.PlayerWeeklyCap {
-				realClaimable = in.PlayerWeeklyCap - pstate.DividendClaimedCount
-			}
-		}
-		if realClaimable == 0 {
-			return ErrWarDividendEmpty
-		}
-		if realClaimable != claimable {
+		if pstate.WeeklyWeekKey != in.WeekKey || pstate.DividendClaimedCount != before.DividendClaimedCount {
 			return ErrWriteConflict
 		}
-		pstate.DividendClaimedCount += realClaimable
+		pstate.DividendClaimedCount += shares
 		pstate.UpdatedMs = in.NowMs
 		if err := savePlayerWarStateTx(ctx, tx, pstate); err != nil {
 			return err
 		}
-		contribTotal := uint64(realClaimable) * in.ContribPerShare
-		if contribTotal > 0 {
-			if _, err := tx.ExecContext(ctx,
-				"UPDATE `guild_member` SET `contribution_balance` = `contribution_balance` + ?, `contribution_total` = `contribution_total` + ? WHERE `guild_id` = ? AND `player_id` = ?",
-				contribTotal, contribTotal, in.GuildID, in.PlayerID); err != nil {
-				return err
-			}
+		contribution := uint64(shares) * in.ContribPerShare
+		if _, err := tx.ExecContext(ctx,
+			"UPDATE `guild_member` SET `contribution_balance` = `contribution_balance` + ?, `contribution_total` = `contribution_total` + ? WHERE `guild_id` = ? AND `player_id` = ?",
+			contribution, contribution, in.GuildID, in.PlayerID); err != nil {
+			return err
 		}
-		res.SharesClaimed = realClaimable
-		res.SilverGain = silverTotal
-		res.ContribGain = contribTotal
+		res = ClaimDividendResult{SharesClaimed: shares, Op: assetOpRowFrom(opRec),
+			ProducedThisWeek: prog.DividendPoolCount, ClaimedThisWeek: pstate.DividendClaimedCount}
 		return nil
 	})
-	if err == nil {
-		r.guilds.invalidateAfterCommit(ctx, "war_claim_dividend", in.GuildID)
+	if err != nil {
+		return ClaimDividendResult{}, err
 	}
-	return res, err
+	r.guilds.invalidateAfterCommit(ctx, "war_claim_dividend", in.GuildID)
+	return res, nil
 }
 
 type PostBountyInput struct {
+	// NeedOfficer:发布人不是受害者本人,只有长老以上能替帮里发(公费档一律要长老以上)。
+	NeedOfficer      bool
 	BountyID         uint64
 	ZoneID           uint32
 	WeekKey          uint32
@@ -817,12 +920,22 @@ type PostBountyInput struct {
 	NowMs            uint64
 }
 
+// PostBounty 发一张追杀令。目标的护栏副本随发布人的一起锁住:同账号的两个角色不能互挂,目标正在过户或删角时让发布人稍后重试。
+// 错误语义:ErrGuildGone / ErrNotGuildMember / ErrRankTooLow / ErrFundsInsufficient / ErrWarBountySameAccount /
+// ErrWarBountyLimit / ErrWarBountyActive / assetop.ErrTooManyPending / ErrWriteConflict。
 func (r *WarRepo) PostBounty(ctx context.Context, in PostBountyInput) (*pb.GuildWarBountyRecord, AssetOpRow, bool, error) {
 	var created *pb.GuildWarBountyRecord
 	var opRow AssetOpRow
 	var hasOp bool
-	err := r.guilds.inTx(ctx, "war_post_bounty", func(ctx context.Context, tx *sql.Tx) error {
-		// 锁序：G(如公费档扣帮会资金) -> M(issuer) -> Q -> O -> C(公费日限) -> player_state(target保护期) -> bounty -> rivalry。
+	err := r.guilds.inTx(withRoleTargets(ctx, in.TargetPlayerID), "war_post_bounty", func(ctx context.Context, tx *sql.Tx) error {
+		// 锁序：护栏副本(发布人与目标，inTx 已锁) -> G(如公费档扣帮会资金) -> M(issuer) -> Q -> O -> C(公费日限) -> player_state(target保护期) -> bounty -> rivalry。
+		sameAccount, err := r.guilds.sameAccountAsActor(ctx, tx, in.TargetPlayerID)
+		if err != nil {
+			return err
+		}
+		if sameAccount {
+			return ErrWarBountySameAccount
+		}
 		if in.CostGuildFunds > 0 {
 			var funds uint64
 			err := tx.QueryRowContext(ctx, "SELECT `funds` FROM `guild` WHERE `guild_id` = ? FOR UPDATE", in.IssuerGuildID).Scan(&funds)
@@ -840,14 +953,14 @@ func (r *WarRepo) PostBounty(ctx context.Context, in PostBountyInput) (*pb.Guild
 			}
 		}
 		var role uint32
-		err := tx.QueryRowContext(ctx, sqlLockMemberRole, in.IssuerGuildID, in.IssuerPlayerID).Scan(&role)
+		err = tx.QueryRowContext(ctx, sqlLockMemberRole, in.IssuerGuildID, in.IssuerPlayerID).Scan(&role)
 		if errors.Is(err, sql.ErrNoRows) {
 			return ErrNotGuildMember
 		}
 		if err != nil {
 			return err
 		}
-		if in.Tier == pb.GuildWarBountyTier_GUILD_WAR_BOUNTY_TIER_GUILD_PUBLIC && role == 0 {
+		if (in.NeedOfficer || in.Tier == pb.GuildWarBountyTier_GUILD_WAR_BOUNTY_TIER_GUILD_PUBLIC) && constants.Rank(role) < constants.RankOfficer {
 			return ErrRankTooLow
 		}
 		// 银两档：走 GUILD_DEBIT TX_GUILD_BOUNTY_ESCROW 扣款，终结后激活追杀令(1->2)；公费档直接 ACTIVE(2)。
@@ -892,7 +1005,7 @@ func (r *WarRepo) PostBounty(ctx context.Context, in PostBountyInput) (*pb.Guild
 			escrowOpID = in.OpID
 		} else if in.PublicDailyLimit > 0 {
 			limited, err := upsertCounterWithLimit(ctx, tx, in.IssuerGuildID,
-				pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_WAR_PUBLIC_BOUNTY, 1, in.DayKey, 1, in.PublicDailyLimit, in.NowMs)
+				pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_WAR_PUBLIC_BOUNTY, publicBountyCounterRefID, in.DayKey, 1, in.PublicDailyLimit, in.NowMs)
 			if err != nil {
 				return err
 			}
@@ -902,7 +1015,7 @@ func (r *WarRepo) PostBounty(ctx context.Context, in PostBountyInput) (*pb.Guild
 		}
 
 		// 检查目标是否处于 30 分钟免再挂保护期或已有未结追杀令。
-		targetState, err := lockPlayerWarStateTx(ctx, tx, in.TargetPlayerID, in.ZoneID, in.WeekKey, in.NowMs)
+		targetState, err := lockPlayerWarStateTx(ctx, tx, in.TargetPlayerID, in.ZoneID, in.WeekKey)
 		if err != nil {
 			return err
 		}
@@ -966,8 +1079,9 @@ func (r *WarRepo) PostBounty(ctx context.Context, in PostBountyInput) (*pb.Guild
 // guildWarBountyColumns 是 guild_war_bounty 全部列的读取顺序,与 scanBountyRow 一一对应(全部读路径共用,加列只改这两处)。
 const guildWarBountyColumns = "`bounty_id`,`zone_id`,`issuer_player_id`,`issuer_guild_id`,`target_player_id`,`target_guild_id`,`tier`,`escrow_silver`,`public_board`,`status`,`escrow_op_id`,`counter_kills`,`last_counter_attacker_id`,`hunter_player_id`,`created_at_ms`,`expires_at_ms`,`resolved_at_ms`,`escrow_guild_funds`,`work_shard`"
 
-// scanBountyRow 按 guildWarBountyColumns 的列序扫一行;没有行返回 (nil, nil)。
-func scanBountyRow(scan func(dest ...any) error) (*pb.GuildWarBountyRecord, error) {
+// scanBountyRow 按 guildWarBountyColumns 的列序扫一行;没有行返回 (nil, nil)。区号换成合服后的最终区:合服前发的单,
+// 合服后照样上榜、能接、能结(war.BountyHuntable 拿它和猎手的最终区比)。写回时不带区号,换过的值不会落库。
+func (r *WarRepo) scanBountyRow(scan func(dest ...any) error) (*pb.GuildWarBountyRecord, error) {
 	rec := &pb.GuildWarBountyRecord{}
 	err := scan(&rec.BountyId, &rec.ZoneId, &rec.IssuerPlayerId, &rec.IssuerGuildId, &rec.TargetPlayerId,
 		&rec.TargetGuildId, &rec.Tier, &rec.EscrowSilver, &rec.PublicBoard, &rec.Status, &rec.EscrowOpId,
@@ -979,29 +1093,49 @@ func scanBountyRow(scan func(dest ...any) error) (*pb.GuildWarBountyRecord, erro
 	if err != nil {
 		return nil, err
 	}
+	rec.ZoneId = r.guilds.FinalZone(rec.ZoneId)
 	return rec, nil
 }
 
 func (r *WarRepo) ListActiveBounties(ctx context.Context, zoneID uint32, myGuildID uint64, nowMs uint64) ([]*pb.GuildWarBountyRecord, error) {
+	inZone, args := r.zoneFilter(zoneID)
 	rows, err := r.db.QueryContext(ctx,
-		"SELECT "+guildWarBountyColumns+" FROM `"+guildWarBountyTable+"` WHERE `zone_id` = ? AND `status` IN (1, 2) AND `expires_at_ms` > ? AND (`public_board` = 1 OR `issuer_guild_id` = ?) ORDER BY `created_at_ms` DESC LIMIT 50",
-		zoneID, nowMs, myGuildID)
+		"SELECT "+guildWarBountyColumns+" FROM `"+guildWarBountyTable+"` WHERE "+inZone+" AND `status` IN (1, 2) AND `expires_at_ms` > ? AND (`public_board` = 1 OR `issuer_guild_id` = ?) ORDER BY `created_at_ms` DESC LIMIT 50",
+		append(args, nowMs, myGuildID)...)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	return scanBounties(rows)
+	return r.scanBounties(rows)
 }
 
 func (r *WarRepo) GetBounty(ctx context.Context, bountyID uint64) (*pb.GuildWarBountyRecord, error) {
-	return scanBountyRow(r.db.QueryRowContext(ctx,
+	return r.scanBountyRow(r.db.QueryRowContext(ctx,
 		"SELECT "+guildWarBountyColumns+" FROM `"+guildWarBountyTable+"` WHERE `bounty_id` = ?", bountyID).Scan)
 }
 
-func (r *WarRepo) ActiveBountyByTarget(ctx context.Context, targetPlayerID uint64, nowMs uint64) (*pb.GuildWarBountyRecord, error) {
-	return scanBountyRow(r.db.QueryRowContext(ctx,
-		"SELECT "+guildWarBountyColumns+" FROM `"+guildWarBountyTable+"` WHERE `target_player_id` = ? AND `status` = 2 AND `expires_at_ms` > ? LIMIT 1",
-		targetPlayerID, nowMs).Scan)
+// ActiveBountiesByTargets 一次读一批玩家身上挂着的追杀令(ACTIVE 且未到期),按目标玩家号取,没有的不在结果里。
+// 一名玩家同一时刻至多挂一张:PostBounty 锁着目标的个人态判重。
+func (r *WarRepo) ActiveBountiesByTargets(ctx context.Context, targetPlayerIDs []uint64, nowMs uint64) (map[uint64]*pb.GuildWarBountyRecord, error) {
+	byTarget := make(map[uint64]*pb.GuildWarBountyRecord, len(targetPlayerIDs))
+	if len(targetPlayerIDs) == 0 {
+		return byTarget, nil
+	}
+	rows, err := r.db.QueryContext(ctx,
+		"SELECT "+guildWarBountyColumns+" FROM `"+guildWarBountyTable+"` WHERE `target_player_id` IN ("+placeholders(len(targetPlayerIDs))+") AND `status` = 2 AND `expires_at_ms` > ?",
+		append(uint64Args(targetPlayerIDs), nowMs)...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	bounties, err := r.scanBounties(rows)
+	if err != nil {
+		return nil, err
+	}
+	for _, b := range bounties {
+		byTarget[b.GetTargetPlayerId()] = b
+	}
+	return byTarget, nil
 }
 
 // BountyExpiryCursor 是到期收尾翻页的位置:按 (expires_at_ms, bounty_id) 升序,取上一页最后一行的这两列;零值 = 从头开始。
@@ -1024,7 +1158,7 @@ func (r *WarRepo) ListDueBounties(ctx context.Context, dueBeforeMs uint64, after
 		return nil, err
 	}
 	defer rows.Close()
-	return scanBounties(rows)
+	return r.scanBounties(rows)
 }
 
 // 终态追杀令的保留期清理(r2-gw#7)。终态 = 3 COMPLETED / 4 TORN_BY_TARGET / 5 EXPIRED / 6 ESCROW_FAILED,它们不会再变:
@@ -1075,7 +1209,7 @@ func (r *WarRepo) PurgeTerminalBounties(ctx context.Context, expiredBeforeMs uin
 		var removed bool
 		err := r.guilds.inTx(ctx, "war_purge_bounty", func(ctx context.Context, tx *sql.Tx) error {
 			removed = false
-			b, err := loadBountyTx(ctx, tx, id, true)
+			b, err := r.loadBountyTx(ctx, tx, id, true)
 			if err != nil {
 				return err
 			}
@@ -1101,7 +1235,7 @@ func (r *WarRepo) PurgeTerminalBounties(ctx context.Context, expiredBeforeMs uin
 func (r *WarRepo) MarkTrackCooldown(ctx context.Context, playerID uint64, zoneID, weekKey uint32, nowMs uint64, cooldownSec uint32) (uint64, error) {
 	var nextAt uint64
 	err := r.guilds.inTx(ctx, "war_track_bounty", func(ctx context.Context, tx *sql.Tx) error {
-		st, err := lockPlayerWarStateTx(ctx, tx, playerID, zoneID, weekKey, nowMs)
+		st, err := lockPlayerWarStateTx(ctx, tx, playerID, zoneID, weekKey)
 		if err != nil {
 			return err
 		}
@@ -1190,7 +1324,7 @@ func (r *WarRepo) ListRecentBattles(ctx context.Context, guildID uint64, limit i
 const recentPairScanLimit = 200
 
 // ListRecentBattlesBetweenGuilds 列出两帮自 sinceMs 起互为攻守的对局(两个方向都算),只带摘要与结束时刻。
-// 同对手递减按本局双方首人在其中交过手的场数算,摘要由调用方解析。不能只看一帮最近 N 场:帮里打得多时,
+// 同对手递减按本局双方里交手最多的那一对算,摘要由调用方解析。不能只看一帮最近 N 场:帮里打得多时,
 // 同一对人更早的交手会被挤出这 N 场,递减就失效了。
 func (r *WarRepo) ListRecentBattlesBetweenGuilds(ctx context.Context, guildA, guildB uint64, sinceMs uint64) ([]*pb.GuildWarBattleRecord, error) {
 	const oneDirection = "SELECT `summary_payload`,`finished_at_ms` FROM `" + guildWarBattleTable + "` WHERE `attacker_guild_id` = ? AND `finished_at_ms` >= ? AND `defender_guild_id` = ? ORDER BY `finished_at_ms` DESC LIMIT ?"
@@ -1211,13 +1345,39 @@ func (r *WarRepo) ListRecentBattlesBetweenGuilds(ctx context.Context, guildA, gu
 	return out, rows.Err()
 }
 
+// lostBattleScanLimit:判发追杀令的资格时,攻守每个方向最多看多少场败局。一帮一天在同一个方向上输掉 200 场以上,更早的那些就不再认。
+const lostBattleScanLimit = 200
+
+// ListLostBattles 列出本帮自 sinceMs 起输掉的对局,攻守两边都算,只带两帮、胜负与摘要。攻方、守方各有一条
+// (帮会, finished_at_ms) 索引,每个方向只读这段时间内的。
+func (r *WarRepo) ListLostBattles(ctx context.Context, guildID uint64, sinceMs uint64) ([]*pb.GuildWarBattleRecord, error) {
+	const columns = "SELECT `attacker_guild_id`,`defender_guild_id`,`outcome`,`summary_payload` FROM `" + guildWarBattleTable + "`"
+	rows, err := r.db.QueryContext(ctx,
+		"("+columns+" WHERE `attacker_guild_id` = ? AND `finished_at_ms` >= ? AND `outcome` = 2 ORDER BY `finished_at_ms` DESC LIMIT ?)"+
+			" UNION ALL ("+columns+" WHERE `defender_guild_id` = ? AND `finished_at_ms` >= ? AND `outcome` = 1 ORDER BY `finished_at_ms` DESC LIMIT ?)",
+		guildID, sinceMs, lostBattleScanLimit, guildID, sinceMs, lostBattleScanLimit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []*pb.GuildWarBattleRecord
+	for rows.Next() {
+		rec := &pb.GuildWarBattleRecord{}
+		if err := rows.Scan(&rec.AttackerGuildId, &rec.DefenderGuildId, &rec.Outcome, &rec.SummaryPayload); err != nil {
+			return nil, err
+		}
+		out = append(out, rec)
+	}
+	return out, rows.Err()
+}
+
 // recentSiegeScanLimit:守旗阵递减一次最多看多少场。按 (attacker_guild_id, defender_guild_id, finished_at_ms) 索引只读本帮 30 分钟内
 // 打这一帮的局(再按种类与灵脉过滤),递减到第 9 场就归零,200 场足够覆盖;超出说明一帮 30 分钟内对同一座守旗阵打了 200 场以上,
 // 多出的那些本来也拿 0。
 const recentSiegeScanLimit = 200
 
 // ListRecentSiegesOnGarrison 列出 attackerGuildID 自 sinceMs 起打 defenderGuildID 那座 leylineID 守旗阵(无主灵脉 defenderGuildID 为 0)
-// 的对局,新的在前,只带摘要与结束时刻。守旗阵递减按本局攻方首人在其中出现的场数算,摘要由调用方解析。
+// 的对局,新的在前,只带摘要与结束时刻。守旗阵递减按本局攻方里来得最多的那个人算,摘要由调用方解析。
 func (r *WarRepo) ListRecentSiegesOnGarrison(ctx context.Context, attackerGuildID, defenderGuildID uint64, leylineID uint32, sinceMs uint64) ([]*pb.GuildWarBattleRecord, error) {
 	rows, err := r.db.QueryContext(ctx,
 		"SELECT `summary_payload`,`finished_at_ms` FROM `"+guildWarBattleTable+"` WHERE `attacker_guild_id` = ? AND `finished_at_ms` >= ? AND `war_battle_kind` = ? AND `defender_guild_id` = ? AND `leyline_id` = ? ORDER BY `finished_at_ms` DESC LIMIT ?",
@@ -1284,7 +1444,7 @@ type SettleWarBattleInput struct {
 	DefenderMeritAdd   uint64
 	// BannerDelta 是事务外按快照算好的灵脉变化,自带算它时的快照;第 4 步在行锁内逐项比对,不符回 ErrWarSettleStale(r2-gw#3)。
 	BannerDelta *war.BannerDelta
-	// StateBases 是事务外算本局奖励时读到的两方首人个人态;第 6 步锁住各人的个人态逐项比对,不符回 ErrWarSettleStale(见 PlayerStateBasis)。
+	// StateBases 是事务外算本局奖励时读到的全部参战者个人态;第 6 步锁住各人的个人态逐项比对,不符回 ErrWarSettleStale(见 PlayerStateBasis)。
 	StateBases []PlayerStateBasis
 	// FeudID 非 0:本局按两帮正在进行的宿敌约战结算(收益 +25%、前 3 场免递减)。第 9b 步锁住约战行复核仍在进行,
 	// 并在同一事务里计入比分与两方战功;已结束回 ErrWarSettleStale(重算时按非约战局结算)。
@@ -1319,6 +1479,8 @@ type SettleWarBattleOutput struct {
 	// 去向里的 Bonus(追杀成功 / 反杀追兵的额外奖励)已在同一事务里记给领赏人与他这一局所在的帮。
 	BountyResolution    war.BountyResolution
 	BountyIssuerGuildID uint64
+	// GrownStreaks:这一局让谁的连胜又涨了一场、涨到几场。半小时内又赢同一个对手、打守旗阵都不涨,不在里面;连胜捷报按它判。
+	GrownStreaks map[uint64]uint32
 	// OwedCredits:没能当场插指令、在同一事务里记进待入账表的入账(本流未决已满,或护栏冻结中),由待入队物品循环补插(r2-gw#5 / #6)。
 	OwedCredits []WarCreditOwed
 	// FencedPlayers / RemovedPlayers:护栏副本冻结中(资产入账改记待入账)/ 已删除(这一局给他的什么都不写)的目标,升序(调用方打日志)。
@@ -1326,12 +1488,12 @@ type SettleWarBattleOutput struct {
 }
 
 // PlayerStateBasis 是事务外算一局奖励时读到的一名参战者个人态里结算会改的几列。这一局的终结连胜悬赏按输方首人的连胜算,
-// 同对手 / 同守旗阵递减按之后读到的近期对局算;它们都假定读的时候没有另一局涉及同一人的结算正在提交。第 6 步锁住他的个人态
-// 逐项比对:每一局结算都会改参战者的保护截止(本局结束时刻 + 保护秒数)与连胜,不符就说明期间另一局先提交了,整笔重算 ——
+// 同对手 / 同守旗阵递减按之后读到的近期对局、逐对逐人地数;它们都假定读的时候没有另一局涉及同一人的结算正在提交。第 6 步锁住他的个人态
+// 逐项比对:每一局结算都会改 updated_ms,不符就说明期间有别的写入先提交了,整笔重算 ——
 // 否则同一段连胜被并发的两局各终结一次、悬赏发两份,或互刷的两局并发结算谁也看不见对方、都按 100% 发。
 type PlayerStateBasis struct {
 	PlayerID             uint64
-	ProtectUntilMs       uint64
+	UpdatedMs            uint64
 	StreakCount          uint32
 	StreakDistinctCount  uint32
 	StreakLastOpponentID uint64
@@ -1341,7 +1503,7 @@ type PlayerStateBasis struct {
 func PlayerStateBasisOf(playerID uint64, st *pb.GuildWarPlayerStateRecord) PlayerStateBasis {
 	return PlayerStateBasis{
 		PlayerID:             playerID,
-		ProtectUntilMs:       st.GetProtectUntilMs(),
+		UpdatedMs:            st.GetUpdatedMs(),
 		StreakCount:          st.GetStreakCount(),
 		StreakDistinctCount:  st.GetStreakDistinctCount(),
 		StreakLastOpponentID: st.GetStreakLastOpponentId(),
@@ -1463,7 +1625,7 @@ func (r *WarRepo) SettleWarBattle(ctx context.Context, in SettleWarBattleInput) 
 	// fenceHealed:第 F 步已经让 Guard.RunTx 自愈过一次护栏副本(跨闭包的重跑保留),之后还冻结的才按真冻结分流。
 	var fenceHealed bool
 	err := r.guilds.inTx(ctx, "war_settle_battle", func(ctx context.Context, tx *sql.Tx) error {
-		out = SettleWarBattleOutput{}
+		out = SettleWarBattleOutput{GrownStreaks: map[uint64]uint32{}}
 		refundedIssuerGuild = 0
 		proto.Reset(rec)
 		proto.Merge(rec, baseRec)
@@ -1481,14 +1643,14 @@ func (r *WarRepo) SettleWarBattle(ctx context.Context, in SettleWarBattleInput) 
 		var plan war.BountyResolution
 		var bounty *pb.GuildWarBountyRecord
 		if in.BountyID != 0 {
-			b, err := loadBountyTx(ctx, tx, in.BountyID, false)
+			b, err := r.loadBountyTx(ctx, tx, in.BountyID, false)
 			if err != nil {
 				return err
 			}
 			bounty = b
 			plan = war.ResolveBounty(b, in.BountyFacts)
 			if plan.PayoutSilver() > 0 && in.DailyPayoutLimit > 0 {
-				used, err := readBountyPayoutCountTx(ctx, tx, plan.RewardRecipientID, in.DayKey)
+				used, err := readBountyPayoutCount(ctx, tx, plan.RewardRecipientID, in.DayKey)
 				if err != nil {
 					return err
 				}
@@ -1675,10 +1837,12 @@ func (r *WarRepo) SettleWarBattle(ctx context.Context, in SettleWarBattleInput) 
 			if cur, ownsOther := war.FindLeylineBasis(rows, rec.LeylineId, rec.AttackerGuildId); !in.BannerDelta.BasisHolds(cur, ownsOther) {
 				return ErrWarSettleStale
 			}
+			// 占领之后分红时钟从此刻重新起算,新主人不白拿他来之前的那段;原主人守满的几份,调用方在本事务之前已经结给他。
+			// 时钟只进不退:这一局结算来得晚,那段时间已经给原主人算过的,不再给新主人算一遍。
 			if _, err := tx.ExecContext(ctx,
-				"UPDATE `"+guildWarLeylineTable+"` SET `owner_guild_id` = ?, `banner_hp` = ?, `shield_until_ms` = ?, `captured_at_ms` = CASE WHEN ? THEN ? ELSE `captured_at_ms` END, `updated_ms` = ? WHERE `zone_id` = ? AND `leyline_id` = ?",
+				"UPDATE `"+guildWarLeylineTable+"` SET `owner_guild_id` = ?, `banner_hp` = ?, `shield_until_ms` = ?, `captured_at_ms` = CASE WHEN ? THEN ? ELSE `captured_at_ms` END, `last_dividend_at_ms` = CASE WHEN ? THEN GREATEST(`last_dividend_at_ms`, ?) ELSE `last_dividend_at_ms` END, `updated_ms` = ? WHERE `zone_id` = ? AND `leyline_id` = ?",
 				in.BannerDelta.OwnerAfter, in.BannerDelta.HPAfter, in.BannerDelta.ShieldUntilAfter,
-				in.BannerDelta.CapturedByWinner, in.NowMs, in.NowMs, rec.ZoneId, rec.LeylineId); err != nil {
+				in.BannerDelta.CapturedByWinner, in.NowMs, in.BannerDelta.CapturedByWinner, in.NowMs, in.NowMs, rec.ZoneId, rec.LeylineId); err != nil {
 				return err
 			}
 		}
@@ -1764,19 +1928,24 @@ func (r *WarRepo) SettleWarBattle(ctx context.Context, in SettleWarBattleInput) 
 			if verdicts[c.PlayerID] == creditFenceRemoved {
 				continue
 			}
-			st, err := lockPlayerWarStateTx(ctx, tx, c.PlayerID, rec.ZoneId, in.WeekKey, in.NowMs)
+			st, err := lockPlayerWarStateTx(ctx, tx, c.PlayerID, rec.ZoneId, in.WeekKey)
 			if err != nil {
 				return err
 			}
-			// 本局奖励按事务外读到的首人个人态算(PlayerStateBasis):锁住之后不一样,说明期间另一局涉及他的结算先提交了,整笔重算。
+			// 本局奖励按事务外读到的个人态算(PlayerStateBasis):锁住之后不一样,说明期间另一局涉及他的结算先提交了,整笔重算。
 			for _, b := range in.StateBases {
 				if b.PlayerID == c.PlayerID && !b.Holds(st) {
 					return ErrWarSettleStale
 				}
 			}
-			st.ProtectUntilMs = in.NowMs + uint64(in.ProtectSec)*1000
-			st.PeaceReadyAtMs = in.NowMs + uint64(in.PeaceCooldownSec)*1000
-			st.WeeklyMerit += c.MeritGain
+			// 先打完的一局可能后结算:只往后延,不把后一局给的保护和冷却拨回去。
+			st.ProtectUntilMs = max(st.ProtectUntilMs, in.NowMs+uint64(in.ProtectSec)*1000)
+			st.PeaceReadyAtMs = max(st.PeaceReadyAtMs, in.NowMs+uint64(in.PeaceCooldownSec)*1000)
+			// 上周打完、这周才结算的一局:他的行已经是本周的,上周的战功不往里加,也不拿本周的数去排上周的功臣榜。
+			sameWeek := st.WeeklyWeekKey == in.WeekKey
+			if sameWeek {
+				st.WeeklyMerit += c.MeritGain
+			}
 			switch {
 			case c.ExcludedFromStreak:
 				// AI 局不碰连胜。
@@ -1784,6 +1953,7 @@ func (r *WarRepo) SettleWarBattle(ctx context.Context, in SettleWarBattleInput) 
 				// 同对手 30 分钟内不叠连胜。
 				if !c.RepeatOpponent {
 					st.StreakCount++
+					out.GrownStreaks[c.PlayerID] = st.StreakCount
 					if c.OpponentID != 0 && c.OpponentID != st.StreakLastOpponentId {
 						st.StreakDistinctCount++
 						st.StreakLastOpponentId = c.OpponentID
@@ -1802,7 +1972,7 @@ func (r *WarRepo) SettleWarBattle(ctx context.Context, in SettleWarBattleInput) 
 			if err := savePlayerWarStateTx(ctx, tx, st); err != nil {
 				return err
 			}
-			if c.GuildID != 0 && st.WeeklyMerit > 0 {
+			if sameWeek && c.GuildID != 0 && st.WeeklyMerit > 0 {
 				if err := updateWeeklyMvpTx(ctx, tx, c.GuildID, in.WeekKey, c.PlayerID, st.WeeklyMerit, in.NowMs); err != nil {
 					return err
 				}
@@ -1813,7 +1983,7 @@ func (r *WarRepo) SettleWarBattle(ctx context.Context, in SettleWarBattleInput) 
 		//    逐字段相同才写:中间被别的结算、到期收尾改过(状态、反杀数、过期)就回冲突重算,第 1~3b 步按旧计划做的转账一并回滚。
 		//    写回的是锁内算出的整行新值,本局不涉及追杀令(计划 Touch=false)就根本不碰这张表。
 		if plan.Touch {
-			locked, err := loadBountyTx(ctx, tx, in.BountyID, true)
+			locked, err := r.loadBountyTx(ctx, tx, in.BountyID, true)
 			if err != nil {
 				return err
 			}
@@ -1978,7 +2148,7 @@ func (r *WarRepo) ExpireBounty(ctx context.Context, in ExpireBountyInput) (Expir
 				res.Op, res.HasOp = *created, true
 			}
 		}
-		locked, err := loadBountyTx(ctx, tx, b.GetBountyId(), true)
+		locked, err := r.loadBountyTx(ctx, tx, b.GetBountyId(), true)
 		if err != nil {
 			return err
 		}
@@ -2035,51 +2205,45 @@ func readGarrisonSlots(ctx context.Context, q queryer, guildID uint64) ([]*pb.Gu
 	return out, rows.Err()
 }
 
-func loadPlayerWarStatePlainTx(ctx context.Context, tx *sql.Tx, playerID uint64, zoneID, weekKey uint32) (*pb.GuildWarPlayerStateRecord, error) {
-	rec := &pb.GuildWarPlayerStateRecord{PlayerId: playerID, ZoneId: zoneID, WeeklyWeekKey: weekKey}
-	err := tx.QueryRowContext(ctx,
-		"SELECT `zone_id`,`peace_mode`,`peace_ready_at_ms`,`open_challenge`,`protect_until_ms`,`streak_count`,`streak_distinct_count`,`streak_last_opponent_id`,`weekly_week_key`,`weekly_merit`,`milestone_claimed_mask`,`dividend_claimed_count`,`bounty_protect_until_ms`,`last_garrison_refresh_ms`,`last_track_ms`,`updated_ms` FROM `"+guildWarPlayerStateTable+"` WHERE `player_id` = ?",
-		playerID).Scan(&rec.ZoneId, &rec.PeaceMode, &rec.PeaceReadyAtMs, &rec.OpenChallenge, &rec.ProtectUntilMs,
-		&rec.StreakCount, &rec.StreakDistinctCount, &rec.StreakLastOpponentId, &rec.WeeklyWeekKey, &rec.WeeklyMerit,
-		&rec.MilestoneClaimedMask, &rec.DividendClaimedCount, &rec.BountyProtectUntilMs, &rec.LastGarrisonRefreshMs,
-		&rec.LastTrackMs, &rec.UpdatedMs)
-	if errors.Is(err, sql.ErrNoRows) {
-		return rec, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-	if rec.WeeklyWeekKey != weekKey {
-		rec.WeeklyWeekKey = weekKey
-		rec.WeeklyMerit = 0
-		rec.MilestoneClaimedMask = 0
-		rec.DividendClaimedCount = 0
-	}
-	return rec, nil
-}
+// guildWarPlayerStateColumns 是个人态除主键外的全部列,次序与 scanPlayerWarState 一致。
+const guildWarPlayerStateColumns = "`zone_id`,`peace_mode`,`peace_ready_at_ms`,`open_challenge`,`protect_until_ms`,`streak_count`,`streak_distinct_count`,`streak_last_opponent_id`,`weekly_week_key`,`weekly_merit`,`milestone_claimed_mask`,`dividend_claimed_count`,`bounty_protect_until_ms`,`last_garrison_refresh_ms`,`last_track_ms`,`updated_ms`"
 
-func lockPlayerWarStateTx(ctx context.Context, tx *sql.Tx, playerID uint64, zoneID, weekKey uint32, nowMs uint64) (*pb.GuildWarPlayerStateRecord, error) {
-	if _, err := tx.ExecContext(ctx,
-		"INSERT IGNORE INTO `"+guildWarPlayerStateTable+"` (`player_id`,`zone_id`,`peace_mode`,`peace_ready_at_ms`,`open_challenge`,`protect_until_ms`,`streak_count`,`streak_distinct_count`,`streak_last_opponent_id`,`weekly_week_key`,`weekly_merit`,`milestone_claimed_mask`,`dividend_claimed_count`,`bounty_protect_until_ms`,`last_garrison_refresh_ms`,`last_track_ms`,`updated_ms`) VALUES (?,?,0,0,0,0,0,0,0,?,0,0,0,0,0,0,?)",
-		playerID, zoneID, weekKey, nowMs); err != nil {
-		return nil, err
-	}
+// scanPlayerWarState 读出一行个人态。行上记的还是往周,周战功、宝箱位、已领分红从 0 算起,随下一次写回落库。
+// 行上可能已经比 weekKey 新:周日打完、周一才结算的那一局拿的是上周的周键,而他这周已经打过别的。那几列是本周的进度,原样返回,
+// 不清也不改周键;要动它们的调用方先比 weekly_week_key。(2026-12-25 之前是周键不同就清零,晚到的一局会把人家本周刚攒的战功和领取记录抹掉。)
+func scanPlayerWarState(row *sql.Row, playerID uint64, weekKey uint32) (*pb.GuildWarPlayerStateRecord, error) {
 	rec := &pb.GuildWarPlayerStateRecord{PlayerId: playerID}
-	if err := tx.QueryRowContext(ctx,
-		"SELECT `zone_id`,`peace_mode`,`peace_ready_at_ms`,`open_challenge`,`protect_until_ms`,`streak_count`,`streak_distinct_count`,`streak_last_opponent_id`,`weekly_week_key`,`weekly_merit`,`milestone_claimed_mask`,`dividend_claimed_count`,`bounty_protect_until_ms`,`last_garrison_refresh_ms`,`last_track_ms`,`updated_ms` FROM `"+guildWarPlayerStateTable+"` WHERE `player_id` = ? FOR UPDATE",
-		playerID).Scan(&rec.ZoneId, &rec.PeaceMode, &rec.PeaceReadyAtMs, &rec.OpenChallenge, &rec.ProtectUntilMs,
+	if err := row.Scan(&rec.ZoneId, &rec.PeaceMode, &rec.PeaceReadyAtMs, &rec.OpenChallenge, &rec.ProtectUntilMs,
 		&rec.StreakCount, &rec.StreakDistinctCount, &rec.StreakLastOpponentId, &rec.WeeklyWeekKey, &rec.WeeklyMerit,
 		&rec.MilestoneClaimedMask, &rec.DividendClaimedCount, &rec.BountyProtectUntilMs, &rec.LastGarrisonRefreshMs,
 		&rec.LastTrackMs, &rec.UpdatedMs); err != nil {
 		return nil, err
 	}
-	if rec.WeeklyWeekKey != weekKey {
-		rec.WeeklyWeekKey = weekKey
-		rec.WeeklyMerit = 0
-		rec.MilestoneClaimedMask = 0
-		rec.DividendClaimedCount = 0
+	if rec.WeeklyWeekKey < weekKey {
+		rec.WeeklyWeekKey, rec.WeeklyMerit, rec.MilestoneClaimedMask, rec.DividendClaimedCount = weekKey, 0, 0, 0
 	}
 	return rec, nil
+}
+
+// readPlayerWarState 普通读一行个人态,没有行按全 0 返回。
+func readPlayerWarState(ctx context.Context, q queryer, playerID uint64, zoneID, weekKey uint32) (*pb.GuildWarPlayerStateRecord, error) {
+	rec, err := scanPlayerWarState(q.QueryRowContext(ctx,
+		"SELECT "+guildWarPlayerStateColumns+" FROM `"+guildWarPlayerStateTable+"` WHERE `player_id` = ?", playerID), playerID, weekKey)
+	if errors.Is(err, sql.ErrNoRows) {
+		return &pb.GuildWarPlayerStateRecord{PlayerId: playerID, ZoneId: zoneID, WeeklyWeekKey: weekKey}, nil
+	}
+	return rec, err
+}
+
+// lockPlayerWarStateTx 锁住一行个人态(锁序 16),没有行先建。刚建的行 updated_ms 是 0,和「没有行」读出来一样(PlayerStateBasis 靠它比对)。
+func lockPlayerWarStateTx(ctx context.Context, tx *sql.Tx, playerID uint64, zoneID, weekKey uint32) (*pb.GuildWarPlayerStateRecord, error) {
+	if _, err := tx.ExecContext(ctx,
+		"INSERT IGNORE INTO `"+guildWarPlayerStateTable+"` (`player_id`,`zone_id`,`peace_mode`,`peace_ready_at_ms`,`open_challenge`,`protect_until_ms`,`streak_count`,`streak_distinct_count`,`streak_last_opponent_id`,`weekly_week_key`,`weekly_merit`,`milestone_claimed_mask`,`dividend_claimed_count`,`bounty_protect_until_ms`,`last_garrison_refresh_ms`,`last_track_ms`,`updated_ms`) VALUES (?,?,0,0,0,0,0,0,0,?,0,0,0,0,0,0,0)",
+		playerID, zoneID, weekKey); err != nil {
+		return nil, err
+	}
+	return scanPlayerWarState(tx.QueryRowContext(ctx,
+		"SELECT "+guildWarPlayerStateColumns+" FROM `"+guildWarPlayerStateTable+"` WHERE `player_id` = ? FOR UPDATE", playerID), playerID, weekKey)
 }
 
 func savePlayerWarStateTx(ctx context.Context, tx *sql.Tx, rec *pb.GuildWarPlayerStateRecord) error {
@@ -2162,89 +2326,20 @@ func updateWeeklyMvpTx(ctx context.Context, tx *sql.Tx, guildID uint64, weekKey 
 	return saveWeeklyProgressTx(ctx, tx, prog)
 }
 
-func estimatePendingDividendSharesTx(ctx context.Context, tx *sql.Tx, zoneID uint32, guildID uint64, weekKey, intervalSec, capShares uint32, nowMs uint64) uint32 {
-	if intervalSec == 0 || guildID == 0 {
-		return 0
-	}
-	var lastDiv uint64
-	var divWeek, weeklyCnt uint32
-	err := tx.QueryRowContext(ctx,
-		"SELECT `last_dividend_at_ms`,`dividend_week_key`,`weekly_dividend_count` FROM `"+guildWarLeylineTable+"` WHERE `zone_id` = ? AND `owner_guild_id` = ? LIMIT 1",
-		zoneID, guildID).Scan(&lastDiv, &divWeek, &weeklyCnt)
-	if err != nil {
-		return 0
-	}
-	if divWeek != weekKey {
-		weeklyCnt = 0
-	}
-	if weeklyCnt >= capShares || lastDiv == 0 || nowMs <= lastDiv {
-		return 0
-	}
-	elapsed := uint32((nowMs - lastDiv) / (uint64(intervalSec) * 1000))
-	if weeklyCnt+elapsed > capShares {
-		elapsed = capShares - weeklyCnt
-	}
-	return elapsed
-}
-
-func accrueGuildDividendTx(ctx context.Context, tx *sql.Tx, zoneID uint32, guildID uint64, weekKey, intervalSec, capShares uint32, nowMs uint64) (uint32, error) {
-	if intervalSec == 0 || guildID == 0 {
-		return 0, nil
-	}
-	var leylineID uint32
-	var lastDiv uint64
-	var divWeek, weeklyCnt uint32
-	err := tx.QueryRowContext(ctx,
-		"SELECT `leyline_id`,`last_dividend_at_ms`,`dividend_week_key`,`weekly_dividend_count` FROM `"+guildWarLeylineTable+"` WHERE `zone_id` = ? AND `owner_guild_id` = ? LIMIT 1 FOR UPDATE",
-		zoneID, guildID).Scan(&leylineID, &lastDiv, &divWeek, &weeklyCnt)
-	if errors.Is(err, sql.ErrNoRows) {
-		return 0, nil
-	}
-	if err != nil {
-		return 0, err
-	}
-	if divWeek != weekKey {
-		divWeek = weekKey
-		weeklyCnt = 0
-	}
-	stepMs := uint64(intervalSec) * 1000
-	if lastDiv == 0 {
-		lastDiv = nowMs
-	}
-	if nowMs <= lastDiv || weeklyCnt >= capShares {
-		return 0, nil
-	}
-	elapsed := uint32((nowMs - lastDiv) / stepMs)
-	if elapsed == 0 {
-		return 0, nil
-	}
-	if weeklyCnt+elapsed > capShares {
-		elapsed = capShares - weeklyCnt
-	}
-	nextLast := lastDiv + uint64(elapsed)*stepMs
-	weeklyCnt += elapsed
-	if _, err := tx.ExecContext(ctx,
-		"UPDATE `"+guildWarLeylineTable+"` SET `last_dividend_at_ms`=?,`dividend_week_key`=?,`weekly_dividend_count`=?,`updated_ms`=? WHERE `zone_id`=? AND `leyline_id`=?",
-		nextLast, divWeek, weeklyCnt, nowMs, zoneID, leylineID); err != nil {
-		return 0, err
-	}
-	return elapsed, nil
-}
-
 // loadBountyTx 在事务里按主键读一张追杀令。forUpdate=true 是写前的完整主键点锁(锁序位置 17,TiDB 走 Point_Get);
 // false 是结算定计划用的普通读(不加锁,结论在锁序末尾由点锁复核)。
-func loadBountyTx(ctx context.Context, tx *sql.Tx, bountyID uint64, forUpdate bool) (*pb.GuildWarBountyRecord, error) {
+func (r *WarRepo) loadBountyTx(ctx context.Context, tx *sql.Tx, bountyID uint64, forUpdate bool) (*pb.GuildWarBountyRecord, error) {
 	q := "SELECT " + guildWarBountyColumns + " FROM `" + guildWarBountyTable + "` WHERE `bounty_id` = ?"
 	if forUpdate {
 		q += " FOR UPDATE"
 	}
-	return scanBountyRow(tx.QueryRowContext(ctx, q, bountyID).Scan)
+	return r.scanBountyRow(tx.QueryRowContext(ctx, q, bountyID).Scan)
 }
 
-func scanBounties(rows *sql.Rows) ([]*pb.GuildWarBountyRecord, error) {
+func (r *WarRepo) scanBounties(rows *sql.Rows) ([]*pb.GuildWarBountyRecord, error) {
 	var out []*pb.GuildWarBountyRecord
 	for rows.Next() {
-		rec, err := scanBountyRow(rows.Scan)
+		rec, err := r.scanBountyRow(rows.Scan)
 		if err != nil {
 			return nil, err
 		}
@@ -2258,12 +2353,9 @@ func scanBounties(rows *sql.Rows) ([]*pb.GuildWarBountyRecord, error) {
 func lockZoneLeylinesTx(ctx context.Context, tx *sql.Tx, zoneID uint32) ([]*pb.GuildWarLeylineRecord, error) {
 	out := make([]*pb.GuildWarLeylineRecord, 0, len(war.AllLeylines))
 	for _, meta := range war.AllLeylines { // AllLeylines 按 ID 升序
-		rec := &pb.GuildWarLeylineRecord{}
-		err := tx.QueryRowContext(ctx,
-			"SELECT `zone_id`,`leyline_id`,`owner_guild_id`,`banner_hp`,`shield_until_ms`,`captured_at_ms`,`last_dividend_at_ms`,`dividend_week_key`,`weekly_dividend_count`,`last_siege_alert_ms`,`updated_ms` FROM `"+guildWarLeylineTable+"` WHERE `zone_id` = ? AND `leyline_id` = ? FOR UPDATE",
-			zoneID, meta.ID).Scan(&rec.ZoneId, &rec.LeylineId, &rec.OwnerGuildId, &rec.BannerHp, &rec.ShieldUntilMs,
-			&rec.CapturedAtMs, &rec.LastDividendAtMs, &rec.DividendWeekKey, &rec.WeeklyDividendCount,
-			&rec.LastSiegeAlertMs, &rec.UpdatedMs)
+		rec, err := scanLeyline(tx.QueryRowContext(ctx,
+			"SELECT "+guildWarLeylineColumns+" FROM `"+guildWarLeylineTable+"` WHERE `zone_id` = ? AND `leyline_id` = ? FOR UPDATE",
+			zoneID, meta.ID).Scan)
 		if errors.Is(err, sql.ErrNoRows) {
 			continue
 		}
@@ -2275,13 +2367,27 @@ func lockZoneLeylinesTx(ctx context.Context, tx *sql.Tx, zoneID uint32) ([]*pb.G
 	return out, nil
 }
 
-// readBountyPayoutCountTx 普通读某人某游戏日已领的追杀 / 撕单赏金次数(完整主键等值;没有计数行 = 0)。
-// 只给结算定计划用;真正占次数的是持着 seq 行之后的 upsertCounterWithLimit。
-func readBountyPayoutCountTx(ctx context.Context, tx *sql.Tx, playerID uint64, dayKey uint32) (uint32, error) {
+// BountyPayoutsToday 是某人这个游戏日已领的追杀 / 反杀 / 撕单赏金次数。
+func (r *WarRepo) BountyPayoutsToday(ctx context.Context, playerID uint64, dayKey uint32) (uint32, error) {
+	return readBountyPayoutCount(ctx, r.db, playerID, dayKey)
+}
+
+// PublicBountiesToday 是本帮这个游戏日已发的公费追杀令张数。
+func (r *WarRepo) PublicBountiesToday(ctx context.Context, guildID uint64, dayKey uint32) (uint32, error) {
+	return readDailyCount(ctx, r.db, guildID, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_WAR_PUBLIC_BOUNTY, publicBountyCounterRefID, dayKey)
+}
+
+func readBountyPayoutCount(ctx context.Context, q queryer, playerID uint64, dayKey uint32) (uint32, error) {
+	return readDailyCount(ctx, q, playerID, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_WAR_BOUNTY_PAYOUT, bountyPayoutCounterRefID, dayKey)
+}
+
+// readDailyCount 按主键普通读一行日计数,没有行 = 0。subjectID 是计数的主体:玩家号,公费追杀令是帮会号。
+// 只给结算定计划与面板显示用;真正占次数的是持着 seq 行(公费档是帮会行)之后的 upsertCounterWithLimit。
+func readDailyCount(ctx context.Context, q queryer, subjectID uint64, kind pb.GuildDailyCounterKind, refID, dayKey uint32) (uint32, error) {
 	var used uint32
-	err := tx.QueryRowContext(ctx,
+	err := q.QueryRowContext(ctx,
 		"SELECT `used_count` FROM `guild_daily_counter` WHERE `player_id` = ? AND `counter_kind` = ? AND `ref_id` = ? AND `period_key` = ?",
-		playerID, int32(pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_WAR_BOUNTY_PAYOUT), bountyPayoutCounterRefID, dayKey).Scan(&used)
+		subjectID, int32(kind), refID, dayKey).Scan(&used)
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, nil
 	}
@@ -2328,7 +2434,8 @@ func scanFeudRow(scan func(dest ...any) error) (*pb.GuildWarFeudRecord, error) {
 	return rec, err
 }
 
-// GetActiveOrPendingFeud 返回本帮当前待应答或激战中的约战战书，并惰性收口已超时的战书。
+// GetActiveOrPendingFeud 返回本帮当前待应答或激战中的约战战书，并惰性收口已超时的战书。收口没写成就返回错误:
+// 当成「没有约战」的话,总览会少一场,发新战书会被这封没收掉的旧战书挡住、却报成「已有约战」。
 // 到点后、结算宽限(war.FeudSettleAtMs)内的约战还没收官,照实按进行中返回;展示与发新战书的冷却由调用方按 ends_at 判断。
 func (r *WarRepo) GetActiveOrPendingFeud(ctx context.Context, guildID uint64, nowMs uint64) (*pb.GuildWarFeudRecord, *pb.GuildWarFeudRecord, error) {
 	row := r.db.QueryRowContext(ctx,
@@ -2341,10 +2448,10 @@ func (r *WarRepo) GetActiveOrPendingFeud(ctx context.Context, guildID uint64, no
 		return nil, nil, err
 	}
 	if rec.GetStatus() == uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_PENDING) && rec.GetAcceptDeadlineMs() > 0 && nowMs >= rec.GetAcceptDeadlineMs() {
-		_, _ = r.db.ExecContext(ctx,
+		_, err := r.db.ExecContext(ctx,
 			"UPDATE `"+guildWarFeudTable+"` SET `status`=?,`updated_ms`=? WHERE `feud_id`=? AND `status`=1",
 			uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_EXPIRED), nowMs, rec.GetFeudId())
-		return nil, nil, nil
+		return nil, nil, err
 	}
 	if rec.GetStatus() == uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_ACTIVE) && rec.GetEndsAtMs() > 0 && nowMs >= rec.GetEndsAtMs() {
 		if nowMs < war.FeudSettleAtMs(rec.GetEndsAtMs()) {
@@ -2354,19 +2461,20 @@ func (r *WarRepo) GetActiveOrPendingFeud(ctx context.Context, guildID uint64, no
 		// 胜方按这次普通读到的比分定;条件里带上这份比分,读后有帮战结算计入了比分(结算事务锁约战行)就不收官,下次读再收,
 		// 不会漏算收官前最后几局。
 		winner := war.ResolveFeudWinner(rec.GetIssuerGuildId(), rec.GetTargetGuildId(), rec.GetIssuerWins(), rec.GetTargetWins(), rec.GetIssuerMerit(), rec.GetTargetMerit())
-		res, uErr := r.db.ExecContext(ctx,
+		res, err := r.db.ExecContext(ctx,
 			"UPDATE `"+guildWarFeudTable+"` SET `status`=?,`winner_guild_id`=?,`updated_ms`=? WHERE `feud_id`=? AND `status`=2 AND `issuer_wins`=? AND `target_wins`=? AND `issuer_merit`=? AND `target_merit`=?",
 			uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_FINISHED), winner, nowMs, rec.GetFeudId(),
 			rec.GetIssuerWins(), rec.GetTargetWins(), rec.GetIssuerMerit(), rec.GetTargetMerit())
-		if uErr == nil {
-			if aff, _ := res.RowsAffected(); aff > 0 {
-				rec.Status = uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_FINISHED)
-				rec.WinnerGuildId = winner
-				rec.UpdatedMs = nowMs
-				return nil, rec, nil
-			}
+		if err != nil {
+			return nil, nil, err
 		}
-		return nil, nil, nil
+		if finished, err := res.RowsAffected(); err != nil || finished == 0 {
+			return nil, nil, err
+		}
+		rec.Status = uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_FINISHED)
+		rec.WinnerGuildId = winner
+		rec.UpdatedMs = nowMs
+		return nil, rec, nil
 	}
 	return rec, nil, nil
 }
@@ -2402,15 +2510,10 @@ func feudCooldownEndsAt(ctx context.Context, q interface {
 
 // IssueFeud 发一封约战战书。一个帮同时至多一封待应答或进行中的战书:战书还没写进去时没有行可锁,所以先按帮会号升序锁住两帮的
 // 帮会行(锁序位置 1)再查,同时发来的战书在帮会行上排队,后到的查得到先提交的那一封。
+// 到点还没收口的旧战书同样算没结束:调用方先用 GetActiveOrPendingFeud 给两帮收口,收了官的那场由调用方播报。
 // 错误语义:ErrGuildGone(两帮之一刚解散)/ ErrWarFeudAlreadyActive / ErrWarFeudCooldown / ErrWriteConflict。
 func (r *WarRepo) IssueFeud(ctx context.Context, rec *pb.GuildWarFeudRecord, cooldownSec uint32, nowMs uint64) (*pb.GuildWarFeudRecord, error) {
 	issuer, target := rec.GetIssuerGuildId(), rec.GetTargetGuildId()
-	if _, _, err := r.GetActiveOrPendingFeud(ctx, issuer, nowMs); err != nil {
-		return nil, err
-	}
-	if _, _, err := r.GetActiveOrPendingFeud(ctx, target, nowMs); err != nil {
-		return nil, err
-	}
 	err := r.guilds.inTx(ctx, "war_feud_issue", func(ctx context.Context, tx *sql.Tx) error {
 		for _, guildID := range []uint64{min(issuer, target), max(issuer, target)} {
 			if _, err := lockGuildRow(ctx, tx, guildID); err != nil {
@@ -2449,59 +2552,92 @@ func (r *WarRepo) IssueFeud(ctx context.Context, rec *pb.GuildWarFeudRecord, coo
 	return rec, nil
 }
 
+// RespondFeud 应一封还没过应答时限的战书:收到战书的帮可以应战,两帮都可以让它作罢(拒战 / 撤回)。
+// 错误语义:ErrWarFeudNotFound(没有这封、已经应过、过了时限、不该由本帮应)/ ErrWriteConflict。
 func (r *WarRepo) RespondFeud(ctx context.Context, feudID, responderGuildID uint64, accept bool, durationSec uint32, nowMs uint64) (*pb.GuildWarFeudRecord, error) {
-	tx, err := r.db.BeginTx(ctx, nil)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = tx.Rollback() }()
-
-	row := tx.QueryRowContext(ctx,
-		"SELECT "+guildWarFeudColumns+" FROM `"+guildWarFeudTable+"` WHERE `feud_id`=? FOR UPDATE",
-		feudID)
-	rec, err := scanFeudRow(row.Scan)
-	if err != nil {
-		return nil, err
-	}
-	if rec == nil || rec.GetStatus() != uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_PENDING) {
-		return nil, ErrWarFeudNotFound
-	}
-	if rec.GetAcceptDeadlineMs() > 0 && nowMs >= rec.GetAcceptDeadlineMs() {
-		_, _ = tx.ExecContext(ctx, "UPDATE `"+guildWarFeudTable+"` SET `status`=?,`updated_ms`=? WHERE `feud_id`=?",
-			uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_EXPIRED), nowMs, feudID)
-		_ = tx.Commit()
-		return nil, ErrWarFeudNotFound
-	}
-	if accept {
-		if responderGuildID != rec.GetTargetGuildId() {
-			return nil, ErrWarFeudNotFound
+	var responded *pb.GuildWarFeudRecord
+	err := r.guilds.inTx(ctx, "war_feud_respond", func(ctx context.Context, tx *sql.Tx) error {
+		rec, err := lockFeudRow(ctx, tx, feudID)
+		if err != nil {
+			return err
 		}
-		endsAt := nowMs + uint64(durationSec)*1000
-		if _, err := tx.ExecContext(ctx,
-			"UPDATE `"+guildWarFeudTable+"` SET `status`=?,`started_at_ms`=?,`ends_at_ms`=?,`updated_ms`=? WHERE `feud_id`=?",
-			uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_ACTIVE), nowMs, endsAt, nowMs, feudID); err != nil {
-			return nil, err
+		// 过了应答时限的也当作不在:行改成过期由 GetActiveOrPendingFeud 收口,这里不改。
+		if rec.GetStatus() != uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_PENDING) ||
+			(rec.GetAcceptDeadlineMs() > 0 && nowMs >= rec.GetAcceptDeadlineMs()) {
+			return ErrWarFeudNotFound
 		}
-		rec.Status = uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_ACTIVE)
-		rec.StartedAtMs = nowMs
-		rec.EndsAtMs = endsAt
-		rec.UpdatedMs = nowMs
-	} else {
-		if responderGuildID != rec.GetTargetGuildId() && responderGuildID != rec.GetIssuerGuildId() {
-			return nil, ErrWarFeudNotFound
-		}
-		if _, err := tx.ExecContext(ctx,
-			"UPDATE `"+guildWarFeudTable+"` SET `status`=?,`updated_ms`=? WHERE `feud_id`=?",
-			uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_DECLINED), nowMs, feudID); err != nil {
-			return nil, err
+		if responderGuildID != rec.GetTargetGuildId() && (accept || responderGuildID != rec.GetIssuerGuildId()) {
+			return ErrWarFeudNotFound
 		}
 		rec.Status = uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_DECLINED)
+		if accept {
+			rec.Status = uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_ACTIVE)
+			rec.StartedAtMs, rec.EndsAtMs = nowMs, nowMs+uint64(durationSec)*1000
+		}
 		rec.UpdatedMs = nowMs
-	}
-	if err := tx.Commit(); err != nil {
+		if _, err := tx.ExecContext(ctx,
+			"UPDATE `"+guildWarFeudTable+"` SET `status`=?,`started_at_ms`=?,`ends_at_ms`=?,`updated_ms`=? WHERE `feud_id`=?",
+			rec.GetStatus(), rec.GetStartedAtMs(), rec.GetEndsAtMs(), nowMs, feudID); err != nil {
+			return err
+		}
+		responded = rec
+		return nil
+	})
+	if err != nil {
 		return nil, err
 	}
-	return rec, nil
+	return responded, nil
+}
+
+func lockFeudRow(ctx context.Context, tx *sql.Tx, feudID uint64) (*pb.GuildWarFeudRecord, error) {
+	return scanFeudRow(tx.QueryRowContext(ctx,
+		"SELECT "+guildWarFeudColumns+" FROM `"+guildWarFeudTable+"` WHERE `feud_id`=? FOR UPDATE", feudID).Scan)
+}
+
+// closeFeudsOfDisbandedGuildTx 是解散事务里约战的那一段(锁序 22,排在守旗快照 14 之后、删 guild 行之前):没应的战书作废;正在打的
+// 当场收官,算对手赢(本帮弃战)。不收的话对手一直占着「已有约战」,最长 2 小时 10 分钟发不了也接不了新战书。已经到点、只等结果的
+// 那场不动,照常过了结算宽限按比分收官。返回被弃战收官的那场,没有为 nil。
+//
+// 候选集完整性:发战书先锁两帮的帮会行(IssueFeud),本事务一直持有本帮那一行,持锁之后普通读出的就是全集(同时至多一封)。
+// 应战、计分、收官只锁约战行,不碰帮会行,所以点锁之后按锁内读到的状态再判。
+func closeFeudsOfDisbandedGuildTx(ctx context.Context, tx *sql.Tx, guildID, nowMs uint64) (*pb.GuildWarFeudRecord, error) {
+	feudIDs, err := readIDColumn(ctx, tx,
+		"(SELECT `feud_id` FROM `"+guildWarFeudTable+"` WHERE `issuer_guild_id`=? AND `status` IN (1,2))"+
+			" UNION ALL (SELECT `feud_id` FROM `"+guildWarFeudTable+"` WHERE `target_guild_id`=? AND `status` IN (1,2)) ORDER BY `feud_id`",
+		guildID, guildID)
+	if err != nil {
+		return nil, fmt.Errorf("read open feuds of disbanded guild %d: %w", guildID, err)
+	}
+	var forfeited *pb.GuildWarFeudRecord
+	for _, feudID := range feudIDs {
+		rec, err := lockFeudRow(ctx, tx, feudID)
+		if err != nil {
+			return nil, fmt.Errorf("lock feud %d of disbanded guild %d: %w", feudID, guildID, err)
+		}
+		switch pb.GuildWarFeudStatus(rec.GetStatus()) {
+		case pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_PENDING:
+			rec.Status = uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_EXPIRED)
+		case pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_ACTIVE:
+			if nowMs >= rec.GetEndsAtMs() {
+				continue
+			}
+			rec.Status, rec.EndsAtMs = uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_FINISHED), nowMs
+			rec.WinnerGuildId = rec.GetIssuerGuildId()
+			if guildID == rec.GetIssuerGuildId() {
+				rec.WinnerGuildId = rec.GetTargetGuildId()
+			}
+			forfeited = rec
+		default:
+			continue // 读到之后、点锁之前已经被应掉或收官
+		}
+		rec.UpdatedMs = nowMs
+		if _, err := tx.ExecContext(ctx,
+			"UPDATE `"+guildWarFeudTable+"` SET `status`=?,`ends_at_ms`=?,`winner_guild_id`=?,`updated_ms`=? WHERE `feud_id`=?",
+			rec.GetStatus(), rec.GetEndsAtMs(), rec.GetWinnerGuildId(), nowMs, feudID); err != nil {
+			return nil, fmt.Errorf("close feud %d of disbanded guild %d: %w", feudID, guildID, err)
+		}
+	}
+	return forfeited, nil
 }
 
 // GetActiveFeudBetween 查询两帮当前是否处于 2 小时宿敌约战激战窗口内。
@@ -2528,10 +2664,7 @@ func (r *WarRepo) GetActiveFeudBetween(ctx context.Context, g1, g2 uint64, nowMs
 // 就该整笔重算成非约战局。约战到点收官不在这里(本局结束一定早于约战结束),由 GetActiveOrPendingFeud 过了结算宽限
 // (war.FeudSettleGraceSec)再惰性收口;宽限过后才到的对局查不到进行中的约战,按非约战局结算。
 func recordFeudBattleTx(ctx context.Context, tx *sql.Tx, feudID, atkGuildID, defGuildID uint64, atkWon, defWon bool, atkMerit, defMerit, nowMs uint64) error {
-	row := tx.QueryRowContext(ctx,
-		"SELECT "+guildWarFeudColumns+" FROM `"+guildWarFeudTable+"` WHERE `feud_id`=? FOR UPDATE",
-		feudID)
-	rec, err := scanFeudRow(row.Scan)
+	rec, err := lockFeudRow(ctx, tx, feudID)
 	if err != nil {
 		return err
 	}

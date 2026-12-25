@@ -65,11 +65,6 @@ func recoveryDefaults() config.AssetOpConf {
 	}
 }
 
-// fakeOpIDs 是假号段,只为满足 reconcile.Deps.OpIDs;本文件的用例不发号。
-type fakeOpIDs struct{}
-
-func (fakeOpIDs) Next(context.Context) (uint64, error) { return 1, nil }
-
 // TestRecoveryFromMapsEveryKey:七个落地恢复键逐项换算(毫秒 → Duration、天 → Duration)。
 // 漏一项的表现是"配置改了没反应",且全程零报错。
 func TestRecoveryFromMapsEveryKey(t *testing.T) {
@@ -122,7 +117,6 @@ func TestRecoveryFromDefaultsMatchAssetopAndPassNewLoop(t *testing.T) {
 	p, err := reconcile.New(reconcile.Deps{
 		Ops:      repo,
 		Caller:   &assetop.Caller{Signer: signer},
-		OpIDs:    fakeOpIDs{},
 		Ledger:   persistedLedger(dspb.NewDataServiceClient(nil)),
 		Recovery: r,
 	})
@@ -396,7 +390,7 @@ func newStartableAssetChannel(t *testing.T, metrics *assetop.Metrics) *AssetChan
 	if err != nil {
 		t.Fatalf("NewSigner: %v", err)
 	}
-	p, err := reconcile.New(reconcile.Deps{Ops: repo, Caller: &assetop.Caller{Signer: signer}, OpIDs: fakeOpIDs{},
+	p, err := reconcile.New(reconcile.Deps{Ops: repo, Caller: &assetop.Caller{Signer: signer},
 		Ledger: persistedLedger(dspb.NewDataServiceClient(nil)), Metrics: metrics})
 	if err != nil {
 		t.Fatalf("reconcile.New: %v", err)

@@ -15,12 +15,15 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 
 	"player_locator/internal/svc"
+	common "proto/common/base"
 	pb "proto/player_locator"
+	smpb "proto/scene_manager"
 	"shared/redisslot"
 )
 
@@ -123,6 +126,84 @@ func TestMarkOffline_LeaveSceneFailureEnqueuesImmediatelyWithoutGate(t *testing.
 	queued := &pb.PlayerSession{}
 	require.NoError(t, proto.Unmarshal(claims[0].payload, queued))
 	assert.Empty(t, queued.GateId)
+}
+
+// diesDuringLeaveScene 模拟 player_locator 进程死在「会话已删、scene_manager 还没答复」之间。
+type diesDuringLeaveScene struct{ *fakeSceneManagerClient }
+
+func (diesDuringLeaveScene) LeaveScene(context.Context, *smpb.LeaveSceneRequest, ...grpc.CallOption) (*common.Empty, error) {
+	panic("the process died")
+}
+
+// 清理任务与删会话在同一段脚本里登记,所以进程死在通知 scene_manager 的途中也不会丢:到点由 LeaseMonitor 补做。
+// 这之前重新登录被清理屏障挡着,不会和迟到的清理撞在一起。
+func TestMarkOffline_CleanupSurvivesACrashDuringLeaveScene(t *testing.T) {
+	const playerID = uint64(17121)
+	sc, fake, session := leaveReleaseSetup(t, playerID)
+	ctx := context.Background()
+	sc.SceneManagerClient = diesDuringLeaveScene{fake}
+
+	start := time.Now()
+	require.Panics(t, func() {
+		_, _ = NewMarkOfflineLogic(ctx, sc).MarkOffline(&pb.MarkOfflineRequest{
+			PlayerId: playerID, ExpectedSessionId: session.SessionId, ExpectedSessionVersion: session.SessionVersion,
+		})
+	})
+	_, err := NewSetSessionLogic(ctx, sc).SetSession(&pb.SetSessionRequest{Session: makeTestSession(playerID)})
+	require.ErrorIs(t, err, ErrSessionCleanupPending)
+
+	sc.SceneManagerClient = fake
+	claims, err := claimExpiredLeases(ctx, sc, redisslot.PlayerSlot(playerID), start.Add(offlineCleanupTakeover+time.Second), 10, 5*time.Second)
+	require.NoError(t, err)
+	require.Len(t, claims, 1)
+	handleLeaseExpiry(ctx, sc, claims[0])
+	calls := fake.leaveCalls()
+	require.Len(t, calls, 1)
+	assert.Equal(t, session.SessionId, calls[0].SessionId)
+	_, err = NewSetSessionLogic(ctx, sc).SetSession(&pb.SetSessionRequest{Session: makeTestSession(playerID)})
+	require.NoError(t, err, "补做完就放行")
+}
+
+// 同步那次就做完时,登记的清理任务当场撤掉:玩家可以立刻重新登录,也不会再清一次。
+func TestMarkOffline_SuccessLeavesNoCleanupBehind(t *testing.T) {
+	const playerID = uint64(17122)
+	sc, fake, session := leaveReleaseSetup(t, playerID)
+	ctx := context.Background()
+
+	start := time.Now()
+	_, err := NewMarkOfflineLogic(ctx, sc).MarkOffline(&pb.MarkOfflineRequest{
+		PlayerId: playerID, ExpectedSessionId: session.SessionId, ExpectedSessionVersion: session.SessionVersion,
+	})
+	require.NoError(t, err)
+	require.Len(t, fake.leaveCalls(), 1)
+	claims, err := claimExpiredLeases(ctx, sc, redisslot.PlayerSlot(playerID), start.Add(time.Minute), 10, 5*time.Second)
+	require.NoError(t, err)
+	assert.Empty(t, claims)
+	_, err = NewSetSessionLogic(ctx, sc).SetSession(&pb.SetSessionRequest{Session: makeTestSession(playerID)})
+	require.NoError(t, err)
+}
+
+// 同步那次耽搁太久,任务早被 LeaseMonitor 做完、玩家又登录并断线了:迟到的收尾不能撤掉或提前新的断线租约。
+func TestSettleOfflineCleanup_IgnoresANewerLease(t *testing.T) {
+	const playerID = uint64(17123)
+	sc, _, session := leaveReleaseSetup(t, playerID)
+	ctx := context.Background()
+	_, err := NewSetDisconnectingLogic(ctx, sc).SetDisconnecting(&pb.SetDisconnectingRequest{
+		PlayerId: playerID, SessionId: session.SessionId, LeaseTtlSeconds: 30,
+	})
+	require.NoError(t, err)
+	member, ready := strconv.FormatUint(playerID, 10), leaseKeysForPlayer(playerID).ready
+	deadline, err := sc.PlayerRedis.ZScore(ctx, ready, member).Result()
+	require.NoError(t, err)
+
+	stale, err := offlineCleanupPayload(session)
+	require.NoError(t, err)
+	for _, retryAt := range []time.Time{{}, time.Now()} {
+		require.NoError(t, settleOfflineCleanup(ctx, sc, playerID, stale, retryAt))
+		got, err := sc.PlayerRedis.ZScore(ctx, ready, member).Result()
+		require.NoError(t, err, "新的断线租约还在")
+		assert.Equal(t, deadline, got)
+	}
 }
 
 // 清理任务重试时 scene_manager 仍回"等持有者释放":claim 保留在 processing、不 ack;之后拿到证据删掉就 ack。

@@ -130,9 +130,9 @@ try {
             '{"caller":"trace/agent.go:129","content":"[otel] error: traces export: context deadline exceeded: rpc error: code = DeadlineExceeded desc = context deadline exceeded","level":"error"}'
             '{"caller":"clientplayerlogin/deprecation.go:127","content":"[DEPRECATION] ClientPlayerLogin.Login called via legacy cpp gate credential path (auth_type=password total_legacy=1 total_new=0). New clients should POST /api/login on Java Gateway; the gate path is kept for backwards compatibility until ops sets LegacyGateLoginEnabled=false.","level":"error"}'
             '{"caller":"contentguard/contentguard.go:144","content":"[contentguard] chat runs with ContentGuard.Optional: true: player text passes unchecked whenever the content guard is unreachable (local development only)","level":"error"}'
-            '{"caller":"clientinterceptors/durationinterceptor.go:35","content":"fail - etcd:/127.0.0.1:2379/contentguard.rpc/content_guard.ContentGuard/CheckText - scene:TEXT_SCENE_GUILD_NAME  text:\"保序210e8176\"  player_id:322540568815208439 - rpc error: code = Unavailable desc = last resolver error: produced zero addresses","duration":"0.0ms","level":"error"}'
-            '{"caller":"contentguard/contentguard.go:282","content":"[contentguard] check failed (scene=TEXT_SCENE_GUILD_NAME), passing the text UNCHECKED because ContentGuard.Optional is true: rpc error: code = Unavailable desc = last resolver error: produced zero addresses","level":"error"}'
-            '{"caller":"internal/discovbuilder.go:35","content":"bad resolver state","level":"error"}'
+            '{"caller":"clientinterceptors/durationinterceptor.go:35","content":"fail - etcd:/contentguard.rpc/content_guard.ContentGuard/CheckText - scene:TEXT_SCENE_GUILD_NAME  text:\"保序210e8176\"  player_id:322540568815208439 - rpc error: code = Unavailable desc = last resolver error: resolve contentguard.rpc/: no instance is registered in etcd","duration":"0.0ms","level":"error"}'
+            '{"caller":"contentguard/contentguard.go:282","content":"[contentguard] check failed (scene=TEXT_SCENE_GUILD_NAME), passing the text UNCHECKED because ContentGuard.Optional is true: rpc error: code = Unavailable desc = last resolver error: resolve contentguard.rpc/: no instance is registered in etcd","level":"error"}'
+            '{"caller":"grpcclient/discovery.go:185","content":"[grpcclient] matchservice.rpc/ is unresolved, existing connections stay in use: no instance is registered in etcd","level":"error"}'
             '{"content":"[World] Failed to call CreateScene for conf 1 scene 96988212743929856: dial scene node 2: scene node 2 not found in etcd","level":"error"}'
             '{"content":"[LeaveRelease] session-ended ReleasePlayer failed (next LeaveScene retry will resend): player=192702348177183817 zone=2 node=2 expected_owner_epoch=1797598391351 covered_session=262153 covered_generation=1797598391307 err=dial scene node 2: scene node 2 not found in etcd","level":"error"}'
             '{"caller":"./login.go:106","content":"SECURITY WARNING: secret GateToken: the primary key is a placeholder value; it has been in git / deploy scripts / docs, so it is effectively public","level":"error"}'
@@ -149,6 +149,8 @@ try {
             '{"content":"LeaseMonitor: cleanup side effects player=8545318271738224235 failed; claim retained for retry: SceneManager.LeaveScene player=8545318271738224235: rpc error: code = Unavailable","level":"error"}'
             '{"content":"[match.pool] Failed to read pool team launches segment=pool:1:2:3:region:0: authority SQL outcome unknown","level":"error"}'
             '{"caller":"prometheus/agent.go:42","content":"listen tcp 0.0.0.0:10101: bind: An attempt was made to access a socket in a way forbidden by its access permissions.","level":"error"}'
+            # 发现名单读不到,是 etcd 出了问题,不是对端还没登记。
+            '{"content":"[grpcclient] matchservice.rpc/ is unresolved, existing connections stay in use: read the instance list from etcd: context deadline exceeded","level":"error"}'
             # 内容审查起着,但是超时。
             '{"content":"[contentguard] check failed (scene=TEXT_SCENE_CHAT), passing the text UNCHECKED because ContentGuard.Optional is true: rpc error: code = DeadlineExceeded desc = context deadline exceeded","level":"error"}'
             # 场景一直不放人。
@@ -373,7 +375,7 @@ try {
             return $row[0]
         }
 
-        $dailyLimit = & $expected 'econDonateDailyLimit'
+        $weeklyLimit = & $expected 'econDonateWeeklyLimit'
         $donateRows = @(& $rowsOf 'guilddonate')
         Assert-Equal (& $expected 'econDonateOptionCount') ([uint64]$donateRows.Count) 'GuildDonate 的档位数'
         $donate = & $rowById $donateRows (& $expected 'econDonateID') '冒烟用的捐献档位 econDonateID'
@@ -381,9 +383,9 @@ try {
         Assert-Equal (& $expected 'econDonateCost') ([uint64]$donate.cost_amount) 'GuildDonate.cost_amount'
         Assert-Equal (& $expected 'econDonateGain') ([uint64]$donate.contribution_gain) 'GuildDonate.contribution_gain'
         Assert-Equal (& $expected 'econDonateFunds') ([uint64]$donate.funds_gain) 'GuildDonate.funds_gain'
-        Assert-Equal $dailyLimit ([uint64]$donate.daily_limit) 'GuildDonate.daily_limit'
+        Assert-Equal $weeklyLimit ([uint64]$donate.weekly_limit) 'GuildDonate.weekly_limit'
         Assert-True ([uint64]$donate.min_guild_level -le 1) '冒烟用的捐献档位 1 级帮会就能捐'
-        Assert-True ((& $expected 'econGmSilver') -ge ($dailyLimit + [uint64]1) * (& $expected 'econDonateCost')) 'GM 发的银两够捐满每日次数再多一次:第四次被拒只能是因为次数'
+        Assert-True ((& $expected 'econGmSilver') -ge ($weeklyLimit + [uint64]1) * (& $expected 'econDonateCost')) 'GM 发的银两够捐满每周次数再多一次:第四次被拒只能是因为次数'
 
         $levelRows = @(& $rowsOf 'guildlevel')
         $level1 = & $rowById $levelRows ([uint64]1) 'GuildLevel 第 1 级'
@@ -391,7 +393,7 @@ try {
         Assert-Equal (& $expected 'econLevel1UpgradeCost') ([uint64]$level1.upgrade_cost_funds) 'GuildLevel[1].upgrade_cost_funds'
         Assert-Equal (& $expected 'econLevel1MaxMembers') ([uint64]$level1.max_members) 'GuildLevel[1].max_members'
         Assert-Equal (& $expected 'econLevel2MaxMembers') ([uint64]$level2.max_members) 'GuildLevel[2].max_members'
-        Assert-True ($dailyLimit * (& $expected 'econDonateFunds') -ge (& $expected 'econLevel1UpgradeCost')) '捐满每日次数攒下的资金够升 2 级:冒烟的升级那一步靠它'
+        Assert-True ($weeklyLimit * (& $expected 'econDonateFunds') -ge (& $expected 'econLevel1UpgradeCost')) '捐满每周次数攒下的资金够升 2 级:冒烟的升级那一步靠它'
 
         $shopRows = @(& $rowsOf 'guildshop')
         Assert-Equal (& $expected 'econShopGoodsCount') ([uint64]$shopRows.Count) 'GuildShop 的商品数'
@@ -400,17 +402,18 @@ try {
         Assert-Equal (& $expected 'econGoodsPillCount') ([uint64]$pill.item_count) 'econGoodsPill 的 item_count'
         Assert-Equal (& $expected 'econGoodsPillCost') ([uint64]$pill.cost_contribution) 'econGoodsPill 的 cost_contribution'
         Assert-Equal ([uint64]1) ([uint64]$pill.required_guild_level) 'econGoodsPill 1 级帮会就能兑:成员「帮贡不足」那一步不能先被等级挡住'
-        Assert-True ($dailyLimit * (& $expected 'econDonateGain') -ge (& $expected 'econGoodsPillCost')) '捐满每日次数挣的帮贡够兑一份 econGoodsPill'
+        Assert-True ($weeklyLimit * (& $expected 'econDonateGain') -ge (& $expected 'econGoodsPillCost')) '捐满每周次数挣的帮贡够兑一份 econGoodsPill'
         Assert-Equal ([uint64]2) ([uint64](& $rowById $shopRows (& $expected 'econGoodsLevel2') '商品 econGoodsLevel2').required_guild_level) 'econGoodsLevel2 要 2 级帮会:升级后应当解锁'
         Assert-Equal ([uint64]3) ([uint64](& $rowById $shopRows (& $expected 'econGoodsLevel3') '商品 econGoodsLevel3').required_guild_level) 'econGoodsLevel3 要 3 级帮会:升到 2 级仍然锁着'
         $amulet = & $rowById $shopRows (& $expected 'econGoodsAmulet') '商品 econGoodsAmulet'
         $amuletItem = & $rowById @(& $rowsOf 'item') ([uint64]$amulet.item_id) 'econGoodsAmulet 发的物品'
         Assert-Equal ([uint64]1) ([uint64]$amuletItem.max_stack_size) 'econGoodsAmulet 发的物品堆叠上限是 1:冒烟断言它单次最多兑 1 份、一次兑 2 份被拒'
     }
-    Test-Case '场景超时:默认 600 秒,锦标赛两个长场景 1200 秒,运行清单里每个场景都不小于 600 秒' {
+    Test-Case '场景超时:默认 600 秒,帮会冒烟 900 秒,锦标赛两个长场景 1200 秒,运行清单里每个场景都不小于 600 秒' {
         Assert-Equal 600 (Get-SmokeGateScenarioTimeoutSeconds -Config 'battle_smoke.yaml') '一般场景'
         Assert-Equal 1200 (Get-SmokeGateScenarioTimeoutSeconds -Config 'tournament_season_smoke.yaml') '整季冒烟:5 局战斗加 BO3 局间换阵'
         Assert-Equal 1200 (Get-SmokeGateScenarioTimeoutSeconds -Config 'tournament_bracket_smoke.yaml') '对阵树冒烟:5 局海选战斗'
+        Assert-Equal 900 (Get-SmokeGateScenarioTimeoutSeconds -Config 'guild_smoke.yaml') '帮会冒烟:历练与帮战各一局'
         Assert-Equal 600 (Get-SmokeGateScenarioTimeoutSeconds -Config 'not_listed_smoke.yaml') '不认识的配置用默认值'
         foreach ($config in @(Get-SmokeGateScenarioConfigs)) {
             Assert-True ((Get-SmokeGateScenarioTimeoutSeconds -Config $config) -ge 600) "$config 的超时不小于 600 秒"
@@ -425,7 +428,7 @@ try {
         # 只有一步没验、或者降了级,场景照样以 *_OK 收尾、退出码 0。
         foreach ($unverified in @(
                 'WARN [channel-smoke] SKIP step=C6-cooldown-reject 11s have passed since the switch'
-                "INFO [guild-smoke] SKIP step4' used_today=3"
+                "INFO [guild-smoke] SKIP step4' used_this_week=3"
                 'INFO [tournament-registration] PASS step=T3-low-level-create skipped: min_level=0 turns the level check off'
                 'INFO GUILD_ECONOMY_SMOKE_OK mode=degraded guild_id=7'
                 'INFO CHANNEL_SMOKE_OK player_id=1 cooldown_reject=skipped cooldown_switch_back=checked')) {

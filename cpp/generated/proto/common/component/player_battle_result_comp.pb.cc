@@ -348,11 +348,11 @@ constexpr PlayerBattleResult::ParseTableT_ PlayerBattleResult::InternalGenerateP
     {
       PROTOBUF_FIELD_OFFSET(PlayerBattleResult, _impl_._has_bits_),
       0, // no _extensions_
-      54, 248,  // max_field_number, fast_idx_mask
+      58, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
       0,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      52,  // num_field_entries
+      56,  // num_field_entries
       3,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -490,7 +490,7 @@ constexpr PlayerBattleResult::ParseTableT_ PlayerBattleResult::InternalGenerateP
     }}, {{
       33, 0, 2,
       6144, 32,
-      65472, 46,
+      64512, 46,
       65535, 65535
     }}, {{
       // uint64 result_seq = 1;
@@ -594,9 +594,17 @@ constexpr PlayerBattleResult::ParseTableT_ PlayerBattleResult::InternalGenerateP
       // uint32 retro_honor_progress_after = 52;
       {PROTOBUF_FIELD_OFFSET(PlayerBattleResult, _impl_.retro_honor_progress_after_), _Internal::kHasBitsOffset + 51, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 retro_honor_max_points = 53;
-      {PROTOBUF_FIELD_OFFSET(PlayerBattleResult, _impl_.retro_honor_max_points_), _Internal::kHasBitsOffset + 31, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PlayerBattleResult, _impl_.retro_honor_max_points_), _Internal::kHasBitsOffset + 52, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool retro_honor_newly_unlocked = 54;
       {PROTOBUF_FIELD_OFFSET(PlayerBattleResult, _impl_.retro_honor_newly_unlocked_), _Internal::kHasBitsOffset + 50, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      // uint32 trial_restraint_tier = 55;
+      {PROTOBUF_FIELD_OFFSET(PlayerBattleResult, _impl_.trial_restraint_tier_), _Internal::kHasBitsOffset + 53, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 entry_power_score = 56;
+      {PROTOBUF_FIELD_OFFSET(PlayerBattleResult, _impl_.entry_power_score_), _Internal::kHasBitsOffset + 54, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 opponent_avg_power_score = 57;
+      {PROTOBUF_FIELD_OFFSET(PlayerBattleResult, _impl_.opponent_avg_power_score_), _Internal::kHasBitsOffset + 55, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 underdog_deficit_pct = 58;
+      {PROTOBUF_FIELD_OFFSET(PlayerBattleResult, _impl_.underdog_deficit_pct_), _Internal::kHasBitsOffset + 31, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -616,7 +624,7 @@ constexpr PlayerBattleResult::ParseTableT_ PlayerBattleResult::InternalGenerateP
         #endif
     }},
     {{
-      "\22\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\30\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+      "\22\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\30\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
       "PlayerBattleResult"
       "festival_reward_identity"
     }},
@@ -678,7 +686,7 @@ inline constexpr PlayerBattleResult::Impl_::Impl_(
         festival_wins_before_{0u},
         festival_wins_after_{0u},
         festival_required_wins_{0u},
-        retro_honor_max_points_{0u},
+        underdog_deficit_pct_{0u},
         material_available_units_after_{::uint64_t{0u}},
         material_earnable_remaining_after_{0u},
         season_seal_points_added_{0u},
@@ -698,7 +706,11 @@ inline constexpr PlayerBattleResult::Impl_::Impl_(
         retro_honor_points_added_{0u},
         trial_new_vow_best_{false},
         retro_honor_newly_unlocked_{false},
-        retro_honor_progress_after_{0u} {}
+        retro_honor_progress_after_{0u},
+        retro_honor_max_points_{0u},
+        trial_restraint_tier_{0u},
+        entry_power_score_{0u},
+        opponent_avg_power_score_{0u} {}
 
 template <typename>
 constexpr PlayerBattleResult::PlayerBattleResult(::_pbi::ConstantInitialized,
@@ -973,7 +985,7 @@ const ::uint32_t
         0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PlayerBattleResult, _impl_._has_bits_),
-        55, // hasbit index offset
+        59, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::PlayerBattleResult, _impl_.result_seq_),
         PROTOBUF_FIELD_OFFSET(::PlayerBattleResult, _impl_.battle_id_),
         PROTOBUF_FIELD_OFFSET(::PlayerBattleResult, _impl_.outcome_),
@@ -1026,6 +1038,10 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::PlayerBattleResult, _impl_.retro_honor_progress_after_),
         PROTOBUF_FIELD_OFFSET(::PlayerBattleResult, _impl_.retro_honor_max_points_),
         PROTOBUF_FIELD_OFFSET(::PlayerBattleResult, _impl_.retro_honor_newly_unlocked_),
+        PROTOBUF_FIELD_OFFSET(::PlayerBattleResult, _impl_.trial_restraint_tier_),
+        PROTOBUF_FIELD_OFFSET(::PlayerBattleResult, _impl_.entry_power_score_),
+        PROTOBUF_FIELD_OFFSET(::PlayerBattleResult, _impl_.opponent_avg_power_score_),
+        PROTOBUF_FIELD_OFFSET(::PlayerBattleResult, _impl_.underdog_deficit_pct_),
         5,
         6,
         7,
@@ -1076,8 +1092,12 @@ const ::uint32_t
         47,
         48,
         51,
-        31,
+        52,
         50,
+        53,
+        54,
+        55,
+        31,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PlayerBattleResultComp, _impl_._has_bits_),
         5, // hasbit index offset
@@ -1092,7 +1112,7 @@ static const ::_pbi::MigrationSchema
         {0, sizeof(::PlayerBattleResultCurrency)},
         {7, sizeof(::PlayerBattleResultItem)},
         {14, sizeof(::PlayerBattleResult)},
-        {121, sizeof(::PlayerBattleResultComp)},
+        {129, sizeof(::PlayerBattleResultComp)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -1107,7 +1127,7 @@ const char descriptor_table_protodef_proto_2fcommon_2fcomponent_2fplayer_5fbattl
     "esult_comp.proto\"C\n\032PlayerBattleResultCu"
     "rrency\022\025\n\rcurrency_type\030\001 \001(\r\022\016\n\006amount\030"
     "\002 \001(\004\">\n\026PlayerBattleResultItem\022\025\n\ritem_"
-    "table_id\030\001 \001(\r\022\r\n\005count\030\002 \001(\004\"\313\014\n\022Player"
+    "table_id\030\001 \001(\r\022\r\n\005count\030\002 \001(\004\"\304\r\n\022Player"
     "BattleResult\022\022\n\nresult_seq\030\001 \001(\004\022\021\n\tbatt"
     "le_id\030\002 \001(\004\022\017\n\007outcome\030\003 \001(\r\022\022\n\nteam_ind"
     "ex\030\004 \001(\r\022\017\n\007is_dead\030\005 \001(\010\022\014\n\004fled\030\006 \001(\010\022"
@@ -1146,17 +1166,21 @@ const char descriptor_table_protodef_proto_2fcommon_2fcomponent_2fplayer_5fbattl
     "etro_honor_points_added\0303 \001(\r\022\"\n\032retro_h"
     "onor_progress_after\0304 \001(\r\022\036\n\026retro_honor"
     "_max_points\0305 \001(\r\022\"\n\032retro_honor_newly_u"
-    "nlocked\0306 \001(\010J\004\010,\020-J\004\010-\020.R\031battle_silver"
-    "_weekly_usedR\035battle_silver_weekly_soft_"
-    "cap\"W\n\026PlayerBattleResultComp\022\027\n\017last_re"
-    "sult_seq\030\001 \001(\004\022$\n\007entries\030\002 \003(\0132\023.Player"
-    "BattleResultB\022Z\020common/componentb\006proto3"
+    "nlocked\0306 \001(\010\022\034\n\024trial_restraint_tier\0307 "
+    "\001(\r\022\031\n\021entry_power_score\0308 \001(\r\022 \n\030oppone"
+    "nt_avg_power_score\0309 \001(\r\022\034\n\024underdog_def"
+    "icit_pct\030: \001(\rJ\004\010,\020-J\004\010-\020.R\031battle_silve"
+    "r_weekly_usedR\035battle_silver_weekly_soft"
+    "_cap\"W\n\026PlayerBattleResultComp\022\027\n\017last_r"
+    "esult_seq\030\001 \001(\004\022$\n\007entries\030\002 \003(\0132\023.Playe"
+    "rBattleResultB\022Z\020common/componentb\006proto"
+    "3"
 };
 static ::absl::once_flag descriptor_table_proto_2fcommon_2fcomponent_2fplayer_5fbattle_5fresult_5fcomp_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fcommon_2fcomponent_2fplayer_5fbattle_5fresult_5fcomp_2eproto = {
     false,
     false,
-    1920,
+    2041,
     descriptor_table_protodef_proto_2fcommon_2fcomponent_2fplayer_5fbattle_5fresult_5fcomp_2eproto,
     "proto/common/component/player_battle_result_comp.proto",
     &descriptor_table_proto_2fcommon_2fcomponent_2fplayer_5fbattle_5fresult_5fcomp_2eproto_once,
@@ -1691,9 +1715,9 @@ PlayerBattleResult::PlayerBattleResult(
                offsetof(Impl_, result_seq_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, result_seq_),
-           offsetof(Impl_, retro_honor_progress_after_) -
+           offsetof(Impl_, opponent_avg_power_score_) -
                offsetof(Impl_, result_seq_) +
-               sizeof(Impl_::retro_honor_progress_after_));
+               sizeof(Impl_::opponent_avg_power_score_));
 
   // @@protoc_insertion_point(copy_constructor:PlayerBattleResult)
 }
@@ -1729,9 +1753,9 @@ inline void PlayerBattleResult::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, result_seq_),
            0,
-           offsetof(Impl_, retro_honor_progress_after_) -
+           offsetof(Impl_, opponent_avg_power_score_) -
                offsetof(Impl_, result_seq_) +
-               sizeof(Impl_::retro_honor_progress_after_));
+               sizeof(Impl_::opponent_avg_power_score_));
 }
 PlayerBattleResult::~PlayerBattleResult() {
   // @@protoc_insertion_point(destructor:PlayerBattleResult)
@@ -1816,8 +1840,8 @@ PROTOBUF_NOINLINE void PlayerBattleResult::Clear() {
   }
   if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
     ::memset(&_impl_.trial_new_coop_best_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.retro_honor_max_points_) -
-        reinterpret_cast<char*>(&_impl_.trial_new_coop_best_)) + sizeof(_impl_.retro_honor_max_points_));
+        reinterpret_cast<char*>(&_impl_.underdog_deficit_pct_) -
+        reinterpret_cast<char*>(&_impl_.trial_new_coop_best_)) + sizeof(_impl_.underdog_deficit_pct_));
   }
   cached_has_bits = _impl_._has_bits_[1];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
@@ -1830,10 +1854,10 @@ PROTOBUF_NOINLINE void PlayerBattleResult::Clear() {
         reinterpret_cast<char*>(&_impl_.retro_honor_season_id_) -
         reinterpret_cast<char*>(&_impl_.battle_silver_diminished_)) + sizeof(_impl_.retro_honor_season_id_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000f0000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     ::memset(&_impl_.retro_honor_points_added_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.retro_honor_progress_after_) -
-        reinterpret_cast<char*>(&_impl_.retro_honor_points_added_)) + sizeof(_impl_.retro_honor_progress_after_));
+        reinterpret_cast<char*>(&_impl_.opponent_avg_power_score_) -
+        reinterpret_cast<char*>(&_impl_.retro_honor_points_added_)) + sizeof(_impl_.opponent_avg_power_score_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -2324,9 +2348,8 @@ PROTOBUF_NOINLINE void PlayerBattleResult::Clear() {
     }
   }
 
-  cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 retro_honor_max_points = 53;
-  if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
     if (this_._internal_retro_honor_max_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2334,13 +2357,49 @@ PROTOBUF_NOINLINE void PlayerBattleResult::Clear() {
     }
   }
 
-  cached_has_bits = this_._impl_._has_bits_[1];
   // bool retro_honor_newly_unlocked = 54;
   if (CheckHasBit(cached_has_bits, 0x00040000U)) {
     if (this_._internal_retro_honor_newly_unlocked() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
           54, this_._internal_retro_honor_newly_unlocked(), target);
+    }
+  }
+
+  // uint32 trial_restraint_tier = 55;
+  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (this_._internal_trial_restraint_tier() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          55, this_._internal_trial_restraint_tier(), target);
+    }
+  }
+
+  // uint32 entry_power_score = 56;
+  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (this_._internal_entry_power_score() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          56, this_._internal_entry_power_score(), target);
+    }
+  }
+
+  // uint32 opponent_avg_power_score = 57;
+  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+    if (this_._internal_opponent_avg_power_score() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          57, this_._internal_opponent_avg_power_score(), target);
+    }
+  }
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // uint32 underdog_deficit_pct = 58;
+  if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+    if (this_._internal_underdog_deficit_pct() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          58, this_._internal_underdog_deficit_pct(), target);
     }
   }
 
@@ -2585,11 +2644,11 @@ PROTOBUF_NOINLINE void PlayerBattleResult::Clear() {
                                         this_._internal_festival_required_wins());
       }
     }
-    // uint32 retro_honor_max_points = 53;
+    // uint32 underdog_deficit_pct = 58;
     if (CheckHasBit(cached_has_bits, 0x80000000U)) {
-      if (this_._internal_retro_honor_max_points() != 0) {
+      if (this_._internal_underdog_deficit_pct() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
-                                        this_._internal_retro_honor_max_points());
+                                        this_._internal_underdog_deficit_pct());
       }
     }
   }
@@ -2706,7 +2765,7 @@ PROTOBUF_NOINLINE void PlayerBattleResult::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000f0000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     // uint32 retro_honor_points_added = 51;
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_retro_honor_points_added() != 0) {
@@ -2731,6 +2790,34 @@ PROTOBUF_NOINLINE void PlayerBattleResult::Clear() {
       if (this_._internal_retro_honor_progress_after() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_retro_honor_progress_after());
+      }
+    }
+    // uint32 retro_honor_max_points = 53;
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+      if (this_._internal_retro_honor_max_points() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_retro_honor_max_points());
+      }
+    }
+    // uint32 trial_restraint_tier = 55;
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+      if (this_._internal_trial_restraint_tier() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_trial_restraint_tier());
+      }
+    }
+    // uint32 entry_power_score = 56;
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+      if (this_._internal_entry_power_score() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_entry_power_score());
+      }
+    }
+    // uint32 opponent_avg_power_score = 57;
+    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+      if (this_._internal_opponent_avg_power_score() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_opponent_avg_power_score());
       }
     }
   }
@@ -2917,8 +3004,8 @@ void PlayerBattleResult::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x80000000U)) {
-      if (from._internal_retro_honor_max_points() != 0) {
-        _this->_impl_.retro_honor_max_points_ = from._impl_.retro_honor_max_points_;
+      if (from._internal_underdog_deficit_pct() != 0) {
+        _this->_impl_.underdog_deficit_pct_ = from._impl_.underdog_deficit_pct_;
       }
     }
   }
@@ -3007,7 +3094,7 @@ void PlayerBattleResult::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000f0000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (from._internal_retro_honor_points_added() != 0) {
         _this->_impl_.retro_honor_points_added_ = from._impl_.retro_honor_points_added_;
@@ -3026,6 +3113,26 @@ void PlayerBattleResult::MergeImpl(::google::protobuf::MessageLite& to_msg,
     if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (from._internal_retro_honor_progress_after() != 0) {
         _this->_impl_.retro_honor_progress_after_ = from._impl_.retro_honor_progress_after_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+      if (from._internal_retro_honor_max_points() != 0) {
+        _this->_impl_.retro_honor_max_points_ = from._impl_.retro_honor_max_points_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+      if (from._internal_trial_restraint_tier() != 0) {
+        _this->_impl_.trial_restraint_tier_ = from._impl_.trial_restraint_tier_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+      if (from._internal_entry_power_score() != 0) {
+        _this->_impl_.entry_power_score_ = from._impl_.entry_power_score_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+      if (from._internal_opponent_avg_power_score() != 0) {
+        _this->_impl_.opponent_avg_power_score_ = from._impl_.opponent_avg_power_score_;
       }
     }
   }
@@ -3055,8 +3162,8 @@ void PlayerBattleResult::InternalSwap(PlayerBattleResult* PROTOBUF_RESTRICT PROT
   _impl_.trial_newly_lit_seal_ids_.InternalSwap(&other->_impl_.trial_newly_lit_seal_ids_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.festival_reward_identity_, &other->_impl_.festival_reward_identity_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(PlayerBattleResult, _impl_.retro_honor_progress_after_)
-      + sizeof(PlayerBattleResult::_impl_.retro_honor_progress_after_)
+      PROTOBUF_FIELD_OFFSET(PlayerBattleResult, _impl_.opponent_avg_power_score_)
+      + sizeof(PlayerBattleResult::_impl_.opponent_avg_power_score_)
       - PROTOBUF_FIELD_OFFSET(PlayerBattleResult, _impl_.result_seq_)>(
           reinterpret_cast<char*>(&_impl_.result_seq_),
           reinterpret_cast<char*>(&other->_impl_.result_seq_));

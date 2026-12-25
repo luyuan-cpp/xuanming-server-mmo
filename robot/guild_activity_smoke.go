@@ -703,18 +703,26 @@ func runGuildTrialSmoke(in actTrialInput, fail econFail) uint64 {
 	return funds
 }
 
-// actFightTrial 让 fighters 把 battleID 这一局打完(S10 的战斗部分):各自等开战包并建战斗直连 →
-// 三条直连都就绪后一起开自动战斗 → 各自等到终局,且结果必须是己方胜(历练只有胜利才发奖)。
+// actFightTrial 是 S10 的战斗部分:打完,而且必须是己方胜(历练只有胜利才发奖)。
+func actFightTrial(fighters []*guildSmokeBot, battleID uint64, fail econFail, step string) {
+	if got := actAutoBattle(fighters, battleID, fail, step); got != battle.EBattleOutcome_BATTLE_OUTCOME_SIDE_A_WIN {
+		fail(step+"-end", "battle result=%s, expected %s (trial rewards settle only on victory; with default tables, three players fighting Dungeon[1] automatically should win)",
+			got, battle.EBattleOutcome_BATTLE_OUTCOME_SIDE_A_WIN)
+	}
+}
+
+// actAutoBattle 让 fighters 把 battleID 这一局自动打完,返回终局(历练与帮战共用):各自等开战包并建战斗直连 →
+// 直连都就绪后一起开自动战斗 → 各自等到终局,几个人收到的终局必须相同。
 //
 // 战斗推送不需要 guildSmokeBot 另外认领:大厅连接上的 NotifyBattleAssigned / NotifyBattleStart / NotifyBattleEnd
 // 不在 onMessage 的认领名单里,落到通用分发 handler.MessageBodyHandler,由它转成 gameobject.Player 上的信号
 // (与 battle-smoke 同一套);直连上的战斗帧经 dispatchBattleDirectDefault 落到同一个 Player。
-// Player 上的开战 / 落点 / 终局信号都是一次性广播,只适合"一个会话只打一场" —— 本段每人恰好只打这一场。
+// Player 上的开战 / 落点 / 终局信号都是一次性广播,只适合"一个会话只打一场" —— 两段里每人都恰好只打这一场。
 //
-// 为什么等三条直连都就绪才开自动战斗:开了自动的对局可能极快打完(battle-smoke 记录过单人 PVE 约 100ms 终局),
+// 为什么等直连都就绪才开自动战斗:开了自动的对局可能极快打完(battle-smoke 记录过单人 PVE 约 100ms 终局),
 // 而直连晚于终局的人,握手会因房间已销毁被拒。先齐后开,就不存在"别人先把仗打完、我还没连上"的竞态;
 // 剩下的只有回合超时(6 秒一回合,未出招者由 battle 填默认普攻)先于直连这一种,那要有人好几秒连不上,本身就该失败。
-func actFightTrial(fighters []*guildSmokeBot, battleID uint64, fail econFail, step string) {
+func actAutoBattle(fighters []*guildSmokeBot, battleID uint64, fail econFail, step string) battle.EBattleOutcome {
 	directs := make([]*battleDirectConn, len(fighters))
 	errs := make([]error, len(fighters))
 	var wg sync.WaitGroup
@@ -735,8 +743,8 @@ func actFightTrial(fighters []*guildSmokeBot, battleID uint64, fail econFail, st
 	for _, err := range errs {
 		if err != nil {
 			closeDirects()
-			fail(step+"-start", "%v (if the battle-start packet is missing: room is LAUNCHED, so match accepted it; its gather likely failed during scene freeze / battle creation; "+
-				"check match logs battle=%d; this battle will produce no result, and the guild registration expires through the background checker)", err, battleID)
+			fail(step+"-start", "%v (if the battle-start packet is missing: match accepted the battle, but its gather likely failed during scene freeze / battle creation; "+
+				"check match logs battle=%d; this battle will produce no result)", err, battleID)
 		}
 	}
 	for i, bot := range fighters {
@@ -747,9 +755,10 @@ func actFightTrial(fighters []*guildSmokeBot, battleID uint64, fail econFail, st
 		}
 		bot.stats.MsgSent()
 	}
-	// 三人共用一个截止时刻:他们等的是同一局的终局。
+	// 共用一个截止时刻:他们等的是同一局的终局。
 	endCtx, cancel := context.WithTimeout(context.Background(), actTrialEndTimeout)
 	defer cancel()
+	var ended battle.EBattleOutcome
 	for i, bot := range fighters {
 		outcome, err := bot.player.WaitBattleEnd(endCtx)
 		if err != nil {
@@ -758,15 +767,17 @@ func actFightTrial(fighters []*guildSmokeBot, battleID uint64, fail econFail, st
 			fail(step+"-end", "%s did not receive NotifyBattleEnd within %s for battle_id=%d (direct-connection packets %s): %v",
 				bot.account, actTrialEndTimeout, battleID, delivery, err)
 		}
-		if got := battle.EBattleOutcome(outcome); got != battle.EBattleOutcome_BATTLE_OUTCOME_SIDE_A_WIN {
+		got := battle.EBattleOutcome(outcome)
+		if i > 0 && got != ended {
 			closeDirects()
-			fail(step+"-end", "%s received battle result=%s, expected %s (trial rewards settle only on victory; with default tables, three players fighting Dungeon[1] automatically should win)",
-				bot.account, got, battle.EBattleOutcome_BATTLE_OUTCOME_SIDE_A_WIN)
+			fail(step+"-end", "%s received battle result=%s, but %s received %s for the same battle_id=%d", bot.account, got, fighters[0].account, ended, battleID)
 		}
+		ended = got
 	}
-	zap.L().Info("[guild-smoke] activities S10: trial battle won",
-		zap.Uint64("battle_id", battleID), zap.Int("fighters", len(fighters)), zap.String("a_direct", directs[0].summary()))
+	zap.L().Info("[guild-smoke] battle finished", zap.String("step", step), zap.Stringer("outcome", ended),
+		zap.Uint64("battle_id", battleID), zap.Int("fighters", len(fighters)), zap.String("first_direct", directs[0].summary()))
 	closeDirects()
+	return ended
 }
 
 // actTrialConnect 等 bot 的开战包与落点分配(都经大厅连接下发,落点先于开战包),核对是不是 battleID 这一局,

@@ -13,7 +13,7 @@ option cc_generic_services = false;
 option (OptionFileDefaultNode) = NODE_MATCH;
 
 // match 内部服务(帮会同道历练,docs/design/guild-phase2/06-activities.md §6.16–§6.18)。
-// Start/Cancel/占用的调用方为 Guild；Commit 的调用方为 Battle。
+// Start/Cancel/占用/读队伍的调用方为 Guild；Commit 的调用方为 Battle。
 // 按完整方法分别核固定签名白名单，缺密钥拒绝；客户端与组队服务不得直接调用。
 // 照 proto/trade/trade_admin.proto 的隔离做法:
 //   - 刻意不标 OptionIsClientProtocolService,且与客户端协议 match_service.proto 分文件:
@@ -337,6 +337,24 @@ service MatchInternal {
   rpc ReviewBattleScript(ReviewBattleScriptRequest) returns (ReviewBattleScriptResponse);
   // 帮会全天帮战 V2 无匹配池直打入口(docs/design/guild-play-v2.md):支持真人双侧直打与攻方打守旗 AI 快照。
   rpc StartGuildWarBattle(StartGuildWarBattleRequest) returns (StartGuildWarBattleResponse);
+  // 帮会定参战名单时读双方各自的队伍(docs/planning/guild-play-v2-implementation-plan.md「参战名单规则」)。只读。
+  rpc ReadPlayerTeams(ReadPlayerTeamsRequest) returns (ReadPlayerTeamsResponse);
+}
+
+// ---- 一次读一批玩家的队伍(MatchInternal.ReadPlayerTeams) ----
+message ReadPlayerTeamsRequest {
+  repeated uint64 player_ids = 1;                     // 1..64 人,非 0
+  common.base.ServiceCallAuth auth = 2;
+}
+
+message PlayerTeam {
+  uint64 leader_id = 1;
+  repeated uint64 member_ids = 2;                     // 全体成员,含队长
+}
+
+message ReadPlayerTeamsResponse {
+  ActivityBattleReject reject = 1;                    // 非 NONE = 没读成,调用方不能当成「没有队伍」
+  map<uint64, PlayerTeam> teams = 2;                  // 按请求里的 player_id 取;没有队伍的人不在里面
 }
 
 // ---- 帮会全天帮战 V2 无匹配池直打(MatchInternal.StartGuildWarBattle) ----

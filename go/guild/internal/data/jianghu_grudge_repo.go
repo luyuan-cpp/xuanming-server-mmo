@@ -19,7 +19,8 @@ const MaxGuildJianghuWallRecords = 20
 // JianghuGrudgeStore 抽象帮派生死状恩怨墙的权威 SQL 读写，生产由 *GuildRepo 实现，单测可注入内存替身。
 type JianghuGrudgeStore interface {
 	RecordJianghuDuelResult(ctx context.Context, ev *kafkapb.BattleResultEvent) (bool, error)
-	GetGuildJianghuGrudgeWall(ctx context.Context, guildID uint64) ([]*pb.GuildJianghuRivalSummaryView, []*pb.GuildJianghuGrudgeRecordView, error)
+	// GetGuildJianghuGrudgeWall 的战绩行里队长只有角色 ID,名字由 logic 现查。
+	GetGuildJianghuGrudgeWall(ctx context.Context, guildID uint64) ([]*pb.GuildJianghuRivalSummaryView, []*pb.GuildJianghuGrudgeRecord, error)
 }
 
 var _ JianghuGrudgeStore = (*GuildRepo)(nil)
@@ -62,29 +63,29 @@ func (r *GuildRepo) RecordJianghuDuelResult(ctx context.Context, ev *kafkapb.Bat
 	finishedMs := ev.GetFinishedAtMs() // match 提交终局时不收没带结束时刻的结果
 
 	type guildSide struct {
-		guildID      uint64
-		rivalID      uint64
-		rivalName    string
-		outcome      uint32
-		ourCaptain   string
-		rivalCaptain string
+		guildID        uint64
+		rivalID        uint64
+		rivalName      string
+		outcome        uint32
+		ourCaptainID   uint64
+		rivalCaptainID uint64
 	}
 	sides := []guildSide{
 		{
-			guildID:      gidA,
-			rivalID:      gidB,
-			rivalName:    duel.GetSideBGuildName(),
-			outcome:      outA,
-			ourCaptain:   duel.GetChallengerCaptainName(),
-			rivalCaptain: duel.GetTargetCaptainName(),
+			guildID:        gidA,
+			rivalID:        gidB,
+			rivalName:      duel.GetSideBGuildName(),
+			outcome:        outA,
+			ourCaptainID:   duel.GetChallengerCaptainId(),
+			rivalCaptainID: duel.GetTargetCaptainId(),
 		},
 		{
-			guildID:      gidB,
-			rivalID:      gidA,
-			rivalName:    duel.GetSideAGuildName(),
-			outcome:      outB,
-			ourCaptain:   duel.GetTargetCaptainName(),
-			rivalCaptain: duel.GetChallengerCaptainName(),
+			guildID:        gidB,
+			rivalID:        gidA,
+			rivalName:      duel.GetSideAGuildName(),
+			outcome:        outB,
+			ourCaptainID:   duel.GetTargetCaptainId(),
+			rivalCaptainID: duel.GetChallengerCaptainId(),
 		},
 	}
 	// 按 guild_id 升序加锁，严格防双帮并发结算交叉死锁（锁序位置 20 -> 21）。
@@ -139,11 +140,11 @@ func (r *GuildRepo) RecordJianghuDuelResult(ctx context.Context, ev *kafkapb.Bat
 	// Pass 2：按 guild_id 升序全部写完位置 21 (guild_jianghu_grudge_record 写入与 20 条裁剪)；命中并发 1062 则整事务回滚保幂等。
 	for _, s := range sides {
 		if _, err = tx.ExecContext(ctx,
-			`INSERT INTO guild_jianghu_grudge_record(guild_id,battle_id,rival_guild_id,rival_guild_name,outcome_for_guild,writ_tier,team_size,total_rounds,our_captain_name,rival_captain_name,finished_ms)
+			`INSERT INTO guild_jianghu_grudge_record(guild_id,battle_id,rival_guild_id,rival_guild_name,outcome_for_guild,writ_tier,team_size,total_rounds,our_captain_id,rival_captain_id,finished_ms)
 			 VALUES(?,?,?,?,?,?,?,?,?,?,?)`,
 			s.guildID, ev.GetBattleId(), s.rivalID, s.rivalName, s.outcome,
 			duel.GetWritTier(), duel.GetTeamSize(), ev.GetTotalRounds(),
-			s.ourCaptain, s.rivalCaptain, finishedMs,
+			s.ourCaptainID, s.rivalCaptainID, finishedMs,
 		); err != nil {
 			var dup *mysqlDriver.MySQLError
 			if errors.As(err, &dup) && dup.Number == 1062 {
@@ -209,7 +210,8 @@ func trimGuildJianghuRecords(ctx context.Context, tx *sql.Tx, guildID uint64) er
 	return nil
 }
 
-func (r *GuildRepo) GetGuildJianghuGrudgeWall(ctx context.Context, guildID uint64) ([]*pb.GuildJianghuRivalSummaryView, []*pb.GuildJianghuGrudgeRecordView, error) {
+// GetGuildJianghuGrudgeWall 读本帮的宿敌帮会汇总与最近 20 场战绩,都按最近一场在前。
+func (r *GuildRepo) GetGuildJianghuGrudgeWall(ctx context.Context, guildID uint64) ([]*pb.GuildJianghuRivalSummaryView, []*pb.GuildJianghuGrudgeRecord, error) {
 	if r == nil || r.db == nil || guildID == 0 {
 		return nil, nil, nil
 	}
@@ -237,7 +239,7 @@ func (r *GuildRepo) GetGuildJianghuGrudgeWall(ctx context.Context, guildID uint6
 	}
 
 	recRows, err := r.db.QueryContext(ctx,
-		`SELECT battle_id,rival_guild_id,rival_guild_name,outcome_for_guild,writ_tier,team_size,total_rounds,our_captain_name,rival_captain_name,finished_ms
+		`SELECT battle_id,rival_guild_id,rival_guild_name,outcome_for_guild,writ_tier,team_size,total_rounds,our_captain_id,rival_captain_id,finished_ms
 		 FROM guild_jianghu_grudge_record
 		 WHERE guild_id=?
 		 ORDER BY finished_ms DESC, battle_id DESC LIMIT ?`,
@@ -247,17 +249,17 @@ func (r *GuildRepo) GetGuildJianghuGrudgeWall(ctx context.Context, guildID uint6
 	}
 	defer recRows.Close()
 
-	records := make([]*pb.GuildJianghuGrudgeRecordView, 0, MaxGuildJianghuWallRecords)
+	records := make([]*pb.GuildJianghuGrudgeRecord, 0, MaxGuildJianghuWallRecords)
 	for recRows.Next() {
-		v := &pb.GuildJianghuGrudgeRecordView{}
+		rec := &pb.GuildJianghuGrudgeRecord{GuildId: guildID}
 		if scanErr := recRows.Scan(
-			&v.BattleId, &v.RivalGuildId, &v.RivalGuildName, &v.OutcomeForGuild,
-			&v.WritTier, &v.TeamSize, &v.TotalRounds,
-			&v.OurCaptainName, &v.RivalCaptainName, &v.FinishedMs,
+			&rec.BattleId, &rec.RivalGuildId, &rec.RivalGuildName, &rec.OutcomeForGuild,
+			&rec.WritTier, &rec.TeamSize, &rec.TotalRounds,
+			&rec.OurCaptainId, &rec.RivalCaptainId, &rec.FinishedMs,
 		); scanErr != nil {
 			return nil, nil, scanErr
 		}
-		records = append(records, v)
+		records = append(records, rec)
 	}
 	if err = recRows.Err(); err != nil {
 		return nil, nil, err

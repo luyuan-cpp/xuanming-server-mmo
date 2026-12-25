@@ -17,6 +17,9 @@
 //     队员都原地不动;队长走远时队员走的是剪干净的路,不会跟着画之字。
 //   - 回收不越过最前面那名队员的游标:队长真掉头、穿过队伍往回走时,轨迹在第一名队员处折成发夹,
 //     队员依次走到折返点再掉头,顺序不乱(玩家之间没有碰撞,互相穿过)。
+//   - 侧翼(雁行、五行):槽位在路的左右两侧,方向取前后各半米的轨迹,所以拐弯时槽位一两步就甩到弯的另一侧。
+//     人不跟着甩:从自己站的地方朝槽位走,每 tick 实际挪动和沿路走同一个上限;槽位甩到了身后就原地等它过来;
+//     走不通就沿来时验过的直线退回路上,路宽了再从路上走出去。
 //
 // 复杂度:每 tick O(队员数 + 回收搜索段数),回收只搜头部 kTrailRewindSearchLength 之内;
 // 轨迹长度受 kTeamFollowMaxLag 与"队尾槽位再往后一个间距"约束,点数有界。
@@ -59,6 +62,8 @@ struct FollowPoint
 	double x{0.0};
 	double y{0.0};
 	double z{0.0};
+
+	bool operator==(const FollowPoint&) const = default;
 };
 
 double FollowHorizontalDistance(const FollowPoint& a, const FollowPoint& b);
@@ -136,8 +141,10 @@ struct TeamFollowMember
 {
 	uint64_t playerId{0};
 	uint32_t joinSeq{0};          // 入队序号(TeamMemberRecord.join_seq):决定在队伍里排第几,与组队界面同序
-	double cursorOdo{0.0};        // 自己站在轨迹上的里程
-	double lateralOffset{0.0};    // 当前相对轨迹的水平侧移(米,右正左负;长蛇纵队与窄道自动归 0)
+	double cursorOdo{0.0};        // 自己站在轨迹上的里程;站到侧翼时是对应的路上那一点
+	// 离开队长走过的路时人实际站的点;空 = 就站在 cursorOdo 处(长蛇、窄道里)。
+	// 不变量:从 cursorOdo 处直着走到这一点走得通,所以随时能沿这条线退回路上。
+	std::optional<FollowPoint> offTrailPosition;
 	bool suspended{false};        // 本 tick 不能动(战斗中 / 断线保留):原地站着,名次照留。由调用方每 tick 写入
 	bool needsPlacement{false};   // 落后超过 kTeamFollowMaxLag:不再为他保留轨迹,能动时直接放进槽位
 };
@@ -146,11 +153,10 @@ struct TeamFollowMember
 struct TeamFollowStep
 {
 	uint64_t playerId{0};
-	FollowPoint position;       // 这一 tick 之后应在的位置(含经导航校验的侧移)
-	FollowPoint trailPosition;  // 对应轨迹中心点(窄道夹角兜底用,必在队长走过的安全路上)
-	double moved{0.0};          // 这一 tick 的水平移动距离;0 = 站着
-	bool placed{false};         // 直接放进槽位(调用方按瞬移处理,不当成走路)
-	bool suspended{false};      // 暂停中,position 无意义
+	FollowPoint position;   // 这一 tick 之后应在的位置
+	double moved{0.0};      // 这一 tick 的水平移动距离;0 = 站着
+	bool placed{false};     // 直接放进槽位(调用方按瞬移处理,不当成走路)
+	bool suspended{false};  // 暂停中,position 无意义
 };
 
 // 一个队长的队形:轨迹 + 按名次排好的队员 + 阵型样式。
@@ -187,11 +193,10 @@ public:
 	[[nodiscard]] double SlotOdo(std::size_t rank) const;
 	// 在轨迹 odo 处计算经过墙体安全校验后的槽位点(侧移不可走时依次折半、退回轨迹中心点)。
 	[[nodiscard]] FollowPoint ResolveSlotPoint(double odo, double desiredLateral,
-											   const TeamFollowTrail::WalkableCheck& walkable,
-											   double* appliedLateral = nullptr) const;
-	// 名次 rank 的当前目标槽位点(带导航安全校验,用于瞬移落位)。
-	[[nodiscard]] FollowPoint SlotPosition(std::size_t rank, const TeamFollowTrail::WalkableCheck& walkable,
-										   double* appliedLateral = nullptr) const;
+											   const TeamFollowTrail::WalkableCheck& walkable) const;
+	// 把 member 直接放进名次 rank 的槽位(带导航安全校验),返回槽位点。调用方按瞬移处理。
+	FollowPoint PlaceInSlot(TeamFollowMember& member, std::size_t rank,
+							const TeamFollowTrail::WalkableCheck& walkable) const;
 	// 回收下限:所有仍受保护的队员游标的最大值;没有这样的队员时为极小值。
 	[[nodiscard]] double ProtectOdo() const;
 	// 修剪下限:min(头部 - (队员上限 + 1) × 间距, 所有仍受保护的队员游标)。
@@ -207,6 +212,12 @@ public:
 			  std::vector<TeamFollowStep>& out);
 
 private:
+	// 一名能动的队员走一步。水平挪动不超过 maxStep。
+	TeamFollowStep WalkMember(TeamFollowMember& member, std::size_t rank, double maxStep,
+							  const TeamFollowTrail::WalkableCheck& walkable) const;
+	// 记下队员对应的里程和实际站的点;就站在路上时 offTrailPosition 留空。
+	void StandAt(TeamFollowMember& member, double odo, const FollowPoint& position) const;
+
 	TeamFollowTrail trail;
 	std::vector<TeamFollowMember> members;
 	double spacing;

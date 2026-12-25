@@ -375,6 +375,7 @@ const (
 	GuildWarTargetKind_GUILD_WAR_TARGET_KIND_LEYLINE_GARRISON GuildWarTargetKind = 3 // 攻打指定灵脉守旗阵或无主灵脉守卫
 	GuildWarTargetKind_GUILD_WAR_TARGET_KIND_BOUNTY           GuildWarTargetKind = 4 // 追杀榜直打挂牌中的追杀目标
 	GuildWarTargetKind_GUILD_WAR_TARGET_KIND_FIELD_PLAYER     GuildWarTargetKind = 5 // 野外三图现场点选任意异帮玩家直打
+	GuildWarTargetKind_GUILD_WAR_TARGET_KIND_FEUD_OPPONENT    GuildWarTargetKind = 6 // 约战直打:只打正在约战的那个帮,先打他们挂牌的人,没有就攻他们占着的灵脉,都没有就不开
 )
 
 // Enum value maps for GuildWarTargetKind.
@@ -386,6 +387,7 @@ var (
 		3: "GUILD_WAR_TARGET_KIND_LEYLINE_GARRISON",
 		4: "GUILD_WAR_TARGET_KIND_BOUNTY",
 		5: "GUILD_WAR_TARGET_KIND_FIELD_PLAYER",
+		6: "GUILD_WAR_TARGET_KIND_FEUD_OPPONENT",
 	}
 	GuildWarTargetKind_value = map[string]int32{
 		"GUILD_WAR_TARGET_KIND_UNSPECIFIED":      0,
@@ -394,6 +396,7 @@ var (
 		"GUILD_WAR_TARGET_KIND_LEYLINE_GARRISON": 3,
 		"GUILD_WAR_TARGET_KIND_BOUNTY":           4,
 		"GUILD_WAR_TARGET_KIND_FIELD_PLAYER":     5,
+		"GUILD_WAR_TARGET_KIND_FEUD_OPPONENT":    6,
 	}
 )
 
@@ -676,7 +679,7 @@ const (
 	GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_ACTIVE      GuildWarFeudStatus = 2 // 2 小时宿敌约战激战中
 	GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_FINISHED    GuildWarFeudStatus = 3 // 约战已收官结算
 	GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_DECLINED    GuildWarFeudStatus = 4 // 对方婉拒或发起方撤回
-	GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_EXPIRED     GuildWarFeudStatus = 5 // 应战窗超时流局
+	GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_EXPIRED     GuildWarFeudStatus = 5 // 应战窗超时流局，或应战前有一方解散
 )
 
 // Enum value maps for GuildWarFeudStatus.
@@ -5943,7 +5946,7 @@ type GuildWarLiveTargetView struct {
 	PlayerName     string                 `protobuf:"bytes,2,opt,name=player_name,json=playerName,proto3" json:"player_name,omitempty"`
 	GuildId        uint64                 `protobuf:"varint,3,opt,name=guild_id,json=guildId,proto3" json:"guild_id,omitempty"`
 	GuildName      string                 `protobuf:"bytes,4,opt,name=guild_name,json=guildName,proto3" json:"guild_name,omitempty"`
-	PartySize      uint32                 `protobuf:"varint,7,opt,name=party_size,json=partySize,proto3" json:"party_size,omitempty"`
+	PartySize      uint32                 `protobuf:"varint,7,opt,name=party_size,json=partySize,proto3" json:"party_size,omitempty"` // 他那一队的人数,没组队是 1;0 = 没读到(队伍在 match 那边,读不到不拦整页)
 	Streak         uint32                 `protobuf:"varint,8,opt,name=streak,proto3" json:"streak,omitempty"`
 	InBattle       bool                   `protobuf:"varint,9,opt,name=in_battle,json=inBattle,proto3" json:"in_battle,omitempty"`
 	BattleId       uint64                 `protobuf:"varint,10,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
@@ -7137,14 +7140,13 @@ func (x *RegisterGuildWarGarrisonResponse) GetNextRefreshAtMs() uint64 {
 }
 
 type StartGuildWarBattleRequest struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	TargetKind      GuildWarTargetKind     `protobuf:"varint,1,opt,name=target_kind,json=targetKind,proto3,enum=guildpb.GuildWarTargetKind" json:"target_kind,omitempty"`
-	LeylineId       uint32                 `protobuf:"varint,2,opt,name=leyline_id,json=leylineId,proto3" json:"leyline_id,omitempty"`
-	TargetPlayerId  uint64                 `protobuf:"varint,3,opt,name=target_player_id,json=targetPlayerId,proto3" json:"target_player_id,omitempty"`
-	BountyId        uint64                 `protobuf:"varint,4,opt,name=bounty_id,json=bountyId,proto3" json:"bounty_id,omitempty"`
-	ClientRequestId uint64                 `protobuf:"varint,5,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	TargetKind     GuildWarTargetKind     `protobuf:"varint,1,opt,name=target_kind,json=targetKind,proto3,enum=guildpb.GuildWarTargetKind" json:"target_kind,omitempty"`
+	LeylineId      uint32                 `protobuf:"varint,2,opt,name=leyline_id,json=leylineId,proto3" json:"leyline_id,omitempty"`
+	TargetPlayerId uint64                 `protobuf:"varint,3,opt,name=target_player_id,json=targetPlayerId,proto3" json:"target_player_id,omitempty"`
+	BountyId       uint64                 `protobuf:"varint,4,opt,name=bounty_id,json=bountyId,proto3" json:"bounty_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *StartGuildWarBattleRequest) Reset() {
@@ -7201,13 +7203,6 @@ func (x *StartGuildWarBattleRequest) GetTargetPlayerId() uint64 {
 func (x *StartGuildWarBattleRequest) GetBountyId() uint64 {
 	if x != nil {
 		return x.BountyId
-	}
-	return 0
-}
-
-func (x *StartGuildWarBattleRequest) GetClientRequestId() uint64 {
-	if x != nil {
-		return x.ClientRequestId
 	}
 	return 0
 }
@@ -7288,12 +7283,13 @@ func (x *StartGuildWarBattleResponse) GetOffenderBattleId() uint64 {
 	return 0
 }
 
+// 领战功宝箱、领分红、发追杀令、下约战书原来各带一个 client_request_id,服务端从来不读:重复点由服务端按自己的记录挡
+// (领过没有、他身上有没有单、上一封战书结束没有)。2026-12-25 删除。
 type ClaimGuildWarMilestoneRequest struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	MilestoneId     uint32                 `protobuf:"varint,1,opt,name=milestone_id,json=milestoneId,proto3" json:"milestone_id,omitempty"`
-	ClientRequestId uint64                 `protobuf:"varint,2,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	MilestoneId   uint32                 `protobuf:"varint,1,opt,name=milestone_id,json=milestoneId,proto3" json:"milestone_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ClaimGuildWarMilestoneRequest) Reset() {
@@ -7329,13 +7325,6 @@ func (*ClaimGuildWarMilestoneRequest) Descriptor() ([]byte, []int) {
 func (x *ClaimGuildWarMilestoneRequest) GetMilestoneId() uint32 {
 	if x != nil {
 		return x.MilestoneId
-	}
-	return 0
-}
-
-func (x *ClaimGuildWarMilestoneRequest) GetClientRequestId() uint64 {
-	if x != nil {
-		return x.ClientRequestId
 	}
 	return 0
 }
@@ -7401,10 +7390,9 @@ func (x *ClaimGuildWarMilestoneResponse) GetAssetOrderStatus() GuildAssetOrderSt
 }
 
 type ClaimGuildWarDividendRequest struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	ClientRequestId uint64                 `protobuf:"varint,1,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ClaimGuildWarDividendRequest) Reset() {
@@ -7435,13 +7423,6 @@ func (x *ClaimGuildWarDividendRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use ClaimGuildWarDividendRequest.ProtoReflect.Descriptor instead.
 func (*ClaimGuildWarDividendRequest) Descriptor() ([]byte, []int) {
 	return file_proto_guild_guild_proto_rawDescGZIP(), []int{91}
-}
-
-func (x *ClaimGuildWarDividendRequest) GetClientRequestId() uint64 {
-	if x != nil {
-		return x.ClientRequestId
-	}
-	return 0
 }
 
 type ClaimGuildWarDividendResponse struct {
@@ -7513,13 +7494,12 @@ func (x *ClaimGuildWarDividendResponse) GetAssetOrderStatus() GuildAssetOrderSta
 }
 
 type PostGuildWarBountyRequest struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	TargetPlayerId  uint64                 `protobuf:"varint,1,opt,name=target_player_id,json=targetPlayerId,proto3" json:"target_player_id,omitempty"`
-	Tier            GuildWarBountyTier     `protobuf:"varint,2,opt,name=tier,proto3,enum=guildpb.GuildWarBountyTier" json:"tier,omitempty"`
-	PublicBoard     bool                   `protobuf:"varint,3,opt,name=public_board,json=publicBoard,proto3" json:"public_board,omitempty"`
-	ClientRequestId uint64                 `protobuf:"varint,4,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	TargetPlayerId uint64                 `protobuf:"varint,1,opt,name=target_player_id,json=targetPlayerId,proto3" json:"target_player_id,omitempty"`
+	Tier           GuildWarBountyTier     `protobuf:"varint,2,opt,name=tier,proto3,enum=guildpb.GuildWarBountyTier" json:"tier,omitempty"`
+	PublicBoard    bool                   `protobuf:"varint,3,opt,name=public_board,json=publicBoard,proto3" json:"public_board,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *PostGuildWarBountyRequest) Reset() {
@@ -7571,13 +7551,6 @@ func (x *PostGuildWarBountyRequest) GetPublicBoard() bool {
 		return x.PublicBoard
 	}
 	return false
-}
-
-func (x *PostGuildWarBountyRequest) GetClientRequestId() uint64 {
-	if x != nil {
-		return x.ClientRequestId
-	}
-	return 0
 }
 
 type PostGuildWarBountyResponse struct {
@@ -7818,7 +7791,7 @@ type GetGuildWarBattleResultResponse struct {
 	Settled       bool                   `protobuf:"varint,2,opt,name=settled,proto3" json:"settled,omitempty"`
 	BattleId      uint64                 `protobuf:"varint,3,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
 	WarBattleKind GuildWarBattleKind     `protobuf:"varint,4,opt,name=war_battle_kind,json=warBattleKind,proto3,enum=guildpb.GuildWarBattleKind" json:"war_battle_kind,omitempty"`
-	Outcome       uint32                 `protobuf:"varint,5,opt,name=outcome,proto3" json:"outcome,omitempty"`
+	Outcome       uint32                 `protobuf:"varint,5,opt,name=outcome,proto3" json:"outcome,omitempty"` // 1 进攻方胜 / 2 防守方胜 / 3 平。查看者站哪边看本局 BattleEndS2C 的 player_team_index(0 攻 1 守)
 	Rounds        uint32                 `protobuf:"varint,6,opt,name=rounds,proto3" json:"rounds,omitempty"`
 	// 以下是查看者本人这一局的实得:帮贡 / 银两 / 周战功 = 基础奖励(参战且没逃跑、负 / 平过了防挂机门槛才有)
 	// + 额外奖励(只有胜方首人有);帮会资金是查看者那一方的帮这一局入账的合计。
@@ -8278,11 +8251,10 @@ func (x *GuildWarAlertS2C) GetTargetPlayerId() uint64 {
 }
 
 type IssueGuildWarFeudRequest struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	TargetGuildId   uint64                 `protobuf:"varint,1,opt,name=target_guild_id,json=targetGuildId,proto3" json:"target_guild_id,omitempty"`
-	ClientRequestId uint64                 `protobuf:"varint,2,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TargetGuildId uint64                 `protobuf:"varint,1,opt,name=target_guild_id,json=targetGuildId,proto3" json:"target_guild_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *IssueGuildWarFeudRequest) Reset() {
@@ -8318,13 +8290,6 @@ func (*IssueGuildWarFeudRequest) Descriptor() ([]byte, []int) {
 func (x *IssueGuildWarFeudRequest) GetTargetGuildId() uint64 {
 	if x != nil {
 		return x.TargetGuildId
-	}
-	return 0
-}
-
-func (x *IssueGuildWarFeudRequest) GetClientRequestId() uint64 {
-	if x != nil {
-		return x.ClientRequestId
 	}
 	return 0
 }
@@ -9875,40 +9840,36 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	" RegisterGuildWarGarrisonResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12H\n" +
 	"\x0egarrison_slots\x18\x02 \x03(\v2!.guildpb.GuildWarGarrisonSlotViewR\rgarrisonSlots\x12+\n" +
-	"\x12next_refresh_at_ms\x18\x03 \x01(\x04R\x0fnextRefreshAtMs\"\xec\x01\n" +
+	"\x12next_refresh_at_ms\x18\x03 \x01(\x04R\x0fnextRefreshAtMs\"\xd9\x01\n" +
 	"\x1aStartGuildWarBattleRequest\x12<\n" +
 	"\vtarget_kind\x18\x01 \x01(\x0e2\x1b.guildpb.GuildWarTargetKindR\n" +
 	"targetKind\x12\x1d\n" +
 	"\n" +
 	"leyline_id\x18\x02 \x01(\rR\tleylineId\x12(\n" +
 	"\x10target_player_id\x18\x03 \x01(\x04R\x0etargetPlayerId\x12\x1b\n" +
-	"\tbounty_id\x18\x04 \x01(\x04R\bbountyId\x12*\n" +
-	"\x11client_request_id\x18\x05 \x01(\x04R\x0fclientRequestId\"\x91\x02\n" +
+	"\tbounty_id\x18\x04 \x01(\x04R\bbountyIdJ\x04\b\x05\x10\x06R\x11client_request_id\"\x91\x02\n" +
 	"\x1bStartGuildWarBattleResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12\x1b\n" +
 	"\tbattle_id\x18\x02 \x01(\x04R\bbattleId\x12C\n" +
 	"\x0fwar_battle_kind\x18\x03 \x01(\x0e2\x1b.guildpb.GuildWarBattleKindR\rwarBattleKind\x12,\n" +
 	"\x12offender_player_id\x18\x04 \x01(\x04R\x10offenderPlayerId\x12,\n" +
-	"\x12offender_battle_id\x18\x05 \x01(\x04R\x10offenderBattleId\"n\n" +
+	"\x12offender_battle_id\x18\x05 \x01(\x04R\x10offenderBattleId\"[\n" +
 	"\x1dClaimGuildWarMilestoneRequest\x12!\n" +
-	"\fmilestone_id\x18\x01 \x01(\rR\vmilestoneId\x12*\n" +
-	"\x11client_request_id\x18\x02 \x01(\x04R\x0fclientRequestId\"\xe2\x01\n" +
+	"\fmilestone_id\x18\x01 \x01(\rR\vmilestoneIdJ\x04\b\x02\x10\x03R\x11client_request_id\"\xe2\x01\n" +
 	"\x1eClaimGuildWarMilestoneResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12<\n" +
 	"\tmilestone\x18\x02 \x01(\v2\x1e.guildpb.GuildWarMilestoneViewR\tmilestone\x12L\n" +
-	"\x12asset_order_status\x18\x03 \x01(\x0e2\x1e.guildpb.GuildAssetOrderStatusR\x10assetOrderStatus\"J\n" +
-	"\x1cClaimGuildWarDividendRequest\x12*\n" +
-	"\x11client_request_id\x18\x01 \x01(\x04R\x0fclientRequestId\"\x83\x02\n" +
+	"\x12asset_order_status\x18\x03 \x01(\x0e2\x1e.guildpb.GuildAssetOrderStatusR\x10assetOrderStatus\"7\n" +
+	"\x1cClaimGuildWarDividendRequestJ\x04\b\x01\x10\x02R\x11client_request_id\"\x83\x02\n" +
 	"\x1dClaimGuildWarDividendResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12#\n" +
 	"\rclaimed_count\x18\x02 \x01(\rR\fclaimedCount\x129\n" +
 	"\bdividend\x18\x03 \x01(\v2\x1d.guildpb.GuildWarDividendViewR\bdividend\x12L\n" +
-	"\x12asset_order_status\x18\x04 \x01(\x0e2\x1e.guildpb.GuildAssetOrderStatusR\x10assetOrderStatus\"\xc5\x01\n" +
+	"\x12asset_order_status\x18\x04 \x01(\x0e2\x1e.guildpb.GuildAssetOrderStatusR\x10assetOrderStatus\"\xb2\x01\n" +
 	"\x19PostGuildWarBountyRequest\x12(\n" +
 	"\x10target_player_id\x18\x01 \x01(\x04R\x0etargetPlayerId\x12/\n" +
 	"\x04tier\x18\x02 \x01(\x0e2\x1b.guildpb.GuildWarBountyTierR\x04tier\x12!\n" +
-	"\fpublic_board\x18\x03 \x01(\bR\vpublicBoard\x12*\n" +
-	"\x11client_request_id\x18\x04 \x01(\x04R\x0fclientRequestId\"\x87\x01\n" +
+	"\fpublic_board\x18\x03 \x01(\bR\vpublicBoardJ\x04\b\x04\x10\x05R\x11client_request_id\"\x87\x01\n" +
 	"\x1aPostGuildWarBountyResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x123\n" +
 	"\x06bounty\x18\x02 \x01(\v2\x1b.guildpb.GuildWarBountyViewR\x06bounty\"9\n" +
@@ -9988,10 +9949,9 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	"\x11attacker_guild_id\x18\x14 \x01(\x04R\x0fattackerGuildId\x12*\n" +
 	"\x11defender_guild_id\x18\x15 \x01(\x04R\x0fdefenderGuildId\x12&\n" +
 	"\x0factor_player_id\x18\x16 \x01(\x04R\ractorPlayerId\x12(\n" +
-	"\x10target_player_id\x18\x17 \x01(\x04R\x0etargetPlayerId\"n\n" +
+	"\x10target_player_id\x18\x17 \x01(\x04R\x0etargetPlayerId\"[\n" +
 	"\x18IssueGuildWarFeudRequest\x12&\n" +
-	"\x0ftarget_guild_id\x18\x01 \x01(\x04R\rtargetGuildId\x12*\n" +
-	"\x11client_request_id\x18\x02 \x01(\x04R\x0fclientRequestId\"\xa9\x01\n" +
+	"\x0ftarget_guild_id\x18\x01 \x01(\x04R\rtargetGuildIdJ\x04\b\x02\x10\x03R\x11client_request_id\"\xa9\x01\n" +
 	"\x19IssueGuildWarFeudResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12-\n" +
 	"\x04feud\x18\x02 \x01(\v2\x19.guildpb.GuildWarFeudViewR\x04feud\x12'\n" +
@@ -10118,14 +10078,15 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	"\x1fGUILD_TRIAL_LOBBY_STATE_PENDING\x10\x01\x12%\n" +
 	"!GUILD_TRIAL_LOBBY_STATE_LAUNCHING\x10\x02\x12$\n" +
 	" GUILD_TRIAL_LOBBY_STATE_LAUNCHED\x10\x03\x12!\n" +
-	"\x1dGUILD_TRIAL_LOBBY_STATE_ENDED\x10\x04*\xfe\x01\n" +
+	"\x1dGUILD_TRIAL_LOBBY_STATE_ENDED\x10\x04*\xa7\x02\n" +
 	"\x12GuildWarTargetKind\x12%\n" +
 	"!GUILD_WAR_TARGET_KIND_UNSPECIFIED\x10\x00\x12$\n" +
 	" GUILD_WAR_TARGET_KIND_QUICK_AUTO\x10\x01\x12%\n" +
 	"!GUILD_WAR_TARGET_KIND_LIVE_PLAYER\x10\x02\x12*\n" +
 	"&GUILD_WAR_TARGET_KIND_LEYLINE_GARRISON\x10\x03\x12 \n" +
 	"\x1cGUILD_WAR_TARGET_KIND_BOUNTY\x10\x04\x12&\n" +
-	"\"GUILD_WAR_TARGET_KIND_FIELD_PLAYER\x10\x05*\xfe\x01\n" +
+	"\"GUILD_WAR_TARGET_KIND_FIELD_PLAYER\x10\x05\x12'\n" +
+	"#GUILD_WAR_TARGET_KIND_FEUD_OPPONENT\x10\x06*\xfe\x01\n" +
 	"\x12GuildWarBattleKind\x12%\n" +
 	"!GUILD_WAR_BATTLE_KIND_UNSPECIFIED\x10\x00\x12#\n" +
 	"\x1fGUILD_WAR_BATTLE_KIND_PANEL_PVP\x10\x01\x12(\n" +

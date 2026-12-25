@@ -167,14 +167,15 @@ message WuxingTowerLeaderboardEntry {
   repeated uint32 sigil_ids = 7;
   bool use_free_preset = 8;
   uint32 resonance_element = 9;
+  uint64 achieved_ms = 10; // 达成时刻：关数与总回合都相同时，先达成的在前
 }
 
 message WuxingTowerStateSnapshot {
   uint32 week_key = 1;
   bool run_active = 2;
   uint64 run_id = 3;
-  uint32 current_floor = 4;                  // 当前待推进关（V2 为 1..6）
-  uint32 max_floors = 5;                     // V2 为 6 关
+  uint32 current_floor = 4;                  // 当前待推进关（1..6）
+  uint32 max_floors = 5;                     // 总关数（6）
   uint32 current_floor_dungeon_id = 6;       // 当前战斗节点开战应传入的 PVE_SOLO battle_config_id
   uint32 current_floor_leyline_element = 7;  // 本关环境五行灵脉（1..5）
   uint32 run_total_rounds = 8;
@@ -186,7 +187,7 @@ message WuxingTowerStateSnapshot {
   uint64 revision = 14;
   repeated WuxingTowerLeaderboardEntry weekly_leaderboard = 15;
   uint32 run_week_key = 16;                  // 本轮开局周键（跨周保留在途轮次不清空）
-  uint32 realm_version = 17;                 // 2=V2 6 关奇策秘境
+  uint32 realm_version = 17;                 // 玩法规则版本（当前 2）
   bool use_free_preset = 18;                 // true=公平 3x3 试炼模式
   uint32 character_preset_id = 19;           // 公平模式人物预设（101..103）
   uint32 pet_preset_id = 20;                 // 公平模式灵宠预设（201..203）
@@ -199,6 +200,7 @@ message WuxingTowerStateSnapshot {
   uint32 weekly_best_floor_preset = 27;      // 本周公平试炼最高通关关数
   uint32 weekly_best_rounds_preset = 28;     // 本周公平试炼全通最速回合
   repeated WuxingTowerLeaderboardEntry weekly_leaderboard_preset = 29; // 本周公平试炼分榜 Top 20
+  bool ad_reroll_used = 30;                  // 本轮看广告换一批奇策的机会已用掉（每局 1 次）
 }
 
 message GetWuxingTowerStateRequest {}

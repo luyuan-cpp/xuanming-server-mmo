@@ -202,7 +202,7 @@ namespace gate_router_subset
 		}
 
 		// 掉出子集:立即不再被挑(Pick 只看子集),过「调用期限 + lane 在途过期余量」再关。到那时 lane 里发往它的请求
-		// 都已收到回包或被过期认领;万一还在途,~Channel 以 UNAVAILABLE 完成,lane 按恰好一个回执认领。已排过的不顺延。
+		// 都已收到回包或被过期认领;万一还在途,通道等它们有结果再关(NodeConnector::ReleaseGrpcChannel)。已排过的不顺延。
 		void ScheduleClose(const std::string &uuid, std::chrono::steady_clock::time_point now)
 		{
 			if (closeDeadlines.contains(uuid))

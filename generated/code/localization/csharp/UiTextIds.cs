@@ -13137,6 +13137,144 @@ namespace MmorpgClient.Localization
         public const uint GAME_WORLDTRAVEL_0087 = 304061u;
 
 
+        // ── Game_Share ──
+
+        /// <summary>以弱胜强</summary>
+        public const uint GAME_UNDERDOG_BADGE_TITLE = 304066u;
+
+        /// <summary>以弱胜强 · 跨 {0}% 修为反杀</summary>
+        public const uint GAME_UNDERDOG_STAMP_FMT = 304067u;
+
+        /// <summary>破招诊断：首领慢速重劈未防御化解，导致己方直接折损</summary>
+        public const uint GAME_UNDERDOG_DIAG_CLEAVE_HEAD = 304068u;
+
+        /// <summary>解法：首领预告【慢速重劈】回合让点名目标切【防御】或挂盾，减伤同时反震出首领 +35% 化劲破绽！</summary>
+        public const uint GAME_UNDERDOG_DIAG_CLEAVE_TIP = 304069u;
+
+        /// <summary>破招诊断：回春护卫累计为首领恢复超过 15% 气血且未触发断疗反噬</summary>
+        public const uint GAME_UNDERDOG_DIAG_HEAL_HEAD = 304070u;
+
+        /// <summary>解法：携带【断脉咒】压制回春或控断、集火回春护卫，可触发【断疗反噬】反伤首领！</summary>
+        public const uint GAME_UNDERDOG_DIAG_HEAL_TIP = 304071u;
+
+        /// <summary>破招诊断：灵障首领护盾未在限期内击碎，触发了满额灵障强法爆发</summary>
+        public const uint GAME_UNDERDOG_DIAG_BARRIER_HEAD = 304072u;
+
+        /// <summary>解法：佩戴法宝【破阵刃 / 照影镜】、切【破阵锐印】或带碎甲灵宠击碎护盾，可打断重击并令首领陷入 +35% 崩势易伤！</summary>
+        public const uint GAME_UNDERDOG_DIAG_BARRIER_TIP = 304073u;
+
+        /// <summary>破招诊断：己方累计被封控跳过 {0} 次行动且全场未触发净化解控</summary>
+        public const uint GAME_UNDERDOG_DIAG_CONTROL_HEAD = 304074u;
+
+        /// <summary>解法：切换【云垂阵】、佩戴法宝【清心符】，或让尾速灵宠携带【清心荡秽】卡在敌方封控后解开主力！</summary>
+        public const uint GAME_UNDERDOG_DIAG_CONTROL_TIP = 304075u;
+
+        /// <summary>看最低修为破关录</summary>
+        public const uint GAME_UNDERDOG_VIEW_SOLUTIONS_BTN = 304076u;
+
+        /// <summary>看本局回放</summary>
+        public const uint GAME_UNDERDOG_WATCH_REPLAY_BTN = 304077u;
+
+        /// <summary>分享战报回放</summary>
+        public const uint GAME_UNDERDOG_SHARE_REPORT_BTN = 304078u;
+
+        /// <summary>束修破境</summary>
+        public const uint GAME_UNDERDOG_RESTRAINT_LABEL = 304079u;
+
+        /// <summary>常规(100%)</summary>
+        public const uint GAME_UNDERDOG_RESTRAINT_NONE = 304080u;
+
+        /// <summary>束修一重(85%)</summary>
+        public const uint GAME_UNDERDOG_RESTRAINT_TIER1 = 304081u;
+
+        /// <summary>束修二重(70%)</summary>
+        public const uint GAME_UNDERDOG_RESTRAINT_TIER2 = 304082u;
+
+        /// <summary>束修三重(55%)</summary>
+        public const uint GAME_UNDERDOG_RESTRAINT_TIER3 = 304083u;
+
+        /// <summary>全服最低修为破关录（Top 5）</summary>
+        public const uint GAME_UNDERDOG_SOLUTIONS_HEADER = 304084u;
+
+        /// <summary>本关暂无单人破关录像，单人通关即可留名解法录</summary>
+        public const uint GAME_UNDERDOG_SOLUTIONS_EMPTY = 304085u;
+
+        /// <summary>正在加载最低修为解法录...</summary>
+        public const uint GAME_UNDERDOG_SOLUTIONS_LOADING = 304086u;
+
+        /// <summary>#{0} {1} · 修为 {2} · {3} 回合</summary>
+        public const uint GAME_UNDERDOG_SOLUTION_ROW_FMT = 304087u;
+
+        /// <summary>（比你当前修为低 {0}%）</summary>
+        public const uint GAME_UNDERDOG_SOLUTION_LOWER_FMT = 304088u;
+
+        /// <summary>套用配招</summary>
+        public const uint GAME_UNDERDOG_APPLY_BUILD_BTN = 304089u;
+
+        /// <summary>看解法</summary>
+        public const uint GAME_UNDERDOG_WATCH_SOLUTION_BTN = 304090u;
+
+        /// <summary>已套用已拥有配招：{0}</summary>
+        public const uint GAME_UNDERDOG_APPLY_DONE_FMT = 304091u;
+
+        /// <summary>暂未拥有该解法中的阵法、赛季印或同种灵宠，可先看录像学习出手时机</summary>
+        public const uint GAME_UNDERDOG_APPLY_NONE = 304092u;
+
+        /// <summary>高段热门流派</summary>
+        public const uint GAME_UNDERDOG_RANKED_TAB_META = 304093u;
+
+        /// <summary>以弱胜强神局</summary>
+        public const uint GAME_UNDERDOG_RANKED_TAB_UNDERDOG = 304094u;
+
+        /// <summary>跨 {0}% 修为反杀 · {1}V{1} · {2} 回合</summary>
+        public const uint GAME_UNDERDOG_RANKED_CARD_FMT = 304095u;
+
+        /// <summary>本季暂无跨 12% 以上修为的满装论剑反杀名局</summary>
+        public const uint GAME_UNDERDOG_RANKED_EMPTY = 304096u;
+
+        /// <summary>《五行奇谈》试炼约战：{0} {1}回合破局，敢来同条件过招吗？</summary>
+        public const uint GAME_SHARE_TITLE_TJC_FMT = 304097u;
+
+        /// <summary>《五行奇谈》精彩战报：{0}（{1}回合），点开直接看回放</summary>
+        public const uint GAME_SHARE_TITLE_BR_FMT = 304098u;
+
+        /// <summary>《五行奇谈》以弱胜强：{0} 跨 {1}% 修为反杀（{2}回合），点开看回放</summary>
+        public const uint GAME_SHARE_TITLE_BR_UNDERDOG_FMT = 304099u;
+
+        /// <summary>《五行奇谈》1V1切磋约战：{0} 已摆下擂台，点开即刻应战</summary>
+        public const uint GAME_SHARE_TITLE_DUEL_FMT = 304100u;
+
+        /// <summary>已复制分享口令：{0}（可粘贴至聊天或发给好友）</summary>
+        public const uint GAME_SHARE_COPIED_CLIPBOARD_FMT = 304101u;
+
+        /// <summary>已拉起好友分享卡片，好友点开即可直达本局</summary>
+        public const uint GAME_SHARE_SENT_HOST = 304102u;
+
+        /// <summary>生成好友约战卡</summary>
+        public const uint GAME_SHARE_OPEN_DUEL_BTN = 304103u;
+
+        /// <summary>口令直达</summary>
+        public const uint GAME_SHARE_PASTE_CODE_BTN = 304104u;
+
+        /// <summary>未识别到有效的约战帖、战报回放或切磋口令</summary>
+        public const uint GAME_SHARE_CODE_INVALID = 304105u;
+
+        /// <summary>这是你本人发起的 1V1 切磋约战卡，已再次复制口令供转发好友</summary>
+        public const uint GAME_SHARE_DUEL_SELF_TIP = 304106u;
+
+        /// <summary>看战报回放</summary>
+        public const uint GAME_SHARE_CHAT_REPLAY_BTN = 304107u;
+
+        /// <summary>应战 1V1</summary>
+        public const uint GAME_SHARE_CHAT_ACCEPT_DUEL_BTN = 304108u;
+
+        /// <summary>已抵达【{0}】，点击顶部明雷首领按钮即按已选誓约与束修开战</summary>
+        public const uint GAME_WILD_BOSS_ARRIVED_FMT = 304109u;
+
+        /// <summary>该战报分享卡不存在或已过 14 天有效期</summary>
+        public const uint GAME_SHARE_REPORT_EXPIRED = 304110u;
+
+
         // ── Ui_Attribute ──
 
         /// <summary>待分配</summary>

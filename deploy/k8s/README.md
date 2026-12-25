@@ -1143,18 +1143,20 @@ player-inbox 与 trade / friend 同形:全局池服务(`$GoSvcCatalogue['player-
   ```bash
   kubectl apply -n observability -f deploy/k8s/player-inbox-alerts.yaml
   ```
-  四组 18 条(在 Alertmanager 按组名配路由 / 静默时四组都要配):
-  - `player-inbox.correctness`(critical):`FenceRegressed` 围栏倒退、`EpochAhead` epoch 超前、`CursorAhead`、`AckAnomaly` Ack 异常结果、
-    `ReconcileMismatch` 对账不一致;
-  - `player-inbox.stuck`(warning):`ConsumerMaybeDisabled` 入箱在涨而锁路径 Fetch 不涨、`DeliveredUnackedTooOld` 已投递未确认最老 > 1h、
-    `PoisonSuspect` 投递 ≥ 5 次、`NotifyBacklog` 提醒积压 > 5 分钟、`SqlPoolSaturated` 独占库连接池用满、`SettledUnknown`;
-  - `player-inbox.reconcile`(warning):`ReconcileStalled` 3 小时没有一轮成功、`ReconcileRoundsFailing`、`ReconcileTruncated`、`ReconcileLedgerInvalid`;
-  - `player-inbox.info`(不打扰人):`OpenItemsTrend` 未决条目趋势、`DeliveredUnackedStale` 投递超过 24 小时仍未确认、`ForceVoided` 强制终结。
+  收件箱侧五组 20 条、scene 侧一组 7 条(2026-12-25 起;在 Alertmanager 按组名配路由 / 静默时六组都要配):
+  - `player-inbox.correctness`(critical):`FenceRegressed` 围栏倒退、`CursorAhead` 收件箱库比存档旧、`CursorBehind` 存档比收件箱旧、
+    `AckAnomaly` Ack 异常结果、`GiftRefundConflict` / `GiftRevokeManual` / `GiftItemRejectedByScene` 赠礼退款与撤回要人工处理;
+  - `player-inbox.stuck`(warning):`ConsumerMaybeDisabled` 入箱在涨而放行的 Fetch 不涨、`DeliveredUnackedTooOld` 已投递未确认最老 > 1h、
+    `PoisonSuspect` 投递 ≥ 5 次、`NotifyBacklog` 提醒积压 > 5 分钟、`SqlPoolSaturated` 独占库连接池用满、`SettledUnknown`、
+    `GiftRefundRejected` / `GiftRevokeRejected` 赠礼退款与撤回被拒收;
+  - `player-inbox.payload-clear`(warning):`PayloadClearShardsUnowned` 有分片没有副本负责置空过期载荷;
+  - `player-inbox.loop-liveness`(warning):`LoopStalled` 某个副本的某个后台循环停住;
+  - `player-inbox.info`(不打扰人):`OpenItemsTrend` 未决条目趋势、`DeliveredUnackedStale` 投递超过 24 小时仍未确认、`ForceVoided` 强制终结;
+  - `scene.player-inbox`:`ScenePlayerInbox*` 七条,scene 侧的停用、账本损坏、回放不一致等,指标由 scene 导出(2026-11-27 起,取代原来的 LogQL 查询)。
 
-  告警名都带 `PlayerInbox` 前缀,处置逐条见 runbook §5。连接池指标是 client_golang 的 `go_sql_*{db_name="player_inbox"}`,
-  不在 `mysql-connection-alerts.yaml` 的 `mmorpg_sql_pool_*` 覆盖范围内。扫描型 gauge 只由领导者产出,规则一律 `max()`。
-  scene 侧信号只在 `[PlayerInbox] metric=...` 日志里,LogQL 值班查询写在告警文件头,流选择器是 `{job="cpp_nodes", service="scene"}`
-  (C++ 日志 sidecar 不打 `app` 标签);契约测试核对选择器用到的标签都在 sidecar 配置里。
+  收件箱侧告警名都带 `PlayerInbox` 前缀,处置逐条见 runbook §5。连接池指标是 client_golang 的 `go_sql_*{db_name="player_inbox"}`,
+  不在 `mysql-connection-alerts.yaml` 的 `mmorpg_sql_pool_*` 覆盖范围内。扫描型 gauge 只由领导者产出,规则一律 `max()`;
+  没人当选、或每次扫描都失败时它们停更,由 `go-background-alerts.yaml` 的 `GaugeReadingStale` 报,那份文件要一起装。
   抓取前提:集群里要有指向 9270 的 ServiceMonitor / PodMonitor(或按注解抓取的 job),否则规则全部是哑的。
 - **合服**:收件箱表按全局唯一的 player_id 存,没有 zone 列,合服不搬不改;`tools/merge_zone` 的合服前审计多了 `player_inbox` 一行(见 `docs/ops/merge-zone-runbook.md`)。
 
@@ -1276,7 +1278,7 @@ content-guard 是全局池服务(`$GoSvcCatalogue['content-guard']`,`Global = $t
 | match(infra ns) | 50500 | client-rpc-router、guild、gate、data-service、scene、scene-world、scene-instance、battle | 客户端路由、历练开战、Gate 直连回退、角色围栏参与者接口、Scene 的 `TeamAuthority` 成员读取与 `MatchInternal.GetBattleTerminalDecision`、battle 的 `MatchInternal.CommitBattleOutcome`(2026-11-12 补,原先漏了) |
 | login(zone ns) | 50000 | gate、client-rpc-router、gateway | Gate 直连模式的客户端请求与 gate 合成的断线通知 / 迁移要票 / 登录态续租;路由表 `LoginNodeService`;Java 网关的 `LoginRpcClient`(分配 gate、查排队、运维接口) |
 | chat(infra ns) | 50700 | client-rpc-router、match | 客户端路由;match 的 `ChatRpc`(江湖生死状的全服系统播报 `PublishSystemWorldNotice`,2026-11-26 补:这个服务端方法靠这张名单只让 match 拨进来)。世界频道的广播走 Kafka |
-| friend(infra ns) | 50400 | client-rpc-router、data-service、match | 客户端路由;角色围栏参与者接口;match 的 `FriendRpc`(下战书前查拉黑与好友关系,2026-11-26 补) |
+| friend(infra ns) | 50400 | client-rpc-router、data-service、match、guild、scene、scene-world、scene-instance | 客户端路由;角色围栏参与者接口;match 的 `FriendRpc`(下战书前查拉黑与好友关系,2026-11-26 补);guild 的 `FriendRpc`(发追杀令前查双方是不是好友,2026-12-25 补);Scene 送好友外观之前查 7 天互为好友(2026-12-21 补) |
 | trade(infra ns) | 50800 | client-rpc-router、data-service | 客户端路由;角色围栏参与者接口。trade → scene 的资产通道是 trade 往外拨 |
 | mail(infra ns) | 50900 | client-rpc-router、data-service、rank、scene、scene-world、scene-instance | 客户端路由;角色围栏参与者接口;rank 的 `MailRpc`(榜单奖励);Scene 在战斗掉落放不下时改投邮件(`MailAdmin.SendPersonalMail`) |
 | rank(infra ns) | 51100 | client-rpc-router、match | 客户端路由;match 结算后上报评分 |
@@ -1643,11 +1645,14 @@ payment 与 rank 同形:全局池服务(`$GoSvcCatalogue.payment`,`Global = $tru
   (`*_last_run_unixtime`,口径只在 `go/shared/looplive` 一处实现);match 经 `StartSourceLoop` / `StartRelayLoop` 起的循环与投榜循环共用一族
   `match_loop_last_run_unixtime{point}`。停摆规则按副本判,随各自的告警文件安装:`asset-channel-alerts.yaml` 的 `asset-channel.loop-liveness` 组(3 条)、
   `mail-alerts.yaml` 的 `MailSweepStalled`、`match-outcome-outbox-alerts.yaml` 的 `MatchOutcomeOutboxLoopStalled`、`match-alerts.yaml` 的
-  `MatchBackgroundLoopStalled`(按副本、按点位判)。设计见 `docs/design/assetop-redelivery-sharding-20261110.md` §14.3、§14.10。
+  `MatchBackgroundLoopStalled`(按副本、按点位判)、`player-inbox-alerts.yaml` 的 `PlayerInboxLoopStalled`(2026-12-25)。
+  设计见 `docs/design/assetop-redelivery-sharding-20261110.md` §14.3、§14.10。
 - 活性只看「有没有跑完一轮」,成败都算。match 的两个保留期清理(剧本审核流水、观战意图)另有失败与逾期告警:`match-alerts.yaml` 的
   `match.retention` 组(`MatchRetentionPurgeFailing`、`MatchRetentionBehind`,2026-11-20),随该文件一起安装;设计见 `docs/design/battle-script.md` §6.4。
   排位换季卡住也另有告警:同一文件的 `match.ranked-season` 组(`MatchRankedSeasonNotOpened` 到期 90 分钟没开出新赛季、`MatchRankedSeasonNotFinished`
   旧赛季到期一天没收尾,2026-12-22);设计见 `docs/design/ranked-play-production-architecture.md` §2.5。
+  过了截止却清不掉的成局由同一文件的 `match.formation-recovery` 组报(`MatchFormationsStranded` 进不了自动恢复、`MatchDeadlineAbortOverdue`
+  过了最晚落定时刻还没作废,2026-12-25);处置见 `docs/ops/match-formation-manual-abort-runbook.md`。
   match 的事务死锁会整笔重做一次,玩家和返回值都看不出来,由同一文件 `match.transaction` 组的 `MatchTransactionDeadlock` 报(2026-12-22);
   响了按告警正文找出反着加锁的两处,规则见 `docs/design/horizontal-scale-logical-db.md` §8.7。
 - 这些循环与 match 的撮合、投榜循环每一轮各自 recover:一轮 panic 不打死进程、循环不退出,那一轮按结局未知打 HOLD。兜住的 panic 计
@@ -1655,10 +1660,14 @@ payment 与 rank 同形:全局池服务(`$GoSvcCatalogue.payment`,`Global = $tru
   ```
   kubectl apply -n observability -f deploy/k8s/go-background-alerts.yaml
   ```
-  2 条:`GoBackgroundPanicRecovered`(warning,对全部点位报、不列名单;第一次 panic 就报,挂到这个 Pod 重启);
+  4 条:`GoBackgroundPanicRecovered`(warning,对全部点位报、不列名单;第一次 panic 就报,挂到这个 Pod 重启);
   `ChatPlatformRecheckLagging`(warning,世界频道平台补审积压:最早一条没有结论的已等 3 分钟以上、持续 10 分钟,2026-12-22;
-  设计见 `docs/design/rename-and-content-safety.md` §7.3)。抓取前提与各服务自己的告警文件相同。
-  指标名、式子形状与阈值由 `tools/scripts/tests/loop_liveness_alerts_contract.tests.ps1` 对照代码钉住。
+  设计见 `docs/design/rename-and-content-safety.md` §7.3);
+  `GoBackgroundLoopStalled`(warning,`safego.Loop` 起的循环超过三个节拍加半小时没跑完一轮,按副本、按循环判,2026-12-25);
+  `GaugeReadingStale`(warning,别的告警直接读的数一直没有副本算得出来,那条告警此刻是瞎的;哪个读数归哪个循环、怎么处置见
+  `docs/design/alert-reading-freshness.md` §3、§4,2026-12-25)。抓取前提与各服务自己的告警文件相同。
+  前两条的指标名、式子形状与阈值由 `tools/scripts/tests/loop_liveness_alerts_contract.tests.ps1` 对照代码钉住,
+  后两条由 `tools/scripts/tests/alert_reading_freshness_test.py` 钉住。
 - 没有新开关、没有新部署参数。
 
 ## Go 服务 etcd 节点注册告警(2026-11-19,断线重连 R4 / R17;未在集群上验证)
@@ -2356,7 +2365,7 @@ kubectl get pods -n mmorpg-zone-yesterday
 # 2. login / player-locator / scene-manager 已注册进 etcd(zone/1 前缀)
 kubectl exec -n mmorpg-infra etcd-0 -- etcdctl get --prefix --keys-only LoginNodeService.rpc/zone/1
 #    → LoginNodeService.rpc/zone/1/node_type/5/node_id/{2,3};另有 db.rpc/ login.rpc/ playerlocator.rpc/
-#      dataservice.rpc/ scenemanagerservice.rpc/ 的 go-zero 发现键
+#      dataservice.rpc/ scenemanagerservice.rpc/ 的地址键(<服务名>/<进程 uuid> → Pod IP:端口;2026-12-24 起由服务自己写,与 NodeInfo 同一个租约)
 # 3. MySQL 初始化 SQL 生效:zone_config 在 mmorpg 库,本地域的存档库(dev 缺省 player_store_1000000_db)已建;
 #    目录各片和 mmorpg_global_ledger(data-service,02_k8s_global_db.sql)已建且 appuser 有权(2026-09-08 起,存量 PVC 需手工补,见上节)
 #    mmorpg_trade(聚宝斋 trade 独占库,00_init_zone_dbs.sql 原样带入)已建且 appuser 有权(2026-09-14 起,存量 PVC 需手工补,见「聚宝斋 trade」)
@@ -2423,7 +2432,7 @@ curl http://127.0.0.1:18081/api/server-list
   - **换代**:按 `docs/ops/audit-topic-generation-bump-runbook.md`。停写不再是停 scene:`zone-up -AuditOutboxRelay paused` 把 db ConfigMap 的
     `AuditOutbox.Brokers` 渲染成空列表,`kubectl rollout restart statefulset/db` 之后转发停下、发件箱只积不投,玩家照常游戏、照常存盘;
     不带这个参数再部署一次并重启 go/db 即恢复。参数不粘滞,部署输出里有一行 `Audit outbox relay is PAUSED` 警告。
-  - **告警**:`deploy/k8s/audit-outbox-alerts.yaml`(积压年龄两级、go/db 跳过记录、转发全停、单位没人负责、转发循环活性,
+  - **告警**:`deploy/k8s/audit-outbox-alerts.yaml`(积压年龄两级、go/db 跳过记录、转发全停、单位没人负责、转发循环活性、某个存档库一直读写失败,
     以及 scene 一侧丢掉的记录与混版本),与 `owner-epoch-alerts.yaml` 同法安装,抓取前提写在文件头:
     `kubectl apply -n observability -f deploy/k8s/audit-outbox-alerts.yaml`。指标名与阈值依据由 `tools/scripts/tests/audit_outbox_alerts_contract.tests.ps1` 对照源码核对。
 - 验收:
@@ -2964,7 +2973,7 @@ scene 通过 gRPC 直接调 go/db,在 TiDB 的 `player_store` 表上提交玩家
 ## player_locator 会话对账告警(PrometheusRule,手工 apply;2026-10-18 登记,未在集群上 apply 过)
 
 - `deploy/k8s/player-locator-alerts.yaml`:会话对账 leader 与 gate 会话索引(组 `player-locator.session-reconciler`),7 条:`PlayerLocatorReconcilerNoLeader` / `PlayerLocatorReconcilerStalled`(critical,都带 absent 分支)、`PlayerLocatorReconcileRoundsFailing`、`PlayerLocatorLegacySessionWriters`、`PlayerLocatorGateIndexNotReady`、`PlayerLocatorGateIndexAuditRepaired`、`PlayerLocatorDeadGatesPending`(warning);2026-10-31 加一条 `PlayerLocatorSlotSegmentsUncovered`(玩家域按 slot 分片后,有 slot 段长期没人负责)。
-- `deploy/k8s/scene-manager-alerts.yaml` 2026-10-31 加组 `scene-manager.scene-member-reconcile`,3 条:`SceneManagerSceneMemberReconcileErrors`、`SceneManagerSceneMemberReconcileRemoving`、`SceneManagerSceneMemberReconcileStalled`(成员集合对账,`docs/design/redis-player-store-cluster.md` §5.10)。
+- `deploy/k8s/scene-manager-alerts.yaml` 2026-10-31 加组 `scene-manager.scene-member-reconcile`,3 条:`SceneManagerSceneMemberReconcileErrors`、`SceneManagerSceneMemberReconcileRemoving`、`SceneManagerSceneMemberReconcileStalled`(成员集合对账,`docs/design/redis-player-store-cluster.md` §5.10)。2026-12-25 起 `SceneManagerSceneMemberReconcileStalled` 与 `SceneManagerLoadRefreshStalled` 按 `namespace` 判:每个 zone 各选各的领导者,全局求和时一个区停了会被别的区盖住。
   ```bash
   kubectl apply -n observability -f deploy/k8s/player-locator-alerts.yaml
   ```
@@ -2979,6 +2988,7 @@ login 的三处挑 gate 与 scene_manager 的跨 zone 重定向给候选分档:�
 - `deploy/k8s/login-alerts.yaml`(组 `login.gate-pick`),2 条:`LoginGatePickFallbackStale`(critical,reason 为 stale:本 zone 的 gate 全部停写,新登录多半连不上)、`LoginGatePickFallbackDegraded`(warning,reason 为 draining / full / mixed:没有完全合格的 gate,在连得上的里挑;draining 多半是整个 zone 被误标排空,full 是有人没经过区级准入:排队关着、重连豁免或人数上报滞后,2026-11-10 起排队开着时区容量已按 gate 承载封顶)。
 - 同文件组 `login.queue-capacity`(2026-11-10 起),1 条:`LoginQueueCapacityLimitedByGates`(warning,for 10m:排队实际用的区容量 `login_queue_capacity` 被本 zone 在接客的 gate 到水位的承载压到区服目录的 `zone_config.capacity`(`login_queue_configured_capacity`)以下,gate 副本不够目录里的容量;每台 20000 到水位 18000,区容量 45000 至少要 3 台)。排队关着时没有这两个 gauge,不响。
 - 同文件组 `login.queue-length`(2026-11-20 起),1 条:`LoginQueueFull`(critical,for 5m:本 zone 的登录队列到了 `Queue.MaxQueueLength`,`login_queue_assign_total{outcome="queue_full"}` 持续在涨,新玩家拿不到排位、只收到 30~40 秒后重试的提示)。排队关着时没有这个计数,不响。
+- 同文件组 `login.queue-dispatcher`(2026-12-25 起),1 条:`LoginQueueDispatcherNotExactlyOne`(critical,for 2m:本 zone 的排队放行者 `login_queue_dispatcher_is_leader` 不是恰好一个。0 个 = 没人放行,排着的玩家一个都进不来;2 个以上 = 同区副本的锁键或 Redis 配得不一样,会多放)。排队关着时没有这个 gauge,不响。
 - 同文件组 `login.role-list`(2026-11-19 起),1 条:`LoginRoleListHomeZoneFallbackSustained`(warning,for 10m:login 返回角色列表时补归属的 `BatchGetPlayerHomeZone` 持续整次失败,只能保留建角时的 zone,合服后的角色会显示旧区;data_service 整个连不上时只有这条看得见)。
 - `deploy/k8s/scene-manager-alerts.yaml` 加组 `scene-manager.gate-redirect`,1 条:`SceneManagerGateRedirectFallback`(warning,跨 zone 重定向时目标 zone 没有完全合格的 gate;目标 zone 的 gate 全卡住时由 login 那条 critical 呼人,这条不重复呼)。
   ```bash

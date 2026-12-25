@@ -106,8 +106,8 @@ func TestEtcYamlContractValues(t *testing.T) {
 		}
 	}
 	p := c.PlayerInbox
-	if p.NotifyResendIntervalSeconds != 30 || p.ReconcileIntervalMinutes != 60 || p.ReconcileWindowHours != 24 {
-		t.Errorf("PlayerInbox = %+v, want 补发 30s / 对账 60min / 窗口 24h(§6.3、§9.3)", p)
+	if p.NotifyResendIntervalSeconds != 30 || p.TerminalPayloadRetentionDays != 14 {
+		t.Errorf("PlayerInbox = %+v, want 补发 30s / 终态载荷保留 14 天(§6.3、§9.1)", p)
 	}
 }
 
@@ -149,8 +149,6 @@ func validConfig() Config {
 		PlayerInbox: PlayerInboxConf{
 			NotifyResendIntervalSeconds: 30,
 			GaugeIntervalSeconds:        60,
-			ReconcileIntervalMinutes:    60,
-			ReconcileWindowHours:        24,
 		},
 	}
 	c.ListenOn = "127.0.0.1:50950"
@@ -208,13 +206,8 @@ func TestValidate(t *testing.T) {
 		}},
 		{"补发间隔越界", func(c *Config) { c.PlayerInbox.NotifyResendIntervalSeconds = 0 }},
 		{"gauge 间隔越界", func(c *Config) { c.PlayerInbox.GaugeIntervalSeconds = 0 }},
-		{"对账间隔越界", func(c *Config) { c.PlayerInbox.ReconcileIntervalMinutes = 1 }},
-		{"对账窗口越界", func(c *Config) { c.PlayerInbox.ReconcileWindowHours = 0 }},
-		// 评审 L4:窗口必须覆盖至少两轮间隔(24h×60 = 1440 < 2×721)。
-		{"对账窗口不足两轮间隔", func(c *Config) { c.PlayerInbox.ReconcileIntervalMinutes = 721 }},
-		{"对账窗口短于一个间隔", func(c *Config) {
-			c.PlayerInbox.ReconcileWindowHours, c.PlayerInbox.ReconcileIntervalMinutes = 1, 120
-		}},
+		{"gauge 间隔过长", func(c *Config) { c.PlayerInbox.GaugeIntervalSeconds = 601 }},
+		{"终态载荷保留天数为负", func(c *Config) { c.PlayerInbox.TerminalPayloadRetentionDays = -1 }},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -226,17 +219,6 @@ func TestValidate(t *testing.T) {
 		})
 	}
 	ok := validConfig()
-	ok.PlayerInbox.ReconcileIntervalMinutes = 0
-	ok.PlayerInbox.ReconcileWindowHours = 0
-	if err := ok.Validate(); err != nil {
-		t.Errorf("对账关闭时不校验窗口: %v", err)
-	}
-	ok = validConfig()
-	ok.PlayerInbox.ReconcileIntervalMinutes = 720 // 边界:24h×60 = 2×720
-	if err := ok.Validate(); err != nil {
-		t.Errorf("窗口恰好覆盖两轮间隔应通过: %v", err)
-	}
-	ok = validConfig()
 	ok.PlayerInbox.AdminToken = strings.Repeat("k", MinAdminTokenBytes)
 	ok.PlayerInbox.EnqueueTypes = []string{"PLAYER_INBOX_MSG_GM_BLOCK_CURRENCY_GAIN", "PLAYER_INBOX_MSG_GM_UNBLOCK_CURRENCY_GAIN",
 		"PLAYER_INBOX_MSG_GM_BLOCK_ITEM_GAIN", "PLAYER_INBOX_MSG_GM_UNBLOCK_ITEM_GAIN"}

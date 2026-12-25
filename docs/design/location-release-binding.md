@@ -172,6 +172,7 @@ scene 侧 `PlayerLifecycleSystem::HandleSessionEndedRelease(playerId, expectedOw
   现在"等持有者释放"是常态,必须一并修掉。
 - `handleLeaseExpiry`:LeaveScene 回 `errHolderReleasePending` 时打 INFO,claim 照旧保留、按 claim 超时(30s)重试。
 - 不改 claim / 会话 Lua:清理在途时首次登录 SetSession 仍回 `ErrSessionCleanupPending`(既有屏障)。代价见 §6;2026-12-10 起 login 等这道屏障放开再重做,见 §19。
+- **2026-12-24 改**:登出的清理任务不再是「LeaveScene 失败才入队」,而是和删会话在同一段脚本里登记,见 §21。上面几条里的「入队」都按「登记 / 改排」读。
 
 ### 3.5 gate
 
@@ -300,7 +301,8 @@ Redis 7)。脚本出错时按"刚开始等"返回 0,只会多等。
 
 那个缺陷的根因是"登出路径从不删 location"。现在:
 
-- 登出 / 断线 / gate 崩溃三条路径都会调 LeaveScene,且失败一律进 at-least-once 重试(不变);
+- 登出 / 断线 / gate 崩溃三条路径都会调 LeaveScene,且失败一律进 at-least-once 重试(不变;登出这条在 2026-12-24 之前有一个缺口:
+  进程死在删会话与入队之间就没有重试了,已补,见 §21);
 - 持有者活着时,`pending` 会派发 session_ended:持有 → 退出并写 A1′;不持有 → 写凭证。下一拍重试拿到证据就删;
 - 持有者死了走证据 2;没有持有者走证据 3;
 - 以上都拿不到时 §3.6 的上限兜底,最迟约 10 分钟后按旧行为删除。
@@ -1355,7 +1357,7 @@ KEYS：location、`owner_epoch`、`save_barrier`（读 `handoff_fence`）、hand
 
 ### 19.10 清理时通知失败，也要在 login 等得到的时间内重试（2026-12-22）
 
-状态：代码与单测已写，**未编译、未运行，待 Gemini 验证**（`go/player_locator` 全量单测）。
+状态：代码与单测已写，已随 `9637643df` 入库；2026-12-25 核对：`go/player_locator` 全量单测在 CI 通过（提交 `1b3848507`）。
 
 **问题。** §19.8 只处理了「通知到了，持有者还没放完」。通知本身没成功（scene_manager 正在重启、Kafka 暂时写不进）仍按认领超时重试：30 秒到期，再加轮转探到这个 slot 最多 16 秒，一共 30～46 秒。login 最多替玩家等 25 秒。场景服与 scene_manager 一起重启时，玩家正好等在「上一条会话还没清理完」上，重启好了，第一次点进入照样失败。
 
@@ -1377,7 +1379,7 @@ KEYS：location、`owner_epoch`、`save_barrier`（读 `handoff_fence`）、hand
 
 ## 20. 2026-12-22 目录里没有的角色、挂牌中的角色，离场也要收得了尾
 
-状态：代码与单测已写，**未编译、未运行，待 Gemini 验证**（`go/scene_manager` 全量单测）。
+状态：代码与单测已写，已随 `9637643df` 入库；2026-12-25 核对：`go/scene_manager` 全量单测在 CI 通过（提交 `1b3848507`）。
 
 ### 20.1 问题
 
@@ -1436,3 +1438,84 @@ KEYS：location、`owner_epoch`、`save_barrier`（读 `handoff_fence`）、hand
 - **「没有」和「读不到」要分开回。** 前者重试多少次都一样，后者重试才有意义；混成一个码，调用方只能一直试。
 
 **Java 版**：只读核对过，没有这个问题。位置由场景服自己按归属代次和序号删（`RedisPlayerLocations`），不查角色目录；记录还带有效期，场景服没删成也会自己过期。
+
+## 21. 2026-12-24 登出：删会话和登记清理任务放进同一段脚本
+
+状态：代码与单测已写，**未编译、未运行，待 Gemini 验证**（`go/player_locator` 全量单测）。
+
+### 21.1 问题
+
+正常登出（`MarkOffline`）原来分三步：
+
+1. 脚本删会话，同时清掉租约簿记；
+2. 调 scene_manager 的 `LeaveScene`，清位置、扣副本人数；
+3. 第 2 步失败了，才把清理任务写进租约队列，交 LeaseMonitor 重试。
+
+第 1 步做完之后，「还有位置要清」这件事只有这个进程的内存知道。三种情形会丢：
+
+| 情形 | 怎么丢的 |
+|---|---|
+| 进程在第 2 步崩溃或被强杀 | 第 3 步没有机会执行 |
+| 第 2 步用掉了调用方的大半时限（login 给 5 秒，`LeaveScene` 最多 3 秒） | 第 3 步用同一个 `ctx`，写 Redis 时已经到期 |
+| 第 3 步那一刻 Redis 不可用 | 写不进去 |
+
+后两种会打一行 `scene cleanup LOST`，第一种什么都没有。后果：这名玩家的位置记录没有有效期，一直留着；副本人数一直多一个，「空了就销毁」永远不触发。要等他下次登录重新落位才会纠正，不再登录的就一直留着。
+
+断线那条路没有这个问题：`SetDisconnecting` 在一段脚本里把会话改成断线、同时登记租约，后面全由 LeaseMonitor 做，做完才确认。
+
+### 21.2 做法
+
+**删会话的脚本同时登记清理任务**（`deleteSessionIfUnchangedScript`）。会话键和租约的几个键本来就在同一个 slot，不多一次往返。
+
+同步那次 `LeaveScene` 保留，它的作用变成「平时不用等」。有了结果再处理登记着的任务（`settleOfflineCleanupScript`）：
+
+| 同步那次的结果 | 任务怎么办 |
+|---|---|
+| 成功 | 撤掉 |
+| 持有者还没放完 | 改排到 scene_manager 提示的时刻，没有提示就 2 秒后（同 §3.4） |
+| 其他失败 | 改排到现在 |
+| 没来得及处理（崩溃、到期、Redis 不可用） | 不动。删会话 10 秒后由 LeaseMonitor 接手（`offlineCleanupTakeover`） |
+
+10 秒的取法：比 `SceneManagerRpc` 的 3 秒时限长，平时轮不到 LeaseMonitor 重复做；比 login 替玩家等的 25 秒短，崩溃之后马上重登的人也等得到（§19）。与 §19.10 的失败重试间隔同值。
+
+### 21.3 安全论证
+
+- **不会漏**：会话删掉了，任务就一定登记了。
+- **做两遍无妨**：同步那次和 LeaseMonitor 撞上时，`LeaveScene` 按会话身份与代次判断，第二次什么都不改。
+- **不会误伤重新登录的人**：
+  - 任务还在时，新登录被既有的清理屏障挡住（`SetSession` 回「清理未完成」），login 会替他等，不会和迟到的清理撞在一起；
+  - 收尾脚本只认「同一份载荷、还没被领走」的任务。任务早已做完、玩家又登录又断线了，迟到的收尾看到的不是自己那一份，什么都不碰。
+- **不会把人踢下线**：载荷里的 gate 两项照旧清空（§3.4），任务到期不给网关发消息。
+- **载荷先算好再删会话**：序列化失败时直接返回错误，会话还在，gate 会重发登出。
+- **代价**：每次登出多一次 Redis 往返，用来撤掉任务。
+
+### 21.4 不采纳的方案
+
+| 方案 | 不采纳的原因 |
+|---|---|
+| 失败后换一个独立的 `ctx` 再入队 | 只解决到期，解决不了崩溃 |
+| 登出也写成「断线租约，立刻到期」，不要同步那次 | 会话会多留一段断线状态：帮会看他还在线，重进走短重连，语义变了 |
+| 让 login 重试 `MarkOffline` | 会话已经删了，重试看到「没有会话」直接回成功，什么都不做 |
+| 定期扫描全部位置，找没有会话的 | 随玩家数增长；而且「有位置、没有会话」在进场途中是正常状态，分不清 |
+| 给位置记录加有效期 | 到期不等于持有者放完了，提前放行会回档（§15） |
+
+### 21.5 测试与验证
+
+`go/player_locator/internal/logic/leave_release_pending_test.go`：
+
+- `TestMarkOffline_CleanupSurvivesACrashDuringLeaveScene`：`LeaveScene` 途中崩溃。任务还在，重新登录被挡；到点由 LeaseMonitor 补做一次，之后放行。
+- `TestMarkOffline_SuccessLeavesNoCleanupBehind`：同步那次成功后没有任务留下，马上能重新登录。
+- `TestSettleOfflineCleanup_IgnoresANewerLease`：迟到的收尾不撤掉、也不提前新会话的断线租约。
+
+`script_slots_contract_test.go` 继续守着「一段脚本的键都在同一个 slot」。
+
+Gemini：`cd go/player_locator` 后 `go vet ./...`；`go test ./internal/logic/ -count=1 -run "TestMarkOffline|TestSettleOfflineCleanup_|TestScriptKeysShareThePlayerSlot|TestEveryPlayerDomainEvalStaysInOneSlot|TestGateIndex_"`；再全量 `go test ./... -count=1`。
+
+新旧副本混跑安全：任务的写法和原来入队的一样，只是登记得更早。
+
+### 21.6 值得记的做法
+
+- **「做一件不可逆的事，再登记后续」永远有缺口。** 要么把登记和它放进同一个原子操作，要么先登记再做。
+- **日志里写着 LOST 的分支，就是一条没修的缺陷。** 这一行从 2026-08 就在，注释还写了怎么人工修；它能打出来，说明这里缺一个原子操作。
+
+**Java 版**：同一个问题要查（登出时删会话与清位置是不是一步、中间崩溃谁来补），登记在 Java 仓 `PARITY.md`。

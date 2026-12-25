@@ -506,15 +506,19 @@ private:
             return !routingByObserver.empty() || !relayGates.empty() || spectateBroadcast;
         }
         TimerTaskComp prepTimer;       // 论剑 V3 战前 15 秒明牌变阵窗口
-        TimerTaskComp roundTimer;      // 回合 action_deadline
+        TimerTaskComp roundTimer;      // 下一次开打(ScheduleNextRound)
         TimerTaskComp battleTimer;     // 整场 deadline_ms(强制收尾,防房间泄漏)
         uint64_t prepDeadlineMs = 0;      // 战前变阵截止(Unix 毫秒，非变阵期为 0)
-        uint64_t actionWindowStartMs = 0; // 本回合指令收集起算时刻(Unix 毫秒；now < 本值时仍在上一回合攻击演出阶段)
-        uint64_t actionDeadlineMs = 0;    // 当前回合指令收集截止(Unix 毫秒,GetBattleState 回填)
+        // 一回合三段(battle-round-flow-and-auto-command-v1.md):上一回合的战斗演到 roundEndStartMs,回合结束停到
+        // actionWindowStartMs,收集指令到 actionDeadlineMs。都是 Unix 毫秒,在 BeginNextRound 一次定死;变阵期与终局为 0
+        uint64_t roundEndStartMs = 0;
+        uint64_t actionWindowStartMs = 0;
+        uint64_t actionDeadlineMs = 0;
         uint64_t deadlineMs = 0;       // 整场作废期限(与 battleTimer 同值;补发确认事件时带给 scene)
         bool recordReplay = false;     // CreateBattleRequest.record_replay 冻结标志（变阵期延迟至亮牌后创建录制器）
         uint64_t createdAtMs = 0;      // CreateBattleRequest.created_at_ms 冻结时间戳
-        std::vector<::BattleActorBuildSummary> replayActorBuilds; // 战报回放脱敏公开配装摘要（战前冻结）
+        // 战报回放脱敏公开配装摘要：建房时记身份，随阵容变的部分录第一帧前由 RefreshReplayActorBuilds 填
+        std::vector<::BattleActorBuildSummary> replayActorBuilds;
         // BattleConfirmedEvent 补发:开局后 kConfirmResendWindowMs 内每 kConfirmResendIntervalSec
         // 向全部参战玩家重发一次(scene 幂等)。没有 scene→battle 的确认回执通道(proto 已定),
         // 用有界周期补发覆盖"首发 produce 失败 / Kafka 积压 / scene 消费者 rebalance"这类
@@ -592,18 +596,22 @@ private:
     void ArmPrepTimer(BattleRoom &room);
     void FinalizeBattlePrep(uint64_t battleId);
 
-    // 装填下一回合:playbackMs 为刚结算回合的 1.0x 攻击演出时长(开局首回合传 0),
-    // 指令收集窗口(手动 25s/18s 或全自动 3s)从 now + playbackMs 独立起算。
-    void ArmRoundTimer(BattleRoom &room, uint64_t playbackMs = 0);
-    // 回合内自动状态翻转(未立即结算)时重算指令收集窗口:若仍在播攻击动画则保持 actionWindowStartMs 不变。
-    void RearmCommandWindow(BattleRoom &room, uint64_t nowMs);
-    // 挂机月卡的参战者直连断开:本场放行托管且月卡未到期就替他开自动;由此全员就绪时按挂机间隔重装回合 timer(不在断连回调里同步结算)。
+    // 定下一回合的三个时刻(fightMs 演上一回合的战斗,roundEndMs 停给玩家看),并安排下一次开打。
+    void BeginNextRound(BattleRoom &room, uint64_t fightMs, uint64_t roundEndMs);
+    // 第 1 回合前没有战斗,直接开始收集指令;一开局就没人要下指令(全是离线托管或 AI)时先停 3 秒,免得刚建好房就打完。
+    void BeginFirstRound(BattleRoom &room);
+    // 定时只有一条规则:指令齐了,在收集阶段开始的那一刻开打(已经开始就马上);没齐,在截止时开打。
+    // 交指令、开关自动、掉线托管之后都只重新套一次它,三个时刻不变。总是经 timer 开打,不在调用方的栈里结算。
+    void ScheduleNextRound(BattleRoom &room);
+    // 引擎无时钟:出站状态里的三个时刻与发出时刻由节点回填。终局待提交时全是 0。
+    static void FillRoundTimes(const BattleRoom &room, ::BattleStateS2C &state);
+    // 挂机月卡的参战者直连断开:本场放行托管且月卡未到期就替他开自动(不替他保存自动指令)。
     void HostDisconnectedPlayer(BattleRoom &room, uint64_t playerId);
 
     // 若节点启用了异步 LLM 慢脑导演且房间满足频控条件,则异步发起一次不阻塞回合循环的战术建议。
     void MaybeRequestSlowBrainAdvice(BattleRoom &room);
 
-    // 结算当前回合:全员就绪或回合超时触发。广播 TurnResult,
+    // 结算当前回合:由 roundTimer 触发(ScheduleNextRound)。广播 TurnResult,
     // 胜负已分则走 FinishBattle。按 battle_id 重查房间,防 timer 迟到打到已销毁房间。
     void ResolveRound(uint64_t battleId);
 

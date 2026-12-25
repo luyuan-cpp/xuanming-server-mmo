@@ -15,8 +15,10 @@ name: Go 全模块门禁
 #   冗余：契约门禁挂了要看三方，模块门禁挂了只看一个模块，定位成本不同。
 #
 # 关键设计——清单自动发现：
-#   模块列表不硬编码。discover job 用 `find` 扫 go/ 与 robot/ 下的 go.mod，
+#   模块列表不硬编码。discover job 用 `find` 扫 go/、robot/、tools/、deploy/ 下的 go.mod，
 #   新增服务只要落一个 go.mod 就自动进门禁，不需要改这个文件。
+#   tools/ 与 deploy/ 是 2026-12-24 加的：合服工具 tools/merge_zone 和一致性检查 tools/data_consistency_check
+#   不在门禁里，依赖清单缺了几周、整个模块编不过也没人发现（docs/design/smoke-only-defect-gates.md §7 A）。
 #   仓库没有 go.work，每个模块是独立 module，所以 setup-go 必须逐模块
 #   设置 go-version-file / cache-dependency-path（共用一份缓存键会串味）。
 
@@ -34,8 +36,13 @@ on:
       # proto/ 是 Go 侧生成物的源契约，改了它必然波及 go/proto 及全部下游
       # （持久 schema 台账 proto/persist_schema_gen.txt 也在这里，见下面 persist-schema-ledger）
       - "proto/**"
-      # 生成器源码：只有 persist-schema-ledger 与 proto-binding-drift 两个 job 关心，但 paths 过滤是整个 workflow 的
+      # 生成器源码：persist-schema-ledger、proto-binding-drift 两个 job 与观察窗口关心，但 paths 过滤是整个 workflow 的
       - "tools/proto_generator/**"
+      # 运维工具与 GM 的 RPC 桥
+      - "tools/**/*.go"
+      - "tools/**/go.mod"
+      - "tools/**/go.sum"
+      - "deploy/gm-admin/rpc-bridge/**"
       - ".github/workflows/go-modules-ci.yml"
       # 下面五项只有 proto-binding-drift 关心：C++ 协议生成物、配置表 proto 与它的 C++ 绑定（Go 绑定在 go/** 里），
       # C++ 的号常量头文件，以及它装 protoc 用的 action
@@ -95,13 +102,18 @@ jobs:
           #   )
           # 被排除的模块仍会在下面的 excluded-watch job 里跑（不判红），
           # 转绿了能直接从日志看见，然后把条目删掉即可收回门禁。
-          EXCLUDED=()
+          EXCLUDED=(
+            # tools/proto_generator/protogen —— 不是已知红，是整模块的 build / test 没在 Linux 上实测过
+            #   （2026-12-24 起扫 tools/ 才扫到它），先放观察窗口。它的台账与生成物漂移两个包由下面两个 job 判红。
+            #   收回：观察窗口里它绿了，就删掉这一条。
+            "tools/proto_generator/protogen"
+          )
 
           # ── 自动发现 ──────────────────────────────────────────────────
           # 排除 vendor/ 下的嵌套（robot/vendor 目前不含 go.mod，但 go mod
           # vendor 的行为随版本变过，这里防一手）。
           mapfile -t FOUND < <(
-            find go robot \
+            find go robot tools deploy \
               -name go.mod \
               -not -path '*/vendor/*' \
               -not -path '*/third_party/*' \
@@ -213,17 +225,27 @@ jobs:
         # -count=1 关掉测试缓存，保证每次真跑（沿用 login-path-tests.yml
         # 的口径）。不加 -race：go-zero 自身有已知可容忍的竞态，门禁不该
         # 被三方噪声搞红；查竞态请在本地手动 `go test -race`。
-        # 挂 `//go:build integration` 的用例（friend/guild/player_locator/
-        # scene_manager/shared 各有一份）默认不参与，它们要真 etcd/Kafka。
+        # 挂构建标签的用例（`//go:build integration` 等）默认不参与，它们要
+        # 真 MySQL / Redis / etcd；编不编得过由下一步看。
+        # 不挂标签的真库用例没配连接串会自己跳过：这一步绿了，不代表它们跑过。
         run: go test -count=1 ./...
 
+      # 2026-12-24 起。挂标签的测试有 45 个文件，原先连编译都没有 CI 看着：源码改了签名，要等有人接上真库去跑才知道。
+      # 这里只编译、不运行。标签从文件里收，加新标签不用改这里（只认一行一个标签的写法）；没有这类文件的模块跳过。
+      # 只开 printf 一项检查：它本来就随 go test 跑，这里要的是类型检查。
+      - name: 带构建标签的测试编得过
+        if: ${{ !cancelled() }}
+        working-directory: ${{ matrix.module }}
+        run: |
+          tags=$(git grep -hoE '^//go:build [a-z_]+$' -- '*_test.go' | awk '{print $2}' | grep -vxE 'windows|linux|darwin' | sort -u | paste -sd, -)
+          [ -z "$tags" ] || go vet -printf -tags="$tags" ./...
+
   # ── 阶段 2b：持久 schema 台账门禁 ─────────────────────────────────────────
-  # 生成器 tools/proto_generator/protogen 不在 go/ 与 robot/ 下，上面的自动发现扫不到它。
+  # 生成器 tools/proto_generator/protogen 整个模块还在上面的排除清单里，只跑、不判红；台账不能等，所以单独判红。
   # 这里只跑台账所在的包：仓库台账必须是规范格式、已封存的世代不得增删字段行、玩家表顶层字段的
   # 存储分组不得改，这些核对都在 persistschema 包的单测里（TestRepositoryLedgerIsCanonical 读的就是
   # 仓库里的台账；混版本持久字段保护设计 §3.1，交接 mixed-version-persist-handoff-20261019.md §17 / §19）。
-  # 不把整个生成器模块收进上面的矩阵：它的 build / test 没在 Linux 上实测过，按本文件「只收当前绿的」
-  # 原则，要收回整模块先实测、再改 discover 的 find 路径。
+  # 整个生成器模块什么时候收进门禁，看观察窗口的结果，见 EXCLUDED 里那一条。
   persist-schema-ledger:
     name: 持久 schema 台账（protogen/internal/persistschema）
     runs-on: ubuntu-latest

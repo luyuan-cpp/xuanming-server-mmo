@@ -249,6 +249,9 @@ type Op struct {
 	LeaseToken uint64
 	// LastReason 是上一次答复留下的 tip 码。它唯一的用途见 ReasonPartialApplied 的注释。
 	LastReason uint32
+	// LastOutcome 是上一次答复留下的结局(last_outcome 列)。唯一的用途:结局有了却等不到落盘证据时,分清是第一次等还是一直等
+	// (awaitDurableNextMs)。Store 没填就一直按第一次等。
+	LastOutcome assetpb.AssetOpOutcome
 	// CreatedMs 是行的创建时刻(created_ms 列,毫秒)。只有自动放弃读它:持租约之后再复核一次
 	// 「确实早于放弃截止时刻」。0 = Store 没填,放弃路径一律跳过(fail-closed)。
 	CreatedMs uint64

@@ -103,6 +103,7 @@ type EquipGem struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Socket        uint32                 `protobuf:"varint,1,opt,name=socket,proto3" json:"socket,omitempty"`                                // 孔位号(0 起)。显式字段,repeated 下标不承载语义(AGENTS §11.6)
 	GemConfigId   uint32                 `protobuf:"varint,2,opt,name=gem_config_id,json=gemConfigId,proto3" json:"gem_config_id,omitempty"` // 宝石的 Item 表 id(= EquipGem 表主键)
+	Bound         bool                   `protobuf:"varint,3,opt,name=bound,proto3" json:"bound,omitempty"`                                  // 嵌入时扣的是不是绑定宝石。取下时发回同样绑定态的一颗,绑定宝石不会经装备变成可交易的
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -149,6 +150,13 @@ func (x *EquipGem) GetGemConfigId() uint32 {
 		return x.GemConfigId
 	}
 	return 0
+}
+
+func (x *EquipGem) GetBound() bool {
+	if x != nil {
+		return x.Bound
+	}
+	return false
 }
 
 // 装备实例数据。只有装备实例才有这一段。
@@ -236,8 +244,11 @@ type EquipInstanceData struct {
 	CrafterName      string                 `protobuf:"bytes,6,opt,name=crafter_name,json=crafterName,proto3" json:"crafter_name,omitempty"`                   // 宗师打造/打磨出满值极品时烙印的永久署名，只存玩家名（0 战力加成）。
 	CrafterPlayerId  uint64                 `protobuf:"varint,7,opt,name=crafter_player_id,json=crafterPlayerId,proto3" json:"crafter_player_id,omitempty"`    // 宗师玩家 ID；非 0 = 有署名（名字可能取不到，客户端按它显示占位）。
 	CrafterTitleId   uint32                 `protobuf:"varint,8,opt,name=crafter_title_id,json=crafterTitleId,proto3" json:"crafter_title_id,omitempty"`       // 署名时佩戴的名匠雅号 ID（0 = 没戴，1..6）；客户端按它与 crafter_name 拼「雅号·名字」。
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// true = 原本可交易、后来才转成绑定的装备。太虚解封符只解这一类,解开后清掉(docs/planning/equipment-economy-charter.md §2.4)。
+	// 一出生就绑定的(绑定材料打造、礼包、试炼志法宝)恒为 false,永远解不开,否则一张符就把绑定产出变成可交易的。
+	BoundFromTradable bool `protobuf:"varint,9,opt,name=bound_from_tradable,json=boundFromTradable,proto3" json:"bound_from_tradable,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *EquipInstanceData) Reset() {
@@ -324,6 +335,13 @@ func (x *EquipInstanceData) GetCrafterTitleId() uint32 {
 		return x.CrafterTitleId
 	}
 	return 0
+}
+
+func (x *EquipInstanceData) GetBoundFromTradable() bool {
+	if x != nil {
+		return x.BoundFromTradable
+	}
+	return false
 }
 
 // 封卷道籍实例数据（将书架内未绑定常规技能书封卷入包后携带，供背包/集市/面对面流通与开卷回书架）。
@@ -531,15 +549,16 @@ const file_proto_common_component_item_base_comp_proto_rawDesc = "" +
 	"\aattr_id\x18\x01 \x01(\rR\x06attrId\x12\x12\n" +
 	"\x04tier\x18\x02 \x01(\rR\x04tier\x12\x14\n" +
 	"\x05value\x18\x03 \x01(\rR\x05value\x12\x10\n" +
-	"\x03seq\x18\x04 \x01(\rR\x03seq\"F\n" +
+	"\x03seq\x18\x04 \x01(\rR\x03seq\"\\\n" +
 	"\bEquipGem\x12\x16\n" +
 	"\x06socket\x18\x01 \x01(\rR\x06socket\x12\"\n" +
-	"\rgem_config_id\x18\x02 \x01(\rR\vgemConfigId\"\x8f\x01\n" +
+	"\rgem_config_id\x18\x02 \x01(\rR\vgemConfigId\x12\x14\n" +
+	"\x05bound\x18\x03 \x01(\bR\x05bound\"\x8f\x01\n" +
 	"\x0fEquipFixedAffix\x12\x12\n" +
 	"\x04slot\x18\x01 \x01(\rR\x04slot\x12\x19\n" +
 	"\baffix_id\x18\x02 \x01(\rR\aaffixId\x12!\n" +
 	"\fquality_tier\x18\x03 \x01(\rR\vqualityTier\x12*\n" +
-	"\x11polish_pity_count\x18\x04 \x01(\rR\x0fpolishPityCount\"\xdc\x02\n" +
+	"\x11polish_pity_count\x18\x04 \x01(\rR\x0fpolishPityCount\"\x8c\x03\n" +
 	"\x11EquipInstanceData\x12%\n" +
 	"\aaffixes\x18\x01 \x03(\v2\v.EquipAffixR\aaffixes\x12#\n" +
 	"\renhance_level\x18\x02 \x01(\rR\fenhanceLevel\x12\x1d\n" +
@@ -548,7 +567,8 @@ const file_proto_common_component_item_base_comp_proto_rawDesc = "" +
 	"\x12enhance_pity_count\x18\x05 \x01(\rR\x10enhancePityCount\x12!\n" +
 	"\fcrafter_name\x18\x06 \x01(\tR\vcrafterName\x12*\n" +
 	"\x11crafter_player_id\x18\a \x01(\x04R\x0fcrafterPlayerId\x12(\n" +
-	"\x10crafter_title_id\x18\b \x01(\rR\x0ecrafterTitleId\"\xf2\x01\n" +
+	"\x10crafter_title_id\x18\b \x01(\rR\x0ecrafterTitleId\x12.\n" +
+	"\x13bound_from_tradable\x18\t \x01(\bR\x11boundFromTradable\"\xf2\x01\n" +
 	"\x13SealedSkillBookData\x12$\n" +
 	"\x0eskill_table_id\x18\x01 \x01(\rR\fskillTableId\x12\x1b\n" +
 	"\tscroll_id\x18\x02 \x01(\rR\bscrollId\x12\x1f\n" +

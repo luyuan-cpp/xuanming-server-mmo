@@ -83,6 +83,8 @@ transport:
 | `heartbeat-idle-smoke` | gate 客户端心跳判死:停发心跳后 gate 在 30s 内关连接(另用一条裸 TCP 量时刻),同账号重登接回断线保留里的同一个实体、旧连接没被顶号踢(`etc/heartbeat_idle_smoke.yaml`,约 45 秒) |
 | `currency-crash-snapshot` | 货币崩溃窗口验证用的单次登录快照 |
 
+`guild-smoke` 除了建帮、管理,还按配置跑四段:捐献 / 升级 / 商店(`economy`)、灯会 / 团圆(`activities`)、同道历练(`trial`)、帮战(`war`:约战 → 点选 → 挂牌直打 → 结算 → 江湖恩怨录)。
+
 每种模式在 `etc/` 下都有对应的配置样例。
 
 ### 给已有开发角色补银两

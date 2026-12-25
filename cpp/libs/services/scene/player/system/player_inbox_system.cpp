@@ -1114,7 +1114,7 @@ namespace
 		const uint64_t correlationId = NextCorrelationId();
 		request.set_correlation_id(correlationId);
 		request.set_max_items(player_inbox_rules::kFetchBatchMax);
-		// 账本水位:服务端据此检测全局库被恢复(CursorAhead)并抬号(设计 §7.8)。
+		// 账本水位:服务端据此发现收件箱库回退(CursorAhead,抬号,设计 §7.8)和存档回退(CursorBehind,报警,设计 §9.3)。
 		request.set_consumer_decided_through(cursor != nullptr ? cursor->decided_through_seq() : 0);
 		request.set_scene_node_id(GetNodeInfo().node_id());
 

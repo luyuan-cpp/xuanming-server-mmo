@@ -86,7 +86,13 @@ func (l *ChallengeLogic) ChallengePlayer(in *matchpb.ChallengePlayerRequest) (*m
 			ErrorMessage: tipErr(constants.ErrInternal),
 		}, nil
 	}
-	if in.TargetPlayerId == 0 || in.TargetPlayerId == challengerId {
+	if in.GetOpenShareTicket() {
+		if in.TargetPlayerId != 0 {
+			return &matchpb.ChallengePlayerResponse{
+				ErrorMessage: tipErr(uint32(table.CommonError_kInvalidParameter)),
+			}, nil
+		}
+	} else if in.TargetPlayerId == 0 || in.TargetPlayerId == challengerId {
 		metrics.ObserveChallenge("invite", "self")
 		return &matchpb.ChallengePlayerResponse{
 			ErrorMessage: tipErr(constants.ErrChallengeSelf),

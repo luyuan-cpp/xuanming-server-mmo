@@ -94,7 +94,12 @@ func (l *GetQueueStatusLogic) GetQueueStatus(in *matchpb.GetQueueStatusRequest) 
 				resp.SeasonId = rctx.GetSeasonId()
 			}
 		}
-	} else if t.Mode == uint32(matchpb.MatchMode_MATCH_MODE_SKILL_CLONE) {
+	} else if t.Mode == uint32(matchpb.MatchMode_MATCH_MODE_SKILL_CLONE) ||
+		t.Mode == uint32(matchpb.MatchMode_MATCH_MODE_POLARITY_5V5) ||
+		t.Mode == uint32(matchpb.MatchMode_MATCH_MODE_1V1) ||
+		t.Mode == uint32(matchpb.MatchMode_MATCH_MODE_5V5) ||
+		(t.Mode == uint32(matchpb.MatchMode_MATCH_MODE_PVE_TEAM) && t.TeamSize > 1) {
+		// 冷启动防鬼服：一切需等待凑真人的排队池统一在 120 秒下发转单人试炼引导秒数。
 		resp.WaitPromptSeconds = l.svcCtx.ActiveRanked().WaitPromptSeconds()
 		resp.TeamSize = t.TeamSize
 	}

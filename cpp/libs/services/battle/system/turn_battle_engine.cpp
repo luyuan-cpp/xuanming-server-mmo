@@ -17,6 +17,7 @@
 #include "system/pet_cultivation_rules.h"
 #include "system/season_rules.h"
 #include "system/trial_journal_rules.h"
+#include "system/underdog_power_rules.h"
 #include "modules/currency/constants/currency.h"
 #include "muduo/base/Logging.h"
 #include "table/proto/tip/common_error_tip.pb.h"
@@ -95,6 +96,12 @@ std::optional<uint64_t> AilmentResistPercent(const CombatAttributes& combat, uin
 
 // Buff 表里标减益的 tag(职业技能的减益行都带它;驱散按它认)
 constexpr char kDebuffTag[] = "Debuff";
+
+// 能存成自动指令的只有这三种。道具、逃跑、捕捉、召回、唤宠不存:每回合照做就是每回合吃一瓶药、逃一次
+bool IsSavableAutoCommand(const BattleAction& action) {
+    return action.action_type() == BATTLE_ACTION_ATTACK || action.action_type() == BATTLE_ACTION_SKILL ||
+           action.action_type() == BATTLE_ACTION_DEFEND;
+}
 
 // 气血比例(0 上限按满血算,治疗目标排序用)
 double HealthRatio(const BattleActorState& actor) {
@@ -229,6 +236,8 @@ bool TurnBattleEngine::Initialize(const CreateBattleRequest& request) {
     enteredPlayers.clear();
     manualActionPlayers.clear();
     explicitAutoPlayers.clear();
+    lastManualCommands.clear();
+    autoCommands.clear();
     hadOperableTurnPlayers.clear();
     bossGuardHealTotal = 0;
     guardStanceDispelled = false;
@@ -273,6 +282,16 @@ bool TurnBattleEngine::Initialize(const CreateBattleRequest& request) {
     stanceBreakCount = 0;
     selfCleavesTargetedByPlayer.clear();
     selfCleavesParriedByPlayer.clear();
+    trialVowMask = 0;
+    trialRestraintTier = 0;
+    bossInitialMaxHealth = 0;
+    diedToUnparriedCleave = false;
+    hitByUnbrokenBarrierBlast = false;
+    allyControlledTurns = 0;
+    entryPowerByPlayer.clear();
+    wornFormalSlotsByPlayer.clear();
+    unrestrainedPlayerMaxHealth.clear();
+    unrestrainedPetMaxHealth.clear();
     activeTelegraphs.clear();
     lastResolvedTelegraphs.clear();
     telegraphStateVersion = 0;
@@ -298,7 +317,6 @@ bool TurnBattleEngine::Initialize(const CreateBattleRequest& request) {
     teamBFormationId = 0;
     hasTowerContext = false;
     towerContext.Clear();
-    towerSigilTotals = {};
     boonRuntime = {};
     hasCustomDuelRules = false;
     customDuelRules.Clear();
@@ -356,62 +374,37 @@ bool TurnBattleEngine::Initialize(const CreateBattleRequest& request) {
         customDuelRules = rules;
     }
 
+    std::array<bool, 2> teamFormationFrozen{};
     for (const auto& snapshot : request.players()) {
         if (!wuxing::IsValidFormationId(snapshot.formation_id())) {
             return false;
         }
-        if (snapshot.formation_id() != 0) {
-            if (snapshot.team_index() == 0 && teamAFormationId == 0) {
-                teamAFormationId = snapshot.formation_id();
-            } else if (snapshot.team_index() == 1 && teamBFormationId == 0) {
-                teamBFormationId = snapshot.formation_id();
-            }
+        // 组队取 1 号位(本阵营最先进名单的玩家)的阵法;他没布阵全队就没有,不往后找队友的。
+        if (const uint32_t team = snapshot.team_index(); team < teamFormationFrozen.size() && !teamFormationFrozen[team]) {
+            teamFormationFrozen[team] = true;
+            (team == 0 ? teamAFormationId : teamBFormationId) = snapshot.formation_id();
         }
         if (snapshot.has_tower_context() && snapshot.tower_context().floor() != 0) {
             if (request.match_mode() != kMatchModePveSolo || hasTowerContext) {
                 return false;
             }
             const auto& tc = snapshot.tower_context();
-            const bool isV2 = tc.realm_version() >= wuxing::kRealmV2Version;
-            const uint32_t maxFloor = isV2 ? wuxing::kRealmV2MaxNodes : wuxing::kTowerMaxFloors;
-            if (tc.floor() < 1u || tc.floor() > maxFloor || tc.run_id() == 0u) {
+            // 只认当前这一版规则与登记过的奇策。对不上说明场景与战斗进程不是同一版，宁可不开战，也不按错的规则打完再结算。
+            if (tc.realm_version() != wuxing::kRealmV2Version || tc.run_id() == 0u ||
+                tc.floor() < 1u || tc.floor() > wuxing::kRealmV2MaxNodes ||
+                !wuxing::IsRealmCombatNodeKind(tc.node_kind())) {
                 return false;
             }
-            if (isV2 && !wuxing::IsRealmCombatNodeKind(tc.node_kind())) {
-                return false;
-            }
-            for (const uint32_t sigilId : tc.active_sigil_ids()) {
-                if (wuxing::IsValidTowerSigilId(sigilId)) {
-                    const auto def = wuxing::FindTowerSigil(sigilId);
-                    towerSigilTotals.damagePct += def.damagePct;
-                    towerSigilTotals.critPct += def.critPct;
-                    towerSigilTotals.critDamagePct += def.critDamagePct;
-                    towerSigilTotals.shieldBreakBonusPct += def.shieldBreakBonusPct;
-                    towerSigilTotals.healShieldPct += def.healShieldPct;
-                    towerSigilTotals.petDamagePct += def.petDamagePct;
-                    towerSigilTotals.roundHpRegenPct += def.roundHpRegenPct;
-                    towerSigilTotals.roundManaRegenPct += def.roundManaRegenPct;
-                    towerSigilTotals.controlResistPct += def.controlResistPct;
-                    towerSigilTotals.onHitManaRegenPct += def.onHitManaRegenPct;
-                    towerSigilTotals.damageTakenReducePct += def.damageTakenReducePct;
-                    towerSigilTotals.first3RoundsDamagePct += def.first3RoundsDamagePct;
-                    towerSigilTotals.singleTargetDamagePct += def.singleTargetDamagePct;
-                    towerSigilTotals.critBurnMaxHpPct += def.critBurnMaxHpPct;
-                    towerSigilTotals.openingShieldPct += def.openingShieldPct;
-                    towerSigilTotals.reflectPct += def.reflectPct;
-                } else if (isV2 && wuxing::IsValidRealmBoonId(sigilId)) {
-                    boonRuntime.boonMask |= wuxing::RealmBoonBit(sigilId);
-                } else {
+            for (const uint32_t boonId : tc.active_sigil_ids()) {
+                if (!wuxing::IsValidRealmBoonId(boonId)) {
                     return false;
                 }
+                boonRuntime.boonMask |= wuxing::RealmBoonBit(boonId);
             }
+            boonRuntime.resonanceElement = wuxing::ComputeActiveResonanceElement(tc.active_sigil_ids());
             hasTowerContext = true;
             towerContext = tc;
-            if (isV2) {
-                const uint32_t computedResonance = wuxing::ComputeActiveResonanceElement(tc.active_sigil_ids());
-                boonRuntime.resonanceElement = computedResonance;
-                towerContext.set_active_resonance_element(computedResonance);
-            }
+            towerContext.set_active_resonance_element(boonRuntime.resonanceElement);
         }
     }
 
@@ -565,6 +558,27 @@ bool TurnBattleEngine::Initialize(const CreateBattleRequest& request) {
         }
     }
 
+    // 以弱胜强 V1 自愿压面板「束修破境」校验与冻结（0=常规100%，1=85%，2=70%，3=55%）。
+    const uint32_t requestedRestraintTier =
+        request.has_trial_context() ? request.trial_context().restraint_tier() : 0u;
+    if (!underdog::IsValidRestraintTier(requestedRestraintTier)) {
+        LOG_ERROR << "CreateBattle invalid trial restraint_tier: battle_id=" << request.battle_id()
+                  << " tier=" << requestedRestraintTier;
+        return false;
+    }
+    if (requestedRestraintTier != 0u) {
+        const bool isPveRequest =
+            request.match_mode() == kMatchModePveSolo || request.match_mode() == kMatchModePveTeam;
+        if (!isPveRequest || !IsBossTrialKind(bossTrialKind) || hasTowerContext ||
+            hasCustomDuelRules || IsNpcIsolatedEncounterKind(bossTrialKind)) {
+            LOG_ERROR << "CreateBattle trial restraint_tier rejected for unsupported battle: battle_id="
+                      << request.battle_id() << " mode=" << request.match_mode()
+                      << " boss_trial_kind=" << bossTrialKind << " tier=" << requestedRestraintTier;
+            return false;
+        }
+        trialRestraintTier = requestedRestraintTier;
+    }
+
     // 赛季全员对称周环境词缀：仅当未启用锦标赛五行地脉、五行幻境爬塔、自定义切磋、残局坊及瑞兽迎春活动时生效，
     // 且须全部玩家快照一致携带合法词缀 1..4，分歧或越界 fail-closed 退回 0，杜绝单边优势。
     if (!hasTowerContext && !hasCustomDuelRules && !hasTacticalPuzzleContext &&
@@ -710,7 +724,7 @@ bool TurnBattleEngine::Initialize(const CreateBattleRequest& request) {
         ApplyTacticalPuzzleSetup();
     }
 
-    // 锦标赛 V2 土厚灵脉 + 地载阵 + 五行幻境土系符印：开场第 1 回合叠加最大气血护盾。
+    // 锦标赛 V2 土厚灵脉 + 地载阵 + 五行幻境土系奇策与共鸣：开场第 1 回合叠加最大气血护盾。
     leylineEarthShieldByActor.clear();
     const bool earthLeyline = ActiveTournamentLeyline() == TOURNAMENT_LEYLINE_EARTH;
     for (const auto& actor : actors) {
@@ -719,8 +733,7 @@ bool TurnBattleEngine::Initialize(const CreateBattleRequest& request) {
         }
         uint64_t shieldPct = earthLeyline ? 8ULL : 0ULL;
         shieldPct += wuxing::FormationOf(TeamFormationId(actor.team_index())).openingShieldPct;
-        if (hasTowerContext && actor.team_index() == 0) {
-            shieldPct += towerSigilTotals.openingShieldPct;
+        if (actor.team_index() == 0) {
             if (HasRealmBoon(wuxing::kBoonEarthShieldStrike)) {
                 shieldPct += 18ULL;
             }
@@ -815,6 +828,47 @@ bool TurnBattleEngine::InitPlayers(const CreateBattleRequest& request) {
         actor.set_physical_attack(snapshot.physical_attack());
         actor.set_magic_attack(snapshot.magic_attack());
         actor.set_defense(snapshot.defense());
+        if (!snapshot.ai_controlled()) {
+            underdog::ActorPowerInputs actorInputs;
+            actorInputs.level = actor.level();
+            actorInputs.maxHealth = actor.max_health();
+            actorInputs.physicalAttack = actor.physical_attack();
+            actorInputs.magicAttack = actor.magic_attack();
+            actorInputs.defense = actor.defense();
+            actorInputs.speed = actor.attributes().speed();
+            underdog::PetPowerInputs petInputs;
+            if (!HasTrialVow(trialjournal::kVowNoPet) && !snapshot.pets().empty()) {
+                const auto& p0 = snapshot.pets(0);
+                petInputs.present = true;
+                petInputs.maxHealth = FallbackMax(p0.max_health(), p0.base_attributes().health());
+                petInputs.physicalAttack = p0.physical_attack();
+                petInputs.magicAttack = p0.magic_attack();
+                petInputs.defense = p0.defense();
+                petInputs.speed = p0.base_attributes().speed();
+            }
+            const uint32_t computedBasePower = underdog::ComputeUnrestrainedEntryPower(actorInputs, petInputs);
+            const uint32_t basePower = HasTrialVow(trialjournal::kVowNoPet)
+                ? computedBasePower
+                : (snapshot.entry_power_score() > 0u ? std::max(snapshot.entry_power_score(),
+                                                                underdog::MinBaselinePowerForLevel(actor.level()))
+                                                     : computedBasePower);
+            const uint32_t effectivePower = (trialRestraintTier != 0u && snapshot.team_index() == 0u)
+                ? underdog::ApplyRestraintToPowerScore(basePower, trialRestraintTier)
+                : basePower;
+            entryPowerByPlayer[snapshot.player_id()] = effectivePower;
+            wornFormalSlotsByPlayer[snapshot.player_id()] = snapshot.worn_formal_equip_count();
+        }
+        if (trialRestraintTier != 0u && snapshot.team_index() == 0u) {
+            unrestrainedPlayerMaxHealth[snapshot.player_id()] = actor.max_health();
+            const uint64_t cappedHp = underdog::ApplyRestraintStat(actor.max_health(), trialRestraintTier);
+            actor.set_max_health(cappedHp);
+            actor.mutable_attributes()->set_health(
+                std::min(actor.attributes().health() > 0 ? underdog::ApplyRestraintStat(actor.attributes().health(), trialRestraintTier) : 0ULL,
+                         cappedHp));
+            actor.set_physical_attack(underdog::ApplyRestraintStat(actor.physical_attack(), trialRestraintTier));
+            actor.set_magic_attack(underdog::ApplyRestraintStat(actor.magic_attack(), trialRestraintTier));
+            actor.set_defense(underdog::ApplyRestraintStat(actor.defense(), trialRestraintTier));
+        }
         if (snapshot.has_equipment_effects()) {
             if (snapshot.team_index() == 0u && HasTrialVow(trialjournal::kVowSingleArtifact) &&
                 snapshot.equipment_effects().artifacts_size() > 1) {
@@ -910,7 +964,7 @@ bool TurnBattleEngine::InitPlayers(const CreateBattleRequest& request) {
 }
 
 bool TurnBattleEngine::BuildPetActor(const BattlePlayerSnapshot& snapshot, const BattlePetSnapshot& pet,
-                                     uint64_t actorId, uint32_t formationSlot, BattleActorState& actor) const {
+                                     uint64_t actorId, uint32_t formationSlot, BattleActorState& actor) {
     const bool allowTempPet = UsesFreePreset();
     const bool isCompetitiveTemp = pet.competitive_temporary();
     if (isCompetitiveTemp && !allowTempPet) {
@@ -954,6 +1008,19 @@ bool TurnBattleEngine::BuildPetActor(const BattlePlayerSnapshot& snapshot, const
     actor.set_physical_attack(pet.physical_attack());
     actor.set_magic_attack(pet.magic_attack());
     actor.set_defense(pet.defense());
+    if (trialRestraintTier != 0u && snapshot.team_index() == 0u) {
+        if (pet.pet_id() != 0ULL) {
+            unrestrainedPetMaxHealth[pet.pet_id()] = actor.max_health();
+        }
+        const uint64_t cappedPetHp = underdog::ApplyRestraintStat(actor.max_health(), trialRestraintTier);
+        actor.set_max_health(cappedPetHp);
+        actor.mutable_attributes()->set_health(
+            std::min(actor.attributes().health() > 0 ? underdog::ApplyRestraintStat(actor.attributes().health(), trialRestraintTier) : 0ULL,
+                     cappedPetHp));
+        actor.set_physical_attack(underdog::ApplyRestraintStat(actor.physical_attack(), trialRestraintTier));
+        actor.set_magic_attack(underdog::ApplyRestraintStat(actor.magic_attack(), trialRestraintTier));
+        actor.set_defense(underdog::ApplyRestraintStat(actor.defense(), trialRestraintTier));
+    }
     actor.set_formation_slot(formationSlot);
     actor.set_is_auto(true);
     for (const auto& [id, rank] : pet.skill_ranks()) {
@@ -1166,12 +1233,8 @@ bool TurnBattleEngine::InitMonsters(const CreateBattleRequest& request) {
         const uint64_t scaledHp = baseHp * unitHpScale;
         uint64_t finalHp = scaledHp;
         if (hasTowerContext) {
-            const uint32_t hpPct = IsWuxingRealmV2()
-                ? wuxing::RealmMonsterHealthPct(towerContext.floor(), towerContext.node_kind())
-                : wuxing::TowerMonsterHealthPct(towerContext.floor());
-            const uint32_t atkPct = IsWuxingRealmV2()
-                ? wuxing::RealmMonsterAttackPct(towerContext.floor(), towerContext.node_kind())
-                : wuxing::TowerMonsterAttackPct(towerContext.floor());
+            const uint32_t hpPct = wuxing::RealmMonsterHealthPct(towerContext.floor(), towerContext.node_kind());
+            const uint32_t atkPct = wuxing::RealmMonsterAttackPct(towerContext.floor(), towerContext.node_kind());
             finalHp = std::max<uint64_t>(1ULL, (scaledHp * hpPct) / 100ULL);
             if (spawned.attributes().strength() > 0) {
                 spawned.mutable_attributes()->set_strength(
@@ -1194,6 +1257,9 @@ bool TurnBattleEngine::InitMonsters(const CreateBattleRequest& request) {
         if (finalHp != spawned.max_health()) {
             spawned.set_max_health(finalHp);
             spawned.mutable_attributes()->set_health(finalHp);
+        }
+        if (spawned.is_boss() && spawned.max_health() > bossInitialMaxHealth) {
+            bossInitialMaxHealth = spawned.max_health();
         }
         // 护卫救援：非首领的护卫单位归属玩家侧（team 0）作为受保护目标，死亡即刻判负。
         if (bossTrialKind == kBossTrialKindGuardianRescue && !spawned.is_boss() && protectedGuardActorId == 0) {
@@ -1291,7 +1357,7 @@ bool TurnBattleEngine::SubmitAction(uint64_t actorId, const BattleAction& action
         // 截止前允许重复提交改主意,最后一次为准。受控单位没有指令权,与 ValidateAction 同口径
         if (!IsActionLocked(*actor) && CheckActionPrerequisites(*actor, action) == kSuccess) {
             pendingActions[actorId] = action;
-            RecordManualActionForActor(*actor);
+            RecordManualActionForActor(*actor, action);
         }
     }
 
@@ -1326,8 +1392,7 @@ uint32_t TurnBattleEngine::ValidateAction(uint64_t actorId, const BattleAction& 
 }
 
 uint32_t TurnBattleEngine::SetActorAuto(uint64_t actorId, bool enabled) {
-    // 只翻转状态位,不消耗 RNG、不触发结算:确定性由默认行动路径保证,
-    // "开 auto 后立即结算"由节点在查 AllPlayersReady 后自行调 ResolveCurrentRound
+    // 只翻转状态位,不消耗 RNG、不触发结算:何时开打由节点按 AllPlayersReady 安排
     if (!initialized || outcome != BATTLE_OUTCOME_ONGOING) {
         return kInvalidParameter;
     }
@@ -1337,21 +1402,83 @@ uint32_t TurnBattleEngine::SetActorAuto(uint64_t actorId, bool enabled) {
     if (aiControlledPlayers.contains(actorId)) {
         return kInvalidParameter;
     }
-    auto* actor = FindActor(actorId);
-    if (actor == nullptr || actor->actor_type() != BATTLE_ACTOR_TYPE_PLAYER) {
+    if (const auto* actor = FindActor(actorId); actor == nullptr || actor->actor_type() != BATTLE_ACTOR_TYPE_PLAYER) {
         return kInvalidParameter;
     }
-    // 与 CheckState 同口径:死亡/已逃单位无行动权,自然也无挂机语义
-    if (actor->is_dead() || actor->fled()) {
+    // 角色倒下而宝宝还在场时照样能开关:宝宝仍归他指挥
+    if (std::none_of(actors.begin(), actors.end(), [this, actorId](const BattleActorState& unit) {
+            return IsCommandedBy(unit, actorId) && IsActorActive(unit);
+        })) {
         return kThisEntityIsInvalid;
     }
-    actor->set_is_auto(enabled);
     if (enabled) {
         explicitAutoPlayers.insert(actorId);
     }
-    for (auto& pet : actors) if (pet.actor_type() == BATTLE_ACTOR_TYPE_PET && pet.owner_player_id() == actorId &&
-        !pet.skill_ranks().empty()) pet.set_is_auto(enabled);
+    for (auto& unit : actors) {
+        if (!IsCommandedBy(unit, actorId)) {
+            continue;
+        }
+        unit.set_is_auto(enabled);
+        if (!enabled) {
+            autoCommands.erase(unit.actor_id());
+        }
+    }
     return kSuccess;
+}
+
+bool TurnBattleEngine::IsCommandedBy(const BattleActorState& actor, uint64_t playerId) {
+    if (actor.actor_type() == BATTLE_ACTOR_TYPE_PET) {
+        return actor.owner_player_id() == playerId && !actor.skill_ranks().empty();
+    }
+    return actor.actor_type() == BATTLE_ACTOR_TYPE_PLAYER && actor.actor_id() == playerId;
+}
+
+void TurnBattleEngine::SaveAutoCommands(uint64_t playerId,
+                                        const google::protobuf::RepeatedPtrField<BattleAutoCommand>& carried) {
+    for (const auto& unit : actors) {
+        if (!IsCommandedBy(unit, playerId) || autoCommands.contains(unit.actor_id())) {
+            continue;
+        }
+        if (const auto manual = lastManualCommands.find(unit.actor_id()); manual != lastManualCommands.end()) {
+            autoCommands.emplace(unit.actor_id(), manual->second);
+            continue;
+        }
+        for (const auto& command : carried) {
+            if (command.actor_type() != unit.actor_type() || command.pet_id() != unit.pet_id() ||
+                !IsSavableAutoCommand(command.action())) {
+                continue;
+            }
+            if (command.action().action_type() == BATTLE_ACTION_SKILL) {
+                const auto skillId = command.action().skill_table_id();
+                const auto* skillRow = dataProvider->FindSkill(skillId);
+                const auto& owned = unit.skill_table_ids();
+                // 目标不带过来,而付气血的技能不能替玩家另挑目标,所以也不带
+                if (skillRow == nullptr || skillRow->health_cost_mode() != 0 || IsSkillBanned(skillId) ||
+                    std::find(owned.begin(), owned.end(), skillId) == owned.end()) {
+                    continue;
+                }
+            }
+            BattleAction action = command.action();
+            action.clear_target_id();
+            autoCommands.emplace(unit.actor_id(), std::move(action));
+            break;
+        }
+    }
+}
+
+void TurnBattleEngine::FillAutoCommands(uint64_t playerId,
+                                        google::protobuf::RepeatedPtrField<BattleAutoCommand>& commands) const {
+    commands.Clear();
+    for (const auto& unit : actors) {
+        const auto saved = autoCommands.find(unit.actor_id());
+        if (saved == autoCommands.end() || !IsCommandedBy(unit, playerId)) {
+            continue;
+        }
+        auto* command = commands.Add();
+        command->set_actor_type(unit.actor_type());
+        command->set_pet_id(unit.pet_id());
+        *command->mutable_action() = saved->second;
+    }
 }
 
 bool TurnBattleEngine::AllPlayersReady() const {
@@ -1783,6 +1910,11 @@ TurnResultS2C TurnBattleEngine::ResolveCurrentRound() {
         }
     }
 
+    // 事件组编号每回合从 1 起(表现规格 D2)。要赶在回合初的结算之前归零:木系共鸣这时就会出伤害事件,
+    // 晚了它们会带着上一回合最后一组的编号,被表现层并进上一回合的那次出手。
+    currentGroupId = 0;
+    currentHitIndex = 0;
+
     // 1. 未提交者填默认行动(宝宝与挂机玩家可选技能,其余玩家与怪物仍普攻)
     BeginConfiguredRound(result);
     // 人宠五行相生合击（每 3 回合自动共鸣，主角五行与出战存活灵宠五行满足相生即激活 +10% 伤害/治疗/护盾）。
@@ -1825,19 +1957,13 @@ TurnResultS2C TurnBattleEngine::ResolveCurrentRound() {
         }
         uint64_t manaRegenPct = waterLeyline ? 5ULL : 0ULL;
         manaRegenPct += wuxing::FormationOf(TeamFormationId(actor.team_index())).roundManaRegenPct;
-        if (hasTowerContext && actor.team_index() == 0) {
-            manaRegenPct += towerSigilTotals.roundManaRegenPct;
-        }
         if (manaRegenPct > 0 && actor.max_mana() > 0 && actor.attributes().mana() < actor.max_mana()) {
             const uint64_t curMana = actor.attributes().mana();
             const uint64_t regen = WaterResonanceManaRegen(
                 actor, std::max<uint64_t>(1ULL, (actor.max_mana() * manaRegenPct) / 100ULL));
             actor.mutable_attributes()->set_mana(std::min(actor.max_mana(), SaturatingAdd(curMana, regen)));
         }
-        uint64_t hpRegenPct = (hasTowerContext && actor.team_index() == 0) ? towerSigilTotals.roundHpRegenPct : 0ULL;
-        if (actor.team_index() == 0 && HasRealmResonance(wuxing::kElementWood)) {
-            hpRegenPct += 6ULL;
-        }
+        const uint64_t hpRegenPct = actor.team_index() == 0 && HasRealmResonance(wuxing::kElementWood) ? 6ULL : 0ULL;
         if (hpRegenPct > 0 && actor.max_health() > 0 && actor.attributes().health() < actor.max_health()) {
             const uint64_t curHp = actor.attributes().health();
             const uint64_t regenHp = std::max<uint64_t>(1ULL, (actor.max_health() * hpRegenPct) / 100ULL);
@@ -1847,10 +1973,9 @@ TurnResultS2C TurnBattleEngine::ResolveCurrentRound() {
     ApplyWuxingRoundStartBoonEffects(result);
     FillDefaultActions();
 
-    // 事件组编号每回合从 1 起(表现规格 D2);出手序在回合开始时一次排定并保留下来
+    // 出手序在回合开始时一次排定并保留下来
     // (表现规格 D3:含回合中途死亡/逃离而被跳过者,节点透传到 TurnResultS2C.action_order)
-    currentGroupId = 0;
-    currentHitIndex = 0;
+    lastActedCount = 0;
     lastActionOrder = BuildTurnOrder();
     roundStartSpeeds.clear();
     for (const auto& actor : actors) {
@@ -1869,6 +1994,9 @@ TurnResultS2C TurnBattleEngine::ResolveCurrentRound() {
         if (actor == nullptr || !IsActorActive(*actor)) {
             continue;
         }
+        if (actor->team_index() == 0u && IsActionLocked(*actor)) {
+            ++allyControlledTurns;
+        }
         if (actor->actor_type() == BATTLE_ACTOR_TYPE_PLAYER && !IsActionLocked(*actor)) {
             hadOperableTurnPlayers.insert(actor->actor_id());
         }
@@ -1878,12 +2006,28 @@ TurnResultS2C TurnBattleEngine::ResolveCurrentRound() {
         }
         // 每个行动一组:该行动产生的全部事件(含降级普攻/死亡/buff)共用 group_id
         BeginEventGroup();
+        const int eventsBefore = result.events_size();
         ExecuteAction(*actor, actionIt->second, result);
+        if (result.events_size() > eventsBefore) {
+            ++lastActedCount;
+        }
     }
 
     // 2.5 首领试炼慢速重击与护卫周期机制：排在全部常规行动之后、回合末 buff tick 与摘除防御之前，
     //     确保低速单位点击防御后必然在本回合享受到防御减半，且受控首领/护卫的预告动作被直接取消不回退普攻。
+    const int bossPhaseBegin = result.events_size();
+    uint32_t countedGroupId = currentGroupId;
     ExecuteBossTrialSlowAndGuardianActions(result);
+    // 一次重劈点名几个人就是几组,客户端一下一下播,所以一组算一次出手
+    for (int eventIndex = bossPhaseBegin; eventIndex < result.events_size(); ++eventIndex) {
+        if (const uint32_t groupId = result.events(eventIndex).group_id(); groupId != countedGroupId) {
+            countedGroupId = groupId;
+            ++lastActedCount;
+        }
+    }
+
+    // 到这里为止是「本回合战斗」,之后的事件放在「回合结束」阶段播
+    result.set_round_end_event_begin(static_cast<uint32_t>(result.events_size()));
 
     // 3. 回合末 buff tick:周期效果 → 持续减一 → 到期移除
     TickBuffsAtRoundEnd(result);
@@ -1968,7 +2112,78 @@ TurnResultS2C TurnBattleEngine::ResolveCurrentRound() {
     return result;
 }
 
+void TurnBattleEngine::FillAutoCommandActions() {
+    for (const auto& [actorId, command] : autoCommands) {
+        const auto* actor = FindActor(actorId);
+        if (actor != nullptr && actor->is_auto() && IsActorActive(*actor) && !pendingActions.contains(actorId)) {
+            pendingActions.emplace(actorId, AutoCommandActionThisRound(*actor, command));
+        }
+    }
+}
+
+BattleAction TurnBattleEngine::AutoCommandActionThisRound(const BattleActorState& actor, BattleAction action) const {
+    if (action.action_type() == BATTLE_ACTION_DEFEND) {
+        return action;
+    }
+    if (action.action_type() == BATTLE_ACTION_SKILL) {
+        if (const auto* skillRow = dataProvider->FindSkill(action.skill_table_id()); skillRow != nullptr) {
+            action.set_target_id(AutoCommandSkillTarget(actor, *skillRow, action.target_id()));
+        }
+        // 新一代技能到出手时才发现放不出来,这一手会直接作废,所以在这里先判,放不出来就改普攻
+        if (CheckActionPrerequisites(actor, action) == kSuccess) {
+            return action;
+        }
+    }
+    // 原目标还在场就打它,不在了填 0,出手时随机存活敌方
+    const auto* target = FindActor(action.target_id());
+    const bool canHitTarget = target != nullptr && IsActorActive(*target) && target->team_index() != actor.team_index();
+    const bool canAttack = !HasConfiguredState(actor, BattleStateKind::SealPhysical) && !IsPhysicalForbidden(actor);
+    BattleAction basic;
+    basic.set_action_type(canAttack ? BATTLE_ACTION_ATTACK : BATTLE_ACTION_DEFEND);
+    basic.set_target_id(canAttack && canHitTarget ? action.target_id() : 0);
+    return basic;
+}
+
+uint64_t TurnBattleEngine::AutoCommandSkillTarget(const BattleActorState& actor, const SkillTable& skillRow,
+                                                  uint64_t savedTargetId) const {
+    if (skillRow.health_cost_mode() != 0) {
+        return savedTargetId;  // 付气血的技能不换目标:代价不花在玩家没点过的人身上
+    }
+    if (IsAllyHealSkill(skillRow)) {
+        // 每回合都挑能治的队友里气血比例最低的;一样低按单位插入序,不消费随机数
+        const BattleActorState* neediest = nullptr;
+        for (const auto& ally : actors) {
+            if (IsActorActive(ally) && ValidateSkillCastTarget(actor, skillRow, ally.actor_id()) == kSuccess &&
+                (neediest == nullptr || HealthRatio(ally) < HealthRatio(*neediest))) {
+                neediest = &ally;
+            }
+        }
+        return neediest != nullptr ? neediest->actor_id() : 0;
+    }
+    if (ValidateSkillCastTarget(actor, skillRow, savedTargetId) == kSuccess) {
+        return savedTargetId;
+    }
+    // 0 = 出手时按技能自己的规则挑;只有旧通用技能必须给出具体目标
+    const auto enemies = CollectAliveEnemyIds(actor);
+    return skillRow.battle_model() == 1 || IsClassSkill(skillRow) || enemies.empty() ? 0 : enemies.front();
+}
+
+bool TurnBattleEngine::IsAllyHealSkill(const SkillTable& skillRow) const {
+    if (skillRow.target_team() != static_cast<uint32_t>(classskill::TargetTeam::kAlly)) {
+        return false;
+    }
+    if (skillRow.battle_model() != 1) {
+        return skillRow.heal_multiplier() > 0 || skillRow.heal_per_level() > 0;
+    }
+    return std::any_of(skillRow.effect().begin(), skillRow.effect().end(), [this](uint32_t effectId) {
+        const auto* effect = dataProvider->FindBuff(effectId);
+        return effect != nullptr && effect->battle_op() == static_cast<uint32_t>(BattleEffectOp::Heal);
+    });
+}
+
 void TurnBattleEngine::FillDefaultActions() {
+    // 玩家保存的自动指令最先:那是他自己的选择。
+    FillAutoCommandActions();
     // 有剧本的队先按剧本出手;未由剧本决定的怪物若挂了副本智能 AI 则走 HFSM + 行为树 + 定点效用打分;
     // 其余单位(无剧本/无 AI 怪物、宝宝、挂机或超时玩家)照下面的现行默认走。
     FillScriptActions();
@@ -4492,11 +4707,7 @@ double TurnBattleEngine::CalculateFinalDamage(const BattleActorState& caster,
     // 注意满 100 也掷骰(Rand01 ∈ [0,1) 恒小于 1,结果必为真):这是装备系统落地前的既有行为,
     // 改成短路会平移所有满暴击单位之后的随机序列,所以不与 RollPercent 的两端短路对齐
     if (critChance > 0.0 && Rand01() < critChance) {
-        double critMultiplier = kCriticalDamageMultiplier;
-        if (hasTowerContext && caster.team_index() == 0 && towerSigilTotals.critDamagePct > 0) {
-            critMultiplier += static_cast<double>(towerSigilTotals.critDamagePct) / 100.0;
-        }
-        finalDamage *= critMultiplier;
+        finalDamage *= kCriticalDamageMultiplier;
         isCritical = true;
     }
 
@@ -4569,7 +4780,7 @@ double TurnBattleEngine::DamageBeforeCriticalRoll(const BattleActorState& caster
         sharpBonusPct > 0u) {
         damage *= (100.0 + sharpBonusPct) / 100.0;
     }
-    // 五行阵法 + 阵法互克 + 人宠五行相生合击 + 五行幻境局内符印（全确定性缩放，均 0 时零改动）。
+    // 五行阵法 + 阵法互克 + 人宠五行相生合击 + 五行幻境局内奇策（全确定性缩放，均 0 时零改动）。
     uint32_t attackerBonusPct = 0u;
     const auto srcForm = wuxing::FormationOf(TeamFormationId(caster.team_index()));
     const uint32_t dstFormId = TeamFormationId(target.team_index());
@@ -4581,17 +4792,7 @@ double TurnBattleEngine::DamageBeforeCriticalRoll(const BattleActorState& caster
     if (IsWuxingSynergyActiveForActor(caster.actor_id())) {
         attackerBonusPct += wuxing::kSynergyBonusPct;
     }
-    if (hasTowerContext && caster.team_index() == 0) {
-        attackerBonusPct += towerSigilTotals.damagePct;
-        if (caster.actor_type() == BATTLE_ACTOR_TYPE_PET) {
-            attackerBonusPct += towerSigilTotals.petDamagePct;
-        }
-        if (roundIndex <= 3u) {
-            attackerBonusPct += towerSigilTotals.first3RoundsDamagePct;
-        }
-        if (towerSigilTotals.shieldBreakBonusPct > 0u && HasAnyActiveShield(target)) {
-            attackerBonusPct += towerSigilTotals.shieldBreakBonusPct;
-        }
+    if (caster.team_index() == 0) {
         if (HasRealmBoon(wuxing::kBoonMetalFirstPierce) &&
             !boonRuntime.firstAttackUsedThisRound.contains(caster.actor_id())) {
             attackerBonusPct += 35u;
@@ -4607,7 +4808,7 @@ double TurnBattleEngine::DamageBeforeCriticalRoll(const BattleActorState& caster
             }
         }
     }
-    if (IsWuxingRealmV2()) {
+    if (hasTowerContext) {
         if (const auto it = boonRuntime.vulnerableUntilRound.find(target.actor_id());
             it != boonRuntime.vulnerableUntilRound.end() && it->second >= roundIndex) {
             attackerBonusPct += 18u;
@@ -4628,10 +4829,7 @@ double TurnBattleEngine::DamageBeforeCriticalRoll(const BattleActorState& caster
             damage += static_cast<double>(bonus);
         }
     }
-    uint32_t defenderReducePct = wuxing::FormationOf(dstFormId).damageTakenReducePct;
-    if (hasTowerContext && target.team_index() == 0) {
-        defenderReducePct += towerSigilTotals.damageTakenReducePct;
-    }
+    const uint32_t defenderReducePct = wuxing::FormationOf(dstFormId).damageTakenReducePct;
     if (defenderReducePct > 0u) {
         damage *= std::max(0.1, (100.0 - static_cast<double>(std::min<uint32_t>(defenderReducePct, 80u))) / 100.0);
     }
@@ -4652,9 +4850,6 @@ double TurnBattleEngine::CriticalChance(const BattleActorState& caster, uint32_t
     }
     if (const uint32_t formCrit = wuxing::FormationOf(TeamFormationId(caster.team_index())).critBonusPct; formCrit > 0u) {
         critRateBonus = SaturatingAdd(critRateBonus, formCrit);
-    }
-    if (hasTowerContext && caster.team_index() == 0 && towerSigilTotals.critPct > 0u) {
-        critRateBonus = SaturatingAdd(critRateBonus, towerSigilTotals.critPct);
     }
     if (caster.team_index() == 0 && HasRealmBoon(wuxing::kBoonFireLowHpFury) && caster.max_health() > 0u) {
         const uint64_t hpPct = (caster.attributes().health() * 100ULL) / caster.max_health();
@@ -4839,7 +5034,10 @@ void TurnBattleEngine::RecordTrialMonsterHeal(const BattleActorState& source, co
     }
 }
 
-void TurnBattleEngine::RecordManualActionForActor(const BattleActorState& actor) {
+void TurnBattleEngine::RecordManualActionForActor(const BattleActorState& actor, const BattleAction& action) {
+    if (IsSavableAutoCommand(action)) {
+        lastManualCommands[actor.actor_id()] = action;
+    }
     uint64_t ownerId = 0;
     if (actor.actor_type() == BATTLE_ACTOR_TYPE_PLAYER) {
         ownerId = actor.actor_id();
@@ -5001,8 +5199,32 @@ void TurnBattleEngine::AccumulateRoundMvpMetrics(const TurnResultS2C& result) {
     }
 }
 
+uint32_t TurnBattleEngine::ComputeTeamAverageEntryPower(uint32_t teamIndex) const {
+    uint64_t sum = 0ULL;
+    uint32_t count = 0u;
+    for (const auto& member : actors) {
+        if (member.actor_type() != BATTLE_ACTOR_TYPE_PLAYER || member.team_index() != teamIndex ||
+            aiControlledPlayers.contains(member.actor_id())) {
+            continue;
+        }
+        if (const auto it = entryPowerByPlayer.find(member.actor_id()); it != entryPowerByPlayer.end() && it->second > 0u) {
+            sum += it->second;
+            ++count;
+        }
+    }
+    return count > 0u ? static_cast<uint32_t>(sum / count) : 0u;
+}
+
 BattleHighlightKind TurnBattleEngine::ComputeHighlightKind(uint64_t playerId, uint32_t teamIndex,
                                                            bool playerWon, bool isDead) const {
+    if (playerWon && !IsPveMatch() && !UsesFreePreset() &&
+        !(surrenderedTeam.has_value() && teamIndex == *surrenderedTeam)) {
+        const uint32_t selfAvg = ComputeTeamAverageEntryPower(teamIndex);
+        const uint32_t oppAvg = ComputeTeamAverageEntryPower(teamIndex == 0u ? 1u : 0u);
+        if (underdog::QualifiesForUnderdogReversal(selfAvg, oppAvg)) {
+            return BATTLE_HIGHLIGHT_UNDERDOG_REVERSAL;
+        }
+    }
     if (playerWon &&
         (peakEscalationStacks >= kClutchComebackMinEscalationStacks ||
          (!isDead && lowHpExperiencedPlayers.contains(playerId)))) {
@@ -5331,11 +5553,6 @@ uint64_t TurnBattleEngine::ApplyEncounterDamageModifiers(const BattleActorState&
     // 1. 物法易势 5V5 / 自定义切磋物法易势：与当前易势同类型的直接主伤害 ×1.15（常规减伤/防御后、护盾吸收前，整数向下取整一次）。
     if (isDirectPrimary && activePolarity != 0 && activePolarity == dmgStancePolarity) {
         damage = (damage * kPolarityDamageNum) / kPolarityDamageDen;
-    }
-    // 1.5 五行幻境火系灵品符印（402 焚心）：单体直伤额外 +12%。
-    if (isDirectPrimary && !isMultiTargetSkill && hasTowerContext && source.team_index() == 0 &&
-        towerSigilTotals.singleTargetDamagePct > 0u) {
-        damage = (damage * (100ULL + towerSigilTotals.singleTargetDamagePct)) / 100ULL;
     }
     // 1.8 卷四·三境明雷野外首领机制（碧渊水宫·阳钟阴鼓 / 月汐湾·涨退潮，纯整数定点数倍率）。
     if (isDirectPrimary && bossTrialKind == kBossTrialKindWildBell &&
@@ -5991,13 +6208,22 @@ void TurnBattleEngine::ExecuteBossTrialSlowAndGuardianActions(TurnResultS2C& res
                     }
                 }
                 const bool parried = wasDefending || hadProtection || triggeredShieldOrReflect;
+                if (entry.intent_kind() == kTelegraphKindBossMagicStrike &&
+                    bossTrialKind == kBossTrialKindBarrier && bossBarrierShield > 0) {
+                    hitByUnbrokenBarrierBlast = true;
+                }
                 if (parried) {
                     ++parriedTargets;
                     if (ownerId != 0 && IsBossTrialKind(bossTrialKind)) {
                         ++selfCleavesParriedByPlayer[ownerId];
                     }
-                } else if (isWindGust && target->attributes().health() == 0) {
-                    bossWindHitUnprotectedDeath = true;
+                } else {
+                    if (isWindGust && target->attributes().health() == 0) {
+                        bossWindHitUnprotectedDeath = true;
+                    }
+                    if (entry.intent_kind() == kTelegraphKindSlowCleave && target->attributes().health() == 0) {
+                        diedToUnparriedCleave = true;
+                    }
                 }
             }
             if (IsBossTrialKind(bossTrialKind)) {
@@ -6691,12 +6917,31 @@ BattleSettlementData TurnBattleEngine::BuildSettlement(uint64_t playerId) const 
         return settlement;
     }
     settlement.set_player_team_index(actor->team_index());
-    settlement.set_health(actor->attributes().health());
-    settlement.set_max_health(actor->max_health());
+    uint64_t settledHealth = actor->attributes().health();
+    uint64_t settledMaxHealth = actor->max_health();
+    if (trialRestraintTier != 0u && actor->team_index() == 0u) {
+        if (const auto unresIt = unrestrainedPlayerMaxHealth.find(playerId);
+            unresIt != unrestrainedPlayerMaxHealth.end() && unresIt->second > 0ULL && actor->max_health() > 0ULL) {
+            settledMaxHealth = unresIt->second;
+            if (settledHealth > 0ULL) {
+                settledHealth = std::clamp<uint64_t>(
+                    (settledHealth * unresIt->second + actor->max_health() / 2ULL) / actor->max_health(),
+                    1ULL, unresIt->second);
+            }
+        }
+    }
+    settlement.set_health(settledHealth);
+    settlement.set_max_health(settledMaxHealth);
     settlement.set_mana(actor->attributes().mana());
     settlement.set_is_dead(actor->is_dead());
     settlement.set_fled(actor->fled());
     settlement.set_surrendered(surrenderedTeam.has_value() && actor->team_index() == *surrenderedTeam);
+    if (const auto pwrIt = entryPowerByPlayer.find(playerId); pwrIt != entryPowerByPlayer.end()) {
+        settlement.set_entry_power_score(pwrIt->second);
+    }
+    if (const auto slotIt = wornFormalSlotsByPlayer.find(playerId); slotIt != wornFormalSlotsByPlayer.end()) {
+        settlement.set_worn_formal_equip_count(slotIt->second);
+    }
     if (const auto dmgIt = totalDamageDealtByPlayer.find(playerId); dmgIt != totalDamageDealtByPlayer.end()) {
         settlement.set_total_damage_dealt(dmgIt->second);
     }
@@ -6721,6 +6966,14 @@ BattleSettlementData TurnBattleEngine::BuildSettlement(uint64_t playerId) const 
     const bool playerWon =
         (actor->team_index() == 0 && outcome == BATTLE_OUTCOME_SIDE_A_WIN) ||
         (actor->team_index() == 1 && outcome == BATTLE_OUTCOME_SIDE_B_WIN);
+    if (!IsPveMatch() && !UsesFreePreset()) {
+        const uint32_t selfTeamAvg = ComputeTeamAverageEntryPower(actor->team_index());
+        const uint32_t oppTeamAvg = ComputeTeamAverageEntryPower(actor->team_index() == 0u ? 1u : 0u);
+        settlement.set_opponent_avg_power_score(oppTeamAvg);
+        if (playerWon && !settlement.fled() && !settlement.surrendered()) {
+            settlement.set_underdog_deficit_pct(underdog::ComputeUnderdogDeficitPct(selfTeamAvg, oppTeamAvg));
+        }
+    }
     settlement.set_highlight_kind(
         ComputeHighlightKind(playerId, actor->team_index(), playerWon, actor->is_dead()));
     if (playerWon) {
@@ -6835,8 +7088,21 @@ BattleSettlementData TurnBattleEngine::BuildSettlement(uint64_t playerId) const 
         }
         auto* petSettlement = settlement.add_pets();
         petSettlement->set_pet_id(other.pet_id());  // 真实 pet_id;actor_id 只是局内号
-        petSettlement->set_health(other.attributes().health());
-        petSettlement->set_max_health(other.max_health());
+        uint64_t petHealth = other.attributes().health();
+        uint64_t petMaxHealth = other.max_health();
+        if (trialRestraintTier != 0u && other.team_index() == 0u) {
+            if (const auto unresPetIt = unrestrainedPetMaxHealth.find(other.pet_id());
+                unresPetIt != unrestrainedPetMaxHealth.end() && unresPetIt->second > 0ULL && other.max_health() > 0ULL) {
+                petMaxHealth = unresPetIt->second;
+                if (petHealth > 0ULL) {
+                    petHealth = std::clamp<uint64_t>(
+                        (petHealth * unresPetIt->second + other.max_health() / 2ULL) / other.max_health(),
+                        1ULL, unresPetIt->second);
+                }
+            }
+        }
+        petSettlement->set_health(petHealth);
+        petSettlement->set_max_health(petMaxHealth);
         petSettlement->set_mana(other.attributes().mana());
         petSettlement->set_is_dead(other.is_dead());
     }
@@ -6874,9 +7140,12 @@ BattleSettlementData TurnBattleEngine::BuildSettlement(uint64_t playerId) const 
         }
     }
 
-    // 五行试炼志 V2：冻结权威战法事实与轻量阵容快照（不查配置表、不掷随机）。
-    if (createRequest.has_trial_context() && createRequest.trial_context().journal_entry_id() != 0) {
-        const auto& ctx = createRequest.trial_context();
+    // 五行试炼志 V2 + 首领试炼全入口破招诊断事实：冻结权威战法事实与轻量阵容快照（不查配置表、不掷随机）。
+    const bool hasJournalEntry =
+        createRequest.has_trial_context() && createRequest.trial_context().journal_entry_id() != 0;
+    if (hasJournalEntry || (IsPveMatch() && IsBossTrialKind(bossTrialKind))) {
+        const TrialBattleContext emptyTrialCtx;
+        const auto& ctx = createRequest.has_trial_context() ? createRequest.trial_context() : emptyTrialCtx;
         auto* facts = settlement.mutable_trial_facts();
         facts->set_journal_entry_id(ctx.journal_entry_id());
         facts->set_trial_rule_version(ctx.trial_rule_version());
@@ -6962,6 +7231,21 @@ BattleSettlementData TurnBattleEngine::BuildSettlement(uint64_t playerId) const 
                                         outcome == BATTLE_OUTCOME_SIDE_A_WIN &&
                                         IsWildTideEbbRound(roundIndex));
         facts->set_challenge_vow_mask(trialVowMask);
+        facts->set_restraint_tier(trialRestraintTier);
+        facts->set_entry_power_score(settlement.entry_power_score());
+        uint64_t effectiveBossMaxHp = bossInitialMaxHealth;
+        if (effectiveBossMaxHp == 0ULL) {
+            for (const auto& other : actors) {
+                if (other.actor_type() == BATTLE_ACTOR_TYPE_MONSTER && other.is_boss() &&
+                    other.max_health() > effectiveBossMaxHp) {
+                    effectiveBossMaxHp = other.max_health();
+                }
+            }
+        }
+        facts->set_boss_max_health(effectiveBossMaxHp);
+        facts->set_died_to_unparried_cleave(diedToUnparriedCleave);
+        facts->set_hit_by_unbroken_barrier_blast(hitByUnbrokenBarrierBlast);
+        facts->set_ally_controlled_turns(allyControlledTurns);
         facts->set_self_cast_season_skill(castSeasonSkillPlayers.contains(playerId));
         const auto resMaskIt = seasonResonanceMaskByPlayer.find(playerId);
         const uint32_t resMask = resMaskIt != seasonResonanceMaskByPlayer.end() ? resMaskIt->second : 0u;
@@ -6998,7 +7282,7 @@ BattleStateS2C TurnBattleEngine::BuildStateSnapshot() const {
     state.set_round_index(roundIndex);
     state.set_outcome(outcome);
     state.set_spectate_chat_enabled(createRequest.spectate_chat_enabled());
-    // 引擎无时钟:action_deadline_ms / action_window_start_ms 由 battle 节点按房间 timer 回填
+    // 引擎无时钟:这两个时刻与 round_end_start_ms / server_time_ms 由 battle 节点按房间 timer 回填
     state.set_action_deadline_ms(0);
     state.set_action_window_start_ms(0);
 
@@ -7042,6 +7326,7 @@ BattleStateS2C TurnBattleEngine::BuildStateSnapshot() const {
     if (const uint32_t escStart = EscalationStartRound(); escStart > 0) {
         state.set_escalation_start_round(escStart);
         state.set_escalation_stacks(EscalationStacks());
+        state.set_escalation_step_pct(EscalationStepPct());
     }
     if (const uint32_t surrenderUnlock = SurrenderUnlockRound(); surrenderUnlock > 0) {
         state.set_surrender_unlock_round(surrenderUnlock);
@@ -7075,6 +7360,9 @@ BattleStateS2C TurnBattleEngine::BuildStateSnapshot() const {
     }
     if (trialVowMask != 0u) {
         state.set_trial_vow_mask(trialVowMask);
+    }
+    if (trialRestraintTier != 0u) {
+        state.set_trial_restraint_tier(trialRestraintTier);
     }
     if (hasTacticalPuzzleContext) {
         *state.mutable_tactical_puzzle_context() = tacticalPuzzleContext;
@@ -7143,193 +7431,6 @@ BattleStateS2C TurnBattleEngine::BuildStateSnapshot() const {
         }
     }
     return state;
-}
-
-uint64_t TurnBattleEngine::EstimateTurnPlaybackMs(const ::TurnResultS2C& result) {
-    if (result.events().empty()) {
-        return 0;
-    }
-
-    // 与客户端 TurnPlan.cs 1.0x 拍表逐条同构(无裸指针成员,遵守 AGENTS §11.5):
-    // 普攻 900ms、技能 1450ms(含弹道/特效尾帧;同拍多段命中按 120ms 错拍放宽)、死亡 1200ms(尾段 600ms 重叠)、
-    // 周期 BuffTick 250ms、防御/道具/逃跑/捕捉/孤立受击 600ms、孤立治疗 800ms、孤立 Buff/复活/护盾/首领机制 500ms、孤立蓝耗 300ms。
-    enum class BeatKind : uint8_t { Attack, Cast, Item, Death, Other };
-    struct PlaybackBeat {
-        BeatKind kind = BeatKind::Other;
-        uint64_t actorId = 0;
-        uint32_t groupId = 0;
-        uint64_t durationMs = 0;
-        uint64_t overlapNextMs = 0;
-        std::map<uint64_t, uint32_t> targetSegments;
-    };
-
-    bool anyGroup = false;
-    for (const auto& ev : result.events()) {
-        if (ev.group_id() != 0) {
-            anyGroup = true;
-            break;
-        }
-    }
-
-    std::vector<PlaybackBeat> beats;
-    beats.reserve(static_cast<std::size_t>(result.events_size()));
-    std::optional<std::size_t> currentIdx;
-    std::vector<uint64_t> pendingDeaths;
-
-    const auto flushDeaths = [&]() {
-        for (const uint64_t victim : pendingDeaths) {
-            beats.push_back(PlaybackBeat{BeatKind::Death, victim, 0, 1200, 600, {}});
-        }
-        pendingDeaths.clear();
-    };
-
-    for (const auto& ev : result.events()) {
-        switch (ev.event_type()) {
-        case BATTLE_EVENT_ATTACK:
-        case BATTLE_EVENT_SKILL: {
-            flushDeaths();
-            const bool isSkill = ev.event_type() == BATTLE_EVENT_SKILL;
-            beats.push_back(PlaybackBeat{
-                isSkill ? BeatKind::Cast : BeatKind::Attack,
-                ev.source_id(),
-                ev.group_id(),
-                isSkill ? uint64_t{1450} : uint64_t{900},
-                0,
-                {}});
-            currentIdx = beats.size() - 1;
-            break;
-        }
-        case BATTLE_EVENT_DAMAGE:
-        case BATTLE_EVENT_MISS:
-        case BATTLE_EVENT_BLOCK: {
-            const bool canMerge = currentIdx.has_value() &&
-                (anyGroup
-                     ? (ev.group_id() != 0 && ev.group_id() == beats[*currentIdx].groupId)
-                     : (beats[*currentIdx].kind == BeatKind::Attack || beats[*currentIdx].kind == BeatKind::Cast));
-            if (!canMerge) {
-                flushDeaths();
-                beats.push_back(PlaybackBeat{BeatKind::Other, ev.source_id(), ev.group_id(), 600, 0, {}});
-                currentIdx = beats.size() - 1;
-            }
-            auto& cur = beats[*currentIdx];
-            const uint32_t seg = cur.targetSegments[ev.target_id()]++;
-            const uint64_t hitTailMs = (cur.kind == BeatKind::Cast ? uint64_t{850} : uint64_t{550}) +
-                                       static_cast<uint64_t>(seg) * 120 + 280;
-            if (hitTailMs > cur.durationMs) {
-                cur.durationMs = hitTailMs;
-            }
-            break;
-        }
-        case BATTLE_EVENT_REVIVE:
-        case BATTLE_EVENT_MAX_HEALTH:
-        case BATTLE_EVENT_PET_RETREAT:
-        case BATTLE_EVENT_SHIELD: {
-            flushDeaths();
-            if (!beats.empty() && beats.back().kind == BeatKind::Death) {
-                beats.back().overlapNextMs = 0;
-            }
-            if (ev.event_type() == BATTLE_EVENT_REVIVE) {
-                for (std::size_t d = beats.size(); d > 0; --d) {
-                    if (beats[d - 1].kind == BeatKind::Death && beats[d - 1].actorId == ev.target_id()) {
-                        beats[d - 1].overlapNextMs = 0;
-                        break;
-                    }
-                }
-            }
-            PlaybackBeat beat{BeatKind::Other, ev.source_id(), ev.group_id(), 500, 0, {}};
-            beat.targetSegments.try_emplace(ev.target_id(), 1u);
-            beats.push_back(std::move(beat));
-            currentIdx.reset();
-            break;
-        }
-        case BATTLE_EVENT_HEAL:
-        case BATTLE_EVENT_BUFF_ADD:
-        case BATTLE_EVENT_BUFF_REMOVE: {
-            const bool canMerge = currentIdx.has_value() &&
-                (anyGroup
-                     ? (ev.group_id() != 0 && ev.group_id() == beats[*currentIdx].groupId)
-                     : ((beats[*currentIdx].kind == BeatKind::Attack ||
-                         beats[*currentIdx].kind == BeatKind::Cast ||
-                         beats[*currentIdx].kind == BeatKind::Item) &&
-                        (ev.source_id() == 0 || ev.source_id() == beats[*currentIdx].actorId)));
-            if (canMerge) {
-                beats[*currentIdx].targetSegments.try_emplace(ev.target_id(), 1u);
-            } else {
-                flushDeaths();
-                const uint64_t dur = ev.event_type() == BATTLE_EVENT_HEAL ? uint64_t{800} : uint64_t{500};
-                PlaybackBeat beat{BeatKind::Other, ev.source_id(), ev.group_id(), dur, 0, {}};
-                beat.targetSegments.try_emplace(ev.target_id(), 1u);
-                beats.push_back(std::move(beat));
-                currentIdx = beats.size() - 1;
-            }
-            break;
-        }
-        case BATTLE_EVENT_MANA: {
-            if (!currentIdx.has_value()) {
-                flushDeaths();
-                beats.push_back(PlaybackBeat{BeatKind::Other, ev.source_id(), ev.group_id(), 300, 0, {}});
-                currentIdx.reset();
-            }
-            break;
-        }
-        case BATTLE_EVENT_BUFF_TICK: {
-            flushDeaths();
-            beats.push_back(PlaybackBeat{BeatKind::Other, ev.source_id(), ev.group_id(), 250, 0, {}});
-            currentIdx.reset();
-            break;
-        }
-        case BATTLE_EVENT_DEATH: {
-            const uint64_t who = ev.target_id() != 0 ? ev.target_id() : ev.source_id();
-            const bool canDefer = currentIdx.has_value() && who != 0 &&
-                (!anyGroup || (ev.group_id() != 0 && ev.group_id() == beats[*currentIdx].groupId)) &&
-                beats[*currentIdx].targetSegments.find(who) != beats[*currentIdx].targetSegments.end();
-            if (canDefer) {
-                pendingDeaths.push_back(who);
-            } else {
-                flushDeaths();
-                beats.push_back(PlaybackBeat{BeatKind::Death, who, 0, 1200, 600, {}});
-                currentIdx.reset();
-            }
-            break;
-        }
-        case BATTLE_EVENT_DEFEND:
-        case BATTLE_EVENT_FLEE:
-        case BATTLE_EVENT_CAPTURE: {
-            flushDeaths();
-            beats.push_back(PlaybackBeat{BeatKind::Other, ev.source_id(), ev.group_id(), 600, 0, {}});
-            currentIdx.reset();
-            break;
-        }
-        case BATTLE_EVENT_ITEM: {
-            flushDeaths();
-            beats.push_back(PlaybackBeat{BeatKind::Item, ev.source_id(), ev.group_id(), 600, 0, {}});
-            currentIdx = beats.size() - 1;
-            break;
-        }
-        case BATTLE_EVENT_BOSS_MECHANIC: {
-            flushDeaths();
-            beats.push_back(PlaybackBeat{BeatKind::Other, ev.source_id(), ev.group_id(), 500, 0, {}});
-            currentIdx.reset();
-            break;
-        }
-        default:
-            break;
-        }
-    }
-    flushDeaths();
-    if (beats.empty()) {
-        return 0;
-    }
-
-    uint64_t totalMs = 0;
-    for (std::size_t i = 0; i < beats.size(); ++i) {
-        uint64_t eff = beats[i].durationMs;
-        if (i + 1 < beats.size() && beats[i].overlapNextMs < eff) {
-            eff -= beats[i].overlapNextMs;
-        }
-        totalMs += eff;
-    }
-    return totalMs + 150;
 }
 
 void TurnBattleEngine::StripEngineOnlyState(BattleStateS2C& state) {
@@ -8175,22 +8276,51 @@ void TurnBattleEngine::ApplyClonedSkillsToPlayers() {
 }
 
 void TurnBattleEngine::RefreshReplayActorBuilds(std::vector<::BattleActorBuildSummary>& builds) const {
-    if (skillCloneRule == SKILL_CLONE_NONE) {
-        return;
-    }
     for (auto& summary : builds) {
         const auto* actor = FindActor(summary.player_id());
         if (actor == nullptr || actor->actor_type() != BATTLE_ACTOR_TYPE_PLAYER) {
             continue;
         }
-        summary.set_formation_id(0u);
-        summary.set_season_seal_id(0u);
+        if (skillCloneRule != SKILL_CLONE_NONE) {
+            summary.set_formation_id(0u);
+        }
+        summary.set_season_seal_id(actor->equipment_effects().season_seal().seal_id());
         summary.clear_skill_table_ids();
         for (const uint32_t sid : actor->skill_table_ids()) {
             if (summary.skill_table_ids_size() >= 12) {
                 break;
             }
             summary.add_skill_table_ids(sid);
+        }
+
+        summary.clear_active_pet_table_id();
+        summary.clear_active_pet_name();
+        summary.clear_active_pet_element();
+        const auto fielded = std::find_if(actors.begin(), actors.end(), [&summary](const BattleActorState& candidate) {
+            return candidate.actor_type() == BATTLE_ACTOR_TYPE_PET && candidate.owner_player_id() == summary.player_id();
+        });
+        if (fielded == actors.end()) {
+            continue;
+        }
+        // 种类与名字取入场快照:局内单位的 pet_table_id 是外观,没起名时 name 是本地化令牌,而客户端这一栏不解析令牌。
+        const auto describePet = [&summary, &fielded](const auto& pets) {
+            for (const BattlePetSnapshot& pet : pets) {
+                if (pet.pet_id() != fielded->pet_id()) {
+                    continue;
+                }
+                const uint32_t petTableId =
+                    pet.combat_pet_table_id() != 0 ? pet.combat_pet_table_id() : pet.pet_table_id();
+                summary.set_active_pet_table_id(petTableId);
+                summary.set_active_pet_name(pet.pet_name());
+                summary.set_active_pet_element(wuxing::ElementOfPet(petTableId));
+                return;
+            }
+        };
+        for (const auto& snapshot : createRequest.players()) {
+            if (snapshot.player_id() == summary.player_id()) {
+                describePet(snapshot.pets());
+                describePet(snapshot.standby_pets());
+            }
         }
     }
 }
@@ -8611,6 +8741,11 @@ void TurnBattleEngine::ExecuteSummonPet(BattleActorState& actor, uint64_t summon
     BattleActorState rebuilt;
     if (!BuildPetActor(*ownerSnap, chosenPet, newActorId, formationSlot, rebuilt)) {
         return;
+    }
+    // 带技能的新宠跟主人此刻的自动状态走,与 SetActorAuto 同口径;只看开局快照的话,主人中途开了自动,
+    // 全员就绪每回合都要等新宠到超时,离线托管的主人回来接手后又指挥不了它。
+    if (!rebuilt.skill_ranks().empty()) {
+        rebuilt.set_is_auto(actor.is_auto());
     }
     ++nextPetActorIndex;
 
@@ -9040,18 +9175,11 @@ uint32_t TurnBattleEngine::WuxingHealShieldBonusPct(const BattleActorState& cast
     if (IsWuxingSynergyActiveForActor(caster.actor_id())) {
         pct += wuxing::kSynergyBonusPct;
     }
-    if (hasTowerContext && caster.team_index() == 0) {
-        pct += towerSigilTotals.healShieldPct;
-    }
     return pct;
 }
 
 uint32_t TurnBattleEngine::WuxingControlResistPct(const BattleActorState& target) const {
-    uint32_t pct = wuxing::FormationOf(TeamFormationId(target.team_index())).controlResistPct;
-    if (hasTowerContext && target.team_index() == 0) {
-        pct += towerSigilTotals.controlResistPct;
-    }
-    return pct;
+    return wuxing::FormationOf(TeamFormationId(target.team_index())).controlResistPct;
 }
 
 bool TurnBattleEngine::IsControlSkill(const SkillTable& skillRow) const {
@@ -9283,43 +9411,13 @@ void TurnBattleEngine::ApplyWuxingPostDirectHitEffects(BattleActorState& attacke
         }
     }
 
-    // 火系仙品符印（V1 403 业火）：暴击附带目标 3% 最大气血真伤（单次封顶 1500）。
-    if (dealt > 0 && attacker.team_index() == 0 && isCritical && towerSigilTotals.critBurnMaxHpPct > 0 && IsActorActive(target)) {
-        const uint64_t rawBurn =
-            std::max<uint64_t>(1ULL, (target.max_health() * towerSigilTotals.critBurnMaxHpPct) / 100ULL);
-        const uint64_t burn = std::min({rawBurn, wuxing::kFireCritBurnCapPerHit, target.attributes().health()});
-        if (burn > 0) {
-            target.mutable_attributes()->set_health(target.attributes().health() - burn);
-            auto* ev = AppendEvent(result, BATTLE_EVENT_DAMAGE, attacker.actor_id(), target.actor_id());
-            ev->set_value(burn);
-            ev->set_target_health_after(target.attributes().health());
-            ev->set_target_mana_after(target.attributes().mana());
-            if (target.attributes().health() == 0) {
-                HandleDeath(target, attacker.actor_id(), result);
-            }
-        }
-    }
-    // 水系灵品符印（V1 302 归元）：受击回复 4% 最大法力。
-    if (dealt > 0 && target.team_index() == 0 && IsActorActive(target) && towerSigilTotals.onHitManaRegenPct > 0 &&
-        target.max_mana() > 0 && target.attributes().mana() < target.max_mana()) {
-        const uint64_t gain = WaterResonanceManaRegen(
-            target, std::max<uint64_t>(1ULL, (target.max_mana() * towerSigilTotals.onHitManaRegenPct) / 100ULL));
-        target.mutable_attributes()->set_mana(std::min(target.max_mana(), SaturatingAdd(target.attributes().mana(), gain)));
-    }
-    // 土系反震（V1 502/503 + V2 641 镇岳倍反 ×2 破甲 + 3 土共鸣护盾承伤亦反震）。
+    // 641 镇岳倍反：受击反震 12% 再翻倍，并给攻击者挂 2 回合破甲；3 土共鸣时护盾挡下的伤害也算进反震。
     const uint64_t reflectBase = HasRealmResonance(wuxing::kElementEarth) ? SaturatingAdd(dealt, shieldAbsorbed) : dealt;
-    uint32_t reflectPct = towerSigilTotals.reflectPct;
-    if (HasRealmBoon(wuxing::kBoonEarthDoubleReflect)) {
-        reflectPct += 12u;
-    }
-    if (target.team_index() == 0 && IsActorActive(target) && IsActorActive(attacker) &&
-        attacker.team_index() != 0 && reflectBase > 0 && reflectPct > 0) {
-        uint64_t rawReflect = std::max<uint64_t>(1ULL, (reflectBase * reflectPct) / 100ULL);
-        if (HasRealmBoon(wuxing::kBoonEarthDoubleReflect)) {
-            rawReflect = SaturatingAdd(rawReflect, rawReflect);
-            boonRuntime.armorBrokenUntilRound[attacker.actor_id()] = roundIndex + 2u;
-        }
-        const uint64_t reflected = std::min(attacker.attributes().health(), rawReflect);
+    if (HasRealmBoon(wuxing::kBoonEarthDoubleReflect) && reflectBase > 0 && target.team_index() == 0 &&
+        IsActorActive(target) && attacker.team_index() != 0 && IsActorActive(attacker)) {
+        const uint64_t singleReflect = std::max<uint64_t>(1ULL, (reflectBase * 12ULL) / 100ULL);
+        boonRuntime.armorBrokenUntilRound[attacker.actor_id()] = roundIndex + 2u;
+        const uint64_t reflected = std::min(attacker.attributes().health(), SaturatingAdd(singleReflect, singleReflect));
         if (reflected > 0) {
             attacker.mutable_attributes()->set_health(attacker.attributes().health() - reflected);
             auto* ev = AppendEvent(result, BATTLE_EVENT_DAMAGE, target.actor_id(), attacker.actor_id());
@@ -9333,11 +9431,11 @@ void TurnBattleEngine::ApplyWuxingPostDirectHitEffects(BattleActorState& attacke
         }
     }
 
-    if (!IsWuxingRealmV2() || boonRuntime.procDepth >= wuxing::kBoonMaxProcDepth) {
+    if (boonRuntime.procDepth >= wuxing::kBoonMaxProcDepth) {
         return;
     }
 
-    // 全部 V2 奇策与共鸣派生段均受 procDepth 守卫（最大深度 1），从根源杜绝连招循环递归。
+    // 奇策与共鸣的派生段都受 procDepth 守卫（最大深度 1），从根源杜绝连招循环递归。
     ++boonRuntime.procDepth;
     // 601 破盾返元：击碎敌方任意护盾时返还施法者 50% 最大法力并追加 60% 威力斩击。
     if (brokenShieldCapacity > 0 && attacker.team_index() == 0 && target.team_index() == 1 &&

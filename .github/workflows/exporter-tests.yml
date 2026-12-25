@@ -133,7 +133,7 @@ jobs:
       - name: 执行单元测试
         run: python -m pytest tests/ -q
 
-      # 下面八步互不依赖，各带一行 if：哪一步红了，其余照跑、各报各的，job 仍判红。
+      # 下面各步互不依赖，各带一行 if：哪一步红了，其余照跑、各报各的，job 仍判红。
       # 原先前一步一红后面全跳过：单元测试缺 protoc 一直红，下面两步 import 了读不了
       # 权威 schema 表的旧读取器、索引过期、table 的 CMakeLists 漏登 Tip 组，都因此没跑到
       # （docs/design/smoke-only-defect-gates.md §7 A 补记，2026-12-11）。
@@ -383,6 +383,11 @@ jobs:
               raise SystemExit("Tip binding closure check failed:\n  " + "\n  ".join(errors))
           print(f"Tip protobuf/C++ wiring self-check passed for all three languages: {len(sources)} groups")
           PY
+
+      # 仓库现有的表要能解析、读得出数据行、外键全对，否则 run.py 会中止导表。2026-12-24 起才进 CI。
+      - name: 真实配置表冒烟断言
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: python -m pytest smoke_test.py -q
 
       # data/AGENTS.md 里的配置表索引是给人和 agent 检索用的。腐坏的索引比没有索引更坏
       # ——它会让人按一张过期的表去找列/外键/位序。这一步只做纯文本比对，不需要 protoc。

@@ -1343,3 +1343,118 @@ func (matchServiceRpc) decodePullBattleSpectateChat(reply *base.MessageContent, 
 	}
 	return resp, nil
 }
+
+// ListTrialUnderdogSolutions 异步调用 MatchService.ListTrialUnderdogSolutions(REQUEST),done 的契约见 MatchService。
+func (r matchServiceRpc) ListTrialUnderdogSolutions(c *pkg.GameClient, req *match.ListTrialUnderdogSolutionsRequest, timeout time.Duration, done func(*match.ListTrialUnderdogSolutionsResponse, error)) {
+	c.Call(game.MatchServiceListTrialUnderdogSolutionsMessageId, req, timeout, func(reply *base.MessageContent, err error) {
+		done(r.decodeListTrialUnderdogSolutions(reply, err))
+	})
+}
+
+// ListTrialUnderdogSolutionsSync 同步调用 MatchService.ListTrialUnderdogSolutions(REQUEST);禁止在 RecvLoop goroutine 上调用。
+func (r matchServiceRpc) ListTrialUnderdogSolutionsSync(ctx context.Context, c *pkg.GameClient, req *match.ListTrialUnderdogSolutionsRequest, timeout time.Duration) (*match.ListTrialUnderdogSolutionsResponse, error) {
+	return r.decodeListTrialUnderdogSolutions(c.CallSync(ctx, game.MatchServiceListTrialUnderdogSolutionsMessageId, req, timeout))
+}
+
+func (matchServiceRpc) decodeListTrialUnderdogSolutions(reply *base.MessageContent, err error) (*match.ListTrialUnderdogSolutionsResponse, error) {
+	if err != nil {
+		return nil, err
+	}
+	resp := &match.ListTrialUnderdogSolutionsResponse{}
+	if err = proto.Unmarshal(reply.GetSerializedMessage(), resp); err != nil {
+		return nil, fmt.Errorf("rpc: decode MatchService.ListTrialUnderdogSolutions reply: %w", err)
+	}
+	return resp, nil
+}
+
+// CreateBattleShareCard 异步调用 MatchService.CreateBattleShareCard(REQUEST),done 的契约见 MatchService。
+func (r matchServiceRpc) CreateBattleShareCard(c *pkg.GameClient, req *match.CreateBattleShareCardRequest, timeout time.Duration, done func(*match.CreateBattleShareCardResponse, error)) {
+	c.Call(game.MatchServiceCreateBattleShareCardMessageId, req, timeout, func(reply *base.MessageContent, err error) {
+		done(r.decodeCreateBattleShareCard(reply, err))
+	})
+}
+
+// CreateBattleShareCardSync 同步调用 MatchService.CreateBattleShareCard(REQUEST);禁止在 RecvLoop goroutine 上调用。
+func (r matchServiceRpc) CreateBattleShareCardSync(ctx context.Context, c *pkg.GameClient, req *match.CreateBattleShareCardRequest, timeout time.Duration) (*match.CreateBattleShareCardResponse, error) {
+	return r.decodeCreateBattleShareCard(c.CallSync(ctx, game.MatchServiceCreateBattleShareCardMessageId, req, timeout))
+}
+
+func (matchServiceRpc) decodeCreateBattleShareCard(reply *base.MessageContent, err error) (*match.CreateBattleShareCardResponse, error) {
+	if err != nil {
+		return nil, err
+	}
+	resp := &match.CreateBattleShareCardResponse{}
+	if err = proto.Unmarshal(reply.GetSerializedMessage(), resp); err != nil {
+		return nil, fmt.Errorf("rpc: decode MatchService.CreateBattleShareCard reply: %w", err)
+	}
+	return resp, nil
+}
+
+// GetBattleShareCard 异步调用 MatchService.GetBattleShareCard(REQUEST),done 的契约见 MatchService。
+func (r matchServiceRpc) GetBattleShareCard(c *pkg.GameClient, req *match.GetBattleShareCardRequest, timeout time.Duration, done func(*match.GetBattleShareCardResponse, error)) {
+	c.Call(game.MatchServiceGetBattleShareCardMessageId, req, timeout, func(reply *base.MessageContent, err error) {
+		done(r.decodeGetBattleShareCard(reply, err))
+	})
+}
+
+// GetBattleShareCardSync 同步调用 MatchService.GetBattleShareCard(REQUEST);禁止在 RecvLoop goroutine 上调用。
+func (r matchServiceRpc) GetBattleShareCardSync(ctx context.Context, c *pkg.GameClient, req *match.GetBattleShareCardRequest, timeout time.Duration) (*match.GetBattleShareCardResponse, error) {
+	return r.decodeGetBattleShareCard(c.CallSync(ctx, game.MatchServiceGetBattleShareCardMessageId, req, timeout))
+}
+
+func (matchServiceRpc) decodeGetBattleShareCard(reply *base.MessageContent, err error) (*match.GetBattleShareCardResponse, error) {
+	if err != nil {
+		return nil, err
+	}
+	resp := &match.GetBattleShareCardResponse{}
+	if err = proto.Unmarshal(reply.GetSerializedMessage(), resp); err != nil {
+		return nil, fmt.Errorf("rpc: decode MatchService.GetBattleShareCard reply: %w", err)
+	}
+	return resp, nil
+}
+
+// GetSharedBattleReplay 异步调用 MatchService.GetSharedBattleReplay(REQUEST),done 的契约见 MatchService。
+func (r matchServiceRpc) GetSharedBattleReplay(c *pkg.GameClient, req *match.GetSharedBattleReplayRequest, timeout time.Duration, done func(*match.GetSharedBattleReplayResponse, error)) {
+	c.Call(game.MatchServiceGetSharedBattleReplayMessageId, req, timeout, func(reply *base.MessageContent, err error) {
+		done(r.decodeGetSharedBattleReplay(reply, err))
+	})
+}
+
+// GetSharedBattleReplaySync 同步调用 MatchService.GetSharedBattleReplay(REQUEST);禁止在 RecvLoop goroutine 上调用。
+func (r matchServiceRpc) GetSharedBattleReplaySync(ctx context.Context, c *pkg.GameClient, req *match.GetSharedBattleReplayRequest, timeout time.Duration) (*match.GetSharedBattleReplayResponse, error) {
+	return r.decodeGetSharedBattleReplay(c.CallSync(ctx, game.MatchServiceGetSharedBattleReplayMessageId, req, timeout))
+}
+
+func (matchServiceRpc) decodeGetSharedBattleReplay(reply *base.MessageContent, err error) (*match.GetSharedBattleReplayResponse, error) {
+	if err != nil {
+		return nil, err
+	}
+	resp := &match.GetSharedBattleReplayResponse{}
+	if err = proto.Unmarshal(reply.GetSerializedMessage(), resp); err != nil {
+		return nil, fmt.Errorf("rpc: decode MatchService.GetSharedBattleReplay reply: %w", err)
+	}
+	return resp, nil
+}
+
+// GetOpenChallengeInvite 异步调用 MatchService.GetOpenChallengeInvite(REQUEST),done 的契约见 MatchService。
+func (r matchServiceRpc) GetOpenChallengeInvite(c *pkg.GameClient, req *match.GetOpenChallengeInviteRequest, timeout time.Duration, done func(*match.GetOpenChallengeInviteResponse, error)) {
+	c.Call(game.MatchServiceGetOpenChallengeInviteMessageId, req, timeout, func(reply *base.MessageContent, err error) {
+		done(r.decodeGetOpenChallengeInvite(reply, err))
+	})
+}
+
+// GetOpenChallengeInviteSync 同步调用 MatchService.GetOpenChallengeInvite(REQUEST);禁止在 RecvLoop goroutine 上调用。
+func (r matchServiceRpc) GetOpenChallengeInviteSync(ctx context.Context, c *pkg.GameClient, req *match.GetOpenChallengeInviteRequest, timeout time.Duration) (*match.GetOpenChallengeInviteResponse, error) {
+	return r.decodeGetOpenChallengeInvite(c.CallSync(ctx, game.MatchServiceGetOpenChallengeInviteMessageId, req, timeout))
+}
+
+func (matchServiceRpc) decodeGetOpenChallengeInvite(reply *base.MessageContent, err error) (*match.GetOpenChallengeInviteResponse, error) {
+	if err != nil {
+		return nil, err
+	}
+	resp := &match.GetOpenChallengeInviteResponse{}
+	if err = proto.Unmarshal(reply.GetSerializedMessage(), resp); err != nil {
+		return nil, fmt.Errorf("rpc: decode MatchService.GetOpenChallengeInvite reply: %w", err)
+	}
+	return resp, nil
+}

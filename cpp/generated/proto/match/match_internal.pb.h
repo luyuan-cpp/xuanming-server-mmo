@@ -29,6 +29,10 @@
 #include "google/protobuf/message_lite.h"
 #include "google/protobuf/repeated_field.h"  // IWYU pragma: export
 #include "google/protobuf/extension_set.h"  // IWYU pragma: export
+#include "google/protobuf/map.h"  // IWYU pragma: export
+#include "google/protobuf/map_type_handler.h"  // IWYU pragma: export
+#include "google/protobuf/map_entry.h"
+#include "google/protobuf/map_field.h"
 #include "google/protobuf/generated_enum_reflection.h"
 #include "google/protobuf/unknown_field_set.h"
 #include "proto/db/proto_option.pb.h"
@@ -196,6 +200,38 @@ extern PendingBattleScriptGlobalsTypeInternal PendingBattleScript_globals_;
 extern const ::google::protobuf::internal::ClassDataFull PendingBattleScript_class_data_;
 #else
 extern const PendingBattleScriptGlobalsTypeInternal PendingBattleScript_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+class PlayerTeam;
+struct PlayerTeamGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern PlayerTeamGlobalsTypeInternal PlayerTeam_globals_;
+extern const ::google::protobuf::internal::ClassDataFull PlayerTeam_class_data_;
+#else
+extern const PlayerTeamGlobalsTypeInternal PlayerTeam_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+class ReadPlayerTeamsRequest;
+struct ReadPlayerTeamsRequestGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern ReadPlayerTeamsRequestGlobalsTypeInternal ReadPlayerTeamsRequest_globals_;
+extern const ::google::protobuf::internal::ClassDataFull ReadPlayerTeamsRequest_class_data_;
+#else
+extern const ReadPlayerTeamsRequestGlobalsTypeInternal ReadPlayerTeamsRequest_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+class ReadPlayerTeamsResponse;
+struct ReadPlayerTeamsResponseGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern ReadPlayerTeamsResponseGlobalsTypeInternal ReadPlayerTeamsResponse_globals_;
+extern const ::google::protobuf::internal::ClassDataFull ReadPlayerTeamsResponse_class_data_;
+#else
+extern const ReadPlayerTeamsResponseGlobalsTypeInternal ReadPlayerTeamsResponse_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+class ReadPlayerTeamsResponse_TeamsEntry_DoNotUse;
+struct ReadPlayerTeamsResponse_TeamsEntry_DoNotUseGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern ReadPlayerTeamsResponse_TeamsEntry_DoNotUseGlobalsTypeInternal ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_globals_;
+extern const ::google::protobuf::internal::ClassDataFull ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_class_data_;
+#else
+extern const ReadPlayerTeamsResponse_TeamsEntry_DoNotUseGlobalsTypeInternal ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 class ReleaseTrialOccupancyRequest;
 struct ReleaseTrialOccupancyRequestGlobalsTypeInternal;
@@ -1223,7 +1259,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED StartGuildWarBattleResponse final :
   [[nodiscard]] static const StartGuildWarBattleResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<StartGuildWarBattleResponse>(&StartGuildWarBattleResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 24;
+  static constexpr int kIndexInFileMessages = 28;
   friend void swap(StartGuildWarBattleResponse& a, StartGuildWarBattleResponse& b) { a.Swap(&b); }
   inline void Swap(StartGuildWarBattleResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -1934,7 +1970,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ReviewBattleScriptResponse final : 
   [[nodiscard]] static const ReviewBattleScriptResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<ReviewBattleScriptResponse>(&ReviewBattleScriptResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 29;
+  static constexpr int kIndexInFileMessages = 33;
   friend void swap(ReviewBattleScriptResponse& a, ReviewBattleScriptResponse& b) { a.Swap(&b); }
   inline void Swap(ReviewBattleScriptResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -2273,6 +2309,230 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ReleaseTrialOccupancyResponse final
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     int reject_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fmatch_2fmatch_5finternal_2eproto;
+};
+// -------------------------------------------------------------------
+
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerTeam final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:match.PlayerTeam) */ {
+ public:
+  inline PlayerTeam() : PlayerTeam(nullptr) {}
+  ~PlayerTeam() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(PlayerTeam* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(PlayerTeam));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr PlayerTeam(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline PlayerTeam(const PlayerTeam& from) : PlayerTeam(nullptr, from) {}
+  inline PlayerTeam(PlayerTeam&& from) noexcept : PlayerTeam(nullptr, ::std::move(from)) {}
+  inline PlayerTeam& operator=(const PlayerTeam& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline PlayerTeam& operator=(PlayerTeam&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const PlayerTeam& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<PlayerTeam>(&PlayerTeam_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 24;
+  friend void swap(PlayerTeam& a, PlayerTeam& b) { a.Swap(&b); }
+  inline void Swap(PlayerTeam* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(PlayerTeam* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] PlayerTeam* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<PlayerTeam>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const PlayerTeam& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const PlayerTeam& from) { PlayerTeam::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(PlayerTeam* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "match.PlayerTeam"; }
+
+  explicit PlayerTeam(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  PlayerTeam(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const PlayerTeam& from);
+  PlayerTeam(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, PlayerTeam&& from) noexcept
+      : PlayerTeam(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kMemberIdsFieldNumber = 2,
+    kLeaderIdFieldNumber = 1,
+  };
+  // repeated uint64 member_ids = 2;
+  [[nodiscard]] int member_ids_size()
+      const;
+  private:
+  int _internal_member_ids_size() const;
+
+  public:
+  void clear_member_ids() ;
+  [[nodiscard]] ::uint64_t member_ids(int index) const;
+  void set_member_ids(int index, ::uint64_t value);
+  void add_member_ids(::uint64_t value);
+  [[nodiscard]] const ::google::protobuf::RepeatedField<::uint64_t>& member_ids()
+      const;
+  ::google::protobuf::RepeatedField<::uint64_t>* PROTOBUF_NONNULL mutable_member_ids();
+
+  private:
+  const ::google::protobuf::RepeatedField<::uint64_t>& _internal_member_ids() const;
+  ::google::protobuf::RepeatedField<::uint64_t>* PROTOBUF_NONNULL _internal_mutable_member_ids();
+
+  public:
+  // uint64 leader_id = 1;
+  void clear_leader_id() ;
+  [[nodiscard]] ::uint64_t leader_id() const;
+  void set_leader_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_leader_id() const;
+  void _internal_set_leader_id(::uint64_t value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:match.PlayerTeam)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<1, 2,
+                          0, 0,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const PlayerTeam& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::RepeatedField<::uint64_t> member_ids_;
+    ::google::protobuf::internal::CachedSize _member_ids_cached_byte_size_;
+    ::uint64_t leader_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -3612,7 +3872,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ReviewBattleScriptRequest final : p
   [[nodiscard]] static const ReviewBattleScriptRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<ReviewBattleScriptRequest>(&ReviewBattleScriptRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 28;
+  static constexpr int kIndexInFileMessages = 32;
   friend void swap(ReviewBattleScriptRequest& a, ReviewBattleScriptRequest& b) { a.Swap(&b); }
   inline void Swap(ReviewBattleScriptRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -4392,6 +4652,285 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ReleaseTrialOccupancyRequest final 
 };
 // -------------------------------------------------------------------
 
+class PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ReadPlayerTeamsResponse_TeamsEntry_DoNotUse final
+    : public ::google::protobuf::internal::MapEntry<::uint64_t, ::google::protobuf::Message,
+                             ::google::protobuf::internal::WireFormatLite::TYPE_UINT64,
+                             ::google::protobuf::internal::WireFormatLite::TYPE_MESSAGE> {
+ public:
+  using SuperType =
+      ::google::protobuf::internal::MapEntry<::uint64_t, ::google::protobuf::Message,
+                      ::google::protobuf::internal::WireFormatLite::TYPE_UINT64,
+                      ::google::protobuf::internal::WireFormatLite::TYPE_MESSAGE>;
+  ReadPlayerTeamsResponse_TeamsEntry_DoNotUse();
+  template <typename = void>
+  explicit constexpr ReadPlayerTeamsResponse_TeamsEntry_DoNotUse(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+  explicit ReadPlayerTeamsResponse_TeamsEntry_DoNotUse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr const void* PROTOBUF_NONNULL internal_message_globals() {
+    return &ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_globals_;
+  }
+
+
+  static constexpr auto InternalGenerateClassData_(
+      const ::google::protobuf::MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+ private:
+  friend class ::google::protobuf::MessageLite;
+  friend struct ::TableStruct_proto_2fmatch_2fmatch_5finternal_2eproto;
+  friend ::google::protobuf::internal::PrivateAccess;
+  friend ReadPlayerTeamsResponse_TeamsEntry_DoNotUseGlobalsTypeInternal;
+
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<1, 2,
+                          1, 0,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+};
+// -------------------------------------------------------------------
+
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ReadPlayerTeamsRequest final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:match.ReadPlayerTeamsRequest) */ {
+ public:
+  inline ReadPlayerTeamsRequest() : ReadPlayerTeamsRequest(nullptr) {}
+  ~ReadPlayerTeamsRequest() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(ReadPlayerTeamsRequest* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(ReadPlayerTeamsRequest));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr ReadPlayerTeamsRequest(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline ReadPlayerTeamsRequest(const ReadPlayerTeamsRequest& from) : ReadPlayerTeamsRequest(nullptr, from) {}
+  inline ReadPlayerTeamsRequest(ReadPlayerTeamsRequest&& from) noexcept : ReadPlayerTeamsRequest(nullptr, ::std::move(from)) {}
+  inline ReadPlayerTeamsRequest& operator=(const ReadPlayerTeamsRequest& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline ReadPlayerTeamsRequest& operator=(ReadPlayerTeamsRequest&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const ReadPlayerTeamsRequest& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<ReadPlayerTeamsRequest>(&ReadPlayerTeamsRequest_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 23;
+  friend void swap(ReadPlayerTeamsRequest& a, ReadPlayerTeamsRequest& b) { a.Swap(&b); }
+  inline void Swap(ReadPlayerTeamsRequest* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(ReadPlayerTeamsRequest* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] ReadPlayerTeamsRequest* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<ReadPlayerTeamsRequest>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const ReadPlayerTeamsRequest& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const ReadPlayerTeamsRequest& from) { ReadPlayerTeamsRequest::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(ReadPlayerTeamsRequest* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "match.ReadPlayerTeamsRequest"; }
+
+  explicit ReadPlayerTeamsRequest(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  ReadPlayerTeamsRequest(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const ReadPlayerTeamsRequest& from);
+  ReadPlayerTeamsRequest(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, ReadPlayerTeamsRequest&& from) noexcept
+      : ReadPlayerTeamsRequest(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kPlayerIdsFieldNumber = 1,
+    kAuthFieldNumber = 2,
+  };
+  // repeated uint64 player_ids = 1;
+  [[nodiscard]] int player_ids_size()
+      const;
+  private:
+  int _internal_player_ids_size() const;
+
+  public:
+  void clear_player_ids() ;
+  [[nodiscard]] ::uint64_t player_ids(int index) const;
+  void set_player_ids(int index, ::uint64_t value);
+  void add_player_ids(::uint64_t value);
+  [[nodiscard]] const ::google::protobuf::RepeatedField<::uint64_t>& player_ids()
+      const;
+  ::google::protobuf::RepeatedField<::uint64_t>* PROTOBUF_NONNULL mutable_player_ids();
+
+  private:
+  const ::google::protobuf::RepeatedField<::uint64_t>& _internal_player_ids() const;
+  ::google::protobuf::RepeatedField<::uint64_t>* PROTOBUF_NONNULL _internal_mutable_player_ids();
+
+  public:
+  // .common.base.ServiceCallAuth auth = 2;
+  [[nodiscard]] bool has_auth()
+      const;
+  void clear_auth() ;
+  [[nodiscard]] const ::common::base::ServiceCallAuth& auth() const;
+  [[nodiscard]] ::common::base::ServiceCallAuth* PROTOBUF_NULLABLE release_auth();
+  ::common::base::ServiceCallAuth* PROTOBUF_NONNULL mutable_auth();
+  void set_allocated_auth(::common::base::ServiceCallAuth* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_auth(::common::base::ServiceCallAuth* PROTOBUF_NULLABLE value);
+  ::common::base::ServiceCallAuth* PROTOBUF_NULLABLE unsafe_arena_release_auth();
+
+  private:
+  const ::common::base::ServiceCallAuth& _internal_auth() const;
+  ::common::base::ServiceCallAuth* PROTOBUF_NONNULL _internal_mutable_auth();
+
+  public:
+  // @@protoc_insertion_point(class_scope:match.ReadPlayerTeamsRequest)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<1, 2,
+                          1, 0,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const ReadPlayerTeamsRequest& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::RepeatedField<::uint64_t> player_ids_;
+    ::google::protobuf::internal::CachedSize _player_ids_cached_byte_size_;
+    ::common::base::ServiceCallAuth* PROTOBUF_NULLABLE auth_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fmatch_2fmatch_5finternal_2eproto;
+};
+// -------------------------------------------------------------------
+
 class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ListStrandedFormationsRequest final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:match.ListStrandedFormationsRequest) */ {
  public:
@@ -4691,7 +5230,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ListPendingBattleScriptsRequest fin
   [[nodiscard]] static const ListPendingBattleScriptsRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<ListPendingBattleScriptsRequest>(&ListPendingBattleScriptsRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 25;
+  static constexpr int kIndexInFileMessages = 29;
   friend void swap(ListPendingBattleScriptsRequest& a, ListPendingBattleScriptsRequest& b) { a.Swap(&b); }
   inline void Swap(ListPendingBattleScriptsRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -7197,6 +7736,225 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ResolveStrandedFormationResponse fi
 };
 // -------------------------------------------------------------------
 
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ReadPlayerTeamsResponse final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:match.ReadPlayerTeamsResponse) */ {
+ public:
+  inline ReadPlayerTeamsResponse() : ReadPlayerTeamsResponse(nullptr) {}
+  ~ReadPlayerTeamsResponse() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(ReadPlayerTeamsResponse* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(ReadPlayerTeamsResponse));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr ReadPlayerTeamsResponse(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline ReadPlayerTeamsResponse(const ReadPlayerTeamsResponse& from) : ReadPlayerTeamsResponse(nullptr, from) {}
+  inline ReadPlayerTeamsResponse(ReadPlayerTeamsResponse&& from) noexcept : ReadPlayerTeamsResponse(nullptr, ::std::move(from)) {}
+  inline ReadPlayerTeamsResponse& operator=(const ReadPlayerTeamsResponse& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline ReadPlayerTeamsResponse& operator=(ReadPlayerTeamsResponse&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const ReadPlayerTeamsResponse& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<ReadPlayerTeamsResponse>(&ReadPlayerTeamsResponse_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 26;
+  friend void swap(ReadPlayerTeamsResponse& a, ReadPlayerTeamsResponse& b) { a.Swap(&b); }
+  inline void Swap(ReadPlayerTeamsResponse* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(ReadPlayerTeamsResponse* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] ReadPlayerTeamsResponse* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<ReadPlayerTeamsResponse>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const ReadPlayerTeamsResponse& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const ReadPlayerTeamsResponse& from) { ReadPlayerTeamsResponse::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(ReadPlayerTeamsResponse* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "match.ReadPlayerTeamsResponse"; }
+
+  explicit ReadPlayerTeamsResponse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  ReadPlayerTeamsResponse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const ReadPlayerTeamsResponse& from);
+  ReadPlayerTeamsResponse(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, ReadPlayerTeamsResponse&& from) noexcept
+      : ReadPlayerTeamsResponse(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kRejectFieldNumber = 1,
+    kTeamsFieldNumber = 2,
+  };
+  // .match.ActivityBattleReject reject = 1;
+  void clear_reject() ;
+  [[nodiscard]] ::match::ActivityBattleReject reject() const;
+  void set_reject(::match::ActivityBattleReject value);
+
+  private:
+  ::match::ActivityBattleReject _internal_reject() const;
+  void _internal_set_reject(::match::ActivityBattleReject value);
+
+  public:
+  // map<uint64, .match.PlayerTeam> teams = 2;
+  [[nodiscard]] int teams_size()
+      const;
+  private:
+  int _internal_teams_size() const;
+
+  public:
+  void clear_teams() ;
+  [[nodiscard]] const ::google::protobuf::Map<::uint64_t, ::match::PlayerTeam>& teams() const;
+  [[nodiscard]] ::google::protobuf::Map<::uint64_t, ::match::PlayerTeam>* PROTOBUF_NONNULL mutable_teams();
+
+  private:
+  const ::google::protobuf::Map<::uint64_t, ::match::PlayerTeam>& _internal_teams() const;
+  ::google::protobuf::Map<::uint64_t, ::match::PlayerTeam>* PROTOBUF_NONNULL _internal_mutable_teams();
+
+  public:
+  // @@protoc_insertion_point(class_scope:match.ReadPlayerTeamsResponse)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<0, 2,
+                          2, 0,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const ReadPlayerTeamsResponse& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    int reject_;
+    ::google::protobuf::internal::MapField<ReadPlayerTeamsResponse_TeamsEntry_DoNotUse, ::uint64_t, ::match::PlayerTeam> teams_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fmatch_2fmatch_5finternal_2eproto;
+};
+// -------------------------------------------------------------------
+
 class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ListStrandedFormationsResponse final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:match.ListStrandedFormationsResponse) */ {
  public:
@@ -7755,7 +8513,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED StartGuildWarBattleRequest final : 
   [[nodiscard]] static const StartGuildWarBattleRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<StartGuildWarBattleRequest>(&StartGuildWarBattleRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 23;
+  static constexpr int kIndexInFileMessages = 27;
   friend void swap(StartGuildWarBattleRequest& a, StartGuildWarBattleRequest& b) { a.Swap(&b); }
   inline void Swap(StartGuildWarBattleRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -8085,7 +8843,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PendingBattleScript final : public 
   [[nodiscard]] static const PendingBattleScript& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<PendingBattleScript>(&PendingBattleScript_globals_);
   }
-  static constexpr int kIndexInFileMessages = 26;
+  static constexpr int kIndexInFileMessages = 30;
   friend void swap(PendingBattleScript& a, PendingBattleScript& b) { a.Swap(&b); }
   inline void Swap(PendingBattleScript* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -8352,7 +9110,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ListPendingBattleScriptsResponse fi
   [[nodiscard]] static const ListPendingBattleScriptsResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<ListPendingBattleScriptsResponse>(&ListPendingBattleScriptsResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 27;
+  static constexpr int kIndexInFileMessages = 31;
   friend void swap(ListPendingBattleScriptsResponse& a, ListPendingBattleScriptsResponse& b) { a.Swap(&b); }
   inline void Swap(ListPendingBattleScriptsResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -13796,6 +14554,294 @@ inline void ResolveStrandedFormationResponse::set_allocated_audit_line(::std::st
     _impl_.audit_line_.Set("", GetArena());
   }
   // @@protoc_insertion_point(field_set_allocated:match.ResolveStrandedFormationResponse.audit_line)
+}
+
+// -------------------------------------------------------------------
+
+// ReadPlayerTeamsRequest
+
+// repeated uint64 player_ids = 1;
+inline int ReadPlayerTeamsRequest::_internal_player_ids_size() const {
+  return _internal_player_ids().size();
+}
+inline int ReadPlayerTeamsRequest::player_ids_size() const {
+  return _internal_player_ids_size();
+}
+inline void ReadPlayerTeamsRequest::clear_player_ids() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.player_ids_.Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline ::uint64_t ReadPlayerTeamsRequest::player_ids(int index) const {
+  // @@protoc_insertion_point(field_get:match.ReadPlayerTeamsRequest.player_ids)
+  return _internal_player_ids().Get(index);
+}
+inline void ReadPlayerTeamsRequest::set_player_ids(int index, ::uint64_t value) {
+  _internal_mutable_player_ids()->Set(index, value);
+  // @@protoc_insertion_point(field_set:match.ReadPlayerTeamsRequest.player_ids)
+}
+inline void ReadPlayerTeamsRequest::add_player_ids(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _internal_mutable_player_ids()
+      ->InternalAddWithArena<const ::google::protobuf::MessageLite*>(
+          internal_visibility(), this, value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  // @@protoc_insertion_point(field_add:match.ReadPlayerTeamsRequest.player_ids)
+}
+inline const ::google::protobuf::RepeatedField<::uint64_t>& ReadPlayerTeamsRequest::player_ids() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:match.ReadPlayerTeamsRequest.player_ids)
+  return _internal_player_ids();
+}
+inline ::google::protobuf::RepeatedField<::uint64_t>* PROTOBUF_NONNULL ReadPlayerTeamsRequest::mutable_player_ids()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  // @@protoc_insertion_point(field_mutable_list:match.ReadPlayerTeamsRequest.player_ids)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_player_ids();
+}
+inline const ::google::protobuf::RepeatedField<::uint64_t>&
+ReadPlayerTeamsRequest::_internal_player_ids() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.player_ids_;
+}
+inline ::google::protobuf::RepeatedField<::uint64_t>* PROTOBUF_NONNULL
+ReadPlayerTeamsRequest::_internal_mutable_player_ids() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.player_ids_;
+}
+
+// .common.base.ServiceCallAuth auth = 2;
+inline bool ReadPlayerTeamsRequest::has_auth() const {
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000002U);
+  PROTOBUF_ASSUME(!value || _impl_.auth_ != nullptr);
+  return value;
+}
+inline const ::common::base::ServiceCallAuth& ReadPlayerTeamsRequest::_internal_auth() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::common::base::ServiceCallAuth* p = _impl_.auth_;
+  return p != nullptr ? *p : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::common::base::ServiceCallAuth>(&::common::base::ServiceCallAuth_globals_);
+}
+inline const ::common::base::ServiceCallAuth& ReadPlayerTeamsRequest::auth() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:match.ReadPlayerTeamsRequest.auth)
+  return _internal_auth();
+}
+inline void ReadPlayerTeamsRequest::unsafe_arena_set_allocated_auth(
+    ::common::base::ServiceCallAuth* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.auth_);
+  }
+  _impl_.auth_ = reinterpret_cast<::common::base::ServiceCallAuth*>(value);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:match.ReadPlayerTeamsRequest.auth)
+}
+inline ::common::base::ServiceCallAuth* PROTOBUF_NULLABLE ReadPlayerTeamsRequest::release_auth() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ::common::base::ServiceCallAuth* released = _impl_.auth_;
+  _impl_.auth_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::common::base::ServiceCallAuth* PROTOBUF_NULLABLE ReadPlayerTeamsRequest::unsafe_arena_release_auth() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:match.ReadPlayerTeamsRequest.auth)
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ::common::base::ServiceCallAuth* temp = _impl_.auth_;
+  _impl_.auth_ = nullptr;
+  return temp;
+}
+inline ::common::base::ServiceCallAuth* PROTOBUF_NONNULL ReadPlayerTeamsRequest::_internal_mutable_auth() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.auth_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::common::base::ServiceCallAuth>(GetArena());
+    _impl_.auth_ = reinterpret_cast<::common::base::ServiceCallAuth*>(p);
+  }
+  return _impl_.auth_;
+}
+inline ::common::base::ServiceCallAuth* PROTOBUF_NONNULL ReadPlayerTeamsRequest::mutable_auth()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ::common::base::ServiceCallAuth* _msg = _internal_mutable_auth();
+  // @@protoc_insertion_point(field_mutable:match.ReadPlayerTeamsRequest.auth)
+  return _msg;
+}
+inline void ReadPlayerTeamsRequest::set_allocated_auth(::common::base::ServiceCallAuth* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.auth_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = reinterpret_cast<::google::protobuf::Message*>(value)->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  }
+
+  _impl_.auth_ = reinterpret_cast<::common::base::ServiceCallAuth*>(value);
+  // @@protoc_insertion_point(field_set_allocated:match.ReadPlayerTeamsRequest.auth)
+}
+
+// -------------------------------------------------------------------
+
+// PlayerTeam
+
+// uint64 leader_id = 1;
+inline void PlayerTeam::clear_leader_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.leader_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline ::uint64_t PlayerTeam::leader_id() const {
+  // @@protoc_insertion_point(field_get:match.PlayerTeam.leader_id)
+  return _internal_leader_id();
+}
+inline void PlayerTeam::set_leader_id(::uint64_t value) {
+  _internal_set_leader_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_set:match.PlayerTeam.leader_id)
+}
+inline ::uint64_t PlayerTeam::_internal_leader_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.leader_id_;
+}
+inline void PlayerTeam::_internal_set_leader_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.leader_id_ = value;
+}
+
+// repeated uint64 member_ids = 2;
+inline int PlayerTeam::_internal_member_ids_size() const {
+  return _internal_member_ids().size();
+}
+inline int PlayerTeam::member_ids_size() const {
+  return _internal_member_ids_size();
+}
+inline void PlayerTeam::clear_member_ids() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.member_ids_.Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline ::uint64_t PlayerTeam::member_ids(int index) const {
+  // @@protoc_insertion_point(field_get:match.PlayerTeam.member_ids)
+  return _internal_member_ids().Get(index);
+}
+inline void PlayerTeam::set_member_ids(int index, ::uint64_t value) {
+  _internal_mutable_member_ids()->Set(index, value);
+  // @@protoc_insertion_point(field_set:match.PlayerTeam.member_ids)
+}
+inline void PlayerTeam::add_member_ids(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _internal_mutable_member_ids()
+      ->InternalAddWithArena<const ::google::protobuf::MessageLite*>(
+          internal_visibility(), this, value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  // @@protoc_insertion_point(field_add:match.PlayerTeam.member_ids)
+}
+inline const ::google::protobuf::RepeatedField<::uint64_t>& PlayerTeam::member_ids() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:match.PlayerTeam.member_ids)
+  return _internal_member_ids();
+}
+inline ::google::protobuf::RepeatedField<::uint64_t>* PROTOBUF_NONNULL PlayerTeam::mutable_member_ids()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  // @@protoc_insertion_point(field_mutable_list:match.PlayerTeam.member_ids)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_member_ids();
+}
+inline const ::google::protobuf::RepeatedField<::uint64_t>&
+PlayerTeam::_internal_member_ids() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.member_ids_;
+}
+inline ::google::protobuf::RepeatedField<::uint64_t>* PROTOBUF_NONNULL
+PlayerTeam::_internal_mutable_member_ids() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.member_ids_;
+}
+
+// -------------------------------------------------------------------
+
+// -------------------------------------------------------------------
+
+// ReadPlayerTeamsResponse
+
+// .match.ActivityBattleReject reject = 1;
+inline void ReadPlayerTeamsResponse::clear_reject() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.reject_ = 0;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline ::match::ActivityBattleReject ReadPlayerTeamsResponse::reject() const {
+  // @@protoc_insertion_point(field_get:match.ReadPlayerTeamsResponse.reject)
+  return _internal_reject();
+}
+inline void ReadPlayerTeamsResponse::set_reject(::match::ActivityBattleReject value) {
+  _internal_set_reject(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  // @@protoc_insertion_point(field_set:match.ReadPlayerTeamsResponse.reject)
+}
+inline ::match::ActivityBattleReject ReadPlayerTeamsResponse::_internal_reject() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::match::ActivityBattleReject>(_impl_.reject_);
+}
+inline void ReadPlayerTeamsResponse::_internal_set_reject(::match::ActivityBattleReject value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.reject_ = value;
+}
+
+// map<uint64, .match.PlayerTeam> teams = 2;
+inline int ReadPlayerTeamsResponse::_internal_teams_size() const {
+  return _internal_teams().size();
+}
+inline int ReadPlayerTeamsResponse::teams_size() const {
+  return _internal_teams_size();
+}
+inline void ReadPlayerTeamsResponse::clear_teams() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.teams_.Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline const ::google::protobuf::Map<::uint64_t, ::match::PlayerTeam>& ReadPlayerTeamsResponse::_internal_teams() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.teams_.GetMap();
+}
+inline const ::google::protobuf::Map<::uint64_t, ::match::PlayerTeam>& ReadPlayerTeamsResponse::teams() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_map:match.ReadPlayerTeamsResponse.teams)
+  return _internal_teams();
+}
+inline ::google::protobuf::Map<::uint64_t, ::match::PlayerTeam>* PROTOBUF_NONNULL ReadPlayerTeamsResponse::_internal_mutable_teams() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.teams_.MutableMap();
+}
+inline ::google::protobuf::Map<::uint64_t, ::match::PlayerTeam>* PROTOBUF_NONNULL ReadPlayerTeamsResponse::mutable_teams()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_mutable_map:match.ReadPlayerTeamsResponse.teams)
+  return _internal_mutable_teams();
 }
 
 // -------------------------------------------------------------------

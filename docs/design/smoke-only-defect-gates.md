@@ -96,6 +96,7 @@
 |---|---|---|---|
 | 0 | 每次改动，秒级，不起服 | Python 守卫、源码扫描类的 Go 测试 | Claude Code 跑 Python 守卫；其余随 CI |
 | 1 | 提交前，分钟级，不起服 | 改过的 Go 模块：`gofmt -l .`、`go vet ./...`、`go test ./... -count=1`；C++ 串行构建加 `run_cpp_tests.ps1`；构建后跑 `test_cpp_obj_freshness.py` | Gemini |
+| 1 | 提交前，起一次性容器（2026-12-24 加） | 改过存储、Redis、etcd、Kafka 读写的 Go 模块：`python tools/scripts/go_real_db_tests.py <模块>`（第 7 节 D） | Gemini；推送后 CI 全跑一遍 |
 | 1 | 推送后 | 看这次提交的 CI 结果，红了先修 | 推送的那一方 |
 | 2 | 大改动之后、起服验收 | 一键起服，全部机器人冒烟，日志零错误判定（第 7 节 B） | Gemini |
 | 3 | 动了有中间状态的流程之后 | 故障注入矩阵（第 7 节 C） | Gemini |
@@ -112,7 +113,7 @@
 | B2：chat 的保留期属性与白名单不一致 | `go/shared/authoritysql/statement_test.go` 的 `TestSchemaAcceptsChatRetentionAttributes`，读 chat 的源码拼出真实属性，过一遍白名单 | 未运行 |
 | B3：只读事务撞围栏 | `go/shared/authoritysql/readonly_tx_guard_test.go` 的 `TestNoReadOnlyTransactionInServiceSources`，扫 `go/` 下所有非测试源码 | Go 测试未运行；同一条正则已用 Python 预演，现状 0 处命中 |
 | 同上，运行时兜底（12-11） | 围栏驱动在写者池上直接拒绝只读事务（`driver.go` 的 `ErrReadOnlyTxOnWriterPool`），在 `BEGIN` 之前返回；`go/shared/authoritysql/readonly_tx_refusal_test.go` 两条不连库的用例 | 未运行 |
-| 同上，这条读本身（12-11） | `go/match/internal/authority/ranked_test.go` 的 `TestRankedTiDBLoadProfileOnFencedWriterPool`：在带写者围栏的真库池上调 `LoadRankedProfile`，不带、带往季历史各一次。这个函数此前没有任何测试 | 未运行。没设 `MATCH_IT_TIDB` 时跳过，CI 不提供这个变量，由 Gemini 在本机跑（事故报告 §8.10 第 11 条） |
+| 同上，这条读本身（12-11） | `go/match/internal/authority/ranked_test.go` 的 `TestRankedTiDBLoadProfileOnFencedWriterPool`：在带写者围栏的真库池上调 `LoadRankedProfile`，不带、带往季历史各一次。这个函数此前没有任何测试 | 未运行。没设 `MATCH_IT_TIDB` 时跳过；2026-12-24 起由 CI「Go 真库用例」和本机同一条命令跑（第 7 节 D） |
 | A2：故障路径少接线 | `go/match/internal/logic/instance_loss_suspect_wiring_test.go` 与 `go/match/deadline_evidence_wiring_test.go`，按源码结构核对两处记可疑和启动顺序 | 未运行 |
 | §6.2：清理窗口 | `go/login`、`go/player_locator` 共七条用例（[位置释放绑定](location-release-binding.md) §19.6） | 未运行 |
 | 短重连在租约末尾的窗口（12-11） | `go/player_locator`、`go/login` 共十一条用例（同上 §19.6） | 未运行 |
@@ -672,6 +673,67 @@ docker --context desktop-linux volume rm deploy_redis-data deploy_mysql-data
   7. 由负责人决定提交与推送；推送后看 CI。
 - Java 版不涉及：导表器只在本仓，Java 版吃的是它的产物，产物内容没有变。
 
+#### CI 从来不跑的测试（2026-12-24）
+
+**问题**：日志文案改完英文后，回头核对「改过的测试 CI 到底跑没跑」，查出五类测试从来没有任何 workflow 真正跑过，而且没人知道：
+
+| 哪一类 | 漏了多少 | 为什么漏 |
+|---|---|---|
+| Python 测试 | 63 个文件里的 23 个，最早的写于三月 | workflow 按文件名点名。新文件名对不上，就没人跑，也不报错 |
+| `tools/`、`deploy/` 下的 Go 模块 | 7 个（生成器 protogen 只有两个包在跑） | 模块清单是自动发现的，但只扫 `go/` 和 `robot/` |
+| 带构建标签的 Go 测试 | 373 条，45 个文件 | 要连真库，CI 不跑；可是连编译也没人看着 |
+| 不带标签、没配连接串就跳过的 Go 测试 | 约 980 条，183 个文件 | CI 一个连接串都没配，它们全部跳过 |
+| Java 模块 | 5 个，共 52 个测试文件 | CI 只点名了 `gateway_node` 和 `config_node` |
+
+**绿了不等于跑过**。跳过的用例也算通过，`go test` 不带 `-v` 时连跳过了几条都不显示，从作业结果看不出来。`go/match` 的 1056 条用例里有 310 条是这样绿的。
+
+**已经造成的后果**：两个运维工具整个模块编不过。
+
+- `tools/data_consistency_check`（数据一致性检查）：11-13 的 `6914a1af8` 把 go-redis 升到 v9.17.3，`go.sum` 没跟着换。
+- `tools/merge_zone`（合服）：11-27 的 `bcea63be6` 加了 etcd 客户端，`go.mod` 缺 10 行间接依赖。文档里写了「要先 `go mod tidy`」，但没有人做，也没有检查催着做。
+- 这两个工具平时用不到。等合服停服了才发现编不过，就得在停机窗口里修依赖。
+
+**做法**：
+
+| 改了什么 | 文件 |
+|---|---|
+| 补齐两个模块的依赖清单 | `tools/data_consistency_check/go.sum`、`tools/merge_zone/go.mod` |
+| 模块发现扩到 `tools/` 和 `deploy/`，以后在那里新建 `go.mod` 自动进门禁 | `.github/workflows/go-modules-ci.yml` |
+| 每个模块多一步「带构建标签的测试编得过」：只编译，不运行，不连库。标签从文件里收，加新标签不用改 workflow | 同上 |
+| 新 workflow「脚本单测（Python）」收了 18 个文件。`tools/scripts/tests` 下的 `*_test.py` 按通配收，新文件自动进来 | `.github/workflows/python-script-tests.yml` |
+| 另外两个接进现成的作业：战斗房间读表守卫、真实配置表冒烟 | `.github/workflows/cpp-build-ci.yml`、`.github/workflows/exporter-tests.yml` |
+| 守卫：每个 Python 测试文件都要有 workflow 跑到；确实跑不了的要登记，写明谁在什么时候跑 | `tools/scripts/tests/test_python_tests_run_in_ci.py` |
+
+**几个决定**：
+
+- **守卫看的是 workflow 真正执行的命令**，不是文件名出现没出现。只在注释或 `paths` 里提到，不算跑过。
+- **新 workflow 用 Windows 机**。被测脚本是给本机 Docker Desktop 用的，文件锁、结束进程都走 Windows 分支，放到 Linux 上测的就是另一条分支。
+- **新 workflow 不设路径过滤**。被测脚本读的东西分散在 `tools/`、`deploy/`、`java/`、`proto/`，列路径等于又一次点名，漏一个就不跑。
+- **protogen 整个模块先放观察窗口**（照跑，不判红）：它的 44 个测试文件没在 Linux 上实测过。窗口里绿了，就删掉 `EXCLUDED` 里那一条。台账与生成物漂移那两个包照旧判红。
+
+**没有编译、没有跑测试，凭什么接进去**（AGENTS §10.1 不让 Claude 跑）：
+
+1. 用只读脚本逐个核对引用：包、函数、结构体字段还在不在，参数个数对不对，依赖清单里有没有对应的校验和。
+2. 同一个脚本先跑 CI 天天编过的代码，当对照组。对照组里报出来的都是脚本的误报，修到每一条都能解释，才信它对目标代码的结论。
+3. 查「本机有、干净检出没有」的输入：子模块、被忽略的文件、`build/` 里的状态、写死的盘符、环境变量。查出一处：Java 镜像构建的用例要读 protobuf 子模块里的 `descriptor.proto`，新 workflow 因此单独拉这个子模块。
+
+类型不匹配这类错，静态核对看不出来。**推送后的第一次 CI 才是真正的验证。**
+
+**谁看、红了怎么办**：推送的人看这次提交的结果；之后由每个会话按 AGENTS 启动门禁第 6 步看。
+
+| 红在哪 | 多半是什么 | 怎么修 |
+|---|---|---|
+| 「Go 全模块门禁」里 `tools/…` 的 `go build` | 依赖清单又落后了 | 在那个模块下跑 `go mod tidy`，结果入库 |
+| 「带构建标签的测试编得过」 | 源码改了签名，测试没跟上 | 改测试 |
+| 「脚本单测（Python）」的用例 | 改了脚本没改用例，或反过来 | 看失败用例，把脚本或用例修到绿，不要把用例挪出去 |
+| 守卫报某个文件没人跑 | 新写的测试没接进 CI | 在对应的 workflow 加一步；要先编译或要真环境的才登记 |
+
+**还在外面的**：
+
+- **Java 的 5 个模块**（`authority_jdbc`、`mall_game`、`gm_admin`、`server_startup`、`springboot_satoken_auth_starter`）：负责人定了 Java 先留 TODO。接的时候要先处理两处：`authority_jdbc` 的 `AuthorityHikariTiDbTest` 没配 `MMORPG_AUTHORITY_IT_JDBC_URL` 就直接报错，要改成跳过；`gm_admin` 有自己的 pom，要先跑 `java/gm_admin/prepare.py`。
+- **要连真库的 Go 测试**：这一轮只保证带标签的编得过。让它们真正跑起来是单独一件事，同日已落地，见 D。
+- **导航图的 3 个测试**：要先编出 `navmesh_baker.exe`，由 Gemini 在本机跑，已登记在守卫里。
+
 ### B. 一键冒烟门禁
 
 一个脚本：起服（`start_game.ps1` 已有）、对每个走迁移通道的服务确认建表成功、依次跑全部机器人冒烟场景、扫各进程日志，输出退出码。判红条件至少包括：任何服务被跳过或退出；C++ 节点日志出现 `Check failed` 或崩溃；Go 服务日志出现 `panic`、MySQL 错误 1792 / 1364 / 1213；任一冒烟场景失败。补齐现有场景没覆盖的接口（论剑资料、锦标赛、残局、真实 PvE 打完结算）。
@@ -752,7 +814,7 @@ pwsh -NoProfile -File tools/scripts/smoke_gate.ps1
 | `otlp-export-timeout` | `go-error-level` | `[otel] error: traces export:` 开头 | 同一个原因，只是导出的期限先到了 |
 | `legacy-gate-login` | `go-error-level` | `[DEPRECATION] ClientPlayerLogin.Login called via legacy cpp gate credential path` | 机器人走的是留给老客户端的登录入口，登录服故意提醒一句 |
 | `content-guard-not-started` | `go-error-level` | 内容审查一个实例都没登记，或 `ContentGuard.Optional: true` 的提示 | 本机默认不起内容审查，配置允许。起着却报错、超时，照样判红 |
-| `rpc-target-not-registered-yet` | `go-error-level` | go-zero 的 `bad resolver state` | 对端还没到 etcd 登记，登记后自动接上；一直不登记，调用它的那一行自己会报错 |
+| `rpc-target-not-registered-yet` | `go-error-level` | go-zero 的 `bad resolver state`（2026-12-24 起是 `[grpcclient] … is unresolved, existing connections stay in use: no instance is registered in etcd`：服务发现换成了 `shared/grpcclient`；读不到 etcd、watch 断了是另外两种原因，照样判红） | 对端还没到 etcd 登记，登记后自动接上；一直不登记，调用它的那一行自己会报错 |
 | `scene-node-not-registered-yet` | `go-error-level` | 建场景、离场放人时 `scene node <号> not found in etcd` | 重启后 Redis 里还是上次的分线和位置，场景节点还没登记；两处都会重试 |
 | `local-development-secrets` | `go-error-level` | 占位密钥、`robot_` / `dev_` 账号的密码登录两种 `SECURITY WARNING` | 本机配置就是这样，提醒是给正式环境看的 |
 | `previous-session-releasing` | `go-error-level` | 上一次会话还在收尾；离场在等场景放人，且已等的时长是个位数的秒 | 场景正在存盘，调用方会重试。等到 `waited=16s` 以上就不放行 |
@@ -1575,8 +1637,9 @@ Push-Location robot; go mod vendor; go build ./...; if ($LASTEXITCODE -eq 0) { g
 
 - **玩家护栏行最先**（12-22 补，D32）：玩家的每笔写入第一步锁本人那一行；邀请连对方一起锁，按玩家 ID 升序；成局侧锁全部参战者。
 - 其后成局侧（意图与成局 → 票）；再往后 赛季 → 闸（配对闸或观赛闸，同一事务只锁一种）→ 战队（squad_id 升序）→ 对局（match_id 升序）→ 小局 → 预测行或助威行 → 竞猜者行 → 计数分片（同一事务两片时先 A 后 B）。
-- 注销收尾（`purgeTournamentTx`，12-22 补，D36、D37）也照这个次序：赛季 → 战队 → 其余。只有对局行上的 MVP 名字放在成员行之后清：战果先锁成员行读名字、再写对局行，两边都从成员行开始，谁先谁后都不会留下他的名字。
+- 注销收尾（`tournament_purge.go`，12-22 补，D36、D37；12-25 起分两步提交，次序不变）也照这个次序：赛季 → 战队 → 其余。只有对局行上的 MVP 名字放在成员行之后清：战果先锁成员行读名字、再写对局行，两边都从成员行开始，谁先谁后都不会留下他的名字。
 - 助威、预测、挂单、备战都不锁赛季行（只读）。单场预测结算：预测行 → 竞猜者行，与预测路径同向。
+- 结算发奖（12-25 补）：赛季 → 助威行或竞猜者行 → 奖励行。注销收尾也是先删前两种、再删奖励，同向。
 - 切淘汰赛与结算开工：赛季 → 全部闸 → 战队或对局，与只锁一条闸的事务同向，不会互等成环。
 - **一条语句锁一批战队的，要和逐支锁两支的先排开**（12-22 补）：切淘汰赛、到期裁决和两个分批扫尾，都用一条语句锁一批战队。TiDB 按 Region 并行拿锁，先拿哪一支不由我们定，加 `ORDER BY` 也没用。这时别的事务逐支锁其中两支，就可能各拿一支、互相等。所以要锁两支战队的事务都先和它们排开：
   - 淘汰赛结果、局间开局：先锁赛季行。
@@ -1719,7 +1782,9 @@ Push-Location robot; go mod vendor; go build ./...; if ($LASTEXITCODE -eq 0) { g
   3. 需要时锁一条闸，再重读赛季阶段；
   4. 锁战队、对局、本人的明细行，改数据；
   5. 热点的分片计数放在最后。
-- **注销收尾**（`purgeTournamentTx`）：注销先在护栏行立墓碑，所以上面第 2 步之后不会再有他的写入。收尾逐季做：锁赛季行 → 锁他的战队，退队或交出队长 → 清成员行上的名字 → 清冠军名册与总决赛 MVP → 删助威、竞猜 → 最后清对局行上的 MVP 名字，再删奖励与收到的邀请。
+- **注销收尾**（`tournament_purge.go`；12-25 改成两步，原因见 [account-deletion.md](account-deletion.md) §6.1 末尾）：注销先在护栏行立墓碑，所以上面第 2 步之后不会再有他的写入。
+  1. 他在队里的赛季逐季做，一批最多 33 季：锁赛季行 → 锁他的战队，退队或交出队长 → 清成员行上的名字 → 清冠军名册与总决赛 MVP。
+  2. 剩下的一条语句管全部赛季：再清一遍总决赛 MVP → 删助威、竞猜 → 清对局行上的 MVP 名字 → 删奖励与收到的邀请。
 - **驱动的一拍**（每 5 秒一次，全程共用 10 秒超时）：推进赛季，合计至多 4 秒，每种活至少做一批 → 释放超时没开出局的就绪 → 开到点的 BO3 下一局 → 撤离线的等待单 → 整池配海选 → 整池配热身。
 - **观战喝彩**：占本人的冷却键 → 进本副本这一场正在攒的一批 → 100 毫秒后查名字、一段 Lua 写完、读回近况 → 这一批的人一起得到应答。轮询只读本副本的 1 秒缓存。细节见 [localization-ui-text-system.md](localization-ui-text-system.md) §8.5。
 
@@ -1732,7 +1797,7 @@ Push-Location robot; go mod vendor; go build ./...; if ($LASTEXITCODE -eq 0) { g
 | D32 | 玩家的写入只在入口核过归属，事务里不锁护栏行 | 入口核过之后注销收尾提交，这笔写入再提交：名册、助威、预测里又多出一个已注销的人 | 13 个入口的事务第一步都锁本人的护栏行，墓碑在就拒。`TestTournamentPlayerWritesLockTheFenceFirst` 扫源码守着：以后新加的写入口忘了锁，单测就红 |
 | D33 | 邀请不核对方 | 不存在或已注销的玩家也能被邀请，写进一行没人会处理的邀请 | `InviteTournamentMember` 用 `captureChallengeOriginals` 按玩家 ID 升序锁两人的护栏行；对方不在就回 `kTeamPlayerNotFound`（客户端显示「未找到匹配的道友」；复用组队的提示码，没有新增） |
 | D34 | 一个人待应答的邀请没有上限，总览只列最新 20 张 | 谁都能往他名下堆邀请，把真正想应的那张挤出列表，他再也看不见 | 上限 20（`tournamentPendingInviteCap`，与列表同一个常量），满了回「对方待处理的邀请过多」（`kTeamInviteLimit`）。在对方的护栏锁之下数，几个队长同时邀也数得准；过期的不算，同一队重邀不占新名额 |
-| D35 | 注销收尾只清名字，不处理他的位置 | 草稿队里留下一个不在了的人白占名额，他要是队长，这队再没人能邀人、报名；已报名的队走了队长，没人能按开始、换阵、禁灵脉，整季一路判负 | `leaveTournamentSquadOnPurgeTx`：草稿队按退队处理（腾名额、交队长，走的是最后一人就解散并放出队名）；已报名的队把队长交给名单里排最前、名字还在的队友，人数不变。与退队、踢人共用 `removeTournamentDraftMemberTx` |
+| D35 | 注销收尾只清名字，不处理他的位置 | 草稿队里留下一个不在了的人白占名额，他要是队长，这队再没人能邀人、报名；已报名的队走了队长，没人能按开始、换阵、禁灵脉，整季一路判负 | `leaveTournamentSquadOnPurgeTx`：草稿队按退队处理（腾名额、交队长，走的是最后一人就解散并放出队名）；已报名的队把队长交给名单里排最前、还没注销的队友，人数不变（12-25 改：原来看名字空不空，没查到名字的队友会被当成已注销）。与退队、踢人共用 `removeTournamentDraftMemberTx` |
 | D36 | 两处锁序和别处相反：切淘汰赛的扫尾先锁对局再锁战队；注销收尾先改竞猜、对局再锁赛季 | 和按「赛季 → 战队 → 对局」走的事务互等，TiDB 回滚一方：战果晚落、注销重来 | 全部改成同一个次序（「锦标赛按 DAU 1 亿复审」第 7 条，已更正）。推进对阵树时锁完对局又锁一遍赛季的那句也删了：调用方早已锁着，留着只会让人以为可以反着锁 |
 | D37 | 战果写 MVP 名字与注销清名字抢跑：MVP 在热身期间换了队时，两边锁不到同一支队 | 战果读到旧名字，注销清完以后它又把旧名字写回对局行，已注销的人名字永远留着 | 战果读 MVP 名字时锁他的成员行；注销先清成员行、最后清对局行。战果要么先写完、随后被清掉，要么读到空名字、写成「#编号」 |
 | D38 | 配对每次只看号最小的 100 张等待单，而对局号是打散的永久 ID，与挂单先后无关 | 池子超过 100 张以后，号大的单一直没人看；「先挂的先配」也并不成立；互相点名约热身的两队可能谁也不在对方那 100 张里 | 给一支队配：从它自己的号往后读，到头绕回来。驱动整池配：从随机的号读起。点名约它的、它点名的，另外按队号补读（`waitingTournamentEntries`）。两张单留哪一张，按挂单时刻 `scheduled_start_ms` 定，同时刻才比对局号 |
@@ -1808,9 +1873,10 @@ Push-Location robot; go mod vendor; go build ./...; if ($LASTEXITCODE -eq 0) { g
   - miniredis：`tournament` 包 `TestSpectateCheerIsSharedAcrossReplicas`、`TestSpectateCheerBatchesConcurrentSends`、`TestSpectateCheerReportsRedisFailure`；`logic` 包 `TestTournamentSpectateCheerRejectsParticipants`、`TestTournamentSpectateCheerPollsShareOneRedisRead`、`TestSpectateChatPollsShareOneRedisRead`（D41、D42）。
 - 真库（要 `MATCH_IT_TIDB`）：
   - `TestTournamentTiDBInviteChecksTheInviteeAndTheCap`（D32–D34）：对方不存在、已注销都被拒且不留行；第 21 张被拒；过期的不算；同一队重邀放行；已注销的队长写不进去。
-  - `TestTournamentTiDBPurgeHandsTheSquadOver`（D35）：草稿队腾出名额、交出队长，最后一人注销就解散并放出队名；已报名的队把队长交给还有名字的队友，人数不变。
+  - `TestTournamentTiDBPurgeHandsTheSquadOver`（D35）：草稿队腾出名额、交出队长，最后一人注销就解散并放出队名；已报名的队把队长交给还没注销的队友，人数不变。
   - `TestTournamentTiDBPurgeTakesTheSeasonBeforeMatches`（D36）：和一个先锁赛季的事务同时跑，不死锁。
   - `TestTournamentTiDBResultWaitsForTheMvpsPurge`（D37）：MVP 已换到第三支队，注销先提交，战果里记的是「#编号」。
+  - 12-25 补：`TestTournamentTiDBSettlementSkipsRemovedMembers`、`TestTournamentTiDBSettlementWaitsForSpectatorPurges`，结算不给已注销的人发奖。
   - `TestTournamentWaitingEntriesReachALargePool`（D38）：150 张单散在 63 位号段上，从任何一支队看都能绕回来；双向、单向点名都找得到；驱动随机读 40 次以内每张单都被看到过。
   - `TestTournamentAdvanceLoneSquadGetsNoPlacement` 加了断言：不办淘汰赛时助威关着，投了被拒（D44）。
   - 别的窗口 12-22 加的 `TestTournamentTiDBGatesReallyExclude`、`TestTournamentTiDBAcceptingTwoInvitesAtOnceJoinsOneSquad` 也在这里一起跑。
@@ -1883,7 +1949,7 @@ Push-Location robot; go mod vendor; go build ./...; if ($LASTEXITCODE -eq 0) { g
 
 - 没有编译、没有跑测试、没有压测；第 5 条的数字都是估算。
 - **一批几十毫秒是推的**：多行语句一次改 500 行，没有真库的耗时。慢过 4 秒也不会卡死，只是一拍一批地走。
-- **赛季中途注销的队员，结算时仍会得到一行奖励**，只有他的 player_id，没有名字，也没人能领。发奖按成员名单一批批插入，为了跳过他要给每一批多查一遍护栏；这一行不含个人信息，留着。
+- **赛季中途注销的队员，结算时仍会得到一行奖励**：12-25 已改，不再留。原来嫌每一批要多查一遍护栏，其实 500 人才多一条主键点查；注销清单写明奖励要删，留着就对不上。做法见 [account-deletion.md](account-deletion.md) §6.2「赛季中途注销的人，结算不再给他发奖」。
 - **建房时回填名册名字**（`SyncTournamentMemberProfiles`）理论上可以在注销清完名字以后再写回来：要它从开战一直卡到打完、注销走完。在打的对局有票，票没清完注销过不去，碰不到，不改。
 - **闸的容量**：观赛闸一条每秒 70–100 个事务是按一个事务十几毫秒推的。真到了瓶颈，把 `tournamentGateStripes` 往上翻倍（要整除 16，闸表按它预切）。上线以后改这个数要停服换：新旧副本条数不同，同一个人会锁到两条不同的闸，等于没锁。
 
@@ -1918,7 +1984,7 @@ Push-Location robot; go mod vendor; go build ./...; if ($LASTEXITCODE -eq 0) { g
 |---|---|---|---|
 | 冒烟配置点名的地图都还在世界表里 | 删地图（或改地图号）时没有同步改 `robot/etc/*_smoke*.yaml`，要等到跑门禁才发现 | CI「部署配置契约测试」。触发路径这次加了 `generated/tables/world.json`，所以删地图的那次提交自己就会跑到 | 报错里列出哪份配置的哪个地图号不在表里；改那份 yaml，换成还在的地图 |
 | 聊天冒烟给发言人升的等级不低于开发配置的世界频道发言等级 | 有人调高 `WorldMinLevel`，聊天冒烟又回到「等级不足」 | 同上；`go/*/etc/**` 和 `robot/etc/*_smoke*.yaml` 本来就在触发路径里 | 把 `robot/etc/chat_smoke.yaml` 的 `world_sender_level` 调到不低于新值 |
-| 帮会经济冒烟里写死的期望值和配表一致（捐献档位的价钱、帮贡、资金、每日次数，升级费与人数上限，商店件数与用到的四件商品，以及流程走得通的三个前提：GM 发的银两够、捐满攒的资金够升级、挣的帮贡够兑一份） | 策划重做帮会数值，冒烟里的数没跟着改 | 同上；触发路径这次加了 `generated/tables/guilddonate.json`、`guildlevel.json`、`guildshop.json`、`item.json` 和 `robot/guild_economy_smoke.go`，改表的那次提交自己就会跑到 | 报错里写明是哪个常量对不上哪张表的哪一列；数值是有意改的就改 `robot/guild_economy_smoke.go` 里对应的常量（流程走不通的那三个前提红了，要重排流程，同时改 `05-economy.md` §5.40） |
+| 帮会经济冒烟里写死的期望值和配表一致（捐献档位的价钱、帮贡、资金、每周次数，升级费与人数上限，商店件数与用到的四件商品，以及流程走得通的三个前提：GM 发的银两够、捐满攒的资金够升级、挣的帮贡够兑一份） | 策划重做帮会数值，冒烟里的数没跟着改 | 同上；触发路径这次加了 `generated/tables/guilddonate.json`、`guildlevel.json`、`guildshop.json`、`item.json` 和 `robot/guild_economy_smoke.go`，改表的那次提交自己就会跑到 | 报错里写明是哪个常量对不上哪张表的哪一列；数值是有意改的就改 `robot/guild_economy_smoke.go` 里对应的常量（流程走不通的那三个前提红了，要重排流程，同时改 `05-economy.md` §5.40） |
 
 **「配表改了，冒烟里写死的数字没跟着改」这一类怎么挡。** 这次碰到两处，处理不一样，理由也不一样：
 
@@ -2227,6 +2293,219 @@ pwsh -NoProfile -File tools/scripts/smoke_gate.ps1
 - 要做：参赛等级（连门槛本身都还没有）、赛季视图下发三个开关、重新同步限流表、给聊天接上档案读取器（世界频道门槛和新号私聊限制现在都不生效）。
 - 没有这些问题：写请求慢（它的数据库驱动默认就在本地拼参数）；离场清理（场景服自己按归属代次删位置，不查角色目录，记录还带有效期）；撮合空转（只遍历登记过的非空队列，每条队列各有预算）。
 
+#### 第七轮（2026-12-24，Claude，Opus 5.6）：真跑了一天，十条语句一次都没成功过
+
+**来由。** 12-24 本机全服开了一整天（09:00～20:25），12-22 前后改的帮战、匹配、交易第一次真跑。匹配的错误日志里，两项对账每分钟各失败一次，共 1,100 行。那批代码 12-22 复核过，写的是「没查出问题」（`docs/PROGRESS.md` 12-22 那一条的第四节）。**那句话是错的。** 顺着这一行往下查，一共查出六类问题。
+
+**1. 查出的问题（都已改，没有编译、没有运行）**
+
+| 问题 | 玩家碰到的 | 详见 |
+|---|---|---|
+| 十条语句以左括号开头，业务连接池的校验不认，整句拒掉 | 两个帮之间的帮战打完不结算；战书下不出去；江湖恩怨录打不开；开着资产通道的环境里「我的订单」打不开 | 第 2 条 |
+| 读失败了，代码当成「没有」接着往下走 | 帮战总览空着几块，没有报错；赛季榜可能绑到永久榜上；已经退过的款被判成退款失败 | 第 3 条 |
+| 野外人人都在轮询的接口按人头逐个查库，读的时候还写 | 人一多，先打满的是数据库 | 第 4 条 |
+| 客户端自己抄了一份野外地图清单，灵脉搬图时没跟着改 | 在观海长堤看不到帮战界面，也点不了人 | 第 5 条 |
+| 策划写明的参战规则，配置列、表列、提示码都有，没有代码执行 | 1 级号能被拉进帮战；从面板上能隔空点任何在线的人；灵脉上每开一局都响一次警报 | 第 6 条 |
+| 机器人从来不进帮战 | 上面这些，门禁一条都看不见 | 第 7 条 |
+
+**2. 业务连接池拒掉自家的十条语句**
+
+根因：各服务的业务连接都走 `go/shared/authoritysql`。它在发送之前校验每条语句，第一个词必须是 `SELECT`、`INSERT` 这类数据语句。「两边各查一次再合并」的标准写法是 `(SELECT … LIMIT ?) UNION ALL (SELECT … LIMIT ?)`，第一个字符是左括号，于是当成不认识的语句拒掉，根本没发到数据库。12-22 前后把「在 A 列或在 B 列」拆成两边各查一次（[水平扩展](horizontal-scale-logical-db.md) §8.7），一下子写进来十条：
+
+| 语句 | 用在哪 | 后果 |
+|---|---|---|
+| guild `GetActiveFeudBetween`、`ListRecentBattlesBetweenGuilds` | 两个帮之间的结算 | 一局都结不了：不发奖，旗势不动，约战不计分。帮战和同道历练共用一个消费组，这条消息反复重试到转死信（约 4～7.5 分钟）之前，同一分区里排在后面的都要等 |
+| guild `IssueFeud` 事务里的检查 | 下战书 | 每次都失败 |
+| guild `ListRivals`、`ListRecentBattles`、`GetActiveOrPendingFeud`、`GetLastFinishedFeud` | 帮战总览 | 宿敌、战报、约战一直是空的；错误被丢掉了，日志里也没有（第 3 条） |
+| match `dueFormationIDs` | 过期成局、到点中止两项对账 | 每分钟各一行错误，该收的局没人收 |
+| match `ListActiveJianghuDuelInvitesForPlayer` | 江湖恩怨录 | 整页回「服务繁忙」 |
+| trade `CommerceRepo.List` | 我的订单 | 资产通道开着的环境里打不开 |
+
+为什么没有测试拦住：
+
+- 那时 CI 没有数据库，要连库的用例全部跳过（12-24 起有了，见 D 节）。
+- 帮会数据层的真库用例大多用普通连接，不走业务用的连接池。语句在数据库上没有错，跑了也是绿的。
+- 交易那一条的真库用例走的就是业务连接池，跑了必红，但从来没人跑过。
+- 12-22 复核时只看了写法对不对、索引用不用得上，没有拿它过一遍校验。
+
+改法：
+
+- 校验认括号：语句可以整个包在括号里，括号后面只认 `SELECT`，别的照旧拒绝，放行的语句种类没有变多（`statement.go`）。「跳过注释找第一个词」原来写了两份，合成一份 `leadingKeyword`。
+- 守卫 `TestServicePoolsAcceptEveryFixedStatement`：把 `go/` 下写死的 1,800 多条语句逐条喂给业务用的那个校验函数，有一条被拒就红，报出文件和行号。它是 `go/shared` 的普通单测，不用数据库，CI「Go 全模块门禁」每次推送都跑。
+- 它看不到的：拼进语句的变量按一个标识符算，看不到内容；建表、改表走迁移池，不归它查。
+
+否决的做法：
+
+| 做法 | 原因 |
+|---|---|
+| 把十条语句改写成不带括号的 | 每一半各带排序和 `LIMIT` 时，标准写法就是带括号。绕开要多套一层子查询，下一个人照标准写还会再踩 |
+| 顺手把 `(WITH …)` 也放开 | 没有这样的语句。用不到的口子不开 |
+| 在 Python 守卫里照着再写一份校验规则 | 两份规则迟早不一致。守卫直接调业务用的那个函数 |
+
+**3. 读失败当成了「没有」**
+
+总览那四条语句被拒了，打开面板的人也看不到报错，日志里也没有，因为代码写成 `rivals, _ := …`。这种写法有三个样子：
+
+1. `x, _ := 读()`，错误直接丢掉；
+2. `if x, err := 读(); err == nil { … }`，出错就跳过，没有下文；
+3. 函数没有错误返回值，在里面把错误吞掉。
+
+按这三个样子把 `go/` 找了一遍，改掉的：
+
+| 哪里 | 原来读不到时 | 现在 |
+|---|---|---|
+| 帮战总览、附近的人 | 那一块显示成空的；目标的免战、保护期、追杀令当成没有 | 任何一条库读不到，整个请求报错，不给半真半假的面板 |
+| 帮战开战 | 当成目标没开免战、没有保护、不是宿敌，照样开局 | 不开局 |
+| 帮战结算 | 帮名空着；连胜数读不到就不报捷 | 不结算，消息重投，整局重来 |
+| 总览里顺带把过期、打完的约战收口 | 写库失败丢掉，当成已经收了 | 写不成就报错，下次读再收 |
+| 赛季榜绑定（match `bindRankBoard`） | 赛季行读不到，当成「没有赛季」去开一块永久榜；这一季的来源片绑上去就不再改 | 这一轮不绑，下一轮再来 |
+| 赛季榜建立（match `ensureSeasonRankBoard`） | 先写赛季行，再写来源片，后一步的错误丢掉。赛季行有了榜号就不再进来，没写成的来源片一直没有榜 | 来源片先写，赛季行最后写；哪一步失败都报错重来 |
+| 生死状下战书（match `resolvePureGuild`） | 帮会服问不到，当成「不是同帮小队」，这一场永远算不到两帮头上 | 不发战书，回「服务繁忙」 |
+| 问道赛报名、应邀（match `lookupPlayerZone`） | 位置读不到，按 0 区记进成员行，之后不再改 | 回内部错误，玩家再点一次 |
+| 解散闲置队伍（match `expireSQLTeams`） | 没解散成也不出声 | 错误带出来，每 10 秒至多记一条 |
+| Google 退款（payment `Refund`） | 查不通购买状态也照样发起。已经退过的单再发起会被拒，被拒要转人工，而钱其实已经退了 | 一时查不通就稍后重试；只有 Google 明确不认这个令牌时才照旧发起 |
+
+规则、怎么守住、否决的做法写在[水平扩展](horizontal-scale-logical-db.md) §8.7「失败的读不当成没有」。守卫是 `check_sql_read_bounds_and_row_locks.py` 的规则五；拿它扫改之前的版本，能指出这次改掉的 38 处。
+
+反过来也有一处，正常的拒绝当成了故障：刚被移出帮会的人去领宝箱、领分红，回的是内部错误，客户端会当成断线去重连；切姿态、追踪碰上并发写也一样。现在和经济页走同一张错误映射，前者提示不在帮会，后者提示稍后再试。
+
+**4. 人人都在轮询的两个接口**
+
+站在野外的人每 3 秒问一次附近的人，开着面板的人反复读总览。原来附近 30 人要查约 62 条语句、读 125 次 Redis；总览约 67 条语句，其中 3 条是写，写的正是结算要锁的灵脉行。现在每样东西一批读齐，语句数不随人数涨，读的时候不写。客户端也改了：附近的人没变就不问，隔 15 秒才重问一次。数字、做法、否决的做法见[水平扩展](horizontal-scale-logical-db.md) §8.7「人人轮询的读」。
+
+**5. 客户端**
+
+| 问题 | 原因 | 改法 |
+|---|---|---|
+| 在观海长堤整个帮战界面都不出现 | 12-17 一号灵脉从沧澜港（6）搬到观海长堤（9000），服务端的灵脉表和客户端的战旗都改了，`GuildWarFieldHud.IsWildWarScene` 里另抄的一份没改 | 地图只留 `GuildWarLeylineWorldBanner.LeylineIdForScene` 这一份，「是不是野外战区」就问它 |
+| 附近的人都走了，名单还在；换了图还带着上一张图的人 | 附近没有人时客户端既不去问，也不清 | 走开的当场去掉，换图清空 |
+| 附近超过 30 人时，点中的人可能一直没有内容 | 一次只问 30 个，点中的人排在后面就问不到 | 点中的人排最前 |
+| 「职位不足」「操作繁忙」「只有队长可以……」显示成一个错误码 | 帮战的文案只列了帮战自己的码 | 没列出来的用提示码自带的文案，文案表里也没有才报错误码 |
+| 对方在线、只是没挂牌，提示却说「目标当前离线」；队友不合格时不知道是谁 | 这两个码客户端另写了一份文案，和提示码自带的对不上；回包里那个人的编号没人用 | 两个码改用提示码自带的文案；队友不合格时后面带上名字 |
+
+**6. 策划写明、没有代码执行的规则**
+
+怎么发现的：找读失败时看到 `GuildWarRule.min_level` 没有一行代码读它。顺着把帮战的配置列、表列、提示码逐个反查「谁在读、谁在写、谁在发」，查不到人的就是没实现的规则。
+
+| 规则（[帮会玩法 V2](../planning/guild-play-v2.md) §2.1） | 原来 | 现在 |
+|---|---|---|
+| 双方都要到等级门槛（15 级） | 没有查 | 双方和一起上的队友都查 |
+| 从面板隔空点人，只能点挂牌迎战的，或带着战意站在灵脉图上的 | 在线就能点 | 按规则 |
+| 从追杀榜开战，要么对方正开着能隔空点的状态，要么追到同一条分线上 | 在线就能开，隔着地图也打得成 | 按规则 |
+| 目标、追杀令、战书只对同区的帮 | 没有查对方在哪个区 | 查，合服后按最终区 |
+| 只能对近 24 小时内打赢过本帮的人发追杀令；发的人是当时输的那个，或长老以上；好友、同账号不行 | 没有查 | 查 |
+| 组队一起上，双方 2～5 人；路上最多比对方多一个人 | 总是一对一 | 双方各带队友，名单怎么定见[实施计划](../planning/guild-play-v2-implementation-plan.md)「参战名单规则」 |
+| 回主城立刻能切回免战；在城外、正在打的时候不能切 | 一律等满冷却；打着也能切 | 按规则 |
+| 灵脉被踢馆的警报 60 秒一次，只发给占着它的帮，带上旗势 | 每开一局都发；守方不是占领帮也发；旗势总写 0%。「上次报警时刻」那一列从来没人写 | 按规则 |
+
+为了读队友和好友关系，多了两处跨服调用，都只读：匹配的内部接口 `ReadPlayerTeams`（新增），好友服的 `BatchCheckSocialRelations`（早就有，帮会第一次接：`guild.yaml` 的 `FriendRpc`，部署脚本、K8s 说明和开服手册都加了这一段）。好友服连不上时只有发追杀令不可用，其余照常。
+
+灵脉分红同样是「写了规则、没人执行」，由另一个窗口在改，见实施计划「灵脉分红改成后台入账」一节。
+
+**7. 冒烟：帮会冒烟加一段帮战**
+
+`robot/guild_war_smoke.go`（`guild_smoke.yaml` 的 `war: true`）：两名帮主各建一个帮，约战 → 应战 → 点选对方 → 没挂牌时点不动 → 挂牌后直打 → 结算（打法、胜负、约战加成、收益不递减、胜方拿到帮贡）→ 两边总览里的战报和约战比分 → 江湖恩怨录。那十条语句，它直接走到八条；匹配的对账每分钟自己会跑，由门禁扫日志看住：没人认领的 error 一律判红（第六轮加的 `go-error-level`）。加了这条规则以后门禁还没有跑过，不然 12-24 之前就红了。
+
+「我的订单」没有加步骤：默认配置里交易的资产通道是关的（`trade.yaml` 的 `AssetOp.Enabled: false`），接口在查库之前就回「功能未开放」，加了也走不到那条语句。它由真库用例 `TestRealDBPlayerHistoryPagesBothSidesInTimeOrder`（走业务连接池，CI 会跑）和第 2 条的守卫看住。
+
+帮会冒烟现在要真打两局，门禁给它的超时从 600 秒加到 900 秒。
+
+**8. 思想分析：值得照搬的做法**
+
+1. **自己的语句先过自己的闸。** 校验、白名单是代码，语句也是代码，都在同一个仓库里，不该等到真跑才第一次见面。守卫就是把两边放在一起。
+2. **真库用例要走业务用的那个入口。** 用普通连接，只能证明语句在数据库上没错，证明不了业务发得出去。
+3. **「没有」和「没读到」是两个答案。** 宁可整个请求失败，也不给一半是真、一半是空的面板：空的看不出是坏了，也没有人会来报。
+4. **一件事实只列一份。** 地图搬了家，抄出去的那份没人记得改，而且不报错。
+5. **「做完了」的标记放在最后写。** 前面哪一步没写成，标记就不亮，下一轮自然重来。
+6. **没人读的配置列、没人写的表列、没人发的提示码，就是没实现的规则。** 想知道一套玩法有没有漏做，从这三样反着查最快。
+7. **复核不能只靠读，要让它过一遍真的闸。** 这次把语句喂给校验函数，几秒就全查出来了；12-22 逐条读过，没有看出来。
+
+**9. 交 Gemini 的命令**（按顺序；前一步红了就停，把首个错误交回 Claude）
+
+```powershell
+.\dev.bat gen
+```
+
+预期末行 `All generation complete (tables + proto).`；`proto/message_id.txt` 多一行 `MatchInternalReadPlayerTeams`，原有的号不变；`go/proto/match/match_internal_grpc.pb.go` 里有 `ReadPlayerTeams`。**跑完这一步之前，`go/guild` 和 `go/match` 编译不过**：代码已经在用这个新接口。然后在同级 `mmorpg-client` 里：
+
+```powershell
+.\gen.bat client
+```
+
+预期末行 `All table + protocol generation and client compile checks passed.`。在 Unity 的 Test Runner 里跑 EditMode `GuildWarClientAndUiTests`，应全过。回到本仓：
+
+```powershell
+foreach ($m in 'shared','guild','match','trade','payment') { Push-Location "go/$m"; go build ./...; if ($LASTEXITCODE -eq 0) { go vet ./... }; if ($LASTEXITCODE -eq 0) { go test -count=1 ./... }; "== $m exit=$LASTEXITCODE"; Pop-Location }
+```
+
+```powershell
+Push-Location robot; go mod vendor; go build ./...; if ($LASTEXITCODE -eq 0) { go test -count=1 ./... }; if ($LASTEXITCODE -eq 0) { go build -o robot.exe . }; "== robot exit=$LASTEXITCODE"; Pop-Location
+```
+
+预期六行都是 `exit=0`。真库用例要先停掉开发环境（它占着 2379 端口）：
+
+```powershell
+python tools/scripts/go_real_db_tests.py go/guild go/match go/trade
+```
+
+预期退出码 0，没有未登记的跳过。这一轮新加、改过的用例：
+
+| 模块 | 用例 |
+|---|---|
+| shared | `TestServicePoolsAcceptEveryFixedStatement`、`TestReaderClassification` |
+| guild 数据层 | `TestEnsureZoneLeylines_BuildsOnlyTheMissingRows`、`TestWarBatchReads_KeyedByPlayer`、`TestListLostBattles_BothSides`、`TestClaimSiegeAlert_OwnerOnlyOncePerMinute`、`TestUpsertPlayerStance_PeaceWaitsForTheCooldown`、`TestPostBounty_OnlyOfficersPostForTheGuild`、`TestTiDBPostBountyRefusesTheIssuersOwnAccount` |
+| guild 逻辑层 | `war_roster_test.go`、`war_reads_test.go` 两个文件；`TestWarStartIntegration*` 里的组队、踢馆警报、追杀令资格、免战冷却、离帮后领分红、一键开战、附近的人、总览八条 |
+| match | `TestReadPlayerTeamsNeverAnswersFailureAsNoTeam`、`TestBindRankBoardWaitsWhenTheSeasonCannotBeRead`、`TestJianghuDuel_GuildReadFailureSendsNoInvite`、`TestTournamentJoinEntriesRefuseWhenTheZoneCannotBeRead` |
+| payment | `TestGoogleFinalizeAndRefund`（加了「查不通就不发起」） |
+| robot | `TestGuildSmokeConfigAccounts` |
+
+部署脚本多渲染了一段 `FriendRpc`，跑一遍它的契约测试（396 条，每条都要起子进程，本机可能要一两个小时；推送后 CI「部署配置契约测试」也会跑，约 18 分钟）：
+
+```powershell
+pwsh -NoProfile -File tools/scripts/tests/k8s_deploy_contract.tests.ps1
+```
+
+最后起服、过门禁。这一轮没有改表；同一个工作区里收件箱那一轮换了索引，建过表的开发库要先清库，或者照[收件箱手册](../ops/player-inbox-runbook.md) §12 重建那条索引，不然收件箱服务不肯启动。
+
+```powershell
+pwsh -NoProfile -File tools/scripts/build_and_start_game.ps1
+```
+
+```powershell
+pwsh -NoProfile -File tools/scripts/smoke_gate.ps1
+```
+
+预期 `Scenarios: 28 of 28 passed`、末行 `SMOKE_GATE_OK`；`guild_smoke` 的输出里有 `GUILD_SMOKE_WAR_OK`。
+
+**红了怎么分**：
+
+| 看到的 | 是什么 |
+|---|---|
+| `ReadPlayerTeams` 未定义 | 第一步没跑完 |
+| `the service connection pool refuses this statement` | 有人写了校验不认的语句，报错里有文件和行号。改写它，或者让 `statement.go` 认识它；不要给守卫加例外 |
+| 规则五报某一处丢掉了错误 | 脚本头注释里写了怎么改、什么时候才能登记 |
+| `GUILD_SMOKE_WAR_FAIL step=W0-level` | 场景服不在开发模式，或没放行客户端的 GM 消息 |
+| `step=W3` | 帮会读不到对方的等级。先看 guild 日志里 `[GuildWar] read levels`，再看场景存盘有没有失败 |
+| `step=W4-start` | 开战被拒，`reason` 里带着提示码。要是「服务繁忙」，看 guild 日志里是读队伍失败还是 match 拒的 |
+| `step=W5-settle` | 打完没结算。看 guild 日志里这个局号的报错，再看消费组 `guild-trial` 在不在 |
+| `step=W6` | 江湖恩怨录打不开，看 match 日志 `[jianghu]` |
+| `log …: N line(s) match go-error-level`，行里是 `formation audit failed` 或 `deadline-abort audit failed` | 匹配的对账又失败了，把那一行交回 |
+
+**10. 已做的检查、没验证的**
+
+- 只读检查在 12-25 的最后状态上都通过：Go 格式、日志英文、SQL 读上界与行锁（含新的规则五）及其 15 条单测、热索引、上线后改不了的参数、注销清单、真库用例登记、提交完整性、门禁契约测试（23 条）、文档路径与索引；拿校验函数的等价扫描过了一遍全仓语句，1,867 条全部放行。
+- 部署契约只挑了和帮会、好友接线有关的 9 条跑，都通过；全量 396 条没有跑。
+- 改过的 Go 文件里，引用别的包的名字逐个核过有没有声明：缺的只有还没生成的 `ReadPlayerTeams` 一组。这代替不了编译。
+- `check_commit_completeness.py` 现在是绿的。第一步生成协议之后，它会报 `robot/vendor` 落后，跑完 robot 那一步的 `go mod vendor` 就一致。
+- **没有编译，没有跑 Go、客户端的测试，没有真跑冒烟。** 第 4 条的数字是数代码数出来的，没有压测。
+
+**Python 版**：有第 3 条里的两处，生死状查帮会、Google 退款，已改并补了用例；相关的 8 条用例实跑通过。没有语句校验这一层，野外图只有一份清单，读也是成批的，其余几类没有。还差两件，12-25 都转给了「Python 版跟上四张战斗表的改动」窗口：
+
+- 帮战的参战规则（第 6 条），照实施计划「参战名单规则」一节做。
+- 生死状的三项检查没有接到正式进程：拉黑、免战与资费、是不是同帮小队。`match_service.py` 建 `JianghuManager` 时没有传，而没传就当作通过。好友服、场景服、帮会服那一头的接口都已经有了，只差接线。
+
+**Java 版**：登记在 Java 仓 `PARITY.md`。要做的是第 3 条里 Google 退款、生死状查帮会两处，和第 6 条的参战规则；野外图清单、批量读、赛季榜绑定没有这些问题。
+
 ### C. 故障注入矩阵
 
 三个脚本化的场景，各自输出退出码：
@@ -2513,6 +2792,82 @@ pwsh -NoProfile -File tools/scripts/fault_drill_battle_crash.ps1
 
 **Java 版**：三个脚本、机器人模式和战斗服故障点只覆盖 C++ / Go 版。两处修复是服务端内部实现，客户端契约不变；Java 版的匹配与定位服务有没有同样的问题没有核对。已登记在 Java 仓 `PARITY.md`：第一轮在「2026-12-11 故障演练三个场景……」一条，第二轮另起「2026-12-11 故障演练第二轮……」一条。
 
+### D. 真库用例自动跑（2026-12-24，Claude，Opus 5.6 Max）
+
+**问题**：A 节那张表的第三、四行（带构建标签的 373 条，没配地址就跳过的约 980 条），从来没有一次「全跑过、没有跳过」的记录。没人跑全，是因为太难跑对：
+
+- 地址变量有十几套名字，每个包认的格式还不一样：有的要带库名，有的只要端口，有的把地址写死在用例里。
+- 写者资格夹具要先设六个变量，再建一个只有当前账号能读写的目录。漏一个就报错或者跳过。
+- 命令写在各份交付说明里，各写各的，写漏了也没人发现。收件箱和帮会两次交给 Gemini 的真库命令都漏了夹具这一步，**那些命令作废，改用下面这一条**。
+
+**做法**：收成一张表、一条命令、一个守卫。
+
+```powershell
+python tools/scripts/go_real_db_tests.py go/guild go/match
+```
+
+不带模块名就是全部，`--run <用例名>` 只跑一条。
+
+| 是什么 | 文件 |
+|---|---|
+| 表：哪个模块的哪些包、起哪些容器、配什么环境变量；跑不了的写明原因 | `tools/scripts/go_real_db_tests.py` 的 `SUITES`、`NOT_RUN` |
+| 命令：起一次性容器、建库、跑用例、删容器、给结论 | 同一个脚本 |
+| 守卫：带构建标签的、看环境变量决定跳不跳的测试，表里都要有；没有就红 | `tools/scripts/tests/test_go_real_db_suites.py` |
+| CI：一个模块一个作业，跑的就是同一条命令 | `.github/workflows/go-real-db-tests.yml`（「Go 真库用例」） |
+
+**几个决定**：
+
+- **没登记的 SKIP 判红**。绿了必须等于真的跑过。各包原有的十几个 `*_REQUIRE_*` 开关只管自己那个包，漏设一个又回到静默跳过；现在由跑的那一头统一数，开关基本不用设。
+- **守卫顺着同包的调用找**。读地址和跳过常分在两个函数里，只看「同一个函数里两样都有」会漏掉新写的包；放宽到「整个包里两样都有」又会误伤，例如 `go/chat` 拿环境变量起子进程的用例。
+- **直接判红，不放观察窗口**。从没跑过的用例第一次跑，多半会红几条，那几条正是要找的问题；放观察窗口就没人看（第 4 节第 1 条）。
+- **每组起全新的容器，跑完删掉**。不碰开发库的数据，组与组之间也没有残留；代价是每组都要重新等库起来。
+- **要更快就加机器，不改脚本**。同一组的包共用一套库，在一台机器上一个接一个跑，才不会互相干扰；模块之间没有共用的东西，CI 上各占一台机器。
+- **镜像版本只写在 `deploy/` 的 compose 里**，脚本去那里读。开发环境升级，测试跟着升。
+- **CI 不设路径过滤**。哪些改动会碰到存储是列不全的，漏掉的那次正好没人跑。main 上也不取消正在跑的那次：推得勤时每次都取消，就永远没有一次跑完。
+
+**表里不容易看懂的几处**：
+
+- `go/data_service` 按库拆成两组：大部分用例在 MySQL 上跑，`TestTiDB*` 在 TiDB 上跑。`LOCK_TOUCH` 这个锁原语要列级授权，TiDB 8.5.6 才有，我们钉的是 8.5.5，所以只在 MySQL 组验。
+- 发号器用五个 etcd：两对本地的，加一个全局登记处。两对用同样的引导令牌，就是同一份清单部署到两个 K8s 集群的样子：两边报的集群号相同，光看集群号认不出是两套，这是最难防的一种。
+- 三个 Kafka broker 共用一个容器的网络。broker 之间按各自宣告的地址互联，宣告的又得是本机测试程序连得上的 `127.0.0.1`。
+
+**没有覆盖的**（原因都写在表里）：
+
+- 要整套服务在跑的：全栈、故障演练、机器人场景。它们归 B 和 C。
+- 分几段、中间要人动手的：发号器的 etcd 快照恢复演练、带双向 TLS 的登记处。
+- 只能对着真实环境跑的：登录口令库的只读核对、数据一致性检查里读正式全局库的那一条。
+- 对端是 C++ 进程的：`go/shared/grpcinterop`。
+
+**没有采纳的做法**：
+
+| 做法 | 原因 |
+|---|---|
+| 每个包用 testcontainers-go 自己起容器 | 每个模块多一个依赖，近两百个文件的门控都要改。用例只认地址就够了，容器的起停放在跑的那一头，一个文件管完 |
+| 用 GitHub Actions 的 `services:` 起库 | 本机用不了，会变成两套。CI 红了，本机要能用同一条命令复现 |
+| 逐个包写起库脚本，或者继续写在交付说明里 | 就是现在的样子 |
+
+**谁跑、何时跑**：
+
+- **提交前**：改过存储、Redis、etcd、Kafka 读写的模块，Gemini 在本机跑上面那条命令。先停掉开发环境，它占着 2379 端口。
+- **推送后**：CI 对每次推送和每个 PR 全跑，推送的那一方看结果。
+
+**红了怎么办**：
+
+| 输出里写的 | 是什么 | 怎么修 |
+|---|---|---|
+| `fail <用例>` | 代码或用例真有问题 | 本机加 `--run <用例>` 复现，修到绿 |
+| `skip <用例>` | 这条没跑到：少配了变量，或者这里确实跑不了 | 把变量加进那一组；确实跑不了的，登记到 `allowed_skips`，写明原因 |
+| `unfinished <用例>` | 超时，或者测试进程崩了 | 看它后面打印的输出 |
+| `is not ready after` | 容器起来了但没就绪 | 看后面打印的容器日志 |
+| `already in use`、`port is already allocated` | 端口或容器名被占 | 停掉开发环境；上次被强行结束留下的 `go-real-db-*` 容器，手工删掉再跑 |
+| 守卫说没有哪一组会跑某个文件 | 新写了真库用例，没进表 | 加进 `SUITES`；这里确实跑不了的登记到 `NOT_RUN` |
+
+**还没有验证的**：Claude 只跑了守卫、判定函数的单测和 `--list`，并逐个读过每组用例的入口，核对它认哪些变量、什么格式。MySQL、Redis（含 Cluster）、单节点和三节点 Kafka、etcd、发号器那五个 etcd，这几种容器用脚本自己的函数在本机起停过：能就绪、能读写、删得干净。TiDB 的容器没试（镜像不在本机）。这些用例一条都没有实跑（AGENTS §10.1），推送前先由 Gemini 在本机整个跑一遍。
+
+**有没有漏**（2026-12-25 核对）：写 A 节的窗口另数了一份清单，228 个文件、1352 条，逐个对过，要么有一组在跑，要么登记了为什么跑不了。再按每组选中的用例逐条推算，需要的地址变量都设了，没有发现会意外跳过的。
+
+**Java 版**：没有对应的问题要同步。Java 的真库用例怎么进 CI，随 A 节末尾那几个模块一起留 TODO。
+
 ## 8. 漏洞分析：今天落的检查挡不住什么
 
 - `test_cpp_obj_freshness.py` 看修改时间，不看内容。看不到宏拼出来的 `#include` 和仓外的头文件（vcpkg、SDK）；升级第三方库之后仍要整体重编。头文件按路径后缀匹配，同名的都算，只会多报。
@@ -2520,7 +2875,7 @@ pwsh -NoProfile -File tools/scripts/fault_drill_battle_crash.ps1
 - 接线测试核对的是「源码里有这次调用、顺序对」，不证明跑起来的行为；行为要靠第 7 节 C 的演练。
 - 启动收尾的红字只对读输出的人和 AI 有用，不改退出码：可选服务被跳过时仍然退出 0，这是启动脚本既有的取舍（为一个聊天服务拒绝启动会让登录、匹配一起不可用）。要退出码的是第 7 节 B 的冒烟脚本。
 - 短重连在租约末尾的窗口 12-11 已处理（[位置释放绑定](location-release-binding.md) §19.5）。`Reconnect` 结果未知（超时、断连）时「未知但已经提交」的既有缺口还在（[scene-enter-chain-residuals.md](scene-enter-chain-residuals.md) §2.8）。
-- CI 跑不了真库和起服冒烟，第 2、3 档只能在本机由 Gemini 跑，仍然依赖流程里有这一步。
+- CI 跑不了起服冒烟，第 2、3 档只能在本机由 Gemini 跑，仍然依赖流程里有这一步。真库用例 2026-12-24 起 CI 会跑（第 7 节 D）。
 - 第 6 节的 Go 测试在 Gemini 跑之前都没有执行过。
 
 ## 9. 步骤分析与执行步骤

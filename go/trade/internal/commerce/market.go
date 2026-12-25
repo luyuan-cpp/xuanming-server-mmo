@@ -196,7 +196,7 @@ func addFillLegs(mw *tradepb.TradeCommerceWorkflow, buy, sell *tradepb.TradeComm
 	return nil
 }
 
-// counterpartyDefect 判断已锁住的对手单是否因它自己的持久数据而不可能再成交:workflow 解不开、缺原归属身份,
+// counterpartyDefect 判断已锁住的对手单是否因它自己的持久数据而不可能再成交:workflow 解不开、缺原归属身份、缺托管扣出腿,
 // 或原归属角色已换主(owner_revision 只增不减,不会再对上)。返回的 defect 非 nil 即应移出盘口;
 // 存储 / 目录读取失败经 err 原样返回,不能当成对手单坏了。
 // 角色被另一条挂单冻结(lockRoles 阶段的 role_conflict)不在此列:那是暂时状态,而且分不清是哪一方被冻结。
@@ -207,6 +207,10 @@ func (e *Engine) counterpartyDefect(ctx context.Context, tx *sql.Tx, r *tradepb.
 	}
 	switch checkErr := e.checkContractIdentities(ctx, tx, r, w); {
 	case checkErr == nil:
+		if leg(w, "seller_debit") == nil {
+			// addFillLegs 靠它认出当初托管的是谁。留到那里才发现,错会算到吃单头上,把没有问题的吃单转人工。
+			return corrupt(errors.New("counterparty order is missing the escrow debit leg")), nil
+		}
 		return nil, nil
 	case errors.Is(checkErr, errCorruptContract), errors.Is(checkErr, errRoleConflict):
 		return checkErr, nil

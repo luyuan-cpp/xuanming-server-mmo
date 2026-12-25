@@ -1,0 +1,66 @@
+name: Go 真库用例
+
+# 2026-12-24 起。要连真库（TiDB / MySQL / Redis / etcd / Kafka）的 Go 测试没配地址就自己跳过，go test 照样是绿的，
+# 在这之前没有任何地方完整跑过它们。跑哪些、连什么、哪些跑不了，全在 tools/scripts/go_real_db_tests.py 的一张表里；
+# 这里只是一个模块一个作业，跑的命令与本机相同。方案见 docs/design/smoke-only-defect-gates.md §7 D。
+#
+# 红了：本机停掉开发环境（它占着 2379 端口），跑 python tools/scripts/go_real_db_tests.py <模块>，只看一条就加 --run <用例名>。
+# 没登记的 SKIP 也判红：那条用例其实没跑到。
+#
+# 不设路径过滤：哪些改动会碰到存储是列不全的，漏掉的那次正好没人跑。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: go-real-db-tests-${{ github.ref }}
+  # main 上不取消正在跑的：推得勤时每次都取消，就永远没有一次跑完。
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  suites:
+    name: 真库用例都登记了
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      modules: ${{ steps.list.outputs.modules }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 守卫与单测
+        run: python3 -X utf8 -B -m unittest discover -s tools/scripts/tests -p 'test_go_real_db_suites.py' -v
+
+      - name: 列出模块
+        id: list
+        run: |
+          modules=$(python3 tools/scripts/go_real_db_tests.py --list)
+          echo "modules=$modules" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: ${{ matrix.module }}
+    needs: suites
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      # 账号同时能跑的作业有上限，不把别的门禁挤到后面排队。
+      max-parallel: 6
+      matrix:
+        module: ${{ fromJSON(needs.suites.outputs.modules) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ${{ matrix.module }}/go.mod
+          cache-dependency-path: ${{ matrix.module }}/go.sum
+
+      - name: 起一次性容器，跑完删掉
+        run: python3 tools/scripts/go_real_db_tests.py ${{ matrix.module }}

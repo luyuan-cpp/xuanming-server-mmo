@@ -498,20 +498,108 @@ TEST(TeamFollowFormationTest, EchelonAndWuxingSpreadLaterallyAndFoldBackInNarrow
 	EXPECT_NEAR(steps[2].position.y, 0.0, 1e-6);
 	EXPECT_NEAR(steps[3].position.y, 0.0, 1e-6);
 
-	// 进入仅 1 米宽窄道(|y| > 0.5 不可走):侧翼队员平滑自动收拢回队长轨迹中心 y=0,不穿墙不卡死
+	// 进入仅 1 米宽窄道(|y| > 0.5 不可走):侧翼队员走回队长轨迹中心 y=0,收拢也不横跳
 	const TeamFollowTrail::WalkableCheck narrowCorridor = [](const FollowPoint&, const FollowPoint& to) {
 		return std::abs(to.y) <= 0.5;
 	};
 	for (int tick = 1; tick <= 20; ++tick)
 	{
+		const auto before = steps;
 		formation.Tick(P(20.0 + 0.25 * tick, 0.0), 0.1, narrowCorridor, steps);
-		for (const auto& step : steps)
+		for (std::size_t rank = 0; rank < steps.size(); ++rank)
 		{
-			EXPECT_LE(std::abs(step.position.y), 0.5 + 1e-6);
+			EXPECT_LE(FollowHorizontalDistance(before[rank].position, steps[rank].position),
+				kTeamFollowCatchUpSpeed * 0.1 + kEps);
 		}
 	}
 	for (const auto& step : steps)
 	{
 		EXPECT_NEAR(step.position.y, 0.0, 1e-6);
+	}
+}
+
+// 队长拐直角弯时槽位一两步就甩到弯的另一侧,人不能跟着甩:每步实际挪动不超过上限,也不倒着走。
+TEST(TeamFollowFormationTest, RightAngleTurnNeverSwingsAnyoneFartherThanOneStep)
+{
+	constexpr double kMaxStep = kTeamFollowCatchUpSpeed * kDt;
+	for (const auto style : {TeamFollowStyle::kColumn, TeamFollowStyle::kEchelon, TeamFollowStyle::kWuxing})
+	{
+		for (const double turn : {1.0, -1.0}) // 左转、右转
+		{
+			for (int phase = 0; phase < 9; ++phase) // 拐角落在队长一步里的不同位置
+			{
+				SCOPED_TRACE(::testing::Message() << "style=" << static_cast<int>(style) << " turn=" << turn << " phase=" << phase);
+				const double cornerX = 20.0 + 0.05 * phase;
+				TeamFollowFormation formation(P(0.0, 0.0), kTeamFollowSpacing, style);
+				for (uint32_t i = 0; i < 4; ++i)
+				{
+					ASSERT_TRUE(formation.Add(TeamFollowMember{100 + i, i + 1, 0.0}));
+				}
+				std::vector<TeamFollowStep> steps(4); // 全员从队长脚下 (0,0) 出发
+				for (int tick = 1; tick <= 140; ++tick)
+				{
+					const auto before = steps;
+					const auto membersBefore = formation.Members();
+					const double walked = kWalkStep * tick;
+					formation.Tick(walked <= cornerX ? P(walked, 0.0) : P(cornerX, turn * (walked - cornerX)), kDt, {}, steps);
+					ASSERT_EQ(steps.size(), 4u);
+					for (std::size_t rank = 0; rank < 4; ++rank)
+					{
+						ASSERT_FALSE(steps[rank].placed);
+						const FollowPoint from = before[rank].position;
+						const FollowPoint to = steps[rank].position;
+						ASSERT_LE(FollowHorizontalDistance(from, to), kMaxStep + kEps) << "rank=" << rank << " tick=" << tick;
+						const FollowPoint trailFrom = formation.Trail().PointAt(membersBefore[rank].cursorOdo);
+						const FollowPoint trailTo = formation.Trail().PointAt(formation.Members()[rank].cursorOdo);
+						ASSERT_GE((to.x - from.x) * (trailTo.x - trailFrom.x) + (to.y - from.y) * (trailTo.y - trailFrom.y), -kEps)
+							<< "弯内侧的人原地等槽位过来,不倒着走 rank=" << rank << " tick=" << tick;
+					}
+				}
+				for (std::size_t rank = 0; rank < 4; ++rank)
+				{
+					const FollowPoint slot = formation.ResolveSlotPoint(formation.SlotOdo(rank), formation.TargetLateral(rank), {});
+					ExpectAt(steps[rank].position, slot.x, slot.y);
+				}
+			}
+		}
+	}
+}
+
+// 墙上只有 1 米宽的门:侧翼收到队长走过的路上穿门,过了门再一步步走回翼位,不穿墙也不横跳。
+TEST(TeamFollowFormationTest, FlanksFoldThroughADoorwayAndWalkBackOut)
+{
+	// x=20 处一道没有厚度的墙,只有 |y| <= 0.5 能过。
+	const TeamFollowTrail::WalkableCheck doorway = [](const FollowPoint& from, const FollowPoint& to) {
+		if ((from.x < 20.0) == (to.x < 20.0))
+		{
+			return true;
+		}
+		return std::abs(from.y + (to.y - from.y) * (20.0 - from.x) / (to.x - from.x)) <= 0.5;
+	};
+	for (const auto style : {TeamFollowStyle::kEchelon, TeamFollowStyle::kWuxing})
+	{
+		SCOPED_TRACE(static_cast<int>(style));
+		TeamFollowFormation formation(P(0.0, 0.0), kTeamFollowSpacing, style);
+		for (uint32_t i = 0; i < 4; ++i)
+		{
+			ASSERT_TRUE(formation.Add(TeamFollowMember{100 + i, i + 1, 0.0}));
+		}
+		std::vector<TeamFollowStep> steps(4);
+		for (int tick = 1; tick <= 140; ++tick)
+		{
+			const auto before = steps;
+			formation.Tick(P(kWalkStep * tick, 0.0), kDt, doorway, steps);
+			for (std::size_t rank = 0; rank < 4; ++rank)
+			{
+				ASSERT_FALSE(steps[rank].placed);
+				ASSERT_TRUE(doorway(before[rank].position, steps[rank].position)) << "穿墙 rank=" << rank << " tick=" << tick;
+				ASSERT_LE(FollowHorizontalDistance(before[rank].position, steps[rank].position),
+					kTeamFollowCatchUpSpeed * kDt + kEps) << "rank=" << rank << " tick=" << tick;
+			}
+		}
+		for (std::size_t rank = 0; rank < 4; ++rank)
+		{
+			ExpectAt(steps[rank].position, 63.0 - formation.SlotLag(rank), -formation.TargetLateral(rank));
+		}
 	}
 }

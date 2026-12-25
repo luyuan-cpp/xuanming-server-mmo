@@ -8,13 +8,16 @@
 #
 # Scrape prerequisites:
 #   - manifests/go-svc/player-inbox.yaml 的 Pod 带 prometheus.io/scrape 注解,metrics 端口 9270(ConfigMap MetricsListenAddr ":9270");
-#     集群里要有 ServiceMonitor / PodMonitor(或按注解抓取的 job)指向它,否则收件箱服务的四组规则一条都不会触发。
+#     集群里要有 ServiceMonitor / PodMonitor(或按注解抓取的 job)指向它,否则收件箱服务的五组规则一条都不会触发。
 #   - scene.player-inbox 组读 scene 节点的 Prometheus 出口(环境变量 MMORPG_METRICS_PORT,k8s_deploy.ps1 -CppMetricsPort 缺省 9400,
 #     抓取注解随 Pod 模板渲染),抓取要写出 namespace 标签(与 battle-settlement-alerts.yaml 的 scene 组同一前提)。
 #
 # 聚合口径(设计 §9.4):
 #   - 计数器每个副本各报一份 → 规则一律 sum(...) 跨副本求和;
 #   - 扫描型 gauge 只由领导者产出(多副本重复上报会被放大)→ 规则一律 max(...) 聚合,**不要**改成 sum;
+#     没有领导者、或每次扫描都失败时它们停在 0 或旧值,由 go-background-alerts.yaml 的 GaugeReadingStale 报
+#     (reading="player_inbox.scan_gauges",docs/design/alert-reading-freshness.md);
+#   - 循环活性 player_inbox_loop_last_run_unixtime{point} 按副本、按循环逐条判,不聚合:别的副本照常推进会盖住停住的那个;
 #   - scene 的指标是每台 scene 报本节点自己的数(没有领导者,不会重复)→ 一律按 namespace 求和(一个 zone 一个 namespace),
 #     开关类按台数 count;
 #   - label 只用有限枚举,**不用 player_id**(AGENTS §9);要定位玩家看同一时刻的 ERROR 日志(player_id 只进日志)。
@@ -31,15 +34,15 @@
 #   - player_inbox_notify_total{result}:落定(清掉 notify_due)的是 sent / offline / awaiting_placement / no_node
 #     (no_node 只剩「位置记录既无节点也无 epoch」,交给落地拉取);按退避重试的是 error / empty_uuid / nodes_unsynced /
 #     node_ambiguous / node_missing(node_missing = 节点镜像已同步却查不到位置记录里的节点,多为 etcd 租约抖动,悬满 1 小时由补发落定)。
-#   - player_inbox_fetch_total{domain,fence,path}:path = fast(不加锁的快照读,落地拉取多数走这条)/ locked(锁路径,只有它投递条目)。
+#   - player_inbox_fetch_total{domain,fence}:fence = 围栏结局的小写名;放行的是 first / match / advance(只有它们投递条目),
+#     从没入过箱的玩家是 no_stream,拒绝的是 stale / epoch_required。角色身份核不过、存储出错的拉取不计入。
 #     player_inbox_void_total{domain,reason,path}:path = direct / directive / already / force(强制终结,VoidItem mode=FORCE_MISMATCH)。
-#   - player_inbox_reconcile_rounds_total{result}:ok / error / timeout(领导权丢失、关停取消的轮次不计);
-#     player_inbox_reconcile_ledger_read_total{result}:found / absent / error / invalid。
 #   - 一辈子可能只发生几次的结局,对应的 CounterVec 序列最好在进程启动时按封闭集合预置为 0(照 data_service 的 PrimeRollbackGuildCheck):
 #     increase(...) 对「从无到 1」只有一个样本,恰好漏掉第一次(owner-epoch-alerts.yaml 同一个坑)。无 label 的 Counter 天然从 0 起,不受影响。
-#     服务端只预置了 notify_total、reconcile_ledger_read_total、reconcile_rounds_total 和赠礼的三个(gift_refund_relay_total、
-#     gift_revoke_relay_total、gift_item_rejected_by_scene_total);enqueue_total / fetch_total / ack_total /
-#     void_total 没有预置,引用它们的规则另带一支「X unless X offset <窗口>」,把窗口内新出现的序列也算上。
+#     服务端预置了五组:notify_total、赠礼的三个(gift_refund_relay_total、gift_revoke_relay_total、gift_item_rejected_by_scene_total)、
+#     admin_unapproved_command_total(它的告警在 dual-control-alerts.yaml);
+#     enqueue_total / fetch_total / ack_total / void_total 没有预置,引用它们的规则另带一支「X unless X offset <窗口>」,
+#     把窗口内新出现的序列也算上。
 #
 # 连接池(设计 §9.4「单独出池指标」):go/player_inbox 用 client_golang 的 DBStatsCollector 导出 go_sql_*{db_name="player_inbox"},
 # 不是 go/shared/sqlpoolstats 的 mmorpg_sql_pool_*,所以不在 mysql-connection-alerts.yaml 的 sql-pool 组覆盖范围内,
@@ -63,8 +66,8 @@
 #       metric=inbox_ledger_invalid    → ScenePlayerInboxLedgerInvalid(scene_player_inbox_ledger_invalid_players)
 #     后两条是逐玩家的状态,规则套 max_over_time(...[10m]),保留原查询「10 分钟里出现过就报」的口径:玩家离开、实体销毁之后
 #     告警还亮 10 分钟,不会一闪而过。代价:停用或判坏之后实体活不到一次抓取的,这两条看不到;这种条目留在收件箱 PENDING,
-#     下次落地会再停,收件箱侧 PlayerInboxDeliveredUnackedTooOld / PlayerInboxPoisonSuspect / PlayerInboxReconcileLedgerInvalid 也会兜住,
-#     未知类型、回放不一致、Ack 异常三种停用另有下面逐次计数的规则。
+#     下次落地会再停。停用的,收件箱侧 PlayerInboxDeliveredUnackedTooOld / PlayerInboxPoisonSuspect 也会兜住,
+#     未知类型、回放不一致、Ack 异常三种停用另有下面逐次计数的规则;账本判坏的从不拉取,等他下一次在线满一个抓取间隔才报。
 #   - 一次性事件导出为计数 scene_player_inbox_events_total{event},每次计数紧跟一条同名日志,口径就是原查询数的日志行数:
 #       metric=inbox_unknown_type → ScenePlayerInboxUnknownType;metric=inbox_ack_anomaly → ScenePlayerInboxAckAnomaly;
 #       metric=inbox_replay_mismatch → ScenePlayerInboxReplayMismatch(critical,IB-9 回放核对失败)。
@@ -126,21 +129,7 @@ spec:
               取最大值的来源要包含收件箱 GetSummary 的 max_fence_epoch(已定由独立工具 go/db/cmd/epoch_raise 经
               PlayerInboxAdmin.GetSummary 自己读,任一来源读不到就拒绝执行;工具落码之前按 runbook 的人工流程写进工单)。
 
-        # req > fence 且 req > R:只会来自缺陷或伪造(IB-8),状态未改。
-        - alert: PlayerInboxEpochAhead
-          expr: |
-            sum(increase(player_inbox_epoch_ahead_total[10m])) > 0
-          for: 0m
-          labels:
-            severity: critical
-          annotations:
-            summary: "收件箱收到超前于 Redis 的 owner_epoch(EPOCH_AHEAD)"
-            description: >-
-              过去 10 分钟约 {{ $value | printf "%.0f" }} 次请求带的 owner_epoch 大于核心 Redis 当前值,已拒绝、未改状态。
-              只可能来自 scene 缺陷或内网伪造(设计 §1.6 威胁模型)。按 ERROR 日志里的 scene_node_id 定位发送方,
-              核对该节点版本与 owner_epoch 来源;不要为它抬高任何计数器。
-
-        # consumer_decided_through ≥ next_seq:收件箱库被恢复过(§7.8 第 2 步、§8 #18),已自动抬号。
+        # consumer_decided_through ≥ next_seq:收件箱库被恢复过(§7.8 第 3 步、§8 #18),已自动抬号。
         - alert: PlayerInboxCursorAhead
           expr: |
             sum(increase(player_inbox_cursor_ahead_total[10m])) > 0
@@ -176,29 +165,22 @@ spec:
               按 docs/ops/player-inbox-runbook.md「Ack 异常结果」逐类核对:CONFLICT 永不翻转,保留现场;
               MISMATCH 多见于收件箱库恢复后的旧行;NOT_DELIVERED / SKIP_NOT_REQUESTED / UNKNOWN_SEQ 指向 scene 缺陷或伪造。
 
-        # 定时对账(领导者,默认每小时一轮,§9.3):由消费方终结的行,已落盘账本里没有它的结局 —— 水位没到这个 seq、
-        # 环覆盖范围内查无此 seq,或环里同 seq 记的是另一条 / 另一个结局(回档 / Redis 丢数据,评审 M6)。
-        # 「仍 PENDING、账本已处理」只有单人复核 ReconcilePlayer 看得到,定时对账不比它。
-        # reconcile_inconsistent_rows 是「当前不一致行数」gauge(评审 L11,取代原来的计数器)。2026-11-06 起对账按分片
-        # 分给每个 stable 副本(docs/design/player-inbox-service.md §9.3「分片归属」),每个副本报自己负责的各分片最近一次
-        # 读数之和;任何一个副本大于 0 都是发现,所以用 max() > 0。max_over_time[2h] 跨过换主空档:一片改归别的副本时
-        # 旧副本清掉它的读数,新副本最迟一个间隔后读到;进程重启后 1–5 分钟才跑第一轮。
-        - alert: PlayerInboxReconcileMismatch
+        # 与 CursorAhead 相反(§9.3):玩家换归属后头一次拉取时,他加载的存档水位之上有收件箱已按他的确认终结的条目。
+        # 消费方只在落盘之后才确认,所以出现就是存档被恢复到了更早的时刻,或落过盘的数据丢了。终态不翻转、不再投递,只能人工补发。
+        # 只查刚换归属的玩家:一直没上线的等他下次落地才报。整库回档之后要主动圈出受影响的玩家,SQL 见 runbook §9。
+        - alert: PlayerInboxCursorBehind
           expr: |
-            max(max_over_time(player_inbox_reconcile_inconsistent_rows[2h])) > 0
+            sum(increase(player_inbox_cursor_behind_total[10m])) > 0
           for: 0m
           labels:
             severity: critical
           annotations:
-            summary: "收件箱对账发现已终结的行在已落盘账本里没有结局"
+            summary: "玩家存档落后于收件箱已确认的结局(CursorBehind)"
             description: >-
-              近 2 小时对账读数最高约 {{ $value | printf "%.0f" }} 行:收件箱已由消费方终结,已落盘账本里却没有它的结局
-              (日志 gap=beyond_watermark 水位没到 / missing_in_ring 环里缺这一条 / ring_mismatch 同 seq 是另一条或另一个结局)。
-              player_id 只在收件箱 ERROR 日志里(`Reconcile mismatch`);逐个用 PlayerInboxAdmin.ReconcilePlayer 复核,
-              按 docs/ops/player-inbox-runbook.md「对账不一致」处理(事后补发 = 用新的 request_id 重下处置)。
-              这是读数,不是事件数:重下处置不会让它下降,要等那一行滑出对账窗口(默认 24 小时)、它所在的分片再被读完一次,
-              再过 2 小时告警才消失;确认处置完可以在 Alertmanager 静默。截断的轮次只读到一部分分片,没读到的分片沿用上次读数;
-              易主后新领导者从 0 重建,截断持续时最多 16 轮才读全,这期间读数偏低。
+              过去 10 分钟约 {{ $value | printf "%.0f" }} 次:玩家加载的存档里,没有他自己确认过、收件箱已经终结的条目。
+              这些条目的效果(战斗结算、处置、赠礼)在他的存档里没有,也不会再投递。player_id、存档水位与条目号在收件箱
+              ERROR 日志 `CursorBehind` 里。先用 PlayerInboxAdmin.ReconcilePlayer 查全,再按 docs/ops/player-inbox-runbook.md
+              「存档落后于收件箱」人工补发;短时间内很多玩家报 = 整库回档,先查存档库。
 
         # 好友赠礼退款(设计 §6.2「好友赠礼退款发件表」,2026-12-07):送礼方收件箱在同一礼单号下已有另一份退款内容,
         # 循环已删掉这一行(再投只会冲突)。正常流程里一个礼单号只有一条到账、只终结一次,出现就是缺陷。
@@ -252,10 +234,10 @@ spec:
     - name: player-inbox.stuck
       interval: 1m
       rules:
-        # 消费开关可能被关(评审 H1):入箱在涨,6 小时内却没有一次锁路径 Fetch(只有锁路径会把条目投递出去)。
+        # 消费开关可能被关(评审 H1):入箱在涨,6 小时内却没有一次围栏放行的 Fetch(只有它会把条目投递出去)。
         # 开关关着时 scene 一次 Fetch 都不发,条目的 delivery_count 恒为 0,本组其余「卡住」告警都看不到它。
         # enqueue_total / fetch_total 是没有预置的 CounterVec:开关一直关着时 fetch_total 的序列根本不存在,
-        # 「sum(increase(...)) == 0」得到空集、规则永远不触发,所以右边写成「有过锁路径 Fetch」再用 unless 取反。
+        # 「sum(increase(...)) == 0」得到空集、规则永远不触发,所以右边写成「有过放行的 Fetch」再用 unless 取反。
         # 两边各带一支 unless … offset 6h,把 6 小时内新出现、只有一个样本的序列也算上(同 PlayerInboxAckAnomaly)。
         - alert: PlayerInboxConsumerMaybeDisabled
           expr: |
@@ -269,27 +251,27 @@ spec:
             )
             unless on ()
             (
-              sum(increase(player_inbox_fetch_total{path="locked"}[6h])) > 0
+              sum(increase(player_inbox_fetch_total{fence=~"first|match|advance"}[6h])) > 0
               or
               sum(
-                player_inbox_fetch_total{path="locked"}
-                unless player_inbox_fetch_total{path="locked"} offset 6h
+                player_inbox_fetch_total{fence=~"first|match|advance"}
+                unless player_inbox_fetch_total{fence=~"first|match|advance"} offset 6h
               ) > 0
             )
           for: 30m
           labels:
             severity: warning
           annotations:
-            summary: "收件箱 6 小时内有新入箱,却没有一次锁路径拉取:scene 消费开关可能被关"
+            summary: "收件箱 6 小时内有新入箱,却没有一次放行的拉取:scene 消费开关可能被关"
             description: >-
-              过去 6 小时新入箱约 {{ $value | printf "%.0f" }} 条,player_inbox_fetch_total{path="locked"} 一次都没涨。
+              过去 6 小时新入箱约 {{ $value | printf "%.0f" }} 条,player_inbox_fetch_total{fence=~"first|match|advance"} 一次都没涨。
               scene 的 player_inbox.consumer_enabled 关着时,收件箱照常收单(回 created=true),处置一条都不执行。
               先看本文件 scene.player-inbox 组的 ScenePlayerInboxConsumerDisabled(按 namespace 分组,一个 zone 一个 namespace,
               亮着就是那个 zone 有 scene 的开关关着),再核对 k8s_deploy.ps1 渲染出的开关值,
               按 docs/ops/player-inbox-runbook.md「上线顺序与回滚下限」第 5 步重开并滚动 scene。
-              误报:6 小时内新入箱的目标玩家全部离线、期间又没有别的条目被投递时也会亮;这时 player_inbox_fetch_total{path="fast"}
-              仍随登录上涨(scene 在拉,开关开着),目标玩家登录后自行消失。
-              局限:收件箱全服一份、指标不带 zone,只要别的 zone 有条目被投递就会盖住关了开关的那个 zone;逐 zone 看 ScenePlayerInboxConsumerDisabled。
+              误报:6 小时内入过箱的玩家一个都没登录时也会亮;这时 player_inbox_fetch_total{fence="no_stream"}
+              仍随登录上涨(scene 在拉,开关开着),其中任何一人登录后自行消失。
+              局限:收件箱全服一份、指标不带 zone,只要别的 zone 有人拉取就会盖住关了开关的那个 zone;逐 zone 看 ScenePlayerInboxConsumerDisabled。
 
         # 已投递未确认最老超过 1 小时:真正的「卡住」信号(scene 拉到了却迟迟不确认:落盘失败、停用、崩溃循环)。
         # 只统计最后一次投递在最近 24 小时内的行(评审 M4):GM 处置后紧接着封号踢下线的那种行会一直已投递未确认,
@@ -331,7 +313,8 @@ spec:
               kPlayerInboxItemStateConflict,Ack 也只认 APPLIED;按 runbook「Battle 域条目卡住」(§6.1)查原因,
               不要作废、不要手改 SQL。
 
-        # 在线提醒积压:提醒从流行最后一次写入起悬了 5 分钟以上还没落定(Kafka 写不进 / 节点镜像不对 / 领导者没在跑)。
+        # 在线提醒积压:提醒从流行最后一次写入起悬了 5 分钟以上还没落定(Kafka 写不进 / 节点镜像不对)。
+        # 没有领导者时这个数是 0,这条和上面两条都不会响,由 GaugeReadingStale 报。
         # 补发没落定时把 notify_due_ms 推到 now + 退避(评审 L6),所以积压按流行的 updated_ms 起算,退避中的流照样计入。
         - alert: PlayerInboxNotifyBacklog
           expr: |
@@ -347,9 +330,9 @@ spec:
               没落定的提醒按退避重试:30 秒起、每次翻倍、封顶 30 分钟。Kafka 写不进(error)、目标 UUID 为空(empty_uuid)、
               节点镜像未同步(nodes_unsynced)、节点身份不明(node_ambiguous)会一直重试,问题不解决告警就一直亮;
               镜像里查不到位置记录里的节点(node_missing,多为 etcd 租约抖动)悬满 1 小时才落定,节点真没了时告警约亮 50 分钟后自行消失。
-              按 player_inbox_notify_total{result} 各取值的增速判断是哪一类,再查 Kafka 写入、scene 节点注册与领导者选举。
+              按 player_inbox_notify_total{result} 各取值的增速判断是哪一类,再查 Kafka 写入与 scene 节点注册。
 
-        # 独占库连接池长期用满:落地拉取的快路径是不加锁的点读,但锁路径持流行行锁等 1s;池满时 Fetch / Ack 排队,
+        # 独占库连接池长期用满:Fetch / Ack 都在事务里持角色护栏与流行的行锁,池满时它们排队,
         # scene 侧表现为超时退避(不阻断进场,IB-7)。按副本分别看(一个副本满、另一个闲时求和会被摊平)。
         - alert: PlayerInboxSqlPoolSaturated
           expr: |
@@ -362,7 +345,7 @@ spec:
           annotations:
             summary: "player-inbox {{ $labels.instance }} 的 MySQL 连接池长期用满(占比 {{ $value | printf \"%.2f\" }})"
             description: >-
-              持续 15 分钟在用连接占上限 90% 以上。先看 go_sql_wait_duration_seconds_total 的增速与 fetch_total{path="locked"};
+              持续 15 分钟在用连接占上限 90% 以上。先看 go_sql_wait_duration_seconds_total 与 fetch_total、ack_total 的增速;
               调大 MySQL.MaxOpenConn 必须同步 MySQL 连接总账(k8s_deploy.ps1 Get-MysqlConnectionLedger)与 mysql.yaml 的 max_connections。
 
         # UNKNOWN 报告被终结为 SETTLED_UNKNOWN:消费方水位已过这一条、原结局已被挤出最近结局环(§4.3、§7.7)。
@@ -415,84 +398,50 @@ spec:
               COSMETIC_GIFT_REVOKE,再查收件箱各副本时钟;按 docs/ops/player-inbox-runbook.md「好友赠礼撤回」处理。
               修好之后行会自己投出,不要手工改表。
 
-    # 定时对账本身的健康(评审 L4、M5、M6)。对账结论的 critical 告警是上面的 PlayerInboxReconcileMismatch;
-    # 这一组管「对账有没有在跑、跑没跑全、读到的账本能不能当证据」。对账只在领导者上跑,计数器每个副本各报一份,一律 sum()。
-    - name: player-inbox.reconcile
+    # 终态载荷置空(设计 §9.1「分片归属」):每个 stable 副本每 10 分钟清一轮自己负责的分片。
+    - name: player-inbox.payload-clear
       interval: 5m
       rules:
-        # 对账存活:对账开着,3 个间隔内却一轮成功的都没有(各副本的分片成员表一直没就绪、轮次一直失败或超时)。
-        # 2026-11-06 起每个 stable 副本按自己负责的分片各跑各的轮次,sum() 照旧成立。
-        # 窗口 3h = 3 × PlayerInbox.ReconcileIntervalMinutes(go/player_inbox/etc/player_inbox.yaml 为 60,K8s ConfigMap 原样镜像);
-        # 改了间隔要同步改这里的 [3h]。
-        # ReconcileIntervalMinutes = 0 表示关掉对账,规则读不到配置:rounds_total 的三条序列照样预置为 0、一直不涨,
-        # 只看第一个条件就会误报。第二个条件要求最近 7 天里对账至少跑过一轮(任一 result),从没跑过的环境不告警。
-        # 代价:开着却一轮都没跑过(从来没选出领导者、循环没起来)的环境这里看不到,靠上线验收兜;
-        # 有意关掉对账之后本条最多再亮 7 天,在 Alertmanager 静默即可。
-        - alert: PlayerInboxReconcileStalled
+        # 各副本每轮报自己负责几片,合计应为 64;低于 64 = 有的分片没人清,库只涨不降,不影响玩家数据。
+        # for 30m 盖住滚动重启(进程起来要等满一轮才报数)和成员变动的空档。
+        # TerminalPayloadRetentionDays = 0(不置空)的副本没有这条序列,全部副本都关掉时规则不触发。
+        - alert: PlayerInboxPayloadClearShardsUnowned
           expr: |
-            sum(increase(player_inbox_reconcile_rounds_total{result="ok"}[3h])) == 0
-            and on ()
-            max_over_time((sum(player_inbox_reconcile_rounds_total))[7d:30m]) > 0
-          for: 10m
+            sum(player_inbox_payload_clear_owned_shards) < 64
+          for: 30m
           labels:
             severity: warning
           annotations:
-            summary: "收件箱定时对账 3 小时内没有一轮成功"
+            summary: "收件箱有分片没有副本负责置空过期载荷(合计 {{ $value | printf \"%.0f\" }} / 64)"
             description: >-
-              player_inbox_reconcile_rounds_total{result="ok"} 3 小时没涨,而最近 7 天里对账跑过。丢数据、回档造成的不一致
-              这期间发现不了。先看有没有领导者(收件箱 INFO 日志 `Maintenance leader acquired`),再看
-              player_inbox_reconcile_rounds_total{result=~"error|timeout"} 与 ERROR 日志 `Reconcile round`。
-              有意关掉了对账(PlayerInbox.ReconcileIntervalMinutes = 0)时本条最多再亮 7 天,静默即可。
+              持续 30 分钟,各副本负责的分片加起来不到 64,没人负责的那几片过期载荷一直留着。多半是有副本读不到 etcd 里的
+              成员表,或成员表里还留着已经不在的副本:看收件箱 ERROR 日志 `Shard owners:`,再按实例比对
+              player_inbox_payload_clear_owned_shards 与 etcd 里 player_inbox 的注册。恢复后自己补清,不用手工处理。
 
-        # 对账轮次失败或超时:error = 收集分片时读库失败等;timeout = 本轮用完 min(间隔, 2 分钟) 的预算。
-        # 单个玩家的账本读失败不算轮次失败,只让那一片的读数变成下界(见 reconcile_ledger_read_total{result="error"})。
-        - alert: PlayerInboxReconcileRoundsFailing
+    # 后台循环停住(口径与设计同 docs/design/assetop-redelivery-sharding-20261110.md §14.3,实现在 go/shared/looplive):
+    # 每个循环起来时写一次 player_inbox_loop_last_run_unixtime{point},之后每一轮正常返回(失败也算)就写;
+    # panic 的一轮被兜住、不写;循环有意停止(卸任、停机)时删掉序列。按副本、按循环逐条判。
+    # 契约测试 tools/scripts/tests/loop_liveness_alerts_contract.tests.ps1 钉住指标名、式子,以及阈值不小于
+    # 3 × (最长间隔 + 一轮最长预算):最慢的是容量巡检,1 小时一轮。
+    - name: player-inbox.loop-liveness
+      interval: 60s
+      rules:
+        # 停住的循环自己不报错:按分片置空载荷的副本停住了,负责片数之和照样是 64,PlayerInboxPayloadClearShardsUnowned 看不出来;
+        # 赠礼退款、撤回的循环停住了,欠款行就一直留在库里。
+        - alert: PlayerInboxLoopStalled
           expr: |
-            sum by (result) (increase(player_inbox_reconcile_rounds_total{result=~"error|timeout"}[2h])) > 0
-          for: 0m
+            time() - player_inbox_loop_last_run_unixtime > 14400
+          for: 5m
           labels:
             severity: warning
           annotations:
-            summary: "收件箱定时对账有轮次 {{ $labels.result }}"
+            summary: "收件箱副本 {{ $labels.pod }} 的后台循环 {{ $labels.point }} 已超过 4 小时没有跑完一轮"
             description: >-
-              过去 2 小时约 {{ $value | printf "%.0f" }} 轮 {{ $labels.result }}。ERROR 日志 `Reconcile round failed` /
-              `Reconcile round ran out of` 写明已判定 / 计划的玩家数与起始分片;没读完的分片沿用上次读数。
-              timeout 多见于 data_service 读账本变慢(GetPlayerInboxLedger)或收件箱库变慢。持续失败时 PlayerInboxReconcileStalled 也会亮。
-
-        # 对账截断(评审 M5):一轮没核对完窗口(某片读满单片上限 500 行,或玩家数到 2000)。
-        # 起点每轮前移 4 片,截断持续时每片至多隔 16 轮读完一次;被单片上限截掉的是一片里最老的行,
-        # 这一片持续有新行顶着时它们一直核对不到。
-        - alert: PlayerInboxReconcileTruncated
-          expr: |
-            sum(increase(player_inbox_reconcile_truncated_total[6h])) > 0
-          for: 0m
-          labels:
-            severity: warning
-          annotations:
-            summary: "收件箱定时对账有轮次被截断,没有核对完整个窗口"
-            description: >-
-              过去 6 小时约 {{ $value | printf "%.0f" }} 轮截断。ERROR 日志 `Reconcile round truncated` 写明起始分片、扫了几片、
-              哪些分片读满上限、停在哪片。截断期间没读到的分片沿用上次读数,critical 的 PlayerInboxReconcileMismatch 可能偏低。
-              量级持续超出(例如批量处置之后)时缩短 PlayerInbox.ReconcileWindowHours(不要少于 16 个对账间隔,
-              否则截断期间可能有分片整个窗口都轮不到),或调大代码里的上限。
-
-        # 对账读到结构不合法的已落盘账本(评审 M6、A 批修复 R2):domain 为 0 或重复、单域环超过 32 条、环里 seq 为 0 / 不严格升序 /
-        # 越过水位、结局不可记,这几条与 C++ ValidateLedger 同口径;收件箱另查 request_id 为 0,C++ 不查这一项。
-        # 结论按 unknown 算,不计入不一致读数。每轮都会重读同一名玩家,所以数的是读次数,不是玩家数。
-        - alert: PlayerInboxReconcileLedgerInvalid
-          expr: |
-            sum(increase(player_inbox_reconcile_ledger_read_total{result="invalid"}[2h])) > 0
-          for: 0m
-          labels:
-            severity: warning
-          annotations:
-            summary: "收件箱对账读到结构不合法的已落盘账本"
-            description: >-
-              过去 2 小时约 {{ $value | printf "%.0f" }} 次读到不合法的账本。player_id 在收件箱 ERROR 日志
-              `persisted inbox ledger is structurally invalid` 里。多数情况下这名玩家在 scene 上也会判账本损坏、收件箱停用
-              (在线时亮 ScenePlayerInboxLedgerInvalid,scene 日志 metric=inbox_ledger_invalid),处置一直不执行。收件箱比 scene 多查一条 request_id 为 0:
-              只有这一项不合法时 scene 不判损坏、找不到 inbox_ledger_invalid,同 seq 的行再投递时表现为 metric=inbox_replay_mismatch。
-              按 docs/ops/player-inbox-runbook.md「账本损坏」处理,**不要清空账本重建**:那会让已执行过的处置再执行一次。
+              最近一次跑完一轮是 {{ $value | printf "%.0f" }} 秒之前。每一轮都有时间预算,正常不会这么久:要么卡在某一轮里,
+              要么每一轮都 panic(看 safego_panic_total 同一个 point 与日志事件 goroutine_panic 的栈)。
+              各个 point 停住的后果:notify_resend 只是提醒晚到;gift_refund_relay、gift_revoke_relay 是欠玩家的退款、撤回到不了;
+              terminal_payload_clear 是这个副本名下的过期载荷不清、库一直涨;gauges 见 GaugeReadingStale;
+              db_capacity_guard 是库容量没人看。先留下这个副本的 goroutine 栈,再重启它:领导者的循环由下一任接手,分片由别的副本接手。
 
     - name: player-inbox.info
       interval: 5m
@@ -644,8 +593,8 @@ spec:
             description: >-
               过去 10 分钟最多约 {{ $value | printf "%.0f" }} 名玩家:收件箱全部域停用,处置一直不执行,表面上与离线无异。
               scene 日志 `metric=inbox_ledger_invalid` 给出 player_id 与 reason=(source=loader 每次加载一条 ERROR,在线期间 source=apply_gate
-              每 8 次退避补打一条 WARN)。收件箱侧的 PlayerInboxReconcileLedgerInvalid 是同一类问题,但收件箱比 scene 多查一条 request_id 为 0:
-              只有这一项不合法时 scene 不判损坏,问题表现为 ScenePlayerInboxReplayMismatch。按 docs/ops/player-inbox-runbook.md §10.4 处理,
+              每 8 次退避补打一条 WARN)。环里 request_id 为 0 不在 scene 的检查里,只有这一项不合法时表现为 ScenePlayerInboxReplayMismatch
+              (ReconcilePlayer 与强制作废会查出来)。按 docs/ops/player-inbox-runbook.md §10.4 处理,
               **不要清空账本重建**:那会让已执行过的处置再执行一次。
             runbook_url: docs/ops/player-inbox-runbook.md
 

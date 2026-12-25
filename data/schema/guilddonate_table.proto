@@ -38,8 +38,8 @@ message GuildDonateTable {
   uint64 contribution_gain = 5;
   // 每次增加的帮会资金
   uint64 funds_gain = 6;
-  // 每游戏日次数上限(>=1);游戏日 = UTC+8 每天 05:00 切日
-  uint32 daily_limit = 7;
+  // 每周次数上限(>=1);UTC+8 周一 05:00 切周(go/shared/gameday 的 WeekKey)
+  uint32 weekly_limit = 7;
   // 需要的帮会等级(1..GuildLevel 最高级)
   uint32 min_guild_level = 8;
 }

@@ -2481,20 +2481,18 @@ func (x *GuildNameHoldRecord) GetHeldUntilMs() uint64 {
 
 // 锁序位置 13:三座灵脉归属、旗势、整备护盾与每小时分红游标。
 type GuildWarLeylineRecord struct {
-	state               protoimpl.MessageState `protogen:"open.v1"`
-	ZoneId              uint32                 `protobuf:"varint,1,opt,name=zone_id,json=zoneId,proto3" json:"zone_id,omitempty"`
-	LeylineId           uint32                 `protobuf:"varint,2,opt,name=leyline_id,json=leylineId,proto3" json:"leyline_id,omitempty"`               // 1..3;所在地图以 go/guild/internal/war/rules.go 的 AllLeylines 为准
-	OwnerGuildId        uint64                 `protobuf:"varint,3,opt,name=owner_guild_id,json=ownerGuildId,proto3" json:"owner_guild_id,omitempty"`    // 0 = 无主(原生灵脉守卫镇守)
-	BannerHp            uint32                 `protobuf:"varint,4,opt,name=banner_hp,json=bannerHp,proto3" json:"banner_hp,omitempty"`                  // 0..1000
-	ShieldUntilMs       uint64                 `protobuf:"varint,5,opt,name=shield_until_ms,json=shieldUntilMs,proto3" json:"shield_until_ms,omitempty"` // 易主整备护盾截止时刻
-	CapturedAtMs        uint64                 `protobuf:"varint,6,opt,name=captured_at_ms,json=capturedAtMs,proto3" json:"captured_at_ms,omitempty"`
-	LastDividendAtMs    uint64                 `protobuf:"varint,7,opt,name=last_dividend_at_ms,json=lastDividendAtMs,proto3" json:"last_dividend_at_ms,omitempty"`        // 多副本幂等周期分红推进时间戳
-	DividendWeekKey     uint32                 `protobuf:"varint,8,opt,name=dividend_week_key,json=dividendWeekKey,proto3" json:"dividend_week_key,omitempty"`             // 本周已产分红计数对应的周键
-	WeeklyDividendCount uint32                 `protobuf:"varint,9,opt,name=weekly_dividend_count,json=weeklyDividendCount,proto3" json:"weekly_dividend_count,omitempty"` // 本周已产分红份数(上限 24)
-	LastSiegeAlertMs    uint64                 `protobuf:"varint,10,opt,name=last_siege_alert_ms,json=lastSiegeAlertMs,proto3" json:"last_siege_alert_ms,omitempty"`       // 踢馆警报 60s 节流时间戳
-	UpdatedMs           uint64                 `protobuf:"varint,11,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	ZoneId           uint32                 `protobuf:"varint,1,opt,name=zone_id,json=zoneId,proto3" json:"zone_id,omitempty"`
+	LeylineId        uint32                 `protobuf:"varint,2,opt,name=leyline_id,json=leylineId,proto3" json:"leyline_id,omitempty"`               // 1..3;所在地图以 go/guild/internal/war/rules.go 的 AllLeylines 为准
+	OwnerGuildId     uint64                 `protobuf:"varint,3,opt,name=owner_guild_id,json=ownerGuildId,proto3" json:"owner_guild_id,omitempty"`    // 0 = 无主(原生灵脉守卫镇守)
+	BannerHp         uint32                 `protobuf:"varint,4,opt,name=banner_hp,json=bannerHp,proto3" json:"banner_hp,omitempty"`                  // 0..1000
+	ShieldUntilMs    uint64                 `protobuf:"varint,5,opt,name=shield_until_ms,json=shieldUntilMs,proto3" json:"shield_until_ms,omitempty"` // 易主整备护盾截止时刻
+	CapturedAtMs     uint64                 `protobuf:"varint,6,opt,name=captured_at_ms,json=capturedAtMs,proto3" json:"captured_at_ms,omitempty"`
+	LastDividendAtMs uint64                 `protobuf:"varint,7,opt,name=last_dividend_at_ms,json=lastDividendAtMs,proto3" json:"last_dividend_at_ms,omitempty"`  // 分红算到哪一刻:每守满一个周期往前推一格,易主时从占领那一刻重新起算
+	LastSiegeAlertMs uint64                 `protobuf:"varint,10,opt,name=last_siege_alert_ms,json=lastSiegeAlertMs,proto3" json:"last_siege_alert_ms,omitempty"` // 踢馆警报 60s 节流时间戳
+	UpdatedMs        uint64                 `protobuf:"varint,11,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *GuildWarLeylineRecord) Reset() {
@@ -2572,20 +2570,6 @@ func (x *GuildWarLeylineRecord) GetCapturedAtMs() uint64 {
 func (x *GuildWarLeylineRecord) GetLastDividendAtMs() uint64 {
 	if x != nil {
 		return x.LastDividendAtMs
-	}
-	return 0
-}
-
-func (x *GuildWarLeylineRecord) GetDividendWeekKey() uint32 {
-	if x != nil {
-		return x.DividendWeekKey
-	}
-	return 0
-}
-
-func (x *GuildWarLeylineRecord) GetWeeklyDividendCount() uint32 {
-	if x != nil {
-		return x.WeeklyDividendCount
 	}
 	return 0
 }
@@ -2870,7 +2854,7 @@ type GuildWarPlayerStateRecord struct {
 	StreakDistinctCount   uint32                 `protobuf:"varint,8,opt,name=streak_distinct_count,json=streakDistinctCount,proto3" json:"streak_distinct_count,omitempty"`          // 连胜期内击败的不同对手数(悬赏需 >=2)
 	StreakLastOpponentId  uint64                 `protobuf:"varint,9,opt,name=streak_last_opponent_id,json=streakLastOpponentId,proto3" json:"streak_last_opponent_id,omitempty"`     // 防同一人刷连胜
 	WeeklyWeekKey         uint32                 `protobuf:"varint,10,opt,name=weekly_week_key,json=weeklyWeekKey,proto3" json:"weekly_week_key,omitempty"`                           // 下面三列对应的 ISO 周键
-	WeeklyMerit           uint64                 `protobuf:"varint,11,opt,name=weekly_merit,json=weeklyMerit,proto3" json:"weekly_merit,omitempty"`                                   // 本人本周战功(>=30 解锁周箱与分红)
+	WeeklyMerit           uint64                 `protobuf:"varint,11,opt,name=weekly_merit,json=weeklyMerit,proto3" json:"weekly_merit,omitempty"`                                   // 本人本周战功(到 GuildWarRule.dividend_min_personal_merit 才能领周箱与分红)
 	MilestoneClaimedMask  uint32                 `protobuf:"varint,12,opt,name=milestone_claimed_mask,json=milestoneClaimedMask,proto3" json:"milestone_claimed_mask,omitempty"`      // 本周已领里程碑位图(bit 0..3 对应档位 1..4,换帮不重置)
 	DividendClaimedCount  uint32                 `protobuf:"varint,13,opt,name=dividend_claimed_count,json=dividendClaimedCount,proto3" json:"dividend_claimed_count,omitempty"`      // 本周已领灵脉分红份数(上限 12,换帮不重置)
 	BountyProtectUntilMs  uint64                 `protobuf:"varint,14,opt,name=bounty_protect_until_ms,json=bountyProtectUntilMs,proto3" json:"bounty_protect_until_ms,omitempty"`    // 被成功追杀销单后 30 分钟免再挂保护截止
@@ -3676,20 +3660,20 @@ func (x *GuildJianghuRivalSummaryRecord) GetLastBattleMs() uint64 {
 
 // 锁序位置 21:帮派生死状恩怨墙近期战绩(每帮保留最近 20 场,按 (guild_id, battle_id) 幂等去重)。
 type GuildJianghuGrudgeRecord struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
-	GuildId          uint64                 `protobuf:"varint,1,opt,name=guild_id,json=guildId,proto3" json:"guild_id,omitempty"`
-	BattleId         uint64                 `protobuf:"varint,2,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
-	RivalGuildId     uint64                 `protobuf:"varint,3,opt,name=rival_guild_id,json=rivalGuildId,proto3" json:"rival_guild_id,omitempty"`
-	RivalGuildName   string                 `protobuf:"bytes,4,opt,name=rival_guild_name,json=rivalGuildName,proto3" json:"rival_guild_name,omitempty"`
-	OutcomeForGuild  uint32                 `protobuf:"varint,5,opt,name=outcome_for_guild,json=outcomeForGuild,proto3" json:"outcome_for_guild,omitempty"` // 1=胜, 2=负, 3=平
-	WritTier         uint32                 `protobuf:"varint,6,opt,name=writ_tier,json=writTier,proto3" json:"writ_tier,omitempty"`                        // 1=普通战书, 2=金帖生死状
-	TeamSize         uint32                 `protobuf:"varint,7,opt,name=team_size,json=teamSize,proto3" json:"team_size,omitempty"`
-	TotalRounds      uint32                 `protobuf:"varint,8,opt,name=total_rounds,json=totalRounds,proto3" json:"total_rounds,omitempty"`
-	OurCaptainName   string                 `protobuf:"bytes,9,opt,name=our_captain_name,json=ourCaptainName,proto3" json:"our_captain_name,omitempty"`
-	RivalCaptainName string                 `protobuf:"bytes,10,opt,name=rival_captain_name,json=rivalCaptainName,proto3" json:"rival_captain_name,omitempty"`
-	FinishedMs       uint64                 `protobuf:"varint,11,opt,name=finished_ms,json=finishedMs,proto3" json:"finished_ms,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	GuildId         uint64                 `protobuf:"varint,1,opt,name=guild_id,json=guildId,proto3" json:"guild_id,omitempty"`
+	BattleId        uint64                 `protobuf:"varint,2,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
+	RivalGuildId    uint64                 `protobuf:"varint,3,opt,name=rival_guild_id,json=rivalGuildId,proto3" json:"rival_guild_id,omitempty"`
+	RivalGuildName  string                 `protobuf:"bytes,4,opt,name=rival_guild_name,json=rivalGuildName,proto3" json:"rival_guild_name,omitempty"`
+	OutcomeForGuild uint32                 `protobuf:"varint,5,opt,name=outcome_for_guild,json=outcomeForGuild,proto3" json:"outcome_for_guild,omitempty"` // 1=胜, 2=负, 3=平
+	WritTier        uint32                 `protobuf:"varint,6,opt,name=writ_tier,json=writTier,proto3" json:"writ_tier,omitempty"`                        // 1=普通战书, 2=金帖生死状
+	TeamSize        uint32                 `protobuf:"varint,7,opt,name=team_size,json=teamSize,proto3" json:"team_size,omitempty"`
+	TotalRounds     uint32                 `protobuf:"varint,8,opt,name=total_rounds,json=totalRounds,proto3" json:"total_rounds,omitempty"`
+	FinishedMs      uint64                 `protobuf:"varint,11,opt,name=finished_ms,json=finishedMs,proto3" json:"finished_ms,omitempty"`
+	OurCaptainId    uint64                 `protobuf:"varint,12,opt,name=our_captain_id,json=ourCaptainId,proto3" json:"our_captain_id,omitempty"`
+	RivalCaptainId  uint64                 `protobuf:"varint,13,opt,name=rival_captain_id,json=rivalCaptainId,proto3" json:"rival_captain_id,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *GuildJianghuGrudgeRecord) Reset() {
@@ -3778,23 +3762,23 @@ func (x *GuildJianghuGrudgeRecord) GetTotalRounds() uint32 {
 	return 0
 }
 
-func (x *GuildJianghuGrudgeRecord) GetOurCaptainName() string {
-	if x != nil {
-		return x.OurCaptainName
-	}
-	return ""
-}
-
-func (x *GuildJianghuGrudgeRecord) GetRivalCaptainName() string {
-	if x != nil {
-		return x.RivalCaptainName
-	}
-	return ""
-}
-
 func (x *GuildJianghuGrudgeRecord) GetFinishedMs() uint64 {
 	if x != nil {
 		return x.FinishedMs
+	}
+	return 0
+}
+
+func (x *GuildJianghuGrudgeRecord) GetOurCaptainId() uint64 {
+	if x != nil {
+		return x.OurCaptainId
+	}
+	return 0
+}
+
+func (x *GuildJianghuGrudgeRecord) GetRivalCaptainId() uint64 {
+	if x != nil {
+		return x.RivalCaptainId
 	}
 	return 0
 }
@@ -4507,7 +4491,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\ahold_id\x18\x01 \x01(\x04R\x06holdId\x12\x1b\n" +
 	"\tname_norm\x18\x02 \x01(\tR\bnameNorm\x12\x19\n" +
 	"\bguild_id\x18\x03 \x01(\x04R\aguildId\x12\"\n" +
-	"\rheld_until_ms\x18\x04 \x01(\x04R\vheldUntilMs:.\x8a\x92\xf4\x01\x0fguild_name_hold\x92\x92\xf4\x01\ahold_id\xe2\x92\xf4\x01\tname_norm\"\xff\x03\n" +
+	"\rheld_until_ms\x18\x04 \x01(\x04R\vheldUntilMs:.\x8a\x92\xf4\x01\x0fguild_name_hold\x92\x92\xf4\x01\ahold_id\xe2\x92\xf4\x01\tname_norm\"\xd5\x03\n" +
 	"\x15GuildWarLeylineRecord\x12\x17\n" +
 	"\azone_id\x18\x01 \x01(\rR\x06zoneId\x12\x1d\n" +
 	"\n" +
@@ -4516,13 +4500,12 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\tbanner_hp\x18\x04 \x01(\rR\bbannerHp\x12&\n" +
 	"\x0fshield_until_ms\x18\x05 \x01(\x04R\rshieldUntilMs\x12$\n" +
 	"\x0ecaptured_at_ms\x18\x06 \x01(\x04R\fcapturedAtMs\x12-\n" +
-	"\x13last_dividend_at_ms\x18\a \x01(\x04R\x10lastDividendAtMs\x12*\n" +
-	"\x11dividend_week_key\x18\b \x01(\rR\x0fdividendWeekKey\x122\n" +
-	"\x15weekly_dividend_count\x18\t \x01(\rR\x13weeklyDividendCount\x12-\n" +
+	"\x13last_dividend_at_ms\x18\a \x01(\x04R\x10lastDividendAtMs\x12-\n" +
 	"\x13last_siege_alert_ms\x18\n" +
 	" \x01(\x04R\x10lastSiegeAlertMs\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\v \x01(\x04R\tupdatedMs:@\x8a\x92\xf4\x01\x11guild_war_leyline\x92\x92\xf4\x01\x12zone_id,leyline_idڒ\xf4\x01\x0eowner_guild_id\"\x91\x03\n" +
+	"updated_ms\x18\v \x01(\x04R\tupdatedMs:@\x8a\x92\xf4\x01\x11guild_war_leyline\x92\x92\xf4\x01\x12zone_id,leyline_idڒ\xf4\x01\x0eowner_guild_idJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
+	"R\x11dividend_week_keyR\x15weekly_dividend_count\"\x91\x03\n" +
 	"\x16GuildWarGarrisonRecord\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x04R\aguildId\x12\x1d\n" +
 	"\n" +
@@ -4651,7 +4634,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\x04wins\x18\x04 \x01(\rR\x04wins\x12\x16\n" +
 	"\x06losses\x18\x05 \x01(\rR\x06losses\x12\x14\n" +
 	"\x05draws\x18\x06 \x01(\rR\x05draws\x12$\n" +
-	"\x0elast_battle_ms\x18\a \x01(\x04R\flastBattleMs:X\x8a\x92\xf4\x01\x1bguild_jianghu_rival_summary\x92\x92\xf4\x01\x17guild_id,rival_guild_idڒ\xf4\x01\x17guild_id,last_battle_ms\"\xf6\x03\n" +
+	"\x0elast_battle_ms\x18\a \x01(\x04R\flastBattleMs:X\x8a\x92\xf4\x01\x1bguild_jianghu_rival_summary\x92\x92\xf4\x01\x17guild_id,rival_guild_idڒ\xf4\x01\x17guild_id,last_battle_ms\"\xa0\x04\n" +
 	"\x18GuildJianghuGrudgeRecord\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x04R\aguildId\x12\x1b\n" +
 	"\tbattle_id\x18\x02 \x01(\x04R\bbattleId\x12$\n" +
@@ -4660,12 +4643,13 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\x11outcome_for_guild\x18\x05 \x01(\rR\x0foutcomeForGuild\x12\x1b\n" +
 	"\twrit_tier\x18\x06 \x01(\rR\bwritTier\x12\x1b\n" +
 	"\tteam_size\x18\a \x01(\rR\bteamSize\x12!\n" +
-	"\ftotal_rounds\x18\b \x01(\rR\vtotalRounds\x12(\n" +
-	"\x10our_captain_name\x18\t \x01(\tR\x0eourCaptainName\x12,\n" +
-	"\x12rival_captain_name\x18\n" +
-	" \x01(\tR\x10rivalCaptainName\x12\x1f\n" +
+	"\ftotal_rounds\x18\b \x01(\rR\vtotalRounds\x12\x1f\n" +
 	"\vfinished_ms\x18\v \x01(\x04R\n" +
-	"finishedMs:P\x8a\x92\xf4\x01\x1bguild_jianghu_grudge_record\x92\x92\xf4\x01\x12guild_id,battle_idڒ\xf4\x01\x14guild_id,finished_ms\"\xd8\x05\n" +
+	"finishedMs\x12$\n" +
+	"\x0eour_captain_id\x18\f \x01(\x04R\fourCaptainId\x12(\n" +
+	"\x10rival_captain_id\x18\r \x01(\x04R\x0erivalCaptainId:P\x8a\x92\xf4\x01\x1bguild_jianghu_grudge_record\x92\x92\xf4\x01\x12guild_id,battle_idڒ\xf4\x01\x14guild_id,finished_msJ\x04\b\t\x10\n" +
+	"J\x04\b\n" +
+	"\x10\vR\x10our_captain_nameR\x12rival_captain_name\"\xd8\x05\n" +
 	"\x12GuildWarFeudRecord\x12\x17\n" +
 	"\afeud_id\x18\x01 \x01(\x04R\x06feudId\x12\x17\n" +
 	"\azone_id\x18\x02 \x01(\rR\x06zoneId\x12&\n" +

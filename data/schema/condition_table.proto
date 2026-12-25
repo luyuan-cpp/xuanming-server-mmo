@@ -29,5 +29,7 @@ message ConditionTable {
   uint32 target_count = 9;
   // 0: >= 1:> 2: <= 3: < 4:==
   uint32 comparison_op = 10;
+  // 目标文字,显示在任务目标和任务栏里
+  string description = 11;
   int32 design_note = 9001 [(cfg_owner) = "designer"];
 }

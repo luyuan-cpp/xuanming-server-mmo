@@ -303,7 +303,7 @@ func (c Config) AutoMigrateRequested() bool {
 }
 
 // ListenHostPort 把 ListenOn 拆成 host 与端口号。用 net.SplitHostPort 以正确处理 "[::]:50400"。
-// noderegistry 通告 IP 时要拿这里的 host 判断是不是 0.0.0.0 / ::(见 friend.go 的 advertisedHost)。
+// noderegistry 通告 IP 时要拿这里的 host 判断是不是 0.0.0.0 / ::(见 shared/noderegistry 的 AdvertisedHost)。
 func (c *Config) ListenHostPort() (string, uint32, error) {
 	host, portStr, err := net.SplitHostPort(c.ListenOn)
 	if err != nil {

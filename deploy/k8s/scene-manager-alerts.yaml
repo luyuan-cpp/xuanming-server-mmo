@@ -151,24 +151,26 @@ spec:
         # lost_leadership(刷新途中降级)。registry_failed 2026-11-05 随 zone 登记集合删除(按 zone 选主,
         # docs/design/control-plane-zone-scoping-20261105.md §4.3)。
         # 四条的阈值与 for 已定(2026-11-12),压测出基线后可调(AGENTS §6);依据是刷新拍长预算(5s 拍,2s 为 40%)、for 5 分钟盖住选主切换;代码未编译、未实测。
+        # 停摆按 namespace 判(2026-12-25;一个 zone 一个 namespace):2026-11-05 起每个 zone 各选各的领导者,原来全局求和,
+        # 只要还有一个区在刷,别的区停了就看不出来。
         - alert: SceneManagerLoadRefreshStalled
           expr: |
-            sum(increase(scene_manager_load_refresh_total[2m])) == 0
+            sum by (namespace) (increase(scene_manager_load_refresh_total[2m])) == 0
             or absent(scene_manager_load_refresh_total)
           for: 5m
           labels:
             severity: warning
           annotations:
-            summary: "scene_manager 负载分刷新停摆超过 5 分钟(没有领导者在刷新)"
+            summary: "scene_manager 负载分刷新停摆超过 5 分钟(没有领导者在刷新),namespace={{ $labels.namespace }}"
             description: |
-              正常时领导者每 5s 记一次 scene_manager_load_refresh_total。连续 2 分钟没有增长、持续 5 分钟,说明
+              正常时每个区的领导者每 5s 记一次 scene_manager_load_refresh_total。这个区连续 2 分钟没有增长、持续 5 分钟,说明它
               没有领导者(选主失败 / 全部副本 LeaderEligible=false / 选主锁所在 Redis 不可写 / 全部副本都读不到 etcd、
               已退出选主:SceneManagerLeaderCandidacySuspended 会同时亮,2026-12-05 起够不着 etcd 的副本不再留在任上),
               或领导者卡在 fullSync 的 3s 重试循环(存活集闸门压住了快照:SceneManagerNodeViewHeld 会同时亮)、
               load reporter 的 goroutine 被阻塞。
               影响:负载分与类型镜像停在最后一次的值,选点按旧分;每节点看板整片变空;同一条 goroutine 上的
-              死节点清扫、推迟摘除多半一起停。absent 分支 = 没有任何 scene_manager 导出本指标(没抓到 /metrics,
-              或全部是 2026-10-16 之前的旧版本)。
+              死节点清扫、推迟摘除多半一起停。namespace 为空 = absent 分支:没有任何 scene_manager 导出本指标(没抓到
+              /metrics,或全部是 2026-10-16 之前的旧版本)。
               处置:先查 sum by (namespace) (scene_manager_is_leader)(每个 zone 应恒为 1:2026-11-05 起按 zone 选主);再看领导者日志里的
               "[LoadReporter] full sync failed" / "watch interrupted" / "resync requested",以及 etcd 与选主锁所在
               Redis 的健康。滚动升级期间领导者若仍是旧版本(不导出本指标),本告警会误报,升级窗口内对它加 silence。
@@ -988,7 +990,8 @@ spec:
             runbook_url: docs/ops/cross-zone-failure-test-runbook.md
 
     # --- 成员集合对账(docs/design/redis-player-store-cluster.md §5.10,internal/logic/scene_member_reconcile.go)-------
-    # 只有领导者跑,计数器按 sum 聚合。redis_player_cluster_contract 的告警用例核对指标名与 outcome 取值。
+    # 只有领导者跑,2026-11-05 起每个 zone 各一个:停摆那条按 namespace 判(2026-12-25),全局求和时一个区停了会被别的区盖住;
+    # 另两条判「出现过没有」,按 sum 聚合即可。redis_player_cluster_contract 的告警用例核对指标名、outcome 取值与停摆的分组。
     - name: scene-manager.scene-member-reconcile
       interval: 30s
       rules:
@@ -1014,16 +1017,16 @@ spec:
             summary: "scene_manager 成员集合对账持续摘除残留成员"
             description: "正常运行时进场与离场各自维护成员集合,对账应当摘不到什么。1 小时摘除超过 100 个且持续 1 小时:查 scene_manager 重启记录,再按设计 §5.10 的入口表核对摘成员的路径。阈值是起步值。"
 
-        # 走完一遍的次数长时间不涨:预算跟不上成员数,或领导者卡住。一遍的时长约 成员总数 ÷ 2000 × 10s(100 万在线约 2.8 小时)。
+        # 走完一遍的次数长时间不涨:预算跟不上成员数,或领导者卡住。一遍的时长约 本区成员总数 ÷ 2000 × 10s(100 万在线约 2.8 小时)。
         - alert: SceneManagerSceneMemberReconcileStalled
           expr: |
-            sum(increase(scene_manager_scene_member_reconcile_passes_total[12h])) == 0
+            sum by (namespace) (increase(scene_manager_scene_member_reconcile_passes_total[12h])) == 0
           for: 1h
           labels:
             severity: warning
           annotations:
-            summary: "scene_manager 成员集合对账 12 小时没有走完一遍"
-            description: "看领导者是否在换,再看 SceneMemberReconcile.MembersPerRound / ScansPerRound 的预算是否跟不上成员总数。残留成员的摘除因此变慢,不影响进场主路径。"
+            summary: "{{ $labels.namespace }} 的 scene_manager 成员集合对账 12 小时没有走完一遍"
+            description: "看这个区的领导者是否在换,再看 SceneMemberReconcile.MembersPerRound / ScansPerRound 的预算是否跟不上成员总数。残留成员的摘除因此变慢,不影响进场主路径。"
 
         # --- 新场景登记(scene_manager_scene_registration_total,go/scene_manager/internal/logic/scene_registration.go)---
         # 新场景的全部 Redis 状态由一段脚本登记。kind 为 instance / world_channel;outcome:

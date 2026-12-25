@@ -4,6 +4,7 @@
 ///<<< BEGIN WRITING YOUR CODE
 #include "table/proto/tip/common_error_tip.pb.h"
 #include "table/proto/tip/skill_error_tip.pb.h"
+#include "actor/actor_net_id.h"
 #include "proto/common/base/tip.pb.h"
 #include "combat/skill/system/skill.h"
 #include "macros/return_define.h"
@@ -44,6 +45,16 @@ if (const auto *skillRow = SkillTableManager::Instance().FindByIdSilent(skillTab
 	skillRow != nullptr && (skillRow->battle_model() == 1 || PlayerSkillSystem::IsPassiveSkill(*skillRow)))
 {
 	response->mutable_error_message()->set_id(kSkillCannotBeCastInCurrentState);
+	return;
+}
+
+// 别的玩家不能当实时施法的目标,否则改过的客户端能在主城把人打死(规则见 IsSceneCastTargetAllowed)。
+if (!PlayerSkillSystem::IsSceneCastTargetAllowed(player,
+	actor_net_id::Resolve(tlsEcs.actorRegistry, request->target_id())))
+{
+	LOG_WARN << "Reject ReleaseSkill: entity=" << entt::to_integral(player)
+			 << " targets another player, skill_table_id=" << skillTableId;
+	response->mutable_error_message()->set_id(kSkillInvalidTarget);
 	return;
 }
 

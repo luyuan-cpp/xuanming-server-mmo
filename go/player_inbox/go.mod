@@ -14,7 +14,7 @@ replace schemamigrate => ../schemamigrate
 require (
 	github.com/go-sql-driver/mysql v1.9.3
 	github.com/prometheus/client_golang v1.23.2
-	// 核心 Redis:读 player:{id}:owner_epoch(围栏上界)、player:{id}:location(在线提醒),以及维护选主锁。
+	// 核心 Redis:读 player:{id}:owner_epoch(STALE 分类)、player:{id}:location(在线提醒),以及维护选主锁。
 	github.com/redis/go-redis/v9 v9.17.3
 	github.com/segmentio/kafka-go v0.4.50
 	github.com/zeromicro/go-zero v1.10.0

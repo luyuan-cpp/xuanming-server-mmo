@@ -25,9 +25,10 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// DefaultBattleSeconds 是模板没有填 time_limit 时的战斗时长。
-// 与提交点的备战预算（authority.WorkLeaseMs，120 秒）相加正好是旧的固定期限 300 秒。
-const DefaultBattleSeconds = 180
+// DefaultBattleSeconds 是模板没有填 time_limit 或不在表里（切磋、江湖生死擂的模板 0）时的战斗时长。
+// 一回合 = 出手次数 × 1.5 秒 + 回合结束 3 秒 + 收集指令最多 25 秒，30 回合的生死擂要打得完，
+// 见 docs/planning/battle-round-flow-and-auto-command-v1.md §五。
+const DefaultBattleSeconds = 1800
 
 // MaxBattleSeconds 是单局战斗时长上限（负责人 2026-10-24 拍板 D6）。
 const MaxBattleSeconds = 3600
@@ -43,6 +44,7 @@ const (
 // DungeonRow 是 Dungeon 表里匹配用得到的部分。
 type DungeonRow struct {
 	Id               uint32
+	SceneId          uint32
 	MaxTeamSize      uint32
 	TimeLimitSeconds uint32
 	RoundLimit       uint32
@@ -190,6 +192,7 @@ func buildFromManagers(
 		}
 		rows.Dungeons = append(rows.Dungeons, DungeonRow{
 			Id:               row.GetId(),
+			SceneId:          row.GetSceneId(),
 			MaxTeamSize:      row.GetMaxTeamSize(),
 			TimeLimitSeconds: row.GetTimeLimit(),
 			RoundLimit:       row.GetRoundLimit(),
@@ -462,6 +465,26 @@ func ValidTrialVowMask(mask uint32) bool {
 	return (mask &^ TrialVowMaskAll) == 0
 }
 
+// MaxTrialRestraintTier 是「束修破境」三档压面板上限（0=常规100%，1=85%，2=70%，3=55%）。
+const MaxTrialRestraintTier uint32 = 3
+
+// ValidTrialRestraintTier 报告束修破境档位是否在 0..3 合法范围内。
+func ValidTrialRestraintTier(tier uint32) bool {
+	return tier <= MaxTrialRestraintTier
+}
+
+// RequiredWildSceneId 若该副本为卷四三境明雷首领（boss_trial_kind 12..14 且 scene_id > 1），返回必须身处的野外场景表 ID，否则返回 0。
+func (c *Catalog) RequiredWildSceneId(configId uint32) uint32 {
+	if c == nil {
+		return 0
+	}
+	d, ok := c.dungeons[configId]
+	if !ok || d.BossTrialKind < 12 || d.BossTrialKind > 14 || d.SceneId <= 1 {
+		return 0
+	}
+	return d.SceneId
+}
+
 // IsPermanentBossTrialKind 报告 boss_trial_kind 是否属于支持试炼誓约的常驻首领试炼（卷一/卷二/卷四）。
 func IsPermanentBossTrialKind(bossTrialKind uint32) bool {
 	return (bossTrialKind >= 1 && bossTrialKind <= 4) ||
@@ -536,7 +559,7 @@ func (c *Catalog) SkillCloneRuleForDungeon(configId uint32) battlepb.SkillCloneR
 
 // RoundLimit 返回引擎给这个模板定的回合上限，与引擎同一换算（见 EngineRoundDurationMs）。回合打满时引擎判
 // 进攻方（0 队）负，计分局把它改判平局（logic.ratedScoreA）。
-// 它和 BattleSeconds 是两个量：BattleSeconds 是 match 给的整场期限（缺省 180 秒、截断到 MaxBattleSeconds），
+// 它和 BattleSeconds 是两个量：BattleSeconds 是 match 给的整场期限（缺省 DefaultBattleSeconds、截断到 MaxBattleSeconds），
 // 期限打满由 battle 直接判平；回合上限只看表里的 time_limit，不截断、缺省 300 回合。
 // nil 目录（单测）与不在表里的模板（含切磋的模板 0）取引擎缺省。
 func (c *Catalog) RoundLimit(configId uint32) uint32 {

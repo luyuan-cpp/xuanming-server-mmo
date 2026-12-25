@@ -24,11 +24,11 @@
 
 ## Review Focus
 
-1. **混编小队 / 和平免战成员误拖入战**：野外或界面发起帮战时，若被点方小队含未入帮、低于等级门槛、已开和平免战或与发起方同帮成员，必须整单拒绝并返回 `kGuildWarTeamInvalid`，绝不将无关或和平玩家拖入战斗。（验证绑定至 Task 5 & Task 8）
-2. **远程界面偷拉野外跑图玩家**：帮会界面 `StartGuildWarBattle(TARGET_KIND_LIVE_PLAYER)` 只允许命中已主动开启「挂牌迎战」或位于灵脉战区内的异帮活人；普通野外路上跑图玩家只能由同图同线身边的敌帮现场点战，远程点名必须拒绝。（验证绑定至 Task 6）
-3. **跨副本灵脉 1 小时分红重复发放**：多 `go/guild` 副本并发运行周期分红巡检时，必须在 `guild_war_leyline` 行 `SELECT ... FOR UPDATE` 事务内校验 `now - last_dividend_at_ms >= 3600_000` 并推进时间戳，保证每小时仅产 1 份分红且周上限 24 份不被并发击穿。（验证绑定至 Task 6）
+1. **混编小队 / 和平免战成员误拖入战**：野外或界面发起帮战时，若被点方小队含未入帮、低于等级门槛、已开和平免战或与发起方同帮成员，必须整单拒绝并返回 `kGuildWarTeamInvalid`，绝不将无关或和平玩家拖入战斗。（验证绑定至 Task 5 & Task 8；这条 2026-12-24 才真正有代码，哪些队友会拦、哪些不拦见「参战名单规则」一节）
+2. **远程界面偷拉野外跑图玩家**：帮会界面 `StartGuildWarBattle(TARGET_KIND_LIVE_PLAYER)` 只允许命中已主动开启「挂牌迎战」或位于灵脉战区内的异帮活人；普通野外路上跑图玩家只能由同图同线身边的敌帮现场点战，远程点名必须拒绝。（验证绑定至 Task 6；这条 2026-12-24 才真正有代码，见「参战名单规则」一节）
+3. **跨副本灵脉 1 小时分红重复发放**：多 `go/guild` 副本并发运行周期分红巡检时，必须在 `guild_war_leyline` 行 `SELECT ... FOR UPDATE` 事务内校验 `now - last_dividend_at_ms >= 3600_000` 并推进时间戳，保证每小时仅产 1 份分红且周上限 24 份不被并发击穿。（验证绑定至 Task 6；这个巡检 2026-12-25 才真正有，见「灵脉分红改成后台入账」一节）
 4. **守旗阵 AI 快照污染个人存档或触发 660 额度**：`BattlePlayerSnapshot.ai_controlled = true` 的守旗单位绝不产生 `BattleSettlementData` 个人回写、绝不发送 `BattleEndS2C` 给守旗本人、绝不扣减或增加守旗本人 660 装备材料额度。（验证绑定至 Task 3 & Task 4）
-5. **追杀令洗钱 / 换帮白嫖周宝箱 / 重复 Kafka 投递**：同一目标全区同时仅限 1 张活跃追杀令且仅允许固定档位 + 10% 销毁税 + 禁同帮/好友发单 + 每日领赏上限 5 次；周里程碑领奖按 `(player_id, week_key)` 持久化防跳槽重领；`match-results` 重复投递同一 `battle_id` 经 `guild_war_battle` 主键幂等闸门拦截零重复发奖。（验证绑定至 Task 6）
+5. **追杀令洗钱 / 换帮白嫖周宝箱 / 重复 Kafka 投递**：同一目标全区同时仅限 1 张活跃追杀令且仅允许固定档位 + 10% 销毁税 + 禁同帮/好友发单 + 每日领赏上限 5 次；周里程碑领奖按 `(player_id, week_key)` 持久化防跳槽重领；`match-results` 重复投递同一 `battle_id` 经 `guild_war_battle` 主键幂等闸门拦截零重复发奖。（验证绑定至 Task 6；其中禁好友发单 2026-12-24 才真正有代码，见「参战名单规则」一节）
 
 ---
 
@@ -41,7 +41,7 @@
 | `proto/common/rollback/transaction_log.proto` | `TX_GUILD_BOUNTY_ESCROW = 41;`（`GUILD_DEBIT` 预扣追杀银两）<br>`TX_GUILD_WAR_REWARD = 42;`（`GUILD_CREDIT` 帮战银两/周宝箱/灵脉分红）<br>`TX_GUILD_BOUNTY_PAYOUT = 43;`（`GUILD_CREDIT` 追杀赏金/反杀赏金；2026-12-07 起不再含退款）<br>`TX_GUILD_BOUNTY_REFUND = 63;`（`GUILD_CREDIT` 发布人本金退还：到期退回、撕单退发布人那一半；不判获取封禁，2026-12-07 追加，见文末「帮战资产指令终结之后的提示」） |
 | `proto/match/match_service.proto` | `MatchMode`: `MATCH_MODE_GUILD_WAR_PVP = 9;`（真人帮战）、`MATCH_MODE_GUILD_WAR_SIEGE = 10;`（踢守旗阵/灵脉守卫） |
 | `proto/battle/battle_data.proto` | `BattlePlayerSnapshot`: `bool ai_controlled = 25;`（守旗阵托管单位）<br>`eBattleActivityKind`: `BATTLE_ACTIVITY_KIND_GUILD_WAR = 2;`<br>`BattleActivityContext`: `uint64 defender_guild_id = 8;`、`uint32 leyline_id = 9;`、`uint32 war_battle_kind = 10;`（1=界面真人/2=守旗踢馆/3=野外路遇/4=灵脉现场/5=追杀结单）、`uint64 bounty_id = 11;`、`repeated uint64 attacker_player_ids = 12;`、`repeated uint64 defender_player_ids = 13;`、`uint32 week_key = 14;`（仅紧凑 ID，绝不塞快照） |
-| `proto/battle/player_battle.proto` | `BattleStateS2C`: `uint32 guild_war_frenzy_stacks = 12;`（第 12 回合起每回合 +1，每层伤害 +15%、疗盾 -15%，客户端据此展示「决胜煞气」徽标） |
+| `proto/battle/player_battle.proto` | `BattleStateS2C`: `uint32 guild_war_frenzy_stacks = 12;`（第 12 回合起每回合 +1，每层伤害 +15%、疗盾 -15%，客户端据此展示「决胜煞气」徽标）。**没有加这个字段**：和论剑共用 `escalation_stacks = 22`、`escalation_start_round = 23`、`escalation_step_pct = 53`，见文末「决胜煞气」一节 |
 | `proto/match/match_internal.proto` | `StartGuildWarBattleRequest` / `StartGuildWarBattleResponse`（`MatchInternal.StartGuildWarBattle`）：带 `battle_config_id`、`match_mode`、`attacker_player_ids`、`defender_player_ids`、`repeated BattlePlayerSnapshot ai_defender_snapshots`、`BattleActivityContext activity_context`、`request_id`、`ServiceCallAuth auth`；拒绝时 `offender_player_id` + `offender_battle_id`（支持并发抢点落败直转 `WatchBattle`） |
 | `proto/guild/guild_db.proto` | 枚举追加：`GUILD_ASSET_OP_KIND_WAR_REWARD = 5`、`GUILD_ASSET_OP_KIND_BOUNTY_ESCROW = 6`、`GUILD_ASSET_OP_KIND_BOUNTY_PAYOUT = 7`；`GUILD_DAILY_COUNTER_KIND_WAR_BOUNTY_CLAIM = 4`、`GUILD_DAILY_COUNTER_KIND_WAR_PUBLIC_BOUNTY = 5`。<br>追加 5 张表（锁序位置 13–17）：`GuildWarLeylineRecord`、`GuildWarGarrisonRecord`、`GuildWarWeeklyProgressRecord`、`GuildWarBountyRecord`、`GuildWarBattleRecord`（另加 `GuildWarPlayerStateRecord` 存个人和平免战/挂牌迎战/连胜/周领奖位图） |
 | `proto/guild/guild.proto` | `GuildChangeKind`: `GUILD_CHANGE_KIND_WAR_UPDATED = 15;`<br>9 个客户端 RPC + 1 个推送占位（全部加入 `GuildService`）：<br>① `GetGuildWarOverview`<br>② `SetGuildWarStance`<br>③ `RegisterGuildWarGarrison`<br>④ `StartGuildWarBattle`<br>⑤ `ClaimGuildWarMilestone`<br>⑥ `ClaimGuildWarDividend`<br>⑦ `PostGuildWarBounty`<br>⑧ `TrackGuildWarBounty`<br>⑨ `GetGuildWarBattleResult`<br>⑩ `NotifyGuildWarAlert` (`CLIENT_RPC_PUSH`) |
@@ -49,7 +49,7 @@
 
 ### 2. 配置表与 Tip 清单
 
-- `data/schema/guildwarrule_table.proto` + `data/GuildWarRule.xlsx`（`id = 1` 单行全局规则）：`min_level=15`、`peace_cooldown_sec=60`、`post_battle_protect_sec=10`、`leyline_max_banner_hp=1000`、`leyline_capture_init_hp=600`、`leyline_shield_sec=900`、`pvp_win_banner_damage=100`、`pvp_defend_banner_heal=60`、`siege_win_banner_damage=35`、`garrison_max_slots=5`、`garrison_refresh_cooldown_sec=60`、`frenzy_start_round=12`、`frenzy_damage_step_bps=1500`、`frenzy_heal_reduce_step_bps=1500`、`frenzy_max_stacks=10`、`bounty_normal_silver=5000`、`bounty_heavy_silver=15000`、`bounty_tax_bps=1000`、`bounty_public_funds=2000`、`bounty_public_daily_limit=2`、`bounty_ttl_sec=86400`、`bounty_protect_sec=1800`、`bounty_counter_kill_tear=2`、`bounty_daily_payout_limit=5`、`track_cooldown_sec=15`、`diminish_window_sec=1800`、`dividend_interval_sec=3600`、`dividend_guild_weekly_cap=24`、`dividend_player_weekly_cap=12`、`dividend_min_personal_merit=30`。
+- `data/schema/guildwarrule_table.proto` + `data/GuildWarRule.xlsx`（`id = 1` 单行全局规则）：`min_level=15`、`peace_cooldown_sec=60`、`post_battle_protect_sec=10`、`leyline_max_banner_hp=1000`、`leyline_capture_init_hp=600`、`leyline_shield_sec=900`、`pvp_win_banner_damage=100`、`pvp_defend_banner_heal=60`、`siege_win_banner_damage=35`、`garrison_max_slots=5`、`garrison_refresh_cooldown_sec=60`、`frenzy_start_round=12`、`frenzy_damage_step_bps=1500`、`frenzy_heal_reduce_step_bps=1500`、`frenzy_max_stacks=10`（**`frenzy_damage_step_bps`、`frenzy_heal_reduce_step_bps`、`frenzy_max_stacks` 三列没有建**，幅度写在引擎常量里，见文末「决胜煞气」一节）、`bounty_normal_silver=5000`、`bounty_heavy_silver=15000`、`bounty_tax_bps=1000`、`bounty_public_funds=2000`、`bounty_public_daily_limit=2`、`bounty_ttl_sec=86400`、`bounty_protect_sec=1800`、`bounty_counter_kill_tear=2`、`bounty_daily_payout_limit=5`、`track_cooldown_sec=15`、`diminish_window_sec=1800`、`dividend_interval_sec=3600`、`dividend_guild_weekly_cap=24`、`dividend_player_weekly_cap=12`、`dividend_min_personal_merit=30`。
 - `data/schema/guildwarmilestone_table.proto` + `data/GuildWarMilestone.xlsx`（4 档：`id=1..4`，战功 `300/1200/3000/6000`，关联 `Reward` 或明确物品包：重铸砂 `3403`、悟道残页 `3406`、灵兽口粮 `20`、银两、帮贡）。
 - `data/GuildShop.xlsx` 追加 5 行：`105` 仅自用重铸砂（`item_id=3403`，2 级，120 帮贡，周限 10）、`205` 悟道残页（`item_id=3406`，3 级，100 帮贡，周限 12）、`206` 聚宝银两袋（1 级，80 帮贡，周限 10）、`304` 帮战战旗名签/称号令（4 级，1,200 帮贡，永久限 1）、`305` 帮战限定形象兑换符（6 级，3,600 帮贡，永久限 1，联动 `CharacterAppearance` 新增 `card_unlockable=0` 形象）。
 - `data/tip/Tip.xlsx` `//guild_error` 段顺延 `14048..14071`（共 24 个码，仅 `kGuildWarServiceBusy = 14071` 填 `fault=1`）。
@@ -125,14 +125,14 @@
 - Test: `cpp/tests/turn_battle_engine_test/guild_war_battle_test.cpp`（或追加到既有测试文件并登记 `.vcxproj`/`CMakeLists.txt`）
 
 **Interfaces:**
-- Consumes: `BattlePlayerSnapshot.ai_controlled`、`MatchMode::{GUILD_WAR_PVP, GUILD_WAR_SIEGE}`、`BattleStateS2C.guild_war_frenzy_stacks`。
+- Consumes: `BattlePlayerSnapshot.ai_controlled`、`MatchMode::{GUILD_WAR_PVP, GUILD_WAR_SIEGE}`、`BattleStateS2C.guild_war_frenzy_stacks`（没有加，见文末「决胜煞气」一节）。
 - Produces: `TurnBattleEngine::IsGuildWarBattle()`、`GuildWarFrenzyStacks()`、`IsAiControlledPlayer(uint64_t playerId)`；`BattleRoomManager` 跳过 `ai_controlled` 玩家的直连/票据/个人结算下发。
 
 - [ ] **Step 1: 写失败单测 `GuildWarBattleTest`**
-  覆盖 4 个断言：① `AiControlledDefenderAutoActsAndProducesNoPersonalSettlement`（`ai_controlled=true` 的守方人物与宝宝自动按剧本/默认行动，不阻塞 `AllPlayersReady()`，且不被当作真人结算）；② `FrenzyStacksStartAtRound12AndScaleDamageAndHealShield`（第 11 回合 0 层、第 12 回合 1 层伤害 `+15%`/疗盾 `-15%`、第 22 回合封顶 10 层，重连/回放状态一致）；③ `GuildWarRoundLimitDrawsSymmetrically`（打满 120 回合双方存活判 `BATTLE_OUTCOME_DRAW` 而非 B 胜）；④ `GuildWarZeroBagConsumableDeduction`（不消耗背包药）。
+  覆盖 4 个断言：① `AiControlledDefenderAutoActsAndProducesNoPersonalSettlement`（`ai_controlled=true` 的守方人物与宝宝自动按剧本/默认行动，不阻塞 `AllPlayersReady()`，且不被当作真人结算）；② `FrenzyStacksStartAtRound12AndScaleDamageAndHealShield`（第 11 回合 0 层、第 12 回合 1 层伤害 `+15%`/疗盾 `-15%`；原写的「第 22 回合封顶 10 层」作废，一局只有 20 回合，重连/回放状态一致）；③ `GuildWarRoundLimitDrawsSymmetrically`（打满 20 回合双方存活判 `BATTLE_OUTCOME_DRAW` 而非 B 胜）；④ `GuildWarZeroBagConsumableDeduction`（不消耗背包药）。
 - [ ] **Step 2: 实现引擎与房间层最小改动**
   - `InitPlayers`：当 `snap.ai_controlled()` 为真时强制 `actor.set_is_auto(true)` 且标记进 `aiControlledPlayerIds_`（不参与人工手动等待、`SubmitAction` 拒绝、不发个人 `BattleSettlementData`）；
-  - `ResolveCurrentRound` / 伤害与疗盾公式：若为帮战模式且 `roundIndex >= 12`，按 `min(roundIndex - 11, 10)` 层施加伤害 `*(10000 + 1500*stacks)/10000`、治疗与护盾 `*(10000 - min(7500, 1500*stacks))/10000`（保留最低 25% 护底），写入 `BattleStateS2C.guild_war_frenzy_stacks`；
+  - `ResolveCurrentRound` / 伤害与疗盾公式：若为帮战模式且 `roundIndex >= 12`，按 `min(roundIndex - 11, 10)` 层施加伤害 `*(10000 + 1500*stacks)/10000`、治疗与护盾 `*(10000 - min(7500, 1500*stacks))/10000`（保留最低 25% 护底），写入 `BattleStateS2C.guild_war_frenzy_stacks`；（落地时改了：起算回合读开战时冻结的值，不写死 12；层数不封顶；疗盾护底 20%；状态写论剑那几个字段，见文末「决胜煞气」一节）
   - `BuildStateSnapshot` 与回合上限判定把 `MATCH_MODE_GUILD_WAR_PVP/SIEGE` 纳入平局分支；
   - `BattleRoomManager`：发票/推帧/生成个人结算列表时过滤 `ai_controlled` 快照。
 - [ ] **Step 3: 跑 C++ 无裸指针门禁与串行构建单测**
@@ -295,9 +295,9 @@
 | 2 | 按 (guild, player) 升序锁成员行、加帮贡；撕单退银两时一并锁发布者成员行 | 只作 seq 建行守卫，不要求领赏 / 退款人此刻仍在帮内 |
 | 3 | 战后奖励指令与追杀令转账指令（领赏、撕单退发布者）并成**一个按 player_id 升序的序列**插入 | 指令号事务前预发，用不上就丢弃；某人护栏冻结中或本流未决已满 → 他那一笔不插、记待入账（第 10 步），已删除 → 放弃 |
 | 3b | 占领赏人当日领赏次数（`upsertCounterWithLimit`，此时已持他的 GUILD_CREDIT seq 行） | 第 0 步之后被并发占满 → `ErrWarSettleStale` |
-| 4 | 按 leyline_id 升序**逐行点锁本区全部灵脉**，与算 `BannerDelta` 用的快照逐项比对后写新旗势 | 不符 → `ErrWarSettleStale` |
+| 4 | 按 leyline_id 升序**逐行点锁本区全部灵脉**，与算 `BannerDelta` 用的快照逐项比对后写新旗势；易主时分红时钟从占领那一刻重新起算，只进不退（2026-12-25） | 不符 → `ErrWarSettleStale`。原主人守满的几份分红，在本事务之前另用一笔事务结清 |
 | 5 | 按 guild_id 升序锁两方帮的**本周进度行**（缺行先建），加帮会周战功；赢的一方再锁本帮的建帮首胜行 | 没加战功也没赢的一方照样先锁、不写：第 6 步改功臣榜是整行写回，行没锁住会盖掉并发事务加的帮会战功与分红池（2026-12-18 复核，见「灵脉易主与追杀令播报」§10） |
-| 6 | 个人态；追杀成功时给目标 30 分钟免再挂保护 | 目标必在守方名单里，行已在本步锁住；两方首人的个人态与事务外读到的 `PlayerStateBasis` 逐项比对，不符 → `ErrWarSettleStale`（2026-12-07） |
+| 6 | 个人态；追杀成功时给目标 30 分钟免再挂保护 | 目标必在守方名单里，行已在本步锁住；两方首人的个人态与事务外读到的 `PlayerStateBasis` 逐项比对，不符 → `ErrWarSettleStale`（2026-12-07）。上周打完、这周才结算的一局不动他本周的战功、宝箱位、分红领取记录和功臣榜（2026-12-25） |
 | 7 | **点锁追杀令**，按锁内的行再调一次 `ResolveBounty`，与第 0 步计划逐字段相同才写 | 不同 → `ErrWarSettleStale`，前面按旧计划做的转账一并回滚 |
 | 9b | 本局按宿敌约战结算时（`FeudID` 非 0）点锁约战行（锁序位置 22），复核仍在进行，计入胜场与两方帮本局实际入账的战功（2026-12-07） | 已收官、或本局结束时已过约战结束时刻 → `ErrWarSettleStale`，重算成非约战局 |
 | 10 | 第 3 步没能当场插指令的那几笔插进 `guild_war_credit_owed`（锁序位置 24，全序末尾） | 对局幂等闸门（第 8 步）已保证首次落定；转换时原样用预发的 op_id |
@@ -317,7 +317,7 @@
 **方案**
 - 开战入口只信服务端推出来的目标信息，判据收在纯函数 `clientWarTargetHints` 一处：`leyline_id` 只在打守旗阵（含一键开战回落到守旗阵）时采信，照常校验、以灵脉主人为防守帮；野外直打按目标所在场景推；直打活人与一键开战选到活人时一律为 0。`bounty_id` 只在追杀榜直打（BOUNTY）时采信；直打活人一律丢弃客户端值，只由服务端按目标自动挂钩；守旗阵与一键开战一律为 0。
 - 「这张单此刻能不能由这个帮接」收在 `war.BountyHuntable` 一处：同区、ACTIVE 未过期、全区江湖榜或本帮发的单。追杀榜直打、自动挂钩、追踪行踪与结算第 7 步共用。追杀榜直打的防守帮按目标**此刻**所在的帮记，不按单上的旧帮。
-- 结算第 7 步在追杀令行锁内再核（`war.ResolveBounty`）：本局是追杀局、区服一致、攻方帮有接单资格、status=2 且按对局结束时刻未过期、**本局守方真人首人就是 `TargetPlayerId`**（追杀局的守方就是目标本人）；任一不满足就不动追杀令，这一局的其余结算照常。
+- 结算第 7 步在追杀令行锁内再核（`war.ResolveBounty`）：本局是追杀局、区服一致、攻方帮有接单资格、status=2 且按对局结束时刻未过期、**本局守方真人首人就是 `TargetPlayerId`**（2026-12-24 起守方可以带队友，首人仍是目标本人）；任一不满足就不动追杀令，这一局的其余结算照常。
 - 灵脉旗势只在「本局防守帮就是灵脉此刻的主人」时才变（无主灵脉 = 打灵脉守卫，防守帮为 0）。
 
 **为什么这样选**：开战上下文由 guild 自己签名发给 match、原样随结算消息回来，它可信的前提是写进去的值本身是服务端推出来的。所以修在两头：入口只放行服务端推出的号，结算在锁内按本局事实再判一次。判定写成纯函数，入口、追踪与结算三处同源，单测不连库就能穷举。
@@ -522,7 +522,7 @@
 
 **为什么这样选**：「这张单此刻能不能由这个帮接」只收在 `BountyHuntable` 一处，追杀榜（SQL 条件同义）、开战挂钩、追踪、结算第 7 步与点选面板同一口径；不满足就当没有，客户端不必改。
 
-**被否决的做法**：**只藏单号、照显赏金**：赏金与档位同样是发单帮不想公开的信息。**在 `ActiveBountyByTarget` 的 SQL 里加 `public_board` 条件**：开战入口的自动挂钩也用它，它要先拿到行、再按攻方帮判资格，把条件塞进 SQL 会让两处口径分叉。
+**被否决的做法**：**只藏单号、照显赏金**：赏金与档位同样是发单帮不想公开的信息。**在 `ActiveBountyByTarget` 的 SQL 里加 `public_board` 条件**：开战入口的自动挂钩也用它，它要先拿到行、再按攻方帮判资格，把条件塞进 SQL 会让两处口径分叉。（2026-12-24 修订：逐人查的 `ActiveBountyByTarget` 已换成一批查完的 `ActiveBountiesByTargets`，SQL 里仍然不带 `public_board` 条件，理由不变。）
 
 **代价与边界**：别帮看不到私单，也就不知道这名目标正被追杀（与追杀榜一致）；合服后别区的单同样不显示。
 
@@ -760,8 +760,8 @@
 - **逃跑的什么都不拿**（`BattleResultEvent.fled_player_ids`）；赢的一方照拿；**负 / 平要过防挂机门槛**：≥ 3 回合、本人或本人宝宝 ≥ 2 个手动回合、整场有非零有效战斗贡献，与 scene 的 660 材料、PVP 战斗银两同源（`war.EarnsBaseReward`，读战斗服终局前冻结的本人结算原件）。没有原件时负 / 平一律不给（判不了就不发）。
 - **额外奖励只给胜方首人，而且他本人没逃跑**：终结连胜、破旗首功、追杀成功都是他打下来的；反杀奖励给目标（守方首人），同样要求本人没逃跑。额外奖励不吃同对手递减与金脉 / 宿敌倍率，各自另有防刷规则（上表最后一列）。
 - **平局归「负 / 平」一档**：`BattleRewardInput` 去掉 `Draw` 字段，负与平同一档。
-- **同对手递减**按本局两名首人在近 30 分钟里交过手的场数（谁攻谁守都算）：100% / 50% / 20% / 0%；宿敌约战期间前 3 场 100%、第 4 场 20%、之后 0%。数的是两帮之间双向的近期对局（见第 4 节）。
-- **守旗阵递减**按「同一座守旗阵」计：同攻方帮、同守方帮（无主灵脉为 0）、同灵脉，且本局攻方首人打过的场次。
+- **同对手递减**按本局两名首人（2026-12-24 起改成交手最多的那一对对手，见文末「参战名单规则」）在近 30 分钟里交过手的场数（谁攻谁守都算）：100% / 50% / 20% / 0%；宿敌约战期间前 3 场 100%、第 4 场 20%、之后 0%。数的是两帮之间双向的近期对局（见第 4 节）。
+- **守旗阵递减**按「同一座守旗阵」计：同攻方帮、同守方帮（无主灵脉为 0）、同灵脉，且本局攻方首人（2026-12-24 起改成攻方里上场最多的那个人）打过的场次。
 - **AI 局不碰连胜**（`PlayerSettlementCredit.ExcludedFromStreak`）：赢了不叠、输了不断。否则先踢 AI 把连胜刷高，再让熟人终结，就能套走最高档悬赏。
 - **AI 守住了不给守旗帮任何东西**：守旗阵的守方是 AI 快照，结果里没有守方真人（battle 的 `BuildResult` 只遍历有路由的真人），守方没人拿基础奖励，所以不入资金；也不记「建帮首胜史记」（原先会记一条没有名字的史记）。
 - **660 装备材料由 scene 发**（`EvaluateBattle`），guild 拿不到，`GetGuildWarBattleResultResponse` 的三项材料字段从来没填过：删除并 `reserved 7, 8, 9`；结算页改取客户端本局 `BattleEndS2C`（同一 `battle_id`）里的同名事实，没有就不显示这一行。
@@ -800,7 +800,7 @@
 **结算事务**（`WarRepo.SettleWarBattle`，步骤表见「帮战追杀令与灵脉结算的数据一致性定案」§0）在原有基础上：
 
 - 第 0 步的追杀令计划多出 `Bonus`（追杀成功 / 反杀奖励）。第 1 步把奖励资金加给领赏人这一局所在的帮（成局时冻结的帮会号）；第 2 步把奖励帮贡并进领赏人这一局的入账；第 3 / 3b 步的领赏指令银两 = 托管份额 + 反杀银两（`PayoutSilver`），占一次当日领赏次数；第 5 / 6 步加奖励战功；第 7 步在锁内重算一遍，与计划逐字段相同才写。日上限已满的人这一局整笔不转移：追杀令原样保留、反杀数不加、奖励不发。
-- **第 6 步复核首人个人态（`PlayerStateBasis`）**：事务外算奖励时读两方首人的个人态（保护截止、连胜数、连胜内不同对手数、上一名对手），再读近期对局算递减、按输方首人的连胜算悬赏。第 6 步锁住每人的个人态时逐项比对，不符回 `ErrWarSettleStale`、整笔重算。依据：每一局结算都会改参战者的保护截止（本局结束时刻 + 保护秒数）与连胜；比对不符就说明期间另一局涉及同一人的结算先提交了，它的对局行也已经提交，重算时一定看得见。这样同一段连胜不会被两局各终结一次，同一对人的两局也不会都按 100% 发。这几列只有结算写（其余写者都是「锁住 → 读 → 原样写回」），没有个人态行时两边都按全 0 记，跨周归零只动周战功与里程碑、不动这几列，所以不会误判。
+- **第 6 步复核首人个人态（`PlayerStateBasis`；2026-12-24 起复核全部参战者：递减改看每一对对手，只比首人会漏掉队友之间的互刷）**：事务外算奖励时读两方首人的个人态（保护截止、连胜数、连胜内不同对手数、上一名对手），再读近期对局算递减、按输方首人的连胜算悬赏。第 6 步锁住每人的个人态时逐项比对，不符回 `ErrWarSettleStale`、整笔重算。依据：每一局结算都会改参战者的保护截止（本局结束时刻 + 保护秒数）与连胜；比对不符就说明期间另一局涉及同一人的结算先提交了，它的对局行也已经提交，重算时一定看得见。这样同一段连胜不会被两局各终结一次，同一对人的两局也不会都按 100% 发。这几列只有结算写（其余写者都是「锁住 → 读 → 原样写回」），没有个人态行时两边都按全 0 记，跨周归零只动周战功与里程碑、不动这几列，所以不会误判。
 - **第 9b 步计约战比分**（锁序位置 22，在对局 18、宿敌 19 之后，待入账 24 之前，全序单调）：点锁约战行，复核仍在进行、本局结束时刻没过约战结束时刻、交战的正是约战两帮，然后加胜场与两方帮本局实际入账的周战功（含追杀令奖励）。复核不过回冲突：结算按「约战进行中」给了 +25% 与免递减，约战已结束就该重算成非约战局。
 - **约战收官**：`GetActiveOrPendingFeud` 惰性收官，收官的 UPDATE 带上读到的比分作条件，读后有结算计入了比分就不收、下次读再收。**到点后先留 10 分钟结算宽限**（`war.FeudSettleGraceSec`，流处理里的 allowed lateness）：宽限内库里的约战还没收官，约战结束前打完、宽限内结算到的对局照常计分；过了宽限才收官，更晚到的查不到进行中的约战，按非约战局结算。10 分钟的依据：结果消费者对同一条结果失败重试的退避 1 秒起翻倍、30 秒封顶，第 20 次失败（约 4–7.5 分钟）转死信；再加一次重平衡（kafka-go 默认会话超时 30 秒）。宽限盖住整条重试链，代价只是战报晚到几分钟。转了死信的结果已经不在正常路径上，人工重放时按非约战局结算；guild 全部副本停摆超过宽限、恢复后积压的约战期内对局可能晚于收官，也按非约战局结算 —— 这是固定宽限的语义边界，接受。
 - **宽限内的面板**（`feudPanelOf`）：不再展示为进行中（新开的局不算约战，免得玩家以为还在计分），发战书按钮冷却到收官时刻（收官前 `IssueFeud` 认库里没结束的约战，会拒）。
@@ -834,8 +834,8 @@
 - **把宽限之后才到的约战期内对局也计入已收官的约战**：会改动已经播报过的胜负；宽限内收齐、宽限之后不改，结果只公布一次。
 - **按结果消费水位收官**（确认约战结束前的结果都已消费完再收）：要跨 Kafka 分区汇总消费位点与事件时间，guild 没有这套设施；固定宽限已经盖住单条结果的整条重试链。
 - **宽限内把约战照旧展示为进行中**（倒计时停在 0）：面板上的「立即开战」还在，玩家会以为新开的局也计分。
-- **约战收官改成后台定时扫描**：惰性收官加宽限已经保证结果正确；收官播报跟着宽限过后第一个打开帮战面板的人发出，与原先一致。
-- **按全体参战者两两计递减**（不只首人）：策划表按「对手对」计、奖励按方结算；首人对首人已经覆盖单挑与带队互刷，再细分会让同一方的人拿到不同倍率、结算页解释不清。
+- **约战收官改成后台定时扫描**：惰性收官加宽限已经保证结果正确；收官播报跟着宽限过后第一个打开帮战面板的人发出，与原先一致。（2026-12-25 起，发战书时顺手收掉的、因帮会解散了结的也会播，见文末「灵脉分红改成后台入账」一节的约战部分。）
+- **按全体参战者两两计递减**（不只首人）。**2026-12-24 已改成这样做**：整队开战之后，只看首人的话换个人当队长就能绕过递减；两方仍用同一个倍率，取最熟的那一对，所以下面担心的「倍率不同」不会出现。原先的理由：策划表按「对手对」计、奖励按方结算；首人对首人已经覆盖单挑与带队互刷，再细分会让同一方的人拿到不同倍率、结算页解释不清。
 - **两帮串通循环刷破旗首功**（接受，不另加限制）：一轮要守方帮先占下灵脉（无主守卫旗势 600，踢阵胜每场扣 80，要 8 场），占下后 15 分钟护盾，攻方再用 5 场真人胜（每场扣 120）或 8 场踢阵胜打空；一轮只多出一份首功（120 帮贡 / 5,000 银两 / 800 资金 / 50 战功，约 1.5 场真人胜），十几场战斗换一份，不划算。数字是默认配置、非金脉时的值。
 
 ### 8. 执行步骤（已完成的代码，待 Gemini 生成、编译、跑测）
@@ -1001,3 +1001,316 @@ cd go/guild; go test ./internal/data/ -run 'TestRivalry_OneRowPerPairStartsOverE
 ```
 
 **Java 版**：待做，记在 `PARITY.md`。
+
+## 参战名单规则（2026-12-24）
+
+> 状态：代码和用例已写完，未提交；协议生成、编译、跑测试交给 Gemini，命令见[冒烟门禁](../design/smoke-only-defect-gates.md)第七轮第 9 条。客户端协议没有加减字段。
+
+### 1. 需求分析
+
+谁能被点、点了之后双方各上几个人，[帮会玩法 V2](guild-play-v2.md) §2.1 早就写明了。2026-12-24 查出大半没有代码执行：等级没人查；对方在线就能隔空点；组着队也只有两个人单挑；追杀令谁都能发、对谁都能发。
+
+这一节记两件事：规则在代码里到底怎么判，以及策划表没有说死的几处为什么这样定。
+
+### 2. 规则
+
+**发起人自己**：在帮里，到等级门槛（`GuildWarRule.min_level`，15 级），没开免战，没在打。组着队的话必须是队长，整队一起上。
+
+**能点谁**：
+
+| 从哪里点 | 目标要满足 |
+|---|---|
+| 野外当面点 | 和我在同一条分线上，两人都不在主城 |
+| 面板点人、一键开战 | 正挂着迎战，或者带着战意站在本区灵脉图上 |
+| 追杀榜 | 不在主城；并且追到了同一条分线上，或者他正处在上一行说的状态 |
+| 哪里点都要 | 在线、异帮、同区（合服后按最终区）、到等级门槛、没开免战、不在保护期、没在打 |
+
+**队友怎么算**：
+
+| | 一起上 | 整局不开 | 不拉也不拦 |
+|---|---|---|---|
+| 进攻方 | 全队 | 有人不同帮、没到门槛、开着免战；当面点时有人不在同一条分线上 | 没有这一类 |
+| 防守方 | 和目标在一块的同帮队友 | 在一块的人里有没入帮的、没到门槛的、开着免战的，或者是进攻方的同帮；该一起上的人正在保护期或正在打 | 不在一块的；第三个帮的；隔空点时，自己没挂迎战、也不在灵脉图上的 |
+
+「在一块」：当面点时指同一条分线，隔空点时指在线。
+
+**人数**：双方各 1～5 人。普通野外路上最多比对方多一个人；灵脉图上、隔空点、踢守旗阵不限。
+
+**免战**：在主城立刻能切回。在城外要等战后冷却，正在打的时候不能切：不然打到一半切成免战，一出战斗就没人能还手。
+
+**追杀令**：
+
+- 目标：近 24 小时内打赢过本帮，此刻是异帮、同区、到了门槛。
+- 发的人：输掉的那一局他在场；不在场的，要长老以上。公费档本来就只给长老以上。
+- 好友不能发，同一个账号下的两个角色也不能发。赏金会付给接单的人，自己人之间互挂就是倒银两的通道。
+
+### 3. 策划表没说死的几处，为什么这样定
+
+1. **不在一块的队友，不拦。** 拦的话，队里挂一个没入帮的小号放在主城，整队就永远没人点得动。
+2. **第三个帮的队友，不拉也不拦。** 一局帮战的奖励、战功、旗势、榜单只记攻守两个帮，他进来了没有账可记。拦的话，找个别帮的朋友组队就成了免战牌。
+3. **隔空点时，没挂牌的队友不拉。** 他没答应过被隔空拉走。这是策划表的底线（Review Focus 2）。
+4. **进攻方有一个队友不行，整局不开，不把他落下。** 发起的人有得选：提示里带着这个人的名字，让他切一下姿态，或者请他离队。落下他，就成了不声不响地少一个人。
+5. **灵脉战区按整张图算。** 原计划由场景服判战旗周围的范围（Task 8），后来改由帮会服判，而帮会服不知道人站在图上哪里。所以在三张灵脉图上，五个人可以点落单的人；「最多多一个人」管的是别的野外图。
+6. **「同图同线」只核分线，不核距离。** 理由同上：坐标只在场景服手里，多一趟跨服去问，回来时两边都已经走开了。客户端能点到的只有自己视野里的人。
+7. **面板的名单只列挂牌的人。** 「站在灵脉图上、没挂牌」的人库里没有办法按图找，不列；从追杀榜或者当面点他，规则照认。
+8. **一键开战最多连试 3 名挂牌的人。** 都打不成就去踢馆，不让玩家等。
+9. **「主动点别人，立刻解除自己的保护期」不单独做。** 保护期只有 10 秒，开战之后人在战斗里，本来就点不了；打完按这一局的胜负重新给。
+
+### 4. 做法
+
+1. **一批读齐，再判。** 目标（一键开战至多 3 名）加自己 → 问匹配服一次「各在哪支队伍」→ 并上全部队友 → 帮会、姿态、位置、战斗锁、等级，每样一批。判定全是纯函数，在 `go/guild/internal/logic/war_roster.go`，不碰库，单测逐条钉住。
+2. **没读到就不开局。** 队伍、等级没读到回「服务繁忙」，别的读不到报错。当成「没组队」会把一队人拆开打，当成「够等级」会把新手拖进来。
+3. **匹配服守最后一关。** 它开局前逐个人核在线、没在排队，再抢战斗锁。名单定好之后有人刚进了别的战斗，整局不开，并说明是谁；出问题的是自己的队友，就不说成「目标不行」（`warStartRefusal`）。
+4. **名单连同次序一起冻结在开战上下文里。** 战斗服送回来的名单按角色号从小到大排，直接取第一个会认错「首人」。连胜悬赏、破旗首功、追杀令都只看首人，所以结算先按冻结的次序排回来（`inFrozenOrder`）。
+5. **收益递减改按「最熟的一对」算。** 看这一局里哪一对对手半小时内交手次数最多；踢守旗阵看攻方里上场最多的那个人。写成「有任意两人打过就算一场」的话，五人队每一局都会撞上别人打过的，一起玩的人越多越拿不到收益。
+6. **发令资格放在能锁住的地方核。** 职位、是不是同一个账号，在写追杀令的那个事务里核（锁着成员行；账号看角色护栏那一行）；好友关系在事务外问好友服，问不到就回「服务繁忙」，不当成「不是好友」。
+7. **踢馆警报由一条带条件的更新抢。** `WarRepo.ClaimSiegeAlert`：占领帮没变、离上一次满 60 秒才更新得到，更新到的那个副本负责推。多个副本同时开局也只响一次。
+
+### 5. 水平扩展
+
+- 帮会服不缓存名单，每次现读，加副本就能分担。只有「到过门槛的人」记在进程里，丢了就再问一次。
+- 开一局多出来的读不随队伍大小涨：问一次队伍、问一次等级，帮会和姿态各一条语句，Redis 批量读三次（人在哪个场景、那是哪张图的第几线、有没有在打）。
+- 匹配服 `ReadPlayerTeams` 只读自己的库，一次最多问 64 人，带内部签名，只有帮会服能调。
+- 总览里每个可打的人要显示「几人队」，也是一次问完；问不到时这一项显示「?」，不拦整页。
+
+### 6. 思想分析：值得照搬的做法
+
+1. **先把事实读齐，再用纯函数判。** 规则改了只改一个文件，不用连库就能把每一条都测到。
+2. **每条规则都问一句：谁能拿它当挡箭牌。** 「队里有一个不合格就不能打」听着是保护，实际是给老玩家发免战牌。
+3. **最后落锁的那一关必须留着。** 前面读到的都是几毫秒之前的事，名单对不对由规则定，能不能开由锁定。
+
+### 7. 漏洞分析
+
+| 情形 | 结果 |
+|---|---|
+| 队里挂一个没入帮的小号，想让整队免战 | 小号不在一块就不算。真的带在身边确实点不动：策划表写明没入帮的人绝不能被拖进来，而他也得一直跟着 |
+| 名单读完、开局之前，有人切了免战或退了帮 | 照开，按读到的那一刻算。这个空档只有几十毫秒，切免战的人是先被点中的 |
+| 名单读完，有人进了别的战斗 | 匹配服抢锁失败，整局不开，谁都没有损失 |
+| 改客户端，直接发请求去点不该点的人 | 服务端逐条判，客户端的按钮只是提示 |
+| 让别的服务冒充帮会服查队伍 | 内部签名不对，直接拒绝 |
+| 两个自己人互挂追杀令倒银两 | 要先真的输一局给他；好友、同账号都不行；一人一天最多领 5 次；手续费 10% 销毁。两个不同账号、又不是好友的人串通，仍然可以，每天的量被次数和固定档位封住 |
+
+### 8. 没选的做法
+
+- **让匹配服自己按队伍把人补齐。** 它不知道谁在哪个帮，得反过来问帮会服，开一局两边互相调。
+- **让匹配服代问好友关系。** 它已经连着好友服，能省一处配置；但追杀令和匹配没有关系，绕一道就多一处会坏的地方。
+- **防守方人不齐时，只拉目标一个人。** 五个打一个，正是策划表要防的。
+- **为判距离给场景服加一个接口。** 见第 3 条第 6 点。
+
+### 9. 执行步骤与验证
+
+代码都已写完：`war_roster.go`（新）、`war_logic.go` 的开战、发令、切姿态、结算、警报，`war_repo.go`、`guild_manage_repo.go` 的批量读，匹配服的 `ReadPlayerTeams`，好友服客户端的接线与部署配置。用例：`war_roster_test.go`、`war_start_integration_test.go`、`war_overview_test.go`、`player_teams_test.go`。冒烟：机器人帮会冒烟的帮战段（`robot/guild_war_smoke.go`），其中一步专门试「没挂牌时隔空点不动」。
+
+Gemini 的命令、预期与红了怎么分，在[冒烟门禁](../design/smoke-only-defect-gates.md)第七轮第 9 条。
+
+### 10. Java 版与 Python 版
+
+两版都还没有这些规则。Java 登记在 `PARITY.md`。Python 由「Python 版跟上四张战斗表的改动」窗口照这一节做；协议多了 `MatchInternal.ReadPlayerTeams`，Python 仓要先同步协议。
+
+## 灵脉分红改成后台入账，周进度不再被晚到的对局清掉（2026-12-25）
+
+> 状态：代码和用例已写完，未提交；协议生成、编译、跑测试交给 Gemini，命令见 §9。客户端不用改。
+
+### 1. 需求分析
+
+占着灵脉每满 1 小时，帮会资金 +600，本周个人战功满 15 的成员各多一份可领的分红（每份 1,500 银两 + 40 帮贡）。全帮每周至多 24 份，每人每周至多领 12 份。
+
+玩家看到的应该是：守一小时就有一份，不用谁去点；灵脉被抢走时，守满的几份照样归原来的帮。
+
+### 2. 动手时查到的问题（全部当场修，不留到以后）
+
+| # | 玩家碰到的 | 原因 |
+|---|---|---|
+| 1 | 分红一直显示「可领 0 份」，按钮是灰的，谁也领不到 | 份数只在有人领取时才顺带算出来，面板却只显示已经算出来的。没人领就没有份数，没有份数就不能领 |
+| 2 | 占着灵脉，帮会资金从来没涨过 | 每份 600 资金，没有任何代码去加 |
+| 3 | 刚抢下灵脉的帮能一次领走满满 24 份，原来的帮守的时间全作废 | 分红时钟从建区那天走起，易主时既没有重新起算，也没有先给原主人结 |
+| 4 | 一周满了 24 份之后多守的时间会攒着，周一一早又是 24 份 | 封顶之后时钟停在原处 |
+| 5 | 周日打完、周一才结算的一局，把本周的战功清成 0；宝箱和分红的领取记录也没了，可以再领一遍 | 个人态见到周键不同就清零，没分是更旧还是更新 |
+| 6 | 切一下免战或挂牌，今日领赏次数、守旗和追踪的冷却都变成 0；领完分红，已领份数和本帮已产出变成 0 | 客户端拿到回包就整块替换，服务端只填了一部分 |
+| 7 | 今日领赏次数、今日公费追杀张数、距每周重置的时间一直是 0 | 总览没有填这三项 |
+| 8 | 金脉正好是自家的时候，一键开战直接提示不能打同帮 | 一键开战只认金脉 |
+| 9 | 刚占下的灵脉显示「踢馆中」 | 没看警报是占领之前还是之后响的 |
+| 10 | 半小时内又打赢同一个人，「5 连胜」捷报再播一遍；终结别人 3 连胜的同时自己涨到 5，两件事混成一条；被终结的连胜没有悬赏时，播出「达成 1 连胜」 | 提交之后另读一次连胜数，也没分清该报谁的 |
+| 11 | 资产通道没装配时领分红：帮贡到账，份数算领过，银两没有 | 没有指令号也照样往下走 |
+| 12 | 未到账的奖励太多时领分红，或者领宝箱撞上并发写，看到的是「服务器内部错误」 | 这两种情况没有对应到提示 |
+| 13 | 合服之后：源区来的人不在挂牌名单和连胜榜上，源区发的追杀令看不到也接不了；占着源区灵脉的帮每周照领分红，谁也抢不走 | 行上存的是写入时的区号，合服不改写。帮战按「区号相等」去查、去比 |
+| 14 | 先打完的一局后结算，把后一局给的保护期和免战冷却拨回去 | 结算时直接覆盖，没比先后 |
+| 15 | 约战打到一半对方解散了帮会，自己的帮最长还要等 2 小时 10 分钟，才能再发、再接战书 | 解散只收回灵脉和守旗阵，没管约战。约战还算「进行中」，把对手占住了 |
+| 16 | 上一场约战打完了，谁也没看到收官横幅 | 发战书会顺手把到点的旧约战收掉，收完没有播 |
+| 17 | 应战时碰上并发写，看到的是「服务器内部错误」 | 应战自己开事务，没走统一入口 `inTx`：没有角色护栏，死锁不重跑，提交结果不明也不归类 |
+
+### 3. 设计分析
+
+**产出和领取拆开。** 原来是一件事，所以才有问题 1。
+
+- **产出** `WarRepo.AccrueLeylineDividend`：锁主人的帮会行 → 点锁灵脉行，核对主人没变 → 看守满了几个整小时，时钟往前推这么多格，零头留着 → 锁本周进度行，按周上限截断 → 加份数，加帮会资金。一笔事务。
+- **领取** `WarRepo.ClaimDividend`：只看本周产出了几份、自己领过几份，不再锁灵脉行和周进度行。锁序 M → Q → O → 个人态。
+  - 指令里要写银两数，而个人态排在指令后面，所以先普通读定下份数，锁住个人态之后再核一遍。领过的份数变了，或者已经跨到下一周，就回「稍后再试」。
+  - 分红池一周之内只增不减，普通读到的份数一定还在。
+
+**谁来触发产出。**
+
+1. 后台：`accrueDueLeylineDividends` 挂在待入队物品循环上，约每分钟一轮，先到期的先结，一轮至多 100 座。每个副本都跑。
+2. 结算：这一局会让灵脉换主人或者打回无主，就先给原主人结清，再提交这一局。
+
+**时间上的规则。**
+
+- 时钟（`guild_war_leyline.last_dividend_at_ms`）只进不退。占领时取「现在」和「时钟原来的位置」中较晚的一个。
+- 封顶之后时钟照样走，多守的时间不攒到下一周。
+- 停服期间欠的份数，恢复后第一轮一次补上，记进恢复那一刻所在的周，同样按周上限截断。
+- 不满一小时的零头，易主和解散时都不给。
+
+**周进度只往新的一周换。** 行上的周比这一局旧，清零换周；行上更新，说明来的是上周晚到的一局，本周的数一个都不动，也不拿本周的战功去排上周的功臣榜。帮会战功照旧记进打的那一周。连胜不分周，照常算。
+
+**一个数只存一处。** 本帮本周产出了几份只在 `guild_war_weekly_progress.dividend_pool_count`。灵脉行上原来还有一份（`dividend_week_key`、`weekly_dividend_count`），删掉，字段号和名字保留不再用。
+
+**回包。** 「我的姿态」和「分红」各由一个函数拼（`warStanceView`、`warDividendView`），总览和操作回包共用。
+
+**连胜捷报。** 结算事务把「这一局谁的连胜涨到了几」带出来（`SettleWarBattleOutput.GrownStreaks`），报什么只由 `war.StreakAlert` 定：终结了有悬赏的 5 连胜以上，报被终结的场数和赏银；否则自己刚涨到 5 或 8，报自己的场数；都不是就不播。客户端按有没有赏银念「终结」还是「达成」。
+
+**合服。** 全仓的约定是：存下来的区号不改写，按区查要连并进来的原始区一起查，两个区号比较之前先解析到最终区（`GuildRepo.ZoneMembers`、`FinalZone`）。帮战照这个约定改：
+
+- 挂牌名单、连胜榜、追杀榜按全部原始区查（`WarRepo.zoneFilter`）。
+- 追杀令读出来就换成最终区，接单、挂钩、追踪、结单都不用再各自换算。写回时不带区号，换过的值不会落库。
+- 源区的灵脉由后台入账那一轮收回：守满的份数先结清，再把主人清零（`WarRepo.ReleaseLeyline`）。
+
+**先打完的一局后结算。** 保护期和免战冷却只往后延。结算事务用来发现「我算的时候别人先写了」的依据，从保护期改成个人态的最后写入时刻：晚到的平局不改保护期，也不改连胜，只看这两样会漏掉它。
+
+**一键开战。** 没有活人可打时去踢馆。金脉是自家的就换一座，三座都是自家的才提示打不了。
+
+**约战随解散了结。** 和收回灵脉、删守旗阵在同一笔事务里（`closeFeudsOfDisbandedGuildTx`），按约战此刻的状态分三种：
+
+- 还没应的战书：作废。
+- 正在打的：算对手赢，结束时刻改成解散那一刻，提交之后播收官。
+- 已经到点、只等最后几局结果的：不动，照旧按比分收。它本来就快收官了，胜负也已经打出来了。
+
+**收官只播一次。** 谁把约战写成终局，谁播。读约战只走 `currentFeud`，总览和发战书都用它；解散的那一场由事务带出来（`DisbandResult.ForfeitedFeud`）。
+
+### 4. 水平扩展
+
+- **没有主副本。** 每个副本都跑同一轮，由灵脉行锁和时钟决定谁算到，晚来的看到时钟已经推过，什么都不做。加减副本不改配置，停掉任何一个副本，分红照出。
+- **每一轮只碰到期的灵脉。** 每座一笔短事务，不同帮的互不等待。这张表每区三行，一千个区也就三千行，不为它单建索引。
+- **全帮一起领不再排队。** 原来每个人都要锁灵脉和周进度两行全帮公用的行，现在只锁自己的行。
+
+### 5. 思想分析：值得留下的做法
+
+1. **到点就该有的东西，由后台按时钟补，不挂在玩家的点击上。** 挂在点击上，就得回答「没人点怎么办」。这次的答案是永远没有。
+2. **时钟记在被占的东西上，换主人之前先给旧主人结清。** 时钟只要一直往前，就不用流水、不用选主、不用分布式锁，同一段时间最多结一次。
+3. **按周期存的行，只许往新的周期换。** 判断写成「更旧才清」，不写成「不同就清」。
+4. **客户端整块替换的数据，服务端只留一个地方拼。** 拼两遍，迟早有一遍少填。
+5. **提交之后要用的数，由事务带出来。** 提交之后再读，读到的可能是下一局的。
+6. **一个数存两处，迟早对不上。** 能算出来或者查得到，就不要再存一份。
+7. **存下来的区号是历史，不是现状。** 合服只加一条映射，不改老数据，所以每一处按区查、按区比的代码都要先过映射。新加按区的表，先想清楚合服之后这些行归谁、谁来收。
+
+### 6. 漏洞分析
+
+| 情形 | 结果 |
+|---|---|
+| 两个副本同时给一座灵脉入账 | 后一个拿到行锁时时钟已经推过，0 份 |
+| 给原主人结清之后，这一局结算失败、整局重来 | 时钟已经推过，重来时 0 份；先结的几份本来就是他的 |
+| 入账和占领同时发生 | 两边都锁灵脉行；入账核对主人，换了人就不给 |
+| 入账和解散同时发生 | 两边都先锁帮会行；帮会没了就不给 |
+| 小号挂着只领分红 | 本周个人战功要满 15，至少得真打一两场，挂机输掉的不给战功；每人每周 12 份封顶 |
+| 换个帮再领一遍 | 领过的份数跟着人走，换帮不清零 |
+| 连点两次领取 | 个人态行锁让两次排队，第二次回「没有可领的分红」 |
+| 几个帮轮流让灵脉，想把一份时间结两遍 | 时钟在灵脉上，只进不退 |
+| 合服前开的局，合服后才结算 | 灵脉还按开局时的区写，之后由后台收回；追杀令按最终区比，照常结 |
+| 快输了就解散帮会，想赖掉这场约战 | 算对手赢 |
+| 一边应战、一边解散 | 两边都锁约战那一行。先应战的，解散时按「正在打」收；先解散的，应战回「战书不存在」 |
+| 一边发战书、一边解散 | 发战书先锁两帮的帮会行，帮没了就回「约战对象不存在」 |
+| 解散前打完、解散后才结算的一局 | 约战已经收官，按普通帮战结算：奖励照发，没有约战那 25% |
+
+### 7. 没选的做法
+
+- **面板显示估算的份数，点领取时再真的产出。** 帮会资金还是没人点就没有，易主时的账也更乱。
+- **只让一个副本跑（选主或 Redis 锁）。** 多出一个会卡住、要切换的角色，而行锁和时钟已经保证不重复。
+- **每份分红写一行流水来防重。** 一座灵脉一小时一行，只为防重；时钟一个数就够。
+- **易主时原主人没结的份数作废。** 玩家守的时间平白没了。
+- **分红里再放灵兽口粮和悟道残页。** 原稿没定数量，周战功宝箱已经在发这两样；多一处发放，就多一处要限量。
+- **解散时把约战改成平局，或者直接删掉。** 快输的一方解散就能赖掉；删了，对手的上一场战报也没了。
+- **约战进行中不许解散帮会。** 应一封战书就能把对方的帮主锁住两个小时。
+
+### 8. 执行步骤
+
+- [x] `go/guild/internal/war/rules.go`：`DividendRule`（周期、两个周上限、战功门槛，以及能产几份、能领几份）、`StreakAlert`、`DefaultDividendFundsPerShare`。
+- [x] `proto/guild/guild_db.proto`：灵脉行删两列，字段号 8、9 和名字保留。
+- [x] `go/guild/internal/data/war_repo.go`：产出与领取拆开；占领时重置时钟；周进度只往新的一周换；`GrownStreaks`；两种日计数的读取；灵脉行和个人态各共用一份列清单。`tables.go` 补全灵脉行的写者。
+- [x] `go/guild/internal/logic/`：`war_logic.go` 的总览、切姿态、领取、结算、播报、一键开战；`trial_background.go` 挂上后台入账。
+- [x] 合服与晚到的结算（上表 13、14）：`war_repo.go` 的 `zoneFilter`、`scanBountyRow`、`ReleaseLeyline`、`PlayerStateBasis`，`war_logic.go` 的后台入账与结算。
+- [x] 用例（新）：`internal/war/rules_test.go` 的 `TestDividendRule` 与连胜捷报表；`internal/data/war_dividend_test.go`；`internal/logic/war_siege_shown_test.go`；`internal/logic/war_dividend_integration_test.go`。
+- [x] 约战（上表 15～17）：`war_repo.go` 的 `closeFeudsOfDisbandedGuildTx`、`lockFeudRow`、`RespondFeud`；`guild_manage_repo.go` 的 `DisbandResult.ForfeitedFeud`；`guild_logic.go`、`war_logic.go` 的播报与 `currentFeud`。用例：`internal/data/war_feud_issue_test.go` 的 `TestRespondFeud`、`TestDisbandGuild_ClosesItsOpenFeud`，`internal/logic/war_feud_integration_test.go`（新）。
+- [x] Claude 的只读检查：Go 格式、日志英文、SQL 读上界与行锁、提交完整性、文档路径，都通过。没有编译，没有跑任何用例。
+
+### 9. 给 Gemini 的验证
+
+顺序不能换：不先生成协议，`TestGuildWarRowColumnsCoverEveryProtoField` 会红。
+
+1. 仓库根：`pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`。
+2. `go/guild`：`go build ./...`、`go vet ./...`、`go vet -tags integration ./...`、`go test ./... -count=1`。
+3. 真库：仓库根 `python tools/scripts/go_real_db_tests.py go/guild`。没有真库时这一批里连库的用例会跳过，跳过不算通过。
+4. 冒烟：先打赢一场活人局（本周战功满 15），占一座灵脉，把 `guild_war_leyline.last_dividend_at_ms` 往前拨 2 小时，一分多钟之后看帮会资金 +1,200、面板可领 2 份；领取之后银两 +3,000、帮贡 +80。
+
+已经建过表的开发库不用处理：灵脉行多出来的两个旧列有缺省值，留着不影响。
+
+谁来看：第 2 步推送后 CI「Go 全模块门禁」会跑，第 3 步 CI「Go 真库用例」会跑，推送的人回来看这次提交的结果。红了把第一条报错原文交回 Claude Code，不要改用例绕过。
+
+### 10. Java 版与 Python 版
+
+- **Java**：待做，逐条写在 Java 仓 `PARITY.md` 文末「2026-12-25 灵脉分红」和 `docs/notes/todo_zh.md`。
+- **Python**：分红、捷报跟着改，见 Python 仓移植文档帮战一段。
+
+## 决胜煞气从第几回合起、每层多少，改成一处说了算（2026-12-25）
+
+### 1. 需求分析
+
+帮战打到后面，每回合伤害加、治疗和护盾减，逼双方分出胜负。策划要能调「第几回合开始」，玩家要在界面上看到现在加了多少。
+
+### 2. 查到的问题
+
+| # | 玩家或策划会碰到什么 | 原因 |
+|---|---|---|
+| 1 | 策划改了 `GuildWarRule.frenzy_start_round`，打起来没有变化 | 三个服务端都没有人读这一列，战斗引擎各自写死 12 |
+| 2 | 帮战里角标写「伤害 +10%」，实际是 +15% | 客户端自己按论剑的每层 10% 算，它不知道这一局是帮战 |
+| 3 | Python 版的帮战从第 13 回合起、每层 10% | 走了普通对人局的规则 |
+| 4 | 协议里 `week_key`、`started_at_ms` 两个字段一直是 0 | 加了字段，三个版本都没有人填、没有人读 |
+
+### 3. 做法
+
+- **起算回合**：帮会服开战时把 `frenzy_start_round` 抄进 `GuildWarBattleContext`（13 号字段），战斗引擎只看这个值。0 或超过本局回合上限就是不启用。
+- **每层多少**：引擎常量，帮战 15、其余对人局 10，增伤和疗盾削减同幅。引擎把本局的数写进 `BattleStateS2C.escalation_step_pct`（53 号字段），客户端用「层数 × 每层」算出角标和下一回合的预告。
+- **没人用的两个字段**：删掉，编号写进 `reserved 7, 12`。一局算哪一周，按打完的时刻算，不按开战的周。
+
+### 4. 思想分析：为什么这样分
+
+- **战斗节点不读帮战表。** 它只认开局请求里带来的东西，和灵脉金脉加成、宿敌加成是同一个做法。这样改表热更时，打到一半的那一局不会中途变规则；同一局在重连、回放、崩溃后重建时算出来也一样。
+- **显示的数由算伤害的那一方给。** 客户端自己再写一份公式，服务端多一种模式它就会错，而且没有报错。
+- **一列配表，写完要能说出谁在读它。** 这次是把配表的列逐个反查读者才发现的。查不到读者，就是没做。
+
+### 5. 漏洞分析
+
+- 旧请求（字段还没生成、没填）带来的是 0，这一局就没有煞气，不会误用一个写死的数。协议没有重新生成之前不要拿这份代码开服。
+- 填得太小（比如 1）会从第一回合就开始加，这是配表能表达的意思，引擎不拦。
+- 层数随回合走，不存额外状态，掉线重连、换观战人都不影响。
+- 加减战斗节点、帮会服副本不受影响：没有新增跨进程状态。
+
+### 6. 没选的做法
+
+- **战斗节点读 `GuildWarRule`**：热更时进行中的局会变规则，战斗节点还要多认一张和战斗无关的表。
+- **把每层幅度也做成配表列**：现在没有人要调它。真要调时，加一列、照起算回合的路子抄进上下文就行。
+- **客户端按模式选 10 或 15**：等于把规则再抄一份。
+
+### 7. 执行步骤与验证（给 Gemini）
+
+1. 仓库根 `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`。不先做这一步，C++、Go、客户端都编译不过。
+2. 导表：仓库根 `dev.bat gen`。动过 `data/localization/UiText_Ui.xlsx` 第 400638 行：每回合的百分比改成由程序填，不再写死 10。
+3. C++：`pwsh -File tools/scripts/run_cpp_tests.ps1 -Build -Filter turn_battle_engine`。看 `GuildWarBattleTest.AiDefenderAutoActsAndRound12EscalationDrawsAtMaxRounds` 和 `RankedBattleTest.SuddenDeathEscalationBoostsDamageAndReducesHealAndShieldFromRound13`。
+4. Go：`go/guild` 下 `go build ./...`、`go vet -tags integration ./...`；仓库根 `python tools/scripts/go_real_db_tests.py go/guild`，含新用例 `TestWarStartIntegrationFreezesTheFrenzyStartRound`。没有真库会跳过，跳过不算通过。
+5. 客户端仓：`tools/gen_proto.ps1`、`tools/gen_messageids.ps1`、`tools/client_compile_check.ps1`，再跑 EditMode 的 `BattleClientAutoBattleTests`。
+6. 实机：打一场帮战到第 12 回合，角标应写 +15%；第 14 回合写 +45%、疗盾 -45%。论剑第 13 回合仍是 +10%。
+
+红了把第一条报错原文交回 Claude Code，不要改用例绕过。
+
+### 8. Java 版与 Python 版
+
+- **Java**：待做，见 Java 仓 `PARITY.md`「2026-12-25 灵脉分红」一节第 14 条。
+- **Python**：引擎侧已改。协议同步到这一版之后，帮会服开战时要填 13 号字段，不填就没有煞气。

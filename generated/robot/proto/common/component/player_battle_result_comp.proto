@@ -89,6 +89,11 @@ message PlayerBattleResult {
   uint32 retro_honor_progress_after = 52;
   uint32 retro_honor_max_points = 53;
   bool retro_honor_newly_unlocked = 54;
+  // 以弱胜强 V1：断线补弹与现场结算同口径保留束修档位与跨修为反杀标尺。
+  uint32 trial_restraint_tier = 55;
+  uint32 entry_power_score = 56;
+  uint32 opponent_avg_power_score = 57;
+  uint32 underdog_deficit_pct = 58;
 }
 
 message PlayerBattleResultComp {

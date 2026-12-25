@@ -4,8 +4,9 @@
 // 算出它该发往哪个 slot,或者当场拒绝。standalone 模式走同一套检查,开发环境就能拦下上线后才会炸的命令。
 //
 // 只认下面这些命令(按当前 C++ 代码实际用到的核对),其它一律 fail-closed:不知道键在哪,就不知道该发给谁。
-// 新增命令在 .cpp 的 kCommandKeySpecs 里加一行。
-//   键在第 1 个参数:GET SET HGET HSET HMGET HGETALL ZADD ZRANGE ZREM EXPIRE
+// 新增命令在 .cpp 的 kCommandKeySpecs 里加一行;用了没登记的命令,线上是每次都在本地被拒,单测的内存替身看不出来,
+// 所以由 tools/scripts/tests/test_cpp_redis_command_registered.py 扫源码核对。
+//   键在第 1 个参数:GET SET HGET HSET HSETNX HDEL HINCRBY HMGET HGETALL ZADD ZRANGE ZREM EXPIRE
 //                    SPUBLISH(分片频道按频道名路由;普通 PUBLISH 不登记,Cluster 下它广播到全部节点,
 //                    不随节点数扩展,docs/design/redis-cluster-all-domains-20261110.md §4.6)
 //   全部参数都是键:DEL EXISTS MGET

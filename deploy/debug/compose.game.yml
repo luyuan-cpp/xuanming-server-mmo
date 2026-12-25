@@ -12,8 +12,8 @@ x-app: &app
   stop_grace_period: 30s
 
 x-go-env: &go-env
-  KAFKA_COMMAND_TOPIC_GENERATION: ${KAFKA_COMMAND_TOPIC_GENERATION:?请先准备配置}
-  KAFKA_COMMAND_TOPIC_PARTITIONS: ${KAFKA_COMMAND_TOPIC_PARTITIONS:?请先准备配置}
+  KAFKA_COMMAND_TOPIC_GENERATION: ${KAFKA_COMMAND_TOPIC_GENERATION:?run tools/scripts/prepare_docker_debug.py first}
+  KAFKA_COMMAND_TOPIC_PARTITIONS: ${KAFKA_COMMAND_TOPIC_PARTITIONS:?run tools/scripts/prepare_docker_debug.py first}
 
 x-infra-deps: &infra-deps
   redis:
@@ -30,7 +30,7 @@ x-sql-boot: &sql-boot
   user: "0:0"
   entrypoint: [/bin/sh, -ec, 'umask 077; exec pwsh -NoLogo -NoProfile -NonInteractive -File /app/sql-boot/tools/scripts/lib/sql_boot_catalog_docker.ps1 "$$@"', --]
   environment:
-    MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请先准备配置}
+    MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?run tools/scripts/prepare_docker_debug.py first}
     DB_ALLOWED_DATABASES: player_store_1000000_db
 
 # 授权逐表给，所以注册排在全部建表之后。
@@ -66,12 +66,12 @@ services:
     # 已建过的调试栈换了镜像,启动与重编脚本会按设计拒绝,要整栈重来,步骤见 tools/scripts/README.md「基础设施镜像」。
     image: ${MYSQL_IMAGE:-mysql:8.0.46@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b}
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请先准备配置}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?run tools/scripts/prepare_docker_debug.py first}
       MYSQL_DATABASE: mmorpg
       MYSQL_INITDB_SKIP_TZINFO: "1"
     volumes:
       - mysql-data:/var/lib/mysql
-      - ${DEBUG_RUN_DIR:?请先准备配置}/mysql-init:/docker-entrypoint-initdb.d:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/mysql-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       # TCP 检查避开 initdb 期间仅 socket 可达的临时 MySQL。
       test: [CMD-SHELL, 'MYSQL_PWD="$$MYSQL_ROOT_PASSWORD" mysql --protocol=TCP -h127.0.0.1 -uroot -Nse "SELECT 1" >/dev/null']
@@ -130,8 +130,8 @@ services:
     environment:
       KAFKA_NODE_ID: "1"
       KAFKA_PROCESS_ROLES: controller,broker
-      KAFKA_CLUSTER_ID: ${KAFKA_CLUSTER_ID:?请先准备配置}
-      CLUSTER_ID: ${KAFKA_CLUSTER_ID:?请先准备配置}
+      KAFKA_CLUSTER_ID: ${KAFKA_CLUSTER_ID:?run tools/scripts/prepare_docker_debug.py first}
+      CLUSTER_ID: ${KAFKA_CLUSTER_ID:?run tools/scripts/prepare_docker_debug.py first}
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_LISTENERS: INTERNAL://:29092,CONTROLLER://:9093
       KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092
@@ -164,7 +164,7 @@ services:
     environment:
       KAFKA_HEAP_OPTS: -Xms16m -Xmx64m
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/init-topics.sh:/init-topics.sh:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/init-topics.sh:/init-topics.sh:ro
     depends_on:
       kafka:
         condition: service_healthy
@@ -175,8 +175,8 @@ services:
     <<: *sql-boot
     command: [-Step, prepare]
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/sql-boot:/app/sql-boot:ro
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config:/app/sql-boot-config:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/sql-boot:/app/sql-boot:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config:/app/sql-boot-config:ro
       - sql-boot-private:/run/sql-boot/private
       - sql-boot-state:/run/sql-boot/state
     depends_on:
@@ -192,7 +192,7 @@ services:
     environment:
       DB_ALLOWED_DATABASES: player_store_1000000_db
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config/db.schema.yaml:/app/etc/service.yaml:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config/db.schema.yaml:/app/etc/service.yaml:ro
     depends_on:
       mysql:
         condition: service_healthy
@@ -208,7 +208,7 @@ services:
     environment:
       MMORPG_SQL_SCHEMA_PRINCIPAL: root@%
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config/data_service.schema.yaml:/app/etc/service.yaml:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config/data_service.schema.yaml:/app/etc/service.yaml:ro
       - sql-boot-state:/run/sql-boot/state:ro
     depends_on:
       mysql:
@@ -222,10 +222,10 @@ services:
     command: [-f, /app/etc/service.yaml, -migrate]
     environment:
       MATCH_MIGRATION_USER: root
-      MATCH_MIGRATION_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请先准备配置}
+      MATCH_MIGRATION_PASSWORD: ${MYSQL_ROOT_PASSWORD:?run tools/scripts/prepare_docker_debug.py first}
       MMORPG_SQL_SCHEMA_PRINCIPAL: root@%
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config/match.yaml:/app/etc/service.yaml:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config/match.yaml:/app/etc/service.yaml:ro
     depends_on:
       mysql:
         condition: service_healthy
@@ -238,10 +238,10 @@ services:
     entrypoint: [/app/service]
     command: [-f, /app/etc/service.yaml, -migrate]
     environment:
-      MMORPG_RANK_SQL_DSN: "root:${MYSQL_ROOT_PASSWORD:?请先准备配置}@tcp(mysql:3306)/mmorpg_rank?charset=utf8mb4&parseTime=true"
+      MMORPG_RANK_SQL_DSN: "root:${MYSQL_ROOT_PASSWORD:?run tools/scripts/prepare_docker_debug.py first}@tcp(mysql:3306)/mmorpg_rank?charset=utf8mb4&parseTime=true"
       MMORPG_SQL_SCHEMA_PRINCIPAL: root@%
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config/rank.yaml:/app/etc/service.yaml:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config/rank.yaml:/app/etc/service.yaml:ro
     depends_on:
       mysql:
         condition: service_healthy
@@ -256,7 +256,7 @@ services:
       GOLANG_PROTOBUF_REGISTRATION_CONFLICT: warn
       MMORPG_SQL_SCHEMA_PRINCIPAL: root@%
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config/player_inbox.schema.yaml:/app/etc/service.yaml:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config/player_inbox.schema.yaml:/app/etc/service.yaml:ro
     depends_on:
       mysql:
         condition: service_healthy
@@ -267,8 +267,8 @@ services:
     <<: *sql-boot
     command: [-Step, register, -WriterService, db]
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/sql-boot:/app/sql-boot:ro
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config:/app/sql-boot-config:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/sql-boot:/app/sql-boot:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config:/app/sql-boot-config:ro
       - sql-boot-private:/run/sql-boot/private
       - db-sql-writer:/run/sql-boot/boot/db
       - db-sql-consume:/run/sql-boot/boot/db/consume
@@ -282,17 +282,17 @@ services:
     environment:
       <<: *go-env
       DB_ALLOWED_DATABASES: player_store_1000000_db
-      POD_IP: ${DB_IP:?请先准备配置}
-      MMORPG_PLAYER_STORE_SECRET_SCENE: ${PLAYER_STORE_SCENE_SECRET:?请先准备配置}
+      POD_IP: ${DB_IP:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_PLAYER_STORE_SECRET_SCENE: ${PLAYER_STORE_SCENE_SECRET:?run tools/scripts/prepare_docker_debug.py first}
       # 认领前调 data_service 的 GetPlayerRoute 选库，缺了拒启。
-      MMORPG_ROLE_FENCE_SECRET_DB: ${MMORPG_ROLE_FENCE_SECRET_DB:?请先准备配置}
+      MMORPG_ROLE_FENCE_SECRET_DB: ${MMORPG_ROLE_FENCE_SECRET_DB:?run tools/scripts/prepare_docker_debug.py first}
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/sql-writer-entry.sh:/sql-writer-entry.sh:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/sql-writer-entry.sh:/sql-writer-entry.sh:ro
       - db-sql-writer:/run/sql-writer:ro
       - db-sql-consume:/run/sql-writer/consume
     networks:
       default:
-        ipv4_address: ${DB_IP:?请先准备配置}
+        ipv4_address: ${DB_IP:?run tools/scripts/prepare_docker_debug.py first}
     depends_on:
       <<: *infra-deps
       db-sql-boot:
@@ -307,8 +307,8 @@ services:
     <<: *sql-boot
     command: [-Step, register, -WriterService, data_service]
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/sql-boot:/app/sql-boot:ro
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config:/app/sql-boot-config:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/sql-boot:/app/sql-boot:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config:/app/sql-boot-config:ro
       - sql-boot-private:/run/sql-boot/private
       - data-service-sql-writer:/run/sql-boot/boot/data_service
       - data-service-sql-consume:/run/sql-boot/boot/data_service/consume
@@ -321,31 +321,31 @@ services:
     command: [/app/service, -f, /run/sql-writer/runtime/data_service.yaml]
     environment:
       <<: *go-env
-      POD_IP: ${DATA_SERVICE_IP:?请先准备配置}
+      POD_IP: ${DATA_SERVICE_IP:?run tools/scripts/prepare_docker_debug.py first}
       # 角色交易 SQL 证明的玩家库白名单，与 go/db 同一份。
       DB_ALLOWED_DATABASES: player_store_1000000_db
       # 账号目录四个调用方各一把，缺任何一把 data_service 拒启（validateGlobalCallerSecrets）。
-      MMORPG_ACCOUNT_DIRECTORY_SECRET_LOGIN: ${MMORPG_ACCOUNT_DIRECTORY_SECRET_LOGIN:?请先准备配置}
-      MMORPG_ACCOUNT_DIRECTORY_SECRET_TRADE: ${MMORPG_ACCOUNT_DIRECTORY_SECRET_TRADE:?请先准备配置}
-      MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE: ${MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE:?请先准备配置}
-      MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE_MANAGER: ${MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE_MANAGER:?请先准备配置}
+      MMORPG_ACCOUNT_DIRECTORY_SECRET_LOGIN: ${MMORPG_ACCOUNT_DIRECTORY_SECRET_LOGIN:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_ACCOUNT_DIRECTORY_SECRET_TRADE: ${MMORPG_ACCOUNT_DIRECTORY_SECRET_TRADE:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE: ${MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE_MANAGER: ${MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE_MANAGER:?run tools/scripts/prepare_docker_debug.py first}
       # 角色护栏：COORDINATOR 调参与者，其余验各调用方读权威状态。
-      MMORPG_ROLE_FENCE_SECRET_COORDINATOR: ${MMORPG_ROLE_FENCE_SECRET_COORDINATOR:?请先准备配置}
-      MMORPG_ROLE_FENCE_SECRET_GUILD: ${MMORPG_ROLE_FENCE_SECRET_GUILD:?请先准备配置}
-      MMORPG_ROLE_FENCE_SECRET_TRADE: ${MMORPG_ROLE_FENCE_SECRET_TRADE:?请先准备配置}
-      MMORPG_ROLE_FENCE_SECRET_MAIL: ${MMORPG_ROLE_FENCE_SECRET_MAIL:?请先准备配置}
-      MMORPG_ROLE_FENCE_SECRET_MATCH: ${MMORPG_ROLE_FENCE_SECRET_MATCH:?请先准备配置}
-      MMORPG_ROLE_FENCE_SECRET_PLAYER_INBOX: ${MMORPG_ROLE_FENCE_SECRET_PLAYER_INBOX:?请先准备配置}
-      MMORPG_ROLE_FENCE_SECRET_FRIEND: ${MMORPG_ROLE_FENCE_SECRET_FRIEND:?请先准备配置}
-      MMORPG_ROLE_FENCE_SECRET_CHAT: ${MMORPG_ROLE_FENCE_SECRET_CHAT:?请先准备配置}
-      MMORPG_ROLE_FENCE_SECRET_DB: ${MMORPG_ROLE_FENCE_SECRET_DB:?请先准备配置}
+      MMORPG_ROLE_FENCE_SECRET_COORDINATOR: ${MMORPG_ROLE_FENCE_SECRET_COORDINATOR:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_ROLE_FENCE_SECRET_GUILD: ${MMORPG_ROLE_FENCE_SECRET_GUILD:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_ROLE_FENCE_SECRET_TRADE: ${MMORPG_ROLE_FENCE_SECRET_TRADE:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_ROLE_FENCE_SECRET_MAIL: ${MMORPG_ROLE_FENCE_SECRET_MAIL:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_ROLE_FENCE_SECRET_MATCH: ${MMORPG_ROLE_FENCE_SECRET_MATCH:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_ROLE_FENCE_SECRET_PLAYER_INBOX: ${MMORPG_ROLE_FENCE_SECRET_PLAYER_INBOX:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_ROLE_FENCE_SECRET_FRIEND: ${MMORPG_ROLE_FENCE_SECRET_FRIEND:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_ROLE_FENCE_SECRET_CHAT: ${MMORPG_ROLE_FENCE_SECRET_CHAT:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_ROLE_FENCE_SECRET_DB: ${MMORPG_ROLE_FENCE_SECRET_DB:?run tools/scripts/prepare_docker_debug.py first}
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/sql-writer-entry.sh:/sql-writer-entry.sh:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/sql-writer-entry.sh:/sql-writer-entry.sh:ro
       - data-service-sql-writer:/run/sql-writer:ro
       - data-service-sql-consume:/run/sql-writer/consume
     networks:
       default:
-        ipv4_address: ${DATA_SERVICE_IP:?请先准备配置}
+        ipv4_address: ${DATA_SERVICE_IP:?run tools/scripts/prepare_docker_debug.py first}
     depends_on:
       <<: *infra-deps
       data-service-sql-boot:
@@ -362,13 +362,13 @@ services:
     command: [-f, /app/etc/service.yaml]
     environment:
       <<: *go-env
-      POD_IP: ${SCENE_MANAGER_IP:?请先准备配置}
-      MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE_MANAGER: ${MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE_MANAGER:?请先准备配置}
+      POD_IP: ${SCENE_MANAGER_IP:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE_MANAGER: ${MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE_MANAGER:?run tools/scripts/prepare_docker_debug.py first}
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config/scene_manager.yaml:/app/etc/service.yaml:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config/scene_manager.yaml:/app/etc/service.yaml:ro
     networks:
       default:
-        ipv4_address: ${SCENE_MANAGER_IP:?请先准备配置}
+        ipv4_address: ${SCENE_MANAGER_IP:?run tools/scripts/prepare_docker_debug.py first}
     depends_on:
       <<: *infra-deps
       data-service:
@@ -385,12 +385,12 @@ services:
     command: [-f, /app/etc/service.yaml]
     environment:
       <<: *go-env
-      POD_IP: ${PLAYER_LOCATOR_IP:?请先准备配置}
+      POD_IP: ${PLAYER_LOCATOR_IP:?run tools/scripts/prepare_docker_debug.py first}
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config/player_locator.yaml:/app/etc/service.yaml:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config/player_locator.yaml:/app/etc/service.yaml:ro
     networks:
       default:
-        ipv4_address: ${PLAYER_LOCATOR_IP:?请先准备配置}
+        ipv4_address: ${PLAYER_LOCATOR_IP:?run tools/scripts/prepare_docker_debug.py first}
     depends_on:
       <<: *infra-deps
       scene-manager:
@@ -406,8 +406,8 @@ services:
     <<: *sql-boot
     command: [-Step, register, -WriterService, login]
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/sql-boot:/app/sql-boot:ro
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config:/app/sql-boot-config:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/sql-boot:/app/sql-boot:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config:/app/sql-boot-config:ro
       - sql-boot-private:/run/sql-boot/private
       - login-sql-writer:/run/sql-boot/boot/login
       - login-sql-consume:/run/sql-boot/boot/login/consume
@@ -420,19 +420,19 @@ services:
     command: [/app/service, -f, /run/sql-writer/runtime/login.yaml]
     environment:
       <<: *go-env
-      POD_IP: ${LOGIN_IP:?请先准备配置}
-      GATE_TOKEN_SECRET: ${GATE_TOKEN_SECRET:?请先准备配置}
-      QUEUE_TOKEN_SECRET: ${QUEUE_TOKEN_SECRET:?请先准备配置}
-      MMORPG_INTERNAL_AUTH_PUBLIC_KEYS: ${INTERNAL_AUTH_PUBLIC_KEYS:?请先准备配置}
-      LOGIN_DEV_PASSWORD_SHARED_SECRET: ${LOGIN_DEV_PASSWORD_SHARED_SECRET:?请先准备配置}
-      MMORPG_ACCOUNT_DIRECTORY_SECRET_LOGIN: ${MMORPG_ACCOUNT_DIRECTORY_SECRET_LOGIN:?请先准备配置}
+      POD_IP: ${LOGIN_IP:?run tools/scripts/prepare_docker_debug.py first}
+      GATE_TOKEN_SECRET: ${GATE_TOKEN_SECRET:?run tools/scripts/prepare_docker_debug.py first}
+      QUEUE_TOKEN_SECRET: ${QUEUE_TOKEN_SECRET:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_INTERNAL_AUTH_PUBLIC_KEYS: ${INTERNAL_AUTH_PUBLIC_KEYS:?run tools/scripts/prepare_docker_debug.py first}
+      LOGIN_DEV_PASSWORD_SHARED_SECRET: ${LOGIN_DEV_PASSWORD_SHARED_SECRET:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_ACCOUNT_DIRECTORY_SECRET_LOGIN: ${MMORPG_ACCOUNT_DIRECTORY_SECRET_LOGIN:?run tools/scripts/prepare_docker_debug.py first}
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/sql-writer-entry.sh:/sql-writer-entry.sh:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/sql-writer-entry.sh:/sql-writer-entry.sh:ro
       - login-sql-writer:/run/sql-writer:ro
       - login-sql-consume:/run/sql-writer/consume
     networks:
       default:
-        ipv4_address: ${LOGIN_IP:?请先准备配置}
+        ipv4_address: ${LOGIN_IP:?run tools/scripts/prepare_docker_debug.py first}
     depends_on:
       <<: *infra-deps
       login-sql-boot:
@@ -457,12 +457,12 @@ services:
     command: [-f, /app/etc/service.yaml]
     environment:
       <<: *go-env
-      POD_IP: ${CLIENT_RPC_ROUTER_IP:?请先准备配置}
+      POD_IP: ${CLIENT_RPC_ROUTER_IP:?run tools/scripts/prepare_docker_debug.py first}
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config/client_rpc_router.yaml:/app/etc/service.yaml:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config/client_rpc_router.yaml:/app/etc/service.yaml:ro
     networks:
       default:
-        ipv4_address: ${CLIENT_RPC_ROUTER_IP:?请先准备配置}
+        ipv4_address: ${CLIENT_RPC_ROUTER_IP:?run tools/scripts/prepare_docker_debug.py first}
     depends_on: *infra-deps
     healthcheck:
       test: [CMD-SHELL, 'nc -z -w 2 127.0.0.1 50600']
@@ -474,8 +474,8 @@ services:
     <<: *sql-boot
     command: [-Step, register, -WriterService, rank]
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/sql-boot:/app/sql-boot:ro
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config:/app/sql-boot-config:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/sql-boot:/app/sql-boot:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config:/app/sql-boot-config:ro
       - sql-boot-private:/run/sql-boot/private
       - rank-sql-writer:/run/sql-boot/boot/rank
       - rank-sql-consume:/run/sql-boot/boot/rank/consume
@@ -487,18 +487,18 @@ services:
     entrypoint: [/bin/sh, /sql-writer-entry.sh]
     command: [/app/service, -f, /run/sql-writer/runtime/rank.yaml]
     environment:
-      POD_IP: ${RANK_IP:?请先准备配置}
-      MMORPG_INTERNAL_AUTH_PUBLIC_KEYS: ${INTERNAL_AUTH_PUBLIC_KEYS:?请先准备配置}
-      RANK_PRODUCER_SECRET_MATCH: ${RANK_PRODUCER_SECRET_MATCH:?请先准备配置}
-      RANK_PRODUCER_SECRET_ADMIN: ${RANK_PRODUCER_SECRET_ADMIN:?请先准备配置}
-      MAIL_PRODUCER_SECRET_RANK: ${MAIL_PRODUCER_SECRET_RANK:?请先准备配置}
+      POD_IP: ${RANK_IP:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_INTERNAL_AUTH_PUBLIC_KEYS: ${INTERNAL_AUTH_PUBLIC_KEYS:?run tools/scripts/prepare_docker_debug.py first}
+      RANK_PRODUCER_SECRET_MATCH: ${RANK_PRODUCER_SECRET_MATCH:?run tools/scripts/prepare_docker_debug.py first}
+      RANK_PRODUCER_SECRET_ADMIN: ${RANK_PRODUCER_SECRET_ADMIN:?run tools/scripts/prepare_docker_debug.py first}
+      MAIL_PRODUCER_SECRET_RANK: ${MAIL_PRODUCER_SECRET_RANK:?run tools/scripts/prepare_docker_debug.py first}
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/sql-writer-entry.sh:/sql-writer-entry.sh:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/sql-writer-entry.sh:/sql-writer-entry.sh:ro
       - rank-sql-writer:/run/sql-writer:ro
       - rank-sql-consume:/run/sql-writer/consume
     networks:
       default:
-        ipv4_address: ${RANK_IP:?请先准备配置}
+        ipv4_address: ${RANK_IP:?run tools/scripts/prepare_docker_debug.py first}
     depends_on:
       rank-sql-boot:
         condition: service_completed_successfully
@@ -516,8 +516,8 @@ services:
     <<: *sql-boot
     command: [-Step, register, -WriterService, match]
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/sql-boot:/app/sql-boot:ro
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config:/app/sql-boot-config:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/sql-boot:/app/sql-boot:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config:/app/sql-boot-config:ro
       - sql-boot-private:/run/sql-boot/private
       - match-sql-writer:/run/sql-boot/boot/match
       - match-sql-consume:/run/sql-boot/boot/match/consume
@@ -530,26 +530,26 @@ services:
     command: [/app/service, -f, /run/sql-writer/runtime/match.yaml]
     environment:
       <<: *go-env
-      POD_IP: ${MATCH_IP:?请先准备配置}
+      POD_IP: ${MATCH_IP:?run tools/scripts/prepare_docker_debug.py first}
       # 与 gate / scene 的运行模式一起放行 GM 客户端指令（GmAdvanceTournamentStage），只限本机调试环境。
       MATCH_RUN_MODE: dev
-      MMORPG_INTERNAL_AUTH_PUBLIC_KEYS: ${INTERNAL_AUTH_PUBLIC_KEYS:?请先准备配置}
+      MMORPG_INTERNAL_AUTH_PUBLIC_KEYS: ${INTERNAL_AUTH_PUBLIC_KEYS:?run tools/scripts/prepare_docker_debug.py first}
       # 探测与终局证明由 battle 签、match 验，两端同值。MATCH_MYSQL_PASSWORD 由入口脚本从本 boot 的私有卷读。
-      MATCH_PROBE_SECRET: ${MATCH_PROBE_SECRET:?请先准备配置}
-      MMORPG_MATCH_OUTCOME_SECRET_BATTLE: ${MMORPG_MATCH_OUTCOME_SECRET_BATTLE:?请先准备配置}
-      RANK_PRODUCER_SECRET_MATCH: ${RANK_PRODUCER_SECRET_MATCH:?请先准备配置}
-      MMORPG_PLAYER_INBOX_SECRET_MATCH: ${MMORPG_PLAYER_INBOX_SECRET_MATCH:?请先准备配置}
-      MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE: ${MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE:?请先准备配置}
+      MATCH_PROBE_SECRET: ${MATCH_PROBE_SECRET:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_MATCH_OUTCOME_SECRET_BATTLE: ${MMORPG_MATCH_OUTCOME_SECRET_BATTLE:?run tools/scripts/prepare_docker_debug.py first}
+      RANK_PRODUCER_SECRET_MATCH: ${RANK_PRODUCER_SECRET_MATCH:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_PLAYER_INBOX_SECRET_MATCH: ${MMORPG_PLAYER_INBOX_SECRET_MATCH:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE: ${MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE:?run tools/scripts/prepare_docker_debug.py first}
       # 角色护栏参与者：MATCH 读权威状态，COORDINATOR 验协调者。缺了拒启。
-      MMORPG_ROLE_FENCE_SECRET_MATCH: ${MMORPG_ROLE_FENCE_SECRET_MATCH:?请先准备配置}
-      MMORPG_ROLE_FENCE_SECRET_COORDINATOR: ${MMORPG_ROLE_FENCE_SECRET_COORDINATOR:?请先准备配置}
+      MMORPG_ROLE_FENCE_SECRET_MATCH: ${MMORPG_ROLE_FENCE_SECRET_MATCH:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_ROLE_FENCE_SECRET_COORDINATOR: ${MMORPG_ROLE_FENCE_SECRET_COORDINATOR:?run tools/scripts/prepare_docker_debug.py first}
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/sql-writer-entry.sh:/sql-writer-entry.sh:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/sql-writer-entry.sh:/sql-writer-entry.sh:ro
       - match-sql-writer:/run/sql-writer:ro
       - match-sql-consume:/run/sql-writer/consume
     networks:
       default:
-        ipv4_address: ${MATCH_IP:?请先准备配置}
+        ipv4_address: ${MATCH_IP:?run tools/scripts/prepare_docker_debug.py first}
     depends_on:
       <<: *infra-deps
       match-sql-boot:
@@ -567,8 +567,8 @@ services:
     <<: *sql-boot
     command: [-Step, register, -WriterService, player_inbox]
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/sql-boot:/app/sql-boot:ro
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config:/app/sql-boot-config:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/sql-boot:/app/sql-boot:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config:/app/sql-boot-config:ro
       - sql-boot-private:/run/sql-boot/private
       - player-inbox-sql-writer:/run/sql-boot/boot/player_inbox
       - player-inbox-sql-consume:/run/sql-boot/boot/player_inbox/consume
@@ -581,22 +581,22 @@ services:
     command: [/app/service, -f, /run/sql-writer/runtime/player_inbox.yaml]
     environment:
       <<: *go-env
-      POD_IP: ${PLAYER_INBOX_IP:?请先准备配置}
+      POD_IP: ${PLAYER_INBOX_IP:?run tools/scripts/prepare_docker_debug.py first}
       GOLANG_PROTOBUF_REGISTRATION_CONFLICT: warn
       # scene 拉取验这一把，缺失拒启。
-      MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE: ${MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE:?请先准备配置}
+      MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE: ${MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE:?run tools/scripts/prepare_docker_debug.py first}
       # match 结算入箱验这一把，缺失时入箱回 Unavailable。
-      MMORPG_PLAYER_INBOX_SECRET_MATCH: ${MMORPG_PLAYER_INBOX_SECRET_MATCH:?请先准备配置}
+      MMORPG_PLAYER_INBOX_SECRET_MATCH: ${MMORPG_PLAYER_INBOX_SECRET_MATCH:?run tools/scripts/prepare_docker_debug.py first}
       # 角色护栏参与者：PLAYER_INBOX 读权威状态，COORDINATOR 验协调者。缺了拒启。
-      MMORPG_ROLE_FENCE_SECRET_PLAYER_INBOX: ${MMORPG_ROLE_FENCE_SECRET_PLAYER_INBOX:?请先准备配置}
-      MMORPG_ROLE_FENCE_SECRET_COORDINATOR: ${MMORPG_ROLE_FENCE_SECRET_COORDINATOR:?请先准备配置}
+      MMORPG_ROLE_FENCE_SECRET_PLAYER_INBOX: ${MMORPG_ROLE_FENCE_SECRET_PLAYER_INBOX:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_ROLE_FENCE_SECRET_COORDINATOR: ${MMORPG_ROLE_FENCE_SECRET_COORDINATOR:?run tools/scripts/prepare_docker_debug.py first}
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/sql-writer-entry.sh:/sql-writer-entry.sh:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/sql-writer-entry.sh:/sql-writer-entry.sh:ro
       - player-inbox-sql-writer:/run/sql-writer:ro
       - player-inbox-sql-consume:/run/sql-writer/consume
     networks:
       default:
-        ipv4_address: ${PLAYER_INBOX_IP:?请先准备配置}
+        ipv4_address: ${PLAYER_INBOX_IP:?run tools/scripts/prepare_docker_debug.py first}
     depends_on:
       <<: *infra-deps
       player-inbox-sql-boot:
@@ -613,8 +613,8 @@ services:
     <<: *sql-boot
     command: [-Step, register, -WriterService, gateway]
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/sql-boot:/app/sql-boot:ro
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config:/app/sql-boot-config:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/sql-boot:/app/sql-boot:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config:/app/sql-boot-config:ro
       - sql-boot-private:/run/sql-boot/private
       - gateway-sql-writer:/run/sql-boot/boot/gateway
       - gateway-sql-consume:/run/sql-boot/boot/gateway/consume
@@ -627,8 +627,8 @@ services:
     # 后一份覆盖前一份：数据源账号和运行档位来自本 boot 的私有配置，其余来自准备好的 gateway.yaml。
     command: [java, -jar, /app/service.jar, "--spring.config.additional-location=file:/app/config/application.yaml,file:/run/sql-writer/runtime/gateway.yaml"]
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/sql-writer-entry.sh:/sql-writer-entry.sh:ro
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config/gateway.yaml:/app/config/application.yaml:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/sql-writer-entry.sh:/sql-writer-entry.sh:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config/gateway.yaml:/app/config/application.yaml:ro
       - gateway-sql-writer:/run/sql-writer:ro
       - gateway-sql-consume:/run/sql-writer/consume
     ports:
@@ -647,24 +647,24 @@ services:
     <<: *cpp
     entrypoint: [/app/bin/gate]
     environment:
-      NODE_IP: ${GATE_IP:?请先准备配置}
+      NODE_IP: ${GATE_IP:?run tools/scripts/prepare_docker_debug.py first}
       RPC_PORT: "10000"
       ZONE_ID: "1"
       GATE_RUN_MODE: dev
-      MMORPG_INTERNAL_AUTH_SIGNING_KEY: ${INTERNAL_AUTH_SIGNING_KEY:?请先准备配置}
-      MMORPG_INTERNAL_AUTH_PUBLIC_KEYS: ${INTERNAL_AUTH_PUBLIC_KEYS:?请先准备配置}
+      MMORPG_INTERNAL_AUTH_SIGNING_KEY: ${INTERNAL_AUTH_SIGNING_KEY:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_INTERNAL_AUTH_PUBLIC_KEYS: ${INTERNAL_AUTH_PUBLIC_KEYS:?run tools/scripts/prepare_docker_debug.py first}
       GATE_CLIENT_RPC_ROUTER: "1"
       CLIENT_ENDPOINT_SOURCE: static
       CLIENT_ENDPOINT_HOST: 127.0.0.1
       CLIENT_ENDPOINT_PORT: ${GATE_PORT:-28000}
       CLIENT_ENDPOINT_REQUIRED: "1"
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config/base_deploy_config.yaml:/app/bin/etc/base_deploy_config.yaml:ro
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config/game_config.yaml:/app/bin/etc/game_config.yaml:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config/base_deploy_config.yaml:/app/bin/etc/base_deploy_config.yaml:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config/game_config.yaml:/app/bin/etc/game_config.yaml:ro
       - gate-logs:/app/bin/logs
     networks:
       default:
-        ipv4_address: ${GATE_IP:?请先准备配置}
+        ipv4_address: ${GATE_IP:?run tools/scripts/prepare_docker_debug.py first}
     ports:
       - 127.0.0.1:${GATE_PORT:-28000}:10000
     depends_on:
@@ -678,26 +678,26 @@ services:
     <<: *cpp
     entrypoint: [/app/bin/scene]
     environment:
-      NODE_IP: ${SCENE_IP:?请先准备配置}
+      NODE_IP: ${SCENE_IP:?run tools/scripts/prepare_docker_debug.py first}
       RPC_PORT: "20001"
       ZONE_ID: "1"
       SCENE_NODE_TYPE: "0"
       SCENE_RUN_MODE: dev
       MMORPG_GM_PLAYER_COMMAND_SECRET: ${MMORPG_GM_PLAYER_COMMAND_SECRET:?Load the private GM Scene configuration}
       MMORPG_ASSET_OP_SECRET_MAIL: ${MMORPG_ASSET_OP_SECRET_MAIL:?Load the private GM Scene configuration}
-      MMORPG_PLAYER_STORE_SECRET_SCENE: ${PLAYER_STORE_SCENE_SECRET:?请先准备配置}
-      MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE: ${MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE:?请先准备配置}
-      MMORPG_ACCOUNT_DIRECTORY_SECRET_TRADE: ${MMORPG_ACCOUNT_DIRECTORY_SECRET_TRADE:?请先准备配置}
+      MMORPG_PLAYER_STORE_SECRET_SCENE: ${PLAYER_STORE_SCENE_SECRET:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE: ${MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_ACCOUNT_DIRECTORY_SECRET_TRADE: ${MMORPG_ACCOUNT_DIRECTORY_SECRET_TRADE:?run tools/scripts/prepare_docker_debug.py first}
     labels:
       com.xuanming.gm.scene-promotion: ${GM_SCENE_PROMOTION_SHA256:?Stage and approve the GM Scene promotion}
     ports: ["127.0.0.1:2355:50001"]
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config/base_deploy_config.yaml:/app/bin/etc/base_deploy_config.yaml:ro
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config/game_config.yaml:/app/bin/etc/game_config.yaml:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config/base_deploy_config.yaml:/app/bin/etc/base_deploy_config.yaml:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config/game_config.yaml:/app/bin/etc/game_config.yaml:ro
       - scene-logs:/app/bin/logs
     networks:
       default:
-        ipv4_address: ${SCENE_IP:?请先准备配置}
+        ipv4_address: ${SCENE_IP:?run tools/scripts/prepare_docker_debug.py first}
     depends_on:
       <<: *infra-deps
       data-service:
@@ -709,26 +709,26 @@ services:
     <<: *cpp
     entrypoint: [/app/bin/battle]
     environment:
-      NODE_IP: ${BATTLE_IP:?请先准备配置}
+      NODE_IP: ${BATTLE_IP:?run tools/scripts/prepare_docker_debug.py first}
       RPC_PORT: "20000"
       ZONE_ID: "1"
       BATTLE_RUN_MODE: dev
       GLOBAL_MATCH_ENABLED: "true"
       PHYSICAL_REGION: "1"
-      MATCH_PROBE_SECRET: ${MATCH_PROBE_SECRET:?请先准备配置}
-      MMORPG_MATCH_OUTCOME_SECRET_BATTLE: ${MMORPG_MATCH_OUTCOME_SECRET_BATTLE:?请先准备配置}
+      MATCH_PROBE_SECRET: ${MATCH_PROBE_SECRET:?run tools/scripts/prepare_docker_debug.py first}
+      MMORPG_MATCH_OUTCOME_SECRET_BATTLE: ${MMORPG_MATCH_OUTCOME_SECRET_BATTLE:?run tools/scripts/prepare_docker_debug.py first}
       CLIENT_ENDPOINT_SOURCE: static
       CLIENT_ENDPOINT_HOST: 127.0.0.1
       CLIENT_ENDPOINT_PORT: ${BATTLE_PORT:-28010}
       CLIENT_ENDPOINT_REQUIRED: "1"
     volumes:
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config/base_deploy_config.yaml:/app/bin/etc/base_deploy_config.yaml:ro
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config/game_config.yaml:/app/bin/etc/game_config.yaml:ro
-      - ${DEBUG_RUN_DIR:?请先准备配置}/config/battle_rewards.json:/app/bin/etc/battle_rewards.json:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config/base_deploy_config.yaml:/app/bin/etc/base_deploy_config.yaml:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config/game_config.yaml:/app/bin/etc/game_config.yaml:ro
+      - ${DEBUG_RUN_DIR:?run tools/scripts/prepare_docker_debug.py first}/config/battle_rewards.json:/app/bin/etc/battle_rewards.json:ro
       - battle-logs:/app/bin/logs
     networks:
       default:
-        ipv4_address: ${BATTLE_IP:?请先准备配置}
+        ipv4_address: ${BATTLE_IP:?run tools/scripts/prepare_docker_debug.py first}
     ports:
       - 127.0.0.1:${BATTLE_PORT:-28010}:20000
     depends_on:
@@ -740,7 +740,7 @@ networks:
   default:
     ipam:
       config:
-        - subnet: ${DEBUG_SUBNET:?请先准备配置}
+        - subnet: ${DEBUG_SUBNET:?run tools/scripts/prepare_docker_debug.py first}
 
 volumes:
   mysql-data:

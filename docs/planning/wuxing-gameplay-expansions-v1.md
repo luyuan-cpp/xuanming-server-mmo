@@ -41,7 +41,7 @@
    2026-12-22 第四轮平衡调过数值，上表是现值。改前：天覆速度 +2%、地载减伤 6%、风扬速度 +6%、云垂没有减伤、虎翼灵宠伤害 +8%，速度加成当时人宠都有，现在只加人物。原因与实测见 [第四轮规则](balance-round4-rules-20261221.md) 2.3。
 
 2. **组队阵法冻结口径**
-   - 单人局取本人 `equipped_formation_id`；组队局取本阵营 `formation_slot` 最小的参战玩家（即队长/1 号位）的 `equipped_formation_id`。
+   - 单人局取本人 `equipped_formation_id`；组队局取本阵营 `formation_slot` 最小的参战玩家（即队长/1 号位）的 `equipped_formation_id`。1 号位没布阵，全队就没有阵法，不往后找队友的（C++ 到 2026-12-24 才照做，之前会用后面第一个布了阵的）。
    - 开局时 `TurnBattleEngine::Initialize` 冻结双方阵法至 `BattleStateS2C.team_a_formation_id` / `team_b_formation_id`（对手与观众可见）。
 3. **人宠五行相生合击**
    - 五行枚举：`1=金, 2=木, 3=水, 4=火, 5=土`；相生关系：`金(1)→水(3)→木(2)→火(4)→土(5)→金(1)`。
@@ -103,6 +103,7 @@
    - `RespondChallengeRequest` 新增可选 `responder_character_preset_id` / `responder_pet_preset_id`，应战接受时由 Go `match` 组装 `RankedMatchContext{ season_id=0, use_free_preset=true, members=[双方预设] }`（`season_id=0` 保证绝不计排位分、不进 Elo 榜！），同时 `Scene.PrepareBattle` 为所有切磋局启用局内满血蓝、不消耗局外道具、不刷 660/100 额度，且由既有 `battle_replay_policy` 自动录制战报！
 2. **战报一键看配装 + 配装收藏夹**
    - `BattleReplay` 新增 `repeated BattleActorBuildSummary actor_builds = 14;`：建房初始化 `BattleReplayRecorder` 时直接从冻结 `CreateBattleRequest.players` 采集**脱敏公开构筑**（`player_id, name, team_index, class_id, level, formation_id, wuxing_element, season_seal_id, active_pet_table_id, active_pet_name, active_pet_element, skill_table_ids, wuxing_sigil_ids, used_free_preset`），绝不泄露装备概率、冷却、货币或背包内容。
+     - 2026-12-24 修订：印、宝宝、技能在变阵和投票克隆时会变，改为录第一帧之前按局内真正上场的填，其余仍取入场快照。宝宝只填玩家起的名，没起就留空，由客户端按种类查。
    - `SceneSeasonClientPlayer` 新增 `SaveBattleBuildBookmark` / `DeleteBattleBuildBookmark`（最多保存 12 条至 `PlayerSeasonComp.saved_builds`，支持按收藏一键套用同款阵法与赛季印）。
 
 ---

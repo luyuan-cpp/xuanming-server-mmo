@@ -194,3 +194,71 @@ func TestChallengeTiDBExpiryIsCheckedBeforeDecisionSideEffects(t *testing.T) {
 	require.NoError(t, s.DB.QueryRow("SELECT COUNT(*) FROM match_direct_intent WHERE kind=3").Scan(&directs))
 	require.Zero(t, directs)
 }
+
+// 发起人下新战书时顺手删自己过期满保留期的;还没结论的、保留期内的、别人下的都不动。开放票走同一条。
+func TestChallengeTiDBNewInvitationTrimsHisOldOnes(t *testing.T) {
+	s, challenger, _ := challengeStore(t)
+	now, err := s.Now(context.Background())
+	require.NoError(t, err)
+	old := now - uint64(inviteRetention.Milliseconds()) - 1
+	insert := func(id, from uint64, state uint32, expires uint64) {
+		insertPendingFixture(t, s, "match_challenge_invitation", &pb.MatchChallengeInvitationRecord{ChallengeId: id, ChallengerPlayerId: from, TargetPlayerId: 9, State: state, ExpiresMs: expires})
+	}
+	left := func(id uint64) int {
+		return countRows(t, s, "SELECT COUNT(*) FROM match_challenge_invitation WHERE challenge_id=?", id)
+	}
+	for i, row := range []struct {
+		from    uint64
+		state   uint32
+		expires uint64
+	}{
+		{1, challengePending, old}, {1, challengeAccepted, old}, {1, challengeDeclined, old}, {1, challengeSafelyClosed, old},
+		{1, challengeAcceptedPending, old}, // 等应战人退出观战,还没有结论
+		{1, challengeDeclined, now},        // 保留期内
+		{3, challengeDeclined, old},        // 别人下的
+	} {
+		insert(301+uint64(i), row.from, row.state, row.expires)
+	}
+	_, err = s.CreateChallenge(challenger, 100, 1, 2, 7, 60000)
+	require.NoError(t, err)
+	for id := uint64(301); id <= 304; id++ {
+		require.Zero(t, left(id), "challenge_id=%d", id)
+	}
+	for _, id := range []uint64{100, 305, 306, 307} {
+		require.Equal(t, 1, left(id), "challenge_id=%d", id)
+	}
+
+	insert(308, 1, challengeDeclined, old)
+	_, err = s.CreateOpenChallengeWithRules(challenger, 101, 1, 7, 60000, nil)
+	require.NoError(t, err)
+	require.Zero(t, left(308))
+	require.Equal(t, 1, left(101))
+}
+
+// 应战的意图、战书自己过了保留期删掉以后,客户端再来重放按过期回:不是内部错误,也不会再办一次。
+func TestChallengeTiDBReplayAfterRetentionIsExpired(t *testing.T) {
+	s, challenger, target := challengeStore(t)
+	invitation, err := s.CreateChallenge(challenger, 100, 1, 2, 7, 60000)
+	require.NoError(t, err)
+	_, _, err = s.DecideChallenge(target, invitation, false, nil, nil)
+	require.NoError(t, err)
+	_, err = s.DB.Exec("DELETE FROM match_direct_intent WHERE kind=3")
+	require.NoError(t, err)
+	requireExpired := func(accept bool) {
+		t.Helper()
+		_, changed, err := s.DecideChallenge(target, invitation, accept, nil, nil)
+		require.ErrorIs(t, err, ErrChallengeExpired)
+		require.False(t, changed)
+	}
+	for state, accept := range map[uint32]bool{challengeDeclined: false, challengeAccepted: true, challengeSafelyClosed: true} {
+		_, err = s.DB.Exec("UPDATE match_challenge_invitation SET state=? WHERE challenge_id=100", state)
+		require.NoError(t, err)
+		requireExpired(accept)
+	}
+	_, err = s.DB.Exec("DELETE FROM match_challenge_invitation WHERE challenge_id=100")
+	require.NoError(t, err)
+	requireExpired(false)
+	_, err = s.ChallengeForActor(target, 100, 2)
+	require.ErrorIs(t, err, ErrChallengeExpired)
+	require.Zero(t, countRows(t, s, "SELECT COUNT(*) FROM match_direct_intent"))
+}

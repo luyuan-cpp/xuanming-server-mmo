@@ -90,13 +90,14 @@ func newTestRetention(now time.Time, batch, maxBatches int, tables ...auditReten
 	}
 }
 
-// 每轮清理之后报每张表现存最老一行的年龄与保留期:空表报 0,时钟偏差导致的「未来」行也报 0;
-// 读失败、没装 oldest 的表不报;排空期间整轮不读。
-func TestAuditRetention_ReportsOldestRowAgeAfterEachRound(t *testing.T) {
+// 每轮清理之后报每张表现存最老一行的时刻与保留期:空表报读的这一刻;读失败、没装 oldest 的表不报;排空期间整轮不读。
+func TestAuditRetention_ReportsOldestRowTimeAfterEachRound(t *testing.T) {
 	now := time.Unix(1_000_000, 0)
+	oldRow := now.Add(-90 * time.Minute)
 	type report struct {
-		table          string
-		maxAge, oldest time.Duration
+		table  string
+		maxAge time.Duration
+		oldest int64
 	}
 	var got []report
 	withOldest := func(name string, oldest func(context.Context) (uint64, bool, error)) auditRetentionTable {
@@ -105,18 +106,17 @@ func TestAuditRetention_ReportsOldestRowAgeAfterEachRound(t *testing.T) {
 		return table
 	}
 	r := newTestRetention(now, 10, 1,
-		withOldest("old", func(context.Context) (uint64, bool, error) {
-			return uint64(now.Add(-90 * time.Minute).Unix()), true, nil
-		}),
+		withOldest("old", func(context.Context) (uint64, bool, error) { return uint64(oldRow.Unix()), true, nil }),
 		withOldest("empty", func(context.Context) (uint64, bool, error) { return 0, false, nil }),
 		withOldest("broken", func(context.Context) (uint64, bool, error) { return 0, false, errors.New("injected oldest error") }),
-		withOldest("future", func(context.Context) (uint64, bool, error) { return uint64(now.Add(time.Minute).Unix()), true, nil }),
 		(&fakeRetentionTable{}).asTable("no_oldest"),
 	)
-	r.observeOldest = func(table string, maxAge, oldest time.Duration) { got = append(got, report{table, maxAge, oldest}) }
+	r.observeOldest = func(table string, maxAge time.Duration, oldest time.Time) {
+		got = append(got, report{table, maxAge, oldest.Unix()})
+	}
 
 	r.runRound(context.Background())
-	want := []report{{"old", time.Hour, 90 * time.Minute}, {"empty", time.Hour, 0}, {"future", time.Hour, 0}}
+	want := []report{{"old", time.Hour, oldRow.Unix()}, {"empty", time.Hour, now.Unix()}}
 	if !slices.Equal(got, want) {
 		t.Fatalf("最老一行的报数不对: got=%+v want=%+v", got, want)
 	}

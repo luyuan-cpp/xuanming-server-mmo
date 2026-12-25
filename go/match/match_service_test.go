@@ -54,33 +54,6 @@ func TestNodeInfoValueMatchesRegistryContract(t *testing.T) {
 	}
 }
 
-// TestAdvertisedHost:K8s 上 ListenOn 恒为 0.0.0.0,写进 NodeInfo 的必须是 POD_IP(§A.3 第 3 条)。
-func TestAdvertisedHost(t *testing.T) {
-	t.Run("POD_IP 优先", func(t *testing.T) {
-		t.Setenv("POD_IP", "10.1.2.3")
-		if got := advertisedHost("0.0.0.0"); got != "10.1.2.3" {
-			t.Fatalf("advertisedHost(0.0.0.0) = %q,期望 POD_IP", got)
-		}
-		if got := advertisedHost("127.0.0.1"); got != "10.1.2.3" {
-			t.Fatalf("advertisedHost(127.0.0.1) = %q,期望 POD_IP", got)
-		}
-	})
-	t.Run("无 POD_IP 时具体 host 原样使用", func(t *testing.T) {
-		t.Setenv("POD_IP", "")
-		if got := advertisedHost("127.0.0.1"); got != "127.0.0.1" {
-			t.Fatalf("advertisedHost(127.0.0.1) = %q", got)
-		}
-	})
-	t.Run("无 POD_IP 时监听全部网卡不得原样注册", func(t *testing.T) {
-		t.Setenv("POD_IP", "")
-		for _, host := range []string{"", "0.0.0.0", "::"} {
-			if got := advertisedHost(host); isUnspecifiedHost(got) {
-				t.Fatalf("advertisedHost(%q) = %q,仍是未指定地址", host, got)
-			}
-		}
-	})
-}
-
 func TestParseListenOn(t *testing.T) {
 	host, port := parseListenOn("0.0.0.0:50500")
 	if host != "0.0.0.0" || port != 50500 {

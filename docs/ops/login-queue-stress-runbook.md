@@ -297,7 +297,7 @@ login 进程通过 go-zero 内置 `/metrics` endpoint(`login.yaml` 第 119 行 `
 | `login_queue_admit_total` | Counter | zone | dispatcher 累计 admit 数,`rate(...[1m])` = drain QPS |
 | `login_queue_expired_total` | Counter | zone, reason | reason ∈ `bad_signature` / `ttl` / `meta_gone` / `queue_disabled` / `admit_window_passed`(2026-10-15 起:放行槽已被取走或已按 AdmitTTL 过期后再查,回 EXPIRED;此前这类查询回名次 0、最长卡 1h。稳态里它主要来自客户端取票后的重复查询,偏高说明放行后没人来取) |
 | `login_queue_assign_total` | Counter | zone, outcome | (2026-11-20)排队开着时每次 AssignGate 走了哪条路,不含带令牌的重入:`fast_path` / `reconnect`(免排队重连)/ `enqueued`(新条目)/ `rejoined`(账号已有条目,位置不变)/ `queue_full`(队列到 `Queue.MaxQueueLength`,没入队)。`queue_full` 持续非零 = 该调大上限或给这个 zone 扩容;`rejoined` 占比高 = 客户端在丢令牌 |
-| `login_queue_dispatcher_is_leader` | Gauge | pod, zone | 1=leader,0=standby;`sum by (zone) (...) == 1` 是稳态不变量(每 zone 一个 leader)。leader 每拍重发 1、备机每轮抢锁失败重发 0(2026-10-14 起),指标开关打开前写丢的样本下一拍就补上。**序列缺失不等于 0**:整 zone 没有副本上报时 `sum by (zone)` 根本不出这一组,发现不了整 zone 缺席,见下方 `absent` 告警 |
+| `login_queue_dispatcher_is_leader` | Gauge | pod, zone | 1=leader,0=standby;`sum by (zone) (...) == 1` 是稳态不变量(每 zone 一个 leader)。leader 每拍重发 1、备机每轮抢锁失败重发 0(2026-10-14 起),指标开关打开前写丢的样本下一拍就补上。不是恰好 1 时报 `LoginQueueDispatcherNotExactlyOne`(critical,2026-12-25 起)。**序列缺失不等于 0**:整 zone 没有副本上报时 `sum by (zone)` 根本不出这一组,发现不了整 zone 缺席,见下方 `absent` 告警 |
 | `login_queue_capacity` | Gauge | zone | `FreeSlots` 实际用的区容量:区服目录的 `zone_config.capacity`(读不到区服策略时按软上限)再按在接客的 gate 到自报 `max_connections` 90% 的承载封顶。每次算容量时写(快速通道每次 AssignGate、dispatcher 每个非空拍),排队关着时没有序列 |
 | `login_queue_configured_capacity` | Gauge | zone | 区服目录给本 zone 的容量,0 = 读不到区服策略。大于 `login_queue_capacity` = gate 台数装不下目录的容量,排队比配置的早开始拦人,持续 10 分钟报 `LoginQueueCapacityLimitedByGates`(`deploy/k8s/login-alerts.yaml`) |
 
@@ -315,8 +315,10 @@ login 进程通过 go-zero 内置 `/metrics` endpoint(`login.yaml` 第 119 行 `
 
 ```promql
 # 某个 zone 双 leader,或有副本在上报但没有 leader(Redis flap / 同 zone 锁键配得不一样)。
-# 建规则时 for: 1m,盖过 leader 交接窗口:kill -9 时锁剩余 TTL ≤ 30s + 备机重试周期 10s ≈ 40s,
-# 优雅停机最长 10s;不带 for 的话每次滚动重启 / 切主都会响。
+# 这一条 2026-12-25 已装进 deploy/k8s/login-alerts.yaml(LoginQueueDispatcherNotExactlyOne,critical,按 namespace、zone 判,for: 2m):
+# 没人放行时排着的玩家一个都进不来,原来要等队列排到上限(LoginQueueFull)才有告警。
+# for 盖过 leader 交接窗口:kill -9 时锁剩余 TTL ≤ 30s + 备机竞选间隔 2s(2026-12-05 起,此前 10s),
+# 优雅停机最长一个竞选间隔;不带 for 的话每次滚动重启 / 切主都会响。
 # 「该 zone 全副本挂」这条发现不了:没有序列时 sum by (zone) 不出这一组,!= 1 永远不命中。
 sum by (zone) (login_queue_dispatcher_is_leader) != 1
 

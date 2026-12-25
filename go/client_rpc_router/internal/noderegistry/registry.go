@@ -5,7 +5,7 @@
 // 本包是 shared/noderegistry 的薄适配层(docs/design/infra-reconnect-overview.md R3、R4):
 // node_id 的 CAS 分配、租约、keepalive、失租重注册、按 uuid 条件注销全部由 shared 实现,
 // 语义以 shared 为准(见其包注释「与既有副本的关系」)。这里只做两件事:
-//   - 保留本服务既有的调用面(Register 多一个 track 参数 / KeepAlive / Close / Info),调用方不用改;
+//   - 保留本服务既有的调用面(Register 比另外三处多一个 track 参数 / KeepAlive / Close / Info);
 //   - 按本服务的字段填法生成 NodeInfo(BuildValue 回调)。
 //
 // 失租后原 node_id 已归别的实例时换新号继续服务(ReallocateNewID):路由服无状态,不以 node_id
@@ -52,8 +52,11 @@ func rpcPrefix(nodeType uint32) string {
 // 选路由服(docs/design/release-track-gray-canary.md §2.4)。shared 会再读同一个环境变量,注册值里的轨道
 // 与它不一致就拒注册,所以传入的 track 必须就是 FromEnv 的结果。
 //
+// serviceKey 是 yaml 里的 Etcd.Key:Go 调用方按它找本服务的地址,随 NodeInfo 一起登记,空 = 不登记地址
+// (见 shared/noderegistry 包注释「服务地址」)。
+//
 // 其余校验以 shared 为准:ZoneId 为 0、port 为 0、ttl ≤ 0 都拒注册,etcd 里不留任何东西。
-func Register(cli *clientv3.Client, nodeType, zoneId uint32, ip string, port uint32, ttl int64, track releasetrack.Track) (*NodeRegistration, error) {
+func Register(cli *clientv3.Client, nodeType, zoneId uint32, ip string, port uint32, ttl int64, track releasetrack.Track, serviceKey string) (*NodeRegistration, error) {
 	template := newNodeInfo(nodeType, zoneId, ip, port, track)
 	prefix := rpcPrefix(nodeType)
 	reg, err := sharedregistry.Register(context.Background(), cli, sharedregistry.Spec{
@@ -61,6 +64,7 @@ func Register(cli *clientv3.Client, nodeType, zoneId uint32, ip string, port uin
 		NodeType:        nodeType,
 		ZoneId:          zoneId,
 		LeaseTTL:        ttl,
+		ServiceKey:      serviceKey,
 		BuildValue:      nodeInfoValueBuilder(template),
 		OnReclaimFailed: sharedregistry.ReallocateNewID,
 		OnNodeIDChanged: func(oldID, newID uint32) {
@@ -118,8 +122,8 @@ func (nr *NodeRegistration) KeepAlive() {
 	nr.reg.KeepAlive()
 }
 
-// Close 停止续租,分配键仍归本实例(uuid 相同)时删除双 key,再 Revoke 租约。幂等。
-// 必须先于 gRPC Stop 调用:先从发现里消失,在途请求还能处理完。
+// Close 停止续租,分配键仍归本实例(uuid 相同)时删除双 key 与服务地址,再 Revoke 租约。幂等。
+// 必须先于 gRPC 停止接客,何时调用见 shared/noderegistry 包注释「使用顺序」。
 func (nr *NodeRegistration) Close() {
 	nr.reg.Close()
 }

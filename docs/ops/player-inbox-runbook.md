@@ -6,6 +6,7 @@
 > scene 日志的 LogQL 选择器改为 sidecar 真有的标签(§2.1、§5),账本校验口径写明收件箱多查 request_id 为 0(§5.2、§10.4)。
 > 2026-11-05 第二轮审计 r2-inbox#1:§2.1 写明关消费会停掉全球结算,§11 第 2、3 步把不能作废的 Battle 结算域单独处理。只改手册。
 > 2026-11-27 scene 侧收件箱信号导出成指标,告警文件头的 9 条 LogQL 值班查询全部改成 PromQL 规则(`scene.player-inbox` 组,§5、§2.1);日志行不变。
+> 2026-12-24 定时对账删除,存档回退改成玩家拉取时当场核对(告警 `PlayerInboxCursorBehind`):§5 处置表、§9 的圈人 SQL、§10、§12 的索引重建步骤跟着改。
 > **全部未编译、未测试、未在任何环境演练**,待 Gemini 验证(§15)。本手册以代码为准:代码行为变了,要回来同步这里。
 > **依据**:`docs/design/player-inbox-service.md`(下称「设计」)v1.0,尤其 §1.4、§1.6、§7.8、§8、§9、§11.7;
 > 计数器倒退的通用处置见 `docs/design/db-write-fencing-mysql.md`(下称「围栏设计」)v0.4 §9.1。
@@ -35,7 +36,8 @@
 `Name` / `ListenOn` / `Timeout` / `Mode` / `Middlewares.StatConf.IgnoreContentMethods` / `Etcd{Hosts, Key:""}` / `ZoneId` / `LeaseTTL` / `MetricsListenAddr` / `KillSwitchPrefix` /
 `MySQL{Host, User, Password, DBName, MaxOpenConn, MaxIdleConn}` / `Schema.AutoMigrate` / `ControlRedis{Addrs, Password, PoolSizePerNode}`(2026-11-12 取代 `CoreRedis`,集群部署另写 `Cluster`) /
 `Kafka{Brokers, WriteTimeoutMs}` / `DataServiceRpc` / `PlayerInbox{AdminTokenEnv, EnqueueTypes,
-NotifyResendIntervalSeconds, GaugeIntervalSeconds, ReconcileIntervalMinutes, ReconcileWindowHours}`。原来的 `TerminalRetentionDays`、`SweepIntervalSeconds` 2026-11-12 随空转的清理循环删除(终态行是永久收据,设计 §9.1);旧配置里还留着也能启动,go-zero 忽略未知键。
+NotifyResendIntervalSeconds, GaugeIntervalSeconds, TerminalPayloadRetentionDays}`。原来的 `TerminalRetentionDays`、`SweepIntervalSeconds` 2026-11-12 随空转的清理循环删除(终态行是永久收据,设计 §9.1),
+`ReconcileIntervalMinutes`、`ReconcileWindowHours` 2026-12-24 随定时对账删除(设计 §9.3);旧配置里还留着也能启动,go-zero 忽略未知键。
 - `PlayerInbox.AdminTokenEnv` 是口令所在的环境变量名,非空时从该变量取口令;与字面 `AdminToken` 二选一,两者都非空拒启。仓库里的 `etc/player_inbox.yaml` 永远不带口令值。
 - `Middlewares` 段从服务 yaml 整段复制,只屏蔽 `FetchItems` / `AckItems` 的请求体日志(评审 L12)。go-zero 的 Stat 缺省开着,这时没列这两个方法,
   `config.Validate` 就拒启,`player-inbox-migrate` Job 也一样。**所以部署脚本不能晚于这一版 Go 上线**(§2 前置)。
@@ -157,7 +159,7 @@ NotifyResendIntervalSeconds, GaugeIntervalSeconds, ReconcileIntervalMinutes, Rec
   顺序反了:`infra-up` 读到有 zone 线上还是 `false`,被拒。
 
 **怀疑开关被关了**:直接的信号是 scene 侧的 `ScenePlayerInboxConsumerDisabled`(warning,按 zone 报,2026-11-27 起);
-间接的是收件箱侧的 `PlayerInboxConsumerMaybeDisabled`(warning,6 小时有入箱却没有锁路径拉取,不分 zone)。
+间接的是收件箱侧的 `PlayerInboxConsumerMaybeDisabled`(warning,6 小时有入箱却没有一次放行的拉取,不分 zone)。
 1. 看是哪个 zone、哪几台。`ScenePlayerInboxConsumerDisabled` 按 namespace 报(一个 zone 一个 namespace),值是开关关着的 scene 台数;
    直接查 scene 指标:
    ```promql
@@ -169,7 +171,7 @@ NotifyResendIntervalSeconds, GaugeIntervalSeconds, ReconcileIntervalMinutes, Rec
 2. 核对 git 里的 `bin/etc/game_config.yaml`,以及该 zone node-config 里 `game_config.yaml` 的 `player_inbox` 段。
    常见原因:yaml 被改回 `false`、检出开消费之前的旧 commit 重跑了 `zone-up`(§2「回滚」),或部署时用了 `-AllowPlayerInboxConsumerOff`。
 3. 按第 5 步重开并滚动 scene。
-- `PlayerInboxConsumerMaybeDisabled` 的误报:6 小时内新入箱的目标玩家全部离线时也会亮。这时 `player_inbox_fetch_total{path="fast"}`
+- `PlayerInboxConsumerMaybeDisabled` 的误报:6 小时内新入箱的目标玩家全部离线时也会亮。这时 `player_inbox_fetch_total{fence="no_stream"}`
   仍随登录上涨,`ScenePlayerInboxConsumerDisabled` 也不亮,说明 scene 在拉。
 - 它的局限:别的 zone 有条目被投递,就会盖住关了开关的那个 zone。逐 zone 看第 1 步的 scene 指标;写前门禁才是主防线。
 
@@ -296,27 +298,25 @@ grpcurl -plaintext -import-path . -proto proto/player_inbox/player_inbox_admin.p
 
 ## 5. 告警处置(`deploy/k8s/player-inbox-alerts.yaml`)
 
-**收件箱服务的 Prometheus 规则**(四组:correctness / stuck / reconcile / info):
+**收件箱服务的 Prometheus 规则**(五组:correctness / stuck / payload-clear / loop-liveness / info,另加公共规则一条):
 
 | 告警 | 级别 | 含义 | 处置 |
 |---|---|---|---|
 | `PlayerInboxFenceRegressed` | critical | 判 STALE,且 Redis 当前值不大于请求 epoch:核心 Redis 的 `owner_epoch` 倒退了 | §7 |
-| `PlayerInboxEpochAhead` | critical | 请求 epoch 超过 Redis 当前值(只会来自缺陷或伪造),已拒绝、未改状态 | 按 ERROR 日志里的 `peer` / `scene_node_id` 找发送方,核对版本与 epoch 来源;**不要抬任何计数器** |
 | `PlayerInboxCursorAhead` | critical | 消费方账本水位 ≥ 收件箱 `next_seq`:收件箱库被恢复过或流行被删 | §8 |
 | `PlayerInboxAckAnomaly` | critical | Ack 出现 MISMATCH / CONFLICT / NOT_DELIVERED / SKIP_NOT_REQUESTED / UNKNOWN_SEQ | §5.1 |
-| `PlayerInboxReconcileMismatch` | critical | 对账读数 > 0:由消费方终结的行,已落盘账本里没有它的结局。这是读数,不是事件数,处置之后不会马上消失 | §10.2 |
+| `PlayerInboxCursorBehind` | critical | 玩家加载的存档里,没有他自己确认过、收件箱已经终结的条目:存档回到了更早的时刻。那几条不会再投,要人工补 | §10.1 |
 | `PlayerInboxGiftRefundConflict`、`PlayerInboxGiftRevokeManual`、`PlayerInboxGiftItemRejectedByScene` | critical | 好友赠礼的退款或撤回停在半路,不会自己好 | §5.4、§5.5 |
 | `PlayerInboxGiftRefundRejected`、`PlayerInboxGiftRevokeRejected` | warning | 退款或撤回一直进不了对方的收件箱,行留着重试 | §5.4、§5.5 |
-| `PlayerInboxConsumerMaybeDisabled` | warning | 6 小时内有新入箱,却没有一次锁路径 Fetch:scene 消费开关可能被关了 | §2.1 |
+| `PlayerInboxConsumerMaybeDisabled` | warning | 6 小时内有新入箱,却没有一次放行的 Fetch:scene 消费开关可能被关了 | §2.1 |
 | `PlayerInboxDeliveredUnackedTooOld` | warning | 最近 24 小时内投递过的行里,已投递未确认最老的超过 1 小时 | §6 |
 | `PlayerInboxPoisonSuspect` | warning | 最近 24 小时内投递过的行里,有条目投递 ≥ 5 次仍未终结 | §6;先看 ERROR `Item delivered N times without ack` 的 `domain`,Battle 域(`domain=2`)按 §6.1、好友赠礼域(`domain=3`)按 §5.4 与 §5.5,这两个域**禁止作废** |
 | `PlayerInboxNotifyBacklog` | warning | 在线提醒从流行最后一次写入起悬了 5 分钟以上没落定(退避中的也算) | §5.3 |
-| `PlayerInboxSqlPoolSaturated` | warning | 某副本独占库连接池在用 > 90% 持续 15 分钟(`go_sql_*{db_name="player_inbox"}`) | 看 `go_sql_wait_duration_seconds_total` 与 `fetch_total{path="locked"}`;调大池要同步 MySQL 连接总账与 `max_connections` |
+| `PlayerInboxSqlPoolSaturated` | warning | 某副本独占库连接池在用 > 90% 持续 15 分钟(`go_sql_*{db_name="player_inbox"}`) | 看 `go_sql_wait_duration_seconds_total` 与 `player_inbox_fetch_total`、`player_inbox_ack_total` 的增速;调大池要同步 MySQL 连接总账与 `max_connections` |
 | `PlayerInboxSettledUnknown` | warning | UNKNOWN 报告以 SETTLED_UNKNOWN 收尾 | 对照 scene 的 `[PlayerInbox] applied` 日志与玩家存档人工核实,必要时用新 `request_id` 重下 |
-| `PlayerInboxReconcileStalled` | warning | 对账开着(近 7 天跑过),3 小时内却没有一轮成功 | §10.1 |
-| `PlayerInboxReconcileRoundsFailing` | warning | 对账轮次 error / timeout | §10.1 |
-| `PlayerInboxReconcileTruncated` | warning | 对账有轮次没核对完整个窗口 | §10.1 |
-| `PlayerInboxReconcileLedgerInvalid` | warning | 对账读到结构不合法的已落盘账本 | §10.4 |
+| `PlayerInboxPayloadClearShardsUnowned` | warning | 各副本负责置空载荷的分片加起来不到 64,没人负责的那几片过期载荷一直留着。不影响玩家数据,只是库一直涨 | 看收件箱 ERROR 日志 `Shard owners:`,再按实例比对 `player_inbox_payload_clear_owned_shards` 与 etcd 里 player_inbox 的注册;归属恢复后自己补清,不用手工处理 |
+| `PlayerInboxLoopStalled` | warning | 某个副本的某个后台循环 4 小时没跑完一轮:卡在某一轮里,或每一轮都 panic。欠玩家的赠礼退款、撤回会晚到,不丢 | 先留下这个副本的 goroutine 栈,再重启它;各个 `point` 停住的后果写在告警正文里 |
+| `GaugeReadingStale{reading="player_inbox.scan_gauges"}`(公共规则,在 `go-background-alerts.yaml`) | warning | 没有一个副本扫得出积压:`PlayerInboxDeliveredUnackedTooOld`、`PlayerInboxPoisonSuspect`、`PlayerInboxNotifyBacklog` 此刻不响,不代表没事 | §5.6 |
 | `PlayerInboxDeliveredUnackedStale` | info | 有最后一次投递早于 24 小时、仍未确认的行 | §6;一般不用处置 |
 | `PlayerInboxForceVoided` | info | 有已投递的行被强制终结(`VoidItem mode=FORCE_MISMATCH`) | 对照审计 `action=FORCE_VOID` 与工单(§5.2) |
 | `PlayerInboxOpenItemsTrend` | info | 最老未决条目超过 30 天(多为流失玩家) | 只看趋势 |
@@ -346,8 +346,8 @@ C++ 业务日志只落文件、由 Alloy sidecar 送 Loki,sidecar 不打 `app` �
 
 告警不再数日志:停用、账本损坏、节点级停用都是抓取时现算的 gauge,问题还在就一直亮。问题还在时 scene 仍按节拍补打同一行
 (两行间隔钉在 10 分钟之内,scene 规则头文件里 `kSceneLogAlertWindowMs` 的 `static_assert`),所以告警亮着时的任何 10 分钟窗口里都能按 `player_id` 搜到。
-例外:停用或判坏之后实体活不到下一次抓取就销毁的,停用 / 账本两条规则看不到;条目留在收件箱 PENDING,下次落地会再停,
-收件箱侧的 `PlayerInboxDeliveredUnackedTooOld` / `PlayerInboxPoisonSuspect` / `PlayerInboxReconcileLedgerInvalid` 也会兜住。
+例外:停用或判坏之后实体活不到下一次抓取就销毁的,停用 / 账本两条规则看不到;条目留在收件箱 PENDING,下次落地会再停。
+停用的,收件箱侧的 `PlayerInboxDeliveredUnackedTooOld` / `PlayerInboxPoisonSuspect` 也会兜住;账本损坏的从不拉取,收件箱侧没有记录,等他下一次在线满一个抓取间隔才报。
 
 ### 5.1 Ack 异常结果
 
@@ -424,7 +424,7 @@ scene 认识这个类型,但本版本不能安全执行这一条。先按日志�
 | `force_verdict` | 含义 | 处置 |
 |---|---|---|
 | `NOT_DELIVERED` | 本行从未投递 | 不是 MISMATCH 行;确要作废就用普通模式,直接 VOIDED |
-| `LEDGER_ABSENT` | data_service 读不到该玩家已落盘的存档 | 无从证明,不要强制。查存档为什么不在 zone Redis(Redis 丢数据先按 §7 / 回档流程定真源);玩家落地并存盘之后再试 |
+| `LEDGER_ABSENT` | data_service 读不到该玩家已落盘的存档 | 无从证明,不要强制。存档在 TiDB `player_store`,查不到就是他从没进过场,或存档库回过档:先按 `docs/ops/mysql-backup-pitr-runbook.md` §4.1a 查清;玩家落地并存盘之后再试 |
 | `NOT_DECIDED` | 账本里该域水位没到这个 seq:消费方还没裁决它 | 停用原因不是 MISMATCH。按 scene 日志 `inbox_halted` 的 `reason` 处理(未知类型见 A) |
 | `SEQ_NOT_IN_RING` | 水位已过,环里却没有这个 seq:原结局已挤出环,可能已执行 | 不要强制。scene 对它报 UNKNOWN,收件箱以 SETTLED_UNKNOWN 收尾,按 `PlayerInboxSettledUnknown` 人工核实 |
 | `REQUEST_IN_LEDGER` | 环里出现过本行的 request_id:可能已执行 | 不要强制。同 seq、同 request_id 是正常回放(确认丢了),玩家下次登录会补确认。同 seq、同 request_id、只有 msg_type 不同,只可能来自数据损坏,v1 没有工具,停下上报负责人;出现在别的 seq 上也上报 |
@@ -448,7 +448,7 @@ scene 认识这个类型,但本版本不能安全执行这一条。先按日志�
 - `empty_uuid` / `node_ambiguous`:查 scene 节点在 etcd 里的注册(uuid 缺失、同一身份多条注册);`node_ambiguous` 在旧租约过期后自愈;
 - `nodes_unsynced`:收件箱刚启动时正常,持续出现就查 etcd 连接;
 - `node_missing`:查位置记录指向的节点还在不在;
-- 计数都不涨:看有没有领导者在跑(收件箱 INFO 日志 `Maintenance leader acquired`)。
+- 计数都不涨:补发循环没在跑,按 §5.6 看有没有领导者。没有领导者时积压也没人数,往往是 `GaugeReadingStale` 先响。
 
 ---
 
@@ -533,6 +533,16 @@ ORDER BY credit_issued_at_ms;
 - **不要手工改台账**：把状态改回 0，下一次发起会重新撤它；改 `revoke_issued_at_ms`，已投出的撤回会被当成新单再投一次，收件箱判内容冲突。
 - 状态 4（转人工）的行循环不再处理。人工处置完不用改行，状态 4 和工单一起就是处置记录。
 - 撤回条目在赠礼域，不能运维作废，毒消息要修代码。撤回不挡受赠方注销，删角收尾作废它，不退任何钱。
+
+### 5.6 扫描读数停更（`GaugeReadingStale{reading="player_inbox.scan_gauges"}`，2026-12-25）
+
+「卡住」类告警读的数由维护领导者每分钟扫一次库算出来。这条响了，说明一段时间里没有一个副本算成功，那几条告警的安静不能信。
+
+1. 有没有领导者：各副本日志找 `Maintenance leader acquired`。没有就查控制 Redis 连不连得上，再查选主锁 `player_inbox:maintenance:leader` 是不是被写成了不过期的值（`TTL` 回 -1）。
+2. 有领导者：看它日志里 `Gauge scan failed` 后面的错误，多半是库不可达或扫描超时（索引被删）。
+3. 既没报错也没有新日志：看 `safego_panic_total{point="player_inbox.gauges"}` 有没有值。循环在 panic 或卡住，先留下 goroutine 栈，再重启那个副本。
+
+没有领导者期间，提醒补发、赠礼的退款与撤回也停着，但不会丢：条目与欠款行都在库里，新领导者接着做。玩家落地拉取不受影响。
 
 ## 6. 卡住与毒消息(设计 §7.9、D11)
 
@@ -779,71 +789,58 @@ FIGHTING 的 `battle:lock` 从开局起就活到续冻上限之后,结算一直�
   2. `ListItems(state=PLAYER_INBOX_ITEM_APPLIED)`,列出 seq **大于**快照水位的行 —— 这些就是回档后会「消失」的处置。
   3. 差异清单写进回档工单,负责人**显式接受并写明原因**才继续回档。
   4. 回档完成后,对清单里仍要执行的处置**用新 `request_id` 重下**(§4.1)。
-- 整区回档时,这一步对全区玩家逐个做不现实:先用对账作业(§10)的结果圈出受影响的玩家,只对他们做。
+- **整库回档时**逐个查全部玩家不现实。回到哪个时刻是知道的,在收件箱库上逐片(`shard` 从 0 到 63)执行下面这条,圈出那之后确认过条目的玩家,只对他们做:
+
+  ```sql
+  SELECT player_id, domain, COUNT(*) FROM player_inbox_item
+   WHERE shard = ? AND state IN (2, 3, 4, 5) AND finalized_by = 1 AND updated_ms >= ?
+   GROUP BY player_id, domain;
+  ```
+
+  - `state` 是四个终态,`finalized_by = 1` 是消费方确认,`updated_ms` 填回档到的时刻往前几分钟(Unix 毫秒),盖住各机器的时钟差。
+  - 名单只会多、不会少:回档时刻之前落盘、之后才确认的也会圈进来。准确的条目用 `ReconcilePlayer`(§10.3)逐个看。
+  - 只回了存档库才需要。收件箱库一起回到同一个时刻的(PITR 手册 §4.0)两边对得上,不用圈。
 
 ---
 
-## 10. 对账与账本损坏(设计 §9.3)
+## 10. 存档回退、单人对账与账本损坏(设计 §9.3)
 
-### 10.1 定时对账怎么跑
+### 10.1 存档落后于收件箱(`PlayerInboxCursorBehind`)
 
-- 只在领导者上跑。当选后第一轮在 1–5 分钟内随机起跑,之后每 `PlayerInbox.ReconcileIntervalMinutes`(默认 60)分钟一轮;`0` = 关掉对账。
-- 每轮看最近 `ReconcileWindowHours`(默认 24)小时内由消费方终结的行,经 data_service `GetPlayerInboxLedger` 读已提交的账本(TiDB 玩家存档 `player_store`,不经 Redis)比对(判定见 §10.2)。
-  `config.Validate` 要求窗口覆盖至少两轮(窗口小时 × 60 ≥ 2 × 间隔分钟)。每轮预算 min(间隔, 2 分钟)。
-- **起始分片按步长轮转**(评审 M5、R1):第 k 个间隔(k = 当前毫秒 / 间隔)从分片 `k × 4 % 64` 起环形扫描。
-  - 不依赖内存状态,易主后新领导者从同一个位置接着转。
-  - 每轮至少读完从起点起的 4 片,所以连续 16 轮必然把 64 片各读完一遍。
-- **工作量上限**:每页 100 行,按 `updated_ms` 降序翻页(最新的先核对);单片一轮最多 500 行;一轮最多 2000 名玩家;
-  账本 8 路并发读,每次读上限 2 秒。
-- **截断**:触到任一上限,本轮就算截断。`player_inbox_reconcile_truncated_total` 加 1(每轮至多加 1),并打 ERROR `Reconcile round truncated`,
-  写明起始分片、扫了几片、哪些分片读满上限、停在哪片。告警是 `PlayerInboxReconcileTruncated`。
-  - 截断持续时,每片至多隔 16 轮才读全一次;没读到的分片沿用上次读数,critical 读数可能偏低。
-  - 被单片上限截掉的是一片里**最老**的行。这一片一直有新行顶着时,它们可能一直核对不到。
-  - 窗口不足 16 个间隔又发生截断时,另打一条 ERROR:有的分片可能整个窗口都轮不到。
-  - 处置:量级持续超出(例如批量处置之后)时,缩短 `ReconcileWindowHours`(不少于 16 个间隔),或调大代码里的上限。
-- **存活**:`player_inbox_reconcile_rounds_total{result}`,取值 `ok` / `error` / `timeout`;领导权丢失、关停取消的轮次不计。
-  - `PlayerInboxReconcileStalled`:3 小时内没有一轮 ok。先看有没有领导者(INFO `Maintenance leader acquired`),再看 error / timeout 与 ERROR `Reconcile round`。
-    规则里的 `[3h]` 按默认间隔 60 分钟写死,改间隔要同步改告警。有意关掉对账之后,这条最多再亮 7 天,静默即可。
-  - `PlayerInboxReconcileRoundsFailing`:error 多为收集分片时读库失败;timeout 多见于 data_service 读账本变慢,或收件箱库变慢。
-- **账本读结果** `player_inbox_reconcile_ledger_read_total{result}`:
-  - `found`:正常比对;
-  - `absent`:玩家存档库里没有这名玩家的写权行(从未入场),结论 unknown,不告警;
-  - `error`:读失败,那一片的读数只是下界,留给之后的轮次;
-  - `invalid`:账本结构不合法,结论 unknown,不计入不一致读数。告警 `PlayerInboxReconcileLedgerInvalid`,按 §10.4 处理。
-- data_service 侧:`data_service_player_inbox_ledger_read_total{result="error"}` 非零看 data_service 同一时刻的 `[player-inbox-ledger]` ERROR 日志
-  (读存档库失败或解析失败回 Unavailable,player_id 为 0 回 InvalidArgument,**绝不**伪装成 found=false)。
+2026-12-24 起。原来每小时一轮的定时对账已删除,理由见设计 §9.3。
 
-### 10.2 对账不一致(`PlayerInboxReconcileMismatch`)
+**怎么发现的**:玩家换归属后头一次拉取时,收件箱拿他加载的存档水位和自己的记录比。水位之上还有他确认过、已经终结的条目,就是他的存档回到了更早的时刻。
+- 收件箱打一行 ERROR `CursorBehind`,带 `player`、`domain`、`consumer_decided_through`(存档水位)、`owner_epoch`、`scene_node_id` 和 `acked_seqs`(最多 32 个条目号)。
+- 玩家照常进游戏,新条目照常投递。丢掉的那几条不会再投:终结不翻转(IB-4)。
+- 处理完下一条新条目之前,他每换一次归属都会再报一行;处理完就不再报。所以**告警停了不等于补过了**,名单以 ERROR 日志为准。
+- 没上线的玩家看不到。存档库回过档的话,用 §9 的 SQL 把人圈全。
 
-**判定**(评审 M6):定时对账与 `ReconcilePlayer` 共用同一个谓词。只比由消费方终结的终态行;管理员终结的行(直接作废、强制终结)不比。
-缺口有三种,只写进收件箱 ERROR 日志 `Reconcile mismatch` 的 `gap=`:
+**处置**:
+1. 从 ERROR `CursorBehind` 取出玩家清单。短时间内很多人一起报,多半是存档库回过档:先查清回到了哪个时刻(`docs/ops/mysql-backup-pitr-runbook.md` §4.1a),再用 §9 的 SQL 圈全,不要等人一个个上线。
+2. 对每名玩家跑 `ReconcilePlayer(player_id)`(§10.3)。`FINAL_NOT_IN_LEDGER` 的行就是丢掉的条目。
+3. 逐条核实要不要补:对照 scene 的 `[PlayerInbox] applied` 日志与玩家存档,再看别的库是不是一起回了档、运维是不是已经统一补偿过。
+4. 要补的,按域处理:
+   - GM 处置(`domain=1`):用新的 `request_id` 重下(§4.1)。
+   - 战斗结算(`domain=2`)、好友赠礼(`domain=3`):没有重投入口。能做成邮件附件的(物品、货币)从 GM 后台发补偿信(一人发起、另一人批准);经验、外观这类没有补发入口,逐条上报负责人定。
+   - 条目的内容:`ListItems` 带载荷;终结满 14 天的载荷已置空,物品和货币改查流水 `transaction_log`(保留 180 天)。
 
-| `gap=` | 含义 |
-|---|---|
-| `beyond_watermark` | 账本水位没到这个 seq(四种终态都比,含 SETTLED_UNKNOWN) |
-| `missing_in_ring` | 水位已过,seq 落在最近结局环该覆盖的范围内,环里却查无此 seq:丢掉的结局被之后的条目掩盖了 |
-| `ring_mismatch` | 环里同 seq 记的是另一条(request_id / msg_type 不同),或另一个结局 |
+### 10.2 三种缺口(`gap=`)
+
+`ReconcilePlayer` 只比由消费方终结的终态行;管理员终结的行(直接作废、强制终结)不比。缺口有三种,只写进收件箱 ERROR 日志 `Reconcile mismatch` 的 `gap=`:
+
+| `gap=` | 含义 | 来源与处置 |
+|---|---|---|
+| `beyond_watermark` | 账本水位没到这个 seq(四种终态都比,含 SETTLED_UNKNOWN) | 存档回退,按 §10.1 |
+| `missing_in_ring` | 水位已过,seq 落在最近结局环该覆盖的范围内,环里却查无此 seq:丢掉的结局被之后的条目掩盖了 | 存档回退之后他又处理过新条目,同样按 §10.1。查不到回档记录的,按数据损坏上报 |
+| `ring_mismatch` | 环里同 seq 记的是另一条(request_id / msg_type 不同),或另一个结局 | 数据损坏,或有人冒充 scene 确认(设计 §1.6)。保留现场上报,不要补发 |
 
 - 「环该覆盖的范围」:环不满 32 条(从没裁剪过)时是全部 seq;环满 32 条时是不早于环头的 seq。更早的已被挤出环,无从核对,不报。
 - SETTLED_UNKNOWN 只比水位,不比环。
-- 以前只比水位,「第一条处置的落盘丢了、之后的条目又把水位推过去」这种丢失看不出来;现在按环内空洞抓得到。
-
-**读数的语义**(评审 L11):`player_inbox_reconcile_inconsistent_rows` 是「当前不一致行数」gauge,不是计数器。
-- 它是本任期 64 片各自最近一次读数之和:读全的分片用本轮读数覆盖;只读了一部分的取 max(旧值, 本轮);没读到的保留旧值。
-- 只由领导者产出,卸任时归零。新领导者从 0 重建,截断持续时最多 16 轮才读全,这期间偏低;告警用 `max_over_time[2h]` 跨过易主空档。
-- **处置之后告警不会马上消失**:同一行只要还在窗口里,每轮都会再报。要等那一行滑出 24 小时窗口、所在分片再被读完一次,
-  再过约 2 小时,告警才消失。确认处置完,在 Alertmanager 静默。没有豁免表。
-
-**处置**:
-1. 从收件箱 ERROR 日志 `Reconcile mismatch`(带 player_id、domain、seq、request_id、gap)取出玩家清单。
-2. 逐个 `ReconcilePlayer` 复核(§10.3)。
-3. `FINAL_NOT_IN_LEDGER` 多半是存档库按时间点恢复(PITR)到了更早时刻(玩家存档已不在 Redis,不会再有 Redis 丢尾),处置效果已随数据回退;先对照 PITR 手册 §4.1a 确认有没有做过回档。
-   对照 scene 的 `[PlayerInbox] applied` 日志与玩家存档核实,仍要执行就用新 `request_id` 重下。
 
 ### 10.3 单人复核 `ReconcilePlayer`
 
 `ReconcilePlayer(player_id[, domain])` 只读。返回各域的账本水位与收件箱 `next_seq`,以及有差异的行:
-- `FINAL_NOT_IN_LEDGER`:收件箱已由消费方终结,账本里没有它的结局。§10.2 的三种缺口都报这一个值,具体是哪种只在定时对账日志的 `gap=` 里。
+- `FINAL_NOT_IN_LEDGER`:收件箱已由消费方终结,账本里没有它的结局。§10.2 的三种缺口都报这一个值,具体是哪种看收件箱同一时刻 ERROR 日志 `Reconcile mismatch` 的 `gap=`。
 - `PENDING_BUT_DECIDED`:收件箱仍 PENDING,账本水位已过这个 seq。有两种:
   - 确认丢了、玩家一直离线:环里同 seq 就是这一条。玩家下次登录会补确认;长期离线的不用处理。
   - MISMATCH:环里同 seq 是另一个 request_id,scene 每次落地都停用该域。按 §5.2 B 强制终结。
@@ -852,6 +849,8 @@ FIGHTING 的 `battle:lock` 从开局起就活到续冻上限之后,结算一直�
 - 回 `kPlayerInboxStoreUnavailable`:除了库或 data_service 故障(可重试),还可能是**账本结构不合法**。
   - 后者收件箱同时打 ERROR `ReconcilePlayer failed`,错误里带 `persisted inbox ledger of player=<id> is structurally invalid`;
   - 重试不会好,按 §10.4 处理。回包里没有专门的字段区分两者,看日志。
+- data_service 侧:`data_service_player_inbox_ledger_read_total{result="error"}` 在涨,看它同一时刻的 `[player-inbox-ledger]` ERROR 日志
+  (读存档库失败或解析失败回 Unavailable,player_id 为 0 回 InvalidArgument,**绝不**伪装成 `found=false`)。
 - 按 (domain, seq) 翻页读完这名玩家的全部条目行(每页 1000 行),结果是完整的;读不完(超时、库或 data_service 故障)回错误,不回部分结果(2026-11-12 起;原先一次最多读 5000 行,超出时只打 ERROR、结果不完整)。条目行永久保留,老玩家的战斗结算行多,耗时随行数增长;只核 GM 处置时带上 `domain`。
 
 ### 10.4 账本损坏(`metric=inbox_ledger_invalid` / `metric=inbox_registry_broken`)
@@ -867,14 +866,14 @@ FIGHTING 的 `battle:lock` 从开局起就活到续冻上限之后,结算一直�
 - 信号:
   - scene `source=loader` ERROR:每次加载一条,带 `reason=`;
   - scene `source=apply_gate` WARN:在线期间首次延后一条,之后每 8 次退避一条;
-  - 收件箱侧 `PlayerInboxReconcileLedgerInvalid`,以及 ERROR `persisted inbox ledger is structurally invalid`;
+  - 告警 `ScenePlayerInboxLedgerInvalid`(scene 侧,§5);收件箱侧没有对应的告警,他从不拉取;
   - `ReconcilePlayer` 回 `kPlayerInboxStoreUnavailable`;强制作废回 `LEDGER_INVALID`。
 - 不合法的条件(scene 的 `ValidateLedger` 与收件箱同口径):domain 为 0 或重复;单域环超过 32 条;环里 seq 为 0、不严格升序或越过水位;
   结局不是 APPLIED / REJECTED / SKIPPED。
 - 收件箱另查 request_id 为 0,scene 不查。只有这一项不合法时,两侧表现不同:
-  - 收件箱侧照样计 invalid、亮 `PlayerInboxReconcileLedgerInvalid`,`ReconcilePlayer` 回 `kPlayerInboxStoreUnavailable`,强制作废回 `LEDGER_INVALID`;
+  - 收件箱侧照样当坏账本:`ReconcilePlayer` 回 `kPlayerInboxStoreUnavailable`,强制作废回 `LEDGER_INVALID`;
   - scene 侧不打 `metric=inbox_ledger_invalid`,照常拉取。同 seq 的行再投递时,环里记的 request_id(0)对不上,打 `metric=inbox_replay_mismatch` 并停用该域。
-  - 所以收件箱侧亮了而 scene 侧找不到 `inbox_ledger_invalid` 时,去找该玩家的 `inbox_replay_mismatch`。
+  - 所以 `ReconcilePlayer` 说账本不合法、scene 侧却找不到 `inbox_ledger_invalid` 时,去找该玩家的 `inbox_replay_mismatch`。
 - 影响:这名玩家的收件箱**全部域**停用,不拉取、不执行,表面上与离线无异;登录不受影响。scene 不改写这份账本,存盘时原样写回。
 - **不要清空账本重建**,也不要把水位改小。账本是「哪些处置已经在这名玩家身上执行过」的唯一记录;
   清空之后,已执行、还没确认的 PENDING 行会被当成新条目,再执行一次。
@@ -959,13 +958,23 @@ SHOW TABLE mmorpg_player_inbox.player_inbox_stream INDEX `idx_player_inbox_strea
 
 - 迁移 Job 失败,日志里有 `pre-split mmorpg_player_inbox.<表>`:预切按迁移失败算。常见原因是索引名对不上(`SHOW INDEX FROM <表>` 看实际的名字)或迁移账号没有表的 `ALTER` 权限。修好之后重跑 Job。
 - 属性在、Region 数却只有 1:表属性是在切点被合掉之后才补上的,重跑一次 `-migrate` 重发 `SPLIT` 即可。
-- 迁移 Job 以退出码 4 结束,或常驻启动拒启,日志里有 `is missing N plain indexes declared in proto`(2026-12-18 起,MySQL 与 TiDB 都核):表是在这条索引写进 proto 之前建的,迁移只补列、不补建普通索引。按报错里的表名和索引名手工 `ALTER TABLE <表> ADD INDEX <索引名> (<列>)`(列见 `proto/player_inbox/player_inbox_table.proto` 的 `OptionIndex`,索引名里的序号从 0 起),开发库也可以删库重建,然后重跑 Job。不处理的后果是提醒补发、对账、退款按分片取行时整片扫描,不报任何错。理由见 [port-decisions](../design/xuanming-port-decisions-20260910.md)「D-14 补充(2026-12-18)」。
+- 迁移 Job 以退出码 4 结束,或常驻启动拒启,日志里有 `is missing N plain indexes declared in proto`(2026-12-18 起,MySQL 与 TiDB 都核):表是在这条索引写进 proto 之前建的,迁移只补列、不补建普通索引。按报错里的表名和索引名手工 `ALTER TABLE <表> ADD INDEX <索引名> (<列>)`(列见 `proto/player_inbox/player_inbox_table.proto` 的 `OptionIndex`,索引名里的序号从 0 起),开发库也可以删库重建,然后重跑 Job。不处理的后果是提醒补发、载荷置空、赠礼退款与撤回按分片取行时整片扫描,拉取与挂起核验翻完一名玩家的全部历史,不报任何错。理由见 [port-decisions](../design/xuanming-port-decisions-20260910.md)「D-14 补充(2026-12-18)」。
+- 迁移 Job 以退出码 4 结束,或常驻启动拒启,日志里有 `index columns mismatch: table player_inbox_item index idx_player_inbox_item_1`:表是 2026-12-24 之前建的。那天这条索引从 `(shard, player_id, state)` 加宽成 `(shard, player_id, state, domain, seq)`(设计 §4.2「量级假设」):名字没变、列变了,迁移只报不改。
+  - 项目未上线,最省事的是删掉这张表(或整个库)重跑 Job。
+  - 要留数据,就停掉 player-inbox,手工重建这一条,再重跑 Job(TiDB 上它会把新索引重新切开)。两条语句分开发,TiDB 不许一条 `ALTER` 里对同一条索引又删又建:
+
+    ```sql
+    ALTER TABLE mmorpg_player_inbox.player_inbox_item DROP INDEX idx_player_inbox_item_1;
+    ALTER TABLE mmorpg_player_inbox.player_inbox_item ADD INDEX idx_player_inbox_item_1 (shard, player_id, state, domain, seq);
+    ```
+
+  - 程序和索引要一起换:新旧程序都按自己 proto 里的列核对,新程序配旧索引、旧程序配新索引都拒启。
 - 迁移 Job 失败,日志里有 `has TIDB_PK_TYPE="NONCLUSTERED", want CLUSTERED`(或 `primary key layout mismatch`,或 `has tables whose TIDB_PK_TYPE is not CLUSTERED`,最后这条是 2026-12-18 加的整库核对,连手工建的表也算):表是 2026-12-11 之前按非聚簇主键建的。三种报错的区别(2026-12-18 起):proto 声明的业务表布局不符,迁移建完表就停,日志是 `primary key layout mismatch`,退出码 4,不再往下跑闸门表、护栏表和预切(原先接着跑,最后以后面步骤的报错和退出码 1 结束,把这一条盖住);另两种来自后面的步骤,只在闸门表、护栏表或手工建的表布局不符时出现,退出码 1。处理办法相同:聚簇属性建表后改不了;项目未上线,把这个库的表删掉重跑 Job。上线后不会新出现,真出现说明有人手工重建过表。
 - 条目表、流表各有一条按时间往后移的索引(`idx_player_inbox_item_0`、`idx_player_inbox_stream_0`)。长期看这两张表的空 Region 明显变多时,执行 `ALTER TABLE mmorpg_player_inbox.<表> ATTRIBUTES DEFAULT;` 撤掉属性,PD 会把空段合掉;这不动数据。撤掉之后下次 `-migrate` 会重新设上,要长期撤掉得同时改 `presplit.go` 的表清单。
 
 - 切点密度(每 4 片一段)未压测;指标显示热点时再加密切点(改 `presplit.go` 的 `presplitShardStep`)。
 - 行片模数 64 与 `placement.RouteRowShards` 同值但**常量独立**(设计 §4.2)。改模数 = 新建表。
-- 修订记录:本节原来是一段手工 SQL。它的索引名写错了(`idx_player_inbox_stream_1`、`idx_player_inbox_item_1`,实际从 0 起编号),也漏了后加的 `(shard, player_id, state)` 索引,2026-12-11 整段换成上面的自动步骤;原文在 git 历史里。同日这几张表的主键改成聚簇,第 0、2、3 步和核对 SQL 跟着改了([全层水平扩展](../design/horizontal-scale-logical-db.md) §8.6)。
+- 修订记录:本节原来是一段手工 SQL。它的索引名写错了(`idx_player_inbox_stream_1`、`idx_player_inbox_item_1`,实际从 0 起编号),也漏了后加的 `(shard, player_id, state)` 索引(2026-12-24 又加宽成五列),2026-12-11 整段换成上面的自动步骤;原文在 git 历史里。同日这几张表的主键改成聚簇,第 0、2、3 步和核对 SQL 跟着改了([全层水平扩展](../design/horizontal-scale-logical-db.md) §8.6)。
 
 ---
 
@@ -989,7 +998,7 @@ SHOW TABLE mmorpg_player_inbox.player_inbox_stream INDEX `idx_player_inbox_strea
 - **robot 的 GM 处置冒烟场景**(设计 §11.6)未做。
 - ~~**scene 日志告警**只是值班固定查询:Loki ruler 还没挂规则目录(§5)。~~ 2026-11-27 起 scene 侧信号导出成指标、改成 PromQL 规则(§5),
   指标名、标签取值与规则由 `tools/scripts/tests/player_inbox_alerts_contract.tests.ps1` 对照 C++ 源码钉住;日志行保留供按人排查。
-- 告警文件里收件箱服务的指标名由 metrics 包的 `TestAlertRulesReferenceRegisteredMetrics` 核对;**label 取值没有守卫**,
+- 告警文件里收件箱服务的指标名、选择器用到的标签名由 metrics 包的 `TestAlertRulesReferenceRegisteredMetrics` 核对(标签名是 2026-12-24 加的);**label 取值没有守卫**,
   `enqueue_total` / `fetch_total` / `void_total` 的取值改名不会红,改的时候对照告警文件头的「label 取值契约」。
 - 批量处置脚本的限速值(§4.2)待压测确认。
 - K8s 上的抓取前提(指向 9270 的 ServiceMonitor / PodMonitor)仓库里没有,与其它 go-svc 同一缺口。
@@ -1028,6 +1037,10 @@ cd go/player_inbox; gofmt -l . ; go vet ./... ; go test ./... -count=1
 # scene.player-inbox 组的规则名单与式子、文件头不留已转换的 LogQL、本节 §5 的处置表列着每条规则。
 # 它的文件名不能写进告警文件(以收件箱服务的指标前缀开头,Go 侧守卫会当成指标名),只登记在这里。
 pwsh -NoProfile -File tools/scripts/tests/player_inbox_alerts_contract.tests.ps1
+
+# 后台循环停摆与扫描读数停更(2026-12-25)
+pwsh -NoProfile -File tools/scripts/tests/loop_liveness_alerts_contract.tests.ps1
+python -X utf8 -B -m unittest discover -s tools/scripts/tests -p alert_reading_freshness_test.py
 
 # 规则语法(有 promtool 的机器):PrometheusRule 先取出 spec 再验
 python -c "import yaml; d=[x for x in yaml.safe_load_all(open('deploy/k8s/player-inbox-alerts.yaml',encoding='utf-8')) if x][0]; yaml.safe_dump(d['spec'], open('build/player-inbox-rules.yaml','w',encoding='utf-8'), allow_unicode=True)"

@@ -4,6 +4,7 @@
 // 设计文档：docs/planning/player-leveling-and-battle-economy-v1.md。
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <limits>
 #include <vector>
@@ -170,14 +171,25 @@ inline bool ResolveLevelForExp(uint32_t storedLevel, uint64_t currentTotalExp, u
 	return true;
 }
 
+// 胜局和达标平负各有一档奖励的对人模式。新模式加进这里，BattleProgressionReward 表就要补齐两行，缺行时场景拒绝启动。
+inline constexpr std::array<uint32_t, 7> kPvpProgressionModes{
+	match::MATCH_MODE_5V5,
+	match::MATCH_MODE_1V1,
+	match::MATCH_MODE_PVP_TEAM,
+	match::MATCH_MODE_POLARITY_5V5,
+	match::MATCH_MODE_SKILL_CLONE,
+	match::MATCH_MODE_GUILD_WAR_PVP,
+	match::MATCH_MODE_SEASON_TOURNAMENT};
+
+// 只有胜局才有奖励的模式，表里各要有一行胜局。
+inline constexpr std::array<uint32_t, 4> kWinOnlyProgressionModes{
+	match::MATCH_MODE_PVE_SOLO,
+	match::MATCH_MODE_PVE_TEAM,
+	match::MATCH_MODE_GUILD_WAR_SIEGE,
+	kWuxingTowerLookupMode};
+
 inline bool IsPvpProgressionMode(uint32_t matchMode) {
-	return matchMode == match::MATCH_MODE_5V5 ||
-		   matchMode == match::MATCH_MODE_1V1 ||
-		   matchMode == match::MATCH_MODE_PVP_TEAM ||
-		   matchMode == match::MATCH_MODE_POLARITY_5V5 ||
-		   matchMode == match::MATCH_MODE_SKILL_CLONE ||
-		   matchMode == match::MATCH_MODE_GUILD_WAR_PVP ||
-		   matchMode == match::MATCH_MODE_SEASON_TOURNAMENT;
+	return std::find(kPvpProgressionModes.begin(), kPvpProgressionModes.end(), matchMode) != kPvpProgressionModes.end();
 }
 
 inline bool IsGuildWarMode(uint32_t matchMode) {

@@ -1,6 +1,7 @@
 package metrics
 
 import (
+	"shared/gaugefresh"
 	"shared/looplive"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -45,6 +46,14 @@ var (
 	})
 )
 
+// 三组巡检读数的新鲜度(docs/design/alert-reading-freshness.md):查库失败时 gauge 停在旧值上,读它的告警不会响,由 GaugeReadingStale 报。
+// 起巡检循环时登记(logic/matcher.go);巡检只在读成功之后才调下面的 Set*,记时刻就跟着它们走。
+const (
+	StrandedFormationsReading   gaugefresh.Reading = "match.global_expired_stranded_formations"
+	DeadlineAbortOverdueReading gaugefresh.Reading = "match.global_deadline_abort_overdue"
+	OutcomeOutboxBacklogReading gaugefresh.Reading = "match.outcome_outbox_backlog"
+)
+
 func outcomeCollectors() []prometheus.Collector {
 	return []prometheus.Collector{globalExpiredStranded, outcomeOutboxBacklogRows, outcomeOutboxOldestAge, outcomeOutboxDeliveryTotal,
 		globalDeadlineAbortOverdue, globalDeadlineAbortOverdueOldest, OutcomeOutboxLive.Collector()}
@@ -54,15 +63,20 @@ func outcomeCollectors() []prometheus.Collector {
 func SetGlobalDeadlineAbortOverdue(count uint64, oldestOverdueSeconds float64) {
 	globalDeadlineAbortOverdue.Set(float64(count))
 	globalDeadlineAbortOverdueOldest.Set(oldestOverdueSeconds)
+	DeadlineAbortOverdueReading.Refreshed()
 }
 
 // SetGlobalExpiredStranded 写到期滞留成局的存量(0 也写:处置之后读数要能回落)。
-func SetGlobalExpiredStranded(count uint64) { globalExpiredStranded.Set(float64(count)) }
+func SetGlobalExpiredStranded(count uint64) {
+	globalExpiredStranded.Set(float64(count))
+	StrandedFormationsReading.Refreshed()
+}
 
 // SetOutcomeOutboxBacklog 写终局发件箱一类的积压条数与最老待投年龄。
 func SetOutcomeOutboxBacklog(kind string, rows uint64, oldestAgeSeconds float64) {
 	outcomeOutboxBacklogRows.WithLabelValues(kind).Set(float64(rows))
 	outcomeOutboxOldestAge.WithLabelValues(kind).Set(oldestAgeSeconds)
+	OutcomeOutboxBacklogReading.Refreshed()
 }
 
 // ObserveOutcomeOutboxDelivery 记终局发件箱一行的处理结局;并发投递时会被多个 goroutine 同时调用(计数器并发安全)。

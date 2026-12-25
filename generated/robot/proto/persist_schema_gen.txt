@@ -762,6 +762,12 @@ state=bootstrap
 1=CraftedSkillBookEntry#8 optional uint32 crafter_title_id
 1=EquipInstanceData#8 optional uint32 crafter_title_id
 1=SealedSkillBookData#6 optional uint32 crafter_title_id
+1=EquipGem#3 optional bool bound
+1=EquipInstanceData#9 optional bool bound_from_tradable
+1=PlayerBattleResult#55 optional uint32 trial_restraint_tier
+1=PlayerBattleResult#56 optional uint32 entry_power_score
+1=PlayerBattleResult#57 optional uint32 opponent_avg_power_score
+1=PlayerBattleResult#58 optional uint32 underdog_deficit_pct
 
 retired=player_database#10
 retired=player_database#17

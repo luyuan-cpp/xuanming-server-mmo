@@ -25,7 +25,7 @@ type noRoomAbortAuthority interface {
 }
 
 // abortProvablyNoRoom 处理「已持久 Create 原件、但原执行实例能证明不会建房」的成局(2026-11-05):不等权威截止
-// (缺省成局后约 300 秒,长模板约 3720 秒,这段时间全员被占住),提前争这一局唯一的 SQL ABORT。
+// (缺省成局后约 1920 秒,长模板约 3720 秒,这段时间全员被占住),提前争这一局唯一的 SQL ABORT。
 // 调用方必须持有 f 这一代工作租约(Store 在锁内复核)。证据按 authority.NoRoomProof 约定的顺序取得:
 //  1. 先读 SQL 时刻,确认已过原件 AdmitBeforeMs 加时钟余量(authority.CreateAdmissionClosed)。battle 在逻辑线程里、
 //     插房之前按本机时钟拒收过了准入期限的 Create,排队中、等分配许可的、网络迟到的都一样,所以此后它不会再接这份 Create;

@@ -49,11 +49,13 @@ type scriptedSceneManager struct {
 
 	mu       sync.Mutex
 	requests []*smpb.EnterSceneRequest
+	lastOpts []grpc.CallOption
 }
 
-func (s *scriptedSceneManager) EnterScene(_ context.Context, req *smpb.EnterSceneRequest, _ ...grpc.CallOption) (*smpb.EnterSceneResponse, error) {
+func (s *scriptedSceneManager) EnterScene(_ context.Context, req *smpb.EnterSceneRequest, opts ...grpc.CallOption) (*smpb.EnterSceneResponse, error) {
 	s.mu.Lock()
 	s.requests = append(s.requests, proto.Clone(req).(*smpb.EnterSceneRequest))
+	s.lastOpts = opts
 	call := len(s.requests)
 	s.mu.Unlock()
 	if s.onCall != nil {
@@ -112,6 +114,23 @@ func TestEnterGame_TransientSceneManagerRejectionsAreWaitedOut(t *testing.T) {
 		if !proto.Equal(req, requests[0]) {
 			t.Fatalf("resend %d = %v, want the first request %v unchanged", i+1, req, requests[0])
 		}
+	}
+}
+
+// player_locator 或 scene_manager 正在重启、一条能用的连接都没有时,链等它回来再发,不当场失败:
+// 只重启一个服务的那一两秒里登录的玩家,不该被打回选角再点一次。等待由 gRPC 做,这里只核对两处都要了它。
+func TestEnterGame_WaitsForDependenciesThatAreRestarting(t *testing.T) {
+	sceneManager := &scriptedSceneManager{codes: []uint32{0}}
+	h := newEnterSceneHarness(t, sceneManager)
+
+	if err := h.apply(context.Background()); err != nil {
+		t.Fatalf("apply error = %v", err)
+	}
+	if !slices.Contains(h.locator.getSessionOpts[0], grpc.WaitForReady(true)) {
+		t.Error("player_locator GetSession fails at once while player_locator restarts, want it to wait for a connection")
+	}
+	if !slices.Contains(sceneManager.lastOpts, grpc.WaitForReady(true)) {
+		t.Error("EnterScene fails at once while scene_manager restarts, want it to wait for a connection")
 	}
 }
 

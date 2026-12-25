@@ -8,6 +8,7 @@ import (
 	"scene_manager/internal/agones"
 	"scene_manager/internal/metrics"
 	"scene_manager/internal/svc"
+	"shared/gaugefresh"
 	"shared/safego"
 
 	"github.com/zeromicro/go-zero/core/logx"
@@ -31,6 +32,10 @@ const agonesRoomsReadBatch = 200
 // agonesRoomHoldSweepBatch 是一轮最多处理的过期在途占用数,剩下的下一轮做。
 const agonesRoomHoldSweepBatch = 500
 
+// agonesCounterDriftReading 是 scene_manager_agones_counter_drift 的新鲜度(docs/design/alert-reading-freshness.md):列不出 GameServer 时
+// 整轮跳过,那个数停在旧值上,SceneManagerAgonesRoomsNotConverging 不会响,由 GaugeReadingStale 报。
+const agonesCounterDriftReading gaugefresh.Reading = "scene_manager.agones_counter_drift"
+
 // StartAgonesReconcile 周期性对账 Agones rooms 列表与 Redis 名额记录,见文件头。
 // ReconcileIntervalSeconds<=0 或未启用 Agones 时直接返回,不起 goroutine。
 func StartAgonesReconcile(ctx context.Context, svcCtx *svc.ServiceContext) {
@@ -45,6 +50,10 @@ func StartAgonesReconcile(ctx context.Context, svcCtx *svc.ServiceContext) {
 	}
 
 	logx.Infof("[AgonesReconcile] started, interval=%ds", interval)
+	// 非高密度模式不记名额,没有账要对,也就没有这个读数。间隔没有上限:配得比 15 分钟还长时,发版后第一轮之前会先误报一次。
+	if svcCtx.Config.Agones.HighDensityEnabled {
+		agonesCounterDriftReading.Expect(time.Duration(5*interval)*time.Second + 5*time.Minute)
+	}
 
 	// safego.Loop:单轮 panic 只丢那一轮(对账要读 K8s API,反序列化出意外
 	// 结构是现实风险),循环继续;点位名进 safego_panic_total。
@@ -109,6 +118,7 @@ func ReconcileAgonesRoomsForZone(ctx context.Context, svcCtx *svc.ServiceContext
 	}
 
 	metrics.SetAgonesCounterDrift(zoneLabel, unconverged)
+	agonesCounterDriftReading.Refreshed()
 	if unconverged > 0 {
 		logx.Errorf("[AgonesReconcile] zone %d: %d room entries / scenes still disagree after this round", zoneID, unconverged)
 	}

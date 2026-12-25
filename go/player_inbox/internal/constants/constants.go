@@ -47,8 +47,6 @@ const (
 	ErrStaleOwner = uint32(table.PlayerInboxError_kPlayerInboxStaleOwner)
 	// ErrEpochRequired:请求的 owner_epoch 为 0(fail-closed,设计 §7.8)。
 	ErrEpochRequired = uint32(table.PlayerInboxError_kPlayerInboxEpochRequired)
-	// ErrEpochAhead:请求的 owner_epoch 超过核心 Redis 的当前值(IB-8,只会来自缺陷或伪造)。
-	ErrEpochAhead = uint32(table.PlayerInboxError_kPlayerInboxEpochAhead)
 	// ErrItemNotFound:运维接口指定的条目不存在。
 	ErrItemNotFound = uint32(table.PlayerInboxError_kPlayerInboxItemNotFound)
 	// ErrItemStateConflict:运维接口要改的条目已是终态。
@@ -105,7 +103,7 @@ const (
 	HomeZoneLookupTimeout = 1500 * time.Millisecond
 	// OwnerEpochReadTimeout:一次核心 Redis GET player:{id}:owner_epoch 的上限。
 	OwnerEpochReadTimeout = 500 * time.Millisecond
-	// LedgerReadTimeout:读一次已落盘存档的上限:对账读账本(data_service.GetPlayerInboxLedger),
+	// LedgerReadTimeout:读一次已落盘存档的上限:ReconcilePlayer 与强制作废读账本(data_service.GetPlayerInboxLedger),
 	// 运维 GetItemGainBlocks 读物品获取封禁表(data_service.GetPlayerItemGainBlock)。
 	LedgerReadTimeout = 2 * time.Second
 	// StoreOpTimeout:后台循环里单条 MySQL 语句的上限(请求路径用整请求预算)。

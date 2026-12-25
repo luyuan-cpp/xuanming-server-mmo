@@ -21,6 +21,8 @@
 #   - login 排队的入口结果(2026-11-20 起,组 login.queue-length;同一个 metrics.go):
 #       login_queue_assign_total{zone,outcome=fast_path|reconnect|enqueued|rejoined|queue_full}
 #         queue_full = 队列到了 Queue.MaxQueueLength、这次没有入队;持续出现才告警。
+#   - login 排队的放行者(告警 2026-12-25 起,组 login.queue-dispatcher;同一个 metrics.go):
+#       login_queue_dispatcher_is_leader{pod,zone}   1 = 本副本持有本区的放行锁,0 = 备机。每个开了排队的区恰好一个 1。
 #
 # Install as a PrometheusRule CR (kube-prometheus stack),与 owner-epoch-alerts.yaml 同法:
 #   kubectl apply -n observability -f deploy/k8s/login-alerts.yaml
@@ -154,6 +156,27 @@ spec:
               到了上限,再看是不是有大量不再轮询的条目占着队列(login_queue_expired_total 的 meta_gone)。确实是人多,就给
               这个 zone 扩容(gate 副本与 zone_config.capacity)让队列走得更快;要调大 Queue.MaxQueueLength,先核对这个 zone
               的排队键所在 Redis 主节点的内存余量(redis-control-alerts.yaml)。login 日志搜 "queue is full at"。
+            runbook_url: docs/ops/login-queue-stress-runbook.md
+
+    # 排队的放行者(2026-12-25 起):每个区只有持有放行锁的那个副本放人。没人持锁时队列只进不出,玩家看着排位一直不动,
+    # 其它规则要等队列排满(LoginQueueFull)才响。排队关着时不起放行循环,没有这条序列,规则不响。
+    # for 2m 盖住交接:持锁副本被强杀时锁最多再留 30 秒,备机每 2 秒竞选一次。
+    - name: login.queue-dispatcher
+      interval: 30s
+      rules:
+        - alert: LoginQueueDispatcherNotExactlyOne
+          expr: |
+            sum by (namespace, zone) (login_queue_dispatcher_is_leader) != 1
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ $labels.namespace }} zone {{ $labels.zone }} 的登录排队有 {{ $value | printf \"%.0f\" }} 个放行者,应当恰好 1 个"
+            description: >-
+              0 个:没有副本拿得到本区的放行锁,排着的玩家一个都放不进来;队列里只要还有人,后来的人也只能接着排(队列非空时不走快速通道)。先查排队键所在的
+              Redis 是否可写,再看 login 日志里 dispatcher 的竞选与任期错误;锁被一个已经不在的进程占着时最多 30 秒自然过期。
+              2 个以上:同一个区的 login 副本用了不同的 Queue.DispatcherLockKey 或连着不同的 Redis,各按自己看到的空位放人,会多放。
+              核对各副本的配置,滚动升级到同一份。整个区的 login 都没了时没有这条序列,由 Pod 层面的告警报。
             runbook_url: docs/ops/login-queue-stress-runbook.md
 
     # gate 健康(2026-11-11 起):两条都不影响挑 gate 本身,只说明有 gate 或复核出了持续的问题。

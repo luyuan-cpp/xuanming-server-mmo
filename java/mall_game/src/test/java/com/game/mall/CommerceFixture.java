@@ -1,5 +1,6 @@
 package com.game.mall;
 
+import com.zaxxer.hikari.HikariDataSource;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -16,7 +17,7 @@ import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 final class CommerceFixture implements AutoCloseable {
     final DataSource source;
     final String jdbcUrl;
-    private final OwnedTiDbFixture.Owner owner;
+    private final OwnedTiDbFixture owner;
     final JdbcTemplate jdbc;
     final CommerceProperties props = new CommerceProperties();
     final CommerceStore store;
@@ -25,14 +26,14 @@ final class CommerceFixture implements AutoCloseable {
         props.setGatewaySecret("test-only-gateway-key-00000000000001"); props.setPaymentSecret("test-only-payment-key-00000000000002");
         // 旧回执夹具显式允许test；运行模式本身不能授权任意支付渠道，mock仍默认关闭。
         props.setAllowedPaymentChannels(java.util.Set.of("test")); props.validate();
-        String endpoint = System.getProperty("commerce.it.tidb");
-        if (endpoint == null) {
+        if (!OwnedTiDbFixture.configured()) {
             owner = null; jdbcUrl = "jdbc:h2:mem:commerce_" + UUID.randomUUID() + ";MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=4000";
             JdbcDataSource h2 = new JdbcDataSource(); h2.setURL(jdbcUrl); source = h2;
             props.setRunMode("test"); props.setRequireTidb(false);
         } else {
             props.setRunMode("prod"); props.setRequireTidb(true);
-            try { owner = OwnedTiDbFixture.open(); jdbcUrl = owner.jdbcUrl(); source = owner.openPool(props); }
+            var normal = new DataSourceProperties();
+            try { owner = new OwnedTiDbFixture(); jdbcUrl = owner.jdbcUrl(); normal.setUrl(jdbcUrl); source = owner.openPool(normal, props); }
             catch (java.io.IOException | SQLException | RuntimeException failure) {
                 throw new IllegalStateException("商城真实夹具数据源初始化失败", failure);
             }
@@ -40,8 +41,7 @@ final class CommerceFixture implements AutoCloseable {
         jdbc = new JdbcTemplate(source);
         manager = new DataSourceTransactionManager(source);
         try {
-            // TiDB DDL 走独立安装连接预算，生产请求池仍保留原6秒超时。
-            // 多个随机库并行建表时，不能让连接的请求预算冒充迁移预算。
+            // TiDB 上表已由 writer_authority 的 prepare-schema 建好,和线上一样。
             if (owner == null) { migrate("db/schema.sql"); }
             props.validate(); new DatabaseConfiguration().commerceSchemaReady(jdbc, props, source).afterPropertiesSet();
             store = new CommerceStore(jdbc, manager, Clock.fixed(Instant.ofEpochMilli(1_760_000_000_000L), ZoneOffset.UTC), props);
@@ -50,14 +50,11 @@ final class CommerceFixture implements AutoCloseable {
             throw new IllegalStateException("商城隔离测试库初始化失败", failure);
         }
     }
-    void migrate(String resource) {
-        if (owner != null) {
-            try { owner.migrate(resource); return; }
-            catch (java.io.IOException failed) { throw new IllegalStateException("商城自有真库迁移未确认", failed); }
-        }
-        new ResourceDatabasePopulator(new ClassPathResource(resource)).execute(source);
-    }
-    OwnedTiDbFixture.OwnedPool openAdditionalPool(DataSourceProperties properties) throws java.io.IOException, SQLException {
+    /** 用例要改表结构只走这两个方法:TiDB 上 jdbc 用的是和线上一样的账号,没有 DDL 权限,要换成属主连接。 */
+    void ddl(String sql) { new JdbcTemplate(schemaOwner()).execute(sql); }
+    void migrate(String resource) { new ResourceDatabasePopulator(new ClassPathResource(resource)).execute(schemaOwner()); }
+    private DataSource schemaOwner() { return owner == null ? source : owner.schemaOwner(); }
+    HikariDataSource openAdditionalPool(DataSourceProperties properties) throws java.io.IOException, SQLException {
         if (owner == null) { throw new IllegalStateException("额外NORMAL boot仅用于显式真TiDB夹具"); }
         return owner.openPool(properties, props);
     }

@@ -229,7 +229,8 @@ Go 侧没有任何服务配置 `KeepaliveEnforcementPolicy`,即 grpc-go 默认:�
 
 - READY 以「收到服务端 SETTINGS」为准,而不是 TCP 可写:TCP 连上只说明端口在监听,对端是不是可用的 HTTP/2 服务端要看它的 SETTINGS(gRPC 语义)。(2026-10-17 订正:原理由「Windows 的 `win_connect` 有假阳性」自 d27176e04 起已不成立,`rpc_client.h` 里据此设的启动宽限也已删除。)
 - 一次连接尝试的上限 `connect_timeout` 默认 20s(gRPC MIN_CONNECT_TIMEOUT)。超时 → TRANSIENT_FAILURE,
-  排队中的调用以 UNAVAILABLE 结束,按退避重连:初始 1s、倍数 1.6、抖动 ±20%、上限 120s;收到 SETTINGS 即重置
+  排队中的调用以 UNAVAILABLE 结束,按退避重连:初始 1s、倍数 1.6、抖动 ±20%、上限 120s(2026-12-24 改为 5s,全部通道同一个缺省值,
+  理由见 [infra-reconnect-overview.md](infra-reconnect-overview.md) §4.2 R21);收到 SETTINGS 即重置
   ([connection-backoff](https://github.com/grpc/grpc/blob/master/doc/connection-backoff.md))。
 - READY 连接断开(非 GOAWAY):在途流以 UNAVAILABLE 结束(REFUSED 的走 §4.6),通道回 IDLE,下次调用重连 —— 与
   pick_first 在 READY 断开后回 IDLE 的行为一致。
@@ -256,6 +257,9 @@ Go 侧没有任何服务配置 `KeepaliveEnforcementPolicy`,即 grpc-go 默认:�
   墙钟前跳 / 回拨都不再影响定时器何时到期;steady 复核保留,只兜秒→微秒截断造成的微秒级早到。
 - 节点摘除:通道是节点实体上的组件(`MuduoGrpcChannelPtr`),`ExecuteNodeRemoval` 的 `DestroyEntity` 析构它;
   析构把在途调用以 UNAVAILABLE 投递失败回调(gate 据此回客户端 1003 —— 旧路径这里是静默丢失)。
+  **2026-12-24 改**:摘除时先把通道摘下来,没有在途调用的当场关;还有的挪到一个不带 NodeInfo 的实体上,每秒看一次,在途调用都有了
+  结果再关(`NodeConnector::ReleaseGrpcChannel`)。对端计划停机是先注销、再把手上的请求做完,原来的做法会把这些应答全丢掉。
+  每个调用都有截止时间,所以通道一定会空下来,不另设上限。选点只看带 NodeInfo 的实体,不会再挑中它;关机清通道按通道组件遍历,仍然管得到它。
 - 关机:关机分两段(2026-10-15 由「C++ RPC 异步回调链式调用设计」会话改成两段式,见 muduo-rpc-channel.md)。
   **阶段 0**(`Node::FinalizeShutdownInLoop`)取消定时器、关闭 RPC0 通道,并清掉所有 registry 上的 `MuduoGrpcChannelPtr`,
   然后 `queueInLoop(FinalizeTeardownInLoop)`。按 FIFO,`~Channel` 排进队列的 UNAVAILABLE 失败回调先于拆除段执行,
@@ -510,7 +514,7 @@ EtcdHelper(唯一出口,EtcdManager 的 keepalive 也收进来)
   (缓冲为空总放行一条);周期 keepalive 按「最近收到的帧 + keepaliveTime」上弦;拆包出错前已完整的消息先交付;
   onHeaders 只对 200 + application/grpc 回调;StartStream 拒绝缺 onClose;loop 线程外的 Cancel 只置标记不动表。
 - **节点模板**:`cpp/nodes/_template/main.{simple,with_context}.cpp.example` 也在 main 开头调用 `etcd_transport::InstallFromEnv()`。
-- **新传输的通道**:周期 keepalive 30s / 10s;连接级重连退避封顶 5s(默认 120s,etcd 恢复后要几秒内连回);unary 截止时间
+- **新传输的通道**:周期 keepalive 30s / 10s;连接级重连退避封顶 5s(默认 120s,etcd 恢复后要几秒内连回;2026-12-24 起 5s 就是全部通道的缺省值,这里不再单独设);unary 截止时间
   取 `grpc_call_deadline::Get(EtcdNodeService)`,与官方客户端同一配置;同一方法的失败日志 10s 限频。不发 `hasleader`
   元数据(与旧实现一致;成员失去 leader 的探测与多 endpoint 切换同属后续)。
   (2026-12-22:已做,不靠 `hasleader`、也不配多个地址,由传输自己判断并换一条连接,见 §13.10。)
@@ -526,7 +530,7 @@ EtcdHelper(唯一出口,EtcdManager 的 keepalive 也收进来)
 
 ### 13.10 连着的 etcd 成员坏了,就换一条连接(2026-12-22)
 
-状态:代码与单测已写,**未编译、未运行,待 Gemini 验证**(本节末)。Go 服务的同类缺口同日一起补,见 [infra-reconnect-overview.md](infra-reconnect-overview.md) §1.6。
+状态:代码与单测已写,**未编译、未运行,待 Gemini 验证**(本节末)。〔2026-12-25:已入库,编译与单测在 CI 通过(提交 `1b3848507`,`EtcdTransportRedialTest` 4 条确实执行了);本节末的故障注入还没有做〕Go 服务的同类缺口同日一起补,见 [infra-reconnect-overview.md](infra-reconnect-overview.md) §1.6。
 
 **需求。** 一个 etcd 成员坏掉,连着它的 C++ 节点要自己换到健康的成员上,不丢登记、不进入「身份不确认」。节点租约从 180 秒改回 60 秒([cross-zone-scene-travel.md](cross-zone-scene-travel.md) §11.9)之后,留给它的时间只有半个租约,30 秒。
 
@@ -647,10 +651,10 @@ EtcdHelper(唯一出口,EtcdManager 的 keepalive 也收进来)
 
 ### 14.2 行为变化(调用方须知)
 
-- 停机 / 摘节点时在途调用一律 UNAVAILABLE(旧官方路径是 CANCELLED);`GrpcDone` 契约早已要求不按 code 区分。
+- 停机 / 摘节点时在途调用一律 UNAVAILABLE(旧官方路径是 CANCELLED;2026-12-24 起摘节点不再打断在途调用,只有停机会);`GrpcDone` 契约早已要求不按 code 区分。
 - 摘节点时 done 在实体销毁**之后**才执行:回调不得捕获实体句柄或组件指针(现有调用方都按值捕获,已核对)。
 - 官方通道「空闲 30 分钟回 IDLE」「空闲也 ping」消失,改为截止触发探测(§4.4)。
-- 对端拒连立即进 TRANSIENT_FAILURE(连接失败回调落地后),退避 1s ×1.6 封顶 120s,期间调用立即失败(与官方 gRPC 一致)。
+- 对端拒连立即进 TRANSIENT_FAILURE(连接失败回调落地后),退避 1s ×1.6 封顶 120s(2026-12-24 改为 5s),期间调用立即失败(与官方 gRPC 一致)。
 
 ### 14.3 落地记录(2026-10-16,未编译)
 
@@ -717,7 +721,7 @@ EtcdHelper(唯一出口,EtcdManager 的 keepalive 也收进来)
 - **行为变化补充**(在 §14.2 基础上):
   - 路由模式 gate 关机最多多等 15s,换来断线通知能发出、login 侧会话转离线。
   - 拒连后只剩 Channel 自己的退避(1s×1.6,业务通道封顶 120s),对端重启后的恢复可能比原来慢;是否下调业务通道
-    `backoff.max` 待负责人定。
+    `backoff.max` 待负责人定。(2026-12-24 已定并落码:全部通道封顶 5s,与 Go 侧同值。)
   - Windows 上 RPC0 的 `RpcClient` 拒连也会真正走 `Connector::handleError` 按 0.5s 起翻倍重试并打 ERROR(以前推断停在
     kConnecting 空转)。
   - Windows 本地压测数据与旧轮次不再可比(跨线程投递与 scene / battle 同步服务端的 runInLoop + future 等待都变快)。
@@ -1894,7 +1898,7 @@ FinalizeShutdownInLoop(阶段 0)
 - 完成只经本次 `done`，恰好一次、只在所属 EventLoop 上、从不在 `Send` 栈内同步执行；缺通道、序列化失败、Erased 类型不符等本地拒绝也经 `QueueGrpcLocalCompletion` 延后。Erased 同时检查 protobuf descriptor 与真实 C++ 类型，不能把同 descriptor 的 `DynamicMessage` 强转为生成类型。
 - 成功时响应指针非空且只在回调期间有效，需要留用必须拷贝；非 OK 时响应指针为空。`GrpcCallOutcome` 保存状态及收到的 initial / trailing metadata。`GrpcCallOptions.metadata` 填应用层编码前的原值，发送时按 §4.2 编码；`deadline > 0` 覆盖本次调用，否则使用该目标类型的默认配置。
 - 请求在建立任何异步闭包前同步序列化，gate 的共享请求原型随后可被下一次调用覆盖。回调按值捕获本次业务上下文，不保留 request 的引用或指针，不长期捕获 `TcpConnectionPtr`；若将来延后序列化，必须先取得独立请求副本。
-- 摘除节点时，销毁通道将未完成调用以 `UNAVAILABLE` 排队完成，回调可能在节点实体销毁后才执行，不能依赖实体、组件或连接仍存在。停机先清通道并排队完成，再拆 ECS / Redis / 日志；拆除还须等待 `GrpcClientLocalCompletionsDrained()`，顺序见 §6 与 §15.10。
+- 摘除节点时，未完成的调用照常等到各自的结果（2026-12-24 改，§6；原来是销毁通道、以 `UNAVAILABLE` 排队完成），回调会在节点实体销毁后才执行，不能依赖实体、组件或连接仍存在。停机先清通道并排队完成，再拆 ECS / Redis / 日志；拆除还须等待 `GrpcClientLocalCompletionsDrained()`，顺序见 §6 与 §15.10。
 
 <a id="grpc-client-outcome"></a>
 

@@ -88,17 +88,17 @@ func TestRegisterExposesEveryMetric(t *testing.T) {
 	Register(db) // 第二次是空操作;MustRegister 重复注册会 panic
 	// 带 label 的向量要有过一条样本才会出现在 Gather 里。
 	ObserveEnqueue("gm_block_currency_gain", "created")
-	ObserveFetch("scene_gm_sanction", "match", "locked")
+	ObserveFetch("scene_gm_sanction", "match")
+	SetPayloadClearOwnedShards(64)
+	LoopLive.For("player_inbox.gauges").Mark(time.Now())
 	ObserveAck("scene_gm_sanction", "finalized")
 	ObserveVoid("scene_gm_sanction", "cancelled", "direct")
 
 	families := gatherSeries(t)
 	for _, name := range []string{
 		"player_inbox_enqueue_total", "player_inbox_fetch_total", "player_inbox_ack_total", "player_inbox_void_total",
-		"player_inbox_notify_total", "player_inbox_cursor_ahead_total", "player_inbox_fence_regressed_total",
-		"player_inbox_epoch_ahead_total", "player_inbox_reconcile_ledger_read_total",
-		"player_inbox_reconcile_inconsistent_rows", "player_inbox_reconcile_truncated_total", "player_inbox_reconcile_rounds_total",
-		"player_inbox_fetch_scanned_rows",
+		"player_inbox_notify_total", "player_inbox_cursor_ahead_total", "player_inbox_cursor_behind_total", "player_inbox_fence_regressed_total",
+		"player_inbox_payload_clear_owned_shards", "player_inbox_loop_last_run_unixtime",
 		"player_inbox_delivered_unacked", "player_inbox_delivered_unacked_oldest_seconds", "player_inbox_open_items",
 		"player_inbox_oldest_open_age_seconds", "player_inbox_max_delivery_count", "player_inbox_notify_backlog",
 		"player_inbox_delivered_unacked_stale", "player_inbox_battle_producer_ready",
@@ -121,13 +121,6 @@ func TestRegisterExposesEveryMetric(t *testing.T) {
 	if got := NotifyResultLabels(); len(got) != 9 {
 		t.Errorf("NotifyResultLabels = %v, want 9 个(与 inbox.NotifyResult 逐一对应,见 TestNotifyResultLabelsArePreregistered)", got)
 	}
-	if got := labelValues(families["player_inbox_reconcile_ledger_read_total"], "result"); !hasAll(got, "found", "absent", "error", "invalid") {
-		t.Errorf("reconcile_ledger_read_total 的预建序列 = %v", got)
-	}
-	// 对账存活告警按 rounds_total{result="ok"} 的增量取:从未跑过一轮也必须有 0 值序列(评审 L4)。
-	if got := labelValues(families["player_inbox_reconcile_rounds_total"], "result"); !hasAll(got, "ok", "error", "timeout") {
-		t.Errorf("reconcile_rounds_total 的预建序列 = %v", got)
-	}
 	// 赠礼退款、撤回被 scene 拒收一次就要响(PlayerInboxGiftItemRejectedByScene),从没发生过也必须有 0 值序列。
 	if got := labelValues(families["player_inbox_gift_item_rejected_by_scene_total"], "type"); !hasAll(got, GiftItemRefund, GiftItemRevoke) {
 		t.Errorf("gift_item_rejected_by_scene_total 的预建序列 = %v", got)
@@ -135,9 +128,6 @@ func TestRegisterExposesEveryMetric(t *testing.T) {
 	// 不带双人复核批准记录的受理是 critical 告警(deploy/k8s/dual-control-alerts.yaml),三个方法都要有 0 值序列。
 	if got := labelValues(families["player_inbox_admin_unapproved_command_total"], "method"); !hasAll(got, "GmSanctionPlayer", "VoidItem", "RevokeCosmeticGifts") {
 		t.Errorf("admin_unapproved_command_total 的预建序列 = %v", got)
-	}
-	if _, ok := families["player_inbox_reconcile_mismatch_total"]; ok {
-		t.Error("reconcile_mismatch_total 已由 reconcile_inconsistent_rows gauge 取代(评审 L11),不应再注册")
 	}
 
 	pool, ok := families["go_sql_max_open_connections"]
@@ -169,15 +159,22 @@ var alertRulesFile = filepath.Join("..", "..", "..", "..", "deploy", "k8s", "pla
 // alertMetricName 匹配告警文件里的收件箱指标名。\b 排除库名 mmorpg_player_inbox 这类词的后半截。
 var alertMetricName = regexp.MustCompile(`\bplayer_inbox_[a-z0-9_]+`)
 
+// alertSelector 匹配带标签选择器的收件箱指标;alertSelectorLabel 从选择器里取标签名(文件头 {domain,fence} 这种只列名字的写法也认)。
+var (
+	alertSelector      = regexp.MustCompile(`\b(player_inbox_[a-z0-9_]+)\{([^}]*)\}`)
+	alertSelectorLabel = regexp.MustCompile(`(?:^|,)\s*([a-z_]+)`)
+)
+
 // TestAlertRulesReferenceRegisteredMetrics 是告警文件与指标注册之间的机械守卫(评审 L11 / A 批复核 R1):
 // player-inbox-alerts.yaml 里凡是以 player_inbox_ 开头的词(表达式、注释、描述都算,文件头写明了这条约定)
 // 都必须是 Register 之后默认注册表里真有的指标。
 //
-// 起因:L11 把 reconcile_mismatch_total 计数器换成 gauge,唯一引用它的 critical 告警没跟着改;
+// 起因:评审 L11 换掉过一个计数器(当时的对账不一致数),唯一引用它的 critical 告警没跟着改;
 // increase() 对不存在的序列返回空集,告警静默失效,而全仓没有任何测试会红。
 //
 // 名字的对应:计数器在本包 Name 里就写成 xxx_total,Gather 给的族名本身带 _total,不用剥;直方图 / 摘要在表达式里
 // 写的是 _bucket / _sum / _count 序列,按后缀还原成族名、并核对族的类型再比。
+// 选择器里的标签也要是这个指标真有的:标签删了而规则没改,选择器恒为空,规则从此不响,或者(用 unless 取反的)一直亮。
 // 文件读不到、一个名字都抽不到都判红:这条守卫不能静默失效。
 func TestAlertRulesReferenceRegisteredMetrics(t *testing.T) {
 	logtest.Discard(t)
@@ -207,7 +204,9 @@ func TestAlertRulesReferenceRegisteredMetrics(t *testing.T) {
 	Register(db)
 	// 没有预置序列的向量要有过一条子序列才会出现在 Gather 里。只建子序列、不加数,不影响别的用例按增量断言。
 	enqueueTotal.WithLabelValues("gm_block_currency_gain", "created")
-	fetchTotal.WithLabelValues("scene_gm_sanction", "match", "locked")
+	fetchTotal.WithLabelValues("scene_gm_sanction", "match")
+	payloadClearOwnedShards.WithLabelValues()
+	LoopLive.For("player_inbox.gauges").Mark(time.Now())
 	ackTotal.WithLabelValues("scene_gm_sanction", "finalized")
 	voidTotal.WithLabelValues("scene_gm_sanction", "cancelled", "force")
 
@@ -216,8 +215,14 @@ func TestAlertRulesReferenceRegisteredMetrics(t *testing.T) {
 		t.Fatalf("Gather: %v", err)
 	}
 	kinds := make(map[string]string, len(families)) // 族名 → 类型(COUNTER / GAUGE / HISTOGRAM / SUMMARY …)
+	labels := map[string]bool{}                     // 族名/标签名
 	for _, f := range families {
 		kinds[f.GetName()] = f.GetType().String()
+		for _, m := range f.GetMetric() {
+			for _, l := range m.GetLabel() {
+				labels[f.GetName()+"/"+l.GetName()] = true
+			}
+		}
 	}
 	registered := func(name string) bool {
 		if _, ok := kinds[name]; ok {
@@ -243,6 +248,13 @@ func TestAlertRulesReferenceRegisteredMetrics(t *testing.T) {
 		if !registered(name) {
 			t.Errorf("%s 引用了 %s,默认注册表里没有这个指标:要么指标已改名 / 删除(同步改告警文件),"+
 				"要么它是没有预置序列的向量(在本用例开头给它建一条子序列)", alertRulesFile, name)
+		}
+	}
+	for _, selector := range alertSelector.FindAllSubmatch(raw, -1) {
+		for _, label := range alertSelectorLabel.FindAllSubmatch(selector[2], -1) {
+			if !labels[string(selector[1])+"/"+string(label[1])] {
+				t.Errorf("%s 里的 %s 用了标签 %s,这个指标没有它:选择器恒为空,同步改告警文件", alertRulesFile, selector[0], label[1])
+			}
 		}
 	}
 }
@@ -277,43 +289,6 @@ func TestScanGaugesSetAndReset(t *testing.T) {
 		if got := testutil.ToFloat64(c.g); got != 0 {
 			t.Errorf("卸任后 %s = %v, want 0", c.name, got)
 		}
-	}
-}
-
-// TestReconcileInconsistentSetAndReset:不一致行数是「当前」读数 —— 每轮覆盖写、不累加(评审 L11);
-// 卸任归零(同扫描型 gauge);负数钳到 0。
-func TestReconcileInconsistentSetAndReset(t *testing.T) {
-	SetReconcileInconsistent(3)
-	SetReconcileInconsistent(3) // 同一处不一致下一轮再报一次:读数仍是 3,不是 6
-	if got := testutil.ToFloat64(reconcileInconsistentRows); got != 3 {
-		t.Fatalf("reconcile_inconsistent_rows = %v, want 3", got)
-	}
-	SetReconcileInconsistent(1)
-	if got := testutil.ToFloat64(reconcileInconsistentRows); got != 1 {
-		t.Fatalf("处置后下一轮只剩 1 处: %v", got)
-	}
-	SetReconcileInconsistent(-2)
-	if got := testutil.ToFloat64(reconcileInconsistentRows); got != 0 {
-		t.Fatalf("负数应钳到 0: %v", got)
-	}
-	SetReconcileInconsistent(4)
-	ResetReconcileInconsistent()
-	if got := testutil.ToFloat64(reconcileInconsistentRows); got != 0 {
-		t.Fatalf("卸任后 = %v, want 0", got)
-	}
-}
-
-// TestReconcileRoundAndTruncatedCounters:轮次按 result 计数,截断无 label。
-func TestReconcileRoundAndTruncatedCounters(t *testing.T) {
-	before := testutil.ToFloat64(reconcileRoundsTotal.WithLabelValues("timeout"))
-	ObserveReconcileRound("timeout")
-	if got := testutil.ToFloat64(reconcileRoundsTotal.WithLabelValues("timeout")) - before; got != 1 {
-		t.Fatalf("rounds_total{result=timeout} 增量 = %v, want 1", got)
-	}
-	truncated := testutil.ToFloat64(reconcileTruncatedTotal)
-	IncReconcileTruncated()
-	if got := testutil.ToFloat64(reconcileTruncatedTotal) - truncated; got != 1 {
-		t.Fatalf("truncated_total 增量 = %v, want 1", got)
 	}
 }
 

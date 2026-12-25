@@ -10,6 +10,7 @@ import (
 
 	dspb "proto/data_service"
 	"shared/dsclient"
+	"shared/grpcclient"
 	"shared/idsegment"
 )
 
@@ -27,7 +28,7 @@ func (s *ServiceContext) initDataServiceClient() {
 	if !hasRpcTarget(s.Config.DataServiceRpc) {
 		return
 	}
-	conn := zrpc.MustNewClient(dsclient.Conf(s.Config.DataServiceRpc))
+	conn := grpcclient.MustNewClient(dsclient.Conf(s.Config.DataServiceRpc))
 	s.DataServiceClient = dspb.NewDataServiceClient(conn.Conn())
 }
 

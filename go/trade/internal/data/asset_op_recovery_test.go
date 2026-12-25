@@ -26,6 +26,7 @@ import (
 
 	"shared/assetop"
 
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
@@ -655,7 +656,7 @@ func TestLockAssetOpIsPrimaryKeyPointLock(t *testing.T) {
 
 // TestTerminalWritersLockRowBeforeCAS:终结 / 人工终结 / 放弃在同一个事务里**先**主键点锁、**再**带复核谓词的 CAS
 // (asset_op_repo.go"op 行的写者:先主键点锁再 CAS")。点锁读不到行(已被清理)时一条 CAS 都不发:
-// 终结与人工终结回 (false, nil)(与 CAS 落空同义,不做对侧账),放弃回 ErrLeaseLost。
+// 终结与人工终结回 (false, nil)(与 CAS 落空同义),放弃回 ErrLeaseLost。
 func TestTerminalWritersLockRowBeforeCAS(t *testing.T) {
 	const opID = 31
 	debit := assetpb.AssetOpStream_ASSET_OP_STREAM_TRADE_DEBIT
@@ -764,6 +765,53 @@ func TestResolveManuallyIfQuietBindsTheWholeWitness(t *testing.T) {
 	}
 }
 
+// TestResolveManuallySavesTheEscrowedOriginal:人工判「装备已扣走」时,原件和「请 scene 释放」与终局写在同一个事务里;
+// 没带原件、不是 applied、或条件写落空时都不写。
+func TestResolveManuallySavesTheEscrowedOriginal(t *testing.T) {
+	const opID = 31
+	original := &assetpb.AssetSnapshot{Items: []*assetpb.AssetItemInstance{{ItemUuid: 77, ConfigId: 10, StackSize: 1, InstanceProto: []byte{1, 2}}}}
+	const save = "UPDATE " + AssetOpTableName + " SET escrow_snapshot=?,receipt_ack_pending=1 WHERE op_id=? AND player_id=?"
+	for _, tc := range []struct {
+		name     string
+		final    assetop.Status
+		snapshot *assetpb.AssetSnapshot
+		affected int64
+		saved    bool
+	}{
+		{"扣走且带原件", assetop.StatusApplied, original, 1, true},
+		{"扣走的是货币,没有原件", assetop.StatusApplied, nil, 1, false},
+		{"没扣走", assetop.StatusAborted, original, 1, false},
+		{"这一行被别人领过,条件写落空", assetop.StatusApplied, original, 0, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := &recovScript{affected: tc.affected, rowsFor: lockRowsFor(true)}
+			done, err := s.repo(t).ResolveManuallyIfQuiet(context.Background(),
+				assetop.ManualResolution{OpID: opID, Final: tc.final, Operator: "ops", Reason: "test", Snapshot: tc.snapshot}, assetop.QuietWitness{}, 9_000)
+			if err != nil || done != (tc.affected == 1) {
+				t.Fatalf("= (%v, %v)", done, err)
+			}
+			saves := s.callsWithPrefix(save)
+			if !tc.saved {
+				if len(saves) != 0 {
+					t.Fatalf("不该写原件: %+v", callSQLs(saves))
+				}
+				return
+			}
+			want := []string{collapseSpaces(sqlSelectAssetOpOwner), "BEGIN", collapseSpaces(sqlLockAssetOp), collapseSpaces(sqlResolveAssetOpQuiet), save, "COMMIT", sqlReadAssetOpContract}
+			if got := callSQLs(s.recordedCalls()); !reflect.DeepEqual(got, want) {
+				t.Fatalf("语句序列 = %+v\nwant %+v", got, want)
+			}
+			stored := &assetpb.AssetSnapshot{}
+			if raw, ok := saves[0].args[0].([]byte); !ok || proto.Unmarshal(raw, stored) != nil || !proto.Equal(stored, original) {
+				t.Fatalf("写进去的原件 = %v, want %v", saves[0].args[0], original)
+			}
+			if argInt(t, saves[0].args[1]) != opID || argInt(t, saves[0].args[2]) != lockRowsOwner {
+				t.Fatalf("写原件的主键 = %v", saves[0].args[1:])
+			}
+		})
+	}
+}
+
 // TestTerminalWritersWakeOwningContractAfterCommit:终结 / 人工终结 / 放弃提交之后,指令属于交易合同(ref_kind=ORDER)时,
 // 在事务外把那张合同提前到终结时刻到期(缺口清单第 16 条):先读归属,再发一条只往前拉、不改版本的唤醒 UPDATE。
 // 唤醒排在 COMMIT 之后:合同推进的锁序是「合同行 → op 行」,在 op 行锁里再锁合同行会成环。
@@ -830,12 +878,12 @@ func TestTerminalWritersWakeOwningContractAfterCommit(t *testing.T) {
 	}
 }
 
-// TestAbandonOnlyTouchesDebitStream:trade 的对侧账没有实现(P3),放弃 DELIVER_CREDIT 会让买家钱货两空。
+// TestAbandonOnlyTouchesDebitStream:放弃一条发放,收件人就什么都拿不到(理由见 abandonableStream)。
 // 自动放弃只碰 TRADE_DEBIT:候选读按流过滤、绑定的流就是 TRADE_DEBIT;Abandon 对非 DEBIT 的行在碰库之前拒绝,
-// 且不回 ErrLeaseLost(那是"租约被接管",这里是调用方越界)。对侧账落地、放开 CREDIT 时同改本用例。
+// 且不回 ErrLeaseLost(那是"租约被接管",这里是调用方越界)。
 func TestAbandonOnlyTouchesDebitStream(t *testing.T) {
 	if abandonableStream != assetpb.AssetOpStream_ASSET_OP_STREAM_TRADE_DEBIT {
-		t.Fatalf("abandonableStream = %v:对侧账落地之前只许放弃 TRADE_DEBIT", abandonableStream)
+		t.Fatalf("abandonableStream = %v:只许放弃 TRADE_DEBIT", abandonableStream)
 	}
 	if !strings.Contains(collapseSpaces(sqlListAbandonCandidates), "`stream` = ?") {
 		t.Fatalf("放弃候选读必须按流过滤: %s", sqlListAbandonCandidates)

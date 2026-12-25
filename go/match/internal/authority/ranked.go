@@ -318,40 +318,24 @@ func (s *Store) freezeRankedFormationContextTx(ctx context.Context, tx *sql.Tx, 
 			return ErrRankedRuleVersionMismatch
 		}
 	}
-	var memberStreaks map[uint64]uint32
-	minRatingCenti := int64(0)
-	maxRatingCenti := int64(0)
-	hasMemberRating := false
+	memberStreaks := make(map[uint64]uint32)
+	// 禁招与公开观摩的门槛看票上的评分快照,就是撮合用的那一份。评分跨季沿用,本季还没打过的人没有赛季行:
+	// 照赛季行算会把他当成 1500,每季开头高分段都没有禁招、也不能观摩。
+	minRatingCenti, maxRatingCenti := current[0].RatingCenti, current[0].RatingCenti
 	for _, t := range current {
+		minRatingCenti, maxRatingCenti = min(minRatingCenti, t.RatingCenti), max(maxRatingCenti, t.RatingCenti)
 		var streak uint32
-		ratingCenti := int64(ratingrule.DefaultCenti)
-		sErr := tx.QueryRowContext(ctx, "SELECT current_win_streak,rating_centi FROM match_ranked_player_season WHERE season_id=? AND player_id=?", cur.SeasonId, t.PlayerId).Scan(&streak, &ratingCenti)
-		if sErr == nil {
-			if streak >= 3 {
-				if memberStreaks == nil {
-					memberStreaks = make(map[uint64]uint32)
-				}
-				memberStreaks[t.PlayerId] = streak
-			}
-		} else if !errors.Is(sErr, sql.ErrNoRows) {
+		sErr := tx.QueryRowContext(ctx, "SELECT current_win_streak FROM match_ranked_player_season WHERE season_id=? AND player_id=?", cur.SeasonId, t.PlayerId).Scan(&streak)
+		if sErr != nil && !errors.Is(sErr, sql.ErrNoRows) {
 			return sErr
 		}
-		if !hasMemberRating {
-			minRatingCenti = ratingCenti
-			maxRatingCenti = ratingCenti
-			hasMemberRating = true
-		} else {
-			if ratingCenti < minRatingCenti {
-				minRatingCenti = ratingCenti
-			}
-			if ratingCenti > maxRatingCenti {
-				maxRatingCenti = ratingCenti
-			}
+		if streak >= 3 {
+			memberStreaks[t.PlayerId] = streak
 		}
 	}
 	skillBanSlots := uint32(0)
-	if ruleBanSlots := cat.Rule().GetSkillBanSlotsPerTeam(); ruleBanSlots > 0 && hasMemberRating && minRatingCenti >= int64(cat.Rule().GetSkillBanMinRatingCenti()) {
-		skillBanSlots = ruleBanSlots
+	if minRatingCenti >= int64(cat.Rule().GetSkillBanMinRatingCenti()) {
+		skillBanSlots = cat.Rule().GetSkillBanSlotsPerTeam()
 	}
 	spectateMinCenti := int64(cat.Rule().GetTierQingfengCenti())
 	if spectateMinCenti <= 0 {
@@ -372,7 +356,7 @@ func (s *Store) freezeRankedFormationContextTx(ctx context.Context, tx *sql.Tx, 
 		MemberWinStreaks:     memberStreaks,
 		SkillBanSlotsPerTeam: skillBanSlots,
 		RivalryEncounters:    rivalryEncounters,
-		AllowPublicSpectate:  hasMemberRating && maxRatingCenti >= spectateMinCenti,
+		AllowPublicSpectate:  maxRatingCenti >= spectateMinCenti,
 		PeakRatingCenti:      maxRatingCenti,
 	}
 	raw, err := (proto.MarshalOptions{Deterministic: true}).Marshal(frozen)
@@ -772,6 +756,10 @@ func (s *Store) LoadRankedProfile(ctx context.Context, playerID uint64, includeH
 	if err != nil {
 		return nil, err
 	}
+	underdogBattles, err := s.loadTopRankedUnderdogBattles(ctx, cur.SeasonId, MaxRankedUnderdogBattlesPerSeason)
+	if err != nil {
+		return nil, err
+	}
 	stamp, err := now(ctx, s.DB)
 	if err != nil {
 		return nil, err
@@ -856,6 +844,7 @@ func (s *Store) LoadRankedProfile(ctx context.Context, playerID uint64, includeH
 		ServerTimeMs:    stamp,
 		FeaturedBuilds:  featuredBuilds,
 		TopRivals:       topRivals,
+		UnderdogBattles: underdogBattles,
 	}
 	for _, r := range owned {
 		resp.Entitlements = append(resp.Entitlements, toRewardEntitlement(r))
@@ -1042,6 +1031,8 @@ func evaluateRankedParticipation(fact *battlepb.BattleParticipationFact, settlem
 
 // ApplyRankedRating 在单一 SQL 事务内完成论剑排位的 Elo 落账、有效参赛与首次亮段判定、4/8/12 展示权益解锁、
 // 本季定向投榜(仅已亮段玩家)与个人排位战果明细(match_ranked_battle,同时删掉他过期的旧明细)。重复结果严格幂等。
+// 锁序见 docs/design/ranked-play-production-architecture.md §2.1,参战者的护栏副本行最先。
+// 结果迟到、已经注销的参战者什么都不写;对手照常加减分、记宿敌账,只是不留他的名字(lockRoleFences)。
 func (s *Store) ApplyRankedRating(ctx context.Context, event *kafkapb.BattleResultEvent, teamA, teamB []uint64, scoreA float64) (bool, error) {
 	if event == nil || event.BattleId == 0 || len(teamA) == 0 || len(teamB) == 0 || event.GetRankedContext().GetSeasonId() == 0 {
 		return false, errors.New("ranked: missing battle, teams or ranked_context")
@@ -1057,6 +1048,12 @@ func (s *Store) ApplyRankedRating(ctx context.Context, event *kafkapb.BattleResu
 		return false, err
 	}
 	defer tx.Rollback()
+	members := append(append([]uint64(nil), teamA...), teamB...)
+	sort.Slice(members, func(i, j int) bool { return members[i] < members[j] })
+	removed, err := lockRoleFences(ctx, tx, members)
+	if err != nil {
+		return false, err
+	}
 	stamp, err := now(ctx, tx)
 	if err != nil {
 		return false, err
@@ -1120,8 +1117,6 @@ func (s *Store) ApplyRankedRating(ctx context.Context, event *kafkapb.BattleResu
 		return false, err
 	}
 
-	members := append(append([]uint64(nil), teamA...), teamB...)
-	sort.Slice(members, func(i, j int) bool { return members[i] < members[j] })
 	ratings := make(map[uint64]int64, len(members))
 	games := make(map[uint64]uint64, len(members))
 	changedAt := make(map[uint64]uint64, len(members))
@@ -1130,6 +1125,10 @@ func (s *Store) ApplyRankedRating(ctx context.Context, event *kafkapb.BattleResu
 	for i, pid := range members {
 		if pid == 0 || (i > 0 && members[i-1] == pid) {
 			return false, errors.New("ranked: empty or duplicate member in result")
+		}
+		if removed[pid] {
+			ratings[pid] = ratingrule.DefaultCenti // 他的评分行已随角色删掉,给对手算分按默认分
+			continue
 		}
 		if _, err = tx.ExecContext(ctx, "INSERT INTO match_rating(player_id,mode,rating_centi,games,updated_ms,score_changed_ms) VALUES(?,?,?,0,?,?) ON DUPLICATE KEY UPDATE player_id=player_id", pid, mode, ratingrule.DefaultCenti, stamp, stamp); err != nil {
 			return false, err
@@ -1214,39 +1213,30 @@ func (s *Store) ApplyRankedRating(ctx context.Context, event *kafkapb.BattleResu
 		teamSize = uint32(len(teamA))
 	}
 
-	// 论剑 V6：按确定性 (player_id, opponent_id) 顺序预读历史宿敌行，供本局雪耻复仇判定与同事务原子更新。
-	type rivalryKey struct{ playerID, opponentID uint64 }
-	priorRivalries := make(map[rivalryKey]*pb.MatchRankedRivalryRecord)
+	// 论剑 V6：先读出本局每对对手的历史宿敌行，供雪耻复仇判定；新的一行在玩家循环里算好，出了循环一次写下去。
+	var pairs []rivalryKey
 	if !zeroRound {
-		pairs := make([]rivalryKey, 0, len(teamA)*len(teamB)*2)
 		for _, a := range teamA {
 			for _, b := range teamB {
 				pairs = append(pairs, rivalryKey{a, b}, rivalryKey{b, a})
 			}
 		}
-		sort.Slice(pairs, func(i, j int) bool {
-			if pairs[i].playerID != pairs[j].playerID {
-				return pairs[i].playerID < pairs[j].playerID
-			}
-			return pairs[i].opponentID < pairs[j].opponentID
-		})
-		for _, pair := range pairs {
-			rec, rErr := scanRivalryRecord(tx.QueryRowContext(ctx,
-				"SELECT "+rivalryColumns+" FROM match_ranked_rivalry WHERE season_id=? AND player_id=? AND opponent_id=? FOR UPDATE",
-				season.SeasonId, pair.playerID, pair.opponentID))
-			if rErr == nil {
-				priorRivalries[pair] = rec
-			} else if !errors.Is(rErr, sql.ErrNoRows) {
-				return false, rErr
-			}
-		}
 	}
+	priorRivalries, err := loadRivalryRecordsTx(ctx, tx, season.SeasonId, pairs)
+	if err != nil {
+		return false, err
+	}
+	var nextRivalries []*pb.MatchRankedRivalryRecord
 
 	// 论剑 V6：按流派聚合本局全部有效自养配招。入账事务只把它留在这一局的待了结行上，由后台成批并进汇总表（mergeFeaturedBuilds）：
 	// 最热门的流派几乎每局都出现，每局都来改它那一行汇总，全服的入账就在这一行上排队。
 	builds := make(map[string]*pb.MatchRankedFeaturedBuildRecord)
+	afterRatings := make(map[uint64]int64, len(members))
 
 	for _, pid := range members {
+		if removed[pid] {
+			continue
+		}
 		ps := playerSeasons[pid]
 		st := settlementByPlayer[pid]
 		fact := factByPlayer[pid]
@@ -1417,6 +1407,9 @@ func (s *Store) ApplyRankedRating(ctx context.Context, event *kafkapb.BattleResu
 				} else if prior != nil && prior.OpponentName != "" {
 					oppName = prior.OpponentName
 				}
+				if removed[oppID] {
+					oppName = ""
+				}
 				if playerWon && isRivalryRevengeTarget(prior) {
 					if bestRevengePrior == nil ||
 						prior.Losses > bestRevengePrior.Losses ||
@@ -1427,10 +1420,7 @@ func (s *Store) ApplyRankedRating(ctx context.Context, event *kafkapb.BattleResu
 						revengedOpponentName = oppName
 					}
 				}
-				nextRec := nextRivalryRecord(season.SeasonId, pid, oppID, oppName, prior, scoreA == 0.5, playerWon, event.BattleId, stamp)
-				if err = upsertRivalryRecordTx(ctx, tx, nextRec); err != nil {
-					return false, err
-				}
+				nextRivalries = append(nextRivalries, nextRivalryRecord(season.SeasonId, pid, oppID, oppName, prior, scoreA == 0.5, playerWon, event.BattleId, stamp))
 			}
 			if bestRevengePrior != nil {
 				revengedRival = true
@@ -1438,7 +1428,9 @@ func (s *Store) ApplyRankedRating(ctx context.Context, event *kafkapb.BattleResu
 				revengedLossesAfter = bestRevengePrior.Losses
 			} else if playerWon && st != nil && st.GetRevengedRival() {
 				revengedRival = true
-				revengedOpponentName = st.GetRevengedOpponentName()
+				if len(removed) == 0 { // 结算里只有名字,认不出是不是注销的那位
+					revengedOpponentName = st.GetRevengedOpponentName()
+				}
 				revengedWinsAfter = st.GetRevengedWinsAfter()
 				revengedLossesAfter = st.GetRevengedLossesAfter()
 			}
@@ -1448,6 +1440,7 @@ func (s *Store) ApplyRankedRating(ctx context.Context, event *kafkapb.BattleResu
 			}
 		}
 
+		afterRatings[pid] = afterRating
 		view := &pb.RankedBattleSettlementView{
 			BattleId:                event.BattleId,
 			SeasonId:                season.SeasonId,
@@ -1475,6 +1468,9 @@ func (s *Store) ApplyRankedRating(ctx context.Context, event *kafkapb.BattleResu
 			RevengedOpponentName:    revengedOpponentName,
 			RevengedWinsAfter:       revengedWinsAfter,
 			RevengedLossesAfter:     revengedLossesAfter,
+			EntryPowerScore:         st.GetEntryPowerScore(),
+			OpponentAvgPowerScore:   st.GetOpponentAvgPowerScore(),
+			UnderdogDeficitPct:      st.GetUnderdogDeficitPct(),
 		}
 		if err = writeRankedBattleRowTx(ctx, tx, view, pid); err != nil {
 			return false, err
@@ -1484,7 +1480,22 @@ func (s *Store) ApplyRankedRating(ctx context.Context, event *kafkapb.BattleResu
 		}
 	}
 
+	if err = writeRivalryRecordsTx(ctx, tx, nextRivalries); err != nil {
+		return false, err
+	}
 	if err = settleRankedBattleTx(ctx, tx, event.BattleId, season.SeasonId, featuredBuildsOfBattle(builds, event.BattleId, teamSize, event.GetTotalRounds(), stamp)); err != nil {
+		return false, err
+	}
+	var rawCreate []byte
+	var fForUnderdog *pb.MatchFormationRecord
+	err = tx.QueryRowContext(ctx, "SELECT create_request FROM match_formation WHERE battle_id=?", event.BattleId).Scan(&rawCreate)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return false, err
+	}
+	if err == nil && len(rawCreate) > 0 {
+		fForUnderdog = &pb.MatchFormationRecord{BattleId: event.BattleId, CreateRequest: rawCreate}
+	}
+	if err = s.recordRankedUnderdogBattleTx(ctx, tx, season.SeasonId, teamSize, rctx, fForUnderdog, event, afterRatings, stamp); err != nil {
 		return false, err
 	}
 
@@ -1679,11 +1690,50 @@ func nextRivalryRecord(seasonID uint32, playerID, opponentID uint64, opponentNam
 	return rec
 }
 
-func upsertRivalryRecordTx(ctx context.Context, tx *sql.Tx, rec *pb.MatchRankedRivalryRecord) error {
+// rivalryKey 是宿敌账本里一行的主人和对手。
+type rivalryKey struct{ playerID, opponentID uint64 }
+
+// loadRivalryRecordsTx 一条语句读出这几对的宿敌行,还没交过手的不在结果里。5 对 5 有 50 对,逐对去读,护栏行就要多锁 50 次来回。
+//
+// 不加锁也不会读到旧值:调用方已经锁着这些人的护栏行,而改这些行的事务(战果入账、删角收尾)都要先锁其中一人的护栏行。
+func loadRivalryRecordsTx(ctx context.Context, tx *sql.Tx, seasonID uint32, pairs []rivalryKey) (map[rivalryKey]*pb.MatchRankedRivalryRecord, error) {
+	records := make(map[rivalryKey]*pb.MatchRankedRivalryRecord, len(pairs))
+	if len(pairs) == 0 {
+		return records, nil
+	}
+	args := make([]any, 0, 3*len(pairs))
+	for _, pair := range pairs {
+		args = append(args, seasonID, pair.playerID, pair.opponentID)
+	}
+	rows, err := tx.QueryContext(ctx,
+		"SELECT "+rivalryColumns+" FROM match_ranked_rivalry WHERE (season_id,player_id,opponent_id) IN("+sqlRows(len(pairs), 3)+")", args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		rec, err := scanRivalryRecord(rows)
+		if err != nil {
+			return nil, err
+		}
+		records[rivalryKey{rec.PlayerId, rec.OpponentId}] = rec
+	}
+	return records, rows.Err()
+}
+
+// writeRivalryRecordsTx 一条语句写下这几行;名字为空的,保留原来那一行的名字。
+func writeRivalryRecordsTx(ctx context.Context, tx *sql.Tx, records []*pb.MatchRankedRivalryRecord) error {
+	if len(records) == 0 {
+		return nil
+	}
+	args := make([]any, 0, 11*len(records))
+	for _, rec := range records {
+		args = append(args, rec.SeasonId, rec.PlayerId, rec.OpponentId, rec.OpponentName, rec.Wins, rec.Losses, rec.Draws, rec.LastOutcome, rec.LastBattleId, rec.UpdatedMs, rec.DecidedBattles)
+	}
 	_, err := tx.ExecContext(ctx,
-		"INSERT INTO match_ranked_rivalry("+rivalryColumns+") VALUES(?,?,?,?,?,?,?,?,?,?,?) "+
-			"ON DUPLICATE KEY UPDATE opponent_name=IF(VALUES(opponent_name)<>'',VALUES(opponent_name),opponent_name),wins=VALUES(wins),losses=VALUES(losses),draws=VALUES(draws),last_outcome=VALUES(last_outcome),last_battle_id=VALUES(last_battle_id),updated_ms=VALUES(updated_ms),decided_battles=VALUES(decided_battles)",
-		rec.SeasonId, rec.PlayerId, rec.OpponentId, rec.OpponentName, rec.Wins, rec.Losses, rec.Draws, rec.LastOutcome, rec.LastBattleId, rec.UpdatedMs, rec.DecidedBattles)
+		"INSERT INTO match_ranked_rivalry("+rivalryColumns+") VALUES"+sqlRows(len(records), 11)+
+			" ON DUPLICATE KEY UPDATE opponent_name=IF(VALUES(opponent_name)<>'',VALUES(opponent_name),opponent_name),wins=VALUES(wins),losses=VALUES(losses),draws=VALUES(draws),last_outcome=VALUES(last_outcome),last_battle_id=VALUES(last_battle_id),updated_ms=VALUES(updated_ms),decided_battles=VALUES(decided_battles)",
+		args...)
 	return err
 }
 
@@ -1691,33 +1741,31 @@ func loadRivalryEncountersForFormationTx(ctx context.Context, tx *sql.Tx, season
 	if seasonID == 0 || len(members) < 2 {
 		return nil, nil
 	}
-	var out []*battlepb.RankedRivalryEncounter
+	var pairs []rivalryKey
 	for _, a := range members {
 		for _, b := range members {
-			if a.GetPlayerId() == 0 || b.GetPlayerId() == 0 || a.GetTeamIndex() == b.GetTeamIndex() {
-				continue
+			if a.GetPlayerId() != 0 && b.GetPlayerId() != 0 && a.GetTeamIndex() != b.GetTeamIndex() {
+				pairs = append(pairs, rivalryKey{a.GetPlayerId(), b.GetPlayerId()})
 			}
-			rec, err := scanRivalryRecord(tx.QueryRowContext(ctx,
-				"SELECT "+rivalryColumns+" FROM match_ranked_rivalry WHERE season_id=? AND player_id=? AND opponent_id=?",
-				seasonID, a.GetPlayerId(), b.GetPlayerId()))
-			if errors.Is(err, sql.ErrNoRows) {
-				continue
-			}
-			if err != nil {
-				return nil, err
-			}
-			if rec.Wins+rec.Losses == 0 {
-				continue
-			}
-			out = append(out, &battlepb.RankedRivalryEncounter{
-				PlayerId:      rec.PlayerId,
-				OpponentId:    rec.OpponentId,
-				OpponentName:  rec.OpponentName,
-				Wins:          rec.Wins,
-				Losses:        rec.Losses,
-				RevengeTarget: isRivalryRevengeTarget(rec),
-			})
 		}
+	}
+	records, err := loadRivalryRecordsTx(ctx, tx, seasonID, pairs)
+	if err != nil {
+		return nil, err
+	}
+	var out []*battlepb.RankedRivalryEncounter
+	for _, rec := range records {
+		if rec.Wins+rec.Losses == 0 {
+			continue
+		}
+		out = append(out, &battlepb.RankedRivalryEncounter{
+			PlayerId:      rec.PlayerId,
+			OpponentId:    rec.OpponentId,
+			OpponentName:  rec.OpponentName,
+			Wins:          rec.Wins,
+			Losses:        rec.Losses,
+			RevengeTarget: isRivalryRevengeTarget(rec),
+		})
 	}
 	sort.Slice(out, func(i, j int) bool {
 		if out[i].PlayerId != out[j].PlayerId {
@@ -1881,7 +1929,7 @@ func (s *Store) mergeFeaturedBuilds(ctx context.Context) error {
 
 // mergeFeaturedBuildPage 并 after 之后的一批局,返回这一批的最后一局;没有要并的回 0。
 //
-// 锁序:最新赛季行 → 这批局的待了结行 → 汇总行 → 战报正文(battle_id 升序)。先锁赛季行是为了同一时刻只有一个副本在并:
+// 锁序:最新赛季行(lockLatestRankedSeasonTx) → 这批局的待了结行 → 汇总行 → 战报正文(battle_id 升序)。先锁赛季行是为了同一时刻只有一个副本在并:
 // 归属换手那一刻两个副本可能同时进来,各拿到一批;一个还没有汇总行的流派,两边都会当成第一次出现,后写的盖掉先写的。
 func (s *Store) mergeFeaturedBuildPage(ctx context.Context, after uint64) (uint64, error) {
 	tx, err := s.DB.BeginTx(ctx, nil)
@@ -1889,12 +1937,7 @@ func (s *Store) mergeFeaturedBuildPage(ctx context.Context, after uint64) (uint6
 		return 0, err
 	}
 	defer tx.Rollback()
-	var seasonID uint32
-	err = tx.QueryRowContext(ctx, "SELECT season_id FROM match_ranked_season ORDER BY season_id DESC LIMIT 1 FOR UPDATE").Scan(&seasonID)
-	if errors.Is(err, sql.ErrNoRows) {
-		return 0, nil
-	}
-	if err != nil {
+	if opened, err := lockLatestRankedSeasonTx(ctx, tx); err != nil || !opened {
 		return 0, err
 	}
 	battles, deltas, err := lockPendingFeaturedBuildsTx(ctx, tx, after)
@@ -1910,6 +1953,9 @@ func (s *Store) mergeFeaturedBuildPage(ctx context.Context, after uint64) (uint6
 		return 0, err
 	}
 	reportRefs := foldFeaturedBuilds(totals, deltas, reports)
+	if err = clearRemovedFeaturedNamesTx(ctx, tx, totals); err != nil {
+		return 0, err
+	}
 	if err = writeFeaturedBuildsTx(ctx, tx, totals); err != nil {
 		return 0, err
 	}
@@ -1920,6 +1966,36 @@ func (s *Store) mergeFeaturedBuildPage(ctx context.Context, after uint64) (uint6
 		return 0, err
 	}
 	return battles[len(battles)-1], tx.Commit()
+}
+
+// lockLatestRankedSeasonTx 锁住最新的赛季行,还没开过赛季回 false。写问道名局汇总表靠它排队:后台合并每一批先锁它(mergeFeaturedBuildPage),
+// 删角收尾清名字之前也先锁它(clearFeaturedBuildNameTx)。成局、入账和玩家的查询只普通读这一行,不会被挡住。
+func lockLatestRankedSeasonTx(ctx context.Context, tx *sql.Tx) (bool, error) {
+	var seasonID uint32
+	err := tx.QueryRowContext(ctx, "SELECT season_id FROM match_ranked_season ORDER BY season_id DESC LIMIT 1 FOR UPDATE").Scan(&seasonID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	return err == nil, err
+}
+
+// clearRemovedFeaturedNamesTx 去掉汇总里已经注销的代表玩家的名字:入账到合并平时隔几秒,合并停过就可能隔到他注销以后,增量里还带着他的名字。
+// 他的收尾清汇总表之前也先锁最新赛季行,本事务已经持有,所以普通读墓碑就够:谁先提交,后面的都看得见。
+func clearRemovedFeaturedNamesTx(ctx context.Context, tx *sql.Tx, totals map[featuredBuildID]*pb.MatchRankedFeaturedBuildRecord) error {
+	var featured []uint64
+	for _, total := range totals {
+		featured = append(featured, total.FeaturedPlayerId)
+	}
+	removed, err := removedPlayers(ctx, tx, featured)
+	if err != nil {
+		return err
+	}
+	for _, total := range totals {
+		if removed[total.FeaturedPlayerId] {
+			total.FeaturedPlayerName = ""
+		}
+	}
+	return nil
 }
 
 // featuredBuildID 是汇总表的主键。
@@ -2054,7 +2130,7 @@ func writeFeaturedBuildsTx(ctx context.Context, tx *sql.Tx, totals map[featuredB
 	return err
 }
 
-// sqlRows 是多行 INSERT 的 VALUES 部分:rows 组括号,每组 columns 个占位符。
+// sqlRows 拼 rows 组括号,每组 columns 个占位符:多行 INSERT 的 VALUES 部分,或者按完整主键一次查多行的 IN 列表。
 func sqlRows(rows, columns int) string {
 	return strings.TrimSuffix(strings.Repeat("("+sqlPlaceholders(columns)+"),", rows), ",")
 }

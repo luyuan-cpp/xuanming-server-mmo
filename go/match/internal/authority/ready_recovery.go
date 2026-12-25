@@ -435,7 +435,8 @@ func (s *Store) releaseCompletedReadyOnce(ctx context.Context, observed *pb.Matc
 	}
 	var battle uint64
 	// 同一原owner的签名永久APPLIED收据才是释放依据；归档/入箱/水位猜测都不能代替。
-	err = tx.QueryRowContext(ctx, "SELECT s.battle_id FROM match_battle_settlement_source s JOIN match_battle_completion c ON c.battle_id=s.battle_id WHERE s.battle_id=? AND s.player_id=? AND s.owner_account=? AND s.owner_revision=? AND s.dispatch_state=2 AND s.inbox_state=2 AND s.inbox_seq>0 AND c.decision=1 AND c.outcome_protocol_version=1", observed.FormationId, observed.PlayerId, observed.OwnerAccount, observed.OwnerRevision).Scan(&battle)
+	// 原owner按归属修订号认:账号每换一次修订号就加一，而收据行的账号在销账时已经清空；账号由上面的护栏锁与下面的票行核对。
+	err = tx.QueryRowContext(ctx, "SELECT s.battle_id FROM match_battle_settlement_source s JOIN match_battle_completion c ON c.battle_id=s.battle_id WHERE s.battle_id=? AND s.player_id=? AND s.owner_revision=? AND s.dispatch_state=2 AND s.inbox_state=2 AND s.inbox_seq>0 AND c.decision=1 AND c.outcome_protocol_version=1", observed.FormationId, observed.PlayerId, observed.OwnerRevision).Scan(&battle)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, nil
 	}

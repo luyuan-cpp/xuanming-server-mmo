@@ -2,7 +2,7 @@
 
 > **状态**：v0.2，2026-11-05 随 [跨区匹配设计](../design/cross-zone-matchmaking.md) §13.3「2026-11-05 修复：永久 UNKNOWN 成局的人工处置工具」一起写，同日按评审修正（目标核对改用环境名、缺票行与成局行损坏各有原因码、写明工具处置不了的非 v1 成局与处置后 battle 侧的表现）。**代码未编译、未测试，本手册未在任何环境演练**，待 Gemini 验证。以代码为准：代码行为变了，回来同步这里。
 > **依据**：`go/match/internal/authority/manual_abort.go`（放行判据、锁内复核、ABORT 与审计同一事务）、`go/match/internal/logic/stranded_formation_ops.go`（调用方准入、目标核对、结论映射）、`go/match/cmd/formationfix`（工具）。ABORT 写入与截止裁决共用 `authority.commitAbortTx`。
-> **Java 版**：待做（见 §8）。
+> **Java 版**：2026-12-25 已写（未编译、未测试），入口只有运营后台，手册在 Java 仓 `docs/ops/match-stranded-formation-runbook.md`。
 
 ---
 
@@ -12,6 +12,8 @@
 
 | 信号 | 含义 |
 |---|---|
+| 告警 `MatchFormationsStranded`（`deploy/k8s/match-alerts.yaml`，2026-12-25） | 有局进不了到期恢复，就是下面 `expired_unrecoverable` 那一类此刻还剩多少 |
+| 告警 `MatchDeadlineAbortOverdue`（同上） | 有局过了最晚落定时刻（截止后约 16 分钟）还没作废。先看是不是恢复跟不上（加 match 副本）或库不可用；都正常而数字不降，就是下面 `original_mismatch` 那一类 |
 | `sum(increase(match_global_flow_total{stage="recover",outcome="original_mismatch"}[10m])) > 0`，ERROR `global formation can never reach a terminal outcome battle_id=… (persisted Create original conflicts with the outcome identity(<原因码>))` | 到期恢复候选形状合格，但持久 Create 正文与成局字段不符。COMPLETE 与截止 ABORT 都裁决不了它 |
 | `sum(increase(match_global_flow_total{stage="recover",outcome="expired_unrecoverable"}[10m])) > 0`，ERROR `global formations past deadline cannot reach expired-outcome recovery: count=…` | 形状不合格（能力证据缺失、预检实例与目标不符、battle 明确采用旧协议等），进不了到期恢复候选。这个巡检只数 state 2/3，state 4 的同类局只能用 `formationfix list` 看到 |
 | 玩家长期停在「已成局 / 战斗中」，帮会历练大厅不释放，guild 反复打 `[GuildTrial] launch original … recovery failed` | 可能是上面两类之一，用 `formationfix list` 确认 |
@@ -159,7 +161,7 @@ FROM match_manual_resolution ORDER BY resolved_ms DESC LIMIT 50;
 - 巡检计数 `expired_unrecoverable`（`CountStrandedExpiredFormations`）2026-11-06 起与 `list` 同一圈定范围，数的就是 `list` 里 `shape_invalid` 一类（含 state 4、终局协议不是 1 的局）；`original_mismatch` 要解原件才判得出，不在这个计数里，看到期恢复的 `original_mismatch` 计数与 `list`；
 - 已有冲突终局行、只有归档行的成局，工具只报告不处置，处置方案另行设计；
 - 目标核对只是辅助：`-expect-target` 按工单填才有用，照抄 `show` 的 `target=` 就核不出连错环境。真正防误操作的是按环境分开的密钥（另一个环境的密钥验签不过）与成局摘要（`battle_id` 与成局行逐字节绑定）；
-- Java 版待做：同一放行判据、同一锁序与 ABORT 事务入口、审计表、独立调用方密钥、缺省关闭。
+- Java 版 2026-12-25 已写，待 Gemini 编译与测试：同一放行判据、同一锁序与 ABORT 事务入口、审计表、独立调用方密钥、缺省关闭。与本版的差别见 Java 仓 `docs/ops/match-stranded-formation-runbook.md` 第 7 节。
 
 ## 9. 战斗服进程失效时的自动作废（2026-11-11）
 

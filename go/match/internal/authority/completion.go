@@ -659,6 +659,10 @@ func (s *Store) commitBattleOutcomeLocked(ctx context.Context, req *pb.CommitBat
 	if err = s.recordTacticalPuzzleBattleCompletionTx(ctx, tx, f, event, stamp); err != nil {
 		return 0, err
 	}
+	// 以弱胜强 V1: 与终局/战报同一事务维护《全服最低修为破关解法录》Top 5 并原子增减战报 ref_count。
+	if err = s.recordTrialUnderdogSolutionTx(ctx, tx, f, event, reportWrite.stored, stamp); err != nil {
+		return 0, err
+	}
 	// Create回执可能丢失；COMPLETE本身是采用新协议的持久证据，但不伪造adopted回执字段。
 	if _, err = tx.ExecContext(ctx, "UPDATE match_formation SET state=4,retry_at_ms=? WHERE battle_id=?", terminalOutcomeNoRetryMs, f.BattleId); err != nil {
 		return 0, err
@@ -793,8 +797,8 @@ func (s *Store) refreshSettlementReceipts(ctx context.Context, resolve func(cont
 		if state != inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_APPLIED {
 			continue
 		}
-		// 销账同一条语句清空个人原件,只留摘要作收据:读原件的路径都限 dispatch_state=1(见 outcome_outbox.go 投递结局处)。
-		if _, err = s.DB.ExecContext(ctx, "UPDATE match_battle_settlement_source SET settlement_proto='',inbox_state=2,dispatch_state=2,next_retry_ms=0 WHERE battle_id=? AND player_id=? AND owner_account=? AND owner_revision=? AND inbox_seq=? AND payload_digest=? AND dispatch_state=1", r.BattleId, r.PlayerId, r.OwnerAccount, r.OwnerRevision, seq, r.PayloadDigest); err != nil {
+		// 销账同一条语句清空个人原件与账号,只留摘要作收据:读它们的路径都限 dispatch_state=1(见 outcome_outbox.go 投递结局处)。
+		if _, err = s.DB.ExecContext(ctx, "UPDATE match_battle_settlement_source SET settlement_proto='',owner_account='',inbox_state=2,dispatch_state=2,next_retry_ms=0 WHERE battle_id=? AND player_id=? AND owner_account=? AND owner_revision=? AND inbox_seq=? AND payload_digest=? AND dispatch_state=1", r.BattleId, r.PlayerId, r.OwnerAccount, r.OwnerRevision, seq, r.PayloadDigest); err != nil {
 			return confirmed, err
 		}
 		confirmed++

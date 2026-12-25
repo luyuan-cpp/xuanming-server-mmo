@@ -32,8 +32,8 @@ func commitRanked(t *testing.T, s *Store, run func(tx *sql.Tx) error) {
 	require.NoError(t, tx.Commit())
 }
 
-// claimRankedBattle 走真实的成局提交,成一局 1V1 排位。
-func claimRankedBattle(t *testing.T, s *Store, battleID uint64) error {
+// claimRankedBattle 走真实的成局提交,成一局 1V1 排位。ratings 是两边票上的评分快照,不给就是 1500。
+func claimRankedBattle(t *testing.T, s *Store, battleID uint64, ratings ...int64) error {
 	t.Helper()
 	ctx := context.Background()
 	mode, configID := uint32(pb.MatchMode_MATCH_MODE_PVP_TEAM), s.RankedCatalog().BattleConfigId()
@@ -45,7 +45,10 @@ func claimRankedBattle(t *testing.T, s *Store, battleID uint64) error {
 	for side := uint32(0); side < 2; side++ {
 		ticket := testJoin(t, s, battleID*10+uint64(side))
 		ticket.Mode, ticket.ConfigId, ticket.TeamSize, ticket.RankedContext = mode, configID, 1, rankedContext
-		_, err = s.DB.ExecContext(ctx, "UPDATE match_authority_ticket SET mode=?,config_id=?,team_size=1,ranked_context=? WHERE player_id=?", mode, configID, rankedContext, ticket.PlayerId)
+		if len(ratings) > 0 {
+			ticket.RatingCenti = ratings[side]
+		}
+		_, err = s.DB.ExecContext(ctx, "UPDATE match_authority_ticket SET mode=?,config_id=?,team_size=1,rating_centi=?,ranked_context=? WHERE player_id=?", mode, configID, ticket.RatingCenti, rankedContext, ticket.PlayerId)
 		require.NoError(t, err)
 		group = append(group, ticket)
 		f.Members = append(f.Members, &pb.MatchFormationMember{PlayerId: ticket.PlayerId, Ticket: ticket.Ticket, TeamIndex: side})
@@ -175,6 +178,31 @@ func TestRankedTiDBEveryExitSettlesItsBattle(t *testing.T) {
 		require.Zero(t, unsettledRankedBattles(t, s, 9103))
 		require.Equal(t, 2, countRows(t, s, "SELECT appearances FROM match_ranked_featured_build WHERE season_id=1 AND build_key='101:18:1001'"))
 	})
+}
+
+// 评分跨季沿用,本季还没打过的人没有赛季行:禁招与公开观摩的门槛照他真实的分算,不能当成 1500。
+func TestRankedTiDBGatesUseTheRatingCarriedIntoTheSeason(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	for i, c := range []struct {
+		ratings        []int64
+		banSlots       uint32
+		publicSpectate bool
+	}{
+		{[]int64{165000, 160000}, 3, true},
+		{[]int64{165000, 159999}, 0, true}, // 全员过线才有禁招
+		{[]int64{151999, 151000}, 0, false},
+	} {
+		battleID := uint64(9110 + i)
+		require.NoError(t, claimRankedBattle(t, s, battleID, c.ratings...))
+		f, err := s.Formation(ctx, battleID)
+		require.NoError(t, err)
+		frozen := &battlepb.RankedMatchContext{}
+		require.NoError(t, proto.Unmarshal(f.RankedContext, frozen))
+		require.Equal(t, c.banSlots, frozen.SkillBanSlotsPerTeam, "评分 %v", c.ratings)
+		require.Equal(t, c.publicSpectate, frozen.AllowPublicSpectate, "评分 %v", c.ratings)
+		require.Equal(t, c.ratings[0], frozen.PeakRatingCenti, "评分 %v", c.ratings)
+	}
 }
 
 // 停招要等还没提交的成局:它提交以后那一局一定看得见;停招以后旧季再也成不了局。

@@ -1,8 +1,7 @@
 package commerce
 
 // delivery_order_db_test.go —— 成交交付「先买家、后卖家」与买家那条被拒时整单退回的真库回归(delivery_order.go,数据覆写审计 r2-trade#1)。
-// 门控同 tick_isolation_db_test.go(COMMERCE_TEST_MYSQL_DSN + COMMERCE_REQUIRE_MYSQL=1,或 TiDB 那一组);都没设时 Skip,
-// Skip 不代表通过。资产终局由夹具直接落在 outbox 上,验证的是交易 SQL 状态机,不冒充 scene 端到端。
+// 跑法同 tick_isolation_db_test.go 文件头。资产终局由夹具直接落在 outbox 上,验证的是交易 SQL 状态机,不冒充 scene 端到端。
 
 import (
 	"context"
@@ -29,7 +28,7 @@ func opTxType(t *testing.T, e *Engine, opID uint64) uint32 {
 // 双方交易:卖家所得压到买家那条到账;买家那条被拒(例如被封禁获取这件物品),卖家所得永远不发,
 // 货退卖家、钱退买家(都带 TX_AUCTION_RETURN),合同按撤单结案,不转人工。
 func TestRealDBRejectedBuyerUnwindsPlayerTrade(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	offer, err := e.CreatePlayerTrade(ctx, 181, &tradepb.CreatePlayerTradeRequest{ClientRequestId: "unwind-trade-01", BuyerPlayerId: 182,
 		SellerAssets: &tradepb.TradeAssetSelection{Items: map[uint32]uint32{10: 2}},
@@ -80,7 +79,7 @@ func TestRealDBRejectedBuyerUnwindsPlayerTrade(t *testing.T) {
 // 拍卖:赢家那条被拒时拍品只退货,不退钱;拍品按撤单结案、唤醒赢家的出价,出价按被超价同一条路(bid_refund)退回冻结款。
 // 卖家所得从没发出,冻结款只退一次。
 func TestRealDBRejectedAuctionWinnerRefundsThroughTheBid(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	lotID, bidID := openLotWithBid(t, e, 183, 184, "unwind-02")
 	// 结拍:截止与下次到期一起改到过去(生产里两者由同一次排期写入)。
 	_, err := e.Repo.DB.Exec("UPDATE trade_commerce SET expires_ms=1,updated_ms=1 WHERE commerce_id=?", lotID)

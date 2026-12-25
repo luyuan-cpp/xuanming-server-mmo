@@ -214,13 +214,13 @@
 
 验证命令与通过标准在 PROGRESS 的落码条目里（AGENTS.md §10.1：协议生成、编译、单测、冒烟由 Gemini 执行）。
 
-**Go 服务停机时限**（批 6）：Go 服务没有玩家长连接要搬，计划重启的标准做法是「先从 etcd 注销、再等在途请求结束、最后退出」，go-zero 自带这三步，但缺省从收到 SIGTERM 起 5.5 秒就强杀进程，在途请求只有 4.5 秒。逐个服务核对「进程自己的停机时限」与「服务端请求超时」「Pod 宽限期」：
+**Go 服务停机时限**（批 6）：Go 服务没有玩家长连接要搬，计划重启的标准做法是「先从 etcd 注销、再等在途请求结束、最后退出」，go-zero 自带这三步〔2026-12-24 订正：它只管自己登记的那一把键，见下「停机顺序」〕，但缺省从收到 SIGTERM 起 5.5 秒就强杀进程，在途请求只有 4.5 秒。逐个服务核对「进程自己的停机时限」与「服务端请求超时」「Pod 宽限期」：
 
 | 服务 | 停机方式 | 进程硬截止 | 核对结果 |
 |---|---|---|---|
 | friend、trade、chat、player_inbox | 自己接管信号（`internal/lifecycle`） | 24 秒 | 宽限期 30 ≥ preStop 5 + 24，已对齐 |
 | mail、rank | `shared/domainhost` | 24 秒 | 宽限期 35，已对齐 |
-| db | 自己接管信号，等在途存盘 | 按 `MethodTimeouts` 12 秒 | 宽限期 45，已有契约测试。存档已改为直接提交（[存盘直接提交](player-save-direct-commit.md)），db 不再是 Kafka 消费组成员，滚动时没有再平衡停顿 |
+| db | 自己接管信号，等在途存盘 | 按 `MethodTimeouts` 12 秒 | 宽限期 45〔2026-12-24 改为 60〕，已有契约测试。存档已改为直接提交（[存盘直接提交](player-save-direct-commit.md)），db 不再是 Kafka 消费组成员，滚动时没有再平衡停顿 |
 | match | 自己接管信号（`shutdownDrainTimeout` 5 秒） | 约 5 秒 | 请求超时 4 秒，盖得住，不改 |
 | login | go-zero，外加 main 末尾等已受理的 EnterGame 后台链 | 批 8 起 21 秒 | EnterGame 应答只表示「已受理」，后台链（写会话、绑 gate、进场）应答之后才跑完。原 5.5 秒强杀时，跑到一半的链被砍断，玩家既收不到进场也收不到失败提示，要等客户端 60 秒超时再重新登录。批 8 按 `EnterGameShutdownDrain` 15 秒放宽（wrap-up 1 + 请求 4 + 15 + 余量 1），宽限期 30 ≥ preStop 5 + 21。2026-12-11 补：停着等待的进场链（等上一条会话清理、等 scene_manager 放行）在停机开始时立刻被叫醒，按最后一次拒绝收尾、给玩家发失败提示，不会坐等到 15 秒之外；最后一次 `EnterScene` 的 RPC 上限 13.5 秒在 15 秒以内，`enter_scene_retry_test.go` 钉住这个关系（[位置释放绑定](location-release-binding.md) §19.9） |
 | guild | go-zero，外加 main 末尾的 `StopAndReport`（关入口、中继排空、结果消费者提交位点、号段收尾） | 批 8 起 24 秒 | 原 5.5 秒常常做不完这段有序收尾，位点没提交的消费者重启后重投一遍（幂等兜住，但白做一轮）。批 8 按 18 秒放宽到 24 秒，与上面几个服务的硬截止同一口径，宽限期 35 |
@@ -228,6 +228,17 @@
 | data_service | 自己接管信号（go-zero 的强退不生效） | 60 秒（`shutdownRuntime`） | 宽限期原为 30：排空超过 25 秒会被 K8s SIGKILL。批 6 改为 70（preStop 5 + 60 + 余量 5） |
 
 规则收在一处（`shared/shutdownbudget`）：强退时限 ≥ wrap-up + 最长服务端超时 + 后台收尾 + 余量；Pod 宽限期 ≥ preStop + 强退时限 + 余量。只放宽、不收紧。被强杀的请求等同于进程崩溃时的在途请求，数据由各业务的幂等与围栏兜住，这两批改的是「计划重启不比崩溃更糟」。
+
+**停机顺序**（2026-12-24，未编译）：上面几批核对的是「时间够不够」，没有核对「先后对不对」。逐个服务读停机代码，16 个里只有 match 是先注销再停止接客的：
+
+- guild、login、player_locator、scene_manager、client_rpc_router、content_guard 等 gRPC 停完才注销自己写的 NodeInfo；
+- chat、friend、trade、player_inbox、mail、rank、payment、data_service、db 先关准入、再注销。
+
+这段时间调用方还选得中它，请求当场被拒，所以每次滚动更新都会丢一批。现在统一成：**注销 → 1 秒（让调用方看到）→ 关准入、停 gRPC（在途的做完）→ 后台收尾 → 连接池**。规则和理由在 [基础设施断线重连总览](infra-reconnect-overview.md) §1.6，问题登记在它的 §4.2 R23。对上表时限的影响：
+
+- 自己接管信号的服务多等 1 秒，落在原有的硬截止（24 秒、60 秒）里；
+- 由 go-zero 停 gRPC 的六个服务用的就是它原有的 1 秒 wrap-up，时限不变；
+- db 原来关了准入就退出，没有等在途的存盘做完，这次补上：注销 1 秒（etcd 停着时最多 16 秒）+ 等在途存盘至多 13 秒 + 停审计转发至多 20 秒 + preStop 5 秒，最坏 54 秒，所以宽限期改成 60（算法写在 `db.yaml`，契约测试守着）。
 
 **选主交接**（批 8）：选主任务（scene_manager 的排空迁移、死节点接管、世界频道铺设，login 的排队放行，guild / trade / player_inbox / player_locator 的维护循环）在现任让位到新领导者当选之间全部停摆。现任停机时会主动释放锁（`Elector.Stop`、login 放行者的 `Release`），但跟随者两次竞选之间的间隔原来跟着锁 TTL 走（TTL / 3，缺省 30 秒的 TTL 是 10 秒），所以每次滚动重启都会白等最多 10 秒。批 8 把两者分开，取 client-go leaderelection 的口径：
 

@@ -113,16 +113,17 @@ func (r *AssetOpRepo) bounded(ctx context.Context) (context.Context, context.Can
 //	[短事务 A:建 seq 行]  trade_player_op_seq 的缺失玩家行
 //	                        (按 (player_id, stream) **升序** INSERT IGNORE)
 //	                        ── COMMIT ──
-//	[业务事务 B]            trade_listing → trade_order(P3 未落)
+//	[业务事务 B]            角色护栏行 → 合同行(trade_commerce)
 //	                        → trade_player_op_seq 的玩家行
 //	                          (按 (player_id, stream) **升序** FOR UPDATE)
 //	                        → trade_asset_op
 //
 // 逐条核对(2026-09-29 重做了一遍,新增写路径必须回来补):
-//   - InsertListing / InsertFavorite / DeleteFavorite(listing_repo.go):单表单语句,整份文件
-//     一条 FOR UPDATE 都没有,也不在同一事务里碰 seq / outbox —— 不参与本条全序。
-//   - EnqueueEscrowDebit(reconcile/pipeline.go):**唯一**同时碰 seq 与 outbox 的路径。它先调
-//     EnsureSeqRows(事务 A,自带提交),再开事务 B 调 AllocateSeqsTx(确认读 → 升序 FOR UPDATE)与 InsertOp。
+//   - InsertListing / DeleteFavorite(listing_repo.go):单表单语句。InsertFavorite 先锁本人的角色护栏行(与事务 B 的第一段同一把锁、
+//     同样最先锁),再写收藏一行。三条都不在同一事务里碰 seq / outbox。
+//   - 合同推进 commerce.Engine.advance:生产里**唯一**同时碰 seq 与 outbox 的路径。它先调 EnsureSeqRows(事务 A,自带提交),
+//     再开事务 B,锁完角色护栏与合同行之后,把这一步新发的腿按 (player_id, stream) 升序逐条 AllocateSeqsTx(确认读 → FOR UPDATE)、
+//     InsertOp。建行排在合同事务之外由 commerce 的 TestSeqRowsAreCreatedOutsideTheContractTransaction 守着。
 //   - Finalize / ResolveManually / Abandon:RC 事务{trade_asset_op 主键点锁(sqlLockAssetOp)→ 带复核谓词的主键 CAS},
 //     不碰 seq 表;点锁读不到行(只可能已被清理)按 CAS 落空处理。为什么先点锁见下方"op 行的写者:先主键点锁再 CAS"。
 //   - Claim / ReleaseLease:一条语句按主键改一行(RC),不先点锁,锁的顺序与先点锁相同(见下方"op 行的写者"一节的 2026-12-22 订正)。
@@ -136,8 +137,7 @@ func (r *AssetOpRepo) bounded(ctx context.Context) (context.Context, context.Can
 //     从此是这两列的完整等值,点锁、点改、点删锁的仍是同一行的同一个键,取锁顺序不变。只带 op_id 的入口(人工终结、
 //     assetopfix 读行)先用 ownerOfOp 普通读查出玩家号,再走同一条点锁。
 //
-// P3 落订单与卖家账时:商品 / 订单行的锁排在事务 B 的最前面(全序第一、二段),
-// **而 EnsureSeqRows 要排在事务 B 之外、之前**(它自己就是事务 A)。
+// 业务行(角色护栏、合同)的锁排在事务 B 的最前面,**EnsureSeqRows 排在事务 B 之外、之前**(它自己就是事务 A)。
 //
 // # 为什么没有全局守卫行
 //
@@ -173,13 +173,13 @@ func (r *AssetOpRepo) bounded(ctx context.Context) (context.Context, context.Can
 //
 // # 多个 key 时为什么必须按 (player_id, stream) 升序
 //
-// 玩家 seq 行一旦建出,后续所有分配都只是普通读命中 + 玩家行 FOR UPDATE。P3 的交付要在同一个事务里给买家 CREDIT 和
-// 卖家 CREDIT,两笔交易若以相反顺序去锁两条**都已存在**的玩家行(买家A/卖家B 与 买家B/卖家A),就直接在
+// 玩家 seq 行一旦建出,后续所有分配都只是普通读命中 + 玩家行 FOR UPDATE。一次合同推进可以在同一个事务里给两个玩家发腿,
+// 两笔交易若以相反顺序去锁两条**都已存在**的玩家行(买家A/卖家B 与 买家B/卖家A),就直接在
 // trade_player_op_seq 上成环。
 //
 // 所以本文件把顺序钉死在**一个确定性全序**上:(player_id, stream) 升序,建行(事务 A)与分配
-// (事务 B)都按它走,并且只由 EnsureSeqRows / AllocateSeqsTx 两个方法内部排序 —— 调用方拿不到
-// 乱序的机会(机械守卫:TestSeqKeysAreProcessedInAscendingOrder)。
+// (事务 B)都按它走,一次调用里的多个 key 由 EnsureSeqRows / AllocateSeqsTx 内部排序
+// (机械守卫:TestSeqKeysAreProcessedInAscendingOrder)。合同推进逐腿调 AllocateSeqsTx,腿由它自己先按同一个顺序排好。
 const (
 	// sqlSeqRowExists 是**普通读**(完整主键等值,不带任何锁定子句;RC 下不取行锁),两处共用:
 	//   - EnsureSeqRows 的前置探针:seq 行建出后永不删除,常态直接命中,连短事务都不必开;
@@ -334,13 +334,13 @@ func (r *AssetOpRepo) ensureSeqRowsTx(ctx context.Context, tx *sql.Tx, nowMs uin
 // 逐个分配 seq。返回 key → 分配结果。
 //
 // 为什么把"确认"和"分配"收进同一个方法:这两步的顺序与**多把玩家 seq 行锁之间的顺序**就是本服务
-// 全序的最后一段,而顺序错了的表现是并发下偶发 1213,不是响亮的失败。收进来之后调用方拿不到乱序的
-// 机会 —— P3 要同时给买家 CREDIT 和卖家 CREDIT,那正是最容易写反的形状。
+// 全序的最后一段,而顺序错了的表现是并发下偶发 1213,不是响亮的失败。分几次调的调用方(合同推进逐腿调)
+// 要自己先按同一个顺序排好。
 //
 // 契约:
 //   - 事务必须是 READ COMMITTED(assetop.WithTxRetry 的默认值;AllocateSeq 自己也是这条硬契约);
 //   - **必须先调过 EnsureSeqRows 且它已经返回成功**。本方法只做普通读确认,一行都不建;
-//   - 本事务里的业务行锁(P3 的 trade_listing / trade_order)要排在本方法**之前**;
+//   - 本事务里的业务行锁(角色护栏、合同行)要排在本方法**之前**;
 //   - player_id=0 或 stream=0 的键直接拒。
 //
 // 确认读读不到时回 ErrSeqRowMissingInTx 并计数,绝不就地补行(理由见 ErrSeqRowMissingInTx)。
@@ -504,7 +504,7 @@ const (
 	// 任何领取都会改 lease_until_ms(sqlClaimAssetOp),发过请求的重排会推进 last_send_ms,任何重排都给 attempts 加一
 	// (sqlRescheduleAssetOp):读证据之后只要有人领过、排过,就落空。attempts 那一条防的是钟慢的副本:它发过请求也推不动
 	// last_send_ms,重排又把租约清回 0(assetop.QuietWitness 的注释)。比对口径同 assetop.QuietWitness.Matches;
-	// guild 的 sqlResolveAssetOpQuiet 还只比前两列(2026-11-26 待补)。
+	// guild 的 sqlResolveAssetOpQuiet 比同样三列。
 	sqlResolveAssetOpQuiet = sqlResolveAssetOp + " AND `lease_until_ms` = ? AND `last_send_ms` = ? AND `attempts` = ?"
 
 	// sqlSelectAssetOpByKey:按完整主键读一整行,只读一个分区。领取之后的回读、人工终结工具读行都走它。
@@ -656,7 +656,7 @@ func OpFromRecord(rec *tradepb.TradeAssetOpRecord, leaseToken uint64) (assetop.O
 		// correlation_id 取 op_id,**不是** ref_id:§4.38 的人工终结以 scene 流水
 		// correlation_id 定位唯一一行 outbox。取 ref_id 的话,同一件商品的托管与回退
 		// 两条 op 会在 transaction_log 里落成同一个 correlation_id,取证就失效了。
-		// 这里必须与 reconcile 首次投递时填的值一致,否则重投会换一个 correlation。
+		// 收据请求与人工终结也按 op_id 对应到这一行,三处必须同一个值。
 		CorrelationID: rec.GetOpId(),
 		TxType:        rec.GetTxType(),
 		Bundle:        bundle,
@@ -664,6 +664,7 @@ func OpFromRecord(rec *tradepb.TradeAssetOpRecord, leaseToken uint64) (assetop.O
 		DeadlineMs:    rec.GetDeadlineMs(),
 		LeaseToken:    leaseToken,
 		LastReason:    rec.GetLastReason(),
+		LastOutcome:   assetpb.AssetOpOutcome(rec.GetLastOutcome()),
 		CreatedMs:     rec.GetCreatedMs(),
 		LastSendMs:    rec.GetLastSendMs(),
 	}, nil
@@ -689,16 +690,16 @@ func (r *AssetOpRepo) markPoison(ctx context.Context, key assetop.OpKey, token, 
 	})
 }
 
-// Finalize 把行终结成 status,并在同一事务里做对侧账。RowsAffected == 1 才算本次终结
+// Finalize 把行终结成 status(扣走的是装备、宝宝时连托管原件一起存)。RowsAffected == 1 才算本次终结
 // (返回 true);已被别的副本终结时返回 false,调用方不得重复入账。
 //
 // 锁序:全序的唯一事实源在本文件上方"seq 行的建行"一节,
 // 与 guild 的 guild → guild_member → seq → op 同形。本方法本身只锁一行 trade_asset_op
 // (先 sqlLockAssetOp 主键点锁、再主键 CAS,见"op 行的写者:先主键点锁再 CAS"),不碰 seq 表,所以它是全序的最后一段。
-// 点锁读不到行(只可能已被清理)与 CAS 影响 0 行同义:回 (false, nil),不做对侧账。
+// 点锁读不到行(只可能已被清理)与 CAS 影响 0 行同义:回 (false, nil)。
 //
-// 本批没有订单与卖家账,所以事务里只有 outbox 一张表;对侧账的位置留在下面的 TODO 注释处,
-// 由 P3 在**同一个事务**里补(拆成两个事务就会出现"发了货没改状态");商品 / 订单行的锁按全序排在 op 行点锁之前。
+// 合同状态、发货与退款不在这个事务里改:合同推进锁住合同行之后读每条腿的终局(CommerceRepo.LegResult),终局写下就不再变,
+// 那边每条腿的结局只记一次。这里提交之后只唤醒合同(wakeContractOf),丢了也由合同自己的复查兜底。
 //
 // 只接受四个终态(isFinalizableRecord):PENDING / UNSPECIFIED 写进去等于没终结或查不到结局;
 // ABANDONED 只能经 Abandon(带令牌、六条证据齐全)写入。重投循环本来就只会传这四个,这道闸防的是绕过循环的调用者。
@@ -721,7 +722,7 @@ func (r *AssetOpRepo) Finalize(ctx context.Context, op assetop.Op, status asseto
 			return fmt.Errorf("finalize %s %d: %w", AssetOpTableName, op.OpID, err)
 		}
 		if !found {
-			return nil // 行已被清理:与 CAS 落空同义,不做对侧账
+			return nil // 行已被清理:与 CAS 落空同义
 		}
 		var refKind uint32
 		if err := tx.QueryRowContext(ctx, "SELECT ref_kind FROM "+AssetOpTableName+" WHERE op_id=? AND player_id=?", op.OpID, op.PlayerID).Scan(&refKind); err != nil {
@@ -740,23 +741,14 @@ func (r *AssetOpRepo) Finalize(ctx context.Context, op assetop.Op, status asseto
 			return fmt.Errorf("finalize %s %d rows affected: %w", AssetOpTableName, op.OpID, err)
 		}
 		if affected != 1 {
-			return nil // 已被别的副本终结:不是错误,也不做对侧账
+			return nil // 已被别的副本终结:不是错误
 		}
 		if res.Snapshot != nil && status == assetop.StatusApplied && op.Stream == assetpb.AssetOpStream_ASSET_OP_STREAM_TRADE_DEBIT {
-			snapshot, marshalErr := proto.MarshalOptions{Deterministic: true}.Marshal(res.Snapshot)
-			if marshalErr != nil {
-				return marshalErr
-			}
-			if _, err := tx.ExecContext(ctx, "UPDATE "+AssetOpTableName+" SET escrow_snapshot=?,receipt_ack_pending=1 WHERE op_id=? AND player_id=?", snapshot, op.OpID, op.PlayerID); err != nil {
+			if err := saveEscrowSnapshot(ctx, tx, op.Key(), res.Snapshot); err != nil {
 				return err
 			}
 		}
 		finalized = true
-		// P3 对侧账在这里(同一事务):
-		//   ESCROW_DEBIT  APPLIED → 商品 ESCROWING → LISTED;REJECTED/ABORTED → ESCROW_REJECTED;
-		//   DELIVER_CREDIT APPLIED → 订单 DELIVERING → DELIVERED + 卖家入账;
-		//   RETURN_CREDIT  APPLIED → 商品 RETURNING → RETURNED。
-		//   APPLIED_PARTIAL 一律不入账、不退款,转人工补偿(§4.33)。
 		return nil
 	})
 	if err != nil {
@@ -766,6 +758,18 @@ func (r *AssetOpRepo) Finalize(ctx context.Context, op assetop.Op, status asseto
 		r.wakeContractOf(ctx, op.Key(), nowMs)
 	}
 	return finalized, nil
+}
+
+// saveEscrowSnapshot 把扣走的装备、宝宝原件写进指令行,并记下「请 scene 释放它那份」(引擎的 ackReceipts)。自动终结与人工终结
+// 都在置终局的同一个事务里调:少了原件,合同只能转人工;少了释放,原件一直占着这名玩家的收据额度(256 KiB,scene 的
+// kAssetOpMaxPlayerReceiptBytes),占满之后他再也托管不了装备、宝宝。
+func saveEscrowSnapshot(ctx context.Context, tx *sql.Tx, key assetop.OpKey, snapshot *assetpb.AssetSnapshot) error {
+	raw, err := proto.MarshalOptions{Deterministic: true}.Marshal(snapshot)
+	if err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, "UPDATE "+AssetOpTableName+" SET escrow_snapshot=?,receipt_ack_pending=1 WHERE op_id=? AND player_id=?", raw, key.OpID, key.PlayerID)
+	return err
 }
 
 // sqlReadAssetOpContract 是 wakeContractOf 在终结事务提交之后、事务之外读指令属于哪张合同的那一条(非加锁读,完整主键等值)。
@@ -804,18 +808,19 @@ func (r *AssetOpRepo) wakeContractOf(ctx context.Context, key assetop.OpKey, now
 // 人工终结工具走带见证的 ResolveManuallyIfQuiet,不走这一条。
 //
 // 与 Finalize 完全同形:同一个事务、先主键点锁(sqlLockAssetOp)、同一条 `status = PENDING` 的 CAS、
-// RowsAffected == 1 才算本次终结并做对侧账。两条路径共用这个条件,人工与循环同时下手也只会有一个赢家;
+// RowsAffected == 1 才算本次终结。两条路径共用这个条件,人工与循环同时下手也只会有一个赢家;
 // 共用点锁则让两者在 TiDB 上先在 PRIMARY key 上排队,不在语句末尾的并行批锁里各持一半。
 //
 // durable 刻意**不**置 1:这一行的终局来自人工判定,不是 scene 确认的落盘结局,
 // 把它标成 durable 会让事后对账分不清"scene 真的答过"和"人写上去的"。
 // 交易合同推进只看 status(CommerceRepo.LegResult,2026-10-20),人工终结的腿照常推进合同:
-// REJECTED / ABORTED 走与 scene 判拒同一条补偿;实例扣款判 APPLIED 时本行没有托管原件,合同隔离为人工,不自动上架或发货。
+// REJECTED / ABORTED 走与 scene 判拒同一条补偿;实例扣款判 APPLIED 时,调用方从同一份已提交收据取出托管原件(m.Snapshot),
+// 本方法在同一个事务里写进这一行,合同照常往下走。没带原件的,合同在记下结局时就隔离为人工,不会先上架再撞错。
 func (r *AssetOpRepo) ResolveManually(ctx context.Context, m assetop.ManualResolution, nowMs uint64) (bool, error) {
 	return r.resolveManually(ctx, m, nowMs, sqlResolveAssetOp)
 }
 
-// ResolveManuallyIfQuiet 同 ResolveManually(同一份对侧账),另要求行上的 lease_until_ms / last_send_ms / attempts 仍是 witness。
+// ResolveManuallyIfQuiet 同 ResolveManually,另要求行上的 lease_until_ms / last_send_ms / attempts 仍是 witness。
 // 落空回 (false, nil):行已不是 PENDING,或读证据之后有人领过、排过它。人工终结工具只走这一条
 // (assetop.JudgeManual 的结论是按读证据那一刻的行下的,中间被领过就作废)。
 func (r *AssetOpRepo) ResolveManuallyIfQuiet(ctx context.Context, m assetop.ManualResolution, witness assetop.QuietWitness, nowMs uint64) (bool, error) {
@@ -852,7 +857,7 @@ func (r *AssetOpRepo) resolveManually(ctx context.Context, m assetop.ManualResol
 			return fmt.Errorf("manual resolve %s %d: %w", AssetOpTableName, m.OpID, err)
 		}
 		if !found {
-			return nil // 行不存在或已被清理:与 CAS 落空同义,不做对侧账
+			return nil // 行不存在或已被清理:与 CAS 落空同义
 		}
 		result, err := tx.ExecContext(ctx, query, args...)
 		if err != nil {
@@ -863,11 +868,14 @@ func (r *AssetOpRepo) resolveManually(ctx context.Context, m assetop.ManualResol
 			return fmt.Errorf("manual resolve %s %d rows affected: %w", AssetOpTableName, m.OpID, err)
 		}
 		if affected != 1 {
-			return nil // 行不存在或已被终结:不是错误,也不做对侧账
+			return nil // 行不存在或已被终结:不是错误
+		}
+		if m.Snapshot != nil && m.Final == assetop.StatusApplied {
+			if err := saveEscrowSnapshot(ctx, tx, key, m.Snapshot); err != nil {
+				return fmt.Errorf("manual resolve %s %d escrow snapshot: %w", AssetOpTableName, m.OpID, err)
+			}
 		}
 		resolved = true
-		// P3 对侧账在这里,与 Finalize 的 TODO 处**同一份**逻辑(抽成一个内部函数,
-		// 两条路径都调它);人工与自动走两份对侧账就会出现只有一边改了商品状态。
 		return nil
 	})
 	if err != nil {
@@ -947,8 +955,7 @@ func (r *AssetOpRepo) OldestPendingCreatedMs(ctx context.Context, stream assetpb
 // 落地恢复:唤醒 / 日对账 / 自动放弃(docs/design/landing-recovery-sync-digest.md §5.3、§6.2、§6.3)
 // ---------------------------------------------------------------------------
 //
-// 与 guild 的 GuildAssetStore 同口径实现,避免两份分叉。trade 的资产通道默认关闭、P3 未开工,
-// 所以这里只有存储侧;对侧账(商品状态迁移、退款)与 Finalize 一样留在 P3 的 TODO 处。
+// 与 guild 的 GuildAssetStore 同口径实现,避免两份分叉。这里只有存储侧,放弃之后的补偿由合同推进做(见 Abandon)。
 
 const (
 	// sqlListPendingByPlayer:落地唤醒按玩家列 PENDING 行,走 idx_trade_asset_op_1
@@ -988,15 +995,13 @@ const auditPageSize = 500
 
 // abandonableStream 是自动放弃**唯一**允许处理的流:TRADE_DEBIT(上架托管,从卖家扣出)。
 //
-// 为什么不放开 TRADE_CREDIT:trade 的对侧账还没有实现(P3,见 Abandon 的 TODO)。放弃一条 ESCROW_DEBIT 只是"scene 从未扣过
-// 卖家",没有钱要退,只终结并留痕不会让任何人吃亏;放弃一条 DELIVER_CREDIT 却意味着"这次交付作废" —— 买家已付的款不按订单
-// 退回,就是钱货两空。通道一开自动放弃默认就开着(AbandonAfterDays 默认 180),只靠 TODO 注释提醒"P3 上线 CREDIT 生产者
-// 之前先补对侧账"拦不住漏补,所以在存储层把 CREDIT 挡在候选之外(玩家资产路径 fail-closed),Abandon 自己再按流拒一次。
-// **对侧账在 Abandon 里与 Finalize 的 REJECTED / ABORTED 分支同一份逻辑落地之后**,再把 TRADE_CREDIT 加进来(改这里与两处用法,
-// 并改 asset_op_recovery_test.go 的 TestAbandonOnlyTouchesDebitStream)。
+// 为什么不放开 TRADE_CREDIT:放弃一条扣款腿,意思是"scene 从未扣过他",合同按没扣到走补偿,没有人吃亏;放弃一条发放腿,
+// 意思却是"这份东西不发了",收件人(买到的货、卖出的款、退回的托管)什么都拿不到,合同只能转人工。玩家离线再久,回来也该领到,
+// 所以发放一直留着 PENDING,离线时按停放档低频重投、上线即唤醒。存储层把 CREDIT 挡在候选之外(玩家资产路径 fail-closed),
+// Abandon 自己再按流拒一次(用例 TestAbandonOnlyTouchesDebitStream)。
 //
-// 日对账(CountPendingByClass)不按流区分放弃候选:超龄的 CREDIT 行仍会计进 abandon_candidate 类(口径在 assetop,本表只喂列)。
-// v1 没有任何 CREDIT 生产者,这种行不存在;P3 若先上 CREDIT 生产者、后补对侧账,这一类的计数会多出"永远不会被放弃"的行。
+// 日对账(CountPendingByClass)不按流区分放弃候选:超龄的 CREDIT 行仍会计进 abandon_candidate 类(口径在 assetop,本表只喂列),
+// 这一类只供观察、没有告警。
 const abandonableStream = assetpb.AssetOpStream_ASSET_OP_STREAM_TRADE_DEBIT
 
 // nonAbandonableTxType 是即使落在 TRADE_DEBIT 流也不允许自动放弃的交易类型(付款渠道撤销扣回,payment-recharge.md §8.3.7)。
@@ -1077,7 +1082,7 @@ func (r *AssetOpRepo) tallyPendingPage(ctx context.Context, tally *assetop.Pendi
 
 // ListAbandonCandidates 实现 assetop.Abandoner:status=PENDING 且 stream=TRADE_DEBIT 且 created_ms < createdBeforeMs
 // 且 op_id > afterOpID,按 op_id 升序,只回主键,条数 <= limit。非加锁读;真正的判定在持租约之后由 assetop 逐行复核。
-// 只列 TRADE_DEBIT(abandonableStream):CREDIT 流的对侧账未落地之前一行都不进候选。
+// 只列 TRADE_DEBIT,理由见 abandonableStream。
 func (r *AssetOpRepo) ListAbandonCandidates(ctx context.Context, createdBeforeMs, afterOpID uint64, limit int) ([]assetop.OpKey, error) {
 	if limit <= 0 {
 		return nil, nil
@@ -1099,7 +1104,7 @@ func (r *AssetOpRepo) ListAbandonCandidates(ctx context.Context, createdBeforeMs
 // assetop.Loop.AbandonOnce 在调用之前逐条拿到;本方法只负责"带令牌的终结"这最后一步。碰库之前拒绝两种入参(都不是租约
 // 被接管,所以不回 ErrLeaseLost):
 //   - 令牌为 0:0 是"没有租约"的形态,拿它做 CAS 不能证明"这一刻租约在我手里",而放弃不可逆;
-//   - 流不是 TRADE_DEBIT:CREDIT 流的对侧账未落地,放弃交付会让买家钱货两空(abandonableStream)。候选读已按流过滤,
+//   - 流不是 TRADE_DEBIT:放弃一条发放,收件人就什么都拿不到(abandonableStream)。候选读已按流过滤,
 //     这里再拒一次,挡住绕过候选读的调用者。
 //
 // 与 Finalize 同形:一个事务(WithTxRetry,RC),先 sqlLockAssetOp 主键点锁、再这一条 trade_asset_op 的主键 CAS
@@ -1109,7 +1114,7 @@ func (r *AssetOpRepo) Abandon(ctx context.Context, op assetop.Op, nowMs uint64) 
 		return fmt.Errorf("abandon %s %d: lease token is missing, not abandoning", AssetOpTableName, op.OpID)
 	}
 	if op.Stream != abandonableStream {
-		return fmt.Errorf("abandon %s %d: stream %d may not be abandoned automatically (only TRADE_DEBIT is abandoned before the counterpart ledger lands)",
+		return fmt.Errorf("abandon %s %d: stream %d may not be abandoned automatically (only TRADE_DEBIT: abandoning a credit would leave the recipient with nothing)",
 			AssetOpTableName, op.OpID, int32(op.Stream))
 	}
 	if op.TxType == nonAbandonableTxType {
@@ -1139,19 +1144,9 @@ func (r *AssetOpRepo) Abandon(ctx context.Context, op assetop.Op, nowMs uint64) 
 		if affected == 0 {
 			return fmt.Errorf("%w: abandon op_id=%d", assetop.ErrLeaseLost, op.OpID)
 		}
-		// TODO(P3,docs/design/landing-recovery-sync-digest.md §6.3「trade:对侧账尚未实现」):对侧账在这里,
-		// 与 Finalize 的 REJECTED / ABORTED 分支**同一份**逻辑、同一个事务(拆开会出现"终结了却没退"):
-		//   ESCROW_DEBIT   → 商品 ESCROWING → ESCROW_REJECTED(scene 从未扣过卖家,没有钱要退);
-		//   DELIVER_CREDIT → 买家已付的款按订单退回(放弃意味着这次交付作废,不退就是买家钱货两空);
-		//   RETURN_CREDIT  → 商品 RETURNING 停在原地,转人工(物品仍在托管里)。
-		// 在那之前 CREDIT 流由 abandonableStream 挡在候选与本方法之外(存储层 fail-closed,不靠这段注释);
-		// 补齐 CREDIT 两行之后再放开 abandonableStream。v1 只放弃 ESCROW_DEBIT,只终结并留痕
-		// (审计依据:本行的 op_id / ref_id、assetop_abandoned_total 与 assetop 打的放弃日志)。
-		//
-		// 交易合同的扣款腿(ref_kind=ORDER)不等这条 TODO(2026-10-20,第一轮审计 §2.5 go-asset-services#1):
-		// 合同引擎在锁住合同行的事务里读到 ABANDONED,按"没扣到"走与 scene 判拒同一条补偿(退回另一方已托管的资产、
-		// 寄售重新开放),见 commerce.Engine.advance。补偿不在本事务里做:本方法只锁 op 行、合同推进只锁合同行再普通读 op 行,
-		// 两边不成环;终态不再变化,合同下一次推进必然读到。上面三行 TODO 只剩旧 P1 商品(ref_kind=LISTING)。
+		// 补偿不在本事务里做(2026-10-20,第一轮审计 §2.5 go-asset-services#1):合同引擎在锁住合同行的事务里读到 ABANDONED,
+		// 按"没扣到"走与 scene 判拒同一条路(退回另一方已托管的资产、寄售重新开放),见 commerce.Engine.advance。
+		// 本方法只锁 op 行、合同推进只锁合同行再普通读 op 行,两边不成环;终态不再变化,合同下一次推进必然读到。
 		return nil
 	})
 	if err != nil {
@@ -1260,7 +1255,7 @@ func (r *AssetOpRepo) ownerOfOp(ctx context.Context, opID uint64) (assetop.OpKey
 //
 // 与 guild 不同的一处:guild 删终态行之前先推进"清理水位"(asset_op_cleanup_watermark.go),因为 data_service 的
 // 回档检查要靠它判断哪一段流水已经可能被删(07-rollback-fail-closed.md §7.4.2)。trade 目前**没有**回档检查消费
-// trade_asset_op(只有 guild 的 GuildInternal.ListAppliedAssetOpsSince),所以不写水位;P3 若让回档检查覆盖 trade,
+// trade_asset_op(只有 guild 的 GuildInternal.ListAppliedAssetOpsSince),所以不写水位;将来若让回档检查覆盖 trade,
 // 必须先补同样的 write-ahead 水位再开清理,否则调大保留期之后那段已删的流水会被误当成"可证明且没有分歧"。
 //
 // 本组语句只碰 trade_asset_op,一行都不碰 trade_player_op_seq(seq 行"永不删除"是"seq 行的建行"一节的前提)。

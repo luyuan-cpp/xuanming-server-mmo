@@ -64,7 +64,7 @@ func terminalResultFixtureWithDeadline(t *testing.T, s *Store, deadlineDelta int
 	f.RetryAtMs = f.CreatedMs
 	members, err := proto.Marshal(&pb.MatchFormationRecord{Members: f.Members})
 	require.NoError(t, err)
-	_, err = s.DB.ExecContext(ctx, "INSERT INTO match_formation("+formationColumns+") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", f.BattleId, f.OperationId, f.State, f.PhysicalRegion, f.TargetNodeId, f.TargetInstanceId, f.TargetEndpoint, f.Mode, f.ConfigId, members, []byte{}, f.CreatedMs, f.DeadlineMs, f.RetryAtMs, []byte{}, false, []byte{}, uint32(0), uint32(0), "", uint32(0), false, f.ReleaseTrack, []byte{}, uint32(0), []byte{}, []byte{}, false, []byte{}, uint32(0), []byte{})
+	_, err = s.DB.ExecContext(ctx, "INSERT INTO match_formation("+formationColumns+") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", f.BattleId, f.OperationId, f.State, f.PhysicalRegion, f.TargetNodeId, f.TargetInstanceId, f.TargetEndpoint, f.Mode, f.ConfigId, members, []byte{}, f.CreatedMs, f.DeadlineMs, f.RetryAtMs, []byte{}, false, []byte{}, uint32(0), uint32(0), "", uint32(0), false, f.ReleaseTrack, []byte{}, uint32(0), []byte{}, []byte{}, false, []byte{}, uint32(0), []byte{}, uint32(0))
 	require.NoError(t, err)
 	for _, r := range []*pb.MatchAuthorityTicketRecord{a, b} {
 		_, err = s.DB.ExecContext(ctx, "UPDATE match_authority_ticket SET owner_account=?,owner_revision=1,state=2,formation_id=901 WHERE player_id=? AND ticket=?", "original-owner", r.PlayerId, r.Ticket)
@@ -579,9 +579,9 @@ func TestTerminalTiDBOfflineRecipientDoesNotBlockLaterAndAppliedOnly(t *testing.
 	var count int
 	require.NoError(t, s.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM match_battle_settlement_source WHERE dispatch_state=2 AND inbox_state=2 AND inbox_seq>0").Scan(&count))
 	require.Equal(t, 2, count)
-	// 销账即清空个人原件,摘要留作收据(2026-12-09 容量审计「外围表清理」)。
-	require.NoError(t, s.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM match_battle_settlement_source WHERE dispatch_state=2 AND settlement_proto='' AND LENGTH(payload_digest)=32").Scan(&count))
-	require.Equal(t, 2, count, "已入账的个人原件应清空、摘要保留")
+	// 销账即清空个人原件与账号,摘要留作收据(2026-12-09 容量审计「外围表清理」)。
+	require.NoError(t, s.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM match_battle_settlement_source WHERE dispatch_state=2 AND settlement_proto='' AND owner_account='' AND owner_revision>0 AND LENGTH(payload_digest)=32").Scan(&count))
+	require.Equal(t, 2, count, "已入账的个人原件与账号应清空、摘要与归属修订号保留")
 }
 
 func TestCompletionValidationRejectsIncompleteOrInconsistentSources(t *testing.T) {
@@ -726,7 +726,7 @@ func TestCompletionTiDBConcurrentSameBattleArchivesOnce(t *testing.T) {
 	require.Error(t, s.ArchiveCompletion(ctx, changed, resultBytes(t, changed), "match-results-g1", 0, 2))
 }
 
-// 已发布的 COMPLETE 原件过了保留期清空、next_retry_ms 归零,摘要留作收据;成局表里的建房原件同一步清空,成局行留着;
+// 已发布的 COMPLETE 原件过了保留期清空、next_retry_ms 归零,摘要留作收据;成局表里的建房原件与冻结的开局上下文同一步清空,成局行留着;
 // 清空之后同一局原件重放仍认作同一终局(只核摘要);还在保留期内的不清,清过的行不再被扫到(2026-12-09 容量审计「外围表清理」)。
 func TestTerminalTiDBPublishedCompletionPayloadClearedAfterRetention(t *testing.T) {
 	s := testStore(t)
@@ -745,13 +745,16 @@ func TestTerminalTiDBPublishedCompletionPayloadClearedAfterRetention(t *testing.
 		require.NoError(t, err)
 		return cleared
 	}
+	freezeFormationContexts(t, s, r.BattleId)
 	require.Zero(t, clearPage(), "刚发布的原件还在保留期内")
 	require.NotZero(t, formationCreateRequestBytes(t, s, r.BattleId))
+	require.Equal(t, 4, formationContextsLeft(t, s, r.BattleId))
 
 	_, err = s.DB.ExecContext(ctx, "UPDATE match_battle_completion SET next_retry_ms=1000 WHERE battle_id=?", r.BattleId)
 	require.NoError(t, err)
 	require.EqualValues(t, 1, clearPage())
 	require.Zero(t, formationCreateRequestBytes(t, s, r.BattleId), "建房原件与终局原件同一步清空")
+	require.Zero(t, formationContextsLeft(t, s, r.BattleId), "带着队员名字的开局上下文也一起清")
 	completed, err := s.Formation(ctx, r.BattleId)
 	require.NoError(t, err)
 	require.True(t, FormationOutcomeDecided(completed), "成局行留作收据,终局状态不动")
@@ -776,6 +779,7 @@ func TestTerminalTiDBAbortedFormationCreateRequestClearedAfterRetention(t *testi
 	ctx := context.Background()
 	const battleID = 2411
 	abortedExpiredFormation(t, s, battleID)
+	freezeFormationContexts(t, s, battleID)
 	var settledMs uint64
 	require.NoError(t, s.DB.QueryRowContext(ctx, "SELECT next_retry_ms FROM match_battle_completion WHERE battle_id=?", battleID).Scan(&settledMs))
 	require.NotZero(t, settledMs, "ABORT 落库时记下落定时刻")
@@ -790,6 +794,7 @@ func TestTerminalTiDBAbortedFormationCreateRequestClearedAfterRetention(t *testi
 	require.Zero(t, cleared, "刚作废的局还在保留期内")
 	require.Equal(t, CompletionPayloadCursor{}, next, "两种终局都扫完,位置回到零值")
 	require.NotZero(t, formationCreateRequestBytes(t, s, battleID))
+	require.Equal(t, 4, formationContextsLeft(t, s, battleID))
 
 	_, err = s.DB.ExecContext(ctx, "UPDATE match_battle_completion SET next_retry_ms=1000 WHERE battle_id=?", battleID)
 	require.NoError(t, err)
@@ -797,6 +802,7 @@ func TestTerminalTiDBAbortedFormationCreateRequestClearedAfterRetention(t *testi
 	require.NoError(t, err)
 	require.EqualValues(t, 1, cleared)
 	require.Zero(t, formationCreateRequestBytes(t, s, battleID))
+	require.Zero(t, formationContextsLeft(t, s, battleID))
 	aborted, err := s.Formation(ctx, battleID)
 	require.NoError(t, err)
 	require.EqualValues(t, 5, aborted.State, "成局行留作收据")
@@ -812,4 +818,19 @@ func formationCreateRequestBytes(t *testing.T, s *Store, battleID uint64) int {
 	var size int
 	require.NoError(t, s.DB.QueryRowContext(context.Background(), "SELECT LENGTH(create_request) FROM match_formation WHERE battle_id=?", battleID).Scan(&size))
 	return size
+}
+
+// freezeFormationContexts 给这一局摆上四份冻结的开局上下文(真实的局至多有一份,清理不分玩法,一起断言)。
+func freezeFormationContexts(t *testing.T, s *Store, battleID uint64) {
+	t.Helper()
+	_, err := s.DB.ExecContext(context.Background(), "UPDATE match_formation SET ranked_context='r',tournament_context='t',jianghu_duel_context='j',tactical_puzzle_context='p' WHERE battle_id=?", battleID)
+	require.NoError(t, err)
+}
+
+// formationContextsLeft 回这一局还留着几份冻结的开局上下文。
+func formationContextsLeft(t *testing.T, s *Store, battleID uint64) int {
+	t.Helper()
+	var left int
+	require.NoError(t, s.DB.QueryRowContext(context.Background(), "SELECT (ranked_context<>'')+(tournament_context<>'')+(jianghu_duel_context<>'')+(tactical_puzzle_context<>'') FROM match_formation WHERE battle_id=?", battleID).Scan(&left))
+	return left
 }

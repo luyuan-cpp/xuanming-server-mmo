@@ -65,12 +65,14 @@
 |---:|---|---|---|---:|---:|---|
 | `1` | `PVE_SOLO` / `PVE_TEAM` | `0/1`（普通/常规） | 胜 | `1,000` | `600` | 普通首领试炼 / 常规 PVE / 护卫救援（`use_free_preset` PVE 胜） |
 | `2` | `PVE_SOLO` / `PVE_TEAM` | `2`（困难） | 胜 | `1,300` | `1,000` | 困难首领试炼胜（高于普通 30% 经验、67% 银两） |
-| `3` | `PVP_TEAM` / `POLARITY_5V5` / `SEASON_TOURNAMENT` | `0` | 胜 | `1,300` | `1,000` | 正式会武 / 物法易势 5V5 / 群仙问道赛胜局 |
-| `4` | `PVP_TEAM` / `POLARITY_5V5` / `SEASON_TOURNAMENT` | `0` | 达标平/负 | `800` | `500` | 须同时满足四重防挂机门槛（未逃离 + `≥3 回合` + `≥2 手操` + 有效贡献） |
+| `3` | `PVP_TEAM` / `POLARITY_5V5` / `SKILL_CLONE` / `SEASON_TOURNAMENT` | `0` | 胜 | `1,300` | `1,000` | 正式会武 / 物法易势 5V5 / 万法同源（技能克隆）公共场 / 群仙问道赛胜局 |
+| `4` | `PVP_TEAM` / `POLARITY_5V5` / `SKILL_CLONE` / `SEASON_TOURNAMENT` | `0` | 达标平/负 | `800` | `500` | 须同时满足四重防挂机门槛（未逃离 + `≥3 回合` + `≥2 手操` + 有效贡献） |
 | `5` | `WUXING_TOWER` | `0` | 胜 | `1,000` | `600` | 五行幻境周常爬塔单层首通/胜局 |
 | `6` | `GUILD_WAR_PVP` | `0` | 胜 / 达标平负 | `800` / `500` | `0` | 帮战真人局：**银两由 `go/guild` 独立发，此处恒为 0 防双发** |
 | `7` | `GUILD_WAR_SIEGE` | `0` | 胜 | `500` | `0` | 帮战守旗踢馆：**银两由 `go/guild` 独立发，此处恒为 0 防双发** |
 | — | `FESTIVAL_BEAST` / `DUEL` / `CUSTOM_DUEL` / 逃离 / 0 回合 / `VOID` / PVE 负 | — | — | `0` | `0` | **显式零产出**（契约要求与防互刷） |
+
+上表把奖励相同的模式合并着写；`BattleProgressionReward.xlsx` 里每个模式各占自己的行（技能克隆是第 21、22 行，2026-12-25 补）。会发奖励的模式少一行，场景就拒绝启动、拒绝热更，见下面 V13。
 
 - **全局银两周软上限规则行（同表或单行 `BattleProgressionRule`）**：
   - `weekly_silver_soft_cap = 30,000`（每周全额池，UTC+8 周一 05:00 重置，直接复用 `PlayerEquipmentMaterialRewardSystem::ResolveWeek` 抗时钟回拨）；
@@ -202,6 +204,7 @@
 | **V10** | 时钟短暂回拨导致本周银两软上限被意外重置 | 节点 NTP 抖动触发多刷一轮 30,000 银两 | 沿用 `PlayerEquipmentMaterialRewardSystem::ResolveWeek` 的单调比较 `if (weekStart > ledger.week_starts_at_ms)` 才重置，回拨不清空已用额 |
 | **V11** | `PlayerLevelExp` 策划热更出错（如等级断号、非单调、`level=1` 门槛非 0） | 导致玩家经验异常跳级或热更崩溃 | 在 `SceneNodeHooks::TableLoadHandler::Validate`（C++）与 `TableValidation`（Java）注册强校验：必须覆盖 `1..kMaxLevel`、`req[1]==0`、严格递增；校验失败拒绝热更（fail-closed） |
 | **V12** | 双服（C++ vs Java）行为漂移 | Java 端仍忽略经验、漏读 `currency_gains` 导致双服结果不一致 | 同批经 `ContractSync.java` 同步两张新表与三处 proto 字段，修复 `BattleSettlementService.java` 银两汇总并补齐同口径边界单测与 `PARITY.md` 登记 |
+| **V13** | 新对人模式上线时忘了在奖励表加行（2026-12-25 查出：技能克隆就是这样漏的） | 结算查不到行也不报错，整局经验、银两都是 0；玩家白打，日志里什么都看不出 | 会发奖励的模式在 `battle_progression_rules.h` 里只列一份（`kPvpProgressionModes`、`kWinOnlyProgressionModes`）：结算照它判资格，`ValidateProgressionTables` 照它查表，缺一行就拒绝启动和热更 |
 
 ---
 

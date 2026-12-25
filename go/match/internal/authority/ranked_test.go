@@ -11,6 +11,7 @@ import (
 	"google.golang.org/protobuf/proto"
 	"match/internal/ranked"
 	battlepb "proto/battle"
+	kafkapb "proto/contracts/kafka"
 	pb "proto/match"
 
 	"github.com/stretchr/testify/require"
@@ -412,4 +413,39 @@ func TestRankedTiDBTopRivalsByDecidedBattles(t *testing.T) {
 		opponents = append(opponents, rival.OpponentId)
 	}
 	require.Equal(t, []uint64{22, 23, 21}, opponents)
+}
+
+// 宿敌账一条语句读、一条语句写。3 对 3 每对对手两边各一行:头一局插进去,第二局在原来的数上加;成局时读出来的就是这些行。
+// 零回合的局没有宿敌要读、要写,照样入得了账。
+func TestRankedTiDBTeamBattleKeepsEveryRivalry(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	_, err := s.EnsureActiveSeason(ctx)
+	require.NoError(t, err)
+	teamA, teamB := []uint64{9801, 9802, 9803}, []uint64{9811, 9812, 9813}
+	play := func(battleID uint64, rounds uint32, scoreA float64) {
+		applied, err := s.ApplyRankedRating(ctx, &kafkapb.BattleResultEvent{BattleId: battleID, MatchMode: uint32(pb.MatchMode_MATCH_MODE_PVP_TEAM), TotalRounds: rounds,
+			RankedContext: &battlepb.RankedMatchContext{SeasonId: 1, TeamSize: 3}}, teamA, teamB, scoreA)
+		require.NoError(t, err)
+		require.True(t, applied)
+	}
+	play(9821, 8, 1)
+	play(9822, 8, 0)
+	play(9823, 0, 0.5)
+	require.Equal(t, 18, countRows(t, s, "SELECT COUNT(*) FROM match_ranked_rivalry WHERE season_id=1 AND wins=1 AND losses=1 AND draws=0 AND decided_battles=2 AND last_battle_id=9822"))
+
+	var members []*pb.MatchFormationMember
+	for side, team := range [][]uint64{teamA, teamB} {
+		for _, player := range team {
+			members = append(members, &pb.MatchFormationMember{PlayerId: player, TeamIndex: uint32(side)})
+		}
+	}
+	commitRanked(t, s, func(tx *sql.Tx) error {
+		encounters, err := loadRivalryEncountersForFormationTx(ctx, tx, 1, members)
+		require.Len(t, encounters, 18)
+		for _, e := range encounters {
+			require.Equal(t, e.PlayerId <= 9803, e.RevengeTarget, "上一局输的那一队才有雪耻目标: %d 对 %d", e.PlayerId, e.OpponentId)
+		}
+		return err
+	})
 }

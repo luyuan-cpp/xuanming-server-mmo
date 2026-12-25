@@ -31,10 +31,11 @@ ControlRedis:
 PlayerRedis:
   PoolSizePerNode: 8
 
-# C++ 约定的 etcd 注册(node-id-overhaul-plan §6.4 Phase 5,internal/noderegistry):除了 go-zero 自己的
-# dataservice.rpc 键(C++ 看不见),data_service 还按 C++ NodeInfo 约定写两把 key,挂同一把租约:
+# etcd 注册(node-id-overhaul-plan §6.4 Phase 5,internal/noderegistry):一次写三把 key,挂同一把租约。
+# 前两把是 C++ 的 NodeInfo 约定,第三把给 Go 调用方按服务名(上面的 Etcd.Key)找地址:
 #   DataServiceNodeService.rpc/zone/<ZoneId>/node_type/26/node_id/<N>   → protojson NodeInfo(ip:port)
 #   DataServiceNodeService.rpc/allocated/node_type/26/node_id/<N>       → node uuid(node_id 跨 zone 唯一占位)
+#   dataservice.rpc/<node uuid>                                         → ip:port
 # scene 靠它发现 data_service 并调 AllocateIdSegment 领 item / txlog / snapshot 号段,发现不到就永远过不了
 # DependencyGate,所以注册失败在启动期是致命的(panic,与 scene_manager 同)。注册在 gRPC 端口真正 accept 之后。
 # 对外 IP:POD_IP 环境变量优先(K8s Downward API),否则 ListenOn 的 host,0.0.0.0 时取本机非 loopback IP。

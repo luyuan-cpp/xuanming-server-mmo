@@ -143,7 +143,7 @@ spec:
                 secretKeyRef: {name: domain-service-secrets, key: role-fence-coordinator, optional: false}
             - name: GOLANG_PROTOBUF_REGISTRATION_CONFLICT
               value: warn
-            # C++ 约定注册(FriendNodeService.rpc)写进 NodeInfo 的对外 IP(friend.go 的 advertisedHost 优先读它):
+            # C++ 约定注册(FriendNodeService.rpc)写进 NodeInfo 的对外 IP(shared/noderegistry AdvertisedHost 优先读它):
             # ListenOn 是 0.0.0.0,不能原样写;不注入时退回第一块非 loopback 网卡,
             # 多网卡 / sidecar / 部分 CNI 下可能选错,路由服拨不通。
             # 与 chat.yaml / trade.yaml / data-service.yaml / login.yaml 同一写法。

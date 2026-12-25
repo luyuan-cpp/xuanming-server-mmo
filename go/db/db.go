@@ -27,6 +27,7 @@ import (
 	"shared/grpcstats"
 	"shared/killswitch"
 	"shared/serverbase"
+	"shared/shutdownbudget"
 	"strings"
 	"sync/atomic"
 	"syscall"
@@ -192,6 +193,8 @@ func main() {
 	// 存储侧的失败这里一律回 Unavailable、被那一层计成失败,一个库失联且流量占比过三分之一时,它会把同一方法上
 	// 指向健康库的调用也几乎全部挡掉(docs/design/db-task-store-unavailable-deferral.md 文首 2026-11-20)。
 	config.AppConfig.Middlewares.Breaker = false
+	serviceKey := config.AppConfig.Etcd.Key
+	config.AppConfig.Etcd.Key = "" // 非空时 go-zero 会自己再登记一份,见 shared/noderegistry 包注释「服务地址」
 	// Start gRPC server
 	s := zrpc.MustNewServer(config.AppConfig.RpcServerConf, func(grpcServer *grpc.Server) {
 		db_grpc.RegisterDbServer(grpcServer, server.NewDbServer(ctx))
@@ -238,11 +241,11 @@ func main() {
 	// 没有 Start:进程打印 "STARTED SUCCESSFULLY" 却什么端口都不监听,也不向 etcd
 	// 注册 db.rpc。本地 compose 没探针所以一直没暴露;K8s(deploy/k8s/manifests/go-svc/db.yaml)
 	// 的 grpc readiness/liveness 探 6000 端口永远超时,db Pod 永远 0/1 并被反复重启
-	// (2026-09-03 kind 实跑)。go-zero 的 Start() 是阻塞的(内部先注册 etcd 再 Serve,
-	// 出错走 logx.Must 直接退出),放到 goroutine 里,主 goroutine 仍按下面的信号退出。
+	// (2026-09-03 kind 实跑)。go-zero 的 Start() 是阻塞的(监听失败直接退出进程),
+	// 放到 goroutine 里,主 goroutine 仍按下面的信号退出。
 	go s.Start()
 	var playerStoreNodeUUID string
-	unregister, err := registerPlayerStoreNode(&config.AppConfig, func(nodeUUID string) {
+	unregister, err := registerPlayerStoreNode(&config.AppConfig, serviceKey, func(nodeUUID string) {
 		ks.AddInstance(nodeUUID) // 认 instance/<本进程 uuid>/ 下的热关停规则
 		playerStoreNodeUUID = nodeUUID
 		serving.Store(true) // 端口已经能接受连接、节点已注册:/readyz 才可能回就绪
@@ -252,7 +255,8 @@ func main() {
 	}
 	defer unregister()
 	// 审计发件箱转发(docs/design/player-audit-outbox.md §7):分工按本进程的注册身份算,所以在注册之后起;
-	// defer 后进先出,停机时它先于注销停下。没配 Kafka 或 canary 副本不起,发件箱只积不丢。
+	// 停机时在注销和存盘排空(stopServing)之后停:注销后别的副本接手它的片,撞在同一片上由命名锁互斥(§7.1)。
+	// 没配 Kafka 或 canary 副本不起,发件箱只积不丢。
 	auditRelay := startAuditOutboxRelay(&config.AppConfig, stores, auditRelayAdmission, etcdCli, playerStoreNodeUUID)
 	defer auditRelay.Stop()
 	if maintenanceRuntime != nil {
@@ -334,8 +338,22 @@ func main() {
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 	<-quit
-	rootAdmission.CloseAdmission()
 	fmt.Println("Shutting down gracefully...")
+	drainLimit := shutdownbudget.LongestRequestTimeout(config.AppConfig.RpcServerConf) + shutdownbudget.Slack
+	if err := stopServing(unregister, rootAdmission, drainLimit); err != nil {
+		logx.Errorf("Shutdown: %d player store request(s) still running after %v; scene sees an unknown result and retries with the same save sequence", rootAdmission.Pending(), drainLimit)
+	}
+}
+
+// stopServing 停止对外服务,顺序不能换:先从发现里消失(leaveDiscovery 等到调用方都看到了才返回),再关入口,
+// 再等已经收下的存盘和认领做完(至多 limit)。
+// 还登记着就关入口,scene 会一直挑中本副本、一直挨拒;不等在途就退出,scene 拿到的是结果未知,只能再存一次。
+func stopServing(leaveDiscovery func(), admission *drainproof.Session, limit time.Duration) error {
+	leaveDiscovery()
+	admission.CloseAdmission()
+	ctx, cancel := context.WithTimeout(context.Background(), limit)
+	defer cancel()
+	return admission.WaitIdle(ctx)
 }
 
 // newPlayerStoreKillSwitch 装配本进程的热关停(docs/design/rpc-kill-switch.md §5、§8)。
@@ -355,7 +373,7 @@ func newPlayerStoreKillSwitch() *killswitch.Switch {
 // etcd 客户端。**返回 nil 是合法结果**,调用方直接把 nil 传给
 // killswitch.Start 即可(它会打一条 Info 后全部放行)。
 //
-// 为什么不复用 go-zero 服务注册内部那个客户端:go-zero 没把它暴露出来。
+// 为什么不和节点注册(registerPlayerStoreNode)共用一个客户端:那边建不出来就拒绝启动,这边建不出来照常启动。
 //
 // 为什么任何失败都只记日志不 panic:fail-open 是 killswitch 的铁律 ——
 // 管控组件自身故障绝不能拖垮业务。db 是玩家权威数据的写入方,

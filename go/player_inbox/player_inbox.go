@@ -55,7 +55,6 @@ import (
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/logx"
-	"github.com/zeromicro/go-zero/core/netx"
 	"github.com/zeromicro/go-zero/core/proc"
 	"github.com/zeromicro/go-zero/zrpc"
 	"google.golang.org/grpc"
@@ -202,6 +201,8 @@ func runPlayerInbox(c config.Config) (runErr error) {
 	stopMetrics := func() {}
 	var serverSlot lifecycle.ServerSlot
 	shutdown := &lifecycle.Shutdown{
+		// 注册成功之前没有可注销的,只关入口;注册成功后换成「注销,再关入口」。
+		Unregister:    root.CloseAdmission,
 		DrainTimeout:  lifecycle.DrainTimeout,
 		FinishTimeout: lifecycle.FinishTimeout,
 		// killswitch watch、节点镜像与注销共用 svcCtx 的 etcd 客户端;后台循环跑在 MySQL / 核心 Redis 上:
@@ -217,7 +218,6 @@ func runPlayerInbox(c config.Config) (runErr error) {
 	}
 	defer func() {
 		stopSignals()
-		root.CloseAdmission()
 		shutdown.Server = serverSlot.TakeForShutdown()
 		if err := shutdown.Stop(); err != nil {
 			logx.Errorf("[player_inbox] Shutdown cleanup exceeded its budget: %v", err)
@@ -252,7 +252,7 @@ func runPlayerInbox(c config.Config) (runErr error) {
 	metrics.Register(svcCtx.DB)
 	stopMetrics = metrics.StartHTTP(c.MetricsListenAddr)
 
-	// scene 节点镜像 + 选主后台循环(清理 / 提醒补发 / gauge / 对账)。必须在 ensureSchema 之后(表一定在)。
+	// scene 节点镜像 + 后台循环(提醒补发、赠礼退款与撤回、gauge 归领导者;终态载荷置空按分片分给各副本)。必须在 ensureSchema 之后(表一定在)。
 	svcCtx.Start(ctx)
 
 	// RPC 级热关停(shared/killswitch):复用 svcCtx 的 etcd 客户端;Start 非阻塞,etcd 不可达一律放行。
@@ -317,9 +317,9 @@ func runPlayerInbox(c config.Config) (runErr error) {
 		return fmt.Errorf("player_inbox gRPC listener not ready: %v", err)
 	}
 
-	advertiseHost := advertisedHost(listenHost)
+	advertiseHost := noderegistry.AdvertisedHost(listenHost)
 	regCtx, regCancel := context.WithTimeout(ctx, registerTimeout)
-	nr, err := noderegistry.RegisterAfterListening(regCtx, svcCtx.Etcd, dialAddress(listenHost, port), listenProbeTimeout,
+	nr, err := noderegistry.RegisterAfterListening(regCtx, svcCtx.Etcd, c.ListenOn, listenProbeTimeout,
 		noderegistry.Spec{
 			// Prefix 由枚举名派生,不手写:"PlayerInboxNodeService.rpc"。
 			Prefix:     base.ENodeType_name[int32(nodeType)] + ".rpc",
@@ -341,10 +341,11 @@ func runPlayerInbox(c config.Config) (runErr error) {
 		}
 		return fmt.Errorf("player_inbox node registration in etcd failed: %w", err)
 	}
-	shutdown.Unregister = nr.Close
+	// 先从发现里消失,再关入口:还登记着就拒绝请求,路由服会一直挑中本副本、一直挨拒。
+	shutdown.Unregister = func() { nr.CloseAndSettle(); root.CloseAdmission() }
 	nr.KeepAlive()
 	ks.AddInstance(nr.NodeUUID) // 认 instance/<本进程 uuid>/ 下的热关停规则
-	// 定时对账的分片成员表靠 node_uuid 认出自己;在这之前本副本不负责任何对账分片(svc.ServiceContext.SetNodeUUID)。
+	// 终态载荷置空的分片成员表靠 node_uuid 认出自己;在这之前本副本不负责任何分片(svc.ServiceContext.SetNodeUUID)。
 	svcCtx.SetNodeUUID(nr.NodeUUID)
 
 	controlCtx, cancelControl := context.WithCancel(ctx)
@@ -521,8 +522,8 @@ func ensureSchema(ctx context.Context, db *sql.DB, c config.Config, plan schemaR
 // missingIndexError 把缺普通索引从告警升级成阻断错误;没有缺索引时返回 nil。
 //
 // schemamigrate 对已存在的表只 ADD COLUMN,不补建 proto 新声明的普通索引,只记一条 Warning,而 Warning 不进 ExitCode。
-// 收件箱有五条路径各靠一条普通索引按分片取行(提醒补发、对账的终结窗口、角色挂起域查询、赠礼退款、赠礼撤回),
-// 缺了就退化成整片扫描,全程零报错。inbox.CheckAuthorityIndexes 只核其中挂起域那一条。
+// 收件箱有五条路径各靠一条普通索引取行(提醒补发、终态载荷置空与 gauge、玩家还没终结的条目、赠礼退款、赠礼撤回),
+// 缺了就退化成整片扫描或翻完一名玩家的全部历史,全程零报错。inbox.CheckAuthorityIndexes 只核其中玩家未终结条目那一条。
 // 全仓口径(friend / guild / mail / rank / trade / payment 相同;player_inbox 2026-12-18 补齐):缺索引即拒启,-migrate 以 4 退出。
 // 判断按报告项的结构化类别(Report.MissingIndexes),不匹配告警文案。
 // 补救命令不指向 -migrate:它同样不补建索引,指过去只会让人白跑一趟。
@@ -646,36 +647,4 @@ func nodeInfoValueBuilder(zoneId uint32, host string, port uint32, launchTime ui
 		}
 		return protojson.Marshal(info)
 	}
-}
-
-// dialAddress 是注册前"探端口"用的拨号地址:监听 0.0.0.0 / :: 时本机只能拨 loopback。
-func dialAddress(listenHost string, port uint32) string {
-	host := listenHost
-	if isUnspecifiedHost(host) {
-		host = "127.0.0.1"
-	}
-	return net.JoinHostPort(host, strconv.FormatUint(uint64(port), 10))
-}
-
-// isUnspecifiedHost:""、0.0.0.0、:: 这类"监听所有网卡"的 host,不能原样写进 NodeInfo。
-func isUnspecifiedHost(host string) bool {
-	if host == "" {
-		return true
-	}
-	ip := net.ParseIP(host)
-	return ip != nil && ip.IsUnspecified()
-}
-
-// advertisedHost 决定写进 NodeInfo 的 IP:POD_IP 优先 → ListenOn 的具体 host → 本机第一个非 loopback IP → 127.0.0.1。
-func advertisedHost(listenHost string) string {
-	if podIP := os.Getenv("POD_IP"); podIP != "" {
-		return podIP
-	}
-	if !isUnspecifiedHost(listenHost) {
-		return listenHost
-	}
-	if ip := netx.InternalIp(); ip != "" {
-		return ip
-	}
-	return "127.0.0.1"
 }

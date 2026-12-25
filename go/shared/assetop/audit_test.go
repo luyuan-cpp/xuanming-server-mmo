@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
+	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 
 	assetpb "proto/common/asset"
@@ -311,6 +313,64 @@ func TestRunMaintenanceAuditsFirstAndResetsOnExit(t *testing.T) {
 	}
 	if got := testutil.CollectAndCount(m.pendingClassOldestAge); got != 0 {
 		t.Fatalf("退出时应清空 assetop_pending_class_oldest_age_seconds,实际还剩 %d 条", got)
+	}
+}
+
+// 没做成的一轮不动刷新时刻,过 auditRetryInterval 就再试,不等到明天;做成了才记时刻、等满 AuditInterval。
+// 间隔本来就配得比重试还短时按配的来。
+func TestAuditRoundRetriesSoonAfterFailure(t *testing.T) {
+	store := &auditStore{fakeStore: newFakeStore(), err: errors.New("连接断了")}
+	loop, m := newAuditLoop(t, store)
+	m.auditReading = "audit_round_test.asset_op_audit" // 包里其他用例也会对账成功,换个名字不受它们影响。
+
+	if got := loop.auditRound(context.Background()); got != auditRetryInterval {
+		t.Fatalf("失败后应过 %v 再试,实际 %v", auditRetryInterval, got)
+	}
+	if at := m.auditReading.LastSuccessUnix(); at != 0 {
+		t.Fatalf("失败的一轮不该记刷新时刻,实际 %v", at)
+	}
+
+	store.err = nil
+	if got := loop.auditRound(context.Background()); got != loop.cfg.AuditInterval {
+		t.Fatalf("成功后应等满 %v,实际 %v", loop.cfg.AuditInterval, got)
+	}
+	if m.auditReading.LastSuccessUnix() == 0 {
+		t.Fatal("成功的一轮应记下刷新时刻")
+	}
+
+	store.err = errors.New("连接断了")
+	loop.cfg.AuditInterval = time.Minute
+	if got := loop.auditRound(context.Background()); got != time.Minute {
+		t.Fatalf("间隔短于重试间隔时按间隔来,应为 1 分钟,实际 %v", got)
+	}
+}
+
+// 只有真会跑日对账的循环才登记读数:关着的、Store 数不了分类的登记了,GaugeReadingStale 会一直响。
+func TestNewLoopExpectsTheAuditOnlyWhenItRuns(t *testing.T) {
+	registered := func() int {
+		n, err := testutil.GatherAndCount(prometheus.DefaultGatherer, "gauge_refresh_max_age_seconds")
+		if err != nil {
+			t.Fatalf("GatherAndCount: %v", err)
+		}
+		return n
+	}
+	build := func(service string, store Store, interval time.Duration) {
+		cfg := DefaultLoopConfig()
+		cfg.AuditInterval = interval
+		if _, err := NewLoop(cfg, store, appliedApplier(), NewMetrics(prometheus.NewRegistry(), service), fixedNow); err != nil {
+			t.Fatalf("NewLoop 失败: %v", err)
+		}
+	}
+
+	before := registered()
+	build("audit_switched_off", &auditStore{fakeStore: newFakeStore()}, 0)
+	build("audit_uncountable", newFakeStore(), 24*time.Hour)
+	if got := registered(); got != before {
+		t.Fatalf("不跑日对账的循环不该登记读数:之前 %d 条,之后 %d 条", before, got)
+	}
+	build("audit_running", &auditStore{fakeStore: newFakeStore()}, 24*time.Hour)
+	if got := registered(); got != before+1 {
+		t.Fatalf("会跑日对账的循环应登记一条:之前 %d 条,之后 %d 条", before, got)
 	}
 }
 

@@ -550,6 +550,8 @@ func (l *GuildLogic) DisbandGuild(ctx context.Context, req *pb.DisbandGuildReque
 	// target 取 0:解散没有"被作用的那个人"。只提交过申请的玩家不通知(他们的申请行已被删,
 	// 下次打开申请列表自然就没了)。
 	l.notify(ctx, pb.GuildChangeKind_GUILD_CHANGE_KIND_DISBANDED, guildID, who.playerID, 0, recipients)
+	// 正在打的约战随解散判给了对手:告诉对手帮。
+	l.broadcastFeudAlert(ctx, pb.GuildWarAlertKind_GUILD_WAR_ALERT_KIND_FEUD_ENDED, res.ForfeitedFeud)
 	// 摘要给解散前的全体成员(MemberIDs 含操作者本人)。申请人的 GUILD_APPLICATION 同样变了(申请行被删),
 	// 但 DisbandResult 不回这组人(改 data 层不在本批范围):他们的申请列表由打开界面时的拉取覆盖,
 	// 列表里的残留行本来也按"帮会已不存在"过滤掉(myApplicationViews)。

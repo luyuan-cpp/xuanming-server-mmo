@@ -83,29 +83,26 @@ func TestNextSeqRejectsUnusableClock(t *testing.T) {
 // TestRaiseNextSeqOnCursorAhead:消费方水位 ≥ next_seq(收件箱库被恢复过)时抬到水位 + 1,只升不降。
 func TestRaiseNextSeqOnCursorAhead(t *testing.T) {
 	cases := []struct {
-		name          string
-		nextSeq, dt   uint64
-		want          uint64
-		raised, ahead bool
+		name        string
+		nextSeq, dt uint64
+		want        uint64
+		raised      bool
 	}{
-		{"水位落后:不动", 100, 50, 100, false, false},
-		{"水位刚好处理到 next_seq-1:不动", 100, 99, 100, false, false},
-		{"水位等于 next_seq:抬到水位+1", 100, 100, 101, true, true},
-		{"水位远超:抬到水位+1", 100, 5000, 5001, true, true},
-		{"新流且消费方没有水位", 1, 0, 1, false, false},
+		{"水位落后:不动", 100, 50, 100, false},
+		{"水位刚好处理到 next_seq-1:不动", 100, 99, 100, false},
+		{"水位等于 next_seq:抬到水位+1", 100, 100, 101, true},
+		{"水位远超:抬到水位+1", 100, 5000, 5001, true},
+		{"新流且消费方没有水位", 1, 0, 1, false},
 	}
 	for _, tc := range cases {
 		got, raised := RaiseNextSeq(tc.nextSeq, tc.dt)
 		if got != tc.want || raised != tc.raised {
 			t.Errorf("%s: RaiseNextSeq(%d, %d) = (%d, %v), want (%d, %v)", tc.name, tc.nextSeq, tc.dt, got, raised, tc.want, tc.raised)
 		}
-		if IsCursorAhead(tc.nextSeq, tc.dt) != tc.ahead {
-			t.Errorf("%s: IsCursorAhead(%d, %d) = %v, want %v", tc.name, tc.nextSeq, tc.dt, !tc.ahead, tc.ahead)
-		}
 	}
 }
 
-// TestCursorAheadThenAllocateStaysAboveWatermark:抬号之后即使时钟偏慢,新 seq 也在消费方水位之上(设计 §7.8 第 2 步)。
+// TestCursorAheadThenAllocateStaysAboveWatermark:抬号之后即使时钟偏慢,新 seq 也在消费方水位之上(设计 §7.8 第 3 步)。
 func TestCursorAheadThenAllocateStaysAboveWatermark(t *testing.T) {
 	watermark := (testNowMs + 86_400_000) << 12 // 消费方水位来自「未来」:恢复后的墙钟比备份时还慢一天
 	next, _ := RaiseNextSeq(1, watermark)

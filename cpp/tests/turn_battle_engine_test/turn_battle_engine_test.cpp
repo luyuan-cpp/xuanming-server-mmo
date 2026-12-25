@@ -1010,6 +1010,170 @@ TEST(TurnBattleEngineTest, OfflineHostedSnapshotStartsAutoAndCountsAsParticipati
 }
 
 // ---------------------------------------------------------------------------
+// 自动指令与出手次数(docs/planning/battle-round-flow-and-auto-command-v1.md)
+// ---------------------------------------------------------------------------
+
+namespace {
+
+using AutoCommands = google::protobuf::RepeatedPtrField<BattleAutoCommand>;
+
+AutoCommands SavedCommands(const TurnBattleEngine& engine, uint64_t playerId) {
+    AutoCommands commands;
+    engine.FillAutoCommands(playerId, commands);
+    return commands;
+}
+
+// sourceId 这一回合的出手(普攻 / 技能 / 防御),没出手返回默认值
+BattleEventItem ActOf(const TurnResultS2C& result, uint64_t sourceId) {
+    for (const auto& event : result.events()) {
+        const auto type = event.event_type();
+        if (event.source_id() == sourceId &&
+            (type == BATTLE_EVENT_ATTACK || type == BATTLE_EVENT_SKILL || type == BATTLE_EVENT_DEFEND)) {
+            return event;
+        }
+    }
+    return {};
+}
+
+// A 对 B、C 的 PVP,血厚打不死
+CreateBattleRequest OneAgainstTwo() {
+    auto request = MakeRequest(9040, 3 /* PVP */, 1);
+    AddPlayer(request, kPlayerA, 0, 100000, 100000, 0, 100, 0, 120);
+    AddPlayer(request, kPlayerB, 1, 100000, 100000, 0, 100, 0, 60);
+    AddPlayer(request, kPlayerC, 1, 100000, 100000, 0, 100, 0, 60);
+    return request;
+}
+
+}  // namespace
+
+// 点自动 = 存下最近一次手动指令,之后每回合照它出手;技能冷却的回合改为普攻同一个目标,冷却好了再放
+TEST(TurnBattleEngineTest, AutoCommandRepeatsLastManualSkillAndAttacksSameTargetDuringCooldown) {
+    TurnBattleEngine engine(MakeProvider());
+    ASSERT_TRUE(engine.Initialize(OneAgainstTwo()));
+    engine.SubmitAction(kPlayerA, MakeAction(BATTLE_ACTION_SKILL, kPlayerC, kSkillDamage));
+    engine.ResolveCurrentRound();
+
+    ASSERT_EQ(engine.SetActorAuto(kPlayerA, true), kSuccess);
+    engine.SaveAutoCommands(kPlayerA, {});
+    const auto saved = SavedCommands(engine, kPlayerA);
+    ASSERT_EQ(saved.size(), 1);
+    EXPECT_EQ(saved.Get(0).actor_type(), BATTLE_ACTOR_TYPE_PLAYER);
+    EXPECT_EQ(saved.Get(0).action().skill_table_id(), kSkillDamage);
+    EXPECT_EQ(saved.Get(0).action().target_id(), kPlayerC);
+    EXPECT_TRUE(SavedCommands(engine, kPlayerB).empty()) << "别人的自动指令看不到";
+
+    for (const bool onCooldown : {true, false, true, false}) {
+        const auto act = ActOf(engine.ResolveCurrentRound(), kPlayerA);
+        EXPECT_EQ(act.event_type(), onCooldown ? BATTLE_EVENT_ATTACK : BATTLE_EVENT_SKILL);
+        EXPECT_EQ(act.target_id(), kPlayerC);
+    }
+}
+
+// 喝药不存(存了就是每回合喝一瓶);开着自动时手动改一回合只管那一回合;取消自动就删,再点存最近一次
+TEST(TurnBattleEngineTest, AutoCommandSavesOnlyRepeatableActionsAndIsDroppedOnCancel) {
+    TurnBattleEngine engine(MakeProvider());
+    auto request = OneAgainstTwo();
+    auto* potion = request.mutable_players(0)->add_items();
+    potion->set_item_table_id(kItemPotion);
+    potion->set_count(5);
+    ASSERT_TRUE(engine.Initialize(request));
+    engine.SubmitAction(kPlayerA, MakeAction(BATTLE_ACTION_ATTACK, kPlayerB));
+    engine.ResolveCurrentRound();
+    ASSERT_EQ(engine.ValidateAction(kPlayerA, MakeAction(BATTLE_ACTION_ITEM, kPlayerA, 0, kItemPotion)), kSuccess);
+    engine.SubmitAction(kPlayerA, MakeAction(BATTLE_ACTION_ITEM, kPlayerA, 0, kItemPotion));
+
+    ASSERT_EQ(engine.SetActorAuto(kPlayerA, true), kSuccess);
+    engine.SaveAutoCommands(kPlayerA, {});
+    ASSERT_EQ(SavedCommands(engine, kPlayerA).size(), 1);
+    EXPECT_EQ(SavedCommands(engine, kPlayerA).Get(0).action().action_type(), BATTLE_ACTION_ATTACK);
+    EXPECT_NE(FindFirstEvent(engine.ResolveCurrentRound(), BATTLE_EVENT_ITEM), nullptr) << "这回合手动选的药照喝";
+
+    engine.SubmitAction(kPlayerA, MakeAction(BATTLE_ACTION_DEFEND));
+    engine.SaveAutoCommands(kPlayerA, {});  // 重连后客户端会再发一次开启
+    EXPECT_EQ(ActOf(engine.ResolveCurrentRound(), kPlayerA).event_type(), BATTLE_EVENT_DEFEND);
+    const auto next = ActOf(engine.ResolveCurrentRound(), kPlayerA);
+    EXPECT_EQ(next.event_type(), BATTLE_EVENT_ATTACK) << "手动只改那一回合,存下的指令不变";
+    EXPECT_EQ(next.target_id(), kPlayerB);
+
+    ASSERT_EQ(engine.SetActorAuto(kPlayerA, false), kSuccess);
+    EXPECT_TRUE(SavedCommands(engine, kPlayerA).empty());
+    ASSERT_EQ(engine.SetActorAuto(kPlayerA, true), kSuccess);
+    engine.SaveAutoCommands(kPlayerA, {});
+    EXPECT_EQ(SavedCommands(engine, kPlayerA).Get(0).action().action_type(), BATTLE_ACTION_DEFEND);
+}
+
+// 存下的目标倒了就换人打,存的指令本身不变
+TEST(TurnBattleEngineTest, AutoCommandPicksAnotherEnemyWhenSavedTargetFell) {
+    TurnBattleEngine engine(MakeProvider());
+    auto request = OneAgainstTwo();
+    request.mutable_players(1)->mutable_base_attributes()->set_health(1);
+    ASSERT_TRUE(engine.Initialize(request));
+    engine.SubmitAction(kPlayerA, MakeAction(BATTLE_ACTION_SKILL, kPlayerB, kSkillNuke));
+    const auto first = engine.ResolveCurrentRound();
+    ASSERT_TRUE(FindStateActor(first.state(), kPlayerB)->is_dead());
+
+    ASSERT_EQ(engine.SetActorAuto(kPlayerA, true), kSuccess);
+    engine.SaveAutoCommands(kPlayerA, {});
+    const auto act = ActOf(engine.ResolveCurrentRound(), kPlayerA);
+    EXPECT_EQ(act.skill_table_id(), kSkillNuke);
+    EXPECT_EQ(act.target_id(), kPlayerC);
+    EXPECT_EQ(SavedCommands(engine, kPlayerA).Get(0).action().target_id(), kPlayerB);
+}
+
+// 上一场留下的指令:本场没手动下过才用,目标不带过来;已经不会的技能不存,照旧由系统选
+TEST(TurnBattleEngineTest, CarriedAutoCommandIsValidatedAndYieldsToThisBattlesManualCommand) {
+    const auto savedWith = [](uint32_t carriedSkill, bool manualFirst) {
+        TurnBattleEngine engine(MakeProvider());
+        EXPECT_TRUE(engine.Initialize(OneAgainstTwo()));
+        if (manualFirst) {
+            engine.SubmitAction(kPlayerA, MakeAction(BATTLE_ACTION_DEFEND));
+        }
+        AutoCommands carried;
+        auto* command = carried.Add();
+        command->set_actor_type(BATTLE_ACTOR_TYPE_PLAYER);
+        *command->mutable_action() = MakeAction(BATTLE_ACTION_SKILL, 777, carriedSkill);
+        EXPECT_EQ(engine.SetActorAuto(kPlayerA, true), kSuccess);
+        engine.SaveAutoCommands(kPlayerA, carried);
+        return SavedCommands(engine, kPlayerA);
+    };
+    const auto carried = savedWith(kSkillPoison, false);
+    ASSERT_EQ(carried.size(), 1);
+    EXPECT_EQ(carried.Get(0).action().skill_table_id(), kSkillPoison);
+    EXPECT_EQ(carried.Get(0).action().target_id(), 0u);
+    EXPECT_TRUE(savedWith(999999, false).empty());
+    ASSERT_EQ(savedWith(kSkillPoison, true).size(), 1);
+    EXPECT_EQ(savedWith(kSkillPoison, true).Get(0).action().action_type(), BATTLE_ACTION_DEFEND);
+}
+
+// 「本回合战斗」按真正出手的次数算:还没轮到就倒下的不算;中毒掉血在 round_end_event_begin 之后,归「回合结束」
+TEST(TurnBattleEngineTest, ActedCountSkipsFallenActorsAndRoundEndEventsComeAfterTheFight) {
+    TurnBattleEngine engine(MakeProvider());
+    auto request = OneAgainstTwo();
+    request.mutable_players(1)->mutable_base_attributes()->set_health(1);
+    ASSERT_TRUE(engine.Initialize(request));
+    engine.SubmitAction(kPlayerA, MakeAction(BATTLE_ACTION_SKILL, kPlayerB, kSkillNuke));
+    engine.SubmitAction(kPlayerB, MakeAction(BATTLE_ACTION_DEFEND));
+    engine.SubmitAction(kPlayerC, MakeAction(BATTLE_ACTION_DEFEND));
+    const auto first = engine.ResolveCurrentRound();
+    EXPECT_EQ(engine.LastActionOrder().size(), 3u);
+    EXPECT_EQ(engine.LastActedCount(), 2u);
+    EXPECT_EQ(first.round_end_event_begin(), static_cast<uint32_t>(first.events_size()));
+
+    engine.SubmitAction(kPlayerA, MakeAction(BATTLE_ACTION_SKILL, kPlayerC, kSkillPoison));
+    engine.SubmitAction(kPlayerC, MakeAction(BATTLE_ACTION_DEFEND));
+    const auto second = engine.ResolveCurrentRound();
+    EXPECT_EQ(engine.LastActedCount(), 2u);
+    int ticks = 0;
+    for (int index = 0; index < second.events_size(); ++index) {
+        if (second.events(index).event_type() == BATTLE_EVENT_BUFF_TICK) {
+            ++ticks;
+            EXPECT_GE(static_cast<uint32_t>(index), second.round_end_event_begin());
+        }
+    }
+    EXPECT_EQ(ticks, 1);
+}
+
+// ---------------------------------------------------------------------------
 // 二期:队伍人数上限(设计文档 §11 D14)
 // ---------------------------------------------------------------------------
 
@@ -1135,53 +1299,6 @@ TEST(TurnBattleEngineTest, PveActivityBattleKeepsMonsterGroupUnscaled) {
     ASSERT_EQ(monsters.size(), 2u);
     EXPECT_EQ(monsters[0].monsterTableId, kScaledMonsterX);
     EXPECT_EQ(monsters[1].monsterTableId, kScaledMonsterY);
-}
-
-// 全自动回合间隔:8 个出手单位以内仍是下限 2000ms,再多按每单位 250ms 放宽;
-// 放宽后的预算要让客户端在 6 倍速以内演完(每单位约 0.9s,收尾余量 0.3s,见客户端 PlaybackBudget)
-TEST(TurnBattleEngineTest, AutoRoundIntervalScalesWithActedActorCount) {
-    using turnbattle::AutoRoundIntervalMsFor;
-    EXPECT_EQ(AutoRoundIntervalMsFor(0), turnbattle::kAutoRoundIntervalMs);  // 开局首次装填
-    EXPECT_EQ(AutoRoundIntervalMsFor(8), turnbattle::kAutoRoundIntervalMs);
-    EXPECT_EQ(AutoRoundIntervalMsFor(9), uint64_t{2250});
-    EXPECT_EQ(AutoRoundIntervalMsFor(15), uint64_t{3750});  // 5 人 + 10 怪
-    EXPECT_EQ(AutoRoundIntervalMsFor(20), uint64_t{5000});  // 5 人 + 5 宠 + 10 怪
-    for (size_t actors = 1; actors <= 20; ++actors) {
-        const double budgetSeconds = static_cast<double>(AutoRoundIntervalMsFor(actors)) / 1000.0 - 0.3;
-        EXPECT_LE(0.9 * static_cast<double>(actors) / budgetSeconds, 6.0) << "actors=" << actors;
-    }
-}
-
-// 攻击演出时长估算(问道式两段独立计时):与客户端 TurnPlan 1.0x 拍表同构,同 group 群攻/耗蓝并入一拍,死亡挂起并允许与下一拍重叠。
-TEST(TurnBattleEngineTest, EstimateTurnPlaybackMsMatchesTurnPlanBeats) {
-    TurnResultS2C empty;
-    EXPECT_EQ(TurnBattleEngine::EstimateTurnPlaybackMs(empty), 0u);
-
-    TurnResultS2C turn;
-    auto* atk = turn.add_events();
-    atk->set_event_type(BATTLE_EVENT_ATTACK);
-    atk->set_source_id(kPlayerA);
-    atk->set_target_id(kPlayerB);
-    atk->set_group_id(1);
-    auto* dmg = turn.add_events();
-    dmg->set_event_type(BATTLE_EVENT_DAMAGE);
-    dmg->set_source_id(kPlayerA);
-    dmg->set_target_id(kPlayerB);
-    dmg->set_group_id(1);
-    auto* die = turn.add_events();
-    die->set_event_type(BATTLE_EVENT_DEATH);
-    die->set_target_id(kPlayerB);
-    die->set_group_id(1);
-    auto* skill = turn.add_events();
-    skill->set_event_type(BATTLE_EVENT_SKILL);
-    skill->set_source_id(kPlayerA);
-    skill->set_group_id(2);
-    auto* mana = turn.add_events();
-    mana->set_event_type(BATTLE_EVENT_MANA);
-    mana->set_source_id(kPlayerA);
-    mana->set_group_id(2);
-    // 普攻 900 + 死亡(1200 - 重叠 600 = 600) + 技能(含并入耗蓝) 1450 + 收尾 150 = 3100ms
-    EXPECT_EQ(TurnBattleEngine::EstimateTurnPlaybackMs(turn), uint64_t{3100});
 }
 
 // 每人只数为 0 = 怪物组原样生成,人数不影响只数(数据供给接口的契约另一半)

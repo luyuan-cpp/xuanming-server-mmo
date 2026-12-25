@@ -14,17 +14,18 @@ import (
 	"github.com/redis/go-redis/v9"
 	kafkago "github.com/segmentio/kafka-go"
 	"github.com/zeromicro/go-zero/core/logx"
-	"github.com/zeromicro/go-zero/zrpc"
 
 	"guild/internal/config"
 	"guild/internal/data"
 	guildkafka "guild/internal/kafka"
 	dspb "proto/data_service"
+	friendpb "proto/friend"
 	matchpb "proto/match"
 	"shared/authoritysql"
 	"shared/clusterredis"
 	"shared/dbplacement"
 	"shared/drainproof"
+	"shared/grpcclient"
 	"shared/idsegment"
 	"shared/kafkacmd"
 	"shared/kafkautil"
@@ -87,6 +88,9 @@ type ServiceContext struct {
 	// 没配 MatchRpc 目标时是 **nil 接口** = 历练未开放;guild.go 把它原样赋给 logic.ActivityDeps.Match
 	// (接口赋接口,nil 仍是 nil),并在 !Config.TrialResultActive() 时改传 nil —— 没有结算就不许开战。
 	MatchInternal matchpb.MatchInternalClient
+	// FriendClient 是好友服务的客户端(发追杀令之前查好友关系)。没配 FriendRpc 时是 nil 接口,guild.go 原样交给 logic.WarDeps.Friends,
+	// 那时追杀令发不出去。
+	FriendClient friendpb.ClientPlayerFriendClient
 	// PlayerSyncBumper 给玩家的落地恢复摘要 player:{id}:sync_digest 按域 +1
 	// (docs/design/landing-recovery-sync-digest.md §3;guild 负责 GUILD / GUILD_APPLICATION / GUILD_ECONOMY /
 	// GUILD_ACTIVITY 四个域)。guild.go 经 logic.WithSyncBumper(logic.NewGuildSyncBumper(...)) 交给 logic,
@@ -222,6 +226,7 @@ func NewServiceContextWithAdmission(c config.Config, writer authoritysql.WriterC
 	// 必须在 initGuildIDSegment 之后:"开了号段却没配 data_service"由它先拒启,这里只剩启用 / 未启用两种形态。
 	sc.initAssetOpIDSegment()
 	sc.initMatchInternalClient()
+	sc.initFriendClient()
 	return sc
 }
 
@@ -284,9 +289,20 @@ func (s *ServiceContext) initMatchInternalClient() {
 		logx.Info("[ServiceContext] MatchRpc.NonBlock disabled; forced nonblocking dial (match is an optional dependency and must not block guild startup)")
 		rpcConf.NonBlock = true
 	}
-	conn := zrpc.MustNewClient(rpcConf)
+	conn := grpcclient.MustNewClient(rpcConf)
 	s.MatchInternal = matchpb.NewMatchInternalClient(conn.Conn())
 	logx.Infof("[ServiceContext] MatchInternal client created (nonblocking dial): timeout=%dms", rpcConf.Timeout)
+}
+
+// initFriendClient 按 FriendRpc 建好友服务客户端;没配目标时保持 nil 接口。强制 NonBlock 的理由同 initMatchInternalClient。
+func (s *ServiceContext) initFriendClient() {
+	rpcConf := s.Config.FriendRpc
+	if !hasRpcTarget(rpcConf) {
+		logx.Error("[ServiceContext] FriendRpc not configured: guild war bounties cannot be posted because friendship cannot be checked")
+		return
+	}
+	rpcConf.NonBlock = true
+	s.FriendClient = friendpb.NewClientPlayerFriendClient(grpcclient.MustNewClient(rpcConf).Conn())
 }
 
 // newPlayerSyncRedis 建落地恢复摘要 bump 专用的玩家域客户端。地址、口令与 PlayerRedis 完全相同(conf 就是生效的玩家域配置),

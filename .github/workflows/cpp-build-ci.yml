@@ -41,6 +41,7 @@ on:
       - "tools/scripts/build_linux.sh"
       - "tools/scripts/third_party/**"
       - "tools/scripts/tests/test_cpp*"
+      - "tools/scripts/tests/test_battle_no_direct_table_singleton.py"
       - "tools/archived/vcxproj2cmake.py"
       - "tools/archived/setup_dependencies.sh"
       - "deploy/k8s/Dockerfile.cpp"
@@ -57,6 +58,7 @@ on:
       - "tools/scripts/build_linux.sh"
       - "tools/scripts/third_party/**"
       - "tools/scripts/tests/test_cpp*"
+      - "tools/scripts/tests/test_battle_no_direct_table_singleton.py"
       - "tools/archived/vcxproj2cmake.py"
       - "tools/archived/setup_dependencies.sh"
       - "deploy/k8s/Dockerfile.cpp"
@@ -90,8 +92,10 @@ jobs:
           bash -n tools/archived/setup_dependencies.sh
           bash -n tools/scripts/third_party/build_linux_sdk.sh
 
-      - name: C++ 静态契约(独立 SDK 依赖边界、线程清单)
-        run: python3 -m unittest discover -s tools/scripts/tests -p 'test_cpp*' -v
+      - name: C++ 静态契约(独立 SDK 依赖边界、线程清单、战斗房间只读自己绑定的配置表)
+        run: |
+          python3 -m unittest discover -s tools/scripts/tests -p 'test_cpp*' -v
+          python3 -m unittest discover -s tools/scripts/tests -p 'test_battle_no_direct_table_singleton.py' -v
 
       - name: 工程清单与文件系统对账
         shell: bash

@@ -601,12 +601,12 @@ type PlayerInboxFenceVerdict int32
 const (
 	PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_UNSPECIFIED    PlayerInboxFenceVerdict = 0
 	PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_NO_STREAM      PlayerInboxFenceVerdict = 1 // 流行不存在,绝大多数玩家走这里
-	PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_FIRST          PlayerInboxFenceVerdict = 2 // fence == 0 且 req ≤ R:fence = req
+	PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_FIRST          PlayerInboxFenceVerdict = 2 // fence == 0:fence = req
 	PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_MATCH          PlayerInboxFenceVerdict = 3 // req == fence
-	PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_ADVANCE        PlayerInboxFenceVerdict = 4 // fence < req ≤ R:fence = req
+	PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_ADVANCE        PlayerInboxFenceVerdict = 4 // fence < req:fence = req
 	PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_STALE          PlayerInboxFenceVerdict = 5 // req < fence:拒绝,不投递、不终结
 	PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_EPOCH_REQUIRED PlayerInboxFenceVerdict = 6 // req == 0:拒绝(fail-closed)
-	PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_EPOCH_AHEAD    PlayerInboxFenceVerdict = 7 // req > fence 且 req > R:拒绝并告警(IB-8)
+	PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_EPOCH_AHEAD    PlayerInboxFenceVerdict = 7 // 服务端不再产生:没登记过的 epoch 在核入场原件时就被拒了(IB-8);消费方收到仍按缺陷停用
 )
 
 // Enum value maps for PlayerInboxFenceVerdict.
@@ -1636,7 +1636,7 @@ type FetchPlayerInboxRequest struct {
 	OwnerEpoch             uint64                      `protobuf:"varint,3,opt,name=owner_epoch,json=ownerEpoch,proto3" json:"owner_epoch,omitempty"`                                       // 必须非 0(EPOCH_REQUIRED)
 	CorrelationId          uint64                      `protobuf:"varint,4,opt,name=correlation_id,json=correlationId,proto3" json:"correlation_id,omitempty"`                              // 本节点单调递增,回包原样回显
 	MaxItems               uint32                      `protobuf:"varint,5,opt,name=max_items,json=maxItems,proto3" json:"max_items,omitempty"`                                             // 0 → 16,上限 16
-	ConsumerDecidedThrough uint64                      `protobuf:"varint,6,opt,name=consumer_decided_through,json=consumerDecidedThrough,proto3" json:"consumer_decided_through,omitempty"` // 账本水位;用于 CursorAhead 检测(设计 §7.8)
+	ConsumerDecidedThrough uint64                      `protobuf:"varint,6,opt,name=consumer_decided_through,json=consumerDecidedThrough,proto3" json:"consumer_decided_through,omitempty"` // 账本水位;核对 CursorAhead(收件箱库回退)与 CursorBehind(存档回退)(设计 §7.8、§9.3)
 	SceneNodeId            uint32                      `protobuf:"varint,7,opt,name=scene_node_id,json=sceneNodeId,proto3" json:"scene_node_id,omitempty"`                                  // 只用于日志
 	Admission              *base.RoleAdmissionIdentity `protobuf:"bytes,8,opt,name=admission,proto3" json:"admission,omitempty"`                                                            // SQL已登记的原入场世代，必须与玩家/E完全一致
 	Auth                   *base.ServiceCallAuth       `protobuf:"bytes,9,opt,name=auth,proto3" json:"auth,omitempty"`                                                                      // scene内部签名，绑定整份请求

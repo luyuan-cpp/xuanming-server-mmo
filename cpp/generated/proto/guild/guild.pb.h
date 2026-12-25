@@ -1280,6 +1280,7 @@ enum GuildWarTargetKind : int {
   GUILD_WAR_TARGET_KIND_LEYLINE_GARRISON = 3,
   GUILD_WAR_TARGET_KIND_BOUNTY = 4,
   GUILD_WAR_TARGET_KIND_FIELD_PLAYER = 5,
+  GUILD_WAR_TARGET_KIND_FEUD_OPPONENT = 6,
   GuildWarTargetKind_INT_MIN_SENTINEL_DO_NOT_USE_ =
       ::std::numeric_limits<::int32_t>::min(),
   GuildWarTargetKind_INT_MAX_SENTINEL_DO_NOT_USE_ =
@@ -1290,11 +1291,11 @@ extern const uint32_t GuildWarTargetKind_internal_data_[];
 inline constexpr GuildWarTargetKind GuildWarTargetKind_MIN =
     static_cast<GuildWarTargetKind>(0);
 inline constexpr GuildWarTargetKind GuildWarTargetKind_MAX =
-    static_cast<GuildWarTargetKind>(5);
+    static_cast<GuildWarTargetKind>(6);
 [[nodiscard]] inline bool GuildWarTargetKind_IsValid(int value) {
-  return 0 <= value && value <= 5;
+  return 0 <= value && value <= 6;
 }
-inline constexpr int GuildWarTargetKind_ARRAYSIZE = 5 + 1;
+inline constexpr int GuildWarTargetKind_ARRAYSIZE = 6 + 1;
 [[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
 GuildWarTargetKind_descriptor();
 [[nodiscard]] inline auto ProtobufInternalGetEnumDescriptor(GuildWarTargetKind) {
@@ -1309,7 +1310,7 @@ template <typename T>
 }
 template <>
 [[nodiscard]] inline const ::std::string& GuildWarTargetKind_Name(GuildWarTargetKind value) {
-  return ::google::protobuf::internal::NameOfDenseEnum<GuildWarTargetKind_descriptor, 0, 5>(
+  return ::google::protobuf::internal::NameOfDenseEnum<GuildWarTargetKind_descriptor, 0, 6>(
       static_cast<int>(value));
 }
 [[nodiscard]] inline bool GuildWarTargetKind_Parse(
@@ -2766,7 +2767,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED StartGuildWarBattleRequest final : 
     kLeylineIdFieldNumber = 2,
     kTargetPlayerIdFieldNumber = 3,
     kBountyIdFieldNumber = 4,
-    kClientRequestIdFieldNumber = 5,
   };
   // .guildpb.GuildWarTargetKind target_kind = 1;
   void clear_target_kind() ;
@@ -2808,21 +2808,11 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED StartGuildWarBattleRequest final : 
   void _internal_set_bounty_id(::uint64_t value);
 
   public:
-  // uint64 client_request_id = 5;
-  void clear_client_request_id() ;
-  [[nodiscard]] ::uint64_t client_request_id() const;
-  void set_client_request_id(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_client_request_id() const;
-  void _internal_set_client_request_id(::uint64_t value);
-
-  public:
   // @@protoc_insertion_point(class_scope:guildpb.StartGuildWarBattleRequest)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 5,
+      ::google::protobuf::internal::TcParseTable<2, 4,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -2855,7 +2845,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED StartGuildWarBattleRequest final : 
     ::uint32_t leyline_id_;
     ::uint64_t target_player_id_;
     ::uint64_t bounty_id_;
-    ::uint64_t client_request_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -4968,7 +4957,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PostGuildWarBountyRequest final : p
     kTargetPlayerIdFieldNumber = 1,
     kTierFieldNumber = 2,
     kPublicBoardFieldNumber = 3,
-    kClientRequestIdFieldNumber = 4,
   };
   // uint64 target_player_id = 1;
   void clear_target_player_id() ;
@@ -5000,21 +4988,11 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PostGuildWarBountyRequest final : p
   void _internal_set_public_board(bool value);
 
   public:
-  // uint64 client_request_id = 4;
-  void clear_client_request_id() ;
-  [[nodiscard]] ::uint64_t client_request_id() const;
-  void set_client_request_id(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_client_request_id() const;
-  void _internal_set_client_request_id(::uint64_t value);
-
-  public:
   // @@protoc_insertion_point(class_scope:guildpb.PostGuildWarBountyRequest)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<2, 4,
+      ::google::protobuf::internal::TcParseTable<2, 3,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -5046,7 +5024,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PostGuildWarBountyRequest final : p
     ::uint64_t target_player_id_;
     int tier_;
     bool public_board_;
-    ::uint64_t client_request_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -6094,7 +6071,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED IssueGuildWarFeudRequest final : pu
   // accessors -------------------------------------------------------
   enum : int {
     kTargetGuildIdFieldNumber = 1,
-    kClientRequestIdFieldNumber = 2,
   };
   // uint64 target_guild_id = 1;
   void clear_target_guild_id() ;
@@ -6106,21 +6082,11 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED IssueGuildWarFeudRequest final : pu
   void _internal_set_target_guild_id(::uint64_t value);
 
   public:
-  // uint64 client_request_id = 2;
-  void clear_client_request_id() ;
-  [[nodiscard]] ::uint64_t client_request_id() const;
-  void set_client_request_id(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_client_request_id() const;
-  void _internal_set_client_request_id(::uint64_t value);
-
-  public:
   // @@protoc_insertion_point(class_scope:guildpb.IssueGuildWarFeudRequest)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<1, 2,
+      ::google::protobuf::internal::TcParseTable<0, 1,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -6150,7 +6116,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED IssueGuildWarFeudRequest final : pu
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::uint64_t target_guild_id_;
-    ::uint64_t client_request_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -17477,19 +17442,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ClaimGuildWarMilestoneRequest final
 
   // accessors -------------------------------------------------------
   enum : int {
-    kClientRequestIdFieldNumber = 2,
     kMilestoneIdFieldNumber = 1,
   };
-  // uint64 client_request_id = 2;
-  void clear_client_request_id() ;
-  [[nodiscard]] ::uint64_t client_request_id() const;
-  void set_client_request_id(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_client_request_id() const;
-  void _internal_set_client_request_id(::uint64_t value);
-
-  public:
   // uint32 milestone_id = 1;
   void clear_milestone_id() ;
   [[nodiscard]] ::uint32_t milestone_id() const;
@@ -17504,7 +17458,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ClaimGuildWarMilestoneRequest final
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<1, 2,
+      ::google::protobuf::internal::TcParseTable<0, 1,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -17533,7 +17487,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ClaimGuildWarMilestoneRequest final
         const ClaimGuildWarMilestoneRequest& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::uint64_t client_request_id_;
     ::uint32_t milestone_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -17542,11 +17495,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ClaimGuildWarMilestoneRequest final
 };
 // -------------------------------------------------------------------
 
-class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ClaimGuildWarDividendRequest final : public ::google::protobuf::Message
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ClaimGuildWarDividendRequest final : public ::google::protobuf::internal::ZeroFieldsBase
 /* @@protoc_insertion_point(class_definition:guildpb.ClaimGuildWarDividendRequest) */ {
  public:
   inline ClaimGuildWarDividendRequest() : ClaimGuildWarDividendRequest(nullptr) {}
-  ~ClaimGuildWarDividendRequest() PROTOBUF_FINAL;
 
 #if defined(PROTOBUF_CUSTOM_VTABLE)
   void operator delete(ClaimGuildWarDividendRequest* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
@@ -17618,50 +17570,17 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ClaimGuildWarDividendRequest final 
 
   [[nodiscard]] ClaimGuildWarDividendRequest* PROTOBUF_NONNULL
   New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
-    return ::google::protobuf::Message::DefaultConstruct<ClaimGuildWarDividendRequest>(arena);
+    return ::google::protobuf::internal::ZeroFieldsBase::DefaultConstruct<ClaimGuildWarDividendRequest>(arena);
   }
-  using ::google::protobuf::Message::CopyFrom;
-  void CopyFrom(const ClaimGuildWarDividendRequest& from);
-  using ::google::protobuf::Message::MergeFrom;
-  void MergeFrom(const ClaimGuildWarDividendRequest& from) { ClaimGuildWarDividendRequest::MergeImpl(*this, from); }
-
-  private:
-  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
-                        const ::google::protobuf::MessageLite& from_msg);
+  using ::google::protobuf::internal::ZeroFieldsBase::CopyFrom;
+  inline void CopyFrom(const ClaimGuildWarDividendRequest& from) { ::google::protobuf::internal::ZeroFieldsBase::CopyImpl(*this, from); }
+  using ::google::protobuf::internal::ZeroFieldsBase::MergeFrom;
+  void MergeFrom(const ClaimGuildWarDividendRequest& from) { ::google::protobuf::internal::ZeroFieldsBase::MergeImpl(*this, from); }
 
   public:
   [[nodiscard]] bool IsInitialized() const {
     return true;
   }
-  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
-  #if defined(PROTOBUF_CUSTOM_VTABLE)
-  private:
-  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
-  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
-
-  public:
-  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
-  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
-    return _InternalSerialize(*this, target, stream);
-  }
-  #else   // PROTOBUF_CUSTOM_VTABLE
-  [[nodiscard]] ::size_t ByteSizeLong() const final;
-  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
-  #endif  // PROTOBUF_CUSTOM_VTABLE
-  [[nodiscard]] int GetCachedSize() const {
-    return _impl_._cached_size_.Get();
-  }
-
-  private:
-  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
-  static void SharedDtor(MessageLite& self);
-  void InternalSwap(ClaimGuildWarDividendRequest* PROTOBUF_NONNULL other);
  private:
   template <typename T>
   friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
@@ -17689,24 +17608,11 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ClaimGuildWarDividendRequest final 
   // nested types ----------------------------------------------------
 
   // accessors -------------------------------------------------------
-  enum : int {
-    kClientRequestIdFieldNumber = 1,
-  };
-  // uint64 client_request_id = 1;
-  void clear_client_request_id() ;
-  [[nodiscard]] ::uint64_t client_request_id() const;
-  void set_client_request_id(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_client_request_id() const;
-  void _internal_set_client_request_id(::uint64_t value);
-
-  public:
   // @@protoc_insertion_point(class_scope:guildpb.ClaimGuildWarDividendRequest)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<0, 1,
+      ::google::protobuf::internal::TcParseTable<0, 0,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -17723,22 +17629,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ClaimGuildWarDividendRequest final 
   friend class ::google::protobuf::Arena::InternalHelper;
   using InternalArenaConstructable_ = void;
   using DestructorSkippable_ = void;
-  struct Impl_ {
-    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
-                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
-    inline explicit Impl_(
-        ::google::protobuf::internal::InternalVisibility visibility,
-        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
-    inline explicit Impl_(
-        ::google::protobuf::internal::InternalVisibility visibility,
-        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-        const ClaimGuildWarDividendRequest& from_msg);
-    ::google::protobuf::internal::HasBits<1> _has_bits_;
-    ::google::protobuf::internal::CachedSize _cached_size_;
-    ::uint64_t client_request_id_;
-    PROTOBUF_TSAN_DECLARE_MEMBER
-  };
-  union { Impl_ _impl_; };
   friend struct ::TableStruct_proto_2fguild_2fguild_2eproto;
 };
 // -------------------------------------------------------------------
@@ -47236,30 +47126,6 @@ inline void StartGuildWarBattleRequest::_internal_set_bounty_id(::uint64_t value
   _impl_.bounty_id_ = value;
 }
 
-// uint64 client_request_id = 5;
-inline void StartGuildWarBattleRequest::clear_client_request_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.client_request_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-}
-inline ::uint64_t StartGuildWarBattleRequest::client_request_id() const {
-  // @@protoc_insertion_point(field_get:guildpb.StartGuildWarBattleRequest.client_request_id)
-  return _internal_client_request_id();
-}
-inline void StartGuildWarBattleRequest::set_client_request_id(::uint64_t value) {
-  _internal_set_client_request_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  // @@protoc_insertion_point(field_set:guildpb.StartGuildWarBattleRequest.client_request_id)
-}
-inline ::uint64_t StartGuildWarBattleRequest::_internal_client_request_id() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.client_request_id_;
-}
-inline void StartGuildWarBattleRequest::_internal_set_client_request_id(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.client_request_id_ = value;
-}
-
 // -------------------------------------------------------------------
 
 // StartGuildWarBattleResponse
@@ -47461,7 +47327,7 @@ inline void StartGuildWarBattleResponse::_internal_set_offender_battle_id(::uint
 inline void ClaimGuildWarMilestoneRequest::clear_milestone_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.milestone_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline ::uint32_t ClaimGuildWarMilestoneRequest::milestone_id() const {
   // @@protoc_insertion_point(field_get:guildpb.ClaimGuildWarMilestoneRequest.milestone_id)
@@ -47469,7 +47335,7 @@ inline ::uint32_t ClaimGuildWarMilestoneRequest::milestone_id() const {
 }
 inline void ClaimGuildWarMilestoneRequest::set_milestone_id(::uint32_t value) {
   _internal_set_milestone_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   // @@protoc_insertion_point(field_set:guildpb.ClaimGuildWarMilestoneRequest.milestone_id)
 }
 inline ::uint32_t ClaimGuildWarMilestoneRequest::_internal_milestone_id() const {
@@ -47479,30 +47345,6 @@ inline ::uint32_t ClaimGuildWarMilestoneRequest::_internal_milestone_id() const 
 inline void ClaimGuildWarMilestoneRequest::_internal_set_milestone_id(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.milestone_id_ = value;
-}
-
-// uint64 client_request_id = 2;
-inline void ClaimGuildWarMilestoneRequest::clear_client_request_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.client_request_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline ::uint64_t ClaimGuildWarMilestoneRequest::client_request_id() const {
-  // @@protoc_insertion_point(field_get:guildpb.ClaimGuildWarMilestoneRequest.client_request_id)
-  return _internal_client_request_id();
-}
-inline void ClaimGuildWarMilestoneRequest::set_client_request_id(::uint64_t value) {
-  _internal_set_client_request_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  // @@protoc_insertion_point(field_set:guildpb.ClaimGuildWarMilestoneRequest.client_request_id)
-}
-inline ::uint64_t ClaimGuildWarMilestoneRequest::_internal_client_request_id() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.client_request_id_;
-}
-inline void ClaimGuildWarMilestoneRequest::_internal_set_client_request_id(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.client_request_id_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -47727,30 +47569,6 @@ inline void ClaimGuildWarMilestoneResponse::_internal_set_asset_order_status(::g
 // -------------------------------------------------------------------
 
 // ClaimGuildWarDividendRequest
-
-// uint64 client_request_id = 1;
-inline void ClaimGuildWarDividendRequest::clear_client_request_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.client_request_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline ::uint64_t ClaimGuildWarDividendRequest::client_request_id() const {
-  // @@protoc_insertion_point(field_get:guildpb.ClaimGuildWarDividendRequest.client_request_id)
-  return _internal_client_request_id();
-}
-inline void ClaimGuildWarDividendRequest::set_client_request_id(::uint64_t value) {
-  _internal_set_client_request_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  // @@protoc_insertion_point(field_set:guildpb.ClaimGuildWarDividendRequest.client_request_id)
-}
-inline ::uint64_t ClaimGuildWarDividendRequest::_internal_client_request_id() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.client_request_id_;
-}
-inline void ClaimGuildWarDividendRequest::_internal_set_client_request_id(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.client_request_id_ = value;
-}
 
 // -------------------------------------------------------------------
 
@@ -48069,30 +47887,6 @@ inline bool PostGuildWarBountyRequest::_internal_public_board() const {
 inline void PostGuildWarBountyRequest::_internal_set_public_board(bool value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.public_board_ = value;
-}
-
-// uint64 client_request_id = 4;
-inline void PostGuildWarBountyRequest::clear_client_request_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.client_request_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-}
-inline ::uint64_t PostGuildWarBountyRequest::client_request_id() const {
-  // @@protoc_insertion_point(field_get:guildpb.PostGuildWarBountyRequest.client_request_id)
-  return _internal_client_request_id();
-}
-inline void PostGuildWarBountyRequest::set_client_request_id(::uint64_t value) {
-  _internal_set_client_request_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  // @@protoc_insertion_point(field_set:guildpb.PostGuildWarBountyRequest.client_request_id)
-}
-inline ::uint64_t PostGuildWarBountyRequest::_internal_client_request_id() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.client_request_id_;
-}
-inline void PostGuildWarBountyRequest::_internal_set_client_request_id(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.client_request_id_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -50042,30 +49836,6 @@ inline ::uint64_t IssueGuildWarFeudRequest::_internal_target_guild_id() const {
 inline void IssueGuildWarFeudRequest::_internal_set_target_guild_id(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.target_guild_id_ = value;
-}
-
-// uint64 client_request_id = 2;
-inline void IssueGuildWarFeudRequest::clear_client_request_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.client_request_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline ::uint64_t IssueGuildWarFeudRequest::client_request_id() const {
-  // @@protoc_insertion_point(field_get:guildpb.IssueGuildWarFeudRequest.client_request_id)
-  return _internal_client_request_id();
-}
-inline void IssueGuildWarFeudRequest::set_client_request_id(::uint64_t value) {
-  _internal_set_client_request_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  // @@protoc_insertion_point(field_set:guildpb.IssueGuildWarFeudRequest.client_request_id)
-}
-inline ::uint64_t IssueGuildWarFeudRequest::_internal_client_request_id() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.client_request_id_;
-}
-inline void IssueGuildWarFeudRequest::_internal_set_client_request_id(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.client_request_id_ = value;
 }
 
 // -------------------------------------------------------------------

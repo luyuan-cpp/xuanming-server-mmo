@@ -345,7 +345,7 @@ K 个副本每轮共发 K × 100 次领取,真正领到的仍是那 100 行,其�
 
 ### 14.3 循环活性
 
-第 25 条里按片分工的循环一共六个(重投那一个由四个服务共用);match 经包装函数起的十几个后台循环与投榜循环是同一类问题,第六批用一族 gauge 补上(§14.10)。每个循环一个「最近一次跑完一轮的时刻」gauge:
+第 25 条里按片分工的循环一共六个(重投那一个由四个服务共用);match 经包装函数起的十几个后台循环与投榜循环是同一类问题,第六批用一族 gauge 补上(§14.10);收件箱的循环 2026-12-25 接进同一套口径。其余用 `safego.Loop` 起的循环由通用规则 `GoBackgroundLoopStalled` 报,「告警读的数停更了」由 `GaugeReadingStale` 报,见 [alert-reading-freshness.md](alert-reading-freshness.md)。每个循环一个「最近一次跑完一轮的时刻」gauge:
 
 | 循环 | 指标(gauge,Unix 秒) | 循环在哪 | 每一轮的 safego 点位 | 停摆告警 |
 |---|---|---|---|---|
@@ -356,6 +356,7 @@ K 个副本每轮共发 K × 100 次领取,真正领到的仍是那 100 行,其�
 | trade 终态清理 | `trade_assetop_cleanup_last_run_unixtime` | `svc.runSourcedCleanup`、`AssetOpRepo.RunCleanup` | `trade.asset_op_cleanup` | 同上 |
 | match 终局发件箱 | `match_outcome_outbox_last_run_unixtime` | `svc.runOutcomeOutboxLoop` | `match.outcome_outbox` | `MatchOutcomeOutboxLoopStalled` |
 | match 后台循环(撮合、成局推进、到期终局恢复、整队维护、观战维护、投榜、排位赛季后台等,2026-12-22 起 17 个点位) | `match_loop_last_run_unixtime{point}`(一族,`point` 是循环的点位名) | `ServiceContext.StartSourceLoop` / `StartRelayLoop`、`authority.RunRankPublisher` | 各循环自己的点位(§14.10) | `MatchBackgroundLoopStalled` |
+| 收件箱后台循环(提醒补发、扫描读数、赠礼退款与撤回、库容量护栏、过期载荷清空,2026-12-25 起 6 个点位) | `player_inbox_loop_last_run_unixtime{point}`(一族) | `go/player_inbox/internal/inbox/loops.go` 的 `every` | 各循环自己的点位 | `PlayerInboxLoopStalled` |
 
 **口径只有一份**,在共享包 `go/shared/looplive`(`looplive.Gauge`:`Mark`、`Round`、`Stop`、`Value`;一族循环用 `NewFamily` / `For` 取各自那一条),上表的循环都用它:
 
@@ -387,6 +388,7 @@ K 个副本每轮共发 K × 100 次领取,真正领到的仍是那 100 行,其�
 | `MailSweepStalled` | `time() - mail_sweep_last_run_unixtime > 900` | 5m | warning | `deploy/k8s/mail-alerts.yaml`(原式 `time() - max(mail_sweep_last_run_unixtime) > 900`) |
 | `MatchOutcomeOutboxLoopStalled` | `time() - match_outcome_outbox_last_run_unixtime > 300` | 5m | warning | `deploy/k8s/match-outcome-outbox-alerts.yaml` 的 `match.outcome-outbox-liveness` 组 |
 | `MatchBackgroundLoopStalled` | `time() - match_loop_last_run_unixtime > 300`(按副本、按点位逐条) | 5m | warning | `deploy/k8s/match-alerts.yaml` 的 `match.loop-liveness` 组 |
+| `PlayerInboxLoopStalled` | `time() - player_inbox_loop_last_run_unixtime > 14400`(按副本、按点位逐条;最慢的循环一小时一轮) | 5m | warning | `deploy/k8s/player-inbox-alerts.yaml` 的 `player-inbox.loop-liveness` 组 |
 | `GoBackgroundPanicRecovered` | `max by (namespace, pod, point) (safego_panic_total) > 0` | 0m | warning | `deploy/k8s/go-background-alerts.yaml`(新文件,对全部 Go 服务) |
 
 - 停摆阈值按「一轮最长要跑多久」取若干倍:

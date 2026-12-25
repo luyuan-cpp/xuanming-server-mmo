@@ -582,11 +582,18 @@ struct PreparedCraft {
     bool tradableOnly{false};
     bool willBindItem{false};
     bool bindConfirmBlocked{false};
+    bool strictBaseGold{false}; // 升一件原本可交易的绑定装备：手续费只收流通银两（见 AllowsBindGoldForBaseFee）。
     uint32_t polishTargetTier{0};
     uint32_t maxPolishAttempts{1};
     uint32_t maxPolishSandCost{0};
     uint64_t maxPolishGoldCost{0};
 };
+
+// 系统手续费能不能先扣绑定银两：只有已绑定的装备能（代打费恒只收流通银两）。原本可交易的装备升档也不能：
+// 升上去的档位解封后还在，拿绑定银两付等于把它变成可交易的。
+bool AllowsBindGoldForBaseFee(const PreparedCraft& prepared) {
+    return prepared.result.bound() && !prepared.strictBaseGold;
+}
 
 uint32_t ActiveCraftTitleId(const PlayerCraftComp& craft) {
     const uint32_t id = craft.equipped_craft_title_id();
@@ -872,7 +879,7 @@ uint32_t PrepareChoice(entt::entity player, const EquipmentCraftChoice& choice, 
                 : BagService::RemovableCount(player, inventory, equipcraft::kPolishSandConfigId);
             const uint32_t maxBySand = static_cast<uint32_t>(
                 std::min<uint64_t>(maxByPity, sandAvail / equipcraft::kPolishSandCount));
-            const bool allowBindForBase = prepared.result.bound();
+            const bool allowBindForBase = AllowsBindGoldForBaseFee(prepared);
             const uint64_t unitStrict = prepared.proxyFeeGold + (allowBindForBase ? 0u : prepared.baseGoldCost);
             const uint64_t unitPreferBind = allowBindForBase ? prepared.baseGoldCost : 0u;
             uint32_t maxByGold = 0;
@@ -908,7 +915,8 @@ uint32_t PrepareChoice(entt::entity player, const EquipmentCraftChoice& choice, 
             return kInvalidParameter;
         }
         if (UnknownFields(prepared.original) || UnknownFields(prepared.original.equip())) return kFeatureUnavailable;
-        if (!prepared.original.bound()) return kInvalidParameter; // 已是可交易装备无需剥离
+        // 只解原本可交易、后来才转绑的：已是可交易的无需剥离，一出生就绑定的解了就是把绑定产出洗成可交易的（章程 §2.4）。
+        if (!prepared.original.bound() || !prepared.original.equip().bound_from_tradable()) return kInvalidParameter;
         // 要求先取下所有宝石，防止剥离过程误销毁玩家宝石。
         for (const auto& gem : prepared.original.equip().gems()) {
             if (gem.gem_config_id() != 0) return kInvalidParameter;
@@ -922,6 +930,7 @@ uint32_t PrepareChoice(entt::entity player, const EquipmentCraftChoice& choice, 
         eq->clear_crafter_name();
         eq->set_crafter_player_id(0);
         eq->set_crafter_title_id(0);
+        eq->set_bound_from_tradable(false);
         prepared.materialId = equipcraft::kUnsealTalismanConfigId;
         prepared.materialCount = 1;
         prepared.consumed[prepared.materialId] += prepared.materialCount;
@@ -963,7 +972,7 @@ uint32_t PrepareChoice(entt::entity player, const EquipmentCraftChoice& choice, 
         prepared.result.mutable_equip()->set_enhance_level(sourceLevel);
         prepared.result.mutable_equip()->set_enhance_pity_count(sourceItem.equip().enhance_pity_count());
         // 目标副套装备强制绑定仅自用，避免通过流派副套继承复制/洗白多件可交易高强成品。
-        prepared.result.set_bound(true);
+        BindExistingItem(prepared.result);
         prepared.willBindItem = !prepared.original.bound();
         prepared.materialId = equipcraft::kInheritTalismanConfigId;
         prepared.materialCount = 1;
@@ -997,6 +1006,7 @@ uint32_t PrepareChoice(entt::entity player, const EquipmentCraftChoice& choice, 
         prepared.result.set_config_id(targetRow->id());
         prepared.baseGoldCost = equipcraft::UpgradeTierGoldCost(
             sourceRow->equip_profile(), sourceRow->equip_level(), targetRow->equip_level());
+        prepared.strictBaseGold = prepared.original.equip().bound_from_tradable();
         prepared.materialId = 0;
         prepared.materialCount = 0;
         prepared.tradableOnly = false;
@@ -1022,8 +1032,8 @@ uint32_t Availability(entt::entity player, const PreparedCraft& prepared) {
     if (verdict != BagService::RemovalVerdict::kEnough) return kFeatureUnavailable;
     if (prepared.bindConfirmBlocked) return kEquipBindConfirmRequired;
     // 防洗白与防染毒硬隔离：代工费(proxyFeeGold)及可交易装备/解封的费用严格只扣流通银两(kCurrencyGold)；
-    // 仅当目标装备已绑定(prepared.result.bound())时，系统手续费(baseGoldCost)允许优先抵扣绑定银两。
-    const bool allowBindForBaseFee = prepared.result.bound();
+    // 系统手续费(baseGoldCost)何时允许优先抵扣绑定银两见 AllowsBindGoldForBaseFee。
+    const bool allowBindForBaseFee = AllowsBindGoldForBaseFee(prepared);
     const uint64_t strictGold = prepared.proxyFeeGold + (allowBindForBaseFee ? 0u : prepared.baseGoldCost);
     const uint64_t preferBindGold = allowBindForBaseFee ? prepared.baseGoldCost : 0u;
     if ((strictGold > 0 || preferBindGold > 0) &&
@@ -1084,7 +1094,10 @@ uint32_t PlayerEquipmentV1System::Preview(entt::entity player, const PreviewEqui
     preview.set_rules_fingerprint(cached.rules.rules_fingerprint());
     preview.set_expected_forge_revision(tlsEcs.actorRegistry.get<ClientRequestLedgerComp>(player).forge_revision());
     ItemComp previewItem = prepared.result;
-    if (prepared.willBindItem) previewItem.set_bound(true);
+    if (prepared.willBindItem) {
+        if (prepared.original.item_id() != 0) BindExistingItem(previewItem);
+        else previewItem.set_bound(true); // 新打造的一出生就绑定，解不开
+    }
     if (request.choice().operation() == EquipmentCraftChoice::POLISH_AFFIX && prepared.targetAffixIndex >= 0) {
         auto* target = previewItem.mutable_equip()->mutable_fixed_affixes(prepared.targetAffixIndex);
         if (request.choice().use_guarantee_charm() || target->polish_pity_count() + 1 >= equipcraft::kPolishPityLimit) {
@@ -1257,7 +1270,7 @@ void PlayerEquipmentV1System::Commit(entt::entity player, const CommitEquipmentC
         }
     }
 
-    const bool allowBindForBaseFee = (op != EquipmentCraftChoice::UNSEAL_TO_TRADABLE) && prepared.result.bound();
+    const bool allowBindForBaseFee = AllowsBindGoldForBaseFee(prepared);
     const uint64_t strictGold = totalProxyFee + (allowBindForBaseFee ? 0u : totalBaseGold);
     const uint64_t preferBindGold = allowBindForBaseFee ? totalBaseGold : 0u;
     const TransactionType goldTxType = (op == EquipmentCraftChoice::POLISH_AFFIX ||

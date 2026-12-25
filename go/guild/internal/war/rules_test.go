@@ -416,8 +416,52 @@ func TestFeudRulesDiminishBonusWinnerSummaryAndStreakAlerts(t *testing.T) {
 	require.Equal(t, uint64(20), ResolveFeudWinner(10, 20, 5, 5, 200, 350))
 	require.Equal(t, uint64(0), ResolveFeudWinner(10, 20, 5, 5, 200, 200))
 
-	require.True(t, ShouldBroadcastStreakAlert(5, 0))
-	require.True(t, ShouldBroadcastStreakAlert(8, 0))
-	require.True(t, ShouldBroadcastStreakAlert(1, 6))
-	require.False(t, ShouldBroadcastStreakAlert(4, 4))
+	// 连胜捷报:报哪个数、带不带赏银。客户端按有没有赏银念「终结」还是「达成」。
+	for _, tc := range []struct {
+		name          string
+		grown, ended  uint32
+		bounty        uint64
+		streak        uint32
+		silverInAlert uint64
+	}{
+		{"刚涨到 5", 5, 0, 0, 5, 0},
+		{"刚涨到 8", 8, 0, 0, 8, 0},
+		{"没到档", 6, 4, 3000, 0, 0},
+		{"终结 6 连胜", 1, 6, 6000, 6, 6000},
+		{"重复打同一个人没涨连胜,照样算终结", 0, 6, 6000, 6, 6000},
+		{"终结的那段没有悬赏(只赢过一个人)", 1, 6, 0, 0, 0},
+		{"涨到 5 的同时终结 3 连胜:报自己的 5,不带那笔赏银", 5, 3, 3000, 5, 0},
+	} {
+		streak, silver := StreakAlert(tc.grown, tc.ended, tc.bounty)
+		require.Equal(t, tc.streak, streak, tc.name)
+		require.Equal(t, tc.silverInAlert, silver, tc.name)
+	}
+}
+
+func TestDividendRule(t *testing.T) {
+	r := DividendRuleOf(nil)
+	require.Equal(t, DividendRule{IntervalSec: 3600, GuildWeeklyCap: 24, PlayerWeeklyCap: 12, MinPersonalMerit: 15}, r)
+	configured := DividendRuleOf(&tablepb.GuildWarRuleTable{DividendIntervalSec: 1800, DividendPlayerWeeklyCap: 6})
+	require.Equal(t, DividendRule{IntervalSec: 1800, GuildWeeklyCap: 24, PlayerWeeklyCap: 6, MinPersonalMerit: 15}, configured, "填了的用配表,没填的用默认")
+
+	const hour = uint64(3_600_000)
+	require.Zero(t, r.FullIntervals(5*hour, 5*hour+hour-1), "差一毫秒不算一份")
+	require.Equal(t, uint64(1), r.FullIntervals(5*hour, 6*hour))
+	require.Equal(t, uint64(3), r.FullIntervals(5*hour, 8*hour+hour/2))
+	require.Zero(t, r.FullIntervals(6*hour, 5*hour), "时钟比现在还新(结算晚到)")
+
+	for _, tc := range []struct {
+		name              string
+		produced, claimed uint32
+		merit             uint64
+		want              uint32
+	}{
+		{"有几份领几份", 5, 2, 15, 3},
+		{"个人战功没到门槛", 5, 0, 14, 0},
+		{"都领过了", 5, 5, 15, 0},
+		{"个人上限封顶", 20, 4, 15, 8},
+		{"换了帮,新帮产出比他领过的还少", 2, 6, 15, 0},
+	} {
+		require.Equal(t, tc.want, r.Claimable(tc.produced, tc.claimed, tc.merit), tc.name)
+	}
 }

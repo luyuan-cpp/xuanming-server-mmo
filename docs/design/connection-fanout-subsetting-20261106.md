@@ -57,7 +57,7 @@
 - gate 的子集模块(`handler/rpc/router_subset.{h,cpp}`,纯计算在 `router_subset_policy.h`)装在这三处:
   - 准入 = 「在当前子集里」。子集按发现快照的代数缓存,快照没变不重算。
   - 观察者里对账,规则在纯函数 `PlanReconcile`:在子集里、已在快照、还没建连的立即建连(服务还没启动时不建,启动时 `ConnectAllNodes` 按准入建);已建连、仍在快照、掉出子集的立即不再被挑,并排一次延后关闭(已排过的不顺延);已排关闭但回到子集、已不在快照(节点摘除会拆它)或连接已经没了的撤销。到期由一个只在有待关连接时运行的 1 秒扫描定时器处理,截止时刻用单调时钟。
-  - 延后关闭的时长 = 路由服调用期限(`GrpcClient.CallDeadlineMs.ClientRpcRouterNodeService`)加 lane 的在途过期余量 `kInflightExpiryMargin`(1 秒)。到那时 lane 里发往它的请求都已收到回包或被过期认领;万一还有在途调用,`~Channel` 以 UNAVAILABLE 完成它,lane 按「每个请求恰好一个回执」认领,已过期的直接丢弃。它再进子集时走普通发现路径重新建连。
+  - 延后关闭的时长 = 路由服调用期限(`GrpcClient.CallDeadlineMs.ClientRpcRouterNodeService`)加 lane 的在途过期余量 `kInflightExpiryMargin`(1 秒)。到那时 lane 里发往它的请求都已收到回包或被过期认领;万一还有在途调用,`~Channel` 以 UNAVAILABLE 完成它(2026-12-24 改:通道等它有结果再关),lane 按「每个请求恰好一个回执」认领,已过期的直接丢弃。它再进子集时走普通发现路径重新建连。
 - 选点:`PickRouterChannel` 改调子集模块的 `PickRouter()`。候选 = 已建连(挂着未关闭的通道)∩ 当前子集 ∩ 轨道合法,再按 `release_track::Select` 取轨道,最后按通道状态分级:READY 优先,其次 IDLE / CONNECTING,最后其余;级内随机。分级是子集的配套:子集只有 k 台,一台进程挂了、租约到期之前它的通道处在 TRANSIENT_FAILURE,不分级就有 1/k 的请求失败,全连接时只有 1/R。
 - 依赖门不改:它等的是「发现到路由服」,子集非空当且仅当快照里有本 gate 能用的轨道的路由服。
 - 子集里的路由服都连不上(登记还在、进程不响应):照旧回 `kServiceUnavailable`,不临时扩大子集。登记失效(租约过期)后它自然掉出子集,下一名补上。
@@ -73,7 +73,7 @@
   - 名次只在**同轨道**路由服里算(`PeerRank`):gate 按自己的轨道挑路由服,同一条轨道的路由服一起承担同一批会话;把 canary 路由服算进 stable 的环,stable 流量会在 canary 路由服那段弧上缺一块。为此路由服多 watch 一个前缀 `ClientRpcRouterNodeService.rpc/`,只用来算名次,不拨号;镜像里还没有自己(注册事件未到)时把自己算进去,按 node_uuid 去重。
   - 以下情况在全部实例里挑:注册之前(还不知道自己的 node_uuid;服务注册后才开始接请求,生产上这段时间没有转发)、只有一台同轨道路由服、实例不多于 k_t、算出的 m ≥ R、`GlobalTargetSubsetSize: 0`。
   - 配置键 `GlobalTargetSubsetSize`,缺省 4;只许 0 或 ≥ 2(1 台时它一重启,本路由服对这类目标全部失败)。本地 yaml 写了这一行,K8s ConfigMap 逐字镜像(与 chat 的可选键同一写法,契约测试守着)。
-- 连接缓存记最后一次取用的单调时刻,后台每分钟(`IdleConnSweepInterval`)关掉空闲满 10 分钟(`IdleConnTimeout`)的连接。子集或 zone 分配变了之后,不再被用的连接靠它回收,不会只增不减;节点下线时的立即关闭保持不变。
+- 连接缓存记最后一次取用的单调时刻,后台每分钟(`IdleConnSweepInterval`)关掉空闲满 10 分钟(`IdleConnTimeout`)的连接。子集或 zone 分配变了之后,不再被用的连接靠它回收,不会只增不减;节点下线时的立即关闭保持不变。(2026-12-24 改:节点下线时立即不再取用,隔 `ForwardTimeoutMs` 的两倍再关。对端停机是先注销、再把手上的请求做完,当场关会丢掉这些应答,见 [infra-reconnect-overview](infra-reconnect-overview.md) §4.2 R24)
   - 取用在读锁里记时刻,回收在写锁里判空闲,两者互斥:刚取到的连接不会被当成空闲关掉。在途转发用的连接一定在 `ForwardTimeoutMs` 之内被取用过,所以启动时校验 `ForwardTimeoutMs` 必须短于 `IdleConnTimeout`。
 - 指标:`client_rpc_router_target_conns`(每轮回收后剩下的缓存连接数)、`client_rpc_router_idle_target_conns_closed_total`,不带 label。名次变化时打一行 `[subset] Global target pick range updated`。
 

@@ -18,6 +18,7 @@ import (
 	kafkapb "proto/contracts/kafka"
 	dspb "proto/data_service"
 	friendpb "proto/friend"
+	guildpb "proto/guild"
 	mailpb "proto/mail"
 	matchpb "proto/match"
 	"shared/roleidentity"
@@ -328,6 +329,24 @@ func (f *fakeFriendClient) BatchCheckSocialRelations(_ context.Context, _ *frien
 	}, nil
 }
 
+// fakeGuildClient 按 guildOf 回每个人的帮会,不在里面的回「未入帮」提示码(与帮会服一致:只有查询失败才是 gRPC 错误)。
+type fakeGuildClient struct {
+	guildpb.GuildServiceClient
+	guildOf map[uint64]uint64
+	err     error
+}
+
+func (f *fakeGuildClient) GetPlayerGuild(_ context.Context, in *guildpb.GetPlayerGuildRequest, _ ...grpc.CallOption) (*guildpb.GetPlayerGuildResponse, error) {
+	if f.err != nil {
+		return nil, f.err
+	}
+	guildID := f.guildOf[in.GetPlayerId()]
+	if guildID == 0 {
+		return &guildpb.GetPlayerGuildResponse{ErrorMessage: tipErr(1)}, nil
+	}
+	return &guildpb.GetPlayerGuildResponse{Guild: &guildpb.GuildInfo{GuildId: guildID}}, nil
+}
+
 type fakeChatClient struct {
 	chatpb.ClientPlayerChatClient
 	notices []*chatpb.PublishSystemWorldNoticeRequest
@@ -524,7 +543,6 @@ func TestJianghuDuel_3v3TwoStageTeamConfirmAndDeclineAbort(t *testing.T) {
 	}
 }
 
-// 昵称没查到时服务端不拼兜底名:战书里留空,占位由客户端显示;全服公告一份正文发给所有人、补不了占位,缺名字就不播。
 // 确认时读队伍失败:战书原样留着,回「服务繁忙」,再点一次照常确认。原来当成「队伍变了」,一次读失败就把战书作废。
 func TestJianghuDuel_TeamReadFailureKeepsTheInvite(t *testing.T) {
 	origNow, origAvail, origPush := jianghuNowMsFn, checkJianghuPlayersAvailableFn, pushJianghuToPlayerFn
@@ -560,6 +578,44 @@ func TestJianghuDuel_TeamReadFailureKeepsTheInvite(t *testing.T) {
 	}
 }
 
+// 帮会冻结在战书里,帮派恩怨只按它记:全员同帮才记,没入帮或不同帮是 0;帮会服查不通时这封不发,不能当成没有帮会。
+func TestJianghuDuel_GuildReadFailureSendsNoInvite(t *testing.T) {
+	origNow, origAvail, origPush := jianghuNowMsFn, checkJianghuPlayersAvailableFn, pushJianghuToPlayerFn
+	defer func() {
+		jianghuNowMsFn, checkJianghuPlayersAvailableFn, pushJianghuToPlayerFn = origNow, origAvail, origPush
+	}()
+	jianghuNowMsFn = func() uint64 { return 1_730_000_000_000 }
+	checkJianghuPlayersAvailableFn = func(*svc.ServiceContext, []uint64, []uint64) uint32 { return 0 }
+	pushJianghuToPlayerFn = func(context.Context, *svc.ServiceContext, uint64, uint32, proto.Message) error { return nil }
+	store := newFakeJianghuStore()
+	guilds := &fakeGuildClient{guildOf: map[uint64]uint64{1001: 7, 1002: 7, 1003: 8}, err: errors.New("guild service unreachable")}
+	svcCtx := &svc.ServiceContext{JianghuStore: store, FriendClient: &fakeFriendClient{}, GuildClient: guilds, BattleIDGen: &seqIDGen{next: 100}}
+	invite := func() *matchpb.CreateJianghuDuelInviteResponse {
+		resp, _ := NewJianghuLogic(withPlayerSession(1001), svcCtx).CreateJianghuDuelInvite(&matchpb.CreateJianghuDuelInviteRequest{
+			TargetPlayerId: 2001, WritTier: matchpb.JianghuWritTier_JIANGHU_WRIT_TIER_SILVER,
+		})
+		return resp
+	}
+	if got := invite().GetErrorMessage().GetId(); got != constants.ErrJianghuServiceBusy || len(store.invites) != 0 {
+		t.Fatalf("guild read failure: got tip %d and %d invites, want service busy and none", got, len(store.invites))
+	}
+	guilds.err = nil
+	created := invite()
+	if created.GetErrorMessage().GetId() != 0 {
+		t.Fatalf("create: %v", created.GetErrorMessage())
+	}
+	if rec := store.invites[created.GetInvite().GetDuelInviteId()]; rec.GetSideAGuildId() != 7 || rec.GetSideBGuildId() != 0 {
+		t.Fatalf("frozen guilds = %d and %d, want 7 and 0", rec.GetSideAGuildId(), rec.GetSideBGuildId())
+	}
+	logic := NewJianghuLogic(context.Background(), svcCtx)
+	for want, members := range map[uint64][]uint64{7: {1001, 1002}, 0: {1001, 1003}} {
+		if got, _, err := logic.resolvePureGuild(members); err != nil || got != want {
+			t.Fatalf("resolvePureGuild(%v) = %d, %v, want %d", members, got, err, want)
+		}
+	}
+}
+
+// 昵称没查到时服务端不拼兜底名:战书里留空,占位由客户端显示;全服公告一份正文发给所有人、补不了占位,缺名字就不播。
 func TestJianghuDuel_MissingNamesStayEmptyAndSkipWorldNotice(t *testing.T) {
 	if name := NewJianghuLogic(context.Background(), &svc.ServiceContext{}).resolveDisplayNames([]uint64{1001})[1001]; name != "" {
 		t.Fatalf("server must not invent a display name, got %q", name)

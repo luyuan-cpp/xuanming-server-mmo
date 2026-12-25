@@ -161,7 +161,7 @@ K1–K2 已另开后台任务"gate 补 x-caller 签名与断线通知可靠性"�
 | F16 | `ClientRequest` 里有客户端可控的 `service`、`method` 两个字符串，gate 用 CopyFrom 整包转给路由服 | 【码】`proto/common/base/message.proto:196-203`、`client_message_processor.cpp:159` | 转发前清掉（§12.5） |
 | F17 | 路由服透传所有 `x-` 前缀 metadata；K8s Service 是 ClusterIP 50600；`deploy/` 下 NetworkPolicy 零命中 | 【码】`forwardlogic.go:41,215-223`、`deploy/k8s/manifests/go-svc/client-rpc-router.yaml:20-26` | 安全前置（§15） |
 | F18 | 路由模式开关进程内只读一次；gate 关机时 forceClose 全部客户端 | 【码】`cpp/nodes/gate/gate_router_mode.h:50-54`、`main.cpp:250-262` | 切模式要滚动 gate、踢全部玩家，不能当回退手段 |
-| F19 | 路由服先在 etcd 注册再 Listen；`s.Start()` 返回之后才由 defer 注销 | 【码】`go/client_rpc_router/client_rpc_router_service.go:84-95,118` | 每次滚动都有一段不可用窗口（§13.8） |
+| F19 | 路由服先在 etcd 注册再 Listen；`s.Start()` 返回之后才由 defer 注销 | 【码】`go/client_rpc_router/client_rpc_router_service.go:84-95,118` | 每次滚动都有一段不可用窗口（§13.8）。已修：先监听后登记（[infra-reconnect-overview](infra-reconnect-overview.md) §4.1 R19）、先注销后停止接客（2026-12-24，§4.2 R23） |
 | F20 | 失败回执不带请求 id：`SendTipToClient` 用 23 号且不设 id；battle 拒绝（820）、无路由服（833）、gRPC 失败桥（`main.cpp:323-348`）都走这条路径 | 【码】`client_message_processor.cpp:257-264` | 阶段 0d 修 |
 | F21 | 超时预算：本地 gate→路由服 deadline 8000（`bin/etc/base_deploy_config.yaml:215`）；K8s 的 ConfigMap 整目录遮蔽镜像配置、且不带 `GrpcClient` 段，所以 K8s 实际用内置默认 10000（`cpp/generated/grpc_client/grpc_call_tag.h:22`、`k8s_deploy.ps1:709-711`）。路由服 Timeout 6000 > ForwardTimeoutMs 5000 | 【码】如左 | 在途名额的过期阈值必须读实际生效的 deadline（§12.4） |
 | F22 | 路由服 watch 哪些目标类型由服务级 ClientProtocol 推导；zone 作用域是配置项 `ZoneScopedNodeTypes`（默认只有 login） | 【码】`go/client_rpc_router/internal/svc/servicecontext.go:48-55`、`internal/config/config.go:31-44` | §13.7 |
@@ -460,7 +460,7 @@ NODE 大区也在同一批里按 extent 重新发号（D52）。这样"legacy"�
 #### 13.8 启停顺序与版本信号
 
 - 启动：先 Listen，再注册 etcd。
-- 退出：先注销 → 等待（≥ gate 发现传播时间 + ForwardTimeoutMs）→ GracefulStop（修 F19）。
+- 退出：先注销 → 等待（≥ gate 发现传播时间 + ForwardTimeoutMs）→ GracefulStop（修 F19）。（2026-12-24 已落码：注销后只等 1 秒就开始 GracefulStop。它自己会等在途转发做完，等待时间里不用再加一个 ForwardTimeoutMs）
 - 暴露 gauge `client_rpc_router_route_table_info{axis_version, table_hash}=1`（D63）。
 - outcome 新增：rejected_not_logged_in、out_of_band、body_too_large、bulkhead_rejected、killswitch、session_closed_ok、session_closed_failed。
 
@@ -488,7 +488,7 @@ NODE 大区也在同一批里按 extent 重新发号（D52）。这样"legacy"�
 
 | 阶段 | 内容 | 依赖 |
 |---|---|---|
-| 0 | 与号段无关的现存缺陷，可以立即各自上线：<br>a 注册表空槽安全：生成 `const RpcMethodMeta* LookupMeta(id)`，改 `game_channel.cpp:356-358,455-456,511-513` 与 `scene_handler.cpp:76,314,386,623`（修今天 id=3 的 UB）<br>b `BuildSessionDetails` 把 player_id 归一(2026-10-22 已改,直连 / 路由 / 断线通知三条路径都覆盖,Codex 已验证,见 D60 行)<br>c MessageLimiter 的 uint8 截断（`message_limiter.cpp:8,17`、`.h:10,15`），CheckMessageLimit 的日志与 error_reporter 改采样<br>d 失败回执带请求 id：`main.cpp:323-348`、`client_message_processor.cpp:820,831-834`，连接仍按会话查找后 `lock()`，不在 call 对象里存 `TcpConnectionPtr`（§11.7）<br>e robot 删除 `sendDisconnectBestEffort`（§14）(2026-11-05 已删定义、全部调用点与 `robot/login_test.go`,依据 client-rpc-callback.md §7 R4,未编译,待 Gemini 验证)<br>f 路由服启停顺序（§13.8）<br>g 节点摘除：先移除 NodeInfo 使其不再被选中，保留 CQ、stub、Channel，等在途归零或超过实际 deadline 加余量后再销毁实体（F29）(2026-10-16:不再需要,F29 已随 gRPC 传输第 3 批失效,见上表 F29 行)<br>h guild、friend、trade 的拒绝日志改采样 | 无 |
+| 0 | 与号段无关的现存缺陷，可以立即各自上线：<br>a 注册表空槽安全：生成 `const RpcMethodMeta* LookupMeta(id)`，改 `game_channel.cpp:356-358,455-456,511-513` 与 `scene_handler.cpp:76,314,386,623`（修今天 id=3 的 UB）<br>b `BuildSessionDetails` 把 player_id 归一(2026-10-22 已改,直连 / 路由 / 断线通知三条路径都覆盖,Codex 已验证,见 D60 行)<br>c MessageLimiter 的 uint8 截断（`message_limiter.cpp:8,17`、`.h:10,15`），CheckMessageLimit 的日志与 error_reporter 改采样<br>d 失败回执带请求 id：`main.cpp:323-348`、`client_message_processor.cpp:820,831-834`，连接仍按会话查找后 `lock()`，不在 call 对象里存 `TcpConnectionPtr`（§11.7）<br>e robot 删除 `sendDisconnectBestEffort`（§14）(2026-11-05 已删定义、全部调用点与 `robot/login_test.go`,依据 client-rpc-callback.md §7 R4,未编译,待 Gemini 验证)<br>f 路由服启停顺序（§13.8）<br>g 节点摘除：先移除 NodeInfo 使其不再被选中，保留 CQ、stub、Channel，等在途归零或超过实际 deadline 加余量后再销毁实体（F29）(2026-10-16:不再需要,F29 已随 gRPC 传输第 3 批失效,见上表 F29 行;2026-12-24 按原意补上:调用虽然不再永久丢失,但会当场失败,改成等在途调用有结果再关通道)<br>h guild、friend、trade 的拒绝日志改采样 | 无 |
 | 1 | K8s 翻到路由模式，路由服 ≥2 副本，在路由模式下跑通 battle-smoke → **删除直连路径**：`HandleGrpcNodeMessage`、直连白名单、回包反查表、battle 绑定与 match_event 处理、路由模式开关本身、`main.cpp:26` 的死 include、`SendMessageToPlayerOnGrpcNode`。修订 D-12，以及 `gate_security_test.cpp:160-168`「默认必须落在旧模式」的断言 | 0 |
 | 2 | **一次停服切换**（清单见 §16.1） | 1 |
 | 3 | 安全前置（§15） | 可与 1、2 并行，但内部顺序定死；任何非 dev 部署前必须完成 |
@@ -640,4 +640,4 @@ gate 不重编、不重启。
 | 旧稿 Q1 的波及面 | 列了不需要搬的 C++ 号，漏了 Go 推送常量、客户端脚本、限流表 | §10.4 的搬迁清单 |
 | 旧稿 §7.4 未登录用 1012 | 1012 是 fault 码 | 改用 1005 |
 | F7、F10、F11、F15、F21 | TTL、今天已有空槽 id=3、第三个 handler、login 用 body 的范围、K8s deadline | 已在 §8 更正 |
-| 旧稿 R1 节点摘除 | 在途调用会永久丢失，且 call 对象泄漏 | 改为阶段 0g 的必修项(2026-10-16:随 F29 一起失效) |
+| 旧稿 R1 节点摘除 | 在途调用会永久丢失，且 call 对象泄漏 | 改为阶段 0g 的必修项(2026-10-16:随 F29 一起失效;2026-12-24 已按原意补上,见阶段 0 的 g) |

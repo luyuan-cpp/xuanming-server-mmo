@@ -32,6 +32,7 @@ const (
 	MatchInternal_ListPendingBattleScripts_FullMethodName  = "/match.MatchInternal/ListPendingBattleScripts"
 	MatchInternal_ReviewBattleScript_FullMethodName        = "/match.MatchInternal/ReviewBattleScript"
 	MatchInternal_StartGuildWarBattle_FullMethodName       = "/match.MatchInternal/StartGuildWarBattle"
+	MatchInternal_ReadPlayerTeams_FullMethodName           = "/match.MatchInternal/ReadPlayerTeams"
 )
 
 // MatchInternalClient is the client API for MatchInternal service.
@@ -55,6 +56,8 @@ type MatchInternalClient interface {
 	ReviewBattleScript(ctx context.Context, in *ReviewBattleScriptRequest, opts ...grpc.CallOption) (*ReviewBattleScriptResponse, error)
 	// 帮会全天帮战 V2 无匹配池直打入口(docs/design/guild-play-v2.md):支持真人双侧直打与攻方打守旗 AI 快照。
 	StartGuildWarBattle(ctx context.Context, in *StartGuildWarBattleRequest, opts ...grpc.CallOption) (*StartGuildWarBattleResponse, error)
+	// 帮会定参战名单时读双方各自的队伍(docs/planning/guild-play-v2-implementation-plan.md「参战名单规则」)。只读。
+	ReadPlayerTeams(ctx context.Context, in *ReadPlayerTeamsRequest, opts ...grpc.CallOption) (*ReadPlayerTeamsResponse, error)
 }
 
 type matchInternalClient struct {
@@ -195,6 +198,16 @@ func (c *matchInternalClient) StartGuildWarBattle(ctx context.Context, in *Start
 	return out, nil
 }
 
+func (c *matchInternalClient) ReadPlayerTeams(ctx context.Context, in *ReadPlayerTeamsRequest, opts ...grpc.CallOption) (*ReadPlayerTeamsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReadPlayerTeamsResponse)
+	err := c.cc.Invoke(ctx, MatchInternal_ReadPlayerTeams_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MatchInternalServer is the server API for MatchInternal service.
 // All implementations must embed UnimplementedMatchInternalServer
 // for forward compatibility.
@@ -216,6 +229,8 @@ type MatchInternalServer interface {
 	ReviewBattleScript(context.Context, *ReviewBattleScriptRequest) (*ReviewBattleScriptResponse, error)
 	// 帮会全天帮战 V2 无匹配池直打入口(docs/design/guild-play-v2.md):支持真人双侧直打与攻方打守旗 AI 快照。
 	StartGuildWarBattle(context.Context, *StartGuildWarBattleRequest) (*StartGuildWarBattleResponse, error)
+	// 帮会定参战名单时读双方各自的队伍(docs/planning/guild-play-v2-implementation-plan.md「参战名单规则」)。只读。
+	ReadPlayerTeams(context.Context, *ReadPlayerTeamsRequest) (*ReadPlayerTeamsResponse, error)
 	mustEmbedUnimplementedMatchInternalServer()
 }
 
@@ -264,6 +279,9 @@ func (UnimplementedMatchInternalServer) ReviewBattleScript(context.Context, *Rev
 }
 func (UnimplementedMatchInternalServer) StartGuildWarBattle(context.Context, *StartGuildWarBattleRequest) (*StartGuildWarBattleResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method StartGuildWarBattle not implemented")
+}
+func (UnimplementedMatchInternalServer) ReadPlayerTeams(context.Context, *ReadPlayerTeamsRequest) (*ReadPlayerTeamsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReadPlayerTeams not implemented")
 }
 func (UnimplementedMatchInternalServer) mustEmbedUnimplementedMatchInternalServer() {}
 func (UnimplementedMatchInternalServer) testEmbeddedByValue()                       {}
@@ -520,6 +538,24 @@ func _MatchInternal_StartGuildWarBattle_Handler(srv interface{}, ctx context.Con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MatchInternal_ReadPlayerTeams_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReadPlayerTeamsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchInternalServer).ReadPlayerTeams(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchInternal_ReadPlayerTeams_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchInternalServer).ReadPlayerTeams(ctx, req.(*ReadPlayerTeamsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MatchInternal_ServiceDesc is the grpc.ServiceDesc for MatchInternal service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -578,6 +614,10 @@ var MatchInternal_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "StartGuildWarBattle",
 			Handler:    _MatchInternal_StartGuildWarBattle_Handler,
+		},
+		{
+			MethodName: "ReadPlayerTeams",
+			Handler:    _MatchInternal_ReadPlayerTeams_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

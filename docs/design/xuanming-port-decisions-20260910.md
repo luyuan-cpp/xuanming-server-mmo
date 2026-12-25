@@ -914,7 +914,7 @@ A 的 `pkg/` 里有四件**文件头自陈「抽自 mmorpg」**,它们是 B 的�
 
 friend、guild、mail、rank、trade、payment 六个服务早已把它升级成阻断。重读代码时发现另外两个没有跟上:
 
-- **player_inbox**:启动只按列核一条索引(`inbox.CheckAuthorityIndexes`,核 `(shard,player_id,state)`)。另外三条没人核:提醒补发的 `(shard,notify_due_ms)`、对账终结窗口的 `(shard,state,updated_ms)`、赠礼退款的 `(shard,next_attempt_ms)`。`-migrate` 缺索引照样以 0 退出。核到缺那一条时,报错让人先跑迁移,而迁移并不补建索引。
+- **player_inbox**:启动只按列核一条索引(`inbox.CheckAuthorityIndexes`,核 `(shard,player_id,state)`)。另外三条没人核:提醒补发的 `(shard,notify_due_ms)`、对账终结窗口的 `(shard,state,updated_ms)`、赠礼退款的 `(shard,next_attempt_ms)`。(2026-12-24 修订:第一条加宽成 `(shard,player_id,state,domain,seq)`,拉取也走它;定时对账删除,`(shard,state,updated_ms)` 现在供终态载荷置空和积压读数用。)`-migrate` 缺索引照样以 0 退出。核到缺那一条时,报错让人先跑迁移,而迁移并不补建索引。
 - **match**:启动和迁移后核一份手写清单(`CheckCandidateIndexes`),只覆盖撮合与保留期清理的扫描。`proto/match/match_authority.proto` 里有 22 张表声明的索引不在清单上,例如结算重试的 `match_battle_settlement_source(dispatch_state,next_retry_ms,battle_id,player_id)`、占用的 `match_role_occupancy(owner_kind,owner_id,player_id)`,以及赛事、残局坊、战斗剧本各表。
 
 **规则(现行)**

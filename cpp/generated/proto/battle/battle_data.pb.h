@@ -884,6 +884,7 @@ enum BattleHighlightKind : int {
   BATTLE_HIGHLIGHT_SAVIOR_SUPPORT = 3,
   BATTLE_HIGHLIGHT_IRON_GUARD = 4,
   BATTLE_HIGHLIGHT_CLUTCH_COMEBACK = 5,
+  BATTLE_HIGHLIGHT_UNDERDOG_REVERSAL = 6,
   BattleHighlightKind_INT_MIN_SENTINEL_DO_NOT_USE_ =
       ::std::numeric_limits<::int32_t>::min(),
   BattleHighlightKind_INT_MAX_SENTINEL_DO_NOT_USE_ =
@@ -894,11 +895,11 @@ extern const uint32_t BattleHighlightKind_internal_data_[];
 inline constexpr BattleHighlightKind BattleHighlightKind_MIN =
     static_cast<BattleHighlightKind>(0);
 inline constexpr BattleHighlightKind BattleHighlightKind_MAX =
-    static_cast<BattleHighlightKind>(5);
+    static_cast<BattleHighlightKind>(6);
 [[nodiscard]] inline bool BattleHighlightKind_IsValid(int value) {
-  return 0 <= value && value <= 5;
+  return 0 <= value && value <= 6;
 }
-inline constexpr int BattleHighlightKind_ARRAYSIZE = 5 + 1;
+inline constexpr int BattleHighlightKind_ARRAYSIZE = 6 + 1;
 [[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
 BattleHighlightKind_descriptor();
 [[nodiscard]] inline auto ProtobufInternalGetEnumDescriptor(BattleHighlightKind) {
@@ -913,7 +914,7 @@ template <typename T>
 }
 template <>
 [[nodiscard]] inline const ::std::string& BattleHighlightKind_Name(BattleHighlightKind value) {
-  return ::google::protobuf::internal::NameOfDenseEnum<BattleHighlightKind_descriptor, 0, 5>(
+  return ::google::protobuf::internal::NameOfDenseEnum<BattleHighlightKind_descriptor, 0, 6>(
       static_cast<int>(value));
 }
 [[nodiscard]] inline bool BattleHighlightKind_Parse(
@@ -1875,6 +1876,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialBattleContext final : public :
     kGuardMonsterTableIdFieldNumber = 4,
     kGuardStanceBuffIdFieldNumber = 5,
     kChallengeVowMaskFieldNumber = 6,
+    kRestraintTierFieldNumber = 7,
   };
   // uint32 journal_entry_id = 1;
   void clear_journal_entry_id() ;
@@ -1936,11 +1938,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialBattleContext final : public :
   void _internal_set_challenge_vow_mask(::uint32_t value);
 
   public:
+  // uint32 restraint_tier = 7;
+  void clear_restraint_tier() ;
+  [[nodiscard]] ::uint32_t restraint_tier() const;
+  void set_restraint_tier(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_restraint_tier() const;
+  void _internal_set_restraint_tier(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:TrialBattleContext)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 6,
+      ::google::protobuf::internal::TcParseTable<3, 7,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -1975,6 +1987,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialBattleContext final : public :
     ::uint32_t guard_monster_table_id_;
     ::uint32_t guard_stance_buff_id_;
     ::uint32_t challenge_vow_mask_;
+    ::uint32_t restraint_tier_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -3683,10 +3696,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarBattleContext final : publi
     kDefenderGuildIdFieldNumber = 3,
     kBountyIdFieldNumber = 6,
     kWarBattleKindFieldNumber = 5,
-    kWeekKeyFieldNumber = 7,
-    kStartedAtMsFieldNumber = 12,
     kGoldLeylineBonusFieldNumber = 10,
     kRivalryBonusFieldNumber = 11,
+    kFrenzyStartRoundFieldNumber = 13,
   };
   // repeated uint64 attacker_player_ids = 8;
   [[nodiscard]] int attacker_player_ids_size()
@@ -3788,26 +3800,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarBattleContext final : publi
   void _internal_set_war_battle_kind(::uint32_t value);
 
   public:
-  // uint32 week_key = 7;
-  void clear_week_key() ;
-  [[nodiscard]] ::uint32_t week_key() const;
-  void set_week_key(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_week_key() const;
-  void _internal_set_week_key(::uint32_t value);
-
-  public:
-  // uint64 started_at_ms = 12;
-  void clear_started_at_ms() ;
-  [[nodiscard]] ::uint64_t started_at_ms() const;
-  void set_started_at_ms(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_started_at_ms() const;
-  void _internal_set_started_at_ms(::uint64_t value);
-
-  public:
   // bool gold_leyline_bonus = 10;
   void clear_gold_leyline_bonus() ;
   [[nodiscard]] bool gold_leyline_bonus() const;
@@ -3828,11 +3820,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarBattleContext final : publi
   void _internal_set_rivalry_bonus(bool value);
 
   public:
+  // uint32 frenzy_start_round = 13;
+  void clear_frenzy_start_round() ;
+  [[nodiscard]] ::uint32_t frenzy_start_round() const;
+  void set_frenzy_start_round(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_frenzy_start_round() const;
+  void _internal_set_frenzy_start_round(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:GuildWarBattleContext)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 12,
+      ::google::protobuf::internal::TcParseTable<4, 11,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -3871,10 +3873,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarBattleContext final : publi
     ::uint64_t defender_guild_id_;
     ::uint64_t bounty_id_;
     ::uint32_t war_battle_kind_;
-    ::uint32_t week_key_;
-    ::uint64_t started_at_ms_;
     bool gold_leyline_bonus_;
     bool rivalry_bonus_;
+    ::uint32_t frenzy_start_round_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -4848,6 +4849,12 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleTrialJournalFacts final : pub
     kSelfCastSeasonSkillFieldNumber = 27,
     kSelfTriggeredSeasonResonanceFieldNumber = 28,
     kSelfSeasonResonanceMaskFieldNumber = 29,
+    kRestraintTierFieldNumber = 30,
+    kEntryPowerScoreFieldNumber = 31,
+    kBossMaxHealthFieldNumber = 32,
+    kDiedToUnparriedCleaveFieldNumber = 33,
+    kHitByUnbrokenBarrierBlastFieldNumber = 34,
+    kAllyControlledTurnsFieldNumber = 35,
   };
   // repeated uint32 used_artifact_effect_ids = 14;
   [[nodiscard]] int used_artifact_effect_ids_size()
@@ -5166,13 +5173,73 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleTrialJournalFacts final : pub
   void _internal_set_self_season_resonance_mask(::uint32_t value);
 
   public:
+  // uint32 restraint_tier = 30;
+  void clear_restraint_tier() ;
+  [[nodiscard]] ::uint32_t restraint_tier() const;
+  void set_restraint_tier(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_restraint_tier() const;
+  void _internal_set_restraint_tier(::uint32_t value);
+
+  public:
+  // uint32 entry_power_score = 31;
+  void clear_entry_power_score() ;
+  [[nodiscard]] ::uint32_t entry_power_score() const;
+  void set_entry_power_score(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_entry_power_score() const;
+  void _internal_set_entry_power_score(::uint32_t value);
+
+  public:
+  // uint64 boss_max_health = 32;
+  void clear_boss_max_health() ;
+  [[nodiscard]] ::uint64_t boss_max_health() const;
+  void set_boss_max_health(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_boss_max_health() const;
+  void _internal_set_boss_max_health(::uint64_t value);
+
+  public:
+  // bool died_to_unparried_cleave = 33;
+  void clear_died_to_unparried_cleave() ;
+  [[nodiscard]] bool died_to_unparried_cleave() const;
+  void set_died_to_unparried_cleave(bool value);
+
+  private:
+  bool _internal_died_to_unparried_cleave() const;
+  void _internal_set_died_to_unparried_cleave(bool value);
+
+  public:
+  // bool hit_by_unbroken_barrier_blast = 34;
+  void clear_hit_by_unbroken_barrier_blast() ;
+  [[nodiscard]] bool hit_by_unbroken_barrier_blast() const;
+  void set_hit_by_unbroken_barrier_blast(bool value);
+
+  private:
+  bool _internal_hit_by_unbroken_barrier_blast() const;
+  void _internal_set_hit_by_unbroken_barrier_blast(bool value);
+
+  public:
+  // uint32 ally_controlled_turns = 35;
+  void clear_ally_controlled_turns() ;
+  [[nodiscard]] ::uint32_t ally_controlled_turns() const;
+  void set_ally_controlled_turns(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_ally_controlled_turns() const;
+  void _internal_set_ally_controlled_turns(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:BattleTrialJournalFacts)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 29,
-                          0, 70,
-                          2>;
+      ::google::protobuf::internal::TcParseTable<5, 35,
+                          0, 78,
+                          7>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
   friend class ::google::protobuf::internal::TcParser;
@@ -5197,7 +5264,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleTrialJournalFacts final : pub
         ::google::protobuf::internal::InternalVisibility visibility,
         ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
         const BattleTrialJournalFacts& from_msg);
-    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::HasBits<2> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::RepeatedField<::uint32_t> used_artifact_effect_ids_;
     ::google::protobuf::internal::CachedSize _used_artifact_effect_ids_cached_byte_size_;
@@ -5229,6 +5296,12 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleTrialJournalFacts final : pub
     bool self_cast_season_skill_;
     bool self_triggered_season_resonance_;
     ::uint32_t self_season_resonance_mask_;
+    ::uint32_t restraint_tier_;
+    ::uint32_t entry_power_score_;
+    ::uint64_t boss_max_health_;
+    bool died_to_unparried_cleave_;
+    bool hit_by_unbroken_barrier_blast_;
+    ::uint32_t ally_controlled_turns_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -13758,8 +13831,12 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleSettlementData final : public
     kSeasonSealTriggerCountFieldNumber = 53,
     kSeasonSealContributionValueFieldNumber = 52,
     kRematchOpponentIdFieldNumber = 55,
-    kMaxHealthFieldNumber = 58,
     kSeasonSealResonanceCountFieldNumber = 54,
+    kEntryPowerScoreFieldNumber = 59,
+    kMaxHealthFieldNumber = 58,
+    kOpponentAvgPowerScoreFieldNumber = 60,
+    kUnderdogDeficitPctFieldNumber = 61,
+    kWornFormalEquipCountFieldNumber = 62,
   };
   // repeated .BattleItemEntry items_consumed = 9;
   [[nodiscard]] int items_consumed_size()
@@ -14441,16 +14518,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleSettlementData final : public
   void _internal_set_rematch_opponent_id(::uint64_t value);
 
   public:
-  // uint64 max_health = 58;
-  void clear_max_health() ;
-  [[nodiscard]] ::uint64_t max_health() const;
-  void set_max_health(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_max_health() const;
-  void _internal_set_max_health(::uint64_t value);
-
-  public:
   // uint32 season_seal_resonance_count = 54;
   void clear_season_seal_resonance_count() ;
   [[nodiscard]] ::uint32_t season_seal_resonance_count() const;
@@ -14461,11 +14528,61 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleSettlementData final : public
   void _internal_set_season_seal_resonance_count(::uint32_t value);
 
   public:
+  // uint32 entry_power_score = 59;
+  void clear_entry_power_score() ;
+  [[nodiscard]] ::uint32_t entry_power_score() const;
+  void set_entry_power_score(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_entry_power_score() const;
+  void _internal_set_entry_power_score(::uint32_t value);
+
+  public:
+  // uint64 max_health = 58;
+  void clear_max_health() ;
+  [[nodiscard]] ::uint64_t max_health() const;
+  void set_max_health(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_max_health() const;
+  void _internal_set_max_health(::uint64_t value);
+
+  public:
+  // uint32 opponent_avg_power_score = 60;
+  void clear_opponent_avg_power_score() ;
+  [[nodiscard]] ::uint32_t opponent_avg_power_score() const;
+  void set_opponent_avg_power_score(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_opponent_avg_power_score() const;
+  void _internal_set_opponent_avg_power_score(::uint32_t value);
+
+  public:
+  // uint32 underdog_deficit_pct = 61;
+  void clear_underdog_deficit_pct() ;
+  [[nodiscard]] ::uint32_t underdog_deficit_pct() const;
+  void set_underdog_deficit_pct(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_underdog_deficit_pct() const;
+  void _internal_set_underdog_deficit_pct(::uint32_t value);
+
+  public:
+  // uint32 worn_formal_equip_count = 62;
+  void clear_worn_formal_equip_count() ;
+  [[nodiscard]] ::uint32_t worn_formal_equip_count() const;
+  void set_worn_formal_equip_count(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_worn_formal_equip_count() const;
+  void _internal_set_worn_formal_equip_count(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:BattleSettlementData)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 58,
+      ::google::protobuf::internal::TcParseTable<5, 62,
                           10, 147,
                           9>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -14552,8 +14669,12 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleSettlementData final : public
     ::uint32_t season_seal_trigger_count_;
     ::uint64_t season_seal_contribution_value_;
     ::uint64_t rematch_opponent_id_;
-    ::uint64_t max_health_;
     ::uint32_t season_seal_resonance_count_;
+    ::uint32_t entry_power_score_;
+    ::uint64_t max_health_;
+    ::uint32_t opponent_avg_power_score_;
+    ::uint32_t underdog_deficit_pct_;
+    ::uint32_t worn_formal_equip_count_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -14747,6 +14868,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePlayerSnapshot final : public
     kFormationSkinIdFieldNumber = 35,
     kEntranceVictorySkinIdFieldNumber = 36,
     kAfkHostingUntilMsFieldNumber = 38,
+    kWornFormalEquipCountFieldNumber = 39,
+    kEntryPowerScoreFieldNumber = 40,
   };
   // repeated uint32 skill_table_ids = 7;
   [[nodiscard]] int skill_table_ids_size()
@@ -15250,12 +15373,32 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePlayerSnapshot final : public
   void _internal_set_afk_hosting_until_ms(::uint64_t value);
 
   public:
+  // uint32 worn_formal_equip_count = 39;
+  void clear_worn_formal_equip_count() ;
+  [[nodiscard]] ::uint32_t worn_formal_equip_count() const;
+  void set_worn_formal_equip_count(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_worn_formal_equip_count() const;
+  void _internal_set_worn_formal_equip_count(::uint32_t value);
+
+  public:
+  // uint32 entry_power_score = 40;
+  void clear_entry_power_score() ;
+  [[nodiscard]] ::uint32_t entry_power_score() const;
+  void set_entry_power_score(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_entry_power_score() const;
+  void _internal_set_entry_power_score(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:BattlePlayerSnapshot)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 38,
-                          12, 102,
+      ::google::protobuf::internal::TcParseTable<5, 40,
+                          12, 110,
                           7>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -15322,6 +15465,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePlayerSnapshot final : public
     ::uint32_t formation_skin_id_;
     ::uint32_t entrance_victory_skin_id_;
     ::uint64_t afk_hosting_until_ms_;
+    ::uint32_t worn_formal_equip_count_;
+    ::uint32_t entry_power_score_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -18624,6 +18769,54 @@ inline ::uint64_t BattlePlayerSnapshot::_internal_afk_hosting_until_ms() const {
 inline void BattlePlayerSnapshot::_internal_set_afk_hosting_until_ms(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.afk_hosting_until_ms_ = value;
+}
+
+// uint32 worn_formal_equip_count = 39;
+inline void BattlePlayerSnapshot::clear_worn_formal_equip_count() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.worn_formal_equip_count_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x00000040U);
+}
+inline ::uint32_t BattlePlayerSnapshot::worn_formal_equip_count() const {
+  // @@protoc_insertion_point(field_get:BattlePlayerSnapshot.worn_formal_equip_count)
+  return _internal_worn_formal_equip_count();
+}
+inline void BattlePlayerSnapshot::set_worn_formal_equip_count(::uint32_t value) {
+  _internal_set_worn_formal_equip_count(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00000040U);
+  // @@protoc_insertion_point(field_set:BattlePlayerSnapshot.worn_formal_equip_count)
+}
+inline ::uint32_t BattlePlayerSnapshot::_internal_worn_formal_equip_count() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.worn_formal_equip_count_;
+}
+inline void BattlePlayerSnapshot::_internal_set_worn_formal_equip_count(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.worn_formal_equip_count_ = value;
+}
+
+// uint32 entry_power_score = 40;
+inline void BattlePlayerSnapshot::clear_entry_power_score() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.entry_power_score_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x00000080U);
+}
+inline ::uint32_t BattlePlayerSnapshot::entry_power_score() const {
+  // @@protoc_insertion_point(field_get:BattlePlayerSnapshot.entry_power_score)
+  return _internal_entry_power_score();
+}
+inline void BattlePlayerSnapshot::set_entry_power_score(::uint32_t value) {
+  _internal_set_entry_power_score(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00000080U);
+  // @@protoc_insertion_point(field_set:BattlePlayerSnapshot.entry_power_score)
+}
+inline ::uint32_t BattlePlayerSnapshot::_internal_entry_power_score() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.entry_power_score_;
+}
+inline void BattlePlayerSnapshot::_internal_set_entry_power_score(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.entry_power_score_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -26442,7 +26635,7 @@ inline void BattleSettlementData::_internal_set_season_seal_trigger_count(::uint
 inline void BattleSettlementData::clear_season_seal_resonance_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.season_seal_resonance_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x02000000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x01000000U);
 }
 inline ::uint32_t BattleSettlementData::season_seal_resonance_count() const {
   // @@protoc_insertion_point(field_get:BattleSettlementData.season_seal_resonance_count)
@@ -26450,7 +26643,7 @@ inline ::uint32_t BattleSettlementData::season_seal_resonance_count() const {
 }
 inline void BattleSettlementData::set_season_seal_resonance_count(::uint32_t value) {
   _internal_set_season_seal_resonance_count(value);
-  SetHasBit(_impl_._has_bits_[1], 0x02000000U);
+  SetHasBit(_impl_._has_bits_[1], 0x01000000U);
   // @@protoc_insertion_point(field_set:BattleSettlementData.season_seal_resonance_count)
 }
 inline ::uint32_t BattleSettlementData::_internal_season_seal_resonance_count() const {
@@ -26652,7 +26845,7 @@ inline void BattleSettlementData::set_allocated_tactical_puzzle_context(::Tactic
 inline void BattleSettlementData::clear_max_health() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.max_health_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[1], 0x01000000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x04000000U);
 }
 inline ::uint64_t BattleSettlementData::max_health() const {
   // @@protoc_insertion_point(field_get:BattleSettlementData.max_health)
@@ -26660,7 +26853,7 @@ inline ::uint64_t BattleSettlementData::max_health() const {
 }
 inline void BattleSettlementData::set_max_health(::uint64_t value) {
   _internal_set_max_health(value);
-  SetHasBit(_impl_._has_bits_[1], 0x01000000U);
+  SetHasBit(_impl_._has_bits_[1], 0x04000000U);
   // @@protoc_insertion_point(field_set:BattleSettlementData.max_health)
 }
 inline ::uint64_t BattleSettlementData::_internal_max_health() const {
@@ -26670,6 +26863,102 @@ inline ::uint64_t BattleSettlementData::_internal_max_health() const {
 inline void BattleSettlementData::_internal_set_max_health(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.max_health_ = value;
+}
+
+// uint32 entry_power_score = 59;
+inline void BattleSettlementData::clear_entry_power_score() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.entry_power_score_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x02000000U);
+}
+inline ::uint32_t BattleSettlementData::entry_power_score() const {
+  // @@protoc_insertion_point(field_get:BattleSettlementData.entry_power_score)
+  return _internal_entry_power_score();
+}
+inline void BattleSettlementData::set_entry_power_score(::uint32_t value) {
+  _internal_set_entry_power_score(value);
+  SetHasBit(_impl_._has_bits_[1], 0x02000000U);
+  // @@protoc_insertion_point(field_set:BattleSettlementData.entry_power_score)
+}
+inline ::uint32_t BattleSettlementData::_internal_entry_power_score() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.entry_power_score_;
+}
+inline void BattleSettlementData::_internal_set_entry_power_score(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.entry_power_score_ = value;
+}
+
+// uint32 opponent_avg_power_score = 60;
+inline void BattleSettlementData::clear_opponent_avg_power_score() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.opponent_avg_power_score_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x08000000U);
+}
+inline ::uint32_t BattleSettlementData::opponent_avg_power_score() const {
+  // @@protoc_insertion_point(field_get:BattleSettlementData.opponent_avg_power_score)
+  return _internal_opponent_avg_power_score();
+}
+inline void BattleSettlementData::set_opponent_avg_power_score(::uint32_t value) {
+  _internal_set_opponent_avg_power_score(value);
+  SetHasBit(_impl_._has_bits_[1], 0x08000000U);
+  // @@protoc_insertion_point(field_set:BattleSettlementData.opponent_avg_power_score)
+}
+inline ::uint32_t BattleSettlementData::_internal_opponent_avg_power_score() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.opponent_avg_power_score_;
+}
+inline void BattleSettlementData::_internal_set_opponent_avg_power_score(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.opponent_avg_power_score_ = value;
+}
+
+// uint32 underdog_deficit_pct = 61;
+inline void BattleSettlementData::clear_underdog_deficit_pct() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.underdog_deficit_pct_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x10000000U);
+}
+inline ::uint32_t BattleSettlementData::underdog_deficit_pct() const {
+  // @@protoc_insertion_point(field_get:BattleSettlementData.underdog_deficit_pct)
+  return _internal_underdog_deficit_pct();
+}
+inline void BattleSettlementData::set_underdog_deficit_pct(::uint32_t value) {
+  _internal_set_underdog_deficit_pct(value);
+  SetHasBit(_impl_._has_bits_[1], 0x10000000U);
+  // @@protoc_insertion_point(field_set:BattleSettlementData.underdog_deficit_pct)
+}
+inline ::uint32_t BattleSettlementData::_internal_underdog_deficit_pct() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.underdog_deficit_pct_;
+}
+inline void BattleSettlementData::_internal_set_underdog_deficit_pct(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.underdog_deficit_pct_ = value;
+}
+
+// uint32 worn_formal_equip_count = 62;
+inline void BattleSettlementData::clear_worn_formal_equip_count() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.worn_formal_equip_count_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x20000000U);
+}
+inline ::uint32_t BattleSettlementData::worn_formal_equip_count() const {
+  // @@protoc_insertion_point(field_get:BattleSettlementData.worn_formal_equip_count)
+  return _internal_worn_formal_equip_count();
+}
+inline void BattleSettlementData::set_worn_formal_equip_count(::uint32_t value) {
+  _internal_set_worn_formal_equip_count(value);
+  SetHasBit(_impl_._has_bits_[1], 0x20000000U);
+  // @@protoc_insertion_point(field_set:BattleSettlementData.worn_formal_equip_count)
+}
+inline ::uint32_t BattleSettlementData::_internal_worn_formal_equip_count() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.worn_formal_equip_count_;
+}
+inline void BattleSettlementData::_internal_set_worn_formal_equip_count(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.worn_formal_equip_count_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -26944,30 +27233,6 @@ inline void GuildWarBattleContext::_internal_set_bounty_id(::uint64_t value) {
   _impl_.bounty_id_ = value;
 }
 
-// uint32 week_key = 7;
-inline void GuildWarBattleContext::clear_week_key() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.week_key_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
-}
-inline ::uint32_t GuildWarBattleContext::week_key() const {
-  // @@protoc_insertion_point(field_get:GuildWarBattleContext.week_key)
-  return _internal_week_key();
-}
-inline void GuildWarBattleContext::set_week_key(::uint32_t value) {
-  _internal_set_week_key(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
-  // @@protoc_insertion_point(field_set:GuildWarBattleContext.week_key)
-}
-inline ::uint32_t GuildWarBattleContext::_internal_week_key() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.week_key_;
-}
-inline void GuildWarBattleContext::_internal_set_week_key(::uint32_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.week_key_ = value;
-}
-
 // repeated uint64 attacker_player_ids = 8;
 inline int GuildWarBattleContext::_internal_attacker_player_ids_size() const {
   return _internal_attacker_player_ids().size();
@@ -27074,7 +27339,7 @@ GuildWarBattleContext::_internal_mutable_defender_player_ids() {
 inline void GuildWarBattleContext::clear_gold_leyline_bonus() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.gold_leyline_bonus_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline bool GuildWarBattleContext::gold_leyline_bonus() const {
   // @@protoc_insertion_point(field_get:GuildWarBattleContext.gold_leyline_bonus)
@@ -27082,7 +27347,7 @@ inline bool GuildWarBattleContext::gold_leyline_bonus() const {
 }
 inline void GuildWarBattleContext::set_gold_leyline_bonus(bool value) {
   _internal_set_gold_leyline_bonus(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:GuildWarBattleContext.gold_leyline_bonus)
 }
 inline bool GuildWarBattleContext::_internal_gold_leyline_bonus() const {
@@ -27098,7 +27363,7 @@ inline void GuildWarBattleContext::_internal_set_gold_leyline_bonus(bool value) 
 inline void GuildWarBattleContext::clear_rivalry_bonus() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rivalry_bonus_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline bool GuildWarBattleContext::rivalry_bonus() const {
   // @@protoc_insertion_point(field_get:GuildWarBattleContext.rivalry_bonus)
@@ -27106,7 +27371,7 @@ inline bool GuildWarBattleContext::rivalry_bonus() const {
 }
 inline void GuildWarBattleContext::set_rivalry_bonus(bool value) {
   _internal_set_rivalry_bonus(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:GuildWarBattleContext.rivalry_bonus)
 }
 inline bool GuildWarBattleContext::_internal_rivalry_bonus() const {
@@ -27118,28 +27383,28 @@ inline void GuildWarBattleContext::_internal_set_rivalry_bonus(bool value) {
   _impl_.rivalry_bonus_ = value;
 }
 
-// uint64 started_at_ms = 12;
-inline void GuildWarBattleContext::clear_started_at_ms() {
+// uint32 frenzy_start_round = 13;
+inline void GuildWarBattleContext::clear_frenzy_start_round() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.started_at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  _impl_.frenzy_start_round_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
-inline ::uint64_t GuildWarBattleContext::started_at_ms() const {
-  // @@protoc_insertion_point(field_get:GuildWarBattleContext.started_at_ms)
-  return _internal_started_at_ms();
+inline ::uint32_t GuildWarBattleContext::frenzy_start_round() const {
+  // @@protoc_insertion_point(field_get:GuildWarBattleContext.frenzy_start_round)
+  return _internal_frenzy_start_round();
 }
-inline void GuildWarBattleContext::set_started_at_ms(::uint64_t value) {
-  _internal_set_started_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
-  // @@protoc_insertion_point(field_set:GuildWarBattleContext.started_at_ms)
+inline void GuildWarBattleContext::set_frenzy_start_round(::uint32_t value) {
+  _internal_set_frenzy_start_round(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  // @@protoc_insertion_point(field_set:GuildWarBattleContext.frenzy_start_round)
 }
-inline ::uint64_t GuildWarBattleContext::_internal_started_at_ms() const {
+inline ::uint32_t GuildWarBattleContext::_internal_frenzy_start_round() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.started_at_ms_;
+  return _impl_.frenzy_start_round_;
 }
-inline void GuildWarBattleContext::_internal_set_started_at_ms(::uint64_t value) {
+inline void GuildWarBattleContext::_internal_set_frenzy_start_round(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.started_at_ms_ = value;
+  _impl_.frenzy_start_round_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -29127,6 +29392,30 @@ inline void TrialBattleContext::_internal_set_challenge_vow_mask(::uint32_t valu
   _impl_.challenge_vow_mask_ = value;
 }
 
+// uint32 restraint_tier = 7;
+inline void TrialBattleContext::clear_restraint_tier() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.restraint_tier_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+}
+inline ::uint32_t TrialBattleContext::restraint_tier() const {
+  // @@protoc_insertion_point(field_get:TrialBattleContext.restraint_tier)
+  return _internal_restraint_tier();
+}
+inline void TrialBattleContext::set_restraint_tier(::uint32_t value) {
+  _internal_set_restraint_tier(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  // @@protoc_insertion_point(field_set:TrialBattleContext.restraint_tier)
+}
+inline ::uint32_t TrialBattleContext::_internal_restraint_tier() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.restraint_tier_;
+}
+inline void TrialBattleContext::_internal_set_restraint_tier(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.restraint_tier_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // BattleTrialJournalFacts
@@ -29900,6 +30189,150 @@ inline ::uint32_t BattleTrialJournalFacts::_internal_self_season_resonance_mask(
 inline void BattleTrialJournalFacts::_internal_set_self_season_resonance_mask(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.self_season_resonance_mask_ = value;
+}
+
+// uint32 restraint_tier = 30;
+inline void BattleTrialJournalFacts::clear_restraint_tier() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.restraint_tier_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x20000000U);
+}
+inline ::uint32_t BattleTrialJournalFacts::restraint_tier() const {
+  // @@protoc_insertion_point(field_get:BattleTrialJournalFacts.restraint_tier)
+  return _internal_restraint_tier();
+}
+inline void BattleTrialJournalFacts::set_restraint_tier(::uint32_t value) {
+  _internal_set_restraint_tier(value);
+  SetHasBit(_impl_._has_bits_[0], 0x20000000U);
+  // @@protoc_insertion_point(field_set:BattleTrialJournalFacts.restraint_tier)
+}
+inline ::uint32_t BattleTrialJournalFacts::_internal_restraint_tier() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.restraint_tier_;
+}
+inline void BattleTrialJournalFacts::_internal_set_restraint_tier(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.restraint_tier_ = value;
+}
+
+// uint32 entry_power_score = 31;
+inline void BattleTrialJournalFacts::clear_entry_power_score() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.entry_power_score_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x40000000U);
+}
+inline ::uint32_t BattleTrialJournalFacts::entry_power_score() const {
+  // @@protoc_insertion_point(field_get:BattleTrialJournalFacts.entry_power_score)
+  return _internal_entry_power_score();
+}
+inline void BattleTrialJournalFacts::set_entry_power_score(::uint32_t value) {
+  _internal_set_entry_power_score(value);
+  SetHasBit(_impl_._has_bits_[0], 0x40000000U);
+  // @@protoc_insertion_point(field_set:BattleTrialJournalFacts.entry_power_score)
+}
+inline ::uint32_t BattleTrialJournalFacts::_internal_entry_power_score() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.entry_power_score_;
+}
+inline void BattleTrialJournalFacts::_internal_set_entry_power_score(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.entry_power_score_ = value;
+}
+
+// uint64 boss_max_health = 32;
+inline void BattleTrialJournalFacts::clear_boss_max_health() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.boss_max_health_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x80000000U);
+}
+inline ::uint64_t BattleTrialJournalFacts::boss_max_health() const {
+  // @@protoc_insertion_point(field_get:BattleTrialJournalFacts.boss_max_health)
+  return _internal_boss_max_health();
+}
+inline void BattleTrialJournalFacts::set_boss_max_health(::uint64_t value) {
+  _internal_set_boss_max_health(value);
+  SetHasBit(_impl_._has_bits_[0], 0x80000000U);
+  // @@protoc_insertion_point(field_set:BattleTrialJournalFacts.boss_max_health)
+}
+inline ::uint64_t BattleTrialJournalFacts::_internal_boss_max_health() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.boss_max_health_;
+}
+inline void BattleTrialJournalFacts::_internal_set_boss_max_health(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.boss_max_health_ = value;
+}
+
+// bool died_to_unparried_cleave = 33;
+inline void BattleTrialJournalFacts::clear_died_to_unparried_cleave() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.died_to_unparried_cleave_ = false;
+  ClearHasBit(_impl_._has_bits_[1], 0x00000001U);
+}
+inline bool BattleTrialJournalFacts::died_to_unparried_cleave() const {
+  // @@protoc_insertion_point(field_get:BattleTrialJournalFacts.died_to_unparried_cleave)
+  return _internal_died_to_unparried_cleave();
+}
+inline void BattleTrialJournalFacts::set_died_to_unparried_cleave(bool value) {
+  _internal_set_died_to_unparried_cleave(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00000001U);
+  // @@protoc_insertion_point(field_set:BattleTrialJournalFacts.died_to_unparried_cleave)
+}
+inline bool BattleTrialJournalFacts::_internal_died_to_unparried_cleave() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.died_to_unparried_cleave_;
+}
+inline void BattleTrialJournalFacts::_internal_set_died_to_unparried_cleave(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.died_to_unparried_cleave_ = value;
+}
+
+// bool hit_by_unbroken_barrier_blast = 34;
+inline void BattleTrialJournalFacts::clear_hit_by_unbroken_barrier_blast() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.hit_by_unbroken_barrier_blast_ = false;
+  ClearHasBit(_impl_._has_bits_[1], 0x00000002U);
+}
+inline bool BattleTrialJournalFacts::hit_by_unbroken_barrier_blast() const {
+  // @@protoc_insertion_point(field_get:BattleTrialJournalFacts.hit_by_unbroken_barrier_blast)
+  return _internal_hit_by_unbroken_barrier_blast();
+}
+inline void BattleTrialJournalFacts::set_hit_by_unbroken_barrier_blast(bool value) {
+  _internal_set_hit_by_unbroken_barrier_blast(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00000002U);
+  // @@protoc_insertion_point(field_set:BattleTrialJournalFacts.hit_by_unbroken_barrier_blast)
+}
+inline bool BattleTrialJournalFacts::_internal_hit_by_unbroken_barrier_blast() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.hit_by_unbroken_barrier_blast_;
+}
+inline void BattleTrialJournalFacts::_internal_set_hit_by_unbroken_barrier_blast(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.hit_by_unbroken_barrier_blast_ = value;
+}
+
+// uint32 ally_controlled_turns = 35;
+inline void BattleTrialJournalFacts::clear_ally_controlled_turns() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.ally_controlled_turns_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x00000004U);
+}
+inline ::uint32_t BattleTrialJournalFacts::ally_controlled_turns() const {
+  // @@protoc_insertion_point(field_get:BattleTrialJournalFacts.ally_controlled_turns)
+  return _internal_ally_controlled_turns();
+}
+inline void BattleTrialJournalFacts::set_ally_controlled_turns(::uint32_t value) {
+  _internal_set_ally_controlled_turns(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00000004U);
+  // @@protoc_insertion_point(field_set:BattleTrialJournalFacts.ally_controlled_turns)
+}
+inline ::uint32_t BattleTrialJournalFacts::_internal_ally_controlled_turns() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.ally_controlled_turns_;
+}
+inline void BattleTrialJournalFacts::_internal_set_ally_controlled_turns(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.ally_controlled_turns_ = value;
 }
 
 // -------------------------------------------------------------------

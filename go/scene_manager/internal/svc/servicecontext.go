@@ -18,6 +18,7 @@ import (
 	"shared/dsclient"
 	"shared/etcdwatch"
 	"shared/gatepick"
+	"shared/grpcclient"
 	"shared/kafkacmd"
 	"shared/ownerauthority"
 	"shared/playerredis"
@@ -310,7 +311,7 @@ func newHomeZoneClient(c zrpc.RpcClientConf) dspb.DataServiceClient {
 			"the gate zone for every player (only acceptable for single-zone dev)")
 		return nil
 	}
-	conn := zrpc.MustNewClient(dsclient.Conf(c))
+	conn := grpcclient.MustNewClient(dsclient.Conf(c))
 	return dspb.NewDataServiceClient(conn.Conn())
 }
 

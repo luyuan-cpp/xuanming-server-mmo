@@ -436,6 +436,7 @@ namespace
     }
 
     // 所有节点类型上的 gRPC 通道都没有未完成的调用(关机排空用:断线通知发出并拿到结果之后,才允许清掉通道)。
+    // 对端已摘除、还在等在途结果的通道也在同一批注册表里(NodeConnector::ReleaseGrpcChannel),一并算上。
     // 路由模式下通知走路由服通道,直连模式走 login 通道;两者都在这里,不按模式区分。
     bool AllGrpcChannelsIdle()
     {

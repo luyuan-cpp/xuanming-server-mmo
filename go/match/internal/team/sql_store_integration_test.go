@@ -308,9 +308,17 @@ func TestTeamTiDBDuelReadsTheWholeTeamOrFails(t *testing.T) {
 		require.Equal(t, want[0], leader)
 		require.Equal(t, want, members)
 	}
+	teams, err := f.owner.TeamsOfPlayers(context.Background(), []uint64{2, 3})
+	require.NoError(t, err)
+	require.Len(t, teams, 1, "3 号没有队伍,不在结果里")
+	require.Equal(t, uint64(1), teams[2].GetLeaderId())
+	require.ElementsMatch(t, []uint64{1, 2}, teams[2].GetMemberIds())
+
 	cancelled, cancel := context.WithCancel(context.Background())
 	cancel()
-	_, _, _, err := f.owner.LoadTeamMemberIDs(cancelled, 2)
+	_, _, _, err = f.owner.LoadTeamMemberIDs(cancelled, 2)
+	require.ErrorIs(t, err, context.Canceled)
+	_, err = f.owner.TeamsOfPlayers(cancelled, []uint64{2})
 	require.ErrorIs(t, err, context.Canceled)
 }
 

@@ -332,6 +332,12 @@ func (s *Store) BattleReport(ctx context.Context, playerID, battleID uint64) (*b
 		if err == nil && !public {
 			public, err = s.isFeaturedRankedReplayAllowed(ctx, battleID)
 		}
+		if err == nil && !public {
+			public, err = s.isTrialUnderdogReplayAllowed(ctx, battleID)
+		}
+		if err == nil && !public {
+			public, err = s.isRankedUnderdogReplayAllowed(ctx, battleID)
+		}
 		if err != nil {
 			return nil, err // 查不成不等于没有这份战报,让客户端重试
 		}

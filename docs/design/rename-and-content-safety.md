@@ -550,7 +550,7 @@ pwsh -File tools/scripts/k8s_deploy.ps1 -Command infra-up <其余参数照常> -
 - 「还没有结局的最早一条」不落库,副本之间也不同步。它只决定从哪里开始读,哪条归谁做仍由认领的主键裁决。副本重启就从一天前重新翻一遍,一轮最多翻 1 万行左右,分几轮翻完。
 - 待办的时刻是在发送事务里取的,提交要晚一点。所以最近 60 秒的每轮都重看,晚提交的不会漏。
 - 一页是三条语句:按(发送时刻、发送者)的索引取 256 条待办,再按主键成批查这 256 条里哪些有了结局、哪些在租期里。
-- 积压看 `chat_world_platform_recheck_lag_seconds`,就是没有结局的最早一条等了多久。告警 `ChatPlatformRecheckLagging`(`deploy/k8s/go-background-alerts.yaml`):超过 3 分钟、持续 10 分钟。一条最多送 3 次、隔 20 秒一次,平台一直不可用也该在一分钟多里有结局,更久就是待办进得比做得快。
+- 积压看 `chat_world_platform_recheck_lag_seconds`,就是没有结局的最早一条等了多久。告警 `ChatPlatformRecheckLagging`(`deploy/k8s/go-background-alerts.yaml`):超过 3 分钟、持续 10 分钟。一条最多送 3 次、隔 20 秒一次,平台一直不可用也该在一分钟多里有结局,更久就是待办进得比做得快。补审循环停住、或一直读不到库时这个数停更,由同一文件的 `GaugeReadingStale` 报(2026-12-25)。
 - 水平扩展:副本加减不用协调,做不过来就加副本。
 
 否决的做法:

@@ -40,6 +40,7 @@ pwsh -NoProfile -File tools/scripts/start_game.ps1 -JavaOnly -JavaInstancePlanPa
 - [tools/scripts](.) is the canonical home for maintained engineering scripts.
 - One-off or retired scripts go to [tools/archived](../archived) instead of staying here.
 - 改表脚本写回 xlsx 一律用 [xlsx_atomic_save.py](xlsx_atomic_save.py) 的 `save_unless_changed`，不直接 `wb.save(原表)`；CI「改表脚本写回守卫」（[tests/test_xlsx_atomic_save.py](tests/test_xlsx_atomic_save.py)）拦截。
+- 新写的 Python 测试要有 workflow 跑到它：[tests/](tests) 下的 `*_test.py` 由 CI「脚本单测（Python）」收齐，`test_*.py` 要在对应的 workflow 里点名；漏了由 [tests/test_python_tests_run_in_ci.py](tests/test_python_tests_run_in_ci.py) 报红。
 - [tools/scripts/third_party](third_party) stores third-party build and maintenance scripts, 包括独立 Protobuf、BoringSSL、GoogleTest 与 Redis 构建。
 - If a top-level convenience command is needed, keep it as a thin wrapper that forwards into [tools/scripts](.) instead of copying logic.
 - Do not place project-maintained scripts under vendored directories such as [third_party](../../third_party); treat those trees as upstream-owned whenever possible.
@@ -494,15 +495,16 @@ python3 tools/scripts/check_hot_tail_indexes.py
 python3 -m unittest discover -s tools/scripts/tests -p 'test_hot_tail_indexes*' -v
 ```
 
-### check_sql_read_bounds_and_row_locks.py（读量上界、先查再插、一次锁多行、两列 OR 守卫）
+### check_sql_read_bounds_and_row_locks.py（读量上界、先查再插、一次锁多行、两列 OR、扔掉的错误守卫）
 
-四类写法单机测试都测不出来：没有上界的聚合读（`COUNT` / `SUM` / `MIN` / `MAX` / `SELECT DISTINCT` 读的行数随积压或全服人数涨）；
+五类写法单机测试都测不出来：没有上界的聚合读（`COUNT` / `SUM` / `MIN` / `MAX` / `SELECT DISTINCT` 读的行数随积压或全服人数涨）；
 没人排队的「先查再插」（两笔事务都看到没有，再各写各的；加了 `FOR UPDATE` 也一样，TiDB 在读已提交下不锁不存在的行）；一条语句锁许多行
 （带 `LIMIT` 或按一串键改的 `UPDATE` / `DELETE`，一次写多行的 `INSERT … ON DUPLICATE KEY UPDATE`，带 `LIMIT` 或按一串键取的
 `SELECT … FOR UPDATE`：先后不由我们定，和逐行锁同一批行的事务会死锁）；
-「在 A 列或在 B 列」写成一条 `OR`（一条索引只管得到其中一支）。规则与逐处结论在
+「在 A 列或在 B 列」写成一条 `OR`（一条索引只管得到其中一支）；库、Redis、别的服务回的错误扔掉不看
+（`x, _ := repo.Read(ctx)`，读失败从此和「没有」分不开）。规则与逐处结论在
 [docs/design/horizontal-scale-logical-db.md](../../docs/design/horizontal-scale-logical-db.md) §8.7「读量要有上界」
-「锁不存在的行等于没锁」「一条语句改一批行」「两个列的 OR 要拆开查」。本脚本不编译、只读文本：扫 `go/` 下非测试代码里的 SQL，每一处要么改掉，要么在脚本的
+「锁不存在的行等于没锁」「一条语句改一批行」「两个列的 OR 要拆开查」「失败的读不当成没有」。本脚本不编译、只读文本：扫 `go/` 下非测试代码，每一处要么改掉，要么在脚本的
 登记表里写一条说得出依据的理由；登记了却已经不存在的也红。CI 由 `.github/workflows/sql-read-bounds-and-row-locks.yml`
 在每次提交上运行。判定和红了怎么改都只写在脚本头注释里。
 
@@ -523,6 +525,21 @@ python3 -m unittest discover -s tools/scripts/tests -p 'test_sql_read_bounds_and
 python3 tools/scripts/check_account_deletion_inventory.py
 python3 -m unittest discover -s tools/scripts/tests -p 'test_account_deletion_inventory*' -v
 ```
+
+### go_real_db_tests.py（在一次性容器上跑 Go 的真库用例）
+
+要连 TiDB / MySQL / Redis / etcd / Kafka 的 Go 测试，没配地址就自己跳过，`go test` 照样是绿的。这个脚本按模块起一次性容器、配好环境变量、跑完删掉；
+有用例失败、有没登记的 SKIP、一条都没跑到，都判红。CI「Go 真库用例」（`.github/workflows/go-real-db-tests.yml`）跑的是同一条命令。
+本机先停掉开发环境，它占着 2379 端口。
+
+```powershell
+python tools/scripts/go_real_db_tests.py                      # 全部
+python tools/scripts/go_real_db_tests.py go/guild go/match    # 只跑这几个模块
+python tools/scripts/go_real_db_tests.py go/match --run TestX # 只跑这一条
+```
+
+新写的真库用例要加进脚本里的表，漏了由 [tests/test_go_real_db_suites.py](tests/test_go_real_db_suites.py) 报红。设计与各种红怎么修，见
+[docs/design/smoke-only-defect-gates.md](../../docs/design/smoke-only-defect-gates.md) 第 7 节 D。
 
 ### check_commit_completeness.py（提交完整性守卫）
 

@@ -2914,8 +2914,8 @@ namespace
 			nodeRemovedEvent.node = entity;
 			nodeRemovedEvent.nodeType = nodeType;
 			// 先摘掉 gRPC 通道:通知里的后续选点不能再挑中正在摘除的节点(HasUsableGrpcClient 看通道)。
-			// ~Channel 把在途调用以 UNAVAILABLE 排进队列,完成回调在实体销毁之后才执行,不捕获实体(§14.2)。
-			nodeRegistry.remove<MuduoGrpcChannelPtr>(entity);
+			// 在途调用照常等到结果,完成回调在实体销毁之后才执行,不捕获实体(grpc-muduo-transport.md §14.2)。
+			NodeConnector::ReleaseGrpcChannel(nodeType, entity);
 			tlsEcs.dispatcher.trigger(nodeRemovedEvent);
 
 			if (nodeRegistry.valid(entity))

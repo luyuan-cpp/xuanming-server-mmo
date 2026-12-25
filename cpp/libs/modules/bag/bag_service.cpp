@@ -627,7 +627,7 @@ uint32_t BagService::ExchangeInventoryExact(entt::entity playerEntity, const Ite
         for (const auto& edit : replacements) {
             auto& candidate = edit.bagType == kInventory ? nextInventory : nextEquipment;
             if (auto* item = candidate.GetItemCompByGuid(edit.expected.item_id()); item != nullptr) {
-                item->set_bound(true);
+                BindExistingItem(*item);
             }
         }
     }
@@ -689,6 +689,20 @@ uint64_t BagService::MaxNewInstancesFor(const ItemCountMap &itemsToAdd)
 		total += ItemStore::StacksNeededFor(count, row->max_stack_size());
 	}
 	return total;
+}
+
+std::vector<InitItemParam> BagService::BoundItems(const ItemCountMap &items)
+{
+	std::vector<InitItemParam> boundItems;
+	boundItems.reserve(items.size());
+	for (const auto &[configId, count] : SortedByConfigId(items))
+	{
+		auto &item = boundItems.emplace_back().itemPBComp;
+		item.set_config_id(configId);
+		item.set_size(count);
+		item.set_bound(true);
+	}
+	return boundItems;
 }
 
 uint32_t BagService::AddItems(

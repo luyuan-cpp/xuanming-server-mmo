@@ -34,7 +34,6 @@ func tipCodes() map[string]tipCode {
 		"ErrIdempotencyConflict": {ErrIdempotencyConflict, "player_inbox", false},
 		"ErrStaleOwner":          {ErrStaleOwner, "player_inbox", false},
 		"ErrEpochRequired":       {ErrEpochRequired, "player_inbox", false},
-		"ErrEpochAhead":          {ErrEpochAhead, "player_inbox", false},
 		"ErrItemNotFound":        {ErrItemNotFound, "player_inbox", false},
 		"ErrItemStateConflict":   {ErrItemStateConflict, "player_inbox", false},
 		"ErrStoreUnavailable":    {ErrStoreUnavailable, "player_inbox", true},

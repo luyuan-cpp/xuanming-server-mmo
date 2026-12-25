@@ -75,6 +75,14 @@ PROTOBUF_CONSTINIT ::google::protobuf::internal::ReflectionData
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto, /* tracker*/ nullptr,},
         // ::match::ResolveStrandedFormationResponse
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto, /* tracker*/ nullptr,},
+        // ::match::ReadPlayerTeamsRequest
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto, /* tracker*/ nullptr,},
+        // ::match::PlayerTeam
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto, /* tracker*/ nullptr,},
+        // ::match::ReadPlayerTeamsResponse_TeamsEntry_DoNotUse
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto, /* tracker*/ nullptr,},
+        // ::match::ReadPlayerTeamsResponse
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto, /* tracker*/ nullptr,},
         // ::match::StartGuildWarBattleRequest
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto, /* tracker*/ nullptr,},
         // ::match::StartGuildWarBattleResponse
@@ -537,7 +545,7 @@ constexpr auto StartGuildWarBattleResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[24],
+      &file_reflection_data[28],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto,
@@ -998,7 +1006,7 @@ constexpr auto ReviewBattleScriptResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[29],
+      &file_reflection_data[33],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto,
@@ -1186,6 +1194,159 @@ const ::_pbi::ClassData* ReleaseTrialOccupancyResponse_get_class_data() {
   return ReleaseTrialOccupancyResponse_globals_.GetClassData();
 #else
   return ReleaseTrialOccupancyResponse_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
+class PlayerTeam::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<PlayerTeam>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(PlayerTeam, _impl_._has_bits_);
+};
+
+constexpr PlayerTeam::ParseTableT_ PlayerTeam::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(PlayerTeam, _impl_._has_bits_),
+      0, // no _extensions_
+      2, 8,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967292,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      2,  // num_field_entries
+      0,  // num_aux_entries
+      offsetof(ParseTableT_, field_names),  // no aux_entries
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::match::PlayerTeam>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      // repeated uint64 member_ids = 2;
+      {::_pbi::TcParser::FastV64P1,
+       {18, 0, 0,
+        PROTOBUF_FIELD_OFFSET(PlayerTeam, _impl_.member_ids_)}},
+      // uint64 leader_id = 1;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PlayerTeam, _impl_.leader_id_), 1>(),
+       {8, 1, 0,
+        PROTOBUF_FIELD_OFFSET(PlayerTeam, _impl_.leader_id_)}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // uint64 leader_id = 1;
+      {PROTOBUF_FIELD_OFFSET(PlayerTeam, _impl_.leader_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // repeated uint64 member_ids = 2;
+      {PROTOBUF_FIELD_OFFSET(PlayerTeam, _impl_.member_ids_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt64)},
+    }},
+    // no aux_entries
+    {{
+    }},
+  };
+}
+
+
+inline constexpr PlayerTeam::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        member_ids_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::match::PlayerTeam,
+            PROTOBUF_FIELD_OFFSET(::match::PlayerTeam, _impl_.member_ids_)>()
+         }
+        ,
+        _member_ids_cached_byte_size_{0},
+        leader_id_{::uint64_t{0u}} {}
+
+template <typename>
+constexpr PlayerTeam::PlayerTeam(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL PlayerTeam::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) PlayerTeam(arena);
+}
+constexpr auto PlayerTeam::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(PlayerTeam), alignof(PlayerTeam));
+}
+constexpr auto PlayerTeam::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &PlayerTeam::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<PlayerTeam>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &PlayerTeam::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<PlayerTeam>(), &PlayerTeam::ByteSizeLong,
+              &PlayerTeam::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(PlayerTeam, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[24],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct PlayerTeamGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr PlayerTeamGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 PlayerTeam_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(PlayerTeam::InternalGenerateClassData_(
+            _default, &PlayerTeam_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<PlayerTeam>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~PlayerTeamGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) PlayerTeam _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<PlayerTeam>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(PlayerTeamGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST PlayerTeamGlobalsTypeInternal PlayerTeam_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* PlayerTeam_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return PlayerTeam_globals_.GetClassData();
+#else
+  return PlayerTeam_class_data_.base();
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 }
 }  // namespace
@@ -2181,7 +2342,7 @@ constexpr auto ReviewBattleScriptRequest::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[28],
+      &file_reflection_data[32],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto,
@@ -2614,6 +2775,304 @@ const ::_pbi::ClassData* ReleaseTrialOccupancyRequest_get_class_data() {
 }
 }  // namespace
 #endif  // PROTOBUF_CUSTOM_VTABLE
+constexpr ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::ParseTableT_ ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsResponse_TeamsEntry_DoNotUse, _impl_._has_bits_),
+      0, // no _extensions_
+      2, 8,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967292,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      2,  // num_field_entries
+      1,  // num_aux_entries
+      offsetof(ParseTableT_, aux_entries),
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::DiscardEverythingFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::match::ReadPlayerTeamsResponse_TeamsEntry_DoNotUse>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      // .match.PlayerTeam value = 2;
+      {::_pbi::TcParser::FastMtS1,
+       {18, 0, 0,
+        PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsResponse_TeamsEntry_DoNotUse, _impl_.value_)}},
+      // uint64 key = 1;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(ReadPlayerTeamsResponse_TeamsEntry_DoNotUse, _impl_.key_), 1>(),
+       {8, 1, 0,
+        PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsResponse_TeamsEntry_DoNotUse, _impl_.key_)}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // uint64 key = 1;
+      {PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsResponse_TeamsEntry_DoNotUse, _impl_.key_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // .match.PlayerTeam value = 2;
+      {PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsResponse_TeamsEntry_DoNotUse, _impl_.value_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    }},
+    {{
+        #ifndef PROTOBUF_MESSAGE_GLOBALS
+        {::_pbi::TcParser::GetTable<::match::PlayerTeam>()},
+        #else
+        {::_pbi::FieldAuxMessageGlobals(), &::match::PlayerTeam_globals_},
+        #endif
+    }},
+    {{
+    }},
+  };
+}
+
+template <typename>
+constexpr ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::ReadPlayerTeamsResponse_TeamsEntry_DoNotUse(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::MapEntry(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      ) {
+}
+inline void* PROTOBUF_NONNULL ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) ReadPlayerTeamsResponse_TeamsEntry_DoNotUse(arena);
+}
+constexpr auto ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(ReadPlayerTeamsResponse_TeamsEntry_DoNotUse), alignof(ReadPlayerTeamsResponse_TeamsEntry_DoNotUse));
+}
+constexpr auto ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<ReadPlayerTeamsResponse_TeamsEntry_DoNotUse>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::SharedDtor,
+          static_cast<void (::google::protobuf::MessageLite::*)()>(&ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::ClearImpl),
+              ::google::protobuf::Message::ByteSizeLongImpl, ::google::protobuf::Message::_InternalSerializeImpl
+              ,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsResponse_TeamsEntry_DoNotUse, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[25],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct ReadPlayerTeamsResponse_TeamsEntry_DoNotUseGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr ReadPlayerTeamsResponse_TeamsEntry_DoNotUseGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::InternalGenerateClassData_(
+            _default, &ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<ReadPlayerTeamsResponse_TeamsEntry_DoNotUse>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~ReadPlayerTeamsResponse_TeamsEntry_DoNotUseGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) ReadPlayerTeamsResponse_TeamsEntry_DoNotUse _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<ReadPlayerTeamsResponse_TeamsEntry_DoNotUse>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsResponse_TeamsEntry_DoNotUseGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST ReadPlayerTeamsResponse_TeamsEntry_DoNotUseGlobalsTypeInternal ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_globals_.GetClassData();
+#else
+  return ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
+class ReadPlayerTeamsRequest::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<ReadPlayerTeamsRequest>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsRequest, _impl_._has_bits_);
+};
+
+constexpr ReadPlayerTeamsRequest::ParseTableT_ ReadPlayerTeamsRequest::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsRequest, _impl_._has_bits_),
+      0, // no _extensions_
+      2, 8,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967292,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      2,  // num_field_entries
+      1,  // num_aux_entries
+      offsetof(ParseTableT_, aux_entries),
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::match::ReadPlayerTeamsRequest>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      // .common.base.ServiceCallAuth auth = 2;
+      {::_pbi::TcParser::FastMtS1,
+       {18, 1, 0,
+        PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsRequest, _impl_.auth_)}},
+      // repeated uint64 player_ids = 1;
+      {::_pbi::TcParser::FastV64P1,
+       {10, 0, 0,
+        PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsRequest, _impl_.player_ids_)}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // repeated uint64 player_ids = 1;
+      {PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsRequest, _impl_.player_ids_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt64)},
+      // .common.base.ServiceCallAuth auth = 2;
+      {PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsRequest, _impl_.auth_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    }},
+    {{
+        #ifndef PROTOBUF_MESSAGE_GLOBALS
+        {::_pbi::TcParser::GetTable<::common::base::ServiceCallAuth>()},
+        #else
+        {::_pbi::FieldAuxMessageGlobals(), &::common::base::ServiceCallAuth_globals_},
+        #endif
+    }},
+    {{
+    }},
+  };
+}
+
+
+inline constexpr ReadPlayerTeamsRequest::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        player_ids_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::match::ReadPlayerTeamsRequest,
+            PROTOBUF_FIELD_OFFSET(::match::ReadPlayerTeamsRequest, _impl_.player_ids_)>()
+         }
+        ,
+        _player_ids_cached_byte_size_{0},
+        auth_{nullptr} {}
+
+template <typename>
+constexpr ReadPlayerTeamsRequest::ReadPlayerTeamsRequest(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL ReadPlayerTeamsRequest::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) ReadPlayerTeamsRequest(arena);
+}
+constexpr auto ReadPlayerTeamsRequest::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(ReadPlayerTeamsRequest), alignof(ReadPlayerTeamsRequest));
+}
+constexpr auto ReadPlayerTeamsRequest::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &ReadPlayerTeamsRequest::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<ReadPlayerTeamsRequest>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &ReadPlayerTeamsRequest::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<ReadPlayerTeamsRequest>(), &ReadPlayerTeamsRequest::ByteSizeLong,
+              &ReadPlayerTeamsRequest::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsRequest, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[23],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct ReadPlayerTeamsRequestGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr ReadPlayerTeamsRequestGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 ReadPlayerTeamsRequest_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(ReadPlayerTeamsRequest::InternalGenerateClassData_(
+            _default, &ReadPlayerTeamsRequest_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<ReadPlayerTeamsRequest>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~ReadPlayerTeamsRequestGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) ReadPlayerTeamsRequest _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<ReadPlayerTeamsRequest>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsRequestGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST ReadPlayerTeamsRequestGlobalsTypeInternal ReadPlayerTeamsRequest_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* ReadPlayerTeamsRequest_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return ReadPlayerTeamsRequest_globals_.GetClassData();
+#else
+  return ReadPlayerTeamsRequest_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
 class ListStrandedFormationsRequest::_Internal {
  public:
   using HasBits = decltype(::std::declval<ListStrandedFormationsRequest>()._impl_._has_bits_);
@@ -2885,7 +3344,7 @@ constexpr auto ListPendingBattleScriptsRequest::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[25],
+      &file_reflection_data[29],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto,
@@ -4563,6 +5022,162 @@ const ::_pbi::ClassData* ResolveStrandedFormationResponse_get_class_data() {
 }
 }  // namespace
 #endif  // PROTOBUF_CUSTOM_VTABLE
+class ReadPlayerTeamsResponse::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<ReadPlayerTeamsResponse>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsResponse, _impl_._has_bits_);
+};
+
+constexpr ReadPlayerTeamsResponse::ParseTableT_ ReadPlayerTeamsResponse::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsResponse, _impl_._has_bits_),
+      0, // no _extensions_
+      2, 0,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967292,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      2,  // num_field_entries
+      2,  // num_aux_entries
+      offsetof(ParseTableT_, aux_entries),
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::match::ReadPlayerTeamsResponse>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      // .match.ActivityBattleReject reject = 1;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ReadPlayerTeamsResponse, _impl_.reject_), 0>(),
+       {8, 0, 0,
+        PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsResponse, _impl_.reject_)}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // .match.ActivityBattleReject reject = 1;
+      {PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsResponse, _impl_.reject_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
+      // map<uint64, .match.PlayerTeam> teams = 2;
+      {PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsResponse, _impl_.teams_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcRepeated | ::_fl::kMap)},
+    }},
+    {{
+        {::_pbi::TcParser::GetMapAuxInfo(
+            0, 0, 4, 11, 0)},
+        #ifndef PROTOBUF_MESSAGE_GLOBALS
+        {::_pbi::TcParser::GetTable<::match::PlayerTeam>()},
+        #else
+        {::_pbi::FieldAuxMessageGlobals(), &::match::PlayerTeam_globals_},
+        #endif
+    }},
+    {{
+    }},
+  };
+}
+
+
+inline constexpr ReadPlayerTeamsResponse::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        reject_{static_cast< ::match::ActivityBattleReject >(0)},
+        teams_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::match::ReadPlayerTeamsResponse,
+            PROTOBUF_FIELD_OFFSET(::match::ReadPlayerTeamsResponse, _impl_.teams_)>()
+         }
+     {}
+
+template <typename>
+constexpr ReadPlayerTeamsResponse::ReadPlayerTeamsResponse(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL ReadPlayerTeamsResponse::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) ReadPlayerTeamsResponse(arena);
+}
+constexpr auto ReadPlayerTeamsResponse::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(ReadPlayerTeamsResponse), alignof(ReadPlayerTeamsResponse));
+}
+constexpr auto ReadPlayerTeamsResponse::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &ReadPlayerTeamsResponse::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<ReadPlayerTeamsResponse>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &ReadPlayerTeamsResponse::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<ReadPlayerTeamsResponse>(), &ReadPlayerTeamsResponse::ByteSizeLong,
+              &ReadPlayerTeamsResponse::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsResponse, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[26],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct ReadPlayerTeamsResponseGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr ReadPlayerTeamsResponseGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 ReadPlayerTeamsResponse_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(ReadPlayerTeamsResponse::InternalGenerateClassData_(
+            _default, &ReadPlayerTeamsResponse_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<ReadPlayerTeamsResponse>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~ReadPlayerTeamsResponseGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) ReadPlayerTeamsResponse _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<ReadPlayerTeamsResponse>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(ReadPlayerTeamsResponseGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST ReadPlayerTeamsResponseGlobalsTypeInternal ReadPlayerTeamsResponse_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* ReadPlayerTeamsResponse_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return ReadPlayerTeamsResponse_globals_.GetClassData();
+#else
+  return ReadPlayerTeamsResponse_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
 class ListStrandedFormationsResponse::_Internal {
  public:
   using HasBits = decltype(::std::declval<ListStrandedFormationsResponse>()._impl_._has_bits_);
@@ -5084,7 +5699,7 @@ constexpr auto StartGuildWarBattleRequest::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[23],
+      &file_reflection_data[27],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto,
@@ -5268,7 +5883,7 @@ constexpr auto PendingBattleScript::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[26],
+      &file_reflection_data[30],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto,
@@ -5426,7 +6041,7 @@ constexpr auto ListPendingBattleScriptsResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[27],
+      &file_reflection_data[31],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto,
@@ -5793,6 +6408,34 @@ const ::uint32_t
         2,
         3,
         0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::match::ReadPlayerTeamsRequest, _impl_._has_bits_),
+        5, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::match::ReadPlayerTeamsRequest, _impl_.player_ids_),
+        PROTOBUF_FIELD_OFFSET(::match::ReadPlayerTeamsRequest, _impl_.auth_),
+        0,
+        1,
+        0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::match::PlayerTeam, _impl_._has_bits_),
+        5, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::match::PlayerTeam, _impl_.leader_id_),
+        PROTOBUF_FIELD_OFFSET(::match::PlayerTeam, _impl_.member_ids_),
+        1,
+        0,
+        0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::match::ReadPlayerTeamsResponse_TeamsEntry_DoNotUse, _impl_._has_bits_),
+        5, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::match::ReadPlayerTeamsResponse_TeamsEntry_DoNotUse, _impl_.key_),
+        PROTOBUF_FIELD_OFFSET(::match::ReadPlayerTeamsResponse_TeamsEntry_DoNotUse, _impl_.value_),
+        0,
+        1,
+        0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::match::ReadPlayerTeamsResponse, _impl_._has_bits_),
+        5, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::match::ReadPlayerTeamsResponse, _impl_.reject_),
+        PROTOBUF_FIELD_OFFSET(::match::ReadPlayerTeamsResponse, _impl_.teams_),
+        0,
+        1,
+        0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::match::StartGuildWarBattleRequest, _impl_._has_bits_),
         11, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::match::StartGuildWarBattleRequest, _impl_.battle_config_id_),
@@ -5900,13 +6543,17 @@ static const ::_pbi::MigrationSchema
         {256, sizeof(::match::ListStrandedFormationsResponse)},
         {271, sizeof(::match::ResolveStrandedFormationRequest)},
         {290, sizeof(::match::ResolveStrandedFormationResponse)},
-        {307, sizeof(::match::StartGuildWarBattleRequest)},
-        {326, sizeof(::match::StartGuildWarBattleResponse)},
-        {339, sizeof(::match::ListPendingBattleScriptsRequest)},
-        {346, sizeof(::match::PendingBattleScript)},
-        {361, sizeof(::match::ListPendingBattleScriptsResponse)},
-        {368, sizeof(::match::ReviewBattleScriptRequest)},
-        {383, sizeof(::match::ReviewBattleScriptResponse)},
+        {307, sizeof(::match::ReadPlayerTeamsRequest)},
+        {314, sizeof(::match::PlayerTeam)},
+        {321, sizeof(::match::ReadPlayerTeamsResponse_TeamsEntry_DoNotUse)},
+        {328, sizeof(::match::ReadPlayerTeamsResponse)},
+        {335, sizeof(::match::StartGuildWarBattleRequest)},
+        {354, sizeof(::match::StartGuildWarBattleResponse)},
+        {367, sizeof(::match::ListPendingBattleScriptsRequest)},
+        {374, sizeof(::match::PendingBattleScript)},
+        {389, sizeof(::match::ListPendingBattleScriptsResponse)},
+        {396, sizeof(::match::ReviewBattleScriptRequest)},
+        {411, sizeof(::match::ReviewBattleScriptResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -5933,6 +6580,10 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
         &::match::ListStrandedFormationsResponse_globals_,
         &::match::ResolveStrandedFormationRequest_globals_,
         &::match::ResolveStrandedFormationResponse_globals_,
+        &::match::ReadPlayerTeamsRequest_globals_,
+        &::match::PlayerTeam_globals_,
+        &::match::ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_globals_,
+        &::match::ReadPlayerTeamsResponse_globals_,
         &::match::StartGuildWarBattleRequest_globals_,
         &::match::StartGuildWarBattleResponse_globals_,
         &::match::ListPendingBattleScriptsRequest_globals_,
@@ -6055,113 +6706,123 @@ const char descriptor_table_protodef_proto_2fmatch_2fmatch_5finternal_2eproto[] 
     "ormationVerdict\022+\n\tformation\030\002 \001(\0132\030.mat"
     "ch.StrandedFormation\022\016\n\006now_ms\030\003 \001(\004\022\016\n\006"
     "target\030\004 \001(\t\022\017\n\007replica\030\005 \001(\t\022\017\n\007refusal"
-    "\030\006 \001(\t\022\022\n\naudit_line\030\007 \001(\t\"\254\002\n\032StartGuil"
-    "dWarBattleRequest\022\030\n\020battle_config_id\030\001 "
-    "\001(\r\022\022\n\nmatch_mode\030\002 \001(\r\022\033\n\023attacker_play"
-    "er_ids\030\003 \003(\004\022\033\n\023defender_player_ids\030\004 \003("
-    "\004\0224\n\025ai_defender_snapshots\030\005 \003(\0132\025.Battl"
-    "ePlayerSnapshot\0220\n\020activity_context\030\006 \001("
-    "\0132\026.BattleActivityContext\022\022\n\nrequest_id\030"
-    "\007 \001(\004\022*\n\004auth\030\010 \001(\0132\034.common.base.Servic"
-    "eCallAuth\"\256\001\n\033StartGuildWarBattleRespons"
-    "e\022+\n\006reject\030\001 \001(\0162\033.match.ActivityBattle"
-    "Reject\022\032\n\022offender_player_id\030\002 \001(\004\022\032\n\022of"
-    "fender_battle_id\030\003 \001(\004\022\021\n\tbattle_id\030\004 \001("
-    "\004\022\027\n\017formation_state\030\005 \001(\r\"\\\n\037ListPendin"
-    "gBattleScriptsRequest\022\r\n\005limit\030\001 \001(\r\022*\n\004"
-    "auth\030\002 \001(\0132\034.common.base.ServiceCallAuth"
-    "\"\244\001\n\023PendingBattleScript\022\021\n\tscript_id\030\001 "
-    "\001(\004\022\027\n\017owner_player_id\030\002 \001(\004\022\020\n\010revision"
-    "\030\003 \001(\r\022\036\n\007content\030\004 \001(\0132\r.BattleScript\022\024"
-    "\n\014submitted_ms\030\005 \001(\004\022\031\n\021approved_revisio"
-    "n\030\006 \001(\r\"\200\001\n ListPendingBattleScriptsResp"
-    "onse\022/\n\006reject\030\001 \001(\0162\037.match.BattleScrip"
-    "tReviewReject\022+\n\007scripts\030\002 \003(\0132\032.match.P"
-    "endingBattleScript\"\237\001\n\031ReviewBattleScrip"
-    "tRequest\022\021\n\tscript_id\030\001 \001(\004\022\020\n\010revision\030"
-    "\002 \001(\r\022\017\n\007approve\030\003 \001(\010\022\020\n\010reviewer\030\004 \001(\t"
-    "\022\016\n\006reason\030\005 \001(\t\022*\n\004auth\030\006 \001(\0132\034.common."
-    "base.ServiceCallAuth\"M\n\032ReviewBattleScri"
-    "ptResponse\022/\n\006reject\030\001 \001(\0162\037.match.Battl"
-    "eScriptReviewReject*\271\002\n\024ActivityBattleRe"
-    "ject\022\037\n\033ACTIVITY_BATTLE_REJECT_NONE\020\000\022+\n"
-    "\'ACTIVITY_BATTLE_REJECT_INVALID_ARGUMENT"
-    "\020\001\022)\n%ACTIVITY_BATTLE_REJECT_MEMBER_OFFL"
-    "INE\020\002\022+\n\'ACTIVITY_BATTLE_REJECT_MEMBER_I"
-    "N_BATTLE\020\003\022+\n\'ACTIVITY_BATTLE_REJECT_MEM"
-    "BER_NOT_READY\020\004\022#\n\037ACTIVITY_BATTLE_REJEC"
-    "T_INTERNAL\020\005\022)\n%ACTIVITY_BATTLE_REJECT_O"
-    "UTSIDE_WINDOW\020\006*\205\001\n\025BattleOutcomeDecisio"
-    "n\022#\n\037BATTLE_OUTCOME_DECISION_UNKNOWN\020\000\022$"
-    "\n BATTLE_OUTCOME_DECISION_COMPLETE\020\001\022!\n\035"
-    "BATTLE_OUTCOME_DECISION_ABORT\020\002*\325\001\n\026Spec"
-    "tateFeaturedReject\022!\n\035SPECTATE_FEATURED_"
-    "REJECT_NONE\020\000\022&\n\"SPECTATE_FEATURED_REJEC"
-    "T_NOT_FOUND\020\001\022$\n SPECTATE_FEATURED_REJEC"
-    "T_PRIVATE\020\002\022%\n!SPECTATE_FEATURED_REJECT_"
-    "INTERNAL\020\003\022#\n\037SPECTATE_FEATURED_REJECT_D"
-    "ENIED\020\004*\302\001\n\024TrialOccupancyReject\022\037\n\033TRIA"
-    "L_OCCUPANCY_REJECT_NONE\020\000\022#\n\037TRIAL_OCCUP"
-    "ANCY_REJECT_OCCUPIED\020\001\022\037\n\033TRIAL_OCCUPANC"
-    "Y_REJECT_ROLE\020\002\022!\n\035TRIAL_OCCUPANCY_REJEC"
-    "T_DENIED\020\003\022 \n\034TRIAL_OCCUPANCY_REJECT_RET"
-    "RY\020\004*\301\001\n\026StrandedFormationClass\022(\n$STRAN"
-    "DED_FORMATION_CLASS_UNSPECIFIED\020\000\022!\n\035STR"
-    "ANDED_FORMATION_CLASS_AUTO\020\001\022.\n*STRANDED"
-    "_FORMATION_CLASS_ORIGINAL_MISMATCH\020\002\022*\n&"
-    "STRANDED_FORMATION_CLASS_SHAPE_INVALID\020\003"
-    "*\252\001\n\025StrandedFormationMode\022\'\n#STRANDED_F"
-    "ORMATION_MODE_UNSPECIFIED\020\000\022 \n\034STRANDED_"
-    "FORMATION_MODE_SHOW\020\001\022#\n\037STRANDED_FORMAT"
-    "ION_MODE_DRY_RUN\020\002\022!\n\035STRANDED_FORMATION"
-    "_MODE_ABORT\020\003*\270\002\n\030StrandedFormationVerdi"
-    "ct\022*\n&STRANDED_FORMATION_VERDICT_UNSPECI"
-    "FIED\020\000\022\'\n#STRANDED_FORMATION_VERDICT_ELI"
-    "GIBLE\020\001\022&\n\"STRANDED_FORMATION_VERDICT_RE"
-    "FUSED\020\002\022&\n\"STRANDED_FORMATION_VERDICT_CH"
-    "ANGED\020\003\022\'\n#STRANDED_FORMATION_VERDICT_RE"
-    "SOLVED\020\004\022(\n$STRANDED_FORMATION_VERDICT_N"
-    "OT_FOUND\020\005\022$\n STRANDED_FORMATION_VERDICT"
-    "_RETRY\020\006*\342\001\n\030BattleScriptReviewReject\022$\n"
-    " BATTLE_SCRIPT_REVIEW_REJECT_NONE\020\000\022&\n\"B"
-    "ATTLE_SCRIPT_REVIEW_REJECT_DENIED\020\001\022\'\n#B"
-    "ATTLE_SCRIPT_REVIEW_REJECT_INVALID\020\002\022%\n!"
-    "BATTLE_SCRIPT_REVIEW_REJECT_STALE\020\003\022(\n$B"
-    "ATTLE_SCRIPT_REVIEW_REJECT_INTERNAL\020\0042\232\n"
-    "\n\rMatchInternal\022\\\n\023StartActivityBattle\022!"
-    ".match.StartActivityBattleRequest\032\".matc"
-    "h.StartActivityBattleResponse\022_\n\024CancelA"
-    "ctivityBattle\022\".match.CancelActivityBatt"
-    "leRequest\032#.match.CancelActivityBattleRe"
-    "sponse\022\\\n\023CommitBattleOutcome\022!.match.Co"
-    "mmitBattleOutcomeRequest\032\".match.CommitB"
-    "attleOutcomeResponse\022\\\n\023SetSpectateFeatu"
-    "red\022!.match.SetSpectateFeaturedRequest\032\""
-    ".match.SetSpectateFeaturedResponse\022b\n\025Ac"
-    "quireTrialOccupancy\022#.match.AcquireTrial"
-    "OccupancyRequest\032$.match.AcquireTrialOcc"
-    "upancyResponse\022b\n\025ReleaseTrialOccupancy\022"
-    "#.match.ReleaseTrialOccupancyRequest\032$.m"
-    "atch.ReleaseTrialOccupancyResponse\022\\\n\023Ge"
-    "tBattleCompletion\022!.match.GetBattleCompl"
-    "etionRequest\032\".match.GetBattleCompletion"
-    "Response\022n\n\031GetBattleTerminalDecision\022\'."
-    "match.GetBattleTerminalDecisionRequest\032("
-    ".match.GetBattleTerminalDecisionResponse"
-    "\022e\n\026ListStrandedFormations\022$.match.ListS"
-    "trandedFormationsRequest\032%.match.ListStr"
-    "andedFormationsResponse\022k\n\030ResolveStrand"
-    "edFormation\022&.match.ResolveStrandedForma"
-    "tionRequest\032\'.match.ResolveStrandedForma"
-    "tionResponse\022k\n\030ListPendingBattleScripts"
-    "\022&.match.ListPendingBattleScriptsRequest"
-    "\032\'.match.ListPendingBattleScriptsRespons"
-    "e\022Y\n\022ReviewBattleScript\022 .match.ReviewBa"
-    "ttleScriptRequest\032!.match.ReviewBattleSc"
-    "riptResponse\022\\\n\023StartGuildWarBattle\022!.ma"
-    "tch.StartGuildWarBattleRequest\032\".match.S"
-    "tartGuildWarBattleResponseB\024Z\013match/matc"
-    "h\200\001\000\230\324a\025b\006proto3"
+    "\030\006 \001(\t\022\022\n\naudit_line\030\007 \001(\t\"X\n\026ReadPlayer"
+    "TeamsRequest\022\022\n\nplayer_ids\030\001 \003(\004\022*\n\004auth"
+    "\030\002 \001(\0132\034.common.base.ServiceCallAuth\"3\n\n"
+    "PlayerTeam\022\021\n\tleader_id\030\001 \001(\004\022\022\n\nmember_"
+    "ids\030\002 \003(\004\"\301\001\n\027ReadPlayerTeamsResponse\022+\n"
+    "\006reject\030\001 \001(\0162\033.match.ActivityBattleReje"
+    "ct\0228\n\005teams\030\002 \003(\0132).match.ReadPlayerTeam"
+    "sResponse.TeamsEntry\032\?\n\nTeamsEntry\022\013\n\003ke"
+    "y\030\001 \001(\004\022 \n\005value\030\002 \001(\0132\021.match.PlayerTea"
+    "m:\0028\001\"\254\002\n\032StartGuildWarBattleRequest\022\030\n\020"
+    "battle_config_id\030\001 \001(\r\022\022\n\nmatch_mode\030\002 \001"
+    "(\r\022\033\n\023attacker_player_ids\030\003 \003(\004\022\033\n\023defen"
+    "der_player_ids\030\004 \003(\004\0224\n\025ai_defender_snap"
+    "shots\030\005 \003(\0132\025.BattlePlayerSnapshot\0220\n\020ac"
+    "tivity_context\030\006 \001(\0132\026.BattleActivityCon"
+    "text\022\022\n\nrequest_id\030\007 \001(\004\022*\n\004auth\030\010 \001(\0132\034"
+    ".common.base.ServiceCallAuth\"\256\001\n\033StartGu"
+    "ildWarBattleResponse\022+\n\006reject\030\001 \001(\0162\033.m"
+    "atch.ActivityBattleReject\022\032\n\022offender_pl"
+    "ayer_id\030\002 \001(\004\022\032\n\022offender_battle_id\030\003 \001("
+    "\004\022\021\n\tbattle_id\030\004 \001(\004\022\027\n\017formation_state\030"
+    "\005 \001(\r\"\\\n\037ListPendingBattleScriptsRequest"
+    "\022\r\n\005limit\030\001 \001(\r\022*\n\004auth\030\002 \001(\0132\034.common.b"
+    "ase.ServiceCallAuth\"\244\001\n\023PendingBattleScr"
+    "ipt\022\021\n\tscript_id\030\001 \001(\004\022\027\n\017owner_player_i"
+    "d\030\002 \001(\004\022\020\n\010revision\030\003 \001(\r\022\036\n\007content\030\004 \001"
+    "(\0132\r.BattleScript\022\024\n\014submitted_ms\030\005 \001(\004\022"
+    "\031\n\021approved_revision\030\006 \001(\r\"\200\001\n ListPendi"
+    "ngBattleScriptsResponse\022/\n\006reject\030\001 \001(\0162"
+    "\037.match.BattleScriptReviewReject\022+\n\007scri"
+    "pts\030\002 \003(\0132\032.match.PendingBattleScript\"\237\001"
+    "\n\031ReviewBattleScriptRequest\022\021\n\tscript_id"
+    "\030\001 \001(\004\022\020\n\010revision\030\002 \001(\r\022\017\n\007approve\030\003 \001("
+    "\010\022\020\n\010reviewer\030\004 \001(\t\022\016\n\006reason\030\005 \001(\t\022*\n\004a"
+    "uth\030\006 \001(\0132\034.common.base.ServiceCallAuth\""
+    "M\n\032ReviewBattleScriptResponse\022/\n\006reject\030"
+    "\001 \001(\0162\037.match.BattleScriptReviewReject*\271"
+    "\002\n\024ActivityBattleReject\022\037\n\033ACTIVITY_BATT"
+    "LE_REJECT_NONE\020\000\022+\n\'ACTIVITY_BATTLE_REJE"
+    "CT_INVALID_ARGUMENT\020\001\022)\n%ACTIVITY_BATTLE"
+    "_REJECT_MEMBER_OFFLINE\020\002\022+\n\'ACTIVITY_BAT"
+    "TLE_REJECT_MEMBER_IN_BATTLE\020\003\022+\n\'ACTIVIT"
+    "Y_BATTLE_REJECT_MEMBER_NOT_READY\020\004\022#\n\037AC"
+    "TIVITY_BATTLE_REJECT_INTERNAL\020\005\022)\n%ACTIV"
+    "ITY_BATTLE_REJECT_OUTSIDE_WINDOW\020\006*\205\001\n\025B"
+    "attleOutcomeDecision\022#\n\037BATTLE_OUTCOME_D"
+    "ECISION_UNKNOWN\020\000\022$\n BATTLE_OUTCOME_DECI"
+    "SION_COMPLETE\020\001\022!\n\035BATTLE_OUTCOME_DECISI"
+    "ON_ABORT\020\002*\325\001\n\026SpectateFeaturedReject\022!\n"
+    "\035SPECTATE_FEATURED_REJECT_NONE\020\000\022&\n\"SPEC"
+    "TATE_FEATURED_REJECT_NOT_FOUND\020\001\022$\n SPEC"
+    "TATE_FEATURED_REJECT_PRIVATE\020\002\022%\n!SPECTA"
+    "TE_FEATURED_REJECT_INTERNAL\020\003\022#\n\037SPECTAT"
+    "E_FEATURED_REJECT_DENIED\020\004*\302\001\n\024TrialOccu"
+    "pancyReject\022\037\n\033TRIAL_OCCUPANCY_REJECT_NO"
+    "NE\020\000\022#\n\037TRIAL_OCCUPANCY_REJECT_OCCUPIED\020"
+    "\001\022\037\n\033TRIAL_OCCUPANCY_REJECT_ROLE\020\002\022!\n\035TR"
+    "IAL_OCCUPANCY_REJECT_DENIED\020\003\022 \n\034TRIAL_O"
+    "CCUPANCY_REJECT_RETRY\020\004*\301\001\n\026StrandedForm"
+    "ationClass\022(\n$STRANDED_FORMATION_CLASS_U"
+    "NSPECIFIED\020\000\022!\n\035STRANDED_FORMATION_CLASS"
+    "_AUTO\020\001\022.\n*STRANDED_FORMATION_CLASS_ORIG"
+    "INAL_MISMATCH\020\002\022*\n&STRANDED_FORMATION_CL"
+    "ASS_SHAPE_INVALID\020\003*\252\001\n\025StrandedFormatio"
+    "nMode\022\'\n#STRANDED_FORMATION_MODE_UNSPECI"
+    "FIED\020\000\022 \n\034STRANDED_FORMATION_MODE_SHOW\020\001"
+    "\022#\n\037STRANDED_FORMATION_MODE_DRY_RUN\020\002\022!\n"
+    "\035STRANDED_FORMATION_MODE_ABORT\020\003*\270\002\n\030Str"
+    "andedFormationVerdict\022*\n&STRANDED_FORMAT"
+    "ION_VERDICT_UNSPECIFIED\020\000\022\'\n#STRANDED_FO"
+    "RMATION_VERDICT_ELIGIBLE\020\001\022&\n\"STRANDED_F"
+    "ORMATION_VERDICT_REFUSED\020\002\022&\n\"STRANDED_F"
+    "ORMATION_VERDICT_CHANGED\020\003\022\'\n#STRANDED_F"
+    "ORMATION_VERDICT_RESOLVED\020\004\022(\n$STRANDED_"
+    "FORMATION_VERDICT_NOT_FOUND\020\005\022$\n STRANDE"
+    "D_FORMATION_VERDICT_RETRY\020\006*\342\001\n\030BattleSc"
+    "riptReviewReject\022$\n BATTLE_SCRIPT_REVIEW"
+    "_REJECT_NONE\020\000\022&\n\"BATTLE_SCRIPT_REVIEW_R"
+    "EJECT_DENIED\020\001\022\'\n#BATTLE_SCRIPT_REVIEW_R"
+    "EJECT_INVALID\020\002\022%\n!BATTLE_SCRIPT_REVIEW_"
+    "REJECT_STALE\020\003\022(\n$BATTLE_SCRIPT_REVIEW_R"
+    "EJECT_INTERNAL\020\0042\354\n\n\rMatchInternal\022\\\n\023St"
+    "artActivityBattle\022!.match.StartActivityB"
+    "attleRequest\032\".match.StartActivityBattle"
+    "Response\022_\n\024CancelActivityBattle\022\".match"
+    ".CancelActivityBattleRequest\032#.match.Can"
+    "celActivityBattleResponse\022\\\n\023CommitBattl"
+    "eOutcome\022!.match.CommitBattleOutcomeRequ"
+    "est\032\".match.CommitBattleOutcomeResponse\022"
+    "\\\n\023SetSpectateFeatured\022!.match.SetSpecta"
+    "teFeaturedRequest\032\".match.SetSpectateFea"
+    "turedResponse\022b\n\025AcquireTrialOccupancy\022#"
+    ".match.AcquireTrialOccupancyRequest\032$.ma"
+    "tch.AcquireTrialOccupancyResponse\022b\n\025Rel"
+    "easeTrialOccupancy\022#.match.ReleaseTrialO"
+    "ccupancyRequest\032$.match.ReleaseTrialOccu"
+    "pancyResponse\022\\\n\023GetBattleCompletion\022!.m"
+    "atch.GetBattleCompletionRequest\032\".match."
+    "GetBattleCompletionResponse\022n\n\031GetBattle"
+    "TerminalDecision\022\'.match.GetBattleTermin"
+    "alDecisionRequest\032(.match.GetBattleTermi"
+    "nalDecisionResponse\022e\n\026ListStrandedForma"
+    "tions\022$.match.ListStrandedFormationsRequ"
+    "est\032%.match.ListStrandedFormationsRespon"
+    "se\022k\n\030ResolveStrandedFormation\022&.match.R"
+    "esolveStrandedFormationRequest\032\'.match.R"
+    "esolveStrandedFormationResponse\022k\n\030ListP"
+    "endingBattleScripts\022&.match.ListPendingB"
+    "attleScriptsRequest\032\'.match.ListPendingB"
+    "attleScriptsResponse\022Y\n\022ReviewBattleScri"
+    "pt\022 .match.ReviewBattleScriptRequest\032!.m"
+    "atch.ReviewBattleScriptResponse\022\\\n\023Start"
+    "GuildWarBattle\022!.match.StartGuildWarBatt"
+    "leRequest\032\".match.StartGuildWarBattleRes"
+    "ponse\022P\n\017ReadPlayerTeams\022\035.match.ReadPla"
+    "yerTeamsRequest\032\036.match.ReadPlayerTeamsR"
+    "esponseB\024Z\013match/match\200\001\000\230\324a\025b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto_deps[6] = {
@@ -6176,13 +6837,13 @@ static ::absl::once_flag descriptor_table_proto_2fmatch_2fmatch_5finternal_2epro
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto = {
     false,
     false,
-    8736,
+    9157,
     descriptor_table_protodef_proto_2fmatch_2fmatch_5finternal_2eproto,
     "proto/match/match_internal.proto",
     &descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto_once,
     descriptor_table_proto_2fmatch_2fmatch_5finternal_2eproto_deps,
     6,
-    30,
+    34,
     schemas,
     file_message_globals,
     TableStruct_proto_2fmatch_2fmatch_5finternal_2eproto::offsets,
@@ -13963,6 +14624,811 @@ void ResolveStrandedFormationResponse::InternalSwap(ResolveStrandedFormationResp
 }
 
 ::google::protobuf::Metadata ResolveStrandedFormationResponse::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+void ReadPlayerTeamsRequest::clear_auth() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.auth_ != nullptr) _impl_.auth_->Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+ReadPlayerTeamsRequest::ReadPlayerTeamsRequest(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, ReadPlayerTeamsRequest_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:match.ReadPlayerTeamsRequest)
+}
+PROTOBUF_NDEBUG_INLINE ReadPlayerTeamsRequest::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+    [[maybe_unused]] const ::match::ReadPlayerTeamsRequest& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        player_ids_ {
+          visibility, ::_pbi::InternalMetadataOffset::Build<
+              ::match::ReadPlayerTeamsRequest,
+              PROTOBUF_FIELD_OFFSET(::match::ReadPlayerTeamsRequest, _impl_.player_ids_)>()
+          , from.player_ids_
+        }
+        ,
+        _player_ids_cached_byte_size_{0} {}
+
+ReadPlayerTeamsRequest::ReadPlayerTeamsRequest(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
+    const ReadPlayerTeamsRequest& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, ReadPlayerTeamsRequest_get_class_data()) {
+
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  ReadPlayerTeamsRequest* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.auth_ = (CheckHasBit(cached_has_bits, 0x00000002U))
+                ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.auth_)
+                : nullptr;
+
+  // @@protoc_insertion_point(copy_constructor:match.ReadPlayerTeamsRequest)
+}
+PROTOBUF_NDEBUG_INLINE ReadPlayerTeamsRequest::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0},
+        player_ids_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::match::ReadPlayerTeamsRequest,
+            PROTOBUF_FIELD_OFFSET(::match::ReadPlayerTeamsRequest, _impl_.player_ids_)>()
+         }
+        ,
+        _player_ids_cached_byte_size_{0} {}
+
+inline void ReadPlayerTeamsRequest::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.auth_ = {};
+}
+ReadPlayerTeamsRequest::~ReadPlayerTeamsRequest() {
+  // @@protoc_insertion_point(destructor:match.ReadPlayerTeamsRequest)
+  SharedDtor(*this);
+}
+inline void ReadPlayerTeamsRequest::SharedDtor(MessageLite& self) {
+  ReadPlayerTeamsRequest& this_ = static_cast<ReadPlayerTeamsRequest&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  delete this_._impl_.auth_;
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull ReadPlayerTeamsRequest_class_data_ =
+        ReadPlayerTeamsRequest::InternalGenerateClassData_(ReadPlayerTeamsRequest_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+ReadPlayerTeamsRequest::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&ReadPlayerTeamsRequest_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(ReadPlayerTeamsRequest_class_data_.tc_table);
+  return ReadPlayerTeamsRequest_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+ReadPlayerTeamsRequest::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&ReadPlayerTeamsRequest_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&ReadPlayerTeamsRequest_globals_));
+  return ReadPlayerTeamsRequest_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const ReadPlayerTeamsRequest::ParseTableT_
+    ReadPlayerTeamsRequest::_table_ =
+        ReadPlayerTeamsRequest::InternalGenerateParseTable_(ReadPlayerTeamsRequest_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void ReadPlayerTeamsRequest::Clear() {
+// @@protoc_insertion_point(message_clear_start:match.ReadPlayerTeamsRequest)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      _impl_.player_ids_.Clear();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      ABSL_DCHECK(_impl_.auth_ != nullptr);
+      _impl_.auth_->Clear();
+    }
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL ReadPlayerTeamsRequest::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const ReadPlayerTeamsRequest& this_ = static_cast<const ReadPlayerTeamsRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL ReadPlayerTeamsRequest::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const ReadPlayerTeamsRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:match.ReadPlayerTeamsRequest)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // repeated uint64 player_ids = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    {
+      int byte_size = this_._impl_._player_ids_cached_byte_size_.Get();
+      if (byte_size > 0) {
+        target = stream->WriteUInt64Packed(
+            1, this_._internal_player_ids(), byte_size, target);
+      }
+    }
+  }
+
+  // .common.base.ServiceCallAuth auth = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+        2, *this_._impl_.auth_, this_._impl_.auth_->GetCachedSize(), target,
+        stream);
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:match.ReadPlayerTeamsRequest)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t ReadPlayerTeamsRequest::ByteSizeLong(const MessageLite& base) {
+  const ReadPlayerTeamsRequest& this_ = static_cast<const ReadPlayerTeamsRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t ReadPlayerTeamsRequest::ByteSizeLong() const {
+  const ReadPlayerTeamsRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:match.ReadPlayerTeamsRequest)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    // repeated uint64 player_ids = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      total_size +=
+          ::_pbi::WireFormatLite::UInt64SizeWithPackedTagSize(
+              this_._internal_player_ids(), 1,
+              this_._impl_._player_ids_cached_byte_size_);
+    }
+    // .common.base.ServiceCallAuth auth = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      total_size += 1 +
+                    ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.auth_);
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void ReadPlayerTeamsRequest::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<ReadPlayerTeamsRequest*>(&to_msg);
+  auto& from = static_cast<const ReadPlayerTeamsRequest&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  ::google::protobuf::Arena* arena = _this->GetArena();
+  // @@protoc_insertion_point(class_specific_merge_from_start:match.ReadPlayerTeamsRequest)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      _this->_internal_mutable_player_ids()->MergeFrom(from._internal_player_ids());
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      ABSL_DCHECK(from._impl_.auth_ != nullptr);
+      if (_this->_impl_.auth_ == nullptr) {
+        _this->_impl_.auth_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.auth_);
+      } else {
+        _this->_impl_.auth_->MergeFrom(*from._impl_.auth_);
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void ReadPlayerTeamsRequest::CopyFrom(const ReadPlayerTeamsRequest& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:match.ReadPlayerTeamsRequest)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void ReadPlayerTeamsRequest::InternalSwap(ReadPlayerTeamsRequest* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  _impl_.player_ids_.InternalSwap(&other->_impl_.player_ids_);
+  swap(_impl_.auth_, other->_impl_.auth_);
+}
+
+::google::protobuf::Metadata ReadPlayerTeamsRequest::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+PlayerTeam::PlayerTeam(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, PlayerTeam_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:match.PlayerTeam)
+}
+PROTOBUF_NDEBUG_INLINE PlayerTeam::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+    [[maybe_unused]] const ::match::PlayerTeam& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        member_ids_ {
+          visibility, ::_pbi::InternalMetadataOffset::Build<
+              ::match::PlayerTeam,
+              PROTOBUF_FIELD_OFFSET(::match::PlayerTeam, _impl_.member_ids_)>()
+          , from.member_ids_
+        }
+        ,
+        _member_ids_cached_byte_size_{0} {}
+
+PlayerTeam::PlayerTeam(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
+    const PlayerTeam& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, PlayerTeam_get_class_data()) {
+
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  PlayerTeam* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  _impl_.leader_id_ = from._impl_.leader_id_;
+
+  // @@protoc_insertion_point(copy_constructor:match.PlayerTeam)
+}
+PROTOBUF_NDEBUG_INLINE PlayerTeam::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0},
+        member_ids_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::match::PlayerTeam,
+            PROTOBUF_FIELD_OFFSET(::match::PlayerTeam, _impl_.member_ids_)>()
+         }
+        ,
+        _member_ids_cached_byte_size_{0} {}
+
+inline void PlayerTeam::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.leader_id_ = {};
+}
+PlayerTeam::~PlayerTeam() {
+  // @@protoc_insertion_point(destructor:match.PlayerTeam)
+  SharedDtor(*this);
+}
+inline void PlayerTeam::SharedDtor(MessageLite& self) {
+  PlayerTeam& this_ = static_cast<PlayerTeam&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull PlayerTeam_class_data_ =
+        PlayerTeam::InternalGenerateClassData_(PlayerTeam_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+PlayerTeam::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&PlayerTeam_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(PlayerTeam_class_data_.tc_table);
+  return PlayerTeam_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+PlayerTeam::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&PlayerTeam_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&PlayerTeam_globals_));
+  return PlayerTeam_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const PlayerTeam::ParseTableT_
+    PlayerTeam::_table_ =
+        PlayerTeam::InternalGenerateParseTable_(PlayerTeam_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void PlayerTeam::Clear() {
+// @@protoc_insertion_point(message_clear_start:match.PlayerTeam)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _impl_.member_ids_.Clear();
+  }
+  _impl_.leader_id_ = ::uint64_t{0u};
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL PlayerTeam::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const PlayerTeam& this_ = static_cast<const PlayerTeam&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL PlayerTeam::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const PlayerTeam& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:match.PlayerTeam)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // uint64 leader_id = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (this_._internal_leader_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          1, this_._internal_leader_id(), target);
+    }
+  }
+
+  // repeated uint64 member_ids = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    {
+      int byte_size = this_._impl_._member_ids_cached_byte_size_.Get();
+      if (byte_size > 0) {
+        target = stream->WriteUInt64Packed(
+            2, this_._internal_member_ids(), byte_size, target);
+      }
+    }
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:match.PlayerTeam)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t PlayerTeam::ByteSizeLong(const MessageLite& base) {
+  const PlayerTeam& this_ = static_cast<const PlayerTeam&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t PlayerTeam::ByteSizeLong() const {
+  const PlayerTeam& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:match.PlayerTeam)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    // repeated uint64 member_ids = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      total_size +=
+          ::_pbi::WireFormatLite::UInt64SizeWithPackedTagSize(
+              this_._internal_member_ids(), 1,
+              this_._impl_._member_ids_cached_byte_size_);
+    }
+    // uint64 leader_id = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (this_._internal_leader_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_leader_id());
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void PlayerTeam::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<PlayerTeam*>(&to_msg);
+  auto& from = static_cast<const PlayerTeam&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(class_specific_merge_from_start:match.PlayerTeam)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      _this->_internal_mutable_member_ids()->MergeFrom(from._internal_member_ids());
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (from._internal_leader_id() != 0) {
+        _this->_impl_.leader_id_ = from._impl_.leader_id_;
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void PlayerTeam::CopyFrom(const PlayerTeam& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:match.PlayerTeam)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void PlayerTeam::InternalSwap(PlayerTeam* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  _impl_.member_ids_.InternalSwap(&other->_impl_.member_ids_);
+  swap(_impl_.leader_id_, other->_impl_.leader_id_);
+}
+
+::google::protobuf::Metadata PlayerTeam::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::ReadPlayerTeamsResponse_TeamsEntry_DoNotUse() : SuperType(ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_get_class_data()) {}
+ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::ReadPlayerTeamsResponse_TeamsEntry_DoNotUse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+    : SuperType(arena, ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_get_class_data()) {}
+#else   // PROTOBUF_CUSTOM_VTABLE
+ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::ReadPlayerTeamsResponse_TeamsEntry_DoNotUse() : SuperType() {}
+ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::ReadPlayerTeamsResponse_TeamsEntry_DoNotUse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena) : SuperType(arena) {}
+#endif  // PROTOBUF_CUSTOM_VTABLE
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_class_data_ =
+        ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::InternalGenerateClassData_(ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_globals_._default);
+
+// including ~ all the vtables and everything they use become part
+// of the same ~ SCC.
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_class_data_.tc_table);
+  return ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_globals_));
+  return ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::ParseTableT_
+    ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::_table_ =
+        ReadPlayerTeamsResponse_TeamsEntry_DoNotUse::InternalGenerateParseTable_(ReadPlayerTeamsResponse_TeamsEntry_DoNotUse_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+// ===================================================================
+
+ReadPlayerTeamsResponse::ReadPlayerTeamsResponse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, ReadPlayerTeamsResponse_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:match.ReadPlayerTeamsResponse)
+}
+PROTOBUF_NDEBUG_INLINE ReadPlayerTeamsResponse::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+    [[maybe_unused]] const ::match::ReadPlayerTeamsResponse& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        teams_ {
+          visibility, ::_pbi::InternalMetadataOffset::Build<
+              ::match::ReadPlayerTeamsResponse,
+              PROTOBUF_FIELD_OFFSET(::match::ReadPlayerTeamsResponse, _impl_.teams_)>()
+          , from.teams_
+        }
+     {}
+
+ReadPlayerTeamsResponse::ReadPlayerTeamsResponse(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
+    const ReadPlayerTeamsResponse& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, ReadPlayerTeamsResponse_get_class_data()) {
+
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  ReadPlayerTeamsResponse* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  _impl_.reject_ = from._impl_.reject_;
+
+  // @@protoc_insertion_point(copy_constructor:match.ReadPlayerTeamsResponse)
+}
+PROTOBUF_NDEBUG_INLINE ReadPlayerTeamsResponse::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0},
+        teams_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::match::ReadPlayerTeamsResponse,
+            PROTOBUF_FIELD_OFFSET(::match::ReadPlayerTeamsResponse, _impl_.teams_)>()
+         }
+     {}
+
+inline void ReadPlayerTeamsResponse::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.reject_ = {};
+}
+ReadPlayerTeamsResponse::~ReadPlayerTeamsResponse() {
+  // @@protoc_insertion_point(destructor:match.ReadPlayerTeamsResponse)
+  SharedDtor(*this);
+}
+inline void ReadPlayerTeamsResponse::SharedDtor(MessageLite& self) {
+  ReadPlayerTeamsResponse& this_ = static_cast<ReadPlayerTeamsResponse&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull ReadPlayerTeamsResponse_class_data_ =
+        ReadPlayerTeamsResponse::InternalGenerateClassData_(ReadPlayerTeamsResponse_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+ReadPlayerTeamsResponse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&ReadPlayerTeamsResponse_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(ReadPlayerTeamsResponse_class_data_.tc_table);
+  return ReadPlayerTeamsResponse_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+ReadPlayerTeamsResponse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&ReadPlayerTeamsResponse_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&ReadPlayerTeamsResponse_globals_));
+  return ReadPlayerTeamsResponse_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const ReadPlayerTeamsResponse::ParseTableT_
+    ReadPlayerTeamsResponse::_table_ =
+        ReadPlayerTeamsResponse::InternalGenerateParseTable_(ReadPlayerTeamsResponse_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void ReadPlayerTeamsResponse::Clear() {
+// @@protoc_insertion_point(message_clear_start:match.ReadPlayerTeamsResponse)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    _impl_.reject_ = 0;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      _impl_.teams_.Clear();
+    }
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL ReadPlayerTeamsResponse::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const ReadPlayerTeamsResponse& this_ = static_cast<const ReadPlayerTeamsResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL ReadPlayerTeamsResponse::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const ReadPlayerTeamsResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:match.ReadPlayerTeamsResponse)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // .match.ActivityBattleReject reject = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (this_._internal_reject() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteEnumToArray(
+          1, this_._internal_reject(), target);
+    }
+  }
+
+  // map<uint64, .match.PlayerTeam> teams = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (!this_._internal_teams().empty()) {
+      using MapType = ::google::protobuf::Map<::uint64_t, ::match::PlayerTeam>;
+      using WireHelper = _pbi::MapEntryFuncs<::uint64_t, ::match::PlayerTeam,
+                                     _pbi::WireFormatLite::TYPE_UINT64,
+                                     _pbi::WireFormatLite::TYPE_MESSAGE>;
+      const auto& field = this_._internal_teams();
+
+      if (stream->IsSerializationDeterministic() && field.size() > 1) {
+        for (const auto& entry : ::google::protobuf::internal::MapSorterFlat<MapType>(field)) {
+          target = WireHelper::InternalSerialize(
+              2, entry.first, entry.second, target, stream);
+        }
+      } else {
+        for (const auto& entry : field) {
+          target = WireHelper::InternalSerialize(
+              2, entry.first, entry.second, target, stream);
+        }
+      }
+    }
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:match.ReadPlayerTeamsResponse)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t ReadPlayerTeamsResponse::ByteSizeLong(const MessageLite& base) {
+  const ReadPlayerTeamsResponse& this_ = static_cast<const ReadPlayerTeamsResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t ReadPlayerTeamsResponse::ByteSizeLong() const {
+  const ReadPlayerTeamsResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:match.ReadPlayerTeamsResponse)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    // .match.ActivityBattleReject reject = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (this_._internal_reject() != 0) {
+        total_size += 1 +
+                      ::_pbi::WireFormatLite::EnumSize(this_._internal_reject());
+      }
+    }
+    // map<uint64, .match.PlayerTeam> teams = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      total_size +=
+          1 * ::google::protobuf::internal::FromIntSize(this_._internal_teams_size());
+      for (const auto& entry : this_._internal_teams()) {
+        total_size += _pbi::MapEntryFuncs<::uint64_t, ::match::PlayerTeam,
+                                       _pbi::WireFormatLite::TYPE_UINT64,
+                                       _pbi::WireFormatLite::TYPE_MESSAGE>::ByteSizeLong(entry.first, entry.second);
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void ReadPlayerTeamsResponse::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<ReadPlayerTeamsResponse*>(&to_msg);
+  auto& from = static_cast<const ReadPlayerTeamsResponse&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(class_specific_merge_from_start:match.ReadPlayerTeamsResponse)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (from._internal_reject() != 0) {
+        _this->_impl_.reject_ = from._impl_.reject_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      _this->_impl_.teams_.MergeFrom(from._impl_.teams_);
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void ReadPlayerTeamsResponse::CopyFrom(const ReadPlayerTeamsResponse& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:match.ReadPlayerTeamsResponse)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void ReadPlayerTeamsResponse::InternalSwap(ReadPlayerTeamsResponse* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  swap(_impl_.reject_, other->_impl_.reject_);
+  _impl_.teams_.InternalSwap(&other->_impl_.teams_);
+}
+
+::google::protobuf::Metadata ReadPlayerTeamsResponse::GetMetadata() const {
   return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
 }
 // ===================================================================

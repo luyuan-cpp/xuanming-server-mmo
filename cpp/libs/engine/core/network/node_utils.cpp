@@ -49,7 +49,7 @@ namespace
 	//
 	// 状态取自 muduo_grpc::Channel(docs/design/grpc-muduo-transport.md §5):IDLE = 没有连接;CONNECTING = 正在建 TCP、
 	// 等对端首个 SETTINGS,单次尝试上限 connect_timeout(20s);READY = 收到对端 SETTINGS;TRANSIENT_FAILURE = 本次尝试
-	// 失败、按 1s × 1.6(±20%)封顶 120s 退避,期间新调用立即失败;SHUTDOWN = 通道已析构。
+	// 失败、按 1s × 1.6(±20%)封顶 5s 退避,期间新调用立即失败;SHUTDOWN = 通道已析构。
 	//
 	// 为什么 ② 算可用(直连其他 Go 服务的选点经 SendableGrpcNodes 用同一条 ①② 规则,只是没有 ③ 兜底):
 	// - 只认 READY 会在两种正常情形下一个都挑不到:

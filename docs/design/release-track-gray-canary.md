@@ -82,7 +82,7 @@ zone 内类型不用这条规则：zone 只有一条轨道，按 zone 选就够�
 
 全局服务的金丝雀副本只接金丝雀会话经 router 来的客户端请求：
 
-- 内部调用方连不到它。K8s 上的全局服务里只有 match 注册 go-zero 服务键（`matchservice.rpc`），guild 的 `MatchRpc` 按这个键发现它。go-zero 按「键 + `/`」前缀发现，所以 match 的金丝雀副本改登记在 `matchservice.rpc.canary` 下，guild 就发现不到它；canary 进程登记了 go-zero 键而键名不以 `.canary` 结尾时拒启（`go/match/match_service.go` 的 `validateReleaseTrackRegistration`），配错不会悄悄把内部调用送进新版本。其余全局服务不注册 go-zero 键（chat、friend、trade、player_inbox 的配置校验拒绝非空 `Etcd.Key`，mail、rank 由 `domainhost` 清空，guild 没有这一段），内部调用方走 K8s Service（`selector: {app: <svc>}`）或 `NodeInfo` 前缀。所以金丝雀副本的 Pod 不能带 `app: <svc>` 标签；前缀的消费方要按轨道过滤：router 和 C++ 在批 1、批 2 做了，match 的 `NodeWatcher` 在批 2b 加了 `StableOnly()`。
+- 内部调用方连不到它。K8s 上的全局服务里只有 match 注册服务地址键（`matchservice.rpc`；2026-12-24 起由 `shared/noderegistry` 写，不再经 go-zero，键的格式没变），guild 的 `MatchRpc` 按这个键发现它。go-zero 按「键 + `/`」前缀发现，所以 match 的金丝雀副本改登记在 `matchservice.rpc.canary` 下，guild 就发现不到它；canary 进程登记了 go-zero 键而键名不以 `.canary` 结尾时拒启（`go/match/match_service.go` 的 `validateReleaseTrackRegistration`），配错不会悄悄把内部调用送进新版本。其余全局服务不注册 go-zero 键（chat、friend、trade、player_inbox 的配置校验拒绝非空 `Etcd.Key`，mail、rank 由 `domainhost` 清空，guild 没有这一段），内部调用方走 K8s Service（`selector: {app: <svc>}`）或 `NodeInfo` 前缀。所以金丝雀副本的 Pod 不能带 `app: <svc>` 标签；前缀的消费方要按轨道过滤：router 和 C++ 在批 1、批 2 做了，match 的 `NodeWatcher` 在批 2b 加了 `StableOnly()`。
 - 不参加任何全局作用域的单例选主、Kafka 消费组、后台租约和清理任务。
 
 C++ 的服务间调用同样只连 stable：除 gate 以外的 C++ 节点（scene、battle）发现不分 zone 的类型时，canary 和轨道认不出的节点一律不收，在进发现快照之前就拦下，所以 `NodeConnector::ConnectAllNodes` 也连不到它们（批 2，`service_discovery_manager.cpp` 的 `AddServiceNode`）。gate 不受这条限制：它选 router 和直连模式下的业务服务，都是客户端请求链路，由 `PickRandomNode` 按 gate 自身轨道选。

@@ -729,15 +729,17 @@ func TestAbandon_CounterpartyMatchesRejected(t *testing.T) {
 	require.NoError(t, f.store.Abandon(f.ctx, shopOp, abandonAt))
 
 	counters := []struct {
-		kind pb.GuildDailyCounterKind
-		ref  uint32
+		kind   pb.GuildDailyCounterKind
+		ref    uint32
+		period uint32
 	}{
-		{pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1},
-		{pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_SHOP, 101},
+		{pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, econWeekKey},
+		{pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_SHOP, 101, econDayKey},
 	}
 	for _, c := range counters {
-		abUsed, _ := econCounterUsed(t, f, abandoner, c.kind, c.ref, econDayKey)
-		rjUsed, _ := econCounterUsed(t, f, rejectee, c.kind, c.ref, econDayKey)
+		abUsed, abFound := econCounterUsed(t, f, abandoner, c.kind, c.ref, c.period)
+		rjUsed, rjFound := econCounterUsed(t, f, rejectee, c.kind, c.ref, c.period)
+		require.True(t, abFound && rjFound, "计数行还在,只是退回到 0(kind=%s)", c.kind)
 		assert.Zero(t, abUsed, "放弃退回计数(kind=%s)", c.kind)
 		assert.Equal(t, rjUsed, abUsed, "与 REJECTED 退得一样多(kind=%s)", c.kind)
 	}

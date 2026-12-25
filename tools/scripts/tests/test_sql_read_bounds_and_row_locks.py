@@ -1,4 +1,4 @@
-"""check_sql_read_bounds_and_row_locks.py(读量上界、先查再插、成批改、两个列的 OR 守卫)的单元测试;在临时目录里搭一棵小树,不扫真仓库。
+"""check_sql_read_bounds_and_row_locks.py(读量上界、先查再插、成批改、两个列的 OR、扔掉的错误守卫)的单元测试;在临时目录里搭一棵小树,不扫真仓库。
 
 全量检查由 CI 直接运行 tools/scripts/check_sql_read_bounds_and_row_locks.py 完成;这里钉住哪种写法算、哪种不算,以及登记的两个方向都会红。
 """
@@ -91,8 +91,23 @@ class EitherColumnTest(unittest.TestCase):
             self.assertFalse(CHECKER.either_column(sql), sql)
 
 
+class DroppedErrorTest(unittest.TestCase):
+    def test_a_failed_call_that_looks_like_nothing_there(self):
+        for line in ("rivals, _ := l.war.Repo.ListRivals(ctx, guildID)", "_ = store.Finish(ctx, f, true)", "_, _ = tx.ExecContext(ctx, statement, id)",
+                     "if g, _ := l.repo.GetGuild(l.ctx, id); g != nil {", "raw, _ := s.rdb.Get(lookupCtx, key).Result()",
+                     "resp, _ := s.GuildClient.GetPlayerGuild(\n\t\tctx, in)",
+                     'if err := s.DB.QueryRowContext(ctx, "SELECT ...").Scan(&n); err == nil && n > 0 {\n\t\tuse(n)\n\t}'):
+            self.assertEqual(len(list(CHECKER.dropped_errors(func("\t" + line)))), 1, line)
+
+    def test_errors_that_are_looked_at_and_calls_that_reach_no_store(self):
+        for line in ("rivals, err := l.war.Repo.ListRivals(ctx, guildID)", "defer func() { _ = tx.Rollback() }()", "md, _ := metadata.FromIncomingContext(ctx)",
+                     "if g, err := l.repo.GetGuild(ctx, id); err != nil {\n\t\treturn err\n\t}",
+                     "if g, err := l.repo.GetGuild(ctx, id); err == nil {\n\t\tuse(g)\n\t} else {\n\t\treturn err\n\t}"):
+            self.assertEqual(list(CHECKER.dropped_errors(func("\t" + line))), [], line)
+
+
 class CheckTest(unittest.TestCase):
-    def problems(self, files, aggregates=None, inserts=None, batches=None, either_columns=None):
+    def problems(self, files, aggregates=None, inserts=None, batches=None, either_columns=None, dropped=None):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name)
@@ -100,7 +115,7 @@ class CheckTest(unittest.TestCase):
             path = root / rel
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
-        return CHECKER.check(root, aggregates or {}, inserts or {}, batches or {}, either_columns or {})
+        return CHECKER.check(root, aggregates or {}, inserts or {}, batches or {}, either_columns or {}, dropped or {})
 
     def assert_one(self, problems, *needles):
         self.assertEqual(len(problems), 1, problems)
@@ -120,6 +135,9 @@ class CheckTest(unittest.TestCase):
         either = {"go/a.go": func('\tq("SELECT id FROM battle WHERE side_a=?"+\n\t\t" OR side_b=?", id, id)')}
         self.assert_one(self.problems(either), "go/a.go:4", "either of two columns")
         self.assertEqual(self.problems(either, either_columns={("go/a.go", "FROM battle"): "tiny table"}), [])
+        dropped = {"go/a.go": func("\tnames, _ := s.repo.Names(ctx, ids)")}
+        self.assert_one(self.problems(dropped), "go/a.go:4", "the error is thrown away")
+        self.assertEqual(self.problems(dropped, dropped={("go/a.go", "s.repo.Names(ctx"): "display only"}), [])
 
     def test_stale_registration_is_reported(self):
         clean = {"go/a.go": func("\treturn nil")}
@@ -127,6 +145,7 @@ class CheckTest(unittest.TestCase):
         self.assert_one(self.problems(clean, inserts={("go/a.go", "Save", "quota"): "ordered"}), "stale registration")
         self.assert_one(self.problems(clean, batches={("go/a.go", "DELETE FROM log"): "insert only"}), "stale registration")
         self.assert_one(self.problems(clean, either_columns={("go/a.go", "FROM battle"): "tiny table"}), "stale registration")
+        self.assert_one(self.problems(clean, dropped={("go/a.go", "s.repo.Names(ctx"): "display only"}), "stale registration")
 
     def test_tests_vendor_and_generated_code_are_skipped(self):
         bad = func(LOCK + INSERT)

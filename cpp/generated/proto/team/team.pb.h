@@ -3371,6 +3371,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED StartTeamMatchRequest final : publi
     kMatchModeFieldNumber = 5,
     kRankedRuleVersionFieldNumber = 6,
     kTrialVowMaskFieldNumber = 7,
+    kTrialRestraintTierFieldNumber = 8,
   };
   // string request_id = 3;
   void clear_request_id() ;
@@ -3447,12 +3448,22 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED StartTeamMatchRequest final : publi
   void _internal_set_trial_vow_mask(::uint32_t value);
 
   public:
+  // uint32 trial_restraint_tier = 8;
+  void clear_trial_restraint_tier() ;
+  [[nodiscard]] ::uint32_t trial_restraint_tier() const;
+  void set_trial_restraint_tier(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_trial_restraint_tier() const;
+  void _internal_set_trial_restraint_tier(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:teampb.StartTeamMatchRequest)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 7,
-                          0, 47,
+      ::google::protobuf::internal::TcParseTable<3, 8,
+                          0, 55,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -3487,6 +3498,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED StartTeamMatchRequest final : publi
     int match_mode_;
     ::uint32_t ranked_rule_version_;
     ::uint32_t trial_vow_mask_;
+    ::uint32_t trial_restraint_tier_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -10776,6 +10788,30 @@ inline ::uint32_t StartTeamMatchRequest::_internal_trial_vow_mask() const {
 inline void StartTeamMatchRequest::_internal_set_trial_vow_mask(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.trial_vow_mask_ = value;
+}
+
+// uint32 trial_restraint_tier = 8;
+inline void StartTeamMatchRequest::clear_trial_restraint_tier() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.trial_restraint_tier_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+}
+inline ::uint32_t StartTeamMatchRequest::trial_restraint_tier() const {
+  // @@protoc_insertion_point(field_get:teampb.StartTeamMatchRequest.trial_restraint_tier)
+  return _internal_trial_restraint_tier();
+}
+inline void StartTeamMatchRequest::set_trial_restraint_tier(::uint32_t value) {
+  _internal_set_trial_restraint_tier(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  // @@protoc_insertion_point(field_set:teampb.StartTeamMatchRequest.trial_restraint_tier)
+}
+inline ::uint32_t StartTeamMatchRequest::_internal_trial_restraint_tier() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.trial_restraint_tier_;
+}
+inline void StartTeamMatchRequest::_internal_set_trial_restraint_tier(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.trial_restraint_tier_ = value;
 }
 
 // -------------------------------------------------------------------

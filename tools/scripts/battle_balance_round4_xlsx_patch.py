@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""第四轮战斗数值与规则的配表补丁（docs/planning/balance-round4-rules-20261221.md，2026-12-22）。
+"""第四轮战斗数值与规则的配表补丁（docs/planning/balance-round4-rules-20261221.md，2026-12-22；第 15 项 12-24 补）。
 
 第四轮按「任意主流流派胜率差 ≤ 8%」把各流派拉进线；本脚本只管其中要动配表的几项，规则与阵法数值在 C++ 与仿真里：
 1. Skill 加 pvp_damage_pct 列（对人战伤害百分比，0 = 不调整）：天崩裂岳 10039、九霄归墟 10008、蓄锋破阵 10115、
@@ -40,6 +40,8 @@
    就是 15 级基准：一档 201～209 本来就按 15 级定的，不动；灵潮档 211～219 以前按 40 级定，气血 ×0.6 折回 15 级基准。
 14. 常驻战法（见 PASSIVE_CELLS）：灵法专修 12101、兵锋专修 12102 增伤 22% → 15%，说明里的百分比同步改；悬壶济世 12005 治疗 15% → 40%。
    五个输出流派的领队都带专修，守心队的领队是治疗，能带的只有悬壶济世；两边的被动给队伍添的胜率要相当，治疗流派才站得住。
+15. Class 删掉没开放的 5～9 号职业：登录服建角只核对职业在不在表里，改过的客户端能选中它们，而它们的初始技能是调试占位技能 1 号
+   （固定伤害 100 × 等级，门派技能都是 10），等于绕过前面所有平衡。以后做新职业，技能配齐了再加行。
 改了玩家看得到的说明（AttributeAutoPlan.desc、RankedPreset.desc 与 role_tag、Skill.description），
 同步 data/localization/TableText.xlsx 的中英文。
 
@@ -101,6 +103,10 @@ NEW_COLUMNS: list[tuple[str, str, str]] = [
     ("Skill", "pvp_damage_pct", "对人战伤害百分比(0=不调整;只在对人战乘到本技能的直接伤害与按属性折算的持续伤害上)"),
     ("Skill", "pet_pvp_value_pct", "宝宝施放时的对人战效果数值百分比(0=不调整;只在对人战乘到宝宝施放时按配置结算的治疗、护盾等数值上)"),
 ]
+
+# 没开放的职业：五行除 id 外全相同，整行核对后删掉。(初始技能 ×3, 初始属性 ×7)
+CLOSED_CLASSES = range(5, 10)
+CLOSED_CLASS_VALUES = [1, 1, 1, 500, 800, 20, 120, 5, 10, 240]
 
 # 按入场等级缩放怪物的副本（首领试炼第三轮已开）：护卫救援 109 与野外六个
 SCALED_DUNGEONS = (109, 202, 203, 205, 212, 213, 215)
@@ -200,6 +206,12 @@ COLUMN_NOTES = {
     ("Dungeon", "scale_by_entry_level"): (
         "首领试炼按入场等级缩放(1=按队伍最高等级与难度放大首领与护卫;0=Monster表原值)",
         "怪物按入场等级缩放(1=本副本全部怪物按队伍最高等级与难度放大;0=Monster表原值)"),
+    ("Class", "id"): (
+        None,
+        "登录服建角只认这张表里有的职业(createplayerlogic.go),所以没做完的职业不要加行:加了就能被改过的客户端选中。"),
+    ("Class", "skill"): (
+        None,
+        "初始技能,只能填本职业的技能(Skill.class_id 等于本行 id),verify_turn_balance.py 核对。"),
 }
 
 # 多槽位列的单格：(表, 列名, 槽位下标, {行 id: (旧值, 新值)})
@@ -294,6 +306,8 @@ def patch_tables(dry_run: bool) -> int:
                 fail(f"{name}.xlsx note of {column!r} is {note.value!r}, expected {old!r}; check before rerunning")
             note.value = new
             sheet(name).changes.append(f"note of column {column!r}")
+    for rid in CLOSED_CLASSES:
+        sheet("Class").delete_row(rid, [rid, *CLOSED_CLASS_VALUES])
     return sum(s.write_back(dry_run) for s in sheets.values())
 
 
@@ -364,6 +378,8 @@ def verify() -> None:
         s = round3.Sheet(name)
         if s.ws.cell(row=round3.DESC_ROW, column=s.header[column]).value != new:
             fail(f"after saving, {name}.xlsx note of {column!r} is not updated")
+    if left := set(round3.Sheet("Class").rows) & set(CLOSED_CLASSES):
+        fail(f"after saving, Class.xlsx still has closed classes {sorted(left)}")
     for path, key_columns, rows in TEXT_FILES:
         _wb, ws, col, index = text_rows(path, key_columns)
         for key, (_old, new_zh, new_en) in rows.items():

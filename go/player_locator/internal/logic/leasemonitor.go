@@ -424,7 +424,7 @@ func handleLeaseExpiry(ctx context.Context, svcCtx *svc.ServiceContext, claim le
 
 	// AFK 判断必须在确认 claim 对应同一 DISCONNECTING session 后执行；rearm Lua
 	// 还会再次比较完整载荷，堵住探测期间发生的 Reconnect。
-	// 合成的登出清理条目(MarkOffline 的 LeaveScene 失败后入队)没有活会话键。
+	// 登出清理条目(MarkOffline 删会话时登记的)没有活会话键。
 	// 挂机月卡只保护**断线未重连**的玩家,显式登出不适用;而且对无会话键的
 	// claim 走 rearm,Lua 会因 `not current` 判成换代把 claim 静默丢弃,
 	// 清理就永久丢了。所以只在会话键仍然存在时才走 AFK 探测;读键失败
@@ -603,7 +603,7 @@ func parseGateID(gateID string) uint32 {
 //
 // 请求带**被删那条会话记录的原值** (session_id, login_generation)(docs/design/scene-enter-chain-residuals.md §3.2):
 // scene_manager 拿它与 location 里记的会话身份比较,location 已属于更新的登录时不删,迟到的离场就删不掉
-// 新登录的 location。MarkOffline 同步路径、租约到期路径、enqueue 重试都经过这里;enqueue 用 proto.Clone
+// 新登录的 location。MarkOffline 同步路径、租约到期路径、登出清理的重试都经过这里;登出清理的载荷是原会话的克隆,
 // 保留了代次,所以只在这一处填。旧版 scene_manager 忽略这两个字段,按旧行为删除。
 func notifySceneManagerLeave(ctx context.Context, svcCtx *svc.ServiceContext, session *pb.PlayerSession) error {
 	sceneID := session.SceneId
@@ -693,7 +693,7 @@ func holderReleaseRetryAfter(err error) time.Duration {
 	return 0
 }
 
-// holderReleaseFirstRetryDelay:scene_manager 没给重试提示时,第一次重试延后的时长(MarkOffline 入队的首拍、租约到期清理
+// holderReleaseFirstRetryDelay:scene_manager 没给重试提示时,第一次重试延后的时长(登出清理的首拍、租约到期清理
 // 第一次处理)。gate 收到 LeaveGame 时已代发 ExitGame,退出存盘与 A1′ 标记通常在几十毫秒内落地;延后 2s 让第一次重试
 // 大概率就拿到标记,不必等满 claim 超时。与 scene_manager 给提示时的下限同值(scene_manager 的 holderReleaseRetryMin)。
 const holderReleaseFirstRetryDelay = 2 * time.Second

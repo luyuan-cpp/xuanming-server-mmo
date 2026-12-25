@@ -3,15 +3,22 @@
 #include <algorithm>
 #include <array>
 #include <limits>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <hiredis/hiredis.h>
 #include <muduo/base/Logging.h>
+#include <muduo/net/EventLoop.h>
+#include <muduo/net/TimerId.h>
 
 #include "battle/system/player_battle.h"
+#include "core/utils/random/random.h"
+#include "engine/core/time/system/time.h"
 #include "engine/core/type_define/player_guid_comp.h"
 #include "infra/storage/redis_cluster/redis_cluster_client.h"
+#include "infra/storage/redis_cluster/redis_slot.h"
 #include "modules/currency/constants/currency.h"
 #include "modules/currency/system/currency_system.h"
 #include "localization/server_text_ids.h"
@@ -45,27 +52,36 @@ namespace {
 
 PlayerSeasonSystem::PersistFn gSeasonPersistFn = &PlayerLifecycleSystem::SavePlayerForAssetCommit;
 
-constexpr std::size_t kMaxTowerLeaderboardSize = 20u;
+constexpr std::size_t kMaxRealmLeaderboardSize = 20u;
 constexpr uint32_t kRealmLeaderboardRedisCap = 200u;
 constexpr uint32_t kRealmLeaderboardTtlSec = 14u * 24u * 3600u;
-constexpr uint64_t kRealmLeaderboardRefreshIntervalMs = 15000ULL;
+constexpr double kRealmLeaderboardRefreshIntervalSec = 15.0;
 constexpr std::size_t kMaxBookmarkTextBytes = 48u;
 constexpr int kMaxBookmarkSkills = 12;
 constexpr int kMaxBookmarkSigils = 10;
 
-// 单线程 EventLoop 独占本地读穿缓存（水平扩展多 Scene 副本通过 tlsControlRedis 同 slot ZSET+HASH 原子同步）。
+// 五行幻境两张周榜（本人 / 公平）在本进程的一份。定时器每 15 秒整榜换新，面板直接读它、不等 Redis。
+// 榜的真相是每名玩家存档里的本周最佳（WuxingTowerWeeklyBest），Redis 与这份缓存都是投影，丢了能补回来。
 struct RealmLeaderboardCache {
     uint32_t weekKey = 0u;
-    uint64_t lastRedisPullMs = 0u;
     std::vector<WuxingTowerLeaderboardEntry> entries;
 };
-thread_local std::array<RealmLeaderboardCache, 2> gRealmLeaderboards; // [0]=self, [1]=preset
+thread_local std::array<RealmLeaderboardCache, 2> tlsRealmLeaderboards; // [0]=本人, [1]=公平
 
+muduo::net::EventLoop* gRealmLeaderboardLoop = nullptr;
+muduo::net::TimerId gRealmLeaderboardTimerId;
+bool gRealmLeaderboardTimerActive = false;
+
+RealmLeaderboardCache& LeaderboardCacheOf(bool useFreePreset) {
+    return tlsRealmLeaderboards[useFreePreset ? 1u : 0u];
+}
+
+// 同一周内成绩只升不降：旧分更高就不写（换场景前后两边的写入到达顺序可能反过来）。
+// 分数一样照样写：改了名字、或上次条目没写进去，都靠这一下补上。
 constexpr const char* kRealmLeaderboardWriteLua =
-    "local newScore = tonumber(ARGV[1]) "
     "local oldScore = tonumber(redis.call('ZSCORE', KEYS[1], ARGV[2])) "
-    "if oldScore and oldScore >= newScore then return 0 end "
-    "redis.call('ZADD', KEYS[1], newScore, ARGV[2]) "
+    "if oldScore and oldScore > tonumber(ARGV[1]) then return 0 end "
+    "redis.call('ZADD', KEYS[1], ARGV[1], ARGV[2]) "
     "redis.call('HSET', KEYS[2], ARGV[2], ARGV[3]) "
     "local total = redis.call('ZCARD', KEYS[1]) "
     "local cap = tonumber(ARGV[4]) "
@@ -80,7 +96,8 @@ constexpr const char* kRealmLeaderboardWriteLua =
     "redis.call('EXPIRE', KEYS[2], tonumber(ARGV[5])) "
     "return 1";
 
-constexpr const char* kRealmLeaderboardReadLua =
+constexpr char kEvalCommand[] = "EVAL";
+constexpr char kRealmLeaderboardReadLua[] =
     "local ids = redis.call('ZREVRANGE', KEYS[1], 0, tonumber(ARGV[1]) - 1) "
     "local out = {} "
     "for i = 1, #ids do "
@@ -89,74 +106,135 @@ constexpr const char* kRealmLeaderboardReadLua =
     "end "
     "return out";
 
-uint32_t ComputeWuxingTowerWeekKey(uint64_t nowMs) {
-    // UTC+8 周一 05:00 换周：1970-01-01 00:00 UTC 为周四 08:00 UTC+8，偏移 +69h 对齐周一 05:00。
-    constexpr uint64_t kMsPerWeek = 7ULL * 24ULL * 3600ULL * 1000ULL;
-    constexpr uint64_t kMonday05CstOffsetMs = (3ULL * 24ULL - 3ULL) * 3600ULL * 1000ULL;
-    return static_cast<uint32_t>((nowMs + kMonday05CstOffsetMs) / kMsPerWeek) + 1u;
-}
-
-double ComputeLeaderboardScore(uint32_t bestFloor, uint32_t bestRounds) {
-    const uint32_t effectiveRounds = bestRounds == 0u ? 999999u : std::min<uint32_t>(bestRounds, 999999u);
-    return static_cast<double>(bestFloor) * 1000000.0 - static_cast<double>(effectiveRounds);
-}
-
 void SortAndTrimLeaderboard(std::vector<WuxingTowerLeaderboardEntry>& entries) {
     std::sort(entries.begin(), entries.end(),
               [](const WuxingTowerLeaderboardEntry& lhs, const WuxingTowerLeaderboardEntry& rhs) {
-                  if (lhs.best_floor() != rhs.best_floor()) {
-                      return lhs.best_floor() > rhs.best_floor();
-                  }
-                  const uint32_t lr = lhs.best_rounds() == 0u ? std::numeric_limits<uint32_t>::max() : lhs.best_rounds();
-                  const uint32_t rr = rhs.best_rounds() == 0u ? std::numeric_limits<uint32_t>::max() : rhs.best_rounds();
-                  if (lr != rr) {
-                      return lr < rr;
-                  }
-                  return lhs.player_id() < rhs.player_id();
+                  const int64_t lhsScore = PlayerSeasonSystem::RealmLeaderboardScore(lhs);
+                  const int64_t rhsScore = PlayerSeasonSystem::RealmLeaderboardScore(rhs);
+                  return lhsScore != rhsScore ? lhsScore > rhsScore : lhs.player_id() < rhs.player_id();
               });
-    if (entries.size() > kMaxTowerLeaderboardSize) {
-        entries.resize(kMaxTowerLeaderboardSize);
+    if (entries.size() > kMaxRealmLeaderboardSize) {
+        entries.resize(kMaxRealmLeaderboardSize);
     }
 }
 
-void PublishTowerLeaderboardToRedis(uint32_t weekKey, bool useFreePreset, const WuxingTowerLeaderboardEntry& entry) {
-    if (!tlsControlRedis.connected() || entry.player_id() == 0u || entry.best_floor() == 0u) {
-        return;
-    }
-    const std::string zsetKey = PlayerSeasonSystem::RealmLeaderboardZsetKey(weekKey, useFreePreset);
-    const std::string metaKey = PlayerSeasonSystem::RealmLeaderboardMetaKey(weekKey, useFreePreset);
-    const std::string scoreStr = std::to_string(static_cast<int64_t>(ComputeLeaderboardScore(entry.best_floor(), entry.best_rounds())));
-    const std::string memberStr = std::to_string(entry.player_id());
-    const std::string bytes = entry.SerializeAsString();
-    const std::string capStr = std::to_string(kRealmLeaderboardRedisCap);
-    const std::string ttlStr = std::to_string(kRealmLeaderboardTtlSec);
-    const int ret = tlsControlRedis.command(
-        [](hiredis::Hiredis*, redisReply*) {},
-        "EVAL %s 2 %s %s %s %s %b %s %s",
-        kRealmLeaderboardWriteLua, zsetKey.c_str(), metaKey.c_str(),
-        scoreStr.c_str(), memberStr.c_str(), bytes.data(), bytes.size(), capStr.c_str(), ttlStr.c_str());
-    if (ret != REDIS_OK) {
-        LOG_WARN << "[WuxingRealmLB] Failed to publish leaderboard entry to control Redis: week=" << weekKey
-                 << " preset=" << useFreePreset << " player_id=" << entry.player_id() << " ret=" << ret;
-    }
-}
-
-void RefreshTowerLeaderboardFromRedisIfDue(uint32_t weekKey, bool useFreePreset, uint64_t nowMs) {
+void PublishRealmLeaderboardEntryToRedis(uint32_t weekKey, const WuxingTowerLeaderboardEntry& entry) {
     if (!tlsControlRedis.connected()) {
         return;
     }
-    auto& cache = gRealmLeaderboards[useFreePreset ? 1u : 0u];
-    if (cache.weekKey == weekKey && cache.lastRedisPullMs != 0u &&
-        nowMs >= cache.lastRedisPullMs && (nowMs - cache.lastRedisPullMs) < kRealmLeaderboardRefreshIntervalMs) {
+    const std::string zsetKey = PlayerSeasonSystem::RealmLeaderboardZsetKey(weekKey, entry.use_free_preset());
+    const std::string metaKey = PlayerSeasonSystem::RealmLeaderboardMetaKey(weekKey, entry.use_free_preset());
+    const std::string score = std::to_string(PlayerSeasonSystem::RealmLeaderboardScore(entry));
+    const std::string member = std::to_string(entry.player_id());
+    const std::string bytes = entry.SerializeAsString();
+    const std::string cap = std::to_string(kRealmLeaderboardRedisCap);
+    const std::string ttl = std::to_string(kRealmLeaderboardTtlSec);
+    const uint64_t playerId = entry.player_id();
+    const int ret = tlsControlRedis.command(
+        [weekKey, playerId](hiredis::Hiredis*, redisReply* reply) {
+            // 空应答（断连、重试预算耗尽）不记：玩家下次开面板会照存档补发。Redis 明确拒绝才记，那是键或脚本写错了。
+            if (reply != nullptr && reply->type == REDIS_REPLY_ERROR) {
+                LOG_ERROR << "[WuxingRealmLB] metric=wuxing_realm_leaderboard_write_rejected week=" << weekKey
+                          << " player_id=" << playerId << " err=" << (reply->str != nullptr ? reply->str : "");
+            }
+        },
+        "EVAL %s 2 %s %s %s %s %b %s %s",
+        kRealmLeaderboardWriteLua, zsetKey.c_str(), metaKey.c_str(),
+        score.c_str(), member.c_str(), bytes.data(), bytes.size(), cap.c_str(), ttl.c_str());
+    if (ret != REDIS_OK) {
+        LOG_ERROR << "[WuxingRealmLB] metric=wuxing_realm_leaderboard_write_not_sent week=" << weekKey
+                  << " player_id=" << playerId << " ret=" << ret;
+    }
+}
+
+PlayerSeasonSystem::RealmLeaderboardPublishFn gRealmLeaderboardPublishFn = &PublishRealmLeaderboardEntryToRedis;
+
+// 发布一条成绩：先换进本进程的榜（本人马上看得到），再发到控制集群（别的进程最迟 15 秒后看到）。
+void PublishRealmLeaderboardEntry(uint32_t weekKey, const WuxingTowerLeaderboardEntry& entry) {
+    auto& cache = LeaderboardCacheOf(entry.use_free_preset());
+    if (cache.weekKey != weekKey) {
+        cache.weekKey = weekKey;
+        cache.entries.clear();
+    }
+    const auto shown = std::find_if(cache.entries.begin(), cache.entries.end(),
+                                    [&entry](const auto& item) { return item.player_id() == entry.player_id(); });
+    if (shown == cache.entries.end()) {
+        cache.entries.push_back(entry);
+    } else if (PlayerSeasonSystem::RealmLeaderboardScore(*shown) <= PlayerSeasonSystem::RealmLeaderboardScore(entry)) {
+        *shown = entry;
+    }
+    SortAndTrimLeaderboard(cache.entries);
+    gRealmLeaderboardPublishFn(weekKey, entry);
+}
+
+// 按存档里的本周最佳拼出这名玩家在一张周榜上的条目；本周还没有成绩时返回空。
+std::optional<WuxingTowerLeaderboardEntry> BuildRealmLeaderboardEntry(entt::entity player,
+                                                                      const WuxingTowerCompState& tower,
+                                                                      uint32_t weekKey, bool useFreePreset) {
+    const auto& best = useFreePreset ? tower.weekly_best_preset() : tower.weekly_best_self();
+    const auto* guid = tlsEcs.actorRegistry.try_get<PlayerGuidComp>(player);
+    if (tower.week_key() != weekKey || best.floor() == 0u || guid == nullptr || guid->value == 0u) {
+        return std::nullopt;
+    }
+    WuxingTowerLeaderboardEntry entry;
+    entry.set_player_id(guid->value);
+    if (const auto* profile = tlsEcs.actorRegistry.try_get<PlayerProfileComp>(player); profile != nullptr) {
+        entry.set_player_name(profile->name());
+    }
+    entry.set_best_floor(best.floor());
+    entry.set_best_rounds(best.total_rounds());
+    entry.set_formation_id(best.formation_id());
+    *entry.mutable_sigil_ids() = best.sigil_ids();
+    entry.set_use_free_preset(useFreePreset);
+    entry.set_resonance_element(turnbattle::wuxing::ComputeActiveResonanceElement(best.sigil_ids()));
+    entry.set_achieved_ms(best.achieved_ms());
+    return entry;
+}
+
+// 开面板时核对：按存档我该在前 20、榜上却没有我，或内容旧了（上次没写进 Redis、改了名字），就再发一次。
+void RepublishStaleRealmLeaderboardEntry(entt::entity player, const WuxingTowerCompState& tower,
+                                         uint32_t weekKey, bool useFreePreset) {
+    const auto entry = BuildRealmLeaderboardEntry(player, tower, weekKey, useFreePreset);
+    if (!entry.has_value()) {
         return;
     }
-    cache.lastRedisPullMs = nowMs;
+    const auto& cache = LeaderboardCacheOf(useFreePreset);
+    if (cache.weekKey == weekKey) {
+        const int64_t myScore = PlayerSeasonSystem::RealmLeaderboardScore(*entry);
+        const auto shown = std::find_if(cache.entries.begin(), cache.entries.end(),
+                                        [&entry](const auto& item) { return item.player_id() == entry->player_id(); });
+        const bool upToDate = shown != cache.entries.end()
+            ? PlayerSeasonSystem::RealmLeaderboardScore(*shown) > myScore ||
+                  shown->SerializeAsString() == entry->SerializeAsString()
+            : cache.entries.size() >= kMaxRealmLeaderboardSize &&
+                  PlayerSeasonSystem::RealmLeaderboardScore(cache.entries.back()) > myScore;
+        if (upToDate) {
+            return;
+        }
+    }
+    PublishRealmLeaderboardEntry(weekKey, *entry);
+}
+
+// 把一张周榜的前 20 名整榜读回来。没读成就留着旧榜，下一拍再读。
+// 必须声明只读（SideEffects::kNone，只有 commandArgv 能声明；它的 C 接口要指针数组，只在本函数内用）：
+// 按「可能写」记账的话，这种 15 秒一次的读只要有一次在途时断线，进程的维护排空就再也等不到头。
+void RequestRealmLeaderboard(uint32_t weekKey, bool useFreePreset) {
     const std::string zsetKey = PlayerSeasonSystem::RealmLeaderboardZsetKey(weekKey, useFreePreset);
     const std::string metaKey = PlayerSeasonSystem::RealmLeaderboardMetaKey(weekKey, useFreePreset);
-    const std::string limitStr = std::to_string(kMaxTowerLeaderboardSize);
-    const int ret = tlsControlRedis.command(
+    const std::string limit = std::to_string(kMaxRealmLeaderboardSize);
+    std::array<const char*, 6> argv{kEvalCommand, kRealmLeaderboardReadLua, "2",
+                                    zsetKey.c_str(), metaKey.c_str(), limit.c_str()};
+    const std::array<std::size_t, 6> argvLen{sizeof(kEvalCommand) - 1, sizeof(kRealmLeaderboardReadLua) - 1, 1u,
+                                             zsetKey.size(), metaKey.size(), limit.size()};
+    const int ret = tlsControlRedis.commandArgv(
         [weekKey, useFreePreset](hiredis::Hiredis*, redisReply* reply) {
-            if (reply == nullptr || reply->type != REDIS_REPLY_ARRAY) {
+            if (reply == nullptr) {
+                return;
+            }
+            if (reply->type != REDIS_REPLY_ARRAY) {
+                LOG_ERROR << "[WuxingRealmLB] metric=wuxing_realm_leaderboard_read_rejected week=" << weekKey
+                          << " preset=" << useFreePreset << " reply_type=" << reply->type
+                          << " err=" << (reply->str != nullptr ? reply->str : "");
                 return;
             }
             std::vector<WuxingTowerLeaderboardEntry> refreshed;
@@ -173,89 +251,97 @@ void RefreshTowerLeaderboardFromRedisIfDue(uint32_t weekKey, bool useFreePreset,
                 }
             }
             SortAndTrimLeaderboard(refreshed);
-            auto& target = gRealmLeaderboards[useFreePreset ? 1u : 0u];
-            if (target.weekKey > weekKey) {
+            auto& cache = LeaderboardCacheOf(useFreePreset);
+            // 换周前发出的读，回来时新周的榜可能已经在用了。
+            if (cache.weekKey > weekKey) {
                 return;
             }
-            target.weekKey = weekKey;
-            target.entries = std::move(refreshed);
+            cache.weekKey = weekKey;
+            cache.entries = std::move(refreshed);
         },
-        "EVAL %s 2 %s %s %s",
-        kRealmLeaderboardReadLua, zsetKey.c_str(), metaKey.c_str(), limitStr.c_str());
+        static_cast<int>(argv.size()), argv.data(), argvLen.data(), RedisClusterClient::SideEffects::kNone);
     if (ret != REDIS_OK) {
-        LOG_WARN << "[WuxingRealmLB] Failed to refresh leaderboard from control Redis: week=" << weekKey
-                 << " preset=" << useFreePreset << " ret=" << ret;
+        LOG_ERROR << "[WuxingRealmLB] metric=wuxing_realm_leaderboard_read_not_sent week=" << weekKey
+                  << " preset=" << useFreePreset << " ret=" << ret;
     }
 }
 
-void UpsertTowerLeaderboard(uint32_t weekKey, uint64_t playerId, const std::string& playerName,
-                            uint32_t bestFloor, uint32_t bestRounds, uint32_t formationId,
-                            bool useFreePreset, uint32_t resonanceElement,
-                            const google::protobuf::RepeatedField<uint32_t>& sigils) {
-    if (playerId == 0u || bestFloor == 0u) {
+void RefreshRealmLeaderboards() {
+    if (!tlsControlRedis.connected()) {
         return;
     }
-    auto& cache = gRealmLeaderboards[useFreePreset ? 1u : 0u];
-    if (cache.weekKey != weekKey) {
-        cache.weekKey = weekKey;
-        cache.entries.clear();
+    const uint32_t weekKey = seasonrules::WeekIndexAt(TimeSystem::NowMillisecondsUTC());
+    for (const bool useFreePreset : {false, true}) {
+        RequestRealmLeaderboard(weekKey, useFreePreset);
     }
-    WuxingTowerLeaderboardEntry updated;
-    updated.set_player_id(playerId);
-    updated.set_player_name(playerName);
-    updated.set_best_floor(bestFloor);
-    updated.set_best_rounds(bestRounds);
-    updated.set_formation_id(formationId);
-    updated.set_use_free_preset(useFreePreset);
-    updated.set_resonance_element(resonanceElement);
-    for (const uint32_t id : sigils) {
-        updated.add_sigil_ids(id);
-    }
-
-    const double newScore = ComputeLeaderboardScore(bestFloor, bestRounds);
-    auto it = std::find_if(cache.entries.begin(), cache.entries.end(),
-                           [playerId](const WuxingTowerLeaderboardEntry& e) { return e.player_id() == playerId; });
-    if (it != cache.entries.end()) {
-        const double oldScore = ComputeLeaderboardScore(it->best_floor(), it->best_rounds());
-        if (oldScore >= newScore) {
-            return;
-        }
-        *it = updated;
-    } else {
-        cache.entries.push_back(updated);
-    }
-    SortAndTrimLeaderboard(cache.entries);
-    PublishTowerLeaderboardToRedis(weekKey, useFreePreset, updated);
 }
 
 void RotateTowerWeeklyStatsIfNeeded(WuxingTowerCompState& tower, uint32_t currentWeekKey) {
     if (tower.week_key() != currentWeekKey) {
         tower.set_week_key(currentWeekKey);
         tower.set_weekly_cleared_mask(0u);
-        tower.set_weekly_best_floor(0u);
-        tower.set_weekly_best_rounds(0u);
-        tower.set_weekly_best_floor_preset(0u);
-        tower.set_weekly_best_rounds_preset(0u);
+        tower.clear_weekly_best_self();
+        tower.clear_weekly_best_preset();
     }
 }
 
-uint32_t EffectiveRunWeekKey(const WuxingTowerCompState& tower) {
-    return tower.run_week_key() != 0u ? tower.run_week_key() : tower.week_key();
+// 有没有一局能继续打的幻境。规则版本对不上的旧局不算：规则改版后在途局作废，由玩家重开。
+bool HasPlayableRun(const WuxingTowerCompState& tower) {
+    return tower.run_active() && tower.run_id() != 0u &&
+           tower.realm_version() == turnbattle::wuxing::kRealmV2Version &&
+           tower.current_floor() >= 1u && tower.current_floor() <= turnbattle::wuxing::kRealmV2MaxNodes;
+}
+
+// 本周最好成绩：关数更高，或同为全通而总回合更少才换；一样好时留先到的那次。
+void RecordWeeklyBestIfBetter(WuxingTowerCompState& tower, uint32_t clearedFloor, uint32_t formationId, uint64_t nowMs) {
+    auto& best = tower.use_free_preset() ? *tower.mutable_weekly_best_preset() : *tower.mutable_weekly_best_self();
+    const bool fullClear = clearedFloor == turnbattle::wuxing::kRealmV2MaxNodes;
+    const bool better = clearedFloor != best.floor()
+        ? clearedFloor > best.floor()
+        : fullClear && tower.run_total_rounds() < best.total_rounds();
+    if (!better) {
+        return;
+    }
+    best.set_floor(clearedFloor);
+    best.set_total_rounds(fullClear ? tower.run_total_rounds() : 0u);
+    best.set_achieved_ms(nowMs);
+    best.set_formation_id(formationId);
+    *best.mutable_sigil_ids() = tower.active_sigil_ids();
+}
+
+// 给当前这一关抽三选一。战斗胜利、奇遇「五行悟道」、休整「同源寻策」与看广告换一批都走这一个口径：
+// 奇遇按普通战抽；休整按精英战保底，并偏向持有最多的五行；其余就按这一关的战斗类型。
+// 已持有的不再出现；换一批时眼前这三枚也不再出现，所以一定换出三枚新的。
+std::vector<uint32_t> RollOfferForCurrentNode(const WuxingTowerCompState& tower, uint32_t rerollCount) {
+    std::vector<uint32_t> excluded(tower.active_sigil_ids().begin(), tower.active_sigil_ids().end());
+    excluded.insert(excluded.end(), tower.pending_offer_sigil_ids().begin(), tower.pending_offer_sigil_ids().end());
+    uint32_t rollKind = tower.current_node_kind();
+    uint32_t preferredElement = turnbattle::wuxing::kElementNone;
+    if (rollKind == turnbattle::wuxing::kRealmNodeEvent) {
+        rollKind = turnbattle::wuxing::kRealmNodeNormal;
+    } else if (rollKind == turnbattle::wuxing::kRealmNodeRest) {
+        rollKind = turnbattle::wuxing::kRealmNodeElite;
+        preferredElement = turnbattle::wuxing::DominantBoonElement(tower.active_sigil_ids());
+    }
+    return turnbattle::wuxing::RollRealmBoonOffer(tower.run_seed(), tower.current_floor(), rollKind, rerollCount,
+                                                  excluded, preferredElement);
+}
+
+void AdvanceToNextNode(WuxingTowerCompState& tower) {
+    const uint32_t nextFloor = std::min<uint32_t>(turnbattle::wuxing::kRealmV2MaxNodes, tower.current_floor() + 1u);
+    tower.set_current_floor(nextFloor);
+    tower.set_current_node_kind(turnbattle::wuxing::RealmNodeDefaultKind(nextFloor));
 }
 
 void FillTowerState(entt::entity player, uint64_t nowMs, WuxingTowerStateSnapshot& out) {
     out.Clear();
-    const uint32_t weekKey = ComputeWuxingTowerWeekKey(nowMs);
+    const uint32_t weekKey = seasonrules::WeekIndexAt(nowMs);
     out.set_week_key(weekKey);
     out.set_realm_version(turnbattle::wuxing::kRealmV2Version);
     out.set_max_floors(turnbattle::wuxing::kRealmV2MaxNodes);
 
-    RefreshTowerLeaderboardFromRedisIfDue(weekKey, false, nowMs);
-    RefreshTowerLeaderboardFromRedisIfDue(weekKey, true, nowMs);
-
     uint32_t floor = 1u;
     uint32_t nodeKind = turnbattle::wuxing::kRealmNodeNormal;
-    uint32_t effectiveVersion = turnbattle::wuxing::kRealmV2Version;
     uint32_t runWeekKey = weekKey;
     if (tlsEcs.actorRegistry.valid(player)) {
         if (const auto* seasonComp = tlsEcs.actorRegistry.try_get<PlayerSeasonComp>(player);
@@ -267,30 +353,18 @@ void FillTowerState(entt::entity player, uint64_t nowMs, WuxingTowerStateSnapsho
             // 本周首通位图与周最佳严格按当前周键过滤，但进行中的在途轮次跨周绝不清空！
             if (tower.week_key() == weekKey) {
                 out.set_weekly_cleared_mask(tower.weekly_cleared_mask());
-                out.set_weekly_best_floor(tower.weekly_best_floor());
-                out.set_weekly_best_rounds(tower.weekly_best_rounds());
-                out.set_weekly_best_floor_preset(tower.weekly_best_floor_preset());
-                out.set_weekly_best_rounds_preset(tower.weekly_best_rounds_preset());
+                out.set_weekly_best_floor(tower.weekly_best_self().floor());
+                out.set_weekly_best_rounds(tower.weekly_best_self().total_rounds());
+                out.set_weekly_best_floor_preset(tower.weekly_best_preset().floor());
+                out.set_weekly_best_rounds_preset(tower.weekly_best_preset().total_rounds());
             }
-            if (tower.run_active()) {
-                effectiveVersion = tower.realm_version() >= turnbattle::wuxing::kRealmV2Version
-                    ? tower.realm_version()
-                    : 1u;
-                const uint32_t maxFloors = effectiveVersion >= turnbattle::wuxing::kRealmV2Version
-                    ? turnbattle::wuxing::kRealmV2MaxNodes
-                    : turnbattle::wuxing::kTowerMaxFloors;
-                out.set_realm_version(effectiveVersion);
-                out.set_max_floors(maxFloors);
+            if (HasPlayableRun(tower)) {
+                floor = tower.current_floor();
+                nodeKind = tower.current_node_kind();
+                runWeekKey = tower.run_week_key();
                 out.set_run_active(true);
                 out.set_run_id(tower.run_id());
-                runWeekKey = EffectiveRunWeekKey(tower);
                 out.set_run_week_key(runWeekKey);
-                floor = (tower.current_floor() >= 1u && tower.current_floor() <= maxFloors)
-                    ? tower.current_floor()
-                    : 1u;
-                nodeKind = effectiveVersion >= turnbattle::wuxing::kRealmV2Version
-                    ? tower.current_node_kind()
-                    : turnbattle::wuxing::kRealmNodeNormal;
                 out.set_use_free_preset(tower.use_free_preset());
                 out.set_character_preset_id(tower.character_preset_id());
                 out.set_pet_preset_id(tower.pet_preset_id());
@@ -298,32 +372,25 @@ void FillTowerState(entt::entity player, uint64_t nowMs, WuxingTowerStateSnapsho
                 out.set_pending_event_kind(tower.pending_event_kind());
                 out.set_route_choice_mask(tower.route_choice_mask());
                 out.set_run_total_rounds(tower.run_total_rounds());
-                for (const uint32_t id : tower.active_sigil_ids()) {
-                    out.add_active_sigil_ids(id);
-                }
-                for (const uint32_t id : tower.pending_offer_sigil_ids()) {
-                    out.add_pending_offer_sigil_ids(id);
-                }
-                if (effectiveVersion >= turnbattle::wuxing::kRealmV2Version) {
-                    out.set_active_resonance_element(
-                        turnbattle::wuxing::ComputeActiveResonanceElement(tower.active_sigil_ids()));
-                }
+                *out.mutable_active_sigil_ids() = tower.active_sigil_ids();
+                *out.mutable_pending_offer_sigil_ids() = tower.pending_offer_sigil_ids();
+                out.set_active_resonance_element(
+                    turnbattle::wuxing::ComputeActiveResonanceElement(tower.active_sigil_ids()));
+                out.set_ad_reroll_used(tower.ad_reroll_used_run_id() == tower.run_id());
             }
         }
     }
     out.set_current_floor(floor);
-    out.set_current_floor_dungeon_id(effectiveVersion >= turnbattle::wuxing::kRealmV2Version
-        ? turnbattle::wuxing::RealmNodeDungeonId(floor, nodeKind)
-        : turnbattle::wuxing::TowerFloorDungeonId(floor));
+    out.set_current_floor_dungeon_id(turnbattle::wuxing::RealmNodeDungeonId(floor, nodeKind));
     out.set_current_floor_leyline_element(turnbattle::wuxing::TowerFloorLeylineElement(runWeekKey, floor));
 
-    for (uint32_t modeIdx = 0u; modeIdx < 2u; ++modeIdx) {
-        const auto& cache = gRealmLeaderboards[modeIdx];
+    for (const bool useFreePreset : {false, true}) {
+        const auto& cache = LeaderboardCacheOf(useFreePreset);
         if (cache.weekKey != weekKey) {
             continue;
         }
         for (std::size_t i = 0; i < cache.entries.size(); ++i) {
-            auto* dst = modeIdx == 0u ? out.add_weekly_leaderboard() : out.add_weekly_leaderboard_preset();
+            auto* dst = useFreePreset ? out.add_weekly_leaderboard_preset() : out.add_weekly_leaderboard();
             *dst = cache.entries[i];
             dst->set_rank(static_cast<uint32_t>(i + 1u));
         }
@@ -940,7 +1007,7 @@ uint32_t PlayerSeasonSystem::PrepareBattleCredit(const PlayerSeasonComp& current
     if (outDelta != nullptr) {
         *outDelta = seasonrules::BattleCreditDelta{};
     }
-    // 五行幻境 V2 / V1 结算：支持跨周保留在途轮次完局；仅同周轮次写入本周首通位图与周榜，跨周完局仅记个人历史最速。
+    // 五行幻境结算：跨周保留的在途局照常推进；只有本周开的局才写本周首通位图与周榜，跨周打完的只记个人历史最速。
     if (settlement.has_tower_settlement() && settlement.tower_settlement().floor() != 0u) {
         const auto& ts = settlement.tower_settlement();
         const bool won = settlement.outcome() == BATTLE_OUTCOME_SIDE_A_WIN &&
@@ -949,52 +1016,22 @@ uint32_t PlayerSeasonSystem::PrepareBattleCredit(const PlayerSeasonComp& current
             return kSuccess;
         }
         auto* tower = candidate.mutable_wuxing_tower();
-        const bool isV2 = tower->realm_version() >= turnbattle::wuxing::kRealmV2Version;
-        const uint32_t maxFloors = isV2 ? turnbattle::wuxing::kRealmV2MaxNodes : turnbattle::wuxing::kTowerMaxFloors;
-        const uint32_t runWeek = EffectiveRunWeekKey(*tower);
-        if (!tower->run_active() || runWeek != ts.week_key() || tower->run_id() != ts.run_id() ||
+        if (!HasPlayableRun(*tower) || tower->run_week_key() != ts.week_key() || tower->run_id() != ts.run_id() ||
             tower->current_floor() != ts.floor() || tower->pending_offer_sigil_ids_size() != 0 ||
-            tower->pending_event_kind() != turnbattle::wuxing::kRealmEventNone ||
-            ts.floor() < 1u || ts.floor() > maxFloors) {
+            tower->pending_event_kind() != turnbattle::wuxing::kRealmEventNone) {
             return kSuccess;
         }
 
-        const uint32_t currentWeekKey = ComputeWuxingTowerWeekKey(nowMs);
-        const bool sameWeekRun = (runWeek == currentWeekKey);
+        const uint32_t currentWeekKey = seasonrules::WeekIndexAt(nowMs);
         tower->set_run_total_rounds(tower->run_total_rounds() + std::max<uint32_t>(1u, ts.total_rounds()));
-
-        if (sameWeekRun) {
+        if (tower->run_week_key() == currentWeekKey) {
             RotateTowerWeeklyStatsIfNeeded(*tower, currentWeekKey);
             tower->set_weekly_cleared_mask(tower->weekly_cleared_mask() | (1u << (ts.floor() - 1u)));
-            if (tower->use_free_preset()) {
-                if (ts.floor() > tower->weekly_best_floor_preset()) {
-                    tower->set_weekly_best_floor_preset(ts.floor());
-                    if (ts.floor() == maxFloors) {
-                        tower->set_weekly_best_rounds_preset(tower->run_total_rounds());
-                    }
-                } else if (ts.floor() == maxFloors &&
-                           (tower->weekly_best_rounds_preset() == 0u ||
-                            tower->run_total_rounds() < tower->weekly_best_rounds_preset())) {
-                    tower->set_weekly_best_rounds_preset(tower->run_total_rounds());
-                }
-            } else {
-                if (ts.floor() > tower->weekly_best_floor()) {
-                    tower->set_weekly_best_floor(ts.floor());
-                    if (ts.floor() == maxFloors) {
-                        tower->set_weekly_best_rounds(tower->run_total_rounds());
-                    }
-                } else if (ts.floor() == maxFloors &&
-                           (tower->weekly_best_rounds() == 0u ||
-                            tower->run_total_rounds() < tower->weekly_best_rounds())) {
-                    tower->set_weekly_best_rounds(tower->run_total_rounds());
-                }
-            }
+            RecordWeeklyBestIfBetter(*tower, ts.floor(), candidate.equipped_formation_id(), nowMs);
         }
 
-        if (ts.floor() >= maxFloors) {
+        if (ts.floor() == turnbattle::wuxing::kRealmV2MaxNodes) {
             tower->set_run_active(false);
-            tower->clear_pending_offer_sigil_ids();
-            tower->set_pending_event_kind(turnbattle::wuxing::kRealmEventNone);
             if (tower->use_free_preset()) {
                 if (tower->best_rounds_preset() == 0u || tower->run_total_rounds() < tower->best_rounds_preset()) {
                     tower->set_best_rounds_preset(tower->run_total_rounds());
@@ -1005,15 +1042,8 @@ uint32_t PlayerSeasonSystem::PrepareBattleCredit(const PlayerSeasonComp& current
                 }
             }
         } else {
-            std::vector<uint32_t> owned(tower->active_sigil_ids().begin(), tower->active_sigil_ids().end());
-            const auto offer = isV2
-                ? turnbattle::wuxing::RollRealmBoonOffer(
-                      runWeek, ts.run_id(), ts.floor(), tower->current_node_kind(), tower->event_reroll_count(), owned)
-                : turnbattle::wuxing::RollTowerSigilOffer(runWeek, ts.run_id(), ts.floor(), owned);
-            tower->clear_pending_offer_sigil_ids();
-            for (const uint32_t id : offer) {
-                tower->add_pending_offer_sigil_ids(id);
-            }
+            const auto offers = RollOfferForCurrentNode(*tower, tower->event_reroll_count());
+            tower->mutable_pending_offer_sigil_ids()->Assign(offers.begin(), offers.end());
         }
         if (tower->revision() < std::numeric_limits<uint64_t>::max()) {
             tower->set_revision(tower->revision() + 1u);
@@ -1465,11 +1495,22 @@ void PlayerSeasonSystem::SetRetroHonorTarget(entt::entity player, uint64_t nowMs
 }
 
 std::string PlayerSeasonSystem::RealmLeaderboardZsetKey(uint32_t weekKey, bool useFreePreset) {
-    return "wuxing:realm:lb:{" + std::to_string(weekKey) + "}:" + (useFreePreset ? "preset" : "self");
+    return "wuxing:realm:lb:" +
+           redis_slot::ControlTag(redis_slot::ControlFamily::kRealmBoard, std::to_string(weekKey)) +
+           (useFreePreset ? ":preset" : ":self");
 }
 
 std::string PlayerSeasonSystem::RealmLeaderboardMetaKey(uint32_t weekKey, bool useFreePreset) {
-    return "wuxing:realm:lb_meta:{" + std::to_string(weekKey) + "}:" + (useFreePreset ? "preset" : "self");
+    return "wuxing:realm:lb_meta:" +
+           redis_slot::ControlTag(redis_slot::ControlFamily::kRealmBoard, std::to_string(weekKey)) +
+           (useFreePreset ? ":preset" : ":self");
+}
+
+int64_t PlayerSeasonSystem::RealmLeaderboardScore(const WuxingTowerLeaderboardEntry& entry) {
+    constexpr int64_t kNotCleared = 999999;
+    const int64_t rounds = entry.best_rounds() == 0u ? kNotCleared : std::min<int64_t>(entry.best_rounds(), kNotCleared);
+    const int64_t secondsIntoWeek = seasonrules::SecondsIntoWeek(entry.achieved_ms());
+    return (static_cast<int64_t>(entry.best_floor()) * 1000000 - rounds) * 1000000 + (999999 - secondsIntoWeek);
 }
 
 void PlayerSeasonSystem::OnTowerSettlementApplied(entt::entity player,
@@ -1479,28 +1520,49 @@ void PlayerSeasonSystem::OnTowerSettlementApplied(entt::entity player,
         return;
     }
     const auto& tower = current.wuxing_tower();
-    const uint32_t weekKey = ComputeWuxingTowerWeekKey(nowMs);
-    if (tower.week_key() != weekKey || EffectiveRunWeekKey(tower) != weekKey) {
+    const uint32_t weekKey = seasonrules::WeekIndexAt(nowMs);
+    if (const auto entry = BuildRealmLeaderboardEntry(player, tower, weekKey, tower.use_free_preset());
+        entry.has_value()) {
+        PublishRealmLeaderboardEntry(weekKey, *entry);
+    }
+}
+
+void PlayerSeasonSystem::RepublishRealmLeaderboards(entt::entity player, uint64_t nowMs) {
+    if (!tlsEcs.actorRegistry.valid(player)) {
         return;
     }
-    const bool preset = tower.use_free_preset();
-    const bool isV2 = tower.realm_version() >= turnbattle::wuxing::kRealmV2Version;
-    const uint32_t maxFloors = isV2 ? turnbattle::wuxing::kRealmV2MaxNodes : turnbattle::wuxing::kTowerMaxFloors;
-    const uint32_t bestFloor = preset ? tower.weekly_best_floor_preset() : tower.weekly_best_floor();
-    const uint32_t bestRounds = preset ? tower.weekly_best_rounds_preset() : tower.weekly_best_rounds();
-    if (bestFloor == 0u || tower.current_floor() < bestFloor) {
+    const auto* seasonComp = tlsEcs.actorRegistry.try_get<PlayerSeasonComp>(player);
+    if (seasonComp == nullptr || !seasonComp->has_wuxing_tower()) {
         return;
     }
-    if (tower.current_floor() == maxFloors && bestRounds > 0u && tower.run_total_rounds() > bestRounds) {
+    const uint32_t weekKey = seasonrules::WeekIndexAt(nowMs);
+    for (const bool useFreePreset : {false, true}) {
+        if (const auto entry = BuildRealmLeaderboardEntry(player, seasonComp->wuxing_tower(), weekKey, useFreePreset);
+            entry.has_value()) {
+            PublishRealmLeaderboardEntry(weekKey, *entry);
+        }
+    }
+}
+
+void PlayerSeasonSystem::StartRealmLeaderboardRefresh(muduo::net::EventLoop* loop) {
+    if (loop == nullptr) {
+        LOG_ERROR << "[WuxingRealmLB] StartRealmLeaderboardRefresh: loop is null";
         return;
     }
-    const auto* guid = tlsEcs.actorRegistry.try_get<PlayerGuidComp>(player);
-    const auto* profile = tlsEcs.actorRegistry.try_get<PlayerProfileComp>(player);
-    const uint64_t playerId = guid != nullptr ? guid->value : 0ULL;
-    const std::string playerName = profile != nullptr ? profile->name() : "";
-    const uint32_t resonance = turnbattle::wuxing::ComputeActiveResonanceElement(tower.active_sigil_ids());
-    UpsertTowerLeaderboard(weekKey, playerId, playerName, bestFloor, bestRounds,
-                           current.equipped_formation_id(), preset, resonance, tower.active_sigil_ids());
+    StopRealmLeaderboardRefresh();
+    gRealmLeaderboardLoop = loop;
+    gRealmLeaderboardTimerId = loop->runEvery(kRealmLeaderboardRefreshIntervalSec, [] { RefreshRealmLeaderboards(); });
+    gRealmLeaderboardTimerActive = true;
+    RefreshRealmLeaderboards();
+    LOG_INFO << "[WuxingRealmLB] Leaderboard refresh started, interval=" << kRealmLeaderboardRefreshIntervalSec << "s";
+}
+
+void PlayerSeasonSystem::StopRealmLeaderboardRefresh() {
+    if (!gRealmLeaderboardTimerActive || gRealmLeaderboardLoop == nullptr) {
+        return;
+    }
+    gRealmLeaderboardLoop->cancel(gRealmLeaderboardTimerId);
+    gRealmLeaderboardTimerActive = false;
 }
 
 uint32_t PlayerSeasonSystem::PrepareWuxingTowerContext(entt::entity player,
@@ -1521,42 +1583,30 @@ uint32_t PlayerSeasonSystem::PrepareWuxingTowerContext(entt::entity player,
         return kFeatureUnavailable;
     }
     const auto& tower = seasonComp->wuxing_tower();
-    const bool isV2 = tower.realm_version() >= turnbattle::wuxing::kRealmV2Version;
-    const uint32_t maxFloors = isV2 ? turnbattle::wuxing::kRealmV2MaxNodes : turnbattle::wuxing::kTowerMaxFloors;
-    if (!tower.run_active() || tower.run_id() == 0u ||
-        tower.current_floor() < 1u || tower.current_floor() > maxFloors ||
-        tower.pending_offer_sigil_ids_size() != 0 ||
-        tower.pending_event_kind() != turnbattle::wuxing::kRealmEventNone) {
+    const uint32_t nodeKind = tower.current_node_kind();
+    if (!HasPlayableRun(tower) || tower.pending_offer_sigil_ids_size() != 0 ||
+        tower.pending_event_kind() != turnbattle::wuxing::kRealmEventNone ||
+        !turnbattle::wuxing::IsRealmCombatNodeKind(nodeKind)) {
         return kFeatureUnavailable;
     }
-    const uint32_t nodeKind = isV2 ? tower.current_node_kind() : turnbattle::wuxing::kRealmNodeNormal;
-    if (isV2 && !turnbattle::wuxing::IsRealmCombatNodeKind(nodeKind)) {
-        return kFeatureUnavailable;
-    }
-    const uint32_t expectedDungeon = isV2
-        ? turnbattle::wuxing::RealmNodeDungeonId(tower.current_floor(), nodeKind)
-        : turnbattle::wuxing::TowerFloorDungeonId(tower.current_floor());
-    if (battleConfigId != expectedDungeon) {
+    if (battleConfigId != turnbattle::wuxing::RealmNodeDungeonId(tower.current_floor(), nodeKind)) {
         return kInvalidParameter;
     }
-    const uint32_t runWeekKey = EffectiveRunWeekKey(tower);
-    outContext.set_week_key(runWeekKey);
+    outContext.set_week_key(tower.run_week_key());
     outContext.set_run_id(tower.run_id());
     outContext.set_floor(tower.current_floor());
     outContext.set_leyline_element(static_cast<TournamentLeylineElement>(
-        turnbattle::wuxing::TowerFloorLeylineElement(runWeekKey, tower.current_floor())));
-    outContext.set_realm_version(isV2 ? tower.realm_version() : 1u);
+        turnbattle::wuxing::TowerFloorLeylineElement(tower.run_week_key(), tower.current_floor())));
+    outContext.set_realm_version(tower.realm_version());
     outContext.set_node_kind(nodeKind);
     outContext.set_use_free_preset(tower.use_free_preset());
-    for (const uint32_t sigilId : tower.active_sigil_ids()) {
-        if (turnbattle::wuxing::IsValidTowerOrBoonId(sigilId)) {
-            outContext.add_active_sigil_ids(sigilId);
+    for (const uint32_t boonId : tower.active_sigil_ids()) {
+        if (turnbattle::wuxing::IsValidRealmBoonId(boonId)) {
+            outContext.add_active_sigil_ids(boonId);
         }
     }
-    if (isV2) {
-        outContext.set_active_resonance_element(
-            turnbattle::wuxing::ComputeActiveResonanceElement(outContext.active_sigil_ids()));
-    }
+    outContext.set_active_resonance_element(
+        turnbattle::wuxing::ComputeActiveResonanceElement(outContext.active_sigil_ids()));
     if (tower.use_free_preset()) {
         const uint32_t charId = turnbattle::wuxing::IsValidFairCharPresetId(tower.character_preset_id())
             ? tower.character_preset_id()
@@ -1630,6 +1680,13 @@ uint32_t PlayerSeasonSystem::GetWuxingTowerState(entt::entity player, uint64_t n
     if (!tlsEcs.actorRegistry.valid(player)) {
         return kEntityIsNull;
     }
+    if (const auto* seasonComp = tlsEcs.actorRegistry.try_get<PlayerSeasonComp>(player);
+        seasonComp != nullptr && seasonComp->has_wuxing_tower()) {
+        const uint32_t weekKey = seasonrules::WeekIndexAt(nowMs);
+        for (const bool useFreePreset : {false, true}) {
+            RepublishStaleRealmLeaderboardEntry(player, seasonComp->wuxing_tower(), weekKey, useFreePreset);
+        }
+    }
     FillTowerState(player, nowMs, *response.mutable_state());
     return kSuccess;
 }
@@ -1680,13 +1737,19 @@ void PlayerSeasonSystem::StartWuxingTowerRun(entt::entity player, uint64_t nowMs
         }
     }
 
-    const uint32_t weekKey = ComputeWuxingTowerWeekKey(nowMs);
+    const uint32_t weekKey = seasonrules::WeekIndexAt(nowMs);
     auto* tower = seasonComp->mutable_wuxing_tower();
+    // 有一局没打完时不许直接重开：面板还没拿到最新状态就点了开局，不能把打到一半的局冲掉。要重开先放弃。
+    if (HasPlayableRun(*tower)) {
+        finish(kInvalidParameter);
+        return;
+    }
     RotateTowerWeeklyStatsIfNeeded(*tower, weekKey);
     tower->set_realm_version(turnbattle::wuxing::kRealmV2Version);
     tower->set_run_week_key(weekKey);
     tower->set_run_active(true);
     tower->set_run_id(tower->run_id() + 1u);
+    tower->set_run_seed(tlsRandom.Rand<uint64_t>(0u, std::numeric_limits<uint64_t>::max()));
     tower->set_current_floor(1u);
     tower->set_current_node_kind(turnbattle::wuxing::kRealmNodeNormal);
     tower->set_pending_event_kind(turnbattle::wuxing::kRealmEventNone);
@@ -1729,12 +1792,7 @@ void PlayerSeasonSystem::PickWuxingTowerSigil(entt::entity player, uint64_t nowM
         return;
     }
     auto* tower = seasonComp->mutable_wuxing_tower();
-    const bool isV2 = tower->realm_version() >= turnbattle::wuxing::kRealmV2Version;
-    const uint32_t maxFloors = isV2 ? turnbattle::wuxing::kRealmV2MaxNodes : turnbattle::wuxing::kTowerMaxFloors;
-    if (!tower->run_active() ||
-        request.expected_run_id() != tower->run_id() ||
-        tower->pending_offer_sigil_ids_size() == 0 ||
-        !turnbattle::wuxing::IsValidTowerOrBoonId(request.sigil_id())) {
+    if (!HasPlayableRun(*tower) || request.expected_run_id() != tower->run_id()) {
         finish(kInvalidParameter);
         return;
     }
@@ -1745,13 +1803,7 @@ void PlayerSeasonSystem::PickWuxingTowerSigil(entt::entity player, uint64_t nowM
     }
     tower->add_active_sigil_ids(request.sigil_id());
     tower->clear_pending_offer_sigil_ids();
-    if (tower->current_floor() < maxFloors) {
-        const uint32_t nextFloor = tower->current_floor() + 1u;
-        tower->set_current_floor(nextFloor);
-        if (isV2) {
-            tower->set_current_node_kind(turnbattle::wuxing::RealmNodeDefaultKind(nextFloor));
-        }
-    }
+    AdvanceToNextNode(*tower);
     if (tower->revision() < std::numeric_limits<uint64_t>::max()) {
         tower->set_revision(tower->revision() + 1u);
     }
@@ -1827,8 +1879,7 @@ void PlayerSeasonSystem::ChooseWuxingRealmBranch(entt::entity player, uint64_t n
         return;
     }
     auto* tower = seasonComp->mutable_wuxing_tower();
-    if (!tower->run_active() || tower->realm_version() < turnbattle::wuxing::kRealmV2Version ||
-        request.expected_run_id() != tower->run_id() ||
+    if (!HasPlayableRun(*tower) || request.expected_run_id() != tower->run_id() ||
         tower->current_node_kind() != turnbattle::wuxing::kRealmNodeNeedBranch ||
         tower->pending_offer_sigil_ids_size() != 0 ||
         tower->pending_event_kind() != turnbattle::wuxing::kRealmEventNone ||
@@ -1876,8 +1927,7 @@ void PlayerSeasonSystem::ResolveWuxingRealmEvent(entt::entity player, uint64_t n
         return;
     }
     auto* tower = seasonComp->mutable_wuxing_tower();
-    if (!tower->run_active() || tower->realm_version() < turnbattle::wuxing::kRealmV2Version ||
-        request.expected_run_id() != tower->run_id() ||
+    if (!HasPlayableRun(*tower) || request.expected_run_id() != tower->run_id() ||
         tower->pending_offer_sigil_ids_size() != 0 ||
         (tower->pending_event_kind() != turnbattle::wuxing::kRealmEventEncounter &&
          tower->pending_event_kind() != turnbattle::wuxing::kRealmEventRest) ||
@@ -1886,100 +1936,61 @@ void PlayerSeasonSystem::ResolveWuxingRealmEvent(entt::entity player, uint64_t n
         return;
     }
 
-    const uint32_t currentWeekKey = ComputeWuxingTowerWeekKey(nowMs);
-    const uint32_t runWeekKey = EffectiveRunWeekKey(*tower);
-    const uint32_t floor = tower->current_floor();
-    std::vector<uint32_t> owned(tower->active_sigil_ids().begin(), tower->active_sigil_ids().end());
-
-    auto markNodeClearedIfSameWeek = [&]() {
-        if (runWeekKey == currentWeekKey && floor >= 1u && floor <= turnbattle::wuxing::kRealmV2MaxNodes) {
-            RotateTowerWeeklyStatsIfNeeded(*tower, currentWeekKey);
-            tower->set_weekly_cleared_mask(tower->weekly_cleared_mask() | (1u << (floor - 1u)));
+    // 非战斗节点做完抉择就算通过这一关：本周开的局记进本周首通位图（周榜只认战斗打到的关数）。
+    const uint32_t currentWeekKey = seasonrules::WeekIndexAt(nowMs);
+    if (tower->run_week_key() == currentWeekKey) {
+        RotateTowerWeeklyStatsIfNeeded(*tower, currentWeekKey);
+        tower->set_weekly_cleared_mask(tower->weekly_cleared_mask() | (1u << (tower->current_floor() - 1u)));
+    }
+    const std::vector<uint32_t> owned(tower->active_sigil_ids().begin(), tower->active_sigil_ids().end());
+    const auto grantUnownedBoon = [&] {
+        const uint32_t boonId = turnbattle::wuxing::RollRealmEncounterBoon(tower->run_seed(), owned);
+        if (boonId != 0u) {
+            tower->add_active_sigil_ids(boonId);
+            response.set_granted_boon_id(boonId);
         }
+    };
+    const auto offerThreeBoons = [&] {
+        const auto offers = RollOfferForCurrentNode(*tower, tower->event_reroll_count());
+        tower->mutable_pending_offer_sigil_ids()->Assign(offers.begin(), offers.end());
     };
 
     const uint32_t eventKind = tower->pending_event_kind();
+    tower->set_pending_event_kind(turnbattle::wuxing::kRealmEventNone);
     if (eventKind == turnbattle::wuxing::kRealmEventEncounter) {
         if (request.option_index() == 1u) {
-            // 道缘寻策：免战确定性获赠 1 枚未持有灵品奇策，直接推进至下一关。
-            const uint32_t boonId = turnbattle::wuxing::RollRealmEncounterBoon(runWeekKey, tower->run_id(), owned);
-            if (boonId != 0u) {
-                tower->add_active_sigil_ids(boonId);
-                response.set_granted_boon_id(boonId);
-            }
-            markNodeClearedIfSameWeek();
-            tower->set_pending_event_kind(turnbattle::wuxing::kRealmEventNone);
-            const uint32_t nextFloor = std::min<uint32_t>(turnbattle::wuxing::kRealmV2MaxNodes, floor + 1u);
-            tower->set_current_floor(nextFloor);
-            tower->set_current_node_kind(turnbattle::wuxing::RealmNodeDefaultKind(nextFloor));
+            // 道缘寻策：免战获赠 1 枚未持有的灵品奇策，直接去下一关。
+            grantUnownedBoon();
+            AdvanceToNextNode(*tower);
         } else {
-            // 五行悟道：弹出 3 选 1 奇策候选（选完推进至下一关）。
-            markNodeClearedIfSameWeek();
-            tower->set_pending_event_kind(turnbattle::wuxing::kRealmEventNone);
-            const auto offers = turnbattle::wuxing::RollRealmBoonOffer(
-                runWeekKey, tower->run_id(), floor, turnbattle::wuxing::kRealmNodeNormal,
-                tower->event_reroll_count(), owned);
-            tower->clear_pending_offer_sigil_ids();
-            for (const uint32_t id : offers) {
-                tower->add_pending_offer_sigil_ids(id);
-            }
+            // 五行悟道：给出三选一奇策（选完去下一关）。
+            offerThreeBoons();
         }
     } else {
         // 第 4 关右路：秘境休整
         if (request.option_index() == 1u) {
-            // 奇策淬炼升品：将指定或首枚可升品奇策升级为同五行更高品质奇策（全仙品时兜底赠 1 枚未持有奇策）。
+            // 奇策淬炼升品：把指定的（没指定或升不了就取头一枚能升的）奇策升成同五行更高一档；全都升不了时赠 1 枚未持有的奇策。
             int targetIdx = -1;
             uint32_t upgradedId = 0u;
-            if (request.target_boon_id() != 0u) {
-                for (int i = 0; i < tower->active_sigil_ids_size(); ++i) {
-                    if (tower->active_sigil_ids(i) == request.target_boon_id()) {
-                        const uint32_t cand = turnbattle::wuxing::NextUpgradeBoonId(request.target_boon_id(), owned);
-                        if (cand != 0u) {
-                            targetIdx = i;
-                            upgradedId = cand;
-                        }
-                        break;
-                    }
+            for (int i = 0; i < tower->active_sigil_ids_size(); ++i) {
+                const uint32_t boonId = tower->active_sigil_ids(i);
+                const uint32_t candidate = turnbattle::wuxing::NextUpgradeBoonId(boonId, owned);
+                if (candidate != 0u && (targetIdx < 0 || boonId == request.target_boon_id())) {
+                    targetIdx = i;
+                    upgradedId = candidate;
                 }
             }
-            if (targetIdx < 0) {
-                for (int i = 0; i < tower->active_sigil_ids_size(); ++i) {
-                    const uint32_t cand = turnbattle::wuxing::NextUpgradeBoonId(tower->active_sigil_ids(i), owned);
-                    if (cand != 0u) {
-                        targetIdx = i;
-                        upgradedId = cand;
-                        break;
-                    }
-                }
-            }
-            if (targetIdx >= 0 && upgradedId != 0u) {
+            if (targetIdx >= 0) {
                 tower->set_active_sigil_ids(targetIdx, upgradedId);
                 response.set_granted_boon_id(upgradedId);
             } else {
-                const uint32_t fallbackId = turnbattle::wuxing::RollRealmEncounterBoon(runWeekKey, tower->run_id(), owned);
-                if (fallbackId != 0u) {
-                    tower->add_active_sigil_ids(fallbackId);
-                    response.set_granted_boon_id(fallbackId);
-                }
+                grantUnownedBoon();
             }
-            markNodeClearedIfSameWeek();
-            tower->set_pending_event_kind(turnbattle::wuxing::kRealmEventNone);
-            const uint32_t nextFloor = std::min<uint32_t>(turnbattle::wuxing::kRealmV2MaxNodes, floor + 1u);
-            tower->set_current_floor(nextFloor);
-            tower->set_current_node_kind(turnbattle::wuxing::RealmNodeDefaultKind(nextFloor));
+            AdvanceToNextNode(*tower);
         } else {
-            // 同源寻策：偏向当前持有最多同系五行的 3 选 1 奇策，冲刺 3 同系共鸣。
-            markNodeClearedIfSameWeek();
-            tower->set_pending_event_kind(turnbattle::wuxing::kRealmEventNone);
+            // 同源寻策：偏向持有最多的五行给出三选一，冲刺 3 同系共鸣。
             tower->set_event_reroll_count(tower->event_reroll_count() + 1u);
-            const uint32_t preferredElem = turnbattle::wuxing::DominantBoonElement(owned);
-            const auto offers = turnbattle::wuxing::RollRealmBoonOffer(
-                runWeekKey, tower->run_id(), floor, turnbattle::wuxing::kRealmNodeElite,
-                tower->event_reroll_count(), owned, preferredElem);
-            tower->clear_pending_offer_sigil_ids();
-            for (const uint32_t id : offers) {
-                tower->add_pending_offer_sigil_ids(id);
-            }
+            offerThreeBoons();
         }
     }
 
@@ -2064,7 +2075,7 @@ void PlayerSeasonSystem::SaveBattleBuildBookmark(entt::entity player, uint64_t n
     }
     target->clear_wuxing_sigil_ids();
     for (int i = 0; i < src.wuxing_sigil_ids_size() && i < kMaxBookmarkSigils; ++i) {
-        if (turnbattle::wuxing::IsValidTowerOrBoonId(src.wuxing_sigil_ids(i))) {
+        if (turnbattle::wuxing::IsValidRealmBoonId(src.wuxing_sigil_ids(i))) {
             target->add_wuxing_sigil_ids(src.wuxing_sigil_ids(i));
         }
     }
@@ -2208,8 +2219,7 @@ void PlayerSeasonSystem::SetPersistForTest(PersistFn fn) {
 }
 
 uint32_t PlayerSeasonSystem::RerollWuxingTowerOffersByAd(entt::entity player, uint32_t expectedRunIdLow32,
-                                                         uint64_t nowMs, std::vector<uint32_t>& outOffers,
-                                                         bool dryRun) {
+                                                         std::vector<uint32_t>& outOffers, bool dryRun) {
     outOffers.clear();
     if (!tlsEcs.actorRegistry.valid(player)) {
         return kEntityIsNull;
@@ -2218,10 +2228,11 @@ uint32_t PlayerSeasonSystem::RerollWuxingTowerOffersByAd(entt::entity player, ui
     if (seasonComp == nullptr) {
         return kSeasonUnavailable;
     }
-    auto* tower = seasonComp->mutable_wuxing_tower();
-    if (!tower->run_active() || tower->run_id() == 0u || tower->pending_offer_sigil_ids_size() == 0) {
+    if (!HasPlayableRun(seasonComp->wuxing_tower()) ||
+        seasonComp->wuxing_tower().pending_offer_sigil_ids_size() == 0) {
         return kInvalidParameter;
     }
+    auto* tower = seasonComp->mutable_wuxing_tower();
     if (expectedRunIdLow32 != 0u && static_cast<uint32_t>(tower->run_id()) != expectedRunIdLow32) {
         return kInvalidParameter;
     }
@@ -2229,34 +2240,17 @@ uint32_t PlayerSeasonSystem::RerollWuxingTowerOffersByAd(entt::entity player, ui
     if (tower->ad_reroll_used_run_id() == tower->run_id()) {
         return kRewardedAdDailyLimitReached;
     }
-    std::vector<uint32_t> owned;
-    owned.reserve(static_cast<size_t>(tower->active_sigil_ids_size()));
-    for (const uint32_t id : tower->active_sigil_ids()) {
-        owned.push_back(id);
-    }
-    const uint32_t runWeekKey = tower->run_week_key() != 0u
-        ? tower->run_week_key()
-        : (tower->week_key() != 0u ? tower->week_key() : ComputeWuxingTowerWeekKey(nowMs));
-    const uint32_t nextSalt = tower->event_reroll_count() + 1u;
-    const uint32_t floor = tower->current_floor() == 0u ? 1u : tower->current_floor();
-    const uint32_t nodeKind = tower->current_node_kind() != 0u
-        ? tower->current_node_kind()
-        : turnbattle::wuxing::RealmNodeDefaultKind(floor);
-    const auto offers = turnbattle::wuxing::RollRealmBoonOffer(
-        runWeekKey, tower->run_id(), floor, nodeKind, nextSalt, owned);
-    if (offers.empty()) {
+    const uint32_t rerollCount = tower->event_reroll_count() + 1u;
+    outOffers = RollOfferForCurrentNode(*tower, rerollCount);
+    if (outOffers.empty()) {
         return kSeasonUnavailable;
     }
-    outOffers = offers;
     if (dryRun) {
         return kSuccess;
     }
-    tower->set_event_reroll_count(nextSalt);
+    tower->set_event_reroll_count(rerollCount);
     tower->set_ad_reroll_used_run_id(tower->run_id());
-    tower->clear_pending_offer_sigil_ids();
-    for (const uint32_t id : offers) {
-        tower->add_pending_offer_sigil_ids(id);
-    }
+    tower->mutable_pending_offer_sigil_ids()->Assign(outOffers.begin(), outOffers.end());
     if (tower->revision() < std::numeric_limits<uint64_t>::max()) {
         tower->set_revision(tower->revision() + 1u);
     }
@@ -2264,10 +2258,10 @@ uint32_t PlayerSeasonSystem::RerollWuxingTowerOffersByAd(entt::entity player, ui
     return kSuccess;
 }
 
+void PlayerSeasonSystem::SetRealmLeaderboardPublishForTest(RealmLeaderboardPublishFn fn) {
+    gRealmLeaderboardPublishFn = fn == nullptr ? &PublishRealmLeaderboardEntryToRedis : fn;
+}
+
 void PlayerSeasonSystem::ResetTowerLeaderboardForTest() {
-    for (auto& cache : gRealmLeaderboards) {
-        cache.weekKey = 0u;
-        cache.lastRedisPullMs = 0u;
-        cache.entries.clear();
-    }
+    tlsRealmLeaderboards = {};
 }

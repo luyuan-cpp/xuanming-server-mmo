@@ -21,7 +21,7 @@ func TestPresplitPlanMatchesTableProtos(t *testing.T) {
 		{"player_inbox_stream", 3, []authoritysql.SplitIndex{{Name: "idx_player_inbox_stream_0", Columns: 2}}},
 		{"player_inbox_item", 4, []authoritysql.SplitIndex{
 			{Name: "uk_player_inbox_item", Columns: 4},
-			{Name: "idx_player_inbox_item_0", Columns: 3}, {Name: "idx_player_inbox_item_1", Columns: 3},
+			{Name: "idx_player_inbox_item_0", Columns: 3}, {Name: "idx_player_inbox_item_1", Columns: 5},
 		}},
 		{"player_inbox_audit", 5, nil},
 	}

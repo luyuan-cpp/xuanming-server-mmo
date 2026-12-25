@@ -2,24 +2,22 @@ package authority
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"shared/authoritysql"
 	"shared/drainproof"
+	"shared/grpcclient"
 	"sort"
 	"time"
 
 	"github.com/zeromicro/go-zero/core/logx"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/protobuf/proto"
 	"match/internal/metrics"
 	pb "proto/match"
 	rankpb "proto/rank"
 	"shared/generated/pb/table"
-	"shared/grpckeepalive"
 	"shared/serviceauth"
-	"shared/tracing"
 )
 
 // rankPublishPoint 是投榜每一轮的点位名:safego_panic_total 与 match_loop_last_run_unixtime 的 point label,必须是常量。
@@ -48,11 +46,9 @@ func RunRankPublisher(ctx context.Context, s *Store, endpoint, secret string, ad
 			return
 		}
 	}
-	// 裸客户端不经 zrpc,traceparent 由 shared/tracing 的拦截器写(docs/design/distributed-tracing.md §6.2)。
 	// K8s 上 endpoint 是 rank 的 Service 地址,整条连接落在一个 Pod 上:keepalive 让对端整机消失后的半开连接
-	// 在一次调用后 20 秒内断开重连,而不是等内核重传约 15 分钟(shared/grpckeepalive)。
-	conn, e := grpc.NewClient(endpoint, grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithChainUnaryInterceptor(tracing.UnaryClientInterceptor()), grpckeepalive.DialOption())
+	// 在一次调用后 10 秒内断开重连,而不是等内核重传约 15 分钟(shared/grpcclient)。
+	conn, e := grpcclient.NewConn(endpoint)
 	if e != nil {
 		logx.Error("rating rank publisher connection initialization failed")
 		return
@@ -309,18 +305,23 @@ func (s *Store) bindRankBoard(ctx context.Context, client rankpb.RankAdminClient
 	period := "all"
 	generation := uint64(1)
 	requestID := uint64(boardType)
-	isSeasonBoard := false
+	seasonUnbound := false
 	if mode == uint32(pb.MatchMode_MATCH_MODE_PVP_TEAM) {
 		var seasonKey string
 		var rankGen, seasonBoard uint64
-		if err := s.DB.QueryRowContext(ctx, "SELECT season_key,rank_generation,rank_board_id FROM match_ranked_season WHERE source_epoch=? LIMIT 1", epoch).Scan(&seasonKey, &rankGen, &seasonBoard); err == nil && seasonKey != "" {
+		err := s.DB.QueryRowContext(ctx, "SELECT season_key,rank_generation,rank_board_id FROM match_ranked_season WHERE source_epoch=? LIMIT 1", epoch).Scan(&seasonKey, &rankGen, &seasonBoard)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			// 读不到就这一轮不绑。当成「没有赛季行」会开出 period="all" 的榜,这一季的来源片绑上去就不再改。
+			return 0, fmt.Errorf("read the ranked season of epoch %d: %w", epoch, err)
+		}
+		if seasonKey != "" {
 			period = seasonKey
 			generation = rankGen
 			if generation == 0 {
 				generation = epoch
 			}
 			requestID = uint64(boardType)*100000 + epoch
-			isSeasonBoard = true
+			seasonUnbound = seasonBoard == 0
 			if board == 0 && seasonBoard != 0 {
 				board = seasonBoard
 			}
@@ -350,8 +351,10 @@ func (s *Store) bindRankBoard(ctx context.Context, client rankpb.RankAdminClient
 			return 0, e
 		}
 	}
-	if isSeasonBoard {
-		_, _ = s.DB.ExecContext(ctx, "UPDATE match_ranked_season SET rank_board_id=? WHERE source_epoch=? AND rank_board_id=0", board, epoch)
+	if seasonUnbound {
+		if _, e := s.DB.ExecContext(ctx, "UPDATE match_ranked_season SET rank_board_id=? WHERE source_epoch=? AND rank_board_id=0", board, epoch); e != nil {
+			return 0, e
+		}
 	}
 	return board, nil
 }

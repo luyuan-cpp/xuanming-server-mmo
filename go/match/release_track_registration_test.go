@@ -9,8 +9,8 @@ import (
 	"github.com/zeromicro/go-zero/core/discov"
 )
 
-// TestValidateReleaseTrackRegistration:canary 副本登记 go-zero 服务键时必须带 .canary 后缀,否则 guild 的内部调用会落到它上面
-// (docs/design/release-track-gray-canary.md §2.5)。stable、不登记 go-zero 键的进程不受这条约束。
+// TestValidateReleaseTrackRegistration:canary 副本登记的服务名必须带 .canary 后缀,否则 guild 的内部调用会落到它上面
+// (docs/design/release-track-gray-canary.md §2.5)。stable、没配 etcd 的进程不受这条约束。
 func TestValidateReleaseTrackRegistration(t *testing.T) {
 	hosts := []string{"127.0.0.1:2379"}
 	cases := []struct {
@@ -25,7 +25,7 @@ func TestValidateReleaseTrackRegistration(t *testing.T) {
 		{name: "canary with an empty key is refused", track: releasetrack.Canary, etcd: discov.EtcdConf{Hosts: hosts}, wantErr: true},
 		{name: "canary on the canary key starts", track: releasetrack.Canary, etcd: discov.EtcdConf{Hosts: hosts, Key: "matchservice.rpc.canary"}},
 		{name: "canary on a zone canary key starts", track: releasetrack.Canary, etcd: discov.EtcdConf{Hosts: hosts, Key: "matchservice.rpc.z1.canary"}},
-		{name: "canary without go-zero registration has nothing to check", track: releasetrack.Canary, etcd: discov.EtcdConf{Key: "matchservice.rpc"}},
+		{name: "canary without etcd has nothing to check", track: releasetrack.Canary, etcd: discov.EtcdConf{Key: "matchservice.rpc"}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

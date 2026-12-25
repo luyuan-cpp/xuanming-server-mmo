@@ -255,6 +255,24 @@ func TestWantedMismatchReturnNotLandedGoesManual(t *testing.T) {
 	require.Equal(t, stageWantedFill, w.Quarantine.GetStage())
 	require.Equal(t, manualReasonFinalCredit, w.Quarantine.GetReason())
 	require.Equal(t, wantedFulfiller, r.SellerPlayerId)
+
+	// 直接恢复重新判定还是转人工,只能补发;补发退的是原来那一本,到账后单子回到挂榜。
+	_, err = planAction(r, w, ManualResume)
+	requireNotAllowed(t, err)
+	result, err := planAction(r, w, ManualReissue)
+	require.NoError(t, err)
+	require.Equal(t, []string{wantedReturnRole(1) + "#2"}, result.NewLegs)
+	reissued := currentLeg(w, wantedReturnRole(1))
+	require.Equal(t, wantedFulfiller, reissued.GetPlayerId())
+	require.Equal(t, wantedFulfiller, reissued.GetEscrowOwnerId())
+	require.True(t, proto.Equal(back.GetBundle(), reissued.GetBundle()))
+	plan(t, r, w, 3000)
+	require.Equal(t, stageWantedFill, w.Stage, "补发在途,等着")
+	reissued.OpId, reissued.Outcome = 302, outcomeApplied
+	plan(t, r, w, 4000)
+	require.Equal(t, stageWantedOpen, w.Stage)
+	require.Equal(t, Waiting, r.Status)
+	require.Zero(t, r.SellerPlayerId)
 }
 
 // 揭榜的入口约束:禁自揭;同一张单同时只允许一次揭榜在途;撤单中、揭榜次数用满不能揭;同一请求号重放查同一次揭榜,换了书算请求冲突。

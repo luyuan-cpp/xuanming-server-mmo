@@ -518,9 +518,10 @@ message GuildWarLeylineRecord {
   uint32 banner_hp = 4;              // 0..1000
   uint64 shield_until_ms = 5;        // 易主整备护盾截止时刻
   uint64 captured_at_ms = 6;
-  uint64 last_dividend_at_ms = 7;    // 多副本幂等周期分红推进时间戳
-  uint32 dividend_week_key = 8;      // 本周已产分红计数对应的周键
-  uint32 weekly_dividend_count = 9;  // 本周已产分红份数(上限 24)
+  uint64 last_dividend_at_ms = 7;    // 分红算到哪一刻:每守满一个周期往前推一格,易主时从占领那一刻重新起算
+  // 8 / 9 原是按周的产出计数。本周产出了几份只记在 guild_war_weekly_progress.dividend_pool_count,上线前删除。
+  reserved 8, 9;
+  reserved "dividend_week_key", "weekly_dividend_count";
   uint64 last_siege_alert_ms = 10;   // 踢馆警报 60s 节流时间戳
   uint64 updated_ms = 11;
 }
@@ -581,7 +582,7 @@ message GuildWarPlayerStateRecord {
   uint32 streak_distinct_count = 8;  // 连胜期内击败的不同对手数(悬赏需 >=2)
   uint64 streak_last_opponent_id = 9;// 防同一人刷连胜
   uint32 weekly_week_key = 10;       // 下面三列对应的 ISO 周键
-  uint64 weekly_merit = 11;          // 本人本周战功(>=30 解锁周箱与分红)
+  uint64 weekly_merit = 11;          // 本人本周战功(到 GuildWarRule.dividend_min_personal_merit 才能领周箱与分红)
   uint32 milestone_claimed_mask = 12;// 本周已领里程碑位图(bit 0..3 对应档位 1..4,换帮不重置)
   uint32 dividend_claimed_count = 13;// 本周已领灵脉分红份数(上限 12,换帮不重置)
   uint64 bounty_protect_until_ms = 14;// 被成功追杀销单后 30 分钟免再挂保护截止
@@ -712,9 +713,13 @@ message GuildJianghuGrudgeRecord {
   uint32 writ_tier = 6;         // 1=普通战书, 2=金帖生死状
   uint32 team_size = 7;
   uint32 total_rounds = 8;
-  string our_captain_name = 9;
-  string rival_captain_name = 10;
+  // 9 / 10 原是两名队长的名字,2026-12-25 改存角色 ID,读墙时现查名字:不再约战的帮,这 20 场永远不往外滚,存名字的话
+  // 队长注销之后名字还一直挂在两个帮的墙上(docs/design/account-deletion.md §6.2)。
+  reserved 9, 10;
+  reserved "our_captain_name", "rival_captain_name";
   uint64 finished_ms = 11;
+  uint64 our_captain_id = 12;
+  uint64 rival_captain_id = 13;
 }
 
 // 锁序位置 22:帮会全天帮战 V2.5 宿敌约战战书(2 小时全帮约战 + 实时比分 + 24h 冷却)。

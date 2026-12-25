@@ -212,12 +212,12 @@ enum PlayerInboxOutcome {
 enum PlayerInboxFenceVerdict {
   PLAYER_INBOX_FENCE_UNSPECIFIED = 0;
   PLAYER_INBOX_FENCE_NO_STREAM = 1;       // 流行不存在,绝大多数玩家走这里
-  PLAYER_INBOX_FENCE_FIRST = 2;           // fence == 0 且 req ≤ R:fence = req
+  PLAYER_INBOX_FENCE_FIRST = 2;           // fence == 0:fence = req
   PLAYER_INBOX_FENCE_MATCH = 3;           // req == fence
-  PLAYER_INBOX_FENCE_ADVANCE = 4;         // fence < req ≤ R:fence = req
+  PLAYER_INBOX_FENCE_ADVANCE = 4;         // fence < req:fence = req
   PLAYER_INBOX_FENCE_STALE = 5;           // req < fence:拒绝,不投递、不终结
   PLAYER_INBOX_FENCE_EPOCH_REQUIRED = 6;  // req == 0:拒绝(fail-closed)
-  PLAYER_INBOX_FENCE_EPOCH_AHEAD = 7;     // req > fence 且 req > R:拒绝并告警(IB-8)
+  PLAYER_INBOX_FENCE_EPOCH_AHEAD = 7;     // 服务端不再产生:没登记过的 epoch 在核入场原件时就被拒了(IB-8);消费方收到仍按缺陷停用
 }
 
 // Ack 的逐条结果(设计 §7.8 Ack 表)。
@@ -349,7 +349,7 @@ message FetchPlayerInboxRequest {
   uint64 owner_epoch = 3;               // 必须非 0(EPOCH_REQUIRED)
   uint64 correlation_id = 4;            // 本节点单调递增,回包原样回显
   uint32 max_items = 5;                 // 0 → 16,上限 16
-  uint64 consumer_decided_through = 6;  // 账本水位;用于 CursorAhead 检测(设计 §7.8)
+  uint64 consumer_decided_through = 6;  // 账本水位;核对 CursorAhead(收件箱库回退)与 CursorBehind(存档回退)(设计 §7.8、§9.3)
   uint32 scene_node_id = 7;             // 只用于日志
   common.base.RoleAdmissionIdentity admission = 8; // SQL已登记的原入场世代，必须与玩家/E完全一致
   common.base.ServiceCallAuth auth = 9; // scene内部签名，绑定整份请求

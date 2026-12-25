@@ -53,6 +53,7 @@ func TestTrialSweepRound(t *testing.T) {
 	stats := f.l.trialSweepRound(context.Background(), f.deps, trialSweepConf())
 
 	assert.Equal(t, trialSweepStats{ran: true, recovered: 1, expired: 1, overdue: 1}, stats)
+	assert.NotZero(t, trialResultOverdueReading.LastSuccessUnix(), "扫完一轮要记下刷新时刻,否则停更没人知道")
 	require.Equal(t, []uint64{activityTestNowMs() - 420_000}, f.store.overdueBefore, "候选 = 登记早于 now − ResultOverdue")
 	require.Len(t, f.store.settleInputs, 1)
 	assert.Equal(t, uint64(1001), f.store.settleInputs[0].Battle.BattleID, "从结果记录取回的事件走同一条结算路径")
@@ -381,6 +382,7 @@ func TestOwedRoundSkippedWhenChannelUnavailable(t *testing.T) {
 			assert.Empty(t, f.store.converted)
 			assert.Len(t, f.store.owedRows, 1)
 			assert.Equal(t, 1, f.store.countCalls, "积压量照常上报")
+			assert.NotZero(t, trialOwedRowsReading.LastSuccessUnix(), "积压量算出来了要记下刷新时刻")
 		})
 	}
 }

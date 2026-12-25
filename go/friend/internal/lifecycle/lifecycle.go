@@ -25,8 +25,8 @@ import (
 const (
 	// HardTimeout:K8s 的 30s 宽限包含 5s preStop;进程留 1s 余量,收到信号后至多使用 24s。
 	// 这是最后兜底,不能保证 SIGKILL 或硬截止时在途业务已完成。
-	// 正常预算:noderegistry.Close 最坏约 15s(等 keepalive 5s + Txn 5s + Revoke 5s)
-	// + DrainTimeout 5s + FinishTimeout 2s = 22s < 24s(lifecycle_test.go 钉住)。
+	// 正常预算:noderegistry.CloseAndSettle 最坏约 16s(等 keepalive 5s + Txn 5s + Revoke 5s + 等调用方看到 1s)
+	// + DrainTimeout 5s + FinishTimeout 2s = 23s < 24s(lifecycle_test.go 钉住)。
 	HardTimeout   = 24 * time.Second
 	DrainTimeout  = 5 * time.Second
 	FinishTimeout = 2 * time.Second

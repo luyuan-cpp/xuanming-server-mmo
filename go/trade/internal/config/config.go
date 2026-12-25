@@ -162,7 +162,8 @@ type CommerceConf struct {
 	AllowInstances bool     `json:",optional"`
 	// PlayerTrade 控制游戏内当面交易防骗策略（docs/design/equipment-economy-charter.md §2.3）。
 	// Mode 为空表示未启用额外收紧；"strict_consumables"(方案 A) 仅放开低价耗材与小额银两互助；
-	// "acquaintance_locked"(方案 B) 强制熟人好友时长与近 7 日参考价偏离保护。
+	// "acquaintance_locked"(方案 B) 启动即拒:trade 没接好友服,场景也没有「交割后 48 小时不可转」这种物品状态,
+	// 开了只会把贵重品一律拒掉。两样补齐之前不放开。
 	PlayerTrade PlayerTradeConf `json:",optional"`
 	// SellerCredit 控制卖家店铺信用评分的评价窗口、防刷分限额与异地换机清零冷静期。
 	SellerCredit SellerCreditConf `json:",optional"`
@@ -270,8 +271,7 @@ type AssetOpConf struct {
 	OfflineBackoffMs int `json:",default=1800000"`
 	// AbandonAfterDays 自动放弃的年龄门槛(§6.3):PENDING 且创建早于 now − 本值才是候选。0 = 关闭;非 0 时 ≥ 30。
 	// **滚动升级**:新二进制全量上线之前必须写 0(混版窗口内旧实例的发送不推进 last_send_ms),全量之后再改回 180。
-	// trade 的对侧账尚未实现(P3),放弃只终结并留痕,且只处理 TRADE_DEBIT 行(CREDIT 由存储层挡在候选之外),
-	// 见 data.AssetOpRepo 的 abandonableStream 与 Abandon 的 TODO。
+	// 只处理 TRADE_DEBIT 行(理由见 data.AssetOpRepo 的 abandonableStream);放弃之后合同按"没扣到"走补偿。
 	AbandonAfterDays int `json:",default=180"`
 	// AbandonSafetyGapMs 距该行最后一次**可能**的发送必须超过的安全间隔;自动放弃开启时 ≥ 600000(10 分钟,
 	// 且远大于 trade 的租约 10s)。
@@ -500,7 +500,7 @@ type SchemaConf struct {
 // MarketConf 是聚宝斋市场参数。
 type MarketConf struct {
 	// Scope ∈ {zone, global},见 ScopeZone / ScopeGlobal。不给 default:范围决定玩家能看到哪些
-	// 商品,写错或漏写都必须在启动时暴露。
+	// 商品,写错或漏写都必须在启动时暴露。AssetOp.Enabled=true 时只能是 global(Validate)。
 	Scope string `json:"Scope,optional"`
 	// DefaultPageSize:请求 page_size=0 时的页长。
 	DefaultPageSize uint32 `json:"DefaultPageSize,default=20"`
@@ -687,8 +687,9 @@ func (c *Config) Validate() error {
 			}
 		}
 		if mode := c.Commerce.PlayerTrade.Mode; mode != "" {
-			if mode != "strict_consumables" && mode != "acquaintance_locked" {
-				return fmt.Errorf("Commerce.PlayerTrade.Mode (%q) must be empty, strict_consumables or acquaintance_locked", mode)
+			if mode != "strict_consumables" {
+				return fmt.Errorf("Commerce.PlayerTrade.Mode (%q) must be empty or strict_consumables: "+
+					"acquaintance_locked still lacks the friend lookup and the post-trade item lock", mode)
 			}
 			if c.Commerce.PlayerTrade.MaxReferenceDeviationPct >= 100 {
 				return fmt.Errorf("Commerce.PlayerTrade.MaxReferenceDeviationPct (%d) must be less than 100", c.Commerce.PlayerTrade.MaxReferenceDeviationPct)

@@ -528,6 +528,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipGem final : public ::google::p
   enum : int {
     kSocketFieldNumber = 1,
     kGemConfigIdFieldNumber = 2,
+    kBoundFieldNumber = 3,
   };
   // uint32 socket = 1;
   void clear_socket() ;
@@ -549,11 +550,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipGem final : public ::google::p
   void _internal_set_gem_config_id(::uint32_t value);
 
   public:
+  // bool bound = 3;
+  void clear_bound() ;
+  [[nodiscard]] bool bound() const;
+  void set_bound(bool value);
+
+  private:
+  bool _internal_bound() const;
+  void _internal_set_bound(bool value);
+
+  public:
   // @@protoc_insertion_point(class_scope:EquipGem)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<1, 2,
+      ::google::protobuf::internal::TcParseTable<2, 3,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -584,6 +595,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipGem final : public ::google::p
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::uint32_t socket_;
     ::uint32_t gem_config_id_;
+    bool bound_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -1221,6 +1233,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipInstanceData final : public ::
     kEnhancePityCountFieldNumber = 5,
     kCrafterPlayerIdFieldNumber = 7,
     kCrafterTitleIdFieldNumber = 8,
+    kBoundFromTradableFieldNumber = 9,
   };
   // repeated .EquipAffix affixes = 1;
   [[nodiscard]] int affixes_size()
@@ -1340,11 +1353,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipInstanceData final : public ::
   void _internal_set_crafter_title_id(::uint32_t value);
 
   public:
+  // bool bound_from_tradable = 9;
+  void clear_bound_from_tradable() ;
+  [[nodiscard]] bool bound_from_tradable() const;
+  void set_bound_from_tradable(bool value);
+
+  private:
+  bool _internal_bound_from_tradable() const;
+  void _internal_set_bound_from_tradable(bool value);
+
+  public:
   // @@protoc_insertion_point(class_scope:EquipInstanceData)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 8,
+      ::google::protobuf::internal::TcParseTable<4, 9,
                           3, 46,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -1381,6 +1404,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipInstanceData final : public ::
     ::uint32_t enhance_pity_count_;
     ::uint64_t crafter_player_id_;
     ::uint32_t crafter_title_id_;
+    bool bound_from_tradable_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -1836,6 +1860,30 @@ inline void EquipGem::_internal_set_gem_config_id(::uint32_t value) {
   _impl_.gem_config_id_ = value;
 }
 
+// bool bound = 3;
+inline void EquipGem::clear_bound() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.bound_ = false;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline bool EquipGem::bound() const {
+  // @@protoc_insertion_point(field_get:EquipGem.bound)
+  return _internal_bound();
+}
+inline void EquipGem::set_bound(bool value) {
+  _internal_set_bound(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  // @@protoc_insertion_point(field_set:EquipGem.bound)
+}
+inline bool EquipGem::_internal_bound() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.bound_;
+}
+inline void EquipGem::_internal_set_bound(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.bound_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // EquipFixedAffix
@@ -2263,6 +2311,30 @@ inline ::uint32_t EquipInstanceData::_internal_crafter_title_id() const {
 inline void EquipInstanceData::_internal_set_crafter_title_id(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.crafter_title_id_ = value;
+}
+
+// bool bound_from_tradable = 9;
+inline void EquipInstanceData::clear_bound_from_tradable() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.bound_from_tradable_ = false;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+}
+inline bool EquipInstanceData::bound_from_tradable() const {
+  // @@protoc_insertion_point(field_get:EquipInstanceData.bound_from_tradable)
+  return _internal_bound_from_tradable();
+}
+inline void EquipInstanceData::set_bound_from_tradable(bool value) {
+  _internal_set_bound_from_tradable(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  // @@protoc_insertion_point(field_set:EquipInstanceData.bound_from_tradable)
+}
+inline bool EquipInstanceData::_internal_bound_from_tradable() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.bound_from_tradable_;
+}
+inline void EquipInstanceData::_internal_set_bound_from_tradable(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.bound_from_tradable_ = value;
 }
 
 // -------------------------------------------------------------------

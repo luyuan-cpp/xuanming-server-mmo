@@ -251,7 +251,7 @@ func (s *Store) deleteTacticalPuzzleBatch(ctx context.Context, authorPlayerID, p
 	if ownerID != authorPlayerID {
 		return false, ErrPuzzleNotOwner
 	}
-	more, err := deleteBatchTx(ctx, tx, "DELETE FROM match_tactical_puzzle_clear WHERE puzzle_id=?", puzzleID)
+	more, err := purgeRowsTx(ctx, tx, "DELETE FROM match_tactical_puzzle_clear WHERE puzzle_id=?", puzzleID)
 	if err != nil {
 		return false, err
 	}
@@ -827,11 +827,11 @@ func purgePuzzleClearsTx(ctx context.Context, tx *sql.Tx, player uint64) (bool, 
 		if err = tx.QueryRowContext(ctx, "SELECT puzzle_id FROM match_tactical_puzzle WHERE puzzle_id=? FOR UPDATE", puzzleID).Scan(&locked); err != nil {
 			return false, err
 		}
-		if more, err := deleteBatchTx(ctx, tx, "DELETE FROM match_tactical_puzzle_clear WHERE puzzle_id=?", puzzleID); err != nil || more {
+		if more, err := purgeRowsTx(ctx, tx, "DELETE FROM match_tactical_puzzle_clear WHERE puzzle_id=?", puzzleID); err != nil || more {
 			return more, err
 		}
 	}
-	return deleteBatchTx(ctx, tx, "DELETE FROM match_tactical_puzzle_clear WHERE player_id=?", player)
+	return purgeRowsTx(ctx, tx, "DELETE FROM match_tactical_puzzle_clear WHERE player_id=?", player)
 }
 
 // purgeTacticalPuzzlesTx 删角收尾：删除该角色创作的全部残局，并登记待释放的标准解录像引用。闯关记录已由 purgePuzzleClearsTx 删完。

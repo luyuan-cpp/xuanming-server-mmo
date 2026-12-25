@@ -137,4 +137,5 @@ func (l *GuildLogic) reportEmblemRefundOwedBacklog(ctx context.Context) {
 		return
 	}
 	guildAssetEmblemRefundOwedRows.Set(float64(n))
+	emblemRefundOwedRowsReading.Refreshed()
 }

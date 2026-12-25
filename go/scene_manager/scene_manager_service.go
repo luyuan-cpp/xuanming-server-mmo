@@ -248,6 +248,8 @@ func main() {
 	})
 	ks.Start(ctx, svcCtx.Etcd)
 
+	serviceKey := c.Etcd.Key
+	c.Etcd.Key = "" // 非空时 go-zero 会自己再登记一份,见 shared/noderegistry 包注释「服务地址」
 	s := zrpc.MustNewServer(c.RpcServerConf, func(grpcServer *grpc.Server) {
 		scene_manager.RegisterSceneManagerServer(grpcServer, server.NewSceneManagerServer(svcCtx))
 
@@ -270,19 +272,22 @@ func main() {
 		panic("SceneManager gRPC port is not accepting, refusing to register in etcd: " + err.Error())
 	}
 
-	// Register with etcd in C++ NodeInfo convention so Scene nodes can discover us.
+	// 照 C++ NodeInfo 约定注册进 etcd,scene 据此发现本服务。写进去的是对外地址而不是监听地址:K8s 上 ListenOn 是 0.0.0.0,
+	// 别的 Pod 拨不通。
 	host, port := parseListenOn(c.ListenOn)
 	nr, err := noderegistry.Register(
 		svcCtx.Etcd,
 		uint32(base.ENodeType_SceneManagerNodeService),
 		c.ZoneId,
-		host, port,
+		sharedregistry.AdvertisedHost(host), port,
 		c.LeaseTTL,
+		serviceKey,
 	)
 	if err != nil {
 		panic("failed to register SceneManager node in etcd: " + err.Error())
 	}
 	nr.KeepAlive()
+	proc.AddWrapUpListener(nr.Close) // 停机信号一到先注销,再过 1 秒 go-zero 才让 gRPC 停止接客
 	defer nr.Close()
 	ks.AddInstance(nr.Info.NodeUuid) // 认 instance/<本进程 uuid>/ 下的热关停规则
 
@@ -329,6 +334,7 @@ func main() {
 			<-lost
 			svcCtx.SceneIDGen.Fence() // ① 先关闸,后台 ticker 也一并失效
 			elector.Stop()            // ①' 让位(尽力而为):不放锁接任者要等满 TTL
+			nr.Close()                // ①'' 注销:不注销的话,scene 在租约到期之前还会挑中这个已经退出的进程
 			logx.Error("[scene_manager] snowflake worker id lease lost; generator fenced, flushing Kafka before exit")
 			svcCtx.Stop() // ② Close/flush Async Kafka pending batches,再释放 worker lease
 			logx.Close()  // ③ 冲掉日志缓冲

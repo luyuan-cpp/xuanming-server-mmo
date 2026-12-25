@@ -107,7 +107,8 @@ class RpcStartupTest(unittest.TestCase):
         self.assertIn('etcdctl', args)
         key = args[args.index('get') + 1]
         name = 'data-service' if key == 'dataservice.rpc/' else 'player-locator'
-        return json.dumps({'kvs': [{'value': base64.b64encode(self.snapshot(name)['endpoint'].encode()).decode()}]})
+        # 两条同样的地址：崩溃后原地重启，旧登记还没到期。
+        return json.dumps({'kvs': [{'value': base64.b64encode(self.snapshot(name)['endpoint'].encode()).decode()}] * 2})
 
     def publish(self, ready):
         raw = (json.dumps(ready, indent=2) + '\n').encode()

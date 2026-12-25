@@ -577,6 +577,26 @@ TEST(BattleScriptEngineTest, ManualActionIsNeverOverridden) {
     EXPECT_EQ(seal->target_id(), kMinion);
 }
 
+// 点自动存下的指令同样算玩家自己的选择:剧本每回合都想去封 Boss,他存的是封小怪就一直封小怪
+TEST(BattleScriptEngineTest, SavedAutoCommandIsNeverOverridden) {
+    auto provider = MakeProvider();
+    auto request = MakeRequest();
+    AddPlayer(request, kSealer, kSealClass, 530, {kSeal});
+    AttachScript(request, 0, ComboScript());
+    TurnBattleEngine engine(provider);
+    ASSERT_TRUE(engine.Initialize(request));
+    ASSERT_TRUE(engine.SubmitAction(kSealer, ManualSeal(kMinion)));
+    ASSERT_EQ(engine.SetActorAuto(kSealer, true), kSuccess);
+    engine.SaveAutoCommands(kSealer, {});
+    engine.ResolveCurrentRound();
+
+    const auto round = engine.ResolveCurrentRound();
+    const auto* seal = FindAction(round, kSealer);
+    ASSERT_NE(seal, nullptr);
+    EXPECT_EQ(seal->skill_table_id(), kSeal);
+    EXPECT_EQ(seal->target_id(), kMinion);
+}
+
 // 手动行动算作该角色位的认领:跟随封系的输出,打队友手选的 Boss(只按自己的下一条会去打血少的小怪)
 TEST(BattleScriptEngineTest, ManualActionCountsAsRoleClaim) {
     auto provider = MakeProvider();

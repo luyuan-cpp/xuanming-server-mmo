@@ -278,6 +278,9 @@ func TestLoopUpdatesLivenessHeartbeat(t *testing.T) {
 	waitFor(t, 5*time.Second, "loop heartbeat updated", func() bool {
 		return rounds.Load() >= 1 && testutil.ToFloat64(loopLastRoundUnix.WithLabelValues(point)) >= before
 	})
+	if got := testutil.ToFloat64(loopIntervalSeconds.WithLabelValues(point)); got != 0.002 {
+		t.Fatalf("safego_loop_interval_seconds = %v, want 0.002: the stall rule derives its threshold from it", got)
+	}
 }
 
 func TestLoopPanicDoesNotAdvanceLiveness(t *testing.T) {

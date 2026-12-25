@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"scene_manager/internal/svc"
+	"shared/safego"
 
 	"github.com/zeromicro/go-zero/core/logx"
 )
@@ -33,22 +34,14 @@ func StartInstanceLifecycleManager(ctx context.Context, svcCtx *svc.ServiceConte
 	logx.Infof("[InstanceLifecycle] Started: check every %ds, instance idle %ds, mirror idle %ds",
 		intervalSec, instanceTimeout, mirrorTimeout)
 
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-			// 空闲副本销毁是变更动作,多副本时只有领导者执行,
-			// 避免两个实例并发对同一实例走销毁链路(计数双减)。
-			if !isLeader() {
-				continue
-			}
+	// safego.Loop:单轮 panic 只丢那一轮。原来整个循环包在一个 safego.Go 里,panic 一次就再也不销毁空闲副本,直到重启。
+	safego.Loop(ctx, SafePointInstanceLifecycle, interval, func(ctx context.Context) {
+		// 空闲副本销毁是变更动作,多副本时只有领导者执行,
+		// 避免两个实例并发对同一实例走销毁链路(计数双减)。
+		if isLeader() {
 			cleanupIdleInstances(ctx, svcCtx, instanceTimeout, mirrorTimeout)
 		}
-	}
+	})
 }
 
 // resolveMirrorTimeout returns the effective idle timeout for mirror scenes.

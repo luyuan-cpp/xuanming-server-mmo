@@ -33,6 +33,7 @@
 #include "table/proto/tip/mission_error_tip.pb.h"
 #include "table/proto/tip/reward_error_tip.pb.h"
 #include "thread_context/ecs_context.h"
+#include "../mission_sample_tables.h"
 
 namespace {
 class ScopedGlobalItemBlock {
@@ -78,9 +79,7 @@ bool ArmMissionTestItemSegment(uint64_t lo = 100000, uint64_t hi = 200000) {
 class PlayerMissionSystemTest : public testing::Test {
 protected:
     void SetUp() override {
-        MissionTableManager::Instance().Load();
-        ConditionTableManager::Instance().Load();
-        RewardTableManager::Instance().Load();
+        mission_samples::Install();
         ItemTableManager::Instance().Load();
         DungeonTableManager::Instance().Load();
         MonsterTableManager::Instance().Load();
@@ -100,7 +99,7 @@ protected:
     MissionsComp& Missions() { return tlsEcs.actorRegistry.get<MissionsContainerComp>(player).map.at(0); }
     Bag& Inventory() { return tlsEcs.actorRegistry.get<PlayerBagsComp>(player).bags[kInventory]; }
     void ReadyReward(uint32_t id = 12) { Missions().RestoreCompleted(id); Missions().RestoreClaimable(id); }
-    // Rules coverage intentionally bypasses content reachability: shipped missions 1/2 reference
+    // Rules coverage intentionally bypasses content reachability: sample missions 1/2 reference
     // monsters 3/4 with no dungeon spawn, but still exercise ordered and damaged progress handling.
     uint32_t AcceptForRuleTest(uint32_t id) {
         AcceptMissionEvent event;
@@ -121,7 +120,10 @@ protected:
     }
     uint32_t ItemCount() {
         uint32_t count = 0;
-        Inventory().ForEachItem([&count](Guid, const ItemComp& item) { count += item.size(); });
+        Inventory().ForEachItem([&count](Guid, const ItemComp& item) {
+            EXPECT_TRUE(item.bound()) << "任务奖励只供自用";
+            count += item.size();
+        });
         return count;
     }
     // 销毁后立刻重建:entt 复用刚释放的槽位并把 version 加一,得到一个高 32 位非 0 的句柄。
@@ -457,7 +459,6 @@ TEST_F(PlayerMissionSystemTest, InvalidEntityAndMissingBagDoNotConsumeReward) {
     EXPECT_TRUE(Missions().IsClaimable(12));
 }
 TEST_F(PlayerMissionSystemTest, ActivityAcceptUsesCappedLevelWithoutChangingStoredLevel) {
-    ActivityScheduleTableManager::Instance().Load();
     const auto* mission = MissionTableManager::Instance().FindByIdSilent(15).first;
     const auto* schedule = ActivityScheduleTableManager::Instance().FindByIdSilent(15).first;
     const auto* condition = ConditionTableManager::Instance().FindByIdSilent(24).first;
@@ -505,7 +506,6 @@ TEST_F(PlayerMissionSystemTest, ActivityAcceptUsesCappedLevelWithoutChangingStor
 // 带等级条件的任务接取时要按当前生效等级补一次进度。缺 LevelComp(加载不变量被破坏)时在写任务之前拒绝,
 // 不接下之后再静默跳过、留下一条缺了当前等级进度的任务;组件也不补建(组件访问规则「校验前置」,2026-11-05)。
 TEST_F(PlayerMissionSystemTest, LevelConditionAcceptIsRefusedBeforeAnyWriteWhenLevelComponentIsMissing) {
-    ActivityScheduleTableManager::Instance().Load();
     const auto* mission = MissionTableManager::Instance().FindByIdSilent(15).first;
     const auto* schedule = ActivityScheduleTableManager::Instance().FindByIdSilent(15).first;
     const auto* condition = ConditionTableManager::Instance().FindByIdSilent(24).first;
@@ -591,7 +591,49 @@ TEST_F(PlayerMissionSystemTest, CheckClaimMatchesEligibilityWithoutReservingItem
     EXPECT_EQ(kInvalidParameter, PlayerMissionSystem::CheckClaim(player, 0, 12));
     EXPECT_EQ(kInvalidParameter, PlayerMissionSystem::ClaimReward(player, 0, 12));
 }
-TEST_F(PlayerMissionSystemTest, ReachableDungeonMonstersGateShippedMissionCatalogWithoutMutation) {
+// 高等级角色晚接等级任务链:够得着的几环接连完成、各自待领,停在还没到的那一环并显示当前等级。
+TEST_F(PlayerMissionSystemTest, LateLevelChainCatchesUpToTheCurrentLevel) {
+    auto& levelCondition = *const_cast<ConditionTable*>(ConditionTableManager::Instance().FindByIdSilent(24).first);
+    levelCondition.clear_condition1();
+    levelCondition.set_quantity_type(1);
+    for (const uint32_t id : {7u, 8u, 9u}) { // 目标等级依次为 8、9、10
+        auto& row = *const_cast<MissionTable*>(MissionTableManager::Instance().FindByIdSilent(id).first);
+        row.set_condition_id(0, 24);
+        row.set_auto_reward(0);
+    }
+    tlsEcs.actorRegistry.emplace<LevelComp>(player).set_level(9);
+    ASSERT_EQ(kSuccess, PlayerMissionSystem::Accept(player, 0, 7, 1000));
+    for (const uint32_t id : {7u, 8u}) {
+        EXPECT_TRUE(Missions().IsComplete(id)) << id;
+        EXPECT_TRUE(Missions().IsClaimable(id)) << id;
+    }
+    ASSERT_TRUE(Missions().IsAccepted(9));
+    EXPECT_EQ(9u, Missions().GetMissionList().missions().at(9).progress(0));
+}
+
+TEST_F(PlayerMissionSystemTest, ChainDoesNotReopenANextMissionThatIsAlreadyDone) {
+    Missions().RestoreCompleted(8);
+    ASSERT_EQ(kSuccess, PlayerMissionSystem::Accept(player, 0, 7, 1000));
+    Progress(1, 8);
+    EXPECT_TRUE(Missions().IsComplete(7));
+    EXPECT_FALSE(Missions().IsAccepted(8));
+    EXPECT_EQ(kSuccess, PlayerMissionSystem::CheckAccept(player, 0, 9, 1000)) << "后面的环仍可手动接";
+}
+
+// 正式表:每个非活动任务,新角色都要接得了。活动任务另有排期门禁。
+TEST_F(PlayerMissionSystemTest, EveryShippedMissionCanBeAcceptedByANewPlayer) {
+    MissionTableManager::Instance().Load();
+    ConditionTableManager::Instance().Load();
+    RewardTableManager::Instance().Load();
+    tlsEcs.actorRegistry.emplace<LevelComp>(player).set_level(1);
+    ASSERT_GT(MissionTableManager::Instance().Count(), 0u);
+    for (const auto& mission : MissionTableManager::Instance().FindAll().data()) {
+        if (mission.mission_type() == 2) continue;
+        EXPECT_EQ(kSuccess, PlayerMissionSystem::CheckAccept(player, 0, mission.id(), 1000)) << mission.id();
+    }
+}
+
+TEST_F(PlayerMissionSystemTest, ReachableDungeonMonstersGateMissionCatalogWithoutMutation) {
     for (const uint32_t id : {1u, 2u, 10u, 11u})
         EXPECT_EQ(kServiceUnavailable, PlayerMissionSystem::Accept(player, 0, id, 1000)) << id;
     for (const uint32_t id : {4u, 7u, 8u, 9u, 12u, 13u})
@@ -710,10 +752,17 @@ TEST_F(PlayerMissionSystemTest, PartiallyFilledStacksUseExactBatchGuidBudgetWith
     }
     // Two partial stacks for each config offer 1996 free units. Each 1998-item reward
     // needs exactly one new instance, even though its no-merge upper bound is two.
-    Inventory().InsertItemForRestore(900001, 10, 1, 0);
-    Inventory().InsertItemForRestore(900002, 10, 1, 1);
-    Inventory().InsertItemForRestore(900003, 11, 1, 2);
-    Inventory().InsertItemForRestore(900004, 11, 1, 3);
+    // 奖励绑定入包，只并进同样绑定的旧堆。
+    const auto boundStack = [](Guid guid, uint32_t configId) {
+        ItemComp item;
+        item.set_item_id(guid);
+        item.set_config_id(configId);
+        item.set_size(1);
+        item.set_bound(true);
+        return item;
+    };
+    Inventory().RestoreItems({{boundStack(900001, 10), 0}, {boundStack(900002, 10), 1},
+                              {boundStack(900003, 11), 2}, {boundStack(900004, 11), 3}});
     ASSERT_EQ(4u, ItemCount());
     ReadyReward();
     BagAllData before;

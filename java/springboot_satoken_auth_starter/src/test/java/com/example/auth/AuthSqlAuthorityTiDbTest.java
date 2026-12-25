@@ -3,10 +3,15 @@ package com.example.auth;
 import static org.junit.jupiter.api.Assertions.*;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-/** 由独立schema准备真实users/user_oauth/user_password后启动；normal只能validate，不能补表。 */
+/**
+ * 由独立schema准备真实users/user_oauth/user_password后启动；normal只能validate，不能补表。
+ * 没给库就跳过；真跑它的是 tools/scripts/java_real_db_tests.py，那里把跳过判成失败。
+ */
+@EnabledIfEnvironmentVariable(named="MMORPG_SQL_JDBC_URL",matches=".+")
 @SpringBootTest
 class AuthSqlAuthorityTiDbTest {
     @Autowired DataSource source;

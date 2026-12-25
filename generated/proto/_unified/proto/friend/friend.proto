@@ -269,7 +269,8 @@ service ClientPlayerFriend {
   // 调这个方法伪造一条好友事件。服务端也不实现它(继承 Unimplemented)。
   rpc NotifyFriendEvent (FriendEventS2C) returns (Empty) { option (OptionClientRpcKind) = CLIENT_RPC_PUSH; }
 
-  // 内部只读批量关系检查(供 match 生死状校验双队两两拉黑与好友关系;客户端不可调用)。
+  // 内部只读批量关系检查,客户端不可调用。调用方:match(下生死战书前查两队两两的拉黑与好友关系)、guild(发追杀令前查双方是不是好友)、
+  // C++ scene(送好友外观之前查满 7 天的好友关系)。
   rpc BatchCheckSocialRelations (BatchCheckSocialRelationsRequest) returns (BatchCheckSocialRelationsResponse) { option (OptionClientRpcKind) = CLIENT_RPC_SERVER_ONLY; }
 }
 

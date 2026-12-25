@@ -246,3 +246,23 @@ constexpr uint32_t MatchServiceSendBattleSpectateChatIndex = 59;
 constexpr uint32_t MatchServicePullBattleSpectateChatMessageId = 588;
 constexpr uint32_t MatchServicePullBattleSpectateChatIndex = 60;
 #define MatchServicePullBattleSpectateChatMethod  ::MatchService_Stub::descriptor()->method(60)
+
+constexpr uint32_t MatchServiceListTrialUnderdogSolutionsMessageId = 611;
+constexpr uint32_t MatchServiceListTrialUnderdogSolutionsIndex = 61;
+#define MatchServiceListTrialUnderdogSolutionsMethod  ::MatchService_Stub::descriptor()->method(61)
+
+constexpr uint32_t MatchServiceCreateBattleShareCardMessageId = 612;
+constexpr uint32_t MatchServiceCreateBattleShareCardIndex = 62;
+#define MatchServiceCreateBattleShareCardMethod  ::MatchService_Stub::descriptor()->method(62)
+
+constexpr uint32_t MatchServiceGetBattleShareCardMessageId = 613;
+constexpr uint32_t MatchServiceGetBattleShareCardIndex = 63;
+#define MatchServiceGetBattleShareCardMethod  ::MatchService_Stub::descriptor()->method(63)
+
+constexpr uint32_t MatchServiceGetSharedBattleReplayMessageId = 614;
+constexpr uint32_t MatchServiceGetSharedBattleReplayIndex = 64;
+#define MatchServiceGetSharedBattleReplayMethod  ::MatchService_Stub::descriptor()->method(64)
+
+constexpr uint32_t MatchServiceGetOpenChallengeInviteMessageId = 615;
+constexpr uint32_t MatchServiceGetOpenChallengeInviteIndex = 65;
+#define MatchServiceGetOpenChallengeInviteMethod  ::MatchService_Stub::descriptor()->method(65)

@@ -53,8 +53,11 @@ func rpcPrefix(nodeType uint32) string {
 // canary 进程会被当成 stable、接到 stable 的流量,所以不留这个口子。shared 会再读同一个环境变量,
 // 并要求注册值里的轨道与它一致。
 //
+// serviceKey 是 yaml 里的 Etcd.Key:Go 调用方按它找本服务的地址,随 NodeInfo 一起登记,空 = 不登记地址
+// (见 shared/noderegistry 包注释「服务地址」)。
+//
 // 其余校验以 shared 为准:ZoneId 为 0、port 为 0、ttl ≤ 0 都拒注册,etcd 里不留任何东西。
-func Register(cli *clientv3.Client, nodeType, zoneId uint32, ip string, port uint32, ttl int64) (*NodeRegistration, error) {
+func Register(cli *clientv3.Client, nodeType, zoneId uint32, ip string, port uint32, ttl int64, serviceKey string) (*NodeRegistration, error) {
 	track, err := releasetrack.FromEnv()
 	if err != nil {
 		return nil, fmt.Errorf("release track: %w", err)
@@ -66,6 +69,7 @@ func Register(cli *clientv3.Client, nodeType, zoneId uint32, ip string, port uin
 		NodeType:        nodeType,
 		ZoneId:          zoneId,
 		LeaseTTL:        ttl,
+		ServiceKey:      serviceKey,
 		BuildValue:      nodeInfoValueBuilder(template),
 		OnReclaimFailed: sharedregistry.ReallocateNewID,
 		OnNodeIDChanged: func(oldID, newID uint32) {
@@ -123,8 +127,8 @@ func (nr *NodeRegistration) KeepAlive() {
 	nr.reg.KeepAlive()
 }
 
-// Close 停止续租,分配键仍归本实例(uuid 相同)时删除双 key,再 Revoke 租约。幂等。
-// 必须先于 gRPC Stop 调用:先从发现里消失,在途请求还能处理完。
+// Close 停止续租,分配键仍归本实例(uuid 相同)时删除双 key 与服务地址,再 Revoke 租约。幂等。
+// 必须先于 gRPC 停止接客,何时调用见 shared/noderegistry 包注释「使用顺序」。
 func (nr *NodeRegistration) Close() {
 	nr.reg.Close()
 }

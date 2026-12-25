@@ -33,6 +33,11 @@ const (
 	// pendingAgeInterval 是「最老未决行年龄」这个 Gauge 的刷新间隔;pendingAgeReadTimeout 是其中读一条流的期限。
 	pendingAgeInterval    = 30 * time.Second
 	pendingAgeReadTimeout = 10 * time.Second
+	// auditRetryInterval:日对账这一轮没做成时过多久再试,不等满 AuditInterval —— 缺省一天一次,一次超时就让两组按类 gauge
+	// 空着或旧上一整天。要短于告警 GaugeReadingStale 的 for(15 分钟):当选后第一轮失败、补一次就成的不该报。
+	auditRetryInterval = 10 * time.Minute
+	// auditMaxOverdue:过了该对账的时刻,再补做这么久(约六次)还没做成,就算读不到。
+	auditMaxOverdue = time.Hour
 	// leaseHeadroom 是租约相对单行预算必须留出的余量:领到行之后才开始计时,
 	// 处理最多花 OpBudget,再加上这点余量才不会出现「还在处理、租约已过期被别人抢走」。
 	leaseHeadroom = 2 * time.Second
@@ -267,6 +272,9 @@ type ManualResolution struct {
 	Operator string
 	// Reason 人工判定依据,≤191 字符(与列宽一致)。
 	Reason string
+	// Snapshot 是判 applied 的实例扣出从玩家手里拿走的原件(CommittedEscrowOf),其余情况为 nil。业务库要把它和终局写在同一个事务里:
+	// 没有原件,拿走的东西既交不出去也退不回来。
+	Snapshot *assetpb.AssetSnapshot
 }
 
 // validate 是人工终结的入参校验,放在结构上而不是某一个调用者里:管理 RPC 和
@@ -517,6 +525,10 @@ func NewLoop(cfg LoopConfig, store Store, applier Applier, m *Metrics, now func(
 	if now == nil {
 		now = time.Now
 	}
+	// 只有真会跑日对账的才登记:关着的、Store 数不了分类的登记了,GaugeReadingStale 会一直响。
+	if _, countable := store.(PendingClassCounter); countable && cfg.AuditInterval > 0 {
+		m.expectAudit(cfg.AuditInterval + auditMaxOverdue)
+	}
 	return &Loop{
 		cfg:             cfg,
 		store:           store,
@@ -633,20 +645,18 @@ func (l *Loop) Run(ctx context.Context) {
 // (设计 §6.2)。多个副本同时跑不会出错 —— 对账只读,放弃靠 Claim CAS 与令牌互斥 —— 但按类 gauge
 // 会有多份、候选扫描会重复。
 //
-// 启动后先跑一轮对账:按类 gauge 不该在每次部署或换主之后空着 24 小时。放弃不立刻跑,等满一个间隔,
-// 免得领导权来回抖动时每次当选都扫一遍。退出时清空按类 gauge(理由见 Metrics.resetPendingClass)。
+// 启动后先跑一轮对账:按类 gauge 不该在每次部署或换主之后空着 24 小时;没做成的一轮过 auditRetryInterval 再试,不等到明天。
+// 放弃不立刻跑,等满一个间隔,免得领导权来回抖动时每次当选都扫一遍。退出时清空按类 gauge(理由见 Metrics.resetPendingClass)。
 // 每一轮各自 recover,理由同 Run。
 func (l *Loop) RunMaintenance(ctx context.Context) {
 	defer l.resetAuditGauges()
 
+	var auditTimer *time.Timer
 	var auditC, abandonC <-chan time.Time
 	if l.cfg.AuditInterval > 0 {
-		ticker := time.NewTicker(l.cfg.AuditInterval)
-		defer ticker.Stop()
-		auditC = ticker.C
-		safego.Run("assetop.audit", func() {
-			l.maintenanceRound(ctx, func(call context.Context) error { return l.AuditOnce(call, l.nowMs()) })
-		})
+		auditTimer = time.NewTimer(l.auditRound(ctx))
+		defer auditTimer.Stop()
+		auditC = auditTimer.C
 	}
 	if l.cfg.AbandonAfter > 0 {
 		ticker := time.NewTicker(l.cfg.AbandonInterval)
@@ -659,15 +669,29 @@ func (l *Loop) RunMaintenance(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-auditC:
-			safego.Run("assetop.audit", func() {
-				l.maintenanceRound(ctx, func(call context.Context) error { return l.AuditOnce(call, l.nowMs()) })
-			})
+			auditTimer.Reset(l.auditRound(ctx))
 		case <-abandonC:
 			safego.Run("assetop.abandon", func() {
 				l.maintenanceRound(ctx, func(call context.Context) error { _, err := l.AbandonOnce(call, l.nowMs()); return err })
 			})
 		}
 	}
+}
+
+// auditRound 跑一轮日对账,返回隔多久跑下一轮:做成了等满 AuditInterval;没做成(查库失败、panic、停服排空中不再准入)先等 auditRetryInterval。
+func (l *Loop) auditRound(ctx context.Context) time.Duration {
+	done := false
+	safego.Run("assetop.audit", func() {
+		l.maintenanceRound(ctx, func(call context.Context) error {
+			err := l.AuditOnce(call, l.nowMs())
+			done = err == nil
+			return err
+		})
+	})
+	if done {
+		return l.cfg.AuditInterval
+	}
+	return min(l.cfg.AuditInterval, auditRetryInterval)
 }
 
 // Tick 领一批到期行并逐行处理,返回实际处理了多少行。
@@ -1015,8 +1039,7 @@ func (l *Loop) processOne(ctx context.Context, op Op, callerApplyDeadline time.T
 		if l.Relay != nil {
 			l.Relay.Hold()
 		}
-		next := nowMs + uint64(l.cfg.AwaitDurableDelay/time.Millisecond)
-		return l.reschedule(ctx, op, next, res, nowMs, "await_durable")
+		return l.reschedule(ctx, op, l.awaitDurableNextMs(op, nowMs), res, nowMs, "await_durable")
 	case ActionRetry:
 		// 长期拿不到位置的行降到停放档(设计 §6.1),重排原因单列 offline,便于看停放了多少。
 		park := l.cfg.offlineParking()
@@ -1045,6 +1068,16 @@ func (l *Loop) processOne(ctx context.Context, op Op, callerApplyDeadline time.T
 		}
 		return l.reschedule(ctx, op, l.alertNextMs(nowMs), res, nowMs, "alert")
 	}
+}
+
+// awaitDurableNextMs 是「结局有了,落盘证据还没有」的下一次投递时刻。第一次隔 AwaitDurableDelay 就回来看:多半只差一次存盘。
+// 上一次也停在这里就不是慢半拍了 —— 收据被挤出账本、账本一直读不到 —— 改走普通退避,封顶 MaxBackoff:
+// 原来每 500ms 重排一次、没有封顶,一行证明不了的指令一天要投给 scene 十七万次,占着批次也压着 scene 的 loop。
+func (l *Loop) awaitDurableNextMs(op Op, nowMs uint64) uint64 {
+	if isSceneTerminal(op.LastOutcome) {
+		return NextAttemptMs(nowMs, op.Attempts, l.cfg.BaseBackoff, l.cfg.MaxBackoff, l.Rand)
+	}
+	return nowMs + uint64(l.cfg.AwaitDurableDelay/time.Millisecond)
 }
 
 // verifySQLCommit 将 scene 的结局与已提交账本核对。
@@ -1422,7 +1455,7 @@ func ResolveManually(ctx context.Context, resolver ManualResolver, r ManualResol
 	}
 	if resolved {
 		m.incManualResolve(r.Final)
-		logx.Infof("[AssetOp] manual op_id=%d final=%s operator=%s reason=%s",
+		logx.Infof("[AssetOp] manual op_id=%d final=%s operator=%q reason=%q",
 			r.OpID, r.Final, r.Operator, r.Reason)
 	}
 	return resolved, nil

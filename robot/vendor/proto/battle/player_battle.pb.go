@@ -339,13 +339,75 @@ func (x *BattleTelegraphEntry) GetTargetActorIds() []uint64 {
 	return nil
 }
 
+// 一条自动指令:点「自动」时保存下来的当前指令,之后每回合照它出手,取消自动即删除
+// (docs/planning/battle-round-flow-and-auto-command-v1.md §三)。
+type BattleAutoCommand struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ActorType     EBattleActorType       `protobuf:"varint,1,opt,name=actor_type,json=actorType,proto3,enum=EBattleActorType" json:"actor_type,omitempty"` // PLAYER = 角色本人,PET = 本人出战宝宝
+	PetId         uint64                 `protobuf:"varint,2,opt,name=pet_id,json=petId,proto3" json:"pet_id,omitempty"`                                   // 宝宝的永久编号(角色本人与免费预设的临时宠为 0)。局内 actor_id 每场都变,带到下一场只能认它
+	Action        *BattleAction          `protobuf:"bytes,3,opt,name=action,proto3" json:"action,omitempty"`                                               // 只会是 ATTACK / SKILL / DEFEND
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BattleAutoCommand) Reset() {
+	*x = BattleAutoCommand{}
+	mi := &file_proto_battle_player_battle_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BattleAutoCommand) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BattleAutoCommand) ProtoMessage() {}
+
+func (x *BattleAutoCommand) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_battle_player_battle_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BattleAutoCommand.ProtoReflect.Descriptor instead.
+func (*BattleAutoCommand) Descriptor() ([]byte, []int) {
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *BattleAutoCommand) GetActorType() EBattleActorType {
+	if x != nil {
+		return x.ActorType
+	}
+	return EBattleActorType_BATTLE_ACTOR_TYPE_NONE
+}
+
+func (x *BattleAutoCommand) GetPetId() uint64 {
+	if x != nil {
+		return x.PetId
+	}
+	return 0
+}
+
+func (x *BattleAutoCommand) GetAction() *BattleAction {
+	if x != nil {
+		return x.Action
+	}
+	return nil
+}
+
 // ---- 战斗全量状态(开战下发 / 回合后同步 / 重连补拉,v1 全量同步免客户端预测) ----
 type BattleStateS2C struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	BattleId         uint64                 `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
 	RoundIndex       uint32                 `protobuf:"varint,2,opt,name=round_index,json=roundIndex,proto3" json:"round_index,omitempty"` // 当前回合序号,从 1 开始
 	Actors           []*BattleActorState    `protobuf:"bytes,3,rep,name=actors,proto3" json:"actors,omitempty"`
-	ActionDeadlineMs uint64                 `protobuf:"varint,4,opt,name=action_deadline_ms,json=actionDeadlineMs,proto3" json:"action_deadline_ms,omitempty"` // 本回合行动提交截止(Unix 毫秒)
+	ActionDeadlineMs uint64                 `protobuf:"varint,4,opt,name=action_deadline_ms,json=actionDeadlineMs,proto3" json:"action_deadline_ms,omitempty"` // 本回合收集指令截止(Unix 毫秒),见 54 上方的三段说明
 	Outcome          EBattleOutcome         `protobuf:"varint,5,opt,name=outcome,proto3,enum=EBattleOutcome" json:"outcome,omitempty"`
 	PendingActorIds  []uint64               `protobuf:"varint,6,rep,packed,name=pending_actor_ids,json=pendingActorIds,proto3" json:"pending_actor_ids,omitempty"` // 尚未提交行动的单位
 	// 收信人本人的剩余战斗道具(item_table_id → 剩余个数,按 id 升序)。
@@ -366,7 +428,7 @@ type BattleStateS2C struct {
 	BossTrialKind                uint32                       `protobuf:"varint,19,opt,name=boss_trial_kind,json=bossTrialKind,proto3" json:"boss_trial_kind,omitempty"`                                                  // 本局首领试炼类型(镜像 DungeonTable.boss_trial_kind)
 	BattleDifficulty             uint32                       `protobuf:"varint,20,opt,name=battle_difficulty,json=battleDifficulty,proto3" json:"battle_difficulty,omitempty"`                                           // 本局试炼难度档(0常规/1普通/2困难)
 	RoundLimit                   uint32                       `protobuf:"varint,21,opt,name=round_limit,json=roundLimit,proto3" json:"round_limit,omitempty"`                                                             // 本局权威逻辑回合上限（供 HUD 展示与决胜倒计时）
-	EscalationStacks             uint32                       `protobuf:"varint,22,opt,name=escalation_stacks,json=escalationStacks,proto3" json:"escalation_stacks,omitempty"`                                           // 竞技 PVP 后期「战意渐盛」当前层数（0=未开启；每层伤+10%、疗盾-10%）
+	EscalationStacks             uint32                       `protobuf:"varint,22,opt,name=escalation_stacks,json=escalationStacks,proto3" json:"escalation_stacks,omitempty"`                                           // 对人战后期「战意渐盛」（帮战叫「决胜煞气」）当前层数（0=未开启；每层幅度见 53）
 	EscalationStartRound         uint32                       `protobuf:"varint,23,opt,name=escalation_start_round,json=escalationStartRound,proto3" json:"escalation_start_round,omitempty"`                             // 「战意渐盛」起算回合号（0=本模式不启用）
 	SurrenderUnlockRound         uint32                       `protobuf:"varint,24,opt,name=surrender_unlock_round,json=surrenderUnlockRound,proto3" json:"surrender_unlock_round,omitempty"`                             // PVP 投降解锁回合号（0=不可投降，PVP 为 5）
 	SurrenderVote                *BattleSurrenderVoteState    `protobuf:"bytes,25,opt,name=surrender_vote,json=surrenderVote,proto3" json:"surrender_vote,omitempty"`                                                     // 本队当前投降投票或冷却状态（对手与观众视角由节点清空）
@@ -396,16 +458,24 @@ type BattleStateS2C struct {
 	ClonedSkillIds               []uint32                     `protobuf:"varint,49,rep,packed,name=cloned_skill_ids,json=clonedSkillIds,proto3" json:"cloned_skill_ids,omitempty"`                                        // 技能克隆亮牌后最终全员共享核心克隆技能（升序去重，不含保底太虚澄心；观战/重连/回放全可见）
 	TeamAClonedSkillIds          []uint32                     `protobuf:"varint,50,rep,packed,name=team_a_cloned_skill_ids,json=teamAClonedSkillIds,proto3" json:"team_a_cloned_skill_ids,omitempty"`                     // 暗弈共池（子模式2）：A 队暗投胜出的克隆技能（0..2；其他子模式留空）
 	TeamBClonedSkillIds          []uint32                     `protobuf:"varint,51,rep,packed,name=team_b_cloned_skill_ids,json=teamBClonedSkillIds,proto3" json:"team_b_cloned_skill_ids,omitempty"`                     // 暗弈共池（子模式2）：B 队暗投胜出的克隆技能（0..2；其他子模式留空）
-	// 本回合指令收集窗口的正式起算时刻（Unix 毫秒；开局首回合即开局时刻，第 2 回合起为上一回合攻击演出结束时刻；终局与回放为 0）。
-	// 攻击演出期间（now < action_window_start_ms）单独计时、不倒扣指令时间；action_deadline_ms = action_window_start_ms + 指令窗口（手动 25s/18s，全自动 3s）。
-	ActionWindowStartMs uint64 `protobuf:"varint,52,opt,name=action_window_start_ms,json=actionWindowStartMs,proto3" json:"action_window_start_ms,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	ActionWindowStartMs          uint64                       `protobuf:"varint,52,opt,name=action_window_start_ms,json=actionWindowStartMs,proto3" json:"action_window_start_ms,omitempty"`                              // 本回合收集指令开始（Unix 毫秒），见 54 上方的三段说明
+	EscalationStepPct            uint32                       `protobuf:"varint,53,opt,name=escalation_step_pct,json=escalationStepPct,proto3" json:"escalation_step_pct,omitempty"`                                      // 「战意渐盛」每层的百分点：增伤与疗盾削减同幅（帮战 15，其余 10；0=本模式不启用）
+	// 一回合三段（docs/planning/battle-round-flow-and-auto-command-v1.md）：上一回合的战斗演到 54，回合结束停到 52，收集指令到 4 为止。
+	// 三个时刻在上一回合结算时一次定死，开关自动、提前交指令都不改它们；指令齐了最早在 52 开打。第 1 回合前没有战斗，54 等于开局时刻。
+	// 分出胜负之后与回放里，4、52、54、55 全为 0。
+	RoundEndStartMs uint64 `protobuf:"varint,54,opt,name=round_end_start_ms,json=roundEndStartMs,proto3" json:"round_end_start_ms,omitempty"`
+	ServerTimeMs    uint64 `protobuf:"varint,55,opt,name=server_time_ms,json=serverTimeMs,proto3" json:"server_time_ms,omitempty"` // 服务端发出这份状态的时刻（Unix 毫秒）；客户端倒计时以它为基准，不信本机时钟
+	// 收信人本人的自动指令（角色与宝宝各至多一条）。与 self_items 一样只在发给本人的那一份里填：别人看得到就等于知道他下一手出什么。
+	SelfAutoCommands []*BattleAutoCommand `protobuf:"bytes,56,rep,name=self_auto_commands,json=selfAutoCommands,proto3" json:"self_auto_commands,omitempty"`
+	// 以弱胜强 V1：本局生效的试炼「束修破境」压面板档位（0=常规，1=85%，2=70%，3=55%；观战/重连/回放全可见）。
+	TrialRestraintTier uint32 `protobuf:"varint,57,opt,name=trial_restraint_tier,json=trialRestraintTier,proto3" json:"trial_restraint_tier,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *BattleStateS2C) Reset() {
 	*x = BattleStateS2C{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[1]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -417,7 +487,7 @@ func (x *BattleStateS2C) String() string {
 func (*BattleStateS2C) ProtoMessage() {}
 
 func (x *BattleStateS2C) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[1]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -430,7 +500,7 @@ func (x *BattleStateS2C) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BattleStateS2C.ProtoReflect.Descriptor instead.
 func (*BattleStateS2C) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{1}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *BattleStateS2C) GetBattleId() uint64 {
@@ -797,6 +867,41 @@ func (x *BattleStateS2C) GetActionWindowStartMs() uint64 {
 	return 0
 }
 
+func (x *BattleStateS2C) GetEscalationStepPct() uint32 {
+	if x != nil {
+		return x.EscalationStepPct
+	}
+	return 0
+}
+
+func (x *BattleStateS2C) GetRoundEndStartMs() uint64 {
+	if x != nil {
+		return x.RoundEndStartMs
+	}
+	return 0
+}
+
+func (x *BattleStateS2C) GetServerTimeMs() uint64 {
+	if x != nil {
+		return x.ServerTimeMs
+	}
+	return 0
+}
+
+func (x *BattleStateS2C) GetSelfAutoCommands() []*BattleAutoCommand {
+	if x != nil {
+		return x.SelfAutoCommands
+	}
+	return nil
+}
+
+func (x *BattleStateS2C) GetTrialRestraintTier() uint32 {
+	if x != nil {
+		return x.TrialRestraintTier
+	}
+	return 0
+}
+
 type BattleStartS2C struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	BattleId      uint64                 `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
@@ -807,7 +912,7 @@ type BattleStartS2C struct {
 
 func (x *BattleStartS2C) Reset() {
 	*x = BattleStartS2C{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[2]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -819,7 +924,7 @@ func (x *BattleStartS2C) String() string {
 func (*BattleStartS2C) ProtoMessage() {}
 
 func (x *BattleStartS2C) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[2]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -832,7 +937,7 @@ func (x *BattleStartS2C) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BattleStartS2C.ProtoReflect.Descriptor instead.
 func (*BattleStartS2C) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{2}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *BattleStartS2C) GetBattleId() uint64 {
@@ -852,18 +957,19 @@ func (x *BattleStartS2C) GetState() *BattleStateS2C {
 type TurnResultS2C struct {
 	state              protoimpl.MessageState  `protogen:"open.v1"`
 	BattleId           uint64                  `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
-	RoundIndex         uint32                  `protobuf:"varint,2,opt,name=round_index,json=roundIndex,proto3" json:"round_index,omitempty"`                        // 本次结算的回合序号
-	Events             []*BattleEventItem      `protobuf:"bytes,3,rep,name=events,proto3" json:"events,omitempty"`                                                   // 按结算顺序播表现
-	State              *BattleStateS2C         `protobuf:"bytes,4,opt,name=state,proto3" json:"state,omitempty"`                                                     // 结算后权威状态
-	ActionOrder        []uint64                `protobuf:"varint,5,rep,packed,name=action_order,json=actionOrder,proto3" json:"action_order,omitempty"`              // 本回合按速度排定的出手序(actor_id;含被跳过者),演出"行动预告条"用
-	ResolvedTelegraphs []*BattleTelegraphEntry `protobuf:"bytes,6,rep,name=resolved_telegraphs,json=resolvedTelegraphs,proto3" json:"resolved_telegraphs,omitempty"` // 本回合刚兑现或取消的预告终态（status=3/4/5）
+	RoundIndex         uint32                  `protobuf:"varint,2,opt,name=round_index,json=roundIndex,proto3" json:"round_index,omitempty"`                             // 本次结算的回合序号
+	Events             []*BattleEventItem      `protobuf:"bytes,3,rep,name=events,proto3" json:"events,omitempty"`                                                        // 按结算顺序播表现
+	State              *BattleStateS2C         `protobuf:"bytes,4,opt,name=state,proto3" json:"state,omitempty"`                                                          // 结算后权威状态
+	ActionOrder        []uint64                `protobuf:"varint,5,rep,packed,name=action_order,json=actionOrder,proto3" json:"action_order,omitempty"`                   // 本回合按速度排定的出手序(actor_id;含被跳过者),演出"行动预告条"用
+	ResolvedTelegraphs []*BattleTelegraphEntry `protobuf:"bytes,6,rep,name=resolved_telegraphs,json=resolvedTelegraphs,proto3" json:"resolved_telegraphs,omitempty"`      // 本回合刚兑现或取消的预告终态（status=3/4/5）
+	RoundEndEventBegin uint32                  `protobuf:"varint,7,opt,name=round_end_event_begin,json=roundEndEventBegin,proto3" json:"round_end_event_begin,omitempty"` // events 从这个下标起属于「回合结束」（中毒、流血、增益到期等），之前的都是战斗
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *TurnResultS2C) Reset() {
 	*x = TurnResultS2C{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[3]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -875,7 +981,7 @@ func (x *TurnResultS2C) String() string {
 func (*TurnResultS2C) ProtoMessage() {}
 
 func (x *TurnResultS2C) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[3]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -888,7 +994,7 @@ func (x *TurnResultS2C) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TurnResultS2C.ProtoReflect.Descriptor instead.
 func (*TurnResultS2C) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{3}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *TurnResultS2C) GetBattleId() uint64 {
@@ -933,6 +1039,13 @@ func (x *TurnResultS2C) GetResolvedTelegraphs() []*BattleTelegraphEntry {
 	return nil
 }
 
+func (x *TurnResultS2C) GetRoundEndEventBegin() uint32 {
+	if x != nil {
+		return x.RoundEndEventBegin
+	}
+	return 0
+}
+
 // 瑞兽迎春单局结算摘要（与 PlayerBattleResult 同源，供结算面板直接展示，UI 不自算）。
 type FestivalBeastSettlementSummary struct {
 	state                          protoimpl.MessageState `protogen:"open.v1"`
@@ -952,7 +1065,7 @@ type FestivalBeastSettlementSummary struct {
 
 func (x *FestivalBeastSettlementSummary) Reset() {
 	*x = FestivalBeastSettlementSummary{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[4]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -964,7 +1077,7 @@ func (x *FestivalBeastSettlementSummary) String() string {
 func (*FestivalBeastSettlementSummary) ProtoMessage() {}
 
 func (x *FestivalBeastSettlementSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[4]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -977,7 +1090,7 @@ func (x *FestivalBeastSettlementSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FestivalBeastSettlementSummary.ProtoReflect.Descriptor instead.
 func (*FestivalBeastSettlementSummary) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{4}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *FestivalBeastSettlementSummary) GetActivityInstanceId() uint32 {
@@ -1091,7 +1204,7 @@ type BattleEndS2C struct {
 
 func (x *BattleEndS2C) Reset() {
 	*x = BattleEndS2C{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[5]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1103,7 +1216,7 @@ func (x *BattleEndS2C) String() string {
 func (*BattleEndS2C) ProtoMessage() {}
 
 func (x *BattleEndS2C) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[5]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1116,7 +1229,7 @@ func (x *BattleEndS2C) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BattleEndS2C.ProtoReflect.Descriptor instead.
 func (*BattleEndS2C) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{5}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *BattleEndS2C) GetBattleId() uint64 {
@@ -1305,7 +1418,7 @@ type BattleReconnectS2C struct {
 
 func (x *BattleReconnectS2C) Reset() {
 	*x = BattleReconnectS2C{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[6]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1317,7 +1430,7 @@ func (x *BattleReconnectS2C) String() string {
 func (*BattleReconnectS2C) ProtoMessage() {}
 
 func (x *BattleReconnectS2C) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[6]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1330,7 +1443,7 @@ func (x *BattleReconnectS2C) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BattleReconnectS2C.ProtoReflect.Descriptor instead.
 func (*BattleReconnectS2C) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{6}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *BattleReconnectS2C) GetBattleId() uint64 {
@@ -1354,7 +1467,7 @@ type SpectateStateS2C struct {
 
 func (x *SpectateStateS2C) Reset() {
 	*x = SpectateStateS2C{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[7]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1366,7 +1479,7 @@ func (x *SpectateStateS2C) String() string {
 func (*SpectateStateS2C) ProtoMessage() {}
 
 func (x *SpectateStateS2C) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[7]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1379,7 +1492,7 @@ func (x *SpectateStateS2C) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpectateStateS2C.ProtoReflect.Descriptor instead.
 func (*SpectateStateS2C) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{7}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *SpectateStateS2C) GetState() *BattleStateS2C {
@@ -1407,7 +1520,7 @@ type SpectateEndS2C struct {
 
 func (x *SpectateEndS2C) Reset() {
 	*x = SpectateEndS2C{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[8]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1419,7 +1532,7 @@ func (x *SpectateEndS2C) String() string {
 func (*SpectateEndS2C) ProtoMessage() {}
 
 func (x *SpectateEndS2C) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[8]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1432,7 +1545,7 @@ func (x *SpectateEndS2C) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpectateEndS2C.ProtoReflect.Descriptor instead.
 func (*SpectateEndS2C) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{8}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *SpectateEndS2C) GetBattleId() uint64 {
@@ -1469,7 +1582,7 @@ type SubmitBattleActionRequest struct {
 
 func (x *SubmitBattleActionRequest) Reset() {
 	*x = SubmitBattleActionRequest{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[9]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1481,7 +1594,7 @@ func (x *SubmitBattleActionRequest) String() string {
 func (*SubmitBattleActionRequest) ProtoMessage() {}
 
 func (x *SubmitBattleActionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[9]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1494,7 +1607,7 @@ func (x *SubmitBattleActionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmitBattleActionRequest.ProtoReflect.Descriptor instead.
 func (*SubmitBattleActionRequest) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{9}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *SubmitBattleActionRequest) GetBattleId() uint64 {
@@ -1534,7 +1647,7 @@ type SubmitBattleActionResponse struct {
 
 func (x *SubmitBattleActionResponse) Reset() {
 	*x = SubmitBattleActionResponse{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[10]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1546,7 +1659,7 @@ func (x *SubmitBattleActionResponse) String() string {
 func (*SubmitBattleActionResponse) ProtoMessage() {}
 
 func (x *SubmitBattleActionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[10]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1559,7 +1672,7 @@ func (x *SubmitBattleActionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmitBattleActionResponse.ProtoReflect.Descriptor instead.
 func (*SubmitBattleActionResponse) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{10}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *SubmitBattleActionResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -1578,7 +1691,7 @@ type GetBattleStateRequest struct {
 
 func (x *GetBattleStateRequest) Reset() {
 	*x = GetBattleStateRequest{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[11]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1590,7 +1703,7 @@ func (x *GetBattleStateRequest) String() string {
 func (*GetBattleStateRequest) ProtoMessage() {}
 
 func (x *GetBattleStateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[11]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1603,7 +1716,7 @@ func (x *GetBattleStateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBattleStateRequest.ProtoReflect.Descriptor instead.
 func (*GetBattleStateRequest) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{11}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *GetBattleStateRequest) GetBattleId() uint64 {
@@ -1623,7 +1736,7 @@ type StopWatchBattleRequest struct {
 
 func (x *StopWatchBattleRequest) Reset() {
 	*x = StopWatchBattleRequest{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[12]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1635,7 +1748,7 @@ func (x *StopWatchBattleRequest) String() string {
 func (*StopWatchBattleRequest) ProtoMessage() {}
 
 func (x *StopWatchBattleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[12]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1648,7 +1761,7 @@ func (x *StopWatchBattleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopWatchBattleRequest.ProtoReflect.Descriptor instead.
 func (*StopWatchBattleRequest) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{12}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *StopWatchBattleRequest) GetBattleId() uint64 {
@@ -1667,7 +1780,7 @@ type StopWatchBattleResponse struct {
 
 func (x *StopWatchBattleResponse) Reset() {
 	*x = StopWatchBattleResponse{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[13]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1679,7 +1792,7 @@ func (x *StopWatchBattleResponse) String() string {
 func (*StopWatchBattleResponse) ProtoMessage() {}
 
 func (x *StopWatchBattleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[13]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1692,7 +1805,7 @@ func (x *StopWatchBattleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopWatchBattleResponse.ProtoReflect.Descriptor instead.
 func (*StopWatchBattleResponse) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{13}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *StopWatchBattleResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -1702,18 +1815,21 @@ func (x *StopWatchBattleResponse) GetErrorMessage() *base.TipInfoMessage {
 	return nil
 }
 
-// 自动战斗开关(参战者;开启后本人回合视为已就绪,由引擎按默认行动出手)
+// 自动战斗开关(参战者)。开启:把角色与宝宝本场最近一次手动下的普攻 / 技能 / 防御保存成自动指令,之后每回合视为已就绪、照它出手;
+// 没下过指令的由系统选技能。关闭:删除自动指令。已经有自动指令的单位不覆盖,重连后重发「开启」是安全的。
 type SetAutoBattleRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	BattleId      uint64                 `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
-	Enabled       bool                   `protobuf:"varint,2,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	BattleId uint64                 `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
+	Enabled  bool                   `protobuf:"varint,2,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// 上一场留下的自动指令,开启时带上:本场还没下过指令的单位用它。服务端逐条校验,本单位不会的技能整条忽略,目标一律不认。
+	CarriedCommands []*BattleAutoCommand `protobuf:"bytes,3,rep,name=carried_commands,json=carriedCommands,proto3" json:"carried_commands,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *SetAutoBattleRequest) Reset() {
 	*x = SetAutoBattleRequest{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[14]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1725,7 +1841,7 @@ func (x *SetAutoBattleRequest) String() string {
 func (*SetAutoBattleRequest) ProtoMessage() {}
 
 func (x *SetAutoBattleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[14]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1738,7 +1854,7 @@ func (x *SetAutoBattleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetAutoBattleRequest.ProtoReflect.Descriptor instead.
 func (*SetAutoBattleRequest) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{14}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *SetAutoBattleRequest) GetBattleId() uint64 {
@@ -1755,18 +1871,26 @@ func (x *SetAutoBattleRequest) GetEnabled() bool {
 	return false
 }
 
+func (x *SetAutoBattleRequest) GetCarriedCommands() []*BattleAutoCommand {
+	if x != nil {
+		return x.CarriedCommands
+	}
+	return nil
+}
+
 type SetAutoBattleResponse struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	ErrorMessage        *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
-	ActionDeadlineMs    uint64                 `protobuf:"varint,2,opt,name=action_deadline_ms,json=actionDeadlineMs,proto3" json:"action_deadline_ms,omitempty"`            // 成功时回填房间最新指令收集截止（Unix 毫秒；立即结算终局时为 0）
-	ActionWindowStartMs uint64                 `protobuf:"varint,3,opt,name=action_window_start_ms,json=actionWindowStartMs,proto3" json:"action_window_start_ms,omitempty"` // 成功时回填房间本回合指令收集起算时刻（Unix 毫秒）
+	ActionDeadlineMs    uint64                 `protobuf:"varint,2,opt,name=action_deadline_ms,json=actionDeadlineMs,proto3" json:"action_deadline_ms,omitempty"`            // 成功时回填当前回合的收集指令截止（Unix 毫秒）；开关自动不会改它
+	ActionWindowStartMs uint64                 `protobuf:"varint,3,opt,name=action_window_start_ms,json=actionWindowStartMs,proto3" json:"action_window_start_ms,omitempty"` // 成功时回填当前回合的收集指令开始（Unix 毫秒）；开关自动不会改它
+	AutoCommands        []*BattleAutoCommand   `protobuf:"bytes,4,rep,name=auto_commands,json=autoCommands,proto3" json:"auto_commands,omitempty"`                           // 成功时回填本人此刻的自动指令（关闭后为空），客户端据此马上更新按钮
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
 
 func (x *SetAutoBattleResponse) Reset() {
 	*x = SetAutoBattleResponse{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[15]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1778,7 +1902,7 @@ func (x *SetAutoBattleResponse) String() string {
 func (*SetAutoBattleResponse) ProtoMessage() {}
 
 func (x *SetAutoBattleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[15]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1791,7 +1915,7 @@ func (x *SetAutoBattleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetAutoBattleResponse.ProtoReflect.Descriptor instead.
 func (*SetAutoBattleResponse) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{15}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *SetAutoBattleResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -1815,6 +1939,13 @@ func (x *SetAutoBattleResponse) GetActionWindowStartMs() uint64 {
 	return 0
 }
 
+func (x *SetAutoBattleResponse) GetAutoCommands() []*BattleAutoCommand {
+	if x != nil {
+		return x.AutoCommands
+	}
+	return nil
+}
+
 // PVP 延迟投降 / 投降投票表态(参战者;经直连发到 battle 节点，第 5 回合起开放)。
 type SurrenderBattleRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -1826,7 +1957,7 @@ type SurrenderBattleRequest struct {
 
 func (x *SurrenderBattleRequest) Reset() {
 	*x = SurrenderBattleRequest{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[16]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1838,7 +1969,7 @@ func (x *SurrenderBattleRequest) String() string {
 func (*SurrenderBattleRequest) ProtoMessage() {}
 
 func (x *SurrenderBattleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[16]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1851,7 +1982,7 @@ func (x *SurrenderBattleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SurrenderBattleRequest.ProtoReflect.Descriptor instead.
 func (*SurrenderBattleRequest) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{16}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *SurrenderBattleRequest) GetBattleId() uint64 {
@@ -1878,7 +2009,7 @@ type SurrenderBattleResponse struct {
 
 func (x *SurrenderBattleResponse) Reset() {
 	*x = SurrenderBattleResponse{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[17]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1890,7 +2021,7 @@ func (x *SurrenderBattleResponse) String() string {
 func (*SurrenderBattleResponse) ProtoMessage() {}
 
 func (x *SurrenderBattleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[17]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1903,7 +2034,7 @@ func (x *SurrenderBattleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SurrenderBattleResponse.ProtoReflect.Descriptor instead.
 func (*SurrenderBattleResponse) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{17}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *SurrenderBattleResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -1931,7 +2062,7 @@ type SurrenderVoteS2C struct {
 
 func (x *SurrenderVoteS2C) Reset() {
 	*x = SurrenderVoteS2C{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[18]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1943,7 +2074,7 @@ func (x *SurrenderVoteS2C) String() string {
 func (*SurrenderVoteS2C) ProtoMessage() {}
 
 func (x *SurrenderVoteS2C) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[18]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1956,7 +2087,7 @@ func (x *SurrenderVoteS2C) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SurrenderVoteS2C.ProtoReflect.Descriptor instead.
 func (*SurrenderVoteS2C) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{18}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *SurrenderVoteS2C) GetBattleId() uint64 {
@@ -1992,7 +2123,7 @@ type UpdateBattlePrepRequest struct {
 
 func (x *UpdateBattlePrepRequest) Reset() {
 	*x = UpdateBattlePrepRequest{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[19]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2004,7 +2135,7 @@ func (x *UpdateBattlePrepRequest) String() string {
 func (*UpdateBattlePrepRequest) ProtoMessage() {}
 
 func (x *UpdateBattlePrepRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[19]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2017,7 +2148,7 @@ func (x *UpdateBattlePrepRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateBattlePrepRequest.ProtoReflect.Descriptor instead.
 func (*UpdateBattlePrepRequest) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{19}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *UpdateBattlePrepRequest) GetBattleId() uint64 {
@@ -2100,7 +2231,7 @@ type UpdateBattlePrepResponse struct {
 
 func (x *UpdateBattlePrepResponse) Reset() {
 	*x = UpdateBattlePrepResponse{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[20]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2112,7 +2243,7 @@ func (x *UpdateBattlePrepResponse) String() string {
 func (*UpdateBattlePrepResponse) ProtoMessage() {}
 
 func (x *UpdateBattlePrepResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[20]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2125,7 +2256,7 @@ func (x *UpdateBattlePrepResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateBattlePrepResponse.ProtoReflect.Descriptor instead.
 func (*UpdateBattlePrepResponse) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{20}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *UpdateBattlePrepResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -2153,7 +2284,7 @@ type BattlePrepUpdateS2C struct {
 
 func (x *BattlePrepUpdateS2C) Reset() {
 	*x = BattlePrepUpdateS2C{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[21]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2165,7 +2296,7 @@ func (x *BattlePrepUpdateS2C) String() string {
 func (*BattlePrepUpdateS2C) ProtoMessage() {}
 
 func (x *BattlePrepUpdateS2C) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[21]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2178,7 +2309,7 @@ func (x *BattlePrepUpdateS2C) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BattlePrepUpdateS2C.ProtoReflect.Descriptor instead.
 func (*BattlePrepUpdateS2C) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{21}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *BattlePrepUpdateS2C) GetBattleId() uint64 {
@@ -2207,7 +2338,7 @@ type SendBattlePingRequest struct {
 
 func (x *SendBattlePingRequest) Reset() {
 	*x = SendBattlePingRequest{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[22]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2219,7 +2350,7 @@ func (x *SendBattlePingRequest) String() string {
 func (*SendBattlePingRequest) ProtoMessage() {}
 
 func (x *SendBattlePingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[22]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2232,7 +2363,7 @@ func (x *SendBattlePingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendBattlePingRequest.ProtoReflect.Descriptor instead.
 func (*SendBattlePingRequest) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{22}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *SendBattlePingRequest) GetBattleId() uint64 {
@@ -2266,7 +2397,7 @@ type SendBattlePingResponse struct {
 
 func (x *SendBattlePingResponse) Reset() {
 	*x = SendBattlePingResponse{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[23]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2278,7 +2409,7 @@ func (x *SendBattlePingResponse) String() string {
 func (*SendBattlePingResponse) ProtoMessage() {}
 
 func (x *SendBattlePingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[23]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2291,7 +2422,7 @@ func (x *SendBattlePingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendBattlePingResponse.ProtoReflect.Descriptor instead.
 func (*SendBattlePingResponse) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{23}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *SendBattlePingResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -2319,7 +2450,7 @@ type BattlePingS2C struct {
 
 func (x *BattlePingS2C) Reset() {
 	*x = BattlePingS2C{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[24]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2331,7 +2462,7 @@ func (x *BattlePingS2C) String() string {
 func (*BattlePingS2C) ProtoMessage() {}
 
 func (x *BattlePingS2C) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[24]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2344,7 +2475,7 @@ func (x *BattlePingS2C) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BattlePingS2C.ProtoReflect.Descriptor instead.
 func (*BattlePingS2C) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{24}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *BattlePingS2C) GetBattleId() uint64 {
@@ -2381,7 +2512,7 @@ type BattleTicketPayload struct {
 
 func (x *BattleTicketPayload) Reset() {
 	*x = BattleTicketPayload{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[25]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2393,7 +2524,7 @@ func (x *BattleTicketPayload) String() string {
 func (*BattleTicketPayload) ProtoMessage() {}
 
 func (x *BattleTicketPayload) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[25]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2406,7 +2537,7 @@ func (x *BattleTicketPayload) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BattleTicketPayload.ProtoReflect.Descriptor instead.
 func (*BattleTicketPayload) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{25}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *BattleTicketPayload) GetBattleId() uint64 {
@@ -2469,7 +2600,7 @@ type BattleTokenVerifyRequest struct {
 
 func (x *BattleTokenVerifyRequest) Reset() {
 	*x = BattleTokenVerifyRequest{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[26]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2481,7 +2612,7 @@ func (x *BattleTokenVerifyRequest) String() string {
 func (*BattleTokenVerifyRequest) ProtoMessage() {}
 
 func (x *BattleTokenVerifyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[26]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2494,7 +2625,7 @@ func (x *BattleTokenVerifyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BattleTokenVerifyRequest.ProtoReflect.Descriptor instead.
 func (*BattleTokenVerifyRequest) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{26}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *BattleTokenVerifyRequest) GetPayload() []byte {
@@ -2528,7 +2659,7 @@ type BattleTokenVerifyResponse struct {
 
 func (x *BattleTokenVerifyResponse) Reset() {
 	*x = BattleTokenVerifyResponse{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[27]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2540,7 +2671,7 @@ func (x *BattleTokenVerifyResponse) String() string {
 func (*BattleTokenVerifyResponse) ProtoMessage() {}
 
 func (x *BattleTokenVerifyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[27]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2553,7 +2684,7 @@ func (x *BattleTokenVerifyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BattleTokenVerifyResponse.ProtoReflect.Descriptor instead.
 func (*BattleTokenVerifyResponse) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{27}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *BattleTokenVerifyResponse) GetSuccess() bool {
@@ -2615,7 +2746,7 @@ type BattleAssignedS2C struct {
 
 func (x *BattleAssignedS2C) Reset() {
 	*x = BattleAssignedS2C{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[28]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2627,7 +2758,7 @@ func (x *BattleAssignedS2C) String() string {
 func (*BattleAssignedS2C) ProtoMessage() {}
 
 func (x *BattleAssignedS2C) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[28]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2640,7 +2771,7 @@ func (x *BattleAssignedS2C) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BattleAssignedS2C.ProtoReflect.Descriptor instead.
 func (*BattleAssignedS2C) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{28}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *BattleAssignedS2C) GetBattleId() uint64 {
@@ -2711,7 +2842,7 @@ type RequestBattleTicketRequest struct {
 
 func (x *RequestBattleTicketRequest) Reset() {
 	*x = RequestBattleTicketRequest{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[29]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2723,7 +2854,7 @@ func (x *RequestBattleTicketRequest) String() string {
 func (*RequestBattleTicketRequest) ProtoMessage() {}
 
 func (x *RequestBattleTicketRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[29]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2736,7 +2867,7 @@ func (x *RequestBattleTicketRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RequestBattleTicketRequest.ProtoReflect.Descriptor instead.
 func (*RequestBattleTicketRequest) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{29}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *RequestBattleTicketRequest) GetBattleId() uint64 {
@@ -2756,7 +2887,7 @@ type RequestBattleTicketResponse struct {
 
 func (x *RequestBattleTicketResponse) Reset() {
 	*x = RequestBattleTicketResponse{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[30]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2768,7 +2899,7 @@ func (x *RequestBattleTicketResponse) String() string {
 func (*RequestBattleTicketResponse) ProtoMessage() {}
 
 func (x *RequestBattleTicketResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[30]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2781,7 +2912,7 @@ func (x *RequestBattleTicketResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RequestBattleTicketResponse.ProtoReflect.Descriptor instead.
 func (*RequestBattleTicketResponse) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{30}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *RequestBattleTicketResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -2822,7 +2953,7 @@ type BattleReplay struct {
 
 func (x *BattleReplay) Reset() {
 	*x = BattleReplay{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[31]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2834,7 +2965,7 @@ func (x *BattleReplay) String() string {
 func (*BattleReplay) ProtoMessage() {}
 
 func (x *BattleReplay) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[31]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2847,7 +2978,7 @@ func (x *BattleReplay) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BattleReplay.ProtoReflect.Descriptor instead.
 func (*BattleReplay) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{31}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *BattleReplay) GetBattleId() uint64 {
@@ -2961,7 +3092,7 @@ type BattleReplayEnvelope struct {
 
 func (x *BattleReplayEnvelope) Reset() {
 	*x = BattleReplayEnvelope{}
-	mi := &file_proto_battle_player_battle_proto_msgTypes[32]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2973,7 +3104,7 @@ func (x *BattleReplayEnvelope) String() string {
 func (*BattleReplayEnvelope) ProtoMessage() {}
 
 func (x *BattleReplayEnvelope) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_battle_player_battle_proto_msgTypes[32]
+	mi := &file_proto_battle_player_battle_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2986,7 +3117,7 @@ func (x *BattleReplayEnvelope) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BattleReplayEnvelope.ProtoReflect.Descriptor instead.
 func (*BattleReplayEnvelope) Descriptor() ([]byte, []int) {
-	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{32}
+	return file_proto_battle_player_battle_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *BattleReplayEnvelope) GetFormatVersion() uint32 {
@@ -3032,7 +3163,12 @@ const file_proto_battle_player_battle_proto_rawDesc = "" +
 	"\x05label\x18\x06 \x01(\tR\x05label\x12'\n" +
 	"\x0ftelegraph_round\x18\a \x01(\rR\x0etelegraphRound\x12#\n" +
 	"\rstate_version\x18\b \x01(\x04R\fstateVersion\x12(\n" +
-	"\x10target_actor_ids\x18\t \x03(\x04R\x0etargetActorIds\"\xa7\x15\n" +
+	"\x10target_actor_ids\x18\t \x03(\x04R\x0etargetActorIds\"\x83\x01\n" +
+	"\x11BattleAutoCommand\x120\n" +
+	"\n" +
+	"actor_type\x18\x01 \x01(\x0e2\x11.eBattleActorTypeR\tactorType\x12\x15\n" +
+	"\x06pet_id\x18\x02 \x01(\x04R\x05petId\x12%\n" +
+	"\x06action\x18\x03 \x01(\v2\r.BattleActionR\x06action\"\x9e\x17\n" +
 	"\x0eBattleStateS2C\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x1f\n" +
 	"\vround_index\x18\x02 \x01(\rR\n" +
@@ -3094,10 +3230,15 @@ const file_proto_battle_player_battle_proto_rawDesc = "" +
 	"\x10cloned_skill_ids\x181 \x03(\rR\x0eclonedSkillIds\x124\n" +
 	"\x17team_a_cloned_skill_ids\x182 \x03(\rR\x13teamAClonedSkillIds\x124\n" +
 	"\x17team_b_cloned_skill_ids\x183 \x03(\rR\x13teamBClonedSkillIds\x123\n" +
-	"\x16action_window_start_ms\x184 \x01(\x04R\x13actionWindowStartMs\"T\n" +
+	"\x16action_window_start_ms\x184 \x01(\x04R\x13actionWindowStartMs\x12.\n" +
+	"\x13escalation_step_pct\x185 \x01(\rR\x11escalationStepPct\x12+\n" +
+	"\x12round_end_start_ms\x186 \x01(\x04R\x0froundEndStartMs\x12$\n" +
+	"\x0eserver_time_ms\x187 \x01(\x04R\fserverTimeMs\x12@\n" +
+	"\x12self_auto_commands\x188 \x03(\v2\x12.BattleAutoCommandR\x10selfAutoCommands\x120\n" +
+	"\x14trial_restraint_tier\x189 \x01(\rR\x12trialRestraintTier\"T\n" +
 	"\x0eBattleStartS2C\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12%\n" +
-	"\x05state\x18\x02 \x01(\v2\x0f.BattleStateS2CR\x05state\"\x89\x02\n" +
+	"\x05state\x18\x02 \x01(\v2\x0f.BattleStateS2CR\x05state\"\xbc\x02\n" +
 	"\rTurnResultS2C\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x1f\n" +
 	"\vround_index\x18\x02 \x01(\rR\n" +
@@ -3105,7 +3246,8 @@ const file_proto_battle_player_battle_proto_rawDesc = "" +
 	"\x06events\x18\x03 \x03(\v2\x10.BattleEventItemR\x06events\x12%\n" +
 	"\x05state\x18\x04 \x01(\v2\x0f.BattleStateS2CR\x05state\x12!\n" +
 	"\faction_order\x18\x05 \x03(\x04R\vactionOrder\x12F\n" +
-	"\x13resolved_telegraphs\x18\x06 \x03(\v2\x15.BattleTelegraphEntryR\x12resolvedTelegraphs\"\x8c\x04\n" +
+	"\x13resolved_telegraphs\x18\x06 \x03(\v2\x15.BattleTelegraphEntryR\x12resolvedTelegraphs\x121\n" +
+	"\x15round_end_event_begin\x18\a \x01(\rR\x12roundEndEventBegin\"\x8c\x04\n" +
 	"\x1eFestivalBeastSettlementSummary\x120\n" +
 	"\x14activity_instance_id\x18\x01 \x01(\rR\x12activityInstanceId\x12'\n" +
 	"\x0freward_identity\x18\x02 \x01(\tR\x0erewardIdentity\x12\x1f\n" +
@@ -3174,14 +3316,16 @@ const file_proto_battle_player_battle_proto_rawDesc = "" +
 	"\x16StopWatchBattleRequest\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\"O\n" +
 	"\x17StopWatchBattleResponse\x124\n" +
-	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\"M\n" +
+	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\"\x8c\x01\n" +
 	"\x14SetAutoBattleRequest\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x18\n" +
-	"\aenabled\x18\x02 \x01(\bR\aenabled\"\xb0\x01\n" +
+	"\aenabled\x18\x02 \x01(\bR\aenabled\x12=\n" +
+	"\x10carried_commands\x18\x03 \x03(\v2\x12.BattleAutoCommandR\x0fcarriedCommands\"\xe9\x01\n" +
 	"\x15SetAutoBattleResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12,\n" +
 	"\x12action_deadline_ms\x18\x02 \x01(\x04R\x10actionDeadlineMs\x123\n" +
-	"\x16action_window_start_ms\x18\x03 \x01(\x04R\x13actionWindowStartMs\"K\n" +
+	"\x16action_window_start_ms\x18\x03 \x01(\x04R\x13actionWindowStartMs\x127\n" +
+	"\rauto_commands\x18\x04 \x03(\v2\x12.BattleAutoCommandR\fautoCommands\"K\n" +
 	"\x16SurrenderBattleRequest\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x14\n" +
 	"\x05agree\x18\x02 \x01(\bR\x05agree\"\x89\x01\n" +
@@ -3333,156 +3477,163 @@ func file_proto_battle_player_battle_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_battle_player_battle_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_proto_battle_player_battle_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
+var file_proto_battle_player_battle_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
 var file_proto_battle_player_battle_proto_goTypes = []any{
 	(ESpectateEndReason)(0),                // 0: eSpectateEndReason
 	(EBattleTicketRole)(0),                 // 1: eBattleTicketRole
 	(EBattleReplayCodec)(0),                // 2: eBattleReplayCodec
 	(EBattleReplayEndReason)(0),            // 3: eBattleReplayEndReason
 	(*BattleTelegraphEntry)(nil),           // 4: BattleTelegraphEntry
-	(*BattleStateS2C)(nil),                 // 5: BattleStateS2C
-	(*BattleStartS2C)(nil),                 // 6: BattleStartS2C
-	(*TurnResultS2C)(nil),                  // 7: TurnResultS2C
-	(*FestivalBeastSettlementSummary)(nil), // 8: FestivalBeastSettlementSummary
-	(*BattleEndS2C)(nil),                   // 9: BattleEndS2C
-	(*BattleReconnectS2C)(nil),             // 10: BattleReconnectS2C
-	(*SpectateStateS2C)(nil),               // 11: SpectateStateS2C
-	(*SpectateEndS2C)(nil),                 // 12: SpectateEndS2C
-	(*SubmitBattleActionRequest)(nil),      // 13: SubmitBattleActionRequest
-	(*SubmitBattleActionResponse)(nil),     // 14: SubmitBattleActionResponse
-	(*GetBattleStateRequest)(nil),          // 15: GetBattleStateRequest
-	(*StopWatchBattleRequest)(nil),         // 16: StopWatchBattleRequest
-	(*StopWatchBattleResponse)(nil),        // 17: StopWatchBattleResponse
-	(*SetAutoBattleRequest)(nil),           // 18: SetAutoBattleRequest
-	(*SetAutoBattleResponse)(nil),          // 19: SetAutoBattleResponse
-	(*SurrenderBattleRequest)(nil),         // 20: SurrenderBattleRequest
-	(*SurrenderBattleResponse)(nil),        // 21: SurrenderBattleResponse
-	(*SurrenderVoteS2C)(nil),               // 22: SurrenderVoteS2C
-	(*UpdateBattlePrepRequest)(nil),        // 23: UpdateBattlePrepRequest
-	(*UpdateBattlePrepResponse)(nil),       // 24: UpdateBattlePrepResponse
-	(*BattlePrepUpdateS2C)(nil),            // 25: BattlePrepUpdateS2C
-	(*SendBattlePingRequest)(nil),          // 26: SendBattlePingRequest
-	(*SendBattlePingResponse)(nil),         // 27: SendBattlePingResponse
-	(*BattlePingS2C)(nil),                  // 28: BattlePingS2C
-	(*BattleTicketPayload)(nil),            // 29: BattleTicketPayload
-	(*BattleTokenVerifyRequest)(nil),       // 30: BattleTokenVerifyRequest
-	(*BattleTokenVerifyResponse)(nil),      // 31: BattleTokenVerifyResponse
-	(*BattleAssignedS2C)(nil),              // 32: BattleAssignedS2C
-	(*RequestBattleTicketRequest)(nil),     // 33: RequestBattleTicketRequest
-	(*RequestBattleTicketResponse)(nil),    // 34: RequestBattleTicketResponse
-	(*BattleReplay)(nil),                   // 35: BattleReplay
-	(*BattleReplayEnvelope)(nil),           // 36: BattleReplayEnvelope
-	(*BattleActorState)(nil),               // 37: BattleActorState
-	(EBattleOutcome)(0),                    // 38: eBattleOutcome
-	(*BattleItemEntry)(nil),                // 39: BattleItemEntry
-	(*BattleSurrenderVoteState)(nil),       // 40: BattleSurrenderVoteState
-	(*BattlePrepState)(nil),                // 41: BattlePrepState
-	(*TournamentBattleContext)(nil),        // 42: TournamentBattleContext
-	(*WuxingTowerBattleContext)(nil),       // 43: WuxingTowerBattleContext
-	(*CustomDuelRules)(nil),                // 44: CustomDuelRules
-	(*BattleTacticalPing)(nil),             // 45: BattleTacticalPing
-	(*BattlePrepPetOption)(nil),            // 46: BattlePrepPetOption
-	(*TacticalPuzzleBattleContext)(nil),    // 47: TacticalPuzzleBattleContext
-	(SkillCloneRuleKind)(0),                // 48: SkillCloneRuleKind
-	(*BattleEventItem)(nil),                // 49: BattleEventItem
-	(*BattleSettlementData)(nil),           // 50: BattleSettlementData
-	(*BattleAction)(nil),                   // 51: BattleAction
-	(*base.TipInfoMessage)(nil),            // 52: TipInfoMessage
-	(BattlePingKind)(0),                    // 53: BattlePingKind
-	(*BattleActorBuildSummary)(nil),        // 54: BattleActorBuildSummary
-	(*base.Empty)(nil),                     // 55: Empty
+	(*BattleAutoCommand)(nil),              // 5: BattleAutoCommand
+	(*BattleStateS2C)(nil),                 // 6: BattleStateS2C
+	(*BattleStartS2C)(nil),                 // 7: BattleStartS2C
+	(*TurnResultS2C)(nil),                  // 8: TurnResultS2C
+	(*FestivalBeastSettlementSummary)(nil), // 9: FestivalBeastSettlementSummary
+	(*BattleEndS2C)(nil),                   // 10: BattleEndS2C
+	(*BattleReconnectS2C)(nil),             // 11: BattleReconnectS2C
+	(*SpectateStateS2C)(nil),               // 12: SpectateStateS2C
+	(*SpectateEndS2C)(nil),                 // 13: SpectateEndS2C
+	(*SubmitBattleActionRequest)(nil),      // 14: SubmitBattleActionRequest
+	(*SubmitBattleActionResponse)(nil),     // 15: SubmitBattleActionResponse
+	(*GetBattleStateRequest)(nil),          // 16: GetBattleStateRequest
+	(*StopWatchBattleRequest)(nil),         // 17: StopWatchBattleRequest
+	(*StopWatchBattleResponse)(nil),        // 18: StopWatchBattleResponse
+	(*SetAutoBattleRequest)(nil),           // 19: SetAutoBattleRequest
+	(*SetAutoBattleResponse)(nil),          // 20: SetAutoBattleResponse
+	(*SurrenderBattleRequest)(nil),         // 21: SurrenderBattleRequest
+	(*SurrenderBattleResponse)(nil),        // 22: SurrenderBattleResponse
+	(*SurrenderVoteS2C)(nil),               // 23: SurrenderVoteS2C
+	(*UpdateBattlePrepRequest)(nil),        // 24: UpdateBattlePrepRequest
+	(*UpdateBattlePrepResponse)(nil),       // 25: UpdateBattlePrepResponse
+	(*BattlePrepUpdateS2C)(nil),            // 26: BattlePrepUpdateS2C
+	(*SendBattlePingRequest)(nil),          // 27: SendBattlePingRequest
+	(*SendBattlePingResponse)(nil),         // 28: SendBattlePingResponse
+	(*BattlePingS2C)(nil),                  // 29: BattlePingS2C
+	(*BattleTicketPayload)(nil),            // 30: BattleTicketPayload
+	(*BattleTokenVerifyRequest)(nil),       // 31: BattleTokenVerifyRequest
+	(*BattleTokenVerifyResponse)(nil),      // 32: BattleTokenVerifyResponse
+	(*BattleAssignedS2C)(nil),              // 33: BattleAssignedS2C
+	(*RequestBattleTicketRequest)(nil),     // 34: RequestBattleTicketRequest
+	(*RequestBattleTicketResponse)(nil),    // 35: RequestBattleTicketResponse
+	(*BattleReplay)(nil),                   // 36: BattleReplay
+	(*BattleReplayEnvelope)(nil),           // 37: BattleReplayEnvelope
+	(EBattleActorType)(0),                  // 38: eBattleActorType
+	(*BattleAction)(nil),                   // 39: BattleAction
+	(*BattleActorState)(nil),               // 40: BattleActorState
+	(EBattleOutcome)(0),                    // 41: eBattleOutcome
+	(*BattleItemEntry)(nil),                // 42: BattleItemEntry
+	(*BattleSurrenderVoteState)(nil),       // 43: BattleSurrenderVoteState
+	(*BattlePrepState)(nil),                // 44: BattlePrepState
+	(*TournamentBattleContext)(nil),        // 45: TournamentBattleContext
+	(*WuxingTowerBattleContext)(nil),       // 46: WuxingTowerBattleContext
+	(*CustomDuelRules)(nil),                // 47: CustomDuelRules
+	(*BattleTacticalPing)(nil),             // 48: BattleTacticalPing
+	(*BattlePrepPetOption)(nil),            // 49: BattlePrepPetOption
+	(*TacticalPuzzleBattleContext)(nil),    // 50: TacticalPuzzleBattleContext
+	(SkillCloneRuleKind)(0),                // 51: SkillCloneRuleKind
+	(*BattleEventItem)(nil),                // 52: BattleEventItem
+	(*BattleSettlementData)(nil),           // 53: BattleSettlementData
+	(*base.TipInfoMessage)(nil),            // 54: TipInfoMessage
+	(BattlePingKind)(0),                    // 55: BattlePingKind
+	(*BattleActorBuildSummary)(nil),        // 56: BattleActorBuildSummary
+	(*base.Empty)(nil),                     // 57: Empty
 }
 var file_proto_battle_player_battle_proto_depIdxs = []int32{
-	37, // 0: BattleStateS2C.actors:type_name -> BattleActorState
-	38, // 1: BattleStateS2C.outcome:type_name -> eBattleOutcome
-	39, // 2: BattleStateS2C.self_items:type_name -> BattleItemEntry
-	4,  // 3: BattleStateS2C.telegraphs:type_name -> BattleTelegraphEntry
-	4,  // 4: BattleStateS2C.last_resolved_telegraphs:type_name -> BattleTelegraphEntry
-	40, // 5: BattleStateS2C.surrender_vote:type_name -> BattleSurrenderVoteState
-	41, // 6: BattleStateS2C.prep_state:type_name -> BattlePrepState
-	42, // 7: BattleStateS2C.tournament_context:type_name -> TournamentBattleContext
-	43, // 8: BattleStateS2C.tower_context:type_name -> WuxingTowerBattleContext
-	44, // 9: BattleStateS2C.custom_duel_rules:type_name -> CustomDuelRules
-	45, // 10: BattleStateS2C.team_pings:type_name -> BattleTacticalPing
-	46, // 11: BattleStateS2C.self_standby_pets:type_name -> BattlePrepPetOption
-	47, // 12: BattleStateS2C.tactical_puzzle_context:type_name -> TacticalPuzzleBattleContext
-	48, // 13: BattleStateS2C.skill_clone_rule:type_name -> SkillCloneRuleKind
-	5,  // 14: BattleStartS2C.state:type_name -> BattleStateS2C
-	49, // 15: TurnResultS2C.events:type_name -> BattleEventItem
-	5,  // 16: TurnResultS2C.state:type_name -> BattleStateS2C
-	4,  // 17: TurnResultS2C.resolved_telegraphs:type_name -> BattleTelegraphEntry
-	38, // 18: BattleEndS2C.outcome:type_name -> eBattleOutcome
-	50, // 19: BattleEndS2C.settlement:type_name -> BattleSettlementData
-	8,  // 20: BattleEndS2C.festival_beast_settlement:type_name -> FestivalBeastSettlementSummary
-	5,  // 21: SpectateStateS2C.state:type_name -> BattleStateS2C
-	38, // 22: SpectateEndS2C.outcome:type_name -> eBattleOutcome
-	0,  // 23: SpectateEndS2C.reason:type_name -> eSpectateEndReason
-	51, // 24: SubmitBattleActionRequest.action:type_name -> BattleAction
-	52, // 25: SubmitBattleActionResponse.error_message:type_name -> TipInfoMessage
-	52, // 26: StopWatchBattleResponse.error_message:type_name -> TipInfoMessage
-	52, // 27: SetAutoBattleResponse.error_message:type_name -> TipInfoMessage
-	52, // 28: SurrenderBattleResponse.error_message:type_name -> TipInfoMessage
-	40, // 29: SurrenderBattleResponse.vote_state:type_name -> BattleSurrenderVoteState
-	40, // 30: SurrenderVoteS2C.vote_state:type_name -> BattleSurrenderVoteState
-	52, // 31: UpdateBattlePrepResponse.error_message:type_name -> TipInfoMessage
-	41, // 32: UpdateBattlePrepResponse.prep_state:type_name -> BattlePrepState
-	41, // 33: BattlePrepUpdateS2C.prep_state:type_name -> BattlePrepState
-	53, // 34: SendBattlePingRequest.kind:type_name -> BattlePingKind
-	52, // 35: SendBattlePingResponse.error_message:type_name -> TipInfoMessage
-	45, // 36: SendBattlePingResponse.ping:type_name -> BattleTacticalPing
-	45, // 37: BattlePingS2C.ping:type_name -> BattleTacticalPing
-	1,  // 38: BattleTicketPayload.role:type_name -> eBattleTicketRole
-	1,  // 39: BattleAssignedS2C.role:type_name -> eBattleTicketRole
-	52, // 40: RequestBattleTicketResponse.error_message:type_name -> TipInfoMessage
-	32, // 41: RequestBattleTicketResponse.assignment:type_name -> BattleAssignedS2C
-	38, // 42: BattleReplay.outcome:type_name -> eBattleOutcome
-	3,  // 43: BattleReplay.end_reason:type_name -> eBattleReplayEndReason
-	5,  // 44: BattleReplay.start_state:type_name -> BattleStateS2C
-	7,  // 45: BattleReplay.rounds:type_name -> TurnResultS2C
-	5,  // 46: BattleReplay.final_state:type_name -> BattleStateS2C
-	54, // 47: BattleReplay.actor_builds:type_name -> BattleActorBuildSummary
-	2,  // 48: BattleReplayEnvelope.codec:type_name -> eBattleReplayCodec
-	13, // 49: BattleClientPlayer.SubmitBattleAction:input_type -> SubmitBattleActionRequest
-	15, // 50: BattleClientPlayer.GetBattleState:input_type -> GetBattleStateRequest
-	6,  // 51: BattleClientPlayer.NotifyBattleStart:input_type -> BattleStartS2C
-	7,  // 52: BattleClientPlayer.NotifyTurnResult:input_type -> TurnResultS2C
-	9,  // 53: BattleClientPlayer.NotifyBattleEnd:input_type -> BattleEndS2C
-	10, // 54: BattleClientPlayer.NotifyBattleReconnect:input_type -> BattleReconnectS2C
-	16, // 55: BattleClientPlayer.StopWatchBattle:input_type -> StopWatchBattleRequest
-	18, // 56: BattleClientPlayer.SetAutoBattle:input_type -> SetAutoBattleRequest
-	11, // 57: BattleClientPlayer.NotifySpectateState:input_type -> SpectateStateS2C
-	7,  // 58: BattleClientPlayer.NotifySpectateTurnResult:input_type -> TurnResultS2C
-	12, // 59: BattleClientPlayer.NotifySpectateEnd:input_type -> SpectateEndS2C
-	32, // 60: BattleClientPlayer.NotifyBattleAssigned:input_type -> BattleAssignedS2C
-	20, // 61: BattleClientPlayer.SurrenderBattle:input_type -> SurrenderBattleRequest
-	22, // 62: BattleClientPlayer.NotifySurrenderVote:input_type -> SurrenderVoteS2C
-	23, // 63: BattleClientPlayer.UpdateBattlePrep:input_type -> UpdateBattlePrepRequest
-	25, // 64: BattleClientPlayer.NotifyBattlePrepUpdate:input_type -> BattlePrepUpdateS2C
-	26, // 65: BattleClientPlayer.SendBattlePing:input_type -> SendBattlePingRequest
-	28, // 66: BattleClientPlayer.NotifyBattlePing:input_type -> BattlePingS2C
-	14, // 67: BattleClientPlayer.SubmitBattleAction:output_type -> SubmitBattleActionResponse
-	5,  // 68: BattleClientPlayer.GetBattleState:output_type -> BattleStateS2C
-	55, // 69: BattleClientPlayer.NotifyBattleStart:output_type -> Empty
-	55, // 70: BattleClientPlayer.NotifyTurnResult:output_type -> Empty
-	55, // 71: BattleClientPlayer.NotifyBattleEnd:output_type -> Empty
-	55, // 72: BattleClientPlayer.NotifyBattleReconnect:output_type -> Empty
-	17, // 73: BattleClientPlayer.StopWatchBattle:output_type -> StopWatchBattleResponse
-	19, // 74: BattleClientPlayer.SetAutoBattle:output_type -> SetAutoBattleResponse
-	55, // 75: BattleClientPlayer.NotifySpectateState:output_type -> Empty
-	55, // 76: BattleClientPlayer.NotifySpectateTurnResult:output_type -> Empty
-	55, // 77: BattleClientPlayer.NotifySpectateEnd:output_type -> Empty
-	55, // 78: BattleClientPlayer.NotifyBattleAssigned:output_type -> Empty
-	21, // 79: BattleClientPlayer.SurrenderBattle:output_type -> SurrenderBattleResponse
-	55, // 80: BattleClientPlayer.NotifySurrenderVote:output_type -> Empty
-	24, // 81: BattleClientPlayer.UpdateBattlePrep:output_type -> UpdateBattlePrepResponse
-	55, // 82: BattleClientPlayer.NotifyBattlePrepUpdate:output_type -> Empty
-	27, // 83: BattleClientPlayer.SendBattlePing:output_type -> SendBattlePingResponse
-	55, // 84: BattleClientPlayer.NotifyBattlePing:output_type -> Empty
-	67, // [67:85] is the sub-list for method output_type
-	49, // [49:67] is the sub-list for method input_type
-	49, // [49:49] is the sub-list for extension type_name
-	49, // [49:49] is the sub-list for extension extendee
-	0,  // [0:49] is the sub-list for field type_name
+	38, // 0: BattleAutoCommand.actor_type:type_name -> eBattleActorType
+	39, // 1: BattleAutoCommand.action:type_name -> BattleAction
+	40, // 2: BattleStateS2C.actors:type_name -> BattleActorState
+	41, // 3: BattleStateS2C.outcome:type_name -> eBattleOutcome
+	42, // 4: BattleStateS2C.self_items:type_name -> BattleItemEntry
+	4,  // 5: BattleStateS2C.telegraphs:type_name -> BattleTelegraphEntry
+	4,  // 6: BattleStateS2C.last_resolved_telegraphs:type_name -> BattleTelegraphEntry
+	43, // 7: BattleStateS2C.surrender_vote:type_name -> BattleSurrenderVoteState
+	44, // 8: BattleStateS2C.prep_state:type_name -> BattlePrepState
+	45, // 9: BattleStateS2C.tournament_context:type_name -> TournamentBattleContext
+	46, // 10: BattleStateS2C.tower_context:type_name -> WuxingTowerBattleContext
+	47, // 11: BattleStateS2C.custom_duel_rules:type_name -> CustomDuelRules
+	48, // 12: BattleStateS2C.team_pings:type_name -> BattleTacticalPing
+	49, // 13: BattleStateS2C.self_standby_pets:type_name -> BattlePrepPetOption
+	50, // 14: BattleStateS2C.tactical_puzzle_context:type_name -> TacticalPuzzleBattleContext
+	51, // 15: BattleStateS2C.skill_clone_rule:type_name -> SkillCloneRuleKind
+	5,  // 16: BattleStateS2C.self_auto_commands:type_name -> BattleAutoCommand
+	6,  // 17: BattleStartS2C.state:type_name -> BattleStateS2C
+	52, // 18: TurnResultS2C.events:type_name -> BattleEventItem
+	6,  // 19: TurnResultS2C.state:type_name -> BattleStateS2C
+	4,  // 20: TurnResultS2C.resolved_telegraphs:type_name -> BattleTelegraphEntry
+	41, // 21: BattleEndS2C.outcome:type_name -> eBattleOutcome
+	53, // 22: BattleEndS2C.settlement:type_name -> BattleSettlementData
+	9,  // 23: BattleEndS2C.festival_beast_settlement:type_name -> FestivalBeastSettlementSummary
+	6,  // 24: SpectateStateS2C.state:type_name -> BattleStateS2C
+	41, // 25: SpectateEndS2C.outcome:type_name -> eBattleOutcome
+	0,  // 26: SpectateEndS2C.reason:type_name -> eSpectateEndReason
+	39, // 27: SubmitBattleActionRequest.action:type_name -> BattleAction
+	54, // 28: SubmitBattleActionResponse.error_message:type_name -> TipInfoMessage
+	54, // 29: StopWatchBattleResponse.error_message:type_name -> TipInfoMessage
+	5,  // 30: SetAutoBattleRequest.carried_commands:type_name -> BattleAutoCommand
+	54, // 31: SetAutoBattleResponse.error_message:type_name -> TipInfoMessage
+	5,  // 32: SetAutoBattleResponse.auto_commands:type_name -> BattleAutoCommand
+	54, // 33: SurrenderBattleResponse.error_message:type_name -> TipInfoMessage
+	43, // 34: SurrenderBattleResponse.vote_state:type_name -> BattleSurrenderVoteState
+	43, // 35: SurrenderVoteS2C.vote_state:type_name -> BattleSurrenderVoteState
+	54, // 36: UpdateBattlePrepResponse.error_message:type_name -> TipInfoMessage
+	44, // 37: UpdateBattlePrepResponse.prep_state:type_name -> BattlePrepState
+	44, // 38: BattlePrepUpdateS2C.prep_state:type_name -> BattlePrepState
+	55, // 39: SendBattlePingRequest.kind:type_name -> BattlePingKind
+	54, // 40: SendBattlePingResponse.error_message:type_name -> TipInfoMessage
+	48, // 41: SendBattlePingResponse.ping:type_name -> BattleTacticalPing
+	48, // 42: BattlePingS2C.ping:type_name -> BattleTacticalPing
+	1,  // 43: BattleTicketPayload.role:type_name -> eBattleTicketRole
+	1,  // 44: BattleAssignedS2C.role:type_name -> eBattleTicketRole
+	54, // 45: RequestBattleTicketResponse.error_message:type_name -> TipInfoMessage
+	33, // 46: RequestBattleTicketResponse.assignment:type_name -> BattleAssignedS2C
+	41, // 47: BattleReplay.outcome:type_name -> eBattleOutcome
+	3,  // 48: BattleReplay.end_reason:type_name -> eBattleReplayEndReason
+	6,  // 49: BattleReplay.start_state:type_name -> BattleStateS2C
+	8,  // 50: BattleReplay.rounds:type_name -> TurnResultS2C
+	6,  // 51: BattleReplay.final_state:type_name -> BattleStateS2C
+	56, // 52: BattleReplay.actor_builds:type_name -> BattleActorBuildSummary
+	2,  // 53: BattleReplayEnvelope.codec:type_name -> eBattleReplayCodec
+	14, // 54: BattleClientPlayer.SubmitBattleAction:input_type -> SubmitBattleActionRequest
+	16, // 55: BattleClientPlayer.GetBattleState:input_type -> GetBattleStateRequest
+	7,  // 56: BattleClientPlayer.NotifyBattleStart:input_type -> BattleStartS2C
+	8,  // 57: BattleClientPlayer.NotifyTurnResult:input_type -> TurnResultS2C
+	10, // 58: BattleClientPlayer.NotifyBattleEnd:input_type -> BattleEndS2C
+	11, // 59: BattleClientPlayer.NotifyBattleReconnect:input_type -> BattleReconnectS2C
+	17, // 60: BattleClientPlayer.StopWatchBattle:input_type -> StopWatchBattleRequest
+	19, // 61: BattleClientPlayer.SetAutoBattle:input_type -> SetAutoBattleRequest
+	12, // 62: BattleClientPlayer.NotifySpectateState:input_type -> SpectateStateS2C
+	8,  // 63: BattleClientPlayer.NotifySpectateTurnResult:input_type -> TurnResultS2C
+	13, // 64: BattleClientPlayer.NotifySpectateEnd:input_type -> SpectateEndS2C
+	33, // 65: BattleClientPlayer.NotifyBattleAssigned:input_type -> BattleAssignedS2C
+	21, // 66: BattleClientPlayer.SurrenderBattle:input_type -> SurrenderBattleRequest
+	23, // 67: BattleClientPlayer.NotifySurrenderVote:input_type -> SurrenderVoteS2C
+	24, // 68: BattleClientPlayer.UpdateBattlePrep:input_type -> UpdateBattlePrepRequest
+	26, // 69: BattleClientPlayer.NotifyBattlePrepUpdate:input_type -> BattlePrepUpdateS2C
+	27, // 70: BattleClientPlayer.SendBattlePing:input_type -> SendBattlePingRequest
+	29, // 71: BattleClientPlayer.NotifyBattlePing:input_type -> BattlePingS2C
+	15, // 72: BattleClientPlayer.SubmitBattleAction:output_type -> SubmitBattleActionResponse
+	6,  // 73: BattleClientPlayer.GetBattleState:output_type -> BattleStateS2C
+	57, // 74: BattleClientPlayer.NotifyBattleStart:output_type -> Empty
+	57, // 75: BattleClientPlayer.NotifyTurnResult:output_type -> Empty
+	57, // 76: BattleClientPlayer.NotifyBattleEnd:output_type -> Empty
+	57, // 77: BattleClientPlayer.NotifyBattleReconnect:output_type -> Empty
+	18, // 78: BattleClientPlayer.StopWatchBattle:output_type -> StopWatchBattleResponse
+	20, // 79: BattleClientPlayer.SetAutoBattle:output_type -> SetAutoBattleResponse
+	57, // 80: BattleClientPlayer.NotifySpectateState:output_type -> Empty
+	57, // 81: BattleClientPlayer.NotifySpectateTurnResult:output_type -> Empty
+	57, // 82: BattleClientPlayer.NotifySpectateEnd:output_type -> Empty
+	57, // 83: BattleClientPlayer.NotifyBattleAssigned:output_type -> Empty
+	22, // 84: BattleClientPlayer.SurrenderBattle:output_type -> SurrenderBattleResponse
+	57, // 85: BattleClientPlayer.NotifySurrenderVote:output_type -> Empty
+	25, // 86: BattleClientPlayer.UpdateBattlePrep:output_type -> UpdateBattlePrepResponse
+	57, // 87: BattleClientPlayer.NotifyBattlePrepUpdate:output_type -> Empty
+	28, // 88: BattleClientPlayer.SendBattlePing:output_type -> SendBattlePingResponse
+	57, // 89: BattleClientPlayer.NotifyBattlePing:output_type -> Empty
+	72, // [72:90] is the sub-list for method output_type
+	54, // [54:72] is the sub-list for method input_type
+	54, // [54:54] is the sub-list for extension type_name
+	54, // [54:54] is the sub-list for extension extendee
+	0,  // [0:54] is the sub-list for field type_name
 }
 
 func init() { file_proto_battle_player_battle_proto_init() }
@@ -3497,7 +3648,7 @@ func file_proto_battle_player_battle_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_battle_player_battle_proto_rawDesc), len(file_proto_battle_player_battle_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   33,
+			NumMessages:   34,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

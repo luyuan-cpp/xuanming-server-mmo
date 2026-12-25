@@ -15,15 +15,14 @@ import (
 
 	base "proto/common/base"
 	"shared/etcdwatch"
+	"shared/grpcclient"
 	"shared/nodeinfo"
 	"shared/releasetrack"
-	"shared/tracing"
 
 	"github.com/zeromicro/go-zero/core/logx"
 	clientv3 "go.etcd.io/etcd/client/v3"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/connectivity"
-	"google.golang.org/grpc/credentials/insecure"
 )
 
 // NodeEntry 是 watch 镜像里的一个节点。
@@ -426,8 +425,10 @@ var (
 // unlistedConnIdle:不在任何镜像里的 endpoint,连接超过这么久没人拨、又不是 READY,巡检就关掉(pruneUnlistedConns)。
 const unlistedConnIdle = 10 * time.Minute
 
-// DialEndpoint 返回缓存的 gRPC 连接或新建一条。内网 overlay,insecure
-// transport(与 scene_manager defaultNodeDialer 同口径)。
+// removedConnGrace:节点摘册之后隔多久才关它的连接。比这些连接上一次调用的期限长,在途的应答收得完。
+const removedConnGrace = 30 * time.Second
+
+// DialEndpoint 返回缓存的 gRPC 连接或新建一条。
 func DialEndpoint(endpoint string) (*grpc.ClientConn, error) {
 	connLastDial.Store(endpoint, time.Now().UnixMilli())
 	connMu.RLock()
@@ -437,11 +438,9 @@ func DialEndpoint(endpoint string) (*grpc.ClientConn, error) {
 		return conn, nil
 	}
 
-	// 裸客户端不经 zrpc,traceparent 由 shared/tracing 的拦截器写(docs/design/distributed-tracing.md §6.2)。
-	conn, err := grpc.NewClient(endpoint, grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithChainUnaryInterceptor(tracing.UnaryClientInterceptor()))
+	conn, err := grpcclient.NewConn(endpoint)
 	if err != nil {
-		return nil, fmt.Errorf("grpc dial %s: %w", endpoint, err)
+		return nil, err
 	}
 
 	connMu.Lock()
@@ -457,16 +456,19 @@ func DialEndpoint(endpoint string) (*grpc.ClientConn, error) {
 	return conn, nil
 }
 
-// RemoveEndpointConn 关闭并移除某 endpoint 的缓存连接。
+// RemoveEndpointConn 让某 endpoint 的缓存连接退役:立即不再取用,过 removedConnGrace 才关。
 func RemoveEndpointConn(endpoint string) {
 	connMu.Lock()
-	defer connMu.Unlock()
-	if conn, ok := connCache[endpoint]; ok {
-		_ = conn.Close()
-		delete(connCache, endpoint)
-		connLastDial.Delete(endpoint)
-		logx.Infof("[discovery] Removed node connection %s", endpoint)
+	conn, ok := connCache[endpoint]
+	delete(connCache, endpoint)
+	connLastDial.Delete(endpoint)
+	connMu.Unlock()
+	if !ok {
+		return
 	}
+	// Go 服务停机时先从注册里消失、再把手上的请求做完(shared/noderegistry「使用顺序」),现在就关会丢掉它们的应答。
+	time.AfterFunc(removedConnGrace, func() { _ = conn.Close() })
+	logx.Infof("[discovery] Removed node connection %s", endpoint)
 }
 
 // pruneUnlistedConns 关掉连接缓存里的死端点连接(2026-11-11,cross-zone-matchmaking.md §13.3 B5 残余):endpoint 不在任何一份
@@ -513,9 +515,9 @@ func pruneUnlistedConns(now time.Time) {
 // cross-zone-matchmaking.md §13.3 B5 残余「老路径缓存死连接」)。
 //
 // 为什么:节点摘册时 onRemove 清过一次缓存,之后仍有调用方对已摘册的原地址 DialEndpoint(申请战斗票据、观战、恢复路径),
-// 连接又回到缓存里,在死地址上反复重连失败,退避一路涨到 gRPC 上限(约 120 秒)。pick_first 停在 TRANSIENT_FAILURE 期间,
-// 不带 WaitForReady 的调用当场回 Unavailable,直到重新 READY。新进程在同一 ip:port 上来时,镜像里是新条目、不触发 onRemove,
-// 撮合与观战就一直拿着这条旧连接,新节点最长约两分钟不可用。
+// 连接又回到缓存里,在死地址上反复重连失败。pick_first 停在 TRANSIENT_FAILURE 期间,不带 WaitForReady 的调用当场回
+// Unavailable,直到重新 READY。新进程在同一 ip:port 上来时,镜像里是新条目、不触发 onRemove,撮合与观战就一直拿着这条旧连接,
+// 新节点要等它下一次重连(最多隔 5 秒,shared/grpckeepalive)才可用。
 //
 // 只丢 TRANSIENT_FAILURE 的:READY / CONNECTING / IDLE 的连接可能正被同一进程的在途调用使用(同一进程换 key 重新登记时
 // 旧 key 还在镜像里),关掉会打断它们;停在 TRANSIENT_FAILURE 的连接上调用本来就当场失败,丢掉不会更糟。查状态与摘除

@@ -3,7 +3,6 @@ package logic
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net"
 	"runtime"
 	"syscall"
@@ -15,10 +14,9 @@ import (
 
 	battlepb "proto/battle"
 	pb "proto/match"
-	"shared/tracing"
 
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
+	"shared/grpcclient"
 )
 
 // 截止作废的取证(2026-11-06,cross-zone-matchmaking.md §13.3「2026-11-06 修复」;时间判据与证据取值在
@@ -85,18 +83,13 @@ func queryOriginalInstance(ctx context.Context, f *pb.MatchFormationRecord) orig
 
 // dialOriginalInstance 为一次「立墓碑再查询」单独建一条 gRPC 连接,调用方用完即关(评审补 2026-11-10)。
 // 不用 discovery.DialEndpoint:取证与提前作废问的常常是已经摘册的原实例,经它建的连接会重新放回进程级缓存,而缓存只在镜像删除
-// 那一刻经 onRemove 清一次,之后没人再清 —— 每个问过的死端点都留下一条连接,它在死地址上反复重连失败,退避一路涨到 gRPC 上限
-// (约 120 秒);同一 ip:port 上来新 battle 时镜像里是新条目、不清旧连接,撮合与观战拿到的就是这条停在 TRANSIENT_FAILURE 的
-// 旧连接,不带 WaitForReady 的调用当场回 Unavailable,新节点最长约两分钟不可用。取证每局每 30 秒才问一次,会把这变成常态。
-// 拨号选项与 DialEndpoint 相同(内网 insecure,traceparent 由 shared/tracing 的拦截器写)。grpc.NewClient 不连网,第一次 RPC
-// 才建连:端口关闭时当场失败,黑洞时等满调用方给的期限,与原先第一次取证同一语义;多一次握手的代价可以接受。
+// 那一刻经 onRemove 清一次,之后没人再清 —— 每个问过的死端点都留下一条连接,它在死地址上反复重连失败;
+// 同一 ip:port 上来新 battle 时镜像里是新条目、不清旧连接,撮合与观战拿到的就是这条停在 TRANSIENT_FAILURE 的旧连接,
+// 不带 WaitForReady 的调用当场回 Unavailable,要等它下一次重连(最多隔 5 秒)。取证每局每 30 秒才问一次,会把这变成常态。
+// NewConn 不连网,第一次 RPC 才建连:端口关闭时当场失败,黑洞时等满调用方给的期限,与原先第一次取证同一语义;
+// 多一次握手的代价可以接受。
 func dialOriginalInstance(endpoint string) (*grpc.ClientConn, error) {
-	conn, err := grpc.NewClient(endpoint, grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithChainUnaryInterceptor(tracing.UnaryClientInterceptor()))
-	if err != nil {
-		return nil, fmt.Errorf("grpc dial %s: %w", endpoint, err)
-	}
-	return conn, nil
+	return grpcclient.NewConn(endpoint)
 }
 
 // battleRegistryView 是 match 的 battle 注册中心镜像(stable 与 canary 两份)对原执行实例的只读事实。

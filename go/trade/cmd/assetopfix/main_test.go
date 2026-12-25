@@ -168,8 +168,36 @@ func TestRunResolve_FinalizesAndPrintsAudit(t *testing.T) {
 		store.calls[0].Operator != "ops" || store.calls[0].Reason != "ticket-1" {
 		t.Fatalf("calls=%+v", store.calls)
 	}
-	if !strings.Contains(stdout.String(), "[AssetOpManual] operator=ops") || !strings.Contains(stdout.String(), "evidence=applied evidence_source=player_store") {
+	if store.calls[0].Snapshot != nil {
+		t.Fatalf("扣的是货币,没有托管原件: %v", store.calls[0].Snapshot)
+	}
+	if !strings.Contains(stdout.String(), `[AssetOpManual] operator="ops"`) || !strings.Contains(stdout.String(), "evidence=applied evidence_source=player_store") {
 		t.Fatalf("审计行要打到 stdout,并带上账本证据: %s", stdout.String())
+	}
+}
+
+// 扣走的是装备:终结要带上已提交收据里的原件,合同才能接着交付或退回;收据里没有原件就判不了 applied。
+func TestRunResolve_InstanceDebitCarriesTheEscrowedOriginal(t *testing.T) {
+	row := stuckRow()
+	payload, err := proto.Marshal(&assetpb.AssetBundle{ItemUuids: []uint64{77}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	row.Payload = payload
+	original := &assetpb.AssetSnapshot{Items: []*assetpb.AssetItemInstance{{ItemUuid: 77, ConfigId: 10, StackSize: 1, InstanceProto: []byte{1, 2}}}}
+	store := &fakeStore{row: row, resolved: true}
+	var stdout, stderr bytes.Buffer
+	ledger := ledgerFor(row, true, true, false, false, func(r *componentpb.AssetOpReceipt) { r.Snapshot = original })
+	if code := runResolve(context.Background(), deps(store, ledger), applyOptions(), &stdout, &stderr); code != exitOK {
+		t.Fatalf("exit=%d stderr=%s", code, stderr.String())
+	}
+	if len(store.calls) != 1 || !proto.Equal(store.calls[0].Snapshot, original) {
+		t.Fatalf("calls=%+v, want the escrowed original", store.calls)
+	}
+
+	store = &fakeStore{row: row, resolved: true}
+	if code := runResolve(context.Background(), deps(store, ledgerFor(row, true, true, false, false, nil)), applyOptions(), &stdout, &stderr); code != exitRejected || len(store.calls) != 0 {
+		t.Fatalf("收据没有原件却终结了: exit=%d calls=%+v", code, store.calls)
 	}
 }
 

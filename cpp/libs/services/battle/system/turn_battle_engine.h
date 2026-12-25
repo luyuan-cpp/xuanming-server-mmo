@@ -56,15 +56,22 @@ public:
     // 返回 kSuccess 表示本次提交会被引擎接受;其余为 tip 码,与节点 error_message.id 同域。
     uint32_t ValidateAction(uint64_t actorId, const BattleAction& action) const;
 
-    // 自动战斗开关(设计文档 §11 D12):仅存活未逃的玩家单位可设,
-    // 写 BattleActorState.is_auto。返回 kSuccess 成功,其余为 tip 错误码
+    // 自动战斗开关:翻本人角色与带技能宝宝的 BattleActorState.is_auto,关闭时连同自动指令一起删掉。
+    // 角色和宝宝只要还有一个在场就能开关。返回 kSuccess 成功,其余为 tip 错误码
     // (与节点 error_message.id 同域,节点侧直接透传)。
-    // 零随机/零时钟:auto 单位出手复用默认行动路径(FillDefaultActions,
+    // 零随机/零时钟:auto 单位先照自动指令出手,没有就走默认行动路径(FillDefaultActions,
     // 挂机玩家选职业主动技能见 SelectAutoClassSkill),确定性不受影响
     uint32_t SetActorAuto(uint64_t actorId, bool enabled);
 
+    // 自动指令(docs/planning/battle-round-flow-and-auto-command-v1.md §三):玩家点开自动时,把角色与宝宝各自「当前的指令」
+    // 存下来,之后每回合照它出手。本场手动下过普攻 / 技能 / 防御的存最近一次;没下过的用 carried(上一场留下的,逐条校验、
+    // 不认目标);都没有就不存、由系统选技能。已经存过的不覆盖。只在玩家自己开自动时调,掉线托管不调。
+    void SaveAutoCommands(uint64_t playerId, const google::protobuf::RepeatedPtrField<BattleAutoCommand>& carried);
+    // 本人此刻的自动指令。只能发给本人:别人看得到就等于知道他下一手出什么
+    void FillAutoCommands(uint64_t playerId, google::protobuf::RepeatedPtrField<BattleAutoCommand>& commands) const;
+
     // 全体存活玩家是否已就绪(挂机单位、受无法行动类控制的单位视为已就绪,D12)。
-    // 公开给 battle 节点:SetAutoBattle 后立即结算、全自动房间快节奏 timer(D13)都要查
+    // 公开给 battle 节点:指令齐了没有决定本回合在收集阶段开始时开打,还是等到截止
     bool AllPlayersReady() const;
 
     // 未提交者填默认行动并结算本回合
@@ -74,6 +81,10 @@ public:
     // 按回合开始时的存活未逃单位排定,回合中途死亡/逃离而被跳过者也在列
     // (表现规格 D3:battle 节点组 TurnResultS2C.action_order 时透传)
     const std::vector<uint64_t>& LastActionOrder() const { return lastActionOrder; }
+
+    // 最近一次 ResolveCurrentRound 真正出手了几次:没轮到就倒下、被控住、行动作废的不算,首领慢速重击打几下算几次。
+    // 节点按它定「本回合战斗」阶段多长(kFightMsPerAct)
+    uint32_t LastActedCount() const { return lastActedCount; }
 
     // ONGOING / SIDE_A_WIN / SIDE_B_WIN / DRAW
     eBattleOutcome Outcome() const { return outcome; }
@@ -90,7 +101,7 @@ public:
         return (createRequest.has_ranked_context() && createRequest.ranked_context().use_free_preset()) ||
                (hasTowerContext && towerContext.use_free_preset());
     }
-    // 帮会全天帮战 V2（9=真人帮战 / 10=守旗阵踢馆 AI 托管）：真实养成入场、第 12 回合起决胜煞气、打满判平。
+    // 帮会全天帮战 V2（9=真人帮战 / 10=守旗阵踢馆 AI 托管）：真实养成入场、后期决胜煞气、打满判平。
     bool IsGuildWarBattle() const {
         return createRequest.match_mode() == kMatchModeGuildWarPvp ||
                createRequest.match_mode() == kMatchModeGuildWarSiege;
@@ -174,7 +185,8 @@ public:
     uint32_t MaxRounds() const { return maxRounds; }
     uint32_t EscalationStartRound() const {
         if (IsGuildWarBattle()) {
-            return maxRounds >= kGuildWarEscalationStartRound ? kGuildWarEscalationStartRound : 0u;
+            const uint32_t start = createRequest.activity_context().guild_war().frenzy_start_round();
+            return maxRounds >= start ? start : 0u;
         }
         return (IsCompetitivePvpBattle() && maxRounds >= kPvpEscalationMinMaxRounds)
             ? (maxRounds - kPvpEscalationLeadRounds)
@@ -184,13 +196,15 @@ public:
         const uint32_t start = EscalationStartRound();
         return (start > 0u && roundIndex >= start) ? (roundIndex - start + 1u) : 0u;
     }
+    // 每层的百分点：增伤与疗盾削减同幅。
+    uint32_t EscalationStepPct() const {
+        return IsGuildWarBattle() ? kGuildWarEscalationStepPct : kPvpEscalationStepPct;
+    }
     uint32_t EscalationDamagePct() const {
-        const uint32_t step = IsGuildWarBattle() ? kGuildWarEscalationDamageStepPct : kPvpEscalationDamageStepPct;
-        return 100u + EscalationStacks() * step;
+        return 100u + EscalationStacks() * EscalationStepPct();
     }
     uint32_t EscalationSupportPct() const {
-        const uint32_t step = IsGuildWarBattle() ? kGuildWarEscalationSupportStepPct : kPvpEscalationSupportStepPct;
-        const uint32_t drop = EscalationStacks() * step;
+        const uint32_t drop = EscalationStacks() * EscalationStepPct();
         const uint32_t maxDrop = 100u - kPvpEscalationSupportFloorPct;
         return drop >= maxDrop ? kPvpEscalationSupportFloorPct : (100u - drop);
     }
@@ -232,6 +246,8 @@ public:
                               bool updateClonedSkills = false,
                               const std::vector<uint32_t>& clonedSkillIdsInput = {});
     bool FinalizePrepPhase();
+    // 战报「看配装」里随阵容变的部分(赛季印、出战灵宠、技能,克隆局清阵法)按局内单位填。录回放第一帧之前调:
+    // 变阵期会换印换宠、投出克隆技能,无宠誓约与失效的守旗灵宠不上场,照抄入场快照会与回放对不上。
     void RefreshReplayActorBuilds(std::vector<::BattleActorBuildSummary>& builds) const;
     void FillPrepStateForViewer(BattleStateS2C& state, uint64_t viewerPlayerId, uint64_t deadlineMs) const;
     // 论剑 V4 队内一键战术标点：每名玩家每回合（含变阵期独立计 1 轮）至多 2 次，仅同队可见。
@@ -273,10 +289,6 @@ public:
     // 注意:这是"全知"版本,含全员冷却与全员战斗类属性(combat)。下发给客户端前必须由节点按收信人裁剪
     // (BattleRoomManager::RedactStateForViewer),否则对手/观众能直接读到别人的冷却与装备概率。
     BattleStateS2C BuildStateSnapshot() const;
-
-    // 按客户端 TurnPlan 1.0x 拍表同构估算本回合攻击演出时长(毫秒;空事件为 0)。
-    // 房间据此把「本回合攻击演出时间」与「下一回合 25s/18s 手动或 3s 自动指令收集时间」拆成前后两段独立时间。
-    static uint64_t EstimateTurnPlaybackMs(const ::TurnResultS2C& result);
 
     // 下发前清洗:把只供引擎判定用、任何客户端都不该看到的字段从一份出站状态里剔掉。
     // 目前只有 BattleActorState.combat(装备带来的必杀 / 连击 / 反击 / 反震 / 抗性概率):
@@ -607,6 +619,14 @@ private:
     // ---- 回合结算 ----
 
     void FillDefaultActions();
+    // 开着自动且有自动指令的单位先按它填好这回合的行动;剧本与系统选技能只替剩下的单位出手
+    void FillAutoCommandActions();
+    // 自动指令落成这回合的行动:目标没了就换,技能放不出来打普攻,普攻也打不了就防御。保存的指令本身不变
+    BattleAction AutoCommandActionThisRound(const BattleActorState& actor, BattleAction action) const;
+    uint64_t AutoCommandSkillTarget(const BattleActorState& actor, const SkillTable& skillRow, uint64_t savedTargetId) const;
+    bool IsAllyHealSkill(const SkillTable& skillRow) const;
+    // 归这名玩家下指令的单位:角色本人,以及带技能的本人宝宝(没有技能的旧快照宝宝一直由系统代打)
+    static bool IsCommandedBy(const BattleActorState& actor, uint64_t playerId);
     std::vector<uint64_t> BuildTurnOrder() const;
     void ExecuteAction(BattleActorState& actor, const BattleAction& action, TurnResultS2C& result);
     // 普攻:选目标 → ATTACK 事件 → 首段 → (连击率成立)追加段 → (受击者反击率成立)反击。
@@ -775,6 +795,8 @@ private:
     std::vector<BattleMonsterDefeat> defeatedMonsters;    // 按实际死亡转移顺序记录玩家方击杀，不能按阵位重建
     std::vector<BattleActorState> actors;                 // 全部战斗单位,插入序稳定
     std::map<uint64_t, BattleAction> pendingActions;      // actor_id → 本回合行动(有序容器保确定性)
+    std::map<uint64_t, BattleAction> lastManualCommands;  // actor_id → 本场最近一次手动下的普攻 / 技能 / 防御
+    std::map<uint64_t, BattleAction> autoCommands;        // actor_id → 点「自动」时保存的指令
     std::map<uint64_t, BattleSettlementData> settlements; // player_id → 结算累积(道具消耗账本等)
     std::map<uint64_t, uint32_t> itemUseCounts;           // player_id → 本场已用道具次数(PVP 限次用,有序容器保确定性)
     // 战斗剧本:下标是 team_index,空 = 该队没有剧本、出手全走现行默认。开局取自建房原件、校验后整场不变
@@ -802,7 +824,7 @@ private:
                                  uint32_t damageType, uint64_t dealtOrAbsorbed);
     void RecordTrialMonsterHeal(const BattleActorState& source, const BattleActorState& target,
                                 uint64_t healed);
-    void RecordManualActionForActor(const BattleActorState& actor);
+    void RecordManualActionForActor(const BattleActorState& actor, const BattleAction& action);
     // 有效战斗贡献:伤害、治疗、护盾吸收、控制、驱散真正发生时记给造成它的人(宝宝的算主人);
     // 只挂上增益减益不算。PVP 负平局的保底奖励按它判(core-gameplay-loop.md)。
     void RecordEffectiveContribution(const BattleActorState& actor);
@@ -851,9 +873,20 @@ private:
     std::unordered_map<uint64_t, uint32_t> seasonResonanceMaskByPlayer;
     // 五行试炼志 V3：自选誓约与卷四三境明雷局内事实
     uint32_t trialVowMask = 0;
+    uint32_t trialRestraintTier = 0;
     bool bossWindHitUnprotectedDeath = false;
     bool dealtYangBellPhysicalDamage = false;
     bool dealtYinDrumMagicDamage = false;
+    // 以弱胜强 V1：首领战败破招诊断与入场修为标尺（仅内存确定性累积，不消耗 RNG）
+    uint64_t bossInitialMaxHealth = 0;
+    bool diedToUnparriedCleave = false;
+    bool hitByUnbrokenBarrierBlast = false;
+    uint32_t allyControlledTurns = 0;
+    std::map<uint64_t, uint32_t> entryPowerByPlayer;
+    std::map<uint64_t, uint32_t> wornFormalSlotsByPlayer;
+    std::map<uint64_t, uint64_t> unrestrainedPlayerMaxHealth;
+    std::map<uint64_t, uint64_t> unrestrainedPetMaxHealth;
+    uint32_t ComputeTeamAverageEntryPower(uint32_t teamIndex) const;
 
     // 赛季首领试炼、护卫救援、物法易势 5V5 与防挂机战中事实（全部确定性）
     uint32_t bossTrialKind = 0;
@@ -976,7 +1009,7 @@ private:
     uint32_t CheckSummonPet(const BattleActorState& actor, uint64_t summonPetId) const;
     void ExecuteSummonPet(BattleActorState& actor, uint64_t summonPetId, TurnResultS2C& result);
     bool BuildPetActor(const BattlePlayerSnapshot& ownerSnapshot, const BattlePetSnapshot& pet,
-                       uint64_t actorId, uint32_t formationSlot, BattleActorState& outActor) const;
+                       uint64_t actorId, uint32_t formationSlot, BattleActorState& outActor);
     static void PopulatePetOption(const BattlePetSnapshot& pet, BattlePrepPetOption& dst);
     void PopulatePrepStateForViewer(BattlePrepState& out, uint64_t viewerPlayerId, uint64_t deadlineMs) const;
 
@@ -989,8 +1022,9 @@ private:
 
     // ---- 表现层附加数据(不参与判定) ----
     std::vector<uint64_t> lastActionOrder;  // 最近一回合出手序(D3)
+    uint32_t lastActedCount = 0;            // 最近一回合真正出手的次数
     std::map<uint64_t, uint64_t> roundStartSpeeds;  // 本回合排速冻结值（供低速定向策略读取，不随回合内加减速漂移）
-    // 锦标赛 V2 土厚灵脉 / 地载阵 / 土系符印的开局护盾,642 与土周格挡给的也并进来。capacity 是最近一次加厚后的总量
+    // 锦标赛 V2 土厚灵脉 / 地载阵 / 643 与土系共鸣的开局护盾,642 与土周格挡给的也并进来。capacity 是最近一次加厚后的总量
     struct EarthShieldPool {
         uint64_t remaining = 0;
         uint64_t capacity = 0;
@@ -999,30 +1033,11 @@ private:
     void AddEarthShield(uint64_t actorId, uint64_t amount);
     uint64_t AbsorbTournamentEarthShield(uint64_t actorId, uint64_t& remaining);
 
-    // 五行阵法 × 人宠相生 × 五行幻境爬塔 × 道友切磋坊自定义规则（开局冻结，确定性零时钟）
-    struct TowerSigilAggregate {
-        uint32_t damagePct = 0;
-        uint32_t critPct = 0;
-        uint32_t critDamagePct = 0;
-        uint32_t shieldBreakBonusPct = 0;
-        uint32_t healShieldPct = 0;
-        uint32_t petDamagePct = 0;
-        uint32_t roundHpRegenPct = 0;
-        uint32_t roundManaRegenPct = 0;
-        uint32_t controlResistPct = 0;
-        uint32_t onHitManaRegenPct = 0;
-        uint32_t damageTakenReducePct = 0;
-        uint32_t first3RoundsDamagePct = 0;
-        uint32_t singleTargetDamagePct = 0;
-        uint32_t critBurnMaxHpPct = 0;
-        uint32_t openingShieldPct = 0;
-        uint32_t reflectPct = 0;
-    };
+    // 五行阵法 × 人宠相生 × 五行幻境 × 道友切磋坊自定义规则（开局冻结，确定性零时钟）
     uint32_t teamAFormationId = 0;
     uint32_t teamBFormationId = 0;
     bool hasTowerContext = false;
     ::WuxingTowerBattleContext towerContext;
-    TowerSigilAggregate towerSigilTotals;
     struct WuxingBoonRuntime {
         uint32_t boonMask = 0u;
         uint32_t resonanceElement = 0u;
@@ -1043,14 +1058,11 @@ private:
         std::map<uint64_t, uint32_t> armorBrokenUntilRound;
     };
     WuxingBoonRuntime boonRuntime;
-    bool IsWuxingRealmV2() const {
-        return hasTowerContext && towerContext.realm_version() >= wuxing::kRealmV2Version;
-    }
     bool HasRealmBoon(uint32_t boonId) const {
-        return IsWuxingRealmV2() && (boonRuntime.boonMask & wuxing::RealmBoonBit(boonId)) != 0u;
+        return hasTowerContext && (boonRuntime.boonMask & wuxing::RealmBoonBit(boonId)) != 0u;
     }
     bool HasRealmResonance(uint32_t element) const {
-        return IsWuxingRealmV2() && element != 0u && boonRuntime.resonanceElement == element;
+        return hasTowerContext && element != 0u && boonRuntime.resonanceElement == element;
     }
     // 共鸣「流云千变」（3 水）：己方主动技能冷却少 1 回合（最低 1 回合），挂冷却时就减好，回合末照常每回合减 1。
     uint32_t WaterResonanceCooldown(const BattleActorState& actor, uint32_t rounds) const {

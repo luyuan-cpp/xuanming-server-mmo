@@ -53,6 +53,10 @@ spec:
             - name: POD_NAMESPACE
               valueFrom:
                 fieldRef: {fieldPath: metadata.namespace}
+            # 写进 etcd 的对外地址(shared/noderegistry AdvertisedHost):ListenOn 是 0.0.0.0,原样写进去别的 Pod 拨不通。
+            - name: POD_IP
+              valueFrom:
+                fieldRef: {fieldPath: status.podIP}
           args: ["-f", "/app/etc/scene_manager_service.yaml"]
           ports:
             - containerPort: 60000

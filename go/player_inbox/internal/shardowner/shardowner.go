@@ -1,11 +1,11 @@
-// Package shardowner 决定定时对账的 64 个逻辑分片各由哪个 player_inbox 副本负责
-// (docs/design/no-single-node-horizontal-scaling-20261001.md §9,docs/design/player-inbox-service.md §9.3)。
+// Package shardowner 决定收件箱表的 64 个逻辑分片各由哪个 player_inbox 副本负责置空过期的终态载荷
+// (docs/design/no-single-node-horizontal-scaling-20261001.md §9,docs/design/player-inbox-service.md §9.1)。
 //
 // # 为什么要分片
 //
-// 对账每小时读 24 小时内由消费方终结的行,每轮最多核对 2000 名玩家;它的活随业务量增长(战斗结算也进对账)。
-// 原来只在维护领导者上跑,同一时刻只有一个副本在干,加副本扩不了这份吞吐。现在每个 stable 副本只对账自己负责的
-// 分片,每个副本各有一份每轮预算,总吞吐随副本数增长。
+// 每一条终结满保留期的条目都要置空一次载荷,活随业务量增长(战斗结算也在里面)。只在维护领导者上跑的话,同一时刻只有
+// 一个副本在干,加副本扩不了这份吞吐。每个 stable 副本只清自己负责的分片,各有一份每轮预算,总吞吐随副本数增长。
+// 这份归属最初(2026-11-06)是为定时对账做的,定时对账 2026-12-24 已删(player-inbox-service.md §9.3)。
 //
 // # 怎么分
 //
@@ -17,8 +17,8 @@
 //
 // # 归属只是分工,不承担正确性
 //
-// 对账只读。成员表短暂不一致时,两个副本可能同时对账同一片(多读一遍),也可能有一片这一轮没人读(下一轮补上)。
-// 不一致行数 gauge 由各副本按自己负责的分片上报,告警取 max(),max_over_time 的 2 小时窗口盖得住换主的空档。
+// 置空是幂等的。成员表短暂不一致时,两个副本可能同时清同一片(各改各的行),也可能有一片这一轮没人清(下一轮补上)。
+// 各副本把自己负责的片数报到 player_inbox_payload_clear_owned_shards,加起来低于 64 持续半小时告警。
 package shardowner
 
 import (
@@ -41,7 +41,7 @@ import (
 	clientv3 "go.etcd.io/etcd/client/v3"
 )
 
-// ShardCount 是对账分片数,与收件箱表的分片模数同一来源。
+// ShardCount 是分片数,与收件箱表的分片模数同一来源。
 const ShardCount = inboxshard.ShardCount
 
 const (
@@ -106,7 +106,7 @@ func NewTracker(cli *clientv3.Client, prefix string, self func() string, track r
 }
 
 // OwnedShards 返回本副本此刻负责的分片(升序)。ready 为 false:成员表还没完成第一次全量读,或本进程还没注册,
-// 调用方本轮不对账。canary 进程恒返回空、ready 为 true。
+// 调用方本轮什么都不做。canary 进程恒返回空、ready 为 true。
 func (t *Tracker) OwnedShards() ([]uint32, bool) {
 	if t.selfCanary {
 		return nil, true
@@ -130,7 +130,7 @@ func (t *Tracker) OwnedShards() ([]uint32, bool) {
 // resync)或读失败都重新全量读。canary 进程不需要成员表,直接返回。
 func (t *Tracker) Run(ctx context.Context) {
 	if t.selfCanary {
-		logx.Info("[player_inbox] Release track is canary: this replica owns no reconcile shards")
+		logx.Info("[player_inbox] Release track is canary: this replica owns no shards")
 		return
 	}
 	backoff := backoffMin
@@ -140,7 +140,7 @@ func (t *Tracker) Run(ctx context.Context) {
 			if ctx.Err() != nil {
 				return
 			}
-			logx.Errorf("[player_inbox] Reconcile shard owners: listing %s failed: %v; keeping the last member list, retry in %v",
+			logx.Errorf("[player_inbox] Shard owners: listing %s failed: %v; keeping the last member list, retry in %v",
 				t.prefix, err, backoff)
 			if !sleep(ctx, backoff) {
 				return
@@ -189,7 +189,7 @@ func (t *Tracker) follow(ctx context.Context, rev int64) {
 				return
 			}
 			if err := resp.Err(); err != nil {
-				logx.Errorf("[player_inbox] Reconcile shard owners: watch on %s failed: %v; re-listing", t.prefix, err)
+				logx.Errorf("[player_inbox] Shard owners: watch on %s failed: %v; re-listing", t.prefix, err)
 				return
 			}
 			for _, ev := range resp.Events {
@@ -240,7 +240,7 @@ func memberOf(key, value []byte) (string, bool) {
 	}
 	track, err := releasetrack.Parse(info.GetReleaseTrack())
 	if err != nil {
-		logx.Errorf("[player_inbox] Reconcile shard owners: skipping %s: %v", key, err)
+		logx.Errorf("[player_inbox] Shard owners: skipping %s: %v", key, err)
 		return "", false
 	}
 	if track.IsCanary() {

@@ -12,6 +12,21 @@ struct InitItemParam
 	ItemComp itemPBComp;
 };
 
+// 把一件已有的物品转成仅自用绑定。装备原本可交易的,同时记下 bound_from_tradable:以后太虚解封符只解这一类。
+// 只给「已有实例转绑」用;一出生就绑定的(绑定材料打造、礼包、试炼志)直接 set_bound(true),不经过这里。
+inline void BindExistingItem(ItemComp& item)
+{
+	if (item.bound())
+	{
+		return;
+	}
+	item.set_bound(true);
+	if (item.has_equip())
+	{
+		item.mutable_equip()->set_bound_from_tradable(true);
+	}
+}
+
 // 新铸实例的初始化回调:一件不可叠加物品**第一次**成为实例时,给它填实例数据
 // (今天唯一的用途是装备掷随机属性,见 docs/design/equipment-attributes.md §4.1)。
 //

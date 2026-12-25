@@ -49,9 +49,9 @@ type AuditRetentionOptions struct {
 	Paused func() bool
 	// Observe 每条 DELETE 之后调用一次,取桶锁出错时也调用一次(deleted=0),接指标和日志。可以为 nil。
 	Observe func(table string, deleted int64, err error)
-	// ObserveOldest 每张表每轮清理之后调用一次:这张表现存最老一行的年龄(空表为 0)与配置的保留期,接告警
+	// ObserveOldest 每张表每轮清理之后调用一次:这张表现存最老一行的时刻(空表为读的这一刻)与配置的保留期,接告警
 	// DataServiceAuditRetentionBehind(清理跟不上时最老一行越来越老)。读最老一行失败的那一轮不调用。可以为 nil。
-	ObserveOldest func(table string, maxAge, oldestAge time.Duration)
+	ObserveOldest func(table string, maxAge time.Duration, oldest time.Time)
 }
 
 // retentionShard 是一个桶的清理会话:持有这个桶的清理锁,deleteOlder 删一批本桶里早于 olderThan(Unix 秒)的行,
@@ -80,7 +80,7 @@ type auditRetention struct {
 	paused     func() bool
 	observe    func(table string, deleted int64, err error)
 	// observeOldest 见 AuditRetentionOptions.ObserveOldest。
-	observeOldest func(table string, maxAge, oldestAge time.Duration)
+	observeOldest func(table string, maxAge time.Duration, oldest time.Time)
 }
 
 // RunAuditRetention 定期删过期的 player_snapshot、transaction_log,阻塞到 ctx 取消。
@@ -153,24 +153,25 @@ func (r *auditRetention) sweepTable(ctx context.Context, table auditRetentionTab
 	r.reportOldest(ctx, table)
 }
 
-// reportOldest 在一轮清理之后读这张表现存最老一行,把它的年龄报给 observeOldest。清理跟不上时最老一行会越来越老,
-// 这是唯一能直接看出来的信号(删除行数只能和写入行数比)。读失败只记日志、不影响清理;取消或排空时不读。
+// reportOldest 在一轮清理之后读这张表现存最老一行,把它的时刻报给 observeOldest。清理跟不上时最老一行会越来越老,
+// 这是唯一能直接看出来的信号(删除行数只能和写入行数比)。报时刻而不是年龄:循环停了或一直读不到时,告警算出来的年龄照样变大。
+// 读失败只记日志、不影响清理;取消或排空时不读。
 func (r *auditRetention) reportOldest(ctx context.Context, table auditRetentionTable) {
 	if table.oldest == nil || r.observeOldest == nil || ctx.Err() != nil || r.isPaused() {
 		return
 	}
 	readCtx, cancel := context.WithTimeout(ctx, auditRetentionStatementTimeout)
-	oldest, found, err := table.oldest(readCtx)
+	oldestSec, found, err := table.oldest(readCtx)
 	cancel()
 	if err != nil {
 		logx.Errorf("[AuditRetention] %s: read oldest row failed: %v", table.name, err)
 		return
 	}
-	var age time.Duration
+	oldest := r.now() // 空表:没有比此刻更老的行
 	if found {
-		age = max(r.now().Sub(time.Unix(int64(oldest), 0)), 0)
+		oldest = time.Unix(int64(oldestSec), 0)
 	}
-	r.observeOldest(table.name, table.maxAge, age)
+	r.observeOldest(table.name, table.maxAge, oldest)
 }
 
 // oldestSQLTimestamp 按桶各取一次最老一行的时刻,回全部桶里最小的;表是空的回 found=false。

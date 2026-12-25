@@ -208,7 +208,8 @@ while lane.inFlightSeq == 0 && !lane.queued.empty():     // 循环 ≤ 32 次
     ③ 身份复核:入队快照与会话此刻的认证绑定失配(MatchesAuthenticatedBinding:离场 / 换角 / 换连接之后)
          → 回 kLoginSessionNotFound,计 rejected_stale_identity,1/1024 采样 WARN(不带 player_id);continue
     ④ BeforeSend 钩子(只读会话;现在只有 EnterGame 换角闸 EnterGameRoleSwitchRejectTip)
-         → 不是 kSuccess 就回该码,计 rejected_before_send;continue(2026-12-21 起放行回 kSuccess,此前按「非 0」判)
+         → 不是 kSuccess 就回该码,计 rejected_before_send;continue(2026-12-21 起放行回 kSuccess,此前按「非 0」判;
+           误回 0 照样拒绝,信封里的 0 由 SendEnvelope 换成 1003 并记 ERROR —— 客户端把 0 当成功,2026-12-25)
     ⑤ 发送:result = SendRawViaRouter(item.request, item.snapshot)     // 挑路由服 + 构造 Forward
          kNoRouter     → 回 1003,计 no_router;continue              // 本地没有挂着通道的路由服
          kCallNotBuilt → 回 1003,计 call_not_built;continue          // 签名失败 / 号越界 / 无 gRPC 方法名,通道没被碰过
@@ -236,7 +237,7 @@ while lane.inFlightSeq == 0 && !lane.queued.empty():     // 循环 ≤ 32 次
 |---|---|---|
 | 成功回包 | 2026-10-17：直连 `ForwardDirectGrpcCallResult`、路由 `router_muduo_forward.cpp` 的 `SendForward` 完成回调 → `gate_rpc_reply_bridge::DeliverReply` → `gate_lane::OnRouterReply` | 直连用发送时捕获的 SessionDetails；路由解响应 initial metadata 里原值回显的 `x-session-detail-bin` |
 | gRPC 失败 | 2026-10-17：直连 `ForwardDirectGrpcCallResult`、路由 `SendForward` 完成回调 → `gate_rpc_reply_bridge::NotifyCallFailure` → `gate_lane::OnRouterCallFailed` | 两种模式都用发送时捕获的 SessionDetails 原始字节；Disconnect 失败仅采样日志，不进客户端失败桥 |
-| 路由服节点摘除 | 不单独处理(2026-10-16 起) | 走上一行「gRPC 失败」:gRPC 传输第 3 批起 node.cpp 先 `remove<MuduoGrpcChannelPtr>`,`~Channel` 把在途调用以 UNAVAILABLE 排进下一轮,再触发 OnNodeRemoveEvent、DestroyEntity;放行下一条时 `PickRandomNode` 要求实体挂着通道,不会再选中被摘节点。原设计按 `routerEntity` 遍历摘除,前提是官方 CQ 析构后在途调用永远不会再有回调(F29),该前提已不成立,`OnRouterNodeRemoved` 与 `InflightIndex::ExtractIf` 已删(ECS 审查 W1-45);它还会让每个被摘调用在 `late_dropped` 里多计一次 |
+| 路由服节点摘除 | 不单独处理(2026-10-16 起) | 走上一行「gRPC 失败」:gRPC 传输第 3 批起 node.cpp 先 `remove<MuduoGrpcChannelPtr>`,`~Channel` 把在途调用以 UNAVAILABLE 排进下一轮,再触发 OnNodeRemoveEvent、DestroyEntity;放行下一条时 `PickRandomNode` 要求实体挂着通道,不会再选中被摘节点。原设计按 `routerEntity` 遍历摘除,前提是官方 CQ 析构后在途调用永远不会再有回调(F29),该前提已不成立,`OnRouterNodeRemoved` 与 `InflightIndex::ExtractIf` 已删(ECS 审查 W1-45);它还会让每个被摘调用在 `late_dropped` 里多计一次。(2026-12-24 改:摘除时不再析构通道,在途调用照常等结果 —— `NodeConnector::ReleaseGrpcChannel`,[infra-reconnect-overview](infra-reconnect-overview.md) §4.2 R24。回来了就正常回包,连接断了或到期仍回 1003;lane 的三个完成来源不变) |
 | 本地截止 | GateRuntimeContext 上新增 `TimerTaskComp laneExpiryTimer`,`RunEvery(0.25s)`,回调不捕获对象 | 弹出过期堆。**必须主动扫描**:队头卡住时客户端在等回包,不会再发新请求,纯惰性清理永远触发不到。先例是 `sceneEntryRetryTimer`【码】`main.cpp:141-144,396-398` |
 
 统一处理:
@@ -271,7 +272,7 @@ Pump(*it)
 | 情形 | 回执 | 计非法包 | 码(导表生成,不新增) |
 |---|---|---|---|
 | lane 满(排队 + 在途 ≥ 32) | `MessageContent{id, message_id, error}` | 否 | `kRateLimitExceeded = 1008`【码】`generated/code/proto/tip/common_error_tip.proto:28` |
-| 排队超时、无路由服、调用没构造出来(`kCallNotBuilt`)、gRPC 失败、节点摘除、本地截止、已重定向、重定向时还在排队 | 同上 | 否 | `kServiceUnavailable = 1003`【码】`common_error_tip.proto:18`(fault=1) |
+| 排队超时、无路由服、调用没构造出来(`kCallNotBuilt`)、gRPC 失败、节点摘除(2026-12-24 起摘除本身不再算失败,在途的照常等结果)、本地截止、已重定向、重定向时还在排队 | 同上 | 否 | `kServiceUnavailable = 1003`【码】`common_error_tip.proto:18`(fault=1) |
 | 发出前:未成功 Login、入队身份快照失配(2026-11-10~11) | 同上 | 否 | `kLoginSessionNotFound`(与 login 同一个「未登录」码) |
 | 发出前:EnterGame 换角闸(会话已绑定角色、没 LeaveGame 就进另一个角色) | 同上 | 否 | `kLoginInProgress` |
 | 路由模式下 LeaveGame 还排在 lane 里时,不经 lane 的请求(scene TCP、gate 本地观战订阅,§4.1 LeaveGame 屏障) | 同上;应答为 Empty 的移动号同样回 | 否 | `kServiceUnavailable = 1003` |
@@ -575,7 +576,7 @@ go-zero 超时拦截器用 `context.WithTimeout` 派生 ctx 交给 handler,超�
 | client-access-band-routing D57 | 合并 | 「每会话在途 ≤ 32」改为「排队 + 在途 ≤ 32」;按次记账的键由 `(ClientContext*, seq)` 改为 `gate_call_seq`。理由:生成的 Send* 返回 void,gate 拿不到 ctx 指针【码】`cpp/generated/grpc_client/client_rpc_router/client_rpc_router_grpc_client.cpp:67-89` |
 | client-access-band-routing D60 | 照用 7 号字段 | 无 |
 | client-access-band-routing §12.4 | 「惰性清理、不挂定时器」 | 改为「主动扫描(TimerTaskComp,回调不捕获对象)+ 惰性清理」 |
-| client-access-band-routing 阶段 0b / 0d / 0g | 0b(player_id 归一)、0d(失败回执带 id)并入本方案批次 C;0g(节点摘除排空)与本方案兼容:0g 落地后,晚到的真实完成会因 extract 取不到而被丢弃(2026-10-16 订正:0g 已不需要 —— gRPC 传输第 3 批后节点摘除时 `~Channel` 以 UNAVAILABLE 完成在途调用,经失败桥认领) | 在阶段表里注明 0b、0d 由本文批次 C 承担 |
+| client-access-band-routing 阶段 0b / 0d / 0g | 0b(player_id 归一)、0d(失败回执带 id)并入本方案批次 C;0g(节点摘除排空)与本方案兼容:0g 落地后,晚到的真实完成会因 extract 取不到而被丢弃(2026-10-16 订正:0g 已不需要 —— gRPC 传输第 3 批后节点摘除时 `~Channel` 以 UNAVAILABLE 完成在途调用,经失败桥认领;2026-12-24 又改回等在途调用有结果再关通道,晚到的完成照旧恰好认领一次) | 在阶段表里注明 0b、0d 由本文批次 C 承担 |
 | [gRPC 客户端契约](grpc-muduo-transport.md#grpc-client-call-sites) | 失败桥行为变化 | 失败回执改为带 id 的 1003 信封 |
 | xuanming-port-decisions D-12 | **兼容**:lane 只在路由模式启用,C++ 默认值和现有单测都不改 | 无 |
 | AGENTS §4 字段类型清单 | 新增两个 uint64 计数字段 | 已登记(2026-11-11,按负责人「按最标准的方法做」直接定):AGENTS.md §4「proto 字段类型约束」新增「单调计数 / 代次用 uint64:`session_incarnation` / `gate_call_seq`」 |

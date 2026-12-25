@@ -51,7 +51,7 @@ var completionPayloadClearedTotal = prometheus.NewCounter(prometheus.CounterOpts
 // requestReceiptPurgedTotal 保留期删掉的玩家请求收据行数,按收据种类(authority.RequestReceiptKind 的名字:代码里的常量,不放实体 id)。
 var requestReceiptPurgedTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 	Subsystem: subsystem, Name: "request_receipt_purged_total",
-	Help: "Terminal request receipts deleted after the retention period, by receipt (team_action|join_intent|player_launch_intent|puzzle_launch_intent|team_launch).",
+	Help: "Terminal request receipts deleted after the retention period, by receipt (team_action|join_intent|player_launch_intent|guild_activity_launch_intent|challenge_launch_intent|tournament_launch_intent|festival_beast_launch_intent|guild_war_launch_intent|jianghu_duel_launch_intent|puzzle_launch_intent|team_launch).",
 }, []string{"receipt"})
 
 func retentionCollectors() []prometheus.Collector {

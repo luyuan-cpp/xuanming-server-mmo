@@ -21,7 +21,7 @@ import (
 )
 
 // 删角不等已完赛的结算(docs/design/account-deletion.md §6.2,2026-12-07):删角准备放行已完赛、只等结算执行的票;
-// 墓碑之后各自收尾:match 收尾释放他的票,发件箱查到作废或「角色已删除」就销账(dispatch_state=3)。
+// 墓碑之后各自收尾:match 收尾删掉他的票,发件箱查到作废或「角色已删除」就销账(dispatch_state=3)。
 // 过户照旧挡住。前半不碰 SQL,后半是真 TiDB(MATCH_IT_TIDB)。
 
 // roleRemovedAnswer 摆收件箱对「角色已删除、从没收过这一局」的答复(player_inbox resultForRemovedRole)。
@@ -91,10 +91,10 @@ func TestOutcomeTiDBRemovedRoleSettlementsCloseOnce(t *testing.T) {
 	require.Equal(t, 1, rec.count(OutboxKindFirst, OutboxRoleRemoved))
 	require.Equal(t, 1, rec.count(OutboxKindWaiting, OutboxRoleRemoved))
 	require.Equal(t, 1, rec.count(OutboxKindWaiting, OutboxFailed))
-	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_battle_settlement_source WHERE player_id=? AND dispatch_state=3 AND inbox_seq=0 AND inbox_state=0 AND next_retry_ms=0", first), "从没入箱:销账,不记收据")
-	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_battle_settlement_source WHERE player_id=? AND dispatch_state=3 AND inbox_seq=? AND inbox_state=? AND next_retry_ms=0",
+	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_battle_settlement_source WHERE player_id=? AND dispatch_state=3 AND inbox_seq=0 AND inbox_state=0 AND next_retry_ms=0 AND settlement_proto='' AND owner_account=''", first), "从没入箱:销账,不记收据,原件与账号清空")
+	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_battle_settlement_source WHERE player_id=? AND dispatch_state=3 AND inbox_seq=? AND inbox_state=? AND next_retry_ms=0 AND settlement_proto='' AND owner_account=''",
 		waiting, waiting+100, uint32(inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_VOIDED)), "收据被删角收尾作废:销账,记下作废")
-	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_battle_settlement_source WHERE player_id=? AND dispatch_state=1 AND inbox_seq=?", stray, stray+100), "收据不符不销账")
+	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_battle_settlement_source WHERE player_id=? AND dispatch_state=1 AND inbox_seq=? AND settlement_proto<>'' AND owner_account<>''", stray, stray+100), "收据不符不销账,重投还要用原件与账号")
 
 	_, err := s.DB.ExecContext(ctx, "UPDATE match_battle_settlement_source SET next_retry_ms=0")
 	require.NoError(t, err)
@@ -211,8 +211,8 @@ func TestPendingTiDBNullSettlementDispatchBlocksBoth(t *testing.T) {
 	require.Equal(t, "match_battle_settlement_source", pendingBlocker(t, ctx, s, 11), "过户")
 }
 
-// 收尾释放他已完赛、只等结算的票(3 → 4,行保留);同局别人的票与结算发件行不动。再清一次照样成功。
-func TestPurgeTiDBRemovedRoleReleasesCompletedTicket(t *testing.T) {
+// 收尾删掉他的票,已完赛、只等结算的(state 3)也一样;同局别人的票与结算发件行不动。再清一次照样成功。
+func TestPurgeTiDBRemovedRoleDeletesCompletedTicket(t *testing.T) {
 	ctx, s := pendingStore(t)
 	const removed, teammate = uint64(31), uint64(32)
 	for _, player := range []uint64{removed, teammate} {
@@ -225,7 +225,7 @@ func TestPurgeTiDBRemovedRoleReleasesCompletedTicket(t *testing.T) {
 	tombstone := &rfpb.RoleFenceState{PlayerId: removed, OwnerRevision: 8, Version: 2, HomeZone: 1}
 	for round := 0; round < 2; round++ {
 		matchPurge(t, ctx, participant, tombstone)
-		require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_authority_ticket WHERE player_id=? AND ticket=? AND state=4", removed, fmt.Sprintf("battle-%d", removed)), "他的票释放成 4,行保留")
+		require.Zero(t, countRows(t, s, "SELECT COUNT(*) FROM match_authority_ticket WHERE player_id=?", removed))
 		require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_authority_ticket WHERE player_id=? AND state=3", teammate), "同局别人的票不动")
 		require.Equal(t, 2, countRows(t, s, "SELECT COUNT(*) FROM match_battle_settlement_source WHERE battle_id=51 AND dispatch_state=1"), "结算发件行由发件箱按收件箱的答复销账,收尾不碰")
 	}
@@ -309,7 +309,7 @@ func TestPendingTiDBTransferConfirmsAppliedSettlementsOnDemand(t *testing.T) {
 	confirmed, err = s.RefreshPlayerSettlementReceipts(ctx, 11, resolve, terminalFixtureSecret)
 	require.NoError(t, err)
 	require.Equal(t, 2, confirmed)
-	require.Equal(t, 2, countRows(t, s, "SELECT COUNT(*) FROM match_battle_settlement_source WHERE player_id=11 AND dispatch_state=2 AND inbox_state=2 AND settlement_proto=''"))
+	require.Equal(t, 2, countRows(t, s, "SELECT COUNT(*) FROM match_battle_settlement_source WHERE player_id=11 AND dispatch_state=2 AND inbox_state=2 AND settlement_proto='' AND owner_account=''"))
 	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_battle_settlement_source WHERE player_id=12 AND dispatch_state=1"), "别人的行不碰")
 	require.Equal(t, SettlementBlocker, pendingBlocker(t, ctx, s, 11), "没入箱的那一行还在途,照旧挡")
 

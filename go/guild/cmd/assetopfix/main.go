@@ -15,7 +15,7 @@
 //     所以按这一条终结之前,先在本机单调时钟上等满观察窗口(assetop.ManualObserveWindow)再读一次行与账本,
 //     见证三列(租约、发送时刻、attempts)都没变、账本仍判从未应用才终结。终结的 CAS 带着读证据时的整份见证,
 //     读完之后有人领过这一行就落空(GuildAssetStore.ResolveManuallyIfQuiet),所以不会和一次刚开始的投递抢结局。
-//     那条 SQL 目前只比租约与发送时刻,attempts 条件待补(asset_store.go,2026-11-26),观察窗口里的复核已经在 Go 里比了它;
+//     那条 SQL 比的是同样三列(asset_store.go 的 sqlResolveAssetOpQuiet);
 //   - -force 只跳过「反复 UNKNOWN」这一条行级前置,证据一条也不跳过。
 //   - 判据与结论规则在 assetop.JudgeManual / ManualVerdict.Allows(go/shared/assetop/manual_evidence.go),与 trade 的
 //     assetopfix 同一份。本工具只把行转成 assetop.ManualRow;请求还原不出(载荷缺失或解不开)就核不了收据,按证据不足处理。
@@ -592,7 +592,7 @@ func parseResolve(args []string, stderr io.Writer) (resolveOptions, bool) {
 		fmt.Fprintln(stderr, "Missing -operator: manual finalization must record the operator")
 		return resolveOptions{}, false
 	}
-	// 操作人按 %s 进审计行:带换行 / 控制字符就能伪造出第二条 [AssetOpManual],所以直接拒绝。
+	// 操作人进审计行与 resolved_by 列:带换行 / 控制字符的直接拒绝(审计行另按 %q 打,空格与引号也不会冒充别的字段)。
 	// 长度上限(64 / 191)由 assetop.ResolveManually 统一校验,这里不再抄一份。
 	if hasControl(o.operator) {
 		fmt.Fprintln(stderr, "-operator must not contain newlines or control characters")
@@ -676,7 +676,7 @@ func runResolve(ctx context.Context, deps toolDeps, o resolveOptions, stdout, st
 
 	// 审计行无论成败都打(ERROR 级确保进日志检索),并原样打到 stdout 供贴进运维工单。
 	// 末尾带证据与 force:凭什么判的、跳过了哪条前置,事后追责必须看得到。
-	audit := fmt.Sprintf("[AssetOpManual] operator=%s op_id=%d player_id=%d stream=%d seq=%d kind=%d as=%s reason=%q evidence=%s evidence_source=player_store finalized=%v force=%v",
+	audit := fmt.Sprintf("[AssetOpManual] operator=%q op_id=%d player_id=%d stream=%d seq=%d kind=%d as=%s reason=%q evidence=%s evidence_source=player_store finalized=%v force=%v",
 		o.operator, row.OpID, row.PlayerID, row.Stream, row.Seq, row.Kind, o.as, o.reason, v, finalized, o.force)
 	logx.Error(audit)
 	fmt.Fprintln(stdout, audit)
@@ -762,9 +762,9 @@ func printChecklist(w io.Writer, r data.AssetOpRow, v assetop.ManualVerdict, det
 		"before the upgrade may still carry last_outcome=0 for one -- scene may have applied such rows but response was lost; "+
 		"the loop will finalize after scene recovery, do not finalize manually\n", r.OpID)
 	fmt.Fprintf(w, "  1. Check guild [AssetOp] logs in Loki: op_id=%d / corr=%d (included in every delivery, reschedule, and warning)\n", r.OpID, r.OpID)
-	fmt.Fprintf(w, "  2. transaction_log rows with correlation_id=%d are only leads, not evidence: scene emits them when it changes memory, before the save "+
-		"commits, and drops them when the Kafka send fails. A row does not prove the change was committed (crash before save, deterministic save "+
-		"rejection); a missing row does not prove it was not applied. The conclusion comes from the committed ledger above.\n", r.OpID)
+	fmt.Fprintf(w, "  2. transaction_log rows with correlation_id=%d are only leads, not evidence: since 2026-11-11 scene writes them to the audit outbox "+
+		"in the same transaction as the save, so a row shows the change was committed; but the relay can lag and scene can drop individual records, "+
+		"so a missing row does not prove it was not applied. The conclusion comes from the committed ledger above.\n", r.OpID)
 	fmt.Fprintf(w, "  3. Conclusion supported by the evidence: -as %s\n", v.AllowedAs())
 	switch r.Kind {
 	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_DONATE:

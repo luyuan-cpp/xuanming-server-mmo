@@ -1,5 +1,7 @@
 # 《论剑 / 人宠会武》生产级强一致性与水平扩展架构设计
 
+> **2026-12-25 修订**：§2.1 的锁序最前面加了参战者的护栏行，§2.6 补上「人注销以后不再被写回来」（代码写完，在工作区，没编译、没运行）。
+>
 > **2026-12-22 修订**：§2.1、§2.2 的流派汇总改成后台成批合并，§2.5 换季整段重做（代码写完，在工作区，没编译、没运行）。这几节写的是现状，旧做法只在「问题分析」里提到。
 >
 > 本文记录《论剑 / 人宠会武》（V1–V7）在 **数据强一致性、无死锁锁序、多副本水平扩展、Redis Cluster 分片防热点、大事务拆分与真注销合规** 上的核心工程设计、根因分析与落地实现，作为长期维护与 Java 双版对齐的架构事实源。
@@ -33,21 +35,24 @@
   4. 榜面(Top 5)因此最多晚 5 秒,和它本来就有的 5 秒缓存同一个量级。
 - **锁序(加锁时照此)。** 入账一笔:
   ```
-  match_rating_applied(battle_id)
+  role_fence(player_id ASC,参战者每人一行;2026-12-25 加)
+    → match_rating_applied(battle_id)
     → match_rank_source(source_epoch, mode, shard)
     → match_rating(player_id ASC, mode)
     → match_ranked_player_season(season_id, player_id ASC)
-    → match_ranked_rivalry(season_id, (player_id, opponent_id) ASC)
     → match_ranked_battle(写本局每人一行,顺手删本人 30 天前的;2026-12-22 加,本人评分行已锁着,不会互等)
+    → match_ranked_rivalry(本局每对对手两行,一条语句写完;2026-12-25 改,原来排在上一行前面,逐对锁、逐对写)
     → match_ranked_unsettled(battle_id)
   ```
   合并一批:最新赛季行 → 这批待了结行 → 流派汇总行(主键升序)→ `match_battle_report`(battle_id 升序)。入账不再碰流派汇总行,也不碰战报正文,两条链路只在待了结行上相遇。
+
+  护栏行从头锁到提交,5 对 5 一笔约 90 条语句。2026-12-25 第二人复核以前约 190 条,其中 100 条是逐对读、逐对写宿敌行;现在一条语句读完(`loadRivalryRecordsTx`)、一条语句写完(`writeRivalryRecordsTx`),成局那一步读宿敌也用同一个读函数。护栏行排在计分分片前面,等分片的时候已经在手里;别的改分片行的地方都不碰护栏行,不会互等。删角收尾清汇总表上的名字,次序和合并相同:最新赛季行 → 流派汇总行 → 战报正文。为什么要锁、影响多大、否决了什么,见 [account-deletion.md](./account-deletion.md) §6.2「迟到的战果」。
 - **否决的做法**:
   - 把流派行拆成多片计数:代表战报要跨片比高低,战报正文的引用数更难做对,读前五还得先合并。
   - 流派计数挪到事务外,或者攒在副本内存里定时刷:崩一次丢一批。
   - 不加锁直接 `SET 出场数 = 出场数 + 1`:仍然要持有那一行的写锁到提交,热点没变。
   - 另建一张增量表:待了结行本来就要写、要删,放它上面少一张表、少一次写。
-- 代码落点:`go/match/internal/authority/ranked.go`。用例:`TestCollectFeaturedBuildAggregatesOneBattle`、`TestFoldFeaturedBuildsCountsEveryBattleAndPinsTheBestReport`、`TestRankedTiDBFeaturedBuildsMergeAcrossBatches`。
+- 代码落点:`go/match/internal/authority/ranked.go`。用例:`TestCollectFeaturedBuildAggregatesOneBattle`、`TestFoldFeaturedBuildsCountsEveryBattleAndPinsTheBestReport`、`TestRankedTiDBFeaturedBuildsMergeAcrossBatches`、`TestRankedTiDBTeamBattleKeepsEveryRivalry`、`TestPurgeTiDBFindsSeasonRowsByPrimaryKey`(一次查多行宿敌走不走主键)。
 
 ### 2.2 「问道名局」代表战报的引用护航与换季释放
 - **问题分析**:玩家个人战报列表 `match_player_battle_report` 按每人最近 100 场淘汰(`evictBattleReportsTx`),每次挤出都会对 `match_battle_report.ref_count` 减一,归零就删正文;战斗没录播、回放被合法丢弃时也没有正文。早期换代表战报时既不核正文在不在、也不加引用,高段选手再打满 100 场或删角之后,全服点「观摩名局」一律报 `ErrBattleReportNotFound`。
@@ -70,7 +75,7 @@
 - **解决办法**：
   1. 当前赛季走无事务快读 `readCurrentSeasonFast`（仅首次空表冷启 S1 时回落写事务）；
   2. 全服 Top 5 热门流派经 `Store.featuredCache`（5 秒 TTL + `syncx.SingleFlight` + 返回深拷贝防污染）按 `season_id` 缓存，换季提交点主动 `Invalidate()`，将全服并发读压到每副本常数级 `0.2 QPS`；
-  3. 玩家个人进度、权益、宿敌账本在 `sql.TxOptions{ReadOnly: true}` 只读快照事务内一次取齐，不占写锁；
+  3. 玩家个人进度、权益、宿敌账本都在事务外逐条普通读，不加锁（`LoadRankedProfile`）。这里原来写的是「在只读快照事务内一次取齐」，2026-12-10 起已经不是：这个连接池上开的事务进来先要占写者槽位、改一行，声明只读会被数据库拒绝。几段读因此不是同一刻的，只供大厅展示，段与段之间没有要守的关系；
   4. `CheckCandidateIndexes`（`schema.go`）在启动与迁移后强制核验 `match_ranked_battle`、`match_ranked_featured_build`、`match_ranked_rivalry`、`match_ranked_player_season(season_id,standing_key,player_id)` 全部热路径索引，缺索引直接拒绝接流。（2026-12-22：`match_formation` 上按赛季的那条索引删了，换季不再扫对局表。宿敌账本的索引换成 `(season_id, player_id, decided_battles, updated_ms)`：大厅只要交手最多的前几位，原来按「胜 + 负」现算现排，要把这名玩家本季碰到过的对手全读一遍；现在把这个数存成一列，和胜、负同一条语句写，沿索引倒着读前几行就停。）
 
 ### 2.5 赛季换季与收尾(2026-12-22 整段重做,取代原「8 阶段状态机」)
@@ -142,12 +147,14 @@
 - **解决办法（对称主键点查，零全表扫描、零新增索引）**：
   1. 利用 `match_ranked_rivalry` 的**业务对称性**（只要存在 `(season_id, P, O)` 则必存在对端主键 `(season_id, O, P)`）：
      - 先收集被删角色参与过的赛季并集（`match_ranked_player_season` 索引 `(player_id, season_id)` ∪ 极小表 `match_ranked_season`）；
-     - 逐赛季用主键前缀 `(season_id, player_id)` 查出该角色全部对手 `opponent_id`；
-     - 逐对手用**精确主键** `WHERE season_id=? AND player_id=? AND opponent_id=?` 将对手镜像行中的 `opponent_name` 置空（保留对手自身胜负统计、彻底清除被删角色 PII）；
-     - 再用主键前缀删掉被删角色自己的宿敌行；
+     - 一条语句带上全部赛季号，用主键前缀 `(season_id, player_id)` 读出他的一批宿敌行，最多 500 行；
+     - 按**完整主键** `(season_id, player_id, opponent_id) IN (…)` 一条语句将对手镜像行中的 `opponent_name` 置空（保留对手自身胜负统计、彻底清除被删角色 PII）；
+     - 同样按完整主键删掉他自己的这一批。一批一个事务，没清完接着下一批；
+     - （原来逐赛季读、逐对手改，2026-12-22 改成分批、12-25 改成一条语句带全部赛季，原因见 [account-deletion.md](./account-deletion.md) §6.1。）
   2. 按 `featured_player_id` 清空被删角色在 `match_ranked_featured_build` 中的代表展示名（2026-12-22 加了这一列的索引；原来按赛季逐季扫流派表），并清掉他当过榜首的那几季的 `champion_name`；
   3. 随 `rolePurgeDeletes` 整删 `match_ranked_player_prefs`、`match_ranked_player_season`、`match_ranked_reward`、`match_ranked_battle` 个人行。
-  4. 代码落点：`go/match/internal/authority/role_fence_purge.go`。
+  4. （2026-12-25 补）清完以后不会再写回来：人已经注销、战果才入账的，入账不给他写行，也不写他的名字；他有的局流派增量还没并进汇总表，合并时看墓碑、不带他的名字，收尾清名字之前先锁最新的赛季行，和合并排出先后。见 [account-deletion.md](./account-deletion.md) §6.2「迟到的战果」。
+  5. 代码落点：`go/match/internal/authority/` 的 `role_fence_purge.go`、`role_identity.go`（`lockRoleFences`）、`ranked.go`。
 
 ### 2.7 V7「不服再战」服务端原成局 O(1) 防伪校验
 - **问题分析**：客户端发送 `ChallengePlayerRequest` 时可直接构造 `CustomDuelRules.rematch_source_battle_id`，若服务端不验真，任意篡改客户端可向全服陌生人伪造「论剑不服再战」弹窗或重放陈年旧局。

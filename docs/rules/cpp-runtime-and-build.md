@@ -110,6 +110,7 @@
 - **运行 login 服务**：`cd go\login && go run login.go`
 - **运行全部 login 测试**：`cd go\login && go test ./...`
 - **运行单个 Go 测试**：`cd go\login && go test ./internal/logic/pkg/sessionmanager -run '^TestMintLoginGeneration_KeyName$'`
+- **跑要连真库的用例**（TiDB / MySQL / Redis / etcd / Kafka）：仓库根 `python tools/scripts/go_real_db_tests.py go/guild`，不带模块名就是全部。它自己起一次性容器，跑完删掉；本机先停掉开发环境。改过存储、Redis、etcd、Kafka 读写的模块，提交前跑。直接 `go test` 时这些用例没配地址会自己跳过，绿了不代表跑过。新写这类用例要加进脚本里的表，漏了 CI 会红。设计见 [smoke-only-defect-gates.md](../design/smoke-only-defect-gates.md) 第 7 节 D。
 - **整理依赖**：`cd go\login && go mod tidy`
 
 ### Java（网关 / Web）

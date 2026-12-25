@@ -495,6 +495,46 @@ void SendMatchServicePullBattleSpectateChat(entt::registry& registry, entt::enti
 // 类型擦除版只供元数据 sender 使用;动态类型不匹配时异步回 INTERNAL,不发出请求。
 void SendMatchServicePullBattleSpectateChatErased(entt::registry& registry, entt::entity nodeEntity, const google::protobuf::Message& message, GrpcMessageDone done, const GrpcCallOptions& options);
 #pragma endregion
+#pragma region MatchServiceListTrialUnderdogSolutions
+// gRPC :path(线上契约,与 Go 侧一致)。
+inline constexpr std::string_view kMatchServiceListTrialUnderdogSolutionsGrpcPath = "/match.MatchService/ListTrialUnderdogSolutions";
+// done 必填且恰好调用一次,从不在 Send 栈内同步调用;为空 LOG_FATAL。响应只在回调期间有效。
+void SendMatchServiceListTrialUnderdogSolutions(entt::registry& registry, entt::entity nodeEntity, const ::match::ListTrialUnderdogSolutionsRequest& request, GrpcDone<::match::ListTrialUnderdogSolutionsResponse> done, const GrpcCallOptions& options = {});
+// 类型擦除版只供元数据 sender 使用;动态类型不匹配时异步回 INTERNAL,不发出请求。
+void SendMatchServiceListTrialUnderdogSolutionsErased(entt::registry& registry, entt::entity nodeEntity, const google::protobuf::Message& message, GrpcMessageDone done, const GrpcCallOptions& options);
+#pragma endregion
+#pragma region MatchServiceCreateBattleShareCard
+// gRPC :path(线上契约,与 Go 侧一致)。
+inline constexpr std::string_view kMatchServiceCreateBattleShareCardGrpcPath = "/match.MatchService/CreateBattleShareCard";
+// done 必填且恰好调用一次,从不在 Send 栈内同步调用;为空 LOG_FATAL。响应只在回调期间有效。
+void SendMatchServiceCreateBattleShareCard(entt::registry& registry, entt::entity nodeEntity, const ::match::CreateBattleShareCardRequest& request, GrpcDone<::match::CreateBattleShareCardResponse> done, const GrpcCallOptions& options = {});
+// 类型擦除版只供元数据 sender 使用;动态类型不匹配时异步回 INTERNAL,不发出请求。
+void SendMatchServiceCreateBattleShareCardErased(entt::registry& registry, entt::entity nodeEntity, const google::protobuf::Message& message, GrpcMessageDone done, const GrpcCallOptions& options);
+#pragma endregion
+#pragma region MatchServiceGetBattleShareCard
+// gRPC :path(线上契约,与 Go 侧一致)。
+inline constexpr std::string_view kMatchServiceGetBattleShareCardGrpcPath = "/match.MatchService/GetBattleShareCard";
+// done 必填且恰好调用一次,从不在 Send 栈内同步调用;为空 LOG_FATAL。响应只在回调期间有效。
+void SendMatchServiceGetBattleShareCard(entt::registry& registry, entt::entity nodeEntity, const ::match::GetBattleShareCardRequest& request, GrpcDone<::match::GetBattleShareCardResponse> done, const GrpcCallOptions& options = {});
+// 类型擦除版只供元数据 sender 使用;动态类型不匹配时异步回 INTERNAL,不发出请求。
+void SendMatchServiceGetBattleShareCardErased(entt::registry& registry, entt::entity nodeEntity, const google::protobuf::Message& message, GrpcMessageDone done, const GrpcCallOptions& options);
+#pragma endregion
+#pragma region MatchServiceGetSharedBattleReplay
+// gRPC :path(线上契约,与 Go 侧一致)。
+inline constexpr std::string_view kMatchServiceGetSharedBattleReplayGrpcPath = "/match.MatchService/GetSharedBattleReplay";
+// done 必填且恰好调用一次,从不在 Send 栈内同步调用;为空 LOG_FATAL。响应只在回调期间有效。
+void SendMatchServiceGetSharedBattleReplay(entt::registry& registry, entt::entity nodeEntity, const ::match::GetSharedBattleReplayRequest& request, GrpcDone<::match::GetSharedBattleReplayResponse> done, const GrpcCallOptions& options = {});
+// 类型擦除版只供元数据 sender 使用;动态类型不匹配时异步回 INTERNAL,不发出请求。
+void SendMatchServiceGetSharedBattleReplayErased(entt::registry& registry, entt::entity nodeEntity, const google::protobuf::Message& message, GrpcMessageDone done, const GrpcCallOptions& options);
+#pragma endregion
+#pragma region MatchServiceGetOpenChallengeInvite
+// gRPC :path(线上契约,与 Go 侧一致)。
+inline constexpr std::string_view kMatchServiceGetOpenChallengeInviteGrpcPath = "/match.MatchService/GetOpenChallengeInvite";
+// done 必填且恰好调用一次,从不在 Send 栈内同步调用;为空 LOG_FATAL。响应只在回调期间有效。
+void SendMatchServiceGetOpenChallengeInvite(entt::registry& registry, entt::entity nodeEntity, const ::match::GetOpenChallengeInviteRequest& request, GrpcDone<::match::GetOpenChallengeInviteResponse> done, const GrpcCallOptions& options = {});
+// 类型擦除版只供元数据 sender 使用;动态类型不匹配时异步回 INTERNAL,不发出请求。
+void SendMatchServiceGetOpenChallengeInviteErased(entt::registry& registry, entt::entity nodeEntity, const google::protobuf::Message& message, GrpcMessageDone done, const GrpcCallOptions& options);
+#pragma endregion
 // 本文件所有 unary 调用此后使用的 deadline;启动时按目标节点类型设置。
 void SetMatchServiceCallDeadline(std::chrono::milliseconds deadline);
 

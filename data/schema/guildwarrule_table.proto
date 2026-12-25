@@ -38,7 +38,7 @@ message GuildWarRuleTable {
   uint32 garrison_max_slots = 11;
   // 单人刷新守旗快照冷却秒数
   uint32 garrison_refresh_cooldown_sec = 12;
-  // 帮战第几回合起启用决胜煞气(复接 escalation_stacks)
+  // 帮战第几回合起启用决胜煞气(开战时冻结进这一局;0 或超过 20 回合上限=不启用)
   uint32 frenzy_start_round = 13;
   // 普通追杀令发布银两
   uint64 bounty_normal_silver = 14;

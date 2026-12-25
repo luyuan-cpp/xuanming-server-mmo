@@ -1,8 +1,7 @@
 package commerce
 
 // manual_db_test.go —— 人工处置(manual.go、manual_plan.go)的真库回归:锁序、版本条件、留痕,以及引擎接手发号。
-// 门控同 tick_isolation_db_test.go(COMMERCE_TEST_MYSQL_DSN + COMMERCE_REQUIRE_MYSQL=1,或 TiDB 那一组);
-// 都没设时 Skip,Skip 不代表通过。四类残余(jubaozhai-market.md §15.7.1)每类都有正常路径、重跑落空、
+// 跑法同 tick_isolation_db_test.go 文件头。四类残余(jubaozhai-market.md §15.7.1)每类都有正常路径、重跑落空、
 // 与引擎或另一个操作人并发三种情形。资产终局由夹具直接落在 outbox 上,验证的是交易 SQL 状态机,不冒充 scene 端到端。
 
 import (
@@ -63,7 +62,7 @@ func injectCorrupt(t *testing.T, e *Engine, id uint64) {
 // 上架后被隔离的寄售整单退回:计划不写库;执行后版本加一、留痕、新腿不带 op_id;同一条命令重跑不再生效;
 // 引擎下一轮给退回腿发号写 outbox,到账后合同按取消结案,只退一次。
 func TestRealDBManualRefundOfQuarantinedConsignment(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	resolve := func(opID uint64) {
 		t.Helper()
@@ -131,7 +130,7 @@ func TestRealDBManualRefundOfQuarantinedConsignment(t *testing.T) {
 
 // 没转人工的合同不能处理;不存在的合同回 ErrManualNotFound。
 func TestRealDBManualRefusesLiveAndMissingContracts(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	offer := consignment(t, e, 62, "manual-live-01")
 	tick(t, e)
@@ -152,7 +151,7 @@ func TestRealDBManualRefusesLiveAndMissingContracts(t *testing.T) {
 // 改绑到原账号名下的另一名角色:计划不写库、目标被冻结时拒绝(与目录并发)、执行留痕、重跑落空;
 // 之后引擎按新的一方推进,撤单时托管退给目标角色,不退给已过户的原角色。
 func TestRealDBOwnerChangeQuarantinesAndRedirectRebinds(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	roles := fixtureRoles{Values: map[uint64]*dspb.AccountRoleOwnership{}}
 	e.Roles = roles
@@ -222,7 +221,7 @@ func TestRealDBOwnerChangeQuarantinesAndRedirectRebinds(t *testing.T) {
 
 // 两个操作人拿同一个版本同时改绑:只有一个生效,另一个回版本已变,不会加两遍腿。
 func TestRealDBConcurrentRedirectsApplyOnce(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	roles := fixtureRoles{Values: map[uint64]*dspb.AccountRoleOwnership{}}
 	e.Roles = roles
@@ -268,7 +267,7 @@ func TestRealDBConcurrentRedirectsApplyOnce(t *testing.T) {
 // 两个操作人并发只生效一次;卖家所得一直压到买家那份补齐(先买家、后卖家,delivery_order.go);
 // 补发到账后才发卖家所得,它到账后合同结案,原腿与补发腿各一条。
 func TestRealDBPartialCreditReissuesTheShortfall(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	offer, err := e.CreatePlayerTrade(ctx, 141, &tradepb.CreatePlayerTradeRequest{ClientRequestId: "partial-trade-01", BuyerPlayerId: 142,
 		SellerAssets: &tradepb.TradeAssetSelection{Items: map[uint32]uint32{10: 2}, CurrencyType: 1, CurrencyAmount: 30},
@@ -378,7 +377,7 @@ func openLotWithBid(t *testing.T, e *Engine, seller, bidder uint64, tag string) 
 // 拍品转人工、它引用的出价还在 bid_held:作废拍卖在同一事务里改两张合同。中间引擎推迟持有出价(Defer 不改版本)
 // 不影响操作人看过的版本;重跑落空;之后引擎把拍品托管退回卖家、把冻结款退回出价人,两张合同都按取消结案。
 func TestRealDBVoidAuctionRefundsLotAndBidTogether(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	lotID, bidID := openLotWithBid(t, e, 151, 152, "void-01")
 	injectCorrupt(t, e, lotID)
@@ -426,7 +425,7 @@ func TestRealDBVoidAuctionRefundsLotAndBidTogether(t *testing.T) {
 
 // 出价能不能单独退回只看拍品是否引用它:被引用的拒绝(冻结款归拍品结算);接受之前转人工的可以退,只退一次。
 func TestRealDBBidRefundOnlyWhenTheLotDoesNotReferenceIt(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	_, heldID := openLotWithBid(t, e, 153, 154, "void-02")
 	injectCorrupt(t, e, heldID)
@@ -488,7 +487,7 @@ func fillOf(t *testing.T, e *Engine, buy uint64) uint64 {
 // 已部分成交的卖单转人工:整单退回只退剩余 3 件,成交的 2 件归成交子单照常交付;子单推进不碰母单行,
 // 操作人看过的版本仍然有效;重跑落空;子单结案时唤醒两张母单(卖单是 counterparty),卖单随之按取消结案。
 func TestRealDBPartiallyFilledMarketOrderRefundsOnlyTheRemainder(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	sell := openMarketOrder(t, e, 161, 2, 10, 5)
 	buy := openMarketOrder(t, e, 162, 1, 10, 2)
@@ -533,7 +532,7 @@ func TestRealDBPartiallyFilledMarketOrderRefundsOnlyTheRemainder(t *testing.T) {
 // 成交子单转人工不再连带母单(2026-11-11):母单剩余挂单量照常可撤,撤单之后停在 market_wait 等子单;
 // 子单人工恢复、引擎把它推进到结案的那一步唤醒母单,母单随之按取消结案。
 func TestRealDBManualFillDoesNotQuarantineTheParent(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	sell := openMarketOrder(t, e, 171, 2, 10, 5)
 	buy := openMarketOrder(t, e, 172, 1, 10, 2)
@@ -577,7 +576,7 @@ func TestRealDBManualFillDoesNotQuarantineTheParent(t *testing.T) {
 // 双人复核的批准号就是幂等键:同一个批准号重放回原结果、不再加腿,换一个批准号照旧按版本拒绝
 // (docs/design/admin-identity-and-dual-control.md §5.6)。
 func TestRealDBManualReplayOfTheSameApprovalReturnsTheRecordedResult(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	offer := consignment(t, e, 171, "manual-approval-replay-01")
 	tick(t, e)
@@ -656,7 +655,7 @@ func settledConsignment(t *testing.T, e *Engine, seller, buyer uint64, requestID
 // seller-violation 不要求合同转了人工:给已结案的寄售登记违约,扣卖家的分、凭证留底,合同行一个字段都不动
 // (updated_ms 是成交时刻,7 天评价窗口从它起算)。一张合同最多一条,同一个批准号重放回当初那一条。
 func TestRealDBSellerViolationIsRecordedOnceAndLeavesTheContractAlone(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	e.Credits = &SellerCreditService{Store: &SQLSellerCreditStore{Engine: e}}
 	ctx := context.Background()
 	r := settledConsignment(t, e, 181, 182, "seller-violation-01")
@@ -699,7 +698,7 @@ func TestRealDBSellerViolationIsRecordedOnceAndLeavesTheContractAlone(t *testing
 
 // 登记错了能撤销,误清了能补回:都从这名卖家的一张合同发起,合同行照样不动。补回要带操作人看过的清 0 次数。
 func TestRealDBSellerCreditMistakesCanBeCorrected(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	e.Credits = &SellerCreditService{Store: &SQLSellerCreditStore{Engine: e}}
 	ctx := context.Background()
 	r := settledConsignment(t, e, 184, 185, "seller-credit-fix-01")
@@ -777,7 +776,7 @@ func (r removedRole) Ownership(ctx context.Context, tx *sql.Tx, player uint64) (
 
 // 合同在操作人看过之后又变了、卖家的角色已删:不登记,也不留凭证。
 func TestRealDBSellerViolationRefusals(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	e.Credits = &SellerCreditService{Store: &SQLSellerCreditStore{Engine: e}}
 	ctx := context.Background()
 	r := consignment(t, e, 183, "seller-violation-02")
@@ -813,7 +812,7 @@ func officialIntent(player uint64, orderID string) mallIntent {
 // 商城拿到的结论变成 MANUAL、退款卡住,现主人的角色也被这张合同挡住(数据覆写审计 r2 第 5 轮)。之后一版改成状态 8 的
 // 「停靠」,引擎每小时复查一次、永不结束,复查写放大随这类合同累积(jubaozhai-market.md §15.7.4)。
 func TestRealDBOfficialRefundOfFormerOwnerIsTerminalAtAcceptance(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	clock := newTestClock()
 	e.Now = clock.Now
 	e.Roles = fixtureRoles{Values: map[uint64]*dspb.AccountRoleOwnership{
@@ -837,7 +836,7 @@ func TestRealDBOfficialRefundOfFormerOwnerIsTerminalAtAcceptance(t *testing.T) {
 
 // 发放被拒的官方订单进 official_refund 终局之后,付款修订仍能把它拉回收敛阶段:修订重存这一行、立即到期。
 func TestRealDBPaymentRevisionReopensOfficialRefund(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	clock := newTestClock()
 	e.Now = clock.Now
 	ctx := context.Background()
@@ -877,7 +876,7 @@ func TestRealDBPaymentRevisionReopensOfficialRefund(t *testing.T) {
 // 回原阶段、补发都被拒(官方合同不改绑,引擎的原归属身份核对过不去)。之后引擎不再碰它,
 // 商城把交付待办交还 trade 重新回执(RETRY_DELIVERY)时拿到 REFUND_PENDING,这时才建退款待办。
 func TestRealDBOfficialManualRefundForChangedBuyer(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	roles := fixtureRoles{Values: map[uint64]*dspb.AccountRoleOwnership{}}
 	e.Roles = roles
@@ -955,7 +954,7 @@ func deliveredOfficialOrder(t *testing.T, e *Engine, player uint64, orderID stri
 // 结成核销终局 —— 不再发腿、退出人工队列与到期扫描、对商城只回 MANUAL、名下的指令行标成业务已消费。
 // 核销只是这个修订号下的结论:渠道之后撤回了撤销,合同照常回到收敛阶段,发放在、付款有效,自己收敛成已交付。
 func TestRealDBOfficialCloseAsIsWritesOffAReversalThatCannotBeTakenBack(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	id := deliveredOfficialOrder(t, e, 144, "00112233-4455-6677-8899-aabbccdd0144")
 
@@ -1016,7 +1015,7 @@ func TestRealDBOfficialCloseAsIsWritesOffAReversalThatCannotBeTakenBack(t *testi
 // 回原阶段、补发、退款都走不通,只有 close-as-is 能收口,结成核销终局。之后渠道撤回撤销,合同被重新打开、再次按换主转人工,
 // 这一次发放在、付款有效,close-as-is 把它结成已交付,商城在扣回人工单上做 RETRY_REVERSAL 时拿到 DELIVERED。
 func TestRealDBOfficialCloseAsIsAfterBuyerChangedOwner(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	roles := fixtureRoles{Values: map[uint64]*dspb.AccountRoleOwnership{}}
 	e.Roles = roles

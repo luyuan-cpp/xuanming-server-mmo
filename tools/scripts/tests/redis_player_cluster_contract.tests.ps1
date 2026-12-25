@@ -876,6 +876,11 @@ Test-Case 'scene-manager-alerts.yaml 的成员对账规则:指标名与 outcome 
     foreach ($metric in $used) {
         Assert-True -Condition ($registered -ccontains $metric) -Because "$metric 必须由代码注册(改名后告警静默失效)"
     }
+    # 每个 zone 各选各的领导者(2026-11-05 起):停摆类规则全局求和时,只要还有一个区在跑,别的区停了就看不出来。
+    foreach ($metric in @('scene_manager_load_refresh_total', 'scene_manager_scene_member_reconcile_passes_total')) {
+        Assert-Match -Text $text -Pattern ('sum by \(namespace\) \(increase\(' + $metric + '\[\w+\]\)\) == 0') -Because "$metric 的停摆规则要按 namespace 判"
+        Assert-NotMatch -Text $text -Pattern ('sum\(increase\(' + $metric + '\[') -Because "$metric 不能全局求和"
+    }
     $outcomes = @([regex]::Matches($source, '(?m)^\s*SceneMemberReconcile[A-Za-z]+\s*=\s*"(?<v>[a-z]+)"') | ForEach-Object { $_.Groups['v'].Value })
     foreach ($selector in [regex]::Matches($text, 'scene_member_reconcile_members_total\{outcome="(?<v>[a-z]+)"\}')) {
         Assert-True -Condition ($outcomes -ccontains $selector.Groups['v'].Value) -Because "outcome=$($selector.Groups['v'].Value) 必须是 SceneMemberReconcile* 常量之一(写错取值的规则不报错,只会永远不响)"

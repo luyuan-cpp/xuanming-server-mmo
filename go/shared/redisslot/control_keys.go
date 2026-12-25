@@ -16,7 +16,7 @@ import (
 // 玩家 id、纯小写字母的 slot-tag,或登录连接身份 "<gate 实例号>:<序号>"。前两种不含冒号;gate 实例号是进程启动时生成的
 // 唯一串,不会恰好等于某个族前缀。
 
-// ControlFamily 是控制集群的一个族。底层类型按族的个数选(现 12 个)。
+// ControlFamily 是控制集群的一个族。底层类型按族的个数选(现 13 个)。
 type ControlFamily uint8
 
 const (
@@ -44,6 +44,9 @@ const (
 	ControlFamilyFriendDirectory
 	// ControlFamilyGuildApply:帮会申请配额,身份是 player_id。
 	ControlFamilyGuildApply
+	// ControlFamilyRealmBoard:五行幻境周榜的 ZSET 与条目 HASH,身份是周次;本人与公平两张榜同槽。
+	// C++ scene 写和读,data_service 在删角收尾里摘掉已删角色的条目。
+	ControlFamilyRealmBoard
 
 	controlFamilyCount
 )
@@ -62,6 +65,7 @@ var controlFamilyPrefixes = [controlFamilyCount]string{
 	"rq",
 	"directory",
 	"apply",
+	"wr",
 }
 
 // ControlPlayerLocatorIdentity 是 player_locator 那一族的固定身份:它的 7 把控制键共用一个 tag,访问是 10 秒级的低频。

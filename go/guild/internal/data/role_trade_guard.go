@@ -58,6 +58,17 @@ func (r *GuildRepo) lockRolePrefix(ctx context.Context, tx *sql.Tx) error {
 	return err
 }
 
+// sameAccountAsActor 报告 target 是不是与发起这次调用的角色同一个账号。target 要先经 withRoleTargets 交给 inTx,
+// 这里读的就是事务开头锁住的那一行。没有护栏(独立仓储测试)、或不是玩家会话发起的,回 false。
+func (r *GuildRepo) sameAccountAsActor(ctx context.Context, tx *sql.Tx, target uint64) (bool, error) {
+	original, ok := roleidentity.Original(ctx)
+	if r.fence == nil || !ok {
+		return false, nil
+	}
+	fence, err := rolefence.Lock(ctx, tx, target)
+	return err == nil && fence.Account == original.Account, err
+}
+
 // CheckOriginalRole 是客户端入口的归属预检(docs/design/gate-online-identity.md §9.3),读接口靠它核归属:不加锁读本库副本,
 // 只判角色此刻是否仍归原会话身份,冻结不拦(rolefence.Guard.VerifyOwner,与 match、trade 同一个判据)。
 // 所有写仍在 runTxBody 持副本行锁按 rolefence.Check 复核同一份原会话:冻结的角色读得到自己的帮会数据,写不进去。

@@ -6,6 +6,7 @@ import (
 	assetpb "proto/common/asset"
 	componentpb "proto/common/component"
 	tradepb "proto/trade"
+	"shared/accountdirectory"
 	"shared/generated/pb/table"
 	"shared/rolefence"
 	"shared/roleidentity"
@@ -29,8 +30,9 @@ func commerceCode(err error) uint32 {
 	}
 	// 自愈读不到目录、目录里没有这名角色:事务都已回滚,没有结局未知。回故障 tip 的话 RootAdmission 会把排空证明打成 Hold(规格 §3.6)。
 	// 读不到和角色冲突回同一个 tip,客户端刷新之后再来。
+	// accountdirectory.ErrMissing 是直接查归属(看卖家信誉、指定买家)时没有这名角色,同样是客户端给错了号,不是故障。
 	switch {
-	case errors.Is(err, rolefence.ErrRoleNotFound):
+	case errors.Is(err, rolefence.ErrRoleNotFound), errors.Is(err, accountdirectory.ErrMissing):
 		return uint32(table.TradeError_kTradeCounterpartyUnknown)
 	case errors.Is(err, rolefence.ErrUnavailable):
 		return uint32(commerce.ErrConflict)

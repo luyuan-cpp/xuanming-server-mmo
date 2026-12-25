@@ -20,6 +20,7 @@ import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayOutputStream;
@@ -314,6 +315,16 @@ public class LoginRpcClient {
                 log.info("login.rpc dynamic channel retired: {}", entry.getKey());
             }
         }
+    }
+
+    /**
+     * 断线的通道每轮(缺省 5 秒)都马上重连一次。grpc-java 的重连间隔会一路翻到 2 分钟,login 已经起来了,
+     * 玩家登录还要再失败一两分钟。连着的通道不受影响(docs/design/infra-reconnect-overview.md §4.2 R21)。
+     */
+    @Scheduled(fixedDelayString = "${login.grpc.discovery-interval-ms:5000}")
+    void reconnectBrokenChannels() {
+        channels.forEach(ManagedChannel::resetConnectBackoff);
+        dynamicChannels.values().forEach(ManagedChannel::resetConnectBackoff);
     }
 
     /** 当前动态路由表快照(仅测试/观测用)。 */

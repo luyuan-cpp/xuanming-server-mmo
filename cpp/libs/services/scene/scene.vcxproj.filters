@@ -64,6 +64,7 @@
     <ClInclude Include="player\system\player_team_follow_scope.h" />
     <ClInclude Include="player\system\team_roster_for_request.h" />
     <ClInclude Include="player\system\proxy_stall_for_request.h" />
+    <ClInclude Include="player\system\merged_zones.h" />
     <ClInclude Include="player\comp\team_follow_comp.h" />
     <ClInclude Include="player\system\team_follow_formation.h" />
     <ClInclude Include="player\system\team_follow_system.h" />

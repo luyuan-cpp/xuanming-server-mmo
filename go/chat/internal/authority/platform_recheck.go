@@ -10,6 +10,8 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 	"google.golang.org/protobuf/proto"
+
+	"shared/gaugefresh"
 )
 
 // 世界频道的平台补审待办(docs/design/rename-and-content-safety.md §7.3)。
@@ -57,6 +59,10 @@ var platformRecheckLagSeconds = prometheus.NewGauge(prometheus.GaugeOpts{
 	Name:      "world_platform_recheck_lag_seconds",
 	Help:      "Age in seconds of the oldest world chat message still waiting for its platform recheck outcome; 0 when none is waiting.",
 })
+
+// PlatformRecheckLagReading 是上面这个读数的新鲜度:认领一直失败时它停在旧值上,ChatPlatformRecheckLagging 不会响,由 GaugeReadingStale 报
+// (docs/design/alert-reading-freshness.md)。起补审循环时登记(svc/platform_recheck.go),认领一轮成功后记时刻。
+const PlatformRecheckLagReading gaugefresh.Reading = "chat.platform_recheck_lag"
 
 // PlatformRecheckTask 是认领到的一条待补审。
 type PlatformRecheckTask struct {
@@ -140,6 +146,7 @@ func (s *Store) ClaimPlatformRechecks(ctx context.Context, limit int) ([]Platfor
 	}
 	s.recheckScanFromMs.Store(min(scanFromMs, now-min(now, platformRecheckLateCommitMs)))
 	platformRecheckLagSeconds.Set(float64(lagMs) / 1000)
+	PlatformRecheckLagReading.Refreshed()
 	return tasks, nil
 }
 

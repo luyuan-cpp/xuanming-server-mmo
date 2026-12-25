@@ -274,13 +274,9 @@ namespace
 		if (auto* nav = NavQuerySystem::GetNavForPlayer(follower); nav != nullptr && nav->strictMask)
 		{
 			Location accepted;
+			// 侧翼走不通时往路上退由队形层决定(WalkMember),它要记住人实际站在哪;这里只做写位置前的最后一验。
 			if (!NavQuerySystem::ValidateMove(*nav, ToLocation(ToFollowPoint(transform->location())),
-				ToLocation(target), accepted))
-			{
-				// 阵型侧翼点在窄道转角偶发被严格掩码拦截时,退回队长轨迹安全中心点再验一次,不中断跟随。
-				if (!NavQuerySystem::ValidateMove(*nav, ToLocation(ToFollowPoint(transform->location())),
-					ToLocation(step.trailPosition), accepted)) return false;
-			}
+				ToLocation(target), accepted)) return false;
 			target = ToFollowPoint(accepted);
 		}
 
@@ -544,10 +540,7 @@ namespace
 		else
 		{
 			// 3. 看不见队长、离得太远或中间隔着墙:直接放进经导航校验后的阵型槽位。
-			member.cursorOdo = formation.SlotOdo(rank);
-			double appliedLateral = 0.0;
-			teleportTarget = formation.SlotPosition(rank, MakeWalkableCheck(leader), &appliedLateral);
-			member.lateralOffset = appliedLateral;
+			teleportTarget = formation.PlaceInSlot(member, rank, MakeWalkableCheck(leader));
 			placement = AttachPlacement::kTeleport;
 		}
 		formation.Add(member);

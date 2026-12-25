@@ -40,7 +40,7 @@ var shopCategories = []uint32{1, 2, 3}
 // "判据改了、文案还说旧范围"(与 guild_manage_logic.go 的区间常量同一口径)。
 const (
 	// asset_op_deadline_seconds:捐献指令多久没结算就改发中止。太短会把战斗中的正常捐献中止掉,
-	// 太长则离线玩家的捐献会挂很久(占着今日次数)。
+	// 太长则离线玩家的捐献会挂很久(占着本周次数)。
 	minAssetOpDeadlineSeconds uint32 = 60
 	maxAssetOpDeadlineSeconds uint32 = 86400
 	// asset_op_retry_base_ms:重投循环的退避基数(assetop.LoopConfig.BaseBackoff)。
@@ -166,8 +166,8 @@ func validateDonateRows(rows []*tablepb.GuildDonateTable, maxLevel uint32) error
 		if row.GetContributionGain() == 0 && row.GetFundsGain() == 0 {
 			return fmt.Errorf("GuildDonate[%d] contribution_gain and funds_gain must not both be 0", id)
 		}
-		if row.GetDailyLimit() < 1 {
-			return fmt.Errorf("GuildDonate[%d].daily_limit=0: the daily count must be at least 1", id)
+		if row.GetWeeklyLimit() < 1 {
+			return fmt.Errorf("GuildDonate[%d].weekly_limit=0: the weekly count must be at least 1", id)
 		}
 		if v := row.GetMinGuildLevel(); v < 1 || v > maxLevel {
 			return fmt.Errorf("GuildDonate[%d].min_guild_level=%d is out of range, must be in [1,%d] (the top GuildLevel)", id, v, maxLevel)

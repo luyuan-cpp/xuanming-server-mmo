@@ -54,7 +54,7 @@ namespace
 
 	// 职业与等级是技能判定的两项持久输入,都由加载挂上(PlayerDatabaseMessageFieldsUnmarshal;组件访问规则)。
 	// 缺任一项是加载不变量被破坏:记 ERROR 并返回 false,调用方按 fail-closed 处理 —— 没有技能、没有被动、
-	// 不补发初始技能。不按 0 号职业 / 1 级补默认值继续算:0 号职业会让旧通用技能生效,1 级会让 1 级解锁的职业技能生效。
+	// 不补发初始技能。不按 0 号职业 / 1 级补默认值继续算:那样故障会变成「技能少了、等级低了」,看不出是加载出了错。
 	bool HasClassAndLevel(entt::entity player, const char *where)
 	{
 		const auto &registry = tlsEcs.actorRegistry;
@@ -101,37 +101,18 @@ namespace
 			   PlayerSkillSystem::IsFreeSkillFor(row, 1);
 	}
 
-	// 这个职业有没有职业技能。有的职业(1..4)不再使用旧通用占位技能。
-	bool ClassHasClassSkills(uint32_t classId)
-	{
-		if (classId == 0)
-		{
-			return false;
-		}
-		for (const auto &row : SkillTableManager::Instance().FindAll().data())
-		{
-			if (row.class_id() == classId)
-			{
-				return true;
-			}
-		}
-		return false;
-	}
-
 	// 条目对当前职业是否生效(class-skills.md §3.2)。不生效的条目留在存档里、但所有读路径都当它不存在:
 	// 别的职业的职业技能(转职后)与职业技能上线前发下的旧占位技能都属于这一类 —— 不删,是为了不静默丢掉
 	// 玩家已经花过钱的等级,以后做转职 / 返还时还查得到。
-	bool IsActiveFor(const SkillTable &row, uint32_t classId, bool classHasClassSkills)
+	// 旧占位技能(class_id = 0、battle_model = 0)是调试数值(固定伤害 100 × 等级),对任何职业都不生效,
+	// 包括表里没有的职业与 0 号职业:class_id 要非零才比对。
+	bool IsActiveFor(const SkillTable &row, uint32_t classId)
 	{
 		if (row.battle_model() != 0)
 		{
 			return PlayerSkillSystem::IsFreeSkillFor(row, 1);
 		}
-		if (PlayerSkillSystem::IsClassSkill(row))
-		{
-			return row.class_id() == classId;
-		}
-		return !classHasClassSkills;
+		return row.class_id() != 0 && row.class_id() == classId;
 	}
 
 	PlayerSkillComp *FindEntry(PlayerSkillListComp &list, uint32_t skillTableId)
@@ -171,15 +152,10 @@ namespace
 		return classskill::EffectiveRank(storedRank, playerLevel, row.unlock_level(), row.max_rank());
 	}
 
-	// 一条已拥有的条目现在能不能用:生效 + (旧通用技能,或职业技能生效等级 > 0)
-	bool IsUsable(const SkillTable &row, const PlayerSkillComp &entry, uint32_t classId,
-				  bool classHasClassSkills, uint32_t playerLevel)
+	// 一条已拥有的条目现在能不能用:对当前职业生效,且生效等级 > 0
+	bool IsUsable(const SkillTable &row, const PlayerSkillComp &entry, uint32_t classId, uint32_t playerLevel)
 	{
-		if (!IsActiveFor(row, classId, classHasClassSkills))
-		{
-			return false;
-		}
-		return !PlayerSkillSystem::IsClassSkill(row) || EffectiveRankOf(row, entry.rank(), playerLevel) > 0;
+		return IsActiveFor(row, classId) && EffectiveRankOf(row, entry.rank(), playerLevel) > 0;
 	}
 
 	// 战斗 / 结算在途、跨 zone 冻结、交接已发起、退出在途或无归属围栏:技能等级是持久化数据,这些窗口里不写。
@@ -268,7 +244,7 @@ namespace
 	//   - active_loadout_scheme_id == 0（未自定义前）：全量已学且无互斥冲突（同 exclusive_group 按 ID 升序取首条）；
 	//   - active_loadout_scheme_id in 1..3：严格按当前方案已装配且仍合法的战法生效。
 	std::unordered_set<uint32_t> CollectEquippedNonActiveSkills(const PlayerSkillListComp &list, uint32_t classId,
-																bool classHasClassSkills, uint32_t level)
+																uint32_t level)
 	{
 		std::unordered_set<uint32_t> equipped;
 		std::unordered_set<uint32_t> occupiedGroups;
@@ -280,7 +256,7 @@ namespace
 				return nullptr;
 			}
 			const auto *entry = FindEntry(list, skillId);
-			if (entry == nullptr || !IsUsable(*row, *entry, classId, classHasClassSkills, level))
+			if (entry == nullptr || !IsUsable(*row, *entry, classId, level))
 			{
 				return nullptr;
 			}
@@ -383,8 +359,7 @@ namespace
 	}
 
 	void FillLoadoutSnapshot(entt::entity player, const PlayerSkillListComp &list, uint32_t classId,
-							 bool classHasClassSkills, uint32_t level, uint64_t nowUnixSec,
-							 SkillLoadoutSnapshot &out)
+							 uint32_t level, uint64_t nowUnixSec, SkillLoadoutSnapshot &out)
 	{
 		out.Clear();
 		const uint32_t freeSchemes = skillloadout::FreeSchemesForLevel(level);
@@ -452,7 +427,7 @@ namespace
 				{
 					const auto *row = FindSkillRow(entry.skill_table_id());
 					if (row != nullptr && row->battle_model() == 1 && row->season_id() == 0 &&
-						row->ability_kind() > 1 && IsUsable(*row, entry, classId, classHasClassSkills, level))
+						row->ability_kind() > 1 && IsUsable(*row, entry, classId, level))
 					{
 						learnedIds.push_back(entry.skill_table_id());
 					}
@@ -553,9 +528,9 @@ namespace
 		return 0;
 	}
 
-	// 按 Class.skill 补初始技能,返回补了几条。职业技能补 1 重(仍须到解锁等级),旧通用技能不分等级。
-	// rank 0 的职业技能条目与未学同义:种子已有这样一条时原地补到 1 重(复用条目,条目上的未知字段与位置不动),
-	// 不另加一条。已学(rank >= 1)的职业技能与已在列表里的旧通用技能都不碰。幂等。
+	// 按 Class.skill 补初始技能(1 重,仍须到解锁等级),返回补了几条。种子只能是本职业用得上的技能,配错的不发。
+	// rank 0 的条目与未学同义:种子已有这样一条时原地补到 1 重(复用条目,条目上的未知字段与位置不动),
+	// 不另加一条。已学(rank >= 1)的不碰。幂等。
 	uint32_t GrantInitialSkills(entt::entity player, PlayerSkillListComp &list)
 	{
 		if (!HasClassAndLevel(player, "Initial skill grant"))
@@ -583,15 +558,14 @@ namespace
 				}
 				continue;
 			}
-			const bool classSkill = PlayerSkillSystem::IsClassSkill(*row);
 			auto *existing = FindEntry(list, skillTableId);
-			if (existing != nullptr && (!classSkill || existing->rank() > 0))
+			if (existing != nullptr && existing->rank() > 0)
 			{
 				continue;
 			}
-			if (classSkill && (!IsActiveFor(*row, classId, false) || EffectiveRankOf(*row, 1, level) == 0))
+			if (!IsActiveFor(*row, classId) || EffectiveRankOf(*row, 1, level) == 0)
 			{
-				// 种子配成别的职业的技能 / 初始技能解锁等级配高了:是表错,不发(已有的 rank 0 条目也原样不动)
+				// 种子配成别的职业的技能或旧占位技能 / 初始技能解锁等级配高了:是表错,不发(已有的 rank 0 条目也原样不动)
 				LOG_WARN << "[PlayerSkill] Class seed skill cannot be learned: class_id=" << classId
 						 << " skill_table_id=" << skillTableId << " skill_class=" << row->class_id()
 						 << " unlock_level=" << row->unlock_level() << " level=" << level;
@@ -603,10 +577,7 @@ namespace
 				entry = list.add_skill_list();
 				entry->set_skill_table_id(skillTableId);
 			}
-			if (classSkill)
-			{
-				entry->set_rank(1);
-			}
+			entry->set_rank(1);
 			++granted;
 			LOG_INFO << "[PlayerSkill] Initial skill granted: player_id=" << GuidForLog(player)
 					 << " class_id=" << classId << " skill_table_id=" << skillTableId << " rank=" << entry->rank()
@@ -730,12 +701,16 @@ uint32_t PlayerSkillSystem::CheckSkillUsable(entt::entity player, const uint32_t
 		return kSuccess;
 	}
 	const auto *entry = FindEntry(*list, skillTableId);
-	const auto classId = PlayerClassId(player);
-	if (entry == nullptr || !IsUsable(*row, *entry, classId, ClassHasClassSkills(classId), PlayerLevel(player)))
+	if (entry == nullptr || !IsUsable(*row, *entry, PlayerClassId(player), PlayerLevel(player)))
 	{
 		return kInvalidTableId;
 	}
 	return kSuccess;
+}
+
+bool PlayerSkillSystem::IsSceneCastTargetAllowed(const entt::entity player, const entt::entity target)
+{
+	return target == player || !tlsEcs.actorRegistry.valid(target) || !tlsEcs.actorRegistry.any_of<Player>(target);
 }
 
 uint32_t PlayerSkillSystem::EffectiveRank(entt::entity player, const uint32_t skillTableId)
@@ -747,7 +722,7 @@ uint32_t PlayerSkillSystem::EffectiveRank(entt::entity player, const uint32_t sk
 	const auto *list = tlsEcs.actorRegistry.try_get<PlayerSkillListComp>(player);
 	const auto *row = FindSkillRow(skillTableId);
 	if (list == nullptr || row == nullptr || !IsClassSkill(*row) || !HasClassAndLevel(player, "EffectiveRank") ||
-		!IsActiveFor(*row, PlayerClassId(player), false))
+		!IsActiveFor(*row, PlayerClassId(player)))
 	{
 		return 0;
 	}
@@ -774,7 +749,7 @@ void PlayerSkillSystem::SanitizeSkillList(entt::entity player)
 	// 玩家修过的重数就再也回不来。现在这些值只在运行期按本版本的表解释:
 	//   * 生效等级 = min(存储重数, RankLimit),上限之上的部分不生效(EffectiveRankOf);
 	//   * rank 0 的职业技能与未学同义(修习复用这一条,初始种子原地补 1 重,见 GrantInitialSkills);
-	//   * 旧通用技能读写都忽略 rank。
+	//   * 旧占位技能一律不生效,写着的 rank 原样携带。
 	PlayerSkillListComp sanitizedSkillList;
 	std::unordered_set<uint32_t> seenSkillIds;
 	bool changed = false;
@@ -869,28 +844,24 @@ uint32_t PlayerSkillSystem::BuildSkillBookAt(entt::entity player, uint64_t nowUn
 	const auto &list = tlsEcs.actorRegistry.get<PlayerSkillListComp>(player);
 	const auto classId = PlayerClassId(player);
 	const auto level = PlayerLevel(player);
-	const bool classHasClassSkills = ClassHasClassSkills(classId);
 	const uint64_t balance = CurrencySystem::GetSpendableGoldWithBind(player);
 
 	// skill_list 只放现在能用的条目:robot / 旧客户端拿它当"可施放技能",不生效的条目放进去会被拿去施放然后被拒。
 	// 字段本身必须在场(哪怕是空表):robot 把缺字段读成"技能被清空"。
-	// 显式投影、不 CopyFrom 存档条目:只带 skill_table_id,职业技能再带存储重数(与 catalog.rank 同口径)。
-	// 存档条目的内部 id 与本版本解释不了的未知字段(新版本加的)不下发;旧通用技能的 rank 读写都忽略,回包里恒为 0。
+	// 显式投影、不 CopyFrom 存档条目:只带 skill_table_id 与存储重数(与 catalog.rank 同口径)。
+	// 存档条目的内部 id 与本版本解释不了的未知字段(新版本加的)不下发。
 	const uint32_t activeSeasonId = ActiveSeasonIdNow();
 	auto *owned = response.mutable_skill_list();
 	for (const auto &entry : list.skill_list())
 	{
 		const auto *row = FindSkillRow(entry.skill_table_id());
-		if (row == nullptr || row->season_id() != 0 || !IsUsable(*row, entry, classId, classHasClassSkills, level))
+		if (row == nullptr || row->season_id() != 0 || !IsUsable(*row, entry, classId, level))
 		{
 			continue;
 		}
 		auto *ownedEntry = owned->add_skill_list();
 		ownedEntry->set_skill_table_id(entry.skill_table_id());
-		if (IsClassSkill(*row))
-		{
-			ownedEntry->set_rank(entry.rank());
-		}
+		ownedEntry->set_rank(entry.rank());
 	}
 	response.set_class_id(classId);
 	response.set_player_level(level);
@@ -938,8 +909,8 @@ uint32_t PlayerSkillSystem::BuildSkillBookAt(entt::entity player, uint64_t nowUn
 	SupportEffectSummary support;
 	PlayerSupportEffectSystem::Build(player, support);
 	const bool craftGateEnabled = PlayerCraftSystem::IsCraftUnlockGateEnabled();
-	const auto equippedNonActive = CollectEquippedNonActiveSkills(list, classId, classHasClassSkills, level);
-	FillLoadoutSnapshot(player, list, classId, classHasClassSkills, level, nowUnixSec, *response.mutable_loadout());
+	const auto equippedNonActive = CollectEquippedNonActiveSkills(list, classId, level);
+	FillLoadoutSnapshot(player, list, classId, level, nowUnixSec, *response.mutable_loadout());
 	for (const auto *row : rows)
 	{
 		auto* entry = response.add_catalog();
@@ -1046,7 +1017,7 @@ void PlayerSkillSystem::UpgradeSkill(entt::entity player, const UpgradeSkillRequ
 		return;
 	}
 	const auto classId = PlayerClassId(player);
-	if (!IsClassSkill(*row) || !IsActiveFor(*row, classId, false))
+	if (!IsActiveFor(*row, classId))
 	{
 		finish(kSkillNotInClass);
 		return;
@@ -1138,16 +1109,15 @@ void PlayerSkillSystem::FillBattleSnapshot(entt::entity player, BattlePlayerSnap
 	}
 	const auto classId = PlayerClassId(player);
 	const auto level = PlayerLevel(player);
-	const bool classHasClassSkills = ClassHasClassSkills(classId);
 	const uint64_t snapshotNowMs = TimeSystem::NowMillisecondsUTC();
 	const uint32_t activeSeasonId = PlayerSeasonSystem::ActiveSeasonId(snapshotNowMs);
-	const auto equippedNonActive = CollectEquippedNonActiveSkills(*list, classId, classHasClassSkills, level);
+	const auto equippedNonActive = CollectEquippedNonActiveSkills(*list, classId, level);
 	snapshot.set_active_season_id(activeSeasonId);
 	snapshot.set_season_weekly_affix_id(PlayerSeasonSystem::ActiveWeeklyAffixId(snapshotNowMs));
 	for (const auto &skill : list->skill_list())
 	{
 		const auto *row = FindSkillRow(skill.skill_table_id());
-		if (row == nullptr || row->season_id() != 0 || !IsUsable(*row, skill, classId, classHasClassSkills, level))
+		if (row == nullptr || row->season_id() != 0 || !IsUsable(*row, skill, classId, level))
 		{
 			continue;
 		}
@@ -1155,10 +1125,7 @@ void PlayerSkillSystem::FillBattleSnapshot(entt::entity player, BattlePlayerSnap
 		{
 			continue;
 		}
-		if (IsClassSkill(*row))
-		{
-			(*snapshot.mutable_skill_ranks())[row->id()] = EffectiveRankOf(*row, skill.rank(), level);
-		}
+		(*snapshot.mutable_skill_ranks())[row->id()] = EffectiveRankOf(*row, skill.rank(), level);
 		if (IsTurnBattleCastable(*row))
 		{
 			snapshot.add_skill_table_ids(row->id());
@@ -1203,9 +1170,8 @@ PlayerSkillSystem::PassiveBonus PlayerSkillSystem::CollectPassiveBonus(entt::ent
 	}
 	const auto classId = PlayerClassId(player);
 	const auto level = PlayerLevel(player);
-	const bool classHasClassSkills = ClassHasClassSkills(classId);
 	const uint32_t activeSeasonId = ActiveSeasonIdNow();
-	const auto equippedNonActive = CollectEquippedNonActiveSkills(*list, classId, classHasClassSkills, level);
+	const auto equippedNonActive = CollectEquippedNonActiveSkills(*list, classId, level);
 	const auto accumulatePassive = [&](const SkillTable &row, uint32_t rank) {
 		if (rank == 0 || row.passive_stat().empty())
 		{
@@ -1248,8 +1214,7 @@ PlayerSkillSystem::PassiveBonus PlayerSkillSystem::CollectPassiveBonus(entt::ent
 	for (const auto &skill : list->skill_list())
 	{
 		const auto *row = FindSkillRow(skill.skill_table_id());
-		if (row == nullptr || row->season_id() != 0 || !IsClassSkill(*row) || row->passive_stat().empty() ||
-			!IsActiveFor(*row, classId, false))
+		if (row == nullptr || row->season_id() != 0 || row->passive_stat().empty() || !IsActiveFor(*row, classId))
 		{
 			continue;
 		}
@@ -1292,9 +1257,8 @@ bool PlayerSkillSystem::IsSkillEquipped(entt::entity player, uint32_t skillTable
 		return IsActiveSeasonalPlayerSkill(*row, ActiveSeasonIdNow()) &&
 			   seasonrules::EffectiveSeasonalSkillRank(level, row->unlock_level(), row->max_rank()) > 0;
 	}
-	const bool classHasClassSkills = ClassHasClassSkills(classId);
 	const auto *entry = FindEntry(*list, skillTableId);
-	if (entry == nullptr || !IsUsable(*row, *entry, classId, classHasClassSkills, level))
+	if (entry == nullptr || !IsUsable(*row, *entry, classId, level))
 	{
 		return false;
 	}
@@ -1302,7 +1266,7 @@ bool PlayerSkillSystem::IsSkillEquipped(entt::entity player, uint32_t skillTable
 	{
 		return true;
 	}
-	return CollectEquippedNonActiveSkills(*list, classId, classHasClassSkills, level).contains(skillTableId);
+	return CollectEquippedNonActiveSkills(*list, classId, level).contains(skillTableId);
 }
 
 void PlayerSkillSystem::SaveLoadout(entt::entity player, const SaveSkillLoadoutRequest &request,
@@ -1372,7 +1336,6 @@ void PlayerSkillSystem::SaveLoadout(entt::entity player, const SaveSkillLoadoutR
 
 	const auto classId = PlayerClassId(player);
 	const auto level = PlayerLevel(player);
-	const bool classHasClassSkills = ClassHasClassSkills(classId);
 	const uint64_t nowSec = TimeSystem::NowSecondsUTC();
 
 	if (!request.name().empty())
@@ -1408,7 +1371,7 @@ void PlayerSkillSystem::SaveLoadout(entt::entity player, const SaveSkillLoadoutR
 			meta.abilityKind = row->ability_kind();
 			meta.exclusiveGroup = row->exclusive_group();
 			const auto *entry = FindEntry(list, skillId);
-			meta.learned = entry != nullptr && IsUsable(*row, *entry, classId, classHasClassSkills, level);
+			meta.learned = entry != nullptr && IsUsable(*row, *entry, classId, level);
 			return meta;
 		},
 		UnlockedSchemesFor(player, nowSec));

@@ -82,6 +82,11 @@ const (
 	MatchService_GetTacticalPuzzleSolutionReplay_FullMethodName = "/match.MatchService/GetTacticalPuzzleSolutionReplay"
 	MatchService_SendBattleSpectateChat_FullMethodName          = "/match.MatchService/SendBattleSpectateChat"
 	MatchService_PullBattleSpectateChat_FullMethodName          = "/match.MatchService/PullBattleSpectateChat"
+	MatchService_ListTrialUnderdogSolutions_FullMethodName      = "/match.MatchService/ListTrialUnderdogSolutions"
+	MatchService_CreateBattleShareCard_FullMethodName           = "/match.MatchService/CreateBattleShareCard"
+	MatchService_GetBattleShareCard_FullMethodName              = "/match.MatchService/GetBattleShareCard"
+	MatchService_GetSharedBattleReplay_FullMethodName           = "/match.MatchService/GetSharedBattleReplay"
+	MatchService_GetOpenChallengeInvite_FullMethodName          = "/match.MatchService/GetOpenChallengeInvite"
 )
 
 // MatchServiceClient is the client API for MatchService service.
@@ -193,6 +198,12 @@ type MatchServiceClient interface {
 	// 只认会话本人；关闭观战交流不禁止观战，仅禁止观战期间局外人发言；全房唯一公开室 + ContentGuard 审核。
 	SendBattleSpectateChat(ctx context.Context, in *SendBattleSpectateChatRequest, opts ...grpc.CallOption) (*SendBattleSpectateChatResponse, error)
 	PullBattleSpectateChat(ctx context.Context, in *PullBattleSpectateChatRequest, opts ...grpc.CallOption) (*PullBattleSpectateChatResponse, error)
+	// ---- 以弱胜强 V1 & 小游戏分享直达（docs/design/growth-underdog-deeplink-and-coldstart-v1.md）----
+	ListTrialUnderdogSolutions(ctx context.Context, in *ListTrialUnderdogSolutionsRequest, opts ...grpc.CallOption) (*ListTrialUnderdogSolutionsResponse, error)
+	CreateBattleShareCard(ctx context.Context, in *CreateBattleShareCardRequest, opts ...grpc.CallOption) (*CreateBattleShareCardResponse, error)
+	GetBattleShareCard(ctx context.Context, in *GetBattleShareCardRequest, opts ...grpc.CallOption) (*GetBattleShareCardResponse, error)
+	GetSharedBattleReplay(ctx context.Context, in *GetSharedBattleReplayRequest, opts ...grpc.CallOption) (*GetSharedBattleReplayResponse, error)
+	GetOpenChallengeInvite(ctx context.Context, in *GetOpenChallengeInviteRequest, opts ...grpc.CallOption) (*GetOpenChallengeInviteResponse, error)
 }
 
 type matchServiceClient struct {
@@ -813,6 +824,56 @@ func (c *matchServiceClient) PullBattleSpectateChat(ctx context.Context, in *Pul
 	return out, nil
 }
 
+func (c *matchServiceClient) ListTrialUnderdogSolutions(ctx context.Context, in *ListTrialUnderdogSolutionsRequest, opts ...grpc.CallOption) (*ListTrialUnderdogSolutionsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListTrialUnderdogSolutionsResponse)
+	err := c.cc.Invoke(ctx, MatchService_ListTrialUnderdogSolutions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *matchServiceClient) CreateBattleShareCard(ctx context.Context, in *CreateBattleShareCardRequest, opts ...grpc.CallOption) (*CreateBattleShareCardResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateBattleShareCardResponse)
+	err := c.cc.Invoke(ctx, MatchService_CreateBattleShareCard_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *matchServiceClient) GetBattleShareCard(ctx context.Context, in *GetBattleShareCardRequest, opts ...grpc.CallOption) (*GetBattleShareCardResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetBattleShareCardResponse)
+	err := c.cc.Invoke(ctx, MatchService_GetBattleShareCard_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *matchServiceClient) GetSharedBattleReplay(ctx context.Context, in *GetSharedBattleReplayRequest, opts ...grpc.CallOption) (*GetSharedBattleReplayResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetSharedBattleReplayResponse)
+	err := c.cc.Invoke(ctx, MatchService_GetSharedBattleReplay_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *matchServiceClient) GetOpenChallengeInvite(ctx context.Context, in *GetOpenChallengeInviteRequest, opts ...grpc.CallOption) (*GetOpenChallengeInviteResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetOpenChallengeInviteResponse)
+	err := c.cc.Invoke(ctx, MatchService_GetOpenChallengeInvite_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MatchServiceServer is the server API for MatchService service.
 // All implementations must embed UnimplementedMatchServiceServer
 // for forward compatibility.
@@ -922,6 +983,12 @@ type MatchServiceServer interface {
 	// 只认会话本人；关闭观战交流不禁止观战，仅禁止观战期间局外人发言；全房唯一公开室 + ContentGuard 审核。
 	SendBattleSpectateChat(context.Context, *SendBattleSpectateChatRequest) (*SendBattleSpectateChatResponse, error)
 	PullBattleSpectateChat(context.Context, *PullBattleSpectateChatRequest) (*PullBattleSpectateChatResponse, error)
+	// ---- 以弱胜强 V1 & 小游戏分享直达（docs/design/growth-underdog-deeplink-and-coldstart-v1.md）----
+	ListTrialUnderdogSolutions(context.Context, *ListTrialUnderdogSolutionsRequest) (*ListTrialUnderdogSolutionsResponse, error)
+	CreateBattleShareCard(context.Context, *CreateBattleShareCardRequest) (*CreateBattleShareCardResponse, error)
+	GetBattleShareCard(context.Context, *GetBattleShareCardRequest) (*GetBattleShareCardResponse, error)
+	GetSharedBattleReplay(context.Context, *GetSharedBattleReplayRequest) (*GetSharedBattleReplayResponse, error)
+	GetOpenChallengeInvite(context.Context, *GetOpenChallengeInviteRequest) (*GetOpenChallengeInviteResponse, error)
 	mustEmbedUnimplementedMatchServiceServer()
 }
 
@@ -1114,6 +1181,21 @@ func (UnimplementedMatchServiceServer) SendBattleSpectateChat(context.Context, *
 }
 func (UnimplementedMatchServiceServer) PullBattleSpectateChat(context.Context, *PullBattleSpectateChatRequest) (*PullBattleSpectateChatResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method PullBattleSpectateChat not implemented")
+}
+func (UnimplementedMatchServiceServer) ListTrialUnderdogSolutions(context.Context, *ListTrialUnderdogSolutionsRequest) (*ListTrialUnderdogSolutionsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListTrialUnderdogSolutions not implemented")
+}
+func (UnimplementedMatchServiceServer) CreateBattleShareCard(context.Context, *CreateBattleShareCardRequest) (*CreateBattleShareCardResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateBattleShareCard not implemented")
+}
+func (UnimplementedMatchServiceServer) GetBattleShareCard(context.Context, *GetBattleShareCardRequest) (*GetBattleShareCardResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetBattleShareCard not implemented")
+}
+func (UnimplementedMatchServiceServer) GetSharedBattleReplay(context.Context, *GetSharedBattleReplayRequest) (*GetSharedBattleReplayResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSharedBattleReplay not implemented")
+}
+func (UnimplementedMatchServiceServer) GetOpenChallengeInvite(context.Context, *GetOpenChallengeInviteRequest) (*GetOpenChallengeInviteResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetOpenChallengeInvite not implemented")
 }
 func (UnimplementedMatchServiceServer) mustEmbedUnimplementedMatchServiceServer() {}
 func (UnimplementedMatchServiceServer) testEmbeddedByValue()                      {}
@@ -2234,6 +2316,96 @@ func _MatchService_PullBattleSpectateChat_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MatchService_ListTrialUnderdogSolutions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListTrialUnderdogSolutionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchServiceServer).ListTrialUnderdogSolutions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchService_ListTrialUnderdogSolutions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchServiceServer).ListTrialUnderdogSolutions(ctx, req.(*ListTrialUnderdogSolutionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MatchService_CreateBattleShareCard_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateBattleShareCardRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchServiceServer).CreateBattleShareCard(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchService_CreateBattleShareCard_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchServiceServer).CreateBattleShareCard(ctx, req.(*CreateBattleShareCardRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MatchService_GetBattleShareCard_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetBattleShareCardRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchServiceServer).GetBattleShareCard(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchService_GetBattleShareCard_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchServiceServer).GetBattleShareCard(ctx, req.(*GetBattleShareCardRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MatchService_GetSharedBattleReplay_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetSharedBattleReplayRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchServiceServer).GetSharedBattleReplay(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchService_GetSharedBattleReplay_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchServiceServer).GetSharedBattleReplay(ctx, req.(*GetSharedBattleReplayRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MatchService_GetOpenChallengeInvite_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetOpenChallengeInviteRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchServiceServer).GetOpenChallengeInvite(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchService_GetOpenChallengeInvite_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchServiceServer).GetOpenChallengeInvite(ctx, req.(*GetOpenChallengeInviteRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MatchService_ServiceDesc is the grpc.ServiceDesc for MatchService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2484,6 +2656,26 @@ var MatchService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "PullBattleSpectateChat",
 			Handler:    _MatchService_PullBattleSpectateChat_Handler,
+		},
+		{
+			MethodName: "ListTrialUnderdogSolutions",
+			Handler:    _MatchService_ListTrialUnderdogSolutions_Handler,
+		},
+		{
+			MethodName: "CreateBattleShareCard",
+			Handler:    _MatchService_CreateBattleShareCard_Handler,
+		},
+		{
+			MethodName: "GetBattleShareCard",
+			Handler:    _MatchService_GetBattleShareCard_Handler,
+		},
+		{
+			MethodName: "GetSharedBattleReplay",
+			Handler:    _MatchService_GetSharedBattleReplay_Handler,
+		},
+		{
+			MethodName: "GetOpenChallengeInvite",
+			Handler:    _MatchService_GetOpenChallengeInvite_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

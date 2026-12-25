@@ -26,6 +26,7 @@ import (
 	"time"
 
 	"github.com/redis/go-redis/v9"
+	"google.golang.org/grpc"
 
 	"github.com/zeromicro/go-zero/core/logx"
 )
@@ -746,8 +747,10 @@ func (l *EnterGameLogic) commitEnterGameSession(ctx context.Context, state enter
 	attempt, cleanupWaits := 1, 0
 	for {
 		// Stage observation: GetSession round-trip to player_locator.
+		// WaitForReady:player_locator 正在重启、一条能用的连接都没有时,等它回来再发(至多 PlayerLocatorRpc.Timeout),
+		// 不当场失败把玩家打回选角。只在请求还没发出去时等,不会重复执行。
 		getSessionTimer := observeStage(applyGetSessionSeconds)
-		existing, err := sessionmanager.GetSession(ctx, l.svcCtx.PlayerLocatorClient, state.playerID)
+		existing, err := sessionmanager.GetSession(ctx, l.svcCtx.PlayerLocatorClient, state.playerID, grpc.WaitForReady(true))
 		getSessionTimer()
 		if err != nil {
 			return committed, err

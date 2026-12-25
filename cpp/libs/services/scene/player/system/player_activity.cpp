@@ -372,7 +372,7 @@ uint32_t PlayerActivitySystem::Claim(entt::entity player, uint64_t nowMs,
     ItemCountMap items;
     if (const auto error = RewardItems(threshold->reward_id(), items); error != kSuccess) return error;
     // BagService 先预检整批容量/禁获/号段；失败不改背包或消耗领取权。此后无异步间隙。
-    if (const auto error = BagService::AddItems(player, bags->bags[kInventory], items, TX_QUEST_REWARD); error != kSuccess) return error;
+    if (const auto error = BagService::AddItems(player, bags->bags[kInventory], BagService::BoundItems(items), TX_QUEST_REWARD); error != kSuccess) return error;
     auto* claim = MutableLedger(player)->add_claims();
     claim->set_rule_id(rule.id());
     claim->set_configuration_revision(rule.configuration_revision());

@@ -59,8 +59,8 @@ func TestEtcYamlContractValues(t *testing.T) {
 	if !c.IdSegment.Enabled {
 		t.Errorf("IdSegment = %+v, want Enabled=true", c.IdSegment)
 	}
-	if c.Market.Scope != ScopeZone {
-		t.Errorf("Market.Scope = %q, want zone", c.Market.Scope)
+	if c.Market.Scope != ScopeGlobal {
+		t.Errorf("Market.Scope = %q, want global: opening the asset channel refuses a per-zone market", c.Market.Scope)
 	}
 	if c.Market.MaxPageSize != 20 || c.Market.DefaultPageSize != 20 || c.Market.MaxPage != 100 ||
 		c.Market.MaxFavoritesPerPlayer != 100 {
@@ -474,8 +474,8 @@ func TestPlayerTradeGuardConfigValidation(t *testing.T) {
 	c = base()
 	c.Commerce.PlayerTrade.Mode = "acquaintance_locked"
 	c.Commerce.PlayerTrade.MaxReferenceDeviationPct = 50
-	if err := c.Validate(); err != nil {
-		t.Fatalf("acquaintance_locked with 50%% should be valid: %v", err)
+	if err := c.Validate(); err == nil {
+		t.Error("acquaintance_locked must be refused until the friend lookup and the item lock exist")
 	}
 
 	c = base()
@@ -485,7 +485,7 @@ func TestPlayerTradeGuardConfigValidation(t *testing.T) {
 	}
 
 	c = base()
-	c.Commerce.PlayerTrade.Mode = "acquaintance_locked"
+	c.Commerce.PlayerTrade.Mode = "strict_consumables"
 	c.Commerce.PlayerTrade.MaxReferenceDeviationPct = 100
 	if err := c.Validate(); err == nil {
 		t.Error("MaxReferenceDeviationPct >= 100 must fail validation")

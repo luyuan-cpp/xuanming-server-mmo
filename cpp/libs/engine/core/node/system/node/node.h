@@ -134,7 +134,7 @@ public:
     bool AdmitsConnection(const NodeInfo &node) const;
     // 发现层在快照变了之后调用(ServiceDiscoveryManager::AddServiceNode、ExecuteNodeRemoval)。
     void NotifyDiscoveryChanged(uint32_t nodeType);
-    // 拆掉本节点到 nodeUuid 的一条已不被准入的连接:先摘 gRPC 通道(在途调用以 UNAVAILABLE 完成),再发 OnNodeRemoveEvent、
+    // 拆掉本节点到 nodeUuid 的一条已不被准入的连接:先摘 gRPC 通道(在途调用照常等结果),再发 OnNodeRemoveEvent、
     // 销毁实体,与节点摘除共用一段代码;不动发现快照,之后它又被准入时按普通发现路径重新建连。
     // 排到下一轮执行,执行时再判一次准入:那时又被准入就保留连接。停机开始后不做,连接由停机流程统一关。
     void DropUnadmittedConnection(uint32_t nodeType, const std::string &nodeUuid);

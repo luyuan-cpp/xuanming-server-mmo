@@ -28,6 +28,7 @@ import (
 	"shared/dsclient"
 	"shared/etcdwatch"
 	"shared/generated/table"
+	"shared/grpcclient"
 	"shared/idsegment"
 	"shared/mergedzone"
 	"shared/noderegistry"
@@ -41,7 +42,6 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"github.com/zeromicro/go-zero/core/logx"
-	"github.com/zeromicro/go-zero/zrpc"
 	clientv3 "go.etcd.io/etcd/client/v3"
 )
 
@@ -158,7 +158,7 @@ func NewServiceContextWithAdmission(c config.Config, writer authoritysql.WriterC
 		panic(fmt.Errorf("trade: %w", err))
 	}
 
-	conn := zrpc.MustNewClient(dsclient.Conf(c.DataServiceRpc))
+	conn := grpcclient.MustNewClient(dsclient.Conf(c.DataServiceRpc))
 	dsClient := dspb.NewDataServiceClient(conn.Conn())
 
 	seg, err := NewListingIDSegment(c.IdSegment, dsClient, relay)

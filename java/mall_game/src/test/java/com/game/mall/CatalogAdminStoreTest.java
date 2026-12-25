@@ -22,7 +22,7 @@ import java.util.function.IntFunction;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
-/** 每例使用CommerceFixture随机独立库；显式commerce.it.tidb时沿用相同接口和断言。 */
+/** 每例使用CommerceFixture随机独立库；平时在H2上跑，由 tools/scripts/java_real_db_tests.py 在真TiDB上再跑一遍。 */
 class CatalogAdminStoreTest {
     private static final String ACTOR = "catalog-admin";
     private static final Clock CLOCK = Clock.fixed(Instant.ofEpochMilli(1_760_000_000_000L), ZoneOffset.UTC);

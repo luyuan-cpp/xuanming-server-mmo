@@ -132,7 +132,7 @@ class OfficialOrderOwnershipTest {
             assertEquals(503, assertThrows(CommerceException.class, () -> new DeliveryStore(f.jdbc, f.manager, f.props).poll(20)).status());
         }
         try (var f = new CommerceFixture()) {
-            f.jdbc.execute("DROP TABLE commerce_official_owner");
+            f.ddl("DROP TABLE commerce_official_owner");
             assertThrows(Exception.class, () -> SchemaVerifier.verify(f.jdbc, f.source));
         }
     }

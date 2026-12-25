@@ -820,8 +820,11 @@ type BagItemInfo struct {
 	CrafterPlayerId       uint64                     `protobuf:"varint,27,opt,name=crafter_player_id,json=crafterPlayerId,proto3" json:"crafter_player_id,omitempty"`    // 宗师玩家 ID；非 0 = 有署名
 	SealedSkillBook       *SealedSkillBookInfo       `protobuf:"bytes,28,opt,name=sealed_skill_book,json=sealedSkillBook,proto3" json:"sealed_skill_book,omitempty"`     // 3414 封卷道籍：封存的技能书展示数据（非封卷为空）
 	CrafterTitleId        uint32                     `protobuf:"varint,29,opt,name=crafter_title_id,json=crafterTitleId,proto3" json:"crafter_title_id,omitempty"`       // 署名时佩戴的名匠雅号 ID（0 = 没戴，1..6）；客户端按它与 crafter_name 拼「雅号·名字」
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// 装备:true = 原本可交易、后来才绑定,能用太虚解封符解封;bound = true 而它是 false 的一出生就绑定,解不开。
+	// 它是 true 时升档手续费只收流通银两(升上去的档位解封后还在,不能用绑定银两付)。
+	BoundFromTradable bool `protobuf:"varint,30,opt,name=bound_from_tradable,json=boundFromTradable,proto3" json:"bound_from_tradable,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *BagItemInfo) Reset() {
@@ -1034,6 +1037,13 @@ func (x *BagItemInfo) GetCrafterTitleId() uint32 {
 		return x.CrafterTitleId
 	}
 	return 0
+}
+
+func (x *BagItemInfo) GetBoundFromTradable() bool {
+	if x != nil {
+		return x.BoundFromTradable
+	}
+	return false
 }
 
 type BagSlotInfo struct {
@@ -5798,7 +5808,7 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"\fcrafter_name\x18\x06 \x01(\tR\vcrafterName\x12*\n" +
 	"\x11crafter_player_id\x18\a \x01(\x04R\x0fcrafterPlayerId\x12(\n" +
 	"\x10crafter_title_id\x18\b \x01(\rR\x0ecrafterTitleIdJ\x04\b\x02\x10\x03J\x04\b\x04\x10\x05R\n" +
-	"skill_nameR\vscroll_name\"\xe6\b\n" +
+	"skill_nameR\vscroll_name\"\x96\t\n" +
 	"\vBagItemInfo\x12\x17\n" +
 	"\aitem_id\x18\x01 \x01(\x04R\x06itemId\x12\x1b\n" +
 	"\tconfig_id\x18\x02 \x01(\rR\bconfigId\x12\x14\n" +
@@ -5831,7 +5841,8 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"\fcrafter_name\x18\x1a \x01(\tR\vcrafterName\x12*\n" +
 	"\x11crafter_player_id\x18\x1b \x01(\x04R\x0fcrafterPlayerId\x12@\n" +
 	"\x11sealed_skill_book\x18\x1c \x01(\v2\x14.SealedSkillBookInfoR\x0fsealedSkillBook\x12(\n" +
-	"\x10crafter_title_id\x18\x1d \x01(\rR\x0ecrafterTitleIdJ\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\v\x10\fR\x04nameR\vdescriptionR\x10equip_class_name\"h\n" +
+	"\x10crafter_title_id\x18\x1d \x01(\rR\x0ecrafterTitleId\x12.\n" +
+	"\x13bound_from_tradable\x18\x1e \x01(\bR\x11boundFromTradableJ\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\v\x10\fR\x04nameR\vdescriptionR\x10equip_class_name\"h\n" +
 	"\vBagSlotInfo\x12\x12\n" +
 	"\x04slot\x18\x01 \x01(\rR\x04slot\x12\x17\n" +
 	"\aitem_id\x18\x02 \x01(\x04R\x06itemId\x12\x14\n" +

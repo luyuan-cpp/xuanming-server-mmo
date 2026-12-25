@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"match/internal/metrics"
 	"match/internal/svc"
 )
 
@@ -30,6 +31,10 @@ func StartMatcherLoop(ctx context.Context, svcCtx *svc.ServiceContext) {
 	svcCtx.StartSourceLoop(ctx, "match.global", 500*time.Millisecond, func(ctx context.Context) { runGlobalRound(ctx, svcCtx) })
 	StartGlobalPoolMatcher(ctx, svcCtx)
 	// 到期成局巡检只报数(2026-10-22 评审补,global_expired_audit.go),与上面的恢复循环分开:不占它的 500ms 节拍。
+	// 三组读数连着十拍一次都没读成就算读不到(metrics/outcome.go)。
+	metrics.StrandedFormationsReading.Expect(10 * globalExpiredAuditInterval)
+	metrics.DeadlineAbortOverdueReading.Expect(10 * globalExpiredAuditInterval)
+	metrics.OutcomeOutboxBacklogReading.Expect(10 * globalExpiredAuditInterval)
 	svcCtx.StartRelayLoop(ctx, "match.global.expired.audit", globalExpiredAuditInterval, func(ctx context.Context) { auditStrandedExpiredFormations(ctx, svcCtx) })
 	// 观战索引定期清理与意图保留期清理(global_spectator.go)。
 	startGlobalSpectateMaintenance(ctx, svcCtx, globalSpectateCleanupInterval, globalSpectatorIntentPurgeInterval)

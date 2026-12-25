@@ -10,6 +10,21 @@
 >
 > 其余(U1 与本节无关,货币三项改名照做)不变。
 
+> ## 捐献次数按周计(2026-12-25 更正,效力高于本节正文)
+>
+> 2026-11-26 起捐献只剩一档「随缘银两添香」(10,000 银两 → 20 帮贡、2,000 资金),**每周 3 次**,UTC+8 周一 05:00 切周
+> (`docs/planning/anti-chore-remediation-v1.md`)。计数键是 `gameday.WeekKey`,下次重置时刻是 `gameday.NextWeeklyReset`。
+> 字段原来仍叫「每日」,2026-12-25 改名,字段号不变:
+>
+> | 位置 | 原名 | 现名 |
+> |---|---|---|
+> | `GuildDonate` 表与 `guilddonate_table.proto`(7 号) | `daily_limit` | `weekly_limit` |
+> | `GuildDonateOptionView`(7、8 号) | `daily_limit`、`used_today` | `weekly_limit`、`used_this_week` |
+> | `GetGuildDonateOptionsResponse`(6 号) | `next_daily_reset_ms` | `next_weekly_reset_ms` |
+>
+> 正文里的字段名已同步。其余讲捐献的「今日 / 每日 / 日键 / 05:00 重置」都按「本周 / 每周 / 周键 / 周一 05:00」读;
+> 三档捐献的数值是 2026-11-26 之前的旧值。商店与活动不受影响:`GetGuildShopResponse.next_daily_reset_ms` 和 `GuildActivity.daily_limit` 确实按游戏日计。
+
 > ## B4b 落地后的接口终稿(2026-09-19,效力高于本节 §5.15–§5.19 正文)
 >
 > `go/shared/assetop` 已由聚宝斋会话按 S4 第二轮 + 90 清单 X-03/Y-06 落码并提交(`795ea9f6a`,未编译)。
@@ -179,7 +194,7 @@ message GuildDonationView {
   uint64 created_ms = 9;
 }
 
-// 捐献页的一个选项(配表行 + 本人今日用量)。
+// 捐献页的一个选项(配表行 + 本人本周用量)。
 message GuildDonateOptionView {
   uint32 donate_id = 1;
   string name = 2;
@@ -187,8 +202,8 @@ message GuildDonateOptionView {
   uint64 cost_amount = 4;
   uint64 contribution_gain = 5;
   uint64 funds_gain = 6;
-  uint32 daily_limit = 7;
-  uint32 used_today = 8;              // 含结算中的占用
+  uint32 weekly_limit = 7;
+  uint32 used_this_week = 8;          // 含结算中的占用
   uint32 min_guild_level = 9;
   bool unlocked = 10;                 // 帮会等级 >= min_guild_level
 }
@@ -229,7 +244,7 @@ message GetGuildDonateOptionsResponse {
   repeated GuildDonationView pending_donations = 3;   // 本人本帮 PENDING,按 seq 升序,<=16
   uint64 contribution_total = 4;
   uint64 contribution_balance = 5;
-  uint64 next_daily_reset_ms = 6;
+  uint64 next_weekly_reset_ms = 6;
   repeated GuildDonationView recent_results = 7;      // 本人 10 分钟内进入终态的捐献,<=5,新的在前
 }
 
@@ -310,7 +325,7 @@ B2 §12.4 已在 `toProtoGuild` 里填 `funds`、`max_officers`、`upgrade_cost_
 - `payload(12)`:`AssetBundle` 序列化字节;
 - `ref_id(13)`:DONATE、DONATE_REFUND 填 donate_id,SHOP 填 goods_id;
 - `ref_count(14)`:捐献恒为 1,商店为份数,退款为 0;
-- `period_key(15)`:捐献填 `DayKey`,商店填日/周键,不限购与退款填 0(0 表示"没有占计数器行",退回时跳过);
+- `period_key(15)`:捐献填 `WeekKey`,商店填日/周键,不限购与退款填 0(0 表示"没有占计数器行",退回时跳过);
 - `next_attempt_ms(10)`:Finalize 时同时写成终结时刻,供 §5.22 的清理按它判龄。
 
 **开发库**:新增普通索引不会被 schemamigrate 自动补建(S1 §6.4)。若由 B5a 追加列,交付说明必须写明:停 guild → `DROP DATABASE mmorpg_guild` → root 重跑 S1 §3 的两句 → 启动 guild 自动建表。项目未上线,不保留数据。
@@ -369,8 +384,8 @@ message GuildDonateTable {
   uint64 contribution_gain = 5;
   // 每次增加的帮会资金
   uint64 funds_gain = 6;
-  // 每游戏日次数上限(>=1)
-  uint32 daily_limit = 7;
+  // 每周次数上限(>=1);UTC+8 周一 05:00 切周
+  uint32 weekly_limit = 7;
   // 需要的帮会等级(>=1)
   uint32 min_guild_level = 8;
 }
@@ -436,7 +451,7 @@ message GuildShopTable {
 
 ### GuildDonate
 
-| id | name | currency_type | cost_amount | contribution_gain | funds_gain | daily_limit | min_guild_level |
+| id | name | currency_type | cost_amount | contribution_gain | funds_gain | weekly_limit | min_guild_level |
 |---|---|---|---|---|---|---|---|
 | 1 | 银两小捐 | 0 | 10000 | 10 | 1000 | 5 | 1 |
 | 2 | 银两大捐 | 0 | 100000 | 120 | 12000 | 2 | 1 |
@@ -491,7 +506,7 @@ func MaxBuyCount(row *tablepb.GuildShopTable, maxStack uint32) uint32
 ```
 
 逐条规则(规则 1、2 是 B2 校验器里的 GuildRule、GuildLevel 规则;任一失败,返回带表名和行 id 的错误):
-3. `GuildDonate`:`currency_type ∈ {0,1}`;`1 ≤ cost_amount ≤ math.MaxInt64`(scene Debit 的要求);`contribution_gain`、`funds_gain` 至少一个 `> 0`;`daily_limit ≥ 1`;`min_guild_level ∈ [1, MaxLevel]`;**每种货币至多 2 行**(客户端一个面板只放两个按钮)。
+3. `GuildDonate`:`currency_type ∈ {0,1}`;`1 ≤ cost_amount ≤ math.MaxInt64`(scene Debit 的要求);`contribution_gain`、`funds_gain` 至少一个 `> 0`;`weekly_limit ≥ 1`;`min_guild_level ∈ [1, MaxLevel]`;**每种货币至多 2 行**(客户端一个面板只放两个按钮)。
 4. `GuildShop`:`category ∈ {1,2,3}`;物品存在(取得到 `max_stack_size` 且 ≥1);`1 ≤ item_count ≤ max_stack_size`;`max_stack_size == 1` 时 `item_count == 1`(单次份数恒为 1,每份占 1 格);`max_stack_size > 1` 时 `MaxBuyCount(row) ≥ 1`;`cost_contribution ∈ [1, 1e9]`(保证 `cost × 20` 不溢出);`required_guild_level ∈ [1, MaxLevel]`;`limit_period ∈ {0,1,2}`;`(limit_period == 0) == (limit_count == 0)`;每个 category 至少 1 行。
 
 B2 未合入前,`ValidateEconomyTables` 不依赖它;`MaxLevel` 取 `len(GuildLevelTableManagerInstance.FindAll())`。
@@ -576,7 +591,7 @@ func PeriodKey(limitPeriod uint32, t time.Time) (uint32, bool)
 
 `func (r *EconomyRepo) ReserveDonation(ctx, in DonationReserve) (DonationReserved, error)`
 
-输入:`OpID, PlayerID, GuildID, DonateID, MinGuildLevel, ContributionGain, FundsGain, DailyLimit, PeriodKey, DeadlineMs, LeaseToken, NowMs, Payload, Fence`。`Payload` 由调用方生成:`proto.Marshal(&assetpb.AssetBundle{Currencies: []*assetpb.CurrencyAmount{{CurrencyType, Amount: CostAmount}}})`。
+输入:`OpID, PlayerID, GuildID, DonateID, MinGuildLevel, ContributionGain, FundsGain, WeeklyLimit, PeriodKey, DeadlineMs, LeaseToken, NowMs, Payload, Fence`。`Payload` 由调用方生成:`proto.Marshal(&assetpb.AssetBundle{Currencies: []*assetpb.CurrencyAmount{{CurrencyType, Amount: CostAmount}}})`。
 
 ```sql
 -- 事务外(EnsureSeqRow)
@@ -596,13 +611,13 @@ INSERT INTO guild_asset_op
    payload, ref_id, ref_count, period_key, contribution_delta, funds_delta, reason_tip_id, created_ms, updated_ms,
    lease_until_ms, lease_token, tx_type, last_outcome, last_reason)
 VALUES (?, ?, ?GUILD_DEBIT, ?seq, ?, ?KIND_DONATE, ?P, 0, 0, ?now+10000, ?DeadlineMs,
-   ?payload, ?donate_id, 1, ?dayKey, ?ContributionGain, ?FundsGain, 0, ?now, ?now,
+   ?payload, ?donate_id, 1, ?weekKey, ?ContributionGain, ?FundsGain, 0, ?now, ?now,
    ?now+10000, ?token, ?TX_GUILD_DONATE, 0, 0);
 SELECT used_count FROM guild_daily_counter
  WHERE player_id = ? AND counter_kind = ?COUNTER_DONATE AND ref_id = ? AND period_key = ? FOR UPDATE;
   -- 无行:INSERT INTO guild_daily_counter (player_id, counter_kind, ref_id, period_key, used_count, updated_ms)
   --       VALUES (?, ?COUNTER_DONATE, ?, ?, 1, ?now)
-  -- used_count >= DailyLimit → ROLLBACK,ErrEconomyDailyLimit
+  -- used_count >= WeeklyLimit → ROLLBACK,ErrEconomyDailyLimit(落码名 ErrDonateLimit)
   -- 否则:UPDATE guild_daily_counter SET used_count = used_count + 1, updated_ms = ?now WHERE <主键>
 COMMIT;
 ```
@@ -761,7 +776,7 @@ UPDATE guild_asset_op SET deadline_ms = ?now, next_attempt_ms = LEAST(next_attem
 
 ## 5.21 读查询
 
-- 本人今日捐献用量:`SELECT ref_id, used_count FROM guild_daily_counter WHERE player_id = ? AND counter_kind = ?COUNTER_DONATE AND period_key = ?`。
+- 本人本周捐献用量:`SELECT ref_id, used_count FROM guild_daily_counter WHERE player_id = ? AND counter_kind = ?COUNTER_DONATE AND period_key = ?`。
 - 本人商店用量:`SELECT ref_id, period_key, used_count FROM guild_daily_counter WHERE player_id = ? AND counter_kind = ?COUNTER_SHOP AND period_key IN (?day, ?week)`(日键 8 位、周键 6 位,数值域不重叠)。
 - 待结算列表:`SELECT op_id, guild_id, kind, ref_id, ref_count, contribution_delta, funds_delta, last_reason, created_ms, payload FROM guild_asset_op WHERE player_id = ? AND stream = ? AND status = ?P ORDER BY seq LIMIT 16`(走 idx_3)。在 Go 里过滤:stream 1 只留 `kind == DONATE && guild_id == 当前帮`,stream 2 只留 `kind == SHOP`。
 - 最近结果:`SELECT op_id, guild_id, kind, status, ref_id, ref_count, contribution_delta, funds_delta, reason_tip_id, created_ms, updated_ms, payload FROM guild_asset_op WHERE player_id = ? AND stream = ? ORDER BY seq DESC LIMIT 20`(沿 `uk_guild_asset_op` 倒序,最多扫 20 行,与历史行数无关)。在 Go 里过滤 `status ∈ {?A,?R,?X} && updated_ms ≥ now−600000 && kind 同上`,取前 5 条。
@@ -862,7 +877,7 @@ start := Now()
 3  缓存预判 guild.Level < row.min_guild_level → GuildShopLevelTooLow(事务内复核)
 4  OpIDs == nil → ErrIDGenUnavailable;opID, err := OpIDs.Mint(ctx);出错 → ErrIDGenUnavailable
 5  token := cryptoRandUint64();rule := GuildRule[1]
-6  EnsureSeqRow(GUILD_DEBIT);ReserveDonation(PeriodKey=DayKey(start), DeadlineMs=now+rule.asset_op_deadline_seconds*1000, Fence=l.economyFence)
+6  EnsureSeqRow(GUILD_DEBIT);ReserveDonation(PeriodKey=WeekKey(start), DeadlineMs=now+rule.asset_op_deadline_seconds*1000, Fence=l.economyFence)
      出错 → economyTip(err)
 7  op := assetop.Op{OpID, PlayerID, Stream: GUILD_DEBIT, Seq, CorrelationID: opID,
                     TxType: uint32(rollbackpb.TransactionType_TX_GUILD_DONATE), Bundle, DeadlineMs, LeaseToken: token}
@@ -904,7 +919,7 @@ start := Now()
 
 ## 5.28 两个读 RPC(不查合服闸门)
 
-**GetGuildDonateOptions**:公共前置 → 今日用量 map(5.21)→ 按 id 升序组装 options(`unlocked = guild.Level >= min_guild_level`)→ 待结算捐献(解析 payload 取 currency/amount;`contribution_gain`/`funds_gain` 取行里的 delta;reason 取 `last_reason`)→ `recent_results`(reason 取 `reason_tip_id`)→ 帮贡直读 → `next_daily_reset_ms`。
+**GetGuildDonateOptions**:公共前置 → 本周用量 map(5.21)→ 按 id 升序组装 options(`unlocked = guild.Level >= min_guild_level`)→ 待结算捐献(解析 payload 取 currency/amount;`contribution_gain`/`funds_gain` 取行里的 delta;reason 取 `last_reason`)→ `recent_results`(reason 取 `reason_tip_id`)→ 帮贡直读 → `next_weekly_reset_ms`。
 
 **GetGuildShop**:公共前置 → 日键、周键用量 → goods(`used_count` 按该行的 limit_period 取对应键,0 周期填 0;`max_buy_count = MaxBuyCount(row, maxStack)`)→ 待发放订单(`goods_id=ref_id, count=ref_count, cost_contribution=contribution_delta`)→ `recent_orders` → balance 直读 → 两个重置时刻。
 
@@ -1189,7 +1204,7 @@ private void MaybeAutoRequest()
 - 面板 0 放 `options` 中 `currency_type==0` 的行(≤2),面板 1 放 `currency_type==1` 的行(≤2)。第 j 个选项(j=0,1)`y0 = 262 + j×104`:
   - `Text(x+24, y0, 436, 40, 27)`:"银两大捐 · 100,000 银两"
   - `Text(x+24, y0+40, 436, 36, 24, Muted)`:"帮贡 +120 · 资金 +12,000 · 今日 1/2"(未解锁时改为 "帮会 Lv.N 解锁")
-- 按钮 y=484:两个选项 → `(x+24, 484, 212, 64)`、`(x+248, 484, 212, 64)`;一个选项 → `(x+66, 484, 352, 64)`。名字 `"GuildDonate_" + donate_id`;标签取选项名去掉前两个字("小捐"/"大捐";灵石行固定为"捐献");`primary: true`;`enabled: unlocked && used_today < daily_limit && !Busy`。点击 → `Confirm("确认捐献", $"{name}:消耗 {cost:N0} {货币名},获得帮贡 +{gain},帮会资金 +{funds:N0}。", () => DonateRequested?.Invoke(id))`。
+- 按钮 y=484:两个选项 → `(x+24, 484, 212, 64)`、`(x+248, 484, 212, 64)`;一个选项 → `(x+66, 484, 352, 64)`。名字 `"GuildDonate_" + donate_id`;标签取选项名去掉前两个字("小捐"/"大捐";灵石行固定为"捐献");`primary: true`;`enabled: unlocked && used_this_week < weekly_limit && !Busy`。点击 → `Confirm("确认捐献", $"{name}:消耗 {cost:N0} {货币名},获得帮贡 +{gain},帮会资金 +{funds:N0}。", () => DonateRequested?.Invoke(id))`。
 - 面板 2:"建设物资",描述 `(x+34, 270, 416, 120, 28, Muted, wrap)` "物资捐献将在后续版本开放。",按钮 `NamedButton("GuildUnavailable_Donate_2", "暂未开放", x+66, 484, 352, 64, null, enabled:false)`(保留旧名,测试沿用)。
 - 页脚 `(14, 574, 1480, 35, 27, Muted)`,按优先级:有待结算 → "{N} 笔捐献结算中,完成后自动入账";否则有 `RecentResults` → "最近一笔:" + `DonationResultText(RecentResults[0])`;否则 → "可用帮贡 {balance:N0}(累计 {total:N0}) · 帮会资金 {Info.Funds:N0}"。
 
@@ -1245,7 +1260,7 @@ private void MaybeAutoRequest()
 
 `GuildWindowTests`:
 - `UnsupportedActionsAreClearlyDisabled` 只保留 `[TestCase(GuildPage.Activities)]`。
-- `DonatePageRendersOptionsAndKeepsMaterialsDisabled`:fixture 3 行 → 存在 `GuildDonate_1/2/3`;`GuildUnavailable_Donate_2` 不可交互;`used_today == daily_limit` 的按钮不可交互。
+- `DonatePageRendersOptionsAndKeepsMaterialsDisabled`:fixture 3 行 → 存在 `GuildDonate_1/2/3`;`GuildUnavailable_Donate_2` 不可交互;`used_this_week == weekly_limit` 的按钮不可交互。
 - `DonatePageAutoRequestsAgainAfterReconnect`:Page=Donate、`RequiresReconnect=true` → 不触发 `DonationsRequested`;恢复连接(Donations 仍为 null)后 Render → 触发 1 次;再 Render → 不重复触发。
 - `ShopPageFiltersByCategoryAndPages`:11 件 fixture → 分类 1 有 4 个 `GuildShopBuy_*`,`ShopNext` 不可交互;点 `GuildShopCategory_2` 后出现 `GuildShopBuy_201`。
 - `LockedOrUnaffordableGoodsCannotBeBought`。
@@ -1259,7 +1274,7 @@ private void MaybeAutoRequest()
 | 文件 | 类型 | 用例 |
 |---|---|---|
 | `go/shared/gameday/gameday_test.go` | 单测 | §5.14 全部固定用例 |
-| `go/guild/internal/logic/economy_config_test.go` | 单测 | §5.10 默认行通过;逐条破坏各一例:currency_type=2、同货币 3 行、daily_limit=0、item_count=0、物品 12(堆叠 1)配 item_count=2、物品 15 配 item_count=1000、limit_period=0 但 limit_count=3、required_guild_level=6、物品不存在、category=4 → 错误信息含表名与行 id;`MaxBuyCount`:101→20、202→1、203→20;`validateGuildTables` 追加规则:deadline=59、retry_base=99 各拒一次 |
+| `go/guild/internal/logic/economy_config_test.go` | 单测 | §5.10 默认行通过;逐条破坏各一例:currency_type=2、同货币 3 行、weekly_limit=0、item_count=0、物品 12(堆叠 1)配 item_count=2、物品 15 配 item_count=1000、limit_period=0 但 limit_count=3、required_guild_level=6、物品不存在、category=4 → 错误信息含表名与行 id;`MaxBuyCount`:101→20、202→1、203→20;`validateGuildTables` 追加规则:deadline=59、retry_base=99 各拒一次 |
 | `go/guild/internal/logic/economy_logic_test.go` | 单测(假 repo / 假 Loop / B2 的假 GuildNotifier) | 无会话 → PermissionDenied;不在帮 → ErrNotInGuild;donate_id 不存在 → GuildAssetRejected;repo 回 ErrZoneMerging → GuildZoneMerging;ErrEconomyBusy → GuildAssetPending(非 gRPC 错误);OpIDs=nil → ErrIDGenUnavailable;回读 PENDING/27002 → 无 error、视图 PENDING;REJECTED/AssetReasonCurrencyInsufficient → GuildCurrencyInsufficient;REJECTED/kAssetBlocked → GuildAssetRejected;剩余预算 <300ms → ProcessOne 未调用、计数 +1;升级 expected_level 不符 → 成功、未推送;升级成功 → notifier 收到除操作者外的全员、kind=LEVEL_UP;升级资金不足 → 回包 guild 非空;商店 count=21 → GuildShopLimit;goods 202 count=2 → GuildShopLimit;长老发起写 RPC → 回包 `pending_application_count` 非 0(证明用了 guildInfoFor);`OnAssetFinalized`:带同步标记不推;DONATE 推 FUNDS_CHANGED 给本人;DONATE 且 Refunded 不推;SHOP / ACTIVITY_REWARD / DONATE_REFUND 推 DELIVERY_DONE;未知 kind 不推 |
 | `go/guild/internal/config/config_test.go`(无则新建) | 单测 | 默认 AssetOp 块通过;`LeaseMs=20000, Batch=10, OpBudgetMs=2500` → Validate 报错;`ReconcileBatch=101` 报错 |
 | `go/guild/internal/data/economy_repo_test.go` | 需 `GUILD_TEST_MYSQL_DSN`(用 B1 的 schemamigrate 建表助手),未设则 Skip | 见下 |
@@ -1267,7 +1282,7 @@ private void MaybeAutoRequest()
 | `cpp/tests/currency_test/asset_op_system_test.cpp` | gtest | `TEST_F(AssetOpSystemTest, GuildCreditAcceptsDonateRefundTx)`:Credit(GUILD_CREDIT, seq 1, 银两 100, TX_GUILD_DONATE_REFUND)→ APPLIED、余额 +100;Debit(GUILD_DEBIT, tx=TX_GUILD_DONATE_REFUND)→ UNKNOWN + kAssetInvalidBundle |
 
 `economy_repo_test.go` 用例:
-1. `TestReserveDonationDailyLimitConcurrent`:同一玩家 10 个协程并发 `ReserveDonation(daily_limit=5)` → 恰好 5 个成功、5 个 `ErrEconomyDailyLimit`;seq 为 1..5 且不重复。
+1. `TestReserveDonationDailyLimitConcurrent`:同一玩家 10 个协程并发 `ReserveDonation(weekly_limit=5)` → 恰好 5 个成功、5 个 `ErrEconomyDailyLimit`;seq 为 1..5 且不重复。
 2. `TestReserveConcurrentFirstTimeAdjacentPlayers`:50 个无任何历史、player_id 连续的玩家同在一帮,并发各做一次 ReserveDonation 和一次 ReserveShopOrder → 100 次全部成功,0 个 `ErrEconomyBusy`,测试钩子 `economyTxRetries` 为 0(若 >0 只记录,不判失败;判失败的是出现错误)。
 3. `TestFinalizeDonationAppliedOnce`:Finalize(APPLIED) 两次 → 第一次 true、第二次 false;funds +12000、total/balance +120 各只加一次。
 4. `TestFinalizeDonationRejectedRollsBackCounter`:占 1 次后 REJECTED → used_count 为 0、funds 不变、`reason_tip_id` 与 `last_reason` 都等于 AssetReasonCurrencyInsufficient。
@@ -1300,11 +1315,11 @@ private void MaybeAutoRequest()
 
 **改动**:新文件 `robot/guild_economy_smoke.go`;`robot/config/config.go` 的 `GuildSmokeConfig` 加 `Economy bool yaml:"economy"`、`EconomyLeader string yaml:"economy_leader"`(默认 `robot_9214`)、`EconomyMember string yaml:"economy_member"`(默认 `robot_9215`);`robot/etc/guild_smoke.yaml` 加 `economy: true`;`guild_smoke_scenario.go` 的 `guildSmokeIsGuildMessage` 加 5 个新消息号,`RunGuildSmoke` 末尾加 `if sc.Economy { runGuildEconomySmoke(cfg, stats) }`。GM 助手 `econGmAdd`/`econGmDeduct(bot, currencyType uint32, amount int64)` 照 `gmAddGold`(`currency_crash_window_scenario.go:77-97`)分别发 `GmAddCurrencyRequest`/`GmDeductCurrencyRequest`;查背包照 `features_smoke_scenario.go:451`。原因码比较用 `table.AssetError_kAssetCurrencyInsufficient`,不写 27000。
 
-**2026-12-21 修订**:下面的步骤按 2026-11-26 重做后的配表重写(捐献只剩一档:10,000 银两 → 20 帮贡、2,000 资金、每天 3 次;1 级升 2 级 5,000 资金;商店 17 件)。原先的步骤建在已经删掉的捐献档位 2(银两大捐)、3(灵石捐)上,改表(提交 `a1285cb8a`)之后冒烟必定红在第 2 步,12-18 的门禁红在这里(`Donation options=1 … expected 3 options`),12-21 才改。原先第 13 步「连兑 5 次花灯、第 6 次被限购拒绝」去掉了:花灯现在不限购,而一个游戏日最多挣 60 帮贡,2 级帮会能买的限购商品最便宜的要 120(105 重铸砂),走不到上限;那条路由 `go/guild/internal/data/economy_repo_test.go` 的 `TestReserveShopOrder_DebitsContributionAndOccupiesLimit` 守着。冒烟里的期望值仍然写死,由契约测试 `tools/scripts/tests/smoke_gate.tests.ps1` 的「帮会经济」一条逐个对配表,改表不改冒烟在 CI 就红。
+**2026-12-21 修订**:下面的步骤按 2026-11-26 重做后的配表重写(捐献只剩一档:10,000 银两 → 20 帮贡、2,000 资金、每周 3 次;1 级升 2 级 5,000 资金;商店 17 件)。原先的步骤建在已经删掉的捐献档位 2(银两大捐)、3(灵石捐)上,改表(提交 `a1285cb8a`)之后冒烟必定红在第 2 步,12-18 的门禁红在这里(`Donation options=1 … expected 3 options`),12-21 才改。原先第 13 步「连兑 5 次花灯、第 6 次被限购拒绝」去掉了:花灯现在不限购,而一个游戏周最多挣 60 帮贡,2 级帮会能买的限购商品最便宜的要 120(105 重铸砂),走不到上限;那条路由 `go/guild/internal/data/economy_repo_test.go` 的 `TestReserveShopOrder_DebitsContributionAndOccupiesLimit` 守着。冒烟里的期望值仍然写死,由契约测试 `tools/scripts/tests/smoke_gate.tests.ps1` 的「帮会经济」一条逐个对配表,改表不改冒烟在 CI 就红。
 
 **共同步骤**(任一步不符,就打印步骤号与实际值,然后 `os.Exit(1)`):
 1. A、B 登录进场,各自 `leaveAnyGuild`。A `CreateGuild`(名为 `经济测` + nonce)→ Level 1、Funds 0、MaxMembers 30。B `ApplyJoinGuild`,A `ReviewGuildApplication(approve)` → B 入帮。
-2. A 调 `GetGuildDonateOptions`(1 个选项、pending 为空)与 `GetGuildShop`(17 件)。**模式判定**:A 的 `used_today[1]==0` → `full`,否则 → `degraded`。打印 `economy mode=…`。
+2. A 调 `GetGuildDonateOptions`(1 个选项、pending 为空)与 `GetGuildShop`(17 件)。**模式判定**:A 的 `used_this_week[1]==0` → `full`,否则 → `degraded`。打印 `economy mode=…`。
 3. 查 B 背包:银两 ≥ 10,000 时 `econGmDeduct(B, 0, 余额)` 清零(第 8 步要 B 捐不起)。
 
 **full 模式**:
@@ -1312,15 +1327,15 @@ private void MaybeAutoRequest()
 5. A 连续三次 `DonateToGuild(1)`,同一消息号之间退火 1.1 秒:若为 PENDING,每 500ms 调一次 `GetGuildDonateOptions`,直到这笔不在 pending 里且出现在 `recent_results`、状态 APPLIED(上限 10s)。每次之后 `GetPlayerGuild` → Funds 依次 2000 / 4000 / 6000,本人 total/balance 依次 20 / 40 / 60。
 6. 第四次 → `GuildDonateLimit`,Funds 仍为 6000。
 7. 背包银两 = 初值 + 50000 − 30000。
-8. B `DonateToGuild(1)` → `GuildCurrencyInsufficient`、donation.status 为 REJECTED(或先 PENDING、落定后 REJECTED);B 的 `GetGuildDonateOptions` 中 id 1 的 used_today=0,且 `recent_results[0]` 为 REJECTED、原因为货币不足。
+8. B `DonateToGuild(1)` → `GuildCurrencyInsufficient`、donation.status 为 REJECTED(或先 PENDING、落定后 REJECTED);B 的 `GetGuildDonateOptions` 中 id 1 的 used_this_week=0,且 `recent_results[0]` 为 REJECTED、原因为货币不足。
 9. B `UpgradeGuild(expected 1)` → `GuildRankTooLow`,回包 guild 非空。A `UpgradeGuild(expected 1)` → Level 2、Funds 1000、MaxMembers 35;A 再调一次 `UpgradeGuild(expected 1)` → 无 error,Level 仍为 2,Funds 仍为 1000。
 10. A `GetGuildShop` → 103 已解锁、104 未解锁;balance 60;goods 202 的 `max_buy_count == 1`。
 11. A `BuyGuildShopGoods(101, 1)` → order APPLIED(若 PENDING,就轮询 `GetGuildShop` 至 pending 为空);balance 30;背包中物品 15 数量 +5。
 12. A `BuyGuildShopGoods(104, 1)` → `GuildShopLevelTooLow`;B `BuyGuildShopGoods(101, 1)` → `GuildContributionInsufficient`;A `BuyGuildShopGoods(202, 2)` → `GuildShopLimit`(单次份数先于等级判,所以 202 虽要 4 级帮会,回的仍是份数超限)。
 13. 打印 `GUILD_ECONOMY_SMOKE_OK mode=full guild_id=… funds=1000 level=2 balance=30`;A `DisbandGuild` 清理。
 
-**degraded 模式**(同一游戏日重跑,或 full 中途失败后重跑;捐献次数按玩家记,解散清不掉):
-4'. A 的 `used_today[1] == 3` → A `DonateToGuild(1)` → `GuildDonateLimit`;否则打印 `SKIP step4' used_today=…`。
+**degraded 模式**(同一游戏周重跑,或 full 中途失败后重跑;捐献次数按玩家记,解散清不掉):
+4'. A 的 `used_this_week[1] == 3` → A `DonateToGuild(1)` → `GuildDonateLimit`;否则打印 `SKIP step4' used_this_week=…`。
 5'. 执行 full 模式第 8 步(可重复)。
 6'. B `UpgradeGuild(1)` → `GuildRankTooLow`;A `UpgradeGuild(1)` → `GuildFundsInsufficient`,回包 guild.Funds == 0。
 7'. A `GetGuildShop` → balance 0;执行 full 模式第 12 步的三个断言。

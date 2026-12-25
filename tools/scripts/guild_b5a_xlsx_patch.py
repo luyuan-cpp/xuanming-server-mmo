@@ -71,11 +71,11 @@ NEW_TABLES = {
         "schema": "guilddonate_table.proto",
         "rows": [
             dict(id=1, name="银两小捐", currency_type=0, cost_amount=10000, contribution_gain=10,
-                 funds_gain=1000, daily_limit=5, min_guild_level=1),
+                 funds_gain=1000, weekly_limit=5, min_guild_level=1),
             dict(id=2, name="银两大捐", currency_type=0, cost_amount=100000, contribution_gain=120,
-                 funds_gain=12000, daily_limit=2, min_guild_level=1),
+                 funds_gain=12000, weekly_limit=2, min_guild_level=1),
             dict(id=3, name="灵石捐献", currency_type=1, cost_amount=100, contribution_gain=200,
-                 funds_gain=20000, daily_limit=1, min_guild_level=1),
+                 funds_gain=20000, weekly_limit=1, min_guild_level=1),
         ],
     },
     "GuildShop": {

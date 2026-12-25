@@ -930,7 +930,7 @@ func recallListDueQuery(comparison string, owned workshard.Filter) string {
 }
 
 // recallOpColumns 是还原一行请求要读的列,scanRecallOp 按这个列序扫。Claim 与 ReadOpState 共用。
-const recallOpColumns = "player_id,stream,seq,stream_epoch,tx_type,payload,attempts,deadline_ms,last_reason,created_ms,last_send_ms,status,lease_until_ms,lease_token"
+const recallOpColumns = "player_id,stream,seq,stream_epoch,tx_type,payload,attempts,deadline_ms,last_outcome,last_reason,created_ms,last_send_ms,status,lease_until_ms,lease_token"
 
 // scanRecallOp 按 recallOpColumns 扫一行,还原成资产通道里的请求。correlation_id 取 op_id:scene 流水与收据都按它对到这一行;
 // tx_type 与载荷原样取冻结计划时写下的值,收据摘要才与首投逐字节一致。载荷解不开不算读失败:填 OpErr,由调用方决定怎么处理。
@@ -938,12 +938,13 @@ func scanRecallOp(row interface{ Scan(...any) error }, opID uint64) (RecallOpSta
 	state := RecallOpState{Op: assetop.Op{OpID: opID, CorrelationID: opID}}
 	op := &state.Op
 	var payload []byte
-	var stream uint32
+	var stream, lastOutcome uint32
 	if err := row.Scan(&op.PlayerID, &stream, &op.Seq, &op.StreamEpoch, &op.TxType, &payload, &op.Attempts, &op.DeadlineMs,
-		&op.LastReason, &op.CreatedMs, &op.LastSendMs, &state.Status, &state.LeaseUntilMs, &state.LeaseToken); err != nil {
+		&lastOutcome, &op.LastReason, &op.CreatedMs, &op.LastSendMs, &state.Status, &state.LeaseUntilMs, &state.LeaseToken); err != nil {
 		return RecallOpState{}, err
 	}
 	op.Stream = assetpb.AssetOpStream(stream)
+	op.LastOutcome = assetpb.AssetOpOutcome(lastOutcome)
 	bundle := &assetpb.AssetBundle{}
 	if err := proto.Unmarshal(payload, bundle); err != nil {
 		state.OpErr = fmt.Errorf("recall op %d: decode payload: %w", opID, err)

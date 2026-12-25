@@ -2,8 +2,7 @@ package commerce
 
 // reference_price_test.go —— 参考价的读(SQLReferencePriceReader)与它依赖的 fill_settled_ms 列(2026-12-21)。
 //
-// 真库用例的跑法同 tick_isolation_db_test.go 文件头(COMMERCE_TEST_DSN + COMMERCE_REQUIRE_TIDB=1);
-// 没设时 Skip —— Skip 不代表通过,验收要在 -v 里看到 PASS。
+// 真库用例的跑法同 tick_isolation_db_test.go 文件头。
 
 import (
 	"context"
@@ -35,7 +34,7 @@ func TestFillSettledMsFollowsTheSettledStatus(t *testing.T) {
 // 参考价只读这个物品、这个币种、窗口内结案的撮合成交。走的是 fill_settled_ms 这一列,它由 Insert / Save / SaveStatus
 // 跟着 status 写:结案时进来,离开结案状态时退出去。
 func TestRealDBReferencePriceReadsSettledFillsOfTheItem(t *testing.T) {
-	e := realDBEngine(t)
+	e := tiDBEngine(t)
 	ctx := context.Background()
 	now := e.now()
 	const (

@@ -6,14 +6,17 @@ package inbox
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"net"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
 	"player_inbox/internal/constants"
 	"player_inbox/internal/metrics"
 
+	dbopts "proto/db"
 	inboxpb "proto/player_inbox"
 
 	"github.com/zeromicro/go-zero/core/logx/logtest"
@@ -61,30 +64,38 @@ func TestDecideEnqueueLockedDedupesBeforeFull(t *testing.T) {
 
 // ── Fetch ────────────────────────────────────────────────────────────────
 
-// TestFetchNeedsLock 钉住快路径条件(设计 §7.8 Fetch 第 0 步):没有未终结条目且没有 CursorAhead 才不加锁。
-func TestFetchNeedsLock(t *testing.T) {
+// TestForceStateIndexNamesTheStateIndex:索引名只是 OptionIndex 里的位次。有人在前面插一条,forceStateIndex 就指到别的列上,
+// 按玩家取没终结条目的读会悄悄变回翻他的全部历史。
+func TestForceStateIndexNamesTheStateIndex(t *testing.T) {
+	indexes, _ := proto.GetExtension((&inboxpb.PlayerInboxItemRow{}).ProtoReflect().Descriptor().Options(), dbopts.E_OptionIndex).(string)
+	at := slices.Index(strings.Split(indexes, ";"), "shard,player_id,state,domain,seq")
+	if want := fmt.Sprintf(" FORCE INDEX (`idx_%s_%d`)", itemTable, at); forceStateIndex != want {
+		t.Fatalf("forceStateIndex = %q, want %q (OptionIndex = %q)", forceStateIndex, want, indexes)
+	}
+}
+
+// TestChecksCursorBehind:只在新归属头一次拉取、且存档水位之上分配过号时才去核对存档有没有回退(设计 §9.3)。
+func TestChecksCursorBehind(t *testing.T) {
 	cases := []struct {
-		name           string
-		open           uint32
-		nextSeq        uint64
-		decidedThrough uint64
-		want           bool
+		name                    string
+		v                       inboxpb.PlayerInboxFenceVerdict
+		nextSeq, decidedThrough uint64
+		want                    bool
 	}{
-		{"空流、水位在后 → 快路径", 0, 100, 99, false},
-		{"空流、新玩家水位 0 → 快路径", 0, 1, 0, false},
-		{"有未终结条目 → 加锁", 1, 100, 0, true},
-		{"空流但水位 == next_seq(CursorAhead)→ 加锁抬号", 0, 100, 100, true},
-		{"空流但水位领先 → 加锁抬号", 0, 100, 5000, true},
+		{"同一归属再拉", fenceMatch, 100, 50, false},
+		{"头一次拉、水位已追平", fenceFirst, 100, 99, false},
+		{"头一次拉、水位之上分配过号", fenceFirst, 100, 98, true},
+		{"换了归属、存档没有水位", fenceAdvance, 100, 0, true},
+		{"换了归属、流上从没分配过号", fenceAdvance, 1, 0, false},
 	}
 	for _, tc := range cases {
-		snap := &inboxpb.PlayerInboxStream{OpenCount: tc.open, NextSeq: tc.nextSeq}
-		if got := fetchNeedsLock(snap, tc.decidedThrough); got != tc.want {
-			t.Errorf("%s: fetchNeedsLock = %v, want %v", tc.name, got, tc.want)
+		if got := checksCursorBehind(tc.v, tc.nextSeq, tc.decidedThrough); got != tc.want {
+			t.Errorf("%s: checksCursorBehind = %v, want %v", tc.name, got, tc.want)
 		}
 	}
 }
 
-// TestFetchStreamUpdate 钉住 Fetch 对流行的写回(设计 §7.8 Fetch 第 2、5 步):FIRST / ADVANCE 写围栏,
+// TestFetchStreamUpdate 钉住 Fetch 对流行的写回(设计 §7.8 Fetch 第 3、7 步):FIRST / ADVANCE 写围栏,
 // CursorAhead 写抬过的 next_seq;MATCH 且没抬号不写(锁路径不做多余的写)。
 func TestFetchStreamUpdate(t *testing.T) {
 	cases := []struct {
@@ -125,27 +136,6 @@ func TestSplitPage(t *testing.T) {
 	}
 	if page, more := splitPage(rows, -1); len(page) != 0 || !more {
 		t.Errorf("负 limit 按 0: page=%v more=%v", page, more)
-	}
-}
-
-// TestFetchScanBound 钉住 fetch_scanned_rows 的口径(设计 §4.2):读满 LIMIT 时数到最后读出那一行;
-// 没读满说明整条流都走过了。数的是走过的行,不是返回的条数。
-func TestFetchScanBound(t *testing.T) {
-	rows := func(seqs ...uint64) []*inboxpb.PlayerInboxItemRow {
-		out := make([]*inboxpb.PlayerInboxItemRow, 0, len(seqs))
-		for _, s := range seqs {
-			out = append(out, &inboxpb.PlayerInboxItemRow{Seq: s})
-		}
-		return out
-	}
-	if bound, whole := fetchScanBound(rows(10, 20, 30), 3); bound != 30 || whole {
-		t.Errorf("读满 LIMIT: bound=%d whole=%v, want 30/false", bound, whole)
-	}
-	if _, whole := fetchScanBound(rows(10, 20), 3); !whole {
-		t.Error("没读满:整条流都走过了,应 whole=true")
-	}
-	if _, whole := fetchScanBound(nil, 17); !whole {
-		t.Error("一行 PENDING 都没读到(open_count>0 却没有 PENDING):整条流都走过了,应 whole=true")
 	}
 }
 
@@ -350,7 +340,7 @@ func TestRegisteredPayloadsFitAudit(t *testing.T) {
 }
 
 // ── 日志里的发送方身份(评审 L10)───────────────────────────────────────
-// 告警(deploy/k8s/player-inbox-alerts.yaml PlayerInboxEpochAhead 等)让值班按 ERROR 日志里的 scene_node_id
+// 告警(deploy/k8s/player-inbox-alerts.yaml PlayerInboxAckAnomaly 等)让值班按 ERROR 日志里的 scene_node_id
 // 定位发送方;只有 player_id 时找不到是哪台 scene 发的。对端地址是唯一不可伪造的部分,scene_node_id 是自报的线索。
 
 const (
@@ -382,7 +372,7 @@ func requireSender(t *testing.T, what, logs string) {
 }
 
 // TestFenceRejectLogsCarrySender:Fetch / Ack 的围栏拒绝日志带对端地址与 scene_node_id。
-// EPOCH_REQUIRED 走公开入口(不碰库);EPOCH_AHEAD 与 STALE(fence_regressed)直接调 reportFenceReject。
+// EPOCH_REQUIRED 走公开入口(不碰库);STALE(fence_regressed)直接调 reportFenceReject。
 func TestFenceRejectLogsCarrySender(t *testing.T) {
 	s := &Store{registry: mustRegistry(t), epochs: fixedEpochs(3)}
 	ctx := peerContext(t)
@@ -405,10 +395,6 @@ func TestFenceRejectLogsCarrySender(t *testing.T) {
 		t.Fatalf("Ack epoch=0: %+v %v", ack, err)
 	}
 	requireSender(t, "Ack EPOCH_REQUIRED", logs.String())
-
-	logs.Reset()
-	s.reportFenceReject(ctx, "Ack", inboxpb.PlayerInboxFenceVerdict_PLAYER_INBOX_FENCE_EPOCH_AHEAD, 42, gmDomain, 7, 5, logTestSceneNode)
-	requireSender(t, "EPOCH_AHEAD", logs.String())
 
 	logs.Reset()
 	// R = 3 ≤ req = 4 < fence = 5:核心 Redis 的 owner_epoch 回退了(fence_regressed,critical)。
@@ -651,41 +637,6 @@ func TestReconcileReport(t *testing.T) {
 	cursors = reconcileCursors([]inboxpb.PlayerInboxDomain{gmDomain}, nil, rcLedger(rcCursor(gmDomain, rcDecision(9, 1, outApplied, 0))))
 	if len(cursors) != 1 || cursors[0].GetInboxNextSeq() != 0 || cursors[0].GetLedgerDecidedThrough() != 9 {
 		t.Errorf("只有账本水位的域: %+v", cursors)
-	}
-}
-
-// TestLedgerMismatches 钉住定时对账的判定:与 ReconcilePlayer 同一个谓词(finalizedLedgerGap),逐行带出缺口种类,
-// 顺序同输入;账本里没有该域按水位 0。
-func TestLedgerMismatches(t *testing.T) {
-	ledger := rcLedger(rcCursor(gmDomain, rcDecision(10, 10, outApplied, 0), rcDecision(15, 15, outApplied, 0)))
-	otherDomain := rcRef(3, 3, stateApplied, byConsumer)
-	otherDomain.Domain = inboxpb.PlayerInboxDomain(2)
-	refs := []FinalizedRef{
-		rcRef(10, 10, stateApplied, byConsumer), // 在环里:一致
-		rcRef(12, 12, stateApplied, byConsumer), // 水位以内、环里查无此 seq
-		rcRef(15, 15, stateApplied, byConsumer), // 在环里:一致
-		rcRef(16, 16, stateApplied, byConsumer), // 水位没到
-		otherDomain,                             // 账本无该域
-	}
-	got := ledgerMismatches(refs, ledger)
-	want := []ledgerMismatch{
-		{ref: refs[1], gap: gapMissingInRing},
-		{ref: refs[3], gap: gapBeyondWatermark},
-		{ref: refs[4], gap: gapBeyondWatermark},
-	}
-	if len(got) != len(want) {
-		t.Fatalf("mismatches = %+v, want %+v", got, want)
-	}
-	for i := range want {
-		if got[i] != want[i] {
-			t.Errorf("mismatches[%d] = %+v, want %+v", i, got[i], want[i])
-		}
-	}
-	if got := ledgerMismatches([]FinalizedRef{refs[0], refs[2]}, ledger); len(got) != 0 {
-		t.Errorf("都在环里时不应有不一致: %+v", got)
-	}
-	if got := ledgerMismatches(nil, ledger); len(got) != 0 {
-		t.Errorf("没有终结行: %+v", got)
 	}
 }
 

@@ -136,6 +136,8 @@ message StartTeamMatchRequest {
   uint32 ranked_rule_version = 6;
   // 五行试炼志 V3：队长选定的自选限制誓约位掩码（仅 PVE 首领试炼有效，0=常规，1..15）。
   uint32 trial_vow_mask = 7;
+  // 以弱胜强 V1：队长选定的「束修破境」压面板档位（仅 PVE 首领试炼直开有效，0=常规，1..3）。
+  uint32 trial_restraint_tier = 8;
 }
 
 message ConfirmRankedPresetRequest {

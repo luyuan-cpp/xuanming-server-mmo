@@ -137,6 +137,13 @@ service MatchService {
   // 只认会话本人；关闭观战交流不禁止观战，仅禁止观战期间局外人发言；全房唯一公开室 + ContentGuard 审核。
   rpc SendBattleSpectateChat(SendBattleSpectateChatRequest) returns (SendBattleSpectateChatResponse) {}
   rpc PullBattleSpectateChat(PullBattleSpectateChatRequest) returns (PullBattleSpectateChatResponse) {}
+
+  // ---- 以弱胜强 V1 & 小游戏分享直达（docs/design/growth-underdog-deeplink-and-coldstart-v1.md）----
+  rpc ListTrialUnderdogSolutions(ListTrialUnderdogSolutionsRequest) returns (ListTrialUnderdogSolutionsResponse) {}
+  rpc CreateBattleShareCard(CreateBattleShareCardRequest) returns (CreateBattleShareCardResponse) {}
+  rpc GetBattleShareCard(GetBattleShareCardRequest) returns (GetBattleShareCardResponse) {}
+  rpc GetSharedBattleReplay(GetSharedBattleReplayRequest) returns (GetSharedBattleReplayResponse) {}
+  rpc GetOpenChallengeInvite(GetOpenChallengeInviteRequest) returns (GetOpenChallengeInviteResponse) {}
 }
 
 // ----- Match mode config -----
@@ -193,6 +200,8 @@ message JoinQueueRequest {
   // 五行试炼志 V3 自选试炼誓约位图（bit0 禁控 / bit1 单宝 / bit2 无宠 / bit3 紧缩回合，有效值 0..0x0F）。
   // 仅允许常驻试炼志 PVE 首领副本单人直开；其余模式非 0 一律拒绝。
   uint32 trial_vow_mask = 14;
+  // 以弱胜强 V1 自愿压面板「束修破境」档位（0=常规100%，1=85%，2=70%，3=55%）；仅允许试炼志 PVE 首领单人直开携带。
+  uint32 trial_restraint_tier = 15;
 }
 
 message JoinQueueResponse {
@@ -258,6 +267,7 @@ message ChallengePlayerRequest {
   uint64 target_player_id = 2;   // 被挑战者(客户端从场景 AOI 拿到)
   uint32 battle_config_id = 3;   // PK 规则/场地配置(0 = 默认切磋规则)
   CustomDuelRules custom_rules = 4; // 道友切磋坊自定义规则（可空=默认真养成私密切磋）
+  bool open_share_ticket = 5;    // true = 生成不限特定目标、10 分钟有效期的开放式 1V1 好友切磋分享票（target_player_id 须为 0）
 }
 
 message ChallengePlayerResponse {
@@ -285,6 +295,7 @@ message ChallengeInviteS2C {
   uint32 battle_config_id = 4;
   uint64 expires_at_ms = 5;      // Unix 毫秒,过期客户端自动收起弹窗
   CustomDuelRules custom_rules = 6; // 发起者勾选的自定义切磋规则（弹窗明示给应战者）
+  bool open_share_ticket = 7;    // true = 来自微信/抖音分享或切磋口令的开放式 1V1 约战票
 }
 
 // 推给发起者(以及拒绝时推给双方)的结果
@@ -642,6 +653,9 @@ message RankedBattleSettlementView {
   string revenged_opponent_name = 24;// 论剑 V6：雪耻复仇对手名
   uint32 revenged_wins_after = 25;   // 论剑 V6：含本局后的对阵胜场
   uint32 revenged_losses_after = 26; // 论剑 V6：含本局后的对阵负场
+  uint32 entry_power_score = 27;     // 以弱胜强 V1：本人入场修为分
+  uint32 opponent_avg_power_score = 28; // 以弱胜强 V1：敌方平均入场修为分
+  uint32 underdog_deficit_pct = 29;  // 以弱胜强 V1：跨修为反杀幅度百分比（>=12 触发逆鳞反杀金印）
 }
 
 // 论剑 V6 个人宿敌账本摘要（用于大厅/赛季记录展示常遇宿敌战绩）。
@@ -690,6 +704,7 @@ message GetRankedProfileResponse {
   uint64 server_time_ms = 10;
   repeated RankedFeaturedBuildView featured_builds = 11; // 论剑 V6：本季问道名局高段热门流派（Top 5）
   repeated RankedRivalrySummary top_rivals = 12;         // 论剑 V6：本人本季宿敌恩怨账本（Top 8）
+  repeated RankedUnderdogBattleView underdog_battles = 13; // 以弱胜强 V1：本季问道名局「以弱胜强神局」榜（Top 10）
 }
 
 message SaveRankedPresetRequest {
@@ -1381,6 +1396,8 @@ message TrialChallengeCardView {
   bool has_replay = 13;
   uint64 created_ms = 14;
   uint64 expires_ms = 15;
+  uint32 restraint_tier = 16;
+  uint32 entry_power_score = 17;
 }
 
 message CreateTrialChallengeCardRequest {
@@ -1582,4 +1599,108 @@ message PullBattleSpectateChatResponse {
   uint64 latest_seq = 6;
   repeated BattleSpectateChatMessage messages = 7;
   uint64 server_time_ms = 8;
+}
+
+// ---- 以弱胜强 V1 & 小游戏分享直达（docs/design/growth-underdog-deeplink-and-coldstart-v1.md）----
+
+message TrialUnderdogSolutionView {
+  uint32 journal_entry_id = 1;
+  uint64 player_id = 2;
+  string player_name = 3;
+  uint64 battle_id = 4;
+  uint32 entry_power_score = 5;
+  uint32 restraint_tier = 6;
+  uint32 vow_mask = 7;
+  uint32 total_rounds = 8;
+  uint32 formation_id = 9;
+  repeated uint32 core_skill_ids = 10;
+  repeated uint32 artifact_effect_ids = 11;
+  uint32 season_seal_id = 12;
+  uint32 pet_table_id = 13;
+  uint64 achieved_ms = 14;
+}
+
+message ListTrialUnderdogSolutionsRequest {
+  uint32 journal_entry_id = 1;
+}
+
+message ListTrialUnderdogSolutionsResponse {
+  TipInfoMessage error_message = 1;
+  uint32 journal_entry_id = 2;
+  repeated TrialUnderdogSolutionView solutions = 3;
+}
+
+message RankedUnderdogBattleView {
+  uint64 battle_id = 1;
+  uint64 winner_player_id = 2;
+  string winner_player_name = 3;
+  int64 winner_rating_centi = 4;
+  uint32 team_size = 5;
+  uint32 total_rounds = 6;
+  uint32 entry_power_score = 7;
+  uint32 opponent_avg_power_score = 8;
+  uint32 underdog_deficit_pct = 9;
+  uint32 formation_id = 10;
+  uint32 season_seal_id = 11;
+  uint32 starter_pet_table_id = 12;
+  repeated uint32 core_skill_ids = 13;
+  uint64 achieved_ms = 14;
+}
+
+message BattleShareCardView {
+  uint64 share_id = 1;
+  uint64 owner_player_id = 2;
+  string owner_name = 3;
+  uint64 battle_id = 4;
+  MatchMode mode = 5;
+  uint32 battle_config_id = 6;
+  eBattleOutcome outcome = 7;
+  uint32 owner_team_index = 8;
+  uint32 total_rounds = 9;
+  uint32 entry_power_score = 10;
+  uint32 opponent_avg_power_score = 11;
+  uint32 underdog_deficit_pct = 12;
+  uint32 journal_entry_id = 13;
+  uint32 vow_mask = 14;
+  uint32 restraint_tier = 15;
+  bool has_replay = 16;
+  uint64 created_ms = 17;
+  uint64 expires_ms = 18;
+}
+
+message CreateBattleShareCardRequest {
+  uint64 battle_id = 1;
+}
+
+message CreateBattleShareCardResponse {
+  TipInfoMessage error_message = 1;
+  BattleShareCardView card = 2;
+}
+
+message GetBattleShareCardRequest {
+  uint64 share_id = 1;
+}
+
+message GetBattleShareCardResponse {
+  TipInfoMessage error_message = 1;
+  BattleShareCardView card = 2;
+}
+
+message GetSharedBattleReplayRequest {
+  uint64 share_id = 1;
+}
+
+message GetSharedBattleReplayResponse {
+  TipInfoMessage error_message = 1;
+  BattleReplayEnvelope replay = 2;
+  BattleShareCardView card = 3;
+}
+
+message GetOpenChallengeInviteRequest {
+  uint64 challenge_id = 1;
+}
+
+message GetOpenChallengeInviteResponse {
+  TipInfoMessage error_message = 1;
+  ChallengeInviteS2C invite = 2;
 }

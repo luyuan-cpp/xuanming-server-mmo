@@ -86,43 +86,67 @@ func TestRequestReceiptTiDBPurgeKeepsPendingJoinIntents(t *testing.T) {
 	}
 }
 
-// 点名成局意图:只删 request_id 由客户端发的两种(kind 1、8)里已成局或已关闭、过了保留期的;没成局也没关闭的还在恢复游标里,不删;
-// 别的类型由发起它的业务持有原件,不删。两种各清各的,清一种不动另一种。
-func TestRequestReceiptTiDBPurgeDeletesOnlyTerminalSessionLaunchIntents(t *testing.T) {
+// 点名成局意图八种都清:已成局或已关闭、过了保留期的删掉;没成局也没关闭的还在恢复游标里,多久都不删;保留期内的、年龄未知的不删。
+// 切磋的拒战只落一条没备过准入的墓碑,那也是结论,照删;别的类型没有这种墓碑,不凭它删。一种一种清,清一种不动另一种。
+func TestRequestReceiptTiDBPurgeDeletesOnlyTerminalDirectIntents(t *testing.T) {
 	s := testStore(t)
-	now, err := s.Now(context.Background())
+	ctx := context.Background()
+	now, err := s.Now(ctx)
 	require.NoError(t, err)
+	receipts := map[uint32]RequestReceiptKind{
+		DirectKindPlayerLaunch:   ReceiptPlayerLaunchIntent,
+		DirectKindGuildActivity:  ReceiptGuildActivityLaunchIntent,
+		DirectKindChallenge:      ReceiptChallengeLaunchIntent,
+		DirectKindTournament:     ReceiptTournamentLaunchIntent,
+		DirectKindFestivalBeast:  ReceiptFestivalBeastLaunchIntent,
+		DirectKindGuildWar:       ReceiptGuildWarLaunchIntent,
+		DirectKindJianghuDuel:    ReceiptJianghuDuelLaunchIntent,
+		DirectKindTacticalPuzzle: ReceiptPuzzleLaunchIntent,
+	}
 	rows := []struct {
-		kind        uint32
+		name        string
 		low, battle uint64
 		cancelled   bool
 		createdMs   uint64
 		kept        bool
 	}{
-		{DirectKindPlayerLaunch, 1, 900, false, 1000, false}, // 已成局
-		{DirectKindPlayerLaunch, 2, 0, true, 1000, false},    // 已关闭
-		{DirectKindPlayerLaunch, 3, 0, false, 1000, true},    // 等提交
-		{DirectKindPlayerLaunch, 4, 901, false, now, true},   // 保留期内
-		{DirectKindPlayerLaunch, 5, 902, false, 0, true},     // 年龄未知
-		{DirectKindGuildActivity, 6, 903, false, 1000, true},
-		{DirectKindChallenge, 7, 904, false, 1000, true},
-		{DirectKindJianghuDuel, 8, 905, false, 1000, true},
-		{DirectKindTacticalPuzzle, 9, 906, false, 1000, false},
-		{DirectKindTacticalPuzzle, 10, 0, false, 1000, true}, // 等提交
+		{"已成局", 1, 900, false, 1000, false},
+		{"已关闭", 2, 0, true, 1000, false},
+		{"等提交", 3, 0, false, 1000, true},
+		{"保留期内", 4, 901, false, now, true},
+		{"年龄未知", 5, 902, false, 0, true},
 	}
-	for _, row := range rows {
-		insertDirectIntent(t, s, row.kind, 31, row.low, row.battle, row.cancelled, row.createdMs)
-	}
-	require.EqualValues(t, 2, drainRequestReceipts(t, s, ReceiptPlayerLaunchIntent, 100))
-	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_direct_intent WHERE kind=8 AND request_low=9"), "清 kind=1 不动 kind=8")
-	require.EqualValues(t, 1, drainRequestReceipts(t, s, ReceiptPuzzleLaunchIntent, 100))
-	for _, row := range rows {
-		want := 0
-		if row.kept {
-			want = 1
+	const tombstone = uint64(6) // 没成局、没关闭,准入也没备过
+	var kinds []uint32
+	for kind := uint32(1); validDirectIntentKind(kind); kind++ {
+		require.Contains(t, receipts, kind, "新加的点名成局意图也要有清理,不然它的原件一直留着")
+		kinds = append(kinds, kind)
+		for _, row := range rows {
+			insertDirectIntent(t, s, kind, 31, row.low, row.battle, row.cancelled, row.createdMs)
 		}
-		require.Equal(t, want, countRows(t, s, "SELECT COUNT(*) FROM match_direct_intent WHERE kind=? AND owner_id=31 AND request_low=?", row.kind, row.low), "kind=%d request_low=%d", row.kind, row.low)
+		insertDirectIntent(t, s, kind, 31, tombstone, 0, false, 1000)
 	}
+	_, err = s.DB.ExecContext(ctx, "UPDATE match_direct_intent SET exit_prepared=0 WHERE request_low=?", tombstone)
+	require.NoError(t, err)
+
+	left := len(kinds) * (len(rows) + 1)
+	for _, kind := range kinds {
+		deleted := 2
+		if kind == DirectKindChallenge {
+			deleted = 3
+		}
+		require.EqualValues(t, deleted, drainRequestReceipts(t, s, receipts[kind], 100), "kind=%d", kind)
+		left -= deleted
+		require.Equal(t, left, countRows(t, s, "SELECT COUNT(*) FROM match_direct_intent"), "清 kind=%d 不动别的类型", kind)
+		for _, row := range rows {
+			want := 0
+			if row.kept {
+				want = 1
+			}
+			require.Equal(t, want, countRows(t, s, "SELECT COUNT(*) FROM match_direct_intent WHERE kind=? AND owner_id=31 AND request_low=?", kind, row.low), "kind=%d %s", kind, row.name)
+		}
+	}
+	require.Zero(t, countRows(t, s, "SELECT COUNT(*) FROM match_direct_intent WHERE kind=? AND request_low=?", DirectKindChallenge, tombstone), "拒战墓碑")
 }
 
 // 整队开战:已关单(5)且过了保留期的整队连同成员占用行、同主键的点名成局意图一起删;没关单的、保留期内的整队及其从属行都不动。

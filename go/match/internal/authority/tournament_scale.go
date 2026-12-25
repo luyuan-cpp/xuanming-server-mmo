@@ -807,6 +807,8 @@ func (r *tournamentRewardRows) insertTx(ctx context.Context, tx *sql.Tx) error {
 }
 
 // settleTournamentMemberRewardsTx 结算第一步的一批:按玩家 ID 升序取一批成员,按所在战队的最终名次与海选场次发名次奖或参与奖。
+// 赛季中途注销的人还在名册上(全队共有的战绩),不给他发:没有人能领,他的收尾也已经删过奖励,再写一行就一直留着。
+// 收尾删奖励之前要锁这一季的赛季行(purgeTournamentTx),本事务也锁着它:收尾先提交,这里看得到墓碑;收尾在后,这里发的它删得到。
 // 返回扫过的行数与最后一人的玩家 ID。
 func (s *Store) settleTournamentMemberRewardsTx(ctx context.Context, tx *sql.Tx, season *pb.MatchTournamentSeasonRecord, stamp uint64, nextID func() (uint64, error)) (int, uint64, error) {
 	rows, err := tx.QueryContext(ctx, "SELECT player_id,squad_id FROM match_tournament_member WHERE season_id=? AND player_id>? ORDER BY player_id ASC LIMIT ?",
@@ -816,7 +818,7 @@ func (s *Store) settleTournamentMemberRewardsTx(ctx context.Context, tx *sql.Tx,
 	}
 	type memberRow struct{ playerID, squadID uint64 }
 	var members []memberRow
-	var squadIDs []uint64
+	var playerIDs, squadIDs []uint64
 	for rows.Next() {
 		var m memberRow
 		if err = rows.Scan(&m.playerID, &m.squadID); err != nil {
@@ -824,6 +826,7 @@ func (s *Store) settleTournamentMemberRewardsTx(ctx context.Context, tx *sql.Tx,
 			return 0, 0, err
 		}
 		members = append(members, m)
+		playerIDs = append(playerIDs, m.playerID)
 		squadIDs = append(squadIDs, m.squadID)
 	}
 	rows.Close()
@@ -835,11 +838,15 @@ func (s *Store) settleTournamentMemberRewardsTx(ctx context.Context, tx *sql.Tx,
 	if err != nil {
 		return 0, 0, err
 	}
+	removed, err := removedPlayers(ctx, tx, playerIDs)
+	if err != nil {
+		return 0, 0, err
+	}
 	cat := s.TournamentCatalog()
 	rewards := tournamentRewardRows{seasonID: season.SeasonId, stamp: stamp, nextID: nextID}
 	for _, m := range members {
 		sq := squads[m.squadID]
-		if sq == nil || (sq.State != uint32(pb.TournamentSquadState_TOURNAMENT_SQUAD_STATE_REGISTERED) &&
+		if removed[m.playerID] || sq == nil || (sq.State != uint32(pb.TournamentSquadState_TOURNAMENT_SQUAD_STATE_REGISTERED) &&
 			sq.State != uint32(pb.TournamentSquadState_TOURNAMENT_SQUAD_STATE_ELIMINATED) &&
 			sq.State != uint32(pb.TournamentSquadState_TOURNAMENT_SQUAD_STATE_CHAMPION)) {
 			continue
@@ -878,7 +885,9 @@ func (s *Store) settleTournamentCheerRewardsTx(ctx context.Context, tx *sql.Tx, 
 	if err = topRows.Err(); err != nil || len(top4) == 0 {
 		return 0, 0, err
 	}
-	rows, err := tx.QueryContext(ctx, "SELECT player_id,squad_id FROM match_tournament_cheer WHERE season_id=? AND player_id>? ORDER BY player_id ASC LIMIT ?",
+	// 锁住这一批助威行再发:助威的人注销时,收尾先删他的助威行、再删奖励(purgeTournamentTx)。不锁的话,它删了还没提交,这里照样读到他,
+	// 等它提交以后又写进一条奖励,再没有人去删。
+	rows, err := tx.QueryContext(ctx, "SELECT player_id,squad_id FROM match_tournament_cheer WHERE season_id=? AND player_id>? ORDER BY player_id ASC LIMIT ? FOR UPDATE",
 		season.SeasonId, season.SettleCursorPlayerId, tournamentSweepBatchSize)
 	if err != nil {
 		return 0, 0, err
@@ -931,7 +940,8 @@ func (s *Store) settleTournamentPredictionRewardsTx(ctx context.Context, tx *sql
 	if minHits == 0 {
 		minHits = 2
 	}
-	rows, err := tx.QueryContext(ctx, "SELECT player_id,hit_count FROM match_tournament_predictor WHERE season_id=? AND player_id>? ORDER BY player_id ASC LIMIT ?",
+	// 锁住这一批竞猜者行再发,理由同助威(settleTournamentCheerRewardsTx)。
+	rows, err := tx.QueryContext(ctx, "SELECT player_id,hit_count FROM match_tournament_predictor WHERE season_id=? AND player_id>? ORDER BY player_id ASC LIMIT ? FOR UPDATE",
 		season.SeasonId, season.SettleCursorPlayerId, tournamentSweepBatchSize)
 	if err != nil {
 		return 0, 0, err

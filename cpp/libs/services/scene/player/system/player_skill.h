@@ -25,8 +25,8 @@ class RentSkillLoadoutSlotsResponse;
 //     (修习复用这一条、初始种子原地补 1 重)。存储重数可能高于本版本 max_rank(新版本写入 / 上限下调):
 //     原样携带不改写,按 min(存储重数, RankLimit) 生效。
 //     职业、解锁等级、等级上限、价格全由 Skill 表 + classskill:: 纯规则决定,客户端只看服务端算好的技能书。
-//   * 旧通用技能(class_id = 0,ID 1..14 的占位技能):不分等级,rank 读写都忽略(存档里写着什么原样携带,
-//     下发时恒为 0)。只留给还没有职业技能的职业(5..9)。
+//   * 旧占位技能(class_id = 0 且 battle_model = 0,ID 1..14):调试数值,对任何职业都不生效;存档里已有的条目原样携带。
+//     表行留着只给实时施法流程的单测当夹具。
 // 加载与重算不按本版本的表改写持久值(docs/design/mixed-version-persist-field-protection.md §12.1):
 // 本版本解释不了的内容(查不到表的 id、超上限的重数、归属变了的技能)原样携带,只在运行期不生效 / 按上限生效。
 // 角色等级一律按 playerlevel::CappedLevel(LevelComp.level()) 参与计算,存储等级不改写。
@@ -53,7 +53,7 @@ public:
 	// 清理存档里的技能列表(加载期与单测用),规则见 class-skills.md §3.2:
 	//   * 只剔除 ID 为 0 与重复 ID(保留首条),各打一行 WARN;
 	//   * 其余条目原样保留(含条目与组件本层的未知字段):查不到表的 ID、rank 0 的职业技能、超过本版本 max_rank
-	//     的重数、写着 rank 的旧通用技能、别的职业的技能都不改写,是否生效 / 生效几重由消费侧按本版本的表判定。
+	//     的重数、旧占位技能、别的职业的技能都不改写,是否生效 / 生效几重由消费侧按本版本的表判定。
 	// 查不到表的数量与超上限重数的数量每次加载汇总打一行 WARN。没有要剔除的条目时组件不被替换。
 	static void SanitizeSkillList(entt::entity player);
 
@@ -63,9 +63,13 @@ public:
 	// 同一判定带上原因(施法入口用):能用回 kSuccess;没有这个技能、不生效或不能用回 kInvalidTableId;
 	// 缺技能列表、职业或等级(加载不变量被破坏)回 kServiceUnavailable 并记 ERROR;实体无效回 kEntityIsNull。
 	static uint32_t CheckSkillUsable(entt::entity player, uint32_t skillTableId);
+	// 客户端发起的场景实时施法能不能选这个目标:别的玩家一律不能,玩家之间只在回合制里交手(切磋、匹配)。
+	// 实时流程没有敌我、安全区与对人系数,门派技能在这里也不进冷却;以后开放实时对战,先补齐这些再改这里。
+	// 目标不存在、不在同一场景等仍由 SkillSystem::ValidateTarget 判,这里放行。
+	static bool IsSceneCastTargetAllowed(entt::entity player, entt::entity target);
 
 	// 有等级技能的生效等级 = min(存储重数, 当前角色等级的上限),后者不超过本版本 max_rank;
-	// 没学(含 rank 0)/ 不符合施法者资格 / 旧通用技能返回 0。
+	// 没学(含 rank 0)/ 不符合施法者资格 / 旧占位技能返回 0。
 	static uint32_t EffectiveRank(entt::entity player, uint32_t skillTableId);
 
 	// 技能书:已拥有列表 + 人物可学习的自由技能目录 + 等级 + 余额；没有新模型表时回退旧职业目录。
@@ -100,8 +104,7 @@ public:
 	// 存储重数 >= 本版本 max_rank(含超上限携带的)时 PlanUpgrade 一步不走,回 kSkillMaxRankReached、不扣钱。
 	static void UpgradeSkill(entt::entity player, const UpgradeSkillRequest& request, UpgradeSkillResponse& response);
 
-	// 战斗快照:skill_table_ids 放回合制能施放的(旧通用技能 + 已学的职业主动技能),
-	// skill_ranks 放全部已学职业技能(含被动)的生效等级。
+	// 战斗快照:skill_table_ids 放回合制能施放的(已学的主动技能),skill_ranks 放全部生效技能(含被动)的生效等级。
 	static void FillBattleSnapshot(entt::entity player, BattlePlayerSnapshot& snapshot);
 
 	// 被动加成之和(给属性重算用;scene 是这几项被动唯一的消费者,引擎不再叠加)。

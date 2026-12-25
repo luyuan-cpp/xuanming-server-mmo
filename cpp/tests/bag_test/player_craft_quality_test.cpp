@@ -23,11 +23,13 @@
 #include "modules/currency/system/currency_system.h"
 #include "modules/gain_block/gain_block_service.h"
 #include "modules/id_segment/guid_segment_registry.h"
+#include "network/node_utils.h"
 #include "player/comp/player_frozen_comp.h"
 #include "player/comp/player_ownership_comp.h"
 #include "player/system/client_request_ledger.h"
 #include "player/system/equip_attribute_rules.h"
 #include "player/system/equip_craft_quality_rules.h"
+#include "player/system/merged_zones.h"
 #include "player/system/player_craft.h"
 #include "player/system/player_equip.h"
 #include "player/system/player_equipment_v1.h"
@@ -37,6 +39,7 @@
 #include "player/system/player_support_effects.h"
 #include "player/system/proxy_stall_for_request.h"
 #include "player/system/team_roster_for_request.h"
+#include "proto/common/base/node.pb.h"
 #include "proto/common/component/actor_attribute_state_comp.pb.h"
 #include "proto/common/component/actor_comp.pb.h"
 #include "proto/common/component/currency_comp.pb.h"
@@ -173,23 +176,26 @@ protected:
         ASSERT_TRUE(ArmItemSegment());
         ASSERT_TRUE(ArmSegment(GuidKind::kTxLog, "txlog", 6800000, 6900000));
         PlayerCraftSystem::ClearProxyStallDirectoryForTest();
-        // 内存里的摊位目录(生产是控制集群 Redis 上的一张 Hash):写出口当场写下并确认,读出口当场读回。
-        directoryOnRedis.clear();
+        // 内存里的摊位目录(生产是控制集群 Redis 上每区一张 Hash):写出口当场写下并确认,读出口当场读回。
         PlayerCraftSystem::SetProxyStallDirectoryWriterForTest(
-            [this](uint64_t masterId, const std::optional<std::string>& stallBytes,
-                   PlayerCraftSystem::ProxyStallWriteDone written) {
-                if (stallBytes.has_value()) {
-                    directoryOnRedis[masterId] = *stallBytes;
+            [this](const PlayerCraftSystem::ProxyStallWrite& write, PlayerCraftSystem::ProxyStallWriteDone written) {
+                auto& directory = directoriesOnRedis[write.zoneId];
+                if (!write.stallBytes.has_value()) {
+                    directory.erase(write.masterId);
+                } else if (write.onlyIfAbsent) {
+                    directory.try_emplace(write.masterId, *write.stallBytes);
                 } else {
-                    directoryOnRedis.erase(masterId);
+                    directory[write.masterId] = *write.stallBytes;
                 }
                 written(true);
                 return true;
             });
         PlayerCraftSystem::SetProxyStallDirectoryReaderForTest(
-            [this](uint64_t masterId, PlayerCraftSystem::ProxyStallReadDone answered) {
+            [this](uint32_t zoneId, uint64_t masterId, PlayerCraftSystem::ProxyStallReadDone answered) {
+                ++directoryReads;
                 std::optional<CraftProxyStallInfo> stall;
-                if (const auto entry = directoryOnRedis.find(masterId); entry != directoryOnRedis.end()) {
+                const auto& directory = directoriesOnRedis[zoneId];
+                if (const auto entry = directory.find(masterId); entry != directory.end()) {
                     EXPECT_TRUE(stall.emplace().ParseFromString(entry->second));
                 }
                 answered(true, std::move(stall));
@@ -259,48 +265,49 @@ protected:
         }
     }
 
-    // 内存里的摊位目录(masterId -> 序列化的 CraftProxyStallInfo),SetUp 里接到目录的读写出口上。
-    std::map<uint64_t, std::string> directoryOnRedis;
+    // 内存里的摊位目录(区号 -> masterId -> 序列化的 CraftProxyStallInfo),SetUp 里接到目录的读写出口上。
+    // directoryOnRedis 是 0 区那一份:单测没装节点信息时,本节点的区号就是 0。
+    std::map<uint32_t, std::map<uint64_t, std::string>> directoriesOnRedis;
+    std::map<uint64_t, std::string>& directoryOnRedis = directoriesOnRedis[0];
+    int directoryReads{0};
     bool mailSenderConfigured{true};
     uint64_t mailNowMs{10000};
     uint64_t nextMailId{500};
     std::vector<mailpb::SendMailRequest> sentMailRequests;
     std::vector<PlayerMailOutboxSystem::SendDone> pendingMailDone;
 
-    // 口碑待回账台账的内存实现(r2-craft#4):字段名同 Redis(<id>:o 等)。取走在调用时就从台账删掉(同脚本在 Redis 上执行),
-    // deferReputationTakes 为 true 时应答压住,由用例手动放出(模拟应答迟到)。
-    std::map<std::string, int64_t> reputationCounters;
-    std::map<uint64_t, std::string> reputationBuyers;
+    // 口碑待回账台账的内存实现(r2-craft#4),每区一份:字段名同 Redis(<id>:o 等)。取走在调用时就从台账删掉(同脚本在 Redis
+    // 上执行),deferReputationTakes 为 true 时应答压住,由用例手动放出(模拟应答迟到)。不带区号的两个名字是 0 区那一份。
+    std::map<uint32_t, std::map<std::string, int64_t>> reputationCountersByZone;
+    std::map<uint32_t, std::map<uint64_t, std::string>> reputationBuyersByZone;
+    std::map<std::string, int64_t>& reputationCounters = reputationCountersByZone[0];
+    std::map<uint64_t, std::string>& reputationBuyers = reputationBuyersByZone[0];
     bool deferReputationTakes{false};
     std::vector<std::function<void()>> deferredReputationTakes;
-    // 热榜小时桶的内存实现(设计稿 §2.6):键 (UTC 小时序号, 宗师) -> (单数, 极品数)。读取按 [最新小时 - 23, 最新小时] 求和,
-    // 与生产的求和脚本同口径;hotReadUnknown 为 true 时模拟应答不明。
-    std::map<std::pair<uint64_t, uint64_t>, std::pair<uint32_t, uint32_t>> hotBuckets;
+    // 热榜小时桶的内存实现(设计稿 §2.6),每区一份:键 (UTC 小时序号, 宗师) -> (单数, 极品数)。读取按 [最新小时 - 23, 最新小时]
+    // 求和,与生产的求和脚本同口径;hotReadUnknown 为 true 时模拟应答不明。
+    using HotBuckets = std::map<std::pair<uint64_t, uint64_t>, std::pair<uint32_t, uint32_t>>;
+    std::map<uint32_t, HotBuckets> hotBucketsByZone;
+    HotBuckets& hotBuckets = hotBucketsByZone[0];
     bool hotReadUnknown{false};
 
     void InstallReputationLedger() {
-        reputationCounters.clear();
-        reputationBuyers.clear();
-        deferReputationTakes = false;
-        deferredReputationTakes.clear();
-        hotBuckets.clear();
-        hotReadUnknown = false;
         PlayerCraftSystem::ProxyReputationLedger ledger;
-        ledger.add = [this](uint64_t masterId, const char* suffix, int64_t delta) {
-            reputationCounters[std::to_string(masterId) + suffix] += delta;
+        ledger.add = [this](uint32_t zoneId, uint64_t masterId, const char* suffix, int64_t delta) {
+            reputationCountersByZone[zoneId][std::to_string(masterId) + suffix] += delta;
         };
-        ledger.addHot = [this](uint64_t masterId, uint64_t hourIndex, uint32_t orders, uint32_t supreme) {
-            auto& bucket = hotBuckets[{hourIndex, masterId}];
+        ledger.addHot = [this](uint32_t zoneId, uint64_t masterId, uint64_t hourIndex, uint32_t orders, uint32_t supreme) {
+            auto& bucket = hotBucketsByZone[zoneId][{hourIndex, masterId}];
             bucket.first += orders;
             bucket.second += supreme;
         };
-        ledger.readHot = [this](uint64_t newestHour, PlayerCraftSystem::ProxyHotReadDone done) {
+        ledger.readHot = [this](uint32_t zoneId, uint64_t newestHour, PlayerCraftSystem::ProxyHotReadDone done) {
             if (hotReadUnknown) {
                 done(std::nullopt);
                 return true;
             }
             PlayerCraftSystem::ProxyHotTotals totals;
-            for (const auto& [bucket, counts] : hotBuckets) {
+            for (const auto& [bucket, counts] : hotBucketsByZone[zoneId]) {
                 const uint64_t hourIndex = bucket.first;
                 if (hourIndex <= newestHour && hourIndex + 24u > newestHour) {
                     totals[bucket.second].first += counts.first;
@@ -310,16 +317,18 @@ protected:
             done(totals);
             return true;
         };
-        ledger.setLastBuyer = [this](uint64_t masterId, const std::string& buyerName) {
-            if (!buyerName.empty()) reputationBuyers[masterId] = buyerName;
+        ledger.setLastBuyer = [this](uint32_t zoneId, uint64_t masterId, const std::string& buyerName) {
+            if (!buyerName.empty()) reputationBuyersByZone[zoneId][masterId] = buyerName;
         };
-        ledger.take = [this](uint64_t masterId, PlayerCraftSystem::ProxyReputationTakeDone done) {
+        ledger.take = [this](uint32_t zoneId, uint64_t masterId, PlayerCraftSystem::ProxyReputationTakeDone done) {
             const std::string id = std::to_string(masterId);
+            auto& counters = reputationCountersByZone[zoneId];
+            auto& buyers = reputationBuyersByZone[zoneId];
             const auto takeField = [&](const char* suffix) {
-                const auto it = reputationCounters.find(id + suffix);
-                if (it == reputationCounters.end()) return int64_t{0};
+                const auto it = counters.find(id + suffix);
+                if (it == counters.end()) return int64_t{0};
                 const int64_t value = std::max<int64_t>(it->second, 0);
-                reputationCounters.erase(it);
+                counters.erase(it);
                 return value;
             };
             PlayerCraftSystem::TakenProxyReputation taken;
@@ -327,9 +336,9 @@ protected:
             taken.supreme = static_cast<uint32_t>(takeField(":s"));
             taken.rare = static_cast<uint32_t>(takeField(":r"));
             taken.netGold = static_cast<uint64_t>(takeField(":g"));
-            if (const auto buyerIt = reputationBuyers.find(masterId); buyerIt != reputationBuyers.end()) {
+            if (const auto buyerIt = buyers.find(masterId); buyerIt != buyers.end()) {
                 taken.lastBuyer = buyerIt->second;
-                reputationBuyers.erase(buyerIt);
+                buyers.erase(buyerIt);
             }
             if (deferReputationTakes) {
                 deferredReputationTakes.push_back([done = std::move(done), taken] { done(taken); });
@@ -776,22 +785,31 @@ TEST_F(PlayerCraftQualityTest, SkillScrollCraftingDismantleRareAntiLaunderingAnd
 }
 
 TEST_F(PlayerCraftQualityTest, UnsealTalismanStripsBoundProgressionAndInheritCopiesEnhanceAsBound) {
-    GrantItem(buyer, kForgeMat, 200, true);
+    GrantItem(buyer, kForgeMat, 200, false);
+    GrantItem(buyer, equipcraft::kPolishSandConfigId, 1, true);
     GrantItem(buyer, equipcraft::kUnsealTalismanConfigId, 2, true);
     GrantItem(buyer, equipcraft::kInheritTalismanConfigId, 2, true);
 
-    // 1. 用绑定材料打造并装词条，装备必然绑定，再人为写入 +5 强化与宗师署名模拟已养成绑定装备。
+    // 1. 用可交易材料打造的武器，确认后拿绑定重铸砂打磨：转绑，并记下它原本可交易。再写入 +5 强化与宗师署名模拟已养成。
     const Guid boundWeaponId = ForgeAndInstall(buyer, 3101, 1, 101, 0);
+    ASSERT_FALSE(InventoryOf(buyer).GetItemCompByGuid(boundWeaponId)->bound());
+    EquipmentCraftChoice polish;
+    polish.set_operation(EquipmentCraftChoice::POLISH_AFFIX);
+    polish.set_item_id(boundWeaponId);
+    polish.set_affix_slot(1);
+    polish.set_allow_bound_materials(true);
+    const auto polished = CommitEquip(buyer, polish);
+    ASSERT_EQ(CommitEquipmentCraftResponse::APPLIED, polished.outcome()) << polished.DebugString();
     auto* boundWeapon = InventoryOf(buyer).GetItemCompByGuid(boundWeaponId);
     ASSERT_NE(nullptr, boundWeapon);
     ASSERT_TRUE(boundWeapon->bound());
+    ASSERT_TRUE(boundWeapon->equip().bound_from_tradable());
     boundWeapon->mutable_equip()->set_enhance_level(5);
     boundWeapon->mutable_equip()->set_enhance_pity_count(3);
     boundWeapon->mutable_equip()->set_crafter_name("青云宗师");
     boundWeapon->mutable_equip()->set_crafter_player_id(999);
 
     // 2. 再造一件同部位同等级副套武器（+0、可交易）用于测试流派副套继承符。
-    GrantItem(buyer, kForgeMat, 100, false);
     EquipmentCraftChoice createAlt;
     createAlt.set_operation(EquipmentCraftChoice::CREATE_ITEM);
     createAlt.set_config_id(3101);
@@ -812,6 +830,7 @@ TEST_F(PlayerCraftQualityTest, UnsealTalismanStripsBoundProgressionAndInheritCop
     EXPECT_EQ(5u, altAfter->equip().enhance_level());
     EXPECT_EQ(3u, altAfter->equip().enhance_pity_count());
     EXPECT_TRUE(altAfter->bound());
+    EXPECT_TRUE(altAfter->equip().bound_from_tradable()) << "继承前可交易，以后能解封（解封会清掉继承来的强化）";
     EXPECT_EQ(5u, InventoryOf(buyer).GetItemCompByGuid(boundWeaponId)->equip().enhance_level());
     EXPECT_EQ(1u, InventoryOf(buyer).GetTotalItemCount(equipcraft::kInheritTalismanConfigId));
 
@@ -832,12 +851,93 @@ TEST_F(PlayerCraftQualityTest, UnsealTalismanStripsBoundProgressionAndInheritCop
     const auto* unsealed = InventoryOf(buyer).GetItemCompByGuid(boundWeaponId);
     ASSERT_NE(nullptr, unsealed);
     EXPECT_FALSE(unsealed->bound());
+    EXPECT_FALSE(unsealed->equip().bound_from_tradable());
     EXPECT_EQ(0u, unsealed->equip().enhance_level());
     EXPECT_EQ(0u, unsealed->equip().enhance_pity_count());
     EXPECT_EQ(0, unsealed->equip().fixed_affixes_size());
     EXPECT_TRUE(unsealed->equip().crafter_name().empty());
     EXPECT_EQ(0u, unsealed->equip().crafter_player_id());
     EXPECT_EQ(1u, InventoryOf(buyer).GetTotalItemCount(equipcraft::kUnsealTalismanConfigId));
+}
+
+// 一出生就绑定的装备（绑定材料打造）解不开：解了就是拿一张符把绑定产出变成可交易的。预览与提交都拒，符不扣，装备不变。
+// 展示也分得清：绑定，但不是「原本可交易」。
+TEST_F(PlayerCraftQualityTest, UnsealRefusesEquipmentThatWasBornBound) {
+    GrantItem(buyer, kForgeMat, 100, true);
+    GrantItem(buyer, equipcraft::kUnsealTalismanConfigId, 1, true);
+    const Guid weaponId = ForgeAndInstall(buyer, 3101, 1, 101, 0);
+    const auto* weapon = InventoryOf(buyer).GetItemCompByGuid(weaponId);
+    ASSERT_NE(nullptr, weapon);
+    ASSERT_TRUE(weapon->bound());
+    EXPECT_FALSE(weapon->equip().bound_from_tradable());
+    const std::string before = weapon->SerializeAsString();
+    BagItemInfo shown;
+    PlayerEquipSystem::FillItemDisplay(*weapon, shown);
+    EXPECT_TRUE(shown.bound());
+    EXPECT_FALSE(shown.bound_from_tradable());
+
+    EquipmentCraftChoice unseal;
+    unseal.set_operation(EquipmentCraftChoice::UNSEAL_TO_TRADABLE);
+    unseal.set_item_id(weaponId);
+    PreviewEquipmentCraftRequest previewReq;
+    *previewReq.mutable_choice() = unseal;
+    PreviewEquipmentCraftResponse previewResp;
+    EXPECT_EQ(kInvalidParameter, PlayerEquipmentV1System::Preview(buyer, previewReq, previewResp));
+    const auto refused = CommitEquip(buyer, unseal);
+    EXPECT_EQ(CommitEquipmentCraftResponse::REJECTED, refused.outcome());
+    EXPECT_EQ(kInvalidParameter, refused.error_message().id());
+    EXPECT_EQ(before, InventoryOf(buyer).GetItemCompByGuid(weaponId)->SerializeAsString());
+    EXPECT_EQ(1u, InventoryOf(buyer).GetTotalItemCount(equipcraft::kUnsealTalismanConfigId));
+}
+
+// 升上去的档位解封后还在，所以原本可交易的绑定装备升档只收流通银两：绑定银两再多也付不了、一分不扣。
+// 一出生就绑定的解不开，照旧先扣绑定银两。
+TEST_F(PlayerCraftQualityTest, UpgradingAnUnsealableItemNeverSpendsBoundGold) {
+    constexpr uint32_t kWeaponLevel1 = 3101;
+    constexpr uint32_t kWeaponLevel10 = 3111;
+    const uint64_t cost = equipcraft::UpgradeTierGoldCost(1u, 1u, 10u);
+    ASSERT_GT(cost, 0u);
+    const auto forge = [&](bool boundMaterial) {
+        GrantItem(buyer, kForgeMat, 20, boundMaterial);
+        EquipmentCraftChoice create;
+        create.set_operation(EquipmentCraftChoice::CREATE_ITEM);
+        create.set_config_id(kWeaponLevel1);
+        const auto created = CommitEquip(buyer, create);
+        EXPECT_EQ(CommitEquipmentCraftResponse::APPLIED, created.outcome()) << created.DebugString();
+        return created.item_id();
+    };
+    const auto upgradeOf = [](Guid itemId) {
+        EquipmentCraftChoice upgrade;
+        upgrade.set_operation(EquipmentCraftChoice::UPGRADE_TIER);
+        upgrade.set_item_id(itemId);
+        upgrade.set_config_id(kWeaponLevel10);
+        return upgrade;
+    };
+    const Guid unsealableId = forge(false);
+    BindExistingItem(*InventoryOf(buyer).GetItemCompByGuid(unsealableId));
+    const Guid bornBoundId = forge(true);
+    ASSERT_TRUE(InventoryOf(buyer).GetItemCompByGuid(bornBoundId)->bound());
+
+    auto& currency = tlsEcs.actorRegistry.get<CurrencyComp>(buyer);
+    currency.set_values(kCurrencyGold, cost - 1);
+    currency.set_values(kCurrencyBindGold, cost * 10);
+    const auto refused = CommitEquip(buyer, upgradeOf(unsealableId));
+    EXPECT_EQ(CommitEquipmentCraftResponse::REJECTED, refused.outcome());
+    EXPECT_EQ(kEquipCraftGoldNotEnough, refused.error_message().id());
+    EXPECT_EQ(cost - 1, currency.values(kCurrencyGold));
+    EXPECT_EQ(cost * 10, currency.values(kCurrencyBindGold));
+    EXPECT_EQ(kWeaponLevel1, InventoryOf(buyer).GetItemCompByGuid(unsealableId)->config_id());
+
+    currency.set_values(kCurrencyGold, cost);
+    const auto upgraded = CommitEquip(buyer, upgradeOf(unsealableId));
+    ASSERT_EQ(CommitEquipmentCraftResponse::APPLIED, upgraded.outcome()) << upgraded.DebugString();
+    EXPECT_EQ(0u, currency.values(kCurrencyGold));
+    EXPECT_EQ(cost * 10, currency.values(kCurrencyBindGold));
+    EXPECT_TRUE(InventoryOf(buyer).GetItemCompByGuid(unsealableId)->equip().bound_from_tradable());
+
+    const auto bornBoundUpgraded = CommitEquip(buyer, upgradeOf(bornBoundId));
+    ASSERT_EQ(CommitEquipmentCraftResponse::APPLIED, bornBoundUpgraded.outcome()) << bornBoundUpgraded.DebugString();
+    EXPECT_EQ(cost * 9, currency.values(kCurrencyBindGold));
 }
 
 TEST_F(PlayerCraftQualityTest, EnhanceAndCraftBindStrictlyOnActualBoundConsumptionWithoutFalseBinding) {
@@ -904,6 +1004,7 @@ TEST_F(PlayerCraftQualityTest, EnhanceAndCraftBindStrictlyOnActualBoundConsumpti
     EXPECT_EQ(10u, enhanceOutcome.level);
     EXPECT_EQ(1u, enhanceOutcome.pityCount);
     EXPECT_TRUE(InventoryOf(buyer).GetItemCompByGuid(weaponId)->bound());
+    EXPECT_TRUE(InventoryOf(buyer).GetItemCompByGuid(weaponId)->equip().bound_from_tradable());
 }
 
 TEST_F(PlayerCraftQualityTest, AlwaysBoundRuleAndBatchInitCreditPreserveBoundIsolation) {
@@ -2108,7 +2209,7 @@ TEST_F(PlayerCraftQualityTest, ProxyStallReadForRequestIsAnsweredExactlyOnceByRe
 
     // 1. 读发不出去(Redis 没连上):当场按「没读到」作答。
     PlayerCraftSystem::SetProxyStallDirectoryReaderForTest(
-        [](uint64_t, PlayerCraftSystem::ProxyStallReadDone) { return false; });
+        [](uint32_t, uint64_t, PlayerCraftSystem::ProxyStallReadDone) { return false; });
     Outcome notSent;
     readInto(notSent);
     EXPECT_EQ(1, notSent.calls);
@@ -2116,7 +2217,7 @@ TEST_F(PlayerCraftQualityTest, ProxyStallReadForRequestIsAnsweredExactlyOnceByRe
 
     // 2. 发出去了,目录答不上来(结果未知或 Redis 拒绝):没读到。
     PlayerCraftSystem::SetProxyStallDirectoryReaderForTest(
-        [](uint64_t, PlayerCraftSystem::ProxyStallReadDone answered) {
+        [](uint32_t, uint64_t, PlayerCraftSystem::ProxyStallReadDone answered) {
             answered(false, std::nullopt);
             return true;
         });
@@ -2129,7 +2230,7 @@ TEST_F(PlayerCraftQualityTest, ProxyStallReadForRequestIsAnsweredExactlyOnceByRe
     muduo::net::EventLoop loop;
     std::vector<PlayerCraftSystem::ProxyStallReadDone> heldAnswers;
     PlayerCraftSystem::SetProxyStallDirectoryReaderForTest(
-        [&heldAnswers](uint64_t, PlayerCraftSystem::ProxyStallReadDone answered) {
+        [&heldAnswers](uint32_t, uint64_t, PlayerCraftSystem::ProxyStallReadDone answered) {
             heldAnswers.push_back(std::move(answered));
             return true;
         });
@@ -2273,10 +2374,10 @@ TEST_F(PlayerCraftQualityTest, ProxyStallDirectoryWritesAreResentUntilConfirmedA
     std::vector<DirectoryWrite> writes;
     bool redisReachable = false;
     PlayerCraftSystem::SetProxyStallDirectoryWriterForTest(
-        [&writes, &redisReachable](uint64_t masterId, const std::optional<std::string>& stallBytes,
+        [&writes, &redisReachable](const PlayerCraftSystem::ProxyStallWrite& write,
                                    PlayerCraftSystem::ProxyStallWriteDone written) {
             if (!redisReachable) return false;
-            writes.push_back(DirectoryWrite{masterId, stallBytes, std::move(written)});
+            writes.push_back(DirectoryWrite{write.masterId, write.stallBytes, std::move(written)});
             return true;
         });
     const auto stallOf = [](const DirectoryWrite& write) {
@@ -2387,6 +2488,390 @@ TEST_F(PlayerCraftQualityTest, ProxyStallDirectoryWritesAreResentUntilConfirmedA
     EXPECT_EQ(0, listed.stalls_size());
 
     PlayerCraftSystem::SetProxyStallDirectoryWriterForTest({});
+}
+
+// ── 摊位、口碑、热榜归宗师的归属区(craft-proxy-offline-and-support-enhance.md §9)──
+
+// 本节点是 zoneId 区的节点;析构时恢复成没装节点信息(GetZoneId() = 0)。
+class ScopedLocalZone {
+public:
+    explicit ScopedLocalZone(uint32_t zoneId) {
+        node.set_zone_id(zoneId);
+        InstallLocalNodeInfo(&node);
+    }
+    ~ScopedLocalZone() { InstallLocalNodeInfo(nullptr); }
+    ScopedLocalZone(const ScopedLocalZone&) = delete;
+    ScopedLocalZone& operator=(const ScopedLocalZone&) = delete;
+
+private:
+    NodeInfo node;
+};
+
+class PlayerCraftHomeZoneTest : public PlayerCraftQualityTest {
+protected:
+    void SetHomeZone(entt::entity player, uint32_t zoneId) {
+        tlsEcs.actorRegistry.emplace_or_replace<PlayerHomeZoneComp>(player).homeZoneId = zoneId;
+    }
+
+    void SetMasterStall(bool open, uint64_t forgeFeeGold) {
+        tlsEcs.actorRegistry.get<PlayerCraftComp>(master).set_forge_mastery_exp(60);
+        SetCraftProxyStallRequest request;
+        request.set_open(open);
+        request.set_proxy_forge_fee_gold(forgeFeeGold);
+        SetCraftProxyStallResponse response;
+        PlayerCraftSystem::SetProxyStall(master, request, response);
+        EXPECT_FALSE(response.has_error_message()) << response.DebugString();
+    }
+
+    void TakeMasterOffline() {
+        tlsEcs.playerList.erase(kMasterId);
+        tlsEcs.actorRegistry.destroy(master);
+        master = entt::null;
+    }
+
+    // zoneId 区目录里这名宗师的手工费;0 = 目录里没有他。
+    uint64_t FeeInDirectory(uint32_t zoneId, uint64_t masterId = kMasterId) {
+        const auto& directory = directoriesOnRedis[zoneId];
+        const auto entry = directory.find(masterId);
+        if (entry == directory.end()) return 0;
+        CraftProxyStallInfo stall;
+        EXPECT_TRUE(stall.ParseFromString(entry->second));
+        return stall.proxy_forge_fee_gold();
+    }
+
+    // 买家的摊位列表里这名宗师的手工费;0 = 列表里没有他。
+    uint64_t FeeInBuyerList() {
+        ListCraftProxyStallsResponse listed;
+        PlayerCraftSystem::ListProxyStalls(buyer, listed);
+        for (const auto& stall : listed.stalls()) {
+            if (stall.master_player_id() == kMasterId) return stall.proxy_forge_fee_gold();
+        }
+        return 0;
+    }
+
+    static CraftProxyStallInfo StallOf(uint64_t masterId, uint64_t forgeFeeGold) {
+        CraftProxyStallInfo stall;
+        stall.set_master_player_id(masterId);
+        stall.set_master_name("名匠" + std::to_string(masterId));
+        stall.set_forge_mastery_tier(equipcraft::kMasteryMaster);
+        stall.set_proxy_forge_fee_gold(forgeFeeGold);
+        return stall;
+    }
+
+    uint32_t HotOrdersInZone(uint32_t zoneId) {
+        uint32_t orders = 0;
+        for (const auto& [_, counts] : hotBucketsByZone[zoneId]) orders += counts.first;
+        return orders;
+    }
+
+    static std::string OrdersField(uint64_t masterId) { return std::to_string(masterId) + ":o"; }
+};
+
+// 以前照节点所在区写:1 区的宗师到 2 区做客,摊位就发布进 2 区的目录,他回家之后没有节点再去对账,2 区永远挂着旧条款。
+TEST_F(PlayerCraftHomeZoneTest, VisitingMasterIsListedInHisHomeZoneOnly) {
+    const ScopedLocalZone visitedZone(2);
+    SetHomeZone(master, 1);
+
+    // 开摊、改价、收摊都落在归属区的目录,做客区的目录里从头到尾没有他。
+    SetMasterStall(true, 80);
+    EXPECT_EQ(80u, FeeInDirectory(1));
+    SetMasterStall(true, 100);
+    EXPECT_EQ(100u, FeeInDirectory(1));
+    EXPECT_TRUE(directoriesOnRedis[2].empty());
+
+    // 站在同一个节点上的买家看得到他(面对面);他一走,这边的列表里就没有他了,归属区的摊位照样挂着。
+    EXPECT_EQ(100u, FeeInBuyerList());
+    TakeMasterOffline();
+    EXPECT_EQ(0u, FeeInBuyerList());
+    EXPECT_EQ(100u, FeeInDirectory(1));
+
+    // 再来做客时收摊:从归属区的目录里删掉。
+    master = SpawnPlayer(kMasterId, "欧冶子", 1000);
+    SetHomeZone(master, 1);
+    SetMasterStall(false, 0);
+    EXPECT_EQ(0u, FeeInDirectory(1));
+}
+
+// 从存档建好实体、进了场景之后发布一次:那时归属区已经写进实体。关着摊的不发布。
+TEST_F(PlayerCraftHomeZoneTest, LoadedMasterPublishesOnceHomeZoneIsKnown) {
+    const ScopedLocalZone visitedZone(2);
+    auto& craft = tlsEcs.actorRegistry.get<PlayerCraftComp>(master);
+    craft.set_forge_mastery_exp(60);
+    craft.set_proxy_forge_fee_gold(90);
+    PlayerCraftSystem::OnPlayerLoaded(master);
+    EXPECT_TRUE(directoriesOnRedis[1].empty());
+
+    craft.set_proxy_stall_open(true);
+    SetHomeZone(master, 1);
+    PlayerCraftSystem::OnPlayerLoaded(master);
+    EXPECT_EQ(90u, FeeInDirectory(1));
+    EXPECT_TRUE(directoriesOnRedis[2].empty());
+}
+
+// 归属区还不知道(0)时按本节点的区算;知道之后按归属区沿合服映射解析到的最终区算。
+TEST_F(PlayerCraftHomeZoneTest, MarketZoneFollowsMergedZonesAndFallsBackToTheNodeZone) {
+    const ScopedLocalZone nodeZone(7);
+    SetHomeZone(master, 0);
+    SetMasterStall(true, 80);
+    EXPECT_EQ(80u, FeeInDirectory(7));
+
+    // 3 区合进 5 区、5 区又合进 7 区:3 区的宗师就挂在 7 区,不是来做客的。
+    ASSERT_TRUE(PlayerCraftSystem::SetMergedZonesForTest({{3, 5}, {5, 7}}));
+    SetHomeZone(master, 3);
+    SetMasterStall(true, 100);
+    EXPECT_EQ(100u, FeeInDirectory(7));
+    EXPECT_TRUE(directoriesOnRedis[3].empty());
+    EXPECT_TRUE(directoriesOnRedis[5].empty());
+
+    // 成环的映射整份不用,沿用上一份。
+    EXPECT_FALSE(PlayerCraftSystem::SetMergedZonesForTest({{3, 5}, {5, 3}}));
+    SetMasterStall(true, 110);
+    EXPECT_EQ(110u, FeeInDirectory(7));
+}
+
+// 源区的节点合服之后还会跑一段时间:它上面的玩家归属区已经是最终区,列表、现读、发布都走最终区的目录。
+TEST_F(PlayerCraftHomeZoneTest, SourceZoneNodeServesTheFinalZoneMarketAfterMerge) {
+    const ScopedLocalZone nodeZone(5);
+    ASSERT_TRUE(PlayerCraftSystem::SetMergedZonesForTest({{5, 7}}));
+    SetHomeZone(master, 7);
+    SetMasterStall(true, 100);
+    EXPECT_EQ(100u, FeeInDirectory(7));
+    EXPECT_TRUE(directoriesOnRedis[5].empty());
+
+    std::optional<CraftProxyStallInfo> read;
+    PlayerCraftSystem::ReadProxyStallForRequest(kMasterId, [&read](bool answered, std::optional<CraftProxyStallInfo> stall) {
+        EXPECT_TRUE(answered);
+        read = std::move(stall);
+    });
+    ASSERT_TRUE(read.has_value());
+    EXPECT_EQ(100u, read->proxy_forge_fee_gold());
+}
+
+// 整表读回的是本区目录,看不到来做客的宗师:逐个单独读归属区目录里他那一条来对账。
+TEST_F(PlayerCraftHomeZoneTest, VisitingMasterIsReconciledAgainstHisHomeZoneEntry) {
+    const ScopedLocalZone visitedZone(2);
+    SetHomeZone(master, 1);
+    SetMasterStall(true, 100);
+    const std::string live = directoriesOnRedis[1].at(kMasterId);
+
+    // 一致:只读不写。整表读回来的本区目录里没有他,也不会把他补进去。
+    directoryReads = 0;
+    PlayerCraftSystem::ReconcileVisitingProxyStallsForTest();
+    EXPECT_EQ(1, directoryReads);
+    PlayerCraftSystem::ApplyProxyStallDirectoryReadForTest({});
+    EXPECT_TRUE(directoriesOnRedis[2].empty());
+
+    // 确认过的写入丢了、被迟到的旧内容盖掉:照实体补回来。
+    directoriesOnRedis[1].clear();
+    PlayerCraftSystem::ReconcileVisitingProxyStallsForTest();
+    EXPECT_EQ(live, directoriesOnRedis[1].at(kMasterId));
+    directoriesOnRedis[1][kMasterId] = StallOf(kMasterId, 60).SerializeAsString();
+    PlayerCraftSystem::ReconcileVisitingProxyStallsForTest();
+    EXPECT_EQ(live, directoriesOnRedis[1].at(kMasterId));
+
+    // 冻结中的实体不算数。
+    directoriesOnRedis[1].clear();
+    tlsEcs.actorRegistry.emplace<PlayerFrozenComp>(master);
+    PlayerCraftSystem::ReconcileVisitingProxyStallsForTest();
+    EXPECT_TRUE(directoriesOnRedis[1].empty());
+    tlsEcs.actorRegistry.remove<PlayerFrozenComp>(master);
+
+    // 收了摊,目录里却还挂着(删除丢了):删掉。
+    SetMasterStall(false, 0);
+    directoriesOnRedis[1][kMasterId] = live;
+    PlayerCraftSystem::ReconcileVisitingProxyStallsForTest();
+    EXPECT_TRUE(directoriesOnRedis[1].empty());
+
+    // 目录答不上来:什么都不动。
+    directoriesOnRedis[1][kMasterId] = live;
+    PlayerCraftSystem::SetProxyStallDirectoryReaderForTest(
+        [](uint32_t, uint64_t, PlayerCraftSystem::ProxyStallReadDone answered) {
+            answered(false, std::nullopt);
+            return true;
+        });
+    PlayerCraftSystem::ReconcileVisitingProxyStallsForTest();
+    EXPECT_EQ(live, directoriesOnRedis[1].at(kMasterId));
+
+    // 应答在途时他回了家(这里用改归属区模拟):这份应答不算数。
+    PlayerCraftSystem::ProxyStallReadDone held;
+    PlayerCraftSystem::SetProxyStallDirectoryReaderForTest(
+        [&held](uint32_t, uint64_t, PlayerCraftSystem::ProxyStallReadDone answered) {
+            held = std::move(answered);
+            return true;
+        });
+    PlayerCraftSystem::ReconcileVisitingProxyStallsForTest();
+    SetHomeZone(master, 2);
+    held(true, StallOf(kMasterId, 60));
+    EXPECT_EQ(live, directoriesOnRedis[1].at(kMasterId));
+
+    // 在家的宗师、手艺不够开摊的宗师不单独读。
+    held = nullptr;
+    PlayerCraftSystem::ReconcileVisitingProxyStallsForTest();
+    SetHomeZone(master, 1);
+    tlsEcs.actorRegistry.get<PlayerCraftComp>(master).set_forge_mastery_exp(0);
+    PlayerCraftSystem::ReconcileVisitingProxyStallsForTest();
+    EXPECT_FALSE(static_cast<bool>(held));
+}
+
+// 口碑与热榜记进归属区:做客时的成交不进做客区的热榜与台账,做客期间也不去取别的单,回家再取。
+TEST_F(PlayerCraftHomeZoneTest, ReputationGoesToTheHomeZoneLedgerAndIsDrainedAtHome) {
+    {
+        const ScopedLocalZone visitedZone(2);
+        SetHomeZone(master, 1);
+
+        // 他就在本节点且可写:口碑当场进存档,热榜记在归属区。
+        PlayerCraftSystem::RecordProxyOrderReputation(kMasterId, 1u, 0u, 95u, "侠客甲");
+        EXPECT_EQ(1u, tlsEcs.actorRegistry.get<PlayerCraftComp>(master).proxy_orders_completed());
+        EXPECT_EQ(1u, HotOrdersInZone(1));
+        EXPECT_EQ(0u, HotOrdersInZone(2));
+
+        // 他在本节点但冻结着:待回账进归属区的台账。做客期间不取。
+        tlsEcs.actorRegistry.emplace<PlayerFrozenComp>(master);
+        PlayerCraftSystem::RecordProxyOrderReputation(kMasterId, 0u, 0u, 95u, "侠客乙");
+        tlsEcs.actorRegistry.remove<PlayerFrozenComp>(master);
+        EXPECT_EQ(1, reputationCountersByZone[1][OrdersField(kMasterId)]);
+        EXPECT_TRUE(reputationCountersByZone[2].empty());
+        EXPECT_FALSE(PlayerCraftSystem::DrainPendingProxyReputation(master));
+
+        // 不在本节点的宗师:他的摊位是从本区目录读来的,就记在本区。
+        PlayerCraftSystem::RecordProxyOrderReputation(930001, 0u, 0u, 95u, "侠客甲");
+        EXPECT_EQ(1, reputationCountersByZone[2][OrdersField(930001)]);
+        EXPECT_EQ(1u, HotOrdersInZone(2));
+    }
+
+    // 回到家:连同家里这边新记的一单,一次取走入账。
+    const ScopedLocalZone homeZone(1);
+    TakeMasterOffline();
+    PlayerCraftSystem::RecordProxyOrderReputation(kMasterId, 0u, 0u, 95u, "侠客丙");
+    ASSERT_EQ(2, reputationCountersByZone[1][OrdersField(kMasterId)]);
+    master = SpawnPlayer(kMasterId, "欧冶子", 1000);
+    SetHomeZone(master, 1);
+    EXPECT_TRUE(PlayerCraftSystem::DrainPendingProxyReputation(master));
+    EXPECT_EQ(2u, tlsEcs.actorRegistry.get<PlayerCraftComp>(master).proxy_orders_completed());
+    EXPECT_EQ(0, reputationCountersByZone[1][OrdersField(kMasterId)]);
+}
+
+// 合服:源区目录与台账搬进最终区。最终区已经有的条目是合服后自己发布的,以它为准;几个节点同时搬、反复搬都不会搬重。
+TEST_F(PlayerCraftHomeZoneTest, MergedSourceZoneIsFoldedIntoTheFinalZone) {
+    constexpr uint64_t kMovedMasterId = 940001;
+    const ScopedLocalZone finalZone(7);
+    ASSERT_TRUE(PlayerCraftSystem::SetMergedZonesForTest({{5, 7}}));
+
+    const CraftProxyStallInfo oldStall = StallOf(kMasterId, 60);
+    const CraftProxyStallInfo movedStall = StallOf(kMovedMasterId, 70);
+    directoriesOnRedis[5][kMasterId] = oldStall.SerializeAsString();
+    directoriesOnRedis[5][kMovedMasterId] = movedStall.SerializeAsString();
+    directoriesOnRedis[7][kMasterId] = StallOf(kMasterId, 100).SerializeAsString();
+    reputationCountersByZone[5][OrdersField(kMovedMasterId)] = 2;
+    reputationCountersByZone[5][std::to_string(kMovedMasterId) + ":g"] = 190;
+    reputationBuyersByZone[5][kMovedMasterId] = "侠客甲";
+    reputationCountersByZone[7][OrdersField(kMovedMasterId)] = 1;
+
+    const auto foldOnce = [&] {
+        PlayerCraftSystem::FoldSourceZoneForTest(5, {oldStall, movedStall}, {kMovedMasterId});
+    };
+    foldOnce();
+    EXPECT_EQ(100u, FeeInDirectory(7));
+    EXPECT_EQ(70u, FeeInDirectory(7, kMovedMasterId));
+    EXPECT_TRUE(directoriesOnRedis[5].empty());
+    EXPECT_EQ(3, reputationCountersByZone[7][OrdersField(kMovedMasterId)]);
+    EXPECT_EQ(190, reputationCountersByZone[7][std::to_string(kMovedMasterId) + ":g"]);
+    EXPECT_EQ("侠客甲", reputationBuyersByZone[7][kMovedMasterId]);
+    EXPECT_TRUE(reputationCountersByZone[5].empty());
+
+    // 另一个节点手里拿着搬之前读到的那份再搬一遍:目录和口碑都不变。
+    foldOnce();
+    EXPECT_EQ(70u, FeeInDirectory(7, kMovedMasterId));
+    EXPECT_TRUE(directoriesOnRedis[5].empty());
+    EXPECT_EQ(3, reputationCountersByZone[7][OrdersField(kMovedMasterId)]);
+
+    // 应答在途时映射撤了:什么都不搬。
+    ASSERT_TRUE(PlayerCraftSystem::SetMergedZonesForTest({}));
+    directoriesOnRedis[5][kMasterId] = oldStall.SerializeAsString();
+    PlayerCraftSystem::FoldSourceZoneForTest(5, {oldStall}, {kMasterId});
+    EXPECT_EQ(60u, FeeInDirectory(5));
+}
+
+// 搬家先写进最终区,确认写下之后才从源区删;宗师自己刚发布、还没确认的条款不能被搬家的顶掉。
+TEST_F(PlayerCraftHomeZoneTest, FoldDeletesTheSourceEntryOnlyAfterTheFinalZoneConfirmed) {
+    const ScopedLocalZone finalZone(7);
+    ASSERT_TRUE(PlayerCraftSystem::SetMergedZonesForTest({{5, 7}}));
+    struct HeldWrite {
+        PlayerCraftSystem::ProxyStallWrite write;
+        PlayerCraftSystem::ProxyStallWriteDone written;
+    };
+    std::vector<HeldWrite> writes;
+    PlayerCraftSystem::SetProxyStallDirectoryWriterForTest(
+        [&writes](const PlayerCraftSystem::ProxyStallWrite& write, PlayerCraftSystem::ProxyStallWriteDone written) {
+            writes.push_back(HeldWrite{write, std::move(written)});
+            return true;
+        });
+    // 先把回调抄出来再调:确认一次搬家会接着发一次删除,writes 会扩容。
+    const auto answer = [&writes](std::size_t index, bool written) {
+        const auto done = writes[index].written;
+        done(written);
+    };
+
+    const CraftProxyStallInfo oldStall = StallOf(kMasterId, 60);
+    PlayerCraftSystem::FoldSourceZoneForTest(5, {oldStall}, {});
+    ASSERT_EQ(1u, writes.size());
+    EXPECT_EQ(7u, writes[0].write.zoneId);
+    EXPECT_TRUE(writes[0].write.onlyIfAbsent);
+    EXPECT_EQ(oldStall.SerializeAsString(), writes[0].write.stallBytes);
+
+    // 没确认:下一拍重发的还是写最终区,源区的不动。
+    answer(0, false);
+    PlayerCraftSystem::ResendUnconfirmedProxyStallPublishesForTest();
+    ASSERT_EQ(2u, writes.size());
+    EXPECT_EQ(7u, writes[1].write.zoneId);
+    answer(1, true);
+    ASSERT_EQ(3u, writes.size());
+    EXPECT_EQ(5u, writes[2].write.zoneId);
+    EXPECT_EQ(kMasterId, writes[2].write.masterId);
+    EXPECT_FALSE(writes[2].write.stallBytes.has_value());
+    answer(2, true);
+
+    // 宗师在最终区改了价、还没确认:这一轮不搬他,重发的仍是他自己的新条款。
+    SetHomeZone(master, 7);
+    SetMasterStall(true, 100);
+    ASSERT_EQ(4u, writes.size());
+    PlayerCraftSystem::FoldSourceZoneForTest(5, {oldStall}, {});
+    EXPECT_EQ(4u, writes.size());
+    PlayerCraftSystem::ResendUnconfirmedProxyStallPublishesForTest();
+    ASSERT_EQ(5u, writes.size());
+    EXPECT_FALSE(writes[4].write.onlyIfAbsent);
+    CraftProxyStallInfo resent;
+    ASSERT_TRUE(resent.ParseFromString(writes[4].write.stallBytes.value_or("")));
+    EXPECT_EQ(100u, resent.proxy_forge_fee_gold());
+
+    PlayerCraftSystem::SetProxyStallDirectoryWriterForTest({});
+}
+
+// 合服映射的解析与 Go 的 placement.MergedZones 同一套边界:16 跳成功,17 跳、成环、目标区 0 整份不用。
+TEST(MergedZonesTest, ResolvesChainsAndRejectsBrokenMaps) {
+    const MergedZones none;
+    EXPECT_EQ(5u, none.Final(5));
+    EXPECT_TRUE(none.SourcesOf(5).empty());
+
+    const auto zones = MergedZones::Build({{3, 5}, {5, 7}, {9, 7}, {11, 12}});
+    ASSERT_TRUE(zones.has_value());
+    EXPECT_EQ(7u, zones->Final(3));
+    EXPECT_EQ(7u, zones->Final(5));
+    EXPECT_EQ(7u, zones->Final(7));
+    EXPECT_EQ(4u, zones->Final(4));
+    EXPECT_EQ((std::vector<uint32_t>{3, 5, 9}), zones->SourcesOf(7));
+    EXPECT_TRUE(zones->SourcesOf(5).empty());
+
+    std::map<uint32_t, uint32_t> chain;
+    for (uint32_t zone = 1; zone <= 16; ++zone) chain[zone] = zone + 1;
+    ASSERT_TRUE(MergedZones::Build(chain).has_value());
+    EXPECT_EQ(17u, MergedZones::Build(chain)->Final(1));
+    chain[17] = 18;
+    EXPECT_FALSE(MergedZones::Build(chain).has_value());
+
+    EXPECT_FALSE(MergedZones::Build({{1, 2}, {2, 1}}).has_value());
+    EXPECT_FALSE(MergedZones::Build({{1, 1}}).has_value());
+    EXPECT_FALSE(MergedZones::Build({{1, 0}}).has_value());
 }
 
 } // namespace

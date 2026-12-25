@@ -65,10 +65,16 @@ var panicTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 }, []string{"point"})
 
 // loopLastRoundUnix 记录后台循环最近一次完成轮次的 Unix 秒级时间戳(移植自 xuanming-server/pkg/safego/liveness.go),
-// 用于检测后台循环卡死(未 panic 但也不再推进):time() - safego_loop_last_round_unix > 3 * interval 即告警。
+// 用于检测后台循环卡死(未 panic 但也不再推进),由 GoBackgroundLoopStalled 报(deploy/k8s/go-background-alerts.yaml)。
 var loopLastRoundUnix = prometheus.NewGaugeVec(prometheus.GaugeOpts{
 	Name: "safego_loop_last_round_unix",
 	Help: "Unix timestamp (seconds) of the last completed safego loop round per point.",
+}, []string{"point"})
+
+// loopIntervalSeconds 是循环的节拍。各循环从几秒到一小时一轮,定不出一个固定的秒数,GoBackgroundLoopStalled 拿它换算阈值。
+var loopIntervalSeconds = prometheus.NewGaugeVec(prometheus.GaugeOpts{
+	Name: "safego_loop_interval_seconds",
+	Help: "Configured interval between rounds of the safego loop per point.",
 }, []string{"point"})
 
 var registerOnce sync.Once
@@ -77,7 +83,7 @@ var registerOnce sync.Once
 // 本包被所有服务 import,init 期 MustRegister 撞名会直接让进程起不来。
 func register() {
 	registerOnce.Do(func() {
-		for _, c := range []prometheus.Collector{panicTotal, loopLastRoundUnix} {
+		for _, c := range []prometheus.Collector{panicTotal, loopLastRoundUnix, loopIntervalSeconds} {
 			if err := prometheus.Register(c); err != nil {
 				var already prometheus.AlreadyRegisteredError
 				if !errors.As(err, &already) {
@@ -148,6 +154,7 @@ func Loop(ctx context.Context, point string, interval time.Duration, round func(
 
 	Go(point, func() {
 		TouchLoop(point)
+		loopIntervalSeconds.WithLabelValues(point).Set(interval.Seconds())
 		ticker := time.NewTicker(interval)
 		defer ticker.Stop()
 

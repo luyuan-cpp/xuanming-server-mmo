@@ -1,6 +1,7 @@
 # 场景进程没了，上面的玩家怎么自动回来
 
 > 状态：2026-12-22 写完，C++ 网关、客户端与演练脚本都已改，**未编译、未运行，待 Gemini 验证**（第 8 节）。Java 版网关早就会关掉这类连接，见第 7 节。
+> 2026-12-25 更新：已随 `9637643df` 入库。服务端的编译与单测在 CI 上通过（提交 `1b3848507`，「C++ 构建门禁」日志里 `SceneNodeLoss` 3 条确实执行了）。还没有证据的：客户端的编译与用例、第 8 节第 4、5 步的冒烟。
 > 关联：旧登记多久消失见 [cross-zone-scene-travel.md](cross-zone-scene-travel.md) §11.9（同机撤销、60 秒租约）与 §11.10（Agones）；为什么要等 20 秒见 [scene-owner-reentry-barrier.md](scene-owner-reentry-barrier.md)；login 替玩家等 25 秒见 [location-release-binding.md](location-release-binding.md) §19.9；换 etcd 连接见 [grpc-muduo-transport.md](grpc-muduo-transport.md) §13.10；起因见[事故报告](../ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md)。
 
 ## 1. 需求分析

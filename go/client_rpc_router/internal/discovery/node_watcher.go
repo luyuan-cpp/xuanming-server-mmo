@@ -24,13 +24,12 @@ import (
 	"time"
 
 	"shared/etcdwatch"
+	"shared/grpcclient"
 	"shared/releasetrack"
-	"shared/tracing"
 
 	"github.com/zeromicro/go-zero/core/logx"
 	clientv3 "go.etcd.io/etcd/client/v3"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 )
 
 // nodeRegistrationJSON 对应 etcd 里 protojson 序列化的 NodeInfo
@@ -479,14 +478,10 @@ func newConnPool(now func() time.Duration, dial func(endpoint string) (*grpc.Cli
 	return &connPool{conns: make(map[string]*connEntry), now: now, dial: dial}
 }
 
-// defaultConnPool 是生产用的那一份。内网 overlay,insecure transport(与 scene_manager defaultNodeDialer 同口径)。
-// 挂 tracing.UnaryClientInterceptor:转发只抄应用层前缀的 metadata,不抄 traceparent,由它在路由服的 span 下
+// defaultConnPool 是生产用的那一份。
+// 转发只抄应用层前缀的 metadata,不抄 traceparent:由 NewConn 带的拦截器在路由服的 span 下
 // 开 client span 再写头,后端接着 gate 那条 trace(docs/design/distributed-tracing.md §6.2)。
-var defaultConnPool = newConnPool(monotonicSinceStart(), func(endpoint string) (*grpc.ClientConn, error) {
-	return grpc.NewClient(endpoint,
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithChainUnaryInterceptor(tracing.UnaryClientInterceptor()))
-})
+var defaultConnPool = newConnPool(monotonicSinceStart(), grpcclient.NewConn)
 
 // monotonicSinceStart 返回进程内单调时钟:time.Since 用的是 time.Now 自带的单调读数,不受墙钟调整影响。
 func monotonicSinceStart() func() time.Duration {
@@ -505,7 +500,7 @@ func (p *connPool) get(endpoint string) (*grpc.ClientConn, error) {
 
 	conn, err := p.dial(endpoint)
 	if err != nil {
-		return nil, fmt.Errorf("grpc dial %s: %w", endpoint, err)
+		return nil, err
 	}
 
 	p.mu.Lock()
@@ -524,14 +519,17 @@ func (p *connPool) get(endpoint string) (*grpc.ClientConn, error) {
 	return conn, nil
 }
 
-func (p *connPool) remove(endpoint string) {
+// remove 让一条连接退役:立即不再取用,过 grace 才关。
+func (p *connPool) remove(endpoint string, grace time.Duration) {
 	p.mu.Lock()
-	defer p.mu.Unlock()
-	if entry, ok := p.conns[endpoint]; ok {
-		_ = entry.conn.Close()
-		delete(p.conns, endpoint)
-		logx.Infof("[discovery] Removed node connection %s", endpoint)
+	entry, ok := p.conns[endpoint]
+	delete(p.conns, endpoint)
+	p.mu.Unlock()
+	if !ok {
+		return
 	}
+	time.AfterFunc(grace, func() { _ = entry.conn.Close() })
+	logx.Infof("[discovery] Removed node connection %s", endpoint)
 }
 
 // closeIdle 关掉最后一次取用距今不少于 maxIdle 的连接,返回关了几条、还剩几条。
@@ -556,9 +554,11 @@ func DialEndpoint(endpoint string) (*grpc.ClientConn, error) {
 	return defaultConnPool.get(endpoint)
 }
 
-// RemoveEndpointConn 关闭并移除某 endpoint 的缓存连接(节点下线或换了端口)。
-func RemoveEndpointConn(endpoint string) {
-	defaultConnPool.remove(endpoint)
+// RemoveEndpointConn 让某 endpoint 的缓存连接退役(节点下线或换了端口):立即不再取用,过 grace 才关。
+// Go 服务停机时先从注册里消失、再把手上的请求做完(shared/noderegistry「使用顺序」),当场关就丢了这些应答,
+// 所以 grace 不能短于一次转发的期限。
+func RemoveEndpointConn(endpoint string, grace time.Duration) {
+	defaultConnPool.remove(endpoint, grace)
 }
 
 // CloseIdleConns 关掉空闲满 IdleConnTimeout 的缓存连接,返回关了几条、还剩几条。svc 每 IdleConnSweepInterval 调一次。

@@ -426,11 +426,9 @@ def preflight(languages, environment):
 
 def retained_login_template(options):
     # login 已改走 data_service，不重新签发旧 SQL writer；仅允许继续使用同一运行配置。
-    import ipaddress
     import prepare_docker_debug as prepare
     expected = prepare.render_go_runtime_template('login',
-        prepare.container_addresses(prepare.load_yaml('go/login/etc/login.yaml')),
-        ipaddress.ip_network(options.subnet, strict=True))
+        prepare.container_addresses(prepare.load_yaml('go/login/etc/login.yaml')))
     staged = Path(options.output) / 'config/login.yaml'
     require(staged.is_file() and staged.resolve() == staged,
             'Retained login configuration template is unavailable')

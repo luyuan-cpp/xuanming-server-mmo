@@ -267,6 +267,8 @@ func TestRuntimeEnvelopeKeepsPinnedSessionFixed(t *testing.T) {
 		"SELECT /*+ SET_VAR(autocommit=0) */ 1",
 		"UPDATE /*+ SET_VAR(tidb_txn_mode='optimistic') */ t SET n=1",
 		"SELECT 1; SET SESSION tidb_snapshot=''",
+		"(SET autocommit=0)",
+		"(SELECT 1); SET autocommit=0",
 	}
 	kinds := map[string]permissionKind{"reader": permissionReader, "writer": permissionWriter}
 	for name, kind := range kinds {

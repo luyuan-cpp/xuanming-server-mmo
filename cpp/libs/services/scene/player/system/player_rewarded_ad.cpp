@@ -269,7 +269,9 @@ uint32_t PlayerRewardedAdSystem::BeginSession(entt::entity player, const BeginRe
 	{
 		return kRewardedAdCooldown;
 	}
-	if (rewarded_ad_rules::NormalizeRewardKind(cfg.rewardKind) == rewarded_ad_rules::kRewardBindGold)
+	// 现在就领不到的奖励不签发会话,别让玩家看完广告才知道。试穿要等玩家选了外观才能核对,留给 Claim。
+	const uint32_t rewardKind = rewarded_ad_rules::NormalizeRewardKind(cfg.rewardKind);
+	if (rewardKind == rewarded_ad_rules::kRewardBindGold)
 	{
 		if (IsBindGoldBlocked(player))
 		{
@@ -278,6 +280,26 @@ uint32_t PlayerRewardedAdSystem::BeginSession(entt::entity player, const BeginRe
 		if (CurrencySystem::CreditOverflows(player, kCurrencyBindGold, cfg.rewardAmount))
 		{
 			return kRewardedAdUnavailable;
+		}
+	}
+	else if (rewardKind == rewarded_ad_rules::kRewardTowerBoonReroll)
+	{
+		std::vector<uint32_t> previewOffers;
+		const uint32_t checkErr =
+			PlayerSeasonSystem::RerollWuxingTowerOffersByAd(player, 0u, previewOffers, /*dryRun=*/true);
+		if (checkErr != kSuccess)
+		{
+			return checkErr;
+		}
+	}
+	else if (rewardKind == rewarded_ad_rules::kRewardMerchantPersonalRefresh)
+	{
+		uint64_t merchantRoundId = 0u;
+		const uint32_t checkErr =
+			PlayerMysteryMerchantSystem::ValidatePersonalShelfRefresh(player, 0u, nowMs, merchantRoundId);
+		if (checkErr != kSuccess)
+		{
+			return checkErr;
 		}
 	}
 
@@ -451,7 +473,7 @@ uint32_t PlayerRewardedAdSystem::Claim(entt::entity player, const ClaimRewardedA
 	else if (rewardKind == rewarded_ad_rules::kRewardTowerBoonReroll)
 	{
 		const uint32_t checkErr = PlayerSeasonSystem::RerollWuxingTowerOffersByAd(
-			player, request.target_param_u32(), nowMs, previewOffers, /*dryRun=*/true);
+			player, request.target_param_u32(), previewOffers, /*dryRun=*/true);
 		if (checkErr != kSuccess)
 		{
 			return checkErr;
@@ -536,7 +558,7 @@ uint32_t PlayerRewardedAdSystem::Claim(entt::entity player, const ClaimRewardedA
 	else if (rewardKind == rewarded_ad_rules::kRewardTowerBoonReroll)
 	{
 		const uint32_t rerollErr = PlayerSeasonSystem::RerollWuxingTowerOffersByAd(
-			player, request.target_param_u32(), nowMs, rerolledOffers, /*dryRun=*/false);
+			player, request.target_param_u32(), rerolledOffers, /*dryRun=*/false);
 		if (rerollErr != kSuccess)
 		{
 			return rerollErr;

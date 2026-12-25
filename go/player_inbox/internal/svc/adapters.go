@@ -17,7 +17,7 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-// 本文件是 inbox 包四个外部依赖接口的生产实现:玩家存在校验、围栏上界读取、已落盘账本读取、已落盘物品获取封禁表读取。
+// 本文件是 inbox 包四个外部依赖接口的生产实现:玩家存在校验、owner_epoch 读取(STALE 分类)、已落盘账本读取、已落盘物品获取封禁表读取。
 // 放在装配层而不是 inbox:inbox 只认接口(DIP),单测与集成测试注入假实现。
 
 // unmappedErrText 是老版 data_service 对缺失映射返回 Unknown 时的消息片段;新版返回 NotFound,

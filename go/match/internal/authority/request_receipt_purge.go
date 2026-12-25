@@ -3,6 +3,7 @@ package authority
 import (
 	"context"
 	"errors"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -18,6 +19,17 @@ import (
 // 这条约定防的是老实的客户端隔了很久把旧请求再办一次,不是防攻击:想多办一次的人随时可以发一个新请求,走的是同一套准入。
 // 入队请求的原件客户端本来就不重放(只带着 request_id 查状态、撤销);万象残局每次点击都是新 request_id,也不落盘。
 //
+// 点名成局意图八种都清(2026-12-25;之前只清 1、8,帮战的 6 是同一天先加的)。留着它们代价不只是行数:原件里有全员的票
+// (账号、网络画像),帮战攻旗局的正文还带着守旗阵至多三人的整份战斗快照,一个人注销之后这些还一直在。
+// request_id 不由客户端发的几种,键由各自的业务定,逐种看过谁会在三十天以后再拿它来:
+//   - 帮会活动(2):帮会服照落盘的开战原件重放、取消,而一局满 30 天读不到结果就记成失败、不再办(guild 历练巡检,
+//     completion_payload_purge.go 文件头)。真有更晚的开战,全团的占用租约早已到期,准入不过;取消则重新立一条墓碑。
+//   - 切磋(3)、生死状(7):键是战书号,几分钟就有结论。应战都先读战书行:切磋的意图不在就按战书过期回(decideChallengeOnce),
+//     生死状的战书成局之后不会再发起第二次。
+//   - 群仙问道赛(4):键是(对局号, 第几局, 就位时刻),成局时先核赛事对局行还停在这一次就位(lockTournamentLaunchTx)。
+//   - 瑞兽(5):准入按数据库时钟核活动窗口。
+//   - 帮战(6):帮会服每次开战现发 request_id,调用返回后没有人再拿着它;正文只在建房那一刻读(DirectPayloadByBattle)。
+//
 // 过了保留期的 request_id 再来,按一个新请求办:照常过全部准入校验,不是放行(与观战意图的保留期同口径,PurgeClosedSpectatorIntents)。
 //
 // 只删终态的行。还在恢复游标里的(等观战退出的入队意图、没成局也没关闭的点名成局意图、没关单的整队)多久都不删;
@@ -27,15 +39,24 @@ import (
 type RequestReceiptKind int
 
 const (
-	ReceiptTeamAction         RequestReceiptKind = iota // 组队动作回执 team_action_receipt:写入即终态
-	ReceiptJoinIntent                                   // 入队意图 match_join_intent:2 已提交原票、3 已撤销
-	ReceiptPlayerLaunchIntent                           // 玩家本人发起的点名成局意图 match_direct_intent kind=1:已成局或已关闭
-	ReceiptPuzzleLaunchIntent                           // 万象残局坊的点名成局意图 match_direct_intent kind=8:已成局或已关闭
-	ReceiptTeamLaunch                                   // 整队开战 team_launch:5 已关单;成员占用行与同主键的点名成局意图随它一起删
+	ReceiptTeamAction RequestReceiptKind = iota // 组队动作回执 team_action_receipt:写入即终态
+	ReceiptJoinIntent                           // 入队意图 match_join_intent:2 已提交原票、3 已撤销
+	// 点名成局意图 match_direct_intent,一种一类:已成局或已关闭(切磋还有拒战)
+	ReceiptPlayerLaunchIntent        // kind=1 玩家本人发起
+	ReceiptGuildActivityLaunchIntent // kind=2 帮会活动
+	ReceiptChallengeLaunchIntent     // kind=3 切磋
+	ReceiptTournamentLaunchIntent    // kind=4 群仙问道赛
+	ReceiptFestivalBeastLaunchIntent // kind=5 瑞兽迎春
+	ReceiptGuildWarLaunchIntent      // kind=6 帮战
+	ReceiptJianghuDuelLaunchIntent   // kind=7 天墉生死状
+	ReceiptPuzzleLaunchIntent        // kind=8 万象残局坊
+	ReceiptTeamLaunch                // 整队开战 team_launch:5 已关单;成员占用行与同主键的点名成局意图随它一起删
 )
 
 // RequestReceiptKinds 是清理循环逐类清的顺序。
-var RequestReceiptKinds = []RequestReceiptKind{ReceiptTeamAction, ReceiptJoinIntent, ReceiptPlayerLaunchIntent, ReceiptPuzzleLaunchIntent, ReceiptTeamLaunch}
+var RequestReceiptKinds = []RequestReceiptKind{ReceiptTeamAction, ReceiptJoinIntent,
+	ReceiptPlayerLaunchIntent, ReceiptGuildActivityLaunchIntent, ReceiptChallengeLaunchIntent, ReceiptTournamentLaunchIntent,
+	ReceiptFestivalBeastLaunchIntent, ReceiptGuildWarLaunchIntent, ReceiptJianghuDuelLaunchIntent, ReceiptPuzzleLaunchIntent, ReceiptTeamLaunch}
 
 // requestReceiptSpec 是一类收据的翻页与删除写法。terminal 里的等值条件加上 (timeColumn, ownerColumn, request_high, request_low)
 // 必须正好是一条索引,CheckCandidateIndexes 核对它们在:缺了每一页都是全表扫描加排序,一步的预算内跑不完,清理永远不前进。
@@ -43,7 +64,7 @@ type requestReceiptSpec struct {
 	name        string // 指标 receipt 标签的取值
 	table       string
 	timeColumn  string // 请求第一次落库的时刻(match 库时钟,毫秒)
-	ownerColumn string // 发起请求的玩家;各副本按它分片
+	ownerColumn string // 发起请求的玩家,由帮会、赛事发起的是帮会号、对局号;各副本按它分片
 	terminal    string // 终态条件:读页时筛选,删除时复核
 	keyColumns  string // 主键列
 	keyRow      string // 主键的一行占位符,三个 ? 依次是 ownerColumn、request_high、request_low
@@ -54,15 +75,27 @@ var requestReceiptSpecs = map[RequestReceiptKind]requestReceiptSpec{
 		terminal: "1=1", keyColumns: "actor_id,request_high,request_low", keyRow: "(?,?,?)"},
 	ReceiptJoinIntent: {name: "join_intent", table: "match_join_intent", timeColumn: "created_ms", ownerColumn: "player_id",
 		terminal: "state IN (2,3)", keyColumns: "player_id,request_high,request_low", keyRow: "(?,?,?)"},
-	// 点名成局意图只删这两种:request_id 是客户端发的、owner_id 是发起玩家(kind 写死 1 = DirectKindPlayerLaunch、
-	// 8 = DirectKindTacticalPuzzle;一种一条,各走索引里自己的 kind 段)。其余类型不删:帮会活动、帮战、赛事、瑞兽、生死状的原件由发起它的
-	// 业务持有,可能很久之后重放;切磋(3)跟着邀请表走,拒战墓碑也没有终态标记。
-	ReceiptPlayerLaunchIntent: {name: "player_launch_intent", table: "match_direct_intent", timeColumn: "created_ms", ownerColumn: "owner_id",
-		terminal: "kind=1 AND (battle_id<>0 OR cancelled=1)", keyColumns: "kind,owner_id,request_high,request_low", keyRow: "(1,?,?,?)"},
-	ReceiptPuzzleLaunchIntent: {name: "puzzle_launch_intent", table: "match_direct_intent", timeColumn: "created_ms", ownerColumn: "owner_id",
-		terminal: "kind=8 AND (battle_id<>0 OR cancelled=1)", keyColumns: "kind,owner_id,request_high,request_low", keyRow: "(8,?,?,?)"},
+	ReceiptPlayerLaunchIntent:        directIntentReceipt("player_launch_intent", DirectKindPlayerLaunch, directIntentClosed),
+	ReceiptGuildActivityLaunchIntent: directIntentReceipt("guild_activity_launch_intent", DirectKindGuildActivity, directIntentClosed),
+	// 拒战只落一条墓碑:没成局、没关闭,准入也没备过(decideChallengeOnce)。还等着退出观战的应战 exit_prepared=1,不在其中。
+	ReceiptChallengeLaunchIntent:     directIntentReceipt("challenge_launch_intent", DirectKindChallenge, directIntentClosed+" OR exit_prepared=0"),
+	ReceiptTournamentLaunchIntent:    directIntentReceipt("tournament_launch_intent", DirectKindTournament, directIntentClosed),
+	ReceiptFestivalBeastLaunchIntent: directIntentReceipt("festival_beast_launch_intent", DirectKindFestivalBeast, directIntentClosed),
+	ReceiptGuildWarLaunchIntent:      directIntentReceipt("guild_war_launch_intent", DirectKindGuildWar, directIntentClosed),
+	ReceiptJianghuDuelLaunchIntent:   directIntentReceipt("jianghu_duel_launch_intent", DirectKindJianghuDuel, directIntentClosed),
+	ReceiptPuzzleLaunchIntent:        directIntentReceipt("puzzle_launch_intent", DirectKindTacticalPuzzle, directIntentClosed),
 	ReceiptTeamLaunch: {name: "team_launch", table: "team_launch", timeColumn: "enqueued_ms", ownerColumn: "actor_id",
 		terminal: "state=5", keyColumns: "actor_id,request_high,request_low", keyRow: "(?,?,?)"},
+}
+
+// directIntentClosed 是点名成局意图有了结论:已成局,或已关闭。
+const directIntentClosed = "battle_id<>0 OR cancelled=1"
+
+// directIntentReceipt 是一种点名成局意图的写法。kind 写死在语句里,一种走索引里自己的那一段。
+func directIntentReceipt(name string, kind uint32, terminal string) requestReceiptSpec {
+	k := strconv.FormatUint(uint64(kind), 10)
+	return requestReceiptSpec{name: name, table: "match_direct_intent", timeColumn: "created_ms", ownerColumn: "owner_id",
+		terminal: "kind=" + k + " AND (" + terminal + ")", keyColumns: "kind,owner_id,request_high,request_low", keyRow: "(" + k + ",?,?,?)"}
 }
 
 // String 是这类收据在指标与日志里的名字(代码常量)。
@@ -82,7 +115,7 @@ func (spec requestReceiptSpec) keys(rows []RequestReceiptCursor) (string, []any)
 	return strings.TrimSuffix(strings.Repeat(spec.keyRow+",", len(rows)), ","), args
 }
 
-// RequestReceiptCursor 是保留期清理的翻页位置:上一页最后一行的 (时间列, 发起玩家, request_high, request_low)。零值 = 从头扫。
+// RequestReceiptCursor 是保留期清理的翻页位置:上一页最后一行的 (时间列, ownerColumn, request_high, request_low)。零值 = 从头扫。
 type RequestReceiptCursor struct {
 	CreatedMs, Owner, High, Low uint64
 }

@@ -126,8 +126,8 @@ func (l *JoinQueueLogic) JoinQueue(in *matchpb.JoinQueueRequest) (*matchpb.JoinQ
 			ErrorMessage: tipErr(constants.ErrModeNotOpen),
 		}, nil
 	}
-	if vowMask := in.GetTrialVowMask(); vowMask != 0 {
-		if !catalog.ValidTrialVowMask(vowMask) {
+	if vowMask, restraintTier := in.GetTrialVowMask(), in.GetTrialRestraintTier(); vowMask != 0 || restraintTier != 0 {
+		if !catalog.ValidTrialVowMask(vowMask) || !catalog.ValidTrialRestraintTier(restraintTier) {
 			metrics.ObserveJoinQueue(modeName, "trial_vow_invalid")
 			return &matchpb.JoinQueueResponse{
 				ErrorCode:    constants.ErrModeNotOpen,

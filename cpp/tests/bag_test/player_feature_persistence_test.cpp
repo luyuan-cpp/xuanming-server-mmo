@@ -64,6 +64,7 @@
 #include "table/code/mission_table.h"
 #include "table/code/skill_table.h"
 #include "thread_context/ecs_context.h"
+#include "../mission_sample_tables.h"
 
 namespace {
 
@@ -194,8 +195,7 @@ protected:
         identity.set_generation(11);
         identity.set_owner_revision(7);
         admission = std::make_unique<RoleAdmissionSystem::ScopedDependencies>(std::move(dependencies));
-        MissionTableManager::Instance().Load();
-        ConditionTableManager::Instance().Load();
+        mission_samples::Install();
         ClassTableManager::Instance().Load();
         AttributePoolTableManager::Instance().Load();
         AttributeDimensionTableManager::Instance().Load();

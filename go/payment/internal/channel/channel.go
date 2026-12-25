@@ -94,6 +94,11 @@ func (e *CallError) Error() string {
 	return fmt.Sprintf("payment channel: %s %s failed (http %d, code %s)", e.Channel, e.Op, e.Status, e.Code)
 }
 
+// RejectsPurchase 报告渠道明确不认这笔购买,重试也不会变。换访问令牌被拒说的是我们自己的凭据,不能拿来给购买下结论。
+func (e *CallError) RejectsPurchase() bool {
+	return (e.Status == http.StatusBadRequest || e.Status == http.StatusNotFound || e.Status == http.StatusGone) && e.Op != "token"
+}
+
 // chinaZone 是渠道约定的时区:支付宝的时间参数、微信 time_expire 都按北京时间写。
 var chinaZone = time.FixedZone("CST", 8*3600)
 

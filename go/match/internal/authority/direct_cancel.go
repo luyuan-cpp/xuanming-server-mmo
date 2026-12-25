@@ -12,14 +12,14 @@ import (
 var ErrDirectCancelled = errors.New("original activity battle launch request was durably cancelled")
 var ErrDirectConflict = errors.New("original direct launch request payload conflict")
 
-// CancelActivity与ReserveDirect竞争同一PK锁。零battle墓碑永久保留；已有成局仅报告固定原ID/真实状态。
+// CancelActivity与ReserveDirect竞争同一PK锁。零battle墓碑留够保留期（30天，request_receipt_purge.go）再删；已有成局仅报告固定原ID/真实状态。
 // 事务内不调用运行时，Commit未知时返回错误，不给调用方伪造安全撤销证明。
 func (s *Store) CancelActivity(ctx context.Context, key *pb.MatchDirectIntentRecord, payload []byte) (*pb.CancelActivityBattleResponse, error) {
 	if s == nil || s.DB == nil || key == nil || key.Kind != 2 || key.OwnerId == 0 || key.RequestHigh != 0 || key.RequestLow == 0 || len(payload) == 0 || len(payload) > 64*1024 {
 		return nil, errors.New("activity cancel original invalid or authority not wired")
 	}
 	// 首次读与Start可竞争；只有发现刚提交的新原件时重取一次完整P集合，
-	// 原取消PK永久保留，因此第二次不会再次由缺失变为存在。
+	// 原取消PK至少再留30天，因此第二次不会再次由缺失变为存在。
 	// 截止作废的证据一次调用至多取一次,各次尝试(含 Fenced 自愈后的重跑)共用(评审修正 2026-11-06):每次尝试都取的话最多
 	// 问四次、每次最长 DeadlineProbeTimeout,battle 连不上时取消会顶到 match 的 zrpc 服务端超时(etc/match_service.yaml 4 秒)。
 	evidence := &cancelEvidence{}

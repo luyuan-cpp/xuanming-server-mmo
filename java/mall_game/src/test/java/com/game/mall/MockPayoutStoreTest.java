@@ -109,7 +109,7 @@ class MockPayoutStoreTest {
             assertEquals(0, first.attempted()); assertEquals(0, first.scanFailures()); assertTrue(first.budgetExhausted());
             assertEquals(0, f.db.count("commerce_withdrawal_receipt"));
             assertEquals(1, scanning.reconcile().succeeded());
-            f.db.jdbc.execute("DROP TABLE commerce_mock_payout");
+            f.db.ddl("DROP TABLE commerce_mock_payout");
             var failure = f.newPayout(() -> 0).reconcile();
             assertEquals(0, failure.attempted()); assertEquals(1, failure.scanFailures()); assertTrue(failure.unavailable());
         }
@@ -140,14 +140,14 @@ class MockPayoutStoreTest {
             var forged = new RmbConsignmentApi.WithdrawalReceipt(withdrawal.withdrawalId(), "mock", "mock-payout-00000000-0000-0000-0000-000000000000", 95, "CNY", true);
             rejects(409, () -> f.rmb.completeWithdrawal(forged));
             assertEquals(0, f.db.count("commerce_withdrawal_receipt"));
-            f.db.jdbc.execute("ALTER TABLE commerce_withdrawal DROP COLUMN transaction_id");
+            f.db.ddl("ALTER TABLE commerce_withdrawal DROP COLUMN transaction_id");
             assertThrows(Exception.class, () -> SchemaVerifier.verify(f.db.jdbc, f.db.source));
         }
         try (var f = new Fixture()) {
             f.db.sku(1, 10, 125);
             var original = f.db.store.create("1", new CommerceApi.CreateOrder("v5-preserved-order", 1, 2, "测试账号", "1"));
             for (String table : List.of("commerce_mock_payout", "commerce_consignment_return", "commerce_withdrawal_receipt", "commerce_withdrawal_allocation", "commerce_withdrawal", "commerce_seller_income", "commerce_seller_guard", "commerce_consignment_order", "commerce_consignment", "commerce_official_owner")) {
-                f.db.jdbc.execute("DROP TABLE " + table);
+                f.db.ddl("DROP TABLE " + table);
             }
             assertThrows(Exception.class, () -> SchemaVerifier.verify(f.db.jdbc, f.db.source));
             f.db.migrate("db/migration/V5__rmb_consignment.sql");

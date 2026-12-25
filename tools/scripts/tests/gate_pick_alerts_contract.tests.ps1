@@ -227,6 +227,35 @@ Test-Case 'login-alerts.yaml:login.queue-length 组只有 LoginQueueFull,引用�
     Assert-Equal -Expected 1 -Actual (@($all | Where-Object { $_ -ceq 'LoginQueueFull' })).Count -Because '告警名不重名'
 }
 
+Test-Case 'login-alerts.yaml:login.queue-dispatcher 组只有 LoginQueueDispatcherNotExactlyOne,按区判放行者恰好一个,for 盖住交接' {
+    $group = Get-AlertGroupText -Text $script:LoginAlerts -Group 'login.queue-dispatcher'
+    Assert-Match -Text $group -Pattern '(?m)^      interval:[ ]*30s[ ]*$' -Because '评估间隔'
+    $rules = @(Get-AlertRules -GroupText $group)
+    Assert-Equal -Expected 'LoginQueueDispatcherNotExactlyOne' -Actual ((@($rules | ForEach-Object { $_.Name }) | Sort-Object) -join ',') -Because '规则名单钉死'
+    $rule = $rules[0]
+    Assert-Match -Text $rule.Body -Pattern '(?m)^            severity:[ ]*critical[ ]*$' -Because '没人放行时排着的玩家一个都进不来'
+    foreach ($field in @('summary', 'description', 'runbook_url')) {
+        Assert-Match -Text $rule.Body -Pattern ('(?m)^            {0}:' -f $field) -Because "要有 $field"
+    }
+
+    $metricsSource = Read-RepoText -RelativePath 'go/login/internal/logic/pkg/loginqueue/metrics.go'
+    $ns = [regex]::Match($metricsSource, '(?m)^const metricNamespace = "(?<v>[a-z_]+)"').Groups['v'].Value
+    Assert-Match -Text $metricsSource -Pattern '(?s)Namespace:\s*metricNamespace,\s*Subsystem:\s*"",\s*Name:\s*"dispatcher_is_leader",.*?Labels:\s*\[\]string\{"pod", "zone"\}' -Because "${ns}_dispatcher_is_leader 必须由 loginqueue/metrics.go 注册,且带 zone 标签(改名后告警静默失效)"
+    Assert-Match -Text (Get-RuleExpr -Body $rule.Body) -Pattern ('^\s*sum by \(namespace, zone\) \({0}\) != 1\s*$' -f [regex]::Escape("${ns}_dispatcher_is_leader")) -Because '按区判:一个区没人放行不能被别的区盖住;0 个与 2 个以上都要报'
+
+    # for 要盖过最坏的交接:锁的最长寿命(缺省 TTL)加一次竞选间隔,否则每次强杀都误报。
+    $forMinutes = [int][regex]::Match($rule.Body, '(?m)^          for:[ ]*(?<v>\d+)m[ ]*$').Groups['v'].Value
+    $config = Read-RepoText -RelativePath 'go/login/etc/login.yaml'
+    $ttlSeconds = [int][regex]::Match($config, '(?m)^\s*DispatcherLockTTL:\s*(?<v>\d+)s').Groups['v'].Value
+    Assert-True -Condition ($ttlSeconds -gt 0) -Because '夹具前提:login.yaml 写着 Queue.DispatcherLockTTL(秒)'
+    Assert-True -Condition ($forMinutes * 60 -ge 2 * $ttlSeconds) -Because "for ${forMinutes}m 至少是锁 TTL(${ttlSeconds}s)的两倍"
+
+    $all = @(Get-ChildItem -LiteralPath (Join-Path $script:RepoRoot 'deploy/k8s') -Filter '*-alerts.yaml' -File | ForEach-Object {
+            ([IO.File]::ReadAllText($_.FullName)) -replace "`r`n", "`n"
+        } | ForEach-Object { [regex]::Matches($_, '(?m)^\s+- alert:[ ]*(\S+)[ ]*$') } | ForEach-Object { $_.Groups[1].Value })
+    Assert-Equal -Expected 1 -Actual (@($all | Where-Object { $_ -ceq 'LoginQueueDispatcherNotExactlyOne' })).Count -Because '告警名不重名'
+}
+
 Test-Case 'login-alerts.yaml:login.gate-health 组两条持续型规则,引用的计数由 loginqueue 注册,标签取值是源码里的常量' {
     $rules = Get-AlertRules -GroupText (Get-AlertGroupText -Text $script:LoginAlerts -Group 'login.gate-health')
     Assert-Equal -Expected 'LoginGateStaleExcludedSustained,LoginQueueAdmitRecheckBlind' -Actual ((@($rules | ForEach-Object { $_.Name }) | Sort-Object) -join ',') -Because '规则名单钉死'

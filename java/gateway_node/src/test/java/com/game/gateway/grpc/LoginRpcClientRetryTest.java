@@ -16,8 +16,12 @@ import org.junit.jupiter.api.Test;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -106,6 +110,36 @@ class LoginRpcClientRetryTest {
         assertThrows(IllegalArgumentException.class, () -> client.login(
                 new LoginRpcClient.LoginRequestProto("account", "password", "password", ""), 0));
         assertEquals(0, callCount(LOGIN_SERVICE + "/Login"));
+    }
+
+    // login 重启后网关要很快连上,不等 grpc-java 自己的重连间隔(1 秒起、每次乘 1.6、封顶 2 分钟):靠它自己,第 8 次要到 26 秒以后。
+    @Test
+    void reconnectBrokenChannelsSkipsTheRemainingBackoff() throws Exception {
+        AtomicInteger attempts = new AtomicInteger();
+        try (ServerSocket dropsEveryConnection = new ServerSocket(0, 50, InetAddress.getLoopbackAddress())) {
+            Thread acceptor = new Thread(() -> {
+                try {
+                    while (true) {
+                        dropsEveryConnection.accept().close();
+                        attempts.incrementAndGet();
+                    }
+                } catch (IOException closed) {
+                    // 用例结束,套接字关了。
+                }
+            });
+            acceptor.setDaemon(true);
+            acceptor.start();
+            client.updateDynamicEndpoints(Map.of(1, List.of("127.0.0.1:" + dropsEveryConnection.getLocalPort())));
+            assertUnavailable(() -> client.login(
+                    new LoginRpcClient.LoginRequestProto("account", "password", "password", ""), 1));
+
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+            while (attempts.get() < 8 && System.nanoTime() < deadline) {
+                client.reconnectBrokenChannels();
+                Thread.sleep(20);
+            }
+        }
+        assertTrue(attempts.get() >= 8, "connection attempts within 5s: " + attempts.get());
     }
 
     private void assertUnavailable(Runnable call) {

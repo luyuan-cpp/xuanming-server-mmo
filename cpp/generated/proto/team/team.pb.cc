@@ -1896,11 +1896,11 @@ constexpr StartTeamMatchRequest::ParseTableT_ StartTeamMatchRequest::InternalGen
     {
       PROTOBUF_FIELD_OFFSET(StartTeamMatchRequest, _impl_._has_bits_),
       0, // no _extensions_
-      7, 56,  // max_field_number, fast_idx_mask
+      8, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967168,  // skipmap
+      4294967040,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      7,  // num_field_entries
+      8,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -1910,7 +1910,10 @@ constexpr StartTeamMatchRequest::ParseTableT_ StartTeamMatchRequest::InternalGen
       ::_pbi::TcParser::GetTable<::teampb::StartTeamMatchRequest>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 trial_restraint_tier = 8;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(StartTeamMatchRequest, _impl_.trial_restraint_tier_), 7>(),
+       {64, 7, 0,
+        PROTOBUF_FIELD_OFFSET(StartTeamMatchRequest, _impl_.trial_restraint_tier_)}},
       // uint32 battle_config_id = 1;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(StartTeamMatchRequest, _impl_.battle_config_id_), 2>(),
        {8, 2, 0,
@@ -1956,10 +1959,12 @@ constexpr StartTeamMatchRequest::ParseTableT_ StartTeamMatchRequest::InternalGen
       {PROTOBUF_FIELD_OFFSET(StartTeamMatchRequest, _impl_.ranked_rule_version_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 trial_vow_mask = 7;
       {PROTOBUF_FIELD_OFFSET(StartTeamMatchRequest, _impl_.trial_vow_mask_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 trial_restraint_tier = 8;
+      {PROTOBUF_FIELD_OFFSET(StartTeamMatchRequest, _impl_.trial_restraint_tier_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\34\0\0\12\0\0\0\0"
+      "\34\0\0\12\0\0\0\0\0\0\0\0\0\0\0\0"
       "teampb.StartTeamMatchRequest"
       "request_id"
     }},
@@ -1979,7 +1984,8 @@ inline constexpr StartTeamMatchRequest::Impl_::Impl_(
         target_team_size_{0u},
         match_mode_{static_cast< ::match::MatchMode >(0)},
         ranked_rule_version_{0u},
-        trial_vow_mask_{0u} {}
+        trial_vow_mask_{0u},
+        trial_restraint_tier_{0u} {}
 
 template <typename>
 constexpr StartTeamMatchRequest::StartTeamMatchRequest(::_pbi::ConstantInitialized,
@@ -6329,7 +6335,7 @@ const ::uint32_t
         0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::teampb::StartTeamMatchRequest, _impl_._has_bits_),
-        10, // hasbit index offset
+        11, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::teampb::StartTeamMatchRequest, _impl_.battle_config_id_),
         PROTOBUF_FIELD_OFFSET(::teampb::StartTeamMatchRequest, _impl_.expected_team_id_),
         PROTOBUF_FIELD_OFFSET(::teampb::StartTeamMatchRequest, _impl_.request_id_),
@@ -6337,6 +6343,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::teampb::StartTeamMatchRequest, _impl_.match_mode_),
         PROTOBUF_FIELD_OFFSET(::teampb::StartTeamMatchRequest, _impl_.ranked_rule_version_),
         PROTOBUF_FIELD_OFFSET(::teampb::StartTeamMatchRequest, _impl_.trial_vow_mask_),
+        PROTOBUF_FIELD_OFFSET(::teampb::StartTeamMatchRequest, _impl_.trial_restraint_tier_),
         2,
         1,
         0,
@@ -6344,6 +6351,7 @@ const ::uint32_t
         4,
         5,
         6,
+        7,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::teampb::ConfirmRankedPresetRequest, _impl_._has_bits_),
         8, // hasbit index offset
@@ -6693,29 +6701,29 @@ static const ::_pbi::MigrationSchema
         {67, sizeof(::teampb::TransferLeaderRequest)},
         {76, sizeof(::teampb::DisbandTeamRequest)},
         {83, sizeof(::teampb::StartTeamMatchRequest)},
-        {100, sizeof(::teampb::ConfirmRankedPresetRequest)},
-        {113, sizeof(::teampb::SetTeamFormationRequest)},
-        {122, sizeof(::teampb::RecallTeamMembersRequest)},
-        {129, sizeof(::teampb::RequestTeamVoiceTokenRequest)},
-        {138, sizeof(::teampb::TeamVoiceLiveKitCredentials)},
-        {149, sizeof(::teampb::TeamVoiceWechatCredentials)},
-        {160, sizeof(::teampb::TeamVoiceDouyinCredentials)},
-        {171, sizeof(::teampb::RequestTeamVoiceTokenResponse)},
-        {192, sizeof(::teampb::TeamResponse)},
-        {201, sizeof(::teampb::TeamMatchIntent)},
-        {210, sizeof(::teampb::ListMyInvitesResponse)},
-        {219, sizeof(::teampb::TeamMemberView)},
-        {254, sizeof(::teampb::TeamApplicationView)},
-        {263, sizeof(::teampb::TeamOutgoingInviteView)},
-        {270, sizeof(::teampb::TeamIncomingInviteView)},
-        {285, sizeof(::teampb::TeamView)},
-        {334, sizeof(::teampb::TeamSnapshotS2C)},
-        {345, sizeof(::teampb::TeamInviteS2C)},
-        {352, sizeof(::teampb::TeamEventS2C)},
-        {361, sizeof(::teampb::TeamRecord)},
-        {390, sizeof(::teampb::TeamMemberRecord)},
-        {409, sizeof(::teampb::TeamApplicationRecord)},
-        {420, sizeof(::teampb::TeamInviteRecord)},
+        {102, sizeof(::teampb::ConfirmRankedPresetRequest)},
+        {115, sizeof(::teampb::SetTeamFormationRequest)},
+        {124, sizeof(::teampb::RecallTeamMembersRequest)},
+        {131, sizeof(::teampb::RequestTeamVoiceTokenRequest)},
+        {140, sizeof(::teampb::TeamVoiceLiveKitCredentials)},
+        {151, sizeof(::teampb::TeamVoiceWechatCredentials)},
+        {162, sizeof(::teampb::TeamVoiceDouyinCredentials)},
+        {173, sizeof(::teampb::RequestTeamVoiceTokenResponse)},
+        {194, sizeof(::teampb::TeamResponse)},
+        {203, sizeof(::teampb::TeamMatchIntent)},
+        {212, sizeof(::teampb::ListMyInvitesResponse)},
+        {221, sizeof(::teampb::TeamMemberView)},
+        {256, sizeof(::teampb::TeamApplicationView)},
+        {265, sizeof(::teampb::TeamOutgoingInviteView)},
+        {272, sizeof(::teampb::TeamIncomingInviteView)},
+        {287, sizeof(::teampb::TeamView)},
+        {336, sizeof(::teampb::TeamSnapshotS2C)},
+        {347, sizeof(::teampb::TeamInviteS2C)},
+        {354, sizeof(::teampb::TeamEventS2C)},
+        {363, sizeof(::teampb::TeamRecord)},
+        {392, sizeof(::teampb::TeamMemberRecord)},
+        {411, sizeof(::teampb::TeamApplicationRecord)},
+        {422, sizeof(::teampb::TeamInviteRecord)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -6781,186 +6789,186 @@ const char descriptor_table_protodef_proto_2fteam_2fteam_2eproto[] ABSL_ATTRIBUT
     "est\022\030\n\020target_player_id\030\001 \001(\004\022\030\n\020expecte"
     "d_team_id\030\002 \001(\004\022\022\n\nrequest_id\030\003 \001(\t\"B\n\022D"
     "isbandTeamRequest\022\030\n\020expected_team_id\030\001 "
-    "\001(\004\022\022\n\nrequest_id\030\002 \001(\t\"\324\001\n\025StartTeamMat"
+    "\001(\004\022\022\n\nrequest_id\030\002 \001(\t\"\362\001\n\025StartTeamMat"
     "chRequest\022\030\n\020battle_config_id\030\001 \001(\r\022\030\n\020e"
     "xpected_team_id\030\002 \001(\004\022\022\n\nrequest_id\030\003 \001("
     "\t\022\030\n\020target_team_size\030\004 \001(\r\022$\n\nmatch_mod"
     "e\030\005 \001(\0162\020.match.MatchMode\022\033\n\023ranked_rule"
-    "_version\030\006 \001(\r\022\026\n\016trial_vow_mask\030\007 \001(\r\"\224"
-    "\001\n\032ConfirmRankedPresetRequest\022\030\n\020expecte"
-    "d_team_id\030\001 \001(\004\022\033\n\023character_preset_id\030\002"
-    " \001(\r\022\025\n\rpet_preset_id\030\003 \001(\r\022\024\n\014rule_vers"
-    "ion\030\004 \001(\r\022\022\n\nrequest_id\030\005 \001(\t\"|\n\027SetTeam"
-    "FormationRequest\022\030\n\020expected_team_id\030\001 \001"
-    "(\004\0223\n\tformation\030\002 \001(\0162 .teampb.TeamFollo"
-    "wFormationStyle\022\022\n\nrequest_id\030\003 \001(\t\"H\n\030R"
-    "ecallTeamMembersRequest\022\030\n\020expected_team"
-    "_id\030\001 \001(\004\022\022\n\nrequest_id\030\002 \001(\t\"\202\001\n\034Reques"
-    "tTeamVoiceTokenRequest\022\030\n\020expected_team_"
-    "id\030\001 \001(\004\022+\n\010platform\030\002 \001(\0162\031.teampb.Team"
-    "VoicePlatform\022\033\n\023minigame_login_code\030\003 \001"
-    "(\t\"x\n\033TeamVoiceLiveKitCredentials\022\022\n\nser"
-    "ver_url\030\001 \001(\t\022\021\n\troom_name\030\002 \001(\t\022\034\n\024part"
-    "icipant_identity\030\003 \001(\t\022\024\n\014access_token\030\004"
-    " \001(\t\"h\n\032TeamVoiceWechatCredentials\022\020\n\010gr"
-    "oup_id\030\001 \001(\t\022\021\n\tnonce_str\030\002 \001(\t\022\022\n\ntime_"
-    "stamp\030\003 \001(\003\022\021\n\tsignature\030\004 \001(\t\"`\n\032TeamVo"
-    "iceDouyinCredentials\022\016\n\006app_id\030\001 \001(\t\022\022\n\n"
-    "channel_id\030\002 \001(\t\022\017\n\007user_id\030\003 \001(\t\022\r\n\005tok"
-    "en\030\004 \001(\t\"\350\002\n\035RequestTeamVoiceTokenRespon"
-    "se\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessa"
-    "ge\022+\n\010platform\030\002 \001(\0162\031.teampb.TeamVoiceP"
-    "latform\022\017\n\007team_id\030\003 \001(\004\022\030\n\020membership_e"
-    "poch\030\004 \001(\004\022\024\n\014expire_at_ms\030\005 \001(\003\0226\n\007live"
-    "kit\030\006 \001(\0132#.teampb.TeamVoiceLiveKitCrede"
-    "ntialsH\000\0224\n\006wechat\030\007 \001(\0132\".teampb.TeamVo"
-    "iceWechatCredentialsH\000\0224\n\006douyin\030\010 \001(\0132\""
-    ".teampb.TeamVoiceDouyinCredentialsH\000B\r\n\013"
-    "credentials\"\205\001\n\014TeamResponse\022&\n\rerror_me"
-    "ssage\030\001 \001(\0132\017.TipInfoMessage\022\036\n\004team\030\002 \001"
-    "(\0132\020.teampb.TeamView\022-\n\014match_intent\030\003 \001"
-    "(\0132\027.teampb.TeamMatchIntent\"G\n\017TeamMatch"
-    "Intent\022\022\n\nrequest_id\030\001 \001(\t\022\021\n\tbattle_id\030"
-    "\002 \001(\004\022\r\n\005state\030\003 \001(\r\"\210\001\n\025ListMyInvitesRe"
-    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
-    "essage\022/\n\007invites\030\002 \003(\0132\036.teampb.TeamInc"
-    "omingInviteView\022\026\n\016server_time_ms\030\003 \001(\004\""
-    "\350\002\n\016TeamMemberView\022\021\n\tplayer_id\030\001 \001(\004\022\014\n"
-    "\004name\030\002 \001(\t\022\r\n\005level\030\003 \001(\r\022\020\n\010class_id\030\004"
-    " \001(\r\022\016\n\006gender\030\005 \001(\r\022\021\n\tis_leader\030\006 \001(\010\022"
-    "\021\n\tis_online\030\007 \001(\010\022\021\n\tin_battle\030\010 \001(\010\022\017\n"
-    "\007zone_id\030\t \001(\r\022\020\n\010join_seq\030\n \001(\r\022\025\n\rappe"
-    "arance_id\030\013 \001(\t\022\"\n\032ranked_character_pres"
-    "et_id\030\014 \001(\r\022\034\n\024ranked_pet_preset_id\030\r \001("
-    "\r\022\033\n\023ranked_rule_version\030\016 \001(\r\022\037\n\027ranked"
-    "_preset_confirmed\030\017 \001(\010\022\021\n\tis_hosted\030\020 \001"
-    "(\010\"j\n\023TeamApplicationView\022&\n\006player\030\001 \001("
-    "\0132\026.teampb.TeamMemberView\022\025\n\rapplied_at_"
-    "ms\030\002 \001(\004\022\024\n\014expire_at_ms\030\003 \001(\004\"W\n\026TeamOu"
-    "tgoingInviteView\022\'\n\007invitee\030\001 \001(\0132\026.team"
-    "pb.TeamMemberView\022\024\n\014expire_at_ms\030\002 \001(\004\""
-    "\242\001\n\026TeamIncomingInviteView\022\017\n\007team_id\030\001 "
-    "\001(\004\022\'\n\007inviter\030\002 \001(\0132\026.teampb.TeamMember"
-    "View\022\021\n\tleader_id\030\003 \001(\004\022\024\n\014member_count\030"
-    "\004 \001(\r\022\017\n\007zone_id\030\005 \001(\r\022\024\n\014expire_at_ms\030\006"
-    " \001(\004\"\333\005\n\010TeamView\022\017\n\007team_id\030\001 \001(\004\022\021\n\tle"
-    "ader_id\030\002 \001(\004\022\020\n\010capacity\030\003 \001(\r\022\017\n\007zone_"
-    "id\030\004 \001(\r\022\017\n\007version\030\005 \001(\004\022\030\n\020membership_"
-    "epoch\030\006 \001(\004\022+\n\013match_state\030\007 \001(\0162\026.teamp"
-    "b.TeamMatchState\022\'\n\007members\030\010 \003(\0132\026.team"
-    "pb.TeamMemberView\0221\n\014applications\030\t \003(\0132"
-    "\033.teampb.TeamApplicationView\0227\n\017pending_"
-    "invites\030\n \003(\0132\036.teampb.TeamOutgoingInvit"
-    "eView\022\031\n\021application_count\030\013 \001(\r\022\026\n\016serv"
-    "er_time_ms\030\014 \001(\004\022\031\n\021match_target_size\030\r "
-    "\001(\r\022\032\n\022match_queued_at_ms\030\016 \001(\004\022\036\n\026match"
-    "_battle_config_id\030\017 \001(\r\022\034\n\024match_fill_su"
-    "pported\030\020 \001(\010\022$\n\nmatch_mode\030\021 \001(\0162\020.matc"
-    "h.MatchMode\022\033\n\023pvp_match_supported\030\022 \001(\010"
-    "\022$\n\034ranked_presets_all_confirmed\030\023 \001(\010\022\030"
-    "\n\020ranked_season_id\030\024 \001(\r\022\033\n\023ranked_rule_"
-    "version\030\025 \001(\r\022:\n\020follow_formation\030\026 \001(\0162"
-    " .teampb.TeamFollowFormationStyle\022\027\n\017voi"
-    "ce_supported\030\027 \001(\010\"\213\001\n\017TeamSnapshotS2C\022\036"
-    "\n\004team\030\001 \001(\0132\020.teampb.TeamView\022(\n\006reason"
-    "\030\002 \001(\0162\030.teampb.TeamChangeReason\022\020\n\010acto"
-    "r_id\030\003 \001(\004\022\034\n\003tip\030\004 \001(\0132\017.TipInfoMessage"
-    "\"W\n\rTeamInviteS2C\022.\n\006invite\030\001 \001(\0132\036.team"
-    "pb.TeamIncomingInviteView\022\026\n\016server_time"
-    "_ms\030\002 \001(\004\"V\n\014TeamEventS2C\022#\n\004type\030\001 \001(\0162"
-    "\025.teampb.TeamEventType\022\017\n\007team_id\030\002 \001(\004\022"
-    "\020\n\010actor_id\030\003 \001(\004\"\247\003\n\nTeamRecord\022\017\n\007team"
-    "_id\030\001 \001(\004\022\021\n\tleader_id\030\002 \001(\004\022\017\n\007zone_id\030"
-    "\003 \001(\r\022\025\n\rcreated_at_ms\030\004 \001(\004\022)\n\007members\030"
-    "\005 \003(\0132\030.teampb.TeamMemberRecord\0223\n\014appli"
-    "cations\030\006 \003(\0132\035.teampb.TeamApplicationRe"
-    "cord\022)\n\007invites\030\007 \003(\0132\030.teampb.TeamInvit"
-    "eRecord\022\025\n\rnext_join_seq\030\010 \001(\r\022\030\n\020match_"
-    "lock_token\030\t \001(\t\022\037\n\027match_lock_expire_at"
-    "_ms\030\n \001(\004\022\031\n\021match_lock_roster\030\013 \003(\004\022:\n\020"
-    "follow_formation\030\014 \001(\0162 .teampb.TeamFoll"
-    "owFormationStyle\022\031\n\021last_recall_at_ms\030\r "
-    "\001(\004\"\336\001\n\020TeamMemberRecord\022\021\n\tplayer_id\030\001 "
-    "\001(\004\022\017\n\007zone_id\030\002 \001(\r\022\024\n\014joined_at_ms\030\003 \001"
-    "(\004\022\020\n\010join_seq\030\004 \001(\r\022\"\n\032ranked_character"
-    "_preset_id\030\005 \001(\r\022\034\n\024ranked_pet_preset_id"
-    "\030\006 \001(\r\022\033\n\023ranked_rule_version\030\007 \001(\r\022\037\n\027r"
-    "anked_preset_confirmed\030\010 \001(\010\"h\n\025TeamAppl"
-    "icationRecord\022\021\n\tplayer_id\030\001 \001(\004\022\017\n\007zone"
-    "_id\030\002 \001(\r\022\025\n\rapplied_at_ms\030\003 \001(\004\022\024\n\014expi"
-    "re_at_ms\030\004 \001(\004\"x\n\020TeamInviteRecord\022\022\n\nin"
-    "vitee_id\030\001 \001(\004\022\022\n\ninviter_id\030\002 \001(\004\022\017\n\007zo"
-    "ne_id\030\003 \001(\r\022\025\n\rinvited_at_ms\030\004 \001(\004\022\024\n\014ex"
-    "pire_at_ms\030\005 \001(\004*\201\001\n\030TeamFollowFormation"
-    "Style\022 \n\034TEAM_FOLLOW_FORMATION_COLUMN\020\000\022"
-    "!\n\035TEAM_FOLLOW_FORMATION_ECHELON\020\001\022 \n\034TE"
-    "AM_FOLLOW_FORMATION_WUXING\020\002*\253\001\n\021TeamVoi"
-    "cePlatform\022#\n\037TEAM_VOICE_PLATFORM_UNSPEC"
-    "IFIED\020\000\022\037\n\033TEAM_VOICE_PLATFORM_LIVEKIT\020\001"
-    "\022\'\n#TEAM_VOICE_PLATFORM_WECHAT_MINIGAME\020"
-    "\002\022\'\n#TEAM_VOICE_PLATFORM_DOUYIN_MINIGAME"
-    "\020\003*g\n\016TeamMatchState\022\031\n\025TEAM_MATCH_STATE"
-    "_IDLE\020\000\022\035\n\031TEAM_MATCH_STATE_STARTING\020\001\022\033"
-    "\n\027TEAM_MATCH_STATE_QUEUED\020\002*\371\005\n\020TeamChan"
-    "geReason\022\"\n\036TEAM_CHANGE_REASON_UNSPECIFI"
-    "ED\020\000\022\036\n\032TEAM_CHANGE_REASON_CREATED\020\001\022$\n "
-    "TEAM_CHANGE_REASON_MEMBER_JOINED\020\002\022\"\n\036TE"
-    "AM_CHANGE_REASON_MEMBER_LEFT\020\003\022$\n TEAM_C"
-    "HANGE_REASON_MEMBER_KICKED\020\004\022)\n%TEAM_CHA"
-    "NGE_REASON_LEADER_TRANSFERRED\020\005\0221\n-TEAM_"
-    "CHANGE_REASON_LEADER_OFFLINE_TRANSFERRED"
-    "\020\006\022 \n\034TEAM_CHANGE_REASON_DISBANDED\020\007\022*\n&"
-    "TEAM_CHANGE_REASON_APPLICATION_CHANGED\020\010"
-    "\022%\n!TEAM_CHANGE_REASON_INVITE_CHANGED\020\t\022"
-    "$\n TEAM_CHANGE_REASON_MEMBER_ONLINE\020\n\022$\n"
-    " TEAM_CHANGE_REASON_MATCH_STARTED\020\013\022\"\n\036T"
-    "EAM_CHANGE_REASON_MATCH_ENDED\020\014\022#\n\037TEAM_"
-    "CHANGE_REASON_MATCH_FAILED\020\r\022\035\n\031TEAM_CHA"
-    "NGE_REASON_HEALED\020\016\022#\n\037TEAM_CHANGE_REASO"
-    "N_MATCH_QUEUED\020\017\022+\n\'TEAM_CHANGE_REASON_M"
-    "ATCH_QUEUE_CANCELED\020\020\022.\n*TEAM_CHANGE_REA"
-    "SON_RANKED_PRESET_CONFIRMED\020\021\022(\n$TEAM_CH"
-    "ANGE_REASON_FORMATION_CHANGED\020\022*\241\001\n\rTeam"
-    "EventType\022\037\n\033TEAM_EVENT_TYPE_UNSPECIFIED"
-    "\020\000\022(\n$TEAM_EVENT_TYPE_APPLICATION_REJECT"
-    "ED\020\001\022\"\n\036TEAM_EVENT_TYPE_INVITE_REVOKED\020\002"
-    "\022!\n\035TEAM_EVENT_TYPE_LEADER_RECALL\020\0032\347\n\n\020"
-    "ClientPlayerTeam\022\?\n\nCreateTeam\022\031.teampb."
-    "CreateTeamRequest\032\024.teampb.TeamResponse\""
-    "\000\022=\n\tGetMyTeam\022\030.teampb.GetMyTeamRequest"
-    "\032\024.teampb.TeamResponse\"\000\022E\n\rApplyJoinTea"
-    "m\022\034.teampb.ApplyJoinTeamRequest\032\024.teampb"
-    ".TeamResponse\"\000\022M\n\021HandleApplication\022 .t"
-    "eampb.HandleApplicationRequest\032\024.teampb."
-    "TeamResponse\"\000\022C\n\014InviteToTeam\022\033.teampb."
-    "InviteToTeamRequest\032\024.teampb.TeamRespons"
-    "e\"\000\022E\n\rRespondInvite\022\034.teampb.RespondInv"
-    "iteRequest\032\024.teampb.TeamResponse\"\000\022N\n\rLi"
-    "stMyInvites\022\034.teampb.ListMyInvitesReques"
-    "t\032\035.teampb.ListMyInvitesResponse\"\000\022=\n\tLe"
-    "aveTeam\022\030.teampb.LeaveTeamRequest\032\024.team"
-    "pb.TeamResponse\"\000\022\?\n\nKickMember\022\031.teampb"
-    ".KickMemberRequest\032\024.teampb.TeamResponse"
-    "\"\000\022G\n\016TransferLeader\022\035.teampb.TransferLe"
-    "aderRequest\032\024.teampb.TeamResponse\"\000\022A\n\013D"
-    "isbandTeam\022\032.teampb.DisbandTeamRequest\032\024"
-    ".teampb.TeamResponse\"\000\022G\n\016StartTeamMatch"
-    "\022\035.teampb.StartTeamMatchRequest\032\024.teampb"
-    ".TeamResponse\"\000\022<\n\022NotifyTeamSnapshot\022\027."
-    "teampb.TeamSnapshotS2C\032\006.Empty\"\005\210\231\310\001\002\0228\n"
-    "\020NotifyTeamInvite\022\025.teampb.TeamInviteS2C"
-    "\032\006.Empty\"\005\210\231\310\001\002\0226\n\017NotifyTeamEvent\022\024.tea"
-    "mpb.TeamEventS2C\032\006.Empty\"\005\210\231\310\001\002\022Q\n\023Confi"
-    "rmRankedPreset\022\".teampb.ConfirmRankedPre"
-    "setRequest\032\024.teampb.TeamResponse\"\000\022K\n\020Se"
-    "tTeamFormation\022\037.teampb.SetTeamFormation"
-    "Request\032\024.teampb.TeamResponse\"\000\022M\n\021Recal"
-    "lTeamMembers\022 .teampb.RecallTeamMembersR"
-    "equest\032\024.teampb.TeamResponse\"\000\022f\n\025Reques"
-    "tTeamVoiceToken\022$.teampb.RequestTeamVoic"
-    "eTokenRequest\032%.teampb.RequestTeamVoiceT"
-    "okenResponse\"\000\032\005\210\250\303\001\001B\rZ\004team\200\001\000\230\324a\017b\006pr"
-    "oto3"
+    "_version\030\006 \001(\r\022\026\n\016trial_vow_mask\030\007 \001(\r\022\034"
+    "\n\024trial_restraint_tier\030\010 \001(\r\"\224\001\n\032Confirm"
+    "RankedPresetRequest\022\030\n\020expected_team_id\030"
+    "\001 \001(\004\022\033\n\023character_preset_id\030\002 \001(\r\022\025\n\rpe"
+    "t_preset_id\030\003 \001(\r\022\024\n\014rule_version\030\004 \001(\r\022"
+    "\022\n\nrequest_id\030\005 \001(\t\"|\n\027SetTeamFormationR"
+    "equest\022\030\n\020expected_team_id\030\001 \001(\004\0223\n\tform"
+    "ation\030\002 \001(\0162 .teampb.TeamFollowFormation"
+    "Style\022\022\n\nrequest_id\030\003 \001(\t\"H\n\030RecallTeamM"
+    "embersRequest\022\030\n\020expected_team_id\030\001 \001(\004\022"
+    "\022\n\nrequest_id\030\002 \001(\t\"\202\001\n\034RequestTeamVoice"
+    "TokenRequest\022\030\n\020expected_team_id\030\001 \001(\004\022+"
+    "\n\010platform\030\002 \001(\0162\031.teampb.TeamVoicePlatf"
+    "orm\022\033\n\023minigame_login_code\030\003 \001(\t\"x\n\033Team"
+    "VoiceLiveKitCredentials\022\022\n\nserver_url\030\001 "
+    "\001(\t\022\021\n\troom_name\030\002 \001(\t\022\034\n\024participant_id"
+    "entity\030\003 \001(\t\022\024\n\014access_token\030\004 \001(\t\"h\n\032Te"
+    "amVoiceWechatCredentials\022\020\n\010group_id\030\001 \001"
+    "(\t\022\021\n\tnonce_str\030\002 \001(\t\022\022\n\ntime_stamp\030\003 \001("
+    "\003\022\021\n\tsignature\030\004 \001(\t\"`\n\032TeamVoiceDouyinC"
+    "redentials\022\016\n\006app_id\030\001 \001(\t\022\022\n\nchannel_id"
+    "\030\002 \001(\t\022\017\n\007user_id\030\003 \001(\t\022\r\n\005token\030\004 \001(\t\"\350"
+    "\002\n\035RequestTeamVoiceTokenResponse\022&\n\rerro"
+    "r_message\030\001 \001(\0132\017.TipInfoMessage\022+\n\010plat"
+    "form\030\002 \001(\0162\031.teampb.TeamVoicePlatform\022\017\n"
+    "\007team_id\030\003 \001(\004\022\030\n\020membership_epoch\030\004 \001(\004"
+    "\022\024\n\014expire_at_ms\030\005 \001(\003\0226\n\007livekit\030\006 \001(\0132"
+    "#.teampb.TeamVoiceLiveKitCredentialsH\000\0224"
+    "\n\006wechat\030\007 \001(\0132\".teampb.TeamVoiceWechatC"
+    "redentialsH\000\0224\n\006douyin\030\010 \001(\0132\".teampb.Te"
+    "amVoiceDouyinCredentialsH\000B\r\n\013credential"
+    "s\"\205\001\n\014TeamResponse\022&\n\rerror_message\030\001 \001("
+    "\0132\017.TipInfoMessage\022\036\n\004team\030\002 \001(\0132\020.teamp"
+    "b.TeamView\022-\n\014match_intent\030\003 \001(\0132\027.teamp"
+    "b.TeamMatchIntent\"G\n\017TeamMatchIntent\022\022\n\n"
+    "request_id\030\001 \001(\t\022\021\n\tbattle_id\030\002 \001(\004\022\r\n\005s"
+    "tate\030\003 \001(\r\"\210\001\n\025ListMyInvitesResponse\022&\n\r"
+    "error_message\030\001 \001(\0132\017.TipInfoMessage\022/\n\007"
+    "invites\030\002 \003(\0132\036.teampb.TeamIncomingInvit"
+    "eView\022\026\n\016server_time_ms\030\003 \001(\004\"\350\002\n\016TeamMe"
+    "mberView\022\021\n\tplayer_id\030\001 \001(\004\022\014\n\004name\030\002 \001("
+    "\t\022\r\n\005level\030\003 \001(\r\022\020\n\010class_id\030\004 \001(\r\022\016\n\006ge"
+    "nder\030\005 \001(\r\022\021\n\tis_leader\030\006 \001(\010\022\021\n\tis_onli"
+    "ne\030\007 \001(\010\022\021\n\tin_battle\030\010 \001(\010\022\017\n\007zone_id\030\t"
+    " \001(\r\022\020\n\010join_seq\030\n \001(\r\022\025\n\rappearance_id\030"
+    "\013 \001(\t\022\"\n\032ranked_character_preset_id\030\014 \001("
+    "\r\022\034\n\024ranked_pet_preset_id\030\r \001(\r\022\033\n\023ranke"
+    "d_rule_version\030\016 \001(\r\022\037\n\027ranked_preset_co"
+    "nfirmed\030\017 \001(\010\022\021\n\tis_hosted\030\020 \001(\010\"j\n\023Team"
+    "ApplicationView\022&\n\006player\030\001 \001(\0132\026.teampb"
+    ".TeamMemberView\022\025\n\rapplied_at_ms\030\002 \001(\004\022\024"
+    "\n\014expire_at_ms\030\003 \001(\004\"W\n\026TeamOutgoingInvi"
+    "teView\022\'\n\007invitee\030\001 \001(\0132\026.teampb.TeamMem"
+    "berView\022\024\n\014expire_at_ms\030\002 \001(\004\"\242\001\n\026TeamIn"
+    "comingInviteView\022\017\n\007team_id\030\001 \001(\004\022\'\n\007inv"
+    "iter\030\002 \001(\0132\026.teampb.TeamMemberView\022\021\n\tle"
+    "ader_id\030\003 \001(\004\022\024\n\014member_count\030\004 \001(\r\022\017\n\007z"
+    "one_id\030\005 \001(\r\022\024\n\014expire_at_ms\030\006 \001(\004\"\333\005\n\010T"
+    "eamView\022\017\n\007team_id\030\001 \001(\004\022\021\n\tleader_id\030\002 "
+    "\001(\004\022\020\n\010capacity\030\003 \001(\r\022\017\n\007zone_id\030\004 \001(\r\022\017"
+    "\n\007version\030\005 \001(\004\022\030\n\020membership_epoch\030\006 \001("
+    "\004\022+\n\013match_state\030\007 \001(\0162\026.teampb.TeamMatc"
+    "hState\022\'\n\007members\030\010 \003(\0132\026.teampb.TeamMem"
+    "berView\0221\n\014applications\030\t \003(\0132\033.teampb.T"
+    "eamApplicationView\0227\n\017pending_invites\030\n "
+    "\003(\0132\036.teampb.TeamOutgoingInviteView\022\031\n\021a"
+    "pplication_count\030\013 \001(\r\022\026\n\016server_time_ms"
+    "\030\014 \001(\004\022\031\n\021match_target_size\030\r \001(\r\022\032\n\022mat"
+    "ch_queued_at_ms\030\016 \001(\004\022\036\n\026match_battle_co"
+    "nfig_id\030\017 \001(\r\022\034\n\024match_fill_supported\030\020 "
+    "\001(\010\022$\n\nmatch_mode\030\021 \001(\0162\020.match.MatchMod"
+    "e\022\033\n\023pvp_match_supported\030\022 \001(\010\022$\n\034ranked"
+    "_presets_all_confirmed\030\023 \001(\010\022\030\n\020ranked_s"
+    "eason_id\030\024 \001(\r\022\033\n\023ranked_rule_version\030\025 "
+    "\001(\r\022:\n\020follow_formation\030\026 \001(\0162 .teampb.T"
+    "eamFollowFormationStyle\022\027\n\017voice_support"
+    "ed\030\027 \001(\010\"\213\001\n\017TeamSnapshotS2C\022\036\n\004team\030\001 \001"
+    "(\0132\020.teampb.TeamView\022(\n\006reason\030\002 \001(\0162\030.t"
+    "eampb.TeamChangeReason\022\020\n\010actor_id\030\003 \001(\004"
+    "\022\034\n\003tip\030\004 \001(\0132\017.TipInfoMessage\"W\n\rTeamIn"
+    "viteS2C\022.\n\006invite\030\001 \001(\0132\036.teampb.TeamInc"
+    "omingInviteView\022\026\n\016server_time_ms\030\002 \001(\004\""
+    "V\n\014TeamEventS2C\022#\n\004type\030\001 \001(\0162\025.teampb.T"
+    "eamEventType\022\017\n\007team_id\030\002 \001(\004\022\020\n\010actor_i"
+    "d\030\003 \001(\004\"\247\003\n\nTeamRecord\022\017\n\007team_id\030\001 \001(\004\022"
+    "\021\n\tleader_id\030\002 \001(\004\022\017\n\007zone_id\030\003 \001(\r\022\025\n\rc"
+    "reated_at_ms\030\004 \001(\004\022)\n\007members\030\005 \003(\0132\030.te"
+    "ampb.TeamMemberRecord\0223\n\014applications\030\006 "
+    "\003(\0132\035.teampb.TeamApplicationRecord\022)\n\007in"
+    "vites\030\007 \003(\0132\030.teampb.TeamInviteRecord\022\025\n"
+    "\rnext_join_seq\030\010 \001(\r\022\030\n\020match_lock_token"
+    "\030\t \001(\t\022\037\n\027match_lock_expire_at_ms\030\n \001(\004\022"
+    "\031\n\021match_lock_roster\030\013 \003(\004\022:\n\020follow_for"
+    "mation\030\014 \001(\0162 .teampb.TeamFollowFormatio"
+    "nStyle\022\031\n\021last_recall_at_ms\030\r \001(\004\"\336\001\n\020Te"
+    "amMemberRecord\022\021\n\tplayer_id\030\001 \001(\004\022\017\n\007zon"
+    "e_id\030\002 \001(\r\022\024\n\014joined_at_ms\030\003 \001(\004\022\020\n\010join"
+    "_seq\030\004 \001(\r\022\"\n\032ranked_character_preset_id"
+    "\030\005 \001(\r\022\034\n\024ranked_pet_preset_id\030\006 \001(\r\022\033\n\023"
+    "ranked_rule_version\030\007 \001(\r\022\037\n\027ranked_pres"
+    "et_confirmed\030\010 \001(\010\"h\n\025TeamApplicationRec"
+    "ord\022\021\n\tplayer_id\030\001 \001(\004\022\017\n\007zone_id\030\002 \001(\r\022"
+    "\025\n\rapplied_at_ms\030\003 \001(\004\022\024\n\014expire_at_ms\030\004"
+    " \001(\004\"x\n\020TeamInviteRecord\022\022\n\ninvitee_id\030\001"
+    " \001(\004\022\022\n\ninviter_id\030\002 \001(\004\022\017\n\007zone_id\030\003 \001("
+    "\r\022\025\n\rinvited_at_ms\030\004 \001(\004\022\024\n\014expire_at_ms"
+    "\030\005 \001(\004*\201\001\n\030TeamFollowFormationStyle\022 \n\034T"
+    "EAM_FOLLOW_FORMATION_COLUMN\020\000\022!\n\035TEAM_FO"
+    "LLOW_FORMATION_ECHELON\020\001\022 \n\034TEAM_FOLLOW_"
+    "FORMATION_WUXING\020\002*\253\001\n\021TeamVoicePlatform"
+    "\022#\n\037TEAM_VOICE_PLATFORM_UNSPECIFIED\020\000\022\037\n"
+    "\033TEAM_VOICE_PLATFORM_LIVEKIT\020\001\022\'\n#TEAM_V"
+    "OICE_PLATFORM_WECHAT_MINIGAME\020\002\022\'\n#TEAM_"
+    "VOICE_PLATFORM_DOUYIN_MINIGAME\020\003*g\n\016Team"
+    "MatchState\022\031\n\025TEAM_MATCH_STATE_IDLE\020\000\022\035\n"
+    "\031TEAM_MATCH_STATE_STARTING\020\001\022\033\n\027TEAM_MAT"
+    "CH_STATE_QUEUED\020\002*\371\005\n\020TeamChangeReason\022\""
+    "\n\036TEAM_CHANGE_REASON_UNSPECIFIED\020\000\022\036\n\032TE"
+    "AM_CHANGE_REASON_CREATED\020\001\022$\n TEAM_CHANG"
+    "E_REASON_MEMBER_JOINED\020\002\022\"\n\036TEAM_CHANGE_"
+    "REASON_MEMBER_LEFT\020\003\022$\n TEAM_CHANGE_REAS"
+    "ON_MEMBER_KICKED\020\004\022)\n%TEAM_CHANGE_REASON"
+    "_LEADER_TRANSFERRED\020\005\0221\n-TEAM_CHANGE_REA"
+    "SON_LEADER_OFFLINE_TRANSFERRED\020\006\022 \n\034TEAM"
+    "_CHANGE_REASON_DISBANDED\020\007\022*\n&TEAM_CHANG"
+    "E_REASON_APPLICATION_CHANGED\020\010\022%\n!TEAM_C"
+    "HANGE_REASON_INVITE_CHANGED\020\t\022$\n TEAM_CH"
+    "ANGE_REASON_MEMBER_ONLINE\020\n\022$\n TEAM_CHAN"
+    "GE_REASON_MATCH_STARTED\020\013\022\"\n\036TEAM_CHANGE"
+    "_REASON_MATCH_ENDED\020\014\022#\n\037TEAM_CHANGE_REA"
+    "SON_MATCH_FAILED\020\r\022\035\n\031TEAM_CHANGE_REASON"
+    "_HEALED\020\016\022#\n\037TEAM_CHANGE_REASON_MATCH_QU"
+    "EUED\020\017\022+\n\'TEAM_CHANGE_REASON_MATCH_QUEUE"
+    "_CANCELED\020\020\022.\n*TEAM_CHANGE_REASON_RANKED"
+    "_PRESET_CONFIRMED\020\021\022(\n$TEAM_CHANGE_REASO"
+    "N_FORMATION_CHANGED\020\022*\241\001\n\rTeamEventType\022"
+    "\037\n\033TEAM_EVENT_TYPE_UNSPECIFIED\020\000\022(\n$TEAM"
+    "_EVENT_TYPE_APPLICATION_REJECTED\020\001\022\"\n\036TE"
+    "AM_EVENT_TYPE_INVITE_REVOKED\020\002\022!\n\035TEAM_E"
+    "VENT_TYPE_LEADER_RECALL\020\0032\347\n\n\020ClientPlay"
+    "erTeam\022\?\n\nCreateTeam\022\031.teampb.CreateTeam"
+    "Request\032\024.teampb.TeamResponse\"\000\022=\n\tGetMy"
+    "Team\022\030.teampb.GetMyTeamRequest\032\024.teampb."
+    "TeamResponse\"\000\022E\n\rApplyJoinTeam\022\034.teampb"
+    ".ApplyJoinTeamRequest\032\024.teampb.TeamRespo"
+    "nse\"\000\022M\n\021HandleApplication\022 .teampb.Hand"
+    "leApplicationRequest\032\024.teampb.TeamRespon"
+    "se\"\000\022C\n\014InviteToTeam\022\033.teampb.InviteToTe"
+    "amRequest\032\024.teampb.TeamResponse\"\000\022E\n\rRes"
+    "pondInvite\022\034.teampb.RespondInviteRequest"
+    "\032\024.teampb.TeamResponse\"\000\022N\n\rListMyInvite"
+    "s\022\034.teampb.ListMyInvitesRequest\032\035.teampb"
+    ".ListMyInvitesResponse\"\000\022=\n\tLeaveTeam\022\030."
+    "teampb.LeaveTeamRequest\032\024.teampb.TeamRes"
+    "ponse\"\000\022\?\n\nKickMember\022\031.teampb.KickMembe"
+    "rRequest\032\024.teampb.TeamResponse\"\000\022G\n\016Tran"
+    "sferLeader\022\035.teampb.TransferLeaderReques"
+    "t\032\024.teampb.TeamResponse\"\000\022A\n\013DisbandTeam"
+    "\022\032.teampb.DisbandTeamRequest\032\024.teampb.Te"
+    "amResponse\"\000\022G\n\016StartTeamMatch\022\035.teampb."
+    "StartTeamMatchRequest\032\024.teampb.TeamRespo"
+    "nse\"\000\022<\n\022NotifyTeamSnapshot\022\027.teampb.Tea"
+    "mSnapshotS2C\032\006.Empty\"\005\210\231\310\001\002\0228\n\020NotifyTea"
+    "mInvite\022\025.teampb.TeamInviteS2C\032\006.Empty\"\005"
+    "\210\231\310\001\002\0226\n\017NotifyTeamEvent\022\024.teampb.TeamEv"
+    "entS2C\032\006.Empty\"\005\210\231\310\001\002\022Q\n\023ConfirmRankedPr"
+    "eset\022\".teampb.ConfirmRankedPresetRequest"
+    "\032\024.teampb.TeamResponse\"\000\022K\n\020SetTeamForma"
+    "tion\022\037.teampb.SetTeamFormationRequest\032\024."
+    "teampb.TeamResponse\"\000\022M\n\021RecallTeamMembe"
+    "rs\022 .teampb.RecallTeamMembersRequest\032\024.t"
+    "eampb.TeamResponse\"\000\022f\n\025RequestTeamVoice"
+    "Token\022$.teampb.RequestTeamVoiceTokenRequ"
+    "est\032%.teampb.RequestTeamVoiceTokenRespon"
+    "se\"\000\032\005\210\250\303\001\001B\rZ\004team\200\001\000\230\324a\017b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fteam_2fteam_2eproto_deps[4] = {
@@ -6973,7 +6981,7 @@ static ::absl::once_flag descriptor_table_proto_2fteam_2fteam_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fteam_2fteam_2eproto = {
     false,
     false,
-    8124,
+    8154,
     descriptor_table_protodef_proto_2fteam_2fteam_2eproto,
     "proto/team/team.proto",
     &descriptor_table_proto_2fteam_2fteam_2eproto_once,
@@ -9775,9 +9783,9 @@ StartTeamMatchRequest::StartTeamMatchRequest(
                offsetof(Impl_, expected_team_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, expected_team_id_),
-           offsetof(Impl_, trial_vow_mask_) -
+           offsetof(Impl_, trial_restraint_tier_) -
                offsetof(Impl_, expected_team_id_) +
-               sizeof(Impl_::trial_vow_mask_));
+               sizeof(Impl_::trial_restraint_tier_));
 
   // @@protoc_insertion_point(copy_constructor:teampb.StartTeamMatchRequest)
 }
@@ -9792,9 +9800,9 @@ inline void StartTeamMatchRequest::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE ar
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, expected_team_id_),
            0,
-           offsetof(Impl_, trial_vow_mask_) -
+           offsetof(Impl_, trial_restraint_tier_) -
                offsetof(Impl_, expected_team_id_) +
-               sizeof(Impl_::trial_vow_mask_));
+               sizeof(Impl_::trial_restraint_tier_));
 }
 StartTeamMatchRequest::~StartTeamMatchRequest() {
   // @@protoc_insertion_point(destructor:teampb.StartTeamMatchRequest)
@@ -9848,10 +9856,10 @@ PROTOBUF_NOINLINE void StartTeamMatchRequest::Clear() {
   if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     _impl_.request_id_.ClearNonDefaultToEmpty();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000007eU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000feU)) {
     ::memset(&_impl_.expected_team_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.trial_vow_mask_) -
-        reinterpret_cast<char*>(&_impl_.expected_team_id_)) + sizeof(_impl_.trial_vow_mask_));
+        reinterpret_cast<char*>(&_impl_.trial_restraint_tier_) -
+        reinterpret_cast<char*>(&_impl_.expected_team_id_)) + sizeof(_impl_.trial_restraint_tier_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -9940,6 +9948,15 @@ PROTOBUF_NOINLINE void StartTeamMatchRequest::Clear() {
     }
   }
 
+  // uint32 trial_restraint_tier = 8;
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (this_._internal_trial_restraint_tier() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          8, this_._internal_trial_restraint_tier(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -9965,7 +9982,7 @@ PROTOBUF_NOINLINE void StartTeamMatchRequest::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     // string request_id = 3;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_request_id().empty()) {
@@ -10015,6 +10032,13 @@ PROTOBUF_NOINLINE void StartTeamMatchRequest::Clear() {
             this_._internal_trial_vow_mask());
       }
     }
+    // uint32 trial_restraint_tier = 8;
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (this_._internal_trial_restraint_tier() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_trial_restraint_tier());
+      }
+    }
   }
   return this_.MaybeComputeUnknownFieldsSize(total_size,
                                              &this_._impl_._cached_size_);
@@ -10033,7 +10057,7 @@ void StartTeamMatchRequest::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!from._internal_request_id().empty()) {
         _this->_internal_set_request_id(from._internal_request_id());
@@ -10073,6 +10097,11 @@ void StartTeamMatchRequest::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.trial_vow_mask_ = from._impl_.trial_vow_mask_;
       }
     }
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (from._internal_trial_restraint_tier() != 0) {
+        _this->_impl_.trial_restraint_tier_ = from._impl_.trial_restraint_tier_;
+      }
+    }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
@@ -10095,8 +10124,8 @@ void StartTeamMatchRequest::InternalSwap(StartTeamMatchRequest* PROTOBUF_RESTRIC
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.request_id_, &other->_impl_.request_id_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(StartTeamMatchRequest, _impl_.trial_vow_mask_)
-      + sizeof(StartTeamMatchRequest::_impl_.trial_vow_mask_)
+      PROTOBUF_FIELD_OFFSET(StartTeamMatchRequest, _impl_.trial_restraint_tier_)
+      + sizeof(StartTeamMatchRequest::_impl_.trial_restraint_tier_)
       - PROTOBUF_FIELD_OFFSET(StartTeamMatchRequest, _impl_.expected_team_id_)>(
           reinterpret_cast<char*>(&_impl_.expected_team_id_),
           reinterpret_cast<char*>(&other->_impl_.expected_team_id_));

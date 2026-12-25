@@ -81,12 +81,13 @@ func (r *Repo) ClaimOp(ctx context.Context, key assetop.OpKey, now, until, poiso
 	}
 	op := assetop.Op{OpID: id, LeaseToken: token}
 	var payload []byte
-	var stream uint32
-	err = r.db.QueryRowContext(ctx, "SELECT player_id,stream,seq,stream_epoch,tx_type,payload,attempts,last_reason,created_ms,last_send_ms FROM mail_asset_op WHERE op_id=? AND player_id=?", id, key.PlayerID).Scan(&op.PlayerID, &stream, &op.Seq, &op.StreamEpoch, &op.TxType, &payload, &op.Attempts, &op.LastReason, &op.CreatedMs, &op.LastSendMs)
+	var stream, lastOutcome uint32
+	err = r.db.QueryRowContext(ctx, "SELECT player_id,stream,seq,stream_epoch,tx_type,payload,attempts,last_outcome,last_reason,created_ms,last_send_ms FROM mail_asset_op WHERE op_id=? AND player_id=?", id, key.PlayerID).Scan(&op.PlayerID, &stream, &op.Seq, &op.StreamEpoch, &op.TxType, &payload, &op.Attempts, &lastOutcome, &op.LastReason, &op.CreatedMs, &op.LastSendMs)
 	if err != nil {
 		return assetop.Op{}, false, err
 	}
 	op.Stream = assetpb.AssetOpStream(stream)
+	op.LastOutcome = assetpb.AssetOpOutcome(lastOutcome)
 	op.CorrelationID = id
 	op.Bundle = &assetpb.AssetBundle{}
 	if proto.Unmarshal(payload, op.Bundle) != nil {
