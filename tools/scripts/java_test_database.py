@@ -50,7 +50,8 @@ def writer_authority(tool, command, *options, **environment):
 
 def create_schema(tool, ddl_file):
     schema = f'java_it_{uuid.uuid4().hex}'
-    execute_sql(containers.CREATE.format(schema))
+    # TiDB 默认不执行 CHECK 约束,线上也是建库之前打开它。
+    execute_sql('SET GLOBAL tidb_enable_check_constraint=ON; ' + containers.CREATE.format(schema))
     writer_authority(tool, 'prepare-schema', '-schema', schema, '-timeout', '60s', *(['-ddl-file', ddl_file] if ddl_file else []),
                      MMORPG_SQL_SCHEMA_DSN=containers.dsn(containers.TIDB, schema), MMORPG_SQL_SCHEMA_PRINCIPAL=OWNER)
     return schema
@@ -66,10 +67,13 @@ def create_account(schema, ddl_file):
     return user, password
 
 
-def register(tool, directory, schema, user):
-    """给账号登记一代写者,返回启动要的五个变量。directory 只放这一次启动的文件,只有当前账号能读写。"""
+def register(tool, private, schema, user):
+    """给账号登记一代写者,返回启动要的五个变量。文件都放在 private 里,以账号名开头,互不重名。"""
+    def path(name):
+        return Path(private, f'{user}.{name}')
+
     def write(name, text):
-        with open(os.open(directory / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w', encoding='utf-8', newline='') as file:
+        with open(os.open(path(name), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w', encoding='utf-8', newline='') as file:
             file.write(text)
         return hashlib.sha256(text.encode()).digest()
 
@@ -84,33 +88,31 @@ def register(tool, directory, schema, user):
                        'sqlPrincipal': encoded(f'{user}@%'.encode()), 'state': 'ACTIVE'},
             'deploymentDigest': encoded(PHYSICAL_AUTHORITY),
             'lockPrimitive': 'SELECT_ONLY', 'lockQualificationSha256': encoded(qualification)}],
-        'runtimeConfigPath': 'runtime.yaml', 'runtimeConfigSha256': encoded(runtime)}]}))
-    grant, deployment = directory / 'grant.json', str(uuid.uuid4())
-    writer_authority(tool, 'register', '-timeout', '30s', '-input-root', directory, '-roster', directory / 'roster.json',
-                     '-roster-sha256', roster.hex(), '-lock-qualification', directory / 'lock-qualification',
-                     '-runtime-config-output', directory / 'selected.yaml', '-boot-output', grant,
+        'runtimeConfigPath': str(path('runtime.yaml')), 'runtimeConfigSha256': encoded(runtime)}]}))
+    grant, deployment = path('grant.json'), str(uuid.uuid4())
+    writer_authority(tool, 'register', '-timeout', '30s', '-input-root', private, '-roster', path('roster.json'),
+                     '-roster-sha256', roster.hex(), '-lock-qualification', path('lock-qualification'),
+                     '-runtime-config-output', path('selected.yaml'), '-boot-output', grant,
                      '-deployment-id', deployment, '-pod-name', 'java-test-0',
                      MMORPG_SQL_REGISTRAR_DSN=containers.dsn(containers.TIDB, schema), MMORPG_SQL_OPERATOR_PRINCIPAL=OWNER,
                      MMORPG_SQL_PHYSICAL_AUTHORITY_SHA256=PHYSICAL_AUTHORITY.hex())
     return {'MMORPG_SQL_WRITER_GRANT_FILE': str(grant),
             'MMORPG_SQL_WRITER_GRANT_SHA256': Path(f'{grant}.sha256').read_text(encoding='utf-8').strip(),
-            'MMORPG_SQL_WRITER_CONSUME_DIR': str(directory),
+            'MMORPG_SQL_WRITER_CONSUME_DIR': str(private),
             'MMORPG_SQL_DEPLOYMENT_ID': deployment,
             'MMORPG_SQL_PHYSICAL_AUTHORITY_SHA256': PHYSICAL_AUTHORITY.hex()}
 
 
 def database(tool, private, ddl_file='', schema=''):
     """建一个库并登记一代写者。给了 schema 就不建库,只在它上面再登记一代。
-    每一代都用新账号:同一个账号再登记一次,它的上一代就退休了。"""
+    每一代都用新账号:同一个账号再登记一次,它的上一代就退休了。private 要用 private_directory 建。"""
     schema = schema or create_schema(tool, ddl_file)
     user, password = create_account(schema, ddl_file)
-    directory = Path(private, user)
-    directory.mkdir(mode=0o700)
     url = f'jdbc:mysql://{containers.TIDB}/{schema}'
     return {'MMORPG_SQL_JDBC_URL': url,
             'MMORPG_AUTHORITY_IT_JDBC_URL': url,  # authority_jdbc 的用例认这个名字
             'MMORPG_SQL_USERNAME': user, 'MMORPG_SQL_PASSWORD': password,
-            **register(tool, directory, schema, user)}
+            **register(tool, private, schema, user)}
 
 
 def main():

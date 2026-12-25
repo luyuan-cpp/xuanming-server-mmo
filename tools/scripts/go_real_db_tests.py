@@ -428,4 +428,10 @@ def main():
             passed, problems = 0, [str(error)]
         total += passed
         red += bool(problems)
-        summary.append(f'{"RED  " if problems else "green"} {t
+        summary.append(f'{"RED  " if problems else "green"} {title}: {passed} passed' + ''.join(f'\n        {problem}' for problem in problems))
+    say('\n== summary\n' + '\n'.join(summary) + f'\n{total} tests passed, {red} suites red\n')
+    return 1 if red or not total else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

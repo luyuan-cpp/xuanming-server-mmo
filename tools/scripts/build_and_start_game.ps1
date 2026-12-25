@@ -6,7 +6,7 @@
     1. 自动检测 C++（仅 gate / scene / battle 三个服务端节点，跳过全部测试工程）、
        Go（区分公共包全量缓存构建与单服务精准增量构建）与 Java 网关（gateway_node）是否有源码更新或产物缺失。
     2. 仅停止即将被重编模块的运行中进程，避免 Windows 链接写锁（LNK1104 / Access denied），未改动模块不重编也不误杀。
-    3. 默认采用 /m:1 + /p:MultiProcessorCompilation=false 温和串行编译以降低整机瞬态功耗；如需并行编译传 -ParallelCompile。
+    3. 默认各端服务端均采用双核编译（C++: /m:1 + MultiProcessorCompilation=true + ProcessorNumber=2；Go: GOMAXPROCS=2 / -p=2；Java: mvn -T 2）兼顾速度与功耗；如需放开全核并行传 -ParallelCompile。
     4. 编译通过后复用 tools/scripts/start_game.ps1 启动并验活（保留现有数据）。
 #>
 [CmdletBinding()]
@@ -469,13 +469,17 @@ if (-not $SkipCpp) {
 Write-BuildStep '2/4 C++ incremental build'
 if ($cppPlan.NeedsBuild) {
     $msbuild = Resolve-MSBuildPath
-    $mpValue = if ($ParallelCompile) { 'true' } else { 'false' }
+    $msbuildParallelArgs = if ($ParallelCompile) {
+        @('/m', '/p:MultiProcessorCompilation=true')
+    } else {
+        @('/m:1', '/p:MultiProcessorCompilation=true', '/p:ProcessorNumber=2')
+    }
     Write-Host "  Stopping running C++ nodes (if any) before linking..." -ForegroundColor DarkGray
     & (Join-Path $PSScriptRoot 'cpp_nodes.ps1') -Command stop
-    Write-Host "  MSBuild: $msbuild (Configuration=$Configuration, /m:1, MultiProcessorCompilation=$mpValue)" -ForegroundColor DarkGray
+    Write-Host ("  MSBuild: $msbuild (Configuration=$Configuration, {0})" -f ($msbuildParallelArgs -join ' ')) -ForegroundColor DarkGray
     $slnPath = Join-Path $serverRoot 'game.sln'
     $global:LASTEXITCODE = 0
-    & $msbuild $slnPath '/t:cpp\nodes\gate' '/t:cpp\nodes\scene' '/t:cpp\nodes\battle' '/m:1' "/p:Configuration=$Configuration" '/p:Platform=x64' "/p:MultiProcessorCompilation=$mpValue" '/nologo' '/v:minimal'
+    & $msbuild $slnPath '/t:cpp\nodes\gate' '/t:cpp\nodes\scene' '/t:cpp\nodes\battle' @msbuildParallelArgs "/p:Configuration=$Configuration" '/p:Platform=x64' '/nologo' '/v:minimal'
     if ($LASTEXITCODE -ne 0) {
         throw "C++ incremental build failed (MSBuild exit code $LASTEXITCODE)."
     }
@@ -520,7 +524,7 @@ if ($javaPlan.NeedsBuild) {
     $protocSpec = Resolve-ProtocSpecUri -RepoRoot $serverRoot
     $reactorPom = Join-Path $serverRoot 'java/pom.xml'
     $global:LASTEXITCODE = 0
-    & $mvnCmd -f $reactorPom -pl gateway_node -am -DskipTests "-Dprotoc.spec=$protocSpec" package
+    & $mvnCmd -T 2 -f $reactorPom -pl gateway_node -am -DskipTests "-Dprotoc.spec=$protocSpec" package
     if ($LASTEXITCODE -ne 0) {
         throw "Java gateway_node build failed (exit code $LASTEXITCODE)."
     }
